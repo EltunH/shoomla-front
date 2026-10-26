@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import i18n from 'i18next';
 import { ConfirmDialog } from './ConfirmDialog';
+import { Drawer } from './Drawer';
 import { Switch } from './Switch';
 
 test('Switch toggles with click and keyboard', async () => {
@@ -14,6 +16,20 @@ test('Switch toggles with click and keyboard', async () => {
   await user.keyboard(' ');
   expect(onCheckedChange).toHaveBeenCalledTimes(2);
   expect(onCheckedChange).toHaveBeenCalledWith(true);
+});
+
+test('Drawer is a labelled dialog that closes from its close button', async () => {
+  const user = userEvent.setup();
+  const onOpenChange = vi.fn();
+  render(
+    <Drawer open onOpenChange={onOpenChange} title="New planting">
+      Body
+    </Drawer>,
+  );
+
+  expect(screen.getByRole('dialog', { name: 'New planting' })).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: i18n.t('common.actions.close') }));
+  expect(onOpenChange).toHaveBeenCalledWith(false);
 });
 
 test('ConfirmDialog confirms, cancels, and disables the action when blocked', async () => {

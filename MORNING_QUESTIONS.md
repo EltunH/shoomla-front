@@ -1,0 +1,156 @@
+# Morning report - 2026-10-26 unattended run
+
+## What was done
+
+First deliverable from `SHOOMLA_FRONTEND_PROMPT.md` section 12 is complete; every phase in `task_plan.md` is `complete`.
+
+- Scaffold + tooling: Vite 8, React 19, TS 6.0 strict, Tailwind 4, ESLint 9 with import boundaries, Prettier, husky +
+  lint-staged, Vitest + RTL + MSW, Playwright.
+- Design tokens from the prototype (`src/app/styles.css`), shared UI primitives (`src/shared/ui`, 24 exports).
+- `apiClient` (envelope, `ApiError`, bearer + one refresh on 401), QueryClient, i18n az/en (164 keys, parity script),
+  `Intl` formatters, `useTerm()` for tenant level names.
+- MSW mock backend (auth, farm settings, parties with the backend's 401/403/404/409/422 rules) used by dev and tests.
+- App shell: login, forgot password, role-based nav and route guards, landing module per role, orchard switcher,
+  language switch, mobile off-canvas drawer, route error boundary, 404.
+- Registry parties module (customers, suppliers, landowners): list (table / cards), search in URL, load more, detail,
+  create/edit form, active switch, delete with balance block, all-orchards and viewer read-only modes.
+- Tests: 28 Vitest tests (formatters, apiClient, login flow, nav per role, guards, registry create / duplicate name /
+  delete block / viewer, Switch, Drawer, ConfirmDialog) + Playwright key flow on desktop and phone.
+- Visual check in the browser at 1280px and 390px (list, form sheet, mobile nav): layout matches the prototype
+  extracts.
+- Repo docs: `CLAUDE.md`, `docs/ARCHITECTURE.md`, `CONTRIBUTING.md`, `docs/GLOSSARY.md`, `docs/API_NEEDS.md`
+  (AN-0..AN-12), `docs/adr/0001..0006`.
+- Frontend wiki (`C:\Users\user\Documents\Obsidian\Shoomla Front Obsidian\`): schema, index, log, overview, module
+  status, 2 module pages, 6 component pages, ADR index, API needs mirror, open questions. No orphans, no broken links.
+
+Commits (local only, no remote): f18ab63, b63e099, 0bd01e7, d0aa598, 635ab82, 528a67c, 9ef9bbb, plus the final
+"chore: morning report" commit.
+
+### Verify output (final run, 2026-10-26 20:12)
+
+```
+npm run verify
+  typecheck   ok (tsc app + node, no errors)
+  lint        ok (eslint . --max-warnings 0)
+  i18n:check  en: ok (164 keys, parity with az)
+  test        Test Files 5 passed (5) | Tests 28 passed (28)
+  build       vite v8.3.5, 2453 modules transformed, built in 709ms
+npm run e2e
+  ok [desktop] owner signs in and creates a customer
+  ok [phone]   owner signs in and creates a customer
+  2 passed (3.6s)
+```
+
+## Blocked
+
+Nothing is blocked inside the first deliverable. Waiting on the backend (mocked meanwhile, see `docs/API_NEEDS.md`):
+party balance (AN-2), related records (AN-3), delete usage count (AN-4), all-orchards list (AN-5), alert count
+(AN-6), registry import/export (AN-9).
+
+## Known risks found during the run
+
+- risk (likely, not measured in the browser): code splitting is weak. The lazy page chunks are tiny (0.2-0.5 kB)
+  because `SidebarNav` imports the registry barrel (`PARTY_TABS`), so registry code sits in a shared chunk
+  (`registry-*.js`, 377 kB / 121 kB gzip) that the shell needs anyway. Fix when a second module exists: move nav
+  data out of feature barrels, keep layout imports to auth + farm-scope.
+- nit: the dev console showed one React Router warning "No `HydrateFallback` element"; fallbacks were added to the
+  lazy routes, not re-checked in the browser after the change (Playwright reports no console errors).
+- `Welcome.md` (Obsidian default) in the frontend vault is not linked from the index. I did not delete it because I
+  did not create it.
+
+## Questions (priority order)
+
+Ids are stable; code comments cite Q1 and Q3.
+
+### Q2 - Backend repo, `openapi.json`, dev API URL
+
+- Why it matters: every response schema is hand-built from docs; field names (e.g. `terminologyL2`, party fields) are
+  inferred and may differ from the real API.
+- Default chosen: Zod + MSW contract per feature (ADR 0003).
+- If answered: generate types with openapi-typescript, replace `schemas.ts` response parts, point
+  `VITE_API_BASE_URL` at the dev API, run the app with `VITE_API_MOCKING=false`.
+- Files: `src/features/*/schemas.ts`, `src/mocks/**`, `.env.development`.
+
+### Q1 - Token transport: httpOnly refresh cookie or tokens in the body?
+
+- Why it matters: tokens are memory-only, so every page reload signs the user out.
+- Default chosen: body tokens kept in a non-persisted Zustand store (ADR 0004); backend spec 3.01 3.1.9 leaves it open.
+- If cookie: `refresh` sends `credentials: 'include'` with no body, the session survives reloads via a silent refresh on
+  start; localStorage still never holds tokens.
+- Files: `src/features/auth/store/useSessionStore.ts`, `src/features/auth/sessionBridge.ts`,
+  `src/features/auth/api/authApi.ts`, `src/shared/api/apiClient.ts`.
+
+### Q3 - Roles: six in the backend, four in the brief; what can MANAGER see?
+
+- Why it matters: nav visibility and landing module depend on the matrix.
+- Default chosen: the backend's six roles (OWNER, ACCOUNTANT, MANAGER, AGRONOMIST, OPERATOR, VIEWER); prototype
+  default matrix for the four known ones; MANAGER and VIEWER rows invented (MANAGER = OWNER, VIEWER = view all).
+- If different: edit one row in the matrix. Better long term: the backend returns effective permissions (AN-12).
+- Files: `src/features/auth/permissions.ts`, `src/features/registry/permissions.ts`.
+
+### Q4 - Registry create/edit form: prototype modal or the brief's right-side drawer?
+
+- Why it matters: the brief and the prototype contradict each other.
+- Default chosen: modal, as in the prototype (ADR 0005); `shared/ui/Drawer` is built and tested for later modules.
+- If drawer: swap `Modal` for `Drawer` in one component.
+- Files: `src/features/registry/components/PartyFormDialog.tsx`.
+
+### Q8 - Accountant on Registry: view-only (prototype) or write (backend RBAC)?
+
+- Why it matters: decides whether Mühasib sees Add / Edit / Delete.
+- Default chosen: backend RBAC (ACCOUNTANT create, update, delete), REGISTRY_SPEC G-17.
+- If view-only: remove ACCOUNTANT from writers/deleters, and ask the backend to match.
+- Files: `src/features/registry/permissions.ts`, `src/mocks/handlers/parties.ts`.
+
+### Q9 - Party name uniqueness: owner rule or backend rule?
+
+- Why it matters: owner (19.10) wants unique per orchard across all party types with diacritics folded ("Aaf Meyvə" =
+  "Aaf Meyve"); the backend checks per (orchard, type) and only folds `İ I ı`.
+- Default chosen: show whatever the backend answers (422 `3.10.5-unique` on the name field); the mock copies the
+  backend rule.
+- If owner rule: backend change (AN-11); the frontend needs no change.
+- Files: `src/mocks/handlers/parties.ts`, `docs/API_NEEDS.md`.
+
+### Q11 - Registry import / export
+
+- Why it matters: the prototype has İmport / İxrac on the registry; the backend has no registry CSV export yet and its
+  import is all-or-nothing with a dry run, unlike the prototype's column mapping.
+- Default chosen: toolbar not built (AN-9).
+- If wanted now: build upload -> dry-run result -> commit flow against the backend contract once it exists.
+- Files: new components in `src/features/registry/`.
+
+### Q5 - Hosting / deploy target and git remote
+
+- Why it matters: CI, env files and base path depend on it.
+- Default chosen: local git only, no remote, no push.
+- If answered: add the remote, a CI workflow running `npm run verify` and `npm run e2e`, and production env values.
+- Files: `.env.*`, future CI config.
+
+### Q6 - `farm` in code vs "orchard" / "bağ" in the UI
+
+- Why it matters: the brief wants one name per concept; the backend uses `farmId`, the product glossary says orchard.
+- Default chosen: `farm` in code (matches the API), "orchard" only in EN copy (`docs/GLOSSARY.md`).
+- If "orchard" everywhere: rename `features/farm-scope` and props; API field stays `farmId` at the boundary.
+- Files: `src/features/farm-scope/**`, `docs/GLOSSARY.md`.
+
+### Q10 - Active switch on mobile cards
+
+- Why it matters: the prototype has no way to toggle active on phones (G-25).
+- Default chosen: switch added to each card.
+- If not wanted: remove it from `PartyCardList`; the toggle stays in the table.
+- Files: `src/features/registry/components/PartyCardList.tsx`.
+
+### Q7 - English copy review
+
+- Why it matters: the prototype has no EN dictionary; all EN strings were written by Claude.
+- Default chosen: Claude's EN copy, AZ copy taken from the prototype.
+- If someone reviews: edit `en.json` only; `npm run i18n:check` keeps parity.
+- Files: `src/shared/i18n/locales/en.json`.
+
+### Q12 - Version pins below latest
+
+- Why it matters: TypeScript 6.0 (not 7), ESLint 9 (not 10), @hookform/resolvers 5.9 (not 6) because of peer ranges /
+  install failure.
+- Default chosen: pinned (ADR 0001).
+- If upgrade wanted: wait for typescript-eslint and eslint-plugin-jsx-a11y releases that support them.
+- Files: `package.json`.

@@ -26,14 +26,14 @@ Status: complete (commit f18ab63)
 
 ## Phase 2 - Repo docs
 
-Status: pending
+Status: complete (commit 9ef9bbb)
 
 - `CLAUDE.md`, `docs/ARCHITECTURE.md`, `CONTRIBUTING.md`, `docs/GLOSSARY.md`, `docs/API_NEEDS.md`, ADRs in `docs/adr/`.
 - Verify: files exist, links point to real paths.
 
 ## Phase 3 - Design tokens + shared/ui primitives
 
-Status: in_progress (tokens + primitives written; primitive tests still missing)
+Status: complete (Switch, Drawer, ConfirmDialog tests in src/shared/ui/primitives.test.tsx)
 
 - Tokens from docs/design/TOKENS.md into Tailwind `@theme` CSS variables (no raw hex in components).
 - Primitives from PATTERNS.md: Button, Input, Select, Textarea, Checkbox, Switch, Field (label+error), Badge,
@@ -43,7 +43,7 @@ Status: in_progress (tokens + primitives written; primitive tests still missing)
 
 ## Phase 4 - Infrastructure
 
-Status: in_progress (env, apiClient + tests, queryClient, i18n + parity, format + tests done; useTerm, MSW browser bootstrap and real handlers missing)
+Status: complete (useTerm in features/farm-scope, MSW browser start in main.tsx, handlers in src/mocks)
 
 - `shared/config/env.ts` (zod), `shared/api/apiClient.ts` (envelope `{data, meta}` / `{error}`, ApiError, Page<T>,
   auth header, 401 refresh-once), QueryClient provider, MSW browser + node setup.
@@ -54,7 +54,7 @@ Status: in_progress (env, apiClient + tests, queryClient, i18n + parity, format 
 
 ## Phase 5 - App shell
 
-Status: in_progress (auth schemas/store/api hooks/permissions/sessionBridge done; UI components, farm-scope feature, app layout, router missing)
+Status: complete (commit 635ab82; tests in src/test/auth.test.tsx)
 
 - Auth feature: login (split layout), forgot password, sent screen; session store (Zustand, tokens in memory only).
 - Role-based nav (UX only), route guards, role-based redirect after login, orchard switcher (selected farm in
@@ -63,7 +63,7 @@ Status: in_progress (auth schemas/store/api hooks/permissions/sessionBridge done
 
 ## Phase 6 - Registry module (template)
 
-Status: pending
+Status: complete (import/export deferred: AN-9; tests in src/test/registry.test.tsx)
 
 - Customers + Suppliers tabs: list (table desktop / cards mobile), search, active switch, detail view, create/edit
   drawer form (RHF + zod), delete confirm, "Bütün bağlar" read-only mode, loading/error/empty states.
@@ -72,14 +72,14 @@ Status: pending
 
 ## Phase 7 - Playwright key flow
 
-Status: pending
+Status: complete (commit 528a67c; runs on the dev server instead of vite preview, desktop + phone)
 
 - Playwright config against `vite preview` with MSW enabled; flow: login -> registry -> create customer.
 - Verify: `npm run e2e` green (or recorded as blocked with exact error if browsers cannot install).
 
 ## Phase 8 - Frontend wiki
 
-Status: pending
+Status: complete (15 pages, orphan check in progress.md)
 
 - FRONTEND_WIKI: CLAUDE.md schema, index, log, overview pages, Module Status, modules/Registry, components,
   decisions, api/API Needs, questions/Open Questions.
@@ -87,7 +87,7 @@ Status: pending
 
 ## Phase 9 - Morning report
 
-Status: pending
+Status: complete
 
 - `MORNING_QUESTIONS.md` with morning report at the top (done + verify output, blocked, questions by priority).
 - Final full gate run and output recorded in progress.md.

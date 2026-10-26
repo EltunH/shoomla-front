@@ -18,26 +18,17 @@
   refresh cannot revive a logged-out session.
 - Gate at commit "wip: app shell, mocks and registry components": typecheck ok, lint ok, 15 tests, build ok.
 
+- Session 2 (2026-10-26 evening, unattended): router + bootstrap (commit 635ab82), app-level tests (28 total),
+  Playwright key flow desktop + phone (528a67c), repo docs + ADRs (9ef9bbb), Drawer test, frontend wiki (15 pages,
+  orphan/broken-link check: none except Obsidian's default Welcome.md), MORNING_QUESTIONS.md with morning report.
+- Visual check (Playwright browser) at 1280px and 390px: registry list, create form sheet, mobile nav ok.
+- Final gate 20:12: typecheck ok, lint ok, i18n parity ok (164 keys), 28 tests passed, build ok; e2e 2 passed.
+
 ## RESUME HERE (next session)
 
-Do next, in order:
+First deliverable is complete. Next, in order:
 
-1. DONE in commit "wip: registry views": PartyDetailDialog, DeletePartyDialog, RegistrySectionSelect, PartiesView, RegistryPage (was: handle
-   422 rule 3.10.5-balance), RegistrySectionSelect (mobile "Bölmə" select), PartiesView (PageHeader + count,
-   all-farms notice, VIEWER read-only banner, SearchInput bound to ?q= with useDebouncedValue 300ms, states:
-   ListSkeleton / ErrorState / EmptyState / noMatches, table md+ and cards below md, load more), export
-   PartiesView from features/registry/index.ts; pages/RegistryPage.tsx reads :tab via partyTypeFromSegment.
-2. src/app/router.tsx (createBrowserRouter: /login, /forgot-password lazy; AppLayout with errorElement
-   RouteErrorBoundary; module placeholders wrapped in RequireModule; registry -> redirect to customers,
-   registry/:tab -> lazy RegistryPage; * -> NotFound), src/app/App.tsx (QueryClientProvider, Toaster,
-   RouterProvider; configureApiAuth(createSessionBridge(() => { queryClient.clear(); router.navigate(login) }))),
-   src/main.tsx (initI18n(useLanguageStore.getState().language); if env.isApiMocking await worker.start()).
-   Delete src/app/App.test.tsx placeholder and replace with real tests.
-3. Tests: Switch/ConfirmDialog primitives, permissions (nav per role, landing), login flow with MSW
-   (invalid credentials banner, role redirect), registry (list renders, create, duplicate name 422 shown on
-   name field, delete blocked, VIEWER has no write buttons).
-4. Visual check in Chrome (allowed by .claude/settings.local.json) at 1280px and 390px against prototype.
-5. Phases 2 (docs), 7 (Playwright), 8 (frontend wiki), 9 (MORNING_QUESTIONS.md) of task_plan.md.
-   Decisions/questions collected so far are in findings.md (move to MORNING_QUESTIONS.md in phase 9), plus:
-   alert count endpoint (AN-6), party balance field (AN-2), all-farms party list (AN-5), import/export deferred,
-   mobile active switch added to cards (prototype gap G-25).
+1. Morning: give the owner the report and questions from MORNING_QUESTIONS.md one by one (in Azerbaijani).
+2. Apply answers (Q2 openapi.json -> codegen first; Q1 token transport; Q3 role matrix; Q4 modal vs drawer).
+3. Next module: pick the one with the smallest backend gap (gap report), read its wiki module page and prototype
+   screen, copy the features/registry shape. Fix the code-splitting risk noted in MORNING_QUESTIONS.md then.
