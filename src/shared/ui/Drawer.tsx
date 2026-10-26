@@ -1,0 +1,71 @@
+import { X } from 'lucide-react';
+import { Dialog } from 'radix-ui';
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { cn } from '@/shared/lib/cn';
+import { IconButton } from './IconButton';
+
+const WIDTHS = {
+  md: 'md:w-[min(80vw,560px)]',
+  lg: 'md:w-[min(80vw,840px)]',
+  xl: 'md:w-[min(80vw,1150px)]',
+} as const;
+
+type DrawerProps = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: ReactNode;
+  description?: ReactNode;
+  footer?: ReactNode;
+  width?: keyof typeof WIDTHS;
+  children?: ReactNode;
+};
+
+/** Right-side create/edit drawer (PATTERNS.md section 10); full width on phones. */
+export function Drawer({
+  open,
+  onOpenChange,
+  title,
+  description,
+  footer,
+  width = 'lg',
+  children,
+}: DrawerProps) {
+  const { t } = useTranslation();
+  return (
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-50 animate-fade bg-overlay" />
+        <Dialog.Content
+          {...(description ? {} : { 'aria-describedby': undefined })}
+          className={cn(
+            'fixed inset-y-0 right-0 z-50 flex w-full animate-drawer flex-col bg-surface shadow-drawer',
+            WIDTHS[width],
+          )}
+        >
+          <div className="flex items-center justify-between gap-3 border-b border-divider px-6 py-5 lg:px-12">
+            <div className="min-w-0">
+              <Dialog.Title className="text-drawer-title font-bold text-ink">{title}</Dialog.Title>
+              {description && (
+                <Dialog.Description className="mt-[3px] text-compact text-muted">
+                  {description}
+                </Dialog.Description>
+              )}
+            </div>
+            <Dialog.Close asChild>
+              <IconButton label={t('common.actions.close')} icon={<X className="size-[19px]" />} />
+            </Dialog.Close>
+          </div>
+          <div className="flex-1 overflow-y-auto px-6 py-[22px] lg:px-12 lg:py-[30px]">
+            {children}
+          </div>
+          {footer && (
+            <div className="flex justify-end gap-[10px] border-t border-divider px-6 py-[18px] lg:px-12">
+              {footer}
+            </div>
+          )}
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}

@@ -1,0 +1,219 @@
+{
+  "common": {
+    "appName": "Shoomla",
+    "actions": {
+      "save": "Yadda saxla",
+      "add": "Əlavə et",
+      "cancel": "Ləğv et",
+      "delete": "Sil",
+      "edit": "Redaktə et",
+      "close": "Bağla",
+      "retry": "Yenidən cəhd et",
+      "clear": "Təmizlə",
+      "loadMore": "Daha çox göstər",
+      "newRecord": "Yeni qeyd",
+      "reload": "Səhifəni yenilə"
+    },
+    "states": {
+      "loading": "Yüklənir…",
+      "errorTitle": "Məlumat yüklənmədi",
+      "errorText": "Bağlantını yoxlayıb yenidən cəhd edin.",
+      "noResults": "Nəticə tapılmadı."
+    },
+    "status": {
+      "active": "Aktiv",
+      "inactive": "Deaktiv"
+    },
+    "form": {
+      "requiredMark": "məcburi",
+      "optional": "(istəyə bağlı)"
+    },
+    "readOnlyRole": "Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişiklik lazımdırsa Sahibə müraciət edin.",
+    "errors": {
+      "generic": "Xəta baş verdi. Yenidən cəhd edin.",
+      "network": "Serverə qoşulmaq olmadı. İnternet bağlantısını yoxlayın.",
+      "unavailable": "Server müvəqqəti məşğuldur — bir az sonra yenidən cəhd edin.",
+      "forbidden": "Bu əməliyyat üçün icazəniz yoxdur.",
+      "notFound": "Qeyd tapılmadı.",
+      "stale": "Qeyd başqa istifadəçi tərəfindən dəyişdirilib — siyahını yeniləyib yenidən cəhd edin.",
+      "rateLimited": "Çox sayda cəhd — bir az sonra yenidən yoxlayın.",
+      "locked": "Bu dövr bağlanıb — dəyişiklik edilə bilməz.",
+      "sessionExpired": "Sessiyanın vaxtı bitdi — yenidən daxil olun."
+    },
+    "boundary": {
+      "title": "Gözlənilməz xəta",
+      "text": "Səhifə açılarkən xəta baş verdi. Səhifəni yeniləyin; təkrarlansa, Sahibə xəbər verin."
+    },
+    "notFoundPage": {
+      "title": "Səhifə tapılmadı",
+      "back": "Ana səhifəyə qayıt"
+    },
+    "comingSoon": "Bu modul növbəti mərhələdə qurulacaq."
+  },
+  "validation": {
+    "required": "Bu sahə məcburidir",
+    "minLength": "Ən azı {{count}} simvol yazın",
+    "maxLength": "Ən çox {{count}} simvol ola bilər",
+    "email": "E-poçt ünvanı düzgün deyil",
+    "phone": "Telefonda yalnız rəqəm, +, boşluq, mötərizə və tire ola bilər"
+  },
+  "auth": {
+    "brandHeadline": "Bağ və üzümlüyü tək sistemdə idarə edin.",
+    "brandText": "Çox-bağ, tək təşkilat. Torpaq → əkmə → əməliyyat → mənfəət.",
+    "brandStats": "12 modul · AZ / EN",
+    "loginTitle": "Daxil olun",
+    "loginSubtitle": "Hesabınıza giriş edin",
+    "email": "E-poçt",
+    "emailPlaceholder": "ad@sirket.az",
+    "password": "Parol",
+    "rememberMe": "Məni xatırla",
+    "forgotLink": "Parolu unutmusunuz?",
+    "submit": "Daxil ol",
+    "invalidCredentials": "E-poçt və ya parol yanlışdır.",
+    "forgotTitle": "Parolu bərpa et",
+    "forgotText": "E-poçt ünvanınızı daxil edin — bərpa linkini göndərəcəyik.",
+    "sendLink": "Bərpa linki göndər",
+    "backToLogin": "Girişə qayıt",
+    "sentTitle": "E-poçt göndərildi",
+    "sentText": "Bərpa linki <strong>{{email}}</strong> ünvanına göndərildi. Gələnlər qutunuzu yoxlayın.",
+    "sentNoLink": "Link gəlmədi?",
+    "resend": "Yenidən göndər",
+    "footer": "© {{year}} Shoomla",
+    "logout": "Çıxış"
+  },
+  "shell": {
+    "nav": {
+      "dashboard": "İdarə paneli",
+      "orchards": "Bağlar & Torpaq",
+      "plantings": "Əkmələr & Mövsümlər",
+      "fieldWork": "Sahə işləri",
+      "materials": "Materiallar & Anbar",
+      "finance": "Maliyyə",
+      "agronomy": "Aqronomluq",
+      "irrigation": "Suvarma & Göllər",
+      "machinery": "Texnika",
+      "registry": "Reyestr",
+      "alerts": "Xəbərdarlıqlar",
+      "audit": "Audit jurnalı"
+    },
+    "mainNav": "Əsas menyu",
+    "openMenu": "Menyunu aç",
+    "closeMenu": "Menyunu bağla",
+    "allFarms": "Bütün bağlar",
+    "allFarmsKind": "Təşkilat",
+    "farmKind": "Bağ",
+    "archivedFarm": "arxiv",
+    "farmSwitcher": "Bağ seçimi",
+    "alerts": "Xəbərdarlıqlar",
+    "switchLanguage": "Dili dəyiş",
+    "otherLanguage": "EN",
+    "roles": {
+      "OWNER": "Sahib",
+      "ACCOUNTANT": "Mühasib",
+      "MANAGER": "Menecer",
+      "AGRONOMIST": "Aqronom",
+      "OPERATOR": "Operator",
+      "VIEWER": "Baxış"
+    }
+  },
+  "registry": {
+    "title": "Reyestr",
+    "subtitle": "Reyestr · {{count}} qeyd",
+    "sectionSelect": "Bölmə",
+    "groups": {
+      "parties": "Tərəflər"
+    },
+    "tabs": {
+      "CUSTOMER": "Müştərilər",
+      "SUPPLIER": "Təchizatçılar",
+      "LANDOWNER": "Torpaq sahibləri"
+    },
+    "partyType": {
+      "CUSTOMER": "Müştəri",
+      "SUPPLIER": "Təchizatçı",
+      "LANDOWNER": "Torpaq sahibi"
+    },
+    "allFarmsNotice": "Bütün bağlar seçilib. Tərəflər bağa məxsusdur — siyahını görmək, əlavə etmək və redaktə üçün yuxarıdan bağ seçin.",
+    "searchPlaceholder": "bu siyahıda axtar…",
+    "searchLabel": "Siyahıda axtar",
+    "empty": "Bu siyahıda hələ qeyd yoxdur.",
+    "noMatches": "Axtarışa uyğun qeyd yoxdur.",
+    "columns": {
+      "name": "Ad",
+      "legalForm": "Növ",
+      "category": "Kateqoriya",
+      "phone": "Telefon",
+      "address": "Ünvan",
+      "taxId": "VÖEN",
+      "note": "Qeyd",
+      "balance": "Balans",
+      "status": "Status",
+      "actions": "Əməliyyatlar"
+    },
+    "legalForm": {
+      "none": "—",
+      "INDIVIDUAL": "Fiziki",
+      "LEGAL": "Hüquqi"
+    },
+    "call": "Zəng et",
+    "activeHint": "Aktivdir",
+    "inactiveHint": "Deaktivdir — seçimlərdə görünmür",
+    "toggleActive": "{{name}} — aktivlik",
+    "balance": {
+      "none": "— hərəkət yoxdur",
+      "receivable": "Alacaq",
+      "payable": "Verəcək"
+    },
+    "toast": {
+      "created": "{{name}} əlavə edildi",
+      "updated": "{{name}} yeniləndi",
+      "deleted": "{{name}} silindi",
+      "activated": "{{name}} — aktivləşdirildi",
+      "deactivated": "{{name}} — deaktiv edildi"
+    },
+    "form": {
+      "newTitle": {
+        "CUSTOMER": "Yeni müştəri",
+        "SUPPLIER": "Yeni təchizatçı",
+        "LANDOWNER": "Yeni torpaq sahibi"
+      },
+      "editTitle": {
+        "CUSTOMER": "Redaktə — müştəri",
+        "SUPPLIER": "Redaktə — təchizatçı",
+        "LANDOWNER": "Redaktə — torpaq sahibi"
+      },
+      "name": "Ad",
+      "legalForm": "Növ",
+      "category": "Kateqoriya",
+      "phone": "Telefon",
+      "address": "Ünvan",
+      "taxId": "VÖEN / rekvizit",
+      "note": "Qeyd",
+      "namePlaceholder": {
+        "CUSTOMER": "məs. Rəşad Fermer",
+        "SUPPLIER": "məs. AqroTing MMC",
+        "LANDOWNER": "məs. Rəşid Məmmədov və ya Quba Bələdiyyəsi"
+      },
+      "categoryPlaceholder": "məs. Gübrə, Ting, Nəqliyyat…",
+      "phonePlaceholder": "məs. +994 50 123 45 67",
+      "addressPlaceholder": "şəhər / rayon, küçə, bina…",
+      "taxIdPlaceholder": "rəsmi qeydiyyat varsa",
+      "notePlaceholder": "sərbəst qeyd",
+      "createNote": "Qeyd birbaşa bu bağın Reyestrinə yazılır.",
+      "editNote": "Köhnə qeydlər dəyişdirilmir (kağız-dəftər prinsipi) — onlarda əvvəlki ad yazılı qalır.",
+      "duplicateName": "Bu bağda bu adda qeyd artıq var."
+    },
+    "delete": {
+      "title": "Silinsin?",
+      "body": "<strong>{{name}}</strong> — {{list}} siyahısından silinəcək.",
+      "blocked": "Açıq balans var — borc bağlanmamış qeyd silinmir. Əvvəl Kassa & Balanslarda hesabı bağlayın. Hələlik yalnız status açarı ilə deaktiv edə bilərsiniz.",
+      "advice": "Silinən qeydin surəti Audit jurnalına yazılır. Qeydi saxlayıb seçimlərdən çıxarmaq üçün silmək əvəzinə status açarı ilə deaktiv edin."
+    },
+    "detail": {
+      "type": "Tip",
+      "farm": "Bağ",
+      "farmNote": "{{farm}} — bu bağın tərəfi (digər bağda eyni ad ayrı tərəfdir)",
+      "balanceTitle": "Balans"
+    }
+  }
+}

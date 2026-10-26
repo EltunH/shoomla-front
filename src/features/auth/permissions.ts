@@ -1,0 +1,36 @@
+import { MODULES, type ModuleId } from '@/shared/config/routes';
+import type { Role } from './types';
+
+// UX only: decides which nav items and write buttons are shown. The backend enforces every permission.
+// Source: prototype default matrix `_rolePermDefault` (docs/design/PATTERNS.md "Role-based visibility").
+// MANAGER has no prototype default and mirrors OWNER until decided (MORNING_QUESTIONS Q3).
+
+export type AccessLevel = 'none' | 'view' | 'full';
+
+const N = 'none';
+const V = 'view';
+const F = 'full';
+
+// Column order = MODULES order.
+const MATRIX: Record<Role, readonly AccessLevel[]> = {
+  OWNER: [F, F, F, F, F, F, F, F, F, F, F, F],
+  MANAGER: [F, F, F, F, F, F, F, F, F, F, F, F],
+  ACCOUNTANT: [V, V, N, N, V, F, N, N, V, V, V, V],
+  AGRONOMIST: [N, V, N, V, N, N, F, V, N, N, V, N],
+  OPERATOR: [N, N, N, F, F, N, N, F, N, N, N, N],
+  VIEWER: [V, V, V, V, V, V, V, V, V, V, V, V],
+};
+
+export function moduleAccess(role: Role, module: ModuleId): AccessLevel {
+  return MATRIX[role][MODULES.indexOf(module)] ?? 'none';
+}
+
+export function canSee(role: Role, module: ModuleId) {
+  return moduleAccess(role, module) !== 'none';
+}
+
+/** Landing module after sign-in: Dashboard for the owner, otherwise the first visible module (prototype L16516). */
+export function landingModule(role: Role): ModuleId | null {
+  if (role === 'OWNER') return 'dashboard';
+  return MODULES.find((module) => canSee(role, module)) ?? null;
+}

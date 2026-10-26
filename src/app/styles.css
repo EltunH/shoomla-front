@@ -1,1 +1,146 @@
 @import 'tailwindcss';
+
+/*
+ * Design tokens. Values come from the prototype (docs/design/TOKENS.md); components use these names only,
+ * never raw hex. Mobile-first: base styles are the phone layout, `md:` (820px) is the prototype's desktop
+ * switch (`vw < 820` = mobile), `lg:` (960px) widens drawers and two-column forms.
+ */
+@theme {
+  --font-sans: 'Inter', system-ui, sans-serif;
+
+  --breakpoint-md: 820px;
+  --breakpoint-lg: 960px;
+  --breakpoint-xl: 1200px;
+
+  --color-brand-50: #f0fdf4;
+  --color-brand-100: #dcfce7;
+  --color-brand-200: #bbf7d0;
+  --color-brand-300: #86efac;
+  --color-brand-400: #4ade80;
+  --color-brand-600: #16a34a;
+  --color-brand-700: #15803d;
+  --color-brand-800: #166534;
+  --color-brand-900: #14532d;
+
+  --color-surface: #ffffff;
+  --color-canvas: #f8fafc;
+  --color-divider: #f1f5f9;
+  --color-border: #e2e8f0;
+  --color-disabled: #cbd5e1;
+  --color-subtle: #94a3b8;
+  --color-muted: #64748b;
+  --color-ink-3: #475569;
+  --color-ink-2: #334155;
+  --color-ink: #0f172a;
+
+  --color-danger: #dc2626;
+  --color-danger-strong: #b91c1c;
+  --color-danger-soft: #fee2e2;
+  --color-danger-tint: #fef2f2;
+  --color-danger-border: #fecaca;
+  --color-danger-input: #fca5a5;
+  --color-notify: #ef4444;
+
+  --color-warning: #b45309;
+  --color-warning-strong: #92400e;
+  --color-warning-accent: #d97706;
+  --color-warning-tint: #fffbeb;
+  --color-warning-border: #fde68a;
+
+  --color-pending: #c2410c;
+  --color-pending-soft: #ffedd5;
+
+  --color-info: #0369a1;
+  --color-info-tint: #f0f9ff;
+  --color-info-border: #bae6fd;
+
+  --color-progress: #1d4ed8;
+  --color-progress-soft: #dbeafe;
+
+  --color-overlay: rgb(15 23 42 / 0.45);
+
+  --radius-chip: 7px;
+  --radius-control: 9px;
+  --radius-callout: 10px;
+  --radius-card-sm: 12px;
+  --radius-card: 14px;
+  --radius-modal: 16px;
+
+  --text-caption: 10.5px;
+  --text-badge: 11.5px;
+  --text-label: 12px;
+  --text-compact: 12.5px;
+  --text-body: 13px;
+  --text-control: 13.5px;
+  --text-input: 14px;
+  --text-card-title: 15px;
+  --text-modal-title: 16px;
+  --text-drawer-title: 17px;
+  --text-page-title: 22px;
+  --text-auth-title: 24px;
+  --text-headline: 34px;
+
+  --shadow-dropdown: 0 10px 24px -12px rgb(15 23 42 / 0.25);
+  --shadow-menu: 0 12px 28px rgb(15 23 42 / 0.12);
+  --shadow-modal: 0 24px 70px rgb(15 23 42 / 0.28);
+  --shadow-toast: 0 10px 28px rgb(15 23 42 / 0.18);
+  --shadow-drawer: -12px 0 40px rgb(15 23 42 / 0.18);
+  --shadow-nav: 10px 0 34px rgb(15 23 42 / 0.2);
+  --shadow-knob: 0 1px 2px rgb(15 23 42 / 0.25);
+
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --animate-fade: fade 0.18s ease both;
+  --animate-drawer: drawer-in 0.24s var(--ease-standard) both;
+  --animate-slide-in: slide-in 0.22s var(--ease-standard) both;
+
+  @keyframes fade {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes drawer-in {
+    from {
+      transform: translateX(100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+  @keyframes slide-in {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+}
+
+@layer base {
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+  }
+
+  /* The prototype has no focus style at all; a visible ring is required by the a11y rule. */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-600;
+  }
+
+  /* Prevents iOS zoom on focus and enlarges touch targets (prototype L65-72). */
+  @media (pointer: coarse) {
+    input,
+    select,
+    textarea {
+      font-size: 16px;
+    }
+  }
+}
+
+@utility tnum {
+  font-variant-numeric: tabular-nums;
+}

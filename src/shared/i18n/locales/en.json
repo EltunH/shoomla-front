@@ -1,0 +1,219 @@
+{
+  "common": {
+    "appName": "Shoomla",
+    "actions": {
+      "save": "Save",
+      "add": "Add",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "edit": "Edit",
+      "close": "Close",
+      "retry": "Try again",
+      "clear": "Clear",
+      "loadMore": "Show more",
+      "newRecord": "New record",
+      "reload": "Reload page"
+    },
+    "states": {
+      "loading": "Loading…",
+      "errorTitle": "Could not load data",
+      "errorText": "Check the connection and try again.",
+      "noResults": "No results found."
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "form": {
+      "requiredMark": "required",
+      "optional": "(optional)"
+    },
+    "readOnlyRole": "Your role is view-only in this module — write buttons are hidden. Ask the Owner if a change is needed.",
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "network": "Could not reach the server. Check your internet connection.",
+      "unavailable": "The server is busy — please try again in a moment.",
+      "forbidden": "You do not have permission for this action.",
+      "notFound": "Record not found.",
+      "stale": "Someone else changed this record — refresh the list and try again.",
+      "rateLimited": "Too many attempts — please try again later.",
+      "locked": "This period is locked — changes are not allowed.",
+      "sessionExpired": "Your session has expired — please sign in again."
+    },
+    "boundary": {
+      "title": "Unexpected error",
+      "text": "Something went wrong while opening this page. Reload the page; if it happens again, tell the Owner."
+    },
+    "notFoundPage": {
+      "title": "Page not found",
+      "back": "Back to the home page"
+    },
+    "comingSoon": "This module will be built in a later phase."
+  },
+  "validation": {
+    "required": "This field is required",
+    "minLength": "Enter at least {{count}} characters",
+    "maxLength": "At most {{count}} characters",
+    "email": "Invalid e-mail address",
+    "phone": "Phone may contain only digits, +, spaces, brackets and dashes"
+  },
+  "auth": {
+    "brandHeadline": "Run your orchards and vineyards in one system.",
+    "brandText": "Many orchards, one organisation. Land → planting → field work → profit.",
+    "brandStats": "12 modules · AZ / EN",
+    "loginTitle": "Sign in",
+    "loginSubtitle": "Sign in to your account",
+    "email": "E-mail",
+    "emailPlaceholder": "name@company.az",
+    "password": "Password",
+    "rememberMe": "Remember me",
+    "forgotLink": "Forgot your password?",
+    "submit": "Sign in",
+    "invalidCredentials": "Incorrect e-mail or password.",
+    "forgotTitle": "Reset your password",
+    "forgotText": "Enter your e-mail address — we will send you a reset link.",
+    "sendLink": "Send reset link",
+    "backToLogin": "Back to sign in",
+    "sentTitle": "E-mail sent",
+    "sentText": "A reset link was sent to <strong>{{email}}</strong>. Check your inbox.",
+    "sentNoLink": "Did not get the link?",
+    "resend": "Send again",
+    "footer": "© {{year}} Shoomla",
+    "logout": "Sign out"
+  },
+  "shell": {
+    "nav": {
+      "dashboard": "Dashboard",
+      "orchards": "Orchards & Land",
+      "plantings": "Plantings & Seasons",
+      "fieldWork": "Field work",
+      "materials": "Materials & Stock",
+      "finance": "Finance",
+      "agronomy": "Agronomy",
+      "irrigation": "Irrigation & Ponds",
+      "machinery": "Machinery",
+      "registry": "Registry",
+      "alerts": "Alerts",
+      "audit": "Audit Log"
+    },
+    "mainNav": "Main menu",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "allFarms": "All orchards",
+    "allFarmsKind": "Organisation",
+    "farmKind": "Orchard",
+    "archivedFarm": "archived",
+    "farmSwitcher": "Select orchard",
+    "alerts": "Alerts",
+    "switchLanguage": "Change language",
+    "otherLanguage": "AZ",
+    "roles": {
+      "OWNER": "Owner",
+      "ACCOUNTANT": "Accountant",
+      "MANAGER": "Manager",
+      "AGRONOMIST": "Agronomist",
+      "OPERATOR": "Operator",
+      "VIEWER": "Viewer"
+    }
+  },
+  "registry": {
+    "title": "Registry",
+    "subtitle": "Registry · {{count}} records",
+    "sectionSelect": "Section",
+    "groups": {
+      "parties": "Parties"
+    },
+    "tabs": {
+      "CUSTOMER": "Customers",
+      "SUPPLIER": "Suppliers",
+      "LANDOWNER": "Landowners"
+    },
+    "partyType": {
+      "CUSTOMER": "Customer",
+      "SUPPLIER": "Supplier",
+      "LANDOWNER": "Landowner"
+    },
+    "allFarmsNotice": "All orchards are selected. Parties belong to an orchard — select one above to see, add or edit the list.",
+    "searchPlaceholder": "search this list…",
+    "searchLabel": "Search the list",
+    "empty": "There are no records in this list yet.",
+    "noMatches": "No records match the search.",
+    "columns": {
+      "name": "Name",
+      "legalForm": "Type",
+      "category": "Category",
+      "phone": "Phone",
+      "address": "Address",
+      "taxId": "Tax ID",
+      "note": "Note",
+      "balance": "Balance",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "legalForm": {
+      "none": "—",
+      "INDIVIDUAL": "Individual",
+      "LEGAL": "Legal entity"
+    },
+    "call": "Call",
+    "activeHint": "Active",
+    "inactiveHint": "Inactive — not shown in pickers",
+    "toggleActive": "{{name}} — active",
+    "balance": {
+      "none": "— no movements",
+      "receivable": "Receivable",
+      "payable": "Payable"
+    },
+    "toast": {
+      "created": "{{name}} added",
+      "updated": "{{name}} updated",
+      "deleted": "{{name}} deleted",
+      "activated": "{{name}} — activated",
+      "deactivated": "{{name}} — deactivated"
+    },
+    "form": {
+      "newTitle": {
+        "CUSTOMER": "New customer",
+        "SUPPLIER": "New supplier",
+        "LANDOWNER": "New landowner"
+      },
+      "editTitle": {
+        "CUSTOMER": "Edit — customer",
+        "SUPPLIER": "Edit — supplier",
+        "LANDOWNER": "Edit — landowner"
+      },
+      "name": "Name",
+      "legalForm": "Type",
+      "category": "Category",
+      "phone": "Phone",
+      "address": "Address",
+      "taxId": "Tax ID / bank details",
+      "note": "Note",
+      "namePlaceholder": {
+        "CUSTOMER": "e.g. Rashad Farmer",
+        "SUPPLIER": "e.g. AqroTing LLC",
+        "LANDOWNER": "e.g. Rashid Mammadov or Guba Municipality"
+      },
+      "categoryPlaceholder": "e.g. Fertiliser, Saplings, Transport…",
+      "phonePlaceholder": "e.g. +994 50 123 45 67",
+      "addressPlaceholder": "city / district, street, building…",
+      "taxIdPlaceholder": "if officially registered",
+      "notePlaceholder": "free note",
+      "createNote": "The record is written straight to this orchard's Registry.",
+      "editNote": "Old records are not rewritten (paper-ledger principle) — they keep the previous name.",
+      "duplicateName": "A record with this name already exists in this orchard."
+    },
+    "delete": {
+      "title": "Delete?",
+      "body": "<strong>{{name}}</strong> will be removed from the {{list}} list.",
+      "blocked": "There is an open balance — a record with unsettled debt cannot be deleted. Settle it in Cash & Balances first. For now you can only deactivate it with the status switch.",
+      "advice": "A copy of the deleted record goes to the Audit log. To keep the record but remove it from pickers, deactivate it with the status switch instead."
+    },
+    "detail": {
+      "type": "Type",
+      "farm": "Orchard",
+      "farmNote": "{{farm}} — this orchard's party (the same name in another orchard is a separate party)",
+      "balanceTitle": "Balance"
+    }
+  }
+}

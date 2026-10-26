@@ -17,7 +17,7 @@ Status: complete
 
 ## Phase 1 - Scaffold + tooling
 
-Status: pending
+Status: complete (commit f18ab63)
 
 - git init, Vite + React + TS strict (`noUncheckedIndexedAccess`), Tailwind v4, path alias `@/`.
 - ESLint 9 flat config: typescript-eslint, react-hooks, jsx-a11y, boundaries (app -> pages -> features -> shared).
@@ -33,7 +33,7 @@ Status: pending
 
 ## Phase 3 - Design tokens + shared/ui primitives
 
-Status: pending
+Status: in_progress (tokens + primitives written; primitive tests still missing)
 
 - Tokens from docs/design/TOKENS.md into Tailwind `@theme` CSS variables (no raw hex in components).
 - Primitives from PATTERNS.md: Button, Input, Select, Textarea, Checkbox, Switch, Field (label+error), Badge,
@@ -43,7 +43,7 @@ Status: pending
 
 ## Phase 4 - Infrastructure
 
-Status: pending
+Status: in_progress (env, apiClient + tests, queryClient, i18n + parity, format + tests done; useTerm, MSW browser bootstrap and real handlers missing)
 
 - `shared/config/env.ts` (zod), `shared/api/apiClient.ts` (envelope `{data, meta}` / `{error}`, ApiError, Page<T>,
   auth header, 401 refresh-once), QueryClient provider, MSW browser + node setup.
@@ -54,7 +54,7 @@ Status: pending
 
 ## Phase 5 - App shell
 
-Status: pending
+Status: in_progress (auth schemas/store/api hooks/permissions/sessionBridge done; UI components, farm-scope feature, app layout, router missing)
 
 - Auth feature: login (split layout), forgot password, sent screen; session store (Zustand, tokens in memory only).
 - Role-based nav (UX only), route guards, role-based redirect after login, orchard switcher (selected farm in

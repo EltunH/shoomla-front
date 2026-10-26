@@ -1,0 +1,160 @@
+import type { z } from 'zod';
+import { env } from '@/shared/config/env';
+import { ApiError } from './ApiError';
+import {
+  dataEnvelopeSchema,
+  errorEnvelopeSchema,
+  pageEnvelopeSchema,
+  toKnownCode,
+  type Page,
+} from './envelope';
+
+const API_PREFIX = '/v1';
+
+export type QueryParams = Record<string, string | number | boolean | null | undefined>;
+
+type RequestOptions = {
+  method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
+  query?: QueryParams;
+  body?: unknown;
+  signal?: AbortSignal;
+  /** Auth endpoints (login, refresh) must not trigger the refresh-and-retry cycle. */
+  skipAuth?: boolean;
+};
+
+// The session lives in the auth feature; shared code must not import it, so the app wires it in here.
+type AuthHooks = {
+  getAccessToken: () => string | null;
+  /** Returns true when a new access token was obtained. */
+  refresh: () => Promise<boolean>;
+  onSessionExpired: () => void;
+};
+
+let authHooks: AuthHooks | null = null;
+let refreshInFlight: Promise<boolean> | null = null;
+
+export function configureApiAuth(hooks: AuthHooks | null) {
+  authHooks = hooks;
+}
+
+function buildUrl(path: string, query?: QueryParams) {
+  const url = new URL(`${env.apiBaseUrl}${API_PREFIX}${path}`);
+  for (const [key, value] of Object.entries(query ?? {})) {
+    if (value !== undefined && value !== null && value !== '')
+      url.searchParams.set(key, String(value));
+  }
+  return url.toString();
+}
+
+async function send(path: string, options: RequestOptions): Promise<Response> {
+  const headers = new Headers({ Accept: 'application/json' });
+  if (options.body !== undefined) headers.set('Content-Type', 'application/json');
+  const token = options.skipAuth ? null : authHooks?.getAccessToken();
+  if (token) headers.set('Authorization', `Bearer ${token}`);
+
+  try {
+    return await fetch(buildUrl(path, options.query), {
+      method: options.method ?? 'GET',
+      headers,
+      body: options.body === undefined ? null : JSON.stringify(options.body),
+      signal: options.signal ?? null,
+    });
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') throw error;
+    throw new ApiError({ status: 0, code: 'NETWORK', message: 'Network request failed' });
+  }
+}
+
+// Concurrent 401s share one refresh call.
+function refreshOnce(hooks: AuthHooks) {
+  refreshInFlight ??= hooks.refresh().finally(() => {
+    refreshInFlight = null;
+  });
+  return refreshInFlight;
+}
+
+async function readJson(response: Response): Promise<unknown> {
+  const text = await response.text();
+  if (!text) return undefined;
+  try {
+    return JSON.parse(text);
+  } catch {
+    // A non-JSON body (proxy HTML error page) is reported by the caller as an UNKNOWN / CONTRACT error.
+    return undefined;
+  }
+}
+
+async function toApiError(response: Response): Promise<ApiError> {
+  const parsed = errorEnvelopeSchema.safeParse(await readJson(response));
+  if (!parsed.success) {
+    return new ApiError({
+      status: response.status,
+      code: response.status === 401 ? 'UNAUTHORIZED' : 'UNKNOWN',
+      message: response.statusText || `HTTP ${response.status}`,
+    });
+  }
+  const { code, message, details, requestId, rule } = parsed.data.error;
+  return new ApiError({
+    status: response.status,
+    code: toKnownCode(code),
+    message,
+    details,
+    requestId,
+    rule,
+  });
+}
+
+async function request(path: string, options: RequestOptions): Promise<unknown> {
+  let response = await send(path, options);
+
+  if (response.status === 401 && !options.skipAuth && authHooks) {
+    const hooks = authHooks;
+    const refreshed = await refreshOnce(hooks);
+    if (!refreshed) {
+      hooks.onSessionExpired();
+      throw await toApiError(response);
+    }
+    response = await send(path, options);
+  }
+
+  if (!response.ok) throw await toApiError(response);
+  return readJson(response);
+}
+
+function parseOrThrow<T>(schema: z.ZodType<T>, payload: unknown, path: string): T {
+  const result = schema.safeParse(payload);
+  if (result.success) return result.data;
+  // Contract drift between frontend and backend: surface it loudly, never render half-parsed data.
+  console.error(`[api] Response of ${path} does not match the contract`, result.error.issues);
+  throw new ApiError({
+    status: 200,
+    code: 'CONTRACT',
+    message: `Unexpected response from ${path}`,
+  });
+}
+
+/** Single-object endpoint: returns the validated `data` of the envelope. */
+export async function apiRequest<T>(
+  path: string,
+  schema: z.ZodType<T>,
+  options: RequestOptions = {},
+): Promise<T> {
+  const payload = await request(path, options);
+  return parseOrThrow(dataEnvelopeSchema(schema), payload, path).data;
+}
+
+/** Endpoint without a response body (204, or a body the caller ignores). */
+export async function apiCommand(path: string, options: RequestOptions = {}): Promise<void> {
+  await request(path, options);
+}
+
+/** Paginated list endpoint (`Page<T>`): validated items plus `{page, limit, total, totalCapped}`. */
+export async function apiPage<T>(
+  path: string,
+  itemSchema: z.ZodType<T>,
+  options: RequestOptions = {},
+): Promise<Page<T>> {
+  const payload = await request(path, options);
+  const parsed = parseOrThrow(pageEnvelopeSchema(itemSchema), payload, path);
+  return { items: parsed.data, meta: parsed.meta };
+}

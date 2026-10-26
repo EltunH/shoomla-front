@@ -33,3 +33,10 @@
 - TypeScript 6.0.3 instead of 7.0.2: typescript-eslint 8.72 peer range is `<6.1.0`.
 - ESLint 9.39 instead of 10: eslint-plugin-jsx-a11y 6.10.2 peer range stops at ^9.
 - Tokens kept in memory only (Zustand, not persisted) until the backend decides cookie vs header.
+- @hookform/resolvers 5.9.2 instead of 6.0.0: 6.0.0 install fails with ERESOLVE (optional peer conflict on `effect`).
+- Registry form: prototype uses a centred modal (catAdd), prompt says drawer -> built as Modal (full-screen sheet on
+  phones); switching to the shared Drawer is a one-component change. Question for the owner.
+- Mobile breakpoint is 820px (prototype `vw < 820`), not 480px.
+- Prototype has no AZ/EN dictionary (only nav labels); all EN copy is written by Claude and needs review.
+- MSW 3: `server.listen({ onUnhandledFrame })` replaces `onUnhandledRequest`.
+- TanStack Query 5.105: `queryClient.fetchQuery` is deprecated -> `queryClient.query`.

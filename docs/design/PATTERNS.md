@@ -41,8 +41,10 @@ repeated ones; everything else is a near-duplicate with a different padding or f
 | Small (row action)            | `background:#16a34a;color:#fff;border:none;border-radius:7px;padding:6px 11px;font-size:12px;font-weight:600` + check icon 13px                                                                                                    | "Tamamla" in field-work rows                         | L1367               |
 | Empty-state CTA               | `border-radius:10px;padding:11px 20px;font-size:13.5px;font-weight:700` + plus 15px                                                                                                                                                | "İlk kvartalı yarat"                                 | L460                |
 
-Note: only 11 primary buttons carry `agri-btn`; 29 other green buttons (`background:#16a34a`) have no class
-and therefore **no hover state** (e.g. L1175, L2328, L5196).
+Note: of 40 buttons with an inline `background:#16a34a` in the template, 6 carry `agri-btn` (hover to
+`#15803d`), 6 carry `agri-ghost` (hover = brightness filter) and 28 have no class and therefore **no hover
+state** (e.g. L2328, L5196). Buttons whose style comes from a JS variable (`R.pagePrimaryBtn`,
+`drawerSaveStyle`) are not in that count.
 
 Disabled primary: `background:#cbd5e1;color:#fff;cursor:not-allowed` (L16454, L16916).
 
