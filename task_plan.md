@@ -1,0 +1,93 @@
+# Task plan - Shoomla frontend, first deliverable
+
+Source prompt: `SHOOMLA_FRONTEND_PROMPT.md` (unattended mode, section 11). Scope = section 12 "First deliverable":
+scaffold + tooling + tokens + shared/ui primitives + apiClient + QueryClient + MSW + app shell + Registry module
+end-to-end (list + detail + drawer form) as the template module.
+
+Verify gate for every code phase: `npm run typecheck && npm run lint && npm run test && npm run build` green,
+then a local commit (no remote, no push).
+
+## Phase 0 - Read sources, plan files
+
+Status: complete
+
+- Read prompt, product wiki core pages, backend CONVENTIONS (K-03, K-04, K-10), auth spec 3.01, registry spec 3.10.
+- Prototype analysis delegated: docs/design/TOKENS.md, PATTERNS.md, REGISTRY_SPEC.md.
+- Verify: plan/findings/progress files exist.
+
+## Phase 1 - Scaffold + tooling
+
+Status: pending
+
+- git init, Vite + React + TS strict (`noUncheckedIndexedAccess`), Tailwind v4, path alias `@/`.
+- ESLint 9 flat config: typescript-eslint, react-hooks, jsx-a11y, boundaries (app -> pages -> features -> shared).
+- Prettier, husky + lint-staged, Vitest + RTL + jsdom, MSW.
+- Verify: typecheck/lint/test/build green with a smoke test.
+
+## Phase 2 - Repo docs
+
+Status: pending
+
+- `CLAUDE.md`, `docs/ARCHITECTURE.md`, `CONTRIBUTING.md`, `docs/GLOSSARY.md`, `docs/API_NEEDS.md`, ADRs in `docs/adr/`.
+- Verify: files exist, links point to real paths.
+
+## Phase 3 - Design tokens + shared/ui primitives
+
+Status: pending
+
+- Tokens from docs/design/TOKENS.md into Tailwind `@theme` CSS variables (no raw hex in components).
+- Primitives from PATTERNS.md: Button, Input, Select, Textarea, Checkbox, Switch, Field (label+error), Badge,
+  Tabs, Table + mobile CardList, Drawer, Modal/ConfirmDialog, Toast, EmptyState, ErrorState, Skeleton,
+  PageHeader, SearchInput.
+- Verify: unit tests for interactive primitives (Switch, Drawer, ConfirmDialog) + gate.
+
+## Phase 4 - Infrastructure
+
+Status: pending
+
+- `shared/config/env.ts` (zod), `shared/api/apiClient.ts` (envelope `{data, meta}` / `{error}`, ApiError, Page<T>,
+  auth header, 401 refresh-once), QueryClient provider, MSW browser + node setup.
+- i18n (react-i18next, az primary + en), parity script `npm run i18n:check`, `shared/lib/format.ts` (AZN from
+  integer qepik, numbers, dates via Intl az-AZ).
+- `useTerm()` accessor for tenant level names (from farm settings).
+- Verify: tests for apiClient (envelope, error normalization), formatters, i18n parity script + gate.
+
+## Phase 5 - App shell
+
+Status: pending
+
+- Auth feature: login (split layout), forgot password, sent screen; session store (Zustand, tokens in memory only).
+- Role-based nav (UX only), route guards, role-based redirect after login, orchard switcher (selected farm in
+  Zustand persist), language switch, mobile off-canvas drawer, route-level ErrorBoundary, lazy routes.
+- Verify: tests (login flow with MSW, nav visibility per role, guard redirect) + gate.
+
+## Phase 6 - Registry module (template)
+
+Status: pending
+
+- Customers + Suppliers tabs: list (table desktop / cards mobile), search, active switch, detail view, create/edit
+  drawer form (RHF + zod), delete confirm, "Bütün bağlar" read-only mode, loading/error/empty states.
+- MSW handlers + fixtures for `/v1/parties`; gaps to docs/API_NEEDS.md.
+- Verify: feature tests (list renders, create, validation errors from backend shown per field, delete) + gate.
+
+## Phase 7 - Playwright key flow
+
+Status: pending
+
+- Playwright config against `vite preview` with MSW enabled; flow: login -> registry -> create customer.
+- Verify: `npm run e2e` green (or recorded as blocked with exact error if browsers cannot install).
+
+## Phase 8 - Frontend wiki
+
+Status: pending
+
+- FRONTEND_WIKI: CLAUDE.md schema, index, log, overview pages, Module Status, modules/Registry, components,
+  decisions, api/API Needs, questions/Open Questions.
+- Verify: no orphan pages (every page linked from index).
+
+## Phase 9 - Morning report
+
+Status: pending
+
+- `MORNING_QUESTIONS.md` with morning report at the top (done + verify output, blocked, questions by priority).
+- Final full gate run and output recorded in progress.md.

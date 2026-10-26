@@ -1,0 +1,35 @@
+# Findings and decisions
+
+## Sources (read 2026-10-26)
+
+- Product wiki: `C:\Users\user\Desktop\Layihə analizi və hesabat\wiki\` (index, Product Overview, Glossary, Registry,
+  Users and Roles, Terminology Config).
+- Backend vault: `...\uploads\agri\CONVENTIONS.md` (K-03 tenancy, K-04 money, K-10 errors/envelope),
+  `texniki-hesabat\03-modullar\3.01-auth.md`, `3.10-registry.md`, `NOW.md`.
+
+## Backend contract facts (verified in sources)
+
+- Envelope: success `{data, meta}`, error `{error: {code, message, details, requestId, rule?}}`, prefix `/v1`,
+  camelCase fields (CONVENTIONS K-10).
+- List meta: `page, limit, total, totalCapped` (K-10, owner 2026-09-23).
+- Error codes: STALE_UPDATE, HARD_CAP_RETRO, STOCK_INSUFFICIENT, OVERLAP_CONFLICT, FORBIDDEN_SCOPE, 409 OVERDRAFT,
+  423 LOCKED, 422 VALIDATION (+ rule "R-##" or "3.10.5-unique" / "3.10.5-fk"), 429 RATE_LIMITED, 409 LAST_OWNER,
+  503 UNAVAILABLE. CSV export = file response outside the envelope.
+- Money: integer qepik in API (JSON number). Lengths cm, areas m2, stock quantities `...Milli` (1/1000 of unit).
+- Auth: POST /v1/auth/login (email, password, rememberMe) -> access + refresh token in body (session logs:
+  `accessToken`); /refresh rotates; /logout; /forgot-password (same response always); /reset-password;
+  GET /v1/auth/me -> name, role, farm scope, `farms: [{id, name, status ACTIVE|ARCHIVED}]`.
+  Access TTL 1 h. Token storage location (cookie vs header) is OPEN in backend spec (3.01 3.1.9).
+- Login errors: one generic banner "E-poçt və ya parol yanlışdır."; 429 -> "Çox sayda cəhd - bir az sonra yenidən
+  yoxlayın." Redirect after login: Operator -> Sahə işləri, Aqronom -> Aqronomluq, others -> Dashboard.
+- Roles in backend: 6 (Sahib OWNER, Mühasib, Menecer, Aqronom, Operator, Baxış). Prompt lists 4. -> question.
+- Registry is per farm (bağ-bağ): every catalogue route needs `farmId` (PATCH body, GET/{id} and DELETE query).
+  "Bütün bağlar" = read-only merged view, create/import blocked.
+- Parties: one registry with type (customer / supplier / landowner). Duplicate name -> 422 `3.10.5-unique`;
+  open balance blocks delete -> 422 `3.10.5-balance`. Active toggle = PATCH `active`.
+
+## Decisions taken (unattended defaults, see MORNING_QUESTIONS.md)
+
+- TypeScript 6.0.3 instead of 7.0.2: typescript-eslint 8.72 peer range is `<6.1.0`.
+- ESLint 9.39 instead of 10: eslint-plugin-jsx-a11y 6.10.2 peer range stops at ^9.
+- Tokens kept in memory only (Zustand, not persisted) until the backend decides cookie vs header.
