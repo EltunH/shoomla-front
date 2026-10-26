@@ -22,7 +22,7 @@
 
 Do next, in order:
 
-1. Registry UI still missing: PartyDetailDialog, DeletePartyDialog (pre-block when balance != 0, and handle
+1. DONE in commit "wip: registry views": PartyDetailDialog, DeletePartyDialog, RegistrySectionSelect, PartiesView, RegistryPage (was: handle
    422 rule 3.10.5-balance), RegistrySectionSelect (mobile "Bölmə" select), PartiesView (PageHeader + count,
    all-farms notice, VIEWER read-only banner, SearchInput bound to ?q= with useDebouncedValue 300ms, states:
    ListSkeleton / ErrorState / EmptyState / noMatches, table md+ and cards below md, load more), export
