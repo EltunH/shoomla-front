@@ -1,0 +1,86 @@
+import { LogOut } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { NavLink, useMatch, useNavigate } from 'react-router';
+import { canSee, useCurrentUser, useLogoutMutation } from '@/features/auth';
+import { PARTY_TABS } from '@/features/registry';
+import { cn } from '@/shared/lib/cn';
+import { MODULE_PATHS, MODULES, ROUTES } from '@/shared/config/routes';
+import { NAV_ICONS } from './navItems';
+
+const itemClasses = ({ isActive }: { isActive: boolean }) =>
+  cn(
+    'mb-0.5 flex items-center gap-3 rounded-control px-3 py-[10px] text-control md:py-[10px]',
+    isActive
+      ? 'bg-brand-50 font-semibold text-brand-700'
+      : 'font-medium text-ink-3 hover:bg-brand-50 hover:text-brand-700',
+  );
+
+function RegistrySubNav({ onNavigate }: { onNavigate: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <div className="mt-0.5 mb-2 ml-[22px] border-l border-border pl-[10px]">
+      <p className="px-[10px] pt-1 pb-1 text-[10px] font-bold tracking-[0.06em] text-subtle uppercase">
+        {t('registry.groups.parties')}
+      </p>
+      {PARTY_TABS.map((tab) => (
+        <NavLink
+          key={tab.segment}
+          to={ROUTES.registryTab(tab.segment)}
+          onClick={onNavigate}
+          className={({ isActive }) =>
+            cn(
+              'block rounded-lg px-[10px] py-[7px] text-compact max-md:py-[11px]',
+              isActive ? 'bg-brand-50 font-bold text-brand-700' : 'text-ink-3 hover:bg-canvas',
+            )
+          }
+        >
+          {t(`registry.tabs.${tab.type}`)}
+        </NavLink>
+      ))}
+    </div>
+  );
+}
+
+/** Flat module list filtered by role (UX only), Registry sub-sections, and sign-out at the bottom. */
+export function SidebarNav({ onNavigate }: { onNavigate: () => void }) {
+  const { t } = useTranslation();
+  const { role } = useCurrentUser();
+  const navigate = useNavigate();
+  const logout = useLogoutMutation();
+  const isRegistryOpen = useMatch(`${MODULE_PATHS.registry}/*`) !== null;
+
+  const handleLogout = () => {
+    logout.mutate(undefined, { onSettled: () => void navigate(ROUTES.login, { replace: true }) });
+  };
+
+  return (
+    <nav aria-label={t('shell.mainNav')} className="flex flex-col">
+      {MODULES.filter((module) => canSee(role, module)).map((module) => {
+        const Icon = NAV_ICONS[module];
+        return (
+          <div key={module}>
+            <NavLink
+              to={MODULE_PATHS[module]}
+              end={module === 'dashboard'}
+              onClick={onNavigate}
+              className={itemClasses}
+            >
+              <Icon aria-hidden className="size-[19px] shrink-0" />
+              {t(`shell.nav.${module}`)}
+            </NavLink>
+            {module === 'registry' && isRegistryOpen && <RegistrySubNav onNavigate={onNavigate} />}
+          </div>
+        );
+      })}
+      <div className="mx-2 my-[14px] h-px bg-divider" />
+      <button
+        type="button"
+        onClick={handleLogout}
+        className="flex items-center gap-3 rounded-control px-3 py-[10px] text-control font-medium text-muted hover:bg-canvas"
+      >
+        <LogOut aria-hidden className="size-[19px]" />
+        {t('auth.logout')}
+      </button>
+    </nav>
+  );
+}

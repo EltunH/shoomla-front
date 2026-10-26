@@ -1,0 +1,229 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm, type UseFormSetError } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
+import { errorMessageKey, isApiError } from '@/shared/api';
+import { useFieldError } from '@/shared/i18n';
+import { Button, Callout, Field, Input, Modal, Select, Textarea, toast } from '@/shared/ui';
+import { useCreatePartyMutation, useUpdatePartyMutation } from '../api/usePartyMutations';
+import { toFormValues, toPartyFields } from '../partyFields';
+import { NAME_MAX, PHONE_MAX, partyFormSchema } from '../schemas';
+import type { Party, PartyFormValues, PartyType } from '../types';
+
+type PartyFormDialogProps = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  type: PartyType;
+  farmId: string;
+  /** null = create a new party. */
+  party: Party | null;
+  canDelete: boolean;
+  onDelete: (party: Party) => void;
+};
+
+const FORM_FIELDS = new Set<string>(Object.keys(partyFormSchema.shape));
+
+function isFormField(field: string | undefined): field is keyof PartyFormValues {
+  return field !== undefined && FORM_FIELDS.has(field);
+}
+
+/** Puts a backend validation error on its field; returns false when it belongs to no field. */
+function applyServerError(
+  error: unknown,
+  setError: UseFormSetError<PartyFormValues>,
+  duplicateText: string,
+) {
+  if (!isApiError(error) || error.code !== 'VALIDATION') return false;
+  if (error.rule === '3.10.5-unique') {
+    setError('name', { message: duplicateText });
+    return true;
+  }
+  if (!isFormField(error.field)) return false;
+  setError(error.field, { message: error.message });
+  return true;
+}
+
+/** Create/edit form (prototype catAdd modal, REGISTRY_SPEC.md 2.7); full-screen sheet on phones. */
+export function PartyFormDialog({
+  open,
+  onOpenChange,
+  type,
+  farmId,
+  party,
+  canDelete,
+  onDelete,
+}: PartyFormDialogProps) {
+  const { t } = useTranslation();
+  const fieldError = useFieldError();
+  const create = useCreatePartyMutation(farmId);
+  const update = useUpdatePartyMutation(farmId);
+  const mutation = party ? update : create;
+  const form = useForm<PartyFormValues>({
+    resolver: zodResolver(partyFormSchema),
+    values: toFormValues(party),
+  });
+  const { errors } = form.formState;
+  const showOptional = true;
+
+  const handleSuccess = (saved: Party) => {
+    toast.success(
+      t(party ? 'registry.toast.updated' : 'registry.toast.created', { name: saved.name }),
+    );
+    onOpenChange(false);
+  };
+  const handleError = (error: unknown) => {
+    if (!applyServerError(error, form.setError, t('registry.form.duplicateName'))) {
+      toast.error(t(errorMessageKey(error)));
+    }
+  };
+
+  const submit = form.handleSubmit((values) => {
+    const fields = toPartyFields(values, type);
+    const callbacks = { onSuccess: handleSuccess, onError: handleError };
+    if (party) {
+      update.mutate(
+        { id: party.id, body: { ...fields, farmId, updatedAt: party.updatedAt } },
+        callbacks,
+      );
+      return;
+    }
+    create.mutate({ ...fields, clientUuid: crypto.randomUUID(), farmId, type }, callbacks);
+  });
+
+  const title = party ? t(`registry.form.editTitle.${type}`) : t(`registry.form.newTitle.${type}`);
+
+  return (
+    <Modal
+      open={open}
+      onOpenChange={onOpenChange}
+      title={title}
+      footer={
+        <>
+          <Button
+            type="submit"
+            form="party-form"
+            size="lg"
+            disabled={mutation.isPending}
+            aria-busy={mutation.isPending}
+          >
+            {t(party ? 'common.actions.save' : 'common.actions.add')}
+          </Button>
+          {party && canDelete && (
+            <Button
+              variant="dangerOutline"
+              size="lg"
+              className="mr-auto md:order-first"
+              onClick={() => onDelete(party)}
+            >
+              {t('common.actions.delete')}
+            </Button>
+          )}
+          <Button variant="secondary" size="lg" onClick={() => onOpenChange(false)}>
+            {t('common.actions.cancel')}
+          </Button>
+        </>
+      }
+    >
+      <form
+        id="party-form"
+        onSubmit={(event) => void submit(event)}
+        noValidate
+        className="flex flex-col gap-[14px]"
+      >
+        <Field label={t('registry.form.name')} required error={fieldError(errors.name)}>
+          {(control) => (
+            <Input
+              {...control}
+              {...form.register('name')}
+              maxLength={NAME_MAX}
+              placeholder={t(`registry.form.namePlaceholder.${type}`)}
+            />
+          )}
+        </Field>
+        {type === 'CUSTOMER' && (
+          <Field label={t('registry.form.legalForm')} showOptional={showOptional}>
+            {(control) => (
+              <Select {...control} {...form.register('legalForm')}>
+                <option value="">{t('registry.legalForm.none')}</option>
+                <option value="INDIVIDUAL">{t('registry.legalForm.INDIVIDUAL')}</option>
+                <option value="LEGAL">{t('registry.legalForm.LEGAL')}</option>
+              </Select>
+            )}
+          </Field>
+        )}
+        {type === 'SUPPLIER' && (
+          <Field
+            label={t('registry.form.category')}
+            showOptional={showOptional}
+            error={fieldError(errors.category)}
+          >
+            {(control) => (
+              <Input
+                {...control}
+                {...form.register('category')}
+                placeholder={t('registry.form.categoryPlaceholder')}
+              />
+            )}
+          </Field>
+        )}
+        <Field
+          label={t('registry.form.phone')}
+          showOptional={showOptional}
+          error={fieldError(errors.phone)}
+        >
+          {(control) => (
+            <Input
+              {...control}
+              {...form.register('phone')}
+              type="tel"
+              inputMode="tel"
+              maxLength={PHONE_MAX}
+              placeholder={t('registry.form.phonePlaceholder')}
+            />
+          )}
+        </Field>
+        <Field
+          label={t('registry.form.address')}
+          showOptional={showOptional}
+          error={fieldError(errors.address)}
+        >
+          {(control) => (
+            <Input
+              {...control}
+              {...form.register('address')}
+              placeholder={t('registry.form.addressPlaceholder')}
+            />
+          )}
+        </Field>
+        <Field
+          label={t('registry.form.taxId')}
+          showOptional={showOptional}
+          error={fieldError(errors.taxId)}
+        >
+          {(control) => (
+            <Input
+              {...control}
+              {...form.register('taxId')}
+              placeholder={t('registry.form.taxIdPlaceholder')}
+            />
+          )}
+        </Field>
+        <Field
+          label={t('registry.form.note')}
+          showOptional={showOptional}
+          error={fieldError(errors.note)}
+        >
+          {(control) => (
+            <Textarea
+              {...control}
+              {...form.register('note')}
+              placeholder={t('registry.form.notePlaceholder')}
+            />
+          )}
+        </Field>
+        <Callout tone={party ? 'warning' : 'neutral'}>
+          {t(party ? 'registry.form.editNote' : 'registry.form.createNote')}
+        </Callout>
+      </form>
+    </Modal>
+  );
+}

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { VALIDATION_KEYS } from '@/shared/i18n';
 
 // Contract for /v1/auth/*. Endpoints and role enum are from the backend spec (3.01-auth.md, PLAN-registry RBAC);
 // property names marked (inferred) are not spelled out there and must be checked against openapi.json.
@@ -39,11 +40,11 @@ export const tokenPairSchema = z.object({
 
 /** Login form: shape only. Credential checks are the backend's (generic 401). */
 export const loginFormSchema = z.object({
-  email: z.email({ error: 'validation.email' }),
-  password: z.string().min(1, { error: 'validation.required' }),
+  email: z.email({ error: VALIDATION_KEYS.email }),
+  password: z.string().min(1, { error: VALIDATION_KEYS.required }),
   rememberMe: z.boolean(),
 });
 
 export const forgotPasswordFormSchema = z.object({
-  email: z.email({ error: 'validation.email' }),
+  email: z.email({ error: VALIDATION_KEYS.email }),
 });

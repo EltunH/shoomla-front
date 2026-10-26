@@ -1,0 +1,17 @@
+import type { ParseKeys } from 'i18next';
+
+// Zod schemas carry i18n keys as their messages; this narrows a message back to a typed key.
+export const VALIDATION_KEYS = {
+  required: 'validation.required',
+  nameTooShort: 'validation.nameTooShort',
+  email: 'validation.email',
+  phone: 'validation.phone',
+} as const satisfies Record<string, ParseKeys>;
+
+export type ValidationKey = (typeof VALIDATION_KEYS)[keyof typeof VALIDATION_KEYS];
+
+const known = new Set<string>(Object.values(VALIDATION_KEYS));
+
+export function isValidationKey(message: string): message is ValidationKey {
+  return known.has(message);
+}

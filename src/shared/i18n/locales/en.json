@@ -52,8 +52,7 @@
   },
   "validation": {
     "required": "This field is required",
-    "minLength": "Enter at least {{count}} characters",
-    "maxLength": "At most {{count}} characters",
+    "nameTooShort": "Enter at least 2 characters",
     "email": "Invalid e-mail address",
     "phone": "Phone may contain only digits, +, spaces, brackets and dashes"
   },
@@ -214,6 +213,12 @@
       "farm": "Orchard",
       "farmNote": "{{farm}} — this orchard's party (the same name in another orchard is a separate party)",
       "balanceTitle": "Balance"
+    }
+  },
+  "farm": {
+    "terms": {
+      "level2": "Quarter",
+      "level3": "Section"
     }
   }
 }

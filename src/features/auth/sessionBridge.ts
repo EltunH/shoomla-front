@@ -6,10 +6,13 @@ export function createSessionBridge(onSessionExpired: () => void) {
   return {
     getAccessToken: () => useSessionStore.getState().accessToken,
     refresh: async () => {
-      const { refreshToken, startSession } = useSessionStore.getState();
-      if (!refreshToken) return false;
+      const usedToken = useSessionStore.getState().refreshToken;
+      if (!usedToken) return false;
       try {
-        startSession(await authApi.refresh(refreshToken));
+        const tokens = await authApi.refresh(usedToken);
+        // A logout (or another login) during the request must not be undone by a late response.
+        if (useSessionStore.getState().refreshToken !== usedToken) return false;
+        useSessionStore.getState().startSession(tokens);
         return true;
       } catch {
         // Any refresh failure means the session is over; the caller signs the user out.

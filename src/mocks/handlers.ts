@@ -1,4 +1,6 @@
-import type { RequestHandler } from 'msw';
+import { authHandlers } from './handlers/auth';
+import { farmSettingsHandlers } from './handlers/farmSettings';
+import { partiesHandlers } from './handlers/parties';
 
-// Mock backend handlers, one module per feature. Filled in as features are built (see task_plan.md).
-export const handlers: RequestHandler[] = [];
+// Mock backend, one module per feature. Swapped for the real agri-api via VITE_API_MOCKING=false.
+export const handlers = [...authHandlers, ...farmSettingsHandlers, ...partiesHandlers];

@@ -1,0 +1,165 @@
+import { http } from 'msw';
+import { z } from 'zod';
+import type { Role } from '@/features/auth';
+import { partyTypeSchema, type Party } from '@/features/registry';
+import { env } from '@/shared/config/env';
+import { db, replaceParty } from '../db';
+import { FARMS } from '../fixtures';
+import { apiError, noContent, ok, page } from '../respond';
+import { userFromRequest } from '../session';
+
+// Mock of /v1/parties following backend 3.10 / PLAN-registry rules, so the UI meets the real error paths.
+const base = `${env.apiBaseUrl}/v1/parties`;
+const MAX_LIMIT = 100;
+const READERS: readonly Role[] = ['OWNER', 'ACCOUNTANT', 'MANAGER', 'VIEWER'];
+const WRITERS: readonly Role[] = ['OWNER', 'ACCOUNTANT', 'MANAGER'];
+const DELETERS: readonly Role[] = ['OWNER', 'ACCOUNTANT'];
+
+const text = z.string().nullable().optional();
+const fieldsSchema = z.object({
+  name: z.string().trim().min(1),
+  legalForm: z.enum(['INDIVIDUAL', 'LEGAL']).nullable().optional(),
+  category: text,
+  phone: text,
+  address: text,
+  taxId: text,
+  note: text,
+});
+const createSchema = fieldsSchema.extend({
+  clientUuid: z.string(),
+  farmId: z.string(),
+  type: partyTypeSchema,
+});
+const updateSchema = fieldsSchema.partial().extend({
+  farmId: z.string(),
+  updatedAt: z.string(),
+  active: z.boolean().optional(),
+});
+
+/** catalogue_name_key(): i/ı/I/İ count as one letter, case-insensitive (backend NOW.md). */
+const nameKey = (name: string) => name.trim().replace(/[İIı]/g, 'i').toLowerCase();
+
+function guard(request: Request, allowed: readonly Role[]) {
+  const user = userFromRequest(request);
+  if (!user) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
+  if (!allowed.includes(user.role)) return apiError(403, 'FORBIDDEN', 'Role not allowed');
+  return null;
+}
+
+function duplicateOf(candidate: Pick<Party, 'farmId' | 'type' | 'name'>, exceptId?: string) {
+  return db.parties.some(
+    (party) =>
+      party.id !== exceptId &&
+      party.farmId === candidate.farmId &&
+      party.type === candidate.type &&
+      nameKey(party.name) === nameKey(candidate.name),
+  );
+}
+
+const duplicateError = () =>
+  apiError(422, 'VALIDATION', 'Name already exists', {
+    rule: '3.10.5-unique',
+    details: { field: 'name' },
+  });
+
+function matches(party: Party, q: string) {
+  if (!q) return true;
+  const needle = q.toLocaleLowerCase('az');
+  return [party.name, party.phone, party.taxId, party.note, party.category, party.address].some(
+    (value) => value?.toLocaleLowerCase('az').includes(needle),
+  );
+}
+
+export const partiesHandlers = [
+  http.get(base, ({ request }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const params = new URL(request.url).searchParams;
+    const farmId = params.get('farmId');
+    if (!farmId)
+      return apiError(422, 'VALIDATION', 'farmId is required', { details: { field: 'farmId' } });
+    if (!FARMS.some((farm) => farm.id === farmId))
+      return apiError(404, 'NOT_FOUND', 'Farm not found');
+
+    const type = params.get('type');
+    const q = params.get('q') ?? '';
+    const pageNumber = Math.max(1, Number(params.get('page') ?? 1));
+    const limit = Math.min(MAX_LIMIT, Math.max(1, Number(params.get('limit') ?? 20)));
+    const rows = db.parties
+      .filter(
+        (party) => party.farmId === farmId && (!type || party.type === type) && matches(party, q),
+      )
+      .sort((a, b) => a.name.localeCompare(b.name, 'az'));
+    const start = (pageNumber - 1) * limit;
+    return page(rows.slice(start, start + limit), { page: pageNumber, limit, total: rows.length });
+  }),
+
+  http.post(base, async ({ request }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const body = createSchema.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+
+    const existingId = db.createdByClient.get(body.data.clientUuid);
+    const existing = db.parties.find((party) => party.id === existingId);
+    if (existing) return ok(existing, 201); // idempotent retry (3.0.5)
+    if (duplicateOf(body.data)) return duplicateError();
+
+    const now = new Date().toISOString();
+    const { clientUuid, ...fields } = body.data;
+    const created: Party = {
+      legalForm: null,
+      category: null,
+      phone: null,
+      address: null,
+      taxId: null,
+      note: null,
+      ...fields,
+      id: `pty-${crypto.randomUUID()}`,
+      active: true,
+      balance: null,
+      createdAt: now,
+      updatedAt: now,
+    };
+    db.createdByClient.set(clientUuid, created.id);
+    db.parties = [...db.parties, created];
+    return ok(created, 201);
+  }),
+
+  http.patch(`${base}/:id`, async ({ request, params }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const body = updateSchema.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const current = db.parties.find(
+      (party) => party.id === params.id && party.farmId === body.data.farmId,
+    );
+    if (!current) return apiError(404, 'NOT_FOUND', 'Party not found');
+    if (current.updatedAt !== body.data.updatedAt) {
+      return apiError(409, 'STALE_UPDATE', 'Party was changed by someone else');
+    }
+
+    const { farmId, updatedAt, ...changes } = body.data;
+    const next: Party = { ...current, ...changes, farmId, updatedAt: new Date().toISOString() };
+    if (updatedAt === next.updatedAt) next.updatedAt = new Date(Date.now() + 1).toISOString();
+    if (changes.name !== undefined && duplicateOf(next, current.id)) return duplicateError();
+    replaceParty(next);
+    return ok(next);
+  }),
+
+  http.delete(`${base}/:id`, ({ request, params }) => {
+    const denied = guard(request, DELETERS);
+    if (denied) return denied;
+    const farmId = new URL(request.url).searchParams.get('farmId');
+    const current = db.parties.find((party) => party.id === params.id && party.farmId === farmId);
+    if (!current) return apiError(404, 'NOT_FOUND', 'Party not found');
+    if (current.balance) {
+      return apiError(422, 'VALIDATION', 'Open balance', {
+        rule: '3.10.5-balance',
+        details: { balance: current.balance },
+      });
+    }
+    db.parties = db.parties.filter((party) => party.id !== current.id);
+    return noContent();
+  }),
+];

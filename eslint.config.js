@@ -52,6 +52,7 @@ export default defineConfig(
         { type: 'feature', pattern: 'src/features/*', capture: ['featureName'] },
         { type: 'shared', pattern: 'src/shared' },
         { type: 'test', pattern: 'src/test' },
+        { type: 'mocks', pattern: 'src/mocks' },
       ],
       'import/resolver': { typescript: true },
     },
@@ -69,8 +70,9 @@ export default defineConfig(
             { from: { element: { type: 'app' } }, allow: { to: featureEntry } },
             { from: { element: { type: 'pages' } }, allow: { to: featureEntry } },
             { from: { element: { type: 'feature' } }, allow: { to: featureEntry } },
+            { from: { element: { type: 'mocks' } }, allow: { to: featureEntry } },
             {
-              from: { element: { types: { anyOf: ['app', 'pages', 'feature', 'test'] } } },
+              from: { element: { types: { anyOf: ['app', 'pages', 'feature', 'test', 'mocks'] } } },
               allow: { to: { element: { type: 'shared' } } },
             },
             { from: { element: { type: 'test' } }, allow: { to: { element: { type: '*' } } } },

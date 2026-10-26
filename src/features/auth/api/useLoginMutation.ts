@@ -10,9 +10,13 @@ export function useLoginMutation() {
 
   return useMutation({
     mutationFn: async (form: LoginForm) => {
+      // Nothing cached for a previous user may survive into this session.
+      queryClient.clear();
       const tokens = await authApi.login(form);
       startSession(tokens);
-      return queryClient.query({ queryKey: authKeys.me(), queryFn: () => authApi.me() });
+      const user = await authApi.me();
+      queryClient.setQueryData(authKeys.me(), user);
+      return user;
     },
   });
 }

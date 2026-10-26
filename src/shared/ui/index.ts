@@ -20,3 +20,5 @@ export { Table, TableHead, Td, Th, Tr } from './Table';
 export { Textarea } from './Textarea';
 export { toast } from './toast';
 export { Toaster } from './Toaster';
+export { LanguageToggle } from './LanguageToggle';
+export { Logo } from './Logo';

@@ -52,8 +52,7 @@
   },
   "validation": {
     "required": "Bu sahə məcburidir",
-    "minLength": "Ən azı {{count}} simvol yazın",
-    "maxLength": "Ən çox {{count}} simvol ola bilər",
+    "nameTooShort": "Ən azı 2 simvol yazın",
     "email": "E-poçt ünvanı düzgün deyil",
     "phone": "Telefonda yalnız rəqəm, +, boşluq, mötərizə və tire ola bilər"
   },
@@ -214,6 +213,12 @@
       "farm": "Bağ",
       "farmNote": "{{farm}} — bu bağın tərəfi (digər bağda eyni ad ayrı tərəfdir)",
       "balanceTitle": "Balans"
+    }
+  },
+  "farm": {
+    "terms": {
+      "level2": "Kvartal",
+      "level3": "Seksiya"
     }
   }
 }
