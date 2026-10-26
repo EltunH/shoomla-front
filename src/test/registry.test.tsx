@@ -1,0 +1,78 @@
+import { screen, within } from '@testing-library/react';
+import i18n from 'i18next';
+import { ROUTES } from '@/shared/config/routes';
+import { renderApp, signInAs } from './renderApp';
+
+const t = i18n.t.bind(i18n);
+const customersPath = ROUTES.registryTab('customers');
+
+// jsdom renders both the desktop table and the phone cards; assertions target the table.
+const findTable = () => screen.findByRole('table');
+
+test('lists the customers of the selected orchard', async () => {
+  signInAs('sahib@shoomla.az');
+  renderApp(customersPath);
+  const table = await findTable();
+  expect(within(table).getByRole('button', { name: 'Bakı Marketləri ASC' })).toBeInTheDocument();
+  // Şamaxı Bağı (f2) parties are not part of the first orchard's list.
+  expect(within(table).queryByText('Gənclik Şərab MMC')).not.toBeInTheDocument();
+});
+
+test('creates a customer and shows it in the list', async () => {
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(customersPath);
+  await findTable();
+  await user.click(screen.getByRole('button', { name: t('registry.form.newTitle.CUSTOMER') }));
+  const dialog = await screen.findByRole('dialog');
+  await user.type(
+    within(dialog).getByLabelText(t('registry.form.name'), { exact: false }),
+    'Yeni Müştəri MMC',
+  );
+  await user.click(within(dialog).getByRole('button', { name: t('common.actions.add') }));
+
+  expect(
+    await within(await findTable()).findByRole('button', { name: 'Yeni Müştəri MMC' }),
+  ).toBeInTheDocument();
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+});
+
+test('a duplicate name from the backend is shown on the name field', async () => {
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(customersPath);
+  await findTable();
+  await user.click(screen.getByRole('button', { name: t('registry.form.newTitle.CUSTOMER') }));
+  const dialog = await screen.findByRole('dialog');
+  // Case and dotted/dotless i differ, the backend still treats it as the same name.
+  await user.type(
+    within(dialog).getByLabelText(t('registry.form.name'), { exact: false }),
+    'BAKI MARKETLƏRİ ASC',
+  );
+  await user.click(within(dialog).getByRole('button', { name: t('common.actions.add') }));
+
+  expect(await within(dialog).findByText(t('registry.form.duplicateName'))).toBeInTheDocument();
+});
+
+test('a party with an open balance cannot be deleted', async () => {
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(customersPath);
+  await user.click(within(await findTable()).getByRole('button', { name: 'Bakı Marketləri ASC' }));
+  const detail = await screen.findByRole('dialog');
+  await user.click(within(detail).getByRole('button', { name: t('common.actions.delete') }));
+
+  expect(await screen.findByText(t('registry.delete.blocked'))).toBeInTheDocument();
+  const confirm = within(await screen.findByRole('dialog')).getByRole('button', {
+    name: t('common.actions.delete'),
+  });
+  expect(confirm).toBeDisabled();
+});
+
+test('a viewer sees the list without write buttons', async () => {
+  signInAs('baxis@shoomla.az');
+  renderApp(customersPath);
+  await findTable();
+  expect(screen.getByText(t('common.readOnlyRole'))).toBeInTheDocument();
+  expect(
+    screen.queryByRole('button', { name: t('registry.form.newTitle.CUSTOMER') }),
+  ).not.toBeInTheDocument();
+  expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+});

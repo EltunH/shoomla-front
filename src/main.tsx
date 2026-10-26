@@ -1,13 +1,29 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { App } from '@/app/App';
+import { env } from '@/shared/config/env';
+import { initI18n, useLanguageStore } from '@/shared/i18n';
 import '@/app/styles.css';
 
-const rootElement = document.getElementById('root');
-if (!rootElement) throw new Error('Root element #root is missing in index.html');
+async function start() {
+  initI18n(useLanguageStore.getState().language);
 
-createRoot(rootElement).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+  // The mock backend must be listening before the first request, or the app would hit a missing API.
+  if (env.isApiMocking) {
+    const { worker } = await import('@/mocks/browser');
+    await worker.start({ onUnhandledFrame: 'bypass' });
+  }
+
+  // Imported after i18n and MSW are ready: App creates the router, which may fetch on creation.
+  const { App } = await import('@/app/App');
+
+  const rootElement = document.getElementById('root');
+  if (!rootElement) throw new Error('Root element #root is missing in index.html');
+
+  createRoot(rootElement).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+}
+
+void start();

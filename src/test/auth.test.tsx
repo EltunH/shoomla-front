@@ -1,0 +1,67 @@
+import { screen, within } from '@testing-library/react';
+import i18n from 'i18next';
+import { MOCK_PASSWORD } from '@/mocks/fixtures';
+import { MODULE_PATHS, ROUTES } from '@/shared/config/routes';
+import { renderApp, signInAs } from './renderApp';
+
+const t = i18n.t.bind(i18n);
+
+async function fillLogin(
+  user: ReturnType<typeof renderApp>['user'],
+  email: string,
+  password: string,
+) {
+  await user.type(await screen.findByLabelText(t('auth.email')), email);
+  await user.type(screen.getByLabelText(t('auth.password')), password);
+  await user.click(screen.getByRole('button', { name: t('auth.submit') }));
+}
+
+test('an unauthenticated visit is sent to the login page', async () => {
+  const { router } = renderApp(MODULE_PATHS.finance);
+  expect(await screen.findByRole('heading', { name: t('auth.loginTitle') })).toBeInTheDocument();
+  expect(router.state.location.pathname).toBe(ROUTES.login);
+});
+
+test('wrong credentials show one generic error banner', async () => {
+  const { user } = renderApp(ROUTES.login);
+  await fillLogin(user, 'sahib@shoomla.az', 'wrong-password');
+  expect(await screen.findByText(t('auth.invalidCredentials'))).toBeInTheDocument();
+});
+
+test('the owner lands on the dashboard after login', async () => {
+  const { user, router } = renderApp(ROUTES.login);
+  await fillLogin(user, 'sahib@shoomla.az', MOCK_PASSWORD);
+  expect(
+    await screen.findByRole('heading', { name: t('shell.nav.dashboard') }),
+  ).toBeInTheDocument();
+  expect(router.state.location.pathname).toBe(MODULE_PATHS.dashboard);
+});
+
+test('an operator lands on field work, their first visible module', async () => {
+  const { user, router } = renderApp(ROUTES.login);
+  await fillLogin(user, 'operator@shoomla.az', MOCK_PASSWORD);
+  expect(
+    await screen.findByRole('heading', { name: t('shell.nav.fieldWork') }),
+  ).toBeInTheDocument();
+  expect(router.state.location.pathname).toBe(MODULE_PATHS.fieldWork);
+});
+
+test('the nav shows only the modules the role may see', async () => {
+  signInAs('operator@shoomla.az');
+  renderApp(MODULE_PATHS.fieldWork);
+  const nav = (await screen.findAllByRole('navigation', { name: t('shell.mainNav') }))[0]!;
+  expect(within(nav).getByRole('link', { name: t('shell.nav.fieldWork') })).toBeInTheDocument();
+  expect(within(nav).queryByRole('link', { name: t('shell.nav.finance') })).not.toBeInTheDocument();
+  expect(
+    within(nav).queryByRole('link', { name: t('shell.nav.registry') }),
+  ).not.toBeInTheDocument();
+});
+
+test('a module outside the role is redirected to the landing module', async () => {
+  signInAs('operator@shoomla.az');
+  const { router } = renderApp(MODULE_PATHS.finance);
+  expect(
+    await screen.findByRole('heading', { name: t('shell.nav.fieldWork') }),
+  ).toBeInTheDocument();
+  expect(router.state.location.pathname).toBe(MODULE_PATHS.fieldWork);
+});
