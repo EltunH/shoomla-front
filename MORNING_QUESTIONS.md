@@ -222,6 +222,8 @@ Ids are stable; code comments cite Q1 and Q3.
 
 ### Q17 - Visual parity: what to do with prototype elements that have no backend yet
 
+- **Answered 2026-10-27:** show them, disabled, with a «tezliklə» (coming soon) hint. To build next session.
+
 - Why it matters: the owner wants the app to look exactly like the prototype. Some prototype elements would be
   empty shells today: the top-bar global search (no search endpoint, AN-25), İmport / İxrac on the registry (Q11),
   the alert count (AN-6), «Mülkiyyət / İcarə» KPI (L-31), variety bands (AN-19).

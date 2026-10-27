@@ -34,8 +34,24 @@
   Browser check found and fixed locale-dependent decimal / date separators.
 - Gate: typecheck ok, lint ok, i18n 278 keys parity ok, 49 tests passed, build ok; e2e 4 passed.
 
+- Later on 2026-10-27: Q5-Q16 answered (see MORNING_QUESTIONS.md); tenure done (ac03677); visual parity phase 12
+  started on owner instruction: modals, form controls, login, shell rail, registry detail/phone, land wizard
+  (8788b89, 59ec868). Remaining differences with reasons: docs/design/VISUAL_DIFF.md.
+- Gate at 59ec868: typecheck ok, lint ok, i18n 329 keys parity ok, 56 tests passed, build ok, e2e 4 passed.
+
 ## RESUME HERE (next session)
 
-1. Continue the morning questions one by one: Q5 (hosting / remote), Q6, Q7, Q9-Q16 in MORNING_QUESTIONS.md.
-2. Orchards & Land iteration 2: tenure (LAND_SPEC 7.2) - lease card, wizard tenure fields, landowner picker.
-3. Next module after land: Plantings (needs land) or Machinery (small gap) - decide with the gap report.
+Owner rule (2026-10-27): the UI must look exactly like the rendered prototype. Do not design from text specs.
+How: serve the export read-only, `python -I -m http.server 8090 --bind 127.0.0.1 --directory
+"C:/Users/user/Desktop/Layihə analizi və hesabat"`, open `http://127.0.0.1:8090/agri%20FMS.dc.html` in Playwright
+(login button is prefilled), compare with the app (`npm run dev`, 5173) at 1280px and 390px, read sizes with
+`browser_evaluate` computed styles and the prototype's own markup/CSS (grep the html). The claude.ai design link
+freezes the browser tab; the local export (2026-10-26) is the source.
+
+1. Q17 (owner chose the alternative): show prototype elements that have no backend yet, disabled, with a
+   «tezliklə» hint: top-bar global search, registry İmport / İxrac, bell count placeholder, land «Filtr» and
+   terminology toggle, «Bağ» and «Mülkiyyət / İcarə» KPI cards, «Əkmə qeyd et». One shared `ComingSoon`
+   treatment (disabled control + tooltip/caption), i18n keys in az + en. Update VISUAL_DIFF.md rows.
+2. Continue phase 12: land phone screens (list, detail, wizard at 390px), forgot-password screen, registry
+   desktop list and delete modal re-check, 404 / placeholder pages, archive dialog.
+3. Then the next module (owner order: after land) - ask which: Plantings or Machinery.
