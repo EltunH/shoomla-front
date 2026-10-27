@@ -2,7 +2,7 @@ import { Grid3x3, Ruler, Sprout, Trees } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useTerm } from '@/features/farm-scope';
 import { formatHectares, formatNumber } from '@/shared/lib/format';
-import { ComingSoon, ErrorState, KpiCard, Skeleton } from '@/shared/ui';
+import { ComingSoon, ErrorState, KpiCard, kpiCardClasses, Skeleton } from '@/shared/ui';
 import { useFarmRollupQuery } from '../api/useLandQueries';
 
 const ICON = 'size-[15px]';
@@ -52,7 +52,7 @@ export function LandKpis({ farmId }: { farmId: string }) {
         hint={t('land.capacityHint')}
       />
       <ComingSoon className="*:flex-1">
-        <div className="rounded-[13px] border border-border bg-surface px-[15px] py-[13px]">
+        <div className={kpiCardClasses}>
           <p className="mb-2 text-badge font-medium text-muted">{t('land.kpi.tenure')}</p>
           <div className="mb-[7px] h-[9px] rounded-[5px] bg-divider" />
           {/* Visible caption; ComingSoon already gives screen readers the same word. */}

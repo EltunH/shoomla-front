@@ -68,38 +68,39 @@ export function SidebarNav({ onNavigate, isCollapsed = false }: SidebarNavProps)
         const Icon = NAV_ICONS[module];
         const label = t(`shell.nav.${module}`);
         return (
-          <div key={module} className="relative">
-            <NavLink
-              to={MODULE_PATHS[module]}
-              end={module === 'dashboard'}
-              onClick={onNavigate}
-              className={(state) =>
-                cn(
-                  itemClasses(state),
-                  isCollapsed && 'justify-center px-0',
-                  // The prototype's 24px chevron sits in this row's flow, making it 44px tall.
-                  module === 'registry' && !isCollapsed && 'min-h-11',
-                )
-              }
-              {...(isCollapsed ? { 'aria-label': label, title: label } : {})}
-            >
-              <Icon aria-hidden className="size-[19px] shrink-0" />
-              {!isCollapsed && label}
-            </NavLink>
-            {module === 'registry' && !isCollapsed && (
-              <button
-                type="button"
-                aria-expanded={isRegistryOpen}
-                aria-label={t('shell.registrySections')}
-                onClick={() => setRegistryToggle(!isRegistryOpen)}
-                className="absolute top-[10px] right-3 flex size-6 items-center justify-center rounded-chip bg-divider text-muted hover:brightness-[0.955]"
+          <div key={module}>
+            {/* Row box only (the sub-nav stays outside), so the chevron centres on the row. */}
+            <div className="relative">
+              <NavLink
+                to={MODULE_PATHS[module]}
+                end={module === 'dashboard'}
+                onClick={onNavigate}
+                className={(state) => cn(itemClasses(state), isCollapsed && 'justify-center px-0')}
+                {...(isCollapsed ? { 'aria-label': label, title: label } : {})}
               >
-                <ChevronDown
-                  aria-hidden
-                  className={cn('size-4 transition-transform', isRegistryOpen && 'rotate-180')}
-                />
-              </button>
-            )}
+                <Icon aria-hidden className="size-[19px] shrink-0" />
+                {!isCollapsed && label}
+                {/* The prototype's 24px chevron sits in the row's flow; a button cannot live inside a link, so
+                    this slot reserves its space and the real button below is centred over it. */}
+                {module === 'registry' && !isCollapsed && (
+                  <span aria-hidden className="ml-auto size-6 shrink-0" />
+                )}
+              </NavLink>
+              {module === 'registry' && !isCollapsed && (
+                <button
+                  type="button"
+                  aria-expanded={isRegistryOpen}
+                  aria-label={t('shell.registrySections')}
+                  onClick={() => setRegistryToggle(!isRegistryOpen)}
+                  className="absolute top-1/2 right-3 flex size-6 -translate-y-1/2 items-center justify-center rounded-chip bg-divider text-muted hover:brightness-[0.955]"
+                >
+                  <ChevronDown
+                    aria-hidden
+                    className={cn('size-4 transition-transform', isRegistryOpen && 'rotate-180')}
+                  />
+                </button>
+              )}
+            </div>
             {module === 'registry' && isRegistryOpen && !isCollapsed && (
               <RegistrySubNav onNavigate={onNavigate} />
             )}

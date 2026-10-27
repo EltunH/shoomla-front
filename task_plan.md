@@ -123,7 +123,7 @@ Owner decision Q16 (2026-10-27). Source: LAND_SPEC sections 2.2, 3.1 step 1, 4.3
 
 ## Phase 12 - Visual parity with the prototype (owner instruction 2026-10-27)
 
-Status: in_progress
+Status: complete (9832b20, 419fd19, 282a367, 896e467, review fixes da43fb8; remaining gaps in VISUAL_DIFF.md)
 
 Owner: the whole frontend must look exactly like the prototype, not only the registry modal. Method: render the
 prototype (`agri FMS.dc.html` served read-only on 127.0.0.1:8090) and the app side by side at 1280px and 390px,
@@ -135,3 +135,19 @@ measure computed styles, fix shared primitives first (they cascade), then each s
 - 12d: record every remaining difference with its reason (prototype-only tooling, missing backend data) in
   `docs/design/VISUAL_DIFF.md`.
 - Verify: side-by-side screenshots per screen + gate + e2e.
+
+## Phase 13 - Plantings & Seasons module (Əkmələr & Mövsümlər)
+
+Status: in_progress
+
+Owner decision 2026-10-27: next module after land is Plantings (unblocks «Əkmə qeyd et», variety bands, Sortlar,
+per-row sort list on land - AN-19). Sources: prototype view, backend `3.05-plantings.md`, product wiki module page.
+
+- 13a: extract `docs/design/PLANTINGS_SPEC.md` (prototype layout/states/forms, backend contract, diff table P-n,
+  iteration split) - same shape as LAND_SPEC.md.
+- 13b: contract: Zod schemas, API hooks + query keys, MSW handlers + fixtures with the 3.05 rules.
+- 13c: screens per spec iteration 1, measured against the rendered prototype at 1280px and 390px (VISUAL_DIFF rule).
+- 13d: land hooks: turn «Əkmə qeyd et» live if the backend contract allows; else keep ComingSoon.
+- 13e: tests (list, create, backend 422 on field, role visibility) + e2e step; gaps to docs/API_NEEDS.md.
+- 13f: code-review on the range, wiki ingest, gate, commit.
+- Verify: `npm run verify` + `npm run e2e` green; side-by-side measurements recorded.
