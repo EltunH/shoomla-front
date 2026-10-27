@@ -4,6 +4,7 @@
 const LOCALE = 'az-AZ';
 const NBSP = ' ';
 const MINUS = '−';
+const DECIMAL_COMMA = ',';
 const QEPIK_PER_MANAT = 100;
 
 const integerFormat = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 });
@@ -17,12 +18,15 @@ const dateFormat = new Intl.DateTimeFormat(LOCALE, {
   year: 'numeric',
 });
 
-// The prototype groups thousands with a non-breaking space and uses a true minus sign (L8222-8228).
+// The prototype groups thousands with a non-breaking space, uses a decimal comma and a true minus sign
+// (L8222-8228). Separators are set here, not taken from Intl: browsers without full az-AZ locale data
+// (seen in Playwright's Chromium) fall back to "1,234.5".
 function toPrototypeStyle(format: Intl.NumberFormat, value: number): string {
   return format
     .formatToParts(value)
     .map((part) => {
       if (part.type === 'group') return NBSP;
+      if (part.type === 'decimal') return DECIMAL_COMMA;
       if (part.type === 'minusSign') return MINUS;
       return part.value;
     })
@@ -45,5 +49,53 @@ export function formatDate(iso: string): string {
   const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(iso);
   // A bare date is a business day, not an instant: parse it as local midnight so it never shifts a day.
   const date = dateOnly ? new Date(`${iso}T00:00:00`) : new Date(iso);
-  return dateFormat.format(date);
+  // Assembled from parts for the same reason as the number separators: no locale fallback may reorder it.
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    dateFormat.formatToParts(date).find((item) => item.type === type)?.value ?? '';
+  return `${part('day')}.${part('month')}.${part('year')}`;
+}
+
+const M2_PER_HECTARE = 10_000;
+const CM_PER_METRE = 100;
+const oneDecimalFormat = new Intl.NumberFormat(LOCALE, {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+});
+const upToTwoDecimalsFormat = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 });
+
+/** Area from the API (integer m²) as hectares with one decimal, e.g. 38808 -> "3,9". */
+export function formatHectares(areaM2: number): string {
+  return toPrototypeStyle(oneDecimalFormat, areaM2 / M2_PER_HECTARE);
+}
+
+/** Length from the API (integer cm) as metres, e.g. 21000 -> "210", 220 -> "2,2". */
+export function formatMetres(lengthCm: number): string {
+  return toPrototypeStyle(upToTwoDecimalsFormat, lengthCm / CM_PER_METRE);
+}
+
+// Azerbaijani ordinal suffix follows the vowel of the number word (prototype `ordAz`, L7742).
+const ROUND_TENS_SUFFIX: Record<number, string> = {
+  10: 'cu',
+  20: 'ci',
+  30: 'cu',
+  40: 'cı',
+  50: 'ci',
+  60: 'cı',
+  70: 'ci',
+  80: 'cı',
+  90: 'cı',
+};
+
+function azOrdinalSuffix(n: number): string {
+  const unit = n % 10;
+  if (unit === 0) return ROUND_TENS_SUFFIX[n % 100] ?? (n % 100 === 0 ? 'cü' : 'cu');
+  if (unit === 3 || unit === 4) return 'cü';
+  if (unit === 6) return 'cı';
+  if (unit === 9) return 'cu';
+  return 'ci';
+}
+
+/** "4-cü", "6-cı", "10-cu": Azerbaijani ordinal numerals for labels like «4-cü kvartal». */
+export function formatOrdinalAz(n: number): string {
+  return `${n}-${azOrdinalSuffix(n)}`;
 }

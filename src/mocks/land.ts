@@ -1,0 +1,82 @@
+import type { Parcel, ParcelRowGroup, RowGroup } from '@/features/land';
+
+// What the backend computes in SQL (parcel_figures, parcel_segments; PLAN-land PL:35), reproduced for the mock only.
+// App code never does this: it renders areaM2 / treeCount / rows from the API (LAND_SPEC section 3.6).
+
+type Geometry = Pick<
+  Parcel,
+  'rowSpacingCm' | 'treeSpacingCm' | 'rowGroups' | 'sectionLengthsCm' | 'sectionGapCm'
+>;
+
+/** Section pieces a row of this length reaches: the cut crosses every row, a short row stops early. */
+function segmentsOf(lengthCm: number, sectionLengthsCm: number[] | null) {
+  if (!sectionLengthsCm) return [lengthCm];
+  const pieces: number[] = [];
+  let left = lengthCm;
+  for (const section of sectionLengthsCm) {
+    if (left <= 0) break;
+    pieces.push(Math.min(section, left));
+    left -= section;
+  }
+  return pieces;
+}
+
+function groupFigures(group: RowGroup, geometry: Geometry) {
+  const pieces = segmentsOf(group.lengthCm, geometry.sectionLengthsCm);
+  const sectionTrees = pieces.map((piece) => Math.round(piece / geometry.treeSpacingCm));
+  const treesPerRow = group.treesPerRow ?? sectionTrees.reduce((sum, trees) => sum + trees, 0);
+  // The gap between sections is not planted but is land (LAND_SPEC 3.1 step 3).
+  const landLengthCm = group.lengthCm + geometry.sectionGapCm * (pieces.length - 1);
+  return { pieces, sectionTrees, treesPerRow, landLengthCm };
+}
+
+export function parcelFigures(geometry: Geometry) {
+  let areaCm2 = 0;
+  let treeCount = 0;
+  let rowCount = 0;
+  for (const group of geometry.rowGroups) {
+    const figures = groupFigures(group, geometry);
+    areaCm2 += group.rowCount * figures.landLengthCm * geometry.rowSpacingCm;
+    treeCount += group.rowCount * figures.treesPerRow;
+    rowCount += group.rowCount;
+  }
+  return { areaM2: Math.round(areaCm2 / 10_000), treeCount, rowCount };
+}
+
+export function parcelRows(geometry: Geometry): ParcelRowGroup[] {
+  let fromRow = 1;
+  return geometry.rowGroups.map((group) => {
+    const figures = groupFigures(group, geometry);
+    const item: ParcelRowGroup = {
+      fromRow,
+      toRow: fromRow + group.rowCount - 1,
+      lengthCm: group.lengthCm,
+      treesPerRow: figures.treesPerRow,
+      recorded: group.treesPerRow != null,
+      sections: geometry.sectionLengthsCm
+        ? figures.pieces.map((lengthCm, index) => ({
+            index: index + 1,
+            lengthCm,
+            trees: figures.sectionTrees[index] ?? 0,
+          }))
+        : [],
+    };
+    fromRow += group.rowCount;
+    return item;
+  });
+}
+
+/** Backend validation rules for a parcel body (PL:38): returns the violated rule, or null. */
+export function parcelRuleViolation(geometry: Geometry): 'R-29' | '3.3.5-sections' | null {
+  const tooShort = geometry.rowGroups.some(
+    (group) =>
+      group.treesPerRow != null && group.lengthCm < group.treesPerRow * geometry.treeSpacingCm,
+  );
+  if (tooShort) return 'R-29';
+  if (geometry.sectionLengthsCm) {
+    const longest = Math.max(...geometry.rowGroups.map((group) => group.lengthCm));
+    const sum = geometry.sectionLengthsCm.reduce((total, length) => total + length, 0);
+    if (sum !== longest) return '3.3.5-sections';
+  }
+  return null;
+}

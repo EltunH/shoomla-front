@@ -1,0 +1,70 @@
+import { Plus, Sprout } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { useTerm } from '@/features/farm-scope';
+import { Button, Card, EmptyState, ErrorState, ListSkeleton } from '@/shared/ui';
+import { useParcelsQuery } from '../api/useLandQueries';
+import { useProductName } from '../hooks/useProductName';
+import { groupByProduct } from '../parcelGroups';
+import { ParcelCardList } from './ParcelCardList';
+import { ParcelTable } from './ParcelTable';
+
+type ParcelListProps = {
+  farmId: string;
+  canOpenDetail: boolean;
+  /** Present when the user may create a parcel; the empty state then offers it. */
+  onCreate?: (() => void) | undefined;
+};
+
+/** Active parcels of one orchard: loading / error / onboarding empty state, then table (desktop) or cards (phone). */
+export function ParcelList({ farmId, canOpenDetail, onCreate }: ParcelListProps) {
+  const { t } = useTranslation();
+  const { level2 } = useTerm();
+  const query = useParcelsQuery(farmId, 'ACTIVE');
+  const productName = useProductName(farmId);
+
+  if (query.isPending) return <ListSkeleton />;
+  if (query.isError) return <ErrorState error={query.error} onRetry={() => void query.refetch()} />;
+
+  const parcels = query.data.pages.flatMap((page) => page.items);
+  if (parcels.length === 0) {
+    return (
+      <EmptyState
+        icon={<Sprout aria-hidden className="size-[22px]" />}
+        title={t('land.empty.title', { term: level2.toLocaleLowerCase('az') })}
+        description={t('land.empty.text')}
+        action={
+          onCreate && (
+            <Button onClick={onCreate}>
+              <Plus aria-hidden className="size-[15px]" />
+              {t('land.add', { term: level2 })}
+            </Button>
+          )
+        }
+      />
+    );
+  }
+
+  const groups = groupByProduct(parcels);
+  return (
+    <Card>
+      <div className="hidden md:block">
+        <ParcelTable groups={groups} productName={productName} canOpenDetail={canOpenDetail} />
+      </div>
+      <div className="md:hidden">
+        <ParcelCardList groups={groups} productName={productName} canOpenDetail={canOpenDetail} />
+      </div>
+      {query.hasNextPage && (
+        <div className="flex justify-center border-t border-divider p-3">
+          <Button
+            variant="secondary"
+            className="min-h-11"
+            onClick={() => void query.fetchNextPage()}
+            disabled={query.isFetchingNextPage}
+          >
+            {t('common.actions.loadMore')}
+          </Button>
+        </div>
+      )}
+    </Card>
+  );
+}

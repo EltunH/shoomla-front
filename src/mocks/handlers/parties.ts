@@ -6,7 +6,7 @@ import { env } from '@/shared/config/env';
 import { db, replaceParty } from '../db';
 import { FARMS } from '../fixtures';
 import { apiError, noContent, ok, page } from '../respond';
-import { userFromRequest } from '../session';
+import { guard } from '../session';
 
 // Mock of /v1/parties following backend 3.10 / PLAN-registry rules, so the UI meets the real error paths.
 const base = `${env.apiBaseUrl}/v1/parties`;
@@ -38,13 +38,6 @@ const updateSchema = fieldsSchema.partial().extend({
 
 /** catalogue_name_key(): i/ı/I/İ count as one letter, case-insensitive (backend NOW.md). */
 const nameKey = (name: string) => name.trim().replace(/[İIı]/g, 'i').toLowerCase();
-
-function guard(request: Request, allowed: readonly Role[]) {
-  const user = userFromRequest(request);
-  if (!user) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
-  if (!allowed.includes(user.role)) return apiError(403, 'FORBIDDEN', 'Role not allowed');
-  return null;
-}
 
 function duplicateOf(candidate: Pick<Party, 'farmId' | 'type' | 'name'>, exceptId?: string) {
   return db.parties.some(

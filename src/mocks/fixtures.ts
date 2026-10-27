@@ -1,4 +1,5 @@
 import type { CurrentUser } from '@/features/auth';
+import type { Parcel, Product } from '@/features/land';
 import type { Party } from '@/features/registry';
 
 // Demo data adapted from the prototype seed (docs/design/REGISTRY_SPEC.md section 6). Mock only.
@@ -48,7 +49,7 @@ export const FARM_SETTINGS: Record<
   f2: { terminologyL2: 'Parsel', terminologyL3: 'Blok' },
 };
 
-const STAMP = '2026-09-24T08:00:00.000Z';
+export const STAMP = '2026-09-24T08:00:00.000Z';
 
 type PartySeed = Pick<Party, 'id' | 'farmId' | 'type' | 'name'> & Partial<Party>;
 
@@ -158,6 +159,88 @@ export function seedParties(): Party[] {
       name: 'Quba Bələdiyyəsi',
       address: 'Quba rayonu',
       note: 'icarə müqaviləsi 2031-ə qədər',
+    }),
+  ];
+}
+
+// Orchards & Land seed (docs/design/LAND_SPEC.md section 6), backend units: cm, m². Derived figures are added by
+// the mock (mocks/land.ts) the way the backend derives them in SQL.
+
+export const PRODUCTS: Product[] = [
+  { id: 'prd-f1-alma', farmId: 'f1', name: 'Alma' },
+  { id: 'prd-f1-saftali', farmId: 'f1', name: 'Şaftalı' },
+  { id: 'prd-f2-uzum', farmId: 'f2', name: 'Üzüm' },
+];
+
+export type ParcelSeed = Omit<Parcel, 'areaM2' | 'treeCount' | 'rowCount'>;
+
+function parcelSeed(
+  seed: Pick<
+    ParcelSeed,
+    'id' | 'farmId' | 'productId' | 'position' | 'rowSpacingCm' | 'treeSpacingCm' | 'rowGroups'
+  > &
+    Partial<ParcelSeed>,
+): ParcelSeed {
+  return {
+    sectionLengthsCm: null,
+    sectionGapCm: 0,
+    irrigation: 'DRIP',
+    lakeId: null,
+    startPoint: 'Kənd tərəfi',
+    materialNote: null,
+    status: 'ACTIVE',
+    createdAt: STAMP,
+    updatedAt: STAMP,
+    ...seed,
+  };
+}
+
+export function seedParcels(): ParcelSeed[] {
+  const alma = { farmId: 'f1', productId: 'prd-f1-alma', rowSpacingCm: 220, treeSpacingCm: 300 };
+  const uzum = { farmId: 'f2', productId: 'prd-f2-uzum', rowSpacingCm: 200, treeSpacingCm: 150 };
+  return [
+    parcelSeed({
+      ...alma,
+      id: 'f1k1',
+      position: 1,
+      rowGroups: [{ rowCount: 84, lengthCm: 21_000 }],
+      sectionLengthsCm: [10_500, 10_500],
+    }),
+    parcelSeed({
+      ...alma,
+      id: 'f1k2',
+      position: 2,
+      rowGroups: [{ rowCount: 60, lengthCm: 30_000 }],
+    }),
+    parcelSeed({
+      ...alma,
+      id: 'f1k3',
+      position: 3,
+      rowGroups: [{ rowCount: 44, lengthCm: 19_000 }],
+      sectionLengthsCm: [9_500, 9_500],
+      irrigation: 'TANK',
+    }),
+    parcelSeed({
+      id: 'f1k4',
+      farmId: 'f1',
+      productId: 'prd-f1-saftali',
+      position: 1,
+      rowSpacingCm: 400,
+      treeSpacingCm: 400,
+      rowGroups: [{ rowCount: 40, lengthCm: 9_000 }],
+    }),
+    parcelSeed({
+      ...uzum,
+      id: 'f2k1',
+      position: 1,
+      rowGroups: [{ rowCount: 130, lengthCm: 20_500 }],
+      sectionLengthsCm: [11_000, 9_500],
+    }),
+    parcelSeed({
+      ...uzum,
+      id: 'f2k2',
+      position: 2,
+      rowGroups: [{ rowCount: 96, lengthCm: 11_500 }],
     }),
   ];
 }

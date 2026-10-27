@@ -1,4 +1,5 @@
-import type { CurrentUser } from '@/features/auth';
+import type { CurrentUser, Role } from '@/features/auth';
+import { apiError } from './respond';
 import { db } from './db';
 import { USERS } from './fixtures';
 
@@ -41,4 +42,12 @@ export function userFromRequest(request: Request): CurrentUser | null {
   const token = header.replace(/^Bearer /, '');
   const userId = db.tokens.get(token);
   return USERS.find((user) => user.id === userId) ?? null;
+}
+
+/** 401 without a session, 403 when the role is not allowed; null = go ahead. */
+export function guard(request: Request, allowed: readonly Role[]) {
+  const user = userFromRequest(request);
+  if (!user) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
+  if (!allowed.includes(user.role)) return apiError(403, 'FORBIDDEN', 'Role not allowed');
+  return null;
 }

@@ -94,7 +94,7 @@ Status: complete
 
 ## Phase 10 - Orchards & Land module (second module)
 
-Status: in_progress
+Status: complete (iteration 1 of LAND_SPEC section 7; iteration 2 = tenure, see MORNING_QUESTIONS Q16)
 
 Why this module next: no large gap in the backend gap report, short backend spec (3.03-land), and plantings / field
 work depend on the land hierarchy (orchard -> kvartal -> seksiya -> rows).

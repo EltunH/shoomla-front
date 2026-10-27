@@ -9,6 +9,7 @@ export { EmptyState } from './EmptyState';
 export { ErrorState } from './ErrorState';
 export { Field, type FieldControlProps } from './Field';
 export { IconButton } from './IconButton';
+export { KpiCard } from './KpiCard';
 export { Input } from './Input';
 export { Modal } from './Modal';
 export { PageHeader } from './PageHeader';

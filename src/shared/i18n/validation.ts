@@ -6,6 +6,10 @@ export const VALIDATION_KEYS = {
   nameTooShort: 'validation.nameTooShort',
   email: 'validation.email',
   phone: 'validation.phone',
+  positiveNumber: 'validation.positiveNumber',
+  nonNegativeNumber: 'validation.nonNegativeNumber',
+  positiveWhole: 'validation.positiveWhole',
+  startPoint: 'validation.startPoint',
 } as const satisfies Record<string, ParseKeys>;
 
 export type ValidationKey = (typeof VALIDATION_KEYS)[keyof typeof VALIDATION_KEYS];

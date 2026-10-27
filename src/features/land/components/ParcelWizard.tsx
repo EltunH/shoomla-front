@@ -1,0 +1,151 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import type { ParseKeys } from 'i18next';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
+import { useTerm } from '@/features/farm-scope';
+import { errorMessageKey } from '@/shared/api';
+import { Button, Callout, Drawer, toast } from '@/shared/ui';
+import { useCreateParcelMutation, useUpdateParcelMutation } from '../api/useParcelMutations';
+import { useParcelLabel } from '../hooks/useParcelLabel';
+import { toFormValues, toParcelFields } from '../parcelFields';
+import { parcelFormSchema } from '../schemas';
+import type { Parcel, ParcelFormValues } from '../types';
+import { STEP_FIELDS, WIZARD_STEPS, wizardErrorOf } from '../wizardErrors';
+import { StepPlace } from './wizard/StepPlace';
+import { StepRows } from './wizard/StepRows';
+import { StepSections } from './wizard/StepSections';
+import { WizardStepper } from './wizard/WizardStepper';
+
+type ParcelWizardProps = {
+  farmId: string;
+  /** null = create a new parcel. */
+  parcel: Parcel | null;
+  onClose: () => void;
+  onSaved: (parcel: Parcel) => void;
+};
+
+const LAST_STEP = WIZARD_STEPS.length - 1;
+
+/** Kvartal wizard (LAND_SPEC 3.1), iteration 1: steps Yer → Cərgələr → Bölgü in the right-side drawer. */
+export function ParcelWizard({ farmId, parcel, onClose, onSaved }: ParcelWizardProps) {
+  const { t } = useTranslation();
+  const { level2 } = useTerm();
+  const parcelLabel = useParcelLabel();
+  const [step, setStep] = useState(0);
+  const [stepError, setStepError] = useState<ParseKeys | null>(null);
+  const create = useCreateParcelMutation(farmId);
+  const update = useUpdateParcelMutation(farmId);
+  const mutation = parcel ? update : create;
+  const form = useForm<ParcelFormValues>({
+    resolver: zodResolver(parcelFormSchema),
+    defaultValues: toFormValues(parcel, t('land.wizard.defaultStartPoint')),
+  });
+
+  const goTo = (next: number) => {
+    setStepError(null);
+    setStep(next);
+  };
+
+  const handleNext = async () => {
+    if (await form.trigger([...(STEP_FIELDS[step] ?? [])])) goTo(step + 1);
+  };
+
+  const handleSaved = (saved: Parcel) => {
+    const label = parcelLabel(saved);
+    toast.success(parcel ? t('land.wizard.updated') : t('land.wizard.created', { label }));
+    onSaved(saved);
+  };
+
+  const handleError = (error: unknown) => {
+    const target = wizardErrorOf(error);
+    if (target.kind === 'other') {
+      toast.error(t(errorMessageKey(error)));
+      return;
+    }
+    setStep(target.step);
+    if (target.kind === 'step') {
+      setStepError(target.messageKey);
+      return;
+    }
+    const message = target.messageKey ? t(target.messageKey) : target.message;
+    form.setError(target.field, { message: message ?? '' });
+  };
+
+  const submit = form.handleSubmit((values) => {
+    setStepError(null);
+    const fields = toParcelFields(values);
+    const callbacks = { onSuccess: handleSaved, onError: handleError };
+    if (parcel) {
+      update.mutate({ parcel, body: fields }, callbacks);
+      return;
+    }
+    create.mutate(
+      { ...fields, clientUuid: crypto.randomUUID(), farmId, productId: values.productId },
+      callbacks,
+    );
+  });
+
+  const stepNames = WIZARD_STEPS.map((name) => t(`land.wizard.steps.${name}`));
+  const isLast = step === LAST_STEP;
+  return (
+    <Drawer
+      open
+      onOpenChange={(open) => !open && onClose()}
+      title={
+        parcel
+          ? t('land.wizard.editTitle', { label: parcelLabel(parcel) })
+          : t('land.wizard.newTitle', { term: level2.toLocaleLowerCase('az') })
+      }
+      description={t('land.wizard.stepOf', {
+        step: step + 1,
+        total: WIZARD_STEPS.length,
+        name: stepNames[step],
+      })}
+      footer={
+        <>
+          {step > 0 && (
+            <Button
+              variant="secondary"
+              size="lg"
+              className="mr-auto"
+              onClick={() => goTo(step - 1)}
+            >
+              {t('land.wizard.back')}
+            </Button>
+          )}
+          <Button variant="secondary" size="lg" onClick={onClose}>
+            {t('common.actions.cancel')}
+          </Button>
+          {isLast ? (
+            <Button
+              type="submit"
+              form="parcel-wizard"
+              size="lg"
+              disabled={mutation.isPending}
+              aria-busy={mutation.isPending}
+            >
+              {parcel ? t('common.actions.save') : t('land.wizard.create', { term: level2 })}
+            </Button>
+          ) : (
+            <Button size="lg" onClick={() => void handleNext()}>
+              {t('land.wizard.next')}
+            </Button>
+          )}
+        </>
+      }
+    >
+      <WizardStepper steps={stepNames} current={step} />
+      <form id="parcel-wizard" onSubmit={(event) => void submit(event)} noValidate>
+        {stepError && (
+          <div className="mb-[14px]">
+            <Callout tone="danger">{t(stepError)}</Callout>
+          </div>
+        )}
+        {step === 0 && <StepPlace form={form} farmId={farmId} isEdit={parcel !== null} />}
+        {step === 1 && <StepRows form={form} />}
+        {step === 2 && <StepSections form={form} />}
+      </form>
+    </Drawer>
+  );
+}

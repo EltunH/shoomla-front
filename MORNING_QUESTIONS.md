@@ -166,3 +166,32 @@ Ids are stable; code comments cite Q1 and Q3.
 - Default chosen: pinned (ADR 0001).
 - If upgrade wanted: wait for typescript-eslint and eslint-plugin-jsx-a11y releases that support them.
 - Files: `package.json`.
+
+### Q13 - Orchards & Land: what does the tree column mean?
+
+- Why it matters: in the prototype «Ağac» is planted (live) trees; the backend `treeCount` is the geometric
+  capacity. Showing capacity as «Ağac» would overstate the orchard (LAND_SPEC L-5).
+- Default chosen: the column and KPI say «Ağac (tutum)» with a hint; planted counts requested as AN-13.
+- If planted trees are required now: the backend must add the field; the frontend change is one column.
+- Files: `src/features/land/components/ParcelTable.tsx`, `LandKpis.tsx`, `docs/API_NEEDS.md`.
+
+### Q14 - R-29 edge rule: prototype or backend formula?
+
+- Why it matters: prototype accepts a row when `round(length / spacing) >= trees`; the backend requires
+  `length >= trees × spacing`. Example: 299 m, 3 m, 100 trees passes in the prototype, fails in the backend (L-7).
+- Default chosen: show the backend's answer; the frontend has no own check.
+- If the prototype rule is right: backend change only.
+- Files: none in the frontend.
+
+### Q15 - Who may restore an archived kvartal?
+
+- Why it matters: prototype says only Sahib; backend RBAC lets Sahib and Menecer (L-25).
+- Default chosen: backend RBAC (Sahib, Menecer), consistent with Q8.
+- Files: `src/features/land/permissions.ts`.
+
+### Q16 - Orchards & Land iteration 2 order
+
+- Why it matters: iteration 1 left out tenure (Mülkiyyət / İcarə, lease card), insert-between position, hard delete,
+  the live wizard preview, «Yeni bağ» and the terminology toggle (LAND_SPEC section 7).
+- Default chosen: next is tenure (backend ready), then «Yeni bağ»; preview and hard delete wait for AN-15 / AN-17.
+- Files: `src/features/land/`.

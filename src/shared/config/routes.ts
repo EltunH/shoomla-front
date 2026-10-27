@@ -45,4 +45,5 @@ export const ROUTES = {
   login: '/login',
   forgotPassword: '/forgot-password',
   registryTab: (tab: PartyTabSegment) => `${MODULE_PATHS.registry}/${tab}`,
+  parcel: (parcelId: string) => `${MODULE_PATHS.orchards}/${encodeURIComponent(parcelId)}`,
 } as const;

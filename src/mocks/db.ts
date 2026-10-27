@@ -1,17 +1,35 @@
+import type { Parcel, ParcelHistoryEntry } from '@/features/land';
 import type { Party } from '@/features/registry';
-import { seedParties } from './fixtures';
+import { seedParcels, seedParties, STAMP, type ParcelSeed } from './fixtures';
+import { parcelFigures } from './land';
+
+export const withFigures = (seed: ParcelSeed): Parcel => ({ ...seed, ...parcelFigures(seed) });
+
+function seedHistory() {
+  return new Map<string, ParcelHistoryEntry[]>(
+    seedParcels().map((parcel) => [
+      parcel.id,
+      [{ id: `h-${parcel.id}-1`, action: 'CREATED', at: STAMP, actorName: 'Elçin Şəfa' }],
+    ]),
+  );
+}
 
 // In-memory mock database. Lives for the page session in the browser; reset after every test.
 export const db = {
   parties: seedParties(),
-  /** Issued tokens -> user id. */
+  parcels: seedParcels().map(withFigures),
+  /** Parcel id -> audit rows, newest first. */
+  parcelHistory: seedHistory(),
+  /** Issued access tokens -> user id. */
   tokens: new Map<string, string>(),
-  /** Idempotency: POST clientUuid -> created party id. */
+  /** Idempotency: POST clientUuid -> created record id. */
   createdByClient: new Map<string, string>(),
 };
 
 export function resetMockDb() {
   db.parties = seedParties();
+  db.parcels = seedParcels().map(withFigures);
+  db.parcelHistory = seedHistory();
   db.tokens.clear();
   db.createdByClient.clear();
 }

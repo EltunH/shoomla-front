@@ -12,7 +12,8 @@
       "clear": "Clear",
       "loadMore": "Show more",
       "newRecord": "New record",
-      "reload": "Reload page"
+      "reload": "Reload page",
+      "open": "Open"
     },
     "states": {
       "loading": "Loading…",
@@ -54,7 +55,11 @@
     "required": "This field is required",
     "nameTooShort": "Enter at least 2 characters",
     "email": "Invalid e-mail address",
-    "phone": "Phone may contain only digits, +, spaces, brackets and dashes"
+    "phone": "Phone may contain only digits, +, spaces, brackets and dashes",
+    "positiveNumber": "Enter a number greater than 0 (e.g. 2.2)",
+    "nonNegativeNumber": "Enter a number of 0 or more",
+    "positiveWhole": "Enter a whole number of 1 or more",
+    "startPoint": "Required — write where row counting starts."
   },
   "auth": {
     "brandHeadline": "Run your orchards and vineyards in one system.",
@@ -220,5 +225,142 @@
       "level2": "Quarter",
       "level3": "Section"
     }
+  },
+  "land": {
+    "subtitle": "Land structure: orchard → {{level2}} → {{level3}} → row",
+    "add": "Add {{term}}",
+    "allFarmsNotice": "All orchards are selected. Land is kept per orchard — select one above to see or add to the list.",
+    "kpi": {
+      "area": "Total area",
+      "capacity": "Total trees (capacity)",
+      "hectares": "{{value}} ha"
+    },
+    "capacityHint": "Capacity is based on row length and tree spacing. Planted tree counts will come with the Plantings module.",
+    "columns": {
+      "product": "Fruit",
+      "rows": "Rows",
+      "area": "Area (ha)",
+      "capacity": "Trees (capacity)",
+      "irrigation": "Irrigation"
+    },
+    "group": "{{product}} orchard",
+    "parcelLabel": "{{term}} {{n}}",
+    "irrigation": {
+      "DRIP": "Drip",
+      "TANK": "Water tank (tractor)",
+      "CANAL": "Canal",
+      "none": "—"
+    },
+    "empty": {
+      "title": "No {{term}} in this orchard yet",
+      "text": "Create the first one: place and fruit → rows → division. Then record plantings and move on to field work."
+    },
+    "archived": {
+      "title": "Archive · {{count}}",
+      "note": "kept in reports · hidden from lists",
+      "restore": "Restore",
+      "restored": "«{{label}}» restored from the archive",
+      "badge": "Archived"
+    },
+    "detail": {
+      "size": "Size",
+      "sizeValue": "{{area}} ha · capacity {{trees}} trees · {{rows}} rows",
+      "division": "Division",
+      "noSections": "Not divided",
+      "sectionsValue": "{{count}} parts · {{lengths}} m",
+      "gapValue": " · gap {{gap}} m",
+      "spacing": "Spacing",
+      "spacingValue": "Rows {{row}} m · trees {{tree}} m",
+      "startPoint": "Start point",
+      "irrigation": "Irrigation",
+      "waterSource": "Water source",
+      "rowGroups": "Row groups",
+      "rowGroupChip": "{{rows}} rows × {{length}} m",
+      "edit": "Edit",
+      "archive": "Archive",
+      "breadcrumb": "Breadcrumb"
+    },
+    "rows": {
+      "title": "Rows",
+      "caption": "Row 1 · start: {{startPoint}}",
+      "range": "Rows {{from}}–{{to}}",
+      "single": "Row {{from}}",
+      "length": "{{length}} m",
+      "trees": "× {{trees}} trees",
+      "estimated": "≈ {{trees}} trees",
+      "section": "{{term}} {{n}} · {{length}} m · {{trees}} trees",
+      "sortNote": "The variety split per row will come with the Plantings module."
+    },
+    "history": {
+      "title": "History",
+      "empty": "No events yet.",
+      "actions": {
+        "CREATED": "Created",
+        "UPDATED": "Edited",
+        "ARCHIVED": "Archived",
+        "RESTORED": "Restored from the archive"
+      }
+    },
+    "archive": {
+      "title": "Archive it?",
+      "body": "«{{label}}» will be hidden from lists and new record forms and stays in past reports. You can restore it at any time.",
+      "confirm": "Archive",
+      "done": "«{{label}}» archived"
+    },
+    "wizard": {
+      "newTitle": "New {{term}}",
+      "editTitle": "Edit: {{label}}",
+      "stepOf": "Step {{step}} of {{total}} · {{name}}",
+      "steps": {
+        "place": "Place",
+        "rows": "Rows",
+        "sections": "Division"
+      },
+      "next": "Next",
+      "back": "Back",
+      "create": "Create {{term}}",
+      "positionInfo": "The number is assigned automatically within the fruit group (added at the end).",
+      "product": "Fruit",
+      "productPlaceholder": "— choose a fruit",
+      "productLocked": "Cannot be changed when editing",
+      "rowSpacing": "Row spacing (m)",
+      "treeSpacing": "Tree spacing (m)",
+      "irrigation": "Irrigation",
+      "startPoint": "Start point — where row 1 is counted from",
+      "startPointPlaceholder": "e.g. village side, road side…",
+      "defaultStartPoint": "Village side",
+      "lake": "Water source — lake/pond",
+      "lakeNone": "— none",
+      "rowsIntro": "Rows of the same size go in one group: 15 rows × 150 m; add a new group for a different length. «Trees / row» is the count PER ROW; if left empty the server derives it from the spacing.",
+      "groupTitle": "Group {{n}}",
+      "rowCount": "Row count",
+      "treesPerRow": "Trees / row",
+      "length": "Length (m)",
+      "addGroup": "Add a group with a different length",
+      "removeGroup": "Remove group {{n}}",
+      "noPreview": "Area and tree counts are calculated by the server after saving.",
+      "hasSections": "Divided into {{term}} parts",
+      "sectionsHelp": "A 5–9 m cross gap cutting the rows so machinery can turn. The cut crosses every row; a short row simply does not reach the last part. Fully optional.",
+      "noSectionsNote": "Not divided — every row runs its full length.",
+      "sectionLength": "{{term}} {{n}} (m)",
+      "addSection": "Add {{term}}",
+      "removeSection": "Remove part {{n}}",
+      "gap": "Gap between them (m)",
+      "gapPlaceholder": "e.g. 6–8",
+      "gapHelp": "The gap is not planted and not part of the lengths, but it is part of the land area.",
+      "sumRule": "The lengths must add up to the longest row.",
+      "materialNote": "Note — materials / installation",
+      "materialNotePlaceholder": "e.g. posts set 3 m deep",
+      "created": "«{{label}}» created",
+      "updated": "Saved"
+    },
+    "errors": {
+      "rowLength": "The trees do not fit this length: length must be at least «trees per row × tree spacing». Increase the length or reduce the trees.",
+      "sections": "The part lengths must add up to the length of the longest row.",
+      "product": "This fruit is not active in this orchard — choose another one.",
+      "locked": "This change affects planted rows and cannot be made yet. Change the plantings first."
+    },
+    "rowsCount": "{{value}} rows",
+    "capacityCount": "capacity {{value}} trees"
   }
 }

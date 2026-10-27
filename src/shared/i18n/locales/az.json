@@ -12,7 +12,8 @@
       "clear": "Təmizlə",
       "loadMore": "Daha çox göstər",
       "newRecord": "Yeni qeyd",
-      "reload": "Səhifəni yenilə"
+      "reload": "Səhifəni yenilə",
+      "open": "Aç"
     },
     "states": {
       "loading": "Yüklənir…",
@@ -54,7 +55,11 @@
     "required": "Bu sahə məcburidir",
     "nameTooShort": "Ən azı 2 simvol yazın",
     "email": "E-poçt ünvanı düzgün deyil",
-    "phone": "Telefonda yalnız rəqəm, +, boşluq, mötərizə və tire ola bilər"
+    "phone": "Telefonda yalnız rəqəm, +, boşluq, mötərizə və tire ola bilər",
+    "positiveNumber": "0-dan böyük rəqəm yazın (məs. 2,2)",
+    "nonNegativeNumber": "0 və ya daha böyük rəqəm yazın",
+    "positiveWhole": "1 və ya daha böyük tam ədəd yazın",
+    "startPoint": "Məcburidir — cərgə sayımının haradan başladığını yazın."
   },
   "auth": {
     "brandHeadline": "Bağ və üzümlüyü tək sistemdə idarə edin.",
@@ -220,5 +225,142 @@
       "level2": "Kvartal",
       "level3": "Seksiya"
     }
+  },
+  "land": {
+    "subtitle": "Torpaq quruluşu: bağ → {{level2}} → {{level3}} → cərgə",
+    "add": "{{term}} əlavə et",
+    "allFarmsNotice": "Bütün bağlar seçilib. Torpaq bağ-bağ aparılır — siyahını görmək və əlavə etmək üçün yuxarıdan bir bağ seçin.",
+    "kpi": {
+      "area": "Ümumi sahə",
+      "capacity": "Ümumi ağac (tutum)",
+      "hectares": "{{value}} ha"
+    },
+    "capacityHint": "Tutum — cərgə uzunluğu və ağac arasına görə. Əkilmiş ağac sayı Əkmələr modulu ilə gələcək.",
+    "columns": {
+      "product": "Meyvə",
+      "rows": "Cərgə",
+      "area": "Sahə (ha)",
+      "capacity": "Ağac (tutum)",
+      "irrigation": "Suvarma"
+    },
+    "group": "{{product}} bağı",
+    "parcelLabel": "{{ordinal}} {{term}}",
+    "irrigation": {
+      "DRIP": "Damla",
+      "TANK": "Su çəni (traktor)",
+      "CANAL": "Kanal",
+      "none": "—"
+    },
+    "empty": {
+      "title": "Bu bağda hələ {{term}} yoxdur",
+      "text": "Başlamaq üçün ilkini yaradın: yer və meyvə → cərgələr → bölgü. Sonra əkmələri qeyd edib sahə işlərinə keçə bilərsiniz."
+    },
+    "archived": {
+      "title": "Arxiv · {{count}}",
+      "note": "hesabatda qalır · siyahıda yox",
+      "restore": "Geri qaytar",
+      "restored": "«{{label}}» arxivdən qaytarıldı",
+      "badge": "Arxivdə"
+    },
+    "detail": {
+      "size": "Ölçü",
+      "sizeValue": "{{area}} ha · tutum {{trees}} ağac · {{rows}} cərgə",
+      "division": "Bölgü",
+      "noSections": "Bölgüsüz",
+      "sectionsValue": "{{count}} hissə · {{lengths}} m",
+      "gapValue": " · ara boşluq {{gap}} m",
+      "spacing": "Aralıq",
+      "spacingValue": "Cərgə {{row}} m · ağac {{tree}} m",
+      "startPoint": "Başlanğıc nöqtəsi",
+      "irrigation": "Suvarma",
+      "waterSource": "Su mənbəyi",
+      "rowGroups": "Cərgə qrupları",
+      "rowGroupChip": "{{rows}} cərgə × {{length}} m",
+      "edit": "Redaktə",
+      "archive": "Arxivə göndər",
+      "breadcrumb": "Yer göstəricisi"
+    },
+    "rows": {
+      "title": "Cərgələr",
+      "caption": "Cərgə 1 · başlanğıc: {{startPoint}}",
+      "range": "Cərgə {{from}}–{{to}}",
+      "single": "Cərgə {{from}}",
+      "length": "{{length}} m",
+      "trees": "× {{trees}} ağac",
+      "estimated": "≈ {{trees}} ağac",
+      "section": "{{ordinal}} {{term}} · {{length}} m · {{trees}} ağac",
+      "sortNote": "Cərgə üzrə sort bölgüsü Əkmələr modulu ilə gələcək."
+    },
+    "history": {
+      "title": "Tarixçə",
+      "empty": "Hələ hadisə yoxdur.",
+      "actions": {
+        "CREATED": "Yaradıldı",
+        "UPDATED": "Redaktə edildi",
+        "ARCHIVED": "Arxivə göndərildi",
+        "RESTORED": "Arxivdən qaytarıldı"
+      }
+    },
+    "archive": {
+      "title": "Arxivə göndərilsin?",
+      "body": "«{{label}}» siyahılarda və yeni qeyd formalarında görünməyəcək, köhnə hesabatlarda qalır. İstədiyiniz vaxt geri qaytara bilərsiniz.",
+      "confirm": "Arxivə göndər",
+      "done": "«{{label}}» arxivə göndərildi"
+    },
+    "wizard": {
+      "newTitle": "Yeni {{term}}",
+      "editTitle": "Redaktə: {{label}}",
+      "stepOf": "Addım {{step}} / {{total}} · {{name}}",
+      "steps": {
+        "place": "Yer",
+        "rows": "Cərgələr",
+        "sections": "Bölgü"
+      },
+      "next": "Növbəti",
+      "back": "Geri",
+      "create": "{{term}} yarat",
+      "positionInfo": "Nömrə meyvə qrupu daxilində avtomatik verilir (sonuna əlavə).",
+      "product": "Meyvə",
+      "productPlaceholder": "— meyvə seçin",
+      "productLocked": "Redaktədə dəyişmir",
+      "rowSpacing": "Cərgə arası (m)",
+      "treeSpacing": "Ağac arası (m)",
+      "irrigation": "Suvarma",
+      "startPoint": "Başlanğıc nöqtəsi — cərgə 1 haradan sayılır",
+      "startPointPlaceholder": "məs. kənd tərəfi, yol tərəfi…",
+      "defaultStartPoint": "Kənd tərəfi",
+      "lake": "Su mənbəyi — göl/hovuz",
+      "lakeNone": "— seçilməyib",
+      "rowsIntro": "Eyni ölçülü cərgələr bir qrupda: 15 cərgə × 150 m; fərqli uzunluq üçün yeni qrup əlavə edin. «Ağac / cərgə» HƏR CƏRGƏYƏ düşən sayıdır; boş qalarsa server ara məsafəyə görə hesablayır.",
+      "groupTitle": "Qrup {{n}}",
+      "rowCount": "Cərgə sayı",
+      "treesPerRow": "Ağac / cərgə",
+      "length": "Uzunluq (m)",
+      "addGroup": "Fərqli uzunluqlu qrup əlavə et",
+      "removeGroup": "Qrup {{n}} sil",
+      "noPreview": "Sahə və ağac sayı yadda saxlanandan sonra server tərəfindən hesablanır.",
+      "hasSections": "{{term}} bölgüsü var",
+      "sectionsHelp": "Texnikanın dönə bilməsi üçün cərgələri kəsən 5–9 m eninə boşluq. Kəsik bütün cərgələrdən keçir; qısa cərgə son hissəyə sadəcə çatmır. Tam istəyə bağlıdır.",
+      "noSectionsNote": "Bölgüsüz — hər cərgə tam uzunluğu boyunca gedir.",
+      "sectionLength": "{{ordinal}} {{term}} (m)",
+      "addSection": "{{term}} əlavə et",
+      "removeSection": "{{n}}-ci hissəni sil",
+      "gap": "Aralarındakı boşluq (m)",
+      "gapPlaceholder": "məs. 6–8",
+      "gapHelp": "Ara əkilmir və uzunluqlara daxil deyil, amma torpaq sahəsinə daxildir.",
+      "sumRule": "Uzunluqların cəmi ən uzun cərgəyə bərabər olmalıdır.",
+      "materialNote": "Qeyd — materiallar / quraşdırma haqqında",
+      "materialNotePlaceholder": "məs. parsinkalar 3 m dərinliyə basdırılıb",
+      "created": "«{{label}}» yaradıldı",
+      "updated": "Yadda saxlanıldı"
+    },
+    "errors": {
+      "rowLength": "Ağac sayı bu uzunluğa sığmır: uzunluq ən azı «ağac / cərgə × ağac arası» olmalıdır. Uzunluğu artırın və ya ağac sayını azaldın.",
+      "sections": "Hissə uzunluqlarının cəmi ən uzun cərgənin uzunluğuna bərabər olmalıdır.",
+      "product": "Bu meyvə bu bağda aktiv deyil — başqasını seçin.",
+      "locked": "Bu dəyişiklik əkilmiş cərgələrə toxunur — hələlik belə redaktə edilə bilməz. Əvvəl əkmələri dəyişin."
+    },
+    "rowsCount": "{{value}} cərgə",
+    "capacityCount": "tutum {{value}} ağac"
   }
 }

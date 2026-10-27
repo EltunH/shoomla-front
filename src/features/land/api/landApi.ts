@@ -1,0 +1,75 @@
+import { z } from 'zod';
+import { apiPage, apiRequest } from '@/shared/api';
+import {
+  farmRollupSchema,
+  lakeSchema,
+  parcelHistoryEntrySchema,
+  parcelRowGroupSchema,
+  parcelSchema,
+  productSchema,
+} from '../schemas';
+import type { CreateParcelRequest, ParcelStatus, UpdateParcelRequest } from '../types';
+
+const LIST_LIMIT = 100; // backend maximum page size (CONVENTIONS K-10)
+export const HISTORY_PAGE_SIZE = 15; // prototype shows 15 history rows per page (P:10566)
+
+const signalOption = (signal?: AbortSignal) => (signal ? { signal } : {});
+const id = (value: string) => encodeURIComponent(value);
+
+export const landKeys = {
+  all: ['land'] as const,
+  // The farm is part of every key, so switching orchard refetches instead of showing another farm's land.
+  farm: (farmId: string) => [...landKeys.all, farmId] as const,
+  rollup: (farmId: string) => [...landKeys.farm(farmId), 'rollup'] as const,
+  parcels: (farmId: string) => [...landKeys.farm(farmId), 'parcels'] as const,
+  parcelList: (farmId: string, status: ParcelStatus) =>
+    [...landKeys.parcels(farmId), 'list', status] as const,
+  parcel: (farmId: string, parcelId: string) =>
+    [...landKeys.parcels(farmId), 'detail', parcelId] as const,
+  rows: (farmId: string, parcelId: string) =>
+    [...landKeys.parcel(farmId, parcelId), 'rows'] as const,
+  history: (farmId: string, parcelId: string) =>
+    [...landKeys.parcel(farmId, parcelId), 'history'] as const,
+  products: (farmId: string) => [...landKeys.farm(farmId), 'products'] as const,
+  lakes: (farmId: string) => [...landKeys.farm(farmId), 'lakes'] as const,
+};
+
+export const landApi = {
+  rollup: (farmId: string, signal?: AbortSignal) =>
+    apiRequest(`/farms/${id(farmId)}`, farmRollupSchema, signalOption(signal)),
+  parcels: (farmId: string, status: ParcelStatus, page: number, signal?: AbortSignal) =>
+    apiPage('/parcels', parcelSchema, {
+      // `status` filter: NOT IN BACKEND YET (docs/API_NEEDS.md AN-16).
+      query: { farmId, status, page, limit: LIST_LIMIT },
+      ...signalOption(signal),
+    }),
+  parcel: (farmId: string, parcelId: string, signal?: AbortSignal) =>
+    apiRequest(`/parcels/${id(parcelId)}`, parcelSchema, {
+      query: { farmId },
+      ...signalOption(signal),
+    }),
+  rows: (farmId: string, parcelId: string, signal?: AbortSignal) =>
+    apiRequest(`/parcels/${id(parcelId)}/rows`, z.array(parcelRowGroupSchema), {
+      query: { farmId },
+      ...signalOption(signal),
+    }),
+  history: (farmId: string, parcelId: string, page: number, signal?: AbortSignal) =>
+    apiPage(`/parcels/${id(parcelId)}/history`, parcelHistoryEntrySchema, {
+      query: { farmId, page, limit: HISTORY_PAGE_SIZE },
+      ...signalOption(signal),
+    }),
+  products: (farmId: string, signal?: AbortSignal) =>
+    apiPage('/products', productSchema, {
+      query: { farmId, limit: LIST_LIMIT },
+      ...signalOption(signal),
+    }),
+  lakes: (farmId: string, signal?: AbortSignal) =>
+    apiPage('/lakes', lakeSchema, {
+      query: { farmId, limit: LIST_LIMIT },
+      ...signalOption(signal),
+    }),
+  create: (body: CreateParcelRequest) =>
+    apiRequest('/parcels', parcelSchema, { method: 'POST', body }),
+  update: (parcelId: string, body: UpdateParcelRequest) =>
+    apiRequest(`/parcels/${id(parcelId)}`, parcelSchema, { method: 'PATCH', body }),
+};

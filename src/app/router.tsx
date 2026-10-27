@@ -1,8 +1,9 @@
+import type { ComponentType } from 'react';
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
 import { RequireModule } from '@/features/auth';
 import { ModulePlaceholderPage } from '@/pages/ModulePlaceholderPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
-import { MODULE_PATHS, MODULES, ROUTES } from '@/shared/config/routes';
+import { MODULE_PATHS, MODULES, ROUTES, type ModuleId } from '@/shared/config/routes';
 import { ListSkeleton } from '@/shared/ui';
 import { AppLayout } from './layout/AppLayout';
 import { RouteErrorBoundary } from './RouteErrorBoundary';
@@ -11,7 +12,7 @@ import { RouteErrorBoundary } from './RouteErrorBoundary';
 const hydrateFallbackElement = <ListSkeleton />;
 
 // Modules with a real screen; every other module renders the placeholder until it is built.
-const BUILT_MODULES = new Set(['registry']);
+const BUILT_MODULES = new Set<ModuleId>(['orchards', 'registry']);
 
 const placeholderRoutes: RouteObject[] = MODULES.filter((module) => !BUILT_MODULES.has(module)).map(
   (module) => ({
@@ -23,6 +24,28 @@ const placeholderRoutes: RouteObject[] = MODULES.filter((module) => !BUILT_MODUL
     ),
   }),
 );
+
+/** A lazily loaded module page behind its role guard. */
+function moduleRoute(
+  module: ModuleId,
+  path: string,
+  load: () => Promise<ComponentType>,
+): RouteObject {
+  return {
+    path,
+    hydrateFallbackElement,
+    lazy: async () => {
+      const Page = await load();
+      return {
+        Component: () => (
+          <RequireModule module={module}>
+            <Page />
+          </RequireModule>
+        ),
+      };
+    },
+  };
+}
 
 export const routes: RouteObject[] = [
   {
@@ -48,20 +71,15 @@ export const routes: RouteObject[] = [
         path: MODULE_PATHS.registry,
         element: <Navigate to={ROUTES.registryTab('customers')} replace />,
       },
-      {
-        path: `${MODULE_PATHS.registry}/:tab`,
-        hydrateFallbackElement,
-        lazy: async () => {
-          const { RegistryPage } = await import('@/pages/RegistryPage');
-          return {
-            Component: () => (
-              <RequireModule module="registry">
-                <RegistryPage />
-              </RequireModule>
-            ),
-          };
-        },
-      },
+      moduleRoute('registry', `${MODULE_PATHS.registry}/:tab`, async () => {
+        return (await import('@/pages/RegistryPage')).RegistryPage;
+      }),
+      moduleRoute('orchards', MODULE_PATHS.orchards, async () => {
+        return (await import('@/pages/OrchardsPage')).OrchardsPage;
+      }),
+      moduleRoute('orchards', `${MODULE_PATHS.orchards}/:parcelId`, async () => {
+        return (await import('@/pages/ParcelPage')).ParcelPage;
+      }),
       { path: '*', element: <NotFoundPage /> },
     ],
   },

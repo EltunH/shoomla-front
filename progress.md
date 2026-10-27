@@ -24,11 +24,18 @@
 - Visual check (Playwright browser) at 1280px and 390px: registry list, create form sheet, mobile nav ok.
 - Final gate 20:12: typecheck ok, lint ok, i18n parity ok (164 keys), 28 tests passed, build ok; e2e 2 passed.
 
+## 2026-10-27 (owner present)
+
+- Owner answers: Q2 (no backend spec yet, keep MSW), Q1 (httpOnly refresh cookie, implemented), Q3 (MANAGER = OWNER),
+  Q4 (form container follows the prototype), Q8 (backend RBAC; permissions from API later, AN-12).
+- Security review fix: failed logout cannot be undone by the next silent refresh (signed-out marker).
+- Shell chunk fix: registry code no longer in the eagerly loaded chunk.
+- Phase 10 Orchards & Land iteration 1: LAND_SPEC.md extract, features/land, MSW handlers, tests, e2e.
+  Browser check found and fixed locale-dependent decimal / date separators.
+- Gate: typecheck ok, lint ok, i18n 278 keys parity ok, 49 tests passed, build ok; e2e 4 passed.
+
 ## RESUME HERE (next session)
 
-First deliverable is complete. Next, in order:
-
-1. Morning: give the owner the report and questions from MORNING_QUESTIONS.md one by one (in Azerbaijani).
-2. Apply answers (Q2 openapi.json -> codegen first; Q1 token transport; Q3 role matrix; Q4 modal vs drawer).
-3. Next module: pick the one with the smallest backend gap (gap report), read its wiki module page and prototype
-   screen, copy the features/registry shape. Fix the code-splitting risk noted in MORNING_QUESTIONS.md then.
+1. Continue the morning questions one by one: Q5 (hosting / remote), Q6, Q7, Q9-Q16 in MORNING_QUESTIONS.md.
+2. Orchards & Land iteration 2: tenure (LAND_SPEC 7.2) - lease card, wizard tenure fields, landowner picker.
+3. Next module after land: Plantings (needs land) or Machinery (small gap) - decide with the gap report.
