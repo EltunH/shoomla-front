@@ -5,7 +5,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { routes } from '@/app/router';
 import { createSessionBridge, useSessionStore } from '@/features/auth';
 import { USERS } from '@/mocks/fixtures';
-import { issueTokens } from '@/mocks/session';
+import { issueSession } from '@/mocks/session';
 import { configureApiAuth, createQueryClient } from '@/shared/api';
 import { ROUTES } from '@/shared/config/routes';
 import { Toaster } from '@/shared/ui';
@@ -14,7 +14,7 @@ import { Toaster } from '@/shared/ui';
 export function signInAs(email: string) {
   const user = USERS.find((candidate) => candidate.email === email);
   if (!user) throw new Error(`No fixture user ${email}`);
-  useSessionStore.getState().startSession(issueTokens(user.id));
+  useSessionStore.getState().startSession(issueSession(user.id).accessToken);
 }
 
 /** The real route tree, providers and auth wiring of App, on a memory router starting at `path`. */

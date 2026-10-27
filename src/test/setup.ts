@@ -19,6 +19,7 @@ afterEach(() => {
   useSessionStore.getState().endSession();
   useFarmScopeStore.setState({ selection: null });
   localStorage.clear();
+  sessionStorage.clear();
   vi.restoreAllMocks();
 });
 afterAll(() => server.close());

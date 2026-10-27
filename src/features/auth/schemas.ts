@@ -32,10 +32,10 @@ export const currentUserSchema = z.object({
   farms: z.array(farmSummarySchema),
 });
 
-// (inferred) Token pair names; the backend session tests use `accessToken`.
-export const tokenPairSchema = z.object({
+// Login and refresh return only the access token; the refresh token travels in an httpOnly cookie the frontend
+// never sees (owner decision 2026-10-27, docs/API_NEEDS.md AN-1). (inferred) name from backend session tests.
+export const accessTokenSchema = z.object({
   accessToken: z.string(),
-  refreshToken: z.string(),
 });
 
 /** Login form: shape only. Credential checks are the backend's (generic 401). */

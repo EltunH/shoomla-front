@@ -14,7 +14,12 @@ async function start() {
   }
 
   // Imported after i18n and MSW are ready: App creates the router, which may fetch on creation.
-  const { App } = await import('@/app/App');
+  const [{ App }, { restoreSession }] = await Promise.all([
+    import('@/app/App'),
+    import('@/features/auth'),
+  ]);
+  // Before the first render: a valid refresh cookie brings the session back after a reload.
+  await restoreSession();
 
   const rootElement = document.getElementById('root');
   if (!rootElement) throw new Error('Root element #root is missing in index.html');

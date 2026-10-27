@@ -1,5 +1,6 @@
-import { screen, within } from '@testing-library/react';
+import { cleanup, screen, within } from '@testing-library/react';
 import i18n from 'i18next';
+import { restoreSession, useSessionStore } from '@/features/auth';
 import { MOCK_PASSWORD } from '@/mocks/fixtures';
 import { MODULE_PATHS, ROUTES } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
@@ -64,4 +65,32 @@ test('a module outside the role is redirected to the landing module', async () =
     await screen.findByRole('heading', { name: t('shell.nav.fieldWork') }),
   ).toBeInTheDocument();
   expect(router.state.location.pathname).toBe(MODULE_PATHS.fieldWork);
+});
+
+/** What a page reload does: everything in memory is gone, only the (mock) httpOnly refresh cookie survives. */
+function simulateReload() {
+  cleanup();
+  useSessionStore.getState().endSession();
+}
+
+test('a reload restores the session from the refresh cookie', async () => {
+  const { user } = renderApp(ROUTES.login);
+  await fillLogin(user, 'sahib@shoomla.az', MOCK_PASSWORD);
+  await screen.findByRole('heading', { name: t('shell.nav.dashboard') });
+
+  simulateReload();
+  expect(await restoreSession()).toBe(true);
+  renderApp(MODULE_PATHS.finance);
+  expect(await screen.findByRole('heading', { name: t('shell.nav.finance') })).toBeInTheDocument();
+});
+
+test('after logout a reload does not bring the session back', async () => {
+  const { user, router } = renderApp(ROUTES.login);
+  await fillLogin(user, 'sahib@shoomla.az', MOCK_PASSWORD);
+  await user.click(await screen.findByRole('button', { name: t('auth.logout') }));
+  await screen.findByRole('heading', { name: t('auth.loginTitle') });
+  expect(router.state.location.pathname).toBe(ROUTES.login);
+
+  simulateReload();
+  expect(await restoreSession()).toBe(false);
 });

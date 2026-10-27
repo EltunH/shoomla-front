@@ -49,10 +49,8 @@ party balance (AN-2), related records (AN-3), delete usage count (AN-4), all-orc
 
 ## Known risks found during the run
 
-- risk (likely, not measured in the browser): code splitting is weak. The lazy page chunks are tiny (0.2-0.5 kB)
-  because `SidebarNav` imports the registry barrel (`PARTY_TABS`), so registry code sits in a shared chunk
-  (`registry-*.js`, 377 kB / 121 kB gzip) that the shell needs anyway. Fix when a second module exists: move nav
-  data out of feature barrels, keep layout imports to auth + farm-scope.
+- fixed 2026-10-27 (commit c5e209b): registry code was in the eagerly loaded shell chunk because `SidebarNav`
+  imported the registry barrel; the tab list moved to `shared/config/routes`, registry is now a 17.8 kB lazy chunk.
 - nit: the dev console showed one React Router warning "No `HydrateFallback` element"; fallbacks were added to the
   lazy routes, not re-checked in the browser after the change (Playwright reports no console errors).
 - `Welcome.md` (Obsidian default) in the frontend vault is not linked from the index. I did not delete it because I
@@ -64,6 +62,8 @@ Ids are stable; code comments cite Q1 and Q3.
 
 ### Q2 - Backend repo, `openapi.json`, dev API URL
 
+- **Answered 2026-10-27:** not available yet; continue on the Zod + MSW contract (ADR 0003 stays).
+
 - Why it matters: every response schema is hand-built from docs; field names (e.g. `terminologyL2`, party fields) are
   inferred and may differ from the real API.
 - Default chosen: Zod + MSW contract per feature (ADR 0003).
@@ -72,6 +72,9 @@ Ids are stable; code comments cite Q1 and Q3.
 - Files: `src/features/*/schemas.ts`, `src/mocks/**`, `.env.development`.
 
 ### Q1 - Token transport: httpOnly refresh cookie or tokens in the body?
+
+- **Answered 2026-10-27:** httpOnly refresh cookie. Implemented in the frontend and the MSW mock; backend change listed
+  as AN-1 in `docs/API_NEEDS.md`; ADR 0004 revised.
 
 - Why it matters: tokens are memory-only, so every page reload signs the user out.
 - Default chosen: body tokens kept in a non-persisted Zustand store (ADR 0004); backend spec 3.01 3.1.9 leaves it open.

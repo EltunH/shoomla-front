@@ -1,11 +1,13 @@
 import { expect, test } from '@playwright/test';
 
-// Key flow on the mock backend: sign in, open the registry, add a customer, find it in the list.
+// Key flow on the mock backend: sign in, open the registry, add a customer, find it in the list, reload.
 // Copy is matched in Azerbaijani, the default language.
 test('owner signs in and creates a customer', async ({ page, isMobile }) => {
   const consoleErrors: string[] = [];
   page.on('console', (message) => {
-    if (message.type() === 'error') consoleErrors.push(message.text());
+    // The silent refresh on first load answers 401 when there is no cookie yet; that is the expected signed-out path.
+    const isSignedOutRefresh = message.location().url.includes('/v1/auth/refresh');
+    if (message.type() === 'error' && !isSignedOutRefresh) consoleErrors.push(message.text());
   });
 
   await page.goto('/registry/customers');
@@ -26,5 +28,9 @@ test('owner signs in and creates a customer', async ({ page, isMobile }) => {
   // Phones get cards, desktops the table; either way the new party is listed once.
   const list = isMobile ? page.getByRole('list') : page.getByRole('table');
   await expect(list.getByText(name, { exact: true })).toBeVisible();
+
+  // The refresh cookie keeps the user signed in across a reload (ADR 0004).
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Müştərilər' })).toBeVisible();
   expect(consoleErrors).toEqual([]);
 });

@@ -1,23 +1,28 @@
 import { apiCommand, apiRequest } from '@/shared/api';
-import { currentUserSchema, tokenPairSchema } from '../schemas';
-import type { ForgotPasswordForm, LoginForm, TokenPair } from '../types';
+import { accessTokenSchema, currentUserSchema } from '../schemas';
+import type { ForgotPasswordForm, LoginForm } from '../types';
 
 export const authKeys = {
   all: ['auth'] as const,
   me: () => [...authKeys.all, 'me'] as const,
 };
 
+// login / refresh / logout carry the httpOnly refresh cookie, hence withCredentials (docs/API_NEEDS.md AN-1).
 export const authApi = {
   login: (form: LoginForm) =>
-    apiRequest('/auth/login', tokenPairSchema, { method: 'POST', body: form, skipAuth: true }),
-  refresh: (refreshToken: string) =>
-    apiRequest('/auth/refresh', tokenPairSchema, {
+    apiRequest('/auth/login', accessTokenSchema, {
       method: 'POST',
-      body: { refreshToken },
+      body: form,
       skipAuth: true,
+      withCredentials: true,
     }),
-  logout: (tokens: Pick<TokenPair, 'refreshToken'>) =>
-    apiCommand('/auth/logout', { method: 'POST', body: tokens }),
+  refresh: () =>
+    apiRequest('/auth/refresh', accessTokenSchema, {
+      method: 'POST',
+      skipAuth: true,
+      withCredentials: true,
+    }),
+  logout: () => apiCommand('/auth/logout', { method: 'POST', withCredentials: true }),
   forgotPassword: (form: ForgotPasswordForm) =>
     apiCommand('/auth/forgot-password', { method: 'POST', body: form, skipAuth: true }),
   me: (signal?: AbortSignal) => apiRequest('/auth/me', currentUserSchema, signal ? { signal } : {}),

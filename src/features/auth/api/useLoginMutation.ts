@@ -12,8 +12,8 @@ export function useLoginMutation() {
     mutationFn: async (form: LoginForm) => {
       // Nothing cached for a previous user may survive into this session.
       queryClient.clear();
-      const tokens = await authApi.login(form);
-      startSession(tokens);
+      const { accessToken } = await authApi.login(form);
+      startSession(accessToken);
       const user = await authApi.me();
       queryClient.setQueryData(authKeys.me(), user);
       return user;

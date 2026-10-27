@@ -20,6 +20,8 @@ type RequestOptions = {
   signal?: AbortSignal;
   /** Auth endpoints (login, refresh) must not trigger the refresh-and-retry cycle. */
   skipAuth?: boolean;
+  /** Sends and accepts cookies cross-origin: only the auth endpoints that carry the httpOnly refresh cookie. */
+  withCredentials?: boolean;
 };
 
 // The session lives in the auth feature; shared code must not import it, so the app wires it in here.
@@ -58,6 +60,7 @@ async function send(path: string, options: RequestOptions): Promise<Response> {
       headers,
       body: options.body === undefined ? null : JSON.stringify(options.body),
       signal: options.signal ?? null,
+      credentials: options.withCredentials ? 'include' : 'same-origin',
     });
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error;

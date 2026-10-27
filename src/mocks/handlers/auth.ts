@@ -1,15 +1,13 @@
 import { http } from 'msw';
 import { z } from 'zod';
 import { env } from '@/shared/config/env';
-import { db } from '../db';
 import { MOCK_PASSWORD, USERS } from '../fixtures';
 import { apiError, noContent, ok } from '../respond';
-import { issueTokens, userFromRequest } from '../session';
+import { issueSession, refreshCookie, userFromRequest } from '../session';
 
 const base = `${env.apiBaseUrl}/v1/auth`;
 
 const credentialsSchema = z.object({ email: z.string(), password: z.string() });
-const refreshSchema = z.object({ refreshToken: z.string() });
 
 export const authHandlers = [
   http.post(`${base}/login`, async ({ request }) => {
@@ -21,20 +19,17 @@ export const authHandlers = [
     if (!user || body.data.password !== MOCK_PASSWORD) {
       return apiError(401, 'UNAUTHORIZED', 'Invalid credentials');
     }
-    return ok(issueTokens(user.id));
+    return ok(issueSession(user.id));
   }),
 
-  http.post(`${base}/refresh`, async ({ request }) => {
-    const body = refreshSchema.safeParse(await request.json());
-    const userId = body.success ? db.tokens.get(body.data.refreshToken) : undefined;
-    if (!body.success || !userId) return apiError(401, 'UNAUTHORIZED', 'Invalid refresh token');
-    db.tokens.delete(body.data.refreshToken); // rotation: a refresh token works once
-    return ok(issueTokens(userId));
+  http.post(`${base}/refresh`, () => {
+    const cookie = refreshCookie.read();
+    if (!cookie) return apiError(401, 'UNAUTHORIZED', 'No refresh cookie');
+    return ok(issueSession(cookie.userId)); // rotation: the cookie is replaced on every refresh
   }),
 
-  http.post(`${base}/logout`, async ({ request }) => {
-    const body = refreshSchema.safeParse(await request.json());
-    if (body.success) db.tokens.delete(body.data.refreshToken);
+  http.post(`${base}/logout`, () => {
+    refreshCookie.clear();
     return noContent();
   }),
 
