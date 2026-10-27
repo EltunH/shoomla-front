@@ -151,7 +151,7 @@ function entry(seed: EntrySeed): WorkEntry {
     noMaterialReason: null,
     belowNorm: null,
     doseDeviation: null,
-    attendeeIds: [],
+    attendeeIds: done ? (seed.staffIds ?? []) : [],
     wageStatus: done && crew.length ? (seed.wageStatus ?? 'PAYABLE') : null,
     isCapex: false,
     assignedById: done && crew.length ? 'emp-f1-1' : null,

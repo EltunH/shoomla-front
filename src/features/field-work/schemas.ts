@@ -231,3 +231,114 @@ export const completeFormSchema = z.object({
 export const cancelFormSchema = z.object({
   reason: z.string().trim().min(3, { error: VALIDATION_KEYS.reasonTooShort }),
 });
+
+// ---- Attendance (N2, PF F-11, F-s..F-w). Names are (inferred) until openapi.json (AN-0, AN-60). ----
+
+export const attendanceStatusSchema = z.enum(['CONFIRMED', 'PENDING']);
+
+/** Daily crews of an attendance day: unnamed, category + gender + count (PF F-s `crews jsonb`). */
+export const attendanceCrewSchema = z.object({
+  categoryId: z.string(),
+  gender: genderSchema,
+  count: z.number().int(),
+});
+
+/** `GET /v1/attendance-days`: one (farm, day) record; a re-write is a correction, a past day by non-Sahib = PENDING. */
+export const attendanceDaySchema = z.object({
+  id: z.string(),
+  farmId: z.string(),
+  day: z.string(),
+  staffIds: z.array(z.string()),
+  crews: z.array(attendanceCrewSchema),
+  note: z.string().nullable(),
+  status: attendanceStatusSchema,
+  updatedByName: z.string(),
+  updatedAt: z.string(),
+  approvedByName: z.string().nullable(),
+  approvedAt: z.string().nullable(),
+});
+
+const crewCountSchema = z.object({
+  categoryId: z.string(),
+  gender: genderSchema.nullable(),
+  count: z.number().int(),
+});
+
+const categoryGapSchema = z.object({
+  categoryId: z.string(),
+  came: z.number().int(),
+  worked: z.number().int(),
+  /** The surplus the backend found (idle: came − worked; over: worked − came). */
+  difference: z.number().int(),
+});
+
+/**
+ * `GET /v1/work-entries/attendance?farmId&month`: the 3 cards, all derived by the backend (PF F-11). The joins with
+ * the attendance days (came, unassigned, idle / over per category) are the prototype's (P:14430-14458) and are not
+ * in the built report yet (AN-60).
+ */
+export const attendanceReportSchema = z.object({
+  month: z.string(),
+  staff: z.array(
+    z.object({
+      staffId: z.string(),
+      name: z.string(),
+      position: z.string().nullable(),
+      /** Distinct days with a completed line (one day with 3 lines = 1 day) and the number of lines. */
+      workDays: z.number().int(),
+      workCount: z.number().int(),
+      cameDays: z.number().int(),
+      unassignedDays: z.number().int(),
+      /** Days of the month with a record: came (attendance) and / or worked (completed line). */
+      days: z.array(z.object({ day: z.string(), came: z.boolean(), worked: z.boolean() })),
+      entries: z.array(
+        z.object({
+          id: z.string(),
+          docNo: z.string(),
+          businessDate: z.string(),
+          taskTypeId: z.string(),
+          parcelId: z.string(),
+          parcelNo: z.number().int().nullable(),
+        }),
+      ),
+    }),
+  ),
+  /** Daily crews by category and gender: person-days and earned share (qepik; null when masked). */
+  crews: z.array(
+    z.object({
+      categoryId: z.string(),
+      gender: genderSchema.nullable(),
+      personDays: z.number().int(),
+      earned: z.number().int().nullable(),
+    }),
+  ),
+  days: z.array(
+    z.object({
+      day: z.string(),
+      came: z.object({ staffIds: z.array(z.string()), crews: z.array(crewCountSchema) }).nullable(),
+      workedStaffIds: z.array(z.string()),
+      workedCrews: z.array(crewCountSchema),
+      unassignedStaffIds: z.array(z.string()),
+      idle: z.array(categoryGapSchema),
+      over: z.array(categoryGapSchema),
+    }),
+  ),
+});
+
+export const attendanceFormSchema = z.object({
+  day: z.string().min(1, { error: VALIDATION_KEYS.required }),
+  staffIds: z.array(z.string()),
+  crews: z.array(
+    z.object({
+      categoryId: z.string(),
+      gender: genderSchema,
+      count: z
+        .string()
+        .trim()
+        .refine((value) => value === '' || /^\d+$/.test(value), {
+          error: VALIDATION_KEYS.nonNegativeWhole,
+        }),
+    }),
+  ),
+  note: z.string(),
+});

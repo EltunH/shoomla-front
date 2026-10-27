@@ -1,13 +1,24 @@
 import { FileInput, FileOutput, Plus } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { moduleAccess, useCurrentUser } from '@/features/auth';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
-import { Button, Callout, ComingSoon, ErrorState, ListSkeleton, PageHeader } from '@/shared/ui';
-import { useFieldWorkLookups } from '../hooks/useFieldWorkLookups';
+import { errorMessageKey } from '@/shared/api';
+import {
+  Button,
+  Callout,
+  ComingSoon,
+  ErrorState,
+  ListSkeleton,
+  PageHeader,
+  toast,
+} from '@/shared/ui';
+import { useEntryQuery } from '../api/useFieldWorkQueries';
+import { useFieldWorkLookups, type FieldWorkLookups } from '../hooks/useFieldWorkLookups';
 import { fieldWorkPermissions } from '../permissions';
 import type { WorkEntry } from '../types';
+import { AttendanceView } from './AttendanceView';
 import { CancelDialog } from './CancelDialog';
 import { CompleteDialog } from './CompleteDialog';
 import { EntryDetailDialog } from './EntryDetailDialog';
@@ -15,15 +26,49 @@ import { JournalCard } from './JournalCard';
 import { PlanDrawer } from './PlanDrawer';
 
 type Permissions = ReturnType<typeof fieldWorkPermissions>;
+type Tab = 'journal' | 'attendance';
+
+/** Detail opened from the attendance sheet, which knows only the line id: the line is read first. */
+function EntryDetailById({
+  farmId,
+  entryId,
+  lookups,
+  onClose,
+}: {
+  farmId: string;
+  entryId: string;
+  lookups: FieldWorkLookups;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const entry = useEntryQuery(farmId, entryId);
+  const { isError, error } = entry;
+  useEffect(() => {
+    if (!isError) return;
+    toast.error(t(errorMessageKey(error)));
+    onClose();
+  }, [isError, error, onClose, t]);
+  if (!entry.data) return null;
+  return (
+    <EntryDetailDialog
+      entry={entry.data}
+      lookups={lookups}
+      onClose={onClose}
+      onComplete={undefined}
+    />
+  );
+}
 
 function OrchardFieldWork({
   farmId,
   permissions,
+  tab,
   isPlanOpen,
   onPlanClose,
 }: {
   farmId: string;
   permissions: Permissions;
+  tab: Tab;
   isPlanOpen: boolean;
   onPlanClose: () => void;
 }) {
@@ -31,19 +76,37 @@ function OrchardFieldWork({
   const [detailOf, setDetailOf] = useState<WorkEntry | null>(null);
   const [completeOf, setCompleteOf] = useState<WorkEntry | null>(null);
   const [cancelOf, setCancelOf] = useState<WorkEntry | null>(null);
+  const [detailId, setDetailId] = useState<string | null>(null);
 
   if (lookups.isPending) return <ListSkeleton rows={6} />;
   if (lookups.error) return <ErrorState error={lookups.error} onRetry={lookups.retry} />;
 
   return (
     <>
-      <JournalCard
-        farmId={farmId}
-        lookups={lookups}
-        onOpen={setDetailOf}
-        onComplete={permissions.canComplete ? setCompleteOf : undefined}
-        onCancel={permissions.canCancel ? setCancelOf : undefined}
-      />
+      {tab === 'journal' ? (
+        <JournalCard
+          farmId={farmId}
+          lookups={lookups}
+          onOpen={setDetailOf}
+          onComplete={permissions.canComplete ? setCompleteOf : undefined}
+          onCancel={permissions.canCancel ? setCancelOf : undefined}
+        />
+      ) : (
+        <AttendanceView
+          farmId={farmId}
+          lookups={lookups}
+          permissions={permissions}
+          onOpenEntry={setDetailId}
+        />
+      )}
+      {detailId && (
+        <EntryDetailById
+          farmId={farmId}
+          entryId={detailId}
+          lookups={lookups}
+          onClose={() => setDetailId(null)}
+        />
+      )}
       {detailOf && (
         <EntryDetailDialog
           entry={detailOf}
@@ -102,6 +165,9 @@ export function FieldWorkView() {
   const { farmId } = useSelectedFarm();
   const permissions = fieldWorkPermissions(role);
   const [isPlanOpen, setPlanOpen] = useState(false);
+  const [tab, setTab] = useState<Tab>('journal');
+  // The sheet and the day records have their own backend roles (PF F-o, F-w); Baxış has neither yet.
+  const seesAttendance = permissions.canReadAttendance || permissions.canReadAttendanceReport;
   // Work lines belong to one orchard's parcels; "all orchards" is read-only, like land and plantings.
   const canPlan = permissions.canPlan && farmId !== null;
   const isViewOnly = moduleAccess(role, 'fieldWork') === 'view' || !permissions.canPlan;
@@ -137,15 +203,30 @@ export function FieldWorkView() {
       />
       {isViewOnly && <Callout className="mb-[14px]">{t('common.readOnlyRole')}</Callout>}
       <div className="mb-[14px] inline-flex overflow-hidden rounded-[10px] border border-border bg-surface">
-        <button type="button" aria-pressed className={segmentClasses(true)}>
+        <button
+          type="button"
+          aria-pressed={tab === 'journal'}
+          onClick={() => setTab('journal')}
+          className={segmentClasses(tab === 'journal')}
+        >
           {t('fieldWork.tabs.journal')}
         </button>
-        {/* Attendance tab is iteration 2 (FIELD_WORK_SPEC 2.3). */}
-        <ComingSoon>
-          <button type="button" disabled aria-pressed={false} className={segmentClasses(false)}>
+        {seesAttendance ? (
+          <button
+            type="button"
+            aria-pressed={tab === 'attendance'}
+            onClick={() => setTab('attendance')}
+            className={segmentClasses(tab === 'attendance')}
+          >
             {t('fieldWork.tabs.attendance')}
           </button>
-        </ComingSoon>
+        ) : (
+          <ComingSoon>
+            <button type="button" disabled aria-pressed={false} className={segmentClasses(false)}>
+              {t('fieldWork.tabs.attendance')}
+            </button>
+          </ComingSoon>
+        )}
       </div>
       {farmId === null ? (
         <Callout tone="info">{t('fieldWork.allFarmsNotice')}</Callout>
@@ -155,6 +236,7 @@ export function FieldWorkView() {
           key={farmId}
           farmId={farmId}
           permissions={permissions}
+          tab={tab}
           isPlanOpen={isPlanOpen}
           onPlanClose={() => setPlanOpen(false)}
         />

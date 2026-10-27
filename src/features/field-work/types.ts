@@ -1,5 +1,8 @@
 import type { z } from 'zod';
 import type {
+  attendanceDaySchema,
+  attendanceFormSchema,
+  attendanceReportSchema,
   cancelFormSchema,
   completeFormSchema,
   completePreviewSchema,
@@ -24,6 +27,18 @@ export type CompletePreview = z.infer<typeof completePreviewSchema>;
 export type PlanFormValues = z.infer<typeof planFormSchema>;
 export type CompleteFormValues = z.infer<typeof completeFormSchema>;
 export type CancelFormValues = z.infer<typeof cancelFormSchema>;
+export type AttendanceDay = z.infer<typeof attendanceDaySchema>;
+export type AttendanceReport = z.infer<typeof attendanceReportSchema>;
+export type AttendanceFormValues = z.infer<typeof attendanceFormSchema>;
+
+/** PUT /v1/attendance-days/{day} (PF F-t); `updatedAt` is the optimistic lock of a correction. */
+export type AttendanceRequest = {
+  farmId: string;
+  staffIds: string[];
+  crews: { categoryId: string; gender: 'MALE' | 'FEMALE'; count: number }[];
+  note: string | null;
+  updatedAt?: string;
+};
 
 /** Journal filters (GET /v1/work-entries). Status `BELOW_NORM` / `DOSE_DEVIATION` map to the flag filters. */
 export type JournalFilters = {

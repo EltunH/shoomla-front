@@ -3,6 +3,8 @@ import type { Role } from '@/features/auth';
 // UX only, mirrors backend RBAC for field work (3.06 S6:50-62, PLAN-field-work F-o, F-12). The backend enforces it.
 const PLANNERS: readonly Role[] = ['OWNER', 'MANAGER', 'OPERATOR'];
 const MANAGERS: readonly Role[] = ['OWNER', 'MANAGER'];
+const REPORT_READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT'];
+const DAY_READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'OPERATOR'];
 
 export function fieldWorkPermissions(role: Role) {
   return {
@@ -15,5 +17,12 @@ export function fieldWorkPermissions(role: Role) {
     canSetWage: MANAGERS.includes(role),
     /** Rates and wage figures: hidden from roles without finance read (PF F-12). */
     seesMoney: role !== 'OPERATOR' && role !== 'AGRONOMIST',
+    /** Monthly attendance sheet: S Mü M (PF F-11; Operator and Baxış are pending in the backend). */
+    canReadAttendanceReport: REPORT_READERS.includes(role),
+    /** Daily attendance record: written by S M O (briqadir), read by S Mü M O (PF F-w). */
+    canReadAttendance: DAY_READERS.includes(role),
+    canWriteAttendance: PLANNERS.includes(role),
+    /** PENDING -> CONFIRMED: Sahib only (PF F-u). */
+    canApproveAttendance: role === 'OWNER',
   };
 }

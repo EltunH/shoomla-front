@@ -23,6 +23,14 @@ export function monthAgoIso(iso: string): string {
   return `${String(date.getFullYear())}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
+/** The ISO date `offset` days away, in local calendar days (no UTC shift). */
+export function addDaysIso(iso: string, offset: number): string {
+  const date = new Date(`${iso}T00:00:00`);
+  date.setDate(date.getDate() + offset);
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${String(date.getFullYear())}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
 /** Whole days from an earlier ISO date to today, for the retro-date chip (prototype `_retroStrOf`, P:7651). */
 export function daysBefore(iso: string, today: string): number {
   return Math.round(

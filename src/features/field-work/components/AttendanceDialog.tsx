@@ -1,0 +1,416 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Check, X } from 'lucide-react';
+import { useState } from 'react';
+import { useFieldArray, useForm, useWatch } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
+import { errorMessageKey, isApiError } from '@/shared/api';
+import { useFieldError } from '@/shared/i18n';
+import { cn } from '@/shared/lib/cn';
+import { formatDate } from '@/shared/lib/format';
+import { Button, Input, Modal, Select, toast } from '@/shared/ui';
+import {
+  useApproveAttendanceMutation,
+  useSaveAttendanceMutation,
+} from '../api/useFieldWorkMutations';
+import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
+import { attendanceFormSchema } from '../schemas';
+import type { AttendanceDay, AttendanceFormValues } from '../types';
+
+type AttendanceDialogProps = {
+  farmId: string;
+  lookups: FieldWorkLookups;
+  /** Records of the writable window (today − 3 … today). */
+  records: AttendanceDay[];
+  today: string;
+  windowStart: string;
+  canApprove: boolean;
+  onClose: () => void;
+};
+
+const control =
+  'min-h-0 rounded-control px-[10px] py-2 text-compact pointer-coarse:min-h-11 pointer-coarse:text-[16px]';
+const genderButton = (isOn: boolean) =>
+  cn(
+    'rounded-[8px] border px-[10px] py-1.5 text-[11.5px] font-bold pointer-coarse:min-h-11',
+    isOn ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-border bg-surface text-subtle',
+  );
+
+const toValues = (day: string, record: AttendanceDay | undefined): AttendanceFormValues => ({
+  day,
+  staffIds: record?.staffIds ?? [],
+  crews: (record?.crews ?? []).map((crew) => ({ ...crew, count: String(crew.count) })),
+  note: record?.note ?? '',
+});
+
+/**
+ * F5 «Günlük davamiyyət» (P:1177-1243, PF F-s..F-u): who came today. A past day written by anyone but the Sahib is
+ * saved as PENDING and waits for the Sahib's approval; the window and the status are the backend's.
+ */
+export function AttendanceDialog({
+  farmId,
+  lookups,
+  records,
+  today,
+  windowStart,
+  canApprove,
+  onClose,
+}: AttendanceDialogProps) {
+  const { t } = useTranslation();
+  const fieldError = useFieldError();
+  const save = useSaveAttendanceMutation(farmId);
+  const approve = useApproveAttendanceMutation(farmId);
+  const [query, setQuery] = useState('');
+  const [isPickerOpen, setPickerOpen] = useState(false);
+  const form = useForm<AttendanceFormValues>({
+    resolver: zodResolver(attendanceFormSchema),
+    defaultValues: toValues(
+      today,
+      records.find((item) => item.day === today),
+    ),
+  });
+  // The version the form was loaded from: a 409 must not be overwritten by a silent retry with a newer lock.
+  const [baseVersion, setBaseVersion] = useState(
+    () => records.find((item) => item.day === today)?.updatedAt,
+  );
+  const crews = useFieldArray({ control: form.control, name: 'crews' });
+  const [day, staffIds, crewValues] = useWatch({
+    control: form.control,
+    name: ['day', 'staffIds', 'crews'],
+  });
+  const record = records.find((item) => item.day === day);
+  const isOutside = Boolean(day) && (day > today || day < windowStart);
+  const pendingFrom =
+    records
+      .filter((item) => item.status === 'PENDING')
+      .map((item) => item.day)
+      .sort()[0] ?? windowStart;
+
+  const staff = lookups.employees;
+  const needle = query.trim().toLocaleLowerCase('az');
+  const matches = staff
+    .filter((person) => !needle || person.name.toLocaleLowerCase('az').includes(needle))
+    .sort(
+      (a, b) =>
+        Number(staffIds.includes(b.id)) - Number(staffIds.includes(a.id)) ||
+        a.name.localeCompare(b.name, 'az'),
+    );
+  // Lines the save sends: empty or zero lines are left out, like the prototype's save (P:14402).
+  const sentCrews = crewValues.filter(
+    (crew) => crew.categoryId && crew.count !== '' && Number(crew.count) > 0,
+  );
+  const toggle = (id: string) =>
+    form.setValue(
+      'staffIds',
+      staffIds.includes(id) ? staffIds.filter((item) => item !== id) : [...staffIds, id],
+      { shouldDirty: true },
+    );
+
+  const submit = form.handleSubmit((values) => {
+    save.mutate(
+      {
+        day: values.day,
+        body: {
+          staffIds: values.staffIds,
+          crews: values.crews
+            .filter((crew) => crew.categoryId && crew.count !== '' && Number(crew.count) > 0)
+            .map((crew) => ({ ...crew, count: Number(crew.count) })),
+          note: values.note.trim() || null,
+          ...(baseVersion ? { updatedAt: baseVersion } : {}),
+        },
+      },
+      {
+        onSuccess: (saved) => {
+          toast.success(
+            saved.status === 'PENDING'
+              ? t('fieldWork.attendance.savedPending', { date: formatDate(saved.day) })
+              : t('fieldWork.attendance.saved', { date: formatDate(saved.day) }),
+          );
+          onClose();
+        },
+        onError: (error) => {
+          if (isApiError(error) && error.rule === 'N2-window') {
+            form.setError('day', { message: t('fieldWork.attendance.outside') });
+            return;
+          }
+          toast.error(t(errorMessageKey(error)));
+          // 409: someone saved this day meanwhile; reopening shows their record.
+          if (isApiError(error) && error.status === 409) onClose();
+        },
+      },
+    );
+  });
+
+  return (
+    <Modal
+      open
+      onOpenChange={(open) => !open && onClose()}
+      // A content-rich card: 880px from 960px up, like the prototype's :has(> *:nth-child(5)) rule.
+      width="wide"
+      title={t('fieldWork.attendance.dialogTitle')}
+      description={t('fieldWork.attendance.dialogSubtitle')}
+      footer={
+        // Note, summary and buttons share the bottom strip, buttons on the right (P:1236-1240).
+        <>
+          <Input
+            {...form.register('note')}
+            form="attendance-day"
+            aria-label={t('fieldWork.attendance.note')}
+            placeholder={t('fieldWork.attendance.note')}
+            className={cn(control, 'min-w-[180px] flex-1 self-center')}
+          />
+          <span className="flex-none self-center text-label text-muted tnum">
+            {t('fieldWork.attendance.summary', {
+              count: staffIds.length,
+              crews: sentCrews.length,
+            })}
+          </span>
+          <Button variant="secondary" size="lg" onClick={onClose}>
+            {t('common.actions.cancel')}
+          </Button>
+          <Button
+            type="submit"
+            form="attendance-day"
+            size="lg"
+            disabled={save.isPending || isOutside}
+            aria-busy={save.isPending}
+          >
+            {t('fieldWork.attendance.save')}
+          </Button>
+        </>
+      }
+    >
+      <form
+        id="attendance-day"
+        onSubmit={(event) => void submit(event)}
+        noValidate
+        className="flex flex-col gap-3"
+      >
+        <div className="flex flex-wrap items-center gap-[10px]">
+          <Input
+            {...form.register('day', {
+              // Another day shows its own record (a re-write is a correction, PF F-t).
+              onChange: (event: { target: { value: string } }) => {
+                const next = records.find((item) => item.day === event.target.value);
+                setBaseVersion(next?.updatedAt);
+                form.reset(toValues(event.target.value, next));
+              },
+            })}
+            type="date"
+            min={pendingFrom < windowStart ? pendingFrom : windowStart}
+            max={today}
+            aria-label={t('fieldWork.attendance.day')}
+            aria-invalid={Boolean(form.formState.errors.day)}
+            className={cn(control, 'w-auto tnum')}
+          />
+          <span className="text-[11px] text-subtle">
+            {t('fieldWork.attendance.window', {
+              from: formatDate(windowStart),
+              to: formatDate(today),
+            })}
+          </span>
+        </div>
+        {(isOutside || form.formState.errors.day) && (
+          <p
+            role="alert"
+            className="rounded-[8px] border border-danger-border bg-danger-tint px-[10px] py-[7px] text-[11.5px] font-semibold text-danger-strong"
+          >
+            {fieldError(form.formState.errors.day) ??
+              t('fieldWork.attendance.outsideRange', {
+                from: formatDate(windowStart),
+                to: formatDate(today),
+              })}
+          </p>
+        )}
+        {record?.status === 'PENDING' && (
+          <div className="flex flex-wrap items-center gap-[10px] rounded-[8px] border border-warning-accent bg-warning-tint px-[10px] py-[7px] text-[11.5px] font-semibold text-warning">
+            <span className="min-w-0 flex-1">
+              {t(
+                canApprove ? 'fieldWork.attendance.pending' : 'fieldWork.attendance.pendingOther',
+                {
+                  who: record.updatedByName,
+                  when: formatDate(record.updatedAt),
+                },
+              )}
+            </span>
+            {canApprove && (
+              <Button
+                size="sm"
+                disabled={approve.isPending}
+                onClick={() =>
+                  approve.mutate(record.day, {
+                    onSuccess: () => toast.success(t('fieldWork.attendance.approved')),
+                    onError: (error) => toast.error(t(errorMessageKey(error))),
+                  })
+                }
+              >
+                {t('fieldWork.attendance.approve')}
+              </Button>
+            )}
+          </div>
+        )}
+
+        <div className="mt-1 flex flex-wrap items-center gap-[10px]">
+          <span className="text-label font-semibold text-ink-2">
+            {t('fieldWork.attendance.staff')}{' '}
+            <span className="font-medium text-subtle">
+              {t('fieldWork.attendance.staffSelected', {
+                count: staffIds.length,
+                total: staff.length,
+              })}
+            </span>
+          </span>
+          <button
+            type="button"
+            onClick={() =>
+              form.setValue(
+                'staffIds',
+                staff.map((person) => person.id),
+                { shouldDirty: true },
+              )
+            }
+            className="rounded-[8px] border border-border bg-surface px-[11px] py-1.5 text-[11.5px] font-semibold text-brand-700"
+          >
+            {t('fieldWork.attendance.selectAll')}
+          </button>
+          <button
+            type="button"
+            onClick={() => form.setValue('staffIds', [], { shouldDirty: true })}
+            className="rounded-[8px] border border-border bg-surface px-[11px] py-1.5 text-[11.5px] font-semibold text-muted"
+          >
+            {t('common.actions.clear')}
+          </button>
+        </div>
+        {staff.length === 0 ? (
+          <p className="text-label text-muted">{t('fieldWork.plan.noStaff')}</p>
+        ) : (
+          <div>
+            <Input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              onFocus={() => setPickerOpen(true)}
+              onKeyDown={(event) => {
+                // Enter picks the first match instead of saving a half-filled day.
+                if (event.key !== 'Enter') return;
+                event.preventDefault();
+                const first = matches[0];
+                if (first) toggle(first.id);
+              }}
+              aria-label={t('fieldWork.attendance.staffSearch')}
+              placeholder={t('fieldWork.attendance.staffSearch')}
+              className={control}
+            />
+            {isPickerOpen && (
+              <div className="mt-1.5 overflow-hidden rounded-[10px] border border-border bg-surface shadow-dropdown">
+                <div className="max-h-[200px] overflow-y-auto">
+                  {matches.length === 0 && (
+                    <p className="px-3 py-[10px] text-label text-muted">
+                      {t('fieldWork.attendance.noMatch')}
+                    </p>
+                  )}
+                  {matches.map((person) => {
+                    const isOn = staffIds.includes(person.id);
+                    return (
+                      <button
+                        key={person.id}
+                        type="button"
+                        aria-pressed={isOn}
+                        onClick={() => toggle(person.id)}
+                        className={cn(
+                          'flex min-h-11 w-full items-center gap-[9px] border-t border-canvas px-3 text-left text-compact',
+                          isOn ? 'bg-brand-50 font-bold text-brand-700' : 'bg-surface text-ink-2',
+                        )}
+                      >
+                        <span className="min-w-0 flex-1">{person.name}</span>
+                        {isOn && <Check aria-hidden className="size-[15px]" />}
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="flex justify-end border-t border-divider px-2 py-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setPickerOpen(false)}
+                    className="rounded-[8px] border border-border bg-surface px-3 py-1.5 text-[11.5px] font-semibold text-ink-2"
+                  >
+                    {t('common.actions.close')}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        <p className="mt-1 text-label font-semibold text-ink-2">
+          {t('fieldWork.attendance.crews')}{' '}
+          <span className="font-medium text-subtle">{t('fieldWork.attendance.crewsHint')}</span>
+        </p>
+        <div className="flex flex-col gap-2">
+          {crews.fields.map((field, index) => {
+            const gender = crewValues[index]?.gender ?? field.gender;
+            return (
+              <div key={field.id} className="flex flex-wrap items-center gap-2">
+                <Select
+                  {...form.register(`crews.${index}.categoryId`)}
+                  aria-label={t('fieldWork.plan.category')}
+                  className={cn(control, 'w-auto min-w-[180px]')}
+                >
+                  <option value="">{t('fieldWork.plan.category')}</option>
+                  {lookups.categories.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.name}
+                    </option>
+                  ))}
+                </Select>
+                {(['MALE', 'FEMALE'] as const).map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={gender === value}
+                    onClick={() => form.setValue(`crews.${index}.gender`, value)}
+                    className={genderButton(gender === value)}
+                  >
+                    {t(`fieldWork.gender.${value}`)}
+                  </button>
+                ))}
+                <Input
+                  {...form.register(`crews.${index}.count`)}
+                  inputMode="numeric"
+                  aria-label={t('fieldWork.attendance.count')}
+                  aria-invalid={Boolean(form.formState.errors.crews?.[index]?.count)}
+                  placeholder={t('fieldWork.attendance.count')}
+                  className={cn(control, 'w-[74px] tnum')}
+                />
+                <button
+                  type="button"
+                  onClick={() => crews.remove(index)}
+                  aria-label={t('fieldWork.attendance.removeCrew')}
+                  className="flex size-[30px] items-center justify-center rounded-chip text-muted pointer-coarse:size-11"
+                >
+                  <X aria-hidden className="size-[15px]" />
+                </button>
+                {form.formState.errors.crews?.[index]?.count && (
+                  <p role="alert" className="basis-full text-[11.5px] font-semibold text-danger">
+                    {fieldError(form.formState.errors.crews[index].count)}
+                  </p>
+                )}
+              </div>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() =>
+              crews.append({
+                categoryId: lookups.categories[0]?.id ?? '',
+                gender: 'MALE',
+                count: '',
+              })
+            }
+            className="self-start rounded-control border border-dashed border-disabled bg-surface px-[13px] py-2 text-label font-semibold text-ink-3"
+          >
+            {t('fieldWork.attendance.addCrew')}
+          </button>
+        </div>
+      </form>
+    </Modal>
+  );
+}

@@ -4,6 +4,7 @@ import type { Role } from '@/features/auth';
 import type { WorkEntry } from '@/features/field-work';
 import { env } from '@/shared/config/env';
 import { db } from '../db';
+import { attendanceReport } from '../attendance';
 import { crewRate, EMPLOYEES, splitEvenly, TASK_TYPES, WORKER_CATEGORIES } from '../fieldWork';
 import { USERS } from '../fixtures';
 import { apiError, ok, page } from '../respond';
@@ -16,6 +17,10 @@ const READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'OPERATOR', 
 const PLANNERS: readonly Role[] = ['OWNER', 'MANAGER', 'OPERATOR'];
 const MANAGERS: readonly Role[] = ['OWNER', 'MANAGER'];
 const CATALOGUE_READERS: readonly Role[] = [...READERS, 'AGRONOMIST'];
+/** Attendance (PF F-o, F-w): sheet S Mü M; day records written by S M O, read by S Mü M O; approve S only. */
+const REPORT_READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT'];
+const DAY_READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'OPERATOR'];
+const DAY_WINDOW = 3;
 
 const planBody = z.object({
   farmId: z.string(),
@@ -63,6 +68,27 @@ const completeBody = z.object({
 });
 const previewCompleteBody = completeBody.pick({ farmId: true, actualMilli: true, harvest: true });
 const cancelBody = z.object({ farmId: z.string(), reason: z.string().trim().min(3) });
+const attendanceBody = z.object({
+  farmId: z.string(),
+  staffIds: z.array(z.string()),
+  crews: z.array(
+    z.object({
+      categoryId: z.string(),
+      gender: z.enum(['MALE', 'FEMALE']),
+      count: z.number().int().min(1),
+    }),
+  ),
+  note: z.string().nullable(),
+  updatedAt: z.string().optional(),
+});
+
+/** Local calendar date, `offset` days from today (the farm time zone in the backend). */
+function localDay(offset = 0) {
+  const date = new Date();
+  date.setDate(date.getDate() + offset);
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${String(date.getFullYear())}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
 
 const params = (request: Request) => new URL(request.url).searchParams;
 const farmIdOf = (request: Request) => params(request).get('farmId');
@@ -269,6 +295,20 @@ export const fieldWorkHandlers = [
     return paged(rows, request);
   }),
 
+  // Before `/work-entries/:id`, which would otherwise take «attendance» as an id.
+  http.get(`${v1}/work-entries/attendance`, ({ request }) => {
+    const denied = guard(request, REPORT_READERS);
+    if (denied) return denied;
+    const farmId = farmIdOf(request);
+    const month = params(request).get('month') ?? '';
+    if (!farmId || !/^\d{4}-\d{2}$/.test(month)) {
+      return apiError(422, 'VALIDATION', 'farmId and month (YYYY-MM) are required');
+    }
+    return ok(
+      attendanceReport(farmId, month, db.workEntries, db.attendanceDays, seesMoney(request)),
+    );
+  }),
+
   http.get(`${v1}/work-entries/:id`, ({ request, params: route }) => {
     const denied = guard(request, READERS);
     if (denied) return denied;
@@ -449,6 +489,97 @@ export const fieldWorkHandlers = [
     };
     db.workEntries = db.workEntries.map((item) => (item.id === found.id ? completed : item));
     return ok(masked(completed, request));
+  }),
+
+  http.get(`${v1}/attendance-days`, ({ request }) => {
+    const denied = guard(request, DAY_READERS);
+    if (denied) return denied;
+    const query = params(request);
+    const [from, to] = [query.get('from') ?? '', query.get('to') ?? ''];
+    return paged(
+      db.attendanceDays
+        .filter((item) => item.farmId === farmIdOf(request))
+        .filter((item) => (!from || item.day >= from) && (!to || item.day <= to))
+        .filter((item) => !query.get('status') || item.status === query.get('status'))
+        .sort((a, b) => b.day.localeCompare(a.day)),
+      request,
+    );
+  }),
+
+  http.put(`${v1}/attendance-days/:day`, async ({ request, params: route }) => {
+    const denied = guard(request, PLANNERS);
+    if (denied) return denied;
+    const body = attendanceBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const day = String(route.day);
+    const today = localDay();
+    // Writable window: today − 3 … today (PF F-t).
+    if (day > today || day < localDay(-DAY_WINDOW)) {
+      return apiError(422, 'VALIDATION', 'The day is outside the attendance window', {
+        rule: 'N2-window',
+        details: { field: 'day' },
+      });
+    }
+    const staff = new Set(
+      EMPLOYEES.filter((item) => item.farmId === body.data.farmId).map((item) => item.id),
+    );
+    const daily = new Set(
+      WORKER_CATEGORIES.filter((item) => item.farmId === body.data.farmId).map((item) => item.id),
+    );
+    if (
+      body.data.staffIds.some((id) => !staff.has(id)) ||
+      body.data.crews.some((crew) => !daily.has(crew.categoryId))
+    ) {
+      return apiError(422, 'VALIDATION', 'Unknown staff or category', { rule: '3.10.5-fk' });
+    }
+    const found = db.attendanceDays.find(
+      (item) => item.farmId === body.data.farmId && item.day === day,
+    );
+    if (found && body.data.updatedAt !== found.updatedAt) {
+      return apiError(409, 'STALE_UPDATE', 'The day was changed meanwhile');
+    }
+    const user = userFromRequest(request);
+    const isOwner = user?.role === 'OWNER';
+    // A past day written by anyone but the Sahib waits for the Sahib (PF F-t).
+    const status = day < today && !isOwner ? 'PENDING' : 'CONFIRMED';
+    const now = new Date().toISOString();
+    const saved = {
+      id: found?.id ?? `att-${body.data.farmId}-${day}`,
+      farmId: body.data.farmId,
+      day,
+      staffIds: [...body.data.staffIds].sort(),
+      crews: body.data.crews,
+      note: body.data.note?.trim() || null,
+      status,
+      updatedByName: user?.name ?? '—',
+      updatedAt: now,
+      approvedByName: status === 'CONFIRMED' && day < today ? (user?.name ?? null) : null,
+      approvedAt: status === 'CONFIRMED' && day < today ? now : null,
+    } as const;
+    db.attendanceDays = found
+      ? db.attendanceDays.map((item) => (item.id === found.id ? saved : item))
+      : [saved, ...db.attendanceDays];
+    return ok(saved);
+  }),
+
+  http.post(`${v1}/attendance-days/:day/approve`, async ({ request, params: route }) => {
+    const denied = guard(request, ['OWNER']);
+    if (denied) return denied;
+    const body = z.object({ farmId: z.string() }).safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const found = db.attendanceDays.find(
+      (item) => item.farmId === body.data.farmId && item.day === String(route.day),
+    );
+    if (!found) return apiError(404, 'NOT_FOUND', 'Attendance day not found');
+    if (found.status !== 'PENDING') return apiError(409, 'STALE_UPDATE', 'Already confirmed');
+    const approved = {
+      ...found,
+      status: 'CONFIRMED' as const,
+      approvedByName: userFromRequest(request)?.name ?? null,
+      approvedAt: new Date().toISOString(),
+    };
+    db.attendanceDays = db.attendanceDays.map((item) => (item.id === found.id ? approved : item));
+    return ok(approved);
   }),
 
   http.post(`${v1}/work-entries/:id/cancel`, async ({ request, params: route }) => {

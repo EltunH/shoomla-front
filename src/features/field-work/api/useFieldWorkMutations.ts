@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { plantingKeys } from '@/features/plantings';
 import { isApiError } from '@/shared/api';
-import type { CompleteRequest, CreatePlanRequest, WorkEntry } from '../types';
+import type { AttendanceRequest, CompleteRequest, CreatePlanRequest, WorkEntry } from '../types';
 import { fieldWorkApi, fieldWorkKeys } from './fieldWorkApi';
 
 // A field-work write changes the journal and, through harvests, the plantings maya: refresh this farm's journal and
@@ -42,6 +42,34 @@ export function useCancelMutation(farmId: string) {
   return useMutation({
     mutationFn: ({ entry, reason }: { entry: WorkEntry; reason: string }) =>
       fieldWorkApi.cancel(entry.id, farmId, reason),
+    onSettled: refreshAfter(invalidate),
+  });
+}
+
+/** An attendance write changes only the day records and the monthly sheet. */
+function useInvalidateAttendance(farmId: string) {
+  const queryClient = useQueryClient();
+  return () =>
+    Promise.all(
+      (['attendance-days', 'attendance-report'] as const).map((name) =>
+        queryClient.invalidateQueries({ queryKey: [...fieldWorkKeys.farm(farmId), name] }),
+      ),
+    );
+}
+
+export function useSaveAttendanceMutation(farmId: string) {
+  const invalidate = useInvalidateAttendance(farmId);
+  return useMutation({
+    mutationFn: ({ day, body }: { day: string; body: Omit<AttendanceRequest, 'farmId'> }) =>
+      fieldWorkApi.saveAttendanceDay(day, { ...body, farmId }),
+    onSettled: refreshAfter(invalidate),
+  });
+}
+
+export function useApproveAttendanceMutation(farmId: string) {
+  const invalidate = useInvalidateAttendance(farmId);
+  return useMutation({
+    mutationFn: (day: string) => fieldWorkApi.approveAttendanceDay(day, farmId),
     onSettled: refreshAfter(invalidate),
   });
 }

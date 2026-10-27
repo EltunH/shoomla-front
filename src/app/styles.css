@@ -75,6 +75,10 @@
   --color-harvest-ink: #4d7c0f;
   /* Fertigation checkbox background (P:5247). */
   --color-info-wash: #f8fdff;
+  /* Staff month calendar (P:14462): came, not assigned / worked without an attendance record. */
+  --color-warning-ring: #fcd34d;
+  --color-worked: #4338ca;
+  --color-worked-soft: #e0e7ff;
 
   --color-progress: #1d4ed8;
   --color-progress-soft: #dbeafe;

@@ -1,6 +1,8 @@
 import type { z } from 'zod';
 import { apiPage, apiRequest } from '@/shared/api';
 import {
+  attendanceDaySchema,
+  attendanceReportSchema,
   completePreviewSchema,
   employeeSchema,
   planPreviewSchema,
@@ -9,6 +11,7 @@ import {
   workerCategorySchema,
 } from '../schemas';
 import type {
+  AttendanceRequest,
   CompletePreviewRequest,
   CompleteRequest,
   CreatePlanRequest,
@@ -60,6 +63,10 @@ export const fieldWorkKeys = {
     [...fieldWorkKeys.farm(farmId), 'entry', entryId] as const,
   catalogue: (farmId: string, name: 'task-types' | 'worker-categories' | 'employees') =>
     [...fieldWorkKeys.farm(farmId), 'catalogue', name] as const,
+  attendanceDays: (farmId: string, from: string, to: string) =>
+    [...fieldWorkKeys.farm(farmId), 'attendance-days', from, to] as const,
+  attendanceReport: (farmId: string, month: string) =>
+    [...fieldWorkKeys.farm(farmId), 'attendance-report', month] as const,
 };
 
 export const fieldWorkApi = {
@@ -100,6 +107,32 @@ export const fieldWorkApi = {
     }),
   complete: (entryId: string, body: CompleteRequest) =>
     apiRequest(`/work-entries/${id(entryId)}/complete`, workEntrySchema, { method: 'POST', body }),
+  /** `status=PENDING` without a range: every day still waiting for the Sahib (AN-60, inferred param). */
+  attendanceDays: (
+    farmId: string,
+    from: string,
+    to: string,
+    status: 'PENDING' | undefined,
+    signal?: AbortSignal,
+  ) =>
+    allPages(
+      '/attendance-days',
+      attendanceDaySchema,
+      { farmId, ...(from ? { from } : {}), ...(to ? { to } : {}), ...(status ? { status } : {}) },
+      signal,
+    ),
+  saveAttendanceDay: (day: string, body: AttendanceRequest) =>
+    apiRequest(`/attendance-days/${id(day)}`, attendanceDaySchema, { method: 'PUT', body }),
+  approveAttendanceDay: (day: string, farmId: string) =>
+    apiRequest(`/attendance-days/${id(day)}/approve`, attendanceDaySchema, {
+      method: 'POST',
+      body: { farmId },
+    }),
+  attendanceReport: (farmId: string, month: string, signal?: AbortSignal) =>
+    apiRequest('/work-entries/attendance', attendanceReportSchema, {
+      query: { farmId, month },
+      ...signalOption(signal),
+    }),
   cancel: (entryId: string, farmId: string, reason: string) =>
     apiRequest(`/work-entries/${id(entryId)}/cancel`, workEntrySchema, {
       method: 'POST',
