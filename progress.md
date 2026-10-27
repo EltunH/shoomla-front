@@ -68,5 +68,10 @@ freezes the browser tab; the local export (2026-10-26) is the source.
    `features/plantings` (list, panel, drawer retro mode, loss modal, read-only season strip, «tezliklə» KPIs),
    land «Əkmə qeyd et» + «Sortlar» wired through the page layer, MSW with R-15/R-17, 5 tests + e2e, AN-26..AN-44,
    Q18 (delete) and Q19 (accountant) with defaults. Code review: 10 findings fixed before commit.
-4. Next: iteration 2 (seasons panel close/reopen, NEW mode, replant) or the next
-   module (Machinery) - ask the owner which first if no instruction.
+4. Next (default told to the owner 2026-10-27): Plantings iteration 2 per PLANTINGS_SPEC 8.2 - «Sezonlar» panel
+   (close / reopen / date PATCH, Sahib only, maya per variety from GET /v1/finance/maya), NEW mode once the sapling
+   stock read is settled (AN-32), replant / fill from the Tarixçə loss list, loss cancel (P-27). Machinery only if
+   the owner says so. Open owner questions: Q18 (planting delete), Q19 (accountant access).
+   Working rules this owner set: act without asking; reply in Azerbaijani; run `/code-review` (high) on every
+   multi-file change before committing and fix its findings; use installed skills (design-review etc.) proactively;
+   do independent work while a subagent runs instead of waiting; measure against the prototype, never guess.
