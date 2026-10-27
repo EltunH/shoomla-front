@@ -81,14 +81,18 @@ prototype page crashes it (`removeChild` error).
 4. Done 2026-10-27: plantings iteration 2 (see above). Cut and why: NEW mode (AN-32), loss cancel (AN-38), season
    date PATCH (no prototype UI), maturity list / sort windows / «yığım bitdi» (AN-43, AN-44). New API needs AN-45..48,
    owner question Q20 (phone sort table).
-5. Phase 14 field work started 2026-10-27 (recommended to the owner, who said continue): 14a spec done
-   (`docs/design/FIELD_WORK_SPEC.md`, ad4d754), questions Q21 (roles) and Q22 (running sums) with defaults.
-   Owner rule (2026-10-27): build the prototype's features; every figure comes from the backend (preview endpoints
-   AN-52 / AN-57, mocked). 14b contract + MSW done (0d92f3f). Next: 14c screens (journal, plan drawer with live
-   preview, complete with harvest split + norm preview, cancel, detail), measured against the prototype.
-   Old note - 14b contract + MSW for iteration 1 (spec 8.1: journal, plan drawer, complete with harvest split, cancel,
-   read-only detail), then 14c screens measured against the prototype. The prototype has drifted past the backend
-   (Məsul şəxs, piece pay, multi-variety, irrigation) - follow the backend, list the gaps (spec section 5).
-   Working rules this owner set: act without asking; reply in Azerbaijani; run `/code-review` (high) on every
-   multi-file change before committing and fix its findings; use installed skills (design-review etc.) proactively;
-   do independent work while a subagent runs instead of waiting; measure against the prototype, never guess.
+5. Phase 14 field work (Sahə işləri), started 2026-10-27:
+   - 14a spec `docs/design/FIELD_WORK_SPEC.md` (iteration split section 8.1).
+   - 14b contract + MSW done (0d92f3f): `src/features/field-work` (schemas, api, hooks, permissions),
+     `src/mocks/fieldWork.ts`, `src/mocks/handlers/fieldWork.ts`; API needs AN-49..AN-57.
+   - Owner rule 2026-10-27: build the prototype's features; every figure comes from the backend. Live figures use
+     the preview endpoints AN-52 (plan wage / shares) and AN-57 (harvest total / norm), mocked in MSW.
+   - NEXT 14c: screens - route `/field-work` (add to `BUILT_MODULES` in `src/app/router.tsx`, page in `src/pages`),
+     journal V1 (P:1321-1385), plan drawer F1 (P:5127-5275), complete F2 (P:4606-4884), cancel F3 (P:6058-6077),
+     detail F4 (P:4412+, not read yet); i18n az + en; measure against the prototype at 1280 / 390.
+     Keep `src/test/auth.test.tsx` passing (Operator lands on Sahə işləri, heading = `shell.nav.fieldWork`).
+   - Then 14d: tests + e2e, `/code-review` high, VISUAL_DIFF, wiki ingest (field work not in the wiki yet), commit.
+   - Open owner questions with defaults: Q21 (Aqronom / Mühasib hidden), Q20 (phone season table).
+     Working rules this owner set: act without asking; reply in Azerbaijani; run `/code-review` (high) on every
+     multi-file change before committing and fix its findings; use installed skills (design-review etc.) proactively;
+     do independent work while a subagent runs instead of waiting; measure against the prototype, never guess.
