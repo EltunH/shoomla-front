@@ -116,6 +116,9 @@ Ids are stable; code comments cite Q1 and Q3.
 
 ### Q9 - Party name uniqueness: owner rule or backend rule?
 
+- **Answered 2026-10-27:** owner rule (unique per orchard across all party types, diacritics folded). Backend change
+  requested as AN-11; the MSW mock already follows the owner rule; no frontend UI change needed.
+
 - Why it matters: owner (19.10) wants unique per orchard across all party types with diacritics folded ("Aaf Meyvə" =
   "Aaf Meyve"); the backend checks per (orchard, type) and only folds `İ I ı`.
 - Default chosen: show whatever the backend answers (422 `3.10.5-unique` on the name field); the mock copies the

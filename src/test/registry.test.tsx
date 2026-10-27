@@ -76,3 +76,19 @@ test('a viewer sees the list without write buttons', async () => {
   ).not.toBeInTheDocument();
   expect(screen.queryByRole('switch')).not.toBeInTheDocument();
 });
+
+test('a name used by another party type in the same orchard is a duplicate too (owner rule Q9)', async () => {
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(ROUTES.registryTab('suppliers'));
+  await findTable();
+  await user.click(screen.getByRole('button', { name: t('registry.form.newTitle.SUPPLIER') }));
+  const dialog = await screen.findByRole('dialog');
+  // «Aaf Meyvə MMC» exists as a customer; diacritics and case are ignored.
+  await user.type(
+    within(dialog).getByLabelText(t('registry.form.name'), { exact: false }),
+    'aaf meyve mmc',
+  );
+  await user.click(within(dialog).getByRole('button', { name: t('common.actions.add') }));
+
+  expect(await within(dialog).findByText(t('registry.form.duplicateName'))).toBeInTheDocument();
+});

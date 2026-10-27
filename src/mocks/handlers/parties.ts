@@ -36,15 +36,25 @@ const updateSchema = fieldsSchema.partial().extend({
   active: z.boolean().optional(),
 });
 
-/** catalogue_name_key(): i/ı/I/İ count as one letter, case-insensitive (backend NOW.md). */
-const nameKey = (name: string) => name.trim().replace(/[İIı]/g, 'i').toLowerCase();
+/**
+ * Owner rule (Q9, 2026-10-27; prototype `_nrmNm` L7638): diacritics stripped, ə→e, ı→i, spaces and punctuation
+ * ignored, so «Aaf Meyvə MMC» = «Aaf Meyve MMC». The backend still uses catalogue_name_key() (docs/API_NEEDS.md AN-11).
+ */
+const nameKey = (name: string) =>
+  name
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .replace(/ə/g, 'e')
+    .replace(/ı/g, 'i')
+    .replace(/[^a-z0-9]+/g, '');
 
-function duplicateOf(candidate: Pick<Party, 'farmId' | 'type' | 'name'>, exceptId?: string) {
+// Unique per orchard across all party types (owner rule Q9), not per (orchard, type) as the backend does today.
+function duplicateOf(candidate: Pick<Party, 'farmId' | 'name'>, exceptId?: string) {
   return db.parties.some(
     (party) =>
       party.id !== exceptId &&
       party.farmId === candidate.farmId &&
-      party.type === candidate.type &&
       nameKey(party.name) === nameKey(candidate.name),
   );
 }
