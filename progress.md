@@ -81,8 +81,11 @@ prototype page crashes it (`removeChild` error).
 4. Done 2026-10-27: plantings iteration 2 (see above). Cut and why: NEW mode (AN-32), loss cancel (AN-38), season
    date PATCH (no prototype UI), maturity list / sort windows / «yığım bitdi» (AN-43, AN-44). New API needs AN-45..48,
    owner question Q20 (phone sort table).
-5. Next (default): the module the owner names next. Candidates in prototype order: Saha işləri (field work - feeds
-   harvest, maya and the close checks) or Materiallar & Anbar (unblocks NEW mode, AN-32). Ask if not told.
+5. Phase 14 field work started 2026-10-27 (recommended to the owner, who said continue): 14a spec done
+   (`docs/design/FIELD_WORK_SPEC.md`, ad4d754), questions Q21 (roles) and Q22 (running sums) with defaults.
+   Next: 14b contract + MSW for iteration 1 (spec 8.1: journal, plan drawer, complete with harvest split, cancel,
+   read-only detail), then 14c screens measured against the prototype. The prototype has drifted past the backend
+   (Məsul şəxs, piece pay, multi-variety, irrigation) - follow the backend, list the gaps (spec section 5).
    Working rules this owner set: act without asking; reply in Azerbaijani; run `/code-review` (high) on every
    multi-file change before committing and fix its findings; use installed skills (design-review etc.) proactively;
    do independent work while a subagent runs instead of waiting; measure against the prototype, never guess.
