@@ -60,7 +60,7 @@ freezes the browser tab; the local export (2026-10-26) is the source.
    registry table, confirm modals, archive dialog. Left: see VISUAL_DIFF.md «Remaining differences» (all data or
    backend gaps). Method tips: measure text-node rects with `Range.getBoundingClientRect`; MSW's worker dies in a
    background Playwright tab - reload the app tab before measuring.
-   Code review of the range (high): 8 of 10 findings fixed in da43fb8; skipped as nits: SidebarNav registry chevron
-   still absolute (min-h-11 special case), LandKpis tenure placeholder copies the KpiCard shell classes.
+   Code review of the range (high): 8 of 10 findings fixed in da43fb8, the last 2 (registry chevron special case,
+   copied KPI frame) in 2d09686.
 3. In progress: Phase 13 Plantings (owner chose it 2026-10-27, no further confirmation needed). 13a spec extract
    `docs/design/PLANTINGS_SPEC.md` running; then 13b-13f per task_plan.md.
