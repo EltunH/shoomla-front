@@ -1,10 +1,10 @@
-import { Plus } from 'lucide-react';
+import { FileInput, FileOutput, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { moduleAccess, useCurrentUser } from '@/features/auth';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
-import { Button, Callout, Card, PageHeader, SearchInput } from '@/shared/ui';
+import { Button, Callout, Card, ComingSoon, PageHeader, SearchInput } from '@/shared/ui';
 import { usePartiesQuery } from '../api/usePartiesQuery';
 import { usePartyDialogs } from '../hooks/usePartyDialogs';
 import { partyPermissions } from '../permissions';
@@ -45,12 +45,29 @@ export function PartiesView({ type }: { type: PartyType }) {
         title={t(`registry.tabs.${type}`)}
         {...(total === undefined ? {} : { subtitle: t('registry.subtitle', { count: total }) })}
         actions={
-          canWrite ? (
-            <Button onClick={dialogs.openCreate}>
-              <Plus aria-hidden className="size-[15px]" />
-              {t(`registry.form.newTitle.${type}`)}
-            </Button>
-          ) : undefined
+          <>
+            {/* İmport / İxrac wait for the backend (owner answers Q11, Q17): visible, disabled. */}
+            {canWrite && (
+              <ComingSoon className="*:flex-1">
+                <Button variant="secondary" disabled>
+                  <FileInput aria-hidden className="size-[15px]" />
+                  {t('registry.import')}
+                </Button>
+              </ComingSoon>
+            )}
+            <ComingSoon className="*:flex-1">
+              <Button variant="secondary" disabled>
+                <FileOutput aria-hidden className="size-[15px]" />
+                {t('registry.export')}
+              </Button>
+            </ComingSoon>
+            {canWrite && (
+              <Button onClick={dialogs.openCreate}>
+                <Plus aria-hidden className="size-[15px]" />
+                {t(`registry.form.newTitle.${type}`)}
+              </Button>
+            )}
+          </>
         }
       />
       <RegistrySectionSelect type={type} />

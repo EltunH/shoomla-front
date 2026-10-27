@@ -9,6 +9,7 @@ import { useCreateParcelWizard } from '../hooks/useCreateParcelWizard';
 import { LandHeader } from './LandHeader';
 import { LandKpis } from './LandKpis';
 import { ParcelList } from './ParcelList';
+import { TermToggle } from './TermToggle';
 
 /** Bağlar & Torpaq list screen (LAND_SPEC V1) for the selected orchard. */
 export function LandView() {
@@ -30,6 +31,7 @@ export function LandView() {
         <Callout tone="info">{t('land.allFarmsNotice')}</Callout>
       ) : (
         <>
+          <TermToggle />
           {canSeeRollup && <LandKpis farmId={farm.id} />}
           <ParcelList
             farmId={farm.id}

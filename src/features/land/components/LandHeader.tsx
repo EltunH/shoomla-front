@@ -1,7 +1,7 @@
-import { Plus } from 'lucide-react';
+import { Plus, SlidersHorizontal } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useTerm } from '@/features/farm-scope';
-import { Button, PageHeader } from '@/shared/ui';
+import { Button, ComingSoon, PageHeader } from '@/shared/ui';
 
 /** «Bağlar & Torpaq» page header shared by the list and the parcel detail (both show it in the prototype). */
 export function LandHeader({ onCreate }: { onCreate: (() => void) | undefined }) {
@@ -12,12 +12,21 @@ export function LandHeader({ onCreate }: { onCreate: (() => void) | undefined })
       title={t('shell.nav.orchards')}
       subtitle={t('land.subtitle')}
       actions={
-        onCreate && (
-          <Button onClick={onCreate}>
-            <Plus aria-hidden className="size-[15px]" />
-            {t('land.add', { term: level2 })}
-          </Button>
-        )
+        <>
+          {/* Sort finder needs per-row varieties (L-35); visible, disabled (owner answer Q17). */}
+          <ComingSoon className="*:flex-1">
+            <Button variant="secondary" disabled>
+              <SlidersHorizontal aria-hidden className="size-[15px]" />
+              {t('land.filter')}
+            </Button>
+          </ComingSoon>
+          {onCreate && (
+            <Button onClick={onCreate}>
+              <Plus aria-hidden className="size-[15px]" />
+              {t('land.add', { term: level2 })}
+            </Button>
+          )}
+        </>
       }
     />
   );

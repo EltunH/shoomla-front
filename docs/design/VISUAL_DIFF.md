@@ -19,21 +19,31 @@ sizes, colours and spacing are read from computed styles (Playwright `evaluate`)
 | Land detail         | module header kept, breadcrumb, prototype attribute order, in-card history, «Sil» / «Redaktə» buttons                                                                                                                                                                             |
 | Land wizard         | 80vw drawer, 48px gutters, 4-step full-width stepper, step-1 grid Bağ / Meyvə, spacing, Suvarma / Mülkiyyət, label hints, first fruit preselected                                                                                                                                 |
 
+## Shown disabled with a «tezliklə» hint (owner answer Q17, 2026-10-27)
+
+One shared treatment, `src/shared/ui/ComingSoon.tsx`: the control is disabled, the wrapper adds a «Tezliklə» tooltip
+and the same text for screen readers. Each turns live when its backend arrives.
+
+| Where       | Element                                            | Waits for        |
+| ----------- | -------------------------------------------------- | ---------------- |
+| Top bar     | global search «Axtarış: müştəri, kvartal, sənəd №» | AN-25            |
+| Top bar     | count badge on the bell (grey «–»)                 | AN-6             |
+| Registry    | İmport (writers) and İxrac buttons                 | Q11 backend      |
+| Land header | «Filtr» (sort finder)                              | L-35             |
+| Land list   | terminology toggle above the KPI row               | L-36             |
+| Land list   | «Bağ» and «Mülkiyyət / İcarə» KPI cards            | L-31             |
+| Land detail | «Əkmə qeyd et»                                     | plantings, AN-19 |
+
 ## Remaining differences and why
 
-| Where              | Prototype                                                              | App                                             | Reason                                                                                                   |
-| ------------------ | ---------------------------------------------------------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Top bar            | global search «Axtarış: müştəri, kvartal, sənəd №»                     | not shown                                       | no backend search endpoint; a search box that finds nothing would mislead (AN-25, MORNING_QUESTIONS Q17) |
-| Top bar            | desktop / phone preview toggle                                         | not shown                                       | prototype-only tooling, excluded by the brief                                                            |
-| Top bar            | red alert count on the bell                                            | bell without count                              | needs AN-6                                                                                               |
-| Brand              | «agri» tile                                                            | Shoomla logo                                    | the brief: logo from the export's `brend/` folder; the prototype still shows the old placeholder         |
-| Registry header    | İmport / İxrac buttons                                                 | not shown                                       | owner Q11: wait for the backend import/export                                                            |
-| Registry sidebar   | İşçilər, Kataloq and other registry groups                             | only Tərəflər                                   | those registry tabs are not built yet                                                                    |
-| Registry detail    | «Mənbə», «Əlaqəli qeydlər — canlı»                                     | not shown                                       | need AN-3 (related records) and a source field                                                           |
-| Land list          | 5 KPI cards incl. «Bağ» and «Mülkiyyət / İcarə» split                  | 3 cards                                         | the split needs a backend figure (L-31); «Bağ = 1» for one orchard carries no information                |
-| Land list          | «Meyvə · Sort» with variety band, fruit-group totals                   | fruit only, no group totals                     | need plantings overlay (AN-19) and group rollups (AN-22)                                                 |
-| Land list / detail | «Filtr» sort finder, terminology toggle                                | not shown                                       | sort finder needs per-row varieties (L-35); terminology writes need the settings PATCH (L-36)            |
-| Land detail        | Sortlar, Sıxlıq, Yaradan, «Əkmə qeyd et», per-row list                 | not shown                                       | plantings module and AN-13 / AN-19 / L-27                                                                |
-| Land wizard        | owner picker also for Mülkiyyət                                        | hidden for owned land                           | backend rejects an owner on OWNED (L-11)                                                                 |
-| Land wizard        | label preview «4-cü kvartal», density «~1515 ağac/ha», position select | «yeni kvartal», no density, appended at the end | the frontend must not compute them (L-6, L-21, L-32)                                                     |
-| Land wizard step 4 | trellis norm lines                                                     | note only                                       | materials module (L-43)                                                                                  |
+| Where              | Prototype                                                              | App                                             | Reason                                                                                           |
+| ------------------ | ---------------------------------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Top bar            | desktop / phone preview toggle                                         | not shown                                       | prototype-only tooling, excluded by the brief                                                    |
+| Brand              | «agri» tile                                                            | Shoomla logo                                    | the brief: logo from the export's `brend/` folder; the prototype still shows the old placeholder |
+| Registry sidebar   | İşçilər, Kataloq and other registry groups                             | only Tərəflər                                   | those registry tabs are not built yet                                                            |
+| Registry detail    | «Mənbə», «Əlaqəli qeydlər — canlı»                                     | not shown                                       | need AN-3 (related records) and a source field                                                   |
+| Land list          | «Meyvə · Sort» with variety band, fruit-group totals                   | fruit only, no group totals                     | need plantings overlay (AN-19) and group rollups (AN-22)                                         |
+| Land detail        | Sortlar, Sıxlıq, Yaradan, per-row list                                 | not shown                                       | plantings module and AN-13 / AN-19 / L-27                                                        |
+| Land wizard        | owner picker also for Mülkiyyət                                        | hidden for owned land                           | backend rejects an owner on OWNED (L-11)                                                         |
+| Land wizard        | label preview «4-cü kvartal», density «~1515 ağac/ha», position select | «yeni kvartal», no density, appended at the end | the frontend must not compute them (L-6, L-21, L-32)                                             |
+| Land wizard step 4 | trellis norm lines                                                     | note only                                       | materials module (L-43)                                                                          |

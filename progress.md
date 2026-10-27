@@ -48,10 +48,9 @@ How: serve the export read-only, `python -I -m http.server 8090 --bind 127.0.0.1
 `browser_evaluate` computed styles and the prototype's own markup/CSS (grep the html). The claude.ai design link
 freezes the browser tab; the local export (2026-10-26) is the source.
 
-1. Q17 (owner chose the alternative): show prototype elements that have no backend yet, disabled, with a
-   «tezliklə» hint: top-bar global search, registry İmport / İxrac, bell count placeholder, land «Filtr» and
-   terminology toggle, «Bağ» and «Mülkiyyət / İcarə» KPI cards, «Əkmə qeyd et». One shared `ComingSoon`
-   treatment (disabled control + tooltip/caption), i18n keys in az + en. Update VISUAL_DIFF.md rows.
+1. Done 2026-10-27: Q17 `ComingSoon` (shared/ui) on top-bar search, bell count, registry İmport / İxrac, land
+   «Filtr», terminology toggle, «Bağ» / «Mülkiyyət / İcarə» KPI cards, «Əkmə qeyd et». List in VISUAL_DIFF.md.
+   Checked in the browser at 1280px and 390px (land list, registry phone, parcel detail).
 2. Continue phase 12: land phone screens (list, detail, wizard at 390px), forgot-password screen, registry
    desktop list and delete modal re-check, 404 / placeholder pages, archive dialog.
 3. Then the next module (owner order: after land) - ask which: Plantings or Machinery.

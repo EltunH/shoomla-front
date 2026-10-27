@@ -49,7 +49,8 @@
       "title": "Səhifə tapılmadı",
       "back": "Ana səhifəyə qayıt"
     },
-    "comingSoon": "Bu modul növbəti mərhələdə qurulacaq."
+    "comingSoon": "Bu modul növbəti mərhələdə qurulacaq.",
+    "soon": "Tezliklə"
   },
   "validation": {
     "required": "Bu sahə məcburidir",
@@ -122,7 +123,8 @@
     },
     "collapseNav": "Menyunu yığ",
     "expandNav": "Menyunu aç",
-    "registrySections": "Reyestr bölmələri"
+    "registrySections": "Reyestr bölmələri",
+    "globalSearch": "Axtarış: müştəri, kvartal, sənəd №…"
   },
   "registry": {
     "title": "Reyestr",
@@ -223,7 +225,9 @@
       "farmNote": "{{farm}} — bu bağın tərəfi (digər bağda eyni ad AYRI tərəfdir)",
       "balanceTitle": "Balans — canlı"
     },
-    "cardEdit": "Redaktə"
+    "cardEdit": "Redaktə",
+    "import": "İmport",
+    "export": "İxrac"
   },
   "farm": {
     "terms": {
@@ -238,7 +242,9 @@
     "kpi": {
       "area": "Ümumi sahə",
       "capacity": "Ümumi ağac (tutum)",
-      "hectares": "{{value}} ha"
+      "hectares": "{{value}} ha",
+      "orchards": "Bağ",
+      "tenure": "Mülkiyyət / İcarə"
     },
     "capacityHint": "Tutum — cərgə uzunluğu və ağac arasına görə. Əkilmiş ağac sayı Əkmələr modulu ilə gələcək.",
     "columns": {
@@ -287,7 +293,8 @@
       "breadcrumb": "Yer göstəricisi",
       "delete": "Sil",
       "noSectionsCustom": "Bölgüsüz",
-      "noSectionsLength": "{{none}} · {{length}} m"
+      "noSectionsLength": "{{none}} · {{length}} m",
+      "addPlanting": "Əkmə qeyd et"
     },
     "rows": {
       "title": "Cərgələr",
@@ -420,6 +427,8 @@
       "subtitle": "— hansı göl hansı ərazini suvarır",
       "link": "Göllər bölməsi →",
       "empty": "Hələ göl yoxdur — «Göllər bölməsi →» ilə əlavə edin."
-    }
+    },
+    "filter": "Filtr",
+    "terminology": "Terminologiya"
   }
 }

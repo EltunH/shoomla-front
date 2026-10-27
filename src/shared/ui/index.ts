@@ -3,6 +3,7 @@ export { Button, type ButtonProps } from './Button';
 export { Callout } from './Callout';
 export { Card } from './Card';
 export { Checkbox } from './Checkbox';
+export { ComingSoon } from './ComingSoon';
 export { ConfirmDialog } from './ConfirmDialog';
 export { Drawer } from './Drawer';
 export { EmptyState } from './EmptyState';

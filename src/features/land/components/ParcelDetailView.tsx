@@ -5,7 +5,7 @@ import { Link, Navigate, useNavigate } from 'react-router';
 import { useCurrentUser } from '@/features/auth';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { MODULE_PATHS } from '@/shared/config/routes';
-import { Badge, Button, Callout, Card, ErrorState, ListSkeleton } from '@/shared/ui';
+import { Badge, Button, Callout, Card, ComingSoon, ErrorState, ListSkeleton } from '@/shared/ui';
 import { useParcelQuery, useParcelTenureQuery } from '../api/useLandQueries';
 import { useParcelLabel } from '../hooks/useParcelLabel';
 import { useProductName } from '../hooks/useProductName';
@@ -80,6 +80,13 @@ function ParcelDetail({ parcel, farmName, canWrite }: ParcelDetailProps) {
             </h2>
             {canWrite && !isArchived && (
               <div className="flex flex-wrap justify-end gap-2">
+                {/* Plantings module is not built yet (AN-19); visible, disabled (owner answer Q17). */}
+                <ComingSoon>
+                  <Button variant="secondary" disabled className="border-brand-200 bg-brand-50">
+                    <Sprout aria-hidden className="size-[14px]" />
+                    {t('land.detail.addPlanting')}
+                  </Button>
+                </ComingSoon>
                 <Button
                   variant="secondary"
                   onClick={() => setDialog('edit')}

@@ -49,7 +49,8 @@
       "title": "Page not found",
       "back": "Back to the home page"
     },
-    "comingSoon": "This module will be built in a later phase."
+    "comingSoon": "This module will be built in a later phase.",
+    "soon": "Coming soon"
   },
   "validation": {
     "required": "This field is required",
@@ -122,7 +123,8 @@
     },
     "collapseNav": "Collapse the menu",
     "expandNav": "Expand the menu",
-    "registrySections": "Registry sections"
+    "registrySections": "Registry sections",
+    "globalSearch": "Search: customer, quarter, document no.…"
   },
   "registry": {
     "title": "Registry",
@@ -223,7 +225,9 @@
       "farmNote": "{{farm}} — a party of this orchard (the same name in another orchard is a SEPARATE party)",
       "balanceTitle": "Balance — live"
     },
-    "cardEdit": "Edit"
+    "cardEdit": "Edit",
+    "import": "Import",
+    "export": "Export"
   },
   "farm": {
     "terms": {
@@ -238,7 +242,9 @@
     "kpi": {
       "area": "Total area",
       "capacity": "Total trees (capacity)",
-      "hectares": "{{value}} ha"
+      "hectares": "{{value}} ha",
+      "orchards": "Orchards",
+      "tenure": "Owned / Leased"
     },
     "capacityHint": "Capacity is based on row length and tree spacing. Planted tree counts will come with the Plantings module.",
     "columns": {
@@ -287,7 +293,8 @@
       "breadcrumb": "Breadcrumb",
       "delete": "Delete",
       "noSectionsCustom": "Not divided",
-      "noSectionsLength": "{{none}} · {{length}} m"
+      "noSectionsLength": "{{none}} · {{length}} m",
+      "addPlanting": "Record planting"
     },
     "rows": {
       "title": "Rows",
@@ -420,6 +427,8 @@
       "subtitle": "— which lake irrigates which area",
       "link": "Lakes section →",
       "empty": "No lakes yet — add them in «Lakes section →»."
-    }
+    },
+    "filter": "Filter",
+    "terminology": "Terminology"
   }
 }

@@ -1,10 +1,10 @@
-import { Bell, PanelLeft } from 'lucide-react';
+import { Bell, PanelLeft, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { canSee, useCurrentUser } from '@/features/auth';
 import { FarmSwitcher } from '@/features/farm-scope';
 import { MODULE_PATHS } from '@/shared/config/routes';
-import { IconButton, LanguageToggle, Logo } from '@/shared/ui';
+import { ComingSoon, IconButton, LanguageToggle, Logo } from '@/shared/ui';
 import { useNavStore } from './useNavStore';
 
 function initials(name: string) {
@@ -47,6 +47,19 @@ export function TopBar({ onOpenMenu }: { onOpenMenu: () => void }) {
         <Logo variant="mark" className="size-8" />
       </Link>
       <FarmSwitcher />
+      {/* Global search needs a search endpoint (AN-25); shown disabled per owner answer Q17. Hidden on phones (L8417). */}
+      <ComingSoon className="hidden max-w-[340px] flex-1 md:flex">
+        <label className="flex flex-1 items-center gap-[9px] rounded-control border border-border bg-canvas px-3 py-2">
+          <Search aria-hidden className="size-4 text-subtle" />
+          <input
+            type="search"
+            disabled
+            placeholder={t('shell.globalSearch')}
+            aria-label={t('shell.globalSearch')}
+            className="min-w-0 flex-1 bg-transparent text-control text-ink outline-none placeholder:text-subtle"
+          />
+        </label>
+      </ComingSoon>
       <div className="flex-1" />
       <LanguageToggle />
       {/* Alert count needs an endpoint (docs/API_NEEDS.md AN-6); hidden for Operator and Agronomist (L16667). */}
@@ -54,9 +67,17 @@ export function TopBar({ onOpenMenu }: { onOpenMenu: () => void }) {
         <Link
           to={MODULE_PATHS.alerts}
           aria-label={t('shell.alerts')}
-          className="flex size-9 items-center justify-center rounded-control border border-border bg-surface text-ink-3 hover:bg-canvas"
+          className="relative flex size-9 items-center justify-center rounded-control border border-border bg-surface text-ink-3 hover:bg-canvas"
         >
           <Bell aria-hidden className="size-[18px]" />
+          {/* Count placeholder until AN-6 delivers the number (owner answer Q17). */}
+          <span
+            aria-hidden
+            title={t('common.soon')}
+            className="absolute -top-[3px] -right-[3px] flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-surface bg-disabled px-[3px] text-[10px] font-bold text-white"
+          >
+            –
+          </span>
         </Link>
       )}
       <div className="flex items-center gap-2.5" title={`${user.name} · ${roleLabel}`}>

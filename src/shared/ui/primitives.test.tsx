@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import i18n from 'i18next';
+import { ComingSoon } from './ComingSoon';
 import { ConfirmDialog } from './ConfirmDialog';
 import { Drawer } from './Drawer';
 import { Switch } from './Switch';
@@ -66,4 +67,18 @@ test('ConfirmDialog confirms, cancels, and disables the action when blocked', as
     </ConfirmDialog>,
   );
   expect(screen.getByRole('button', { name: 'Delete' })).toBeDisabled();
+});
+
+test('ComingSoon keeps the control disabled and gives it the «tezliklə» hint', () => {
+  render(
+    <ComingSoon>
+      <button type="button" disabled>
+        Export
+      </button>
+    </ComingSoon>,
+  );
+
+  const hint = i18n.t('common.soon');
+  expect(screen.getByRole('button', { name: 'Export' })).toBeDisabled();
+  expect(screen.getByTitle(hint)).toHaveTextContent(hint);
 });
