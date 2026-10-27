@@ -71,7 +71,7 @@ freezes the browser tab; the local export (2026-10-26) is the source.
 4. Next (default told to the owner 2026-10-27): Plantings iteration 2 per PLANTINGS_SPEC 8.2 - «Sezonlar» panel
    (close / reopen / date PATCH, Sahib only, maya per variety from GET /v1/finance/maya), NEW mode once the sapling
    stock read is settled (AN-32), replant / fill from the Tarixçə loss list, loss cancel (P-27). Machinery only if
-   the owner says so. Open owner questions: Q18 (planting delete), Q19 (accountant access).
+   the owner says so. Owner answers 2026-10-27: Q18 wait for the backend guard (delete stays disabled), Q19 accountant stays hidden.
    Working rules this owner set: act without asking; reply in Azerbaijani; run `/code-review` (high) on every
    multi-file change before committing and fix its findings; use installed skills (design-review etc.) proactively;
    do independent work while a subagent runs instead of waiting; measure against the prototype, never guess.

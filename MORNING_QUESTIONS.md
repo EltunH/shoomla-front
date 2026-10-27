@@ -234,6 +234,8 @@ Ids are stable; code comments cite Q1 and Q3.
 
 ### Q18 - Plantings: enable «Sil» (delete planting) before the backend guard exists?
 
+- **Answered 2026-10-27:** wait for the backend guard (AN-39); «Sil» stays disabled «tezliklə».
+
 - Why it matters: `DELETE /v1/plantings/{id}` tombstones the planting and its losses, but the backend does not yet
   refuse a planting referenced by harvests or field work (PLANTINGS_SPEC P-28, AN-39); deleting one would leave
   maya, harvest and work history without their planting. The prototype blocks this case on the client (P:13390).
@@ -242,6 +244,8 @@ Ids are stable; code comments cite Q1 and Q3.
 - Files: `src/features/plantings/components/ParcelPlantingPanel.tsx`, `src/features/plantings/permissions.ts`.
 
 ### Q19 - Plantings: Mühasib (accountant) access
+
+- **Answered 2026-10-27:** keep the module hidden for the accountant (prototype matrix).
 
 - Why it matters: the backend lets the accountant read plantings (S5:46-58), the prototype hides the module from that
   role (P:7758). The app follows the prototype matrix today.
