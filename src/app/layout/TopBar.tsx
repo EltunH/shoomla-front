@@ -25,23 +25,25 @@ export function TopBar({ onOpenMenu }: { onOpenMenu: () => void }) {
   const toggleCollapsed = useNavStore((state) => state.toggleCollapsed);
 
   return (
-    <header className="sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[18px]">
+    <header className="sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]">
       <IconButton
         label={t('shell.openMenu')}
         icon={<PanelLeft className="size-[19px]" />}
         onClick={onOpenMenu}
         className="md:hidden"
       />
-      <IconButton
-        label={t(isCollapsed ? 'shell.expandNav' : 'shell.collapseNav')}
-        icon={<PanelLeft className="size-[19px]" />}
-        onClick={toggleCollapsed}
-        aria-pressed={isCollapsed}
-        className="hidden md:flex"
-      />
-      <Link to={MODULE_PATHS.dashboard} className="hidden w-[150px] shrink-0 md:block">
-        <Logo className="h-7" />
-      </Link>
+      {/* Desktop: panel toggle + logo share a fixed 212px block (prototype R.logoWrap, L8416). */}
+      <div className="hidden w-[212px] shrink-0 items-center gap-[10px] md:flex">
+        <IconButton
+          label={t(isCollapsed ? 'shell.expandNav' : 'shell.collapseNav')}
+          icon={<PanelLeft className="size-[19px]" />}
+          onClick={toggleCollapsed}
+          aria-pressed={isCollapsed}
+        />
+        <Link to={MODULE_PATHS.dashboard} className="shrink-0">
+          <Logo className="h-7" />
+        </Link>
+      </div>
       {/* Phones show the square mark only, like the prototype's mobile header. */}
       <Link to={MODULE_PATHS.dashboard} className="shrink-0 md:hidden">
         <Logo variant="mark" className="size-8" />

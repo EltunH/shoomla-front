@@ -6,7 +6,8 @@
  * switch (`vw < 820` = mobile), `lg:` (960px) widens drawers and two-column forms.
  */
 @theme {
-  --font-sans: 'Inter', system-ui, sans-serif;
+  /* Self-hosted Inter (@fontsource-variable/inter, imported in main.tsx); the prototype loads Inter 400-700. */
+  --font-sans: 'Inter Variable', 'Inter', system-ui, sans-serif;
 
   --breakpoint-md: 820px;
   --breakpoint-lg: 960px;
@@ -54,6 +55,7 @@
   --color-info-tint: #f0f9ff;
   --color-info-border: #bae6fd;
   --color-info-soft: #e0f2fe;
+  --color-info-accent: #0ea5e9;
 
   --color-progress: #1d4ed8;
   --color-progress-soft: #dbeafe;
@@ -61,6 +63,7 @@
   --color-overlay: rgb(15 23 42 / 0.45);
   --color-overlay-modal: rgb(15 23 42 / 0.5);
   --color-hairline: #eef2f7;
+  --color-group-line: #e5eaf0;
   --radius-input: 10px;
 
   --radius-chip: 7px;
@@ -126,8 +129,26 @@
 }
 
 @layer base {
+  /* The prototype never sets a line height, so text uses the font's normal one (Tailwind preflight sets 1.5). */
+  html {
+    line-height: normal;
+  }
+
   body {
     @apply bg-canvas font-sans text-ink antialiased;
+  }
+
+  /* Thin slate scrollbars like the prototype (9px; also keeps the content width the prototype measures). */
+  ::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-disabled);
+    border-radius: 9px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
   }
 
   /* The prototype has no focus style at all; a visible ring is required by the a11y rule. */

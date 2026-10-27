@@ -62,7 +62,8 @@ export function ParcelList({
     canOpenDetail,
   };
   return (
-    <Card>
+    // The phone list has no outer panel in the prototype; only the desktop ledger is framed.
+    <Card className="max-md:overflow-visible max-md:rounded-none max-md:border-0 max-md:bg-transparent">
       <div className="hidden overflow-x-auto md:block">
         <ParcelTable {...listProps} />
       </div>

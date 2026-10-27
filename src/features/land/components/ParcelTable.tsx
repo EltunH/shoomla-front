@@ -20,7 +20,7 @@ type ParcelTableProps = {
 
 // Measured on the prototype ledger (P:736-776): header 10.5px/700 caps, rows 11px 16px, numbers 13px/600.
 const TH =
-  'px-2 py-[10px] text-caption font-bold tracking-[0.04em] text-subtle uppercase first:pl-4';
+  'px-2 py-[11px] text-caption font-bold tracking-[0.04em] text-subtle uppercase first:pl-4';
 const TD = 'px-2 py-[11px] first:pl-4';
 
 function ParcelName({ parcel, canOpenDetail }: { parcel: Parcel; canOpenDetail: boolean }) {
@@ -48,7 +48,7 @@ export function ParcelTable({
   return (
     <table className="w-full border-collapse">
       <thead>
-        <tr>
+        <tr className="border-b border-hairline bg-canvas">
           <th scope="col" className={`${TH} text-left`}>
             {level2}
           </th>
@@ -85,7 +85,7 @@ export function ParcelTable({
             className="px-4 py-[13px] text-left font-normal"
           >
             <span className="flex items-center gap-[10px]">
-              <Trees aria-hidden className="size-4 text-brand-700" />
+              <Trees aria-hidden className="size-4 text-brand-600" />
               <span className="text-control font-extrabold text-brand-700">{farmName}</span>
               <span className="text-badge text-subtle">
                 {groups.map((group) => productName(group.productId)).join(' · ')}
@@ -95,12 +95,15 @@ export function ParcelTable({
           </th>
         </tr>
       </tbody>
-      {groups.map((group) => (
+      {groups.map((group, index) => (
         <tbody key={group.productId}>
-          <tr className="bg-divider">
+          {/* Later fruit groups sit under a 9px white gap (prototype ledger). */}
+          <tr
+            className={`border-y border-group-line bg-divider ${index > 0 ? 'border-t-[9px] border-t-surface' : ''}`}
+          >
             <th scope="colgroup" colSpan={columnCount} className="px-4 py-2 text-left">
               <span className="flex items-center gap-[9px] text-badge font-bold tracking-[0.05em] text-ink-2 uppercase">
-                <Sprout aria-hidden className="size-3.5 text-muted" />
+                <Sprout aria-hidden className="size-[15px] text-muted" />
                 {t('land.group', { product: productName(group.productId) })}
               </span>
             </th>

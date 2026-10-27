@@ -20,7 +20,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
           <p className="max-w-[440px] text-headline leading-[1.18] font-bold tracking-[-0.02em]">
             {t('auth.brandHeadline')}
           </p>
-          <p className="mt-4 max-w-[430px] text-card-title leading-relaxed text-brand-100">
+          <p className="mt-[18px] max-w-[430px] text-card-title leading-[1.6] text-brand-100">
             {t('auth.brandText')}
           </p>
         </div>
@@ -33,10 +33,10 @@ export function AuthLayout({ children }: { children: ReactNode }) {
       <main className="flex flex-1 flex-col items-center justify-center px-5 pt-[26px] pb-11 md:p-10">
         <div className="w-full max-w-[380px]">
           <div className="mb-7 flex justify-end">
-            <LanguageToggle />
+            <LanguageToggle className="px-3 text-body font-semibold" />
           </div>
           {children}
-          <p className="mt-7 text-center text-label text-muted">
+          <p className="mt-[22px] text-center text-label text-muted">
             {t('auth.footer', { year: new Date().getFullYear() })}
           </p>
         </div>

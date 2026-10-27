@@ -73,7 +73,14 @@ export function SidebarNav({ onNavigate, isCollapsed = false }: SidebarNavProps)
               to={MODULE_PATHS[module]}
               end={module === 'dashboard'}
               onClick={onNavigate}
-              className={(state) => cn(itemClasses(state), isCollapsed && 'justify-center px-0')}
+              className={(state) =>
+                cn(
+                  itemClasses(state),
+                  isCollapsed && 'justify-center px-0',
+                  // The prototype's 24px chevron sits in this row's flow, making it 44px tall.
+                  module === 'registry' && !isCollapsed && 'min-h-11',
+                )
+              }
               {...(isCollapsed ? { 'aria-label': label, title: label } : {})}
             >
               <Icon aria-hidden className="size-[19px] shrink-0" />
@@ -85,7 +92,7 @@ export function SidebarNav({ onNavigate, isCollapsed = false }: SidebarNavProps)
                 aria-expanded={isRegistryOpen}
                 aria-label={t('shell.registrySections')}
                 onClick={() => setRegistryToggle(!isRegistryOpen)}
-                className="absolute top-[7px] right-2 flex size-6 items-center justify-center rounded-md bg-divider text-muted hover:brightness-[0.955]"
+                className="absolute top-[10px] right-3 flex size-6 items-center justify-center rounded-chip bg-divider text-muted hover:brightness-[0.955]"
               >
                 <ChevronDown
                   aria-hidden
@@ -99,7 +106,8 @@ export function SidebarNav({ onNavigate, isCollapsed = false }: SidebarNavProps)
           </div>
         );
       })}
-      <div className="mx-2 my-[14px] h-px bg-divider" />
+      {/* 14px gaps like the prototype, where the last item's 2px margin collapses into this one (flex does not). */}
+      <div className="mx-2 mt-3 mb-[14px] h-px bg-divider" />
       <button
         type="button"
         onClick={handleLogout}

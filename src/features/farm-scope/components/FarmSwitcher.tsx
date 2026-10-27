@@ -40,7 +40,7 @@ export function FarmSwitcher() {
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
         aria-label={`${t('shell.farmSwitcher')}: ${label}`}
-        className="flex min-h-10 items-center gap-2 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:px-[13px]"
+        className="flex min-h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:min-h-0 md:gap-[9px] md:px-[13px]"
       >
         <Warehouse aria-hidden className="size-4 shrink-0 text-brand-600" />
         <span className="max-w-[84px] truncate text-input font-semibold text-ink md:max-w-[140px]">

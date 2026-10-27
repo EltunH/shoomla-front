@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { env } from '@/shared/config/env';
 import { initI18n, useLanguageStore } from '@/shared/i18n';
+import '@fontsource-variable/inter';
 import '@/app/styles.css';
 
 async function start() {

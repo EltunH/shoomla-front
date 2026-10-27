@@ -21,6 +21,8 @@ const buttonVariants = cva(
       size: {
         sm: 'px-3 py-[7px] text-label',
         md: 'px-[14px] py-2 text-body',
+        // Page-header actions grow to 10px vertical padding on phones (prototype R.pageActionBtn / pagePrimaryBtn).
+        page: 'px-[14px] py-2 text-body max-md:py-[10px]',
         lg: 'px-[18px] py-[10px] text-input',
         block: 'w-full p-3 text-card-title',
       },

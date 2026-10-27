@@ -5,7 +5,7 @@ import { formatHectares, formatNumber } from '@/shared/lib/format';
 import { ComingSoon, ErrorState, KpiCard, Skeleton } from '@/shared/ui';
 import { useFarmRollupQuery } from '../api/useLandQueries';
 
-const ICON = 'size-4';
+const ICON = 'size-[15px]';
 
 /**
  * KPI row from the backend orchard rollup (LAND_SPEC 2.1). «Bağ» and the tenure split are prototype cards without
@@ -27,7 +27,7 @@ export function LandKpis({ farmId }: { farmId: string }) {
 
   const { parcelCount, areaM2, treeCount } = rollup.data;
   return (
-    <div className="mb-[14px] grid grid-cols-2 gap-[10px] md:grid-cols-5">
+    <div className="mb-[14px] grid grid-cols-2 gap-3 md:grid-cols-5">
       <ComingSoon className="*:flex-1">
         <KpiCard
           icon={<Trees aria-hidden className={ICON} />}

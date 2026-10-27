@@ -22,7 +22,7 @@ export function Th({ className, align = 'left', ...props }: ThProps) {
     <th
       scope="col"
       className={cn(
-        'px-3 py-[10px] text-badge font-semibold tracking-[0.04em] whitespace-nowrap text-subtle uppercase first:pl-5 last:pr-5',
+        'px-5 py-3 text-badge font-semibold tracking-[0.04em] whitespace-nowrap text-subtle uppercase',
         align === 'right' ? 'text-right' : 'text-left',
         className,
       )}
@@ -48,7 +48,7 @@ export function Td({ className, align = 'left', isNumeric = false, ...props }: T
   return (
     <td
       className={cn(
-        'px-3 py-[13px] text-body text-ink-3 first:pl-5 last:pr-5',
+        'px-5 py-[13px] text-body text-ink-3',
         (align === 'right' || isNumeric) && 'text-right whitespace-nowrap',
         isNumeric && 'tnum',
         className,

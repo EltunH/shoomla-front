@@ -62,7 +62,7 @@ export function PartiesView({ type }: { type: PartyType }) {
               </Button>
             </ComingSoon>
             {canWrite && (
-              <Button onClick={dialogs.openCreate}>
+              <Button size="page" onClick={dialogs.openCreate}>
                 <Plus aria-hidden className="size-[15px]" />
                 {t(`registry.form.newTitle.${type}`)}
               </Button>

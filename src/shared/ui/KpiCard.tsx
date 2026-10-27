@@ -20,7 +20,7 @@ export function KpiCard({ icon, label, value, hint }: KpiCardProps) {
           {label}
         </span>
       </div>
-      <p className="mt-[9px] text-[20px] leading-6 font-bold text-ink tnum">{value}</p>
+      <p className="mt-2 text-[20px] leading-6 font-bold text-ink tnum">{value}</p>
     </div>
   );
 }

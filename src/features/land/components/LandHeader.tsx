@@ -15,13 +15,13 @@ export function LandHeader({ onCreate }: { onCreate: (() => void) | undefined })
         <>
           {/* Sort finder needs per-row varieties (L-35); visible, disabled (owner answer Q17). */}
           <ComingSoon className="*:flex-1">
-            <Button variant="secondary" disabled>
+            <Button variant="secondary" size="page" disabled>
               <SlidersHorizontal aria-hidden className="size-[15px]" />
               {t('land.filter')}
             </Button>
           </ComingSoon>
           {onCreate && (
-            <Button onClick={onCreate}>
+            <Button size="page" onClick={onCreate}>
               <Plus aria-hidden className="size-[15px]" />
               {t('land.add', { term: level2 })}
             </Button>

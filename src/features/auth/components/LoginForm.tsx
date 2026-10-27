@@ -11,7 +11,8 @@ import { loginFormSchema } from '../schemas';
 import type { CurrentUser, LoginForm as LoginFormValues } from '../types';
 
 // Prototype login inputs: 9px radius, 14px text (the in-app forms use 10px / 13.5px).
-const AUTH_INPUT = 'rounded-control text-input';
+// Login inputs have no 44px floor on desktop (prototype: 40px), only on touch screens.
+const AUTH_INPUT = 'min-h-0 rounded-control text-input pointer-coarse:min-h-11';
 
 type LoginFormProps = {
   onSuccess: (user: CurrentUser) => void;
