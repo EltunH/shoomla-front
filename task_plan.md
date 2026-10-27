@@ -182,3 +182,21 @@ backend `3.06-field-work.md`, product wiki module page.
   AN-57); owner rule: prototype features, backend math.
 - 14c (done 2026-10-27): screens measured against the rendered prototype at 1280 / 390; tests + e2e green.
 - 14d (done 2026-10-27): tests + e2e, code-review high (9 of 10 fixed), docs, wiki, gate, commit.
+
+## Phase 15 - Field work iteration 2 (FIELD_WORK_SPEC 8.2)
+
+Status: in_progress (owner asked for iteration 2 on 2026-10-27)
+
+Owner rule: prototype features, backend figures (missing backend parts mocked and listed as API needs). One commit per
+sub-phase, each with green `npm run verify`, `/code-review` high on multi-file changes, prototype check at 1280 / 390.
+
+- 15a (done 2026-10-27): attendance tab - today card, daily attendance modal F5 (staff + daily crews, 4-day window,
+  PENDING / approve), month picker, 3 report cards, staff month modal F6 (calendar + entries). Backend: report
+  `GET /v1/work-entries/attendance`, `PUT/GET /v1/attendance-days`, `POST .../approve` (PF F-11, F-s..F-w). Prototype
+  P:1164-1316, logic P:14340-14470. Verify: tests (write, pending, approve, report) + e2e.
+- 15b: complete F2 material lines (batch, quantity, stock 409) + dose check (solution, deviation reason, R-36).
+- 15c: «İşə görə» piece pay in plan and complete (AN-53).
+- 15d: «Plan qədər» / «tam ölçü» fills (AN-54), «Davam et» from a completed line.
+- 15e: machinery / driver / motor-hours / fuel; irrigation lake + hours.
+- 15f: PHI / harvest-window / agronomy / late-season gates.
+- 15g: docs (API_NEEDS, VISUAL_DIFF, wiki), final review.

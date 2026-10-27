@@ -99,7 +99,14 @@ prototype page crashes it (`removeChild` error).
      AN-59 comment); kept 1: `monthAgoIso` overflows at month end exactly like the prototype `_monthAgo`. Test setup:
      RTL `asyncUtilTimeout` 3 s (lazy routes under parallel load). Owner question Q23 (Operator lookups). Wiki:
      «Field Work» page. Verify: typecheck, lint, i18n 718 keys, 74 tests, build ok; e2e 8 passed.
-   - NEXT: field work iteration 2 (FIELD_WORK_SPEC 8.2) - attendance tab and material lines first, or the next module
+   - Phase 15 (iteration 2, owner request 2026-10-27), plan in `task_plan.md`:
+     - 15a done: attendance tab (`AttendanceView`, `AttendanceDialog`, staff month dialog), contract + MSW for
+       `/attendance-days` and `/work-entries/attendance` (AN-60), 4 tests + e2e; `/code-review` high 12 of 12 fixed
+       (lock version kept from load, crew count error shown, pending days beyond the window via `status=PENDING`, month
+       of the clicked row, loading / error states, Enter in search, local-day helper `addDaysIso`).
+     - NEXT 15b: complete F2 material lines (batches, FIFO default, stock 409) + dose check (extend AN-57 preview);
+       prototype P:4702-4769 already read.
+   - Earlier NEXT (now phase 15): field work iteration 2 (FIELD_WORK_SPEC 8.2) - attendance tab and material lines first, or the next module
      (owner choice).
    - Open owner questions with defaults: Q21 (Aqronom / Mühasib hidden), Q20 (phone season table).
      Working rules this owner set: act without asking; reply in Azerbaijani; run `/code-review` (high) on every
