@@ -174,6 +174,9 @@ Ids are stable; code comments cite Q1 and Q3.
 
 ### Q12 - Version pins below latest
 
+- **Closed 2026-10-27 (technical, no owner input needed):** pins stay until typescript-eslint and
+  eslint-plugin-jsx-a11y support the newer majors; re-check with `npm view` when upgrading.
+
 - Why it matters: TypeScript 6.0 (not 7), ESLint 9 (not 10), @hookform/resolvers 5.9 (not 6) because of peer ranges /
   install failure.
 - Default chosen: pinned (ADR 0001).
@@ -181,6 +184,8 @@ Ids are stable; code comments cite Q1 and Q3.
 - Files: `package.json`.
 
 ### Q13 - Orchards & Land: what does the tree column mean?
+
+- **Answered 2026-10-27:** keep «Ağac (tutum)» and ask the backend for planted counts (AN-13).
 
 - Why it matters: in the prototype «Ağac» is planted (live) trees; the backend `treeCount` is the geometric
   capacity. Showing capacity as «Ağac» would overstate the orchard (LAND_SPEC L-5).
