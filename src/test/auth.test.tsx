@@ -1,5 +1,8 @@
 import { cleanup, screen, within } from '@testing-library/react';
 import i18n from 'i18next';
+import { http, HttpResponse } from 'msw';
+import { env } from '@/shared/config/env';
+import { server } from './server';
 import { restoreSession, useSessionStore } from '@/features/auth';
 import { MOCK_PASSWORD } from '@/mocks/fixtures';
 import { MODULE_PATHS, ROUTES } from '@/shared/config/routes';
@@ -90,6 +93,19 @@ test('after logout a reload does not bring the session back', async () => {
   await user.click(await screen.findByRole('button', { name: t('auth.logout') }));
   await screen.findByRole('heading', { name: t('auth.loginTitle') });
   expect(router.state.location.pathname).toBe(ROUTES.login);
+
+  simulateReload();
+  expect(await restoreSession()).toBe(false);
+});
+
+test('a failed logout request still prevents the session from coming back on reload', async () => {
+  server.use(
+    http.post(`${env.apiBaseUrl}/v1/auth/logout`, () => new HttpResponse(null, { status: 503 })),
+  );
+  const { user } = renderApp(ROUTES.login);
+  await fillLogin(user, 'sahib@shoomla.az', MOCK_PASSWORD);
+  await user.click(await screen.findByRole('button', { name: t('auth.logout') }));
+  await screen.findByRole('heading', { name: t('auth.loginTitle') });
 
   simulateReload();
   expect(await restoreSession()).toBe(false);

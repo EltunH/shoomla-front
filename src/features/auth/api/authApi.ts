@@ -22,7 +22,9 @@ export const authApi = {
       skipAuth: true,
       withCredentials: true,
     }),
-  logout: () => apiCommand('/auth/logout', { method: 'POST', withCredentials: true }),
+  // Authorized by the cookie alone: an expired access token must not turn logout into a refresh first.
+  logout: () =>
+    apiCommand('/auth/logout', { method: 'POST', skipAuth: true, withCredentials: true }),
   forgotPassword: (form: ForgotPasswordForm) =>
     apiCommand('/auth/forgot-password', { method: 'POST', body: form, skipAuth: true }),
   me: (signal?: AbortSignal) => apiRequest('/auth/me', currentUserSchema, signal ? { signal } : {}),

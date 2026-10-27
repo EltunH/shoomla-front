@@ -1,6 +1,16 @@
 import { authApi } from './api/authApi';
 import { useSessionStore } from './store/useSessionStore';
 
+// Non-secret marker: if the logout request fails, the refresh cookie may still be valid; this stops restoreSession
+// from silently signing the user back in until they log in again. localStorage, so a new tab respects it too.
+const SIGNED_OUT_KEY = 'shoomla.signed-out';
+
+export const signedOutMarker = {
+  set: () => localStorage.setItem(SIGNED_OUT_KEY, '1'),
+  clear: () => localStorage.removeItem(SIGNED_OUT_KEY),
+  isSet: () => localStorage.getItem(SIGNED_OUT_KEY) !== null,
+};
+
 /** Asks the backend for a new access token using the refresh cookie. Returns true when a session is active. */
 async function refreshAccessToken() {
   const startedAt = useSessionStore.getState().epoch;
@@ -17,7 +27,8 @@ async function refreshAccessToken() {
 }
 
 /** On app start: brings back the session after a reload when the refresh cookie is still valid. */
-export function restoreSession() {
+export async function restoreSession() {
+  if (signedOutMarker.isSet()) return false;
   return refreshAccessToken();
 }
 
