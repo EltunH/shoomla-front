@@ -21,9 +21,12 @@ export function PartyCardList({ parties, canWrite, onOpen, onEdit }: PartyCardLi
   return (
     <ul className="flex flex-col gap-2 p-[10px]">
       {parties.map((party) => {
-        const details = [party.category, party.phone, party.address, party.taxId, party.note]
-          .filter(Boolean)
-          .join(' · ');
+        // Prototype card line: kind (legal form or category) · phone (P:9912).
+        const kind =
+          party.type === 'CUSTOMER' && party.legalForm
+            ? t(`registry.legalForm.${party.legalForm}`)
+            : party.category;
+        const details = [kind, party.phone].filter(Boolean).join(' · ');
         return (
           <li
             key={party.id}
@@ -37,8 +40,8 @@ export function PartyCardList({ parties, canWrite, onOpen, onEdit }: PartyCardLi
                 <span className="block text-input font-bold text-ink">{party.name}</span>
                 {details && <span className="mt-0.5 block text-label text-muted">{details}</span>}
               </button>
-              <span className="shrink-0 text-input">
-                <PartyBalance balance={party.balance} />
+              <span className="shrink-0 text-input font-bold">
+                <PartyBalance balance={party.balance} emphasis />
               </span>
             </div>
             <div className="flex items-center gap-3">
@@ -49,10 +52,10 @@ export function PartyCardList({ parties, canWrite, onOpen, onEdit }: PartyCardLi
               {canWrite && (
                 <Button
                   variant="secondary"
-                  className="ml-auto min-h-11"
+                  className="ml-auto min-h-11 px-[14px] text-body"
                   onClick={() => onEdit(party)}
                 >
-                  {t('common.actions.edit')}
+                  {t('registry.cardEdit')}
                 </Button>
               )}
             </div>

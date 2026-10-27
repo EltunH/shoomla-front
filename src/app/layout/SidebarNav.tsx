@@ -1,4 +1,5 @@
-import { LogOut } from 'lucide-react';
+import { ChevronDown, LogOut } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, useMatch, useNavigate } from 'react-router';
 import { canSee, useCurrentUser, useLogoutMutation } from '@/features/auth';
@@ -52,7 +53,10 @@ export function SidebarNav({ onNavigate, isCollapsed = false }: SidebarNavProps)
   const { role } = useCurrentUser();
   const navigate = useNavigate();
   const logout = useLogoutMutation();
-  const isRegistryOpen = useMatch(`${MODULE_PATHS.registry}/*`) !== null;
+  const isOnRegistry = useMatch(`${MODULE_PATHS.registry}/*`) !== null;
+  // Expanded on the registry pages; the chevron folds it, like the prototype's Reyestr toggle.
+  const [registryToggle, setRegistryToggle] = useState<boolean | null>(null);
+  const isRegistryOpen = registryToggle ?? isOnRegistry;
 
   const handleLogout = () => {
     logout.mutate(undefined, { onSettled: () => void navigate(ROUTES.login, { replace: true }) });
@@ -64,7 +68,7 @@ export function SidebarNav({ onNavigate, isCollapsed = false }: SidebarNavProps)
         const Icon = NAV_ICONS[module];
         const label = t(`shell.nav.${module}`);
         return (
-          <div key={module}>
+          <div key={module} className="relative">
             <NavLink
               to={MODULE_PATHS[module]}
               end={module === 'dashboard'}
@@ -75,6 +79,20 @@ export function SidebarNav({ onNavigate, isCollapsed = false }: SidebarNavProps)
               <Icon aria-hidden className="size-[19px] shrink-0" />
               {!isCollapsed && label}
             </NavLink>
+            {module === 'registry' && !isCollapsed && (
+              <button
+                type="button"
+                aria-expanded={isRegistryOpen}
+                aria-label={t('shell.registrySections')}
+                onClick={() => setRegistryToggle(!isRegistryOpen)}
+                className="absolute top-[7px] right-2 flex size-6 items-center justify-center rounded-md bg-divider text-muted hover:brightness-[0.955]"
+              >
+                <ChevronDown
+                  aria-hidden
+                  className={cn('size-4 transition-transform', isRegistryOpen && 'rotate-180')}
+                />
+              </button>
+            )}
             {module === 'registry' && isRegistryOpen && !isCollapsed && (
               <RegistrySubNav onNavigate={onNavigate} />
             )}

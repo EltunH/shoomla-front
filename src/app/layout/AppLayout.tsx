@@ -1,10 +1,9 @@
-import { X } from 'lucide-react';
 import { Dialog } from 'radix-ui';
 import { Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Outlet } from 'react-router';
 import { RequireAuth } from '@/features/auth';
-import { IconButton, ListSkeleton } from '@/shared/ui';
+import { ListSkeleton } from '@/shared/ui';
 import { cn } from '@/shared/lib/cn';
 import { SidebarNav } from './SidebarNav';
 import { useNavStore } from './useNavStore';
@@ -27,16 +26,7 @@ function MobileNav({
           aria-describedby={undefined}
           className="fixed top-[60px] bottom-0 left-0 z-46 w-[264px] animate-slide-in overflow-y-auto border-r border-border bg-surface px-3 py-[14px] shadow-nav md:hidden"
         >
-          <div className="mb-2 flex items-center justify-between">
-            <Dialog.Title className="sr-only">{t('shell.mainNav')}</Dialog.Title>
-            <Dialog.Close asChild>
-              <IconButton
-                label={t('shell.closeMenu')}
-                icon={<X className="size-[19px]" />}
-                className="ml-auto"
-              />
-            </Dialog.Close>
-          </div>
+          <Dialog.Title className="sr-only">{t('shell.mainNav')}</Dialog.Title>
           <SidebarNav onNavigate={() => onOpenChange(false)} />
         </Dialog.Content>
       </Dialog.Portal>

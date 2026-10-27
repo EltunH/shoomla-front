@@ -3,7 +3,7 @@ import type { ParseKeys } from 'i18next';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { useTerm } from '@/features/farm-scope';
+import { useSelectedFarm, useTerm } from '@/features/farm-scope';
 import { errorMessageKey } from '@/shared/api';
 import { Button, Callout, Drawer, toast } from '@/shared/ui';
 import { useParcelLabel } from '../hooks/useParcelLabel';
@@ -14,6 +14,7 @@ import type { Parcel, ParcelFormValues, ParcelTenure } from '../types';
 import { STEP_FIELDS, WIZARD_STEPS, wizardErrorOf } from '../wizardErrors';
 import { StepPlace } from './wizard/StepPlace';
 import { StepRows } from './wizard/StepRows';
+import { StepMaterial } from './wizard/StepMaterial';
 import { StepSections } from './wizard/StepSections';
 import { WizardStepper } from './wizard/WizardStepper';
 
@@ -42,7 +43,8 @@ const TENURE_FIELDS = [
 /** Kvartal wizard (LAND_SPEC 3.1): steps Yer (with tenure) → Cərgələr → Bölgü in the right-side drawer. */
 export function ParcelWizard({ farmId, parcel, tenure, onClose, onSaved }: ParcelWizardProps) {
   const { t } = useTranslation();
-  const { level2 } = useTerm();
+  const { level2, level3 } = useTerm();
+  const { farm } = useSelectedFarm();
   const parcelLabel = useParcelLabel();
   const [step, setStep] = useState(0);
   const [stepError, setStepError] = useState<ParseKeys | null>(null);
@@ -98,7 +100,11 @@ export function ParcelWizard({ farmId, parcel, tenure, onClose, onSaved }: Parce
     if (result.isPartial) setStepError('land.wizard.tenurePartial');
   });
 
-  const stepNames = WIZARD_STEPS.map((name) => t(`land.wizard.steps.${name}`));
+  const stepNames = WIZARD_STEPS.map((name) => {
+    if (name === 'sections') return level3;
+    if (name === 'material' && parcel) return t('land.wizard.steps.summary');
+    return t(`land.wizard.steps.${name}`);
+  });
   const isLast = step === LAST_STEP;
   return (
     <Drawer
@@ -112,7 +118,10 @@ export function ParcelWizard({ farmId, parcel, tenure, onClose, onSaved }: Parce
       description={t('land.wizard.stepOf', {
         step: step + 1,
         total: WIZARD_STEPS.length,
-        name: stepNames[step],
+        name: parcel
+          ? parcelLabel(parcel)
+          : t('land.wizard.newShort', { term: level2.toLocaleLowerCase('az') }),
+        farm: farm?.name ?? '',
       })}
       footer={
         <>
@@ -157,6 +166,7 @@ export function ParcelWizard({ farmId, parcel, tenure, onClose, onSaved }: Parce
         {step === 0 && <StepPlace form={form} farmId={farmId} isEdit={parcel !== null} />}
         {step === 1 && <StepRows form={form} />}
         {step === 2 && <StepSections form={form} />}
+        {step === 3 && <StepMaterial form={form} />}
       </form>
     </Drawer>
   );

@@ -7,7 +7,8 @@ import { IconButton } from './IconButton';
 
 const WIDTHS = {
   md: 'md:w-[min(80vw,560px)]',
-  lg: 'md:w-[min(80vw,840px)]',
+  // Prototype drawer shell is 80vw (L44-55); its content column is centred at 1060px.
+  lg: 'md:w-[80vw]',
   xl: 'md:w-[min(80vw,1150px)]',
 } as const;
 
@@ -57,7 +58,7 @@ export function Drawer({
             </Dialog.Close>
           </div>
           <div className="flex-1 overflow-y-auto px-6 py-[22px] lg:px-12 lg:py-[30px]">
-            {children}
+            <div className="mx-auto max-w-[1060px]">{children}</div>
           </div>
           {footer && (
             <div className="flex justify-end gap-[10px] border-t border-divider px-6 py-[18px] lg:px-12">

@@ -1,9 +1,12 @@
-import { Check } from 'lucide-react';
+import { Fragment } from 'react';
 import { cn } from '@/shared/lib/cn';
 
 type WizardStepperProps = { steps: readonly string[]; current: number };
 
-/** Step dots of the kvartal wizard (P:5277-5285): current green, done light green with a tick. */
+/**
+ * Step dots of the kvartal wizard (P:5277-5285, measured): spread over the full width with hairlines between them;
+ * current dot green, done dots light green, labels 11px/600.
+ */
 export function WizardStepper({ steps, current }: WizardStepperProps) {
   return (
     <ol className="mb-5 flex items-center gap-2">
@@ -11,24 +14,28 @@ export function WizardStepper({ steps, current }: WizardStepperProps) {
         const isDone = index < current;
         const isCurrent = index === current;
         return (
-          <li
-            key={name}
-            aria-current={isCurrent ? 'step' : undefined}
-            className="flex items-center gap-2 text-label font-semibold text-muted"
-          >
-            <span
+          <Fragment key={name}>
+            {index > 0 && <li aria-hidden className="h-px flex-1 bg-border" />}
+            <li
+              aria-current={isCurrent ? 'step' : undefined}
               className={cn(
-                'flex size-6 items-center justify-center rounded-full text-badge font-bold',
-                isCurrent && 'bg-brand-600 text-white',
-                isDone && 'bg-brand-100 text-brand-700',
-                !isCurrent && !isDone && 'bg-divider text-subtle',
+                'flex items-center gap-2 text-[11px] font-semibold',
+                isCurrent ? 'text-brand-700' : 'text-subtle',
               )}
             >
-              {isDone ? <Check aria-hidden className="size-3.5" /> : index + 1}
-            </span>
-            <span className={cn(isCurrent && 'text-ink')}>{name}</span>
-            {index < steps.length - 1 && <span aria-hidden className="h-px w-5 bg-border" />}
-          </li>
+              <span
+                className={cn(
+                  'flex size-[22px] items-center justify-center rounded-full text-[10.5px] font-bold',
+                  isCurrent && 'bg-brand-600 text-white',
+                  isDone && 'bg-brand-100 text-brand-700',
+                  !isCurrent && !isDone && 'bg-divider text-subtle',
+                )}
+              >
+                {index + 1}
+              </span>
+              {name}
+            </li>
+          </Fragment>
         );
       })}
     </ol>

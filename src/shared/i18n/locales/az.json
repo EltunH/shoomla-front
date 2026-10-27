@@ -121,7 +121,8 @@
       "VIEWER": "Baxış"
     },
     "collapseNav": "Menyunu yığ",
-    "expandNav": "Menyunu aç"
+    "expandNav": "Menyunu aç",
+    "registrySections": "Reyestr bölmələri"
   },
   "registry": {
     "title": "Reyestr",
@@ -219,9 +220,10 @@
     "detail": {
       "type": "Tip",
       "farm": "Bağ",
-      "farmNote": "{{farm}} — bu bağın tərəfi (digər bağda eyni ad ayrı tərəfdir)",
-      "balanceTitle": "Balans"
-    }
+      "farmNote": "{{farm}} — bu bağın tərəfi (digər bağda eyni ad AYRI tərəfdir)",
+      "balanceTitle": "Balans — canlı"
+    },
+    "cardEdit": "Redaktə"
   },
   "farm": {
     "terms": {
@@ -318,11 +320,13 @@
     "wizard": {
       "newTitle": "Yeni {{term}}",
       "editTitle": "Redaktə: {{label}}",
-      "stepOf": "Addım {{step}} / {{total}} · {{name}}",
+      "stepOf": "Addım {{step}} / {{total}} · {{name}} — {{farm}}",
       "steps": {
         "place": "Yer",
         "rows": "Cərgələr",
-        "sections": "Bölgü"
+        "sections": "Seksiya",
+        "material": "Material",
+        "summary": "Xülasə"
       },
       "next": "Növbəti",
       "back": "Geri",
@@ -334,10 +338,10 @@
       "rowSpacing": "Cərgə arası (m)",
       "treeSpacing": "Ağac arası (m)",
       "irrigation": "Suvarma",
-      "startPoint": "Başlanğıc nöqtəsi — cərgə 1 haradan sayılır",
+      "startPoint": "Başlanğıc nöqtəsi",
       "startPointPlaceholder": "məs. kənd tərəfi, yol tərəfi…",
       "defaultStartPoint": "Kənd tərəfi",
-      "lake": "Su mənbəyi — göl/hovuz",
+      "lake": "Su mənbəyi",
       "lakeNone": "— seçilməyib",
       "rowsIntro": "Eyni ölçülü cərgələr bir qrupda: 15 cərgə × 150 m; fərqli uzunluq üçün yeni qrup əlavə edin. «Ağac / cərgə» HƏR CƏRGƏYƏ düşən sayıdır; boş qalarsa server ara məsafəyə görə hesablayır.",
       "groupTitle": "Qrup {{n}}",
@@ -372,7 +376,13 @@
       "contractNo": "Müqavilə nömrəsi",
       "leaseStart": "Müqavilə başlayır",
       "leaseEnd": "Müqavilə bitir",
-      "tenurePartial": "Kvartalın özü yadda saxlanıldı, mülkiyyət məlumatı isə yox. Xətanı düzəldib yenidən «Yadda saxla» basın."
+      "tenurePartial": "Kvartalın özü yadda saxlanıldı, mülkiyyət məlumatı isə yox. Xətanı düzəldib yenidən «Yadda saxla» basın.",
+      "farm": "Bağ",
+      "placeTitle": "{{product}} bağı · yeni {{term}}",
+      "startPointHint": "cərgə 1 haradan sayılır",
+      "lakeHint": "göl/hovuz",
+      "materialLater": "Trellis normaları (parsinka, anker, məftil, tros) Materiallar & Anbar modulu ilə gələcək; indi yalnız qeyd saxlanır.",
+      "newShort": "yeni {{term}}"
     },
     "errors": {
       "rowLength": "Ağac sayı bu uzunluğa sığmır: uzunluq ən azı «ağac / cərgə × ağac arası» olmalıdır. Uzunluğu artırın və ya ağac sayını azaldın.",

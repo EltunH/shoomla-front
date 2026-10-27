@@ -1,3 +1,4 @@
+import { Pencil, Trash2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Modal } from '@/shared/ui';
@@ -16,9 +17,10 @@ type PartyDetailDialogProps = {
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="grid grid-cols-[130px_1fr] gap-3 border-t border-divider py-2 first:border-t-0">
+    // Measured on the prototype (L4104-4107): 130px label column, 14px gap, faint row divider.
+    <div className="grid grid-cols-[130px_1fr] gap-[14px] border-b border-canvas py-2">
       <dt className="text-label font-semibold text-muted">{label}</dt>
-      <dd className="text-body break-words text-ink">{children}</dd>
+      <dd className="text-body leading-normal break-words text-ink-2">{children}</dd>
     </div>
   );
 }
@@ -47,21 +49,23 @@ export function PartyDetailDialog({
       title={party.name}
       footer={
         canWrite ? (
-          <>
+          // Both actions on the right, delete first (prototype regDetail L4128-4131).
+          <div className="flex w-full justify-end gap-[10px]">
             {canDelete && (
               <Button
                 variant="dangerOutline"
-                size="lg"
-                className="mr-auto"
+                className="px-4 py-[9px]"
                 onClick={() => onDelete(party)}
               >
+                <Trash2 aria-hidden className="size-[14px]" />
                 {t('common.actions.delete')}
               </Button>
             )}
-            <Button size="lg" onClick={() => onEdit(party)}>
+            <Button className="px-4 py-[9px]" onClick={() => onEdit(party)}>
+              <Pencil aria-hidden className="size-[14px]" />
               {t('common.actions.edit')}
             </Button>
-          </>
+          </div>
         ) : undefined
       }
     >

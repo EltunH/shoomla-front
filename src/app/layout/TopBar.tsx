@@ -42,6 +42,10 @@ export function TopBar({ onOpenMenu }: { onOpenMenu: () => void }) {
       <Link to={MODULE_PATHS.dashboard} className="hidden w-[150px] shrink-0 md:block">
         <Logo className="h-7" />
       </Link>
+      {/* Phones show the square mark only, like the prototype's mobile header. */}
+      <Link to={MODULE_PATHS.dashboard} className="shrink-0 md:hidden">
+        <Logo variant="mark" className="size-8" />
+      </Link>
       <FarmSwitcher />
       <div className="flex-1" />
       <LanguageToggle />

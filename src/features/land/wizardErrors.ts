@@ -2,7 +2,7 @@ import type { ParseKeys } from 'i18next';
 import { isApiError } from '@/shared/api';
 import type { ParcelFormValues } from './types';
 
-export const WIZARD_STEPS = ['place', 'rows', 'sections'] as const;
+export const WIZARD_STEPS = ['place', 'rows', 'sections', 'material'] as const;
 
 /** Fields validated before leaving each step (index = step). */
 export const STEP_FIELDS: readonly (readonly (keyof ParcelFormValues)[])[] = [
@@ -22,7 +22,8 @@ export const STEP_FIELDS: readonly (readonly (keyof ParcelFormValues)[])[] = [
     'leaseEnd',
   ],
   ['rowGroups'],
-  ['hasSections', 'sections', 'sectionGap', 'materialNote'],
+  ['hasSections', 'sections', 'sectionGap'],
+  ['materialNote'],
 ];
 
 type WizardError =

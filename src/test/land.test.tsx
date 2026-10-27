@@ -40,6 +40,7 @@ test('creates a parcel through the wizard and opens it', async () => {
   await user.type(within(drawer).getByLabelText(t('land.wizard.rowCount'), { exact: false }), '20');
   await user.type(within(drawer).getByLabelText(t('land.wizard.length'), { exact: false }), '150');
   await user.click(within(drawer).getByRole('button', { name: t('land.wizard.next') }));
+  await user.click(within(drawer).getByRole('button', { name: t('land.wizard.next') }));
   await user.click(
     within(drawer).getByRole('button', { name: t('land.wizard.create', { term: 'Kvartal' }) }),
   );
@@ -79,6 +80,7 @@ test('a backend R-29 rejection is shown on the rows step', async () => {
     '100',
   );
   await user.type(within(drawer).getByLabelText(t('land.wizard.length'), { exact: false }), '150');
+  await user.click(within(drawer).getByRole('button', { name: t('land.wizard.next') }));
   await user.click(within(drawer).getByRole('button', { name: t('land.wizard.next') }));
   await user.click(
     within(drawer).getByRole('button', { name: t('land.wizard.create', { term: 'Kvartal' }) }),
@@ -228,6 +230,7 @@ test('creates a leased parcel with its landowner', async () => {
   await user.type(within(drawer).getByLabelText(t('land.wizard.rowCount'), { exact: false }), '10');
   await user.type(within(drawer).getByLabelText(t('land.wizard.length'), { exact: false }), '100');
   await user.click(within(drawer).getByRole('button', { name: t('land.wizard.next') }));
+  await user.click(within(drawer).getByRole('button', { name: t('land.wizard.next') }));
   await user.click(
     within(drawer).getByRole('button', { name: t('land.wizard.create', { term: 'Kvartal' }) }),
   );
@@ -256,6 +259,7 @@ test('a tenure rejected after the parcel was saved is reported as a partial save
     within(drawer).getByLabelText(t('land.wizard.owner'), { exact: false }),
     'Quba Bələdiyyəsi',
   );
+  await user.click(within(drawer).getByRole('button', { name: t('land.wizard.next') }));
   await user.click(within(drawer).getByRole('button', { name: t('land.wizard.next') }));
   await user.click(within(drawer).getByRole('button', { name: t('land.wizard.next') }));
   await user.click(within(drawer).getByRole('button', { name: t('common.actions.save') }));

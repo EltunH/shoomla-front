@@ -16,8 +16,10 @@ type FieldProps = {
   showOptional?: boolean;
   hint?: string;
   error?: string | undefined;
-  /** auth: the login screen's larger 13px label (prototype L106); default: in-app forms (12.5px). */
-  size?: 'default' | 'auth';
+  /** large: 13px labels of the login screen and drawer forms (prototype L106, L5287); default: modals (12.5px). */
+  size?: 'default' | 'large';
+  /** Grey suffix inside the label, e.g. «— cərgə 1 haradan sayılır» (prototype kvartal wizard). */
+  labelHint?: string;
   children: (control: FieldControlProps) => ReactNode;
 };
 
@@ -29,6 +31,7 @@ export function Field({
   hint,
   error,
   size = 'default',
+  labelHint,
   children,
 }: FieldProps) {
   const { t } = useTranslation();
@@ -43,7 +46,7 @@ export function Field({
         htmlFor={id}
         className={cn(
           'block font-semibold text-ink-2',
-          size === 'auth' ? 'mb-[7px] text-body' : 'mb-1.5 text-compact',
+          size === 'large' ? 'mb-[7px] text-body' : 'mb-1.5 text-compact',
         )}
       >
         {label}
@@ -52,6 +55,7 @@ export function Field({
             {' *'}
           </span>
         )}
+        {labelHint && <span className="font-medium text-subtle"> — {labelHint}</span>}
         {!required && showOptional && (
           <span className="font-medium text-subtle"> {t('common.form.optional')}</span>
         )}

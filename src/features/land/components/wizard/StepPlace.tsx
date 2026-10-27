@@ -1,11 +1,14 @@
-import type { UseFormReturn } from 'react-hook-form';
+import { MapPin } from 'lucide-react';
+import { useEffect } from 'react';
+import { useWatch, type UseFormReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { useFieldError } from '@/shared/i18n';
-import { Callout, Field, Input, Select } from '@/shared/ui';
+import { useSelectedFarm, useTerm } from '@/features/farm-scope';
 import { useLakesQuery, useProductsQuery } from '@/features/land/api/useLandQueries';
 import { TEXT_MAX } from '@/features/land/schemas';
 import type { ParcelFormValues } from '@/features/land/types';
-import { TenureFields } from './TenureFields';
+import { useFieldError } from '@/shared/i18n';
+import { Field, Input, Select } from '@/shared/ui';
+import { TenureDetails, TenureSelect } from './TenureFields';
 
 type StepPlaceProps = {
   form: UseFormReturn<ParcelFormValues>;
@@ -15,22 +18,63 @@ type StepPlaceProps = {
 
 const IRRIGATIONS = ['DRIP', 'TANK', 'CANAL'] as const;
 
-/** Step 1 «Yer» (LAND_SPEC 3.1): fruit, spacing, irrigation, start point, water source, tenure. */
+/**
+ * Step 1 «Yer» laid out as the prototype (P:5287-5378): Bağ | Meyvə, spacing pair, Suvarma | Mülkiyyət, then
+ * landowner, lease terms, start point and water source. The live density preview is backend work (L-32).
+ */
 export function StepPlace({ form, farmId, isEdit }: StepPlaceProps) {
   const { t } = useTranslation();
   const fieldError = useFieldError();
+  const { farm } = useSelectedFarm();
+  const { level2 } = useTerm();
   const products = useProductsQuery(farmId);
   const lakes = useLakesQuery(farmId);
+  const productId = useWatch({ control: form.control, name: 'productId' });
+  const irrigation = useWatch({ control: form.control, name: 'irrigation' });
+  const productName = products.data?.find((product) => product.id === productId)?.name;
   const { errors } = form.formState;
+  const firstProductId = products.data?.[0]?.id;
+
+  // Prototype preselects the first fruit for a new kvartal (P:7816 default «Alma»).
+  useEffect(() => {
+    if (!isEdit && firstProductId && form.getValues('productId') === '') {
+      form.setValue('productId', firstProductId);
+    }
+  }, [isEdit, firstProductId, form]);
 
   return (
     <div className="flex flex-col gap-[14px]">
-      {!isEdit && <Callout tone="success">{t('land.wizard.positionInfo')}</Callout>}
+      {!isEdit && (
+        <div className="flex items-start gap-2 rounded-input border border-brand-100 bg-brand-50 px-[13px] py-[10px] text-body text-ink-2">
+          <MapPin aria-hidden className="mt-0.5 size-[14px] shrink-0 text-brand-600" />
+          <span>
+            {productName && (
+              <b className="font-bold text-brand-700">
+                {t('land.wizard.placeTitle', {
+                  product: productName,
+                  term: level2.toLocaleLowerCase('az'),
+                })}
+              </b>
+            )}
+            {productName ? ' — ' : ''}
+            {farm?.name}. {t('land.wizard.positionInfo')}
+          </span>
+        </div>
+      )}
       <div className="grid gap-[14px] md:grid-cols-2">
+        <Field label={t('land.wizard.farm')} size="large">
+          {(control) => (
+            // The wizard writes to the selected orchard; switching orchard happens in the top bar.
+            <Select {...control} value={farm?.id ?? ''} disabled onChange={() => undefined}>
+              <option value={farm?.id ?? ''}>{farm?.name}</option>
+            </Select>
+          )}
+        </Field>
         <Field
           label={t('land.wizard.product')}
+          size="large"
           required
-          {...(isEdit ? { hint: t('land.wizard.productLocked') } : {})}
+          {...(isEdit ? { labelHint: t('land.wizard.productLocked') } : {})}
           error={fieldError(errors.productId)}
         >
           {(control) => (
@@ -44,10 +88,27 @@ export function StepPlace({ form, farmId, isEdit }: StepPlaceProps) {
             </Select>
           )}
         </Field>
-        <Field label={t('land.wizard.irrigation')}>
+        <Field
+          label={t('land.wizard.rowSpacing')}
+          size="large"
+          error={fieldError(errors.rowSpacing)}
+        >
+          {(control) => <Input {...control} {...form.register('rowSpacing')} inputMode="decimal" />}
+        </Field>
+        <Field
+          label={t('land.wizard.treeSpacing')}
+          size="large"
+          error={fieldError(errors.treeSpacing)}
+        >
+          {(control) => (
+            <Input {...control} {...form.register('treeSpacing')} inputMode="decimal" />
+          )}
+        </Field>
+        <Field label={t('land.wizard.irrigation')} size="large">
           {(control) => (
             <Select {...control} {...form.register('irrigation')}>
-              <option value="">{t('land.irrigation.none')}</option>
+              {/* No empty option in the prototype; shown only so a stored «none» is not silently replaced. */}
+              {irrigation === '' && <option value="">{t('land.irrigation.none')}</option>}
               {IRRIGATIONS.map((value) => (
                 <option key={value} value={value}>
                   {t(`land.irrigation.${value}`)}
@@ -56,16 +117,16 @@ export function StepPlace({ form, farmId, isEdit }: StepPlaceProps) {
             </Select>
           )}
         </Field>
-        <Field label={t('land.wizard.rowSpacing')} required error={fieldError(errors.rowSpacing)}>
-          {(control) => <Input {...control} {...form.register('rowSpacing')} inputMode="decimal" />}
-        </Field>
-        <Field label={t('land.wizard.treeSpacing')} required error={fieldError(errors.treeSpacing)}>
-          {(control) => (
-            <Input {...control} {...form.register('treeSpacing')} inputMode="decimal" />
-          )}
-        </Field>
+        <TenureSelect form={form} />
       </div>
-      <Field label={t('land.wizard.startPoint')} required error={fieldError(errors.startPoint)}>
+      <TenureDetails form={form} farmId={farmId} />
+      <Field
+        label={t('land.wizard.startPoint')}
+        labelHint={t('land.wizard.startPointHint')}
+        size="large"
+        required
+        error={fieldError(errors.startPoint)}
+      >
         {(control) => (
           <Input
             {...control}
@@ -75,7 +136,12 @@ export function StepPlace({ form, farmId, isEdit }: StepPlaceProps) {
           />
         )}
       </Field>
-      <Field label={t('land.wizard.lake')} showOptional>
+      <Field
+        label={t('land.wizard.lake')}
+        labelHint={t('land.wizard.lakeHint')}
+        size="large"
+        showOptional
+      >
         {(control) => (
           <Select {...control} {...form.register('lakeId')}>
             <option value="">{t('land.wizard.lakeNone')}</option>
@@ -87,7 +153,6 @@ export function StepPlace({ form, farmId, isEdit }: StepPlaceProps) {
           </Select>
         )}
       </Field>
-      <TenureFields form={form} farmId={farmId} />
     </div>
   );
 }

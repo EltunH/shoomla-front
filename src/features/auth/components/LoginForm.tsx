@@ -51,7 +51,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
           <Callout tone="danger">{t(loginErrorKey(login.error))}</Callout>
         </div>
       )}
-      <Field label={t('auth.email')} size="auth" error={fieldError(errors.email)}>
+      <Field label={t('auth.email')} size="large" error={fieldError(errors.email)}>
         {(control) => (
           <Input
             {...control}
@@ -64,7 +64,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
         )}
       </Field>
       <div className="mt-4">
-        <Field label={t('auth.password')} size="auth" error={fieldError(errors.password)}>
+        <Field label={t('auth.password')} size="large" error={fieldError(errors.password)}>
           {(control) => (
             <Input
               {...control}

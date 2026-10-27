@@ -121,7 +121,8 @@
       "VIEWER": "Viewer"
     },
     "collapseNav": "Collapse the menu",
-    "expandNav": "Expand the menu"
+    "expandNav": "Expand the menu",
+    "registrySections": "Registry sections"
   },
   "registry": {
     "title": "Registry",
@@ -219,9 +220,10 @@
     "detail": {
       "type": "Type",
       "farm": "Orchard",
-      "farmNote": "{{farm}} — this orchard's party (the same name in another orchard is a separate party)",
-      "balanceTitle": "Balance"
-    }
+      "farmNote": "{{farm}} — a party of this orchard (the same name in another orchard is a SEPARATE party)",
+      "balanceTitle": "Balance — live"
+    },
+    "cardEdit": "Edit"
   },
   "farm": {
     "terms": {
@@ -318,11 +320,13 @@
     "wizard": {
       "newTitle": "New {{term}}",
       "editTitle": "Edit: {{label}}",
-      "stepOf": "Step {{step}} of {{total}} · {{name}}",
+      "stepOf": "Step {{step}} of {{total}} · {{name}} — {{farm}}",
       "steps": {
         "place": "Place",
         "rows": "Rows",
-        "sections": "Division"
+        "sections": "Sections",
+        "material": "Material",
+        "summary": "Summary"
       },
       "next": "Next",
       "back": "Back",
@@ -334,10 +338,10 @@
       "rowSpacing": "Row spacing (m)",
       "treeSpacing": "Tree spacing (m)",
       "irrigation": "Irrigation",
-      "startPoint": "Start point — where row 1 is counted from",
+      "startPoint": "Start point",
       "startPointPlaceholder": "e.g. village side, road side…",
       "defaultStartPoint": "Village side",
-      "lake": "Water source — lake/pond",
+      "lake": "Water source",
       "lakeNone": "— none",
       "rowsIntro": "Rows of the same size go in one group: 15 rows × 150 m; add a new group for a different length. «Trees / row» is the count PER ROW; if left empty the server derives it from the spacing.",
       "groupTitle": "Group {{n}}",
@@ -372,7 +376,13 @@
       "contractNo": "Contract number",
       "leaseStart": "Contract starts",
       "leaseEnd": "Contract ends",
-      "tenurePartial": "The parcel itself was saved, its tenure was not. Fix the error and press «Save» again."
+      "tenurePartial": "The parcel itself was saved, its tenure was not. Fix the error and press «Save» again.",
+      "farm": "Orchard",
+      "placeTitle": "{{product}} orchard · new {{term}}",
+      "startPointHint": "where row 1 is counted from",
+      "lakeHint": "lake/pond",
+      "materialLater": "Trellis norms (posts, anchors, wire, cable) come with the Materials & Stock module; only the note is stored now.",
+      "newShort": "new {{term}}"
     },
     "errors": {
       "rowLength": "The trees do not fit this length: length must be at least «trees per row × tree spacing». Increase the length or reduce the trees.",

@@ -219,3 +219,13 @@ Ids are stable; code comments cite Q1 and Q3.
   the live wizard preview, «Yeni bağ» and the terminology toggle (LAND_SPEC section 7).
 - Default chosen: next is tenure (backend ready), then «Yeni bağ»; preview and hard delete wait for AN-15 / AN-17.
 - Files: `src/features/land/`.
+
+### Q17 - Visual parity: what to do with prototype elements that have no backend yet
+
+- Why it matters: the owner wants the app to look exactly like the prototype. Some prototype elements would be
+  empty shells today: the top-bar global search (no search endpoint, AN-25), İmport / İxrac on the registry (Q11),
+  the alert count (AN-6), «Mülkiyyət / İcarə» KPI (L-31), variety bands (AN-19).
+- Default chosen: not shown, each listed with its reason in `docs/design/VISUAL_DIFF.md`.
+- If they should be visible now: show them disabled with a «tezliklə» hint, or build placeholders; each is a small
+  change per element.
+- Files: `docs/design/VISUAL_DIFF.md`, `src/app/layout/TopBar.tsx`, `src/features/registry/components/PartiesView.tsx`.

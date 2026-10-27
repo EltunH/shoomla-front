@@ -4,11 +4,11 @@ import { useTranslation } from 'react-i18next';
 import { useTerm } from '@/features/farm-scope';
 import { useFieldError } from '@/shared/i18n';
 import { formatOrdinalAz } from '@/shared/lib/format';
-import { Button, Callout, Checkbox, Field, IconButton, Input, Textarea } from '@/shared/ui';
-import { ARRAY_MAX, TEXT_MAX } from '@/features/land/schemas';
+import { Button, Callout, Checkbox, Field, IconButton, Input } from '@/shared/ui';
+import { ARRAY_MAX } from '@/features/land/schemas';
 import type { ParcelFormValues } from '@/features/land/types';
 
-/** Step 3: optional division into seksiyas + gap, and the material note (trellis lines wait for 3.07, L-43). */
+/** Step 3 «Seksiya»: optional division into sections and the gap between them (P:5431-5479). */
 export function StepSections({ form }: { form: UseFormReturn<ParcelFormValues> }) {
   const { t } = useTranslation();
   const fieldError = useFieldError();
@@ -88,20 +88,6 @@ export function StepSections({ form }: { form: UseFormReturn<ParcelFormValues> }
       ) : (
         <Callout tone="warning">{t('land.wizard.noSectionsNote')}</Callout>
       )}
-      <Field
-        label={t('land.wizard.materialNote')}
-        showOptional
-        error={fieldError(errors.materialNote)}
-      >
-        {(control) => (
-          <Textarea
-            {...control}
-            {...form.register('materialNote')}
-            maxLength={TEXT_MAX}
-            placeholder={t('land.wizard.materialNotePlaceholder')}
-          />
-        )}
-      </Field>
     </div>
   );
 }

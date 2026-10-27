@@ -7,10 +7,17 @@ import type { Party } from '../types';
  * Balance as computed by the backend (docs/API_NEEDS.md AN-2): sign only chooses the label and colour.
  * The prototype links it to Kassa & Balanslar; that module does not exist yet, so it is plain text for now.
  */
-export function PartyBalance({ balance }: { balance: Party['balance'] }) {
+type PartyBalanceProps = {
+  balance: Party['balance'];
+  /** Phone cards print «— hərəkət yoxdur» in bold ink instead of the table's grey (prototype mobile card). */
+  emphasis?: boolean;
+};
+
+export function PartyBalance({ balance, emphasis = false }: PartyBalanceProps) {
   const { t } = useTranslation();
-  if (balance === undefined) return <span className="text-subtle">—</span>;
-  if (balance === null) return <span className="text-subtle">{t('registry.balance.none')}</span>;
+  const quiet = emphasis ? 'text-ink' : 'text-subtle';
+  if (balance === undefined) return <span className={quiet}>—</span>;
+  if (balance === null) return <span className={quiet}>{t('registry.balance.none')}</span>;
   if (balance === 0) return <span className="tnum">{formatMoney(0)}</span>;
 
   const isReceivable = balance > 0;
