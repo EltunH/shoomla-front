@@ -105,6 +105,10 @@ Ids are stable; code comments cite Q1 and Q3.
 
 ### Q8 - Accountant on Registry: view-only (prototype) or write (backend RBAC)?
 
+- **Answered 2026-10-27:** the owner can change permissions anyway, so defaults matter little. Note: in backend v1 the
+  six roles are fixed in code (editable matrix is v2), so backend RBAC is the effective rule; kept as is. Long term
+  the UI reads effective permissions from the API (AN-12) instead of a copied matrix.
+
 - Why it matters: decides whether Mühasib sees Add / Edit / Delete.
 - Default chosen: backend RBAC (ACCOUNTANT create, update, delete), REGISTRY_SPEC G-17.
 - If view-only: remove ACCOUNTANT from writers/deleters, and ask the backend to match.
