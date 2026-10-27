@@ -45,22 +45,25 @@ export function ForgotPasswordFlow() {
 
   if (sentTo) {
     return (
-      <div className="flex flex-col items-start gap-4">
-        <span className="flex size-[60px] items-center justify-center rounded-full bg-brand-100">
+      // Centred like the prototype: 60px tile, 20 / 10 / 24 / 14px spacing.
+      <div className="text-center">
+        <span className="mx-auto mb-5 flex size-[60px] items-center justify-center rounded-full bg-brand-100">
           <MailCheck aria-hidden className="size-7 text-brand-600" />
         </span>
-        <h1 className="text-page-title font-bold text-ink">{t('auth.sentTitle')}</h1>
-        <p className="text-input text-ink-3">
+        <h1 className="text-page-title font-bold tracking-[-0.02em] text-ink">
+          {t('auth.sentTitle')}
+        </h1>
+        <p className="mt-2.5 text-input leading-[1.6] text-muted">
           <Trans
             i18nKey="auth.sentText"
             values={{ email: sentTo }}
             components={{ strong: <strong /> }}
           />
         </p>
-        <Button asChild size="block">
+        <Button asChild size="block" className="mt-6">
           <Link to={ROUTES.login}>{t('auth.backToLogin')}</Link>
         </Button>
-        <p className="text-body text-muted">
+        <p className="mt-[14px] text-body text-muted">
           {t('auth.sentNoLink')}{' '}
           <button
             type="button"
@@ -76,31 +79,40 @@ export function ForgotPasswordFlow() {
   }
 
   return (
-    <form
-      onSubmit={(event) => void form.handleSubmit(send)(event)}
-      noValidate
-      className="flex flex-col gap-4"
-    >
-      <BackToLogin />
-      <div>
-        <h1 className="text-auth-title font-bold tracking-[-0.02em] text-ink">
-          {t('auth.forgotTitle')}
-        </h1>
-        <p className="mt-1 text-input text-muted">{t('auth.forgotText')}</p>
+    <form onSubmit={(event) => void form.handleSubmit(send)(event)} noValidate>
+      {/* Spacing as measured on the prototype: 18 / 6 / 26 / 22px. */}
+      <div className="mb-[18px] flex">
+        <BackToLogin />
       </div>
-      {forgot.isError && <Callout tone="danger">{t(errorMessageKey(forgot.error))}</Callout>}
-      <Field label={t('auth.email')} error={fieldError(form.formState.errors.email)}>
-        {(control) => (
-          <Input
-            {...control}
-            {...form.register('email')}
-            type="email"
-            autoComplete="email"
-            placeholder={t('auth.emailPlaceholder')}
-          />
-        )}
-      </Field>
-      <Button type="submit" size="block" disabled={forgot.isPending} aria-busy={forgot.isPending}>
+      <h1 className="text-auth-title font-bold tracking-[-0.02em] text-ink">
+        {t('auth.forgotTitle')}
+      </h1>
+      <p className="mt-1.5 text-input leading-[1.55] text-muted">{t('auth.forgotText')}</p>
+      {forgot.isError && (
+        <Callout tone="danger" className="mt-4">
+          {t(errorMessageKey(forgot.error))}
+        </Callout>
+      )}
+      <div className="mt-[26px]">
+        <Field label={t('auth.email')} size="large" error={fieldError(form.formState.errors.email)}>
+          {(control) => (
+            <Input
+              {...control}
+              {...form.register('email')}
+              type="email"
+              autoComplete="email"
+              placeholder={t('auth.emailPlaceholder')}
+            />
+          )}
+        </Field>
+      </div>
+      <Button
+        type="submit"
+        size="block"
+        className="mt-[22px]"
+        disabled={forgot.isPending}
+        aria-busy={forgot.isPending}
+      >
         {t('auth.sendLink')}
       </Button>
     </form>

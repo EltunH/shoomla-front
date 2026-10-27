@@ -83,11 +83,20 @@ export function Modal({
                 </Dialog.Close>
               )}
             </div>
-            <div className="-mx-1 flex-1 overflow-y-auto px-1 pt-4 pb-4">{children}</div>
+            {/* Confirm dialogs sit 12px under the header and 20px above the buttons; forms use 16 / 16. */}
+            <div
+              className={cn(
+                '-mx-1 flex-1 overflow-y-auto px-1',
+                isConfirm ? 'pt-3 pb-5' : 'pt-4 pb-4',
+              )}
+            >
+              {children}
+            </div>
             {footer && (
+              // No items-center: like the prototype, buttons stretch to the tallest one in the row.
               <div
                 className={cn(
-                  'flex flex-wrap items-center gap-[10px] border-t border-hairline pt-[10px]',
+                  'flex flex-wrap gap-[10px] border-t border-hairline pt-[10px]',
                   isConfirm && 'justify-end',
                 )}
               >

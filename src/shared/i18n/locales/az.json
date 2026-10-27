@@ -322,7 +322,9 @@
       "title": "Arxivə göndərilsin?",
       "body": "«{{label}}» siyahılarda və yeni qeyd formalarında görünməyəcək, köhnə hesabatlarda qalır. İstədiyiniz vaxt geri qaytara bilərsiniz.",
       "confirm": "Arxivə göndər",
-      "done": "«{{label}}» arxivə göndərildi"
+      "done": "«{{label}}» arxivə göndərildi",
+      "cancel": "İmtina",
+      "reason": "Səbəb"
     },
     "wizard": {
       "newTitle": "Yeni {{term}}",

@@ -47,6 +47,12 @@
   --color-warning-accent: #d97706;
   --color-warning-tint: #fffbeb;
   --color-warning-border: #fde68a;
+  --color-warning-soft: #fef3c7;
+
+  /* Orange caution box (archive dialog, prototype L13060-13081). */
+  --color-caution-tint: #fff7ed;
+  --color-caution-border: #fed7aa;
+  --color-caution-ink: #9a3412;
 
   --color-pending: #c2410c;
   --color-pending-soft: #ffedd5;

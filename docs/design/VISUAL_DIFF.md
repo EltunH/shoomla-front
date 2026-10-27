@@ -9,7 +9,7 @@ sizes, colours and spacing are read from computed styles (Playwright `evaluate`)
 | Area                | What now matches                                                                                                                                                                                                                                                                  |
 | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Modals              | `.agri-modal-card`: 420px, 880px for content-rich modals from 960px, 34px / 26px padding, sticky header and button strip with `#eef2f7` hairlines, form buttons left (primary first, delete far right), confirm modals with icon tile, 16px title, no close button, buttons right |
-| Form controls       | inputs 44px, 10px radius, 11px 13px, 13.5px; labels 12.5px/600 (modals) and 13px/600 (login, drawer); `(istəyə bağlı)` marker; grey label suffix hints                                                                                                                            |
+| Form controls       | modal inputs 44px, 10px radius, 11px 13px, 13.5px; login / drawer controls 14px, 9px radius, 40px (44px only on touch); selects without the desktop 44px floor; labels 12.5px/600 (modals) and 13px/600 (login, drawer); `(istəyə bağlı)` marker; grey label suffix hints         |
 | Registry form       | save disabled until a name is typed, plain create note, amber edit note with the prototype text                                                                                                                                                                                   |
 | Registry detail     | 130px label column, «Balans — canlı», both actions on the right with icons                                                                                                                                                                                                        |
 | Registry phone list | inline «Bölmə» select, plain search field, card line «kind · phone», bold «— hərəkət yoxdur», «Redaktə»                                                                                                                                                                           |
@@ -18,6 +18,25 @@ sizes, colours and spacing are read from computed styles (Playwright `evaluate`)
 | Land list           | orchard header with backend rollup, grey fruit headers, tenure badges, numbers 13px/600, lakes card                                                                                                                                                                               |
 | Land detail         | module header kept, breadcrumb, prototype attribute order, in-card history, «Sil» / «Redaktə» buttons                                                                                                                                                                             |
 | Land wizard         | 80vw drawer, 48px gutters, 4-step full-width stepper, step-1 grid Bağ / Meyvə, spacing, Suvarma / Mülkiyyət, label hints, first fruit preselected                                                                                                                                 |
+
+## Typography and second pass (2026-10-27, later)
+
+The app never loaded Inter (it fell back to Segoe UI) and inherited Tailwind's 1.5 line height, while the prototype
+renders Inter 400-700 with `line-height: normal`. Now: self-hosted Inter (`@fontsource-variable/inter`), `html`
+line height normal, then every screen below was re-measured. Text positions match to 0-1.5px unless noted.
+
+| Area            | What now matches                                                                                                                               |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shell           | 9px slate scrollbars, 30px top-bar gutter, 212px toggle + logo block, 32px orchard switcher on desktop, 44px Reyestr nav row, 14px logout gaps |
+| Page header     | phone actions 10px padding, primary takes the double share (prototype content-box buttons reproduced with a 28px basis)                        |
+| Land list       | KPI gap 12, 15px icons, 87.6px cards; ledger header 11px padding with `#f8fafc`; group rows with `#e5eaf0` lines and 9px gap; lakes card       |
+| Land phone list | no outer panel; orchard header, group headers and cards with the prototype margins, inline chevron                                             |
+| Land detail     | 13px breadcrumb with «›»; title and actions in one wrapping row; 12px actions; rows card spans two grid rows; two-column attributes on phones  |
+| Land wizard     | step-1 hint box, stepper, 12px grid gap, 40px inputs and 42px selects                                                                          |
+| Login / forgot  | EN 13px/600, paragraph 18px / 1.6, footer 22px; forgot form 18 / 6 / 26 / 22px; centred «sent» state                                           |
+| Registry table  | 20px cell padding, 12px header padding                                                                                                         |
+| Modals          | confirm body 12px under the header and 20px above the buttons; footer buttons stretch to the tallest; textarea line height 1.5                 |
+| Archive dialog  | 880px, 38px amber tile, orange caution box, 44px «İmtina» / «Arxivə göndər»; «Səbəb» shown disabled (see below)                                |
 
 ## Shown disabled with a «tezliklə» hint (owner answer Q17, 2026-10-27)
 
@@ -33,6 +52,7 @@ and the same text for screen readers. Each turns live when its backend arrives.
 | Land list   | terminology toggle above the KPI row               | L-36             |
 | Land list   | «Bağ» and «Mülkiyyət / İcarə» KPI cards            | L-31             |
 | Land detail | «Əkmə qeyd et»                                     | plantings, AN-19 |
+| Archive     | «Səbəb» field                                      | L-24, AN-17      |
 
 ## Remaining differences and why
 
@@ -47,3 +67,7 @@ and the same text for screen readers. Each turns live when its backend arrives.
 | Land wizard        | owner picker also for Mülkiyyət                                        | hidden for owned land                           | backend rejects an owner on OWNED (L-11)                                                         |
 | Land wizard        | label preview «4-cü kvartal», density «~1515 ağac/ha», position select | «yeni kvartal», no density, appended at the end | the frontend must not compute them (L-6, L-21, L-32)                                             |
 | Land wizard step 4 | trellis norm lines                                                     | note only                                       | materials module (L-43)                                                                          |
+| Archive dialog     | title «Kvartalı arxivə göndər?», linked-record count                   | «Arxivə göndərilsin?», effect text              | the accusative of a tenant term cannot be built safely; the count needs AN-17                    |
+| Registry delete    | «Heç bir qeyddə istifadə olunmayıb» usage line                         | not shown                                       | needs AN-3 (usage / related records)                                                             |
+| Land phone cards   | variety band between title and figures                                 | figures right under the title                   | plantings overlay (AN-19)                                                                        |
+| 404 / placeholders | no counterpart (every module is built in the prototype)                | own pages                                       | nothing to compare against                                                                       |

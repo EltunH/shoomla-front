@@ -38,6 +38,9 @@
   started on owner instruction: modals, form controls, login, shell rail, registry detail/phone, land wizard
   (8788b89, 59ec868). Remaining differences with reasons: docs/design/VISUAL_DIFF.md.
 - Gate at 59ec868: typecheck ok, lint ok, i18n 329 keys parity ok, 56 tests passed, build ok, e2e 4 passed.
+- Same day, next session: Q17 coming-soon controls (9832b20); typography root cause (Inter + normal line height)
+  and second visual pass over all built screens. Gate: typecheck ok, lint ok, i18n 340 keys parity ok, 57 tests
+  passed, build ok, e2e 4 passed.
 
 ## RESUME HERE (next session)
 
@@ -51,6 +54,10 @@ freezes the browser tab; the local export (2026-10-26) is the source.
 1. Done 2026-10-27: Q17 `ComingSoon` (shared/ui) on top-bar search, bell count, registry İmport / İxrac, land
    «Filtr», terminology toggle, «Bağ» / «Mülkiyyət / İcarə» KPI cards, «Əkmə qeyd et». List in VISUAL_DIFF.md.
    Checked in the browser at 1280px and 390px (land list, registry phone, parcel detail).
-2. Continue phase 12: land phone screens (list, detail, wizard at 390px), forgot-password screen, registry
-   desktop list and delete modal re-check, 404 / placeholder pages, archive dialog.
-3. Then the next module (owner order: after land) - ask which: Plantings or Machinery.
+2. Done 2026-10-27 (419fd19, 282a367 + archive/forgot commit): root cause of most drift was typography - Inter was
+   never loaded and Tailwind's 1.5 line height applied; now self-hosted Inter + `line-height: normal`. Re-measured
+   and aligned shell, land list (desktop + phone), detail (desktop + phone), wizard, login, forgot (+ sent state),
+   registry table, confirm modals, archive dialog. Left: see VISUAL_DIFF.md «Remaining differences» (all data or
+   backend gaps). Method tips: measure text-node rects with `Range.getBoundingClientRect`; MSW's worker dies in a
+   background Playwright tab - reload the app tab before measuring.
+3. Next: the next module (owner order: after land) - ask the owner which: Plantings or Machinery.

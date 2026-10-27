@@ -1,7 +1,8 @@
 import { Archive } from 'lucide-react';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessageKey } from '@/shared/api';
-import { Button, Modal, toast } from '@/shared/ui';
+import { Button, ComingSoon, Modal, Textarea, toast } from '@/shared/ui';
 import { useUpdateParcelMutation } from '../api/useParcelMutations';
 import type { Parcel } from '../types';
 
@@ -24,6 +25,7 @@ export function ArchiveParcelDialog({
 }: ArchiveParcelDialogProps) {
   const { t } = useTranslation();
   const update = useUpdateParcelMutation(parcel.farmId);
+  const reasonId = useId();
 
   const handleConfirm = () => {
     update.mutate(
@@ -42,20 +44,22 @@ export function ArchiveParcelDialog({
     <Modal
       open
       onOpenChange={(open) => !open && onClose()}
+      width="wide"
       variant="confirm"
       title={t('land.archive.title')}
       icon={
-        <span className="flex size-[34px] shrink-0 items-center justify-center rounded-control bg-warning-tint">
-          <Archive aria-hidden className="size-4 text-warning" />
+        <span className="flex size-[38px] shrink-0 items-center justify-center rounded-input bg-warning-soft">
+          <Archive aria-hidden className="size-[18px] text-warning-accent" />
         </span>
       }
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose}>
-            {t('common.actions.cancel')}
+          <Button variant="secondary" size="lg" className="min-h-11" onClick={onClose}>
+            {t('land.archive.cancel')}
           </Button>
           <Button
             size="lg"
+            className="min-h-11"
             onClick={handleConfirm}
             disabled={update.isPending}
             aria-busy={update.isPending}
@@ -65,7 +69,22 @@ export function ArchiveParcelDialog({
         </>
       }
     >
-      <p className="text-control leading-[1.55] text-ink-2">{t('land.archive.body', { label })}</p>
+      {/* The prototype lists the linked records here; that count needs the API (L-24, AN-17). */}
+      <p className="rounded-control border border-caution-border bg-caution-tint px-3 py-[9px] text-compact leading-normal text-caution-ink">
+        {t('land.archive.body', { label })}
+      </p>
+      {/* Archive reason: the backend has no field for it yet (L-24, AN-17); shown disabled (owner answer Q17). */}
+      <label htmlFor={reasonId} className="mt-3 mb-1.5 block text-compact font-semibold text-ink-2">
+        {t('land.archive.reason')}
+      </label>
+      <ComingSoon className="flex *:w-full">
+        <Textarea
+          id={reasonId}
+          rows={2}
+          disabled
+          className="min-h-0 rounded-control px-3 py-[10px] text-input leading-[normal]"
+        />
+      </ComingSoon>
     </Modal>
   );
 }

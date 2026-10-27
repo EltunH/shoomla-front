@@ -322,7 +322,9 @@
       "title": "Archive it?",
       "body": "«{{label}}» will be hidden from lists and new record forms and stays in past reports. You can restore it at any time.",
       "confirm": "Archive",
-      "done": "«{{label}}» archived"
+      "done": "«{{label}}» archived",
+      "cancel": "Cancel",
+      "reason": "Reason"
     },
     "wizard": {
       "newTitle": "New {{term}}",
