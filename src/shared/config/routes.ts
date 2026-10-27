@@ -32,8 +32,14 @@ export const MODULE_PATHS: Record<ModuleId, string> = {
   audit: '/audit',
 };
 
-export const PARTY_TAB_SEGMENTS = ['customers', 'suppliers', 'landowners'] as const;
-export type PartyTabSegment = (typeof PARTY_TAB_SEGMENTS)[number];
+// Registry "Tərəflər" (parties) sections in prototype order: URL segment <-> backend party type. Kept here, not in
+// the registry feature, so the shell nav can list them without loading the registry code.
+export const PARTY_TABS = [
+  { segment: 'customers', type: 'CUSTOMER' },
+  { segment: 'suppliers', type: 'SUPPLIER' },
+  { segment: 'landowners', type: 'LANDOWNER' },
+] as const;
+export type PartyTabSegment = (typeof PARTY_TABS)[number]['segment'];
 
 export const ROUTES = {
   login: '/login',

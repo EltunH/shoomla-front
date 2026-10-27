@@ -2,9 +2,8 @@ import { LogOut } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, useMatch, useNavigate } from 'react-router';
 import { canSee, useCurrentUser, useLogoutMutation } from '@/features/auth';
-import { PARTY_TABS } from '@/features/registry';
 import { cn } from '@/shared/lib/cn';
-import { MODULE_PATHS, MODULES, ROUTES } from '@/shared/config/routes';
+import { MODULE_PATHS, MODULES, PARTY_TABS, ROUTES } from '@/shared/config/routes';
 import { NAV_ICONS } from './navItems';
 
 const itemClasses = ({ isActive }: { isActive: boolean }) =>

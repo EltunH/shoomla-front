@@ -91,3 +91,18 @@ Status: complete
 
 - `MORNING_QUESTIONS.md` with morning report at the top (done + verify output, blocked, questions by priority).
 - Final full gate run and output recorded in progress.md.
+
+## Phase 10 - Orchards & Land module (second module)
+
+Status: in_progress
+
+Why this module next: no large gap in the backend gap report, short backend spec (3.03-land), and plantings / field
+work depend on the land hierarchy (orchard -> kvartal -> seksiya -> rows).
+
+- 10a: prototype extract `docs/design/LAND_SPEC.md` (layout, states, forms, backend diff G-n, mock data).
+- 10b: read product `wiki/modules/Orchards and Land.md`, concepts (Land Hierarchy, Terminology Config), backend 3.03.
+- 10c: feature `features/land`: schemas, API hooks + keys, MSW handlers + fixtures, list / detail / forms per spec.
+- 10d: fix code-splitting risk (nav data out of feature barrels) while touching the layout.
+- 10e: tests (list, create, backend 422 on field, role visibility) + e2e step; gaps to docs/API_NEEDS.md.
+- 10f: wiki ingest (module page, Module Status, log), gate, commit.
+- Verify: `npm run verify` green + `npm run e2e` green.

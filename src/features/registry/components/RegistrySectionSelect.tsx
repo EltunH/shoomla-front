@@ -1,8 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { ROUTES } from '@/shared/config/routes';
+import { PARTY_TABS, ROUTES } from '@/shared/config/routes';
 import { Field, Select } from '@/shared/ui';
-import { PARTY_TABS } from '../partyTabs';
 import type { PartyType } from '../types';
 
 /** Phone section picker ("Bölmə", prototype L2639); on desktop the sections live in the sidebar. */
