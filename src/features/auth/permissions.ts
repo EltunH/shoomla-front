@@ -3,7 +3,8 @@ import type { Role } from './types';
 
 // UX only: decides which nav items and write buttons are shown. The backend enforces every permission.
 // Source: prototype default matrix `_rolePermDefault` (docs/design/PATTERNS.md "Role-based visibility").
-// MANAGER has no prototype default and mirrors OWNER until decided (MORNING_QUESTIONS Q3).
+// MANAGER has no prototype default; it mirrors OWNER (owner decision Q3, 2026-10-27). Per-feature write rules still
+// follow backend RBAC, e.g. MANAGER cannot delete parties (features/registry/permissions.ts).
 
 export type AccessLevel = 'none' | 'view' | 'full';
 

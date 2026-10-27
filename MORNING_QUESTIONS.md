@@ -85,6 +85,9 @@ Ids are stable; code comments cite Q1 and Q3.
 
 ### Q3 - Roles: six in the backend, four in the brief; what can MANAGER see?
 
+- **Answered 2026-10-27:** six roles; MANAGER sees everything OWNER sees. Feature write rules follow backend RBAC
+  (MANAGER cannot delete parties).
+
 - Why it matters: nav visibility and landing module depend on the matrix.
 - Default chosen: the backend's six roles (OWNER, ACCOUNTANT, MANAGER, AGRONOMIST, OPERATOR, VIEWER); prototype
   default matrix for the four known ones; MANAGER and VIEWER rows invented (MANAGER = OWNER, VIEWER = view all).
