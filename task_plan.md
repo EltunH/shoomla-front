@@ -178,7 +178,7 @@ backend `3.06-field-work.md`, product wiki module page.
 
 - 14a (done 2026-10-27): extract `docs/design/FIELD_WORK_SPEC.md` (prototype layout/states/forms, backend contract, diff table F-n,
   iteration split) - same shape as PLANTINGS_SPEC.md. Verify: every claim cites P:/S6: lines.
-- 14b: contract (Zod, API hooks, MSW with the 3.06 rules), iteration 1 narrow: work entry + harvest fact + status flow;
-  material use and wages later.
+- 14b (done 2026-10-27, 0d92f3f): contract (Zod, API hooks, MSW with the 3.06 rules) + preview endpoints (AN-52,
+  AN-57); owner rule: prototype features, backend math.
 - 14c: screens measured against the rendered prototype at 1280 / 390.
 - 14d: tests + e2e, code-review high, docs, wiki, gate, commit.
