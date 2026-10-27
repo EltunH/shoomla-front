@@ -138,7 +138,7 @@ measure computed styles, fix shared primitives first (they cascade), then each s
 
 ## Phase 13 - Plantings & Seasons module (Əkmələr & Mövsümlər)
 
-Status: iteration 1 complete (13a-13e, code review fixed; wiki ingest pending). Iteration 2 per PLANTINGS_SPEC 8.2.
+Status: iteration 1 complete (13a-13f: spec, contract, screens, land hooks, tests, review, wiki). Iteration 2 per PLANTINGS_SPEC 8.2.
 
 Owner decision 2026-10-27: next module after land is Plantings (unblocks «Əkmə qeyd et», variety bands, Sortlar,
 per-row sort list on land - AN-19). Sources: prototype view, backend `3.05-plantings.md`, product wiki module page.

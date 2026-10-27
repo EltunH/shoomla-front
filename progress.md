@@ -68,5 +68,5 @@ freezes the browser tab; the local export (2026-10-26) is the source.
    `features/plantings` (list, panel, drawer retro mode, loss modal, read-only season strip, «tezliklə» KPIs),
    land «Əkmə qeyd et» + «Sortlar» wired through the page layer, MSW with R-15/R-17, 5 tests + e2e, AN-26..AN-44,
    Q18 (delete) and Q19 (accountant) with defaults. Code review: 10 findings fixed before commit.
-4. Next: wiki ingest for plantings; then iteration 2 (seasons panel close/reopen, NEW mode, replant) or the next
+4. Next: iteration 2 (seasons panel close/reopen, NEW mode, replant) or the next
    module (Machinery) - ask the owner which first if no instruction.
