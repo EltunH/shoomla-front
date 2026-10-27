@@ -142,6 +142,8 @@ Ids are stable; code comments cite Q1 and Q3.
 
 ### Q6 - `farm` in code vs "orchard" / "bağ" in the UI
 
+- **Answered 2026-10-27:** keep `farm` in code (matches the API), "orchard" in EN copy only.
+
 - Why it matters: the brief wants one name per concept; the backend uses `farmId`, the product glossary says orchard.
 - Default chosen: `farm` in code (matches the API), "orchard" only in EN copy (`docs/GLOSSARY.md`).
 - If "orchard" everywhere: rename `features/farm-scope` and props; API field stays `farmId` at the boundary.
