@@ -205,6 +205,8 @@ Ids are stable; code comments cite Q1 and Q3.
 
 ### Q15 - Who may restore an archived kvartal?
 
+- **Answered 2026-10-27:** Sahib and Menecer (backend RBAC). No change.
+
 - Why it matters: prototype says only Sahib; backend RBAC lets Sahib and Menecer (L-25).
 - Default chosen: backend RBAC (Sahib, Menecer), consistent with Q8.
 - Files: `src/features/land/permissions.ts`.
