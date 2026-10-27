@@ -12,7 +12,7 @@ import { RouteErrorBoundary } from './RouteErrorBoundary';
 const hydrateFallbackElement = <ListSkeleton />;
 
 // Modules with a real screen; every other module renders the placeholder until it is built.
-const BUILT_MODULES = new Set<ModuleId>(['orchards', 'plantings', 'registry']);
+const BUILT_MODULES = new Set<ModuleId>(['orchards', 'plantings', 'fieldWork', 'registry']);
 
 const placeholderRoutes: RouteObject[] = MODULES.filter((module) => !BUILT_MODULES.has(module)).map(
   (module) => ({
@@ -82,6 +82,9 @@ export const routes: RouteObject[] = [
       }),
       moduleRoute('plantings', MODULE_PATHS.plantings, async () => {
         return (await import('@/pages/PlantingsPage')).PlantingsPage;
+      }),
+      moduleRoute('fieldWork', MODULE_PATHS.fieldWork, async () => {
+        return (await import('@/pages/FieldWorkPage')).FieldWorkPage;
       }),
       { path: '*', element: <NotFoundPage /> },
     ],

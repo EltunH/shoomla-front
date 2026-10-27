@@ -1,0 +1,806 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Check, Eye, Info, MapPin, Plus, Split, TriangleAlert, Users, X } from 'lucide-react';
+import type { ParseKeys } from 'i18next';
+import { useMemo, useState } from 'react';
+import { useFieldArray, useForm, useWatch } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
+import { errorMessageKey, isApiError } from '@/shared/api';
+import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
+import { useFieldError } from '@/shared/i18n';
+import { cn } from '@/shared/lib/cn';
+import { formatDate, formatMoney } from '@/shared/lib/format';
+import { Button, Callout, ComingSoon, Drawer, Field, Input, Select, toast } from '@/shared/ui';
+import { useCreatePlanMutation } from '../api/useFieldWorkMutations';
+import { usePlanPreviewQuery } from '../api/useFieldWorkQueries';
+import {
+  daysBefore,
+  formatRate,
+  QEPIK_PER_MANAT,
+  todayIso,
+  toRowRanges,
+  toScaled,
+} from '../format';
+import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
+import { isDecimal, planFormSchema } from '../schemas';
+import type { PlanFormValues, PlanRequest } from '../types';
+
+type PlanDrawerProps = {
+  farmId: string;
+  lookups: FieldWorkLookups;
+  /** Rates, line totals and the day wage are shown only to roles with finance read (PF F-12). */
+  seesMoney: boolean;
+  onClose: () => void;
+};
+
+type WorkerValues = PlanFormValues['workers'][number];
+type LineValues = PlanFormValues['lines'][number];
+
+const isHeadcount = (value: string) => /^\d+$/.test(value.trim()) && Number(value) >= 1;
+const emptyLine = (parcelId: string): LineValues => ({
+  parcelId,
+  taskTypeId: '',
+  varietyIds: [],
+  rows: '',
+  planText: '',
+  fertigation: false,
+});
+
+// Plan rules the backend answers for the whole form (S6:75, PF F-v, 3.10.5).
+const RULE_ERRORS: Record<string, ParseKeys> = {
+  '3.6.4-rate': 'fieldWork.plan.errors.rate',
+  N2: 'fieldWork.plan.errors.attendance',
+  '3.10.5-fk': 'fieldWork.plan.errors.archived',
+};
+
+// Small controls inside the worker / parcel cards (P:5164-5262): 8px radius, 12.5-13px text.
+const cardControl =
+  'min-h-0 rounded-[8px] px-[9px] py-2 text-compact pointer-coarse:min-h-11 pointer-coarse:text-[16px]';
+const segmentButton = (isOn: boolean, padding = 'px-3') =>
+  cn(
+    'py-[7px] text-[11.5px] font-bold pointer-coarse:min-h-11',
+    padding,
+    isOn ? 'bg-brand-600 text-white' : 'bg-surface text-muted',
+  );
+const addButton =
+  'mt-2 flex w-full items-center justify-center gap-[7px] rounded-[10px] border border-dashed border-disabled bg-surface p-[10px] text-compact font-semibold text-brand-700 hover:brightness-[0.98]';
+const removeButton =
+  'flex size-8 flex-none items-center justify-center rounded-chip text-subtle hover:brightness-[0.955] disabled:cursor-not-allowed pointer-coarse:size-11';
+const pickRow = (isOn: boolean) =>
+  cn(
+    'flex min-h-11 w-full items-center gap-[9px] border-t border-canvas px-[11px] text-left text-body',
+    isOn ? 'bg-brand-50 font-bold text-brand-700' : 'bg-surface text-ink-2',
+  );
+
+/** Plan request from the form. Daily lines go to `workers`, named monthly staff to `staffIds` (PF F-d). */
+function toRequest(farmId: string, values: PlanFormValues, seesMoney: boolean): PlanRequest {
+  const daily = values.workers.filter((worker) => worker.kind === 'DAILY');
+  return {
+    farmId,
+    businessDate: values.date,
+    responsibleId: values.responsibleId,
+    workers: daily.map((worker) => ({
+      categoryId: worker.categoryId,
+      headcount: Number(worker.headcount),
+      gender: worker.gender,
+      ...(seesMoney && worker.rate !== '' ? { rate: toScaled(worker.rate, QEPIK_PER_MANAT) } : {}),
+    })),
+    staffIds: [
+      ...new Set(
+        values.workers
+          .filter((worker) => worker.kind === 'MONTHLY')
+          .flatMap((worker) => worker.staffIds),
+      ),
+    ],
+    entries: values.lines.map((line) => ({
+      parcelId: line.parcelId,
+      taskTypeId: line.taskTypeId,
+      varietyIds: line.varietyIds,
+      // Several varieties cover all their rows (P:5240); otherwise one typed range, empty = whole parcel.
+      rowRanges: line.varietyIds.length > 1 ? null : toRowRanges(line.rows),
+      planText: line.planText.trim(),
+      fertigation: line.fertigation,
+    })),
+  };
+}
+
+/**
+ * F1 «Yeni əməliyyat» (FIELD_WORK_SPEC 3.1), iteration 1. Head count, line totals, day wage and per-parcel share come
+ * from `POST /v1/work-entries/preview` (AN-52); nothing is summed here.
+ */
+export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerProps) {
+  const { t } = useTranslation();
+  const fieldError = useFieldError();
+  const create = useCreatePlanMutation(farmId);
+  // One idempotency key per drawer: a retried POST after a lost response does not plan the day twice (PF F-g).
+  const [clientUuid] = useState(() => crypto.randomUUID());
+  const [formError, setFormError] = useState<string | null>(null);
+  // Open pickers by field id, so removing a line above never moves a picker to another line.
+  const [namesOpen, setNamesOpen] = useState<string | null>(null);
+  const [sortsOpen, setSortsOpen] = useState<string | null>(null);
+  const today = todayIso();
+
+  const form = useForm<PlanFormValues>({
+    resolver: zodResolver(planFormSchema),
+    defaultValues: {
+      farmId,
+      date: today,
+      responsibleId: lookups.me.id,
+      // Prototype default brigade: 4 people of the first category, men (P:13788, D-03).
+      workers: [
+        {
+          kind: 'DAILY',
+          categoryId: lookups.categories[0]?.id ?? '',
+          headcount: '4',
+          gender: 'MALE',
+          rate: '',
+          staffIds: [],
+        },
+      ],
+      lines: [emptyLine(lookups.parcels[0]?.id ?? '')],
+    },
+  });
+  const workers = useFieldArray({ control: form.control, name: 'workers' });
+  const lines = useFieldArray({ control: form.control, name: 'lines' });
+  const values = useWatch({ control: form.control }) as PlanFormValues;
+  const errors = form.formState.errors;
+
+  // Preview as soon as the brigade is complete (AN-52): the shares only need the number of parcel lines, so a line
+  // without a task yet still counts, like the prototype's live footer (P:5227).
+  const dailyIndexes = values.workers.flatMap((worker, index) =>
+    worker.kind === 'DAILY' ? [index] : [],
+  );
+  const isPreviewable = values.workers.every((worker) =>
+    worker.kind === 'MONTHLY'
+      ? worker.staffIds.length > 0
+      : worker.categoryId &&
+        isHeadcount(worker.headcount) &&
+        (worker.rate === '' || isDecimal(worker.rate)),
+  );
+  // Debounce the serialised body: a fresh object every render would restart the timer forever.
+  const previewJson = JSON.stringify(isPreviewable ? toRequest(farmId, values, seesMoney) : null);
+  const debouncedJson = useDebouncedValue(previewJson, 300);
+  const preview = usePlanPreviewQuery(
+    useMemo(() => JSON.parse(debouncedJson) as PlanRequest | null, [debouncedJson]),
+  );
+  const figures = isPreviewable ? preview.data : undefined;
+  // Line totals map by position: only an answer for the current lines may be shown, never a shifted older one.
+  const isFresh = debouncedJson === previewJson && !preview.isPlaceholderData;
+  const lineTotal = (index: number) => {
+    const total = isFresh ? figures?.lineTotals?.[dailyIndexes.indexOf(index)] : undefined;
+    return total === undefined ? '—' : formatMoney(total);
+  };
+
+  const handleError = (error: unknown) => {
+    if (isApiError(error) && error.code === 'VALIDATION') {
+      if (error.rule === 'R-17' || error.field === 'date') {
+        form.setError('date', { message: t('fieldWork.plan.errors.harvestBeforePlanting') });
+        return;
+      }
+      const lineField = /^entries\.(\d+)\.(rows|varietyIds)$/.exec(error.field ?? '');
+      if (lineField) {
+        form.setError(`lines.${Number(lineField[1])}.rows`, {
+          message: t(
+            lineField[2] === 'rows'
+              ? 'fieldWork.plan.errors.rows'
+              : 'fieldWork.plan.errors.varieties',
+          ),
+        });
+        return;
+      }
+      const key =
+        (error.rule ? RULE_ERRORS[error.rule] : undefined) ??
+        (error.field === 'workers' ? 'fieldWork.plan.errors.emptyBrigade' : undefined);
+      if (key) {
+        setFormError(t(key));
+        return;
+      }
+    }
+    toast.error(t(errorMessageKey(error)));
+  };
+
+  const submit = form.handleSubmit((formValues) => {
+    setFormError(null);
+    create.mutate(
+      { ...toRequest(farmId, formValues, seesMoney), clientUuid },
+      {
+        onSuccess: (created) => {
+          toast.success(t('fieldWork.plan.created', { count: created.length }));
+          onClose();
+        },
+        onError: handleError,
+      },
+    );
+  });
+
+  const retroDays = values.date && values.date < today ? daysBefore(values.date, today) : 0;
+  // setValue, not useFieldArray.update: update remounts the card and drops the keyboard focus.
+  const setWorker = (index: number, patch: Partial<WorkerValues>) => {
+    for (const [key, value] of Object.entries(patch)) {
+      form.setValue(`workers.${index}.${key as keyof WorkerValues}`, value, {
+        shouldDirty: true,
+      });
+    }
+  };
+  const setLine = (index: number, patch: Partial<LineValues>) => {
+    for (const [key, value] of Object.entries(patch)) {
+      form.setValue(`lines.${index}.${key as keyof LineValues}`, value, {
+        shouldDirty: true,
+      });
+    }
+  };
+  const workerError = (index: number) => {
+    const error = errors.workers?.[index];
+    const message =
+      (error?.categoryId ?? error?.headcount ?? error?.rate)?.message ?? error?.staffIds?.message;
+    return message ? fieldError({ type: 'custom', message }) : undefined;
+  };
+  const shares = figures?.shares;
+
+  return (
+    <Drawer
+      open
+      onOpenChange={(open) => !open && onClose()}
+      width="xl"
+      title={t('fieldWork.plan.title')}
+      description={t('fieldWork.plan.subtitle')}
+      footer={
+        <>
+          <Button variant="secondary" size="lg" onClick={onClose}>
+            {t('common.actions.cancel')}
+          </Button>
+          <Button
+            type="submit"
+            form="work-plan"
+            size="lg"
+            disabled={create.isPending}
+            aria-busy={create.isPending}
+          >
+            {t('common.actions.save')}
+          </Button>
+        </>
+      }
+    >
+      <form
+        id="work-plan"
+        onSubmit={(event) => void submit(event)}
+        noValidate
+        // 14px gap + the prototype's 4px bottom margin on each drawer block from 960px up (L50-55).
+        className="flex flex-col gap-[14px] min-[960px]:gap-[18px]"
+      >
+        {formError && <Callout tone="danger">{formError}</Callout>}
+        <div className="grid grid-cols-2 gap-3">
+          <Field label={t('fieldWork.plan.farm')} size="compact">
+            {(control) => (
+              <Select {...control} value={farmId} disabled onChange={() => undefined}>
+                <option value={farmId}>
+                  {lookups.me.farms.find((farm) => farm.id === farmId)?.name ?? ''}
+                </option>
+              </Select>
+            )}
+          </Field>
+          <Field
+            label={t('fieldWork.plan.date')}
+            size="compact"
+            required
+            error={fieldError(errors.date)}
+          >
+            {(control) => (
+              <>
+                <Input {...control} {...form.register('date')} type="date" className="tnum" />
+                {retroDays > 0 && (
+                  <p className="mt-1.5 flex items-center gap-1.5 rounded-chip border border-warning-border bg-warning-tint px-[9px] py-[5px] text-[11px] font-semibold text-warning">
+                    <TriangleAlert aria-hidden className="size-3 shrink-0" />
+                    {t('fieldWork.plan.retro', {
+                      date: formatDate(values.date),
+                      ago:
+                        retroDays === 1
+                          ? t('fieldWork.plan.yesterday')
+                          : t('fieldWork.plan.daysAgo', { count: retroDays }),
+                    })}
+                  </p>
+                )}
+              </>
+            )}
+          </Field>
+        </div>
+
+        <Field
+          label={t('fieldWork.plan.responsible')}
+          labelHint={t('fieldWork.plan.responsibleHint')}
+          size="compact"
+          required
+          error={fieldError(errors.responsibleId)}
+        >
+          {(control) => (
+            <Select
+              {...control}
+              {...form.register('responsibleId')}
+              className="min-h-11 py-0 text-input"
+            >
+              {lookups.people.map((person) => (
+                <option key={person.id} value={person.id}>
+                  {person.isMe ? t('fieldWork.me', { name: person.name }) : person.name}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
+
+        <div className="grid items-stretch gap-[14px] lg:grid-cols-2 lg:gap-x-5 lg:gap-y-4">
+          {/* Brigade card (P:5154-5229). */}
+          <section className="flex flex-col rounded-card-sm border border-border bg-canvas p-[14px]">
+            <h3 className="mb-[11px] flex items-center gap-[7px] text-compact font-semibold text-ink">
+              <Users aria-hidden className="size-[15px] text-brand-600" />
+              {t('fieldWork.plan.workers')}
+              <span className="font-medium text-subtle">{t('fieldWork.plan.workersHint')}</span>
+            </h3>
+            <div className="mb-[10px] flex flex-wrap items-center gap-2">
+              <span className="text-label font-semibold text-ink-2">
+                {t('fieldWork.plan.payMode')}
+              </span>
+              <div className="flex overflow-hidden rounded-[8px] border border-border">
+                <span className="flex min-h-9 items-center bg-brand-600 px-[14px] text-label font-bold text-white">
+                  {t('fieldWork.plan.payDaily')}
+                </span>
+                {/* Piece-rate pay is not in the backend (AN-53). */}
+                <ComingSoon>
+                  <button
+                    type="button"
+                    disabled
+                    className="min-h-9 bg-surface px-[14px] text-label font-bold text-muted"
+                  >
+                    {t('fieldWork.plan.payPiece')}
+                  </button>
+                </ComingSoon>
+              </div>
+            </div>
+            <div className="flex flex-col gap-2">
+              {workers.fields.map((field, index) => {
+                const worker = values.workers[index] ?? field;
+                const isMonthly = worker.kind === 'MONTHLY';
+                const category = lookups.category(worker.categoryId);
+                const catalogueRate =
+                  worker.gender === 'FEMALE'
+                    ? (category?.rateFemale ?? category?.rate)
+                    : category?.rate;
+                const names = worker.staffIds.map((id) => lookups.personName(id));
+                const error = workerError(index);
+                return (
+                  <div
+                    key={field.id}
+                    className="rounded-[10px] border border-border bg-surface p-[9px]"
+                  >
+                    <div className="flex items-center gap-[7px]">
+                      {isMonthly ? (
+                        <button
+                          type="button"
+                          aria-expanded={namesOpen === field.id}
+                          onClick={() => setNamesOpen(namesOpen === field.id ? null : field.id)}
+                          className={cn(
+                            'min-w-0 flex-1 truncate rounded-[8px] border border-border bg-surface px-[10px] py-2 text-left text-compact pointer-coarse:min-h-11',
+                            names.length ? 'font-semibold text-ink' : 'text-subtle',
+                          )}
+                        >
+                          {names.length ? names.join(', ') : t('fieldWork.plan.pickNames')}
+                        </button>
+                      ) : (
+                        <>
+                          <Select
+                            {...form.register(`workers.${index}.categoryId`)}
+                            aria-label={t('fieldWork.plan.category')}
+                            aria-invalid={Boolean(errors.workers?.[index]?.categoryId)}
+                            className={cn(cardControl, 'min-w-0 flex-1 text-body')}
+                          >
+                            <option value="">{t('fieldWork.plan.category')}</option>
+                            {lookups.categories.map((item) => (
+                              <option key={item.id} value={item.id}>
+                                {item.name}
+                              </option>
+                            ))}
+                          </Select>
+                          <Input
+                            {...form.register(`workers.${index}.headcount`)}
+                            inputMode="numeric"
+                            aria-label={t('fieldWork.plan.headcount')}
+                            aria-invalid={Boolean(errors.workers?.[index]?.headcount)}
+                            className={cn(
+                              cardControl,
+                              'w-[54px] flex-none px-1.5 text-center text-body',
+                            )}
+                          />
+                        </>
+                      )}
+                      <span className="flex-none text-label text-muted">
+                        {isMonthly
+                          ? t('fieldWork.people', { count: worker.staffIds.length })
+                          : t('fieldWork.plan.peopleUnit')}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => workers.remove(index)}
+                        disabled={workers.fields.length === 1}
+                        aria-label={t('fieldWork.plan.removeWorker')}
+                        className={removeButton}
+                      >
+                        <X aria-hidden className="size-[15px]" />
+                      </button>
+                    </div>
+                    {isMonthly && namesOpen === field.id && (
+                      <div className="mt-2 overflow-hidden rounded-[10px] border border-border bg-surface shadow-dropdown">
+                        <div className="max-h-[190px] overflow-y-auto">
+                          {lookups.employees.length === 0 && (
+                            <p className="px-[11px] py-[9px] text-label text-muted">
+                              {t('fieldWork.plan.noStaff')}
+                            </p>
+                          )}
+                          {lookups.employees.map((person) => {
+                            const isOn = worker.staffIds.includes(person.id);
+                            return (
+                              <button
+                                key={person.id}
+                                type="button"
+                                aria-pressed={isOn}
+                                onClick={() =>
+                                  setWorker(index, {
+                                    staffIds: isOn
+                                      ? worker.staffIds.filter((id) => id !== person.id)
+                                      : [...worker.staffIds, person.id],
+                                  })
+                                }
+                                className={pickRow(isOn)}
+                              >
+                                <span className="min-w-0 flex-1">{person.name}</span>
+                                {isOn && <Check aria-hidden className="size-[15px]" />}
+                              </button>
+                            );
+                          })}
+                        </div>
+                        <div className="flex justify-end border-t border-divider px-[7px] py-[5px]">
+                          <button
+                            type="button"
+                            onClick={() => setNamesOpen(null)}
+                            className="rounded-[8px] border border-border bg-surface px-[11px] py-[5px] text-badge font-semibold text-ink-2"
+                          >
+                            {t('common.actions.close')}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <div className="flex flex-none overflow-hidden rounded-[8px] border border-border">
+                        <button
+                          type="button"
+                          aria-pressed={!isMonthly}
+                          onClick={() => setWorker(index, { kind: 'DAILY' })}
+                          className={segmentButton(!isMonthly)}
+                        >
+                          {t('fieldWork.plan.daily')}
+                        </button>
+                        <button
+                          type="button"
+                          aria-pressed={isMonthly}
+                          onClick={() => setWorker(index, { kind: 'MONTHLY' })}
+                          className={segmentButton(isMonthly)}
+                        >
+                          {t('fieldWork.monthlyPaid')}
+                        </button>
+                      </div>
+                      {!isMonthly && (
+                        <div
+                          className="flex flex-none overflow-hidden rounded-[8px] border border-border"
+                          title={t('fieldWork.plan.genderHint')}
+                        >
+                          {(['MALE', 'FEMALE'] as const).map((gender) => (
+                            <button
+                              key={gender}
+                              type="button"
+                              aria-pressed={worker.gender === gender}
+                              onClick={() => setWorker(index, { gender })}
+                              className={segmentButton(worker.gender === gender, 'px-[10px]')}
+                            >
+                              {t(`fieldWork.gender.${gender}`)}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                      {!isMonthly && seesMoney && (
+                        <>
+                          <span className="flex-none text-body text-muted">×</span>
+                          <Input
+                            {...form.register(`workers.${index}.rate`)}
+                            inputMode="decimal"
+                            aria-label={t('fieldWork.plan.rate')}
+                            aria-invalid={Boolean(errors.workers?.[index]?.rate)}
+                            // The catalogue rate reads as the value, like the prototype's prefilled rate.
+                            placeholder={catalogueRate == null ? '' : formatRate(catalogueRate)}
+                            className={cn(
+                              cardControl,
+                              'w-16 flex-none px-1.5 py-[7px] text-center text-body tnum placeholder:text-ink',
+                            )}
+                          />
+                          <span className="flex-none text-label text-muted">
+                            {t('fieldWork.plan.perDayUnit')}
+                          </span>
+                          <span className="ml-auto flex-none text-compact font-bold text-brand-700 tnum">
+                            {lineTotal(index)}
+                          </span>
+                        </>
+                      )}
+                      {isMonthly && (
+                        <span className="ml-auto flex-none text-[11.5px] text-muted">
+                          {t('fieldWork.plan.noDailyWage')}
+                        </span>
+                      )}
+                    </div>
+                    {error && (
+                      <p role="alert" className="mt-1.5 text-[11.5px] font-semibold text-danger">
+                        {error}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                workers.append({
+                  kind: 'DAILY',
+                  categoryId: lookups.categories[0]?.id ?? '',
+                  headcount: '1',
+                  gender: 'MALE',
+                  rate: '',
+                  staffIds: [],
+                })
+              }
+              className={addButton}
+            >
+              <Plus aria-hidden className="size-[14px]" />
+              {t('fieldWork.plan.addWorker')}
+            </button>
+            <div className="min-h-3 flex-auto" />
+            <div className="flex items-center justify-between border-t border-border pt-[11px]">
+              <span className="text-compact text-muted">
+                {t('fieldWork.plan.wageFooter', { count: figures?.headcount ?? 0 })}
+              </span>
+              {seesMoney && (
+                <span className="text-[17px] font-bold text-brand-700 tnum">
+                  {figures?.wageTotal == null ? '—' : formatMoney(figures.wageTotal)}
+                </span>
+              )}
+            </div>
+          </section>
+
+          {/* Parcel lines card (P:5230-5266). */}
+          <section className="flex flex-col rounded-card-sm border border-border bg-canvas p-[14px]">
+            <h3 className="mb-[11px] flex items-center gap-[7px] text-compact font-semibold text-ink">
+              <MapPin aria-hidden className="size-[15px] text-brand-600" />
+              {t('fieldWork.plan.parcels')}
+              <span className="font-medium text-subtle">{t('fieldWork.plan.parcelsHint')}</span>
+            </h3>
+            <div className="flex flex-col gap-2">
+              {lines.fields.map((field, index) => {
+                const line = values.lines[index] ?? field;
+                const parcel = lookups.parcels.find((item) => item.id === line.parcelId);
+                const taskType = lookups.taskType(line.taskTypeId);
+                const planted = line.parcelId ? lookups.plantedVarieties(line.parcelId) : [];
+                const chosen = line.varietyIds.filter((id) => planted.includes(id));
+                const rowsError = fieldError(errors.lines?.[index]?.rows);
+                const lineError = fieldError(
+                  errors.lines?.[index]?.parcelId ?? errors.lines?.[index]?.taskTypeId,
+                );
+                return (
+                  <div
+                    key={field.id}
+                    className="rounded-[10px] border border-border bg-surface p-[9px]"
+                  >
+                    <div className="flex items-center gap-[7px]">
+                      <Select
+                        {...form.register(`lines.${index}.parcelId`, {
+                          // Varieties belong to the parcel: a new parcel starts with all of its rows.
+                          onChange: () => setLine(index, { varietyIds: [], rows: '' }),
+                        })}
+                        aria-label={t('fieldWork.plan.parcel')}
+                        aria-invalid={Boolean(errors.lines?.[index]?.parcelId)}
+                        className={cn(cardControl, 'min-w-0 flex-1')}
+                      >
+                        <option value="">{t('fieldWork.plan.parcel')}</option>
+                        {lookups.parcels.map((item) => (
+                          <option key={item.id} value={item.id}>
+                            {lookups.parcelName(item.id)}
+                          </option>
+                        ))}
+                      </Select>
+                      <Select
+                        {...form.register(`lines.${index}.taskTypeId`)}
+                        aria-label={t('fieldWork.plan.task')}
+                        aria-invalid={Boolean(errors.lines?.[index]?.taskTypeId)}
+                        className={cn(cardControl, 'min-w-0 flex-1')}
+                      >
+                        <option value="">{t('fieldWork.plan.task')}</option>
+                        {lookups.taskTypes.map((item) => (
+                          <option key={item.id} value={item.id}>
+                            {item.name}
+                          </option>
+                        ))}
+                      </Select>
+                      <button
+                        type="button"
+                        onClick={() => lines.remove(index)}
+                        disabled={lines.fields.length === 1}
+                        aria-label={t('fieldWork.plan.removeParcel')}
+                        className={removeButton}
+                      >
+                        <X aria-hidden className="size-[15px]" />
+                      </button>
+                    </div>
+                    {lineError && (
+                      <p role="alert" className="mt-1 text-[11.5px] font-semibold text-danger">
+                        {lineError}
+                      </p>
+                    )}
+                    {parcel && (
+                      <p className="mt-1.5 flex items-center gap-[5px] text-[11px] text-subtle">
+                        <MapPin aria-hidden className="size-[11px] shrink-0" />
+                        <span className="min-w-0">
+                          {t('fieldWork.plan.startHint', { start: parcel.startPoint })}
+                        </span>
+                      </p>
+                    )}
+                    {planted.length > 0 && (
+                      <div className="mt-[7px]">
+                        <button
+                          type="button"
+                          aria-expanded={sortsOpen === field.id}
+                          onClick={() => setSortsOpen(sortsOpen === field.id ? null : field.id)}
+                          className={cn(
+                            'min-h-10 w-full truncate rounded-[8px] border border-border bg-surface px-[10px] py-2 text-left text-compact',
+                            chosen.length ? 'text-ink' : 'text-muted',
+                          )}
+                        >
+                          {t('fieldWork.plan.varieties', {
+                            list: chosen.length
+                              ? chosen.map(lookups.varietyName).join(', ')
+                              : t('fieldWork.plan.allVarieties'),
+                          })}
+                        </button>
+                        {sortsOpen === field.id && (
+                          <div className="mt-1.5 overflow-hidden rounded-[10px] border border-border bg-surface shadow-dropdown">
+                            <div className="max-h-[220px] overflow-y-auto">
+                              <button
+                                type="button"
+                                aria-pressed={chosen.length === 0}
+                                onClick={() => setLine(index, { varietyIds: [] })}
+                                className={pickRow(chosen.length === 0)}
+                              >
+                                <span className="min-w-0 flex-1">
+                                  {t('fieldWork.plan.allVarietiesWhole')}
+                                </span>
+                                {chosen.length === 0 && (
+                                  <Check aria-hidden className="size-[15px]" />
+                                )}
+                              </button>
+                              {planted.map((id) => {
+                                const isOn = chosen.includes(id);
+                                const next = isOn
+                                  ? chosen.filter((item) => item !== id)
+                                  : [...chosen, id];
+                                return (
+                                  <button
+                                    key={id}
+                                    type="button"
+                                    aria-pressed={isOn}
+                                    // Several varieties: the rows field gives way to "all their rows" (P:13905).
+                                    onClick={() =>
+                                      setLine(index, {
+                                        varietyIds: next,
+                                        ...(next.length > 1 ? { rows: '' } : {}),
+                                      })
+                                    }
+                                    className={pickRow(isOn)}
+                                  >
+                                    <span className="min-w-0 flex-1">
+                                      {lookups.varietyName(id)}
+                                    </span>
+                                    {isOn && <Check aria-hidden className="size-[15px]" />}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                            <div className="flex justify-end border-t border-divider px-[7px] py-[5px]">
+                              <button
+                                type="button"
+                                onClick={() => setSortsOpen(null)}
+                                className="rounded-[8px] border border-border bg-surface px-[11px] py-[5px] text-badge font-semibold text-ink-2"
+                              >
+                                {t('common.actions.close')}
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                    <div className="mt-[7px] flex gap-[7px]">
+                      {chosen.length > 1 ? (
+                        <p className="flex-1 text-[11.5px] leading-[1.45] text-muted">
+                          {t('fieldWork.plan.multiVarietyNote')}
+                        </p>
+                      ) : (
+                        <Input
+                          {...form.register(`lines.${index}.rows`)}
+                          aria-label={t('fieldWork.plan.rows')}
+                          aria-invalid={Boolean(rowsError)}
+                          placeholder={t('fieldWork.plan.rows')}
+                          className={cn(cardControl, 'min-w-0 flex-1')}
+                        />
+                      )}
+                    </div>
+                    {rowsError && (
+                      <p role="alert" className="mt-1 text-[11.5px] font-semibold text-danger">
+                        {rowsError}
+                      </p>
+                    )}
+                    {taskType?.group === 'IRRIGATION' && (
+                      <label className="mt-[7px] flex min-h-11 cursor-pointer items-center gap-[9px] rounded-[8px] border border-info-border bg-info-wash px-[10px] py-1.5">
+                        <input
+                          type="checkbox"
+                          {...form.register(`lines.${index}.fertigation`)}
+                          className="size-[18px] flex-none accent-info"
+                        />
+                        <span className="text-compact leading-[1.4] font-semibold text-info">
+                          {t('fieldWork.plan.fertigation')}{' '}
+                          <span className="font-medium text-ink-3">
+                            {t('fieldWork.plan.fertigationHint')}
+                          </span>
+                        </span>
+                      </label>
+                    )}
+                    {taskType && taskType.unit === null && (
+                      <p className="mt-[7px] flex items-start gap-[7px] rounded-[8px] border border-view-border bg-selected px-[10px] py-2 text-[11.5px] leading-[1.45] text-view-ink">
+                        <Eye aria-hidden className="mt-px size-[13px] shrink-0 text-view" />
+                        {t('fieldWork.plan.observation')}
+                      </p>
+                    )}
+                    <Input
+                      {...form.register(`lines.${index}.planText`)}
+                      aria-label={t('fieldWork.plan.planText')}
+                      placeholder={t(
+                        taskType?.unit === null
+                          ? 'fieldWork.plan.planTextObs'
+                          : 'fieldWork.plan.planText',
+                      )}
+                      className={cn(cardControl, 'mt-[7px]')}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+            <button type="button" onClick={() => lines.append(emptyLine(''))} className={addButton}>
+              <Plus aria-hidden className="size-[14px]" />
+              {t('fieldWork.plan.addParcel')}
+            </button>
+            <div className="flex-auto" />
+            {lines.fields.length > 1 && (
+              <p className="mt-[11px] flex items-start gap-[7px] border-t border-border pt-[11px] text-[11.5px] text-brand-800">
+                <Split aria-hidden className="mt-px size-[14px] shrink-0 text-brand-600" />
+                <span>
+                  {seesMoney && shares?.[0] !== undefined
+                    ? t('fieldWork.plan.multiParcelShare', {
+                        count: lines.fields.length,
+                        share: formatMoney(shares[0]),
+                      })
+                    : t('fieldWork.plan.multiParcel', { count: lines.fields.length })}
+                </span>
+              </p>
+            )}
+          </section>
+        </div>
+
+        <p className="flex items-start gap-[7px] rounded-control border border-brand-100 bg-brand-50 px-[11px] py-[9px] text-[11.5px] text-brand-800">
+          <Info aria-hidden className="mt-px size-[14px] shrink-0 text-brand-600" />
+          <span>{t('fieldWork.plan.info')}</span>
+        </p>
+      </form>
+    </Drawer>
+  );
+}

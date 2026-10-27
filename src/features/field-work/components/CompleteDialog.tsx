@@ -1,0 +1,638 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import type { ParseKeys } from 'i18next';
+import { useMemo, useState } from 'react';
+import {
+  CircleAlert,
+  ClipboardCheck,
+  Eye,
+  Gauge,
+  TrendingDown,
+  TriangleAlert,
+  X,
+} from 'lucide-react';
+import { useFieldArray, useForm, useWatch, type Path } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
+import { errorMessageKey, isApiError } from '@/shared/api';
+import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
+import { useFieldError } from '@/shared/i18n';
+import { cn } from '@/shared/lib/cn';
+import { formatKg, formatMoney } from '@/shared/lib/format';
+import { Button, Field, Input, Modal, Select, toast } from '@/shared/ui';
+import { useCompleteMutation } from '../api/useFieldWorkMutations';
+import { useCompletePreviewQuery } from '../api/useFieldWorkQueries';
+import { formatQuantity, GRAM_PER_KG, MILLI, toScaled } from '../format';
+import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
+import { completeFormSchema, isDecimal } from '../schemas';
+import type {
+  CompleteFormValues,
+  CompletePreviewRequest,
+  CompleteRequest,
+  WorkEntry,
+} from '../types';
+
+type CompleteDialogProps = {
+  farmId: string;
+  entry: WorkEntry;
+  lookups: FieldWorkLookups;
+  /** Sahib / Menecer choose PAID or PAYABLE and the persons; Operator's wage is always PAYABLE (R-21). */
+  canSetWage: boolean;
+  onClose: () => void;
+};
+
+const sectionLabel = 'text-[11px] font-bold tracking-[0.03em]';
+const segment = (isOn: boolean, tone: 'brand' | 'amber' = 'brand') =>
+  cn(
+    'flex-1 rounded-[8px] border p-[9px] text-body font-semibold pointer-coarse:min-h-11',
+    !isOn && 'border-border bg-surface text-ink-2',
+    isOn && tone === 'brand' && 'border-brand-600 bg-brand-600 text-white',
+    isOn && tone === 'amber' && 'border-warning-accent bg-warning-accent text-white',
+  );
+const wageSegment = (isOn: boolean) =>
+  cn(
+    'flex-1 rounded-[8px] border px-[10px] py-[9px] text-center text-compact font-semibold pointer-coarse:min-h-11',
+    isOn ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-border bg-surface text-muted',
+  );
+
+// Backend `details.field` -> form field (3.06 S6:102-105).
+const SERVER_FIELDS: Record<string, { name: Path<CompleteFormValues>; message: ParseKeys }> = {
+  actual: { name: 'actual', message: 'fieldWork.complete.actualMissing' },
+  note: { name: 'note', message: 'fieldWork.complete.observationNote' },
+  harvest: { name: 'harvest', message: 'fieldWork.complete.harvestInvalid' },
+  noMaterialReason: { name: 'noMaterialReason', message: 'fieldWork.complete.noMaterialReason' },
+  belowNormReason: { name: 'belowNormReason', message: 'validation.reasonTooShort' },
+  wage: { name: 'assignedById', message: 'validation.required' },
+};
+
+/**
+ * F2 «İşi tamamla — axşam faktı» (FIELD_WORK_SPEC 3.2), iteration 1: fact, observation outcome, harvest split,
+ * no-material reason, attendees, wage step. The harvest total and the norm check come from the backend preview
+ * (AN-57); material lines and the dose check are iteration 2.
+ */
+export function CompleteDialog({
+  farmId,
+  entry,
+  lookups,
+  canSetWage,
+  onClose,
+}: CompleteDialogProps) {
+  const { t } = useTranslation();
+  const fieldError = useFieldError();
+  const complete = useCompleteMutation(farmId);
+  const taskType = lookups.taskType(entry.taskTypeId);
+  const isHarvest = taskType?.systemKey === 'HARVEST';
+  const isObservation = taskType?.unit === null;
+  const needsMaterial = taskType?.needsMaterial ?? false;
+  const hasWage = entry.crew.length > 0;
+  const planted = lookups.plantedVarieties(entry.parcelId);
+
+  const form = useForm<CompleteFormValues>({
+    resolver: zodResolver(completeFormSchema),
+    defaultValues: {
+      actual: '',
+      outcome: 'COMPLETED',
+      harvest: isHarvest ? [{ varietyId: entry.varietyIds[0] ?? '', kg: '' }] : [],
+      noMaterial: false,
+      noMaterialReason: '',
+      belowNormReason: '',
+      attendeeIds: entry.staffIds,
+      wageStatus: 'PAID',
+      isCapex: false,
+      assignedById: '',
+      paidById: '',
+      note: '',
+    },
+  });
+  const harvestRows = useFieldArray({ control: form.control, name: 'harvest' });
+  const [actual, harvest, outcome, noMaterial, wageStatus, attendeeIds] = useWatch({
+    control: form.control,
+    name: ['actual', 'harvest', 'outcome', 'noMaterial', 'wageStatus', 'attendeeIds'],
+  });
+  const errors = form.formState.errors;
+  const harvestError = errors.harvest?.root?.message ?? errors.harvest?.message;
+
+  // What the backend needs to answer the harvest total and the norm check while the user types.
+  const validHarvest = harvest
+    .filter((row) => row.varietyId && isDecimal(row.kg) && toScaled(row.kg, GRAM_PER_KG) > 0)
+    .map((row) => ({ varietyId: row.varietyId, quantityGram: toScaled(row.kg, GRAM_PER_KG) }));
+  const previewBody: CompletePreviewRequest | null = isObservation
+    ? null
+    : isHarvest
+      ? validHarvest.length
+        ? { farmId, harvest: validHarvest }
+        : null
+      : isDecimal(actual)
+        ? { farmId, actualMilli: toScaled(actual, MILLI) }
+        : null;
+  // Debounce the serialised body: a fresh object every render would restart the timer forever.
+  const debouncedJson = useDebouncedValue(JSON.stringify(previewBody), 300);
+  const preview = useCompletePreviewQuery(
+    entry.id,
+    useMemo(() => JSON.parse(debouncedJson) as CompletePreviewRequest | null, [debouncedJson]),
+  );
+  const shown = previewBody ? preview.data : undefined;
+  const norm = shown?.norm ?? null;
+  // The backend may answer R-27 before the preview did (fast submit, failed preview): then ask for the reason anyway.
+  const [isNormGated, setNormGated] = useState(false);
+  const needsNormReason = Boolean(norm?.belowNorm) || isNormGated;
+  const unit = taskType?.unit ?? null;
+
+  const isShown = (name: Path<CompleteFormValues>) =>
+    ({
+      actual: !isObservation && !isHarvest,
+      harvest: isHarvest,
+      noMaterialReason: needsMaterial,
+      belowNormReason: true,
+      assignedById: hasWage && canSetWage,
+    })[name as string] ?? true;
+
+  const submit = form.handleSubmit((values) => {
+    // Gates the prototype checks before submit (P:16855); the backend repeats each one (422).
+    const issues: [Path<CompleteFormValues>, string][] = [];
+    if (!isObservation && !isHarvest && values.actual === '') {
+      issues.push(['actual', t('fieldWork.complete.actualMissing')]);
+    }
+    if (isObservation && !values.note.trim()) {
+      issues.push(['note', t('fieldWork.complete.observationNote')]);
+    }
+    if (
+      isHarvest &&
+      (values.harvest.length === 0 ||
+        values.harvest.some(
+          (row) => !row.varietyId || !isDecimal(row.kg) || toScaled(row.kg, GRAM_PER_KG) <= 0,
+        ))
+    ) {
+      issues.push(['harvest', t('fieldWork.complete.harvestInvalid')]);
+    }
+    if (needsMaterial && (!values.noMaterial || values.noMaterialReason.trim().length < 3)) {
+      issues.push(['noMaterialReason', t('fieldWork.complete.noMaterialReason')]);
+    }
+    if (needsNormReason && values.belowNormReason.trim().length < 3) {
+      issues.push(['belowNormReason', t('validation.reasonTooShort')]);
+    }
+    if (hasWage && canSetWage) {
+      if (!values.assignedById) issues.push(['assignedById', t('validation.required')]);
+      if (values.wageStatus === 'PAID' && !values.paidById) {
+        issues.push(['paidById', t('validation.required')]);
+      }
+    }
+    if (issues.length) {
+      for (const [name, message] of issues) form.setError(name, { message });
+      return;
+    }
+
+    const body: Omit<CompleteRequest, 'farmId'> = {
+      attendeeIds: values.attendeeIds,
+      ...(values.note.trim() ? { note: values.note.trim() } : {}),
+      ...(isObservation ? { outcome: values.outcome } : {}),
+      ...(isHarvest ? { harvest: validHarvest } : {}),
+      ...(!isObservation && !isHarvest ? { actualMilli: toScaled(values.actual, MILLI) } : {}),
+      ...(needsMaterial ? { noMaterialReason: values.noMaterialReason.trim() } : {}),
+      ...(needsNormReason ? { belowNormReason: values.belowNormReason.trim() } : {}),
+      ...(hasWage && canSetWage
+        ? {
+            wageStatus: values.wageStatus,
+            isCapex: values.isCapex,
+            assignedById: values.assignedById,
+            ...(values.wageStatus === 'PAID' ? { paidById: values.paidById } : {}),
+          }
+        : {}),
+    };
+    complete.mutate(
+      { entry, body },
+      {
+        onSuccess: () => {
+          toast.success(t('fieldWork.complete.done'));
+          onClose();
+        },
+        onError: (error) => {
+          if (isApiError(error) && error.code === 'VALIDATION') {
+            const target = error.field ? SERVER_FIELDS[error.field] : undefined;
+            if (target?.name === 'belowNormReason') setNormGated(true);
+            // Only a field on screen can carry the message; otherwise it goes to a toast.
+            if (target && isShown(target.name)) {
+              form.setError(target.name, { message: t(target.message) });
+              return;
+            }
+            if (target) {
+              toast.error(t(target.message));
+              return;
+            }
+          }
+          if (isApiError(error) && error.code === 'OVERDRAFT') {
+            form.setError('paidById', { message: t('fieldWork.complete.overdraft') });
+            return;
+          }
+          toast.error(t(errorMessageKey(error)));
+          // 409 STALE_UPDATE: the line is no longer pending; the journal has been refreshed.
+          if (isApiError(error) && error.status === 409) onClose();
+        },
+      },
+    );
+  });
+
+  const meta = [
+    entry.docNo,
+    taskType?.name ?? '—',
+    lookups.parcelName(entry.parcelId, entry.parcelNo),
+    lookups.crewText(entry),
+  ].join(' · ');
+  const personOptions = lookups.people.map((person) => (
+    <option key={person.id} value={person.id}>
+      {person.isMe ? t('fieldWork.me', { name: person.name }) : person.name}
+    </option>
+  ));
+
+  return (
+    <Modal
+      open
+      onOpenChange={(open) => !open && onClose()}
+      width="narrow"
+      variant="confirm"
+      title={t('fieldWork.complete.title')}
+      description={meta}
+      icon={
+        <span className="flex size-[34px] shrink-0 items-center justify-center rounded-control bg-brand-50">
+          <ClipboardCheck aria-hidden className="size-[18px] text-brand-600" />
+        </span>
+      }
+      footer={
+        <>
+          <Button variant="secondary" size="lg" onClick={onClose}>
+            {t('common.actions.close')}
+          </Button>
+          <Button
+            type="submit"
+            form="work-complete"
+            size="lg"
+            disabled={complete.isPending}
+            aria-busy={complete.isPending}
+          >
+            {t('fieldWork.complete.submit')}
+          </Button>
+        </>
+      }
+    >
+      <form
+        id="work-complete"
+        onSubmit={(event) => void submit(event)}
+        noValidate
+        className="flex flex-col gap-[14px]"
+      >
+        <div className="flex items-center justify-between gap-3 rounded-[10px] border border-divider bg-canvas px-[13px] py-[11px]">
+          <span className="text-label text-muted">{t('fieldWork.complete.plan')}</span>
+          <span className="text-body font-semibold text-ink-2">{entry.planText || '—'}</span>
+        </div>
+
+        {isHarvest && (
+          <div className="rounded-[10px] border border-brand-100 bg-brand-50 px-[13px] py-3">
+            <p className={cn(sectionLabel, 'mb-1 text-brand-800')}>
+              {t('fieldWork.complete.harvestTitle')} <span className="text-danger">*</span>
+            </p>
+            <p className="mb-[9px] text-[11px] leading-normal text-harvest-ink">
+              {t('fieldWork.complete.harvestNote')}
+            </p>
+            {harvestRows.fields.map((row, index) => (
+              <div key={row.id} className="mb-[7px] flex items-center gap-2">
+                <Select
+                  {...form.register(`harvest.${index}.varietyId`)}
+                  aria-label={t('fieldWork.complete.variety')}
+                  className="min-w-0 flex-1 rounded-[8px] px-[9px] py-2 text-compact"
+                >
+                  <option value="">{t('fieldWork.complete.variety')}</option>
+                  {planted.map((id) => (
+                    <option key={id} value={id}>
+                      {lookups.varietyName(id)}
+                    </option>
+                  ))}
+                </Select>
+                <Input
+                  {...form.register(`harvest.${index}.kg`)}
+                  inputMode="decimal"
+                  aria-invalid={Boolean(errors.harvest?.[index]?.kg)}
+                  aria-label={t('fieldWork.complete.kg')}
+                  placeholder={t('fieldWork.complete.kg')}
+                  className="min-h-0 w-[92px] flex-none rounded-[8px] px-[9px] py-2 text-right text-compact tnum"
+                />
+                {harvestRows.fields.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => harvestRows.remove(index)}
+                    aria-label={t('fieldWork.complete.removeVariety')}
+                    className="flex size-8 flex-none items-center justify-center rounded-chip text-muted hover:brightness-[0.955]"
+                  >
+                    <X aria-hidden className="size-[15px]" />
+                  </button>
+                )}
+              </div>
+            ))}
+            <div className="flex items-center justify-between gap-[9px]">
+              <button
+                type="button"
+                onClick={() => harvestRows.append({ varietyId: '', kg: '' })}
+                className="rounded-[8px] border border-dashed border-brand-300 bg-surface px-3 py-[7px] text-badge font-semibold text-brand-700"
+              >
+                {t('fieldWork.complete.addVariety')}
+              </button>
+              <span className="text-body font-bold text-brand-700 tnum">
+                {t('fieldWork.complete.harvestTotal', {
+                  total: shown?.harvestGram != null ? formatKg(shown.harvestGram) : '—',
+                })}
+              </span>
+            </div>
+            {harvestError && (
+              <p
+                role="alert"
+                className="mt-[7px] flex items-center gap-1.5 text-[11px] font-semibold text-danger"
+              >
+                <CircleAlert aria-hidden className="size-3" />
+                {harvestError}
+              </p>
+            )}
+          </div>
+        )}
+
+        {!isObservation && !isHarvest && (
+          <Field
+            label={t('fieldWork.complete.actual')}
+            size="compact"
+            error={fieldError(errors.actual)}
+          >
+            {(control) => (
+              <div className="flex min-h-11 overflow-hidden rounded-control border border-border bg-surface has-[input:focus-visible]:border-brand-400 has-aria-invalid:border-danger-input">
+                <input
+                  {...control}
+                  {...form.register('actual')}
+                  inputMode="decimal"
+                  placeholder={t('fieldWork.complete.actualPlaceholder')}
+                  className="min-w-0 flex-1 px-3 py-[11px] text-input text-ink outline-none tnum"
+                />
+                <span className="flex flex-none items-center border-l border-divider bg-canvas px-[11px] text-compact font-semibold text-muted">
+                  {unit}
+                </span>
+              </div>
+            )}
+          </Field>
+        )}
+
+        {isObservation && (
+          <div>
+            <p className="mb-1.5 text-label font-semibold text-ink-2">
+              {t('fieldWork.complete.observationTitle')}
+            </p>
+            <div
+              className="flex gap-2"
+              role="group"
+              aria-label={t('fieldWork.complete.observationTitle')}
+            >
+              <button
+                type="button"
+                aria-pressed={outcome === 'COMPLETED'}
+                onClick={() => form.setValue('outcome', 'COMPLETED')}
+                className={segment(outcome === 'COMPLETED')}
+              >
+                {t('fieldWork.outcome.COMPLETED')}
+              </button>
+              <button
+                type="button"
+                aria-pressed={outcome === 'PARTIAL'}
+                onClick={() => form.setValue('outcome', 'PARTIAL')}
+                className={segment(outcome === 'PARTIAL', 'amber')}
+              >
+                {t('fieldWork.outcome.PARTIAL')}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {norm && !norm.belowNorm && (
+          <p className="-mt-1.5 flex items-center gap-1.5 text-[11px] text-brand-700 tnum">
+            <Gauge aria-hidden className="size-3 shrink-0" />
+            {t('fieldWork.complete.normOk', {
+              value: formatQuantity(norm.actualPerHeadMilli, unit),
+              median: formatQuantity(norm.medianMilli, unit),
+            })}
+          </p>
+        )}
+        {needsNormReason && (
+          <div className="-mt-1.5 rounded-control border border-warning-border bg-warning-tint px-3 py-[10px]">
+            <p className="flex items-start gap-[7px] text-[11.5px] leading-normal font-semibold text-warning-strong tnum">
+              <TrendingDown aria-hidden className="mt-px size-[14px] shrink-0 text-warning" />
+              {norm?.belowNorm
+                ? t('fieldWork.complete.normBelow', {
+                    value: formatQuantity(norm.actualPerHeadMilli, unit),
+                    median: formatQuantity(norm.medianMilli, unit),
+                  })
+                : t('fieldWork.complete.normBelowServer')}
+            </p>
+            <Input
+              {...form.register('belowNormReason')}
+              aria-label={t('fieldWork.complete.normReason')}
+              aria-invalid={Boolean(errors.belowNormReason)}
+              placeholder={t('fieldWork.complete.normReason')}
+              className="mt-2 min-h-0 rounded-[8px] border-warning-border px-[10px] py-2 text-label"
+            />
+            {errors.belowNormReason && (
+              <p role="alert" className="mt-1.5 text-label text-danger-strong">
+                {fieldError(errors.belowNormReason)}
+              </p>
+            )}
+          </div>
+        )}
+
+        {needsMaterial && (
+          <div className="rounded-[10px] border border-divider bg-canvas px-[13px] py-[11px]">
+            <p className={cn(sectionLabel, 'mb-2 text-subtle')}>
+              {t('fieldWork.complete.materialsTitle')}
+            </p>
+            <div className="rounded-control border border-caution-border bg-caution-tint px-3 py-[10px]">
+              <p className="flex items-start gap-[7px] text-[11.5px] leading-normal text-caution-ink">
+                <TriangleAlert aria-hidden className="mt-px size-[14px] shrink-0 text-caution" />
+                {t('fieldWork.complete.materialGate', { task: taskType?.name ?? '' })}
+              </p>
+              <label className="mt-2 flex cursor-pointer items-center gap-[7px] text-label font-semibold text-caution-ink">
+                <input
+                  type="checkbox"
+                  {...form.register('noMaterial')}
+                  className="accent-caution"
+                />
+                {t('fieldWork.complete.noMaterial')}
+              </label>
+              {noMaterial && (
+                <Input
+                  {...form.register('noMaterialReason')}
+                  aria-label={t('fieldWork.complete.noMaterialPlaceholder')}
+                  aria-invalid={Boolean(errors.noMaterialReason)}
+                  placeholder={t('fieldWork.complete.noMaterialPlaceholder')}
+                  className="mt-[7px] min-h-0 rounded-[8px] border-caution-border px-[10px] py-2 text-label"
+                />
+              )}
+              {errors.noMaterialReason && (
+                <p role="alert" className="mt-1.5 text-label text-danger-strong">
+                  {fieldError(errors.noMaterialReason)}
+                </p>
+              )}
+            </div>
+            <p className="mt-2 text-[11px] text-subtle">{t('fieldWork.complete.materialsSoon')}</p>
+          </div>
+        )}
+
+        {hasWage && (
+          <div className="rounded-[10px] border border-divider bg-canvas px-[13px] py-3">
+            <div className="mb-[9px] flex items-center justify-between">
+              <span className={cn(sectionLabel, 'text-subtle')}>
+                {t('fieldWork.complete.wageTitle')}
+              </span>
+              {entry.wageShare !== null && (
+                <span className="text-input font-bold text-brand-700 tnum">
+                  {formatMoney(entry.wageShare)}
+                </span>
+              )}
+            </div>
+            {canSetWage ? (
+              <>
+                <div className="mb-[9px] flex gap-2">
+                  <button
+                    type="button"
+                    aria-pressed={wageStatus === 'PAID'}
+                    onClick={() => form.setValue('wageStatus', 'PAID')}
+                    className={wageSegment(wageStatus === 'PAID')}
+                  >
+                    {t('fieldWork.complete.paid')}
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={wageStatus === 'PAYABLE'}
+                    onClick={() => form.setValue('wageStatus', 'PAYABLE')}
+                    className={wageSegment(wageStatus === 'PAYABLE')}
+                  >
+                    {t('fieldWork.complete.payable')}
+                  </button>
+                </div>
+                <div className="mb-[9px] grid grid-cols-2 gap-[9px]">
+                  <Field
+                    label={t('fieldWork.complete.assignedBy')}
+                    size="compact"
+                    required
+                    error={fieldError(errors.assignedById)}
+                  >
+                    {(control) => (
+                      <Select
+                        {...control}
+                        {...form.register('assignedById')}
+                        className="text-compact"
+                      >
+                        <option value="">{t('fieldWork.complete.pickPerson')}</option>
+                        {personOptions}
+                      </Select>
+                    )}
+                  </Field>
+                  {wageStatus === 'PAID' && (
+                    <Field
+                      label={t('fieldWork.complete.paidBy')}
+                      size="compact"
+                      required
+                      error={fieldError(errors.paidById)}
+                    >
+                      {(control) => (
+                        <Select
+                          {...control}
+                          {...form.register('paidById')}
+                          className="text-compact"
+                        >
+                          <option value="">{t('fieldWork.complete.pickPerson')}</option>
+                          {personOptions}
+                        </Select>
+                      )}
+                    </Field>
+                  )}
+                </div>
+                <label className="flex cursor-pointer items-start gap-2">
+                  <input
+                    type="checkbox"
+                    {...form.register('isCapex')}
+                    className="mt-0.5 accent-brand-600"
+                  />
+                  <span className="text-[11.5px] leading-normal text-ink-3">
+                    <b>{t('fieldWork.complete.capexTitle')}</b> {t('fieldWork.complete.capexText')}
+                  </span>
+                </label>
+              </>
+            ) : (
+              <p className="rounded-[8px] border border-border bg-canvas px-[11px] py-2 text-[11.5px] leading-normal text-ink-3">
+                {t('fieldWork.complete.operatorWage')}
+              </p>
+            )}
+            <p className="mt-2 text-[11px] text-subtle">{t('fieldWork.complete.wageNote')}</p>
+          </div>
+        )}
+
+        {lookups.employees.length > 0 && (
+          <div>
+            <p className="mb-1.5 text-label font-semibold text-ink-2">
+              {t('fieldWork.complete.attendees')}{' '}
+              <span className="font-medium text-subtle">
+                {t('fieldWork.complete.attendeesHint', { count: attendeeIds.length })}
+              </span>
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {lookups.employees.map((person) => {
+                const isOn = attendeeIds.includes(person.id);
+                return (
+                  <button
+                    key={person.id}
+                    type="button"
+                    aria-pressed={isOn}
+                    onClick={() =>
+                      form.setValue(
+                        'attendeeIds',
+                        isOn
+                          ? attendeeIds.filter((id) => id !== person.id)
+                          : [...attendeeIds, person.id],
+                      )
+                    }
+                    className={cn(
+                      'rounded-full border px-3 py-[7px] text-label font-semibold pointer-coarse:min-h-11',
+                      isOn
+                        ? 'border-brand-600 bg-brand-50 text-brand-700'
+                        : 'border-border bg-surface text-ink-3',
+                    )}
+                  >
+                    {person.name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        <Field
+          label={t('fieldWork.complete.note')}
+          labelHint={t(
+            isObservation ? 'fieldWork.complete.noteRequired' : 'fieldWork.complete.noteOptional',
+          )}
+          size="compact"
+          error={fieldError(errors.note)}
+        >
+          {(control) => (
+            <Input
+              {...control}
+              {...form.register('note')}
+              placeholder={t(
+                isObservation
+                  ? 'fieldWork.complete.notePlaceholderObs'
+                  : 'fieldWork.complete.notePlaceholder',
+              )}
+            />
+          )}
+        </Field>
+        {isObservation && (
+          <p className="-mt-2 flex items-start gap-[7px] rounded-[8px] border border-view-border bg-selected px-[10px] py-2 text-[11.5px] leading-normal text-view-ink">
+            <Eye aria-hidden className="mt-px size-[13px] shrink-0 text-view" />
+            {t('fieldWork.observationNote')}
+          </p>
+        )}
+        <p className="-mt-1 text-[11px] text-subtle">{t('fieldWork.complete.factNote')}</p>
+      </form>
+    </Modal>
+  );
+}

@@ -51,6 +51,8 @@ export const crewLineSchema = z.object({
   gender: genderSchema.nullable(),
   /** Qepik per day; null when masked. */
   rate: z.number().int().nullable(),
+  /** Headcount × rate of this line, qepik; null when masked (prototype line total P:5205, AN-58). */
+  total: z.number().int().nullable(),
 });
 
 /**
@@ -104,6 +106,8 @@ export const planPreviewSchema = z.object({
   wageTotal: z.number().int().nullable(),
   /** Per parcel line, in request order (largest remainder, S6:73). */
   shares: z.array(z.number().int()).nullable(),
+  /** Per daily worker line, in request order: headcount × rate (P:5205, AN-58). */
+  lineTotals: z.array(z.number().int()).nullable(),
 });
 
 /** POST /v1/work-entries/{id}/complete-preview (AN-57): harvest total and the norm check before submit. */
@@ -121,7 +125,8 @@ export const completePreviewSchema = z.object({
 
 // ---- Forms: input shape only. Wages, shares, norms and totals are the backend's. ----
 
-const isDecimal = (value: string) => /^\d+([.,]\d+)?$/.test(value);
+/** «2», «2,5», «2.5»: a typed decimal (surrounding spaces ignored). */
+export const isDecimal = (value: string) => /^\d+([.,]\d+)?$/.test(value.trim());
 
 /** «5» or «1-10»: one row range on a parcel line (prototype P:5232). */
 export const ROW_RANGE = /^(\d+)(?:\s*[-–]\s*(\d+))?$/;

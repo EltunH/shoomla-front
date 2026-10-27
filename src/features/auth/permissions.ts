@@ -17,7 +17,8 @@ const MATRIX: Record<Role, readonly AccessLevel[]> = {
   OWNER: [F, F, F, F, F, F, F, F, F, F, F, F],
   MANAGER: [F, F, F, F, F, F, F, F, F, F, F, F],
   ACCOUNTANT: [V, V, N, N, V, F, N, N, V, V, V, V],
-  AGRONOMIST: [N, V, N, V, N, N, F, V, N, N, V, N],
+  // fieldWork N: backend gives the Aqronom no field-work read (D26⑥); owner question Q21 default.
+  AGRONOMIST: [N, V, N, N, N, N, F, V, N, N, V, N],
   OPERATOR: [N, N, N, F, F, N, N, F, N, N, N, N],
   VIEWER: [V, V, V, V, V, V, V, V, V, V, V, V],
 };

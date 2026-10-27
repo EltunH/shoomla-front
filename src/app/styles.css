@@ -64,6 +64,17 @@
   --color-info-accent: #0ea5e9;
   /* Selected list row (plantings Kvartallar, P:16467). */
   --color-selected: #eff6ff;
+  /* Field work: eye button / observation note (P:1366, P:5251), pending row (P:10903), row sub-line (P:1358). */
+  --color-view: #2563eb;
+  --color-view-border: #bfdbfe;
+  --color-view-ink: #1e40af;
+  --color-pending-row: #fefce8;
+  --color-variety: #7c3aed;
+  /* Complete modal: material gate icon (P:4707), harvest split note (P:4612). */
+  --color-caution: #ea580c;
+  --color-harvest-ink: #4d7c0f;
+  /* Fertigation checkbox background (P:5247). */
+  --color-info-wash: #f8fdff;
 
   --color-progress: #1d4ed8;
   --color-progress-soft: #dbeafe;

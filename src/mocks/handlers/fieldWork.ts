@@ -87,7 +87,7 @@ const masked = (entry: WorkEntry, request: Request): WorkEntry =>
         ...entry,
         wageTotal: null,
         wageShare: null,
-        crew: entry.crew.map((line) => ({ ...line, rate: null })),
+        crew: entry.crew.map((line) => ({ ...line, rate: null, total: null })),
       };
 
 const taskOf = (id: string, farmId: string) =>
@@ -101,13 +101,13 @@ const nameOf = (id: string) =>
   USERS.find((item) => item.id === id)?.name ??
   null;
 
-/** Day wage and the per-line shares, as the backend computes them (PF F-c, F-d). */
+/** Day wage, per worker line totals and the per-parcel shares, as the backend computes them (PF F-c, F-d). */
 function wageOf(body: z.infer<typeof planBody>) {
-  const total = body.workers.reduce(
-    (sum, line) => sum + line.headcount * crewRate({ ...line, rate: line.rate ?? null }),
-    0,
+  const lineTotals = body.workers.map(
+    (line) => line.headcount * crewRate({ ...line, rate: line.rate ?? null }),
   );
-  return { total, shares: splitEvenly(total, body.entries.length) };
+  const total = lineTotals.reduce((sum, value) => sum + value, 0);
+  return { total, lineTotals, shares: splitEvenly(total, body.entries.length) };
 }
 
 /** Plan rules (S6:96-99, PF F-e); returns an error response or null. */
@@ -281,7 +281,7 @@ export const fieldWorkHandlers = [
     if (denied) return denied;
     const body = planBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
-    const { total, shares } = wageOf(body.data);
+    const { total, lineTotals, shares } = wageOf(body.data);
     const money = seesMoney(request);
     return ok({
       headcount:
@@ -289,6 +289,7 @@ export const fieldWorkHandlers = [
         body.data.staffIds.length,
       wageTotal: money ? total : null,
       shares: money ? shares : null,
+      lineTotals: money ? lineTotals : null,
     });
   }),
 
@@ -307,7 +308,7 @@ export const fieldWorkHandlers = [
       );
     const violation = planViolation(body.data, roleOf(request));
     if (violation) return violation;
-    const { total, shares } = wageOf(body.data);
+    const { total, lineTotals, shares } = wageOf(body.data);
     const planId = `wp-${crypto.randomUUID()}`;
     const now = new Date().toISOString();
     const hasDaily = body.data.workers.length > 0;
@@ -329,11 +330,12 @@ export const fieldWorkHandlers = [
         responsibleId: body.data.responsibleId,
         responsibleName: nameOf(body.data.responsibleId),
         status: 'PENDING',
-        crew: body.data.workers.map((worker) => ({
+        crew: body.data.workers.map((worker, workerIndex) => ({
           categoryId: worker.categoryId,
           headcount: worker.headcount,
           gender: worker.gender,
           rate: crewRate({ ...worker, rate: worker.rate ?? null }),
+          total: lineTotals[workerIndex] ?? 0,
         })),
         staffIds: body.data.staffIds,
         planLineCount: body.data.entries.length,

@@ -1,0 +1,66 @@
+import { formatRowRanges } from '@/features/plantings';
+import { formatNumber } from '@/shared/lib/format';
+import { ROW_RANGE } from './schemas';
+import type { WorkEntry, WorkStatus } from './types';
+
+// Display and input conversion only: every quantity, wage and share arrives computed from the backend.
+
+export { todayIso } from '@/features/plantings';
+
+/** API integer scales: quantity unit × 1000, money in qepik, harvest in gram. */
+export const MILLI = 1000;
+export const QEPIK_PER_MANAT = 100;
+export const GRAM_PER_KG = 1000;
+
+/**
+ * The same day one month earlier: default start of the journal range. Same `setMonth` as the prototype `_monthAgo`
+ * (P:10842), including its month-end overflow (31.03 -> 03.03), to keep the default range identical.
+ */
+export function monthAgoIso(iso: string): string {
+  const date = new Date(`${iso}T00:00:00`);
+  date.setMonth(date.getMonth() - 1);
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${String(date.getFullYear())}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+/** Whole days from an earlier ISO date to today, for the retro-date chip (prototype `_retroStrOf`, P:7651). */
+export function daysBefore(iso: string, today: string): number {
+  return Math.round(
+    (new Date(`${today}T00:00:00`).getTime() - new Date(`${iso}T00:00:00`).getTime()) / 864e5,
+  );
+}
+
+/** A measured quantity (unit × 1000) with its task unit, e.g. 5000 + «cərgə» -> «5 cərgə». */
+export function formatQuantity(milli: number, unit: string | null): string {
+  const value = formatNumber(milli / MILLI);
+  return unit ? `${value} ${unit}` : value;
+}
+
+/** A crew line's day rate (qepik) as manat without the sign, e.g. 2500 -> «25». */
+export function formatRate(qepik: number): string {
+  return formatNumber(qepik / QEPIK_PER_MANAT);
+}
+
+/** «1–10, 15»: the row ranges of a line. */
+export const formatRows = (rowRanges: WorkEntry['rowRanges']) => formatRowRanges(rowRanges ?? []);
+
+/** Typed decimal («2,5») to the API's integer scale: manat -> qepik (100), quantity -> milli (1000), kq -> gram. */
+export function toScaled(value: string, scale: number): number {
+  return Math.round(Number(value.trim().replace(',', '.')) * scale);
+}
+
+/** «5» or «1-10» -> one row range; '' -> null (the whole parcel). */
+export function toRowRanges(value: string): { fromRow: number; toRow: number }[] | null {
+  const match = ROW_RANGE.exec(value.trim());
+  if (!match) return null;
+  const fromRow = Number(match[1]);
+  return [{ fromRow, toRow: match[2] ? Number(match[2]) : fromRow }];
+}
+
+/** Status pill tone (prototype statusBadge P:8229: tamamlandı green, ləğv red, the rest «gözləmə» orange). */
+export const STATUS_TONE: Record<WorkStatus, 'success' | 'danger' | 'pending'> = {
+  PENDING: 'pending',
+  COMPLETED: 'success',
+  PARTIAL: 'pending',
+  CANCELLED: 'danger',
+};

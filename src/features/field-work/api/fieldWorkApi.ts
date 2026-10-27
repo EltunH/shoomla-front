@@ -55,6 +55,7 @@ export const fieldWorkKeys = {
   farm: (farmId: string) => [...fieldWorkKeys.all, farmId] as const,
   journal: (farmId: string, filters: JournalFilters) =>
     [...fieldWorkKeys.farm(farmId), 'journal', filters] as const,
+  total: (farmId: string) => [...fieldWorkKeys.farm(farmId), 'total'] as const,
   entry: (farmId: string, entryId: string) =>
     [...fieldWorkKeys.farm(farmId), 'entry', entryId] as const,
   catalogue: (farmId: string, name: 'task-types' | 'worker-categories' | 'employees') =>
@@ -62,6 +63,14 @@ export const fieldWorkKeys = {
 };
 
 export const fieldWorkApi = {
+  /** All lines of the farm (meta.total of a one-row page): the «N / M qeyd» counter (P:10861). */
+  total: async (farmId: string, signal?: AbortSignal) =>
+    (
+      await apiPage('/work-entries', workEntrySchema, {
+        query: { farmId, page: 1, limit: 1 },
+        ...signalOption(signal),
+      })
+    ).meta.total,
   journal: (farmId: string, filters: JournalFilters, signal?: AbortSignal) =>
     allPages('/work-entries', workEntrySchema, journalQuery(farmId, filters), signal),
   entry: (farmId: string, entryId: string, signal?: AbortSignal) =>

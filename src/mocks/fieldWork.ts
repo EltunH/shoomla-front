@@ -115,6 +115,7 @@ function entry(seed: EntrySeed): WorkEntry {
     headcount,
     gender,
     rate: null,
+    total: null,
   }));
   const wageTotal = crew.reduce((sum, line) => sum + line.headcount * crewRate(line), 0);
   const lines = seed.lines ?? 1;
@@ -135,7 +136,11 @@ function entry(seed: EntrySeed): WorkEntry {
     responsibleId: farmId === 'f1' ? 'emp-f1-1' : 'emp-f2-1',
     responsibleName: farmId === 'f1' ? 'Elşən Quliyev' : 'Vasif Məmmədov',
     status: seed.status,
-    crew: crew.map((line) => ({ ...line, rate: crewRate(line) })),
+    crew: crew.map((line) => ({
+      ...line,
+      rate: crewRate(line),
+      total: line.headcount * crewRate(line),
+    })),
     staffIds: seed.staffIds ?? [],
     planLineCount: lines,
     wageTotal: crew.length ? wageTotal : null,

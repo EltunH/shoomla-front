@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import { useSessionStore } from '@/features/auth';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
@@ -9,6 +9,9 @@ import { initI18n } from '@/shared/i18n';
 import { server } from './server';
 
 initI18n('az');
+// The first visit of a lazy route compiles its chunk; with every test file running in parallel that can pass the
+// default 1 s of findBy*, so async queries wait up to 3 s.
+configure({ asyncUtilTimeout: 3000 });
 
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => {

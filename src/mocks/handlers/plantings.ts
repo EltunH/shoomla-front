@@ -26,6 +26,11 @@ const ALL_ROLES: readonly Role[] = [
 ];
 const READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'VIEWER'];
 const WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
+/**
+ * The plantings list is also the field-work forms' reference read (planted varieties per parcel) for the Operator:
+ * 3.03:54 says those forms need it, the Operator cell is still open (3.03:130, docs/API_NEEDS.md AN-59).
+ */
+const LIST_READERS: readonly Role[] = [...READERS, 'OPERATOR'];
 /** Season close / reopen / dates: Sahib only (PM:233). */
 const SEASON_ADMINS: readonly Role[] = ['OWNER'];
 
@@ -181,7 +186,7 @@ function closeWarnings(seasonId: string, farmId: string, productId: string) {
 
 export const plantingsHandlers = [
   http.get(`${v1}/plantings`, ({ request }) => {
-    const denied = guard(request, READERS);
+    const denied = guard(request, LIST_READERS);
     if (denied) return denied;
     const farmId = farmIdOf(request);
     if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');

@@ -11,6 +11,13 @@ export function useJournalQuery(farmId: string, filters: JournalFilters) {
   });
 }
 
+export function useJournalTotalQuery(farmId: string) {
+  return useQuery({
+    queryKey: fieldWorkKeys.total(farmId),
+    queryFn: ({ signal }) => fieldWorkApi.total(farmId, signal),
+  });
+}
+
 export function useEntryQuery(farmId: string, entryId: string) {
   return useQuery({
     queryKey: fieldWorkKeys.entry(farmId, entryId),

@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import { CalendarRange } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -29,7 +30,8 @@ type SeasonsPanelProps = {
   canManage: boolean;
 };
 
-const rangeOf = (season: Season, t: ReturnType<typeof useTranslation>['t']) =>
+// TFunction, not ReturnType<typeof useTranslation>['t']: the latter is too deep for tsc with the full key set.
+const rangeOf = (season: Season, t: TFunction) =>
   season.endOn
     ? t('plantings.season.rangeClosed', {
         start: formatDate(season.startOn),
