@@ -62,6 +62,8 @@
   --color-info-border: #bae6fd;
   --color-info-soft: #e0f2fe;
   --color-info-accent: #0ea5e9;
+  /* Selected list row (plantings Kvartallar, P:16467). */
+  --color-selected: #eff6ff;
 
   --color-progress: #1d4ed8;
   --color-progress-soft: #dbeafe;

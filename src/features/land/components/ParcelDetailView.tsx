@@ -1,11 +1,11 @@
 import { Pencil, Sprout, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useNavigate } from 'react-router';
 import { useCurrentUser } from '@/features/auth';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { MODULE_PATHS } from '@/shared/config/routes';
-import { Badge, Button, Callout, Card, ComingSoon, ErrorState, ListSkeleton } from '@/shared/ui';
+import { Badge, Button, Callout, Card, ErrorState, ListSkeleton } from '@/shared/ui';
 import { useParcelQuery, useParcelTenureQuery } from '../api/useLandQueries';
 import { useParcelLabel } from '../hooks/useParcelLabel';
 import { useProductName } from '../hooks/useProductName';
@@ -63,9 +63,23 @@ function Breadcrumb({
   );
 }
 
-type ParcelDetailProps = { parcel: Parcel; farmName: string; canWrite: boolean };
+/**
+ * Plantings hooks into the land detail, supplied by the page layer so land does not depend on plantings:
+ * «Əkmə qeyd et» (P:10592) and the «Sortlar» attribute (PLANTINGS_SPEC section 6).
+ */
+export type ParcelPlantingSlots = {
+  onAddPlanting?: ((parcelId: string) => void) | undefined;
+  varieties?: ((parcel: Parcel) => ReactNode) | undefined;
+};
 
-function ParcelDetail({ parcel, farmName, canWrite }: ParcelDetailProps) {
+type ParcelDetailProps = {
+  parcel: Parcel;
+  farmName: string;
+  canWrite: boolean;
+  plantings: ParcelPlantingSlots;
+};
+
+function ParcelDetail({ parcel, farmName, canWrite, plantings }: ParcelDetailProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const label = useParcelLabel()(parcel);
@@ -88,18 +102,17 @@ function ParcelDetail({ parcel, farmName, canWrite }: ParcelDetailProps) {
             </h2>
             {canWrite && !isArchived && (
               <div className="ml-auto flex flex-wrap gap-2">
-                {/* Plantings module is not built yet (AN-19); visible, disabled (owner answer Q17). */}
-                <ComingSoon>
+                {plantings.onAddPlanting && (
                   <Button
                     variant="secondary"
                     size="sm"
-                    disabled
-                    className={`${ACTION} border-brand-200 bg-brand-50`}
+                    className={`${ACTION} border-brand-200 bg-brand-50 text-brand-700 hover:bg-brand-100`}
+                    onClick={() => plantings.onAddPlanting?.(parcel.id)}
                   >
                     <Sprout aria-hidden className="size-[13px]" />
                     {t('land.detail.addPlanting')}
                   </Button>
-                </ComingSoon>
+                )}
                 <Button
                   variant="secondary"
                   size="sm"
@@ -126,7 +139,11 @@ function ParcelDetail({ parcel, farmName, canWrite }: ParcelDetailProps) {
           {tenure.isError && (
             <ErrorState error={tenure.error} onRetry={() => void tenure.refetch()} />
           )}
-          <ParcelAttributes parcel={parcel} tenure={tenure.data} />
+          <ParcelAttributes
+            parcel={parcel}
+            tenure={tenure.data}
+            varieties={plantings.varieties?.(parcel)}
+          />
           <ParcelHistory parcel={parcel} />
         </Card>
         <ParcelRowGroups parcel={parcel} />
@@ -153,17 +170,36 @@ function ParcelDetail({ parcel, farmName, canWrite }: ParcelDetailProps) {
   );
 }
 
-type LoaderProps = { farmId: string; farmName: string; parcelId: string; canWrite: boolean };
+type LoaderProps = {
+  farmId: string;
+  farmName: string;
+  parcelId: string;
+  canWrite: boolean;
+  plantings: ParcelPlantingSlots;
+};
 
-function ParcelDetailLoader({ farmId, farmName, parcelId, canWrite }: LoaderProps) {
+function ParcelDetailLoader({ farmId, farmName, parcelId, canWrite, plantings }: LoaderProps) {
   const query = useParcelQuery(farmId, parcelId);
   if (query.isPending) return <ListSkeleton rows={6} />;
   if (query.isError) return <ErrorState error={query.error} onRetry={() => void query.refetch()} />;
-  return <ParcelDetail parcel={query.data} farmName={farmName} canWrite={canWrite} />;
+  return (
+    <ParcelDetail
+      parcel={query.data}
+      farmName={farmName}
+      canWrite={canWrite}
+      plantings={plantings}
+    />
+  );
 }
 
 /** Kvartal detail (LAND_SPEC V2) under the module header; list-only roles are sent back to the list. */
-export function ParcelDetailView({ parcelId }: { parcelId: string }) {
+export function ParcelDetailView({
+  parcelId,
+  plantings = {},
+}: {
+  parcelId: string;
+  plantings?: ParcelPlantingSlots;
+}) {
   const { t } = useTranslation();
   const { role } = useCurrentUser();
   const { farm } = useSelectedFarm();
@@ -180,6 +216,7 @@ export function ParcelDetailView({ parcelId }: { parcelId: string }) {
           farmName={farm.name}
           parcelId={parcelId}
           canWrite={canWrite}
+          plantings={plantings}
         />
       ) : (
         <Callout tone="info">{t('land.allFarmsNotice')}</Callout>

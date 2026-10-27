@@ -1,5 +1,8 @@
+export { useParcelsQuery, useProductsQuery } from './api/useLandQueries';
+export { useParcelLabel } from './hooks/useParcelLabel';
+export { useProductName } from './hooks/useProductName';
 export { LandView } from './components/LandView';
-export { ParcelDetailView } from './components/ParcelDetailView';
+export { ParcelDetailView, type ParcelPlantingSlots } from './components/ParcelDetailView';
 export { irrigationSchema, leasePaySchema, parcelStatusSchema, tenureTypeSchema } from './schemas';
 export type {
   Irrigation,

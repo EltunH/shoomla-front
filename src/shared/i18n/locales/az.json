@@ -61,7 +61,11 @@
     "nonNegativeNumber": "0 və ya daha böyük rəqəm yazın",
     "positiveWhole": "1 və ya daha böyük tam ədəd yazın",
     "startPoint": "Məcburidir — cərgə sayımının haradan başladığını yazın.",
-    "dateOrder": "Başlama tarixi bitmə tarixindən sonra ola bilməz."
+    "dateOrder": "Başlama tarixi bitmə tarixindən sonra ola bilməz.",
+    "rangeOrder": "Son cərgə başlanğıcdan kiçik ola bilməz",
+    "nonNegativeWhole": "0 və ya daha böyük tam ədəd yazın",
+    "reasonTooShort": "Ən azı 3 simvol yazın",
+    "rowSpan": "Cərgə nömrəsi və ya aralıq yazın — məs. 61 və ya 60-68"
   },
   "auth": {
     "brandHeadline": "Bağ və üzümlüyü tək sistemdə idarə edin.",
@@ -294,7 +298,9 @@
       "delete": "Sil",
       "noSectionsCustom": "Bölgüsüz",
       "noSectionsLength": "{{none}} · {{length}} m",
-      "addPlanting": "Əkmə qeyd et"
+      "addPlanting": "Əkmə qeyd et",
+      "varieties": "Sortlar",
+      "noPlanting": "— hələ əkmə yoxdur"
     },
     "rows": {
       "title": "Cərgələr",
@@ -432,5 +438,146 @@
     },
     "filter": "Filtr",
     "terminology": "Terminologiya"
+  },
+  "plantings": {
+    "subtitle": "Çoxillik əkmələr və illik məhsul mövsümləri",
+    "add": "Yeni əkmə",
+    "allFarmsNotice": "Bütün bağlar seçilib. Əkmələr bağ-bağ aparılır — siyahını görmək və əkmə qeyd etmək üçün yuxarıdan bir bağ seçin.",
+    "kpi": {
+      "area": "Əkili sahə",
+      "trees": "Ağac",
+      "harvest": "Bu sezon yığım"
+    },
+    "season": {
+      "open": "{{farm}} · {{product}} · {{start}} → açıq",
+      "closed": "{{farm}} · {{product}} · {{start}} → {{end}}",
+      "statusOpen": "açıq",
+      "statusClosed": "bağlı",
+      "manage": "İdarə et ›"
+    },
+    "list": {
+      "title": "Kvartallar",
+      "searchLabel": "Kvartal və ya sort axtar",
+      "searchPlaceholder": "Axtar: kvartal, sort…",
+      "noPlanting": "əkmə yoxdur",
+      "noResults": "Kvartal tapılmadı.",
+      "addPlanting": "+ Əkmə",
+      "empty": "Bu bağda hələ kvartal yoxdur — əvvəl Bağlar & Torpaq bölməsində kvartal yaradın."
+    },
+    "panel": {
+      "title": "{{product}} · {{label}}",
+      "summary": "{{area}} · {{count}} sort",
+      "summaryEmpty": "{{area}} · əkmə yoxdur",
+      "close": "Paneli bağla",
+      "back": "‹ Kvartallar",
+      "tabs": {
+        "varieties": "Sortlar",
+        "rowMap": "Cərgə xəritəsi",
+        "history": "Tarixçə"
+      },
+      "addHere": "+ Əkmə bu kvartala",
+      "empty": "Bu kvartalda hələ əkmə qeyd olunmayıb."
+    },
+    "card": {
+      "lossBadge": "− {{count}} itki",
+      "plantDate": "Əkim tarixi",
+      "treeAge": "Ağacın yaşı (alınarkən)",
+      "years": "{{count}} il",
+      "trees": "Ağac sayı",
+      "rows": "Cərgələr",
+      "section": "Seksiya",
+      "wholeRow": "Bütün cərgə boyu",
+      "onlySection": "Yalnız {{ordinal}} seksiya",
+      "lifespan": "Məhsuldar ömür",
+      "lifespanDefault": "{{count}} il · standart",
+      "lifespanCustom": "{{count}} il",
+      "edit": "Redaktə",
+      "loss": "İtki / köçür",
+      "delete": "Sil",
+      "treesValue": "{{value}} ağac"
+    },
+    "history": {
+      "empty": "Tarixçə hələ yoxdur — ilk mövsüm bağlananda məhsul, gəlir və plan/fakt burada yığılacaq; itkilər də burada görünür.",
+      "loss": "{{qty}} ağac · {{reason}}",
+      "rows": "cərgə {{rows}}"
+    },
+    "drawer": {
+      "newTitle": "Yeni əkmə",
+      "editTitle": "Əkməni redaktə et",
+      "newSubtitle": "Ağaclar anbarda «sahədə işlək» kimi görünür; yeni əkin tingi anbardan da çıxarır",
+      "editSubtitle": "Dəyişiklik Audit jurnalına düşür",
+      "modeRetro": "Mövcud əkinin qeydi",
+      "modeRetroText": "Bağ artıq əkilib — sistemə köçürülür; ağaclar «sahədə işlək» sətri kimi görünür.",
+      "modeNew": "Yeni əkin",
+      "modeNewText": "Ting anbardan götürülür — ehtiyat yoxlanılır və çıxılır.",
+      "farm": "Bağ",
+      "parcel": "Kvartal",
+      "parcelOption": "{{product}} bağı · {{label}}",
+      "scope": "Hara əkilib",
+      "scopeHint": "Adi hal — bütün cərgə boyu. Sort yalnız bir seksiyada fərqlidirsə, o seksiyanı seçin; bölgü cərgə detalında görünəcək.",
+      "wholeRow": "Bütün cərgə boyu",
+      "sectionOption": "{{ordinal}} seksiya ({{length}} m)",
+      "product": "Məhsul",
+      "variety": "Sort",
+      "chooseVariety": "— sort seçin —",
+      "ranges": "Cərgələr (kvartalda {{count}} cərgə var)",
+      "fromRow": "başlanğıc",
+      "toRow": "son",
+      "treesPerRow": "ağac/cərgə",
+      "treesPerRowPlaceholder": "avto",
+      "treesPerRowHint": "Hər cərgədə ağac sayı — boş qalsa avtomatik hesablanır; dolu cərgəyə ikinci sort üçün MÜTLƏQ yazılmalıdır",
+      "addRange": "İnterval əlavə et",
+      "removeRange": "İntervalı sil",
+      "rangesHelp": "Yaşıl xana — hər cərgədə ağac sayı: boş qalsa həndəsi hesab (uzunluq ÷ ağac arası), real say fərqlidirsə özünüz yazın. Dağınıq yerləşmə üçün bir neçə interval: 10–10, 20–20, 30–30.",
+      "plantDate": "Əkim tarixi",
+      "treeAge": "Ağac yaşı (alınarkən)",
+      "treeAgePlaceholder": "məs. 1 (0 = qələmə/toxmacar)",
+      "lifespan": "Məhsuldar ömür (il) — istəyə görə",
+      "lifespanPlaceholder": "boşsa standart: {{count}} il — {{product}}",
+      "lifespanPlaceholderNone": "boşsa məhsulun standartı",
+      "geometryTitle": "Kvartal qeydindən — həndəsə buradan gəlir, burada dəyişilmir",
+      "geometry": "Cərgə uz. {{length}} m · cərgə arası {{rowSpacing}} m · ağac arası {{treeSpacing}} m",
+      "create": "Əkməni yarat",
+      "save": "Yadda saxla",
+      "created": "Əkmə qeyd olundu",
+      "saved": "Əkmə yadda saxlanıldı",
+      "errors": {
+        "same": "Cərgə {{rows}}: bu sort onsuz da bu cərgə(lər)dədir — üst-üstə yazılmır. Sayı dəyişmək üçün köhnə qeydi redaktə edin.",
+        "needCount": "Cərgə {{rows}}: cərgədə artıq başqa sort var. Seçdiyiniz sortu bu cərgələrə ƏLAVƏ etmək üçün intervalın yaşıl xanasına ağac sayını yazın.",
+        "clip": "Bəzi cərgələr seçilmiş seksiyaya çatmır (qısa cərgə) — fiziki mövcud olmayan seksiyaya əkmə yazıla bilməz. Bu cərgələri intervaldan çıxarın.",
+        "futureDate": "Əkmə tarixi gələcəkdə ola bilməz — tarixi yoxlayın.",
+        "archived": "Kvartal arxivdədir və ya sort aktiv deyil — siyahını yeniləyin.",
+        "rows": "Cərgə intervalı xətalıdır — rəqəmlər kvartalın cərgə sayı aralığında olmalı, son ≥ başlanğıc."
+      }
+    },
+    "lossDialog": {
+      "title": "Ağac itkisi / köçürmə",
+      "modeLoss": "İtki (ziyan)",
+      "modeMove": "Başqa yerə köçürmə",
+      "parcel": "Kvartal",
+      "rows": "Cərgələr",
+      "variety": "Sort",
+      "live": "Hazırda",
+      "qty": "İtən ağac sayı",
+      "date": "Tarix",
+      "reason": "Səbəb",
+      "otherReason": "+ Başqa səbəb…",
+      "otherReasonPlaceholder": "Səbəbi yazın",
+      "rowSpan": "Cərgə №si",
+      "rowSpanPlaceholder": "məs. 61 və ya 60-68",
+      "note": "Canlı say azalır (anbardakı «sahədə işlək» ağac sətri də), audit jurnalına düşür. Yeri doldurulanda yeni əkin kimi qeyd edin.",
+      "cancel": "İmtina",
+      "submit": "İtkini qeyd et",
+      "done": "İtki qeyd olundu",
+      "qtyTooHigh": "Say 1 ilə mövcud ağac sayı ({{live}}) arasında olmalıdır.",
+      "dateBeforePlant": "Tarix əkim tarixindən əvvəl ola bilməz.",
+      "reasons": {
+        "drying": "Quruma",
+        "unproductive": "Məhsuldar deyil — çıxarıldı",
+        "pest": "Zərərverici / xəstəlik",
+        "mechanical": "Mexaniki zədə",
+        "frost": "Şaxta / dolu"
+      }
+    }
   }
 }

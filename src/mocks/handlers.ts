@@ -2,6 +2,7 @@ import { authHandlers } from './handlers/auth';
 import { farmSettingsHandlers } from './handlers/farmSettings';
 import { landHandlers } from './handlers/land';
 import { partiesHandlers } from './handlers/parties';
+import { plantingsHandlers } from './handlers/plantings';
 import { tenureHandlers } from './handlers/tenure';
 
 // Mock backend, one module per feature. Swapped for the real agri-api via VITE_API_MOCKING=false.
@@ -11,4 +12,5 @@ export const handlers = [
   ...landHandlers,
   ...tenureHandlers,
   ...partiesHandlers,
+  ...plantingsHandlers,
 ];

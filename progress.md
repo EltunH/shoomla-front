@@ -41,6 +41,8 @@
 - Same day, next session: Q17 coming-soon controls (9832b20); typography root cause (Inter + normal line height)
   and second visual pass over all built screens. Gate: typecheck ok, lint ok, i18n 340 keys parity ok, 57 tests
   passed, build ok, e2e 4 passed.
+- Phase 13 plantings iteration 1: typecheck ok, lint ok, i18n 463 keys parity ok, 62 tests passed, build ok, e2e 6
+  passed (desktop + phone).
 
 ## RESUME HERE (next session)
 
@@ -62,5 +64,9 @@ freezes the browser tab; the local export (2026-10-26) is the source.
    background Playwright tab - reload the app tab before measuring.
    Code review of the range (high): 8 of 10 findings fixed in da43fb8, the last 2 (registry chevron special case,
    copied KPI frame) in 2d09686.
-3. In progress: Phase 13 Plantings (owner chose it 2026-10-27, no further confirmation needed). 13a spec extract
-   `docs/design/PLANTINGS_SPEC.md` running; then 13b-13f per task_plan.md.
+3. Phase 13 Plantings iteration 1 done (owner chose it 2026-10-27): spec `docs/design/PLANTINGS_SPEC.md`,
+   `features/plantings` (list, panel, drawer retro mode, loss modal, read-only season strip, «tezliklə» KPIs),
+   land «Əkmə qeyd et» + «Sortlar» wired through the page layer, MSW with R-15/R-17, 5 tests + e2e, AN-26..AN-44,
+   Q18 (delete) and Q19 (accountant) with defaults. Code review: 10 findings fixed before commit.
+4. Next: wiki ingest for plantings; then iteration 2 (seasons panel close/reopen, NEW mode, replant) or the next
+   module (Machinery) - ask the owner which first if no instruction.

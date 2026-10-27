@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'react';
 import { cn } from '@/shared/lib/cn';
-import { controlClasses, largeControlClasses, type ControlSize } from './Input';
+import { controlClasses, controlSizeClasses, type ControlSize } from './controlClasses';
 
 /**
  * Native select, styled like inputs (the prototype uses native selects, PATTERNS.md 2.3). Unlike inputs it has
@@ -16,7 +16,7 @@ export function Select({
       className={cn(
         controlClasses,
         'min-h-0 pointer-coarse:min-h-11',
-        controlSize === 'large' && largeControlClasses,
+        controlSize && controlSizeClasses[controlSize],
         className,
       )}
       {...props}

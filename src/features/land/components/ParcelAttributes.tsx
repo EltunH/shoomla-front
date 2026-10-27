@@ -85,10 +85,15 @@ function LeaseExpiry({ tenure }: { tenure: ParcelTenure }) {
   );
 }
 
-type ParcelAttributesProps = { parcel: Parcel; tenure: ParcelTenure | undefined };
+type ParcelAttributesProps = {
+  parcel: Parcel;
+  tenure: ParcelTenure | undefined;
+  /** «Sortlar» value from the plantings module (page slot); omitted for roles without plantings. */
+  varieties?: ReactNode;
+};
 
 /** Attribute grid of the kvartal card (LAND_SPEC 2.2): stored inputs and backend figures, formatted only. */
-export function ParcelAttributes({ parcel, tenure }: ParcelAttributesProps) {
+export function ParcelAttributes({ parcel, tenure, varieties }: ParcelAttributesProps) {
   const { t } = useTranslation();
   const { level3 } = useTerm();
   const lakes = useLakesQuery(parcel.farmId);
@@ -101,6 +106,10 @@ export function ParcelAttributes({ parcel, tenure }: ParcelAttributesProps) {
   return (
     <div className="flex flex-col gap-[14px]">
       <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
+        {/* Prototype order starts with «Sortlar» (P:504-523). */}
+        {varieties !== undefined && (
+          <Attribute label={t('land.detail.varieties')}>{varieties}</Attribute>
+        )}
         <Attribute label={t('land.detail.size')}>
           {t('land.detail.sizeValue', {
             area: formatHectares(parcel.areaM2),

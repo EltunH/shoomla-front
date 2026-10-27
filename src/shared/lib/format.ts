@@ -55,6 +55,28 @@ export function formatDate(iso: string): string {
   return `${part('day')}.${part('month')}.${part('year')}`;
 }
 
+// Month names spelled out, not taken from Intl, for the same locale-fallback reason (prototype dateAz, P:7865).
+const MONTHS_AZ = [
+  'Yanvar',
+  'Fevral',
+  'Mart',
+  'Aprel',
+  'May',
+  'İyun',
+  'İyul',
+  'Avqust',
+  'Sentyabr',
+  'Oktyabr',
+  'Noyabr',
+  'Dekabr',
+];
+
+/** Formats an ISO date (YYYY-MM-DD) as «15 Mart 2026». */
+export function formatDateLong(iso: string): string {
+  const [year, month, day] = iso.slice(0, 10).split('-').map(Number);
+  return `${String(day)} ${MONTHS_AZ[(month ?? 1) - 1] ?? ''} ${String(year)}`;
+}
+
 const M2_PER_HECTARE = 10_000;
 const CM_PER_METRE = 100;
 const oneDecimalFormat = new Intl.NumberFormat(LOCALE, {
@@ -63,9 +85,12 @@ const oneDecimalFormat = new Intl.NumberFormat(LOCALE, {
 });
 const upToTwoDecimalsFormat = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 });
 
-/** Area from the API (integer m²) as hectares with one decimal, e.g. 38808 -> "3,9". */
-export function formatHectares(areaM2: number): string {
-  return toPrototypeStyle(oneDecimalFormat, areaM2 / M2_PER_HECTARE);
+/**
+ * Area from the API (integer m²) as hectares, e.g. 38808 -> "3,9"; with `digits: 2` -> "3,88" (plantings list,
+ * P:16463).
+ */
+export function formatHectares(areaM2: number, { digits = 1 }: { digits?: 1 | 2 } = {}): string {
+  return toPrototypeStyle(digits === 2 ? decimalFormat : oneDecimalFormat, areaM2 / M2_PER_HECTARE);
 }
 
 /** Length from the API (integer cm) as metres, e.g. 21000 -> "210", 220 -> "2,2". */

@@ -61,7 +61,11 @@
     "nonNegativeNumber": "Enter a number of 0 or more",
     "positiveWhole": "Enter a whole number of 1 or more",
     "startPoint": "Required — write where row counting starts.",
-    "dateOrder": "The start date cannot be after the end date."
+    "dateOrder": "The start date cannot be after the end date.",
+    "rangeOrder": "The last row cannot be smaller than the first",
+    "nonNegativeWhole": "Enter a whole number, 0 or more",
+    "reasonTooShort": "Enter at least 3 characters",
+    "rowSpan": "Enter a row or a range, e.g. 61 or 60-68"
   },
   "auth": {
     "brandHeadline": "Run your orchards and vineyards in one system.",
@@ -294,7 +298,9 @@
       "delete": "Delete",
       "noSectionsCustom": "Not divided",
       "noSectionsLength": "{{none}} · {{length}} m",
-      "addPlanting": "Record planting"
+      "addPlanting": "Record planting",
+      "varieties": "Varieties",
+      "noPlanting": "— no planting yet"
     },
     "rows": {
       "title": "Rows",
@@ -432,5 +438,146 @@
     },
     "filter": "Filter",
     "terminology": "Terminology"
+  },
+  "plantings": {
+    "subtitle": "Perennial plantings and annual crop seasons",
+    "add": "New planting",
+    "allFarmsNotice": "All orchards are selected. Plantings are kept per orchard — select one above to see the list and record plantings.",
+    "kpi": {
+      "area": "Planted area",
+      "trees": "Trees",
+      "harvest": "Harvest this season"
+    },
+    "season": {
+      "open": "{{farm}} · {{product}} · {{start}} → open",
+      "closed": "{{farm}} · {{product}} · {{start}} → {{end}}",
+      "statusOpen": "open",
+      "statusClosed": "closed",
+      "manage": "Manage ›"
+    },
+    "list": {
+      "title": "Quarters",
+      "searchLabel": "Search quarters or varieties",
+      "searchPlaceholder": "Search: quarter, variety…",
+      "noPlanting": "no planting",
+      "noResults": "No quarter found.",
+      "addPlanting": "+ Planting",
+      "empty": "This orchard has no quarters yet — create one in Orchards & Land first."
+    },
+    "panel": {
+      "title": "{{product}} · {{label}}",
+      "summary": "{{area}} · {{count}} varieties",
+      "summaryEmpty": "{{area}} · no planting",
+      "close": "Close the panel",
+      "back": "‹ Quarters",
+      "tabs": {
+        "varieties": "Varieties",
+        "rowMap": "Row map",
+        "history": "History"
+      },
+      "addHere": "+ Planting in this quarter",
+      "empty": "No planting has been recorded in this quarter yet."
+    },
+    "card": {
+      "lossBadge": "− {{count}} lost",
+      "plantDate": "Planting date",
+      "treeAge": "Tree age (at purchase)",
+      "years": "{{count}} yr",
+      "trees": "Trees",
+      "rows": "Rows",
+      "section": "Section",
+      "wholeRow": "Whole row",
+      "onlySection": "Section {{n}} only",
+      "lifespan": "Productive life",
+      "lifespanDefault": "{{count}} yr · default",
+      "lifespanCustom": "{{count}} yr",
+      "edit": "Edit",
+      "loss": "Loss / move",
+      "delete": "Delete",
+      "treesValue": "{{value}} trees"
+    },
+    "history": {
+      "empty": "No history yet — when the first season closes, yield, income and plan/actual collect here; losses show here too.",
+      "loss": "{{qty}} trees · {{reason}}",
+      "rows": "rows {{rows}}"
+    },
+    "drawer": {
+      "newTitle": "New planting",
+      "editTitle": "Edit planting",
+      "newSubtitle": "Trees show in stock as “in the field”; a new planting also takes saplings out of stock",
+      "editSubtitle": "The change is written to the audit log",
+      "modeRetro": "Record an existing planting",
+      "modeRetroText": "The orchard is already planted — it is moved into the system; trees show as “in the field”.",
+      "modeNew": "New planting",
+      "modeNewText": "Saplings are taken from stock — the stock is checked and reduced.",
+      "farm": "Orchard",
+      "parcel": "Quarter",
+      "parcelOption": "{{product}} orchard · {{label}}",
+      "scope": "Where it is planted",
+      "scopeHint": "Usually along the whole row. If the variety differs only in one section, pick that section; the split shows in the row detail.",
+      "wholeRow": "Whole row",
+      "sectionOption": "Section {{n}} ({{length}} m)",
+      "product": "Product",
+      "variety": "Variety",
+      "chooseVariety": "— choose a variety —",
+      "ranges": "Rows (the quarter has {{count}} rows)",
+      "fromRow": "first",
+      "toRow": "last",
+      "treesPerRow": "trees/row",
+      "treesPerRowPlaceholder": "auto",
+      "treesPerRowHint": "Trees in each row — left empty it is calculated; for a second variety in a filled row it MUST be entered",
+      "addRange": "Add a range",
+      "removeRange": "Remove the range",
+      "rangesHelp": "Green field — trees in each row: left empty it is the geometric count (length ÷ tree spacing); enter the real count if it differs. For scattered rows use several ranges: 10–10, 20–20, 30–30.",
+      "plantDate": "Planting date",
+      "treeAge": "Tree age (at purchase)",
+      "treeAgePlaceholder": "e.g. 1 (0 = cutting/seed)",
+      "lifespan": "Productive life (years) — optional",
+      "lifespanPlaceholder": "empty = default: {{count}} yr — {{product}}",
+      "lifespanPlaceholderNone": "empty = the product default",
+      "geometryTitle": "From the quarter record — geometry comes from there and is not changed here",
+      "geometry": "Row length {{length}} m · row spacing {{rowSpacing}} m · tree spacing {{treeSpacing}} m",
+      "create": "Create planting",
+      "save": "Save",
+      "created": "Planting recorded",
+      "saved": "Planting saved",
+      "errors": {
+        "same": "Rows {{rows}}: this variety is already in these rows — it is not written twice. Edit the existing record to change the count.",
+        "needCount": "Rows {{rows}}: another variety is already in these rows. To ADD the chosen variety, enter the tree count in the green field of the range.",
+        "clip": "Some rows do not reach the chosen section (short rows) — a planting cannot be recorded in a section that does not exist. Remove those rows from the range.",
+        "futureDate": "The planting date cannot be in the future — check the date.",
+        "archived": "The quarter is archived or the variety is inactive — refresh the list.",
+        "rows": "The row range is wrong — numbers must be within the quarter’s row count, last ≥ first."
+      }
+    },
+    "lossDialog": {
+      "title": "Tree loss / move",
+      "modeLoss": "Loss (damage)",
+      "modeMove": "Move elsewhere",
+      "parcel": "Quarter",
+      "rows": "Rows",
+      "variety": "Variety",
+      "live": "Now",
+      "qty": "Trees lost",
+      "date": "Date",
+      "reason": "Reason",
+      "otherReason": "+ Other reason…",
+      "otherReasonPlaceholder": "Type the reason",
+      "rowSpan": "Row no.",
+      "rowSpanPlaceholder": "e.g. 61 or 60-68",
+      "note": "The live count goes down (so does the “in the field” stock line) and it is written to the audit log. When the gap is filled, record it as a new planting.",
+      "cancel": "Cancel",
+      "submit": "Record the loss",
+      "done": "Loss recorded",
+      "qtyTooHigh": "The number must be between 1 and the live count ({{live}}).",
+      "dateBeforePlant": "The date cannot be before the planting date.",
+      "reasons": {
+        "drying": "Drying out",
+        "unproductive": "Unproductive — removed",
+        "pest": "Pest / disease",
+        "mechanical": "Mechanical damage",
+        "frost": "Frost / hail"
+      }
+    }
   }
 }

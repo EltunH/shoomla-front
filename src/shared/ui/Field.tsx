@@ -8,7 +8,7 @@ export type FieldControlProps = {
   'aria-describedby': string | undefined;
   'aria-required': boolean;
   /** Read by Input / Select / Textarea; a caller's own className still merges on top. */
-  controlSize?: 'large';
+  controlSize?: 'large' | 'compact';
 };
 
 type FieldProps = {
@@ -19,10 +19,10 @@ type FieldProps = {
   hint?: string;
   error?: string | undefined;
   /**
-   * large: login screen and drawer forms (prototype L106, L5287) - 13px labels and larger controls; default: modals
-   * (12.5px labels, 44px controls).
+   * large: login screen and land wizard (prototype L106, L5287) - 13px labels and larger controls; compact: planting
+   * drawer (P:4916) - 12px labels and 36px controls; default: modals (12.5px labels, 44px controls).
    */
-  size?: 'default' | 'large';
+  size?: 'default' | 'large' | 'compact';
   /** Grey suffix inside the label, e.g. «— cərgə 1 haradan sayılır» (prototype kvartal wizard). */
   labelHint?: string;
   children: (control: FieldControlProps) => ReactNode;
@@ -51,7 +51,9 @@ export function Field({
         htmlFor={id}
         className={cn(
           'block font-semibold text-ink-2',
-          size === 'large' ? 'mb-[7px] text-body' : 'mb-1.5 text-compact',
+          size === 'large' ? 'mb-[7px] text-body' : 'mb-1.5',
+          size === 'default' && 'text-compact',
+          size === 'compact' && 'text-label',
         )}
       >
         {label}
@@ -70,7 +72,7 @@ export function Field({
         'aria-invalid': Boolean(error),
         'aria-describedby': describedBy,
         'aria-required': required,
-        ...(size === 'large' ? { controlSize: 'large' as const } : {}),
+        ...(size === 'default' ? {} : { controlSize: size }),
       })}
       {hint && (
         <p id={hintId} className="mt-[5px] text-[11px] leading-normal text-subtle">

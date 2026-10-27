@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'react';
 import { cn } from '@/shared/lib/cn';
-import { controlClasses, largeControlClasses, type ControlSize } from './Input';
+import { controlClasses, controlSizeClasses, type ControlSize } from './controlClasses';
 
 export function Textarea({
   className,
@@ -14,7 +14,7 @@ export function Textarea({
       className={cn(
         controlClasses,
         'resize-y leading-normal',
-        controlSize === 'large' && largeControlClasses,
+        controlSize && controlSizeClasses[controlSize],
         className,
       )}
       {...props}

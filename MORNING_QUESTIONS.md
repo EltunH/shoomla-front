@@ -231,3 +231,19 @@ Ids are stable; code comments cite Q1 and Q3.
 - If they should be visible now: show them disabled with a «tezliklə» hint, or build placeholders; each is a small
   change per element.
 - Files: `docs/design/VISUAL_DIFF.md`, `src/app/layout/TopBar.tsx`, `src/features/registry/components/PartiesView.tsx`.
+
+### Q18 - Plantings: enable «Sil» (delete planting) before the backend guard exists?
+
+- Why it matters: `DELETE /v1/plantings/{id}` tombstones the planting and its losses, but the backend does not yet
+  refuse a planting referenced by harvests or field work (PLANTINGS_SPEC P-28, AN-39); deleting one would leave
+  maya, harvest and work history without their planting. The prototype blocks this case on the client (P:13390).
+- Default chosen: «Sil» is shown disabled with «tezliklə» (Q17 rule) until AN-39 lands.
+- Alternative: enable it now with the plain confirm and accept the risk for the mock period.
+- Files: `src/features/plantings/components/ParcelPlantingPanel.tsx`, `src/features/plantings/permissions.ts`.
+
+### Q19 - Plantings: Mühasib (accountant) access
+
+- Why it matters: the backend lets the accountant read plantings (S5:46-58), the prototype hides the module from that
+  role (P:7758). The app follows the prototype matrix today.
+- Default chosen: hidden, like the prototype.
+- Files: `src/features/auth/permissions.ts` (plantings column).
