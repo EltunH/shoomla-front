@@ -106,3 +106,17 @@ work depend on the land hierarchy (orchard -> kvartal -> seksiya -> rows).
 - 10e: tests (list, create, backend 422 on field, role visibility) + e2e step; gaps to docs/API_NEEDS.md.
 - 10f: wiki ingest (module page, Module Status, log), gate, commit.
 - Verify: `npm run verify` green + `npm run e2e` green.
+
+## Phase 11 - Orchards & Land iteration 2: tenure
+
+Status: in_progress
+
+Owner decision Q16 (2026-10-27). Source: LAND_SPEC sections 2.2, 3.1 step 1, 4.3, 6.4, 7.2; backend 3.04.
+
+- 11a: contract: tenure card (`GET/PATCH /v1/parcels/{id}/tenure`), lease schedule, landowner list; MSW handlers with
+  the 3.04 field-set rules (OWNED no owner / no money, SHARE_LEASE no money, start <= end, landowner of the farm).
+- 11b: detail card: tenure + owner line, lease terms with the backend annual amount, expiry Callout from the banner.
+- 11c: wizard step 1 tenure fields (owner hidden for OWNED, fee/pay hidden for pai, contract number); create sends
+  `tenure` inside POST, edit sends a second PATCH to /tenure (partial failure handled, L-19).
+- 11d: tests (card, wizard create with lease, rule errors, edit), docs (API_NEEDS, wiki), gate, commit.
+- Verify: `npm run verify` + `npm run e2e` green.

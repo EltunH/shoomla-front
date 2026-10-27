@@ -213,6 +213,8 @@ Ids are stable; code comments cite Q1 and Q3.
 
 ### Q16 - Orchards & Land iteration 2 order
 
+- **Answered 2026-10-27:** tenure next (phase 11 in task_plan.md).
+
 - Why it matters: iteration 1 left out tenure (Mülkiyyət / İcarə, lease card), insert-between position, hard delete,
   the live wizard preview, «Yeni bağ» and the terminology toggle (LAND_SPEC section 7).
 - Default chosen: next is tenure (backend ready), then «Yeni bağ»; preview and hard delete wait for AN-15 / AN-17.
