@@ -128,6 +128,8 @@ Ids are stable; code comments cite Q1 and Q3.
 
 ### Q11 - Registry import / export
 
+- **Answered 2026-10-27:** wait for the backend (registry CSV export and the import rules, AN-9).
+
 - Why it matters: the prototype has İmport / İxrac on the registry; the backend has no registry CSV export yet and its
   import is all-or-nothing with a dry run, unlike the prototype's column mapping.
 - Default chosen: toolbar not built (AN-9).
