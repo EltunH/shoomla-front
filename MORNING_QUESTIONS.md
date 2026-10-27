@@ -158,6 +158,8 @@ Ids are stable; code comments cite Q1 and Q3.
 
 ### Q7 - English copy review
 
+- **Answered 2026-10-27:** keep Claude's EN copy for now; one review pass when the modules are done.
+
 - Why it matters: the prototype has no EN dictionary; all EN strings were written by Claude.
 - Default chosen: Claude's EN copy, AZ copy taken from the prototype.
 - If someone reviews: edit `en.json` only; `npm run i18n:check` keeps parity.
