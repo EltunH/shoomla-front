@@ -96,6 +96,8 @@ Ids are stable; code comments cite Q1 and Q3.
 
 ### Q4 - Registry create/edit form: prototype modal or the brief's right-side drawer?
 
+- **Answered 2026-10-27:** modal, as in the prototype; rule for all modules: use what the prototype screen uses.
+
 - Why it matters: the brief and the prototype contradict each other.
 - Default chosen: modal, as in the prototype (ADR 0005); `shared/ui/Drawer` is built and tested for later modules.
 - If drawer: swap `Modal` for `Drawer` in one component.
