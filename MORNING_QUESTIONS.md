@@ -133,6 +133,8 @@ Ids are stable; code comments cite Q1 and Q3.
 
 ### Q5 - Hosting / deploy target and git remote
 
+- **Answered 2026-10-27:** no decision yet; stay local (no remote, no push). Revisit together with backend hosting.
+
 - Why it matters: CI, env files and base path depend on it.
 - Default chosen: local git only, no remote, no push.
 - If answered: add the remote, a CI workflow running `npm run verify` and `npm run e2e`, and production env values.
