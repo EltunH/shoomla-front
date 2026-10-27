@@ -195,6 +195,8 @@ Ids are stable; code comments cite Q1 and Q3.
 
 ### Q14 - R-29 edge rule: prototype or backend formula?
 
+- **Answered 2026-10-27:** backend rule (`length >= trees × spacing`). No change; the prototype's rounding is retired.
+
 - Why it matters: prototype accepts a row when `round(length / spacing) >= trees`; the backend requires
   `length >= trees × spacing`. Example: 299 m, 3 m, 100 trees passes in the prototype, fails in the backend (L-7).
 - Default chosen: show the backend's answer; the frontend has no own check.
