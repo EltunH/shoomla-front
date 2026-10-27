@@ -1,4 +1,7 @@
 import { screen, within } from '@testing-library/react';
+import { http, HttpResponse } from 'msw';
+import { env } from '@/shared/config/env';
+import { server } from './server';
 import i18n from 'i18next';
 import { MODULE_PATHS, ROUTES } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
@@ -100,7 +103,7 @@ test('the parcel detail shows attributes and row groups with the section split',
 test('archiving moves a parcel to the archive and it can be restored', async () => {
   signInAs('sahib@shoomla.az');
   const { user } = renderApp(ROUTES.parcel('f1k2'));
-  await user.click(await screen.findByRole('button', { name: t('land.detail.archive') }));
+  await user.click(await screen.findByRole('button', { name: t('land.detail.delete') }));
   const dialog = await screen.findByRole('dialog');
   await user.click(within(dialog).getByRole('button', { name: t('land.archive.confirm') }));
 
@@ -126,4 +129,137 @@ test('an agronomist sees the list only: no detail links, no write buttons, no ro
     screen.queryByRole('button', { name: t('land.add', { term: 'Kvartal' }) }),
   ).not.toBeInTheDocument();
   expect(screen.queryByText(t('land.kpi.area'))).not.toBeInTheDocument();
+});
+
+const openWizardFromList = async () => {
+  signInAs('sahib@shoomla.az');
+  const view = renderApp(MODULE_PATHS.orchards);
+  await findTable();
+  await view.user.click(screen.getByRole('button', { name: t('land.add', { term: 'Kvartal' }) }));
+  return { ...view, drawer: await screen.findByRole('dialog') };
+};
+
+test('the list shows the tenure of each parcel', async () => {
+  signInAs('sahib@shoomla.az');
+  renderApp(MODULE_PATHS.orchards);
+  const table = await findTable();
+  // f1k2 and f1k3 are leased, f1k1 and the peach parcel are owned.
+  expect(
+    within(table).getAllByText(t('land.tenure.types.LEASE'), { selector: 'span' }),
+  ).toHaveLength(2);
+  expect(
+    within(table).getAllByText(t('land.tenure.types.OWNED'), { selector: 'span' }),
+  ).toHaveLength(2);
+});
+
+test('the parcel card shows tenure, landowner and the backend lease amount', async () => {
+  signInAs('sahib@shoomla.az');
+  renderApp(ROUTES.parcel('f1k2'));
+
+  expect(await screen.findByText('İcarə — Quba Bələdiyyəsi')).toBeInTheDocument();
+  expect(
+    await screen.findByText(
+      '120 ₼/ha/il · illik 475,20 ₼ · İllik · müqavilə: 01.03.2021 → 01.03.2031',
+    ),
+  ).toBeInTheDocument();
+});
+
+test('the lease expiry notice comes from the backend banner', async () => {
+  server.use(
+    http.get(`${env.apiBaseUrl}/v1/parcels/f1k3/tenure`, () =>
+      HttpResponse.json({
+        data: {
+          tenure: 'LEASE',
+          ownerPartyId: 'pty-l-01',
+          leaseFee: 11_000,
+          leasePay: 'ANNUAL',
+          contractNo: null,
+          leaseStart: '2016-11-15',
+          leaseEnd: '2026-11-15',
+          remainingDays: 19,
+          banner: 'EXPIRING',
+          updatedAt: '2026-09-24T08:00:00.000Z',
+        },
+      }),
+    ),
+  );
+  signInAs('sahib@shoomla.az');
+  renderApp(ROUTES.parcel('f1k3'));
+
+  expect(
+    await screen.findByText(t('land.tenure.expiring', { days: 19, date: '15.11.2026' })),
+  ).toBeInTheDocument();
+});
+
+test('a leased parcel needs a landowner before leaving the first step', async () => {
+  const { user, drawer } = await openWizardFromList();
+  await user.selectOptions(
+    within(drawer).getByLabelText(t('land.wizard.product'), { exact: false }),
+    'Alma',
+  );
+  await user.selectOptions(
+    within(drawer).getByLabelText(t('land.wizard.tenure'), { exact: false }),
+    'LEASE',
+  );
+  await user.click(within(drawer).getByRole('button', { name: t('land.wizard.next') }));
+
+  expect(await within(drawer).findByText(t('validation.required'))).toBeInTheDocument();
+});
+
+test('creates a leased parcel with its landowner', async () => {
+  const { user, drawer } = await openWizardFromList();
+  await user.selectOptions(
+    within(drawer).getByLabelText(t('land.wizard.product'), { exact: false }),
+    'Alma',
+  );
+  await user.selectOptions(
+    within(drawer).getByLabelText(t('land.wizard.tenure'), { exact: false }),
+    'LEASE',
+  );
+  await user.selectOptions(
+    within(drawer).getByLabelText(t('land.wizard.owner'), { exact: false }),
+    'Quba Bələdiyyəsi',
+  );
+  await user.type(
+    within(drawer).getByLabelText(t('land.wizard.leaseFee'), { exact: false }),
+    '100',
+  );
+  await user.click(within(drawer).getByRole('button', { name: t('land.wizard.next') }));
+  await user.type(within(drawer).getByLabelText(t('land.wizard.rowCount'), { exact: false }), '10');
+  await user.type(within(drawer).getByLabelText(t('land.wizard.length'), { exact: false }), '100');
+  await user.click(within(drawer).getByRole('button', { name: t('land.wizard.next') }));
+  await user.click(
+    within(drawer).getByRole('button', { name: t('land.wizard.create', { term: 'Kvartal' }) }),
+  );
+
+  expect(await screen.findByText('İcarə — Quba Bələdiyyəsi')).toBeInTheDocument();
+});
+
+test('a tenure rejected after the parcel was saved is reported as a partial save', async () => {
+  server.use(
+    http.patch(`${env.apiBaseUrl}/v1/parcels/f1k1/tenure`, () =>
+      HttpResponse.json(
+        { error: { code: 'VALIDATION', message: 'fee too high', details: { field: 'leaseFee' } } },
+        { status: 422 },
+      ),
+    ),
+  );
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(ROUTES.parcel('f1k1'));
+  await user.click(await screen.findByRole('button', { name: t('land.detail.edit') }));
+  const drawer = await screen.findByRole('dialog');
+  await user.selectOptions(
+    within(drawer).getByLabelText(t('land.wizard.tenure'), { exact: false }),
+    'LEASE',
+  );
+  await user.selectOptions(
+    within(drawer).getByLabelText(t('land.wizard.owner'), { exact: false }),
+    'Quba Bələdiyyəsi',
+  );
+  await user.click(within(drawer).getByRole('button', { name: t('land.wizard.next') }));
+  await user.click(within(drawer).getByRole('button', { name: t('land.wizard.next') }));
+  await user.click(within(drawer).getByRole('button', { name: t('common.actions.save') }));
+
+  expect(await within(drawer).findByText(t('land.wizard.tenurePartial'))).toBeInTheDocument();
+  expect(within(drawer).getByText('fee too high')).toBeInTheDocument();
 });

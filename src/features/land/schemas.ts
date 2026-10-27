@@ -7,6 +7,8 @@ import { VALIDATION_KEYS } from '@/shared/i18n';
 
 export const irrigationSchema = z.enum(['DRIP', 'TANK', 'CANAL']);
 export const parcelStatusSchema = z.enum(['ACTIVE', 'ARCHIVED']);
+export const tenureTypeSchema = z.enum(['OWNED', 'LEASE', 'SHARE_LEASE', 'SUBLEASE']);
+export const leasePaySchema = z.enum(['ANNUAL', 'QUARTERLY']);
 
 export const rowGroupSchema = z.object({
   rowCount: z.number().int(),
@@ -35,6 +37,8 @@ export const parcelSchema = z.object({
   treeCount: z.number().int(),
   /** NOT IN BACKEND YET (docs/API_NEEDS.md AN-14): total rows; the frontend must not sum rowGroups itself. */
   rowCount: z.number().int(),
+  /** NOT IN BACKEND YET (docs/API_NEEDS.md AN-24): tenure type for the list's Mülkiyyət column. */
+  tenure: tenureTypeSchema.optional(),
   createdAt: z.string(),
   updatedAt: z.string(),
 });
@@ -131,6 +135,22 @@ export const parcelFormSchema = z
     sections: z.array(z.object({ length: z.string() })).max(ARRAY_MAX),
     sectionGap: optionalMetres,
     materialNote: z.string().trim().max(TEXT_MAX),
+    // Tenure (step 1). SUBLEASE awaits owner confirmation (LAND_SPEC L-10): kept only if already stored.
+    tenure: tenureTypeSchema,
+    ownerPartyId: z.string(),
+    leaseFee: optionalMetres, // the same non-negative decimal rule: manat per hectare per year
+    leasePay: z.union([leasePaySchema, z.literal('')]),
+    contractNo: z.string().trim().max(TEXT_MAX),
+    leaseStart: z.string(),
+    leaseEnd: z.string(),
+  })
+  .superRefine((values, ctx) => {
+    if (values.tenure !== 'OWNED' && values.ownerPartyId === '') {
+      ctx.addIssue({ code: 'custom', path: ['ownerPartyId'], message: VALIDATION_KEYS.required });
+    }
+    if (values.leaseStart && values.leaseEnd && values.leaseStart > values.leaseEnd) {
+      ctx.addIssue({ code: 'custom', path: ['leaseEnd'], message: VALIDATION_KEYS.dateOrder });
+    }
   })
   .superRefine((values, ctx) => {
     if (!values.hasSections) return;
@@ -144,3 +164,26 @@ export const parcelFormSchema = z
       });
     });
   });
+
+// ---- Tenure (backend 3.04 / PLAN-mvp2 W3b; LAND_SPEC 4.3) ----
+
+/** GET /v1/parcels/{id}/tenure. No stored row = OWNED with `updatedAt: null`. */
+export const parcelTenureSchema = z.object({
+  tenure: tenureTypeSchema,
+  ownerPartyId: z.string().nullable(), // (inferred) owner_party_id
+  /** qəpik per hectare per year. */
+  leaseFee: z.number().int().nullable(),
+  leasePay: leasePaySchema.nullable(),
+  contractNo: z.string().nullable(),
+  leaseStart: z.string().nullable(),
+  leaseEnd: z.string().nullable(),
+  /** Derived by the backend in the farm time zone (PM:159). */
+  remainingDays: z.number().int().nullable().optional(),
+  banner: z.enum(['EXPIRING', 'EXPIRED']).nullable().optional(), // (inferred) name
+  updatedAt: z.string().nullable(),
+});
+
+/** GET /v1/parcels/{id}/lease-schedule: the backend's annual amount (qəpik, half-up). (inferred) names. */
+export const leaseScheduleSchema = z.object({
+  annualAmount: z.number().int().nullable(),
+});

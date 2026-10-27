@@ -6,7 +6,21 @@ export const WIZARD_STEPS = ['place', 'rows', 'sections'] as const;
 
 /** Fields validated before leaving each step (index = step). */
 export const STEP_FIELDS: readonly (readonly (keyof ParcelFormValues)[])[] = [
-  ['productId', 'rowSpacing', 'treeSpacing', 'irrigation', 'startPoint', 'lakeId'],
+  [
+    'productId',
+    'rowSpacing',
+    'treeSpacing',
+    'irrigation',
+    'startPoint',
+    'lakeId',
+    'tenure',
+    'ownerPartyId',
+    'leaseFee',
+    'leasePay',
+    'contractNo',
+    'leaseStart',
+    'leaseEnd',
+  ],
   ['rowGroups'],
   ['hasSections', 'sections', 'sectionGap', 'materialNote'],
 ];

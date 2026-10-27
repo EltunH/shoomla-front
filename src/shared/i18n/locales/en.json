@@ -59,7 +59,8 @@
     "positiveNumber": "Enter a number greater than 0 (e.g. 2.2)",
     "nonNegativeNumber": "Enter a number of 0 or more",
     "positiveWhole": "Enter a whole number of 1 or more",
-    "startPoint": "Required — write where row counting starts."
+    "startPoint": "Required — write where row counting starts.",
+    "dateOrder": "The start date cannot be after the end date."
   },
   "auth": {
     "brandHeadline": "Run your orchards and vineyards in one system.",
@@ -227,7 +228,7 @@
     }
   },
   "land": {
-    "subtitle": "Land structure: orchard → {{level2}} → {{level3}} → row",
+    "subtitle": "Orchards, quarters and their area",
     "add": "Add {{term}}",
     "allFarmsNotice": "All orchards are selected. Land is kept per orchard — select one above to see or add to the list.",
     "kpi": {
@@ -241,7 +242,8 @@
       "rows": "Rows",
       "area": "Area (ha)",
       "capacity": "Trees (capacity)",
-      "irrigation": "Irrigation"
+      "irrigation": "Irrigation",
+      "tenure": "Tenure"
     },
     "group": "{{product}} orchard",
     "parcelLabel": "{{term}} {{n}}",
@@ -267,7 +269,7 @@
       "sizeValue": "{{area}} ha · capacity {{trees}} trees · {{rows}} rows",
       "division": "Division",
       "noSections": "Not divided",
-      "sectionsValue": "{{count}} parts · {{lengths}} m",
+      "sectionsValue": "{{count}} {{term}} · {{lengths}} m",
       "gapValue": " · gap {{gap}} m",
       "spacing": "Spacing",
       "spacingValue": "Rows {{row}} m · trees {{tree}} m",
@@ -278,7 +280,10 @@
       "rowGroupChip": "{{rows}} rows × {{length}} m",
       "edit": "Edit",
       "archive": "Archive",
-      "breadcrumb": "Breadcrumb"
+      "breadcrumb": "Breadcrumb",
+      "delete": "Delete",
+      "noSectionsCustom": "Not divided",
+      "noSectionsLength": "{{none}} · {{length}} m"
     },
     "rows": {
       "title": "Rows",
@@ -299,7 +304,8 @@
         "UPDATED": "Edited",
         "ARCHIVED": "Archived",
         "RESTORED": "Restored from the archive"
-      }
+      },
+      "count": "{{count}} events"
     },
     "archive": {
       "title": "Archive it?",
@@ -352,7 +358,19 @@
       "materialNote": "Note — materials / installation",
       "materialNotePlaceholder": "e.g. posts set 3 m deep",
       "created": "«{{label}}» created",
-      "updated": "Saved"
+      "updated": "Saved",
+      "tenure": "Tenure",
+      "owner": "Landowner",
+      "ownerPlaceholder": "— choose the landowner",
+      "ownerHint": "Registry → Parties → Landowners",
+      "leasePanel": "Lease terms",
+      "leaseFee": "Fee (₼/ha/yr)",
+      "leaseFeePlaceholder": "e.g. 120",
+      "leasePay": "Payment schedule",
+      "contractNo": "Contract number",
+      "leaseStart": "Contract starts",
+      "leaseEnd": "Contract ends",
+      "tenurePartial": "The parcel itself was saved, its tenure was not. Fix the error and press «Save» again."
     },
     "errors": {
       "rowLength": "The trees do not fit this length: length must be at least «trees per row × tree spacing». Increase the length or reduce the trees.",
@@ -361,6 +379,35 @@
       "locked": "This change affects planted rows and cannot be made yet. Change the plantings first."
     },
     "rowsCount": "{{value}} rows",
-    "capacityCount": "capacity {{value}} trees"
+    "capacityCount": "capacity {{value}} trees",
+    "orchardSummary": "{{count}} {{term}} · {{area}} ha · {{trees}} trees",
+    "tenure": {
+      "types": {
+        "OWNED": "Owned",
+        "LEASE": "Lease",
+        "SHARE_LEASE": "Share lease",
+        "SUBLEASE": "Sublease"
+      },
+      "pay": {
+        "ANNUAL": "Annual",
+        "QUARTERLY": "Quarterly"
+      },
+      "label": "Tenure",
+      "value": "{{type}} — {{owner}}",
+      "leaseTerms": "Lease terms",
+      "fee": "{{fee}}/ha/yr",
+      "annual": "per year {{amount}}",
+      "contract": "contract: {{start}} → {{end}}",
+      "contractNo": "No. {{no}}",
+      "noFee": "— no fee recorded",
+      "expired": "The lease contract expired ({{date}}) — it needs renewing.",
+      "expiring": "The lease contract ends in {{days}} days ({{date}}) — plan the renewal."
+    },
+    "lakes": {
+      "title": "Lakes & Irrigation",
+      "subtitle": "— which lake irrigates which area",
+      "link": "Lakes section →",
+      "empty": "No lakes yet — add them in «Lakes section →»."
+    }
   }
 }

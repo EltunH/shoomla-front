@@ -1,5 +1,11 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { CreateParcelRequest, Parcel, UpdateParcelRequest } from '../types';
+import type {
+  CreateParcelRequest,
+  Parcel,
+  ParcelTenure,
+  TenureFields,
+  UpdateParcelRequest,
+} from '../types';
 import { landApi, landKeys } from './landApi';
 
 // Any parcel write changes the list, the detail and the orchard rollup: refresh everything of this farm.
@@ -27,6 +33,22 @@ export function useUpdateParcelMutation(farmId: string) {
       body: Omit<UpdateParcelRequest, 'farmId' | 'updatedAt'>;
     }) => landApi.update(parcel.id, { ...body, farmId, updatedAt: parcel.updatedAt }),
     // Also after a failure: a 409 STALE_UPDATE means what is on screen is out of date.
+    onSettled: invalidate,
+  });
+}
+
+export function useUpdateTenureMutation(farmId: string) {
+  const invalidate = useInvalidateFarmLand(farmId);
+  return useMutation({
+    mutationFn: ({
+      parcelId,
+      current,
+      fields,
+    }: {
+      parcelId: string;
+      current: ParcelTenure;
+      fields: TenureFields;
+    }) => landApi.updateTenure(parcelId, { ...fields, farmId, updatedAt: current.updatedAt }),
     onSettled: invalidate,
   });
 }

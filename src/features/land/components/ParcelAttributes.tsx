@@ -1,37 +1,102 @@
+import { CalendarClock } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { formatHectares, formatMetres, formatNumber } from '@/shared/lib/format';
+import { useTerm } from '@/features/farm-scope';
+import { useLandownersQuery } from '@/features/registry';
+import {
+  formatDate,
+  formatHectares,
+  formatMetres,
+  formatMoney,
+  formatNumber,
+} from '@/shared/lib/format';
 import { Callout } from '@/shared/ui';
-import { useLakesQuery } from '../api/useLandQueries';
-import type { Parcel } from '../types';
+import { useLakesQuery, useLeaseScheduleQuery } from '../api/useLandQueries';
+import type { Parcel, ParcelTenure } from '../types';
 
+// Measured on the prototype card (P:504-523): label 11px slate-400, value 13px/600 ink.
 function Attribute({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
       <dt className="text-[11px] text-subtle">{label}</dt>
-      <dd className="text-body font-semibold text-ink-2 tnum">{children}</dd>
+      <dd className="text-body font-semibold text-ink tnum">{children}</dd>
     </div>
   );
 }
 
-function useDivisionText(parcel: Parcel) {
+function useSectionText(parcel: Parcel) {
   const { t } = useTranslation();
+  const { level3 } = useTerm();
   const sections = parcel.sectionLengthsCm;
-  if (!sections) return t('land.detail.noSections');
+  if (!sections) {
+    // «Seksiyasız» only reads right for the default term; a tenant term gets the neutral word.
+    const none =
+      level3 === t('farm.terms.level3')
+        ? t('land.detail.noSections')
+        : t('land.detail.noSectionsCustom');
+    const [only] = parcel.rowGroups;
+    if (parcel.rowGroups.length !== 1 || !only) return none;
+    return t('land.detail.noSectionsLength', { none, length: formatMetres(only.lengthCm) });
+  }
   const text = t('land.detail.sectionsValue', {
     count: sections.length,
+    term: level3.toLocaleLowerCase('az'),
     lengths: sections.map(formatMetres).join(' + '),
   });
   if (parcel.sectionGapCm === 0) return text;
   return text + t('land.detail.gapValue', { gap: formatMetres(parcel.sectionGapCm) });
 }
 
-/** Attribute grid of the kvartal card (LAND_SPEC 2.2): stored inputs and backend figures, formatted only. */
-export function ParcelAttributes({ parcel }: { parcel: Parcel }) {
+function LeaseTerms({ parcel, tenure }: { parcel: Parcel; tenure: ParcelTenure }) {
   const { t } = useTranslation();
+  const schedule = useLeaseScheduleQuery(parcel.farmId, parcel.id);
+  const annual = schedule.data?.annualAmount;
+  const parts = [
+    tenure.leaseFee === null
+      ? t('land.tenure.noFee')
+      : t('land.tenure.fee', { fee: formatMoney(tenure.leaseFee) }),
+    annual == null ? null : t('land.tenure.annual', { amount: formatMoney(annual) }),
+    tenure.leasePay ? t(`land.tenure.pay.${tenure.leasePay}`) : null,
+    tenure.contractNo ? t('land.tenure.contractNo', { no: tenure.contractNo }) : null,
+    tenure.leaseStart && tenure.leaseEnd
+      ? t('land.tenure.contract', {
+          start: formatDate(tenure.leaseStart),
+          end: formatDate(tenure.leaseEnd),
+        })
+      : null,
+  ];
+  return <>{parts.filter(Boolean).join(' · ')}</>;
+}
+
+/** Lease expiry notice from the backend banner (PM:159); the threshold is the backend's, not a frontend clock. */
+function LeaseExpiry({ tenure }: { tenure: ParcelTenure }) {
+  const { t } = useTranslation();
+  if (!tenure.banner || !tenure.leaseEnd) return null;
+  const date = formatDate(tenure.leaseEnd);
+  return (
+    <Callout tone="warning">
+      <span className="inline-flex items-center gap-2">
+        <CalendarClock aria-hidden className="size-4" />
+        {tenure.banner === 'EXPIRED'
+          ? t('land.tenure.expired', { date })
+          : t('land.tenure.expiring', { date, days: tenure.remainingDays ?? 0 })}
+      </span>
+    </Callout>
+  );
+}
+
+type ParcelAttributesProps = { parcel: Parcel; tenure: ParcelTenure | undefined };
+
+/** Attribute grid of the kvartal card (LAND_SPEC 2.2): stored inputs and backend figures, formatted only. */
+export function ParcelAttributes({ parcel, tenure }: ParcelAttributesProps) {
+  const { t } = useTranslation();
+  const { level3 } = useTerm();
   const lakes = useLakesQuery(parcel.farmId);
-  const division = useDivisionText(parcel);
+  const landowners = useLandownersQuery(parcel.farmId);
+  const sectionText = useSectionText(parcel);
   const lakeName = lakes.data?.find((lake) => lake.id === parcel.lakeId)?.name;
+  const ownerName = landowners.data?.find((party) => party.id === tenure?.ownerPartyId)?.name;
+  const isLeased = tenure !== undefined && tenure.tenure !== 'OWNED';
 
   return (
     <div className="flex flex-col gap-[14px]">
@@ -43,19 +108,35 @@ export function ParcelAttributes({ parcel }: { parcel: Parcel }) {
             rows: formatNumber(parcel.rowCount),
           })}
         </Attribute>
-        <Attribute label={t('land.detail.division')}>{division}</Attribute>
+        <Attribute label={level3}>{sectionText}</Attribute>
         <Attribute label={t('land.detail.spacing')}>
           {t('land.detail.spacingValue', {
             row: formatMetres(parcel.rowSpacingCm),
             tree: formatMetres(parcel.treeSpacingCm),
           })}
         </Attribute>
+        {tenure && (
+          <Attribute label={t('land.tenure.label')}>
+            {ownerName
+              ? t('land.tenure.value', {
+                  type: t(`land.tenure.types.${tenure.tenure}`),
+                  owner: ownerName,
+                })
+              : t(`land.tenure.types.${tenure.tenure}`)}
+          </Attribute>
+        )}
         <Attribute label={t('land.detail.startPoint')}>{parcel.startPoint}</Attribute>
+        {isLeased && (
+          <Attribute label={t('land.tenure.leaseTerms')}>
+            <LeaseTerms parcel={parcel} tenure={tenure} />
+          </Attribute>
+        )}
         <Attribute label={t('land.detail.irrigation')}>
           {t(`land.irrigation.${parcel.irrigation ?? 'none'}`)}
         </Attribute>
         {lakeName && <Attribute label={t('land.detail.waterSource')}>{lakeName}</Attribute>}
       </dl>
+      {tenure && <LeaseExpiry tenure={tenure} />}
       {parcel.materialNote && <Callout tone="warning">{parcel.materialNote}</Callout>}
       {parcel.rowGroups.length > 1 && (
         <div>

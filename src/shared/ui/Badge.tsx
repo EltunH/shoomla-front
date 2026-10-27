@@ -12,6 +12,7 @@ const badgeVariants = cva(
         danger: 'bg-danger-soft text-danger-strong',
         pending: 'bg-pending-soft text-pending',
         progress: 'bg-progress-soft text-progress',
+        info: 'bg-info-soft text-info',
       },
     },
     defaultVariants: { tone: 'neutral' },

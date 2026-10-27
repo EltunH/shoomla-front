@@ -2,3 +2,4 @@ export { partySchema, partyTypeSchema } from './schemas';
 export type { CreatePartyRequest, Party, PartyType, UpdatePartyRequest } from './types';
 export { partyTypeFromSegment } from './partyTabs';
 export { PartiesView } from './components/PartiesView';
+export { useLandownersQuery } from './api/useLandownersQuery';

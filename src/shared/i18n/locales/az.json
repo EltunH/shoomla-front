@@ -59,7 +59,8 @@
     "positiveNumber": "0-dan böyük rəqəm yazın (məs. 2,2)",
     "nonNegativeNumber": "0 və ya daha böyük rəqəm yazın",
     "positiveWhole": "1 və ya daha böyük tam ədəd yazın",
-    "startPoint": "Məcburidir — cərgə sayımının haradan başladığını yazın."
+    "startPoint": "Məcburidir — cərgə sayımının haradan başladığını yazın.",
+    "dateOrder": "Başlama tarixi bitmə tarixindən sonra ola bilməz."
   },
   "auth": {
     "brandHeadline": "Bağ və üzümlüyü tək sistemdə idarə edin.",
@@ -227,7 +228,7 @@
     }
   },
   "land": {
-    "subtitle": "Torpaq quruluşu: bağ → {{level2}} → {{level3}} → cərgə",
+    "subtitle": "Bağlar, kvartallar və onların sahəsi",
     "add": "{{term}} əlavə et",
     "allFarmsNotice": "Bütün bağlar seçilib. Torpaq bağ-bağ aparılır — siyahını görmək və əlavə etmək üçün yuxarıdan bir bağ seçin.",
     "kpi": {
@@ -241,7 +242,8 @@
       "rows": "Cərgə",
       "area": "Sahə (ha)",
       "capacity": "Ağac (tutum)",
-      "irrigation": "Suvarma"
+      "irrigation": "Suvarma",
+      "tenure": "Mülkiyyət"
     },
     "group": "{{product}} bağı",
     "parcelLabel": "{{ordinal}} {{term}}",
@@ -266,8 +268,8 @@
       "size": "Ölçü",
       "sizeValue": "{{area}} ha · tutum {{trees}} ağac · {{rows}} cərgə",
       "division": "Bölgü",
-      "noSections": "Bölgüsüz",
-      "sectionsValue": "{{count}} hissə · {{lengths}} m",
+      "noSections": "Seksiyasız",
+      "sectionsValue": "{{count}} {{term}} · {{lengths}} m",
       "gapValue": " · ara boşluq {{gap}} m",
       "spacing": "Aralıq",
       "spacingValue": "Cərgə {{row}} m · ağac {{tree}} m",
@@ -278,7 +280,10 @@
       "rowGroupChip": "{{rows}} cərgə × {{length}} m",
       "edit": "Redaktə",
       "archive": "Arxivə göndər",
-      "breadcrumb": "Yer göstəricisi"
+      "breadcrumb": "Yer göstəricisi",
+      "delete": "Sil",
+      "noSectionsCustom": "Bölgüsüz",
+      "noSectionsLength": "{{none}} · {{length}} m"
     },
     "rows": {
       "title": "Cərgələr",
@@ -299,7 +304,8 @@
         "UPDATED": "Redaktə edildi",
         "ARCHIVED": "Arxivə göndərildi",
         "RESTORED": "Arxivdən qaytarıldı"
-      }
+      },
+      "count": "{{count}} hadisə"
     },
     "archive": {
       "title": "Arxivə göndərilsin?",
@@ -352,7 +358,19 @@
       "materialNote": "Qeyd — materiallar / quraşdırma haqqında",
       "materialNotePlaceholder": "məs. parsinkalar 3 m dərinliyə basdırılıb",
       "created": "«{{label}}» yaradıldı",
-      "updated": "Yadda saxlanıldı"
+      "updated": "Yadda saxlanıldı",
+      "tenure": "Mülkiyyət",
+      "owner": "Torpaq sahibi",
+      "ownerPlaceholder": "— torpaq sahibini seçin",
+      "ownerHint": "Reyestr → Tərəflər → Torpaq sahibləri",
+      "leasePanel": "İcarə şərtləri",
+      "leaseFee": "Haqq (₼/ha/il)",
+      "leaseFeePlaceholder": "məs. 120",
+      "leasePay": "Ödəniş qrafiki",
+      "contractNo": "Müqavilə nömrəsi",
+      "leaseStart": "Müqavilə başlayır",
+      "leaseEnd": "Müqavilə bitir",
+      "tenurePartial": "Kvartalın özü yadda saxlanıldı, mülkiyyət məlumatı isə yox. Xətanı düzəldib yenidən «Yadda saxla» basın."
     },
     "errors": {
       "rowLength": "Ağac sayı bu uzunluğa sığmır: uzunluq ən azı «ağac / cərgə × ağac arası» olmalıdır. Uzunluğu artırın və ya ağac sayını azaldın.",
@@ -361,6 +379,35 @@
       "locked": "Bu dəyişiklik əkilmiş cərgələrə toxunur — hələlik belə redaktə edilə bilməz. Əvvəl əkmələri dəyişin."
     },
     "rowsCount": "{{value}} cərgə",
-    "capacityCount": "tutum {{value}} ağac"
+    "capacityCount": "tutum {{value}} ağac",
+    "orchardSummary": "{{count}} {{term}} · {{area}} ha · {{trees}} ağac",
+    "tenure": {
+      "types": {
+        "OWNED": "Mülkiyyət",
+        "LEASE": "İcarə",
+        "SHARE_LEASE": "İcarə (pai)",
+        "SUBLEASE": "Subicarə"
+      },
+      "pay": {
+        "ANNUAL": "İllik",
+        "QUARTERLY": "Rüblük"
+      },
+      "label": "Mülkiyyət",
+      "value": "{{type}} — {{owner}}",
+      "leaseTerms": "İcarə şərtləri",
+      "fee": "{{fee}}/ha/il",
+      "annual": "illik {{amount}}",
+      "contract": "müqavilə: {{start}} → {{end}}",
+      "contractNo": "№ {{no}}",
+      "noFee": "— haqq qeyd olunmayıb",
+      "expired": "İcarə müqaviləsinin vaxtı keçib ({{date}}) — yenilənməlidir.",
+      "expiring": "İcarə müqaviləsi {{days}} günə bitir ({{date}}) — yeniləməni planlaşdırın."
+    },
+    "lakes": {
+      "title": "Göllər & Suvarma",
+      "subtitle": "— hansı göl hansı ərazini suvarır",
+      "link": "Göllər bölməsi →",
+      "empty": "Hələ göl yoxdur — «Göllər bölməsi →» ilə əlavə edin."
+    }
   }
 }

@@ -8,19 +8,19 @@ type KpiCardProps = {
   hint?: string;
 };
 
-/** Small stat card (PATTERNS.md section 8, land KPI row P:719-734): icon tile, label, tabular value. */
+/** Small stat card (land KPI row P:719-734, measured): icon tile + label on one line, the value below. */
 export function KpiCard({ icon, label, value, hint }: KpiCardProps) {
   return (
-    <div className="flex items-center gap-3 rounded-card border border-border bg-surface px-4 py-[13px]">
-      <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
-        {icon}
-      </span>
-      <div className="min-w-0">
-        <p className="text-badge text-muted" title={hint}>
+    <div className="rounded-[13px] border border-border bg-surface px-[15px] py-[13px]">
+      <div className="flex items-center gap-2">
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
+          {icon}
+        </span>
+        <span className="text-badge font-medium text-muted" title={hint}>
           {label}
-        </p>
-        <p className="text-[20px] font-bold text-ink tnum">{value}</p>
+        </span>
       </div>
+      <p className="mt-[9px] text-[20px] leading-6 font-bold text-ink tnum">{value}</p>
     </div>
   );
 }

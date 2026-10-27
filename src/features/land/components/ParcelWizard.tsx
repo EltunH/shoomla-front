@@ -6,11 +6,11 @@ import { useTranslation } from 'react-i18next';
 import { useTerm } from '@/features/farm-scope';
 import { errorMessageKey } from '@/shared/api';
 import { Button, Callout, Drawer, toast } from '@/shared/ui';
-import { useCreateParcelMutation, useUpdateParcelMutation } from '../api/useParcelMutations';
 import { useParcelLabel } from '../hooks/useParcelLabel';
-import { toFormValues, toParcelFields } from '../parcelFields';
+import { useSaveParcel } from '../hooks/useSaveParcel';
+import { toFormValues } from '../parcelFields';
 import { parcelFormSchema } from '../schemas';
-import type { Parcel, ParcelFormValues } from '../types';
+import type { Parcel, ParcelFormValues, ParcelTenure } from '../types';
 import { STEP_FIELDS, WIZARD_STEPS, wizardErrorOf } from '../wizardErrors';
 import { StepPlace } from './wizard/StepPlace';
 import { StepRows } from './wizard/StepRows';
@@ -21,25 +21,35 @@ type ParcelWizardProps = {
   farmId: string;
   /** null = create a new parcel. */
   parcel: Parcel | null;
+  /** Current tenure card of the parcel; null when creating. */
+  tenure: ParcelTenure | null;
   onClose: () => void;
   onSaved: (parcel: Parcel) => void;
 };
 
 const LAST_STEP = WIZARD_STEPS.length - 1;
 
-/** Kvartal wizard (LAND_SPEC 3.1), iteration 1: steps Yer → Cərgələr → Bölgü in the right-side drawer. */
-export function ParcelWizard({ farmId, parcel, onClose, onSaved }: ParcelWizardProps) {
+const TENURE_FIELDS = [
+  'tenure',
+  'ownerPartyId',
+  'leaseFee',
+  'leasePay',
+  'contractNo',
+  'leaseStart',
+  'leaseEnd',
+] as const;
+
+/** Kvartal wizard (LAND_SPEC 3.1): steps Yer (with tenure) → Cərgələr → Bölgü in the right-side drawer. */
+export function ParcelWizard({ farmId, parcel, tenure, onClose, onSaved }: ParcelWizardProps) {
   const { t } = useTranslation();
   const { level2 } = useTerm();
   const parcelLabel = useParcelLabel();
   const [step, setStep] = useState(0);
   const [stepError, setStepError] = useState<ParseKeys | null>(null);
-  const create = useCreateParcelMutation(farmId);
-  const update = useUpdateParcelMutation(farmId);
-  const mutation = parcel ? update : create;
+  const saving = useSaveParcel(farmId, parcel, tenure);
   const form = useForm<ParcelFormValues>({
     resolver: zodResolver(parcelFormSchema),
-    defaultValues: toFormValues(parcel, t('land.wizard.defaultStartPoint')),
+    defaultValues: toFormValues(parcel, tenure, t('land.wizard.defaultStartPoint')),
   });
 
   const goTo = (next: number) => {
@@ -72,18 +82,20 @@ export function ParcelWizard({ farmId, parcel, onClose, onSaved }: ParcelWizardP
     form.setError(target.field, { message: message ?? '' });
   };
 
-  const submit = form.handleSubmit((values) => {
+  const submit = form.handleSubmit(async (values) => {
     setStepError(null);
-    const fields = toParcelFields(values);
-    const callbacks = { onSuccess: handleSaved, onError: handleError };
-    if (parcel) {
-      update.mutate({ parcel, body: fields }, callbacks);
+    const { dirtyFields } = form.formState;
+    const result = await saving.save(
+      values,
+      TENURE_FIELDS.some((field) => dirtyFields[field]),
+    );
+    if (result.ok) {
+      handleSaved(result.parcel);
       return;
     }
-    create.mutate(
-      { ...fields, clientUuid: crypto.randomUUID(), farmId, productId: values.productId },
-      callbacks,
-    );
+    handleError(result.error);
+    // The parcel part is stored already; say so, so the user does not think nothing was saved.
+    if (result.isPartial) setStepError('land.wizard.tenurePartial');
   });
 
   const stepNames = WIZARD_STEPS.map((name) => t(`land.wizard.steps.${name}`));
@@ -122,8 +134,8 @@ export function ParcelWizard({ farmId, parcel, onClose, onSaved }: ParcelWizardP
               type="submit"
               form="parcel-wizard"
               size="lg"
-              disabled={mutation.isPending}
-              aria-busy={mutation.isPending}
+              disabled={saving.isPending}
+              aria-busy={saving.isPending}
             >
               {parcel ? t('common.actions.save') : t('land.wizard.create', { term: level2 })}
             </Button>

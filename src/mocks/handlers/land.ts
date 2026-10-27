@@ -8,6 +8,7 @@ import { FARMS, PRODUCTS } from '../fixtures';
 import { parcelRows, parcelRuleViolation } from '../land';
 import { apiError, ok, page } from '../respond';
 import { guard, userFromRequest } from '../session';
+import { tenureBodySchema, tenureCard, tenureViolation } from '../tenure';
 
 // Mock of /v1/farms, /v1/parcels, /v1/products, /v1/lakes following backend 3.03 / PLAN-land (LAND_SPEC section 4).
 const v1 = `${env.apiBaseUrl}/v1`;
@@ -42,6 +43,7 @@ const createBody = fieldsBody.extend({
   clientUuid: z.string(),
   farmId: z.string(),
   productId: z.string(),
+  tenure: tenureBodySchema.optional(),
 });
 const updateBody = fieldsBody.partial().extend({
   farmId: z.string(),
@@ -50,6 +52,12 @@ const updateBody = fieldsBody.partial().extend({
 });
 
 const ruleError = (rule: string, message: string) => apiError(422, 'VALIDATION', message, { rule });
+
+// AN-24: the list and card carry the tenure type, which the real backend only has on /tenure.
+const withTenure = (parcel: Parcel): Parcel => ({
+  ...parcel,
+  tenure: tenureCard(parcel.id).tenure,
+});
 
 function findParcel(id: unknown, farmId: string | null) {
   return db.parcels.find((parcel) => parcel.id === id && parcel.farmId === farmId);
@@ -110,14 +118,14 @@ export const landHandlers = [
           productOrder.indexOf(a.productId) - productOrder.indexOf(b.productId) ||
           (a.position ?? 0) - (b.position ?? 0),
       );
-    return paged(rows, request);
+    return paged(rows.map(withTenure), request);
   }),
 
   http.get(`${v1}/parcels/:id`, ({ request, params }) => {
     const denied = guard(request, READERS);
     if (denied) return denied;
     const parcel = findParcel(params.id, farmIdOf(request));
-    return parcel ? ok(parcel) : apiError(404, 'NOT_FOUND', 'Parcel not found');
+    return parcel ? ok(withTenure(parcel)) : apiError(404, 'NOT_FOUND', 'Parcel not found');
   }),
 
   http.get(`${v1}/parcels/:id/rows`, ({ request, params }) => {
@@ -155,7 +163,12 @@ export const landHandlers = [
     const violation = parcelRuleViolation(body.data);
     if (violation) return ruleError(violation, `Rule ${violation} violated`);
 
-    const { clientUuid, ...fields } = body.data;
+    if (body.data.tenure) {
+      const tenureError = tenureViolation(body.data.tenure, body.data.farmId);
+      if (tenureError) return tenureError;
+    }
+
+    const { clientUuid, tenure, ...fields } = body.data;
     const siblings = db.parcels.filter(
       (parcel) => parcel.farmId === fields.farmId && parcel.productId === fields.productId,
     );
@@ -170,6 +183,9 @@ export const landHandlers = [
     });
     db.createdByClient.set(clientUuid, created.id);
     db.parcels = [...db.parcels, created];
+    if (tenure && tenure.tenure !== 'OWNED') {
+      db.tenures.set(created.id, { ...tenure, updatedAt: now });
+    }
     addHistory(created.id, 'CREATED', request);
     return ok(created, 201);
   }),

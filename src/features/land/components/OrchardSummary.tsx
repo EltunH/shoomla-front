@@ -1,0 +1,21 @@
+import { useTranslation } from 'react-i18next';
+import { useTerm } from '@/features/farm-scope';
+import { formatHectares, formatNumber } from '@/shared/lib/format';
+import type { FarmRollup } from '../types';
+
+/** «4 kvartal · 11,1 ha · 15 616 ağac» from the backend farm rollup; nothing for roles without the rollup. */
+export function OrchardSummary({ rollup }: { rollup: FarmRollup | undefined }) {
+  const { t } = useTranslation();
+  const { level2 } = useTerm();
+  if (!rollup) return null;
+  return (
+    <span className="ml-auto text-badge font-semibold text-subtle tnum">
+      {t('land.orchardSummary', {
+        count: rollup.parcelCount,
+        term: level2.toLocaleLowerCase('az'),
+        area: formatHectares(rollup.areaM2),
+        trees: formatNumber(rollup.treeCount),
+      })}
+    </span>
+  );
+}

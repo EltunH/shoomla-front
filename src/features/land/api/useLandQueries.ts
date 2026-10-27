@@ -7,10 +7,12 @@ const nextPage = ({ meta }: Page<unknown>) =>
   meta.page * meta.limit < meta.total ? meta.page + 1 : undefined;
 
 /** Orchard rollups (kvartal count, area, capacity) computed by the backend. */
-export function useFarmRollupQuery(farmId: string) {
+export function useFarmRollupQuery(farmId: string, enabled = true) {
   return useQuery({
     queryKey: landKeys.rollup(farmId),
     queryFn: ({ signal }) => landApi.rollup(farmId, signal),
+    // AGRONOMIST and OPERATOR get 403 on the farm card; they never ask for it.
+    enabled,
   });
 }
 
@@ -61,5 +63,21 @@ export function useLakesQuery(farmId: string) {
     queryKey: landKeys.lakes(farmId),
     queryFn: ({ signal }) => landApi.lakes(farmId, signal),
     select: (page) => page.items,
+  });
+}
+
+/** Tenure card of a parcel (Mülkiyyət / İcarə). */
+export function useParcelTenureQuery(farmId: string, parcelId: string) {
+  return useQuery({
+    queryKey: landKeys.tenure(farmId, parcelId),
+    queryFn: ({ signal }) => landApi.tenure(farmId, parcelId, signal),
+  });
+}
+
+/** Annual lease amount computed by the backend; only requested for leased parcels. */
+export function useLeaseScheduleQuery(farmId: string, parcelId: string) {
+  return useQuery({
+    queryKey: landKeys.leaseSchedule(farmId, parcelId),
+    queryFn: ({ signal }) => landApi.leaseSchedule(farmId, parcelId, signal),
   });
 }

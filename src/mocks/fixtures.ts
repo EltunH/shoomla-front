@@ -1,5 +1,5 @@
 import type { CurrentUser } from '@/features/auth';
-import type { Parcel, Product } from '@/features/land';
+import type { Parcel, ParcelTenure, Product } from '@/features/land';
 import type { Party } from '@/features/registry';
 
 // Demo data adapted from the prototype seed (docs/design/REGISTRY_SPEC.md section 6). Mock only.
@@ -160,6 +160,8 @@ export function seedParties(): Party[] {
       address: 'Quba rayonu',
       note: 'icarə müqaviləsi 2031-ə qədər',
     }),
+    party({ id: 'pty-l-02', farmId: 'f2', type: 'LANDOWNER', name: 'Şamaxı Bələdiyyəsi' }),
+    party({ id: 'pty-l-03', farmId: 'f2', type: 'LANDOWNER', name: 'Vüqar Nəsibov' }),
   ];
 }
 
@@ -243,4 +245,62 @@ export function seedParcels(): ParcelSeed[] {
       rowGroups: [{ rowCount: 96, lengthCm: 11_500 }],
     }),
   ];
+}
+
+export type TenureSeed = Omit<ParcelTenure, 'remainingDays' | 'banner'>;
+
+// Tenure rows (LAND_SPEC 6.4); parcels without a row are OWNED. Fees in qəpik per ha per year.
+export function seedTenures(): Map<string, TenureSeed> {
+  const lease = (seed: Partial<TenureSeed>): TenureSeed => ({
+    tenure: 'LEASE',
+    ownerPartyId: null,
+    leaseFee: null,
+    leasePay: null,
+    contractNo: null,
+    leaseStart: null,
+    leaseEnd: null,
+    updatedAt: STAMP,
+    ...seed,
+  });
+  return new Map([
+    [
+      'f1k2',
+      lease({
+        ownerPartyId: 'pty-l-01',
+        leaseFee: 12_000,
+        leasePay: 'ANNUAL',
+        leaseStart: '2021-03-01',
+        leaseEnd: '2031-03-01',
+      }),
+    ],
+    [
+      'f1k3',
+      lease({
+        ownerPartyId: 'pty-l-01',
+        leaseFee: 11_000,
+        leasePay: 'ANNUAL',
+        leaseStart: '2016-11-15',
+        leaseEnd: '2026-11-15',
+      }),
+    ],
+    [
+      'f2k1',
+      lease({
+        ownerPartyId: 'pty-l-02',
+        leaseFee: 9_500,
+        leasePay: 'ANNUAL',
+        leaseStart: '2019-05-01',
+        leaseEnd: '2029-05-01',
+      }),
+    ],
+    [
+      'f2k2',
+      lease({
+        tenure: 'SHARE_LEASE',
+        ownerPartyId: 'pty-l-03',
+        leaseStart: '2022-01-10',
+        leaseEnd: '2027-01-10',
+      }),
+    ],
+  ]);
 }

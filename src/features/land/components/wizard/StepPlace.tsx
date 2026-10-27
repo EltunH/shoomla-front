@@ -5,6 +5,7 @@ import { Callout, Field, Input, Select } from '@/shared/ui';
 import { useLakesQuery, useProductsQuery } from '@/features/land/api/useLandQueries';
 import { TEXT_MAX } from '@/features/land/schemas';
 import type { ParcelFormValues } from '@/features/land/types';
+import { TenureFields } from './TenureFields';
 
 type StepPlaceProps = {
   form: UseFormReturn<ParcelFormValues>;
@@ -14,7 +15,7 @@ type StepPlaceProps = {
 
 const IRRIGATIONS = ['DRIP', 'TANK', 'CANAL'] as const;
 
-/** Step 1 «Yer» (LAND_SPEC 3.1): fruit, spacing, irrigation, start point, water source. Tenure comes in iteration 2. */
+/** Step 1 «Yer» (LAND_SPEC 3.1): fruit, spacing, irrigation, start point, water source, tenure. */
 export function StepPlace({ form, farmId, isEdit }: StepPlaceProps) {
   const { t } = useTranslation();
   const fieldError = useFieldError();
@@ -86,6 +87,7 @@ export function StepPlace({ form, farmId, isEdit }: StepPlaceProps) {
           </Select>
         )}
       </Field>
+      <TenureFields form={form} farmId={farmId} />
     </div>
   );
 }

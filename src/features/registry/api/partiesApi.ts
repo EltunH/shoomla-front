@@ -15,9 +15,15 @@ export const partyKeys = {
 };
 
 export const partiesApi = {
-  list: (farmId: string, filter: PartyListFilter, page: number, signal?: AbortSignal) =>
+  list: (
+    farmId: string,
+    filter: PartyListFilter,
+    page: number,
+    signal?: AbortSignal,
+    limit = PAGE_SIZE,
+  ) =>
     apiPage('/parties', partySchema, {
-      query: { farmId, type: filter.type, q: filter.q, page, limit: PAGE_SIZE },
+      query: { farmId, type: filter.type, q: filter.q, page, limit },
       ...(signal ? { signal } : {}),
     }),
   create: (body: CreatePartyRequest) =>

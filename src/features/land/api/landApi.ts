@@ -3,12 +3,19 @@ import { apiPage, apiRequest } from '@/shared/api';
 import {
   farmRollupSchema,
   lakeSchema,
+  leaseScheduleSchema,
   parcelHistoryEntrySchema,
   parcelRowGroupSchema,
   parcelSchema,
+  parcelTenureSchema,
   productSchema,
 } from '../schemas';
-import type { CreateParcelRequest, ParcelStatus, UpdateParcelRequest } from '../types';
+import type {
+  CreateParcelRequest,
+  ParcelStatus,
+  UpdateParcelRequest,
+  UpdateTenureRequest,
+} from '../types';
 
 const LIST_LIMIT = 100; // backend maximum page size (CONVENTIONS K-10)
 export const HISTORY_PAGE_SIZE = 15; // prototype shows 15 history rows per page (P:10566)
@@ -30,6 +37,10 @@ export const landKeys = {
     [...landKeys.parcel(farmId, parcelId), 'rows'] as const,
   history: (farmId: string, parcelId: string) =>
     [...landKeys.parcel(farmId, parcelId), 'history'] as const,
+  tenure: (farmId: string, parcelId: string) =>
+    [...landKeys.parcel(farmId, parcelId), 'tenure'] as const,
+  leaseSchedule: (farmId: string, parcelId: string) =>
+    [...landKeys.parcel(farmId, parcelId), 'lease-schedule'] as const,
   products: (farmId: string) => [...landKeys.farm(farmId), 'products'] as const,
   lakes: (farmId: string) => [...landKeys.farm(farmId), 'lakes'] as const,
 };
@@ -68,6 +79,18 @@ export const landApi = {
       query: { farmId, limit: LIST_LIMIT },
       ...signalOption(signal),
     }),
+  tenure: (farmId: string, parcelId: string, signal?: AbortSignal) =>
+    apiRequest(`/parcels/${id(parcelId)}/tenure`, parcelTenureSchema, {
+      query: { farmId },
+      ...signalOption(signal),
+    }),
+  leaseSchedule: (farmId: string, parcelId: string, signal?: AbortSignal) =>
+    apiRequest(`/parcels/${id(parcelId)}/lease-schedule`, leaseScheduleSchema, {
+      query: { farmId },
+      ...signalOption(signal),
+    }),
+  updateTenure: (parcelId: string, body: UpdateTenureRequest) =>
+    apiRequest(`/parcels/${id(parcelId)}/tenure`, parcelTenureSchema, { method: 'PATCH', body }),
   create: (body: CreateParcelRequest) =>
     apiRequest('/parcels', parcelSchema, { method: 'POST', body }),
   update: (parcelId: string, body: UpdateParcelRequest) =>

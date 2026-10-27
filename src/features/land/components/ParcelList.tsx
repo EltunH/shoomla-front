@@ -2,7 +2,7 @@ import { Plus, Sprout } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useTerm } from '@/features/farm-scope';
 import { Button, Card, EmptyState, ErrorState, ListSkeleton } from '@/shared/ui';
-import { useParcelsQuery } from '../api/useLandQueries';
+import { useFarmRollupQuery, useParcelsQuery } from '../api/useLandQueries';
 import { useProductName } from '../hooks/useProductName';
 import { groupByProduct } from '../parcelGroups';
 import { ParcelCardList } from './ParcelCardList';
@@ -10,17 +10,27 @@ import { ParcelTable } from './ParcelTable';
 
 type ParcelListProps = {
   farmId: string;
+  farmName: string;
+  /** Only for roles that may read the farm rollup (LAND_SPEC 1.4). */
+  canSeeRollup: boolean;
   canOpenDetail: boolean;
   /** Present when the user may create a parcel; the empty state then offers it. */
   onCreate?: (() => void) | undefined;
 };
 
 /** Active parcels of one orchard: loading / error / onboarding empty state, then table (desktop) or cards (phone). */
-export function ParcelList({ farmId, canOpenDetail, onCreate }: ParcelListProps) {
+export function ParcelList({
+  farmId,
+  farmName,
+  canSeeRollup,
+  canOpenDetail,
+  onCreate,
+}: ParcelListProps) {
   const { t } = useTranslation();
   const { level2 } = useTerm();
   const query = useParcelsQuery(farmId, 'ACTIVE');
   const productName = useProductName(farmId);
+  const rollup = useFarmRollupQuery(farmId, canSeeRollup).data;
 
   if (query.isPending) return <ListSkeleton />;
   if (query.isError) return <ErrorState error={query.error} onRetry={() => void query.refetch()} />;
@@ -44,14 +54,20 @@ export function ParcelList({ farmId, canOpenDetail, onCreate }: ParcelListProps)
     );
   }
 
-  const groups = groupByProduct(parcels);
+  const listProps = {
+    farmName,
+    rollup,
+    groups: groupByProduct(parcels),
+    productName,
+    canOpenDetail,
+  };
   return (
     <Card>
-      <div className="hidden md:block">
-        <ParcelTable groups={groups} productName={productName} canOpenDetail={canOpenDetail} />
+      <div className="hidden overflow-x-auto md:block">
+        <ParcelTable {...listProps} />
       </div>
       <div className="md:hidden">
-        <ParcelCardList groups={groups} productName={productName} canOpenDetail={canOpenDetail} />
+        <ParcelCardList {...listProps} />
       </div>
       {query.hasNextPage && (
         <div className="flex justify-center border-t border-divider p-3">

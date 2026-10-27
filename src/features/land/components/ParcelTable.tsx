@@ -1,91 +1,145 @@
-import { ChevronRight, Sprout } from 'lucide-react';
+import { ChevronRight, Sprout, Trees } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useTerm } from '@/features/farm-scope';
 import { ROUTES } from '@/shared/config/routes';
 import { formatHectares, formatNumber } from '@/shared/lib/format';
-import { Table, TableHead, Td, Th, Tr } from '@/shared/ui';
 import { useParcelLabel } from '../hooks/useParcelLabel';
 import type { ParcelGroup } from '../parcelGroups';
-import type { Parcel } from '../types';
+import type { FarmRollup, Parcel } from '../types';
+import { OrchardSummary } from './OrchardSummary';
+import { TenureBadge } from './TenureBadge';
 
 type ParcelTableProps = {
+  farmName: string;
+  rollup: FarmRollup | undefined;
   groups: ParcelGroup[];
   productName: (productId: string) => string;
   canOpenDetail: boolean;
 };
 
+// Measured on the prototype ledger (P:736-776): header 10.5px/700 caps, rows 11px 16px, numbers 13px/600.
+const TH =
+  'px-2 py-[10px] text-caption font-bold tracking-[0.04em] text-subtle uppercase first:pl-4';
+const TD = 'px-2 py-[11px] first:pl-4';
+
 function ParcelName({ parcel, canOpenDetail }: { parcel: Parcel; canOpenDetail: boolean }) {
   const label = useParcelLabel()(parcel);
-  if (!canOpenDetail) return <span className="font-bold text-ink">{label}</span>;
+  const className = 'text-control font-bold text-ink';
+  if (!canOpenDetail) return <span className={className}>{label}</span>;
   return (
-    <Link to={ROUTES.parcel(parcel.id)} className="font-bold text-ink hover:underline">
+    <Link to={ROUTES.parcel(parcel.id)} className={`${className} hover:underline`}>
       {label}
     </Link>
   );
 }
 
-/** Desktop ledger (LAND_SPEC 2.1): one fruit-group header row, then its parcels in backend order. */
-export function ParcelTable({ groups, productName, canOpenDetail }: ParcelTableProps) {
+/** Desktop ledger (LAND_SPEC 2.1): orchard header, fruit-group headers, then parcels in backend order. */
+export function ParcelTable({
+  farmName,
+  rollup,
+  groups,
+  productName,
+  canOpenDetail,
+}: ParcelTableProps) {
   const { t } = useTranslation();
   const { level2 } = useTerm();
-  const columnCount = canOpenDetail ? 7 : 6;
+  const columnCount = canOpenDetail ? 8 : 7;
   return (
-    <Table>
-      <TableHead>
+    <table className="w-full border-collapse">
+      <thead>
         <tr>
-          <Th>{level2}</Th>
-          <Th>{t('land.columns.product')}</Th>
-          <Th align="right">{t('land.columns.rows')}</Th>
-          <Th align="right">{t('land.columns.area')}</Th>
-          <Th align="right" title={t('land.capacityHint')}>
+          <th scope="col" className={`${TH} text-left`}>
+            {level2}
+          </th>
+          <th scope="col" className={`${TH} text-left`}>
+            {t('land.columns.product')}
+          </th>
+          <th scope="col" className={`${TH} text-left`}>
+            {t('land.columns.tenure')}
+          </th>
+          <th scope="col" className={`${TH} text-right`}>
+            {t('land.columns.rows')}
+          </th>
+          <th scope="col" className={`${TH} text-right`}>
+            {t('land.columns.area')}
+          </th>
+          <th scope="col" className={`${TH} text-right`} title={t('land.capacityHint')}>
             {t('land.columns.capacity')}
-          </Th>
-          <Th>{t('land.columns.irrigation')}</Th>
+          </th>
+          <th scope="col" className={`${TH} text-left`}>
+            {t('land.columns.irrigation')}
+          </th>
           {canOpenDetail && (
-            <Th>
+            <th scope="col" className={TH}>
               <span className="sr-only">{t('common.actions.open')}</span>
-            </Th>
+            </th>
           )}
         </tr>
-      </TableHead>
+      </thead>
+      <tbody>
+        <tr className="bg-brand-50">
+          <th
+            scope="rowgroup"
+            colSpan={columnCount}
+            className="px-4 py-[13px] text-left font-normal"
+          >
+            <span className="flex items-center gap-[10px]">
+              <Trees aria-hidden className="size-4 text-brand-700" />
+              <span className="text-control font-extrabold text-brand-700">{farmName}</span>
+              <span className="text-badge text-subtle">
+                {groups.map((group) => productName(group.productId)).join(' · ')}
+              </span>
+              <OrchardSummary rollup={rollup} />
+            </span>
+          </th>
+        </tr>
+      </tbody>
       {groups.map((group) => (
         <tbody key={group.productId}>
-          <tr className="border-t border-divider bg-brand-50">
-            <th
-              scope="colgroup"
-              colSpan={columnCount}
-              className="px-5 py-[9px] text-left text-badge font-bold tracking-[0.04em] text-brand-700 uppercase"
-            >
-              {t('land.group', { product: productName(group.productId) })}
+          <tr className="bg-divider">
+            <th scope="colgroup" colSpan={columnCount} className="px-4 py-2 text-left">
+              <span className="flex items-center gap-[9px] text-badge font-bold tracking-[0.05em] text-ink-2 uppercase">
+                <Sprout aria-hidden className="size-3.5 text-muted" />
+                {t('land.group', { product: productName(group.productId) })}
+              </span>
             </th>
           </tr>
           {group.parcels.map((parcel) => (
-            <Tr key={parcel.id}>
-              <Td>
+            <tr key={parcel.id} className="border-t border-divider hover:bg-canvas">
+              <td className={TD}>
                 <span className="flex items-center gap-[10px]">
                   <span className="flex size-[30px] shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
                     <Sprout aria-hidden className="size-4" />
                   </span>
                   <ParcelName parcel={parcel} canOpenDetail={canOpenDetail} />
                 </span>
-              </Td>
-              <Td>{productName(parcel.productId)}</Td>
-              <Td isNumeric>{formatNumber(parcel.rowCount)}</Td>
-              <Td isNumeric>{formatHectares(parcel.areaM2)}</Td>
-              <Td isNumeric className="font-bold text-brand-700">
+              </td>
+              <td className={`${TD} text-badge text-subtle`}>{productName(parcel.productId)}</td>
+              <td className={TD}>
+                <TenureBadge tenure={parcel.tenure} />
+              </td>
+              <td className={`${TD} text-right text-body font-semibold text-ink tnum`}>
+                {formatNumber(parcel.rowCount)}
+              </td>
+              <td className={`${TD} text-right text-body font-semibold text-ink tnum`}>
+                {formatHectares(parcel.areaM2)}
+              </td>
+              <td className={`${TD} text-right text-body font-bold text-brand-700 tnum`}>
                 {formatNumber(parcel.treeCount)}
-              </Td>
-              <Td className="text-muted">{t(`land.irrigation.${parcel.irrigation ?? 'none'}`)}</Td>
+              </td>
+              <td className={`${TD} text-label text-muted`}>
+                {t(`land.irrigation.${parcel.irrigation ?? 'none'}`)}
+              </td>
               {canOpenDetail && (
-                <Td className="w-5 text-subtle">
+                <td className={`${TD} w-5 pr-4 text-subtle`}>
                   <ChevronRight aria-hidden className="size-4" />
-                </Td>
+                </td>
               )}
-            </Tr>
+            </tr>
           ))}
         </tbody>
       ))}
-    </Table>
+    </table>
   );
 }

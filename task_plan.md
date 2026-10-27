@@ -109,7 +109,7 @@ work depend on the land hierarchy (orchard -> kvartal -> seksiya -> rows).
 
 ## Phase 11 - Orchards & Land iteration 2: tenure
 
-Status: in_progress
+Status: complete (tenure card, lease terms, expiry banner, wizard tenure, two-PATCH edit; list/detail aligned to the rendered prototype)
 
 Owner decision Q16 (2026-10-27). Source: LAND_SPEC sections 2.2, 3.1 step 1, 4.3, 6.4, 7.2; backend 3.04.
 
@@ -120,3 +120,18 @@ Owner decision Q16 (2026-10-27). Source: LAND_SPEC sections 2.2, 3.1 step 1, 4.3
   `tenure` inside POST, edit sends a second PATCH to /tenure (partial failure handled, L-19).
 - 11d: tests (card, wizard create with lease, rule errors, edit), docs (API_NEEDS, wiki), gate, commit.
 - Verify: `npm run verify` + `npm run e2e` green.
+
+## Phase 12 - Visual parity with the prototype (owner instruction 2026-10-27)
+
+Status: in_progress
+
+Owner: the whole frontend must look exactly like the prototype, not only the registry modal. Method: render the
+prototype (`agri FMS.dc.html` served read-only on 127.0.0.1:8090) and the app side by side at 1280px and 390px,
+measure computed styles, fix shared primitives first (they cascade), then each screen.
+
+- 12a: shared primitives: Modal, Drawer, Field/Input/Select/Textarea, Button, Table, PageHeader, Card, Callout.
+- 12b: shell: top bar, sidebar nav (incl. registry sub-sections), mobile drawer.
+- 12c: screens: login + forgot password, registry list/detail/form/delete, land list/detail/wizard.
+- 12d: record every remaining difference with its reason (prototype-only tooling, missing backend data) in
+  `docs/design/VISUAL_DIFF.md`.
+- Verify: side-by-side screenshots per screen + gate + e2e.

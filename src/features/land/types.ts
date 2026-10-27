@@ -2,14 +2,18 @@ import type { z } from 'zod';
 import type {
   farmRollupSchema,
   irrigationSchema,
+  leasePaySchema,
+  leaseScheduleSchema,
   lakeSchema,
   parcelFormSchema,
   parcelHistoryEntrySchema,
   parcelRowGroupSchema,
   parcelSchema,
   parcelStatusSchema,
+  parcelTenureSchema,
   productSchema,
   rowGroupSchema,
+  tenureTypeSchema,
 } from './schemas';
 
 export type Irrigation = z.infer<typeof irrigationSchema>;
@@ -22,6 +26,13 @@ export type ParcelHistoryEntry = z.infer<typeof parcelHistoryEntrySchema>;
 export type Product = z.infer<typeof productSchema>;
 export type Lake = z.infer<typeof lakeSchema>;
 export type ParcelFormValues = z.infer<typeof parcelFormSchema>;
+export type TenureType = z.infer<typeof tenureTypeSchema>;
+export type LeasePay = z.infer<typeof leasePaySchema>;
+export type ParcelTenure = z.infer<typeof parcelTenureSchema>;
+export type LeaseSchedule = z.infer<typeof leaseScheduleSchema>;
+
+/** Tenure segment as sent: create puts it inside POST /parcels, edit sends PATCH /parcels/{id}/tenure. */
+export type TenureFields = Omit<ParcelTenure, 'remainingDays' | 'banner' | 'updatedAt'>;
 
 /** Wizard fields as the API expects them (cm, null for empty optional values). */
 export type ParcelFields = {
@@ -40,6 +51,14 @@ export type CreateParcelRequest = ParcelFields & {
   clientUuid: string;
   farmId: string;
   productId: string;
+  /** Omitted = OWNED (no tenure row). */
+  tenure?: TenureFields;
+};
+
+export type UpdateTenureRequest = TenureFields & {
+  farmId: string;
+  /** Tenure has its own lock token; null when no row exists yet. */
+  updatedAt: string | null;
 };
 
 export type UpdateParcelRequest = Partial<ParcelFields> & {

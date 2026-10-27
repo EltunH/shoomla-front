@@ -9,7 +9,7 @@ test('owner opens a parcel from the land list', async ({ page, isMobile }) => {
 
   await expect(page.getByRole('heading', { name: 'Bağlar & Torpaq' })).toBeVisible();
   // Decimal comma regardless of the browser's locale data.
-  await expect(page.getByText('11,1 ha')).toBeVisible();
+  await expect(page.getByText('11,1 ha', { exact: true })).toBeVisible();
 
   const list = isMobile ? page.getByRole('list').first() : page.getByRole('table');
   await list.getByRole('link', { name: /2-ci kvartal/ }).click();
