@@ -261,3 +261,20 @@ Ids are stable; code comments cite Q1 and Q3.
 - Alternative: on phones show one card per variety (name on top, harvest / cost / maya below), like the Kvartallar
   list does - better to read, but a deviation from the prototype.
 - Files: `src/features/plantings/components/SeasonsPanel.tsx`.
+
+### Q21 - Field work: who sees the module (Aqronom, Mühasib)
+
+- Why it matters: the prototype (QS-022, 25.10) shows Sahə işləri to the Aqronom as view-only and hides it from the
+  Mühasib; the backend gives the Aqronom nothing (D26⑥, 403) and the Mühasib read + export (FIELD_WORK_SPEC F-30, F-31).
+- Default chosen: Aqronom hidden (a visible page would only show 403 errors); Mühasib hidden, as for plantings (Q19).
+- Alternative: ask the backend to open the Aqronom read (3.11 recommendation chain) and show the journal read-only.
+- Files: `src/features/auth/permissions.ts` (fieldWork column).
+
+### Q22 - Field work: running sums in the plan drawer and the harvest split
+
+- Why it matters: the prototype shows the day wage total, the per-parcel share (≈) and «CƏMİ (fakt)» while typing
+  (FIELD_WORK_SPEC F-25, F-29). The project rule is that the backend calculates everything; the backend splits wages by
+  largest remainder, so a frontend «≈» can differ from the saved figure.
+- Default chosen: no running sums; the saved figures come from the server after submit. Asked the backend for a plan
+  preview (AN-52).
+- Alternative: show the plain sum of the typed harvest kilograms only (no money), labelled as input total.
