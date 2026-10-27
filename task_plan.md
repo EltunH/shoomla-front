@@ -170,7 +170,7 @@ filledOn`, replant / fill; MSW with R-07a, R-07a-checks warnings, reopen of the 
 
 ## Phase 14 - Field work module (Saha işləri)
 
-Status: in_progress (14a spec, done directly after the owner stopped the subagent)
+Status: complete for iteration 1 (14a-14d, 2026-10-27); iteration 2 pending
 
 Recommended 2026-10-27 (owner asked for a recommendation): field work is the source of harvest facts that feed the
 maya, the season close checks and the plantings KPIs; backend is on `main` (SESSION-STATE:45). Sources: prototype view,
@@ -180,5 +180,5 @@ backend `3.06-field-work.md`, product wiki module page.
   iteration split) - same shape as PLANTINGS_SPEC.md. Verify: every claim cites P:/S6: lines.
 - 14b (done 2026-10-27, 0d92f3f): contract (Zod, API hooks, MSW with the 3.06 rules) + preview endpoints (AN-52,
   AN-57); owner rule: prototype features, backend math.
-- 14c: screens measured against the rendered prototype at 1280 / 390.
-- 14d: tests + e2e, code-review high, docs, wiki, gate, commit.
+- 14c (done 2026-10-27): screens measured against the rendered prototype at 1280 / 390; tests + e2e green.
+- 14d (done 2026-10-27): tests + e2e, code-review high (9 of 10 fixed), docs, wiki, gate, commit.

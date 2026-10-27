@@ -87,11 +87,20 @@ prototype page crashes it (`removeChild` error).
      `src/mocks/fieldWork.ts`, `src/mocks/handlers/fieldWork.ts`; API needs AN-49..AN-57.
    - Owner rule 2026-10-27: build the prototype's features; every figure comes from the backend. Live figures use
      the preview endpoints AN-52 (plan wage / shares) and AN-57 (harvest total / norm), mocked in MSW.
-   - NEXT 14c: screens - route `/field-work` (add to `BUILT_MODULES` in `src/app/router.tsx`, page in `src/pages`),
-     journal V1 (P:1321-1385), plan drawer F1 (P:5127-5275), complete F2 (P:4606-4884), cancel F3 (P:6058-6077),
-     detail F4 (P:4412+, not read yet); i18n az + en; measure against the prototype at 1280 / 390.
-     Keep `src/test/auth.test.tsx` passing (Operator lands on Sahə işləri, heading = `shell.nav.fieldWork`).
-   - Then 14d: tests + e2e, `/code-review` high, VISUAL_DIFF, wiki ingest (field work not in the wiki yet), commit.
+   - 14c done 2026-10-27 (uncommitted until the review fixes land): route `/field-work`, `FieldWorkView` (segment,
+     journal V1), `PlanDrawer` F1, `CompleteDialog` F2, `CancelDialog` F3, `EntryDetailDialog` F4, lookups hook,
+     az + en. Contract additions: `crew[].total`, preview `lineTotals` (AN-58); mock lets the Operator read the
+     plantings list (AN-59). Checked against the prototype at 1280 / 390 with a scratch `@playwright/test` script
+     (MCP browser was locked): journal and drawer match; differences in VISUAL_DIFF. Tests: `src/test/fieldWork.test.tsx`
+     (6) + `e2e/fieldWork.spec.ts` (desktop + phone) green.
+   - 14d done 2026-10-27: `/code-review` high, 10 findings, 9 fixed (debounce loop on object bodies, R-27 / hidden
+     field errors now visible + i18n messages, stale line totals hidden, journal keyed by farm, Aqronom fieldWork = N
+     per Q21, setValue instead of field-array update (focus), pickers keyed by field id, helper reuse from plantings,
+     AN-59 comment); kept 1: `monthAgoIso` overflows at month end exactly like the prototype `_monthAgo`. Test setup:
+     RTL `asyncUtilTimeout` 3 s (lazy routes under parallel load). Owner question Q23 (Operator lookups). Wiki:
+     «Field Work» page. Verify: typecheck, lint, i18n 718 keys, 74 tests, build ok; e2e 8 passed.
+   - NEXT: field work iteration 2 (FIELD_WORK_SPEC 8.2) - attendance tab and material lines first, or the next module
+     (owner choice).
    - Open owner questions with defaults: Q21 (Aqronom / Mühasib hidden), Q20 (phone season table).
      Working rules this owner set: act without asking; reply in Azerbaijani; run `/code-review` (high) on every
      multi-file change before committing and fix its findings; use installed skills (design-review etc.) proactively;

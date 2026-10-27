@@ -281,3 +281,14 @@ Ids are stable; code comments cite Q1 and Q3.
 - Default chosen: no running sums; the saved figures come from the server after submit. Asked the backend for a plan
   preview (AN-52).
 - Alternative: show the plain sum of the typed harvest kilograms only (no money), labelled as input total.
+
+### Q23 - Field work: the Operator's parcel and variety lookups
+
+- Why it matters: the Operator (briqadir) is the main user of the plan drawer, but the backend gives the Operator no
+  land / plantings read (3.03:130 open, 3.05 Operator 403). 3.03:54 itself says the field-work forms need a parcel
+  reference read. Without it the Operator cannot pick a parcel or a variety.
+- Default chosen: the mock lets the Operator read the plantings list (parcels and varieties were already open to all
+  roles); asked the backend for a narrow reference read (AN-59). Nav stays as it is (no Plantings / Land for Operator).
+- Alternative: a field-work specific lookup endpoint (`GET /v1/work-entries/lookups`) returning parcels with their
+  planted varieties.
+- Files: `src/mocks/handlers/plantings.ts` (`LIST_READERS`), `src/features/field-work/hooks/useFieldWorkLookups.ts`.
