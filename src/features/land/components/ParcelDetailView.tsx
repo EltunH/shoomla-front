@@ -1,4 +1,4 @@
-import { ChevronRight, Pencil, Sprout, Trash2 } from 'lucide-react';
+import { Pencil, Sprout, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useNavigate } from 'react-router';
@@ -22,6 +22,9 @@ import { ParcelWizard } from './ParcelWizard';
 
 type Dialog = 'none' | 'edit' | 'archive';
 
+// Detail card actions (prototype L499-501): 12px, 8px 13px, 8px radius, 13px icons.
+const ACTION = 'gap-1.5 rounded-lg px-[13px] py-2';
+
 function Breadcrumb({
   farmName,
   group,
@@ -32,22 +35,26 @@ function Breadcrumb({
   label: string;
 }) {
   const { t } = useTranslation();
-  const separator = <ChevronRight aria-hidden className="size-3.5 text-disabled" />;
+  const separator = (
+    <span aria-hidden className="text-disabled">
+      ›
+    </span>
+  );
   return (
-    <nav aria-label={t('land.detail.breadcrumb')} className="mb-[14px]">
-      <ol className="flex flex-wrap items-center gap-1 text-control font-medium text-muted">
+    <nav aria-label={t('land.detail.breadcrumb')} className="mb-[18px]">
+      <ol className="flex flex-wrap items-center gap-2 text-body font-medium text-muted">
         <li>
           <Link to={MODULE_PATHS.orchards} className="hover:underline">
             {farmName}
           </Link>
         </li>
-        <li className="flex items-center gap-1">
+        <li className="flex items-center gap-2">
           {separator}
           <Link to={MODULE_PATHS.orchards} className="hover:underline">
             {group}
           </Link>
         </li>
-        <li className="flex items-center gap-1 font-semibold text-brand-700" aria-current="page">
+        <li className="flex items-center gap-2 font-semibold text-brand-700" aria-current="page">
           {separator}
           {label}
         </li>
@@ -72,32 +79,45 @@ function ParcelDetail({ parcel, farmName, canWrite }: ParcelDetailProps) {
       <Breadcrumb farmName={farmName} group={t('land.group', { product })} label={label} />
       <div className="grid gap-[18px] md:grid-cols-2 md:items-start">
         <Card className="flex flex-col gap-[14px] p-[18px]">
-          <div className="flex flex-col gap-[10px]">
+          {/* Title and actions share one wrapping row; the actions wrap under the title (prototype L495). */}
+          <div className="flex flex-wrap items-center gap-2">
             <h2 className="flex items-center gap-2 text-card-title font-bold text-ink">
-              <Sprout aria-hidden className="size-4 text-brand-600" />
+              <Sprout aria-hidden className="size-[17px] text-brand-600" />
               {label} · {product}
               {isArchived && <Badge>{t('land.archived.badge')}</Badge>}
             </h2>
             {canWrite && !isArchived && (
-              <div className="flex flex-wrap justify-end gap-2">
+              <div className="ml-auto flex flex-wrap gap-2">
                 {/* Plantings module is not built yet (AN-19); visible, disabled (owner answer Q17). */}
                 <ComingSoon>
-                  <Button variant="secondary" disabled className="border-brand-200 bg-brand-50">
-                    <Sprout aria-hidden className="size-[14px]" />
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    disabled
+                    className={`${ACTION} border-brand-200 bg-brand-50`}
+                  >
+                    <Sprout aria-hidden className="size-[13px]" />
                     {t('land.detail.addPlanting')}
                   </Button>
                 </ComingSoon>
                 <Button
                   variant="secondary"
+                  size="sm"
+                  className={ACTION}
                   onClick={() => setDialog('edit')}
                   // Editing also edits the tenure segment, so its current token must be known first.
                   disabled={!tenure.isSuccess}
                 >
-                  <Pencil aria-hidden className="size-[14px]" />
+                  <Pencil aria-hidden className="size-[13px]" />
                   {t('land.detail.edit')}
                 </Button>
-                <Button variant="dangerOutline" onClick={() => setDialog('archive')}>
-                  <Trash2 aria-hidden className="size-[14px]" />
+                <Button
+                  variant="dangerOutline"
+                  size="sm"
+                  className={`${ACTION} text-danger`}
+                  onClick={() => setDialog('archive')}
+                >
+                  <Trash2 aria-hidden className="size-[13px]" />
                   {t('land.detail.delete')}
                 </Button>
               </div>

@@ -29,15 +29,15 @@ export function ParcelHistory({ parcel }: { parcel: Parcel }) {
   };
 
   return (
-    <details className="group border-t border-divider pt-3">
-      <summary className="flex cursor-pointer list-none items-center gap-2 text-body font-bold text-ink-2">
+    <details className="group -mt-px border-t border-divider pt-3">
+      <summary className="flex cursor-pointer list-none items-center gap-1.5 text-label font-semibold text-ink-3">
         <ChevronRight
           aria-hidden
-          className="size-4 text-subtle transition-transform group-open:rotate-90"
+          className="size-[13px] shrink-0 text-subtle transition-transform group-open:rotate-90"
         />
         {t('land.history.title')}
         {total !== undefined && (
-          <span className="text-label font-normal text-subtle">
+          <span className="text-[11px] font-normal text-subtle">
             {t('land.history.count', { count: total })}
           </span>
         )}

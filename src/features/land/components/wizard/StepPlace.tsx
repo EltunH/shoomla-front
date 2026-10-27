@@ -45,11 +45,11 @@ export function StepPlace({ form, farmId, isEdit }: StepPlaceProps) {
   return (
     <div className="flex flex-col gap-[14px]">
       {!isEdit && (
-        <div className="flex items-start gap-2 rounded-input border border-brand-100 bg-brand-50 px-[13px] py-[10px] text-body text-ink-2">
-          <MapPin aria-hidden className="mt-0.5 size-[14px] shrink-0 text-brand-600" />
+        <div className="flex items-start gap-[9px] rounded-input border border-brand-100 bg-brand-50 px-[13px] py-[10px] text-compact leading-normal text-brand-800">
+          <MapPin aria-hidden className="mt-px size-[15px] shrink-0 text-brand-600" />
           <span>
             {productName && (
-              <b className="font-bold text-brand-700">
+              <b className="font-bold">
                 {t('land.wizard.placeTitle', {
                   product: productName,
                   term: level2.toLocaleLowerCase('az'),
@@ -61,7 +61,7 @@ export function StepPlace({ form, farmId, isEdit }: StepPlaceProps) {
           </span>
         </div>
       )}
-      <div className="grid gap-[14px] md:grid-cols-2">
+      <div className="grid gap-3 md:grid-cols-2">
         <Field label={t('land.wizard.farm')} size="large">
           {(control) => (
             // The wizard writes to the selected orchard; switching orchard happens in the top bar.

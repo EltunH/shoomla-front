@@ -16,7 +16,7 @@ function GroupRow({ group }: { group: ParcelRowGroup }) {
       : t('land.rows.range', { from: group.fromRow, to: group.toRow });
   const trees = formatNumber(group.treesPerRow);
   return (
-    <li className="border-t border-divider px-4 py-3 first:border-t-0">
+    <li className="border-t border-divider py-3 first:border-t-0 first:pt-0">
       <p className="flex flex-wrap items-baseline gap-x-3 text-body tnum">
         <span className="font-semibold text-ink">{range}</span>
         <span className="text-muted">
@@ -57,32 +57,32 @@ export function ParcelRowGroups({ parcel }: { parcel: Parcel }) {
   const rows = useParcelRowsQuery(parcel.farmId, parcel.id);
 
   return (
-    <Card>
-      <div className="flex items-center justify-between gap-3 border-b border-divider px-4 py-3">
-        <h2 className="flex items-center gap-2 text-card-title font-bold text-ink">
-          <Rows3 aria-hidden className="size-4 text-muted" />
-          {t('land.rows.title')}
-        </h2>
-        <span className="text-label text-muted tnum">
-          {t('land.rows.caption', { startPoint: parcel.startPoint })}
-        </span>
-      </div>
-      {rows.isPending && <ListSkeleton rows={3} />}
-      {rows.isError && (
-        <div className="p-4">
-          <ErrorState error={rows.error} onRetry={() => void rows.refetch()} />
+    // Desktop: spans two grid rows and stretches to the attribute card + 18px; the list scrolls inside
+    // (prototype grid-area 1/2/span 2 with an absolutely inset 18px body).
+    <Card className="md:relative md:row-span-2 md:self-stretch">
+      <div className="flex flex-col p-[18px] md:absolute md:inset-0">
+        <div className="mb-1 flex items-center gap-2">
+          <h2 className="flex items-center gap-2 text-input font-semibold text-ink">
+            <Rows3 aria-hidden className="size-4 text-brand-600" />
+            {t('land.rows.title')}
+          </h2>
+          <span className="ml-auto text-right text-[11px] font-semibold text-subtle tnum">
+            {t('land.rows.caption', { startPoint: parcel.startPoint })}
+          </span>
         </div>
-      )}
-      {rows.isSuccess && (
-        <ul>
-          {rows.data.map((group) => (
-            <GroupRow key={group.fromRow} group={group} />
-          ))}
-        </ul>
-      )}
-      <p className="border-t border-divider px-4 py-[10px] text-label text-subtle">
-        {t('land.rows.sortNote')}
-      </p>
+        <p className="mb-3 text-badge text-subtle">{t('land.rows.sortNote')}</p>
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          {rows.isPending && <ListSkeleton rows={3} />}
+          {rows.isError && <ErrorState error={rows.error} onRetry={() => void rows.refetch()} />}
+          {rows.isSuccess && (
+            <ul>
+              {rows.data.map((group) => (
+                <GroupRow key={group.fromRow} group={group} />
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
     </Card>
   );
 }

@@ -67,7 +67,7 @@ export function TenureDetails({ form, farmId }: FormProps & { farmId: string }) 
         <legend className="px-1 text-caption font-bold tracking-[0.06em] text-subtle uppercase">
           {t('land.wizard.leasePanel')}
         </legend>
-        <div className="grid gap-[14px] md:grid-cols-2">
+        <div className="grid gap-3 md:grid-cols-2">
           {tenure !== 'SHARE_LEASE' && (
             <>
               <Field

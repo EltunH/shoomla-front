@@ -19,13 +19,13 @@ export function WizardStepper({ steps, current }: WizardStepperProps) {
             <li
               aria-current={isCurrent ? 'step' : undefined}
               className={cn(
-                'flex items-center gap-2 text-[11px] font-semibold',
+                'flex items-center gap-1.5 text-[11px] font-semibold',
                 isCurrent ? 'text-brand-700' : 'text-subtle',
               )}
             >
               <span
                 className={cn(
-                  'flex size-[22px] items-center justify-center rounded-full text-[10.5px] font-bold',
+                  'flex size-[22px] items-center justify-center rounded-full text-[11px] font-bold',
                   isCurrent && 'bg-brand-600 text-white',
                   isDone && 'bg-brand-100 text-brand-700',
                   !isCurrent && !isDone && 'bg-divider text-subtle',

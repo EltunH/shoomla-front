@@ -19,7 +19,7 @@ function Attribute({ label, children }: { label: string; children: ReactNode }) 
   return (
     <div>
       <dt className="text-[11px] text-subtle">{label}</dt>
-      <dd className="text-body font-semibold text-ink tnum">{children}</dd>
+      <dd className="mt-0.5 text-body font-semibold text-ink tnum">{children}</dd>
     </div>
   );
 }
@@ -100,7 +100,7 @@ export function ParcelAttributes({ parcel, tenure }: ParcelAttributesProps) {
 
   return (
     <div className="flex flex-col gap-[14px]">
-      <dl className="grid grid-cols-1 gap-x-5 gap-y-3 sm:grid-cols-2">
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
         <Attribute label={t('land.detail.size')}>
           {t('land.detail.sizeValue', {
             area: formatHectares(parcel.areaM2),
