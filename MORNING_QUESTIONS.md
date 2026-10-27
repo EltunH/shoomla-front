@@ -154,6 +154,8 @@ Ids are stable; code comments cite Q1 and Q3.
 
 ### Q10 - Active switch on mobile cards
 
+- **Answered 2026-10-27:** keep the switch on mobile cards.
+
 - Why it matters: the prototype has no way to toggle active on phones (G-25).
 - Default chosen: switch added to each card.
 - If not wanted: remove it from `PartyCardList`; the toggle stays in the table.
