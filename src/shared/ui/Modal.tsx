@@ -3,12 +3,12 @@ import { Dialog } from 'radix-ui';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
-import { IconButton } from './IconButton';
 
+// Prototype `.agri-modal-card` (agri FMS.dc.html L38-59): 420px by default; content-rich modals (the prototype's
+// ":has(> *:nth-child(5))" rule) widen to min(880px, 92vw) from 960px up.
 const WIDTHS = {
-  sm: 'md:max-w-[400px]',
-  md: 'md:max-w-[420px]',
-  lg: 'md:max-w-[460px]',
+  compact: 'max-w-[420px]',
+  wide: 'max-w-[420px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]',
 } as const;
 
 type ModalProps = {
@@ -20,12 +20,17 @@ type ModalProps = {
   icon?: ReactNode;
   footer?: ReactNode;
   width?: keyof typeof WIDTHS;
+  /**
+   * form: 17px title, close button, buttons on the left (catAdd L4140). confirm: icon tile + 16px title, no close
+   * button, buttons on the right (regDelOpen L4021).
+   */
+  variant?: 'form' | 'confirm';
   children?: ReactNode;
 };
 
 /**
- * Centred modal card on desktop, full-screen sheet on phones (backend spec 3.10.8: form = full-screen sheet).
- * Header and footer stay fixed while the body scrolls (prototype .agri-modal-card rule).
+ * Centred modal card on every screen size, as in the prototype. Header and button strip stay put while the middle
+ * scrolls (owner request 11.08, prototype L36-40); buttons sit left, primary first.
  */
 export function Modal({
   open,
@@ -34,44 +39,63 @@ export function Modal({
   description,
   icon,
   footer,
-  width = 'md',
+  width = 'compact',
+  variant = 'form',
   children,
 }: ModalProps) {
+  const isConfirm = variant === 'confirm';
   const { t } = useTranslation();
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-60 animate-fade bg-overlay" />
-        <Dialog.Content
-          // Radix links a Description automatically; without one it expects an explicit opt-out.
-          {...(description ? {} : { 'aria-describedby': undefined })}
-          className={cn(
-            'fixed inset-0 z-60 flex animate-fade flex-col bg-surface',
-            'md:inset-auto md:top-1/2 md:left-1/2 md:max-h-[85vh] md:w-[calc(100vw-40px)] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-modal md:shadow-modal',
-            WIDTHS[width],
-          )}
-        >
-          <div className="flex items-start gap-[10px] border-b border-divider px-5 pt-4 pb-[10px] md:px-6">
-            {icon}
-            <div className="min-w-0 flex-1">
-              <Dialog.Title className="text-modal-title font-bold text-ink">{title}</Dialog.Title>
-              {description && (
-                <Dialog.Description className="mt-1 text-compact text-muted">
-                  {description}
-                </Dialog.Description>
+        <Dialog.Overlay className="fixed inset-0 z-60 flex animate-fade items-center justify-center bg-overlay-modal p-5">
+          <Dialog.Content
+            // Radix links a Description automatically; without one it expects an explicit opt-out.
+            {...(description ? {} : { 'aria-describedby': undefined })}
+            className={cn(
+              'flex max-h-[calc(100vh-40px)] w-full animate-fade flex-col overflow-hidden rounded-modal bg-surface px-6 py-4 lg:px-[34px] lg:py-[26px]',
+              WIDTHS[width],
+            )}
+          >
+            <div className="flex items-center justify-between gap-[10px] border-b border-hairline pb-[10px]">
+              {icon}
+              <div className="min-w-0 flex-1">
+                <Dialog.Title
+                  className={cn(
+                    'font-bold text-ink',
+                    isConfirm ? 'text-modal-title' : 'text-drawer-title',
+                  )}
+                >
+                  {title}
+                </Dialog.Title>
+                {description && (
+                  <Dialog.Description className="mt-[3px] text-[11px] font-medium text-muted">
+                    {description}
+                  </Dialog.Description>
+                )}
+              </div>
+              {!isConfirm && (
+                <Dialog.Close
+                  aria-label={t('common.actions.close')}
+                  className="flex size-7 shrink-0 items-center justify-center rounded-[7px] text-subtle hover:brightness-[0.955]"
+                >
+                  <X aria-hidden className="size-[17px]" />
+                </Dialog.Close>
               )}
             </div>
-            <Dialog.Close asChild>
-              <IconButton label={t('common.actions.close')} icon={<X className="size-[18px]" />} />
-            </Dialog.Close>
-          </div>
-          <div className="flex-1 overflow-y-auto px-5 py-4 md:px-6">{children}</div>
-          {footer && (
-            <div className="flex flex-wrap items-center justify-end gap-[10px] border-t border-divider px-5 pt-[10px] pb-4 md:px-6">
-              {footer}
-            </div>
-          )}
-        </Dialog.Content>
+            <div className="-mx-1 flex-1 overflow-y-auto px-1 pt-4 pb-4">{children}</div>
+            {footer && (
+              <div
+                className={cn(
+                  'flex flex-wrap items-center gap-[10px] border-t border-hairline pt-[10px]',
+                  isConfirm && 'justify-end',
+                )}
+              >
+                {footer}
+              </div>
+            )}
+          </Dialog.Content>
+        </Dialog.Overlay>
       </Dialog.Portal>
     </Dialog.Root>
   );

@@ -5,6 +5,7 @@ import { canSee, useCurrentUser } from '@/features/auth';
 import { FarmSwitcher } from '@/features/farm-scope';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { IconButton, LanguageToggle, Logo } from '@/shared/ui';
+import { useNavStore } from './useNavStore';
 
 function initials(name: string) {
   return name
@@ -20,16 +21,25 @@ export function TopBar({ onOpenMenu }: { onOpenMenu: () => void }) {
   const { t } = useTranslation();
   const user = useCurrentUser();
   const roleLabel = t(`shell.roles.${user.role}`);
+  const isCollapsed = useNavStore((state) => state.isCollapsed);
+  const toggleCollapsed = useNavStore((state) => state.toggleCollapsed);
 
   return (
-    <header className="sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]">
+    <header className="sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[18px]">
       <IconButton
         label={t('shell.openMenu')}
         icon={<PanelLeft className="size-[19px]" />}
         onClick={onOpenMenu}
         className="md:hidden"
       />
-      <Link to={MODULE_PATHS.dashboard} className="hidden w-[180px] shrink-0 md:block">
+      <IconButton
+        label={t(isCollapsed ? 'shell.expandNav' : 'shell.collapseNav')}
+        icon={<PanelLeft className="size-[19px]" />}
+        onClick={toggleCollapsed}
+        aria-pressed={isCollapsed}
+        className="hidden md:flex"
+      />
+      <Link to={MODULE_PATHS.dashboard} className="hidden w-[150px] shrink-0 md:block">
         <Logo className="h-7" />
       </Link>
       <FarmSwitcher />

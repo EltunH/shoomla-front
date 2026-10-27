@@ -1,4 +1,4 @@
-import type { UseFormReturn } from 'react-hook-form';
+import { useWatch, type UseFormReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useLandownersQuery } from '@/features/registry';
 import { useFieldError } from '@/shared/i18n';
@@ -19,7 +19,7 @@ export function TenureFields({ form, farmId }: TenureFieldsProps) {
   const { t } = useTranslation();
   const fieldError = useFieldError();
   const landowners = useLandownersQuery(farmId);
-  const tenure = form.watch('tenure');
+  const tenure = useWatch({ control: form.control, name: 'tenure' });
   const { errors } = form.formState;
   const kinds = OFFERED.includes(tenure) ? OFFERED : [...OFFERED, tenure];
 

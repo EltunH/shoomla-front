@@ -43,7 +43,7 @@ export function PartyDetailDialog({
     <Modal
       open
       onOpenChange={onOpenChange}
-      width="lg"
+      width="wide"
       title={party.name}
       footer={
         canWrite ? (

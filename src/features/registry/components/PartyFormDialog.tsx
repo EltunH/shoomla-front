@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm, type UseFormSetError } from 'react-hook-form';
+import { useForm, useWatch, type UseFormSetError } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { useFieldError } from '@/shared/i18n';
@@ -62,6 +62,7 @@ export function PartyFormDialog({
     values: toFormValues(party),
   });
   const { errors } = form.formState;
+  const hasName = useWatch({ control: form.control, name: 'name' }).trim() !== '';
   const showOptional = true;
 
   const handleSuccess = (saved: Party) => {
@@ -95,6 +96,7 @@ export function PartyFormDialog({
     <Modal
       open={open}
       onOpenChange={onOpenChange}
+      width="wide"
       title={title}
       footer={
         <>
@@ -102,24 +104,24 @@ export function PartyFormDialog({
             type="submit"
             form="party-form"
             size="lg"
-            disabled={mutation.isPending}
+            // Grey and inert until the name is filled in, like the prototype's save button.
+            disabled={mutation.isPending || !hasName}
             aria-busy={mutation.isPending}
           >
             {t(party ? 'common.actions.save' : 'common.actions.add')}
           </Button>
+          <Button variant="secondary" size="lg" onClick={() => onOpenChange(false)}>
+            {t('common.actions.cancel')}
+          </Button>
           {party && canDelete && (
             <Button
               variant="dangerOutline"
-              size="lg"
-              className="mr-auto md:order-first"
+              className="ml-auto px-[14px] py-[10px]"
               onClick={() => onDelete(party)}
             >
               {t('common.actions.delete')}
             </Button>
           )}
-          <Button variant="secondary" size="lg" onClick={() => onOpenChange(false)}>
-            {t('common.actions.cancel')}
-          </Button>
         </>
       }
     >
@@ -220,9 +222,11 @@ export function PartyFormDialog({
             />
           )}
         </Field>
-        <Callout tone={party ? 'warning' : 'neutral'}>
-          {t(party ? 'registry.form.editNote' : 'registry.form.createNote')}
-        </Callout>
+        {party ? (
+          <Callout tone="warning">{t('registry.form.editNote')}</Callout>
+        ) : (
+          <p className="text-badge text-subtle">{t('registry.form.createNote')}</p>
+        )}
       </form>
     </Modal>
   );

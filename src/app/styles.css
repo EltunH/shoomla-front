@@ -59,6 +59,9 @@
   --color-progress-soft: #dbeafe;
 
   --color-overlay: rgb(15 23 42 / 0.45);
+  --color-overlay-modal: rgb(15 23 42 / 0.5);
+  --color-hairline: #eef2f7;
+  --radius-input: 10px;
 
   --radius-chip: 7px;
   --radius-control: 9px;

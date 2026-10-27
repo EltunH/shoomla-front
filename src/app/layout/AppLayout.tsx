@@ -5,7 +5,9 @@ import { useTranslation } from 'react-i18next';
 import { Outlet } from 'react-router';
 import { RequireAuth } from '@/features/auth';
 import { IconButton, ListSkeleton } from '@/shared/ui';
+import { cn } from '@/shared/lib/cn';
 import { SidebarNav } from './SidebarNav';
+import { useNavStore } from './useNavStore';
 import { TopBar } from './TopBar';
 
 /** Off-canvas nav for phones (< 820px, prototype L8422): overlay below the header, closes on navigation. */
@@ -44,12 +46,18 @@ function MobileNav({
 
 function Shell() {
   const [isMenuOpen, setMenuOpen] = useState(false);
+  const isCollapsed = useNavStore((state) => state.isCollapsed);
   return (
     <div className="min-h-screen bg-canvas">
       <TopBar onOpenMenu={() => setMenuOpen(true)} />
       <div className="flex">
-        <aside className="sticky top-[60px] hidden h-[calc(100vh-60px)] w-[236px] shrink-0 overflow-y-auto border-r border-border bg-surface px-3 py-[14px] md:block">
-          <SidebarNav onNavigate={() => undefined} />
+        <aside
+          className={cn(
+            'sticky top-[60px] hidden h-[calc(100vh-60px)] shrink-0 overflow-y-auto border-r border-border bg-surface py-[14px] md:block',
+            isCollapsed ? 'w-16 px-3' : 'w-[236px] px-3',
+          )}
+        >
+          <SidebarNav onNavigate={() => undefined} isCollapsed={isCollapsed} />
         </aside>
         <main className="min-w-0 flex-1 px-[14px] pt-4 pb-[88px] md:px-[30px] md:pt-[26px] md:pb-[60px]">
           <Suspense fallback={<ListSkeleton />}>

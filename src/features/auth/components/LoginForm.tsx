@@ -5,10 +5,13 @@ import { Link } from 'react-router';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { ROUTES } from '@/shared/config/routes';
 import { useFieldError } from '@/shared/i18n';
-import { Button, Callout, Checkbox, Field, Input } from '@/shared/ui';
+import { Button, Callout, Field, Input } from '@/shared/ui';
 import { useLoginMutation } from '../api/useLoginMutation';
 import { loginFormSchema } from '../schemas';
 import type { CurrentUser, LoginForm as LoginFormValues } from '../types';
+
+// Prototype login inputs: 9px radius, 14px text (the in-app forms use 10px / 13.5px).
+const AUTH_INPUT = 'rounded-control text-input';
 
 type LoginFormProps = {
   onSuccess: (user: CurrentUser) => void;
@@ -35,15 +38,20 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
   });
 
   return (
-    <form onSubmit={(event) => void handleSubmit(event)} noValidate className="flex flex-col gap-4">
-      <div>
+    // Spacing measured on the prototype login (L105-121): fields 28 / 16, link row 14, button 22.
+    <form onSubmit={(event) => void handleSubmit(event)} noValidate className="flex flex-col">
+      <div className="mb-7">
         <h1 className="text-auth-title font-bold tracking-[-0.02em] text-ink">
           {t('auth.loginTitle')}
         </h1>
-        <p className="mt-1 text-input text-muted">{t('auth.loginSubtitle')}</p>
+        <p className="mt-1.5 text-input text-muted">{t('auth.loginSubtitle')}</p>
       </div>
-      {login.isError && <Callout tone="danger">{t(loginErrorKey(login.error))}</Callout>}
-      <Field label={t('auth.email')} error={fieldError(errors.email)}>
+      {login.isError && (
+        <div className="mb-4">
+          <Callout tone="danger">{t(loginErrorKey(login.error))}</Callout>
+        </div>
+      )}
+      <Field label={t('auth.email')} size="auth" error={fieldError(errors.email)}>
         {(control) => (
           <Input
             {...control}
@@ -51,21 +59,25 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
             type="email"
             autoComplete="username"
             placeholder={t('auth.emailPlaceholder')}
+            className={AUTH_INPUT}
           />
         )}
       </Field>
-      <Field label={t('auth.password')} error={fieldError(errors.password)}>
-        {(control) => (
-          <Input
-            {...control}
-            {...form.register('password')}
-            type="password"
-            autoComplete="current-password"
-          />
-        )}
-      </Field>
-      <div className="flex items-center justify-between gap-3">
-        <Checkbox label={t('auth.rememberMe')} {...form.register('rememberMe')} />
+      <div className="mt-4">
+        <Field label={t('auth.password')} size="auth" error={fieldError(errors.password)}>
+          {(control) => (
+            <Input
+              {...control}
+              {...form.register('password')}
+              type="password"
+              autoComplete="current-password"
+              className={AUTH_INPUT}
+            />
+          )}
+        </Field>
+      </div>
+      {/* The prototype has no «remember me»; the backend flag is sent as true (rememberMe default). */}
+      <div className="mt-[14px] flex justify-end">
         <Link
           to={ROUTES.forgotPassword}
           className="text-body font-semibold text-brand-600 hover:text-brand-700"
@@ -73,7 +85,13 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
           {t('auth.forgotLink')}
         </Link>
       </div>
-      <Button type="submit" size="block" disabled={login.isPending} aria-busy={login.isPending}>
+      <Button
+        type="submit"
+        size="block"
+        className="mt-[22px] text-[15px]"
+        disabled={login.isPending}
+        aria-busy={login.isPending}
+      >
         {t('auth.submit')}
       </Button>
     </form>

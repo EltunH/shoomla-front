@@ -1,5 +1,5 @@
 import { Plus, X } from 'lucide-react';
-import { useFieldArray, type UseFormReturn } from 'react-hook-form';
+import { useFieldArray, useWatch, type UseFormReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useTerm } from '@/features/farm-scope';
 import { useFieldError } from '@/shared/i18n';
@@ -15,7 +15,7 @@ export function StepSections({ form }: { form: UseFormReturn<ParcelFormValues> }
   const { level3 } = useTerm();
   const term = level3.toLocaleLowerCase('az');
   const sections = useFieldArray({ control: form.control, name: 'sections' });
-  const hasSections = form.watch('hasSections');
+  const hasSections = useWatch({ control: form.control, name: 'hasSections' });
   const { errors } = form.formState;
 
   return (

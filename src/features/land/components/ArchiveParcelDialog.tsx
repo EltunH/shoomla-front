@@ -42,7 +42,7 @@ export function ArchiveParcelDialog({
     <Modal
       open
       onOpenChange={(open) => !open && onClose()}
-      width="sm"
+      variant="confirm"
       title={t('land.archive.title')}
       icon={
         <span className="flex size-[34px] shrink-0 items-center justify-center rounded-control bg-warning-tint">

@@ -41,7 +41,13 @@ function RegistrySubNav({ onNavigate }: { onNavigate: () => void }) {
 }
 
 /** Flat module list filtered by role (UX only), Registry sub-sections, and sign-out at the bottom. */
-export function SidebarNav({ onNavigate }: { onNavigate: () => void }) {
+type SidebarNavProps = {
+  onNavigate: () => void;
+  /** Icon rail (desktop collapse): labels move into tooltips, Registry sub-sections are hidden. */
+  isCollapsed?: boolean;
+};
+
+export function SidebarNav({ onNavigate, isCollapsed = false }: SidebarNavProps) {
   const { t } = useTranslation();
   const { role } = useCurrentUser();
   const navigate = useNavigate();
@@ -56,18 +62,22 @@ export function SidebarNav({ onNavigate }: { onNavigate: () => void }) {
     <nav aria-label={t('shell.mainNav')} className="flex flex-col">
       {MODULES.filter((module) => canSee(role, module)).map((module) => {
         const Icon = NAV_ICONS[module];
+        const label = t(`shell.nav.${module}`);
         return (
           <div key={module}>
             <NavLink
               to={MODULE_PATHS[module]}
               end={module === 'dashboard'}
               onClick={onNavigate}
-              className={itemClasses}
+              className={(state) => cn(itemClasses(state), isCollapsed && 'justify-center px-0')}
+              {...(isCollapsed ? { 'aria-label': label, title: label } : {})}
             >
               <Icon aria-hidden className="size-[19px] shrink-0" />
-              {t(`shell.nav.${module}`)}
+              {!isCollapsed && label}
             </NavLink>
-            {module === 'registry' && isRegistryOpen && <RegistrySubNav onNavigate={onNavigate} />}
+            {module === 'registry' && isRegistryOpen && !isCollapsed && (
+              <RegistrySubNav onNavigate={onNavigate} />
+            )}
           </div>
         );
       })}
@@ -75,10 +85,14 @@ export function SidebarNav({ onNavigate }: { onNavigate: () => void }) {
       <button
         type="button"
         onClick={handleLogout}
-        className="flex items-center gap-3 rounded-control px-3 py-[10px] text-control font-medium text-muted hover:bg-canvas"
+        {...(isCollapsed ? { 'aria-label': t('auth.logout'), title: t('auth.logout') } : {})}
+        className={cn(
+          'flex items-center gap-3 rounded-control px-3 py-[10px] text-control font-medium text-muted hover:bg-canvas',
+          isCollapsed && 'justify-center px-0',
+        )}
       >
         <LogOut aria-hidden className="size-[19px]" />
-        {t('auth.logout')}
+        {!isCollapsed && t('auth.logout')}
       </button>
     </nav>
   );

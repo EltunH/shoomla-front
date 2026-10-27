@@ -65,13 +65,11 @@
   "auth": {
     "brandHeadline": "Bağ və üzümlüyü tək sistemdə idarə edin.",
     "brandText": "Çox-bağ, tək təşkilat. Torpaq → əkmə → əməliyyat → mənfəət.",
-    "brandStats": "12 modul · AZ / EN",
     "loginTitle": "Daxil olun",
     "loginSubtitle": "Hesabınıza giriş edin",
     "email": "E-poçt",
     "emailPlaceholder": "ad@sirket.az",
     "password": "Parol",
-    "rememberMe": "Məni xatırla",
     "forgotLink": "Parolu unutmusunuz?",
     "submit": "Daxil ol",
     "invalidCredentials": "E-poçt və ya parol yanlışdır.",
@@ -84,7 +82,9 @@
     "sentNoLink": "Link gəlmədi?",
     "resend": "Yenidən göndər",
     "footer": "© {{year}} Shoomla",
-    "logout": "Çıxış"
+    "logout": "Çıxış",
+    "brandModules": "12 modul",
+    "brandLanguages": "AZ / EN"
   },
   "shell": {
     "nav": {
@@ -119,7 +119,9 @@
       "AGRONOMIST": "Aqronom",
       "OPERATOR": "Operator",
       "VIEWER": "Baxış"
-    }
+    },
+    "collapseNav": "Menyunu yığ",
+    "expandNav": "Menyunu aç"
   },
   "registry": {
     "title": "Reyestr",
@@ -204,8 +206,8 @@
       "addressPlaceholder": "şəhər / rayon, küçə, bina…",
       "taxIdPlaceholder": "rəsmi qeydiyyat varsa",
       "notePlaceholder": "sərbəst qeyd",
-      "createNote": "Qeyd birbaşa bu bağın Reyestrinə yazılır.",
-      "editNote": "Köhnə qeydlər dəyişdirilmir (kağız-dəftər prinsipi) — onlarda əvvəlki ad yazılı qalır.",
+      "createNote": "Qeyd birbaşa Reyestrə yazılır və formada avtomatik seçili olur.",
+      "editNote": "Köhnə qeydlər dəyişdirilmir (kağız-dəftər prinsipi) — onlarda əvvəlki ad yazılı qalır. Amma ad dəyişsə də hesabat, balans və qalıqda köhnə və yeni ad BİR sətirdə toplanır (tərəf, maliyyə kateqoriyası, material, sort).",
       "duplicateName": "Bu bağda bu adda qeyd artıq var."
     },
     "delete": {

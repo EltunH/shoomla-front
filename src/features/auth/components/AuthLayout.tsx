@@ -15,7 +15,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
           aria-hidden
           className="pointer-events-none absolute inset-0 opacity-[0.16] [background:repeating-linear-gradient(135deg,#fff_0_2px,transparent_2px_26px)]"
         />
-        <Logo variant="white" className="relative h-9" />
+        <Logo variant="white" className="relative h-9 self-start" />
         <div className="relative hidden md:block">
           <p className="max-w-[440px] text-headline leading-[1.18] font-bold tracking-[-0.02em]">
             {t('auth.brandHeadline')}
@@ -24,8 +24,10 @@ export function AuthLayout({ children }: { children: ReactNode }) {
             {t('auth.brandText')}
           </p>
         </div>
-        <p className="relative hidden text-body font-medium text-brand-200 md:block">
-          {t('auth.brandStats')}
+        <p className="relative hidden gap-7 text-body font-medium text-brand-200 md:flex">
+          <span>{t('auth.brandModules')}</span>
+          <span aria-hidden>·</span>
+          <span>{t('auth.brandLanguages')}</span>
         </p>
       </aside>
       <main className="flex flex-1 flex-col items-center justify-center px-5 pt-[26px] pb-11 md:p-10">
@@ -34,7 +36,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
             <LanguageToggle />
           </div>
           {children}
-          <p className="mt-10 text-label text-muted">
+          <p className="mt-7 text-center text-label text-muted">
             {t('auth.footer', { year: new Date().getFullYear() })}
           </p>
         </div>

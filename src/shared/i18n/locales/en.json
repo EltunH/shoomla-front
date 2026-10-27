@@ -65,13 +65,11 @@
   "auth": {
     "brandHeadline": "Run your orchards and vineyards in one system.",
     "brandText": "Many orchards, one organisation. Land → planting → field work → profit.",
-    "brandStats": "12 modules · AZ / EN",
     "loginTitle": "Sign in",
     "loginSubtitle": "Sign in to your account",
     "email": "E-mail",
     "emailPlaceholder": "name@company.az",
     "password": "Password",
-    "rememberMe": "Remember me",
     "forgotLink": "Forgot your password?",
     "submit": "Sign in",
     "invalidCredentials": "Incorrect e-mail or password.",
@@ -84,7 +82,9 @@
     "sentNoLink": "Did not get the link?",
     "resend": "Send again",
     "footer": "© {{year}} Shoomla",
-    "logout": "Sign out"
+    "logout": "Sign out",
+    "brandModules": "12 modules",
+    "brandLanguages": "AZ / EN"
   },
   "shell": {
     "nav": {
@@ -119,7 +119,9 @@
       "AGRONOMIST": "Agronomist",
       "OPERATOR": "Operator",
       "VIEWER": "Viewer"
-    }
+    },
+    "collapseNav": "Collapse the menu",
+    "expandNav": "Expand the menu"
   },
   "registry": {
     "title": "Registry",
@@ -204,8 +206,8 @@
       "addressPlaceholder": "city / district, street, building…",
       "taxIdPlaceholder": "if officially registered",
       "notePlaceholder": "free note",
-      "createNote": "The record is written straight to this orchard's Registry.",
-      "editNote": "Old records are not rewritten (paper-ledger principle) — they keep the previous name.",
+      "createNote": "The record goes straight into the Registry and is selected in the form automatically.",
+      "editNote": "Old records are not changed (paper-ledger principle) — they keep the previous name. Even after a rename, reports, balances and stock gather the old and new name in ONE line (party, finance category, material, variety).",
       "duplicateName": "A record with this name already exists in this orchard."
     },
     "delete": {

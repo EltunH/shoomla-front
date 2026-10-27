@@ -32,10 +32,11 @@ export function ConfirmDialog({
     <Modal
       open={open}
       onOpenChange={onOpenChange}
-      width="sm"
+      width="wide"
+      variant="confirm"
       title={title}
       icon={
-        <span className="flex size-[34px] shrink-0 items-center justify-center rounded-control bg-danger-tint">
+        <span className="flex size-[34px] shrink-0 items-center justify-center rounded-input bg-danger-tint">
           <Trash2 aria-hidden className="size-4 text-danger" />
         </span>
       }
