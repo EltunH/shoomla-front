@@ -1,0 +1,63 @@
+import { keepPreviousData, skipToken, useQuery } from '@tanstack/react-query';
+import type { CompletePreviewRequest, JournalFilters, PlanRequest } from '../types';
+import { fieldWorkApi, fieldWorkKeys } from './fieldWorkApi';
+
+export function useJournalQuery(farmId: string, filters: JournalFilters) {
+  return useQuery({
+    queryKey: fieldWorkKeys.journal(farmId, filters),
+    queryFn: ({ signal }) => fieldWorkApi.journal(farmId, filters, signal),
+    // Keep the table while a new filter loads instead of flashing a skeleton.
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useEntryQuery(farmId: string, entryId: string) {
+  return useQuery({
+    queryKey: fieldWorkKeys.entry(farmId, entryId),
+    queryFn: ({ signal }) => fieldWorkApi.entry(farmId, entryId, signal),
+  });
+}
+
+export function useTaskTypesQuery(farmId: string) {
+  return useQuery({
+    queryKey: fieldWorkKeys.catalogue(farmId, 'task-types'),
+    queryFn: ({ signal }) => fieldWorkApi.taskTypes(farmId, signal),
+  });
+}
+
+export function useWorkerCategoriesQuery(farmId: string) {
+  return useQuery({
+    queryKey: fieldWorkKeys.catalogue(farmId, 'worker-categories'),
+    queryFn: ({ signal }) => fieldWorkApi.workerCategories(farmId, signal),
+  });
+}
+
+export function useEmployeesQuery(farmId: string) {
+  return useQuery({
+    queryKey: fieldWorkKeys.catalogue(farmId, 'employees'),
+    queryFn: ({ signal }) => fieldWorkApi.employees(farmId, signal),
+  });
+}
+
+/**
+ * Live figures of the plan drawer (day wage, head count, per-parcel shares) from the backend (AN-52). `body` is null
+ * while the form has nothing to compute; the previous answer stays on screen while the next one loads.
+ */
+export function usePlanPreviewQuery(body: PlanRequest | null) {
+  return useQuery({
+    queryKey: [...fieldWorkKeys.farm(body?.farmId ?? ''), 'plan-preview', body],
+    queryFn: body ? ({ signal }) => fieldWorkApi.previewPlan(body, signal) : skipToken,
+    placeholderData: keepPreviousData,
+    staleTime: Infinity,
+  });
+}
+
+/** Harvest total and norm check of the complete modal from the backend (AN-57). */
+export function useCompletePreviewQuery(entryId: string, body: CompletePreviewRequest | null) {
+  return useQuery({
+    queryKey: [...fieldWorkKeys.farm(body?.farmId ?? ''), 'complete-preview', entryId, body],
+    queryFn: body ? ({ signal }) => fieldWorkApi.previewComplete(entryId, body, signal) : skipToken,
+    placeholderData: keepPreviousData,
+    staleTime: Infinity,
+  });
+}

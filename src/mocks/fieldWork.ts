@@ -1,0 +1,274 @@
+import type { Employee, TaskType, WorkEntry, WorkerCategory } from '@/features/field-work';
+
+// Field-work catalogues, journal seed and the backend's computations (wage split, norm median), reproduced for the
+// mock only. App code never does this: it renders the API figures (FIELD_WORK_SPEC section 7).
+
+const FARMS = ['f1', 'f2'] as const;
+
+type TaskSeed = [
+  key: string,
+  name: string,
+  unit: string | null,
+  needsMaterial: boolean,
+  group: TaskType['group'],
+];
+
+// Prototype base task types (P:7493); HARVEST is the system key of «Məhsul yığımı» (PF F-h).
+const TASKS: TaskSeed[] = [
+  ['spray', 'Dərmanlama', 'cərgə', true, 'SPRAY_FERT'],
+  ['irrigate', 'Suvarma', 'cərgə', false, 'IRRIGATION'],
+  ['fertigate', 'Fertiqasiya (suvarma+dərman)', 'cərgə', true, 'IRRIGATION'],
+  ['prune', 'Budama', 'cərgə', false, 'GENERAL'],
+  ['fertilize', 'Gübrələmə', 'cərgə', true, 'SPRAY_FERT'],
+  ['mow', 'Ot biçini', 'cərgə', false, 'GENERAL'],
+  ['tie', 'İplə bağlama', 'metr', false, 'GENERAL'],
+  ['harvest', 'Məhsul yığımı', 'kq', false, 'GENERAL'],
+  ['scout', 'Scouting', null, false, 'GENERAL'],
+];
+
+export const TASK_TYPES: TaskType[] = FARMS.flatMap((farmId) =>
+  TASKS.map(([key, name, unit, needsMaterial, group]) => ({
+    id: `tt-${farmId}-${key}`,
+    farmId,
+    name,
+    unit,
+    needsMaterial,
+    systemKey: key === 'harvest' ? 'HARVEST' : null,
+    group,
+    active: true,
+  })),
+);
+
+// Registry «Günəmuzd kateqoriyaları» (P:7036); rates in qepik.
+const CATEGORIES: [key: string, name: string, rate: number][] = [
+  ['hemyeli', 'Həmyəlidən gələnlər', 2500],
+  ['qonaqkend', 'Qonaqkənddən', 2500],
+  ['goyler', 'Göylərdən', 3000],
+  ['aletli', 'Alətli işçi', 3500],
+];
+
+export const WORKER_CATEGORIES: WorkerCategory[] = FARMS.flatMap((farmId) =>
+  CATEGORIES.map(([key, name, rate]) => ({
+    id: `wc-${farmId}-${key}`,
+    farmId,
+    name,
+    kind: 'DAILY' as const,
+    rate,
+    rateFemale: key === 'hemyeli' ? 2000 : null,
+    active: true,
+  })),
+);
+
+// Monthly staff (prototype seed names P:8001-8002).
+export const EMPLOYEES: Employee[] = [
+  { id: 'emp-f1-1', farmId: 'f1', name: 'Elşən Quliyev', position: 'Briqadir', active: true },
+  { id: 'emp-f1-2', farmId: 'f1', name: 'Rauf Hüseynov', position: 'Bağban', active: true },
+  { id: 'emp-f2-1', farmId: 'f2', name: 'Vasif Məmmədov', position: 'Briqadir', active: true },
+];
+
+const task = (farmId: string, key: string) => `tt-${farmId}-${key}`;
+const category = (farmId: string, key: string) => `wc-${farmId}-${key}`;
+
+/** Day rate of a crew line: override, else the female or male catalogue rate (PF F-d). */
+export function crewRate(line: {
+  categoryId: string;
+  gender: 'MALE' | 'FEMALE' | null;
+  rate?: number | null;
+}) {
+  if (line.rate != null) return line.rate;
+  const item = WORKER_CATEGORIES.find((entry) => entry.id === line.categoryId);
+  if (!item) return 0;
+  return line.gender === 'FEMALE' ? (item.rateFemale ?? item.rate ?? 0) : (item.rate ?? 0);
+}
+
+/** Largest-remainder split of qepik into `parts` equal weights (3.00 (e), PF F-c): 100 / 6 -> 17·17·17·17·16·16. */
+export function splitEvenly(total: number, parts: number): number[] {
+  const base = Math.floor(total / parts);
+  const rest = total - base * parts;
+  return Array.from({ length: parts }, (_, index) => base + (index < rest ? 1 : 0));
+}
+
+type EntrySeed = {
+  id: string;
+  planId: string;
+  docNo: string;
+  date: string;
+  farmId?: string;
+  parcelId: string;
+  task: string;
+  crew?: [categoryKey: string, headcount: number, gender?: 'MALE' | 'FEMALE'][];
+  staffIds?: string[];
+  planText: string;
+  status: WorkEntry['status'];
+  lines?: number;
+  actualMilli?: number;
+  harvest?: WorkEntry['harvest'];
+  varietyIds?: string[];
+  cancelReason?: string;
+  wageStatus?: WorkEntry['wageStatus'];
+};
+
+function entry(seed: EntrySeed): WorkEntry {
+  const farmId = seed.farmId ?? 'f1';
+  const crew = (seed.crew ?? []).map(([key, headcount, gender = 'MALE']) => ({
+    categoryId: category(farmId, key),
+    headcount,
+    gender,
+    rate: null,
+  }));
+  const wageTotal = crew.reduce((sum, line) => sum + line.headcount * crewRate(line), 0);
+  const lines = seed.lines ?? 1;
+  const done = seed.status === 'COMPLETED' || seed.status === 'PARTIAL';
+  return {
+    id: seed.id,
+    planId: seed.planId,
+    docNo: seed.docNo,
+    businessDate: seed.date,
+    farmId,
+    parcelId: seed.parcelId,
+    parcelNo: Number(seed.parcelId.slice(-1)),
+    taskTypeId: task(farmId, seed.task),
+    varietyIds: seed.varietyIds ?? [],
+    rowRanges: null,
+    planText: seed.planText,
+    fertigation: false,
+    responsibleId: farmId === 'f1' ? 'emp-f1-1' : 'emp-f2-1',
+    responsibleName: farmId === 'f1' ? 'Elşən Quliyev' : 'Vasif Məmmədov',
+    status: seed.status,
+    crew: crew.map((line) => ({ ...line, rate: crewRate(line) })),
+    staffIds: seed.staffIds ?? [],
+    planLineCount: lines,
+    wageTotal: crew.length ? wageTotal : null,
+    wageShare: crew.length ? (splitEvenly(wageTotal, lines)[0] ?? 0) : null,
+    actualMilli: seed.actualMilli ?? null,
+    harvest: seed.harvest ?? [],
+    note: null,
+    noMaterialReason: null,
+    belowNorm: null,
+    doseDeviation: null,
+    attendeeIds: [],
+    wageStatus: done && crew.length ? (seed.wageStatus ?? 'PAYABLE') : null,
+    isCapex: false,
+    assignedById: done && crew.length ? 'emp-f1-1' : null,
+    paidById: seed.wageStatus === 'PAID' ? 'emp-f1-1' : null,
+    cancelReason: seed.cancelReason ?? null,
+    createdAt: `${seed.date}T07:00:00.000Z`,
+  };
+}
+
+// Journal seed for 2026-10 (prototype seed P:7996-8004, dates moved into the default «last month» range). Five
+// completed Budama lines on f1k4 (5 rows per head) give the norm median something to work with (R-27, ≥ 5 samples).
+export function seedWorkEntries(): WorkEntry[] {
+  const normSamples = [1, 2, 3, 5, 6].map((day, index) =>
+    entry({
+      id: `we-n${String(index + 1)}`,
+      planId: `wp-n${String(index + 1)}`,
+      docNo: `Sİ-00${String(index + 1)}`,
+      date: `2026-10-0${String(day)}`,
+      parcelId: 'f1k4',
+      task: 'prune',
+      crew: [['hemyeli', 2]],
+      planText: '10 cərgə',
+      status: 'COMPLETED',
+      actualMilli: 10_000,
+    }),
+  );
+  return [
+    ...normSamples,
+    entry({
+      id: 'we-1',
+      planId: 'wp-1',
+      docNo: 'Sİ-006',
+      date: '2026-10-15',
+      parcelId: 'f1k2',
+      task: 'irrigate',
+      crew: [['qonaqkend', 2]],
+      planText: 'A blok',
+      status: 'CANCELLED',
+      cancelReason: 'Yağış yağdı, iş təxirə salındı',
+    }),
+    entry({
+      id: 'we-2',
+      planId: 'wp-2',
+      docNo: 'Sİ-007',
+      date: '2026-10-20',
+      parcelId: 'f1k1',
+      task: 'harvest',
+      crew: [['hemyeli', 8]],
+      planText: '4 t',
+      status: 'COMPLETED',
+      actualMilli: 4_000_000,
+      varietyIds: [],
+      harvest: [
+        { varietyId: 'var-f1-golden', quantityGram: 3_000_000 },
+        { varietyId: 'var-f1-fuji', quantityGram: 1_000_000 },
+      ],
+      wageStatus: 'PAID',
+    }),
+    entry({
+      id: 'we-3',
+      planId: 'wp-3',
+      docNo: 'Sİ-008',
+      date: '2026-10-22',
+      parcelId: 'f1k1',
+      task: 'tie',
+      staffIds: ['emp-f1-1', 'emp-f1-2'],
+      planText: '2 cərgə',
+      status: 'COMPLETED',
+      actualMilli: 420_000,
+    }),
+    ...['f1k1', 'f1k3'].map((parcelId, index) =>
+      entry({
+        id: `we-${String(4 + index)}`,
+        planId: 'wp-4',
+        docNo: `Sİ-${String(9 + index).padStart(3, '0')}`,
+        date: '2026-10-25',
+        parcelId,
+        task: 'prune',
+        crew: [
+          ['hemyeli', 3],
+          ['goyler', 2],
+        ],
+        planText: '5 cərgə',
+        status: 'COMPLETED',
+        lines: 2,
+        actualMilli: 5_000,
+      }),
+    ),
+    entry({
+      id: 'we-6',
+      planId: 'wp-6',
+      docNo: 'Sİ-011',
+      date: '2026-10-26',
+      parcelId: 'f1k4',
+      task: 'prune',
+      crew: [['hemyeli', 2]],
+      planText: '10 cərgə',
+      status: 'PENDING',
+    }),
+    entry({
+      id: 'we-7',
+      planId: 'wp-7',
+      docNo: 'Sİ-012',
+      date: '2026-10-27',
+      parcelId: 'f1k2',
+      task: 'harvest',
+      crew: [['hemyeli', 4, 'FEMALE']],
+      planText: '~2 t, Golden',
+      status: 'PENDING',
+      varietyIds: ['var-f1-golden'],
+    }),
+    entry({
+      id: 'we-8',
+      planId: 'wp-8',
+      docNo: 'Sİ-013',
+      date: '2026-10-27',
+      farmId: 'f2',
+      parcelId: 'f2k1',
+      task: 'prune',
+      crew: [['goyler', 5]],
+      planText: '5 cərgə',
+      status: 'PENDING',
+    }),
+  ];
+}

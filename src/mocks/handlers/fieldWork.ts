@@ -1,0 +1,468 @@
+import { http } from 'msw';
+import { z } from 'zod';
+import type { Role } from '@/features/auth';
+import type { WorkEntry } from '@/features/field-work';
+import { env } from '@/shared/config/env';
+import { db } from '../db';
+import { crewRate, EMPLOYEES, splitEvenly, TASK_TYPES, WORKER_CATEGORIES } from '../fieldWork';
+import { USERS } from '../fixtures';
+import { apiError, ok, page } from '../respond';
+import { guard, userFromRequest } from '../session';
+
+// Mock of /v1/work-entries and the field-work catalogues following backend 3.06 / PLAN-field-work, plus the prototype
+// features the backend does not have yet (FIELD_WORK_SPEC section 5, AN-49..AN-57).
+const v1 = `${env.apiBaseUrl}/v1`;
+const READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'OPERATOR', 'VIEWER'];
+const PLANNERS: readonly Role[] = ['OWNER', 'MANAGER', 'OPERATOR'];
+const MANAGERS: readonly Role[] = ['OWNER', 'MANAGER'];
+const CATALOGUE_READERS: readonly Role[] = [...READERS, 'AGRONOMIST'];
+
+const planBody = z.object({
+  farmId: z.string(),
+  businessDate: z.string(),
+  responsibleId: z.string().min(1),
+  workers: z.array(
+    z.object({
+      categoryId: z.string(),
+      headcount: z.number().int().min(1),
+      gender: z.enum(['MALE', 'FEMALE']),
+      rate: z.number().int().min(0).optional(),
+    }),
+  ),
+  staffIds: z.array(z.string()),
+  entries: z
+    .array(
+      z.object({
+        parcelId: z.string(),
+        taskTypeId: z.string(),
+        varietyIds: z.array(z.string()),
+        rowRanges: z
+          .array(z.object({ fromRow: z.number().int().min(1), toRow: z.number().int().min(1) }))
+          .nullable(),
+        planText: z.string(),
+        fertigation: z.boolean(),
+      }),
+    )
+    .min(1),
+});
+const createBody = planBody.extend({ clientUuid: z.string() });
+const harvestBody = z.array(z.object({ varietyId: z.string(), quantityGram: z.number().int() }));
+const completeBody = z.object({
+  farmId: z.string(),
+  actualMilli: z.number().int().min(0).optional(),
+  outcome: z.enum(['COMPLETED', 'PARTIAL']).optional(),
+  harvest: harvestBody.optional(),
+  noMaterialReason: z.string().optional(),
+  belowNormReason: z.string().optional(),
+  attendeeIds: z.array(z.string()),
+  wageStatus: z.enum(['PAID', 'PAYABLE']).optional(),
+  isCapex: z.boolean().optional(),
+  assignedById: z.string().optional(),
+  paidById: z.string().optional(),
+  note: z.string().optional(),
+});
+const previewCompleteBody = completeBody.pick({ farmId: true, actualMilli: true, harvest: true });
+const cancelBody = z.object({ farmId: z.string(), reason: z.string().trim().min(3) });
+
+const params = (request: Request) => new URL(request.url).searchParams;
+const farmIdOf = (request: Request) => params(request).get('farmId');
+
+function paged(rows: unknown[], request: Request) {
+  const pageNumber = Math.max(1, Number(params(request).get('page') ?? 1));
+  const limit = Math.min(100, Math.max(1, Number(params(request).get('limit') ?? 20)));
+  const start = (pageNumber - 1) * limit;
+  return page(rows.slice(start, start + limit), { page: pageNumber, limit, total: rows.length });
+}
+
+const roleOf = (request: Request) => userFromRequest(request)?.role;
+/** Money is sent only to roles with finance read (PF F-12). */
+const seesMoney = (request: Request) => {
+  const role = roleOf(request);
+  return role !== 'OPERATOR' && role !== 'AGRONOMIST';
+};
+const masked = (entry: WorkEntry, request: Request): WorkEntry =>
+  seesMoney(request)
+    ? entry
+    : {
+        ...entry,
+        wageTotal: null,
+        wageShare: null,
+        crew: entry.crew.map((line) => ({ ...line, rate: null })),
+      };
+
+const taskOf = (id: string, farmId: string) =>
+  TASK_TYPES.find((item) => item.id === id && item.farmId === farmId && item.active);
+const parcelOf = (id: string, farmId: string) =>
+  db.parcels.find((item) => item.id === id && item.farmId === farmId && item.status === 'ACTIVE');
+const plantedVarieties = (parcelId: string) =>
+  new Set(db.plantings.filter((item) => item.parcelId === parcelId).map((item) => item.varietyId));
+const nameOf = (id: string) =>
+  EMPLOYEES.find((item) => item.id === id)?.name ??
+  USERS.find((item) => item.id === id)?.name ??
+  null;
+
+/** Day wage and the per-line shares, as the backend computes them (PF F-c, F-d). */
+function wageOf(body: z.infer<typeof planBody>) {
+  const total = body.workers.reduce(
+    (sum, line) => sum + line.headcount * crewRate({ ...line, rate: line.rate ?? null }),
+    0,
+  );
+  return { total, shares: splitEvenly(total, body.entries.length) };
+}
+
+/** Plan rules (S6:96-99, PF F-e); returns an error response or null. */
+function planViolation(body: z.infer<typeof planBody>, role: Role | undefined) {
+  if (role === 'OPERATOR' && body.workers.some((line) => line.rate !== undefined)) {
+    return apiError(422, 'VALIDATION', 'Operator cannot set a rate', { rule: '3.6.4-rate' });
+  }
+  const heads = body.workers.reduce((sum, line) => sum + line.headcount, 0) + body.staffIds.length;
+  if (heads === 0) {
+    return apiError(422, 'VALIDATION', 'The brigade is empty', { details: { field: 'workers' } });
+  }
+  const daily = new Set(
+    WORKER_CATEGORIES.filter((item) => item.farmId === body.farmId && item.kind === 'DAILY').map(
+      (item) => item.id,
+    ),
+  );
+  if (body.workers.some((line) => !daily.has(line.categoryId))) {
+    return apiError(422, 'VALIDATION', 'Unknown category', { rule: '3.10.5-fk' });
+  }
+  for (const [index, line] of body.entries.entries()) {
+    const parcel = parcelOf(line.parcelId, body.farmId);
+    const taskType = taskOf(line.taskTypeId, body.farmId);
+    if (!parcel || !taskType) {
+      return apiError(422, 'VALIDATION', 'Unknown parcel or task type', { rule: '3.10.5-fk' });
+    }
+    if (
+      line.rowRanges?.some((range) => range.toRow < range.fromRow || range.toRow > parcel.rowCount)
+    ) {
+      return apiError(422, 'VALIDATION', 'Rows outside the parcel', {
+        details: { field: `entries.${String(index)}.rows` },
+      });
+    }
+    const planted = plantedVarieties(line.parcelId);
+    if (line.varietyIds.some((id) => !planted.has(id))) {
+      return apiError(422, 'VALIDATION', 'Variety is not planted on the parcel', {
+        details: { field: `entries.${String(index)}.varietyIds` },
+      });
+    }
+    const earliest = db.plantings
+      .filter((item) => item.parcelId === line.parcelId)
+      .map((item) => item.plantDate)
+      .sort()[0];
+    if (taskType.systemKey === 'HARVEST' && earliest && body.businessDate < earliest) {
+      return apiError(422, 'VALIDATION', 'Harvest before the first planting', {
+        rule: 'R-17',
+        details: { field: 'date' },
+      });
+    }
+  }
+  return null;
+}
+
+/** Output per head of an entry, unit × 1000 (R-27: head count includes named monthly staff). */
+const perHead = (entry: Pick<WorkEntry, 'crew' | 'staffIds'>, actualMilli: number) => {
+  const heads = entry.crew.reduce((sum, line) => sum + line.headcount, 0) + entry.staffIds.length;
+  return heads > 0 ? Math.floor(actualMilli / heads) : 0;
+};
+
+/** Norm check (R-27, PF F-j): median of the last 10 completed lines of the same task; < 5 samples = no check. */
+function normCheck(entry: WorkEntry, actualMilli: number) {
+  const samples = db.workEntries
+    .filter(
+      (item) =>
+        item.status === 'COMPLETED' &&
+        item.farmId === entry.farmId &&
+        item.taskTypeId === entry.taskTypeId &&
+        (item.actualMilli ?? 0) > 0,
+    )
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .slice(0, 10)
+    .map((item) => perHead(item, item.actualMilli ?? 0))
+    .sort((a, b) => a - b);
+  if (samples.length < 5) return null;
+  const middle = Math.floor(samples.length / 2);
+  const median =
+    samples.length % 2
+      ? (samples[middle] ?? 0)
+      : Math.floor(((samples[middle - 1] ?? 0) + (samples[middle] ?? 0)) / 2);
+  const actualPerHeadMilli = perHead(entry, actualMilli);
+  return {
+    belowNorm: actualPerHeadMilli * 5 < median * 4,
+    medianMilli: median,
+    actualPerHeadMilli,
+  };
+}
+
+const findEntry = (id: unknown, farmId: string | null) =>
+  db.workEntries.find((item) => item.id === id && item.farmId === farmId);
+
+/** Fact of a line: harvest = Σ split (R-09), else the measured quantity. */
+const factOf = (
+  isHarvest: boolean,
+  body: { actualMilli?: number | undefined; harvest?: { quantityGram: number }[] | undefined },
+) =>
+  isHarvest
+    ? (body.harvest ?? []).reduce((sum, row) => sum + row.quantityGram, 0)
+    : body.actualMilli;
+
+export const fieldWorkHandlers = [
+  http.get(`${v1}/task-types`, ({ request }) => {
+    const denied = guard(request, CATALOGUE_READERS);
+    if (denied) return denied;
+    return paged(
+      TASK_TYPES.filter((item) => item.farmId === farmIdOf(request)),
+      request,
+    );
+  }),
+
+  http.get(`${v1}/worker-categories`, ({ request }) => {
+    const denied = guard(request, CATALOGUE_READERS);
+    if (denied) return denied;
+    const rows = WORKER_CATEGORIES.filter((item) => item.farmId === farmIdOf(request));
+    return paged(
+      seesMoney(request) ? rows : rows.map((item) => ({ ...item, rate: null, rateFemale: null })),
+      request,
+    );
+  }),
+
+  http.get(`${v1}/employees`, ({ request }) => {
+    const denied = guard(request, CATALOGUE_READERS);
+    if (denied) return denied;
+    return paged(
+      EMPLOYEES.filter((item) => item.farmId === farmIdOf(request)),
+      request,
+    );
+  }),
+
+  http.get(`${v1}/work-entries`, ({ request }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const query = params(request);
+    const farmId = query.get('farmId');
+    if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
+    const [from, to] = [query.get('from') ?? '', query.get('to') ?? ''];
+    const group = query.get('group');
+    const rows = db.workEntries
+      .filter((item) => item.farmId === farmId)
+      // The prototype keeps old pending lines visible in the default range (P:10849); the mock keeps every pending.
+      .filter(
+        (item) =>
+          item.status === 'PENDING' ||
+          ((!from || item.businessDate >= from) && (!to || item.businessDate <= to)),
+      )
+      .filter((item) => !query.get('parcelId') || item.parcelId === query.get('parcelId'))
+      .filter((item) => !query.get('status') || item.status === query.get('status'))
+      .filter((item) => query.get('belowNorm') !== 'true' || item.belowNorm !== null)
+      .filter((item) => query.get('doseDeviation') !== 'true' || item.doseDeviation !== null)
+      .filter(
+        (item) => !group || TASK_TYPES.find((type) => type.id === item.taskTypeId)?.group === group,
+      )
+      // Pending first, then work date and creation, newest first (P:10876-10880, AN-50).
+      .sort(
+        (a, b) =>
+          Number(b.status === 'PENDING') - Number(a.status === 'PENDING') ||
+          b.businessDate.localeCompare(a.businessDate) ||
+          b.createdAt.localeCompare(a.createdAt),
+      )
+      .map((item) => masked(item, request));
+    return paged(rows, request);
+  }),
+
+  http.get(`${v1}/work-entries/:id`, ({ request, params: route }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const found = findEntry(route.id, farmIdOf(request));
+    return found ? ok(masked(found, request)) : apiError(404, 'NOT_FOUND', 'Work entry not found');
+  }),
+
+  http.post(`${v1}/work-entries/preview`, async ({ request }) => {
+    const denied = guard(request, PLANNERS);
+    if (denied) return denied;
+    const body = planBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const { total, shares } = wageOf(body.data);
+    const money = seesMoney(request);
+    return ok({
+      headcount:
+        body.data.workers.reduce((sum, line) => sum + line.headcount, 0) +
+        body.data.staffIds.length,
+      wageTotal: money ? total : null,
+      shares: money ? shares : null,
+    });
+  }),
+
+  http.post(`${v1}/work-entries`, async ({ request }) => {
+    const denied = guard(request, PLANNERS);
+    if (denied) return denied;
+    const body = createBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const retry = db.workEntries.filter(
+      (item) => item.planId === db.createdByClient.get(body.data.clientUuid),
+    );
+    if (retry.length)
+      return ok(
+        retry.map((item) => masked(item, request)),
+        201,
+      );
+    const violation = planViolation(body.data, roleOf(request));
+    if (violation) return violation;
+    const { total, shares } = wageOf(body.data);
+    const planId = `wp-${crypto.randomUUID()}`;
+    const now = new Date().toISOString();
+    const hasDaily = body.data.workers.length > 0;
+    const created = body.data.entries.map((line, index): WorkEntry => {
+      db.docSequence += 1;
+      return {
+        id: `we-${crypto.randomUUID()}`,
+        planId,
+        docNo: `Sİ-${String(db.docSequence).padStart(3, '0')}`,
+        businessDate: body.data.businessDate,
+        farmId: body.data.farmId,
+        parcelId: line.parcelId,
+        parcelNo: parcelOf(line.parcelId, body.data.farmId)?.position ?? null,
+        taskTypeId: line.taskTypeId,
+        varietyIds: line.varietyIds,
+        rowRanges: line.rowRanges,
+        planText: line.planText,
+        fertigation: line.fertigation,
+        responsibleId: body.data.responsibleId,
+        responsibleName: nameOf(body.data.responsibleId),
+        status: 'PENDING',
+        crew: body.data.workers.map((worker) => ({
+          categoryId: worker.categoryId,
+          headcount: worker.headcount,
+          gender: worker.gender,
+          rate: crewRate({ ...worker, rate: worker.rate ?? null }),
+        })),
+        staffIds: body.data.staffIds,
+        planLineCount: body.data.entries.length,
+        wageTotal: hasDaily ? total : null,
+        wageShare: hasDaily ? (shares[index] ?? 0) : null,
+        actualMilli: null,
+        harvest: [],
+        note: null,
+        noMaterialReason: null,
+        belowNorm: null,
+        doseDeviation: null,
+        attendeeIds: [],
+        wageStatus: null,
+        isCapex: false,
+        assignedById: null,
+        paidById: null,
+        cancelReason: null,
+        createdAt: now,
+      };
+    });
+    db.createdByClient.set(body.data.clientUuid, planId);
+    db.workEntries = [...db.workEntries, ...created];
+    return ok(
+      created.map((item) => masked(item, request)),
+      201,
+    );
+  }),
+
+  http.post(`${v1}/work-entries/:id/complete-preview`, async ({ request, params: route }) => {
+    const denied = guard(request, PLANNERS);
+    if (denied) return denied;
+    const body = previewCompleteBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const found = findEntry(route.id, body.data.farmId);
+    if (!found) return apiError(404, 'NOT_FOUND', 'Work entry not found');
+    const isHarvest = taskOf(found.taskTypeId, found.farmId)?.systemKey === 'HARVEST';
+    const fact = factOf(isHarvest, body.data);
+    return ok({
+      harvestGram: isHarvest ? (fact ?? 0) : null,
+      norm: fact === undefined ? null : normCheck(found, fact),
+    });
+  }),
+
+  http.post(`${v1}/work-entries/:id/complete`, async ({ request, params: route }) => {
+    const denied = guard(request, PLANNERS);
+    if (denied) return denied;
+    const body = completeBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const found = findEntry(route.id, body.data.farmId);
+    if (!found) return apiError(404, 'NOT_FOUND', 'Work entry not found');
+    if (found.status !== 'PENDING') return apiError(409, 'STALE_UPDATE', 'The line is not pending');
+    const taskType = taskOf(found.taskTypeId, found.farmId);
+    const isHarvest = taskType?.systemKey === 'HARVEST';
+    const isObservation = taskType?.unit === null;
+    const reasonOk = (value: string | undefined) => (value?.trim().length ?? 0) >= 3;
+    const field = (name: string, message: string, rule?: string) =>
+      apiError(422, 'VALIDATION', message, { ...(rule ? { rule } : {}), details: { field: name } });
+
+    if (isObservation && !body.data.note?.trim())
+      return field('note', 'The result note is required');
+    if (isHarvest) {
+      const planted = plantedVarieties(found.parcelId);
+      const rows = body.data.harvest ?? [];
+      if (
+        rows.length === 0 ||
+        rows.some((row) => row.quantityGram <= 0 || !planted.has(row.varietyId))
+      ) {
+        return field(
+          'harvest',
+          'Harvest needs a planted variety and a quantity on every line',
+          'R-09',
+        );
+      }
+    } else if (!isObservation && body.data.actualMilli === undefined) {
+      return field('actual', 'The actual quantity is required');
+    }
+    if (taskType?.needsMaterial && !reasonOk(body.data.noMaterialReason)) {
+      return field('noMaterialReason', 'Material use or a no-material reason is required');
+    }
+    const fact = factOf(isHarvest, body.data);
+    const norm = !isObservation && fact !== undefined ? normCheck(found, fact) : null;
+    if (norm?.belowNorm && !reasonOk(body.data.belowNormReason)) {
+      return field('belowNormReason', 'Below the norm: a reason is required', 'R-27');
+    }
+    const role = roleOf(request);
+    const operator = role === 'OPERATOR';
+    const hasWage = (found.wageShare ?? 0) > 0;
+    const wageStatus = hasWage ? (operator ? 'PAYABLE' : (body.data.wageStatus ?? null)) : null;
+    if (hasWage && !operator) {
+      if (
+        !wageStatus ||
+        !body.data.assignedById ||
+        (wageStatus === 'PAID' && !body.data.paidById)
+      ) {
+        return field('wage', 'Wage status and persons are required', 'R-26');
+      }
+    }
+    const completed: WorkEntry = {
+      ...found,
+      status: isObservation ? (body.data.outcome ?? 'COMPLETED') : 'COMPLETED',
+      actualMilli: isObservation ? null : (fact ?? null),
+      harvest: isHarvest ? (body.data.harvest ?? []) : [],
+      note: body.data.note?.trim() || null,
+      noMaterialReason: body.data.noMaterialReason?.trim() || null,
+      belowNorm: norm?.belowNorm ? { reason: body.data.belowNormReason?.trim() ?? '' } : null,
+      attendeeIds: body.data.attendeeIds,
+      wageStatus,
+      isCapex: !operator && hasWage ? (body.data.isCapex ?? false) : false,
+      assignedById: !operator && hasWage ? (body.data.assignedById ?? null) : null,
+      paidById: !operator && wageStatus === 'PAID' ? (body.data.paidById ?? null) : null,
+    };
+    db.workEntries = db.workEntries.map((item) => (item.id === found.id ? completed : item));
+    return ok(masked(completed, request));
+  }),
+
+  http.post(`${v1}/work-entries/:id/cancel`, async ({ request, params: route }) => {
+    const denied = guard(request, MANAGERS);
+    if (denied) return denied;
+    const body = cancelBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const found = findEntry(route.id, body.data.farmId);
+    if (!found) return apiError(404, 'NOT_FOUND', 'Work entry not found');
+    if (found.status !== 'PENDING') return apiError(409, 'STALE_UPDATE', 'The line is not pending');
+    const cancelled: WorkEntry = {
+      ...found,
+      status: 'CANCELLED',
+      cancelReason: body.data.reason.trim(),
+    };
+    db.workEntries = db.workEntries.map((item) => (item.id === found.id ? cancelled : item));
+    return ok(masked(cancelled, request));
+  }),
+];

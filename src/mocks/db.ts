@@ -2,6 +2,7 @@ import type { Parcel, ParcelHistoryEntry } from '@/features/land';
 import type { Party } from '@/features/registry';
 import { seedParcels, seedParties, seedTenures, STAMP, type ParcelSeed } from './fixtures';
 import { parcelFigures } from './land';
+import { seedWorkEntries } from './fieldWork';
 import { seedLosses, seedPlantings, seedSeasons } from './plantings';
 
 export const withFigures = (seed: ParcelSeed): Parcel => ({ ...seed, ...parcelFigures(seed) });
@@ -26,6 +27,9 @@ export const db = {
   plantings: seedPlantings(),
   losses: seedLosses(),
   seasons: seedSeasons(),
+  workEntries: seedWorkEntries(),
+  /** Last `Sİ-` number issued (the seed uses Sİ-001..013). */
+  docSequence: 13,
   /** Issued access tokens -> user id. */
   tokens: new Map<string, string>(),
   /** Idempotency: POST clientUuid -> created record id. */
@@ -40,6 +44,8 @@ export function resetMockDb() {
   db.plantings = seedPlantings();
   db.losses = seedLosses();
   db.seasons = seedSeasons();
+  db.workEntries = seedWorkEntries();
+  db.docSequence = 13;
   db.tokens.clear();
   db.createdByClient.clear();
 }

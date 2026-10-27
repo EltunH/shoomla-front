@@ -272,6 +272,9 @@ Ids are stable; code comments cite Q1 and Q3.
 
 ### Q22 - Field work: running sums in the plan drawer and the harvest split
 
+- **Answered 2026-10-27:** the prototype is the reference; the backend computes every figure and the frontend shows
+  it. Live sums come from backend preview endpoints (AN-52, AN-57), mocked in MSW until built.
+
 - Why it matters: the prototype shows the day wage total, the per-parcel share (≈) and «CƏMİ (fakt)» while typing
   (FIELD_WORK_SPEC F-25, F-29). The project rule is that the backend calculates everything; the backend splits wages by
   largest remainder, so a frontend «≈» can differ from the saved figure.

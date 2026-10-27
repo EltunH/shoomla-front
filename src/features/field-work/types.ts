@@ -1,0 +1,73 @@
+import type { z } from 'zod';
+import type {
+  cancelFormSchema,
+  completeFormSchema,
+  completePreviewSchema,
+  crewLineSchema,
+  employeeSchema,
+  planFormSchema,
+  planPreviewSchema,
+  taskTypeSchema,
+  workEntrySchema,
+  workerCategorySchema,
+  workStatusSchema,
+} from './schemas';
+
+export type TaskType = z.infer<typeof taskTypeSchema>;
+export type WorkerCategory = z.infer<typeof workerCategorySchema>;
+export type Employee = z.infer<typeof employeeSchema>;
+export type CrewLine = z.infer<typeof crewLineSchema>;
+export type WorkEntry = z.infer<typeof workEntrySchema>;
+export type WorkStatus = z.infer<typeof workStatusSchema>;
+export type PlanPreview = z.infer<typeof planPreviewSchema>;
+export type CompletePreview = z.infer<typeof completePreviewSchema>;
+export type PlanFormValues = z.infer<typeof planFormSchema>;
+export type CompleteFormValues = z.infer<typeof completeFormSchema>;
+export type CancelFormValues = z.infer<typeof cancelFormSchema>;
+
+/** Journal filters (GET /v1/work-entries). Status `BELOW_NORM` / `DOSE_DEVIATION` map to the flag filters. */
+export type JournalFilters = {
+  from: string;
+  to: string;
+  parcelId: string;
+  status: '' | WorkStatus | 'BELOW_NORM' | 'DOSE_DEVIATION';
+  group: '' | TaskType['group'];
+};
+
+/** Plan body as the API takes it (PF F-a..F-g); without `clientUuid` it is also the preview body (AN-52). */
+export type PlanRequest = {
+  farmId: string;
+  businessDate: string;
+  responsibleId: string;
+  workers: { categoryId: string; headcount: number; gender: 'MALE' | 'FEMALE'; rate?: number }[];
+  staffIds: string[];
+  entries: {
+    parcelId: string;
+    taskTypeId: string;
+    varietyIds: string[];
+    rowRanges: { fromRow: number; toRow: number }[] | null;
+    planText: string;
+    fertigation: boolean;
+  }[];
+};
+
+export type CreatePlanRequest = PlanRequest & { clientUuid: string };
+
+/** POST /v1/work-entries/{id}/complete (PF F-h..F-m). */
+export type CompleteRequest = {
+  farmId: string;
+  actualMilli?: number;
+  outcome?: 'COMPLETED' | 'PARTIAL';
+  harvest?: { varietyId: string; quantityGram: number }[];
+  noMaterialReason?: string;
+  belowNormReason?: string;
+  attendeeIds: string[];
+  wageStatus?: 'PAID' | 'PAYABLE';
+  isCapex?: boolean;
+  assignedById?: string;
+  paidById?: string;
+  note?: string;
+};
+
+/** POST /v1/work-entries/{id}/complete-preview (AN-57). */
+export type CompletePreviewRequest = Pick<CompleteRequest, 'farmId' | 'actualMilli' | 'harvest'>;

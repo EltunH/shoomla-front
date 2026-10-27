@@ -292,25 +292,30 @@ Catalogues (prototype seeds P:7493, P:7036; registry ids **(inferred)**):
 
 ## 8. Iteration split
 
-### 8.1 Iteration 1 (owner constraint: journal + plan + harvest fact + status flow)
+### 8.1 Iteration 1
 
-1. V0 segment with «Davamiyyət tabeli» shown «tezliklə» (Q17); V1 journal: filters date / parcel / status (incl.
-   Norma altı, Doza kənarı from server flags), client search on the loaded page, table per 2.2, server order.
-2. F1 plan drawer: farm, date, workers (DAILY categories + count + gender; rate shown read-only from the catalogue for
-   money roles, no override in iteration 1), monthly staff by name, parcel lines (parcel, task, optional single
-   variety, optional row range, plan text). No live totals (F-25), no Məsul şəxs (F-24), no piece pay (F-26), no
-   machinery. Server errors mapped (R-17, N2, rows / sort 422).
-3. F2 complete: measured fact (`actualMilli`), observation outcome + note, harvest split (no running sum unless the
-   owner allows F-29), norm reason when the server answers 422, attendees, wage step (PAID / PAYABLE + persons + capex)
-   for S/M; Operator sees the PAYABLE note only. Materials: «Materialsız tamamla» reason only - material lines wait for
-   the materials module (AN-32 neighbourhood).
-4. F3 cancel. F4 detail read-only (no «Davam et» yet).
-5. Roles per backend for writes; nav visibility per owner answer on F-30 / F-31.
+Owner rule (2026-10-27): the prototype is the reference for features; every figure is computed by the backend - the
+frontend sends input and renders the answer. A prototype feature missing from the backend is built against a mocked
+endpoint and listed as an API need; a live figure comes from a backend preview, never a frontend formula.
 
-### 8.2 Later
+1. V0 segment («Davamiyyət tabeli» shown «tezliklə» until iteration 2). V1 journal: search, date range (default last
+   month), parcel, status (incl. Norma altı / Doza kənarı flags), work group (AN-49); counter «N / M qeyd»; table per
+   2.2 in the server order (AN-50).
+2. F1 plan drawer: farm, date (retro chip), Məsul şəxs (AN-51), workers (DAILY category, count, Kişi/Qadın, rate
+   editable for money roles, «Aylıq maaşlı» names), parcel lines (parcel, task, variety multi-select (AN-56), row
+   range, plan text, fertigation flag, observation note). Day wage total, headcount and per-parcel share come from
+   `POST /v1/work-entries/preview` (AN-52, mocked). Server errors mapped (R-17, N2, rows / sort 422, 3.6.4-rate).
+3. F2 complete: measured fact, observation outcome + note, harvest split, «Materialsız tamamla» reason, attendees,
+   wage step (PAID / PAYABLE, persons, capex; Operator note), note. Harvest total and the norm check come from
+   `POST /v1/work-entries/{id}/complete-preview` (AN-57, mocked; backend has `GET /norma`), shown before submit like
+   the prototype.
+4. F3 cancel. F4 detail read-only.
+5. Roles: writes per backend; nav per Q21 default.
 
-Materials in complete, dose check, attendance tab and N2 days, machinery / fuel, «Davam et», piece pay, irrigation,
-export, PHI.
+### 8.2 Iteration 2
+
+Material lines + dose check in complete, piece pay «İşə görə» (AN-53), «tam ölçü» (AN-54), attendance tab and N2 days,
+machinery / motor hours / fuel, irrigation lake / hours, «Davam et», harvest window / agronomy / PHI gates, export.
 
 ## 9. Proposed API needs (from AN-49; do not edit `API_NEEDS.md` from here)
 
