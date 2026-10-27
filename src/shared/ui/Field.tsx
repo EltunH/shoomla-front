@@ -7,11 +7,9 @@ export type FieldControlProps = {
   'aria-invalid': boolean;
   'aria-describedby': string | undefined;
   'aria-required': boolean;
-  className?: string;
+  /** Read by Input / Select / Textarea; a caller's own className still merges on top. */
+  controlSize?: 'large';
 };
-
-// Login and drawer controls (prototype L106, L5287): 14px text, 9px radius and no 44px floor on desktop (40px).
-const LARGE_CONTROL = 'min-h-0 rounded-control text-input pointer-coarse:min-h-11';
 
 type FieldProps = {
   label: string;
@@ -72,7 +70,7 @@ export function Field({
         'aria-invalid': Boolean(error),
         'aria-describedby': describedBy,
         'aria-required': required,
-        ...(size === 'large' ? { className: LARGE_CONTROL } : {}),
+        ...(size === 'large' ? { controlSize: 'large' as const } : {}),
       })}
       {hint && (
         <p id={hintId} className="mt-[5px] text-[11px] leading-normal text-subtle">

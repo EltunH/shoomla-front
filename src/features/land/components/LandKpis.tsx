@@ -55,7 +55,10 @@ export function LandKpis({ farmId }: { farmId: string }) {
         <div className="rounded-[13px] border border-border bg-surface px-[15px] py-[13px]">
           <p className="mb-2 text-badge font-medium text-muted">{t('land.kpi.tenure')}</p>
           <div className="mb-[7px] h-[9px] rounded-[5px] bg-divider" />
-          <p className="text-[11px] font-semibold text-subtle">{t('common.soon')}</p>
+          {/* Visible caption; ComingSoon already gives screen readers the same word. */}
+          <p aria-hidden className="text-[11px] font-semibold text-subtle">
+            {t('common.soon')}
+          </p>
         </div>
       </ComingSoon>
     </div>

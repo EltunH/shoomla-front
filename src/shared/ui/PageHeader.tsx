@@ -19,7 +19,7 @@ export function PageHeader({ title, subtitle, actions }: PageHeaderProps) {
         {subtitle && <p className="mt-1 text-control text-muted">{subtitle}</p>}
       </div>
       {actions && (
-        <div className="flex gap-[10px] *:grow *:basis-7 md:*:flex-none max-md:*:last:grow-2">
+        <div className="flex flex-wrap gap-[10px] *:grow *:basis-7 md:*:flex-none max-md:*:last:grow-2">
           {actions}
         </div>
       )}

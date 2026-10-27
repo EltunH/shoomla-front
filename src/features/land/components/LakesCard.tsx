@@ -26,13 +26,15 @@ export function LakesCard({ farmId }: { farmId: string }) {
           {t('land.lakes.link')}
         </Link>
       </div>
-      {/* Prototype body is a 230px tile grid, so the empty note wraps at the first column. */}
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-[14px] px-5 py-4 text-compact text-ink-3">
+      <div className="px-5 py-4 text-compact text-ink-3">
         {lakes.isPending && <Skeleton className="h-5 w-1/2" />}
         {lakes.isError && <ErrorState error={lakes.error} onRetry={() => void lakes.refetch()} />}
         {lakes.isSuccess &&
           (lakes.data.length === 0 ? (
-            <p>{t('land.lakes.empty')}</p>
+            // Prototype body is a 230px tile grid, so the empty note wraps at the first column's width.
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))]">
+              <p>{t('land.lakes.empty')}</p>
+            </div>
           ) : (
             <ul className="flex flex-wrap gap-2">
               {lakes.data.map((lake) => (

@@ -12,8 +12,9 @@ export function TermToggle() {
       <span className="text-caption font-bold tracking-[0.03em] text-subtle uppercase">
         {t('land.terminology')}
       </span>
-      {[level2, level3].map((term) => (
-        <ComingSoon key={term}>
+      {/* Keyed by level: tenants may give both levels the same name. */}
+      {[level2, level3].map((term, level) => (
+        <ComingSoon key={level}>
           <button
             type="button"
             disabled

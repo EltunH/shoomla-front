@@ -59,7 +59,8 @@ export function ParcelRowGroups({ parcel }: { parcel: Parcel }) {
   return (
     // Desktop: spans two grid rows and stretches to the attribute card + 18px; the list scrolls inside
     // (prototype grid-area 1/2/span 2 with an absolutely inset 18px body).
-    <Card className="md:relative md:row-span-2 md:self-stretch">
+    // min-h-72 keeps a usable list when the attribute card next to it is short.
+    <Card className="md:relative md:row-span-2 md:min-h-72 md:self-stretch">
       <div className="flex flex-col p-[18px] md:absolute md:inset-0">
         <div className="mb-1 flex items-center gap-2">
           <h2 className="flex items-center gap-2 text-input font-semibold text-ink">
