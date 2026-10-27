@@ -6,7 +6,7 @@ import { cn } from '@/shared/lib/cn';
 import { formatDateLong, formatHectares, formatNumber, formatOrdinalAz } from '@/shared/lib/format';
 import { Button, ComingSoon, IconButton } from '@/shared/ui';
 import { distinctVarietyIds, formatRowRanges } from '../format';
-import type { Planting } from '../types';
+import type { Planting, PlantingLoss } from '../types';
 import { PlantingHistory } from './PlantingHistory';
 
 export type PanelTab = 'varieties' | 'history';
@@ -22,6 +22,8 @@ type ParcelPlantingPanelProps = {
   onAdd: (() => void) | undefined;
   onEdit: ((planting: Planting) => void) | undefined;
   onLoss: ((planting: Planting) => void) | undefined;
+  /** «Yenidən əkin» on an unfilled loss in the Tarixçə tab. */
+  onReplant: ((loss: PlantingLoss) => void) | undefined;
 };
 
 const PILL = 'min-h-9 rounded-full px-[13px] py-1.5 text-label font-bold';
@@ -186,6 +188,7 @@ export function ParcelPlantingPanel({
   onAdd,
   onEdit,
   onLoss,
+  onReplant,
 }: ParcelPlantingPanelProps) {
   const { t } = useTranslation();
   const parcelLabel = useParcelLabel();
@@ -262,7 +265,12 @@ export function ParcelPlantingPanel({
         </ul>
       )}
       {plantings.length > 0 && tab === 'history' && (
-        <PlantingHistory farmId={farmId} plantings={plantings} varietyName={varietyName} />
+        <PlantingHistory
+          farmId={farmId}
+          plantings={plantings}
+          varietyName={varietyName}
+          onReplant={onReplant}
+        />
       )}
 
       {onAdd && (

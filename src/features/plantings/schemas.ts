@@ -54,6 +54,12 @@ export const plantingLossSchema = z.object({
   lossDate: z.string(),
   fromRow: z.number().int().nullable(),
   toRow: z.number().int().nullable(),
+  /**
+   * «Yeri doldurulub»: set by replant (the new planting) or by a manual fill (PP:73-74). (inferred) names, so a
+   * missing key reads as "not filled" instead of failing the whole card.
+   */
+  filledByPlantingId: z.string().nullable().default(null),
+  filledOn: z.string().nullable().default(null),
   createdAt: z.string(),
 });
 
@@ -71,6 +77,34 @@ export const seasonSchema = z.object({
   endOn: z.string().nullable(),
   status: seasonStatusSchema,
   updatedAt: z.string(),
+});
+
+const mayaFiguresSchema = z.object({
+  /** Harvest that enters the maya (mature parcels), grams. */
+  harvestGram: z.number().int(),
+  /** Harvest on young parcels («cavan», capitalised, not in the maya), grams. */
+  youngHarvestGram: z.number().int(),
+  /** Cost that enters the maya, qepik. */
+  costQepik: z.number().int(),
+});
+
+/**
+ * GET /v1/finance/maya?farmId=&seasonId= (W4b, PM:229): orchard × variety figures of one season. Only `costPerKgE4`
+ * (₼/kq × 10⁴, null when nothing was harvested) is named in the sources; the other names are (inferred) (AN-0).
+ */
+export const seasonMayaSchema = z.object({
+  varieties: z.array(
+    mayaFiguresSchema.extend({
+      varietyId: z.string(),
+      costPerKgE4: z.number().int().nullable(),
+    }),
+  ),
+  totals: mayaFiguresSchema,
+});
+
+/** 422 R-07a-checks `details.warnings` of a season close (PM:239). (inferred) shape: a code and a message. */
+export const closeWarningsSchema = z.object({
+  warnings: z.array(z.object({ code: z.string(), message: z.string().optional() })),
 });
 
 // ---- Forms: input shape only. R-15 overlap, R-17 dates and live counts are the backend's rules (409 / 422). ----
@@ -118,6 +152,23 @@ export const plantingFormSchema = z.object({
     .trim()
     .refine((value) => isWhole(value), { error: VALIDATION_KEYS.nonNegativeWhole }),
   lifespanYears: optionalPositiveWhole,
+});
+
+const reason = z.string().trim().min(3, { error: VALIDATION_KEYS.reasonTooShort });
+
+/** F7 close (P:987-1009). The reason is required only after the backend answers with warnings (R-07a-checks). */
+export const closeSeasonFormSchema = z.object({
+  endOn: z.string().min(1, { error: VALIDATION_KEYS.required }),
+  reason: z.string(),
+});
+
+/** F8 reopen (P:1011-1023): reason ≥ 3 (PM:241). */
+export const reopenSeasonFormSchema = z.object({ reason });
+
+/** F5 replant (P:6552-6585). */
+export const replantFormSchema = z.object({
+  qty: positiveWhole,
+  plantDate: z.string().min(1, { error: VALIDATION_KEYS.required }),
 });
 
 /** «61» or «60-68»: group 1 = first row, group 2 = last row. */

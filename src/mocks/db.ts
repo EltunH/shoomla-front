@@ -2,7 +2,7 @@ import type { Parcel, ParcelHistoryEntry } from '@/features/land';
 import type { Party } from '@/features/registry';
 import { seedParcels, seedParties, seedTenures, STAMP, type ParcelSeed } from './fixtures';
 import { parcelFigures } from './land';
-import { seedLosses, seedPlantings } from './plantings';
+import { seedLosses, seedPlantings, seedSeasons } from './plantings';
 
 export const withFigures = (seed: ParcelSeed): Parcel => ({ ...seed, ...parcelFigures(seed) });
 
@@ -25,6 +25,7 @@ export const db = {
   tenures: seedTenures(),
   plantings: seedPlantings(),
   losses: seedLosses(),
+  seasons: seedSeasons(),
   /** Issued access tokens -> user id. */
   tokens: new Map<string, string>(),
   /** Idempotency: POST clientUuid -> created record id. */
@@ -38,6 +39,7 @@ export function resetMockDb() {
   db.tenures = seedTenures();
   db.plantings = seedPlantings();
   db.losses = seedLosses();
+  db.seasons = seedSeasons();
   db.tokens.clear();
   db.createdByClient.clear();
 }

@@ -27,6 +27,14 @@ export function useSeasonsQuery(farmId: string) {
   });
 }
 
+/** Orchard × variety maya figures of one season («Sezonlar» panel). */
+export function useSeasonMayaQuery(farmId: string, seasonId: string) {
+  return useQuery({
+    queryKey: plantingKeys.maya(farmId, seasonId),
+    queryFn: ({ signal }) => plantingsApi.maya(farmId, seasonId, signal),
+  });
+}
+
 /** Registry varieties of the orchard; names for the list and the drawer picker. */
 export function useVarietiesQuery(farmId: string) {
   return useQuery({

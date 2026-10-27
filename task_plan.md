@@ -151,3 +151,19 @@ per-row sort list on land - AN-19). Sources: prototype view, backend `3.05-plant
 - 13e: tests (list, create, backend 422 on field, role visibility) + e2e step; gaps to docs/API_NEEDS.md.
 - 13f: code-review on the range, wiki ingest, gate, commit.
 - Verify: `npm run verify` + `npm run e2e` green; side-by-side measurements recorded.
+
+### Phase 13 iteration 2 (2026-10-27, PLANTINGS_SPEC 8.2)
+
+Status: complete (13g-13j; gate + e2e green, review fixes applied)
+
+Scope cut (reasons): NEW mode waits for AN-32, loss cancel for AN-38, season date PATCH has no prototype UI, maturity
+«Kvartallar» block / sort windows / «yığım bitdi» need AN-43 / AN-44.
+
+- 13g: contract: maya (`GET /v1/finance/maya`, inferred shape), season close / reopen, loss `filledByPlantingId /
+filledOn`, replant / fill; MSW with R-07a, R-07a-checks warnings, reopen of the last closed only, replant 409 when
+  no free space. Verify: unit tests on the handlers through the UI.
+- 13h: «Sezonlar» panel V3 (strip toggle, per-product block, sort table with maya, archive, Sahib-only actions), F7
+  close and F8 reopen dialogs. Verify: test close with warnings + reason, reopen; role test.
+- 13i: Tarixçə loss rows: «Yenidən əkin» F5 and «Yeri doldurulub» fill, filled chip. Verify: test replant + blocked.
+- 13j: browser check against the prototype (1280 / 390), code-review high, docs (API_NEEDS, VISUAL_DIFF, wiki),
+  `npm run verify` + e2e, commit.

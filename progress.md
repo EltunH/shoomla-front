@@ -44,6 +44,13 @@
 - Phase 13 plantings iteration 1: typecheck ok, lint ok, i18n 463 keys parity ok, 62 tests passed, build ok, e2e 6
   passed (desktop + phone).
 
+- Phase 13 plantings iteration 2 (2026-10-27): «Sezonlar» panel (maya per variety, archive, close with backend
+  warnings + reason, reopen of the last closed season, Sahib only), Tarixçə replant / «yeri doldurulub» fill.
+  Compared with the rendered prototype at 1280px and 390px (one fix: «(+120 cavan)» without the unit; phone figures
+  wrap in their cell, Q20). Code review (high): 10 findings, 8 fixed, 2 kept with reasons (replant-then-edit SAME is
+  the backend's own rule, AN-48; client end-date check mirrors the prototype input validation, backend decides).
+  Gate: typecheck ok, lint ok, i18n 521 keys parity ok, 68 tests passed, build ok, e2e 6 passed.
+
 ## RESUME HERE (next session)
 
 Owner rule (2026-10-27): the UI must look exactly like the rendered prototype. Do not design from text specs.
@@ -51,7 +58,10 @@ How: serve the export read-only, `python -I -m http.server 8090 --bind 127.0.0.1
 "C:/Users/user/Desktop/Layihə analizi və hesabat"`, open `http://127.0.0.1:8090/agri%20FMS.dc.html` in Playwright
 (login button is prefilled), compare with the app (`npm run dev`, 5173) at 1280px and 390px, read sizes with
 `browser_evaluate` computed styles and the prototype's own markup/CSS (grep the html). The claude.ai design link
-freezes the browser tab; the local export (2026-10-26) is the source.
+freezes the browser tab; the local export (2026-10-26) is the source. If the Playwright MCP browser is locked by
+another session, run a small `@playwright/test` `chromium` script from the repo root instead (screenshots + computed
+styles). Prototype on a phone: open it at 390px and use the `panel-left` button for the nav; resizing a running
+prototype page crashes it (`removeChild` error).
 
 1. Done 2026-10-27: Q17 `ComingSoon` (shared/ui) on top-bar search, bell count, registry İmport / İxrac, land
    «Filtr», terminology toggle, «Bağ» / «Mülkiyyət / İcarə» KPI cards, «Əkmə qeyd et». List in VISUAL_DIFF.md.
@@ -68,10 +78,11 @@ freezes the browser tab; the local export (2026-10-26) is the source.
    `features/plantings` (list, panel, drawer retro mode, loss modal, read-only season strip, «tezliklə» KPIs),
    land «Əkmə qeyd et» + «Sortlar» wired through the page layer, MSW with R-15/R-17, 5 tests + e2e, AN-26..AN-44,
    Q18 (delete) and Q19 (accountant) with defaults. Code review: 10 findings fixed before commit.
-4. Next (default told to the owner 2026-10-27): Plantings iteration 2 per PLANTINGS_SPEC 8.2 - «Sezonlar» panel
-   (close / reopen / date PATCH, Sahib only, maya per variety from GET /v1/finance/maya), NEW mode once the sapling
-   stock read is settled (AN-32), replant / fill from the Tarixçə loss list, loss cancel (P-27). Machinery only if
-   the owner says so. Owner answers 2026-10-27: Q18 wait for the backend guard (delete stays disabled), Q19 accountant stays hidden.
+4. Done 2026-10-27: plantings iteration 2 (see above). Cut and why: NEW mode (AN-32), loss cancel (AN-38), season
+   date PATCH (no prototype UI), maturity list / sort windows / «yığım bitdi» (AN-43, AN-44). New API needs AN-45..48,
+   owner question Q20 (phone sort table).
+5. Next (default): the module the owner names next. Candidates in prototype order: Saha işləri (field work - feeds
+   harvest, maya and the close checks) or Materiallar & Anbar (unblocks NEW mode, AN-32). Ask if not told.
    Working rules this owner set: act without asking; reply in Azerbaijani; run `/code-review` (high) on every
    multi-file change before committing and fix its findings; use installed skills (design-review etc.) proactively;
    do independent work while a subagent runs instead of waiting; measure against the prototype, never guess.

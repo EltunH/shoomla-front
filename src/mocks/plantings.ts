@@ -1,5 +1,12 @@
 import type { Parcel } from '@/features/land';
-import type { Planting, PlantingLoss, RowRange, Season, Variety } from '@/features/plantings';
+import type {
+  Planting,
+  PlantingLoss,
+  RowRange,
+  Season,
+  SeasonMaya,
+  Variety,
+} from '@/features/plantings';
 import { STAMP } from './fixtures';
 import { parcelRows } from './land';
 
@@ -105,25 +112,80 @@ export function seedLosses(): PlantingLoss[] {
       lossDate: '2026-07-22',
       fromRow: 60,
       toRow: 62,
+      filledByPlantingId: null,
+      filledOn: null,
       createdAt: '2026-07-22T09:00:00.000Z',
+    },
+    // Rows already taken again by another planting: replant answers 409 (FULL_ROWS_LOSSES).
+    {
+      id: 'ls-e3-1',
+      plantingId: 'e3',
+      qty: 20,
+      reason: 'Şaxta / dolu',
+      lossDate: '2026-04-02',
+      fromRow: 10,
+      toRow: 10,
+      filledByPlantingId: null,
+      filledOn: null,
+      createdAt: '2026-04-02T09:00:00.000Z',
     },
   ];
 }
 
-// PLANTINGS_SPEC 7.4: one open season per (orchard, product) from 1 January (PP:52).
-export const SEASONS: Season[] = [
-  ['sz-f1-alma', 'f1', 'prd-f1-alma'],
-  ['sz-f1-saftali', 'f1', 'prd-f1-saftali'],
-  ['sz-f2-uzum', 'f2', 'prd-f2-uzum'],
-].map(([id = '', farmId = '', productId = '']) => ({
-  id,
-  farmId,
-  productId,
-  startOn: '2026-01-01',
-  endOn: null,
-  status: 'OPEN',
-  updatedAt: STAMP,
-}));
+/**
+ * Stand-in for the backend's SQL free-space check (`planting_row_losses`, PP:74): losses whose rows have no free space
+ * left. The frontend has no read for it (AN-31) and learns it from the 409 answer.
+ */
+export const FULL_ROWS_LOSSES = new Set(['ls-e3-1']);
+
+// PLANTINGS_SPEC 7.4: one open season per (orchard, product) from 1 January (PP:52), plus one closed apple season of
+// 2025 so the archive and reopen have something to show.
+export function seedSeasons(): Season[] {
+  const season = (
+    id: string,
+    farmId: string,
+    productId: string,
+    startOn: string,
+    endOn: string | null = null,
+  ): Season => ({
+    id,
+    farmId,
+    productId,
+    startOn,
+    endOn,
+    status: endOn ? 'CLOSED' : 'OPEN',
+    updatedAt: STAMP,
+  });
+  return [
+    season('sz-f1-alma-2025', 'f1', 'prd-f1-alma', '2025-01-01', '2025-12-31'),
+    season('sz-f1-alma', 'f1', 'prd-f1-alma', '2026-01-01'),
+    season('sz-f1-saftali', 'f1', 'prd-f1-saftali', '2026-01-01'),
+    season('sz-f2-uzum', 'f2', 'prd-f2-uzum', '2026-01-01'),
+  ];
+}
+
+const figures = (harvestKg: number, costQepik: number, youngHarvestKg = 0) => ({
+  harvestGram: harvestKg * 1000,
+  youngHarvestGram: youngHarvestKg * 1000,
+  costQepik,
+});
+
+// Orchard × variety maya of the backend golden data (PLAN-mvp2 W4b «Golden data»): apple Golden 5 000 kq / 80 033 q
+// (1 601), Fuji 1 000 kq / 37 105 q (3 711); peach Redhaven 4 000 kq / 33 074 q (827). Young-parcel harvest is a mock
+// addition so the «+N cavan» text renders.
+export const SEASON_MAYA: Record<string, SeasonMaya> = {
+  'sz-f1-alma': {
+    varieties: [
+      { varietyId: 'var-f1-golden', ...figures(5000, 80_033, 120), costPerKgE4: 1601 },
+      { varietyId: 'var-f1-fuji', ...figures(1000, 37_105), costPerKgE4: 3711 },
+    ],
+    totals: figures(6000, 117_138, 120),
+  },
+  'sz-f1-saftali': {
+    varieties: [{ varietyId: 'var-f1-redhaven', ...figures(4000, 33_074), costPerKgE4: 827 }],
+    totals: figures(4000, 33_074),
+  },
+};
 
 /** Trees in one row for this planting: recorded count, else the section's or the whole row's geometric trees. */
 function treesInRow(parcel: Parcel, row: number, sectionIndex: number | null) {

@@ -1,4 +1,25 @@
-import type { Planting, RowRange } from './types';
+import type { Planting, PlantingLoss, RowRange } from './types';
+
+/** Today in the browser's time zone as YYYY-MM-DD: default and `max` of the date inputs (the backend re-checks). */
+export function todayIso(): string {
+  const now = new Date();
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+}
+
+/** The day after an ISO date: the next season opens on end + 1 (PM:239). */
+export function nextDayIso(iso: string): string {
+  const date = new Date(`${iso}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + 1);
+  return date.toISOString().slice(0, 10);
+}
+
+/** «61» or «60–62»: the rows a loss was recorded on. */
+export function lossRows(loss: Pick<PlantingLoss, 'fromRow' | 'toRow'>): string {
+  if (loss.fromRow === null) return '';
+  return loss.toRow === null || loss.toRow === loss.fromRow
+    ? String(loss.fromRow)
+    : `${String(loss.fromRow)}–${String(loss.toRow)}`;
+}
 
 /** «1–9, 11–19, 60»: display of the stored ranges as the prototype compresses them (P:8764-8769). */
 export function formatRowRanges(rowRanges: RowRange[]): string {

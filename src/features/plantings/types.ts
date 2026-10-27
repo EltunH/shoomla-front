@@ -1,12 +1,16 @@
 import type { z } from 'zod';
 import type {
+  closeSeasonFormSchema,
   lossFormSchema,
   plantingCardSchema,
   plantingFormSchema,
   plantingLossSchema,
   plantingModeSchema,
   plantingSchema,
+  reopenSeasonFormSchema,
+  replantFormSchema,
   rowRangeSchema,
+  seasonMayaSchema,
   seasonSchema,
   varietySchema,
 } from './schemas';
@@ -20,6 +24,10 @@ export type PlantingCard = z.infer<typeof plantingCardSchema>;
 export type Season = z.infer<typeof seasonSchema>;
 export type PlantingFormValues = z.infer<typeof plantingFormSchema>;
 export type LossFormValues = z.infer<typeof lossFormSchema>;
+export type SeasonMaya = z.infer<typeof seasonMayaSchema>;
+export type CloseSeasonFormValues = z.infer<typeof closeSeasonFormSchema>;
+export type ReopenSeasonFormValues = z.infer<typeof reopenSeasonFormSchema>;
+export type ReplantFormValues = z.infer<typeof replantFormSchema>;
 
 /** Planting fields as the API expects them. */
 export type PlantingFields = {
@@ -53,3 +61,12 @@ export type CreateLossRequest = {
   fromRow: number | null;
   toRow: number | null;
 };
+
+/** POST /v1/seasons/{id}/close (PM:239); `reason` is required when the backend reports warnings. */
+export type CloseSeasonRequest = { farmId: string; endOn: string; reason?: string };
+
+/** POST /v1/seasons/{id}/reopen (PM:241). */
+export type ReopenSeasonRequest = { farmId: string; reason: string };
+
+/** POST /v1/plantings/{id}/losses/{lossId}/replant. Body not specified (PLANTINGS_SPEC P-29): (inferred) fields. */
+export type ReplantRequest = { farmId: string; qty: number; plantDate: string };

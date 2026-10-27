@@ -453,7 +453,72 @@
       "closed": "{{farm}} · {{product}} · {{start}} → {{end}}",
       "statusOpen": "open",
       "statusClosed": "closed",
-      "manage": "Manage ›"
+      "manage": "Manage ›",
+      "hide": "Close",
+      "panelTitle": "Seasons",
+      "panelNote": "Season = product: all varieties close together. Each variety has its own unit cost; varieties differ by the «harvest done» mark.",
+      "label": "{{farm}} · {{product}}",
+      "rangeOpen": "{{start}} → open",
+      "rangeClosed": "{{start}} → {{end}}",
+      "totals": "into unit cost: {{kg}} · {{cost}}",
+      "totalsYoung": " · young quarters +{{kg}} (investment)",
+      "harvestYoung": "{{kg}} (+{{young}} young)",
+      "close": "Close season",
+      "columns": {
+        "variety": "VARIETY",
+        "window": "WINDOW",
+        "status": "STATUS",
+        "harvest": "HARVEST",
+        "cost": "COST",
+        "maya": "UNIT COST"
+      },
+      "archive": "Archive: closed seasons ({{count}})",
+      "viewMaya": "View unit cost",
+      "reopen": "Reopen"
+    },
+    "closeDialog": {
+      "title": "{{name}} — close the season",
+      "endOn": "End date",
+      "nextOpens": "Next season opens automatically",
+      "reason": "Reason (required — there are amber items)",
+      "reasonPlaceholder": "Why is it closed now?",
+      "note": "Only the Owner closes and reopens (reason + audit). Records after the end date go to the next season; figures stay live.",
+      "cancel": "Cancel",
+      "submit": "Close season",
+      "done": "Season closed",
+      "endBeforeStart": "The end date cannot be before the season start ({{start}}).",
+      "endInFuture": "A season cannot be closed with a future date.",
+      "warnings": {
+        "NO_HARVEST": "This season has no harvest that enters the unit cost — its costs will give no unit cost.",
+        "UNFINISHED_VARIETY": "A variety’s harvest is not finished — after closing, later harvest goes to the new season.",
+        "OPEN_WORK": "A work entry is still «pending» — unless completed it will not count in this season.",
+        "SALE_OVER_HARVEST": "Sales exceed the own harvest — the unit cost denominator is suspect; the archive keeps a «suspect denominator» mark.",
+        "other": "There is an item to check before closing."
+      }
+    },
+    "reopenDialog": {
+      "title": "{{name}} — reopen the season",
+      "text": "Season {{range}} is reopened. The next season opened from {{next}} is deleted and records after that date return to this season — unit costs will change.",
+      "reason": "Reason (required)",
+      "cancel": "Cancel",
+      "submit": "Reopen",
+      "done": "Season reopened",
+      "blocked": "The season cannot be reopened — the next season has sales or the list is out of date. Refresh the list."
+    },
+    "replantDialog": {
+      "title": "{{variety}} — replant",
+      "info": "{{parcel}} · rows {{rows}} · removed: {{qty}} trees ({{reason}}, {{date}})",
+      "qty": "Trees planted",
+      "date": "Planting date",
+      "note": "The loss stays in the history, stamped «space filled». The new planting is a separate record in Plantings (age: 1 — sapling); the row live count and the map update automatically.",
+      "blocked": "No free space is left in these rows — another planting already fills it (for example a different variety). Replanting is not possible. Mark the loss as «space filled» — the history stays, the button goes away.",
+      "cancel": "Cancel",
+      "submit": "Record planting",
+      "fill": "Space filled — mark",
+      "done": "Replant recorded",
+      "filled": "Loss marked «space filled»",
+      "qtyTooHigh": "The count is above the free space — maximum {{max}}.",
+      "futureDate": "The planting date cannot be in the future."
     },
     "list": {
       "title": "Quarters",
@@ -499,7 +564,10 @@
     "history": {
       "empty": "No history yet — when the first season closes, yield, income and plan/actual collect here; losses show here too.",
       "loss": "{{qty}} trees · {{reason}}",
-      "rows": "rows {{rows}}"
+      "rows": "rows {{rows}}",
+      "replant": "Replant",
+      "replantHint": "Replant the same variety in place of this loss — the old record stays in the history",
+      "filled": "→ space filled ({{date}})"
     },
     "drawer": {
       "newTitle": "New planting",

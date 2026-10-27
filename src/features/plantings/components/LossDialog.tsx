@@ -8,7 +8,7 @@ import { useFieldError } from '@/shared/i18n';
 import { formatNumber } from '@/shared/lib/format';
 import { Button, ComingSoon, Field, Input, Modal, Select, toast } from '@/shared/ui';
 import { useAddLossMutation } from '../api/usePlantingMutations';
-import { formatRowRanges } from '../format';
+import { formatRowRanges, todayIso } from '../format';
 import { lossFormSchema, ROW_SPAN } from '../schemas';
 import type { LossFormValues, Planting } from '../types';
 
@@ -23,11 +23,6 @@ type LossDialogProps = {
   parcelName: string;
   varietyName: string;
   onClose: () => void;
-};
-
-const todayIso = () => {
-  const now = new Date();
-  return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
 };
 
 /** Tree loss F2 (PLANTINGS_SPEC 3.2), loss mode only: «köçürmə» is not in the backend (P-25). */

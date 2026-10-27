@@ -453,7 +453,72 @@
       "closed": "{{farm}} · {{product}} · {{start}} → {{end}}",
       "statusOpen": "açıq",
       "statusClosed": "bağlı",
-      "manage": "İdarə et ›"
+      "manage": "İdarə et ›",
+      "hide": "Bağla",
+      "panelTitle": "Sezonlar",
+      "panelNote": "Sezon = məhsul: bütün sortlar birgə bağlanır. Hər sortun öz mayası var; sort fərqi «yığım bitdi» işarəsi ilə.",
+      "label": "{{farm}} · {{product}}",
+      "rangeOpen": "{{start}} → açıq",
+      "rangeClosed": "{{start}} → {{end}}",
+      "totals": "mayaya: {{kg}} · {{cost}}",
+      "totalsYoung": " · cavan kvartallarda +{{kg}} (sərmayə)",
+      "harvestYoung": "{{kg}} (+{{young}} cavan)",
+      "close": "Sezonu bağla",
+      "columns": {
+        "variety": "SORT",
+        "window": "PƏNCƏRƏ",
+        "status": "STATUS",
+        "harvest": "YIĞIM",
+        "cost": "XƏRC",
+        "maya": "MAYA"
+      },
+      "archive": "Arxiv: {{count}} bağlı sezon",
+      "viewMaya": "Mayaya bax",
+      "reopen": "Yenidən aç"
+    },
+    "closeDialog": {
+      "title": "{{name}} — sezonu bağla",
+      "endOn": "Son tarix",
+      "nextOpens": "Növbəti sezon avto açılır",
+      "reason": "Səbəb (məcburi — amber bəndlər var)",
+      "reasonPlaceholder": "Niyə indi bağlanır?",
+      "note": "Yalnız Sahib bağlayır və yenidən açır (səbəb + audit). Son tarixdən sonrakı qeydlər növbəti sezona düşür; rəqəmlər canlı qalır.",
+      "cancel": "Ləğv",
+      "submit": "Sezonu bağla",
+      "done": "Sezon bağlandı",
+      "endBeforeStart": "Son tarix sezon başlanğıcından ({{start}}) əvvəl ola bilməz.",
+      "endInFuture": "Gələcək tarixlə sezonu bağlamaq olmaz.",
+      "warnings": {
+        "NO_HARVEST": "Bu sezonda mayaya girən yığım faktı yoxdur — sezon xərci maya verməyəcək.",
+        "UNFINISHED_VARIETY": "Yığımı bitməyən sort var — bağlasanız, sonrakı yığım yeni sezona düşəcək.",
+        "OPEN_WORK": "«Gözləyir» statusunda iş qeydi var — tamamlanmasa sezona düşməyəcək.",
+        "SALE_OVER_HARVEST": "Satış öz yığımını üstələyir — maya məxrəci şübhəlidir; arxivdə «məxrəc şübhəli» nişanı qalacaq.",
+        "other": "Bağlamadan əvvəl yoxlanmalı bənd var."
+      }
+    },
+    "reopenDialog": {
+      "title": "{{name}} — sezonu yenidən aç",
+      "text": "Sezon {{range}} yenidən açılır. {{next}}-dən açılmış növbəti sezon silinir və həmin tarixdən sonrakı qeydlər bu sezona qayıdır — maya rəqəmləri dəyişəcək.",
+      "reason": "Səbəb (məcburi)",
+      "cancel": "Ləğv",
+      "submit": "Yenidən aç",
+      "done": "Sezon yenidən açıldı",
+      "blocked": "Sezonu yenidən açmaq olmur — növbəti sezona satış yazılıb və ya siyahı köhnəlib. Siyahını yeniləyin."
+    },
+    "replantDialog": {
+      "title": "{{variety}} — yenidən əkin",
+      "info": "{{parcel}} · cərgə {{rows}} · çıxarılan: {{qty}} ağac ({{reason}}, {{date}})",
+      "qty": "Əkilən ağac sayı",
+      "date": "Əkin tarixi",
+      "note": "İtki qeydi tarixçədə qalır — üstünə «yeri doldurulub» yazılır. Yeni əkmə ayrıca qeyd kimi Əkmələr siyahısına düşür (yaş: 1 — ting); cərgə canlı sayı və xəritə avtomatik yenilənir.",
+      "blocked": "Bu cərgələrdə boş yer qalmayıb — yer artıq başqa əkmə ilə dolub (məsələn, fərqli sortla). Təkrar əkin mümkün deyil. İtkini «yeri doldurulub» kimi işarələyin — tarixçə qalır, düymə itir.",
+      "cancel": "İmtina",
+      "submit": "Əkildi qeyd et",
+      "fill": "Yeri doldurulub — işarələ",
+      "done": "Yenidən əkin yazıldı",
+      "filled": "İtki «yeri doldurulub» kimi işarələndi",
+      "qtyTooHigh": "Say boş yerdən çoxdur — maksimum {{max}}.",
+      "futureDate": "Əkin tarixi gələcəkdə ola bilməz."
     },
     "list": {
       "title": "Kvartallar",
@@ -499,7 +564,10 @@
     "history": {
       "empty": "Tarixçə hələ yoxdur — ilk mövsüm bağlananda məhsul, gəlir və plan/fakt burada yığılacaq; itkilər də burada görünür.",
       "loss": "{{qty}} ağac · {{reason}}",
-      "rows": "cərgə {{rows}}"
+      "rows": "cərgə {{rows}}",
+      "replant": "Yenidən əkin",
+      "replantHint": "Bu itkinin yerinə eyni sortla yenidən əkin — köhnə qeyd tarixçədə qalır",
+      "filled": "→ yeri doldurulub ({{date}})"
     },
     "drawer": {
       "newTitle": "Yeni əkmə",

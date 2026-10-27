@@ -8,6 +8,9 @@ import { cn } from '@/shared/lib/cn';
 // ":has(> *:nth-child(5))" rule) widen to min(880px, 92vw) from 960px up.
 const WIDTHS = {
   compact: 'max-w-[420px]',
+  // Season reopen / close cards (P:1012, P:988) are plain fixed-width cards, not `.agri-modal-card`.
+  medium: 'max-w-[480px]',
+  large: 'max-w-[520px]',
   wide: 'max-w-[420px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]',
 } as const;
 

@@ -6,5 +6,9 @@ import type { Role } from '@/features/auth';
 const WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
 
 export function plantingPermissions(role: Role) {
-  return { canWrite: WRITERS.includes(role) };
+  return {
+    canWrite: WRITERS.includes(role),
+    // Season close / reopen: Sahib only (R-07a, Q13 a; PM:233). Manager gets 403.
+    canManageSeasons: role === 'OWNER',
+  };
 }

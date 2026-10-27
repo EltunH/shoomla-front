@@ -1,7 +1,20 @@
 import type { z } from 'zod';
 import { apiPage, apiRequest } from '@/shared/api';
-import { plantingCardSchema, plantingSchema, seasonSchema, varietySchema } from '../schemas';
-import type { CreateLossRequest, CreatePlantingRequest, UpdatePlantingRequest } from '../types';
+import {
+  plantingCardSchema,
+  plantingSchema,
+  seasonMayaSchema,
+  seasonSchema,
+  varietySchema,
+} from '../schemas';
+import type {
+  CloseSeasonRequest,
+  CreateLossRequest,
+  CreatePlantingRequest,
+  ReopenSeasonRequest,
+  ReplantRequest,
+  UpdatePlantingRequest,
+} from '../types';
 
 const LIST_LIMIT = 100; // backend maximum page size (CONVENTIONS K-10)
 
@@ -34,6 +47,8 @@ export const plantingKeys = {
   card: (farmId: string, plantingId: string) =>
     [...plantingKeys.farm(farmId), 'card', plantingId] as const,
   seasons: (farmId: string) => [...plantingKeys.farm(farmId), 'seasons'] as const,
+  maya: (farmId: string, seasonId: string) =>
+    [...plantingKeys.farm(farmId), 'maya', seasonId] as const,
   varieties: (farmId: string) => [...plantingKeys.farm(farmId), 'varieties'] as const,
 };
 
@@ -58,4 +73,26 @@ export const plantingsApi = {
       method: 'POST',
       body,
     }),
+  /** Creates a new planting on the loss rows and stamps the loss «yeri doldurulub» (PP:74). */
+  replant: (plantingId: string, lossId: string, body: ReplantRequest) =>
+    apiRequest(`/plantings/${id(plantingId)}/losses/${id(lossId)}/replant`, plantingSchema, {
+      method: 'POST',
+      body,
+    }),
+  /** Manual «yeri doldurulub» when the rows are already taken by another planting (PP:73). */
+  fill: (plantingId: string, lossId: string, farmId: string) =>
+    apiRequest(`/plantings/${id(plantingId)}/losses/${id(lossId)}/fill`, plantingCardSchema, {
+      method: 'POST',
+      body: { farmId },
+    }),
+  // The maya belongs to the finance module; the season panel is its only reader until that module exists.
+  maya: (farmId: string, seasonId: string, signal?: AbortSignal) =>
+    apiRequest('/finance/maya', seasonMayaSchema, {
+      query: { farmId, seasonId },
+      ...signalOption(signal),
+    }),
+  closeSeason: (seasonId: string, body: CloseSeasonRequest) =>
+    apiRequest(`/seasons/${id(seasonId)}/close`, seasonSchema, { method: 'POST', body }),
+  reopenSeason: (seasonId: string, body: ReopenSeasonRequest) =>
+    apiRequest(`/seasons/${id(seasonId)}/reopen`, seasonSchema, { method: 'POST', body }),
 };

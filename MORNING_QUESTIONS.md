@@ -251,3 +251,13 @@ Ids are stable; code comments cite Q1 and Q3.
   role (P:7758). The app follows the prototype matrix today.
 - Default chosen: hidden, like the prototype.
 - Files: `src/features/auth/permissions.ts` (plantings column).
+
+### Q20 - Plantings: «Sezonlar» sort table on a phone
+
+- Why it matters: the prototype keeps the six-column table (SORT · PƏNCƏRƏ · STATUS · YIĞIM · XƏRC · MAYA) at 390px.
+  With the prototype's «0 kq» values it fits; with real figures («5 000 kq (+120 cavan)», «0,1601 ₼/kq») each cell is
+  ~30-60px wide and the numbers wrap mid-figure. Checked side by side on 2026-10-27.
+- Default chosen: same grid as the prototype; figures wrap inside their cell instead of overlapping.
+- Alternative: on phones show one card per variety (name on top, harvest / cost / maya below), like the Kvartallar
+  list does - better to read, but a deviation from the prototype.
+- Files: `src/features/plantings/components/SeasonsPanel.tsx`.

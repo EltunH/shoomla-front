@@ -1,8 +1,14 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { isApiError } from '@/shared/api';
 import type {
+  CloseSeasonRequest,
   CreateLossRequest,
   CreatePlantingRequest,
   Planting,
+  PlantingLoss,
+  ReopenSeasonRequest,
+  ReplantRequest,
+  Season,
   UpdatePlantingRequest,
 } from '../types';
 import { plantingKeys, plantingsApi } from './plantingsApi';
@@ -48,5 +54,45 @@ export function useAddLossMutation(farmId: string) {
       body: Omit<CreateLossRequest, 'farmId'>;
     }) => plantingsApi.addLoss(plantingId, { ...body, farmId }),
     onSuccess: invalidate,
+  });
+}
+
+export function useReplantMutation(farmId: string) {
+  const invalidate = useInvalidateFarmPlantings(farmId);
+  return useMutation({
+    mutationFn: ({ loss, body }: { loss: PlantingLoss; body: Omit<ReplantRequest, 'farmId'> }) =>
+      plantingsApi.replant(loss.plantingId, loss.id, { ...body, farmId }),
+    onSuccess: invalidate,
+  });
+}
+
+export function useFillLossMutation(farmId: string) {
+  const invalidate = useInvalidateFarmPlantings(farmId);
+  return useMutation({
+    mutationFn: (loss: PlantingLoss) => plantingsApi.fill(loss.plantingId, loss.id, farmId),
+    onSuccess: invalidate,
+  });
+}
+
+// Closing or reopening moves records between seasons, so the maya of both changes: refresh the whole farm. Also after a
+// 409 (the season list on screen is out of date), but not after the expected 422 R-07a-checks warnings.
+const refreshAfter = (invalidate: () => Promise<void>) => (_data: unknown, error: Error | null) =>
+  !error || (isApiError(error) && error.status === 409) ? invalidate() : undefined;
+
+export function useCloseSeasonMutation(farmId: string) {
+  const invalidate = useInvalidateFarmPlantings(farmId);
+  return useMutation({
+    mutationFn: ({ season, body }: { season: Season; body: Omit<CloseSeasonRequest, 'farmId'> }) =>
+      plantingsApi.closeSeason(season.id, { ...body, farmId }),
+    onSettled: refreshAfter(invalidate),
+  });
+}
+
+export function useReopenSeasonMutation(farmId: string) {
+  const invalidate = useInvalidateFarmPlantings(farmId);
+  return useMutation({
+    mutationFn: ({ season, reason }: { season: Season; reason: string }) =>
+      plantingsApi.reopenSeason(season.id, { farmId, reason } satisfies ReopenSeasonRequest),
+    onSettled: refreshAfter(invalidate),
   });
 }

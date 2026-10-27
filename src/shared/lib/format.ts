@@ -44,6 +44,27 @@ export function formatMoney(qepik: number): string {
   return `${toPrototypeStyle(format, qepik / QEPIK_PER_MANAT)}${NBSP}₼`;
 }
 
+const GRAM_PER_KG = 1000;
+const RATE_E4 = 10_000;
+const fourDecimalFormat = new Intl.NumberFormat(LOCALE, {
+  minimumFractionDigits: 4,
+  maximumFractionDigits: 4,
+});
+
+/**
+ * Integer grams from the API as whole kilograms, e.g. 1499600 -> "1 500 kq" (prototype `Math.round(kg)`); without
+ * the unit for «(+120 cavan)».
+ */
+export function formatKg(gram: number, { unit = true }: { unit?: boolean } = {}): string {
+  const kg = toPrototypeStyle(integerFormat, Math.round(gram / GRAM_PER_KG));
+  return unit ? `${kg}${NBSP}kq` : kg;
+}
+
+/** Unit cost ₼/kq × 10⁴ from the API (`costPerKgE4`), e.g. 1611 -> "0,1611 ₼/kq" (4 decimals, 3.08:79). */
+export function formatPerKg(valueE4: number): string {
+  return `${toPrototypeStyle(fourDecimalFormat, valueE4 / RATE_E4)}${NBSP}₼/kq`;
+}
+
 /** Formats an ISO date (YYYY-MM-DD) or timestamp as DD.MM.YYYY. */
 export function formatDate(iso: string): string {
   const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(iso);

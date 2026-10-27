@@ -1,10 +1,12 @@
 import {
   formatDate,
   formatHectares,
+  formatKg,
   formatMetres,
   formatMoney,
   formatNumber,
   formatOrdinalAz,
+  formatPerKg,
 } from './format';
 
 describe('formatMoney', () => {
@@ -46,6 +48,18 @@ describe('land units', () => {
   test('formats cm as metres', () => {
     expect(formatMetres(21000)).toBe('210');
     expect(formatMetres(220)).toBe('2,2');
+  });
+});
+
+describe('harvest and unit cost', () => {
+  test('formats grams as whole kilograms', () => {
+    expect(formatKg(5_000_000)).toBe('5 000 kq');
+    expect(formatKg(1499)).toBe('1 kq');
+  });
+
+  test('formats costPerKgE4 with four decimals', () => {
+    expect(formatPerKg(1611)).toBe('0,1611 ₼/kq');
+    expect(formatPerKg(37105)).toBe('3,7105 ₼/kq');
   });
 });
 

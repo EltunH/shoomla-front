@@ -3,7 +3,14 @@ import { z } from 'zod';
 import type { Role } from '@/features/auth';
 import { env } from '@/shared/config/env';
 import { db } from '../db';
-import { LIFESPAN_DEFAULTS, plantingViolation, SEASONS, VARIETIES, withCounts } from '../plantings';
+import {
+  FULL_ROWS_LOSSES,
+  LIFESPAN_DEFAULTS,
+  plantingViolation,
+  SEASON_MAYA,
+  VARIETIES,
+  withCounts,
+} from '../plantings';
 import { apiError, ok, page } from '../respond';
 import { guard } from '../session';
 
@@ -19,6 +26,8 @@ const ALL_ROLES: readonly Role[] = [
 ];
 const READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'VIEWER'];
 const WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
+/** Season close / reopen / dates: Sahib only (PM:233). */
+const SEASON_ADMINS: readonly Role[] = ['OWNER'];
 
 const rangeBody = z.object({
   fromRow: z.number().int().min(1),
@@ -49,8 +58,26 @@ const lossBody = z.object({
   toRow: z.number().int().min(1).nullable(),
 });
 
+const replantBody = z.object({
+  farmId: z.string(),
+  qty: z.number().int().min(1),
+  plantDate: z.string(),
+});
+const farmBody = z.object({ farmId: z.string() });
+const closeBody = farmBody.extend({ endOn: z.string(), reason: z.string().optional() });
+const reopenBody = farmBody.extend({ reason: z.string().trim().min(3) });
+
 const farmIdOf = (request: Request) => new URL(request.url).searchParams.get('farmId');
-const today = () => new Date().toISOString().slice(0, 10);
+// The farm's day (Asia/Baku, CONVENTIONS K-16); the browser's local day stands in for it, as in the forms.
+const today = () => {
+  const now = new Date();
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+};
+const nextDay = (iso: string) => {
+  const date = new Date(`${iso}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + 1);
+  return date.toISOString().slice(0, 10);
+};
 
 function paged(rows: unknown[], request: Request) {
   const params = new URL(request.url).searchParams;
@@ -93,6 +120,64 @@ function violationResponse(violation: NonNullable<ReturnType<typeof plantingViol
 
 const varietyOfFarm = (varietyId: string, farmId: string) =>
   VARIETIES.find((item) => item.id === varietyId && item.farmId === farmId && item.active);
+
+function findLoss(plantingId: unknown, lossId: unknown, farmId: string) {
+  const found = findPlanting(plantingId, farmId);
+  const loss = db.losses.find((item) => item.id === lossId && item.plantingId === plantingId);
+  return found && loss ? { ...found, loss } : null;
+}
+
+const stampLoss = (lossId: string, filledByPlantingId: string | null, filledOn: string) => {
+  db.losses = db.losses.map((loss) =>
+    loss.id === lossId ? { ...loss, filledByPlantingId, filledOn } : loss,
+  );
+};
+
+/** `qty` trees over the loss rows, as even as whole trees allow (the backend's split is not specified). */
+function replantRanges(fromRow: number, toRow: number, qty: number) {
+  const rows = toRow - fromRow + 1;
+  const base = Math.floor(qty / rows);
+  const extra = qty % rows;
+  return [
+    ...(extra > 0 ? [{ fromRow, toRow: fromRow + extra - 1, treesPerRow: base + 1 }] : []),
+    ...(base > 0 ? [{ fromRow: fromRow + extra, toRow, treesPerRow: base }] : []),
+  ];
+}
+
+const seasonOf = (id: unknown, farmId: string | null) =>
+  db.seasons.find((season) => season.id === id && season.farmId === farmId);
+
+const bumped = (updatedAt: string) =>
+  new Date(Math.max(Date.now(), Date.parse(updatedAt) + 1)).toISOString();
+
+/** season_close_checks (PM:239), mock subset: no harvest, and planted varieties without harvest. */
+function closeWarnings(seasonId: string, farmId: string, productId: string) {
+  const maya = SEASON_MAYA[seasonId];
+  const harvested = new Set(
+    maya?.varieties.filter((row) => row.harvestGram > 0).map((row) => row.varietyId),
+  );
+  const planted = new Set(
+    db.plantings
+      .filter((planting) => parcelOf(planting.parcelId, farmId))
+      .map((planting) => planting.varietyId),
+  );
+  const unfinished = VARIETIES.filter(
+    (item) => item.productId === productId && planted.has(item.id) && !harvested.has(item.id),
+  );
+  return [
+    ...(maya && maya.totals.harvestGram > 0
+      ? []
+      : [{ code: 'NO_HARVEST', message: 'No harvest in this season' }]),
+    ...(unfinished.length
+      ? [
+          {
+            code: 'UNFINISHED_VARIETY',
+            message: `Varieties without harvest: ${unfinished.map((item) => item.name).join(', ')}`,
+          },
+        ]
+      : []),
+  ];
+}
 
 export const plantingsHandlers = [
   http.get(`${v1}/plantings`, ({ request }) => {
@@ -199,10 +284,70 @@ export const plantingsHandlers = [
         ...fields,
         id: `ls-${crypto.randomUUID()}`,
         plantingId: card.id,
+        filledByPlantingId: null,
+        filledOn: null,
         createdAt: new Date().toISOString(),
       },
     ];
     return ok(cardOf(card.id, farmId), 201);
+  }),
+
+  http.post(`${v1}/plantings/:id/losses/:lossId/replant`, async ({ request, params }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const body = replantBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const found = findLoss(params.id, params.lossId, body.data.farmId);
+    if (!found) return apiError(404, 'NOT_FOUND', 'Loss not found');
+    const { loss, record, parcel } = found;
+    if (loss.filledOn !== null || loss.fromRow === null) {
+      return apiError(409, 'STALE_UPDATE', 'Loss is already filled or has no rows');
+    }
+    if (FULL_ROWS_LOSSES.has(loss.id)) {
+      return apiError(409, 'OVERLAP_CONFLICT', 'No free space left on the loss rows', {
+        details: { kind: 'NO_FREE_SPACE', rows: [loss.fromRow] },
+      });
+    }
+    if (body.data.qty > loss.qty) {
+      return apiError(422, 'VALIDATION', 'Replant is above the free space', {
+        details: { field: 'qty', max: loss.qty },
+      });
+    }
+    if (body.data.plantDate > today()) {
+      return apiError(422, 'VALIDATION', 'Plant date is in the future', {
+        rule: 'R-17',
+        details: { field: 'plantDate' },
+      });
+    }
+    const now = new Date().toISOString();
+    const created = {
+      ...record,
+      id: `pl-${crypto.randomUUID()}`,
+      rowRanges: replantRanges(loss.fromRow, loss.toRow ?? loss.fromRow, body.data.qty),
+      plantDate: body.data.plantDate,
+      treeAge: 1,
+      lifespanYears: null,
+      mode: 'RETROSPECTIVE' as const,
+      createdAt: now,
+      updatedAt: now,
+    };
+    db.plantings = [...db.plantings, created];
+    stampLoss(loss.id, created.id, body.data.plantDate);
+    return ok(withCounts(created, parcel, db.losses), 201);
+  }),
+
+  http.post(`${v1}/plantings/:id/losses/:lossId/fill`, async ({ request, params }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const body = farmBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const found = findLoss(params.id, params.lossId, body.data.farmId);
+    if (!found) return apiError(404, 'NOT_FOUND', 'Loss not found');
+    if (found.loss.filledOn !== null) {
+      return apiError(409, 'STALE_UPDATE', 'Loss is already filled');
+    }
+    stampLoss(found.loss.id, null, today());
+    return ok(cardOf(found.record.id, body.data.farmId));
   }),
 
   http.get(`${v1}/seasons`, ({ request }) => {
@@ -210,9 +355,86 @@ export const plantingsHandlers = [
     if (denied) return denied;
     const farmId = farmIdOf(request);
     return paged(
-      SEASONS.filter((season) => season.farmId === farmId),
+      db.seasons.filter((season) => season.farmId === farmId),
       request,
     );
+  }),
+
+  http.post(`${v1}/seasons/:id/close`, async ({ request, params }) => {
+    const denied = guard(request, SEASON_ADMINS);
+    if (denied) return denied;
+    const body = closeBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const { farmId, endOn } = body.data;
+    const season = seasonOf(params.id, farmId);
+    if (!season) return apiError(404, 'NOT_FOUND', 'Season not found');
+    if (season.status !== 'OPEN') return apiError(409, 'STALE_UPDATE', 'Season is not open');
+    if (endOn < season.startOn || endOn > today()) {
+      return apiError(422, 'VALIDATION', 'End date out of range', {
+        rule: 'R-07a',
+        details: { field: 'endOn' },
+      });
+    }
+    const warnings = closeWarnings(season.id, farmId, season.productId);
+    if (warnings.length && (body.data.reason?.trim().length ?? 0) < 3) {
+      return apiError(422, 'VALIDATION', 'A reason is required', {
+        rule: 'R-07a-checks',
+        details: { warnings },
+      });
+    }
+    const updatedAt = bumped(season.updatedAt);
+    const closed = { ...season, endOn, status: 'CLOSED' as const, updatedAt };
+    // The next season opens the day after the end (PM:239).
+    const next = {
+      ...season,
+      id: `sz-${crypto.randomUUID()}`,
+      startOn: nextDay(endOn),
+      endOn: null,
+      updatedAt,
+    };
+    db.seasons = [...db.seasons.map((item) => (item.id === season.id ? closed : item)), next];
+    return ok(closed);
+  }),
+
+  http.post(`${v1}/seasons/:id/reopen`, async ({ request, params }) => {
+    const denied = guard(request, SEASON_ADMINS);
+    if (denied) return denied;
+    const body = reopenBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const season = seasonOf(params.id, body.data.farmId);
+    if (!season) return apiError(404, 'NOT_FOUND', 'Season not found');
+    // Only the last closed season, whose follower is the open one (PM:241); the follower is deleted.
+    const next = db.seasons.find(
+      (item) =>
+        item.farmId === season.farmId &&
+        item.productId === season.productId &&
+        season.endOn !== null &&
+        item.startOn === nextDay(season.endOn),
+    );
+    if (season.status !== 'CLOSED' || next?.status !== 'OPEN') {
+      return apiError(409, 'STALE_UPDATE', 'Only the last closed season can be reopened');
+    }
+    const reopened = {
+      ...season,
+      endOn: null,
+      status: 'OPEN' as const,
+      updatedAt: bumped(season.updatedAt),
+    };
+    db.seasons = db.seasons
+      .filter((item) => item.id !== next.id)
+      .map((item) => (item.id === season.id ? reopened : item));
+    return ok(reopened);
+  }),
+
+  http.get(`${v1}/finance/maya`, ({ request }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const seasonId = new URL(request.url).searchParams.get('seasonId') ?? '';
+    if (!seasonOf(seasonId, farmIdOf(request))) {
+      return apiError(404, 'NOT_FOUND', 'Season not found');
+    }
+    const empty = { harvestGram: 0, youngHarvestGram: 0, costQepik: 0 };
+    return ok(SEASON_MAYA[seasonId] ?? { varieties: [], totals: empty });
   }),
 
   http.get(`${v1}/varieties`, ({ request }) => {
