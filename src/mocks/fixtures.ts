@@ -174,6 +174,15 @@ export const PRODUCTS: Product[] = [
   { id: 'prd-f2-uzum', farmId: 'f2', name: 'Üzüm' },
 ];
 
+/**
+ * Lakes (FIELD_WORK_SPEC 11.6): f1 «Göl №1» (form placeholder P:3533) irrigates f1k1 and f1k2 (parcel `lakeId`); the
+ * second f1 lake is (mock) and serves nothing; f2 has none, so its irrigation offers only «Göl yoxdur».
+ */
+export const LAKES: { id: string; farmId: string; name: string }[] = [
+  { id: 'lake-f1-1', farmId: 'f1', name: 'Göl №1' },
+  { id: 'lake-f1-2', farmId: 'f1', name: 'Göl №2' },
+];
+
 export type ParcelSeed = Omit<Parcel, 'areaM2' | 'treeCount' | 'rowCount'>;
 
 function parcelSeed(
@@ -207,12 +216,14 @@ export function seedParcels(): ParcelSeed[] {
       position: 1,
       rowGroups: [{ rowCount: 84, lengthCm: 21_000 }],
       sectionLengthsCm: [10_500, 10_500],
+      lakeId: 'lake-f1-1',
     }),
     parcelSeed({
       ...alma,
       id: 'f1k2',
       position: 2,
       rowGroups: [{ rowCount: 60, lengthCm: 30_000 }],
+      lakeId: 'lake-f1-1',
     }),
     parcelSeed({
       ...alma,

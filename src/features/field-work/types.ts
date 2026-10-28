@@ -11,11 +11,13 @@ import type {
   doseUnitSchema,
   employeeSchema,
   fuelTankOptionSchema,
+  lakeOptionSchema,
   machineOptionSchema,
   planFormSchema,
   planPreviewSchema,
   stockBatchSchema,
   taskTypeSchema,
+  waterFormSchema,
   workEntrySchema,
   workerCategorySchema,
   workStatusSchema,
@@ -40,6 +42,8 @@ export type AttendanceReport = z.infer<typeof attendanceReportSchema>;
 export type AttendanceFormValues = z.infer<typeof attendanceFormSchema>;
 export type MachineOption = z.infer<typeof machineOptionSchema>;
 export type FuelTankOption = z.infer<typeof fuelTankOptionSchema>;
+export type LakeOption = z.infer<typeof lakeOptionSchema>;
+export type WaterFormValues = z.infer<typeof waterFormSchema>;
 
 /** PUT /v1/attendance-days/{day} (PF F-t); `updatedAt` is the optimistic lock of a correction. */
 export type AttendanceRequest = {
@@ -115,6 +119,16 @@ export type CompleteRequest = {
   machineHoursMilli?: number;
   /** Auto fuel issue `YN-` on the plan day, linked to the line and parcel (S12:278-280). */
   fuel?: { tankId: string; litresMilli: number };
+  /** Irrigation water fact, required for the IRRIGATION group (AN-68): lake or null («göl yoxdur»), hours × 1000. */
+  water?: { lakeId: string | null; hoursMilli: number };
+};
+
+/** PUT /v1/work-entries/{id}/water (AN-68): write or correct the fact of a completed line; `reason` when replacing. */
+export type WaterRequest = {
+  farmId: string;
+  lakeId: string | null;
+  hoursMilli: number;
+  reason?: string;
 };
 
 /**

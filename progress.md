@@ -149,7 +149,14 @@ prototype page crashes it (`removeChild` error).
        Mock drivers Elnur (hourly 8 ₼), Kamran (daily 40 ₼), Tural (f2 monthly). Q27 revised (no money for the
        Operator). `/code-review` high: 9 findings, 7 fixed, 2 kept (daily driver row = prototype P:15186; test.md not
        ours). Verify: 93 tests, i18n 935, build; e2e field work + attendance 10.
-     - NEXT 15e-3: irrigation water fact (AN-68, AN-69).
+     - 15e-3 done 2026-10-28: complete block «Su — bu suvarmada nə qədər verildi» (lake default from the parcel
+       `lakeId`, «Göl yoxdur», hours required; waits for lake options), journal water line / «Su yazılmayıb», detail
+       «Su faktını yaz / düzəlt» (reason on correction, stored lake never re-targeted). `water.ts` (`needsWaterFact`,
+       `waterLine`), `GET /v1/lakes/options`, `PUT /v1/work-entries/{id}/water` (AN-68, AN-69); mock lakes «Göl №1»
+       (f1k1, f1k2) and «Göl №2»; seeds Sİ-016 (pending), Sİ-017 (4 saat), Sİ-018 (no water); journal total 14 -> 17.
+       `/code-review` high: 10 findings, 10 fixed. Verify: 99 tests, i18n 957, build; e2e field work + attendance 12.
+     - NEXT: 15f PHI / harvest window / agronomy / late-season gates. Check: the sticky actions column covers the end
+       of the journal fact column at 1280 (seen in 15e-3 screenshots; maybe older).
    - Earlier NEXT (now phase 15): field work iteration 2 (FIELD_WORK_SPEC 8.2) - attendance tab and material lines first, or the next module
      (owner choice).
    - Open owner questions with defaults: Q21 (Aqronom / Mühasib hidden), Q20 (phone season table).

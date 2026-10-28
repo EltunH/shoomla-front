@@ -6,18 +6,27 @@ import { Badge, Button, Callout, Modal } from '@/shared/ui';
 import { formatQuantity, formatRate, formatRows, STATUS_TONE } from '../format';
 import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
 import type { WorkEntry } from '../types';
+import { EntryWaterBlock } from './EntryWaterBlock';
 
 type EntryDetailDialogProps = {
   entry: WorkEntry;
   lookups: FieldWorkLookups;
   onClose: () => void;
   onComplete: ((entry: WorkEntry) => void) | undefined;
+  /** Writes or corrects the water fact of a completed irrigation line (Q30). */
+  canWriteWater: boolean;
 };
 
 const caption = 'text-[11px] font-bold tracking-[0.04em] text-subtle';
 
 /** F4 «İş detalları» (P:4412-4566), read-only; figures as the backend sent them (money masked per role). */
-export function EntryDetailDialog({ entry, lookups, onClose, onComplete }: EntryDetailDialogProps) {
+export function EntryDetailDialog({
+  entry,
+  lookups,
+  onClose,
+  onComplete,
+  canWriteWater,
+}: EntryDetailDialogProps) {
   const { t } = useTranslation();
   const taskType = lookups.taskType(entry.taskTypeId);
   const unit = taskType?.unit ?? null;
@@ -181,6 +190,7 @@ export function EntryDetailDialog({ entry, lookups, onClose, onComplete }: Entry
         </div>
       </div>
 
+      <EntryWaterBlock entry={entry} lookups={lookups} canWrite={canWriteWater} />
       {entry.machineId !== null && <MachineBox entry={entry} />}
       {entry.materials.length > 0 && (
         <div className="mt-3 rounded-[10px] border border-divider bg-canvas px-3 py-[10px]">

@@ -173,6 +173,8 @@ type EntrySeed = {
   machine?: { machineId: string; implementId?: string; hoursMilli?: number; driverId?: string };
   /** Driver pay written at completion (AN-64). */
   driverPay?: WorkEntry['driverPay'];
+  /** Water fact of a completed irrigation line (AN-68). */
+  water?: WorkEntry['water'];
 };
 
 const machineName = (id: string | undefined) =>
@@ -252,6 +254,7 @@ function entry(seed: EntrySeed): WorkEntry {
     driverId: seed.machine?.driverId ?? null,
     driverName: employeeName(seed.machine?.driverId),
     driverPay: seed.driverPay ?? null,
+    water: seed.water ?? null,
   };
 }
 
@@ -392,6 +395,45 @@ export function seedWorkEntries(): WorkEntry[] {
       planText: 'Budama, ağac başına',
       status: 'PENDING',
       piece: { rate: 20, unit: 'TREE' },
+    }),
+    // Irrigation (FIELD_WORK_SPEC 11.6, AN-68): a pending Suvarma on f1k1 (served by «Göl №1»), a completed one with
+    // «Göl №1 · 4 saat» (P:4826 placeholder) and a completed one without water («Su yazılmayıb»). Dated before the
+    // other pending lines and on days without attendance records, so the journal order and the October joins stay.
+    entry({
+      id: 'we-11',
+      planId: 'wp-11',
+      docNo: 'Sİ-016',
+      date: '2026-10-26',
+      parcelId: 'f1k1',
+      task: 'irrigate',
+      crew: [['qonaqkend', 2]],
+      planText: 'Damcı suvarma, bütün kvartal',
+      status: 'PENDING',
+    }),
+    entry({
+      id: 'we-12',
+      planId: 'wp-12',
+      docNo: 'Sİ-017',
+      date: '2026-10-18',
+      parcelId: 'f1k2',
+      task: 'irrigate',
+      crew: [['qonaqkend', 2]],
+      planText: 'Damcı suvarma',
+      status: 'COMPLETED',
+      actualMilli: 60_000,
+      water: { lakeId: 'lake-f1-1', lakeName: 'Göl №1', hoursMilli: 4_000 },
+    }),
+    entry({
+      id: 'we-13',
+      planId: 'wp-13',
+      docNo: 'Sİ-018',
+      date: '2026-10-19',
+      parcelId: 'f1k1',
+      task: 'irrigate',
+      crew: [['qonaqkend', 2]],
+      planText: 'Damcı suvarma',
+      status: 'COMPLETED',
+      actualMilli: 84_000,
     }),
     entry({
       id: 'we-8',

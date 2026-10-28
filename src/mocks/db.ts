@@ -35,8 +35,8 @@ export const db = {
   stockBatches: seedStockBatches(),
   /** Task type id -> last piece rate and unit used in a plan (the backend remembers it, AN-53). */
   taskPieceRates: new Map<string, { rate: number; unit: 'WORK' | 'TREE' }>(),
-  /** Last `Sİ-` number issued (the seed uses Sİ-001..015). */
-  docSequence: 15,
+  /** Last `Sİ-` number issued (the seed uses Sİ-001..018). */
+  docSequence: 18,
   /** Fuel issues `YN-` (W5b); balances are purchases − issues (machinery.ts). */
   fuelIssues: seedFuelIssues(),
   /** Last `YN-` number issued (the seed uses YN-001). */
@@ -61,7 +61,7 @@ export function resetMockDb() {
   db.attendanceDays = seedAttendanceDays();
   db.stockBatches = seedStockBatches();
   db.taskPieceRates.clear();
-  db.docSequence = 15;
+  db.docSequence = 18;
   db.fuelIssues = seedFuelIssues();
   db.fuelSequence = 1;
   db.driverPaySequence = 1;

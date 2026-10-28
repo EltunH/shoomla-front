@@ -57,6 +57,12 @@ export function toScaled(value: string, scale: number): number {
   return Math.round(Number(value.trim().replace(',', '.')) * scale);
 }
 
+/**
+ * The API integer back as an input string, unrounded and without grouping (4500 -> «4,5»), so an untouched field
+ * goes back as the same integer through `toScaled`.
+ */
+export const fromScaled = (value: number, scale: number) => String(value / scale).replace('.', ',');
+
 /** «5» or «1-10» -> one row range; '' -> null (the whole parcel). */
 export function toRowRanges(value: string): { fromRow: number; toRow: number }[] | null {
   const match = ROW_RANGE.exec(value.trim());

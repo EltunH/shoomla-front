@@ -84,6 +84,12 @@ export const fuelTankOptionSchema = z.object({
   balanceMilli: z.number().int(),
 });
 
+/**
+ * `GET /v1/lakes/options?farmId`: live, non-archived lakes of the farm for the water fact. NOT IN BACKEND YET
+ * (docs/API_NEEDS.md AN-69; names (inferred)): `/v1/lakes` has no Operator read (PL:42), who completes irrigation.
+ */
+export const lakeOptionSchema = z.object({ id: z.string(), name: z.string() });
+
 const rowRangeSchema = z.object({ fromRow: z.number().int(), toRow: z.number().int() });
 
 export const crewLineSchema = z.object({
@@ -204,6 +210,17 @@ export const workEntrySchema = z.object({
       hoursMilli: z.number().int().nullable(),
       amount: z.number().int().nullable(),
       financeDocNo: z.string().nullable(),
+    })
+    .nullable(),
+  /**
+   * Water fact of an irrigation line (P:4822-4830): the lake (null = «göl yoxdur», tank or canal), its name joined by
+   * the backend, and the hours × 1000. Hours only, no m³ (owner N5, Q26). NOT IN BACKEND YET (AN-68).
+   */
+  water: z
+    .object({
+      lakeId: z.string().nullable(),
+      lakeName: z.string().nullable(),
+      hoursMilli: z.number().int(),
     })
     .nullable(),
 });
@@ -529,6 +546,26 @@ export const completeFormSchema = z.object({
       { error: VALIDATION_KEYS.positiveNumber },
     ),
   fuelTankId: z.string(),
+  /** Irrigation water fact: '' lake = the default (serving, else first, else none); hours required (P:14978). */
+  waterLakeId: z.string(),
+  waterHours: z
+    .string()
+    .trim()
+    .refine((value) => value === '' || isDecimal(value), {
+      error: VALIDATION_KEYS.positiveNumber,
+    }),
+});
+
+/** Detail «Su faktını yaz / düzəlt» (P:4500-4507); the reason is required only when replacing a fact (P:15142). */
+export const waterFormSchema = z.object({
+  lakeId: z.string(),
+  hours: z
+    .string()
+    .trim()
+    .refine((value) => value === '' || isDecimal(value), {
+      error: VALIDATION_KEYS.positiveNumber,
+    }),
+  reason: z.string(),
 });
 
 export const cancelFormSchema = z.object({

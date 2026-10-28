@@ -25,6 +25,7 @@ import {
 } from '../format';
 import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
 import type { JournalFilters, TaskType, WorkEntry } from '../types';
+import { isDone, needsWaterFact, waterLine } from '../water';
 
 const STATUS_OPTIONS: Exclude<JournalFilters['status'], ''>[] = [
   'PENDING',
@@ -317,6 +318,7 @@ export function JournalCard({ farmId, lookups, onOpen, onComplete, onCancel }: J
                       </td>
                       <td className="px-2 py-[10px] align-top text-label text-ink">
                         {factText(entry)}
+                        <WaterLine entry={entry} taskType={lookups.taskType(entry.taskTypeId)} />
                       </td>
                       <td className="px-2 py-[10px] text-center align-top">
                         <div className="flex flex-col items-center gap-1">
@@ -433,6 +435,27 @@ function FlagChip({ icon, label, title }: { icon: ReactNode; label: string; titl
       {icon}
       {label}
     </span>
+  );
+}
+
+/**
+ * Water line under the fact (P:1363, P:10887-10888): the backend's water fact, or «Su yazılmayıb» in amber for a
+ * completed / partial irrigation line without one. Hours only, no m³ tail (Q26).
+ */
+function WaterLine({ entry, taskType }: { entry: WorkEntry; taskType: TaskType | undefined }) {
+  const { t } = useTranslation();
+  if (entry.water) {
+    return (
+      <div className="mt-0.5 text-[11px] font-semibold text-info tnum">
+        {waterLine(entry.water, t)}
+      </div>
+    );
+  }
+  if (!isDone(entry) || !needsWaterFact(entry, taskType)) return null;
+  return (
+    <div className="mt-0.5 text-[11px] font-semibold text-warning">
+      {t('fieldWork.water.missing')}
+    </div>
   );
 }
 

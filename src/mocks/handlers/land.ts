@@ -4,7 +4,7 @@ import type { Role } from '@/features/auth';
 import { irrigationSchema, parcelStatusSchema, type Parcel } from '@/features/land';
 import { env } from '@/shared/config/env';
 import { db, withFigures } from '../db';
-import { FARMS, PRODUCTS } from '../fixtures';
+import { FARMS, LAKES, PRODUCTS } from '../fixtures';
 import { parcelRows, parcelRuleViolation } from '../land';
 import { apiError, ok, page } from '../respond';
 import { guard, userFromRequest } from '../session';
@@ -223,9 +223,13 @@ export const landHandlers = [
     );
   }),
 
-  // Lakes are managed in the irrigation module; the seed has none yet (LAND_SPEC L-52).
+  // Lakes are managed in the irrigation module (LAND_SPEC L-52); the seed is the one the water fact uses.
   http.get(`${v1}/lakes`, ({ request }) => {
     const denied = guard(request, READERS);
-    return denied ?? paged([], request);
+    if (denied) return denied;
+    return paged(
+      LAKES.filter((lake) => lake.farmId === farmIdOf(request)),
+      request,
+    );
   }),
 ];

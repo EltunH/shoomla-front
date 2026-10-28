@@ -6,6 +6,7 @@ import {
   completePreviewSchema,
   employeeSchema,
   fuelTankOptionSchema,
+  lakeOptionSchema,
   machineOptionSchema,
   planPreviewSchema,
   stockBatchSchema,
@@ -20,6 +21,7 @@ import type {
   CreatePlanRequest,
   JournalFilters,
   PlanRequest,
+  WaterRequest,
 } from '../types';
 
 const LIST_LIMIT = 100; // backend maximum page size (CONVENTIONS K-10)
@@ -70,6 +72,7 @@ export const fieldWorkKeys = {
   /** Machinery options read by the forms; under the farm key so a 409 R-47 refresh reloads the tank balances. */
   machines: (farmId: string) => [...fieldWorkKeys.farm(farmId), 'machine-options'] as const,
   fuelTanks: (farmId: string) => [...fieldWorkKeys.farm(farmId), 'fuel-tank-options'] as const,
+  lakes: (farmId: string) => [...fieldWorkKeys.farm(farmId), 'lake-options'] as const,
   attendanceDays: (farmId: string, from: string, to: string) =>
     [...fieldWorkKeys.farm(farmId), 'attendance-days', from, to] as const,
   attendanceReport: (farmId: string, month: string) =>
@@ -112,6 +115,12 @@ export const fieldWorkApi = {
       query: { farmId },
       ...signalOption(signal),
     }),
+  /** Lakes for the water fact (AN-69): a plain array like the machinery options (inferred). */
+  lakeOptions: (farmId: string, signal?: AbortSignal) =>
+    apiRequest('/lakes/options', lakeOptionSchema.array(), {
+      query: { farmId },
+      ...signalOption(signal),
+    }),
   previewPlan: (body: PlanRequest, signal?: AbortSignal) =>
     apiRequest('/work-entries/preview', planPreviewSchema, {
       method: 'POST',
@@ -128,6 +137,8 @@ export const fieldWorkApi = {
     }),
   complete: (entryId: string, body: CompleteRequest) =>
     apiRequest(`/work-entries/${id(entryId)}/complete`, workEntrySchema, { method: 'POST', body }),
+  saveWater: (entryId: string, body: WaterRequest) =>
+    apiRequest(`/work-entries/${id(entryId)}/water`, workEntrySchema, { method: 'PUT', body }),
   /** `status=PENDING` without a range: every day still waiting for the Sahib (AN-60, inferred param). */
   attendanceDays: (
     farmId: string,

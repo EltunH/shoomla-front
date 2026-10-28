@@ -72,6 +72,15 @@ export function useFuelTankOptionsQuery(farmId: string, enabled: boolean) {
   });
 }
 
+/** Lakes of the farm for the irrigation water fact (AN-69); off until a water form is on screen. */
+export function useLakeOptionsQuery(farmId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: fieldWorkKeys.lakes(farmId),
+    queryFn: ({ signal }) => fieldWorkApi.lakeOptions(farmId, signal),
+    enabled,
+  });
+}
+
 /**
  * Live figures of the plan drawer (day wage, head count, per-parcel shares) from the backend (AN-52). `body` is null
  * while the form has nothing to compute; the previous answer stays on screen while the next one loads.

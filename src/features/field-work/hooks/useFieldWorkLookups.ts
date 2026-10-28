@@ -64,6 +64,9 @@ export function useFieldWorkLookups(farmId: string) {
     /** «Sürücü» options: active staff marked as drivers (P:13971, AN-63). */
     drivers: employeeList.filter((item) => item.isDriver),
     parcels: parcels.parcels,
+    /** The lake that irrigates the parcel (parcel `lakeId`, PL:34): the water fact's default lake. */
+    servingLakeId: (parcelId: string) =>
+      parcels.parcels.find((item) => item.id === parcelId)?.lakeId ?? null,
     people,
     taskType,
     taskName: (id: string) => taskType(id)?.name ?? '—',

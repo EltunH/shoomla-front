@@ -49,7 +49,7 @@ test('status filter goes to the backend', async () => {
   expect(screen.getByText('Sİ-006')).toBeInTheDocument();
   // N of the farm's M lines (P:10861): M is the backend total.
   expect(
-    screen.getByText(t('fieldWork.journal.counter', { shown: 1, total: 14 })),
+    screen.getByText(t('fieldWork.journal.counter', { shown: 1, total: 17 })),
   ).toBeInTheDocument();
 });
 
@@ -727,4 +727,186 @@ test('a role without money sees the driver pay mode but no rate and no amount', 
   } finally {
     server.events.removeListener('response:mocked', onResponse);
   }
+});
+
+// ---- 15e-3 irrigation water fact (AN-68, AN-69) ----
+
+test('irrigation completion needs the hours; the lake defaults to the one serving the parcel', async () => {
+  // f1k1 irrigated by the second lake: the default is the parcel's lakeId, not the first lake (P:14970).
+  db.parcels = db.parcels.map((parcel) =>
+    parcel.id === 'f1k1' ? { ...parcel, lakeId: 'lake-f1-2' } : parcel,
+  );
+  const { user } = await openJournal('sahib@shoomla.az');
+  const dialog = await openComplete(user, 'Sİ-016');
+  const lake = within(dialog).getByRole('combobox', { name: t('fieldWork.water.lake') });
+  await waitFor(() => expect(lake).toHaveValue('lake-f1-2'));
+  // Only the serving lake is marked (P:14973).
+  expect(
+    within(lake).getByRole('option', {
+      name: t('fieldWork.water.lakeServing', { name: 'Göl №2' }),
+    }),
+  ).toBeInTheDocument();
+  expect(within(lake).getByRole('option', { name: 'Göl №1' })).toBeInTheDocument();
+  expect(
+    within(lake).getByRole('option', { name: t('fieldWork.water.noLake') }),
+  ).toBeInTheDocument();
+
+  // No hours: the submit stops with the amber warning (P:14978, P:15037).
+  await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
+  expect(await within(dialog).findByText(t('fieldWork.water.hoursMissing'))).toBeInTheDocument();
+  expect(screen.getByRole('dialog', { name: t('fieldWork.complete.title') })).toBeInTheDocument();
+
+  await user.type(within(dialog).getByLabelText(t('fieldWork.water.hours'), { exact: false }), '4');
+  await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
+  await waitFor(() =>
+    expect(within(rowOf('Sİ-016')).getByText(t('fieldWork.status.COMPLETED'))).toBeInTheDocument(),
+  );
+  expect(
+    within(rowOf('Sİ-016')).getByText(t('fieldWork.water.line', { lake: 'Göl №2', hours: '4' })),
+  ).toBeInTheDocument();
+});
+
+test('irrigation completion: «Göl yoxdur» goes out as null; the backend 422 rule picks the message', async () => {
+  type Body = { water?: { lakeId: string | null; hoursMilli: number } };
+  const bodies: Body[] = [];
+  let rule = 'water-hours';
+  server.use(
+    http.post(`${env.apiBaseUrl}/v1/work-entries/:id/complete`, async ({ request }) => {
+      bodies.push((await request.json()) as Body);
+      return HttpResponse.json(
+        { error: { code: 'VALIDATION', message: 'Rejected', rule, details: { field: 'water' } } },
+        { status: 422 },
+      );
+    }),
+  );
+  const { user } = await openJournal('sahib@shoomla.az');
+  const dialog = await openComplete(user, 'Sİ-016');
+  await user.type(within(dialog).getByLabelText(t('fieldWork.water.hours'), { exact: false }), '4');
+  const lake = within(dialog).getByRole('combobox', { name: t('fieldWork.water.lake') });
+  await waitFor(() => expect(lake).toBeEnabled());
+  await user.selectOptions(lake, 'none');
+  await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
+  // Missing hours (rule water-hours) go on the hours field.
+  expect(await within(dialog).findByText(t('fieldWork.water.hoursMissing'))).toBeInTheDocument();
+  expect(bodies.at(-1)?.water).toEqual({ lakeId: null, hoursMilli: 4000 });
+
+  // Any other water rejection is not about the hours (AN-68).
+  rule = '3.10.5-fk';
+  await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
+  expect(await screen.findByText(t('fieldWork.water.rejected'))).toBeInTheDocument();
+  expect(bodies).toHaveLength(2);
+});
+
+test('detail: a correction keeps the untouched hours and a lake no longer offered', async () => {
+  // Sİ-017 written on a lake that has since left the options, with hours that do not round to 2 decimals.
+  db.workEntries = db.workEntries.map((item) =>
+    item.docNo === 'Sİ-017'
+      ? { ...item, water: { lakeId: 'lake-gone', lakeName: 'Köhnə göl', hoursMilli: 4_125 } }
+      : item,
+  );
+  const bodies: { lakeId: string | null; hoursMilli: number }[] = [];
+  const onRequest = async ({ request }: { request: Request }) => {
+    if (request.method === 'PUT' && request.url.endsWith('/water')) {
+      bodies.push((await request.clone().json()) as { lakeId: string | null; hoursMilli: number });
+    }
+  };
+  server.events.on('request:start', onRequest);
+  try {
+    const { user } = await openJournal('sahib@shoomla.az');
+    await user.click(
+      within(rowOf('Sİ-017')).getByRole('button', {
+        name: t('fieldWork.journal.viewEntry', { docNo: 'Sİ-017' }),
+      }),
+    );
+    const detail = await screen.findByRole('dialog', { name: /Sİ-017/ });
+    await user.click(within(detail).getByRole('button', { name: t('fieldWork.water.correct') }));
+    // Raw input string, unrounded (4125 -> «4,125»); the stored lake stays picked, labelled as unavailable.
+    expect(within(detail).getByLabelText(t('fieldWork.water.hours'))).toHaveValue('4,125');
+    const lake = within(detail).getByRole('combobox', { name: t('fieldWork.water.lake') });
+    await waitFor(() => expect(lake).toHaveValue('lake-gone'));
+    expect(
+      within(lake).getByRole('option', {
+        name: t('fieldWork.water.lakeUnavailable', { name: 'Köhnə göl' }),
+      }),
+    ).toBeInTheDocument();
+    await user.type(within(detail).getByLabelText(t('fieldWork.water.reason')), 'Göl yoxlanılır');
+    await user.click(within(detail).getByRole('button', { name: t('common.actions.save') }));
+    // The mock refuses the foreign lake (3.10.5-fk): the message is on the lake, not the hours.
+    expect(await within(detail).findByText(t('fieldWork.water.rejected'))).toBeInTheDocument();
+    expect(within(detail).queryByText(t('fieldWork.water.hoursMissing'))).not.toBeInTheDocument();
+    await waitFor(() => expect(bodies).toHaveLength(1));
+    expect(bodies[0]).toMatchObject({ lakeId: 'lake-gone', hoursMilli: 4_125 });
+  } finally {
+    server.events.removeListener('request:start', onRequest);
+  }
+});
+
+test('journal: the water line under the fact, «Su yazılmayıb» for an irrigation without it', async () => {
+  await openJournal('sahib@shoomla.az');
+  expect(
+    within(rowOf('Sİ-017')).getByText(t('fieldWork.water.line', { lake: 'Göl №1', hours: '4' })),
+  ).toBeInTheDocument();
+  expect(within(rowOf('Sİ-018')).getByText(t('fieldWork.water.missing'))).toBeInTheDocument();
+  // Cancelled and pending irrigation lines carry no water line.
+  expect(within(rowOf('Sİ-006')).queryByText(t('fieldWork.water.missing'))).not.toBeInTheDocument();
+  expect(within(rowOf('Sİ-016')).queryByText(t('fieldWork.water.missing'))).not.toBeInTheDocument();
+});
+
+test('detail: the water fact is written, then corrected with a reason', async () => {
+  const { user } = await openJournal('sahib@shoomla.az');
+  await user.click(
+    within(rowOf('Sİ-018')).getByRole('button', {
+      name: t('fieldWork.journal.viewEntry', { docNo: 'Sİ-018' }),
+    }),
+  );
+  const detail = await screen.findByRole('dialog', { name: /Sİ-018/ });
+  expect(within(detail).getByText(t('fieldWork.water.missingDetail'))).toBeInTheDocument();
+
+  await user.click(within(detail).getByRole('button', { name: t('fieldWork.water.write') }));
+  const lake = within(detail).getByRole('combobox', { name: t('fieldWork.water.lake') });
+  await waitFor(() => expect(lake).toHaveValue('lake-f1-1'));
+  // A first fact needs no reason (P:15142).
+  expect(within(detail).queryByText(t('fieldWork.water.correctWarning'))).not.toBeInTheDocument();
+  await user.click(within(detail).getByRole('button', { name: t('common.actions.save') }));
+  expect(await within(detail).findByText(t('fieldWork.water.hoursMissing'))).toBeInTheDocument();
+  await user.type(within(detail).getByLabelText(t('fieldWork.water.hours')), '3');
+  await user.click(within(detail).getByRole('button', { name: t('common.actions.save') }));
+  expect(await screen.findByText(t('fieldWork.water.saved'))).toBeInTheDocument();
+  expect(
+    within(detail).getByText(t('fieldWork.water.line', { lake: 'Göl №1', hours: '3' })),
+  ).toBeInTheDocument();
+
+  // Correcting the written fact asks for a reason (Q30); the backend repeats the rule.
+  await user.click(within(detail).getByRole('button', { name: t('fieldWork.water.correct') }));
+  expect(within(detail).getByText(t('fieldWork.water.correctWarning'))).toBeInTheDocument();
+  const hours = within(detail).getByLabelText(t('fieldWork.water.hours'));
+  expect(hours).toHaveValue('3');
+  await user.clear(hours);
+  await user.type(hours, '5');
+  await user.click(within(detail).getByRole('button', { name: t('common.actions.save') }));
+  expect(await within(detail).findByText(t('validation.reasonTooShort'))).toBeInTheDocument();
+  await user.type(within(detail).getByLabelText(t('fieldWork.water.reason')), 'Saat səhv yazılıb');
+  await user.click(within(detail).getByRole('button', { name: t('common.actions.save') }));
+  expect(
+    await within(detail).findByText(t('fieldWork.water.line', { lake: 'Göl №1', hours: '5' })),
+  ).toBeInTheDocument();
+  await waitFor(() =>
+    expect(
+      within(rowOf('Sİ-018')).getByText(t('fieldWork.water.line', { lake: 'Göl №1', hours: '5' })),
+    ).toBeInTheDocument(),
+  );
+});
+
+test('Baxış reads the water fact but cannot write it', async () => {
+  const { user } = await openJournal('baxis@shoomla.az');
+  await user.click(
+    within(rowOf('Sİ-018')).getByRole('button', {
+      name: t('fieldWork.journal.viewEntry', { docNo: 'Sİ-018' }),
+    }),
+  );
+  const detail = await screen.findByRole('dialog', { name: /Sİ-018/ });
+  expect(within(detail).getByText(t('fieldWork.water.missingDetail'))).toBeInTheDocument();
+  expect(
+    within(detail).queryByRole('button', { name: t('fieldWork.water.write') }),
+  ).not.toBeInTheDocument();
 });

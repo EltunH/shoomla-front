@@ -13,6 +13,8 @@ export function fieldWorkPermissions(role: Role) {
     canComplete: PLANNERS.includes(role),
     /** Cancel of a pending line: Sahib and Menecer only. */
     canCancel: MANAGERS.includes(role),
+    /** Water fact written or corrected from the detail: the field-work writers (Q30, prototype P:15133). */
+    canWriteWater: PLANNERS.includes(role),
     /** Wage step (Verildi / Veriləcək, persons, capex) and rate override; Operator's wage is always PAYABLE (R-21). */
     canSetWage: MANAGERS.includes(role),
     /** Rates and wage figures: hidden from roles without finance read (PF F-12). */

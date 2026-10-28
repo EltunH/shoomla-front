@@ -1,7 +1,13 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { plantingKeys } from '@/features/plantings';
 import { isApiError } from '@/shared/api';
-import type { AttendanceRequest, CompleteRequest, CreatePlanRequest, WorkEntry } from '../types';
+import type {
+  AttendanceRequest,
+  CompleteRequest,
+  CreatePlanRequest,
+  WaterRequest,
+  WorkEntry,
+} from '../types';
 import { fieldWorkApi, fieldWorkKeys } from './fieldWorkApi';
 
 // A field-work write changes the journal and, through harvests, the plantings maya: refresh this farm's journal and
@@ -42,6 +48,25 @@ export function useCancelMutation(farmId: string) {
   return useMutation({
     mutationFn: ({ entry, reason }: { entry: WorkEntry; reason: string }) =>
       fieldWorkApi.cancel(entry.id, farmId, reason),
+    onSettled: refreshAfter(invalidate),
+  });
+}
+
+/**
+ * Write or correct the water fact of a completed irrigation line (AN-68). It changes only that line: the journal rows
+ * and the entry detail. Not the count (total), the catalogues or the plantings maya.
+ */
+export function useSaveWaterMutation(farmId: string) {
+  const queryClient = useQueryClient();
+  const invalidate = () =>
+    Promise.all(
+      (['journal', 'entry'] as const).map((name) =>
+        queryClient.invalidateQueries({ queryKey: [...fieldWorkKeys.farm(farmId), name] }),
+      ),
+    );
+  return useMutation({
+    mutationFn: ({ entry, body }: { entry: WorkEntry; body: Omit<WaterRequest, 'farmId'> }) =>
+      fieldWorkApi.saveWater(entry.id, { ...body, farmId }),
     onSettled: refreshAfter(invalidate),
   });
 }

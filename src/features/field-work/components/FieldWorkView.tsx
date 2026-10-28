@@ -33,11 +33,13 @@ function EntryDetailById({
   farmId,
   entryId,
   lookups,
+  canWriteWater,
   onClose,
 }: {
   farmId: string;
   entryId: string;
   lookups: FieldWorkLookups;
+  canWriteWater: boolean;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
@@ -55,6 +57,7 @@ function EntryDetailById({
       lookups={lookups}
       onClose={onClose}
       onComplete={undefined}
+      canWriteWater={canWriteWater}
     />
   );
 }
@@ -104,6 +107,7 @@ function OrchardFieldWork({
           farmId={farmId}
           entryId={detailId}
           lookups={lookups}
+          canWriteWater={permissions.canWriteWater}
           onClose={() => setDetailId(null)}
         />
       )}
@@ -111,6 +115,7 @@ function OrchardFieldWork({
         <EntryDetailDialog
           entry={detailOf}
           lookups={lookups}
+          canWriteWater={permissions.canWriteWater}
           onClose={() => setDetailOf(null)}
           onComplete={
             permissions.canComplete

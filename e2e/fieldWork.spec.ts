@@ -124,3 +124,30 @@ test('owner completes a tractor line with motor-hours and fuel', async ({ page }
     detail.getByText(/^Elnur Məmmədov · 6,50 m-saat × 8\s₼ = 52\s₼ \(işçi borcu\)$/),
   ).toBeVisible();
 });
+
+// 15e-3: an irrigation line completes with its water fact; the hours are required, the lake defaults to the one
+// irrigating the parcel (AN-68, AN-69).
+test('owner completes an irrigation line with its water fact', async ({ page }) => {
+  await page.goto('/field-work');
+  await page.getByLabel('E-poçt').fill('sahib@shoomla.az');
+  await page.getByLabel('Parol').fill('demo1234');
+  await page.getByRole('button', { name: 'Daxil ol' }).click();
+
+  const row = page.locator('tr', { hasText: 'Sİ-016' });
+  await row.getByRole('button', { name: 'Tamamla' }).click();
+  const dialog = page.getByRole('dialog', { name: 'İşi tamamla — axşam faktı' });
+  await expect(dialog.getByText('Su — bu suvarmada nə qədər verildi')).toBeVisible();
+  await expect(dialog.getByLabel('Göl', { exact: true })).toHaveValue('lake-f1-1');
+  await dialog.getByLabel('Axşam: faktiki kəmiyyət').fill('10');
+  await dialog.getByRole('button', { name: 'Veriləcək — işçi borcu' }).click();
+  await dialog
+    .getByLabel('Tapşırıq verən', { exact: false })
+    .selectOption({ label: 'Elşən Quliyev' });
+  await dialog.getByRole('button', { name: 'İşi tamamla' }).click();
+  await expect(dialog.getByText('Neçə saat suvarıldığını yazın — məcburidir.')).toBeVisible();
+  await dialog.getByLabel('Neçə saat', { exact: false }).fill('4');
+  await dialog.getByRole('button', { name: 'İşi tamamla' }).click();
+
+  await expect(row.getByText('tamamlandı')).toBeVisible();
+  await expect(row.getByText('Su: Göl №1 · 4 saat')).toBeVisible();
+});

@@ -1,5 +1,6 @@
 export { FieldWorkView } from './components/FieldWorkView';
 export { fieldWorkPermissions } from './permissions';
+export { needsWaterFact } from './water';
 export type {
   AttendanceDay,
   AttendanceReport,
@@ -9,6 +10,7 @@ export type {
   DoseUnit,
   Employee,
   FuelTankOption,
+  LakeOption,
   MachineOption,
   PlanPreview,
   StockBatch,

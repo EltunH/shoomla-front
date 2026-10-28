@@ -1,7 +1,7 @@
 import { http } from 'msw';
 import { z } from 'zod';
 import type { Role } from '@/features/auth';
-import type { WorkEntry } from '@/features/field-work';
+import { needsWaterFact, type WorkEntry } from '@/features/field-work';
 import { env } from '@/shared/config/env';
 import { db } from '../db';
 import { attendanceReport } from '../attendance';
@@ -9,7 +9,7 @@ import { crewRate, EMPLOYEES, splitEvenly, TASK_TYPES, WORKER_CATEGORIES } from 
 import { entryFuel, machineBusy, MACHINES, tankBalance, tankOf, tankOptions } from '../machinery';
 import { allocate, doseCheck } from '../materials';
 import { piecePay } from '../piece';
-import { USERS } from '../fixtures';
+import { LAKES, USERS } from '../fixtures';
 import { apiError, ok, page } from '../respond';
 import { guard, userFromRequest } from '../session';
 
@@ -104,6 +104,7 @@ const completeBody = z.object({
   note: z.string().optional(),
   machineHoursMilli: z.number().int().min(0).optional(),
   fuel: z.object({ tankId: z.string(), litresMilli: z.number().int().min(1) }).optional(),
+  water: z.object({ lakeId: z.string().nullable(), hoursMilli: z.number().int() }).optional(),
 });
 const previewCompleteBody = completeBody
   .pick({
@@ -118,6 +119,12 @@ const previewCompleteBody = completeBody
   })
   .extend({ tankCount: z.number().int().min(0).optional() });
 const cancelBody = z.object({ farmId: z.string(), reason: z.string().trim().min(3) });
+const waterBody = z.object({
+  farmId: z.string(),
+  lakeId: z.string().nullable(),
+  hoursMilli: z.number().int(),
+  reason: z.string().optional(),
+});
 const attendanceBody = z.object({
   farmId: z.string(),
   staffIds: z.array(z.string()),
@@ -494,6 +501,33 @@ function pieceOf(
       };
 }
 
+/** The same rule the app uses (shared from the feature): irrigation, not an observation, not cancelled (AN-68). */
+const isIrrigation = (entry: WorkEntry) =>
+  needsWaterFact(entry, taskOf(entry.taskTypeId, entry.farmId));
+
+/**
+ * The water fact as stored, or a 422 on field `water` (AN-68) whose rule says why: `water-hours` (hours missing or not
+ * above 0, P:14978) or `3.10.5-fk` (a lake of another farm or unknown).
+ */
+function waterOf(farmId: string, water: { lakeId: string | null; hoursMilli: number } | undefined) {
+  if (!water || water.hoursMilli <= 0) {
+    return apiError(422, 'VALIDATION', 'Irrigation needs the hours', {
+      rule: 'water-hours',
+      details: { field: 'water' },
+    });
+  }
+  const lake = water.lakeId
+    ? LAKES.find((item) => item.id === water.lakeId && item.farmId === farmId)
+    : null;
+  if (lake === undefined) {
+    return apiError(422, 'VALIDATION', 'Unknown lake', {
+      rule: '3.10.5-fk',
+      details: { field: 'water' },
+    });
+  }
+  return { lakeId: lake?.id ?? null, lakeName: lake?.name ?? null, hoursMilli: water.hoursMilli };
+}
+
 const findEntry = (id: unknown, farmId: string | null) =>
   db.workEntries.find((item) => item.id === id && item.farmId === farmId);
 
@@ -572,6 +606,20 @@ export const fieldWorkHandlers = [
         class: item.class,
         typeName: item.typeName,
         driverId: item.driverId,
+      })),
+    );
+  }),
+
+  // Lake options for the water fact (AN-69): unlike `/v1/lakes`, readable by the Operator who completes irrigation.
+  http.get(`${v1}/lakes/options`, ({ request }) => {
+    const denied = guard(request, CATALOGUE_READERS);
+    if (denied) return denied;
+    const farmId = farmIdOf(request);
+    if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
+    return ok(
+      LAKES.filter((item) => item.farmId === farmId).map((item) => ({
+        id: item.id,
+        name: item.name,
       })),
     );
   }),
@@ -753,6 +801,7 @@ export const fieldWorkHandlers = [
         driverId: line.driverId ?? null,
         driverName: line.driverId ? nameOf(line.driverId) : null,
         driverPay: null,
+        water: null,
       };
     });
     db.createdByClient.set(body.data.clientUuid, planId);
@@ -891,6 +940,9 @@ export const fieldWorkHandlers = [
     }
     const tank = fuel ? tankOf(fuel.tankId, found.farmId) : undefined;
     if (fuel && !tank) return apiError(422, 'VALIDATION', 'Unknown tank', { rule: '3.10.5-fk' });
+    // Irrigation writes its water fact, hours required (AN-68); other work has none.
+    const water = isIrrigation(found) ? waterOf(found.farmId, body.data.water) : null;
+    if (water instanceof Response) return water;
     const available = tank ? tankBalance(tank.id, db.fuelIssues) : 0;
     if (fuel && fuel.litresMilli > available) {
       return apiError(409, 'STOCK_INSUFFICIENT', 'Not enough fuel in the tank', {
@@ -953,6 +1005,7 @@ export const fieldWorkHandlers = [
       paidById: !operator && wageStatus === 'PAID' ? (body.data.paidById ?? null) : null,
       machineHoursMilli: machineHoursMilli ?? null,
       driverPay: driver && { ...driver.pay, financeDocNo },
+      water,
       ...(piece
         ? {
             wageTotal: piece.amount,
@@ -967,6 +1020,35 @@ export const fieldWorkHandlers = [
     };
     db.workEntries = db.workEntries.map((item) => (item.id === found.id ? completed : item));
     return ok(served(completed, request));
+  }),
+
+  // Write or correct the water fact after completion (AN-68, P:15133-15146); a correction needs a reason (Q30).
+  http.put(`${v1}/work-entries/:id/water`, async ({ request, params: route }) => {
+    const denied = guard(request, PLANNERS);
+    if (denied) return denied;
+    const body = waterBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const found = findEntry(route.id, body.data.farmId);
+    if (!found) return apiError(404, 'NOT_FOUND', 'Work entry not found');
+    if (found.status !== 'COMPLETED' && found.status !== 'PARTIAL') {
+      return apiError(409, 'STALE_UPDATE', 'Only a completed line has a water fact');
+    }
+    if (!isIrrigation(found)) {
+      return apiError(422, 'VALIDATION', 'Only irrigation has a water fact', {
+        rule: 'water-irrigation',
+        details: { field: 'water' },
+      });
+    }
+    const water = waterOf(found.farmId, body.data);
+    if (water instanceof Response) return water;
+    if (found.water && (body.data.reason?.trim().length ?? 0) < 3) {
+      return apiError(422, 'VALIDATION', 'Correcting a water fact needs a reason', {
+        details: { field: 'reason' },
+      });
+    }
+    const updated: WorkEntry = { ...found, water };
+    db.workEntries = db.workEntries.map((item) => (item.id === found.id ? updated : item));
+    return ok(served(updated, request));
   }),
 
   http.get(`${v1}/attendance-days`, ({ request }) => {

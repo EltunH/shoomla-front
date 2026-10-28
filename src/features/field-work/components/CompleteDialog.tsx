@@ -38,6 +38,7 @@ import {
   toScaled,
 } from '../format';
 import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
+import { NO_LAKE, useLakeChoice } from '../hooks/useLakeChoice';
 import { completeFormSchema, isDecimal } from '../schemas';
 import type {
   CompleteFormValues,
@@ -47,7 +48,9 @@ import type {
   StockBatch,
   WorkEntry,
 } from '../types';
+import { needsWaterFact } from '../water';
 import { CompleteMachineBlock } from './CompleteMachineBlock';
+import { CompleteWaterBlock } from './CompleteWaterBlock';
 
 type CompleteDialogProps = {
   farmId: string;
@@ -127,6 +130,10 @@ export function CompleteDialog({
   const planted = lookups.plantedVarieties(entry.parcelId);
   const hasMachine = entry.machineId !== null;
   const fuelTanks = useFuelTankOptionsQuery(farmId, hasMachine);
+  // Water fact for the irrigation group (Suvarma, fertigation), never for an observation (P:14750, AN-68).
+  const isIrrigation = needsWaterFact(entry, taskType);
+  const servingLakeId = lookups.servingLakeId(entry.parcelId);
+  const lakeChoice = useLakeChoice(farmId, servingLakeId, isIrrigation);
 
   const form = useForm<CompleteFormValues>({
     resolver: zodResolver(completeFormSchema),
@@ -154,6 +161,8 @@ export function CompleteDialog({
       machineHours: '',
       fuelLitres: '',
       fuelTankId: '',
+      waterLakeId: '',
+      waterHours: '',
     },
   });
   const harvestRows = useFieldArray({ control: form.control, name: 'harvest' });
@@ -176,6 +185,7 @@ export function CompleteDialog({
     fuelLitres,
     pickedTankId,
     machineHours,
+    pickedLakeId,
   ] = useWatch({
     control: form.control,
     name: [
@@ -195,6 +205,7 @@ export function CompleteDialog({
       'fuelLitres',
       'fuelTankId',
       'machineHours',
+      'waterLakeId',
     ],
   });
   // One line from the first batch once the stock is known (prototype `_seedConfirmMats`, P:10871).
@@ -482,6 +493,7 @@ export function CompleteDialog({
       machineHours: hasMachine,
       fuelLitres: hasMachine && Boolean(fuelTanks.data?.length),
     })[name as string] ?? true;
+  const waterLakeId = lakeChoice.resolve(pickedLakeId);
 
   const submit = form.handleSubmit((values) => {
     // Gates the prototype checks before submit (P:16855); the backend repeats each one (422).
@@ -536,6 +548,10 @@ export function CompleteDialog({
     ) {
       issues.push(['pieceRows', t('fieldWork.piece.rowsInvalid')]);
     }
+    // Hours are required for irrigation (P:14978, P:15037); m³ is gone (owner N5).
+    if (isIrrigation && !(isDecimal(values.waterHours) && toScaled(values.waterHours, MILLI) > 0)) {
+      issues.push(['waterHours', t('fieldWork.water.hoursMissing')]);
+    }
     if (hasWage && canSetWage) {
       if (!values.assignedById) issues.push(['assignedById', t('validation.required')]);
       if (values.wageStatus === 'PAID' && !values.paidById) {
@@ -552,6 +568,8 @@ export function CompleteDialog({
     if (isCurrent && piece?.zeroPay) return;
     // Fuel over the tank balance stays blocked (F-43, Q29); the backend answers 409 R-47 anyway.
     if (isCurrent && fuelAnswer?.short) return;
+    // The lake default needs the options; the submit button is disabled and the block shows loading or a retry.
+    if (isIrrigation && !lakeChoice.isReady) return;
 
     const body: Omit<CompleteRequest, 'farmId'> = {
       attendeeIds: values.attendeeIds,
@@ -577,6 +595,14 @@ export function CompleteDialog({
         : {}),
       ...hoursPart,
       ...fuelPart,
+      ...(isIrrigation
+        ? {
+            water: {
+              lakeId: waterLakeId === NO_LAKE ? null : waterLakeId,
+              hoursMilli: toScaled(values.waterHours, MILLI),
+            },
+          }
+        : {}),
     };
     complete.mutate(
       { entry, body },
@@ -592,6 +618,16 @@ export function CompleteDialog({
             return;
           }
           if (isApiError(error) && error.code === 'VALIDATION') {
+            // AN-68: missing hours go on the field; any other water rejection (foreign lake, not irrigation) is not
+            // about the hours.
+            if (error.field === 'water') {
+              if (error.rule === 'water-hours') {
+                form.setError('waterHours', { message: t('fieldWork.water.hoursMissing') });
+              } else {
+                toast.error(t('fieldWork.water.rejected'));
+              }
+              return;
+            }
             if (error.rule === 'piece-zero') {
               toast.error(t('fieldWork.piece.zeroPay'));
               return;
@@ -673,7 +709,8 @@ export function CompleteDialog({
             type="submit"
             form="work-complete"
             size="lg"
-            disabled={complete.isPending}
+            // Irrigation waits for the lake options: the default lake is part of the fact.
+            disabled={complete.isPending || (isIrrigation && !lakeChoice.isReady)}
             aria-busy={complete.isPending}
           >
             {t('fieldWork.complete.submit')}
@@ -1399,6 +1436,19 @@ export function CompleteDialog({
             )}
             <p className="mt-2 text-[11px] text-subtle">{t('fieldWork.complete.wageNote')}</p>
           </div>
+        )}
+
+        {isIrrigation && (
+          <CompleteWaterBlock
+            register={form.register}
+            errors={errors}
+            lakes={lakeChoice.query.data}
+            lakesError={lakeChoice.query.isError ? lakeChoice.query.error : null}
+            onLakesRetry={() => void lakeChoice.query.refetch()}
+            servingLakeId={servingLakeId}
+            lakeId={waterLakeId}
+            onLakeChange={(id) => form.setValue('waterLakeId', id)}
+          />
         )}
 
         {hasMachine && (
