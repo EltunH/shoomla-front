@@ -148,21 +148,62 @@ const seesMoney = (request: Request) => {
   const role = roleOf(request);
   return role !== 'OPERATOR' && role !== 'AGRONOMIST';
 };
-const masked = (entry: WorkEntry, request: Request): WorkEntry =>
-  seesMoney(request)
-    ? entry
+const taskOf = (id: string, farmId: string) =>
+  TASK_TYPES.find((item) => item.id === id && item.farmId === farmId && item.active);
+const parcelOf = (id: string, farmId: string) =>
+  db.parcels.find((item) => item.id === id && item.farmId === farmId && item.status === 'ACTIVE');
+
+/** «tam ölçü» (P:14697-14701, AN-54): the line's rows clamped to the parcel, else the parcel in the task's unit. */
+function fullSizeOf(entry: WorkEntry): WorkEntry['fullSize'] {
+  const parcel = parcelOf(entry.parcelId, entry.farmId);
+  const unit = taskOf(entry.taskTypeId, entry.farmId)?.unit;
+  if (!parcel) return null;
+  const ranges = entry.rowRanges ?? [];
+  const size = (milli: number, scope: 'ROWS' | 'PARCEL') =>
+    milli > 0 ? { quantityMilli: Math.round(milli), scope } : null;
+  if (unit === 'cərgə') {
+    if (!ranges.length) return size(parcel.rowCount * 1000, 'PARCEL');
+    // Distinct rows inside the parcel: overlapping ranges count once.
+    const rows = new Set<number>();
+    for (const range of ranges) {
+      for (
+        let row = Math.max(1, range.fromRow);
+        row <= Math.min(range.toRow, parcel.rowCount);
+        row += 1
+      ) {
+        rows.add(row);
+      }
+    }
+    return size(rows.size * 1000, 'ROWS');
+  }
+  if (ranges.length) return null;
+  if (unit === 'ha') return size(parcel.areaM2 / 10, 'PARCEL');
+  if (unit === 'ədəd') return size(parcel.treeCount * 1000, 'PARCEL');
+  return null;
+}
+
+/** Rows are whole (QS-071) and never more than the line's rows or the parcel has (P:14705-14710). */
+function rowsCheck(entry: WorkEntry, actualMilli: number | undefined) {
+  if (actualMilli === undefined || taskOf(entry.taskTypeId, entry.farmId)?.unit !== 'cərgə')
+    return null;
+  const full = fullSizeOf(entry);
+  if (actualMilli % 1000 !== 0) return { issue: 'WHOLE' as const, full };
+  return full && actualMilli > full.quantityMilli ? { issue: 'OVER' as const, full } : null;
+}
+
+/** The entry as the backend sends it: figures read from the parcel, money masked per role (PF F-12). */
+const served = (entry: WorkEntry, request: Request): WorkEntry => {
+  const shown = { ...entry, fullSize: fullSizeOf(entry) };
+  return seesMoney(request)
+    ? shown
     : {
-        ...entry,
+        ...shown,
         wageTotal: null,
         wageShare: null,
         pieceRate: null,
         crew: entry.crew.map((line) => ({ ...line, rate: null, total: null })),
       };
-
-const taskOf = (id: string, farmId: string) =>
-  TASK_TYPES.find((item) => item.id === id && item.farmId === farmId && item.active);
-const parcelOf = (id: string, farmId: string) =>
-  db.parcels.find((item) => item.id === id && item.farmId === farmId && item.status === 'ACTIVE');
+};
 const plantedVarieties = (parcelId: string) =>
   new Set(db.plantings.filter((item) => item.parcelId === parcelId).map((item) => item.varietyId));
 const nameOf = (id: string) =>
@@ -456,7 +497,7 @@ export const fieldWorkHandlers = [
           b.businessDate.localeCompare(a.businessDate) ||
           b.createdAt.localeCompare(a.createdAt),
       )
-      .map((item) => masked(item, request));
+      .map((item) => served(item, request));
     return paged(rows, request);
   }),
 
@@ -478,7 +519,7 @@ export const fieldWorkHandlers = [
     const denied = guard(request, READERS);
     if (denied) return denied;
     const found = findEntry(route.id, farmIdOf(request));
-    return found ? ok(masked(found, request)) : apiError(404, 'NOT_FOUND', 'Work entry not found');
+    return found ? ok(served(found, request)) : apiError(404, 'NOT_FOUND', 'Work entry not found');
   }),
 
   http.post(`${v1}/work-entries/preview`, async ({ request }) => {
@@ -508,7 +549,7 @@ export const fieldWorkHandlers = [
     );
     if (retry.length)
       return ok(
-        retry.map((item) => masked(item, request)),
+        retry.map((item) => served(item, request)),
         201,
       );
     const violation = planViolation(body.data, roleOf(request));
@@ -556,6 +597,7 @@ export const fieldWorkHandlers = [
         wageTotal: hasDaily ? total : null,
         wageShare: hasDaily ? (shares[index] ?? 0) : null,
         actualMilli: null,
+        fullSize: null,
         harvest: [],
         materials: [],
         solutionMilli: null,
@@ -575,7 +617,7 @@ export const fieldWorkHandlers = [
     db.createdByClient.set(body.data.clientUuid, planId);
     db.workEntries = [...db.workEntries, ...created];
     return ok(
-      created.map((item) => masked(item, request)),
+      created.map((item) => served(item, request)),
       201,
     );
   }),
@@ -596,6 +638,7 @@ export const fieldWorkHandlers = [
       stockShort,
       dose,
       piece: pieceOf(found, fact, body.data, seesMoney(request)),
+      rows: rowsCheck(found, isHarvest ? undefined : body.data.actualMilli),
     });
   }),
 
@@ -631,6 +674,8 @@ export const fieldWorkHandlers = [
       }
     } else if (!isObservation && body.data.actualMilli === undefined) {
       return field('actual', 'The actual quantity is required');
+    } else if (rowsCheck(found, body.data.actualMilli)) {
+      return field('actual', 'Rows must be whole and within the parcel', 'rows-over');
     }
     const materials = isObservation ? [] : (body.data.materials ?? []);
     const needsMaterial =
@@ -721,7 +766,7 @@ export const fieldWorkHandlers = [
         : {}),
     };
     db.workEntries = db.workEntries.map((item) => (item.id === found.id ? completed : item));
-    return ok(masked(completed, request));
+    return ok(served(completed, request));
   }),
 
   http.get(`${v1}/attendance-days`, ({ request }) => {
@@ -829,6 +874,6 @@ export const fieldWorkHandlers = [
       cancelReason: body.data.reason.trim(),
     };
     db.workEntries = db.workEntries.map((item) => (item.id === found.id ? cancelled : item));
-    return ok(masked(cancelled, request));
+    return ok(served(cancelled, request));
   }),
 ];

@@ -8,6 +8,7 @@ import {
   Eye,
   Gauge,
   ListOrdered,
+  Maximize,
   Plus,
   TrendingDown,
   TriangleAlert,
@@ -263,6 +264,16 @@ export function CompleteDialog({
   const [isNormGated, setNormGated] = useState(false);
   const needsNormReason = Boolean(norm?.belowNorm) || isNormGated;
   const unit = taskType?.unit ?? null;
+  // «tam ölçü» fill (AN-54); the whole-rows / rows-in-parcel block is the preview's answer (QS-071, P:14705-14710).
+  const fullSize = entry.fullSize;
+  const rowsCheck = isCurrent ? (shown?.rows ?? null) : null;
+  const rowsIssue = !rowsCheck
+    ? null
+    : rowsCheck.issue === 'WHOLE' || !rowsCheck.full
+      ? t('fieldWork.complete.rowsWhole')
+      : t(`fieldWork.complete.rowsOver.${rowsCheck.full.scope}`, {
+          count: rowsCheck.full.quantityMilli / MILLI,
+        });
   const piece = isPiece ? (shown?.piece ?? null) : null;
   const pieceUnit = entry.pieceUnit === 'TREE' ? t('fieldWork.piece.tree') : (unit ?? '');
   const pieceQuantity = (milli: number) => formatQuantity(milli, pieceUnit);
@@ -437,6 +448,7 @@ export function CompleteDialog({
     if (!isObservation && !isHarvest && values.actual === '') {
       issues.push(['actual', t('fieldWork.complete.actualMissing')]);
     }
+    if (rowsIssue) issues.push(['actual', rowsIssue]);
     if (isObservation && !values.note.trim()) {
       issues.push(['note', t('fieldWork.complete.observationNote')]);
     }
@@ -532,6 +544,10 @@ export function CompleteDialog({
           if (isApiError(error) && error.code === 'VALIDATION') {
             if (error.rule === 'piece-zero') {
               toast.error(t('fieldWork.piece.zeroPay'));
+              return;
+            }
+            if (error.rule === 'rows-over') {
+              form.setError('actual', { message: t('fieldWork.complete.rowsServer') });
               return;
             }
             const target = error.field ? SERVER_FIELDS[error.field] : undefined;
@@ -689,20 +705,43 @@ export function CompleteDialog({
           <Field
             label={t('fieldWork.complete.actual')}
             size="compact"
-            error={fieldError(errors.actual)}
+            error={fieldError(errors.actual) ?? rowsIssue ?? undefined}
           >
             {(control) => (
-              <div className="flex min-h-11 overflow-hidden rounded-control border border-border bg-surface has-[input:focus-visible]:border-brand-400 has-aria-invalid:border-danger-input">
-                <input
-                  {...control}
-                  {...form.register('actual')}
-                  inputMode="decimal"
-                  placeholder={t('fieldWork.complete.actualPlaceholder')}
-                  className="min-w-0 flex-1 px-3 py-[11px] text-input text-ink outline-none tnum"
-                />
-                <span className="flex flex-none items-center border-l border-divider bg-canvas px-[11px] text-compact font-semibold text-muted">
-                  {unit}
-                </span>
+              <div className="flex flex-wrap items-stretch gap-1.5">
+                <div className="flex min-h-11 min-w-40 flex-[1_1_180px] overflow-hidden rounded-control border border-border bg-surface has-[input:focus-visible]:border-brand-400 has-aria-invalid:border-danger-input">
+                  <input
+                    {...control}
+                    {...form.register('actual')}
+                    inputMode="decimal"
+                    placeholder={t('fieldWork.complete.actualPlaceholder')}
+                    className="min-w-0 flex-1 px-3 py-[11px] text-input text-ink outline-none tnum"
+                  />
+                  <span className="flex flex-none items-center border-l border-divider bg-canvas px-[11px] text-compact font-semibold text-muted">
+                    {unit}
+                  </span>
+                </div>
+                {fullSize && (
+                  <button
+                    type="button"
+                    title={t('fieldWork.complete.fillFullTitle')}
+                    onClick={() =>
+                      form.setValue(
+                        'actual',
+                        String(fullSize.quantityMilli / MILLI).replace('.', ','),
+                        {
+                          shouldValidate: true,
+                        },
+                      )
+                    }
+                    className="flex min-h-11 flex-[1_0_auto] items-center justify-center gap-1.5 rounded-[9px] border border-brand-200 bg-brand-50 px-[14px] text-compact font-bold whitespace-nowrap text-brand-700 hover:brightness-[0.98]"
+                  >
+                    <Maximize aria-hidden className="size-[14px]" />
+                    {t(`fieldWork.complete.fillFull.${fullSize.scope}`, {
+                      size: formatQuantity(fullSize.quantityMilli, unit),
+                    })}
+                  </button>
+                )}
               </div>
             )}
           </Field>

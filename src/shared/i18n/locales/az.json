@@ -789,6 +789,17 @@
       "actual": "Axşam: faktiki kəmiyyət",
       "actualPlaceholder": "məs. 250",
       "actualMissing": "Faktiki kəmiyyət yazılmadan iş tamamlanmaz — heç nə görülməyibsə 0 yazın.",
+      "fillFullTitle": "Faktı kvartalın (və ya hədəf cərgələrin) tam ölçüsü ilə doldur",
+      "fillFull": {
+        "ROWS": "Hədəf cərgələr · {{size}}",
+        "PARCEL": "Bütün kvartal · {{size}}"
+      },
+      "rowsWhole": "Cərgə tam ədəd olmalıdır (məs. 4 və ya 5) — kəsr cərgə yazılmır.",
+      "rowsOver": {
+        "ROWS": "Hədəf cərgələr {{count}} cərgə var — fakt {{count}}-dən çox ola bilməz.",
+        "PARCEL": "Kvartalda {{count}} cərgə var — fakt {{count}}-dən çox ola bilməz."
+      },
+      "rowsServer": "Cərgə faktı tam ədəd olmalı və kvartaldakı (hədəf) cərgələrin sayını keçməməlidir.",
       "observationTitle": "Müşahidənin nəticəsi",
       "observationNote": "Müşahidə işi nəticə qeydi olmadan bağlanmaz — nə gördüyünüzü yazın.",
       "normOk": "Adam-gün məhsuldarlıq: {{value}}/nəfər · norma {{median}} — normaldır",

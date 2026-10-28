@@ -158,6 +158,8 @@ function entry(seed: EntrySeed): WorkEntry {
     wageTotal: hasDayWage ? wageTotal : null,
     wageShare: hasDayWage ? (splitEvenly(wageTotal, lines)[0] ?? 0) : null,
     actualMilli: seed.actualMilli ?? null,
+    // Filled at read from the parcel geometry (handlers `served`).
+    fullSize: null,
     harvest: seed.harvest ?? [],
     materials: [],
     solutionMilli: null,

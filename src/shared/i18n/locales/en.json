@@ -789,6 +789,17 @@
       "actual": "Evening: actual quantity",
       "actualPlaceholder": "e.g. 250",
       "actualMissing": "The work cannot be completed without the actual quantity — enter 0 if nothing was done.",
+      "fillFullTitle": "Fill the actual with the full size of the plot (or the target rows)",
+      "fillFull": {
+        "ROWS": "Target rows · {{size}}",
+        "PARCEL": "Whole plot · {{size}}"
+      },
+      "rowsWhole": "Rows must be a whole number (e.g. 4 or 5) — no fractional rows.",
+      "rowsOver": {
+        "ROWS": "The target rows are {{count}} — the actual cannot be more than {{count}}.",
+        "PARCEL": "The plot has {{count}} rows — the actual cannot be more than {{count}}."
+      },
+      "rowsServer": "The actual rows must be a whole number and not more than the plot (target) rows.",
       "observationTitle": "Observation result",
       "observationNote": "An observation cannot be closed without a result note — write what you saw.",
       "normOk": "Output per person-day: {{value}}/person · norm {{median}} — normal",

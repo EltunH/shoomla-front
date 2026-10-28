@@ -62,6 +62,12 @@ export const crewLineSchema = z.object({
   total: z.number().int().nullable(),
 });
 
+/** A parcel or the line's rows in the task's unit × 1000 (AN-54). */
+const fullSizeSchema = z.object({
+  quantityMilli: z.number().int(),
+  scope: z.enum(['ROWS', 'PARCEL']),
+});
+
 /**
  * One journal line (`Sİ-№`). List and detail share this shape until openapi.json (AN-55); names are (inferred) from
  * the columns in 3.06 (S6:27) except where PLAN-field-work names them.
@@ -104,6 +110,11 @@ export const workEntrySchema = z.object({
   wageTotal: z.number().int().nullable(),
   wageShare: z.number().int().nullable(),
   actualMilli: z.number().int().nullable(),
+  /**
+   * The whole parcel, or the line's rows, in the task's unit × 1000, for the «tam ölçü» fill (P:14697, AN-54); null
+   * when the unit has no size (kq, metr) or rows were named for a unit other than rows.
+   */
+  fullSize: fullSizeSchema.nullable(),
   harvest: z.array(z.object({ varietyId: z.string(), quantityGram: z.number().int() })),
   /** Material spent at completion, by batch (PF F-i); names joined by the backend (inferred, AN-61). */
   materials: z.array(
@@ -240,6 +251,8 @@ export const completePreviewSchema = z.object({
       zeroPay: z.boolean(),
     })
     .nullable(),
+  /** Rows fact not whole, or over the line's rows / the parcel (QS-071, AN-54); null when fine or not in rows. */
+  rows: z.object({ issue: z.enum(['WHOLE', 'OVER']), full: fullSizeSchema.nullable() }).nullable(),
   /** Null when the work has no dose check (no material lines). */
   dose: z
     .object({

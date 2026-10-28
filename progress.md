@@ -122,7 +122,15 @@ prototype page crashes it (`removeChild` error).
        package.json is an uncommitted change by someone else, left out of the commits).
      - Owner 2026-10-28: piece pay only for day workers (no monthly staff, no Operator) - built, Q24 answered.
        `npm run dev` opens Chrome (`vite --open`, owner choice); Playwright starts `npx vite` so tests open nothing.
-     - NEXT 15d: «Plan qədər» / «tam ölçü» fills (AN-54), «Davam et» from a completed line.
+     - 15d done 2026-10-28: «tam ölçü» fill «Bütün kvartal · N cərgə» / «Hədəf cərgələr · N» from the backend entry
+       `fullSize` (AN-54); whole-rows / rows-over block from the complete preview `rows` (QS-071) and 422 `rows-over`.
+       Measured at 1280 / 390 (12.5px/700, #bbf7d0 / #f0fdf4 / #15803d, radius 9, min-h 44; wraps under the input on a
+       phone). «Plan qədər» skipped: the prototype shows it only for legacy lines with a plan quantity (A3, P:14689),
+       the contract has none. «Davam et» not built: the prototype has the logic (P:15204-15210) but renders no button
+       (detail footer P:4548-4549 has only Bağla / Tamamla) - owner question. `/code-review` high: 8 findings, 6 fixed
+       (ha rounding, overlapping ranges, rule moved to the preview, stale snapshot, AN-54 shape, helper reuse); 2 kept
+       (generic server message - the 422 carries no count; ROWS-scope test - no seed line names rows).
+     - NEXT 15e: machinery / driver / motor-hours / fuel; irrigation lake + hours.
    - Earlier NEXT (now phase 15): field work iteration 2 (FIELD_WORK_SPEC 8.2) - attendance tab and material lines first, or the next module
      (owner choice).
    - Open owner questions with defaults: Q21 (Aqronom / Mühasib hidden), Q20 (phone season table).

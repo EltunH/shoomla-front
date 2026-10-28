@@ -256,3 +256,30 @@ test('Operator plans and completes but sees no money and cannot cancel', async (
     await within(drawer).findByText(t('fieldWork.plan.wageFooter', { count: 4 })),
   ).toBeInTheDocument();
 });
+
+test('«tam ölçü» fills the actual with the backend parcel size; rows stay whole and within it', async () => {
+  const { user } = await openJournal('sahib@shoomla.az');
+  await user.click(
+    within(rowOf('Sİ-011')).getByRole('button', { name: t('fieldWork.journal.complete') }),
+  );
+  const dialog = await screen.findByRole('dialog', { name: t('fieldWork.complete.title') });
+  const actual = within(dialog).getByLabelText(t('fieldWork.complete.actual'));
+
+  // The size is the backend's (AN-54): the parcel has 40 rows.
+  await user.click(
+    within(dialog).getByRole('button', {
+      name: t('fieldWork.complete.fillFull.PARCEL', { size: '40 cərgə' }),
+    }),
+  );
+  expect(actual).toHaveValue('40');
+
+  await user.clear(actual);
+  await user.type(actual, '41');
+  // The block is the preview's answer (QS-071).
+  expect(
+    await within(dialog).findByText(t('fieldWork.complete.rowsOver.PARCEL', { count: 40 })),
+  ).toBeInTheDocument();
+  await user.clear(actual);
+  await user.type(actual, '4,5');
+  expect(await within(dialog).findByText(t('fieldWork.complete.rowsWhole'))).toBeInTheDocument();
+});
