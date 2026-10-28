@@ -43,3 +43,7 @@ password `demo1234`. The session survives a reload through the (mock) httpOnly r
 
 `task_plan.md` (phases), `progress.md` (results, "RESUME HERE"), `findings.md` (decisions), `MORNING_QUESTIONS.md`
 (open questions for the owner).
+
+Wiki ingest is part of every finished phase (same session, right after the commit): module page, Module Status, API
+Needs, `log.md`, and the «Resume here» section of the wiki `index.md`. A session started with only the wiki path
+begins at that section.
