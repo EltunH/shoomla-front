@@ -197,7 +197,8 @@ sub-phase, each with green `npm run verify`, `/code-review` high on multi-file c
 - 15b (done 2026-10-28): complete F2 material lines (batch, quantity, stock 409) + dose check (solution, deviation
   reason, R-36). Batches from `GET /v1/materials/batches`, sums and dose figures from the complete preview (AN-61);
   complete modal widened to the prototype 880px. Verify: test + e2e (stock sum block, +25 % dose, reason, flag).
-- 15c: «İşə görə» piece pay in plan and complete (AN-53).
+- 15c (done 2026-10-28): «İşə görə» piece pay in plan and complete (AN-53): rate per task with unit (rows or trees),
+  rows -> trees, crew / per-worker split, pay from the complete preview; journal «İşə görə» / paid amount. Q24.
 - 15d: «Plan qədər» / «tam ölçü» fills (AN-54), «Davam et» from a completed line.
 - 15e: machinery / driver / motor-hours / fuel; irrigation lake + hours.
 - 15f: PHI / harvest-window / agronomy / late-season gates.

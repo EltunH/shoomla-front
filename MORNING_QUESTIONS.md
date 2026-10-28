@@ -292,3 +292,12 @@ Ids are stable; code comments cite Q1 and Q3.
 - Alternative: a field-work specific lookup endpoint (`GET /v1/work-entries/lookups`) returning parcels with their
   planted varieties.
 - Files: `src/mocks/handlers/plantings.ts` (`LIST_READERS`), `src/features/field-work/hooks/useFieldWorkLookups.ts`.
+
+### Q24 - Field work: may the Operator plan «İşə görə» (piece pay)?
+
+- Why it matters: the prototype lets every planner pick «İşə görə» and type a rate, but the rate is money and the backend
+  forbids the Operator a rate (3.6.4-rate, PF F-12).
+- Default chosen: «İşə görə» is disabled for roles without money read (hint «İşə görə qiyməti Sahib / Menecer yazır»);
+  the mock rejects a piece plan from the Operator with `3.6.4-rate`.
+- Alternative: the Operator picks «İşə görə» and the backend uses the rate remembered for the task (no rate shown).
+- Files: `src/features/field-work/components/PlanDrawer.tsx`, `src/mocks/handlers/fieldWork.ts` (`planViolation`).

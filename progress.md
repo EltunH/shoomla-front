@@ -112,7 +112,15 @@ prototype page crashes it (`removeChild` error).
        (stale preview no longer blocks submit, filled-line counts, dose gate visible, observation in mock, AN-61),
        2 kept (seedling filter and required inferred fields follow the repo convention; AN-61 asks the backend).
        Pre-existing: `Field` passes `controlSize` to the native fact `<input>` in CompleteDialog (React warning).
-     - NEXT 15c: «İşə görə» piece pay in plan and complete (AN-53).
+     - 15c done 2026-10-28: «İşə görə» piece pay. Plan: segment, rate per task (unit cərgə or ağac, remembered by the
+       backend), «işə görə ödənilir» on worker lines, footer «Tamamlamada». Complete: rows text -> trees (exact /
+       estimate, hand count with «Hesablanana qaytar»), «Briqadaya ümumi» / «Hər işçiyə ayrıca», sum and mismatch,
+       0 ₼ block, «İŞ HAQQI (İŞƏ GÖRƏ)»; every figure from the preview (AN-53). Journal shows «İşə görə» until paid.
+       Mock `src/mocks/piece.ts`, seed Sİ-015 (pending, 0,20 ₼/ağac). Operator cannot pick piece pay (Q24).
+       Global pointer cursor on clickable controls (28198ef, owner request). `/code-review` high: 10 findings, 8
+       fixed, 1 kept (bad rows text falls back to the estimate like the prototype), 1 not ours (`vite --open` in
+       package.json is an uncommitted change by someone else, left out of the commits).
+     - NEXT 15d: «Plan qədər» / «tam ölçü» fills (AN-54), «Davam et» from a completed line.
    - Earlier NEXT (now phase 15): field work iteration 2 (FIELD_WORK_SPEC 8.2) - attendance tab and material lines first, or the next module
      (owner choice).
    - Open owner questions with defaults: Q21 (Aqronom / Mühasib hidden), Q20 (phone season table).
