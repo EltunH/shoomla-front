@@ -6,6 +6,7 @@ import { env } from '@/shared/config/env';
 import { db } from '../db';
 import { attendanceReport } from '../attendance';
 import { crewRate, EMPLOYEES, splitEvenly, TASK_TYPES, WORKER_CATEGORIES } from '../fieldWork';
+import { entryFuel, machineBusy, MACHINES, tankBalance, tankOf, tankOptions } from '../machinery';
 import { allocate, doseCheck } from '../materials';
 import { piecePay } from '../piece';
 import { USERS } from '../fixtures';
@@ -58,6 +59,8 @@ const planBody = z.object({
           .nullable(),
         planText: z.string(),
         fertigation: z.boolean(),
+        machineId: z.string().optional(),
+        implementId: z.string().optional(),
       }),
     )
     .min(1),
@@ -98,6 +101,8 @@ const completeBody = z.object({
   assignedById: z.string().optional(),
   paidById: z.string().optional(),
   note: z.string().optional(),
+  machineHoursMilli: z.number().int().min(0).optional(),
+  fuel: z.object({ tankId: z.string(), litresMilli: z.number().int().min(1) }).optional(),
 });
 const previewCompleteBody = completeBody
   .pick({
@@ -107,6 +112,7 @@ const previewCompleteBody = completeBody
     materials: true,
     solutionMilli: true,
     piece: true,
+    fuel: true,
   })
   .extend({ tankCount: z.number().int().min(0).optional() });
 const cancelBody = z.object({ farmId: z.string(), reason: z.string().trim().min(3) });
@@ -193,7 +199,8 @@ function rowsCheck(entry: WorkEntry, actualMilli: number | undefined) {
 
 /** The entry as the backend sends it: figures read from the parcel, money masked per role (PF F-12). */
 const served = (entry: WorkEntry, request: Request): WorkEntry => {
-  const shown = { ...entry, fullSize: fullSizeOf(entry) };
+  const fuel = entryFuel(entry.id, db.fuelIssues);
+  const shown = { ...entry, fullSize: fullSizeOf(entry), fuel };
   return seesMoney(request)
     ? shown
     : {
@@ -202,8 +209,11 @@ const served = (entry: WorkEntry, request: Request): WorkEntry => {
         wageShare: null,
         pieceRate: null,
         crew: entry.crew.map((line) => ({ ...line, rate: null, total: null })),
+        fuel: fuel.map((line) => ({ ...line, value: null })),
       };
 };
+const machineOf = (id: string, farmId: string) =>
+  MACHINES.find((item) => item.id === id && item.farmId === farmId);
 const plantedVarieties = (parcelId: string) =>
   new Set(db.plantings.filter((item) => item.parcelId === parcelId).map((item) => item.varietyId));
 const nameOf = (id: string) =>
@@ -259,6 +269,19 @@ function planViolation(body: z.infer<typeof planBody>, role: Role | undefined) {
     const taskType = taskOf(line.taskTypeId, body.farmId);
     if (!parcel || !taskType) {
       return apiError(422, 'VALIDATION', 'Unknown parcel or task type', { rule: '3.10.5-fk' });
+    }
+    // An implement is towed by a self-propelled machine; both live on this farm (S12:263, S12:304).
+    if (line.implementId && !line.machineId) {
+      return apiError(422, 'VALIDATION', 'An implement needs a machine', {
+        rule: '3.12.5-implement',
+        details: { field: `entries.${String(index)}.implementId` },
+      });
+    }
+    if (
+      (line.machineId && machineOf(line.machineId, body.farmId)?.class !== 'SELF_PROPELLED') ||
+      (line.implementId && machineOf(line.implementId, body.farmId)?.class !== 'IMPLEMENT')
+    ) {
+      return apiError(422, 'VALIDATION', 'Unknown machine or wrong class', { rule: '3.10.5-fk' });
     }
     if (body.payMode === 'PIECE') {
       // An observation has no quantity to pay by; every task needs a rate (prototype N4).
@@ -467,6 +490,31 @@ export const fieldWorkHandlers = [
     );
   }),
 
+  // Machinery module option lists (W5a / W5b, S12:228): live units and tanks of the farm, no money.
+  http.get(`${v1}/machines/options`, ({ request }) => {
+    const denied = guard(request, CATALOGUE_READERS);
+    if (denied) return denied;
+    const farmId = farmIdOf(request);
+    if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
+    return ok(
+      MACHINES.filter((item) => item.farmId === farmId).map((item) => ({
+        id: item.id,
+        name: item.name,
+        class: item.class,
+        typeName: item.typeName,
+        driverId: item.driverId,
+      })),
+    );
+  }),
+
+  http.get(`${v1}/fuel-tanks/options`, ({ request }) => {
+    const denied = guard(request, CATALOGUE_READERS);
+    if (denied) return denied;
+    const farmId = farmIdOf(request);
+    if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
+    return ok(tankOptions(farmId, db.fuelIssues));
+  }),
+
   http.get(`${v1}/work-entries`, ({ request }) => {
     const denied = guard(request, READERS);
     if (denied) return denied;
@@ -529,6 +577,11 @@ export const fieldWorkHandlers = [
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
     const { total, lineTotals, shares } = wageOf(body.data);
     const money = seesMoney(request);
+    const units = [
+      ...new Set(
+        body.data.entries.flatMap((line) => [line.machineId ?? '', line.implementId ?? '']),
+      ),
+    ].filter(Boolean);
     return ok({
       headcount:
         body.data.workers.reduce((sum, line) => sum + line.headcount, 0) +
@@ -536,6 +589,12 @@ export const fieldWorkHandlers = [
       wageTotal: money ? total : null,
       shares: money ? shares : null,
       lineTotals: money ? lineTotals : null,
+      machineBusy: machineBusy(
+        body.data.farmId,
+        units,
+        db.workEntries,
+        (id) => TASK_TYPES.find((item) => item.id === id)?.name ?? '',
+      ),
     });
   }),
 
@@ -612,6 +671,16 @@ export const fieldWorkHandlers = [
         paidById: null,
         cancelReason: null,
         createdAt: now,
+        machineId: line.machineId ?? null,
+        machineName: line.machineId
+          ? (machineOf(line.machineId, body.data.farmId)?.name ?? null)
+          : null,
+        implementId: line.implementId ?? null,
+        implementName: line.implementId
+          ? (machineOf(line.implementId, body.data.farmId)?.name ?? null)
+          : null,
+        machineHoursMilli: null,
+        fuel: [],
       };
     });
     db.createdByClient.set(body.data.clientUuid, planId);
@@ -632,6 +701,9 @@ export const fieldWorkHandlers = [
     const isHarvest = taskOf(found.taskTypeId, found.farmId)?.systemKey === 'HARVEST';
     const fact = factOf(isHarvest, body.data);
     const { stockShort, dose } = materialFigures(found, body.data, body.data.tankCount);
+    const fuel = body.data.fuel;
+    const tank = fuel ? tankOf(fuel.tankId, found.farmId) : undefined;
+    const balanceMilli = tank ? tankBalance(tank.id, db.fuelIssues) : 0;
     return ok({
       harvestGram: isHarvest ? (fact ?? 0) : null,
       norm: fact === undefined ? null : normCheck(found, fact),
@@ -639,6 +711,11 @@ export const fieldWorkHandlers = [
       dose,
       piece: pieceOf(found, fact, body.data, seesMoney(request)),
       rows: rowsCheck(found, isHarvest ? undefined : body.data.actualMilli),
+      // AN-66: the same balance check the complete answers with 409 R-47.
+      fuel:
+        fuel && tank
+          ? { tankId: tank.id, balanceMilli, short: fuel.litresMilli > balanceMilli }
+          : null,
     });
   }),
 
@@ -719,11 +796,45 @@ export const fieldWorkHandlers = [
         return field('wage', 'Wage status and persons are required', 'R-26');
       }
     }
+    // Motor-hours and fuel only on a line with a machine; ≤ 24 h per line (S12:264, S12:305-315).
+    const { machineHoursMilli, fuel } = body.data;
+    if (machineHoursMilli !== undefined && (!found.machineId || machineHoursMilli > 24_000)) {
+      return field(
+        'machineHours',
+        'Motor-hours need a machine and are at most 24 h',
+        '3.12.5-hours',
+      );
+    }
+    if (fuel && !found.machineId) return field('fuel', 'Fuel needs a machine', '3.12.5-hours');
+    if (fuel && found.businessDate > localDay()) {
+      return field('fuel', 'Fuel cannot be issued on a future day', '3.0.9-3');
+    }
+    const tank = fuel ? tankOf(fuel.tankId, found.farmId) : undefined;
+    if (fuel && !tank) return apiError(422, 'VALIDATION', 'Unknown tank', { rule: '3.10.5-fk' });
+    const available = tank ? tankBalance(tank.id, db.fuelIssues) : 0;
+    if (fuel && fuel.litresMilli > available) {
+      return apiError(409, 'STOCK_INSUFFICIENT', 'Not enough fuel in the tank', {
+        rule: 'R-47',
+        details: { field: 'fuel', requestedMilli: fuel.litresMilli, availableMilli: available },
+      });
+    }
     const [short] = figures.stockShort;
     if (short) {
       return apiError(409, 'STOCK_INSUFFICIENT', 'Not enough in stock', {
         details: { field: 'materials', batchId: short.batchId },
       });
+    }
+    if (fuel && tank) {
+      db.fuelSequence += 1;
+      db.fuelIssues = [
+        ...db.fuelIssues,
+        {
+          docNo: `YN-${String(db.fuelSequence).padStart(3, '0')}`,
+          tankId: tank.id,
+          entryId: found.id,
+          litresMilli: fuel.litresMilli,
+        },
+      ];
     }
     for (const take of figures.takes) {
       db.stockBatches = db.stockBatches.map((batch) =>
@@ -753,6 +864,7 @@ export const fieldWorkHandlers = [
       isCapex: !operator && hasWage ? (body.data.isCapex ?? false) : false,
       assignedById: !operator && hasWage ? (body.data.assignedById ?? null) : null,
       paidById: !operator && wageStatus === 'PAID' ? (body.data.paidById ?? null) : null,
+      machineHoursMilli: machineHoursMilli ?? null,
       ...(piece
         ? {
             wageTotal: piece.amount,

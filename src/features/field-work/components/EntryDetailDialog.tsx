@@ -1,4 +1,4 @@
-import { Check, Droplets, Split, TrendingDown } from 'lucide-react';
+import { Check, Droplets, Split, Tractor, TrendingDown } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatDate, formatKg, formatMoney } from '@/shared/lib/format';
@@ -181,6 +181,7 @@ export function EntryDetailDialog({ entry, lookups, onClose, onComplete }: Entry
         </div>
       </div>
 
+      {entry.machineId !== null && <MachineBox entry={entry} />}
       {entry.materials.length > 0 && (
         <div className="mt-3 rounded-[10px] border border-divider bg-canvas px-3 py-[10px]">
           <p className="mb-1.5 text-[11px] font-bold tracking-[0.03em] text-subtle">
@@ -230,6 +231,56 @@ export function EntryDetailDialog({ entry, lookups, onClose, onComplete }: Entry
         </Callout>
       )}
     </Modal>
+  );
+}
+
+/** «TEXNİKA» rows (P:4512-4522, P:15180-15185): machine with its motor-hours, fuel with the FIFO value; no implement. */
+function MachineBox({ entry }: { entry: WorkEntry }) {
+  const { t } = useTranslation();
+  const name = entry.machineName ?? '—';
+  // One line per fuel issue; the value is left out when masked (AN-67).
+  const fuel = entry.fuel.map((line) => {
+    const options = { litres: formatQuantity(line.litresMilli, 'L'), docNo: line.docNo };
+    return line.value === null
+      ? t('fieldWork.detail.fuelLine', options)
+      : t('fieldWork.detail.fuelLineValue', { ...options, value: formatMoney(line.value) });
+  });
+  const rows = [
+    {
+      key: t('fieldWork.detail.machineRow'),
+      lines: [
+        entry.machineHoursMilli === null
+          ? t('fieldWork.detail.machineNoHours', { name })
+          : t('fieldWork.detail.machineHours', {
+              name,
+              hours: formatQuantity(entry.machineHoursMilli, null),
+            }),
+      ],
+    },
+    {
+      key: t('fieldWork.detail.fuelRow'),
+      lines: fuel.length ? fuel : [t('fieldWork.detail.fuelNone')],
+    },
+  ];
+  return (
+    <div className="mt-3 rounded-[10px] border border-divider bg-canvas px-3 py-[10px]">
+      <p className="mb-1.5 flex items-center gap-[7px] text-[11px] font-bold tracking-[0.03em] text-subtle">
+        <Tractor aria-hidden className="size-[14px] flex-none text-brand-600" />
+        {t('fieldWork.detail.machineTitle')}
+      </p>
+      {rows.map((row) => (
+        <div key={row.key} className="flex items-baseline justify-between gap-3 py-1">
+          <span className="flex-none text-[11.5px] font-semibold text-muted">{row.key}</span>
+          <span className="text-right text-compact leading-normal font-semibold text-ink tnum">
+            {row.lines.map((line) => (
+              <span key={line} className="block">
+                {line}
+              </span>
+            ))}
+          </span>
+        </div>
+      ))}
+    </div>
   );
 }
 

@@ -108,3 +108,11 @@ and the same text for screen readers. Each turns live when its backend arrives.
 | Attendance F5                                          | «0 daimi işçi · günəmuzd 0 nəfər» (sum of typed counts), searchable picker list stays open under the input                           | «N daimi işçi · M günəmuzd sətri», picker opens on focus                                   | owner rule: no frontend sums; the saved day shows the backend record                             |
 | Attendance sheet                                       | staff note mentions drivers from machinery lines                                                                                     | drivers not mentioned                                                                      | machinery is a later sub-phase (15e)                                                             |
 | Attendance (checked 1280 / 390, 2026-10-27)            | today card, month row, 3 cards, F5 at 880px                                                                                          | same; staff rows wrap on a phone                                                           | the prototype row does not wrap and pushes the page wider with real names                        |
+
+## Field work 15e-1 (machinery, fuel)
+
+| Where                     | Prototype                                                 | App                        | Why                                                                           |
+| ------------------------- | --------------------------------------------------------- | -------------------------- | ----------------------------------------------------------------------------- |
+| Plan drawer busy banner   | one sentence for machine and implement together (P:13981) | one sentence per busy unit | the backend answers per unit (AN-65); joining them would be frontend counting |
+| Motor-hours in the detail | «6.5 m/saat»                                              | «6,50 m/saat»              | shared `formatNumber` always shows two decimals (same as «2,50 L»)            |
+| Machine block             | driver select and driver pay boxes                        | not shown yet              | sub-phase 15e-2                                                               |

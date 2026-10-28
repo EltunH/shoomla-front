@@ -1,0 +1,143 @@
+import type { FuelTankOption, MachineOption, WorkEntry } from '@/features/field-work';
+
+// Machinery and fuel (backend W5a / W5b branches, 3.12; FIELD_WORK_SPEC 11.6): machines, tanks, purchases, issues
+// and the backend's balance and FIFO value, reproduced for the mock only. App code renders the API figures.
+// Names marked (mock) are from no source; the prototype has no seed for any of these (P:8336).
+
+export const MACHINES: (MachineOption & { farmId: string })[] = [
+  // P:3637 «Belarus MTZ-82» Traktor; its driver is 15e-2 (AN-63), so no driver yet.
+  {
+    id: 'mc-f1-mtz82',
+    farmId: 'f1',
+    name: 'Belarus MTZ-82',
+    class: 'SELF_PROPELLED',
+    typeName: 'Traktor',
+    driverId: null,
+  },
+  {
+    id: 'mc-f1-sprayer',
+    farmId: 'f1',
+    name: 'Çiləyici',
+    class: 'IMPLEMENT',
+    typeName: 'Çiləyici',
+    driverId: null,
+  },
+  // (mock) one tractor on the second orchard (golden M1, PM:374).
+  {
+    id: 'mc-f2-mtz892',
+    farmId: 'f2',
+    name: 'Belarus MTZ-892',
+    class: 'SELF_PROPELLED',
+    typeName: 'Traktor',
+    driverId: null,
+  },
+];
+
+type Tank = { id: string; farmId: string; name: string };
+
+// f1 «Əsas çən» (P:11161) and a second tank (mock) for the tank select; f2 has none (no-tank note).
+const TANKS: Tank[] = [
+  { id: 'tk-f1-main', farmId: 'f1', name: 'Əsas çən' },
+  { id: 'tk-f1-reserve', farmId: 'f1', name: 'Ehtiyat çən' },
+];
+
+/** Purchases in FIFO order, litres × 1000 at qepik per litre: P:3719-3720 and golden P1 / P2 (PM:380-381). */
+const PURCHASES: { tankId: string; litresMilli: number; price: number }[] = [
+  { tankId: 'tk-f1-main', litresMilli: 500_000, price: 110 },
+  { tankId: 'tk-f1-reserve', litresMilli: 1_000_000, price: 115 },
+  { tankId: 'tk-f1-reserve', litresMilli: 800_000, price: 118 },
+];
+
+export type FuelIssue = { docNo: string; tankId: string; entryId: string; litresMilli: number };
+
+/** YN-001: 20 L for the completed harvest Sİ-007 (P:4843), from the second tank so «Əsas çən» keeps 500 L. */
+export function seedFuelIssues(): FuelIssue[] {
+  return [{ docNo: 'YN-001', tankId: 'tk-f1-reserve', entryId: 'we-2', litresMilli: 20_000 }];
+}
+
+export const tankOf = (id: string, farmId: string) =>
+  TANKS.find((tank) => tank.id === id && tank.farmId === farmId);
+
+const issuedFrom = (tankId: string, issues: FuelIssue[]) =>
+  issues.filter((issue) => issue.tankId === tankId);
+
+/** Balance = purchases − issues (S12:278). */
+export function tankBalance(tankId: string, issues: FuelIssue[]) {
+  const bought = PURCHASES.filter((lot) => lot.tankId === tankId).reduce(
+    (sum, lot) => sum + lot.litresMilli,
+    0,
+  );
+  return bought - issuedFrom(tankId, issues).reduce((sum, issue) => sum + issue.litresMilli, 0);
+}
+
+export function tankOptions(farmId: string, issues: FuelIssue[]): FuelTankOption[] {
+  return TANKS.filter((tank) => tank.farmId === farmId).map((tank) => ({
+    id: tank.id,
+    name: tank.name,
+    balanceMilli: tankBalance(tank.id, issues),
+  }));
+}
+
+/** FIFO value of an issue in qepik: earlier issues of the tank use the oldest purchases first (AN-67). */
+function fifoValue(issue: FuelIssue, issues: FuelIssue[]) {
+  const earlier = issuedFrom(issue.tankId, issues);
+  let skip = earlier
+    .slice(0, earlier.indexOf(issue))
+    .reduce((sum, item) => sum + item.litresMilli, 0);
+  let rest = issue.litresMilli;
+  let value = 0;
+  for (const lot of PURCHASES.filter((item) => item.tankId === issue.tankId)) {
+    const free = Math.max(0, lot.litresMilli - skip);
+    skip = Math.max(0, skip - lot.litresMilli);
+    const take = Math.min(free, rest);
+    value += (take * lot.price) / 1000;
+    rest -= take;
+  }
+  return Math.round(value);
+}
+
+/** The line's fuel as the entry carries it (B-10, AN-67); money is masked by the caller. */
+export function entryFuel(entryId: string, issues: FuelIssue[]): WorkEntry['fuel'] {
+  return issues
+    .filter((issue) => issue.entryId === entryId)
+    .map((issue) => ({
+      docNo: issue.docNo,
+      tankName: TANKS.find((tank) => tank.id === issue.tankId)?.name ?? '',
+      litresMilli: issue.litresMilli,
+      value: fifoValue(issue, issues),
+    }));
+}
+
+/** Pending lines of the farm using the picked units, per unit: first 3 and how many more (R-58, AN-65). */
+export function machineBusy(
+  farmId: string,
+  unitIds: string[],
+  entries: WorkEntry[],
+  taskName: (taskTypeId: string) => string,
+) {
+  return unitIds.flatMap((unitId) => {
+    const busy = entries
+      .filter(
+        (entry) =>
+          entry.farmId === farmId &&
+          entry.status === 'PENDING' &&
+          (entry.machineId === unitId || entry.implementId === unitId),
+      )
+      .sort(
+        (a, b) => a.businessDate.localeCompare(b.businessDate) || a.docNo.localeCompare(b.docNo),
+      );
+    if (!busy.length) return [];
+    return [
+      {
+        unitId,
+        entries: busy.slice(0, 3).map((entry) => ({
+          id: entry.id,
+          docNo: entry.docNo,
+          taskTypeName: taskName(entry.taskTypeId),
+          businessDate: entry.businessDate,
+        })),
+        more: Math.max(0, busy.length - 3),
+      },
+    ];
+  });
+}

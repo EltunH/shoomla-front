@@ -1,10 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Check, Eye, Info, MapPin, Plus, Split, TriangleAlert, Users, X } from 'lucide-react';
 import type { ParseKeys } from 'i18next';
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { errorMessageKey, isApiError } from '@/shared/api';
+import { errorMessageKey, isApiError, type ApiError } from '@/shared/api';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { useFieldError } from '@/shared/i18n';
 import { cn } from '@/shared/lib/cn';
@@ -23,6 +23,7 @@ import {
 import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
 import { isDecimal, planFormSchema } from '../schemas';
 import type { PlanFormValues, PlanRequest, TaskType } from '../types';
+import { MachineFields } from './MachineFields';
 
 type PlanDrawerProps = {
   farmId: string;
@@ -53,7 +54,19 @@ const RULE_ERRORS: Record<string, ParseKeys> = {
   'piece-rate': 'fieldWork.plan.errors.pieceRate',
   'piece-observation': 'fieldWork.plan.errors.pieceObservation',
   'piece-monthly': 'fieldWork.plan.errors.pieceMonthly',
+  '3.12.5-implement': 'fieldWork.machine.noTractor',
 };
+
+/** The lock date of a 423 R-52 (`details.lockDate`, PLAN-mvp2 R-52 golden rows). */
+function lockDateOf(error: ApiError): string | null {
+  const { details } = error;
+  return typeof details === 'object' &&
+    details !== null &&
+    'lockDate' in details &&
+    typeof details.lockDate === 'string'
+    ? details.lockDate
+    : null;
+}
 
 // Small controls inside the worker / parcel cards (P:5164-5262): 8px radius, 12.5-13px text.
 const cardControl =
@@ -137,6 +150,8 @@ function toRequest(
       rowRanges: line.varietyIds.length > 1 ? null : toRowRanges(line.rows),
       planText: line.planText.trim(),
       fertigation: line.fertigation,
+      ...(values.machineId ? { machineId: values.machineId } : {}),
+      ...(values.implementId ? { implementId: values.implementId } : {}),
     })),
   };
 }
@@ -152,6 +167,8 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
   // One idempotency key per drawer: a retried POST after a lost response does not plan the day twice (PF F-g).
   const [clientUuid] = useState(() => crypto.randomUUID());
   const [formError, setFormError] = useState<string | null>(null);
+  // Save with an implement but no tractor moves the focus to the banner that says why (P:13990).
+  const noTractorId = useId();
   // Open pickers by field id, so removing a line above never moves a picker to another line.
   const [namesOpen, setNamesOpen] = useState<string | null>(null);
   const [sortsOpen, setSortsOpen] = useState<string | null>(null);
@@ -164,6 +181,8 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
       payMode: 'DAILY',
       pieceRates: {},
       date: today,
+      machineId: '',
+      implementId: '',
       responsibleId: lookups.me.id,
       // Prototype default brigade: 4 people of the first category, men (P:13788, D-03).
       workers: [
@@ -189,17 +208,23 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
   const dailyIndexes = values.workers.flatMap((worker, index) =>
     worker.kind === 'DAILY' ? [index] : [],
   );
-  const isPreviewable = values.workers.every((worker) =>
+  const isWorkerReady = (worker: WorkerValues) =>
     worker.kind === 'MONTHLY'
       ? worker.staffIds.length > 0
-      : worker.categoryId &&
+      : Boolean(worker.categoryId) &&
         isHeadcount(worker.headcount) &&
         // A hidden day rate does not hold up a piece plan.
-        (values.payMode === 'PIECE' || worker.rate === '' || isDecimal(worker.rate)),
-  );
+        (values.payMode === 'PIECE' || worker.rate === '' || isDecimal(worker.rate));
+  const isPreviewable = values.workers.every(isWorkerReady);
+  // The busy warning (R-58, AN-65) needs no brigade: with a machine or implement picked the preview also goes out
+  // with only the ready worker lines; its wage figures are then not shown.
+  const hasUnit = Boolean(values.machineId || values.implementId);
+  const previewValues = isPreviewable
+    ? values
+    : { ...values, workers: values.workers.filter(isWorkerReady) };
   // Debounce the serialised body: a fresh object every render would restart the timer forever.
   const previewJson = JSON.stringify(
-    isPreviewable ? toRequest(farmId, values, seesMoney, lookups.taskType) : null,
+    isPreviewable || hasUnit ? toRequest(farmId, previewValues, seesMoney, lookups.taskType) : null,
   );
   const debouncedJson = useDebouncedValue(previewJson, 300);
   const preview = usePlanPreviewQuery(
@@ -213,7 +238,18 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
     return total === undefined ? '—' : formatMoney(total);
   };
 
+  const farmName = lookups.me.farms.find((farm) => farm.id === farmId)?.name ?? '';
   const handleError = (error: unknown) => {
+    // 423 R-52: the day is in a locked period, nothing was written (P:7649).
+    if (isApiError(error) && error.code === 'LOCKED') {
+      toast.error(
+        t('fieldWork.plan.errors.locked', {
+          farm: farmName,
+          date: formatDate(lockDateOf(error) ?? values.date),
+        }),
+      );
+      return;
+    }
     if (isApiError(error) && error.code === 'VALIDATION') {
       if (error.rule === 'R-17' || error.field === 'date') {
         form.setError('date', { message: t('fieldWork.plan.errors.harvestBeforePlanting') });
@@ -283,6 +319,11 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
             : 'fieldWork.plan.errors.pieceRate',
         ),
       );
+      return;
+    }
+    // An implement is towed by a machine (P:13990); the backend answers 422 3.12.5-implement anyway.
+    if (formValues.implementId && !formValues.machineId) {
+      document.getElementById(noTractorId)?.focus();
       return;
     }
     create.mutate(
@@ -357,9 +398,7 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
           <Field label={t('fieldWork.plan.farm')} size="compact">
             {(control) => (
               <Select {...control} value={farmId} disabled onChange={() => undefined}>
-                <option value={farmId}>
-                  {lookups.me.farms.find((farm) => farm.id === farmId)?.name ?? ''}
-                </option>
+                <option value={farmId}>{farmName}</option>
               </Select>
             )}
           </Field>
@@ -388,6 +427,15 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
             )}
           </Field>
         </div>
+
+        <MachineFields
+          farmId={farmId}
+          register={form.register}
+          machineId={values.machineId}
+          implementId={values.implementId}
+          busy={hasUnit ? preview.data?.machineBusy : undefined}
+          noTractorId={noTractorId}
+        />
 
         <Field
           label={t('fieldWork.plan.responsible')}

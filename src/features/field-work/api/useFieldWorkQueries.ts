@@ -55,6 +55,23 @@ export function useStockBatchesQuery(farmId: string, enabled: boolean) {
   });
 }
 
+/** The farm's machines and implements for the plan drawer (W5a, AN-62). */
+export function useMachineOptionsQuery(farmId: string) {
+  return useQuery({
+    queryKey: fieldWorkKeys.machines(farmId),
+    queryFn: ({ signal }) => fieldWorkApi.machineOptions(farmId, signal),
+  });
+}
+
+/** Fuel tanks with their balance for the complete modal; off for a line without a machine (W5b, AN-62). */
+export function useFuelTankOptionsQuery(farmId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: fieldWorkKeys.fuelTanks(farmId),
+    queryFn: ({ signal }) => fieldWorkApi.fuelTankOptions(farmId, signal),
+    enabled,
+  });
+}
+
 /**
  * Live figures of the plan drawer (day wage, head count, per-parcel shares) from the backend (AN-52). `body` is null
  * while the form has nothing to compute; the previous answer stays on screen while the next one loads.

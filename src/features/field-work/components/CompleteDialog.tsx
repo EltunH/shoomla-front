@@ -20,10 +20,14 @@ import { errorMessageKey, isApiError } from '@/shared/api';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { useFieldError } from '@/shared/i18n';
 import { cn } from '@/shared/lib/cn';
-import { formatKg, formatMoney } from '@/shared/lib/format';
+import { formatDate, formatKg, formatMoney } from '@/shared/lib/format';
 import { Button, Field, Input, Modal, Select, toast } from '@/shared/ui';
 import { useCompleteMutation } from '../api/useFieldWorkMutations';
-import { useCompletePreviewQuery, useStockBatchesQuery } from '../api/useFieldWorkQueries';
+import {
+  useCompletePreviewQuery,
+  useFuelTankOptionsQuery,
+  useStockBatchesQuery,
+} from '../api/useFieldWorkQueries';
 import {
   formatQuantity,
   formatRate,
@@ -43,6 +47,7 @@ import type {
   StockBatch,
   WorkEntry,
 } from '../types';
+import { CompleteMachineBlock } from './CompleteMachineBlock';
 
 type CompleteDialogProps = {
   farmId: string;
@@ -77,6 +82,9 @@ const SERVER_FIELDS: Record<string, { name: Path<CompleteFormValues>; message: P
   belowNormReason: { name: 'belowNormReason', message: 'validation.reasonTooShort' },
   wage: { name: 'assignedById', message: 'validation.required' },
   piece: { name: 'pieceRows', message: 'fieldWork.piece.rowsInvalid' },
+  // 422 3.12.5-hours (over 24 h, S12:264); fuel: no machine or a future plan day (S12:310-315).
+  machineHours: { name: 'machineHours', message: 'fieldWork.machine.hoursInvalid' },
+  fuel: { name: 'fuelLitres', message: 'fieldWork.machine.fuelInvalid' },
 };
 
 const DOSE_TONE: Record<DoseRow['check'], string> = {
@@ -117,6 +125,8 @@ export function CompleteDialog({
   const batchOf = (id: string): StockBatch | undefined => spendable.find((item) => item.id === id);
   const isPiece = entry.payMode === 'PIECE';
   const planted = lookups.plantedVarieties(entry.parcelId);
+  const hasMachine = entry.machineId !== null;
+  const fuelTanks = useFuelTankOptionsQuery(farmId, hasMachine);
 
   const form = useForm<CompleteFormValues>({
     resolver: zodResolver(completeFormSchema),
@@ -141,6 +151,9 @@ export function CompleteDialog({
       assignedById: '',
       paidById: '',
       note: '',
+      machineHours: '',
+      fuelLitres: '',
+      fuelTankId: '',
     },
   });
   const harvestRows = useFieldArray({ control: form.control, name: 'harvest' });
@@ -160,6 +173,8 @@ export function CompleteDialog({
     pieceRowValues,
     pieceRowsText,
     treesOverride,
+    fuelLitres,
+    pickedTankId,
   ] = useWatch({
     control: form.control,
     name: [
@@ -176,6 +191,8 @@ export function CompleteDialog({
       'pieceRows',
       'pieceRowsText',
       'treesOverride',
+      'fuelLitres',
+      'fuelTankId',
     ],
   });
   // One line from the first batch once the stock is known (prototype `_seedConfirmMats`, P:10871).
@@ -244,9 +261,18 @@ export function CompleteDialog({
         },
       }
     : null;
+  // Fuel (AN-66): litres from the picked tank while it is still offered, else the first one (P:14987).
+  const tankList = fuelTanks.data ?? [];
+  const fuelTankId = tankList.some((tank) => tank.id === pickedTankId)
+    ? pickedTankId
+    : (tankList[0]?.id ?? '');
+  const fuelPart =
+    hasMachine && fuelTankId && isDecimal(fuelLitres) && toScaled(fuelLitres, MILLI) > 0
+      ? { fuel: { tankId: fuelTankId, litresMilli: toScaled(fuelLitres, MILLI) } }
+      : null;
   const previewBody: CompletePreviewRequest | null =
-    factPart || materialPart || piecePart
-      ? { farmId, ...factPart, ...materialPart, ...piecePart }
+    factPart || materialPart || piecePart || fuelPart
+      ? { farmId, ...factPart, ...materialPart, ...piecePart, ...fuelPart }
       : null;
   // Debounce the serialised body: a fresh object every render would restart the timer forever.
   const bodyJson = JSON.stringify(previewBody);
@@ -260,6 +286,7 @@ export function CompleteDialog({
   // The answer on screen may still be the previous input's (debounce, kept data): submit gates trust a current one only.
   const isCurrent = debouncedJson === bodyJson && !preview.isPlaceholderData;
   const norm = shown?.norm ?? null;
+  const fuelAnswer = fuelPart ? (shown?.fuel ?? null) : null;
   // The backend may answer R-27 before the preview did (fast submit, failed preview): then ask for the reason anyway.
   const [isNormGated, setNormGated] = useState(false);
   const needsNormReason = Boolean(norm?.belowNorm) || isNormGated;
@@ -440,6 +467,8 @@ export function CompleteDialog({
       belowNormReason: true,
       assignedById: hasWage && canSetWage,
       pieceRows: isPiece,
+      machineHours: hasMachine,
+      fuelLitres: hasMachine && Boolean(fuelTanks.data?.length),
     })[name as string] ?? true;
 
   const submit = form.handleSubmit((values) => {
@@ -509,6 +538,8 @@ export function CompleteDialog({
     if (isCurrent && stockShort.length) return;
     // Work done for 0 ₼ stays blocked (P:15031); the box above says why.
     if (isCurrent && piece?.zeroPay) return;
+    // Fuel over the tank balance stays blocked (F-43, Q29); the backend answers 409 R-47 anyway.
+    if (isCurrent && fuelAnswer?.short) return;
 
     const body: Omit<CompleteRequest, 'farmId'> = {
       attendeeIds: values.attendeeIds,
@@ -532,6 +563,11 @@ export function CompleteDialog({
             ...(values.wageStatus === 'PAID' ? { paidById: values.paidById } : {}),
           }
         : {}),
+      // Motor-hours are stored only when worked (P:14981).
+      ...(hasMachine && isDecimal(values.machineHours) && toScaled(values.machineHours, MILLI) > 0
+        ? { machineHoursMilli: toScaled(values.machineHours, MILLI) }
+        : {}),
+      ...fuelPart,
     };
     complete.mutate(
       { entry, body },
@@ -541,6 +577,11 @@ export function CompleteDialog({
           onClose();
         },
         onError: (error) => {
+          // 423 R-52: the line's day is in a locked period, nothing was written; it stays pending (P:15049).
+          if (isApiError(error) && error.code === 'LOCKED') {
+            toast.error(t('fieldWork.complete.locked', { date: formatDate(entry.businessDate) }));
+            return;
+          }
           if (isApiError(error) && error.code === 'VALIDATION') {
             if (error.rule === 'piece-zero') {
               toast.error(t('fieldWork.piece.zeroPay'));
@@ -562,6 +603,11 @@ export function CompleteDialog({
               toast.error(t(target.message));
               return;
             }
+          }
+          // R-47: the tank holds less than the litres (S12:278); the tank balances are refetched with the farm keys.
+          if (isApiError(error) && error.code === 'STOCK_INSUFFICIENT' && error.rule === 'R-47') {
+            form.setError('fuelLitres', { message: t('fieldWork.machine.fuelOver') });
+            return;
           }
           // The stock changed meanwhile: the batches and the preview are refetched, the modal stays open.
           if (isApiError(error) && error.code === 'STOCK_INSUFFICIENT') {
@@ -1340,6 +1386,20 @@ export function CompleteDialog({
             )}
             <p className="mt-2 text-[11px] text-subtle">{t('fieldWork.complete.wageNote')}</p>
           </div>
+        )}
+
+        {hasMachine && (
+          <CompleteMachineBlock
+            entry={entry}
+            register={form.register}
+            errors={errors}
+            tanks={fuelTanks.data}
+            tanksError={fuelTanks.isError ? fuelTanks.error : null}
+            onTanksRetry={() => void fuelTanks.refetch()}
+            tankId={fuelTankId}
+            onTankChange={(id) => form.setValue('fuelTankId', id)}
+            fuel={fuelAnswer}
+          />
         )}
 
         {lookups.employees.length > 0 && (

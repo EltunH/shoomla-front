@@ -5,6 +5,8 @@ import {
   attendanceReportSchema,
   completePreviewSchema,
   employeeSchema,
+  fuelTankOptionSchema,
+  machineOptionSchema,
   planPreviewSchema,
   stockBatchSchema,
   taskTypeSchema,
@@ -65,6 +67,9 @@ export const fieldWorkKeys = {
   catalogue: (farmId: string, name: 'task-types' | 'worker-categories' | 'employees') =>
     [...fieldWorkKeys.farm(farmId), 'catalogue', name] as const,
   stock: (farmId: string) => [...fieldWorkKeys.farm(farmId), 'stock-batches'] as const,
+  /** Machinery options read by the forms; under the farm key so a 409 R-47 refresh reloads the tank balances. */
+  machines: (farmId: string) => [...fieldWorkKeys.farm(farmId), 'machine-options'] as const,
+  fuelTanks: (farmId: string) => [...fieldWorkKeys.farm(farmId), 'fuel-tank-options'] as const,
   attendanceDays: (farmId: string, from: string, to: string) =>
     [...fieldWorkKeys.farm(farmId), 'attendance-days', from, to] as const,
   attendanceReport: (farmId: string, month: string) =>
@@ -96,6 +101,17 @@ export const fieldWorkApi = {
   /** Batches in stock (PLAN-materials M-k); `state` is an (inferred) parameter name (3.07 table). */
   stockBatches: (farmId: string, signal?: AbortSignal) =>
     allPages('/materials/batches', stockBatchSchema, { farmId, state: 'IN_STOCK' }, signal),
+  /** Option lists of the machinery module (S12:228): plain arrays, not paged (inferred, AN-62). */
+  machineOptions: (farmId: string, signal?: AbortSignal) =>
+    apiRequest('/machines/options', machineOptionSchema.array(), {
+      query: { farmId },
+      ...signalOption(signal),
+    }),
+  fuelTankOptions: (farmId: string, signal?: AbortSignal) =>
+    apiRequest('/fuel-tanks/options', fuelTankOptionSchema.array(), {
+      query: { farmId },
+      ...signalOption(signal),
+    }),
   previewPlan: (body: PlanRequest, signal?: AbortSignal) =>
     apiRequest('/work-entries/preview', planPreviewSchema, {
       method: 'POST',

@@ -1,7 +1,11 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
+import { http, HttpResponse } from 'msw';
+import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
+import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
+import { server } from './server';
 
 const t = i18n.t.bind(i18n);
 const findJournal = () => screen.findByRole('heading', { name: t('fieldWork.journal.title') });
@@ -282,4 +286,219 @@ test('«tam ölçü» fills the actual with the backend parcel size; rows stay w
   await user.clear(actual);
   await user.type(actual, '4,5');
   expect(await within(dialog).findByText(t('fieldWork.complete.rowsWhole'))).toBeInTheDocument();
+});
+
+// ---- 15e-1 machinery: busy warning, implement rule, motor-hours, fuel (FIELD_WORK_SPEC 11) ----
+
+test('plan drawer: the machine busy warning comes from the preview; an implement alone blocks the save', async () => {
+  const { user } = await openJournal('sahib@shoomla.az');
+  await user.click(screen.getByRole('button', { name: t('fieldWork.add') }));
+  const drawer = await screen.findByRole('dialog', { name: t('fieldWork.plan.title') });
+  const machine = await within(drawer).findByLabelText(t('fieldWork.machine.machine'), {
+    exact: false,
+  });
+  await user.selectOptions(
+    within(drawer).getByRole('combobox', { name: t('fieldWork.plan.task') }),
+    'tt-f1-mow',
+  );
+
+  // Implement without the tractor: amber banner; the save stops before the backend and moves the focus to the
+  // banner (P:13990).
+  await user.selectOptions(
+    within(drawer).getByLabelText(t('fieldWork.machine.implement'), { exact: false }),
+    'mc-f1-sprayer',
+  );
+  const banner = within(drawer).getByRole('alert');
+  expect(banner).toHaveTextContent(t('fieldWork.machine.noTractor'));
+  await user.click(within(drawer).getByRole('button', { name: t('common.actions.save') }));
+  expect(banner).toHaveFocus();
+  expect(screen.getByRole('dialog', { name: t('fieldWork.plan.title') })).toBeInTheDocument();
+
+  // The MTZ-82 is on two pending lines (Sİ-011, Sİ-014): the list is the backend's (AN-65).
+  await user.selectOptions(machine, 'mc-f1-mtz82');
+  expect(
+    await within(drawer).findByText(
+      /^Belarus MTZ-82 bitməmiş işdədir: Sİ-011 · Budama · 26\.10\.2026; Sİ-014 · Dərmanlama · 27\.10\.2026\./,
+    ),
+  ).toBeInTheDocument();
+  expect(within(drawer).queryByText(t('fieldWork.machine.noTractor'))).not.toBeInTheDocument();
+  await user.click(within(drawer).getByRole('button', { name: t('common.actions.save') }));
+  await waitFor(() =>
+    expect(
+      screen.queryByRole('dialog', { name: t('fieldWork.plan.title') }),
+    ).not.toBeInTheDocument(),
+  );
+});
+
+test('plan drawer: the busy warning does not wait for a complete brigade', async () => {
+  const { user } = await openJournal('sahib@shoomla.az');
+  await user.click(screen.getByRole('button', { name: t('fieldWork.add') }));
+  const drawer = await screen.findByRole('dialog', { name: t('fieldWork.plan.title') });
+  // No head count: the wage preview has nothing to compute, the busy check still runs (AN-65).
+  await user.clear(within(drawer).getByLabelText(t('fieldWork.plan.headcount')));
+  await user.selectOptions(
+    await within(drawer).findByLabelText(t('fieldWork.machine.machine'), { exact: false }),
+    'mc-f1-mtz82',
+  );
+  expect(
+    await within(drawer).findByText(/^Belarus MTZ-82 bitməmiş işdədir: Sİ-011 · Budama/),
+  ).toBeInTheDocument();
+  expect(
+    within(drawer).getByText(t('fieldWork.plan.wageFooter', { count: 0 })),
+  ).toBeInTheDocument();
+});
+
+test('plan drawer: a locked period (423 R-52) gives the prototype toast with the lock date', async () => {
+  server.use(
+    http.post(`${env.apiBaseUrl}/v1/work-entries`, () =>
+      HttpResponse.json(
+        {
+          error: {
+            code: 'LOCKED',
+            message: 'Period locked',
+            rule: 'R-52',
+            details: { farmId: 'f1', lockDate: '2026-10-31', field: 'businessDate' },
+          },
+        },
+        { status: 423 },
+      ),
+    ),
+  );
+  const { user } = await openJournal('sahib@shoomla.az');
+  await user.click(screen.getByRole('button', { name: t('fieldWork.add') }));
+  const drawer = await screen.findByRole('dialog', { name: t('fieldWork.plan.title') });
+  await user.selectOptions(
+    within(drawer).getByRole('combobox', { name: t('fieldWork.plan.task') }),
+    'tt-f1-mow',
+  );
+  await user.click(within(drawer).getByRole('button', { name: t('common.actions.save') }));
+  expect(
+    await screen.findByText(
+      t('fieldWork.plan.errors.locked', { farm: 'Quba Bağı', date: '31.10.2026' }),
+    ),
+  ).toBeInTheDocument();
+});
+
+/** Opens «Tamamla» on a pending line and fills the fact and the wage step (PAYABLE). */
+async function openComplete(user: ReturnType<typeof renderApp>['user'], docNo: string) {
+  await user.click(
+    within(rowOf(docNo)).getByRole('button', { name: t('fieldWork.journal.complete') }),
+  );
+  const dialog = await screen.findByRole('dialog', { name: t('fieldWork.complete.title') });
+  await user.type(within(dialog).getByLabelText(t('fieldWork.complete.actual')), '10');
+  await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.payable') }));
+  await user.selectOptions(
+    within(dialog).getByRole('combobox', { name: new RegExp(t('fieldWork.complete.assignedBy')) }),
+    'emp-f1-1',
+  );
+  return dialog;
+}
+
+test('completing a machine line writes motor-hours and fuel; the detail shows the TEXNİKA rows', async () => {
+  const { user } = await openJournal('sahib@shoomla.az');
+  const dialog = await openComplete(user, 'Sİ-011');
+  await user.type(
+    within(dialog).getByLabelText(t('fieldWork.machine.hours', { machine: 'Belarus MTZ-82' }), {
+      exact: false,
+    }),
+    '6,5',
+  );
+  // Two tanks: the select is offered; the first tank and its balance are the backend's (B-9).
+  expect(
+    await within(dialog).findByRole('combobox', { name: t('fieldWork.machine.tank') }),
+  ).toHaveValue('tk-f1-main');
+  expect(
+    await within(dialog).findByText(
+      t('fieldWork.machine.fuelBalance', { tank: 'Əsas çən', balance: '500 L', docNo: 'Sİ-011' }),
+    ),
+  ).toBeInTheDocument();
+  await user.type(
+    within(dialog).getByLabelText(t('fieldWork.machine.fuel'), { exact: false }),
+    '20',
+  );
+  await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
+  await waitFor(() =>
+    expect(within(rowOf('Sİ-011')).getByText(t('fieldWork.status.COMPLETED'))).toBeInTheDocument(),
+  );
+
+  await user.click(
+    within(rowOf('Sİ-011')).getByRole('button', {
+      name: t('fieldWork.journal.viewEntry', { docNo: 'Sİ-011' }),
+    }),
+  );
+  const detail = await screen.findByRole('dialog', { name: /Sİ-011/ });
+  expect(within(detail).getByText(t('fieldWork.detail.machineTitle'))).toBeInTheDocument();
+  expect(
+    within(detail).getByText(
+      // Shared number format: two decimals once there is a fraction («2,50 L», VISUAL_DIFF).
+      t('fieldWork.detail.machineHours', { name: 'Belarus MTZ-82', hours: '6,50' }),
+    ),
+  ).toBeInTheDocument();
+  // 20 L of the 1,10 ₼ purchase (FIFO) is the backend's value (AN-67); YN-001 is the seed.
+  expect(
+    within(detail).getByText(
+      t('fieldWork.detail.fuelLineValue', { litres: '20 L', docNo: 'YN-002', value: '22 ₼' }),
+    ),
+  ).toBeInTheDocument();
+});
+
+test('fuel over the tank balance blocks the submit; motor-hours over 24 h come back on the field', async () => {
+  const completes: string[] = [];
+  const onRequest = ({ request }: { request: Request }) => {
+    if (request.method === 'POST' && request.url.endsWith('/complete')) completes.push(request.url);
+  };
+  server.events.on('request:start', onRequest);
+  try {
+    const { user } = await openJournal('sahib@shoomla.az');
+    const dialog = await openComplete(user, 'Sİ-011');
+    const hours = within(dialog).getByLabelText(
+      t('fieldWork.machine.hours', { machine: 'Belarus MTZ-82' }),
+      { exact: false },
+    );
+    const litres = await within(dialog).findByLabelText(t('fieldWork.machine.fuel'), {
+      exact: false,
+    });
+    await user.type(hours, '25');
+    await user.type(litres, '600');
+    // «Əsas çən» holds 500 L: the preview says short (AN-66) and the submit stays blocked (Q29).
+    expect(await within(dialog).findByText(t('fieldWork.machine.fuelOver'))).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
+
+    await user.clear(litres);
+    await user.type(litres, '20');
+    await waitFor(() =>
+      expect(within(dialog).queryByText(t('fieldWork.machine.fuelOver'))).not.toBeInTheDocument(),
+    );
+    await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
+    // 422 3.12.5-hours: the backend caps a line at 24 h (Q31); the message goes under the field.
+    expect(
+      await within(dialog).findByText(t('fieldWork.machine.hoursInvalid')),
+    ).toBeInTheDocument();
+    expect(completes).toHaveLength(1);
+  } finally {
+    server.events.removeListener('request:start', onRequest);
+  }
+});
+
+test('a farm without a fuel tank shows the no-tank note instead of the litres field', async () => {
+  signInAs('sahib@shoomla.az');
+  useFarmScopeStore.setState({ selection: 'f2' });
+  const { user } = renderApp(MODULE_PATHS.fieldWork);
+  await findJournal();
+  await user.click(screen.getByRole('button', { name: t('common.actions.clear') }));
+  await user.click(
+    within((await screen.findByText('Sİ-013')).closest('tr')!).getByRole('button', {
+      name: t('fieldWork.journal.complete'),
+    }),
+  );
+  const dialog = await screen.findByRole('dialog', { name: t('fieldWork.complete.title') });
+  expect(await within(dialog).findByText(t('fieldWork.machine.noTank'))).toBeInTheDocument();
+  expect(
+    within(dialog).queryByLabelText(t('fieldWork.machine.fuel'), { exact: false }),
+  ).not.toBeInTheDocument();
+  expect(
+    within(dialog).getByLabelText(t('fieldWork.machine.hours', { machine: 'Belarus MTZ-892' }), {
+      exact: false,
+    }),
+  ).toBeInTheDocument();
 });

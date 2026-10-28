@@ -50,6 +50,27 @@ export const employeeSchema = z.object({
   active: z.boolean(),
 });
 
+/**
+ * `GET /v1/machines/options?farmId` (backend branch `w5a-machinery`, S12:228; names (inferred), AN-62): live machines
+ * of the farm, no money. Self-propelled machines give motor-hours; an implement is towed by one (S12:263).
+ */
+export const machineOptionSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  class: z.enum(['SELF_PROPELLED', 'IMPLEMENT']),
+  /** Machine type label («Traktor», «Çiləyici»). */
+  typeName: z.string(),
+  /** Driver on the machine card; the driver select is 15e-2 (AN-63). */
+  driverId: z.string().nullable(),
+});
+
+/** `GET /v1/fuel-tanks/options?farmId` (branch `w5b-fuel`, S12:243; names (inferred), AN-62): balance L × 1000. */
+export const fuelTankOptionSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  balanceMilli: z.number().int(),
+});
+
 const rowRangeSchema = z.object({ fromRow: z.number().int(), toRow: z.number().int() });
 
 export const crewLineSchema = z.object({
@@ -139,6 +160,22 @@ export const workEntrySchema = z.object({
   paidById: z.string().nullable(),
   cancelReason: z.string().nullable(),
   createdAt: z.string(),
+  /** Machine and towed implement of the plan, names joined by the backend (S6:193, AN-62). */
+  machineId: z.string().nullable(),
+  machineName: z.string().nullable(),
+  implementId: z.string().nullable(),
+  implementName: z.string().nullable(),
+  /** Motor-hours written at completion, hours × 1000 (S12:264). */
+  machineHoursMilli: z.number().int().nullable(),
+  /** Fuel issues linked to the line (`YN-№`, S12:252); FIFO value in qepik, null when masked (AN-67). */
+  fuel: z.array(
+    z.object({
+      docNo: z.string(),
+      tankName: z.string(),
+      litresMilli: z.number().int(),
+      value: z.number().int().nullable(),
+    }),
+  ),
 });
 
 /** POST /v1/work-entries/preview (AN-52): the figures the prototype drawer shows live, computed by the backend. */
@@ -149,6 +186,24 @@ export const planPreviewSchema = z.object({
   shares: z.array(z.number().int()).nullable(),
   /** Per daily worker line, in request order: headcount × rate (P:5205, AN-58). */
   lineTotals: z.array(z.number().int()).nullable(),
+  /**
+   * Pending lines of the farm already using a picked machine or implement (R-58 warning, never a block; AN-65): per
+   * unit the first 3 lines and how many more (P:13978-13981).
+   */
+  machineBusy: z.array(
+    z.object({
+      unitId: z.string(),
+      entries: z.array(
+        z.object({
+          id: z.string(),
+          docNo: z.string(),
+          taskTypeName: z.string(),
+          businessDate: z.string(),
+        }),
+      ),
+      more: z.number().int(),
+    }),
+  ),
 });
 
 /** Label dose norm unit of a preparation (backend `dose_unit`, PLAN-materials M-b). */
@@ -262,6 +317,10 @@ export const completePreviewSchema = z.object({
       rows: z.array(doseRowSchema),
     })
     .nullable(),
+  /** Tank balance and whether the litres asked for are more than it holds (AN-66); null without a fuel line. */
+  fuel: z
+    .object({ tankId: z.string(), balanceMilli: z.number().int(), short: z.boolean() })
+    .nullable(),
 });
 
 // ---- Forms: input shape only. Wages, shares, norms and totals are the backend's. ----
@@ -278,6 +337,9 @@ export const planFormSchema = z.object({
   /** Task type id -> piece rate as typed (manat) and unit. */
   pieceRates: z.record(z.string(), z.object({ rate: z.string(), unit: pieceUnitSchema })),
   date: z.string().min(1, { error: VALIDATION_KEYS.required }),
+  /** One machine and implement per plan, sent on every line (F-39); '' = none. */
+  machineId: z.string(),
+  implementId: z.string(),
   responsibleId: z.string().min(1, { error: VALIDATION_KEYS.required }),
   workers: z.array(
     z
@@ -404,6 +466,24 @@ export const completeFormSchema = z.object({
   assignedById: z.string(),
   paidById: z.string(),
   note: z.string(),
+  /** Motor-hours and fuel litres as typed (optional); '' tank = the first tank. The 24 h cap is the backend's. */
+  machineHours: z
+    .string()
+    .trim()
+    .refine((value) => value === '' || isDecimal(value), {
+      error: VALIDATION_KEYS.nonNegativeNumber,
+    }),
+  fuelLitres: z
+    .string()
+    .trim()
+    // Typed litres must come to at least 1 ml, the API's unit (× 1000): «0» is refused, not dropped.
+    .refine(
+      (value) =>
+        value === '' ||
+        (isDecimal(value) && Math.round(Number(value.replace(',', '.')) * 1000) > 0),
+      { error: VALIDATION_KEYS.positiveNumber },
+    ),
+  fuelTankId: z.string(),
 });
 
 export const cancelFormSchema = z.object({

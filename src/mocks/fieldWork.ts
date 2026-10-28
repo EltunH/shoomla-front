@@ -1,4 +1,5 @@
 import type { Employee, TaskType, WorkEntry, WorkerCategory } from '@/features/field-work';
+import { MACHINES } from './machinery';
 
 // Field-work catalogues, journal seed and the backend's computations (wage split, norm median), reproduced for the
 // mock only. App code never does this: it renders the API figures (FIELD_WORK_SPEC section 7).
@@ -110,7 +111,12 @@ type EntrySeed = {
   wageStatus?: WorkEntry['wageStatus'];
   /** «İşə görə» line: qepik per unit and unit (AN-53). */
   piece?: { rate: number; unit: 'WORK' | 'TREE' };
+  /** Machine and implement ids of the plan, motor-hours once completed (FIELD_WORK_SPEC 11.6). */
+  machine?: { machineId: string; implementId?: string; hoursMilli?: number };
 };
+
+const machineName = (id: string | undefined) =>
+  MACHINES.find((item) => item.id === id)?.name ?? null;
 
 function entry(seed: EntrySeed): WorkEntry {
   const farmId = seed.farmId ?? 'f1';
@@ -174,6 +180,13 @@ function entry(seed: EntrySeed): WorkEntry {
     paidById: seed.wageStatus === 'PAID' ? 'emp-f1-1' : null,
     cancelReason: seed.cancelReason ?? null,
     createdAt: `${seed.date}T07:00:00.000Z`,
+    machineId: seed.machine?.machineId ?? null,
+    machineName: machineName(seed.machine?.machineId),
+    implementId: seed.machine?.implementId ?? null,
+    implementName: machineName(seed.machine?.implementId),
+    machineHoursMilli: seed.machine?.hoursMilli ?? null,
+    // Filled at read from the fuel issues (handlers `served`).
+    fuel: [],
   };
 }
 
@@ -225,6 +238,8 @@ export function seedWorkEntries(): WorkEntry[] {
         { varietyId: 'var-f1-fuji', quantityGram: 1_000_000 },
       ],
       wageStatus: 'PAID',
+      // Detail «TEXNİKA» rows: 6,5 h (P:4832) and fuel YN-001 20 L (machinery.ts).
+      machine: { machineId: 'mc-f1-mtz82', hoursMilli: 6_500 },
     }),
     entry({
       id: 'we-3',
@@ -266,6 +281,8 @@ export function seedWorkEntries(): WorkEntry[] {
       crew: [['hemyeli', 2]],
       planText: '10 cərgə',
       status: 'PENDING',
+      // A second pending line on the MTZ-82: the busy warning lists both (AN-65).
+      machine: { machineId: 'mc-f1-mtz82' },
     }),
     entry({
       id: 'we-7',
@@ -289,6 +306,7 @@ export function seedWorkEntries(): WorkEntry[] {
       crew: [['aletli', 2]],
       planText: 'Topaz, bütün kvartal',
       status: 'PENDING',
+      machine: { machineId: 'mc-f1-mtz82', implementId: 'mc-f1-sprayer' },
     }),
     entry({
       id: 'we-10',
@@ -313,6 +331,8 @@ export function seedWorkEntries(): WorkEntry[] {
       crew: [['goyler', 5]],
       planText: '5 cərgə',
       status: 'PENDING',
+      // f2 has a tractor but no fuel tank: the complete modal shows the no-tank note.
+      machine: { machineId: 'mc-f2-mtz892' },
     }),
   ];
 }

@@ -85,3 +85,36 @@ test('owner completes a piece-paid pruning line', async ({ page }) => {
   await expect(row.getByText('tamamlandı')).toBeVisible();
   await expect(row.getByText(/420/)).toBeVisible();
 });
+
+// 15e-1: a line on the MTZ-82 completes with motor-hours and fuel; the tank balance check is the backend's (AN-66).
+test('owner completes a tractor line with motor-hours and fuel', async ({ page }) => {
+  await page.goto('/field-work');
+  await page.getByLabel('E-poçt').fill('sahib@shoomla.az');
+  await page.getByLabel('Parol').fill('demo1234');
+  await page.getByRole('button', { name: 'Daxil ol' }).click();
+
+  const row = page.locator('tr', { hasText: 'Sİ-011' });
+  await row.getByRole('button', { name: 'Tamamla' }).click();
+  const dialog = page.getByRole('dialog', { name: 'İşi tamamla — axşam faktı' });
+  await dialog.getByLabel('Axşam: faktiki kəmiyyət').fill('10');
+  await dialog.getByLabel('Motor-saat — Belarus MTZ-82').fill('6,5');
+  const litres = dialog.getByLabel('Yanacaq — bu işdə neçə litr işlənib');
+  await litres.fill('600');
+  await expect(dialog.getByText(/^Çəndə bu qədər yanacaq yoxdur/)).toBeVisible();
+  await litres.fill('20');
+  await expect(dialog.getByText(/^Çəndə bu qədər yanacaq yoxdur/)).toBeHidden();
+  await expect(
+    dialog.getByText(/^Əsas çən · qalıq 500 L — Verilmə iş qeydinə \(Sİ-011\)/),
+  ).toBeVisible();
+  await dialog.getByRole('button', { name: 'Veriləcək — işçi borcu' }).click();
+  await dialog
+    .getByLabel('Tapşırıq verən', { exact: false })
+    .selectOption({ label: 'Elşən Quliyev' });
+  await dialog.getByRole('button', { name: 'İşi tamamla' }).click();
+  await expect(row.getByText('tamamlandı')).toBeVisible();
+
+  await row.getByRole('button', { name: 'Sİ-011 — ətraflı bax' }).click();
+  const detail = page.getByRole('dialog', { name: /Sİ-011/ });
+  await expect(detail.getByText('Belarus MTZ-82 — bu işdə 6,50 m/saat')).toBeVisible();
+  await expect(detail.getByText(/^20 L · YN-002 · FIFO 22\s₼$/)).toBeVisible();
+});

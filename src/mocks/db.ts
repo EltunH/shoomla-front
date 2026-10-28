@@ -4,6 +4,7 @@ import { seedParcels, seedParties, seedTenures, STAMP, type ParcelSeed } from '.
 import { parcelFigures } from './land';
 import { seedAttendanceDays } from './attendance';
 import { seedWorkEntries } from './fieldWork';
+import { seedFuelIssues } from './machinery';
 import { seedStockBatches } from './materials';
 import { seedLosses, seedPlantings, seedSeasons } from './plantings';
 
@@ -36,6 +37,10 @@ export const db = {
   taskPieceRates: new Map<string, { rate: number; unit: 'WORK' | 'TREE' }>(),
   /** Last `Sİ-` number issued (the seed uses Sİ-001..015). */
   docSequence: 15,
+  /** Fuel issues `YN-` (W5b); balances are purchases − issues (machinery.ts). */
+  fuelIssues: seedFuelIssues(),
+  /** Last `YN-` number issued (the seed uses YN-001). */
+  fuelSequence: 1,
   /** Issued access tokens -> user id. */
   tokens: new Map<string, string>(),
   /** Idempotency: POST clientUuid -> created record id. */
@@ -55,6 +60,8 @@ export function resetMockDb() {
   db.stockBatches = seedStockBatches();
   db.taskPieceRates.clear();
   db.docSequence = 15;
+  db.fuelIssues = seedFuelIssues();
+  db.fuelSequence = 1;
   db.tokens.clear();
   db.createdByClient.clear();
 }

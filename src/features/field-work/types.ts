@@ -10,6 +10,8 @@ import type {
   doseRowSchema,
   doseUnitSchema,
   employeeSchema,
+  fuelTankOptionSchema,
+  machineOptionSchema,
   planFormSchema,
   planPreviewSchema,
   stockBatchSchema,
@@ -36,6 +38,8 @@ export type DoseUnit = z.infer<typeof doseUnitSchema>;
 export type AttendanceDay = z.infer<typeof attendanceDaySchema>;
 export type AttendanceReport = z.infer<typeof attendanceReportSchema>;
 export type AttendanceFormValues = z.infer<typeof attendanceFormSchema>;
+export type MachineOption = z.infer<typeof machineOptionSchema>;
+export type FuelTankOption = z.infer<typeof fuelTankOptionSchema>;
 
 /** PUT /v1/attendance-days/{day} (PF F-t); `updatedAt` is the optimistic lock of a correction. */
 export type AttendanceRequest = {
@@ -72,6 +76,9 @@ export type PlanRequest = {
     rowRanges: { fromRow: number; toRow: number }[] | null;
     planText: string;
     fertigation: boolean;
+    /** The plan's machine / implement, the same on every line (F-39, S6:193). */
+    machineId?: string;
+    implementId?: string;
   }[];
 };
 
@@ -102,10 +109,14 @@ export type CompleteRequest = {
   assignedById?: string;
   paidById?: string;
   note?: string;
+  /** Only on a line with a machine: hours × 1000, at most 24 000 (S12:264). */
+  machineHoursMilli?: number;
+  /** Auto fuel issue `YN-` on the plan day, linked to the line and parcel (S12:278-280). */
+  fuel?: { tankId: string; litresMilli: number };
 };
 
-/** POST /v1/work-entries/{id}/complete-preview (AN-57, AN-61); `tankCount` only feeds the per-tank hint. */
+/** POST /v1/work-entries/{id}/complete-preview (AN-57, AN-61, AN-66); `tankCount` only feeds the per-tank hint. */
 export type CompletePreviewRequest = Pick<
   CompleteRequest,
-  'farmId' | 'actualMilli' | 'harvest' | 'materials' | 'solutionMilli' | 'piece'
+  'farmId' | 'actualMilli' | 'harvest' | 'materials' | 'solutionMilli' | 'piece' | 'fuel'
 > & { tankCount?: number };

@@ -135,7 +135,14 @@ prototype page crashes it (`removeChild` error).
        (detail footer P:4548-4549 has only Bağla / Tamamla) - owner 2026-10-28: keep it like the prototype, not built. `/code-review` high: 8 findings, 6 fixed
        (ha rounding, overlapping ranges, rule moved to the preview, stale snapshot, AN-54 shape, helper reuse); 2 kept
        (generic server message - the 422 carries no count; ROWS-scope test - no seed line names rows).
-     - NEXT 15e: machinery / driver / motor-hours / fuel; irrigation lake + hours.
+     - 15e spec done (FIELD_WORK_SPEC 11, AN-62..AN-70, Q25-Q31 defaults). 15e-1 done 2026-10-28: drawer Texnika /
+       Aqreqat with busy (plan preview, independent of the brigade) and no-tractor banners; complete motor-hours (422
+       `3.12.5-hours`) and fuel (tank options, preview `fuel.short` blocks submit, 409 R-47, no-tank note, tank error
+       state); detail «TEXNİKA»; 423 R-52 toasts; cancel fuel text P:14638. Mock `src/mocks/machinery.ts`; seeds Sİ-014
+       (MTZ-82 + Çiləyici), Sİ-011 (MTZ-82, busy pair), Sİ-007 (6,5 h, YN-001 20 L), Sİ-013 (f2, no tank). Built by a
+       subagent from the wiki + spec; `/code-review` high 10 findings, 8 fixed, 2 kept (required inferred fields =
+       repo convention, AN-62; TEXNİKA rows on pending lines = prototype). Verify: 88 tests, i18n 919, build; e2e 8.
+     - NEXT 15e-2: driver select + driver pay (AN-63, AN-64), then 15e-3 irrigation.
    - Earlier NEXT (now phase 15): field work iteration 2 (FIELD_WORK_SPEC 8.2) - attendance tab and material lines first, or the next module
      (owner choice).
    - Open owner questions with defaults: Q21 (Aqronom / Mühasib hidden), Q20 (phone season table).
