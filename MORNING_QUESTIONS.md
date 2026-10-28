@@ -305,3 +305,52 @@ Ids are stable; code comments cite Q1 and Q3.
   the mock rejects a piece plan from the Operator with `3.6.4-rate`.
 - Alternative: the Operator picks «İşə görə» and the backend uses the rate remembered for the task (no rate shown).
 - Files: `src/features/field-work/components/PlanDrawer.tsx`, `src/mocks/handlers/fieldWork.ts` (`planViolation`).
+
+### Q25 - Field work 15e: build driver pay now against the mock? - OPEN (default applied)
+
+- Why it matters: the backend moved R-39 driver pay to a later, unplanned wave (OQ2:169), but the prototype shows and writes it.
+- Default chosen: yes, behind AN-63 / AN-64 (owner rule 2026-10-27: prototype features against a mocked endpoint).
+- Alternative: wait for the backend wave and hide the driver pay boxes.
+- Source: `docs/design/FIELD_WORK_SPEC.md` 11.8.
+
+### Q26 - Field work 15e: water volume in m³? - OPEN (default applied)
+
+- Why it matters: the complete modal dropped m³ (P:4827, owner N5) but the journal and the detail edit still show / ask m³.
+- Default chosen: hours only everywhere: «Su: {göl} · {h} saat», no m³ input.
+- Alternative: keep the m³ tail in the journal for lakes with a pump.
+- Source: `docs/design/FIELD_WORK_SPEC.md` 11.8.
+
+### Q27 - Field work 15e: may the Operator see driver rates? - OPEN (default applied)
+
+- Why it matters: the prototype shows the rate in the driver select and the pay box; OQ2:66 hides employee rates from the Operator.
+- Default chosen: show pay mode and amount, hide the rate.
+- Alternative: show the rate too.
+- Source: `docs/design/FIELD_WORK_SPEC.md` 11.8.
+
+### Q28 - Field work 15e: machine busy check scope? - OPEN (default applied)
+
+- Why it matters: the prototype checks pending entries of every farm and every date (P:13979).
+- Default chosen: same farm (machines are farm-bound, S12:174), any date.
+- Alternative: every farm like the prototype.
+- Source: `docs/design/FIELD_WORK_SPEC.md` 11.8.
+
+### Q29 - Field work 15e: fuel over the tank balance? - OPEN (default applied)
+
+- Why it matters: the prototype greys the button but still saves a negative issue (P:15047-15060, prototype bug).
+- Default chosen: block submit from the preview; the backend refuses anyway (409 R-47).
+- Alternative: -
+- Source: `docs/design/FIELD_WORK_SPEC.md` 11.8.
+
+### Q30 - Field work 15e: who may write / correct the water fact from the detail? - OPEN (default applied)
+
+- Why it matters: prototype `_canWriteView` (P:15133).
+- Default chosen: field-work writers S M O; a correction needs a reason of at least 3 characters.
+- Alternative: Sahib / Menecer only.
+- Source: `docs/design/FIELD_WORK_SPEC.md` 11.8.
+
+### Q31 - Field work 15e: motor-hours above 24 on one line? - OPEN (default applied)
+
+- Why it matters: the backend caps at 24 000 milli (S12:264), the prototype has no limit.
+- Default chosen: keep the backend cap; show its 422 under the field.
+- Alternative: -
+- Source: `docs/design/FIELD_WORK_SPEC.md` 11.8.

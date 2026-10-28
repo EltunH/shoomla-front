@@ -335,3 +335,249 @@ machinery / motor hours / fuel, irrigation lake / hours, «Davam et», harvest w
 - Phone layout of the journal (S6:145 says card list ≤480px) - not found in the prototype markup.
 - Exact list / detail response field names (AN-0); `GET /v1/work-entries` page size.
 - Whether future-dated completion is allowed (PF F-h vs S6:104).
+
+## 11. Iteration 2 - 15e machinery, fuel, irrigation
+
+Status: derived 2026-10-28, read-only analysis. Numbered 11 because 9 and 10 above are taken. Extra citation keys:
+
+| Key       | File                                                                                                   |
+| --------- | ------------------------------------------------------------------------------------------------------ |
+| `S12:<n>` | `...\uploads\agri\texniki-hesabat\03-modullar\3.12-machinery.md` (W5 spec 3.12.10, updated 2026-10-07) |
+| `S3:<n>`  | `...\texniki-hesabat\03-modullar\3.03-land.md` (lakes)                                                 |
+| `PL:<n>`  | `...\uploads\agri\code-sessions\PLAN-land.md` (lakes as built on `main`)                               |
+| `PM:<n>`  | `...\code-sessions\PLAN-mvp2.md` (W5 plan, owner answers, golden data)                                 |
+| `OQ2:<n>` | `...\code-sessions\OWNER-QERARLAR-2.md`                                                                |
+| `BH:<n>`  | `C:\Users\user\Desktop\Layihə analizi və hesabat\wiki\Backend Handoff.md`                              |
+| `WM:<n>`  | `...\wiki\concepts\Water Management.md` (Göllər v1, 02.10)                                             |
+
+Backend state in one line: machinery (W5a) and fuel (W5b) are coded on branches `w5a-machinery` / `w5b-fuel`, review
+pending, not on `main` (S6:192-193, S12:414, S12:419); R-52 on `r52-period-lock` (S6:185); driver pay R-39 is a
+separate, unplanned wave (OQ2:169, PM:475-479, S12:391); lakes are on `main` (S3:142) but the water fact of a work
+entry is not in any backend spec (F-34). Everything below marked **missing** goes to the AN list in 11.5.
+
+### 11.1 UI per block (measured from markup)
+
+**Plan drawer «Texnika / Aqreqat / Sürücü» (P:5133-5152).** Placed after the Bağ / Tarix grid and before «Məsul
+şəxs» (P:5153). Whole block only when the farm has at least one self-propelled machine (`opMachHas`, P:13968).
+
+| Element           | Markup (P:)                                                                                                                                                                                         | States                                                                                                       |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Row               | `.agri-2col` grid: 1 column `gap:14px`, ≥960px 2 columns `gap:16px 20px` (P:49, P:56); `align-items:stretch` (5134)                                                                                 | -                                                                                                            |
+| Texnika select    | label 12px/600 `#334155` mb 6px «Texnika (özügedən)» + hint `#94a3b8`/500 «— motor-saat Tamamlamada»; select `border:1px solid #e2e8f0;border-radius:9px;padding:10px 12px;font-size:13.5px` (5135) | options «— texnika istifadə olunmur» + «{ad} ({növ})» per self-propelled machine of the farm (13966)         |
+| Aqreqat select    | same style; «Aqreqat» + «— traktora qoşulan alət» (5137)                                                                                                                                            | only when the farm has an implement (`opAqrHas`, 13969); options «— aqreqat yoxdur» + «{ad} ({növ})» (13967) |
+| Busy banner       | `background:#fffbeb;border:1px solid #fde68a;border-radius:9px;padding:9px 12px`, `alert-triangle` 14px `#b45309`, text 11.5px/600 `#92400e` line-height 1.5 (5140-5142)                            | when the picked machine or implement is on a pending entry (13978-13981)                                     |
+| No-tractor banner | same amber, `align-items:center`; «Aqreqat seçilib — onu çəkən traktoru (özügedən) da seçin.» (5143-5145)                                                                                           | implement picked, machine empty (13976)                                                                      |
+| Sürücü select     | wrapper `margin-top:11px`; «Sürücü» + «— texnikanı idarə edən; təhkim olunan avto-gəlir, dəyişilə bilər»; same select style (5146-5148)                                                             | only when a machine is picked (`opDriverShow`, 13974); options in 11.2                                       |
+
+Busy text (13981): «{texnika adları} bitməmiş işdədir: {Sİ-№} · {iş} · {tarix}; … və daha {N}. Saxlamaq olar —
+motor-saat hər işin Tamamlamasında ayrıca yazılır.» (first 3 entries, then «və daha N»).
+
+**Complete modal - irrigation (P:4822-4830).** Box `margin-top:13px;border:1px solid #bae6fd;background:#f8fdff;
+border-radius:11px;padding:12px 13px;flex-direction:column;gap:11px`. Title 13px/700 `#0369a1`, `waves` 15px, «Su — bu
+suvarmada nə qədər verildi». «Göl» select and «Neçə saat *» input (text, `inputmode=decimal`, placeholder «məs. 4»,
+suffix «saat» 13px `#475569`): both `min-height:44px;padding:0 12px;border-radius:9px;font-size:13.5px`. Warning 12px
+`#92400e`, `background:#fffbeb;border-radius:8px;padding:8px 10px`: «Neçə saat suvarıldığını yazın — məcburidir.»
+(P:4828, text P:14978). Markup comment P:4827: «N5 (19.10): Həcm (m³) bölməsi ÇIXDI — ölçü vahidi saatdır».
+
+**Complete modal - machine block (P:4831-4856)**, only when the entry has a machine (`confirmMachOn`, P:16647):
+
+| Element         | Markup (P:)                                                                                                                                                                                                                                                                                                                 | Shown when                                                          |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Motor-saat      | `margin-top:13px`; label «Motor-saat — {texnika}» + hint «bu işdə neçə saat işlədi (istəyə bağlı)»; input `padding:10px 12px;13.5px`, placeholder «məs. 6.5»; note 10.5px `#94a3b8` mt 3px «Texnika kartındakı sayğac bu saatla artır.» (4832)                                                                              | always in the block                                                 |
+| Driver pay      | `margin-top:9px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:9px;padding:9px 12px`, `truck` 14px `#2563eb`, 11.5px `#1e40af` lh 1.5: «**Sürücü haqqı: {X ₼}** — {sürücü} · {tarif}. İşçiyə borc (veriləcək) yazılır, dövr sonu ödəniş qrafiki ilə verilir.» (4833-4835)                                        | driver pay > 0 (P:15001)                                            |
+| Driver day done | `margin-top:9px;11.5px;#475569;background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:9px 12px`: «{sürücü} — bu günün günəmuzdu başqa işdə artıq yazılıb; ikinci dəfə yazılmır.» (4836-4838)                                                                                                                 | daily driver already charged that day (P:15000)                     |
+| Yanacaq         | `margin-top:11px`; label «Yanacaq — bu işdə neçə litr işlənib» + «(istəyə bağlı)»; row `display:flex;gap:8px`: litre input (placeholder «məs. 20», flex 1) + tank select `padding:10px 11px` (4839-4847)                                                                                                                    | farm has ≥1 tank (P:16649); tank select only with >1 tank (P:16650) |
+| Balance line    | 11px `#64748b` mt 4px, tabular: «{çən} · qalıq {N} L — {kvartal mətni}» (4848, P:16651-16652)                                                                                                                                                                                                                               | with the fuel field                                                 |
+| Over-balance    | `background:#fef2f2;border:1px solid #fecaca;border-radius:9px;padding:8px 11px;margin-top:6px`, `alert-circle` 13px `#dc2626`, 11.5px/600 `#b91c1c`: «Çəndə bu qədər yanacaq yoxdur — mənfi qalıq yazılmır. Litri azaldın və ya əvvəl alış qeyd edin.» (4849-4851)                                                         | litres > tank balance (P:14989)                                     |
+| No tank         | `margin-top:11px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:9px 12px`, `fuel` 14px `#64748b`, 11.5px `#475569`: «Yanacaq (L) sahəsi yoxdur, çünki bu bağda yanacaq çəni qeydə alınmayıb. Texnika → Yanacaq → «+ Çən yarat» — sonra hər texnikalı işdə litr yazılır və mayaya düşür.» (4854-4856) | farm has no tank (P:16649)                                          |
+
+Kvartal text (P:16652): «Verilmə iş qeydinə ({Sİ-№}) və kvartala avto-bağlanır — maya bu kvartala düşür.»; the
+no-parcel variant «Verilmə iş qeydinə avto-bağlanır; kvartal tapılmadı — maya ümumi bağ xərci kimi bölünəcək.» cannot
+occur on the backend (one `Sİ-` line per parcel, S6:195; the issue takes the line's parcel, S12:280) - cut. Driver rate text (P:16653): «{r} ₼/motor-saat» or «{r}
+₼/gün (günəmuzd)». Order inside the modal: wage step → irrigation → machine block → PHI gate (P:4815-4858).
+
+**Detail modal (P:4496-4522).**
+
+- Water block (P:4496-4511): `margin-top:12px;border-radius:10px;padding:10px 12px;flex-direction:column;gap:10px`,
+  background `#f0f9ff` (water present) or `#fffbeb` (missing); `waves` 15px and text 13px/600 in `#0369a1` / `#92400e`
+  (P:16860). Text = journal water string (below) or «Su yazılmayıb — göl qalığı və kvartalın su miqdarı bu işi
+  saymır» (P:15122). Button `min-height:40px;border:1px solid #bae6fd;background:#fff;border-radius:9px;padding:0 12px;
+12px/700 #0369a1`: «Su faktını yaz» (missing) / «Su faktını düzəlt» (present) / «İmtina» (open) (P:16860). Open form:
+  lake select (no «suvarır» suffix, P:15140), hours input placeholder «neçə saat» + «saat», then (lake with pump) green
+  calc line 13px/600 `#15803d` on `#f0fdf4` or (no pump) m³ input placeholder «sayğacdan, m³» (P:4502-4505); when
+  correcting, 12px `#92400e` «Yazılmış su faktını dəyişirsiniz — gölün qalığı və itki hesabı geriyə doğru dəyişəcək.
+  Səbəb məcburidir, audit jurnalına düşür.» + input placeholder «səbəb, məs. saat səhv yazılıb» (P:4506); «Yadda
+  saxla» `min-height:44px;border-radius:9px;padding:0 16px;13px/700`, `#0369a1` or disabled `#cbd5e1` (P:15142).
+  Toast «Su faktı yazıldı» (P:15144+).
+- Machine block (P:4512-4522): `margin-top:12px;background:#f8fafc;border:1px solid #f1f5f9;border-radius:10px;
+padding:10px 12px`; header `tractor` 14px `#16a34a` + «TEXNİKA» 11px/700 `#94a3b8` `letter-spacing:.03em` mb 6px;
+  key/value rows `padding:4px 0;justify-content:space-between`, key 11.5px/600 `#64748b`, value 12.5px/600 `#0f172a`
+  right-aligned. Rows (P:15180-15188): «Texnika» = «{ad} — bu işdə {h} m/saat» or «{ad} — saat yazılmayıb»;
+  «Yanacaq» = «{L} L · {YN-№} · FIFO {₼}» or «yazılmayıb»; «Sürücü» = «{ad}» + for an hourly driver with hours « · {h}
+  m-saat × {r} ₼ = {X} (işçi borcu)». The implement is not shown in the detail.
+
+**Journal fact column (P:1363, P:10887-10888).** Under the fact text: 11px/600 tabular, `margin-top:2px`, colour
+`#0369a1` with water, `#b45309` «Su yazılmayıb» for a completed / partial irrigation without water. String (P:7739):
+«Su: {göl adı | göl yoxdur} · {h} saat · {N m³ | həcm yoxdur}». The journal shows no machine.
+
+### 11.2 Prototype logic in plain words
+
+Plan drawer (P:13951-13990, P:14037):
+
+1. Machine options = the farm's machines with kind ≠ `aqreqat`; implement options = kind `aqreqat` (P:13962-13967).
+2. Picking a machine sets the driver to the machine card's driver (empty if none) and removes that person from the
+   monthly-staff names of the worker lines, lowering their count (P:13955-13956; «ikiqat sayılma qadağası», S6:179).
+   Picking a driver by hand does the same (P:13958-13959).
+3. Driver options: farm staff with `isDriver`, not deactivated; label adds « · saatlıq {hourRate} ₼/m-saat», « ·
+   günəmuzd {dayRate} ₼/gün» or « · aylıq maaşlı» (P:13971-13972). Empty option «— sürücü seçilməyib».
+4. Busy (R-58, warning, never a block - BH:185): any `gözləyir` entry, in any farm and on any date, whose machine or
+   implement is one of the picked ones (P:13978-13979).
+5. Farm change clears only `machineId` (P:13952) - the implement and driver stay stale; build: clear all three.
+6. Save: implement without machine → toast «Aqreqat seçilib — onu çəkən traktoru da seçin (özügedən texnika).»
+   (P:13990); locked period → «Dövr bağlıdır ({bağ}): {tarix} və əvvəli kilidlidir. Yalnız Sahib Maliyyədəki kilid
+   çipindən aça bilər.» (P:7649). One machine / implement / driver per plan, written on every parcel line; driver kept
+   only when a machine is set (P:14037).
+
+Complete modal (P:14966-15065):
+
+1. Irrigation block when the task group is `su` (Suvarma, fertigation) and the entry is not an observation (P:14750,
+   P:7738). Lakes = non-archived lakes of the entry's farm; default = a lake that serves the parcel, else the first
+   lake, else «Göl yoxdur (su çəni / kanal)» (`__none`); a serving lake's label gets « — bu kvartalı suvarır»
+   (P:14969-14973). Hours are **required**: grey submit (P:16855) and toast «Fertiqasiya/suvarma — neçə saat
+   suvarıldığını yazın (məcburi).» (P:15037). Written as `water {lakeId | null, kvId, hours, m3, m3Mode, pump}`
+   (P:14979, P:15060); with a pump the prototype still stores m³ = hours × pump silently although the m³ UI is gone.
+2. Motor-hours optional, decimal; stored only when > 0 (P:14981, P:15060). No upper limit in the prototype.
+3. Driver pay: hourly driver with rate > 0 and hours > 0 → hours × hourRate; daily driver with rate > 0 → dayRate once
+   per driver per day (a second entry the same day shows «day done» and charges 0); monthly → nothing (P:14994-15001).
+   Written as a separate unpaid «Əmək» expense (party = driver, own MS-№, parcel lines split by varieties) even when
+   the crew has no wage (P:15014-15022).
+4. Fuel optional; only when the entry has a machine and the farm has tanks; default tank = first; minus signs are
+   stripped (P:14984-14991). Over balance greys the button (P:16855 `cFuelOk`) but `confirmFinalize` does not check it
+   and would write a negative issue (P:15047-15060) - prototype bug; build a real block. The issue is written on the
+   plan day, linked to the entry and parcel, driver = **the machine card's** driver, not the entry's (P:15059-15060;
+   same as backend S12:280).
+5. Audit text adds « · su: …», « · texnika: {ad} {h} m/saat», « · yanacaq: {L} L ({YN-№} — {çən})» (P:15064-15065).
+6. Locked period → toast «Bu işin tarixi ({tarix}) bağlı dövrdədir — tamamlamaq üçün Sahib kilidi açmalıdır
+   (sərf/yığım o dövrün mayasını dəyişər).» (P:15049).
+
+Detail water edit (P:15121-15146): only for a completed / partial irrigation entry, a role with write access and an open
+period (`dwCan`, P:15133). Save needs hours > 0 (or m³ > 0) and, when replacing an existing fact, a reason ≥ 3
+(P:15142). Cancel of a pending entry with linked fuel is refused: «Bu işə yanacaq verilib ({YN-№} · {L} L) — ləğv
+olunmur. İşi tamamlayın (görülməyibsə fakt 0 yazılır), yanacaq sərfi qeyddə qalır.» (P:14638).
+
+### 11.3 Backend contract per item
+
+| #    | Item                              | State                    | Contract (names from the spec; response names **(inferred)** until openapi)                                                                                                                                                                                                                               | Ref                                   |
+| ---- | --------------------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| B-1  | Machine / implement options       | branch `w5a`             | `GET /v1/machines/options?farmId` → id · name · class `SELF_PROPELLED · IMPLEMENT` · type · `driverId`, live only, no money; Operator allowed (`MACHINE_LIST`)                                                                                                                                            | S12:228, S12:233, S12:419             |
+| B-2  | Machine types                     | branch `w5a`             | `GET /v1/machine-types?farmId&class?`; 13 system keys `TRACTOR … OTHER_IMPLEMENT`                                                                                                                                                                                                                         | S12:168, S12:240                      |
+| B-3  | Plan machine / implement          | branch `w5a`             | `entries[].machineId?`, `implementId?`; 422 `3.12.5-implement` (implement alone), 422 `3.10.5-fk` (other farm, deleted, wrong class)                                                                                                                                                                      | S6:193, S12:263, S12:304              |
+| B-4  | Driver on the entry               | **missing**              | `work_entries` gets only `machine_id`, `implement_id`, `machine_hours_milli`; driver lives on the card (`driver_id`)                                                                                                                                                                                      | S12:185, S12:196                      |
+| B-5  | Driver list with pay mode / rates | **missing**              | R-39 fields `isDriver`, `payMode`, `hourRate` (+ `dayRate`, Task 8) not in 3.10 employees; separate wave                                                                                                                                                                                                  | BH:139, BH:181, OQ2:169               |
+| B-6  | Busy warning (R-58)               | **missing**              | -                                                                                                                                                                                                                                                                                                         | BH:185                                |
+| B-7  | Motor-hours                       | branch `w5a`             | complete `machineHoursMilli?` 0…24 000 (≤ 24 h per line), only on a line with a machine, else 422 `3.12.5-hours`; response `machineHoursMilli`                                                                                                                                                            | S12:264, S12:305                      |
+| B-8  | Fuel at completion                | branch `w5b`             | complete `fuel? {tankId, litresMilli}` → auto `ISSUE/MACHINE` YN- (plan day, parcel, card driver); 409 `STOCK_INSUFFICIENT` `rule R-47` `details.requestedMilli, availableMilli`; 422 `3.12.5-hours` `field: fuel` (no machine); 422 `3.0.9-3` `field: fuel` (plan day in the future); `fuel: null` → 422 | S6:192, S12:278, S12:280, S12:310-315 |
+| B-9  | Tank options with balance         | branch `w5b`             | `GET /v1/fuel-tanks/options?farmId` → id · name · balance L; Operator allowed (`FUEL_TANK_LIST`)                                                                                                                                                                                                          | S12:228, S12:243                      |
+| B-10 | Fuel on the entry                 | branch `w5b`             | response and `GET /v1/work-entries/{id}` `fuel[]`: YN-№, tank, day, litres, `viaWorkEntry` - **no value**                                                                                                                                                                                                 | S6:192, S12:252                       |
+| B-11 | Driver pay at completion          | **missing**              | R-39 auto unpaid labour debt; not in W5                                                                                                                                                                                                                                                                   | BH:307, OQ2:169                       |
+| B-12 | Cancel with linked fuel           | branch `w5b`             | 422 `3.6.5-fuel` `details.fuelDocNos`; mapped in `CancelDialog.tsx:40`, but the repo text (`az.json:739`) says «geri qaytarın», which the backend forbids (issues are not voided; complete the line, S12:279) - fix to P:14638                                                                            | S6:192, S12:279                       |
+| B-13 | Period lock                       | branch `r52-period-lock` | 423 `LOCKED` `rule: R-52` on plan, complete (incl. fuel) - nothing written, line stays `PENDING`; cancel of `PENDING` exempt                                                                                                                                                                              | S6:185, S12:288                       |
+| B-14 | Lakes                             | `main`                   | `GET /v1/lakes` (name, capacity, source, status `PLANNED · UNDER_CONSTRUCTION · ACTIVE`, active); readers S Mh M B - **Operator and Aqronom none**; parcel `lakeId` = the serving lake                                                                                                                    | S3:49, PL:34, PL:40, PL:42            |
+| B-15 | Water fact of irrigation          | **missing**              | not in 3.06 / 3.03; prototype data `fwList[].water` (WM:13)                                                                                                                                                                                                                                               | F-34, WM:13                           |
+| B-16 | Irrigation task group             | mocked (AN-49)           | repo `taskGroupSchema` `IRRIGATION` (`src/features/field-work/schemas.ts:16`)                                                                                                                                                                                                                             | AN-49                                 |
+
+Diff rows (continuing section 5):
+
+| #    | Item                               | Prototype                                                   | Backend                                 | Status                                                |
+| ---- | ---------------------------------- | ----------------------------------------------------------- | --------------------------------------- | ----------------------------------------------------- |
+| F-39 | Machine per plan vs per line       | one per plan, copied to lines (P:14037)                     | `entries[].machineId` per line (S6:193) | ok - UI per plan, send on every line                  |
+| F-40 | Driver on the entry                | `driver` per entry (P:14037)                                | card `driver_id` only (S12:196)         | API_NEED (AN-63)                                      |
+| F-41 | Fuel issue driver                  | card driver (P:15060)                                       | card driver (S12:280)                   | ok                                                    |
+| F-42 | Motor-hours limit                  | none                                                        | ≤ 24 000 milli (S12:264)                | follow backend - map 422 to the field                 |
+| F-43 | Fuel over balance                  | grey button, still submits (P:15047-15060)                  | 409 R-47, nothing written (S12:278)     | follow backend; block submit from the preview (AN-66) |
+| F-44 | Water volume m³                    | UI removed (P:4827), still stored / shown (P:14975, P:7739) | no water model                          | cut - Q2                                              |
+| F-45 | «BAXIM VAXTIDIR» amber in complete | not in the complete markup (only P:10951, P:14519)          | spec text S12:104                       | not built - do not add                                |
+| F-46 | Operator reads lakes               | Operator writes irrigation (WM:25)                          | `/v1/lakes` no Operator (PL:42)         | API_NEED (AN-69)                                      |
+
+### 11.4 Figures the prototype computes - must come from the backend
+
+| #   | Figure                                                                                      | Prototype                  | Proposed source                                                                                                                   |
+| --- | ------------------------------------------------------------------------------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| C8  | Machine busy list (pending entries using the picked units)                                  | P:13978-13981              | plan preview (AN-52) `machineBusy[{unitId, entries[{id, docNo, taskTypeName, businessDate}], more}]` - AN-65                      |
+| C9  | Driver pay amount (hours × hourRate, or dayRate once a day)                                 | P:14994-15001              | complete preview `driverPay{mode: HOURLY · DAILY · MONTHLY, rate, amount, dayAlreadyCharged}` (money null when masked) - AN-64    |
+| C10 | Tank balance                                                                                | P:14988                    | `GET /v1/fuel-tanks/options` balance (B-9); echoed in the preview `fuel{tankId, balanceMilli}` - AN-66                            |
+| C11 | Fuel over balance decision                                                                  | P:14989                    | complete preview `fuel.short` (same idea as `stockShort`, AN-61); 409 stays the final guard - AN-66                               |
+| C12 | Fuel FIFO cost in the detail                                                                | P:15182-15184              | entry `fuel[].value` (qəpik, null for Operator) - AN-67                                                                           |
+| C13 | Driver pay in the detail                                                                    | P:15186-15188              | entry `driverPay{mode, rate, hoursMilli, amount, financeDocNo}` - AN-64                                                           |
+| C14 | Drum × tanks solution suggestion «Baraban {L} L × {n} çən = {X} L — işçi məhlula yazılsın?» | P:14926-14933, P:4754-4756 | complete preview `dose.solutionSuggestionMilli` (drum from the implement, else the machine, `sprayer_tank_milli` S12:187) - AN-70 |
+| C15 | Water m³ = hours × pump                                                                     | P:14975                    | not built (cut, Q2)                                                                                                               |
+
+Not a figure (frontend may do it): default lake = the lake whose id is the parcel's `lakeId` (join, PL:34); default
+tank = first option; «Neçə saat» required check (input rule, P:14978); removing the driver from `staffIds`.
+
+### 11.5 Proposed API needs (do not edit `API_NEEDS.md` from here)
+
+| ID    | Need                                                                                                                                                                                                                                                                                                                                 | Why                                                                                        | Prototype ref                                   |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ | ----------------------------------------------- |
+| AN-62 | Merge W5a / W5b to `main` and publish names: `/v1/machines/options`, `/v1/fuel-tanks/options` item fields; plan `entries[].machineId/implementId`; complete `machineHoursMilli`, `fuel{tankId, litresMilli}`; entry `machineId, machineName, implementId, implementName, machineHoursMilli, fuel[]`                                  | built only on branches with review pending; the frontend works against the mock until then | P:5133-5148, P:4831-4853                        |
+| AN-63 | Driver on the work entry: plan `driverId?` (default the card's `driverId`, overridable, must not be in `staffIds`), entry `driverId, driverName`; driver list = employees `isDriver` with `payMode` `DAILY · HOURLY · MONTHLY`, `hourRate`, `dayRate` (masked per Q3)                                                                | prototype picks and overrides the driver per entry; W5 stores the driver only on the card  | P:5146-5148, P:13955-13972, P:14037             |
+| AN-64 | Driver pay (R-39 + daily Task 8) at completion: auto unpaid «Əmək» debt to the driver (hourly hours × rate; daily once per driver per day), own doc №; complete preview `driverPay` (C9); entry `driverPay` (C13)                                                                                                                    | prototype shows and writes it; owner moved R-39 to a separate wave                         | P:4833-4838, P:14994-15022, P:15186-15188       |
+| AN-65 | Busy warning (R-58) in the plan preview: `machineBusy[]` for the picked machine / implement (pending entries, same farm)                                                                                                                                                                                                             | amber before save; the frontend may not scan the journal                                   | P:5140-5142, P:13978-13981                      |
+| AN-66 | Fuel in the complete preview: request `fuel{tankId, litresMilli}`, answer `fuel{tankId, balanceMilli, short}`                                                                                                                                                                                                                        | live over-balance block before submit                                                      | P:4848-4851, P:14984-14990                      |
+| AN-67 | Fuel value on the entry detail: `fuel[].value` (FIFO qəpik), null for Operator                                                                                                                                                                                                                                                       | detail shows «FIFO {₼}»; W5b answers without value                                         | P:15182-15184                                   |
+| AN-68 | Water fact of irrigation work: complete `water{lakeId \| null, hoursMilli > 0}` required for the IRRIGATION group (incl. fertigation); entry and journal row `water{lakeId, lakeName, hoursMilli}`; `PUT /v1/work-entries/{id}/water {lakeId, hoursMilli, reason?}` for COMPLETED / PARTIAL (reason ≥ 3 when replacing, audit, R-52) | complete, journal line and detail «Su faktını yaz / düzəlt»; no backend model at all       | P:4822-4830, P:1363, P:4496-4511, P:15133-15146 |
+| AN-69 | Lake options readable by Operator for the field-work forms (live, non-archived, farm-scoped; `PARCEL_LIST`-style subject)                                                                                                                                                                                                            | Operator completes irrigation; `/v1/lakes` excludes Operator                               | P:14969-14973; WM:25; PL:42                     |
+| AN-70 | Complete preview `dose.solutionSuggestionMilli` from the sprayer drum × tank count                                                                                                                                                                                                                                                   | the «Yaz» suggestion is a product of two numbers                                           | P:4754-4756, P:14926-14933                      |
+
+### 11.6 Mock data (MSW, backend shape)
+
+The prototype has **no seed** for any of these: machines, staff, tanks and lakes are user records read from storage
+(P:8336) and written by forms (P:11021, P:11176, P:16338, P:16388); demo lakes were removed on 02.10 (WM:8). Values
+below are the prototype's form placeholders and the backend golden data; names marked _(mock)_ are not from any source.
+
+- Machine types (B-2): the 13 system keys with prototype labels (P:10985) - Traktor, Kombayn, Yük maşını, Su nasosu,
+  Digər / Kotan, Diskli mala, Kultivator, Çiləyici, Səpici, Frez, Qoşqu, Digər.
+- Machines f1: «Belarus MTZ-82» Traktor (P:3637), price 45 000 ₼ (P:3642), base 3 200 h (P:3646), next service 3 450 h
+  (P:3647), driver = Elnur Məmmədov; implement «Çiləyici» _(mock name)_ type Çiləyici, drum 2 000 L (P:3650). f2: one
+  tractor _(mock name)_ from golden M1 - base 1 250 h, price 5 000 000 q, life 10, year 2024, norm 15 L/h (PM:374),
+  monthly driver. The busy case needs a second pending f1 entry on the MTZ-82.
+- Drivers (registry form P:16165-16174): f1 «Elnur Məmmədov» (P:16165) HOURLY 8 ₼/motor-saat (P:16172); f1 second
+  driver _(mock)_ DAILY 40 ₼/gün (P:16173; default mode for a driver, P:16170); f2 driver _(mock)_ MONTHLY 800 ₼
+  (P:16174).
+- Tanks: f1 «Əsas çən» (default name P:11161, P:3699), capacity 2 000 L (P:3701), one purchase 500 L × 1,10 ₼
+  (P:3719-3720) → balance 500 L; f1 second tank _(mock)_ for the multi-tank select; f2 none (no-tank state). For FIFO
+  values use golden P1 1 000 L × 115 q and P2 800 L × 118 q (PM:380-381).
+- Lakes: f1 «Göl №1» (form placeholder «məs. Göl №1», P:3533), set as `lakeId` of f1k1 and f1k2 (today `null`,
+  `src/mocks/fixtures.ts:190`); f1 second lake _(mock)_ serving nothing; f2 none (only «Göl yoxdur»). The lake mock
+  returns `[]` today (`src/mocks/handlers/land.ts:226-230`).
+- Entries (f1): PENDING Dərmanlama with MTZ-82 + Çiləyici + Elnur (complete: hours, fuel, driver pay, drum hint);
+  PENDING Suvarma on f1k1 (irrigation block); COMPLETED Suvarma with water «Göl №1 · 4 saat» (P:4826 placeholder);
+  COMPLETED Suvarma without water («Su yazılmayıb»); COMPLETED with machine 6,5 h (P:4832) and fuel 20 L (P:4843) as
+  YN-001 (detail rows); one PENDING with a linked fuel issue (cancel 422 `3.6.5-fuel`).
+- Mock maths (backend rules, mock only): balance = purchases − issues; issue > balance → 409 R-47; hours > 24 000 →
+  422 `3.12.5-hours`; driver pay per AN-64; busy per AN-65.
+
+### 11.7 Recommended build split
+
+| Sub-phase | Scope                                                                                                                                                                                                                                      | Verify                                                                                                                                                                 |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 15e-1     | Machinery (backend exists on branches): drawer Texnika / Aqreqat + both banners, motor-hours, fuel (balance line, over block from AN-66, no-tank note), detail «TEXNİKA» rows without driver pay, 423 R-52 mapping, cancel text fix (B-12) | tests: options per farm, implement-alone banner + 422, busy banner from preview, 409 / 422 fuel mapped to the field, submit blocked on `short`; e2e complete with fuel |
+| 15e-2     | Driver + driver pay (all missing in the backend: AN-63, AN-64): driver select with default and override, staff removal, pay box / day-done box, detail driver row                                                                          | tests: default driver from card, removal from `staffIds`, hourly / daily / day-done answers rendered as returned                                                       |
+| 15e-3     | Irrigation (AN-68, AN-69): complete water block with default lake and required hours, journal water line, detail «Su faktını yaz / düzəlt» with reason; lake mock seed                                                                     | tests: hours required, lake default from `lakeId`, «Su yazılmayıb» row, correction needs reason                                                                        |
+
+Reason for three, not two: driver pay writes money and depends on a backend wave that is not even planned (OQ2:169);
+keeping it out of 15e-1 lets the machinery work, which matches branch code, ship first. Cut: the m³ volume (F-44, Q2),
+the no-parcel fuel text (11.1), the «BAXIM VAXTIDIR» amber (F-45), tank management itself (Texnika module, not field
+work), drivers in the attendance tab (P:1251 - attendance work, AN-60).
+
+### 11.8 Open questions for the owner (recommended default first)
+
+| #      | Question                                                                                                                                                | Recommended default                                                                                                      |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| 15e-Q1 | Build driver pay now against the mock although the backend moved R-39 to a later wave (OQ2:169)?                                                        | Yes, behind AN-63 / AN-64 (owner rule 2026-10-27: prototype features against a mocked endpoint)                          |
+| 15e-Q2 | Water volume: the complete modal dropped m³ (P:4827) but the journal still shows « · {N} m³ / · həcm yoxdur» and the detail edit still asks m³ (P:4505) | Hours only everywhere: line «Su: {göl} · {h} saat», no m³ input (follows the owner's N5 note)                            |
+| 15e-Q3 | Operator: show driver rates in the select label and the pay box?                                                                                        | Show pay mode and the amount, hide the rate (OQ2:66: Operator sees `wageTotal`, not employee `salary` / category `rate`) |
+| 15e-Q4 | Busy check scope: prototype checks pending entries of every farm and every date (P:13979)                                                               | Same farm (machines are farm-bound, S12:174), any date                                                                   |
+| 15e-Q5 | Fuel over balance: prototype greys the button but still saves (P:15047-15060)                                                                           | Block submit; the backend refuses anyway (409 R-47)                                                                      |
+| 15e-Q6 | Who may write / correct the water fact from the detail?                                                                                                 | Field-work writers S M O (prototype `_canWriteView`, P:15133); correction needs a reason ≥ 3                             |
+| 15e-Q7 | Motor-hours above 24 h on one line (backend cap, prototype none)                                                                                        | Keep the backend cap; show its 422 under the field                                                                       |
