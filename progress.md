@@ -104,8 +104,15 @@ prototype page crashes it (`removeChild` error).
        `/attendance-days` and `/work-entries/attendance` (AN-60), 4 tests + e2e; `/code-review` high 12 of 12 fixed
        (lock version kept from load, crew count error shown, pending days beyond the window via `status=PENDING`, month
        of the clicked row, loading / error states, Enter in search, local-day helper `addDaysIso`).
-     - NEXT 15b: complete F2 material lines (batches, FIFO default, stock 409) + dose check (extend AN-57 preview);
-       prototype P:4702-4769 already read.
+     - 15b done 2026-10-28: material lines by batch (seeded first batch = FIFO, «+ Sərf əlavə et», per-line and
+       sum-over-stock errors from the preview `stockShort`, 409 `STOCK_INSUFFICIENT` keeps the modal open), dose
+       check (solution L, tank count, rows per `check`, deviation reason R-36, fertigation note), detail «MATERİAL
+       SƏRFİ», mock `src/mocks/materials.ts` (batches, FIFO, R-36), seed Sİ-014 spray (pending). Complete modal is
+       now `wide` (prototype 880px; was 430px). AN-61; VISUAL_DIFF rows. `/code-review` high: 8 findings, 6 fixed
+       (stale preview no longer blocks submit, filled-line counts, dose gate visible, observation in mock, AN-61),
+       2 kept (seedling filter and required inferred fields follow the repo convention; AN-61 asks the backend).
+       Pre-existing: `Field` passes `controlSize` to the native fact `<input>` in CompleteDialog (React warning).
+     - NEXT 15c: «İşə görə» piece pay in plan and complete (AN-53).
    - Earlier NEXT (now phase 15): field work iteration 2 (FIELD_WORK_SPEC 8.2) - attendance tab and material lines first, or the next module
      (owner choice).
    - Open owner questions with defaults: Q21 (Aqronom / Mühasib hidden), Q20 (phone season table).

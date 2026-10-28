@@ -40,3 +40,7 @@
 - Prototype has no AZ/EN dictionary (only nav labels); all EN copy is written by Claude and needs review.
 - MSW 3: `server.listen({ onUnhandledFrame })` replaces `onUnhandledRequest`.
 - TanStack Query 5.105: `queryClient.fetchQuery` is deprecated -> `queryClient.query`.
+- Field work 15b (2026-10-28): the complete modal reads `GET /v1/materials/batches` (backend M-k, built) and sends
+  `materials[{materialId, batchId, quantityMilli}]` with the batch always named (specific identification; FIFO is
+  only the default pick). Stock sums and every dose figure come from the complete preview (AN-61); submit gates
+  trust a preview only when it answers the current input (debounce / kept data).
