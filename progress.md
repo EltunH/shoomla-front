@@ -155,8 +155,8 @@ prototype page crashes it (`removeChild` error).
        `waterLine`), `GET /v1/lakes/options`, `PUT /v1/work-entries/{id}/water` (AN-68, AN-69); mock lakes «Göl №1»
        (f1k1, f1k2) and «Göl №2»; seeds Sİ-016 (pending), Sİ-017 (4 saat), Sİ-018 (no water); journal total 14 -> 17.
        `/code-review` high: 10 findings, 10 fixed. Verify: 99 tests, i18n 957, build; e2e field work + attendance 12.
-     - NEXT: 15f PHI / harvest window / agronomy / late-season gates. Check: the sticky actions column covers the end
-       of the journal fact column at 1280 (seen in 15e-3 screenshots; maybe older).
+     - NEXT: 15f PHI / harvest window / agronomy / late-season gates. The sticky actions column over the fact column at
+       1280 is the prototype's own layout (table `min-width:1200px`, actions `sticky right:0`, P:1325-1385) - parity, no fix.
    - Earlier NEXT (now phase 15): field work iteration 2 (FIELD_WORK_SPEC 8.2) - attendance tab and material lines first, or the next module
      (owner choice).
    - Open owner questions with defaults: Q21 (Aqronom / Mühasib hidden), Q20 (phone season table).
