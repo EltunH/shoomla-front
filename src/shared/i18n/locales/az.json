@@ -892,7 +892,8 @@
         "archived": "Seçilmiş kvartal, iş növü və ya kateqoriya artıq aktiv deyil — siyahını yeniləyin.",
         "emptyBrigade": "Briqada boşdur — ən azı bir işçi əlavə edin.",
         "pieceRate": "İşə görə ödənişdə hər iş növü üçün qiymət (₼/vahid) yazılmalıdır.",
-        "pieceObservation": "Müşahidə işi işə görə ödənilə bilməz — kəmiyyəti yoxdur. Günəmuzd seçin."
+        "pieceObservation": "Müşahidə işi işə görə ödənilə bilməz — kəmiyyəti yoxdur. Günəmuzd seçin.",
+        "pieceMonthly": "İşə görə ödəniş yalnız günəmuzd işçilər üçündür — aylıq maaşlı sətirləri silin və ya Günəmuzd seçin."
       },
       "workersHintPiece": "— haqq görülən işə görə (fakt × qiymət)",
       "pieceOwnerOnly": "İşə görə qiyməti Sahib / Menecer yazır",

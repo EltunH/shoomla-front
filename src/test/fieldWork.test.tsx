@@ -169,6 +169,8 @@ test('piece pay: the plan keeps a rate per task, completion pays trees × rate f
     'tt-f1-mow',
   );
   expect(within(drawer).getByText(t('fieldWork.plan.pieceBad'))).toBeInTheDocument();
+  // Monthly staff cannot be paid by the piece (owner rule 2026-10-28).
+  expect(within(drawer).getByRole('button', { name: t('fieldWork.monthlyPaid') })).toBeDisabled();
   const name = 'Ot biçini';
   await user.type(
     within(drawer).getByRole('textbox', { name: t('fieldWork.plan.pieceRate', { task: name }) }),

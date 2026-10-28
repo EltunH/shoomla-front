@@ -312,14 +312,8 @@ export function CompleteDialog({
   };
   const startEach = () => {
     form.setValue('pieceMode', 'EACH');
-    // Named staff of the line first, else one empty row (P:16834).
-    if (pieceRows.fields.length === 0) {
-      pieceRows.replace(
-        entry.staffIds.length
-          ? entry.staffIds.map((id) => ({ name: lookups.personName(id), quantity: '' }))
-          : [{ name: '', quantity: '' }],
-      );
-    }
+    // One empty row: a piece line has day workers only, no named staff to prefill (owner rule 2026-10-28).
+    if (pieceRows.fields.length === 0) pieceRows.replace([{ name: '', quantity: '' }]);
   };
   // Filled lines per batch: the backend sums only these (an empty line is not sent).
   const linesOf = (batchId: string) =>

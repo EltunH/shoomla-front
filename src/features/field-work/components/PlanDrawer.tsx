@@ -52,6 +52,7 @@ const RULE_ERRORS: Record<string, ParseKeys> = {
   '3.10.5-fk': 'fieldWork.plan.errors.archived',
   'piece-rate': 'fieldWork.plan.errors.pieceRate',
   'piece-observation': 'fieldWork.plan.errors.pieceObservation',
+  'piece-monthly': 'fieldWork.plan.errors.pieceMonthly',
 };
 
 // Small controls inside the worker / parcel cards (P:5164-5262): 8px radius, 12.5-13px text.
@@ -254,6 +255,8 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
       isBad: isObservation || !(isDecimal(piece.rate) && toScaled(piece.rate, QEPIK_PER_MANAT) > 0),
     };
   });
+  // Piece pay is for day workers only: monthly staff draw their salary (owner rule 2026-10-28).
+  const hasMonthly = values.workers.some((worker) => worker.kind === 'MONTHLY');
   const isPieceBad = isPiece && (pieceTasks.length === 0 || pieceTasks.some((task) => task.isBad));
   const setPieceRate = (id: string, patch: Partial<PieceRate>) =>
     form.setValue(
@@ -267,6 +270,10 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
 
   const submit = form.handleSubmit((formValues) => {
     setFormError(null);
+    if (isPiece && hasMonthly) {
+      setFormError(t('fieldWork.plan.errors.pieceMonthly'));
+      return;
+    }
     // Every task needs a rate, an observation cannot be paid by the piece (P:13988).
     if (isPieceBad) {
       setFormError(
@@ -487,6 +494,11 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
                 {pieceTasks.some((task) => task.piece.unit === 'TREE') && (
                   <p className="text-[11px] text-brand-700">{t('fieldWork.plan.pieceTreeNote')}</p>
                 )}
+                {hasMonthly && (
+                  <p className="text-[11.5px] font-semibold text-danger-strong">
+                    {t('fieldWork.plan.errors.pieceMonthly')}
+                  </p>
+                )}
                 {isPieceBad && (
                   <p className="text-[11.5px] font-semibold text-danger-strong">
                     {t('fieldWork.plan.pieceBad')}
@@ -620,8 +632,10 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
                         <button
                           type="button"
                           aria-pressed={isMonthly}
+                          disabled={isPiece && !isMonthly}
+                          title={isPiece ? t('fieldWork.plan.errors.pieceMonthly') : undefined}
                           onClick={() => setWorker(index, { kind: 'MONTHLY' })}
-                          className={segmentButton(isMonthly)}
+                          className={cn(segmentButton(isMonthly), 'disabled:opacity-50')}
                         >
                           {t('fieldWork.monthlyPaid')}
                         </button>

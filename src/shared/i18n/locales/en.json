@@ -892,7 +892,8 @@
         "archived": "The chosen parcel, task or category is no longer active — refresh the list.",
         "emptyBrigade": "The brigade is empty — add at least one worker.",
         "pieceRate": "Piece pay needs a rate (₼/unit) for every task.",
-        "pieceObservation": "Observation work cannot be paid by the piece — it has no quantity. Choose day wage."
+        "pieceObservation": "Observation work cannot be paid by the piece — it has no quantity. Choose day wage.",
+        "pieceMonthly": "Piece pay is for day workers only — remove the monthly staff lines or choose day wage."
       },
       "workersHintPiece": "— pay by the work done (actual × rate)",
       "pieceOwnerOnly": "The piece rate is set by the Owner / Manager",

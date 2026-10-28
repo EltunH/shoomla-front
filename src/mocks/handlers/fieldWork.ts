@@ -195,6 +195,12 @@ function planViolation(body: z.infer<typeof planBody>, role: Role | undefined) {
   ) {
     return apiError(422, 'VALIDATION', 'Operator cannot set a rate', { rule: '3.6.4-rate' });
   }
+  // Piece pay is for day workers only (owner rule 2026-10-28).
+  if (body.payMode === 'PIECE' && body.staffIds.length) {
+    return apiError(422, 'VALIDATION', 'Monthly staff cannot be paid by the piece', {
+      rule: 'piece-monthly',
+    });
+  }
   const heads = body.workers.reduce((sum, line) => sum + line.headcount, 0) + body.staffIds.length;
   if (heads === 0) {
     return apiError(422, 'VALIDATION', 'The brigade is empty', { details: { field: 'workers' } });
