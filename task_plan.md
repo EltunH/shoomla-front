@@ -204,3 +204,14 @@ sub-phase, each with green `npm run verify`, `/code-review` high on multi-file c
 - 15e: machinery / driver / motor-hours / fuel; irrigation lake + hours.
 - 15f: PHI / harvest-window / agronomy / late-season gates.
 - 15g: docs (API_NEEDS, VISUAL_DIFF, wiki), final review.
+
+## Phase W - Frontend wiki as the single entry point (owner 2026-10-28)
+
+Status: in_progress
+
+Owner: a new session that reads only the frontend wiki must understand everything (decisions, rules, conventions,
+modules) and write fitting code. Schema updated (wiki `CLAUDE.md` «Goal»). Six parallel writers, disjoint pages:
+A working rules + decisions + questions, B code conventions + components, C design system + parity, D Registry / Land /
+Auth modules, E Plantings / Field Work modules + API Needs, F domain (glossary, roles, rules, product map).
+
+- Verify: every page in `index.md`, no orphans, no dead wikilinks (script), spot-check claims against sources.
