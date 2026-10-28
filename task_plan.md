@@ -207,7 +207,7 @@ sub-phase, each with green `npm run verify`, `/code-review` high on multi-file c
 
 ## Phase W - Frontend wiki as the single entry point (owner 2026-10-28)
 
-Status: in_progress
+Status: complete (50 pages, ~6900 lines; link check clean; backlog of code issues in wiki log 2026-10-28)
 
 Owner: a new session that reads only the frontend wiki must understand everything (decisions, rules, conventions,
 modules) and write fitting code. Schema updated (wiki `CLAUDE.md` «Goal»). Six parallel writers, disjoint pages:

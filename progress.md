@@ -53,6 +53,11 @@
 
 ## RESUME HERE (next session)
 
+The frontend wiki is the full entry point (owner 2026-10-28): `C:\Users\user\Documents\Obsidian\Shoomla Front Obsidian\`
+
+- start at its «Start Here», then index «Resume here». Code issues found while writing it (backlog, not fixed): wiki
+  `log.md` entry «Wiki rebuilt as the single entry point».
+
 Owner rule (2026-10-27): the UI must look exactly like the rendered prototype. Do not design from text specs.
 How: serve the export read-only, `python -I -m http.server 8090 --bind 127.0.0.1 --directory
 "C:/Users/user/Desktop/Layihə analizi və hesabat"`, open `http://127.0.0.1:8090/agri%20FMS.dc.html` in Playwright
