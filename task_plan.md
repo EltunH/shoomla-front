@@ -199,8 +199,8 @@ sub-phase, each with green `npm run verify`, `/code-review` high on multi-file c
   complete modal widened to the prototype 880px. Verify: test + e2e (stock sum block, +25 % dose, reason, flag).
 - 15c (done 2026-10-28): «İşə görə» piece pay in plan and complete (AN-53): rate per task with unit (rows or trees),
   rows -> trees, crew / per-worker split, pay from the complete preview; journal «İşə görə» / paid amount. Q24.
-- 15d (done 2026-10-28): «tam ölçü» fill + rows block (AN-54). «Plan qədər» skipped (legacy only); «Davam et» waits
-  for the owner (logic in the prototype, no rendered button).
+- 15d (done 2026-10-28): «tam ölçü» fill + rows block (AN-54). «Plan qədər» skipped (legacy only); «Davam et» not built
+  (owner 2026-10-28: like the prototype, which renders no button).
 - 15e: machinery / driver / motor-hours / fuel; irrigation lake + hours.
 - 15f: PHI / harvest-window / agronomy / late-season gates.
 - 15g: docs (API_NEEDS, VISUAL_DIFF, wiki), final review.

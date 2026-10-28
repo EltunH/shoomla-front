@@ -127,7 +127,7 @@ prototype page crashes it (`removeChild` error).
        Measured at 1280 / 390 (12.5px/700, #bbf7d0 / #f0fdf4 / #15803d, radius 9, min-h 44; wraps under the input on a
        phone). «Plan qədər» skipped: the prototype shows it only for legacy lines with a plan quantity (A3, P:14689),
        the contract has none. «Davam et» not built: the prototype has the logic (P:15204-15210) but renders no button
-       (detail footer P:4548-4549 has only Bağla / Tamamla) - owner question. `/code-review` high: 8 findings, 6 fixed
+       (detail footer P:4548-4549 has only Bağla / Tamamla) - owner 2026-10-28: keep it like the prototype, not built. `/code-review` high: 8 findings, 6 fixed
        (ha rounding, overlapping ranges, rule moved to the preview, stale snapshot, AN-54 shape, helper reuse); 2 kept
        (generic server message - the 422 carries no count; ROWS-scope test - no seed line names rows).
      - NEXT 15e: machinery / driver / motor-hours / fuel; irrigation lake + hours.
