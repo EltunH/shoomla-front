@@ -1,7 +1,7 @@
 import { FileInput, FileOutput, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
-import { moduleAccess, useCurrentUser } from '@/features/auth';
+import { useCurrentUser } from '@/features/auth';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { Button, Callout, Card, ComingSoon, PageHeader, SearchInput } from '@/shared/ui';
@@ -32,7 +32,8 @@ export function PartiesView({ type }: { type: PartyType }) {
   // "All orchards" is view-only: parties belong to one orchard (REGISTRY_SPEC.md 2.6).
   const canWrite = roleCanWrite && farmId !== null;
   const canDelete = roleCanDelete && farmId !== null;
-  const isViewOnlyRole = moduleAccess(role, 'registry') === 'view' || !roleCanWrite;
+  // The banner follows the parties RBAC, not the nav matrix: the Accountant writes parties (G-17).
+  const isViewOnlyRole = !roleCanWrite;
   const total = query.data?.pages[0]?.meta.total;
 
   const handleSearch = (value: string) => {

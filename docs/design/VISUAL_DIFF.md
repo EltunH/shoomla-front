@@ -54,13 +54,11 @@ and the same text for screen readers. Each turns live when its backend arrives.
 | Archive     | «Səbəb» field                                      | L-24, AN-17    |
 | Plantings   | KPI row (Əkili sahə, Ağac, Bu sezon yığım)         | AN-29, AN-30   |
 | Plantings   | list status chip and yield cells                   | AN-30, AN-44   |
-| Plantings   | «İdarə et ›» seasons panel                         | iteration 2    |
 | Plantings   | «Cərgə xəritəsi» tab                               | AN-19          |
 | Plantings   | «Sil» on a planting                                | AN-39, Q18     |
 | Plantings   | drawer «Yeni əkin» mode, loss «köçürmə»            | AN-32, AN-36   |
 | Field work  | header İmport / İxrac                              | S6:186, S6:197 |
-| Field work  | «Davamiyyət tabeli» tab                            | iteration 2    |
-| Field work  | plan drawer «İşə görə» pay mode                    | AN-53          |
+| Field work  | «Davamiyyət tabeli» tab, Baxış only                | backend read   |
 
 ## Remaining differences and why
 

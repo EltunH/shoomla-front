@@ -42,7 +42,7 @@ function applyServerError(
   return true;
 }
 
-/** Create/edit form (prototype catAdd modal, REGISTRY_SPEC.md 2.7); full-screen sheet on phones. */
+/** Create/edit form (prototype catAdd modal, REGISTRY_SPEC.md 2.7); a centred card on every width (Modal). */
 export function PartyFormDialog({
   open,
   onOpenChange,

@@ -77,6 +77,16 @@ test('a viewer sees the list without write buttons', async () => {
   expect(screen.queryByRole('switch')).not.toBeInTheDocument();
 });
 
+test('the accountant writes parties without the read-only banner (G-17)', async () => {
+  signInAs('muhasib@shoomla.az');
+  renderApp(customersPath);
+  await findTable();
+  expect(screen.queryByText(t('common.readOnlyRole'))).not.toBeInTheDocument();
+  expect(
+    screen.getByRole('button', { name: t('registry.form.newTitle.CUSTOMER') }),
+  ).toBeInTheDocument();
+});
+
 test('a name used by another party type in the same orchard is a duplicate too (owner rule Q9)', async () => {
   signInAs('sahib@shoomla.az');
   const { user } = renderApp(ROUTES.registryTab('suppliers'));
