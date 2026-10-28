@@ -65,6 +65,28 @@ export function toRowRanges(value: string): { fromRow: number; toRow: number }[]
   return [{ fromRow, toRow: match[2] ? Number(match[2]) : fromRow }];
 }
 
+/**
+ * «1-2 4-6, 8-12» -> row ranges (prototype P:14785: comma, space or semicolon between, spaces around «-»); the first
+ * token that is not a row or a range comes back as `bad`; '' -> null.
+ */
+export function parseRowList(
+  value: string,
+): { ranges: { fromRow: number; toRow: number }[] } | { bad: string } | null {
+  const parts = value
+    .replace(/\s*[-–]\s*/g, '-')
+    .split(/[\s,;]+/)
+    .filter(Boolean);
+  if (parts.length === 0) return null;
+  const ranges: { fromRow: number; toRow: number }[] = [];
+  for (const part of parts) {
+    const match = /^(\d+)(?:-(\d+))?$/.exec(part);
+    if (!match) return { bad: part };
+    const [from, to] = [Number(match[1]), Number(match[2] ?? match[1])];
+    ranges.push({ fromRow: Math.min(from, to), toRow: Math.max(from, to) });
+  }
+  return { ranges };
+}
+
 /** Status pill tone (prototype statusBadge P:8229: tamamlandı green, ləğv red, the rest «gözləmə» orange). */
 export const STATUS_TONE: Record<WorkStatus, 'success' | 'danger' | 'pending'> = {
   PENDING: 'pending',

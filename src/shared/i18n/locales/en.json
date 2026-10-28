@@ -890,8 +890,22 @@
         "rate": "Only the Owner or a Manager can change the rate.",
         "attendance": "Today's attendance is not recorded or the head count exceeds it — record attendance first.",
         "archived": "The chosen parcel, task or category is no longer active — refresh the list.",
-        "emptyBrigade": "The brigade is empty — add at least one worker."
-      }
+        "emptyBrigade": "The brigade is empty — add at least one worker.",
+        "pieceRate": "Piece pay needs a rate (₼/unit) for every task.",
+        "pieceObservation": "Observation work cannot be paid by the piece — it has no quantity. Choose day wage."
+      },
+      "workersHintPiece": "— pay by the work done (actual × rate)",
+      "pieceOwnerOnly": "The piece rate is set by the Owner / Manager",
+      "pieceRate": "{{task}} — rate",
+      "pieceRatePlaceholder": "rate",
+      "pieceUnit": "{{task}} — pay unit",
+      "perUnit": "₼ / {{unit}}",
+      "pieceTreeNote": "the work is recorded in rows — the tree count comes from the parcel rows automatically",
+      "pieceBad": "Enter a rate for every task. Observation work is not paid by the piece.",
+      "pieceNote": "The rate is remembered for the task. Pay at completion: work done × rate.",
+      "paidByPiece": "paid by the piece",
+      "pieceFooter": "Pay (actual × rate) · {{count}} people",
+      "atCompletion": "At completion"
     },
     "attendance": {
       "todayTitle": "Daily attendance — «who came today»",
@@ -993,6 +1007,40 @@
       "G_PER_100L": "g/100L",
       "L_PER_HA": "L/ha",
       "KG_PER_HA": "kg/ha"
+    },
+    "piece": {
+      "title": "PIECE PAY",
+      "rate": "{{rate}} ₼ / {{unit}}",
+      "rateTitle": "The rate was set when the work started (morning plan)",
+      "tree": "tree",
+      "rows": "Rows",
+      "rowsPlaceholder": "e.g. 1-25 — makes the tree count exact",
+      "convBad": "Rows: {{why}} — write 1-2, 4-6 or 1-2 4-6. Estimate for now: {{fact}} rows × average {{avg}} ≈ {{trees}} trees",
+      "unclear": "«{{token}}» not understood",
+      "outside": "the parcel has {{rows}} rows",
+      "convExact": "{{trees}} trees in {{rows}} rows (exact)",
+      "convRowsDiffer": " — {{rows}} rows entered, actual {{fact}} rows — check",
+      "convEstimate": "{{fact}} rows × average {{avg}} trees ≈ {{trees}} trees (estimate — enter the row numbers for an exact count)",
+      "trees": "Trees to pay:",
+      "manual": "changed by hand — computed {{trees}} trees",
+      "reset": "Back to computed",
+      "crew": "Whole brigade",
+      "each": "Each worker separately",
+      "crewLine": "Actual {{quantity}} × {{rate}} ₼ = {{amount}}",
+      "crewLineTrees": "{{quantity}} × {{rate}} ₼ = {{amount}}",
+      "perHead": " · {{count}} people → {{amount}} each",
+      "workerName": "worker name",
+      "quantity": "Quantity",
+      "removeWorker": "Remove row",
+      "addWorker": "+ add worker",
+      "eachSum": "Total {{quantity}} → {{amount}}",
+      "mismatch": "The workers' total ({{sum}}) differs from the actual ({{fact}}) — check.",
+      "zeroPay": "Work was done but the pay is 0 ₼ — enter the quantity to pay (if nothing was done, enter 0 as the actual).",
+      "rowsInvalid": "«Each worker separately»: every row needs a name and a quantity.",
+      "wageTitle": "PAY (PIECE)",
+      "byPiece": "By the piece",
+      "splitEach": "split between {{count}} workers",
+      "rateShort": "{{rate}} ₼/{{unit}}"
     }
   }
 }

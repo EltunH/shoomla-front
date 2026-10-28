@@ -62,6 +62,9 @@ export type PlanRequest = {
   responsibleId: string;
   workers: { categoryId: string; headcount: number; gender: 'MALE' | 'FEMALE'; rate?: number }[];
   staffIds: string[];
+  payMode?: 'DAILY' | 'PIECE';
+  /** Piece pay: one rate per task type of the lines (qepik per unit, AN-53). */
+  pieceRates?: { taskTypeId: string; rate: number; unit: 'WORK' | 'TREE' }[];
   entries: {
     parcelId: string;
     taskTypeId: string;
@@ -83,6 +86,13 @@ export type CompleteRequest = {
   /** `batchId` given = that batch (specific identification), else FIFO (PF F-i). */
   materials?: { materialId: string; batchId?: string; quantityMilli: number }[];
   noMaterialReason?: string;
+  /** Piece pay split (AN-53): whole brigade or per worker; rows / trees refine a tree-paid line. */
+  piece?: {
+    mode: 'CREW' | 'EACH';
+    rows?: { name: string; quantityMilli: number }[];
+    rowRanges?: { fromRow: number; toRow: number }[];
+    treesOverride?: number;
+  };
   solutionMilli?: number;
   doseReason?: string;
   belowNormReason?: string;
@@ -97,5 +107,5 @@ export type CompleteRequest = {
 /** POST /v1/work-entries/{id}/complete-preview (AN-57, AN-61); `tankCount` only feeds the per-tank hint. */
 export type CompletePreviewRequest = Pick<
   CompleteRequest,
-  'farmId' | 'actualMilli' | 'harvest' | 'materials' | 'solutionMilli'
+  'farmId' | 'actualMilli' | 'harvest' | 'materials' | 'solutionMilli' | 'piece'
 > & { tankCount?: number };

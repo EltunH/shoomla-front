@@ -8,6 +8,10 @@ import { VALIDATION_KEYS } from '@/shared/i18n';
 export const workStatusSchema = z.enum(['PENDING', 'COMPLETED', 'PARTIAL', 'CANCELLED']);
 export const genderSchema = z.enum(['MALE', 'FEMALE']);
 export const wageStatusSchema = z.enum(['PAID', 'PAYABLE']);
+/** «Günəmuzd» day wage or «İşə görə» piece pay: one mode per plan, never mixed (prototype N4, AN-53). */
+export const payModeSchema = z.enum(['DAILY', 'PIECE']);
+/** Piece pay unit: the task's own unit, or trees for a task measured in rows (P:13802, AN-53). */
+export const pieceUnitSchema = z.enum(['WORK', 'TREE']);
 /** Prototype work groups «Adi işlər · Suvarma · Dərman-gübrə» (P:10853); not in the backend (AN-49). */
 export const taskGroupSchema = z.enum(['GENERAL', 'IRRIGATION', 'SPRAY_FERT']);
 
@@ -20,6 +24,9 @@ export const taskTypeSchema = z.object({
   needsMaterial: z.boolean(),
   systemKey: z.string().nullable(),
   group: taskGroupSchema,
+  /** Last piece rate (qepik per unit) and unit used for this task, remembered by the backend; null when masked (AN-53). */
+  pieceRate: z.number().int().nullable(),
+  pieceUnit: pieceUnitSchema.nullable(),
   active: z.boolean(),
 });
 
@@ -78,6 +85,17 @@ export const workEntrySchema = z.object({
   responsibleId: z.string().nullable(),
   responsibleName: z.string().nullable(),
   status: workStatusSchema,
+  /** Piece pay (AN-53): rate in qepik per unit (null when masked), unit, and the paid split once completed. */
+  payMode: payModeSchema,
+  pieceRate: z.number().int().nullable(),
+  pieceUnit: pieceUnitSchema.nullable(),
+  piece: z
+    .object({
+      mode: z.enum(['CREW', 'EACH']),
+      payQuantityMilli: z.number().int(),
+      rows: z.array(z.object({ name: z.string(), quantityMilli: z.number().int() })),
+    })
+    .nullable(),
   crew: z.array(crewLineSchema),
   staffIds: z.array(z.string()),
   /** Parcels the same brigade worked that day (the wage is split between them). */
@@ -191,6 +209,37 @@ export const completePreviewSchema = z.object({
       availableMilli: z.number().int(),
     }),
   ),
+  /** Piece pay of the line (AN-53); null for day-wage lines. Money is null when masked. */
+  piece: z
+    .object({
+      unit: pieceUnitSchema,
+      rate: z.number().int().nullable(),
+      /** Units paid, × 1000 (fact, trees, or the sum of the per-worker rows). */
+      payQuantityMilli: z.number().int(),
+      /** What the fact pays for (fact or trees), to compare with the per-worker sum. */
+      factQuantityMilli: z.number().int(),
+      amount: z.number().int().nullable(),
+      headcount: z.number().int(),
+      perHead: z.number().int().nullable(),
+      /** Rows -> trees for a tree-paid task measured in rows. */
+      trees: z
+        .object({
+          count: z.number().int(),
+          exact: z.boolean(),
+          rowCount: z.number().int(),
+          factRows: z.number().int(),
+          avgPerRowMilli: z.number().int(),
+          parcelRows: z.number().int(),
+          rowsOutside: z.boolean(),
+        })
+        .nullable(),
+      rowAmounts: z.array(z.number().int().nullable()),
+      /** The per-worker rows add up to something else than the fact. */
+      mismatch: z.boolean(),
+      /** Work was done but the pay comes to 0. */
+      zeroPay: z.boolean(),
+    })
+    .nullable(),
   /** Null when the work has no dose check (no material lines). */
   dose: z
     .object({
@@ -212,6 +261,9 @@ export const ROW_RANGE = /^(\d+)(?:\s*[-–]\s*(\d+))?$/;
 
 export const planFormSchema = z.object({
   farmId: z.string().min(1, { error: VALIDATION_KEYS.required }),
+  payMode: payModeSchema,
+  /** Task type id -> piece rate as typed (manat) and unit. */
+  pieceRates: z.record(z.string(), z.object({ rate: z.string(), unit: pieceUnitSchema })),
   date: z.string().min(1, { error: VALIDATION_KEYS.required }),
   responsibleId: z.string().min(1, { error: VALIDATION_KEYS.required }),
   workers: z.array(
@@ -322,6 +374,16 @@ export const completeFormSchema = z.object({
       error: VALIDATION_KEYS.nonNegativeWhole,
     }),
   doseReason: z.string(),
+  pieceMode: z.enum(['CREW', 'EACH']),
+  pieceRows: z.array(z.object({ name: z.string(), quantity: z.string() })),
+  /** Rows of a tree-paid line, «1-2 4-6»; trees as overridden by hand. */
+  pieceRowsText: z.string(),
+  treesOverride: z
+    .string()
+    .trim()
+    .refine((value) => value === '' || /^\d+$/.test(value), {
+      error: VALIDATION_KEYS.nonNegativeWhole,
+    }),
   belowNormReason: z.string(),
   attendeeIds: z.array(z.string()),
   wageStatus: wageStatusSchema,

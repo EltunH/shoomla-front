@@ -7,6 +7,7 @@ import { db } from '../db';
 import { attendanceReport } from '../attendance';
 import { crewRate, EMPLOYEES, splitEvenly, TASK_TYPES, WORKER_CATEGORIES } from '../fieldWork';
 import { allocate, doseCheck } from '../materials';
+import { piecePay } from '../piece';
 import { USERS } from '../fixtures';
 import { apiError, ok, page } from '../respond';
 import { guard, userFromRequest } from '../session';
@@ -36,6 +37,16 @@ const planBody = z.object({
     }),
   ),
   staffIds: z.array(z.string()),
+  payMode: z.enum(['DAILY', 'PIECE']).optional(),
+  pieceRates: z
+    .array(
+      z.object({
+        taskTypeId: z.string(),
+        rate: z.number().int().min(1),
+        unit: z.enum(['WORK', 'TREE']),
+      }),
+    )
+    .optional(),
   entries: z
     .array(
       z.object({
@@ -68,6 +79,16 @@ const completeBody = z.object({
     )
     .optional(),
   noMaterialReason: z.string().optional(),
+  piece: z
+    .object({
+      mode: z.enum(['CREW', 'EACH']),
+      rows: z.array(z.object({ name: z.string(), quantityMilli: z.number().int() })).optional(),
+      rowRanges: z
+        .array(z.object({ fromRow: z.number().int(), toRow: z.number().int() }))
+        .optional(),
+      treesOverride: z.number().int().min(0).optional(),
+    })
+    .optional(),
   solutionMilli: z.number().int().min(0).optional(),
   doseReason: z.string().optional(),
   belowNormReason: z.string().optional(),
@@ -79,7 +100,14 @@ const completeBody = z.object({
   note: z.string().optional(),
 });
 const previewCompleteBody = completeBody
-  .pick({ farmId: true, actualMilli: true, harvest: true, materials: true, solutionMilli: true })
+  .pick({
+    farmId: true,
+    actualMilli: true,
+    harvest: true,
+    materials: true,
+    solutionMilli: true,
+    piece: true,
+  })
   .extend({ tankCount: z.number().int().min(0).optional() });
 const cancelBody = z.object({ farmId: z.string(), reason: z.string().trim().min(3) });
 const attendanceBody = z.object({
@@ -127,6 +155,7 @@ const masked = (entry: WorkEntry, request: Request): WorkEntry =>
         ...entry,
         wageTotal: null,
         wageShare: null,
+        pieceRate: null,
         crew: entry.crew.map((line) => ({ ...line, rate: null, total: null })),
       };
 
@@ -141,8 +170,15 @@ const nameOf = (id: string) =>
   USERS.find((item) => item.id === id)?.name ??
   null;
 
+/** Piece rate of a task: the plan's own, else the remembered one (AN-53). */
+const pieceRateOf = (body: z.infer<typeof planBody>, taskTypeId: string) =>
+  body.pieceRates?.find((item) => item.taskTypeId === taskTypeId) ??
+  db.taskPieceRates.get(taskTypeId);
+
 /** Day wage, per worker line totals and the per-parcel shares, as the backend computes them (PF F-c, F-d). */
 function wageOf(body: z.infer<typeof planBody>) {
+  // Piece pay has no day wage: the pay is fact × rate at completion.
+  if (body.payMode === 'PIECE') return { total: 0, lineTotals: [], shares: [] };
   const lineTotals = body.workers.map(
     (line) => line.headcount * crewRate({ ...line, rate: line.rate ?? null }),
   );
@@ -152,7 +188,11 @@ function wageOf(body: z.infer<typeof planBody>) {
 
 /** Plan rules (S6:96-99, PF F-e); returns an error response or null. */
 function planViolation(body: z.infer<typeof planBody>, role: Role | undefined) {
-  if (role === 'OPERATOR' && body.workers.some((line) => line.rate !== undefined)) {
+  // The piece rate is money too: the Operator keeps the day wage (Q24 default).
+  if (
+    role === 'OPERATOR' &&
+    (body.workers.some((line) => line.rate !== undefined) || body.payMode === 'PIECE')
+  ) {
     return apiError(422, 'VALIDATION', 'Operator cannot set a rate', { rule: '3.6.4-rate' });
   }
   const heads = body.workers.reduce((sum, line) => sum + line.headcount, 0) + body.staffIds.length;
@@ -172,6 +212,19 @@ function planViolation(body: z.infer<typeof planBody>, role: Role | undefined) {
     const taskType = taskOf(line.taskTypeId, body.farmId);
     if (!parcel || !taskType) {
       return apiError(422, 'VALIDATION', 'Unknown parcel or task type', { rule: '3.10.5-fk' });
+    }
+    if (body.payMode === 'PIECE') {
+      // An observation has no quantity to pay by; every task needs a rate (prototype N4).
+      if (taskType.unit === null) {
+        return apiError(422, 'VALIDATION', 'Observation cannot be paid by the piece', {
+          rule: 'piece-observation',
+        });
+      }
+      if (!pieceRateOf(body, line.taskTypeId)) {
+        return apiError(422, 'VALIDATION', 'A piece rate is required for every task', {
+          rule: 'piece-rate',
+        });
+      }
     }
     if (
       line.rowRanges?.some((range) => range.toRow < range.fromRow || range.toRow > parcel.rowCount)
@@ -279,6 +332,31 @@ function materialFigures(
   return { invalid, takes, stockShort, dose };
 }
 
+/** Piece pay of a line (AN-53); null for a day-wage line. Money is masked like the wage. */
+function pieceOf(
+  entry: WorkEntry,
+  factMilli: number | undefined,
+  body: { piece?: z.infer<typeof completeBody>['piece'] },
+  money: boolean,
+) {
+  if (entry.payMode !== 'PIECE') return null;
+  const result = piecePay(
+    entry,
+    factMilli ?? 0,
+    parcelOf(entry.parcelId, entry.farmId),
+    body.piece,
+  );
+  return money
+    ? result
+    : {
+        ...result,
+        rate: null,
+        amount: null,
+        perHead: null,
+        rowAmounts: result.rowAmounts.map(() => null),
+      };
+}
+
 const findEntry = (id: unknown, farmId: string | null) =>
   db.workEntries.find((item) => item.id === id && item.farmId === farmId);
 
@@ -296,7 +374,14 @@ export const fieldWorkHandlers = [
     const denied = guard(request, CATALOGUE_READERS);
     if (denied) return denied;
     return paged(
-      TASK_TYPES.filter((item) => item.farmId === farmIdOf(request)),
+      TASK_TYPES.filter((item) => item.farmId === farmIdOf(request)).map((item) => {
+        const remembered = db.taskPieceRates.get(item.id);
+        return {
+          ...item,
+          pieceRate: seesMoney(request) ? (remembered?.rate ?? null) : null,
+          pieceUnit: remembered?.unit ?? null,
+        };
+      }),
       request,
     );
   }),
@@ -425,9 +510,14 @@ export const fieldWorkHandlers = [
     const { total, lineTotals, shares } = wageOf(body.data);
     const planId = `wp-${crypto.randomUUID()}`;
     const now = new Date().toISOString();
-    const hasDaily = body.data.workers.length > 0;
+    const isPiece = body.data.payMode === 'PIECE';
+    const hasDaily = body.data.workers.length > 0 && !isPiece;
+    for (const item of body.data.pieceRates ?? []) {
+      db.taskPieceRates.set(item.taskTypeId, { rate: item.rate, unit: item.unit });
+    }
     const created = body.data.entries.map((line, index): WorkEntry => {
       db.docSequence += 1;
+      const piece = isPiece ? pieceRateOf(body.data, line.taskTypeId) : undefined;
       return {
         id: `we-${crypto.randomUUID()}`,
         planId,
@@ -444,12 +534,16 @@ export const fieldWorkHandlers = [
         responsibleId: body.data.responsibleId,
         responsibleName: nameOf(body.data.responsibleId),
         status: 'PENDING',
+        payMode: isPiece ? 'PIECE' : 'DAILY',
+        pieceRate: piece?.rate ?? null,
+        pieceUnit: piece?.unit ?? null,
+        piece: null,
         crew: body.data.workers.map((worker, workerIndex) => ({
           categoryId: worker.categoryId,
           headcount: worker.headcount,
           gender: worker.gender,
-          rate: crewRate({ ...worker, rate: worker.rate ?? null }),
-          total: lineTotals[workerIndex] ?? 0,
+          rate: isPiece ? null : crewRate({ ...worker, rate: worker.rate ?? null }),
+          total: isPiece ? null : (lineTotals[workerIndex] ?? 0),
         })),
         staffIds: body.data.staffIds,
         planLineCount: body.data.entries.length,
@@ -495,6 +589,7 @@ export const fieldWorkHandlers = [
       norm: fact === undefined ? null : normCheck(found, fact),
       stockShort,
       dose,
+      piece: pieceOf(found, fact, body.data, seesMoney(request)),
     });
   }),
 
@@ -551,7 +646,18 @@ export const fieldWorkHandlers = [
     }
     const role = roleOf(request);
     const operator = role === 'OPERATOR';
-    const hasWage = (found.wageShare ?? 0) > 0;
+    const piece = pieceOf(found, fact, body.data, true);
+    if (piece) {
+      const rows = body.data.piece?.mode === 'EACH' ? (body.data.piece.rows ?? []) : [];
+      if (
+        body.data.piece?.mode === 'EACH' &&
+        (rows.length === 0 || rows.some((row) => !row.name.trim() || row.quantityMilli <= 0))
+      ) {
+        return field('piece', 'Every worker row needs a name and a quantity');
+      }
+      if (piece.zeroPay) return field('piece', 'Work was done but the pay is 0', 'piece-zero');
+    }
+    const hasWage = piece ? (piece.amount ?? 0) > 0 : (found.wageShare ?? 0) > 0;
     const wageStatus = hasWage ? (operator ? 'PAYABLE' : (body.data.wageStatus ?? null)) : null;
     if (hasWage && !operator) {
       if (
@@ -596,6 +702,17 @@ export const fieldWorkHandlers = [
       isCapex: !operator && hasWage ? (body.data.isCapex ?? false) : false,
       assignedById: !operator && hasWage ? (body.data.assignedById ?? null) : null,
       paidById: !operator && wageStatus === 'PAID' ? (body.data.paidById ?? null) : null,
+      ...(piece
+        ? {
+            wageTotal: piece.amount,
+            wageShare: piece.amount,
+            piece: {
+              mode: body.data.piece?.mode ?? 'CREW',
+              payQuantityMilli: piece.payQuantityMilli,
+              rows: body.data.piece?.mode === 'EACH' ? (body.data.piece.rows ?? []) : [],
+            },
+          }
+        : {}),
     };
     db.workEntries = db.workEntries.map((item) => (item.id === found.id ? completed : item));
     return ok(masked(completed, request));

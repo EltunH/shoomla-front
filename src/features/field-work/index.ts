@@ -3,6 +3,7 @@ export { fieldWorkPermissions } from './permissions';
 export type {
   AttendanceDay,
   AttendanceReport,
+  CompletePreview,
   CrewLine,
   DoseRow,
   DoseUnit,

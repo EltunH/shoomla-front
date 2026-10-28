@@ -890,8 +890,22 @@
         "rate": "Tarifi yalnız Sahib və ya Menecer dəyişə bilər.",
         "attendance": "Bu günün davamiyyəti yazılmayıb və ya adam sayı davamiyyətdən çoxdur — əvvəl davamiyyəti yazın.",
         "archived": "Seçilmiş kvartal, iş növü və ya kateqoriya artıq aktiv deyil — siyahını yeniləyin.",
-        "emptyBrigade": "Briqada boşdur — ən azı bir işçi əlavə edin."
-      }
+        "emptyBrigade": "Briqada boşdur — ən azı bir işçi əlavə edin.",
+        "pieceRate": "İşə görə ödənişdə hər iş növü üçün qiymət (₼/vahid) yazılmalıdır.",
+        "pieceObservation": "Müşahidə işi işə görə ödənilə bilməz — kəmiyyəti yoxdur. Günəmuzd seçin."
+      },
+      "workersHintPiece": "— haqq görülən işə görə (fakt × qiymət)",
+      "pieceOwnerOnly": "İşə görə qiyməti Sahib / Menecer yazır",
+      "pieceRate": "{{task}} — qiymət",
+      "pieceRatePlaceholder": "qiymət",
+      "pieceUnit": "{{task}} — ödəniş vahidi",
+      "perUnit": "₼ / {{unit}}",
+      "pieceTreeNote": "iş cərgə ilə yazılır — ağac sayı kvartalın cərgələrindən avto hesablanır",
+      "pieceBad": "Hər iş növü üçün qiymət yazın. Müşahidə işi işə görə ödənilmir.",
+      "pieceNote": "Qiymət iş növü üçün yadda qalır. Haqq Tamamlamada: görülən iş × qiymət.",
+      "paidByPiece": "işə görə ödənilir",
+      "pieceFooter": "İş haqqı (fakt × qiymət) · {{count}} nəfər",
+      "atCompletion": "Tamamlamada"
     },
     "attendance": {
       "todayTitle": "Günlük davamiyyət — «bu gün gələnlər»",
@@ -993,6 +1007,40 @@
       "G_PER_100L": "q/100L",
       "L_PER_HA": "l/ha",
       "KG_PER_HA": "kq/ha"
+    },
+    "piece": {
+      "title": "İŞƏ GÖRƏ ÖDƏNİŞ",
+      "rate": "{{rate}} ₼ / {{unit}}",
+      "rateTitle": "Qiymət iş başlayanda (səhər planında) yazılıb",
+      "tree": "ağac",
+      "rows": "Cərgələr",
+      "rowsPlaceholder": "məs. 1-25 — yazsanız ağac sayı dəqiq olur",
+      "convBad": "Cərgələr: {{why}} — yazılış: 1-2, 4-6 və ya 1-2 4-6. İndi təxmini: {{fact}} cərgə × orta {{avg}} ≈ {{trees}} ağac",
+      "unclear": "«{{token}}» anlaşılmadı",
+      "outside": "kvartalda {{rows}} cərgə var",
+      "convExact": "{{rows}} cərgədə {{trees}} ağac (dəqiq)",
+      "convRowsDiffer": " — yazılan cərgələr {{rows}}, fakt {{fact}} cərgə — yoxlayın",
+      "convEstimate": "{{fact}} cərgə × orta {{avg}} ağac ≈ {{trees}} ağac (təxmini — cərgə nömrələrini yazsanız dəqiq olar)",
+      "trees": "Ödəniləcək ağac sayı:",
+      "manual": "əl ilə dəyişdirilib — hesablanan {{trees}} ağac",
+      "reset": "Hesablanana qaytar",
+      "crew": "Briqadaya ümumi",
+      "each": "Hər işçiyə ayrıca",
+      "crewLine": "Fakt {{quantity}} × {{rate}} ₼ = {{amount}}",
+      "crewLineTrees": "{{quantity}} × {{rate}} ₼ = {{amount}}",
+      "perHead": " · {{count}} nəfər → adambaşı {{amount}}",
+      "workerName": "işçinin adı",
+      "quantity": "Miqdar",
+      "removeWorker": "Sətri sil",
+      "addWorker": "+ işçi əlavə et",
+      "eachSum": "Cəmi {{quantity}} → {{amount}}",
+      "mismatch": "İşçilərin cəmi ({{sum}}) faktdan ({{fact}}) fərqlidir — yoxlayın.",
+      "zeroPay": "İş görülüb, amma haqq 0 ₼ — ödəniləcək miqdarı yazın (iş görülməyibsə faktı 0 yazın).",
+      "rowsInvalid": "«Hər işçiyə ayrıca»: hər sətirdə ad və miqdar olmalıdır.",
+      "wageTitle": "İŞ HAQQI (İŞƏ GÖRƏ)",
+      "byPiece": "İşə görə",
+      "splitEach": "{{count}} işçiyə ayrıca",
+      "rateShort": "{{rate}} ₼/{{unit}}"
     }
   }
 }

@@ -23,7 +23,15 @@ import { formatKg, formatMoney } from '@/shared/lib/format';
 import { Button, Field, Input, Modal, Select, toast } from '@/shared/ui';
 import { useCompleteMutation } from '../api/useFieldWorkMutations';
 import { useCompletePreviewQuery, useStockBatchesQuery } from '../api/useFieldWorkQueries';
-import { formatQuantity, formatRows, GRAM_PER_KG, MILLI, toScaled } from '../format';
+import {
+  formatQuantity,
+  formatRate,
+  formatRows,
+  GRAM_PER_KG,
+  MILLI,
+  parseRowList,
+  toScaled,
+} from '../format';
 import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
 import { completeFormSchema, isDecimal } from '../schemas';
 import type {
@@ -67,6 +75,7 @@ const SERVER_FIELDS: Record<string, { name: Path<CompleteFormValues>; message: P
   doseReason: { name: 'doseReason', message: 'fieldWork.dose.reasonMissing' },
   belowNormReason: { name: 'belowNormReason', message: 'validation.reasonTooShort' },
   wage: { name: 'assignedById', message: 'validation.required' },
+  piece: { name: 'pieceRows', message: 'fieldWork.piece.rowsInvalid' },
 };
 
 const DOSE_TONE: Record<DoseRow['check'], string> = {
@@ -105,7 +114,7 @@ export function CompleteDialog({
     [stock.data],
   );
   const batchOf = (id: string): StockBatch | undefined => spendable.find((item) => item.id === id);
-  const hasWage = entry.crew.length > 0;
+  const isPiece = entry.payMode === 'PIECE';
   const planted = lookups.plantedVarieties(entry.parcelId);
 
   const form = useForm<CompleteFormValues>({
@@ -120,6 +129,10 @@ export function CompleteDialog({
       solution: '',
       tankCount: '',
       doseReason: '',
+      pieceMode: 'CREW',
+      pieceRows: [],
+      pieceRowsText: entry.rowRanges ? formatRows(entry.rowRanges) : '',
+      treesOverride: '',
       belowNormReason: '',
       attendeeIds: entry.staffIds,
       wageStatus: 'PAID',
@@ -131,6 +144,7 @@ export function CompleteDialog({
   });
   const harvestRows = useFieldArray({ control: form.control, name: 'harvest' });
   const materialRows = useFieldArray({ control: form.control, name: 'materials' });
+  const pieceRows = useFieldArray({ control: form.control, name: 'pieceRows' });
   const [
     actual,
     harvest,
@@ -141,6 +155,10 @@ export function CompleteDialog({
     materials,
     solution,
     tanks,
+    pieceMode,
+    pieceRowValues,
+    pieceRowsText,
+    treesOverride,
   ] = useWatch({
     control: form.control,
     name: [
@@ -153,6 +171,10 @@ export function CompleteDialog({
       'materials',
       'solution',
       'tankCount',
+      'pieceMode',
+      'pieceRows',
+      'pieceRowsText',
+      'treesOverride',
     ],
   });
   // One line from the first batch once the stock is known (prototype `_seedConfirmMats`, P:10871).
@@ -202,8 +224,29 @@ export function CompleteDialog({
         ...(tankCount !== undefined ? { tankCount } : {}),
       }
     : null;
+  // Piece pay (AN-53): the split and, for a tree-paid line, the rows and a hand-set tree count.
+  const isEach = pieceMode === 'EACH';
+  const isFilledRow = (row: { name: string; quantity: string }) =>
+    Boolean(row.name.trim()) && isDecimal(row.quantity) && toScaled(row.quantity, MILLI) > 0;
+  const validPieceRows = pieceRowValues
+    .filter(isFilledRow)
+    .map((row) => ({ name: row.name.trim(), quantityMilli: toScaled(row.quantity, MILLI) }));
+  const rowList = parseRowList(pieceRowsText);
+  const treesTyped = /^\d+$/.test(treesOverride.trim()) ? Number(treesOverride.trim()) : undefined;
+  const piecePart = isPiece
+    ? {
+        piece: {
+          mode: pieceMode,
+          ...(isEach ? { rows: validPieceRows } : {}),
+          ...(rowList && 'ranges' in rowList ? { rowRanges: rowList.ranges } : {}),
+          ...(treesTyped !== undefined ? { treesOverride: treesTyped } : {}),
+        },
+      }
+    : null;
   const previewBody: CompletePreviewRequest | null =
-    factPart || materialPart ? { farmId, ...factPart, ...materialPart } : null;
+    factPart || materialPart || piecePart
+      ? { farmId, ...factPart, ...materialPart, ...piecePart }
+      : null;
   // Debounce the serialised body: a fresh object every render would restart the timer forever.
   const bodyJson = JSON.stringify(previewBody);
   const debouncedJson = useDebouncedValue(bodyJson, 300);
@@ -220,6 +263,64 @@ export function CompleteDialog({
   const [isNormGated, setNormGated] = useState(false);
   const needsNormReason = Boolean(norm?.belowNorm) || isNormGated;
   const unit = taskType?.unit ?? null;
+  const piece = isPiece ? (shown?.piece ?? null) : null;
+  const pieceUnit = entry.pieceUnit === 'TREE' ? t('fieldWork.piece.tree') : (unit ?? '');
+  const pieceQuantity = (milli: number) => formatQuantity(milli, pieceUnit);
+  // The pay section: the day wage, or the piece pay once the backend has a figure (masked = null, still shown).
+  // Before the first answer (or when it failed) a piece line still asks for the wage persons: the backend will.
+  const hasWage = isPiece
+    ? !piece || piece.amount === null || piece.amount > 0
+    : entry.crew.length > 0;
+  const wageAmount = isPiece ? (piece?.amount ?? null) : entry.wageShare;
+  const trees = piece?.trees ?? null;
+  const treesText = !trees
+    ? ''
+    : rowList && 'bad' in rowList
+      ? t('fieldWork.piece.convBad', {
+          why: t('fieldWork.piece.unclear', { token: rowList.bad }),
+          fact: trees.factRows,
+          avg: formatQuantity(trees.avgPerRowMilli, null),
+          trees: trees.count,
+        })
+      : trees.rowsOutside
+        ? t('fieldWork.piece.convBad', {
+            why: t('fieldWork.piece.outside', { rows: trees.parcelRows }),
+            fact: trees.factRows,
+            avg: formatQuantity(trees.avgPerRowMilli, null),
+            trees: trees.count,
+          })
+        : trees.exact
+          ? t('fieldWork.piece.convExact', { rows: trees.rowCount, trees: trees.count }) +
+            (trees.rowCount !== trees.factRows
+              ? t('fieldWork.piece.convRowsDiffer', { rows: trees.rowCount, fact: trees.factRows })
+              : '')
+          : t('fieldWork.piece.convEstimate', {
+              fact: trees.factRows,
+              avg: formatQuantity(trees.avgPerRowMilli, null),
+              trees: trees.count,
+            });
+  const isTreesWarn = Boolean(
+    trees && (!trees.exact || trees.rowsOutside || trees.rowCount !== trees.factRows),
+  );
+  /** Preview amounts follow the filled rows in order; an empty or half-filled row has none. */
+  const rowAmount = (index: number) => {
+    const row = pieceRowValues[index];
+    if (!row || !isFilledRow(row) || !isCurrent) return undefined;
+    return (
+      piece?.rowAmounts[pieceRowValues.slice(0, index).filter(isFilledRow).length] ?? undefined
+    );
+  };
+  const startEach = () => {
+    form.setValue('pieceMode', 'EACH');
+    // Named staff of the line first, else one empty row (P:16834).
+    if (pieceRows.fields.length === 0) {
+      pieceRows.replace(
+        entry.staffIds.length
+          ? entry.staffIds.map((id) => ({ name: lookups.personName(id), quantity: '' }))
+          : [{ name: '', quantity: '' }],
+      );
+    }
+  };
   // Filled lines per batch: the backend sums only these (an empty line is not sent).
   const linesOf = (batchId: string) =>
     validMaterials.filter((line) => line.batchId === batchId).length;
@@ -333,6 +434,7 @@ export function CompleteDialog({
       doseReason: needsMaterial,
       belowNormReason: true,
       assignedById: hasWage && canSetWage,
+      pieceRows: isPiece,
     })[name as string] ?? true;
 
   const submit = form.handleSubmit((values) => {
@@ -375,6 +477,18 @@ export function CompleteDialog({
     if (needsNormReason && values.belowNormReason.trim().length < 3) {
       issues.push(['belowNormReason', t('validation.reasonTooShort')]);
     }
+    if (
+      isPiece &&
+      isEach &&
+      values.pieceRows.some(
+        (row) =>
+          !isFilledRow(row) ||
+          // Rows are counted whole (QS-071).
+          (entry.pieceUnit !== 'TREE' && unit === 'cərgə' && !/^\d+$/.test(row.quantity.trim())),
+      )
+    ) {
+      issues.push(['pieceRows', t('fieldWork.piece.rowsInvalid')]);
+    }
     if (hasWage && canSetWage) {
       if (!values.assignedById) issues.push(['assignedById', t('validation.required')]);
       if (values.wageStatus === 'PAID' && !values.paidById) {
@@ -387,6 +501,8 @@ export function CompleteDialog({
     }
     // Lines over the stock stay blocked until they fit (P:4729); the backend answers 409 anyway.
     if (isCurrent && stockShort.length) return;
+    // Work done for 0 ₼ stays blocked (P:15031); the box above says why.
+    if (isCurrent && piece?.zeroPay) return;
 
     const body: Omit<CompleteRequest, 'farmId'> = {
       attendeeIds: values.attendeeIds,
@@ -396,6 +512,7 @@ export function CompleteDialog({
       ...(!isObservation && !isHarvest ? { actualMilli: toScaled(values.actual, MILLI) } : {}),
       ...(isMaterialGateOpen ? { noMaterialReason: values.noMaterialReason.trim() } : {}),
       ...(needsMaterial && !isMaterialGateOpen ? { materials: validMaterials } : {}),
+      ...piecePart,
       ...(needsMaterial && !isMaterialGateOpen && solutionMilli !== undefined
         ? { solutionMilli }
         : {}),
@@ -419,6 +536,10 @@ export function CompleteDialog({
         },
         onError: (error) => {
           if (isApiError(error) && error.code === 'VALIDATION') {
+            if (error.rule === 'piece-zero') {
+              toast.error(t('fieldWork.piece.zeroPay'));
+              return;
+            }
             const target = error.field ? SERVER_FIELDS[error.field] : undefined;
             if (target?.name === 'belowNormReason') setNormGated(true);
             if (target?.name === 'doseReason') setDoseGated(true);
@@ -900,15 +1021,213 @@ export function CompleteDialog({
           </div>
         )}
 
+        {isPiece && (
+          <div className="flex flex-col gap-[10px] rounded-[10px] border border-brand-200 bg-surface px-[13px] py-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className={cn(sectionLabel, 'flex-1 text-brand-700')}>
+                {t('fieldWork.piece.title')}
+              </span>
+              {entry.pieceRate !== null && (
+                <span
+                  title={t('fieldWork.piece.rateTitle')}
+                  className="text-body font-bold text-ink tnum"
+                >
+                  {t('fieldWork.piece.rate', {
+                    rate: formatRate(entry.pieceRate),
+                    unit: pieceUnit,
+                  })}
+                </span>
+              )}
+            </div>
+            {entry.pieceUnit === 'TREE' && unit === 'cərgə' && (
+              <div className="flex flex-col gap-1.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <label
+                    htmlFor="work-complete-piece-rows"
+                    className="text-label font-semibold text-ink-2"
+                  >
+                    {t('fieldWork.piece.rows')}{' '}
+                    <span className="font-medium text-subtle">{t('fieldWork.dose.optional')}</span>:
+                  </label>
+                  <Input
+                    id="work-complete-piece-rows"
+                    {...form.register('pieceRowsText')}
+                    placeholder={t('fieldWork.piece.rowsPlaceholder')}
+                    className="min-h-11 min-w-0 flex-[1_1_160px] rounded-[8px] px-[10px] py-0 text-input"
+                  />
+                </div>
+                {treesText && (
+                  <p
+                    className={cn(
+                      'rounded-[8px] border px-[10px] py-[7px] text-label leading-[1.45] tnum',
+                      isTreesWarn
+                        ? 'border-warning-border bg-warning-tint text-warning-strong'
+                        : 'border-brand-200 bg-brand-50 text-brand-800',
+                    )}
+                  >
+                    {treesText}
+                  </p>
+                )}
+                <div className="flex flex-wrap items-center gap-2">
+                  <label
+                    htmlFor="work-complete-trees"
+                    className="text-label font-semibold text-ink-2"
+                  >
+                    {t('fieldWork.piece.trees')}
+                  </label>
+                  <Input
+                    id="work-complete-trees"
+                    {...form.register('treesOverride')}
+                    aria-invalid={Boolean(errors.treesOverride)}
+                    // The computed count reads as the value until a hand count is typed (P:4781).
+                    placeholder={trees ? String(trees.count) : ''}
+                    inputMode="numeric"
+                    className="min-h-11 w-[100px] flex-none rounded-[8px] border-brand-600 px-[10px] py-0 text-right text-[15px] font-bold tnum placeholder:text-ink"
+                  />
+                  <span className="text-label text-muted">{t('fieldWork.piece.tree')}</span>
+                  {trees && treesTyped !== undefined && treesTyped !== trees.count && (
+                    <>
+                      <span className="text-[11.5px] font-semibold text-warning-strong">
+                        {t('fieldWork.piece.manual', { trees: trees.count })}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => form.setValue('treesOverride', '')}
+                        className="min-h-8 rounded-[8px] border border-border bg-surface px-[10px] text-[11.5px] font-semibold text-ink-2"
+                      >
+                        {t('fieldWork.piece.reset')}
+                      </button>
+                    </>
+                  )}
+                </div>
+                {errors.treesOverride && (
+                  <p role="alert" className="text-label text-danger-strong">
+                    {fieldError(errors.treesOverride)}
+                  </p>
+                )}
+              </div>
+            )}
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                aria-pressed={!isEach}
+                onClick={() => form.setValue('pieceMode', 'CREW')}
+                className={wageSegment(!isEach)}
+              >
+                {t('fieldWork.piece.crew')}
+              </button>
+              <button
+                type="button"
+                aria-pressed={isEach}
+                onClick={startEach}
+                className={wageSegment(isEach)}
+              >
+                {t('fieldWork.piece.each')}
+              </button>
+            </div>
+            {!isEach && piece && (
+              <p className="text-compact leading-normal text-ink-2 tnum">
+                {piece.rate === null || piece.amount === null
+                  ? pieceQuantity(piece.payQuantityMilli)
+                  : t(trees ? 'fieldWork.piece.crewLineTrees' : 'fieldWork.piece.crewLine', {
+                      quantity: pieceQuantity(piece.payQuantityMilli),
+                      rate: formatRate(piece.rate),
+                      amount: formatMoney(piece.amount),
+                    }) +
+                    (piece.perHead !== null
+                      ? t('fieldWork.piece.perHead', {
+                          count: piece.headcount,
+                          amount: formatMoney(piece.perHead),
+                        })
+                      : '')}
+              </p>
+            )}
+            {isEach && (
+              <div className="flex flex-col gap-1.5">
+                {pieceRows.fields.map((row, index) => (
+                  <div key={row.id} className="flex items-center gap-1.5">
+                    <Input
+                      {...form.register(`pieceRows.${index}.name`)}
+                      aria-label={t('fieldWork.piece.workerName')}
+                      placeholder={t('fieldWork.piece.workerName')}
+                      className="min-h-11 min-w-0 flex-1 rounded-[8px] px-[10px] py-0 text-input"
+                    />
+                    <Input
+                      {...form.register(`pieceRows.${index}.quantity`)}
+                      inputMode="decimal"
+                      aria-label={t('fieldWork.piece.quantity')}
+                      placeholder="0"
+                      className="min-h-11 w-[76px] flex-none rounded-[8px] px-2 py-0 text-right text-input tnum"
+                    />
+                    <span className="w-[70px] flex-none text-right text-compact font-bold text-brand-700 tnum">
+                      {rowAmount(index) === undefined ? '—' : formatMoney(rowAmount(index) ?? 0)}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        pieceRows.fields.length > 1
+                          ? pieceRows.remove(index)
+                          : pieceRows.replace([{ name: '', quantity: '' }])
+                      }
+                      aria-label={t('fieldWork.piece.removeWorker')}
+                      className="flex size-11 flex-none items-center justify-center text-subtle"
+                    >
+                      <X aria-hidden className="size-[15px]" />
+                    </button>
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => pieceRows.append({ name: '', quantity: '' })}
+                  className="min-h-10 self-start rounded-[8px] border border-dashed border-disabled bg-surface px-3 text-compact font-semibold text-ink-2"
+                >
+                  {t('fieldWork.piece.addWorker')}
+                </button>
+                {piece && (
+                  <p className="text-compact font-bold text-ink tnum">
+                    {piece.amount === null
+                      ? pieceQuantity(piece.payQuantityMilli)
+                      : t('fieldWork.piece.eachSum', {
+                          quantity: pieceQuantity(piece.payQuantityMilli),
+                          amount: formatMoney(piece.amount),
+                        })}
+                  </p>
+                )}
+                {piece?.mismatch && (
+                  <p className="rounded-[8px] border border-warning-border bg-warning-tint px-[10px] py-[7px] text-label font-semibold text-warning-strong tnum">
+                    {t('fieldWork.piece.mismatch', {
+                      sum: pieceQuantity(piece.payQuantityMilli),
+                      fact: pieceQuantity(piece.factQuantityMilli),
+                    })}
+                  </p>
+                )}
+              </div>
+            )}
+            {errors.pieceRows && (
+              <p role="alert" className="text-label font-semibold text-danger-strong">
+                {errors.pieceRows.message ?? errors.pieceRows.root?.message}
+              </p>
+            )}
+            {piece?.zeroPay && (
+              <p
+                role="alert"
+                className="rounded-[8px] border border-danger-border bg-danger-tint px-[10px] py-2 text-compact font-semibold text-danger-strong"
+              >
+                {t('fieldWork.piece.zeroPay')}
+              </p>
+            )}
+          </div>
+        )}
+
         {hasWage && (
           <div className="rounded-[10px] border border-divider bg-canvas px-[13px] py-3">
             <div className="mb-[9px] flex items-center justify-between">
               <span className={cn(sectionLabel, 'text-subtle')}>
-                {t('fieldWork.complete.wageTitle')}
+                {t(isPiece ? 'fieldWork.piece.wageTitle' : 'fieldWork.complete.wageTitle')}
               </span>
-              {entry.wageShare !== null && (
+              {wageAmount !== null && (
                 <span className="text-input font-bold text-brand-700 tnum">
-                  {formatMoney(entry.wageShare)}
+                  {formatMoney(wageAmount)}
                 </span>
               )}
             </div>

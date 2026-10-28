@@ -307,7 +307,10 @@ export function JournalCard({ farmId, lookups, onOpen, onComplete, onCancel }: J
                       </td>
                       <td className="px-2 py-[10px] align-top text-label text-ink-3">
                         {lookups.crewText(entry)}
-                        <WageLines entry={entry} />
+                        <WageLines
+                          entry={entry}
+                          workUnit={lookups.taskType(entry.taskTypeId)?.unit ?? null}
+                        />
                       </td>
                       <td className="px-2 py-[10px] align-top text-label text-ink-3">
                         {entry.planText || '—'}
@@ -433,10 +436,34 @@ function FlagChip({ icon, label, title }: { icon: ReactNode; label: string; titl
   );
 }
 
-/** Wage lines of the BRİQADA cell (P:10896-10897): every figure is the backend's; masked roles see none. */
-function WageLines({ entry }: { entry: WorkEntry }) {
+/** Wage lines of the BRİQADA cell (P:10896-10901): every figure is the backend's; masked roles see none. */
+function WageLines({ entry, workUnit }: { entry: WorkEntry; workUnit: string | null }) {
   const { t } = useTranslation();
   const staff = entry.staffIds.length;
+  if (entry.payMode === 'PIECE') {
+    // «İşə görə» until completed, then the paid amount (P:10899-10901).
+    const unit = entry.pieceUnit === 'TREE' ? t('fieldWork.piece.tree') : (workUnit ?? '');
+    const isDone = entry.piece !== null && entry.wageShare !== null;
+    const sub = [
+      entry.pieceRate !== null &&
+        t('fieldWork.piece.rateShort', { rate: formatRate(entry.pieceRate), unit }),
+      entry.piece &&
+        entry.piece.payQuantityMilli > 0 &&
+        formatQuantity(entry.piece.payQuantityMilli, unit),
+      entry.piece?.rows.length &&
+        t('fieldWork.piece.splitEach', { count: entry.piece.rows.length }),
+    ]
+      .filter(Boolean)
+      .join(' · ');
+    return (
+      <>
+        <div className="mt-[3px] text-[13.5px] font-bold text-brand-700 tnum">
+          {isDone ? formatMoney(entry.wageShare ?? 0) : t('fieldWork.piece.byPiece')}
+        </div>
+        {sub && <div className="mt-px text-[11px] text-subtle tnum">{sub}</div>}
+      </>
+    );
+  }
   if (entry.crew.length === 0) {
     if (staff === 0) return null;
     return (

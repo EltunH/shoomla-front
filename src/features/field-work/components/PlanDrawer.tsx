@@ -9,7 +9,7 @@ import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { useFieldError } from '@/shared/i18n';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
-import { Button, Callout, ComingSoon, Drawer, Field, Input, Select, toast } from '@/shared/ui';
+import { Button, Callout, Drawer, Field, Input, Select, toast } from '@/shared/ui';
 import { useCreatePlanMutation } from '../api/useFieldWorkMutations';
 import { usePlanPreviewQuery } from '../api/useFieldWorkQueries';
 import {
@@ -22,7 +22,7 @@ import {
 } from '../format';
 import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
 import { isDecimal, planFormSchema } from '../schemas';
-import type { PlanFormValues, PlanRequest } from '../types';
+import type { PlanFormValues, PlanRequest, TaskType } from '../types';
 
 type PlanDrawerProps = {
   farmId: string;
@@ -50,6 +50,8 @@ const RULE_ERRORS: Record<string, ParseKeys> = {
   '3.6.4-rate': 'fieldWork.plan.errors.rate',
   N2: 'fieldWork.plan.errors.attendance',
   '3.10.5-fk': 'fieldWork.plan.errors.archived',
+  'piece-rate': 'fieldWork.plan.errors.pieceRate',
+  'piece-observation': 'fieldWork.plan.errors.pieceObservation',
 };
 
 // Small controls inside the worker / parcel cards (P:5164-5262): 8px radius, 12.5-13px text.
@@ -71,9 +73,32 @@ const pickRow = (isOn: boolean) =>
     isOn ? 'bg-brand-50 font-bold text-brand-700' : 'bg-surface text-ink-2',
   );
 
+type PieceRate = PlanFormValues['pieceRates'][string];
+
+/** Task types of the parcel lines, once each: one piece rate per task (P:13804). */
+const pieceTaskIds = (values: PlanFormValues) => [
+  ...new Set(values.lines.map((line) => line.taskTypeId).filter(Boolean)),
+];
+
+/** The rate typed in the form, else the one the backend remembers for the task (AN-53). */
+function pieceRateOf(values: PlanFormValues, taskType: TaskType | undefined): PieceRate {
+  const typed = taskType ? values.pieceRates[taskType.id] : undefined;
+  if (typed) return typed;
+  return {
+    rate: taskType?.pieceRate == null ? '' : formatRate(taskType.pieceRate),
+    unit: taskType?.pieceUnit ?? 'WORK',
+  };
+}
+
 /** Plan request from the form. Daily lines go to `workers`, named monthly staff to `staffIds` (PF F-d). */
-function toRequest(farmId: string, values: PlanFormValues, seesMoney: boolean): PlanRequest {
+function toRequest(
+  farmId: string,
+  values: PlanFormValues,
+  seesMoney: boolean,
+  taskType: (id: string) => TaskType | undefined,
+): PlanRequest {
   const daily = values.workers.filter((worker) => worker.kind === 'DAILY');
+  const isPiece = values.payMode === 'PIECE';
   return {
     farmId,
     businessDate: values.date,
@@ -82,8 +107,20 @@ function toRequest(farmId: string, values: PlanFormValues, seesMoney: boolean): 
       categoryId: worker.categoryId,
       headcount: Number(worker.headcount),
       gender: worker.gender,
-      ...(seesMoney && worker.rate !== '' ? { rate: toScaled(worker.rate, QEPIK_PER_MANAT) } : {}),
+      ...(seesMoney && !isPiece && worker.rate !== ''
+        ? { rate: toScaled(worker.rate, QEPIK_PER_MANAT) }
+        : {}),
     })),
+    ...(isPiece
+      ? {
+          payMode: 'PIECE' as const,
+          pieceRates: pieceTaskIds(values).flatMap((id) => {
+            const piece = pieceRateOf(values, taskType(id));
+            const rate = isDecimal(piece.rate) ? toScaled(piece.rate, QEPIK_PER_MANAT) : 0;
+            return rate > 0 ? [{ taskTypeId: id, rate, unit: piece.unit }] : [];
+          }),
+        }
+      : {}),
     staffIds: [
       ...new Set(
         values.workers
@@ -123,6 +160,8 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
     resolver: zodResolver(planFormSchema),
     defaultValues: {
       farmId,
+      payMode: 'DAILY',
+      pieceRates: {},
       date: today,
       responsibleId: lookups.me.id,
       // Prototype default brigade: 4 people of the first category, men (P:13788, D-03).
@@ -154,10 +193,13 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
       ? worker.staffIds.length > 0
       : worker.categoryId &&
         isHeadcount(worker.headcount) &&
-        (worker.rate === '' || isDecimal(worker.rate)),
+        // A hidden day rate does not hold up a piece plan.
+        (values.payMode === 'PIECE' || worker.rate === '' || isDecimal(worker.rate)),
   );
   // Debounce the serialised body: a fresh object every render would restart the timer forever.
-  const previewJson = JSON.stringify(isPreviewable ? toRequest(farmId, values, seesMoney) : null);
+  const previewJson = JSON.stringify(
+    isPreviewable ? toRequest(farmId, values, seesMoney, lookups.taskType) : null,
+  );
   const debouncedJson = useDebouncedValue(previewJson, 300);
   const preview = usePlanPreviewQuery(
     useMemo(() => JSON.parse(debouncedJson) as PlanRequest | null, [debouncedJson]),
@@ -198,10 +240,46 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
     toast.error(t(errorMessageKey(error)));
   };
 
+  const isPiece = values.payMode === 'PIECE';
+  const pieceTasks = pieceTaskIds(values).map((id) => {
+    const taskType = lookups.taskType(id);
+    const piece = pieceRateOf(values, taskType);
+    const isObservation = taskType?.unit === null;
+    return {
+      id,
+      name: taskType?.name ?? '—',
+      workUnit: taskType?.unit ?? null,
+      piece,
+      isObservation,
+      isBad: isObservation || !(isDecimal(piece.rate) && toScaled(piece.rate, QEPIK_PER_MANAT) > 0),
+    };
+  });
+  const isPieceBad = isPiece && (pieceTasks.length === 0 || pieceTasks.some((task) => task.isBad));
+  const setPieceRate = (id: string, patch: Partial<PieceRate>) =>
+    form.setValue(
+      'pieceRates',
+      {
+        ...values.pieceRates,
+        [id]: { ...pieceRateOf(values, lookups.taskType(id)), ...patch },
+      },
+      { shouldDirty: true },
+    );
+
   const submit = form.handleSubmit((formValues) => {
     setFormError(null);
+    // Every task needs a rate, an observation cannot be paid by the piece (P:13988).
+    if (isPieceBad) {
+      setFormError(
+        t(
+          pieceTasks.some((task) => task.isObservation)
+            ? 'fieldWork.plan.errors.pieceObservation'
+            : 'fieldWork.plan.errors.pieceRate',
+        ),
+      );
+      return;
+    }
     create.mutate(
-      { ...toRequest(farmId, formValues, seesMoney), clientUuid },
+      { ...toRequest(farmId, formValues, seesMoney, lookups.taskType), clientUuid },
       {
         onSuccess: (created) => {
           toast.success(t('fieldWork.plan.created', { count: created.length }));
@@ -332,28 +410,91 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
             <h3 className="mb-[11px] flex items-center gap-[7px] text-compact font-semibold text-ink">
               <Users aria-hidden className="size-[15px] text-brand-600" />
               {t('fieldWork.plan.workers')}
-              <span className="font-medium text-subtle">{t('fieldWork.plan.workersHint')}</span>
+              <span className="font-medium text-subtle">
+                {t(isPiece ? 'fieldWork.plan.workersHintPiece' : 'fieldWork.plan.workersHint')}
+              </span>
             </h3>
             <div className="mb-[10px] flex flex-wrap items-center gap-2">
               <span className="text-label font-semibold text-ink-2">
                 {t('fieldWork.plan.payMode')}
               </span>
               <div className="flex overflow-hidden rounded-[8px] border border-border">
-                <span className="flex min-h-9 items-center bg-brand-600 px-[14px] text-label font-bold text-white">
-                  {t('fieldWork.plan.payDaily')}
-                </span>
-                {/* Piece-rate pay is not in the backend (AN-53). */}
-                <ComingSoon>
+                {(['DAILY', 'PIECE'] as const).map((mode) => (
                   <button
+                    key={mode}
                     type="button"
-                    disabled
-                    className="min-h-9 bg-surface px-[14px] text-label font-bold text-muted"
+                    aria-pressed={values.payMode === mode}
+                    // The rate is money: roles without finance read keep the day wage (3.6.4-rate, Q24).
+                    disabled={mode === 'PIECE' && !seesMoney}
+                    title={
+                      mode === 'PIECE' && !seesMoney
+                        ? t('fieldWork.plan.pieceOwnerOnly')
+                        : undefined
+                    }
+                    onClick={() => form.setValue('payMode', mode, { shouldDirty: true })}
+                    className={cn(
+                      'min-h-9 px-[14px] text-label font-bold',
+                      values.payMode === mode
+                        ? 'bg-brand-600 text-white'
+                        : 'bg-surface text-muted disabled:opacity-60',
+                    )}
                   >
-                    {t('fieldWork.plan.payPiece')}
+                    {t(mode === 'DAILY' ? 'fieldWork.plan.payDaily' : 'fieldWork.plan.payPiece')}
                   </button>
-                </ComingSoon>
+                ))}
               </div>
             </div>
+            {isPiece && (
+              <div className="mb-[10px] flex flex-col gap-1.5 rounded-[10px] border border-brand-200 bg-surface px-[10px] py-[9px]">
+                {pieceTasks.map((task) => (
+                  <div key={task.id} className="flex items-center gap-2">
+                    <span className="min-w-0 flex-1 text-compact font-semibold text-ink">
+                      {task.name}
+                    </span>
+                    <Input
+                      value={task.piece.rate}
+                      onChange={(event) => setPieceRate(task.id, { rate: event.target.value })}
+                      inputMode="decimal"
+                      disabled={task.isObservation}
+                      aria-label={t('fieldWork.plan.pieceRate', { task: task.name })}
+                      aria-invalid={task.isBad}
+                      placeholder={t('fieldWork.plan.pieceRatePlaceholder')}
+                      className="min-h-10 w-[84px] flex-none rounded-[8px] px-2 py-0 text-right text-input tnum"
+                    />
+                    {task.workUnit === 'cərgə' ? (
+                      <Select
+                        value={task.piece.unit}
+                        onChange={(event) =>
+                          setPieceRate(task.id, { unit: event.target.value as PieceRate['unit'] })
+                        }
+                        aria-label={t('fieldWork.plan.pieceUnit', { task: task.name })}
+                        className="min-h-10 w-auto flex-none rounded-[8px] px-2 py-0 text-input"
+                      >
+                        <option value="WORK">
+                          {t('fieldWork.plan.perUnit', { unit: task.workUnit })}
+                        </option>
+                        <option value="TREE">
+                          {t('fieldWork.plan.perUnit', { unit: t('fieldWork.piece.tree') })}
+                        </option>
+                      </Select>
+                    ) : (
+                      <span className="min-w-16 text-label text-muted">
+                        {t('fieldWork.plan.perUnit', { unit: task.workUnit ?? '—' })}
+                      </span>
+                    )}
+                  </div>
+                ))}
+                {pieceTasks.some((task) => task.piece.unit === 'TREE') && (
+                  <p className="text-[11px] text-brand-700">{t('fieldWork.plan.pieceTreeNote')}</p>
+                )}
+                {isPieceBad && (
+                  <p className="text-[11.5px] font-semibold text-danger-strong">
+                    {t('fieldWork.plan.pieceBad')}
+                  </p>
+                )}
+                <p className="text-[11px] text-muted">{t('fieldWork.plan.pieceNote')}</p>
+              </div>
+            )}
             <div className="flex flex-col gap-2">
               {workers.fields.map((field, index) => {
                 const worker = values.workers[index] ?? field;
@@ -503,7 +644,12 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
                           ))}
                         </div>
                       )}
-                      {!isMonthly && seesMoney && (
+                      {!isMonthly && isPiece && (
+                        <span className="ml-auto flex-none text-[11.5px] font-semibold text-brand-700">
+                          {t('fieldWork.plan.paidByPiece')}
+                        </span>
+                      )}
+                      {!isMonthly && seesMoney && !isPiece && (
                         <>
                           <span className="flex-none text-body text-muted">×</span>
                           <Input
@@ -561,12 +707,20 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
             <div className="min-h-3 flex-auto" />
             <div className="flex items-center justify-between border-t border-border pt-[11px]">
               <span className="text-compact text-muted">
-                {t('fieldWork.plan.wageFooter', { count: figures?.headcount ?? 0 })}
+                {t(isPiece ? 'fieldWork.plan.pieceFooter' : 'fieldWork.plan.wageFooter', {
+                  count: figures?.headcount ?? 0,
+                })}
               </span>
-              {seesMoney && (
-                <span className="text-[17px] font-bold text-brand-700 tnum">
-                  {figures?.wageTotal == null ? '—' : formatMoney(figures.wageTotal)}
+              {isPiece ? (
+                <span className="text-[17px] font-bold text-brand-700">
+                  {t('fieldWork.plan.atCompletion')}
                 </span>
+              ) : (
+                seesMoney && (
+                  <span className="text-[17px] font-bold text-brand-700 tnum">
+                    {figures?.wageTotal == null ? '—' : formatMoney(figures.wageTotal)}
+                  </span>
+                )
               )}
             </div>
           </section>

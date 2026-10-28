@@ -35,6 +35,8 @@ export const TASK_TYPES: TaskType[] = FARMS.flatMap((farmId) =>
     needsMaterial,
     systemKey: key === 'harvest' ? 'HARVEST' : null,
     group,
+    pieceRate: null,
+    pieceUnit: null,
     active: true,
   })),
 );
@@ -106,6 +108,8 @@ type EntrySeed = {
   varietyIds?: string[];
   cancelReason?: string;
   wageStatus?: WorkEntry['wageStatus'];
+  /** «İşə görə» line: qepik per unit and unit (AN-53). */
+  piece?: { rate: number; unit: 'WORK' | 'TREE' };
 };
 
 function entry(seed: EntrySeed): WorkEntry {
@@ -117,7 +121,11 @@ function entry(seed: EntrySeed): WorkEntry {
     rate: null,
     total: null,
   }));
-  const wageTotal = crew.reduce((sum, line) => sum + line.headcount * crewRate(line), 0);
+  // A piece line has no day wage: its pay is known at completion (fact × rate).
+  const wageTotal = seed.piece
+    ? 0
+    : crew.reduce((sum, line) => sum + line.headcount * crewRate(line), 0);
+  const hasDayWage = crew.length > 0 && !seed.piece;
   const lines = seed.lines ?? 1;
   const done = seed.status === 'COMPLETED' || seed.status === 'PARTIAL';
   return {
@@ -136,15 +144,19 @@ function entry(seed: EntrySeed): WorkEntry {
     responsibleId: farmId === 'f1' ? 'emp-f1-1' : 'emp-f2-1',
     responsibleName: farmId === 'f1' ? 'Elşən Quliyev' : 'Vasif Məmmədov',
     status: seed.status,
+    payMode: seed.piece ? 'PIECE' : 'DAILY',
+    pieceRate: seed.piece?.rate ?? null,
+    pieceUnit: seed.piece?.unit ?? null,
+    piece: null,
     crew: crew.map((line) => ({
       ...line,
-      rate: crewRate(line),
-      total: line.headcount * crewRate(line),
+      rate: seed.piece ? null : crewRate(line),
+      total: seed.piece ? null : line.headcount * crewRate(line),
     })),
     staffIds: seed.staffIds ?? [],
     planLineCount: lines,
-    wageTotal: crew.length ? wageTotal : null,
-    wageShare: crew.length ? (splitEvenly(wageTotal, lines)[0] ?? 0) : null,
+    wageTotal: hasDayWage ? wageTotal : null,
+    wageShare: hasDayWage ? (splitEvenly(wageTotal, lines)[0] ?? 0) : null,
     actualMilli: seed.actualMilli ?? null,
     harvest: seed.harvest ?? [],
     materials: [],
@@ -275,6 +287,18 @@ export function seedWorkEntries(): WorkEntry[] {
       crew: [['aletli', 2]],
       planText: 'Topaz, bütün kvartal',
       status: 'PENDING',
+    }),
+    entry({
+      id: 'we-10',
+      planId: 'wp-10',
+      docNo: 'Sİ-015',
+      date: '2026-10-27',
+      parcelId: 'f1k1',
+      task: 'prune',
+      crew: [['hemyeli', 3]],
+      planText: 'Budama, ağac başına',
+      status: 'PENDING',
+      piece: { rate: 20, unit: 'TREE' },
     }),
     entry({
       id: 'we-8',

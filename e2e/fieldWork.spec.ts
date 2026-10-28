@@ -61,3 +61,27 @@ test('owner completes a spray with a batch line and a dose reason', async ({ pag
   await expect(row.getByText('tamamlandı')).toBeVisible();
   await expect(row.getByText('doza kənarı')).toBeVisible();
 });
+
+// «İşə görə»: a tree-paid pruning line pays trees × rate, all figures from the backend preview (AN-53).
+test('owner completes a piece-paid pruning line', async ({ page }) => {
+  await page.goto('/field-work');
+  await page.getByLabel('E-poçt').fill('sahib@shoomla.az');
+  await page.getByLabel('Parol').fill('demo1234');
+  await page.getByRole('button', { name: 'Daxil ol' }).click();
+
+  const row = page.locator('tr', { hasText: 'Sİ-015' });
+  await expect(row.getByText('İşə görə')).toBeVisible();
+  await row.getByRole('button', { name: 'Tamamla' }).click();
+  const dialog = page.getByRole('dialog', { name: 'İşi tamamla — axşam faktı' });
+  await dialog.getByLabel('Axşam: faktiki kəmiyyət').fill('30');
+  await expect(dialog.getByText(/30 cərgə × orta 70 ağac ≈ 2100 ağac/)).toBeVisible();
+  await expect(dialog.getByText(/× 0,20 ₼ = 420\s₼ · 3 nəfər → adambaşı 140\s₼/)).toBeVisible();
+  await dialog.getByRole('button', { name: 'Veriləcək — işçi borcu' }).click();
+  await dialog
+    .getByLabel('Tapşırıq verən', { exact: false })
+    .selectOption({ label: 'Elşən Quliyev' });
+  await dialog.getByRole('button', { name: 'İşi tamamla' }).click();
+
+  await expect(row.getByText('tamamlandı')).toBeVisible();
+  await expect(row.getByText(/420/)).toBeVisible();
+});

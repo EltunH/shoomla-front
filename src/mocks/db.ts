@@ -32,8 +32,10 @@ export const db = {
   workEntries: seedWorkEntries(),
   attendanceDays: seedAttendanceDays(),
   stockBatches: seedStockBatches(),
-  /** Last `Sİ-` number issued (the seed uses Sİ-001..014). */
-  docSequence: 14,
+  /** Task type id -> last piece rate and unit used in a plan (the backend remembers it, AN-53). */
+  taskPieceRates: new Map<string, { rate: number; unit: 'WORK' | 'TREE' }>(),
+  /** Last `Sİ-` number issued (the seed uses Sİ-001..015). */
+  docSequence: 15,
   /** Issued access tokens -> user id. */
   tokens: new Map<string, string>(),
   /** Idempotency: POST clientUuid -> created record id. */
@@ -51,7 +53,8 @@ export function resetMockDb() {
   db.workEntries = seedWorkEntries();
   db.attendanceDays = seedAttendanceDays();
   db.stockBatches = seedStockBatches();
-  db.docSequence = 14;
+  db.taskPieceRates.clear();
+  db.docSequence = 15;
   db.tokens.clear();
   db.createdByClient.clear();
 }

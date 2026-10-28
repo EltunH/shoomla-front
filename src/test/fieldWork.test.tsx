@@ -24,7 +24,7 @@ test('journal lists pending lines first with the backend wage figures', async ()
     .slice(1)
     .map((row) => within(row).getByText(/^Sİ-/).textContent);
   // Pending first (AN-50), then the newest work date.
-  expect(docNos.slice(0, 3)).toEqual(['Sİ-012', 'Sİ-014', 'Sİ-011']);
+  expect(docNos.slice(0, 3)).toEqual(['Sİ-012', 'Sİ-014', 'Sİ-015']);
   // Two parcels share one brigade: the line shows the backend share and the total it was split from.
   const split = within(rowOf('Sİ-010'));
   expect(split.getByText('67,50 ₼')).toBeInTheDocument();
@@ -44,7 +44,7 @@ test('status filter goes to the backend', async () => {
   expect(screen.getByText('Sİ-006')).toBeInTheDocument();
   // N of the farm's M lines (P:10861): M is the backend total.
   expect(
-    screen.getByText(t('fieldWork.journal.counter', { shown: 1, total: 13 })),
+    screen.getByText(t('fieldWork.journal.counter', { shown: 1, total: 14 })),
   ).toBeInTheDocument();
 });
 
@@ -159,6 +159,61 @@ test('a spray spends from a batch: stock sum and dose deviation come from the ba
   expect(within(rowOf('Sİ-014')).getByText(t('fieldWork.flags.dose'))).toBeInTheDocument();
 });
 
+test('piece pay: the plan keeps a rate per task, completion pays trees × rate from the backend', async () => {
+  const { user } = await openJournal('sahib@shoomla.az');
+  await user.click(screen.getByRole('button', { name: t('fieldWork.add') }));
+  const drawer = await screen.findByRole('dialog', { name: t('fieldWork.plan.title') });
+  await user.click(within(drawer).getByRole('button', { name: t('fieldWork.plan.payPiece') }));
+  await user.selectOptions(
+    within(drawer).getByRole('combobox', { name: t('fieldWork.plan.task') }),
+    'tt-f1-mow',
+  );
+  expect(within(drawer).getByText(t('fieldWork.plan.pieceBad'))).toBeInTheDocument();
+  const name = 'Ot biçini';
+  await user.type(
+    within(drawer).getByRole('textbox', { name: t('fieldWork.plan.pieceRate', { task: name }) }),
+    '0,5',
+  );
+  expect(within(drawer).queryByText(t('fieldWork.plan.pieceBad'))).not.toBeInTheDocument();
+  expect(within(drawer).getByText(t('fieldWork.plan.atCompletion'))).toBeInTheDocument();
+  await user.click(within(drawer).getByRole('button', { name: t('common.actions.save') }));
+  const planned = within((await screen.findByText(name)).closest('tr')!);
+  expect(planned.getByText(t('fieldWork.piece.byPiece'))).toBeInTheDocument();
+  expect(planned.getByText('0,50 ₼/cərgə')).toBeInTheDocument();
+
+  // Sİ-015: pruning paid per tree (0,20 ₼), measured in rows; 30 rows / 3 people stays above the norm (R-27).
+  await user.click(
+    within(rowOf('Sİ-015')).getByRole('button', { name: t('fieldWork.journal.complete') }),
+  );
+  const dialog = await screen.findByRole('dialog', { name: t('fieldWork.complete.title') });
+  await user.type(within(dialog).getByLabelText(t('fieldWork.complete.actual')), '30');
+  expect(await within(dialog).findByText(/30 cərgə × orta .+ ağac ≈ \d+ ağac/)).toBeInTheDocument();
+  await user.type(
+    within(dialog).getByLabelText(t('fieldWork.piece.rows'), { exact: false }),
+    '1-30',
+  );
+  expect(await within(dialog).findByText(/^30 cərgədə \d+ ağac \(dəqiq\)$/)).toBeInTheDocument();
+  expect(await within(dialog).findByText(/× 0,20 ₼ = .+ · 3 nəfər → adambaşı/)).toBeInTheDocument();
+
+  // Per worker: the sum differs from the trees, the backend flags it.
+  await user.click(within(dialog).getByRole('button', { name: t('fieldWork.piece.each') }));
+  await user.type(within(dialog).getByLabelText(t('fieldWork.piece.workerName')), 'Əli');
+  await user.type(within(dialog).getByLabelText(t('fieldWork.piece.quantity')), '5');
+  expect(await within(dialog).findByText(/İşçilərin cəmi \(5 ağac\)/)).toBeInTheDocument();
+  await user.click(within(dialog).getByRole('button', { name: t('fieldWork.piece.crew') }));
+
+  await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.payable') }));
+  await user.selectOptions(
+    within(dialog).getByRole('combobox', { name: new RegExp(t('fieldWork.complete.assignedBy')) }),
+    'emp-f1-1',
+  );
+  await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
+  await waitFor(() =>
+    expect(within(rowOf('Sİ-015')).getByText(t('fieldWork.status.COMPLETED'))).toBeInTheDocument(),
+  );
+  expect(within(rowOf('Sİ-015')).queryByText(t('fieldWork.piece.byPiece'))).not.toBeInTheDocument();
+}, 20_000);
+
 test('a pending plan is cancelled with a reason and stays in the journal', async () => {
   const { user } = await openJournal('sahib@shoomla.az');
   await user.click(
@@ -193,6 +248,8 @@ test('Operator plans and completes but sees no money and cannot cancel', async (
   await user.click(screen.getByRole('button', { name: t('fieldWork.add') }));
   const drawer = await screen.findByRole('dialog', { name: t('fieldWork.plan.title') });
   expect(within(drawer).queryByLabelText(t('fieldWork.plan.rate'))).not.toBeInTheDocument();
+  // The piece rate is money: the Operator keeps the day wage (3.6.4-rate, Q24).
+  expect(within(drawer).getByRole('button', { name: t('fieldWork.plan.payPiece') })).toBeDisabled();
   expect(
     await within(drawer).findByText(t('fieldWork.plan.wageFooter', { count: 4 })),
   ).toBeInTheDocument();
