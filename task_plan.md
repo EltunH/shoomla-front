@@ -204,7 +204,7 @@ sub-phase, each with green `npm run verify`, `/code-review` high on multi-file c
 - 15e: spec `FIELD_WORK_SPEC` section 11 (2026-10-28), AN-62..AN-70, Q25-Q31 with defaults.
   - 15e-1 (done 2026-10-28): machinery (drawer Texnika / Aqreqat + banners, busy from the plan preview), motor-hours, fuel (balance,
     over block from the preview, no-tank note), detail «TEXNİKA», 423 R-52, cancel fuel text fix.
-  - 15e-2: driver + driver pay (AN-63, AN-64).
+  - 15e-2 (done 2026-10-28): driver + driver pay (AN-63, AN-64).
   - 15e-3: irrigation water fact (AN-68, AN-69): complete block, journal line, detail «Su faktını yaz / düzəlt».
 - 15f: PHI / harvest-window / agronomy / late-season gates.
 - 15g: docs (API_NEEDS, VISUAL_DIFF, wiki), final review.

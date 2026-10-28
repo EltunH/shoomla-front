@@ -142,7 +142,14 @@ prototype page crashes it (`removeChild` error).
        (MTZ-82 + Çiləyici), Sİ-011 (MTZ-82, busy pair), Sİ-007 (6,5 h, YN-001 20 L), Sİ-013 (f2, no tank). Built by a
        subagent from the wiki + spec; `/code-review` high 10 findings, 8 fixed, 2 kept (required inferred fields =
        repo convention, AN-62; TEXNİKA rows on pending lines = prototype). Verify: 88 tests, i18n 919, build; e2e 8.
-     - NEXT 15e-2: driver select + driver pay (AN-63, AN-64), then 15e-3 irrigation.
+     - 15e-2 done 2026-10-28 (4836187): «Sürücü» select (default from the machine card, driver kept out of the monthly
+       names / head count / request while driving), «Sürücü haqqı» box and day-done note from the complete preview
+       `driverPay` (driver-only preview for DAILY drivers), detail «Sürücü» row, 422 `staffIds` banner; attendee chips
+       drop hourly / daily staff (P:14616). Employees carry `isDriver`, `payMode`, `hourRate`, `dayRate` (AN-63, AN-64).
+       Mock drivers Elnur (hourly 8 ₼), Kamran (daily 40 ₼), Tural (f2 monthly). Q27 revised (no money for the
+       Operator). `/code-review` high: 9 findings, 7 fixed, 2 kept (daily driver row = prototype P:15186; test.md not
+       ours). Verify: 93 tests, i18n 935, build; e2e field work + attendance 10.
+     - NEXT 15e-3: irrigation water fact (AN-68, AN-69).
    - Earlier NEXT (now phase 15): field work iteration 2 (FIELD_WORK_SPEC 8.2) - attendance tab and material lines first, or the next module
      (owner choice).
    - Open owner questions with defaults: Q21 (Aqronom / Mühasib hidden), Q20 (phone season table).
