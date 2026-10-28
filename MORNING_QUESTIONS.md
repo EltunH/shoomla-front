@@ -293,7 +293,11 @@ Ids are stable; code comments cite Q1 and Q3.
   planted varieties.
 - Files: `src/mocks/handlers/plantings.ts` (`LIST_READERS`), `src/features/field-work/hooks/useFieldWorkLookups.ts`.
 
-### Q24 - Field work: may the Operator plan «İşə görə» (piece pay)?
+### Q24 - Field work: may the Operator plan «İşə görə» (piece pay)? - ANSWERED 2026-10-28
+
+- Owner answer: no; and monthly staff can never be paid by the piece - «İşə görə» is for day workers only.
+  Built: Operator cannot pick it; in piece mode the «Aylıq maaşlı» toggle is off and a monthly line blocks the save;
+  mock 422 `piece-monthly`.
 
 - Why it matters: the prototype lets every planner pick «İşə görə» and type a rate, but the rate is money and the backend
   forbids the Operator a rate (3.6.4-rate, PF F-12).

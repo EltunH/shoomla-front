@@ -120,6 +120,8 @@ prototype page crashes it (`removeChild` error).
        Global pointer cursor on clickable controls (28198ef, owner request). `/code-review` high: 10 findings, 8
        fixed, 1 kept (bad rows text falls back to the estimate like the prototype), 1 not ours (`vite --open` in
        package.json is an uncommitted change by someone else, left out of the commits).
+     - Owner 2026-10-28: piece pay only for day workers (no monthly staff, no Operator) - built, Q24 answered.
+       `npm run dev` opens Chrome (`vite --open`, owner choice); Playwright starts `npx vite` so tests open nothing.
      - NEXT 15d: «Plan qədər» / «tam ölçü» fills (AN-54), «Davam et» from a completed line.
    - Earlier NEXT (now phase 15): field work iteration 2 (FIELD_WORK_SPEC 8.2) - attendance tab and material lines first, or the next module
      (owner choice).
