@@ -161,6 +161,22 @@
     @apply bg-canvas font-sans text-ink antialiased;
   }
 
+  /* Tailwind v4 preflight drops the pointer on buttons; the prototype sets it on every clickable control (owner
+     request 2026-10-28: selects and checkboxes too). */
+  button,
+  [role='button'],
+  select,
+  summary,
+  input[type='checkbox'],
+  input[type='radio'],
+  label:has(> input[type='checkbox'], > input[type='radio']) {
+    cursor: pointer;
+  }
+  :disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+
   /* Thin slate scrollbars like the prototype (9px; also keeps the content width the prototype measures). */
   ::-webkit-scrollbar {
     width: 9px;
