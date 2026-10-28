@@ -79,6 +79,8 @@ export type PlanRequest = {
     /** The plan's machine / implement, the same on every line (F-39, S6:193). */
     machineId?: string;
     implementId?: string;
+    /** The machine's driver, only with a machine; never one of `staffIds` (AN-63). */
+    driverId?: string;
   }[];
 };
 
@@ -115,8 +117,18 @@ export type CompleteRequest = {
   fuel?: { tankId: string; litresMilli: number };
 };
 
-/** POST /v1/work-entries/{id}/complete-preview (AN-57, AN-61, AN-66); `tankCount` only feeds the per-tank hint. */
+/**
+ * POST /v1/work-entries/{id}/complete-preview (AN-57, AN-61, AN-64, AN-66); `tankCount` only feeds the per-tank hint,
+ * `machineHoursMilli` the hourly driver pay.
+ */
 export type CompletePreviewRequest = Pick<
   CompleteRequest,
-  'farmId' | 'actualMilli' | 'harvest' | 'materials' | 'solutionMilli' | 'piece' | 'fuel'
+  | 'farmId'
+  | 'actualMilli'
+  | 'harvest'
+  | 'materials'
+  | 'solutionMilli'
+  | 'piece'
+  | 'fuel'
+  | 'machineHoursMilli'
 > & { tankCount?: number };

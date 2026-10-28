@@ -782,7 +782,10 @@
       "machineNoHours": "{{name}} — saat yazılmayıb",
       "fuelLine": "{{litres}} · {{docNo}}",
       "fuelLineValue": "{{litres}} · {{docNo}} · FIFO {{value}}",
-      "fuelNone": "yazılmayıb"
+      "fuelNone": "yazılmayıb",
+      "driverRow": "Sürücü",
+      "driverHours": "{{name}} · {{hours}} m-saat × {{rate}} = {{amount}} (işçi borcu)",
+      "driverHoursMasked": "{{name}} · {{hours}} m-saat (işçi borcu)"
     },
     "complete": {
       "title": "İşi tamamla — axşam faktı",
@@ -883,7 +886,19 @@
       "fuelBalance": "{{tank}} · qalıq {{balance}} — Verilmə iş qeydinə ({{docNo}}) və kvartala avto-bağlanır — maya bu kvartala düşür.",
       "fuelOver": "Çəndə bu qədər yanacaq yoxdur — mənfi qalıq yazılmır. Litri azaldın və ya əvvəl alış qeyd edin.",
       "fuelInvalid": "Yanacaq bu sətrə yazıla bilmir — işdə texnika yoxdur və ya iş tarixi hələ gəlməyib.",
-      "noTank": "Yanacaq (L) sahəsi yoxdur, çünki bu bağda yanacaq çəni qeydə alınmayıb. Texnika → Yanacaq → «+ Çən yarat» — sonra hər texnikalı işdə litr yazılır və mayaya düşür."
+      "noTank": "Yanacaq (L) sahəsi yoxdur, çünki bu bağda yanacaq çəni qeydə alınmayıb. Texnika → Yanacaq → «+ Çən yarat» — sonra hər texnikalı işdə litr yazılır və mayaya düşür.",
+      "driver": "Sürücü",
+      "driverHint": "texnikanı idarə edən; təhkim olunan avto-gəlir, dəyişilə bilər",
+      "noDriver": "— sürücü seçilməyib",
+      "driverHourly": "{{name}} · saatlıq {{rate}} ₼/m-saat",
+      "driverHourlyMasked": "{{name}} · saatlıq",
+      "driverDaily": "{{name}} · günəmuzd {{rate}} ₼/gün",
+      "driverDailyMasked": "{{name}} · günəmuzd",
+      "driverMonthly": "{{name}} · aylıq maaşlı",
+      "driverPay": "<b>Sürücü haqqı: {{amount}}</b> — {{name}} · {{rate}}. İşçiyə borc (veriləcək) yazılır, dövr sonu ödəniş qrafiki ilə verilir.",
+      "driverRateHourly": "{{rate}} ₼/motor-saat",
+      "driverRateDaily": "{{rate}} ₼/gün (günəmuzd)",
+      "driverDayDone": "{{name}} — bu günün günəmuzdu başqa işdə artıq yazılıb; ikinci dəfə yazılmır."
     },
     "plan": {
       "title": "Yeni əməliyyat",
@@ -935,6 +950,7 @@
       "multiParcelShare": "Eyni briqada {{count}} kvartalda — günəmuzd haqqı kvartallara bərabər bölünür (hər kvartala ≈ {{share}}). Hər kvartal jurnalda ayrıca sətir olur.",
       "info": "Axşam faktı — nə qədər iş görüldü və hansı materialdan nə qədər işləndi — iş bitəndə jurnaldakı «Tamamla» düyməsi ilə daxil edilir; sərf birbaşa anbardan çıxır.",
       "errors": {
+        "driverInStaff": "Sürücü həm də aylıq işçi kimi yazılıb — bir nəfər iki dəfə sayıla bilməz. Onu işçi sətrindən çıxarın və ya başqa sürücü seçin.",
         "harvestBeforePlanting": "Yığım bu kvartalın ilk əkinindən əvvəlki tarixə yazıla bilməz.",
         "rows": "Cərgə intervalı xətalıdır — «5» və ya «1-10» yazın, kvartalın cərgə sayı daxilində.",
         "varieties": "Seçilmiş sort bu kvartalda əkilməyib.",

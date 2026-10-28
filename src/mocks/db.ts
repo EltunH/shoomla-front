@@ -41,6 +41,8 @@ export const db = {
   fuelIssues: seedFuelIssues(),
   /** Last `YN-` number issued (the seed uses YN-001). */
   fuelSequence: 1,
+  /** Last `MS-` driver pay finance doc issued (the seed uses MS-001, AN-64). */
+  driverPaySequence: 1,
   /** Issued access tokens -> user id. */
   tokens: new Map<string, string>(),
   /** Idempotency: POST clientUuid -> created record id. */
@@ -62,6 +64,7 @@ export function resetMockDb() {
   db.docSequence = 15;
   db.fuelIssues = seedFuelIssues();
   db.fuelSequence = 1;
+  db.driverPaySequence = 1;
   db.tokens.clear();
   db.createdByClient.clear();
 }

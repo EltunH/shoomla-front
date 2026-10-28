@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
+import { db } from '@/mocks/db';
 import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
@@ -501,4 +502,229 @@ test('a farm without a fuel tank shows the no-tank note instead of the litres fi
       exact: false,
     }),
   ).toBeInTheDocument();
+});
+
+// ---- 15e-2 driver and driver pay (AN-63, AN-64) ----
+
+test('plan drawer: a machine brings its card driver, who leaves the monthly staff', async () => {
+  const { user } = await openJournal('sahib@shoomla.az');
+  await user.click(screen.getByRole('button', { name: t('fieldWork.add') }));
+  const drawer = await screen.findByRole('dialog', { name: t('fieldWork.plan.title') });
+  await user.selectOptions(
+    within(drawer).getByRole('combobox', { name: t('fieldWork.plan.task') }),
+    'tt-f1-mow',
+  );
+  // A monthly line naming the MTZ-82 driver and the brigadier.
+  await user.click(within(drawer).getByRole('button', { name: t('fieldWork.monthlyPaid') }));
+  await user.click(within(drawer).getByRole('button', { name: t('fieldWork.plan.pickNames') }));
+  await user.click(within(drawer).getByRole('button', { name: 'Elşən Quliyev' }));
+  await user.click(within(drawer).getByRole('button', { name: 'Elnur Məmmədov' }));
+  // The names button toggles the picker shut.
+  await user.click(
+    within(drawer).getByRole('button', { name: 'Elşən Quliyev, Elnur Məmmədov', expanded: true }),
+  );
+  // No machine, no driver select (P:13974).
+  expect(
+    within(drawer).queryByLabelText(t('fieldWork.machine.driver'), { exact: false }),
+  ).not.toBeInTheDocument();
+
+  await user.selectOptions(
+    await within(drawer).findByLabelText(t('fieldWork.machine.machine'), { exact: false }),
+    'mc-f1-mtz82',
+  );
+  const driver = within(drawer).getByLabelText(t('fieldWork.machine.driver'), { exact: false });
+  expect(driver).toHaveValue('emp-f1-3');
+  expect(
+    within(driver).getByRole('option', {
+      name: t('fieldWork.machine.driverHourly', { name: 'Elnur Məmmədov', rate: '8' }),
+    }),
+  ).toBeInTheDocument();
+  expect(
+    within(driver).getByRole('option', {
+      name: t('fieldWork.machine.driverDaily', { name: 'Kamran Əliyev', rate: '40' }),
+    }),
+  ).toBeInTheDocument();
+  // Not counted twice (S6:179): the driver left the monthly line...
+  expect(within(drawer).getByRole('button', { name: 'Elşən Quliyev' })).toBeInTheDocument();
+  // ...and is back on it once someone else drives.
+  await user.selectOptions(driver, 'emp-f1-4');
+  expect(
+    within(drawer).getByRole('button', { name: 'Elşən Quliyev, Elnur Məmmədov' }),
+  ).toBeInTheDocument();
+  await user.selectOptions(driver, 'emp-f1-3');
+  expect(within(drawer).getByRole('button', { name: 'Elşən Quliyev' })).toBeInTheDocument();
+
+  await user.click(within(drawer).getByRole('button', { name: t('common.actions.save') }));
+  await waitFor(() => expect(drawer).not.toBeInTheDocument());
+  const row = (await screen.findByText('Ot biçini')).closest('tr')!;
+  const docNo = within(row).getByText(/^Sİ-/).textContent;
+  await user.click(
+    within(row).getByRole('button', { name: t('fieldWork.journal.viewEntry', { docNo }) }),
+  );
+  const detail = await screen.findByRole('dialog', { name: new RegExp(docNo) });
+  expect(within(detail).getByText(t('fieldWork.detail.driverRow'))).toBeInTheDocument();
+  expect(within(detail).getByText('Elnur Məmmədov')).toBeInTheDocument();
+  // The plan went out without the driver in the monthly staff.
+  expect(within(detail).getByText('Elşən Quliyev')).toBeInTheDocument();
+});
+
+test('plan drawer: a 422 for the driver in the monthly staff gets its own message', async () => {
+  server.use(
+    http.post(`${env.apiBaseUrl}/v1/work-entries`, () =>
+      HttpResponse.json(
+        {
+          error: {
+            code: 'VALIDATION',
+            message: 'The driver is also in the monthly staff',
+            details: { field: 'staffIds' },
+          },
+        },
+        { status: 422 },
+      ),
+    ),
+  );
+  const { user } = await openJournal('sahib@shoomla.az');
+  await user.click(screen.getByRole('button', { name: t('fieldWork.add') }));
+  const drawer = await screen.findByRole('dialog', { name: t('fieldWork.plan.title') });
+  await user.selectOptions(
+    within(drawer).getByRole('combobox', { name: t('fieldWork.plan.task') }),
+    'tt-f1-mow',
+  );
+  await user.click(within(drawer).getByRole('button', { name: t('common.actions.save') }));
+  expect(
+    await within(drawer).findByText(t('fieldWork.plan.errors.driverInStaff')),
+  ).toBeInTheDocument();
+});
+
+test('complete: the hourly driver pay comes from the preview; the detail shows the driver row', async () => {
+  const { user } = await openJournal('sahib@shoomla.az');
+  const dialog = await openComplete(user, 'Sİ-011');
+  await user.type(
+    within(dialog).getByLabelText(t('fieldWork.machine.hours', { machine: 'Belarus MTZ-82' }), {
+      exact: false,
+    }),
+    '6,5',
+  );
+  // 6,5 motor-hours × 8 ₼ is the backend's figure (AN-64).
+  expect(await within(dialog).findByText(/^Sürücü haqqı: 52\s₼$/)).toBeInTheDocument();
+  expect(within(dialog).getByText(/Elnur Məmmədov · 8\s₼\/motor-saat\./)).toBeInTheDocument();
+  await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
+  await waitFor(() =>
+    expect(within(rowOf('Sİ-011')).getByText(t('fieldWork.status.COMPLETED'))).toBeInTheDocument(),
+  );
+
+  await user.click(
+    within(rowOf('Sİ-011')).getByRole('button', {
+      name: t('fieldWork.journal.viewEntry', { docNo: 'Sİ-011' }),
+    }),
+  );
+  const detail = await screen.findByRole('dialog', { name: /Sİ-011/ });
+  expect(
+    within(detail).getByText(
+      t('fieldWork.detail.driverHours', {
+        name: 'Elnur Məmmədov',
+        hours: '6,50',
+        rate: '8 ₼',
+        amount: '52 ₼',
+      }),
+    ),
+  ).toBeInTheDocument();
+});
+
+test('complete: a day-wage driver already charged that day gets the day-done box, no pay', async () => {
+  // Another line of the same day already wrote the day wage of the driver (P:15000).
+  const spray = db.workEntries.find((item) => item.docNo === 'Sİ-014')!;
+  db.workEntries = [
+    ...db.workEntries,
+    {
+      ...spray,
+      id: 'we-charged',
+      docNo: 'Sİ-099',
+      status: 'COMPLETED',
+      driverPay: {
+        mode: 'DAILY',
+        rate: 4000,
+        hoursMilli: null,
+        amount: 4000,
+        financeDocNo: 'MS-099',
+      },
+    },
+  ];
+  const { user } = await openJournal('sahib@shoomla.az');
+  await user.click(
+    within(rowOf('Sİ-014')).getByRole('button', { name: t('fieldWork.journal.complete') }),
+  );
+  const dialog = await screen.findByRole('dialog', { name: t('fieldWork.complete.title') });
+  expect(
+    await within(dialog).findByText(
+      t('fieldWork.machine.driverDayDone', { name: 'Kamran Əliyev' }),
+    ),
+  ).toBeInTheDocument();
+  expect(within(dialog).queryByText(/^Sürücü haqqı/)).not.toBeInTheDocument();
+});
+
+test('a role without money sees the driver pay mode but no rate and no amount', async () => {
+  type PreviewAnswer = {
+    data: { driverPay: { hoursMilli: number | null; amount: number | null } | null };
+  };
+  const answers: PreviewAnswer[] = [];
+  const onResponse = async ({ request, response }: { request: Request; response: Response }) => {
+    if (request.url.endsWith('/complete-preview')) {
+      answers.push((await response.clone().json()) as PreviewAnswer);
+    }
+  };
+  server.events.on('response:mocked', onResponse);
+  try {
+    const { user } = await openJournal('operator@shoomla.az');
+    await user.click(screen.getByRole('button', { name: t('fieldWork.add') }));
+    const drawer = await screen.findByRole('dialog', { name: t('fieldWork.plan.title') });
+    await user.selectOptions(
+      await within(drawer).findByLabelText(t('fieldWork.machine.machine'), { exact: false }),
+      'mc-f1-mtz82',
+    );
+    const driver = within(drawer).getByLabelText(t('fieldWork.machine.driver'), { exact: false });
+    expect(
+      within(driver).getByRole('option', {
+        name: t('fieldWork.machine.driverHourlyMasked', { name: 'Elnur Məmmədov' }),
+      }),
+    ).toBeInTheDocument();
+    expect(
+      within(driver).getByRole('option', {
+        name: t('fieldWork.machine.driverDailyMasked', { name: 'Kamran Əliyev' }),
+      }),
+    ).toBeInTheDocument();
+    await user.click(within(drawer).getByRole('button', { name: t('common.actions.cancel') }));
+
+    // Sİ-007: the seeded hourly pay, without the rate and the amount.
+    await user.click(
+      within(rowOf('Sİ-007')).getByRole('button', {
+        name: t('fieldWork.journal.viewEntry', { docNo: 'Sİ-007' }),
+      }),
+    );
+    const detail = await screen.findByRole('dialog', { name: /Sİ-007/ });
+    expect(
+      within(detail).getByText(
+        t('fieldWork.detail.driverHoursMasked', { name: 'Elnur Məmmədov', hours: '6,50' }),
+      ),
+    ).toBeInTheDocument();
+    await user.click(within(detail).getByRole('button', { name: t('common.actions.close') }));
+
+    await user.click(
+      within(rowOf('Sİ-011')).getByRole('button', { name: t('fieldWork.journal.complete') }),
+    );
+    const dialog = await screen.findByRole('dialog', { name: t('fieldWork.complete.title') });
+    await user.type(
+      within(dialog).getByLabelText(t('fieldWork.machine.hours', { machine: 'Belarus MTZ-82' }), {
+        exact: false,
+      }),
+      '6,5',
+    );
+    await waitFor(() =>
+      expect(answers.some((answer) => answer.data.driverPay?.hoursMilli === 6500)).toBe(true),
+    );
+    expect(answers.at(-1)?.data.driverPay?.amount).toBeNull();
+    expect(within(dialog).queryByText(/^Sürücü haqqı/)).not.toBeInTheDocument();
+  } finally {
+    server.events.removeListener('response:mocked', onResponse);
+  }
 });

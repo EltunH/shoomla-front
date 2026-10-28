@@ -41,13 +41,26 @@ export const workerCategorySchema = z.object({
   active: z.boolean(),
 });
 
-/** GET /v1/employees: monthly staff, name list only for the forms (3.10 note 2). */
+/** How a driver is paid (R-39 + daily Task 8): per motor-hour, once per working day, or by the monthly salary. */
+export const driverPayModeSchema = z.enum(['HOURLY', 'DAILY', 'MONTHLY']);
+
+/**
+ * GET /v1/employees: monthly staff, name list for the forms (3.10 note 2). The driver fields are R-39's and NOT IN
+ * BACKEND YET (docs/API_NEEDS.md AN-63; names (inferred)): the drawer's «Sürücü» options are the employees with
+ * `isDriver` (P:13971), so they extend this lookup instead of a second endpoint.
+ */
 export const employeeSchema = z.object({
   id: z.string(),
   farmId: z.string(),
   name: z.string(),
   position: z.string().nullable(),
   active: z.boolean(),
+  isDriver: z.boolean(),
+  /** Null for an employee who is not a driver. */
+  payMode: driverPayModeSchema.nullable(),
+  /** Qepik per motor-hour (HOURLY) and per day (DAILY); null when not set or masked for the role (Q27). */
+  hourRate: z.number().int().nullable(),
+  dayRate: z.number().int().nullable(),
 });
 
 /**
@@ -60,7 +73,7 @@ export const machineOptionSchema = z.object({
   class: z.enum(['SELF_PROPELLED', 'IMPLEMENT']),
   /** Machine type label («Traktor», «Çiləyici»). */
   typeName: z.string(),
-  /** Driver on the machine card; the driver select is 15e-2 (AN-63). */
+  /** Driver on the machine card: the plan drawer's default driver (S12:196, AN-63). */
   driverId: z.string().nullable(),
 });
 
@@ -176,6 +189,23 @@ export const workEntrySchema = z.object({
       value: z.number().int().nullable(),
     }),
   ),
+  /** Driver of the plan's machine (P:14037); NOT IN BACKEND YET (AN-63), the card holds the only driver in W5. */
+  driverId: z.string().nullable(),
+  driverName: z.string().nullable(),
+  /**
+   * Driver pay written at completion as an unpaid labour debt with its own finance doc (R-39, AN-64): hours × hour
+   * rate, the day rate once per driver and day, nothing for a monthly driver. Money null when masked; null while
+   * pending or without a driver.
+   */
+  driverPay: z
+    .object({
+      mode: driverPayModeSchema,
+      rate: z.number().int().nullable(),
+      hoursMilli: z.number().int().nullable(),
+      amount: z.number().int().nullable(),
+      financeDocNo: z.string().nullable(),
+    })
+    .nullable(),
 });
 
 /** POST /v1/work-entries/preview (AN-52): the figures the prototype drawer shows live, computed by the backend. */
@@ -321,6 +351,19 @@ export const completePreviewSchema = z.object({
   fuel: z
     .object({ tankId: z.string(), balanceMilli: z.number().int(), short: z.boolean() })
     .nullable(),
+  /**
+   * Driver pay of the line for the motor-hours asked (AN-64, C9); `dayAlreadyCharged` = a daily driver whose day rate
+   * another line of that day already wrote (P:15000). Money null when masked; null without a driver.
+   */
+  driverPay: z
+    .object({
+      mode: driverPayModeSchema,
+      rate: z.number().int().nullable(),
+      hoursMilli: z.number().int().nullable(),
+      amount: z.number().int().nullable(),
+      dayAlreadyCharged: z.boolean(),
+    })
+    .nullable(),
 });
 
 // ---- Forms: input shape only. Wages, shares, norms and totals are the backend's. ----
@@ -340,6 +383,8 @@ export const planFormSchema = z.object({
   /** One machine and implement per plan, sent on every line (F-39); '' = none. */
   machineId: z.string(),
   implementId: z.string(),
+  /** Driver of the machine, sent only with a machine (P:14037); '' = none. */
+  driverId: z.string(),
   responsibleId: z.string().min(1, { error: VALIDATION_KEYS.required }),
   workers: z.array(
     z

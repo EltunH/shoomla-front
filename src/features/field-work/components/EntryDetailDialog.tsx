@@ -234,7 +234,10 @@ export function EntryDetailDialog({ entry, lookups, onClose, onComplete }: Entry
   );
 }
 
-/** «TEXNİKA» rows (P:4512-4522, P:15180-15185): machine with its motor-hours, fuel with the FIFO value; no implement. */
+/**
+ * «TEXNİKA» rows (P:4512-4522, P:15180-15188): machine with its motor-hours, fuel with the FIFO value, the driver; no
+ * implement.
+ */
 function MachineBox({ entry }: { entry: WorkEntry }) {
   const { t } = useTranslation();
   const name = entry.machineName ?? '—';
@@ -262,6 +265,27 @@ function MachineBox({ entry }: { entry: WorkEntry }) {
       lines: fuel.length ? fuel : [t('fieldWork.detail.fuelNone')],
     },
   ];
+  // «Sürücü» (P:15186-15188): the name, plus the backend's figures for an hourly driver with hours (AN-64); the rate
+  // and the amount are left out when masked.
+  const pay = entry.driverPay;
+  if (entry.driverName) {
+    const hours = pay?.mode === 'HOURLY' && pay.hoursMilli ? pay.hoursMilli : null;
+    const options = { name: entry.driverName, hours: formatQuantity(hours ?? 0, null) };
+    rows.push({
+      key: t('fieldWork.detail.driverRow'),
+      lines: [
+        hours === null
+          ? entry.driverName
+          : pay?.rate == null || pay.amount === null
+            ? t('fieldWork.detail.driverHoursMasked', options)
+            : t('fieldWork.detail.driverHours', {
+                ...options,
+                rate: formatMoney(pay.rate),
+                amount: formatMoney(pay.amount),
+              }),
+      ],
+    });
+  }
   return (
     <div className="mt-3 rounded-[10px] border border-divider bg-canvas px-3 py-[10px]">
       <p className="mb-1.5 flex items-center gap-[7px] text-[11px] font-bold tracking-[0.03em] text-subtle">

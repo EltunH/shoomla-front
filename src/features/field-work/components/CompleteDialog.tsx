@@ -175,6 +175,7 @@ export function CompleteDialog({
     treesOverride,
     fuelLitres,
     pickedTankId,
+    machineHours,
   ] = useWatch({
     control: form.control,
     name: [
@@ -193,6 +194,7 @@ export function CompleteDialog({
       'treesOverride',
       'fuelLitres',
       'fuelTankId',
+      'machineHours',
     ],
   });
   // One line from the first batch once the stock is known (prototype `_seedConfirmMats`, P:10871).
@@ -270,9 +272,19 @@ export function CompleteDialog({
     hasMachine && fuelTankId && isDecimal(fuelLitres) && toScaled(fuelLitres, MILLI) > 0
       ? { fuel: { tankId: fuelTankId, litresMilli: toScaled(fuelLitres, MILLI) } }
       : null;
+  // Motor-hours are stored only when worked (P:14981); they also price an hourly driver (AN-64).
+  const hoursPart =
+    hasMachine && isDecimal(machineHours) && toScaled(machineHours, MILLI) > 0
+      ? { machineHoursMilli: toScaled(machineHours, MILLI) }
+      : null;
+  const hasDriver = hasMachine && entry.driverId !== null;
+  // A daily driver's pay needs no input, so that line asks at once; an hourly one waits for the hours, a monthly one
+  // is never paid here (P:14994-15001). The pay mode is not money: it is sent to every role.
+  const isDailyDriver =
+    hasDriver && lookups.drivers.find((item) => item.id === entry.driverId)?.payMode === 'DAILY';
   const previewBody: CompletePreviewRequest | null =
-    factPart || materialPart || piecePart || fuelPart
-      ? { farmId, ...factPart, ...materialPart, ...piecePart, ...fuelPart }
+    factPart || materialPart || piecePart || fuelPart || hoursPart || isDailyDriver
+      ? { farmId, ...factPart, ...materialPart, ...piecePart, ...fuelPart, ...hoursPart }
       : null;
   // Debounce the serialised body: a fresh object every render would restart the timer forever.
   const bodyJson = JSON.stringify(previewBody);
@@ -563,10 +575,7 @@ export function CompleteDialog({
             ...(values.wageStatus === 'PAID' ? { paidById: values.paidById } : {}),
           }
         : {}),
-      // Motor-hours are stored only when worked (P:14981).
-      ...(hasMachine && isDecimal(values.machineHours) && toScaled(values.machineHours, MILLI) > 0
-        ? { machineHoursMilli: toScaled(values.machineHours, MILLI) }
-        : {}),
+      ...hoursPart,
       ...fuelPart,
     };
     complete.mutate(
@@ -632,6 +641,10 @@ export function CompleteDialog({
     lookups.parcelName(entry.parcelId, entry.parcelNo),
     lookups.crewText(entry),
   ].join(' · ');
+  // Hourly and daily drivers are paid by the hour / day, not as monthly attendees (P:14616).
+  const attendeeChoices = lookups.employees.filter(
+    (person) => person.payMode !== 'HOURLY' && person.payMode !== 'DAILY',
+  );
   const personOptions = lookups.people.map((person) => (
     <option key={person.id} value={person.id}>
       {person.isMe ? t('fieldWork.me', { name: person.name }) : person.name}
@@ -1399,10 +1412,12 @@ export function CompleteDialog({
             tankId={fuelTankId}
             onTankChange={(id) => form.setValue('fuelTankId', id)}
             fuel={fuelAnswer}
+            // Only an answer for the current hours: no stale amount while they change.
+            driverPay={hasDriver && isCurrent ? (shown?.driverPay ?? null) : null}
           />
         )}
 
-        {lookups.employees.length > 0 && (
+        {attendeeChoices.length > 0 && (
           <div>
             <p className="mb-1.5 text-label font-semibold text-ink-2">
               {t('fieldWork.complete.attendees')}{' '}
@@ -1411,7 +1426,7 @@ export function CompleteDialog({
               </span>
             </p>
             <div className="flex flex-wrap gap-2">
-              {lookups.employees.map((person) => {
+              {attendeeChoices.map((person) => {
                 const isOn = attendeeIds.includes(person.id);
                 return (
                   <button

@@ -86,7 +86,8 @@ test('owner completes a piece-paid pruning line', async ({ page }) => {
   await expect(row.getByText(/420/)).toBeVisible();
 });
 
-// 15e-1: a line on the MTZ-82 completes with motor-hours and fuel; the tank balance check is the backend's (AN-66).
+// 15e-1 / 15e-2: a line on the MTZ-82 completes with motor-hours, driver pay and fuel; the tank balance check and the
+// driver pay are the backend's (AN-66, AN-64).
 test('owner completes a tractor line with motor-hours and fuel', async ({ page }) => {
   await page.goto('/field-work');
   await page.getByLabel('E-poçt').fill('sahib@shoomla.az');
@@ -98,6 +99,8 @@ test('owner completes a tractor line with motor-hours and fuel', async ({ page }
   const dialog = page.getByRole('dialog', { name: 'İşi tamamla — axşam faktı' });
   await dialog.getByLabel('Axşam: faktiki kəmiyyət').fill('10');
   await dialog.getByLabel('Motor-saat — Belarus MTZ-82').fill('6,5');
+  // 15e-2: the card's hourly driver is paid 6,5 × 8 ₼ - the backend preview's figure (AN-64).
+  await expect(dialog.getByText(/^Sürücü haqqı: 52\s₼$/)).toBeVisible();
   const litres = dialog.getByLabel('Yanacaq — bu işdə neçə litr işlənib');
   await litres.fill('600');
   await expect(dialog.getByText(/^Çəndə bu qədər yanacaq yoxdur/)).toBeVisible();
@@ -117,4 +120,7 @@ test('owner completes a tractor line with motor-hours and fuel', async ({ page }
   const detail = page.getByRole('dialog', { name: /Sİ-011/ });
   await expect(detail.getByText('Belarus MTZ-82 — bu işdə 6,50 m/saat')).toBeVisible();
   await expect(detail.getByText(/^20 L · YN-002 · FIFO 22\s₼$/)).toBeVisible();
+  await expect(
+    detail.getByText(/^Elnur Məmmədov · 6,50 m-saat × 8\s₼ = 52\s₼ \(işçi borcu\)$/),
+  ).toBeVisible();
 });

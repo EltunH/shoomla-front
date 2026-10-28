@@ -15,5 +15,6 @@ test('owner records today’s attendance', async ({ page }) => {
   await dialog.getByRole('button', { name: 'Hamısını seç' }).click();
   await dialog.getByRole('button', { name: 'Saxla' }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByText('Bu gün: 2 daimi', { exact: false })).toBeVisible();
+  // f1 staff: two monthly workers and two drivers (15e-2).
+  await expect(page.getByText('Bu gün: 4 daimi', { exact: false })).toBeVisible();
 });

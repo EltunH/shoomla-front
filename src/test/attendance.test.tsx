@@ -67,9 +67,10 @@ test('the brigade records today; the record shows on the today card', async () =
   );
   await user.click(within(dialog).getByRole('button', { name: t('fieldWork.attendance.save') }));
 
+  // f1 staff: Elşən, Rauf and the two drivers (15e-2, AN-63) - drivers are employees too.
   expect(
     await screen.findByText(
-      t('fieldWork.attendance.todayFilled', { staff: 2, crews: '—', who: 'Elçin Şəfa' }),
+      t('fieldWork.attendance.todayFilled', { staff: 4, crews: '—', who: 'Elçin Şəfa' }),
     ),
   ).toBeInTheDocument();
 });

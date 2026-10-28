@@ -782,7 +782,10 @@
       "machineNoHours": "{{name}} — hours not recorded",
       "fuelLine": "{{litres}} · {{docNo}}",
       "fuelLineValue": "{{litres}} · {{docNo}} · FIFO {{value}}",
-      "fuelNone": "not recorded"
+      "fuelNone": "not recorded",
+      "driverRow": "Driver",
+      "driverHours": "{{name}} · {{hours}} motor-hours × {{rate}} = {{amount}} (employee debt)",
+      "driverHoursMasked": "{{name}} · {{hours}} motor-hours (employee debt)"
     },
     "complete": {
       "title": "Complete work — evening actual",
@@ -883,7 +886,19 @@
       "fuelBalance": "{{tank}} · balance {{balance}} — The issue is linked to the work record ({{docNo}}) and the parcel automatically — the cost goes to this parcel.",
       "fuelOver": "The tank does not hold this much fuel — a negative balance is not recorded. Lower the litres or record a purchase first.",
       "fuelInvalid": "Fuel cannot be recorded on this line — the work has no machine or its date has not come yet.",
-      "noTank": "There is no fuel (L) field because no fuel tank is registered on this orchard. Machinery → Fuel → «+ Create tank» — then litres are recorded on every machine job and go into the cost."
+      "noTank": "There is no fuel (L) field because no fuel tank is registered on this orchard. Machinery → Fuel → «+ Create tank» — then litres are recorded on every machine job and go into the cost.",
+      "driver": "Driver",
+      "driverHint": "drives the machine; the assigned driver comes in by default and can be changed",
+      "noDriver": "— no driver",
+      "driverHourly": "{{name}} · hourly {{rate}} ₼/motor-hour",
+      "driverHourlyMasked": "{{name}} · hourly",
+      "driverDaily": "{{name}} · day wage {{rate}} ₼/day",
+      "driverDailyMasked": "{{name}} · day wage",
+      "driverMonthly": "{{name}} · monthly salary",
+      "driverPay": "<b>Driver pay: {{amount}}</b> — {{name}} · {{rate}}. Recorded as a debt to the employee (payable), paid on the period-end payment schedule.",
+      "driverRateHourly": "{{rate}} ₼/motor-hour",
+      "driverRateDaily": "{{rate}} ₼/day (day wage)",
+      "driverDayDone": "{{name}} — today’s day wage is already recorded on another work; it is not recorded twice."
     },
     "plan": {
       "title": "New operation",
@@ -935,6 +950,7 @@
       "multiParcelShare": "The same brigade on {{count}} parcels — the day wage is split equally between them (≈ {{share}} per parcel). Each parcel becomes its own journal line.",
       "info": "The evening actual — how much work was done and how much of which material was used — is entered with the journal's «Complete» button when the work ends; use leaves stock directly.",
       "errors": {
+        "driverInStaff": "The driver is also listed as monthly staff — one person cannot be counted twice. Remove them from the worker line or pick another driver.",
         "harvestBeforePlanting": "A harvest cannot be dated before the parcel's first planting.",
         "rows": "Row range is invalid — enter «5» or «1-10» within the parcel's row count.",
         "varieties": "The chosen variety is not planted on this parcel.",

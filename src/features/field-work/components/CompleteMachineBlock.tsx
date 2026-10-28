@@ -1,9 +1,10 @@
-import { CircleAlert, Fuel } from 'lucide-react';
+import { CircleAlert, Fuel, Truck } from 'lucide-react';
 import type { FieldErrors, UseFormRegister } from 'react-hook-form';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { useFieldError } from '@/shared/i18n';
+import { formatMoney } from '@/shared/lib/format';
 import { ErrorState, Input, Select } from '@/shared/ui';
-import { formatQuantity } from '../format';
+import { formatQuantity, formatRate } from '../format';
 import type { CompleteFormValues, CompletePreview, FuelTankOption, WorkEntry } from '../types';
 
 type CompleteMachineBlockProps = {
@@ -20,6 +21,8 @@ type CompleteMachineBlockProps = {
   onTankChange: (tankId: string) => void;
   /** The preview's fuel answer for the current litres (AN-66); null without a fuel line. */
   fuel: CompletePreview['fuel'];
+  /** The preview's driver pay for the current motor-hours (AN-64); null without a driver or an answer. */
+  driverPay: CompletePreview['driverPay'];
 };
 
 const label = 'mb-1.5 block text-label font-semibold text-ink-2';
@@ -27,9 +30,9 @@ const label = 'mb-1.5 block text-label font-semibold text-ink-2';
 const control = 'min-h-0 rounded-control px-3 py-[10px] pointer-coarse:min-h-11';
 
 /**
- * F2 machine block (P:4831-4856), only on a line with a machine: optional motor-hours and fuel litres from a tank.
- * The balance and the over-balance block are the backend's (tank options, complete preview `fuel.short`, AN-66).
- * Driver pay is 15e-2.
+ * F2 machine block (P:4831-4856), only on a line with a machine: optional motor-hours, the driver pay boxes and fuel
+ * litres from a tank. The balance, the over-balance block and the driver pay are the backend's (tank options,
+ * complete preview `fuel.short` AN-66, `driverPay` AN-64).
  */
 export function CompleteMachineBlock({
   entry,
@@ -41,8 +44,24 @@ export function CompleteMachineBlock({
   tankId,
   onTankChange,
   fuel,
+  driverPay,
 }: CompleteMachineBlockProps) {
   const { t } = useTranslation();
+  const driverName = entry.driverName ?? '—';
+  // Shown only with an amount above 0 (P:15001): a monthly driver, no hours, or a masked role (Q27) get no box.
+  const payBox =
+    driverPay && driverPay.amount !== null && driverPay.amount > 0 && driverPay.rate !== null
+      ? {
+          amount: formatMoney(driverPay.amount),
+          name: driverName,
+          rate: t(
+            driverPay.mode === 'DAILY'
+              ? 'fieldWork.machine.driverRateDaily'
+              : 'fieldWork.machine.driverRateHourly',
+            { rate: formatRate(driverPay.rate) },
+          ),
+        }
+      : null;
   const fieldError = useFieldError();
   const tank = tanks?.find((item) => item.id === tankId);
   const balanceMilli = fuel?.tankId === tankId ? fuel.balanceMilli : tank?.balanceMilli;
@@ -71,6 +90,23 @@ export function CompleteMachineBlock({
           </p>
         )}
         <p className="mt-[3px] text-caption text-subtle">{t('fieldWork.machine.hoursNote')}</p>
+        {payBox && (
+          <p className="mt-[9px] flex items-start gap-2 rounded-[9px] border border-view-border bg-selected px-3 py-[9px] text-[11.5px] leading-[1.5] text-view-ink tnum">
+            <Truck aria-hidden className="mt-px size-[14px] flex-none text-view" />
+            <span>
+              <Trans
+                i18nKey="fieldWork.machine.driverPay"
+                values={payBox}
+                components={{ b: <b /> }}
+              />
+            </span>
+          </p>
+        )}
+        {driverPay?.dayAlreadyCharged && (
+          <p className="mt-[9px] rounded-[9px] border border-border bg-canvas px-3 py-[9px] text-[11.5px] leading-[1.5] text-ink-3">
+            {t('fieldWork.machine.driverDayDone', { name: driverName })}
+          </p>
+        )}
       </div>
 
       {tanksError !== null && <ErrorState error={tanksError} onRetry={onTanksRetry} />}

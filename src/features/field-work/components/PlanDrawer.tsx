@@ -104,6 +104,16 @@ function pieceRateOf(values: PlanFormValues, taskType: TaskType | undefined): Pi
   };
 }
 
+/** The plan's driver: only with a machine (P:14037); '' = none. */
+const driverOf = (values: PlanFormValues) => (values.machineId ? values.driverId : '');
+
+/**
+ * Named monthly staff of a line without the driver: a driver is never also counted as monthly staff (S6:179). The
+ * form keeps the name, so it comes back when the driver changes or the machine is cleared (P:13955-13959).
+ */
+const staffOf = (worker: WorkerValues, driverId: string) =>
+  worker.staffIds.filter((id) => id !== driverId);
+
 /** Plan request from the form. Daily lines go to `workers`, named monthly staff to `staffIds` (PF F-d). */
 function toRequest(
   farmId: string,
@@ -139,7 +149,7 @@ function toRequest(
       ...new Set(
         values.workers
           .filter((worker) => worker.kind === 'MONTHLY')
-          .flatMap((worker) => worker.staffIds),
+          .flatMap((worker) => staffOf(worker, driverOf(values))),
       ),
     ],
     entries: values.lines.map((line) => ({
@@ -152,6 +162,7 @@ function toRequest(
       fertigation: line.fertigation,
       ...(values.machineId ? { machineId: values.machineId } : {}),
       ...(values.implementId ? { implementId: values.implementId } : {}),
+      ...(driverOf(values) ? { driverId: driverOf(values) } : {}),
     })),
   };
 }
@@ -183,6 +194,7 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
       date: today,
       machineId: '',
       implementId: '',
+      driverId: '',
       responsibleId: lookups.me.id,
       // Prototype default brigade: 4 people of the first category, men (P:13788, D-03).
       workers: [
@@ -202,6 +214,7 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
   const lines = useFieldArray({ control: form.control, name: 'lines' });
   const values = useWatch({ control: form.control }) as PlanFormValues;
   const errors = form.formState.errors;
+  const driverId = driverOf(values);
 
   // Preview as soon as the brigade is complete (AN-52): the shares only need the number of parcel lines, so a line
   // without a task yet still counts, like the prototype's live footer (P:5227).
@@ -210,7 +223,7 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
   );
   const isWorkerReady = (worker: WorkerValues) =>
     worker.kind === 'MONTHLY'
-      ? worker.staffIds.length > 0
+      ? staffOf(worker, driverId).length > 0
       : Boolean(worker.categoryId) &&
         isHeadcount(worker.headcount) &&
         // A hidden day rate does not hold up a piece plan.
@@ -268,7 +281,9 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
       }
       const key =
         (error.rule ? RULE_ERRORS[error.rule] : undefined) ??
-        (error.field === 'workers' ? 'fieldWork.plan.errors.emptyBrigade' : undefined);
+        (error.field === 'workers' ? 'fieldWork.plan.errors.emptyBrigade' : undefined) ??
+        // AN-63: the driver is also named as monthly staff.
+        (error.field === 'staffIds' ? 'fieldWork.plan.errors.driverInStaff' : undefined);
       if (key) {
         setFormError(t(key));
         return;
@@ -354,6 +369,9 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
       });
     }
   };
+  const setDriver = (id: string) => form.setValue('driverId', id, { shouldDirty: true });
+  // The driver is not offered as monthly staff either.
+  const staffChoices = lookups.employees.filter((person) => person.id !== driverId);
   const workerError = (index: number) => {
     const error = errors.workers?.[index];
     const message =
@@ -433,6 +451,9 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
           register={form.register}
           machineId={values.machineId}
           implementId={values.implementId}
+          drivers={lookups.drivers}
+          driverId={driverId}
+          onDriverChange={setDriver}
           busy={hasUnit ? preview.data?.machineBusy : undefined}
           noTractorId={noTractorId}
         />
@@ -564,7 +585,7 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
                   worker.gender === 'FEMALE'
                     ? (category?.rateFemale ?? category?.rate)
                     : category?.rate;
-                const names = worker.staffIds.map((id) => lookups.personName(id));
+                const names = staffOf(worker, driverId).map((id) => lookups.personName(id));
                 const error = workerError(index);
                 return (
                   <div
@@ -613,7 +634,7 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
                       )}
                       <span className="flex-none text-label text-muted">
                         {isMonthly
-                          ? t('fieldWork.people', { count: worker.staffIds.length })
+                          ? t('fieldWork.people', { count: names.length })
                           : t('fieldWork.plan.peopleUnit')}
                       </span>
                       <button
@@ -629,12 +650,12 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
                     {isMonthly && namesOpen === field.id && (
                       <div className="mt-2 overflow-hidden rounded-[10px] border border-border bg-surface shadow-dropdown">
                         <div className="max-h-[190px] overflow-y-auto">
-                          {lookups.employees.length === 0 && (
+                          {staffChoices.length === 0 && (
                             <p className="px-[11px] py-[9px] text-label text-muted">
                               {t('fieldWork.plan.noStaff')}
                             </p>
                           )}
-                          {lookups.employees.map((person) => {
+                          {staffChoices.map((person) => {
                             const isOn = worker.staffIds.includes(person.id);
                             return (
                               <button

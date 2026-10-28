@@ -61,6 +61,8 @@ export function useFieldWorkLookups(farmId: string) {
     taskTypes: (taskTypes.data ?? []).filter((item) => item.active),
     categories: (categories.data ?? []).filter((item) => item.active && item.kind === 'DAILY'),
     employees: employeeList,
+    /** «Sürücü» options: active staff marked as drivers (P:13971, AN-63). */
+    drivers: employeeList.filter((item) => item.isDriver),
     parcels: parcels.parcels,
     people,
     taskType,

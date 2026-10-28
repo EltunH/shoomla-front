@@ -5,14 +5,14 @@ import type { FuelTankOption, MachineOption, WorkEntry } from '@/features/field-
 // Names marked (mock) are from no source; the prototype has no seed for any of these (P:8336).
 
 export const MACHINES: (MachineOption & { farmId: string })[] = [
-  // P:3637 «Belarus MTZ-82» Traktor; its driver is 15e-2 (AN-63), so no driver yet.
+  // P:3637 «Belarus MTZ-82» Traktor; card driver «Elnur Məmmədov» (FIELD_WORK_SPEC 11.6, AN-63).
   {
     id: 'mc-f1-mtz82',
     farmId: 'f1',
     name: 'Belarus MTZ-82',
     class: 'SELF_PROPELLED',
     typeName: 'Traktor',
-    driverId: null,
+    driverId: 'emp-f1-3',
   },
   {
     id: 'mc-f1-sprayer',
@@ -22,14 +22,14 @@ export const MACHINES: (MachineOption & { farmId: string })[] = [
     typeName: 'Çiləyici',
     driverId: null,
   },
-  // (mock) one tractor on the second orchard (golden M1, PM:374).
+  // (mock) one tractor on the second orchard (golden M1, PM:374), driven by a monthly-paid driver.
   {
     id: 'mc-f2-mtz892',
     farmId: 'f2',
     name: 'Belarus MTZ-892',
     class: 'SELF_PROPELLED',
     typeName: 'Traktor',
-    driverId: null,
+    driverId: 'emp-f2-2',
   },
 ];
 

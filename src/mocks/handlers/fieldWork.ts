@@ -61,6 +61,7 @@ const planBody = z.object({
         fertigation: z.boolean(),
         machineId: z.string().optional(),
         implementId: z.string().optional(),
+        driverId: z.string().optional(),
       }),
     )
     .min(1),
@@ -113,6 +114,7 @@ const previewCompleteBody = completeBody
     solutionMilli: true,
     piece: true,
     fuel: true,
+    machineHoursMilli: true,
   })
   .extend({ tankCount: z.number().int().min(0).optional() });
 const cancelBody = z.object({ farmId: z.string(), reason: z.string().trim().min(3) });
@@ -197,6 +199,17 @@ function rowsCheck(entry: WorkEntry, actualMilli: number | undefined) {
   return full && actualMilli > full.quantityMilli ? { issue: 'OVER' as const, full } : null;
 }
 
+/** Motor-hours of one line are at most 24 h (S12:264, 3.12.5-hours). */
+const MAX_HOURS_MILLI = 24_000;
+
+/** Driver pay rate and amount are money: null for roles without finance read (Q27). */
+function maskDriverPay<T extends { rate: number | null; amount: number | null }>(
+  pay: T | null,
+  money: boolean,
+): T | null {
+  return pay && (money ? pay : { ...pay, rate: null, amount: null });
+}
+
 /** The entry as the backend sends it: figures read from the parcel, money masked per role (PF F-12). */
 const served = (entry: WorkEntry, request: Request): WorkEntry => {
   const fuel = entryFuel(entry.id, db.fuelIssues);
@@ -210,12 +223,57 @@ const served = (entry: WorkEntry, request: Request): WorkEntry => {
         pieceRate: null,
         crew: entry.crew.map((line) => ({ ...line, rate: null, total: null })),
         fuel: fuel.map((line) => ({ ...line, value: null })),
+        driverPay: maskDriverPay(entry.driverPay, false),
       };
 };
 const machineOf = (id: string, farmId: string) =>
   MACHINES.find((item) => item.id === id && item.farmId === farmId);
 const plantedVarieties = (parcelId: string) =>
   new Set(db.plantings.filter((item) => item.parcelId === parcelId).map((item) => item.varietyId));
+const driverOf = (id: string, farmId: string) =>
+  EMPLOYEES.find(
+    (item) => item.id === id && item.farmId === farmId && item.active && item.isDriver,
+  );
+
+/**
+ * Driver pay of a line (R-39 + daily Task 8, AN-64): hours × hour rate; the day rate once per driver and day (another
+ * completed line of that day already charged it -> 0); nothing for a monthly driver. Hours over the cap are invalid
+ * (the complete answers 422) and price nothing. Unmasked; callers mask.
+ */
+function driverPayOf(
+  entry: WorkEntry,
+  hoursMilli: number | undefined,
+): {
+  pay: Omit<NonNullable<WorkEntry['driverPay']>, 'financeDocNo'>;
+  dayAlreadyCharged: boolean;
+} | null {
+  const driver = entry.machineId && entry.driverId ? driverOf(entry.driverId, entry.farmId) : null;
+  if (!driver?.payMode) return null;
+  const hours = hoursMilli !== undefined && hoursMilli <= MAX_HOURS_MILLI ? hoursMilli : null;
+  const base = { mode: driver.payMode, hoursMilli: hours };
+  if (driver.payMode === 'HOURLY') {
+    const rate = driver.hourRate ?? 0;
+    return {
+      pay: { ...base, rate, amount: Math.round(((hours ?? 0) * rate) / 1000) },
+      dayAlreadyCharged: false,
+    };
+  }
+  if (driver.payMode === 'DAILY') {
+    const rate = driver.dayRate ?? 0;
+    const charged = db.workEntries.some(
+      (item) =>
+        item.id !== entry.id &&
+        item.driverId === driver.id &&
+        item.businessDate === entry.businessDate &&
+        (item.status === 'COMPLETED' || item.status === 'PARTIAL') &&
+        item.driverPay?.mode === 'DAILY' &&
+        (item.driverPay.amount ?? 0) > 0,
+    );
+    return { pay: { ...base, rate, amount: charged ? 0 : rate }, dayAlreadyCharged: charged };
+  }
+  return { pay: { ...base, rate: null, amount: 0 }, dayAlreadyCharged: false };
+}
+
 const nameOf = (id: string) =>
   EMPLOYEES.find((item) => item.id === id)?.name ??
   USERS.find((item) => item.id === id)?.name ??
@@ -282,6 +340,15 @@ function planViolation(body: z.infer<typeof planBody>, role: Role | undefined) {
       (line.implementId && machineOf(line.implementId, body.farmId)?.class !== 'IMPLEMENT')
     ) {
       return apiError(422, 'VALIDATION', 'Unknown machine or wrong class', { rule: '3.10.5-fk' });
+    }
+    // The driver is a driver of this farm and is not also counted as monthly staff (AN-63, S6:179).
+    if (line.driverId && (!line.machineId || !driverOf(line.driverId, body.farmId))) {
+      return apiError(422, 'VALIDATION', 'Unknown driver', { rule: '3.10.5-fk' });
+    }
+    if (line.driverId && body.staffIds.includes(line.driverId)) {
+      return apiError(422, 'VALIDATION', 'The driver is also in the monthly staff', {
+        details: { field: 'staffIds' },
+      });
     }
     if (body.payMode === 'PIECE') {
       // An observation has no quantity to pay by; every task needs a rate (prototype N4).
@@ -469,8 +536,10 @@ export const fieldWorkHandlers = [
   http.get(`${v1}/employees`, ({ request }) => {
     const denied = guard(request, CATALOGUE_READERS);
     if (denied) return denied;
+    const rows = EMPLOYEES.filter((item) => item.farmId === farmIdOf(request));
+    // Driver rates are money (Q27): masked like the category rates.
     return paged(
-      EMPLOYEES.filter((item) => item.farmId === farmIdOf(request)),
+      seesMoney(request) ? rows : rows.map((item) => ({ ...item, hourRate: null, dayRate: null })),
       request,
     );
   }),
@@ -681,6 +750,9 @@ export const fieldWorkHandlers = [
           : null,
         machineHoursMilli: null,
         fuel: [],
+        driverId: line.driverId ?? null,
+        driverName: line.driverId ? nameOf(line.driverId) : null,
+        driverPay: null,
       };
     });
     db.createdByClient.set(body.data.clientUuid, planId);
@@ -704,6 +776,7 @@ export const fieldWorkHandlers = [
     const fuel = body.data.fuel;
     const tank = fuel ? tankOf(fuel.tankId, found.farmId) : undefined;
     const balanceMilli = tank ? tankBalance(tank.id, db.fuelIssues) : 0;
+    const driver = driverPayOf(found, body.data.machineHoursMilli);
     return ok({
       harvestGram: isHarvest ? (fact ?? 0) : null,
       norm: fact === undefined ? null : normCheck(found, fact),
@@ -716,6 +789,10 @@ export const fieldWorkHandlers = [
         fuel && tank
           ? { tankId: tank.id, balanceMilli, short: fuel.litresMilli > balanceMilli }
           : null,
+      driverPay: maskDriverPay(
+        driver && { ...driver.pay, dayAlreadyCharged: driver.dayAlreadyCharged },
+        seesMoney(request),
+      ),
     });
   }),
 
@@ -798,7 +875,10 @@ export const fieldWorkHandlers = [
     }
     // Motor-hours and fuel only on a line with a machine; ≤ 24 h per line (S12:264, S12:305-315).
     const { machineHoursMilli, fuel } = body.data;
-    if (machineHoursMilli !== undefined && (!found.machineId || machineHoursMilli > 24_000)) {
+    if (
+      machineHoursMilli !== undefined &&
+      (!found.machineId || machineHoursMilli > MAX_HOURS_MILLI)
+    ) {
       return field(
         'machineHours',
         'Motor-hours need a machine and are at most 24 h',
@@ -836,6 +916,13 @@ export const fieldWorkHandlers = [
         },
       ];
     }
+    // Driver pay: an unpaid labour debt with its own finance doc, even when the crew has no wage (P:15014-15022).
+    const driver = driverPayOf(found, machineHoursMilli);
+    let financeDocNo: string | null = null;
+    if (driver && (driver.pay.amount ?? 0) > 0) {
+      db.driverPaySequence += 1;
+      financeDocNo = `MS-${String(db.driverPaySequence).padStart(3, '0')}`;
+    }
     for (const take of figures.takes) {
       db.stockBatches = db.stockBatches.map((batch) =>
         batch.id === take.batchId
@@ -865,6 +952,7 @@ export const fieldWorkHandlers = [
       assignedById: !operator && hasWage ? (body.data.assignedById ?? null) : null,
       paidById: !operator && wageStatus === 'PAID' ? (body.data.paidById ?? null) : null,
       machineHoursMilli: machineHoursMilli ?? null,
+      driverPay: driver && { ...driver.pay, financeDocNo },
       ...(piece
         ? {
             wageTotal: piece.amount,

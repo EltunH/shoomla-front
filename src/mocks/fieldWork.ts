@@ -62,11 +62,69 @@ export const WORKER_CATEGORIES: WorkerCategory[] = FARMS.flatMap((farmId) =>
   })),
 );
 
-// Monthly staff (prototype seed names P:8001-8002).
+const notDriver = { isDriver: false, payMode: null, hourRate: null, dayRate: null } as const;
+
+// Monthly staff (prototype seed names P:8001-8002) and the drivers (registry form P:16165-16174, FIELD_WORK_SPEC
+// 11.6): f1 «Elnur Məmmədov» 8 ₼ per motor-hour drives the MTZ-82; (mock) a day-wage driver on f1 and a monthly one
+// on f2. Driver fields are AN-63.
 export const EMPLOYEES: Employee[] = [
-  { id: 'emp-f1-1', farmId: 'f1', name: 'Elşən Quliyev', position: 'Briqadir', active: true },
-  { id: 'emp-f1-2', farmId: 'f1', name: 'Rauf Hüseynov', position: 'Bağban', active: true },
-  { id: 'emp-f2-1', farmId: 'f2', name: 'Vasif Məmmədov', position: 'Briqadir', active: true },
+  {
+    id: 'emp-f1-1',
+    farmId: 'f1',
+    name: 'Elşən Quliyev',
+    position: 'Briqadir',
+    active: true,
+    ...notDriver,
+  },
+  {
+    id: 'emp-f1-2',
+    farmId: 'f1',
+    name: 'Rauf Hüseynov',
+    position: 'Bağban',
+    active: true,
+    ...notDriver,
+  },
+  {
+    id: 'emp-f1-3',
+    farmId: 'f1',
+    name: 'Elnur Məmmədov',
+    position: 'Sürücü',
+    active: true,
+    isDriver: true,
+    payMode: 'HOURLY',
+    hourRate: 800,
+    dayRate: null,
+  },
+  {
+    id: 'emp-f1-4',
+    farmId: 'f1',
+    name: 'Kamran Əliyev',
+    position: 'Sürücü',
+    active: true,
+    isDriver: true,
+    payMode: 'DAILY',
+    hourRate: null,
+    dayRate: 4000,
+  },
+  {
+    id: 'emp-f2-1',
+    farmId: 'f2',
+    name: 'Vasif Məmmədov',
+    position: 'Briqadir',
+    active: true,
+    ...notDriver,
+  },
+  {
+    id: 'emp-f2-2',
+    farmId: 'f2',
+    name: 'Tural Həsənov',
+    position: 'Sürücü',
+    active: true,
+    isDriver: true,
+    payMode: 'MONTHLY',
+    hourRate: null,
+    dayRate: null,
+  },
 ];
 
 const task = (farmId: string, key: string) => `tt-${farmId}-${key}`;
@@ -112,11 +170,15 @@ type EntrySeed = {
   /** «İşə görə» line: qepik per unit and unit (AN-53). */
   piece?: { rate: number; unit: 'WORK' | 'TREE' };
   /** Machine and implement ids of the plan, motor-hours once completed (FIELD_WORK_SPEC 11.6). */
-  machine?: { machineId: string; implementId?: string; hoursMilli?: number };
+  machine?: { machineId: string; implementId?: string; hoursMilli?: number; driverId?: string };
+  /** Driver pay written at completion (AN-64). */
+  driverPay?: WorkEntry['driverPay'];
 };
 
 const machineName = (id: string | undefined) =>
   MACHINES.find((item) => item.id === id)?.name ?? null;
+const employeeName = (id: string | undefined) =>
+  EMPLOYEES.find((item) => item.id === id)?.name ?? null;
 
 function entry(seed: EntrySeed): WorkEntry {
   const farmId = seed.farmId ?? 'f1';
@@ -187,6 +249,9 @@ function entry(seed: EntrySeed): WorkEntry {
     machineHoursMilli: seed.machine?.hoursMilli ?? null,
     // Filled at read from the fuel issues (handlers `served`).
     fuel: [],
+    driverId: seed.machine?.driverId ?? null,
+    driverName: employeeName(seed.machine?.driverId),
+    driverPay: seed.driverPay ?? null,
   };
 }
 
@@ -238,8 +303,15 @@ export function seedWorkEntries(): WorkEntry[] {
         { varietyId: 'var-f1-fuji', quantityGram: 1_000_000 },
       ],
       wageStatus: 'PAID',
-      // Detail «TEXNİKA» rows: 6,5 h (P:4832) and fuel YN-001 20 L (machinery.ts).
-      machine: { machineId: 'mc-f1-mtz82', hoursMilli: 6_500 },
+      // Detail «TEXNİKA» rows: 6,5 h (P:4832), fuel YN-001 20 L (machinery.ts), hourly driver 6,5 × 8 ₼ = 52 ₼.
+      machine: { machineId: 'mc-f1-mtz82', hoursMilli: 6_500, driverId: 'emp-f1-3' },
+      driverPay: {
+        mode: 'HOURLY',
+        rate: 800,
+        hoursMilli: 6_500,
+        amount: 5_200,
+        financeDocNo: 'MS-001',
+      },
     }),
     entry({
       id: 'we-3',
@@ -281,8 +353,8 @@ export function seedWorkEntries(): WorkEntry[] {
       crew: [['hemyeli', 2]],
       planText: '10 cərgə',
       status: 'PENDING',
-      // A second pending line on the MTZ-82: the busy warning lists both (AN-65).
-      machine: { machineId: 'mc-f1-mtz82' },
+      // A second pending line on the MTZ-82: the busy warning lists both (AN-65). Hourly driver of the card.
+      machine: { machineId: 'mc-f1-mtz82', driverId: 'emp-f1-3' },
     }),
     entry({
       id: 'we-7',
@@ -306,7 +378,8 @@ export function seedWorkEntries(): WorkEntry[] {
       crew: [['aletli', 2]],
       planText: 'Topaz, bütün kvartal',
       status: 'PENDING',
-      machine: { machineId: 'mc-f1-mtz82', implementId: 'mc-f1-sprayer' },
+      // The card's driver overridden by the day-wage driver (AN-63): 40 ₼ once that day.
+      machine: { machineId: 'mc-f1-mtz82', implementId: 'mc-f1-sprayer', driverId: 'emp-f1-4' },
     }),
     entry({
       id: 'we-10',
@@ -331,8 +404,8 @@ export function seedWorkEntries(): WorkEntry[] {
       crew: [['goyler', 5]],
       planText: '5 cərgə',
       status: 'PENDING',
-      // f2 has a tractor but no fuel tank: the complete modal shows the no-tank note.
-      machine: { machineId: 'mc-f2-mtz892' },
+      // f2 has a tractor but no fuel tank: the complete modal shows the no-tank note. Monthly driver: no pay box.
+      machine: { machineId: 'mc-f2-mtz892', driverId: 'emp-f2-2' },
     }),
   ];
 }

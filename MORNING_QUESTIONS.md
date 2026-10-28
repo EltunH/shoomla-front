@@ -323,8 +323,10 @@ Ids are stable; code comments cite Q1 and Q3.
 ### Q27 - Field work 15e: may the Operator see driver rates? - OPEN (default applied)
 
 - Why it matters: the prototype shows the rate in the driver select and the pay box; OQ2:66 hides employee rates from the Operator.
-- Default chosen: show pay mode and amount, hide the rate.
-- Alternative: show the rate too.
+- Default chosen (revised 2026-10-28 while building 15e-2): roles without money read (Operator, Aqronom) see the driver
+  and the pay mode, never the rate or the amount - consistent with the masked wage everywhere else (PF F-12). The pay
+  box is therefore not shown to them; the day-done note is.
+- Alternative: show the amount (not the rate) to the Operator, as first proposed (OQ2:66).
 - Source: `docs/design/FIELD_WORK_SPEC.md` 11.8.
 
 ### Q28 - Field work 15e: machine busy check scope? - OPEN (default applied)
