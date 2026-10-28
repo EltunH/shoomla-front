@@ -1,17 +1,20 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { ParseKeys } from 'i18next';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CircleAlert,
   ClipboardCheck,
+  Droplets,
   Eye,
   Gauge,
+  ListOrdered,
+  Plus,
   TrendingDown,
   TriangleAlert,
   X,
 } from 'lucide-react';
 import { useFieldArray, useForm, useWatch, type Path } from 'react-hook-form';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { useFieldError } from '@/shared/i18n';
@@ -19,14 +22,16 @@ import { cn } from '@/shared/lib/cn';
 import { formatKg, formatMoney } from '@/shared/lib/format';
 import { Button, Field, Input, Modal, Select, toast } from '@/shared/ui';
 import { useCompleteMutation } from '../api/useFieldWorkMutations';
-import { useCompletePreviewQuery } from '../api/useFieldWorkQueries';
-import { formatQuantity, GRAM_PER_KG, MILLI, toScaled } from '../format';
+import { useCompletePreviewQuery, useStockBatchesQuery } from '../api/useFieldWorkQueries';
+import { formatQuantity, formatRows, GRAM_PER_KG, MILLI, toScaled } from '../format';
 import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
 import { completeFormSchema, isDecimal } from '../schemas';
 import type {
   CompleteFormValues,
   CompletePreviewRequest,
   CompleteRequest,
+  DoseRow,
+  StockBatch,
   WorkEntry,
 } from '../types';
 
@@ -59,14 +64,26 @@ const SERVER_FIELDS: Record<string, { name: Path<CompleteFormValues>; message: P
   note: { name: 'note', message: 'fieldWork.complete.observationNote' },
   harvest: { name: 'harvest', message: 'fieldWork.complete.harvestInvalid' },
   noMaterialReason: { name: 'noMaterialReason', message: 'fieldWork.complete.noMaterialReason' },
+  doseReason: { name: 'doseReason', message: 'fieldWork.dose.reasonMissing' },
   belowNormReason: { name: 'belowNormReason', message: 'validation.reasonTooShort' },
   wage: { name: 'assignedById', message: 'validation.required' },
 };
 
+const DOSE_TONE: Record<DoseRow['check'], string> = {
+  OK: 'text-brand-700',
+  DEVIATION: 'text-warning',
+  OVER_SOLUTION: 'text-warning',
+  NO_NORM: 'text-subtle',
+  NEEDS_SOLUTION: 'text-subtle',
+  UNIT_MISMATCH: 'text-subtle',
+  NO_AREA: 'text-subtle',
+};
+const signedPct = (pct: number) => `${pct > 0 ? '+' : ''}${String(pct)}%`;
+
 /**
- * F2 «İşi tamamla — axşam faktı» (FIELD_WORK_SPEC 3.2), iteration 1: fact, observation outcome, harvest split,
- * no-material reason, attendees, wage step. The harvest total and the norm check come from the backend preview
- * (AN-57); material lines and the dose check are iteration 2.
+ * F2 «İşi tamamla — axşam faktı» (FIELD_WORK_SPEC 3.2): fact, observation outcome, harvest split, material lines by
+ * batch (FIFO default) or the no-material reason, dose check, attendees, wage step. The harvest total, the norm, the
+ * stock sums and the dose figures come from the backend preview (AN-57, AN-61).
  */
 export function CompleteDialog({
   farmId,
@@ -81,7 +98,13 @@ export function CompleteDialog({
   const taskType = lookups.taskType(entry.taskTypeId);
   const isHarvest = taskType?.systemKey === 'HARVEST';
   const isObservation = taskType?.unit === null;
-  const needsMaterial = taskType?.needsMaterial ?? false;
+  const needsMaterial = !isObservation && ((taskType?.needsMaterial ?? false) || entry.fertigation);
+  const stock = useStockBatchesQuery(farmId, needsMaterial);
+  const spendable = useMemo(
+    () => (stock.data ?? []).filter((batch) => !batch.isSeedling),
+    [stock.data],
+  );
+  const batchOf = (id: string): StockBatch | undefined => spendable.find((item) => item.id === id);
   const hasWage = entry.crew.length > 0;
   const planted = lookups.plantedVarieties(entry.parcelId);
 
@@ -91,8 +114,12 @@ export function CompleteDialog({
       actual: '',
       outcome: 'COMPLETED',
       harvest: isHarvest ? [{ varietyId: entry.varietyIds[0] ?? '', kg: '' }] : [],
+      materials: [],
       noMaterial: false,
       noMaterialReason: '',
+      solution: '',
+      tankCount: '',
+      doseReason: '',
       belowNormReason: '',
       attendeeIds: entry.staffIds,
       wageStatus: 'PAID',
@@ -103,44 +130,207 @@ export function CompleteDialog({
     },
   });
   const harvestRows = useFieldArray({ control: form.control, name: 'harvest' });
-  const [actual, harvest, outcome, noMaterial, wageStatus, attendeeIds] = useWatch({
+  const materialRows = useFieldArray({ control: form.control, name: 'materials' });
+  const [
+    actual,
+    harvest,
+    outcome,
+    noMaterial,
+    wageStatus,
+    attendeeIds,
+    materials,
+    solution,
+    tanks,
+  ] = useWatch({
     control: form.control,
-    name: ['actual', 'harvest', 'outcome', 'noMaterial', 'wageStatus', 'attendeeIds'],
+    name: [
+      'actual',
+      'harvest',
+      'outcome',
+      'noMaterial',
+      'wageStatus',
+      'attendeeIds',
+      'materials',
+      'solution',
+      'tankCount',
+    ],
   });
+  // One line from the first batch once the stock is known (prototype `_seedConfirmMats`, P:10871).
+  const isSeeded = useRef(false);
+  useEffect(() => {
+    const [first] = spendable;
+    if (isSeeded.current || !needsMaterial || !first) return;
+    isSeeded.current = true;
+    materialRows.replace([{ batchId: first.id, quantity: '' }]);
+  }, [needsMaterial, spendable, materialRows]);
   const errors = form.formState.errors;
   const harvestError = errors.harvest?.root?.message ?? errors.harvest?.message;
 
-  // What the backend needs to answer the harvest total and the norm check while the user types.
+  // What the backend needs to answer the harvest total, the norm, stock and dose checks while the user types.
   const validHarvest = harvest
     .filter((row) => row.varietyId && isDecimal(row.kg) && toScaled(row.kg, GRAM_PER_KG) > 0)
     .map((row) => ({ varietyId: row.varietyId, quantityGram: toScaled(row.kg, GRAM_PER_KG) }));
-  const previewBody: CompletePreviewRequest | null = isObservation
+  const validMaterials = materials.flatMap((row) => {
+    const batch = batchOf(row.batchId);
+    return batch && isDecimal(row.quantity) && toScaled(row.quantity, MILLI) > 0
+      ? [
+          {
+            materialId: batch.materialId,
+            batchId: batch.id,
+            quantityMilli: toScaled(row.quantity, MILLI),
+          },
+        ]
+      : [];
+  });
+  // Fertigation has no tank: the dose goes by hectare only (P:4758).
+  const hasTank = !entry.fertigation;
+  const solutionMilli = hasTank && isDecimal(solution) ? toScaled(solution, MILLI) : undefined;
+  const tankCount = hasTank && /^\d+$/.test(tanks.trim()) ? Number(tanks.trim()) : undefined;
+  const factPart = isObservation
     ? null
     : isHarvest
       ? validHarvest.length
-        ? { farmId, harvest: validHarvest }
+        ? { harvest: validHarvest }
         : null
       : isDecimal(actual)
-        ? { farmId, actualMilli: toScaled(actual, MILLI) }
+        ? { actualMilli: toScaled(actual, MILLI) }
         : null;
+  const materialPart = validMaterials.length
+    ? {
+        materials: validMaterials,
+        ...(solutionMilli !== undefined ? { solutionMilli } : {}),
+        ...(tankCount !== undefined ? { tankCount } : {}),
+      }
+    : null;
+  const previewBody: CompletePreviewRequest | null =
+    factPart || materialPart ? { farmId, ...factPart, ...materialPart } : null;
   // Debounce the serialised body: a fresh object every render would restart the timer forever.
-  const debouncedJson = useDebouncedValue(JSON.stringify(previewBody), 300);
-  const preview = useCompletePreviewQuery(
-    entry.id,
-    useMemo(() => JSON.parse(debouncedJson) as CompletePreviewRequest | null, [debouncedJson]),
+  const bodyJson = JSON.stringify(previewBody);
+  const debouncedJson = useDebouncedValue(bodyJson, 300);
+  const requested = useMemo(
+    () => JSON.parse(debouncedJson) as CompletePreviewRequest | null,
+    [debouncedJson],
   );
+  const preview = useCompletePreviewQuery(entry.id, requested);
   const shown = previewBody ? preview.data : undefined;
+  // The answer on screen may still be the previous input's (debounce, kept data): submit gates trust a current one only.
+  const isCurrent = debouncedJson === bodyJson && !preview.isPlaceholderData;
   const norm = shown?.norm ?? null;
   // The backend may answer R-27 before the preview did (fast submit, failed preview): then ask for the reason anyway.
   const [isNormGated, setNormGated] = useState(false);
   const needsNormReason = Boolean(norm?.belowNorm) || isNormGated;
   const unit = taskType?.unit ?? null;
+  // Filled lines per batch: the backend sums only these (an empty line is not sent).
+  const linesOf = (batchId: string) =>
+    validMaterials.filter((line) => line.batchId === batchId).length;
+  const stockShort = materialPart
+    ? (shown?.stockShort ?? []).filter((item) => linesOf(item.batchId) > 0)
+    : [];
+  const dose = materialPart ? (shown?.dose ?? null) : null;
+  const [isDoseGated, setDoseGated] = useState(false);
+  const needsDoseReason = Boolean(dose?.deviation) || isDoseGated;
+  // Material gate (P:14756): no line, or every line still empty -> the no-material reason path.
+  const isMaterialGateOpen = needsMaterial && materials.every((row) => row.quantity.trim() === '');
+  const showDose =
+    needsMaterial &&
+    (Boolean(dose?.rows.length) || taskType?.group === 'SPRAY_FERT' || needsDoseReason);
+  const shortOf = (batchId: string) => stockShort.find((item) => item.batchId === batchId);
+  const batchQuantity = (batchId: string, milli: number) =>
+    formatQuantity(milli, batchOf(batchId)?.unit ?? null);
+  const batchLabel = (batch: StockBatch) =>
+    [
+      t('fieldWork.complete.batchOption', {
+        name: batch.materialName,
+        quantity: formatQuantity(batch.inStockMilli, batch.unit),
+      }),
+      batch.effectivePrice !== null
+        ? t('fieldWork.complete.batchPrice', {
+            price: formatMoney(batch.effectivePrice),
+            unit: batch.unit,
+          })
+        : batch.unpriced
+          ? t('fieldWork.complete.unpriced')
+          : null,
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  const doseText = (row: DoseRow) => {
+    const batch = batchOf(row.batchId);
+    const name = batch?.materialName ?? '—';
+    const doseUnit = row.doseUnit ? t(`fieldWork.doseUnit.${row.doseUnit}`) : '';
+    const perTank =
+      row.perTankMilli !== null
+        ? t('fieldWork.dose.perTank', {
+            value: formatQuantity(row.perTankMilli, batch?.unit ?? null),
+          })
+        : '';
+    const norm = row.normMilli !== null ? formatQuantity(row.normMilli, doseUnit) : '';
+    switch (row.check) {
+      case 'OVER_SOLUTION':
+        return t('fieldWork.dose.overSolution', {
+          name,
+          used: formatQuantity(row.usedMilli, batch?.unit ?? null),
+          // The water this answer was computed for, not the field as typed since.
+          solution: formatQuantity(requested?.solutionMilli ?? 0, 'L'),
+        });
+      case 'NO_NORM':
+        return t('fieldWork.dose.noNorm', { name });
+      case 'UNIT_MISMATCH':
+        return t('fieldWork.dose.unitMismatch', { name, unit: batch?.unit ?? '', doseUnit });
+      case 'NEEDS_SOLUTION':
+        return t('fieldWork.dose.needsSolution', { name, norm, perTank });
+      case 'NO_AREA':
+        return t('fieldWork.dose.noArea', { name, doseUnit });
+      default:
+        return row.areaHaMilli !== null
+          ? t('fieldWork.dose.perHa', {
+              name,
+              actual: formatQuantity(row.actualMilli ?? 0, null),
+              norm,
+              area: formatQuantity(row.areaHaMilli, null),
+              scope:
+                row.areaScope === 'ROWS'
+                  ? t('fieldWork.dose.scopeRows', { rows: formatRows(entry.rowRanges) })
+                  : t('fieldWork.dose.scopeParcel'),
+              pct: signedPct(row.deviationPct ?? 0),
+              need: batchQuantity(row.batchId, row.neededMilli ?? 0),
+              used: batchQuantity(row.batchId, row.usedMilli),
+              perTank,
+            })
+          : t('fieldWork.dose.per100L', {
+              name,
+              actual: formatQuantity(row.actualMilli ?? 0, null),
+              norm,
+              pct: signedPct(row.deviationPct ?? 0),
+              perTank,
+            });
+    }
+  };
+  const deviationList = (dose?.rows ?? [])
+    .filter((row) => row.check === 'DEVIATION' || row.check === 'OVER_SOLUTION')
+    .map(
+      (row) =>
+        [
+          batchOf(row.batchId)?.materialName ?? '—',
+          row.deviationPct !== null ? signedPct(row.deviationPct) : '',
+        ]
+          .filter(Boolean)
+          .join(' ') +
+        (row.neededMilli !== null
+          ? t('fieldWork.dose.deviationNeed', {
+              need: batchQuantity(row.batchId, row.neededMilli),
+              used: batchQuantity(row.batchId, row.usedMilli),
+            })
+          : ''),
+    )
+    .join(', ');
 
   const isShown = (name: Path<CompleteFormValues>) =>
     ({
       actual: !isObservation && !isHarvest,
       harvest: isHarvest,
       noMaterialReason: needsMaterial,
+      doseReason: needsMaterial,
       belowNormReason: true,
       assignedById: hasWage && canSetWage,
     })[name as string] ?? true;
@@ -163,8 +353,24 @@ export function CompleteDialog({
     ) {
       issues.push(['harvest', t('fieldWork.complete.harvestInvalid')]);
     }
-    if (needsMaterial && (!values.noMaterial || values.noMaterialReason.trim().length < 3)) {
+    if (isMaterialGateOpen && (!values.noMaterial || values.noMaterialReason.trim().length < 3)) {
       issues.push(['noMaterialReason', t('fieldWork.complete.noMaterialReason')]);
+    }
+    if (needsMaterial && !isMaterialGateOpen) {
+      values.materials.forEach((row, index) => {
+        if (!batchOf(row.batchId)) {
+          issues.push([`materials.${index}.batchId`, t('validation.required')]);
+        } else if (!isDecimal(row.quantity) || toScaled(row.quantity, MILLI) <= 0) {
+          issues.push([`materials.${index}.quantity`, t('validation.positiveNumber')]);
+        }
+      });
+    }
+    if (
+      !isMaterialGateOpen &&
+      ((isCurrent && dose?.deviation) || isDoseGated) &&
+      values.doseReason.trim().length < 3
+    ) {
+      issues.push(['doseReason', t('validation.reasonTooShort')]);
     }
     if (needsNormReason && values.belowNormReason.trim().length < 3) {
       issues.push(['belowNormReason', t('validation.reasonTooShort')]);
@@ -179,6 +385,8 @@ export function CompleteDialog({
       for (const [name, message] of issues) form.setError(name, { message });
       return;
     }
+    // Lines over the stock stay blocked until they fit (P:4729); the backend answers 409 anyway.
+    if (isCurrent && stockShort.length) return;
 
     const body: Omit<CompleteRequest, 'farmId'> = {
       attendeeIds: values.attendeeIds,
@@ -186,7 +394,12 @@ export function CompleteDialog({
       ...(isObservation ? { outcome: values.outcome } : {}),
       ...(isHarvest ? { harvest: validHarvest } : {}),
       ...(!isObservation && !isHarvest ? { actualMilli: toScaled(values.actual, MILLI) } : {}),
-      ...(needsMaterial ? { noMaterialReason: values.noMaterialReason.trim() } : {}),
+      ...(isMaterialGateOpen ? { noMaterialReason: values.noMaterialReason.trim() } : {}),
+      ...(needsMaterial && !isMaterialGateOpen ? { materials: validMaterials } : {}),
+      ...(needsMaterial && !isMaterialGateOpen && solutionMilli !== undefined
+        ? { solutionMilli }
+        : {}),
+      ...(!isMaterialGateOpen && needsDoseReason ? { doseReason: values.doseReason.trim() } : {}),
       ...(needsNormReason ? { belowNormReason: values.belowNormReason.trim() } : {}),
       ...(hasWage && canSetWage
         ? {
@@ -208,6 +421,7 @@ export function CompleteDialog({
           if (isApiError(error) && error.code === 'VALIDATION') {
             const target = error.field ? SERVER_FIELDS[error.field] : undefined;
             if (target?.name === 'belowNormReason') setNormGated(true);
+            if (target?.name === 'doseReason') setDoseGated(true);
             // Only a field on screen can carry the message; otherwise it goes to a toast.
             if (target && isShown(target.name)) {
               form.setError(target.name, { message: t(target.message) });
@@ -217,6 +431,11 @@ export function CompleteDialog({
               toast.error(t(target.message));
               return;
             }
+          }
+          // The stock changed meanwhile: the batches and the preview are refetched, the modal stays open.
+          if (isApiError(error) && error.code === 'STOCK_INSUFFICIENT') {
+            toast.error(t('fieldWork.complete.stockShortServer'));
+            return;
           }
           if (isApiError(error) && error.code === 'OVERDRAFT') {
             form.setError('paidById', { message: t('fieldWork.complete.overdraft') });
@@ -246,7 +465,7 @@ export function CompleteDialog({
     <Modal
       open
       onOpenChange={(open) => !open && onClose()}
-      width="narrow"
+      width="wide"
       variant="confirm"
       title={t('fieldWork.complete.title')}
       description={meta}
@@ -444,35 +663,240 @@ export function CompleteDialog({
             <p className={cn(sectionLabel, 'mb-2 text-subtle')}>
               {t('fieldWork.complete.materialsTitle')}
             </p>
-            <div className="rounded-control border border-caution-border bg-caution-tint px-3 py-[10px]">
-              <p className="flex items-start gap-[7px] text-[11.5px] leading-normal text-caution-ink">
-                <TriangleAlert aria-hidden className="mt-px size-[14px] shrink-0 text-caution" />
-                {t('fieldWork.complete.materialGate', { task: taskType?.name ?? '' })}
-              </p>
-              <label className="mt-2 flex cursor-pointer items-center gap-[7px] text-label font-semibold text-caution-ink">
-                <input
-                  type="checkbox"
-                  {...form.register('noMaterial')}
-                  className="accent-caution"
-                />
-                {t('fieldWork.complete.noMaterial')}
-              </label>
-              {noMaterial && (
-                <Input
-                  {...form.register('noMaterialReason')}
-                  aria-label={t('fieldWork.complete.noMaterialPlaceholder')}
-                  aria-invalid={Boolean(errors.noMaterialReason)}
-                  placeholder={t('fieldWork.complete.noMaterialPlaceholder')}
-                  className="mt-[7px] min-h-0 rounded-[8px] border-caution-border px-[10px] py-2 text-label"
-                />
-              )}
-              {errors.noMaterialReason && (
-                <p role="alert" className="mt-1.5 text-label text-danger-strong">
-                  {fieldError(errors.noMaterialReason)}
+            {isMaterialGateOpen && (
+              <div className="mb-2 rounded-[9px] border border-caution-border bg-caution-tint px-3 py-[10px]">
+                <p className="flex items-start gap-[7px] text-[11.5px] leading-normal text-caution-ink">
+                  <TriangleAlert aria-hidden className="mt-px size-[14px] shrink-0 text-caution" />
+                  {t('fieldWork.complete.materialGate', { task: taskType?.name ?? '' })}
                 </p>
+                <label className="mt-2 flex cursor-pointer items-center gap-[7px] text-label font-semibold text-caution-ink">
+                  <input
+                    type="checkbox"
+                    {...form.register('noMaterial')}
+                    className="accent-caution"
+                  />
+                  {t('fieldWork.complete.noMaterial')}
+                </label>
+                {noMaterial && (
+                  <Input
+                    {...form.register('noMaterialReason')}
+                    aria-label={t('fieldWork.complete.noMaterialPlaceholder')}
+                    aria-invalid={Boolean(errors.noMaterialReason)}
+                    placeholder={t('fieldWork.complete.noMaterialPlaceholder')}
+                    className="mt-[7px] min-h-0 rounded-[8px] border-caution-border px-[10px] py-2 text-label"
+                  />
+                )}
+                {errors.noMaterialReason && (
+                  <p role="alert" className="mt-1.5 text-label text-danger-strong">
+                    {fieldError(errors.noMaterialReason)}
+                  </p>
+                )}
+              </div>
+            )}
+            {stock.isSuccess && spendable.length === 0 && (
+              <p className="mb-1.5 text-[11.5px] leading-normal text-caution-ink">
+                {t('fieldWork.complete.noStock')}
+              </p>
+            )}
+            {materialRows.fields.map((row, index) => {
+              const line = materials[index];
+              const batch = line ? batchOf(line.batchId) : undefined;
+              const short = line && linesOf(line.batchId) === 1 ? shortOf(line.batchId) : undefined;
+              const rowError = errors.materials?.[index];
+              const message = short
+                ? t('fieldWork.complete.lineOverStock', {
+                    available: formatQuantity(short.availableMilli, batch?.unit ?? null),
+                  })
+                : fieldError(rowError?.quantity ?? rowError?.batchId);
+              return (
+                <div key={row.id} className="py-[5px]">
+                  <div className="flex items-center gap-[7px]">
+                    <Select
+                      {...form.register(`materials.${index}.batchId`)}
+                      aria-label={t('fieldWork.complete.materialPick')}
+                      aria-invalid={Boolean(rowError?.batchId)}
+                      className="min-w-0 flex-1 rounded-[8px] px-[9px] py-[7px] text-compact"
+                    >
+                      <option value="">{t('fieldWork.complete.materialPick')}</option>
+                      {spendable.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {batchLabel(item)}
+                        </option>
+                      ))}
+                    </Select>
+                    <Input
+                      {...form.register(`materials.${index}.quantity`)}
+                      inputMode="decimal"
+                      aria-label={t('fieldWork.complete.quantity')}
+                      aria-invalid={Boolean(short ?? rowError?.quantity)}
+                      placeholder={t('fieldWork.complete.quantityPlaceholder')}
+                      className="min-h-0 w-[74px] flex-none rounded-[7px] px-[9px] py-2 text-right text-compact tnum"
+                    />
+                    <span className="w-[34px] flex-none text-badge font-semibold text-muted">
+                      {batch?.unit}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => materialRows.remove(index)}
+                      aria-label={t('fieldWork.complete.removeMaterial')}
+                      className="flex size-8 flex-none items-center justify-center rounded-[7px] text-subtle hover:brightness-[0.955]"
+                    >
+                      <X aria-hidden className="size-[15px]" />
+                    </button>
+                  </div>
+                  {message && (
+                    <p
+                      role="alert"
+                      className="mt-[3px] flex items-center gap-1.5 text-[11px] font-semibold text-danger"
+                    >
+                      <CircleAlert aria-hidden className="size-3 shrink-0" />
+                      {message}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+            {stockShort.some((item) => linesOf(item.batchId) > 1) && (
+              <div
+                role="alert"
+                className="mt-1.5 rounded-[9px] border border-danger-border bg-danger-tint px-3 py-[9px]"
+              >
+                <p className="mb-[3px] flex items-center gap-[7px] text-[11.5px] font-bold text-danger-strong">
+                  <CircleAlert aria-hidden className="size-[13px] shrink-0 text-danger" />
+                  {t('fieldWork.complete.stockBlocked')}
+                </p>
+                {stockShort
+                  .filter((item) => linesOf(item.batchId) > 1)
+                  .map((item) => (
+                    <p
+                      key={item.batchId}
+                      className="pl-5 text-[11.5px] leading-normal text-danger-strong tnum"
+                    >
+                      {t('fieldWork.complete.stockBlockedLine', {
+                        name: batchOf(item.batchId)?.materialName ?? '—',
+                        requested: batchQuantity(item.batchId, item.requestedMilli),
+                        available: batchQuantity(item.batchId, item.availableMilli),
+                      })}
+                    </p>
+                  ))}
+              </div>
+            )}
+            {spendable.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  const [first] = spendable;
+                  if (first) materialRows.append({ batchId: first.id, quantity: '' });
+                }}
+                className="mt-1.5 flex w-full items-center justify-center gap-[7px] rounded-[9px] border border-dashed border-disabled bg-surface p-[9px] text-label font-semibold text-brand-700 hover:brightness-[0.955]"
+              >
+                <Plus aria-hidden className="size-[13px]" />
+                {t('fieldWork.complete.addMaterial')}
+              </button>
+            )}
+            <p className="mt-1.5 text-caption leading-[1.4] text-subtle">
+              {t('fieldWork.complete.materialsNote')}
+            </p>
+          </div>
+        )}
+
+        {showDose && (
+          <div className="rounded-[10px] border border-divider bg-canvas px-[13px] py-3">
+            <div className="mb-[9px] flex items-center justify-between">
+              <span className={cn(sectionLabel, 'text-subtle')}>{t('fieldWork.dose.title')}</span>
+              {dose && (
+                <span className="text-[11px] font-semibold text-subtle tnum">
+                  {t('fieldWork.dose.threshold', { pct: dose.thresholdPct })}
+                </span>
               )}
             </div>
-            <p className="mt-2 text-[11px] text-subtle">{t('fieldWork.complete.materialsSoon')}</p>
+            {hasTank ? (
+              <>
+                <p className="mb-[9px] flex items-start gap-1.5 rounded-[8px] border border-divider bg-surface px-[10px] py-[7px] text-[11px] leading-normal text-muted">
+                  <ListOrdered aria-hidden className="mt-px size-3 shrink-0" />
+                  <span>
+                    <Trans i18nKey="fieldWork.dose.tankOrder" components={{ b: <b /> }} />
+                  </span>
+                </p>
+                <div className="mb-1 grid grid-cols-2 gap-[9px]">
+                  {(
+                    [
+                      ['solution', 'fieldWork.dose.solution', 'fieldWork.dose.solutionPlaceholder'],
+                      ['tankCount', 'fieldWork.dose.tanks', 'fieldWork.dose.tanksPlaceholder'],
+                    ] as const
+                  ).map(([name, label, placeholder]) => (
+                    <div key={name}>
+                      <label
+                        htmlFor={`work-complete-${name}`}
+                        className="mb-[5px] block text-badge font-semibold text-ink-2"
+                      >
+                        {t(label)}{' '}
+                        <span className="font-medium text-subtle">
+                          {t('fieldWork.dose.optional')}
+                        </span>
+                      </label>
+                      <Input
+                        id={`work-complete-${name}`}
+                        {...form.register(name)}
+                        inputMode={name === 'solution' ? 'decimal' : 'numeric'}
+                        aria-invalid={Boolean(errors[name])}
+                        placeholder={t(placeholder)}
+                        className="min-h-0 rounded-[8px] px-[10px] py-[9px] text-compact tnum"
+                      />
+                      {errors[name] && (
+                        <p role="alert" className="mt-1 text-label text-danger-strong">
+                          {fieldError(errors[name])}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <p className="mb-2 rounded-[8px] border border-info-border bg-info-tint px-[10px] py-[7px] text-[11.5px] leading-normal text-info">
+                {t('fieldWork.dose.fertigation')}
+              </p>
+            )}
+            {dose?.rows.map((row, index) => (
+              <p
+                key={`${row.batchId}-${String(index)}`}
+                className={cn(
+                  'flex items-start gap-[7px] py-1 text-label leading-normal font-semibold tnum',
+                  DOSE_TONE[row.check],
+                )}
+              >
+                <Droplets aria-hidden className="mt-0.5 size-[13px] shrink-0" />
+                {doseText(row)}
+              </p>
+            ))}
+            {needsDoseReason && (
+              <div className="mt-2 rounded-[9px] border border-warning-border bg-warning-tint px-3 py-[10px]">
+                <p className="flex items-start gap-[7px] text-[11.5px] leading-normal font-semibold text-warning-strong tnum">
+                  <Droplets aria-hidden className="mt-px size-[14px] shrink-0 text-warning" />
+                  {dose?.deviation
+                    ? t('fieldWork.dose.deviation', {
+                        pct: dose.thresholdPct,
+                        list: deviationList,
+                      })
+                    : t('fieldWork.dose.deviationServer')}
+                </p>
+                <Input
+                  {...form.register('doseReason')}
+                  aria-label={t('fieldWork.dose.reason')}
+                  aria-invalid={Boolean(errors.doseReason)}
+                  placeholder={t('fieldWork.dose.reason')}
+                  className="mt-2 min-h-0 rounded-[8px] border-warning-border px-[10px] py-2 text-label"
+                />
+                {errors.doseReason && (
+                  <p role="alert" className="mt-1.5 text-label text-danger-strong">
+                    {fieldError(errors.doseReason)}
+                  </p>
+                )}
+              </div>
+            )}
+            <p className="mt-1.5 text-caption leading-[1.4] text-subtle">
+              {t('fieldWork.dose.note')}
+            </p>
           </div>
         )}
 

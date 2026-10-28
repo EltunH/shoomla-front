@@ -6,6 +6,7 @@ import {
   completePreviewSchema,
   employeeSchema,
   planPreviewSchema,
+  stockBatchSchema,
   taskTypeSchema,
   workEntrySchema,
   workerCategorySchema,
@@ -63,6 +64,7 @@ export const fieldWorkKeys = {
     [...fieldWorkKeys.farm(farmId), 'entry', entryId] as const,
   catalogue: (farmId: string, name: 'task-types' | 'worker-categories' | 'employees') =>
     [...fieldWorkKeys.farm(farmId), 'catalogue', name] as const,
+  stock: (farmId: string) => [...fieldWorkKeys.farm(farmId), 'stock-batches'] as const,
   attendanceDays: (farmId: string, from: string, to: string) =>
     [...fieldWorkKeys.farm(farmId), 'attendance-days', from, to] as const,
   attendanceReport: (farmId: string, month: string) =>
@@ -91,6 +93,9 @@ export const fieldWorkApi = {
     allPages('/worker-categories', workerCategorySchema, { farmId }, signal),
   employees: (farmId: string, signal?: AbortSignal) =>
     allPages('/employees', employeeSchema, { farmId }, signal),
+  /** Batches in stock (PLAN-materials M-k); `state` is an (inferred) parameter name (3.07 table). */
+  stockBatches: (farmId: string, signal?: AbortSignal) =>
+    allPages('/materials/batches', stockBatchSchema, { farmId, state: 'IN_STOCK' }, signal),
   previewPlan: (body: PlanRequest, signal?: AbortSignal) =>
     apiRequest('/work-entries/preview', planPreviewSchema, {
       method: 'POST',

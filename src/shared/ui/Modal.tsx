@@ -10,7 +10,7 @@ const WIDTHS = {
   compact: 'max-w-[420px]',
   // Season reopen / close cards (P:1012, P:988) are plain fixed-width cards, not `.agri-modal-card`.
   medium: 'max-w-[480px]',
-  // Field-work complete / cancel cards (P:4608, P:6059) and the work detail card (P:4415).
+  // Field-work cancel card (P:6059) and the work detail card (P:4415).
   narrow: 'max-w-[430px]',
   detail: 'max-w-[460px]',
   large: 'max-w-[520px]',

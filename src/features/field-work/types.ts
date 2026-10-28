@@ -7,9 +7,12 @@ import type {
   completeFormSchema,
   completePreviewSchema,
   crewLineSchema,
+  doseRowSchema,
+  doseUnitSchema,
   employeeSchema,
   planFormSchema,
   planPreviewSchema,
+  stockBatchSchema,
   taskTypeSchema,
   workEntrySchema,
   workerCategorySchema,
@@ -27,6 +30,9 @@ export type CompletePreview = z.infer<typeof completePreviewSchema>;
 export type PlanFormValues = z.infer<typeof planFormSchema>;
 export type CompleteFormValues = z.infer<typeof completeFormSchema>;
 export type CancelFormValues = z.infer<typeof cancelFormSchema>;
+export type StockBatch = z.infer<typeof stockBatchSchema>;
+export type DoseRow = z.infer<typeof doseRowSchema>;
+export type DoseUnit = z.infer<typeof doseUnitSchema>;
 export type AttendanceDay = z.infer<typeof attendanceDaySchema>;
 export type AttendanceReport = z.infer<typeof attendanceReportSchema>;
 export type AttendanceFormValues = z.infer<typeof attendanceFormSchema>;
@@ -74,7 +80,11 @@ export type CompleteRequest = {
   actualMilli?: number;
   outcome?: 'COMPLETED' | 'PARTIAL';
   harvest?: { varietyId: string; quantityGram: number }[];
+  /** `batchId` given = that batch (specific identification), else FIFO (PF F-i). */
+  materials?: { materialId: string; batchId?: string; quantityMilli: number }[];
   noMaterialReason?: string;
+  solutionMilli?: number;
+  doseReason?: string;
   belowNormReason?: string;
   attendeeIds: string[];
   wageStatus?: 'PAID' | 'PAYABLE';
@@ -84,5 +94,8 @@ export type CompleteRequest = {
   note?: string;
 };
 
-/** POST /v1/work-entries/{id}/complete-preview (AN-57). */
-export type CompletePreviewRequest = Pick<CompleteRequest, 'farmId' | 'actualMilli' | 'harvest'>;
+/** POST /v1/work-entries/{id}/complete-preview (AN-57, AN-61); `tankCount` only feeds the per-tank hint. */
+export type CompletePreviewRequest = Pick<
+  CompleteRequest,
+  'farmId' | 'actualMilli' | 'harvest' | 'materials' | 'solutionMilli'
+> & { tankCount?: number };

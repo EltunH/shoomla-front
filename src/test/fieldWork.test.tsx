@@ -24,7 +24,7 @@ test('journal lists pending lines first with the backend wage figures', async ()
     .slice(1)
     .map((row) => within(row).getByText(/^Sİ-/).textContent);
   // Pending first (AN-50), then the newest work date.
-  expect(docNos.slice(0, 3)).toEqual(['Sİ-012', 'Sİ-011', 'Sİ-009']);
+  expect(docNos.slice(0, 3)).toEqual(['Sİ-012', 'Sİ-014', 'Sİ-011']);
   // Two parcels share one brigade: the line shows the backend share and the total it was split from.
   const split = within(rowOf('Sİ-010'));
   expect(split.getByText('67,50 ₼')).toBeInTheDocument();
@@ -44,7 +44,7 @@ test('status filter goes to the backend', async () => {
   expect(screen.getByText('Sİ-006')).toBeInTheDocument();
   // N of the farm's M lines (P:10861): M is the backend total.
   expect(
-    screen.getByText(t('fieldWork.journal.counter', { shown: 1, total: 12 })),
+    screen.getByText(t('fieldWork.journal.counter', { shown: 1, total: 13 })),
   ).toBeInTheDocument();
 });
 
@@ -100,6 +100,63 @@ test('completing a harvest shows the backend total and closes the line', async (
     expect(within(rowOf('Sİ-012')).getByText(t('fieldWork.status.COMPLETED'))).toBeInTheDocument(),
   );
   expect(within(rowOf('Sİ-012')).getByText('1 500 kq')).toBeInTheDocument();
+});
+
+test('a spray spends from a batch: stock sum and dose deviation come from the backend', async () => {
+  const { user } = await openJournal('sahib@shoomla.az');
+  await user.click(
+    within(rowOf('Sİ-014')).getByRole('button', { name: t('fieldWork.journal.complete') }),
+  );
+  const dialog = await screen.findByRole('dialog', { name: t('fieldWork.complete.title') });
+  const quantities = () => within(dialog).getAllByLabelText(t('fieldWork.complete.quantity'));
+  const batches = () =>
+    within(dialog).getAllByRole('combobox', { name: t('fieldWork.complete.materialPick') });
+
+  // One seeded line from the first batch; while it is empty the no-material gate stays open (P:14756).
+  await waitFor(() => expect(batches()).toHaveLength(1));
+  expect(within(dialog).getByText(t('fieldWork.complete.noMaterial'))).toBeInTheDocument();
+  await user.type(within(dialog).getByLabelText(t('fieldWork.complete.actual')), '44');
+
+  // Two lines of the same 2,5 L batch: the backend finds the sum over the stock.
+  await user.selectOptions(batches()[0]!, 'bt-3');
+  await user.type(quantities()[0]!, '2');
+  await user.click(
+    within(dialog).getByRole('button', { name: t('fieldWork.complete.addMaterial') }),
+  );
+  await user.selectOptions(batches()[1]!, 'bt-3');
+  await user.type(quantities()[1]!, '1');
+  expect(await within(dialog).findByText(t('fieldWork.complete.stockBlocked'))).toBeInTheDocument();
+
+  // One line, 0,5 L in 1000 L = 50 ml/100L against a 40 ml/100L norm: +25 % is over the ±20 % limit (R-36).
+  await user.click(
+    within(dialog).getAllByRole('button', { name: t('fieldWork.complete.removeMaterial') })[1]!,
+  );
+  await user.clear(quantities()[0]!);
+  await user.type(quantities()[0]!, '0,5');
+  await user.type(
+    within(dialog).getByLabelText(t('fieldWork.dose.solution'), { exact: false }),
+    '1000',
+  );
+  expect(
+    await within(dialog).findByText(t('fieldWork.dose.threshold', { pct: 20 })),
+  ).toBeInTheDocument();
+  expect(
+    await within(dialog).findByText(/Topaz 100 EC — fakt 50 vs norma 40 ml\/100L \(\+25%\)/),
+  ).toBeInTheDocument();
+  await user.selectOptions(
+    within(dialog).getByRole('combobox', { name: new RegExp(t('fieldWork.complete.assignedBy')) }),
+    'emp-f1-1',
+  );
+  await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.payable') }));
+  await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
+  expect(await within(dialog).findByText(t('validation.reasonTooShort'))).toBeInTheDocument();
+  await user.type(within(dialog).getByLabelText(t('fieldWork.dose.reason')), 'Güclü sirayət');
+  await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
+
+  await waitFor(() =>
+    expect(within(rowOf('Sİ-014')).getByText(t('fieldWork.status.COMPLETED'))).toBeInTheDocument(),
+  );
+  expect(within(rowOf('Sİ-014')).getByText(t('fieldWork.flags.dose'))).toBeInTheDocument();
 });
 
 test('a pending plan is cancelled with a reason and stays in the journal', async () => {

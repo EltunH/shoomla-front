@@ -181,6 +181,21 @@ export function EntryDetailDialog({ entry, lookups, onClose, onComplete }: Entry
         </div>
       </div>
 
+      {entry.materials.length > 0 && (
+        <div className="mt-3 rounded-[10px] border border-divider bg-canvas px-3 py-[10px]">
+          <p className="mb-1.5 text-[11px] font-bold tracking-[0.03em] text-subtle">
+            {t('fieldWork.detail.materials')}
+          </p>
+          {entry.materials.map((line, index) => (
+            <p key={index} className="py-0.5 text-compact font-semibold text-ink-2 tnum">
+              {t('fieldWork.detail.materialLine', {
+                name: line.materialName,
+                quantity: formatQuantity(line.quantityMilli, line.unit),
+              })}
+            </p>
+          ))}
+        </div>
+      )}
       {entry.belowNorm && (
         <div className="mt-3 rounded-[10px] border border-warning-border bg-warning-tint px-3 py-[10px]">
           <p className="mb-2 flex items-center gap-2 text-[11px] font-extrabold tracking-[0.04em] text-warning-strong">

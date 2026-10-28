@@ -32,3 +32,32 @@ test('owner plans a mowing line and completes it', async ({ page }) => {
   await expect(row.getByText('tamamlandı')).toBeVisible();
   await expect(row.getByText('12 cərgə')).toBeVisible();
 });
+
+// A spray spends from a stock batch; the dose check and its deviation reason come from the backend preview (R-36).
+test('owner completes a spray with a batch line and a dose reason', async ({ page }) => {
+  await page.goto('/field-work');
+  await page.getByLabel('E-poçt').fill('sahib@shoomla.az');
+  await page.getByLabel('Parol').fill('demo1234');
+  await page.getByRole('button', { name: 'Daxil ol' }).click();
+
+  const row = page.locator('tr', { hasText: 'Sİ-014' });
+  await row.getByRole('button', { name: 'Tamamla' }).click();
+  const dialog = page.getByRole('dialog', { name: 'İşi tamamla — axşam faktı' });
+  await dialog.getByLabel('Axşam: faktiki kəmiyyət').fill('44');
+  await dialog
+    .getByRole('combobox', { name: 'material seçin' })
+    // Topaz, 2,5 L at 48 ₼/L (the label has a no-break space before ₼).
+    .selectOption('bt-3');
+  await dialog.getByLabel('Sərf miqdarı').fill('0,5');
+  await dialog.getByLabel('İşçi məhlul — su, cəm L', { exact: false }).fill('1000');
+  await expect(dialog.getByText(/fakt 50 vs norma 40 ml\/100L \(\+25%\)/)).toBeVisible();
+  await dialog.getByLabel('Səbəb * — məs. güclü sirayət, aqronom göstərişi').fill('Güclü sirayət');
+  await dialog.getByRole('button', { name: 'Veriləcək — işçi borcu' }).click();
+  await dialog
+    .getByLabel('Tapşırıq verən', { exact: false })
+    .selectOption({ label: 'Elşən Quliyev' });
+  await dialog.getByRole('button', { name: 'İşi tamamla' }).click();
+
+  await expect(row.getByText('tamamlandı')).toBeVisible();
+  await expect(row.getByText('doza kənarı')).toBeVisible();
+});

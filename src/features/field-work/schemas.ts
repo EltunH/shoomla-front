@@ -87,6 +87,18 @@ export const workEntrySchema = z.object({
   wageShare: z.number().int().nullable(),
   actualMilli: z.number().int().nullable(),
   harvest: z.array(z.object({ varietyId: z.string(), quantityGram: z.number().int() })),
+  /** Material spent at completion, by batch (PF F-i); names joined by the backend (inferred, AN-61). */
+  materials: z.array(
+    z.object({
+      materialId: z.string(),
+      batchId: z.string(),
+      materialName: z.string(),
+      unit: z.string(),
+      quantityMilli: z.number().int(),
+    }),
+  ),
+  /** Working solution of a spray, litre × 1000 (PF F-k). */
+  solutionMilli: z.number().int().nullable(),
   note: z.string().nullable(),
   noMaterialReason: z.string().nullable(),
   belowNorm: z.object({ reason: z.string() }).nullable(),
@@ -110,7 +122,57 @@ export const planPreviewSchema = z.object({
   lineTotals: z.array(z.number().int()).nullable(),
 });
 
-/** POST /v1/work-entries/{id}/complete-preview (AN-57): harvest total and the norm check before submit. */
+/** Label dose norm unit of a preparation (backend `dose_unit`, PLAN-materials M-b). */
+export const doseUnitSchema = z.enum(['ML_PER_100L', 'G_PER_100L', 'L_PER_HA', 'KG_PER_HA']);
+
+/**
+ * `GET /v1/materials/batches?farmId&state=IN_STOCK` (PLAN-materials M-k): batches with stock left, in FIFO order
+ * (M-h). Field names are (inferred) until openapi.json (AN-0, AN-61).
+ */
+export const stockBatchSchema = z.object({
+  id: z.string(),
+  materialId: z.string(),
+  materialName: z.string(),
+  /** Unit symbol of the material («L», «kq»); quantities are this unit × 1000 (M-d). */
+  unit: z.string(),
+  receivedOn: z.string(),
+  inStockMilli: z.number().int(),
+  /** Effective price per unit in qepik (M-l); null when unpriced or masked for the role (§4.5.1). */
+  effectivePrice: z.number().int().nullable(),
+  unpriced: z.boolean(),
+  /** Saplings are spent only by a NEW planting, never by field work (prototype Task 15, M-o). */
+  isSeedling: z.boolean(),
+});
+
+/** One material line of the dose check (R-36, PF F-k); the backend picks the check and every figure. */
+export const doseRowSchema = z.object({
+  materialId: z.string(),
+  batchId: z.string(),
+  check: z.enum([
+    'OK',
+    'DEVIATION',
+    'OVER_SOLUTION',
+    'NO_NORM',
+    'NEEDS_SOLUTION',
+    'UNIT_MISMATCH',
+    'NO_AREA',
+  ]),
+  doseUnit: doseUnitSchema.nullable(),
+  /** Label norm and the fact in the norm's unit, × 1000. */
+  normMilli: z.number().int().nullable(),
+  actualMilli: z.number().int().nullable(),
+  /** Signed whole percent off the norm. */
+  deviationPct: z.number().int().nullable(),
+  /** Per hectare norms: the area checked (ha × 1000), whether it is the line's rows, need and use (L or kq × 1000). */
+  areaHaMilli: z.number().int().nullable(),
+  areaScope: z.enum(['ROWS', 'PARCEL']).nullable(),
+  neededMilli: z.number().int().nullable(),
+  usedMilli: z.number().int(),
+  /** Material per tank, material unit × 1000, when a tank count was given. */
+  perTankMilli: z.number().int().nullable(),
+});
+
+/** POST /v1/work-entries/{id}/complete-preview (AN-57, AN-61): harvest total, norm, stock and dose before submit. */
 export const completePreviewSchema = z.object({
   harvestGram: z.number().int().nullable(),
   norm: z
@@ -119,6 +181,23 @@ export const completePreviewSchema = z.object({
       /** Median output per head and this entry's, unit × 1000 (R-27). */
       medianMilli: z.number().int(),
       actualPerHeadMilli: z.number().int(),
+    })
+    .nullable(),
+  /** Batches whose lines together ask for more than is in stock (PF F-i: the sum per batch is checked). */
+  stockShort: z.array(
+    z.object({
+      batchId: z.string(),
+      requestedMilli: z.number().int(),
+      availableMilli: z.number().int(),
+    }),
+  ),
+  /** Null when the work has no dose check (no material lines). */
+  dose: z
+    .object({
+      /** «hədd ±20%» from the farm settings. */
+      thresholdPct: z.number().int(),
+      deviation: z.boolean(),
+      rows: z.array(doseRowSchema),
     })
     .nullable(),
 });
@@ -217,8 +296,32 @@ export const completeFormSchema = z.object({
         }),
     }),
   ),
+  materials: z.array(
+    z.object({
+      batchId: z.string(),
+      quantity: z
+        .string()
+        .trim()
+        .refine((value) => value === '' || isDecimal(value), {
+          error: VALIDATION_KEYS.positiveNumber,
+        }),
+    }),
+  ),
   noMaterial: z.boolean(),
   noMaterialReason: z.string(),
+  solution: z
+    .string()
+    .trim()
+    .refine((value) => value === '' || isDecimal(value), {
+      error: VALIDATION_KEYS.nonNegativeNumber,
+    }),
+  tankCount: z
+    .string()
+    .trim()
+    .refine((value) => value === '' || /^\d+$/.test(value), {
+      error: VALIDATION_KEYS.nonNegativeWhole,
+    }),
+  doseReason: z.string(),
   belowNormReason: z.string(),
   attendeeIds: z.array(z.string()),
   wageStatus: wageStatusSchema,

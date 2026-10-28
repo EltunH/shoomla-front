@@ -769,7 +769,9 @@
       "reasonAtComplete": "Səbəb (tamamlayanda yazılıb):",
       "noMaterial": "Materialsız tamamlanıb — səbəb: {{reason}}",
       "cancelReason": "Ləğv səbəbi: {{reason}}",
-      "note": "Qeyd: {{note}}"
+      "note": "Qeyd: {{note}}",
+      "materials": "MATERİAL SƏRFİ",
+      "materialLine": "{{name}} — {{quantity}}"
     },
     "complete": {
       "title": "İşi tamamla — axşam faktı",
@@ -798,7 +800,6 @@
       "noMaterial": "Materialsız tamamla",
       "noMaterialPlaceholder": "Səbəb — məs. dərman sifarişlə birbaşa sahəyə gəlib",
       "noMaterialReason": "«Materialsız tamamla» seçin və səbəb yazın (ən azı 3 simvol).",
-      "materialsSoon": "Material sərfi sətirləri tezliklə — indilik iş səbəblə materialsız tamamlanır.",
       "wageTitle": "GÜNƏMUZD HAQQI",
       "paid": "Verildi — kassadan çıxdı",
       "payable": "Veriləcək — işçi borcu",
@@ -817,7 +818,21 @@
       "noteOptional": "istəyə bağlı",
       "notePlaceholder": "məs. yağış düşdü, yarıda qaldı",
       "notePlaceholderObs": "məs. 2-ci seksiyada mildiu əlaməti, 5 sınmış parsinka",
-      "factNote": "Fakt yalnız kəmiyyət xanasından götürülür — qeyd mətnindəki rəqəmlər nəzərə alınmır. Təsdiqlənəndə iş maya dəyəri / AKEA jurnalına düşür."
+      "factNote": "Fakt yalnız kəmiyyət xanasından götürülür — qeyd mətnindəki rəqəmlər nəzərə alınmır. Təsdiqlənəndə iş maya dəyəri / AKEA jurnalına düşür.",
+      "materialPick": "material seçin",
+      "batchOption": "{{name}} — {{quantity}}",
+      "batchPrice": "{{price}}/{{unit}}",
+      "unpriced": "qiymətsiz",
+      "quantity": "Sərf miqdarı",
+      "quantityPlaceholder": "sərf",
+      "removeMaterial": "Sərf sətrini sil",
+      "addMaterial": "Sərf əlavə et",
+      "lineOverStock": "0-dan böyük və anbar qalığından ({{available}}) çox olmayan sərf yazın",
+      "stockBlocked": "Tamamlama bloklanıb — sətirlərin cəmi anbardakından çoxdur:",
+      "stockBlockedLine": "{{name}} — sətirlərin CƏMİ {{requested}}, anbarda isə {{available}} var. Cəmi anbar qalığına endirin.",
+      "stockShortServer": "Anbarda kifayət qədər material yoxdur — qalıqlar yeniləndi, sərfi yoxlayın.",
+      "noStock": "Bu bağın anbarında material yoxdur — sərf yazıla bilməz; «Materialsız tamamla» yolunu istifadə edin.",
+      "materialsNote": "Sərf seçilmiş partiyadan (qiyməti görünür, default ən köhnə — FIFO) birbaşa anbardan çıxır və kvartalın mayasına düşür."
     },
     "plan": {
       "title": "Yeni əməliyyat",
@@ -945,6 +960,39 @@
       },
       "legend": "yaşıl — gəlib · işdə; sarı — gəlib, işə təyin olunmayıb; bənövşəyi — işdə (davamiyyət yazılmayıb); boş — qeyd yox",
       "staffEmpty": "Bu ay iştirak qeydi yoxdur — Tamamlada «İştirak edən aylıq işçilər» çipi ilə işarələnir."
+    },
+    "dose": {
+      "title": "DOZA YOXLAMASI",
+      "threshold": "hədd ±{{pct}}%",
+      "tankOrder": "Çənin doldurma sırası (preparat etiketi başqa cür demirsə): yarım çən su → <b>toz</b> (WP/WG) → qarışdır → <b>maye</b> (SC) → <b>yağ-əsaslı</b> (EC) → yapışdırıcı/surfaktant.",
+      "solution": "İşçi məhlul — su, cəm L",
+      "tanks": "Çən sayı",
+      "optional": "(istəyə bağlı)",
+      "solutionPlaceholder": "məs. 1000",
+      "tanksPlaceholder": "məs. 4",
+      "fertigation": "Fertiqasiya — çən yoxdur, preparat suvarma suyuna qatılır. Doza hektara görə yoxlanır (sərf ÷ kvartalın sahəsi = L/ha).",
+      "perTank": " · hər çənə ~{{value}}",
+      "overSolution": "{{name}} — sərf ({{used}}) işçi məhluldan ({{solution}}) BÖYÜKDÜR — fiziki mümkün deyil, rəqəmləri yoxlayın",
+      "noNorm": "{{name}} — kataloqda etiket norması yoxdur, doza yoxlanmır (Reyestr → Materiallar → qeydə norma yazın)",
+      "unitMismatch": "{{name}} — vahid («{{unit}}») {{doseUnit}} norması ilə müqayisə olunmur",
+      "needsSolution": "{{name}} — norma {{norm}}: işçi məhlul yazılsa fakt qatılıq yoxlanacaq{{perTank}}",
+      "noArea": "{{name}} — kvartal sahəsi hesablanmır, {{doseUnit}} norması yoxlanmadı",
+      "per100L": "{{name}} — fakt {{actual}} vs norma {{norm}} ({{pct}}){{perTank}}",
+      "perHa": "{{name}} — fakt {{actual}} vs norma {{norm}} · {{area}} ha — {{scope}} ({{pct}}) · lazım {{need}}, yazılıb {{used}}{{perTank}}",
+      "scopeRows": "cərgə {{rows}}",
+      "scopeParcel": "bütün kvartal",
+      "deviation": "Doza etiket normasından ±{{pct}}%-dən çox kənardadır: {{list}}. Səbəb yazılmalıdır — qeydə mane olmur, jurnalda «doza kənarı» işarəsi görünəcək.",
+      "deviationNeed": " (bu sahəyə norma ilə {{need}} lazımdır, yazılıb {{used}})",
+      "deviationServer": "Doza normadan kənardadır — səbəb yazılmalıdır; jurnalda «doza kənarı» işarəsi görünəcək.",
+      "reason": "Səbəb * — məs. güclü sirayət, aqronom göstərişi",
+      "reasonMissing": "Doza normadan kənardadır — səbəb yazın (ən azı 3 simvol).",
+      "note": "Norma kataloqdakı etiket dəyəridir. ml/100L · q/100L normalar işçi məhlul yazılanda yoxlanır; l/ha · kq/ha normalar kvartalın sahəsi ilə — qeyddə cərgə intervalı varsa yalnız o cərgələrin sahəsi götürülür. Kənarlaşma qeydə mane olmur — səbəb jurnalda görünür."
+    },
+    "doseUnit": {
+      "ML_PER_100L": "ml/100L",
+      "G_PER_100L": "q/100L",
+      "L_PER_HA": "l/ha",
+      "KG_PER_HA": "kq/ha"
     }
   }
 }

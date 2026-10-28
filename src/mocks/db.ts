@@ -4,6 +4,7 @@ import { seedParcels, seedParties, seedTenures, STAMP, type ParcelSeed } from '.
 import { parcelFigures } from './land';
 import { seedAttendanceDays } from './attendance';
 import { seedWorkEntries } from './fieldWork';
+import { seedStockBatches } from './materials';
 import { seedLosses, seedPlantings, seedSeasons } from './plantings';
 
 export const withFigures = (seed: ParcelSeed): Parcel => ({ ...seed, ...parcelFigures(seed) });
@@ -30,8 +31,9 @@ export const db = {
   seasons: seedSeasons(),
   workEntries: seedWorkEntries(),
   attendanceDays: seedAttendanceDays(),
-  /** Last `Sİ-` number issued (the seed uses Sİ-001..013). */
-  docSequence: 13,
+  stockBatches: seedStockBatches(),
+  /** Last `Sİ-` number issued (the seed uses Sİ-001..014). */
+  docSequence: 14,
   /** Issued access tokens -> user id. */
   tokens: new Map<string, string>(),
   /** Idempotency: POST clientUuid -> created record id. */
@@ -48,7 +50,8 @@ export function resetMockDb() {
   db.seasons = seedSeasons();
   db.workEntries = seedWorkEntries();
   db.attendanceDays = seedAttendanceDays();
-  db.docSequence = 13;
+  db.stockBatches = seedStockBatches();
+  db.docSequence = 14;
   db.tokens.clear();
   db.createdByClient.clear();
 }

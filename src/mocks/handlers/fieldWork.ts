@@ -6,6 +6,7 @@ import { env } from '@/shared/config/env';
 import { db } from '../db';
 import { attendanceReport } from '../attendance';
 import { crewRate, EMPLOYEES, splitEvenly, TASK_TYPES, WORKER_CATEGORIES } from '../fieldWork';
+import { allocate, doseCheck } from '../materials';
 import { USERS } from '../fixtures';
 import { apiError, ok, page } from '../respond';
 import { guard, userFromRequest } from '../session';
@@ -57,7 +58,18 @@ const completeBody = z.object({
   actualMilli: z.number().int().min(0).optional(),
   outcome: z.enum(['COMPLETED', 'PARTIAL']).optional(),
   harvest: harvestBody.optional(),
+  materials: z
+    .array(
+      z.object({
+        materialId: z.string(),
+        batchId: z.string().optional(),
+        quantityMilli: z.number().int().min(1),
+      }),
+    )
+    .optional(),
   noMaterialReason: z.string().optional(),
+  solutionMilli: z.number().int().min(0).optional(),
+  doseReason: z.string().optional(),
   belowNormReason: z.string().optional(),
   attendeeIds: z.array(z.string()),
   wageStatus: z.enum(['PAID', 'PAYABLE']).optional(),
@@ -66,7 +78,9 @@ const completeBody = z.object({
   paidById: z.string().optional(),
   note: z.string().optional(),
 });
-const previewCompleteBody = completeBody.pick({ farmId: true, actualMilli: true, harvest: true });
+const previewCompleteBody = completeBody
+  .pick({ farmId: true, actualMilli: true, harvest: true, materials: true, solutionMilli: true })
+  .extend({ tankCount: z.number().int().min(0).optional() });
 const cancelBody = z.object({ farmId: z.string(), reason: z.string().trim().min(3) });
 const attendanceBody = z.object({
   farmId: z.string(),
@@ -220,6 +234,51 @@ function normCheck(entry: WorkEntry, actualMilli: number) {
   };
 }
 
+/** Batches of the farm a field-work line may spend from (saplings never, M-o). */
+const spendableBatches = (farmId: string) =>
+  db.stockBatches.filter((item) => item.farmId === farmId && !item.isSeedling);
+
+/** Stock and dose figures of the material lines (PF F-i, F-k); `invalid` = a line names a foreign batch. */
+function materialFigures(
+  entry: WorkEntry,
+  body: {
+    materials?: z.infer<typeof completeBody>['materials'];
+    solutionMilli?: number | undefined;
+  },
+  tankCount = 0,
+) {
+  const lines = body.materials ?? [];
+  const batches = spendableBatches(entry.farmId);
+  const invalid = lines.some(
+    (line) =>
+      !batches.some(
+        (batch) =>
+          batch.materialId === line.materialId && (!line.batchId || batch.id === line.batchId),
+      ),
+  );
+  const { takes, stockShort } = allocate(lines, batches);
+  const parcel = parcelOf(entry.parcelId, entry.farmId);
+  const rowsCovered = (entry.rowRanges ?? []).reduce(
+    (sum, range) => sum + range.toRow - range.fromRow + 1,
+    0,
+  );
+  // /ha norms use the line's rows when it names them, else the whole parcel (PF F-k).
+  const areaM2 = !parcel
+    ? 0
+    : rowsCovered > 0 && parcel.rowCount > 0
+      ? Math.round((parcel.areaM2 * rowsCovered) / parcel.rowCount)
+      : parcel.areaM2;
+  const dose = lines.length
+    ? doseCheck(takes, {
+        solutionMilli: body.solutionMilli ?? 0,
+        tankCount,
+        areaM2,
+        areaScope: rowsCovered > 0 ? 'ROWS' : 'PARCEL',
+      })
+    : null;
+  return { invalid, takes, stockShort, dose };
+}
+
 const findEntry = (id: unknown, farmId: string | null) =>
   db.workEntries.find((item) => item.id === id && item.farmId === farmId);
 
@@ -257,6 +316,21 @@ export const fieldWorkHandlers = [
     if (denied) return denied;
     return paged(
       EMPLOYEES.filter((item) => item.farmId === farmIdOf(request)),
+      request,
+    );
+  }),
+
+  // Materials module (PLAN-materials M-k), read here by the complete modal.
+  http.get(`${v1}/materials/batches`, ({ request }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const farmId = farmIdOf(request);
+    if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
+    const money = seesMoney(request);
+    return paged(
+      db.stockBatches
+        .filter((item) => item.farmId === farmId && item.inStockMilli > 0)
+        .map((item) => (money ? item : { ...item, effectivePrice: null, unpriced: false })),
       request,
     );
   }),
@@ -383,6 +457,8 @@ export const fieldWorkHandlers = [
         wageShare: hasDaily ? (shares[index] ?? 0) : null,
         actualMilli: null,
         harvest: [],
+        materials: [],
+        solutionMilli: null,
         note: null,
         noMaterialReason: null,
         belowNorm: null,
@@ -413,9 +489,12 @@ export const fieldWorkHandlers = [
     if (!found) return apiError(404, 'NOT_FOUND', 'Work entry not found');
     const isHarvest = taskOf(found.taskTypeId, found.farmId)?.systemKey === 'HARVEST';
     const fact = factOf(isHarvest, body.data);
+    const { stockShort, dose } = materialFigures(found, body.data, body.data.tankCount);
     return ok({
       harvestGram: isHarvest ? (fact ?? 0) : null,
       norm: fact === undefined ? null : normCheck(found, fact),
+      stockShort,
+      dose,
     });
   }),
 
@@ -452,8 +531,18 @@ export const fieldWorkHandlers = [
     } else if (!isObservation && body.data.actualMilli === undefined) {
       return field('actual', 'The actual quantity is required');
     }
-    if (taskType?.needsMaterial && !reasonOk(body.data.noMaterialReason)) {
+    const materials = isObservation ? [] : (body.data.materials ?? []);
+    const needsMaterial =
+      !isObservation && ((taskType?.needsMaterial ?? false) || found.fertigation);
+    if (needsMaterial && materials.length === 0 && !reasonOk(body.data.noMaterialReason)) {
       return field('noMaterialReason', 'Material use or a no-material reason is required');
+    }
+    const figures = materialFigures(found, { ...body.data, materials });
+    if (figures.invalid) {
+      return apiError(422, 'VALIDATION', 'Unknown material or batch', { rule: '3.10.5-fk' });
+    }
+    if (figures.dose?.deviation && !reasonOk(body.data.doseReason)) {
+      return field('doseReason', 'The dose is off the norm: a reason is required', 'R-36');
     }
     const fact = factOf(isHarvest, body.data);
     const norm = !isObservation && fact !== undefined ? normCheck(found, fact) : null;
@@ -473,13 +562,34 @@ export const fieldWorkHandlers = [
         return field('wage', 'Wage status and persons are required', 'R-26');
       }
     }
+    const [short] = figures.stockShort;
+    if (short) {
+      return apiError(409, 'STOCK_INSUFFICIENT', 'Not enough in stock', {
+        details: { field: 'materials', batchId: short.batchId },
+      });
+    }
+    for (const take of figures.takes) {
+      db.stockBatches = db.stockBatches.map((batch) =>
+        batch.id === take.batchId
+          ? { ...batch, inStockMilli: batch.inStockMilli - take.quantityMilli }
+          : batch,
+      );
+    }
     const completed: WorkEntry = {
       ...found,
       status: isObservation ? (body.data.outcome ?? 'COMPLETED') : 'COMPLETED',
       actualMilli: isObservation ? null : (fact ?? null),
       harvest: isHarvest ? (body.data.harvest ?? []) : [],
+      materials: figures.takes.map((take) => {
+        const batch = db.stockBatches.find((item) => item.id === take.batchId);
+        return { ...take, materialName: batch?.materialName ?? '', unit: batch?.unit ?? '' };
+      }),
+      solutionMilli: body.data.solutionMilli ?? null,
       note: body.data.note?.trim() || null,
-      noMaterialReason: body.data.noMaterialReason?.trim() || null,
+      noMaterialReason: materials.length ? null : body.data.noMaterialReason?.trim() || null,
+      doseDeviation: figures.dose?.deviation
+        ? { reason: body.data.doseReason?.trim() ?? '' }
+        : null,
       belowNorm: norm?.belowNorm ? { reason: body.data.belowNormReason?.trim() ?? '' } : null,
       attendeeIds: body.data.attendeeIds,
       wageStatus,

@@ -46,6 +46,15 @@ export function useEmployeesQuery(farmId: string) {
   });
 }
 
+/** Batches the complete modal can spend from (F2 material lines); off for work without material. */
+export function useStockBatchesQuery(farmId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: fieldWorkKeys.stock(farmId),
+    queryFn: ({ signal }) => fieldWorkApi.stockBatches(farmId, signal),
+    enabled,
+  });
+}
+
 /**
  * Live figures of the plan drawer (day wage, head count, per-parcel shares) from the backend (AN-52). `body` is null
  * while the form has nothing to compute; the previous answer stays on screen while the next one loads.
@@ -59,7 +68,7 @@ export function usePlanPreviewQuery(body: PlanRequest | null) {
   });
 }
 
-/** Harvest total and norm check of the complete modal from the backend (AN-57). */
+/** Harvest total, norm, stock and dose checks of the complete modal from the backend (AN-57, AN-61). */
 export function useCompletePreviewQuery(entryId: string, body: CompletePreviewRequest | null) {
   return useQuery({
     queryKey: [...fieldWorkKeys.farm(body?.farmId ?? ''), 'complete-preview', entryId, body],

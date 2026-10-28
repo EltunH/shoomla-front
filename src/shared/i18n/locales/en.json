@@ -769,7 +769,9 @@
       "reasonAtComplete": "Reason (given at completion):",
       "noMaterial": "Completed without material — reason: {{reason}}",
       "cancelReason": "Cancel reason: {{reason}}",
-      "note": "Note: {{note}}"
+      "note": "Note: {{note}}",
+      "materials": "MATERIAL USE",
+      "materialLine": "{{name}} — {{quantity}}"
     },
     "complete": {
       "title": "Complete work — evening actual",
@@ -798,7 +800,6 @@
       "noMaterial": "Complete without material",
       "noMaterialPlaceholder": "Reason — e.g. the product was delivered straight to the field",
       "noMaterialReason": "Tick «Complete without material» and give a reason (at least 3 characters).",
-      "materialsSoon": "Material use lines are coming soon — for now the work is completed without material, with a reason.",
       "wageTitle": "DAY WAGE",
       "paid": "Paid — out of the cash box",
       "payable": "Payable — owed to workers",
@@ -817,7 +818,21 @@
       "noteOptional": "optional",
       "notePlaceholder": "e.g. it rained, left half done",
       "notePlaceholderObs": "e.g. mildew signs in section 2, 5 broken posts",
-      "factNote": "The actual comes only from the quantity field — numbers in the note are ignored. On completion the work goes to the cost / agronomy journal."
+      "factNote": "The actual comes only from the quantity field — numbers in the note are ignored. On completion the work goes to the cost / agronomy journal.",
+      "materialPick": "choose material",
+      "batchOption": "{{name}} — {{quantity}}",
+      "batchPrice": "{{price}}/{{unit}}",
+      "unpriced": "unpriced",
+      "quantity": "Quantity used",
+      "quantityPlaceholder": "used",
+      "removeMaterial": "Remove use line",
+      "addMaterial": "Add use",
+      "lineOverStock": "Enter a use above 0 and not over the stock left ({{available}})",
+      "stockBlocked": "Completion blocked — the lines together exceed the stock:",
+      "stockBlockedLine": "{{name}} — lines TOTAL {{requested}}, but {{available}} is in stock. Lower the total to the stock left.",
+      "stockShortServer": "Not enough material in stock — the stock was refreshed, check the use.",
+      "noStock": "This farm has no material in stock — no use can be entered; use «Complete without material».",
+      "materialsNote": "Use comes straight out of stock from the chosen batch (price shown, oldest first by default — FIFO) and goes into the parcel cost."
     },
     "plan": {
       "title": "New operation",
@@ -945,6 +960,39 @@
       },
       "legend": "green — came · at work; amber — came, not assigned; purple — at work (no attendance record); blank — no record",
       "staffEmpty": "No attendance this month — it is marked with the «Monthly staff present» chips at completion."
+    },
+    "dose": {
+      "title": "DOSE CHECK",
+      "threshold": "limit ±{{pct}}%",
+      "tankOrder": "Tank filling order (unless the label says otherwise): half a tank of water → <b>powder</b> (WP/WG) → stir → <b>liquid</b> (SC) → <b>oil-based</b> (EC) → sticker/surfactant.",
+      "solution": "Working solution — water, total L",
+      "tanks": "Tank count",
+      "optional": "(optional)",
+      "solutionPlaceholder": "e.g. 1000",
+      "tanksPlaceholder": "e.g. 4",
+      "fertigation": "Fertigation — no tank, the product goes into the irrigation water. The dose is checked per hectare (use ÷ parcel area = L/ha).",
+      "perTank": " · per tank ~{{value}}",
+      "overSolution": "{{name}} — use ({{used}}) is MORE than the working solution ({{solution}}) — physically impossible, check the figures",
+      "noNorm": "{{name}} — no label norm in the catalogue, the dose is not checked (Registry → Materials → add a norm)",
+      "unitMismatch": "{{name}} — the unit («{{unit}}») cannot be compared with a {{doseUnit}} norm",
+      "needsSolution": "{{name}} — norm {{norm}}: enter the working solution to check the actual strength{{perTank}}",
+      "noArea": "{{name}} — the parcel area is not available, the {{doseUnit}} norm was not checked",
+      "per100L": "{{name}} — actual {{actual}} vs norm {{norm}} ({{pct}}){{perTank}}",
+      "perHa": "{{name}} — actual {{actual}} vs norm {{norm}} · {{area}} ha — {{scope}} ({{pct}}) · needed {{need}}, entered {{used}}{{perTank}}",
+      "scopeRows": "rows {{rows}}",
+      "scopeParcel": "whole parcel",
+      "deviation": "The dose is more than ±{{pct}}% off the label norm: {{list}}. A reason is required — it does not block the record; the journal shows a «dose off» flag.",
+      "deviationNeed": " (this area needs {{need}} by the norm, {{used}} entered)",
+      "deviationServer": "The dose is off the norm — a reason is required; the journal shows a «dose off» flag.",
+      "reason": "Reason * — e.g. heavy infestation, agronomist instruction",
+      "reasonMissing": "The dose is off the norm — enter a reason (at least 3 characters).",
+      "note": "The norm is the label value in the catalogue. ml/100L · g/100L norms are checked when the working solution is entered; L/ha · kg/ha norms use the parcel area — if the record names rows, only those rows count. A deviation does not block the record — the reason shows in the journal."
+    },
+    "doseUnit": {
+      "ML_PER_100L": "ml/100L",
+      "G_PER_100L": "g/100L",
+      "L_PER_HA": "L/ha",
+      "KG_PER_HA": "kg/ha"
     }
   }
 }
