@@ -1,5 +1,10 @@
 import { keepPreviousData, skipToken, useQuery } from '@tanstack/react-query';
-import type { BatchFilters, PurchasePreviewRequest, StocktakePreviewRequest } from '../types';
+import type {
+  BatchFilters,
+  PurchasePreviewRequest,
+  StocktakePreviewRequest,
+  TransferPreviewRequest,
+} from '../types';
 import { materialKeys, materialsApi } from './materialsApi';
 
 // `farmId` null = «Bütün bağlar»: the org-wide answers (owner Q47 b, AN-92), view only.
@@ -56,6 +61,15 @@ export function useStocktakePreviewQuery(body: StocktakePreviewRequest | null) {
   return useQuery({
     queryKey: [...materialKeys.farm(body?.farmId ?? ''), 'stocktake-preview', body],
     queryFn: body ? ({ signal }) => materialsApi.previewStocktake(body, signal) : skipToken,
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** Split, value and debt of the transfer modal from the backend (AN-86); null body = no valid quantity typed. */
+export function useTransferPreviewQuery(body: TransferPreviewRequest | null) {
+  return useQuery({
+    queryKey: [...materialKeys.farm(body?.fromFarmId ?? ''), 'transfer-preview', body],
+    queryFn: body ? ({ signal }) => materialsApi.previewTransfer(body, signal) : skipToken,
     placeholderData: keepPreviousData,
   });
 }

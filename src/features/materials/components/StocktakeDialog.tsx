@@ -1,7 +1,7 @@
 import { ClipboardCheck } from 'lucide-react';
 import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { fromScaled, isDecimal, MILLI, toScaled } from '@/features/field-work';
+import { isDecimal, MILLI, toScaled } from '@/features/field-work';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { cn } from '@/shared/lib/cn';
@@ -9,6 +9,7 @@ import { Button, Callout, Field, Input, Modal, toast } from '@/shared/ui';
 import { useStocktakeMutation } from '../api/useMaterialsMutations';
 import { useStocktakePreviewQuery } from '../api/useMaterialsQueries';
 import { stocktakeFormSchema } from '../schemas';
+import { rawQuantity } from '../format';
 import type { StockRow, StocktakeDirection, StocktakePreviewRequest } from '../types';
 
 type StocktakeDialogProps = {
@@ -17,9 +18,6 @@ type StocktakeDialogProps = {
   row: StockRow;
   onClose: () => void;
 };
-
-/** The prototype writes these quantities raw, without grouping (`sysTotal+' '+unit`, P:14659-14660). */
-const rawQuantity = (milli: number, unit: string) => `${fromScaled(milli, MILLI)} ${unit}`;
 
 /** Difference box colours (P:14661-14662): grey until a count, green equal, red shortage, blue surplus. */
 const DIFF_TONES: Record<StocktakeDirection | 'IDLE', string> = {

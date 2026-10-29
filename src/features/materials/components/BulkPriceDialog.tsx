@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { fromScaled, MILLI, QEPIK_PER_MANAT, toScaled } from '@/features/field-work';
+import { QEPIK_PER_MANAT, toScaled } from '@/features/field-work';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { formatDate } from '@/shared/lib/format';
 import { Button, ErrorState, ListSkeleton, Modal, toast } from '@/shared/ui';
 import { usePriceOverridesMutation } from '../api/useMaterialsMutations';
+import { rawQuantity } from '../format';
 import { useBatchesQuery } from '../api/useMaterialsQueries';
 import { isPrice } from '../schemas';
 import type { MaterialBatch } from '../types';
@@ -16,9 +17,6 @@ type BulkPriceDialogProps = {
 };
 
 const UNPRICED = { unpriced: true } as const;
-
-/** The prototype writes the record's quantity raw, without grouping (`String(m.qty)`, P:11791): «1500 ədəd». */
-const rawQuantity = (milli: number, unit: string) => `${fromScaled(milli, MILLI)} ${unit}`;
 
 /**
  * F3 «Toplu qiymət — qiymətsiz qeydlər» (MATERIALS_SPEC 3.3, P:3930-3954, logic P:11786-11800). The list is the

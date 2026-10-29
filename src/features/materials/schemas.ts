@@ -112,10 +112,10 @@ export const materialBatchSchema = z.object({
   effectivePrice: money,
   unpriced: z.boolean(),
   isSeedling: z.boolean(),
-  /** NOT IN BACKEND YET (docs/API_NEEDS.md AN-80): source document (`MA-`, later `TR-`), purchase price, origin, UNUSABLE share. */
+  /** NOT IN BACKEND YET (docs/API_NEEDS.md AN-80): source document (`MA-`, `TR-`), purchase price, origin, UNUSABLE share. */
   docNo: z.string(),
   unitPrice: money,
-  source: z.enum(['PURCHASE', 'STOCKTAKE']),
+  source: z.enum(['PURCHASE', 'STOCKTAKE', 'TRANSFER']),
   unusableMilli: z.number().int(),
   /**
    * NOT IN BACKEND YET (docs/API_NEEDS.md AN-88): the work entry that spent this unpriced batch in a locked period
@@ -213,9 +213,64 @@ export const stocktakeSchema = z.object({
   businessDate: z.string(),
 });
 
+/** One FIFO share of a transfer: the source batch, its price (null = unpriced) and the share's value. */
+const transferShareSchema = z.object({
+  batchId: z.string(),
+  docNo: z.string(),
+  unitPrice: money,
+  quantityMilli: z.number().int(),
+  value: money,
+});
+
+/**
+ * `POST /v1/stock-transfers/preview`: availability, FIFO split, value, unpriced quantity and inter-farm debt of the
+ * transfer modal (C10). NOT IN BACKEND YET (docs/API_NEEDS.md AN-86), names (inferred).
+ */
+export const transferPreviewSchema = z.object({
+  /** Live `IN_STOCK` of the material at the sending farm. */
+  availableMilli: z.number().int(),
+  /** The quantity is more than `availableMilli` (409 `STOCK_INSUFFICIENT` at save). */
+  insufficient: z.boolean(),
+  lines: z.array(transferShareSchema),
+  value: money,
+  unpricedMilli: z.number().int(),
+  /** Debt of the receiving farm to the sender; null when the shares are unpriced (value 0, R-34). */
+  debt: money,
+});
+
+/** `POST /v1/stock-transfers` answer (R-34, `TR-`). NOT IN BACKEND YET (AN-86), names (inferred). */
+export const transferSchema = z.object({
+  id: z.string(),
+  docNo: z.string(),
+  fromFarmId: z.string(),
+  toFarmId: z.string(),
+  materialId: z.string(),
+  quantityMilli: z.number().int(),
+  businessDate: z.string(),
+  lines: z.array(transferShareSchema),
+  value: money,
+  debt: money,
+  createdAt: z.string(),
+});
+
 /** A typed decimal still above zero at the API scale: «0,0004» L is 0 milli and would go out as 0. */
 export const isQuantity = (value: string) => isDecimal(value) && toScaled(value, MILLI) > 0;
 export const isPrice = (value: string) => isDecimal(value) && toScaled(value, QEPIK_PER_MANAT) > 0;
+
+/**
+ * F4 transfer modal (MATERIALS_SPEC 3.4): which fields are required (P:15270-15273). Whether the quantity fits the
+ * stock is the backend's answer (preview `insufficient`, 409 at save).
+ */
+export const transferFormSchema = z.object({
+  toFarmId: z.string().min(1, { error: VALIDATION_KEYS.required }),
+  quantity: z.string().refine(isQuantity, { error: VALIDATION_KEYS.positiveNumber }),
+  date: z.string().min(1, { error: VALIDATION_KEYS.required }),
+  /** «İstəyən»: an employee of the receiving farm. */
+  requestedById: z.string().min(1, { error: VALIDATION_KEYS.required }),
+  /** «Təhvil verən»: an employee of the sending farm. */
+  handedOverById: z.string().min(1, { error: VALIDATION_KEYS.required }),
+  note: z.string(),
+});
 
 /** Drawer «Ödəniş»: the three pay methods plus «Köhnə qeyd» (`retro`, no money moves, PMt:40). */
 export const purchasePaySchema = z.enum(['CASH', 'BANK_TRANSFER', 'CREDIT', 'RETRO']);

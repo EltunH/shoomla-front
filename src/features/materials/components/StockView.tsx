@@ -31,6 +31,7 @@ import type { MachineClass, MaterialCategory, StockRow, StockSummary } from '../
 import { BulkPriceDialog } from './BulkPriceDialog';
 import { StockGroup, type StockLine, type StockMaterialRow } from './StockGroup';
 import { StocktakeDialog } from './StocktakeDialog';
+import { TransferDialog } from './TransferDialog';
 
 type State = keyof StockSummary['states'];
 type GroupState = Exclude<State, 'IN_FIELD'>;
@@ -154,6 +155,7 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
   const [isPricing, setIsPricing] = useState(false);
   // The row the count was opened on; the live row replaces it while the stock read still has it.
   const [countOpenedOn, setCountOpenedOn] = useState<StockRow | null>(null);
+  const [transferring, setTransferring] = useState<StockRow | null>(null);
   const summary = useStockSummaryQuery(farmId);
   const stock = useStockQuery(farmId);
   const batches = useBatchesQuery(farmId, { state: 'IN_STOCK' });
@@ -246,18 +248,21 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
     ? (stockById.get(countOpenedOn.materialId) ?? countOpenedOn)
     : null;
   // Row buttons of «Anbarda» (P:10146-10147): Sayım for one farm; Transfer with another farm to send to, not saplings
-  // (they leave by planting), shown «tezliklə» until the transfer is built (16h, AN-86).
+  // (they leave by planting).
   const stockActions = (row: StockMaterialRow) => {
     const material = stockById.get(row.id);
     return (
       <>
         {farms.length > 1 && material?.category !== 'SEEDLING' && (
-          <ComingSoon>
-            <button type="button" disabled className={ROW_BUTTON}>
-              <ArrowRightLeft aria-hidden className="size-[13px] text-info" />
-              <span className="text-info">{t('materials.stock.transfer')}</span>
-            </button>
-          </ComingSoon>
+          <button
+            type="button"
+            title={t('materials.stock.transferTip')}
+            onClick={() => setTransferring(material ?? null)}
+            className={cn(ROW_BUTTON, 'text-info')}
+          >
+            <ArrowRightLeft aria-hidden className="size-[13px]" />
+            {t('materials.stock.transfer')}
+          </button>
         )}
         <button
           type="button"
@@ -427,6 +432,15 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
             </button>
           )}
         </div>
+      )}
+      {transferring && farmId && (
+        <TransferDialog
+          farmId={farmId}
+          material={
+            stock.data.find((row) => row.materialId === transferring.materialId) ?? transferring
+          }
+          onClose={() => setTransferring(null)}
+        />
       )}
       {isPricing && farmId && (
         <BulkPriceDialog

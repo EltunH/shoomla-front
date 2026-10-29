@@ -1291,7 +1291,8 @@
       "bulkPriceButton": "Toplu qiymət ver",
       "transfer": "Transfer",
       "count": "Sayım",
-      "countHint": "Sayım — fiziki qalığı sistemlə tutuşdur"
+      "countHint": "Sayım — fiziki qalığı sistemlə tutuşdur",
+      "transferTip": "Anbarlararası transfer — qalığı başqa bağın anbarına daşı"
     },
     "purchaseForm": {
       "title": "Yeni anbar elementi",
@@ -1378,6 +1379,38 @@
         "EQUAL": "Sayım uyğundur — düzəliş yoxdur",
         "SHORTAGE": "Əskik yazıldı — anbar azaldı, Ziyan jurnalına düşdü",
         "SURPLUS": "Artıq yazıldı — anbar artırıldı"
+      }
+    },
+    "transfer": {
+      "title": "Anbarlararası transfer — {{name}}",
+      "subtitle": "Yalnız «anbarda» qalıq daşınır; partiya öz alış qiymətini aparır — maya düz qalır.",
+      "from": "Haradan",
+      "fromHint": "göndərən bağ",
+      "to": "Haraya",
+      "toHint": "qəbul edən bağ",
+      "quantity": "Miqdar ({{unit}})",
+      "quantityPlaceholder": "neçə {{unit}}?",
+      "available": "mövcud: {{qty}}",
+      "date": "Tarix",
+      "requestedBy": "İstəyən",
+      "handedOverBy": "Təhvil verən",
+      "note": "Qeyd",
+      "noteHint": "istəyə bağlı",
+      "notePlaceholder": "məs. Şamaxıda parsinka çatmır",
+      "splitTitle": "PARTİYA BÖLGÜSÜ — FIFO (ƏN KÖHNƏ ƏVVƏL)",
+      "share": "{{docNo}} · {{price}}",
+      "shareUnpriced": "{{docNo}} · qiymətsiz",
+      "value": "Dəyər",
+      "debt": "{{to}}, {{from}}-a {{amount}} borclu yazılacaq (Balanslar → Bağlararası)",
+      "noDebt": "Seçilən qalıq qiymətsiz partiyalardandır — borc yazılmayacaq (dəyər 0)",
+      "unpriced": "{{qty}} qiymətsiz partiyadan gedir — borca girmir. «Toplu qiymət ver» ilə qiyməti tamamlaya bilərsiniz.",
+      "footNote": "Pul hərəkəti YOXDUR — kassalara toxunulmur. Dəyər bağlararası borc kimi Balanslar səhifəsinə düşür (kassa köçürməsindəki borc prinsipi); transfer Audit jurnalına yazılır.",
+      "submit": "Transfer et",
+      "saved": "Transfer edildi",
+      "savedDebt": "Transfer edildi — {{amount}} borc yazıldı",
+      "errors": {
+        "quantity": "Miqdar 0-dan böyük olmalı və mövcud qalıqdan çox olmamalıdır.",
+        "noMaterial": "Qəbul edən bağın kataloqunda bu material yoxdur — əvvəl Reyestrdə əlavə edin."
       }
     }
   },

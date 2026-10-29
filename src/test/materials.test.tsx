@@ -888,7 +888,7 @@ test('stocktake: the backend refuses a differing line without a reason (422 on t
   expect(await dialog.findByText(t('validation.reasonTooShort'))).toBeVisible();
 });
 
-test('stocktake: no «Sayım» for Operator, Mühasib or «Bütün bağlar»; Transfer is «tezliklə», not for saplings', async () => {
+test('row buttons: no «Sayım» for Operator, Mühasib or «Bütün bağlar»; no «Transfer» on saplings', async () => {
   for (const email of ['operator@shoomla.az', 'muhasib@shoomla.az']) {
     signInAs(email);
     renderApp(MODULE_PATHS.materials);
@@ -914,11 +914,139 @@ test('stocktake: no «Sayım» for Operator, Mühasib or «Bütün bağlar»; Tr
     groupOf('IN_STOCK').getByRole('button', { name: new RegExp(`^${name}`) }).parentElement;
   const topaz = rowOf('Topaz 100 EC');
   if (!topaz) throw new Error('no Topaz row');
-  expect(within(topaz).getByRole('button', { name: t('materials.stock.transfer') })).toBeDisabled();
+  expect(within(topaz).getByRole('button', { name: t('materials.stock.transfer') })).toBeEnabled();
   const seedling = rowOf('Alma tingi');
   if (!seedling) throw new Error('no sapling row');
   expect(
     within(seedling).queryByRole('button', { name: t('materials.stock.transfer') }),
   ).not.toBeInTheDocument();
   expect(within(seedling).getByRole('button', { name: t('materials.stock.count') })).toBeEnabled();
+});
+
+// Transfer F4 (MATERIALS_SPEC 3.4, 16h).
+const transferTitle = (name: string) => t('materials.transfer.title', { name });
+
+async function openTransfer(name: string) {
+  apiAs('sahib@shoomla.az');
+  const { user } = renderApp(MODULE_PATHS.materials);
+  await findStock();
+  const row = groupOf('IN_STOCK').getByRole('button', {
+    name: new RegExp(`^${escapeRegExp(name)}`),
+  }).parentElement;
+  if (!row) throw new Error(`no ${name} row`);
+  await user.click(within(row).getByRole('button', { name: t('materials.stock.transfer') }));
+  const dialog = within(await screen.findByRole('dialog', { name: transferTitle(name) }));
+  const field = (label: string) => dialog.getByLabelText(new RegExp(`^${label}`));
+  const quantity = field(t('materials.transfer.quantity', { unit: '' }).split(' (')[0] ?? '');
+  const submit = dialog.getByRole('button', { name: t('materials.transfer.submit') });
+  const pick = async (label: string, option: string) => {
+    await user.click(field(label));
+    await user.click(await dialog.findByRole('option', { name: option }));
+  };
+  const pickPersons = async () => {
+    await pick(t('materials.transfer.requestedBy'), 'Vasif Məmmədov');
+    await pick(t('materials.transfer.handedOverBy'), 'Elşən Quliyev');
+  };
+  return { user, dialog, quantity, submit, pickPersons };
+}
+
+test('transfer: the FIFO split, value and debt come from the preview; save moves the stock between farms', async () => {
+  const { user, dialog, quantity, submit, pickPersons } = await openTransfer('Topaz 100 EC');
+  expect(dialog.getByText('Quba Bağı')).toBeVisible();
+  expect(dialog.getByText(t('materials.transfer.available', { qty: '7,5 L' }))).toBeVisible();
+  expect(submit).toBeDisabled();
+  await user.type(quantity, '3');
+  const share = (docNo: string, price: number) =>
+    t('materials.transfer.share', {
+      docNo,
+      price: t('materials.stock.perUnit', { price: formatMoney(price), unit: 'L' }),
+    }).replace(/\u00a0/g, ' ');
+  expect(await dialog.findByText(share('MA-001', 4_800))).toBeVisible();
+  expect(dialog.getByText(share('MA-002', 5_200))).toBeVisible();
+  expect(dialog.getByText('2,5 L')).toBeVisible();
+  expect(dialog.getByText('0,5 L')).toBeVisible();
+  expect(dialog.getByText(money(14_600))).toBeVisible();
+  expect(
+    dialog.getByText(
+      t('materials.transfer.debt', {
+        to: 'Şamaxı Bağı',
+        from: 'Quba Bağı',
+        amount: formatMoney(14_600),
+      }).replace(/\u00a0/g, ' '),
+    ),
+  ).toBeVisible();
+  expect(submit).toBeDisabled();
+  await pickPersons();
+  await waitFor(() => expect(submit).toBeEnabled());
+  await user.click(submit);
+  expect(
+    await screen.findByText(
+      t('materials.transfer.savedDebt', { amount: formatMoney(14_600) }).replace(/\u00a0/g, ' '),
+    ),
+  ).toBeVisible();
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  const topaz = async (farmId: string) =>
+    (await materialsApi.stock(farmId)).find((row) => row.materialName === 'Topaz 100 EC');
+  expect((await topaz('f1'))?.inStockMilli).toBe(4_500);
+  expect((await topaz('f2'))?.inStockMilli).toBe(4_000);
+  const arrived = await materialsApi.batches('f2', { materialId: 'mat-f2-topaz' });
+  expect(
+    arrived.filter((batch) => batch.source === 'TRANSFER').map((b) => b.effectivePrice),
+  ).toEqual([4_800, 5_200]);
+});
+
+test('transfer: more than the stock shows the backend answer as the quantity error and keeps the save grey', async () => {
+  const { user, dialog, quantity, submit, pickPersons } = await openTransfer('Topaz 100 EC');
+  await pickPersons();
+  await user.type(quantity, '9');
+  expect(await dialog.findByText(t('materials.transfer.errors.quantity'))).toBeVisible();
+  expect(submit).toBeDisabled();
+});
+
+test('transfer: unpriced batches write no debt and say so', async () => {
+  const { user, dialog, quantity } = await openTransfer('Parsinka (stolba)');
+  await user.type(quantity, '100');
+  expect(await dialog.findByText(t('materials.transfer.noDebt'))).toBeVisible();
+  expect(dialog.getByText(t('materials.transfer.unpriced', { qty: '100 ədəd' }))).toBeVisible();
+});
+
+test('transfer: a material missing from the receiving catalogue is blamed on «Haraya»', async () => {
+  const { user, dialog, quantity, submit, pickPersons } = await openTransfer('Bordo qarışığı');
+  await user.type(quantity, '2');
+  await pickPersons();
+  await waitFor(() => expect(submit).toBeEnabled());
+  await user.click(submit);
+  expect(await dialog.findByText(t('materials.transfer.errors.noMaterial'))).toBeVisible();
+  expect(screen.getByRole('dialog')).toBeInTheDocument();
+});
+
+test('transfer: a 409 STOCK_INSUFFICIENT at save keeps the modal and says the quantity no longer fits', async () => {
+  server.use(
+    http.post(`${env.apiBaseUrl}/v1/stock-transfers`, () =>
+      HttpResponse.json(
+        { error: { code: 'STOCK_INSUFFICIENT', message: 'short', details: { availableMilli: 1 } } },
+        { status: 409 },
+      ),
+    ),
+  );
+  const { user, quantity, submit, pickPersons } = await openTransfer('Topaz 100 EC');
+  await user.type(quantity, '1');
+  await pickPersons();
+  await waitFor(() => expect(submit).toBeEnabled());
+  await user.click(submit);
+  expect(await screen.findByText(t('materials.transfer.errors.quantity'))).toBeVisible();
+  expect(screen.getByRole('dialog')).toBeInTheDocument();
+});
+
+test('transfer: a failed preview says so under the quantity and keeps the save grey', async () => {
+  server.use(
+    http.post(`${env.apiBaseUrl}/v1/stock-transfers/preview`, () =>
+      HttpResponse.json({ error: { code: 'INTERNAL', message: 'boom' } }, { status: 500 }),
+    ),
+  );
+  const { user, dialog, quantity, submit, pickPersons } = await openTransfer('Topaz 100 EC');
+  await pickPersons();
+  await user.type(quantity, '2');
+  expect(await dialog.findByText(t('common.errors.generic'))).toBeVisible();
+  expect(submit).toBeDisabled();
 });

@@ -422,6 +422,42 @@ export function stockSummary(
   };
 }
 
+/**
+ * Transfer split (R-34): FIFO over the live batches of the material, each share at its batch price; value and debt are
+ * the priced shares only (AN-86). `insufficient` when the quantity is more than the live stock.
+ */
+export function transferSplit(materialId: string, quantityMilli: number, batches: BatchRow[]) {
+  const live = batches.filter((batch) => batch.materialId === materialId && batch.inStockMilli > 0);
+  const availableMilli = live.reduce((sum, batch) => sum + batch.inStockMilli, 0);
+  let rest = Math.min(quantityMilli, availableMilli);
+  const lines = live.flatMap((batch) => {
+    const take = Math.min(rest, batch.inStockMilli);
+    if (take <= 0) return [];
+    rest -= take;
+    const price = batch.effectivePrice;
+    return [
+      {
+        batchId: batch.id,
+        docNo: batch.docNo,
+        unitPrice: price,
+        quantityMilli: take,
+        value: price === null ? null : lineValue(take, price),
+      },
+    ];
+  });
+  const value = lines.reduce((sum, line) => sum + (line.value ?? 0), 0);
+  return {
+    availableMilli,
+    insufficient: quantityMilli > availableMilli,
+    lines,
+    value,
+    unpricedMilli: lines
+      .filter((line) => line.unitPrice === null)
+      .reduce((sum, line) => sum + line.quantityMilli, 0),
+    debt: value > 0 ? value : null,
+  };
+}
+
 type Line = { materialId: string; batchId: string; quantityMilli: number };
 type Batch = ReturnType<typeof seedStockBatches>[number];
 

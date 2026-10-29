@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 // Materials & Stock on the mock backend: a cash purchase through the drawer lands in «Anbarda», a stocktake shortage
-// lowers it; Operator reads only.
+// lowers it; a transfer moves stock to the other farm; Operator reads only.
 async function signIn(page: Page, email: string) {
   await page.goto('/materials');
   await page.getByLabel('E-poçt').fill(email);
@@ -61,4 +61,28 @@ test('operator reads the warehouse without «Alış»', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Alış' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Sayım' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /Topaz 100 EC/ }).first()).toBeVisible();
+});
+
+test('owner transfers 3 L Topaz to Şamaxı with the debt from the preview', async ({ page }) => {
+  await signIn(page, 'sahib@shoomla.az');
+  await page
+    .getByRole('button', { name: /^Topaz 100 EC/ })
+    .first()
+    .locator('..')
+    .getByRole('button', { name: 'Transfer' })
+    .click();
+  const dialog = page.getByRole('dialog', { name: 'Anbarlararası transfer — Topaz 100 EC' });
+  await dialog.getByLabel(/^Miqdar/).fill('3');
+  await expect(dialog.getByText(/Şamaxı Bağı, Quba Bağı-a 146\s₼ borclu yazılacaq/)).toBeVisible();
+  const pick = async (label: RegExp, query: string, option: string) => {
+    await dialog.getByRole('combobox', { name: label }).fill(query);
+    await dialog.getByRole('option', { name: option }).click();
+  };
+  await pick(/^İstəyən/, 'vasif', 'Vasif Məmmədov');
+  await pick(/^Təhvil verən/, 'elşən', 'Elşən Quliyev');
+  await dialog.getByRole('button', { name: 'Transfer et' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText(/Transfer edildi — 146\s₼ borc yazıldı/)).toBeVisible();
+  const topazRow = page.getByRole('button', { name: 'Topaz 100 EC', exact: true }).locator('..');
+  await expect(topazRow).toContainText('4,50 L');
 });

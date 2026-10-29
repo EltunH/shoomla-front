@@ -1,13 +1,22 @@
 import { http } from 'msw';
 import { z } from 'zod';
 import type { Role } from '@/features/auth';
-import type { Purchase } from '@/features/materials';
+import type { Purchase, Transfer } from '@/features/materials';
 import { todayIso } from '@/features/plantings';
 import { env } from '@/shared/config/env';
 import { db } from '../db';
 import { cashBalance } from '../finance';
 import { EMPLOYEES } from '../fieldWork';
-import { lineValue, MATERIALS, materialOf, stockRows, stockSummary, toBatch } from '../materials';
+import {
+  lineValue,
+  MATERIALS,
+  materialOf,
+  stockRows,
+  stockSummary,
+  toBatch,
+  transferSplit,
+  type BatchRow,
+} from '../materials';
 import { apiError, ok, page } from '../respond';
 import { FARMS } from '../fixtures';
 import { guard, seesMoney, userFromRequest } from '../session';
@@ -55,6 +64,20 @@ const stocktakePreviewBody = z.object({
 /** The drawer asks while the form is incomplete. */
 const previewBody = purchaseBody.partial().extend({ farmId: z.string() });
 
+const transferPreviewBody = z.object({
+  fromFarmId: z.string(),
+  materialId: z.string(),
+  quantityMilli: z.number().int(),
+  businessDate: z.iso.date(),
+});
+const transferBody = transferPreviewBody.extend({
+  toFarmId: z.string(),
+  requestedById: z.string(),
+  handedOverById: z.string(),
+  note: z.string().optional(),
+  clientUuid: z.string(),
+});
+
 const params = (request: Request) => new URL(request.url).searchParams;
 
 /** The farm kassa now, derived from the finance mock's records (FN-c); a purchase moves it by being recorded. */
@@ -93,6 +116,12 @@ const fieldError = (field: string, rule?: string) =>
 
 const isCashOut = (body: Partial<PurchaseBody>) =>
   !body.retro && (body.payMethod === 'CASH' || body.payMethod === 'BANK_TRANSFER');
+
+/** Every line names a catalogue material of the farm (422 `3.10.5-fk`). */
+const foreignMaterial = (farmId: string, lines: { materialId: string }[]) =>
+  lines.some((line) => materialOf(line.materialId)?.farmId !== farmId)
+    ? fieldError('materialId', '3.10.5-fk')
+    : null;
 
 /** PMt:40, PMt:60, S7:68 checks in the backend's order; null = the purchase may be written. */
 function purchaseViolation(body: PurchaseBody) {
@@ -519,5 +548,102 @@ export const materialsHandlers = [
     db.stocktakeSequence += 1;
     for (const line of lines) applyStocktake(farmId, line.materialId, line.countedMilli);
     return ok({ id: `st-${String(db.stocktakeSequence)}`, farmId, businessDate: todayIso() }, 201);
+  }),
+
+  // it splits today's stock whatever `businessDate` says.
+  http.post(`${v1}/stock-transfers/preview`, async ({ request }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const body = transferPreviewBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const { fromFarmId, materialId, quantityMilli } = body.data;
+    const foreign = foreignMaterial(fromFarmId, [body.data]);
+    if (foreign) return foreign;
+    return ok(transferSplit(materialId, quantityMilli, db.stockBatches));
+  }),
+
+  // NOT IN BACKEND YET (AN-86, R-34 S7:95-103): FIFO shares leave the sending farm and land as new batches of the same
+  // material name in the receiving farm's catalogue at their own price; inter-farm debt for the value, no cash.
+  http.post(`${v1}/stock-transfers`, async ({ request }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const body = transferBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const { data } = body;
+    const retry = db.transfers.find((item) => item.id === db.createdByClient.get(data.clientUuid));
+    if (retry) return ok(retry, 201);
+    const isEmployeeOf = (id: string, farmId: string) =>
+      EMPLOYEES.some((item) => item.id === id && item.farmId === farmId && item.active);
+    const material = materialOf(data.materialId);
+    if (data.quantityMilli <= 0) return fieldError('quantityMilli');
+    if (data.businessDate > todayIso()) return fieldError('businessDate', '3.0.9-3');
+    const foreign = foreignMaterial(data.fromFarmId, [data]);
+    if (foreign) return foreign;
+    if (material?.isSeedling) return fieldError('materialId');
+    if (data.toFarmId === data.fromFarmId || !FARMS.some((farm) => farm.id === data.toFarmId)) {
+      return fieldError('toFarmId');
+    }
+    // (inferred) the receiving farm needs the material in its own catalogue; the mock matches by name.
+    const target = MATERIALS.find(
+      (item) => item.farmId === data.toFarmId && item.name === material?.name,
+    );
+    if (!target) return fieldError('toFarmId', '3.10.5-fk');
+    if (!isEmployeeOf(data.requestedById, data.toFarmId)) {
+      return fieldError('requestedById', '3.10.5-fk');
+    }
+    if (!isEmployeeOf(data.handedOverById, data.fromFarmId)) {
+      return fieldError('handedOverById', '3.10.5-fk');
+    }
+    const split = transferSplit(data.materialId, data.quantityMilli, db.stockBatches);
+    if (split.insufficient) {
+      return apiError(409, 'STOCK_INSUFFICIENT', 'Quantity is over the live stock', {
+        details: { availableMilli: split.availableMilli },
+      });
+    }
+    const sequence = String(db.transfers.length + 1);
+    const docNo = `TR-${sequence.padStart(3, '0')}`;
+    const taken = new Map(split.lines.map((line) => [line.batchId, line.quantityMilli]));
+    const arrivals: BatchRow[] = split.lines.map((line, index) => ({
+      id: `bt-tr${sequence}-${String(index + 1)}`,
+      farmId: data.toFarmId,
+      materialId: target.id,
+      materialName: target.name,
+      unit: target.unit,
+      receivedOn: data.businessDate,
+      inStockMilli: line.quantityMilli,
+      effectivePrice: line.unitPrice ?? null,
+      unpriced: line.unitPrice === null,
+      isSeedling: false,
+      docNo,
+      unitPrice: line.unitPrice ?? null,
+      source: 'TRANSFER',
+      unusableMilli: 0,
+    }));
+    const left = db.stockBatches.map((batch) => {
+      const take = taken.get(batch.id);
+      return take === undefined ? batch : { ...batch, inStockMilli: batch.inStockMilli - take };
+    });
+    // FIFO order is the business day, like a purchase: a past date goes before later days.
+    const at = left.findIndex(
+      (item) => item.farmId === data.toFarmId && item.receivedOn > data.businessDate,
+    );
+    db.stockBatches =
+      at === -1 ? [...left, ...arrivals] : [...left.slice(0, at), ...arrivals, ...left.slice(at)];
+    const transfer: Transfer = {
+      id: `tr-${sequence}`,
+      docNo,
+      fromFarmId: data.fromFarmId,
+      toFarmId: data.toFarmId,
+      materialId: data.materialId,
+      quantityMilli: data.quantityMilli,
+      businessDate: data.businessDate,
+      lines: split.lines,
+      value: split.value,
+      debt: split.debt,
+      createdAt: new Date().toISOString(),
+    };
+    db.transfers = [...db.transfers, transfer];
+    db.createdByClient.set(data.clientUuid, transfer.id);
+    return ok(transfer, 201);
   }),
 ];

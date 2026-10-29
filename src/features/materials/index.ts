@@ -15,4 +15,7 @@ export type {
   PurchaseRequest,
   StockRow,
   StockSummary,
+  CreateTransferRequest,
+  Transfer,
+  TransferPreview,
 } from './types';
