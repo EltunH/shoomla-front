@@ -19,9 +19,9 @@ import {
   transferSplit,
   type BatchRow,
 } from '../materials';
-import { apiError, ok, page } from '../respond';
+import { apiError, ok, paged } from '../respond';
 import { FARMS } from '../fixtures';
-import { guard, seesMoney, userFromRequest } from '../session';
+import { guard, scopedFarms, seesMoney, userFromRequest } from '../session';
 
 // Mock of /v1/materials, /v1/purchases and /v1/stock-disposals following backend 3.07 / PLAN-materials
 // (MATERIALS_SPEC section 4), plus the stock summary and purchase preview the backend does not have yet (AN-78,
@@ -81,24 +81,6 @@ const stocktakeBody = z.object({
 });
 
 const params = (request: Request) => new URL(request.url).searchParams;
-
-/**
- * The farms a read covers: the `farmId` asked for, or without one («Bütün bağlar», owner Q47 b) every farm of the
- * user's scope (an empty scope = the whole organisation). NOT IN BACKEND YET (AN-92): `farmId` is required there.
- */
-function farmsOf(request: Request) {
-  const farmId = params(request).get('farmId');
-  if (farmId) return FARMS.filter((farm) => farm.id === farmId);
-  const scope = userFromRequest(request)?.farmIds ?? [];
-  return FARMS.filter((farm) => scope.length === 0 || scope.includes(farm.id));
-}
-
-function paged(rows: unknown[], request: Request) {
-  const pageNumber = Math.max(1, Number(params(request).get('page') ?? 1));
-  const limit = Math.min(100, Math.max(1, Number(params(request).get('limit') ?? 20)));
-  const start = (pageNumber - 1) * limit;
-  return page(rows.slice(start, start + limit), { page: pageNumber, limit, total: rows.length });
-}
 
 /** 422 on a request field, with the business rule when there is one. */
 const fieldError = (field: string, rule?: string) =>
@@ -225,7 +207,7 @@ export const materialsHandlers = [
     const isAllFarms = !params(request).get('farmId');
     const money = seesMoney(request);
     return paged(
-      farmsOf(request).flatMap((farm) =>
+      scopedFarms(request).flatMap((farm) =>
         stockRows(farm.id, db.stockBatches).map((row) => ({
           ...row,
           ...(isAllFarms ? { farmName: farm.name } : {}),
@@ -240,7 +222,7 @@ export const materialsHandlers = [
   http.get(`${v1}/materials/stock-summary`, ({ request }) => {
     const denied = guard(request, READERS);
     if (denied) return denied;
-    const farmIds = farmsOf(request).map((farm) => farm.id);
+    const farmIds = scopedFarms(request).map((farm) => farm.id);
     const summary = stockSummary(
       params(request).get('farmId'),
       farmIds,
@@ -262,7 +244,7 @@ export const materialsHandlers = [
     const denied = guard(request, READERS);
     if (denied) return denied;
     const query = params(request);
-    const farmIds = farmsOf(request).map((farm) => farm.id);
+    const farmIds = scopedFarms(request).map((farm) => farm.id);
     const materialId = query.get('materialId');
     const state = query.get('state');
     const isUnpricedOnly = query.get('unpriced') === 'true';
@@ -288,7 +270,7 @@ export const materialsHandlers = [
   http.get(`${v1}/stock-disposals`, ({ request }) => {
     const denied = guard(request, READERS);
     if (denied) return denied;
-    const farmIds = farmsOf(request).map((farm) => farm.id);
+    const farmIds = scopedFarms(request).map((farm) => farm.id);
     const money = seesMoney(request);
     return paged(
       db.disposals

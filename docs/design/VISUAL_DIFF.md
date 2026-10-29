@@ -267,3 +267,15 @@ prototype (P:5098).
 | Beh error shows as the field error (12px, red input wash), no `alert-circle`    | shared `Field` error style, as the due-date error                       |
 | Beh error appears once the preview answers the typed beh                        | the checks are the backend's (AN-83); no frontend comparison of amounts |
 | «Ödəyən» lists only people the backend marks `canPayOut`; the user is not added | persons are employees (AN-91); the prototype also lists system users    |
+
+## Finance 17b (header, tab bar)
+
+Compared 2026-10-29 in a Playwright script at 1280 and 390 (prototype Gəlir tab vs app): tab chips «Gəlir · Məsrəf ·
+Kassa · Maya · Daha çox ▾» at identical x / y / width / height, 13px/600, lock chip 12px/700 on the right.
+
+| Difference                                                           | Why                                                                |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Create button «Yeni gəlir» … disabled with «tezliklə»                | the forms are phases 17f-17n (temporary)                           |
+| «İxrac» disabled with «tezliklə»                                     | finance exports not built (AN-108)                                 |
+| Tab bodies show «tezliklə» until 17c-17n                             | temporary                                                          |
+| Lock chip reports only (no modal) and is hidden until the locks load | the lock modal is 17m; a missing answer must not read as «no lock» |

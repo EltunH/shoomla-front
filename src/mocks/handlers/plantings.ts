@@ -11,7 +11,7 @@ import {
   VARIETIES,
   withCounts,
 } from '../plantings';
-import { apiError, ok, page } from '../respond';
+import { apiError, ok, paged } from '../respond';
 import { guard } from '../session';
 
 // Mock of /v1/plantings, /v1/seasons, /v1/varieties following backend 3.05 / PLAN-plantings (PLANTINGS_SPEC section 4).
@@ -83,14 +83,6 @@ const nextDay = (iso: string) => {
   date.setUTCDate(date.getUTCDate() + 1);
   return date.toISOString().slice(0, 10);
 };
-
-function paged(rows: unknown[], request: Request) {
-  const params = new URL(request.url).searchParams;
-  const pageNumber = Math.max(1, Number(params.get('page') ?? 1));
-  const limit = Math.min(100, Math.max(1, Number(params.get('limit') ?? 20)));
-  const start = (pageNumber - 1) * limit;
-  return page(rows.slice(start, start + limit), { page: pageNumber, limit, total: rows.length });
-}
 
 const parcelOf = (parcelId: string, farmId: string | null) =>
   db.parcels.find((parcel) => parcel.id === parcelId && parcel.farmId === farmId);

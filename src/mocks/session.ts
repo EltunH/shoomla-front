@@ -1,7 +1,7 @@
 import type { CurrentUser, Role } from '@/features/auth';
 import { apiError } from './respond';
 import { db } from './db';
-import { USERS } from './fixtures';
+import { FARMS, USERS } from './fixtures';
 
 // Stand-in for the browser's httpOnly refresh cookie. App code never reads it; only these mock handlers do, the way
 // only the server reads a real httpOnly cookie. sessionStorage keeps it across reloads like a session cookie.
@@ -57,3 +57,14 @@ export const seesMoney = (request: Request) => {
   const role = userFromRequest(request)?.role;
   return role !== 'OPERATOR' && role !== 'AGRONOMIST';
 };
+
+/**
+ * The farms a read covers: the `farmId` asked for, or without one («Bütün bağlar») every farm of the user's scope (an
+ * empty scope = the whole organisation). NOT IN BACKEND YET for most reads (AN-92, AN-94): `farmId` is required there.
+ */
+export function scopedFarms(request: Request) {
+  const farmId = new URL(request.url).searchParams.get('farmId');
+  if (farmId) return FARMS.filter((farm) => farm.id === farmId);
+  const scope = userFromRequest(request)?.farmIds ?? [];
+  return FARMS.filter((farm) => scope.length === 0 || scope.includes(farm.id));
+}

@@ -13,7 +13,7 @@ import { phiOf, reEntryOf } from '../phi';
 import { piecePay } from '../piece';
 import { seasonGates } from '../seasonGates';
 import { LAKES, USERS } from '../fixtures';
-import { apiError, ok, page } from '../respond';
+import { apiError, ok, paged } from '../respond';
 import { guard, seesMoney, userFromRequest } from '../session';
 
 // Mock of /v1/work-entries and the field-work catalogues following backend 3.06 / PLAN-field-work, plus the prototype
@@ -158,13 +158,6 @@ function localDay(offset = 0) {
 
 const params = (request: Request) => new URL(request.url).searchParams;
 const farmIdOf = (request: Request) => params(request).get('farmId');
-
-function paged(rows: unknown[], request: Request) {
-  const pageNumber = Math.max(1, Number(params(request).get('page') ?? 1));
-  const limit = Math.min(100, Math.max(1, Number(params(request).get('limit') ?? 20)));
-  const start = (pageNumber - 1) * limit;
-  return page(rows.slice(start, start + limit), { page: pageNumber, limit, total: rows.length });
-}
 
 const roleOf = (request: Request) => userFromRequest(request)?.role;
 const taskOf = (id: string, farmId: string) =>

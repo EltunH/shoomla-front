@@ -255,8 +255,9 @@ Same rules as phase 16: prototype features, backend figures; one commit per sub-
 
 - 17a (done 2026-10-29): spec `docs/design/FINANCE_SPEC.md` with the cited extracts `FINANCE_PROTOTYPE.md` and
   `FINANCE_BACKEND.md`; AN-93..AN-113; Q50 (Ziyan). Göndərmələr and Saxlama lotları are never built (MVP rule).
-- Next: 17b skeleton (`features/finance`, tab bar, lock chip read, MSW ledger, roles), then 17c-17e read views, 17f-17j
-  money writes, 17k-17n salaries, maya, period lock, Ziyan (spec section 8).
+- 17b (done 2026-10-29): `features/finance` skeleton, header, sticky tab bar («Daha çox», tab in the URL), lock chip
+  (`farm-settings.lockDate`), roles, MSW events ledger (manual + purchase rows) with `GET /v1/finance/events`.
+- Next: 17c Məsrəf read, then 17d-17e read views, 17f-17j money writes, 17k-17n (spec section 8).
 
 ## Phase W - Frontend wiki as the single entry point (owner 2026-10-28)
 

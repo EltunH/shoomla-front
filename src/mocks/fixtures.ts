@@ -43,10 +43,11 @@ export const USERS: CurrentUser[] = [
 
 export const FARM_SETTINGS: Record<
   string,
-  { terminologyL2: string | null; terminologyL3: string | null }
+  { terminologyL2: string | null; terminologyL3: string | null; lockDate: string | null }
 > = {
-  f1: { terminologyL2: null, terminologyL3: null },
-  f2: { terminologyL2: 'Parsel', terminologyL3: 'Blok' },
+  // (mock) f1 closed through September; f2 has no lock.
+  f1: { terminologyL2: null, terminologyL3: null, lockDate: '2026-09-30' },
+  f2: { terminologyL2: 'Parsel', terminologyL3: 'Blok', lockDate: null },
 };
 
 export const STAMP = '2026-09-24T08:00:00.000Z';
