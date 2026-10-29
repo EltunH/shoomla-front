@@ -50,6 +50,7 @@ import type {
 } from '../types';
 import { needsWaterFact } from '../water';
 import { CompleteMachineBlock } from './CompleteMachineBlock';
+import { CompleteSeasonGates } from './CompleteSeasonGates';
 import { CompleteWaterBlock } from './CompleteWaterBlock';
 
 type CompleteDialogProps = {
@@ -83,6 +84,7 @@ const SERVER_FIELDS: Record<string, { name: Path<CompleteFormValues>; message: P
   noMaterialReason: { name: 'noMaterialReason', message: 'fieldWork.complete.noMaterialReason' },
   doseReason: { name: 'doseReason', message: 'fieldWork.dose.reasonMissing' },
   belowNormReason: { name: 'belowNormReason', message: 'validation.reasonTooShort' },
+  harvestDoneReason: { name: 'harvestDoneReason', message: 'fieldWork.season.doneReasonMissing' },
   wage: { name: 'assignedById', message: 'validation.required' },
   piece: { name: 'pieceRows', message: 'fieldWork.piece.rowsInvalid' },
   // 422 3.12.5-hours (over 24 h, S12:264); fuel: no machine or a future plan day (S12:310-315).
@@ -152,6 +154,7 @@ export function CompleteDialog({
       pieceRowsText: entry.rowRanges ? formatRows(entry.rowRanges) : '',
       treesOverride: '',
       belowNormReason: '',
+      harvestDoneReason: '',
       attendeeIds: entry.staffIds,
       wageStatus: 'PAID',
       isCapex: false,
@@ -289,23 +292,25 @@ export function CompleteDialog({
       ? { machineHoursMilli: toScaled(machineHours, MILLI) }
       : null;
   const hasDriver = hasMachine && entry.driverId !== null;
-  // A daily driver's pay needs no input, so that line asks at once; an hourly one waits for the hours, a monthly one
-  // is never paid here (P:14994-15001). The pay mode is not money: it is sent to every role.
-  const isDailyDriver =
-    hasDriver && lookups.drivers.find((item) => item.id === entry.driverId)?.payMode === 'DAILY';
-  const previewBody: CompletePreviewRequest | null =
-    factPart || materialPart || piecePart || fuelPart || hoursPart || isDailyDriver
-      ? { farmId, ...factPart, ...materialPart, ...piecePart, ...fuelPart, ...hoursPart }
-      : null;
+  // Asked at once, before any input: the late-season gate (AN-71) and a daily driver's pay need none. The pay mode is
+  // not money: it is sent to every role.
+  const previewBody: CompletePreviewRequest = {
+    farmId,
+    ...factPart,
+    ...materialPart,
+    ...piecePart,
+    ...fuelPart,
+    ...hoursPart,
+  };
   // Debounce the serialised body: a fresh object every render would restart the timer forever.
   const bodyJson = JSON.stringify(previewBody);
   const debouncedJson = useDebouncedValue(bodyJson, 300);
   const requested = useMemo(
-    () => JSON.parse(debouncedJson) as CompletePreviewRequest | null,
+    () => JSON.parse(debouncedJson) as CompletePreviewRequest,
     [debouncedJson],
   );
   const preview = useCompletePreviewQuery(entry.id, requested);
-  const shown = previewBody ? preview.data : undefined;
+  const shown = preview.data;
   // The answer on screen may still be the previous input's (debounce, kept data): submit gates trust a current one only.
   const isCurrent = debouncedJson === bodyJson && !preview.isPlaceholderData;
   const norm = shown?.norm ?? null;
@@ -313,6 +318,16 @@ export function CompleteDialog({
   // The backend may answer R-27 before the preview did (fast submit, failed preview): then ask for the reason anyway.
   const [isNormGated, setNormGated] = useState(false);
   const needsNormReason = Boolean(norm?.belowNorm) || isNormGated;
+  // Season gates (FIELD_WORK_SPEC 12): a 422 that came before the preview still asks for the reason.
+  const [isLateGated, setLateGated] = useState(false);
+  const lateSeason = shown?.lateSeason ?? null;
+  const needsLateReason = lateSeason !== null || isLateGated;
+  const [isDoneGated, setDoneGated] = useState(false);
+  const doneIds = shown?.harvestDone?.varietyIds ?? [];
+  // A fresh answer for the current split wins over an earlier 422 (the variety may have changed since).
+  const hasFreshAnswer = isCurrent && preview.isSuccess;
+  const needsDoneReason = doneIds.length > 0 || (isDoneGated && !hasFreshAnswer);
+  const windowIds = shown?.harvestWindow?.varietyIds ?? [];
   const unit = taskType?.unit ?? null;
   // «tam ölçü» fill (AN-54); the whole-rows / rows-in-parcel block is the preview's answer (QS-071, P:14705-14710).
   const fullSize = entry.fullSize;
@@ -427,7 +442,7 @@ export function CompleteDialog({
           name,
           used: formatQuantity(row.usedMilli, batch?.unit ?? null),
           // The water this answer was computed for, not the field as typed since.
-          solution: formatQuantity(requested?.solutionMilli ?? 0, 'L'),
+          solution: formatQuantity(requested.solutionMilli ?? 0, 'L'),
         });
       case 'NO_NORM':
         return t('fieldWork.dose.noNorm', { name });
@@ -488,6 +503,7 @@ export function CompleteDialog({
       noMaterialReason: needsMaterial,
       doseReason: needsMaterial,
       belowNormReason: true,
+      harvestDoneReason: isHarvest,
       assignedById: hasWage && canSetWage,
       pieceRows: isPiece,
       machineHours: hasMachine,
@@ -535,6 +551,13 @@ export function CompleteDialog({
     }
     if (needsNormReason && values.belowNormReason.trim().length < 3) {
       issues.push(['belowNormReason', t('validation.reasonTooShort')]);
+    }
+    // R-07f: the reason is the note (P:15044, Q35).
+    if (needsLateReason && values.note.trim().length < 3) {
+      issues.push(['note', t('fieldWork.season.lateReasonMissing')]);
+    }
+    if (needsDoneReason && values.harvestDoneReason.trim().length < 3) {
+      issues.push(['harvestDoneReason', t('fieldWork.season.doneReasonMissing')]);
     }
     if (
       isPiece &&
@@ -585,6 +608,8 @@ export function CompleteDialog({
         : {}),
       ...(!isMaterialGateOpen && needsDoseReason ? { doseReason: values.doseReason.trim() } : {}),
       ...(needsNormReason ? { belowNormReason: values.belowNormReason.trim() } : {}),
+      ...(needsDoneReason ? { harvestDoneReason: values.harvestDoneReason.trim() } : {}),
+      ...(needsLateReason ? { lateReason: values.note.trim() } : {}),
       ...(hasWage && canSetWage
         ? {
             wageStatus: values.wageStatus,
@@ -632,6 +657,11 @@ export function CompleteDialog({
               toast.error(t('fieldWork.piece.zeroPay'));
               return;
             }
+            if (error.rule === 'R-07f') {
+              setLateGated(true);
+              form.setError('note', { message: t('fieldWork.season.lateReasonMissing') });
+              return;
+            }
             if (error.rule === 'rows-over') {
               form.setError('actual', { message: t('fieldWork.complete.rowsServer') });
               return;
@@ -639,6 +669,7 @@ export function CompleteDialog({
             const target = error.field ? SERVER_FIELDS[error.field] : undefined;
             if (target?.name === 'belowNormReason') setNormGated(true);
             if (target?.name === 'doseReason') setDoseGated(true);
+            if (target?.name === 'harvestDoneReason') setDoneGated(true);
             // Only a field on screen can carry the message; otherwise it goes to a toast.
             if (target && isShown(target.name)) {
               form.setError(target.name, { message: t(target.message) });
@@ -1506,10 +1537,25 @@ export function CompleteDialog({
           </div>
         )}
 
+        <CompleteSeasonGates
+          register={form.register}
+          errors={errors}
+          businessDate={entry.businessDate}
+          doneNames={doneIds.map((id) => lookups.varietyName(id))}
+          windowNames={windowIds.map((id) => lookups.varietyName(id))}
+          needsDoneReason={needsDoneReason}
+          lateSeason={lateSeason}
+          isLate={isLateGated}
+        />
+
         <Field
           label={t('fieldWork.complete.note')}
           labelHint={t(
-            isObservation ? 'fieldWork.complete.noteRequired' : 'fieldWork.complete.noteOptional',
+            isObservation
+              ? 'fieldWork.complete.noteRequired'
+              : needsLateReason
+                ? 'fieldWork.complete.noteLate'
+                : 'fieldWork.complete.noteOptional',
           )}
           size="compact"
           error={fieldError(errors.note)}

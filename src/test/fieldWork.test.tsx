@@ -49,7 +49,7 @@ test('status filter goes to the backend', async () => {
   expect(screen.getByText('Sİ-006')).toBeInTheDocument();
   // N of the farm's M lines (P:10861): M is the backend total.
   expect(
-    screen.getByText(t('fieldWork.journal.counter', { shown: 1, total: 17 })),
+    screen.getByText(t('fieldWork.journal.counter', { shown: 1, total: 19 })),
   ).toBeInTheDocument();
 });
 
@@ -909,4 +909,132 @@ test('Baxış reads the water fact but cannot write it', async () => {
   expect(
     within(detail).queryByRole('button', { name: t('fieldWork.water.write') }),
   ).not.toBeInTheDocument();
+});
+
+/** Owner wage step (R-26): who assigned and who paid. */
+async function pickWagePersons(
+  user: Awaited<ReturnType<typeof openJournal>>['user'],
+  dialog: HTMLElement,
+) {
+  await user.selectOptions(
+    within(dialog).getByLabelText(t('fieldWork.complete.assignedBy'), { exact: false }),
+    'emp-f1-1',
+  );
+  await user.selectOptions(
+    within(dialog).getByLabelText(t('fieldWork.complete.paidBy'), { exact: false }),
+    'u-owner',
+  );
+}
+
+test('a line dated in a closed season asks the reason in the note (R-07f)', async () => {
+  const bodies: { lateReason?: string }[] = [];
+  const onRequest = async ({ request }: { request: Request }) => {
+    if (request.url.endsWith('/complete')) {
+      bodies.push((await request.clone().json()) as { lateReason?: string });
+    }
+  };
+  server.events.on('request:start', onRequest);
+  try {
+    const { user } = await openJournal('sahib@shoomla.az');
+    await user.click(
+      within(rowOf('Sİ-025')).getByRole('button', { name: t('fieldWork.journal.complete') }),
+    );
+    const dialog = await screen.findByRole('dialog', { name: t('fieldWork.complete.title') });
+    // The preview names the closed 2025 apple season before anything is typed.
+    expect(
+      await within(dialog).findByText(
+        t('fieldWork.season.lateMsg', {
+          date: '20.12.2025',
+          product: 'Alma',
+          start: '01.01.2025',
+          end: '31.12.2025',
+        }),
+      ),
+    ).toBeInTheDocument();
+    // 10 rows for 2 heads: at the norm median, so R-27 stays out of the way.
+    await user.type(within(dialog).getByLabelText(t('fieldWork.complete.actual')), '10');
+    await pickWagePersons(user, dialog);
+    await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
+    expect(
+      await within(dialog).findByText(t('fieldWork.season.lateReasonMissing')),
+    ).toBeInTheDocument();
+    expect(bodies).toHaveLength(0);
+
+    await user.type(
+      within(dialog).getByLabelText(t('fieldWork.complete.note'), { exact: false }),
+      'Unudulmuş budama',
+    );
+    await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
+    await waitFor(() =>
+      expect(
+        within(rowOf('Sİ-025')).getByText(t('fieldWork.status.COMPLETED')),
+      ).toBeInTheDocument(),
+    );
+    expect(bodies[0]?.lateReason).toBe('Unudulmuş budama');
+  } finally {
+    server.events.removeListener('request:start', onRequest);
+  }
+});
+
+test('a 422 R-07f before the preview answered lands under the note', async () => {
+  server.use(
+    http.post(`${env.apiBaseUrl}/v1/work-entries/:id/complete-preview`, () =>
+      HttpResponse.json({ error: { code: 'INTERNAL', message: 'down' } }, { status: 500 }),
+    ),
+  );
+  const { user } = await openJournal('sahib@shoomla.az');
+  await user.click(
+    within(rowOf('Sİ-025')).getByRole('button', { name: t('fieldWork.journal.complete') }),
+  );
+  const dialog = await screen.findByRole('dialog', { name: t('fieldWork.complete.title') });
+  await user.type(within(dialog).getByLabelText(t('fieldWork.complete.actual')), '10');
+  await pickWagePersons(user, dialog);
+  await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
+  expect(
+    await within(dialog).findByText(t('fieldWork.season.lateReasonMissing')),
+  ).toBeInTheDocument();
+  expect(
+    within(dialog).getByText(t('fieldWork.season.lateServer', { date: '20.12.2025' })),
+  ).toBeInTheDocument();
+});
+
+test('a harvest of a variety marked «yığım bitdi» needs a reason; the window is a warning only', async () => {
+  const { user } = await openJournal('sahib@shoomla.az');
+  // Control: Golden on Sİ-012 is neither done nor outside its window.
+  await user.click(
+    within(rowOf('Sİ-012')).getByRole('button', { name: t('fieldWork.journal.complete') }),
+  );
+  let dialog = await screen.findByRole('dialog', { name: t('fieldWork.complete.title') });
+  await user.type(within(dialog).getByLabelText(t('fieldWork.complete.kg')), '100');
+  await within(dialog).findByText(t('fieldWork.complete.harvestTotal', { total: '100 kq' }));
+  expect(within(dialog).queryByText(/yığım pəncərəsindən kənardır/)).not.toBeInTheDocument();
+  expect(within(dialog).queryByLabelText(t('fieldWork.season.doneReason'))).not.toBeInTheDocument();
+  await user.click(within(dialog).getByRole('button', { name: t('common.actions.close') }));
+
+  await user.click(
+    within(rowOf('Sİ-024')).getByRole('button', { name: t('fieldWork.journal.complete') }),
+  );
+  dialog = await screen.findByRole('dialog', { name: t('fieldWork.complete.title') });
+  await user.type(within(dialog).getByLabelText(t('fieldWork.complete.kg')), '800');
+  expect(
+    await within(dialog).findByText(t('fieldWork.season.doneMsg', { sorts: 'Fuji' })),
+  ).toBeInTheDocument();
+  expect(
+    within(dialog).getByText(
+      t('fieldWork.season.windowMsg', { date: '24.10.2026', sorts: 'Fuji' }),
+    ),
+  ).toBeInTheDocument();
+  await pickWagePersons(user, dialog);
+  await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
+  expect(
+    await within(dialog).findByText(t('fieldWork.season.doneReasonMissing')),
+  ).toBeInTheDocument();
+  await user.type(
+    within(dialog).getByLabelText(t('fieldWork.season.doneReason')),
+    'Gec yetişən meyvə toplandı',
+  );
+  await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
+  await waitFor(() =>
+    expect(within(rowOf('Sİ-024')).getByText(t('fieldWork.status.COMPLETED'))).toBeInTheDocument(),
+  );
 });

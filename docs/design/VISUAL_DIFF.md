@@ -125,3 +125,15 @@ and the same text for screen readers. Each turns live when its backend arrives.
 | Water volume                           | m³ tail in the journal, m³ input in the detail edit for a lake without a pump, pump calc line (P:7739, P:4502-4505) | hours only                                                             | owner N5 note (P:4827), Q26         |
 | Detail «Yadda saxla»                   | greyed until valid (#cbd5e1)                                                                                        | enabled, validates on submit; disabled only while lakes load or saving | repo rule: errors after submit      |
 | Correction of a lake no longer offered | silently shows another lake                                                                                         | keeps the stored lake as «{ad} (artıq seçilə bilmir)»                  | no silent re-targeting of the water |
+
+## Field work 15f-1 (season gates)
+
+Measured 2026-10-29 at 1280 / 390 on Sİ-024 (Fuji harvest): «yığım bitdi» box 12.5px/600 lh 1.5 `#92400e`, padding
+11px 13px, radius 10, `#fffbeb` / `#fde68a`; window box 12.5px/400 lh 1.55 with a 15px icon - as P:4875-4877. No
+horizontal scroll at 390.
+
+| Difference                                                                          | Why                                                                                            |
+| ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Gap above each gate box is the form's 14px, not the prototype's 10px / 13px margins | the modal body is a flex column with one gap (same as the other 15e blocks)                    |
+| The missing reason shows under its field and on «Qeyd», the button is not greyed    | repo convention for every complete gate (norm, dose): errors on the field after submit         |
+| The prototype shows no gate seeds                                                   | the boxes were measured against the prototype markup, rendered with mock data (Sİ-024, Sİ-025) |

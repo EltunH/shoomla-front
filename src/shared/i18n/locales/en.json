@@ -840,6 +840,7 @@
       "attendeesHint": "— for attendance · {{count}} selected",
       "note": "Note",
       "noteRequired": "required: what did you see?",
+      "noteLate": "required: falls into a closed season",
       "noteOptional": "optional",
       "notePlaceholder": "e.g. it rained, left half done",
       "notePlaceholderObs": "e.g. mildew signs in section 2, 5 broken posts",
@@ -899,6 +900,16 @@
       "driverRateHourly": "{{rate}} ₼/motor-hour",
       "driverRateDaily": "{{rate}} ₼/day (day wage)",
       "driverDayDone": "{{name}} — today’s day wage is already recorded on another work; it is not recorded twice."
+    },
+    "season": {
+      "doneMsg": "Variety marked «harvest done»: {{sorts}} — a harvest is still being recorded. Write a reason (it does not block the record).",
+      "doneReason": "«Harvest done» reason",
+      "doneReasonPlaceholder": "Reason * — e.g. late-ripening fruit picked",
+      "doneReasonMissing": "Not completed — write a reason for the variety marked «harvest done».",
+      "windowMsg": "The date ({{date}}) is outside the harvest window of these varieties: {{sorts}} — are the date and variety right? (no block, a warning only)",
+      "lateMsg": "This work's date ({{date}}) falls into the CLOSED {{product}} season ({{start}} – {{end}}) — the harvest / use will change the archive's cost. Write a reason in the Note field (required).",
+      "lateServer": "This work's date ({{date}}) falls into a closed season — the harvest / use will change the archive's cost. Write a reason in the Note field (required).",
+      "lateReasonMissing": "Not completed — the date falls into a closed season, write a reason in the Note field."
     },
     "water": {
       "title": "Water — how much was given in this irrigation",

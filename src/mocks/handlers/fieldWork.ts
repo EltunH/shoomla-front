@@ -9,6 +9,7 @@ import { crewRate, EMPLOYEES, splitEvenly, TASK_TYPES, WORKER_CATEGORIES } from 
 import { entryFuel, machineBusy, MACHINES, tankBalance, tankOf, tankOptions } from '../machinery';
 import { allocate, doseCheck } from '../materials';
 import { piecePay } from '../piece';
+import { seasonGates } from '../seasonGates';
 import { LAKES, USERS } from '../fixtures';
 import { apiError, ok, page } from '../respond';
 import { guard, userFromRequest } from '../session';
@@ -96,6 +97,8 @@ const completeBody = z.object({
   solutionMilli: z.number().int().min(0).optional(),
   doseReason: z.string().optional(),
   belowNormReason: z.string().optional(),
+  harvestDoneReason: z.string().optional(),
+  lateReason: z.string().optional(),
   attendeeIds: z.array(z.string()),
   wageStatus: z.enum(['PAID', 'PAYABLE']).optional(),
   isCapex: z.boolean().optional(),
@@ -842,6 +845,12 @@ export const fieldWorkHandlers = [
         driver && { ...driver.pay, dayAlreadyCharged: driver.dayAlreadyCharged },
         seesMoney(request),
       ),
+      // AN-71: the season gates the complete repeats (R-07f, AN-76).
+      ...seasonGates(
+        found,
+        isHarvest,
+        (body.data.harvest ?? []).map((row) => row.varietyId),
+      ),
     });
   }),
 
@@ -879,6 +888,26 @@ export const fieldWorkHandlers = [
       return field('actual', 'The actual quantity is required');
     } else if (rowsCheck(found, body.data.actualMilli)) {
       return field('actual', 'Rows must be whole and within the parcel', 'rows-over');
+    }
+    // R-07f on a closed season (backend branch `w4b-maya`, PM:243); the mock asks it for every task type (AN-77).
+    const gates = seasonGates(
+      found,
+      isHarvest,
+      (body.data.harvest ?? []).map((row) => row.varietyId),
+    );
+    if (gates.lateSeason && !reasonOk(body.data.lateReason)) {
+      return apiError(
+        422,
+        'VALIDATION',
+        'The work date is in a closed season: a reason is required',
+        {
+          rule: 'R-07f',
+          details: { seasonIds: [gates.lateSeason.seasonId] },
+        },
+      );
+    }
+    if (gates.harvestDone && !reasonOk(body.data.harvestDoneReason)) {
+      return field('harvestDoneReason', 'A variety marked harvest done: a reason is required');
     }
     const materials = isObservation ? [] : (body.data.materials ?? []);
     const needsMaterial =

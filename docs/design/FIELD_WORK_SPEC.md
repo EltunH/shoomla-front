@@ -581,3 +581,285 @@ work), drivers in the attendance tab (P:1251 - attendance work, AN-60).
 | 15e-Q5 | Fuel over balance: prototype greys the button but still saves (P:15047-15060)                                                                           | Block submit; the backend refuses anyway (409 R-47)                                                                      |
 | 15e-Q6 | Who may write / correct the water fact from the detail?                                                                                                 | Field-work writers S M O (prototype `_canWriteView`, P:15133); correction needs a reason ≥ 3                             |
 | 15e-Q7 | Motor-hours above 24 h on one line (backend cap, prototype none)                                                                                        | Keep the backend cap; show its 422 under the field                                                                       |
+
+## 12. Iteration 2 - 15f PHI, harvest window, agronomy, late-season gates
+
+Status: derived 2026-10-29, read-only analysis. Keys of section 11 (`PM`, `BH`, ...) still apply. Extra citation keys:
+
+| Key       | File                                                                                   |
+| --------- | -------------------------------------------------------------------------------------- |
+| `S7:<n>`  | `...\uploads\agri\texniki-hesabat\03-modullar\3.07-materials.md` (catalogue PHI / REI) |
+| `S8:<n>`  | `...\texniki-hesabat\03-modullar\3.08-finance.md` (seasons, R-07f on `w4b-maya`)       |
+| `S11:<n>` | `...\texniki-hesabat\03-modullar\3.11-agronomy.md` (recommendations, W3a)              |
+| `S13:<n>` | `...\texniki-hesabat\03-modullar\3.13-alerts.md` (`phi_window` signal)                 |
+| `S16:<n>` | `...\texniki-hesabat\03-modullar\3.16-cross-cutting.md` (`phi_mode` farm setting)      |
+| `PMt:<n>` | `...\uploads\agri\code-sessions\PLAN-materials.md` (catalogue columns as built)        |
+| `PPl:<n>` | `...\uploads\agri\code-sessions\PLAN-plantings.md`                                     |
+
+Backend state in one line: only the late-season gate R-07f is coded (branch `w4b-maya`, `lateReason` ≥ 3 else 422
+`R-07f`, not on `main` - S8:206, S8:210, PM:243, PM:263, PM:272); PHI / REI are spec only (S6:81, S6:107) and listed as
+not built (S6:197, PF:22); the catalogue carries `phi_days` and one `rei_hours` (PMt:33); recommendations are text-only
+with no materials, number or link to a work entry (S11:34, S11:104, S11:119); per-variety harvest windows and the
+«yığım bitdi» mark do not exist (PM:289, PPl:24, AN-43). Everything below marked **missing** goes to the AN list in
+12.5.
+
+### 12.1 UI per block (measured from markup)
+
+Order inside F2 (P:4606-4884): ... dose check → **agronomy** (P:4771-4776) → piece pay (P:4777) → wage → irrigation
+(P:4822) → machine (P:4831-4856) → **PHI / re-entry** (P:4858-4861) → attendees (P:4862-4874) → **«yığım bitdi»**
+(P:4875) → **harvest window** (P:4876) → **late season** (P:4877) → «Qeyd» (P:4878-4879) → info line (P:4880) →
+«Bağla» / «İşi tamamla» (P:4882-4883). All gate boxes share the amber family `background:#fffbeb;border:1px solid
+#fde68a`, text `#92400e`, icon `#b45309`; reason inputs `width:100%;min-height:44px;border:1px solid #fde68a;
+border-radius:8px;font-size:13px;background:#fff;color:#0f172a`.
+
+**Complete modal gates.**
+
+| Block                | Markup (P:)                                                                                                                                                                                                     | Shown when (P:)                                                                                                                         |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| G1 Agronomy          | box `margin-top:13px;border-radius:10px;padding:10px 12px`; row `gap:7px`, `leaf` 14px, text 12px/600 lh 1.5; input inside, `margin-top:8px;padding:0 10px`, placeholder «Səbəb * (ən azı 3 hərf)» (4771-4775)  | linked recommendation and used materials differ, or a spray without a recommendation; never for an observation (14916-14918)            |
+| G2 PHI / G3 re-entry | box `display:flex;gap:8px;border-radius:10px;padding:10px 12px;margin-top:13px`, `shield-alert` 15px, text 12px/600 lh 1.5 (4859); input is a **sibling under the box** `margin-top:8px;padding:0 10px` (4860)  | harvest: PHI hit (14856-14865); any other non-observation task outside the spray / fertiliser group: re-entry or wash hit (14842-14855) |
+| G4 «Yığım bitdi»     | box without icon `border-radius:10px;padding:11px 13px;margin-top:10px`; text 12.5px/600 lh 1.5; input inside `margin-top:8px;padding:9px 11px`, placeholder «Səbəb * — məs. gec yetişən meyvə toplandı» (4875) | harvest split names a variety marked «yığım bitdi» in the open season (14820-14821, 16821)                                              |
+| G5 Harvest window    | box `display:flex;gap:9px;align-items:flex-start;border-radius:10px;padding:11px 13px;margin-top:13px`, `calendar-range` 15px `margin-top:2px`, text 12.5px **normal weight** lh 1.55; no input (4876)          | harvest and a split variety's window (MM-DD) does not contain the work date (16822-16823, 7208-7209)                                    |
+| G6 Late season       | same box as G5 with `calendar-x` 15px; no input of its own - the reason goes into «Qeyd» (4877)                                                                                                                 | the work date falls into a **closed** season of the parcel's product, any task type (14693-14696, 16820)                                |
+
+Texts (P:14854-14855, P:14865, P:14919, P:16821-16823, P:14696):
+
+- G1 diff: «Tövsiyə {AQ-№} ilə fərq: tövsiyədə var, sərfdə yoxdur — {adlar} · tövsiyədə olmayan preparat — {adlar}.
+  Səbəb yazın — qeydə mane olmur, tövsiyə kartında görünür.» (either half may be absent).
+- G1 no recommendation: «Bu dərmanlama aqronom tövsiyəsi olmadan aparılır. Səbəb yazın (məs. təcili sirayət, aqronom
+  şifahi dedi) — qeydə mane olmur.»
+- G2: «PHI XƏBƏRDARLIĞI: «{preparat}» {tarix}-də bu kvartala vurulub, gözləmə {N} gündür — təhlükəsiz yığım
+  {tarix}-dən başlayır. Səbəb yazın — qeydə mane olmur; satış/ixrac üçün qalıq (MRL) riskidir.» Placeholder «PHI
+  keçmədən yığım səbəbi * — məs. yalnız şirəyə gedir, MRL analizi edilib» (P:16828).
+- G3 hand / machine: «SAHƏYƏ ÇIXIŞ XƏBƏRDARLIĞI: «{preparat}» {tarix}-də bu kvartala vurulub, {maşınla | əl} işləri
+  üçün çıxış müddəti {N} gündür — iş {tarix}-dən təhlükəsizdir. Səbəb yazın (məs. qoruyucu geyimlə) — qeydə mane
+  olmur.» G3 wash (irrigation): «SUVARMA XƏBƏRDARLIĞI: «{preparat}» {tarix}-də vurulub, yarpağa hopma {N} saatdır —
+  yağış tipli suvarma dərmanı yuya bilər ({tarix}-dən təhlükəsiz). Səbəb yazın — qeydə mane olmur.»
+  Placeholder «Səbəb \* — məs. qoruyucu geyimlə işlənib, aqronom icazə verib» (P:16828).
+- G4: ««Yığım bitdi» işarəli sort: {sortlar} — yenə yığım yazılır. Səbəb yazın (qeydə mane olmur).»
+- G5: «Tarix ({tarix}) bu sortların yığım pəncərəsindən kənardır: {sortlar} — tarix və sort düzgündürmü? (blok yox,
+  yalnız xəbərdarlıq)»
+- G6: «Bu işin tarixi ({tarix}) BAĞLI {məhsul} sezonuna düşür ({başlanğıc} – {son}) — yığım/sərf arxivin mayasını
+  dəyişəcək. Qeyd sahəsində səbəb yazın (məcburi).»
+- Toasts on «İşi tamamla» (P:15044, P:15046, P:15047-15048): «İş tamamlanmadı — tarix bağlı sezona düşür, Qeyd sahəsində
+  səbəb yazın.» · «İş tamamlanmadı — «yığım bitdi» işarəli sort üçün səbəb yazın.» · «İş tamamlanmadı — tövsiyə fərqi
+  / tövsiyəsiz dərmanlama üçün səbəb yazın.» · «İş tamamlanmadı — PHI müddəti keçmədən yığım üçün səbəb yazın.» (the
+  last one also for G3).
+
+**Plan drawer re-entry banner (P:5271).** After the parcel lines card, before the green info note (P:5272):
+`display:flex;gap:7px;border-radius:9px;padding:9px 11px;margin-bottom:10px`, amber family, `shield-alert` 14px, text
+11.5px lh 1.5: «SAHƏYƏ ÇIXIŞ XƏBƏRDARLIĞI — {kvartal} · {iş}: «{preparat}» {tarix}-də vurulub | {tarix}-də vurulması
+planlaşdırılıb ({Sİ-№} · {AQ-№}), {maşınla | əl} işləri üçün çıxış {N} gün — {tarix}-dən təhlükəsizdir · … . Plan
+yazıla bilər; işçilər qoruyucu geyimsiz girməməlidir. Tamamlamada səbəb soruşulacaq.» (P:13947-13949). No input.
+
+**Detail modal PHI block (P:4484-4495)**, after the crew / wage card (P:4482-4483), before the water block (P:4496):
+
+| Element     | Markup (P:)                                                                                                                                                                                                                                                            | Shown when                     |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| Box         | `margin-top:12px;border-radius:10px;padding:10px 12px;flex-direction:column;gap:9px`, amber family (4485)                                                                                                                                                              | entry has the PHI flag (15124) |
+| Text        | `shield-alert` 15px; 12.5px lh 1.5 `flex:1;min-width:180px` (4486): «PHI pozulmuş yığım — {xəbərdarlıq, ≤ 160 simvol}» + « · satışda xəbərdarlıq verilir» or « · HƏLL EDİLDİ: {səbəb} ({kim}, {vaxt})» (15125)                                                         | always in the box              |
+| Button      | `min-height:44px;border:1px solid #fde68a;background:#fff;border-radius:9px;padding:0 12px;12px/700 #b45309`: «Partiya həll edildi» / «Geri al» (4487, 15128)                                                                                                          | Sahib only (15124)             |
+| Reason form | input `border-radius:9px;padding:10px 12px;min-height:44px;13px`, placeholder «Səbəb — məs. partiya ayrıca satıldı / atıldı / analiz №…» (4490); «İmtina» (`#e2e8f0`, 12.5px/600 `#475569`) and «Təsdiq et» (`background:#b45309`, white 12.5px/700), both 44px (4491) | after the button (15126-15127) |
+
+Toasts: «Səbəb yazın (ən azı 5 simvol) — məs. «partiya ayrıca satıldı», «atıldı», «analiz №…».» · «PHI partiyası həll
+edildi — satışda xəbərdarlıq verilməyəcək» · «PHI xəbərdarlığı yenidən aktivdir» (P:15130-15132).
+
+**Journal (P:1364, P:10857, P:10892).** Status filter adds «PHI pozulmuş» between «Doza kənarı» and «Ləğv» (P:10857).
+Status cell, after «norma altı» / «doza kənarı»: open PHI = `<button>` `triangle-alert` 11px, «PHI»,
+`background:#fffbeb;color:#b45309;border:1px solid #fde68a;border-radius:6px;padding:2px 8px;10.5px/700`; resolved =
+`check` 11px, «PHI · həll edildi», `#f8fafc / #64748b / #e2e8f0`, weight 600. Title: warning text ≤ 200 + « · detal
+üçün klik edin» or « · HƏLL EDİLDİ: {səbəb}»; click opens the detail without selecting the row (P:10892). G1, G4, G6
+reasons have no journal chip.
+
+### 12.2 Prototype logic in plain words
+
+All six gates are **warnings that need a reason, never a hard block** (owner: «blokdansa xəbərdarlıq», P:15457
+comment; R-30 comment P:14837-14839), except G5, which needs nothing. Each unmet reason greys «İşi tamamla»
+(P:16855) and the click shows the toast; reason minimum is 3 characters after trim everywhere (P:14920, P:14922,
+P:15044, P:15046), 5 for the PHI resolve (P:15131).
+
+1. **G2 PHI (R-30)**, harvest only. Sources: COMPLETED / PARTIAL entries of the same farm and parcel with a material
+   line used > 0 whose catalogue record has `phi` days; deadline = spray date + PHI days; the latest deadline after the
+   work date wins (P:14856-14865). The prototype does **not** bound the spray date by the work date (P:14860-14861,
+   unlike G3 at P:14850) - a spray after a retro harvest still fires; build: only sprays on or before the work date.
+   Saved as `phiKen {reason, msg}` (P:15060); audit « · PHI keçmədən yığım: {səbəb}» (P:15063).
+2. **G3 re-entry / wash** (prototype Task 20, BH:193), not harvest, not observation, not the spray / fertiliser group
+   (P:14842). Irrigation group checks `wash` hours and is skipped when the parcel irrigation text matches
+   damla / damcı / kanal / arx (P:14845); other tasks check `reiM` days when the entry has a machine, else `reiH` days
+   (P:14844). Sources as G2 plus `spray date ≤ work date` and not the entry itself (P:14849-14850); deadline = spray
+   date + days (wash: max(1, ceil(hours / 24)), P:14852). Same box, input and reason state as G2 and saved into the
+   **same `phiKen`** (P:14856, P:15060) - so a pruning line shows the journal «PHI» chip, matches «PHI pozulmuş» and
+   gets «Partiya həll edildi» in the detail (P:10858, P:15124). Prototype bug: build a separate flag (Q33).
+3. **Plan-time re-entry** (P:13937-13949): same hand / machine rule for each drawer line with parcel and task, outside
+   the spray / fertiliser and irrigation groups; also counts PENDING sprays whose materials come from a linked
+   recommendation (P:13943-13946); amber only, no reason, save allowed.
+4. **G1 agronomy (A3 / A7, «Aqronom v1 Hissə 2» 06.10)**: the entry links a recommendation via `agId` (set only when
+   the agronomy card opens the plan drawer, P:11708). Diff = recommendation material names not used / used names not
+   in the recommendation (P:14913-14916). A non-linked entry whose task name matches /dərmanlama|çiləmə/i also fires
+   (P:14917). Saved as `agDiff {reason, missing, extra}` or `agNoRec {reason}` (P:15060); the recommendation card shows
+   « · fərq səbəbi: {səbəb}» (P:11687). A linked recommendation also replaces the label norm in the dose check
+   («tövsiyə», P:14874, P:14925) and seeds the first material line (P:10872-10874).
+5. **G4 «yığım bitdi»**: split varieties present in the **open** season's `sortDone` (P:14820, `openSeasonFor`) - not
+   the season of the work date. Saved as `doneKen {reason, sorts}` (P:15060). Marks are set on the seasons page
+   (plantings, AN-43).
+6. **G5 harvest window (R-07f, BH:249)**: per (farm, variety) `{from, to}` as MM-DD, repeats yearly, wraps over New
+   Year when `from > to` (P:7208-7209); compared with the work date's MM-DD (P:16822). Not saved; the seasons page
+   counts out-of-window harvests separately (P:14248-14250).
+7. **G6 late season (R-07f)**: the parcel's product season that contains the work date (P:7179-7180) has status
+   `closed` (P:14695). Reason = the «Qeyd» text ≥ 3 (P:15044, P:16855); no own field; saved only inside the note.
+8. **PHI resolve** (P:15123-15132): Sahib only, on an entry with the flag; reason ≥ 5; writes
+   `phiDone {reason, who, when}` + audit «PHI partiyası həll edildi»; «Geri al» removes it (no reason) + audit «PHI
+   həll geri alındı». A resolved harvest no longer triggers the sales warning (P:15459, P:15467).
+9. Submit order (P:15037-15049): irrigation hours → fertigation material → piece checks → G6 → G4 → missing-field chain
+   (… norm, dose, G1, G2/G3, wage persons) → period lock R-52.
+
+Out of scope, fed by this data: sales PHI warning with FIFO ranges per variety and open season (P:15457-15467, saved
+on the sale P:15524) and the alerts «{kvartal} — PHI pəncərəsi aktivdir» / ««{preparat}» — təhlükəsiz yığım
+{tarix}-dən (MRL/ixrac riski)» (P:14498-14504; S13:62). Both need, per harvest entry: varieties, quantities, date, the
+PHI flag and its resolution.
+
+### 12.3 Backend contract per item
+
+| #    | Item                                | State             | Contract (names from the spec; response names **(inferred)** until openapi)                                                                                                                                                                                   | Ref                                       |
+| ---- | ----------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| B-17 | PHI source data                     | spec / plan       | catalogue `phi_days`, `rei_hours` only with `is_preparation` (422 otherwise); prototype also has `reiM` and `wash`                                                                                                                                            | PMt:33, S7:48, S7:52                      |
+| B-18 | PHI warning at completion (R-30)    | **missing**       | spec: amber when the harvest date is before max(spray + PHI); no reason in the spec                                                                                                                                                                           | S6:81, S6:197, PF:22                      |
+| B-19 | PHI block mode                      | **missing**       | farm `phi_mode` `warn · block`; block → 423 `LOCKED` `rule: R-30`, no override                                                                                                                                                                                | S6:107, S6:167, S16:72, S16:118           |
+| B-20 | PHI flag on the entry, filter, chip | **missing**       | spec says signals are read-time and nothing is stored (S6:125); journal filter has only norm / dose flags (S6:52)                                                                                                                                             | S6:52, S6:125                             |
+| B-21 | PHI resolve / undo                  | **missing**       | -                                                                                                                                                                                                                                                             | BH:207, BH:213                            |
+| B-22 | Re-entry (REI) / wash               | **missing**       | spec: plan of a new work on the parcel within `rei_saat` after a completed spray → amber, no block; nothing at completion                                                                                                                                     | S6:81, BH:212                             |
+| B-23 | Agronomy recommendation link        | **missing**       | W3a `agro_tasks` = text ≥ 5, parcel?, priority, `OPEN · DONE`; no materials, no doc number, no FK to the entry; `to-work-entry` not built (frontend prefill)                                                                                                  | S11:29, S11:34, S11:104, S11:109, S11:119 |
+| B-24 | Late season R-07f                   | branch `w4b-maya` | completion that moves maya (labour, material, harvest) on a closed season needs `lateReason` ≥ 3, else 422 `R-07f` `details.seasonIds`; reason in audit                                                                                                       | S8:210, PM:243, PM:272                    |
+| B-25 | «Yığım bitdi» mark                  | **missing**       | close check derives «unfinished variety» instead of a mark                                                                                                                                                                                                    | PM:239, PM:289, AN-43                     |
+| B-26 | Harvest window                      | **missing**       | -                                                                                                                                                                                                                                                             | PPl:24, S6:183, AN-43                     |
+| B-27 | Complete preview                    | mocked (AN-57)    | repo `completePreviewSchema` has `harvestGram, norm, stockShort, piece, rows, dose, fuel, driverPay` (`src/features/field-work/schemas.ts:307-384`); the request already carries `harvest` and `materials` (`types.ts:138-148`) - enough input for every gate | AN-57                                     |
+| B-28 | Complete request reasons            | repo              | `noMaterialReason, doseReason, belowNormReason` only (`types.ts:94-124`); server field map `CompleteDialog.tsx:79-91`; mock reason check ≥ 3 (`src/mocks/handlers/fieldWork.ts:859-899`)                                                                      | -                                         |
+
+Proposed additions (names are proposals, not backend facts):
+
+- Complete preview response, each nullable (null = no gate):
+  - `phi {materialName, sprayedOn, phiDays, safeFrom, mode: WARN · BLOCK}` (harvest only);
+  - `reEntry {kind: HAND · MACHINE · WASH, materialName, sprayedOn, days, hours, safeFrom}`;
+  - `agronomy {kind: DIFF · NO_RECOMMENDATION, recommendationNo, missing[], extra[]}`;
+  - `harvestDone {varietyIds[]}`, `harvestWindow {varietyIds[]}`;
+  - `lateSeason {seasonId, productName, startOn, endOn}`.
+- Complete request: `phiReason?`, `reEntryReason?`, `agronomyReason?`, `harvestDoneReason?`, `lateReason?` (the last
+  name is the backend's, PM:243). Errors: 422 `VALIDATION` `details.field` = the reason name (rule `R-30` for PHI;
+  the REI rule id is **not specified** - BH:193 calls it R-62, but BH:201 uses R-62 for landowner credit); 422 `R-07f`
+  `details.seasonIds` → «Qeyd»; 423 `LOCKED` `rule: R-30` → banner «PHI rejimi blokdur» **(proposed text)**.
+- Entry response, each nullable:
+  - `phi {reason, materialName, sprayedOn, safeFrom, resolved}`, `resolved {reason, byName, at}` nullable;
+  - `reEntry {kind, reason}`;
+  - `agronomy {kind, reason, recommendationNo, missing[], extra[]}`;
+  - `harvestDone {reason, varietyIds[]}`, `lateReason`;
+  - list filter `phi=true` (journal «PHI pozulmuş»).
+- `PUT /v1/work-entries/{id}/phi-resolution {farmId, reason ≥ 5}` and `DELETE /v1/work-entries/{id}/phi-resolution`,
+  Sahib only, audit; 409 `STALE_UPDATE` when already in that state.
+- Plan preview (AN-52): `reEntry[]` items
+  `{lineIndex, kind, materialName, sprayedOn, plannedDocNo, recommendationNo, days, safeFrom}` (`sprayedOn` null for a
+  planned spray, `plannedDocNo` / `recommendationNo` null for a done one).
+
+Diff rows (continuing section 11.3):
+
+| #    | Item                            | Prototype                                         | Backend                                      | Status                                        |
+| ---- | ------------------------------- | ------------------------------------------------- | -------------------------------------------- | --------------------------------------------- |
+| F-47 | PHI reason                      | required ≥ 3 (P:14922)                            | amber only (S6:81)                           | API_NEED (AN-72), Q32                         |
+| F-48 | PHI block mode                  | none (owner 18.10, P:15457)                       | 423 `R-30` by farm setting (S6:107, S16:118) | render the 423; default warn                  |
+| F-49 | PHI stored on the entry         | `phiKen`, `phiDone` (P:15060, P:15132)            | read-time only (S6:125)                      | API_NEED (AN-72, AN-73)                       |
+| F-50 | Re-entry saved as PHI           | same `phiKen` (P:14856, P:15060)                  | -                                            | separate flag (Q33)                           |
+| F-51 | Re-entry units                  | hand / machine days, wash hours (P:16184-16186)   | one `rei_hours` (PMt:33)                     | API_NEED (AN-74), Q36                         |
+| F-52 | Re-entry at completion + reason | yes (P:14842-14855)                               | plan-time amber only (S6:81)                 | API_NEED (AN-74)                              |
+| F-53 | PHI spray date bound            | none (P:14860-14861)                              | not specified                                | build: sprays on or before the work date      |
+| F-54 | Recommendation materials / link | `mats[]`, AQ-№, `agId` (P:11668, P:14873, BH:178) | text only, no FK (S11:34, S11:119)           | API_NEED (AN-75)                              |
+| F-55 | «Spray» detection               | task name regex (P:14917)                         | -                                            | task group `SPRAY_FERT` (AN-49) or system key |
+| F-56 | Late-season reason              | inside «Qeyd» (P:4877, P:15044)                   | separate `lateReason` (PM:243)               | Q35                                           |
+| F-57 | «Yığım bitdi» and windows       | `sortDone`, `userSortWin` (P:14820, P:7208)       | not built (PM:289)                           | AN-43 + AN-76                                 |
+| F-58 | «Yığım bitdi» season            | open season (P:14820)                             | -                                            | the season of the work date (backend decides) |
+
+### 12.4 Figures the prototype computes - must come from the backend
+
+| #   | Figure                                                       | Prototype            | Proposed source                               |
+| --- | ------------------------------------------------------------ | -------------------- | --------------------------------------------- |
+| C16 | Safe-harvest date and the worst preparation (PHI)            | P:14856-14865        | complete preview `phi` - AN-71, AN-72         |
+| C17 | Re-entry / wash deadline and kind                            | P:14842-14855        | complete preview `reEntry` - AN-71, AN-74     |
+| C18 | Plan-time re-entry list per line                             | P:13937-13949        | plan preview `reEntry[]` - AN-74              |
+| C19 | Recommendation diff (missing / extra names), spray detection | P:14913-14917        | complete preview `agronomy` - AN-71, AN-75    |
+| C20 | Varieties marked «yığım bitdi»                               | P:14820-14821        | complete preview `harvestDone` - AN-71, AN-76 |
+| C21 | Varieties out of their window (MM-DD, wrap-around)           | P:7208-7209, P:16822 | complete preview `harvestWindow` - AN-71      |
+| C22 | Closed season covering the work date                         | P:14693-14696        | complete preview `lateSeason` - AN-71, AN-77  |
+| C23 | Sales FIFO range hitting a PHI harvest                       | P:15459-15467        | sales module (out of scope)                   |
+| C24 | Active PHI window per parcel                                 | P:14498-14504        | alerts `phi_window` (S13:62, out of scope)    |
+
+Not a figure (frontend may do it): reason length checks (input rule, as 15e), choosing the harvest or the non-harvest
+placeholder, greying the button while a returned gate has no reason, the chip choice from `phi.resolved`, hiding
+«Partiya həll edildi» for non-Sahib (the backend still checks).
+
+### 12.5 Proposed API needs (do not edit `API_NEEDS.md` from here)
+
+| ID    | Need                                                                                                                                                                                                                                     | Why                                                                                             | Prototype ref                               |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| AN-71 | Complete preview gates: `phi`, `reEntry`, `agronomy`, `harvestDone`, `harvestWindow`, `lateSeason` (12.3) from the existing preview inputs                                                                                               | amber boxes before submit; the frontend may not scan the journal, catalogue or seasons          | P:4771-4877, P:16820-16828                  |
+| AN-72 | PHI at completion: warn + required `phiReason` ≥ 3 (422 `R-30` without), entry `phi{…}`, list filter `phi=true`, publish the 423 `R-30` block mode answer                                                                                | the spec has amber only and stores nothing; the prototype stores the reason and shows a chip    | P:4858-4860, P:14922, P:10857, P:1364       |
+| AN-73 | PHI resolution: `PUT` / `DELETE /v1/work-entries/{id}/phi-resolution` (Sahib, reason ≥ 5, audit), entry `phi.resolved{reason, byName, at}`; resolved harvests skip the sales check                                                       | detail «Partiya həll edildi» / «Geri al»                                                        | P:4484-4491, P:15123-15132                  |
+| AN-74 | Re-entry: catalogue hand days, machine days, wash hours (or confirm one `rei_hours` and convert); completion gate + `reEntryReason` ≥ 3 with its own entry flag; plan preview `reEntry[]` incl. pending sprays of linked recommendations | the backend has plan-time amber with one hours field; the prototype asks a reason at completion | P:14842-14855, P:13937-13949, P:16184-16186 |
+| AN-75 | Recommendation as data: materials (name, dose, unit), number `AQ-№`, plan line `recommendationId`; completion diff + `agronomyReason` ≥ 3, entry `agronomy{…}`; recommendation dose replaces the label norm in R-36                      | W3a stores text only; the gate and the dose source need the link                                | P:4771-4775, P:14873-14925, P:11708         |
+| AN-76 | «Yığım bitdi» gate: `harvestDoneReason` ≥ 3 when a split variety is marked done, entry `harvestDone{reason, varietyIds}` (marks and windows themselves are AN-43)                                                                        | prototype blocks without the reason                                                             | P:4875, P:15046, P:14820                    |
+| AN-77 | Merge R-07f (`w4b-maya`) to `main`; say whether it fires for a completion with no maya movement (observation, no wage); preview `lateSeason`; entry `lateReason`                                                                         | built only on a branch; the modal needs the season before submit                                | P:4877, P:15044, P:14693-14696              |
+
+### 12.6 Mock data (MSW, backend shape)
+
+The prototype has **no seed** for PHI / REI values, recommendations, windows or «yığım bitdi» marks (user records).
+Catalogue values below are the registry form placeholders, **not label data**; names marked _(mock)_ are from no source.
+
+- Catalogue (`src/mocks/materials.ts:15-46`): Topaz 100 EC (f1, f2) PHI 14 days, hand 7 days, machine 3 days, wash
+  6 hours (placeholders P:16183-16186). Bordo and Karbamid without values (no gate - control).
+- Sprays (new COMPLETED Dərmanlama lines with a Topaz use; pick days without attendance records, as in 11.6):
+  `we-14` Sİ-019 f1k2 2026-10-20 (PHI to 2026-11-03, hand to 2026-10-27); `we-16` Sİ-021 f1k4 2026-10-24 (machine to
+  2026-10-27); `we-17` Sİ-022 f1k3 2026-10-27 (wash to 2026-10-28; f1k3 is `TANK`, `src/mocks/fixtures.ts:234`, the
+  others `DRIP`, which skips wash).
+- G2: `we-7` (PENDING harvest f1k2 2026-10-27 Golden) → PHI from `we-14`. Journal chip: new `we-21` Sİ-026 COMPLETED
+  harvest f1k2 2026-10-22 Gala 500 kq _(mock)_ with `phi.reason` «Yalnız şirəyə gedir, MRL analizi edilib» (P:16828
+  placeholder), open; the resolve test turns it into «PHI · həll edildi».
+- G3: new `we-15` Sİ-020 PENDING Budama f1k2 2026-10-24 → HAND; `we-6` (PENDING Budama f1k4 2026-10-26 with MTZ-82) →
+  MACHINE from `we-16`; new `we-18` Sİ-023 PENDING Suvarma f1k3 2026-10-27 → WASH from `we-17`. Drawer banner: plan
+  Budama on f1k2 dated 2026-10-21 … 2026-10-26.
+- G1: recommendation `ag-1` «AQ-001» _(mock)_ on f1k3, Topaz 40 ml/100L, linked to `we-9` (PENDING spray f1k3):
+  completing with Bordo → DIFF (missing Topaz, extra Bordo); with Topaz → no gate. NO_RECOMMENDATION per Q34.
+- G4 / G5: `sz-f1-alma` (`src/mocks/plantings.ts:161`) marks Golden «yığım bitdi» 2026-10-25 _(mock)_; Golden window
+  09-01 … 10-15 _(mock)_ → `we-7` shows G2 + G4 + G5 together (order check). Control: new `we-19` Sİ-024 PENDING harvest
+  f1k1 2026-10-28 Fuji → no gate.
+- G6: new `we-20` Sİ-025 PENDING Budama f1k1 2025-12-20 → closed `sz-f1-alma-2025` (`src/mocks/plantings.ts:160`).
+  Whether the mock period lock covers 2025 (then 423 R-52 wins) is **not verified**.
+- Block mode: a test-only handler override answering 423 `LOCKED` `rule: R-30`.
+- As built in 15f-1 (2026-10-29): G4 / G5 moved off `we-7` so the existing Golden harvest tests stay unchanged - Fuji
+  is marked done in `sz-f1-alma` and has the window 10-25 … 11-30, Golden 09-01 … 10-31; seeds `we-19` Sİ-024 (Fuji
+  harvest f1k1 2026-10-24, G4 + G5) and `we-20` Sİ-025 (Budama f1k1 2025-12-20, G6). `we-7` is the control.
+- Mock maths (backend rules, mock only): PHI / re-entry per 12.2 with the date bound fixed; window MM-DD with wrap
+  (P:7209); late = the product season containing the date is `CLOSED`.
+
+### 12.7 Recommended build split
+
+| Sub-phase | Scope                                                                                                                                                                                                                                 | Verify                                                                                                                                                                                                   |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 15f-1     | Preview `gates` plumbing (AN-71) + season gates: G6 late (reason from «Qeyd», sent as `lateReason`, 422 `R-07f` mapped), G4 «yığım bitdi» with reason (AN-76), G5 window info; seeds `we-7`, `we-19`, `we-20`, season marks / windows | tests: each box renders only when the preview returns it, in the 12.1 order; button grey until reason ≥ 3; 422 `R-07f` lands under «Qeyd»; window box has no input; az / en parity                       |
+| 15f-2     | PHI: G2 + `phiReason` (AN-72), 423 `R-30` banner, journal chip / «PHI · həll edildi» + «PHI pozulmuş» filter (`phi=true`), detail block with Sahib resolve / undo (AN-73)                                                             | tests: harvest on `we-7` asks a reason, 422 maps to the field; chip and filter from `phi`; resolve needs ≥ 5, hidden for Menecer / Operator, undo restores the chip; e2e: complete PHI harvest → resolve |
+| 15f-3     | Re-entry: G3 hand / machine / wash with `reEntryReason`, own flag (Q33), plan drawer banner from plan preview `reEntry[]` (AN-74)                                                                                                     | tests: `we-15` HAND, `we-6` MACHINE, `we-18` WASH, a DRIP parcel shows none; no PHI chip on these lines; banner text per line, save still allowed                                                        |
+| 15f-4     | Agronomy G1 DIFF with `agronomyReason` (AN-75); NO_RECOMMENDATION only after Q34                                                                                                                                                      | tests: `we-9` with Bordo → DIFF names, reason required; with Topaz → no box                                                                                                                              |
+
+Reason for this order: 15f-1 is the only part with backend code (R-07f on a branch) and builds the preview plumbing the
+rest reuses; PHI is the gate with money / export risk and the most surfaces; re-entry and agronomy depend on catalogue
+and recommendation models that do not exist yet. Cut from 15f: sales PHI (P:15457+, finance), the alerts signal
+(P:14498-14504; no `src/features/alerts` in the repo), the recommendation card «fərq səbəbi» (no
+`src/features/agronomy`), the seasons-page out-of-window counter (P:14248-14262, plantings AN-43), the recommendation
+dose replacing the label norm in R-36 (with AN-75).
+
+### 12.8 Open questions for the owner (recommended default first)
+
+| #   | Question                                                                                                                                                                    | Recommended default                                                                                      |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Q32 | PHI at harvest: prototype = amber + required reason (P:14922); backend spec = amber only, or 423 with no override in block mode (S6:81, S6:107)                             | Amber + required reason (owner 18.10 «blokdansa xəbərdarlıq»); show the 423 when a farm runs block mode  |
+| Q33 | The prototype saves re-entry / wash warnings as PHI, so a pruning line gets the «PHI» chip, the «PHI pozulmuş» filter and «Partiya həll edildi» (P:14856, P:15060, P:15124) | Separate «Sahəyə çıxış» flag, no chip; PHI chip, filter and resolve only for harvest                     |
+| Q34 | «Tövsiyəsiz dərmanlama»: with no agronomy module in the frontend nothing can link a recommendation, so every spray would demand a reason (P:14917)                          | Build only the DIFF variant now; turn on NO_RECOMMENDATION with the agronomy module («İş qeydinə çevir») |
+| Q35 | Late-season reason: prototype takes it from «Qeyd» (P:4877, P:15044); backend has a separate `lateReason` (PM:243)                                                          | Keep the prototype UI and text; send the note text also as `lateReason`                                  |
+| Q36 | Re-entry units: prototype hand / machine in days, wash in hours (P:16184-16186, owner 08.10 P:14843); backend one `rei_hours` (PMt:33)                                      | Follow the prototype (three fields) and ask the backend for them (AN-74)                                 |
+| Q37 | PHI resolve: Sahib only, reason ≥ 5 (P:15124, P:15131), undo without a reason (P:15130)                                                                                     | Keep as the prototype; undo also writes an audit line                                                    |

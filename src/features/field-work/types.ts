@@ -109,6 +109,10 @@ export type CompleteRequest = {
   solutionMilli?: number;
   doseReason?: string;
   belowNormReason?: string;
+  /** A split variety is marked «yığım bitdi» (AN-76): reason ≥ 3. */
+  harvestDoneReason?: string;
+  /** The work date falls into a closed season (R-07f): reason ≥ 3, the note text (Q35). */
+  lateReason?: string;
   attendeeIds: string[];
   wageStatus?: 'PAID' | 'PAYABLE';
   isCapex?: boolean;

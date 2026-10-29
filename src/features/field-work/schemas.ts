@@ -381,6 +381,19 @@ export const completePreviewSchema = z.object({
       dayAlreadyCharged: z.boolean(),
     })
     .nullable(),
+  /** Split varieties marked «yığım bitdi» in the season (AN-43, AN-76); null when none or not a harvest. */
+  harvestDone: z.object({ varietyIds: z.array(z.string()) }).nullable(),
+  /** Split varieties whose harvest window does not hold the work date (AN-71); a warning only, no reason. */
+  harvestWindow: z.object({ varietyIds: z.array(z.string()) }).nullable(),
+  /** The closed season of the parcel's product that holds the work date (R-07f, AN-77); null when open. */
+  lateSeason: z
+    .object({
+      seasonId: z.string(),
+      productName: z.string(),
+      startOn: z.string(),
+      endOn: z.string(),
+    })
+    .nullable(),
 });
 
 // ---- Forms: input shape only. Wages, shares, norms and totals are the backend's. ----
@@ -522,6 +535,7 @@ export const completeFormSchema = z.object({
       error: VALIDATION_KEYS.nonNegativeWhole,
     }),
   belowNormReason: z.string(),
+  harvestDoneReason: z.string(),
   attendeeIds: z.array(z.string()),
   wageStatus: wageStatusSchema,
   isCapex: z.boolean(),

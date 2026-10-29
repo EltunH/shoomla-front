@@ -435,6 +435,31 @@ export function seedWorkEntries(): WorkEntry[] {
       status: 'COMPLETED',
       actualMilli: 84_000,
     }),
+    // Season gates (FIELD_WORK_SPEC 12.6, AN-71): a Fuji harvest after Fuji was marked «yığım bitdi» and before its
+    // window opens (seasonGates.ts), and a pruning dated in the closed 2025 apple season (R-07f).
+    entry({
+      id: 'we-19',
+      planId: 'wp-19',
+      docNo: 'Sİ-024',
+      date: '2026-10-24',
+      parcelId: 'f1k1',
+      task: 'harvest',
+      crew: [['hemyeli', 4, 'FEMALE']],
+      planText: '~1 t, Fuji',
+      status: 'PENDING',
+      varietyIds: ['var-f1-fuji'],
+    }),
+    entry({
+      id: 'we-20',
+      planId: 'wp-20',
+      docNo: 'Sİ-025',
+      date: '2025-12-20',
+      parcelId: 'f1k1',
+      task: 'prune',
+      crew: [['hemyeli', 2]],
+      planText: '5 cərgə',
+      status: 'PENDING',
+    }),
     entry({
       id: 'we-8',
       planId: 'wp-8',

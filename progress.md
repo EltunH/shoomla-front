@@ -155,7 +155,17 @@ prototype page crashes it (`removeChild` error).
        `waterLine`), `GET /v1/lakes/options`, `PUT /v1/work-entries/{id}/water` (AN-68, AN-69); mock lakes «Göl №1»
        (f1k1, f1k2) and «Göl №2»; seeds Sİ-016 (pending), Sİ-017 (4 saat), Sİ-018 (no water); journal total 14 -> 17.
        `/code-review` high: 10 findings, 10 fixed. Verify: 99 tests, i18n 957, build; e2e field work + attendance 12.
-     - NEXT: 15f PHI / harvest window / agronomy / late-season gates. The sticky actions column over the fact column at
+     - 15f spec 2026-10-29: FIELD_WORK_SPEC 12 (subagent), AN-71..AN-77, Q32-Q37 with defaults; split 15f-1..15f-4.
+     - 15f-1 done 2026-10-29: complete preview season gates (AN-71) - late season R-07f (box, «Qeyd» hint «məcburi:
+       bağlı sezona düşür», note sent as `lateReason`, 422 `R-07f` on the note), «yığım bitdi» box with reason (AN-76),
+       harvest window warning. `CompleteSeasonGates.tsx`, mock `src/mocks/seasonGates.ts`, seeds Sİ-024 / Sİ-025
+       (journal total 17 -> 19). The preview now goes out when the modal opens (no input needed for the late gate).
+       Measured at 1280 / 390. `/code-review` high: 9 findings, 6 fixed (note hint, done-reason consistency, stale 422
+       flag, dead null branch, frontend harvest filter, AN rows), 3 kept (required preview fields = repo convention;
+       prototype reason-input size differs from norm / dose on purpose; preview on open is where AN-71 lives).
+       Verify: 102 tests, i18n 966, build; e2e field work + attendance 12.
+     - NEXT: 15f-2 PHI gate, journal chip / filter, detail Sahib resolve (FIELD_WORK_SPEC 12.7).
+     - Earlier pointer: 15f PHI / harvest window / agronomy / late-season gates. The sticky actions column over the fact column at
        1280 is the prototype's own layout (table `min-width:1200px`, actions `sticky right:0`, P:1325-1385) - parity, no fix.
    - Earlier NEXT (now phase 15): field work iteration 2 (FIELD_WORK_SPEC 8.2) - attendance tab and material lines first, or the next module
      (owner choice).

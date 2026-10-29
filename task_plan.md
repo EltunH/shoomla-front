@@ -206,7 +206,13 @@ sub-phase, each with green `npm run verify`, `/code-review` high on multi-file c
     over block from the preview, no-tank note), detail «TEXNİKA», 423 R-52, cancel fuel text fix.
   - 15e-2 (done 2026-10-28): driver + driver pay (AN-63, AN-64).
   - 15e-3 (done 2026-10-28): irrigation water fact (AN-68, AN-69): complete block, journal line, detail «Su faktını yaz / düzəlt».
-- 15f: PHI / harvest-window / agronomy / late-season gates.
+- 15f: PHI / harvest-window / agronomy / late-season gates. Spec `FIELD_WORK_SPEC` section 12 (2026-10-29), AN-71..AN-77,
+  Q32-Q37 with defaults.
+  - 15f-1 (done 2026-10-29): preview season gates (AN-71): late season R-07f (reason = «Qeyd», sent as `lateReason`,
+    422 `R-07f` on the note), «yığım bitdi» with reason (AN-76), harvest window warning.
+  - 15f-2: PHI gate + `phiReason`, 423 `R-30`, journal chip / filter, detail Sahib resolve (AN-72, AN-73).
+  - 15f-3: re-entry / wash gate + plan drawer banner (AN-74).
+  - 15f-4: agronomy «differs from the recommendation» gate (AN-75).
 - 15g: docs (API_NEEDS, VISUAL_DIFF, wiki), final review.
 
 ## Phase W - Frontend wiki as the single entry point (owner 2026-10-28)

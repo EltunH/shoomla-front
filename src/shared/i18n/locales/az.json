@@ -840,6 +840,7 @@
       "attendeesHint": "— davamiyyət üçün · {{count}} seçilib",
       "note": "Qeyd",
       "noteRequired": "məcburi: nə gördünüz?",
+      "noteLate": "məcburi: bağlı sezona düşür",
       "noteOptional": "istəyə bağlı",
       "notePlaceholder": "məs. yağış düşdü, yarıda qaldı",
       "notePlaceholderObs": "məs. 2-ci seksiyada mildiu əlaməti, 5 sınmış parsinka",
@@ -899,6 +900,16 @@
       "driverRateHourly": "{{rate}} ₼/motor-saat",
       "driverRateDaily": "{{rate}} ₼/gün (günəmuzd)",
       "driverDayDone": "{{name}} — bu günün günəmuzdu başqa işdə artıq yazılıb; ikinci dəfə yazılmır."
+    },
+    "season": {
+      "doneMsg": "«Yığım bitdi» işarəli sort: {{sorts}} — yenə yığım yazılır. Səbəb yazın (qeydə mane olmur).",
+      "doneReason": "«Yığım bitdi» səbəbi",
+      "doneReasonPlaceholder": "Səbəb * — məs. gec yetişən meyvə toplandı",
+      "doneReasonMissing": "İş tamamlanmadı — «yığım bitdi» işarəli sort üçün səbəb yazın.",
+      "windowMsg": "Tarix ({{date}}) bu sortların yığım pəncərəsindən kənardır: {{sorts}} — tarix və sort düzgündürmü? (blok yox, yalnız xəbərdarlıq)",
+      "lateMsg": "Bu işin tarixi ({{date}}) BAĞLI {{product}} sezonuna düşür ({{start}} – {{end}}) — yığım/sərf arxivin mayasını dəyişəcək. Qeyd sahəsində səbəb yazın (məcburi).",
+      "lateServer": "Bu işin tarixi ({{date}}) bağlı sezona düşür — yığım/sərf arxivin mayasını dəyişəcək. Qeyd sahəsində səbəb yazın (məcburi).",
+      "lateReasonMissing": "İş tamamlanmadı — tarix bağlı sezona düşür, Qeyd sahəsində səbəb yazın."
     },
     "water": {
       "title": "Su — bu suvarmada nə qədər verildi",

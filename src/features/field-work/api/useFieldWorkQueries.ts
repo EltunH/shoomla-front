@@ -95,10 +95,10 @@ export function usePlanPreviewQuery(body: PlanRequest | null) {
 }
 
 /** Harvest total, norm, stock and dose checks of the complete modal from the backend (AN-57, AN-61). */
-export function useCompletePreviewQuery(entryId: string, body: CompletePreviewRequest | null) {
+export function useCompletePreviewQuery(entryId: string, body: CompletePreviewRequest) {
   return useQuery({
-    queryKey: [...fieldWorkKeys.farm(body?.farmId ?? ''), 'complete-preview', entryId, body],
-    queryFn: body ? ({ signal }) => fieldWorkApi.previewComplete(entryId, body, signal) : skipToken,
+    queryKey: [...fieldWorkKeys.farm(body.farmId), 'complete-preview', entryId, body],
+    queryFn: ({ signal }) => fieldWorkApi.previewComplete(entryId, body, signal),
     placeholderData: keepPreviousData,
     staleTime: Infinity,
   });

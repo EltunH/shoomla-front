@@ -356,3 +356,45 @@ Ids are stable; code comments cite Q1 and Q3.
 - Default chosen: keep the backend cap; show its 422 under the field.
 - Alternative: -
 - Source: `docs/design/FIELD_WORK_SPEC.md` 11.8.
+
+### Q32 - Field work 15f: PHI at harvest - warning with a reason, or a block? - OPEN (default applied)
+
+- Why it matters: prototype = amber + required reason (P:14922); backend spec = amber only, or 423 with no override in block mode (S6:81, S6:107).
+- Default chosen: amber + required reason (owner 18.10 «blokdansa xəbərdarlıq»); show the 423 when a farm runs block mode.
+- Alternative: amber only, no reason.
+- Source: `docs/design/FIELD_WORK_SPEC.md` 12.8.
+
+### Q33 - Field work 15f: re-entry / wash warnings stored as PHI? - OPEN (default applied)
+
+- Why it matters: the prototype saves them into the same PHI flag, so a pruning line gets the «PHI» chip, filter and «Partiya həll edildi» (P:14856, P:15060, P:15124).
+- Default chosen: a separate «Sahəyə çıxış» flag, no chip; PHI chip, filter and resolve only for harvest.
+- Alternative: follow the prototype as is.
+- Source: `docs/design/FIELD_WORK_SPEC.md` 12.8.
+
+### Q34 - Field work 15f: «tövsiyəsiz dərmanlama» gate now? - OPEN (default applied)
+
+- Why it matters: with no agronomy module in the frontend nothing can link a recommendation, so every spray would demand a reason (P:14917).
+- Default chosen: build only the «differs from the recommendation» case now; turn on the no-recommendation case with the agronomy module.
+- Alternative: build both now.
+- Source: `docs/design/FIELD_WORK_SPEC.md` 12.8.
+
+### Q35 - Field work 15f: where does the late-season reason go? - OPEN (default applied)
+
+- Why it matters: the prototype takes it from «Qeyd» (P:4877, P:15044); the backend has a separate `lateReason` (PM:243).
+- Default chosen: keep the prototype UI and text; the note text is also sent as `lateReason` (built in 15f-1).
+- Alternative: a separate reason input.
+- Source: `docs/design/FIELD_WORK_SPEC.md` 12.8.
+
+### Q36 - Field work 15f: re-entry units? - OPEN (default applied)
+
+- Why it matters: prototype hand / machine in days, wash in hours (P:16184-16186); backend one `rei_hours` (PMt:33).
+- Default chosen: follow the prototype (three fields) and ask the backend for them (AN-74).
+- Alternative: one hours field.
+- Source: `docs/design/FIELD_WORK_SPEC.md` 12.8.
+
+### Q37 - Field work 15f: who resolves a PHI harvest? - OPEN (default applied)
+
+- Why it matters: prototype Sahib only, reason ≥ 5, undo without a reason (P:15124, P:15131, P:15130).
+- Default chosen: as the prototype; undo also writes an audit line.
+- Alternative: Sahib and Menecer.
+- Source: `docs/design/FIELD_WORK_SPEC.md` 12.8.
