@@ -12,6 +12,9 @@ import type {
   purchaseSchema,
   stockRowSchema,
   stockSummarySchema,
+  stocktakeDirectionSchema,
+  stocktakePreviewSchema,
+  stocktakeSchema,
 } from './schemas';
 
 export type CatalogMaterial = z.infer<typeof catalogMaterialSchema>;
@@ -26,6 +29,9 @@ export type MaterialBatch = z.infer<typeof materialBatchSchema>;
 export type Disposal = z.infer<typeof disposalSchema>;
 export type Purchase = z.infer<typeof purchaseSchema>;
 export type PurchasePreview = z.infer<typeof purchasePreviewSchema>;
+export type StocktakeDirection = z.infer<typeof stocktakeDirectionSchema>;
+export type StocktakePreview = z.infer<typeof stocktakePreviewSchema>;
+export type Stocktake = z.infer<typeof stocktakeSchema>;
 
 /** Batch filters of `GET /v1/materials/batches`; `state` is the parameter the field-work read already sends (AN-61). */
 export type BatchFilters = {
@@ -62,3 +68,18 @@ export type PriceOverrideRequest = { batchId: string; unitPrice: number }[];
 
 /** Preview body (AN-81): the drawer asks while the form is still incomplete, so every field but the farm is optional. */
 export type PurchasePreviewRequest = Partial<PurchaseRequest> & { farmId: string };
+
+/**
+ * `POST /v1/stocktakes` (PMt:45): one line per material; `systemMilli` is the stock the user saw (409 `STALE_UPDATE`
+ * when it moved), `reason` ≥ 3 characters on a differing line.
+ */
+export type StocktakeRequest = {
+  farmId: string;
+  lines: { materialId: string; countedMilli: number; systemMilli: number; reason?: string }[];
+};
+
+/** Preview body (AN-85, inferred): the counted quantities only; the backend compares them with the live stock. */
+export type StocktakePreviewRequest = {
+  farmId: string;
+  lines: { materialId: string; countedMilli: number }[];
+};

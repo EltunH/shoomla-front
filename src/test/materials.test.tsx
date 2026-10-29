@@ -288,7 +288,7 @@ test('cards, value strip, state cards and banner show the summary as the backend
   ).not.toBeInTheDocument();
   const stockGroup = groupOf('IN_STOCK');
   expect(stockGroup.getByText(t('materials.stock.records', { count: 30 }))).toBeVisible();
-  expect(stockGroup.getByRole('button', { name: /Topaz 100 EC/ })).toBeVisible();
+  expect(stockGroup.getByRole('button', { name: 'Topaz 100 EC' })).toBeVisible();
   expect(stockGroup.queryByRole('button', { name: /Parsinka/ })).not.toBeInTheDocument();
 });
 
@@ -310,9 +310,9 @@ test('material rows show the backend totals and open to batch and disposal lines
   const { user } = renderApp(MODULE_PATHS.materials);
   await findStock();
   const stockGroup = groupOf('IN_STOCK');
-  const topaz = stockGroup.getByRole('button', { name: /Topaz 100 EC/ });
+  const topaz = stockGroup.getByRole('button', { name: 'Topaz 100 EC' });
   // 7,50 L is the stock row's inStockMilli as sent, not a sum of the batches.
-  expect(within(topaz).getByText('7,50 L')).toBeVisible();
+  expect(within(topaz.parentElement!).getByText('7,50 L')).toBeVisible();
   expect(topaz).toHaveAttribute('aria-expanded', 'false');
   await user.click(topaz);
   expect(topaz).toHaveAttribute('aria-expanded', 'true');
@@ -321,7 +321,7 @@ test('material rows show the backend totals and open to batch and disposal lines
   expect(stockGroup.getByText(`${money(4_800)}/L`)).toBeVisible();
   expect(stockGroup.getByText('2,50 L')).toBeVisible();
   expect(stockGroup.getByText('MA-002 · 05.10.2026')).toBeVisible();
-  await user.click(stockGroup.getByRole('button', { name: /Karbamid/ }));
+  await user.click(stockGroup.getByRole('button', { name: 'Karbamid' }));
   expect(stockGroup.getByText('MA-003 · 10.09.2026').nextElementSibling).toHaveTextContent('—');
 
   const unusable = groupOf('UNUSABLE');
@@ -346,7 +346,7 @@ test('search filters the loaded rows on the client and hides the groups it empti
   // A batch document matches its material, which keeps all its lines.
   await user.type(search, 'MA-002');
   const stockGroup = groupOf('IN_STOCK');
-  expect(stockGroup.getByRole('button', { name: /Topaz 100 EC/ })).toBeVisible();
+  expect(stockGroup.getByRole('button', { name: 'Topaz 100 EC' })).toBeVisible();
   expect(stockGroup.queryByRole('button', { name: /Bordo/ })).not.toBeInTheDocument();
   expect(groupHeading('UNUSABLE')).not.toBeInTheDocument();
   // The backend has no count for a search, so the group count is not shown.
@@ -371,7 +371,7 @@ test('Operator sees the stock without any money', async () => {
     'placeholder',
     t('materials.stock.searchNoMoney'),
   );
-  await user.click(screen.getByRole('button', { name: /Topaz 100 EC/ }));
+  await user.click(screen.getByRole('button', { name: 'Topaz 100 EC' }));
   expect(screen.getByText('MA-001 · 02.09.2026')).toBeVisible();
   expect(screen.queryAllByText(/₼/)).toHaveLength(0);
 });
@@ -391,8 +391,8 @@ test('«Bütün bağlar» shows the org totals with the farm on every row and no
   await findStock();
   expect(within(stateCard('IN_STOCK')).getByText(String(org.states.IN_STOCK))).toBeVisible();
   expect(screen.getByText(money(org.valueInStock ?? 0))).toBeVisible();
-  const topaz = groupOf('IN_STOCK').getAllByRole('button', { name: /Topaz 100 EC/ });
-  expect(topaz.map((row) => row.textContent)).toEqual([
+  const topaz = groupOf('IN_STOCK').getAllByRole('button', { name: 'Topaz 100 EC' });
+  expect(topaz.map((row) => row.parentElement?.textContent)).toEqual([
     expect.stringContaining('Quba Bağı'),
     expect.stringContaining('Şamaxı Bağı'),
   ]);
@@ -460,8 +460,8 @@ test('purchase drawer: «Xərc» and the kassa come from the preview, only while
     await screen.findByText(t('materials.purchaseForm.created', { docNo: 'MA-010' })),
   ).toBeVisible();
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-  const topaz = groupOf('IN_STOCK').getByRole('button', { name: /Topaz 100 EC/ });
-  await waitFor(() => expect(within(topaz).getByText('17,50 L')).toBeVisible());
+  const topaz = groupOf('IN_STOCK').getByRole('button', { name: 'Topaz 100 EC' });
+  await waitFor(() => expect(within(topaz.parentElement!).getByText('17,50 L')).toBeVisible());
 });
 
 test('purchase drawer: the backend overdraft answer shows the red box and blocks the save', async () => {
@@ -753,4 +753,150 @@ test('bulk price: no «Toplu qiymət ver» for Operator, Mühasib or «Bütün b
   expect(
     screen.queryByRole('button', { name: t('materials.stock.bulkPriceButton') }),
   ).not.toBeInTheDocument();
+});
+
+const stocktakeTitle = (name: string) => t('materials.stocktake.title', { name });
+
+async function openStocktake(name: string) {
+  apiAs('sahib@shoomla.az');
+  const { user } = renderApp(MODULE_PATHS.materials);
+  await findStock();
+  await user.click(groupOf('IN_STOCK').getByRole('button', { name: stocktakeTitle(name) }));
+  const dialog = within(await screen.findByRole('dialog', { name: stocktakeTitle(name) }));
+  const save = dialog.getByRole('button', { name: t('common.actions.save') });
+  const count = dialog.getByLabelText(new RegExp(`^${t('materials.stocktake.counted')}`));
+  return { user, dialog, save, count };
+}
+
+test('stocktake: a shortage needs a reason, the difference text is the preview, stock drops on save', async () => {
+  let posted: unknown;
+  server.use(
+    http.post(`${env.apiBaseUrl}/v1/stocktakes`, async ({ request }) => {
+      posted = await request.clone().json();
+    }),
+  );
+  const { user, dialog, save, count } = await openStocktake('Bordo qarışığı');
+  expect(dialog.getByText('25 kq')).toBeVisible();
+  expect(dialog.getByText(t('materials.stocktake.enterCount'))).toBeVisible();
+  expect(save).toBeDisabled();
+  await user.type(count, '23');
+  expect(await dialog.findByText(t('materials.stocktake.shortage', { qty: '2 kq' }))).toBeVisible();
+  const reason = dialog.getByLabelText(new RegExp(`^${t('materials.stocktake.reason')}`));
+  expect(save).toBeDisabled();
+  await user.type(reason, 'nə');
+  expect(save).toBeDisabled();
+  await user.type(reason, 'm');
+  expect(save).toBeEnabled();
+  await user.click(save);
+  expect(await screen.findByText(t('materials.stocktake.savedShortage'))).toBeVisible();
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(posted).toEqual({
+    farmId: 'f1',
+    lines: [
+      { materialId: 'mat-f1-bordo', countedMilli: 23_000, systemMilli: 25_000, reason: 'nəm' },
+    ],
+  });
+  const bordo = (await materialsApi.stock('f1')).find((row) => row.materialId === 'mat-f1-bordo');
+  expect(bordo?.inStockMilli).toBe(23_000);
+});
+
+test('stocktake: an equal count asks no reason and writes no adjustment', async () => {
+  const { user, dialog, save, count } = await openStocktake('Bordo qarışığı');
+  await user.type(count, '25');
+  expect(await dialog.findByText(t('materials.stocktake.equal'))).toBeVisible();
+  expect(dialog.queryByLabelText(new RegExp(`^${t('materials.stocktake.reason')}`))).toBeNull();
+  await user.click(save);
+  expect(await screen.findByText(t('materials.stocktake.savedEqual'))).toBeVisible();
+});
+
+test('stocktake: the difference text shows the backend figure, not a frontend subtraction', async () => {
+  server.use(
+    http.post(`${env.apiBaseUrl}/v1/stocktakes/preview`, () =>
+      ok({
+        lines: [
+          {
+            materialId: 'mat-f1-bordo',
+            systemMilli: 25_000,
+            countedMilli: 23_000,
+            differenceMilli: 4_500,
+            direction: 'SURPLUS',
+          },
+        ],
+      }),
+    ),
+  );
+  const { user, dialog, count } = await openStocktake('Bordo qarışığı');
+  await user.type(count, '23');
+  expect(
+    await dialog.findByText(t('materials.stocktake.surplus', { qty: '4,5 kq' })),
+  ).toBeVisible();
+});
+
+test('stocktake: stock that moved meanwhile is refused with 409, «Sistemdə» re-reads and the modal stays', async () => {
+  const { user, dialog, save, count } = await openStocktake('Bordo qarışığı');
+  await user.type(count, '25');
+  await dialog.findByText(t('materials.stocktake.equal'));
+  // Another user buys 1 kq Bordo after the modal read the stock.
+  await materialsApi.createPurchase({
+    farmId: 'f1',
+    materialId: 'mat-f1-bordo',
+    quantityMilli: 1_000,
+    kind: 'EXPENSE',
+    businessDate: todayIso(),
+    retro: true,
+    clientUuid: 'stocktake-409',
+  });
+  await user.click(save);
+  expect(await screen.findByText(t('materials.stocktake.stale'))).toBeVisible();
+  expect(screen.getByRole('dialog')).toBeInTheDocument();
+  expect(await dialog.findByText('26 kq')).toBeVisible();
+});
+
+test('stocktake: «Sayım» only for writers on one farm; «Transfer» shown «tezliklə», not on saplings', async () => {
+  signInAs('sahib@shoomla.az');
+  renderApp(MODULE_PATHS.materials);
+  await findStock();
+  const stockGroup = groupOf('IN_STOCK');
+  expect(stockGroup.getByRole('button', { name: stocktakeTitle('Alma tingi (M9)') })).toBeVisible();
+  const transfers = stockGroup.getAllByRole('button', {
+    name: t('materials.stock.transferButton'),
+  });
+  expect(transfers.length).toBeGreaterThan(0);
+  for (const button of transfers) expect(button).toBeDisabled();
+  const sapling = stockGroup.getByRole('button', { name: 'Alma tingi (M9)' }).parentElement!;
+  expect(
+    within(sapling).queryByRole('button', { name: t('materials.stock.transferButton') }),
+  ).toBeNull();
+  cleanup();
+
+  for (const email of ['operator@shoomla.az', 'muhasib@shoomla.az']) {
+    signInAs(email);
+    renderApp(MODULE_PATHS.materials);
+    await findStock();
+    expect(
+      screen.queryByRole('button', { name: t('materials.stock.stocktakeButton') }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /sayım$/ })).not.toBeInTheDocument();
+    cleanup();
+  }
+  signInAs('sahib@shoomla.az');
+  useFarmScopeStore.setState({ selection: ALL_FARMS });
+  renderApp(MODULE_PATHS.materials);
+  await findStock();
+  expect(screen.queryByRole('button', { name: /sayım$/ })).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole('button', { name: t('materials.stock.transferButton') }),
+  ).not.toBeInTheDocument();
+});
+
+test('stocktake: a failed preview says so in the difference box and keeps the save grey', async () => {
+  server.use(
+    http.post(`${env.apiBaseUrl}/v1/stocktakes/preview`, () =>
+      HttpResponse.json({ error: { code: 'INTERNAL', message: 'boom' } }, { status: 500 }),
+    ),
+  );
+  const { user, dialog, save, count } = await openStocktake('Bordo qarışığı');
+  await user.type(count, '23');
+  expect(await dialog.findByText(t('common.errors.generic'))).toBeVisible();
+  expect(save).toBeDisabled();
 });

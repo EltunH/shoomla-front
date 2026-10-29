@@ -237,7 +237,9 @@ ingest after each.
 - Picker parity (done 2026-10-29, owner correction): every prototype `mkSel` is the shared `SearchSelect` /
   `FormSearchSelect` (purchase drawer, planting drawer, land wizard Meyvə, plan drawer, complete modal).
 - 16f (done 2026-10-29): bulk price modal F3 + `POST /v1/price-overrides` mock, lock flag AN-88 (mocked).
-- Next: 16g stocktake (preview AN-85), then 16h transfer, 16i beh. Iteration 2 = 16f-16i (spec 8.2) plus the V2 machinery mirror behind the Texnika / Aqreqat cards (no slot in the spec); iteration 3 = spec 8.3.
+- 16g (done 2026-10-29): stocktake modal F2 with the mocked preview (AN-85), «Sayım» row button, «Transfer»
+  «tezliklə», 409 re-read.
+- Next: 16h transfer (AN-86), then 16i beh. Iteration 2 = 16f-16i (spec 8.2) plus the V2 machinery mirror behind the Texnika / Aqreqat cards (no slot in the spec); iteration 3 = spec 8.3.
 
 ## Phase W - Frontend wiki as the single entry point (owner 2026-10-28)
 

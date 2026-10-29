@@ -1,6 +1,8 @@
 import {
+  ArrowRightLeft,
   Banknote,
   CircleCheck,
+  ClipboardCheck,
   CircleX,
   FlaskConical,
   Info,
@@ -28,6 +30,7 @@ import {
 import type { MachineClass, MaterialCategory, StockRow, StockSummary } from '../types';
 import { BulkPriceDialog } from './BulkPriceDialog';
 import { StockGroup, type StockLine, type StockMaterialRow } from './StockGroup';
+import { StocktakeDialog } from './StocktakeDialog';
 
 type State = keyof StockSummary['states'];
 type GroupState = Exclude<State, 'IN_FIELD'>;
@@ -132,19 +135,26 @@ type StockViewProps = {
   /** null = «Bütün bağlar»: the org total, view only (owner Q47 b, AN-92). */
   farmId: string | null;
   seesMoney: boolean;
-  /** «Toplu qiymət ver»: writers with one farm picked (`matCanWrite`, P:2920). */
-  canPrice: boolean;
+  /** «Toplu qiymət ver», «Sayım», «Transfer»: writers with one farm picked (`matCanWrite`, P:2920; P:10146). */
+  canWrite: boolean;
 };
+
+/** Row button «Transfer» / «Sayım» (P:2945-2948). */
+const rowButtonClasses =
+  'inline-flex items-center gap-[5px] rounded-lg border border-border bg-surface px-[10px] py-[5px] text-badge font-semibold hover:bg-canvas disabled:hover:bg-surface';
 
 /**
  * Tab «Anbar» (MATERIALS_SPEC 2.2-2.9, sub-phase 16c): category cards, value strip, state cards, unpriced banner,
  * search and the Anbarda / Yararsız groups. Every count, total and value is a backend figure; the page formats, joins
  * lines to their material by id and filters what is shown.
  */
-export function StockView({ farmId, seesMoney, canPrice }: StockViewProps) {
+export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
   const { t } = useTranslation();
   const { farms } = useCurrentUser();
   const [isPricing, setIsPricing] = useState(false);
+  // The counted material: the modal reads its row from the latest stock answer, so a 409 re-read reaches it; the row
+  // as clicked keeps the modal open should a re-read not list the material any more.
+  const [counting, setCounting] = useState<StockRow | null>(null);
   const summary = useStockSummaryQuery(farmId);
   const stock = useStockQuery(farmId);
   const batches = useBatchesQuery(farmId, { state: 'IN_STOCK' });
@@ -202,6 +212,38 @@ export function StockView({ farmId, seesMoney, canPrice }: StockViewProps) {
         qty: formatQuantity(item.quantityMilli, item.unit),
       }));
 
+  const rowActions = (row: StockRow) => (
+    <>
+      {/* Transfer (16h, AN-86): with more than one farm, stock left and not saplings (P:10147). */}
+      {farms.length > 1 && row.category !== 'SEEDLING' && (
+        <ComingSoon>
+          <button
+            type="button"
+            disabled
+            title={t('materials.stock.transferTip')}
+            className={cn(rowButtonClasses, 'text-info')}
+          >
+            <ArrowRightLeft aria-hidden className="size-[13px]" />
+            {t('materials.stock.transferButton')}
+          </button>
+        </ComingSoon>
+      )}
+      <button
+        type="button"
+        title={t('materials.stock.stocktakeTip')}
+        aria-label={t('materials.stocktake.title', { name: row.materialName })}
+        onClick={() => setCounting(row)}
+        className={cn(rowButtonClasses, 'text-brand-700')}
+      >
+        <ClipboardCheck aria-hidden className="size-[13px]" />
+        {t('materials.stock.stocktakeButton')}
+      </button>
+    </>
+  );
+  const countedRow = counting
+    ? (stock.data.find((row) => row.materialId === counting.materialId) ?? counting)
+    : null;
+
   // Search is the prototype's client filter (P:10127): the stock read has no text parameter (PMt:42, AN-80). A
   // material stays with all its lines when its name, farm or any line matches.
   const query = searchKey(search.trim());
@@ -225,6 +267,7 @@ export function StockView({ farmId, seesMoney, canPrice }: StockViewProps) {
           row.unit,
         ),
         lines: state === 'IN_STOCK' ? batchLines(row) : disposalLines(row),
+        actions: state === 'IN_STOCK' && canWrite ? rowActions(row) : undefined,
       }))
       .filter(matches);
     return { state, rows };
@@ -378,7 +421,7 @@ export function StockView({ farmId, seesMoney, canPrice }: StockViewProps) {
           <span className="min-w-[200px] flex-1 text-compact font-semibold text-warning-strong">
             {t('materials.stock.unpricedBanner', { count: unpricedCount })}
           </span>
-          {canPrice && farmId && (
+          {canWrite && farmId && (
             <button
               type="button"
               onClick={() => setIsPricing(true)}
@@ -388,6 +431,9 @@ export function StockView({ farmId, seesMoney, canPrice }: StockViewProps) {
             </button>
           )}
         </div>
+      )}
+      {countedRow && farmId && (
+        <StocktakeDialog farmId={farmId} material={countedRow} onClose={() => setCounting(null)} />
       )}
       {isPricing && farmId && (
         <BulkPriceDialog

@@ -8,12 +8,16 @@ import {
   purchaseSchema,
   stockRowSchema,
   stockSummarySchema,
+  stocktakePreviewSchema,
+  stocktakeSchema,
 } from '../schemas';
 import type {
   BatchFilters,
   CreatePurchaseRequest,
   PriceOverrideRequest,
   PurchasePreviewRequest,
+  StocktakePreviewRequest,
+  StocktakeRequest,
 } from '../types';
 
 /** Farm of the request; null = «Bütün bağlar»: no `farmId`, the org total of the user's farms (AN-92). */
@@ -66,4 +70,14 @@ export const materialsApi = {
   /** Late prices: no money moves, only maya (PMt:43). */
   overridePrices: (body: PriceOverrideRequest) =>
     apiRequest('/price-overrides', priceOverrideResultSchema, { method: 'POST', body }),
+  /** Difference per counted line (AN-85, inferred path). */
+  previewStocktake: (body: StocktakePreviewRequest, signal?: AbortSignal) =>
+    apiRequest('/stocktakes/preview', stocktakePreviewSchema, {
+      method: 'POST',
+      body,
+      ...signalOption(signal),
+    }),
+  /** A count moves stock only, no money (PMt:45). */
+  createStocktake: (body: StocktakeRequest) =>
+    apiRequest('/stocktakes', stocktakeSchema, { method: 'POST', body }),
 };

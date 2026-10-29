@@ -1,4 +1,5 @@
 import type { Parcel, ParcelHistoryEntry } from '@/features/land';
+import type { Stocktake } from '@/features/materials';
 import type { Party } from '@/features/registry';
 import { seedParcels, seedParties, seedTenures, STAMP, type ParcelSeed } from './fixtures';
 import { parcelFigures } from './land';
@@ -39,6 +40,8 @@ export const db = {
   cashBalances: seedCashBalances(),
   /** Last `MA-` number issued (the seed uses MA-001..009). */
   purchaseSequence: 9,
+  /** Stocktakes written in this session; the seed's own stocktake is already in the batch figures (bt-2). */
+  stocktakes: [] as Stocktake[],
   /** Task type id -> last piece rate and unit used in a plan (the backend remembers it, AN-53). */
   taskPieceRates: new Map<string, { rate: number; unit: 'WORK' | 'TREE' }>(),
   /** Last `Sİ-` number issued (the seed uses Sİ-001..018). */
@@ -70,6 +73,7 @@ export function resetMockDb() {
   db.disposals = seedDisposals();
   db.cashBalances = seedCashBalances();
   db.purchaseSequence = 9;
+  db.stocktakes = [];
   db.taskPieceRates.clear();
   db.docSequence = 18;
   db.fuelIssues = seedFuelIssues();

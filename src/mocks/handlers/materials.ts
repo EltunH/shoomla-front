@@ -1,12 +1,23 @@
 import { http } from 'msw';
 import { z } from 'zod';
 import type { Role } from '@/features/auth';
-import type { Purchase } from '@/features/materials';
+import type { Purchase, Stocktake } from '@/features/materials';
 import { todayIso } from '@/features/plantings';
 import { env } from '@/shared/config/env';
 import { db } from '../db';
 import { EMPLOYEES } from '../fieldWork';
-import { lineValue, MATERIALS, materialOf, stockRows, stockSummary, toBatch } from '../materials';
+import {
+  applyStocktake,
+  lineValue,
+  liveStockMilli,
+  MATERIALS,
+  materialOf,
+  stockRows,
+  stockSummary,
+  stocktakeFigures,
+  toBatch,
+  type BatchRow,
+} from '../materials';
 import { apiError, ok, page } from '../respond';
 import { FARMS } from '../fixtures';
 import { guard, seesMoney, userFromRequest } from '../session';
@@ -42,6 +53,14 @@ const priceOverrideBody = z
 const createBody = purchaseBody.extend({ clientUuid: z.string() });
 /** The drawer asks while the form is incomplete. */
 const previewBody = purchaseBody.partial().extend({ farmId: z.string() });
+const stocktakeLine = z.object({ materialId: z.string(), countedMilli: z.number().int().min(0) });
+const stocktakePreviewBody = z.object({ farmId: z.string(), lines: z.array(stocktakeLine).min(1) });
+const stocktakeBody = z.object({
+  farmId: z.string(),
+  lines: z
+    .array(stocktakeLine.extend({ systemMilli: z.number().int(), reason: z.string().optional() }))
+    .min(1),
+});
 
 const params = (request: Request) => new URL(request.url).searchParams;
 
@@ -73,6 +92,12 @@ const fieldError = (field: string, rule?: string) =>
 const isCashOut = (body: Partial<PurchaseBody>) =>
   !body.retro && (body.payMethod === 'CASH' || body.payMethod === 'BANK_TRANSFER');
 
+/** Every line names a catalogue material of the farm (422 `3.10.5-fk`). */
+const foreignMaterial = (farmId: string, lines: { materialId: string }[]) =>
+  lines.some((line) => materialOf(line.materialId)?.farmId !== farmId)
+    ? fieldError('materialId', '3.10.5-fk')
+    : null;
+
 /** PMt:40, PMt:60, S7:68 checks in the backend's order; null = the purchase may be written. */
 function purchaseViolation(body: PurchaseBody) {
   const isEmployee = (id: string) =>
@@ -81,9 +106,8 @@ function purchaseViolation(body: PurchaseBody) {
   if (body.businessDate > todayIso()) {
     return fieldError('businessDate', '3.0.9-3');
   }
-  if (materialOf(body.materialId)?.farmId !== body.farmId) {
-    return fieldError('materialId', '3.10.5-fk');
-  }
+  const foreign = foreignMaterial(body.farmId, [body]);
+  if (foreign) return foreign;
   if (body.unitPrice !== undefined && body.unitPrice <= 0) {
     return fieldError('unitPrice');
   }
@@ -124,6 +148,27 @@ function purchaseViolation(body: PurchaseBody) {
     return fieldError('partyId', '3.10.5-fk');
   }
   return null;
+}
+
+/** A surplus with no live batch left lands as a new unpriced batch (PMt:45); `SAY-` is a mock document number. */
+function stocktakeBatch(stocktakeId: string, materialId: string, quantityMilli: number): BatchRow {
+  const material = materialOf(materialId);
+  return {
+    id: `bt-${stocktakeId}-${materialId}`,
+    farmId: material?.farmId ?? '',
+    materialId,
+    materialName: material?.name ?? '',
+    unit: material?.unit ?? '',
+    receivedOn: todayIso(),
+    inStockMilli: quantityMilli,
+    effectivePrice: null,
+    unpriced: true,
+    isSeedling: material?.isSeedling ?? false,
+    docNo: `SAY-${stocktakeId}`,
+    unitPrice: null,
+    source: 'STOCKTAKE',
+    unusableMilli: 0,
+  };
 }
 
 export const materialsHandlers = [
@@ -367,5 +412,70 @@ export const materialsHandlers = [
     if (isCashOut(data) && amount !== null) db.cashBalances.set(data.farmId, balance - amount);
     db.createdByClient.set(data.clientUuid, purchase.id);
     return ok(purchase, 201);
+  }),
+
+  // NOT IN BACKEND YET (AN-85): the stocktake modal's difference text; figures against the live stock.
+  http.post(`${v1}/stocktakes/preview`, async ({ request }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const body = stocktakePreviewBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const foreign = foreignMaterial(body.data.farmId, body.data.lines);
+    if (foreign) return foreign;
+    return ok({
+      lines: body.data.lines.map((line) =>
+        stocktakeFigures(line.materialId, line.countedMilli, db.stockBatches),
+      ),
+    });
+  }),
+
+  // PMt:45: single step, many lines, dated today by the server (R52-D15). A line whose `systemMilli` is not the live
+  // stock is refused with 409 (the stock moved since the read); a differing line needs a reason of ≥ 3 characters.
+  // The mock keeps no lock ledger (R-52, 423).
+  http.post(`${v1}/stocktakes`, async ({ request }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const body = stocktakeBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const { farmId, lines } = body.data;
+    const foreign = foreignMaterial(farmId, lines);
+    if (foreign) return foreign;
+    // One line per material (inferred, like the one override per batch of PMt:43).
+    if (new Set(lines.map((line) => line.materialId)).size !== lines.length) {
+      return fieldError('materialId');
+    }
+    const stale = lines.find(
+      (line) => line.systemMilli !== liveStockMilli(line.materialId, db.stockBatches),
+    );
+    if (stale) {
+      return apiError(409, 'STALE_UPDATE', 'Stock changed since it was read', {
+        details: {
+          materialId: stale.materialId,
+          systemMilli: liveStockMilli(stale.materialId, db.stockBatches),
+        },
+      });
+    }
+    const figures = lines.map((line) => ({
+      ...stocktakeFigures(line.materialId, line.countedMilli, db.stockBatches),
+      reason: line.reason?.trim() || null,
+    }));
+    if (figures.some((line) => line.direction !== 'EQUAL' && (line.reason?.length ?? 0) < 3)) {
+      return fieldError('reason');
+    }
+    const id = `st-${String(db.stocktakes.length + 1)}`;
+    for (const line of lines) {
+      db.stockBatches = applyStocktake(line, db.stockBatches, (materialId, quantityMilli) =>
+        stocktakeBatch(id, materialId, quantityMilli),
+      );
+    }
+    const stocktake: Stocktake = {
+      id,
+      farmId,
+      businessDate: todayIso(),
+      lines: figures,
+      createdAt: new Date().toISOString(),
+    };
+    db.stocktakes = [...db.stocktakes, stocktake];
+    return ok(stocktake, 201);
   }),
 ];

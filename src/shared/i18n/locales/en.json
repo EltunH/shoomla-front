@@ -1288,7 +1288,11 @@
       "line": "{{name}} · {{date}}",
       "perUnit": "{{price}}/{{unit}}",
       "footNote": "Material not marked as unusable still shows as available — the stock check will not match. Looking at the stock, the section level is enough; a specific row shows its full material list.",
-      "bulkPriceButton": "Set bulk prices"
+      "bulkPriceButton": "Set bulk prices",
+      "stocktakeButton": "Count",
+      "stocktakeTip": "Count — compare the physical stock with the system",
+      "transferButton": "Transfer",
+      "transferTip": "Transfer between stores — move the stock to another orchard’s store"
     },
     "purchaseForm": {
       "title": "New stock item",
@@ -1353,6 +1357,26 @@
       "saved": "Prices given to {{count}} records",
       "lockedError": "The period is closed — {{list}} were used in a closed period; a price would change that period's cost. Unlock it, enter the price, then close it again. Nothing was saved.",
       "lockedNow": "The period is closed — one of the batches was used in a closed period; nothing was saved. The list was refreshed."
+    },
+    "stocktake": {
+      "title": "{{name}} — count",
+      "subtitle": "{{state}} — compare the physical stock with the system",
+      "system": "In system",
+      "counted": "Physical count",
+      "countedPlaceholder": "how many are in store?",
+      "enterCount": "Enter the physical count",
+      "equal": "Matches — no adjustment",
+      "shortage": "Short by {{qty}} — will be taken out of stock",
+      "surplus": "Over by {{qty}} — will be added to stock",
+      "reason": "Reason for the difference",
+      "reasonPlaceholder": "e.g. broken/spoiled, lost in the rain, miscounted before",
+      "note": "A count does not touch money — the material was already booked at purchase; this only corrects the physical stock. The difference and reason go to the Audit log; a SHORTAGE also shows in Finance → Losses (valued at the batch price).",
+      "cancel": "Cancel",
+      "savedEqual": "Count matches — no adjustment",
+      "savedShortage": "Shortage written — stock reduced, added to the Losses log",
+      "savedSurplus": "Surplus written — stock increased",
+      "stale": "The stock changed meanwhile — «In system» was refreshed; check the count and save again.",
+      "reasonShort": "Write the reason for the difference — at least 3 letters."
     }
   }
 }

@@ -1288,7 +1288,11 @@
       "line": "{{name}} · {{date}}",
       "perUnit": "{{price}}/{{unit}}",
       "footNote": "Yararsız kimi işarələnməyən material sistemdə mövcud görünür — anbar yoxlamasında uyğunsuzluq yaranar. Anbara baxılarkən kvartal səviyyəsi yetərlidir; konkret cərgədə onun tam material siyahısı görünür.",
-      "bulkPriceButton": "Toplu qiymət ver"
+      "bulkPriceButton": "Toplu qiymət ver",
+      "stocktakeButton": "Sayım",
+      "stocktakeTip": "Sayım — fiziki qalığı sistemlə tutuşdur",
+      "transferButton": "Transfer",
+      "transferTip": "Anbarlararası transfer — qalığı başqa bağın anbarına daşı"
     },
     "purchaseForm": {
       "title": "Yeni anbar elementi",
@@ -1353,6 +1357,26 @@
       "saved": "{{count}} qeydə qiymət verildi",
       "lockedError": "Dövr bağlıdır — {{list}} bağlı dövrdə sərf olunub; qiymət o dövrün mayasını dəyişərdi. Əvvəl kilidi açın, qiyməti yazın, sonra yenidən bağlayın. Heç nə yazılmadı.",
       "lockedNow": "Dövr bağlıdır — partiyalardan biri bağlı dövrdə sərf olunub; heç nə yazılmadı. Siyahı yeniləndi."
+    },
+    "stocktake": {
+      "title": "{{name}} — sayım",
+      "subtitle": "{{state}} — fiziki qalığı sistemlə tutuşdurun",
+      "system": "Sistemdə",
+      "counted": "Fiziki sayım",
+      "countedPlaceholder": "anbarda neçə var?",
+      "enterCount": "Fiziki sayı daxil edin",
+      "equal": "Uyğundur — düzəliş yoxdur",
+      "shortage": "Əskik {{qty}} — anbardan silinəcək",
+      "surplus": "Artıq {{qty}} — anbara əlavə olunacaq",
+      "reason": "Fərqin səbəbi",
+      "reasonPlaceholder": "məs. sınıq/korlanma, yağışda itdi, əvvəl səhv sayılıb",
+      "note": "Sayım pula toxunmur — material alışda onsuz da yazılıb; bu yalnız fiziki qalığı düzəldir. Fərq və səbəb Audit jurnalına düşür; ƏSKİK həm də Maliyyə → Ziyan jurnalında görünür (dəyəri partiya qiymətindən).",
+      "cancel": "İmtina",
+      "savedEqual": "Sayım uyğundur — düzəliş yoxdur",
+      "savedShortage": "Əskik yazıldı — anbar azaldı, Ziyan jurnalına düşdü",
+      "savedSurplus": "Artıq yazıldı — anbar artırıldı",
+      "stale": "Anbar qalığı bu arada dəyişib — «Sistemdə» yeniləndi; sayımı yoxlayıb yenidən yadda saxlayın.",
+      "reasonShort": "Fərqin səbəbini yazın — ən azı 3 hərf."
     }
   }
 }

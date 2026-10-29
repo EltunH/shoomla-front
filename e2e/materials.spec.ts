@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// Materials & Stock on the mock backend: a cash purchase through the drawer lands in «Anbarda»; Operator reads only.
+// Materials & Stock on the mock backend: a cash purchase through the drawer lands in «Anbarda»; a stocktake shortage
+// lowers the row; Operator reads only.
 async function signIn(page: Page, email: string) {
   await page.goto('/materials');
   await page.getByLabel('E-poçt').fill(email);
@@ -11,7 +12,11 @@ async function signIn(page: Page, email: string) {
 
 test('owner buys 10 L Topaz and sees it in Anbarda', async ({ page }) => {
   await signIn(page, 'sahib@shoomla.az');
-  const topazRow = page.getByRole('button', { name: /Topaz 100 EC/ }).first();
+  // The row around the name button holds the total (the row buttons «Sayım» / «Transfer» sit beside the name).
+  const topazRow = page
+    .getByRole('button', { name: 'Topaz 100 EC', exact: true })
+    .first()
+    .locator('..');
   await expect(topazRow).toContainText('7,50 L');
 
   await page.getByRole('button', { name: 'Alış' }).click();
@@ -38,5 +43,22 @@ test('operator reads the warehouse without «Alış»', async ({ page }) => {
   await signIn(page, 'operator@shoomla.az');
   await expect(page.getByText('Anbar dəyəri:')).toBeHidden();
   await expect(page.getByRole('button', { name: 'Alış' })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: /Topaz 100 EC/ }).first()).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Topaz 100 EC', exact: true }).first(),
+  ).toBeVisible();
+});
+
+test('owner counts Bordo short by 2 kq and the row drops to 23', async ({ page }) => {
+  await signIn(page, 'sahib@shoomla.az');
+  const bordoRow = page.getByRole('button', { name: 'Bordo qarışığı', exact: true }).locator('..');
+  await expect(bordoRow).toContainText('25 kq');
+  await page.getByRole('button', { name: 'Bordo qarışığı — sayım' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Bordo qarışığı — sayım' });
+  await dialog.getByLabel(/^Fiziki sayım/).fill('23');
+  await expect(dialog.getByText('Əskik 2 kq — anbardan silinəcək')).toBeVisible();
+  await dialog.getByLabel(/^Fərqin səbəbi/).fill('nəm çəkib korlanıb');
+  await dialog.getByRole('button', { name: 'Yadda saxla' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText('Əskik yazıldı — anbar azaldı, Ziyan jurnalına düşdü')).toBeVisible();
+  await expect(bordoRow).toContainText('23 kq');
 });

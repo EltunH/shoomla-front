@@ -188,6 +188,34 @@ export const purchasePreviewSchema = z.object({
     .nullable(),
 });
 
+/** How a counted quantity compares with the system stock (AN-85, inferred). */
+export const stocktakeDirectionSchema = z.enum(['EQUAL', 'SHORTAGE', 'SURPLUS']);
+
+const stocktakeFigureSchema = z.object({
+  materialId: z.string(),
+  /** Live `IN_STOCK` quantity the line was checked against. */
+  systemMilli: z.number().int(),
+  countedMilli: z.number().int(),
+  /** Size of the difference, ≥ 0; its sign is `direction`. */
+  differenceMilli: z.number().int(),
+  direction: stocktakeDirectionSchema,
+});
+
+/**
+ * `POST /v1/stocktakes/preview`: the difference text of the stocktake modal (C9). NOT IN BACKEND YET
+ * (docs/API_NEEDS.md AN-85), names (inferred).
+ */
+export const stocktakePreviewSchema = z.object({ lines: z.array(stocktakeFigureSchema) });
+
+/** `POST /v1/stocktakes` answer (PMt:45, single step; the server stamps today). Names (inferred, AN-80). */
+export const stocktakeSchema = z.object({
+  id: z.string(),
+  farmId: z.string(),
+  businessDate: z.string(),
+  lines: z.array(stocktakeFigureSchema.extend({ reason: z.string().nullable() })),
+  createdAt: z.string(),
+});
+
 /** A typed decimal still above zero at the API scale: «0,0004» L is 0 milli and would go out as 0. */
 export const isQuantity = (value: string) => isDecimal(value) && toScaled(value, MILLI) > 0;
 export const isPrice = (value: string) => isDecimal(value) && toScaled(value, QEPIK_PER_MANAT) > 0;

@@ -15,4 +15,8 @@ export type {
   PurchaseRequest,
   StockRow,
   StockSummary,
+  Stocktake,
+  StocktakeDirection,
+  StocktakePreview,
+  StocktakeRequest,
 } from './types';
