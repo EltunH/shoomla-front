@@ -192,6 +192,27 @@ Proposed 2026-10-29 (repo `docs/design/FIELD_WORK_SPEC.md` 12.5); all open.
 
 Source: repo `docs/API_NEEDS.md` rows AN-71..AN-77.
 
+## Materials 16a (AN-78..AN-91)
+
+| ID | Need | Spec ref |
+| --- | --- | --- |
+| AN-78 | Stock summary per farm: counts per state and per category, in-stock value per category and total, priced / unpriced batch counts, machinery count + Σ purchase price per kind | C1-C4, C12, C13 |
+| AN-79 | Material `category` (`INVENTORY · AGROCHEMICAL · SEEDLING`) on catalogue and stock rows (Task 15b), or confirm the mapping from `isPreparation` / `seedlingProductId` | D-23, Q48 |
+| AN-80 | Read shapes: stock row joins (`materialName`, `unit`, `category`), text `q` and `state` filters; batch row `docNo`, `unitPrice`, `source`, `unusableMilli`; purchase create / list response; disposal row fields | 2.7, 2.8, 4.2 |
+| AN-81 | Purchase preview `POST /v1/purchases/preview`: `amount`, farm kassa balance, `overdraft` (incl. the lowest balance after a past date) | C6, C7, D-18 |
+| AN-82 | Purchase list filter by `kind` and `retro` for the finance Məsrəf / Sərmayə lists (they show purchases as rows) | D-16 |
+| AN-83 | Beh on a CREDIT purchase: `advance{amount, paidById}` → auto `ÖD` cash out; 422 when ≥ amount, 409 `OVERDRAFT`; preview fields | C8, D-17 |
+| AN-84 | Purchase straight to UNUSABLE (purchase + disposal in one transaction), or confirm the option is dropped | D-4, Q41 |
+| AN-85 | Stocktake preview: per line `differenceMilli`, direction, shortage FIFO value; 409 `STALE_UPDATE` `details` with the live `systemMilli` | C9, F2 |
+| AN-86 | Transfer R-34 `POST/GET /v1/stock-transfers` (`TR-`) + preview (FIFO split per batch with `docNo`, price, value; unpriced qty; debt amount); persons per farm | C10, D-14 |
+| AN-87 | Field state read: derived tree rows per planting (name, variety, live count, parcel / section label), structure materials, orphan flag; return-to-stock and loss-from-field writes | C14, D-5, F5 |
+| AN-88 | Unpriced batch `lockedBy{docNo, date}` when spent in a locked period; 423 `R-52` `details.batchIds` | C11, D-13 |
+| AN-89 | Stock CSV export `GET /v1/exports?type=anbar` (money columns dropped for roles without finance read, R-63) | D-29 |
+| AN-90 | Tara (N1, R-54): types per farm, `TA-` receipts (8 kinds), balances per place × type, FIFO ageing, `cfgTaraDays`, transfer, count | C15, D-28 |
+| AN-91 | Person options for purchase / transfer forms: active employees of the farm with a cash-out permission flag (R-53) for the payer | D-21 |
+
+Source: repo `docs/API_NEEDS.md` rows AN-78..AN-91, `docs/design/MATERIALS_SPEC.md` 9.
+
 ## Summary: what the app does today
 
 | Treatment | IDs |

@@ -10,9 +10,9 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
-Next session: read [[Start Here]] first (reading order, rules), then continue from this section. Phase 15 (field work iteration 2) is complete (15g, repo 5518e51). Next step: the owner picks the next module (see
-[[Product Map]]); write its spec first, as for field work. Details: [[Field Work]] «Next»; latest entry in [[log]];
-repo `progress.md` «RESUME HERE» holds the same pointer plus working rules. Open: Q20, Q21, Q23, Q25-Q38; AN-49..AN-77.
+Next session: read [[Start Here]] first (reading order, rules), then continue from this section. Phase 16 Materials & Stock: 16a spec done (repo fa7e866). Next step: **16b** feature skeleton + MSW mocks
+(plan in `task_plan.md` Phase 16). Details: [[Materials and Stock]] «Next»; latest entry in [[log]];
+repo `progress.md` «RESUME HERE» holds the same pointer plus working rules. Open: Q20, Q21, Q23, Q25-Q49; AN-49..AN-91.
 
 ## Start here
 - [[Start Here]] - what Shoomla and this frontend are, reading order, end-of-phase routine, outside sources.
@@ -40,7 +40,8 @@ repo `progress.md` «RESUME HERE» holds the same pointer plus working rules. Op
 - [[Registry]] - customers, suppliers, landowners: list, detail, form, delete (template module).
 - [[Orchards and Land]] - kvartal list, detail, row groups, wizard, tenure, archive.
 - [[Plantings and Seasons]] - plantings, losses, replant / fill, seasons close / reopen with maya.
-- [[Field Work]] - journal, plan, complete (materials, dose, piece pay, full size), cancel, detail, attendance; next 15e.
+- [[Field Work]] - journal, plan, complete (materials, dose, piece pay, full size, machinery, water, gates), cancel, detail, attendance; done.
+- [[Materials and Stock]] - stock states, batches, purchase, stocktake, price, transfer, tara; spec done, 16b next.
 
 ## Components
 - [[Shared UI Catalog]] - every export of shared/ui, lib, hooks, i18n, api, config.

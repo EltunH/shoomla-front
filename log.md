@@ -191,3 +191,10 @@ Back to [[index]].
   refetch, piece wage persons until a current preview, detail piece label, bad hidden day rate), 1 kept (OVER_SOLUTION
   water text for one fetch). Verify: 113 tests, i18n 1021 keys, build. Repo 5518e51. Next: owner picks the next
   module. Pages: [[Field Work]], [[Module Status]], [[index]].
+
+## [2026-10-29] spec | Materials 16a - spec, AN-78..AN-91, Q39-Q49
+- Owner «davam edək» on the recommendation: Materials & Stock next (MVP-1, feeds Finance). Spec
+  `docs/design/MATERIALS_SPEC.md` (594 lines, cites spot-checked against prototype and OWNER-YOXLAMA A17), split
+  16b-16i plus iteration 3; AN-78..AN-91; Q39-Q49 with defaults proposed. FIELD_WORK_SPEC framing: R-52 and W5 now on
+  `main`. Repo fa7e866. Next: 16b. Pages: [[Materials and Stock]], [[API Needs]], [[Open Questions]],
+  [[Module Status]], [[Product Map]], [[index]].

@@ -186,7 +186,7 @@ Stock.md`; REPO `task_plan.md` Phase 14; REPO `MORNING_QUESTIONS.md` Q23.
 
 ## 5. Choosing the next module
 
-- Field work iteration 2 (phase 15, 15a-15g) is complete (2026-10-29). Next: the owner picks the next module.
+- Field work iteration 2 (phase 15, 15a-15g) is complete (2026-10-29). Next: Materials & Stock (phase 16, owner 2026-10-29), spec `docs/design/MATERIALS_SPEC.md`.
 - 15e and 15f reached into unbuilt modules (Machinery, Irrigation, Agronomy, Materials catalogue). Build only the
   field-work side against backend contracts or MSW mocks, and list missing backend parts in `docs/API_NEEDS.md`
   (owner rule: prototype features, backend figures).
