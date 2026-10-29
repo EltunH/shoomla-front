@@ -215,7 +215,7 @@ sub-phase, each with green `npm run verify`, `/code-review` high on multi-file c
   - 15f-3 (done 2026-10-29): re-entry / wash gate with its own flag + detail line, plan drawer banner (AN-74).
   - 15f-4 (done 2026-10-29): agronomy «differs from the recommendation» gate + detail line (AN-75); Q38.
 - 15g (done 2026-10-29): docs (spec 8.2 status, two stale VISUAL_DIFF rows; API_NEEDS AN-49..AN-77 complete), final
-  cross-cut review of the phase range (`reviewer-high`): 6 findings, 4 fixed, 2 kept. Repo 5518e51.
+  cross-cut review of the phase range (`reviewer-high`): 6 findings, 5 fixed, 1 kept. Repo 5518e51.
 
 ## Phase W - Frontend wiki as the single entry point (owner 2026-10-28)
 
