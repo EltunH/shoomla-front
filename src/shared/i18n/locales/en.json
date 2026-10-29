@@ -1451,6 +1451,76 @@
       "none": "Period lock",
       "date": "Lock: {{date}}",
       "perFarm": "Lock: per orchard"
+    },
+    "expenses": {
+      "total": "Total expenses",
+      "totalSub": "{{period}} · labour, chemicals, fertiliser, fuel, water",
+      "yearPeriod": "{{year}}",
+      "allYearsPeriod": "all years",
+      "year": "Year",
+      "allYears": "All years",
+      "searchLabel": "Search expenses",
+      "search": "search: party, doc №, description, amount…",
+      "statusLabel": "Status",
+      "statusAll": "Status — all",
+      "categoryLabel": "Category",
+      "categoryAll": "Category — all",
+      "from": "From date",
+      "to": "To date",
+      "results": "{{count}} results",
+      "openGroup": "To pay — records with debt left ({{count}})",
+      "allGroup": "All expenses",
+      "columns": {
+        "party": "Party / Doc",
+        "date": "Date",
+        "category": "Category",
+        "description": "Description",
+        "status": "Status",
+        "amount": "Amount",
+        "actions": "Actions"
+      },
+      "settled": "settled by a payment",
+      "partialNote": "record total {{amount}}, partly paid — the REST is shown",
+      "pay": "Pay",
+      "view": "{{docNo}} — details",
+      "void": "{{docNo}} — void",
+      "more": "Show {{count}} more ({{left}} left)",
+      "noMatch": "No records match the selection."
+    },
+    "status": {
+      "owed": "to pay",
+      "partial": "partial",
+      "paid": "paid",
+      "confirmed": "confirmed",
+      "void": "void",
+      "retro": "old record"
+    },
+    "salary": {
+      "title": "Monthly salaries",
+      "banner": "{{count}} salaried staff · {{month}}: {{done}} calculated, {{left}} left",
+      "noStaff": "No salaried staff yet — create them with «Add staff»; records are kept in Registry → Staff.",
+      "calculate": "Calculate salaries",
+      "addStaff": "Add staff"
+    },
+    "payables": {
+      "title": "Payables",
+      "sub": "Unpaid debts (live balance per party, {{scope}}) — total",
+      "allFarms": "all orchards",
+      "thisFarm": "this orchard",
+      "more": "+{{count}} parties · {{amount}} — see all",
+      "amountRecords": "{{amount}} · {{count}} records",
+      "late": "{{count}} days late",
+      "allTitle": "Payables — full list",
+      "allSub": "Unpaid debts (live balance per party) — total {{amount}}",
+      "search": "Search by party name...",
+      "noMatch": "No debt matches the search",
+      "types": {
+        "SUPPLIER": "Supplier",
+        "LANDOWNER": "Landowner",
+        "CUSTOMER": "Customer",
+        "WAGE": "Worker / crew",
+        "EMPLOYEE": "Worker / crew"
+      }
     }
   }
 }

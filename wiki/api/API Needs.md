@@ -253,4 +253,4 @@ Open owner questions linked to these needs: [[Open Questions]]. Back to [[index]
 | AN-112 | «İlkin sərmayə» initial capital per farm (Sahib edits; no cash, no maya): read + write | P:10807-10815 |
 | AN-113 | Date correction of a finance record, or confirm void + new is the only path | P:3368-3378 |
 
-AN-62 and AN-77: the merges they asked for are done (FINANCE_BACKEND 1.1). Source: repo `docs/API_NEEDS.md`, `docs/design/FINANCE_SPEC.md` 9.
+AN-93..AN-96 mocked since 17c (event payment state and filters, tab summary, payables). AN-62 and AN-77: the merges they asked for are done (FINANCE_BACKEND 1.1). Source: repo `docs/API_NEEDS.md`, `docs/design/FINANCE_SPEC.md` 9.

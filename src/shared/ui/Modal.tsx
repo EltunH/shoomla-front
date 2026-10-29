@@ -14,6 +14,8 @@ const WIDTHS = {
   narrow: 'max-w-[430px]',
   detail: 'max-w-[460px]',
   large: 'max-w-[520px]',
+  // Full lists, e.g. finance «Veriləcəklər — tam siyahı» (P:1747).
+  listWide: 'max-w-[640px]',
   wide: 'max-w-[420px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]',
 } as const;
 

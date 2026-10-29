@@ -495,7 +495,9 @@ Ids are stable; code comments cite Q1 and Q3.
 - Alternative: backend designs tara first, then the frontend builds it.
 - Source: `docs/design/MATERIALS_SPEC.md` 11.
 
-### Q50 - Finance: Ziyan tab now or later? - OPEN
+### Q50 - Finance: Ziyan tab now or later? - ANSWERED
+
+- Owner answer (owner 2026-10-29): answered (a).
 
 - Why it matters: the prototype has a full Ziyan journal (P:1940-2012, modals P:6627-6730); the backend has none, and
   the backend vault records that the owner will provide the Ziyan journal later (OWNER-QERARLAR-2.md:144).

@@ -32,7 +32,7 @@ export function FinanceTabBar({ tab, onSelect, farmIds }: FinanceTabBarProps) {
   const shown = [...MAIN_TABS, ...(isMoreOpen ? MORE_TABS : MORE_TABS.filter((id) => id === tab))];
 
   return (
-    <div className="sticky top-[60px] z-25 -mx-1 mb-[14px] bg-canvas px-1 shadow-[0_8px_8px_-8px_rgb(15_23_42/0.08)]">
+    <div className="sticky top-[60px] z-25 -mx-1 bg-canvas px-1 shadow-[0_8px_8px_-8px_rgb(15_23_42/0.08)]">
       <nav
         aria-label={t('finance.tabsLabel')}
         className="flex gap-[9px] overflow-x-auto pt-[6px] pb-2"

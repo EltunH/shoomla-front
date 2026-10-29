@@ -26,12 +26,23 @@ debts `TR-`, stocktake shortages). Status row in [[Module Status]]. Back to [[in
   payment, status, date filters. Shared mock helpers `paged` and `scopedFarms`. Tab bar identical to the prototype at
   1280 / 390 (repo VISUAL_DIFF «Finance 17b»).
 
+- **17c done (repo 985f618)**: Məsrəf tab (`components/ExpensesTab.tsx`, `ExpenseCards`, `PayablesStrip`,
+  `EventGroup`): «Ümumi məsrəf» + year select (default this year, `?year=all`), «Aylıq maaşlar» card (banner from the
+  backend counts; «Maaş hesabla» / «İşçi əlavə et» «tezliklə»), «Veriləcəklər» (top 5 by amount, «+N tərəf · X —
+  hamısına bax», late badge, `ListWide` 640px modal with server search), filters in the URL (`q`, `status`,
+  `category`, `from`, `to`; status options map to `state` / `status` / `payment`), result chip = backend `count`,
+  groups «Ödəniləsilər» (writers only, `open=true&order=asc`, open rest + «qismən» note) and «Bütün məsrəflər»
+  (`open=false` for writers; total = all confirmed, unfiltered, like the prototype), 10 rows then +25 via infinite
+  query. Status badge from `eventStatus.ts`. Mocks AN-95 summary, AN-96 payables (party debts only); finance reads
+  `staleTime: 0` because purchases and field work feed them. Phone tables: prototype ≤820px rule. Found: main chunk
+  500.56 kB (lazy-load `en` locale, follow-up).
+
 ## Scope
 
 | Part | Decision |
 | --- | --- |
 | Tabs Gəlir, Məsrəf, Kassa & Balanslar, Maya, Sərmayə | build (tab bar «Gəlir · Məsrəf · Kassa · Maya» + «Daha çox») |
-| Ziyan | Q50 (default: iteration 3 against mocks, AN-110) |
+| Ziyan | iteration 3 against mocks (AN-110), owner Q50 a (2026-10-29) |
 | Göndərmələr, Saxlama lotları and their form pieces | never built (MVP: no cold storage / post-harvest logistics, [[Working Rules]] 4) |
 | İxrac / CSV | «tezliklə» (AN-108) |
 
@@ -62,6 +73,5 @@ journal including ÖD rows (AN-111), every prototype figure shown from a backend
 
 ## Next
 
-17c: Məsrəf read - «Ümumi məsrəf» with the year select (AN-95), «Aylıq maaşlar» card (salaries read), «Veriləcəklər»
-(AN-96), filters as server params, groups «Ödəniləsilər» / «Bütün məsrəflər» with paging, MA- rows. Source: repo
-`task_plan.md` phase 17, `docs/design/FINANCE_SPEC.md` 2.2 and 8.1.
+17d: Sərmayə tab (cards incl. «İlkin sərmayə» AN-112, filters, table) and Gəlir tab (sales summary, channels, product
+balance, filters, table). Source: repo `task_plan.md` phase 17, `docs/design/FINANCE_SPEC.md` 2.1, 2.5, 8.1.

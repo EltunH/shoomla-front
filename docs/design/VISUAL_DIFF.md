@@ -279,3 +279,16 @@ Kassa · Maya · Daha çox ▾» at identical x / y / width / height, 13px/600, 
 | «İxrac» disabled with «tezliklə»                                     | finance exports not built (AN-108)                                 |
 | Tab bodies show «tezliklə» until 17c-17n                             | temporary                                                          |
 | Lock chip reports only (no modal) and is hidden until the locks load | the lock modal is 17m; a missing answer must not read as «no lock» |
+
+## Finance 17c (Məsrəf)
+
+Compared 2026-10-29 at 1280 and 390 (prototype demo vs app mock, Sahib, Quba Bağı): «Ümumi məsrəf» card, «Aylıq
+maaşlar», filter card (+14px under it like the prototype), group header and table header text positions identical at
+1280; phone +2px from the shared header; phone tables use the prototype's ≤820px rule (content-sized nowrap columns).
+
+| Difference                                                                  | Why                                                                    |
+| --------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Empty group shows «Seçimə uyğun qeyd yoxdur.»                               | every data view has an empty state; the prototype shows an empty table |
+| «Ödə», «Ətraflı bax», «Ləğv et», «Maaş hesabla», «İşçi əlavə et» «tezliklə» | forms are 17f-17k; the staff form is the registry phase                |
+| Table header row 32px (prototype 31px)                                      | rounding of the 10.5px header font                                     |
+| Row click opens nothing yet                                                 | the record detail is 17f                                               |

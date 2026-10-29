@@ -44,6 +44,8 @@ export const financeEventSchema = z.object({
   note: z.string().nullable(),
   assignedById: z.string().nullable(),
   paidById: z.string().nullable(),
+  /** Backend-composed line text (scope, material «qty × price»), like the cashbook `description` (S9:177); AN-94. */
+  description: z.string().nullish(),
   machineId: z.string().nullable(),
   seasonId: z.string().nullable(),
   voidReason: z.string().nullable(),
@@ -52,4 +54,59 @@ export const financeEventSchema = z.object({
   openAmount: z.number().int().nullish(),
   paymentState: paymentStateSchema.nullish(),
   createdAt: z.string(),
+});
+
+/**
+ * Tab figures (FINANCE_SPEC 2.2): «Ümumi məsrəf» for a year, the group totals and the category options. NOT IN BACKEND
+ * YET (docs/API_NEEDS.md AN-95), path `GET /v1/finance/summary` and names (inferred).
+ */
+export const financeSummarySchema = z.object({
+  /** Total of the confirmed records of the kind in `year` (all years when `year` is null). */
+  yearTotal: z.number().int(),
+  year: z.string().nullable(),
+  /** Years with records plus the current one, newest first. */
+  years: z.array(z.string()),
+  /** All confirmed records of the kind, unfiltered: the «Bütün məsrəflər» total. */
+  total: z.number().int(),
+  /** Open (unpaid) amount of the records matching the filters: the «Ödəniləsilər» total. */
+  openTotal: z.number().int(),
+  /** Records of the kind matching the filters (the «N nəticə» chip, P:9036). */
+  count: z.number().int(),
+  categories: z.array(z.object({ id: z.string(), name: z.string() })),
+  /** «Aylıq maaşlar» card: salaried staff of the scope and how many have this month's `MW-`. */
+  salary: z.object({
+    month: z.string(),
+    staffCount: z.number().int(),
+    calculatedCount: z.number().int(),
+    /** Staff still without this month's `MW-`. */
+    leftCount: z.number().int(),
+  }),
+});
+
+/** Who a payable is owed to (payee kinds `PARTY · WAGE · EMPLOYEE`, S9:174; party types from the registry). */
+export const payeeTypeSchema = z.enum(['SUPPLIER', 'LANDOWNER', 'CUSTOMER', 'WAGE', 'EMPLOYEE']);
+
+/** One payee of «Veriləcəklər» (AN-96, inferred): the live owed balance per (payee, farm). */
+export const payableSchema = z.object({
+  payeeId: z.string(),
+  payeeName: z.string(),
+  payeeType: payeeTypeSchema,
+  farmId: z.string(),
+  /** «Bütün bağlar» only. */
+  farmName: z.string().nullish(),
+  amount: z.number().int(),
+  /** Open records behind the balance («· 2 qeyd»). */
+  recordCount: z.number().int(),
+  /** Days past the earliest open due date; 0 when none is late (R-28). */
+  lateDays: z.number().int(),
+});
+
+/**
+ * «Veriləcəklər» strip (P:1723-1744): the total, the biggest payees and the rest as one figure. NOT IN BACKEND YET
+ * (docs/API_NEEDS.md AN-96), path `GET /v1/balances/payables/summary` (inferred).
+ */
+export const payablesSummarySchema = z.object({
+  total: z.number().int(),
+  top: z.array(payableSchema),
+  rest: z.object({ count: z.number().int(), amount: z.number().int() }),
 });

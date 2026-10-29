@@ -280,7 +280,7 @@ recommendationNo, missing[], extra[]}` -> `CompleteAgronomyGate` after the dose 
    - 17a done: `docs/design/FINANCE_SPEC.md` (decisions, data source per block, form → endpoint map, diff D-F1..D-F15,
      mocks, split 17b-17n) over two cited extracts made by two parallel subagents (`FINANCE_PROTOTYPE.md`,
      `FINANCE_BACKEND.md`; citations spot-checked: P:16743, P:7749, P:8104, S9:176, S8:214, SESSION-STATE). Backend
-     finance is mostly on `main` (62ba099); gaps AN-93..AN-113; AN-62 / AN-77 merges noted done. Q50 Ziyan open.
+     finance is mostly on `main` (62ba099); gaps AN-93..AN-113; AN-62 / AN-77 merges noted done. Q50 Ziyan: owner answered (a) - iteration 3 against mocks.
    - 17b done: `features/finance` (schemas, api `events` paged with `meta`, permissions), `pages/FinancePage`, route;
      header (subtitle per tab, none on Maya / Ziyan as the prototype renders, «İxrac» and create button «tezliklə»),
      sticky tab bar (main four + «Daha çox», picked more-tab stays, `?tab=` with replace), lock chip from
@@ -289,7 +289,17 @@ recommendationNo, missing[], extra[]}` -> `CompleteAgronomyGate` after the dose 
      `paged` (respond.ts) and `scopedFarms` (session.ts). Tab bar measured at 1280 / 390: identical positions.
      Review high: 9 findings, 7 fixed, 2 kept (N+1 lock reads until AN-105; KS / ÖD / due dates move to 17d / 17e,
      spec row updated). Verify: 161 tests, i18n 1208, build; e2e 28 passed.
-   - NEXT: 17c Məsrəf read (year card, salary card, Veriləcəklər AN-96, filters, groups, MA- rows).
+   - 17c done: Məsrəf tab - «Ümumi məsrəf» + year select, «Aylıq maaşlar» card, «Veriləcəklər» strip (top 5, rest
+     button, late badge) and «tam siyahı» modal (server search), filter bar (search, status, category, dates; URL params;
+     result chip from the backend count), groups «Ödəniləsilər» (writers; oldest first; open rest + partial note) and
+     «Bütün məsrəflər» (newest first) paged 10 + 25 via infinite query; row actions «Ödə» / 👁 / ✕ «tezliklə». Mock:
+     `GET /v1/finance/summary` (AN-95), `/v1/balances/payables[/summary]` (AN-96), event filters `q`, `categoryId`,
+     `state`, `open`, `order`; finance reads `staleTime: 0` (purchases and field work feed them). Phone tables follow
+     the prototype's ≤820px rule (auto columns, no sticky). Measured at 1280: card / header positions identical.
+     Review high: 10 findings, 8 fixed, 2 kept («Bütün məsrəflər» total unfiltered like the prototype's `_allTot`;
+     no plural keys, repo convention). Verify: 167 tests, i18n 1266, build (main chunk 500.56 kB warning, follow-up);
+     e2e 28 passed.
+   - NEXT: 17d Sərmayə + Gəlir read.
      - Earlier pointer: 15f PHI / harvest window / agronomy / late-season gates. The sticky actions column over the fact column at
        1280 is the prototype's own layout (table `min-width:1200px`, actions `sticky right:0`, P:1325-1385) - parity, no fix.
    - Earlier NEXT (now phase 15): field work iteration 2 (FIELD_WORK_SPEC 8.2) - attendance tab and material lines first, or the next module

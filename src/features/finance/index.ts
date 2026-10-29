@@ -6,5 +6,8 @@ export type {
   EventPayment,
   EventStatus,
   FinanceEvent,
+  FinanceSummary,
   FinanceTab,
+  Payable,
+  PayablesSummary,
 } from './types';

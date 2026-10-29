@@ -10,9 +10,9 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
-Next session: read [[Start Here]] first (reading order, rules), then continue from this section. Phase 17 Finance: 17a-17b done (repo 8564ce8). Next step: **17c** Məsrəf read (plan in `task_plan.md` Phase 17,
-`docs/design/FINANCE_SPEC.md` 2.2, 8.1). Materials iterations 1-2 are done (iteration 3 later). Owner rule 2026-10-29: prototype pickers are [[SearchSelect]], never native selects. Details: [[Materials and Stock]] «Next»; latest entry in [[log]];
-repo `progress.md` «RESUME HERE» holds the same pointer plus working rules. Open: Q20, Q21, Q23, Q25-Q38, Q50; AN-49..AN-113.
+Next session: read [[Start Here]] first (reading order, rules), then continue from this section. Phase 17 Finance: 17a-17c done (repo 985f618). Next step: **17d** Sərmayə + Gəlir read (plan in `task_plan.md`
+Phase 17, `docs/design/FINANCE_SPEC.md` 2.1, 2.5, 8.1). Materials iterations 1-2 are done (iteration 3 later). Owner rule 2026-10-29: prototype pickers are [[SearchSelect]], never native selects. Details: [[Materials and Stock]] «Next»; latest entry in [[log]];
+repo `progress.md` «RESUME HERE» holds the same pointer plus working rules. Open: Q20, Q21, Q23, Q25-Q38; AN-49..AN-113.
 
 ## Start here
 - [[Start Here]] - what Shoomla and this frontend are, reading order, end-of-phase routine, outside sources.
@@ -41,7 +41,7 @@ repo `progress.md` «RESUME HERE» holds the same pointer plus working rules. Op
 - [[Orchards and Land]] - kvartal list, detail, row groups, wizard, tenure, archive.
 - [[Plantings and Seasons]] - plantings, losses, replant / fill, seasons close / reopen with maya.
 - [[Field Work]] - journal, plan, complete (materials, dose, piece pay, full size, machinery, water, gates), cancel, detail, attendance; done.
-- [[Finance]] - income, expenses, capex, kassa, payments and balances, salaries, maya, period lock; 17a-17b done, 17c next.
+- [[Finance]] - income, expenses, capex, kassa, payments and balances, salaries, maya, period lock; 17a-17c done, 17d next.
 - [[Materials and Stock]] - stock states, batches, purchase, stocktake, price, transfer, tara; iterations 1-2 done (stock views, purchase with beh, bulk price, stocktake, transfer); iteration 3 open.
 
 ## Components
