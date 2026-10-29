@@ -241,7 +241,10 @@ ingest after each.
   «tezliklə», 409 re-read.
 - 16h (done 2026-10-29): transfer modal F4 with the mocked preview and create (AN-86), «Transfer» row button
   enabled, 409 / 422 mapped; preview plumbing shared in `hooks/useDebouncedBody`.
-- Next: 16i beh on credit purchases (AN-83) and the payer list with cash permission (AN-91). Iteration 2 = 16f-16i (spec 8.2) plus the V2 machinery mirror behind the Texnika / Aqreqat cards (no slot in the spec); iteration 3 = spec 8.3.
+- 16i (done 2026-10-29): beh on credit purchases (AN-83, preview `advanceIssue` + `overdraft`) and the payer list
+  with the cash-out flag (AN-91, R-53). Iteration 2 complete.
+- Next: iteration 3 (spec 8.3: «Sahədə işlək» + orphan modals AN-87, Tara AN-90, stock export AN-89), or the next
+  module - owner choice. Iteration 2 = 16f-16i (spec 8.2) plus the V2 machinery mirror behind the Texnika / Aqreqat cards (no slot in the spec); iteration 3 = spec 8.3.
 
 ## Phase W - Frontend wiki as the single entry point (owner 2026-10-28)
 
