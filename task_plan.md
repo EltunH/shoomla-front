@@ -246,6 +246,18 @@ ingest after each.
 - Next: iteration 3 (spec 8.3: «Sahədə işlək» + orphan modals AN-87, Tara AN-90, stock export AN-89), or the next
   module - owner choice. Iteration 2 = 16f-16i (spec 8.2) plus the V2 machinery mirror behind the Texnika / Aqreqat cards (no slot in the spec); iteration 3 = spec 8.3.
 
+## Phase 17 - Finance module (Maliyyə)
+
+Status: in_progress (owner 2026-10-29: «Tövsiyyə etdiyinlə davam edək» on the recommendation Finance after Materials)
+
+Same rules as phase 16: prototype features, backend figures; one commit per sub-phase with green `npm run verify`,
+`/code-review` high, prototype check at 1280 / 390, wiki ingest.
+
+- 17a (done 2026-10-29): spec `docs/design/FINANCE_SPEC.md` with the cited extracts `FINANCE_PROTOTYPE.md` and
+  `FINANCE_BACKEND.md`; AN-93..AN-113; Q50 (Ziyan). Göndərmələr and Saxlama lotları are never built (MVP rule).
+- Next: 17b skeleton (`features/finance`, tab bar, lock chip read, MSW ledger, roles), then 17c-17e read views, 17f-17j
+  money writes, 17k-17n salaries, maya, period lock, Ziyan (spec section 8).
+
 ## Phase W - Frontend wiki as the single entry point (owner 2026-10-28)
 
 Status: complete (50 pages, ~6900 lines; link check clean; backlog of code issues in wiki log 2026-10-28)
