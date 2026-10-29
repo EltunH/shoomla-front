@@ -1,0 +1,277 @@
+---
+type: overview
+updated: 2026-10-28
+tags: [overview, rules, workflow, owner]
+---
+# Working Rules
+
+Every rule that applies when working on the Shoomla frontend, with its reason. Owner rules win over defaults; where two
+rules conflict, the resolution is stated. Start at [[Start Here]]; decisions are in [[Decision Log]]; code-level
+conventions in [[Code Conventions]]. Back to [[index]].
+
+## 1. Communication with the owner
+
+- **Reply in Azerbaijani**, every message. Code, comments, commits, repo docs, wiki pages and memory files in
+  **English**. Standard technical terms stay in English (build, deploy, hook, frontmatter).
+- **No emoji or decorative symbols** anywhere in replies: no emoticons, checkmarks, crosses, warning signs, stars,
+  decorative arrows. Status as words: "done", "ok", "fixed", "failed". Normal punctuation, code backticks and markdown
+  tables are fine.
+- **Critical advisor, not agreeable assistant.** Analyse the owner's assumptions, point out weak spots, offer a better
+  alternative openly with arguments. Lead with the main point; no preamble, no validation padding, no consolation.
+- **Confidence tags** on claims: **[Əminəm]** (certain), **[Ehtimal]** (likely), **[Təxmin edirəm]** (guess);
+  subjective opinions **[Subyektiv]**.
+- **Critique always with reasons.** The owner welcomes critique at any time, but each critique must state the
+  concrete failure it prevents and the better alternative (example the owner liked: "don't put server data in
+  Zustand, because cache / loading / refetch logic gets duplicated"). Why: bare disagreement is useless to them.
+- **State every non-obvious decision in one line with the reason**; if a request conflicts with the project rules,
+  say so with reasons and propose the better way.
+
+Sources: `C:\Users\user\.claude\CLAUDE.md` «No symbols», «Language», «Critical advisor mode»; memory
+`C:\Users\user\.claude\projects\c--Users-user-Desktop-Shoomla-Front\memory\critique-with-reasons.md`;
+`C:\Users\user\Desktop\Shoomla Front\SHOOMLA_FRONTEND_PROMPT.md` section 12.
+
+## 2. Act, or ask
+
+- **Act, don't ask** (standing authorization, global and repeated in `progress.md` for this repo): make taste and
+  routine calls yourself - naming, formatting, defaults, approach, scope, refactors, installs of listed packages,
+  config. Never open with a permission question, never end a turn waiting for one. Do the work, then report what
+  changed in one or two lines. A question from the owner ("what should we do?") is a request for a recommendation
+  **and** the action that follows.
+- **Narrow exceptions - state the exact command and wait:** deleting or overwriting the owner's own files, source or
+  database data; `git push --force`, `reset --hard`, history rewrites; production DB drops or migrations; publishing
+  to a public repo or external service; anything that spends money; installing, enabling or removing skills,
+  plugins, subagents or MCP servers (owner rule 2026-10-13: recommend first, install only after explicit approval).
+- **Not exceptions, just do it:** uninstalling / reinstalling packages you installed, removing your own scratch files,
+  reverting your own edit, cleaning build artifacts, anything one command restores.
+- **When in doubt, stop and ask** (overrides act-don't-ask): missing facts or unclear intent are not taste calls. If
+  something is unknown, unverifiable, or the request has more than one plausible meaning, ask one focused question
+  with your best guess as the first option. Never fill the gap with a guess. When proceeding on non-trivial work,
+  state the key assumptions in one or two lines first.
+- **Contradictions between sources** (wiki vs prototype, brief vs backend): list the contradiction and ask the owner;
+  do not pick silently. Existing contradictions and their answers: [[Open Questions]].
+- A harness permission dialog is the CLI's own gate, not a reason to ask again in text.
+
+Sources: `C:\Users\user\.claude\CLAUDE.md` «Standing authorization», «When in doubt, stop and ask»;
+`progress.md` «RESUME HERE» last bullet ("act without asking"); `SHOOMLA_FRONTEND_PROMPT.md` section 0.1.
+
+## 3. Unattended mode
+
+When a session starts with "UNATTENDED MODE" the owner is away; this overrides every "ask me" rule:
+
+- Do not ask. Write each question to `MORNING_QUESTIONS.md` (question, why it matters, default chosen, what changes
+  if answered differently, affected files) and continue with the default. Default rule: the recommended option in
+  the brief; otherwise the most reversible option; otherwise the one that keeps the change smallest.
+- No `openapi.json` -> build against the Zod + MSW contract. Hosting unknown -> local git, no remote, no push.
+- Truly blocked work -> "Blocked" section of `MORNING_QUESTIONS.md`, skip to the next independent task. Never idle
+  while unblocked work remains.
+- Never while unattended (log as a question instead): delete or overwrite files not created this session; push,
+  force-push, history rewrite; publish or upload anything; spend money; install skills / plugins / MCP servers; edit
+  the product wiki or the design export. Installing the npm packages of the stack table is allowed.
+- Commit locally after every green phase; update `progress.md` and the wiki at each checkpoint.
+- A failing check: at most 3 different fix attempts per problem, then record the exact error in
+  `MORNING_QUESTIONS.md`, revert that part to the last green commit, continue elsewhere.
+- Stop only when every unblocked phase in `task_plan.md` is done; then write a morning report at the top of
+  `MORNING_QUESTIONS.md` (done with verify output, blocked, questions by priority). In the morning give that report
+  and the questions one by one, in Azerbaijani.
+
+Source: `SHOOMLA_FRONTEND_PROMPT.md` section 11.
+
+## 4. Product non-negotiables
+
+- **MVP is orchard / planting (bağ / əkin) only.** Cold storage, sorting, post-harvest logistics are never built.
+- **The backend calculates everything** - cost price (maya dəyəri), cash position, balances, stock states, rules
+  R-01..R-36, totals, aggregates, alert lists. The frontend only displays and formats (number / date / AZN formatting
+  from integer qepik, sorting returned rows). A prototype JS calculation (footer totals, KPI cards, quantity x price)
+  is never ported: it becomes an entry in `docs/API_NEEDS.md` and the owner is told. Why: one source of truth for
+  money and rules; web and mobile clients cannot disagree ([[ADR Index]] 0002).
+- **Build every prototype feature; every figure from the backend** (owner 2026-10-27: «əsas prototipdir amma bütün
+  hesablamalar backend-də aparılacaq» - "the prototype is the main reference, but all calculations happen in the
+  backend"). Do not cut a prototype feature because the backend lacks it: add an API need, mock it in MSW, mark the
+  Zod names `(inferred)`. A live figure the prototype computes while typing (wage totals, «≈» share, running sums)
+  comes from a backend endpoint - an existing one or a new preview endpoint mocked in MSW - never a frontend formula.
+  Why: the field-work spec had proposed dropping live sums; the owner wanted the features kept.
+- **Zod checks input shape only** (required, format, length, ranges). Business validation is the backend's; its 422
+  `rule` / `field` is shown on the matching field.
+- **CSV import / export**: the file goes to and comes from the backend. The frontend does not parse or build CSV.
+- **Roles in the UI are UX only**; the backend enforces permissions.
+- **API shapes** live in each feature's `schemas.ts` (Zod) until `openapi.json` exists; then codegen
+  (openapi-typescript) replaces them. Never hand-write types a spec already has.
+- **UI follows the prototype; the data layer follows the backend contract.** Every field or endpoint the prototype
+  needs but the backend lacks goes to `docs/API_NEEDS.md` (with the gap-report reference), mocked in MSW and clearly
+  marked (`NOT IN BACKEND YET` + AN id), never faked silently. Build modules where backend and prototype agree first.
+- **Every UI string in both `az.json` and `en.json`**; run `npm run i18n:check`. Never touch one locale only.
+- **Prototype-only tooling is not a feature**: no device-preview toggle, no demo-data controls.
+- **Configurable terminology**: tenant level names (Kvartal / Parsel, Seksiya / Blok) come from farm settings through
+  `useTerm()`, never from locale files or hardcoded.
+
+Sources: `SHOOMLA_FRONTEND_PROMPT.md` sections 0.1-0.4, 1; repo `CLAUDE.md` «Non-negotiables»;
+memory `prototype-features-backend-math.md`; `CONTRIBUTING.md` «Before you write code», «i18n».
+
+## 5. Visual parity (owner rule 2026-10-27)
+
+- **Every screen must look exactly like the rendered prototype** `agri FMS.dc.html` - modals, drawers, spacing,
+  button order, texts. «hazır şablon ola ola özbaşına dizayn dəyişmə» ("with a ready template, don't change the
+  design on your own"). Never design from text specs. Why: on 2026-10-27 the owner caught screens built from
+  agent-written specs (registry modal 420px with right-aligned buttons vs the prototype's 880px with left buttons,
+  invented subtitles, an extra "remember me").
+- **Elements with no backend data** are shown disabled with a «tezliklə» (coming soon) hint ([[ComingSoon]], owner
+  answer Q17). Every remaining difference goes to repo `docs/design/VISUAL_DIFF.md` with its reason.
+- **Typography first**: the prototype renders Inter with `line-height: normal` and content-box buttons; a font or
+  line-height mismatch shifts every measurement (root cause found 2026-10-27, fixed in 419fd19).
+- **Pointer cursor** (owner 2026-10-28): every clickable control shows `cursor: pointer`, disabled ones
+  `not-allowed`, handled globally in `src/app/styles.css` `@layer base` (commit 28198ef). New custom clickable
+  elements (div / span with `onClick`) need `role="button"` or `cursor-pointer`. This overrides parity for selects.
+  Why: the owner noticed buttons and selects showed the default arrow (Tailwind v4 preflight dropped the pointer).
+- Each module uses the container its prototype screen uses (modal or drawer) - Q4.
+- **Confirm every cancel / delete / undo / deactivate / restore** (owner 2026-10-29: «ümumiyyətlə ləğv, silmək, geri
+  al falan təsdiqlə olmalıdır»): an action that changes saved data that way opens the shared [[ConfirmDialog]] first
+  (`tone="primary"` with its own icon for restore-type actions), even where the prototype does it in one click (PHI
+  «Geri al», P:15130). The dialog cannot be dismissed while its request runs. Activating or creating needs no
+  confirm; unsaved form edits (removing a form row, «Hesablanana qaytar») are not covered. Tests cover both cancel (no
+  request sent) and confirm. Applied 2026-10-29 to PHI «Geri al», archive «Geri qaytar», party deactivation; cancel,
+  delete, archive and season close / reopen already had a modal.
+
+Sources: memory `prototype-visual-parity.md`, `pointer-cursor.md`, `confirm-destructive-actions.md`; `progress.md` «RESUME HERE»; [[Visual Parity]].
+
+### Measuring method (how to compare)
+
+1. Serve the export read-only:
+   `python -I -m http.server 8090 --bind 127.0.0.1 --directory "C:/Users/user/Desktop/Layihə analizi və hesabat"`.
+   (On this machine the interpreter is `python`; `python3` is a Microsoft Store stub.)
+2. Open `http://127.0.0.1:8090/agri%20FMS.dc.html` in Playwright; the login button is prefilled.
+3. Run the app (`npm run dev`, port 5173) and compare side by side at **1280px and 390px**. Read sizes with
+   `browser_evaluate` computed styles and grep the prototype's own markup / CSS.
+4. Measure text-node rects with `Range.getBoundingClientRect` in both tabs.
+5. **Reload the app tab before measuring**: MSW's service worker dies in a background Playwright tab, and requests
+   then fail with `ERR_CONNECTION_REFUSED`.
+6. **Do not use the claude.ai design link** - it freezes the browser tab. The local export (2026-10-26) is the source.
+7. If the Playwright MCP browser is locked by another session, run a small `@playwright/test` `chromium` script from
+   the repo root (screenshots + computed styles); this was used for field work 14c.
+8. Prototype on a phone: open it directly at 390px and use the `panel-left` button for the nav. **Do not resize a
+   running prototype page** - it crashes (`removeChild` error).
+
+Sources: `progress.md` «RESUME HERE» (opening paragraph, items 2 and 5); memory `prototype-visual-parity.md`;
+`C:\Users\user\.claude\CLAUDE.md` «Environment facts».
+
+## 6. Verification and grounded claims
+
+- **Verify before claiming success**: run the actual build / test / command and show its output; report failures
+  faithfully. Turn each task into a checkable criterion first ("fix bug" -> a test reproduces it, then passes).
+- **Commit only with a green `npm run verify`** (typecheck + lint + i18n + test + build); run `npm run e2e` for UI
+  flows. Conventional Commits. Keep the harness `Co-Authored-By: Claude ...` trailer on commits.
+- **No fabrication**: never invent function names, paths, APIs, config keys, flags, versions, numbers or sources;
+  confirm each in code, docs or a tool result, otherwise say "not verified". Check package versions with
+  `npm view <pkg> version`, never from memory.
+- **Grounded progress claims**: audit each progress claim against a tool result from the session.
+- **Search first** when the answer depends on current information (library APIs, versions). Research fallback when
+  WebFetch / WebSearch fail: propose Firecrawl in one line; it is not installed and needs explicit approval.
+- Before claiming a long task done, verify every phase from the files and build / test output, not from memory.
+
+Sources: `C:\Users\user\.claude\CLAUDE.md` «Working discipline», «Frontier-behavior rules», «Skill arbitration»;
+repo `CLAUDE.md` «Non-negotiables»; `SHOOMLA_FRONTEND_PROMPT.md` section 0.6.
+
+## 7. Planning and knowledge
+
+- **Plan long tasks on disk**: `task_plan.md` (phases with `Status: pending | in_progress | complete`), `findings.md`
+  (decisions), `progress.md` (results, «RESUME HERE»), `MORNING_QUESTIONS.md` (owner questions). Re-read the plan
+  before each major step.
+- **Canonical memory** is this wiki plus the planning files; ignore skill-local stores (gstack learn,
+  context-save / restore).
+- **Wiki ingest is part of done** (see [[Start Here]] «End-of-phase routine»); «Resume here» in [[index]] always names
+  the next step. When a source changes, the wiki page is updated in the same session.
+- **Record launch recipes**: commands that were not documented go into the repo `CLAUDE.md`.
+- At session start check memory and this wiki; write durable learnings back (update, do not duplicate; delete notes
+  proven wrong).
+
+Sources: `C:\Users\user\.claude\CLAUDE.md` «Working discipline», «Skill arbitration»; repo `CLAUDE.md` «Planning
+files»; vault `CLAUDE.md` «Conventions», «Operations».
+
+## 8. Reviews, skills and subagents
+
+- **`/code-review` at effort high on every multi-file change before committing, and fix its findings** (owner
+  working rule, `progress.md`). Each phase records "N findings, M fixed, K kept" with the reason for every kept one.
+  Review severity is written as word tags `bug / risk / nit / q`, never emoji or coloured circles.
+- **Use installed skills proactively** (standing approval 2026-10-27: «yeni sessiyaya keçəndə də bu skillərdən
+  istifadə edə bilərsən» - "you may use these skills in new sessions too"): `code-review` on large diffs,
+  `design-review` / `qa` after visual work, decision skills when the topic fits. Why: in the 2026-10-27 session no
+  skill was invoked although shared components (Field, Modal, PageHeader) changed in a big diff.
+- **Process skills are opt-in** (superpowers brainstorming / TDD / writing-plans): only when the owner invokes them
+  or for genuinely multi-file feature work; never gate single-file edits, CSS tweaks, config changes or quick fixes.
+- Review routing: working-diff review = built-in `/code-review`; `/review` is for GitHub PRs only.
+- **Subagents deliberately**: delegate fan-out work (many files, parallel searches); work directly for single-file
+  or sequential edits. **Do independent work while a subagent runs** instead of waiting (owner working rule).
+- No skill, plugin or hook may inject into `CLAUDE.md` / `AGENTS.md` on its own; Claude's own edits to these files are
+  covered by the standing authorization.
+
+Sources: `progress.md` «RESUME HERE» last bullet; memory `use-installed-skills.md`; `C:\Users\user\.claude\CLAUDE.md`
+«Skill arbitration», «Use subagents deliberately».
+
+## 9. Code volume and change discipline
+
+Walk this ladder before writing code; stop at the first rung that solves it:
+
+1. Does it need to exist? (YAGNI - not asked for and nothing breaks without it: do not build it.)
+2. Already in this codebase? Search `src/shared` and the feature first; reuse or extend.
+3. Standard library / language built-in?
+4. Native platform feature? (CSS over JS, HTML validation over a validator.)
+5. Already-installed dependency? A new dependency needs a stated reason; no second UI kit or icon set.
+6. One line?
+7. Only then the minimum code that works.
+
+- No unrequested abstraction: no config layer, plugin system, interface for one implementation, or forwarding
+  wrapper. Duplicate twice, extract on the third occurrence (repo rule: "duplicate once is fine; extract on the third
+  occurrence").
+- Deletion counts as work: code your change made dead is removed in the same edit; pre-existing dead code is
+  mentioned in one line, not deleted.
+- Surgical changes: every changed line traces to the request; match the file's style; edit only the asked-for
+  section of docs and config.
+- Fix root causes, not symptoms; no error handling for impossible cases.
+- Never lazy about trust-boundary validation, auth checks, error and data-loss handling, security, accessibility,
+  i18n parity.
+- Report what you skipped in one line (example from 15d: «Plan qədər» skipped because the prototype shows it only for
+  legacy lines, with the prototype line cited).
+- No empty folders and no "for later" code; `shared/` only for things two or more features use.
+
+Sources: `C:\Users\user\.claude\CLAUDE.md` «Code volume discipline»; `CONTRIBUTING.md` «Before you write code»,
+«Structure»; `progress.md` 15d.
+
+## 10. Team code rules (summary)
+
+Full detail with examples in [[Code Conventions]]; condensed here so the rules travel with this page.
+
+- Feature folders `api/`, `components/`, `hooks/`, `store/` (only if needed), `schemas.ts`, `types.ts`, `index.ts`
+  (the only file others import). Import direction `app -> pages -> features -> shared`, alias `@/`, enforced by ESLint
+  boundaries. Reference implementation: `src/features/registry`.
+- TypeScript strict, no `any`, no `!`, `as` only at a proven boundary with a WHY comment; status values as unions.
+- Components render; fetching and side effects live in hooks; soft limit ~150 lines per component file; early
+  returns; no nested ternaries in JSX; routes in `shared/config/routes.ts`.
+- Server data only in TanStack Query (key factories, farm id in the key, mutations invalidate). Zustand only for
+  global client state, read with selectors, `persist` only for preferences and never tokens. URL search params for
+  filters, search, tabs, paging.
+- Every data view has loading (`ListSkeleton`), error (`ErrorState`) and empty (`EmptyState`) states. No silent
+  `catch {}`; no `dangerouslySetInnerHTML`.
+- Styling with Tailwind theme tokens from `src/app/styles.css`; no raw hex in components; Radix only through
+  `shared/ui`; lucide-react icons only.
+- Domain identifiers in English, one fixed term per Azerbaijani concept (`docs/GLOSSARY.md`, [[Glossary]]);
+  Azerbaijani text only in locale files. Numbers, money, dates via `shared/lib/format.ts`.
+- Accessibility: semantic elements, every input labelled through `Field`, keyboard reachable, visible focus, icon
+  buttons with `label`, decorative icons `aria-hidden`.
+- Tests through the UI with RTL + MSW (`src/test/renderApp.tsx`): list renders, create, backend validation error on
+  its field, permission-hidden actions; key flows in Playwright (`e2e/`).
+- Git: branches `feat/` `fix/` `chore/`, Conventional Commits, PRs under ~400 changed lines with screenshots for UI;
+  pre-commit runs lint-staged + typecheck. Architecture decisions as ADRs in `docs/adr/` (context, decision, why).
+
+Sources: `C:\Users\user\Desktop\Shoomla Front\CONTRIBUTING.md`; `SHOOMLA_FRONTEND_PROMPT.md` sections 1-9.
+
+## 11. Machine and environment
+
+- Windows. Use `python`, not `python3` (the latter is a Microsoft Store stub).
+- The owner dislikes console windows popping up: prefer the dedicated Read / Write / Edit / Glob / Grep tools over
+  shell for file work, batch shell steps into one call, run long-lived processes (dev server, watchers) in the
+  background.
+- `npm run dev` opens Chrome (`vite --open`, owner choice 2026-10-28); Playwright starts `npx vite`, so tests open
+  nothing.
+- No git remote: local commits only, no push (Q5).
+
+Sources: `C:\Users\user\.claude\CLAUDE.md` «Environment facts», «Minimize visible terminal windows»; `progress.md`
+15c notes; `MORNING_QUESTIONS.md` Q5.

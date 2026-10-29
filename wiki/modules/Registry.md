@@ -1,0 +1,270 @@
+---
+type: module
+updated: 2026-10-28
+tags: [module, registry, parties]
+---
+# Registry (Reyestr - master data)
+
+«Reyestr» (registry, master data). Built so far: the «Tərəflər» (parties) group - «Müştərilər» (customers),
+«Təchizatçılar» (suppliers), «Torpaq sahibləri» (landowners) - per orchard. It was the template module (phase 6):
+later modules copy its shape (feature folder, `schemas.ts`, query keys with `farmId`, MSW handler with the backend
+rules, list / detail / form / delete). Status in [[Module Status]].
+
+Sources: prototype extract `C:\Users\user\Desktop\Shoomla Front\docs\design\REGISTRY_SPEC.md` (gaps G-1..G-26,
+prototype lines `P:n`), product page `C:\Users\user\Desktop\Layihə analizi və hesabat\wiki\modules\Registry.md`,
+backend `...\uploads\agri\texniki-hesabat\03-modullar\3.10-registry.md` and `...\uploads\agri\code-sessions\PLAN-registry.md`.
+
+## File map
+
+| Area | Path (repo `C:\Users\user\Desktop\Shoomla Front\`) |
+|---|---|
+| Barrel | `src/features/registry/index.ts` (exports `PartiesView`, `partyTypeFromSegment`, `useLandownersQuery`, schemas, types) |
+| Contract | `src/features/registry/schemas.ts` (`partySchema`, `partyFormSchema`, `NAME_MAX` 120, `PHONE_MAX` 20), `types.ts` |
+| API + keys | `src/features/registry/api/partiesApi.ts` (`partyKeys`, `partiesApi`, `PAGE_SIZE` 20) |
+| Hooks | `api/usePartiesQuery.ts`, `api/usePartyMutations.ts`, `api/useLandownersQuery.ts`, `hooks/usePartyDialogs.ts` |
+| Mapping | `src/features/registry/partyFields.ts` (`toPartyFields`, `toFormValues`, `truncate`, `telHref`), `partyTabs.ts` |
+| Roles | `src/features/registry/permissions.ts` (`partyPermissions`) |
+| Screens | `components/PartiesView.tsx`, `PartyList.tsx`, `PartyTable.tsx`, `PartyCardList.tsx`, `PartyBalance.tsx`, `PartyActiveSwitch.tsx`, `PartyDetailDialog.tsx`, `PartyFormDialog.tsx`, `DeletePartyDialog.tsx`, `RegistrySectionSelect.tsx` |
+| Page | `src/pages/RegistryPage.tsx` |
+| Tab list | `src/shared/config/routes.ts` (`PARTY_TABS`, `ROUTES.registryTab`) |
+| Mock | `src/mocks/handlers/parties.ts`, seed `seedParties()` in `src/mocks/fixtures.ts`, `replaceParty` in `src/mocks/db.ts` |
+| Tests | `src/test/registry.test.tsx`, `e2e/registry.spec.ts` |
+
+Source: the paths above.
+
+## Routes
+
+- `/registry` redirects to `/registry/customers`.
+- `/registry/:tab`, tab = `customers` | `suppliers` | `landowners` (`PARTY_TABS`: segment <-> `CUSTOMER` |
+  `SUPPLIER` | `LANDOWNER`). An unknown tab redirects to customers. `RegistryPage` renders
+  `<PartiesView key={type} type={type} />`: a different tab is a different screen (dialogs and search reset).
+- Desktop: the tabs are sub-items of «Reyestr» in the sidebar under the heading «Tərəflər» (see [[Auth and Shell]]).
+  Phones: `RegistrySectionSelect` «Bölmə» select above the content (md:hidden) with the three tabs.
+- Search text is in the URL: `?q=` (set with `replace`).
+
+Source: `src/app/router.tsx`, `src/pages/RegistryPage.tsx`, `src/features/registry/partyTabs.ts`,
+`src/features/registry/components/RegistrySectionSelect.tsx`.
+
+## Screens and states
+
+### List (`PartiesView` -> `PartyList`)
+- Page header: title = tab label («Müştərilər» / «Təchizatçılar» / «Torpaq sahibləri»); subtitle «Reyestr · {count}
+  qeyd» where count = `meta.total` of the first page of the current query (so it follows the search). Actions:
+  «İmport» (writers only) and «İxrac» both disabled in [[ComingSoon]] (Q11, Q17, AN-9); primary «Yeni müştəri» /
+  «Yeni təchizatçı» / «Yeni torpaq sahibi» for writers when a single orchard is selected.
+- Read-only banner «Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişiklik lazımdırsa Sahibə
+  müraciət edin.» when the role cannot write parties (`partyPermissions`); the nav level is not used, so the
+  Accountant (writes parties, G-17) gets no banner (fixed 2026-10-28, test in `src/test/registry.test.tsx`).
+- «Bütün bağlar» selected: info Callout «Bütün bağlar seçilib. Tərəflər bağa məxsusdur — siyahını görmək, əlavə etmək
+  və redaktə üçün yuxarıdan bağ seçin.», no list, no create (AN-5).
+- Otherwise a Card with `SearchInput` (label «Siyahıda axtar», placeholder «bu siyahıda axtar…»; value trimmed and
+  debounced 300 ms before it becomes `q`) and the list.
+- States ([[Data States]]): `ListSkeleton` while pending; `ErrorState` with retry; empty `EmptyState` «Bu siyahıda
+  hələ qeyd yoxdur.» or, while searching, «Axtarışa uyğun qeyd yoxdur.»; «Daha çox göstər» button while
+  `hasNextPage` (page size 20, next page while `page × limit < total`).
+- Desktop (md+, [[Table and CardList]]) `PartyTable` columns: «Ad» (button, opens detail), «Növ» (customers only:
+  «Fiziki» / «Hüquqi» / «—») or «Kateqoriya» (suppliers only), «Telefon» (`tel:` link, title «Zəng et»), «Ünvan»,
+  «VÖEN», «Qeyd» (text cells cut at 45 characters with «…», full text in `title`, P:9637), «Balans» (right),
+  «Status» switch and a pencil edit button (both writers only). Inactive rows are dimmed. Landowners have neither
+  Növ nor Kateqoriya.
+- Phones (< 820px) `PartyCardList`: one card per party - name (button, opens detail), line «kind · phone» (kind =
+  legal form for customers, category for suppliers, P:9912), balance top right in bold ink, badge «Aktiv» /
+  «Deaktiv», active switch (writers), «Redaktə» button (writers). Inactive cards at 60 % opacity.
+
+### Balance cell (`PartyBalance`)
+Backend value only (AN-2), sign picks label and colour: field absent -> «—»; `null` -> «— hərəkət yoxdur» (grey in the
+table, bold ink on cards); `0` -> «0 ₼»; amounts via `formatMoney` (1 240 000 qəpik -> «12 400 ₼», decimals only when
+the amount has qəpiks); positive -> blue, title «Alacaq» (receivable); negative -> red, title
+«Verəcək» (payable). Plain text: the prototype links it to Kassa & Balanslar, which does not exist yet.
+
+### Active switch (`PartyActiveSwitch`)
+`PATCH /parties/{id}` with `{farmId, updatedAt, active}`. Toast «{name} — aktivləşdirildi» / «{name} — deaktiv
+edildi»; error toast via `errorMessageKey`. Hint titles «Aktivdir» / «Deaktivdir — seçimlərdə görünmür». An inactive
+party stays in the registry but drops out of pickers (R-25).
+
+### Detail (`PartyDetailDialog`, [[Modal]] width `wide`)
+Title = party name. Rows (130px label column): «Tip» (Müştəri / Təchizatçı / Torpaq sahibi), «Bağ» («{farm} — bu bağın
+tərəfi (digər bağda eyni ad AYRI tərəfdir)»), «Növ» (customers), «Kateqoriya» (suppliers), «Telefon», «Ünvan»,
+«VÖEN / rekvizit», «Qeyd», «Balans — canlı». Footer for writers, both on the right: «Sil» (danger outline, deleters
+only) then «Redaktə et».
+
+### Create / edit form (`PartyFormDialog`, [[Modal]] width `wide`, full-screen sheet on phones)
+- Title «Yeni müştəri» / «Yeni təchizatçı» / «Yeni torpaq sahibi»; edit «Redaktə — müştəri» / «Redaktə —
+  təchizatçı» / «Redaktə — torpaq sahibi».
+- Fields ([[Field]]; all except Ad carry «(istəyə bağlı)»):
+
+| Field | Control | Shown for | Rule (`partyFormSchema`) | Placeholder |
+|---|---|---|---|---|
+| Ad | Input, `maxLength` 120 | all | trim, min 2 -> «Ən azı 2 simvol yazın», max 120 | «məs. Rəşad Fermer» / «məs. AqroTing MMC» / «məs. Rəşid Məmmədov və ya Quba Bələdiyyəsi» |
+| Növ | Select «—» / «Fiziki» / «Hüquqi» | customers | `INDIVIDUAL` \| `LEGAL` \| empty | - |
+| Kateqoriya | Input | suppliers | trim | «məs. Gübrə, Ting, Nəqliyyat…» |
+| Telefon | Input `tel`, `maxLength` 20 | all | max 20, only digits `+ ( ) -` and spaces -> «Telefonda yalnız rəqəm, +, boşluq, mötərizə və tire ola bilər» | «məs. +994 50 123 45 67» |
+| Ünvan | Input | all | trim, no limit (owner 19.10) | «şəhər / rayon, küçə, bina…» |
+| VÖEN / rekvizit | Input | all | trim | «rəsmi qeydiyyat varsa» |
+| Qeyd | Textarea | all | trim, no limit | «sərbəst qeyd» |
+
+- Under the fields: create shows the plain note «Qeyd birbaşa Reyestrə yazılır və formada avtomatik seçili olur.»;
+  edit shows an amber Callout «Köhnə qeydlər dəyişdirilmir (kağız-dəftər prinsipi) — onlarda əvvəlki ad yazılı qalır.
+  Amma ad dəyişsə də hesabat, balans və qalıqda köhnə və yeni ad BİR sətirdə toplanır (tərəf, maliyyə kateqoriyası,
+  material, sort).»
+- Footer: «Əlavə et» (create) / «Yadda saxla» (edit), grey and inert until Ad has non-blank text (prototype), busy
+  while pending; «Ləğv et»; on edit for deleters «Sil» pushed to the far right (opens the delete dialog).
+- Mapping (`toPartyFields`): empty optional text is sent as `null`; `legalForm` only for CUSTOMER, `category` only for
+  SUPPLIER, otherwise `null`.
+- Success: toast «{name} əlavə edildi» / «{name} yeniləndi», dialog closes, list refetches.
+
+### Delete (`DeletePartyDialog`, [[ConfirmDialog]])
+Title «Silinsin?», body «**{name}** — {list} siyahısından silinəcək.», advice «Silinən qeydin surəti Audit jurnalına
+yazılır. Qeydi saxlayıb seçimlərdən çıxarmaq üçün silmək əvəzinə status açarı ilə deaktiv edin.». Blocked state
+(danger Callout «Açıq balans var — borc bağlanmamış qeyd silinmir. Əvvəl Kassa & Balanslarda hesabı bağlayın. Hələlik
+yalnız status açarı ilə deaktiv edə bilərsiniz.», confirm disabled) when the row already carries a non-zero
+`balance` or after the backend answers 422 `3.10.5-balance`. Success toast «{name} silindi».
+
+Source: `src/features/registry/components/*.tsx`, `src/features/registry/partyFields.ts`,
+`src/features/registry/schemas.ts`, `src/shared/i18n/locales/az.json` (`registry.*`, `common.readOnlyRole`),
+`docs/design/REGISTRY_SPEC.md` sections 2.1-2.9, `docs/design/VISUAL_DIFF.md`.
+
+## Roles
+
+| Role | Sees module | Create / edit / active switch | Delete | Notes |
+|---|---|---|---|---|
+| OWNER (Sahib) | yes | yes | yes | - |
+| MANAGER (Menecer) | yes | yes | no | backend RBAC R C U |
+| ACCOUNTANT (Mühasib) | yes (`view` in the module matrix) | yes | yes | backend RBAC R C U V wins over the prototype's view-only (G-17, Q8) |
+| VIEWER (Baxış) | yes | no | no | read-only banner, no switch, no edit column |
+| AGRONOMIST, OPERATOR | no | - | - | nav item hidden, route redirects to landing |
+
+- Writes also need a single orchard (`farmId !== null`).
+- Accountant: writes parties without the read-only banner (G-17 follows backend RBAC). Until 2026-10-28 the banner
+  also showed, because it read the nav level `view`; fixed and covered by a test.
+
+Source: `src/features/registry/permissions.ts`, `src/features/auth/permissions.ts`,
+`src/features/registry/components/PartiesView.tsx`, `MORNING_QUESTIONS.md` Q8, `docs/design/REGISTRY_SPEC.md` 1.4, G-17.
+
+## Endpoints and shapes
+
+| Call | Request | Response |
+|---|---|---|
+| `GET /v1/parties?farmId&type&q&page&limit` | `farmId` required | `Page<Party>`: `data: Party[]`, `meta {page, limit, total, totalCapped}` |
+| `POST /v1/parties` | `CreatePartyRequest` | `Party` (201) |
+| `PATCH /v1/parties/{id}` | `UpdatePartyRequest` | `Party` |
+| `DELETE /v1/parties/{id}?farmId` | - | 204 |
+
+- `Party` (`partySchema`): `id, farmId, type (CUSTOMER|SUPPLIER|LANDOWNER), name, legalForm (INDIVIDUAL|LEGAL|null,
+  inferred name), category, phone, address, taxId (inferred), note` (strings or null), `active: boolean`,
+  `balance?: int|null` (**not in the backend yet**, AN-2; signed qəpik, + receivable, − payable, null = no movements),
+  `createdAt, updatedAt`.
+- `CreatePartyRequest` = editable fields `{name, legalForm, category, phone, address, taxId, note}` +
+  `clientUuid` (idempotency, `crypto.randomUUID()` per submit) + `farmId` + `type`.
+- `UpdatePartyRequest` = partial editable fields + `farmId` + `updatedAt` (optimistic lock) + optional `active`.
+- Query keys: `['parties', farmId, 'list', {type, q}]` (`usePartiesQuery`, infinite); landowner picker
+  `[...list(farmId, {type:'LANDOWNER', q:''}), 'picker']`, one page of 100, keeps active rows only (client filter;
+  the backend's `active=true` parameter from REGISTRY_SPEC 3.1 is not used). Create and delete invalidate
+  `['parties', farmId, 'list']` on success, update on settle (also after a 409).
+- `useLandownersQuery(farmId)` is the cross-module export used by the land tenure picker ([[Orchards and Land]]).
+
+Source: `src/features/registry/schemas.ts`, `types.ts`, `api/*.ts`, `docs/design/REGISTRY_SPEC.md` section 3,
+`docs/API_NEEDS.md` AN-2.
+
+## Backend rules and how the UI reacts
+
+| Answer | Rule / spec | UI |
+|---|---|---|
+| 422 `VALIDATION` rule `3.10.5-unique` | duplicate name (3.10 / PL:30) | message «Bu bağda bu adda qeyd artıq var.» on «Ad» |
+| 422 `VALIDATION` with `details.field` = a form field | field validation | backend `message` on that field |
+| 422 `VALIDATION` rule `3.10.5-balance` | delete with open balance (S:152-153) | blocked delete dialog, no toast |
+| 409 `STALE_UPDATE` | stale `updatedAt` | toast «Qeyd başqa istifadəçi tərəfindən dəyişdirilib — siyahını yeniləyib yenidən cəhd edin.», list refetched |
+| 403 / 404 / network / other | RBAC, other orchard | toast via `errorMessageKey` ([[Auth and Shell]] mapping) |
+
+Name uniqueness follows the **owner rule** (Q9, AN-11): unique per orchard across all three party types, case,
+diacritics, `ə`/`e`, `ı`/`i`, spaces and punctuation ignored (prototype `_nrmNm`, P:7638). The backend today checks
+per (orchard, type) with only `İ I ı` folding; the frontend needs no change either way because it only shows the
+backend answer.
+
+Source: `src/features/registry/components/PartyFormDialog.tsx` (`applyServerError`), `DeletePartyDialog.tsx`,
+`PartyActiveSwitch.tsx`, `docs/design/REGISTRY_SPEC.md` 3.4, `MORNING_QUESTIONS.md` Q9.
+
+## Mock behaviour
+
+- Roles: read OWNER, ACCOUNTANT, MANAGER, VIEWER; write + OWNER, ACCOUNTANT, MANAGER; delete OWNER, ACCOUNTANT;
+  otherwise 401 / 403 via `guard`.
+- List: `farmId` missing -> 422 (field `farmId`), unknown farm -> 404; filter by `type`; `q` matches name, phone,
+  taxId, note, category, address (lowercase with az locale; real backend columns unknown, AN-8); sorted by name
+  (`localeCompare 'az'`); `limit` default 20, max 100.
+- POST: same `clientUuid` returns the first created row (201); duplicate by the owner rule -> 422 `3.10.5-unique`
+  with `details.field: 'name'`; new rows get `active: true`, `balance: null`.
+- PATCH: row must match id and `farmId` (404); `updatedAt` mismatch -> 409; rename re-checks the duplicate rule.
+- DELETE: non-zero `balance` -> 422 `3.10.5-balance` with `details.balance`; otherwise removed, 204.
+- Seed (`seedParties`, from the prototype seed, REGISTRY_SPEC section 6), balances in qəpik:
+  - `f1` Quba Bağı customers: Bakı Marketləri ASC (LEGAL, 1 240 000), Aaf Meyvə MMC (LEGAL, 820 000), Fermer
+    Kooperativi (LEGAL, inactive, 0), Araz Market ASC (address, taxId, note, balance null).
+  - `f2` Şamaxı Bağı customers: Şərab Zavodu №2, Gənclik Şərab MMC (1 560 000).
+  - `f1` suppliers: AgroKimya MMC («Dərman/gübrə», −640 000), Yara Azerbaijan («Gübrə»), Box Pak MMC («Tara»,
+    −120 000).
+  - Landowners: Quba Bələdiyyəsi (`f1`, `pty-l-01`), Şamaxı Bələdiyyəsi (`f2`, `pty-l-02`), Vüqar Nəsibov (`f2`,
+    `pty-l-03`) - referenced by the land tenure seed.
+
+Source: `src/mocks/handlers/parties.ts`, `src/mocks/fixtures.ts`.
+
+## Decisions and scope cuts
+
+- Form is a centred [[Modal]] like the prototype `catAdd`, not the brief's drawer (Q4, ADR 0005); rule for all
+  modules: use what the prototype screen uses.
+- Paging with a «Daha çox göstər» load-more button instead of the prototype's full list, because the backend pages 20 /
+  max 100 (G-13).
+- Backend search `q` instead of the prototype's client search over all columns (G-12, AN-8).
+- No column sort; fixed backend name order (G-11, AN-7).
+- Active switch also on phone cards, which the prototype lacks (G-25, owner kept it, Q10).
+- A duplicate on create shows the field error; the prototype instead selects the existing party with a toast (G-3).
+- Type change (backend PATCH allows it) is not exposed (G-22). Prototype name-keyed mechanisms (base-row overrides,
+  tombstones, rename map) dropped (G-23).
+- The landowners tab is in the phone «Bölmə» select, which the prototype's select lacks (REGISTRY_SPEC 1.2).
+- Name limit 120 in the form vs backend 200 for every text; address / note unlimited by owner rule (AN-10).
+
+Source: `docs/adr/0005-registry-form-modal.md`, `MORNING_QUESTIONS.md` Q4, Q10, `docs/design/REGISTRY_SPEC.md`
+section 4, `findings.md`.
+
+## Deviations from the prototype
+
+| Prototype | App | Reason |
+|---|---|---|
+| İşçilər, Kataloq and Sistem groups in the sidebar | only «Tərəflər» | other tabs not built |
+| detail «Mənbə», «Əlaqəli qeydlər — canlı» | not shown | AN-3 and no source field |
+| delete line «Heç bir qeyddə istifadə olunmayıb» / usage count | not shown | AN-3 / AN-4 |
+| «Bütün bağlar» merged list «Ad · Bağ» | notice instead of the list | AN-5 |
+| working İmport / İxrac | disabled, «Tezliklə» | Q11, AN-9 |
+| balance links to Kassa | plain text | Kassa module not built |
+| header button «+ Yeni qeyd» (REGISTRY_SPEC 1.3) | type-specific «Yeni müştəri» etc. | not recorded in VISUAL_DIFF; reason not documented |
+
+Aligned and measured (VISUAL_DIFF): save disabled until a name is typed, amber edit note, 130px detail label column,
+«Balans — canlı», phone «Bölmə» select, card line «kind · phone», bold «— hərəkət yoxdur», «Redaktə», table cell
+padding 20px / header 12px. See [[Visual Parity]].
+
+Source: `docs/design/VISUAL_DIFF.md`, `docs/design/REGISTRY_SPEC.md`.
+
+## Open items
+
+AN-2 balance + `hasMovements`, AN-3 related records, AN-4 usage count, AN-5 all-orchards list, AN-7 sort, AN-8 search
+columns, AN-9 import / export, AN-10 text limits, AN-11 name rule on the backend, AN-12 effective permissions - see
+[[API Needs]]. Owner questions Q4, Q8, Q9, Q10, Q11 are answered - see [[Open Questions]].
+
+Not started: the other registry tabs (İşçilər, Günəmuzd kateqoriyaları, Məhsullar, Sortlar, Əməliyyatlar,
+Materiallar, Vahidlər, İtki səbəbləri, Maliyyə kateqoriyaları, Sistem girişi & Rollar, Tənzimləmələr); their
+prototype columns, forms and backend gaps are in `REGISTRY_SPEC.md` section 5.
+
+Source: `docs/API_NEEDS.md`, `MORNING_QUESTIONS.md`, `docs/design/REGISTRY_SPEC.md` section 5.
+
+## Tests
+
+- `src/test/registry.test.tsx` (6): lists the selected orchard's customers only (no `f2` rows); creates a customer
+  and sees it in the table; duplicate name in another case and dotless/dotted i («BAKI MARKETLƏRİ ASC») shows the
+  name error; a party with an open balance cannot be deleted (confirm disabled); the Viewer sees the banner, no create
+  button, no switch; a name used by another party type in the same orchard («aaf meyve mmc» vs customer «Aaf Meyvə
+  MMC») is a duplicate (Q9).
+- `e2e/registry.spec.ts` (Playwright projects `desktop` and `phone`): log in at `/registry/customers`, create «E2E
+  Müştəri <timestamp>», find it in the table or the card list, reload and stay signed in, no console errors.
+
+Source: `src/test/registry.test.tsx`, `e2e/registry.spec.ts`, `playwright.config.ts`.
+
+Related: [[Auth and Shell]], [[Orchards and Land]], [[Roles and Permissions]], [[Business Rules]], [[UI Patterns]],
+[[index]].

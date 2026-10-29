@@ -1,0 +1,198 @@
+---
+type: questions
+updated: 2026-10-28
+tags: [questions]
+---
+# Open Questions
+
+All owner questions from the repo `C:\Users\user\Desktop\Shoomla Front\MORNING_QUESTIONS.md` (Q1..Q24), open ones with
+the default currently applied, answered ones with the answer; then open backend questions and contradictions between
+sources. Ids are stable: code comments cite them (for example Q1, Q3). Decisions grouped by topic: [[Decision Log]].
+Back to [[index]].
+
+## Still open (default applied in code)
+
+### Q20 - Plantings: «Sezonlar» sort table on a phone
+- Problem: the prototype keeps the six-column table (SORT · PƏNCƏRƏ · STATUS · YIĞIM · XƏRC · MAYA) at 390px. With
+  the prototype's «0 kq» values it fits; with real figures («5 000 kq (+120 cavan)», «0,1601 ₼/kq») each cell is
+  ~30-60px wide and numbers wrap mid-figure (checked side by side 2026-10-27).
+- **Default applied:** same grid as the prototype; figures wrap inside their cell instead of overlapping.
+- Alternative: on phones one card per variety (name on top, harvest / cost / maya below), like the Kvartallar list -
+  easier to read, but a deviation from the prototype.
+- Files: `src/features/plantings/components/SeasonsPanel.tsx`. See [[Plantings and Seasons]].
+
+### Q21 - Field work: who sees the module (Aqronom, Mühasib)
+- Problem: the prototype (QS-022, 25.10) shows Sahə işləri to the Aqronom view-only and hides it from the Mühasib;
+  the backend gives the Aqronom nothing (D26, 403) and the Mühasib read + export (FIELD_WORK_SPEC F-30, F-31).
+- **Default applied:** Aqronom hidden (a visible page would only show 403 errors); Mühasib hidden, as for plantings
+  (Q19).
+- Alternative: ask the backend to open the Aqronom read (3.11 recommendation chain) and show the journal read-only.
+- Files: `src/features/auth/permissions.ts` (fieldWork column). See [[Field Work]], [[Roles and Permissions]].
+
+### Q23 - Field work: the Operator's parcel and variety lookups
+- Problem: the Operator (briqadir, crew leader) is the main user of the plan drawer, but the backend gives the
+  Operator no land / plantings read (3.03:130 open, 3.05 Operator 403); 3.03:54 itself says field-work forms need a
+  parcel reference read. Without it the Operator cannot pick a parcel or a variety.
+- **Default applied:** the mock lets the Operator read the plantings list (parcels and varieties were already open to
+  all roles); backend asked for a narrow reference read (AN-59). Nav unchanged (no Plantings / Land for the Operator).
+- Alternative: a field-work lookup endpoint (`GET /v1/work-entries/lookups`) returning parcels with their planted
+  varieties.
+- Files: `src/mocks/handlers/plantings.ts` (`LIST_READERS`), `src/features/field-work/hooks/useFieldWorkLookups.ts`.
+  See [[Field Work]].
+
+### Q25 - Field work 15e: driver pay against the mock
+- Default applied: Yes, behind AN-63 / AN-64 (owner rule: prototype features, mocked endpoint); backend moved R-39 to a later wave (OQ2:169).
+- Source: repo `MORNING_QUESTIONS.md` Q25, `docs/design/FIELD_WORK_SPEC.md` 11.8.
+
+### Q26 - Field work 15e: water volume m³
+- Default applied: Hours only everywhere («Su: {göl} · {h} saat»), no m³ input - follows the owner's N5 note (P:4827).
+- Source: repo `MORNING_QUESTIONS.md` Q26, `docs/design/FIELD_WORK_SPEC.md` 11.8.
+
+### Q27 - Field work 15e: Operator and driver rates
+- Default applied (revised 2026-10-28): roles without money read see the driver and pay mode, never the rate or the
+  amount (consistent with PF F-12); alternative = show the amount (OQ2:66).
+- Source: repo `MORNING_QUESTIONS.md` Q27, `docs/design/FIELD_WORK_SPEC.md` 11.8.
+
+### Q28 - Field work 15e: machine busy check scope
+- Default applied: Same farm (machines are farm-bound, S12:174), any date; prototype checks every farm.
+- Source: repo `MORNING_QUESTIONS.md` Q28, `docs/design/FIELD_WORK_SPEC.md` 11.8.
+
+### Q29 - Field work 15e: fuel over the tank balance
+- Default applied: Block submit from the complete preview `fuel.short`; backend 409 R-47. Prototype greys the button but still saves (bug).
+- Source: repo `MORNING_QUESTIONS.md` Q29, `docs/design/FIELD_WORK_SPEC.md` 11.8.
+
+### Q30 - Field work 15e: who writes / corrects the water fact
+- Default applied: Field-work writers S M O; a correction needs a reason of at least 3 characters.
+- Source: repo `MORNING_QUESTIONS.md` Q30, `docs/design/FIELD_WORK_SPEC.md` 11.8.
+
+### Q31 - Field work 15e: motor-hours above 24 per line
+- Default applied: Keep the backend cap 24 000 milli; show its 422 under the field.
+- Source: repo `MORNING_QUESTIONS.md` Q31, `docs/design/FIELD_WORK_SPEC.md` 11.8.
+
+### Q32 - Field work 15f: PHI at harvest
+- Default applied: Amber + required reason (owner 18.10 «blokdansa xəbərdarlıq»); show the 423 when a farm runs block mode.
+- Source: repo `MORNING_QUESTIONS.md` Q32, `docs/design/FIELD_WORK_SPEC.md` 12.8.
+
+### Q33 - Field work 15f: re-entry stored as PHI
+- Default applied: Separate «Sahəyə çıxış» flag, no chip; PHI chip, filter and resolve only for harvest (the prototype mixes them, P:14856).
+- Source: repo `MORNING_QUESTIONS.md` Q33, `docs/design/FIELD_WORK_SPEC.md` 12.8.
+
+### Q34 - Field work 15f: «tövsiyəsiz dərmanlama»
+- Default applied: Build only the «differs from the recommendation» case; turn on the no-recommendation case with the agronomy module.
+- Source: repo `MORNING_QUESTIONS.md` Q34, `docs/design/FIELD_WORK_SPEC.md` 12.8.
+
+### Q35 - Field work 15f: late-season reason
+- Default applied: Keep the prototype UI (reason in «Qeyd»); the note is also sent as `lateReason`. Built in 15f-1.
+- Source: repo `MORNING_QUESTIONS.md` Q35, `docs/design/FIELD_WORK_SPEC.md` 12.8.
+
+### Q36 - Field work 15f: re-entry units
+- Default applied: Three fields as the prototype (hand / machine days, wash hours), asked from the backend (AN-74).
+- Source: repo `MORNING_QUESTIONS.md` Q36, `docs/design/FIELD_WORK_SPEC.md` 12.8.
+
+### Q37 - Field work 15f: PHI resolve
+- Default applied: Sahib only, reason ≥ 5, undo without a reason but with an audit line.
+- Source: repo `MORNING_QUESTIONS.md` Q37, `docs/design/FIELD_WORK_SPEC.md` 12.8.
+
+### Q38 - Field work 15f: a no-material spray on a recommendation-linked line
+- Default applied: as the prototype, both the no-material reason and the recommendation-diff reason.
+- Source: repo `MORNING_QUESTIONS.md` Q38.
+
+### Q39 - Materials: Operator on Materiallar & Anbar: view or full?
+- Owner answer 2026-10-29: as proposed - **view** - page readable, no «Alış», «Sayım», «Transfer», «Toplu qiymət», money hidden (backend READ_ONLY; prototype hides the same buttons)
+- Source: repo `MORNING_QUESTIONS.md` Q39, `docs/design/MATERIALS_SPEC.md` 11.
+
+### Q40 - Materials: Batches with the same location and price: one row or many?
+- Owner answer 2026-10-29: as proposed - **one row per batch** («MA-№ · tarix», price, qty) as the backend returns
+- Source: repo `MORNING_QUESTIONS.md` Q40, `docs/design/MATERIALS_SPEC.md` 11.
+
+### Q41 - Materials: «Vəziyyət: Yararsız (silinmə qeydi)» in the purchase drawer?
+- Owner answer 2026-10-29: as proposed - **drop it** - every purchase goes to «Anbarda»; unusable stock is written as a disposal (Ziyan)
+- Source: repo `MORNING_QUESTIONS.md` Q41, `docs/design/MATERIALS_SPEC.md` 11.
+
+### Q42 - Materials: «Sahədə işlək» before the backend has `IN_FIELD`?
+- Owner answer 2026-10-29: as proposed - **card shown with «tezliklə» in iteration 1, built in iteration 3 against AN-87 mocks**
+- Source: repo `MORNING_QUESTIONS.md` Q42, `docs/design/MATERIALS_SPEC.md` 11.
+
+### Q43 - Materials: Show the reason field by comparing typed count with the shown system value?
+- Owner answer 2026-10-29: as proposed - **yes** - an equality check, not arithmetic; the difference text and value come from the preview (AN-85)
+- Source: repo `MORNING_QUESTIONS.md` Q43, `docs/design/MATERIALS_SPEC.md` 11.
+
+### Q44 - Materials: «Nağd» purchase with an empty price?
+- Owner answer 2026-10-29: as proposed - **not allowed** - price required unless «Köhnə qeyd» (backend 422)
+- Source: repo `MORNING_QUESTIONS.md` Q44, `docs/design/MATERIALS_SPEC.md` 11.
+
+### Q45 - Materials: Where are purchases listed and voided?
+- Owner answer 2026-10-29: as proposed - **in the finance Məsrəf / Sərmayə lists when the finance module is built** (prototype)
+- Source: repo `MORNING_QUESTIONS.md` Q45, `docs/design/MATERIALS_SPEC.md` 11.
+
+### Q46 - Materials: Bulk price list: include fully spent unpriced batches?
+- Owner answer 2026-10-29: as proposed - **yes** - they make maya incomplete; show qty 0 with «tam sərf olunub» **(inferred text)**
+- Source: repo `MORNING_QUESTIONS.md` Q46, `docs/design/MATERIALS_SPEC.md` 11.
+
+### Q47 - Materials: «Bütün bağlar» mode on this page?
+- Owner answer 2026-10-29: «Bütün bağlar» shows the org total, view only; writes need one farm (P:9374); AN-92.
+- Source: repo `MORNING_QUESTIONS.md` Q47, `docs/design/MATERIALS_SPEC.md` 11.
+
+### Q48 - Materials: Store category source?
+- Withdrawn 2026-10-29: the prototype settles it (category chosen in Registry -> Materials, Task 15b, P:7953); backend gap AN-79.
+- Source: repo `MORNING_QUESTIONS.md` Q48, `docs/design/MATERIALS_SPEC.md` 11.
+
+### Q49 - Materials: Tara (N1) timing?
+- Owner answer 2026-10-29: as proposed - **iteration 3 against mocks, segment «Tara» shown «tezliklə» until then**
+- Source: repo `MORNING_QUESTIONS.md` Q49, `docs/design/MATERIALS_SPEC.md` 11.
+
+## Answered
+
+| Id | Question | Answer (date) | Pages |
+|---|---|---|---|
+| Q1 | Token transport: httpOnly refresh cookie or tokens in the body? | httpOnly refresh cookie (2026-10-27). Implemented in frontend and MSW mock; backend change AN-1; ADR 0004 revised. Earlier default: body tokens in a non-persisted store, so every reload signed the user out | [[Auth and Shell]], [[ADR Index]] 0004 |
+| Q2 | Backend repo, `openapi.json`, dev API URL | Not available yet; continue on the Zod + MSW contract, ADR 0003 stays (2026-10-27). When available: openapi-typescript, replace `schemas.ts` response parts, `VITE_API_BASE_URL` to the dev API, `VITE_API_MOCKING=false` | [[API Needs]] AN-0, [[ADR Index]] 0003 |
+| Q3 | Six roles in the backend vs four in the brief; what does MANAGER see? | Six roles; MANAGER sees everything OWNER sees; feature write rules follow backend RBAC (MANAGER cannot delete parties) (2026-10-27) | [[Auth and Shell]], [[Roles and Permissions]] |
+| Q4 | Registry form: prototype modal or brief's right-side drawer? | Modal, as in the prototype; rule for all modules: use what the prototype screen uses (2026-10-27) | [[Registry]], [[Modal]], [[Drawer]], ADR 0005 |
+| Q5 | Hosting / deploy target and git remote | No decision yet; stay local, no remote, no push; revisit with backend hosting (2026-10-27) | [[Frontend Overview]] |
+| Q6 | `farm` in code vs "orchard" / "bağ" in the UI | Keep `farm` in code (matches the API); "orchard" only in EN copy (2026-10-27) | [[Glossary]] |
+| Q7 | English copy review | Keep Claude's EN copy; one review pass when the modules are done (2026-10-27) | [[Frontend Overview]] |
+| Q8 | Accountant on Registry: view-only (prototype) or write (backend RBAC)? | Backend RBAC (create, update, delete) stays; the owner can change permissions anyway; backend v1 roles are fixed in code (editable matrix is v2); long term the UI reads effective permissions from the API (AN-12) (2026-10-27) | [[Registry]], [[Roles and Permissions]] |
+| Q9 | Party name uniqueness: owner rule or backend rule? | Owner rule: unique per orchard across all party types, diacritics folded («Aaf Meyvə» = «Aaf Meyve»); backend change AN-11; the mock already follows it; no frontend UI change (2026-10-27) | [[Registry]], [[API Needs]] AN-11 |
+| Q10 | Active switch on mobile cards | Keep it (the prototype had no way to toggle active on phones, G-25) (2026-10-27) | [[Registry]] |
+| Q11 | Registry import / export | Wait for the backend (registry CSV export and import rules, AN-9) (2026-10-27) | [[Registry]], [[API Needs]] AN-9 |
+| Q12 | Version pins below latest (TS 6.0, ESLint 9, @hookform/resolvers 5.9) | Closed as technical (2026-10-27): pins stay until typescript-eslint and eslint-plugin-jsx-a11y support the newer majors; re-check with `npm view` | [[ADR Index]] 0001 |
+| Q13 | Land: what does the tree column mean? | Keep «Ağac (tutum)» ("trees (capacity)") with a hint; planted counts requested as AN-13 (2026-10-27). Backend `treeCount` is capacity, the prototype's «Ağac» is planted trees (L-5) | [[Orchards and Land]] |
+| Q14 | R-29 edge rule: prototype or backend formula? | Backend rule `length >= trees × spacing`; the prototype rounding is retired; no frontend check (2026-10-27) | [[Orchards and Land]], [[Business Rules]] |
+| Q15 | Who may restore an archived kvartal? | Sahib and Menecer (backend RBAC), not only Sahib as in the prototype (2026-10-27) | [[Orchards and Land]] |
+| Q16 | Orchards & Land iteration 2 order | Tenure next, then «Yeni bağ»; live wizard preview and hard delete wait for AN-15 / AN-17 (2026-10-27) | [[Orchards and Land]] |
+| Q17 | Prototype elements without backend data | Show them disabled with a «tezliklə» (coming soon) hint; built 2026-10-27 (9832b20). Earlier default: not shown | [[ComingSoon]], [[Visual Parity]] |
+| Q18 | Plantings: enable «Sil» before the backend delete guard exists? | Wait for the backend guard (AN-39); «Sil» stays disabled «tezliklə» (2026-10-27). Reason: delete would orphan maya, harvest and work history | [[Plantings and Seasons]] |
+| Q19 | Plantings: Mühasib access | Keep the module hidden for the accountant (prototype matrix P:7758), although the backend allows read (2026-10-27) | [[Plantings and Seasons]], [[Roles and Permissions]] |
+| Q22 | Field work: running sums in the plan drawer and harvest split | The prototype is the reference; the backend computes every figure; live sums come from backend preview endpoints (AN-52, AN-57), mocked in MSW (2026-10-27). Earlier default (no running sums) withdrawn | [[Field Work]], [[API Needs]] |
+| Q24 | Field work: may the Operator plan «İşə görə» (piece pay)? | No; and monthly staff can never be paid by the piece - piece pay is for day workers only (2026-10-28). Built: Operator cannot pick it; in piece mode «Aylıq maaşlı» is off and a monthly line blocks save; mock 422 `piece-monthly` | [[Field Work]] |
+
+## Open backend questions (not owner questions)
+
+- **AN-48:** replant writes a same-variety planting on the source rows without R-15, but PATCH re-checks R-15 - does a
+  later edit answer 409 SAME? The mock answers SAME; a review finding on this was kept as "the backend's own rule".
+  See [[API Needs]], [[Plantings and Seasons]].
+- **AN-60:** the attendance sheet joins (came, unassigned, idle / over per category) and a pending-day read without a
+  date range are mocked; the backend report has work facts only. See [[Field Work]].
+- **AN-61:** material lines of the complete modal - batch item names (`materialName`, `unit`, `inStockMilli`, ...)
+  and a complete preview that takes `materials[]`, `solutionMilli`, `tankCount` and answers `stockShort[...]` and the
+  dose figures; mocked meanwhile. See [[Field Work]].
+- The full list of backend gaps (AN-0 onwards) is in [[API Needs]].
+
+## Contradictions between sources (and how each was resolved)
+
+| Contradiction | Resolution |
+|---|---|
+| Brief: "right-side drawer for create forms" vs prototype Registry modal | Q4: follow the prototype per screen |
+| Brief: four roles vs backend six roles | Q3: six roles, MANAGER = OWNER |
+| Prototype: Accountant view-only on Registry vs backend RBAC write | Q8: backend RBAC |
+| Owner 19.10 name rules vs backend `catalogue_name_key` (per type, folds only `İ I ı`) | Q9: owner rule, backend change AN-11 |
+| Prototype «Ağac» (planted) vs backend `treeCount` (capacity) | Q13: «Ağac (tutum)» + AN-13 |
+| Prototype R-29 rounding vs backend `length >= trees × spacing` | Q14: backend rule |
+| Prototype: only Sahib restores a kvartal vs backend Sahib + Menecer | Q15: backend RBAC |
+| Prototype hides plantings from Mühasib vs backend read | Q19: prototype (hidden) |
+| Prototype shows field work to Aqronom vs backend 403 | Q21: open, hidden by default |
+| Plantings live calculation: backend spec says client-side (S5:60), project rule says the backend computes | Project rule wins (ADR 0002); request AN-26 |
+
+Sources: `C:\Users\user\Desktop\Shoomla Front\MORNING_QUESTIONS.md` Q1-Q24; previous version of this page;
+`progress.md` (review notes for AN-48).

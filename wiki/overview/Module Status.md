@@ -1,0 +1,26 @@
+---
+type: overview
+updated: 2026-10-28
+tags: [status]
+---
+# Module Status
+
+Product module pages: `C:\Users\user\Desktop\Layihə analizi və hesabat\wiki\modules\`. Back to [[index]]; overview in
+[[Frontend Overview]]. Question ids refer to [[Open Questions]].
+
+| Module | Status | Feature folder | Frontend page | Open questions |
+|---|---|---|---|---|
+| Auth, shell, orchard switcher | done | `features/auth`, `features/farm-scope`, `src/app/layout` | [[Auth and Shell]] | Q1, Q3, Q5 |
+| Registry - parties (customers, suppliers, landowners) | done (import/export deferred) | `features/registry` | [[Registry]] | Q4, Q8, Q9, Q10, Q11 |
+| Registry - other tabs (workers, materials, machinery...) | not started | - | [[Registry]] | - |
+| Dashboard (İdarə paneli) | not started (placeholder) | - | - | - |
+| Orchards & Land (Bağlar & Torpaq) | iterations 1-2 done (incl. tenure); visual parity done | `features/land` | [[Orchards and Land]] | Q17 |
+| Plantings & Seasons (Əkmələr & Mövsümlər) | iterations 1-2 done (seasons close / reopen, replant / fill) | `features/plantings` | [[Plantings and Seasons]] | Q18, Q19, Q20 |
+| Field work (Sahə işləri) | iteration 1 done; iteration 2: 15a attendance, 15b materials + dose, 15c piece pay, 15d full-size fill, 15e machinery / fuel / driver / irrigation, 15f-1 season gates, 15f-2 PHI, 15f-3 re-entry, 15f-4 agronomy, 15g docs + final review done (phase 15 complete) | `features/field-work` | [[Field Work]] | Q21, Q23 |
+| Materials & Stock (Materiallar & Anbar) | 16a spec, 16b skeleton, 16c stock views done; 16d purchase drawer next | `features/materials` | [[Materials and Stock]] | Q39-Q49 answered |
+| Finance (Maliyyə) | not started (placeholder) | - | - | - |
+| Agronomy (Aqronomluq) | not started (placeholder); large backend gap | - | - | - |
+| Irrigation & Reservoirs (Suvarma & Göllər) | not started (placeholder); large backend gap | - | - | - |
+| Machinery (Texnika) | not started (placeholder) | - | - | - |
+| Alerts (Xəbərdarlıqlar) | not started (placeholder) | - | - | AN-6 in [[API Needs]] |
+| Audit log (Audit jurnalı) | not started (placeholder) | - | - | - |

@@ -1,0 +1,411 @@
+---
+type: module
+updated: 2026-10-28
+tags: [module, plantings, seasons]
+---
+# Plantings and Seasons
+
+«Əkmələr & Mövsümlər» (plantings and seasons): perennial plantings per parcel («kvartal»), tree losses, replanting,
+and the (orchard, product) harvest seasons with their close / reopen. Third module, after [[Registry]] and
+[[Orchards and Land]]; [[Field Work]] reads its parcels and planted varieties. Status row in [[Module Status]].
+
+- Iteration 1 done 2026-10-27, repo commit `58fe4a6`; iteration 2 (seasons panel, replant / fill) done 2026-10-27,
+  commit `dd01f13`. Nothing in progress. Next work only when an API need below is answered or the owner asks.
+- Backend names: Əkmə = planting, Sort = variety (`varietyId`), Mövsüm / Sezon = season, Ting = sapling, Kvartal =
+  parcel, Seksiya = section (`sectionIndex`, 1-based), Cərgə = row. See [[Glossary]].
+- Golden rule: the backend computes every figure (tree counts, live counts, free space, maya). The prototype computes
+  them in JS; the frontend only formats. Missing figures are shown as «tezliklə» ([[ComingSoon]]) and listed in
+  [[API Needs]] (AN-26..AN-48). See [[Business Rules]].
+
+Sources: repo `docs/design/PLANTINGS_SPEC.md` (prototype P:867-1155, P:4901-5058, P:6472-6857; backend
+`3.05-plantings.md` = S5, `PLAN-plantings.md` = PP, `PLAN-mvp2.md` W4b = PM), `task_plan.md` phase 13, `progress.md`.
+
+## Where it lives (file map)
+
+| Path (repo `src/`) | Role |
+|---|---|
+| `features/plantings/schemas.ts` | Zod contract (API shapes + form schemas) |
+| `features/plantings/types.ts` | inferred types and request bodies (`CreatePlantingRequest`, `ReplantRequest`, ...) |
+| `features/plantings/api/plantingsApi.ts` | endpoints, `plantingKeys` query keys, `allPages` paging helper |
+| `features/plantings/api/usePlantingQueries.ts` | `usePlantingsQuery`, `usePlantingCardQuery`, `useSeasonsQuery`, `useSeasonMayaQuery`, `useVarietiesQuery` |
+| `features/plantings/api/usePlantingMutations.ts` | create / update / addLoss / replant / fill / closeSeason / reopenSeason mutations |
+| `features/plantings/hooks/useActiveParcels.ts` | every ACTIVE parcel of the orchard (reads all land pages) |
+| `features/plantings/hooks/useParcelPlantings.ts` | `usePlantingsByParcel` (group by parcel, variety names by id), `useParcelPlantings` |
+| `features/plantings/hooks/usePlantingDrawer.tsx` | the drawer and its openers, also used by the land detail |
+| `features/plantings/permissions.ts` | `plantingPermissions(role)` -> `canWrite`, `canManageSeasons` |
+| `features/plantings/format.ts` | `todayIso`, `nextDayIso`, `lossRows`, `formatRowRanges`, `distinctVarietyIds` |
+| `features/plantings/components/PlantingsView.tsx` | page: header, read-only callout, all-orchards notice, layout |
+| `components/PlantingKpis.tsx`, `SeasonStrip.tsx`, `SeasonsPanel.tsx` | KPI row, season strip, «Sezonlar» panel |
+| `components/ParcelPlantingList.tsx`, `ParcelPlantingPanel.tsx`, `PlantingHistory.tsx` | «Kvartallar» list, parcel panel, «Tarixçə» |
+| `components/PlantingDrawer.tsx`, `LossDialog.tsx`, `ReplantDialog.tsx`, `CloseSeasonDialog.tsx`, `ReopenSeasonDialog.tsx` | forms F1, F2, F5, F7, F8 |
+| `components/ParcelVarieties.tsx` | land detail attribute «Sortlar» |
+| `pages/ParcelPage.tsx` | wires plantings into the land detail (no feature-to-feature cycle) |
+| `mocks/plantings.ts`, `mocks/handlers/plantings.ts` | mock data and MSW handlers |
+| `test/plantings.test.tsx`, `../e2e/plantings.spec.ts` | tests |
+
+Public barrel `features/plantings/index.ts` exports `PlantingsView`, `ParcelVarieties`, `usePlantingDrawer`,
+`useActiveParcels`, `usePlantingsByParcel`, `plantingKeys`, `plantingPermissions`, `distinctVarietyIds`,
+`formatRowRanges`, `todayIso` and the types. [[Field Work]] imports from this barrel.
+
+Source: `src/features/plantings/`, `src/pages/ParcelPage.tsx`.
+
+## Roles
+
+| Role | Nav (`features/auth/permissions.ts`) | Writes (`plantingPermissions`) | Seasons close / reopen |
+|---|---|---|---|
+| Sahib (OWNER) | full | plantings, losses, replant, fill | yes (`canManageSeasons`) |
+| Menecer (MANAGER) | full | same as Sahib | no - backend 403 (PM:233) |
+| Baxış (VIEWER) | view | none; callout `common.readOnlyRole` | no |
+| Mühasib (ACCOUNTANT) | none (owner answer Q19: follow the prototype; the backend would allow read) | - | - |
+| Aqronom, Operator | none | - | - |
+
+- `canWrite` is also false in "Bütün bağlar" (all orchards): `PlantingsView` shows the info callout
+  «Bütün bağlar seçilib. Əkmələr bağ-bağ aparılır — siyahını görmək və əkmə qeyd etmək üçün yuxarıdan bir bağ seçin.»
+- Write buttons are hidden by permission; the prototype renders some without a role check (P-43). Hiding is UX only;
+  the backend enforces RBAC (AN-12).
+- The mock lets the Operator read `GET /v1/plantings` (list only) for the field-work pickers (AN-59, Q23), without
+  showing the module in the nav.
+
+Detail on all roles: [[Roles and Permissions]]. Source: `src/features/plantings/permissions.ts`,
+`src/features/auth/permissions.ts`, `PLANTINGS_SPEC.md` 1.4, `MORNING_QUESTIONS.md` Q19, Q23.
+
+## Screens and states
+
+Route `/plantings`; the open parcel and tab live in the URL: `?parcel=<id>&tab=history` (default tab = Sortlar, no
+`tab` param), written with `replace`, so reload and back keep them. Page states: `ListSkeleton` while parcels,
+plantings or varieties load; `ErrorState` with retry ([[Data States]]).
+
+### Header
+Title from nav «Əkmələr & Mövsümlər», subtitle «Çoxillik əkmələr və illik məhsul mövsümləri». Primary «Yeni əkmə»
+(writers, one orchard selected) opens the drawer on the first parcel with no variety preselected (P:16442-16444).
+
+### V1 KPI row - «tezliklə»
+Three cards «Əkili sahə», «Ağac», «Bu sezon yığım», value «—», each wrapped in [[ComingSoon]]. No backend rollup
+(AN-29, AN-30, AN-13); summing in the frontend is forbidden.
+
+### V2 Season strip
+One card per OPEN season: «{farm} · {product} · {dd.mm.yyyy} → açıq», second line «açıq» (no «N/M sort bitdi»,
+AN-43). Trailing button «İdarə et ›» / «Bağla» toggles the V3 panel. Skeleton while loading, `ErrorState` on failure,
+nothing when no season is open.
+
+### V3 «Sezonlar» panel (iteration 2)
+- Note «Sezon = məhsul: bütün sortlar birgə bağlanır. Hər sortun öz mayası var; sort fərqi «yığım bitdi» işarəsi ilə.»
+- One block per open (orchard, product) season: «{farm} · {product}», range «{start} → açıq», totals
+  «mayaya: {kg} · {cost}» plus « · cavan kvartallarda +{kg} (sərmayə)» when young harvest > 0, «Sezonu bağla»
+  (Sahib only) opens F7.
+- Sort table, columns SORT · PƏNCƏRƏ · STATUS · YIĞIM · XƏRC · MAYA. One row per variety planted on that product's
+  parcels. YIĞIM «{kg} (+{young} cavan)», XƏRC money, MAYA ₼/kq or «—» - all from `GET /v1/finance/maya`. PƏNCƏRƏ and
+  STATUS show «—»; rows are not clickable (no F6 window modal; AN-43).
+- Archive «▸ Arxiv: N bağlı sezon»: rows «start → end», chip «bağlı», «Mayaya bax» as [[ComingSoon]] (finance module
+  not built), «Yenidən aç» (Sahib, first = last closed season only) opens F8. No «bağladı: who · when» / «səbəb»
+  (AN-42).
+- Maya loading: skeleton; maya error: `ErrorState` inside the block.
+
+### V4 «Kvartallar» list
+Every ACTIVE parcel of the orchard (archived filtered out, P-44), grouped by product. Row: label, variety names
+(«əkmə yoxdur» when none), area in ha, status chip and yield cell as «—» [[ComingSoon]] (AN-30, AN-44), «+ Əkmə»
+for writers when the parcel has no planting. Search «Axtar: kvartal, sort…» filters the loaded rows by label, product
+and variety names (client side; backend has no `q`). No hit: «Kvartal tapılmadı.». Empty orchard: «Bu bağda hələ
+kvartal yoxdur — əvvəl Bağlar & Torpaq bölməsində kvartal yaradın.». Clicking the open parcel again closes the panel;
+on a phone the list hides while a parcel is open.
+
+### V5 Parcel panel
+Title «{product} · {label}», summary «{area} · {N} sort» or «{area} · əkmə yoxdur». Desktop close button «Paneli
+bağla»; phone back «‹ Kvartallar». Tabs (only when the parcel has plantings): «Sortlar», «Cərgə xəritəsi»
+([[ComingSoon]], needs AN-19), «Tarixçə». Empty: «Bu kvartalda hələ əkmə qeyd olunmayıb.». Footer «+ Əkmə bu
+kvartala» (writers).
+
+- **Sortlar** accordion, one row per planting: variety name, loss badge «− N itki» from `lostCount`, expanded fields
+  «Əkim tarixi», «Ağacın yaşı (alınarkən)» (stored `treeAge`, age at purchase, not current age - P-22),
+  «Ağac sayı» (`liveCount`), «Cərgələr» (`formatRowRanges`, «1–9, 11–19»), «Seksiya» («Bütün cərgə boyu» or
+  «Yalnız {ordinal} seksiya»), «Məhsuldar ömür» («{n} il · standart» from `lifespanDefault` or «{n} il»). Buttons
+  «Redaktə» (F1 edit), «İtki / köçür» (F2), «Sil» disabled [[ComingSoon]] (Q18, AN-39).
+- **Tarixçə**: per planting with losses, the card `GET /v1/plantings/{id}` lists each loss «{qty} ağac · {reason}»,
+  «cərgə {rows}», date, «→ yeri doldurulub ({date})» when filled, and «Yenidən əkin» (writers, only when not filled
+  and the loss has rows). Empty: «Tarixçə hələ yoxdur — ilk mövsüm bağlananda məhsul, gəlir və plan/fakt burada
+  yığılacaq; itkilər də burada görünür.». No per-season yield cards (dropped by the backend, P-38).
+
+### Land hooks
+`src/pages/ParcelPage.tsx` gives the land detail «Əkmə qeyd et» (opens F1 for that parcel with its first variety,
+writers only) and the «Sortlar» attribute (`ParcelVarieties`, empty text `land.detail.noPlanting`). Wired in the page
+layer so land and plantings never import each other ([[Orchards and Land]]).
+
+Source: `src/features/plantings/components/*.tsx`, `src/shared/i18n/locales/az.json` (`plantings.*`),
+`PLANTINGS_SPEC.md` 2.1-2.6, 8.1.
+
+## Forms
+
+### F1 Planting drawer (`PlantingDrawer.tsx`)
+[[Drawer]] width `ml` = `min(80vw, 950px)`, [[Field]] `size="compact"`. Title «Yeni əkmə» / «Əkməni redaktə et»,
+subtitle «Ağaclar anbarda «sahədə işlək» kimi görünür; yeni əkin tingi anbardan da çıxarır» / «Dəyişiklik Audit
+jurnalına düşür». Footer «Əkməni yarat» / «Yadda saxla».
+
+| Field (AZ label) | Form value | Client validation (`plantingFormSchema`) | Sent as |
+|---|---|---|---|
+| mode cards «Mövcud əkinin qeydi» / «Yeni əkin» | - | create only; «Yeni əkin» is [[ComingSoon]] (AN-32) | `mode: 'RETROSPECTIVE'` always |
+| «Bağ» | - | select disabled (current orchard) | `farmId` added by the mutation |
+| «Kvartal» | `parcelId` | required; disabled in edit (parcel is immutable, P-17) | `parcelId` (create only) |
+| «Hara əkilib» (only if the parcel has sections) | `sectionIndex` '' or '1'.. | - | `sectionIndex` null or 1-based number |
+| «Məhsul» | `productId` | picker filter only | not sent (backend derives product from variety) |
+| «Sort» | `varietyId` | required; placeholder «— sort seçin —» | `varietyId` |
+| «Cərgələr (kvartalda N cərgə var)» lines «başlanğıc» / «son» / «ağac/cərgə» | `ranges[]` | `fromRow`, `toRow` whole ≥ 1; `toRow ≥ fromRow` (`rangeOrder`); `treesPerRow` '' or whole ≥ 1; min 1 line; «İnterval əlavə et» / «İntervalı sil» | `rowRanges[{fromRow, toRow, treesPerRow: n or null}]` |
+| «Əkim tarixi» | `plantDate` | required; default today | `plantDate` |
+| «Ağac yaşı (alınarkən)» | `treeAge` | whole ≥ 0; default '1' | `treeAge` |
+| «Məhsuldar ömür (il) — istəyə görə» | `lifespanYears` | '' or whole ≥ 1 | number or null |
+| geometry box | - | read only: «Cərgə uz. X m · cərgə arası Y m · ağac arası Z m» | - |
+
+- One variety per save: «sort/tarix fərqləndir» and «Digər sort…» are not built (P-11, AN-33).
+- No live calculation, row strip or pre-save R-15 banners: the backend answers after submit (AN-26).
+- `clientUuid` is generated once per drawer, so a retried POST is idempotent. PATCH sends the loaded `updatedAt`.
+- Server answers mapped (`handleError`):
+
+| Answer | UI |
+|---|---|
+| 409 `OVERLAP_CONFLICT` `details.kind` SAME (case-insensitive) | form banner «Cərgə {rows}: bu sort onsuz da bu cərgə(lər)dədir — üst-üstə yazılmır. Sayı dəyişmək üçün köhnə qeydi redaktə edin.» |
+| 409 `OVERLAP_CONFLICT` NEED_COUNT | banner «Cərgə {rows}: cərgədə artıq başqa sort var. Seçdiyiniz sortu bu cərgələrə ƏLAVƏ etmək üçün intervalın yaşıl xanasına ağac sayını yazın.» |
+| 422 rule `R-17` | on «Əkim tarixi»: «Əkmə tarixi gələcəkdə ola bilməz — tarixi yoxlayın.» |
+| 422 rule `R-15-clip` | banner «Bəzi cərgələr seçilmiş seksiyaya çatmır (qısa cərgə) — ...» |
+| 422 rule `3.10.5-fk` | banner «Kvartal arxivdədir və ya sort aktiv deyil — siyahını yeniləyin.» |
+| 422 `details.field = rowRanges` | banner «Cərgə intervalı xətalıdır — rəqəmlər kvartalın cərgə sayı aralığında olmalı, son ≥ başlanğıc.» |
+| 422 other `details.field` in parcelId / sectionIndex / varietyId / plantDate / treeAge / lifespanYears | message on that field |
+| anything else (incl. 409 `STALE_UPDATE`) | toast via `errorMessageKey`; the update mutation refetches on settle |
+
+### F2 Tree loss (`LossDialog.tsx`)
+[[Modal]] `wide` (880px from 960px). Title «Ağac itkisi / köçürmə»; segment «İtki (ziyan)» active, «Başqa yerə
+köçürmə» [[ComingSoon]] (AN-36). Context: Kvartal, Cərgələr, Sort, Hazırda (live).
+
+| Field | Validation (`lossFormSchema`) | Sent |
+|---|---|---|
+| «İtən ağac sayı» `qty` | whole ≥ 1 | `qty` |
+| «Tarix» `lossDate` | required | `lossDate` |
+| «Səbəb» | select of base reasons «Quruma», «Məhsuldar deyil — çıxarıldı», «Zərərverici / xəstəlik», «Mexaniki zədə», «Şaxta / dolu», or «+ Başqa səbəb…» free text («Səbəbi yazın»); ≥ 3 chars | `reason` (free text, not stored as a catalogue, AN-37) |
+| «Cərgə №si» `rows` | '' or «61» / «60-68» (`ROW_SPAN`), end ≥ start | `fromRow`, `toRow` (null when empty) |
+
+422 `details.field = qty` -> «Say 1 ilə mövcud ağac sayı ({live}) arasında olmalıdır.»; `lossDate` -> «Tarix əkim
+tarixindən əvvəl ola bilməz.»; else toast. Submit «İtkini qeyd et», cancel «İmtina».
+
+### F5 Replant (`ReplantDialog.tsx`)
+[[Modal]], opened from a Tarixçə loss row. Title «{variety} — yenidən əkin», info «{parcel} · cərgə {rows} ·
+çıxarılan: {qty} ağac ({reason}, {date})». Fields «Əkilən ağac sayı» (whole ≥ 1) and «Əkin tarixi» (required). No
+«maksimum N»: the free-space figure has no read field (AN-31).
+- 409 `OVERLAP_CONFLICT` that is not a row conflict (kind other than SAME / NEED_COUNT, inferred `NO_FREE_SPACE`)
+  -> blocked state: amber text «Bu cərgələrdə boş yer qalmayıb — ...» and the button «Yeri doldurulub — işarələ»
+  (calls fill) instead of «Əkildi qeyd et».
+- 422 `qty` with `details.max` -> «Say boş yerdən çoxdur — maksimum {max}.»; 422 `plantDate` + R-17 -> «Əkin tarixi
+  gələcəkdə ola bilməz.»; else toast.
+
+### F7 Close season (`CloseSeasonDialog.tsx`)
+[[Modal]] `large` (520px), Sahib only. Title «{farm} · {product} — sezonu bağla». Fields «Son tarix» (default today)
+and «Səbəb (məcburi — amber bəndlər var)». Line «Növbəti sezon avto açılır» = end + 1 (`nextDayIso`, formatting).
+- While typing: end before season start -> «Son tarix sezon başlanğıcından ({start}) əvvəl ola bilməz.»; end after
+  today -> «Gələcək tarixlə sezonu bağlamaq olmaz.» (mirror of the prototype input check; backend R-07a decides).
+- Flow: first submit goes without a reason. A 422 rule `R-07a-checks` returns `details.warnings[{code, message}]`;
+  the dialog lists them in amber (codes NO_HARVEST, UNFINISHED_VARIETY, OPEN_WORK, SALE_OVER_HARVEST have AZ texts,
+  unknown codes show the server message or «Bağlamadan əvvəl yoxlanmalı bənd var.») and now requires a reason ≥ 3.
+  Warnings are bound to the end date they were checked for; a new date needs a new check.
+- 409 `STALE_UPDATE` (season no longer open): toast, dialog closes, list refreshes.
+
+### F8 Reopen season (`ReopenSeasonDialog.tsx`)
+[[Modal]] `medium` (480px), Sahib only, last closed season only. Text «Sezon {range} yenidən açılır. {next}-dən
+açılmış növbəti sezon silinir və həmin tarixdən sonrakı qeydlər bu sezona qayıdır — maya rəqəmləri dəyişəcək.»,
+«Səbəb (məcburi)» ≥ 3. 409 or 423 -> toast «Sezonu yenidən açmaq olmur — növbəti sezona satış yazılıb və ya siyahı
+köhnəlib. Siyahını yeniləyin.» (backend docs disagree on 409 vs 423, P-40).
+
+Source: `src/features/plantings/schemas.ts`, `components/PlantingDrawer.tsx`, `LossDialog.tsx`, `ReplantDialog.tsx`,
+`CloseSeasonDialog.tsx`, `ReopenSeasonDialog.tsx`, `PLANTINGS_SPEC.md` 3.1-3.8.
+
+## Endpoints and shapes
+
+All under `/v1`, envelope `{data, meta}` / `{error:{code, message, details, requestId, rule?}}`. Lists are paged
+(`limit` 100 = backend maximum); `allPages` reads every page because the screens group whole lists by id.
+
+| Method | Path | Request | Response schema |
+|---|---|---|---|
+| GET | `/plantings?farmId=` | - | page of `plantingSchema` |
+| GET | `/plantings/{id}?farmId=` | - | `plantingCardSchema` (planting + `losses[]`) |
+| POST | `/plantings` | `CreatePlantingRequest`: `clientUuid, farmId, parcelId, mode 'RETROSPECTIVE', varietyId, sectionIndex, rowRanges, plantDate, treeAge, lifespanYears` | `plantingSchema` (201) |
+| PATCH | `/plantings/{id}` | `UpdatePlantingRequest`: the same fields without `parcelId`, `mode`, `clientUuid`, plus `farmId`, `updatedAt` | `plantingSchema` |
+| POST | `/plantings/{id}/losses` | `CreateLossRequest`: `farmId, qty, reason, lossDate, fromRow, toRow` | `plantingCardSchema` |
+| POST | `/plantings/{id}/losses/{lossId}/replant` | `ReplantRequest` `{farmId, qty, plantDate}` (inferred, AN-47) | `plantingSchema` |
+| POST | `/plantings/{id}/losses/{lossId}/fill` | `{farmId}` (inferred) | `plantingCardSchema` |
+| GET | `/seasons?farmId=` | - | page of `seasonSchema` |
+| POST | `/seasons/{id}/close` | `{farmId, endOn, reason?}` | `seasonSchema` |
+| POST | `/seasons/{id}/reopen` | `{farmId, reason}` | `seasonSchema` |
+| GET | `/finance/maya?farmId=&seasonId=` | - | `seasonMayaSchema` |
+| GET | `/varieties?farmId=` | - | page of `varietySchema` |
+
+Not used: `DELETE /plantings/{id}` (Sil waits for AN-39), `DELETE .../losses/{lossId}` (loss cancel waits for AN-38),
+`PATCH /seasons/{id}` (no prototype UI), `/plantings/export` (not built in the backend).
+
+Shapes (`schemas.ts`; (inferred) = name not in a backend source, AN-0):
+- `varietySchema`: `id, farmId, productId, name, active`.
+- `plantingSchema`: `id, parcelId, varietyId, sectionIndex (1-based or null), rowRanges[{fromRow, toRow,
+  treesPerRow?}], plantDate, treeAge (age at purchase), lifespanYears (null), lifespanDefault (product default),
+  mode RETROSPECTIVE or NEW, treeCount (gross, inferred name), lostCount, liveCount, createdAt, updatedAt`.
+- `plantingLossSchema`: `id, plantingId, qty, reason, lossDate, fromRow, toRow` (inferred names), `filledByPlantingId`
+  and `filledOn` (inferred, default null so a missing key reads "not filled"), `createdAt`.
+- `seasonSchema`: `id, farmId, productId, startOn, endOn (null = open), status OPEN or CLOSED, updatedAt`.
+- `seasonMayaSchema`: `varieties[{varietyId, harvestGram, youngHarvestGram, costQepik, costPerKgE4 (null when no
+  harvest)}]`, `totals{harvestGram, youngHarvestGram, costQepik}`. Only `costPerKgE4` (₼/kq × 10⁴) is named in the
+  sources (AN-45).
+- `closeWarningsSchema`: `{warnings[{code, message?}]}` (inferred, AN-46).
+
+Units: counts int, money qepik, harvest gram, `costPerKgE4` ₼/kq × 10 000. Formatting helpers (`formatKg`,
+`formatPerKg`, `formatMoney`, `formatHectares`, `formatDate`, `formatDateLong`) live in `shared/lib/format.ts`.
+
+Source: `src/features/plantings/api/plantingsApi.ts`, `schemas.ts`, `types.ts`, `PLANTINGS_SPEC.md` 4.1-4.4.
+
+## Query keys and refresh
+
+`plantingKeys`: `['plantings', farmId]` prefix, then `list`, `card/{id}`, `seasons`, `maya/{seasonId}`, `varieties`.
+The farm is in every key, so switching orchard never shows another farm's data.
+- Every planting / loss / replant / fill success invalidates the whole farm prefix (land screens that show varieties
+  read the same keys). PATCH invalidates on settle (also after 409 `STALE_UPDATE`).
+- Season close / reopen invalidate on success and after a 409, not after the expected 422 `R-07a-checks`.
+- [[Field Work]] mutations also invalidate `plantingKeys.farm(farmId)` (harvest feeds the maya).
+
+Source: `src/features/plantings/api/plantingsApi.ts`, `usePlantingMutations.ts`,
+`src/features/field-work/api/useFieldWorkMutations.ts`.
+
+## Figures: who computes what
+
+| Figure | Source |
+|---|---|
+| gross trees, live count, lost count | backend `treeCount`, `liveCount`, `lostCount` |
+| maya per variety and totals | `GET /v1/finance/maya` |
+| season close checks | backend 422 `R-07a-checks` warnings |
+| next season start (end + 1) | `nextDayIso`: date display of the rule PM:239; the backend opens the season |
+| KPI planted area, live trees, harvest | none yet - «tezliklə» (AN-29, AN-30, AN-13) |
+| per-planting area, age stage, life % | none - not shown (AN-27, AN-28) |
+| replant maximum | none - learned from 409 / 422 `details.max` (AN-31) |
+
+Allowed in the frontend: range compression, distinct variety names per parcel (`distinctVarietyIds`, grouping only),
+ha from m², kq from grams, date formats. Source: `PLANTINGS_SPEC.md` 3.9, `src/features/plantings/format.ts`.
+
+## Backend rules referenced
+
+| Rule / code | Meaning | Where the UI shows it |
+|---|---|---|
+| R-15 `OVERLAP_CONFLICT` 409 | same variety already on the row (SAME), or a second variety without a tree count (NEED_COUNT); `details.rows`, `details.kind` | F1 banner |
+| `R-15-clip` 422 | a short row does not reach the chosen section | F1 banner |
+| R-16 | `treesPerRow` overrides geometry; live = recorded − losses | figures only |
+| R-17 422 | plant date after the farm's today | F1 / F5 date field |
+| `3.10.5-fk` 422 | archived or foreign parcel, inactive variety | F1 banner |
+| `STALE_UPDATE` 409 | old `updatedAt` / season not open | toast + refresh |
+| R-07a 422 | season end < start or > today | F7 date |
+| `R-07a-checks` 422 | close with warnings and no reason | F7 checklist + required reason |
+| R-52 423 `LOCKED` | NEW planting in a locked period | not reachable (NEW mode not built) |
+
+Source: `PLANTINGS_SPEC.md` 4.5, `src/mocks/plantings.ts` (`plantingViolation`). More in [[Business Rules]].
+
+## Mock behaviour (MSW)
+
+`src/mocks/handlers/plantings.ts` follows 3.05 / PLAN-plantings:
+- Roles: list readers OWNER, MANAGER, ACCOUNTANT, VIEWER + OPERATOR (AN-59); card / seasons / maya readers the same
+  without the Operator; writers OWNER, MANAGER; season admins OWNER; varieties all roles.
+- POST: idempotent by `clientUuid` (`db.createdByClient`); unknown parcel or variety -> 422 `3.10.5-fk`; then
+  `plantingViolation` (`src/mocks/plantings.ts`): archived parcel 422 `3.10.5-fk`, future date 422 `R-17`, section out
+  of range 422 field `sectionIndex`, rows out of bounds or overlapping 422 field `rowRanges`, then R-15 per row:
+  same variety -> 409 SAME, other variety on an uncounted row -> 409 NEED_COUNT (whole-row and same-section records
+  compete).
+- PATCH: 409 `STALE_UPDATE` on an old `updatedAt`; R-15 checked against the other plantings (so replant-then-edit
+  answers SAME, AN-48).
+- Loss: 422 field `qty` (with `details.live`) above the live count, 422 field `lossDate` before the plant date.
+- Replant: 409 `STALE_UPDATE` when already filled or without rows; 409 `OVERLAP_CONFLICT` `details.kind
+  NO_FREE_SPACE` for losses in `FULL_ROWS_LOSSES`; 422 `qty` with `details.max` above the loss qty; 422 R-17; creates a
+  planting of the same variety over the loss rows (trees spread as evenly as whole trees allow), age 1, and stamps
+  the loss filled. Fill: 409 when already filled, else stamps `filledOn` = today.
+- Close: 422 `R-07a`; warnings from `closeWarnings` (mock subset: NO_HARVEST, UNFINISHED_VARIETY only - not OPEN_WORK,
+  SALE_OVER_HARVEST); success closes the season and opens the next one at end + 1. Reopen: only when the follower
+  season (start = end + 1) is open; the follower is deleted.
+- Counts are computed on read by `withCounts` (gross from parcel geometry or `treesPerRow`, minus losses) - mock
+  stand-in for the SQL functions; app code never does this.
+
+Seeds worth knowing:
+- Varieties: f1 Alma Golden, Fuji, Gala, Rozblov; f1 Şaftalı Cresthaven, Redhaven, Elegant Lady; f2 Üzüm Mədrəsə,
+  Bayanşirə. Lifespan defaults Alma 25, Şaftalı 18, Üzüm 30.
+- Plantings e1..e11 (prototype seed): f1k1 e1 Golden (6 ranges), e2 Fuji 60-75, e3 Rozblov rows 10/20/30/40;
+  f1k2 e4 Golden 1-44, e5 Gala 45-60 (lifespan 22); f1k3 e6 Golden, e7 Fuji; f1k4 e10 Cresthaven, e11 Redhaven;
+  f2k1 e8 Mədrəsə; f2k2 e9 Bayanşirə.
+- Losses: `ls-e2-1` 150 Fuji trees, rows 60-62, «Quruma» (replant succeeds); `ls-e3-1` 20 Rozblov, row 10, «Şaxta /
+  dolu», in `FULL_ROWS_LOSSES` (replant answers 409 -> «Yeri doldurulub — işarələ» path).
+- Seasons: `sz-f1-alma-2025` CLOSED 2025-01-01..2025-12-31 (archive + reopen), open `sz-f1-alma`, `sz-f1-saftali`,
+  `sz-f2-uzum` from 2026-01-01.
+- `SEASON_MAYA`: backend golden data - apple Golden 5 000 kq / 80 033 q (`costPerKgE4` 1601) with a mock +120 kq young
+  harvest, Fuji 1 000 kq / 37 105 q (3711); peach Redhaven 4 000 kq / 33 074 q (827). Other seasons answer empty.
+
+Source: `src/mocks/handlers/plantings.ts`, `src/mocks/plantings.ts`, `PLANTINGS_SPEC.md` 7.
+
+## Decisions and scope cuts
+
+| Decision | Reason | Source |
+|---|---|---|
+| Retro mode only; NEW mode card «tezliklə» | no sapling stock read (AN-32) | `PLANTINGS_SPEC.md` 8.2, `task_plan.md` 13 |
+| One variety per save | backend: one POST = one planting (P-11) | spec P-11 |
+| No live calc / banners / row strip | frontend may not compute; needs dry run AN-26 and AN-19 | spec P-13, P-14 |
+| Parcel read-only in edit | backend `parcelId` immutable | spec P-17 |
+| «Sil» disabled «tezliklə» | backend has no guard for plantings with harvest / work (owner answer Q18) | `MORNING_QUESTIONS.md` Q18 |
+| Loss cancel (F4) not built | backend DELETE takes no reason, prototype needs ≥ 5 chars (AN-38) | spec P-27 |
+| Loss move «köçürmə» «tezliklə» | not in backend (AN-36) | spec P-25 |
+| Season date PATCH not built | no prototype UI | `task_plan.md` 13 iteration 2 |
+| No maturity list, sort windows, «yığım bitdi», F6 | not in backend (AN-43, AN-44) | spec P-36, P-52 |
+| Replant entry from Tarixçə, not land row detail | land row detail needs per-row losses (AN-19) | spec 8.2 |
+| Close: first submit without reason, then the server's warnings | checks are the backend's (AN-46); prototype computes them | spec 3.7, P-39 |
+| Mühasib hidden | owner answer Q19: follow the prototype | Q19 |
+| «Ağacın yaşı» = stored age at purchase | backend `treeAge` meaning (P-22) | spec P-22 |
+| Kept after review: replant-then-edit SAME | it is the backend's own rule (AN-48) | `progress.md` phase 13 it. 2 |
+| Kept after review: client end-date check in F7 | mirrors the prototype input validation; backend decides | `progress.md` |
+
+All decisions across modules: [[Decision Log]]. Source: per row, plus `task_plan.md` phase 13, `progress.md`.
+
+## Deviations from the prototype
+
+| Prototype | App | Why |
+|---|---|---|
+| list «3,88 ha» + «5 880 ağac» | area only | no per-parcel live-tree rollup (AN-13, AN-29) |
+| colour squares, stage chip, life bar, «Sahə» per planting | not shown | AN-40, AN-28, AN-27 |
+| drawer live calc, strip, R-15 banners, «sort/tarix fərqləndir» | server answer after submit, one variety per save | AN-26, AN-19, P-11 |
+| Tarixçə season cards | losses only | per-planting seasons dropped (P-38) |
+| Sezonlar «açıq · N/M sort bitdi» / «bağlamağa hazır», PƏNCƏRƏ, STATUS, clickable rows | «açıq», «—», not clickable | AN-43 |
+| «Kvartallar (N)» maturity list with year inputs | not shown | AN-44 |
+| archive «bağladı: who · when», «səbəb», «məxrəc şübhəli» | range + «bağlı»; «Mayaya bax» «tezliklə» | AN-42; finance module not built |
+| F7 5-item checklist before submit | warnings after the first submit | AN-46 |
+| F5 «maksimum N», blocked state before submit | no maximum; blocked after the 409 | AN-31, AN-47 |
+| Sezonlar on a phone | same 6-column grid; long figures wrap in their cell | Q20 (open) |
+
+Note: `docs/design/VISUAL_DIFF.md` still lists the «İdarə et ›» seasons panel under «tezliklə / iteration 2»; that row
+is stale since iteration 2 built the panel. Method and the rest: [[Visual Parity]].
+Source: `docs/design/VISUAL_DIFF.md` «Remaining differences», `progress.md`.
+
+## Open items
+
+- API needs AN-26..AN-48 (full text in [[API Needs]]); the ones that unlock UI: AN-29 / AN-30 / AN-13 (KPIs, list
+  cells), AN-26 (live calc), AN-19 (row map), AN-39 (Sil), AN-32 (NEW mode), AN-38 (loss cancel), AN-31 (replant max),
+  AN-42 / AN-43 / AN-44 (season panel details), AN-45 / AN-46 / AN-47 (inferred shapes to confirm), AN-48 (backend
+  question on replant-then-edit).
+- Owner questions: Q18 answered (wait for AN-39), Q19 answered (hidden), Q20 open (phone sort table: same grid by
+  default, alternative one card per variety). See [[Open Questions]].
+- Spec 10 not verified: `details.kind` casing (SAME vs same; the UI upper-cases), reopen 409 vs 423, `/seasons` role
+  matrix, plantings page size.
+
+Source: `docs/API_NEEDS.md`, `MORNING_QUESTIONS.md` Q18-Q20, `PLANTINGS_SPEC.md` 10.
+
+## Later (spec 8.3)
+
+KPI row, list trees / status / yield, planting area, age / stage; live calc and pre-save banners; Cərgə xəritəsi and
+land per-row list; sort windows, «yığım bitdi», maturity override, archive who / why; loss move, reason catalogue,
+auto «yeri doldurulub», delete guard; multi-variety save, «Digər sort…», «Bütün bağlar» list. Each waits for its API
+need. Source: `PLANTINGS_SPEC.md` 8.3.
+
+## Tests
+
+`src/test/plantings.test.tsx` (9 tests): parcels with variety names and «tezliklə» KPIs; open a parcel and record a
+loss; second variety in a planted row needs a tree count (R-15); land detail records a planting and lists varieties;
+viewer reads without write buttons; Sahib closes a season (warnings make the reason required); Sahib reopens the last
+closed season; manager reads the panel but cannot close / reopen; replant from Tarixçə, full rows offer «yeri
+doldurulub». E2E `e2e/plantings.spec.ts`: owner opens a parcel and records a tree loss. Gate recorded at the end of
+iteration 2: typecheck, lint, i18n 521 keys, 68 tests, build ok; e2e 6 passed (all specs, desktop + phone).
+
+Source: `src/test/plantings.test.tsx`, `e2e/plantings.spec.ts`, `progress.md` 2026-10-27.
+
+Back to [[index]].
