@@ -15,6 +15,8 @@ const WIDTHS = {
   detail: 'max-w-[460px]',
   large: 'max-w-[520px]',
   wide: 'max-w-[420px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]',
+  // A 430px card with five or more children (stocktake P:6079) widens like `wide` from 960px up (L59).
+  narrowWide: 'max-w-[430px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]',
 } as const;
 
 type ModalProps = {

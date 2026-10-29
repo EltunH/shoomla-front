@@ -249,7 +249,17 @@ recommendationNo, missing[], extra[]}` -> `CompleteAgronomyGate` after the dose 
    - Review high over all of this: 10 findings, 8 fixed, 2 kept (unusable-only batch label: backend list decides,
      no frontend filter; repeated «Tapılmadı.» keys per namespace like the rest of the locale files).
      Verify: 140 tests, i18n 1126, build; e2e 24 passed.
-   - NEXT: 16g stocktake modal F2 with the preview (AN-85) and the «Sayım» / «Transfer» («tezliklə») row buttons.
+   - 16g done (cloud session 2026-10-29, branch `feat/materials-16g-stocktake`): «Sayım» on Anbarda rows (writers,
+     one farm) opens F2 `StocktakeDialog` (Modal `narrowWide`: 430px, 880px from 960 like the prototype's 5+ child
+     rule): «Sistemdə» from the stock row, difference text from `POST /v1/stocktakes/preview` (AN-85, mocked, fresh
+     answers only), reason on a typed difference (Q43 a), save grey until complete; toasts per direction; 409
+     `STALE_UPDATE` keeps the modal with a callout and the re-read stock; 422 reason on its field. «Transfer»
+     «tezliklə» (not for saplings, only with 2+ farms). Material row = full-row toggle with the buttons above it.
+     Review high: 10 findings, 7 fixed, 3 kept (row total shrinks like the prototype; an invalid count shows the
+     prototype's «Fiziki sayı daxil edin», no error; `narrowWide` token has one user, extract on the third).
+     Parity measured at 1280 / 390 with the prototype's CDN scripts served from npm packages.
+     Verify: 145 tests, i18n 1146, build; e2e 26 passed.
+   - NEXT: 16h transfer modal F4 against a mocked `POST /v1/stock-transfers` + preview (AN-86).
      - Earlier pointer: 15f PHI / harvest window / agronomy / late-season gates. The sticky actions column over the fact column at
        1280 is the prototype's own layout (table `min-width:1200px`, actions `sticky right:0`, P:1325-1385) - parity, no fix.
    - Earlier NEXT (now phase 15): field work iteration 2 (FIELD_WORK_SPEC 8.2) - attendance tab and material lines first, or the next module

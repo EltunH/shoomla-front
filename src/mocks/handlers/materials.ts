@@ -40,6 +40,17 @@ const priceOverrideBody = z
   .array(z.object({ batchId: z.string(), unitPrice: z.number().int() }))
   .min(1);
 const createBody = purchaseBody.extend({ clientUuid: z.string() });
+const stocktakeLine = z.object({
+  materialId: z.string(),
+  countedMilli: z.number().int(),
+  systemMilli: z.number().int(),
+  reason: z.string().optional(),
+});
+const stocktakeBody = z.object({ farmId: z.string(), lines: z.array(stocktakeLine).min(1) });
+const stocktakePreviewBody = z.object({
+  farmId: z.string(),
+  lines: z.array(stocktakeLine.omit({ reason: true })).min(1),
+});
 /** The drawer asks while the form is incomplete. */
 const previewBody = purchaseBody.partial().extend({ farmId: z.string() });
 
@@ -124,6 +135,100 @@ function purchaseViolation(body: PurchaseBody) {
     return fieldError('partyId', '3.10.5-fk');
   }
   return null;
+}
+
+/** Live IN_STOCK of a material: the figure of its stock row (`material_batch_balances`, CONVENTIONS 523). */
+const liveStock = (materialId: string) => {
+  const farmId = materialOf(materialId)?.farmId ?? '';
+  return (
+    stockRows(farmId, db.stockBatches).find((row) => row.materialId === materialId)?.inStockMilli ??
+    0
+  );
+};
+
+/** A stocktake line against the live stock (AN-85). */
+function stocktakeOutcome(materialId: string, countedMilli: number) {
+  const difference = countedMilli - liveStock(materialId);
+  return {
+    materialId,
+    differenceMilli: Math.abs(difference),
+    direction: difference === 0 ? 'EQUAL' : difference < 0 ? 'SHORTAGE' : 'SURPLUS',
+  } as const;
+}
+
+/**
+ * Checks shared by the preview and the write: a farm of the user's scope, one line per material of that farm, counts
+ * ≥ 0. The field path names the line (inferred, AN-85).
+ */
+function stocktakeViolation(
+  request: Request,
+  farmId: string,
+  lines: { materialId: string; countedMilli: number }[],
+) {
+  const scope = userFromRequest(request)?.farmIds ?? [];
+  if (scope.length > 0 && !scope.includes(farmId)) {
+    return apiError(403, 'FORBIDDEN_SCOPE', 'Farm outside the user scope');
+  }
+  for (const [index, line] of lines.entries()) {
+    const path = `lines.${String(index)}`;
+    if (materialOf(line.materialId)?.farmId !== farmId) {
+      return fieldError(`${path}.materialId`, '3.10.5-fk');
+    }
+    if (lines.findIndex((item) => item.materialId === line.materialId) !== index) {
+      return fieldError(`${path}.materialId`);
+    }
+    if (line.countedMilli < 0) return fieldError(`${path}.countedMilli`);
+  }
+  return null;
+}
+
+/**
+ * M-n (PMt:45): shortage leaves the oldest batches first (FIFO `STOCKTAKE −`); surplus goes to the oldest live batch
+ * (`STOCKTAKE +`), or to a new unpriced batch (`source = STOCKTAKE`) when the material has none.
+ */
+function applyStocktake(farmId: string, materialId: string, countedMilli: number) {
+  let delta = countedMilli - liveStock(materialId);
+  if (delta < 0) {
+    db.stockBatches = db.stockBatches.map((batch) => {
+      if (delta === 0 || batch.materialId !== materialId || batch.inStockMilli <= 0) return batch;
+      const cut = Math.min(-delta, batch.inStockMilli);
+      delta += cut;
+      return { ...batch, inStockMilli: batch.inStockMilli - cut };
+    });
+    return;
+  }
+  if (delta === 0) return;
+  const oldest = db.stockBatches.find(
+    (batch) => batch.materialId === materialId && batch.inStockMilli > 0,
+  );
+  if (oldest) {
+    db.stockBatches = db.stockBatches.map((batch) =>
+      batch === oldest ? { ...batch, inStockMilli: batch.inStockMilli + delta } : batch,
+    );
+    return;
+  }
+  const material = materialOf(materialId);
+  const id = `st-${String(db.stocktakeSequence)}`;
+  db.stockBatches = [
+    ...db.stockBatches,
+    {
+      id: `bt-${id}`,
+      farmId,
+      materialId,
+      materialName: material?.name ?? '',
+      unit: material?.unit ?? '',
+      receivedOn: todayIso(),
+      inStockMilli: delta,
+      effectivePrice: null,
+      unpriced: true,
+      isSeedling: material?.isSeedling ?? false,
+      // (mock) the backend names no document for a stocktake batch; the stocktake id stands in.
+      docNo: id,
+      unitPrice: null,
+      source: 'STOCKTAKE',
+      unusableMilli: 0,
+    },
+  ];
 }
 
 export const materialsHandlers = [
@@ -367,5 +472,43 @@ export const materialsHandlers = [
     if (isCashOut(data) && amount !== null) db.cashBalances.set(data.farmId, balance - amount);
     db.createdByClient.set(data.clientUuid, purchase.id);
     return ok(purchase, 201);
+  }),
+
+  // NOT IN BACKEND YET (AN-85): the difference of each line against the live stock; nothing is written.
+  http.post(`${v1}/stocktakes/preview`, async ({ request }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const body = stocktakePreviewBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const { farmId, lines } = body.data;
+    const violation = stocktakeViolation(request, farmId, lines);
+    if (violation) return violation;
+    return ok({ lines: lines.map((line) => stocktakeOutcome(line.materialId, line.countedMilli)) });
+  }),
+
+  // M-n (PMt:45): single step, many lines, the server stamps today (R52-D15). An equal line is stored too (audit).
+  // The mock keeps no stocktake rows: no screen reads them (MATERIALS_SPEC 8.2).
+  http.post(`${v1}/stocktakes`, async ({ request }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const body = stocktakeBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const { farmId, lines } = body.data;
+    const violation = stocktakeViolation(request, farmId, lines);
+    if (violation) return violation;
+    for (const [index, line] of lines.entries()) {
+      const live = liveStock(line.materialId);
+      if (line.systemMilli !== live) {
+        return apiError(409, 'STALE_UPDATE', 'Stock changed since it was read', {
+          details: { materialId: line.materialId, systemMilli: live },
+        });
+      }
+      if (line.countedMilli !== live && (line.reason?.trim().length ?? 0) < 3) {
+        return fieldError(`lines.${String(index)}.reason`);
+      }
+    }
+    db.stocktakeSequence += 1;
+    for (const line of lines) applyStocktake(farmId, line.materialId, line.countedMilli);
+    return ok({ id: `st-${String(db.stocktakeSequence)}`, farmId, businessDate: todayIso() }, 201);
   }),
 ];

@@ -1,6 +1,8 @@
 import {
+  ArrowRightLeft,
   Banknote,
   CircleCheck,
+  ClipboardCheck,
   CircleX,
   FlaskConical,
   Info,
@@ -28,6 +30,7 @@ import {
 import type { MachineClass, MaterialCategory, StockRow, StockSummary } from '../types';
 import { BulkPriceDialog } from './BulkPriceDialog';
 import { StockGroup, type StockLine, type StockMaterialRow } from './StockGroup';
+import { StocktakeDialog } from './StocktakeDialog';
 
 type State = keyof StockSummary['states'];
 type GroupState = Exclude<State, 'IN_FIELD'>;
@@ -99,6 +102,10 @@ const GROUPS: GroupState[] = ['IN_STOCK', 'UNUSABLE'];
 /** Spent materials: they have no «Sahədə işlək» state (P:10058-10060). */
 const NO_FIELD_STATE: readonly MaterialCategory[] = ['AGROCHEMICAL', 'SEEDLING'];
 
+/** «Transfer» / «Sayım» on a material row (P:2945-2948). */
+const ROW_BUTTON =
+  'inline-flex flex-none items-center gap-[5px] rounded-lg border border-border bg-surface px-[10px] py-[5px] text-badge font-semibold hover:brightness-[0.955] pointer-coarse:min-h-11';
+
 const cardClasses = (accent: Accent, isActive: boolean) =>
   cn(
     'rounded-card-sm border border-l-[5px] text-left',
@@ -132,8 +139,8 @@ type StockViewProps = {
   /** null = «Bütün bağlar»: the org total, view only (owner Q47 b, AN-92). */
   farmId: string | null;
   seesMoney: boolean;
-  /** «Toplu qiymət ver»: writers with one farm picked (`matCanWrite`, P:2920). */
-  canPrice: boolean;
+  /** «Toplu qiymət ver», «Sayım», «Transfer»: writers with one farm picked (`matCanWrite`, P:2920, P:10146). */
+  canWrite: boolean;
 };
 
 /**
@@ -141,10 +148,12 @@ type StockViewProps = {
  * search and the Anbarda / Yararsız groups. Every count, total and value is a backend figure; the page formats, joins
  * lines to their material by id and filters what is shown.
  */
-export function StockView({ farmId, seesMoney, canPrice }: StockViewProps) {
+export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
   const { t } = useTranslation();
   const { farms } = useCurrentUser();
   const [isPricing, setIsPricing] = useState(false);
+  // The row the count was opened on; the live row replaces it while the stock read still has it.
+  const [countOpenedOn, setCountOpenedOn] = useState<StockRow | null>(null);
   const summary = useStockSummaryQuery(farmId);
   const stock = useStockQuery(farmId);
   const batches = useBatchesQuery(farmId, { state: 'IN_STOCK' });
@@ -232,6 +241,36 @@ export function StockView({ farmId, seesMoney, canPrice }: StockViewProps) {
   // Like the prototype, a search hides the groups it leaves empty (P:10153).
   const shownGroups = query ? groups.filter((group) => group.rows.length > 0) : groups;
   const unpricedCount = figures.unpricedBatchCount ?? 0;
+  const stockById = new Map(stock.data.map((row) => [row.materialId, row]));
+  const counting = countOpenedOn
+    ? (stockById.get(countOpenedOn.materialId) ?? countOpenedOn)
+    : null;
+  // Row buttons of «Anbarda» (P:10146-10147): Sayım for one farm; Transfer with another farm to send to, not saplings
+  // (they leave by planting), shown «tezliklə» until the transfer is built (16h, AN-86).
+  const stockActions = (row: StockMaterialRow) => {
+    const material = stockById.get(row.id);
+    return (
+      <>
+        {farms.length > 1 && material?.category !== 'SEEDLING' && (
+          <ComingSoon>
+            <button type="button" disabled className={ROW_BUTTON}>
+              <ArrowRightLeft aria-hidden className="size-[13px] text-info" />
+              <span className="text-info">{t('materials.stock.transfer')}</span>
+            </button>
+          </ComingSoon>
+        )}
+        <button
+          type="button"
+          title={t('materials.stock.countHint')}
+          onClick={() => setCountOpenedOn(material ?? null)}
+          className={cn(ROW_BUTTON, 'text-brand-700')}
+        >
+          <ClipboardCheck aria-hidden className="size-[13px]" />
+          {t('materials.stock.count')}
+        </button>
+      </>
+    );
+  };
 
   return (
     <>
@@ -378,7 +417,7 @@ export function StockView({ farmId, seesMoney, canPrice }: StockViewProps) {
           <span className="min-w-[200px] flex-1 text-compact font-semibold text-warning-strong">
             {t('materials.stock.unpricedBanner', { count: unpricedCount })}
           </span>
-          {canPrice && farmId && (
+          {canWrite && farmId && (
             <button
               type="button"
               onClick={() => setIsPricing(true)}
@@ -435,9 +474,14 @@ export function StockView({ farmId, seesMoney, canPrice }: StockViewProps) {
               description={t(`materials.stock.states.${state}.description`)}
               count={query ? null : (stateCounts?.[state] ?? null)}
               rows={rows}
+              renderActions={state === 'IN_STOCK' && canWrite && farmId ? stockActions : undefined}
             />
           );
         })
+      )}
+
+      {counting && farmId && (
+        <StocktakeDialog farmId={farmId} row={counting} onClose={() => setCountOpenedOn(null)} />
       )}
 
       <div className="flex items-start gap-[10px] rounded-card-sm border border-warning-border bg-warning-tint px-[18px] py-[14px]">

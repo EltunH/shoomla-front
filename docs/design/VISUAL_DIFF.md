@@ -225,3 +225,20 @@ until complete, «0 ₼» cost, kassa line.
 | Price required for Nağd / Köçürmə / Nisyə (save grey without it)         | owner Q44 (a), backend 422                                         |
 | Material and worker «+ Yeni … (tam forma)» rows disabled with «tezliklə» | registry catalogue tab and staff module not built (Q17)            |
 | Focused picker input has the green focus border                          | repo-wide control focus style (accessibility)                      |
+
+## Materials 16g (stocktake modal, row buttons)
+
+Compared 2026-10-29 in Playwright Chromium at 1280 and 390 (cloud session: the prototype's unpkg scripts were served
+from the npm packages of the same versions), prototype seed vs app mock (Sahib, Quba Bağı). Modal geometry, empty and
+with a shortage typed, matches to the pixel at 1280 (card 880 x 354 / 421, every label, input, box, note and button at
+the same offsets) and vertically at 390. Row buttons «Transfer» / «Sayım»: same size, padding, radius, colours and 12px
+gap; at 390 the row total now shrinks like the prototype's (`width:120px` without `flex:none`).
+
+| Difference                                                         | Why                                                                                    |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| «Fiziki sayım» is a text input with a decimal keyboard, no spinner | the app's decimal comma; a number input drops «7,5» (same as the bulk price inputs)    |
+| Difference box shows «—» for the 300 ms until a new preview answer | the difference is the backend's (AN-85); a stale figure is never shown                 |
+| «Transfer» disabled with «tezliklə»                                | transfer is 16h, backend not built (AN-86, Q17)                                        |
+| Card side padding 24px at 390 (prototype 22px)                     | shared Modal padding on phones, all modals                                             |
+| Name text runs under the row buttons on a phone                    | the prototype does the same (name `min-width:0`, buttons `flex:none`), kept for parity |
+| A 409 shows a red callout «Bu arada anbar qalığı dəyişib…»         | the prototype never re-checks the stock (PMt:45 deviation note); text (inferred)       |

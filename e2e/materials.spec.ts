@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// Materials & Stock on the mock backend: a cash purchase through the drawer lands in «Anbarda»; Operator reads only.
+// Materials & Stock on the mock backend: a cash purchase through the drawer lands in «Anbarda», a stocktake shortage
+// lowers it; Operator reads only.
 async function signIn(page: Page, email: string) {
   await page.goto('/materials');
   await page.getByLabel('E-poçt').fill(email);
@@ -11,8 +12,8 @@ async function signIn(page: Page, email: string) {
 
 test('owner buys 10 L Topaz and sees it in Anbarda', async ({ page }) => {
   await signIn(page, 'sahib@shoomla.az');
-  const topazRow = page.getByRole('button', { name: /Topaz 100 EC/ }).first();
-  await expect(topazRow).toContainText('7,50 L');
+  const topazRow = page.getByRole('button', { name: /^Topaz 100 EC/ }).first();
+  await expect(topazRow).toHaveAccessibleName(/7,50 L/);
 
   await page.getByRole('button', { name: 'Alış' }).click();
   const drawer = page.getByRole('dialog', { name: 'Yeni anbar elementi' });
@@ -31,12 +32,33 @@ test('owner buys 10 L Topaz and sees it in Anbarda', async ({ page }) => {
   await drawer.getByRole('button', { name: 'Yadda saxla' }).click();
   await expect(drawer).toBeHidden();
   await expect(page.getByText(/Alış yazıldı — MA-\d+/)).toBeVisible();
-  await expect(topazRow).toContainText('17,50 L');
+  await expect(topazRow).toHaveAccessibleName(/17,50 L/);
+});
+
+test('owner counts Topaz short and the stock goes down', async ({ page }) => {
+  await signIn(page, 'sahib@shoomla.az');
+  const row = page
+    .getByRole('button', { name: /^Topaz 100 EC/ })
+    .first()
+    .locator('..');
+  await row.getByRole('button', { name: 'Sayım' }).click();
+  const modal = page.getByRole('dialog', { name: 'Topaz 100 EC — sayım' });
+  await expect(modal.getByText('7,5 L')).toBeVisible();
+  await modal.getByLabel(/^Fiziki sayım/).fill('7');
+  await expect(modal.getByText('Əskik 0,5 L — anbardan silinəcək')).toBeVisible();
+  await modal.getByLabel(/^Fərqin səbəbi/).fill('nəm çəkib korlanıb');
+  await modal.getByRole('button', { name: 'Yadda saxla' }).click();
+  await expect(modal).toBeHidden();
+  await expect(page.getByText('Əskik yazıldı — anbar azaldı, Ziyan jurnalına düşdü')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Topaz 100 EC/ }).first()).toHaveAccessibleName(
+    /7 L/,
+  );
 });
 
 test('operator reads the warehouse without «Alış»', async ({ page }) => {
   await signIn(page, 'operator@shoomla.az');
   await expect(page.getByText('Anbar dəyəri:')).toBeHidden();
   await expect(page.getByRole('button', { name: 'Alış' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Sayım' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /Topaz 100 EC/ }).first()).toBeVisible();
 });

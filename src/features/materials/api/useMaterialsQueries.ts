@@ -1,5 +1,5 @@
 import { keepPreviousData, skipToken, useQuery } from '@tanstack/react-query';
-import type { BatchFilters, PurchasePreviewRequest } from '../types';
+import type { BatchFilters, PurchasePreviewRequest, StocktakePreviewRequest } from '../types';
 import { materialKeys, materialsApi } from './materialsApi';
 
 // `farmId` null = «Bütün bağlar»: the org-wide answers (owner Q47 b, AN-92), view only.
@@ -48,5 +48,14 @@ export function usePurchasePreviewQuery(body: PurchasePreviewRequest | null) {
     queryFn: body ? ({ signal }) => materialsApi.previewPurchase(body, signal) : skipToken,
     placeholderData: keepPreviousData,
     // No staleTime: the kassa balance also moves outside this module (wages, transfers), so a reopened drawer asks again.
+  });
+}
+
+/** Difference text of the stocktake modal from the backend (AN-85); null body = nothing typed to compare. */
+export function useStocktakePreviewQuery(body: StocktakePreviewRequest | null) {
+  return useQuery({
+    queryKey: [...materialKeys.farm(body?.farmId ?? ''), 'stocktake-preview', body],
+    queryFn: body ? ({ signal }) => materialsApi.previewStocktake(body, signal) : skipToken,
+    placeholderData: keepPreviousData,
   });
 }

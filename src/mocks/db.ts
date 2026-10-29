@@ -39,6 +39,8 @@ export const db = {
   cashBalances: seedCashBalances(),
   /** Last `MA-` number issued (the seed uses MA-001..009). */
   purchaseSequence: 9,
+  /** Last stocktake number issued (`st-N`, mock; the seed's Bordo stocktake is folded into its batch figures). */
+  stocktakeSequence: 0,
   /** Task type id -> last piece rate and unit used in a plan (the backend remembers it, AN-53). */
   taskPieceRates: new Map<string, { rate: number; unit: 'WORK' | 'TREE' }>(),
   /** Last `Sİ-` number issued (the seed uses Sİ-001..018). */
@@ -70,6 +72,7 @@ export function resetMockDb() {
   db.disposals = seedDisposals();
   db.cashBalances = seedCashBalances();
   db.purchaseSequence = 9;
+  db.stocktakeSequence = 0;
   db.taskPieceRates.clear();
   db.docSequence = 18;
   db.fuelIssues = seedFuelIssues();

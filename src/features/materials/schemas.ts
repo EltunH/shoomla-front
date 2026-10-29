@@ -188,6 +188,31 @@ export const purchasePreviewSchema = z.object({
     .nullable(),
 });
 
+/** Stocktake line outcome: counted = system, below it (FIFO `STOCKTAKE −`), above it (`STOCKTAKE +`) (PMt:45). */
+export const stocktakeDirectionSchema = z.enum(['EQUAL', 'SHORTAGE', 'SURPLUS']);
+
+/**
+ * `POST /v1/stocktakes/preview`: the difference text of the F2 modal (C9). NOT IN BACKEND YET (docs/API_NEEDS.md
+ * AN-85), names (inferred). `differenceMilli` is the size of the difference (≥ 0), `direction` its side; measured
+ * against the live stock, like the write.
+ */
+export const stocktakePreviewSchema = z.object({
+  lines: z.array(
+    z.object({
+      materialId: z.string(),
+      differenceMilli: z.number().int(),
+      direction: stocktakeDirectionSchema,
+    }),
+  ),
+});
+
+/** `POST /v1/stocktakes` answer (PMt:45): the stocktake the server stamped with today. Names (inferred, AN-80). */
+export const stocktakeSchema = z.object({
+  id: z.string(),
+  farmId: z.string(),
+  businessDate: z.string(),
+});
+
 /** A typed decimal still above zero at the API scale: «0,0004» L is 0 milli and would go out as 0. */
 export const isQuantity = (value: string) => isDecimal(value) && toScaled(value, MILLI) > 0;
 export const isPrice = (value: string) => isDecimal(value) && toScaled(value, QEPIK_PER_MANAT) > 0;
@@ -228,3 +253,23 @@ export const purchaseFormSchema = z
       require('paidById');
     }
   });
+
+/**
+ * F2 stocktake modal (MATERIALS_SPEC 3.2): a count ≥ 0; a count other than the shown system stock needs a reason of
+ * 3+ characters (P:14656). Comparing the two is an equality check that only decides the reason field (owner Q43 a).
+ */
+export const stocktakeFormSchema = (systemMilli: number) =>
+  z
+    .object({
+      counted: z.string().refine(isDecimal, { error: VALIDATION_KEYS.nonNegativeNumber }),
+      reason: z.string(),
+    })
+    .superRefine((values, context) => {
+      if (toScaled(values.counted, MILLI) !== systemMilli && values.reason.trim().length < 3) {
+        context.addIssue({
+          code: 'custom',
+          path: ['reason'],
+          message: VALIDATION_KEYS.reasonTooShort,
+        });
+      }
+    });

@@ -1288,7 +1288,10 @@
       "line": "{{name}} · {{date}}",
       "perUnit": "{{price}}/{{unit}}",
       "footNote": "Material not marked as unusable still shows as available — the stock check will not match. Looking at the stock, the section level is enough; a specific row shows its full material list.",
-      "bulkPriceButton": "Set bulk prices"
+      "bulkPriceButton": "Set bulk prices",
+      "transfer": "Transfer",
+      "count": "Count",
+      "countHint": "Stocktake — compare the physical stock with the system"
     },
     "purchaseForm": {
       "title": "New stock item",
@@ -1353,6 +1356,29 @@
       "saved": "Prices given to {{count}} records",
       "lockedError": "The period is closed — {{list}} were used in a closed period; a price would change that period's cost. Unlock it, enter the price, then close it again. Nothing was saved.",
       "lockedNow": "The period is closed — one of the batches was used in a closed period; nothing was saved. The list was refreshed."
+    },
+    "stocktake": {
+      "title": "{{name}} — stocktake",
+      "subtitle": "{{state}} — compare the physical stock with the system",
+      "system": "In system",
+      "counted": "Physical count",
+      "countedPlaceholder": "how many are in store?",
+      "diff": {
+        "IDLE": "Enter the physical count",
+        "EQUAL": "Matches — no adjustment",
+        "SHORTAGE": "Short by {{qty}} — will be removed from stock",
+        "SURPLUS": "Over by {{qty}} — will be added to stock"
+      },
+      "reason": "Reason for the difference",
+      "reasonPlaceholder": "e.g. broken/spoiled, lost in the rain, miscounted before",
+      "note": "A stocktake does not touch money — the material was already booked at purchase; this only corrects the physical stock. The difference and reason go to the Audit log; a SHORTAGE also shows in Finance → Losses (valued at the batch price).",
+      "cancel": "Cancel",
+      "stale": "The stock changed in the meantime — «In system» was refreshed. Check the count and save again.",
+      "saved": {
+        "EQUAL": "Stocktake matches — no adjustment",
+        "SHORTAGE": "Shortage recorded — stock reduced, added to the Losses log",
+        "SURPLUS": "Surplus recorded — stock increased"
+      }
     }
   }
 }

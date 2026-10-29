@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { isApiError } from '@/shared/api';
-import type { CreatePurchaseRequest, PriceOverrideRequest } from '../types';
+import type { CreatePurchaseRequest, PriceOverrideRequest, StocktakeRequest } from '../types';
 import { materialKeys, materialsApi } from './materialsApi';
 
 /**
@@ -40,5 +40,18 @@ export function usePriceOverridesMutation(farmId: string) {
   return useMutation({
     mutationFn: (body: PriceOverrideRequest) => materialsApi.overridePrices(body),
     onSettled: (_data, error) => refreshAfter(error, 423),
+  });
+}
+
+/**
+ * A stocktake moves stock (FIFO shortage, surplus to the oldest batch): the farm's reads and the «Bütün bağlar» total
+ * change. Also after a 409 `STALE_UPDATE`: the stock moved since it was read, the modal needs the live figure.
+ */
+export function useStocktakeMutation(farmId: string) {
+  const refreshAfter = useFarmRefresh(farmId);
+  return useMutation({
+    mutationFn: (lines: StocktakeRequest['lines']) =>
+      materialsApi.createStocktake({ farmId, lines }),
+    onSettled: (_data, error) => refreshAfter(error, 409),
   });
 }
