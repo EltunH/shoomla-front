@@ -226,3 +226,31 @@ Source: repo `docs/API_NEEDS.md` rows AN-78..AN-92, `docs/design/MATERIALS_SPEC.
 This grouping is a reading aid derived from the «Mocked as» column; the per-row text above is authoritative.
 
 Open owner questions linked to these needs: [[Open Questions]]. Back to [[index]].
+
+## Finance 17a (AN-93..AN-113)
+
+| ID | Need | Ref |
+| --- | --- | --- |
+| AN-93 | Payment state per finance record: `paidAmount`, `openAmount`, `paymentState` (`UNPAID · PARTIAL · PAID`) and the named ÖD list on `GET /v1/finance/events` rows and detail (R-24 derived, never stored) | S8:55, :84 |
+| AN-94 | Filters on `GET /v1/finance/events`: `partyId`, target (`parcelId`, `varietyId`), `q`; and `farmId=all` (Bütün bağlar) | S8:54 |
+| AN-95 | Finance summary for Məsrəf / Sərmayə / Gəlir tabs: totals per category (group Σ), Ümumi sərmayə, İllik məsrəf, Sərmayə itkisi, per-farm capex by year, retro included/excluded flag | S8:46, :148; S14:164 |
+| AN-96 | Unified payables strip «Veriləcəklər» (top N by amount + searchable list) across parties, wage debts and employees, one call | S8:147; S9:132 |
+| AN-97 | Cash low-point check (QS-029): server blocks a past-dated cash exit that makes any later end-of-day balance negative (409 `OVERDRAFT` with `details {balance, lowPoint, lowPointDate}`), and a read `GET /v1/accounts/cash/low-point?farmId&from=` (or the field in every finance preview) | WD:8; P:8154; S9:64 |
+| AN-98 | Previews (no write) for finance forms: expense / capex (`amount`, line split, kassa balance, overdraft incl. AN-97), sale (`amount`, default `seasonId`, live harvested / sold / remaining kg, amber flags), payment (party balance, open debts for targets, overpayment → advance amount, B10 minimum date), salary (default amounts, max `paidNow` after advance, R-01 sum) | S8:146-147; PF:PLAN-mvp2.md:328 |
+| AN-99 | Beh on credit sale (R-37): `advance{amount, receivedById}` on `POST /v1/finance/sales` → auto `ÖD` in; 422 when ≥ amount; sale form offset banner data (open beh per party) | BH:297; S8:87, :204 |
+| AN-100 | Kassa sayımı `POST /v1/cash-counts` (`counted`, reason when difference ≠ 0, adjustment IN/OUT, not maya, R-52) + `lastCountDate` on `/accounts/cash` | BH:199; S9:31-32, :53; GR2b:9 |
+| AN-101 | Inter-farm net `GET /v1/inter-farm?farmId` (cash transfers + TR- debts, pairwise net, «Qaytar» prefill), and the №46 rule for «Bütün bağlar» totals | S9:49, :71, :142; S14:195 |
+| AN-102 | Owner account `GET /v1/accounts/owner-equity` (Σ CASH_IN equity − Σ OWNER_WITHDRAWAL, chronological list) - or confirm the card reads `/cash-operations?op=` | S9:54, :75, :132 |
+| AN-103 | Payable aging (№49) and due dates for wage / employee debts (R-38 schedule) so «gecikib N gün» and `debt_overdue_out` cover MS-/SR- and wages | S9:108, :145; BH:299; S13:268 |
+| AN-104 | Cash permissions R-53 `kassa_permissions(person, farm, dir)`: read on person pickers (extends AN-91 `canPayOut` with `canReceive`), write by Sahib, 403 on use | BH:301 |
+| AN-105 | Lock delegation R-54 (`lock_managers`, move-forward only, reason ≥ 5 to move back) and one call returning `lockDate` for every farm in scope (Maliyyə lock chip, form pre-checks) | BH:303; S16:164 |
+| AN-106 | Opening balances list + void (`GET /v1/opening-balances?farmId`, `POST …/{id}/cancel`, reason ≥ 3, R-52) | PF:OWNER-QERARLAR.md:936-940 |
+| AN-107 | Income kinds: «Xidmət / Digər gəlir» (`giKind`, B20) and «Digər mədaxil» (subsidy) - which endpoint and category; export sale `isExport` + `dest.country` (R-44, 422) | S8:87, :181, :188 |
+| AN-108 | Finance CSV exports `fin`, `maya`, `mayaiz` (`GET /v1/exports?type=`), maya-izahat columns per BH §6, money masked per R-63 | S16:42, :61; BH:452; BH:202 |
+| AN-109 | Maya extras: explain `search` and `type` filters; owner maturity-year override and density threshold setting; maya forecast block (D-12) with expected price (QS-063) | S8:187, :208; WD:8 |
+| AN-110 | Ziyan journal and Saxlama lotları (N8 `LT-`, R-40…R-45) - tabs 6 and 7 of Maliyyə | S8:178-180; PF:OWNER-QERARLAR-2.md:144 |
+| AN-111 | Cashbook running balance per row (`balanceAfter`) and `farmId=all` for cashbook / events (dashboard already accepts `all`) | S9:131; S14:146 (inferred need) |
+| AN-112 | «İlkin sərmayə» initial capital per farm (Sahib edits; no cash, no maya): read + write | P:10807-10815 |
+| AN-113 | Date correction of a finance record, or confirm void + new is the only path | P:3368-3378 |
+
+AN-62 and AN-77: the merges they asked for are done (FINANCE_BACKEND 1.1). Source: repo `docs/API_NEEDS.md`, `docs/design/FINANCE_SPEC.md` 9.

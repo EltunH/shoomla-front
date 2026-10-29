@@ -268,3 +268,12 @@ Back to [[index]].
 - Found, not fixed: field-work wage payer list ignores `canPayOut` (logged in [[Materials and Stock]] «Next»).
 - Verify: 155 tests, i18n 1185 keys, build; e2e materials 8 passed. Repo 820deea. Next: owner choice (iteration 3
   or next module). Pages: [[Materials and Stock]], [[Module Status]], [[API Needs]], [[index]].
+
+## [2026-10-29] build | Finance 17a - spec (cloud session)
+- Owner chose Finance next. Two subagents in parallel extracted the prototype finance screen and the backend contract
+  (both cited; spot-checked six citations). `docs/design/FINANCE_SPEC.md` decides scope (Göndərmələr / lotlar never,
+  Ziyan Q50), data source per block, form to endpoint map, diffs D-F1..D-F15, mocks and the 17b-17n split.
+- API needs AN-93..AN-113; AN-62 / AN-77 merges noted done. Also fixed: field-work wage payer list uses `canPayOut`
+  (ffd289e).
+- Verify: 155 tests, build. Repo 77adf6d. Next: 17b. Pages: [[Finance]], [[Module Status]], [[API Needs]],
+  [[Open Questions]], [[index]].
