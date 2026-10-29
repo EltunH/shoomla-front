@@ -47,3 +47,7 @@ password `demo1234`. The session survives a reload through the (mock) httpOnly r
 Wiki ingest is part of every finished phase (same session, right after the commit): module page, Module Status, API
 Needs, `log.md`, and the «Resume here» section of the wiki `index.md`. A session started with only the wiki path
 begins at that section.
+
+Remotes (owner 2026-10-29, both private on GitHub `EltunH`): code `origin` = `https://github.com/EltunH/shoomla-front`,
+wiki `origin` = `https://github.com/EltunH/shoomla-front-wiki` (the vault is its own git repo). After every phase:
+commit and `git push` the code, then commit and push the wiki. Never force-push.
