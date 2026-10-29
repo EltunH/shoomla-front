@@ -207,3 +207,9 @@ Back to [[index]].
   Review high: 8 findings, 7 fixed, 1 kept (INVENTORY spend in field work = prototype P:14719). Verify: 121 tests,
   i18n 1028 keys, build. Repo 09201c5. Next: 16c. Pages: [[Materials and Stock]], [[API Needs]],
   [[Open Questions]], [[Module Status]], [[index]].
+
+## [2026-10-29] build | Materials 16c - stock views, all-farms total
+- Stock views per spec V1-V8, «Bütün bağlar» org total (AN-92 mock), measured 1280 / 390 = prototype.
+- `/code-review`-level review (high): 8 findings, 8 fixed (warehouse refresh after completion via one key tree,
+  search folding, category without figures, en count texts, shared formatQuantity). Verify: 127 tests, i18n 1057
+  keys, build. Repo 3fa6e69. Next: 16d. Pages: [[Materials and Stock]], [[Module Status]], [[index]].

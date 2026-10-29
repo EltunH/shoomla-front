@@ -28,6 +28,13 @@ Finance (maya from FIFO values). Status row in [[Module Status]].
   (`fieldWorkKeys.stock`). New shared helpers: `apiAllPages`, `signalOption` (`shared/api`), mock `seesMoney`
   (`mocks/session.ts`). Field work may spend INVENTORY batches (posts, wire) like the prototype, which excludes only
   saplings (P:14719).
+- **16c done (repo 3fa6e69)**: `components/StockView.tsx`, `StockGroup.tsx` - category cards (state counts per
+  category from the summary), value strip, state cards («Sahədə işlək» «tezliklə»), unpriced banner (button in 16f),
+  client search (folds I / İ / ı and NBSP; the backend has no text filter, AN-80), Anbarda / Yararsız groups with
+  batch and disposal lines. «Bütün bağlar»: reads without `farmId`, farm name per row (AN-92 mock). Texnika / Aqreqat
+  cards «tezliklə» (V2 mirror moved to iteration 2). The field-work batch key lives under `materialKeys`, so a
+  purchase and a completion refresh each other (field work imports materials, never the reverse). `formatQuantity`
+  is in `shared/lib/format`. Measured at 1280 / 390 against the prototype: repo VISUAL_DIFF «Materials 16c».
 
 ## Backend state (spec framing)
 
@@ -55,5 +62,5 @@ Purchase / stock / disposal response field names (no `openapi.json`); R-53 cash 
 
 ## Next
 
-16c: stock views (category cards, value strip, state cards, unpriced banner, search, Anbarda / Yararsız groups)
-and the «Bütün bağlar» org total mock (AN-92); measure against the prototype at 1280 / 390. Source: repo `task_plan.md` phase 16, `docs/design/MATERIALS_SPEC.md` 8.
+16d: purchase drawer (material, quantity, price, tip, payment incl. «Köhnə qeyd», persons, credit due date,
+supplier, date) with «Xərc», kassa line and overdraft from the mocked purchase preview (AN-81). Source: repo `task_plan.md` phase 16, `docs/design/MATERIALS_SPEC.md` 8.
