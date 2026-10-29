@@ -10,8 +10,8 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
-Next session: read [[Start Here]] first (reading order, rules), then continue from this section. Next step: **15g** field work - docs check (API_NEEDS, VISUAL_DIFF, spec status) and a final review of phase 15
-(15f-1..4 done; plan in `task_plan.md` Phase 15). Details: [[Field Work]] «Next»; latest entry in [[log]];
+Next session: read [[Start Here]] first (reading order, rules), then continue from this section. Phase 15 (field work iteration 2) is complete (15g, repo 5518e51). Next step: the owner picks the next module (see
+[[Product Map]]); write its spec first, as for field work. Details: [[Field Work]] «Next»; latest entry in [[log]];
 repo `progress.md` «RESUME HERE» holds the same pointer plus working rules. Open: Q20, Q21, Q23, Q25-Q38; AN-49..AN-77.
 
 ## Start here

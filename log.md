@@ -184,3 +184,10 @@ Back to [[index]].
 - `/code-review` high: 8 findings, 6 fixed, 2 kept. Verify: 113 tests, i18n 1021 keys, build; e2e 20; measured at
   1280. Repo 28865ee. Next: 15g. Pages: [[Field Work]], [[API Needs]], [[Open Questions]], [[Module Status]], [[index]].
 
+
+## [2026-10-29] build | Field work 15g - docs and final review, phase 15 closed
+- Docs: spec 8.2 status (built / not built and why), two stale VISUAL_DIFF rows; API_NEEDS AN-49..AN-77 complete.
+- Cross-cut review of the phase range: 6 findings, 5 fixed (422 reason gates keyed to their input, harvest-done
+  refetch, piece wage persons until a current preview, detail piece label, bad hidden day rate), 1 kept (OVER_SOLUTION
+  water text for one fetch). Verify: 113 tests, i18n 1021 keys, build. Repo 5518e51. Next: owner picks the next
+  module. Pages: [[Field Work]], [[Module Status]], [[index]].

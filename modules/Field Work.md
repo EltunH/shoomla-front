@@ -10,9 +10,9 @@ line, plus the attendance tab («Davamiyyət tabeli»). Fourth module, after [[P
 feed the maya, the season close checks and the plantings KPIs. Status row in [[Module Status]].
 
 - Iteration 1 (phase 14, 14a-14d) done 2026-10-27, commits `0d92f3f` (contract + mock), `63302bd` (screens).
-- Iteration 2 (phase 15) in progress: 15a attendance `5ce6ac7`, 15b materials + dose `54cb2ad`, 15c piece pay
-  `0cda1ac` + `03f0bbb`, 15d «tam ölçü» `5a7e176` are done. **Next: 15g** docs and final review (15e, 15f-1..4 done), then
-  15g docs - see «Next sub-phases» below.
+- Iteration 2 (phase 15) complete 2026-10-29: 15a attendance `5ce6ac7`, 15b materials + dose `54cb2ad`, 15c piece pay
+  `0cda1ac` + `03f0bbb`, 15d «tam ölçü» `5a7e176`, 15e machinery / fuel / driver / irrigation, 15f-1..4 gates, 15g docs
+  and final review `5518e51`. What was not built and why: repo `FIELD_WORK_SPEC.md` 8.2 «Status».
 - Backend names: work entry = `work_entries` (doc series «Sİ-», one per parcel line), plan = `work_plans` (one per
   brigade and day), crew lines = `work_plan_workers`, named monthly staff = `staffIds`, harvest = `work_entry_harvests`.
   Status `PENDING · COMPLETED · PARTIAL · CANCELLED` = «gözləyir · tamamlandı · yarımçıq · ləğv». See [[Glossary]].
@@ -501,8 +501,12 @@ out: re-entry warnings saved as PHI (Q33). Split:
   linked line asks two reasons like the prototype (Q38).
 - Cut: sales PHI, alerts signal, recommendation card «fərq səbəbi», seasons-page out-of-window counter.
 
-**15g** - docs (API_NEEDS, VISUAL_DIFF, this wiki), final review. Still outside phase 15: CSV import / export (not
-built in the backend).
+**15g done (repo 5518e51)** - spec 8.2 status, stale VISUAL_DIFF rows. Cross-cut review of the whole phase: reason
+gates raised by a 422 hold only for the input they were raised for (dose: material lines + water; norm: the fact;
+agronomy: material lines); a 422 `harvestDoneReason` refetches the complete preview and keeps the box until an answer
+fetched after it; a piece line asks for the wage persons until the preview is current; the detail labels piece pay
+«İşə görə» with no split note; switching a plan to piece pay clears a bad hidden day rate. Kept: the OVER_SOLUTION
+text may name the previous water for one fetch. Still outside phase 15: CSV import / export (not built in the backend).
 
 Source: `FIELD_WORK_SPEC.md` 3.1, 3.2, 4.3, 5 (F-33, F-34), 8.2; `docs/design/VISUAL_DIFF.md`; `task_plan.md` 15.
 

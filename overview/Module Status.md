@@ -16,7 +16,7 @@ Product module pages: `C:\Users\user\Desktop\Layihə analizi və hesabat\wiki\mo
 | Dashboard (İdarə paneli) | not started (placeholder) | - | - | - |
 | Orchards & Land (Bağlar & Torpaq) | iterations 1-2 done (incl. tenure); visual parity done | `features/land` | [[Orchards and Land]] | Q17 |
 | Plantings & Seasons (Əkmələr & Mövsümlər) | iterations 1-2 done (seasons close / reopen, replant / fill) | `features/plantings` | [[Plantings and Seasons]] | Q18, Q19, Q20 |
-| Field work (Sahə işləri) | iteration 1 done; iteration 2: 15a attendance, 15b materials + dose, 15c piece pay, 15d full-size fill, 15e machinery / fuel / driver / irrigation, 15f-1 season gates, 15f-2 PHI, 15f-3 re-entry, 15f-4 agronomy done; 15g docs next | `features/field-work` | [[Field Work]] | Q21, Q23 |
+| Field work (Sahə işləri) | iteration 1 done; iteration 2: 15a attendance, 15b materials + dose, 15c piece pay, 15d full-size fill, 15e machinery / fuel / driver / irrigation, 15f-1 season gates, 15f-2 PHI, 15f-3 re-entry, 15f-4 agronomy, 15g docs + final review done (phase 15 complete) | `features/field-work` | [[Field Work]] | Q21, Q23 |
 | Materials & Stock (Materiallar & Anbar) | not started (placeholder) | - | - | - |
 | Finance (Maliyyə) | not started (placeholder) | - | - | - |
 | Agronomy (Aqronomluq) | not started (placeholder); large backend gap | - | - | - |
