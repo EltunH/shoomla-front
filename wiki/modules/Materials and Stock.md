@@ -98,6 +98,17 @@ Finance (maya from FIFO values). Status row in [[Module Status]].
   receiving farm at their own price, dated by `businessDate`. The debounced preview plumbing of the purchase drawer,
   stocktake and transfer is one hook, `hooks/useDebouncedBody` (third occurrence). Repo VISUAL_DIFF «Materials 16h».
 
+- **16i done (repo 820deea, cloud session)**: purchase drawer «Beh — qabaqcadan ödəniş (₼)» (optional, under the
+  due date, priced credit only). A beh shows «Ödəyən» and sends `advance{amount, paidById}` (AN-83, inferred). The
+  preview gets `advanceAmount` and answers `advanceIssue: OVER_AMOUNT` («Beh alış məbləğinə bərabər/böyükdür …») and
+  counts the beh in `overdraft` (BALANCE «kassasında qalıq X — beh bundan çox ola bilməz», PAST_DATE low point); both
+  show on the beh field and block the save; the cash overdraft callout is for cash / bank only. 409 OVERDRAFT on credit
+  says to lower the beh. Toast «Alış + beh {X} ödənildi» (prototype text, no doc number). «Ödəyən» options are
+  active employees with `canPayOut !== false` (AN-91, R-53, inferred flag on `GET /v1/employees`; mock: the f1
+  drivers may not pay); 422 `paidById` `R-53` shows «Bu şəxsin kassadan ödəmə icazəsi yoxdur …». The 422 text
+  mapping of the drawer is a rule table (`serverFieldMessage`). Gap found, not fixed (field work scope): the
+  complete modal's wage «Ödəyən» (P:15230 `payerOnly`) does not filter by `canPayOut` yet.
+
 ## Backend state (spec framing)
 
 The `materials` branch (M-1..M-16, M-5b) is on `main` since 2026-09-25: catalogue, purchase `MA-` (cash / bank /
@@ -113,7 +124,7 @@ stocktakes, sapling take. R-52 lock and W5 machinery / fuel are on `main` too. N
 | 16c | Category cards, value strip, state cards, unpriced banner, search, Anbarda / Yararsız groups |
 | 16d | Purchase drawer incl. «Köhnə qeyd», persons, credit due date; «Xərc», kassa line, overdraft from a mocked preview (AN-81) |
 | 16e | Roles (Q39: Operator view only), docs, wiki - done |
-| 16f-16i | Iteration 2: bulk price + lock flag, stocktake with preview, transfer (16f-16h done), beh + payer list |
+| 16f-16i | Iteration 2: bulk price + lock flag, stocktake with preview, transfer, beh + payer list - done |
 
 Iteration 3: «Sahədə işlək» rows and orphan modals (AN-87), Tara (AN-90), stock export (AN-89).
 
@@ -124,6 +135,6 @@ Purchase / stock / disposal response field names (no `openapi.json`); R-53 cash 
 
 ## Next
 
-16i: beh (advance) on a credit purchase (AN-83: preview fields, 422 when ≥ amount, 409 `OVERDRAFT`) and the payer
-list with the cash-out permission flag (AN-91). Source: repo `task_plan.md` phase 16, `docs/design/MATERIALS_SPEC.md`
-3.1 row 9, 8.2.
+Iterations 1-2 are done. Owner choice: iteration 3 (spec 8.3: «Sahədə işlək» rows and orphan modals F5 against AN-87
+mocks, the Tara tab AN-90, stock export AN-89) or the next module (Finance is fed by this one). Small follow-up: the
+field-work wage payer list should use `canPayOut` like the purchase «Ödəyən».

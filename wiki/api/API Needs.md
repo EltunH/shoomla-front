@@ -202,7 +202,7 @@ Source: repo `docs/API_NEEDS.md` rows AN-71..AN-77.
 | AN-80 | Read shapes: stock row joins (`materialName`, `unit`, `category`), text `q` and `state` filters; batch row `docNo`, `unitPrice`, `source`, `unusableMilli`; purchase create / list response; disposal row fields | 2.7, 2.8, 4.2 |
 | AN-81 | Purchase preview `POST /v1/purchases/preview`: `amount`, farm kassa balance, `overdraft` (incl. the lowest balance after a past date); mocked and used by the purchase drawer since 16d (mock answers `BALANCE` only) | C6, C7, D-18 |
 | AN-82 | Purchase list filter by `kind` and `retro` for the finance Məsrəf / Sərmayə lists (they show purchases as rows) | D-16 |
-| AN-83 | Beh on a CREDIT purchase: `advance{amount, paidById}` → auto `ÖD` cash out; 422 when ≥ amount, 409 `OVERDRAFT`; preview fields | C8, D-17 |
+| AN-83 | Beh on a CREDIT purchase: `advance{amount, paidById}` → auto `ÖD` cash out; preview `advanceAmount` → `advanceIssue` OVER_AMOUNT, beh counted in `overdraft`; 422 `advance`, 409 `OVERDRAFT` (all inferred); mocked and used by the purchase drawer since 16i | C8, D-17 |
 | AN-84 | Purchase straight to UNUSABLE (purchase + disposal in one transaction), or confirm the option is dropped | D-4, Q41 |
 | AN-85 | Stocktake preview `POST /v1/stocktakes/preview` (inferred: lines `{materialId, countedMilli}` -> `systemMilli`, `countedMilli`, `differenceMilli` ≥ 0, `direction` EQUAL · SHORTAGE · SURPLUS), shortage FIFO value; 409 `STALE_UPDATE` `details` with the live `systemMilli`; mocked and used by the stocktake modal since 16g | C9, F2 |
 | AN-86 | Transfer R-34 `POST/GET /v1/stock-transfers` (`TR-`) + preview `POST /v1/stock-transfers/preview` (inferred: `availableMilli`, `insufficient`, FIFO lines with `docNo`, price, value; `value`, `unpricedMilli`, `debt`); persons per farm; mocked and used by the transfer modal since 16h. Open: the receiving farm's catalogue row (mock: same name), split as of a past date | C10, D-14 |
@@ -210,7 +210,7 @@ Source: repo `docs/API_NEEDS.md` rows AN-71..AN-77.
 | AN-88 | Unpriced batch `lockedBy{docNo, date}` when spent in a locked period; 423 `R-52` `details.batchIds`; mocked since 16f (no lock ledger in the mock) | C11, D-13 |
 | AN-89 | Stock CSV export `GET /v1/exports?type=anbar` (money columns dropped for roles without finance read, R-63) | D-29 |
 | AN-90 | Tara (N1, R-54): types per farm, `TA-` receipts (8 kinds), balances per place × type, FIFO ageing, `cfgTaraDays`, transfer, count | C15, D-28 |
-| AN-91 | Person options for purchase / transfer forms: active employees of the farm with a cash-out permission flag (R-53) for the payer | D-21 |
+| AN-91 | Person options for purchase / transfer forms: active employees of the farm with a cash-out permission flag (R-53) for the payer; inferred `canPayOut` on `GET /v1/employees`, 422 `paidById` `R-53`; mocked and used by the purchase «Ödəyən» since 16i | D-21 |
 
 Source: repo `docs/API_NEEDS.md` rows AN-78..AN-92, `docs/design/MATERIALS_SPEC.md` 9.
 
