@@ -74,8 +74,9 @@ Sources: `C:\Users\user\Desktop\Shoomla Front\CLAUDE.md` «Commands»; `package.
 
 ## Where the next step is
 
-- [[index]] section «Resume here» always names the next step. On 2026-10-28 it is **15e** field work: machinery /
-  driver / motor-hours / fuel, then irrigation lake + hours (plan in repo `task_plan.md` Phase 15).
+- [[index]] section «Resume here» always names the next step (it wins over any date written here). On 2026-10-29
+  it is **15g** field work: docs check and the final review of phase 15 (plan in repo `task_plan.md` Phase 15).
+- Owner rule 2026-10-29: every cancel / delete / undo / deactivate / restore is confirmed ([[Working Rules]] section 5).
 - The repo `C:\Users\user\Desktop\Shoomla Front\progress.md` section «RESUME HERE» holds the same pointer plus the
   working method tips (summarised in [[Working Rules]]).
 - `task_plan.md` holds the phase list with `Status:` lines; `findings.md` the decisions; `MORNING_QUESTIONS.md` the
