@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { ROUTES } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
+import { server } from './server';
 
 const t = i18n.t.bind(i18n);
 const customersPath = ROUTES.registryTab('customers');
@@ -64,6 +65,38 @@ test('a party with an open balance cannot be deleted', async () => {
     name: t('common.actions.delete'),
   });
   expect(confirm).toBeDisabled();
+});
+
+test('deactivating a party is confirmed first (owner rule 2026-10-29)', async () => {
+  const writes: string[] = [];
+  const onRequest = ({ request }: { request: Request }) => {
+    if (request.method !== 'GET') writes.push(request.method);
+  };
+  server.events.on('request:start', onRequest);
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(customersPath);
+  const name = 'Bakı Marketləri ASC';
+  const toggle = within(await findTable()).getByRole('switch', {
+    name: t('registry.toggleActive', { name }),
+  });
+  expect(toggle).toBeChecked();
+  writes.length = 0;
+  await user.click(toggle);
+  const confirm = await screen.findByRole('dialog', {
+    name: t('registry.deactivate.title', { name }),
+  });
+  await user.click(within(confirm).getByRole('button', { name: t('common.actions.cancel') }));
+  // Cancel writes nothing.
+  expect(writes).toEqual([]);
+  server.events.removeListener('request:start', onRequest);
+
+  await user.click(toggle);
+  await user.click(
+    within(
+      await screen.findByRole('dialog', { name: t('registry.deactivate.title', { name }) }),
+    ).getByRole('button', { name: t('registry.deactivate.confirm') }),
+  );
+  expect(await screen.findByText(t('registry.toast.deactivated', { name }))).toBeInTheDocument();
 });
 
 test('a viewer sees the list without write buttons', async () => {

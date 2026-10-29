@@ -1,6 +1,7 @@
-import { Trash2 } from 'lucide-react';
+import { Check, Trash2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { cn } from '@/shared/lib/cn';
 import { Button } from './Button';
 import { Modal } from './Modal';
 
@@ -14,9 +15,17 @@ type ConfirmDialogProps = {
   isPending?: boolean;
   /** Blocked confirms keep the dialog open for reading but disable the action (e.g. open balance). */
   isBlocked?: boolean;
+  /** Tile icon; by default a trash (danger) or a check (primary). */
+  icon?: ReactNode;
+  /** `primary` for a confirm that restores rather than removes (e.g. back from the archive). */
+  tone?: 'danger' | 'primary';
 };
 
-/** Destructive confirmation (PATTERNS.md section 12): red trash tile, ghost cancel, red confirm. */
+/**
+ * Confirmation of a cancel, delete, undo, deactivate or restore (owner rule 2026-10-29: never one click; PATTERNS.md
+ * section 12): icon tile, ghost cancel, red (or green) confirm. While the request runs it cannot be dismissed, so its
+ * outcome is always seen in the dialog's own flow.
+ */
 export function ConfirmDialog({
   open,
   onOpenChange,
@@ -26,27 +35,40 @@ export function ConfirmDialog({
   onConfirm,
   isPending = false,
   isBlocked = false,
+  icon,
+  tone = 'danger',
 }: ConfirmDialogProps) {
   const { t } = useTranslation();
+  const TileIcon = tone === 'danger' ? Trash2 : Check;
   return (
     <Modal
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={(next) => !isPending && onOpenChange(next)}
       width="wide"
       variant="confirm"
       title={title}
       icon={
-        <span className="flex size-[34px] shrink-0 items-center justify-center rounded-input bg-danger-tint">
-          <Trash2 aria-hidden className="size-4 text-danger" />
+        <span
+          className={cn(
+            'flex size-[34px] shrink-0 items-center justify-center rounded-input',
+            tone === 'danger' ? 'bg-danger-tint text-danger' : 'bg-brand-50 text-brand-600',
+          )}
+        >
+          {icon ?? <TileIcon aria-hidden className="size-4" />}
         </span>
       }
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={() => onOpenChange(false)}>
+          <Button
+            variant="secondary"
+            size="lg"
+            onClick={() => onOpenChange(false)}
+            disabled={isPending}
+          >
             {t('common.actions.cancel')}
           </Button>
           <Button
-            variant="danger"
+            variant={tone}
             size="lg"
             onClick={onConfirm}
             disabled={isPending || isBlocked}

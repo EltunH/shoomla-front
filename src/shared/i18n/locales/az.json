@@ -173,6 +173,11 @@
     "activeHint": "Aktivdir",
     "inactiveHint": "Deaktivdir — seçimlərdə görünmür",
     "toggleActive": "{{name}} — aktivlik",
+    "deactivate": {
+      "title": "«{{name}}» deaktiv edilsin?",
+      "text": "Qeyd Reyestrdə qalır, amma heç bir seçimdə görünməyəcək. İstənilən vaxt yenidən aktiv edə bilərsiniz.",
+      "confirm": "Deaktiv et"
+    },
     "balance": {
       "none": "— hərəkət yoxdur",
       "receivable": "Alacaq",
@@ -275,6 +280,8 @@
       "title": "Arxiv · {{count}}",
       "note": "hesabatda qalır · siyahıda yox",
       "restore": "Geri qaytar",
+      "restoreTitle": "«{{label}}» arxivdən qaytarılsın?",
+      "restoreText": "Kvartal yenidən aktiv siyahıya qayıdacaq və iş, əkmə seçimlərində görünəcək.",
       "restored": "«{{label}}» arxivdən qaytarıldı",
       "badge": "Arxivdə"
     },
@@ -929,6 +936,8 @@
       "detailResolved": " · HƏLL EDİLDİ: {{reason}} ({{by}}, {{at}})",
       "resolve": "Partiya həll edildi",
       "undo": "Geri al",
+      "undoTitle": "{{docNo}} — PHI həlli geri alınsın?",
+      "undoText": "«Partiya həll edildi» qeydi ({{reason}}) silinəcək — satışda PHI xəbərdarlığı yenidən veriləcək.",
       "resolveReason": "Həll səbəbi",
       "resolvePlaceholder": "Səbəb — məs. partiya ayrıca satıldı / atıldı / analiz №…",
       "resolveCancel": "İmtina",

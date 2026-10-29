@@ -173,6 +173,11 @@
     "activeHint": "Active",
     "inactiveHint": "Inactive — not shown in pickers",
     "toggleActive": "{{name}} — active",
+    "deactivate": {
+      "title": "Deactivate «{{name}}»?",
+      "text": "The record stays in the Registry but no picker will offer it. You can activate it again at any time.",
+      "confirm": "Deactivate"
+    },
     "balance": {
       "none": "— no movements",
       "receivable": "Receivable",
@@ -275,6 +280,8 @@
       "title": "Archive · {{count}}",
       "note": "kept in reports · hidden from lists",
       "restore": "Restore",
+      "restoreTitle": "Restore «{{label}}» from the archive?",
+      "restoreText": "The parcel goes back to the active list and is offered again for work and planting.",
       "restored": "«{{label}}» restored from the archive",
       "badge": "Archived"
     },
@@ -929,6 +936,8 @@
       "detailResolved": " · RESOLVED: {{reason}} ({{by}}, {{at}})",
       "resolve": "Lot resolved",
       "undo": "Undo",
+      "undoTitle": "{{docNo}} — undo the PHI resolution?",
+      "undoText": "The «lot resolved» record ({{reason}}) will be removed — sales will warn about PHI again.",
       "resolveReason": "Resolution reason",
       "resolvePlaceholder": "Reason — e.g. lot sold separately / discarded / test №…",
       "resolveCancel": "Cancel",

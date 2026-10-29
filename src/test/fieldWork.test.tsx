@@ -1123,7 +1123,21 @@ test('the PHI filter goes to the backend and the Sahib resolves and reopens the 
     expect(within(rowOf('Sİ-027')).getByText(t('fieldWork.flags.phiResolved'))).toBeInTheDocument(),
   );
 
+  // «Geri al» asks first (owner rule 2026-10-29); closing the question keeps the resolution.
   await user.click(within(detail).getByRole('button', { name: t('fieldWork.phi.undo') }));
+  const confirm = await screen.findByRole('dialog', {
+    name: t('fieldWork.phi.undoTitle', { docNo: 'Sİ-027' }),
+  });
+  await user.click(within(confirm).getByRole('button', { name: t('common.actions.cancel') }));
+  expect(within(detail).getByText(/HƏLL EDİLDİ/)).toBeInTheDocument();
+  await user.click(within(detail).getByRole('button', { name: t('fieldWork.phi.undo') }));
+  await user.click(
+    within(
+      await screen.findByRole('dialog', {
+        name: t('fieldWork.phi.undoTitle', { docNo: 'Sİ-027' }),
+      }),
+    ).getByRole('button', { name: t('fieldWork.phi.undo') }),
+  );
   expect(await screen.findByText(t('fieldWork.phi.undone'))).toBeInTheDocument();
   await waitFor(() =>
     expect(within(rowOf('Sİ-027')).getByText(t('fieldWork.flags.phi'))).toBeInTheDocument(),

@@ -150,3 +150,14 @@ P:1364, P:4484-4491, P:4858-4860.
 | Block mode (423 `R-30`) has its own box text «PHI BLOKU: …» and no input                                                       | the prototype has no block mode (owner 18.10); text proposed, AN-72 |
 | The detail text is built from the stored fields (preparation, spray day, safe day, reason), not the prototype's stored message | the backend stores fields, not a message (AN-72)                    |
 | Resolution time shows the date only                                                                                            | the backend sends an instant; the app formats dates as DD.MM.YYYY   |
+
+## Confirmations (owner rule 2026-10-29)
+
+Owner: «ümumiyyətlə ləğv, silmək, geri al falan təsdiqlə olmalıdır». Where the prototype acts in one click, the app
+asks first through the shared `ConfirmDialog` (cannot be dismissed while the request runs).
+
+| Action                             | Prototype                | App                                                                            |
+| ---------------------------------- | ------------------------ | ------------------------------------------------------------------------------ |
+| PHI «Geri al» (detail)             | undoes at once (P:15130) | red confirm «{Sİ-№} — PHI həlli geri alınsın?», names the reason being removed |
+| Archive «Geri qaytar» (land)       | restores at once         | green confirm ««{kvartal}» arxivdən qaytarılsın?»                              |
+| Party active switch off (registry) | toggles at once          | red confirm ««{ad}» deaktiv edilsin?»; switching on stays one click            |

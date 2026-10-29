@@ -1,7 +1,8 @@
-import { Archive } from 'lucide-react';
+import { Archive, ArchiveRestore } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessageKey } from '@/shared/api';
-import { Button, Card, ErrorState, toast } from '@/shared/ui';
+import { Button, Card, ConfirmDialog, ErrorState, toast } from '@/shared/ui';
 import { useParcelsQuery } from '../api/useLandQueries';
 import { useUpdateParcelMutation } from '../api/useParcelMutations';
 import { useParcelLabel } from '../hooks/useParcelLabel';
@@ -11,24 +12,41 @@ import type { Parcel } from '../types';
 function RestoreButton({ parcel, label }: { parcel: Parcel; label: string }) {
   const { t } = useTranslation();
   const update = useUpdateParcelMutation(parcel.farmId);
+  const [isAsking, setAsking] = useState(false);
   const handleRestore = () => {
     update.mutate(
       { parcel, body: { status: 'ACTIVE' } },
       {
+        // The restored parcel leaves the archive list, which unmounts this button and its dialog.
         onSuccess: () => toast.success(t('land.archived.restored', { label })),
         onError: (error) => toast.error(t(errorMessageKey(error))),
       },
     );
   };
   return (
-    <Button
-      variant="secondary"
-      className="min-h-11"
-      onClick={handleRestore}
-      disabled={update.isPending}
-    >
-      {t('land.archived.restore')}
-    </Button>
+    <>
+      <Button
+        variant="secondary"
+        className="min-h-11"
+        onClick={() => setAsking(true)}
+        disabled={update.isPending}
+      >
+        {t('land.archived.restore')}
+      </Button>
+      {/* Owner rule 2026-10-29: undo-type actions are confirmed, never one click. */}
+      <ConfirmDialog
+        open={isAsking}
+        onOpenChange={setAsking}
+        title={t('land.archived.restoreTitle', { label })}
+        confirmLabel={t('land.archived.restore')}
+        onConfirm={handleRestore}
+        isPending={update.isPending}
+        tone="primary"
+        icon={<ArchiveRestore aria-hidden className="size-4" />}
+      >
+        <p>{t('land.archived.restoreText')}</p>
+      </ConfirmDialog>
+    </>
   );
 }
 

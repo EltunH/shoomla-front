@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { env } from '@/shared/config/env';
 import { server } from './server';
@@ -115,6 +115,23 @@ test('archiving moves a parcel to the archive and it can be restored', async () 
   ).not.toBeInTheDocument();
   await user.click(archive);
   await user.click(screen.getByRole('button', { name: t('land.archived.restore') }));
+  // Owner rule 2026-10-29: the restore is confirmed first; cancel leaves the parcel in the archive.
+  const restoreTitle = t('land.archived.restoreTitle', { label: '2-ci kvartal' });
+  await user.click(
+    within(await screen.findByRole('dialog', { name: restoreTitle })).getByRole('button', {
+      name: t('common.actions.cancel'),
+    }),
+  );
+  await waitFor(() =>
+    expect(screen.queryByRole('dialog', { name: restoreTitle })).not.toBeInTheDocument(),
+  );
+  expect(screen.getByText(t('land.archived.title', { count: 1 }))).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: t('land.archived.restore') }));
+  await user.click(
+    within(await screen.findByRole('dialog', { name: restoreTitle })).getByRole('button', {
+      name: t('land.archived.restore'),
+    }),
+  );
   expect(
     await within(await findTable()).findByRole('link', { name: '2-ci kvartal' }),
   ).toBeInTheDocument();

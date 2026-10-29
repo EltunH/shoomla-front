@@ -1,9 +1,9 @@
-import { ShieldAlert } from 'lucide-react';
+import { RotateCcw, ShieldAlert } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { formatDate } from '@/shared/lib/format';
-import { Input, toast } from '@/shared/ui';
+import { ConfirmDialog, Input, toast } from '@/shared/ui';
 import { usePhiResolutionMutation } from '../api/useFieldWorkMutations';
 import type { WorkEntry } from '../types';
 
@@ -25,6 +25,9 @@ export function EntryPhiBlock({ entry, canResolve }: EntryPhiBlockProps) {
   const [isAsking, setAsking] = useState(false);
   const [reason, setReason] = useState('');
   const [error, setError] = useState('');
+  // «Geri al» deletes the Sahib's resolution: confirmed first (owner rule 2026-10-29; the prototype undoes at once).
+  // Holds the reason being removed, taken when the question opens; null = closed.
+  const [undoReason, setUndoReason] = useState<string | null>(null);
   // The line as the last successful resolution returned it (the detail may hold a journal snapshot); the journal
   // behind refreshes on its own.
   const [saved, setSaved] = useState<WorkEntry['phi'] | undefined>(undefined);
@@ -38,9 +41,11 @@ export function EntryPhiBlock({ entry, canResolve }: EntryPhiBlockProps) {
           setSaved(updated.phi);
           toast.success(t(body ? 'fieldWork.phi.resolved' : 'fieldWork.phi.undone'));
           setAsking(false);
+          setUndoReason(null);
         },
         onError: (failure) => {
-          if (isApiError(failure) && failure.code === 'VALIDATION') {
+          // Only the resolve form shows the inline reason error; an undo has no reason.
+          if (body && isApiError(failure) && failure.code === 'VALIDATION') {
             setError(t('fieldWork.phi.reasonShort'));
             return;
           }
@@ -83,7 +88,7 @@ export function EntryPhiBlock({ entry, canResolve }: EntryPhiBlockProps) {
             disabled={resolution.isPending}
             onClick={() => {
               if (phi.resolved) {
-                send(null);
+                setUndoReason(phi.resolved.reason);
                 return;
               }
               setReason('');
@@ -134,6 +139,17 @@ export function EntryPhiBlock({ entry, canResolve }: EntryPhiBlockProps) {
           </div>
         </div>
       )}
+      <ConfirmDialog
+        open={undoReason !== null}
+        onOpenChange={(open) => !open && setUndoReason(null)}
+        title={t('fieldWork.phi.undoTitle', { docNo: entry.docNo })}
+        confirmLabel={t('fieldWork.phi.undo')}
+        onConfirm={() => send(null)}
+        isPending={resolution.isPending}
+        icon={<RotateCcw aria-hidden className="size-4" />}
+      >
+        <p>{t('fieldWork.phi.undoText', { reason: undoReason ?? '' })}</p>
+      </ConfirmDialog>
     </div>
   );
 }

@@ -174,6 +174,11 @@ prototype page crashes it (`removeChild` error).
        line invalidation, AN rows), 2 kept («Geri al» without a confirm = prototype P:15130; the seeded spray does not
        lower `bt-3`, the 2,5 L batch test depends on it). Verify: 106 tests, i18n 990, build; e2e field work +
        attendance 14 (new PHI flow, desktop + phone); measured 1280 / 390.
+     - Owner rule 2026-10-29: every cancel / delete / undo / deactivate / restore is confirmed. Audit of all
+       mutations: PHI «Geri al», archive «Geri qaytar» and party deactivation were one click - now `ConfirmDialog`
+       (new `tone` / `icon` props; no dismiss while pending). Tests cover cancel (no request) and confirm.
+       `/code-review` high: 10 findings, 9 fixed, 1 kept (no extra confirm hook: the shared behaviour lives in
+       `ConfirmDialog`). Verify: 107 tests, i18n 997, build; e2e all 20.
      - NEXT: 15f-3 re-entry / wash gate + plan drawer banner (AN-74), then 15f-4 agronomy (AN-75), 15g docs.
      - Earlier pointer: 15f PHI / harvest window / agronomy / late-season gates. The sticky actions column over the fact column at
        1280 is the prototype's own layout (table `min-width:1200px`, actions `sticky right:0`, P:1325-1385) - parity, no fix.
