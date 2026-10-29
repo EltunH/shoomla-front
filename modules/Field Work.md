@@ -1,0 +1,497 @@
+---
+type: module
+updated: 2026-10-28
+tags: [module, field-work, attendance]
+---
+# Field Work
+
+«Sahə işləri» (field work): the brigade's morning plan («səhər planı») and evening actual («axşam faktı») per parcel
+line, plus the attendance tab («Davamiyyət tabeli»). Fourth module, after [[Plantings and Seasons]]; its harvest facts
+feed the maya, the season close checks and the plantings KPIs. Status row in [[Module Status]].
+
+- Iteration 1 (phase 14, 14a-14d) done 2026-10-27, commits `0d92f3f` (contract + mock), `63302bd` (screens).
+- Iteration 2 (phase 15) in progress: 15a attendance `5ce6ac7`, 15b materials + dose `54cb2ad`, 15c piece pay
+  `0cda1ac` + `03f0bbb`, 15d «tam ölçü» `5a7e176` are done. **Next: 15e** machinery / fuel + irrigation, then 15f
+  gates, 15g docs - see «Next sub-phases» below.
+- Backend names: work entry = `work_entries` (doc series «Sİ-», one per parcel line), plan = `work_plans` (one per
+  brigade and day), crew lines = `work_plan_workers`, named monthly staff = `staffIds`, harvest = `work_entry_harvests`.
+  Status `PENDING · COMPLETED · PARTIAL · CANCELLED` = «gözləyir · tamamlandı · yarımçıq · ləğv». See [[Glossary]].
+- Owner rule (2026-10-27): build the prototype's features; every figure (wage, share, norm, dose, stock, piece pay,
+  attendance) comes from the backend. Live figures come from preview endpoints, mocked in MSW and listed as API needs
+  (AN-49..AN-61 in [[API Needs]]). See [[Business Rules]].
+
+Sources: repo `docs/design/FIELD_WORK_SPEC.md` (prototype P:1157-1385, P:4412-4884, P:5127-5275, P:6058-6077; backend
+`3.06-field-work.md` = S6, `PLAN-field-work.md` = PF), `task_plan.md` phases 14-15, `progress.md`, `findings.md`.
+
+## Where it lives (file map)
+
+| Path (repo `src/`) | Role |
+|---|---|
+| `features/field-work/schemas.ts` | Zod contract: catalogues, `workEntrySchema`, previews, batches, attendance, form schemas |
+| `features/field-work/types.ts` | request bodies `PlanRequest`, `CreatePlanRequest`, `CompleteRequest`, `CompletePreviewRequest`, `AttendanceRequest`, `JournalFilters` |
+| `features/field-work/api/fieldWorkApi.ts` | endpoints, `fieldWorkKeys`, journal query builder |
+| `features/field-work/api/useFieldWorkQueries.ts` | journal, total, entry, catalogues, stock batches, plan / complete previews, attendance |
+| `features/field-work/api/useFieldWorkMutations.ts` | create plan, complete, cancel, save / approve attendance |
+| `features/field-work/hooks/useFieldWorkLookups.ts` | joins task types, categories, staff, parcels, planted varieties by id (no arithmetic) |
+| `features/field-work/permissions.ts` | `fieldWorkPermissions(role)` |
+| `features/field-work/format.ts` | `monthAgoIso`, `addDaysIso`, `daysBefore`, `formatQuantity`, `formatRate`, `toScaled`, `toRowRanges`, `parseRowList`, `STATUS_TONE`, scales `MILLI`, `QEPIK_PER_MANAT`, `GRAM_PER_KG` |
+| `components/FieldWorkView.tsx` | page header, segment Jurnal / Davamiyyət tabeli, dialogs |
+| `components/JournalCard.tsx` | journal V1 (filters, counter, table) |
+| `components/PlanDrawer.tsx` | F1 plan drawer |
+| `components/CompleteDialog.tsx` | F2 complete (fact, harvest, materials, dose, piece pay, wage) |
+| `components/CancelDialog.tsx`, `EntryDetailDialog.tsx` | F3 cancel, F4 detail |
+| `components/AttendanceView.tsx`, `AttendanceDialog.tsx` | V2 attendance tab, F5 daily record, F6 staff month |
+| `shared/hooks/useDebouncedValue.ts` | 300 ms debounce of preview bodies |
+| `mocks/fieldWork.ts`, `materials.ts`, `piece.ts`, `attendance.ts`, `handlers/fieldWork.ts` | mock data, backend maths for the mock, MSW handlers |
+| `test/fieldWork.test.tsx`, `test/attendance.test.tsx`, `../e2e/fieldWork.spec.ts`, `../e2e/attendance.spec.ts` | tests |
+
+Barrel `features/field-work/index.ts` exports `FieldWorkView`, `fieldWorkPermissions` and the types. The feature
+imports `@/features/plantings` (parcels, planted varieties, `formatRowRanges`, `todayIso`, `plantingKeys`) and
+`@/features/land`; neither imports field work.
+
+Source: `src/features/field-work/`, `src/shared/hooks/useDebouncedValue.ts`.
+
+## Roles
+
+| Capability (`fieldWorkPermissions`) | Sahib | Menecer | Operator | Mühasib | Baxış | Aqronom |
+|---|---|---|---|---|---|---|
+| module in nav (`auth/permissions.ts`) | full | full | full | none (Q21) | view | none (Q21) |
+| `canPlan`, `canComplete` | yes | yes | yes | - | no | - |
+| `canCancel` | yes | yes | no | - | no | - |
+| `canSetWage` (wage step, rate override) | yes | yes | no (always PAYABLE, R-21) | - | no | - |
+| `seesMoney` (rates, wages, prices) | yes | yes | no (masked, PF F-12) | yes | yes | no |
+| `canReadAttendanceReport` (monthly sheet) | yes | yes | no | yes | no | - |
+| `canReadAttendance` (day records) | yes | yes | yes | yes | no | - |
+| `canWriteAttendance` | yes | yes | yes (briqadir) | - | no | - |
+| `canApproveAttendance` | yes | no | no | - | no | - |
+
+- Baxış sees the attendance segment as [[ComingSoon]] (no backend read yet). View-only roles get the callout
+  `common.readOnlyRole`. "Bütün bağlar" shows «Sahə işləri bir bağın kvartallarına yazılır — jurnalı görmək üçün
+  yuxarıdan bağ seçin.» and no «Yeni iş qeydi».
+- Operator: plans and completes any pending line of its farm (D26⑤), never cancels, cannot pick «İşə görə» (hint
+  «İşə görə qiyməti Sahib / Menecer yazır», owner answer Q24), lands on Sahə işləri after login (first visible module).
+- Q21 (open, default chosen): Aqronom hidden (backend gives it nothing, a visible page would only show 403s); Mühasib
+  hidden like plantings (Q19).
+
+Detail on all roles: [[Roles and Permissions]]. Source: `src/features/field-work/permissions.ts`,
+`src/features/auth/permissions.ts`, `FIELD_WORK_SPEC.md` 1.3, `MORNING_QUESTIONS.md` Q21, Q24.
+
+## Screens and states
+
+Route `/field-work`. Header: title «Sahə işləri», subtitle «İşçi + briqadir plan→fakt; tamamlanan iş aqronomik
+jurnala düşür», «İmport» / «İxrac» disabled [[ComingSoon]] (export not built in the backend, S6:186, S6:197), primary
+«Yeni iş qeydi» (planners, one orchard). Segment «Jurnal» / «Davamiyyət tabeli» (local state, not in the URL). The
+orchard content is keyed by `farmId`, so switching orchard resets filters and dialogs.
+
+### V1 Journal (`JournalCard.tsx`)
+Card «Sahə işləri jurnalı» with note «— briqadir səhər (plan) → axşam (fakt); tamamlanan iş əməliyyat kimi qeyd
+olunur».
+
+| Filter | Behaviour | Sent to backend |
+|---|---|---|
+| search «axtar: sənəd №, iş, kvartal, briqada…» | client filter over the loaded range (backend has no text search, F-20) | no |
+| «Tarix:» from / to | default `monthAgoIso(today)` .. today (same month-end overflow as the prototype `_monthAgo`); reversed range shows red chip «Aralıq tərsdir — başlanğıc son tarixdən sonradır» without blocking | `from`, `to` |
+| parcel «Bütün kvartallar» | - | `parcelId` |
+| status «Bütün statuslar · Gözləyir · Tamamlandı · Yarımçıq · Norma altı · Doza kənarı · Ləğv» | the two flags map to boolean filters | `status`, or `belowNorm=true`, or `doseDeviation=true` |
+| work group «Bütün iş qrupları · Adi işlər · Suvarma · Dərman-gübrə» | AN-49 | `group` |
+| counter «{shown} / {total} qeyd» | `total` = `meta.total` of a one-row page of the farm | - |
+
+- Table `min-w-[1200px]`, horizontal scroll, sticky right actions column. Columns TARİX / SƏNƏD, İŞ (+ « ·
+  fertiqasiya»), KVARTAL (+ «cərgə 1–10 · Golden»), BRİQADA / İŞÇİ, SƏHƏR: PLAN, AXŞAM: FAKT, STATUS (pill + chips
+  «norma altı» / «doza kənarı»), ƏMƏLİYYAT («Tamamla», eye «Ətraflı bax», X cancel).
+- Row order is the server's (AN-50: pending first, then work date and creation, newest first). Every page is read
+  (`allPages`, 100 per page) because the prototype has no pager.
+- BRİQADA cell (`WageLines`): day wage or this line's share when the plan covers N parcels (sub «4×25 + 1×30 ₼ ·
+  cəmi X ÷ N kvartal»); monthly-only crews «Aylıq maaşlı» + «N nəfər aylıq»; piece lines «İşə görə» + «0,20 ₼/ağac»
+  until completed, then the paid amount. Masked roles see no money.
+- Empty: «Seçilmiş aralıqda qeyd yoxdur» + «Filtri təmizlə». Footer note «Axşam faktiki yazılanda işlədilən material
+  avtomatik anbarda "sahədə işlək" vəziyyətinə keçir; tamamlanan iş maya dəyəri / AKEA jurnalına düşür.»
+- Journal query uses `keepPreviousData`, so a filter change does not blank the table.
+
+### V2 Attendance tab (15a, `AttendanceView.tsx`)
+- Today card «Günlük davamiyyət — «bu gün gələnlər»»: empty «Bu gün hələ yazılmayıb — «Davamiyyət yaz» ilə başla»,
+  filled «Bu gün: {staff} daimi · günəmuzd: {crews} — {who}», badge «{count} təsdiq gözləyir», button «Davamiyyət
+  yaz» (writers) opens F5.
+- Month picker «Ay:» (only a whole YYYY-MM is sent) and 3 cards from the report (sheet readers only):
+  «Daimi işçilər — adbaad iştirak» (per staff: «N gün işdə · N iş», «N gün gəlib», «N gün təyinatsız»; row opens F6),
+  «Günəmuzd — kateqoriya-cins üzrə (bu ay)» («N adam-gün» + earned), «Günlük tabel» (per day: came, worked staff and
+  crews, «gəlib, iş faktında yoxdur», idle «gəlib X, işə yazılıb Y — Z nəfər işsiz», over «Artıq yazılıb — ...»).
+- Day records query: window today − 3 .. today plus every PENDING day without a range (a pending day stays approvable
+  after it leaves the window). Loading / error states per query.
+- F6 staff month ([[Modal]] `large`): calendar cells «gəlib · işdə» / «gəlib — işə təyin olunmayıb» / «işdə
+  (davamiyyət yazılmayıb)» / «qeyd yox» with legend, and the lines the person took part in (click opens F4).
+- Staff rows wrap on a phone (the prototype row pushes the page wider).
+
+Source: `src/features/field-work/components/FieldWorkView.tsx`, `JournalCard.tsx`, `AttendanceView.tsx`,
+`az.json` `fieldWork.*`, `FIELD_WORK_SPEC.md` 2.2-2.3.
+
+## Forms
+
+### F1 Plan drawer (`PlanDrawer.tsx`)
+[[Drawer]] width `xl` = `min(80vw, 1150px)`. Title «Yeni əməliyyat», subtitle «Briqadir səhər planı → axşam faktı;
+işçilər ayrı-ayrı qiymətlə». Defaults: today, «Məsul şəxs» = signed-in user, one worker line of the first category ×
+4 men (prototype default), one empty parcel line.
+
+| Block / field | Client validation (`planFormSchema`) | Sent (`PlanRequest`) |
+|---|---|---|
+| «Bağ» | required | `farmId` |
+| «Tarix» + retro chip «Keçmiş tarixə yazırsınız: {date} ({ago})» | required; future allowed | `businessDate` (inferred name) |
+| «Məsul şəxs» (hint «işin üstündə duran (briqadir)»): user first, then the farm's staff | required | `responsibleId` (AN-51) |
+| «Ödəniş:» «Günəmuzd» / «İşə görə» | piece disabled without `seesMoney` | `payMode` DAILY or PIECE |
+| piece rates per task of the lines: «{task} — qiymət» (₼) and «{task} — ödəniş vahidi» (task unit or «ağac» for a task in rows); prefilled from the task type's remembered `pieceRate` / `pieceUnit` | every task needs a rate; observation cannot be piece-paid | `pieceRates[{taskTypeId, rate (qepik), unit WORK or TREE}]` |
+| «İşçilər» lines, kind «Günəmuzd» or «Aylıq maaşlı» | DAILY: category required, headcount whole ≥ 1; MONTHLY: ≥ 1 named staff | DAILY -> `workers[{categoryId, headcount, gender, rate?}]`; MONTHLY -> `staffIds[]` |
+| gender «Kişi» / «Qadın», rate «Gündəlik qiymət, ₼» (money roles, day wage only) | rate '' or decimal | `rate` in qepik only when typed (empty = catalogue rate) |
+| «Kvartal(lar)» lines: parcel, task, «Sort:» multi-select of planted varieties, rows «cərgə — məs. 1-10 (boş = bütün kvartal)», fertigation checkbox (tasks of group IRRIGATION), plan text / observation note | parcel + task required; rows '' or «5» / «1-10»; min 1 line | `entries[{parcelId, taskTypeId, varietyIds (AN-56), rowRanges or null, planText, fertigation}]` |
+
+- Live figures from `POST /v1/work-entries/preview` (AN-52, AN-58): head count, day wage total, per worker line totals
+  (`lineTotals`), per-parcel shares («hər kvartala ≈ X» in «Eyni briqada N kvartalda — ...»). The body is debounced
+  (300 ms on the serialised JSON); a figure is shown only when the answer belongs to the current input
+  (`isFresh`), otherwise «—». Preview starts as soon as the brigade is complete.
+- Piece mode: worker lines read «işə görə ödənilir», footer «İş haqqı (fakt × qiymət) · N nəfər» + «Tamamlamada»,
+  note «Qiymət iş növü üçün yadda qalır. Haqq Tamamlamada: görülən iş × qiymət.»; «Aylıq maaşlı» is off and a monthly
+  line blocks the save (owner 2026-10-28: piece pay is for day workers only).
+- `clientUuid` once per drawer (idempotent POST). Success toast «İş qeydi yaradıldı ({count} sətir)».
+- Server answers: 422 `R-17` or field `date` -> on the date («Yığım bu kvartalın ilk əkinindən əvvəlki tarixə yazıla
+  bilməz.»); field `entries.N.rows` / `entries.N.varietyIds` -> on that line; rules `3.6.4-rate`, `N2`, `3.10.5-fk`,
+  `piece-rate`, `piece-observation`, `piece-monthly` and field `workers` (empty brigade) -> form banner with their
+  `fieldWork.plan.errors.*` text; else toast.
+
+### F2 Complete «İşi tamamla — axşam faktı» (`CompleteDialog.tsx`)
+[[Modal]] `wide` (880px from 960px; was 430px before 15b). Shows the «Səhər planı» box, then the blocks by task type:
+
+- **Measured fact** «Axşam: faktiki kəmiyyət» (0 allowed; «Faktiki kəmiyyət yazılmadan iş tamamlanmaz — heç nə
+  görülməyibsə 0 yazın.»). «tam ölçü» button «Bütün kvartal · N cərgə» / «Hədəf cərgələr · N» fills the fact from
+  the entry's `fullSize` (AN-54). Rows facts must be whole and within the parcel / target rows: preview `rows.issue`
+  WHOLE -> «Cərgə tam ədəd olmalıdır ...», OVER -> «Kvartalda N cərgə var — fakt N-dən çox ola bilməz.»; submit 422
+  rule `rows-over` -> «Cərgə faktı tam ədəd olmalı və ...» (QS-071).
+- **Observation** (task unit null): «Müşahidənin nəticəsi» «Baxıldı» / «Yarımçıq» + required note.
+- **Harvest** (`systemKey HARVEST`): «YIĞIM — SORT BÖLGÜSÜ», variety + «kq *» rows, «+ Sort əlavə et», total «CƏMİ
+  (fakt): {total}» from the preview `harvestGram`; only varieties planted on the parcel.
+- **Norm** (R-27): preview `norm{belowNorm, medianMilli, actualPerHeadMilli}` -> «Adam-gün məhsuldarlıq ... —
+  normaldır» or below-norm text + required reason.
+- **Materials** (15b; tasks with `needsMaterial` or fertigation): «MATERİAL SƏRFİ — BİRBAŞA ANBARDAN», batch lines
+  from `GET /v1/materials/batches` (saplings left out; first line seeded with the first batch = FIFO), price
+  «{price}/{unit}» or «qiymətsiz», «Sərf əlavə et». Gate while every line is empty: «{task} — material tələb edən
+  işdir, sərf isə yazılmayıb ...» with «Materialsız tamamla» + reason ≥ 3. Over-stock per line or per batch sum from
+  preview `stockShort[]` -> «Tamamlama bloklanıb — sətirlərin cəmi anbardakından çoxdur:». No stock: «Bu bağın
+  anbarında material yoxdur — ...». Submit 409 `STOCK_INSUFFICIENT` keeps the modal open, toast «Anbarda kifayət qədər
+  material yoxdur — qalıqlar yeniləndi, sərfi yoxlayın.» and refetches stock.
+- **Dose** «DOZA YOXLAMASI» (R-36): tank fill-order hint, «İşçi məhlul — su, cəm L», «Çən sayı» (no tank for
+  fertigation), one row per material line by the backend `check` (OK, DEVIATION, OVER_SOLUTION, NO_NORM,
+  NEEDS_SOLUTION, UNIT_MISMATCH, NO_AREA), threshold «hədd ±{pct}%», deviation box with reason ≥ 3 (jurnal flag
+  «doza kənarı»).
+- **Piece pay** (15c, `payMode PIECE`): «İŞƏ GÖRƏ ÖDƏNİŞ» - rate «{rate} ₼ / {unit}»; tree-paid line in rows: rows
+  text «1-2 4-6» (`parseRowList`) -> trees exact / estimate from preview `piece.trees`, hand count + «Hesablanana
+  qaytar»; split «Briqadaya ümumi» (fact × rate, per head) or «Hər işçiyə ayrıca» (name + quantity rows, sum,
+  mismatch warning); 0 ₼ block «İş görülüb, amma haqq 0 ₼ — ...»; wage section «İŞ HAQQI (İŞƏ GÖRƏ)». 422
+  `piece-zero` -> toast.
+- **Wage step** (money roles, line has a wage): «GÜNƏMUZD HAQQI», «Verildi — kassadan çıxdı» / «Veriləcək — işçi
+  borcu», «Tapşırıq verən», «Ödəyən» (PAID only), capex toggle «Bağ salınma işidir → Sərmayə.». Operator sees «Haqq
+  «veriləcək» kimi yazılır — ...». 409 `OVERDRAFT` -> on «Ödəyən»: «Kassada kifayət qədər vəsait yoxdur — ...».
+- **Attendees** «İştirak edən aylıq işçilər» chips, **Note** «Qeyd» (required for observations).
+
+Preview: `POST /v1/work-entries/{id}/complete-preview` with the debounced body (300 ms). Submit gates (stock block,
+zero pay, dose / norm reason) trust a preview only when it answers the current input (`isCurrent`); a stale answer
+never blocks. Server 422 by `details.field` -> field message when the field is on screen, else toast (map
+`SERVER_FIELDS`: actual, note, harvest, noMaterialReason, doseReason, belowNormReason, wage, piece). 409
+`STALE_UPDATE` (no longer pending) -> toast, close, journal refreshed.
+
+### F3 Cancel (`CancelDialog.tsx`)
+[[Modal]] `narrow` (430px), pending lines, Sahib / Menecer. «Səhər planını ləğv et?», «Ləğv səbəbi» ≥ 3
+(placeholder «məs. yağış düşdü, iş təxirə salındı»), note «Qeyd silinmir — «ləğv» statusu ilə jurnalda qalır, səbəb
+Audit jurnalına düşür. Tamamlanmış qeyd ləğv oluna bilməz.». 422 `3.6.5-fuel` -> «Bu sətrə yanacaq çıxışı bağlıdır —
+əvvəl yanacaq qeydini geri qaytarın.»; 409 -> close.
+
+### F4 Detail (`EntryDetailDialog.tsx`)
+[[Modal]] `detail` (460px), read only: place «{parcel} · cərgə {rows} · yalnız {varieties}», «Səhər: plan» / «Axşam:
+fakt», «KİM — tapşırıq · məsuliyyət · icra · ödəniş» (Məsul şəxs, Tapşırıq verən, İş haqqı with «verildi — ödəyən:
+X» or «hələ ödənilməyib (borc)»), «İcra edənlər» with backend line totals, «Bu iş həmin gün N kvartala bölünüb — bu
+kvartalın əmək payı: X», «MATERİAL SƏRFİ», below-norm / dose / no-material / cancel reasons, note. Pending lines offer
+«Tamamla». No «Davam et» (see decisions).
+
+### F5 Daily attendance (`AttendanceDialog.tsx`, 15a)
+[[Modal]] `wide`. «Günlük davamiyyət», subtitle «qol çəkmənin rəqəmsalı — briqadir hər səhər yazır». «Gün» within
+today − 3 .. today (input bound; the backend owns the window), staff picker «Daimi işçilər — gələnlər» (search, «Hamısını
+seç», Enter picks the first match), day-worker lines «Günəmuzd — kateqoriya üzrə say» (category, gender, count whole
+≥ 0; empty lines are not sent), «qeyd (istəyə bağlı)», summary «{count} daimi işçi · {crews} günəmuzd sətri» (counts
+lines, not typed heads - owner rule). A past day saved by anyone but the Sahib becomes PENDING («Keçmiş günə yazıldı —
+Sahib təsdiqi gözləyir»); the Sahib sees «Təsdiqlə» in the dialog. The lock version is the one loaded; 409 closes
+the dialog. 422 `N2-window` -> «Bu tarix yazı pəncərəsindən kənardır ...».
+
+Source: `src/features/field-work/schemas.ts`, `types.ts`, `components/*.tsx`, `FIELD_WORK_SPEC.md` 3.1-3.4,
+`progress.md` 15a-15d, `findings.md` (15b decision).
+
+## Endpoints and shapes
+
+| Method | Path | Request | Response |
+|---|---|---|---|
+| GET | `/work-entries?farmId&from&to&parcelId&status&belowNorm&doseDeviation&group&page&limit` | - | page of `workEntrySchema` |
+| GET | `/work-entries/{id}?farmId` | - | `workEntrySchema` |
+| POST | `/work-entries/preview` | `PlanRequest` (AN-52) | `planPreviewSchema` |
+| POST | `/work-entries` | `CreatePlanRequest` = `PlanRequest` + `clientUuid` | `workEntrySchema[]` (one per parcel line) |
+| POST | `/work-entries/{id}/complete-preview` | `CompletePreviewRequest` (AN-57, AN-61) | `completePreviewSchema` |
+| POST | `/work-entries/{id}/complete` | `CompleteRequest` | `workEntrySchema` |
+| POST | `/work-entries/{id}/cancel` | `{farmId, reason}` | `workEntrySchema` |
+| GET | `/work-entries/attendance?farmId&month` | - | `attendanceReportSchema` |
+| GET | `/attendance-days?farmId&from&to&status` | - | page of `attendanceDaySchema` |
+| PUT | `/attendance-days/{day}` | `AttendanceRequest` `{farmId, staffIds, crews[{categoryId, gender, count}], note, updatedAt?}` | `attendanceDaySchema` |
+| POST | `/attendance-days/{day}/approve` | `{farmId}` | `attendanceDaySchema` |
+| GET | `/task-types`, `/worker-categories`, `/employees` `?farmId` | - | catalogues |
+| GET | `/materials/batches?farmId&state=IN_STOCK` | - | page of `stockBatchSchema` (`state` is an inferred name) |
+
+Key shapes (`schemas.ts`; names are inferred until `openapi.json`, AN-0 / AN-55):
+- `taskTypeSchema`: `id, farmId, name, unit (null = observation), needsMaterial, systemKey (HARVEST), group (GENERAL,
+  IRRIGATION, SPRAY_FERT - AN-49), pieceRate, pieceUnit (WORK or TREE), active`.
+- `workerCategorySchema`: `id, farmId, name, kind DAILY or MONTHLY, rate, rateFemale (qepik, null when masked), active`.
+  `employeeSchema`: `id, farmId, name, position, active`.
+- `workEntrySchema`: `id, planId, docNo, businessDate, farmId, parcelId, parcelNo (position snapshot), taskTypeId,
+  varietyIds[], rowRanges, planText, fertigation, responsibleId, responsibleName, status, payMode, pieceRate,
+  pieceUnit, piece{mode CREW or EACH, payQuantityMilli, rows[{name, quantityMilli}]}, crew[{categoryId, headcount,
+  gender, rate, total}], staffIds, planLineCount, wageTotal, wageShare, actualMilli, fullSize{quantityMilli, scope
+  ROWS or PARCEL}, harvest[{varietyId, quantityGram}], materials[{materialId, batchId, materialName, unit,
+  quantityMilli}], solutionMilli, note, noMaterialReason, belowNorm{reason}, doseDeviation{reason}, attendeeIds,
+  wageStatus PAID or PAYABLE, isCapex, assignedById, paidById, cancelReason, createdAt`.
+- `planPreviewSchema`: `headcount, wageTotal, shares[] (per parcel line, largest remainder), lineTotals[] (per daily
+  worker line)`; money null when masked.
+- `completePreviewSchema`: `harvestGram, norm{belowNorm, medianMilli, actualPerHeadMilli}, stockShort[{batchId,
+  requestedMilli, availableMilli}], piece{unit, rate, payQuantityMilli, factQuantityMilli, amount, headcount, perHead,
+  trees{count, exact, rowCount, factRows, avgPerRowMilli, parcelRows, rowsOutside}, rowAmounts[], mismatch, zeroPay},
+  rows{issue WHOLE or OVER, full}, dose{thresholdPct, deviation, rows[doseRowSchema]}`.
+- `doseRowSchema`: `materialId, batchId, check, doseUnit (ML_PER_100L, G_PER_100L, L_PER_HA, KG_PER_HA), normMilli,
+  actualMilli, deviationPct, areaHaMilli, areaScope, neededMilli, usedMilli, perTankMilli`.
+- `stockBatchSchema`: `id, materialId, materialName, unit, receivedOn, inStockMilli, effectivePrice, unpriced,
+  isSeedling`.
+- `CompleteRequest`: `farmId, actualMilli?, outcome?, harvest?, materials?[{materialId, batchId?, quantityMilli}],
+  noMaterialReason?, piece?{mode, rows?, rowRanges?, treesOverride?}, solutionMilli?, doseReason?, belowNormReason?,
+  attendeeIds, wageStatus?, isCapex?, assignedById?, paidById?, note?`. The modal always names the batch (specific
+  identification); FIFO is only the default pick (`findings.md`).
+- `attendanceDaySchema`: `id, farmId, day, staffIds, crews, note, status CONFIRMED or PENDING, updatedByName,
+  updatedAt, approvedByName, approvedAt`. `attendanceReportSchema`: `month, staff[{staffId, name, position, workDays,
+  workCount, cameDays, unassignedDays, days[{day, came, worked}], entries[]}], crews[{categoryId, gender, personDays,
+  earned}], days[{day, came, workedStaffIds, workedCrews, unassignedStaffIds, idle[], over[]}]` (joins = AN-60).
+
+Units: money qepik; quantities unit × 1000 (`...Milli`); harvest gram; typed decimals («2,5») converted by `toScaled`.
+
+Source: `src/features/field-work/api/fieldWorkApi.ts`, `schemas.ts`, `types.ts`, `FIELD_WORK_SPEC.md` 4.
+
+## Query keys and refresh
+
+`fieldWorkKeys`: `['field-work', farmId]` then `journal/{filters}`, `total`, `entry/{id}`, `catalogue/{name}`,
+`stock-batches`, `attendance-days/{from}/{to}`, `attendance-report/{month}`; previews add `plan-preview` /
+`complete-preview` keys with `staleTime: Infinity` and kept previous data. Plan (on success), complete and cancel
+(on success and after a 409) invalidate the farm's field-work keys and `plantingKeys.farm` (harvest feeds the maya).
+Attendance writes invalidate only `attendance-days` and `attendance-report` (also after a 409).
+
+Source: `src/features/field-work/api/fieldWorkApi.ts`, `useFieldWorkQueries.ts`, `useFieldWorkMutations.ts`.
+
+## Backend rules and error codes
+
+| Code / rule | When | UI reaction |
+|---|---|---|
+| 422 `VALIDATION` field `workers` | empty brigade | F1 banner «Briqada boşdur — ...» |
+| 422 `R-17` | harvest plan before the parcel's first planting | F1 date field |
+| 422 rows / varieties field `entries.N.*` | rows outside the parcel, variety not planted (S6:74) | F1 line field |
+| 422 `3.6.4-rate` | Operator sends a rate or piece pay | F1 banner «Tarifi yalnız Sahib və ya Menecer dəyişə bilər.» |
+| 422 `N2` | attendance gate (backend hard rule, F-27) | F1 banner (mapped; the mock does not emit it) |
+| 422 `piece-rate`, `piece-observation`, `piece-monthly` | piece plan rules (AN-53) | F1 banner |
+| 422 `3.10.5-fk` | inactive / foreign catalogue, parcel, batch | F1 banner / toast |
+| 422 `R-09` field `harvest` | harvest split missing or not a planted variety | F2 harvest |
+| 422 field `actual` / `note` / `noMaterialReason` | fact, observation note, no-material reason missing | F2 field |
+| 422 `R-36` field `doseReason` | dose off the label norm, no reason | F2 dose reason |
+| 422 `R-27` field `belowNormReason` | below the median norm, no reason | F2 norm reason |
+| 422 `R-26` field `wage` | wage status / persons missing | F2 «Tapşırıq verən» |
+| 422 `rows-over` | rows fact fractional or over `fullSize` | F2 fact |
+| 422 `piece-zero` | work done but pay 0 | toast |
+| 409 `STOCK_INSUFFICIENT` `details.batchId` | batch stock changed | toast, modal stays, stock refetched |
+| 409 `OVERDRAFT` | PAID over the cash balance | F2 «Ödəyən» |
+| 409 `STALE_UPDATE` | complete / cancel a non-pending line; attendance day changed | toast, close, refresh |
+| 422 `3.6.5-fuel` | cancel of a line with a fuel issue (machinery branch) | F3 field |
+| 422 `N2-window` | attendance day outside today − 3 .. today | F5 field |
+| 423 `LOCKED` `R-52` | period lock (backend branch) | not mapped yet (15e) |
+
+Source: `FIELD_WORK_SPEC.md` 4.3, `src/mocks/handlers/fieldWork.ts`, `components/PlanDrawer.tsx` (`RULE_ERRORS`),
+`components/CompleteDialog.tsx` (`SERVER_FIELDS`). More in [[Business Rules]].
+
+## Mock behaviour (MSW)
+
+`src/mocks/handlers/fieldWork.ts` (3.06 / PLAN-field-work plus the prototype features the backend lacks):
+- Roles: readers S Mü M O B; planners S M O; cancel S M; catalogues also Aqronom; sheet S Mü M; day records read
+  S Mü M O, written S M O, approve S. Money is masked (`served`) for roles without finance read.
+- Journal: keeps every PENDING line regardless of the date range (prototype P:10849), filters, sorts pending first.
+  `GET /work-entries/attendance` is registered before `/work-entries/:id`.
+- Plan: `planViolation` (rules above); `wageOf` = line totals headcount × rate (override, else female / male catalogue
+  rate) and `splitEvenly` largest-remainder shares; piece rates remembered per task (`db.taskPieceRates`); one entry
+  per parcel line, doc numbers from `db.docSequence`.
+- Complete: `factOf` (harvest = Σ split, else the fact); `normCheck` = median per head of the last 10 completed lines
+  of the task, < 5 samples = no check, below norm when actual < 80 % of the median; `materialFigures` via
+  `src/mocks/materials.ts` (`allocate` FIFO or named batch, `stockShort` per batch sum; `doseCheck` R-36 with ±20 %);
+  `piecePay` in `src/mocks/piece.ts` (trees from the parcel average per row - the backend counts each row);
+  `fullSizeOf` / `rowsCheck` for «tam ölçü» (unit cərgə: distinct rows of the line clamped to the parcel, else parcel
+  rows; ha: parcel area; ədəd: parcel trees; null otherwise). Operator wage is always PAYABLE.
+- Attendance: `src/mocks/attendance.ts` derives the sheet (person-days once per plan, completed lines only) and the
+  came / idle / over joins; PUT enforces the 4-day window (`N2-window`), the lock (`updatedAt` -> 409) and PENDING for
+  a past day by a non-Sahib.
+
+Seeds (f1 unless noted, October 2026):
+
+| Doc № | What | Used for |
+|---|---|---|
+| Sİ-001..005 | completed Budama on f1k4 (2 workers, 10 rows) | norm median samples (R-27 needs ≥ 5) |
+| Sİ-006 | cancelled Suvarma f1k2, reason «Yağış yağdı, iş təxirə salındı» | status filter test |
+| Sİ-007 | completed harvest f1k1, Golden 3 000 kq + Fuji 1 000 kq, wage PAID | harvest display, attendance «over» on 20.10 |
+| Sİ-008 | completed İplə bağlama f1k1 by two monthly staff | «Aylıq maaşlı» cell, staff month dialog |
+| Sİ-009, Sİ-010 | one plan (wp-4) on f1k1 + f1k3, completed Budama, crew 3 Həmyəlidən + 2 Göylərdən | wage split ÷ 2 kvartal |
+| Sİ-011 | pending Budama f1k4 | cancel test, Operator test, «tam ölçü» test |
+| Sİ-012 | pending harvest f1k2, 4 women, Golden | complete harvest test |
+| Sİ-013 | pending Budama f2k1 (farm f2) | the second orchard's journal |
+| Sİ-014 | pending Dərmanlama f1k3, 2 Alətli işçi | materials, stock block, dose test (15b) |
+| Sİ-015 | pending Budama f1k1, piece 0,20 ₼ per tree | piece pay test (15c) |
+
+Catalogues: task types Dərmanlama, Suvarma, «Fertiqasiya (suvarma+dərman)», Budama, Gübrələmə, Ot biçini (cərgə),
+İplə bağlama (metr), Məhsul yığımı (kq, HARVEST), Scouting (no unit = observation). Categories Həmyəlidən gələnlər
+25 ₼ (women 20 ₼), Qonaqkənddən 25 ₼, Göylərdən 30 ₼, Alətli işçi 35 ₼. Staff Elşən Quliyev (Briqadir), Rauf Hüseynov
+(f1), Vasif Məmmədov (f2). Batches (FIFO): f1 Alma tingi (M9) saplings (hidden from field work), Bordo qarışığı 25 kq
+(norm 3 kq/ha), Topaz 100 EC 2,5 L and 5 L (norm 40 ml/100L), Karbamid 50 kq unpriced (no norm); f2 Topaz 1 L.
+Attendance days: 20.10 (6 Həmyəlidən came, 8 worked = over), 22.10 (two staff), 25.10 (Elşən came, not assigned;
+crews matching wp-4), 26.10 PENDING by «Rəşad Hüseynov» (crew idle).
+
+Source: `src/mocks/fieldWork.ts`, `materials.ts`, `piece.ts`, `attendance.ts`, `src/mocks/handlers/fieldWork.ts`.
+
+## Decisions and scope cuts
+
+| Decision | Reason | Source |
+|---|---|---|
+| Live wage / shares / harvest total / norm / stock / dose / piece / rows checks from preview endpoints | owner rule 2026-10-27, Q22 answered | `MORNING_QUESTIONS.md` Q22, AN-52, AN-57, AN-61 |
+| Previews debounced on the serialised body; only a current answer gates submit | object bodies restarted the timer forever; stale answers must not block | `progress.md` 14d, 15b |
+| «Məsul şəxs», work group, multi-variety, fertigation flag built against the mock | prototype features missing in 3.06 | AN-49, AN-51, AN-56; spec F-37 |
+| Piece pay only for day workers; Operator cannot pick it | owner answer Q24 (2026-10-28) | Q24, mock `piece-monthly`, `3.6.4-rate` |
+| Batch always named in the complete body; FIFO = default pick | specific identification (backend M-k) | `findings.md` |
+| Saplings never offered in field work | spent only by a NEW planting (M-o) | `CompleteDialog.tsx` |
+| «Plan qədər» skipped | prototype shows it only for legacy lines with a plan quantity (A3); contract has none | `progress.md` 15d |
+| «Davam et» not built | prototype has the logic (P:15204-15210) but renders no button; owner 2026-10-28: like the prototype | `progress.md` 15d, commit `0ce48eb` |
+| Attendance summary counts lines, not typed heads | owner rule: no frontend sums | VISUAL_DIFF |
+| Operator may read the plantings list in the mock | field-work pickers need it; Q23 open, AN-59 | Q23 |
+| Kept after 14d review: `monthAgoIso` month-end overflow | identical default range to the prototype | `progress.md` 14d |
+| Kept after 15d review: generic message for 422 `rows-over` | the 422 carries no count | `progress.md` 15d |
+
+All decisions: [[Decision Log]]. Source: per row, plus `task_plan.md` phases 14-15, `progress.md`.
+
+## Deviations from the prototype
+
+| Prototype | App | Why |
+|---|---|---|
+| search-as-you-type pickers with «+ Yeni …» rows (drawer, batch picker) | native selects, no inline catalogue add | registry writes from the drawer out of scope |
+| rate prefilled 25, save greyed until valid | catalogue rate as placeholder, errors after submit | untouched rate = no override (PF F-d); repo forms validate on submit |
+| machinery / driver / day-over rows, agronomy and PHI banners | not shown | 15e / 15f; N2 is a hard 422 (F-27) |
+| complete «Plan qədər», irrigation hours, motor-hours, fuel, agronomy / PHI gates | not shown | 15d decision, 15e, 15f |
+| numbers «0,2 ₼», «2,5 L», «2100 ağac» | «0,20 ₼», «2,50 L», «2 100 ağac» | shared `formatNumber` |
+| «İşə görə» open to every planner | disabled with a hint for roles without money read | Q24 |
+| default material line from the recommendation, then category, then FIFO | first backend batch (FIFO) | recommendations are 15f; no category on the batch read |
+| drum × tank «Yaz» suggestion; per-tank below 1 L in ml | not shown; per-tank in the material unit | sprayer tank from machinery (15e); no unit conversion |
+| dose text «bu sahəyə tövsiyə ilə ...» | «... norma ilə ...» | without a recommendation the figure is the label norm |
+| no «Materialsız tamamla» for the system Fertiqasiya task | allowed with a reason | irrigation is 15e; backend has no such rule |
+| attendance «0 daimi işçi · günəmuzd 0 nəfər» | «N daimi işçi · M günəmuzd sətri» | no frontend sums |
+| attendance staff note mentions drivers | not mentioned | machinery is 15e |
+| journal status option «PHI pozulmuş» | not offered | PHI not built in the backend |
+| journal phone card list (S6:145) | same table with horizontal scroll | prototype markup for a card list not found (F-23) |
+
+Note: `docs/design/VISUAL_DIFF.md` «tezliklə» table still lists the «Davamiyyət tabeli» tab and the «İşə görə» pay
+mode as waiting; both are stale (built in 15a / 15c; the tab is «tezliklə» only for roles without attendance read).
+Method: [[Visual Parity]]. Source: `docs/design/VISUAL_DIFF.md`.
+
+## Next sub-phases (what the spec says)
+
+Plan and resume point: repo `task_plan.md` phase 15, `progress.md` «RESUME HERE» («NEXT 15e»). Each sub-phase: one
+commit with green `npm run verify`, `/code-review` high on multi-file changes, prototype check at 1280 / 390.
+
+**15e-1 done (repo 78b5927)** - built: `components/MachineFields.tsx` (drawer Texnika / Aqreqat, busy banner from the
+plan preview `machineBusy` - the preview goes out with a picked unit even when the brigade is incomplete - and the
+no-tractor banner, focused on a refused save), `components/CompleteMachineBlock.tsx` (motor-hours, fuel litres + tank
+select, balance line, over-balance box from preview `fuel.short`, no-tank note, ErrorState when tank options fail),
+detail «TEXNİKA» rows (Texnika, Yanacaq with FIFO value unless masked), 423 R-52 toasts on plan and complete, cancel
+text `fuelLinked` / `fuelLinkedNoDocs` (P:14638). Contract: `machineOptionSchema`, `fuelTankOptionSchema`, entry
+`machineId/Name, implementId/Name, machineHoursMilli, fuel[]`, plan preview `machineBusy[]`, complete preview `fuel`.
+Mock `src/mocks/machinery.ts`: f1 «Belarus MTZ-82» + «Çiləyici», tanks «Əsas çən» 500 L and «Ehtiyat çən»; f2 tractor,
+no tank. Seeds: Sİ-014 (MTZ-82 + Çiləyici), Sİ-011 (MTZ-82, second busy line), Sİ-007 (6,5 h, YN-001 20 L), Sİ-013
+(f2, no tank). Deviations in repo VISUAL_DIFF «Field work 15e-1». Next: 15e-2 driver, 15e-3 irrigation.
+
+**15e-2 done (repo 4836187, 90d4017)** - «Sürücü» select in `MachineFields` (only with a machine; default = the
+machine card's `driverId`; labels « · saatlıq {r} ₼/m-saat», « · günəmuzd {r} ₼/gün», « · aylıq maaşlı», rate dropped
+when masked). The driver stays in the form's monthly names but is left out of the line names, head count, picker and
+request `staffIds` while driving (no double counting, S6:179), so they return when the driver changes. Complete:
+blue «Sürücü haqqı» box and grey day-done note from preview `driverPay` (gated on `isCurrent`; a driver-only preview
+goes out for DAILY drivers; hours above 24 h price nothing). Detail «Sürücü» row (hourly: « · {h} m-saat × {r} = {X}
+(işçi borcu)»). Attendee chips drop hourly / daily staff (P:14616); plan and attendance staff lists keep all staff
+(P:13826, P:14379). 422 `details.field staffIds` -> banner `fieldWork.plan.errors.driverInStaff`. Contract: employees
+`isDriver, payMode, hourRate, dayRate`; plan `entries[].driverId?`; entry `driverId, driverName, driverPay`; preview
+`driverPay{mode, rate, hoursMilli, amount, dayAlreadyCharged}`. Mock drivers: f1 Elnur Məmmədov (hourly 8 ₼, MTZ-82
+card), Kamran Əliyev (daily 40 ₼, mock name), f2 Tural Həsənov (monthly, mock name); doc «MS-00n». Roles without money
+read see no rate and no amount (Q27 revised). Next: 15e-3 irrigation.
+
+**15e-3 done (repo c303813)** - irrigation water fact (AN-68, AN-69). `water.ts`: `needsWaterFact(entry, taskType)`
+(group IRRIGATION, not observation, not cancelled; also imported by the mock) and `waterLine` («Su: {göl} · {h} saat»
+/ «Su: göl yoxdur · {h} saat»). `CompleteWaterBlock` (lake select with « — bu kvartalı suvarır», «Göl yoxdur (su çəni /
+kanal)», «Neçə saat *», amber «məcburidir» after a try; submit waits for `GET /v1/lakes/options`), `EntryWaterBlock`
+(blue / amber state, «Su faktını yaz / düzəlt», correction needs a reason, hours prefilled raw via `fromScaled`, a lake
+no longer offered stays as «{ad} (artıq seçilə bilmir)»), `useLakeChoice` (default = parcel `lakeId`, else first, else
+none - a join). Journal: water line under the fact, amber «Su yazılmayıb» for done irrigation without water. Errors:
+complete / PUT 422 rule `water-hours` -> hours field; other water rules (`water-irrigation`, `3.10.5-fk`) ->
+`water.rejected`; PUT `reason` -> reason field. `canWriteWater` S M O (Q30). Mock lakes f1 «Göl №1» (serves f1k1,
+f1k2) and «Göl №2» (mock name), f2 none; `/v1/lakes` now returns them too (land LakesCard shows them). Seeds Sİ-016
+pending Suvarma f1k1, Sİ-017 completed with 4 saat, Sİ-018 completed without water; journal total 17. Hours only (Q26).
+
+**15e - machinery, fuel, driver, irrigation** - full spec in repo `docs/design/FIELD_WORK_SPEC.md` section 11
+(2026-10-28): UI values per block, prototype logic, backend contract B-1..B-16 (machinery `w5a` and fuel `w5b` on
+branches; driver pay R-39 and the water fact missing), figures C8..C15 from previews, API needs AN-62..AN-70
+([[API Needs]]), mock data, owner questions Q25-Q31 with defaults ([[Open Questions]]). Split:
+- 15e-1: drawer Texnika / Aqreqat + busy (plan preview `machineBusy`) and no-tractor banners; complete motor-hours
+  (cap 24 h, 422 `3.12.5-hours`) and fuel (tank options with balance, preview `fuel.short` blocks submit, 409 R-47,
+  no-tank note); detail «TEXNİKA» rows; 423 R-52 mapping; cancel text for 422 `3.6.5-fuel` fixed to P:14638.
+- 15e-2: driver select (default from the machine card, removed from monthly staff) and driver pay boxes (AN-63, AN-64).
+- 15e-3: irrigation water fact: complete block «Su — bu suvarmada nə qədər verildi» (lake default from the parcel's
+  `lakeId`, hours required), journal water line, detail «Su faktını yaz / düzəlt» with reason (AN-68, AN-69).
+- Cut: m³ volume (Q26), no-parcel fuel text, «BAXIM VAXTIDIR» amber, tank management (Texnika module), drivers in the
+  attendance tab.
+
+**15f - PHI / harvest window / agronomy / late-season gates**
+- Complete amber gates with reason (P:4771-4775, P:4858-4877). Backend: PHI / REI not built (S6:197), harvest window
+  check not in backend (F-33), R-07f late-season reason lives on the finance side (S6:111).
+- Plan drawer agronomy / PHI banners; journal «PHI pozulmuş» filter; recommendation-based default batch and dose text.
+
+**15g** - docs (API_NEEDS, VISUAL_DIFF, this wiki), final review. Still outside phase 15: CSV import / export (not
+built in the backend).
+
+Source: `FIELD_WORK_SPEC.md` 3.1, 3.2, 4.3, 5 (F-33, F-34), 8.2; `docs/design/VISUAL_DIFF.md`; `task_plan.md` 15.
+
+## Open items
+
+- API needs AN-49..AN-61 ([[API Needs]]): AN-49 group, AN-50 order, AN-51 responsible, AN-52 plan preview, AN-53
+  piece pay, AN-54 «tam ölçü», AN-55 response shapes, AN-56 multi-variety, AN-57 complete preview, AN-58 line totals,
+  AN-59 Operator reference read, AN-60 attendance joins, AN-61 materials in complete. All built against the mock.
+- Owner questions: Q21 open (Aqronom / Mühasib hidden by default), Q23 open (Operator lookups), Q22 and Q24 answered.
+  See [[Open Questions]].
+- Spec 10 not verified: future-dated completion (PF F-h 422 vs S6:104 allowed, F-35), `GET /v1/work-entries` page
+  size, list / detail field names.
+- Pre-existing warning (15b): `Field` passes `controlSize` to the native fact `<input>` in `CompleteDialog`
+  (React warning), recorded as pre-existing in `progress.md` 15b; whether it still fires was not re-checked.
+
+Source: `docs/API_NEEDS.md`, `MORNING_QUESTIONS.md` Q21-Q24, `FIELD_WORK_SPEC.md` 10, `progress.md` 15b.
+
+## Tests
+
+- `src/test/fieldWork.test.tsx` (9): journal pending first with backend wage figures; status filter goes to the
+  backend; plan drawer shows the previewed day wage and creates a pending line; harvest completion shows the backend
+  total; spray from a batch (stock sum and dose deviation from the backend); piece pay (trees × rate); cancel with a
+  reason; Operator plans and completes but sees no money and cannot cancel; «tam ölçü» fills the fact, rows stay
+  whole and within the parcel.
+- `src/test/attendance.test.tsx` (4, clock-independent): October sheet joins; brigade records today; a past day by
+  the Operator waits for the Sahib; the Sahib approves a pending day.
+- E2E `e2e/fieldWork.spec.ts`: plan a mowing line and complete it; spray with a batch line and dose reason
+  (Sİ-014); piece-paid pruning (Sİ-015). `e2e/attendance.spec.ts`: owner records today's attendance.
+- Test setup: RTL `asyncUtilTimeout` 3 s (lazy routes under parallel load). Gate recorded at 14d: typecheck, lint,
+  i18n 718 keys, 74 tests, build ok; e2e 8 passed. `progress.md` records no test counts for 15a-15d.
+
+Source: `src/test/fieldWork.test.tsx`, `src/test/attendance.test.tsx`, `e2e/fieldWork.spec.ts`,
+`e2e/attendance.spec.ts`, `progress.md`.
+
+Back to [[index]].

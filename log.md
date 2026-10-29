@@ -1,0 +1,151 @@
+---
+type: log
+updated: 2026-10-27
+tags: [log]
+---
+# Log
+
+Back to [[index]].
+
+## [2026-10-26] build | Scaffold and tooling
+- Vite 8 + React 19 + TS 6.0 strict, Tailwind 4, ESLint 9 + boundaries, Prettier, husky, Vitest, MSW (commit f18ab63).
+- Verify: typecheck, lint, test, build green.
+
+## [2026-10-26] build | Shared UI, API client, i18n, auth core, app shell, registry
+- WIP commits b63e099, 0bd01e7, d0aa598. Verify at each commit: typecheck, lint, tests, build green.
+
+## [2026-10-26] build | Router, bootstrap, tests, e2e, repo docs
+- Router with lazy pages and role guards, MSW browser start, Vitest app-level tests, Playwright flow (desktop + phone),
+  repo CLAUDE.md, ARCHITECTURE, CONTRIBUTING, GLOSSARY, API_NEEDS, ADR 0001-0006.
+- Commits 635ab82, 528a67c, 9ef9bbb.
+
+## [2026-10-26] ingest | Frontend wiki created
+- Pages: [[index]], [[Frontend Overview]], [[Module Status]], [[Auth and Shell]], [[Registry]], [[Field]], [[Modal]],
+  [[ConfirmDialog]], [[Drawer]], [[Table and CardList]], [[Data States]], [[ADR Index]], [[API Needs]],
+  [[Open Questions]].
+- Verify: `npm run verify` green (typecheck, lint, i18n parity 164 keys, 28 tests, build); `npm run e2e` 2 passed.
+
+## [2026-10-27] decision | Q1 and Q2 answered; shell chunk fix
+- Q2: no backend spec yet, keep the Zod + MSW contract. Q1: httpOnly refresh cookie; frontend + mock implemented,
+  ADR 0004 revised, AN-1 updated. Registry code moved out of the shell chunk (commit c5e209b).
+- Pages: [[Auth and Shell]], [[Frontend Overview]], [[ADR Index]], [[Open Questions]], [[API Needs]].
+- Verify: vitest 30 passed; e2e 2 passed (incl. reload).
+
+## [2026-10-27] build | Orchards & Land iteration 1
+- Feature `features/land`, pages `/orchards` and `/orchards/:parcelId`, MSW land handlers, LAND_SPEC.md extract,
+  AN-13..AN-23, Q13-Q16, `shared/ui/KpiCard`, locale-independent number/date separators.
+- Pages: [[Orchards and Land]], [[KpiCard]], [[Drawer]], [[Module Status]], [[index]].
+- Verify: see the commit gate output in progress.md (typecheck, lint, i18n, tests, build) and e2e 4 passed.
+
+## [2026-10-27] build | Tenure, owner answers Q3-Q17, visual parity
+- Tenure (commit ac03677); Q3-Q16 answered; visual parity pass on owner instruction (8788b89, 59ec868); Q17
+  answered (disabled «tezliklə» placeholders, next session).
+- Pages: [[Orchards and Land]], [[Module Status]], [[Open Questions]], [[Visual Parity]], [[index]], [[API Needs]].
+- Verify: typecheck ok, lint ok, i18n 329 keys ok, 56 tests passed, build ok, e2e 4 passed.
+
+## [2026-10-27] build | Q17 placeholders, typography root cause, second visual pass, review fixes
+- [[ComingSoon]] on prototype controls without a backend (9832b20). Root cause of most drift: no Inter and a 1.5
+  line height; fixed (419fd19) and every built screen re-measured (282a367, 896e467). `/code-review` high on the
+  range: 10 findings, all fixed (da43fb8, 2d09686) - e.g. tailwind-merge did not know custom radius tokens.
+- Pages: [[ComingSoon]], [[Visual Parity]], [[Field]], [[Modal]], [[Module Status]], [[API Needs]], [[index]].
+- Verify: typecheck ok, lint ok, i18n 340 keys ok, 57 tests passed, build ok, e2e 4 passed.
+
+## [2026-10-27] build | Plantings & Seasons iteration 1
+- `features/plantings`, route `/plantings`, PLANTINGS_SPEC.md, land «Əkmə qeyd et» + «Sortlar» via the page layer,
+  AN-26..AN-44, Q18-Q19; `/code-review` high before commit, 10 findings fixed (commit 58fe4a6).
+- Pages: [[Plantings and Seasons]], [[Module Status]], [[index]].
+- Verify: typecheck ok, lint ok, i18n 463 keys ok, 62 tests passed, build ok, e2e 6 passed.
+
+## [2026-10-27] build | Plantings iteration 2
+- «Sezonlar» panel (maya per variety from `GET /v1/finance/maya`, closed-season archive), F7 close with backend
+  422 warnings + reason, F8 reopen (last closed season), F5 replant / «yeri doldurulub» fill; Sahib-only season
+  management. Shared: [[Modal]] widths `medium` / `large`, `formatKg` / `formatPerKg`.
+- Cut: NEW mode (AN-32), loss cancel (AN-38), season date PATCH (no prototype UI), maturity list / sort windows /
+  «yığım bitdi» (AN-43, AN-44). New API needs AN-45..AN-48, owner question Q20, Sezonlar rows in VISUAL_DIFF.md.
+- `/code-review` high: 10 findings, 8 fixed, 2 kept with reasons (replant-then-edit SAME is the backend rule, AN-48;
+  client end-date check mirrors the prototype input validation) - repo `progress.md`.
+- Pages: [[Plantings and Seasons]], [[Module Status]], [[Modal]], [[API Needs]], [[Open Questions]], [[index]].
+- Verify: typecheck ok, lint ok, i18n 521 keys parity ok, 68 tests passed, build ok, e2e 6 passed.
+
+## [2026-10-27] build | Field work iteration 1
+- Journal V1 (filters, counter, server order, sticky actions), plan drawer F1 with backend preview (day wage, line
+  totals, shares), complete F2 (fact / observation / harvest split with backend total and norm check, no-material
+  reason, wage step, attendees), cancel F3, detail F4. Contract: `crew[].total`, preview `lineTotals` (AN-58);
+  Operator reference read (AN-59, Q23). Aqronom hidden (Q21 default).
+- Compared with the prototype at 1280 / 390 (scratch Playwright script); differences in repo VISUAL_DIFF.md.
+- `/code-review` high: 10 findings, 9 fixed, 1 kept (month-end overflow mirrors the prototype).
+- Pages: [[Field Work]], [[Module Status]], [[Modal]], [[API Needs]], [[Open Questions]], [[index]].
+- Verify: typecheck ok, lint ok, i18n 718 keys parity ok, 74 tests passed, build ok, e2e 8 passed.
+
+## [2026-10-27] build | Field work 15a attendance
+- Attendance tab: today card, F5 daily record (window, PENDING / approve), month sheet, F6 staff month; AN-60.
+- `/code-review` high: 12 findings, 12 fixed. Pages: [[Field Work]], [[API Needs]].
+- Verify: typecheck ok, lint ok, i18n 782 keys parity ok, 78 tests passed, build ok, e2e field work + attendance ok.
+
+## [2026-10-27] decision | Session end - resume point
+- Done today: field work iteration 1 (63302bd, b29a354) and iteration 2 step 15a attendance (5ce6ac7, 46b3487).
+- Resume tomorrow with 15b (complete F2 material lines + dose check); details in [[Field Work]] «Next» and repo
+  `progress.md` «RESUME HERE». Open: Q21, Q23, AN-58..AN-60.
+- Pages updated: [[Field Work]], [[Module Status]], [[index]], [[API Needs]], [[Open Questions]].
+
+## [2026-10-28] build | Field work 15b - material lines and dose check
+- Complete F2: batch lines (FIFO default), stock sum and dose figures from the complete preview (AN-61), dose reason
+  (R-36), modal widened to 880px like the prototype; detail lists material use. Repo 54cb2ad, e4d1ea3.
+- `/code-review` high: 8 findings, 6 fixed, 2 kept. Verify: typecheck, lint, i18n 826 keys, 79 tests, build ok; e2e 12
+  passed. Next: 15c piece pay (AN-53).
+- Pages: [[Field Work]], [[API Needs]], [[Modal]].
+
+## [2026-10-28] build | Field work 15c - piece pay, pointer cursor
+- Piece pay «İşə görə» in plan and complete (AN-53, Q24); pointer cursor on all clickable controls (owner request).
+  Repo 28198ef, 0cda1ac, eab95dd. `/code-review` high: 10 findings, 8 fixed. Verify: i18n 872 keys, 80 tests, build;
+  e2e 14 passed. Next: 15d «Plan qədər» / «tam ölçü» (AN-54).
+- Pages: [[Field Work]].
+
+## [2026-10-28] build | Field work 15d - full-size fill, rows block
+- Complete: «Bütün kvartal» / «Hədəf cərgələr» fill from backend `fullSize`; whole-rows / rows-over block from the
+  complete preview and 422 `rows-over` (AN-54, QS-071). «Plan qədər» skipped (legacy only); «Davam et» not built
+  (owner decision). Repo 5a7e176, 0ce48eb.
+- `/code-review` high: 8 findings, 6 fixed, 2 kept. Verify: typecheck, lint, i18n 880 keys, 81 tests, build ok; e2e
+  field work 6 passed. Next: 15e.
+- Pages: [[Field Work]], [[Module Status]], [[API Needs]], [[index]] (new «Resume here» section).
+
+## [2026-10-28] ingest | Wiki rebuilt as the single entry point
+- Owner: a session reading only this wiki must understand everything. Schema «Goal» added (pages carry content, each
+  section names its source). New: Start Here, Working Rules, Decision Log, Code Conventions, Design System, UI Patterns,
+  Glossary, Roles and Permissions, Business Rules, Product Map, 17 component pages; rewritten: all module pages, ADR
+  Index, Visual Parity, API Needs (AN-0..AN-61), Open Questions, 8 component pages. 50 pages, ~6900 lines.
+- Check: no dead wikilinks, every page in [[index]].
+- Code issues found while writing (not fixed, backlog): Aqronom lands on /orchards; Accountant sees read-only banner and
+  write buttons in Registry; Operator land permissions contradict the module matrix; `font-extrabold` (800) in 5 files
+  where the prototype renders 700; Modal has no `shadow-modal`; stale «full-screen sheet» comment in
+  PartyFormDialog.tsx; stale «tezliklə» rows in VISUAL_DIFF.md; FIELD_WORK_SPEC 7 seed wage 125 vs 135 in code.
+
+## [2026-10-28] build | Backlog fixes from the wiki rebuild
+- Registry: Accountant no longer sees the read-only banner next to its write buttons (G-17); test added.
+- VISUAL_DIFF «tezliklə» table: built items removed (seasons panel, «İşə görə»); attendance tab kept for Baxış only.
+- Stale «full-screen sheet» comment in PartyFormDialog fixed. Verify: 82 tests, i18n 880, build ok.
+- Left for the owner: Aqronom landing (prototype first visible module = Bağlar vs backend 3.01 Aqronomluq).
+- Pages: [[Registry]].
+
+## [2026-10-28] ingest | Field work 15e spec
+- Repo FIELD_WORK_SPEC section 11 (machinery, fuel, driver, irrigation), AN-62..AN-70, owner questions Q25-Q31 with
+  defaults; split 15e-1 / 15e-2 / 15e-3. Repo 03e5b6e. Pages: [[Field Work]], [[API Needs]], [[Open Questions]].
+
+## [2026-10-28] build | Field work 15e-1 - machinery, motor-hours, fuel
+- Drawer Texnika / Aqreqat with busy and no-tractor banners; complete motor-hours and fuel (preview balance / short,
+  409 R-47); detail «TEXNİKA»; 423 R-52; cancel fuel text. Built by a subagent from this wiki + FIELD_WORK_SPEC 11.
+- `/code-review` high: 10 findings, 8 fixed, 2 kept. Verify: 88 tests, i18n 919 keys, build ok; e2e field work 8
+  passed; measured 1280 / 390 against the spec values. Repo 78b5927. Next: 15e-2.
+- Pages: [[Field Work]], [[index]].
+
+## [2026-10-28] build | Field work 15e-2 - driver select and driver pay
+- Driver select with card default and no double counting; driver pay box / day-done note from the complete preview;
+  detail driver row; attendee chips without hourly / daily staff. Q27 revised (no money for the Operator).
+- `/code-review` high: 9 findings, 7 fixed, 2 kept. Verify: 93 tests, i18n 935 keys, build; e2e field work +
+  attendance 10; pay box measured 1280 / 390. Repo 4836187, 90d4017. Pages: [[Field Work]], [[Open Questions]].
+
+## [2026-10-28] build | Field work 15e-3 - irrigation water fact
+- Complete water block (lake default from the parcel, hours required), journal water line, detail write / correct
+  with reason; lake options and water routes mocked (AN-68, AN-69); hours only (Q26).
+- `/code-review` high: 10 findings, 10 fixed. Verify: 99 tests, i18n 957 keys, build; e2e field work + attendance 12;
+  measured 1280 / 390 against spec 11.1. Repo c303813. Next: 15f. Pages: [[Field Work]].
