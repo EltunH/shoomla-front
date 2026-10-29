@@ -149,3 +149,12 @@ Back to [[index]].
   with reason; lake options and water routes mocked (AN-68, AN-69); hours only (Q26).
 - `/code-review` high: 10 findings, 10 fixed. Verify: 99 tests, i18n 957 keys, build; e2e field work + attendance 12;
   measured 1280 / 390 against spec 11.1. Repo c303813. Next: 15f. Pages: [[Field Work]].
+
+## [2026-10-29] build | Field work 15f spec and 15f-1 - season gates
+- Spec FIELD_WORK_SPEC 12 (six gates, AN-71..AN-77, Q32-Q37, split 15f-1..4). Built 15f-1: late season R-07f (reason
+  in «Qeyd», sent as `lateReason`), «yığım bitdi» with reason, harvest window warning, all from the complete preview;
+  mock `seasonGates.ts`, seeds Sİ-024 / Sİ-025.
+- `/code-review` high: 9 findings, 6 fixed, 3 kept. Verify: 102 tests, i18n 966 keys, build; e2e field work +
+  attendance 12; measured 1280 / 390. Repo d5775c8. Next: 15f-2. Pages: [[Field Work]], [[API Needs]],
+  [[Open Questions]], [[Module Status]], [[index]].
+

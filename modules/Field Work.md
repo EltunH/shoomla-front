@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-10-28
+updated: 2026-10-29
 tags: [module, field-work, attendance]
 ---
 # Field Work
@@ -11,8 +11,8 @@ feed the maya, the season close checks and the plantings KPIs. Status row in [[M
 
 - Iteration 1 (phase 14, 14a-14d) done 2026-10-27, commits `0d92f3f` (contract + mock), `63302bd` (screens).
 - Iteration 2 (phase 15) in progress: 15a attendance `5ce6ac7`, 15b materials + dose `54cb2ad`, 15c piece pay
-  `0cda1ac` + `03f0bbb`, 15d «tam ölçü» `5a7e176` are done. **Next: 15e** machinery / fuel + irrigation, then 15f
-  gates, 15g docs - see «Next sub-phases» below.
+  `0cda1ac` + `03f0bbb`, 15d «tam ölçü» `5a7e176` are done. **Next: 15f-2** PHI gate (15e and 15f-1 done), then 15f-3..4,
+  15g docs - see «Next sub-phases» below.
 - Backend names: work entry = `work_entries` (doc series «Sİ-», one per parcel line), plan = `work_plans` (one per
   brigade and day), crew lines = `work_plan_workers`, named monthly staff = `staffIds`, harvest = `work_entry_harvests`.
   Status `PENDING · COMPLETED · PARTIAL · CANCELLED` = «gözləyir · tamamlandı · yarımçıq · ləğv». See [[Glossary]].
@@ -453,10 +453,26 @@ branches; driver pay R-39 and the water fact missing), figures C8..C15 from prev
 - Cut: m³ volume (Q26), no-parcel fuel text, «BAXIM VAXTIDIR» amber, tank management (Texnika module), drivers in the
   attendance tab.
 
-**15f - PHI / harvest window / agronomy / late-season gates**
-- Complete amber gates with reason (P:4771-4775, P:4858-4877). Backend: PHI / REI not built (S6:197), harvest window
-  check not in backend (F-33), R-07f late-season reason lives on the finance side (S6:111).
-- Plan drawer agronomy / PHI banners; journal «PHI pozulmuş» filter; recommendation-based default batch and dose text.
+**15f - PHI / harvest window / agronomy / late-season gates** - full spec in repo `docs/design/FIELD_WORK_SPEC.md`
+section 12 (2026-10-29): six gates G1..G6 measured from P:4771-4877, logic in plain words, backend contract B-17..B-28
+(only R-07f is coded, on branch `w4b-maya`; PHI / REI spec only; recommendations text only; windows and «yığım bitdi»
+missing), figures C16..C24, API needs AN-71..AN-77 ([[API Needs]]), owner questions Q32-Q37 ([[Open Questions]]).
+All gates are warnings that need a reason (3+), never a hard block, except the window (no reason). Prototype bug kept
+out: re-entry warnings saved as PHI (Q33). Split:
+- 15f-1 (done, repo d5775c8): season gates from the complete preview (AN-71). `components/CompleteSeasonGates.tsx`
+  after the attendees: «yığım bitdi» box with its reason `harvestDoneReason` (AN-76), window warning (no input), late
+  season box whose reason is the «Qeyd» text (hint «məcburi: bağlı sezona düşür»), sent as `lateReason` (Q35); 422
+  `R-07f` -> error on «Qeyd»; 422 `details.field = harvestDoneReason` -> its field. A fresh preview answer wins over
+  an earlier 422 for «yığım bitdi» (the split may have changed). The preview now goes out as soon as the modal opens
+  (`useCompletePreviewQuery` takes a non-null body). Mock `src/mocks/seasonGates.ts`: Fuji «yığım bitdi» in
+  `sz-f1-alma`, windows Golden 09-01..10-31 and Fuji 10-25..11-30; seeds Sİ-024 (Fuji harvest f1k1 2026-10-24: G4 +
+  G5) and Sİ-025 (Budama f1k1 2025-12-20 in the closed 2025 season: G6); journal total 19. Sİ-012 is the control.
+- 15f-2: PHI gate + `phiReason`, 423 `R-30`, journal chip «PHI» / «PHI · həll edildi» + filter «PHI pozulmuş», detail
+  block with Sahib resolve / undo (AN-72, AN-73).
+- 15f-3: re-entry / wash gate with its own flag + plan drawer banner (AN-74).
+- 15f-4: agronomy «differs from the recommendation» gate (AN-75); «tövsiyəsiz dərmanlama» waits for the agronomy
+  module (Q34).
+- Cut: sales PHI, alerts signal, recommendation card «fərq səbəbi», seasons-page out-of-window counter.
 
 **15g** - docs (API_NEEDS, VISUAL_DIFF, this wiki), final review. Still outside phase 15: CSV import / export (not
 built in the backend).

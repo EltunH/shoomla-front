@@ -69,6 +69,30 @@ Back to [[index]].
 - Default applied: Keep the backend cap 24 000 milli; show its 422 under the field.
 - Source: repo `MORNING_QUESTIONS.md` Q31, `docs/design/FIELD_WORK_SPEC.md` 11.8.
 
+### Q32 - Field work 15f: PHI at harvest
+- Default applied: Amber + required reason (owner 18.10 «blokdansa xəbərdarlıq»); show the 423 when a farm runs block mode.
+- Source: repo `MORNING_QUESTIONS.md` Q32, `docs/design/FIELD_WORK_SPEC.md` 12.8.
+
+### Q33 - Field work 15f: re-entry stored as PHI
+- Default applied: Separate «Sahəyə çıxış» flag, no chip; PHI chip, filter and resolve only for harvest (the prototype mixes them, P:14856).
+- Source: repo `MORNING_QUESTIONS.md` Q33, `docs/design/FIELD_WORK_SPEC.md` 12.8.
+
+### Q34 - Field work 15f: «tövsiyəsiz dərmanlama»
+- Default applied: Build only the «differs from the recommendation» case; turn on the no-recommendation case with the agronomy module.
+- Source: repo `MORNING_QUESTIONS.md` Q34, `docs/design/FIELD_WORK_SPEC.md` 12.8.
+
+### Q35 - Field work 15f: late-season reason
+- Default applied: Keep the prototype UI (reason in «Qeyd»); the note is also sent as `lateReason`. Built in 15f-1.
+- Source: repo `MORNING_QUESTIONS.md` Q35, `docs/design/FIELD_WORK_SPEC.md` 12.8.
+
+### Q36 - Field work 15f: re-entry units
+- Default applied: Three fields as the prototype (hand / machine days, wash hours), asked from the backend (AN-74).
+- Source: repo `MORNING_QUESTIONS.md` Q36, `docs/design/FIELD_WORK_SPEC.md` 12.8.
+
+### Q37 - Field work 15f: PHI resolve
+- Default applied: Sahib only, reason ≥ 5, undo without a reason but with an audit line.
+- Source: repo `MORNING_QUESTIONS.md` Q37, `docs/design/FIELD_WORK_SPEC.md` 12.8.
+
 ## Answered
 
 | Id | Question | Answer (date) | Pages |

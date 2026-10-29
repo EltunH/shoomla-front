@@ -10,9 +10,9 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
-Next session: read [[Start Here]] first (reading order, rules), then continue from this section. Next step: **15f** field work - PHI / harvest window / agronomy / late-season gates (15e-1..3 machinery, fuel,
-driver, irrigation done) (plan in repo `task_plan.md` Phase 15). Details: [[Field Work]] «Next»; latest entry in [[log]];
-repo `progress.md` «RESUME HERE» holds the same pointer plus working rules. Open: Q20, Q21, Q23, Q25-Q31; AN-49..AN-70.
+Next session: read [[Start Here]] first (reading order, rules), then continue from this section. Next step: **15f-2** field work - PHI gate, journal PHI chip / filter, detail Sahib resolve (15f-1 season gates done;
+spec in repo `docs/design/FIELD_WORK_SPEC.md` section 12, plan in `task_plan.md` Phase 15). Details: [[Field Work]] «Next»; latest entry in [[log]];
+repo `progress.md` «RESUME HERE» holds the same pointer plus working rules. Open: Q20, Q21, Q23, Q25-Q37; AN-49..AN-77.
 
 ## Start here
 - [[Start Here]] - what Shoomla and this frontend are, reading order, end-of-phase routine, outside sources.
