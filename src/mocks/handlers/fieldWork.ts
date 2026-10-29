@@ -14,7 +14,7 @@ import { piecePay } from '../piece';
 import { seasonGates } from '../seasonGates';
 import { LAKES, USERS } from '../fixtures';
 import { apiError, ok, page } from '../respond';
-import { guard, userFromRequest } from '../session';
+import { guard, seesMoney, userFromRequest } from '../session';
 
 // Mock of /v1/work-entries and the field-work catalogues following backend 3.06 / PLAN-field-work, plus the prototype
 // features the backend does not have yet (FIELD_WORK_SPEC section 5, AN-49..AN-57).
@@ -167,11 +167,6 @@ function paged(rows: unknown[], request: Request) {
 }
 
 const roleOf = (request: Request) => userFromRequest(request)?.role;
-/** Money is sent only to roles with finance read (PF F-12). */
-const seesMoney = (request: Request) => {
-  const role = roleOf(request);
-  return role !== 'OPERATOR' && role !== 'AGRONOMIST';
-};
 const taskOf = (id: string, farmId: string) =>
   TASK_TYPES.find((item) => item.id === id && item.farmId === farmId && item.active);
 const parcelOf = (id: string, farmId: string) =>
@@ -583,21 +578,6 @@ export const fieldWorkHandlers = [
     // Driver rates are money (Q27): masked like the category rates.
     return paged(
       seesMoney(request) ? rows : rows.map((item) => ({ ...item, hourRate: null, dayRate: null })),
-      request,
-    );
-  }),
-
-  // Materials module (PLAN-materials M-k), read here by the complete modal.
-  http.get(`${v1}/materials/batches`, ({ request }) => {
-    const denied = guard(request, READERS);
-    if (denied) return denied;
-    const farmId = farmIdOf(request);
-    if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
-    const money = seesMoney(request);
-    return paged(
-      db.stockBatches
-        .filter((item) => item.farmId === farmId && item.inStockMilli > 0)
-        .map((item) => (money ? item : { ...item, effectivePrice: null, unpriced: false })),
       request,
     );
   }),

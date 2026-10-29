@@ -1,5 +1,4 @@
-import type { z } from 'zod';
-import { apiPage, apiRequest } from '@/shared/api';
+import { apiAllPages, apiPage, apiRequest, signalOption } from '@/shared/api';
 import {
   attendanceDaySchema,
   attendanceReportSchema,
@@ -25,28 +24,7 @@ import type {
   WaterRequest,
 } from '../types';
 
-const LIST_LIMIT = 100; // backend maximum page size (CONVENTIONS K-10)
-
-const signalOption = (signal?: AbortSignal) => (signal ? { signal } : {});
 const id = (value: string) => encodeURIComponent(value);
-
-/** Every page: the journal shows the whole date range like the prototype (no pager there). */
-async function allPages<T>(
-  path: string,
-  schema: z.ZodType<T>,
-  query: Record<string, string>,
-  signal?: AbortSignal,
-): Promise<T[]> {
-  const items: T[] = [];
-  for (let page = 1; ; page += 1) {
-    const result = await apiPage(path, schema, {
-      query: { ...query, page, limit: LIST_LIMIT },
-      ...signalOption(signal),
-    });
-    items.push(...result.items);
-    if (result.meta.page * result.meta.limit >= result.meta.total) return items;
-  }
-}
 
 /** Filter query: empty values are left out; the two flag statuses are the backend's boolean filters. */
 function journalQuery(farmId: string, filters: JournalFilters): Record<string, string> {
@@ -91,21 +69,21 @@ export const fieldWorkApi = {
       })
     ).meta.total,
   journal: (farmId: string, filters: JournalFilters, signal?: AbortSignal) =>
-    allPages('/work-entries', workEntrySchema, journalQuery(farmId, filters), signal),
+    apiAllPages('/work-entries', workEntrySchema, journalQuery(farmId, filters), signal),
   entry: (farmId: string, entryId: string, signal?: AbortSignal) =>
     apiRequest(`/work-entries/${id(entryId)}`, workEntrySchema, {
       query: { farmId },
       ...signalOption(signal),
     }),
   taskTypes: (farmId: string, signal?: AbortSignal) =>
-    allPages('/task-types', taskTypeSchema, { farmId }, signal),
+    apiAllPages('/task-types', taskTypeSchema, { farmId }, signal),
   workerCategories: (farmId: string, signal?: AbortSignal) =>
-    allPages('/worker-categories', workerCategorySchema, { farmId }, signal),
+    apiAllPages('/worker-categories', workerCategorySchema, { farmId }, signal),
   employees: (farmId: string, signal?: AbortSignal) =>
-    allPages('/employees', employeeSchema, { farmId }, signal),
+    apiAllPages('/employees', employeeSchema, { farmId }, signal),
   /** Batches in stock (PLAN-materials M-k); `state` is an (inferred) parameter name (3.07 table). */
   stockBatches: (farmId: string, signal?: AbortSignal) =>
-    allPages('/materials/batches', stockBatchSchema, { farmId, state: 'IN_STOCK' }, signal),
+    apiAllPages('/materials/batches', stockBatchSchema, { farmId, state: 'IN_STOCK' }, signal),
   /** Option lists of the machinery module (S12:228): plain arrays, not paged (inferred, AN-62). */
   machineOptions: (farmId: string, signal?: AbortSignal) =>
     apiRequest('/machines/options', machineOptionSchema.array(), {
@@ -159,7 +137,7 @@ export const fieldWorkApi = {
     status: 'PENDING' | undefined,
     signal?: AbortSignal,
   ) =>
-    allPages(
+    apiAllPages(
       '/attendance-days',
       attendanceDaySchema,
       { farmId, ...(from ? { from } : {}), ...(to ? { to } : {}), ...(status ? { status } : {}) },

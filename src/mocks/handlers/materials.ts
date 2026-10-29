@@ -1,0 +1,294 @@
+import { http } from 'msw';
+import { z } from 'zod';
+import type { Role } from '@/features/auth';
+import type { Purchase } from '@/features/materials';
+import { todayIso } from '@/features/plantings';
+import { env } from '@/shared/config/env';
+import { db } from '../db';
+import { EMPLOYEES } from '../fieldWork';
+import { lineValue, materialOf, stockRows, stockSummary, toBatch } from '../materials';
+import { apiError, ok, page } from '../respond';
+import { guard, seesMoney } from '../session';
+
+// Mock of /v1/materials, /v1/purchases and /v1/stock-disposals following backend 3.07 / PLAN-materials
+// (MATERIALS_SPEC section 4), plus the stock summary and purchase preview the backend does not have yet (AN-78,
+// AN-81). The batches read is also the field-work complete modal's (`state=IN_STOCK`, AN-61).
+const v1 = `${env.apiBaseUrl}/v1`;
+/** MATERIALS read: Operator is READ_ONLY and gets no money (PMt:13, PMt:47); disposals read (inferred). */
+const READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'OPERATOR', 'VIEWER'];
+/** Purchases are read with FINANCE READ (PMt:47). */
+const FINANCE_READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'VIEWER'];
+const WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
+
+const purchaseBody = z.object({
+  farmId: z.string(),
+  materialId: z.string(),
+  quantityMilli: z.number().int(),
+  kind: z.enum(['EXPENSE', 'CAPEX']),
+  businessDate: z.iso.date(),
+  unitPrice: z.number().int().optional(),
+  payMethod: z.enum(['CASH', 'BANK_TRANSFER', 'CREDIT']).optional(),
+  partyId: z.string().optional(),
+  dueDate: z.iso.date().optional(),
+  assignedById: z.string().optional(),
+  paidById: z.string().optional(),
+  retro: z.boolean().optional(),
+});
+type PurchaseBody = z.infer<typeof purchaseBody>;
+const createBody = purchaseBody.extend({ clientUuid: z.string() });
+/** The drawer asks while the form is incomplete. */
+const previewBody = purchaseBody.partial().extend({ farmId: z.string() });
+
+const params = (request: Request) => new URL(request.url).searchParams;
+
+function paged(rows: unknown[], request: Request) {
+  const pageNumber = Math.max(1, Number(params(request).get('page') ?? 1));
+  const limit = Math.min(100, Math.max(1, Number(params(request).get('limit') ?? 20)));
+  const start = (pageNumber - 1) * limit;
+  return page(rows.slice(start, start + limit), { page: pageNumber, limit, total: rows.length });
+}
+
+/** 422 on a request field, with the business rule when there is one. */
+const fieldError = (field: string, rule?: string) =>
+  apiError(422, 'VALIDATION', `Invalid ${field}`, {
+    details: { field },
+    ...(rule ? { rule } : {}),
+  });
+
+const isCashOut = (body: Partial<PurchaseBody>) =>
+  !body.retro && (body.payMethod === 'CASH' || body.payMethod === 'BANK_TRANSFER');
+
+/** PMt:40, PMt:60, S7:68 checks in the backend's order; null = the purchase may be written. */
+function purchaseViolation(body: PurchaseBody) {
+  const isEmployee = (id: string) =>
+    EMPLOYEES.some((item) => item.id === id && item.farmId === body.farmId && item.active);
+  if (body.quantityMilli <= 0) return fieldError('quantityMilli');
+  if (body.businessDate > todayIso()) {
+    return fieldError('businessDate', '3.0.9-3');
+  }
+  if (materialOf(body.materialId)?.farmId !== body.farmId) {
+    return fieldError('materialId', '3.10.5-fk');
+  }
+  if (body.unitPrice !== undefined && body.unitPrice <= 0) {
+    return fieldError('unitPrice');
+  }
+  if (body.retro) {
+    if (body.payMethod) return fieldError('payMethod');
+    if (body.assignedById || body.paidById) {
+      return fieldError('assignedById', 'R-26');
+    }
+  } else {
+    if (!body.payMethod) return fieldError('payMethod');
+    // An ordinary purchase is priced; only «Köhnə qeyd» may be unpriced (D-3, Q44).
+    if (body.unitPrice === undefined) return fieldError('unitPrice');
+    if (!body.assignedById) return fieldError('assignedById', 'R-26');
+    if (body.payMethod === 'CREDIT') {
+      if (body.paidById) return fieldError('paidById', 'R-26');
+      if (!body.partyId) return fieldError('partyId');
+      if (body.dueDate && body.dueDate < todayIso()) {
+        return fieldError('dueDate', 'R-28');
+      }
+    } else if (!body.paidById) {
+      return fieldError('paidById', 'R-26');
+    }
+  }
+  for (const field of ['assignedById', 'paidById'] as const) {
+    const person = body[field];
+    if (person && !isEmployee(person)) return fieldError(field, '3.10.5-fk');
+  }
+  if (
+    body.partyId &&
+    !db.parties.some(
+      (item) =>
+        item.id === body.partyId &&
+        item.farmId === body.farmId &&
+        item.type === 'SUPPLIER' &&
+        item.active,
+    )
+  ) {
+    return fieldError('partyId', '3.10.5-fk');
+  }
+  return null;
+}
+
+export const materialsHandlers = [
+  http.get(`${v1}/materials/stock`, ({ request }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const farmId = params(request).get('farmId');
+    if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
+    const money = seesMoney(request);
+    return paged(
+      stockRows(farmId, db.stockBatches).map((row) =>
+        money ? row : { ...row, valueInStock: null, unpricedBatchCount: null },
+      ),
+      request,
+    );
+  }),
+
+  // NOT IN BACKEND YET (AN-78): path and names (inferred).
+  http.get(`${v1}/materials/stock-summary`, ({ request }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const farmId = params(request).get('farmId');
+    if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
+    const summary = stockSummary(farmId, db.stockBatches, db.disposals);
+    if (seesMoney(request)) return ok(summary);
+    return ok({
+      ...summary,
+      categories: summary.categories.map((item) => ({ ...item, valueInStock: null })),
+      machines: summary.machines.map((item) => ({ ...item, purchaseTotal: null })),
+      valueInStock: null,
+      pricedBatchCount: null,
+      unpricedBatchCount: null,
+    });
+  }),
+
+  http.get(`${v1}/materials/batches`, ({ request }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const query = params(request);
+    const farmId = query.get('farmId');
+    if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
+    const materialId = query.get('materialId');
+    const state = query.get('state');
+    const isUnpricedOnly = query.get('unpriced') === 'true';
+    const money = seesMoney(request);
+    return paged(
+      db.stockBatches
+        .filter((item) => item.farmId === farmId && (!materialId || item.materialId === materialId))
+        // Spent unpriced batches stay in the bulk price list (PMt:43, Q46); a state keeps the batches holding it.
+        // Which batches lack a price is money: roles without finance read get the filter ignored.
+        .filter((item) => !isUnpricedOnly || !money || item.unpriced)
+        .filter((item) => state !== 'IN_STOCK' || item.inStockMilli > 0)
+        .filter((item) => state !== 'UNUSABLE' || item.unusableMilli > 0)
+        .map((item) =>
+          money ? item : { ...item, effectivePrice: null, unitPrice: null, unpriced: false },
+        ),
+      request,
+    );
+  }),
+
+  http.get(`${v1}/stock-disposals`, ({ request }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const farmId = params(request).get('farmId');
+    if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
+    const money = seesMoney(request);
+    return paged(
+      db.disposals
+        .filter((item) => item.farmId === farmId)
+        .toSorted((a, b) => b.businessDate.localeCompare(a.businessDate))
+        .map((item) => (money ? item : { ...item, value: null })),
+      request,
+    );
+  }),
+
+  // Void rows stay in the list (PMt:41).
+  http.get(`${v1}/purchases`, ({ request }) => {
+    const denied = guard(request, FINANCE_READERS);
+    if (denied) return denied;
+    const query = params(request);
+    const farmId = query.get('farmId');
+    if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
+    const materialId = query.get('materialId');
+    const status = query.get('status');
+    const from = query.get('from');
+    const to = query.get('to');
+    return paged(
+      db.purchases
+        .filter(
+          (item) =>
+            item.farmId === farmId &&
+            (!materialId || item.materialId === materialId) &&
+            (!status || item.status === status) &&
+            (!from || item.businessDate >= from) &&
+            (!to || item.businessDate <= to),
+        )
+        .toSorted((a, b) => b.businessDate.localeCompare(a.businessDate)),
+      request,
+    );
+  }),
+
+  // NOT IN BACKEND YET (AN-81). The low point after a past date (`PAST_DATE`, QS-029) needs a kassa ledger the mock
+  // does not keep; it answers `BALANCE` only.
+  http.post(`${v1}/purchases/preview`, async ({ request }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const body = previewBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const { quantityMilli, unitPrice, farmId } = body.data;
+    const amount =
+      quantityMilli && unitPrice && quantityMilli > 0 && unitPrice > 0
+        ? lineValue(quantityMilli, unitPrice)
+        : null;
+    const cashBalance = db.cashBalances.get(farmId) ?? 0;
+    const isOver = isCashOut(body.data) && amount !== null && amount > cashBalance;
+    return ok({
+      amount,
+      cashBalance,
+      overdraft: isOver ? { kind: 'BALANCE', balance: cashBalance } : null,
+    });
+  }),
+
+  http.post(`${v1}/purchases`, async ({ request }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const body = createBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const { data } = body;
+    const retry = db.purchases.find((item) => item.id === db.createdByClient.get(data.clientUuid));
+    if (retry) return ok(retry, 201);
+    const violation = purchaseViolation(data);
+    if (violation) return violation;
+    const amount =
+      data.unitPrice === undefined ? null : lineValue(data.quantityMilli, data.unitPrice);
+    const balance = db.cashBalances.get(data.farmId) ?? 0;
+    // R-01 (finance FN-6): cash and bank purchases never take the farm kassa below zero.
+    if (isCashOut(data) && amount !== null && amount > balance) {
+      return apiError(409, 'OVERDRAFT', 'Purchase is over the farm cash balance', {
+        rule: 'R-01',
+        details: { balance },
+      });
+    }
+    db.purchaseSequence += 1;
+    const sequence = String(db.purchaseSequence);
+    const batchId = `bt-${sequence}`;
+    const purchase: Purchase = {
+      id: `pu-${batchId}`,
+      farmId: data.farmId,
+      docNo: `MA-${sequence.padStart(3, '0')}`,
+      materialId: data.materialId,
+      batchId,
+      businessDate: data.businessDate,
+      quantityMilli: data.quantityMilli,
+      unitPrice: data.unitPrice ?? null,
+      amount,
+      kind: data.kind,
+      isRetro: data.retro ?? false,
+      payMethod: data.payMethod ?? null,
+      partyId: data.partyId ?? null,
+      dueDate: data.payMethod === 'CREDIT' ? (data.dueDate ?? null) : null,
+      assignedById: data.assignedById ?? null,
+      paidById: data.paidById ?? null,
+      status: 'CONFIRMED',
+      voidedAt: null,
+      voidReason: null,
+      createdAt: new Date().toISOString(),
+    };
+    db.purchases = [...db.purchases, purchase];
+    // Purchase + batch + RECEIPT in one transaction (PMt:40): the batch lands IN_STOCK (PMt:37).
+    // FIFO order is purchase day, then entry (allocate spends in array order): a past date goes before later days.
+    const batch = toBatch(purchase, data.quantityMilli, 0);
+    const at = db.stockBatches.findIndex(
+      (item) => item.farmId === batch.farmId && item.receivedOn > batch.receivedOn,
+    );
+    db.stockBatches =
+      at === -1
+        ? [...db.stockBatches, batch]
+        : [...db.stockBatches.slice(0, at), batch, ...db.stockBatches.slice(at)];
+    if (isCashOut(data) && amount !== null) db.cashBalances.set(data.farmId, balance - amount);
+    db.createdByClient.set(data.clientUuid, purchase.id);
+    return ok(purchase, 201);
+  }),
+];

@@ -426,14 +426,14 @@ Void answer order: 409 → 423 (`R-13`, `3.9.5-named`) → 422 `3.8.5-party` (S7
 | D-20 | Future purchase date            | allowed (no check, P:13777)                               | 422 `3.0.9-3`                                                                                   | follow backend (`max=today`)                              |
 | D-21 | Payer list                      | only persons with cash-out permission (D-10, P:15245)     | active employees of the farm (PMt:40); R-53 cash permission check on purchases **not verified** | AN-91                                                     |
 | D-22 | Inline new supplier / material  | typed name → registry modals (P:13781-13783)              | registry endpoints (parties built; catalogue tab not built in repo)                             | supplier: reuse registry; material: later                 |
-| D-23 | Store categories                | catalogue «Kateqoriya» + name heuristic (P:7953-7960)     | no category field (PMt:33)                                                                      | AN-79                                                     |
+| D-23 | Store categories                | catalogue «Kateqoriya» + name heuristic (P:7953-7960)     | no category field (PMt:33)                                                                      | AN-79 (not a question)                                    |
 | D-24 | Texnika / Aqreqat mirror        | P:2880-2897                                               | machines on `main` (W5)                                                                         | ok - read machines; value AN-78                           |
 | D-25 | Money masking                   | `canSeeMoney` (P:7762)                                    | keys absent (CV:206); repo convention says `null` (CC §9)                                       | schema `.nullish()` for money keys                        |
 | D-26 | Operator                        | nav full, actions hidden (P:16579, P:10146)               | READ_ONLY (PMt:13)                                                                              | Q39                                                       |
 | D-27 | Mühasib                         | view                                                      | read + export; price override `RBAC_PENDING`                                                    | ok - view                                                 |
 | D-28 | Tara                            | N1 tab (P:2971-3120)                                      | no design (S7:243)                                                                              | AN-90, later                                              |
 | D-29 | Export «anbar»                  | header «İxrac» (P:16910-16912)                            | type not in 3.16                                                                                | AN-89; «tezliklə» (Q17)                                   |
-| D-30 | «Bütün bağlar» stock            | sums all farms (P:10051, P:10062)                         | `farmId` required, no multi-farm total (PMt:42, PMt:82)                                         | Q47                                                       |
+| D-30 | «Bütün bağlar» stock            | sums all farms (P:10051, P:10062)                         | `farmId` required, no multi-farm total (PMt:42, PMt:82)                                         | Q47 b: AN-92                                              |
 | D-31 | Min-stock signal                | Xəbərdarlıqlar «Anbar» (P:14530)                          | W6a alerts on `main`                                                                            | alerts module, not here                                   |
 | D-32 | Sapling stock                   | ting check on a NEW planting (P:13253)                    | `plantings.mode NEW` takes FIFO (PMt:46)                                                        | plantings module (AN-32)                                  |
 
@@ -483,7 +483,7 @@ a prototype feature missing in the backend is built against a mocked endpoint an
 
 | Sub | Scope                                                                                                                                                                                                                                                                                                                    | Verify                                                                                                                                                                                                      |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 16b | Feature skeleton `features/materials` (schemas, api, permissions), mocks per section 7, page header «Materiallar & Anbar» + «Alış», segment with «Tara» «tezliklə», farm required (Q47 default)                                                                                                                          | `npm run typecheck`, `lint`, `i18n:check` green; MSW handler tests: stock, batches, purchases, disposals answer in backend shape; Operator answer has no money keys                                         |
+| 16b | Feature skeleton `features/materials` (schemas, api, permissions), mocks per section 7, page header «Materiallar & Anbar» + «Alış», segment with «Tara» «tezliklə», «Bütün bağlar» view only with the org total (Q47 b, AN-92)                                                                                           | `npm run typecheck`, `lint`, `i18n:check` green; MSW handler tests: stock, batches, purchases, disposals answer in backend shape; Operator answer has no money keys                                         |
 | 16c | V1 category cards (stock categories; Texnika / Aqreqat from machines read), V3 value strip, V4 state cards (Sahədə işlək count 0 with «tezliklə» until AN-87), V5 banner (no button until 16f), V6 search (client filter on loaded rows), V7 groups Anbarda + Yararsız with batch / disposal rows (Q40 default), V8 note | RTL tests: card counts / values equal the mocked summary (no frontend sum), filter toggles, expand shows batch rows, money hidden for Operator; screenshot compare against the prototype at 1280 and 390 px |
 | 16d | F1 purchase drawer: material, qty, price, tip, ödəniş incl. «Köhnə qeyd», persons, credit due date, supplier, date (`max` today), «Xərc» and kassa line from `POST /v1/purchases/preview` (AN-81, mocked), overdraft box; «Vəziyyət» hidden (Q41 default); Beh hidden (iteration 2)                                      | RTL: preview figures shown only when fresh; each server error of 4.3 maps to the right field or callout; retro sends no persons; `MA-№` in the toast; stock row grows after save (query invalidation)       |
 | 16e | Roles (Q39 default: Operator view), docs, wiki ingest                                                                                                                                                                                                                                                                    | `npm run verify` green; E2E: Sahib buys 10 L Topaz, sees it in Anbarda; Operator sees no «Alış»                                                                                                             |
@@ -508,22 +508,23 @@ list / void here (Q45), the catalogue tab (registry phase).
 
 ## 9. Proposed API needs (from AN-78; do not edit `API_NEEDS.md` from here)
 
-| ID    | Need                                                                                                                                                                                                             | Ref             |
-| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
-| AN-78 | Stock summary per farm: counts per state and per category, in-stock value per category and total, priced / unpriced batch counts, machinery count + Σ purchase price per kind                                    | C1-C4, C12, C13 |
-| AN-79 | Material `category` (`INVENTORY · AGROCHEMICAL · SEEDLING`) on catalogue and stock rows (Task 15b), or confirm the mapping from `isPreparation` / `seedlingProductId`                                            | D-23, Q48       |
-| AN-80 | Read shapes: stock row joins (`materialName`, `unit`, `category`), text `q` and `state` filters; batch row `docNo`, `unitPrice`, `source`, `unusableMilli`; purchase create / list response; disposal row fields | 2.7, 2.8, 4.2   |
-| AN-81 | Purchase preview `POST /v1/purchases/preview`: `amount`, farm kassa balance, `overdraft` (incl. the lowest balance after a past date)                                                                            | C6, C7, D-18    |
-| AN-82 | Purchase list filter by `kind` and `retro` for the finance Məsrəf / Sərmayə lists (they show purchases as rows)                                                                                                  | D-16            |
-| AN-83 | Beh on a CREDIT purchase: `advance{amount, paidById}` → auto `ÖD` cash out; 422 when ≥ amount, 409 `OVERDRAFT`; preview fields                                                                                   | C8, D-17        |
-| AN-84 | Purchase straight to UNUSABLE (purchase + disposal in one transaction), or confirm the option is dropped                                                                                                         | D-4, Q41        |
-| AN-85 | Stocktake preview: per line `differenceMilli`, direction, shortage FIFO value; 409 `STALE_UPDATE` `details` with the live `systemMilli`                                                                          | C9, F2          |
-| AN-86 | Transfer R-34 `POST/GET /v1/stock-transfers` (`TR-`) + preview (FIFO split per batch with `docNo`, price, value; unpriced qty; debt amount); persons per farm                                                    | C10, D-14       |
-| AN-87 | Field state read: derived tree rows per planting (name, variety, live count, parcel / section label), structure materials, orphan flag; return-to-stock and loss-from-field writes                               | C14, D-5, F5    |
-| AN-88 | Unpriced batch `lockedBy{docNo, date}` when spent in a locked period; 423 `R-52` `details.batchIds`                                                                                                              | C11, D-13       |
-| AN-89 | Stock CSV export `GET /v1/exports?type=anbar` (money columns dropped for roles without finance read, R-63)                                                                                                       | D-29            |
-| AN-90 | Tara (N1, R-54): types per farm, `TA-` receipts (8 kinds), balances per place × type, FIFO ageing, `cfgTaraDays`, transfer, count                                                                                | C15, D-28       |
-| AN-91 | Person options for purchase / transfer forms: active employees of the farm with a cash-out permission flag (R-53) for the payer                                                                                  | D-21            |
+| ID    | Need                                                                                                                                                                                                                                                                | Ref             |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| AN-78 | Stock summary per farm: counts per state and per category, in-stock value per category and total, priced / unpriced batch counts, machinery count + Σ purchase price per kind                                                                                       | C1-C4, C12, C13 |
+| AN-79 | Material `category` (`INVENTORY · AGROCHEMICAL · SEEDLING`) on the catalogue, chosen in Registry -> Materials «Kateqoriya» (prototype Task 15b, P:7953), returned on stock rows; the backend fills it for legacy rows without one (prototype name fallback, P:7958) | D-23, Q48       |
+| AN-92 | «Bütün bağlar» stock: org-wide stock summary and stock rows across farms (farm name per row), view only (owner Q47 b; prototype sums all farms, P:10051, P:10062)                                                                                                   | D-30, Q47       |
+| AN-80 | Read shapes: stock row joins (`materialName`, `unit`, `category`), text `q` and `state` filters; batch row `docNo`, `unitPrice`, `source`, `unusableMilli`; purchase create / list response; disposal row fields                                                    | 2.7, 2.8, 4.2   |
+| AN-81 | Purchase preview `POST /v1/purchases/preview`: `amount`, farm kassa balance, `overdraft` (incl. the lowest balance after a past date)                                                                                                                               | C6, C7, D-18    |
+| AN-82 | Purchase list filter by `kind` and `retro` for the finance Məsrəf / Sərmayə lists (they show purchases as rows)                                                                                                                                                     | D-16            |
+| AN-83 | Beh on a CREDIT purchase: `advance{amount, paidById}` → auto `ÖD` cash out; 422 when ≥ amount, 409 `OVERDRAFT`; preview fields                                                                                                                                      | C8, D-17        |
+| AN-84 | Purchase straight to UNUSABLE (purchase + disposal in one transaction), or confirm the option is dropped                                                                                                                                                            | D-4, Q41        |
+| AN-85 | Stocktake preview: per line `differenceMilli`, direction, shortage FIFO value; 409 `STALE_UPDATE` `details` with the live `systemMilli`                                                                                                                             | C9, F2          |
+| AN-86 | Transfer R-34 `POST/GET /v1/stock-transfers` (`TR-`) + preview (FIFO split per batch with `docNo`, price, value; unpriced qty; debt amount); persons per farm                                                                                                       | C10, D-14       |
+| AN-87 | Field state read: derived tree rows per planting (name, variety, live count, parcel / section label), structure materials, orphan flag; return-to-stock and loss-from-field writes                                                                                  | C14, D-5, F5    |
+| AN-88 | Unpriced batch `lockedBy{docNo, date}` when spent in a locked period; 423 `R-52` `details.batchIds`                                                                                                                                                                 | C11, D-13       |
+| AN-89 | Stock CSV export `GET /v1/exports?type=anbar` (money columns dropped for roles without finance read, R-63)                                                                                                                                                          | D-29            |
+| AN-90 | Tara (N1, R-54): types per farm, `TA-` receipts (8 kinds), balances per place × type, FIFO ageing, `cfgTaraDays`, transfer, count                                                                                                                                   | C15, D-28       |
+| AN-91 | Person options for purchase / transfer forms: active employees of the farm with a cash-out permission flag (R-53) for the payer                                                                                                                                     | D-21            |
 
 ## 10. Not found / not verified
 
@@ -541,54 +542,76 @@ list / void here (Q45), the catalogue tab (registry phase).
 
 ### Q39 - Operator on Materiallar & Anbar: view or full?
 
+**owner 2026-10-29: answered (a).**
+
 (a) **view** - page readable, no «Alış», «Sayım», «Transfer», «Toplu qiymət», money hidden (backend READ_ONLY;
 prototype hides the same buttons) · (b) keep the matrix «full» and hide buttons one by one.
 
 ### Q40 - Batches with the same location and price: one row or many?
+
+**owner 2026-10-29: answered (a).**
 
 (a) **one row per batch** («MA-№ · tarix», price, qty) as the backend returns · (b) merged like the prototype, then
 the backend must return merged rows (AN-80).
 
 ### Q41 - «Vəziyyət: Yararsız (silinmə qeydi)» in the purchase drawer?
 
+**owner 2026-10-29: answered (a).**
+
 (a) **drop it** - every purchase goes to «Anbarda»; unusable stock is written as a disposal (Ziyan) · (b) keep it,
 backend adds AN-84.
 
 ### Q42 - «Sahədə işlək» before the backend has `IN_FIELD`?
+
+**owner 2026-10-29: answered (a).**
 
 (a) **card shown with «tezliklə» in iteration 1, built in iteration 3 against AN-87 mocks** · (b) hide the card until
 the backend builds it.
 
 ### Q43 - Show the reason field by comparing typed count with the shown system value?
 
+**owner 2026-10-29: answered (a).**
+
 (a) **yes** - an equality check, not arithmetic; the difference text and value come from the preview (AN-85) · (b) no,
 wait for the preview answer before showing the field.
 
 ### Q44 - «Nağd» purchase with an empty price?
 
+**owner 2026-10-29: answered (a).**
+
 (a) **not allowed** - price required unless «Köhnə qeyd» (backend 422) · (b) allow, treat as unpriced (prototype).
 
 ### Q45 - Where are purchases listed and voided?
+
+**owner 2026-10-29: answered (a).**
 
 (a) **in the finance Məsrəf / Sərmayə lists when the finance module is built** (prototype) · (b) add a purchase list
 with «Ləğv et» to this module now (not in the prototype).
 
 ### Q46 - Bulk price list: include fully spent unpriced batches?
 
+**owner 2026-10-29: answered (a).**
+
 (a) **yes** - they make maya incomplete; show qty 0 with «tam sərf olunub» **(inferred text)** · (b) prototype rule:
 only batches with stock left.
 
 ### Q47 - «Bütün bağlar» mode on this page?
+
+**owner 2026-10-29: answered (b) - org total, view only; writes ask for one farm (P:9374); AN-92.**
 
 (a) **ask for one farm** - notice «Anbar bağ-bağdır — bağ seçin» **(inferred text)**, since the backend has no
 multi-farm total · (b) backend adds an org-wide summary (prototype sums all farms).
 
 ### Q48 - Store category source?
 
+**owner 2026-10-29: withdrawn - the prototype settles it (category chosen in Registry -> Materials, Task 15b, P:7953); backend gap = AN-79.**
+
 (a) **map from the catalogue: sapling → Ting, preparation → Gübrə-dərman, else İnventar** until AN-79 · (b) wait for a
 backend `category` field and show no category cards meanwhile.
 
 ### Q49 - Tara (N1) timing?
+
+**owner 2026-10-29: answered (a).**
 
 (a) **iteration 3 against mocks, segment «Tara» shown «tezliklə» until then** · (b) backend designs tara first, then
 the frontend builds it.

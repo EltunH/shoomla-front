@@ -1213,5 +1213,16 @@
       "splitEach": "{{count}} işçiyə ayrıca",
       "rateShort": "{{rate}} ₼/{{unit}}"
     }
+  },
+  "materials": {
+    "subtitle": "3 vəziyyətli material inventarı: sahədə / anbarda / yararsız",
+    "export": "İxrac",
+    "purchase": "Alış",
+    "allFarmsNotice": "Bütün bağlar seçilib — bütün bağların cəmi, yalnız baxış. Alış yazmaq üçün yuxarıdan bir bağ seçin.",
+    "stockSoon": "Anbar görünüşləri (kateqoriyalar, dəyər, qruplar) növbəti addımda qurulur.",
+    "tabs": {
+      "stock": "Anbar",
+      "tara": "Tara"
+    }
   }
 }

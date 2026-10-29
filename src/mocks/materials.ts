@@ -1,13 +1,30 @@
 import type { DoseRow, DoseUnit, StockBatch } from '@/features/field-work';
+import type {
+  Disposal,
+  MaterialBatch,
+  MaterialCategory,
+  PayMethod,
+  Purchase,
+  PurchaseKind,
+  StockRow,
+  StockSummary,
+} from '@/features/materials';
+import { FARMS, STAMP } from './fixtures';
+import { MACHINES } from './machinery';
 
-// Material catalogue, stock batches and the backend's stock and dose computations (PLAN-materials M-h, M-k;
-// PLAN-field-work F-i, F-k), reproduced for the mock only. App code renders the API figures.
+// Material catalogue, purchases, stock batches, disposals and the backend's stock and dose computations
+// (PLAN-materials M-h, M-k; PLAN-field-work F-i, F-k; MATERIALS_SPEC section 7), reproduced for the mock only. App
+// code renders the API figures.
 
 type MaterialSeed = {
   id: string;
   farmId: string;
   name: string;
   unit: string;
+  /** Store category (AN-79): not a backend catalogue field yet. */
+  category: MaterialCategory;
+  /** Catalogue minimum stock (R-31), material unit × 1000. */
+  minStockMilli?: number;
   dose: { unit: DoseUnit; normMilli: number } | null;
   isSeedling?: boolean;
   /** Waiting days before harvest (catalogue `phi_days`, PMt:33); registry form placeholder, not label data. */
@@ -21,12 +38,24 @@ type MaterialSeed = {
 // Topaz waiting times as the prototype's registry form placeholders (P:16183-16186), not label data.
 const TOPAZ_WAITS = { phiDays: 14, reEntryHandDays: 7, reEntryMachineDays: 3, washHours: 6 };
 
+// The 7 system materials the backend seeds per new farm (PMt:34), names from the prototype seed (P:7919-7930).
+const SYSTEM_MATERIALS: [key: string, name: string, unit: string][] = [
+  ['post', 'Parsinka (stolba)', 'ədəd'],
+  ['anchor', 'Anker', 'ədəd'],
+  ['wire', 'Məftil', 'metr'],
+  ['cable', 'Tros', 'metr'],
+  ['hose', 'Suvarma şlanqı', 'metr'],
+  ['gripple', 'Gripler', 'ədəd'],
+  ['mainline', 'Ana xətt turba (160-lıq)', 'metr'],
+];
+
 export const MATERIALS: MaterialSeed[] = [
   {
     id: 'mat-f1-topaz',
     farmId: 'f1',
     name: 'Topaz 100 EC',
     unit: 'L',
+    category: 'AGROCHEMICAL',
     dose: { unit: 'ML_PER_100L', normMilli: 40_000 },
     ...TOPAZ_WAITS,
   },
@@ -35,14 +64,23 @@ export const MATERIALS: MaterialSeed[] = [
     farmId: 'f1',
     name: 'Bordo qarışığı',
     unit: 'kq',
+    category: 'AGROCHEMICAL',
     dose: { unit: 'KG_PER_HA', normMilli: 3_000 },
   },
-  { id: 'mat-f1-urea', farmId: 'f1', name: 'Karbamid', unit: 'kq', dose: null },
+  {
+    id: 'mat-f1-urea',
+    farmId: 'f1',
+    name: 'Karbamid',
+    unit: 'kq',
+    category: 'AGROCHEMICAL',
+    dose: null,
+  },
   {
     id: 'mat-f1-seedling',
     farmId: 'f1',
     name: 'Alma tingi (M9)',
     unit: 'ədəd',
+    category: 'SEEDLING',
     dose: null,
     isSeedling: true,
   },
@@ -51,44 +89,339 @@ export const MATERIALS: MaterialSeed[] = [
     farmId: 'f2',
     name: 'Topaz 100 EC',
     unit: 'L',
+    category: 'AGROCHEMICAL',
+    // (mock) a minimum above the stock, so one row is `belowMinimum`.
+    minStockMilli: 2_000,
     dose: { unit: 'ML_PER_100L', normMilli: 40_000 },
     ...TOPAZ_WAITS,
   },
-];
-
-const BATCHES: [
-  materialId: string,
-  receivedOn: string,
-  inStockMilli: number,
-  price: number | null,
-][] = [
-  ['mat-f1-seedling', '2026-03-01', 200_000, 300],
-  ['mat-f1-bordo', '2026-08-20', 25_000, 350],
-  ['mat-f1-topaz', '2026-09-02', 2_500, 4_800],
-  ['mat-f1-urea', '2026-09-10', 50_000, null],
-  ['mat-f1-topaz', '2026-10-05', 5_000, 5_200],
-  ['mat-f2-topaz', '2026-09-15', 1_000, 5_000],
+  ...FARMS.flatMap(({ id: farmId }) =>
+    SYSTEM_MATERIALS.map(([key, name, unit]): MaterialSeed => ({
+      id: `mat-${farmId}-${key}`,
+      farmId,
+      name,
+      unit,
+      category: 'INVENTORY',
+      dose: null,
+    })),
+  ),
 ];
 
 export const materialOf = (id: string) => MATERIALS.find((item) => item.id === id);
 
-/** Batches in FIFO order: purchase day, then entry (M-h). */
-export function seedStockBatches(): (StockBatch & { farmId: string })[] {
-  return BATCHES.map(([materialId, receivedOn, inStockMilli, price], index) => {
-    const material = materialOf(materialId);
+const EMPLOYEE_PAIRS: Record<string, [assignedById: string, paidById: string]> = {
+  f1: ['emp-f1-1', 'emp-f1-2'],
+  f2: ['emp-f2-1', 'emp-f2-2'],
+};
+
+type PurchaseSeed = {
+  docNo: string;
+  materialId: string;
+  businessDate: string;
+  quantityMilli: number;
+  unitPrice: number | null;
+  kind: PurchaseKind;
+  /** RETRO = «Köhnə qeyd»: no pay method, no persons. */
+  pay: PayMethod | 'RETRO';
+  partyId?: string;
+  dueDate?: string;
+  /** Stock left after field work, disposals and stocktakes (the seed's live figure). */
+  inStockMilli: number;
+  unusableMilli?: number;
+  voidReason?: string;
+};
+
+// One purchase per batch, in batch order (`bt-1..bt-6` are the field-work seed and keep their figures). MA-001..006
+// follow MATERIALS_SPEC section 7; MA-007..009 (mock) back the older batches. Bordo bt-2 lost 2 kq in a stocktake
+// («nəm çəkib korlanıb»), Parsinka bt-7 and Məftil bt-8 carry the disposals below. The VOID purchase is last: its
+// batch `bt-9` was reversed with it and is not in the stock.
+const PURCHASES: PurchaseSeed[] = [
+  {
+    docNo: 'MA-007',
+    materialId: 'mat-f1-seedling',
+    businessDate: '2026-03-01',
+    quantityMilli: 200_000,
+    unitPrice: 300,
+    kind: 'CAPEX',
+    pay: 'CASH',
+    inStockMilli: 200_000,
+  },
+  {
+    docNo: 'MA-008',
+    materialId: 'mat-f1-bordo',
+    businessDate: '2026-08-20',
+    quantityMilli: 27_000,
+    unitPrice: 350,
+    kind: 'EXPENSE',
+    pay: 'CASH',
+    inStockMilli: 25_000,
+  },
+  {
+    docNo: 'MA-001',
+    materialId: 'mat-f1-topaz',
+    businessDate: '2026-09-02',
+    quantityMilli: 2_500,
+    unitPrice: 4_800,
+    kind: 'EXPENSE',
+    pay: 'CASH',
+    inStockMilli: 2_500,
+  },
+  {
+    docNo: 'MA-003',
+    materialId: 'mat-f1-urea',
+    businessDate: '2026-09-10',
+    quantityMilli: 50_000,
+    unitPrice: null,
+    kind: 'EXPENSE',
+    pay: 'RETRO',
+    inStockMilli: 50_000,
+  },
+  {
+    docNo: 'MA-002',
+    materialId: 'mat-f1-topaz',
+    businessDate: '2026-10-05',
+    quantityMilli: 5_000,
+    unitPrice: 5_200,
+    kind: 'EXPENSE',
+    pay: 'CREDIT',
+    partyId: 'pty-s-01',
+    dueDate: '2026-11-15',
+    inStockMilli: 5_000,
+  },
+  {
+    docNo: 'MA-009',
+    materialId: 'mat-f2-topaz',
+    businessDate: '2026-09-15',
+    quantityMilli: 1_000,
+    unitPrice: 5_000,
+    kind: 'EXPENSE',
+    pay: 'CASH',
+    inStockMilli: 1_000,
+  },
+  {
+    docNo: 'MA-004',
+    materialId: 'mat-f1-post',
+    businessDate: '2026-04-10',
+    quantityMilli: 1_500_000,
+    unitPrice: null,
+    kind: 'CAPEX',
+    pay: 'RETRO',
+    inStockMilli: 1_465_000,
+    unusableMilli: 35_000,
+  },
+  {
+    docNo: 'MA-005',
+    materialId: 'mat-f2-wire',
+    businessDate: '2026-04-18',
+    quantityMilli: 3_200_000,
+    unitPrice: 85,
+    kind: 'CAPEX',
+    pay: 'RETRO',
+    inStockMilli: 3_120_000,
+    unusableMilli: 80_000,
+  },
+  {
+    docNo: 'MA-006',
+    materialId: 'mat-f1-urea',
+    businessDate: '2026-10-12',
+    quantityMilli: 20_000,
+    unitPrice: 120,
+    kind: 'EXPENSE',
+    pay: 'CASH',
+    inStockMilli: 0,
+    voidReason: 'səhv miqdar yazılıb',
+  },
+];
+
+/** Line value in qepik: `(quantityMilli × price + 500) / 1000`, half up, as the SQL does (PMt:36). */
+export const lineValue = (quantityMilli: number, price: number) =>
+  Math.floor((quantityMilli * price + 500) / 1000);
+
+export type BatchRow = StockBatch &
+  Pick<MaterialBatch, 'docNo' | 'source' | 'unusableMilli'> & {
+    farmId: string;
+    unitPrice: number | null;
+  };
+
+/** A seed purchase as the API returns it; `batchId` is the batch it created. */
+function toPurchase(seed: PurchaseSeed, batchId: string, farmId: string): Purchase {
+  const { pay } = seed;
+  const isRetro = pay === 'RETRO';
+  const [assignedById, paidById] = EMPLOYEE_PAIRS[farmId] ?? [null, null];
+  return {
+    id: `pu-${batchId}`,
+    farmId,
+    docNo: seed.docNo,
+    materialId: seed.materialId,
+    batchId,
+    businessDate: seed.businessDate,
+    quantityMilli: seed.quantityMilli,
+    unitPrice: seed.unitPrice,
+    amount: seed.unitPrice === null ? null : lineValue(seed.quantityMilli, seed.unitPrice),
+    kind: seed.kind,
+    isRetro,
+    payMethod: pay === 'RETRO' ? null : pay,
+    partyId: seed.partyId ?? null,
+    dueDate: seed.dueDate ?? null,
+    assignedById: isRetro ? null : assignedById,
+    paidById: pay === 'CASH' || pay === 'BANK_TRANSFER' ? paidById : null,
+    status: seed.voidReason ? 'VOID' : 'CONFIRMED',
+    voidedAt: seed.voidReason ? STAMP : null,
+    voidReason: seed.voidReason ?? null,
+    createdAt: STAMP,
+  };
+}
+
+const batchIdOf = (index: number) => `bt-${String(index + 1)}`;
+const farmOf = (materialId: string) => materialOf(materialId)?.farmId ?? 'f1';
+
+export const seedPurchases = (): Purchase[] =>
+  PURCHASES.map((seed, index) => toPurchase(seed, batchIdOf(index), farmOf(seed.materialId)));
+
+/** The batch a purchase receives (`RECEIPT`); `inStockMilli` is the stock left now. */
+export function toBatch(purchase: Purchase, inStockMilli: number, unusableMilli: number): BatchRow {
+  const material = materialOf(purchase.materialId);
+  const price = purchase.unitPrice ?? null;
+  return {
+    id: purchase.batchId,
+    farmId: purchase.farmId,
+    materialId: purchase.materialId,
+    materialName: material?.name ?? '',
+    unit: material?.unit ?? '',
+    receivedOn: purchase.businessDate,
+    inStockMilli,
+    effectivePrice: price,
+    unpriced: price === null,
+    isSeedling: material?.isSeedling ?? false,
+    docNo: purchase.docNo,
+    unitPrice: price,
+    source: 'PURCHASE',
+    unusableMilli,
+  };
+}
+
+/** Batches in FIFO order: purchase day, then entry (M-h). A void purchase's batch is gone. */
+export function seedStockBatches(): BatchRow[] {
+  const purchases = seedPurchases();
+  return PURCHASES.flatMap((seed, index) => {
+    const purchase = purchases[index];
+    if (!purchase || purchase.status === 'VOID') return [];
+    return [toBatch(purchase, seed.inStockMilli, seed.unusableMilli ?? 0)];
+  });
+}
+
+/** Disposals `IN_STOCK → UNUSABLE` (P:7929-7930); value = FIFO batch price, null for unpriced stock (PMt:44). */
+export function seedDisposals(): Disposal[] {
+  const rows: [id: string, batchId: string, quantityMilli: number, reason: string, day: string][] =
+    [
+      ['dsp-1', 'bt-7', 35_000, 'Yolda qırıldı', '2026-04-20'],
+      ['dsp-2', 'bt-8', 80_000, 'Korlandı', '2026-06-02'],
+    ];
+  const batches = seedStockBatches();
+  return rows.flatMap(([id, batchId, quantityMilli, reason, businessDate]) => {
+    const batch = batches.find((item) => item.id === batchId);
+    if (!batch) return [];
+    return [
+      {
+        id,
+        farmId: batch.farmId,
+        materialId: batch.materialId,
+        materialName: batch.materialName,
+        unit: batch.unit,
+        quantityMilli,
+        reason,
+        businessDate,
+        value:
+          batch.effectivePrice === null ? null : lineValue(quantityMilli, batch.effectivePrice),
+        createdAt: STAMP,
+      },
+    ];
+  });
+}
+
+/** Farm kassa balances in qepik (mock; the finance module is not built), checked by cash purchases (R-01). */
+export const seedCashBalances = () =>
+  new Map<string, number>([
+    ['f1', 1_250_000],
+    ['f2', 300_000],
+  ]);
+
+/** Stock read per catalogue material, like the SQL view (PMt:42): value half up per priced batch. */
+export function stockRows(farmId: string, batches: BatchRow[]): StockRow[] {
+  return MATERIALS.filter((material) => material.farmId === farmId).map((material) => {
+    const own = batches.filter((batch) => batch.materialId === material.id);
+    const live = own.filter((batch) => batch.inStockMilli > 0);
+    const inStockMilli = live.reduce((sum, batch) => sum + batch.inStockMilli, 0);
     return {
-      id: `bt-${String(index + 1)}`,
-      farmId: material?.farmId ?? 'f1',
-      materialId,
-      materialName: material?.name ?? '',
-      unit: material?.unit ?? '',
-      receivedOn,
+      materialId: material.id,
+      materialName: material.name,
+      unit: material.unit,
+      category: material.category,
       inStockMilli,
-      effectivePrice: price,
-      unpriced: price === null,
-      isSeedling: material?.isSeedling ?? false,
+      unusableMilli: own.reduce((sum, batch) => sum + batch.unusableMilli, 0),
+      valueInStock: live.reduce(
+        (sum, batch) =>
+          batch.effectivePrice === null
+            ? sum
+            : sum + lineValue(batch.inStockMilli, batch.effectivePrice),
+        0,
+      ),
+      unpricedBatchCount: live.filter((batch) => batch.effectivePrice === null).length,
+      belowMinimum: material.minStockMilli !== undefined && inStockMilli < material.minStockMilli,
     };
   });
+}
+
+// (mock) purchase prices of the machinery seed in qepik; the machinery module owns them (C13).
+const MACHINE_PRICES: Record<string, number> = {
+  'mc-f1-mtz82': 3_800_000,
+  'mc-f1-sprayer': 650_000,
+  'mc-f2-mtz892': 5_200_000,
+};
+
+/** Card and strip figures (AN-78): records are live batches (IN_STOCK) and disposal rows (UNUSABLE). */
+export function stockSummary(
+  farmId: string,
+  batches: BatchRow[],
+  disposals: Disposal[],
+): StockSummary {
+  const live = batches.filter((batch) => batch.farmId === farmId && batch.inStockMilli > 0);
+  const disposed = disposals.filter((item) => item.farmId === farmId);
+  const value = (rows: BatchRow[]) =>
+    rows.reduce(
+      (sum, batch) =>
+        batch.effectivePrice === null
+          ? sum
+          : sum + lineValue(batch.inStockMilli, batch.effectivePrice),
+      0,
+    );
+  const categoryOf = (materialId: string) => materialOf(materialId)?.category;
+  const categories: MaterialCategory[] = ['INVENTORY', 'AGROCHEMICAL', 'SEEDLING'];
+  const machines = MACHINES.filter((machine) => machine.farmId === farmId);
+  return {
+    farmId,
+    states: { IN_FIELD: null, IN_STOCK: live.length, UNUSABLE: disposed.length },
+    categories: categories.map((category) => {
+      const rows = live.filter((batch) => categoryOf(batch.materialId) === category);
+      return {
+        category,
+        count:
+          rows.length + disposed.filter((item) => categoryOf(item.materialId) === category).length,
+        valueInStock: value(rows),
+      };
+    }),
+    machines: (['SELF_PROPELLED', 'IMPLEMENT'] as const).map((machineClass) => {
+      const own = machines.filter((machine) => machine.class === machineClass);
+      return {
+        class: machineClass,
+        count: own.length,
+        purchaseTotal: own.reduce((sum, machine) => sum + (MACHINE_PRICES[machine.id] ?? 0), 0),
+      };
+    }),
+    valueInStock: value(live),
+    pricedBatchCount: live.filter((batch) => batch.effectivePrice !== null).length,
+    unpricedBatchCount: live.filter((batch) => batch.effectivePrice === null).length,
+  };
 }
 
 type Line = { materialId: string; batchId: string; quantityMilli: number };

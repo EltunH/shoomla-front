@@ -1,3 +1,4 @@
+export { fieldWorkKeys } from './api/fieldWorkApi';
 export { FieldWorkView } from './components/FieldWorkView';
 export { fieldWorkPermissions } from './permissions';
 export { needsWaterFact } from './water';

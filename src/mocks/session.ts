@@ -51,3 +51,9 @@ export function guard(request: Request, allowed: readonly Role[]) {
   if (!allowed.includes(user.role)) return apiError(403, 'FORBIDDEN', 'Role not allowed');
   return null;
 }
+
+/** Money is sent only to roles with finance read (PF F-12); the backend omits the keys (CV:206), the mocks send null. */
+export const seesMoney = (request: Request) => {
+  const role = userFromRequest(request)?.role;
+  return role !== 'OPERATOR' && role !== 'AGRONOMIST';
+};

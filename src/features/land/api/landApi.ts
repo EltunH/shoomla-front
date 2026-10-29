@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { apiPage, apiRequest } from '@/shared/api';
+import { apiPage, apiRequest, signalOption } from '@/shared/api';
 import {
   farmRollupSchema,
   lakeSchema,
@@ -20,7 +20,6 @@ import type {
 const LIST_LIMIT = 100; // backend maximum page size (CONVENTIONS K-10)
 export const HISTORY_PAGE_SIZE = 15; // prototype shows 15 history rows per page (P:10566)
 
-const signalOption = (signal?: AbortSignal) => (signal ? { signal } : {});
 const id = (value: string) => encodeURIComponent(value);
 
 export const landKeys = {

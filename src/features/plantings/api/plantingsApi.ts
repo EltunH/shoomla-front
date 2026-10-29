@@ -1,5 +1,4 @@
-import type { z } from 'zod';
-import { apiPage, apiRequest } from '@/shared/api';
+import { apiAllPages, apiRequest, signalOption } from '@/shared/api';
 import {
   plantingCardSchema,
   plantingSchema,
@@ -16,28 +15,7 @@ import type {
   UpdatePlantingRequest,
 } from '../types';
 
-const LIST_LIMIT = 100; // backend maximum page size (CONVENTIONS K-10)
-
-const signalOption = (signal?: AbortSignal) => (signal ? { signal } : {});
 const id = (value: string) => encodeURIComponent(value);
-
-/** Every page of a paged list: these screens group whole lists by id, so a partial first page would drop rows. */
-async function allPages<T>(
-  path: string,
-  schema: z.ZodType<T>,
-  query: Record<string, string>,
-  signal?: AbortSignal,
-): Promise<T[]> {
-  const items: T[] = [];
-  for (let page = 1; ; page += 1) {
-    const result = await apiPage(path, schema, {
-      query: { ...query, page, limit: LIST_LIMIT },
-      ...signalOption(signal),
-    });
-    items.push(...result.items);
-    if (result.meta.page * result.meta.limit >= result.meta.total) return items;
-  }
-}
 
 export const plantingKeys = {
   all: ['plantings'] as const,
@@ -54,16 +32,16 @@ export const plantingKeys = {
 
 export const plantingsApi = {
   list: (farmId: string, signal?: AbortSignal) =>
-    allPages('/plantings', plantingSchema, { farmId }, signal),
+    apiAllPages('/plantings', plantingSchema, { farmId }, signal),
   card: (farmId: string, plantingId: string, signal?: AbortSignal) =>
     apiRequest(`/plantings/${id(plantingId)}`, plantingCardSchema, {
       query: { farmId },
       ...signalOption(signal),
     }),
   seasons: (farmId: string, signal?: AbortSignal) =>
-    allPages('/seasons', seasonSchema, { farmId }, signal),
+    apiAllPages('/seasons', seasonSchema, { farmId }, signal),
   varieties: (farmId: string, signal?: AbortSignal) =>
-    allPages('/varieties', varietySchema, { farmId }, signal),
+    apiAllPages('/varieties', varietySchema, { farmId }, signal),
   create: (body: CreatePlantingRequest) =>
     apiRequest('/plantings', plantingSchema, { method: 'POST', body }),
   update: (plantingId: string, body: UpdatePlantingRequest) =>

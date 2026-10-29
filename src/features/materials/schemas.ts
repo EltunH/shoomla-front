@@ -1,0 +1,157 @@
+import { z } from 'zod';
+
+// Contract for /v1/materials, /v1/purchases and /v1/stock-disposals (backend 3.07 + PLAN-materials M-1..M-16;
+// docs/design/MATERIALS_SPEC.md section 4). Request names come from PLAN-materials; response names marked (inferred)
+// must be confirmed against openapi.json (docs/API_NEEDS.md AN-0, AN-80). Every figure here is computed by the backend.
+// Money keys are `.nullish()`: the backend omits them for roles without finance read (CONVENTIONS K-10), the repo
+// mocks send null (MATERIALS_SPEC D-25).
+
+const money = z.number().int().nullish();
+
+/**
+ * Store category «İnventar · Gübrə-dərman · Ting» (P:7945-7951). NOT IN BACKEND YET (docs/API_NEEDS.md AN-79); the
+ * mock sends it on the stock rows.
+ */
+export const materialCategorySchema = z.enum(['INVENTORY', 'AGROCHEMICAL', 'SEEDLING']);
+/** Purchase «Məsrəf · Sərmayə» (PMt:40). */
+export const purchaseKindSchema = z.enum(['EXPENSE', 'CAPEX']);
+/** «Nağd · Köçürmə · Nisyə»; a «Köhnə qeyd» purchase has no pay method (`retro`, PMt:40). */
+export const payMethodSchema = z.enum(['CASH', 'BANK_TRANSFER', 'CREDIT']);
+export const purchaseStatusSchema = z.enum(['CONFIRMED', 'VOID']);
+/** Machinery mirror kinds «Özügedən · Aqreqat» (P:10973), the machinery module's machine class. */
+export const machineClassSchema = z.enum(['SELF_PROPELLED', 'IMPLEMENT']);
+
+/** `GET /v1/materials/stock?farmId` (PMt:42): one row per material of the farm. */
+export const stockRowSchema = z.object({
+  materialId: z.string(),
+  /** Catalogue joins: NOT IN BACKEND YET (docs/API_NEEDS.md AN-80). */
+  materialName: z.string(),
+  /** Unit symbol («L», «kq», «ədəd»); quantities are this unit × 1000 (PMt:35). */
+  unit: z.string(),
+  category: materialCategorySchema,
+  inStockMilli: z.number().int(),
+  unusableMilli: z.number().int(),
+  /** Qepik, priced batches only (PMt:36). */
+  valueInStock: money,
+  /** Unpriced batches with stock left; a price fact, sent only to money roles like `valueInStock`. */
+  unpricedBatchCount: z.number().int().nullish(),
+  /** Below the catalogue minimum (R-31). */
+  belowMinimum: z.boolean(),
+});
+
+/**
+ * Figures of the cards and the value strip (V1, V3, V4). NOT IN BACKEND YET (docs/API_NEEDS.md AN-78): path
+ * `GET /v1/materials/stock-summary?farmId` and names (inferred). Counts are records as the groups list them: batches
+ * with stock left (IN_STOCK) and disposal rows (UNUSABLE).
+ */
+export const stockSummarySchema = z.object({
+  farmId: z.string(),
+  states: z.object({
+    /** «Sahədə işlək» is not built in the backend (AN-87): null until then. */
+    IN_FIELD: z.number().int().nullable(),
+    IN_STOCK: z.number().int(),
+    UNUSABLE: z.number().int(),
+  }),
+  categories: z.array(
+    z.object({
+      category: materialCategorySchema,
+      count: z.number().int(),
+      valueInStock: money,
+    }),
+  ),
+  /** Texnika / Aqreqat mirror cards: machines of the machinery module and their purchase price sum (C13). */
+  machines: z.array(
+    z.object({
+      class: machineClassSchema,
+      count: z.number().int(),
+      purchaseTotal: money,
+    }),
+  ),
+  valueInStock: money,
+  pricedBatchCount: z.number().int().nullish(),
+  unpricedBatchCount: z.number().int().nullish(),
+});
+
+/**
+ * `GET /v1/materials/batches?farmId&materialId&unpriced&state` (PMt:42), FIFO order. The field-work complete modal
+ * reads the same endpoint with its own subset (`stockBatchSchema` in features/field-work); fields are only added here,
+ * never renamed (MATERIALS_SPEC section 6).
+ */
+export const materialBatchSchema = z.object({
+  id: z.string(),
+  materialId: z.string(),
+  materialName: z.string(),
+  unit: z.string(),
+  receivedOn: z.string(),
+  inStockMilli: z.number().int(),
+  /** Price per whole unit in qepik after a late price (M-l); null when unpriced. */
+  effectivePrice: money,
+  unpriced: z.boolean(),
+  isSeedling: z.boolean(),
+  /** NOT IN BACKEND YET (docs/API_NEEDS.md AN-80): source document (`MA-`, later `TR-`), purchase price, origin, UNUSABLE share. */
+  docNo: z.string(),
+  unitPrice: money,
+  source: z.enum(['PURCHASE', 'STOCKTAKE']),
+  unusableMilli: z.number().int(),
+});
+
+/** `GET /v1/stock-disposals?farmId` (PMt:44): `IN_STOCK → UNUSABLE`, no void. Row names (inferred, AN-80). */
+export const disposalSchema = z.object({
+  id: z.string(),
+  farmId: z.string(),
+  materialId: z.string(),
+  materialName: z.string(),
+  unit: z.string(),
+  quantityMilli: z.number().int(),
+  reason: z.string(),
+  businessDate: z.string(),
+  /** FIFO value at batch price or `valueOverride`; null for unpriced stock. */
+  value: money,
+  createdAt: z.string(),
+});
+
+/** `POST /v1/purchases` answer and `GET /v1/purchases` row (PMt:40-41; names (inferred) from S7:29, AN-80). */
+export const purchaseSchema = z.object({
+  id: z.string(),
+  farmId: z.string(),
+  docNo: z.string(),
+  materialId: z.string(),
+  batchId: z.string(),
+  businessDate: z.string(),
+  quantityMilli: z.number().int(),
+  /** Null on an unpriced «Köhnə qeyd». */
+  unitPrice: money,
+  amount: money,
+  kind: purchaseKindSchema,
+  isRetro: z.boolean(),
+  payMethod: payMethodSchema.nullable(),
+  partyId: z.string().nullable(),
+  dueDate: z.string().nullable(),
+  assignedById: z.string().nullable(),
+  paidById: z.string().nullable(),
+  status: purchaseStatusSchema,
+  voidedAt: z.string().nullable(),
+  voidReason: z.string().nullable(),
+  createdAt: z.string(),
+});
+
+/**
+ * `POST /v1/purchases/preview`: «Xərc», the kassa line and the overdraft box of the purchase drawer (C6, C7). NOT IN
+ * BACKEND YET (docs/API_NEEDS.md AN-81), names (inferred).
+ */
+export const purchasePreviewSchema = z.object({
+  /** Quantity × price, half up (PMt:36); null while either is missing. */
+  amount: z.number().int().nullable(),
+  /** Farm kassa balance now. */
+  cashBalance: z.number().int(),
+  /**
+   * R-01: `BALANCE` = the amount is over the balance now; `PAST_DATE` = over the lowest balance after the business
+   * date (QS-029), `balance` is then that low point. Null for credit, retro or a covered amount.
+   */
+  overdraft: z
+    .object({
+      kind: z.enum(['BALANCE', 'PAST_DATE']),
+      balance: z.number().int(),
+    })
+    .nullable(),
+});

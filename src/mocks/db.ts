@@ -5,7 +5,7 @@ import { parcelFigures } from './land';
 import { seedAttendanceDays } from './attendance';
 import { seedWorkEntries } from './fieldWork';
 import { seedFuelIssues } from './machinery';
-import { seedStockBatches } from './materials';
+import { seedCashBalances, seedDisposals, seedPurchases, seedStockBatches } from './materials';
 import { seedLosses, seedPlantings, seedSeasons } from './plantings';
 
 export const withFigures = (seed: ParcelSeed): Parcel => ({ ...seed, ...parcelFigures(seed) });
@@ -33,6 +33,12 @@ export const db = {
   workEntries: seedWorkEntries(),
   attendanceDays: seedAttendanceDays(),
   stockBatches: seedStockBatches(),
+  purchases: seedPurchases(),
+  disposals: seedDisposals(),
+  /** Farm id -> kassa balance in qepik (mock, R-01). */
+  cashBalances: seedCashBalances(),
+  /** Last `MA-` number issued (the seed uses MA-001..009). */
+  purchaseSequence: 9,
   /** Task type id -> last piece rate and unit used in a plan (the backend remembers it, AN-53). */
   taskPieceRates: new Map<string, { rate: number; unit: 'WORK' | 'TREE' }>(),
   /** Last `Sİ-` number issued (the seed uses Sİ-001..018). */
@@ -60,6 +66,10 @@ export function resetMockDb() {
   db.workEntries = seedWorkEntries();
   db.attendanceDays = seedAttendanceDays();
   db.stockBatches = seedStockBatches();
+  db.purchases = seedPurchases();
+  db.disposals = seedDisposals();
+  db.cashBalances = seedCashBalances();
+  db.purchaseSequence = 9;
   db.taskPieceRates.clear();
   db.docSequence = 18;
   db.fuelIssues = seedFuelIssues();

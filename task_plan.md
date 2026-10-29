@@ -227,7 +227,7 @@ ingest after each.
 
 - 16a (done 2026-10-29, fa7e866): spec `docs/design/MATERIALS_SPEC.md` (594 lines, cites spot-checked), AN-78..AN-91,
   Q39-Q49 (defaults proposed), split in spec section 8.
-- 16b: feature skeleton `features/materials` (schemas, api, permissions), MSW mocks per spec 7, page header «Alış»,
+- 16b (done 2026-10-29): feature skeleton `features/materials` (schemas, api, permissions), MSW mocks per spec 7, page header «Alış»,
   segment («Tara» «tezliklə»), one farm required (Q47). Verify: typecheck / lint / i18n; handler tests return the
   backend shape; Operator answers carry no money.
 - 16c: stock views (category cards, value strip, state cards, unpriced banner, search, Anbarda / Yararsız groups).
