@@ -12,7 +12,7 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 ## Resume here
 Next session: read [[Start Here]] first (reading order, rules), then continue from this section. Phase 17 Finance: 17a-17b done (repo 8564ce8). Next step: **17c** Məsrəf read (plan in `task_plan.md` Phase 17,
 `docs/design/FINANCE_SPEC.md` 2.2, 8.1). Materials iterations 1-2 are done (iteration 3 later). Owner rule 2026-10-29: prototype pickers are [[SearchSelect]], never native selects. Details: [[Materials and Stock]] «Next»; latest entry in [[log]];
-repo `progress.md` «RESUME HERE» holds the same pointer plus working rules. Open: Q20, Q21, Q23, Q25-Q38, Q50; AN-49..AN-113.
+repo `progress.md` «RESUME HERE» holds the same pointer plus working rules. Open: Q20, Q21, Q23, Q25-Q38; AN-49..AN-113.
 
 ## Start here
 - [[Start Here]] - what Shoomla and this frontend are, reading order, end-of-phase routine, outside sources.

@@ -142,8 +142,7 @@ Back to [[index]].
 - Source: repo `MORNING_QUESTIONS.md` Q49, `docs/design/MATERIALS_SPEC.md` 11.
 
 ### Q50 - Finance: Ziyan tab now or later?
-- Open since 2026-10-29. Default: **build it in finance iteration 3 against mocks (AN-110)**; alternative: «tezliklə»
-  until the owner's Ziyan design arrives (backend vault: the owner provides Ziyan later, OWNER-QERARLAR-2.md:144).
+- Owner answer 2026-10-29: as proposed - **build it in finance iteration 3 against mocks (AN-110)**.
 - Source: repo `MORNING_QUESTIONS.md` Q50, `docs/design/FINANCE_SPEC.md` 11.
 
 ## Answered

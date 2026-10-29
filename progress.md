@@ -280,7 +280,7 @@ recommendationNo, missing[], extra[]}` -> `CompleteAgronomyGate` after the dose 
    - 17a done: `docs/design/FINANCE_SPEC.md` (decisions, data source per block, form → endpoint map, diff D-F1..D-F15,
      mocks, split 17b-17n) over two cited extracts made by two parallel subagents (`FINANCE_PROTOTYPE.md`,
      `FINANCE_BACKEND.md`; citations spot-checked: P:16743, P:7749, P:8104, S9:176, S8:214, SESSION-STATE). Backend
-     finance is mostly on `main` (62ba099); gaps AN-93..AN-113; AN-62 / AN-77 merges noted done. Q50 Ziyan open.
+     finance is mostly on `main` (62ba099); gaps AN-93..AN-113; AN-62 / AN-77 merges noted done. Q50 Ziyan: owner answered (a) - iteration 3 against mocks.
    - 17b done: `features/finance` (schemas, api `events` paged with `meta`, permissions), `pages/FinancePage`, route;
      header (subtitle per tab, none on Maya / Ziyan as the prototype renders, «İxrac» and create button «tezliklə»),
      sticky tab bar (main four + «Daha çox», picked more-tab stays, `?tab=` with replace), lock chip from

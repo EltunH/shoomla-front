@@ -31,7 +31,7 @@ debts `TR-`, stocktake shortages). Status row in [[Module Status]]. Back to [[in
 | Part | Decision |
 | --- | --- |
 | Tabs Gəlir, Məsrəf, Kassa & Balanslar, Maya, Sərmayə | build (tab bar «Gəlir · Məsrəf · Kassa · Maya» + «Daha çox») |
-| Ziyan | Q50 (default: iteration 3 against mocks, AN-110) |
+| Ziyan | iteration 3 against mocks (AN-110), owner Q50 a (2026-10-29) |
 | Göndərmələr, Saxlama lotları and their form pieces | never built (MVP: no cold storage / post-harvest logistics, [[Working Rules]] 4) |
 | İxrac / CSV | «tezliklə» (AN-108) |
 
