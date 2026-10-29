@@ -9,6 +9,17 @@ export const workStatusSchema = z.enum(['PENDING', 'COMPLETED', 'PARTIAL', 'CANC
 export const genderSchema = z.enum(['MALE', 'FEMALE']);
 /** Re-entry after a spray (AN-74): hand work, machine work, or irrigation washing the leaves. */
 export const reEntryKindSchema = z.enum(['HAND', 'MACHINE', 'WASH']);
+/**
+ * Spray against its agronomist recommendation (A3 / A7, P:14912-14919, AN-75): preparation names the recommendation
+ * has but the spray did not use (`missing`) and used ones it does not name (`extra`). `NO_RECOMMENDATION` waits for
+ * the agronomy module (Q34).
+ */
+export const agronomyDiffSchema = z.object({
+  kind: z.enum(['DIFF', 'NO_RECOMMENDATION']),
+  recommendationNo: z.string().nullable(),
+  missing: z.array(z.string()),
+  extra: z.array(z.string()),
+});
 export const wageStatusSchema = z.enum(['PAID', 'PAYABLE']);
 /** «Günəmuzd» day wage or «İşə görə» piece pay: one mode per plan, never mixed (prototype N4, AN-53). */
 export const payModeSchema = z.enum(['DAILY', 'PIECE']);
@@ -189,6 +200,8 @@ export const workEntrySchema = z.object({
     .nullable(),
   /** Work done before a spray's re-entry / wash time ended, with the reason; its own flag, not PHI (AN-74, Q33). */
   reEntry: z.object({ kind: reEntryKindSchema, reason: z.string() }).nullable(),
+  /** Spray that differed from its linked recommendation, with the reason (AN-75, P:15060 `agDiff`). */
+  agronomy: agronomyDiffSchema.extend({ reason: z.string() }).nullable(),
   attendeeIds: z.array(z.string()),
   wageStatus: wageStatusSchema.nullable(),
   isCapex: z.boolean(),
@@ -425,6 +438,8 @@ export const completePreviewSchema = z.object({
       mode: z.enum(['WARN', 'BLOCK']),
     })
     .nullable(),
+  /** Material use against the line's linked recommendation (AN-71, AN-75); null when it matches or none is linked. */
+  agronomy: agronomyDiffSchema.nullable(),
   /**
    * Work before a spray's re-entry time ended (AN-71, AN-74): hand or machine days, or for irrigation the wash hours
    * (`hours`, `days` = whole days); null for a harvest, an observation, the spray group or drip / canal water.
@@ -596,6 +611,7 @@ export const completeFormSchema = z.object({
   harvestDoneReason: z.string(),
   phiReason: z.string(),
   reEntryReason: z.string(),
+  agronomyReason: z.string(),
   attendeeIds: z.array(z.string()),
   wageStatus: wageStatusSchema,
   isCapex: z.boolean(),

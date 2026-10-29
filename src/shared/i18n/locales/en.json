@@ -923,6 +923,18 @@
       "lateServer": "This work's date ({{date}}) falls into a closed season — the harvest / use will change the archive's cost. Write a reason in the Note field (required).",
       "lateReasonMissing": "Not completed — the date falls into a closed season, write a reason in the Note field."
     },
+    "agronomy": {
+      "diff": "Differs from recommendation {{no}}: {{parts}}. Write a reason — it does not block the record and shows on the recommendation card.",
+      "missing": "in the recommendation, not used — {{names}}",
+      "extra": "preparation not in the recommendation — {{names}}",
+      "diffServer": "The material use differs from the agronomist recommendation. Write a reason — it does not block the record and shows on the recommendation card.",
+      "reason": "Reason for differing from the recommendation",
+      "reasonPlaceholder": "Reason * (at least 3 letters)",
+      "reasonMissing": "Not completed — write a reason for differing from the recommendation.",
+      "detail": "Differs from recommendation {{no}} — reason: {{reason}}",
+      "noRecommendation": "This spray is done without an agronomist recommendation. Write a reason (e.g. urgent infestation, the agronomist said so verbally) — it does not block the record.",
+      "detailNoRecommendation": "Spray without an agronomist recommendation — reason: {{reason}}"
+    },
     "reEntry": {
       "warn": "RE-ENTRY WARNING: «{{name}}» was sprayed on this parcel on {{sprayed}}, the re-entry time for {{mode}} work is {{days}} days — work is safe from {{safe}}. Write a reason (e.g. with protective clothing) — it does not block the record.",
       "wash": "IRRIGATION WARNING: «{{name}}» was sprayed on {{sprayed}}, it needs {{hours}} hours to dry on the leaves — overhead irrigation can wash it off (safe from {{safe}}). Write a reason — it does not block the record.",

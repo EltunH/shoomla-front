@@ -8,6 +8,7 @@ import { attendanceReport } from '../attendance';
 import { crewRate, EMPLOYEES, splitEvenly, TASK_TYPES, WORKER_CATEGORIES } from '../fieldWork';
 import { entryFuel, machineBusy, MACHINES, tankBalance, tankOf, tankOptions } from '../machinery';
 import { allocate, doseCheck } from '../materials';
+import { agronomyOf } from '../agronomy';
 import { phiOf, reEntryOf } from '../phi';
 import { piecePay } from '../piece';
 import { seasonGates } from '../seasonGates';
@@ -101,6 +102,7 @@ const completeBody = z.object({
   harvestDoneReason: z.string().optional(),
   phiReason: z.string().optional(),
   reEntryReason: z.string().optional(),
+  agronomyReason: z.string().optional(),
   lateReason: z.string().optional(),
   attendeeIds: z.array(z.string()),
   wageStatus: z.enum(['PAID', 'PAYABLE']).optional(),
@@ -809,6 +811,7 @@ export const fieldWorkHandlers = [
         doseDeviation: null,
         phi: null,
         reEntry: null,
+        agronomy: null,
         attendeeIds: [],
         wageStatus: null,
         isCapex: false,
@@ -872,6 +875,7 @@ export const fieldWorkHandlers = [
       ),
       phi: isHarvest ? phiOf(found) : null,
       reEntry: reEntryOf(found),
+      agronomy: agronomyOf(found, body.data.materials ?? []),
       // AN-71: the season gates the complete repeats (R-07f, AN-76).
       ...seasonGates(
         found,
@@ -958,6 +962,14 @@ export const fieldWorkHandlers = [
       !isObservation && ((taskType?.needsMaterial ?? false) || found.fertigation);
     if (needsMaterial && materials.length === 0 && !reasonOk(body.data.noMaterialReason)) {
       return field('noMaterialReason', 'Material use or a no-material reason is required');
+    }
+    // A3 / A7: use against the linked recommendation needs a reason, never a block (AN-75).
+    const agronomy = agronomyOf(found, materials);
+    if (agronomy && !reasonOk(body.data.agronomyReason)) {
+      return field(
+        'agronomyReason',
+        'Material use differs from the recommendation: a reason is required',
+      );
     }
     const figures = materialFigures(found, { ...body.data, materials });
     if (figures.invalid) {
@@ -1079,6 +1091,7 @@ export const fieldWorkHandlers = [
         resolved: null,
       },
       reEntry: reEntry && { kind: reEntry.kind, reason: body.data.reEntryReason?.trim() ?? '' },
+      agronomy: agronomy && { ...agronomy, reason: body.data.agronomyReason?.trim() ?? '' },
       attendeeIds: body.data.attendeeIds,
       wageStatus,
       isCapex: !operator && hasWage ? (body.data.isCapex ?? false) : false,

@@ -243,6 +243,7 @@ function entry(seed: EntrySeed): WorkEntry {
     doseDeviation: null,
     phi: seed.phi ?? null,
     reEntry: null,
+    agronomy: null,
     attendeeIds: done ? (seed.staffIds ?? []) : [],
     wageStatus: done && crew.length ? (seed.wageStatus ?? 'PAYABLE') : null,
     isCapex: false,
@@ -569,6 +570,18 @@ export function seedWorkEntries(): WorkEntry[] {
           quantityMilli: 500,
         },
       ],
+    }),
+    // Agronomy (FIELD_WORK_SPEC 12.6, AN-75): the spray planned from recommendation AQ-001 (Topaz, agronomy.ts).
+    entry({
+      id: 'we-26',
+      planId: 'wp-26',
+      docNo: 'Sİ-031',
+      date: '2026-10-26',
+      parcelId: 'f1k2',
+      task: 'spray',
+      crew: [['aletli', 2]],
+      planText: 'Aqronom tövsiyəsi AQ-001: Topaz',
+      status: 'PENDING',
     }),
     entry({
       id: 'we-8',

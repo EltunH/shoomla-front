@@ -50,6 +50,7 @@ import type {
 } from '../types';
 import { needsWaterFact } from '../water';
 import { CompleteMachineBlock } from './CompleteMachineBlock';
+import { CompleteAgronomyGate } from './CompleteAgronomyGate';
 import { CompleteSprayGate } from './CompleteSprayGate';
 import { CompleteSeasonGates } from './CompleteSeasonGates';
 import { CompleteWaterBlock } from './CompleteWaterBlock';
@@ -88,6 +89,7 @@ const SERVER_FIELDS: Record<string, { name: Path<CompleteFormValues>; message: P
   harvestDoneReason: { name: 'harvestDoneReason', message: 'fieldWork.season.doneReasonMissing' },
   phiReason: { name: 'phiReason', message: 'fieldWork.phi.reasonMissing' },
   reEntryReason: { name: 'reEntryReason', message: 'fieldWork.reEntry.reasonMissing' },
+  agronomyReason: { name: 'agronomyReason', message: 'fieldWork.agronomy.reasonMissing' },
   wage: { name: 'assignedById', message: 'validation.required' },
   piece: { name: 'pieceRows', message: 'fieldWork.piece.rowsInvalid' },
   // 422 3.12.5-hours (over 24 h, S12:264); fuel: no machine or a future plan day (S12:310-315).
@@ -160,6 +162,7 @@ export function CompleteDialog({
       harvestDoneReason: '',
       phiReason: '',
       reEntryReason: '',
+      agronomyReason: '',
       attendeeIds: entry.staffIds,
       wageStatus: 'PAID',
       isCapex: false,
@@ -343,6 +346,15 @@ export function CompleteDialog({
   const [isReEntryGated, setReEntryGated] = useState(false);
   const reEntry = shown?.reEntry ?? null;
   const needsReEntryReason = reEntry !== null || isReEntryGated;
+  // Recommendation diff (AN-75) follows the material lines. A 422 holds for the lines it was given for; once they
+  // change, only the preview decides. The box may show the last answer while typing, but submit asks the reason only
+  // on a current answer (the backend repeats the check).
+  const materialsKey = JSON.stringify(validMaterials);
+  const [agronomyGatedFor, setAgronomyGatedFor] = useState<string | null>(null);
+  const agronomy = shown?.agronomy ?? null;
+  const isAgronomyGated = agronomyGatedFor === materialsKey;
+  const showsAgronomy = agronomy !== null || isAgronomyGated;
+  const needsAgronomyReason = (isCurrent && agronomy !== null) || isAgronomyGated;
   const sprayWhere = (wait: { materialName: string; sprayedOn: string; safeFrom: string }) => ({
     name: wait.materialName,
     sprayed: formatDate(wait.sprayedOn),
@@ -545,6 +557,7 @@ export function CompleteDialog({
       phiReason: isHarvest,
       // A 422 opens the box in the same update that sets the error, so the field is always there.
       reEntryReason: true,
+      agronomyReason: needsMaterial,
       assignedById: hasWage && canSetWage,
       pieceRows: isPiece,
       machineHours: hasMachine,
@@ -610,6 +623,9 @@ export function CompleteDialog({
     if (needsReEntryReason && values.reEntryReason.trim().length < 3) {
       issues.push(['reEntryReason', t('fieldWork.reEntry.reasonMissing')]);
     }
+    if (needsAgronomyReason && values.agronomyReason.trim().length < 3) {
+      issues.push(['agronomyReason', t('fieldWork.agronomy.reasonMissing')]);
+    }
     if (
       isPiece &&
       isEach &&
@@ -662,6 +678,9 @@ export function CompleteDialog({
       ...(needsDoneReason ? { harvestDoneReason: values.harvestDoneReason.trim() } : {}),
       ...(needsPhiReason ? { phiReason: values.phiReason.trim() } : {}),
       ...(needsReEntryReason ? { reEntryReason: values.reEntryReason.trim() } : {}),
+      ...(showsAgronomy && values.agronomyReason.trim()
+        ? { agronomyReason: values.agronomyReason.trim() }
+        : {}),
       ...(needsLateReason ? { lateReason: values.note.trim() } : {}),
       ...(hasWage && canSetWage
         ? {
@@ -730,6 +749,7 @@ export function CompleteDialog({
             if (target?.name === 'harvestDoneReason') setDoneGated(true);
             if (target?.name === 'phiReason') setPhiGated(true);
             if (target?.name === 'reEntryReason') setReEntryGated(true);
+            if (target?.name === 'agronomyReason') setAgronomyGatedFor(materialsKey);
             // Only a field on screen can carry the message; otherwise it goes to a toast.
             if (target && isShown(target.name)) {
               form.setError(target.name, { message: t(target.message) });
@@ -1239,6 +1259,10 @@ export function CompleteDialog({
               {t('fieldWork.dose.note')}
             </p>
           </div>
+        )}
+
+        {showsAgronomy && (
+          <CompleteAgronomyGate register={form.register} errors={errors} agronomy={agronomy} />
         )}
 
         {isPiece && (

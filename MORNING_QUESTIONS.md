@@ -398,3 +398,11 @@ Ids are stable; code comments cite Q1 and Q3.
 - Default chosen: as the prototype; undo also writes an audit line.
 - Alternative: Sahib and Menecer.
 - Source: `docs/design/FIELD_WORK_SPEC.md` 12.8.
+
+### Q38 - Field work 15f: a spray with no material on a recommendation-linked line - two reasons? - OPEN (default applied)
+
+- Why it matters: the prototype asks the no-material reason and, because the recommended preparation was not used, the
+  recommendation-diff reason too (P:14756, P:14913-14916) - two reasons for one fact.
+- Default chosen: as the prototype, both reasons.
+- Alternative: the no-material reason also covers the recommendation diff.
+- Source: `docs/design/FIELD_WORK_SPEC.md` 12.2 item 4; code review 2026-10-29.

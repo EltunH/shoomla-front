@@ -49,7 +49,7 @@ test('status filter goes to the backend', async () => {
   expect(screen.getByText('Sİ-006')).toBeInTheDocument();
   // N of the farm's M lines (P:10861): M is the backend total.
   expect(
-    screen.getByText(t('fieldWork.journal.counter', { shown: 1, total: 24 })),
+    screen.getByText(t('fieldWork.journal.counter', { shown: 1, total: 25 })),
   ).toBeInTheDocument();
 });
 
@@ -1271,4 +1271,97 @@ test('the plan drawer warns about re-entry from the plan preview and still saves
       screen.queryByRole('dialog', { name: t('fieldWork.plan.title') }),
     ).not.toBeInTheDocument(),
   );
+});
+
+// ---- 15f-4 agronomy recommendation diff (AN-75) ----
+
+test('a spray that differs from its recommendation asks a reason; matching it asks none', async () => {
+  const { user } = await openJournal('sahib@shoomla.az');
+  await user.click(
+    within(rowOf('Sİ-031')).getByRole('button', { name: t('fieldWork.journal.complete') }),
+  );
+  const dialog = await screen.findByRole('dialog', { name: t('fieldWork.complete.title') });
+  const batches = () =>
+    within(dialog).getAllByRole('combobox', { name: t('fieldWork.complete.materialPick') });
+  await waitFor(() => expect(batches()).toHaveLength(1));
+  await user.type(within(dialog).getByLabelText(t('fieldWork.complete.actual')), '44');
+
+  // Bordo instead of the recommended Topaz: both halves of the diff come from the backend.
+  await user.selectOptions(batches()[0]!, 'bt-2');
+  await user.type(within(dialog).getAllByLabelText(t('fieldWork.complete.quantity'))[0]!, '1');
+  const diff = t('fieldWork.agronomy.diff', {
+    no: 'AQ-001',
+    parts: [
+      t('fieldWork.agronomy.missing', { names: 'Topaz 100 EC' }),
+      t('fieldWork.agronomy.extra', { names: 'Bordo qarışığı' }),
+    ].join(' · '),
+  });
+  expect(await within(dialog).findByText(diff)).toBeInTheDocument();
+  await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
+  expect(
+    await within(dialog).findByText(t('fieldWork.agronomy.reasonMissing')),
+  ).toBeInTheDocument();
+
+  // Topaz matches the recommendation: the box goes away.
+  await user.selectOptions(batches()[0]!, 'bt-3');
+  await waitFor(() => expect(within(dialog).queryByText(diff)).not.toBeInTheDocument());
+  expect(within(dialog).queryByLabelText(t('fieldWork.agronomy.reason'))).not.toBeInTheDocument();
+});
+
+test('the agronomy reason is stored and shown in the detail', async () => {
+  const { user } = await openJournal('sahib@shoomla.az');
+  await user.click(
+    within(rowOf('Sİ-031')).getByRole('button', { name: t('fieldWork.journal.complete') }),
+  );
+  const dialog = await screen.findByRole('dialog', { name: t('fieldWork.complete.title') });
+  await user.type(within(dialog).getByLabelText(t('fieldWork.complete.actual')), '44');
+  // Nothing spent: the recommended Topaz is missing.
+  await user.click(within(dialog).getByLabelText(t('fieldWork.complete.noMaterial')));
+  await user.type(
+    within(dialog).getByLabelText(t('fieldWork.complete.noMaterialPlaceholder')),
+    'Yağış başladı',
+  );
+  await user.type(
+    await within(dialog).findByLabelText(t('fieldWork.agronomy.reason')),
+    'Hava imkan vermədi',
+  );
+  await pickWagePersons(user, dialog);
+  await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
+  await waitFor(() =>
+    expect(within(rowOf('Sİ-031')).getByText(t('fieldWork.status.COMPLETED'))).toBeInTheDocument(),
+  );
+  await user.click(
+    within(rowOf('Sİ-031')).getByRole('button', {
+      name: t('fieldWork.journal.viewEntry', { docNo: 'Sİ-031' }),
+    }),
+  );
+  const detail = await screen.findByRole('dialog', { name: /Sİ-031/ });
+  expect(
+    within(detail).getByText(
+      t('fieldWork.agronomy.detail', { no: 'AQ-001', reason: 'Hava imkan vermədi' }),
+    ),
+  ).toBeInTheDocument();
+});
+
+test('a 422 on the agronomy reason before the preview answered opens the box', async () => {
+  server.use(
+    http.post(`${env.apiBaseUrl}/v1/work-entries/:id/complete-preview`, () =>
+      HttpResponse.json({ error: { code: 'INTERNAL', message: 'down' } }, { status: 500 }),
+    ),
+  );
+  const { user } = await openJournal('sahib@shoomla.az');
+  await user.click(
+    within(rowOf('Sİ-031')).getByRole('button', { name: t('fieldWork.journal.complete') }),
+  );
+  const dialog = await screen.findByRole('dialog', { name: t('fieldWork.complete.title') });
+  await user.type(within(dialog).getByLabelText(t('fieldWork.complete.actual')), '44');
+  await user.click(within(dialog).getByLabelText(t('fieldWork.complete.noMaterial')));
+  await user.type(
+    within(dialog).getByLabelText(t('fieldWork.complete.noMaterialPlaceholder')),
+    'Yağış başladı',
+  );
+  await pickWagePersons(user, dialog);
+  await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
+  expect(await within(dialog).findByText(t('fieldWork.agronomy.diffServer'))).toBeInTheDocument();
+  expect(within(dialog).getByText(t('fieldWork.agronomy.reasonMissing'))).toBeInTheDocument();
 });

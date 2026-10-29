@@ -115,6 +115,8 @@ export type CompleteRequest = {
   phiReason?: string;
   /** Work before a spray's re-entry / wash time ended (AN-74): reason ≥ 3. */
   reEntryReason?: string;
+  /** Material use differs from the linked recommendation (AN-75): reason ≥ 3. */
+  agronomyReason?: string;
   /** The work date falls into a closed season (R-07f): reason ≥ 3, the note text (Q35). */
   lateReason?: string;
   attendeeIds: string[];

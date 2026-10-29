@@ -213,7 +213,7 @@ sub-phase, each with green `npm run verify`, `/code-review` high on multi-file c
   - 15f-2 (done 2026-10-29): PHI gate + `phiReason`, block mode (preview `mode` + 423 `R-30`), journal chip / filter,
     detail Sahib resolve / undo (AN-72, AN-73).
   - 15f-3 (done 2026-10-29): re-entry / wash gate with its own flag + detail line, plan drawer banner (AN-74).
-  - 15f-4: agronomy «differs from the recommendation» gate (AN-75).
+  - 15f-4 (done 2026-10-29): agronomy «differs from the recommendation» gate + detail line (AN-75); Q38.
 - 15g: docs (API_NEEDS, VISUAL_DIFF, wiki), final review.
 
 ## Phase W - Frontend wiki as the single entry point (owner 2026-10-28)

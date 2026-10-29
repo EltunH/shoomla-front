@@ -190,7 +190,14 @@ safeFrom}`, reason `reEntryReason` ≥ 3, entry `reEntry{kind, reason}` shown in
        = repo convention; «maşınla işləri» is the prototype's wording; the WASH filter in the plan handler narrows the
        type). Verify: 110 tests, i18n 1011, build; e2e 20 (one registry e2e timed out once under the full parallel
        run, 6/6 green on its own). Measured the banner at 1280.
-     - NEXT: 15f-4 agronomy «differs from the recommendation» gate (AN-75), then 15g docs.
+     - 15f-4 done 2026-10-29: agronomy (A3 / A7, AN-75). Preview `agronomy{kind DIFF / NO_RECOMMENDATION,
+recommendationNo, missing[], extra[]}` -> `CompleteAgronomyGate` after the dose check (reason inside the box,
+       `agronomyReason` ≥ 3); a 422 holds for the material lines it was given for; submit asks only on a current answer.
+       Entry `agronomy{…, reason}` as a detail line. Mock `src/mocks/agronomy.ts` (AQ-001 Topaz -> Sİ-031 f1k2 26.10,
+       no gate for observations); journal total 25. `/code-review` high: 8 findings, 6 fixed, 2 kept (separate gate
+       component - the prototype puts the input inside this box and under the PHI one; the double reason on a
+       no-material spray is the prototype's, asked as Q38). Verify: 113 tests, i18n 1021, build; e2e 20; measured at 1280. Known pre-existing console warning: `Field` passes `controlSize` to the native fact input.
+     - NEXT: 15g docs (API_NEEDS / VISUAL_DIFF check, wiki), final review of phase 15.
      - Earlier pointer: 15f PHI / harvest window / agronomy / late-season gates. The sticky actions column over the fact column at
        1280 is the prototype's own layout (table `min-width:1200px`, actions `sticky right:0`, P:1325-1385) - parity, no fix.
    - Earlier NEXT (now phase 15): field work iteration 2 (FIELD_WORK_SPEC 8.2) - attendance tab and material lines first, or the next module

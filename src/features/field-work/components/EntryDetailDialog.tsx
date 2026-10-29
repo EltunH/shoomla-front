@@ -1,4 +1,4 @@
-import { Check, Droplets, ShieldAlert, Split, Tractor, TrendingDown } from 'lucide-react';
+import { Check, Droplets, Leaf, ShieldAlert, Split, Tractor, TrendingDown } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatDate, formatKg, formatMoney } from '@/shared/lib/format';
@@ -203,6 +203,18 @@ export function EntryDetailDialog({
             kind: t(`fieldWork.reEntry.detailKind.${entry.reEntry.kind}`),
             reason: entry.reEntry.reason,
           })}
+        </p>
+      )}
+      {/* Recommendation diff stored at completion (AN-75); the recommendation card shows it too (agronomy module). */}
+      {entry.agronomy && (
+        <p className="mt-3 flex items-start gap-2 rounded-[10px] border border-warning-border bg-warning-tint px-3 py-[10px] text-compact leading-normal text-warning-strong">
+          <Leaf aria-hidden className="mt-0.5 size-[15px] shrink-0 text-warning" />
+          {entry.agronomy.kind === 'DIFF' && entry.agronomy.recommendationNo
+            ? t('fieldWork.agronomy.detail', {
+                no: entry.agronomy.recommendationNo,
+                reason: entry.agronomy.reason,
+              })
+            : t('fieldWork.agronomy.detailNoRecommendation', { reason: entry.agronomy.reason })}
         </p>
       )}
       <EntryWaterBlock entry={entry} lookups={lookups} canWrite={canWriteWater} />

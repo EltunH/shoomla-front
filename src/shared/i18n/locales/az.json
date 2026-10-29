@@ -923,6 +923,18 @@
       "lateServer": "Bu işin tarixi ({{date}}) bağlı sezona düşür — yığım/sərf arxivin mayasını dəyişəcək. Qeyd sahəsində səbəb yazın (məcburi).",
       "lateReasonMissing": "İş tamamlanmadı — tarix bağlı sezona düşür, Qeyd sahəsində səbəb yazın."
     },
+    "agronomy": {
+      "diff": "Tövsiyə {{no}} ilə fərq: {{parts}}. Səbəb yazın — qeydə mane olmur, tövsiyə kartında görünür.",
+      "missing": "tövsiyədə var, sərfdə yoxdur — {{names}}",
+      "extra": "tövsiyədə olmayan preparat — {{names}}",
+      "diffServer": "Sərf aqronom tövsiyəsindən fərqlənir. Səbəb yazın — qeydə mane olmur, tövsiyə kartında görünür.",
+      "reason": "Tövsiyədən fərq səbəbi",
+      "reasonPlaceholder": "Səbəb * (ən azı 3 hərf)",
+      "reasonMissing": "İş tamamlanmadı — tövsiyə fərqi üçün səbəb yazın.",
+      "detail": "Tövsiyə {{no}} ilə fərq — səbəb: {{reason}}",
+      "noRecommendation": "Bu dərmanlama aqronom tövsiyəsi olmadan aparılır. Səbəb yazın (məs. təcili sirayət, aqronom şifahi dedi) — qeydə mane olmur.",
+      "detailNoRecommendation": "Aqronom tövsiyəsi olmadan dərmanlama — səbəb: {{reason}}"
+    },
     "reEntry": {
       "warn": "SAHƏYƏ ÇIXIŞ XƏBƏRDARLIĞI: «{{name}}» {{sprayed}}-də bu kvartala vurulub, {{mode}} işləri üçün çıxış müddəti {{days}} gündür — iş {{safe}}-dən təhlükəsizdir. Səbəb yazın (məs. qoruyucu geyimlə) — qeydə mane olmur.",
       "wash": "SUVARMA XƏBƏRDARLIĞI: «{{name}}» {{sprayed}}-də vurulub, yarpağa hopma {{hours}} saatdır — yağış tipli suvarma dərmanı yuya bilər ({{safe}}-dən təhlükəsiz). Səbəb yazın — qeydə mane olmur.",

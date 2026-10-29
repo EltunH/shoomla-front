@@ -172,3 +172,15 @@ Measured 2026-10-29: plan drawer banner 11.5px lh 1.5, padding 9px 11px, radius 
 | Re-entry has its own reason, flag and detail line; no «PHI» chip, filter or «Partiya həll edildi» on these lines | the prototype stores it as PHI (P:14856, P:15060) - Q33                                 |
 | The plan banner lists completed sprays only                                                                      | planned sprays come from linked recommendations, which need the agronomy module (AN-75) |
 | Fertigation lines get no wash warning                                                                            | they apply a preparation themselves (spray / fertiliser exclusion, P:14842)             |
+
+## Field work 15f-4 (agronomy)
+
+Measured 2026-10-29 on Sİ-031: box padding 10px 12px, radius 10, amber; text 12px/600 lh 1.5 with a 14px `leaf`, gap
+7; reason input inside the box, 44px, padding 0 10px, radius 8, 13px, 8px below the text - as P:4771-4775. Placed after
+the dose check, before piece pay.
+
+| Difference                                                                                      | Why                                                                                           |
+| ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Only the «differs from the recommendation» case asks; a spray without a recommendation does not | nothing can link a recommendation without the agronomy module, so every spray would ask (Q34) |
+| The recommendation's dose does not replace the label norm in the dose check                     | needs recommendations as data (AN-75)                                                         |
+| The stored reason shows as a line in the work detail                                            | the prototype shows it on the recommendation card (P:11687), which is the agronomy module     |
