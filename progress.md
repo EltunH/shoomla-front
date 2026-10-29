@@ -197,7 +197,13 @@ recommendationNo, missing[], extra[]}` -> `CompleteAgronomyGate` after the dose 
        no gate for observations); journal total 25. `/code-review` high: 8 findings, 6 fixed, 2 kept (separate gate
        component - the prototype puts the input inside this box and under the PHI one; the double reason on a
        no-material spray is the prototype's, asked as Q38). Verify: 113 tests, i18n 1021, build; e2e 20; measured at 1280. Known pre-existing console warning: `Field` passes `controlSize` to the native fact input.
-     - NEXT: 15g docs (API_NEEDS / VISUAL_DIFF check, wiki), final review of phase 15.
+     - 15g done 2026-10-29 (5518e51): spec 8.2 status, VISUAL_DIFF stale rows; cross-cut review of 5ce6ac7^..28865ee:
+       6 findings, 4 fixed (dose / norm 422 gates keyed to their input; 422 harvestDoneReason refetches the preview
+       and holds until a later answer; piece wage persons asked until the preview is current; detail piece pay label
+       and no split note), 1 fixed differently (piece switch clears a bad hidden day rate - a plan-level Zod refine
+       would not run while other fields fail), 1 kept (OVER_SOLUTION water text during a placeholder answer: one
+       fetch long, no honest substitute text). Verify: 113 tests, i18n 1021, build.
+     - NEXT: phase 15 complete. Owner picks the next module (wiki «Product Map»).
      - Earlier pointer: 15f PHI / harvest window / agronomy / late-season gates. The sticky actions column over the fact column at
        1280 is the prototype's own layout (table `min-width:1200px`, actions `sticky right:0`, P:1325-1385) - parity, no fix.
    - Earlier NEXT (now phase 15): field work iteration 2 (FIELD_WORK_SPEC 8.2) - attendance tab and material lines first, or the next module
