@@ -14,6 +14,21 @@ Finance (maya from FIFO values). Status row in [[Module Status]].
 - **16a done (repo fa7e866)**: spec `docs/design/MATERIALS_SPEC.md` (sections 0-11), API needs AN-78..AN-91 (see
   [[API Needs]]), owner questions Q39-Q49 with defaults proposed, not yet applied (see [[Open Questions]]).
 
+- Owner answers 2026-10-29: Q39-Q46, Q49 as recommended (Operator view only; one row per batch; no «Yararsız» in
+  the purchase drawer; «Sahədə işlək» card «tezliklə»; stocktake reason on a typed difference; price required for
+  cash; purchases listed and voided in Finance; spent unpriced batches in the bulk price list; tara in iteration 3).
+  Q47: «Bütün bağlar» shows the org total, view only; writes need one farm (prototype P:9374) - AN-92. Q48 withdrawn:
+  the prototype settles it (category chosen in Registry -> Materials «Kateqoriya», Task 15b, P:7953); backend gap
+  AN-79.
+- **16b done (repo 09201c5)**: `src/features/materials` (schemas with nullish money keys, api + hooks, permissions),
+  `src/pages/MaterialsPage.tsx`, mocks `src/mocks/materials.ts` (MA-001..MA-009, MA-006 void, disposals, kassa
+  balances, system materials) and `src/mocks/handlers/materials.ts` (stock, summary, batches - moved from the field
+  work handler -, disposals, purchases + preview, idempotent on `clientUuid`). Header «İxrac» / «Alış» and segment
+  «Tara» shown «tezliklə»; read-only banner for Operator. A purchase also refreshes the field-work batch picker
+  (`fieldWorkKeys.stock`). New shared helpers: `apiAllPages`, `signalOption` (`shared/api`), mock `seesMoney`
+  (`mocks/session.ts`). Field work may spend INVENTORY batches (posts, wire) like the prototype, which excludes only
+  saplings (P:14719).
+
 ## Backend state (spec framing)
 
 The `materials` branch (M-1..M-16, M-5b) is on `main` since 2026-09-25: catalogue, purchase `MA-` (cash / bank /
@@ -40,4 +55,5 @@ Purchase / stock / disposal response field names (no `openapi.json`); R-53 cash 
 
 ## Next
 
-16b: feature skeleton and MSW mocks. Source: repo `task_plan.md` phase 16, `docs/design/MATERIALS_SPEC.md` 8.
+16c: stock views (category cards, value strip, state cards, unpriced banner, search, Anbarda / Yararsız groups)
+and the «Bütün bağlar» org total mock (AN-92); measure against the prototype at 1280 / 390. Source: repo `task_plan.md` phase 16, `docs/design/MATERIALS_SPEC.md` 8.

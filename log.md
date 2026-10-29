@@ -198,3 +198,12 @@ Back to [[index]].
   16b-16i plus iteration 3; AN-78..AN-91; Q39-Q49 with defaults proposed. FIELD_WORK_SPEC framing: R-52 and W5 now on
   `main`. Repo fa7e866. Next: 16b. Pages: [[Materials and Stock]], [[API Needs]], [[Open Questions]],
   [[Module Status]], [[Product Map]], [[index]].
+
+## [2026-10-29] build | Materials 16b - skeleton, mocks, owner answers
+- Owner answered Q39-Q49 as plain choices: all recommended except Q47 («Bütün bağlar» = org total, view only, AN-92);
+  Q48 withdrawn (the prototype already says the category comes from the catalogue; owner: «Bütün proyekti
+  oxumamısan?») - lesson: check sources before asking.
+- 16b: materials feature skeleton, mocks (batches handler moved from field work), header and segment «tezliklə».
+  Review high: 8 findings, 7 fixed, 1 kept (INVENTORY spend in field work = prototype P:14719). Verify: 121 tests,
+  i18n 1028 keys, build. Repo 09201c5. Next: 16c. Pages: [[Materials and Stock]], [[API Needs]],
+  [[Open Questions]], [[Module Status]], [[index]].

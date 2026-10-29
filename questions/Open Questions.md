@@ -98,47 +98,47 @@ Back to [[index]].
 - Source: repo `MORNING_QUESTIONS.md` Q38.
 
 ### Q39 - Materials: Operator on Materiallar & Anbar: view or full?
-- Default proposed (not yet applied): **view** - page readable, no «Alış», «Sayım», «Transfer», «Toplu qiymət», money hidden (backend READ_ONLY; prototype hides the same buttons)
+- Owner answer 2026-10-29: as proposed - **view** - page readable, no «Alış», «Sayım», «Transfer», «Toplu qiymət», money hidden (backend READ_ONLY; prototype hides the same buttons)
 - Source: repo `MORNING_QUESTIONS.md` Q39, `docs/design/MATERIALS_SPEC.md` 11.
 
 ### Q40 - Materials: Batches with the same location and price: one row or many?
-- Default proposed (not yet applied): **one row per batch** («MA-№ · tarix», price, qty) as the backend returns
+- Owner answer 2026-10-29: as proposed - **one row per batch** («MA-№ · tarix», price, qty) as the backend returns
 - Source: repo `MORNING_QUESTIONS.md` Q40, `docs/design/MATERIALS_SPEC.md` 11.
 
 ### Q41 - Materials: «Vəziyyət: Yararsız (silinmə qeydi)» in the purchase drawer?
-- Default proposed (not yet applied): **drop it** - every purchase goes to «Anbarda»; unusable stock is written as a disposal (Ziyan)
+- Owner answer 2026-10-29: as proposed - **drop it** - every purchase goes to «Anbarda»; unusable stock is written as a disposal (Ziyan)
 - Source: repo `MORNING_QUESTIONS.md` Q41, `docs/design/MATERIALS_SPEC.md` 11.
 
 ### Q42 - Materials: «Sahədə işlək» before the backend has `IN_FIELD`?
-- Default proposed (not yet applied): **card shown with «tezliklə» in iteration 1, built in iteration 3 against AN-87 mocks**
+- Owner answer 2026-10-29: as proposed - **card shown with «tezliklə» in iteration 1, built in iteration 3 against AN-87 mocks**
 - Source: repo `MORNING_QUESTIONS.md` Q42, `docs/design/MATERIALS_SPEC.md` 11.
 
 ### Q43 - Materials: Show the reason field by comparing typed count with the shown system value?
-- Default proposed (not yet applied): **yes** - an equality check, not arithmetic; the difference text and value come from the preview (AN-85)
+- Owner answer 2026-10-29: as proposed - **yes** - an equality check, not arithmetic; the difference text and value come from the preview (AN-85)
 - Source: repo `MORNING_QUESTIONS.md` Q43, `docs/design/MATERIALS_SPEC.md` 11.
 
 ### Q44 - Materials: «Nağd» purchase with an empty price?
-- Default proposed (not yet applied): **not allowed** - price required unless «Köhnə qeyd» (backend 422)
+- Owner answer 2026-10-29: as proposed - **not allowed** - price required unless «Köhnə qeyd» (backend 422)
 - Source: repo `MORNING_QUESTIONS.md` Q44, `docs/design/MATERIALS_SPEC.md` 11.
 
 ### Q45 - Materials: Where are purchases listed and voided?
-- Default proposed (not yet applied): **in the finance Məsrəf / Sərmayə lists when the finance module is built** (prototype)
+- Owner answer 2026-10-29: as proposed - **in the finance Məsrəf / Sərmayə lists when the finance module is built** (prototype)
 - Source: repo `MORNING_QUESTIONS.md` Q45, `docs/design/MATERIALS_SPEC.md` 11.
 
 ### Q46 - Materials: Bulk price list: include fully spent unpriced batches?
-- Default proposed (not yet applied): **yes** - they make maya incomplete; show qty 0 with «tam sərf olunub» **(inferred text)**
+- Owner answer 2026-10-29: as proposed - **yes** - they make maya incomplete; show qty 0 with «tam sərf olunub» **(inferred text)**
 - Source: repo `MORNING_QUESTIONS.md` Q46, `docs/design/MATERIALS_SPEC.md` 11.
 
 ### Q47 - Materials: «Bütün bağlar» mode on this page?
-- Default proposed (not yet applied): **ask for one farm** - notice «Anbar bağ-bağdır — bağ seçin» **(inferred text)**, since the backend has no multi-farm total
+- Owner answer 2026-10-29: «Bütün bağlar» shows the org total, view only; writes need one farm (P:9374); AN-92.
 - Source: repo `MORNING_QUESTIONS.md` Q47, `docs/design/MATERIALS_SPEC.md` 11.
 
 ### Q48 - Materials: Store category source?
-- Default proposed (not yet applied): **map from the catalogue: sapling → Ting, preparation → Gübrə-dərman, else İnventar** until AN-79
+- Withdrawn 2026-10-29: the prototype settles it (category chosen in Registry -> Materials, Task 15b, P:7953); backend gap AN-79.
 - Source: repo `MORNING_QUESTIONS.md` Q48, `docs/design/MATERIALS_SPEC.md` 11.
 
 ### Q49 - Materials: Tara (N1) timing?
-- Default proposed (not yet applied): **iteration 3 against mocks, segment «Tara» shown «tezliklə» until then**
+- Owner answer 2026-10-29: as proposed - **iteration 3 against mocks, segment «Tara» shown «tezliklə» until then**
 - Source: repo `MORNING_QUESTIONS.md` Q49, `docs/design/MATERIALS_SPEC.md` 11.
 
 ## Answered
