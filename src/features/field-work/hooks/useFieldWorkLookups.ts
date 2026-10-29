@@ -35,10 +35,18 @@ export function useFieldWorkLookups(farmId: string) {
   };
   const taskType = (id: string) => taskTypes.data?.find((item) => item.id === id);
   const employeeList = (employees.data ?? []).filter((item) => item.active);
-  /** «Məsul şəxs», «Tapşırıq verən», «Ödəyən»: the signed-in user first, then the farm's staff (P:13813). */
+  /**
+   * «Məsul şəxs», «Tapşırıq verən», «Ödəyən»: the signed-in user first, then the farm's staff (P:13813). `canPayOut`:
+   * may pay out of the kassa (R-53, AN-91); the signed-in user always stays a payer like the prototype (P:15231).
+   */
   const people = [
-    { id: me.id, name: me.name, isMe: true },
-    ...employeeList.map((item) => ({ id: item.id, name: item.name, isMe: false })),
+    { id: me.id, name: me.name, isMe: true, canPayOut: true },
+    ...employeeList.map((item) => ({
+      id: item.id,
+      name: item.name,
+      isMe: false,
+      canPayOut: item.canPayOut !== false,
+    })),
   ];
   const personName = (id: string | null) =>
     id ? (people.find((person) => person.id === id)?.name ?? '—') : '—';

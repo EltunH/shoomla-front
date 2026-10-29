@@ -942,10 +942,19 @@ async function pickWagePersons(
     within(dialog).getByLabelText(t('fieldWork.complete.assignedBy'), { exact: false }),
     'Elşən Quliyev',
   );
-  await pick(
-    user,
-    within(dialog).getByLabelText(t('fieldWork.complete.paidBy'), { exact: false }),
-    t('fieldWork.me', { name: 'Elçin Şəfa' }),
+  const payer = within(dialog).getByLabelText(t('fieldWork.complete.paidBy'), { exact: false });
+  await user.click(payer);
+  // The wage payer pays cash: people without the cash permission (the mock's f1 drivers, AN-91) are not offered.
+  expect(
+    await within(payer.parentElement!).findByRole('option', { name: 'Rauf Hüseynov' }),
+  ).toBeVisible();
+  expect(
+    within(payer.parentElement!).queryByRole('option', { name: 'Kamran Əliyev' }),
+  ).not.toBeInTheDocument();
+  await user.click(
+    within(payer.parentElement!).getByRole('option', {
+      name: t('fieldWork.me', { name: 'Elçin Şəfa' }),
+    }),
   );
 }
 
