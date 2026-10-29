@@ -1280,7 +1280,7 @@
       "subtitle": "Əvvəlcə anbara daxil olur, sonra istifadəyə çıxır",
       "material": "Material",
       "materialHint": "Reyestrdən",
-      "materialPlaceholder": "material seçin…",
+      "materialPlaceholder": "material axtar… (yenisi üçün altdakı tam forma)",
       "quantity": "Miqdar",
       "price": "Alış qiyməti (₼)",
       "kind": "Tip",
@@ -1297,13 +1297,13 @@
       },
       "assignedBy": "Tapşırıq verən",
       "paidBy": "Ödəyən",
-      "personPlaceholder": "işçi seçin…",
+      "personPlaceholder": "işçi axtar…",
       "personsNote": "Sistemə yazan: {{name}} (profildən — iz). Nisyədə ödəyən yoxdur — pul çıxanda ÖD qəbzində yazılır; «köhnə qeyd»də heç biri istənmir.",
       "dueDate": "Gözlənilən ödəniş tarixi",
       "dueDateHint": "Nisyə borcunun nə vaxt ödənəcəyi — vaxtı keçəndə «gecikib N gün» siqnalı (R-28).",
       "supplier": "Təchizatçı",
       "supplierHint": "nisyədə məcburi",
-      "supplierPlaceholder": "təchizatçı seçin…",
+      "supplierPlaceholder": "təchizatçı axtar və ya yeni ad yaz…",
       "date": "Tarix",
       "cost": "Xərc (miqdar × qiymət)",
       "kassa": "{{farm}} kassası · qalıq {{balance}} — qiymətli alış seçilmiş təsnifata (Sərmayə/Məsrəf) düşür; nisyə → təchizatçı verəcəyi",
@@ -1316,7 +1316,14 @@
         "futureDate": "Alış tarixi bu gündən sonra ola bilməz.",
         "inactive": "Bu qeyd artıq aktiv deyil — siyahını yeniləyib başqasını seçin.",
         "overdraft": "Kassada bu alış üçün kifayət qədər qalıq yoxdur (R-01) — Nisyə seçin və ya məbləği azaldın."
-      }
+      },
+      "noMaterial": "Uyğun material tapılmadı.",
+      "noPerson": "Tapılmadı.",
+      "noSupplier": "Uyğun tərəf tapılmadı.",
+      "addMaterial": "+ Yeni material əlavə et… (tam forma — vahid, doza, PHI)",
+      "addPerson": "+ Yeni işçi əlavə et… (tam forma)",
+      "addSupplier": "+ Yeni təchizatçı əlavə et… (tam forma)",
+      "quickSupplier": "+ «{{name}}» — yeni təchizatçı kimi əlavə et"
     }
   }
 }

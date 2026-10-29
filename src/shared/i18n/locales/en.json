@@ -1280,7 +1280,7 @@
       "subtitle": "It enters the warehouse first, then goes into use",
       "material": "Material",
       "materialHint": "from the registry",
-      "materialPlaceholder": "choose a material…",
+      "materialPlaceholder": "search a material… (full form below for a new one)",
       "quantity": "Quantity",
       "price": "Purchase price (₼)",
       "kind": "Type",
@@ -1297,13 +1297,13 @@
       },
       "assignedBy": "Assigned by",
       "paidBy": "Paid by",
-      "personPlaceholder": "choose an employee…",
+      "personPlaceholder": "search an employee…",
       "personsNote": "Recorded by: {{name}} (from the profile — audit trail). On credit nobody pays now — the payer is written on the payment receipt; an «old record» needs neither.",
       "dueDate": "Expected payment date",
       "dueDateHint": "When the credit will be paid — once it passes, an «overdue N days» signal appears (R-28).",
       "supplier": "Supplier",
       "supplierHint": "required on credit",
-      "supplierPlaceholder": "choose a supplier…",
+      "supplierPlaceholder": "search a supplier or type a new name…",
       "date": "Date",
       "cost": "Cost (quantity × price)",
       "kassa": "{{farm}} cash desk · balance {{balance}} — a priced purchase goes to the chosen class (Capital/Expense); credit → payable to the supplier",
@@ -1316,7 +1316,14 @@
         "futureDate": "The purchase date cannot be after today.",
         "inactive": "This record is no longer active — refresh the list and choose another one.",
         "overdraft": "The cash desk does not cover this purchase (R-01) — choose credit or lower the amount."
-      }
+      },
+      "noMaterial": "No matching material.",
+      "noPerson": "Not found.",
+      "noSupplier": "No matching party.",
+      "addMaterial": "+ Add a new material… (full form — unit, dose, PHI)",
+      "addPerson": "+ Add a new employee… (full form)",
+      "addSupplier": "+ Add a new supplier… (full form)",
+      "quickSupplier": "+ Add «{{name}}» as a new supplier"
     }
   }
 }

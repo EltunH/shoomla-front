@@ -18,6 +18,8 @@ type PartyFormDialogProps = {
   party: Party | null;
   canDelete: boolean;
   onDelete: (party: Party) => void;
+  /** Another module's picker takes the saved party (purchase drawer «+ Yeni təchizatçı», P:16323). */
+  onSaved?: (party: Party) => void;
 };
 
 const FORM_FIELDS = new Set<string>(Object.keys(partyFormSchema.shape));
@@ -51,6 +53,7 @@ export function PartyFormDialog({
   party,
   canDelete,
   onDelete,
+  onSaved,
 }: PartyFormDialogProps) {
   const { t } = useTranslation();
   const fieldError = useFieldError();
@@ -69,6 +72,7 @@ export function PartyFormDialog({
     toast.success(
       t(party ? 'registry.toast.updated' : 'registry.toast.created', { name: saved.name }),
     );
+    onSaved?.(saved);
     onOpenChange(false);
   };
   const handleError = (error: unknown) => {

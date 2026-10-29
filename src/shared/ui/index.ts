@@ -15,6 +15,7 @@ export { Input } from './Input';
 export { Modal } from './Modal';
 export { PageHeader } from './PageHeader';
 export { SearchInput } from './SearchInput';
+export { SearchSelect, type SearchSelectAdd, type SearchSelectOption } from './SearchSelect';
 export { Select } from './Select';
 export { ListSkeleton, Skeleton } from './Skeleton';
 export { Switch } from './Switch';

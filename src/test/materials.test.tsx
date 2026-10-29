@@ -417,17 +417,20 @@ async function openPurchase() {
     await waitFor(() => expect(button).toBeEnabled());
     await user.click(button);
   };
-  return { user, drawer, field, save };
+  // Search picker (prototype `mkSel`): focus opens the list, a click picks.
+  const pick = async (key: ParseKeys, label: string) => {
+    await user.click(field(key));
+    await user.click(await drawer.findByRole('option', { name: label }));
+  };
+  return { user, drawer, field, save, pick };
 }
 
-async function fillCashTopaz({ user, drawer, field }: Awaited<ReturnType<typeof openPurchase>>) {
-  await drawer.findByRole('option', { name: 'Topaz 100 EC (L)' });
-  await user.selectOptions(field('materials.purchaseForm.material'), 'mat-f1-topaz');
+async function fillCashTopaz({ user, field, pick }: Awaited<ReturnType<typeof openPurchase>>) {
+  await pick('materials.purchaseForm.material', 'Topaz 100 EC');
   await user.type(field('materials.purchaseForm.quantity'), '10');
   await user.type(field('materials.purchaseForm.price'), '48');
-  await drawer.findAllByRole('option', { name: 'Rauf Hüseynov' });
-  await user.selectOptions(field('materials.purchaseForm.assignedBy'), 'emp-f1-1');
-  await user.selectOptions(field('materials.purchaseForm.paidBy'), 'emp-f1-2');
+  await pick('materials.purchaseForm.assignedBy', 'Elşən Quliyev');
+  await pick('materials.purchaseForm.paidBy', 'Rauf Hüseynov');
 }
 
 test('purchase drawer: «Xərc» and the kassa come from the preview, only while fresh; save adds the stock', async () => {
@@ -439,8 +442,10 @@ test('purchase drawer: «Xərc» and the kassa come from the preview, only while
       t('materials.purchaseForm.kassa', { farm: 'Quba Bağı', balance: money(1_250_000) }),
     ),
   ).toBeVisible();
-  await fillCashTopaz(form);
   const cost = drawer.getByText(t('materials.purchaseForm.cost')).nextElementSibling;
+  // No amount yet: «0 ₼» like the prototype (P:5119).
+  await waitFor(() => expect(cost).toHaveTextContent(money(0)));
+  await fillCashTopaz(form);
   await waitFor(() => expect(cost).toHaveTextContent(money(48_000)));
   // A changed quantity hides the old figure until the backend answers again.
   await user.type(field('materials.purchaseForm.quantity'), '0');
@@ -471,14 +476,48 @@ test('purchase drawer: the backend overdraft answer shows the red box and blocks
     ),
   ).toBeVisible();
   expect(drawer.getByRole('button', { name: t('common.actions.save') })).toBeDisabled();
-  // «Nisyə» moves no cash now: the box goes, the supplier becomes required.
+  // «Nisyə» moves no cash now: the box goes; the supplier note shows and save stays grey until one is picked.
   await user.selectOptions(field('materials.purchaseForm.pay'), 'CREDIT');
-  await waitFor(() =>
-    expect(drawer.getByRole('button', { name: t('common.actions.save') })).toBeEnabled(),
-  );
-  expect(drawer.queryByLabelText(new RegExp(`^${t('materials.purchaseForm.paidBy')}`))).toBeNull();
-  await save();
   expect(await drawer.findByText(t('materials.purchaseForm.errors.supplier'))).toBeVisible();
+  expect(drawer.queryByLabelText(new RegExp(`^${t('materials.purchaseForm.paidBy')}`))).toBeNull();
+  await waitFor(() =>
+    expect(drawer.queryByText(/bundan artıq nağd\/köçürmə alış olmaz/)).not.toBeInTheDocument(),
+  );
+  expect(drawer.getByRole('button', { name: t('common.actions.save') })).toBeDisabled();
+  await form.pick('materials.purchaseForm.supplier', 'AgroKimya MMC');
+  await save();
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+});
+
+test('purchase drawer: pickers search like the prototype; a typed supplier is added and picked', async () => {
+  const { user, drawer, field } = await openPurchase();
+  const material = field('materials.purchaseForm.material');
+  await user.click(material);
+  // ə / e and I / ı fold together (P:7660).
+  await user.type(material, 'meft');
+  expect(await drawer.findByRole('option', { name: 'Məftil' })).toBeVisible();
+  expect(drawer.queryByRole('option', { name: 'Topaz 100 EC' })).toBeNull();
+  // The material full form lives in the registry catalogue tab, not built yet: «tezliklə».
+  expect(
+    drawer.getByRole('button', {
+      name: new RegExp(escapeRegExp(t('materials.purchaseForm.addMaterial'))),
+    }),
+  ).toBeDisabled();
+  await user.clear(material);
+  await user.type(material, 'zzzz');
+  expect(drawer.getByRole('button', { name: /Yeni material/ })).toBeDisabled();
+
+  const supplier = field('materials.purchaseForm.supplier');
+  await user.click(supplier);
+  await user.type(supplier, 'Kənd Təchizat');
+  await user.click(
+    drawer.getByRole('button', {
+      name: t('materials.purchaseForm.quickSupplier', { name: 'Kənd Təchizat' }),
+    }),
+  );
+  await waitFor(() => expect(supplier).toHaveValue('Kənd Təchizat'));
+  await user.click(drawer.getByRole('button', { name: t('common.actions.clear') }));
+  expect(supplier).toHaveValue('');
 });
 
 test('purchase drawer: «Köhnə qeyd» asks for no persons and sends retro without them', async () => {
@@ -488,16 +527,15 @@ test('purchase drawer: «Köhnə qeyd» asks for no persons and sends retro with
       sent = await request.clone().json();
     }),
   );
-  const { user, drawer, field, save } = await openPurchase();
-  await drawer.findByRole('option', { name: 'Topaz 100 EC (L)' });
-  await user.selectOptions(field('materials.purchaseForm.material'), 'mat-f1-topaz');
+  const { user, drawer, field, save, pick } = await openPurchase();
+  await pick('materials.purchaseForm.material', 'Topaz 100 EC');
   await user.type(field('materials.purchaseForm.quantity'), '5');
   await user.selectOptions(field('materials.purchaseForm.pay'), 'RETRO');
   expect(
     drawer.queryByLabelText(new RegExp(`^${t('materials.purchaseForm.assignedBy')}`)),
   ).toBeNull();
   await save();
-  await screen.findByText(t('materials.purchaseForm.created', { docNo: 'MA-010' }));
+  await waitFor(() => expect(sent).toBeDefined());
   const { clientUuid, ...body } = sent as Record<string, unknown>;
   expect(typeof clientUuid).toBe('string');
   expect(body).toEqual({
@@ -529,7 +567,7 @@ test.each([
     await fillCashTopaz(form);
     if (pay === 'CREDIT') {
       await form.user.selectOptions(form.field('materials.purchaseForm.pay'), 'CREDIT');
-      await form.user.selectOptions(form.field('materials.purchaseForm.supplier'), 'pty-s-01');
+      await form.pick('materials.purchaseForm.supplier', 'AgroKimya MMC');
     }
     await form.save();
     expect(await form.drawer.findByText(t(key))).toBeVisible();

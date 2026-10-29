@@ -5,12 +5,12 @@ import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { MILLI, QEPIK_PER_MANAT, toScaled, useEmployeesQuery } from '@/features/field-work';
 import { todayIso } from '@/features/plantings';
-import { useSuppliersQuery } from '@/features/registry';
+import { PartyFormDialog, useCreatePartyMutation, useSuppliersQuery } from '@/features/registry';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
-import { useFieldError, VALIDATION_KEYS } from '@/shared/i18n';
+import { useFieldError } from '@/shared/i18n';
 import { formatDate, formatMoney } from '@/shared/lib/format';
-import { Button, Callout, Drawer, Field, Input, Select, toast } from '@/shared/ui';
+import { Button, Callout, Drawer, Field, Input, SearchSelect, Select, toast } from '@/shared/ui';
 import { useCreatePurchaseMutation } from '../api/useMaterialsMutations';
 import { useCatalogQuery, usePurchasePreviewQuery } from '../api/useMaterialsQueries';
 import { isPrice, isQuantity, purchaseFormSchema } from '../schemas';
@@ -93,6 +93,8 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
   const catalog = useCatalogQuery(farmId);
   const employees = useEmployeesQuery(farmId);
   const suppliers = useSuppliersQuery(farmId);
+  const createParty = useCreatePartyMutation(farmId);
+  const [isAddingSupplier, setIsAddingSupplier] = useState(false);
   // One idempotency key per drawer: a retried POST after a lost response does not buy twice (PMt:40).
   const [clientUuid] = useState(() => crypto.randomUUID());
   // The 409 text belongs to the form it answered: any change that reaches the preview hides it.
@@ -121,6 +123,16 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
   const isCredit = values.pay === 'CREDIT';
   // An order check of two dates, not a figure: R-28 is also the backend's 422 (D-19).
   const isDuePast = isCredit && values.dueDate !== '' && values.dueDate < today;
+  // Persons, due date and the supplier note only when money moves: priced and not «Köhnə qeyd» (P:13764-13776).
+  const movesMoney = !isRetro && isPrice(values.price);
+  // Save stays grey until the form is complete, like the prototype (`matOk`, P:13777; P:16454).
+  const isComplete = purchaseFormSchema.safeParse(values).success && !isDuePast;
+  const pickValue =
+    (field: 'materialId' | 'assignedById' | 'paidById' | 'partyId') => (value: string) =>
+      form.setValue(field, value, {
+        shouldDirty: true,
+        shouldValidate: form.formState.isSubmitted,
+      });
 
   const previewJson = JSON.stringify(toPreview(farmId, values));
   const debouncedJson = useDebouncedValue(previewJson, 300);
@@ -177,18 +189,39 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
     );
   });
 
-  const personOptions = (
-    <>
-      <option value="">{t('materials.purchaseForm.personPlaceholder')}</option>
-      {(employees.data ?? [])
-        .filter((person) => person.active)
-        .map((person) => (
-          <option key={person.id} value={person.id}>
-            {person.name}
-          </option>
-        ))}
-    </>
-  );
+  const materialOptions = (catalog.data ?? []).map((item) => ({
+    value: item.id,
+    label: item.name,
+  }));
+  const personOptions = (employees.data ?? [])
+    .filter((person) => person.active)
+    .map((person) => ({ value: person.id, label: person.name }));
+  const supplierOptions = (suppliers.data ?? []).map((party) => ({
+    value: party.id,
+    label: party.name,
+  }));
+  // The worker and material full forms belong to modules not built yet: their rows show «tezliklə» (Q17).
+  const personAdd = { fullLabel: t('materials.purchaseForm.addPerson') };
+  // Prototype `_addParty` (P:15307): a typed name becomes a supplier of the farm with only its name.
+  const quickSupplier = (name: string) =>
+    createParty.mutate(
+      {
+        name,
+        legalForm: null,
+        category: null,
+        phone: null,
+        address: null,
+        taxId: null,
+        note: null,
+        clientUuid: crypto.randomUUID(),
+        farmId,
+        type: 'SUPPLIER',
+      },
+      {
+        onSuccess: (party) => pickValue('partyId')(party.id),
+        onError: (error) => toast.error(t(errorMessageKey(error))),
+      },
+    );
 
   return (
     <Drawer
@@ -209,7 +242,7 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
             size="lg"
             // The backend's overdraft answer blocks the save like the prototype (P:13764), so the save waits for a
             // fresh answer; 409 OVERDRAFT anyway.
-            disabled={create.isPending || !isFresh || overdraft !== null}
+            disabled={create.isPending || !isComplete || !isFresh || overdraft !== null}
             aria-busy={create.isPending}
           >
             {t('common.actions.save')}
@@ -233,14 +266,15 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
           error={fieldError(errors.materialId)}
         >
           {(control) => (
-            <Select {...control} {...form.register('materialId')}>
-              <option value="">{t('materials.purchaseForm.materialPlaceholder')}</option>
-              {(catalog.data ?? []).map((material) => (
-                <option key={material.id} value={material.id}>
-                  {material.name} ({material.unit})
-                </option>
-              ))}
-            </Select>
+            <SearchSelect
+              {...control}
+              options={materialOptions}
+              value={values.materialId}
+              onChange={pickValue('materialId')}
+              placeholder={t('materials.purchaseForm.materialPlaceholder')}
+              emptyText={t('materials.purchaseForm.noMaterial')}
+              add={{ fullLabel: t('materials.purchaseForm.addMaterial') }}
+            />
           )}
         </Field>
         <div className="grid grid-cols-2 gap-3">
@@ -298,8 +332,7 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
             )}
           </Field>
         </div>
-        {/* Persons only when money moves: a priced purchase that is not «Köhnə qeyd» (P:13773). */}
-        {!isRetro && isPrice(values.price) && (
+        {movesMoney && (
           <div>
             <div className="grid grid-cols-2 gap-3">
               <Field
@@ -309,9 +342,16 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
                 error={fieldError(errors.assignedById)}
               >
                 {(control) => (
-                  <Select {...control} {...form.register('assignedById')}>
-                    {personOptions}
-                  </Select>
+                  <SearchSelect
+                    {...control}
+                    options={personOptions}
+                    value={values.assignedById}
+                    onChange={pickValue('assignedById')}
+                    placeholder={t('materials.purchaseForm.personPlaceholder')}
+                    emptyText={t('materials.purchaseForm.noPerson')}
+                    add={personAdd}
+                    inputClassName="px-3 py-[10px]"
+                  />
                 )}
               </Field>
               {!isCredit && (
@@ -322,9 +362,16 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
                   error={fieldError(errors.paidById)}
                 >
                   {(control) => (
-                    <Select {...control} {...form.register('paidById')}>
-                      {personOptions}
-                    </Select>
+                    <SearchSelect
+                      {...control}
+                      options={personOptions}
+                      value={values.paidById}
+                      onChange={pickValue('paidById')}
+                      placeholder={t('materials.purchaseForm.personPlaceholder')}
+                      emptyText={t('materials.purchaseForm.noPerson')}
+                      add={personAdd}
+                      inputClassName="px-3 py-[10px]"
+                    />
                   )}
                 </Field>
               )}
@@ -334,7 +381,7 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
             </p>
           </div>
         )}
-        {isCredit && (
+        {movesMoney && isCredit && (
           <Field
             label={t('materials.purchaseForm.dueDate')}
             size="compact"
@@ -360,22 +407,36 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
             label={t('materials.purchaseForm.supplier')}
             labelHint={t('materials.purchaseForm.supplierHint')}
             size="compact"
-            // The form's «required» on credit reads like the prototype (P:5114); a server answer keeps its own text.
+            // A server answer (inactive supplier) only; the credit note below is the prototype's own (P:5114).
             error={
-              errors.partyId?.message === VALIDATION_KEYS.required
-                ? t('materials.purchaseForm.errors.supplier')
-                : errors.partyId?.message
+              errors.partyId?.message === t('materials.purchaseForm.errors.supplier')
+                ? undefined
+                : fieldError(errors.partyId)
             }
           >
             {(control) => (
-              <Select {...control} {...form.register('partyId')}>
-                <option value="">{t('materials.purchaseForm.supplierPlaceholder')}</option>
-                {(suppliers.data ?? []).map((party) => (
-                  <option key={party.id} value={party.id}>
-                    {party.name}
-                  </option>
-                ))}
-              </Select>
+              <>
+                <SearchSelect
+                  {...control}
+                  options={supplierOptions}
+                  value={values.partyId}
+                  onChange={pickValue('partyId')}
+                  placeholder={t('materials.purchaseForm.supplierPlaceholder')}
+                  emptyText={t('materials.purchaseForm.noSupplier')}
+                  add={{
+                    fullLabel: t('materials.purchaseForm.addSupplier'),
+                    onFull: () => setIsAddingSupplier(true),
+                    quickLabel: (name) => t('materials.purchaseForm.quickSupplier', { name }),
+                    onQuick: quickSupplier,
+                  }}
+                />
+                {/* Shown on every priced credit purchase, like the prototype (`matPartyNeed`, P:5114). */}
+                {movesMoney && isCredit && (
+                  <p className="mt-1 text-[11px] font-semibold text-danger">
+                    {t('materials.purchaseForm.errors.supplier')}
+                  </p>
+                )}
+              </>
             )}
           </Field>
           <Field
@@ -398,7 +459,8 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
         <div className="flex flex-wrap items-center justify-between gap-[10px] rounded-[10px] border border-border bg-canvas px-[14px] py-3">
           <span className="text-[12.5px] text-muted">{t('materials.purchaseForm.cost')}</span>
           <span className="tnum text-[16px] font-bold text-ink">
-            {figures?.amount == null ? '—' : formatMoney(figures.amount)}
+            {/* Without quantity and price the backend sends no amount; the prototype shows «0 ₼» (P:5119). */}
+            {figures ? formatMoney(figures.amount ?? 0) : '—'}
           </span>
         </div>
         {preview.data && (
@@ -425,6 +487,18 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
           </Callout>
         )}
       </form>
+      {isAddingSupplier && (
+        <PartyFormDialog
+          open
+          onOpenChange={setIsAddingSupplier}
+          type="SUPPLIER"
+          farmId={farmId}
+          party={null}
+          canDelete={false}
+          onDelete={() => undefined}
+          onSaved={(party) => pickValue('partyId')(party.id)}
+        />
+      )}
     </Drawer>
   );
 }
