@@ -11,6 +11,15 @@ export function page(items: unknown[], meta: { page: number; limit: number; tota
   return HttpResponse.json({ data: items, meta: { ...meta, totalCapped: false } });
 }
 
+/** A list answer for one page of `rows`: `?page` (from 1) and `?limit` (default 20, clamped to 1-100, S0:108). */
+export function paged(rows: unknown[], request: Request) {
+  const params = new URL(request.url).searchParams;
+  const pageNumber = Math.max(1, Number(params.get('page') ?? 1));
+  const limit = Math.min(100, Math.max(1, Number(params.get('limit') ?? 20)));
+  const start = (pageNumber - 1) * limit;
+  return page(rows.slice(start, start + limit), { page: pageNumber, limit, total: rows.length });
+}
+
 export function noContent() {
   return new HttpResponse(null, { status: 204 });
 }

@@ -1419,5 +1419,38 @@
         "noMaterial": "Qəbul edən bağın kataloqunda bu material yoxdur — əvvəl Reyestrdə əlavə edin."
       }
     }
+  },
+  "finance": {
+    "export": "İxrac",
+    "tabsLabel": "Maliyyə bölmələri",
+    "more": "Daha çox ▾",
+    "less": "Daha az ▴",
+    "tabs": {
+      "gelir": "Gəlir",
+      "xerc": "Məsrəf",
+      "odenisler": "Kassa",
+      "maya": "Maya",
+      "sermaye": "Sərmayə",
+      "ziyan": "Ziyan"
+    },
+    "subtitles": {
+      "gelir": "Yerli / İxrac satış və məhsul gəliri",
+      "xerc": "İllik təkrarlanan işlətmə xərci + maya dəyəri",
+      "odenisler": "Kassa, alacaq/verəcək, nisyə və sahibkar çıxışı",
+      "sermaye": "Bağa qoyulan birdəfəlik investisiya (capex)"
+    },
+    "create": {
+      "gelir": "Yeni gəlir",
+      "xerc": "Yeni məsrəf",
+      "sermaye": "Sərmayə əlavə et",
+      "odenisler": "Kassa əməliyyatı",
+      "ziyan": "Yeni"
+    },
+    "lock": {
+      "title": "Dövr kilidi — bağlanmış aya qeyd yazılmır",
+      "none": "Dövr kilidi",
+      "date": "Kilid: {{date}}",
+      "perFarm": "Kilid: bağ-bağ"
+    }
   }
 }

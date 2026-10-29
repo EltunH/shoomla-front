@@ -1419,5 +1419,38 @@
         "noMaterial": "The receiving orchard’s catalogue does not have this material — add it in the Registry first."
       }
     }
+  },
+  "finance": {
+    "export": "Export",
+    "tabsLabel": "Finance sections",
+    "more": "More ▾",
+    "less": "Less ▴",
+    "tabs": {
+      "gelir": "Income",
+      "xerc": "Expenses",
+      "odenisler": "Cash",
+      "maya": "Cost price",
+      "sermaye": "Capex",
+      "ziyan": "Losses"
+    },
+    "subtitles": {
+      "gelir": "Local / export sales and produce income",
+      "xerc": "Recurring yearly running costs + cost price",
+      "odenisler": "Cash, receivables/payables, credit and owner withdrawals",
+      "sermaye": "One-off investment in the orchard (capex)"
+    },
+    "create": {
+      "gelir": "New income",
+      "xerc": "New expense",
+      "sermaye": "Add capex",
+      "odenisler": "Cash operation",
+      "ziyan": "New"
+    },
+    "lock": {
+      "title": "Period lock — no records into a closed month",
+      "none": "Period lock",
+      "date": "Lock: {{date}}",
+      "perFarm": "Lock: per orchard"
+    }
   }
 }

@@ -16,6 +16,16 @@ debts `TR-`, stocktake shortages). Status row in [[Module Status]]. Back to [[in
   `P:` lines) and `FINANCE_BACKEND.md` (built state, endpoints with roles, request / response names, rules and errors,
   20 contradictions). API needs AN-93..AN-113 ([[API Needs]]); owner question Q50 ([[Open Questions]]).
 
+- **17b done (repo 8564ce8)**: `src/features/finance` (schemas with the R-24 payment state as AN-93, `financeApi.events`
+  paged with `meta` for server counts, permissions), `pages/FinancePage`, route `/finance` built. `FinanceView`: header
+  «Maliyyə» with the tab subtitle (none on Maya / Ziyan, as the prototype renders), «İxrac» and the create button
+  «tezliklə»; sticky `FinanceTabBar` («Gəlir · Məsrəf · Kassa · Maya» + «Daha çox ▾» with Sərmayə, Ziyan; a picked more
+  tab stays visible; `?tab=` with `replace`); lock chip from `farm-settings.lockDate` (R-52, exact name), hidden until
+  every farm answered, «Kilid: bağ-bağ» when farms differ (one read per farm until AN-105). Mock: `db.financeEvents`
+  (MS-, MW-, SR-, GS- seeds) plus purchase rows derived from `db.purchases`; `GET /v1/finance/events` with kind,
+  payment, status, date filters. Shared mock helpers `paged` and `scopedFarms`. Tab bar identical to the prototype at
+  1280 / 390 (repo VISUAL_DIFF «Finance 17b»).
+
 ## Scope
 
 | Part | Decision |
@@ -52,5 +62,6 @@ journal including ÖD rows (AN-111), every prototype figure shown from a backend
 
 ## Next
 
-17b: `features/finance` skeleton and the MSW ledger (spec section 7: one ledger shared with the materials and field-work
-mocks, cash balance derived from it). Source: repo `task_plan.md` phase 17, `docs/design/FINANCE_SPEC.md`.
+17c: Məsrəf read - «Ümumi məsrəf» with the year select (AN-95), «Aylıq maaşlar» card (salaries read), «Veriləcəklər»
+(AN-96), filters as server params, groups «Ödəniləsilər» / «Bütün məsrəflər» with paging, MA- rows. Source: repo
+`task_plan.md` phase 17, `docs/design/FINANCE_SPEC.md` 2.2 and 8.1.

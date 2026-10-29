@@ -6,6 +6,7 @@ import { parcelFigures } from './land';
 import { seedAttendanceDays } from './attendance';
 import { seedWorkEntries } from './fieldWork';
 import { seedFuelIssues } from './machinery';
+import { seedFinanceEvents } from './finance';
 import { seedCashBalances, seedDisposals, seedPurchases, seedStockBatches } from './materials';
 import { seedLosses, seedPlantings, seedSeasons } from './plantings';
 
@@ -36,6 +37,8 @@ export const db = {
   stockBatches: seedStockBatches(),
   purchases: seedPurchases(),
   disposals: seedDisposals(),
+  /** Manual finance records `MS-`, `SR-`, `GS-`, `MW-` (purchases are derived from `purchases`). */
+  financeEvents: seedFinanceEvents(),
   /** Farm id -> kassa balance in qepik (mock, R-01). */
   cashBalances: seedCashBalances(),
   /** Last `MA-` number issued (the seed uses MA-001..009). */
@@ -75,6 +78,7 @@ export function resetMockDb() {
   db.stockBatches = seedStockBatches();
   db.purchases = seedPurchases();
   db.disposals = seedDisposals();
+  db.financeEvents = seedFinanceEvents();
   db.cashBalances = seedCashBalances();
   db.purchaseSequence = 9;
   db.paymentSequence = 0;

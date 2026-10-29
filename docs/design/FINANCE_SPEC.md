@@ -230,12 +230,12 @@ Each sub-phase: one commit with green `npm run verify`, `/code-review` high, pro
 
 ### 8.1 Iteration 1 - read the ledger
 
-| Sub | Scope                                                                                                                                                      | Verify                                                                       |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| 17b | Skeleton `features/finance` (schemas, api, permissions), page header, tab bar with «Daha çox», URL tab, lock chip read-only, MSW ledger (section 7), roles | handler tests return backend shapes; Aqronom / Operator no nav; Baxış banner |
-| 17c | T2 Məsrəf read: year card, salary card read, Veriləcəklər (AN-96), filters (server params), groups, MA- rows                                               | no client sums; counts from `meta.total`; MA- row present after a purchase   |
-| 17d | T5 Sərmayə read + İlkin sərmayə (AN-112), T1 Gəlir read (summary, channels, product balance, table)                                                        | figures as sent; «Xidmət / Digər gəlir» «tezliklə»                           |
-| 17e | T3 Kassa & Balanslar read: section cards, Bu gün, Alacaq (aging chips) / Verəcək, bağlararası, kassa cards, cashbook                                       | aging filter is a server param; inter-farm rows include a TR- debt           |
+| Sub | Scope                                                                                                                                                                                                                                                   | Verify                                                                       |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| 17b | Skeleton `features/finance` (schemas, api, permissions), page header, tab bar with «Daha çox», URL tab, lock chip read-only, MSW events ledger (manual rows + purchase rows; KS, ÖD, due dates and the derived cash balance come with 17d / 17e), roles | handler tests return backend shapes; Aqronom / Operator no nav; Baxış banner |
+| 17c | T2 Məsrəf read: year card, salary card read, Veriləcəklər (AN-96), filters (server params), groups, MA- rows                                                                                                                                            | no client sums; counts from `meta.total`; MA- row present after a purchase   |
+| 17d | T5 Sərmayə read + İlkin sərmayə (AN-112), T1 Gəlir read (summary, channels, product balance, table)                                                                                                                                                     | figures as sent; «Xidmət / Digər gəlir» «tezliklə»                           |
+| 17e | T3 Kassa & Balanslar read: section cards, Bu gün, Alacaq (aging chips) / Verəcək, bağlararası, kassa cards, cashbook                                                                                                                                    | aging filter is a server param; inter-farm rows include a TR- debt           |
 
 ### 8.2 Iteration 2 - write money
 

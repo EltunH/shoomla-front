@@ -277,3 +277,12 @@ Back to [[index]].
   (ffd289e).
 - Verify: 155 tests, build. Repo 77adf6d. Next: 17b. Pages: [[Finance]], [[Module Status]], [[API Needs]],
   [[Open Questions]], [[index]].
+
+## [2026-10-29] build | Finance 17b - skeleton, tab bar, lock chip (cloud session)
+- `features/finance` skeleton, `/finance` route, header, sticky tab bar with «Daha çox» and the tab in the URL, period
+  lock chip from `farm-settings.lockDate`; MSW events ledger with purchase rows from Materials.
+- Tab bar measured against the prototype at 1280 / 390: identical. Review high: 9 findings, 7 fixed (lock chip hidden
+  until known, void purchase owes nothing, paged read with `meta`, tab change without history, shared mock `paged` /
+  `scopedFarms`, dead hook removed, deep-link test), 2 kept (N+1 lock reads until AN-105; KS / ÖD in 17d / 17e).
+- Verify: 161 tests, i18n 1208 keys, build; e2e 28 passed. Repo 8564ce8. Next: 17c. Pages: [[Finance]],
+  [[Module Status]], [[index]].
