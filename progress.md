@@ -59,8 +59,8 @@ The frontend wiki is the full entry point (owner 2026-10-28): `wiki/` in this re
   `log.md` entry «Wiki rebuilt as the single entry point».
 
 Owner rule (2026-10-27): the UI must look exactly like the rendered prototype. Do not design from text specs.
-How: serve the export read-only, `python -I -m http.server 8090 --bind 127.0.0.1 --directory
-"C:/Users/user/Desktop/Layihə analizi və hesabat"`, open `http://127.0.0.1:8090/agri%20FMS.dc.html` in Playwright
+How: serve the export read-only, `python -I -m http.server 8090 --bind 127.0.0.1 --directory sources` (repo copy,
+2026-10-29; locally the original `"C:/Users/user/Desktop/Layihə analizi və hesabat"` works too), open `http://127.0.0.1:8090/agri%20FMS.dc.html` in Playwright
 (login button is prefilled), compare with the app (`npm run dev`, 5173) at 1280px and 390px, read sizes with
 `browser_evaluate` computed styles and the prototype's own markup/CSS (grep the html). The claude.ai design link
 freezes the browser tab; the local export (2026-10-26) is the source. If the Playwright MCP browser is locked by

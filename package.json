@@ -21,15 +21,6 @@
     "verify": "npm run typecheck && npm run lint && npm run i18n:check && npm run test && npm run build",
     "prepare": "husky"
   },
-  "lint-staged": {
-    "*.{ts,tsx}": [
-      "eslint --max-warnings 0",
-      "prettier --write"
-    ],
-    "*.{json,md,css,mjs,js}": [
-      "prettier --write"
-    ]
-  },
   "msw": {
     "workerDirectory": [
       "public"

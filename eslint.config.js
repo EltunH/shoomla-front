@@ -17,6 +17,7 @@ export default defineConfig(
       'dist',
       'coverage',
       'public/mockServiceWorker.js',
+      'sources',
       'playwright-report',
       'test-results',
     ],

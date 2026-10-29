@@ -108,7 +108,9 @@ are part of a finished phase"); `MORNING_QUESTIONS.md` Q5.
 
 ## Sources of truth outside this vault
 
-All read-only. Never copy them into the repo; reference by path.
+All read-only. Owner 2026-10-29: a text copy (prototype html + `support.js`, every `.md` / `.csv`; no images) is in
+the repo at `sources/`, so cloud sessions can read it: a path `C:\Users\user\Desktop\Layihə analizi və hesabat\X`
+below is `sources/X` there. Never edit `sources/`; re-copy when the owner updates the export.
 
 | Source | Path | Notes |
 |---|---|---|

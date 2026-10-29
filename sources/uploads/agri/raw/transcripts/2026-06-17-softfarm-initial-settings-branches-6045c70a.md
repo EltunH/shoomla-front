@@ -1,0 +1,15 @@
+---
+source: "SoftFarm Online Service — tutorial video transcript (initial settings & adding branches)"
+type: raw-transcript
+captured: 2026-06-17
+language: en
+origin: "User-pasted tutorial video transcript (competitor/reference app)"
+---
+
+# SoftFarm — "Initial settings & adding branches" (transcript)
+
+> RAW — do not edit.
+
+```
+Hello. Welcome to the farm management system SoftFarm Today’s video tutorial covers the initial settings of the system and adding branches That is what should be done after the registration in the system First, let’s take a look at the system’s interface There is a main menu bar at the top of the page It contains the available modules It also shows a current balance information and user’s details at the upper right corner The left sidebar contains features of the selected module The technical support section is located at the lower left corner The section has links that lead to the page with phone and email contacts of the technical support service Notice there is your client ID number which you’ll need to indicate when addressing to support employees Now let’s look into initial setting of the system Select the “Profile” option in the user’s information section Make sure your details like email, name and phone are correct We recommend changing your password for something you would easily remember To do so click the “Change link” in the “My Data” section First, enter the old password you want to change And then enter the new one Use upper and lower case letters, numbers and symbols like question or exclamation marks for a more secure password Repeat your new password in the last field and hit the “Save” button Your password is changed now Now let’s look into your business profile Go to the “Settings” module and select the “Organization Profile” option You need to add your details to this profile to create printed documents and effect payments The next section is “Units of measurement” You should thoroughly look through the pre-selected units of measurement to make sure they correspond to those you use for your business It should be done for accurate calculations Now let’s learn how to divide your farming business into branches Select the “Branches” option from the drop-down list of the “References” menu Click “Add” on the resulting page Enter your details to the table For example, as the name we would indicate a location like Chapayevka village The description would inform about the land plot area Like, for example, 1000 hectares The other branch would have the name of Melniky village and the description would go like: “800 hectares” Notice that the table cells where you enter your details are highlighted with the orange outline It means that the date is still not saved on the server To save it, click the “Save” button If you wish to delete a branch, move your cursor over the row of the branch to be deleted and click the appearing trash bin button Hit the “Save” button again to record the changes Now the branch is removed from the page This concludes our video tutorial
+```

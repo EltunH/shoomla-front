@@ -20,7 +20,14 @@ conflicts). Team rules: `CONTRIBUTING.md`. Architecture: `docs/ARCHITECTURE.md`.
 Demo logins (mock only): `sahib@` (Owner), `muhasib@`, `menecer@`, `aqronom@`, `operator@`, `baxis@` + `shoomla.az`,
 password `demo1234`. The session survives a reload through the (mock) httpOnly refresh cookie (ADR 0004).
 
-## Sources of truth (read-only, never copy into the repo)
+## Sources of truth (read-only, never edit)
+
+Owner 2026-10-29: a read-only text copy of the design export lives in `sources/` (prototype html + `support.js`, and
+every `.md` / `.csv` of `wiki`, `hesabat`, `uploads`, `import-sablonlar`; no images), so cloud sessions can read it.
+Any path below or in older docs written as `C:\Users\user\Desktop\Layihə analizi və hesabat\X` (or `...\X`) is
+`sources/X` in the repo. Never edit `sources/`; when the owner updates the export, re-copy it the same way (local
+machine only). Serve the prototype for parity checks from `sources/` (`python -I -m http.server 8090 --bind
+127.0.0.1 --directory sources`).
 
 - Design export: `C:\Users\user\Desktop\Layihə analizi və hesabat\` - canonical prototype `agri FMS.dc.html`
   (spec, not source code). Its own `CLAUDE.md` is about the prototype and does not apply here.
@@ -29,8 +36,8 @@ password `demo1234`. The session survives a reload through the (mock) httpOnly r
 - Gap report: `...\Layihə analizi və hesabat\hesabat\Backend vault analizi - *.md`.
 - Prototype extracts already made for this repo: `docs/design/TOKENS.md`, `PATTERNS.md`, `REGISTRY_SPEC.md`.
 - Frontend wiki (Obsidian vault, maintained by Claude): `wiki/` in this repo (moved in 2026-10-29 with its history;
-  open `wiki/` as the vault in Obsidian). The old folder `C:\Users\user\Documents\Obsidian\Shoomla Front Obsidian\` is retired.
-  (schema in its `CLAUDE.md`).
+  open `wiki/` as the vault in Obsidian; schema in its `CLAUDE.md`). The old folder
+  `C:\Users\user\Documents\Obsidian\Shoomla Front Obsidian\` is retired.
 
 ## Non-negotiables
 
