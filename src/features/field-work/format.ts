@@ -38,12 +38,6 @@ export function daysBefore(iso: string, today: string): number {
   );
 }
 
-/** A measured quantity (unit × 1000) with its task unit, e.g. 5000 + «cərgə» -> «5 cərgə». */
-export function formatQuantity(milli: number, unit: string | null): string {
-  const value = formatNumber(milli / MILLI);
-  return unit ? `${value} ${unit}` : value;
-}
-
 /** A crew line's day rate (qepik) as manat without the sign, e.g. 2500 -> «25». */
 export function formatRate(qepik: number): string {
   return formatNumber(qepik / QEPIK_PER_MANAT);

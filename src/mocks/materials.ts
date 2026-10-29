@@ -379,14 +379,18 @@ const MACHINE_PRICES: Record<string, number> = {
   'mc-f2-mtz892': 5_200_000,
 };
 
-/** Card and strip figures (AN-78): records are live batches (IN_STOCK) and disposal rows (UNUSABLE). */
+/**
+ * Card and strip figures (AN-78): records are live batches (IN_STOCK) and disposal rows (UNUSABLE). `farmIds` is one
+ * farm, or every farm of the user's scope for «Bütün bağlar» (AN-92, `farmId` null).
+ */
 export function stockSummary(
-  farmId: string,
+  farmId: string | null,
+  farmIds: readonly string[],
   batches: BatchRow[],
   disposals: Disposal[],
 ): StockSummary {
-  const live = batches.filter((batch) => batch.farmId === farmId && batch.inStockMilli > 0);
-  const disposed = disposals.filter((item) => item.farmId === farmId);
+  const live = batches.filter((batch) => farmIds.includes(batch.farmId) && batch.inStockMilli > 0);
+  const disposed = disposals.filter((item) => farmIds.includes(item.farmId));
   const value = (rows: BatchRow[]) =>
     rows.reduce(
       (sum, batch) =>
@@ -397,17 +401,18 @@ export function stockSummary(
     );
   const categoryOf = (materialId: string) => materialOf(materialId)?.category;
   const categories: MaterialCategory[] = ['INVENTORY', 'AGROCHEMICAL', 'SEEDLING'];
-  const machines = MACHINES.filter((machine) => machine.farmId === farmId);
+  const machines = MACHINES.filter((machine) => farmIds.includes(machine.farmId));
   return {
     farmId,
     states: { IN_FIELD: null, IN_STOCK: live.length, UNUSABLE: disposed.length },
     categories: categories.map((category) => {
       const rows = live.filter((batch) => categoryOf(batch.materialId) === category);
+      const gone = disposed.filter((item) => categoryOf(item.materialId) === category);
       return {
         category,
-        count:
-          rows.length + disposed.filter((item) => categoryOf(item.materialId) === category).length,
+        count: rows.length + gone.length,
         valueInStock: value(rows),
+        states: { IN_FIELD: null, IN_STOCK: rows.length, UNUSABLE: gone.length },
       };
     }),
     machines: (['SELF_PROPELLED', 'IMPLEMENT'] as const).map((machineClass) => {

@@ -2,9 +2,9 @@ import { CircleAlert, Fuel, Truck } from 'lucide-react';
 import type { FieldErrors, UseFormRegister } from 'react-hook-form';
 import { Trans, useTranslation } from 'react-i18next';
 import { useFieldError } from '@/shared/i18n';
-import { formatMoney } from '@/shared/lib/format';
+import { formatMoney, formatQuantity } from '@/shared/lib/format';
 import { ErrorState, Input, Select } from '@/shared/ui';
-import { formatQuantity, formatRate } from '../format';
+import { formatRate } from '../format';
 import type { CompleteFormValues, CompletePreview, FuelTankOption, WorkEntry } from '../types';
 
 type CompleteMachineBlockProps = {

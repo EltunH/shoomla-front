@@ -9,8 +9,13 @@ import {
 } from '../schemas';
 import type { BatchFilters, CreatePurchaseRequest, PurchaseRequest } from '../types';
 
-function batchQuery(farmId: string, filters: BatchFilters): Record<string, string> {
-  const query: Record<string, string> = { farmId };
+/** Farm of the request; null = «Bütün bağlar»: no `farmId`, the org total of the user's farms (AN-92). */
+type FarmScope = string | null;
+
+const farmQuery = (farmId: FarmScope): Record<string, string> => (farmId ? { farmId } : {});
+
+function batchQuery(farmId: FarmScope, filters: BatchFilters): Record<string, string> {
+  const query = farmQuery(farmId);
   if (filters.materialId) query.materialId = filters.materialId;
   if (filters.unpriced) query.unpriced = 'true';
   if (filters.state) query.state = filters.state;
@@ -19,27 +24,27 @@ function batchQuery(farmId: string, filters: BatchFilters): Record<string, strin
 
 export const materialKeys = {
   all: ['materials'] as const,
-  farm: (farmId: string) => [...materialKeys.all, farmId] as const,
-  stock: (farmId: string) => [...materialKeys.farm(farmId), 'stock'] as const,
-  summary: (farmId: string) => [...materialKeys.farm(farmId), 'summary'] as const,
-  batches: (farmId: string, filters: BatchFilters) =>
+  farm: (farmId: FarmScope) => [...materialKeys.all, farmId] as const,
+  stock: (farmId: FarmScope) => [...materialKeys.farm(farmId), 'stock'] as const,
+  summary: (farmId: FarmScope) => [...materialKeys.farm(farmId), 'summary'] as const,
+  batches: (farmId: FarmScope, filters: BatchFilters) =>
     [...materialKeys.farm(farmId), 'batches', filters] as const,
-  disposals: (farmId: string) => [...materialKeys.farm(farmId), 'disposals'] as const,
+  disposals: (farmId: FarmScope) => [...materialKeys.farm(farmId), 'disposals'] as const,
 };
 
 export const materialsApi = {
-  stock: (farmId: string, signal?: AbortSignal) =>
-    apiAllPages('/materials/stock', stockRowSchema, { farmId }, signal),
+  stock: (farmId: FarmScope, signal?: AbortSignal) =>
+    apiAllPages('/materials/stock', stockRowSchema, farmQuery(farmId), signal),
   /** Card and strip figures (AN-78, inferred path). */
-  summary: (farmId: string, signal?: AbortSignal) =>
+  summary: (farmId: FarmScope, signal?: AbortSignal) =>
     apiRequest('/materials/stock-summary', stockSummarySchema, {
-      query: { farmId },
+      query: farmQuery(farmId),
       ...signalOption(signal),
     }),
-  batches: (farmId: string, filters: BatchFilters, signal?: AbortSignal) =>
+  batches: (farmId: FarmScope, filters: BatchFilters, signal?: AbortSignal) =>
     apiAllPages('/materials/batches', materialBatchSchema, batchQuery(farmId, filters), signal),
-  disposals: (farmId: string, signal?: AbortSignal) =>
-    apiAllPages('/stock-disposals', disposalSchema, { farmId }, signal),
+  disposals: (farmId: FarmScope, signal?: AbortSignal) =>
+    apiAllPages('/stock-disposals', disposalSchema, farmQuery(farmId), signal),
   previewPurchase: (body: PurchaseRequest, signal?: AbortSignal) =>
     apiRequest('/purchases/preview', purchasePreviewSchema, {
       method: 'POST',

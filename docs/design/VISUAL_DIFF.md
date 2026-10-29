@@ -184,3 +184,29 @@ the dose check, before piece pay.
 | Only the «differs from the recommendation» case asks; a spray without a recommendation does not | nothing can link a recommendation without the agronomy module, so every spray would ask (Q34) |
 | The recommendation's dose does not replace the label norm in the dose check                     | needs recommendations as data (AN-75)                                                         |
 | The stored reason shows as a line in the work detail                                            | the prototype shows it on the recommendation card (P:11687), which is the agronomy module     |
+
+## Materials 16c (tab «Anbar»)
+
+Measured 2026-10-29 with a scratch `@playwright/test` chromium script (MCP browser locked), prototype seed vs app mock
+(Sahib, Quba Bağı), positions and computed styles. At 1280: category card 237 × 96, padding 12px 14px, radius 12, 5px
+`#0ea5e9` left accent, label 13px/700 at x 327 / y 214, value 15px/700 at y 265; value strip 984 × 43, padding 12px
+16px; state card 318.7 × 64, padding 14px 16px, count 20px/700 at x 887.4; search bar 38px, padding 10px 14px, input
+13px; group header 63px, padding 14px 20px, gap 11, label 14.5px/600; material row 44px, padding 13px 20px, name
+13.5px/600 at x 315, total 14px/700 in a 120px column at x 1109; batch line 35px, padding 9px 20px 9px 48px, label
+12.5px `#475569`, qty 13px/600; foot note 67.5px, padding 14px 18px - all equal to P:2867-2968. At 390: the same
+sizes, every grid one column (card 362 × 86, state card 64, strip 81), no horizontal scroll (scrollWidth 390).
+
+| Difference                                                                                     | Why                                                                                                              |
+| ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| One line per batch «MA-№ · tarix» under a material, not merged «yer» rows                      | owner Q40 (a); the backend returns batches                                                                       |
+| No «{N} yer» on a material row, no «{N} qeyd» chip in the search bar, no group count in search | they are frontend counts; the backend has no figure (AN-80); the group count is shown from the summary otherwise |
+| A search keeps a matching material with all its lines and the backend total                    | the prototype re-sums the matching records (P:10130), which would be frontend math                               |
+| Unpriced banner without «Toplu qiymət ver» (banner 42px, prototype 57px with the button)       | the bulk price modal is 16f                                                                                      |
+| No «Transfer» / «Sayım» on Anbarda rows (rows 44px, prototype 53px with the buttons)           | stocktake 16g, transfer 16h (MATERIALS_SPEC 8.2)                                                                 |
+| «Sahədə işlək» card disabled with «Tezliklə» in the count slot (12.5px/600), no group          | owner Q42, AN-87                                                                                                 |
+| Texnika / Aqreqat cards disabled («Tezliklə»), figures shown                                   | the machinery mirror V2 (P:2880-2897) is in no sub-phase yet                                                     |
+| Disposal lines show the disposal value in the price column                                     | a disposal row has a FIFO value, not a unit price (PMt:44)                                                       |
+| Batch line background `#f8fafc` (`canvas`), prototype `#fafdfb`                                | near-duplicate neutral collapsed into the scale (Design System)                                                  |
+| «Bütün bağlar»: one row per farm and material, farm name in the «yer» slot (11.5px `#94a3b8`)  | owner Q47 b, AN-92; the prototype merges by name across farms                                                    |
+| Empty search shows «Axtarışa uyğun material tapılmadı.»                                        | the prototype shows nothing under the search bar                                                                 |
+| Phone header buttons 38px, prototype 36px (2px lower content from y 205)                       | shared `PageHeader` from 16b, not touched here                                                                   |

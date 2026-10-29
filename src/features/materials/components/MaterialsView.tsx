@@ -1,10 +1,11 @@
-import { FileOutput, Package, Plus } from 'lucide-react';
+import { FileOutput, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
-import { Button, Callout, ComingSoon, EmptyState, PageHeader } from '@/shared/ui';
+import { Button, Callout, ComingSoon, PageHeader } from '@/shared/ui';
 import { materialPermissions } from '../permissions';
+import { StockView } from './StockView';
 
 /** Segment button of «Anbar» / «Tara» (P:2855-2865, style P:11288). */
 const segmentClasses = (isOn: boolean) =>
@@ -13,7 +14,7 @@ const segmentClasses = (isOn: boolean) =>
     isOn ? 'bg-brand-600 text-white' : 'bg-surface text-muted',
   );
 
-/** «Materiallar & Anbar» screen (MATERIALS_SPEC section 8.1): header, segment and the one-farm rule (16b). */
+/** «Materiallar & Anbar» screen (MATERIALS_SPEC section 8.1): header, segment, the one-farm rule and tab «Anbar». */
 export function MaterialsView() {
   const { t } = useTranslation();
   const { role } = useCurrentUser();
@@ -66,12 +67,8 @@ export function MaterialsView() {
           {t('materials.allFarmsNotice')}
         </Callout>
       )}
-      {/* The stock views (cards, value strip, groups) are MATERIALS_SPEC 8.1 16c. */}
-      <EmptyState
-        icon={<Package aria-hidden className="size-[22px]" />}
-        title={t('materials.tabs.stock')}
-        description={t('materials.stockSoon')}
-      />
+      {/* key: another farm (or «Bütün bağlar») starts with fresh filters. */}
+      <StockView key={farmId ?? 'all'} farmId={farmId} seesMoney={permissions.seesMoney} />
     </>
   );
 }

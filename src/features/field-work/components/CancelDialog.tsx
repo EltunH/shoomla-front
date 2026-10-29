@@ -1,3 +1,4 @@
+import { formatQuantity } from '@/shared/lib/format';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { XCircle } from 'lucide-react';
 import type { TFunction } from 'i18next';
@@ -7,7 +8,6 @@ import { errorMessageKey, isApiError } from '@/shared/api';
 import { useFieldError } from '@/shared/i18n';
 import { Button, Field, Input, Modal, toast } from '@/shared/ui';
 import { useCancelMutation } from '../api/useFieldWorkMutations';
-import { formatQuantity } from '../format';
 import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
 import { cancelFormSchema } from '../schemas';
 import type { CancelFormValues, WorkEntry } from '../types';

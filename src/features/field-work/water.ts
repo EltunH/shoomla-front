@@ -1,5 +1,5 @@
+import { formatQuantity } from '@/shared/lib/format';
 import type { TFunction } from 'i18next';
-import { formatQuantity } from './format';
 import type { TaskType, WorkEntry } from './types';
 
 // Irrigation water fact rules shared by the journal, the complete modal, the detail and the mock (AN-68). Display and

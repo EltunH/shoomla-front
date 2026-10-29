@@ -21,9 +21,14 @@ export const purchaseStatusSchema = z.enum(['CONFIRMED', 'VOID']);
 /** Machinery mirror kinds «Özügedən · Aqreqat» (P:10973), the machinery module's machine class. */
 export const machineClassSchema = z.enum(['SELF_PROPELLED', 'IMPLEMENT']);
 
-/** `GET /v1/materials/stock?farmId` (PMt:42): one row per material of the farm. */
+/**
+ * `GET /v1/materials/stock?farmId` (PMt:42): one row per material of the farm. Without `farmId` («Bütün bağlar», owner
+ * Q47 b): the rows of every farm in the user's scope, each with its farm. NOT IN BACKEND YET (docs/API_NEEDS.md AN-92).
+ */
 export const stockRowSchema = z.object({
   materialId: z.string(),
+  /** All-farms answer only (AN-92). */
+  farmName: z.string().nullish(),
   /** Catalogue joins: NOT IN BACKEND YET (docs/API_NEEDS.md AN-80). */
   materialName: z.string(),
   /** Unit symbol («L», «kq», «ədəd»); quantities are this unit × 1000 (PMt:35). */
@@ -39,24 +44,29 @@ export const stockRowSchema = z.object({
   belowMinimum: z.boolean(),
 });
 
+/** Records per stock state as the groups list them: batches with stock left (IN_STOCK), disposal rows (UNUSABLE). */
+const stateCountsSchema = z.object({
+  /** «Sahədə işlək» is not built in the backend (AN-87): null until then. */
+  IN_FIELD: z.number().int().nullable(),
+  IN_STOCK: z.number().int(),
+  UNUSABLE: z.number().int(),
+});
+
 /**
  * Figures of the cards and the value strip (V1, V3, V4). NOT IN BACKEND YET (docs/API_NEEDS.md AN-78): path
- * `GET /v1/materials/stock-summary?farmId` and names (inferred). Counts are records as the groups list them: batches
- * with stock left (IN_STOCK) and disposal rows (UNUSABLE).
+ * `GET /v1/materials/stock-summary?farmId` and names (inferred). Without `farmId` it is the org total of the user's
+ * farms (owner Q47 b, AN-92), `farmId` null.
  */
 export const stockSummarySchema = z.object({
-  farmId: z.string(),
-  states: z.object({
-    /** «Sahədə işlək» is not built in the backend (AN-87): null until then. */
-    IN_FIELD: z.number().int().nullable(),
-    IN_STOCK: z.number().int(),
-    UNUSABLE: z.number().int(),
-  }),
+  farmId: z.string().nullable(),
+  states: stateCountsSchema,
   categories: z.array(
     z.object({
       category: materialCategorySchema,
       count: z.number().int(),
       valueInStock: money,
+      /** The state cards and group counts while a category card is picked (P:10061, AN-78). */
+      states: stateCountsSchema,
     }),
   ),
   /** Texnika / Aqreqat mirror cards: machines of the machinery module and their purchase price sum (C13). */

@@ -215,7 +215,15 @@ recommendationNo, missing[], extra[]}` -> `CompleteAgronomyGate` after the dose 
      `apiAllPages` / `signalOption` in `shared/api`, mock `seesMoney` in `mocks/session.ts`. Review high: 8 findings,
      7 fixed, 1 kept (field work may spend INVENTORY batches - the prototype excludes only saplings, P:14719).
      Verify: 121 tests, i18n 1028, build. Not done here: prototype measure (header only; 16c measures the page).
-   - NEXT: 16c stock views (spec 8.1), incl. the «Bütün bağlar» org total mock (AN-92).
+   - 16c done: `StockView` / `StockGroup` (category cards with per-category state counts from the summary, value
+     strip, state cards - «Sahədə işlək» «tezliklə» -, unpriced banner without button, client search, Anbarda /
+     Yararsız groups with batch and disposal lines, foot note); «Bütün bağlar» = endpoints without `farmId`, farm name
+     per row (AN-92 mock). Measured 1280 / 390 = prototype (VISUAL_DIFF «Materials 16c»). Texnika / Aqreqat cards
+     «tezliklə» (V2 mirror -> iteration 2). Review high: 8 findings, 8 fixed (completion refreshes the warehouse:
+     field-work stock key now under `materialKeys`, one import direction; search folds I/İ/ı and NBSP; no farm-total
+     fallback for a category without figures; en count texts; `formatQuantity` to shared/lib; summary farmId from the
+     request; retry only failed). Verify: 127 tests, i18n 1057, build.
+   - NEXT: 16d purchase drawer with the mocked purchase preview (AN-81).
      - Earlier pointer: 15f PHI / harvest window / agronomy / late-season gates. The sticky actions column over the fact column at
        1280 is the prototype's own layout (table `min-width:1200px`, actions `sticky right:0`, P:1325-1385) - parity, no fix.
    - Earlier NEXT (now phase 15): field work iteration 2 (FIELD_WORK_SPEC 8.2) - attendance tab and material lines first, or the next module

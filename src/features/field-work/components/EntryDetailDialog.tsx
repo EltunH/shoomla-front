@@ -1,9 +1,9 @@
 import { Check, Droplets, Leaf, ShieldAlert, Split, Tractor, TrendingDown } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { formatDate, formatKg, formatMoney } from '@/shared/lib/format';
+import { formatDate, formatKg, formatMoney, formatQuantity } from '@/shared/lib/format';
 import { Badge, Button, Callout, Modal } from '@/shared/ui';
-import { formatQuantity, formatRate, formatRows, STATUS_TONE } from '../format';
+import { formatRate, formatRows, STATUS_TONE } from '../format';
 import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
 import type { WorkEntry } from '../types';
 import { EntryPhiBlock } from './EntryPhiBlock';

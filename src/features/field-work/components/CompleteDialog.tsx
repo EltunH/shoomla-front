@@ -20,7 +20,7 @@ import { errorMessageKey, isApiError } from '@/shared/api';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { useFieldError } from '@/shared/i18n';
 import { cn } from '@/shared/lib/cn';
-import { formatDate, formatKg, formatMoney } from '@/shared/lib/format';
+import { formatDate, formatKg, formatMoney, formatQuantity } from '@/shared/lib/format';
 import { Button, Field, Input, Modal, Select, toast } from '@/shared/ui';
 import { useCompleteMutation } from '../api/useFieldWorkMutations';
 import {
@@ -28,15 +28,7 @@ import {
   useFuelTankOptionsQuery,
   useStockBatchesQuery,
 } from '../api/useFieldWorkQueries';
-import {
-  formatQuantity,
-  formatRate,
-  formatRows,
-  GRAM_PER_KG,
-  MILLI,
-  parseRowList,
-  toScaled,
-} from '../format';
+import { formatRate, formatRows, GRAM_PER_KG, MILLI, parseRowList, toScaled } from '../format';
 import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
 import { NO_LAKE, useLakeChoice } from '../hooks/useLakeChoice';
 import { completeFormSchema, isDecimal } from '../schemas';

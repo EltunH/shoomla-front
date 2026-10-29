@@ -1,0 +1,437 @@
+import {
+  Banknote,
+  CircleCheck,
+  CircleX,
+  FlaskConical,
+  Info,
+  Package,
+  Search,
+  Sprout,
+  Tag,
+  Tractor,
+  Wrench,
+  X,
+  type LucideIcon,
+} from 'lucide-react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { cn } from '@/shared/lib/cn';
+import { formatDate, formatMoney, formatQuantity } from '@/shared/lib/format';
+import { ComingSoon, EmptyState, ErrorState, ListSkeleton } from '@/shared/ui';
+import {
+  useBatchesQuery,
+  useDisposalsQuery,
+  useStockQuery,
+  useStockSummaryQuery,
+} from '../api/useMaterialsQueries';
+import type { MachineClass, MaterialCategory, StockRow, StockSummary } from '../types';
+import { StockGroup, type StockLine, type StockMaterialRow } from './StockGroup';
+
+type State = keyof StockSummary['states'];
+type GroupState = Exclude<State, 'IN_FIELD'>;
+
+/**
+ * Colour classes of a card (P:10966, P:10064): 5px left accent, the colour on every side and a `12` alpha wash when
+ * picked, a `1a` alpha icon tile. Written out per colour so Tailwind sees every class.
+ */
+type Accent = { left: string; active: string; tile: string; text: string };
+
+const ACCENTS = {
+  sky: {
+    left: 'border-l-info-accent',
+    active: 'border-info-accent bg-info-accent/7',
+    tile: 'bg-info-accent/10 text-info-accent',
+    text: 'text-info-accent',
+  },
+  green: {
+    left: 'border-l-brand-600',
+    active: 'border-brand-600 bg-brand-600/7',
+    tile: 'bg-brand-600/10 text-brand-600',
+    text: 'text-brand-600',
+  },
+  lime: {
+    left: 'border-l-seedling',
+    active: 'border-seedling bg-seedling/7',
+    tile: 'bg-seedling/10 text-seedling',
+    text: 'text-seedling',
+  },
+  amber: {
+    left: 'border-l-warning',
+    active: 'border-warning bg-warning/7',
+    tile: 'bg-warning/10 text-warning',
+    text: 'text-warning',
+  },
+  violet: {
+    left: 'border-l-variety',
+    active: 'border-variety bg-variety/7',
+    tile: 'bg-variety/10 text-variety',
+    text: 'text-variety',
+  },
+  red: {
+    left: 'border-l-danger',
+    active: 'border-danger bg-danger/7',
+    tile: 'bg-danger/10 text-danger',
+    text: 'text-danger',
+  },
+} satisfies Record<string, Accent>;
+
+/** Store categories D-13 (P:7945-7951); the category itself comes from the catalogue (AN-79, Q48). */
+const CATEGORIES: { id: MaterialCategory; icon: LucideIcon; accent: Accent }[] = [
+  { id: 'INVENTORY', icon: Package, accent: ACCENTS.sky },
+  { id: 'AGROCHEMICAL', icon: FlaskConical, accent: ACCENTS.green },
+  { id: 'SEEDLING', icon: Sprout, accent: ACCENTS.lime },
+];
+/** Texnika / Aqreqat: a mirror of the machinery register (P:7950-7951), not stock. */
+const MACHINE_CARDS: { id: MachineClass; icon: LucideIcon; accent: Accent }[] = [
+  { id: 'SELF_PROPELLED', icon: Tractor, accent: ACCENTS.amber },
+  { id: 'IMPLEMENT', icon: Wrench, accent: ACCENTS.violet },
+];
+/** Stock states (P:7937-7941), in card order. */
+const STATES: Record<State, { icon: LucideIcon; accent: Accent }> = {
+  IN_FIELD: { icon: CircleCheck, accent: ACCENTS.green },
+  IN_STOCK: { icon: Package, accent: ACCENTS.sky },
+  UNUSABLE: { icon: CircleX, accent: ACCENTS.red },
+};
+const STATE_CARDS: State[] = ['IN_FIELD', 'IN_STOCK', 'UNUSABLE'];
+const GROUPS: GroupState[] = ['IN_STOCK', 'UNUSABLE'];
+/** Spent materials: they have no «Sahədə işlək» state (P:10058-10060). */
+const NO_FIELD_STATE: readonly MaterialCategory[] = ['AGROCHEMICAL', 'SEEDLING'];
+
+const cardClasses = (accent: Accent, isActive: boolean) =>
+  cn(
+    'rounded-card-sm border border-l-[5px] text-left',
+    isActive ? accent.active : 'border-border bg-surface',
+    accent.left,
+  );
+
+function CardTile({
+  icon: Icon,
+  accent,
+  size,
+}: {
+  icon: LucideIcon;
+  accent: Accent;
+  size: 'sm' | 'md';
+}) {
+  return (
+    <span
+      className={cn(
+        'flex shrink-0 items-center justify-center rounded-control',
+        size === 'sm' ? 'size-8' : 'size-[34px]',
+        accent.tile,
+      )}
+    >
+      <Icon aria-hidden className={size === 'sm' ? 'size-[17px]' : 'size-[18px]'} />
+    </span>
+  );
+}
+
+type StockViewProps = {
+  /** null = «Bütün bağlar»: the org total, view only (owner Q47 b, AN-92). */
+  farmId: string | null;
+  seesMoney: boolean;
+};
+
+/**
+ * Tab «Anbar» (MATERIALS_SPEC 2.2-2.9, sub-phase 16c): category cards, value strip, state cards, unpriced banner,
+ * search and the Anbarda / Yararsız groups. Every count, total and value is a backend figure; the page formats, joins
+ * lines to their material by id and filters what is shown.
+ */
+export function StockView({ farmId, seesMoney }: StockViewProps) {
+  const { t } = useTranslation();
+  const summary = useStockSummaryQuery(farmId);
+  const stock = useStockQuery(farmId);
+  const batches = useBatchesQuery(farmId, { state: 'IN_STOCK' });
+  const disposals = useDisposalsQuery(farmId);
+  const [category, setCategory] = useState<MaterialCategory | null>(null);
+  const [stateFilter, setStateFilter] = useState<GroupState | null>(null);
+  const [search, setSearch] = useState('');
+
+  const queries = [summary, stock, batches, disposals];
+  const failed = queries.find((query) => query.isError);
+  if (failed) {
+    return (
+      <ErrorState
+        error={failed.error}
+        onRetry={() => queries.forEach((query) => query.isError && void query.refetch())}
+      />
+    );
+  }
+  if (!summary.data || !stock.data || !batches.data || !disposals.data) {
+    return <ListSkeleton rows={6} />;
+  }
+
+  const figures = summary.data;
+  const categoryFigures = figures.categories.find((item) => item.category === category);
+  // A picked category the summary has no figures for shows no counts, never the farm total.
+  const stateCounts = category ? (categoryFigures?.states ?? null) : figures.states;
+  const showsFieldState = !category || !NO_FIELD_STATE.includes(category);
+
+  const priceText = (price: number | null | undefined, unit?: string) => {
+    if (!seesMoney) return '';
+    if (price === null || price === undefined) return '—';
+    return unit
+      ? t('materials.stock.perUnit', { price: formatMoney(price), unit })
+      : formatMoney(price);
+  };
+  const batchLines = (material: StockRow): StockLine[] =>
+    batches.data
+      .filter((batch) => batch.materialId === material.materialId)
+      .map((batch) => ({
+        id: batch.id,
+        label: t('materials.stock.line', { name: batch.docNo, date: formatDate(batch.receivedOn) }),
+        price: priceText(batch.effectivePrice, batch.unit),
+        qty: formatQuantity(batch.inStockMilli, batch.unit),
+      }));
+  const disposalLines = (material: StockRow): StockLine[] =>
+    disposals.data
+      .filter((item) => item.materialId === material.materialId)
+      .map((item) => ({
+        id: item.id,
+        label: t('materials.stock.line', {
+          name: item.reason,
+          date: formatDate(item.businessDate),
+        }),
+        price: priceText(item.value),
+        qty: formatQuantity(item.quantityMilli, item.unit),
+      }));
+
+  // Search is the prototype's client filter (P:10127): the stock read has no text parameter (PMt:42, AN-80). A
+  // material stays with all its lines when its name, farm or any line matches.
+  const query = searchKey(search.trim());
+  const matches = (row: StockMaterialRow) =>
+    !query ||
+    searchKey(
+      [row.name, row.farmName ?? '', ...row.lines.flatMap((line) => [line.label, line.price])].join(
+        ' ',
+      ),
+    ).includes(query);
+  const groups = GROUPS.filter((state) => !stateFilter || state === stateFilter).map((state) => {
+    const rows = stock.data
+      .filter((row) => (state === 'IN_STOCK' ? row.inStockMilli : row.unusableMilli) > 0)
+      .filter((row) => !category || row.category === category)
+      .map((row): StockMaterialRow => ({
+        id: row.materialId,
+        name: row.materialName,
+        farmName: row.farmName ?? null,
+        total: formatQuantity(
+          state === 'IN_STOCK' ? row.inStockMilli : row.unusableMilli,
+          row.unit,
+        ),
+        lines: state === 'IN_STOCK' ? batchLines(row) : disposalLines(row),
+      }))
+      .filter(matches);
+    return { state, rows };
+  });
+  // Like the prototype, a search hides the groups it leaves empty (P:10153).
+  const shownGroups = query ? groups.filter((group) => group.rows.length > 0) : groups;
+  const unpricedCount = figures.unpricedBatchCount ?? 0;
+
+  return (
+    <>
+      <div className="mb-4 grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-3">
+        {CATEGORIES.map(({ id, icon, accent }) => {
+          const item = figures.categories.find((entry) => entry.category === id);
+          const value = item?.valueInStock;
+          const isActive = category === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={isActive}
+              onClick={() => {
+                setCategory(isActive ? null : id);
+                setStateFilter(null);
+              }}
+              className={cn(cardClasses(accent, isActive), 'px-[14px] py-3')}
+            >
+              <span className="flex items-center gap-[10px]">
+                <CardTile icon={icon} accent={accent} size="sm" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-body font-bold text-ink">
+                    {t(`materials.stock.categories.${id}.label`)}
+                  </span>
+                  <span className="block text-caption text-subtle">
+                    {t('materials.stock.recordsOf', {
+                      count: item?.count ?? 0,
+                      description: t(`materials.stock.categories.${id}.description`),
+                    })}
+                  </span>
+                </span>
+              </span>
+              <span className="mt-[9px] block text-card-title font-bold text-ink tnum">
+                {value === null || value === undefined ? '' : value > 0 ? formatMoney(value) : '—'}
+              </span>
+            </button>
+          );
+        })}
+        {MACHINE_CARDS.map(({ id, icon, accent }) => {
+          const item = figures.machines.find((entry) => entry.class === id);
+          const total = item?.purchaseTotal;
+          return (
+            // The machinery mirror V2 (P:2880-2897) is not built yet: the card shows its figures only.
+            <ComingSoon key={id} className="*:flex-1">
+              <button
+                type="button"
+                disabled
+                className={cn(cardClasses(accent, false), 'px-[14px] py-3')}
+              >
+                <span className="flex items-center gap-[10px]">
+                  <CardTile icon={icon} accent={accent} size="sm" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-body font-bold text-ink">
+                      {t(`materials.stock.categories.${id}.label`)}
+                    </span>
+                    <span className="block text-caption text-subtle">
+                      {t('materials.stock.machinesOf', {
+                        count: item?.count ?? 0,
+                        description: t(`materials.stock.categories.${id}.description`),
+                      })}
+                    </span>
+                  </span>
+                </span>
+                <span className="mt-[9px] block text-card-title font-bold text-ink tnum">
+                  {total === null || total === undefined ? '' : formatMoney(total)}
+                </span>
+              </button>
+            </ComingSoon>
+          );
+        })}
+      </div>
+
+      {figures.valueInStock !== null && figures.valueInStock !== undefined && (
+        <div className="mb-[14px] flex flex-wrap items-center gap-[10px] rounded-card-sm border border-border bg-surface px-4 py-3">
+          <Banknote aria-hidden className="size-4 shrink-0 text-brand-600" />
+          <span className="text-body font-bold text-ink">{t('materials.stock.value')}</span>
+          <span className="text-input font-bold text-brand-700 tnum">
+            {formatMoney(figures.valueInStock)}
+          </span>
+          <span className="text-badge text-subtle">
+            {t('materials.stock.priced', { count: figures.pricedBatchCount ?? 0 })}
+            {unpricedCount > 0 &&
+              ` · ${t('materials.stock.unpricedOut', { count: unpricedCount })}`}
+          </span>
+        </div>
+      )}
+
+      <div className="mb-[18px] grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-[14px]">
+        {STATE_CARDS.filter((id) => id !== 'IN_FIELD' || showsFieldState).map((id) => {
+          const { icon, accent } = STATES[id];
+          const body = (
+            <span className="flex items-center gap-[11px]">
+              <CardTile icon={icon} accent={accent} size="md" />
+              <span className="min-w-0 flex-1">
+                <span className="block text-control font-semibold text-ink">
+                  {t(`materials.stock.states.${id}.label`)}
+                </span>
+                <span className="block text-badge text-subtle">
+                  {t(`materials.stock.states.${id}.description`)}
+                </span>
+              </span>
+              {id === 'IN_FIELD' ? (
+                // «Sahədə işlək» waits for the backend field state (AN-87, owner Q42).
+                <span className="text-compact font-semibold text-subtle">{t('common.soon')}</span>
+              ) : (
+                <span className={cn('text-[20px] font-bold tnum', accent.text)}>
+                  {stateCounts?.[id] ?? '—'}
+                </span>
+              )}
+            </span>
+          );
+          if (id === 'IN_FIELD') {
+            return (
+              <ComingSoon key={id} className="*:flex-1">
+                <button
+                  type="button"
+                  disabled
+                  className={cn(cardClasses(accent, false), 'px-4 py-[14px]')}
+                >
+                  {body}
+                </button>
+              </ComingSoon>
+            );
+          }
+          const isActive = stateFilter === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={isActive}
+              onClick={() => setStateFilter(isActive ? null : id)}
+              className={cn(cardClasses(accent, isActive), 'px-4 py-[14px]')}
+            >
+              {body}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* «Toplu qiymət ver» opens the bulk price modal of 16f (MATERIALS_SPEC 8.2). */}
+      {seesMoney && unpricedCount > 0 && (
+        <div className="mb-4 flex flex-wrap items-center gap-[10px] rounded-card-sm border border-warning-border bg-warning-tint px-4 py-3">
+          <Tag aria-hidden className="size-4 shrink-0 text-warning-accent" />
+          <span className="min-w-[200px] flex-1 text-compact font-semibold text-warning-strong">
+            {t('materials.stock.unpricedBanner', { count: unpricedCount })}
+          </span>
+        </div>
+      )}
+
+      <div className="mb-4 flex flex-wrap items-center gap-[10px] rounded-card-sm border border-border bg-surface px-[14px] py-[10px] focus-within:border-brand-400">
+        <Search aria-hidden className="size-[15px] shrink-0 text-subtle" />
+        <input
+          type="text"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          aria-label={t('materials.stock.searchLabel')}
+          placeholder={t(seesMoney ? 'materials.stock.search' : 'materials.stock.searchNoMoney')}
+          className="min-w-[180px] flex-1 bg-transparent text-body text-ink outline-none placeholder:text-subtle"
+        />
+        {search && (
+          <button
+            type="button"
+            onClick={() => setSearch('')}
+            className="inline-flex shrink-0 items-center gap-[5px] rounded-lg border border-border bg-surface px-[11px] py-[6px] text-label font-semibold text-ink-3"
+          >
+            <X aria-hidden className="size-3" />
+            {t('common.actions.clear')}
+          </button>
+        )}
+      </div>
+
+      {shownGroups.length === 0 ? (
+        <div className="mb-4">
+          <EmptyState title={t('materials.stock.noMatch')} />
+        </div>
+      ) : (
+        shownGroups.map(({ state, rows }) => {
+          const { icon: Icon, accent } = STATES[state];
+          return (
+            <StockGroup
+              key={state}
+              icon={<Icon aria-hidden className="size-[18px]" />}
+              tileClassName={accent.tile}
+              label={t(`materials.stock.states.${state}.label`)}
+              description={t(`materials.stock.states.${state}.description`)}
+              count={query ? null : (stateCounts?.[state] ?? null)}
+              rows={rows}
+            />
+          );
+        })
+      )}
+
+      <div className="flex items-start gap-[10px] rounded-card-sm border border-warning-border bg-warning-tint px-[18px] py-[14px]">
+        <Info aria-hidden className="mt-px size-[17px] shrink-0 text-warning-accent" />
+        <p className="text-compact leading-normal text-warning-strong">
+          {t('materials.stock.footNote')}
+        </p>
+      </div>
+    </>
+  );
+}
+
+/** Case-folded search text: «I» / «İ» / «ı» all match «i» (Azerbaijani and Latin brand names), NBSP is a space. */
+const searchKey = (text: string) =>
+  text
+    .toLocaleLowerCase('az')
+    .replace(/ı/g, 'i')
+    .replace(/\u00a0/g, ' ');

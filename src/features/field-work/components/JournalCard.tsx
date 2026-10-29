@@ -12,17 +12,10 @@ import {
 import { useState, type MouseEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
-import { formatDate, formatMoney } from '@/shared/lib/format';
+import { formatDate, formatMoney, formatQuantity } from '@/shared/lib/format';
 import { Badge, ErrorState, ListSkeleton } from '@/shared/ui';
 import { useJournalQuery, useJournalTotalQuery } from '../api/useFieldWorkQueries';
-import {
-  formatQuantity,
-  formatRate,
-  formatRows,
-  monthAgoIso,
-  STATUS_TONE,
-  todayIso,
-} from '../format';
+import { formatRate, formatRows, monthAgoIso, STATUS_TONE, todayIso } from '../format';
 import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
 import type { JournalFilters, TaskType, WorkEntry } from '../types';
 import { isDone, needsWaterFact, waterLine } from '../water';

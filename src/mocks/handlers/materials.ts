@@ -8,7 +8,8 @@ import { db } from '../db';
 import { EMPLOYEES } from '../fieldWork';
 import { lineValue, materialOf, stockRows, stockSummary, toBatch } from '../materials';
 import { apiError, ok, page } from '../respond';
-import { guard, seesMoney } from '../session';
+import { FARMS } from '../fixtures';
+import { guard, seesMoney, userFromRequest } from '../session';
 
 // Mock of /v1/materials, /v1/purchases and /v1/stock-disposals following backend 3.07 / PLAN-materials
 // (MATERIALS_SPEC section 4), plus the stock summary and purchase preview the backend does not have yet (AN-78,
@@ -40,6 +41,17 @@ const createBody = purchaseBody.extend({ clientUuid: z.string() });
 const previewBody = purchaseBody.partial().extend({ farmId: z.string() });
 
 const params = (request: Request) => new URL(request.url).searchParams;
+
+/**
+ * The farms a read covers: the `farmId` asked for, or without one («Bütün bağlar», owner Q47 b) every farm of the
+ * user's scope (an empty scope = the whole organisation). NOT IN BACKEND YET (AN-92): `farmId` is required there.
+ */
+function farmsOf(request: Request) {
+  const farmId = params(request).get('farmId');
+  if (farmId) return FARMS.filter((farm) => farm.id === farmId);
+  const scope = userFromRequest(request)?.farmIds ?? [];
+  return FARMS.filter((farm) => scope.length === 0 || scope.includes(farm.id));
+}
 
 function paged(rows: unknown[], request: Request) {
   const pageNumber = Math.max(1, Number(params(request).get('page') ?? 1));
@@ -115,24 +127,31 @@ export const materialsHandlers = [
   http.get(`${v1}/materials/stock`, ({ request }) => {
     const denied = guard(request, READERS);
     if (denied) return denied;
-    const farmId = params(request).get('farmId');
-    if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
+    const isAllFarms = !params(request).get('farmId');
     const money = seesMoney(request);
     return paged(
-      stockRows(farmId, db.stockBatches).map((row) =>
-        money ? row : { ...row, valueInStock: null, unpricedBatchCount: null },
+      farmsOf(request).flatMap((farm) =>
+        stockRows(farm.id, db.stockBatches).map((row) => ({
+          ...row,
+          ...(isAllFarms ? { farmName: farm.name } : {}),
+          ...(money ? {} : { valueInStock: null, unpricedBatchCount: null }),
+        })),
       ),
       request,
     );
   }),
 
-  // NOT IN BACKEND YET (AN-78): path and names (inferred).
+  // NOT IN BACKEND YET (AN-78, AN-92): path and names (inferred).
   http.get(`${v1}/materials/stock-summary`, ({ request }) => {
     const denied = guard(request, READERS);
     if (denied) return denied;
-    const farmId = params(request).get('farmId');
-    if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
-    const summary = stockSummary(farmId, db.stockBatches, db.disposals);
+    const farmIds = farmsOf(request).map((farm) => farm.id);
+    const summary = stockSummary(
+      params(request).get('farmId'),
+      farmIds,
+      db.stockBatches,
+      db.disposals,
+    );
     if (seesMoney(request)) return ok(summary);
     return ok({
       ...summary,
@@ -148,15 +167,17 @@ export const materialsHandlers = [
     const denied = guard(request, READERS);
     if (denied) return denied;
     const query = params(request);
-    const farmId = query.get('farmId');
-    if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
+    const farmIds = farmsOf(request).map((farm) => farm.id);
     const materialId = query.get('materialId');
     const state = query.get('state');
     const isUnpricedOnly = query.get('unpriced') === 'true';
     const money = seesMoney(request);
     return paged(
       db.stockBatches
-        .filter((item) => item.farmId === farmId && (!materialId || item.materialId === materialId))
+        .filter(
+          (item) =>
+            farmIds.includes(item.farmId) && (!materialId || item.materialId === materialId),
+        )
         // Spent unpriced batches stay in the bulk price list (PMt:43, Q46); a state keeps the batches holding it.
         // Which batches lack a price is money: roles without finance read get the filter ignored.
         .filter((item) => !isUnpricedOnly || !money || item.unpriced)
@@ -172,12 +193,11 @@ export const materialsHandlers = [
   http.get(`${v1}/stock-disposals`, ({ request }) => {
     const denied = guard(request, READERS);
     if (denied) return denied;
-    const farmId = params(request).get('farmId');
-    if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
+    const farmIds = farmsOf(request).map((farm) => farm.id);
     const money = seesMoney(request);
     return paged(
       db.disposals
-        .filter((item) => item.farmId === farmId)
+        .filter((item) => farmIds.includes(item.farmId))
         .toSorted((a, b) => b.businessDate.localeCompare(a.businessDate))
         .map((item) => (money ? item : { ...item, value: null })),
       request,

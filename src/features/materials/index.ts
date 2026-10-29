@@ -1,3 +1,4 @@
+export { materialKeys } from './api/materialsApi';
 export { MaterialsView } from './components/MaterialsView';
 export { materialPermissions } from './permissions';
 export type {

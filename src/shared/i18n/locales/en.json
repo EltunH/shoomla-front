@@ -1219,10 +1219,61 @@
     "export": "Export",
     "purchase": "Purchase",
     "allFarmsNotice": "All orchards are selected — the total of every orchard, view only. To record a purchase, choose one orchard at the top.",
-    "stockSoon": "The stock views (categories, value, groups) are built in the next step.",
     "tabs": {
       "stock": "Stock",
       "tara": "Containers"
+    },
+    "stock": {
+      "value": "Stock value:",
+      "priced": "Priced batches: {{count}}",
+      "unpricedOut": "Unpriced batches not in the total: {{count}} — complete them with «Bulk price»",
+      "records": "Records: {{count}}",
+      "recordsOf": "Records: {{count}} · {{description}}",
+      "machinesOf": "Machines: {{count}} · {{description}}",
+      "categories": {
+        "INVENTORY": {
+          "label": "Inventory",
+          "description": "Tools, spare parts, trellis, irrigation"
+        },
+        "AGROCHEMICAL": {
+          "label": "Fertilisers & chemicals",
+          "description": "Fertiliser, pesticide, herbicide (PHI)"
+        },
+        "SEEDLING": {
+          "label": "Saplings",
+          "description": "Planting material"
+        },
+        "SELF_PROPELLED": {
+          "label": "Machinery",
+          "description": "Self-propelled — link to the register"
+        },
+        "IMPLEMENT": {
+          "label": "Implements",
+          "description": "Tractor-mounted — link to the register"
+        }
+      },
+      "states": {
+        "IN_FIELD": {
+          "label": "In use in the field",
+          "description": "Placed in the field, in use"
+        },
+        "IN_STOCK": {
+          "label": "In stock",
+          "description": "Bought, not yet taken to the field"
+        },
+        "UNUSABLE": {
+          "label": "Unusable",
+          "description": "Broken / spoiled"
+        }
+      },
+      "unpricedBanner": "Material records without a purchase price: {{count}} — they are not in the cost",
+      "searchLabel": "Search materials",
+      "search": "search by material, place or price…",
+      "searchNoMoney": "search by material or place…",
+      "noMatch": "No material matches the search.",
+      "line": "{{name}} · {{date}}",
+      "perUnit": "{{price}}/{{unit}}",
+      "footNote": "Material not marked as unusable still shows as available — the stock check will not match. Looking at the stock, the section level is enough; a specific row shows its full material list."
     }
   }
 }

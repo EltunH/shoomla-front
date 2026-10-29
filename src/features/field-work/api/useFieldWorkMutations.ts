@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { materialKeys } from '@/features/materials';
 import { plantingKeys } from '@/features/plantings';
 import { isApiError } from '@/shared/api';
 import type {
@@ -11,14 +12,16 @@ import type {
 } from '../types';
 import { fieldWorkApi, fieldWorkKeys } from './fieldWorkApi';
 
-// A field-work write changes the journal and, through harvests, the plantings maya: refresh this farm's journal and
-// every plantings query of the farm.
+// A field-work write changes the journal, through harvests the plantings maya, and through material use the warehouse
+// (this farm and the «Bütün bağlar» total): refresh all three.
 function useInvalidateFarm(farmId: string) {
   const queryClient = useQueryClient();
   return () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: fieldWorkKeys.farm(farmId) }),
       queryClient.invalidateQueries({ queryKey: plantingKeys.farm(farmId) }),
+      queryClient.invalidateQueries({ queryKey: materialKeys.farm(farmId) }),
+      queryClient.invalidateQueries({ queryKey: materialKeys.farm(null) }),
     ]);
 }
 

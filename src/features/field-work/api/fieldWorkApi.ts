@@ -1,3 +1,4 @@
+import { materialKeys } from '@/features/materials';
 import { apiAllPages, apiPage, apiRequest, signalOption } from '@/shared/api';
 import {
   attendanceDaySchema,
@@ -48,7 +49,8 @@ export const fieldWorkKeys = {
     [...fieldWorkKeys.farm(farmId), 'entry', entryId] as const,
   catalogue: (farmId: string, name: 'task-types' | 'worker-categories' | 'employees') =>
     [...fieldWorkKeys.farm(farmId), 'catalogue', name] as const,
-  stock: (farmId: string) => [...fieldWorkKeys.farm(farmId), 'stock-batches'] as const,
+  /** Under the materials keys: a purchase refreshes it, and a completion refreshes the warehouse through it. */
+  stock: (farmId: string) => [...materialKeys.farm(farmId), 'field-work-batches'] as const,
   /** Machinery options read by the forms; under the farm key so a 409 R-47 refresh reloads the tank balances. */
   machines: (farmId: string) => [...fieldWorkKeys.farm(farmId), 'machine-options'] as const,
   fuelTanks: (farmId: string) => [...fieldWorkKeys.farm(farmId), 'fuel-tank-options'] as const,

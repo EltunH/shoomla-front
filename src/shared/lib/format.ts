@@ -38,6 +38,12 @@ export function formatNumber(value: number): string {
 }
 
 /** Formats an integer qepik amount from the API as AZN, e.g. 1240050 -> "12 400,50 ₼". */
+/** A quantity in unit × 1000 with its unit, e.g. 5000 + «cərgə» -> «5 cərgə». */
+export function formatQuantity(milli: number, unit: string | null): string {
+  const value = formatNumber(milli / 1000);
+  return unit ? `${value} ${unit}` : value;
+}
+
 export function formatMoney(qepik: number): string {
   const hasFraction = qepik % QEPIK_PER_MANAT !== 0;
   const format = hasFraction ? decimalFormat : integerFormat;
