@@ -276,8 +276,12 @@ recommendationNo, missing[], extra[]}` -> `CompleteAgronomyGate` after the dose 
      «Ödəyən» lists `canPayOut !== false` (AN-91, R-53; mock drivers on f1 may not pay); 422 R-53 on «Ödəyən».
      422 text mapping is a rule table now. Review high: 7 findings, 6 fixed, 1 kept (beh toast without the doc
      number: the prototype's text). Verify: 155 tests, i18n 1185, build; e2e 28 passed.
-   - NEXT: Materials iteration 2 complete. Iteration 3 (spec 8.3: «Sahədə işlək» + orphan modals AN-87, Tara AN-90,
-     export AN-89) or the next module - ask the owner.
+   - Owner 2026-10-29: Finance next (recommendation). Field-work wage payer list now filters by `canPayOut` (ffd289e).
+   - 17a done: `docs/design/FINANCE_SPEC.md` (decisions, data source per block, form → endpoint map, diff D-F1..D-F15,
+     mocks, split 17b-17n) over two cited extracts made by two parallel subagents (`FINANCE_PROTOTYPE.md`,
+     `FINANCE_BACKEND.md`; citations spot-checked: P:16743, P:7749, P:8104, S9:176, S8:214, SESSION-STATE). Backend
+     finance is mostly on `main` (62ba099); gaps AN-93..AN-113; AN-62 / AN-77 merges noted done. Q50 Ziyan open.
+   - NEXT: 17b finance skeleton.
      - Earlier pointer: 15f PHI / harvest window / agronomy / late-season gates. The sticky actions column over the fact column at
        1280 is the prototype's own layout (table `min-width:1200px`, actions `sticky right:0`, P:1325-1385) - parity, no fix.
    - Earlier NEXT (now phase 15): field work iteration 2 (FIELD_WORK_SPEC 8.2) - attendance tab and material lines first, or the next module

@@ -18,7 +18,7 @@ Product module pages: `C:\Users\user\Desktop\Layihə analizi və hesabat\wiki\mo
 | Plantings & Seasons (Əkmələr & Mövsümlər) | iterations 1-2 done (seasons close / reopen, replant / fill) | `features/plantings` | [[Plantings and Seasons]] | Q18, Q19, Q20 |
 | Field work (Sahə işləri) | iteration 1 done; iteration 2: 15a attendance, 15b materials + dose, 15c piece pay, 15d full-size fill, 15e machinery / fuel / driver / irrigation, 15f-1 season gates, 15f-2 PHI, 15f-3 re-entry, 15f-4 agronomy, 15g docs + final review done (phase 15 complete) | `features/field-work` | [[Field Work]] | Q21, Q23 |
 | Materials & Stock (Materiallar & Anbar) | 16a-16i done (iterations 1-2: stock views, purchase drawer with beh, roles, bulk price, stocktake, transfer); iteration 3 or next module - owner choice | `features/materials` | [[Materials and Stock]] | Q39-Q49 answered |
-| Finance (Maliyyə) | not started (placeholder) | - | - | - |
+| Finance (Maliyyə) | 17a spec done; 17b skeleton next | `features/finance` (17b) | [[Finance]] | Q50 open |
 | Agronomy (Aqronomluq) | not started (placeholder); large backend gap | - | - | - |
 | Irrigation & Reservoirs (Suvarma & Göllər) | not started (placeholder); large backend gap | - | - | - |
 | Machinery (Texnika) | not started (placeholder) | - | - | - |

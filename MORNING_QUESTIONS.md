@@ -494,3 +494,12 @@ Ids are stable; code comments cite Q1 and Q3.
 - Default proposed: **iteration 3 against mocks, segment «Tara» shown «tezliklə» until then**
 - Alternative: backend designs tara first, then the frontend builds it.
 - Source: `docs/design/MATERIALS_SPEC.md` 11.
+
+### Q50 - Finance: Ziyan tab now or later? - OPEN
+
+- Why it matters: the prototype has a full Ziyan journal (P:1940-2012, modals P:6627-6730); the backend has none, and
+  the backend vault records that the owner will provide the Ziyan journal later (OWNER-QERARLAR-2.md:144).
+- Default proposed: **build it in finance iteration 3 from the prototype against mocks (AN-110), like transfer and beh**
+- Alternative: show the tab «tezliklə» until the owner's Ziyan design arrives.
+- Affects: `features/finance` T6, mocks, AN-110. Nothing before iteration 3 depends on it.
+- Source: `docs/design/FINANCE_SPEC.md` 11.
