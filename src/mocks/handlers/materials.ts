@@ -6,7 +6,7 @@ import { todayIso } from '@/features/plantings';
 import { env } from '@/shared/config/env';
 import { db } from '../db';
 import { EMPLOYEES } from '../fieldWork';
-import { lineValue, materialOf, stockRows, stockSummary, toBatch } from '../materials';
+import { lineValue, MATERIALS, materialOf, stockRows, stockSummary, toBatch } from '../materials';
 import { apiError, ok, page } from '../respond';
 import { FARMS } from '../fixtures';
 import { guard, seesMoney, userFromRequest } from '../session';
@@ -17,7 +17,7 @@ import { guard, seesMoney, userFromRequest } from '../session';
 const v1 = `${env.apiBaseUrl}/v1`;
 /** MATERIALS read: Operator is READ_ONLY and gets no money (PMt:13, PMt:47); disposals read (inferred). */
 const READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'OPERATOR', 'VIEWER'];
-/** Purchases are read with FINANCE READ (PMt:47). */
+/** Purchases (and the catalogue, PMt:47) are read with FINANCE READ. */
 const FINANCE_READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'VIEWER'];
 const WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
 
@@ -124,6 +124,24 @@ function purchaseViolation(body: PurchaseBody) {
 }
 
 export const materialsHandlers = [
+  // Catalogue read (PMt:47: Operator and Aqronom are a FORM_SELECT_GAP); every seeded material is active.
+  http.get(`${v1}/materials/catalog`, ({ request }) => {
+    const denied = guard(request, FINANCE_READERS);
+    if (denied) return denied;
+    const farmId = params(request).get('farmId');
+    if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
+    return paged(
+      MATERIALS.filter((item) => item.farmId === farmId).map(({ id, name, unit }) => ({
+        id,
+        farmId,
+        name,
+        unit,
+        active: true,
+      })),
+      request,
+    );
+  }),
+
   http.get(`${v1}/materials/stock`, ({ request }) => {
     const denied = guard(request, READERS);
     if (denied) return denied;

@@ -1,10 +1,12 @@
 import { FileOutput, Plus } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
 import { Button, Callout, ComingSoon, PageHeader } from '@/shared/ui';
 import { materialPermissions } from '../permissions';
+import { PurchaseDrawer } from './PurchaseDrawer';
 import { StockView } from './StockView';
 
 /** Segment button of «Anbar» / «Tara» (P:2855-2865, style P:11288). */
@@ -23,6 +25,7 @@ export function MaterialsView() {
   // «Bütün bağlar» shows the total of every farm (owner Q47 b, AN-92) and is view only, like the prototype's catalogues
   // (P:9374): a purchase is written to one farm.
   const canPurchase = permissions.canWrite && farmId !== null;
+  const [isBuying, setIsBuying] = useState(false);
 
   return (
     <>
@@ -38,14 +41,11 @@ export function MaterialsView() {
                 {t('materials.export')}
               </Button>
             </ComingSoon>
-            {/* The purchase drawer F1 is the next step (MATERIALS_SPEC 8.1 16d). */}
             {canPurchase && (
-              <ComingSoon className="*:flex-1">
-                <Button size="page" disabled>
-                  <Plus aria-hidden className="size-[15px]" />
-                  {t('materials.purchase')}
-                </Button>
-              </ComingSoon>
+              <Button size="page" onClick={() => setIsBuying(true)}>
+                <Plus aria-hidden className="size-[15px]" />
+                {t('materials.purchase')}
+              </Button>
             )}
           </>
         }
@@ -69,6 +69,9 @@ export function MaterialsView() {
       )}
       {/* key: another farm (or «Bütün bağlar») starts with fresh filters. */}
       <StockView key={farmId ?? 'all'} farmId={farmId} seesMoney={permissions.seesMoney} />
+      {isBuying && canPurchase && (
+        <PurchaseDrawer farmId={farmId} onClose={() => setIsBuying(false)} />
+      )}
     </>
   );
 }

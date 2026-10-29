@@ -1274,6 +1274,49 @@
       "line": "{{name}} · {{date}}",
       "perUnit": "{{price}}/{{unit}}",
       "footNote": "Yararsız kimi işarələnməyən material sistemdə mövcud görünür — anbar yoxlamasında uyğunsuzluq yaranar. Anbara baxılarkən kvartal səviyyəsi yetərlidir; konkret cərgədə onun tam material siyahısı görünür."
+    },
+    "purchaseForm": {
+      "title": "Yeni anbar elementi",
+      "subtitle": "Əvvəlcə anbara daxil olur, sonra istifadəyə çıxır",
+      "material": "Material",
+      "materialHint": "Reyestrdən",
+      "materialPlaceholder": "material seçin…",
+      "quantity": "Miqdar",
+      "price": "Alış qiyməti (₼)",
+      "kind": "Tip",
+      "kinds": {
+        "CAPEX": "Sərmayə",
+        "EXPENSE": "Məsrəf"
+      },
+      "pay": "Ödəniş",
+      "pays": {
+        "CASH": "Nağd",
+        "BANK_TRANSFER": "Köçürmə",
+        "CREDIT": "Nisyə (borc)",
+        "RETRO": "Köhnə qeyd — pul hərəkəti yoxdur"
+      },
+      "assignedBy": "Tapşırıq verən",
+      "paidBy": "Ödəyən",
+      "personPlaceholder": "işçi seçin…",
+      "personsNote": "Sistemə yazan: {{name}} (profildən — iz). Nisyədə ödəyən yoxdur — pul çıxanda ÖD qəbzində yazılır; «köhnə qeyd»də heç biri istənmir.",
+      "dueDate": "Gözlənilən ödəniş tarixi",
+      "dueDateHint": "Nisyə borcunun nə vaxt ödənəcəyi — vaxtı keçəndə «gecikib N gün» siqnalı (R-28).",
+      "supplier": "Təchizatçı",
+      "supplierHint": "nisyədə məcburi",
+      "supplierPlaceholder": "təchizatçı seçin…",
+      "date": "Tarix",
+      "cost": "Xərc (miqdar × qiymət)",
+      "kassa": "{{farm}} kassası · qalıq {{balance}} — qiymətli alış seçilmiş təsnifata (Sərmayə/Məsrəf) düşür; nisyə → təchizatçı verəcəyi",
+      "overdraft": "{{farm}} kassasında qalıq {{balance}} — bundan artıq nağd/köçürmə alış olmaz. Nisyə seçin və ya əvvəlcə bağlararası köçürmə edin.",
+      "overdraftPastDate": "{{farm}} kassasında {{date}} tarixindən sonra ən aşağı qalıq {{balance}} olub — bu tarixlə {{amount}} nağd alış kassanı mənfiyə salır (R-01). Köhnə alışdırsa ödənişi «Köhnə qeyd» seçin, və ya tarixi düzəldin.",
+      "created": "Alış yazıldı — {{docNo}}",
+      "errors": {
+        "supplier": "Nisyə alışda təchizatçı adı məcburidir — borc onun adına yazılır.",
+        "duePast": "Gözlənilən ödəniş tarixi keçmişdə ola bilməz.",
+        "futureDate": "Alış tarixi bu gündən sonra ola bilməz.",
+        "inactive": "Bu qeyd artıq aktiv deyil — siyahını yeniləyib başqasını seçin.",
+        "overdraft": "Kassada bu alış üçün kifayət qədər qalıq yoxdur (R-01) — Nisyə seçin və ya məbləği azaldın."
+      }
     }
   }
 }

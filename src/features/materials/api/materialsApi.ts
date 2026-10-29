@@ -1,5 +1,6 @@
 import { apiAllPages, apiRequest, signalOption } from '@/shared/api';
 import {
+  catalogMaterialSchema,
   disposalSchema,
   materialBatchSchema,
   purchasePreviewSchema,
@@ -7,7 +8,7 @@ import {
   stockRowSchema,
   stockSummarySchema,
 } from '../schemas';
-import type { BatchFilters, CreatePurchaseRequest, PurchaseRequest } from '../types';
+import type { BatchFilters, CreatePurchaseRequest, PurchasePreviewRequest } from '../types';
 
 /** Farm of the request; null = «Bütün bağlar»: no `farmId`, the org total of the user's farms (AN-92). */
 type FarmScope = string | null;
@@ -25,6 +26,7 @@ function batchQuery(farmId: FarmScope, filters: BatchFilters): Record<string, st
 export const materialKeys = {
   all: ['materials'] as const,
   farm: (farmId: FarmScope) => [...materialKeys.all, farmId] as const,
+  catalog: (farmId: string) => [...materialKeys.farm(farmId), 'catalog'] as const,
   stock: (farmId: FarmScope) => [...materialKeys.farm(farmId), 'stock'] as const,
   summary: (farmId: FarmScope) => [...materialKeys.farm(farmId), 'summary'] as const,
   batches: (farmId: FarmScope, filters: BatchFilters) =>
@@ -33,6 +35,8 @@ export const materialKeys = {
 };
 
 export const materialsApi = {
+  catalog: (farmId: string, signal?: AbortSignal) =>
+    apiAllPages('/materials/catalog', catalogMaterialSchema, { farmId }, signal),
   stock: (farmId: FarmScope, signal?: AbortSignal) =>
     apiAllPages('/materials/stock', stockRowSchema, farmQuery(farmId), signal),
   /** Card and strip figures (AN-78, inferred path). */
@@ -45,7 +49,7 @@ export const materialsApi = {
     apiAllPages('/materials/batches', materialBatchSchema, batchQuery(farmId, filters), signal),
   disposals: (farmId: FarmScope, signal?: AbortSignal) =>
     apiAllPages('/stock-disposals', disposalSchema, farmQuery(farmId), signal),
-  previewPurchase: (body: PurchaseRequest, signal?: AbortSignal) =>
+  previewPurchase: (body: PurchasePreviewRequest, signal?: AbortSignal) =>
     apiRequest('/purchases/preview', purchasePreviewSchema, {
       method: 'POST',
       body,

@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { isDecimal, MILLI, QEPIK_PER_MANAT, toScaled } from '@/features/field-work';
+import { VALIDATION_KEYS } from '@/shared/i18n';
 
 // Contract for /v1/materials, /v1/purchases and /v1/stock-disposals (backend 3.07 + PLAN-materials M-1..M-16;
 // docs/design/MATERIALS_SPEC.md section 4). Request names come from PLAN-materials; response names marked (inferred)
@@ -20,6 +22,18 @@ export const payMethodSchema = z.enum(['CASH', 'BANK_TRANSFER', 'CREDIT']);
 export const purchaseStatusSchema = z.enum(['CONFIRMED', 'VOID']);
 /** Machinery mirror kinds «Özügedən · Aqreqat» (P:10973), the machinery module's machine class. */
 export const machineClassSchema = z.enum(['SELF_PROPELLED', 'IMPLEMENT']);
+
+/**
+ * `GET /v1/materials/catalog?farmId` (registry pattern, PMt:33-34): the purchase drawer's material options. Names
+ * (inferred, AN-80); a purchase takes an active row only (422 `3.10.5-fk`).
+ */
+export const catalogMaterialSchema = z.object({
+  id: z.string(),
+  farmId: z.string(),
+  name: z.string(),
+  unit: z.string(),
+  active: z.boolean(),
+});
 
 /**
  * `GET /v1/materials/stock?farmId` (PMt:42): one row per material of the farm. Without `farmId` («Bütün bağlar», owner
@@ -165,3 +179,44 @@ export const purchasePreviewSchema = z.object({
     })
     .nullable(),
 });
+
+/** A typed decimal still above zero at the API scale: «0,0004» L is 0 milli and would go out as 0. */
+export const isQuantity = (value: string) => isDecimal(value) && toScaled(value, MILLI) > 0;
+export const isPrice = (value: string) => isDecimal(value) && toScaled(value, QEPIK_PER_MANAT) > 0;
+
+/** Drawer «Ödəniş»: the three pay methods plus «Köhnə qeyd» (`retro`, no money moves, PMt:40). */
+export const purchasePaySchema = z.enum(['CASH', 'BANK_TRANSFER', 'CREDIT', 'RETRO']);
+
+/**
+ * F1 purchase drawer (MATERIALS_SPEC 3.1). Which fields a pay method needs (R-26, PMt:40); the backend checks the
+ * same and the dates against its own day (3.0.9-3, R-28).
+ */
+export const purchaseFormSchema = z
+  .object({
+    materialId: z.string().min(1, { error: VALIDATION_KEYS.required }),
+    quantity: z.string().refine(isQuantity, { error: VALIDATION_KEYS.positiveNumber }),
+    /** Manat per whole unit as typed; required unless «Köhnə qeyd» (Q44). */
+    price: z.string(),
+    kind: purchaseKindSchema,
+    pay: purchasePaySchema,
+    assignedById: z.string(),
+    paidById: z.string(),
+    partyId: z.string(),
+    dueDate: z.string(),
+    date: z.string().min(1, { error: VALIDATION_KEYS.required }),
+  })
+  .superRefine((values, context) => {
+    const require = (path: string, message: string = VALIDATION_KEYS.required) =>
+      context.addIssue({ code: 'custom', path: [path], message });
+    if (values.price.trim() !== '' && !isPrice(values.price)) {
+      require('price', VALIDATION_KEYS.positiveNumber);
+    }
+    if (values.pay === 'RETRO') return;
+    if (values.price.trim() === '') require('price');
+    if (!values.assignedById) require('assignedById');
+    if (values.pay === 'CREDIT') {
+      if (!values.partyId) require('partyId');
+    } else if (!values.paidById) {
+      require('paidById');
+    }
+  });

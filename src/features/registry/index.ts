@@ -3,3 +3,4 @@ export type { CreatePartyRequest, Party, PartyType, UpdatePartyRequest } from '.
 export { partyTypeFromSegment } from './partyTabs';
 export { PartiesView } from './components/PartiesView';
 export { useLandownersQuery } from './api/useLandownersQuery';
+export { useSuppliersQuery } from './api/useSuppliersQuery';

@@ -1,6 +1,6 @@
-import { screen, within } from '@testing-library/react';
-import i18n from 'i18next';
-import { http } from 'msw';
+import { screen, waitFor, within } from '@testing-library/react';
+import i18n, { type ParseKeys } from 'i18next';
+import { http, HttpResponse } from 'msw';
 import { createSessionBridge } from '@/features/auth';
 import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
@@ -12,7 +12,7 @@ import type {
   StockSummary,
 } from '@/features/materials';
 import { materialsApi } from '@/features/materials/api/materialsApi';
-import { purchaseSchema } from '@/features/materials/schemas';
+import { purchaseFormSchema, purchaseSchema } from '@/features/materials/schemas';
 import { todayIso } from '@/features/plantings';
 import { ok } from '@/mocks/respond';
 import { apiPage, configureApiAuth } from '@/shared/api';
@@ -397,4 +397,175 @@ test('«Bütün bağlar» shows the org totals with the farm on every row and no
     expect.stringContaining('Şamaxı Bağı'),
   ]);
   expect(screen.queryByRole('button', { name: t('materials.purchase') })).not.toBeInTheDocument();
+});
+
+// Purchase drawer F1 (MATERIALS_SPEC 3.1, 16d).
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+async function openPurchase() {
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(MODULE_PATHS.materials);
+  await findStock();
+  await user.click(screen.getByRole('button', { name: t('materials.purchase') }));
+  const drawer = within(
+    await screen.findByRole('dialog', { name: t('materials.purchaseForm.title') }),
+  );
+  const field = (key: ParseKeys) => drawer.getByLabelText(new RegExp(`^${escapeRegExp(t(key))}`));
+  // Save waits for a fresh preview answer (the overdraft gate).
+  const save = async () => {
+    const button = drawer.getByRole('button', { name: t('common.actions.save') });
+    await waitFor(() => expect(button).toBeEnabled());
+    await user.click(button);
+  };
+  return { user, drawer, field, save };
+}
+
+async function fillCashTopaz({ user, drawer, field }: Awaited<ReturnType<typeof openPurchase>>) {
+  await drawer.findByRole('option', { name: 'Topaz 100 EC (L)' });
+  await user.selectOptions(field('materials.purchaseForm.material'), 'mat-f1-topaz');
+  await user.type(field('materials.purchaseForm.quantity'), '10');
+  await user.type(field('materials.purchaseForm.price'), '48');
+  await drawer.findAllByRole('option', { name: 'Rauf Hüseynov' });
+  await user.selectOptions(field('materials.purchaseForm.assignedBy'), 'emp-f1-1');
+  await user.selectOptions(field('materials.purchaseForm.paidBy'), 'emp-f1-2');
+}
+
+test('purchase drawer: «Xərc» and the kassa come from the preview, only while fresh; save adds the stock', async () => {
+  const form = await openPurchase();
+  const { user, drawer, field, save } = form;
+  // The kassa line needs no typed figure: the preview answers with the farm balance.
+  expect(
+    await drawer.findByText(
+      t('materials.purchaseForm.kassa', { farm: 'Quba Bağı', balance: money(1_250_000) }),
+    ),
+  ).toBeVisible();
+  await fillCashTopaz(form);
+  const cost = drawer.getByText(t('materials.purchaseForm.cost')).nextElementSibling;
+  await waitFor(() => expect(cost).toHaveTextContent(money(48_000)));
+  // A changed quantity hides the old figure until the backend answers again.
+  await user.type(field('materials.purchaseForm.quantity'), '0');
+  expect(cost).toHaveTextContent('—');
+  await waitFor(() => expect(cost).toHaveTextContent(money(480_000)));
+  await user.clear(field('materials.purchaseForm.quantity'));
+  await user.type(field('materials.purchaseForm.quantity'), '10');
+  await waitFor(() => expect(cost).toHaveTextContent(money(48_000)));
+
+  await save();
+  expect(
+    await screen.findByText(t('materials.purchaseForm.created', { docNo: 'MA-010' })),
+  ).toBeVisible();
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  const topaz = groupOf('IN_STOCK').getByRole('button', { name: /Topaz 100 EC/ });
+  await waitFor(() => expect(within(topaz).getByText('17,50 L')).toBeVisible());
+});
+
+test('purchase drawer: the backend overdraft answer shows the red box and blocks the save', async () => {
+  const form = await openPurchase();
+  const { user, drawer, field, save } = form;
+  await fillCashTopaz(form);
+  await user.clear(field('materials.purchaseForm.quantity'));
+  await user.type(field('materials.purchaseForm.quantity'), '300');
+  expect(
+    await drawer.findByText(
+      t('materials.purchaseForm.overdraft', { farm: 'Quba Bağı', balance: money(1_250_000) }),
+    ),
+  ).toBeVisible();
+  expect(drawer.getByRole('button', { name: t('common.actions.save') })).toBeDisabled();
+  // «Nisyə» moves no cash now: the box goes, the supplier becomes required.
+  await user.selectOptions(field('materials.purchaseForm.pay'), 'CREDIT');
+  await waitFor(() =>
+    expect(drawer.getByRole('button', { name: t('common.actions.save') })).toBeEnabled(),
+  );
+  expect(drawer.queryByLabelText(new RegExp(`^${t('materials.purchaseForm.paidBy')}`))).toBeNull();
+  await save();
+  expect(await drawer.findByText(t('materials.purchaseForm.errors.supplier'))).toBeVisible();
+});
+
+test('purchase drawer: «Köhnə qeyd» asks for no persons and sends retro without them', async () => {
+  let sent: unknown;
+  server.use(
+    http.post(`${env.apiBaseUrl}/v1/purchases`, async ({ request }) => {
+      sent = await request.clone().json();
+    }),
+  );
+  const { user, drawer, field, save } = await openPurchase();
+  await drawer.findByRole('option', { name: 'Topaz 100 EC (L)' });
+  await user.selectOptions(field('materials.purchaseForm.material'), 'mat-f1-topaz');
+  await user.type(field('materials.purchaseForm.quantity'), '5');
+  await user.selectOptions(field('materials.purchaseForm.pay'), 'RETRO');
+  expect(
+    drawer.queryByLabelText(new RegExp(`^${t('materials.purchaseForm.assignedBy')}`)),
+  ).toBeNull();
+  await save();
+  await screen.findByText(t('materials.purchaseForm.created', { docNo: 'MA-010' }));
+  const { clientUuid, ...body } = sent as Record<string, unknown>;
+  expect(typeof clientUuid).toBe('string');
+  expect(body).toEqual({
+    farmId: 'f1',
+    materialId: 'mat-f1-topaz',
+    quantityMilli: 5_000,
+    kind: 'CAPEX',
+    businessDate: todayIso(),
+    retro: true,
+  });
+});
+
+test.each([
+  ['R-28', 'dueDate', 'materials.purchaseForm.errors.duePast', 'CREDIT'],
+  ['3.0.9-3', 'businessDate', 'materials.purchaseForm.errors.futureDate', 'CASH'],
+  ['3.10.5-fk', 'paidById', 'materials.purchaseForm.errors.inactive', 'CASH'],
+] as const)(
+  'purchase drawer: 422 %s on %s shows its text on the field',
+  async (rule, field, key, pay) => {
+    server.use(
+      http.post(`${env.apiBaseUrl}/v1/purchases`, () =>
+        HttpResponse.json(
+          { error: { code: 'VALIDATION', message: 'Invalid', rule, details: { field } } },
+          { status: 422 },
+        ),
+      ),
+    );
+    const form = await openPurchase();
+    await fillCashTopaz(form);
+    if (pay === 'CREDIT') {
+      await form.user.selectOptions(form.field('materials.purchaseForm.pay'), 'CREDIT');
+      await form.user.selectOptions(form.field('materials.purchaseForm.supplier'), 'pty-s-01');
+    }
+    await form.save();
+    expect(await form.drawer.findByText(t(key))).toBeVisible();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  },
+);
+
+test('purchase drawer: 409 OVERDRAFT at save says why and keeps the drawer', async () => {
+  server.use(
+    http.post(`${env.apiBaseUrl}/v1/purchases`, () =>
+      HttpResponse.json(
+        { error: { code: 'OVERDRAFT', message: 'Over', rule: 'R-01', details: { balance: 0 } } },
+        { status: 409 },
+      ),
+    ),
+  );
+  const form = await openPurchase();
+  await fillCashTopaz(form);
+  await form.save();
+  expect(await form.drawer.findByText(t('materials.purchaseForm.errors.overdraft'))).toBeVisible();
+});
+
+test('purchase form: a figure that rounds to 0 at the API scale is not accepted', () => {
+  const values = {
+    materialId: 'mat-f1-topaz',
+    quantity: '1',
+    price: '48',
+    kind: 'CAPEX',
+    pay: 'RETRO',
+    assignedById: '',
+    paidById: '',
+    partyId: '',
+    dueDate: '',
+    date: todayIso(),
+  } as const;
+  expect(purchaseFormSchema.safeParse(values).success).toBe(true);
+  expect(purchaseFormSchema.safeParse({ ...values, quantity: '0,0004' }).success).toBe(false);
+  expect(purchaseFormSchema.safeParse({ ...values, price: '0,004' }).success).toBe(false);
 });

@@ -1,10 +1,12 @@
 import type { z } from 'zod';
 import type {
+  catalogMaterialSchema,
   disposalSchema,
   machineClassSchema,
   materialBatchSchema,
   materialCategorySchema,
   payMethodSchema,
+  purchaseFormSchema,
   purchaseKindSchema,
   purchasePreviewSchema,
   purchaseSchema,
@@ -12,6 +14,8 @@ import type {
   stockSummarySchema,
 } from './schemas';
 
+export type CatalogMaterial = z.infer<typeof catalogMaterialSchema>;
+export type PurchaseFormValues = z.infer<typeof purchaseFormSchema>;
 export type MaterialCategory = z.infer<typeof materialCategorySchema>;
 export type MachineClass = z.infer<typeof machineClassSchema>;
 export type PurchaseKind = z.infer<typeof purchaseKindSchema>;
@@ -32,7 +36,7 @@ export type BatchFilters = {
 };
 
 /**
- * POST /v1/purchases (PMt:40); without `clientUuid` it is also the preview body (AN-81). «Köhnə qeyd» = `retro`: no
+ * POST /v1/purchases (PMt:40). «Köhnə qeyd» = `retro`: no
  * pay method and no persons. CASH / BANK_TRANSFER take `assignedById` + `paidById`, CREDIT `assignedById` + `partyId`
  * (R-26). `unitPrice` is qepik per whole unit, required unless `retro`.
  */
@@ -52,3 +56,6 @@ export type PurchaseRequest = {
 };
 
 export type CreatePurchaseRequest = PurchaseRequest & { clientUuid: string };
+
+/** Preview body (AN-81): the drawer asks while the form is still incomplete, so every field but the farm is optional. */
+export type PurchasePreviewRequest = Partial<PurchaseRequest> & { farmId: string };

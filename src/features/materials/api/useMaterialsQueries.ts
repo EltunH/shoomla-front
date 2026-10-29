@@ -1,8 +1,17 @@
 import { keepPreviousData, skipToken, useQuery } from '@tanstack/react-query';
-import type { BatchFilters, PurchaseRequest } from '../types';
+import type { BatchFilters, PurchasePreviewRequest } from '../types';
 import { materialKeys, materialsApi } from './materialsApi';
 
 // `farmId` null = «Bütün bağlar»: the org-wide answers (owner Q47 b, AN-92), view only.
+
+/** Active catalogue materials of the farm: the purchase drawer's options. */
+export function useCatalogQuery(farmId: string) {
+  return useQuery({
+    queryKey: materialKeys.catalog(farmId),
+    queryFn: ({ signal }) => materialsApi.catalog(farmId, signal),
+    select: (rows) => rows.filter((row) => row.active),
+  });
+}
 
 export function useStockQuery(farmId: string | null) {
   return useQuery({
@@ -33,11 +42,11 @@ export function useDisposalsQuery(farmId: string | null) {
 }
 
 /** «Xərc», kassa line and overdraft of the purchase drawer from the backend (AN-81); null body = nothing to ask. */
-export function usePurchasePreviewQuery(body: PurchaseRequest | null) {
+export function usePurchasePreviewQuery(body: PurchasePreviewRequest | null) {
   return useQuery({
     queryKey: [...materialKeys.farm(body?.farmId ?? ''), 'purchase-preview', body],
     queryFn: body ? ({ signal }) => materialsApi.previewPurchase(body, signal) : skipToken,
     placeholderData: keepPreviousData,
-    staleTime: Infinity,
+    // No staleTime: the kassa balance also moves outside this module (wages, transfers), so a reopened drawer asks again.
   });
 }

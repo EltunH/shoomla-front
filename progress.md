@@ -223,7 +223,19 @@ recommendationNo, missing[], extra[]}` -> `CompleteAgronomyGate` after the dose 
      field-work stock key now under `materialKeys`, one import direction; search folds I/İ/ı and NBSP; no farm-total
      fallback for a category without figures; en count texts; `formatQuantity` to shared/lib; summary farmId from the
      request; retry only failed). Verify: 127 tests, i18n 1057, build.
-   - NEXT: 16d purchase drawer with the mocked purchase preview (AN-81).
+   - 16d done (2026-10-29): `PurchaseDrawer` (F1 «Yeni anbar elementi», width 840): material from
+     `GET /v1/materials/catalog` (new read + mock), qty, price, Tip, Ödəniş incl. «Köhnə qeyd», Tapşırıq verən /
+     Ödəyən (shown once a price is typed, like P:13773), credit due date, supplier (`useSuppliersQuery`), date `max`
+     today; «Xərc», kassa line and overdraft box from the preview (AN-81), shown only while fresh; save waits for a
+     fresh answer and is blocked by an overdraft answer. Errors: 422 R-26 / R-28 / 3.0.9-3 / 3.10.5-fk on the field,
+     409 OVERDRAFT callout, rest toast. Vəziyyət dropped (Q41), Beh later (16i). Deviations: native selects instead of
+     the prototype's search pickers (repo PlanDrawer precedent), no inline «+ Yeni material / təchizatçı» (registry
+     catalogue tab not built), «Xərc» shows «—» instead of «0 ₼» without a backend figure. Prototype compared at
+     1280 / 390. Review high: 10 findings, 7 fixed, 3 kept (supplier picker first 100 rows like the landowner picker;
+     `MILLI` / `toScaled` / `isDecimal` re-exported from field-work instead of moving to shared - a separate refactor;
+     farm switch with the drawer open cannot happen, the modal covers the switcher). Verify: 135 tests, i18n 1092,
+     build.
+   - NEXT: 16e roles, docs, wiki, e2e (Sahib buys 10 L Topaz and sees it in Anbarda; Operator sees no «Alış»).
      - Earlier pointer: 15f PHI / harvest window / agronomy / late-season gates. The sticky actions column over the fact column at
        1280 is the prototype's own layout (table `min-width:1200px`, actions `sticky right:0`, P:1325-1385) - parity, no fix.
    - Earlier NEXT (now phase 15): field work iteration 2 (FIELD_WORK_SPEC 8.2) - attendance tab and material lines first, or the next module

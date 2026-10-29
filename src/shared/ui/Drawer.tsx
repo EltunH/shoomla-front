@@ -7,6 +7,8 @@ import { IconButton } from './IconButton';
 
 const WIDTHS = {
   md: 'md:w-[min(80vw,560px)]',
+  // Materials and finance drawers (prototype P:8450).
+  wide: 'md:w-[min(80vw,840px)]',
   // Planting drawer (prototype P:8450).
   ml: 'md:w-[min(80vw,950px)]',
   // Prototype drawer shell is 80vw (L44-55); its content column is centred at 1060px.

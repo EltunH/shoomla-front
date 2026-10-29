@@ -1,5 +1,8 @@
 export { FieldWorkView } from './components/FieldWorkView';
 export { fieldWorkPermissions } from './permissions';
+export { useEmployeesQuery } from './api/useFieldWorkQueries';
+export { MILLI, QEPIK_PER_MANAT, toScaled } from './format';
+export { isDecimal } from './schemas';
 export { needsWaterFact } from './water';
 export type {
   AttendanceDay,

@@ -231,7 +231,8 @@ ingest after each.
   segment («Tara» «tezliklə»), one farm required (Q47). Verify: typecheck / lint / i18n; handler tests return the
   backend shape; Operator answers carry no money.
 - 16c (done 2026-10-29): stock views (category cards, value strip, state cards, unpriced banner, search, Anbarda / Yararsız groups).
-- 16d: purchase drawer with the mocked purchase preview (AN-81).
+- 16d (done 2026-10-29): purchase drawer with the mocked purchase preview (AN-81); catalogue read for the material
+  options.
 - 16e: roles, docs, wiki, e2e. Iteration 2 = 16f-16i (spec 8.2) plus the V2 machinery mirror behind the Texnika / Aqreqat cards (no slot in the spec); iteration 3 = spec 8.3.
 
 ## Phase W - Frontend wiki as the single entry point (owner 2026-10-28)

@@ -1274,6 +1274,49 @@
       "line": "{{name}} · {{date}}",
       "perUnit": "{{price}}/{{unit}}",
       "footNote": "Material not marked as unusable still shows as available — the stock check will not match. Looking at the stock, the section level is enough; a specific row shows its full material list."
+    },
+    "purchaseForm": {
+      "title": "New stock item",
+      "subtitle": "It enters the warehouse first, then goes into use",
+      "material": "Material",
+      "materialHint": "from the registry",
+      "materialPlaceholder": "choose a material…",
+      "quantity": "Quantity",
+      "price": "Purchase price (₼)",
+      "kind": "Type",
+      "kinds": {
+        "CAPEX": "Capital",
+        "EXPENSE": "Expense"
+      },
+      "pay": "Payment",
+      "pays": {
+        "CASH": "Cash",
+        "BANK_TRANSFER": "Bank transfer",
+        "CREDIT": "On credit (debt)",
+        "RETRO": "Old record — no money moves"
+      },
+      "assignedBy": "Assigned by",
+      "paidBy": "Paid by",
+      "personPlaceholder": "choose an employee…",
+      "personsNote": "Recorded by: {{name}} (from the profile — audit trail). On credit nobody pays now — the payer is written on the payment receipt; an «old record» needs neither.",
+      "dueDate": "Expected payment date",
+      "dueDateHint": "When the credit will be paid — once it passes, an «overdue N days» signal appears (R-28).",
+      "supplier": "Supplier",
+      "supplierHint": "required on credit",
+      "supplierPlaceholder": "choose a supplier…",
+      "date": "Date",
+      "cost": "Cost (quantity × price)",
+      "kassa": "{{farm}} cash desk · balance {{balance}} — a priced purchase goes to the chosen class (Capital/Expense); credit → payable to the supplier",
+      "overdraft": "{{farm}} cash desk balance is {{balance}} — a cash or transfer purchase cannot exceed it. Choose credit or move money between farms first.",
+      "overdraftPastDate": "The lowest {{farm}} cash balance after {{date}} was {{balance}} — a {{amount}} cash purchase on that date takes the cash desk below zero (R-01). If it is an old purchase choose «Old record», or fix the date.",
+      "created": "Purchase recorded — {{docNo}}",
+      "errors": {
+        "supplier": "A credit purchase needs a supplier — the debt is written to them.",
+        "duePast": "The expected payment date cannot be in the past.",
+        "futureDate": "The purchase date cannot be after today.",
+        "inactive": "This record is no longer active — refresh the list and choose another one.",
+        "overdraft": "The cash desk does not cover this purchase (R-01) — choose credit or lower the amount."
+      }
     }
   }
 }
