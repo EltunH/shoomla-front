@@ -40,6 +40,8 @@ export const db = {
   cashBalances: seedCashBalances(),
   /** Last `MA-` number issued (the seed uses MA-001..009). */
   purchaseSequence: 9,
+  /** Last `ÖD-` payment receipt issued (beh, AN-83; the seed has none). */
+  paymentSequence: 0,
   /** Stocktakes written in this session; the seed's own stocktake is already in the batch figures (bt-2). */
   stocktakes: [] as Stocktake[],
   /** Transfers `TR-` written in this session (AN-86; the seed has none). */
@@ -75,6 +77,7 @@ export function resetMockDb() {
   db.disposals = seedDisposals();
   db.cashBalances = seedCashBalances();
   db.purchaseSequence = 9;
+  db.paymentSequence = 0;
   db.stocktakes = [];
   db.transfers = [];
   db.taskPieceRates.clear();

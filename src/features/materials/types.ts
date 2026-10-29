@@ -65,6 +65,8 @@ export type PurchaseRequest = {
   assignedById?: string;
   paidById?: string;
   retro?: boolean;
+  /** Beh on CREDIT (AN-83, inferred): qepik out of the kassa now, paid by a person with cash-out permission. */
+  advance?: { amount: number; paidById: string };
 };
 
 export type CreatePurchaseRequest = PurchaseRequest & { clientUuid: string };
@@ -73,7 +75,11 @@ export type CreatePurchaseRequest = PurchaseRequest & { clientUuid: string };
 export type PriceOverrideRequest = { batchId: string; unitPrice: number }[];
 
 /** Preview body (AN-81): the drawer asks while the form is still incomplete, so every field but the farm is optional. */
-export type PurchasePreviewRequest = Partial<PurchaseRequest> & { farmId: string };
+export type PurchasePreviewRequest = Partial<Omit<PurchaseRequest, 'advance'>> & {
+  farmId: string;
+  /** Beh typed on a credit purchase (AN-83, inferred). */
+  advanceAmount?: number;
+};
 
 /**
  * `POST /v1/stocktakes` (PMt:45): one line per material; `systemMilli` is the stock the user saw (409 `STALE_UPDATE`

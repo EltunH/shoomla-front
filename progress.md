@@ -269,7 +269,15 @@ recommendationNo, missing[], extra[]}` -> `CompleteAgronomyGate` after the dose 
      purchase drawer, stocktake and transfer (third occurrence). Prototype measured at 1280 / 390.
      Review high: 7 findings, 6 fixed, 1 kept (the over-stock line hides while a new quantity is asked: a stale
      answer is never shown). Verify: 152 tests, i18n 1176, build; e2e 28 passed.
-   - NEXT: 16i beh on credit purchases (AN-83) and the payer list with cash permission (AN-91).
+   - 16i done (cloud session 2026-10-29): «Beh — qabaqcadan ödəniş (₼)» under the due date on a priced credit
+     purchase; a beh asks «Ödəyən» and sends `advance{amount, paidById}`; the preview answers `advanceIssue`
+     (OVER_AMOUNT) and puts a beh over the kassa in `overdraft` (BALANCE / PAST_DATE), shown on the beh field; save
+     blocked by either; 409 OVERDRAFT on credit says to lower the beh; toast «Alış + beh {X} ödənildi» (prototype).
+     «Ödəyən» lists `canPayOut !== false` (AN-91, R-53; mock drivers on f1 may not pay); 422 R-53 on «Ödəyən».
+     422 text mapping is a rule table now. Review high: 7 findings, 6 fixed, 1 kept (beh toast without the doc
+     number: the prototype's text). Verify: 155 tests, i18n 1185, build; e2e 28 passed.
+   - NEXT: Materials iteration 2 complete. Iteration 3 (spec 8.3: «Sahədə işlək» + orphan modals AN-87, Tara AN-90,
+     export AN-89) or the next module - ask the owner.
      - Earlier pointer: 15f PHI / harvest window / agronomy / late-season gates. The sticky actions column over the fact column at
        1280 is the prototype's own layout (table `min-width:1200px`, actions `sticky right:0`, P:1325-1385) - parity, no fix.
    - Earlier NEXT (now phase 15): field work iteration 2 (FIELD_WORK_SPEC 8.2) - attendance tab and material lines first, or the next module

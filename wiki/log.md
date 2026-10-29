@@ -259,3 +259,12 @@ Back to [[index]].
   in the preview body, shared hook), 1 kept (the over-stock line hides while a new quantity is asked).
 - Verify: 152 tests, i18n 1176 keys, build; e2e 28 passed. Repo 831c55e. Next: 16i. Pages: [[Materials and Stock]],
   [[Module Status]], [[API Needs]], [[index]].
+
+## [2026-10-29] build | Materials 16i - beh and payer permission (cloud session)
+- Purchase drawer «Beh» on credit (AN-83): preview `advanceIssue` and the beh in `overdraft`, shown on the field;
+  «Ödəyən» required with a beh and limited to `canPayOut` employees (AN-91, R-53). Iteration 2 complete.
+- Review high: 7 findings, 6 fixed (409 text on credit, beh over kassa through `overdraft` with the past-date case,
+  stale comments, rule table for 422 texts, shared person option mapper, mock narrowing), 1 kept (prototype toast).
+- Found, not fixed: field-work wage payer list ignores `canPayOut` (logged in [[Materials and Stock]] «Next»).
+- Verify: 155 tests, i18n 1185 keys, build; e2e materials 8 passed. Repo 820deea. Next: owner choice (iteration 3
+  or next module). Pages: [[Materials and Stock]], [[Module Status]], [[API Needs]], [[index]].

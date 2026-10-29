@@ -219,7 +219,6 @@ until complete, «0 ₼» cost, kassa line.
 | Difference                                                               | Why                                                                |
 | ------------------------------------------------------------------------ | ------------------------------------------------------------------ |
 | No «Vəziyyət» select and its hint                                        | owner Q41 (a): every purchase lands «Anbarda»                      |
-| No «Beh» field on a credit purchase                                      | 16i (AN-83, backend MVP-2)                                         |
 | «Xərc» shows «—» for the 300 ms until a new preview answer               | the amount is the backend's (AN-81); a stale figure is never shown |
 | Price required for Nağd / Köçürmə / Nisyə (save grey without it)         | owner Q44 (a), backend 422                                         |
 | Material and worker «+ Yeni … (tam forma)» rows disabled with «tezliklə» | registry catalogue tab and staff module not built (Q17)            |
@@ -256,3 +255,15 @@ lighter grey «Transfer et»; text nodes within 0-5px.
 | A material missing from the receiving catalogue gives an error on «Haraya» | the prototype has no per-farm catalogue; text (inferred), AN-86           |
 | Phone: quantity and date columns 145 / 145px (prototype 142 / 152)         | the prototype's date input widens its column by its own min width         |
 | Picker «+ Yeni işçi … (tam forma)» row disabled with «tezliklə»            | staff module not built (Q17), as in the purchase drawer                   |
+
+## Materials 16i (beh, payer list)
+
+Checked 2026-10-29 with a Playwright screenshot of the purchase drawer at 1280 (credit, beh over the amount); the beh
+field uses the same label, optional marker, input and hint as the due-date field measured in 16d, under it like the
+prototype (P:5098).
+
+| Difference                                                                      | Why                                                                     |
+| ------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Beh error shows as the field error (12px, red input wash), no `alert-circle`    | shared `Field` error style, as the due-date error                       |
+| Beh error appears once the preview answers the typed beh                        | the checks are the backend's (AN-83); no frontend comparison of amounts |
+| «Ödəyən» lists only people the backend marks `canPayOut`; the user is not added | persons are employees (AN-91); the prototype also lists system users    |
