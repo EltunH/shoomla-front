@@ -225,9 +225,14 @@ Owner rule: prototype features, backend figures (missing backend parts mocked, l
 sub-phase with green `npm run verify`, `/code-review` high on multi-file changes, prototype check at 1280 / 390, wiki
 ingest after each.
 
-- 16a: spec `docs/design/MATERIALS_SPEC.md` (read-only analysis: prototype, backend 3.07 + PLAN-materials, product
-  wiki, gap report), API needs from AN-78, owner questions from Q39, iteration split. Verify: every claim cited.
-- 16b+: per the spec's iteration split.
+- 16a (done 2026-10-29, fa7e866): spec `docs/design/MATERIALS_SPEC.md` (594 lines, cites spot-checked), AN-78..AN-91,
+  Q39-Q49 (defaults proposed), split in spec section 8.
+- 16b: feature skeleton `features/materials` (schemas, api, permissions), MSW mocks per spec 7, page header «Alış»,
+  segment («Tara» «tezliklə»), one farm required (Q47). Verify: typecheck / lint / i18n; handler tests return the
+  backend shape; Operator answers carry no money.
+- 16c: stock views (category cards, value strip, state cards, unpriced banner, search, Anbarda / Yararsız groups).
+- 16d: purchase drawer with the mocked purchase preview (AN-81).
+- 16e: roles, docs, wiki, e2e. Iteration 2 = 16f-16i (spec 8.2); iteration 3 = spec 8.3.
 
 ## Phase W - Frontend wiki as the single entry point (owner 2026-10-28)
 

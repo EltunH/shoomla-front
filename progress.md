@@ -203,7 +203,10 @@ recommendationNo, missing[], extra[]}` -> `CompleteAgronomyGate` after the dose 
        and no split note), 1 fixed differently (piece switch clears a bad hidden day rate - a plan-level Zod refine
        would not run while other fields fail), 1 kept (OVER_SOLUTION water text during a placeholder answer: one
        fetch long, no honest substitute text). Verify: 113 tests, i18n 1021, build.
-     - NEXT: phase 15 complete. Owner picks the next module (wiki «Product Map»).
+     - Phase 15 complete.
+6. Phase 16 Materials & Stock (owner 2026-10-29 «davam edək» on the recommendation):
+   - 16a done (fa7e866): `docs/design/MATERIALS_SPEC.md`, AN-78..AN-91, Q39-Q49 (defaults proposed, not yet applied).
+   - NEXT: 16b feature skeleton + MSW mocks (task_plan phase 16; spec sections 4, 7, 8.1).
      - Earlier pointer: 15f PHI / harvest window / agronomy / late-season gates. The sticky actions column over the fact column at
        1280 is the prototype's own layout (table `min-width:1200px`, actions `sticky right:0`, P:1325-1385) - parity, no fix.
    - Earlier NEXT (now phase 15): field work iteration 2 (FIELD_WORK_SPEC 8.2) - attendance tab and material lines first, or the next module
