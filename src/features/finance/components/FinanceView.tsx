@@ -7,6 +7,7 @@ import { Button, Callout, ComingSoon, EmptyState, PageHeader } from '@/shared/ui
 import { financePermissions } from '../permissions';
 import { CREATE_LABELS, isTab, SUBTITLES } from '../tabs';
 import type { FinanceTab } from '../types';
+import { ExpensesTab } from './ExpensesTab';
 import { FinanceTabBar } from './FinanceTabBar';
 
 /** «Maliyyə» screen (FINANCE_SPEC 1.2, sub-phase 17b): header, sticky tab bar with the lock chip, the tab in the URL. */
@@ -64,11 +65,18 @@ export function FinanceView() {
         onSelect={select}
         farmIds={farmId ? [farmId] : farms.map((farm) => farm.id)}
       />
-      <EmptyState
-        icon={<Landmark aria-hidden className="size-[22px]" />}
-        title={t(`finance.tabs.${tab}`)}
-        description={t('common.comingSoon')}
-      />
+      {tab === 'xerc' ? (
+        // key: another farm (or «Bütün bağlar») starts with fresh lists.
+        <ExpensesTab key={farmId ?? 'all'} farmId={farmId} canWrite={permissions.canWrite} />
+      ) : (
+        <div className="mt-[14px]">
+          <EmptyState
+            icon={<Landmark aria-hidden className="size-[22px]" />}
+            title={t(`finance.tabs.${tab}`)}
+            description={t('common.comingSoon')}
+          />
+        </div>
+      )}
     </>
   );
 }

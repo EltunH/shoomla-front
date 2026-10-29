@@ -1451,6 +1451,76 @@
       "none": "Dövr kilidi",
       "date": "Kilid: {{date}}",
       "perFarm": "Kilid: bağ-bağ"
+    },
+    "expenses": {
+      "total": "Ümumi məsrəf",
+      "totalSub": "{{period}} · işçilik, dərman, gübrə, yanacaq, su",
+      "yearPeriod": "{{year}} il",
+      "allYearsPeriod": "bütün illər",
+      "year": "İl",
+      "allYears": "Bütün illər",
+      "searchLabel": "Məsrəflərdə axtar",
+      "search": "axtar: tərəf, sənəd №, təsvir, məbləğ…",
+      "statusLabel": "Status",
+      "statusAll": "Status — hamısı",
+      "categoryLabel": "Kateqoriya",
+      "categoryAll": "Kateqoriya — hamısı",
+      "from": "Başlanğıc tarix",
+      "to": "Son tarix",
+      "results": "{{count}} nəticə",
+      "openGroup": "Ödəniləsilər — borc qalan qeydlər ({{count}})",
+      "allGroup": "Bütün məsrəflər",
+      "columns": {
+        "party": "Tərəf / Sənəd",
+        "date": "Tarix",
+        "category": "Kateqoriya",
+        "description": "Təsvir",
+        "status": "Status",
+        "amount": "Məbləğ",
+        "actions": "Əməliyyat"
+      },
+      "settled": "ödənişlə bağlanıb",
+      "partialNote": "qeydin cəmi {{amount}}, qismən ödənilib — QALIQ göstərilir",
+      "pay": "Ödə",
+      "view": "{{docNo}} — ətraflı bax",
+      "void": "{{docNo}} — ləğv et",
+      "more": "Daha {{count}} göstər ({{left}} qalıb)",
+      "noMatch": "Seçimə uyğun qeyd yoxdur."
+    },
+    "status": {
+      "owed": "veriləcək",
+      "partial": "qismən",
+      "paid": "ödənilib",
+      "confirmed": "təsdiqlənmiş",
+      "void": "ləğv",
+      "retro": "köhnə qeyd"
+    },
+    "salary": {
+      "title": "Aylıq maaşlar",
+      "banner": "{{count}} aylıq işçi · {{month}}: {{done}} hesablanıb, {{left}} qalır",
+      "noStaff": "Aylıq maaşlı işçi hələ yoxdur — «İşçi əlavə et» ilə yaradın; qeydlər Reyestr → İşçilər tabında saxlanır.",
+      "calculate": "Maaş hesabla",
+      "addStaff": "İşçi əlavə et"
+    },
+    "payables": {
+      "title": "Veriləcəklər",
+      "sub": "Ödənilməmiş borclar (tərəf üzrə canlı balans, {{scope}}) — cəmi",
+      "allFarms": "bütün bağlar",
+      "thisFarm": "bu bağ",
+      "more": "+{{count}} tərəf · {{amount}} — hamısına bax",
+      "amountRecords": "{{amount}} · {{count}} qeyd",
+      "late": "gecikib {{count}} gün",
+      "allTitle": "Veriləcəklər — tam siyahı",
+      "allSub": "Ödənilməmiş borclar (tərəf üzrə canlı balans) — cəmi {{amount}}",
+      "search": "Tərəf adı ilə axtar...",
+      "noMatch": "Axtarışa uyğun borc tapılmadı",
+      "types": {
+        "SUPPLIER": "Təchizatçı",
+        "LANDOWNER": "Torpaq sahibi",
+        "CUSTOMER": "Müştəri",
+        "WAGE": "İşçi / briqada",
+        "EMPLOYEE": "İşçi / briqada"
+      }
     }
   }
 }

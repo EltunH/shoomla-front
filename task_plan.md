@@ -257,7 +257,10 @@ Same rules as phase 16: prototype features, backend figures; one commit per sub-
   `FINANCE_BACKEND.md`; AN-93..AN-113; Q50 (Ziyan). Göndərmələr and Saxlama lotları are never built (MVP rule).
 - 17b (done 2026-10-29): `features/finance` skeleton, header, sticky tab bar («Daha çox», tab in the URL), lock chip
   (`farm-settings.lockDate`), roles, MSW events ledger (manual + purchase rows) with `GET /v1/finance/events`.
-- Next: 17c Məsrəf read, then 17d-17e read views, 17f-17j money writes, 17k-17n (spec section 8).
+- 17c (done 2026-10-29): Məsrəf read - year card, salary card, Veriləcəklər + full list, server filters in the URL,
+  groups «Ödəniləsilər» / «Bütün məsrəflər» paged; summary (AN-95) and payables (AN-96) mocked.
+- Follow-up found in 17c: the main chunk is 500.56 kB (Vite warns above 500): lazy-load the `en` locale.
+- Next: 17d Sərmayə + Gəlir read, then 17e Kassa & Balanslar, 17f-17j money writes, 17k-17n (spec section 8).
 
 ## Phase W - Frontend wiki as the single entry point (owner 2026-10-28)
 

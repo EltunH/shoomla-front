@@ -1,7 +1,9 @@
 import type { FinanceEvent } from '@/features/finance';
 import type { Purchase } from '@/features/materials';
 import type { Party } from '@/features/registry';
+import { formatMoney, formatQuantity } from '@/shared/lib/format';
 import { STAMP } from './fixtures';
+import { materialOf } from './materials';
 
 // Finance ledger seed and the backend's derived rows (3.08 spine, FINANCE_SPEC section 7), reproduced for the mock
 // only. App code renders the API rows. Manual records are seeded here; purchases (`MA-`) are derived from the
@@ -152,6 +154,23 @@ const SEEDS: EventSeed[] = [
   },
 ];
 
+/** Finance categories of the registry (mock ids; the registry's finance categories tab is not built). */
+export const FINANCE_CATEGORIES = [
+  'Kommunal',
+  'Yanacaq',
+  'Təmir',
+  'Gübrə',
+  'Aylıq maaş',
+  'Material alışı',
+  'Suvarma sistemi',
+  'Quyu',
+  'Torpaq işləri',
+  'Məhsul satışı',
+].map((name, index) => ({ id: `fc-${String(index + 1)}`, name }));
+
+const categoryIdOf = (name: string | null) =>
+  FINANCE_CATEGORIES.find((item) => item.name === name)?.id ?? null;
+
 /** R-24 derived state: only owed records have one (mock: the seeded paid share). */
 function paymentFigures(payment: FinanceEvent['payment'], amount: number, paidAmount = 0) {
   if (payment !== 'OWED') return { paidAmount: null, openAmount: null, paymentState: null };
@@ -170,7 +189,7 @@ export function seedFinanceEvents(): FinanceEvent[] {
     docNo: seed.docNo,
     kind: seed.kind,
     businessDate: seed.businessDate,
-    categoryId: null,
+    categoryId: categoryIdOf(seed.categoryName ?? null),
     categoryName: seed.categoryName ?? null,
     partyId: seed.partyId ?? null,
     partyName: null,
@@ -189,6 +208,13 @@ export function seedFinanceEvents(): FinanceEvent[] {
   }));
 }
 
+/** «{material} — {qty} × {price}/{unit}» like the prototype's purchase rows (P:8121-8123). */
+function purchaseText(purchase: Purchase) {
+  const material = materialOf(purchase.materialId);
+  if (!material || purchase.unitPrice === null || purchase.unitPrice === undefined) return null;
+  return `${material.name} — ${formatQuantity(purchase.quantityMilli, material.unit)} × ${formatMoney(purchase.unitPrice)}/${material.unit}`;
+}
+
 /** A priced purchase is a finance record of its kind (purchase finance event, S7:254); unpriced retro ones are not. */
 export function purchaseEvent(purchase: Purchase): FinanceEvent | null {
   if (purchase.amount === null || purchase.amount === undefined) return null;
@@ -199,7 +225,7 @@ export function purchaseEvent(purchase: Purchase): FinanceEvent | null {
     docNo: purchase.docNo,
     kind: purchase.kind,
     businessDate: purchase.businessDate,
-    categoryId: null,
+    categoryId: categoryIdOf('Material alışı'),
     categoryName: 'Material alışı',
     partyId: purchase.partyId,
     partyName: null,
@@ -208,6 +234,7 @@ export function purchaseEvent(purchase: Purchase): FinanceEvent | null {
     status: purchase.status,
     sourceModule: 'PURCHASE',
     note: null,
+    description: purchaseText(purchase),
     assignedById: purchase.assignedById,
     paidById: purchase.paidById,
     machineId: null,
