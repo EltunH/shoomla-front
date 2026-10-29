@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { ParseKeys } from 'i18next';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   CircleAlert,
   ClipboardCheck,
@@ -21,7 +21,7 @@ import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { useFieldError } from '@/shared/i18n';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatKg, formatMoney, formatQuantity } from '@/shared/lib/format';
-import { Button, Field, Input, Modal, Select, toast } from '@/shared/ui';
+import { Button, Field, FormSearchSelect, Input, Modal, toast } from '@/shared/ui';
 import { useCompleteMutation } from '../api/useFieldWorkMutations';
 import {
   useCompletePreviewQuery,
@@ -211,6 +211,8 @@ export function CompleteDialog({
       'waterLakeId',
     ],
   });
+  // Ids of the per-line search pickers, so their hidden labels name them.
+  const pickerId = useId();
   // One line from the first batch once the stock is known (prototype `_seedConfirmMats`, P:10871).
   const isSeeded = useRef(false);
   useEffect(() => {
@@ -797,11 +799,13 @@ export function CompleteDialog({
   const attendeeChoices = lookups.employees.filter(
     (person) => person.payMode !== 'HOURLY' && person.payMode !== 'DAILY',
   );
-  const personOptions = lookups.people.map((person) => (
-    <option key={person.id} value={person.id}>
-      {person.isMe ? t('fieldWork.me', { name: person.name }) : person.name}
-    </option>
-  ));
+  const personOptions = lookups.people.map((person) => ({
+    value: person.id,
+    label: person.isMe ? t('fieldWork.me', { name: person.name }) : person.name,
+  }));
+  const varietyOptions = planted.map((id) => ({ value: id, label: lookups.varietyName(id) }));
+  const batchOptions = spendable.map((item) => ({ value: item.id, label: batchLabel(item) }));
+  const personAdd = { fullLabel: t('fieldWork.complete.addPerson') };
 
   return (
     <Modal
@@ -855,18 +859,21 @@ export function CompleteDialog({
             </p>
             {harvestRows.fields.map((row, index) => (
               <div key={row.id} className="mb-[7px] flex items-center gap-2">
-                <Select
-                  {...form.register(`harvest.${index}.varietyId`)}
-                  aria-label={t('fieldWork.complete.variety')}
-                  className="min-w-0 flex-1 rounded-[8px] px-[9px] py-2 text-compact"
-                >
-                  <option value="">{t('fieldWork.complete.variety')}</option>
-                  {planted.map((id) => (
-                    <option key={id} value={id}>
-                      {lookups.varietyName(id)}
-                    </option>
-                  ))}
-                </Select>
+                {/* Search picker «sort axtar…» (cs.sel, P:4617). */}
+                <div className="min-w-0 flex-1">
+                  <label htmlFor={`${pickerId}-sort-${row.id}`} className="sr-only">
+                    {t('fieldWork.complete.variety')}
+                  </label>
+                  <FormSearchSelect
+                    control={form.control}
+                    name={`harvest.${index}.varietyId`}
+                    id={`${pickerId}-sort-${row.id}`}
+                    options={varietyOptions}
+                    placeholder={t('fieldWork.complete.varietyPlaceholder')}
+                    emptyText={t('fieldWork.complete.noMatch')}
+                    inputClassName="min-h-0 rounded-[8px] px-[9px] py-2 text-compact"
+                  />
+                </div>
                 <Input
                   {...form.register(`harvest.${index}.kg`)}
                   inputMode="decimal"
@@ -1077,19 +1084,22 @@ export function CompleteDialog({
               return (
                 <div key={row.id} className="py-[5px]">
                   <div className="flex items-center gap-[7px]">
-                    <Select
-                      {...form.register(`materials.${index}.batchId`)}
-                      aria-label={t('fieldWork.complete.materialPick')}
-                      aria-invalid={Boolean(rowError?.batchId)}
-                      className="min-w-0 flex-1 rounded-[8px] px-[9px] py-[7px] text-compact"
-                    >
-                      <option value="">{t('fieldWork.complete.materialPick')}</option>
-                      {spendable.map((item) => (
-                        <option key={item.id} value={item.id}>
-                          {batchLabel(item)}
-                        </option>
-                      ))}
-                    </Select>
+                    {/* Search picker «material axtar…» (cm.sel, P:4720). */}
+                    <div className="min-w-0 flex-1">
+                      <label htmlFor={`${pickerId}-mat-${row.id}`} className="sr-only">
+                        {t('fieldWork.complete.materialPick')}
+                      </label>
+                      <FormSearchSelect
+                        control={form.control}
+                        name={`materials.${index}.batchId`}
+                        id={`${pickerId}-mat-${row.id}`}
+                        aria-invalid={Boolean(rowError?.batchId)}
+                        options={batchOptions}
+                        placeholder={t('fieldWork.complete.materialPlaceholder')}
+                        emptyText={t('fieldWork.complete.noMatch')}
+                        inputClassName="min-h-0 rounded-[8px] px-[9px] py-[7px] text-compact"
+                      />
+                    </div>
                     <Input
                       {...form.register(`materials.${index}.quantity`)}
                       inputMode="decimal"
@@ -1508,14 +1518,17 @@ export function CompleteDialog({
                     error={fieldError(errors.assignedById)}
                   >
                     {(control) => (
-                      <Select
+                      // Search picker «işçi axtar…» (selCwT, P:4809).
+                      <FormSearchSelect
                         {...control}
-                        {...form.register('assignedById')}
-                        className="text-compact"
-                      >
-                        <option value="">{t('fieldWork.complete.pickPerson')}</option>
-                        {personOptions}
-                      </Select>
+                        control={form.control}
+                        name="assignedById"
+                        options={personOptions}
+                        placeholder={t('fieldWork.complete.personPlaceholder')}
+                        emptyText={t('fieldWork.complete.noMatch')}
+                        add={personAdd}
+                        inputClassName="text-compact"
+                      />
                     )}
                   </Field>
                   {wageStatus === 'PAID' && (
@@ -1526,14 +1539,17 @@ export function CompleteDialog({
                       error={fieldError(errors.paidById)}
                     >
                       {(control) => (
-                        <Select
+                        // Search picker «işçi axtar…» (selCwO, P:4810).
+                        <FormSearchSelect
                           {...control}
-                          {...form.register('paidById')}
-                          className="text-compact"
-                        >
-                          <option value="">{t('fieldWork.complete.pickPerson')}</option>
-                          {personOptions}
-                        </Select>
+                          control={form.control}
+                          name="paidById"
+                          options={personOptions}
+                          placeholder={t('fieldWork.complete.personPlaceholder')}
+                          emptyText={t('fieldWork.complete.noMatch')}
+                          add={personAdd}
+                          inputClassName="text-compact"
+                        />
                       )}
                     </Field>
                   )}

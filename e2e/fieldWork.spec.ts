@@ -13,9 +13,9 @@ test('owner plans a mowing line and completes it', async ({ page }) => {
   const drawer = page.getByRole('dialog', { name: 'Yeni əməliyyat' });
   // The day wage comes from the backend preview (4 × 25 ₼).
   await expect(drawer.getByText('100 ₼')).toHaveCount(2);
-  await drawer
-    .getByRole('combobox', { name: 'iş növü seçin' })
-    .selectOption({ label: 'Ot biçini' });
+  // Search pickers (prototype `mkSel`): focus opens the list, a click on the option picks.
+  await drawer.getByRole('combobox', { name: 'iş növü seçin' }).click();
+  await drawer.getByRole('option', { name: 'Ot biçini' }).click();
   await drawer.getByRole('button', { name: 'Yadda saxla' }).click();
   await expect(drawer).toBeHidden();
 
@@ -24,9 +24,8 @@ test('owner plans a mowing line and completes it', async ({ page }) => {
   const dialog = page.getByRole('dialog', { name: 'İşi tamamla — axşam faktı' });
   await dialog.getByLabel('Axşam: faktiki kəmiyyət').fill('12');
   await dialog.getByRole('button', { name: 'Veriləcək — işçi borcu' }).click();
-  await dialog
-    .getByLabel('Tapşırıq verən', { exact: false })
-    .selectOption({ label: 'Elşən Quliyev' });
+  await dialog.getByLabel('Tapşırıq verən', { exact: false }).click();
+  await dialog.getByRole('option', { name: 'Elşən Quliyev' }).click();
   await dialog.getByRole('button', { name: 'İşi tamamla' }).click();
 
   await expect(row.getByText('tamamlandı')).toBeVisible();
@@ -44,18 +43,16 @@ test('owner completes a spray with a batch line and a dose reason', async ({ pag
   await row.getByRole('button', { name: 'Tamamla' }).click();
   const dialog = page.getByRole('dialog', { name: 'İşi tamamla — axşam faktı' });
   await dialog.getByLabel('Axşam: faktiki kəmiyyət').fill('44');
-  await dialog
-    .getByRole('combobox', { name: 'material seçin' })
-    // Topaz, 2,5 L at 48 ₼/L (the label has a no-break space before ₼).
-    .selectOption('bt-3');
+  await dialog.getByRole('combobox', { name: 'material seçin' }).click();
+  // Topaz, 2,5 L at 48 ₼/L (the label has a no-break space before ₼).
+  await dialog.getByRole('option', { name: /^Topaz 100 EC — 2,50 L/ }).click();
   await dialog.getByLabel('Sərf miqdarı').fill('0,5');
   await dialog.getByLabel('İşçi məhlul — su, cəm L', { exact: false }).fill('1000');
   await expect(dialog.getByText(/fakt 50 vs norma 40 ml\/100L \(\+25%\)/)).toBeVisible();
   await dialog.getByLabel('Səbəb * — məs. güclü sirayət, aqronom göstərişi').fill('Güclü sirayət');
   await dialog.getByRole('button', { name: 'Veriləcək — işçi borcu' }).click();
-  await dialog
-    .getByLabel('Tapşırıq verən', { exact: false })
-    .selectOption({ label: 'Elşən Quliyev' });
+  await dialog.getByLabel('Tapşırıq verən', { exact: false }).click();
+  await dialog.getByRole('option', { name: 'Elşən Quliyev' }).click();
   await dialog.getByRole('button', { name: 'İşi tamamla' }).click();
 
   await expect(row.getByText('tamamlandı')).toBeVisible();
@@ -77,9 +74,8 @@ test('owner completes a piece-paid pruning line', async ({ page }) => {
   await expect(dialog.getByText(/30 cərgə × orta 70 ağac ≈ 2100 ağac/)).toBeVisible();
   await expect(dialog.getByText(/× 0,20 ₼ = 420\s₼ · 3 nəfər → adambaşı 140\s₼/)).toBeVisible();
   await dialog.getByRole('button', { name: 'Veriləcək — işçi borcu' }).click();
-  await dialog
-    .getByLabel('Tapşırıq verən', { exact: false })
-    .selectOption({ label: 'Elşən Quliyev' });
+  await dialog.getByLabel('Tapşırıq verən', { exact: false }).click();
+  await dialog.getByRole('option', { name: 'Elşən Quliyev' }).click();
   await dialog.getByRole('button', { name: 'İşi tamamla' }).click();
 
   await expect(row.getByText('tamamlandı')).toBeVisible();
@@ -110,9 +106,8 @@ test('owner completes a tractor line with motor-hours and fuel', async ({ page }
     dialog.getByText(/^Əsas çən · qalıq 500 L — Verilmə iş qeydinə \(Sİ-011\)/),
   ).toBeVisible();
   await dialog.getByRole('button', { name: 'Veriləcək — işçi borcu' }).click();
-  await dialog
-    .getByLabel('Tapşırıq verən', { exact: false })
-    .selectOption({ label: 'Elşən Quliyev' });
+  await dialog.getByLabel('Tapşırıq verən', { exact: false }).click();
+  await dialog.getByRole('option', { name: 'Elşən Quliyev' }).click();
   await dialog.getByRole('button', { name: 'İşi tamamla' }).click();
   await expect(row.getByText('tamamlandı')).toBeVisible();
 
@@ -140,9 +135,8 @@ test('owner completes an irrigation line with its water fact', async ({ page }) 
   await expect(dialog.getByLabel('Göl', { exact: true })).toHaveValue('lake-f1-1');
   await dialog.getByLabel('Axşam: faktiki kəmiyyət').fill('10');
   await dialog.getByRole('button', { name: 'Veriləcək — işçi borcu' }).click();
-  await dialog
-    .getByLabel('Tapşırıq verən', { exact: false })
-    .selectOption({ label: 'Elşən Quliyev' });
+  await dialog.getByLabel('Tapşırıq verən', { exact: false }).click();
+  await dialog.getByRole('option', { name: 'Elşən Quliyev' }).click();
   await dialog.getByRole('button', { name: 'İşi tamamla' }).click();
   await expect(dialog.getByText('Neçə saat suvarıldığını yazın — məcburidir.')).toBeVisible();
   await dialog.getByLabel('Neçə saat', { exact: false }).fill('4');
@@ -166,9 +160,8 @@ test('owner completes a PHI harvest and resolves the stored lot', async ({ page 
   await dialog.getByPlaceholder('kq *').fill('700');
   await dialog.getByLabel('PHI keçmədən yığım səbəbi').fill('Yalnız şirəyə gedir');
   await dialog.getByRole('button', { name: 'Veriləcək — işçi borcu' }).click();
-  await dialog
-    .getByLabel('Tapşırıq verən', { exact: false })
-    .selectOption({ label: 'Elşən Quliyev' });
+  await dialog.getByLabel('Tapşırıq verən', { exact: false }).click();
+  await dialog.getByRole('option', { name: 'Elşən Quliyev' }).click();
   await dialog.getByRole('button', { name: 'İşi tamamla' }).click();
   await expect(harvest.getByText('tamamlandı')).toBeVisible();
   await expect(harvest.getByRole('button', { name: 'PHI', exact: true })).toBeVisible();

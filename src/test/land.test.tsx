@@ -32,10 +32,9 @@ test('creates a parcel through the wizard and opens it', async () => {
   await user.click(screen.getByRole('button', { name: t('land.add', { term: 'Kvartal' }) }));
 
   const drawer = await screen.findByRole('dialog');
-  await user.selectOptions(
-    within(drawer).getByLabelText(t('land.wizard.product'), { exact: false }),
-    'Alma',
-  );
+  // Search picker (prototype `mkSel`): focus opens the list, a click picks.
+  await user.click(within(drawer).getByLabelText(t('land.wizard.product'), { exact: false }));
+  await user.click(await within(drawer).findByRole('option', { name: 'Alma' }));
   await user.click(within(drawer).getByRole('button', { name: t('land.wizard.next') }));
   await user.type(within(drawer).getByLabelText(t('land.wizard.rowCount'), { exact: false }), '20');
   await user.type(within(drawer).getByLabelText(t('land.wizard.length'), { exact: false }), '150');
@@ -68,10 +67,9 @@ test('a backend R-29 rejection is shown on the rows step', async () => {
   await findTable();
   await user.click(screen.getByRole('button', { name: t('land.add', { term: 'Kvartal' }) }));
   const drawer = await screen.findByRole('dialog');
-  await user.selectOptions(
-    within(drawer).getByLabelText(t('land.wizard.product'), { exact: false }),
-    'Alma',
-  );
+  // Search picker (prototype `mkSel`): focus opens the list, a click picks.
+  await user.click(within(drawer).getByLabelText(t('land.wizard.product'), { exact: false }));
+  await user.click(await within(drawer).findByRole('option', { name: 'Alma' }));
   await user.click(within(drawer).getByRole('button', { name: t('land.wizard.next') }));
   await user.type(within(drawer).getByLabelText(t('land.wizard.rowCount'), { exact: false }), '10');
   // 100 trees at 3 m need at least 300 m; the backend rejects 150 m (rule R-29).
@@ -212,10 +210,9 @@ test('the lease expiry notice comes from the backend banner', async () => {
 
 test('a leased parcel needs a landowner before leaving the first step', async () => {
   const { user, drawer } = await openWizardFromList();
-  await user.selectOptions(
-    within(drawer).getByLabelText(t('land.wizard.product'), { exact: false }),
-    'Alma',
-  );
+  // Search picker (prototype `mkSel`): focus opens the list, a click picks.
+  await user.click(within(drawer).getByLabelText(t('land.wizard.product'), { exact: false }));
+  await user.click(await within(drawer).findByRole('option', { name: 'Alma' }));
   await user.selectOptions(
     within(drawer).getByLabelText(t('land.wizard.tenure'), { exact: false }),
     'LEASE',
@@ -227,10 +224,9 @@ test('a leased parcel needs a landowner before leaving the first step', async ()
 
 test('creates a leased parcel with its landowner', async () => {
   const { user, drawer } = await openWizardFromList();
-  await user.selectOptions(
-    within(drawer).getByLabelText(t('land.wizard.product'), { exact: false }),
-    'Alma',
-  );
+  // Search picker (prototype `mkSel`): focus opens the list, a click picks.
+  await user.click(within(drawer).getByLabelText(t('land.wizard.product'), { exact: false }));
+  await user.click(await within(drawer).findByRole('option', { name: 'Alma' }));
   await user.selectOptions(
     within(drawer).getByLabelText(t('land.wizard.tenure'), { exact: false }),
     'LEASE',

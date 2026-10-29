@@ -68,7 +68,12 @@ export function MaterialsView() {
         </Callout>
       )}
       {/* key: another farm (or «Bütün bağlar») starts with fresh filters. */}
-      <StockView key={farmId ?? 'all'} farmId={farmId} seesMoney={permissions.seesMoney} />
+      <StockView
+        key={farmId ?? 'all'}
+        farmId={farmId}
+        seesMoney={permissions.seesMoney}
+        canPrice={canPurchase}
+      />
       {isBuying && canPurchase && (
         <PurchaseDrawer farmId={farmId} onClose={() => setIsBuying(false)} />
       )}

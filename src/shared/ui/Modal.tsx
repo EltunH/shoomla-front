@@ -28,9 +28,10 @@ type ModalProps = {
   width?: keyof typeof WIDTHS;
   /**
    * form: 17px title, close button, buttons on the left (catAdd L4140). confirm: icon tile + 16px title, no close
-   * button, buttons on the right (regDelOpen L4021).
+   * button, buttons on the right (regDelOpen L4021). list: 16px title, close button, 6px under the header, buttons on
+   * the right (bulk price P:3933-3952).
    */
-  variant?: 'form' | 'confirm';
+  variant?: 'form' | 'confirm' | 'list';
   children?: ReactNode;
 };
 
@@ -50,6 +51,7 @@ export function Modal({
   children,
 }: ModalProps) {
   const isConfirm = variant === 'confirm';
+  const isList = variant === 'list';
   const { t } = useTranslation();
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -69,7 +71,7 @@ export function Modal({
                 <Dialog.Title
                   className={cn(
                     'font-bold text-ink',
-                    isConfirm ? 'text-modal-title' : 'text-drawer-title',
+                    isConfirm || isList ? 'text-modal-title' : 'text-drawer-title',
                   )}
                 >
                   {title}
@@ -89,11 +91,11 @@ export function Modal({
                 </Dialog.Close>
               )}
             </div>
-            {/* Confirm dialogs sit 12px under the header and 20px above the buttons; forms use 16 / 16. */}
+            {/* Confirm dialogs sit 12px under the header and 20px above the buttons; lists 6 / 16, forms 16 / 16. */}
             <div
               className={cn(
                 '-mx-1 flex-1 overflow-y-auto px-1',
-                isConfirm ? 'pt-3 pb-5' : 'pt-4 pb-4',
+                isConfirm ? 'pt-3 pb-5' : isList ? 'pt-[6px] pb-4' : 'pt-4 pb-4',
               )}
             >
               {children}
@@ -103,7 +105,7 @@ export function Modal({
               <div
                 className={cn(
                   'flex flex-wrap gap-[10px] border-t border-hairline pt-[10px]',
-                  isConfirm && 'justify-end',
+                  (isConfirm || isList) && 'justify-end',
                 )}
               >
                 {footer}

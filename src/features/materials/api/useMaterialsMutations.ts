@@ -1,23 +1,44 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { isApiError } from '@/shared/api';
-import type { CreatePurchaseRequest } from '../types';
+import type { CreatePurchaseRequest, PriceOverrideRequest } from '../types';
 import { materialKeys, materialsApi } from './materialsApi';
+
+/**
+ * Re-reads the farm's materials and the «Bütün bağlar» total after a write that succeeded, or failed with `status`
+ * (the state it was refused for has changed).
+ */
+function useFarmRefresh(farmId: string) {
+  const queryClient = useQueryClient();
+  return (error: Error | null, status: number) =>
+    !error || (isApiError(error) && error.status === status)
+      ? Promise.all([
+          queryClient.invalidateQueries({ queryKey: materialKeys.farm(farmId) }),
+          queryClient.invalidateQueries({ queryKey: materialKeys.farm(null) }),
+        ])
+      : undefined;
+}
 
 /**
  * A purchase adds a batch: stock, summary and batches of the farm and of the «Bütün bağlar» total change, and so does
  * the field-work batch picker (its key is under the farm's materials key). Also after a 409 (the kassa moved).
  */
 export function useCreatePurchaseMutation(farmId: string) {
-  const queryClient = useQueryClient();
+  const refreshAfter = useFarmRefresh(farmId);
   return useMutation({
     mutationFn: (body: Omit<CreatePurchaseRequest, 'farmId'>) =>
       materialsApi.createPurchase({ ...body, farmId }),
-    onSettled: (_data, error) =>
-      !error || (isApiError(error) && error.status === 409)
-        ? Promise.all([
-            queryClient.invalidateQueries({ queryKey: materialKeys.farm(farmId) }),
-            queryClient.invalidateQueries({ queryKey: materialKeys.farm(null) }),
-          ])
-        : undefined,
+    onSettled: (_data, error) => refreshAfter(error, 409),
+  });
+}
+
+/**
+ * Late prices change the stock value, the unpriced counts and the batch prices of the farm and of the «Bütün bağlar»
+ * total; also after a 423 (a batch turned out locked, the lock flags may have changed).
+ */
+export function usePriceOverridesMutation(farmId: string) {
+  const refreshAfter = useFarmRefresh(farmId);
+  return useMutation({
+    mutationFn: (body: PriceOverrideRequest) => materialsApi.overridePrices(body),
+    onSettled: (_data, error) => refreshAfter(error, 423),
   });
 }

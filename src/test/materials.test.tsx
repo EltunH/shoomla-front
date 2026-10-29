@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import i18n, { type ParseKeys } from 'i18next';
 import { http, HttpResponse } from 'msw';
 import { createSessionBridge } from '@/features/auth';
@@ -14,7 +14,7 @@ import type {
 import { materialsApi } from '@/features/materials/api/materialsApi';
 import { purchaseFormSchema, purchaseSchema } from '@/features/materials/schemas';
 import { todayIso } from '@/features/plantings';
-import { ok } from '@/mocks/respond';
+import { ok, page } from '@/mocks/respond';
 import { apiPage, configureApiAuth } from '@/shared/api';
 import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
@@ -606,4 +606,151 @@ test('purchase form: a figure that rounds to 0 at the API scale is not accepted'
   expect(purchaseFormSchema.safeParse(values).success).toBe(true);
   expect(purchaseFormSchema.safeParse({ ...values, quantity: '0,0004' }).success).toBe(false);
   expect(purchaseFormSchema.safeParse({ ...values, price: '0,004' }).success).toBe(false);
+});
+
+// Bulk price F3 (MATERIALS_SPEC 3.3, 16f).
+async function openBulkPrice() {
+  apiAs('sahib@shoomla.az');
+  const before = await materialsApi.summary('f1');
+  const unpriced = await materialsApi.batches('f1', { unpriced: true });
+  const { user } = renderApp(MODULE_PATHS.materials);
+  await findStock();
+  await user.click(screen.getByRole('button', { name: t('materials.stock.bulkPriceButton') }));
+  const dialog = within(
+    await screen.findByRole('dialog', { name: t('materials.bulkPrice.title') }),
+  );
+  await dialog.findAllByRole('listitem');
+  return { user, dialog, before, unpriced };
+}
+
+const priceInput = (
+  dialog: Awaited<ReturnType<typeof openBulkPrice>>['dialog'],
+  name: string,
+  docNo: string,
+) => dialog.getByLabelText(t('materials.bulkPrice.priceOf', { name, docNo }));
+
+test('bulk price: the backend list, a typed price saved, the banner count from the server', async () => {
+  const { user, dialog, before, unpriced } = await openBulkPrice();
+  expect(dialog.getAllByRole('listitem')).toHaveLength(unpriced.length);
+  const urea = unpriced.find((batch) => batch.materialName === 'Karbamid');
+  if (!urea) throw new Error('seed Karbamid batch missing');
+  expect(
+    dialog.getByText(
+      t('materials.bulkPrice.meta', {
+        place: t('materials.bulkPrice.store', { farm: 'Quba Bağı' }),
+        qty: '50 kq',
+      }),
+    ),
+  ).toBeVisible();
+  const save = dialog.getByRole('button', { name: t('materials.bulkPrice.save') });
+  expect(save).toBeDisabled();
+  await user.type(priceInput(dialog, 'Karbamid', urea.docNo), '1,2');
+  expect(save).toBeEnabled();
+  await user.click(save);
+  expect(await screen.findByText(t('materials.bulkPrice.saved', { count: 1 }))).toBeVisible();
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  const after = await materialsApi.summary('f1');
+  expect(after.unpricedBatchCount).toBe((before.unpricedBatchCount ?? 0) - 1);
+  expect(
+    await screen.findByText(
+      t('materials.stock.unpricedBanner', { count: after.unpricedBatchCount ?? 0 }),
+    ),
+  ).toBeVisible();
+});
+
+test('bulk price: a spent batch shows 0 and a locked one blocks the save with nothing written', async () => {
+  let posted = false;
+  server.use(
+    http.get(`${env.apiBaseUrl}/v1/materials/batches`, ({ request }) => {
+      if (new URL(request.url).searchParams.get('unpriced') !== 'true') return undefined;
+      const base = {
+        materialId: 'mat-f1-urea',
+        materialName: 'Karbamid',
+        unit: 'kq',
+        receivedOn: '2026-09-10',
+        effectivePrice: null,
+        unpriced: true,
+        isSeedling: false,
+        unitPrice: null,
+        source: 'PURCHASE',
+        unusableMilli: 0,
+      };
+      return page(
+        [
+          { ...base, id: 'bt-spent', docNo: 'MA-003', inStockMilli: 0 },
+          {
+            ...base,
+            id: 'bt-locked',
+            docNo: 'MA-011',
+            inStockMilli: 20_000,
+            lockedBy: { docNo: 'Sİ-012', date: '2026-09-20' },
+          },
+        ],
+        { page: 1, limit: 20, total: 2 },
+      );
+    }),
+    http.post(`${env.apiBaseUrl}/v1/price-overrides`, () => {
+      posted = true;
+    }),
+  );
+  const { user, dialog } = await openBulkPrice();
+  expect(
+    dialog.getByText(
+      t('materials.bulkPrice.meta', {
+        place: t('materials.bulkPrice.store', { farm: 'Quba Bağı' }),
+        qty: t('materials.bulkPrice.spent', { qty: '0 kq' }),
+      }),
+    ),
+  ).toBeVisible();
+  expect(
+    dialog.getByText(t('materials.bulkPrice.locked', { lock: 'Sİ-012 · 20.09.2026' }).trim(), {
+      exact: false,
+    }),
+  ).toBeVisible();
+  await user.type(priceInput(dialog, 'Karbamid', 'MA-011'), '2');
+  await user.click(dialog.getByRole('button', { name: t('materials.bulkPrice.save') }));
+  expect(
+    await screen.findByText(
+      t('materials.bulkPrice.lockedError', { list: 'Karbamid (Sİ-012 · 20.09.2026)' }),
+    ),
+  ).toBeVisible();
+  expect(posted).toBe(false);
+  expect(screen.getByRole('dialog')).toBeInTheDocument();
+});
+
+test('bulk price: a 423 R-52 at save says the period is closed and keeps the modal', async () => {
+  server.use(
+    http.post(`${env.apiBaseUrl}/v1/price-overrides`, () =>
+      HttpResponse.json(
+        { error: { code: 'LOCKED', message: 'Locked', rule: 'R-52', details: { batchIds: [] } } },
+        { status: 423 },
+      ),
+    ),
+  );
+  const { user, dialog, unpriced } = await openBulkPrice();
+  const first = unpriced[0];
+  if (!first) throw new Error('no unpriced seed batch');
+  await user.type(priceInput(dialog, first.materialName, first.docNo), '3');
+  await user.click(dialog.getByRole('button', { name: t('materials.bulkPrice.save') }));
+  expect(await screen.findByText(t('materials.bulkPrice.lockedNow'))).toBeVisible();
+  expect(screen.getByRole('dialog')).toBeInTheDocument();
+});
+
+test('bulk price: no «Toplu qiymət ver» for Operator, Mühasib or «Bütün bağlar»', async () => {
+  for (const email of ['operator@shoomla.az', 'muhasib@shoomla.az']) {
+    signInAs(email);
+    renderApp(MODULE_PATHS.materials);
+    await findStock();
+    expect(
+      screen.queryByRole('button', { name: t('materials.stock.bulkPriceButton') }),
+    ).not.toBeInTheDocument();
+    cleanup();
+  }
+  signInAs('sahib@shoomla.az');
+  useFarmScopeStore.setState({ selection: ALL_FARMS });
+  renderApp(MODULE_PATHS.materials);
+  await findStock();
+  expect(
+    screen.queryByRole('button', { name: t('materials.stock.bulkPriceButton') }),
+  ).not.toBeInTheDocument();
 });

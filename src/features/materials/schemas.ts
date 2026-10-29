@@ -117,7 +117,15 @@ export const materialBatchSchema = z.object({
   unitPrice: money,
   source: z.enum(['PURCHASE', 'STOCKTAKE']),
   unusableMilli: z.number().int(),
+  /**
+   * NOT IN BACKEND YET (docs/API_NEEDS.md AN-88): the work entry that spent this unpriced batch in a locked period
+   * (R-52); a late price for it is refused (423). Names (inferred).
+   */
+  lockedBy: z.object({ docNo: z.string(), date: z.string() }).nullish(),
 });
+
+/** `POST /v1/price-overrides` answer (PMt:43): how many batches got a price. Shape (inferred, AN-80). */
+export const priceOverrideResultSchema = z.object({ count: z.number().int() });
 
 /** `GET /v1/stock-disposals?farmId` (PMt:44): `IN_STOCK → UNUSABLE`, no void. Row names (inferred, AN-80). */
 export const disposalSchema = z.object({

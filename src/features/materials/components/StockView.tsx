@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useCurrentUser } from '@/features/auth';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney, formatQuantity } from '@/shared/lib/format';
 import { ComingSoon, EmptyState, ErrorState, ListSkeleton } from '@/shared/ui';
@@ -25,6 +26,7 @@ import {
   useStockSummaryQuery,
 } from '../api/useMaterialsQueries';
 import type { MachineClass, MaterialCategory, StockRow, StockSummary } from '../types';
+import { BulkPriceDialog } from './BulkPriceDialog';
 import { StockGroup, type StockLine, type StockMaterialRow } from './StockGroup';
 
 type State = keyof StockSummary['states'];
@@ -130,6 +132,8 @@ type StockViewProps = {
   /** null = «Bütün bağlar»: the org total, view only (owner Q47 b, AN-92). */
   farmId: string | null;
   seesMoney: boolean;
+  /** «Toplu qiymət ver»: writers with one farm picked (`matCanWrite`, P:2920). */
+  canPrice: boolean;
 };
 
 /**
@@ -137,8 +141,10 @@ type StockViewProps = {
  * search and the Anbarda / Yararsız groups. Every count, total and value is a backend figure; the page formats, joins
  * lines to their material by id and filters what is shown.
  */
-export function StockView({ farmId, seesMoney }: StockViewProps) {
+export function StockView({ farmId, seesMoney, canPrice }: StockViewProps) {
   const { t } = useTranslation();
+  const { farms } = useCurrentUser();
+  const [isPricing, setIsPricing] = useState(false);
   const summary = useStockSummaryQuery(farmId);
   const stock = useStockQuery(farmId);
   const batches = useBatchesQuery(farmId, { state: 'IN_STOCK' });
@@ -366,14 +372,29 @@ export function StockView({ farmId, seesMoney }: StockViewProps) {
         })}
       </div>
 
-      {/* «Toplu qiymət ver» opens the bulk price modal of 16f (MATERIALS_SPEC 8.2). */}
       {seesMoney && unpricedCount > 0 && (
         <div className="mb-4 flex flex-wrap items-center gap-[10px] rounded-card-sm border border-warning-border bg-warning-tint px-4 py-3">
           <Tag aria-hidden className="size-4 shrink-0 text-warning-accent" />
           <span className="min-w-[200px] flex-1 text-compact font-semibold text-warning-strong">
             {t('materials.stock.unpricedBanner', { count: unpricedCount })}
           </span>
+          {canPrice && farmId && (
+            <button
+              type="button"
+              onClick={() => setIsPricing(true)}
+              className="flex-none rounded-control bg-warning-accent px-[14px] py-2 text-compact font-semibold text-white hover:brightness-95 pointer-coarse:min-h-11"
+            >
+              {t('materials.stock.bulkPriceButton')}
+            </button>
+          )}
         </div>
+      )}
+      {isPricing && farmId && (
+        <BulkPriceDialog
+          farmId={farmId}
+          farmName={farms.find((farm) => farm.id === farmId)?.name ?? ''}
+          onClose={() => setIsPricing(false)}
+        />
       )}
 
       <div className="mb-4 flex flex-wrap items-center gap-[10px] rounded-card-sm border border-border bg-surface px-[14px] py-[10px] focus-within:border-brand-400">

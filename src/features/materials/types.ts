@@ -57,5 +57,8 @@ export type PurchaseRequest = {
 
 export type CreatePurchaseRequest = PurchaseRequest & { clientUuid: string };
 
+/** `POST /v1/price-overrides` (PMt:43): retro prices of unpriced batches, qepik per whole unit; shape (inferred). */
+export type PriceOverrideRequest = { batchId: string; unitPrice: number }[];
+
 /** Preview body (AN-81): the drawer asks while the form is still incomplete, so every field but the farm is optional. */
 export type PurchasePreviewRequest = Partial<PurchaseRequest> & { farmId: string };

@@ -19,7 +19,8 @@ const MATRIX: Record<Role, readonly AccessLevel[]> = {
   ACCOUNTANT: [V, V, N, N, V, F, N, N, V, V, V, V],
   // fieldWork N: backend gives the Aqronom no field-work read (D26⑥); owner question Q21 default.
   AGRONOMIST: [N, V, N, N, N, N, F, V, N, N, V, N],
-  OPERATOR: [N, N, N, F, F, N, N, F, N, N, N, N],
+  // materials V: the backend gives the Operator READ_ONLY, owner answer Q39 a (prototype default F, P:7755).
+  OPERATOR: [N, N, N, F, V, N, N, F, N, N, N, N],
   VIEWER: [V, V, V, V, V, V, V, V, V, V, V, V],
 };
 

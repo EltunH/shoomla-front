@@ -228,14 +228,28 @@ recommendationNo, missing[], extra[]}` -> `CompleteAgronomyGate` after the dose 
      Ödəyən (shown once a price is typed, like P:13773), credit due date, supplier (`useSuppliersQuery`), date `max`
      today; «Xərc», kassa line and overdraft box from the preview (AN-81), shown only while fresh; save waits for a
      fresh answer and is blocked by an overdraft answer. Errors: 422 R-26 / R-28 / 3.0.9-3 / 3.10.5-fk on the field,
-     409 OVERDRAFT callout, rest toast. Vəziyyət dropped (Q41), Beh later (16i). Deviations: native selects instead of
-     the prototype's search pickers (repo PlanDrawer precedent), no inline «+ Yeni material / təchizatçı» (registry
-     catalogue tab not built), «Xərc» shows «—» instead of «0 ₼» without a backend figure. Prototype compared at
+     409 OVERDRAFT callout, rest toast. Vəziyyət dropped (Q41), Beh later (16i). Owner correction (same day, a0dd580): the native selects were my own
+     deviation - now the prototype's search picker (shared `SearchSelect`) with its add rows, grey save until complete,
+     «0 ₼». The same deviation in the planting drawer, land wizard, plan drawer and complete modal is being ported.
+     Prototype compared at
      1280 / 390. Review high: 10 findings, 7 fixed, 3 kept (supplier picker first 100 rows like the landowner picker;
      `MILLI` / `toScaled` / `isDecimal` re-exported from field-work instead of moving to shared - a separate refactor;
      farm switch with the drawer open cannot happen, the modal covers the switcher). Verify: 135 tests, i18n 1092,
      build.
-   - NEXT: 16e roles, docs, wiki, e2e (Sahib buys 10 L Topaz and sees it in Anbarda; Operator sees no «Alış»).
+   - 16e done: Operator materials = view (Q39 a), e2e materials (buy 10 L Topaz 7,50 -> 17,50 L; Operator no «Alış»).
+   - Picker parity done: shared `SearchSelect` (mkSel port: fold, «×», empty text, add row, ref, re-pick no-op) and
+     `FormSearchSelect` (useController: value, validation, focus on error). Used in the purchase drawer, planting
+     drawer (Kvartal read-only on edit), land wizard Meyvə, plan drawer (category, parcel, task) and complete modal
+     (sort, material, persons). Prototype native selects stay native (Bağ, Texnika, Aqreqat, Sürücü, Məsul şəxs).
+     Incident: a subagent's temporary worktree removal deleted part of node_modules; `npm install` restored it,
+     package files unchanged.
+   - 16f done: «Toplu qiymət ver» (writers, one farm) opens F3 (Modal variant `list`): backend unpriced list incl.
+     spent batches (Q46), raw quantities like the prototype, lock text and refused save from `lockedBy` (AN-88), 423
+     toast, server count toast. Spent-only farms get no banner until AN-78 counts them (API need noted).
+   - Review high over all of this: 10 findings, 8 fixed, 2 kept (unusable-only batch label: backend list decides,
+     no frontend filter; repeated «Tapılmadı.» keys per namespace like the rest of the locale files).
+     Verify: 140 tests, i18n 1126, build; e2e 24 passed.
+   - NEXT: 16g stocktake modal F2 with the preview (AN-85) and the «Sayım» / «Transfer» («tezliklə») row buttons.
      - Earlier pointer: 15f PHI / harvest window / agronomy / late-season gates. The sticky actions column over the fact column at
        1280 is the prototype's own layout (table `min-width:1200px`, actions `sticky right:0`, P:1325-1385) - parity, no fix.
    - Earlier NEXT (now phase 15): field work iteration 2 (FIELD_WORK_SPEC 8.2) - attendance tab and material lines first, or the next module

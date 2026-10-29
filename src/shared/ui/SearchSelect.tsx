@@ -1,4 +1,4 @@
-import { useId, useState, type KeyboardEvent } from 'react';
+import { useId, useState, type KeyboardEvent, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
 import type { FieldControlProps } from './Field';
@@ -25,6 +25,10 @@ type SearchSelectProps = Partial<FieldControlProps> & {
   placeholder?: string;
   emptyText: string;
   add?: SearchSelectAdd;
+  /** The input, e.g. for react-hook-form to focus an invalid picker (FormSearchSelect). */
+  ref?: Ref<HTMLInputElement>;
+  /** Read-only: the chosen label stays, no list and no «×». */
+  disabled?: boolean;
   /** The person pickers pad 10px 12px, the material picker 9px 11px (prototype P:5088 vs P:5066). */
   inputClassName?: string;
 };
@@ -48,6 +52,8 @@ export function SearchSelect({
   emptyText,
   add,
   inputClassName,
+  disabled = false,
+  ref,
   controlSize,
   ...control
 }: SearchSelectProps) {
@@ -75,7 +81,8 @@ export function SearchSelect({
 
   const close = () => setQuery(null);
   const pick = (next: string) => {
-    onChange(next);
+    // A re-pick of the chosen option changes nothing (a native select fires no change either).
+    if (next !== value) onChange(next);
     close();
   };
   const runAdd = () => {
@@ -104,12 +111,14 @@ export function SearchSelect({
       <Input
         {...control}
         controlSize={controlSize}
+        ref={ref}
         role="combobox"
         aria-expanded={isOpen}
         aria-controls={listId}
         aria-autocomplete="list"
         aria-activedescendant={isOpen && items[active] ? `${listId}-${String(active)}` : undefined}
         autoComplete="off"
+        disabled={disabled}
         value={isOpen ? query : (current?.label ?? '')}
         placeholder={placeholder}
         onFocus={() => {
@@ -124,7 +133,7 @@ export function SearchSelect({
         onKeyDown={onKeyDown}
         className={cn(inputClassName, 'pr-[34px]')}
       />
-      {value && (
+      {value && !disabled && (
         <button
           type="button"
           aria-label={t('common.actions.clear')}

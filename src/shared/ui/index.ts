@@ -9,6 +9,7 @@ export { Drawer } from './Drawer';
 export { EmptyState } from './EmptyState';
 export { ErrorState } from './ErrorState';
 export { Field, type FieldControlProps } from './Field';
+export { FormSearchSelect } from './FormSearchSelect';
 export { IconButton } from './IconButton';
 export { KpiCard, kpiCardClasses } from './KpiCard';
 export { Input } from './Input';

@@ -10,7 +10,16 @@ import { errorMessageKey, isApiError } from '@/shared/api';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { useFieldError } from '@/shared/i18n';
 import { formatDate, formatMoney } from '@/shared/lib/format';
-import { Button, Callout, Drawer, Field, Input, SearchSelect, Select, toast } from '@/shared/ui';
+import {
+  Button,
+  Callout,
+  Drawer,
+  Field,
+  FormSearchSelect,
+  Input,
+  Select,
+  toast,
+} from '@/shared/ui';
 import { useCreatePurchaseMutation } from '../api/useMaterialsMutations';
 import { useCatalogQuery, usePurchasePreviewQuery } from '../api/useMaterialsQueries';
 import { isPrice, isQuantity, purchaseFormSchema } from '../schemas';
@@ -127,12 +136,9 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
   const movesMoney = !isRetro && isPrice(values.price);
   // Save stays grey until the form is complete, like the prototype (`matOk`, P:13777; P:16454).
   const isComplete = purchaseFormSchema.safeParse(values).success && !isDuePast;
-  const pickValue =
-    (field: 'materialId' | 'assignedById' | 'paidById' | 'partyId') => (value: string) =>
-      form.setValue(field, value, {
-        shouldDirty: true,
-        shouldValidate: form.formState.isSubmitted,
-      });
+  // A supplier added from the picker's add row is picked like a choice from the list.
+  const pickSupplier = (id: string) =>
+    form.setValue('partyId', id, { shouldDirty: true, shouldValidate: form.formState.isSubmitted });
 
   const previewJson = JSON.stringify(toPreview(farmId, values));
   const debouncedJson = useDebouncedValue(previewJson, 300);
@@ -218,7 +224,7 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
         type: 'SUPPLIER',
       },
       {
-        onSuccess: (party) => pickValue('partyId')(party.id),
+        onSuccess: (party) => pickSupplier(party.id),
         onError: (error) => toast.error(t(errorMessageKey(error))),
       },
     );
@@ -266,11 +272,11 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
           error={fieldError(errors.materialId)}
         >
           {(control) => (
-            <SearchSelect
+            <FormSearchSelect
               {...control}
+              control={form.control}
+              name="materialId"
               options={materialOptions}
-              value={values.materialId}
-              onChange={pickValue('materialId')}
               placeholder={t('materials.purchaseForm.materialPlaceholder')}
               emptyText={t('materials.purchaseForm.noMaterial')}
               add={{ fullLabel: t('materials.purchaseForm.addMaterial') }}
@@ -342,11 +348,11 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
                 error={fieldError(errors.assignedById)}
               >
                 {(control) => (
-                  <SearchSelect
+                  <FormSearchSelect
                     {...control}
+                    control={form.control}
+                    name="assignedById"
                     options={personOptions}
-                    value={values.assignedById}
-                    onChange={pickValue('assignedById')}
                     placeholder={t('materials.purchaseForm.personPlaceholder')}
                     emptyText={t('materials.purchaseForm.noPerson')}
                     add={personAdd}
@@ -362,11 +368,11 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
                   error={fieldError(errors.paidById)}
                 >
                   {(control) => (
-                    <SearchSelect
+                    <FormSearchSelect
                       {...control}
+                      control={form.control}
+                      name="paidById"
                       options={personOptions}
-                      value={values.paidById}
-                      onChange={pickValue('paidById')}
                       placeholder={t('materials.purchaseForm.personPlaceholder')}
                       emptyText={t('materials.purchaseForm.noPerson')}
                       add={personAdd}
@@ -416,11 +422,11 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
           >
             {(control) => (
               <>
-                <SearchSelect
+                <FormSearchSelect
                   {...control}
+                  control={form.control}
+                  name="partyId"
                   options={supplierOptions}
-                  value={values.partyId}
-                  onChange={pickValue('partyId')}
                   placeholder={t('materials.purchaseForm.supplierPlaceholder')}
                   emptyText={t('materials.purchaseForm.noSupplier')}
                   add={{
@@ -496,7 +502,7 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
           party={null}
           canDelete={false}
           onDelete={() => undefined}
-          onSaved={(party) => pickValue('partyId')(party.id)}
+          onSaved={(party) => pickSupplier(party.id)}
         />
       )}
     </Drawer>

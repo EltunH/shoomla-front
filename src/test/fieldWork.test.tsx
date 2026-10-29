@@ -12,6 +12,16 @@ const t = i18n.t.bind(i18n);
 const findJournal = () => screen.findByRole('heading', { name: t('fieldWork.journal.title') });
 const rowOf = (docNo: string) => screen.getByText(docNo).closest('tr')!;
 
+/** Search picker (prototype `mkSel`): focus opens the list, a click on the option picks. */
+async function pick(
+  user: ReturnType<typeof renderApp>['user'],
+  combobox: HTMLElement,
+  option: string | RegExp,
+) {
+  await user.click(combobox);
+  await user.click(await within(combobox.parentElement!).findByRole('option', { name: option }));
+}
+
 /** The default range is the last month from today; clearing it makes the October seed independent of the clock. */
 async function openJournal(email: string) {
   signInAs(email);
@@ -64,9 +74,10 @@ test('plan drawer shows the previewed day wage and creates a pending line', asyn
     within(drawer).getByText(t('fieldWork.plan.wageFooter', { count: 4 })),
   ).toBeInTheDocument();
 
-  await user.selectOptions(
+  await pick(
+    user,
     within(drawer).getByRole('combobox', { name: t('fieldWork.plan.task') }),
-    'tt-f1-mow',
+    'Ot biçini',
   );
   await user.type(within(drawer).getByLabelText(t('fieldWork.plan.planText')), 'Tam sahə');
   await user.click(within(drawer).getByRole('button', { name: t('common.actions.save') }));
@@ -97,8 +108,8 @@ test('completing a harvest shows the backend total and closes the line', async (
   await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
   expect(await within(dialog).findAllByText(t('validation.required'))).toHaveLength(2);
   const [assignedBy, paidBy] = within(dialog).getAllByRole('combobox').slice(1);
-  await user.selectOptions(assignedBy!, 'emp-f1-1');
-  await user.selectOptions(paidBy!, 'u-owner');
+  await pick(user, assignedBy!, 'Elşən Quliyev');
+  await pick(user, paidBy!, t('fieldWork.me', { name: 'Elçin Şəfa' }));
   await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
 
   await waitFor(() =>
@@ -123,12 +134,12 @@ test('a spray spends from a batch: stock sum and dose deviation come from the ba
   await user.type(within(dialog).getByLabelText(t('fieldWork.complete.actual')), '44');
 
   // Two lines of the same 2,5 L batch: the backend finds the sum over the stock.
-  await user.selectOptions(batches()[0]!, 'bt-3');
+  await pick(user, batches()[0]!, /^Topaz 100 EC — 2,50 L/);
   await user.type(quantities()[0]!, '2');
   await user.click(
     within(dialog).getByRole('button', { name: t('fieldWork.complete.addMaterial') }),
   );
-  await user.selectOptions(batches()[1]!, 'bt-3');
+  await pick(user, batches()[1]!, /^Topaz 100 EC — 2,50 L/);
   await user.type(quantities()[1]!, '1');
   expect(await within(dialog).findByText(t('fieldWork.complete.stockBlocked'))).toBeInTheDocument();
 
@@ -148,9 +159,10 @@ test('a spray spends from a batch: stock sum and dose deviation come from the ba
   expect(
     await within(dialog).findByText(/Topaz 100 EC — fakt 50 vs norma 40 ml\/100L \(\+25%\)/),
   ).toBeInTheDocument();
-  await user.selectOptions(
+  await pick(
+    user,
     within(dialog).getByRole('combobox', { name: new RegExp(t('fieldWork.complete.assignedBy')) }),
-    'emp-f1-1',
+    'Elşən Quliyev',
   );
   await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.payable') }));
   await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
@@ -169,9 +181,10 @@ test('piece pay: the plan keeps a rate per task, completion pays trees × rate f
   await user.click(screen.getByRole('button', { name: t('fieldWork.add') }));
   const drawer = await screen.findByRole('dialog', { name: t('fieldWork.plan.title') });
   await user.click(within(drawer).getByRole('button', { name: t('fieldWork.plan.payPiece') }));
-  await user.selectOptions(
+  await pick(
+    user,
     within(drawer).getByRole('combobox', { name: t('fieldWork.plan.task') }),
-    'tt-f1-mow',
+    'Ot biçini',
   );
   expect(within(drawer).getByText(t('fieldWork.plan.pieceBad'))).toBeInTheDocument();
   // Monthly staff cannot be paid by the piece (owner rule 2026-10-28).
@@ -184,6 +197,8 @@ test('piece pay: the plan keeps a rate per task, completion pays trees × rate f
   expect(within(drawer).queryByText(t('fieldWork.plan.pieceBad'))).not.toBeInTheDocument();
   expect(within(drawer).getByText(t('fieldWork.plan.atCompletion'))).toBeInTheDocument();
   await user.click(within(drawer).getByRole('button', { name: t('common.actions.save') }));
+  // The task name also stands in the open drawer's piece rate row: read the journal once it closed.
+  await waitFor(() => expect(drawer).not.toBeInTheDocument());
   const planned = within((await screen.findByText(name)).closest('tr')!);
   expect(planned.getByText(t('fieldWork.piece.byPiece'))).toBeInTheDocument();
   expect(planned.getByText('0,50 ₼/cərgə')).toBeInTheDocument();
@@ -210,9 +225,10 @@ test('piece pay: the plan keeps a rate per task, completion pays trees × rate f
   await user.click(within(dialog).getByRole('button', { name: t('fieldWork.piece.crew') }));
 
   await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.payable') }));
-  await user.selectOptions(
+  await pick(
+    user,
     within(dialog).getByRole('combobox', { name: new RegExp(t('fieldWork.complete.assignedBy')) }),
-    'emp-f1-1',
+    'Elşən Quliyev',
   );
   await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
   await waitFor(() =>
@@ -298,9 +314,10 @@ test('plan drawer: the machine busy warning comes from the preview; an implement
   const machine = await within(drawer).findByLabelText(t('fieldWork.machine.machine'), {
     exact: false,
   });
-  await user.selectOptions(
+  await pick(
+    user,
     within(drawer).getByRole('combobox', { name: t('fieldWork.plan.task') }),
-    'tt-f1-mow',
+    'Ot biçini',
   );
 
   // Implement without the tractor: amber banner; the save stops before the backend and moves the focus to the
@@ -368,9 +385,10 @@ test('plan drawer: a locked period (423 R-52) gives the prototype toast with the
   const { user } = await openJournal('sahib@shoomla.az');
   await user.click(screen.getByRole('button', { name: t('fieldWork.add') }));
   const drawer = await screen.findByRole('dialog', { name: t('fieldWork.plan.title') });
-  await user.selectOptions(
+  await pick(
+    user,
     within(drawer).getByRole('combobox', { name: t('fieldWork.plan.task') }),
-    'tt-f1-mow',
+    'Ot biçini',
   );
   await user.click(within(drawer).getByRole('button', { name: t('common.actions.save') }));
   expect(
@@ -388,9 +406,10 @@ async function openComplete(user: ReturnType<typeof renderApp>['user'], docNo: s
   const dialog = await screen.findByRole('dialog', { name: t('fieldWork.complete.title') });
   await user.type(within(dialog).getByLabelText(t('fieldWork.complete.actual')), '10');
   await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.payable') }));
-  await user.selectOptions(
+  await pick(
+    user,
     within(dialog).getByRole('combobox', { name: new RegExp(t('fieldWork.complete.assignedBy')) }),
-    'emp-f1-1',
+    'Elşən Quliyev',
   );
   return dialog;
 }
@@ -510,9 +529,10 @@ test('plan drawer: a machine brings its card driver, who leaves the monthly staf
   const { user } = await openJournal('sahib@shoomla.az');
   await user.click(screen.getByRole('button', { name: t('fieldWork.add') }));
   const drawer = await screen.findByRole('dialog', { name: t('fieldWork.plan.title') });
-  await user.selectOptions(
+  await pick(
+    user,
     within(drawer).getByRole('combobox', { name: t('fieldWork.plan.task') }),
-    'tt-f1-mow',
+    'Ot biçini',
   );
   // A monthly line naming the MTZ-82 driver and the brigadier.
   await user.click(within(drawer).getByRole('button', { name: t('fieldWork.monthlyPaid') }));
@@ -586,9 +606,10 @@ test('plan drawer: a 422 for the driver in the monthly staff gets its own messag
   const { user } = await openJournal('sahib@shoomla.az');
   await user.click(screen.getByRole('button', { name: t('fieldWork.add') }));
   const drawer = await screen.findByRole('dialog', { name: t('fieldWork.plan.title') });
-  await user.selectOptions(
+  await pick(
+    user,
     within(drawer).getByRole('combobox', { name: t('fieldWork.plan.task') }),
-    'tt-f1-mow',
+    'Ot biçini',
   );
   await user.click(within(drawer).getByRole('button', { name: t('common.actions.save') }));
   expect(
@@ -916,13 +937,15 @@ async function pickWagePersons(
   user: Awaited<ReturnType<typeof openJournal>>['user'],
   dialog: HTMLElement,
 ) {
-  await user.selectOptions(
+  await pick(
+    user,
     within(dialog).getByLabelText(t('fieldWork.complete.assignedBy'), { exact: false }),
-    'emp-f1-1',
+    'Elşən Quliyev',
   );
-  await user.selectOptions(
+  await pick(
+    user,
     within(dialog).getByLabelText(t('fieldWork.complete.paidBy'), { exact: false }),
-    'u-owner',
+    t('fieldWork.me', { name: 'Elçin Şəfa' }),
   );
 }
 
@@ -1250,13 +1273,15 @@ test('the plan drawer warns about re-entry from the plan preview and still saves
   const date = within(drawer).getByLabelText(t('fieldWork.plan.date'), { exact: false });
   await user.clear(date);
   await user.type(date, '2026-10-24');
-  await user.selectOptions(
+  await pick(
+    user,
     within(drawer).getByRole('combobox', { name: t('fieldWork.plan.parcel') }),
-    'f1k3',
+    /3-cü kvartal/,
   );
-  await user.selectOptions(
+  await pick(
+    user,
     within(drawer).getByRole('combobox', { name: t('fieldWork.plan.task') }),
-    'tt-f1-prune',
+    'Budama',
   );
   expect(
     await within(drawer).findByText(
@@ -1287,7 +1312,7 @@ test('a spray that differs from its recommendation asks a reason; matching it as
   await user.type(within(dialog).getByLabelText(t('fieldWork.complete.actual')), '44');
 
   // Bordo instead of the recommended Topaz: both halves of the diff come from the backend.
-  await user.selectOptions(batches()[0]!, 'bt-2');
+  await pick(user, batches()[0]!, /^Bordo qarışığı/);
   await user.type(within(dialog).getAllByLabelText(t('fieldWork.complete.quantity'))[0]!, '1');
   const diff = t('fieldWork.agronomy.diff', {
     no: 'AQ-001',
@@ -1303,7 +1328,7 @@ test('a spray that differs from its recommendation asks a reason; matching it as
   ).toBeInTheDocument();
 
   // Topaz matches the recommendation: the box goes away.
-  await user.selectOptions(batches()[0]!, 'bt-3');
+  await pick(user, batches()[0]!, /^Topaz 100 EC — 2,50 L/);
   await waitFor(() => expect(within(dialog).queryByText(diff)).not.toBeInTheDocument());
   expect(within(dialog).queryByLabelText(t('fieldWork.agronomy.reason'))).not.toBeInTheDocument();
 });

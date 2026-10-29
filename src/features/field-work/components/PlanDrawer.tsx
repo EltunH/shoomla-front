@@ -20,7 +20,16 @@ import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { useFieldError } from '@/shared/i18n';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
-import { Button, Callout, Drawer, Field, Input, Select, toast } from '@/shared/ui';
+import {
+  Button,
+  Callout,
+  Drawer,
+  Field,
+  FormSearchSelect,
+  Input,
+  Select,
+  toast,
+} from '@/shared/ui';
 import { useCreatePlanMutation } from '../api/useFieldWorkMutations';
 import { usePlanPreviewQuery } from '../api/useFieldWorkQueries';
 import {
@@ -191,6 +200,8 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
   const [formError, setFormError] = useState<string | null>(null);
   // Save with an implement but no tractor moves the focus to the banner that says why (P:13990).
   const noTractorId = useId();
+  // Ids of the per-line search pickers, so their hidden labels name them.
+  const pickerId = useId();
   // Open pickers by field id, so removing a line above never moves a picker to another line.
   const [namesOpen, setNamesOpen] = useState<string | null>(null);
   const [sortsOpen, setSortsOpen] = useState<string | null>(null);
@@ -407,6 +418,12 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
       });
     }
   };
+  const categoryOptions = lookups.categories.map((item) => ({ value: item.id, label: item.name }));
+  const parcelOptions = lookups.parcels.map((item) => ({
+    value: item.id,
+    label: lookups.parcelName(item.id),
+  }));
+  const taskOptions = lookups.taskTypes.map((item) => ({ value: item.id, label: item.name }));
   const setDriver = (id: string) => form.setValue('driverId', id, { shouldDirty: true });
   // The driver is not offered as monthly staff either.
   const staffChoices = lookups.employees.filter((person) => person.id !== driverId);
@@ -655,19 +672,23 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
                         </button>
                       ) : (
                         <>
-                          <Select
-                            {...form.register(`workers.${index}.categoryId`)}
-                            aria-label={t('fieldWork.plan.category')}
-                            aria-invalid={Boolean(errors.workers?.[index]?.categoryId)}
-                            className={cn(cardControl, 'min-w-0 flex-1 text-body')}
-                          >
-                            <option value="">{t('fieldWork.plan.category')}</option>
-                            {lookups.categories.map((item) => (
-                              <option key={item.id} value={item.id}>
-                                {item.name}
-                              </option>
-                            ))}
-                          </Select>
+                          {/* Search picker «işçi/kateqoriya axtar…» (whoSel, P:5168). */}
+                          <div className="min-w-0 flex-1">
+                            <label htmlFor={`${pickerId}-who-${field.id}`} className="sr-only">
+                              {t('fieldWork.plan.category')}
+                            </label>
+                            <FormSearchSelect
+                              control={form.control}
+                              name={`workers.${index}.categoryId`}
+                              id={`${pickerId}-who-${field.id}`}
+                              aria-invalid={Boolean(errors.workers?.[index]?.categoryId)}
+                              options={categoryOptions}
+                              placeholder={t('fieldWork.plan.categoryPlaceholder')}
+                              emptyText={t('fieldWork.plan.noMatch')}
+                              add={{ fullLabel: t('fieldWork.plan.addCategory') }}
+                              inputClassName={cn(cardControl, 'text-body')}
+                            />
+                          </div>
                           <Input
                             {...form.register(`workers.${index}.headcount`)}
                             inputMode="numeric"
@@ -880,35 +901,40 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
                     className="rounded-[10px] border border-border bg-surface p-[9px]"
                   >
                     <div className="flex items-center gap-[7px]">
-                      <Select
-                        {...form.register(`lines.${index}.parcelId`, {
+                      {/* Search pickers «kvartal axtar…» / «iş növü axtar…» (kvSel / taskSel, P:5239-5240). */}
+                      <div className="min-w-0 flex-1">
+                        <label htmlFor={`${pickerId}-kv-${field.id}`} className="sr-only">
+                          {t('fieldWork.plan.parcel')}
+                        </label>
+                        <FormSearchSelect
+                          control={form.control}
+                          name={`lines.${index}.parcelId`}
+                          id={`${pickerId}-kv-${field.id}`}
+                          aria-invalid={Boolean(errors.lines?.[index]?.parcelId)}
+                          options={parcelOptions}
                           // Varieties belong to the parcel: a new parcel starts with all of its rows.
-                          onChange: () => setLine(index, { varietyIds: [], rows: '' }),
-                        })}
-                        aria-label={t('fieldWork.plan.parcel')}
-                        aria-invalid={Boolean(errors.lines?.[index]?.parcelId)}
-                        className={cn(cardControl, 'min-w-0 flex-1')}
-                      >
-                        <option value="">{t('fieldWork.plan.parcel')}</option>
-                        {lookups.parcels.map((item) => (
-                          <option key={item.id} value={item.id}>
-                            {lookups.parcelName(item.id)}
-                          </option>
-                        ))}
-                      </Select>
-                      <Select
-                        {...form.register(`lines.${index}.taskTypeId`)}
-                        aria-label={t('fieldWork.plan.task')}
-                        aria-invalid={Boolean(errors.lines?.[index]?.taskTypeId)}
-                        className={cn(cardControl, 'min-w-0 flex-1')}
-                      >
-                        <option value="">{t('fieldWork.plan.task')}</option>
-                        {lookups.taskTypes.map((item) => (
-                          <option key={item.id} value={item.id}>
-                            {item.name}
-                          </option>
-                        ))}
-                      </Select>
+                          onPicked={() => setLine(index, { varietyIds: [], rows: '' })}
+                          placeholder={t('fieldWork.plan.parcelPlaceholder')}
+                          emptyText={t('fieldWork.plan.noMatch')}
+                          inputClassName={cardControl}
+                        />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <label htmlFor={`${pickerId}-task-${field.id}`} className="sr-only">
+                          {t('fieldWork.plan.task')}
+                        </label>
+                        <FormSearchSelect
+                          control={form.control}
+                          name={`lines.${index}.taskTypeId`}
+                          id={`${pickerId}-task-${field.id}`}
+                          aria-invalid={Boolean(errors.lines?.[index]?.taskTypeId)}
+                          options={taskOptions}
+                          placeholder={t('fieldWork.plan.taskPlaceholder')}
+                          emptyText={t('fieldWork.plan.noMatch')}
+                          add={{ fullLabel: t('fieldWork.plan.addTask') }}
+                          inputClassName={cardControl}
+                        />
+                      </div>
                       <button
                         type="button"
                         onClick={() => lines.remove(index)}

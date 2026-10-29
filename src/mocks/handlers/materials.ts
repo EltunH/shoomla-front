@@ -36,6 +36,9 @@ const purchaseBody = z.object({
   retro: z.boolean().optional(),
 });
 type PurchaseBody = z.infer<typeof purchaseBody>;
+const priceOverrideBody = z
+  .array(z.object({ batchId: z.string(), unitPrice: z.number().int() }))
+  .min(1);
 const createBody = purchaseBody.extend({ clientUuid: z.string() });
 /** The drawer asks while the form is incomplete. */
 const previewBody = purchaseBody.partial().extend({ farmId: z.string() });
@@ -267,6 +270,42 @@ export const materialsHandlers = [
       cashBalance,
       overdraft: isOver ? { kind: 'BALANCE', balance: cashBalance } : null,
     });
+  }),
+
+  // PMt:43: unpriced, non-void batches of the farm, price > 0, one override per batch; spent batches accepted (Q46).
+  // R-52 (S7:248): a batch spent in a locked period is refused with 423 (`lockedBy`, AN-88); the mock keeps no lock
+  // ledger, so only a batch that carries `lockedBy` is locked.
+  http.post(`${v1}/price-overrides`, async ({ request }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const body = priceOverrideBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const scope = userFromRequest(request)?.farmIds ?? [];
+    // One override per batch (PMt:43).
+    if (new Set(body.data.map((item) => item.batchId)).size !== body.data.length) {
+      return fieldError('batchId');
+    }
+    for (const item of body.data) {
+      const batch = db.stockBatches.find((row) => row.id === item.batchId);
+      if (!batch || (scope.length > 0 && !scope.includes(batch.farmId))) {
+        return fieldError('batchId', '3.10.5-fk');
+      }
+      if (!batch.unpriced || item.unitPrice <= 0) return fieldError('unitPrice');
+    }
+    const locked = body.data.filter(
+      (item) => db.stockBatches.find((row) => row.id === item.batchId)?.lockedBy,
+    );
+    if (locked.length > 0) {
+      return apiError(423, 'LOCKED', 'Batch spent in a locked period', {
+        rule: 'R-52',
+        details: { batchIds: locked.map((item) => item.batchId) },
+      });
+    }
+    db.stockBatches = db.stockBatches.map((row) => {
+      const price = body.data.find((item) => item.batchId === row.id)?.unitPrice;
+      return price === undefined ? row : { ...row, effectivePrice: price, unpriced: false };
+    });
+    return ok({ count: body.data.length });
   }),
 
   http.post(`${v1}/purchases`, async ({ request }) => {

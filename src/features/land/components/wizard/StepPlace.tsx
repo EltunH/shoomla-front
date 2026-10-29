@@ -7,7 +7,7 @@ import { useLakesQuery, useProductsQuery } from '@/features/land/api/useLandQuer
 import { TEXT_MAX } from '@/features/land/schemas';
 import type { ParcelFormValues } from '@/features/land/types';
 import { useFieldError } from '@/shared/i18n';
-import { Field, Input, Select } from '@/shared/ui';
+import { Field, FormSearchSelect, Input, Select } from '@/shared/ui';
 import { TenureDetails, TenureSelect } from './TenureFields';
 
 type StepPlaceProps = {
@@ -34,6 +34,10 @@ export function StepPlace({ form, farmId, isEdit }: StepPlaceProps) {
   const productName = products.data?.find((product) => product.id === productId)?.name;
   const { errors } = form.formState;
   const firstProductId = products.data?.[0]?.id;
+  const productOptions = (products.data ?? []).map((product) => ({
+    value: product.id,
+    label: product.name,
+  }));
 
   // Prototype preselects the first fruit for a new kvartal (P:7816 default «Alma»).
   useEffect(() => {
@@ -77,16 +81,27 @@ export function StepPlace({ form, farmId, isEdit }: StepPlaceProps) {
           {...(isEdit ? { labelHint: t('land.wizard.productLocked') } : {})}
           error={fieldError(errors.productId)}
         >
-          {(control) => (
-            <Select {...control} {...form.register('productId')} disabled={isEdit}>
-              <option value="">{t('land.wizard.productPlaceholder')}</option>
-              {products.data?.map((product) => (
-                <option key={product.id} value={product.id}>
-                  {product.name}
-                </option>
-              ))}
-            </Select>
-          )}
+          {(control) =>
+            isEdit ? (
+              <Select {...control} value={productId} disabled onChange={() => undefined}>
+                {productOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </Select>
+            ) : (
+              // Search picker «meyvə axtar…» (selKvP, P:5303).
+              <FormSearchSelect
+                {...control}
+                control={form.control}
+                name="productId"
+                options={productOptions}
+                placeholder={t('land.wizard.productPlaceholder')}
+                emptyText={t('land.wizard.noMatch')}
+              />
+            )
+          }
         </Field>
         <Field
           label={t('land.wizard.rowSpacing')}

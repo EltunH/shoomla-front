@@ -57,10 +57,9 @@ test('a second variety in a planted row needs a tree count (backend R-15)', asyn
   await user.click(within(panel).getByRole('button', { name: t('plantings.panel.addHere') }));
 
   const drawer = await screen.findByRole('dialog', { name: t('plantings.drawer.newTitle') });
-  await user.selectOptions(
-    within(drawer).getByLabelText(t('plantings.drawer.variety'), { exact: false }),
-    'Fuji',
-  );
+  // Search picker (prototype `mkSel`): focus opens the list, a click picks.
+  await user.click(within(drawer).getByLabelText(t('plantings.drawer.variety'), { exact: false }));
+  await user.click(await within(drawer).findByRole('option', { name: 'Fuji' }));
   await user.type(within(drawer).getByLabelText(t('plantings.drawer.fromRow')), '1');
   await user.type(within(drawer).getByLabelText(t('plantings.drawer.toRow')), '3');
   await user.click(within(drawer).getByRole('button', { name: t('plantings.drawer.create') }));

@@ -210,3 +210,18 @@ sizes, every grid one column (card 362 × 86, state card 64, strip 81), no horiz
 | «Bütün bağlar»: one row per farm and material, farm name in the «yer» slot (11.5px `#94a3b8`)  | owner Q47 b, AN-92; the prototype merges by name across farms                                                    |
 | Empty search shows «Axtarışa uyğun material tapılmadı.»                                        | the prototype shows nothing under the search bar                                                                 |
 | Phone header buttons 38px, prototype 36px (2px lower content from y 205)                       | shared `PageHeader` from 16b, not touched here                                                                   |
+
+## Materials 16d (purchase drawer)
+
+Compared 2026-10-29 in the Playwright browser at 1280 and 390, prototype seed vs app mock (Sahib, Quba Bağı): drawer
+840px, field order, labels, the `mkSel` search pickers (owner correction: no native selects), add rows, grey save
+until complete, «0 ₼» cost, kassa line.
+
+| Difference                                                               | Why                                                                |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| No «Vəziyyət» select and its hint                                        | owner Q41 (a): every purchase lands «Anbarda»                      |
+| No «Beh» field on a credit purchase                                      | 16i (AN-83, backend MVP-2)                                         |
+| «Xərc» shows «—» for the 300 ms until a new preview answer               | the amount is the backend's (AN-81); a stale figure is never shown |
+| Price required for Nağd / Köçürmə / Nisyə (save grey without it)         | owner Q44 (a), backend 422                                         |
+| Material and worker «+ Yeni … (tam forma)» rows disabled with «tezliklə» | registry catalogue tab and staff module not built (Q17)            |
+| Focused picker input has the green focus border                          | repo-wide control focus style (accessibility)                      |

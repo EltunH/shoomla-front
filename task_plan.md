@@ -233,7 +233,11 @@ ingest after each.
 - 16c (done 2026-10-29): stock views (category cards, value strip, state cards, unpriced banner, search, Anbarda / Yararsız groups).
 - 16d (done 2026-10-29): purchase drawer with the mocked purchase preview (AN-81); catalogue read for the material
   options.
-- 16e: roles, docs, wiki, e2e. Iteration 2 = 16f-16i (spec 8.2) plus the V2 machinery mirror behind the Texnika / Aqreqat cards (no slot in the spec); iteration 3 = spec 8.3.
+- 16e (done 2026-10-29): Operator view on materials (Q39 a, matrix), e2e `e2e/materials.spec.ts`, VISUAL_DIFF 16d, wiki.
+- Picker parity (done 2026-10-29, owner correction): every prototype `mkSel` is the shared `SearchSelect` /
+  `FormSearchSelect` (purchase drawer, planting drawer, land wizard Meyvə, plan drawer, complete modal).
+- 16f (done 2026-10-29): bulk price modal F3 + `POST /v1/price-overrides` mock, lock flag AN-88 (mocked).
+- Next: 16g stocktake (preview AN-85), then 16h transfer, 16i beh. Iteration 2 = 16f-16i (spec 8.2) plus the V2 machinery mirror behind the Texnika / Aqreqat cards (no slot in the spec); iteration 3 = spec 8.3.
 
 ## Phase W - Frontend wiki as the single entry point (owner 2026-10-28)
 

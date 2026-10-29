@@ -14,6 +14,7 @@ import {
   ComingSoon,
   Drawer,
   Field,
+  FormSearchSelect,
   IconButton,
   Input,
   Select,
@@ -236,6 +237,13 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
 
   const lifespanDefault = isEdit ? target.planting.lifespanDefault : null;
   const rowLengths = [...new Set(parcel?.rowGroups.map((group) => formatMetres(group.lengthCm)))];
+  const parcelOptions = parcels.map((item) => ({
+    value: item.id,
+    label: t('plantings.drawer.parcelOption', {
+      product: productName(item.productId),
+      label: parcelLabel(item),
+    }),
+  }));
 
   return (
     <Drawer
@@ -312,28 +320,23 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
             error={fieldError(errors.parcelId)}
           >
             {(control) => (
-              // The backend cannot move a planting to another parcel (PP:47): read-only on edit.
-              <Select
+              // Search picker «kvartal axtar…» (selPlK, P:4917); the backend cannot move a planting to another parcel
+              // (PP:47), so it is read-only on edit.
+              <FormSearchSelect
                 {...control}
-                {...form.register('parcelId', {
-                  onChange: () => {
-                    const next = parcels.find((item) => item.id === form.getValues('parcelId'));
-                    form.setValue('sectionIndex', '');
-                    if (next) form.setValue('productId', next.productId);
-                    form.setValue('varietyId', '');
-                  },
-                })}
+                control={form.control}
+                name="parcelId"
                 disabled={isEdit}
-              >
-                {parcels.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {t('plantings.drawer.parcelOption', {
-                      product: productName(item.productId),
-                      label: parcelLabel(item),
-                    })}
-                  </option>
-                ))}
-              </Select>
+                options={parcelOptions}
+                onPicked={(value) => {
+                  const next = parcels.find((item) => item.id === value);
+                  form.setValue('sectionIndex', '');
+                  if (next) form.setValue('productId', next.productId);
+                  form.setValue('varietyId', '');
+                }}
+                placeholder={t('plantings.drawer.parcelPlaceholder')}
+                emptyText={t('plantings.drawer.noMatch')}
+              />
             )}
           </Field>
         </div>
@@ -364,19 +367,20 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
         <div className="grid gap-3 md:grid-cols-2">
           <Field label={t('plantings.drawer.product')} size="compact">
             {(control) => (
-              <Select
+              // Search picker «məhsul axtar…» (selPlP, P:4927).
+              <FormSearchSelect
                 {...control}
-                {...form.register('productId', {
-                  // Prototype: a new product resets the variety to its first one (P:13285).
-                  onChange: () => form.setValue('varietyId', ''),
-                })}
-              >
-                {(products.data ?? []).map((product) => (
-                  <option key={product.id} value={product.id}>
-                    {product.name}
-                  </option>
-                ))}
-              </Select>
+                control={form.control}
+                name="productId"
+                options={(products.data ?? []).map((product) => ({
+                  value: product.id,
+                  label: product.name,
+                }))}
+                // Prototype: a new product resets the variety to its first one (P:13285).
+                onPicked={() => form.setValue('varietyId', '')}
+                placeholder={t('plantings.drawer.productPlaceholder')}
+                emptyText={t('plantings.drawer.noMatch')}
+              />
             )}
           </Field>
           <Field
@@ -386,14 +390,15 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
             error={fieldError(errors.varietyId)}
           >
             {(control) => (
-              <Select {...control} {...form.register('varietyId')}>
-                <option value="">{t('plantings.drawer.chooseVariety')}</option>
-                {productVarieties.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.name}
-                  </option>
-                ))}
-              </Select>
+              // Search picker «sort axtar…» (selPlS, P:4928).
+              <FormSearchSelect
+                {...control}
+                control={form.control}
+                name="varietyId"
+                options={productVarieties.map((item) => ({ value: item.id, label: item.name }))}
+                placeholder={t('plantings.drawer.varietyPlaceholder')}
+                emptyText={t('plantings.drawer.noMatch')}
+              />
             )}
           </Field>
         </div>

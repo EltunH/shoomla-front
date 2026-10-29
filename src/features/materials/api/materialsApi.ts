@@ -3,12 +3,18 @@ import {
   catalogMaterialSchema,
   disposalSchema,
   materialBatchSchema,
+  priceOverrideResultSchema,
   purchasePreviewSchema,
   purchaseSchema,
   stockRowSchema,
   stockSummarySchema,
 } from '../schemas';
-import type { BatchFilters, CreatePurchaseRequest, PurchasePreviewRequest } from '../types';
+import type {
+  BatchFilters,
+  CreatePurchaseRequest,
+  PriceOverrideRequest,
+  PurchasePreviewRequest,
+} from '../types';
 
 /** Farm of the request; null = «Bütün bağlar»: no `farmId`, the org total of the user's farms (AN-92). */
 type FarmScope = string | null;
@@ -57,4 +63,7 @@ export const materialsApi = {
     }),
   createPurchase: (body: CreatePurchaseRequest) =>
     apiRequest('/purchases', purchaseSchema, { method: 'POST', body }),
+  /** Late prices: no money moves, only maya (PMt:43). */
+  overridePrices: (body: PriceOverrideRequest) =>
+    apiRequest('/price-overrides', priceOverrideResultSchema, { method: 'POST', body }),
 };
