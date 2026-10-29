@@ -317,6 +317,12 @@ endpoint and listed as an API need; a live figure comes from a backend preview, 
 Material lines + dose check in complete, piece pay «İşə görə» (AN-53), «tam ölçü» (AN-54), attendance tab and N2 days,
 machinery / motor hours / fuel, irrigation lake / hours, «Davam et», harvest window / agronomy / PHI gates, export.
 
+Status (2026-10-29, phase 15 closed): built - attendance tab (15a), material lines + dose (15b), piece pay (15c),
+«tam ölçü» (15d), machinery / fuel / driver / irrigation (15e, section 11), season / PHI / re-entry / agronomy gates
+(15f, section 12). Not built: «Davam et» (owner 2026-10-28, the prototype renders no button), «Plan qədər» (legacy
+plan quantity, no contract field), day-over attendance with a reason (backend N2 is a hard 422, F-27), CSV export
+(shown «tezliklə», Q17), NO_RECOMMENDATION gate (Q34), the cuts listed in 11.7 and 12.7.
+
 ## 9. Proposed API needs (from AN-49; do not edit `API_NEEDS.md` from here)
 
 | ID    | Need                                                                         | Ref        |

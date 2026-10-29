@@ -545,7 +545,17 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
                         ? t('fieldWork.plan.pieceOwnerOnly')
                         : undefined
                     }
-                    onClick={() => form.setValue('payMode', mode, { shouldDirty: true })}
+                    onClick={() => {
+                      form.setValue('payMode', mode, { shouldDirty: true });
+                      // Piece mode hides the day rate: a bad one would block the save with no input to fix.
+                      if (mode === 'PIECE') {
+                        form.getValues('workers').forEach((worker, index) => {
+                          if (worker.rate !== '' && !isDecimal(worker.rate)) {
+                            form.setValue(`workers.${index}.rate`, '');
+                          }
+                        });
+                      }
+                    }}
                     className={cn(
                       'min-h-9 px-[14px] text-label font-bold',
                       values.payMode === mode

@@ -50,6 +50,7 @@ export function EntryDetailDialog({
         ? t(`fieldWork.outcome.${entry.status}`)
         : '—';
   const isPending = entry.status === 'PENDING';
+  const isPiece = entry.payMode === 'PIECE';
   const people: { key: 'responsible' | 'assignedBy' | 'wage'; value: string; sub: string }[] = [
     {
       key: 'responsible',
@@ -174,13 +175,16 @@ export function EntryDetailDialog({
           )}
           {entry.wageTotal !== null && entry.crew.length > 0 && (
             <div className="mt-[10px] flex items-center justify-between border-t border-divider pt-[11px]">
-              <span className="text-compact text-muted">{t('fieldWork.dayWage')}</span>
+              {/* Piece pay is this line's own amount, not a day wage split over the plan (AN-53). */}
+              <span className="text-compact text-muted">
+                {t(isPiece ? 'fieldWork.piece.byPiece' : 'fieldWork.dayWage')}
+              </span>
               <span className="text-[16px] font-bold text-brand-700 tnum">
                 {formatMoney(entry.wageTotal)}
               </span>
             </div>
           )}
-          {entry.planLineCount > 1 && entry.wageShare !== null && (
+          {!isPiece && entry.planLineCount > 1 && entry.wageShare !== null && (
             <p className="mt-[9px] flex items-start gap-[7px] rounded-control border border-brand-100 bg-brand-50 px-[11px] py-[9px] text-[11.5px] text-brand-800">
               <Split aria-hidden className="mt-px size-[13px] shrink-0 text-brand-600" />
               <span>

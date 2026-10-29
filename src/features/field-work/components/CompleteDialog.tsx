@@ -323,18 +323,24 @@ export function CompleteDialog({
   const isCurrent = debouncedJson === bodyJson && !preview.isPlaceholderData;
   const norm = shown?.norm ?? null;
   const fuelAnswer = fuelPart ? (shown?.fuel ?? null) : null;
-  // The backend may answer R-27 before the preview did (fast submit, failed preview): then ask for the reason anyway.
-  const [isNormGated, setNormGated] = useState(false);
+  // The backend may answer R-27 before the preview did (fast submit, failed preview): then ask for the reason anyway,
+  // for the fact it was given; once the fact changes, only the preview decides.
+  const factKey = JSON.stringify(factPart);
+  const [normGatedFor, setNormGatedFor] = useState<string | null>(null);
+  const isNormGated = normGatedFor === factKey;
   const needsNormReason = Boolean(norm?.belowNorm) || isNormGated;
   // Season gates (FIELD_WORK_SPEC 12): a 422 that came before the preview still asks for the reason.
   const [isLateGated, setLateGated] = useState(false);
   const lateSeason = shown?.lateSeason ?? null;
   const needsLateReason = lateSeason !== null || isLateGated;
-  const [isDoneGated, setDoneGated] = useState(false);
+  // Time of the last 422 `harvestDoneReason`; the preview is refetched on it.
+  const [doneGatedAt, setDoneGatedAt] = useState<number | null>(null);
   const doneIds = shown?.harvestDone?.varietyIds ?? [];
-  // A fresh answer for the current split wins over an earlier 422 (the variety may have changed since).
-  const hasFreshAnswer = isCurrent && preview.isSuccess;
-  const needsDoneReason = doneIds.length > 0 || (isDoneGated && !hasFreshAnswer);
+  // An answer for the current split fetched after that 422 wins (the variety may have changed since); an older cached
+  // one does not.
+  const hasFreshAnswer =
+    isCurrent && preview.isSuccess && doneGatedAt !== null && preview.dataUpdatedAt > doneGatedAt;
+  const needsDoneReason = doneIds.length > 0 || (doneGatedAt !== null && !hasFreshAnswer);
   const windowIds = shown?.harvestWindow?.varietyIds ?? [];
   // R-30 PHI (AN-72): the answer does not depend on the input, so a 422 keeps the gate open. In block mode there is
   // no reason path: the box says so and submit stops (S6:107).
@@ -393,9 +399,9 @@ export function CompleteDialog({
   const pieceUnit = entry.pieceUnit === 'TREE' ? t('fieldWork.piece.tree') : (unit ?? '');
   const pieceQuantity = (milli: number) => formatQuantity(milli, pieceUnit);
   // The pay section: the day wage, or the piece pay once the backend has a figure (masked = null, still shown).
-  // Before the first answer (or when it failed) a piece line still asks for the wage persons: the backend will.
+  // Before a current answer (or when it failed) a piece line still asks for the wage persons: the backend will.
   const hasWage = isPiece
-    ? !piece || piece.amount === null || piece.amount > 0
+    ? !isCurrent || !piece || piece.amount === null || piece.amount > 0
     : entry.crew.length > 0;
   const wageAmount = isPiece ? (piece?.amount ?? null) : entry.wageShare;
   const trees = piece?.trees ?? null;
@@ -448,7 +454,10 @@ export function CompleteDialog({
     ? (shown?.stockShort ?? []).filter((item) => linesOf(item.batchId) > 0)
     : [];
   const dose = materialPart ? (shown?.dose ?? null) : null;
-  const [isDoseGated, setDoseGated] = useState(false);
+  // A 422 holds for the lines and water it was given for; once they change, only the preview decides.
+  const doseKey = JSON.stringify(materialPart);
+  const [doseGatedFor, setDoseGatedFor] = useState<string | null>(null);
+  const isDoseGated = doseGatedFor === doseKey;
   const needsDoseReason = Boolean(dose?.deviation) || isDoseGated;
   // Material gate (P:14756): no line, or every line still empty -> the no-material reason path.
   const isMaterialGateOpen = needsMaterial && materials.every((row) => row.quantity.trim() === '');
@@ -744,9 +753,13 @@ export function CompleteDialog({
               return;
             }
             const target = error.field ? SERVER_FIELDS[error.field] : undefined;
-            if (target?.name === 'belowNormReason') setNormGated(true);
-            if (target?.name === 'doseReason') setDoseGated(true);
-            if (target?.name === 'harvestDoneReason') setDoneGated(true);
+            if (target?.name === 'belowNormReason') setNormGatedFor(factKey);
+            if (target?.name === 'doseReason') setDoseGatedFor(doseKey);
+            if (target?.name === 'harvestDoneReason') {
+              setDoneGatedAt(Date.now());
+              // The cached answer said nothing: ask again, so the box names the variety.
+              void preview.refetch();
+            }
             if (target?.name === 'phiReason') setPhiGated(true);
             if (target?.name === 'reEntryReason') setReEntryGated(true);
             if (target?.name === 'agronomyReason') setAgronomyGatedFor(materialsKey);
