@@ -44,5 +44,7 @@ it in Obsidian. Re-read this file at the start of every session.
   is not finished until it is in the wiki.
 - **Resume here** (section of [[index]]): always names the next step. Update it at every ingest. A new session given
   only this vault's path starts there, then reads the repo `progress.md` «RESUME HERE» for the working rules.
+- **Git**: this vault is a git repo, remote `https://github.com/EltunH/shoomla-front-wiki` (private). Every ingest
+  ends with a commit and `git push` (never force-push).
 - **Query**: read [[index]] first, drill down, answer with links; file reusable answers back as pages.
 - **Lint** on request or every few sessions: contradictions, stale claims vs code, orphans, missing pages and links.
