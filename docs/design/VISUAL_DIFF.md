@@ -196,20 +196,19 @@ Measured 2026-10-29 with a scratch `@playwright/test` chromium script (MCP brows
 12.5px `#475569`, qty 13px/600; foot note 67.5px, padding 14px 18px - all equal to P:2867-2968. At 390: the same
 sizes, every grid one column (card 362 × 86, state card 64, strip 81), no horizontal scroll (scrollWidth 390).
 
-| Difference                                                                                                  | Why                                                                                                              |
-| ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| One line per batch «MA-№ · tarix» under a material, not merged «yer» rows                                   | owner Q40 (a); the backend returns batches                                                                       |
-| No «{N} yer» on a material row, no «{N} qeyd» chip in the search bar, no group count in search              | they are frontend counts; the backend has no figure (AN-80); the group count is shown from the summary otherwise |
-| A search keeps a matching material with all its lines and the backend total                                 | the prototype re-sums the matching records (P:10130), which would be frontend math                               |
-| Unpriced banner without «Toplu qiymət ver» (banner 42px, prototype 57px with the button)                    | the bulk price modal is 16f                                                                                      |
-| «Transfer» on Anbarda rows disabled with «tezliklə» («Sayım» works since 16g; rows 53px like the prototype) | transfer 16h (MATERIALS_SPEC 8.2)                                                                                |
-| «Sahədə işlək» card disabled with «Tezliklə» in the count slot (12.5px/600), no group                       | owner Q42, AN-87                                                                                                 |
-| Texnika / Aqreqat cards disabled («Tezliklə»), figures shown                                                | the machinery mirror V2 (P:2880-2897) is in no sub-phase yet                                                     |
-| Disposal lines show the disposal value in the price column                                                  | a disposal row has a FIFO value, not a unit price (PMt:44)                                                       |
-| Batch line background `#f8fafc` (`canvas`), prototype `#fafdfb`                                             | near-duplicate neutral collapsed into the scale (Design System)                                                  |
-| «Bütün bağlar»: one row per farm and material, farm name in the «yer» slot (11.5px `#94a3b8`)               | owner Q47 b, AN-92; the prototype merges by name across farms                                                    |
-| Empty search shows «Axtarışa uyğun material tapılmadı.»                                                     | the prototype shows nothing under the search bar                                                                 |
-| Phone header buttons 38px, prototype 36px (2px lower content from y 205)                                    | shared `PageHeader` from 16b, not touched here                                                                   |
+| Difference                                                                                     | Why                                                                                                              |
+| ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| One line per batch «MA-№ · tarix» under a material, not merged «yer» rows                      | owner Q40 (a); the backend returns batches                                                                       |
+| No «{N} yer» on a material row, no «{N} qeyd» chip in the search bar, no group count in search | they are frontend counts; the backend has no figure (AN-80); the group count is shown from the summary otherwise |
+| A search keeps a matching material with all its lines and the backend total                    | the prototype re-sums the matching records (P:10130), which would be frontend math                               |
+| Unpriced banner without «Toplu qiymət ver» (banner 42px, prototype 57px with the button)       | the bulk price modal is 16f                                                                                      |
+| «Sahədə işlək» card disabled with «Tezliklə» in the count slot (12.5px/600), no group          | owner Q42, AN-87                                                                                                 |
+| Texnika / Aqreqat cards disabled («Tezliklə»), figures shown                                   | the machinery mirror V2 (P:2880-2897) is in no sub-phase yet                                                     |
+| Disposal lines show the disposal value in the price column                                     | a disposal row has a FIFO value, not a unit price (PMt:44)                                                       |
+| Batch line background `#f8fafc` (`canvas`), prototype `#fafdfb`                                | near-duplicate neutral collapsed into the scale (Design System)                                                  |
+| «Bütün bağlar»: one row per farm and material, farm name in the «yer» slot (11.5px `#94a3b8`)  | owner Q47 b, AN-92; the prototype merges by name across farms                                                    |
+| Empty search shows «Axtarışa uyğun material tapılmadı.»                                        | the prototype shows nothing under the search bar                                                                 |
+| Phone header buttons 38px, prototype 36px (2px lower content from y 205)                       | shared `PageHeader` from 16b, not touched here                                                                   |
 
 ## Materials 16d (purchase drawer)
 
@@ -237,8 +236,23 @@ shortage, reason field, note, buttons right; every text node within 0-4px. Row b
 | Difference                                                               | Why                                                                                 |
 | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
 | Diff box shows «—» for the 300 ms until the preview answers a new count  | the difference is the backend's (AN-85); a stale figure is never shown              |
-| «Transfer» shown disabled with «tezliklə»                                | 16h (AN-86)                                                                         |
 | No «Transfer» / «Sayım» in «Bütün bağlar»                                | owner Q47 b: writes need one farm; the prototype hides only «Sayım» there (P:10146) |
 | 409 toast «Anbar qalığı bu arada dəyişib …» and «Sistemdə» re-reads      | no prototype state (the prototype has no concurrent users); text (inferred)         |
 | Phone card 346px wide, 24px side padding (prototype 350px, 22px)         | shared `Modal` phone size, as every app modal                                       |
 | Phone: a long material name wraps per word beside the buttons, as before | same flex rule as the prototype; the row heights differ only with the name length   |
+
+## Materials 16h (transfer modal)
+
+Compared 2026-10-29 in the same Playwright script at 1280 and 390, prototype seed (Parsinka, unpriced) vs app mock
+(Topaz, two priced batches): card 880px at 1280, field grid, labels with their grey suffixes, locked «Haradan» box,
+native «Haraya» select, «mövcud» hint, search pickers 36px, split box, «Dəyər», debt line, unpriced box, note, the
+lighter grey «Transfer et»; text nodes within 0-5px.
+
+| Difference                                                                 | Why                                                                       |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Split box, value and debt hidden for the 300 ms until the preview answers  | the figures are the backend's (AN-86); a stale figure is never shown      |
+| The over-stock error appears only once the preview says `insufficient`     | whether the quantity fits is the backend's answer, not a frontend compare |
+| «mövcud» shows the preview's `availableMilli` once it answered             | the live figure after a 409 re-read                                       |
+| A material missing from the receiving catalogue gives an error on «Haraya» | the prototype has no per-farm catalogue; text (inferred), AN-86           |
+| Phone: quantity and date columns 145 / 145px (prototype 142 / 152)         | the prototype's date input widens its column by its own min width         |
+| Picker «+ Yeni işçi … (tam forma)» row disabled with «tezliklə»            | staff module not built (Q17), as in the purchase drawer                   |

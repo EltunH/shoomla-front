@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
@@ -7,7 +7,6 @@ import { MILLI, QEPIK_PER_MANAT, toScaled, useEmployeesQuery } from '@/features/
 import { todayIso } from '@/features/plantings';
 import { PartyFormDialog, useCreatePartyMutation, useSuppliersQuery } from '@/features/registry';
 import { errorMessageKey, isApiError } from '@/shared/api';
-import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { useFieldError } from '@/shared/i18n';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import {
@@ -22,6 +21,7 @@ import {
 } from '@/shared/ui';
 import { useCreatePurchaseMutation } from '../api/useMaterialsMutations';
 import { useCatalogQuery, usePurchasePreviewQuery } from '../api/useMaterialsQueries';
+import { useDebouncedBody } from '../hooks/useDebouncedBody';
 import { isPrice, isQuantity, purchaseFormSchema } from '../schemas';
 import type { PurchaseFormValues, PurchasePreviewRequest, PurchaseRequest } from '../types';
 
@@ -140,12 +140,10 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
   const pickSupplier = (id: string) =>
     form.setValue('partyId', id, { shouldDirty: true, shouldValidate: form.formState.isSubmitted });
 
-  const previewJson = JSON.stringify(toPreview(farmId, values));
-  const debouncedJson = useDebouncedValue(previewJson, 300);
-  const preview = usePurchasePreviewQuery(
-    useMemo(() => JSON.parse(debouncedJson) as PurchasePreviewRequest, [debouncedJson]),
-  );
-  const isFresh = debouncedJson === previewJson && !preview.isPlaceholderData;
+  const request = useDebouncedBody(toPreview(farmId, values));
+  const previewJson = request.json;
+  const preview = usePurchasePreviewQuery(request.debounced);
+  const isFresh = request.isSettled && !preview.isPlaceholderData;
   const figures = isFresh ? preview.data : undefined;
   const overdraft = figures?.overdraft ?? null;
 

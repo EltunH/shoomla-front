@@ -1377,6 +1377,38 @@
       "savedSurplus": "Surplus written — stock increased",
       "stale": "The stock changed meanwhile — «In system» was refreshed; check the count and save again.",
       "reasonShort": "Write the reason for the difference — at least 3 letters."
+    },
+    "transfer": {
+      "title": "Transfer between stores — {{name}}",
+      "subtitle": "Only «in stock» quantity moves; each batch keeps its purchase price — cost stays right.",
+      "from": "From",
+      "fromHint": "sending orchard",
+      "to": "To",
+      "toHint": "receiving orchard",
+      "quantity": "Quantity ({{unit}})",
+      "quantityPlaceholder": "how many {{unit}}?",
+      "available": "available: {{qty}}",
+      "date": "Date",
+      "requestedBy": "Requested by",
+      "handedOverBy": "Handed over by",
+      "note": "Note",
+      "noteHint": "optional",
+      "notePlaceholder": "e.g. Şamaxı is short of posts",
+      "splitTitle": "BATCH SPLIT — FIFO (OLDEST FIRST)",
+      "share": "{{docNo}} · {{price}}",
+      "shareUnpriced": "{{docNo}} · unpriced",
+      "value": "Value",
+      "debt": "{{to}} will owe {{from}} {{amount}} (Balances → Between orchards)",
+      "noDebt": "The chosen stock is from unpriced batches — no debt is written (value 0)",
+      "unpriced": "{{qty}} comes from unpriced batches — not part of the debt. Complete the price with «Set bulk prices».",
+      "footNote": "NO money moves — the cash boxes are untouched. The value goes to the Balances page as an inter-orchard debt (the cash transfer debt principle); the transfer is written to the Audit log.",
+      "submit": "Transfer",
+      "saved": "Transferred",
+      "savedDebt": "Transferred — {{amount}} debt written",
+      "errors": {
+        "quantity": "The quantity must be above 0 and not more than the stock available.",
+        "noMaterial": "The receiving orchard’s catalogue does not have this material — add it in the Registry first."
+      }
     }
   }
 }

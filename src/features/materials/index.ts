@@ -19,4 +19,7 @@ export type {
   StocktakeDirection,
   StocktakePreview,
   StocktakeRequest,
+  CreateTransferRequest,
+  Transfer,
+  TransferPreview,
 } from './types';

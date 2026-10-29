@@ -31,6 +31,7 @@ import type { MachineClass, MaterialCategory, StockRow, StockSummary } from '../
 import { BulkPriceDialog } from './BulkPriceDialog';
 import { StockGroup, type StockLine, type StockMaterialRow } from './StockGroup';
 import { StocktakeDialog } from './StocktakeDialog';
+import { TransferDialog } from './TransferDialog';
 
 type State = keyof StockSummary['states'];
 type GroupState = Exclude<State, 'IN_FIELD'>;
@@ -141,7 +142,7 @@ type StockViewProps = {
 
 /** Row button «Transfer» / «Sayım» (P:2945-2948). */
 const rowButtonClasses =
-  'inline-flex items-center gap-[5px] rounded-lg border border-border bg-surface px-[10px] py-[5px] text-badge font-semibold hover:bg-canvas disabled:hover:bg-surface';
+  'inline-flex items-center gap-[5px] rounded-lg border border-border bg-surface px-[10px] py-[5px] text-badge font-semibold hover:bg-canvas';
 
 /**
  * Tab «Anbar» (MATERIALS_SPEC 2.2-2.9, sub-phase 16c): category cards, value strip, state cards, unpriced banner,
@@ -155,6 +156,7 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
   // The counted material: the modal reads its row from the latest stock answer, so a 409 re-read reaches it; the row
   // as clicked keeps the modal open should a re-read not list the material any more.
   const [counting, setCounting] = useState<StockRow | null>(null);
+  const [transferring, setTransferring] = useState<StockRow | null>(null);
   const summary = useStockSummaryQuery(farmId);
   const stock = useStockQuery(farmId);
   const batches = useBatchesQuery(farmId, { state: 'IN_STOCK' });
@@ -214,19 +216,18 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
 
   const rowActions = (row: StockRow) => (
     <>
-      {/* Transfer (16h, AN-86): with more than one farm, stock left and not saplings (P:10147). */}
+      {/* Transfer (AN-86): with more than one farm, stock left and not saplings (P:10147). */}
       {farms.length > 1 && row.category !== 'SEEDLING' && (
-        <ComingSoon>
-          <button
-            type="button"
-            disabled
-            title={t('materials.stock.transferTip')}
-            className={cn(rowButtonClasses, 'text-info')}
-          >
-            <ArrowRightLeft aria-hidden className="size-[13px]" />
-            {t('materials.stock.transferButton')}
-          </button>
-        </ComingSoon>
+        <button
+          type="button"
+          title={t('materials.stock.transferTip')}
+          aria-label={t('materials.transfer.title', { name: row.materialName })}
+          onClick={() => setTransferring(row)}
+          className={cn(rowButtonClasses, 'text-info')}
+        >
+          <ArrowRightLeft aria-hidden className="size-[13px]" />
+          {t('materials.stock.transferButton')}
+        </button>
       )}
       <button
         type="button"
@@ -434,6 +435,15 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
       )}
       {countedRow && farmId && (
         <StocktakeDialog farmId={farmId} material={countedRow} onClose={() => setCounting(null)} />
+      )}
+      {transferring && farmId && (
+        <TransferDialog
+          farmId={farmId}
+          material={
+            stock.data.find((row) => row.materialId === transferring.materialId) ?? transferring
+          }
+          onClose={() => setTransferring(null)}
+        />
       )}
       {isPricing && farmId && (
         <BulkPriceDialog
