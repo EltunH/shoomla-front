@@ -213,3 +213,14 @@ Back to [[index]].
 - `/code-review`-level review (high): 8 findings, 8 fixed (warehouse refresh after completion via one key tree,
   search folding, category without figures, en count texts, shared formatQuantity). Verify: 127 tests, i18n 1057
   keys, build. Repo 3fa6e69. Next: 16d. Pages: [[Materials and Stock]], [[Module Status]], [[index]].
+
+## [2026-10-29] build | Materials 16d - purchase drawer
+- `PurchaseDrawer` (F1) with catalogue read, supplier and employee pickers, pay-method rules, «Xərc» / kassa /
+  overdraft from the mocked preview (AN-81, fresh only), server errors on their fields. Compared with the prototype
+  at 1280 / 390 (persons appear once a price is typed; no star on Material / price).
+- Review high: 10 findings, 7 fixed (scale rounding, preview cache, save during debounce, stale 409 text, close while
+  saving, unknown 422 text, duplicated `isDecimal`), 3 kept (supplier picker first 100 rows like landowners; unit
+  helpers stay re-exported from field work; farm switch under an open drawer cannot happen). Verify: 135 tests, i18n
+  1092 keys, build. Repo 0766935. Next: 16e. Pages: [[Materials and Stock]], [[Module Status]], [[API Needs]],
+  [[index]].
+

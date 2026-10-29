@@ -200,7 +200,7 @@ Source: repo `docs/API_NEEDS.md` rows AN-71..AN-77.
 | AN-79 | Material `category` on the catalogue, chosen in Registry -> Materials «Kateqoriya» (Task 15b, P:7953), on stock rows; backend fills legacy rows | D-23 |
 | AN-92 | «Bütün bağlar» stock: org-wide summary and stock rows across farms (farm name per row), view only (owner Q47) | D-30 |
 | AN-80 | Read shapes: stock row joins (`materialName`, `unit`, `category`), text `q` and `state` filters; batch row `docNo`, `unitPrice`, `source`, `unusableMilli`; purchase create / list response; disposal row fields | 2.7, 2.8, 4.2 |
-| AN-81 | Purchase preview `POST /v1/purchases/preview`: `amount`, farm kassa balance, `overdraft` (incl. the lowest balance after a past date) | C6, C7, D-18 |
+| AN-81 | Purchase preview `POST /v1/purchases/preview`: `amount`, farm kassa balance, `overdraft` (incl. the lowest balance after a past date); mocked and used by the purchase drawer since 16d (mock answers `BALANCE` only) | C6, C7, D-18 |
 | AN-82 | Purchase list filter by `kind` and `retro` for the finance Məsrəf / Sərmayə lists (they show purchases as rows) | D-16 |
 | AN-83 | Beh on a CREDIT purchase: `advance{amount, paidById}` → auto `ÖD` cash out; 422 when ≥ amount, 409 `OVERDRAFT`; preview fields | C8, D-17 |
 | AN-84 | Purchase straight to UNUSABLE (purchase + disposal in one transaction), or confirm the option is dropped | D-4, Q41 |

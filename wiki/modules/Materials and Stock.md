@@ -35,6 +35,21 @@ Finance (maya from FIFO values). Status row in [[Module Status]].
   cards «tezliklə» (V2 mirror moved to iteration 2). The field-work batch key lives under `materialKeys`, so a
   purchase and a completion refresh each other (field work imports materials, never the reverse). `formatQuantity`
   is in `shared/lib/format`. Measured at 1280 / 390 against the prototype: repo VISUAL_DIFF «Materials 16c».
+- **16d done (repo 0766935)**: `components/PurchaseDrawer.tsx` (F1 «Yeni anbar elementi», Drawer width `wide` =
+  `min(80vw,840px)`, P:8450). Fields: material (`GET /v1/materials/catalog?farmId`, new read + mock, active rows,
+  shape AN-80), quantity, price, Tip (default «Sərmayə»), Ödəniş (default «Nağd», plus «Köhnə qeyd» = `retro`),
+  Tapşırıq verən / Ödəyən (only once a price is typed and not retro, like P:13773; payer not on credit), credit due
+  date (optional, `min` today), supplier (`useSuppliersQuery` from registry; required on credit), date (`max` today).
+  Form rules in `purchaseFormSchema`; `isQuantity` / `isPrice` check the value at the API scale (0,0004 L is 0
+  milli). Request body per pay method in `toRequest` (retro sends no persons or pay method). «Xərc», kassa line and
+  overdraft box come from `POST /v1/purchases/preview` (AN-81), debounced 300 ms, shown only while fresh; save
+  waits for a fresh answer and an overdraft answer disables it. Errors: 422 R-26 / R-28 / 3.0.9-3 / 3.10.5-fk on the
+  blamed field, 409 OVERDRAFT callout (hidden once the form changes), others toast; the drawer cannot close while
+  saving. Toast «Alış yazıldı — MA-№». Employees come from field work (`useEmployeesQuery`, `MILLI`, `toScaled`,
+  `isDecimal` re-exported there). Deviations: native selects instead of the prototype's search pickers (PlanDrawer
+  precedent), no inline «+ Yeni material / təchizatçı» (catalogue tab not built), «Xərc» «—» instead of «0 ₼»
+  without a backend figure, no required star on Material / price (prototype has none; still validated). Compared
+  with the prototype at 1280 / 390.
 
 ## Backend state (spec framing)
 
@@ -62,5 +77,6 @@ Purchase / stock / disposal response field names (no `openapi.json`); R-53 cash 
 
 ## Next
 
-16d: purchase drawer (material, quantity, price, tip, payment incl. «Köhnə qeyd», persons, credit due date,
-supplier, date) with «Xərc», kassa line and overdraft from the mocked purchase preview (AN-81). Source: repo `task_plan.md` phase 16, `docs/design/MATERIALS_SPEC.md` 8.
+16e: roles (Q39 default: Operator view), docs, e2e (Sahib buys 10 L Topaz and sees it in Anbarda; Operator sees no
+«Alış»), wiki. Then iteration 2 (16f bulk price first). Source: repo `task_plan.md` phase 16,
+`docs/design/MATERIALS_SPEC.md` 8.
