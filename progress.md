@@ -164,7 +164,17 @@ prototype page crashes it (`removeChild` error).
        flag, dead null branch, frontend harvest filter, AN rows), 3 kept (required preview fields = repo convention;
        prototype reason-input size differs from norm / dose on purpose; preview on open is where AN-71 lives).
        Verify: 102 tests, i18n 966, build; e2e field work + attendance 12.
-     - NEXT: 15f-2 PHI gate, journal chip / filter, detail Sahib resolve (FIELD_WORK_SPEC 12.7).
+     - 15f-2 done 2026-10-29: PHI (R-30, AN-72, AN-73). Complete: `CompletePhiGate` after the machine block (preview
+       `phi`, reason `phiReason` ≥ 3, kept open after a 422; block mode = own text, no input, submit stops; 423 `R-30`
+       toast). Journal: «PHI» / «PHI · həll edildi» chip (opens the detail), filter «PHI pozulmuş» (`phi=true`). Detail:
+       `EntryPhiBlock` with Sahib «Partiya həll edildi» (reason ≥ 5) / «Geri al» (`PUT` / `DELETE .../phi-resolution`).
+       Mock `src/mocks/phi.ts` (sprays on or before the harvest, F-53), Topaz 14 days; seeds Sİ-019 (Topaz spray f1k3
+       21.10), Sİ-026 (pending harvest 26.10), Sİ-027 (stored PHI); journal total 22. `/code-review` high: 9 findings,
+       7 fixed (detail snapshot after a failed undo, block mode before submit, 422 gate kept, mock 422 field, shared
+       line invalidation, AN rows), 2 kept («Geri al» without a confirm = prototype P:15130; the seeded spray does not
+       lower `bt-3`, the 2,5 L batch test depends on it). Verify: 106 tests, i18n 990, build; e2e field work +
+       attendance 14 (new PHI flow, desktop + phone); measured 1280 / 390.
+     - NEXT: 15f-3 re-entry / wash gate + plan drawer banner (AN-74), then 15f-4 agronomy (AN-75), 15g docs.
      - Earlier pointer: 15f PHI / harvest window / agronomy / late-season gates. The sticky actions column over the fact column at
        1280 is the prototype's own layout (table `min-width:1200px`, actions `sticky right:0`, P:1325-1385) - parity, no fix.
    - Earlier NEXT (now phase 15): field work iteration 2 (FIELD_WORK_SPEC 8.2) - attendance tab and material lines first, or the next module

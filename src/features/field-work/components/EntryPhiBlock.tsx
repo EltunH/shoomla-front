@@ -1,0 +1,139 @@
+import { ShieldAlert } from 'lucide-react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { errorMessageKey, isApiError } from '@/shared/api';
+import { formatDate } from '@/shared/lib/format';
+import { Input, toast } from '@/shared/ui';
+import { usePhiResolutionMutation } from '../api/useFieldWorkMutations';
+import type { WorkEntry } from '../types';
+
+type EntryPhiBlockProps = {
+  entry: WorkEntry;
+  /** «Partiya həll edildi» / «Geri al»: Sahib only (Q37); the backend checks again. */
+  canResolve: boolean;
+};
+
+const actionButton = 'min-h-11 rounded-control px-[14px] text-compact';
+
+/**
+ * Detail PHI block (P:4484-4495, P:15123-15132): the stored warning with its reason, and for the Sahib the lot
+ * resolution (reason ≥ 5) or its undo (AN-73). A resolved lot stops the sales warning (out of this module).
+ */
+export function EntryPhiBlock({ entry, canResolve }: EntryPhiBlockProps) {
+  const { t } = useTranslation();
+  const resolution = usePhiResolutionMutation(entry.farmId);
+  const [isAsking, setAsking] = useState(false);
+  const [reason, setReason] = useState('');
+  const [error, setError] = useState('');
+  // The line as the last successful resolution returned it (the detail may hold a journal snapshot); the journal
+  // behind refreshes on its own.
+  const [saved, setSaved] = useState<WorkEntry['phi'] | undefined>(undefined);
+  const phi = saved === undefined ? entry.phi : saved;
+
+  const send = (body: { reason: string } | null) =>
+    resolution.mutate(
+      { entry, body },
+      {
+        onSuccess: (updated) => {
+          setSaved(updated.phi);
+          toast.success(t(body ? 'fieldWork.phi.resolved' : 'fieldWork.phi.undone'));
+          setAsking(false);
+        },
+        onError: (failure) => {
+          if (isApiError(failure) && failure.code === 'VALIDATION') {
+            setError(t('fieldWork.phi.reasonShort'));
+            return;
+          }
+          toast.error(t(errorMessageKey(failure)));
+        },
+      },
+    );
+  const confirm = () => {
+    if (reason.trim().length < 5) {
+      setError(t('fieldWork.phi.reasonShort'));
+      return;
+    }
+    send({ reason: reason.trim() });
+  };
+
+  if (!phi) return null;
+
+  return (
+    <div className="mt-3 flex flex-col gap-[9px] rounded-[10px] border border-warning-border bg-warning-tint px-3 py-[10px]">
+      <div className="flex flex-wrap items-start gap-2">
+        <ShieldAlert aria-hidden className="mt-0.5 size-[15px] shrink-0 text-warning" />
+        <span className="min-w-[180px] flex-1 text-compact leading-normal text-warning-strong">
+          {t('fieldWork.phi.detail', {
+            name: phi.materialName,
+            sprayed: formatDate(phi.sprayedOn),
+            safe: formatDate(phi.safeFrom),
+            reason: phi.reason,
+          })}
+          {phi.resolved
+            ? t('fieldWork.phi.detailResolved', {
+                reason: phi.resolved.reason,
+                by: phi.resolved.byName,
+                at: formatDate(phi.resolved.at),
+              })
+            : t('fieldWork.phi.detailOpen')}
+        </span>
+        {canResolve && !isAsking && (
+          <button
+            type="button"
+            disabled={resolution.isPending}
+            onClick={() => {
+              if (phi.resolved) {
+                send(null);
+                return;
+              }
+              setReason('');
+              setError('');
+              setAsking(true);
+            }}
+            className="min-h-11 rounded-[9px] border border-warning-border bg-surface px-3 text-label font-bold text-warning"
+          >
+            {t(phi.resolved ? 'fieldWork.phi.undo' : 'fieldWork.phi.resolve')}
+          </button>
+        )}
+      </div>
+      {isAsking && (
+        <div className="flex flex-col gap-2">
+          <Input
+            value={reason}
+            onChange={(event) => {
+              setReason(event.target.value);
+              setError('');
+            }}
+            aria-label={t('fieldWork.phi.resolveReason')}
+            aria-invalid={Boolean(error)}
+            placeholder={t('fieldWork.phi.resolvePlaceholder')}
+            className="rounded-[9px] border-warning-border px-3 py-[10px] text-body"
+          />
+          {error && (
+            <p role="alert" className="text-label text-danger-strong">
+              {error}
+            </p>
+          )}
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setAsking(false)}
+              className={`${actionButton} border border-border bg-surface font-semibold text-ink-3`}
+            >
+              {t('fieldWork.phi.resolveCancel')}
+            </button>
+            <button
+              type="button"
+              onClick={confirm}
+              disabled={resolution.isPending}
+              aria-busy={resolution.isPending}
+              className={`${actionButton} bg-warning font-bold text-white`}
+            >
+              {t('fieldWork.phi.resolveConfirm')}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

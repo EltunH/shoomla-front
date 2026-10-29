@@ -50,6 +50,7 @@ import type {
 } from '../types';
 import { needsWaterFact } from '../water';
 import { CompleteMachineBlock } from './CompleteMachineBlock';
+import { CompletePhiGate } from './CompletePhiGate';
 import { CompleteSeasonGates } from './CompleteSeasonGates';
 import { CompleteWaterBlock } from './CompleteWaterBlock';
 
@@ -85,6 +86,7 @@ const SERVER_FIELDS: Record<string, { name: Path<CompleteFormValues>; message: P
   doseReason: { name: 'doseReason', message: 'fieldWork.dose.reasonMissing' },
   belowNormReason: { name: 'belowNormReason', message: 'validation.reasonTooShort' },
   harvestDoneReason: { name: 'harvestDoneReason', message: 'fieldWork.season.doneReasonMissing' },
+  phiReason: { name: 'phiReason', message: 'fieldWork.phi.reasonMissing' },
   wage: { name: 'assignedById', message: 'validation.required' },
   piece: { name: 'pieceRows', message: 'fieldWork.piece.rowsInvalid' },
   // 422 3.12.5-hours (over 24 h, S12:264); fuel: no machine or a future plan day (S12:310-315).
@@ -155,6 +157,7 @@ export function CompleteDialog({
       treesOverride: '',
       belowNormReason: '',
       harvestDoneReason: '',
+      phiReason: '',
       attendeeIds: entry.staffIds,
       wageStatus: 'PAID',
       isCapex: false,
@@ -328,6 +331,12 @@ export function CompleteDialog({
   const hasFreshAnswer = isCurrent && preview.isSuccess;
   const needsDoneReason = doneIds.length > 0 || (isDoneGated && !hasFreshAnswer);
   const windowIds = shown?.harvestWindow?.varietyIds ?? [];
+  // R-30 PHI (AN-72): the answer does not depend on the input, so a 422 keeps the gate open. In block mode there is
+  // no reason path: the box says so and submit stops (S6:107).
+  const [isPhiGated, setPhiGated] = useState(false);
+  const phi = shown?.phi ?? null;
+  const isPhiBlocked = phi?.mode === 'BLOCK';
+  const needsPhiReason = (phi !== null && !isPhiBlocked) || isPhiGated;
   const unit = taskType?.unit ?? null;
   // «tam ölçü» fill (AN-54); the whole-rows / rows-in-parcel block is the preview's answer (QS-071, P:14705-14710).
   const fullSize = entry.fullSize;
@@ -504,6 +513,7 @@ export function CompleteDialog({
       doseReason: needsMaterial,
       belowNormReason: true,
       harvestDoneReason: isHarvest,
+      phiReason: isHarvest,
       assignedById: hasWage && canSetWage,
       pieceRows: isPiece,
       machineHours: hasMachine,
@@ -559,6 +569,13 @@ export function CompleteDialog({
     if (needsDoneReason && values.harvestDoneReason.trim().length < 3) {
       issues.push(['harvestDoneReason', t('fieldWork.season.doneReasonMissing')]);
     }
+    if (isPhiBlocked) {
+      toast.error(t('fieldWork.phi.blocked'));
+      return;
+    }
+    if (needsPhiReason && values.phiReason.trim().length < 3) {
+      issues.push(['phiReason', t('fieldWork.phi.reasonMissing')]);
+    }
     if (
       isPiece &&
       isEach &&
@@ -609,6 +626,7 @@ export function CompleteDialog({
       ...(!isMaterialGateOpen && needsDoseReason ? { doseReason: values.doseReason.trim() } : {}),
       ...(needsNormReason ? { belowNormReason: values.belowNormReason.trim() } : {}),
       ...(needsDoneReason ? { harvestDoneReason: values.harvestDoneReason.trim() } : {}),
+      ...(needsPhiReason ? { phiReason: values.phiReason.trim() } : {}),
       ...(needsLateReason ? { lateReason: values.note.trim() } : {}),
       ...(hasWage && canSetWage
         ? {
@@ -637,6 +655,11 @@ export function CompleteDialog({
           onClose();
         },
         onError: (error) => {
+          // 423 R-30: the farm runs PHI in block mode (S6:107); nothing was written.
+          if (isApiError(error) && error.code === 'LOCKED' && error.rule === 'R-30') {
+            toast.error(t('fieldWork.phi.blocked'));
+            return;
+          }
           // 423 R-52: the line's day is in a locked period, nothing was written; it stays pending (P:15049).
           if (isApiError(error) && error.code === 'LOCKED') {
             toast.error(t('fieldWork.complete.locked', { date: formatDate(entry.businessDate) }));
@@ -670,6 +693,7 @@ export function CompleteDialog({
             if (target?.name === 'belowNormReason') setNormGated(true);
             if (target?.name === 'doseReason') setDoseGated(true);
             if (target?.name === 'harvestDoneReason') setDoneGated(true);
+            if (target?.name === 'phiReason') setPhiGated(true);
             // Only a field on screen can carry the message; otherwise it goes to a toast.
             if (target && isShown(target.name)) {
               form.setError(target.name, { message: t(target.message) });
@@ -1496,6 +1520,10 @@ export function CompleteDialog({
             // Only an answer for the current hours: no stale amount while they change.
             driverPay={hasDriver && isCurrent ? (shown?.driverPay ?? null) : null}
           />
+        )}
+
+        {(needsPhiReason || isPhiBlocked) && (
+          <CompletePhiGate register={form.register} errors={errors} phi={phi} />
         )}
 
         {attendeeChoices.length > 0 && (

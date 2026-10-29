@@ -54,12 +54,12 @@ export type AttendanceRequest = {
   updatedAt?: string;
 };
 
-/** Journal filters (GET /v1/work-entries). Status `BELOW_NORM` / `DOSE_DEVIATION` map to the flag filters. */
+/** Journal filters (GET /v1/work-entries). Status `BELOW_NORM` / `DOSE_DEVIATION` / `PHI` map to the flag filters. */
 export type JournalFilters = {
   from: string;
   to: string;
   parcelId: string;
-  status: '' | WorkStatus | 'BELOW_NORM' | 'DOSE_DEVIATION';
+  status: '' | WorkStatus | 'BELOW_NORM' | 'DOSE_DEVIATION' | 'PHI';
   group: '' | TaskType['group'];
 };
 
@@ -111,6 +111,8 @@ export type CompleteRequest = {
   belowNormReason?: string;
   /** A split variety is marked «yığım bitdi» (AN-76): reason ≥ 3. */
   harvestDoneReason?: string;
+  /** Harvest before the PHI waiting time ended (R-30, AN-72): reason ≥ 3. */
+  phiReason?: string;
   /** The work date falls into a closed season (R-07f): reason ≥ 3, the note text (Q35). */
   lateReason?: string;
   attendeeIds: string[];
@@ -126,6 +128,9 @@ export type CompleteRequest = {
   /** Irrigation water fact, required for the IRRIGATION group (AN-68): lake or null («göl yoxdur»), hours × 1000. */
   water?: { lakeId: string | null; hoursMilli: number };
 };
+
+/** PUT /v1/work-entries/{id}/phi-resolution (AN-73): the Sahib marks a PHI harvest lot handled; reason ≥ 5. */
+export type PhiResolutionRequest = { farmId: string; reason: string };
 
 /** PUT /v1/work-entries/{id}/water (AN-68): write or correct the fact of a completed line; `reason` when replacing. */
 export type WaterRequest = {

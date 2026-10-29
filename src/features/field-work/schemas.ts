@@ -172,6 +172,19 @@ export const workEntrySchema = z.object({
   noMaterialReason: z.string().nullable(),
   belowNorm: z.object({ reason: z.string() }).nullable(),
   doseDeviation: z.object({ reason: z.string() }).nullable(),
+  /**
+   * Harvest before a preparation's waiting time ended (R-30), stored with the reason; `resolved` = the Sahib marked the
+   * lot handled, so sales stop warning (P:15123-15132). NOT IN BACKEND YET (AN-72, AN-73).
+   */
+  phi: z
+    .object({
+      reason: z.string(),
+      materialName: z.string(),
+      sprayedOn: z.string(),
+      safeFrom: z.string(),
+      resolved: z.object({ reason: z.string(), byName: z.string(), at: z.string() }).nullable(),
+    })
+    .nullable(),
   attendeeIds: z.array(z.string()),
   wageStatus: wageStatusSchema.nullable(),
   isCapex: z.boolean(),
@@ -381,6 +394,19 @@ export const completePreviewSchema = z.object({
       dayAlreadyCharged: z.boolean(),
     })
     .nullable(),
+  /**
+   * Harvest before the latest waiting time of a preparation sprayed on the parcel ended (R-30, AN-71, AN-72): the
+   * preparation, spray day, PHI days and the safe day. `BLOCK` = the farm refuses such a harvest (423).
+   */
+  phi: z
+    .object({
+      materialName: z.string(),
+      sprayedOn: z.string(),
+      phiDays: z.number().int(),
+      safeFrom: z.string(),
+      mode: z.enum(['WARN', 'BLOCK']),
+    })
+    .nullable(),
   /** Split varieties marked «yığım bitdi» in the season (AN-43, AN-76); null when none or not a harvest. */
   harvestDone: z.object({ varietyIds: z.array(z.string()) }).nullable(),
   /** Split varieties whose harvest window does not hold the work date (AN-71); a warning only, no reason. */
@@ -536,6 +562,7 @@ export const completeFormSchema = z.object({
     }),
   belowNormReason: z.string(),
   harvestDoneReason: z.string(),
+  phiReason: z.string(),
   attendeeIds: z.array(z.string()),
   wageStatus: wageStatusSchema,
   isCapex: z.boolean(),

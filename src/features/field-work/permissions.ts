@@ -15,6 +15,8 @@ export function fieldWorkPermissions(role: Role) {
     canCancel: MANAGERS.includes(role),
     /** Water fact written or corrected from the detail: the field-work writers (Q30, prototype P:15133). */
     canWriteWater: PLANNERS.includes(role),
+    /** PHI harvest lot «Partiya həll edildi» / «Geri al»: Sahib only (Q37, P:15124). */
+    canResolvePhi: role === 'OWNER',
     /** Wage step (Verildi / Veriləcək, persons, capex) and rate override; Operator's wage is always PAYABLE (R-21). */
     canSetWage: MANAGERS.includes(role),
     /** Rates and wage figures: hidden from roles without finance read (PF F-12). */

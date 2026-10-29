@@ -8,6 +8,7 @@ import { attendanceReport } from '../attendance';
 import { crewRate, EMPLOYEES, splitEvenly, TASK_TYPES, WORKER_CATEGORIES } from '../fieldWork';
 import { entryFuel, machineBusy, MACHINES, tankBalance, tankOf, tankOptions } from '../machinery';
 import { allocate, doseCheck } from '../materials';
+import { phiOf } from '../phi';
 import { piecePay } from '../piece';
 import { seasonGates } from '../seasonGates';
 import { LAKES, USERS } from '../fixtures';
@@ -98,6 +99,7 @@ const completeBody = z.object({
   doseReason: z.string().optional(),
   belowNormReason: z.string().optional(),
   harvestDoneReason: z.string().optional(),
+  phiReason: z.string().optional(),
   lateReason: z.string().optional(),
   attendeeIds: z.array(z.string()),
   wageStatus: z.enum(['PAID', 'PAYABLE']).optional(),
@@ -121,6 +123,7 @@ const previewCompleteBody = completeBody
     machineHoursMilli: true,
   })
   .extend({ tankCount: z.number().int().min(0).optional() });
+const phiResolutionBody = z.object({ farmId: z.string(), reason: z.string() });
 const cancelBody = z.object({ farmId: z.string(), reason: z.string().trim().min(3) });
 const waterBody = z.object({
   farmId: z.string(),
@@ -655,6 +658,7 @@ export const fieldWorkHandlers = [
       .filter((item) => !query.get('status') || item.status === query.get('status'))
       .filter((item) => query.get('belowNorm') !== 'true' || item.belowNorm !== null)
       .filter((item) => query.get('doseDeviation') !== 'true' || item.doseDeviation !== null)
+      .filter((item) => query.get('phi') !== 'true' || item.phi !== null)
       .filter(
         (item) => !group || TASK_TYPES.find((type) => type.id === item.taskTypeId)?.group === group,
       )
@@ -784,6 +788,7 @@ export const fieldWorkHandlers = [
         noMaterialReason: null,
         belowNorm: null,
         doseDeviation: null,
+        phi: null,
         attendeeIds: [],
         wageStatus: null,
         isCapex: false,
@@ -845,6 +850,7 @@ export const fieldWorkHandlers = [
         driver && { ...driver.pay, dayAlreadyCharged: driver.dayAlreadyCharged },
         seesMoney(request),
       ),
+      phi: isHarvest ? phiOf(found) : null,
       // AN-71: the season gates the complete repeats (R-07f, AN-76).
       ...seasonGates(
         found,
@@ -908,6 +914,18 @@ export const fieldWorkHandlers = [
     }
     if (gates.harvestDone && !reasonOk(body.data.harvestDoneReason)) {
       return field('harvestDoneReason', 'A variety marked harvest done: a reason is required');
+    }
+    // R-30: a warning that needs a reason (Q32); a farm in block mode answers 423 instead (S6:107, never seeded).
+    const phi = isHarvest ? phiOf(found) : null;
+    if (phi?.mode === 'BLOCK') {
+      return apiError(423, 'LOCKED', 'Harvest inside the PHI waiting time', { rule: 'R-30' });
+    }
+    if (phi && !reasonOk(body.data.phiReason)) {
+      return field(
+        'phiReason',
+        'Harvest inside the PHI waiting time: a reason is required',
+        'R-30',
+      );
     }
     const materials = isObservation ? [] : (body.data.materials ?? []);
     const needsMaterial =
@@ -1027,6 +1045,13 @@ export const fieldWorkHandlers = [
         ? { reason: body.data.doseReason?.trim() ?? '' }
         : null,
       belowNorm: norm?.belowNorm ? { reason: body.data.belowNormReason?.trim() ?? '' } : null,
+      phi: phi && {
+        reason: body.data.phiReason?.trim() ?? '',
+        materialName: phi.materialName,
+        sprayedOn: phi.sprayedOn,
+        safeFrom: phi.safeFrom,
+        resolved: null,
+      },
       attendeeIds: body.data.attendeeIds,
       wageStatus,
       isCapex: !operator && hasWage ? (body.data.isCapex ?? false) : false,
@@ -1049,6 +1074,41 @@ export const fieldWorkHandlers = [
     };
     db.workEntries = db.workEntries.map((item) => (item.id === found.id ? completed : item));
     return ok(served(completed, request));
+  }),
+
+  // PHI lot handled / taken back by the Sahib (AN-73, P:15123-15132): reason ≥ 5 to resolve, none to undo.
+  http.put(`${v1}/work-entries/:id/phi-resolution`, async ({ request, params: route }) => {
+    const denied = guard(request, ['OWNER']);
+    if (denied) return denied;
+    const body = phiResolutionBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    if (body.data.reason.trim().length < 5) {
+      return apiError(422, 'VALIDATION', 'A reason of at least 5 characters is required', {
+        details: { field: 'reason' },
+      });
+    }
+    const found = findEntry(route.id, body.data.farmId);
+    if (!found?.phi) return apiError(404, 'NOT_FOUND', 'No PHI harvest to resolve');
+    if (found.phi.resolved) return apiError(409, 'STALE_UPDATE', 'Already resolved');
+    const resolved = {
+      reason: body.data.reason.trim(),
+      byName: userFromRequest(request)?.name ?? '',
+      at: new Date().toISOString(),
+    };
+    const updated = { ...found, phi: { ...found.phi, resolved } };
+    db.workEntries = db.workEntries.map((item) => (item.id === found.id ? updated : item));
+    return ok(served(updated, request));
+  }),
+
+  http.delete(`${v1}/work-entries/:id/phi-resolution`, ({ request, params: route }) => {
+    const denied = guard(request, ['OWNER']);
+    if (denied) return denied;
+    const found = findEntry(route.id, params(request).get('farmId'));
+    if (!found?.phi) return apiError(404, 'NOT_FOUND', 'No PHI harvest');
+    if (!found.phi.resolved) return apiError(409, 'STALE_UPDATE', 'Not resolved');
+    const updated = { ...found, phi: { ...found.phi, resolved: null } };
+    db.workEntries = db.workEntries.map((item) => (item.id === found.id ? updated : item));
+    return ok(served(updated, request));
   }),
 
   // Write or correct the water fact after completion (AN-68, P:15133-15146); a correction needs a reason (Q30).

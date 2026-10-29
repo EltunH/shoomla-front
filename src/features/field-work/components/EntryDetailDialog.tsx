@@ -6,6 +6,7 @@ import { Badge, Button, Callout, Modal } from '@/shared/ui';
 import { formatQuantity, formatRate, formatRows, STATUS_TONE } from '../format';
 import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
 import type { WorkEntry } from '../types';
+import { EntryPhiBlock } from './EntryPhiBlock';
 import { EntryWaterBlock } from './EntryWaterBlock';
 
 type EntryDetailDialogProps = {
@@ -15,6 +16,8 @@ type EntryDetailDialogProps = {
   onComplete: ((entry: WorkEntry) => void) | undefined;
   /** Writes or corrects the water fact of a completed irrigation line (Q30). */
   canWriteWater: boolean;
+  /** Resolves or reopens a PHI harvest lot (Sahib, Q37). */
+  canResolvePhi: boolean;
 };
 
 const caption = 'text-[11px] font-bold tracking-[0.04em] text-subtle';
@@ -26,6 +29,7 @@ export function EntryDetailDialog({
   onClose,
   onComplete,
   canWriteWater,
+  canResolvePhi,
 }: EntryDetailDialogProps) {
   const { t } = useTranslation();
   const taskType = lookups.taskType(entry.taskTypeId);
@@ -190,6 +194,7 @@ export function EntryDetailDialog({
         </div>
       </div>
 
+      <EntryPhiBlock entry={entry} canResolve={canResolvePhi} />
       <EntryWaterBlock entry={entry} lookups={lookups} canWrite={canWriteWater} />
       {entry.machineId !== null && <MachineBox entry={entry} />}
       {entry.materials.length > 0 && (

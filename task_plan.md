@@ -210,7 +210,8 @@ sub-phase, each with green `npm run verify`, `/code-review` high on multi-file c
   Q32-Q37 with defaults.
   - 15f-1 (done 2026-10-29): preview season gates (AN-71): late season R-07f (reason = «Qeyd», sent as `lateReason`,
     422 `R-07f` on the note), «yığım bitdi» with reason (AN-76), harvest window warning.
-  - 15f-2: PHI gate + `phiReason`, 423 `R-30`, journal chip / filter, detail Sahib resolve (AN-72, AN-73).
+  - 15f-2 (done 2026-10-29): PHI gate + `phiReason`, block mode (preview `mode` + 423 `R-30`), journal chip / filter,
+    detail Sahib resolve / undo (AN-72, AN-73).
   - 15f-3: re-entry / wash gate + plan drawer banner (AN-74).
   - 15f-4: agronomy «differs from the recommendation» gate (AN-75).
 - 15g: docs (API_NEEDS, VISUAL_DIFF, wiki), final review.

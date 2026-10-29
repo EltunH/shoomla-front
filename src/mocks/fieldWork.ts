@@ -175,6 +175,10 @@ type EntrySeed = {
   driverPay?: WorkEntry['driverPay'];
   /** Water fact of a completed irrigation line (AN-68). */
   water?: WorkEntry['water'];
+  /** Material spent by a completed line (batch ids of materials.ts). */
+  materials?: WorkEntry['materials'];
+  /** PHI warning stored at completion (AN-72). */
+  phi?: WorkEntry['phi'];
 };
 
 const machineName = (id: string | undefined) =>
@@ -231,12 +235,13 @@ function entry(seed: EntrySeed): WorkEntry {
     // Filled at read from the parcel geometry (handlers `served`).
     fullSize: null,
     harvest: seed.harvest ?? [],
-    materials: [],
+    materials: seed.materials ?? [],
     solutionMilli: null,
     note: null,
     noMaterialReason: null,
     belowNorm: null,
     doseDeviation: null,
+    phi: seed.phi ?? null,
     attendeeIds: done ? (seed.staffIds ?? []) : [],
     wageStatus: done && crew.length ? (seed.wageStatus ?? 'PAYABLE') : null,
     isCapex: false,
@@ -459,6 +464,62 @@ export function seedWorkEntries(): WorkEntry[] {
       crew: [['hemyeli', 2]],
       planText: '5 cərgə',
       status: 'PENDING',
+    }),
+    // PHI (FIELD_WORK_SPEC 12.6, AN-72): Topaz (14 days) sprayed on f1k3 on 21.10 - a pending Golden harvest there on
+    // 26.10 asks the reason; a harvest completed on 23.10 carries the stored warning (journal chip, detail resolve).
+    // Days without attendance records, so the October attendance joins stay.
+    entry({
+      id: 'we-14',
+      planId: 'wp-14',
+      docNo: 'Sİ-019',
+      date: '2026-10-21',
+      parcelId: 'f1k3',
+      task: 'spray',
+      crew: [['aletli', 2]],
+      planText: 'Topaz, bütün kvartal',
+      status: 'COMPLETED',
+      actualMilli: 29_000,
+      materials: [
+        {
+          materialId: 'mat-f1-topaz',
+          batchId: 'bt-3',
+          materialName: 'Topaz 100 EC',
+          unit: 'L',
+          quantityMilli: 1_000,
+        },
+      ],
+    }),
+    entry({
+      id: 'we-21',
+      planId: 'wp-21',
+      docNo: 'Sİ-026',
+      date: '2026-10-26',
+      parcelId: 'f1k3',
+      task: 'harvest',
+      crew: [['hemyeli', 4, 'FEMALE']],
+      planText: '~1 t, Golden',
+      status: 'PENDING',
+      varietyIds: ['var-f1-golden'],
+    }),
+    entry({
+      id: 'we-22',
+      planId: 'wp-22',
+      docNo: 'Sİ-027',
+      date: '2026-10-23',
+      parcelId: 'f1k3',
+      task: 'harvest',
+      crew: [['hemyeli', 4, 'FEMALE']],
+      planText: '500 kq, Golden',
+      status: 'COMPLETED',
+      actualMilli: 500_000,
+      harvest: [{ varietyId: 'var-f1-golden', quantityGram: 500_000 }],
+      phi: {
+        reason: 'Yalnız şirəyə gedir, MRL analizi edilib',
+        materialName: 'Topaz 100 EC',
+        sprayedOn: '2026-10-21',
+        safeFrom: '2026-11-04',
+        resolved: null,
+      },
     }),
     entry({
       id: 'we-8',

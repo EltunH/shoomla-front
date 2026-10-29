@@ -682,6 +682,7 @@
       "PARTIAL": "Yarımçıq",
       "BELOW_NORM": "Norma altı",
       "DOSE_DEVIATION": "Doza kənarı",
+      "PHI": "PHI pozulmuş",
       "CANCELLED": "Ləğv"
     },
     "groups": {
@@ -690,6 +691,10 @@
       "SPRAY_FERT": "Dərman-gübrə"
     },
     "flags": {
+      "phi": "PHI",
+      "phiResolved": "PHI · həll edildi",
+      "phiTip": "PHI: «{{name}}» {{sprayed}}-də vurulub — təhlükəsiz yığım {{safe}}-dən · səbəb: {{reason}} · detal üçün klik edin",
+      "phiTipResolved": "PHI: «{{name}}» {{sprayed}}-də vurulub — təhlükəsiz yığım {{safe}}-dən · HƏLL EDİLDİ: {{resolved}}",
       "belowNorm": "norma altı",
       "dose": "doza kənarı",
       "reason": "Səbəb: {{reason}}"
@@ -910,6 +915,27 @@
       "lateMsg": "Bu işin tarixi ({{date}}) BAĞLI {{product}} sezonuna düşür ({{start}} – {{end}}) — yığım/sərf arxivin mayasını dəyişəcək. Qeyd sahəsində səbəb yazın (məcburi).",
       "lateServer": "Bu işin tarixi ({{date}}) bağlı sezona düşür — yığım/sərf arxivin mayasını dəyişəcək. Qeyd sahəsində səbəb yazın (məcburi).",
       "lateReasonMissing": "İş tamamlanmadı — tarix bağlı sezona düşür, Qeyd sahəsində səbəb yazın."
+    },
+    "phi": {
+      "warn": "PHI XƏBƏRDARLIĞI: «{{name}}» {{sprayed}}-də bu kvartala vurulub, gözləmə {{days}} gündür — təhlükəsiz yığım {{safe}}-dən başlayır. Səbəb yazın — qeydə mane olmur; satış/ixrac üçün qalıq (MRL) riskidir.",
+      "blockedWarn": "PHI BLOKU: «{{name}}» {{sprayed}}-də bu kvartala vurulub, gözləmə {{days}} gündür — bu bağda yığım {{safe}}-dən əvvəl yazıla bilməz.",
+      "warnServer": "PHI XƏBƏRDARLIĞI: yığım preparatın gözləmə müddəti bitmədən aparılır. Səbəb yazın — qeydə mane olmur; satış/ixrac üçün qalıq (MRL) riskidir.",
+      "reason": "PHI keçmədən yığım səbəbi",
+      "reasonPlaceholder": "PHI keçmədən yığım səbəbi * — məs. yalnız şirəyə gedir, MRL analizi edilib",
+      "reasonMissing": "İş tamamlanmadı — PHI müddəti keçmədən yığım üçün səbəb yazın.",
+      "blocked": "İş tamamlanmadı — bu bağda PHI rejimi blokdur: gözləmə müddəti bitmədən yığım yazıla bilməz.",
+      "detail": "PHI pozulmuş yığım — «{{name}}» {{sprayed}}-də vurulub, təhlükəsiz yığım {{safe}}-dən; səbəb: {{reason}}",
+      "detailOpen": " · satışda xəbərdarlıq verilir",
+      "detailResolved": " · HƏLL EDİLDİ: {{reason}} ({{by}}, {{at}})",
+      "resolve": "Partiya həll edildi",
+      "undo": "Geri al",
+      "resolveReason": "Həll səbəbi",
+      "resolvePlaceholder": "Səbəb — məs. partiya ayrıca satıldı / atıldı / analiz №…",
+      "resolveCancel": "İmtina",
+      "resolveConfirm": "Təsdiq et",
+      "reasonShort": "Səbəb yazın (ən azı 5 simvol) — məs. «partiya ayrıca satıldı», «atıldı», «analiz №…».",
+      "resolved": "PHI partiyası həll edildi — satışda xəbərdarlıq verilməyəcək",
+      "undone": "PHI xəbərdarlığı yenidən aktivdir"
     },
     "water": {
       "title": "Su — bu suvarmada nə qədər verildi",

@@ -151,3 +151,35 @@ test('owner completes an irrigation line with its water fact', async ({ page }) 
   await expect(row.getByText('tamamlandı')).toBeVisible();
   await expect(row.getByText('Su: Göl №1 · 4 saat')).toBeVisible();
 });
+
+// 15f-2: a PHI harvest asks a reason at completion; the Sahib resolves the stored lot from the detail (AN-72, AN-73).
+test('owner completes a PHI harvest and resolves the stored lot', async ({ page }) => {
+  await page.goto('/field-work');
+  await page.getByLabel('E-poçt').fill('sahib@shoomla.az');
+  await page.getByLabel('Parol').fill('demo1234');
+  await page.getByRole('button', { name: 'Daxil ol' }).click();
+
+  const harvest = page.locator('tr', { hasText: 'Sİ-026' });
+  await harvest.getByRole('button', { name: 'Tamamla' }).click();
+  const dialog = page.getByRole('dialog', { name: 'İşi tamamla — axşam faktı' });
+  await expect(dialog.getByText(/^PHI XƏBƏRDARLIĞI: «Topaz 100 EC» 21\.10\.2026-də/)).toBeVisible();
+  await dialog.getByPlaceholder('kq *').fill('700');
+  await dialog.getByLabel('PHI keçmədən yığım səbəbi').fill('Yalnız şirəyə gedir');
+  await dialog.getByRole('button', { name: 'Veriləcək — işçi borcu' }).click();
+  await dialog
+    .getByLabel('Tapşırıq verən', { exact: false })
+    .selectOption({ label: 'Elşən Quliyev' });
+  await dialog.getByRole('button', { name: 'İşi tamamla' }).click();
+  await expect(harvest.getByText('tamamlandı')).toBeVisible();
+  await expect(harvest.getByRole('button', { name: 'PHI', exact: true })).toBeVisible();
+
+  const stored = page.locator('tr', { hasText: 'Sİ-027' });
+  await stored.getByRole('button', { name: 'PHI', exact: true }).click();
+  const detail = page.getByRole('dialog', { name: /Sİ-027/ });
+  await detail.getByRole('button', { name: 'Partiya həll edildi' }).click();
+  await detail.getByLabel('Həll səbəbi').fill('Partiya ayrıca satıldı');
+  await detail.getByRole('button', { name: 'Təsdiq et' }).click();
+  await expect(detail.getByText(/HƏLL EDİLDİ: Partiya ayrıca satıldı/)).toBeVisible();
+  await detail.getByRole('button', { name: 'Bağla' }).first().click();
+  await expect(stored.getByRole('button', { name: 'PHI · həll edildi' })).toBeVisible();
+});

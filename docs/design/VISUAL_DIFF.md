@@ -137,3 +137,16 @@ horizontal scroll at 390.
 | Gap above each gate box is the form's 14px, not the prototype's 10px / 13px margins | the modal body is a flex column with one gap (same as the other 15e blocks)                    |
 | The missing reason shows under its field and on «Qeyd», the button is not greyed    | repo convention for every complete gate (norm, dose): errors on the field after submit         |
 | The prototype shows no gate seeds                                                   | the boxes were measured against the prototype markup, rendered with mock data (Sİ-024, Sİ-025) |
+
+## Field work 15f-2 (PHI)
+
+Measured 2026-10-29: journal chip 10.5px/700, padding 2px 8px, radius 6, `#fffbeb` / `#b45309` / `#fde68a` (resolved:
+`#f8fafc` / `#64748b` / `#e2e8f0`, 600); complete box 12px/600 lh 1.5, padding 10px 12px, radius 10, reason input 44px,
+padding 0 10px, radius 8, 13px, 8px under the box; detail block at 390 wraps the button under the text - as
+P:1364, P:4484-4491, P:4858-4860.
+
+| Difference                                                                                                                     | Why                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| Block mode (423 `R-30`) has its own box text «PHI BLOKU: …» and no input                                                       | the prototype has no block mode (owner 18.10); text proposed, AN-72 |
+| The detail text is built from the stored fields (preparation, spray day, safe day, reason), not the prototype's stored message | the backend stores fields, not a message (AN-72)                    |
+| Resolution time shows the date only                                                                                            | the backend sends an instant; the app formats dates as DD.MM.YYYY   |

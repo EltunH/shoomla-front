@@ -5,6 +5,7 @@ import type {
   AttendanceRequest,
   CompleteRequest,
   CreatePlanRequest,
+  PhiResolutionRequest,
   WaterRequest,
   WorkEntry,
 } from '../types';
@@ -52,21 +53,47 @@ export function useCancelMutation(farmId: string) {
   });
 }
 
-/**
- * Write or correct the water fact of a completed irrigation line (AN-68). It changes only that line: the journal rows
- * and the entry detail. Not the count (total), the catalogues or the plantings maya.
- */
-export function useSaveWaterMutation(farmId: string) {
+/** A write on one line (water fact, PHI resolution): the journal rows and the entry detail only. */
+function useInvalidateLine(farmId: string) {
   const queryClient = useQueryClient();
-  const invalidate = () =>
+  return () =>
     Promise.all(
       (['journal', 'entry'] as const).map((name) =>
         queryClient.invalidateQueries({ queryKey: [...fieldWorkKeys.farm(farmId), name] }),
       ),
     );
+}
+
+/**
+ * Write or correct the water fact of a completed irrigation line (AN-68). It changes only that line: the journal rows
+ * and the entry detail. Not the count (total), the catalogues or the plantings maya.
+ */
+export function useSaveWaterMutation(farmId: string) {
+  const invalidate = useInvalidateLine(farmId);
   return useMutation({
     mutationFn: ({ entry, body }: { entry: WorkEntry; body: Omit<WaterRequest, 'farmId'> }) =>
       fieldWorkApi.saveWater(entry.id, { ...body, farmId }),
+    onSettled: refreshAfter(invalidate),
+  });
+}
+
+/**
+ * The Sahib marks a PHI harvest lot handled (`reason`) or takes it back (no reason) (AN-73). Like the water fact it
+ * changes only that line: the journal rows (chip, PHI filter) and the entry detail.
+ */
+export function usePhiResolutionMutation(farmId: string) {
+  const invalidate = useInvalidateLine(farmId);
+  return useMutation({
+    mutationFn: ({
+      entry,
+      body,
+    }: {
+      entry: WorkEntry;
+      body: Omit<PhiResolutionRequest, 'farmId'> | null;
+    }) =>
+      body
+        ? fieldWorkApi.resolvePhi(entry.id, { ...body, farmId })
+        : fieldWorkApi.undoPhi(entry.id, farmId),
     onSettled: refreshAfter(invalidate),
   });
 }

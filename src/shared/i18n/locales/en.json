@@ -682,6 +682,7 @@
       "PARTIAL": "Partial",
       "BELOW_NORM": "Below norm",
       "DOSE_DEVIATION": "Dose off",
+      "PHI": "PHI violated",
       "CANCELLED": "Cancelled"
     },
     "groups": {
@@ -690,6 +691,10 @@
       "SPRAY_FERT": "Spray & fertiliser"
     },
     "flags": {
+      "phi": "PHI",
+      "phiResolved": "PHI · resolved",
+      "phiTip": "PHI: «{{name}}» sprayed on {{sprayed}} — safe to harvest from {{safe}} · reason: {{reason}} · click for details",
+      "phiTipResolved": "PHI: «{{name}}» sprayed on {{sprayed}} — safe to harvest from {{safe}} · RESOLVED: {{resolved}}",
       "belowNorm": "below norm",
       "dose": "dose off",
       "reason": "Reason: {{reason}}"
@@ -910,6 +915,27 @@
       "lateMsg": "This work's date ({{date}}) falls into the CLOSED {{product}} season ({{start}} – {{end}}) — the harvest / use will change the archive's cost. Write a reason in the Note field (required).",
       "lateServer": "This work's date ({{date}}) falls into a closed season — the harvest / use will change the archive's cost. Write a reason in the Note field (required).",
       "lateReasonMissing": "Not completed — the date falls into a closed season, write a reason in the Note field."
+    },
+    "phi": {
+      "warn": "PHI WARNING: «{{name}}» was sprayed on this parcel on {{sprayed}}, the waiting time is {{days}} days — safe harvest starts on {{safe}}. Write a reason — it does not block the record; it is a residue (MRL) risk for sales / export.",
+      "blockedWarn": "PHI BLOCK: «{{name}}» was sprayed on this parcel on {{sprayed}}, the waiting time is {{days}} days — this orchard records no harvest before {{safe}}.",
+      "warnServer": "PHI WARNING: the harvest happens before a preparation's waiting time ended. Write a reason — it does not block the record; it is a residue (MRL) risk for sales / export.",
+      "reason": "Reason for harvesting inside the PHI",
+      "reasonPlaceholder": "Reason for harvesting inside the PHI * — e.g. goes to juice only, MRL test done",
+      "reasonMissing": "Not completed — write a reason for harvesting before the PHI ended.",
+      "blocked": "Not completed — this orchard runs PHI in block mode: no harvest before the waiting time ends.",
+      "detail": "Harvest inside the PHI — «{{name}}» sprayed on {{sprayed}}, safe from {{safe}}; reason: {{reason}}",
+      "detailOpen": " · sales will warn",
+      "detailResolved": " · RESOLVED: {{reason}} ({{by}}, {{at}})",
+      "resolve": "Lot resolved",
+      "undo": "Undo",
+      "resolveReason": "Resolution reason",
+      "resolvePlaceholder": "Reason — e.g. lot sold separately / discarded / test №…",
+      "resolveCancel": "Cancel",
+      "resolveConfirm": "Confirm",
+      "reasonShort": "Write a reason (at least 5 characters) — e.g. «lot sold separately», «discarded», «test №…».",
+      "resolved": "PHI lot resolved — sales will not warn",
+      "undone": "The PHI warning is active again"
     },
     "water": {
       "title": "Water — how much was given in this irrigation",

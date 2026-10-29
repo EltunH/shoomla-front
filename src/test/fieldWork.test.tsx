@@ -49,7 +49,7 @@ test('status filter goes to the backend', async () => {
   expect(screen.getByText('Sİ-006')).toBeInTheDocument();
   // N of the farm's M lines (P:10861): M is the backend total.
   expect(
-    screen.getByText(t('fieldWork.journal.counter', { shown: 1, total: 19 })),
+    screen.getByText(t('fieldWork.journal.counter', { shown: 1, total: 22 })),
   ).toBeInTheDocument();
 });
 
@@ -1037,4 +1037,105 @@ test('a harvest of a variety marked «yığım bitdi» needs a reason; the windo
   await waitFor(() =>
     expect(within(rowOf('Sİ-024')).getByText(t('fieldWork.status.COMPLETED'))).toBeInTheDocument(),
   );
+});
+
+test('a harvest inside the PHI waiting time asks a reason and gets the journal chip (R-30)', async () => {
+  const { user } = await openJournal('sahib@shoomla.az');
+  await user.click(
+    within(rowOf('Sİ-026')).getByRole('button', { name: t('fieldWork.journal.complete') }),
+  );
+  const dialog = await screen.findByRole('dialog', { name: t('fieldWork.complete.title') });
+  // Topaz sprayed on f1k3 on 21.10 with 14 days: the backend names the safe day.
+  expect(
+    await within(dialog).findByText(
+      t('fieldWork.phi.warn', {
+        name: 'Topaz 100 EC',
+        sprayed: '21.10.2026',
+        days: 14,
+        safe: '04.11.2026',
+      }),
+    ),
+  ).toBeInTheDocument();
+  await user.type(within(dialog).getByLabelText(t('fieldWork.complete.kg')), '700');
+  await pickWagePersons(user, dialog);
+  await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
+  expect(await within(dialog).findByText(t('fieldWork.phi.reasonMissing'))).toBeInTheDocument();
+  await user.type(within(dialog).getByLabelText(t('fieldWork.phi.reason')), 'Yalnız şirəyə gedir');
+  await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
+  await waitFor(() =>
+    expect(within(rowOf('Sİ-026')).getByText(t('fieldWork.status.COMPLETED'))).toBeInTheDocument(),
+  );
+  expect(
+    within(rowOf('Sİ-026')).getByRole('button', { name: t('fieldWork.flags.phi') }),
+  ).toBeInTheDocument();
+});
+
+test('a farm in PHI block mode refuses the harvest with 423 R-30', async () => {
+  server.use(
+    http.post(`${env.apiBaseUrl}/v1/work-entries/:id/complete`, () =>
+      HttpResponse.json(
+        { error: { code: 'LOCKED', message: 'PHI block', rule: 'R-30' } },
+        { status: 423 },
+      ),
+    ),
+  );
+  const { user } = await openJournal('sahib@shoomla.az');
+  await user.click(
+    within(rowOf('Sİ-026')).getByRole('button', { name: t('fieldWork.journal.complete') }),
+  );
+  const dialog = await screen.findByRole('dialog', { name: t('fieldWork.complete.title') });
+  await user.type(within(dialog).getByLabelText(t('fieldWork.complete.kg')), '700');
+  await user.type(
+    await within(dialog).findByLabelText(t('fieldWork.phi.reason')),
+    'Yalnız şirəyə gedir',
+  );
+  await pickWagePersons(user, dialog);
+  await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
+  expect(await screen.findByText(t('fieldWork.phi.blocked'))).toBeInTheDocument();
+  expect(dialog).toBeInTheDocument();
+});
+
+test('the PHI filter goes to the backend and the Sahib resolves and reopens the lot', async () => {
+  const { user } = await openJournal('sahib@shoomla.az');
+  await user.selectOptions(
+    screen.getByRole('combobox', { name: t('fieldWork.journal.allStatuses') }),
+    'PHI',
+  );
+  await waitFor(() => expect(screen.queryByText('Sİ-001')).not.toBeInTheDocument());
+  await user.click(within(rowOf('Sİ-027')).getByRole('button', { name: t('fieldWork.flags.phi') }));
+  const detail = await screen.findByRole('dialog', { name: /Sİ-027/ });
+  expect(within(detail).getByText(/Yalnız şirəyə gedir, MRL analizi edilib/)).toBeInTheDocument();
+
+  await user.click(within(detail).getByRole('button', { name: t('fieldWork.phi.resolve') }));
+  await user.type(within(detail).getByLabelText(t('fieldWork.phi.resolveReason')), 'atıl');
+  await user.click(within(detail).getByRole('button', { name: t('fieldWork.phi.resolveConfirm') }));
+  expect(within(detail).getByText(t('fieldWork.phi.reasonShort'))).toBeInTheDocument();
+  await user.type(
+    within(detail).getByLabelText(t('fieldWork.phi.resolveReason')),
+    'dı, partiya ayrıca satıldı',
+  );
+  await user.click(within(detail).getByRole('button', { name: t('fieldWork.phi.resolveConfirm') }));
+  expect(await screen.findByText(t('fieldWork.phi.resolved'))).toBeInTheDocument();
+  expect(
+    within(detail).getByText(/HƏLL EDİLDİ: atıldı, partiya ayrıca satıldı/),
+  ).toBeInTheDocument();
+  await waitFor(() =>
+    expect(within(rowOf('Sİ-027')).getByText(t('fieldWork.flags.phiResolved'))).toBeInTheDocument(),
+  );
+
+  await user.click(within(detail).getByRole('button', { name: t('fieldWork.phi.undo') }));
+  expect(await screen.findByText(t('fieldWork.phi.undone'))).toBeInTheDocument();
+  await waitFor(() =>
+    expect(within(rowOf('Sİ-027')).getByText(t('fieldWork.flags.phi'))).toBeInTheDocument(),
+  );
+});
+
+test('only the Sahib may resolve a PHI lot', async () => {
+  const { user } = await openJournal('menecer@shoomla.az');
+  await user.click(within(rowOf('Sİ-027')).getByRole('button', { name: t('fieldWork.flags.phi') }));
+  const detail = await screen.findByRole('dialog', { name: /Sİ-027/ });
+  expect(within(detail).getByText(/satışda xəbərdarlıq verilir/)).toBeInTheDocument();
+  expect(
+    within(detail).queryByRole('button', { name: t('fieldWork.phi.resolve') }),
+  ).not.toBeInTheDocument();
 });

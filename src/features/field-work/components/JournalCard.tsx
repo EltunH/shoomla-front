@@ -33,6 +33,7 @@ const STATUS_OPTIONS: Exclude<JournalFilters['status'], ''>[] = [
   'PARTIAL',
   'BELOW_NORM',
   'DOSE_DEVIATION',
+  'PHI',
   'CANCELLED',
 ];
 const GROUP_OPTIONS: TaskType['group'][] = ['GENERAL', 'IRRIGATION', 'SPRAY_FERT'];
@@ -343,6 +344,9 @@ export function JournalCard({ farmId, lookups, onOpen, onComplete, onCancel }: J
                               })}
                             />
                           )}
+                          {entry.phi && (
+                            <PhiChip phi={entry.phi} onOpen={stop(() => onOpen(entry))} />
+                          )}
                         </div>
                       </td>
                       <td
@@ -435,6 +439,49 @@ function FlagChip({ icon, label, title }: { icon: ReactNode; label: string; titl
       {icon}
       {label}
     </span>
+  );
+}
+
+/**
+ * PHI chip of a harvest inside the waiting time (P:1364, P:10892): amber «PHI» while open, grey «PHI · həll edildi»
+ * once the Sahib resolved the lot; a click opens the detail.
+ */
+function PhiChip({
+  phi,
+  onOpen,
+}: {
+  phi: NonNullable<WorkEntry['phi']>;
+  onOpen: (event: MouseEvent) => void;
+}) {
+  const { t } = useTranslation();
+  const where = {
+    name: phi.materialName,
+    sprayed: formatDate(phi.sprayedOn),
+    safe: formatDate(phi.safeFrom),
+  };
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      title={
+        phi.resolved
+          ? t('fieldWork.flags.phiTipResolved', { ...where, resolved: phi.resolved.reason })
+          : t('fieldWork.flags.phiTip', { ...where, reason: phi.reason })
+      }
+      className={cn(
+        'inline-flex items-center gap-1 rounded-[6px] border px-2 py-0.5 text-caption',
+        phi.resolved
+          ? 'border-border bg-canvas font-semibold text-muted'
+          : 'border-warning-border bg-warning-tint font-bold text-warning',
+      )}
+    >
+      {phi.resolved ? (
+        <Check aria-hidden className="size-[11px]" />
+      ) : (
+        <TriangleAlert aria-hidden className="size-[11px]" />
+      )}
+      {t(phi.resolved ? 'fieldWork.flags.phiResolved' : 'fieldWork.flags.phi')}
+    </button>
   );
 }
 

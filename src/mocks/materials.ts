@@ -10,6 +10,8 @@ type MaterialSeed = {
   unit: string;
   dose: { unit: DoseUnit; normMilli: number } | null;
   isSeedling?: boolean;
+  /** Waiting days before harvest (catalogue `phi_days`, PMt:33); registry form placeholder, not label data. */
+  phiDays?: number;
 };
 
 export const MATERIALS: MaterialSeed[] = [
@@ -19,6 +21,7 @@ export const MATERIALS: MaterialSeed[] = [
     name: 'Topaz 100 EC',
     unit: 'L',
     dose: { unit: 'ML_PER_100L', normMilli: 40_000 },
+    phiDays: 14,
   },
   {
     id: 'mat-f1-bordo',
@@ -42,6 +45,7 @@ export const MATERIALS: MaterialSeed[] = [
     name: 'Topaz 100 EC',
     unit: 'L',
     dose: { unit: 'ML_PER_100L', normMilli: 40_000 },
+    phiDays: 14,
   },
 ];
 

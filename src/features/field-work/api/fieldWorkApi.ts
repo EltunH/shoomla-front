@@ -21,6 +21,7 @@ import type {
   CreatePlanRequest,
   JournalFilters,
   PlanRequest,
+  PhiResolutionRequest,
   WaterRequest,
 } from '../types';
 
@@ -54,6 +55,7 @@ function journalQuery(farmId: string, filters: JournalFilters): Record<string, s
   if (filters.group) query.group = filters.group;
   if (filters.status === 'BELOW_NORM') query.belowNorm = 'true';
   else if (filters.status === 'DOSE_DEVIATION') query.doseDeviation = 'true';
+  else if (filters.status === 'PHI') query.phi = 'true';
   else if (filters.status) query.status = filters.status;
   return query;
 }
@@ -139,6 +141,16 @@ export const fieldWorkApi = {
     apiRequest(`/work-entries/${id(entryId)}/complete`, workEntrySchema, { method: 'POST', body }),
   saveWater: (entryId: string, body: WaterRequest) =>
     apiRequest(`/work-entries/${id(entryId)}/water`, workEntrySchema, { method: 'PUT', body }),
+  resolvePhi: (entryId: string, body: PhiResolutionRequest) =>
+    apiRequest(`/work-entries/${id(entryId)}/phi-resolution`, workEntrySchema, {
+      method: 'PUT',
+      body,
+    }),
+  undoPhi: (entryId: string, farmId: string) =>
+    apiRequest(`/work-entries/${id(entryId)}/phi-resolution`, workEntrySchema, {
+      method: 'DELETE',
+      query: { farmId },
+    }),
   /** `status=PENDING` without a range: every day still waiting for the Sahib (AN-60, inferred param). */
   attendanceDays: (
     farmId: string,
