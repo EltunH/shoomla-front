@@ -11,7 +11,7 @@ feed the maya, the season close checks and the plantings KPIs. Status row in [[M
 
 - Iteration 1 (phase 14, 14a-14d) done 2026-10-27, commits `0d92f3f` (contract + mock), `63302bd` (screens).
 - Iteration 2 (phase 15) in progress: 15a attendance `5ce6ac7`, 15b materials + dose `54cb2ad`, 15c piece pay
-  `0cda1ac` + `03f0bbb`, 15d «tam ölçü» `5a7e176` are done. **Next: 15f-3** re-entry gate (15e, 15f-1, 15f-2 done), then 15f-4,
+  `0cda1ac` + `03f0bbb`, 15d «tam ölçü» `5a7e176` are done. **Next: 15f-4** agronomy gate (15e, 15f-1..3 done), then
   15g docs - see «Next sub-phases» below.
 - Backend names: work entry = `work_entries` (doc series «Sİ-», one per parcel line), plan = `work_plans` (one per
   brigade and day), crew lines = `work_plan_workers`, named monthly staff = `staffIds`, harvest = `work_entry_harvests`.
@@ -480,7 +480,17 @@ out: re-entry warnings saved as PHI (Q33). Split:
   `src/mocks/phi.ts`: sprays on or before the harvest (F-53), latest safe day wins; Topaz 14 days; seeds Sİ-019 (Topaz
   spray f1k3 21.10), Sİ-026 (pending Golden harvest f1k3 26.10 -> gate), Sİ-027 (completed, stored PHI); journal
   total 22.
-- 15f-3: re-entry / wash gate with its own flag + plan drawer banner (AN-74).
+- 15f-3 (done, repo 1a5a34f): re-entry / wash (AN-74, Q33, Q36). `components/CompleteSprayGate.tsx` is the one
+  amber gate for PHI and re-entry (the 15f-2 `CompletePhiGate` was folded into it). Preview `reEntry{kind HAND /
+  MACHINE / WASH, materialName, sprayedOn, days, hours, safeFrom}` -> «SAHƏYƏ ÇIXIŞ XƏBƏRDARLIĞI …» (hand / machine,
+  machine when the line has a tractor) or «SUVARMA XƏBƏRDARLIĞI …» (irrigation on a TANK parcel; never drip / canal,
+  never fertigation; no text with an invented figure when hours are missing); reason `reEntryReason` ≥ 3, kept open
+  after a 422. Entry `reEntry{kind, reason}`: its own flag, a detail line, no journal chip, no resolve (Q33). Plan
+  drawer: amber banner before the green info note from plan preview `reEntry[]{lineIndex, kind, materialName,
+  sprayedOn, days, safeFrom}`; the plan preview now goes out as soon as a line has parcel + task, and its body leaves
+  the plan text out (typing it neither refetches nor hides warnings). Mock `reEntryOf` in `src/mocks/phi.ts` (shared
+  `latestWait` with PHI); Topaz hand 7 d / machine 3 d / wash 6 h; seeds Sİ-028 (Budama f1k3 24.10, hand), Sİ-029
+  (Suvarma f1k3 21.10, wash), Sİ-030 (f2 Topaz spray 25.10 -> Sİ-013 machine); journal total 24.
 - 15f-4: agronomy «differs from the recommendation» gate (AN-75); «tövsiyəsiz dərmanlama» waits for the agronomy
   module (Q34).
 - Cut: sales PHI, alerts signal, recommendation card «fərq səbəbi», seasons-page out-of-window counter.

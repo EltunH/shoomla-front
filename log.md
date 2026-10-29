@@ -171,3 +171,10 @@ Back to [[index]].
   archive «Geri qaytar» and party deactivation were one click - now [[ConfirmDialog]] (tone / icon props, no dismiss
   while pending). Recorded in [[Working Rules]] section 5.
 - `/code-review` high: 10 findings, 9 fixed, 1 kept. Verify: 107 tests, i18n 997 keys, build; e2e 20. Repo 3953bcd.
+
+## [2026-10-29] build | Field work 15f-3 - re-entry / wash gate, plan banner
+- Complete re-entry / wash gate with its own reason and flag (detail line, no PHI chip), plan drawer banner from the
+  plan preview; PHI and re-entry share `CompleteSprayGate`; mock `reEntryOf`, seeds Sİ-028 / Sİ-029 / Sİ-030.
+- `/code-review` high: 9 findings, 6 fixed, 3 kept. Verify: 110 tests, i18n 1011 keys, build; e2e 20; banner measured
+  at 1280. Repo 1a5a34f. Next: 15f-4. Pages: [[Field Work]], [[API Needs]], [[Module Status]], [[index]].
+
