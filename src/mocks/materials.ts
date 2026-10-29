@@ -8,6 +8,7 @@ import type {
   PurchaseKind,
   StockRow,
   StockSummary,
+  StocktakeDirection,
 } from '@/features/materials';
 import { FARMS, STAMP } from './fixtures';
 import { MACHINES } from './machinery';
@@ -427,6 +428,58 @@ export function stockSummary(
     pricedBatchCount: live.filter((batch) => batch.effectivePrice !== null).length,
     unpricedBatchCount: live.filter((batch) => batch.effectivePrice === null).length,
   };
+}
+
+/** Live `IN_STOCK` quantity of a material: the system figure a stocktake line is checked against (PMt:45). */
+export const liveStockMilli = (materialId: string, batches: BatchRow[]) =>
+  batches
+    .filter((batch) => batch.materialId === materialId)
+    .reduce((sum, batch) => sum + batch.inStockMilli, 0);
+
+/** A counted line against the live stock (AN-85): the size of the difference and its direction. */
+export function stocktakeFigures(materialId: string, countedMilli: number, batches: BatchRow[]) {
+  const systemMilli = liveStockMilli(materialId, batches);
+  const direction: StocktakeDirection =
+    countedMilli === systemMilli ? 'EQUAL' : countedMilli < systemMilli ? 'SHORTAGE' : 'SURPLUS';
+  return {
+    materialId,
+    systemMilli,
+    countedMilli,
+    differenceMilli: Math.abs(countedMilli - systemMilli),
+    direction,
+  };
+}
+
+/**
+ * Applies a stocktake line (PMt:45): a shortage leaves FIFO from the oldest live batch (`STOCKTAKE −`); a surplus
+ * joins the oldest live batch at its price, or lands as a new unpriced batch when none is left.
+ */
+export function applyStocktake(
+  line: { materialId: string; countedMilli: number },
+  batches: BatchRow[],
+  newBatch: (materialId: string, quantityMilli: number) => BatchRow,
+): BatchRow[] {
+  const figures = stocktakeFigures(line.materialId, line.countedMilli, batches);
+  if (figures.direction === 'SURPLUS') {
+    const oldest = batches.find(
+      (batch) => batch.materialId === line.materialId && batch.inStockMilli > 0,
+    );
+    if (!oldest) return [...batches, newBatch(line.materialId, figures.differenceMilli)];
+    return batches.map((batch) =>
+      batch === oldest
+        ? { ...batch, inStockMilli: batch.inStockMilli + figures.differenceMilli }
+        : batch,
+    );
+  }
+  let rest = figures.differenceMilli;
+  return batches.map((batch) => {
+    if (rest === 0 || batch.materialId !== line.materialId || batch.inStockMilli === 0) {
+      return batch;
+    }
+    const take = Math.min(rest, batch.inStockMilli);
+    rest -= take;
+    return { ...batch, inStockMilli: batch.inStockMilli - take };
+  });
 }
 
 type Line = { materialId: string; batchId: string; quantityMilli: number };

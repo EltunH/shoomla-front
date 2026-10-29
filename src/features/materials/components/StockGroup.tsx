@@ -15,6 +15,8 @@ export type StockMaterialRow = {
   farmName: string | null;
   total: string;
   lines: StockLine[];
+  /** Row buttons «Transfer» / «Sayım» (Anbarda group, writers, P:2944-2950). */
+  actions?: ReactNode;
 };
 
 type StockGroupProps = {
@@ -71,12 +73,9 @@ export function StockGroup({
         const isOpen = open.has(row.id);
         return (
           <div key={row.id}>
-            <button
-              type="button"
-              aria-expanded={isOpen}
-              onClick={() => toggle(row.id)}
-              className="flex w-full items-center gap-3 border-t border-divider px-5 py-[13px] text-left hover:bg-canvas"
-            >
+            {/* The name button stretches over the row (`after:inset-0`), so the whole row toggles like the prototype's
+                row click (P:2940) while the row buttons stay separate buttons above it. */}
+            <div className="relative flex w-full items-center gap-3 border-t border-divider px-5 py-[13px] hover:bg-canvas">
               <ChevronRight
                 aria-hidden
                 className={cn(
@@ -84,12 +83,20 @@ export function StockGroup({
                   isOpen && 'rotate-90',
                 )}
               />
-              <span className="min-w-0 flex-1 text-control font-semibold text-ink">{row.name}</span>
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                onClick={() => toggle(row.id)}
+                className="min-w-0 flex-1 text-left text-control font-semibold text-ink after:absolute after:inset-0"
+              >
+                {row.name}
+              </button>
               {row.farmName && <span className="text-badge text-subtle">{row.farmName}</span>}
+              {row.actions && <span className="relative flex shrink-0 gap-2">{row.actions}</span>}
               <span className="w-[120px] shrink-0 text-right text-input font-bold text-ink tnum">
                 {row.total}
               </span>
-            </button>
+            </div>
             {isOpen &&
               row.lines.map((line) => (
                 <div

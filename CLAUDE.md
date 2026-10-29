@@ -52,8 +52,10 @@ machine only). Serve the prototype for parity checks from `sources/` (`python -I
 The owner's user-level rules (`~/.claude/CLAUDE.md`) and Claude's memory files exist only on the local PC. In a cloud
 session read `wiki/overview/Working Rules.md` first and follow it as those rules: reply in Azerbaijani, no emoji,
 confidence tags, act-or-ask, verify before claiming. Work on the session branch, push it and open a PR to `main`.
-Start with `npm ci`. Prototype icons (unpkg.com) and `npx playwright install chromium` need the environment network
-set to Custom with those hosts; without it, skip parity / e2e and say so.
+Start with `npm ci`. Prototype scripts (unpkg.com) and `npx playwright install chromium` need the environment network
+set to Custom with those hosts. Without it (worked 2026-10-29): `npm pack` the prototype's CDN packages into the
+scratchpad and serve them with Playwright `page.route`, and launch Playwright with `executablePath:
+'/opt/pw-browsers/chromium'` from a temporary config (remove it before lint). Details: wiki `Working Rules` 11.
 
 ## Planning files
 

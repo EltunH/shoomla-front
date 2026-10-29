@@ -249,7 +249,18 @@ recommendationNo, missing[], extra[]}` -> `CompleteAgronomyGate` after the dose 
    - Review high over all of this: 10 findings, 8 fixed, 2 kept (unusable-only batch label: backend list decides,
      no frontend filter; repeated «Tapılmadı.» keys per namespace like the rest of the locale files).
      Verify: 140 tests, i18n 1126, build; e2e 24 passed.
-   - NEXT: 16g stocktake modal F2 with the preview (AN-85) and the «Sayım» / «Transfer» («tezliklə») row buttons.
+   - 16g done (cloud session 2026-10-29): `StocktakeDialog` (F2 «{material} — sayım», 880px like the prototype's
+     5-child rule): «Sistemdə» from the stock row, count as decimal text, difference text from
+     `POST /v1/stocktakes/preview` (AN-85, mocked; «—» while not fresh, error text on a failed preview), reason
+     (≥ 3) shown by the equality check of Q43 a, save grey until complete, toasts per answer direction, 409
+     `STALE_UPDATE` toast with «Sistemdə» re-read and the modal kept. Row buttons «Sayım» (writers, one farm) and
+     «Transfer» («tezliklə», >1 farm, not saplings); the material row is now a div with a stretched name button.
+     Mock `POST /v1/stocktakes` (FIFO shortage, surplus to the oldest live batch or a new unpriced one, one line per
+     material). Prototype measured at 1280 / 390 (Playwright script, CDN scripts from npm tarballs): within 0-4px.
+     Review high: 8 findings, 6 fixed, 2 kept (reason by the shown stock is owner Q43 a; the debounced preview logic
+     exists twice, extract on the third). Verify: 146 tests, i18n 1148, build; e2e 26 passed (system chromium).
+   - NEXT: 16h transfer F4 against mocked `POST /v1/stock-transfers` + preview (AN-86); the «Transfer» row button
+     is in place, disabled.
      - Earlier pointer: 15f PHI / harvest window / agronomy / late-season gates. The sticky actions column over the fact column at
        1280 is the prototype's own layout (table `min-width:1200px`, actions `sticky right:0`, P:1325-1385) - parity, no fix.
    - Earlier NEXT (now phase 15): field work iteration 2 (FIELD_WORK_SPEC 8.2) - attendance tab and material lines first, or the next module

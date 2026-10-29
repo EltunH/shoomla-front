@@ -72,7 +72,7 @@ export function MaterialsView() {
         key={farmId ?? 'all'}
         farmId={farmId}
         seesMoney={permissions.seesMoney}
-        canPrice={canPurchase}
+        canWrite={canPurchase}
       />
       {isBuying && canPurchase && (
         <PurchaseDrawer farmId={farmId} onClose={() => setIsBuying(false)} />

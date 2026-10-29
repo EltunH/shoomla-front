@@ -67,6 +67,22 @@ Finance (maya from FIFO values). Status row in [[Module Status]].
   R-52 for a locked batch. Save grey until one price is typed; toast «{N} qeydə qiymət verildi»; the farm and
   all-farms reads refresh. Gap: a farm whose only unpriced batches are spent gets no banner until AN-78 counts them.
 
+- **16g done (repo eaebb28, cloud session)**: «Sayım» on Anbarda rows (writers, one farm; `aria-label`
+  «{material} — sayım») opens `components/StocktakeDialog.tsx` (F2, Modal `confirm` with width `wide`: the prototype
+  card has 5+ children, so its `:has(> *:nth-child(5))` rule makes it 880px at desktop). «Sistemdə» is the stock row's
+  `inStockMilli` written raw like the prototype (`format.ts` `rawQuantity`, shared with bulk price); «Fiziki sayım»
+  is decimal text. The difference box text comes from `POST /v1/stocktakes/preview` (AN-85, mocked, debounced
+  300 ms, «—» until fresh, the error text on a failed preview); the reason field (≥ 3) shows when the typed count is
+  not equal to the shown stock (owner Q43 a, an equality check). Save grey until complete; one line
+  `{materialId, countedMilli, systemMilli, reason?}`; toast per answer `direction`. 409 `STALE_UPDATE`: toast
+  «Anbar qalığı bu arada dəyişib …» (inferred text), stock re-read, «Sistemdə» shows the new figure, the modal stays.
+  «Transfer» sits before «Sayım» disabled with «tezliklə» (more than one farm, not saplings) until 16h. Material rows
+  are now a `div` with a stretched name button (`after:inset-0`) so row buttons can sit beside it; the row button's
+  accessible name is the material name only (tests look the total up on the parent row). Mock `POST /v1/stocktakes`:
+  FIFO shortage, surplus to the oldest live batch or a new unpriced `SAY-` batch, one line per material, 409 on a
+  moved stock, 422 `reason`. Measured against the prototype at 1280 / 390 (repo VISUAL_DIFF «Materials 16g»).
+  Parity in a cloud session: the prototype's unpkg scripts were served from npm tarballs via Playwright `route`.
+
 ## Backend state (spec framing)
 
 The `materials` branch (M-1..M-16, M-5b) is on `main` since 2026-09-25: catalogue, purchase `MA-` (cash / bank /
@@ -82,7 +98,7 @@ stocktakes, sapling take. R-52 lock and W5 machinery / fuel are on `main` too. N
 | 16c | Category cards, value strip, state cards, unpriced banner, search, Anbarda / Yararsız groups |
 | 16d | Purchase drawer incl. «Köhnə qeyd», persons, credit due date; «Xərc», kassa line, overdraft from a mocked preview (AN-81) |
 | 16e | Roles (Q39: Operator view only), docs, wiki - done |
-| 16f-16i | Iteration 2: bulk price + lock flag, stocktake with preview, transfer (mocked), beh + payer list |
+| 16f-16i | Iteration 2: bulk price + lock flag, stocktake with preview (16f, 16g done), transfer (mocked), beh + payer list |
 
 Iteration 3: «Sahədə işlək» rows and orphan modals (AN-87), Tara (AN-90), stock export (AN-89).
 
@@ -93,6 +109,6 @@ Purchase / stock / disposal response field names (no `openapi.json`); R-53 cash 
 
 ## Next
 
-16g: stocktake modal F2 («{material} — sayım») with the stocktake preview (AN-85, mocked), the «Sayım» row button on
-Anbarda rows and «Transfer» shown «tezliklə» until 16h. Source: repo `task_plan.md` phase 16,
-`docs/design/MATERIALS_SPEC.md` 3.2 and 8.2.
+16h: transfer F4 against a mocked `POST /v1/stock-transfers` + preview (AN-86): FIFO split, value and debt text from
+the preview, 409 / 422 mapped; enable the «Transfer» row button. Source: repo `task_plan.md` phase 16,
+`docs/design/MATERIALS_SPEC.md` 3.4 and 8.2.
