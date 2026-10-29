@@ -249,3 +249,13 @@ Back to [[index]].
   shown stock is owner Q43 a; debounced preview logic twice, extract on the third).
 - Verify: 146 tests, i18n 1148 keys, build; e2e 26 passed. Repo eaebb28. Next: 16h. Pages: [[Materials and Stock]],
   [[Module Status]], [[API Needs]], [[Working Rules]], [[index]].
+
+## [2026-10-29] build | Materials 16h - stock transfer (cloud session)
+- `TransferDialog` (F4) with the mocked transfer preview and create (AN-86): FIFO split, value, unpriced quantity,
+  debt and the over-stock answer from the backend; receiving / sending staff pickers; idempotency key per request
+  body; 409 / 422 mapped. «Transfer» row button enabled. Shared `hooks/useDebouncedBody` for the three previews.
+- Parity at 1280 / 390 (same Playwright method as 16g): within 0-5px.
+- Review high: 7 findings, 6 fixed (stale «mövcud» after 409, preview error, quantity field error, key per body, date
+  in the preview body, shared hook), 1 kept (the over-stock line hides while a new quantity is asked).
+- Verify: 152 tests, i18n 1176 keys, build; e2e 28 passed. Repo 831c55e. Next: 16i. Pages: [[Materials and Stock]],
+  [[Module Status]], [[API Needs]], [[index]].

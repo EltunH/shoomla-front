@@ -15,6 +15,9 @@ import type {
   stocktakeDirectionSchema,
   stocktakePreviewSchema,
   stocktakeSchema,
+  transferFormSchema,
+  transferPreviewSchema,
+  transferSchema,
 } from './schemas';
 
 export type CatalogMaterial = z.infer<typeof catalogMaterialSchema>;
@@ -32,6 +35,9 @@ export type PurchasePreview = z.infer<typeof purchasePreviewSchema>;
 export type StocktakeDirection = z.infer<typeof stocktakeDirectionSchema>;
 export type StocktakePreview = z.infer<typeof stocktakePreviewSchema>;
 export type Stocktake = z.infer<typeof stocktakeSchema>;
+export type TransferPreview = z.infer<typeof transferPreviewSchema>;
+export type Transfer = z.infer<typeof transferSchema>;
+export type TransferFormValues = z.infer<typeof transferFormSchema>;
 
 /** Batch filters of `GET /v1/materials/batches`; `state` is the parameter the field-work read already sends (AN-61). */
 export type BatchFilters = {
@@ -82,4 +88,26 @@ export type StocktakeRequest = {
 export type StocktakePreviewRequest = {
   farmId: string;
   lines: { materialId: string; countedMilli: number }[];
+};
+
+/** Preview body (AN-86, inferred): the figures depend on the sending farm, the material, the quantity and the day. */
+export type TransferPreviewRequest = {
+  fromFarmId: string;
+  materialId: string;
+  quantityMilli: number;
+  /** The split is FIFO over what the sending farm held on that day. */
+  businessDate: string;
+};
+
+/**
+ * `POST /v1/stock-transfers` (R-34, S7:95-103; AN-86). `businessDate` and `note` follow the prototype form (inferred);
+ * `requestedById` is an employee of the receiving farm, `handedOverById` of the sending farm.
+ */
+export type CreateTransferRequest = TransferPreviewRequest & {
+  toFarmId: string;
+  businessDate: string;
+  requestedById: string;
+  handedOverById: string;
+  note?: string;
+  clientUuid: string;
 };

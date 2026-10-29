@@ -1,6 +1,11 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { isApiError } from '@/shared/api';
-import type { CreatePurchaseRequest, PriceOverrideRequest, StocktakeRequest } from '../types';
+import type {
+  CreatePurchaseRequest,
+  CreateTransferRequest,
+  PriceOverrideRequest,
+  StocktakeRequest,
+} from '../types';
 import { materialKeys, materialsApi } from './materialsApi';
 
 /**
@@ -55,6 +60,24 @@ export function useStocktakeMutation(farmId: string) {
     // Not awaited: the toast and the close need no re-read (the modal's own preview would refetch first).
     onSettled: (_data, error) => {
       void refreshAfter(error, 409);
+    },
+  });
+}
+
+/**
+ * A transfer moves stock out of the sending farm and into the receiving one: both farms and the «Bütün bağlar» total
+ * re-read; also after a 409 (the stock moved since the preview).
+ */
+export function useTransferMutation(fromFarmId: string) {
+  const queryClient = useQueryClient();
+  const refreshAfter = useFarmRefresh(fromFarmId);
+  return useMutation({
+    mutationFn: (body: Omit<CreateTransferRequest, 'fromFarmId'>) =>
+      materialsApi.createTransfer({ ...body, fromFarmId }),
+    onSettled: (_data, error, body) => {
+      void refreshAfter(error, 409);
+      if (!error)
+        void queryClient.invalidateQueries({ queryKey: materialKeys.farm(body.toFarmId) });
     },
   });
 }

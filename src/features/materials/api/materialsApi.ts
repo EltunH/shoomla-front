@@ -10,6 +10,8 @@ import {
   stockSummarySchema,
   stocktakePreviewSchema,
   stocktakeSchema,
+  transferPreviewSchema,
+  transferSchema,
 } from '../schemas';
 import type {
   BatchFilters,
@@ -18,6 +20,8 @@ import type {
   PurchasePreviewRequest,
   StocktakePreviewRequest,
   StocktakeRequest,
+  CreateTransferRequest,
+  TransferPreviewRequest,
 } from '../types';
 
 /** Farm of the request; null = «Bütün bağlar»: no `farmId`, the org total of the user's farms (AN-92). */
@@ -80,4 +84,14 @@ export const materialsApi = {
   /** A count moves stock only, no money (PMt:45). */
   createStocktake: (body: StocktakeRequest) =>
     apiRequest('/stocktakes', stocktakeSchema, { method: 'POST', body }),
+  /** FIFO split, value and debt (AN-86, inferred path). */
+  previewTransfer: (body: TransferPreviewRequest, signal?: AbortSignal) =>
+    apiRequest('/stock-transfers/preview', transferPreviewSchema, {
+      method: 'POST',
+      body,
+      ...signalOption(signal),
+    }),
+  /** Stock moves between farms; no cash, an inter-farm debt for the value (R-34). */
+  createTransfer: (body: CreateTransferRequest) =>
+    apiRequest('/stock-transfers', transferSchema, { method: 'POST', body }),
 };

@@ -239,7 +239,9 @@ ingest after each.
 - 16f (done 2026-10-29): bulk price modal F3 + `POST /v1/price-overrides` mock, lock flag AN-88 (mocked).
 - 16g (done 2026-10-29): stocktake modal F2 with the mocked preview (AN-85), «Sayım» row button, «Transfer»
   «tezliklə», 409 re-read.
-- Next: 16h transfer (AN-86), then 16i beh. Iteration 2 = 16f-16i (spec 8.2) plus the V2 machinery mirror behind the Texnika / Aqreqat cards (no slot in the spec); iteration 3 = spec 8.3.
+- 16h (done 2026-10-29): transfer modal F4 with the mocked preview and create (AN-86), «Transfer» row button
+  enabled, 409 / 422 mapped; preview plumbing shared in `hooks/useDebouncedBody`.
+- Next: 16i beh on credit purchases (AN-83) and the payer list with cash permission (AN-91). Iteration 2 = 16f-16i (spec 8.2) plus the V2 machinery mirror behind the Texnika / Aqreqat cards (no slot in the spec); iteration 3 = spec 8.3.
 
 ## Phase W - Frontend wiki as the single entry point (owner 2026-10-28)
 

@@ -83,6 +83,21 @@ Finance (maya from FIFO values). Status row in [[Module Status]].
   moved stock, 422 `reason`. Measured against the prototype at 1280 / 390 (repo VISUAL_DIFF «Materials 16g»).
   Parity in a cloud session: the prototype's unpkg scripts were served from npm tarballs via Playwright `route`.
 
+- **16h done (repo 831c55e, cloud session)**: «Transfer» on Anbarda rows (writers, one farm, more than one farm of
+  the user, not saplings; `aria-label` «Anbarlararası transfer — {material}») opens `components/TransferDialog.tsx`
+  (F4, Modal `confirm` width `wide`, 880px like the prototype). Fields: «Haradan» locked box (the picked farm),
+  «Haraya» native select of the user's other farms (prototype native; a change clears «İstəyən»), «Miqdar ({unit})»
+  decimal text with the hint «mövcud: {X}» (preview `availableMilli` once answered, else the stock row), «Tarix»
+  (`max` today), «İstəyən» (receiving farm employees) and «Təhvil verən» (sending farm employees) as [[SearchSelect]],
+  «Qeyd». Split box, «Dəyər», debt line and the amber unpriced box come from `POST /v1/stock-transfers/preview`
+  (AN-86, mocked; fresh only; error text on a failed preview); the over-stock line shows the preview's
+  `insufficient`. Save (grey `#e2e8f0` like the prototype) posts `POST /v1/stock-transfers` with a `clientUuid` per
+  request body; toast «Transfer edildi — {X} borc yazıldı»; both farms and «Bütün bağlar» re-read. 409
+  `STOCK_INSUFFICIENT` toast; 422 on the blamed field (`toFarmId` `3.10.5-fk` = the receiving catalogue has no such
+  material, inferred). Mock: FIFO shares become `TR-` batches (`source: TRANSFER`) of the same-named material of the
+  receiving farm at their own price, dated by `businessDate`. The debounced preview plumbing of the purchase drawer,
+  stocktake and transfer is one hook, `hooks/useDebouncedBody` (third occurrence). Repo VISUAL_DIFF «Materials 16h».
+
 ## Backend state (spec framing)
 
 The `materials` branch (M-1..M-16, M-5b) is on `main` since 2026-09-25: catalogue, purchase `MA-` (cash / bank /
@@ -98,7 +113,7 @@ stocktakes, sapling take. R-52 lock and W5 machinery / fuel are on `main` too. N
 | 16c | Category cards, value strip, state cards, unpriced banner, search, Anbarda / Yararsız groups |
 | 16d | Purchase drawer incl. «Köhnə qeyd», persons, credit due date; «Xərc», kassa line, overdraft from a mocked preview (AN-81) |
 | 16e | Roles (Q39: Operator view only), docs, wiki - done |
-| 16f-16i | Iteration 2: bulk price + lock flag, stocktake with preview (16f, 16g done), transfer (mocked), beh + payer list |
+| 16f-16i | Iteration 2: bulk price + lock flag, stocktake with preview, transfer (16f-16h done), beh + payer list |
 
 Iteration 3: «Sahədə işlək» rows and orphan modals (AN-87), Tara (AN-90), stock export (AN-89).
 
@@ -109,6 +124,6 @@ Purchase / stock / disposal response field names (no `openapi.json`); R-53 cash 
 
 ## Next
 
-16h: transfer F4 against a mocked `POST /v1/stock-transfers` + preview (AN-86): FIFO split, value and debt text from
-the preview, 409 / 422 mapped; enable the «Transfer» row button. Source: repo `task_plan.md` phase 16,
-`docs/design/MATERIALS_SPEC.md` 3.4 and 8.2.
+16i: beh (advance) on a credit purchase (AN-83: preview fields, 422 when ≥ amount, 409 `OVERDRAFT`) and the payer
+list with the cash-out permission flag (AN-91). Source: repo `task_plan.md` phase 16, `docs/design/MATERIALS_SPEC.md`
+3.1 row 9, 8.2.

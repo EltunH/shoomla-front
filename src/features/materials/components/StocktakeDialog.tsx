@@ -1,14 +1,14 @@
 import { ClipboardCheck } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isDecimal, MILLI, toScaled } from '@/features/field-work';
 import { errorMessageKey, isApiError } from '@/shared/api';
-import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { cn } from '@/shared/lib/cn';
 import { Button, Field, Input, Modal, toast } from '@/shared/ui';
 import { useStocktakeMutation } from '../api/useMaterialsMutations';
 import { useStocktakePreviewQuery } from '../api/useMaterialsQueries';
 import { rawQuantity } from '../format';
+import { useDebouncedBody } from '../hooks/useDebouncedBody';
 import type { StockRow, StocktakeDirection, StocktakePreviewRequest } from '../types';
 
 type StocktakeDialogProps = {
@@ -53,18 +53,14 @@ export function StocktakeDialog({ farmId, material, onClose }: StocktakeDialogPr
   const differs = countedMilli !== null && countedMilli !== systemMilli;
   const isReasonOk = !differs || reason.trim().length >= MIN_REASON;
 
-  const requestJson = JSON.stringify(
+  const request = useDebouncedBody<StocktakePreviewRequest | null>(
     countedMilli === null
       ? null
       : { farmId, lines: [{ materialId: material.materialId, countedMilli }] },
   );
-  const debouncedJson = useDebouncedValue(requestJson, 300);
-  const preview = useStocktakePreviewQuery(
-    useMemo(() => JSON.parse(debouncedJson) as StocktakePreviewRequest | null, [debouncedJson]),
-  );
+  const preview = useStocktakePreviewQuery(request.debounced);
   // Fresh = the answer to this count against the stock as now read: a refetch after a 409 re-read is not fresh yet.
-  const isFresh =
-    debouncedJson === requestJson && !preview.isPlaceholderData && !preview.isFetching;
+  const isFresh = request.isSettled && !preview.isPlaceholderData && !preview.isFetching;
   const line = countedMilli !== null && isFresh ? preview.data?.lines[0] : undefined;
   const previewError = countedMilli !== null && isFresh && preview.isError ? preview.error : null;
   // Save waits for the backend's answer to the typed count, like the purchase drawer; grey until complete (P:14666).

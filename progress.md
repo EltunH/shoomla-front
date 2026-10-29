@@ -259,8 +259,17 @@ recommendationNo, missing[], extra[]}` -> `CompleteAgronomyGate` after the dose 
      material). Prototype measured at 1280 / 390 (Playwright script, CDN scripts from npm tarballs): within 0-4px.
      Review high: 8 findings, 6 fixed, 2 kept (reason by the shown stock is owner Q43 a; the debounced preview logic
      exists twice, extract on the third). Verify: 146 tests, i18n 1148, build; e2e 26 passed (system chromium).
-   - NEXT: 16h transfer F4 against mocked `POST /v1/stock-transfers` + preview (AN-86); the «Transfer» row button
-     is in place, disabled.
+   - 16h done (cloud session 2026-10-29): `TransferDialog` (F4, 880px): locked «Haradan», native «Haraya» (other
+     farms of the user), quantity with «mövcud», date (`max` today), İstəyən (receiving farm staff) / Təhvil verən
+     (sending farm staff) search pickers, note. FIFO split, value, unpriced quantity, debt and `insufficient` from
+     `POST /v1/stock-transfers/preview` (AN-86, mocked, fresh only, error shown); save via `POST /v1/stock-transfers`
+     (idempotency key per body), toast with the debt, both farms re-read. Errors: 409 STOCK_INSUFFICIENT toast, 422 on
+     the blamed field (missing catalogue row on «Haraya»). Mock: FIFO shares become `TR-` batches of the same-named
+     material of the receiving farm at their price. `hooks/useDebouncedBody` now holds the preview debounce of the
+     purchase drawer, stocktake and transfer (third occurrence). Prototype measured at 1280 / 390.
+     Review high: 7 findings, 6 fixed, 1 kept (the over-stock line hides while a new quantity is asked: a stale
+     answer is never shown). Verify: 152 tests, i18n 1176, build; e2e 28 passed.
+   - NEXT: 16i beh on credit purchases (AN-83) and the payer list with cash permission (AN-91).
      - Earlier pointer: 15f PHI / harvest window / agronomy / late-season gates. The sticky actions column over the fact column at
        1280 is the prototype's own layout (table `min-width:1200px`, actions `sticky right:0`, P:1325-1385) - parity, no fix.
    - Earlier NEXT (now phase 15): field work iteration 2 (FIELD_WORK_SPEC 8.2) - attendance tab and material lines first, or the next module
