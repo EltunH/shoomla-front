@@ -37,7 +37,7 @@ same 12. The backend RBAC matrix counts 11 nav modules (Göllər inside land) an
 | 1 | İdarə paneli / Dashboard | `/` | Read-only overview, management by exception: signal strip, 3 hero cards (Əldə olan pul, Olacaq pul, Mənfəət), Alacaq / Verəcək block, charts, recent work; only action İxrac. | `3.14-dashboard.md` | MVP-2 | placeholder |
 | 2 | Bağlar & Torpaq / Orchards & Land | `/orchards` · `features/land` | Orchards; kvartal 4-step wizard (row groups, sections, spacing, trellis), detail, rows → sorts, history, archive; tenure (Mülkiyyət / İcarə, lease card, expiry banner). | `3.03-land.md`, `3.04-tenure.md` | land MVP-1, tenure MVP-2 | **iterations 1-2 done** incl. tenure; «Yeni bağ», hard delete, live preview pending |
 | 3 | Əkmələr & Mövsümlər / Plantings & Seasons | `/plantings` · `features/plantings` | Plantings per sort and row interval (conflict guard, carve-out), losses, replant; seasons `(bağ, məhsul)` close / reopen with maya. | `3.05-plantings.md` | MVP-1 | **iterations 1-2 done**; delete waits for AN-39 |
-| 4 | Sahə işləri / Field work | `/field-work` · `features/field-work` | Journal (morning plan → evening complete), crew and wages, harvest split by sort, material consumption from stock, dose / norm checks, piece pay, attendance sheet. | `3.06-field-work.md` | MVP-1 | **iteration 1 + 15a-15d done**; next 15e (machinery, driver, motor-hours, fuel, irrigation lake + hours), 15f (PHI, harvest window, agronomy, late-season gates) |
+| 4 | Sahə işləri / Field work | `/field-work` · `features/field-work` | Journal (morning plan → evening complete), crew and wages, harvest split by sort, material consumption from stock, dose / norm checks, piece pay, attendance sheet. | `3.06-field-work.md` | MVP-1 | **iterations 1-2 done** (phase 15 closed 2026-10-29); CSV export waits for the backend |
 | 5 | Materiallar & Anbar / Materials & Stock | `/materials` | Per-orchard 3-state stock, batches (FIFO), purchase (MA-), count, unusable, inter-warehouse transfer (TR-), bulk retro price, derived standing-tree rows, sapling stock; tara accounting. | `3.07-materials.md` | MVP-1 | placeholder (batches read used by field work) |
 | 6 | Maliyyə / Finance | `/finance` | Sub-tabs Gəlir · Məsrəf · Sərmayə · Kassa & Balanslar · Maya dəyəri · Saxlama lotları · Ziyan (+ Göndərmələr in the product, 8 total); salaries (MW-); payments (ÖD-); cash ops (KS-). | `3.08-finance.md`, `3.09-accounts.md` | finance MVP-1, accounts aging MVP-2 | placeholder |
 | 7 | Aqronomluq / Agronomy | `/agronomy` | Recommendations (AQ-№: target, preparation + dose, method, due date, sorts) written by the agronomist, executed by the manager («İş qeydinə çevir», «Görülüb»); observation feed. | `3.11-agronomy.md` | MVP-2 | placeholder; **large backend gap** (backend `agro_tasks` is text + priority + OPEN/DONE only) |
@@ -186,10 +186,8 @@ Stock.md`; REPO `task_plan.md` Phase 14; REPO `MORNING_QUESTIONS.md` Q23.
 
 ## 5. Choosing the next module
 
-- Current step (repo `task_plan.md`, `progress.md` «RESUME HERE»): field work **15e** (machinery / driver /
-  motor-hours / fuel, irrigation lake + hours), then **15f** (PHI / harvest window / agronomy / late-season gates),
-  **15g** (docs, final review).
-- Both 15e and 15f reach into unbuilt modules (Machinery, Irrigation, Agronomy, Materials catalogue). Build only the
+- Field work iteration 2 (phase 15, 15a-15g) is complete (2026-10-29). Next: the owner picks the next module.
+- 15e and 15f reached into unbuilt modules (Machinery, Irrigation, Agronomy, Materials catalogue). Build only the
   field-work side against backend contracts or MSW mocks, and list missing backend parts in `docs/API_NEEDS.md`
   (owner rule: prototype features, backend figures).
 - After field work, the natural order is the backend MVP-1 cut: **Materials & Stock**, then **Finance** (maya, Gəlir,
