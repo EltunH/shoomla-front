@@ -165,3 +165,9 @@ Back to [[index]].
   attendance 14; measured 1280 / 390. Repo 6038ccf. Next: 15f-3. Pages: [[Field Work]], [[API Needs]],
   [[Module Status]], [[index]].
 
+
+## [2026-10-29] rule | Confirm every cancel / delete / undo / deactivate / restore
+- Owner rule: «ümumiyyətlə ləğv, silmək, geri al falan təsdiqlə olmalıdır». Audit of every mutation: PHI «Geri al»,
+  archive «Geri qaytar» and party deactivation were one click - now [[ConfirmDialog]] (tone / icon props, no dismiss
+  while pending). Recorded in [[Working Rules]] section 5.
+- `/code-review` high: 10 findings, 9 fixed, 1 kept. Verify: 107 tests, i18n 997 keys, build; e2e 20. Repo 3953bcd.

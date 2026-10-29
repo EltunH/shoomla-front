@@ -1,13 +1,14 @@
 ---
 type: component
-updated: 2026-10-28
+updated: 2026-10-29
 tags: [component, dialog]
 ---
 # ConfirmDialog
 
-`src/shared/ui/ConfirmDialog.tsx`, built on [[Modal]] (`width="wide"`, `variant="confirm"`). Destructive confirmation
-(PATTERNS.md section 12): red trash tile (`Trash2` on `bg-danger-tint`), secondary Cancel + red confirm, both
-`size="lg"`, buttons right. Catalog: [[Shared UI Catalog]]. Back to [[index]].
+`src/shared/ui/ConfirmDialog.tsx`, built on [[Modal]] (`width="wide"`, `variant="confirm"`). Confirmation of a cancel,
+delete, undo, deactivate or restore (PATTERNS.md section 12; owner rule 2026-10-29 in [[Working Rules]]: these are
+never one click): icon tile, secondary Cancel + red (or green) confirm, both `size="lg"`, buttons right. Catalog:
+[[Shared UI Catalog]]. Back to [[index]].
 
 ## Props
 
@@ -18,8 +19,10 @@ tags: [component, dialog]
 | `children` | `ReactNode` | - | body, stacked with 12px gaps, 13.5px text, line height 1.55 |
 | `confirmLabel` | `string` | - | e.g. `t('common.actions.delete')` |
 | `onConfirm` | `() => void` | - | |
-| `isPending` | `boolean` | `false` | disables confirm and sets `aria-busy` while the request runs |
+| `isPending` | `boolean` | `false` | disables confirm and Cancel, sets `aria-busy`, and ignores Escape / outside click while the request runs |
 | `isBlocked` | `boolean` | `false` | keeps the dialog readable but disables confirm (open balance) |
+| `tone` | `'danger' \| 'primary'` | `'danger'` | `primary` = green tile and confirm, for restore-type actions |
+| `icon` | `ReactNode` | `Trash2` (danger) / `Check` (primary) | tile icon, e.g. `RotateCcw` for an undo, `ArchiveRestore`, `Ban` |
 
 ## Usage (registry delete, `DeletePartyDialog`)
 
@@ -37,12 +40,21 @@ const isBlocked = Boolean(party.balance) || isBalanceBlock(remove.error);   // r
 The block is known up front when the list carries the balance (AN-2), otherwise learned from the backend's 422
 rule; the reason is a [[Callout]] in the body.
 
+Restore (green): `<ConfirmDialog tone="primary" icon={<ArchiveRestore aria-hidden className="size-4" />} ...>`
+(`ArchivedParcels`).
+
 ## Gotchas
-- Only for plain yes/no deletes. Confirmations that need input (reason, date) use [[Modal]] `variant="confirm"`
+- Only for plain yes/no confirmations. Confirmations that need input (reason, date) use [[Modal]] `variant="confirm"`
   with a form (`CancelDialog`, `ArchiveParcelDialog`).
-- Tested in `src/shared/ui/primitives.test.tsx` («confirms, cancels, and disables the action when blocked»).
+- Close it from the mutation's `onSuccess`, or let the success unmount it (archive restore); it cannot be dismissed
+  while pending.
+- Text that names what is removed (e.g. the PHI resolution reason) is captured when the dialog opens, so the closing
+  frame does not show the new state.
+- Tested in `src/shared/ui/primitives.test.tsx` («confirms, cancels, and disables the action when blocked»); each
+  caller tests cancel (no request) and confirm.
 
 ## Where used
-[[Registry]] (`DeletePartyDialog`) only.
+[[Registry]] (`DeletePartyDialog`, `PartyActiveSwitch` deactivation), [[Orchards and Land]] (`ArchivedParcels`
+restore), [[Field Work]] (`EntryPhiBlock` «Geri al»).
 
 Source: `src/shared/ui/ConfirmDialog.tsx`, `src/features/registry/components/DeletePartyDialog.tsx`.

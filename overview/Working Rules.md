@@ -123,8 +123,15 @@ memory `prototype-features-backend-math.md`; `CONTRIBUTING.md` «Before you writ
   elements (div / span with `onClick`) need `role="button"` or `cursor-pointer`. This overrides parity for selects.
   Why: the owner noticed buttons and selects showed the default arrow (Tailwind v4 preflight dropped the pointer).
 - Each module uses the container its prototype screen uses (modal or drawer) - Q4.
+- **Confirm every cancel / delete / undo / deactivate / restore** (owner 2026-10-29: «ümumiyyətlə ləğv, silmək, geri
+  al falan təsdiqlə olmalıdır»): an action that changes saved data that way opens the shared [[ConfirmDialog]] first
+  (`tone="primary"` with its own icon for restore-type actions), even where the prototype does it in one click (PHI
+  «Geri al», P:15130). The dialog cannot be dismissed while its request runs. Activating or creating needs no
+  confirm; unsaved form edits (removing a form row, «Hesablanana qaytar») are not covered. Tests cover both cancel (no
+  request sent) and confirm. Applied 2026-10-29 to PHI «Geri al», archive «Geri qaytar», party deactivation; cancel,
+  delete, archive and season close / reopen already had a modal.
 
-Sources: memory `prototype-visual-parity.md`, `pointer-cursor.md`; `progress.md` «RESUME HERE»; [[Visual Parity]].
+Sources: memory `prototype-visual-parity.md`, `pointer-cursor.md`, `confirm-destructive-actions.md`; `progress.md` «RESUME HERE»; [[Visual Parity]].
 
 ### Measuring method (how to compare)
 
