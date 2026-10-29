@@ -161,6 +161,13 @@ export const purchaseSchema = z.object({
   dueDate: z.string().nullable(),
   assignedById: z.string().nullable(),
   paidById: z.string().nullable(),
+  /**
+   * Beh on a credit purchase: paid out of the kassa at once as an `ÖD-` receipt against this purchase's debt. NOT IN
+   * BACKEND YET (docs/API_NEEDS.md AN-83), names (inferred).
+   */
+  advance: z
+    .object({ amount: z.number().int(), paidById: z.string(), docNo: z.string() })
+    .nullish(),
   status: purchaseStatusSchema,
   voidedAt: z.string().nullable(),
   voidReason: z.string().nullable(),
@@ -177,7 +184,7 @@ export const purchasePreviewSchema = z.object({
   /** Farm kassa balance now. */
   cashBalance: z.number().int(),
   /**
-   * R-01: `BALANCE` = the amount is over the balance now; `PAST_DATE` = over the lowest balance after the business
+   * R-01 for the cash this purchase takes out (the amount, or the beh on credit): `BALANCE` = over the balance now; `PAST_DATE` = over the lowest balance after the business
    * date (QS-029), `balance` is then that low point. Null for credit, retro or a covered amount.
    */
   overdraft: z
@@ -186,6 +193,11 @@ export const purchasePreviewSchema = z.object({
       balance: z.number().int(),
     })
     .nullable(),
+  /**
+   * Beh check (AN-83, inferred): `OVER_AMOUNT` = the beh is the whole amount or more (that is a cash purchase). A beh
+   * over the kassa is `overdraft`, like any cash out. Null when fine or no beh.
+   */
+  advanceIssue: z.enum(['OVER_AMOUNT']).nullish(),
 });
 
 /** Stocktake line outcome: counted = system, below it (FIFO `STOCKTAKE −`), above it (`STOCKTAKE +`) (PMt:45). */
@@ -291,6 +303,8 @@ export const purchaseFormSchema = z
     paidById: z.string(),
     partyId: z.string(),
     dueDate: z.string(),
+    /** Beh (manat) on a credit purchase, optional (AN-83). */
+    advance: z.string(),
     date: z.string().min(1, { error: VALIDATION_KEYS.required }),
   })
   .superRefine((values, context) => {
@@ -304,6 +318,11 @@ export const purchaseFormSchema = z
     if (!values.assignedById) require('assignedById');
     if (values.pay === 'CREDIT') {
       if (!values.partyId) require('partyId');
+      // A beh moves cash: then «Ödəyən» is required (P:13776).
+      if (values.advance.trim() !== '' && !isPrice(values.advance)) {
+        require('advance', VALIDATION_KEYS.positiveNumber);
+      }
+      if (isPrice(values.advance) && !values.paidById) require('paidById');
     } else if (!values.paidById) {
       require('paidById');
     }

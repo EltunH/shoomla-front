@@ -11,6 +11,7 @@ import type {
   PurchaseRequest,
   StockSummary,
 } from '@/features/materials';
+import { financeApi } from '@/features/finance/api/financeApi';
 import { materialsApi } from '@/features/materials/api/materialsApi';
 import { purchaseFormSchema, purchaseSchema } from '@/features/materials/schemas';
 import { todayIso } from '@/features/plantings';
@@ -148,6 +149,7 @@ test('a purchase is previewed and written by the backend, and the stock grows', 
     amount: 48_000,
     cashBalance: 1_250_000,
     overdraft: null,
+    advanceIssue: null,
   });
   await expect(
     materialsApi.previewPurchase({ ...body, quantityMilli: 300_000 }),
@@ -601,6 +603,7 @@ test('purchase form: a figure that rounds to 0 at the API scale is not accepted'
     paidById: '',
     partyId: '',
     dueDate: '',
+    advance: '',
     date: todayIso(),
   } as const;
   expect(purchaseFormSchema.safeParse(values).success).toBe(true);
@@ -1049,4 +1052,122 @@ test('transfer: a failed preview says so under the quantity and keeps the save g
   await user.type(quantity, '2');
   expect(await dialog.findByText(t('common.errors.generic'))).toBeVisible();
   expect(submit).toBeDisabled();
+});
+
+// Beh and payer permission (16i, AN-83, AN-91).
+async function fillCreditTopaz(form: Awaited<ReturnType<typeof openPurchase>>, price = '48') {
+  const { user, field, pick } = form;
+  await pick('materials.purchaseForm.material', 'Topaz 100 EC');
+  await user.type(field('materials.purchaseForm.quantity'), '10');
+  await user.type(field('materials.purchaseForm.price'), price);
+  await user.selectOptions(field('materials.purchaseForm.pay'), 'CREDIT');
+  await pick('materials.purchaseForm.assignedBy', 'Elşən Quliyev');
+  await pick('materials.purchaseForm.supplier', 'AgroKimya MMC');
+}
+const payerField = (drawer: Awaited<ReturnType<typeof openPurchase>>['drawer']) =>
+  drawer.queryByLabelText(new RegExp(`^${t('materials.purchaseForm.paidBy')}`));
+
+test('beh: a credit purchase with a beh asks «Ödəyən» from permitted payers and pays it out of the kassa', async () => {
+  const form = await openPurchase();
+  const { user, drawer, field, pick, save } = form;
+  await fillCreditTopaz(form);
+  expect(payerField(drawer)).toBeNull();
+  await user.type(field('materials.purchaseForm.advance'), '100');
+  const payer = payerField(drawer);
+  if (!payer) throw new Error('no «Ödəyən» with a beh');
+  await user.click(payer);
+  // The drivers of the mock may not pay out of the kassa (R-53): they are not offered.
+  expect(await drawer.findByRole('option', { name: 'Rauf Hüseynov' })).toBeVisible();
+  expect(drawer.queryByRole('option', { name: 'Elnur Məmmədov' })).not.toBeInTheDocument();
+  expect(drawer.queryByRole('option', { name: 'Kamran Əliyev' })).not.toBeInTheDocument();
+  await user.click(drawer.getByRole('option', { name: 'Rauf Hüseynov' }));
+  await pick('materials.purchaseForm.assignedBy', 'Elşən Quliyev');
+  await save();
+  expect(
+    await screen.findByText(t('materials.purchaseForm.createdAdvance', { amount: money(10_000) })),
+  ).toBeVisible();
+  apiAs('sahib@shoomla.az');
+  const after = await materialsApi.previewPurchase({ farmId: 'f1' });
+  expect(after.cashBalance).toBe(1_250_000 - 10_000);
+});
+
+test('beh: the whole amount or more than the kassa is the backend answer and blocks the save', async () => {
+  const form = await openPurchase();
+  const { user, drawer, field } = form;
+  await fillCreditTopaz(form, '5000');
+  const advance = field('materials.purchaseForm.advance');
+  await user.type(advance, '20000');
+  expect(
+    await drawer.findByText(
+      t('materials.purchaseForm.errors.advanceOverBalance', {
+        farm: 'Quba Bağı',
+        balance: money(1_250_000),
+      }),
+    ),
+  ).toBeVisible();
+  await user.clear(advance);
+  await user.type(advance, '50000');
+  expect(
+    await drawer.findByText(
+      t('materials.purchaseForm.errors.advanceOverAmount', { amount: money(5_000_000) }),
+    ),
+  ).toBeVisible();
+  expect(drawer.getByRole('button', { name: t('common.actions.save') })).toBeDisabled();
+});
+
+test('payer: the cash payer list leaves out people without the cash permission; a 422 R-53 shows on «Ödəyən»', async () => {
+  server.use(
+    http.post(`${env.apiBaseUrl}/v1/purchases`, () =>
+      HttpResponse.json(
+        {
+          error: {
+            code: 'VALIDATION',
+            message: 'no permission',
+            rule: 'R-53',
+            details: { field: 'paidById' },
+          },
+        },
+        { status: 422 },
+      ),
+    ),
+  );
+  const form = await openPurchase();
+  const { user, drawer, field, save } = form;
+  await fillCashTopaz(form);
+  await user.clear(field('materials.purchaseForm.paidBy'));
+  expect(await drawer.findByRole('option', { name: 'Elşən Quliyev' })).toBeVisible();
+  expect(drawer.queryByRole('option', { name: 'Kamran Əliyev' })).not.toBeInTheDocument();
+  await user.click(drawer.getByRole('option', { name: 'Rauf Hüseynov' }));
+  await save();
+  expect(
+    await drawer.findByText(t('materials.purchaseForm.errors.noCashPermission')),
+  ).toBeVisible();
+});
+
+test('beh: a real ÖD receipt leaves the kassa and lowers the supplier debt, the purchase stays credit', async () => {
+  apiAs('sahib@shoomla.az');
+  const body: PurchaseRequest = {
+    farmId: 'f1',
+    materialId: 'mat-f1-topaz',
+    quantityMilli: 10_000,
+    unitPrice: 4_800,
+    kind: 'EXPENSE',
+    payMethod: 'CREDIT',
+    partyId: 'pty-s-02',
+    businessDate: todayIso(),
+    assignedById: 'emp-f1-1',
+  };
+  const kassaBefore = (await materialsApi.previewPurchase({ farmId: 'f1' })).cashBalance;
+  const purchase = await materialsApi.createPurchase({
+    ...body,
+    advance: { amount: 10_000, paidById: 'emp-f1-2' },
+    clientUuid: 'beh-1',
+  });
+  expect(purchase.advance?.docNo).toMatch(/^ÖD-/);
+  await expect(materialsApi.previewPurchase({ farmId: 'f1' })).resolves.toMatchObject({
+    cashBalance: kassaBefore - 10_000,
+  });
+  const balance = await financeApi.partyBalance('f1', 'pty-s-02');
+  expect(JSON.stringify(balance)).toContain(purchase.docNo);
+  expect(Math.abs(balance.amount)).toBe(38_000);
 });

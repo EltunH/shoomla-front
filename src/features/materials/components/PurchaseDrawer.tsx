@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import type { ParseKeys, TFunction } from 'i18next';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -42,13 +43,37 @@ const FORM_FIELD: Record<string, keyof PurchaseFormValues> = {
   paidById: 'paidById',
   partyId: 'partyId',
   dueDate: 'dueDate',
+  advance: 'advance',
   businessDate: 'date',
 };
 
 /**
  * Purchase body from the form (PMt:40, R-26): «Köhnə qeyd» sends `retro` and no pay method or persons; credit sends the
- * supplier and no payer; cash and bank send both persons.
+ * supplier and no top-level payer (the payer of a beh goes inside `advance`, AN-83); cash and bank send both persons.
  */
+/** Text for a 422 on a form field: by business rule, else by field (no rule = an input-shape refusal). */
+function serverFieldMessage(
+  t: TFunction,
+  field: keyof PurchaseFormValues,
+  rule: string | undefined,
+) {
+  const byRule: Record<string, ParseKeys> = {
+    'R-28': 'materials.purchaseForm.errors.duePast',
+    '3.0.9-3': 'materials.purchaseForm.errors.futureDate',
+    '3.10.5-fk': 'materials.purchaseForm.errors.inactive',
+    'R-53': 'materials.purchaseForm.errors.noCashPermission',
+  };
+  const ruleKey = rule ? byRule[rule] : undefined;
+  if (ruleKey) return t(ruleKey);
+  if (field === 'partyId' && (!rule || rule === 'R-26'))
+    return t('materials.purchaseForm.errors.supplier');
+  if (rule === 'R-26') return t('validation.required');
+  if (rule) return undefined;
+  if (field === 'advance') return t('materials.purchaseForm.errors.advanceInvalid');
+  if (field === 'quantity' || field === 'price') return t('validation.positiveNumber');
+  return undefined;
+}
+
 function toRequest(farmId: string, values: PurchaseFormValues): PurchaseRequest {
   const { pay } = values;
   const request: PurchaseRequest = {
@@ -67,6 +92,15 @@ function toRequest(farmId: string, values: PurchaseFormValues): PurchaseRequest 
       payMethod: pay,
       assignedById: values.assignedById,
       ...(values.dueDate ? { dueDate: values.dueDate } : {}),
+      // Beh (AN-83): out of the kassa now, by the «Ödəyən».
+      ...(isPrice(values.advance)
+        ? {
+            advance: {
+              amount: toScaled(values.advance, QEPIK_PER_MANAT),
+              paidById: values.paidById,
+            },
+          }
+        : {}),
     };
   }
   return {
@@ -86,13 +120,16 @@ function toPreview(farmId: string, values: PurchaseFormValues): PurchasePreviewR
     ...(isPrice(values.price) ? { unitPrice: toScaled(values.price, QEPIK_PER_MANAT) } : {}),
     ...(pay === 'RETRO' ? { retro: true } : { payMethod: pay }),
     ...(values.date ? { businessDate: values.date } : {}),
+    ...(pay === 'CREDIT' && isPrice(values.advance)
+      ? { advanceAmount: toScaled(values.advance, QEPIK_PER_MANAT) }
+      : {}),
   };
 }
 
 /**
  * F1 «Yeni anbar elementi» (MATERIALS_SPEC 3.1). «Xərc», the kassa balance and the overdraft decision come from
  * `POST /v1/purchases/preview` (AN-81); nothing is multiplied here. «Vəziyyət» is dropped (Q41: every purchase lands
- * «Anbarda»); «Beh» is iteration 2 (16i, AN-83).
+ * «Anbarda»). «Beh» on credit (16i, AN-83): its checks are the preview's `advanceIssue` and `overdraft`.
  */
 export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
   const { t } = useTranslation();
@@ -123,6 +160,7 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
       paidById: '',
       partyId: '',
       dueDate: '',
+      advance: '',
       date: today,
     },
   });
@@ -134,6 +172,8 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
   const isDuePast = isCredit && values.dueDate !== '' && values.dueDate < today;
   // Persons, due date and the supplier note only when money moves: priced and not «Köhnə qeyd» (P:13764-13776).
   const movesMoney = !isRetro && isPrice(values.price);
+  // A beh moves cash on a credit purchase, so «Ödəyən» is asked (P:13776).
+  const hasAdvance = isCredit && movesMoney && isPrice(values.advance);
   // Save stays grey until the form is complete, like the prototype (`matOk`, P:13777; P:16454).
   const isComplete = purchaseFormSchema.safeParse(values).success && !isDuePast;
   // A supplier added from the picker's add row is picked like a choice from the list.
@@ -146,30 +186,27 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
   const isFresh = request.isSettled && !preview.isPlaceholderData;
   const figures = isFresh ? preview.data : undefined;
   const overdraft = figures?.overdraft ?? null;
+  // The backend's beh check (AN-83): a beh of the whole amount blocks the save like the prototype (P:13777); a beh
+  // over the kassa is the preview's `overdraft` (R-01, incl. the low point after a past date).
+  const advanceIssue = figures?.advanceIssue ?? null;
 
   const farmName = user.farms.find((farm) => farm.id === farmId)?.name ?? '';
   const handleError = (error: unknown) => {
     // R-01: the kassa moved since the preview; the mutation re-reads it, the box below shows the new answer.
     if (isApiError(error) && error.code === 'OVERDRAFT') {
-      setFormError({ text: t('materials.purchaseForm.errors.overdraft'), previewJson });
+      setFormError({
+        text: t(
+          isCredit
+            ? 'materials.purchaseForm.errors.overdraftAdvance'
+            : 'materials.purchaseForm.errors.overdraft',
+        ),
+        previewJson,
+      });
       return;
     }
     const field = isApiError(error) && error.field ? FORM_FIELD[error.field] : undefined;
     if (isApiError(error) && error.code === 'VALIDATION' && field) {
-      const message =
-        error.rule === 'R-28'
-          ? t('materials.purchaseForm.errors.duePast')
-          : error.rule === '3.0.9-3'
-            ? t('materials.purchaseForm.errors.futureDate')
-            : error.rule === '3.10.5-fk'
-              ? t('materials.purchaseForm.errors.inactive')
-              : error.rule === 'R-26' || (field === 'partyId' && !error.rule)
-                ? field === 'partyId'
-                  ? t('materials.purchaseForm.errors.supplier')
-                  : t('validation.required')
-                : (field === 'quantity' || field === 'price') && !error.rule
-                  ? t('validation.positiveNumber')
-                  : undefined;
+      const message = serverFieldMessage(t, field, error.rule);
       if (message) {
         form.setError(field, { message });
         return;
@@ -185,7 +222,13 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
       { ...toRequest(farmId, formValues), clientUuid },
       {
         onSuccess: (purchase) => {
-          toast.success(t('materials.purchaseForm.created', { docNo: purchase.docNo }));
+          toast.success(
+            purchase.advance
+              ? t('materials.purchaseForm.createdAdvance', {
+                  amount: formatMoney(purchase.advance.amount),
+                })
+              : t('materials.purchaseForm.created', { docNo: purchase.docNo }),
+          );
           onClose();
         },
         onError: handleError,
@@ -197,9 +240,14 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
     value: item.id,
     label: item.name,
   }));
-  const personOptions = (employees.data ?? [])
-    .filter((person) => person.active)
-    .map((person) => ({ value: person.id, label: person.name }));
+  const activePeople = (employees.data ?? []).filter((person) => person.active);
+  const toOption = (person: (typeof activePeople)[number]) => ({
+    value: person.id,
+    label: person.name,
+  });
+  const personOptions = activePeople.map(toOption);
+  // «Ödəyən» lists only people allowed to pay out of the kassa (R-53, P:15232); the flag is the backend's (AN-91).
+  const payerOptions = activePeople.filter((person) => person.canPayOut !== false).map(toOption);
   const supplierOptions = (suppliers.data ?? []).map((party) => ({
     value: party.id,
     label: party.name,
@@ -246,7 +294,13 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
             size="lg"
             // The backend's overdraft answer blocks the save like the prototype (P:13764), so the save waits for a
             // fresh answer; 409 OVERDRAFT anyway.
-            disabled={create.isPending || !isComplete || !isFresh || overdraft !== null}
+            disabled={
+              create.isPending ||
+              !isComplete ||
+              !isFresh ||
+              overdraft !== null ||
+              advanceIssue !== null
+            }
             aria-busy={create.isPending}
           >
             {t('common.actions.save')}
@@ -358,7 +412,7 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
                   />
                 )}
               </Field>
-              {!isCredit && (
+              {(!isCredit || hasAdvance) && (
                 <Field
                   label={t('materials.purchaseForm.paidBy')}
                   size="compact"
@@ -370,7 +424,7 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
                       {...control}
                       control={form.control}
                       name="paidById"
-                      options={personOptions}
+                      options={payerOptions}
                       placeholder={t('materials.purchaseForm.personPlaceholder')}
                       emptyText={t('materials.purchaseForm.noPerson')}
                       add={personAdd}
@@ -386,25 +440,61 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
           </div>
         )}
         {movesMoney && isCredit && (
-          <Field
-            label={t('materials.purchaseForm.dueDate')}
-            size="compact"
-            showOptional
-            hint={t('materials.purchaseForm.dueDateHint')}
-            error={
-              isDuePast ? t('materials.purchaseForm.errors.duePast') : fieldError(errors.dueDate)
-            }
-          >
-            {(control) => (
-              <Input
-                {...control}
-                {...form.register('dueDate')}
-                type="date"
-                min={today}
-                className="tnum"
-              />
-            )}
-          </Field>
+          <div className="flex flex-col gap-3">
+            <Field
+              label={t('materials.purchaseForm.dueDate')}
+              size="compact"
+              showOptional
+              hint={t('materials.purchaseForm.dueDateHint')}
+              error={
+                isDuePast ? t('materials.purchaseForm.errors.duePast') : fieldError(errors.dueDate)
+              }
+            >
+              {(control) => (
+                <Input
+                  {...control}
+                  {...form.register('dueDate')}
+                  type="date"
+                  min={today}
+                  className="tnum"
+                />
+              )}
+            </Field>
+            <Field
+              label={t('materials.purchaseForm.advance')}
+              size="compact"
+              showOptional
+              hint={t('materials.purchaseForm.advanceHint')}
+              error={
+                advanceIssue === 'OVER_AMOUNT'
+                  ? t('materials.purchaseForm.errors.advanceOverAmount', {
+                      amount: formatMoney(figures?.amount ?? 0),
+                    })
+                  : overdraft?.kind === 'PAST_DATE'
+                    ? t('materials.purchaseForm.errors.advanceOverPastDate', {
+                        farm: farmName,
+                        date: formatDate(values.date),
+                        balance: formatMoney(overdraft.balance),
+                      })
+                    : overdraft
+                      ? t('materials.purchaseForm.errors.advanceOverBalance', {
+                          farm: farmName,
+                          balance: formatMoney(overdraft.balance),
+                        })
+                      : fieldError(errors.advance)
+              }
+            >
+              {(control) => (
+                <Input
+                  {...control}
+                  {...form.register('advance')}
+                  inputMode="decimal"
+                  placeholder="0.00"
+                  className="tnum"
+                />
+              )}
+            </Field>
+          </div>
         )}
         <div className="grid grid-cols-2 gap-3">
           <Field
@@ -475,7 +565,8 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
             })}
           </p>
         )}
-        {overdraft && (
+        {/* On credit only a beh takes cash: its overdraft shows on the beh field. */}
+        {overdraft && !isCredit && (
           <Callout tone="danger" className="font-semibold">
             {overdraft.kind === 'PAST_DATE'
               ? t('materials.purchaseForm.overdraftPastDate', {

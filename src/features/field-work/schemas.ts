@@ -74,6 +74,11 @@ export const employeeSchema = z.object({
   /** Qepik per motor-hour (HOURLY) and per day (DAILY); null when not set or masked for the role (Q27). */
   hourRate: z.number().int().nullable(),
   dayRate: z.number().int().nullable(),
+  /**
+   * May pay out of the farm kassa (R-53, prototype «kassadan ödəyə bilər», P:15230): only these are payers. NOT IN
+   * BACKEND YET (docs/API_NEEDS.md AN-91), name (inferred); absent = not known, the person stays a payer option.
+   */
+  canPayOut: z.boolean().optional(),
 });
 
 /**

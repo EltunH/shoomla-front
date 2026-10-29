@@ -363,3 +363,31 @@ font sizes at both widths (blocks 19px apart from 768px up, 15px on a phone, as 
 | Late-season amber from the preview's `lateSeasons`; note required | R-07f gate (S8:210); the note is sent as `lateReason` too, the prototype appended it to the note      |
 | «+ Yeni kateqoriya əlavə et…» disabled «tezliklə»                 | the registry finance category form is not built                                                       |
 | «Sahibkar qoyuluşu yaz» swaps to the kassa drawer as a cash in    | as the prototype (the expense form closes); the shortfall is the preview's `overdraft.shortfall`      |
+
+## Materials 16h (transfer modal)
+
+Compared 2026-10-29 in the same Playwright script at 1280 and 390, prototype seed (Parsinka, unpriced) vs app mock
+(Topaz, two priced batches): card 880px at 1280, field grid, labels with their grey suffixes, locked «Haradan» box,
+native «Haraya» select, «mövcud» hint, search pickers 36px, split box, «Dəyər», debt line, unpriced box, note, the
+lighter grey «Transfer et»; text nodes within 0-5px.
+
+| Difference                                                                 | Why                                                                       |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Split box, value and debt hidden for the 300 ms until the preview answers  | the figures are the backend's (AN-86); a stale figure is never shown      |
+| The over-stock error appears only once the preview says `insufficient`     | whether the quantity fits is the backend's answer, not a frontend compare |
+| «mövcud» shows the preview's `availableMilli` once it answered             | the live figure after a 409 re-read                                       |
+| A material missing from the receiving catalogue gives an error on «Haraya» | the prototype has no per-farm catalogue; text (inferred), AN-86           |
+| Phone: quantity and date columns 145 / 145px (prototype 142 / 152)         | the prototype's date input widens its column by its own min width         |
+| Picker «+ Yeni işçi … (tam forma)» row disabled with «tezliklə»            | staff module not built (Q17), as in the purchase drawer                   |
+
+## Materials 16i (beh, payer list)
+
+Checked 2026-10-29 with a Playwright screenshot of the purchase drawer at 1280 (credit, beh over the amount); the beh
+field uses the same label, optional marker, input and hint as the due-date field measured in 16d, under it like the
+prototype (P:5098).
+
+| Difference                                                                      | Why                                                                     |
+| ------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Beh error shows as the field error (12px, red input wash), no `alert-circle`    | shared `Field` error style, as the due-date error                       |
+| Beh error appears once the preview answers the typed beh                        | the checks are the backend's (AN-83); no frontend comparison of amounts |
+| «Ödəyən» lists only people the backend marks `canPayOut`; the user is not added | persons are employees (AN-91); the prototype also lists system users    |

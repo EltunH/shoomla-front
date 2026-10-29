@@ -1334,7 +1334,13 @@
         "duePast": "The expected payment date cannot be in the past.",
         "futureDate": "The purchase date cannot be after today.",
         "inactive": "This record is no longer active — refresh the list and choose another one.",
-        "overdraft": "The cash desk does not cover this purchase (R-01) — choose credit or lower the amount."
+        "overdraft": "The cash desk does not cover this purchase (R-01) — choose credit or lower the amount.",
+        "advanceOverAmount": "The advance equals or exceeds the purchase amount ({{amount}}) — that is a cash purchase; choose «Cash» as the payment.",
+        "advanceOverBalance": "{{farm}} cash box holds {{balance}} — the advance cannot be more.",
+        "advanceInvalid": "The advance must be above 0 and below the purchase amount.",
+        "noCashPermission": "This person may not pay out of the cash box — choose a permitted person.",
+        "advanceOverPastDate": "{{farm}} cash box was at most {{balance}} after {{date}} — the advance cannot be more (R-01).",
+        "overdraftAdvance": "The cash box no longer holds the advance (R-01) — it changed; lower the advance."
       },
       "noMaterial": "No matching material.",
       "noPerson": "Not found.",
@@ -1342,7 +1348,10 @@
       "addMaterial": "+ Add a new material… (full form — unit, dose, PHI)",
       "addPerson": "+ Add a new employee… (full form)",
       "addSupplier": "+ Add a new supplier… (full form)",
-      "quickSupplier": "+ Add «{{name}}» as a new supplier"
+      "quickSupplier": "+ Add «{{name}}» as a new supplier",
+      "advance": "Advance — paid up front (₼)",
+      "advanceHint": "The advance leaves the cash box at once and lowers THIS purchase’s debt (automatic payment receipt); the rest stays payable. With an advance, «Paid by» is required.",
+      "createdAdvance": "Purchase + advance {{amount}} paid"
     },
     "bulkPrice": {
       "title": "Bulk price — unpriced records",

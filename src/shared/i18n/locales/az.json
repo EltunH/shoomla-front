@@ -1334,7 +1334,13 @@
         "duePast": "Gözlənilən ödəniş tarixi keçmişdə ola bilməz.",
         "futureDate": "Alış tarixi bu gündən sonra ola bilməz.",
         "inactive": "Bu qeyd artıq aktiv deyil — siyahını yeniləyib başqasını seçin.",
-        "overdraft": "Kassada bu alış üçün kifayət qədər qalıq yoxdur (R-01) — Nisyə seçin və ya məbləği azaldın."
+        "overdraft": "Kassada bu alış üçün kifayət qədər qalıq yoxdur (R-01) — Nisyə seçin və ya məbləği azaldın.",
+        "advanceOverAmount": "Beh alış məbləğinə bərabər/böyükdür ({{amount}}) — bu, nağd alışdır; ödəniş növünü «Nağd» seçin.",
+        "advanceOverBalance": "{{farm}} kassasında qalıq {{balance}} — beh bundan çox ola bilməz.",
+        "advanceInvalid": "Beh 0-dan böyük və alış məbləğindən az olmalıdır.",
+        "noCashPermission": "Bu şəxsin kassadan ödəmə icazəsi yoxdur — icazəli şəxsi seçin.",
+        "advanceOverPastDate": "{{farm}} kassasında {{date}} tarixindən sonra ən aşağı qalıq {{balance}} olub — beh bundan çox ola bilməz (R-01).",
+        "overdraftAdvance": "Kassada beh üçün kifayət qədər qalıq yoxdur (R-01) — kassa dəyişib; behi azaldın."
       },
       "noMaterial": "Uyğun material tapılmadı.",
       "noPerson": "Tapılmadı.",
@@ -1342,7 +1348,10 @@
       "addMaterial": "+ Yeni material əlavə et… (tam forma — vahid, doza, PHI)",
       "addPerson": "+ Yeni işçi əlavə et… (tam forma)",
       "addSupplier": "+ Yeni təchizatçı əlavə et… (tam forma)",
-      "quickSupplier": "+ «{{name}}» — yeni təchizatçı kimi əlavə et"
+      "quickSupplier": "+ «{{name}}» — yeni təchizatçı kimi əlavə et",
+      "advance": "Beh — qabaqcadan ödəniş (₼)",
+      "advanceHint": "Beh dərhal kassadan çıxır və MƏHZ bu alışın borcunu azaldır (avto ÖD qəbzi); qalıq veriləcəkdə qalır. Beh yazsanız «Ödəyən» məcburidir.",
+      "createdAdvance": "Alış + beh {{amount}} ödənildi"
     },
     "bulkPrice": {
       "title": "Toplu qiymət — qiymətsiz qeydlər",

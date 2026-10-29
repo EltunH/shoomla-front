@@ -44,6 +44,7 @@ const purchaseBody = z.object({
   assignedById: z.string().optional(),
   paidById: z.string().optional(),
   retro: z.boolean().optional(),
+  advance: z.object({ amount: z.number().int(), paidById: z.string() }).optional(),
 });
 type PurchaseBody = z.infer<typeof purchaseBody>;
 const priceOverrideBody = z
@@ -62,7 +63,10 @@ const stocktakePreviewBody = z.object({
   lines: z.array(stocktakeLine.omit({ reason: true })).min(1),
 });
 /** The drawer asks while the form is incomplete. */
-const previewBody = purchaseBody.partial().extend({ farmId: z.string() });
+const previewBody = purchaseBody
+  .omit({ advance: true })
+  .partial()
+  .extend({ farmId: z.string(), advanceAmount: z.number().int().optional() });
 
 const transferPreviewBody = z.object({
   fromFarmId: z.string(),
@@ -127,6 +131,8 @@ const foreignMaterial = (farmId: string, lines: { materialId: string }[]) =>
 function purchaseViolation(body: PurchaseBody) {
   const isEmployee = (id: string) =>
     EMPLOYEES.some((item) => item.id === id && item.farmId === body.farmId && item.active);
+  // R-53 (AN-91, inferred on purchases): a payer needs the cash-out permission.
+  const mayPayOut = (id: string) => EMPLOYEES.find((item) => item.id === id)?.canPayOut !== false;
   if (body.quantityMilli <= 0) return fieldError('quantityMilli');
   if (body.businessDate > todayIso()) {
     return fieldError('businessDate', '3.0.9-3');
@@ -150,6 +156,13 @@ function purchaseViolation(body: PurchaseBody) {
     if (body.payMethod === 'CREDIT') {
       if (body.paidById) return fieldError('paidById', 'R-26');
       if (!body.partyId) return fieldError('partyId');
+      // Beh (AN-83, inferred): less than the amount, paid by a permitted person of the farm.
+      if (body.advance) {
+        const amount = lineValue(body.quantityMilli, body.unitPrice);
+        if (body.advance.amount <= 0 || body.advance.amount >= amount) return fieldError('advance');
+        if (!isEmployee(body.advance.paidById)) return fieldError('paidById', '3.10.5-fk');
+        if (!mayPayOut(body.advance.paidById)) return fieldError('paidById', 'R-53');
+      }
       if (body.dueDate && body.dueDate < todayIso()) {
         return fieldError('dueDate', 'R-28');
       }
@@ -157,10 +170,12 @@ function purchaseViolation(body: PurchaseBody) {
       return fieldError('paidById', 'R-26');
     }
   }
+  if (body.advance && (body.retro || body.payMethod !== 'CREDIT')) return fieldError('advance');
   for (const field of ['assignedById', 'paidById'] as const) {
     const person = body[field];
     if (person && !isEmployee(person)) return fieldError(field, '3.10.5-fk');
   }
+  if (body.paidById && !mayPayOut(body.paidById)) return fieldError('paidById', 'R-53');
   if (
     body.partyId &&
     !db.parties.some(
@@ -402,17 +417,23 @@ export const materialsHandlers = [
     if (denied) return denied;
     const body = previewBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
-    const { quantityMilli, unitPrice, farmId } = body.data;
+    const { quantityMilli, unitPrice, farmId, advanceAmount } = body.data;
     const amount =
       quantityMilli && unitPrice && quantityMilli > 0 && unitPrice > 0
         ? lineValue(quantityMilli, unitPrice)
         : null;
     const balance = kassaOf(farmId);
-    const isOver = isCashOut(body.data) && amount !== null && amount > balance;
+    const beh =
+      !body.data.retro && body.data.payMethod === 'CREDIT' && advanceAmount && advanceAmount > 0
+        ? advanceAmount
+        : null;
+    const cashOut = isCashOut(body.data) ? amount : beh;
+    const isOver = cashOut !== null && cashOut > balance;
     return ok({
       amount,
       cashBalance: balance,
       overdraft: isOver ? { kind: 'BALANCE', balance } : null,
+      advanceIssue: beh !== null && amount !== null && beh >= amount ? 'OVER_AMOUNT' : null,
     });
   }),
 
@@ -465,8 +486,9 @@ export const materialsHandlers = [
     const amount =
       data.unitPrice === undefined ? null : lineValue(data.quantityMilli, data.unitPrice);
     const balance = kassaOf(data.farmId);
-    // R-01 (finance FN-6): cash and bank purchases never take the farm kassa below zero.
-    if (isCashOut(data) && amount !== null && amount > balance) {
+    // R-01 (finance FN-6): cash and bank purchases never take the farm kassa below zero; nor does a beh.
+    const cashOut = isCashOut(data) ? amount : (data.advance?.amount ?? null);
+    if (cashOut !== null && cashOut > balance) {
       return apiError(409, 'OVERDRAFT', 'Purchase is over the farm cash balance', {
         rule: 'R-01',
         details: { balance },
@@ -492,6 +514,12 @@ export const materialsHandlers = [
       dueDate: data.payMethod === 'CREDIT' ? (data.dueDate ?? null) : null,
       assignedById: data.assignedById ?? null,
       paidById: data.paidById ?? null,
+      advance: data.advance
+        ? {
+            ...data.advance,
+            docNo: `ÖD-${String((db.paymentSequence += 1)).padStart(3, '0')}`,
+          }
+        : null,
       status: 'CONFIRMED',
       voidedAt: null,
       voidReason: null,
@@ -508,6 +536,29 @@ export const materialsHandlers = [
       at === -1
         ? [...db.stockBatches, batch]
         : [...db.stockBatches.slice(0, at), batch, ...db.stockBatches.slice(at)];
+    // AN-83: the beh is a real `ÖD-` receipt against this purchase: it leaves the kassa and lowers the supplier debt.
+    if (purchase.advance && purchase.partyId) {
+      db.payments = [
+        ...db.payments,
+        {
+          id: `pay-${String(db.paymentSequence)}`,
+          farmId: data.farmId,
+          docNo: purchase.advance.docNo,
+          partyId: purchase.partyId,
+          partyKind: 'PARTY',
+          direction: 'OUT',
+          amount: purchase.advance.amount,
+          businessDate: data.businessDate,
+          targets: [purchase.id],
+          assignedById: data.assignedById ?? null,
+          executedById: purchase.advance.paidById,
+          note: 'Beh — alış avansı',
+          status: 'CONFIRMED',
+          voidReason: null,
+          createdAt: purchase.createdAt,
+        },
+      ];
+    }
     db.createdByClient.set(data.clientUuid, purchase.id);
     return ok(purchase, 201);
   }),
