@@ -923,6 +923,26 @@
       "lateServer": "Bu işin tarixi ({{date}}) bağlı sezona düşür — yığım/sərf arxivin mayasını dəyişəcək. Qeyd sahəsində səbəb yazın (məcburi).",
       "lateReasonMissing": "İş tamamlanmadı — tarix bağlı sezona düşür, Qeyd sahəsində səbəb yazın."
     },
+    "reEntry": {
+      "warn": "SAHƏYƏ ÇIXIŞ XƏBƏRDARLIĞI: «{{name}}» {{sprayed}}-də bu kvartala vurulub, {{mode}} işləri üçün çıxış müddəti {{days}} gündür — iş {{safe}}-dən təhlükəsizdir. Səbəb yazın (məs. qoruyucu geyimlə) — qeydə mane olmur.",
+      "wash": "SUVARMA XƏBƏRDARLIĞI: «{{name}}» {{sprayed}}-də vurulub, yarpağa hopma {{hours}} saatdır — yağış tipli suvarma dərmanı yuya bilər ({{safe}}-dən təhlükəsiz). Səbəb yazın — qeydə mane olmur.",
+      "warnServer": "SAHƏYƏ ÇIXIŞ XƏBƏRDARLIĞI: iş preparatın sahəyə çıxış müddəti bitmədən aparılır. Səbəb yazın — qeydə mane olmur.",
+      "mode": {
+        "HAND": "əl",
+        "MACHINE": "maşınla"
+      },
+      "detail": "Sahəyə çıxış müddəti bitmədən görülüb ({{kind}}) — səbəb: {{reason}}",
+      "detailKind": {
+        "HAND": "əl işi",
+        "MACHINE": "maşın işi",
+        "WASH": "suvarma dərmanı yuya bilərdi"
+      },
+      "reason": "Sahəyə çıxış səbəbi",
+      "reasonPlaceholder": "Səbəb * — məs. qoruyucu geyimlə işlənib, aqronom icazə verib",
+      "reasonMissing": "İş tamamlanmadı — sahəyə çıxış müddəti keçmədən iş üçün səbəb yazın.",
+      "planItem": "{{parcel}} · {{task}}: «{{name}}» {{sprayed}}-də vurulub, {{mode}} işləri üçün çıxış {{days}} gün — {{safe}}-dən təhlükəsizdir",
+      "planBanner": "SAHƏYƏ ÇIXIŞ XƏBƏRDARLIĞI — {{items}}. Plan yazıla bilər; işçilər qoruyucu geyimsiz girməməlidir. Tamamlamada səbəb soruşulacaq."
+    },
     "phi": {
       "warn": "PHI XƏBƏRDARLIĞI: «{{name}}» {{sprayed}}-də bu kvartala vurulub, gözləmə {{days}} gündür — təhlükəsiz yığım {{safe}}-dən başlayır. Səbəb yazın — qeydə mane olmur; satış/ixrac üçün qalıq (MRL) riskidir.",
       "blockedWarn": "PHI BLOKU: «{{name}}» {{sprayed}}-də bu kvartala vurulub, gözləmə {{days}} gündür — bu bağda yığım {{safe}}-dən əvvəl yazıla bilməz.",

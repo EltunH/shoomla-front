@@ -113,6 +113,8 @@ export type CompleteRequest = {
   harvestDoneReason?: string;
   /** Harvest before the PHI waiting time ended (R-30, AN-72): reason ≥ 3. */
   phiReason?: string;
+  /** Work before a spray's re-entry / wash time ended (AN-74): reason ≥ 3. */
+  reEntryReason?: string;
   /** The work date falls into a closed season (R-07f): reason ≥ 3, the note text (Q35). */
   lateReason?: string;
   attendeeIds: string[];

@@ -50,7 +50,7 @@ import type {
 } from '../types';
 import { needsWaterFact } from '../water';
 import { CompleteMachineBlock } from './CompleteMachineBlock';
-import { CompletePhiGate } from './CompletePhiGate';
+import { CompleteSprayGate } from './CompleteSprayGate';
 import { CompleteSeasonGates } from './CompleteSeasonGates';
 import { CompleteWaterBlock } from './CompleteWaterBlock';
 
@@ -87,6 +87,7 @@ const SERVER_FIELDS: Record<string, { name: Path<CompleteFormValues>; message: P
   belowNormReason: { name: 'belowNormReason', message: 'validation.reasonTooShort' },
   harvestDoneReason: { name: 'harvestDoneReason', message: 'fieldWork.season.doneReasonMissing' },
   phiReason: { name: 'phiReason', message: 'fieldWork.phi.reasonMissing' },
+  reEntryReason: { name: 'reEntryReason', message: 'fieldWork.reEntry.reasonMissing' },
   wage: { name: 'assignedById', message: 'validation.required' },
   piece: { name: 'pieceRows', message: 'fieldWork.piece.rowsInvalid' },
   // 422 3.12.5-hours (over 24 h, S12:264); fuel: no machine or a future plan day (S12:310-315).
@@ -158,6 +159,7 @@ export function CompleteDialog({
       belowNormReason: '',
       harvestDoneReason: '',
       phiReason: '',
+      reEntryReason: '',
       attendeeIds: entry.staffIds,
       wageStatus: 'PAID',
       isCapex: false,
@@ -337,6 +339,33 @@ export function CompleteDialog({
   const phi = shown?.phi ?? null;
   const isPhiBlocked = phi?.mode === 'BLOCK';
   const needsPhiReason = (phi !== null && !isPhiBlocked) || isPhiGated;
+  // Re-entry / wash after a spray (AN-74): the same kind of gate with its own reason and flag (Q33).
+  const [isReEntryGated, setReEntryGated] = useState(false);
+  const reEntry = shown?.reEntry ?? null;
+  const needsReEntryReason = reEntry !== null || isReEntryGated;
+  const sprayWhere = (wait: { materialName: string; sprayedOn: string; safeFrom: string }) => ({
+    name: wait.materialName,
+    sprayed: formatDate(wait.sprayedOn),
+    safe: formatDate(wait.safeFrom),
+  });
+  const phiText = phi
+    ? t(isPhiBlocked ? 'fieldWork.phi.blockedWarn' : 'fieldWork.phi.warn', {
+        ...sprayWhere(phi),
+        days: phi.phiDays,
+      })
+    : t('fieldWork.phi.warnServer');
+  // Without the backend's figure (no answer yet, or a wash without hours) the general text, never an invented number.
+  const reEntryText = !reEntry
+    ? t('fieldWork.reEntry.warnServer')
+    : reEntry.kind === 'WASH'
+      ? reEntry.hours === null
+        ? t('fieldWork.reEntry.warnServer')
+        : t('fieldWork.reEntry.wash', { ...sprayWhere(reEntry), hours: reEntry.hours })
+      : t('fieldWork.reEntry.warn', {
+          ...sprayWhere(reEntry),
+          days: reEntry.days,
+          mode: t(`fieldWork.reEntry.mode.${reEntry.kind}`),
+        });
   const unit = taskType?.unit ?? null;
   // «tam ölçü» fill (AN-54); the whole-rows / rows-in-parcel block is the preview's answer (QS-071, P:14705-14710).
   const fullSize = entry.fullSize;
@@ -514,6 +543,8 @@ export function CompleteDialog({
       belowNormReason: true,
       harvestDoneReason: isHarvest,
       phiReason: isHarvest,
+      // A 422 opens the box in the same update that sets the error, so the field is always there.
+      reEntryReason: true,
       assignedById: hasWage && canSetWage,
       pieceRows: isPiece,
       machineHours: hasMachine,
@@ -576,6 +607,9 @@ export function CompleteDialog({
     if (needsPhiReason && values.phiReason.trim().length < 3) {
       issues.push(['phiReason', t('fieldWork.phi.reasonMissing')]);
     }
+    if (needsReEntryReason && values.reEntryReason.trim().length < 3) {
+      issues.push(['reEntryReason', t('fieldWork.reEntry.reasonMissing')]);
+    }
     if (
       isPiece &&
       isEach &&
@@ -627,6 +661,7 @@ export function CompleteDialog({
       ...(needsNormReason ? { belowNormReason: values.belowNormReason.trim() } : {}),
       ...(needsDoneReason ? { harvestDoneReason: values.harvestDoneReason.trim() } : {}),
       ...(needsPhiReason ? { phiReason: values.phiReason.trim() } : {}),
+      ...(needsReEntryReason ? { reEntryReason: values.reEntryReason.trim() } : {}),
       ...(needsLateReason ? { lateReason: values.note.trim() } : {}),
       ...(hasWage && canSetWage
         ? {
@@ -694,6 +729,7 @@ export function CompleteDialog({
             if (target?.name === 'doseReason') setDoseGated(true);
             if (target?.name === 'harvestDoneReason') setDoneGated(true);
             if (target?.name === 'phiReason') setPhiGated(true);
+            if (target?.name === 'reEntryReason') setReEntryGated(true);
             // Only a field on screen can carry the message; otherwise it goes to a toast.
             if (target && isShown(target.name)) {
               form.setError(target.name, { message: t(target.message) });
@@ -1523,7 +1559,26 @@ export function CompleteDialog({
         )}
 
         {(needsPhiReason || isPhiBlocked) && (
-          <CompletePhiGate register={form.register} errors={errors} phi={phi} />
+          <CompleteSprayGate
+            register={form.register}
+            errors={errors}
+            name="phiReason"
+            text={phiText}
+            label={t('fieldWork.phi.reason')}
+            placeholder={t('fieldWork.phi.reasonPlaceholder')}
+            hasInput={!isPhiBlocked}
+          />
+        )}
+        {needsReEntryReason && (
+          <CompleteSprayGate
+            register={form.register}
+            errors={errors}
+            name="reEntryReason"
+            text={reEntryText}
+            label={t('fieldWork.reEntry.reason')}
+            placeholder={t('fieldWork.reEntry.reasonPlaceholder')}
+            hasInput
+          />
         )}
 
         {attendeeChoices.length > 0 && (

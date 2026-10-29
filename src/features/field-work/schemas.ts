@@ -7,6 +7,8 @@ import { VALIDATION_KEYS } from '@/shared/i18n';
 
 export const workStatusSchema = z.enum(['PENDING', 'COMPLETED', 'PARTIAL', 'CANCELLED']);
 export const genderSchema = z.enum(['MALE', 'FEMALE']);
+/** Re-entry after a spray (AN-74): hand work, machine work, or irrigation washing the leaves. */
+export const reEntryKindSchema = z.enum(['HAND', 'MACHINE', 'WASH']);
 export const wageStatusSchema = z.enum(['PAID', 'PAYABLE']);
 /** «Günəmuzd» day wage or «İşə görə» piece pay: one mode per plan, never mixed (prototype N4, AN-53). */
 export const payModeSchema = z.enum(['DAILY', 'PIECE']);
@@ -185,6 +187,8 @@ export const workEntrySchema = z.object({
       resolved: z.object({ reason: z.string(), byName: z.string(), at: z.string() }).nullable(),
     })
     .nullable(),
+  /** Work done before a spray's re-entry / wash time ended, with the reason; its own flag, not PHI (AN-74, Q33). */
+  reEntry: z.object({ kind: reEntryKindSchema, reason: z.string() }).nullable(),
   attendeeIds: z.array(z.string()),
   wageStatus: wageStatusSchema.nullable(),
   isCapex: z.boolean(),
@@ -262,6 +266,20 @@ export const planPreviewSchema = z.object({
         }),
       ),
       more: z.number().int(),
+    }),
+  ),
+  /**
+   * Parcel lines planned before a completed spray's hand / machine re-entry time ends (P:13937-13949, AN-74): a
+   * warning only, the plan is saved; `lineIndex` in request order.
+   */
+  reEntry: z.array(
+    z.object({
+      lineIndex: z.number().int(),
+      kind: z.enum(['HAND', 'MACHINE']),
+      materialName: z.string(),
+      sprayedOn: z.string(),
+      days: z.number().int(),
+      safeFrom: z.string(),
     }),
   ),
 });
@@ -405,6 +423,20 @@ export const completePreviewSchema = z.object({
       phiDays: z.number().int(),
       safeFrom: z.string(),
       mode: z.enum(['WARN', 'BLOCK']),
+    })
+    .nullable(),
+  /**
+   * Work before a spray's re-entry time ended (AN-71, AN-74): hand or machine days, or for irrigation the wash hours
+   * (`hours`, `days` = whole days); null for a harvest, an observation, the spray group or drip / canal water.
+   */
+  reEntry: z
+    .object({
+      kind: reEntryKindSchema,
+      materialName: z.string(),
+      sprayedOn: z.string(),
+      days: z.number().int(),
+      hours: z.number().int().nullable(),
+      safeFrom: z.string(),
     })
     .nullable(),
   /** Split varieties marked «yığım bitdi» in the season (AN-43, AN-76); null when none or not a harvest. */
@@ -563,6 +595,7 @@ export const completeFormSchema = z.object({
   belowNormReason: z.string(),
   harvestDoneReason: z.string(),
   phiReason: z.string(),
+  reEntryReason: z.string(),
   attendeeIds: z.array(z.string()),
   wageStatus: wageStatusSchema,
   isCapex: z.boolean(),

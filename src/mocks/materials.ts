@@ -12,7 +12,14 @@ type MaterialSeed = {
   isSeedling?: boolean;
   /** Waiting days before harvest (catalogue `phi_days`, PMt:33); registry form placeholder, not label data. */
   phiDays?: number;
+  /** Re-entry after a spray: hand work days, machine work days, wash hours (AN-74, Q36; form placeholders P:16184-16186). */
+  reEntryHandDays?: number;
+  reEntryMachineDays?: number;
+  washHours?: number;
 };
+
+// Topaz waiting times as the prototype's registry form placeholders (P:16183-16186), not label data.
+const TOPAZ_WAITS = { phiDays: 14, reEntryHandDays: 7, reEntryMachineDays: 3, washHours: 6 };
 
 export const MATERIALS: MaterialSeed[] = [
   {
@@ -21,7 +28,7 @@ export const MATERIALS: MaterialSeed[] = [
     name: 'Topaz 100 EC',
     unit: 'L',
     dose: { unit: 'ML_PER_100L', normMilli: 40_000 },
-    phiDays: 14,
+    ...TOPAZ_WAITS,
   },
   {
     id: 'mat-f1-bordo',
@@ -45,7 +52,7 @@ export const MATERIALS: MaterialSeed[] = [
     name: 'Topaz 100 EC',
     unit: 'L',
     dose: { unit: 'ML_PER_100L', normMilli: 40_000 },
-    phiDays: 14,
+    ...TOPAZ_WAITS,
   },
 ];
 

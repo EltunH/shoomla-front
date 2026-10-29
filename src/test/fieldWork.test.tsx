@@ -49,7 +49,7 @@ test('status filter goes to the backend', async () => {
   expect(screen.getByText('Sİ-006')).toBeInTheDocument();
   // N of the farm's M lines (P:10861): M is the backend total.
   expect(
-    screen.getByText(t('fieldWork.journal.counter', { shown: 1, total: 22 })),
+    screen.getByText(t('fieldWork.journal.counter', { shown: 1, total: 24 })),
   ).toBeInTheDocument();
 });
 
@@ -1152,4 +1152,123 @@ test('only the Sahib may resolve a PHI lot', async () => {
   expect(
     within(detail).queryByRole('button', { name: t('fieldWork.phi.resolve') }),
   ).not.toBeInTheDocument();
+});
+
+// ---- 15f-3 re-entry / wash (AN-74) ----
+
+test('work inside a hand re-entry time asks its own reason, with no PHI chip', async () => {
+  const { user } = await openJournal('sahib@shoomla.az');
+  await user.click(
+    within(rowOf('Sİ-028')).getByRole('button', { name: t('fieldWork.journal.complete') }),
+  );
+  const dialog = await screen.findByRole('dialog', { name: t('fieldWork.complete.title') });
+  // Topaz sprayed on f1k3 on 21.10, hand re-entry 7 days.
+  expect(
+    await within(dialog).findByText(
+      t('fieldWork.reEntry.warn', {
+        name: 'Topaz 100 EC',
+        sprayed: '21.10.2026',
+        mode: t('fieldWork.reEntry.mode.HAND'),
+        days: 7,
+        safe: '28.10.2026',
+      }),
+    ),
+  ).toBeInTheDocument();
+  await user.type(within(dialog).getByLabelText(t('fieldWork.complete.actual')), '10');
+  await pickWagePersons(user, dialog);
+  await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
+  expect(await within(dialog).findByText(t('fieldWork.reEntry.reasonMissing'))).toBeInTheDocument();
+  await user.type(
+    within(dialog).getByLabelText(t('fieldWork.reEntry.reason')),
+    'Qoruyucu geyimlə işlənib',
+  );
+  await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
+  await waitFor(() =>
+    expect(within(rowOf('Sİ-028')).getByText(t('fieldWork.status.COMPLETED'))).toBeInTheDocument(),
+  );
+  // Its own flag (Q33): no PHI chip on a pruning line; the detail shows the stored reason.
+  expect(within(rowOf('Sİ-028')).queryByText(t('fieldWork.flags.phi'))).not.toBeInTheDocument();
+  await user.click(
+    within(rowOf('Sİ-028')).getByRole('button', {
+      name: t('fieldWork.journal.viewEntry', { docNo: 'Sİ-028' }),
+    }),
+  );
+  const detail = await screen.findByRole('dialog', { name: /Sİ-028/ });
+  expect(
+    within(detail).getByText(
+      t('fieldWork.reEntry.detail', {
+        kind: t('fieldWork.reEntry.detailKind.HAND'),
+        reason: 'Qoruyucu geyimlə işlənib',
+      }),
+    ),
+  ).toBeInTheDocument();
+});
+
+test('irrigation right after a spray warns about the wash; a machine line about machine re-entry', async () => {
+  const { user } = await openJournal('sahib@shoomla.az');
+  await user.click(
+    within(rowOf('Sİ-029')).getByRole('button', { name: t('fieldWork.journal.complete') }),
+  );
+  let dialog = await screen.findByRole('dialog', { name: t('fieldWork.complete.title') });
+  expect(
+    await within(dialog).findByText(
+      t('fieldWork.reEntry.wash', {
+        name: 'Topaz 100 EC',
+        sprayed: '21.10.2026',
+        hours: 6,
+        safe: '22.10.2026',
+      }),
+    ),
+  ).toBeInTheDocument();
+  await user.click(within(dialog).getByRole('button', { name: t('common.actions.close') }));
+
+  // f2: Topaz on f2k1 on 25.10, machine re-entry 3 days; Sİ-013 is a tractor line on 27.10.
+  useFarmScopeStore.setState({ selection: 'f2' });
+  await user.click(
+    within((await screen.findByText('Sİ-013')).closest('tr')!).getByRole('button', {
+      name: t('fieldWork.journal.complete'),
+    }),
+  );
+  dialog = await screen.findByRole('dialog', { name: t('fieldWork.complete.title') });
+  expect(
+    await within(dialog).findByText(
+      t('fieldWork.reEntry.warn', {
+        name: 'Topaz 100 EC',
+        sprayed: '25.10.2026',
+        mode: t('fieldWork.reEntry.mode.MACHINE'),
+        days: 3,
+        safe: '28.10.2026',
+      }),
+    ),
+  ).toBeInTheDocument();
+});
+
+test('the plan drawer warns about re-entry from the plan preview and still saves', async () => {
+  const { user } = await openJournal('sahib@shoomla.az');
+  await user.click(screen.getByRole('button', { name: t('fieldWork.add') }));
+  const drawer = await screen.findByRole('dialog', { name: t('fieldWork.plan.title') });
+  const date = within(drawer).getByLabelText(t('fieldWork.plan.date'), { exact: false });
+  await user.clear(date);
+  await user.type(date, '2026-10-24');
+  await user.selectOptions(
+    within(drawer).getByRole('combobox', { name: t('fieldWork.plan.parcel') }),
+    'f1k3',
+  );
+  await user.selectOptions(
+    within(drawer).getByRole('combobox', { name: t('fieldWork.plan.task') }),
+    'tt-f1-prune',
+  );
+  expect(
+    await within(drawer).findByText(
+      /^SAHƏYƏ ÇIXIŞ XƏBƏRDARLIĞI — .*«Topaz 100 EC» 21\.10\.2026-də vurulub, əl işləri üçün çıxış 7 gün — 28\.10\.2026-dən təhlükəsizdir/,
+    ),
+  ).toBeInTheDocument();
+  // A warning only: the plan is written.
+  await user.type(within(drawer).getByLabelText(t('fieldWork.plan.planText')), '5 cərgə');
+  await user.click(within(drawer).getByRole('button', { name: t('common.actions.save') }));
+  await waitFor(() =>
+    expect(
+      screen.queryByRole('dialog', { name: t('fieldWork.plan.title') }),
+    ).not.toBeInTheDocument(),
+  );
 });

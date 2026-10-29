@@ -923,6 +923,26 @@
       "lateServer": "This work's date ({{date}}) falls into a closed season — the harvest / use will change the archive's cost. Write a reason in the Note field (required).",
       "lateReasonMissing": "Not completed — the date falls into a closed season, write a reason in the Note field."
     },
+    "reEntry": {
+      "warn": "RE-ENTRY WARNING: «{{name}}» was sprayed on this parcel on {{sprayed}}, the re-entry time for {{mode}} work is {{days}} days — work is safe from {{safe}}. Write a reason (e.g. with protective clothing) — it does not block the record.",
+      "wash": "IRRIGATION WARNING: «{{name}}» was sprayed on {{sprayed}}, it needs {{hours}} hours to dry on the leaves — overhead irrigation can wash it off (safe from {{safe}}). Write a reason — it does not block the record.",
+      "warnServer": "RE-ENTRY WARNING: the work happens before a preparation's re-entry time ended. Write a reason — it does not block the record.",
+      "mode": {
+        "HAND": "hand",
+        "MACHINE": "machine"
+      },
+      "detail": "Done before the re-entry time ended ({{kind}}) — reason: {{reason}}",
+      "detailKind": {
+        "HAND": "hand work",
+        "MACHINE": "machine work",
+        "WASH": "irrigation could wash the spray off"
+      },
+      "reason": "Re-entry reason",
+      "reasonPlaceholder": "Reason * — e.g. done with protective clothing, the agronomist allowed it",
+      "reasonMissing": "Not completed — write a reason for working before the re-entry time ended.",
+      "planItem": "{{parcel}} · {{task}}: «{{name}}» sprayed on {{sprayed}}, re-entry for {{mode}} work {{days}} days — safe from {{safe}}",
+      "planBanner": "RE-ENTRY WARNING — {{items}}. The plan can be saved; workers must not enter without protective clothing. Completion will ask for a reason."
+    },
     "phi": {
       "warn": "PHI WARNING: «{{name}}» was sprayed on this parcel on {{sprayed}}, the waiting time is {{days}} days — safe harvest starts on {{safe}}. Write a reason — it does not block the record; it is a residue (MRL) risk for sales / export.",
       "blockedWarn": "PHI BLOCK: «{{name}}» was sprayed on this parcel on {{sprayed}}, the waiting time is {{days}} days — this orchard records no harvest before {{safe}}.",

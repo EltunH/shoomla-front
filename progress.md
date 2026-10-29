@@ -179,7 +179,18 @@ prototype page crashes it (`removeChild` error).
        (new `tone` / `icon` props; no dismiss while pending). Tests cover cancel (no request) and confirm.
        `/code-review` high: 10 findings, 9 fixed, 1 kept (no extra confirm hook: the shared behaviour lives in
        `ConfirmDialog`). Verify: 107 tests, i18n 997, build; e2e all 20.
-     - NEXT: 15f-3 re-entry / wash gate + plan drawer banner (AN-74), then 15f-4 agronomy (AN-75), 15g docs.
+     - 15f-3 done 2026-10-29: re-entry / wash (AN-74, Q33, Q36). `CompleteSprayGate` now serves PHI and re-entry (the
+       PHI component was folded in). Preview `reEntry{kind HAND / MACHINE / WASH, materialName, sprayedOn, days, hours,
+safeFrom}`, reason `reEntryReason` ≥ 3, entry `reEntry{kind, reason}` shown in the detail (no chip, no resolve).
+       Wash only on TANK parcels, never for fertigation; no figure invented when hours are missing. Plan drawer banner
+       «SAHƏYƏ ÇIXIŞ XƏBƏRDARLIĞI — …» from plan preview `reEntry[]` (sent as soon as a line has parcel + task; plan
+       text left out of the preview body, so typing it does not refetch). Mock `reEntryOf` in `src/mocks/phi.ts`,
+       Topaz hand 7 d / machine 3 d / wash 6 h; seeds Sİ-028 (hand), Sİ-029 (wash), Sİ-030 (f2 spray -> Sİ-013
+       machine); journal total 24. `/code-review` high: 9 findings, 6 fixed, 3 kept (required preview / entry fields
+       = repo convention; «maşınla işləri» is the prototype's wording; the WASH filter in the plan handler narrows the
+       type). Verify: 110 tests, i18n 1011, build; e2e 20 (one registry e2e timed out once under the full parallel
+       run, 6/6 green on its own). Measured the banner at 1280.
+     - NEXT: 15f-4 agronomy «differs from the recommendation» gate (AN-75), then 15g docs.
      - Earlier pointer: 15f PHI / harvest window / agronomy / late-season gates. The sticky actions column over the fact column at
        1280 is the prototype's own layout (table `min-width:1200px`, actions `sticky right:0`, P:1325-1385) - parity, no fix.
    - Earlier NEXT (now phase 15): field work iteration 2 (FIELD_WORK_SPEC 8.2) - attendance tab and material lines first, or the next module

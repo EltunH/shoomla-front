@@ -161,3 +161,14 @@ asks first through the shared `ConfirmDialog` (cannot be dismissed while the req
 | PHI «Geri al» (detail)             | undoes at once (P:15130) | red confirm «{Sİ-№} — PHI həlli geri alınsın?», names the reason being removed |
 | Archive «Geri qaytar» (land)       | restores at once         | green confirm ««{kvartal}» arxivdən qaytarılsın?»                              |
 | Party active switch off (registry) | toggles at once          | red confirm ««{ad}» deaktiv edilsin?»; switching on stays one click            |
+
+## Field work 15f-3 (re-entry / wash)
+
+Measured 2026-10-29: plan drawer banner 11.5px lh 1.5, padding 9px 11px, radius 9, gap 7, `#fffbeb` / `#fde68a` /
+`#92400e`, 14px `shield-alert`, before the green info note - as P:5271. The complete box is the PHI box (P:4858-4860).
+
+| Difference                                                                                                       | Why                                                                                     |
+| ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Re-entry has its own reason, flag and detail line; no «PHI» chip, filter or «Partiya həll edildi» on these lines | the prototype stores it as PHI (P:14856, P:15060) - Q33                                 |
+| The plan banner lists completed sprays only                                                                      | planned sprays come from linked recommendations, which need the agronomy module (AN-75) |
+| Fertigation lines get no wash warning                                                                            | they apply a preparation themselves (spray / fertiliser exclusion, P:14842)             |

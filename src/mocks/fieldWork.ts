@@ -242,6 +242,7 @@ function entry(seed: EntrySeed): WorkEntry {
     belowNorm: null,
     doseDeviation: null,
     phi: seed.phi ?? null,
+    reEntry: null,
     attendeeIds: done ? (seed.staffIds ?? []) : [],
     wageStatus: done && crew.length ? (seed.wageStatus ?? 'PAYABLE') : null,
     isCapex: false,
@@ -520,6 +521,54 @@ export function seedWorkEntries(): WorkEntry[] {
         safeFrom: '2026-11-04',
         resolved: null,
       },
+    }),
+    // Re-entry (FIELD_WORK_SPEC 12.6, AN-74) after the Topaz spray of 21.10 on f1k3 (hand 7 days, wash 6 h): a pending
+    // pruning on 24.10 (hand, safe from 28.10) and a pending irrigation the same day as the spray (f1k3 is TANK, so
+    // the wash counts; safe from 22.10). On f2 a Topaz spray on 25.10 puts the tractor line Sİ-013 (27.10) inside the
+    // machine time (3 days). Days without attendance records.
+    entry({
+      id: 'we-23',
+      planId: 'wp-23',
+      docNo: 'Sİ-028',
+      date: '2026-10-24',
+      parcelId: 'f1k3',
+      task: 'prune',
+      crew: [['hemyeli', 2]],
+      planText: '10 cərgə',
+      status: 'PENDING',
+    }),
+    entry({
+      id: 'we-24',
+      planId: 'wp-24',
+      docNo: 'Sİ-029',
+      date: '2026-10-21',
+      parcelId: 'f1k3',
+      task: 'irrigate',
+      crew: [['qonaqkend', 2]],
+      planText: 'Çiləmədən sonra suvarma',
+      status: 'PENDING',
+    }),
+    entry({
+      id: 'we-25',
+      planId: 'wp-25',
+      docNo: 'Sİ-030',
+      date: '2026-10-25',
+      farmId: 'f2',
+      parcelId: 'f2k1',
+      task: 'spray',
+      crew: [['goyler', 2]],
+      planText: 'Topaz, bütün kvartal',
+      status: 'COMPLETED',
+      actualMilli: 20_000,
+      materials: [
+        {
+          materialId: 'mat-f2-topaz',
+          batchId: 'bt-6',
+          materialName: 'Topaz 100 EC',
+          unit: 'L',
+          quantityMilli: 500,
+        },
+      ],
     }),
     entry({
       id: 'we-8',

@@ -8,7 +8,7 @@ import { attendanceReport } from '../attendance';
 import { crewRate, EMPLOYEES, splitEvenly, TASK_TYPES, WORKER_CATEGORIES } from '../fieldWork';
 import { entryFuel, machineBusy, MACHINES, tankBalance, tankOf, tankOptions } from '../machinery';
 import { allocate, doseCheck } from '../materials';
-import { phiOf } from '../phi';
+import { phiOf, reEntryOf } from '../phi';
 import { piecePay } from '../piece';
 import { seasonGates } from '../seasonGates';
 import { LAKES, USERS } from '../fixtures';
@@ -100,6 +100,7 @@ const completeBody = z.object({
   belowNormReason: z.string().optional(),
   harvestDoneReason: z.string().optional(),
   phiReason: z.string().optional(),
+  reEntryReason: z.string().optional(),
   lateReason: z.string().optional(),
   attendeeIds: z.array(z.string()),
   wageStatus: z.enum(['PAID', 'PAYABLE']).optional(),
@@ -719,6 +720,24 @@ export const fieldWorkHandlers = [
         db.workEntries,
         (id) => TASK_TYPES.find((item) => item.id === id)?.name ?? '',
       ),
+      // AN-74: hand / machine re-entry per parcel line on the plan day (P:13937-13949).
+      reEntry: body.data.entries.flatMap((line, lineIndex) => {
+        const wait = reEntryOf(
+          {
+            farmId: body.data.farmId,
+            parcelId: line.parcelId,
+            businessDate: body.data.businessDate,
+            taskTypeId: line.taskTypeId,
+            machineId: line.machineId ?? null,
+            fertigation: line.fertigation,
+          },
+          true,
+        );
+        // At plan time there is no wash (reEntryOf); the check narrows the kind for the plan answer.
+        if (!wait || wait.kind === 'WASH') return [];
+        const { materialName, sprayedOn, days, safeFrom } = wait;
+        return [{ lineIndex, kind: wait.kind, materialName, sprayedOn, days, safeFrom }];
+      }),
     });
   }),
 
@@ -789,6 +808,7 @@ export const fieldWorkHandlers = [
         belowNorm: null,
         doseDeviation: null,
         phi: null,
+        reEntry: null,
         attendeeIds: [],
         wageStatus: null,
         isCapex: false,
@@ -851,6 +871,7 @@ export const fieldWorkHandlers = [
         seesMoney(request),
       ),
       phi: isHarvest ? phiOf(found) : null,
+      reEntry: reEntryOf(found),
       // AN-71: the season gates the complete repeats (R-07f, AN-76).
       ...seasonGates(
         found,
@@ -926,6 +947,11 @@ export const fieldWorkHandlers = [
         'Harvest inside the PHI waiting time: a reason is required',
         'R-30',
       );
+    }
+    // Re-entry / wash (AN-74, Q33): a warning with its own reason and flag; the rule id is not specified (BH:193).
+    const reEntry = reEntryOf(found);
+    if (reEntry && !reasonOk(body.data.reEntryReason)) {
+      return field('reEntryReason', 'Work inside the re-entry time: a reason is required');
     }
     const materials = isObservation ? [] : (body.data.materials ?? []);
     const needsMaterial =
@@ -1052,6 +1078,7 @@ export const fieldWorkHandlers = [
         safeFrom: phi.safeFrom,
         resolved: null,
       },
+      reEntry: reEntry && { kind: reEntry.kind, reason: body.data.reEntryReason?.trim() ?? '' },
       attendeeIds: body.data.attendeeIds,
       wageStatus,
       isCapex: !operator && hasWage ? (body.data.isCapex ?? false) : false,

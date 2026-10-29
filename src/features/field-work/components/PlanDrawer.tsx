@@ -1,5 +1,16 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Check, Eye, Info, MapPin, Plus, Split, TriangleAlert, Users, X } from 'lucide-react';
+import {
+  Check,
+  Eye,
+  Info,
+  MapPin,
+  Plus,
+  ShieldAlert,
+  Split,
+  TriangleAlert,
+  Users,
+  X,
+} from 'lucide-react';
 import type { ParseKeys } from 'i18next';
 import { useId, useMemo, useState } from 'react';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
@@ -232,12 +243,22 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
   // The busy warning (R-58, AN-65) needs no brigade: with a machine or implement picked the preview also goes out
   // with only the ready worker lines; its wage figures are then not shown.
   const hasUnit = Boolean(values.machineId || values.implementId);
+  // The re-entry warning (AN-74) needs only a parcel line with a task, not the brigade either.
+  const hasTaskLine = values.lines.some((line) => line.parcelId && line.taskTypeId);
   const previewValues = isPreviewable
     ? values
     : { ...values, workers: values.workers.filter(isWorkerReady) };
-  // Debounce the serialised body: a fresh object every render would restart the timer forever.
+  const previewRequest =
+    isPreviewable || hasUnit || hasTaskLine
+      ? toRequest(farmId, previewValues, seesMoney, lookups.taskType)
+      : null;
+  // Debounce the serialised body: a fresh object every render would restart the timer forever. The plan text figures
+  // in no preview answer, so typing it neither refetches nor hides the warnings.
   const previewJson = JSON.stringify(
-    isPreviewable || hasUnit ? toRequest(farmId, previewValues, seesMoney, lookups.taskType) : null,
+    previewRequest && {
+      ...previewRequest,
+      entries: previewRequest.entries.map((line) => ({ ...line, planText: '' })),
+    },
   );
   const debouncedJson = useDebouncedValue(previewJson, 300);
   const preview = usePlanPreviewQuery(
@@ -246,6 +267,23 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
   const figures = isPreviewable ? preview.data : undefined;
   // Line totals map by position: only an answer for the current lines may be shown, never a shifted older one.
   const isFresh = debouncedJson === previewJson && !preview.isPlaceholderData;
+  // Re-entry after a spray, per parcel line (AN-74, P:13937-13949): a warning only; by position, so fresh answers only.
+  const reEntryItems = (isFresh ? (preview.data?.reEntry ?? []) : []).flatMap((wait) => {
+    const line = values.lines[wait.lineIndex];
+    return line
+      ? [
+          t('fieldWork.reEntry.planItem', {
+            parcel: lookups.parcelName(line.parcelId),
+            task: lookups.taskType(line.taskTypeId)?.name ?? '—',
+            name: wait.materialName,
+            sprayed: formatDate(wait.sprayedOn),
+            mode: t(`fieldWork.reEntry.mode.${wait.kind}`),
+            days: wait.days,
+            safe: formatDate(wait.safeFrom),
+          }),
+        ]
+      : [];
+  });
   const lineTotal = (index: number) => {
     const total = isFresh ? figures?.lineTotals?.[dailyIndexes.indexOf(index)] : undefined;
     return total === undefined ? '—' : formatMoney(total);
@@ -1032,6 +1070,13 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
             )}
           </section>
         </div>
+
+        {reEntryItems.length > 0 && (
+          <p className="flex items-start gap-[7px] rounded-[9px] border border-warning-border bg-warning-tint px-[11px] py-[9px] text-[11.5px] leading-normal text-warning-strong">
+            <ShieldAlert aria-hidden className="mt-px size-[14px] shrink-0 text-warning" />
+            <span>{t('fieldWork.reEntry.planBanner', { items: reEntryItems.join(' · ') })}</span>
+          </p>
+        )}
 
         <p className="flex items-start gap-[7px] rounded-control border border-brand-100 bg-brand-50 px-[11px] py-[9px] text-[11.5px] text-brand-800">
           <Info aria-hidden className="mt-px size-[14px] shrink-0 text-brand-600" />
