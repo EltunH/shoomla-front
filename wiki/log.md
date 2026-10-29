@@ -1,6 +1,6 @@
 ---
 type: log
-updated: 2026-10-27
+updated: 2026-10-29
 tags: [log]
 ---
 # Log
@@ -237,3 +237,17 @@ Back to [[index]].
 - Verify: 140 tests, i18n 1126 keys, build; e2e 24 passed. Repo d055d60. Next: 16g. Pages: [[Materials and Stock]],
   [[SearchSelect]], [[Shared UI Catalog]], [[Module Status]], [[API Needs]], [[Roles and Permissions]], [[index]].
 
+
+## [2026-10-29] build | Materials 16g - stocktake modal (cloud session)
+- `StocktakeDialog` (F2) from «Sayım» on Anbarda rows; difference text from the mocked preview (AN-85, fresh only),
+  reason on a typed difference (Q43 a), 409 `STALE_UPDATE` keeps the modal with the re-read stock; mock write per
+  M-n. «Transfer» row button «tezliklə». Full-row toggle with row buttons above it. [[Modal]] width `narrowWide`.
+- Parity: prototype served from `sources/` with its unpkg scripts replaced by the same npm package versions (the
+  cloud network blocks unpkg); modal pixel-equal at 1280, vertical offsets equal at 390; row total now shrinks like
+  the prototype on phones. VISUAL_DIFF «Materials 16g».
+- Review high: 10 findings, 7 fixed (mock farm scope, one line per material, one stock figure helper, row snapshot so
+  the modal neither vanishes nor reopens, Map lookup, debounced count instead of a JSON round trip, listener cleanup
+  in a test), 3 kept (total shrink = prototype; invalid count shows the prototype's grey prompt; `narrowWide` has one
+  user).
+- Verify: 145 tests, i18n 1146 keys, build; e2e 26 passed (system Chromium via a scratch config). Repo 0231a8e. Next:
+  16h. Pages: [[Materials and Stock]], [[Module Status]], [[API Needs]], [[Modal]], [[index]].

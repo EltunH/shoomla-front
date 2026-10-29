@@ -204,7 +204,7 @@ Source: repo `docs/API_NEEDS.md` rows AN-71..AN-77.
 | AN-82 | Purchase list filter by `kind` and `retro` for the finance Məsrəf / Sərmayə lists (they show purchases as rows) | D-16 |
 | AN-83 | Beh on a CREDIT purchase: `advance{amount, paidById}` → auto `ÖD` cash out; 422 when ≥ amount, 409 `OVERDRAFT`; preview fields | C8, D-17 |
 | AN-84 | Purchase straight to UNUSABLE (purchase + disposal in one transaction), or confirm the option is dropped | D-4, Q41 |
-| AN-85 | Stocktake preview: per line `differenceMilli`, direction, shortage FIFO value; 409 `STALE_UPDATE` `details` with the live `systemMilli` | C9, F2 |
+| AN-85 | Stocktake preview `POST /v1/stocktakes/preview` (path inferred): per line `differenceMilli` (≥ 0) and `direction` EQUAL / SHORTAGE / SURPLUS against the live stock; 409 `STALE_UPDATE` `details` with the live `systemMilli`; line field paths `lines.N.reason` (inferred). No shortage value: the modal shows none. Mocked since 16g, with the write per M-n | C9, F2 |
 | AN-86 | Transfer R-34 `POST/GET /v1/stock-transfers` (`TR-`) + preview (FIFO split per batch with `docNo`, price, value; unpriced qty; debt amount); persons per farm | C10, D-14 |
 | AN-87 | Field state read: derived tree rows per planting (name, variety, live count, parcel / section label), structure materials, orphan flag; return-to-stock and loss-from-field writes | C14, D-5, F5 |
 | AN-88 | Unpriced batch `lockedBy{docNo, date}` when spent in a locked period; 423 `R-52` `details.batchIds`; mocked since 16f (no lock ledger in the mock) | C11, D-13 |

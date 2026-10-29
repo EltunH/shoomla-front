@@ -67,6 +67,27 @@ Finance (maya from FIFO values). Status row in [[Module Status]].
   R-52 for a locked batch. Save grey until one price is typed; toast «{N} qeydə qiymət verildi»; the farm and
   all-farms reads refresh. Gap: a farm whose only unpriced batches are spent gets no banner until AN-78 counts them.
 
+- **16g done (repo 0231a8e, cloud session)**: «Sayım» (`clipboard-check`, writers, one farm, title «Sayım — fiziki
+  qalığı sistemlə tutuşdur») on every Anbarda row opens `components/StocktakeDialog.tsx` (F2, P:6079-6110, logic
+  P:14650-14686; [[Modal]] `narrowWide` + variant `confirm`: 430px, 880px from 960px like the prototype's 5+ child
+  rule; the sub line «Anbarda — fiziki qalığı sistemlə tutuşdurun» sits under the header line, not as a description).
+  «Sistemdə» = the stock row's `inStockMilli`, raw like the prototype («7,5 L»). Count is a text input with a decimal
+  keyboard. Difference box text and colour from `POST /v1/stocktakes/preview` (AN-85, mocked; body
+  `{farmId, lines:[{materialId, countedMilli, systemMilli}]}`, answer `lines[{materialId, differenceMilli ≥ 0,
+  direction EQUAL|SHORTAGE|SURPLUS}]`, all inferred), debounced 300 ms, shown only while fresh («—» meanwhile). The
+  reason field opens on the equality check typed ≠ shown (Q43 a); save grey until a count and, on a difference, a
+  reason of 3+ (`stocktakeFormSchema(systemMilli)`), and until the preview answer is fresh. Save = `POST
+  /v1/stocktakes` with one line (`reason` only on a difference; no idempotency key, M-n has none); toasts per
+  previewed direction. Errors: 409 `STALE_UPDATE` -> red callout «Bu arada anbar qalığı dəyişib…» (inferred text),
+  the farm reads refresh and «Sistemdə» shows the new figure, modal stays; 422 `lines.N.reason` / `countedMilli` on
+  the field; others toast; no close while saving. The mock writes per M-n: FIFO shortage, surplus to the oldest live
+  batch or a new unpriced `source: STOCKTAKE` batch; 403 `FORBIDDEN_SCOPE` outside the user's farms; one line per
+  material. «Transfer» (`arrow-right-left`, `#0369a1`) shown disabled «tezliklə» with 2+ farms, not on saplings
+  (category SEEDLING). Material rows: a full-row toggle button (`absolute inset-0`, name = name + farm + total via
+  `aria-labelledby`) with the row buttons above it, so no button nests; the total column shrinks on a phone like the
+  prototype. Parity at 1280 / 390: modal pixel-equal at 1280; repo VISUAL_DIFF «Materials 16g». Gap: the prototype
+  also writes a Ziyan row for a shortage; that is the backend's (stocktake line = Ziyan source, PMt:45).
+
 ## Backend state (spec framing)
 
 The `materials` branch (M-1..M-16, M-5b) is on `main` since 2026-09-25: catalogue, purchase `MA-` (cash / bank /
@@ -93,6 +114,6 @@ Purchase / stock / disposal response field names (no `openapi.json`); R-53 cash 
 
 ## Next
 
-16g: stocktake modal F2 («{material} — sayım») with the stocktake preview (AN-85, mocked), the «Sayım» row button on
-Anbarda rows and «Transfer» shown «tezliklə» until 16h. Source: repo `task_plan.md` phase 16,
-`docs/design/MATERIALS_SPEC.md` 3.2 and 8.2.
+16h: transfer modal F4 «Anbarlararası transfer — {ad}» against a mocked `POST /v1/stock-transfers` + preview (AN-86:
+FIFO split, value, unpriced quantity, debt text from the preview), enabling the «Transfer» row button. Source: repo
+`task_plan.md` phase 16, `docs/design/MATERIALS_SPEC.md` 3.4 and 8.2.
