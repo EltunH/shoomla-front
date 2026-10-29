@@ -47,6 +47,14 @@ machine only). Serve the prototype for parity checks from `sources/` (`python -I
 - Every UI string in both `az.json` and `en.json`; run `npm run i18n:check`.
 - Commit only with a green `npm run verify`. Conventional Commits.
 
+## Cloud sessions (claude.ai/code)
+
+The owner's user-level rules (`~/.claude/CLAUDE.md`) and Claude's memory files exist only on the local PC. In a cloud
+session read `wiki/overview/Working Rules.md` first and follow it as those rules: reply in Azerbaijani, no emoji,
+confidence tags, act-or-ask, verify before claiming. Work on the session branch, push it and open a PR to `main`.
+Start with `npm ci`. Prototype icons (unpkg.com) and `npx playwright install chromium` need the environment network
+set to Custom with those hosts; without it, skip parity / e2e and say so.
+
 ## Planning files
 
 `task_plan.md` (phases), `progress.md` (results, "RESUME HERE"), `findings.md` (decisions), `MORNING_QUESTIONS.md`

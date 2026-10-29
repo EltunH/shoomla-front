@@ -49,6 +49,10 @@ Sources: `C:\Users\user\.claude\CLAUDE.md` «No symbols», «Language», «Criti
   state the key assumptions in one or two lines first.
 - **Contradictions between sources** (wiki vs prototype, brief vs backend): list the contradiction and ask the owner;
   do not pick silently. Existing contradictions and their answers: [[Open Questions]].
+- **Never ask what the sources already answer** (owner 2026-10-29, «Bütün proyekti oxumamısan sən?»): before any
+  owner question, check the prototype, specs, product wiki and backend vault; a backend-side gap is an API need, not a
+  question. Verify a subagent's draft questions against their own cited sources before relaying. Ask the rest as
+  plain-language choices, recommended option first.
 - A harness permission dialog is the CLI's own gate, not a reason to ask again in text.
 
 Sources: `C:\Users\user\.claude\CLAUDE.md` «Standing authorization», «When in doubt, stop and ask»;
@@ -271,7 +275,13 @@ Sources: `C:\Users\user\Desktop\Shoomla Front\CONTRIBUTING.md`; `SHOOMLA_FRONTEN
   background.
 - `npm run dev` opens Chrome (`vite --open`, owner choice 2026-10-28); Playwright starts `npx vite`, so tests open
   nothing.
-- No git remote: local commits only, no push (Q5).
+- Remote since 2026-10-29: one private repo `EltunH/shoomla-front` holds code, `wiki/` and `sources/` (Q5 superseded).
+- **Cloud sessions (claude.ai/code, owner works from home with the PC off):** the owner's `~/.claude/CLAUDE.md` and
+  Claude's memory files are NOT there; this page carries those rules - follow it as if they were loaded. Linux VM:
+  `python3` exists there; no console-window concern. A cloud session works on its own branch: commit there, push,
+  then open a PR to `main` (the owner merges, or asks Claude to). The default network level blocks unpkg.com
+  (prototype icons) and the Playwright browser download, so parity measuring and e2e need the environment's network
+  set to Custom with those hosts, else they wait for the local machine.
 
 Sources: `C:\Users\user\.claude\CLAUDE.md` «Environment facts», «Minimize visible terminal windows»; `progress.md`
 15c notes; `MORNING_QUESTIONS.md` Q5.
