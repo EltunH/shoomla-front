@@ -158,3 +158,10 @@ Back to [[index]].
   attendance 12; measured 1280 / 390. Repo d5775c8. Next: 15f-2. Pages: [[Field Work]], [[API Needs]],
   [[Open Questions]], [[Module Status]], [[index]].
 
+## [2026-10-29] build | Field work 15f-2 - PHI gate, chip, Sahib resolve
+- Complete PHI gate from the preview (reason, block mode, 423 `R-30`), journal chip and «PHI pozulmuş» filter, detail
+  resolve / undo for the Sahib; mock `phi.ts`, seeds Sİ-019 / Sİ-026 / Sİ-027.
+- `/code-review` high: 9 findings, 7 fixed, 2 kept. Verify: 106 tests, i18n 990 keys, build; e2e field work +
+  attendance 14; measured 1280 / 390. Repo 6038ccf. Next: 15f-3. Pages: [[Field Work]], [[API Needs]],
+  [[Module Status]], [[index]].
+

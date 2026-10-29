@@ -11,7 +11,7 @@ feed the maya, the season close checks and the plantings KPIs. Status row in [[M
 
 - Iteration 1 (phase 14, 14a-14d) done 2026-10-27, commits `0d92f3f` (contract + mock), `63302bd` (screens).
 - Iteration 2 (phase 15) in progress: 15a attendance `5ce6ac7`, 15b materials + dose `54cb2ad`, 15c piece pay
-  `0cda1ac` + `03f0bbb`, 15d «tam ölçü» `5a7e176` are done. **Next: 15f-2** PHI gate (15e and 15f-1 done), then 15f-3..4,
+  `0cda1ac` + `03f0bbb`, 15d «tam ölçü» `5a7e176` are done. **Next: 15f-3** re-entry gate (15e, 15f-1, 15f-2 done), then 15f-4,
   15g docs - see «Next sub-phases» below.
 - Backend names: work entry = `work_entries` (doc series «Sİ-», one per parcel line), plan = `work_plans` (one per
   brigade and day), crew lines = `work_plan_workers`, named monthly staff = `staffIds`, harvest = `work_entry_harvests`.
@@ -467,8 +467,19 @@ out: re-entry warnings saved as PHI (Q33). Split:
   (`useCompletePreviewQuery` takes a non-null body). Mock `src/mocks/seasonGates.ts`: Fuji «yığım bitdi» in
   `sz-f1-alma`, windows Golden 09-01..10-31 and Fuji 10-25..11-30; seeds Sİ-024 (Fuji harvest f1k1 2026-10-24: G4 +
   G5) and Sİ-025 (Budama f1k1 2025-12-20 in the closed 2025 season: G6); journal total 19. Sİ-012 is the control.
-- 15f-2: PHI gate + `phiReason`, 423 `R-30`, journal chip «PHI» / «PHI · həll edildi» + filter «PHI pozulmuş», detail
-  block with Sahib resolve / undo (AN-72, AN-73).
+- 15f-2 (done, repo 6038ccf): PHI (R-30, AN-72, AN-73). `components/CompletePhiGate.tsx` after the machine block:
+  preview `phi{materialName, sprayedOn, phiDays, safeFrom, mode}` -> amber «PHI XƏBƏRDARLIĞI …» and the reason
+  `phiReason` ≥ 3 under the box; a 422 `details.field = phiReason` keeps the gate open (the answer does not depend on
+  the input); `mode: BLOCK` shows «PHI BLOKU …» (proposed text) with no input and stops submit; 423 `R-30` -> toast.
+  Entry `phi{reason, materialName, sprayedOn, safeFrom, resolved{reason, byName, at}}`. Journal: `PhiChip` (amber
+  «PHI», grey «PHI · həll edildi», title with the reason, click opens the detail) and status filter «PHI pozulmuş» ->
+  `phi=true`. Detail: `components/EntryPhiBlock.tsx` before the water block; Sahib only (`canResolvePhi`, Q37)
+  «Partiya həll edildi» (reason ≥ 5, «İmtina» / «Təsdiq et») and «Geri al» (no confirm, as P:15130); `PUT` / `DELETE
+  /v1/work-entries/{id}/phi-resolution` via `usePhiResolutionMutation` (journal + entry invalidated through the shared
+  `useInvalidateLine`); the block keeps the last server answer because the journal detail is a snapshot. Mock
+  `src/mocks/phi.ts`: sprays on or before the harvest (F-53), latest safe day wins; Topaz 14 days; seeds Sİ-019 (Topaz
+  spray f1k3 21.10), Sİ-026 (pending Golden harvest f1k3 26.10 -> gate), Sİ-027 (completed, stored PHI); journal
+  total 22.
 - 15f-3: re-entry / wash gate with its own flag + plan drawer banner (AN-74).
 - 15f-4: agronomy «differs from the recommendation» gate (AN-75); «tövsiyəsiz dərmanlama» waits for the agronomy
   module (Q34).

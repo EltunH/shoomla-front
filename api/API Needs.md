@@ -183,8 +183,8 @@ Proposed 2026-10-29 (repo `docs/design/FIELD_WORK_SPEC.md` 12.5); all open.
 | ID | Need | Mock |
 |---|---|---|
 | AN-71 | Complete preview gates, each nullable: `harvestDone{varietyIds}`, `harvestWindow{varietyIds}`, `lateSeason{seasonId, productName, startOn, endOn}`; later `phi`, `reEntry`, `agronomy` | season gates in 15f-1 (`src/mocks/seasonGates.ts`) |
-| AN-72 | PHI at completion: warning + `phiReason` ≥ 3 (422 `R-30`), entry `phi{…}`, filter `phi=true`, the 423 `R-30` block mode | 15f-2 |
-| AN-73 | `PUT` / `DELETE /v1/work-entries/{id}/phi-resolution` (Sahib, reason ≥ 5, audit), `phi.resolved{reason, byName, at}` | 15f-2 |
+| AN-72 | PHI at completion: warning + `phiReason` ≥ 3 (422 `R-30`), entry `phi{…}`, filter `phi=true`, the 423 `R-30` block mode | mocked in 15f-2 (`src/mocks/phi.ts`) |
+| AN-73 | `PUT` / `DELETE /v1/work-entries/{id}/phi-resolution` (Sahib, reason ≥ 5, audit), `phi.resolved{reason, byName, at}` | mocked in 15f-2 |
 | AN-74 | Re-entry: hand days, machine days, wash hours; completion gate + `reEntryReason` with its own flag; plan preview `reEntry[]` | 15f-3 |
 | AN-75 | Recommendation as data (materials, `AQ-№`, `recommendationId` on the plan line); diff + `agronomyReason`; recommendation dose in R-36 | 15f-4 |
 | AN-76 | «Yığım bitdi» gate: `harvestDoneReason` ≥ 3 (422 `details.field`), entry `harvestDone{reason, varietyIds}`; marks / windows = AN-43 | 15f-1 |
