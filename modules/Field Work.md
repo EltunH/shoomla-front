@@ -11,7 +11,7 @@ feed the maya, the season close checks and the plantings KPIs. Status row in [[M
 
 - Iteration 1 (phase 14, 14a-14d) done 2026-10-27, commits `0d92f3f` (contract + mock), `63302bd` (screens).
 - Iteration 2 (phase 15) in progress: 15a attendance `5ce6ac7`, 15b materials + dose `54cb2ad`, 15c piece pay
-  `0cda1ac` + `03f0bbb`, 15d «tam ölçü» `5a7e176` are done. **Next: 15f-4** agronomy gate (15e, 15f-1..3 done), then
+  `0cda1ac` + `03f0bbb`, 15d «tam ölçü» `5a7e176` are done. **Next: 15g** docs and final review (15e, 15f-1..4 done), then
   15g docs - see «Next sub-phases» below.
 - Backend names: work entry = `work_entries` (doc series «Sİ-», one per parcel line), plan = `work_plans` (one per
   brigade and day), crew lines = `work_plan_workers`, named monthly staff = `staffIds`, harvest = `work_entry_harvests`.
@@ -491,8 +491,14 @@ out: re-entry warnings saved as PHI (Q33). Split:
   the plan text out (typing it neither refetches nor hides warnings). Mock `reEntryOf` in `src/mocks/phi.ts` (shared
   `latestWait` with PHI); Topaz hand 7 d / machine 3 d / wash 6 h; seeds Sİ-028 (Budama f1k3 24.10, hand), Sİ-029
   (Suvarma f1k3 21.10, wash), Sİ-030 (f2 Topaz spray 25.10 -> Sİ-013 machine); journal total 24.
-- 15f-4: agronomy «differs from the recommendation» gate (AN-75); «tövsiyəsiz dərmanlama» waits for the agronomy
-  module (Q34).
+- 15f-4 (done, repo 28865ee): agronomy A3 / A7 (AN-75). Preview `agronomy{kind DIFF / NO_RECOMMENDATION,
+  recommendationNo, missing[], extra[]}` -> `components/CompleteAgronomyGate.tsx` after the dose check: «Tövsiyə
+  {AQ-№} ilə fərq: tövsiyədə var, sərfdə yoxdur — … · tövsiyədə olmayan preparat — …», `leaf` icon, reason
+  `agronomyReason` ≥ 3 inside the box. The box may show the last answer while typing; submit asks only on a current
+  answer; a 422 holds for the material lines it was given for. Entry `agronomy{…, reason}` -> detail line. Mock
+  `src/mocks/agronomy.ts`: recommendation AQ-001 (Topaz) linked to Sİ-031 (pending spray f1k2 26.10), never for an
+  observation; journal total 25. «Tövsiyəsiz dərmanlama» waits for the agronomy module (Q34); a no-material spray on a
+  linked line asks two reasons like the prototype (Q38).
 - Cut: sales PHI, alerts signal, recommendation card «fərq səbəbi», seasons-page out-of-window counter.
 
 **15g** - docs (API_NEEDS, VISUAL_DIFF, this wiki), final review. Still outside phase 15: CSV import / export (not

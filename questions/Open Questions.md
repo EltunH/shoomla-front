@@ -93,6 +93,10 @@ Back to [[index]].
 - Default applied: Sahib only, reason ≥ 5, undo without a reason but with an audit line.
 - Source: repo `MORNING_QUESTIONS.md` Q37, `docs/design/FIELD_WORK_SPEC.md` 12.8.
 
+### Q38 - Field work 15f: a no-material spray on a recommendation-linked line
+- Default applied: as the prototype, both the no-material reason and the recommendation-diff reason.
+- Source: repo `MORNING_QUESTIONS.md` Q38.
+
 ## Answered
 
 | Id | Question | Answer (date) | Pages |

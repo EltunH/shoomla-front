@@ -178,3 +178,9 @@ Back to [[index]].
 - `/code-review` high: 9 findings, 6 fixed, 3 kept. Verify: 110 tests, i18n 1011 keys, build; e2e 20; banner measured
   at 1280. Repo 1a5a34f. Next: 15f-4. Pages: [[Field Work]], [[API Needs]], [[Module Status]], [[index]].
 
+## [2026-10-29] build | Field work 15f-4 - agronomy recommendation diff
+- Complete gate when material use differs from the linked recommendation (reason inside the box), detail line; mock
+  recommendation AQ-001 -> Sİ-031; owner question Q38 (double reason on a no-material spray).
+- `/code-review` high: 8 findings, 6 fixed, 2 kept. Verify: 113 tests, i18n 1021 keys, build; e2e 20; measured at
+  1280. Repo 28865ee. Next: 15g. Pages: [[Field Work]], [[API Needs]], [[Open Questions]], [[Module Status]], [[index]].
+
