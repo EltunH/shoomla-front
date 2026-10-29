@@ -286,3 +286,13 @@ Back to [[index]].
   `scopedFarms`, dead hook removed, deep-link test), 2 kept (N+1 lock reads until AN-105; KS / ÖD in 17d / 17e).
 - Verify: 161 tests, i18n 1208 keys, build; e2e 28 passed. Repo 8564ce8. Next: 17c. Pages: [[Finance]],
   [[Module Status]], [[index]].
+
+## [2026-10-29] decision + build | Q50 answered; Finance 17c - Məsrəf read (cloud session)
+- Owner Q50 a: Ziyan in finance iteration 3 against mocks.
+- Məsrəf tab: cards, «Veriləcəklər» + full list, URL filters with the backend count, open / all groups paged. Mocks
+  AN-95 summary and AN-96 payables. Measured against the prototype at 1280: identical positions.
+- Review high: 10 findings, 8 fixed (finance reads stale on open, placeholder gap, no remount on filter change,
+  `Object.hasOwn` status guard, API_NEEDS rows, year option, debounced result chip, payables list comment), 2 kept
+  (unfiltered «Bütün məsrəflər» total = prototype; no plural keys = repo convention).
+- Verify: 167 tests, i18n 1266 keys, build (main chunk 500.56 kB warning - lazy-load `en` follow-up); e2e 28.
+  Repo 985f618. Next: 17d. Pages: [[Finance]], [[Module Status]], [[API Needs]], [[Open Questions]], [[index]].
