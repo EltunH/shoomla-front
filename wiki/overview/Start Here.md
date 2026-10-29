@@ -82,7 +82,7 @@ Sources: `C:\Users\user\Desktop\Shoomla Front\CLAUDE.md` «Commands»; `package.
 - `task_plan.md` holds the phase list with `Status:` lines; `findings.md` the decisions; `MORNING_QUESTIONS.md` the
   owner questions.
 
-Sources: `C:\Users\user\Documents\Obsidian\Shoomla Front Obsidian\CLAUDE.md` «Operations»; `index.md`;
+Sources: `wiki/CLAUDE.md` «Operations»; `index.md`;
 `C:\Users\user\Desktop\Shoomla Front\task_plan.md` Phase 15; repo `CLAUDE.md` «Planning files».
 
 ## End-of-phase routine

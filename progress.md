@@ -53,7 +53,7 @@
 
 ## RESUME HERE (next session)
 
-The frontend wiki is the full entry point (owner 2026-10-28): `C:\Users\user\Documents\Obsidian\Shoomla Front Obsidian\`
+The frontend wiki is the full entry point (owner 2026-10-28): `wiki/` in this repo (moved in 2026-10-29)
 
 - start at its «Start Here», then index «Resume here». Code issues found while writing it (backlog, not fixed): wiki
   `log.md` entry «Wiki rebuilt as the single entry point».

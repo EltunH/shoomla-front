@@ -6,7 +6,7 @@ it in Obsidian. Re-read this file at the start of every session.
 ## Layers
 
 1. Raw sources (read-only): design export `C:\Users\user\Desktop\Layihə analizi və hesabat\` (prototype, product wiki,
-   backend vault, reports) and the repo `C:\Users\user\Desktop\Shoomla Front\`.
+   backend vault, reports) and the repo this vault lives in (`wiki/` of `shoomla-front`).
 2. This wiki (Claude owns it).
 3. This schema (evolved together with the owner).
 
@@ -44,7 +44,8 @@ it in Obsidian. Re-read this file at the start of every session.
   is not finished until it is in the wiki.
 - **Resume here** (section of [[index]]): always names the next step. Update it at every ingest. A new session given
   only this vault's path starts there, then reads the repo `progress.md` «RESUME HERE» for the working rules.
-- **Git**: this vault is a git repo, remote `https://github.com/EltunH/shoomla-front-wiki` (private). Every ingest
-  ends with a commit and `git push` (never force-push).
+- **Git** (2026-10-29): this vault is the `wiki/` folder of the code repo `https://github.com/EltunH/shoomla-front`
+  (private), so cloud sessions see it too. Every ingest ends with a commit (its own, after the code commit) and
+  `git push` (never force-push). The old repo `shoomla-front-wiki` is retired.
 - **Query**: read [[index]] first, drill down, answer with links; file reusable answers back as pages.
 - **Lint** on request or every few sessions: contradictions, stale claims vs code, orphans, missing pages and links.

@@ -28,7 +28,8 @@ password `demo1234`. The session survives a reload through the (mock) httpOnly r
 - Backend vault: `...\Layihə analizi və hesabat\uploads\agri\` (`CONVENTIONS.md`, `texniki-hesabat\03-modullar\`).
 - Gap report: `...\Layihə analizi və hesabat\hesabat\Backend vault analizi - *.md`.
 - Prototype extracts already made for this repo: `docs/design/TOKENS.md`, `PATTERNS.md`, `REGISTRY_SPEC.md`.
-- Frontend wiki (Obsidian, maintained by Claude): `C:\Users\user\Documents\Obsidian\Shoomla Front Obsidian\`
+- Frontend wiki (Obsidian vault, maintained by Claude): `wiki/` in this repo (moved in 2026-10-29 with its history;
+  open `wiki/` as the vault in Obsidian). The old folder `C:\Users\user\Documents\Obsidian\Shoomla Front Obsidian\` is retired.
   (schema in its `CLAUDE.md`).
 
 ## Non-negotiables
@@ -48,6 +49,7 @@ Wiki ingest is part of every finished phase (same session, right after the commi
 Needs, `log.md`, and the «Resume here» section of the wiki `index.md`. A session started with only the wiki path
 begins at that section.
 
-Remotes (owner 2026-10-29, both private on GitHub `EltunH`): code `origin` = `https://github.com/EltunH/shoomla-front`,
-wiki `origin` = `https://github.com/EltunH/shoomla-front-wiki` (the vault is its own git repo). After every phase:
-commit and `git push` the code, then commit and push the wiki. Never force-push.
+Remote (owner 2026-10-29, private on GitHub `EltunH`): `origin` = `https://github.com/EltunH/shoomla-front`. Code and
+wiki (`wiki/`) live in one repo so a cloud session (claude.ai/code) can work with the local machine off. After every
+phase: commit the code, then the wiki ingest as its own commit, and `git push`. Never force-push. The old wiki repo
+`shoomla-front-wiki` is no longer written to.
