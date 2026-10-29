@@ -17,7 +17,7 @@ Framing:
 
 - **Backend state.** Plan, list, detail, cancel, complete (fact, harvest per variety, material use, norm, dose,
   attendees, wage), norm helper, attendance report and N2 attendance days are on `main` (PF:5, S6:195). Machinery,
-  fuel and R-52 sit on branches with review pending (S6:185, S6:192-193). Finance auto "Əmək" entry and cash-out are
+  fuel and R-52 sat on branches with review pending (S6:185, S6:192-193); both are on `main` since 2026-10-10 / 10-12 (MATERIALS_SPEC framing). Finance auto "Əmək" entry and cash-out are
   built (S6:197). Not built: CSV export, PHI/REI, `cfgNormPct`, void of a completed entry (S6:197).
 - **The prototype has moved past the backend.** After 2026-09-26 it added «Məsul şəxs», «İşə görə» (piece-rate) pay,
   multi-variety targets, fertigation, irrigation lake/hours, an agronomy-recommendation gate and a work-group filter

@@ -406,3 +406,69 @@ Ids are stable; code comments cite Q1 and Q3.
 - Default chosen: as the prototype, both reasons.
 - Alternative: the no-material reason also covers the recommendation diff.
 - Source: `docs/design/FIELD_WORK_SPEC.md` 12.2 item 4; code review 2026-10-29.
+
+### Q39 - Materials: Operator on Materiallar & Anbar: view or full? - OPEN (default proposed)
+
+- Default proposed: **view** - page readable, no «Alış», «Sayım», «Transfer», «Toplu qiymət», money hidden (backend READ_ONLY; prototype hides the same buttons)
+- Alternative: keep the matrix «full» and hide buttons one by one.
+- Source: `docs/design/MATERIALS_SPEC.md` 11.
+
+### Q40 - Materials: Batches with the same location and price: one row or many? - OPEN (default proposed)
+
+- Default proposed: **one row per batch** («MA-№ · tarix», price, qty) as the backend returns
+- Alternative: merged like the prototype, then the backend must return merged rows (AN-80).
+- Source: `docs/design/MATERIALS_SPEC.md` 11.
+
+### Q41 - Materials: «Vəziyyət: Yararsız (silinmə qeydi)» in the purchase drawer? - OPEN (default proposed)
+
+- Default proposed: **drop it** - every purchase goes to «Anbarda»; unusable stock is written as a disposal (Ziyan)
+- Alternative: keep it, backend adds AN-84.
+- Source: `docs/design/MATERIALS_SPEC.md` 11.
+
+### Q42 - Materials: «Sahədə işlək» before the backend has `IN_FIELD`? - OPEN (default proposed)
+
+- Default proposed: **card shown with «tezliklə» in iteration 1, built in iteration 3 against AN-87 mocks**
+- Alternative: hide the card until the backend builds it.
+- Source: `docs/design/MATERIALS_SPEC.md` 11.
+
+### Q43 - Materials: Show the reason field by comparing typed count with the shown system value? - OPEN (default proposed)
+
+- Default proposed: **yes** - an equality check, not arithmetic; the difference text and value come from the preview (AN-85)
+- Alternative: no, wait for the preview answer before showing the field.
+- Source: `docs/design/MATERIALS_SPEC.md` 11.
+
+### Q44 - Materials: «Nağd» purchase with an empty price? - OPEN (default proposed)
+
+- Default proposed: **not allowed** - price required unless «Köhnə qeyd» (backend 422)
+- Alternative: allow, treat as unpriced (prototype).
+- Source: `docs/design/MATERIALS_SPEC.md` 11.
+
+### Q45 - Materials: Where are purchases listed and voided? - OPEN (default proposed)
+
+- Default proposed: **in the finance Məsrəf / Sərmayə lists when the finance module is built** (prototype)
+- Alternative: add a purchase list with «Ləğv et» to this module now (not in the prototype).
+- Source: `docs/design/MATERIALS_SPEC.md` 11.
+
+### Q46 - Materials: Bulk price list: include fully spent unpriced batches? - OPEN (default proposed)
+
+- Default proposed: **yes** - they make maya incomplete; show qty 0 with «tam sərf olunub» **(inferred text)**
+- Alternative: prototype rule: only batches with stock left.
+- Source: `docs/design/MATERIALS_SPEC.md` 11.
+
+### Q47 - Materials: «Bütün bağlar» mode on this page? - OPEN (default proposed)
+
+- Default proposed: **ask for one farm** - notice «Anbar bağ-bağdır — bağ seçin» **(inferred text)**, since the backend has no multi-farm total
+- Alternative: backend adds an org-wide summary (prototype sums all farms).
+- Source: `docs/design/MATERIALS_SPEC.md` 11.
+
+### Q48 - Materials: Store category source? - OPEN (default proposed)
+
+- Default proposed: **map from the catalogue: sapling → Ting, preparation → Gübrə-dərman, else İnventar** until AN-79
+- Alternative: wait for a backend `category` field and show no category cards meanwhile.
+- Source: `docs/design/MATERIALS_SPEC.md` 11.
+
+### Q49 - Materials: Tara (N1) timing? - OPEN (default proposed)
+
+- Default proposed: **iteration 3 against mocks, segment «Tara» shown «tezliklə» until then**
+- Alternative: backend designs tara first, then the frontend builds it.
+- Source: `docs/design/MATERIALS_SPEC.md` 11.

@@ -217,6 +217,18 @@ sub-phase, each with green `npm run verify`, `/code-review` high on multi-file c
 - 15g (done 2026-10-29): docs (spec 8.2 status, two stale VISUAL_DIFF rows; API_NEEDS AN-49..AN-77 complete), final
   cross-cut review of the phase range (`reviewer-high`): 6 findings, 5 fixed, 1 kept. Repo 5518e51.
 
+## Phase 16 - Materials & Stock module (Materiallar & Anbar)
+
+Status: in_progress (owner 2026-10-29: «davam edək» on the recommendation Materials first, MVP-1, feeds Finance)
+
+Owner rule: prototype features, backend figures (missing backend parts mocked, listed as API needs). One commit per
+sub-phase with green `npm run verify`, `/code-review` high on multi-file changes, prototype check at 1280 / 390, wiki
+ingest after each.
+
+- 16a: spec `docs/design/MATERIALS_SPEC.md` (read-only analysis: prototype, backend 3.07 + PLAN-materials, product
+  wiki, gap report), API needs from AN-78, owner questions from Q39, iteration split. Verify: every claim cited.
+- 16b+: per the spec's iteration split.
+
 ## Phase W - Frontend wiki as the single entry point (owner 2026-10-28)
 
 Status: complete (50 pages, ~6900 lines; link check clean; backlog of code issues in wiki log 2026-10-28)
