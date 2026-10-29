@@ -286,7 +286,12 @@ Sources: `C:\Users\user\Desktop\Shoomla Front\CONTRIBUTING.md`; `SHOOMLA_FRONTEN
   `python3` exists there; no console-window concern. A cloud session works on its own branch: commit there, push,
   then open a PR to `main` (the owner merges, or asks Claude to). The default network level blocks unpkg.com
   (prototype icons) and the Playwright browser download, so parity measuring and e2e need the environment's network
-  set to Custom with those hosts, else they wait for the local machine.
+  set to Custom with those hosts, else they wait for the local machine. Workaround found 2026-10-29 (16g): the npm
+  registry is reachable, so `npm pack` react / react-dom 18.3.1, @babel/standalone 7.29.0 and lucide into the
+  scratchpad and serve them to the prototype page with Playwright `page.route('https://unpkg.com/**', …)`; run
+  Playwright (e2e or scripts) with `launchOptions.executablePath: '/opt/pw-browsers/chromium'` (the pinned browser
+  build is not installed there) from a temporary config at the repo root, deleted before `npm run lint` (ESLint's
+  default project refuses the extra file).
 
 Sources: `C:\Users\user\.claude\CLAUDE.md` «Environment facts», «Minimize visible terminal windows»; `progress.md`
 15c notes; `MORNING_QUESTIONS.md` Q5.

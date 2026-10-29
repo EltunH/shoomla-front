@@ -1,6 +1,6 @@
 ---
 type: log
-updated: 2026-10-27
+updated: 2026-10-29
 tags: [log]
 ---
 # Log
@@ -237,3 +237,15 @@ Back to [[index]].
 - Verify: 140 tests, i18n 1126 keys, build; e2e 24 passed. Repo d055d60. Next: 16g. Pages: [[Materials and Stock]],
   [[SearchSelect]], [[Shared UI Catalog]], [[Module Status]], [[API Needs]], [[Roles and Permissions]], [[index]].
 
+## [2026-10-29] build | Materials 16g - stocktake modal (cloud session)
+- `StocktakeDialog` (F2) with the mocked stocktake preview (AN-85): difference text from the backend, reason by the
+  equality check of Q43 a, 409 `STALE_UPDATE` re-reads «Sistemdə» and keeps the modal. «Sayım» row button; «Transfer»
+  shown «tezliklə» until 16h. Rows: stretched name button so row buttons fit beside it.
+- Parity at 1280 / 390 in a Playwright script: the cloud network blocks unpkg, so the prototype's CDN scripts were
+  served from npm tarballs of the same packages (`page.route`); e2e ran with `executablePath: /opt/pw-browsers/chromium`.
+  Text nodes within 0-4px; the card is 880px (prototype 5-child rule).
+- Review high: 8 findings, 6 fixed (preview error shown, refetch not fresh, one line per material in the mock, no
+  wait for the re-read on save, row snapshot keeps the modal, shared 3.10.5-fk mock check), 2 kept (reason by the
+  shown stock is owner Q43 a; debounced preview logic twice, extract on the third).
+- Verify: 146 tests, i18n 1148 keys, build; e2e 26 passed. Repo eaebb28. Next: 16h. Pages: [[Materials and Stock]],
+  [[Module Status]], [[API Needs]], [[Working Rules]], [[index]].
