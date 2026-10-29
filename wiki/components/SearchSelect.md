@@ -1,0 +1,48 @@
+---
+type: component
+updated: 2026-10-29
+tags: [component, form, picker]
+---
+# SearchSelect
+
+Port of the prototype search picker `mkSel` (P:7658-7672, markup e.g. P:5065-5075). Files:
+`src/shared/ui/SearchSelect.tsx`, `src/shared/ui/FormSearchSelect.tsx`. Part of [[Shared UI Catalog]]; sits next to
+[[Form Controls]] and inside [[Field]].
+
+## Owner rule (2026-10-29)
+
+Wherever the prototype renders `{{ sel*.disp }}` / `{{ x.sel.disp }}`, the app uses this picker - never a native
+`<select>` instead ("özbaşına heç nə dəyişmə"). Where the prototype has a native `<select>` (Bağ, Texnika, Aqreqat,
+Sürücü, Məsul şəxs, section scope), the app keeps `Select`. See [[Working Rules]] and [[Visual Parity]].
+
+## Behaviour (as the prototype)
+
+- The input shows the chosen label; focus opens the list with an empty query, typing filters.
+- Search fold: İ / I / ı and ə / e match each other (P:7660); label or value matches; at most 50 rows.
+- «×» clears (22px, `#f1f5f9`, radius 7); empty list text per screen (mostly «Tapılmadı.»).
+- Sticky add row at the bottom (`#f0fdf4`, `#15803d`, 12.5px/700): `add.onQuick` turns a typed name of 2+ characters
+  into «+ «ad» — yeni … kimi əlavə et»; otherwise the full-form row. An exact match hides the row. A row without a
+  handler is disabled with «tezliklə» (Q17) - used for the material, worker, category and task full forms whose
+  modules are not built.
+- Dropdown: `top: calc(100% + 6px)`, max height 200, radius 10, `shadow-dropdown`, rows 9px 12px 13px, chosen row
+  `#f0fdf4` bold `#15803d`. No row is marked until the arrow keys move (the prototype marks none).
+- Re-picking the chosen option does nothing (like a native select), so dependent fields are not reset.
+- `disabled`: read-only, no list, no «×» (planting Kvartal on edit, PP:47).
+
+## Accessibility
+
+`role="combobox"` input with `aria-expanded`, `aria-controls`, `aria-activedescendant`; options in a `listbox`; the
+add row is a button beside the listbox. Arrow keys, Enter, Escape.
+
+## FormSearchSelect
+
+`<FormSearchSelect control={form.control} name="..." onPicked={...} />` binds the picker to react-hook-form through
+`useController`: the field holds the value, validates like a registered input (re-validates on change after submit)
+and gets the input ref, so a failed submit focuses the picker. `onPicked` runs side effects of a new pick (reset
+variety, rows, section). Prefer it over hand-written `setValue` wiring.
+
+## Where used
+
+[[Materials and Stock]] purchase drawer (material, persons, supplier with quick add + registry full form),
+[[Plantings and Seasons]] drawer (Kvartal, Məhsul, Sort), [[Orchards and Land]] wizard (Meyvə), [[Field Work]] plan
+drawer (category, parcel, task) and complete modal (sort, material, persons).

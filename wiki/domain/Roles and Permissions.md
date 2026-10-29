@@ -1,6 +1,6 @@
 ---
 type: domain
-updated: 2026-10-28
+updated: 2026-10-29
 tags: [domain, roles, rbac, permissions]
 ---
 # Roles and Permissions
@@ -61,7 +61,7 @@ Frontend levels: **F** = full (write buttons shown), **V** = view only (write bu
 | Bağlar & Torpaq `/orchards` | F | F | V | V | – | V |
 | Əkmələr & Mövsümlər `/plantings` | F | F | – (Q19) | – | – | V |
 | Sahə işləri `/field-work` | F | F | – (Q21) | – (Q21) | F | V |
-| Materiallar & Anbar `/materials` | F | F | V | – | F | V |
+| Materiallar & Anbar `/materials` | F | F | V | – | V (Q39) | V |
 | Maliyyə `/finance` | F | F | F | – | – | V |
 | Aqronomluq `/agronomy` | F | F | – | F | – | V |
 | Suvarma & Göllər `/irrigation` | F | F | – | V | F | V |
@@ -75,8 +75,10 @@ How the rows were chosen:
 - **Menecer**: no built-in role in the prototype; mirrors the Sahib (owner answer Q3, 2026-10-27). Per-feature write
   rules still follow backend RBAC (section 5).
 - **Baxış**: prototype default (view everywhere).
-- **Single deviation from the prototype**: Aqronom on Sahə işləri is hidden (prototype: view, QS-022) because the
+- **Deviation from the prototype**: Aqronom on Sahə işləri is hidden (prototype: view, QS-022) because the
   backend gives the Aqronom no field-work read (D26 item 6, a page would only show 403). Default of open question **Q21**.
+- Operator on Materiallar & Anbar is view (prototype: full, but no create, Sayım or Transfer, P:16579, P:10146): the
+  backend gives READ_ONLY; owner answer **Q39 a** (2026-10-29, applied in 16e).
 - Mühasib on Əkmələr and Sahə işləri: hidden like the prototype although the backend allows read + export (Q19
   answered «keep hidden»; Q21 open).
 - In the prototype Mühasib is not a built-in role (its defaults apply only to a custom role named «Mühasib»); the

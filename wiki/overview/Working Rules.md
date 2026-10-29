@@ -1,6 +1,6 @@
 ---
 type: overview
-updated: 2026-10-28
+updated: 2026-10-29
 tags: [overview, rules, workflow, owner]
 ---
 # Working Rules
@@ -127,6 +127,11 @@ memory `prototype-features-backend-math.md`; `CONTRIBUTING.md` «Before you writ
   elements (div / span with `onClick`) need `role="button"` or `cursor-pointer`. This overrides parity for selects.
   Why: the owner noticed buttons and selects showed the default arrow (Tailwind v4 preflight dropped the pointer).
 - Each module uses the container its prototype screen uses (modal or drawer) - Q4.
+- **Behaviour too, not only looks** (owner 2026-10-29, angry: «bunu sənə kim dedi? özbaşına heç nə dəyişmə»): never
+  swap a prototype control for a simpler one (a native select for its search picker [[SearchSelect]]), never drop its
+  add rows, its grey-until-complete save or shown values like «0 ₼», and never justify a swap with a repo precedent
+  that was itself a deviation. Only an owner answer or the backend-math rule changes a prototype behaviour; anything
+  else is built as the prototype does, or asked first.
 - **Confirm every cancel / delete / undo / deactivate / restore** (owner 2026-10-29: «ümumiyyətlə ləğv, silmək, geri
   al falan təsdiqlə olmalıdır»): an action that changes saved data that way opens the shared [[ConfirmDialog]] first
   (`tone="primary"` with its own icon for restore-type actions), even where the prototype does it in one click (PHI
@@ -135,7 +140,7 @@ memory `prototype-features-backend-math.md`; `CONTRIBUTING.md` «Before you writ
   request sent) and confirm. Applied 2026-10-29 to PHI «Geri al», archive «Geri qaytar», party deactivation; cancel,
   delete, archive and season close / reopen already had a modal.
 
-Sources: memory `prototype-visual-parity.md`, `pointer-cursor.md`, `confirm-destructive-actions.md`; `progress.md` «RESUME HERE»; [[Visual Parity]].
+Sources: memory `prototype-visual-parity.md` (incl. 2026-10-29 control rule), `pointer-cursor.md`, `confirm-destructive-actions.md`; `progress.md` «RESUME HERE»; [[Visual Parity]].
 
 ### Measuring method (how to compare)
 

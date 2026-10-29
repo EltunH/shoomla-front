@@ -207,7 +207,7 @@ Source: repo `docs/API_NEEDS.md` rows AN-71..AN-77.
 | AN-85 | Stocktake preview: per line `differenceMilli`, direction, shortage FIFO value; 409 `STALE_UPDATE` `details` with the live `systemMilli` | C9, F2 |
 | AN-86 | Transfer R-34 `POST/GET /v1/stock-transfers` (`TR-`) + preview (FIFO split per batch with `docNo`, price, value; unpriced qty; debt amount); persons per farm | C10, D-14 |
 | AN-87 | Field state read: derived tree rows per planting (name, variety, live count, parcel / section label), structure materials, orphan flag; return-to-stock and loss-from-field writes | C14, D-5, F5 |
-| AN-88 | Unpriced batch `lockedBy{docNo, date}` when spent in a locked period; 423 `R-52` `details.batchIds` | C11, D-13 |
+| AN-88 | Unpriced batch `lockedBy{docNo, date}` when spent in a locked period; 423 `R-52` `details.batchIds`; mocked since 16f (no lock ledger in the mock) | C11, D-13 |
 | AN-89 | Stock CSV export `GET /v1/exports?type=anbar` (money columns dropped for roles without finance read, R-63) | D-29 |
 | AN-90 | Tara (N1, R-54): types per farm, `TA-` receipts (8 kinds), balances per place × type, FIFO ageing, `cfgTaraDays`, transfer, count | C15, D-28 |
 | AN-91 | Person options for purchase / transfer forms: active employees of the farm with a cash-out permission flag (R-53) for the payer | D-21 |

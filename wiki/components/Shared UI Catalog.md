@@ -1,6 +1,6 @@
 ---
 type: component
-updated: 2026-10-28
+updated: 2026-10-29
 tags: [component, catalog, shared]
 ---
 # Shared UI Catalog
@@ -32,6 +32,7 @@ Back to [[index]].
 | `PageHeader` | page title, subtitle, actions row (primary last) | [[PageHeader]] |
 | `SearchInput` | list search with «clear» button | [[SearchInput]] |
 | `Select` | native select with shared control classes | [[Form Controls]] |
+| `SearchSelect`, `FormSearchSelect` | prototype search picker `mkSel` (search fold, «×», add row); form-bound variant | [[SearchSelect]] |
 | `ListSkeleton`, `Skeleton` | loading rows (announced) / one pulsing block | [[Data States]] |
 | `Switch` | 40x22 Radix switch with `aria-label` | [[Switch]] |
 | `Table`, `TableHead`, `Td`, `Th`, `Tr` | compound table parts; `Tr isDimmed`, `Td isNumeric` | [[Table and CardList]] |

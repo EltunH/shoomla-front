@@ -46,10 +46,26 @@ Finance (maya from FIFO values). Status row in [[Module Status]].
   waits for a fresh answer and an overdraft answer disables it. Errors: 422 R-26 / R-28 / 3.0.9-3 / 3.10.5-fk on the
   blamed field, 409 OVERDRAFT callout (hidden once the form changes), others toast; the drawer cannot close while
   saving. Toast «Alış yazıldı — MA-№». Employees come from field work (`useEmployeesQuery`, `MILLI`, `toScaled`,
-  `isDecimal` re-exported there). Deviations: native selects instead of the prototype's search pickers (PlanDrawer
-  precedent), no inline «+ Yeni material / təchizatçı» (catalogue tab not built), «Xərc» «—» instead of «0 ₼»
-  without a backend figure, no required star on Material / price (prototype has none; still validated). Compared
+  `isDecimal` re-exported there). Pickers (owner correction 2026-10-29, repo a0dd580): material, persons and supplier are
+  the prototype's search picker `mkSel` (shared `SearchSelect`: search fold İ/I/ı + ə/e, «×» clear, empty text,
+  sticky add row). Supplier quick add («+ «ad» — yeni təchizatçı kimi əlavə et») and full form (registry
+  `PartyFormDialog`, `onSaved` picks it) work; material and worker full forms show «tezliklə» (their modules are not
+  built). Save grey until the form is complete (`matOk`), «Xərc» «0 ₼» without an amount (P:5119), due date only on a
+  priced credit purchase, supplier note red on every priced credit purchase, no star on Material / price (as the
+  prototype). Only difference left: «—» in «Xərc» while a new preview answer is pending (backend-math rule). Compared
   with the prototype at 1280 / 390.
+
+- **16e done (repo d055d60)**: Operator on this module is view (matrix V, Q39 a); e2e `e2e/materials.spec.ts`
+  (Sahib buys 10 L Topaz, 7,50 -> 17,50 L; Operator sees no «Alış»); VISUAL_DIFF «Materials 16d».
+- **Pickers (repo d055d60)**: the drawer's pickers are [[SearchSelect]] bound through `FormSearchSelect`.
+- **16f done (repo d055d60)**: «Toplu qiymət ver» on the unpriced banner (writers, one farm) opens
+  `components/BulkPriceDialog.tsx` (F3, Modal variant `list`, 520px): rows from `GET /v1/materials/batches?unpriced=
+  true` incl. spent batches («0 kq — tam sərf olunub», Q46 a), meta «{bağ} anbarı · {miqdar}» with the raw quantity
+  like the prototype, lock text from `lockedBy` (AN-88) and the save refused with the prototype toast when a typed
+  batch is locked; prices typed with a comma (text input, not number). `POST /v1/price-overrides` (body
+  `[{batchId, unitPrice}]`, answer `{count}`, both inferred) is mocked: one override per batch, unpriced only, 423
+  R-52 for a locked batch. Save grey until one price is typed; toast «{N} qeydə qiymət verildi»; the farm and
+  all-farms reads refresh. Gap: a farm whose only unpriced batches are spent gets no banner until AN-78 counts them.
 
 ## Backend state (spec framing)
 
@@ -65,7 +81,7 @@ stocktakes, sapling take. R-52 lock and W5 machinery / fuel are on `main` too. N
 | 16b | Skeleton `features/materials`, mocks, header «Alış», segment («Tara» «tezliklə»), one farm required (Q47) |
 | 16c | Category cards, value strip, state cards, unpriced banner, search, Anbarda / Yararsız groups |
 | 16d | Purchase drawer incl. «Köhnə qeyd», persons, credit due date; «Xərc», kassa line, overdraft from a mocked preview (AN-81) |
-| 16e | Roles (Q39: Operator view only), docs, wiki |
+| 16e | Roles (Q39: Operator view only), docs, wiki - done |
 | 16f-16i | Iteration 2: bulk price + lock flag, stocktake with preview, transfer (mocked), beh + payer list |
 
 Iteration 3: «Sahədə işlək» rows and orphan modals (AN-87), Tara (AN-90), stock export (AN-89).
@@ -77,6 +93,6 @@ Purchase / stock / disposal response field names (no `openapi.json`); R-53 cash 
 
 ## Next
 
-16e: roles (Q39 default: Operator view), docs, e2e (Sahib buys 10 L Topaz and sees it in Anbarda; Operator sees no
-«Alış»), wiki. Then iteration 2 (16f bulk price first). Source: repo `task_plan.md` phase 16,
-`docs/design/MATERIALS_SPEC.md` 8.
+16g: stocktake modal F2 («{material} — sayım») with the stocktake preview (AN-85, mocked), the «Sayım» row button on
+Anbarda rows and «Transfer» shown «tezliklə» until 16h. Source: repo `task_plan.md` phase 16,
+`docs/design/MATERIALS_SPEC.md` 3.2 and 8.2.

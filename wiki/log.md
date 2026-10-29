@@ -224,3 +224,16 @@ Back to [[index]].
   1092 keys, build. Repo 0766935. Next: 16e. Pages: [[Materials and Stock]], [[Module Status]], [[API Needs]],
   [[index]].
 
+## [2026-10-29] build | Prototype search pickers, Materials 16e and 16f
+- Owner correction: native selects in place of the prototype's search picker were my own deviation ("özbaşına heç nə
+  dəyişmə"). Shared [[SearchSelect]] + `FormSearchSelect` now everywhere the prototype has `mkSel`: purchase drawer
+  (repo a0dd580), planting drawer, land wizard Meyvə, plan drawer, complete modal (subagent, reviewed). Rule saved in
+  [[SearchSelect]] and [[Working Rules]].
+- 16e: Operator materials view (Q39 a), e2e materials. 16f: bulk price modal + mock (AN-88).
+- Review high: 10 findings, 8 fixed (re-pick reset, focus on error via useController, comma prices, loading / error
+  state, duplicate batch ids, shared refresh helper, i18n / helper duplication via FormSearchSelect), 2 kept.
+- Incident: a subagent's temporary worktree removal deleted part of node_modules; `npm install` restored it, package
+  files unchanged.
+- Verify: 140 tests, i18n 1126 keys, build; e2e 24 passed. Repo d055d60. Next: 16g. Pages: [[Materials and Stock]],
+  [[SearchSelect]], [[Shared UI Catalog]], [[Module Status]], [[API Needs]], [[Roles and Permissions]], [[index]].
+
