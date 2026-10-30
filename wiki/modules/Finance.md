@@ -86,6 +86,23 @@ purchases, stocktake shortages and the [[Field Work]] wages already write financ
   needs both farms in scope; spent cash names the receiving kassa). [[Field]] got `labelNote`. Lint fix: the ESLint
   default project limit was raised for the eight e2e specs (75248a9 went in without a verify run).
 
+- **17g done (repo 512c0ad)**: Məsrəf tab `ExpenseView` (P:1706-1832): «Ümumi məsrəf» card with the year select
+  (AN-94 `GET /v1/finance/summary?kind=EXPENSE&year`), «Aylıq maaşlar» banner (W4a `/finance/salaries` counts; buttons
+  «tezliklə» until 17m), «Veriləcəklər» strip (top 5 debts from `/balances?side=PAYABLE&limit=5`, `openCount`,
+  overdue chip, «+N tərəf · X — hamısına bax» from `rest`) and the «tam siyahı» modal with name search. Filter bar on
+  the shared `Input` / `Select` (text, status, category id list, dates; `matchedTotal` → «N nəticə»). Rows in two cards
+  like the prototype since 13.07 (P:9020-9034), not per category: «Ödəniləsilər — borc qalan qeydlər (N)» (owed,
+  oldest first, Σ remaining; Sahib / Mühasib only) and «Bütün məsrəflər» (newest first, Σ live amounts); 10 rows, «Daha
+  N göstər» +25. Auto rows: purchases `MA-` and completed labour `Sİ-` (fuel `YN-` with field-work fuel). A partial row
+  shows its remaining; the description adds the persons and the paid note. Row actions: «Ödə» opens [[Finance]]'s
+  payment modal with the record picked (`PaymentPayee.target`), eye / row click open `ExpenseDetailDialog` F6 (880 grows;
+  status, paid split targeted / FIFO, remaining, payments, crew of a labour row; «TARİXİ DÜZƏLT» disabled AN-108), ×
+  opens `VoidExpenseDialog` F7: events through `/finance/events/{id}/cancel` (Sahib, Mühasib), purchases through
+  `/purchases/{sourceId}/void` (Sahib, Menecer); a paid-on debt is blocked from the row state, the backend's 423
+  `3.9.5-named` / R-13 show the same red blocks. Field-work rows have no ×. Phone tables size columns by content
+  (`max-md:table-auto`, the prototype's `main table` rule). Mock: `expenseRows` from the FIFO allocation; the purchase
+  void also drops its batch. Still open: PAID labour wages do not move the mock kassa.
+
 ## Scope
 
 Göndərmələr and Saxlama lotları are **in scope**: owner 2026-10-11, «Saxlama lotları və tara uçotu
@@ -122,7 +139,7 @@ write except the lock; Baxış view; Aqronom and Operator do not see the module.
 | 17d | Balance sections: «Bu gün», Alacaq / Verəcək kənar, aging chips, party and nisyə modals |
 | 17e | Payment modal (party / wage / employee), ÖD void; Menecer only wage rows |
 | 17f | Kassa drawer (4 ops + «Açılış qalığı», Q52), KS void (Q53) |
-| 17g | Məsrəf read: totals, salary banner, Veriləcəklər, category groups, detail, void |
+| 17g | Məsrəf read: totals, salary banner, Veriləcəklər, Ödəniləsilər + all rows, detail, void (done) |
 | 17h | Məsrəf drawer: target lines, machine, persons, köhnə qeyd, late-season reason, preview |
 | 17i | Sərmayə tab and drawer, «İlkin sərmayə» |
 | 17j | Gəlir read: summary strip (Q50), Yerli / İxrac cards, product balance, other income, sales list |
@@ -146,6 +163,7 @@ the prototype for UI, the backend for data and rules; a real conflict goes to [[
 
 ## Next
 
-17g: Məsrəf read V2 (P:1706-1832, spec 2.2): total card (AN-94), salary banner, «Veriləcəklər» strip and modal,
-filters, category groups with auto rows (purchases `MA-`, field-work «Əmək» `Sİ-`, fuel `YN-`), row actions, record
-detail F6 (AN-95), void F7 for events / purchases / payments. Then 17h Məsrəf drawer.
+17h: Məsrəf drawer F2 (P:5834-5944, spec 3.2): target lines (parcel / sort / rows), machine, persons per payment state
+(R-26), «Köhnə qeyd», late-season reason (`lateReason`, R-07f), preview AN-96 (Σ lines, overdraft), «Sahibkar
+qoyuluşu yaz» → kassa drawer prefill; header primary «Yeni məsrəf» live; e2e Sahib writes a split expense. Then 17i
+Sərmayə.

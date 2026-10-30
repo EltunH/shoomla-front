@@ -1,6 +1,6 @@
 ---
 type: log
-updated: 2026-10-29
+updated: 2026-10-30
 tags: [log]
 ---
 # Log
@@ -307,3 +307,14 @@ Back to [[index]].
   backend-missing fields, opening option reset, persons reset on farm change, transfer scope block, AN-119, mock
   helper reuse, shared debounced preview hook). Verify: 167 tests, i18n 1406 keys, build; e2e 28. Repo afacb6b.
   Next: 17g. Pages: [[Finance]], [[Field]], [[Module Status]], [[API Needs]], [[index]].
+
+## [2026-10-30] build | Finance 17g - Məsrəf read, record detail, void
+- Məsrəf tab: year total, salary banner, Veriləcəklər strip + full list, filters to the backend, «Ödəniləsilər» and
+  «Bütün məsrəflər» cards (prototype since 13.07, not per category) with MA- / Sİ- auto rows, row «Ödə» with the record
+  picked, record detail F6, void F7 for events and purchases. Parity 1280 / 390 equal for the cards, filters, table
+  headers, detail and void modal.
+- Review high: 10 findings, 9 fixed (purchase void drops its batch, Menecer one list, loaded list kept on a failed
+  group, strip / modal error and loading states, stale year total dimmed, purchase row without source, `matchedTotal`
+  from the backend, search on the shown remaining, shared Input / Select); the raw ISO month stays (prototype).
+  Verify: 174 tests, i18n 1510 keys, build; e2e 28. Repo 512c0ad. Next: 17h. Pages: [[Finance]], [[Module Status]],
+  [[API Needs]], [[index]].

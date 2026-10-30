@@ -10,8 +10,8 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
-Next session: read [[Start Here]] first (reading order, rules), then continue from this section. Phase 17 Finance (owner 2026-10-30: Finance before Materials 16h / 16i; continuous mode until «dayan»): 17a-17f done
-(repo afacb6b, branch `feat/finance`, PR #8). Next step: **17g** Məsrəf read (see [[Finance]] «Next»). Materials 16a-16g
+Next session: read [[Start Here]] first (reading order, rules), then continue from this section. Phase 17 Finance (owner 2026-10-30: Finance before Materials 16h / 16i; continuous mode until «dayan»): 17a-17g done
+(repo 512c0ad, branch `feat/finance`, PR #8). Next step: **17h** Məsrəf drawer (see [[Finance]] «Next»). Materials 16a-16g
 done (PR #7); 16h / 16i wait. Owner rule 2026-10-29: prototype pickers are [[SearchSelect]], never native selects. Details: [[Finance]] «Next»; latest entry in [[log]];
 repo `progress.md` «RESUME HERE» holds the same pointer plus working rules. Open: Q20, Q21, Q23, Q25-Q38, Q50-Q53 (defaults applied); AN-49..AN-119.
 

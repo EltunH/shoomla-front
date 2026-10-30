@@ -239,6 +239,10 @@ Source: repo `docs/API_NEEDS.md` rows AN-71..AN-77.
 | AN-118 | Payments: cashbook `paymentId`, `/payments/wages` body and answer, preview `open` / `targetsRemaining` / `overpay` / `overdraft` / `minDate`, no collect endpoint for an overpaid crew | 3.5, 3.6 (17e) |
 | AN-119 | Cash operations: cashbook `cashOperationId`, `counterparty` text, `/cash-operations/preview`, spent-cash void `details.farmId`, payer of the kassa's farm | 3.4, Q51-Q53 (17f) |
 
+17g mocks against existing rows: AN-93 Məsrəf list (`group`, `q`, `state`, comma `categoryId`, `state` / `remaining` /
+`partyOwed` / `source` / `sourceId`, `groupTotal`, `matchedTotal`), AN-94 year total, AN-95 record detail for every
+row, AN-104 `openCount` + `limit` / `rest`; AN-108 date fix stays disabled.
+
 Source: repo `docs/API_NEEDS.md` rows AN-78..AN-92, `docs/design/MATERIALS_SPEC.md` 9.
 
 ## Summary: what the app does today
