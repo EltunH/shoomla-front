@@ -145,8 +145,11 @@ function cashbook() {
         farmId: item.farmId,
         businessDate: item.businessDate,
         kind: isIncome ? 'SALE' : 'EVENT',
+        // P:9189-9190: a sale names its product (else the party); an expense its category and party.
         description: withDoc(
-          `${item.kind === 'CAPEX' ? 'Sərmayə' : isIncome ? 'Satış' : 'Məsrəf'} — ${category}${party ? ` · ${party}` : ''}`,
+          isIncome
+            ? `Satış — ${item.product ?? party ?? 'gəlir'}`
+            : `${item.kind === 'CAPEX' ? 'Sərmayə' : 'Məsrəf'} — ${category}${party ? ` · ${party}` : ''}`,
           item.docNo,
         ),
         docNo: item.docNo,

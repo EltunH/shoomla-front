@@ -207,10 +207,10 @@ test('cashbook: newest first, search and kind go to the backend, detail opens on
   try {
     const { user } = await openCash();
     await screen.findByText('Sərmayə — Quyu / su infrastrukturu · SR-001');
-    // Row 0 is the header row: the newest movement comes first.
-    expect(screen.getAllByRole('row')[1]).toHaveTextContent(
-      'Sərmayə — Quyu / su infrastrukturu · SR-001',
-    );
+    // Row 0 is the header row: the newest movement (the cash sale of 20.09) comes first, then 15.09.
+    const rows = screen.getAllByRole('row');
+    expect(rows[1]).toHaveTextContent('Satış — Alma — Golden · GS-001');
+    expect(rows[2]).toHaveTextContent('Sərmayə — Quyu / su infrastrukturu · SR-001');
     // A transfer shows on the sending farm's book as money out.
     expect(screen.getByText('Köçürmə → Şamaxı Bağı · KS-004')).toBeVisible();
     expect(screen.getByText(`−${money(100_000)}`)).toBeVisible();
