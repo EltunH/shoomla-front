@@ -93,7 +93,7 @@ purchases, stocktake shortages and the [[Field Work]] wages already write financ
   amber + required reason sent as `lateReason`. Header «Yeni məsrəf» live. `ComingSoon` is `relative` (its sr-only
   hint widened finance pages to 432px on phones). Parity with screenshots 1280 / 390 equal. Review high: 10 findings,
   9 fixed. Verify 179 tests, i18n 1575; e2e finance 4. Next: 17i Sərmayə.
-- **17m done (repo 50a9562)**: F10 `SalaryDialog` (P:3962-4018) from «Maaş hesabla": month in the header
+- **17m done (repo 50a9562)**: F10 `SalaryDialog` (P:3962-4018) from «Maaş hesabla»: month in the header
   (`Modal.headerAction`), early-month reason, per employee checkbox, amount with a reason when it differs from the card,
   «Ödənildi / Veriləcək», part payment, advance note, previous months' debt and «Ödə — qalıq» through F5, persons,
   over-kassa box, footer totals from `/finance/salaries/preview` (AN-126). 409 `DUPLICATE` marks the row. Disabled in
