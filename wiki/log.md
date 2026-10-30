@@ -318,3 +318,8 @@ Back to [[index]].
   from the backend, search on the shown remaining, shared Input / Select); the raw ISO month stays (prototype).
   Verify: 174 tests, i18n 1510 keys, build; e2e 28. Repo 512c0ad. Next: 17h. Pages: [[Finance]], [[Module Status]],
   [[API Needs]], [[index]].
+
+## 2026-10-30 Finance 17h
+- Məsrəf drawer F2 (kvartal split, persons, machine, overdraft top-up, late-season reason); preview AN-96 and create
+  mocked; ComingSoon phone width fix. Review high: 10 findings, 9 fixed. Verify: 179 tests, i18n 1575 keys, build;
+  e2e finance 4. Repo 92bfafd. Next: 17i. Pages: [[Finance]], [[index]].

@@ -86,6 +86,13 @@ purchases, stocktake shortages and the [[Field Work]] wages already write financ
   needs both farms in scope; spent cash names the receiving kassa). [[Field]] got `labelNote`. Lint fix: the ESLint
   default project limit was raised for the eight e2e specs (75248a9 went in without a verify run).
 
+- **17h done (repo 92bfafd)**: `ExpenseDrawer` F2 (P:5834-5944): farm / date (past-date chip), registry category,
+  supplier or landowner party (quick / full add), «Ümumi bağ xərci / Kvartal üzrə bölgü» lines (kvartal, ₼, sort,
+  cərgə), CƏMİ and row errors from the preview (AN-96 `POST /finance/events/preview`), Ödənildi / Veriləcək / Köhnə
+  qeyd with R-26 persons, machine, overdraft box with «Sahibkar qoyuluşu yaz» -> prefilled kassa drawer, late-season
+  amber + required reason sent as `lateReason`. Header «Yeni məsrəf» live. `ComingSoon` is `relative` (its sr-only
+  hint widened finance pages to 432px on phones). Parity with screenshots 1280 / 390 equal. Review high: 10 findings,
+  9 fixed. Verify 179 tests, i18n 1575; e2e finance 4. Next: 17i Sərmayə.
 - **17g done (repo 512c0ad)**: Məsrəf tab `ExpenseView` (P:1706-1832): «Ümumi məsrəf» card with the year select
   (AN-94 `GET /v1/finance/summary?kind=EXPENSE&year`), «Aylıq maaşlar» banner (W4a `/finance/salaries` counts; buttons
   «tezliklə» until 17m), «Veriləcəklər» strip (top 5 debts from `/balances?side=PAYABLE&limit=5`, `openCount`,
@@ -140,6 +147,7 @@ write except the lock; Baxış view; Aqronom and Operator do not see the module.
 | 17e | Payment modal (party / wage / employee), ÖD void; Menecer only wage rows |
 | 17f | Kassa drawer (4 ops + «Açılış qalığı», Q52), KS void (Q53) |
 | 17g | Məsrəf read: totals, salary banner, Veriləcəklər, Ödəniləsilər + all rows, detail, void (done) |
+| 17h | Məsrəf drawer F2: whole farm or kvartal lines, payment states, persons, machine, overdraft top-up, late-season reason (done) |
 | 17h | Məsrəf drawer: target lines, machine, persons, köhnə qeyd, late-season reason, preview |
 | 17i | Sərmayə tab and drawer, «İlkin sərmayə» |
 | 17j | Gəlir read: summary strip (Q50), Yerli / İxrac cards, product balance, other income, sales list |
