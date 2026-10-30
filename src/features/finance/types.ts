@@ -9,6 +9,10 @@ import type {
   cashbookKindSchema,
   cashbookRowSchema,
   partyBalanceSchema,
+  paymentDirectionSchema,
+  paymentFormSchema,
+  paymentPreviewSchema,
+  paymentSchema,
 } from './schemas';
 
 export type CashAccounts = z.infer<typeof cashAccountsSchema>;
@@ -34,3 +38,41 @@ export type BalanceFilters = {
   from?: string;
   to?: string;
 };
+
+export type PaymentDirection = z.infer<typeof paymentDirectionSchema>;
+export type PaymentPreview = z.infer<typeof paymentPreviewSchema>;
+export type Payment = z.infer<typeof paymentSchema>;
+export type PaymentFormValues = z.infer<typeof paymentFormSchema>;
+
+/** Who the payment modal pays or collects from: a party row, or a worker category (wage debt, `partyType` WORKER). */
+export type PaymentPayee = {
+  partyId: string;
+  partyName: string;
+  partyType: BalancePartyType;
+  farmId: string;
+  direction: PaymentDirection;
+  /** The payee's open balance on that side, as the row read it. */
+  open: number;
+};
+
+/** `POST /v1/payments/preview` body (AN-96): a wage debt names its category instead of a party. */
+export type PaymentPreviewRequest = {
+  farmId: string;
+  partyId?: string;
+  categoryId?: string;
+  direction: PaymentDirection;
+  amount?: number;
+  targets: string[];
+};
+
+/** `POST /v1/payments` (party) or `/payments/wages` (category, `direction` implied OUT) body (AC-4, AC-7). */
+export type PaymentRequest = {
+  farmId: string;
+  amount: number;
+  businessDate: string;
+  targets: string[];
+  assignedById?: string;
+  executedById: string;
+  note?: string;
+  clientUuid: string;
+} & ({ partyId: string; direction: PaymentDirection } | { categoryId: string });

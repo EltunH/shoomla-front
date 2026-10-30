@@ -131,7 +131,11 @@ function DueCard({
               {formatMoney(row.amount)}
             </span>
             <PayButton
-              label={t(side === 'payable' ? 'finance.balances.pay' : 'finance.balances.collect')}
+              payee={{
+                ...row,
+                direction: side === 'payable' ? 'OUT' : 'IN',
+                open: row.partyTotal,
+              }}
             />
           </div>
         );

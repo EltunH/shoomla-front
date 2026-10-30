@@ -63,6 +63,7 @@ const kassaOf = (farmId: string) =>
     operations: db.cashOperations,
     events: db.financeEvents,
     purchases: db.purchases,
+    payments: db.payments,
   });
 
 /**

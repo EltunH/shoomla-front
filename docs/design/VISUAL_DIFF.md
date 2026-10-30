@@ -293,3 +293,19 @@ Compared 2026-10-30 at 1280 and 390: section card labels, the «Bu gün» cards 
 coordinates (cards top-aligned like the prototype's divs). Differences: inter-farm cards and sections «tezliklə»
 (AN-102, 17o; the prototype shows 0 ₼); «Ödə» / «Ödəniş al» «tezliklə» until 17e; the worker schedule chip does not
 cycle yet (AN-103); open sale lines in the party detail do not open the sale detail yet (17j).
+
+## Finance 17e (payment modal F5, payment void F7)
+
+Compared 2026-10-30 at 1280 and 390 (Sahib, Quba Bağı; the prototype seeded with one credit expense MS-002 1 200 ₼ of
+Box Pak MMC and one ÖD-001 receipt). Payment card 880 x 555 at 1280 (350 x 674 at 390), title, intro, breakdown row
+and «Seç», the six fields, the persons note and both buttons at the prototype's offsets (inputs 400 x 38 / 145 x 38).
+Void card 880 x 285 at 1280, 350 x 300 at 390, meta, text, textarea and buttons equal.
+
+| Difference                                                         | Why                                                                                    |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| Persons start empty; the prototype fills Sahib's own name          | the mock owner is not an employee of the farm (persons come from `/employees`, AN-116) |
+| Kassa is always the payee's farm, no farm select in «Bütün bağlar» | paying from another farm's kassa is an inter-farm debt (not built, AN-102)             |
+| One receipt with `targets[]`; the prototype writes one per record  | backend AC-4 / owner §24 Q2 a                                                          |
+| No «Ödəniş al» on a crew the farm overpaid                         | no wage collect endpoint (AN-118)                                                      |
+| Void «spent cash» block shows after the 409, not before            | the pre-check is a backend figure (AN-93); the 409 carries the live kassa              |
+| 2px wider side padding at 390                                      | shared Modal phone padding (24px) against the cards' inline 22px; same on every modal  |

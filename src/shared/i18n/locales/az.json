@@ -1598,6 +1598,73 @@
       "openSales": "AÇIQ SATIŞLAR — ÖDƏNİLMƏMİŞ",
       "openRecords": "AÇIQ QEYDLƏR — ÖDƏNİLMƏMİŞ",
       "info": "Açıq qalıq — son satışların ÖDƏNİLMƏMİŞ hissəsidir. Əvvəlki (açılış) qalıq varsa yuxarıda ayrıca göstərilir — çoxdan ödənibsə «tam ödənilib ✓». Hər açıq satışa klik → tam detal; jurnalda axtarmağa ehtiyac yoxdur."
+    },
+    "payment": {
+      "titleOut": "Ödə — {{party}}",
+      "titleIn": "Ödəniş al — {{party}}",
+      "intro": {
+        "out": "Qalıq borcunuz: {{amount}} — qismən ödəniş mümkündür; ödəniş tərəfin köhnə borcundan başlayaraq bağlanır.",
+        "inCustomer": "Qalıq borc: {{amount}} — qismən ödəniş mümkündür. Müştəri ödənişi əvvəlcə ən köhnə nisyəni bağlayır, artığı balansa gedir.",
+        "inRefund": "Tərəfin sizə borcu (avans / artıq ödəniş): {{amount}} — bu məbləği kassaya GERİ alırsınız."
+      },
+      "breakdown": {
+        "title": "Bu borc hansı qeydlərdən ibarətdir — açıq qalıqlar",
+        "picked": "Seçilib",
+        "pick": "Seç",
+        "unpick": "Çıxar",
+        "note": "«Seç» ilə bir və ya bir neçə qeydi işarələ — məbləğ qalıqların cəmi ilə dolur və ödəniş MƏHZ onlara bağlanır; seçmədən ümumi məbləğ yazsan köhnədən-yeniyə (FIFO) bölünür.",
+        "noteSelected": "Seçilib: {{count}} qeyd — məbləğ seçilmişlərin qalıq cəmi ilə doldu; ödəniş əvvəl seçilmiş qeydləri bağlayır (köhnədən-yeniyə), artıq qalsa ümumi (FIFO) gedər."
+      },
+      "itemKinds": {
+        "SALE": "Satış",
+        "EVENT": "Məsrəf",
+        "PURCHASE": "Anbar alışı",
+        "WAGE": "Əmək",
+        "ADVANCE": "Avans"
+      },
+      "overpay": {
+        "out": "Bu tərəfə qalıq borcunuz {{open}}-dir — siz {{amount}} yazırsınız. Artıq {{over}} tərəfin balansına avans kimi düşəcək (tərəf sizə borclu görünəcək). Əminsinizsə davam edin.",
+        "in": "Qalıq borc/nisyə {{open}}-dir — siz {{amount}} yazırsınız. Artıq {{over}} tərəfin balansına artıq qəbul kimi düşəcək. Əminsinizsə davam edin."
+      },
+      "amount": "Məbləğ (₼)",
+      "kassa": "Kassa",
+      "kassaHint": "— aktiv bağa bağlıdır",
+      "kassaOf": "{{farm}} · qalıq {{amount}}",
+      "assignedBy": "Ödənişi tapşıran",
+      "paidBy": "Ödəyən",
+      "receivedBy": "Qəbul edən",
+      "personPlaceholder": "işçi axtar…",
+      "noPerson": "Tapılmadı.",
+      "addPerson": "+ Yeni işçi",
+      "personsNote": "Sistemə yazan: {{name}} (profildən — iz). Ödənişi tapşıran qeydin tapşırıq verənindən fərqli ola bilər (öhdəlik təsdiqi ≠ ödəniş təsdiqi).",
+      "overdraft": "{{farm}} kassasında qalıq {{amount}} — bundan artıq ödəmək olmaz.",
+      "date": "Tarix",
+      "note": "Qeyd",
+      "notePlaceholder": "istəyə görə",
+      "dismiss": "İmtina",
+      "save": "Ödənişi qeyd et",
+      "saved": "{{docNo}} — ödəniş qeyd olundu",
+      "errors": {
+        "dateEarly": "Ödəniş tarixi borcun yaranma tarixindən ({{date}}) əvvəl ola bilməz — borc hələ yox ikən ödəniş olmur.",
+        "futureDate": "Ödəniş tarixi gələcəkdə ola bilməz.",
+        "target": "Seçilmiş qeyd artıq açıq deyil — siyahı yeniləndi, yenidən seçin.",
+        "overWage": "Menecer əmək borcundan artıq ödəyə bilməz — məbləği azaldın.",
+        "overdraftSaved": "Kassa qalığı bu arada dəyişib — ödəniş qalıqdan artıqdır."
+      }
+    },
+    "voidPayment": {
+      "title": "Maliyyə qeydini ləğv et?",
+      "meta": "{{docNo}} · Ödəniş ({{kind}}) · {{party}} · {{amount}}",
+      "received": "alındı",
+      "paid": "ödənildi",
+      "text": "Qeyd jurnalda üstüxətli qalır (kağız dəftər prinsipi); kassa və balans təsiri avtomatik geri qayıdır.",
+      "reasonLabel": "Ləğv səbəbi",
+      "reason": "Ləğv səbəbi (məcburi) — məs. səhv məbləğ yazıldı",
+      "spent": "Bu ödənişin pulu artıq xərclənib: {{farm}} kassasında qalıq {{balance}}, ödəniş isə {{amount}} — ləğv kassanı mənfiyə salar. Əvvəl bağlararası köçürmə ilə pul gətirin, sonra ləğv edin.",
+      "confirm": "Ləğv et",
+      "done": "{{docNo}} ləğv olundu",
+      "button": "{{docNo}} ödənişini ləğv et",
+      "buttonTitle": "Ödənişi ləğv et"
     }
   }
 }

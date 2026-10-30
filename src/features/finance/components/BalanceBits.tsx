@@ -1,8 +1,11 @@
 import { AlarmClock, Wallet } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useCurrentUser } from '@/features/auth';
 import { cn } from '@/shared/lib/cn';
-import { ComingSoon } from '@/shared/ui';
-import type { BalancePartyType } from '../types';
+import { financePermissions } from '../permissions';
+import type { BalancePartyType, PaymentPayee } from '../types';
+import { PaymentDialog } from './PaymentDialog';
 
 /** Party kind chip (P:9079): customers blue, everyone else violet. */
 export function TypeChip({ type }: { type: BalancePartyType }) {
@@ -47,19 +50,36 @@ export function LateChip({ text }: { text: string }) {
   );
 }
 
-/** «Ödə» / «Ödəniş al» (P:2045, P:2086): the payment modal is 17e, until then «tezliklə». */
-export function PayButton({ label }: { label: string }) {
+/**
+ * «Ödə» / «Ödəniş al» (P:2045, P:2086): opens the payment modal F5. Only for roles that may pay this payee: Sahib and
+ * Mühasib every party, Menecer wage debts (AC-7, owner Q3); the backend refuses the rest anyway. No button for a crew
+ * the farm overpaid (its balance turned receivable): there is no wage collect endpoint (AN-118).
+ */
+export function PayButton({ payee }: { payee: PaymentPayee }) {
+  const { t } = useTranslation();
+  const { role } = useCurrentUser();
+  const [isOpen, setIsOpen] = useState(false);
+  const can = financePermissions(role);
+  const isWage = payee.partyType === 'WORKER';
+  if (!(can.canWrite || (can.canPayWages && isWage))) return null;
+  // A wage debt is only paid out (`/payments/wages`, AC-7): taking a crew's advance back has no endpoint (AN-118).
+  if (isWage && payee.direction === 'IN') return null;
   return (
-    <ComingSoon className="flex-none">
+    <>
       <button
         type="button"
-        disabled
-        className="inline-flex items-center gap-[5px] rounded-lg border border-brand-200 bg-brand-50 px-[11px] py-[6px] text-label font-semibold whitespace-nowrap text-brand-700 pointer-coarse:min-h-11"
+        onClick={() => setIsOpen(true)}
+        aria-label={t(
+          payee.direction === 'OUT' ? 'finance.payment.titleOut' : 'finance.payment.titleIn',
+          { party: payee.partyName },
+        )}
+        className="inline-flex flex-none items-center gap-[5px] rounded-lg border border-brand-200 bg-brand-50 px-[11px] py-[6px] text-label font-semibold whitespace-nowrap text-brand-700 hover:bg-brand-100 pointer-coarse:min-h-11"
       >
         <Wallet aria-hidden className="size-3" />
-        {label}
+        {t(payee.direction === 'OUT' ? 'finance.balances.pay' : 'finance.balances.collect')}
       </button>
-    </ComingSoon>
+      {isOpen && <PaymentDialog payee={payee} onClose={() => setIsOpen(false)} />}
+    </>
   );
 }
 

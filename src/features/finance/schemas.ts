@@ -57,6 +57,8 @@ export const cashbookRowSchema = z.object({
   /** VOID only for payment receipts, which stay struck (D-22). */
   status: z.enum(['CONFIRMED', 'VOID']),
   voidReason: z.string().nullable(),
+  /** The payment receipt behind an `ÖD-` row, for its void (FN-5 `/payments/{id}/cancel`); (inferred). */
+  paymentId: z.string().nullable(),
 });
 
 /** Balance party kinds: registry party types plus wage debts per worker category (`/balances/wages`, W2). */
@@ -145,7 +147,8 @@ export const partyBalanceSchema = balancePartySchema.omit({ schedule: true }).ex
   items: z.array(
     z.object({
       id: z.string(),
-      kind: z.enum(['SALE', 'EVENT', 'PURCHASE', 'WAGE']),
+      /** ADVANCE: a payment's part beyond every open item (R-24). */
+      kind: z.enum(['SALE', 'EVENT', 'PURCHASE', 'WAGE', 'ADVANCE']),
       docNo: z.string().nullable(),
       businessDate: z.string(),
       dueDate: z.string().nullable(),
@@ -155,4 +158,48 @@ export const partyBalanceSchema = balancePartySchema.omit({ schedule: true }).ex
       overdueDays: z.number().int().nullable(),
     }),
   ),
+});
+
+export const paymentDirectionSchema = z.enum(['IN', 'OUT']);
+
+/**
+ * `POST /v1/payments/preview` answer: what the payment modal shows before the save. NOT IN BACKEND YET
+ * (docs/API_NEEDS.md AN-96), names (inferred).
+ */
+export const paymentPreviewSchema = z.object({
+  /** The payee's open balance on the payment's side («Qalıq borc», the prototype `payAsk.max`). */
+  open: z.number().int(),
+  /** Sum of the picked records' remaining; null without targets. */
+  targetsRemaining: z.number().int().nullable(),
+  /** The amount beyond `open`: it becomes an advance / over-receipt on the payee's balance. */
+  overpay: z.number().int(),
+  cashBalance: z.number().int(),
+  /** R-01: money out over the farm kassa. */
+  overdraft: z.object({ balance: z.number().int() }).nullable(),
+  /** B10: the payment may not be dated before the debt it pays. */
+  minDate: z.string().nullable(),
+});
+
+/** `ÖD-` receipt as `POST /v1/payments` / `/payments/wages` / `/{id}/cancel` answer it (AC-4, AC-7); (inferred). */
+export const paymentSchema = z.object({
+  id: z.string(),
+  docNo: z.string(),
+  direction: paymentDirectionSchema,
+  amount: z.number().int(),
+  status: z.enum(['CONFIRMED', 'VOID']),
+});
+
+/** A typed manat amount: digits with up to two decimals, comma or point. */
+const MONEY = /^\d+([.,]\d{1,2})?$/;
+export function isMoney(value: string) {
+  return MONEY.test(value.trim());
+}
+
+/** Payment modal fields: typed decimals and ids; the backend decides the rest. */
+export const paymentFormSchema = z.object({
+  amount: z.string().refine((value) => isMoney(value) && Number(value.replace(',', '.')) > 0),
+  assignedById: z.string(),
+  executedById: z.string().min(1),
+  date: z.string().min(1),
+  note: z.string(),
 });

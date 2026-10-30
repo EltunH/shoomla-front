@@ -1,13 +1,16 @@
-import { BookOpen, Info } from 'lucide-react';
+import { BookOpen, Info, X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useCurrentUser } from '@/features/auth';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import { Card, ErrorState, ListSkeleton } from '@/shared/ui';
 import { useCashbookQuery } from '../api/useFinanceQueries';
+import { financePermissions } from '../permissions';
 import type { CashbookKind, CashbookRow } from '../types';
 import { MovementDialog } from './MovementDialog';
+import { VoidPaymentDialog } from './VoidPaymentDialog';
 
 /** Kind chips in prototype order (P:9207); `null` = «Hamısı». */
 const CHIPS: (CashbookKind | null)[] = [
@@ -36,6 +39,9 @@ export function CashbookCard({ farmId }: { farmId: string | null }) {
   const [search, setSearch] = useState('');
   const [kind, setKind] = useState<CashbookKind | null>(null);
   const [open, setOpen] = useState<CashbookRow | null>(null);
+  const [voiding, setVoiding] = useState<CashbookRow | null>(null);
+  // Voids are Sahib and Mühasib (FN-5); a Menecer wage receipt is voided by them too (backend RBAC).
+  const { canWrite } = financePermissions(useCurrentUser().role);
   const q = useDebouncedValue(search.trim(), 300);
   const book = useCashbookQuery(farmId, { q, kind });
   const rows = book.data?.items ?? [];
@@ -121,7 +127,16 @@ export function CashbookCard({ farmId }: { farmId: string | null }) {
               </thead>
               <tbody>
                 {rows.map((row) => (
-                  <CashbookLine key={row.id} row={row} onOpen={() => setOpen(row)} />
+                  <CashbookLine
+                    key={row.id}
+                    row={row}
+                    onOpen={() => setOpen(row)}
+                    onVoid={
+                      canWrite && row.paymentId && row.status === 'CONFIRMED'
+                        ? () => setVoiding(row)
+                        : null
+                    }
+                  />
                 ))}
               </tbody>
             </table>
@@ -137,11 +152,19 @@ export function CashbookCard({ farmId }: { farmId: string | null }) {
         </>
       )}
       {open && <MovementDialog row={open} onClose={() => setOpen(null)} />}
+      {voiding && <VoidPaymentDialog row={voiding} onClose={() => setVoiding(null)} />}
     </Card>
   );
 }
 
-function CashbookLine({ row, onOpen }: { row: CashbookRow; onOpen: () => void }) {
+type CashbookLineProps = {
+  row: CashbookRow;
+  onOpen: () => void;
+  /** A live `ÖD-` receipt the user may void: the × after the out column (P:2181). */
+  onVoid: (() => void) | null;
+};
+
+function CashbookLine({ row, onOpen, onVoid }: CashbookLineProps) {
   const { t } = useTranslation();
   const isVoid = row.status === 'VOID';
   const strike = isVoid && 'line-through opacity-50';
@@ -172,6 +195,21 @@ function CashbookLine({ row, onOpen }: { row: CashbookRow; onOpen: () => void })
       </td>
       <td className="px-5 py-[10px] text-right text-body font-bold whitespace-nowrap text-danger tnum">
         {!isVoid && row.amountOut > 0 && `−${formatMoney(row.amountOut)}`}
+        {onVoid && (
+          <button
+            type="button"
+            onClick={(event) => {
+              // The row opens the detail; the × opens only the void.
+              event.stopPropagation();
+              onVoid();
+            }}
+            aria-label={t('finance.voidPayment.button', { docNo: row.docNo ?? '' })}
+            title={t('finance.voidPayment.buttonTitle')}
+            className="ml-[7px] inline-flex size-[22px] items-center justify-center rounded-[6px] border border-danger-border bg-surface align-middle hover:bg-danger-tint pointer-coarse:size-11"
+          >
+            <X aria-hidden className="size-[11px] text-danger" />
+          </button>
+        )}
       </td>
     </tr>
   );

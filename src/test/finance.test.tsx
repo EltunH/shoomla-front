@@ -273,6 +273,7 @@ test('cashbook says how many older movements the backend has beyond this page', 
             amountOut: 5_000,
             status: 'VOID',
             voidReason: 'ikiqat yazılıb',
+            paymentId: 'pay-009',
           },
         ],
         meta: { page: 1, limit: 25, total: 40, totalCapped: false },
@@ -398,4 +399,251 @@ test('payables: type and sort go to the backend; a date range shows the backend 
   ).toBeVisible();
   await user.click(screen.getByRole('button', { name: t('finance.balances.clearRange') }));
   await waitFor(() => expect(screen.queryByText(t('finance.balances.rangeNote'))).toBeNull());
+});
+
+// Payments (FINANCE_SPEC 3.5, 3.6, 17e).
+async function pick(
+  user: ReturnType<typeof renderApp>['user'],
+  combobox: HTMLElement,
+  option: string,
+) {
+  await user.click(combobox);
+  await user.click(await within(combobox.parentElement!).findByRole('option', { name: option }));
+}
+
+test('payment: a picked record, the backend overpay, one receipt; the balance and cashbook follow', async () => {
+  const { user } = await openCash();
+  await user.click(
+    await screen.findByRole('button', {
+      name: new RegExp(`^${t('finance.balances.payableExternal')}`),
+    }),
+  );
+  await user.click(
+    await screen.findByRole('button', {
+      name: t('finance.payment.titleOut', { party: 'Box Pak MMC' }),
+    }),
+  );
+  const dialog = within(
+    await screen.findByRole('dialog', {
+      name: t('finance.payment.titleOut', { party: 'Box Pak MMC' }),
+    }),
+  );
+  expect(
+    dialog.getByText(t('finance.payment.intro.out', { amount: money(120_000) })),
+  ).toBeVisible();
+  // The open record of the debt; a pick marks it and the amount stays its remaining (backend sum).
+  expect(await dialog.findByText('MS-002')).toBeVisible();
+  await user.click(dialog.getByRole('button', { name: t('finance.payment.breakdown.pick') }));
+  expect(dialog.getByText(t('finance.payment.breakdown.picked'))).toBeVisible();
+  const amount = dialog.getByRole('textbox', {
+    name: (name) => name.startsWith(t('finance.payment.amount')),
+  });
+  await waitFor(() => expect(amount).toHaveValue('1200'));
+  expect(
+    await dialog.findByText(
+      t('finance.payment.kassaOf', { farm: 'Quba Bağı', amount: money(1_250_000) }),
+    ),
+  ).toBeVisible();
+
+  // Over the debt: the backend's overpay goes to the amber note; the save is still allowed.
+  await user.clear(amount);
+  await user.type(amount, '1500');
+  expect(
+    await dialog.findByText(
+      t('finance.payment.overpay.out', {
+        open: money(120_000),
+        amount: money(150_000),
+        over: money(30_000),
+      }),
+    ),
+  ).toBeVisible();
+  await user.clear(amount);
+  await user.type(amount, '500');
+  await waitFor(() => expect(dialog.queryByText(new RegExp(money(30_000)))).toBeNull());
+  const save = dialog.getByRole('button', { name: t('finance.payment.save') });
+  expect(save).toBeDisabled();
+  await pick(
+    user,
+    dialog.getByRole('combobox', { name: new RegExp(t('finance.payment.assignedBy')) }),
+    'Elşən Quliyev',
+  );
+  await pick(
+    user,
+    dialog.getByRole('combobox', { name: new RegExp(t('finance.payment.paidBy')) }),
+    'Rauf Hüseynov',
+  );
+  await waitFor(() => expect(save).toBeEnabled());
+  await user.click(save);
+  expect(await screen.findByText(t('finance.payment.saved', { docNo: 'ÖD-001' }))).toBeVisible();
+  expect(db.payments).toMatchObject([
+    {
+      docNo: 'ÖD-001',
+      partyId: 'pty-s-03',
+      direction: 'OUT',
+      amount: 50_000,
+      targets: ['ev-ms-002'],
+    },
+  ]);
+  // The party's open balance and the kassa are the backend's after the write.
+  expect(await screen.findByText(money(70_000))).toBeVisible();
+  expect(await screen.findByText(money(1_200_000))).toBeVisible();
+  expect(
+    await screen.findByText(
+      'Borc ödənildi — Box Pak MMC · ÖD-001 · tapşırdı: Elşən Quliyev · icra: Rauf Hüseynov',
+    ),
+  ).toBeVisible();
+});
+
+test('payment void: × on an ÖD row, reason required, the receipt stays struck', async () => {
+  signInAs('sahib@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  await financeApi.createPayment({
+    farmId: 'f1',
+    partyId: 'pty-s-02',
+    direction: 'OUT',
+    amount: 20_000,
+    businessDate: '2026-10-20',
+    targets: [],
+    assignedById: 'emp-f1-1',
+    executedById: 'emp-f1-2',
+    clientUuid: crypto.randomUUID(),
+  });
+  cleanup();
+  const { user } = await openCash();
+  await user.click(
+    await screen.findByRole('button', {
+      name: t('finance.voidPayment.button', { docNo: 'ÖD-001' }),
+    }),
+  );
+  const dialog = within(
+    await screen.findByRole('dialog', { name: t('finance.voidPayment.title') }),
+  );
+  expect(
+    dialog.getByText(
+      t('finance.voidPayment.meta', {
+        docNo: 'ÖD-001',
+        kind: t('finance.voidPayment.paid'),
+        party: 'Yara Azerbaijan',
+        amount: money(20_000),
+      }),
+    ),
+  ).toBeVisible();
+  const confirm = dialog.getByRole('button', { name: t('finance.voidPayment.confirm') });
+  await user.type(
+    dialog.getByRole('textbox', { name: t('finance.voidPayment.reasonLabel') }),
+    'ab',
+  );
+  expect(confirm).toBeDisabled();
+  await user.type(dialog.getByRole('textbox', { name: t('finance.voidPayment.reasonLabel') }), 'c');
+  await user.click(confirm);
+  expect(await screen.findByText(t('finance.voidPayment.done', { docNo: 'ÖD-001' }))).toBeVisible();
+  expect(db.payments[0]).toMatchObject({ status: 'VOID', voidReason: 'abc' });
+  expect(
+    await screen.findByText(
+      t('finance.cashbook.voidNote', { reason: 'abc', amount: money(20_000) }),
+    ),
+  ).toBeVisible();
+  expect(
+    screen.queryByRole('button', { name: t('finance.voidPayment.button', { docNo: 'ÖD-001' }) }),
+  ).toBeNull();
+});
+
+test('payment roles: Menecer pays only wage debts, Baxış pays nothing', async () => {
+  const { user } = await openCash('menecer@shoomla.az');
+  await user.click(
+    await screen.findByRole('button', {
+      name: new RegExp(`^${t('finance.balances.payableExternal')}`),
+    }),
+  );
+  expect(
+    await screen.findByRole('button', {
+      name: t('finance.payment.titleOut', { party: 'Həmyəlidən gələnlər' }),
+    }),
+  ).toBeVisible();
+  expect(
+    screen.queryByRole('button', { name: t('finance.payment.titleOut', { party: 'Box Pak MMC' }) }),
+  ).toBeNull();
+  cleanup();
+  await openCash('baxis@shoomla.az');
+  await screen.findByText('Həmyəlidən gələnlər');
+  expect(screen.queryByRole('button', { name: t('finance.balances.pay') })).toBeNull();
+  expect(screen.queryByRole('button', { name: /^Ödə/ })).toBeNull();
+});
+
+test('payment mock rules: FIFO and advance, overdraft, date before the debt, spent cash void', async () => {
+  signInAs('sahib@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  const base = {
+    farmId: 'f1',
+    partyId: 'pty-s-03',
+    direction: 'OUT' as const,
+    targets: [],
+    assignedById: 'emp-f1-1',
+    executedById: 'emp-f1-2',
+  };
+  // Over the debt: the rest becomes an advance, the supplier owes us (the preview says how much).
+  const preview = await financeApi.paymentPreview({ ...base, amount: 150_000 });
+  expect(preview).toMatchObject({
+    open: 120_000,
+    overpay: 30_000,
+    overdraft: null,
+    minDate: '2026-09-15',
+  });
+  await financeApi.createPayment({
+    ...base,
+    amount: 150_000,
+    businessDate: '2026-10-01',
+    clientUuid: crypto.randomUUID(),
+  });
+  const party = await financeApi.partyBalance('f1', 'pty-s-03');
+  expect(party.amount).toBe(30_000);
+  expect(party.items).toMatchObject([{ kind: 'ADVANCE', remaining: 30_000 }]);
+  // R-01: over the kassa.
+  const huge = await financeApi.paymentPreview({ ...base, partyId: 'pty-s-02', amount: 2_000_000 });
+  expect(huge.overdraft).toEqual({ balance: 1_100_000 });
+  await expect(
+    financeApi.createPayment({
+      ...base,
+      partyId: 'pty-s-02',
+      amount: 2_000_000,
+      businessDate: '2026-10-01',
+      clientUuid: crypto.randomUUID(),
+    }),
+  ).rejects.toMatchObject({ code: 'OVERDRAFT' });
+  // B10: not before the debt.
+  await expect(
+    financeApi.createPayment({
+      ...base,
+      partyId: 'pty-s-02',
+      amount: 1_000,
+      businessDate: '2026-09-01',
+      clientUuid: crypto.randomUUID(),
+    }),
+  ).rejects.toMatchObject({ code: 'VALIDATION', rule: 'B10' });
+  // Money in names only who received it; its void is refused once the cash is spent.
+  const collected = await financeApi.createPayment({
+    farmId: 'f2',
+    partyId: 'pty-c-04',
+    direction: 'IN',
+    amount: 100_000,
+    businessDate: '2026-10-20',
+    targets: [],
+    executedById: 'emp-f2-1',
+    clientUuid: crypto.randomUUID(),
+  });
+  await materialsApi.createPurchase({
+    farmId: 'f2',
+    materialId: 'mat-f2-topaz',
+    quantityMilli: 1_000,
+    unitPrice: 350_000,
+    kind: 'EXPENSE',
+    businessDate: '2026-10-21',
+    payMethod: 'CASH',
+    assignedById: 'emp-f2-1',
+    paidById: 'emp-f2-2',
+    clientUuid: crypto.randomUUID(),
+  });
+  await expect(financeApi.cancelPayment(collected.id, 'səhv')).rejects.toMatchObject({
+    code: 'OVERDRAFT',
+  });
 });

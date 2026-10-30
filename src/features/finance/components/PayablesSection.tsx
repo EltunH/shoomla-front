@@ -185,7 +185,7 @@ export function PayablesSection({ farmId }: { farmId: string | null }) {
             <span className="flex-none text-control font-bold text-info tnum">
               {formatMoney(row.amount)}
             </span>
-            <PayButton label={t('finance.balances.pay')} />
+            <PayButton payee={{ ...row, direction: 'OUT', open: row.amount }} />
           </div>
         ))}
       </div>

@@ -5,7 +5,7 @@ import { parcelFigures } from './land';
 import { seedAttendanceDays } from './attendance';
 import { seedWorkEntries } from './fieldWork';
 import { seedFuelIssues } from './machinery';
-import { seedCashOperations, seedFinanceEvents, seedPartyOpenings } from './finance';
+import { seedCashOperations, seedFinanceEvents, seedPartyOpenings, type Payment } from './finance';
 import { seedDisposals, seedPurchases, seedStockBatches } from './materials';
 import { seedLosses, seedPlantings, seedSeasons } from './plantings';
 
@@ -42,6 +42,10 @@ export const db = {
   financeEvents: seedFinanceEvents(),
   /** Party opening balances (S9:156), sized to the registry fixture balances. */
   partyOpenings: seedPartyOpenings(seedParties()),
+  /** Payment receipts `ÖD-` (AC-4); the seed has none, every party balance is its opening and records. */
+  payments: [] as Payment[],
+  /** Last `ÖD-` number issued. */
+  paymentSequence: 0,
   /** Last `MA-` number issued (the seed uses MA-001..009). */
   purchaseSequence: 9,
   /** Last stocktake number issued (`st-N`, mock; the seed's Bordo stocktake is folded into its batch figures). */
@@ -78,6 +82,8 @@ export function resetMockDb() {
   db.cashOperations = seedCashOperations();
   db.financeEvents = seedFinanceEvents();
   db.partyOpenings = seedPartyOpenings(seedParties());
+  db.payments = [];
+  db.paymentSequence = 0;
   db.purchaseSequence = 9;
   db.stocktakeSequence = 0;
   db.taskPieceRates.clear();

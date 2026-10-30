@@ -147,7 +147,7 @@ export function ReceivablesSection({ farmId, aging }: ReceivablesSectionProps) {
             >
               <Eye aria-hidden className="size-[14px] text-muted" />
             </button>
-            <PayButton label={t('finance.balances.collect')} />
+            <PayButton payee={{ ...row, direction: 'IN', open: row.amount }} />
           </div>
         ))}
       </div>

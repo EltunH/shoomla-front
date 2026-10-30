@@ -282,8 +282,14 @@ recommendationNo, missing[], extra[]}` -> `CompleteAgronomyGate` after the dose 
      to 2026-10-30. Review high: 10 findings, 9 fixed, 1 kept (no plural keys). Incident: commit 5e7b6c9 went in with
      one red test (the chain checked grep, not verify's exit code); fixed in b4703cf; verify is now gated on its
      exit code. Verify: 159 tests, i18n 1305, build.
-   - NEXT: 17e payment modal F5 (party / wage / employee, targets, overpay + overdraft preview AN-96, ÖD void from the
-     cashbook; Menecer wage rows only) - wire the «Ödə» / «Ödəniş al» PayButtons.
+   - 17e done: PaymentDialog F5 (intro per direction, open-record breakdown with «Seç» / «Çıxar» refilling the amount
+     from the backend `targetsRemaining`, overpay amber, overdraft red, B10 date, persons per R-26 v4, one receipt
+     with `targets[]`; wage debts to `/payments/wages`), VoidPaymentDialog F7 (× on live ÖD rows, reason ≥ 3, 409
+     spent-cash block), PayButton live for Sahib / Mühasib and Menecer on wage rows. Mock: `Payment`, `allocate`
+     (targets, then FIFO, rest = ADVANCE), payments in the kassa and cashbook, preview / create / wages / cancel with
+     403 → 422 → 423 → 409. Parity 1280 / 390 equal for both modals (phone 2px = shared Modal padding). Review high:
+     10 findings, 10 fixed. AN-118 added. Verify: 163 tests, i18n 1358, build.
+   - NEXT: 17f kassa drawer F4 (4 operations + «Açılış qalığı» Q52, KS void Q53), spec 3.4 / 8.1.
      - Earlier pointer: 15f PHI / harvest window / agronomy / late-season gates. The sticky actions column over the fact column at
        1280 is the prototype's own layout (table `min-width:1200px`, actions `sticky right:0`, P:1325-1385) - parity, no fix.
    - Earlier NEXT (now phase 15): field work iteration 2 (FIELD_WORK_SPEC 8.2) - attendance tab and material lines first, or the next module

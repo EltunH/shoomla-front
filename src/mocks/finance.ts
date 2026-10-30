@@ -1,6 +1,6 @@
 import type { Purchase } from '@/features/materials';
 import { FARMS, STAMP } from './fixtures';
-import { seedPurchases } from './materials';
+import { materialOf, seedPurchases } from './materials';
 
 // Finance seed and the backend's derived kassa (PLAN-finance FN-c `farm_cash_balances`; FINANCE_SPEC section 7),
 // reproduced for the mock only. App code renders the API figures. Ids and amounts are (inferred) mock data.
@@ -73,6 +73,30 @@ export type FinanceEvent = {
   /** R-26: who ordered it; who paid it (PAID only). */
   assignedById: string | null;
   paidById: string | null;
+  status: 'CONFIRMED' | 'VOID';
+  voidReason: string | null;
+  createdAt: string;
+};
+
+/**
+ * Payment receipt `ÖD-` (AC-4..AC-9a, 3.09 S9:174): one receipt with `targets[]` (owner §24 Q2 a). `partyId` is a
+ * registry party, or a worker category for wage debts (`/payments/wages`, W2). Names beyond `direction` / `targets`
+ * are (inferred).
+ */
+export type Payment = {
+  id: string;
+  farmId: string;
+  docNo: string;
+  partyId: string;
+  partyKind: 'PARTY' | 'WAGE';
+  direction: 'IN' | 'OUT';
+  amount: number;
+  businessDate: string;
+  /** Open item ids the payment closes first; what is left goes oldest first (R-24 FIFO), the rest is an advance. */
+  targets: string[];
+  assignedById: string | null;
+  executedById: string | null;
+  note: string | null;
   status: 'CONFIRMED' | 'VOID';
   voidReason: string | null;
   createdAt: string;
@@ -303,10 +327,15 @@ export const seedFinanceEvents = (): FinanceEvent[] => [
 /** Kassa balances the seed lands on; materials and field-work tests count on them (MS §7). */
 const TARGET_BALANCES: Record<string, number> = { f1: 1_250_000, f2: 300_000 };
 
-type Ledger = { operations: CashOperation[]; events: FinanceEvent[]; purchases: Purchase[] };
+type Ledger = {
+  operations: CashOperation[];
+  events: FinanceEvent[];
+  purchases: Purchase[];
+  payments: Payment[];
+};
 
 /** Signed kassa movements of one farm, like the view: void, retro and unpaid records do not move cash (FN-c). */
-function movements(farmId: string, { operations, events, purchases }: Ledger): number[] {
+function movements(farmId: string, { operations, events, purchases, payments }: Ledger): number[] {
   const live = <T extends { status: string }>(rows: T[]) =>
     rows.filter((row) => row.status !== 'VOID');
   return [
@@ -332,6 +361,10 @@ function movements(farmId: string, { operations, events, purchases }: Ledger): n
           (item.payMethod === 'CASH' || item.payMethod === 'BANK_TRANSFER'),
       )
       .map((item) => -(item.amount ?? 0)),
+    // Payment receipts (AC-4): a collected payment comes in, a paid one goes out.
+    ...live(payments)
+      .filter((item) => item.farmId === farmId)
+      .map((item) => (item.direction === 'IN' ? item.amount : -item.amount)),
   ];
 }
 
@@ -350,7 +383,7 @@ export function seedCashOperations(): CashOperation[] {
   const openings: CashOpSeed[] = FARMS.flatMap(({ id: farmId }) => {
     const amount =
       (TARGET_BALANCES[farmId] ?? 0) -
-      cashBalance(farmId, { operations: others, events, purchases });
+      cashBalance(farmId, { operations: others, events, purchases, payments: [] });
     // A negative opening means the seed spends more than the target: fix the seed, the balance tests depend on it.
     if (amount < 0) throw new Error(`Finance seed overspends farm ${farmId} by ${String(-amount)}`);
     return amount > 0 ? [{ farmId, op: 'OPENING', amount, businessDate: '2026-01-01' }] : [];
@@ -368,20 +401,25 @@ export type PartyOpening = {
   businessDate: string;
 };
 
-/** One open item of a (party, farm): signed like the balance; payments (17e) will reduce them oldest first. */
+/**
+ * One item of a (party, farm), signed like the balance. `amount` is what the record booked, `remaining` what payments
+ * left open (`allocate`); an `ADVANCE` is a payment's part beyond every open item.
+ */
 export type PartyItem = {
   id: string;
-  kind: 'OPENING' | 'SALE' | 'EVENT' | 'PURCHASE' | 'WAGE';
+  kind: 'OPENING' | 'SALE' | 'EVENT' | 'PURCHASE' | 'WAGE' | 'ADVANCE';
   docNo: string | null;
   businessDate: string;
   dueDate: string | null;
   description: string;
   quantityGram: number | null;
   amount: number;
+  remaining: number;
 };
 
 type PartyLedger = { events: FinanceEvent[]; purchases: Purchase[]; openings: PartyOpening[] };
 
+/** The booked items of a (party, farm), before payments. */
 export function partyItems(
   partyId: string,
   farmId: string,
@@ -417,7 +455,16 @@ export function partyItems(
         docNo: item.docNo,
         businessDate: item.businessDate,
         dueDate: item.dueDate,
-        description: item.product ?? '',
+        // A sale names its product; an expense its category and note, like the prototype (P:15821).
+        description:
+          item.kind === 'INCOME'
+            ? (item.product ?? '')
+            : [
+                FINANCE_CATEGORIES.find((category) => category.id === item.categoryId)?.name,
+                item.note,
+              ]
+                .filter(Boolean)
+                .join(' · '),
         quantityGram: item.quantityGram,
         amount: item.kind === 'INCOME' ? item.amount : -item.amount,
       })),
@@ -435,15 +482,65 @@ export function partyItems(
         docNo: item.docNo,
         businessDate: item.businessDate,
         dueDate: item.dueDate,
-        description: '',
+        description: `Anbar alışı · ${materialOf(item.materialId)?.name ?? 'material'}`,
         quantityGram: null,
         amount: -(item.amount ?? 0),
       })),
-  ].toSorted((a, b) => a.businessDate.localeCompare(b.businessDate));
+  ]
+    .map((item) => ({ ...item, remaining: item.amount }))
+    .toSorted((a, b) => a.businessDate.localeCompare(b.businessDate));
 }
 
 export const partyBalance = (partyId: string, farmId: string, ledger: PartyLedger) =>
   partyItems(partyId, farmId, ledger).reduce((sum, item) => sum + item.amount, 0);
+
+/**
+ * Payments of one (party, farm) applied to its items like the backend allocator (R-24, S9:174): each live payment, in
+ * the order recorded, closes its targets first (oldest first), then the oldest open items of its side; what is left is
+ * an `ADVANCE` item on the other side. A collected payment (IN) closes + items, a paid one (OUT) − items. The balance
+ * is the sum of `remaining`.
+ */
+export function allocate(items: PartyItem[], payments: Payment[]): PartyItem[] {
+  const open = items.map((item) => ({ ...item }));
+  const live = payments
+    .filter((payment) => payment.status !== 'VOID')
+    .toSorted(
+      (a, b) =>
+        a.businessDate.localeCompare(b.businessDate) || a.createdAt.localeCompare(b.createdAt),
+    );
+  for (const payment of live) {
+    const sign = payment.direction === 'IN' ? 1 : -1;
+    let left = payment.amount;
+    const side = open.filter((item) => item.remaining * sign > 0);
+    const order = [
+      ...side.filter((item) => payment.targets.includes(item.id)),
+      ...side.filter((item) => !payment.targets.includes(item.id)),
+    ];
+    for (const item of order) {
+      if (left === 0) break;
+      const used = Math.min(left, Math.abs(item.remaining));
+      item.remaining -= sign * used;
+      left -= used;
+    }
+    // An advance is an open item of the other side: a later payment the other way closes it like any record.
+    if (left > 0) {
+      open.push({
+        id: `adv-${payment.id}`,
+        kind: 'ADVANCE',
+        docNo: payment.docNo,
+        businessDate: payment.businessDate,
+        dueDate: null,
+        description: 'Avans',
+        quantityGram: null,
+        amount: -sign * left,
+        remaining: -sign * left,
+      });
+      // Oldest first again, so a later payment the other way closes an older advance first (R-24).
+      open.sort((a, b) => a.businessDate.localeCompare(b.businessDate));
+    }
+  }
+  return open;
+}
 
 /**
  * Openings sized so each party's balance equals its registry fixture `balance` (MS §7 «Party openings»; registry AN-2

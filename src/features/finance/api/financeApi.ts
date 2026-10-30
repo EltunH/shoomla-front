@@ -6,8 +6,15 @@ import {
   cashAccountsSchema,
   cashbookRowSchema,
   partyBalanceSchema,
+  paymentPreviewSchema,
+  paymentSchema,
 } from '../schemas';
-import type { BalanceFilters, CashbookFilters } from '../types';
+import type {
+  BalanceFilters,
+  CashbookFilters,
+  PaymentPreviewRequest,
+  PaymentRequest,
+} from '../types';
 
 /** Farm of the request; null = «Bütün bağlar»: no `farmId`, every farm of the user's scope (AN-117). */
 type FarmScope = string | null;
@@ -29,6 +36,8 @@ export const financeKeys = {
     [...financeKeys.farm(farmId), 'balances', filters] as const,
   partyBalance: (farmId: string, partyId: string) =>
     [...financeKeys.farm(farmId), 'party-balance', partyId] as const,
+  paymentPreview: (body: PaymentPreviewRequest) =>
+    [...financeKeys.farm(body.farmId), 'payment-preview', body] as const,
 };
 
 /** Only the set filters go out; `side` always. */
@@ -79,5 +88,23 @@ export const financeApi = {
     apiRequest(`/balances/${encodeURIComponent(partyId)}`, partyBalanceSchema, {
       query: { farmId },
       ...signalOption(signal),
+    }),
+  /** AN-96 (inferred path). */
+  paymentPreview: (body: PaymentPreviewRequest, signal?: AbortSignal) =>
+    apiRequest('/payments/preview', paymentPreviewSchema, {
+      method: 'POST',
+      body,
+      ...signalOption(signal),
+    }),
+  /** A party payment goes to `/payments`, a wage debt to `/payments/wages` (AC-4, AC-7). */
+  createPayment: (body: PaymentRequest) =>
+    apiRequest('categoryId' in body ? '/payments/wages' : '/payments', paymentSchema, {
+      method: 'POST',
+      body,
+    }),
+  cancelPayment: (id: string, reason: string) =>
+    apiRequest(`/payments/${encodeURIComponent(id)}/cancel`, paymentSchema, {
+      method: 'POST',
+      body: { reason },
     }),
 };

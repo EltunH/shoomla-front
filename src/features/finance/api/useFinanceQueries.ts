@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import type { BalanceFilters, CashbookFilters } from '../types';
+import type { BalanceFilters, CashbookFilters, PaymentPreviewRequest } from '../types';
 import { financeApi, financeKeys } from './financeApi';
 
 // `farmId` null = «Bütün bağlar» (AN-117).
@@ -42,9 +42,23 @@ export function useBalancesQuery(farmId: string | null, filters: BalanceFilters)
   });
 }
 
-export function usePartyBalanceQuery(farmId: string, partyId: string) {
+export function usePartyBalanceQuery(
+  farmId: string,
+  partyId: string,
+  { enabled = true }: { enabled?: boolean } = {},
+) {
   return useQuery({
     queryKey: financeKeys.partyBalance(farmId, partyId),
     queryFn: ({ signal }) => financeApi.partyBalance(farmId, partyId, signal),
+    enabled,
+  });
+}
+
+/** Payment modal figures from the backend (AN-96). */
+export function usePaymentPreviewQuery(body: PaymentPreviewRequest) {
+  return useQuery({
+    queryKey: financeKeys.paymentPreview(body),
+    queryFn: ({ signal }) => financeApi.paymentPreview(body, signal),
+    placeholderData: keepPreviousData,
   });
 }

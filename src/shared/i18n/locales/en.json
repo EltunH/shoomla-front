@@ -1598,6 +1598,73 @@
       "openSales": "OPEN SALES — UNPAID",
       "openRecords": "OPEN RECORDS — UNPAID",
       "info": "The open balance is the UNPAID part of recent sales. An earlier (opening) balance shows separately above — «fully paid ✓» once settled. Click an open sale for its full detail; no need to search the book."
+    },
+    "payment": {
+      "titleOut": "Pay — {{party}}",
+      "titleIn": "Collect payment — {{party}}",
+      "intro": {
+        "out": "You still owe: {{amount}} — part payment is fine; the payment closes the party's oldest debt first.",
+        "inCustomer": "Still owed: {{amount}} — part payment is fine. A customer payment closes the oldest credit sale first; the rest goes to the balance.",
+        "inRefund": "The party owes you (advance / overpayment): {{amount}} — you take this amount BACK into the cash box."
+      },
+      "breakdown": {
+        "title": "Which records make up this debt — open remainders",
+        "picked": "Picked",
+        "pick": "Pick",
+        "unpick": "Remove",
+        "note": "Pick one or more records — the amount fills with their remainders and the payment goes to EXACTLY them; without a pick a total is split oldest first (FIFO).",
+        "noteSelected": "Picked: {{count}} records — the amount filled with their remainders; the payment closes the picked records first (oldest first), anything left goes oldest first (FIFO)."
+      },
+      "itemKinds": {
+        "SALE": "Sale",
+        "EVENT": "Expense",
+        "PURCHASE": "Stock purchase",
+        "WAGE": "Labour",
+        "ADVANCE": "Advance"
+      },
+      "overpay": {
+        "out": "You owe this party {{open}} — you are entering {{amount}}. The extra {{over}} goes to the party's balance as an advance (the party will owe you). Go on if you are sure.",
+        "in": "Still owed {{open}} — you are entering {{amount}}. The extra {{over}} goes to the party's balance as an over-receipt. Go on if you are sure."
+      },
+      "amount": "Amount (₼)",
+      "kassa": "Cash box",
+      "kassaHint": "— tied to the active farm",
+      "kassaOf": "{{farm}} · balance {{amount}}",
+      "assignedBy": "Payment ordered by",
+      "paidBy": "Paid by",
+      "receivedBy": "Received by",
+      "personPlaceholder": "search worker…",
+      "noPerson": "Not found.",
+      "addPerson": "+ New worker",
+      "personsNote": "Entered by: {{name}} (from the profile — audit). The person ordering the payment may differ from the one who ordered the record (approving a debt ≠ approving its payment).",
+      "overdraft": "The {{farm}} cash box holds {{amount}} — you cannot pay more than that.",
+      "date": "Date",
+      "note": "Note",
+      "notePlaceholder": "optional",
+      "dismiss": "Cancel",
+      "save": "Record payment",
+      "saved": "{{docNo}} — payment recorded",
+      "errors": {
+        "dateEarly": "The payment date cannot be before the debt was created ({{date}}) — there is no payment before the debt exists.",
+        "futureDate": "The payment date cannot be in the future.",
+        "target": "A picked record is no longer open — the list is refreshed, pick again.",
+        "overWage": "A manager cannot pay more than the wage debt — lower the amount.",
+        "overdraftSaved": "The cash balance changed meanwhile — the payment is over it."
+      }
+    },
+    "voidPayment": {
+      "title": "Void the finance record?",
+      "meta": "{{docNo}} · Payment ({{kind}}) · {{party}} · {{amount}}",
+      "received": "received",
+      "paid": "paid",
+      "text": "The record stays struck in the journal (paper ledger principle); its cash and balance effects go back automatically.",
+      "reasonLabel": "Void reason",
+      "reason": "Void reason (required) — e.g. wrong amount entered",
+      "spent": "This payment's cash is already spent: the {{farm}} cash box holds {{balance}}, the payment is {{amount}} — voiding would take the cash box below zero. Bring money with an inter-farm transfer first, then void.",
+      "confirm": "Void",
+      "done": "{{docNo}} voided",
+      "button": "Void payment {{docNo}}",
+      "buttonTitle": "Void the payment"
     }
   }
 }
