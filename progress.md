@@ -267,7 +267,15 @@ recommendationNo, missing[], extra[]}` -> `CompleteAgronomyGate` after the dose 
      (`src/mocks/finance.ts`: categories, KS-, MS- / SR- seed, opening sized to the old balances, throws on overspend;
      `db.cashBalances` gone). PageHeader phone rule fixed for all pages (exports natural width, 36px). Review high: 9
      findings, 9 fixed. Verify: 151 tests, i18n 1175, build; e2e 26 passed. Parity 1280 / 390 equal.
-   - NEXT: 17c Kassa read (section cards, kassa cards `/accounts/cash`, cashbook, movement detail).
+   - 17c done: Kassa tab = KassaCards (backend balance, all-farms total AN-117, last count AN-101, «Kassanı say»
+     «tezliklə»), CashbookCard (search `q` debounced, kind chips AN-105, SALE / PURCHASE hints, struck void receipts
+     with their amount, «+N daha köhnə» from paging meta, table scrolls on phones), MovementDialog (Modal `movement`
+     - new `grows` prop; `narrowWide` replaced). Mock `/accounts/cash`, `/accounts/cashbook` (descriptions as the
+       prototype, transfer = two rows, 403 outside scope). Purchases refresh the finance reads. Login keeps
+       `?query#hash` of the asked page. Section cards moved to 17d (one source with their lists). Review high: 10
+       findings, 7 fixed, 3 kept (older-count is paging meta, `totalCapped` handled; mock helper duplication = two
+       copies, extract on the third; no plural keys repo-wide). Verify: 156 tests, i18n 1234, build; e2e 26 passed.
+   - NEXT: 17d balance sections (section cards, «Bu gün», Alacaq / Verəcək kənar, aging, party / nisyə modals).
      - Earlier pointer: 15f PHI / harvest window / agronomy / late-season gates. The sticky actions column over the fact column at
        1280 is the prototype's own layout (table `min-width:1200px`, actions `sticky right:0`, P:1325-1385) - parity, no fix.
    - Earlier NEXT (now phase 15): field work iteration 2 (FIELD_WORK_SPEC 8.2) - attendance tab and material lines first, or the next module

@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { financeKeys } from '@/features/finance';
 import { isApiError } from '@/shared/api';
 import type { CreatePurchaseRequest, PriceOverrideRequest, StocktakeRequest } from '../types';
 import { materialKeys, materialsApi } from './materialsApi';
@@ -23,11 +24,17 @@ function useFarmRefresh(farmId: string) {
  * the field-work batch picker (its key is under the farm's materials key). Also after a 409 (the kassa moved).
  */
 export function useCreatePurchaseMutation(farmId: string) {
+  const queryClient = useQueryClient();
   const refreshAfter = useFarmRefresh(farmId);
   return useMutation({
     mutationFn: (body: Omit<CreatePurchaseRequest, 'farmId'>) =>
       materialsApi.createPurchase({ ...body, farmId }),
-    onSettled: (_data, error) => refreshAfter(error, 409),
+    onSettled: (_data, error) =>
+      Promise.all([
+        refreshAfter(error, 409),
+        // A cash or bank purchase is a kassa movement (FN-6): the kassa cards and the cashbook change too.
+        !error && queryClient.invalidateQueries({ queryKey: financeKeys.all }),
+      ]),
   });
 }
 

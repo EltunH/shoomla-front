@@ -7,6 +7,7 @@ import { formatDate } from '@/shared/lib/format';
 import { Button, ComingSoon, EmptyState, PageHeader } from '@/shared/ui';
 import { financePermissions } from '../permissions';
 import { toFinanceTab, type FinanceTab } from '../tabs';
+import { CashView } from './CashView';
 import { FinanceTabs } from './FinanceTabs';
 
 /** Header primary per sub-tab (P:8562); Maya has only «İxrac» and Ziyan has no entry in the map. */
@@ -91,7 +92,12 @@ export function FinanceView() {
         lockText={lockDates === null ? null : lockText}
         isLocked={differ || first !== null}
       />
-      <EmptyState title={t(`finance.tabs.${tab}.label`)} description={t('finance.notBuilt')} />
+      {tab === 'cash' ? (
+        // key: another farm (or «Bütün bağlar») starts with a fresh search and chip.
+        <CashView key={farmId ?? 'all'} farmId={farmId} canCount={permissions.canWrite} />
+      ) : (
+        <EmptyState title={t(`finance.tabs.${tab}.label`)} description={t('finance.notBuilt')} />
+      )}
     </>
   );
 }

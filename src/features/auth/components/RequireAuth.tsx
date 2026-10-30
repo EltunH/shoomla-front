@@ -11,8 +11,11 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   const hasSession = useSessionStore((state) => state.accessToken !== null);
   const me = useMeQuery();
 
-  if (!hasSession)
-    return <Navigate to={ROUTES.login} replace state={{ from: location.pathname }} />;
+  if (!hasSession) {
+    // The whole address, so a shared link to a tab or filter (`/finance?tab=cash`) opens it after sign-in.
+    const from = `${location.pathname}${location.search}${location.hash}`;
+    return <Navigate to={ROUTES.login} replace state={{ from }} />;
+  }
   if (me.isPending) return <ListSkeleton rows={6} />;
   if (me.isError) {
     return (

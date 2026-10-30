@@ -46,6 +46,9 @@ export type CashOperation = {
   amount: number;
   businessDate: string;
   note: string | null;
+  /** R-26 persons: who ordered it, who handed over / received the cash (S9:91). */
+  assignedById: string | null;
+  executedById: string | null;
   status: 'CONFIRMED' | 'VOID';
   voidReason: string | null;
   createdAt: string;
@@ -63,6 +66,9 @@ export type FinanceEvent = {
   businessDate: string;
   machineId: string | null;
   note: string | null;
+  /** R-26: who ordered it; who paid it (PAID only). */
+  assignedById: string | null;
+  paidById: string | null;
   status: 'CONFIRMED' | 'VOID';
   voidReason: string | null;
   createdAt: string;
@@ -77,6 +83,8 @@ const cashOp = (seed: CashOpSeed, sequence: number): CashOperation => ({
   docNo: `KS-${String(sequence).padStart(3, '0')}`,
   counterFarmId: null,
   note: null,
+  assignedById: null,
+  executedById: null,
   status: 'CONFIRMED',
   voidReason: null,
   createdAt: STAMP,
@@ -92,6 +100,8 @@ const event = (
   businessDate: '2026-09-15',
   machineId: null,
   note: null,
+  assignedById: null,
+  paidById: null,
   status: 'CONFIRMED',
   voidReason: null,
   createdAt: STAMP,
@@ -106,6 +116,7 @@ const CASH_OPERATIONS: CashOpSeed[] = [
     amount: 200_000,
     businessDate: '2026-03-02',
     note: 'Sahibkar qoyuluşu',
+    executedById: 'emp-f2-1',
   },
   {
     farmId: 'f1',
@@ -113,6 +124,8 @@ const CASH_OPERATIONS: CashOpSeed[] = [
     counterFarmId: 'f2',
     amount: 100_000,
     businessDate: '2026-04-10',
+    assignedById: 'emp-f1-1',
+    executedById: 'emp-f1-2',
   },
   {
     farmId: 'f1',
@@ -146,6 +159,9 @@ export const seedFinanceEvents = (): FinanceEvent[] => [
     categoryId: 'fc-f1-utilities',
     amount: 45_000,
     payment: 'PAID',
+    assignedById: 'emp-f1-1',
+    paidById: 'emp-f1-2',
+    note: 'Elektrik — sentyabr',
   }),
   event({
     farmId: 'f1',

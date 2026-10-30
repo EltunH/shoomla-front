@@ -95,7 +95,8 @@ export function CancelDialog({ farmId, entry, lookups, onClose }: CancelDialogPr
     <Modal
       open
       onOpenChange={(open) => !open && onClose()}
-      width="narrowWide"
+      width="narrow"
+      grows
       variant="confirm"
       title={t('fieldWork.cancel.title')}
       icon={

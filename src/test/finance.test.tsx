@@ -4,6 +4,7 @@ import { http, HttpResponse } from 'msw';
 import { createSessionBridge } from '@/features/auth';
 import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
+import { financeApi } from '@/features/finance/api/financeApi';
 import { materialsApi } from '@/features/materials/api/materialsApi';
 import { db } from '@/mocks/db';
 import { FARM_SETTINGS } from '@/mocks/fixtures';
@@ -11,6 +12,7 @@ import { ok } from '@/mocks/respond';
 import { configureApiAuth } from '@/shared/api';
 import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
+import { formatMoney } from '@/shared/lib/format';
 import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
 
@@ -148,4 +150,142 @@ test('the mock kassa is derived from records and starts at the seeded balances',
     clientUuid: crypto.randomUUID(),
   });
   await waitFor(async () => expect(await balance('f2')).toBe(295_000));
+});
+
+// Kassa read (FINANCE_SPEC 2.3, 17c).
+const money = (qepik: number) => formatMoney(qepik).replace(/\u00a0/g, ' ');
+async function openCash(email = 'sahib@shoomla.az') {
+  signInAs(email);
+  const view = renderApp(`${MODULE_PATHS.finance}?tab=cash`);
+  await screen.findByText(t('finance.cash.balanceOf', { farm: 'Quba Bağı' }));
+  return view;
+}
+
+test('kassa cards show the backend balances; «Bütün bağlar» adds the backend total', async () => {
+  await openCash();
+  expect(screen.getByText(money(1_250_000))).toBeVisible();
+  expect(screen.getByText(t('finance.cash.notCounted'))).toBeVisible();
+  expect(screen.getByRole('button', { name: t('finance.cash.count') })).toBeDisabled();
+  expect(screen.queryByText(t('finance.cash.total'))).toBeNull();
+  cleanup();
+
+  // Deliberately not the sum of the farms: the page shows what the backend sends (AN-117).
+  server.use(
+    http.get(`${env.apiBaseUrl}/v1/accounts/cash`, () =>
+      ok({
+        farms: [
+          { farmId: 'f1', farmName: 'Quba Bağı', balance: 100, lastCount: null },
+          {
+            farmId: 'f2',
+            farmName: 'Şamaxı Bağı',
+            balance: 200,
+            lastCount: { date: '2026-10-20', difference: -1_500 },
+          },
+        ],
+        total: 999_900,
+      }),
+    ),
+  );
+  useFarmScopeStore.setState({ selection: ALL_FARMS });
+  await openCash();
+  expect(screen.getByText(t('finance.cash.total'))).toBeVisible();
+  expect(screen.getByText(money(999_900))).toBeVisible();
+  expect(
+    screen.getByText(
+      t('finance.cash.lastCount', { date: '20.10.2026', result: `−${money(1_500)}` }),
+    ),
+  ).toBeVisible();
+});
+
+test('cashbook: newest first, search and kind go to the backend, detail opens on a row', async () => {
+  const requests: URL[] = [];
+  const onRequest = ({ request }: { request: Request }) => {
+    const url = new URL(request.url);
+    if (url.pathname.endsWith('/accounts/cashbook')) requests.push(url);
+  };
+  server.events.on('request:start', onRequest);
+  try {
+    const { user } = await openCash();
+    await screen.findByText('Sərmayə — Quyu / su infrastrukturu · SR-001');
+    // Row 0 is the header row: the newest movement comes first.
+    expect(screen.getAllByRole('row')[1]).toHaveTextContent(
+      'Sərmayə — Quyu / su infrastrukturu · SR-001',
+    );
+    // A transfer shows on the sending farm's book as money out.
+    expect(screen.getByText('Köçürmə → Şamaxı Bağı · KS-004')).toBeVisible();
+    expect(screen.getByText(`−${money(100_000)}`)).toBeVisible();
+
+    await user.click(screen.getByRole('button', { name: t('finance.cashbook.kinds.PURCHASE') }));
+    expect(await screen.findByText(t('finance.cashbook.hints.PURCHASE'))).toBeVisible();
+    await waitFor(() => expect(requests.at(-1)?.searchParams.get('kind')).toBe('PURCHASE'));
+    await waitFor(() => expect(screen.queryByText('Köçürmə → Şamaxı Bağı · KS-004')).toBeNull());
+
+    await user.click(screen.getByRole('button', { name: t('finance.cashbook.all') }));
+    await user.type(
+      screen.getByRole('textbox', { name: t('finance.cashbook.searchLabel') }),
+      'kredit',
+    );
+    expect(await screen.findByText(t('finance.cashbook.results', { count: 1 }))).toBeVisible();
+    expect(requests.at(-1)?.searchParams.get('q')).toBe('kredit');
+
+    await user.click(
+      screen.getByRole('button', { name: 'Məxaric — bank kreditinin faizi · KS-006' }),
+    );
+    const dialog = within(
+      await screen.findByRole('dialog', { name: t('finance.movement.kinds.CASH_OP.title') }),
+    );
+    expect(dialog.getByText(`−${money(20_000)}`)).toBeVisible();
+    expect(dialog.getByText(t('finance.movement.kassaOf', { farm: 'Quba Bağı' }))).toBeVisible();
+    expect(dialog.getByText(t('finance.movement.kinds.CASH_OP.explain'))).toBeVisible();
+    await user.click(dialog.getByRole('button', { name: t('common.actions.close') }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  } finally {
+    server.events.removeListener('request:start', onRequest);
+  }
+});
+
+test('cashbook says how many older movements the backend has beyond this page', async () => {
+  server.use(
+    http.get(`${env.apiBaseUrl}/v1/accounts/cashbook`, () =>
+      HttpResponse.json({
+        data: [
+          {
+            id: 'x',
+            farmId: 'f1',
+            farmName: 'Quba Bağı',
+            businessDate: '2026-10-01',
+            kind: 'PAYMENT_OUT',
+            description: 'Borc ödənildi — AgroKimya MMC · ÖD-009',
+            docNo: 'ÖD-009',
+            partyName: 'AgroKimya MMC',
+            assignedByName: null,
+            executedByName: null,
+            note: null,
+            amountIn: 0,
+            amountOut: 5_000,
+            status: 'VOID',
+            voidReason: 'ikiqat yazılıb',
+          },
+        ],
+        meta: { page: 1, limit: 25, total: 40, totalCapped: false },
+      }),
+    ),
+  );
+  await openCash();
+  expect(await screen.findByText(t('finance.cashbook.older', { count: 39 }))).toBeVisible();
+  // A void receipt stays in the book, struck, with its reason.
+  expect(
+    screen.getByText(
+      t('finance.cashbook.voidNote', { reason: 'ikiqat yazılıb', amount: money(5_000) }),
+    ),
+  ).toBeVisible();
+  expect(screen.queryByText(`−${money(5_000)}`)).toBeNull();
+});
+
+test('cashbook read is refused to roles without finance read', async () => {
+  signInAs('operator@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  await expect(financeApi.cashbook('f1', { q: '', kind: null })).rejects.toMatchObject({
+    status: 403,
+  });
 });

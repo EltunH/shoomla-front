@@ -1,0 +1,178 @@
+import { BookOpen, Info } from 'lucide-react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
+import { cn } from '@/shared/lib/cn';
+import { formatDate, formatMoney } from '@/shared/lib/format';
+import { Card, ErrorState, ListSkeleton } from '@/shared/ui';
+import { useCashbookQuery } from '../api/useFinanceQueries';
+import type { CashbookKind, CashbookRow } from '../types';
+import { MovementDialog } from './MovementDialog';
+
+/** Kind chips in prototype order (P:9207); `null` = «Hamısı». */
+const CHIPS: (CashbookKind | null)[] = [
+  null,
+  'SALE',
+  'EVENT',
+  'PURCHASE',
+  'TRANSFER',
+  'CASH_OP',
+  'OWNER_WITHDRAWAL',
+  'PAYMENT_IN',
+  'PAYMENT_OUT',
+];
+/** Chips with an explanation strip: the book is cash only, credit sales and purchases are not in it (P:9210). */
+const HINTED: readonly CashbookKind[] = ['SALE', 'PURCHASE'];
+
+const TH = 'py-[10px] text-[11px] font-semibold text-subtle uppercase';
+
+/**
+ * «Kassa hərəkətləri» (FINANCE_SPEC 2.3 item 7, P:2166-2187): the one journal of every cash movement of the farm,
+ * newest first. Search and kind go to the backend (`q`, `kind` AN-105); the rows, the count and the «older» line are
+ * the backend's answer. Row click opens the movement detail.
+ */
+export function CashbookCard({ farmId }: { farmId: string | null }) {
+  const { t } = useTranslation();
+  const [search, setSearch] = useState('');
+  const [kind, setKind] = useState<CashbookKind | null>(null);
+  const [open, setOpen] = useState<CashbookRow | null>(null);
+  const q = useDebouncedValue(search.trim(), 300);
+  const book = useCashbookQuery(farmId, { q, kind });
+  const rows = book.data?.items ?? [];
+  const total = book.data?.meta.total ?? 0;
+
+  return (
+    <Card className="overflow-hidden">
+      <div className="flex flex-wrap items-center gap-[10px] border-b border-divider px-5 py-[14px]">
+        <h2 className="flex items-center gap-2 text-card-title font-semibold text-ink">
+          <BookOpen aria-hidden className="size-4 text-brand-600" />
+          {t('finance.cashbook.title')}
+        </h2>
+        <span className="text-badge text-subtle">{t('finance.cashbook.subtitle')}</span>
+        <div className="ml-auto flex flex-wrap items-center gap-[7px]">
+          <input
+            type="text"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            aria-label={t('finance.cashbook.searchLabel')}
+            placeholder={t('finance.cashbook.search')}
+            className="w-[180px] rounded-lg border border-border bg-surface px-[10px] py-[6px] text-label text-ink outline-none placeholder:text-subtle focus-visible:border-brand-400 pointer-coarse:text-[16px]"
+          />
+          {q && book.data && (
+            <span className="flex-none rounded-chip bg-brand-100 px-[10px] py-1 text-badge font-bold text-brand-700 tnum">
+              {t('finance.cashbook.results', { count: total })}
+            </span>
+          )}
+        </div>
+      </div>
+      <div className="flex flex-wrap gap-[6px] border-b border-divider px-5 py-[10px]">
+        {CHIPS.map((chip) => (
+          <button
+            key={chip ?? 'all'}
+            type="button"
+            aria-pressed={kind === chip}
+            onClick={() => setKind(chip)}
+            className={cn(
+              'rounded-lg border px-[10px] py-[5px] text-badge font-semibold',
+              kind === chip
+                ? 'border-brand-600 bg-brand-50 text-brand-700'
+                : 'border-border bg-surface text-muted',
+            )}
+          >
+            {t(chip ? `finance.cashbook.kinds.${chip}` : 'finance.cashbook.all')}
+          </button>
+        ))}
+      </div>
+      {kind && HINTED.includes(kind) && (
+        <p className="flex items-start gap-[7px] border-b border-divider bg-canvas px-5 py-2 text-badge leading-normal text-muted">
+          <Info aria-hidden className="mt-px size-[13px] flex-none text-subtle" />
+          <span>{t(`finance.cashbook.hints.${kind === 'SALE' ? 'SALE' : 'PURCHASE'}`)}</span>
+        </p>
+      )}
+      {book.isError && <ErrorState error={book.error} onRetry={() => void book.refetch()} />}
+      {book.isPending && <ListSkeleton rows={6} />}
+      {book.data && rows.length === 0 && (
+        <p className="px-5 py-[18px] text-compact text-muted">{t('finance.cashbook.empty')}</p>
+      )}
+      {rows.length > 0 && (
+        <>
+          {/* Scrolls sideways on a phone (PATTERNS 4: tables scroll), so the amount columns are never cut off. */}
+          <div
+            className={cn('overflow-x-auto', book.isPlaceholderData && 'opacity-60')}
+            aria-busy={book.isPlaceholderData}
+          >
+            <table className="w-full min-w-[520px] border-collapse">
+              <thead>
+                <tr className="bg-canvas">
+                  <th className={cn(TH, 'w-[92px] px-5 text-left')}>
+                    {t('finance.cashbook.date')}
+                  </th>
+                  <th className={cn(TH, 'px-3 text-left')}>{t('finance.cashbook.description')}</th>
+                  <th className={cn(TH, 'w-[110px] px-3 text-left')}>
+                    {t('finance.cashbook.kassa')}
+                  </th>
+                  <th className={cn(TH, 'w-[110px] px-3 text-right')}>
+                    {t('finance.cashbook.in')}
+                  </th>
+                  <th className={cn(TH, 'w-[110px] px-5 text-right')}>
+                    {t('finance.cashbook.out')}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <CashbookLine key={row.id} row={row} onOpen={() => setOpen(row)} />
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {total > rows.length && (
+            // Paging metadata, not a money figure: rows beyond this page; a capped total has no exact count.
+            <p className="border-t border-divider px-5 py-[10px] text-badge text-subtle">
+              {book.data?.meta.totalCapped
+                ? t('finance.cashbook.olderMany')
+                : t('finance.cashbook.older', { count: total - rows.length })}
+            </p>
+          )}
+        </>
+      )}
+      {open && <MovementDialog row={open} onClose={() => setOpen(null)} />}
+    </Card>
+  );
+}
+
+function CashbookLine({ row, onOpen }: { row: CashbookRow; onOpen: () => void }) {
+  const { t } = useTranslation();
+  const isVoid = row.status === 'VOID';
+  const strike = isVoid && 'line-through opacity-50';
+  return (
+    <tr className="cursor-pointer border-t border-canvas hover:bg-canvas" onClick={onOpen}>
+      <td className={cn('px-5 py-[10px] text-compact whitespace-nowrap text-muted tnum', strike)}>
+        {formatDate(row.businessDate)}
+      </td>
+      <td className="px-3 py-[10px] text-compact text-ink-2">
+        {/* The row opens with the keyboard through its description (a button), not the whole <tr>. */}
+        {/* Enter / Space click the button; the click bubbles to the row's handler. */}
+        <button type="button" className={cn('text-left', strike)}>
+          {row.description}
+        </button>
+        {isVoid && (
+          // A void receipt keeps its amount on this line, not in the columns (`cxNote · amtStr`, P:9190).
+          <div className="mt-0.5 text-[11px] text-danger-strong">
+            {t('finance.cashbook.voidNote', {
+              reason: row.voidReason ?? '',
+              amount: formatMoney(row.amountIn || row.amountOut),
+            })}
+          </div>
+        )}
+      </td>
+      <td className="px-3 py-[10px] text-label whitespace-nowrap text-muted">{row.farmName}</td>
+      <td className="px-3 py-[10px] text-right text-body font-bold whitespace-nowrap text-brand-700 tnum">
+        {!isVoid && row.amountIn > 0 && `+${formatMoney(row.amountIn)}`}
+      </td>
+      <td className="px-5 py-[10px] text-right text-body font-bold whitespace-nowrap text-danger tnum">
+        {!isVoid && row.amountOut > 0 && `−${formatMoney(row.amountOut)}`}
+      </td>
+    </tr>
+  );
+}

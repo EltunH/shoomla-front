@@ -1428,6 +1428,93 @@
       "write-offs": {
         "label": "Ziyan"
       }
+    },
+    "cash": {
+      "total": "Ümumi kassa qalığı",
+      "totalHint": "Hər bağın hesabı ayrı",
+      "balanceOf": "{{farm}} — kassa qalığı",
+      "balanceHint": "indi kassada olan real pul",
+      "notCounted": "sayım aparılmayıb",
+      "countMatched": "uyğun",
+      "lastCount": "son sayım: {{date}} · {{result}}",
+      "count": "Kassanı say"
+    },
+    "cashbook": {
+      "title": "Kassa hərəkətləri",
+      "subtitle": "— TƏK jurnal: seçilmiş bağın BÜTÜN pul giriş-çıxışları + ödəniş qəbzləri (ləğv də burada), ən yenisi üstdə · sətrə klik → ətraflı",
+      "searchLabel": "Kassa hərəkətlərində axtar",
+      "search": "hərəkətlərdə axtar…",
+      "results": "{{count}} nəticə",
+      "all": "Hamısı",
+      "kinds": {
+        "SALE": "Satış",
+        "EVENT": "Məsrəf & Sərmayə",
+        "PURCHASE": "Anbar alışı",
+        "TRANSFER": "Köçürmə",
+        "CASH_OP": "Mədaxil/Məxaric",
+        "OWNER_WITHDRAWAL": "Sahibkar çıxışı",
+        "PAYMENT_IN": "ÖD — alınan",
+        "PAYMENT_OUT": "ÖD — verilən"
+      },
+      "hints": {
+        "SALE": "Burada yalnız NAĞD satışlar görünür — pul həmin gün kassaya girənlər. Nisyə satış pul yaratmır: ödəniş alınanda «Ödənişlər (ÖD)» sətri kimi düşür. Köhnə demo satışlar kassa açılış balansının içindədir.",
+        "PURCHASE": "Burada yalnız NAĞD anbar alışları görünür — nisyə alışın pulu ödəniş qəbzi (ÖD) ilə düşür."
+      },
+      "empty": "Hələ kassa hərəkəti yoxdur — satış, məsrəf, köçürmə və ödənişlər burada xronoloji görünəcək.",
+      "date": "Tarix",
+      "description": "Təsvir",
+      "kassa": "Kassa",
+      "in": "Mədaxil",
+      "out": "Məxaric",
+      "voidNote": "LƏĞV · {{reason}} · {{amount}}",
+      "older": "+{{count}} daha köhnə hərəkət göstərilmir — yuxarıdakı kart qalıqları hamısını ehtiva edir",
+      "olderMany": "Daha köhnə hərəkətlər göstərilmir — yuxarıdakı kart qalıqları hamısını ehtiva edir"
+    },
+    "movement": {
+      "date": "Tarix",
+      "kassa": "Kassa",
+      "kassaOf": "{{farm}} kassası",
+      "party": "Tərəf",
+      "docNo": "Sənəd №",
+      "assignedBy": "Tapşırıq verən",
+      "executedBy": "İcra / qəbul edən",
+      "note": "Qeyd",
+      "status": "Status",
+      "void": "LƏĞV EDİLİB — {{reason}}",
+      "kinds": {
+        "SALE": {
+          "title": "Satış — nağd mədaxil",
+          "explain": "Nağd satış — pul həmin gün bu kassaya GİRİB. Mənbə qeyd Gəlir bölməsindədir; nisyə satışlar bura düşmür (pul hərəkəti yoxdur — ödəniş alınanda ÖD qəbzi düşür)."
+        },
+        "EVENT": {
+          "title": "Məsrəf / Sərmayə ödənişi",
+          "explain": "Ödənilmiş məsrəf/sərmayə — pul kassadan ÇIXIB. Mənbə qeyd Məsrəf və ya Sərmayə bölməsindədir; ödənilməmiş (borc) qeydlər bura düşmür — onlar Verəcəklərdə gözləyir."
+        },
+        "PURCHASE": {
+          "title": "Anbar alışı — nağd",
+          "explain": "Nağd anbar alışı — pul kassadan çıxıb, material Materiallar & Anbara mədaxil olub. Nisyə alışlar bura düşmür — borc bağlananda ÖD qəbzi görünür."
+        },
+        "TRANSFER": {
+          "title": "Bağlararası köçürmə",
+          "explain": "Bağlararası köçürmə — pul bir kassadan çıxıb, digərinə girib (jurnalda iki əks sətir). Yaranan borc/alacaq Balanslar → bağlararası bölmələrində izlənir."
+        },
+        "CASH_OP": {
+          "title": "Mədaxil / Məxaric",
+          "explain": "Əl ilə kassa əməliyyatı — mədaxil (pul qoyuluşu) və ya məxaric (pul götürülüşü); səbəb qeyd sahəsindədir. Pul çıxan hər əməliyyatda tapşıran + icra edən iz üçün məcburidir."
+        },
+        "OWNER_WITHDRAWAL": {
+          "title": "Sahibkar çıxışı",
+          "explain": "Sahibkar çıxışı — KAPİTALDAN çıxarışdır, xərc deyil: mənfəətə (P&L) girmir. Hamısını görmək üçün jurnalda «Sahibkar çıxışı» çipini seç."
+        },
+        "PAYMENT_IN": {
+          "title": "Borc ödənişi (ÖD)",
+          "explain": "Borc ödənişi qəbzi. «Bağlı qeyd» yazılıbsa ödəniş MƏHZ o qeydi örtür; yazılmayıbsa tərəfin borclarını KÖHNƏDƏN YENİYƏ (FIFO) bağlayır. Ləğv edilmiş qəbz kitabda üstüxətli qalır — tarixçə itmir."
+        },
+        "PAYMENT_OUT": {
+          "title": "Borc ödənişi (ÖD)",
+          "explain": "Borc ödənişi qəbzi. «Bağlı qeyd» yazılıbsa ödəniş MƏHZ o qeydi örtür; yazılmayıbsa tərəfin borclarını KÖHNƏDƏN YENİYƏ (FIFO) bağlayır. Ləğv edilmiş qəbz kitabda üstüxətli qalır — tarixçə itmir."
+        }
+      }
     }
   }
 }

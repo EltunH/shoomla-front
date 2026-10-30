@@ -133,7 +133,8 @@ export function StocktakeDialog({ farmId, row, onClose }: StocktakeDialogProps) 
       open
       // A pending save keeps the modal: its answer (toast, field errors) needs it mounted.
       onOpenChange={(open) => !open && !save.isPending && onClose()}
-      width="narrowWide"
+      width="narrow"
+      grows
       variant="confirm"
       title={t('materials.stocktake.title', { name: row.materialName })}
       icon={

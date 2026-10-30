@@ -271,3 +271,18 @@ primary takes the free width (`flex:2`, P:8457); land «Filtr» grows with it. `
 | Header primary and the lock chip disabled «tezliklə» | forms and the lock modal come with their sub-phases (17f-17n) |
 | «İxrac» disabled «tezliklə»                          | finance export is not built in the backend (AN-115)           |
 | Tabs are buttons with `aria-pressed`, not divs       | keyboard and screen-reader access; same look                  |
+
+## Finance 17c (Kassa: kassa cards, cashbook, movement detail)
+
+Compared 2026-10-30 at 1280 and 390 (Sahib, Quba Bağı). Kassa card (236 x 183 at 1280, 362 x 161 at 390), its
+lines, «Kassanı say», the cashbook header, search and the nine kind chips sit at the same offsets as the prototype
+(card to cashbook 214 / 192 px, header to chips 89 / 135 px). The prototype demo has no movements, so the table was
+checked against its markup values.
+
+| Difference                                                       | Why                                                                                         |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| No section cards / «Bu gün» / balances above the kassa cards yet | 17d builds them with their totals (AN-102..AN-104), so cards and lists read one source      |
+| Cashbook table scrolls sideways on a phone (min 520px)           | PATTERNS 4: tables scroll; the prototype's `overflow:hidden` card would cut the amounts off |
+| «Kassanı say» disabled «tezliklə»                                | kassa count is 17o (AN-101)                                                                 |
+| Rows dim while a new search / chip answer is loading             | the previous answer stays on screen (keepPreviousData); dimming says it is not the new one  |
+| Opening shows as «Açılış qalığı · KS-001» in the book            | backend `OPENING` (Q52); the prototype has no opening operation                             |

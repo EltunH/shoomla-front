@@ -14,10 +14,13 @@ const WIDTHS = {
   narrow: 'max-w-[430px]',
   detail: 'max-w-[460px]',
   large: 'max-w-[520px]',
+  // Cashbook movement detail (P:3311).
+  movement: 'max-w-[440px]',
   wide: 'max-w-[420px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]',
-  // A 430px card with five or more children (stocktake P:6079) widens like `wide` from 960px up (L59).
-  narrowWide: 'max-w-[430px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]',
 } as const;
+
+/** The prototype widens a card with five or more children to min(880px, 92vw) from 960px up (L59). */
+const GROWS = 'lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]';
 
 type ModalProps = {
   open: boolean;
@@ -28,6 +31,8 @@ type ModalProps = {
   icon?: ReactNode;
   footer?: ReactNode;
   width?: keyof typeof WIDTHS;
+  /** Five or more children in the prototype card: the base width, and 880px from 960px up (`wide` = compact + this). */
+  grows?: boolean;
   /**
    * form: 17px title, close button, buttons on the left (catAdd L4140). confirm: icon tile + 16px title, no close
    * button, buttons on the right (regDelOpen L4021). list: 16px title, close button, 6px under the header, buttons on
@@ -49,6 +54,7 @@ export function Modal({
   icon,
   footer,
   width = 'compact',
+  grows = false,
   variant = 'form',
   children,
 }: ModalProps) {
@@ -65,6 +71,7 @@ export function Modal({
             className={cn(
               'flex max-h-[calc(100vh-40px)] w-full animate-fade flex-col overflow-hidden rounded-modal bg-surface px-6 py-4 lg:px-[34px] lg:py-[26px]',
               WIDTHS[width],
+              grows && GROWS,
             )}
           >
             <div className="flex items-center justify-between gap-[10px] border-b border-hairline pb-[10px]">

@@ -26,6 +26,14 @@ test('an unauthenticated visit is sent to the login page', async () => {
   expect(router.state.location.pathname).toBe(ROUTES.login);
 });
 
+test('after sign-in the user comes back to the full address, query included', async () => {
+  const { user, router } = renderApp(`${MODULE_PATHS.finance}?tab=cash`);
+  await screen.findByRole('heading', { name: t('auth.loginTitle') });
+  await fillLogin(user, 'sahib@shoomla.az', MOCK_PASSWORD);
+  await screen.findByRole('heading', { name: t('shell.nav.finance') });
+  expect(router.state.location.search).toBe('?tab=cash');
+});
+
 test('wrong credentials show one generic error banner', async () => {
   const { user } = renderApp(ROUTES.login);
   await fillLogin(user, 'sahib@shoomla.az', 'wrong-password');

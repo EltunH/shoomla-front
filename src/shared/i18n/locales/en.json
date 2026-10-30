@@ -1428,6 +1428,93 @@
       "write-offs": {
         "label": "Losses"
       }
+    },
+    "cash": {
+      "total": "Total cash",
+      "totalHint": "Each farm keeps its own account",
+      "balanceOf": "{{farm}} — cash balance",
+      "balanceHint": "real money in the kassa now",
+      "notCounted": "not counted yet",
+      "countMatched": "matched",
+      "lastCount": "last count: {{date}} · {{result}}",
+      "count": "Count the kassa"
+    },
+    "cashbook": {
+      "title": "Cash movements",
+      "subtitle": "— ONE journal: ALL money in and out of the selected farm + payment receipts (voids too), newest first · click a row for details",
+      "searchLabel": "Search cash movements",
+      "search": "search movements…",
+      "results": "{{count}} results",
+      "all": "All",
+      "kinds": {
+        "SALE": "Sales",
+        "EVENT": "Expense & capex",
+        "PURCHASE": "Stock purchases",
+        "TRANSFER": "Transfers",
+        "CASH_OP": "Cash in/out",
+        "OWNER_WITHDRAWAL": "Owner withdrawals",
+        "PAYMENT_IN": "Receipts — in",
+        "PAYMENT_OUT": "Receipts — out"
+      },
+      "hints": {
+        "SALE": "Only CASH sales show here — money that entered the kassa that day. A credit sale moves no money: it shows as a receipt row when payment comes in. Old demo sales are inside the opening balance.",
+        "PURCHASE": "Only CASH stock purchases show here — a credit purchase's money shows with its payment receipt."
+      },
+      "empty": "No cash movements yet — sales, expenses, transfers and payments will show here in order.",
+      "date": "Date",
+      "description": "Description",
+      "kassa": "Kassa",
+      "in": "In",
+      "out": "Out",
+      "voidNote": "VOID · {{reason}} · {{amount}}",
+      "older": "+{{count}} older movements not shown — the card balances above include them all",
+      "olderMany": "Older movements not shown — the card balances above include them all"
+    },
+    "movement": {
+      "date": "Date",
+      "kassa": "Kassa",
+      "kassaOf": "{{farm}} kassa",
+      "party": "Party",
+      "docNo": "Document №",
+      "assignedBy": "Ordered by",
+      "executedBy": "Carried out / received by",
+      "note": "Note",
+      "status": "Status",
+      "void": "VOIDED — {{reason}}",
+      "kinds": {
+        "SALE": {
+          "title": "Sale — cash in",
+          "explain": "Cash sale — the money ENTERED this kassa that day. The source record is under Income; credit sales are not here (no money moved — a receipt appears when payment comes in)."
+        },
+        "EVENT": {
+          "title": "Expense / capex payment",
+          "explain": "Paid expense/capex — the money LEFT the kassa. The source record is under Expense or Capex; unpaid (owed) records are not here — they wait under Payables."
+        },
+        "PURCHASE": {
+          "title": "Stock purchase — cash",
+          "explain": "Cash stock purchase — the money left the kassa and the material entered Materials & Stock. Credit purchases are not here — a receipt appears when the debt is paid."
+        },
+        "TRANSFER": {
+          "title": "Inter-farm transfer",
+          "explain": "Inter-farm transfer — the money left one kassa and entered the other (two opposite rows in the book). The resulting debt/receivable is tracked under Balances → inter-farm."
+        },
+        "CASH_OP": {
+          "title": "Cash in / out",
+          "explain": "Manual kassa operation — cash in (money put in) or cash out (money taken); the reason is in the note. Every operation that takes money out needs who ordered it and who carried it out."
+        },
+        "OWNER_WITHDRAWAL": {
+          "title": "Owner withdrawal",
+          "explain": "Owner withdrawal — taken from EQUITY, not an expense: it does not enter profit (P&L). Pick the «Owner withdrawals» chip to see them all."
+        },
+        "PAYMENT_IN": {
+          "title": "Debt payment (receipt)",
+          "explain": "Debt payment receipt. With a «linked record» the payment covers THAT record; without one it closes the party's debts OLDEST FIRST (FIFO). A voided receipt stays struck in the book — history is kept."
+        },
+        "PAYMENT_OUT": {
+          "title": "Debt payment (receipt)",
+          "explain": "Debt payment receipt. With a «linked record» the payment covers THAT record; without one it closes the party's debts OLDEST FIRST (FIFO). A voided receipt stays struck in the book — history is kept."
+        }
+      }
     }
   }
 }
