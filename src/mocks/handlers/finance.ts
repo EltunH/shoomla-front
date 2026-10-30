@@ -1394,6 +1394,175 @@ function recordIncome(request: Request, data: IncomeData, isSale: boolean) {
   return ok(record, 201);
 }
 
+const perKgE4 = (cost: number, gram: number) =>
+  gram > 0 ? Math.round((cost * 100_000) / gram) : null;
+/** Margin ₼/kq × 10⁴ from a price in qəpik per kq and a cost in ₼/kq × 10⁴. */
+const spread = (price: number | null, cost: number | null) =>
+  price === null || cost === null ? null : price * 100 - cost;
+
+/**
+ * AN-123 (inferred): the cost model of `CreateMayaFunctions` (S8:206) in small: a line on a variety is direct cost, a
+ * kvartal line is shared over its varieties by harvest weight, a whole-farm record over the kvartals by area.
+ */
+function mayaOverview(farmIds: string[]) {
+  const parcels = db.parcels.filter(
+    (item) => farmIds.includes(item.farmId) && item.status === 'ACTIVE',
+  );
+  const costs = db.financeEvents.filter(
+    (item) =>
+      item.kind === 'EXPENSE' && item.status === 'CONFIRMED' && farmIds.includes(item.farmId),
+  );
+  const harvestOf = (parcelId: string) => {
+    const byVariety = new Map<string, number>();
+    for (const entry of db.workEntries) {
+      if (entry.status !== 'COMPLETED' || entry.parcelId !== parcelId) continue;
+      for (const fact of entry.harvest) {
+        byVariety.set(fact.varietyId, (byVariety.get(fact.varietyId) ?? 0) + fact.quantityGram);
+      }
+    }
+    return byVariety;
+  };
+  const areaOf = (farmId: string) =>
+    parcels
+      .filter((item) => item.farmId === farmId)
+      .reduce((sum, item) => sum + parcelFigures(item).areaM2, 0);
+  const farmPool = (farmId: string) =>
+    costs
+      .filter((item) => item.farmId === farmId && !item.lines)
+      .reduce((sum, item) => sum + item.amount, 0);
+
+  const parcelRows = parcels.flatMap((parcel) => {
+    const harvest = harvestOf(parcel.id);
+    const total = [...harvest.values()].reduce((a, b) => a + b, 0);
+    const lines = costs
+      .flatMap((item) => item.lines ?? [])
+      .filter((line) => line.parcelId === parcel.id);
+    const direct = new Map<string, number>();
+    let pool = 0;
+    for (const line of lines) {
+      if (line.varietyId)
+        direct.set(line.varietyId, (direct.get(line.varietyId) ?? 0) + line.amount);
+      else pool += line.amount;
+    }
+    const area = areaOf(parcel.farmId);
+    if (area > 0) {
+      pool += Math.round((farmPool(parcel.farmId) * parcelFigures(parcel).areaM2) / area);
+    }
+    const ids = [...new Set([...harvest.keys(), ...direct.keys()])];
+    const varieties = ids.map((id) => {
+      const gram = harvest.get(id) ?? 0;
+      const share = total > 0 ? Math.round((pool * gram) / total) : 0;
+      const own = direct.get(id) ?? 0;
+      return {
+        id,
+        name: VARIETIES.find((item) => item.id === id)?.name ?? '',
+        harvestGram: gram,
+        direct: own,
+        share,
+        total: own + share,
+        costPerKgE4: perKgE4(own + share, gram),
+      };
+    });
+    const cost = pool + [...direct.values()].reduce((a, b) => a + b, 0);
+    if (cost === 0 && total === 0) return [];
+    const rates = varieties.flatMap((row) => row.costPerKgE4 ?? []);
+    return [
+      {
+        parcelId: parcel.id,
+        farmId: parcel.farmId,
+        name: parcelText(parcel.id),
+        productId: parcel.productId,
+        productName: PRODUCTS.find((item) => item.id === parcel.productId)?.name ?? '',
+        varietiesText: varieties.map((row) => row.name).join(', '),
+        harvestGram: total,
+        cost,
+        costMinE4: rates.length ? Math.min(...rates) : null,
+        costMaxE4: rates.length ? Math.max(...rates) : null,
+        unassignedHarvestGram: 0,
+        varieties,
+      },
+    ];
+  });
+
+  const salePrice = (farmId: string, name: string) => {
+    const sales = salesOf([farmId]).filter(
+      (row) => row.state !== 'VOID' && row.product?.endsWith(name) && row.quantityGram,
+    );
+    const gram = sales.reduce((sum, row) => sum + (row.quantityGram ?? 0), 0);
+    const amount = sales.reduce((sum, row) => sum + row.amount, 0);
+    return gram > 0 ? Math.round((amount * 1000) / gram) : null;
+  };
+  const groups = new Map<string, typeof parcelRows>();
+  for (const row of parcelRows.filter((item) => item.varieties.length > 0)) {
+    const key = `${row.farmId}|${row.productId}`;
+    groups.set(key, [...(groups.get(key) ?? []), row]);
+  }
+  const fruits = [...groups.entries()].map(([key, rows]) => {
+    const first = rows[0];
+    const merged = new Map<string, { harvestGram: number; cost: number }>();
+    for (const row of rows.flatMap((item) => item.varieties)) {
+      const found = merged.get(row.name) ?? { harvestGram: 0, cost: 0 };
+      merged.set(row.name, {
+        harvestGram: found.harvestGram + row.harvestGram,
+        cost: found.cost + row.total,
+      });
+    }
+    // Only what entered a variety: the share of a kvartal without harvest stays out of the cost price (P:12017).
+    const harvestGram = [...merged.values()].reduce((sum, item) => sum + item.harvestGram, 0);
+    const cost = [...merged.values()].reduce((sum, item) => sum + item.cost, 0);
+    const costPerKg = perKgE4(cost, harvestGram);
+    const farmId = first?.farmId ?? '';
+    const prices = [...merged.keys()].map((name) => ({
+      name,
+      price: salePrice(farmId, name),
+      ...(merged.get(name) ?? { harvestGram: 0, cost: 0 }),
+    }));
+    const sold = salesOf([farmId]).filter(
+      (row) => row.state !== 'VOID' && prices.some((item) => row.product?.endsWith(item.name)),
+    );
+    const soldGram = sold.reduce((sum, row) => sum + (row.quantityGram ?? 0), 0);
+    const soldAmount = sold.reduce((sum, row) => sum + row.amount, 0);
+    const fruitPrice = soldGram > 0 ? Math.round((soldAmount * 1000) / soldGram) : null;
+    return {
+      key,
+      farmName: farmName(farmId),
+      productName: first?.productName ?? '',
+      harvestGram,
+      cost,
+      costPerKgE4: costPerKg,
+      salePrice: fruitPrice,
+      marginE4: spread(fruitPrice, costPerKg),
+      varieties: prices.map((item) => {
+        const rate = perKgE4(item.cost, item.harvestGram);
+        const off = rate !== null && costPerKg ? (rate - costPerKg) / costPerKg : 0;
+        return {
+          name: item.name,
+          harvestGram: item.harvestGram,
+          cost: item.cost,
+          costPerKgE4: rate,
+          salePrice: item.price,
+          marginE4: spread(item.price, rate),
+          deviationPercent: Math.abs(off) > 0.2 ? Math.round(off * 100) : null,
+        };
+      }),
+    };
+  });
+  return {
+    seasonCount: db.seasons.filter(
+      (item) => item.status === 'OPEN' && farmIds.includes(item.farmId),
+    ).length,
+    fruits: fruits.toSorted((a, b) =>
+      `${a.farmName}${a.productName}`.localeCompare(`${b.farmName}${b.productName}`),
+    ),
+    // The mock's own keys (`farmId`, `productId`) ride along; the client schema drops them.
+    parcels: parcelRows,
+    unallocated: farmIds.flatMap((farmId) => {
+      const amount = farmPool(farmId);
+      return amount > 0 && areaOf(farmId) === 0 ? [{ farmName: farmName(farmId), amount }] : [];
+    }),
+  };
+}
+
 /** The sale's share of a channel (P:10832): amount share in whole percents, weighted price, record count. */
 function channelCard(key: 'LOCAL' | 'EXPORT', rows: SaleMockRow[], total: number) {
   const amount = rows.reduce((sum, row) => sum + row.amount, 0);
@@ -1724,6 +1893,14 @@ export const financeHandlers = [
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
     return recordIncome(request, body.data, false);
   }),
+  // AN-123 (inferred path): the Maya tab.
+  http.get(`${v1}/finance/maya/overview`, ({ request }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const scoped = farmsOf(request);
+    if (!scoped) return outOfScope();
+    return ok(mayaOverview(scoped.map((farm) => farm.id)));
+  }),
   // W4b `GET /v1/finance/income-summary` (S8:208) as «Satış xülasəsi» reads it; totals, cards and the warning AN-100.
   http.get(`${v1}/finance/income-summary`, ({ request }) => {
     const denied = guard(request, READERS);
@@ -1737,10 +1914,11 @@ export const financeHandlers = [
     const balance = productBalance(farmIds);
     const harvestedGram = balance.reduce((sum, row) => sum + row.harvestedGram, 0);
     const soldGram = balance.reduce((sum, row) => sum + row.soldGram, 0);
-    const costs = expenseRows(farmIds)
-      .filter((row) => row.kind === 'EXPENSE' && row.state !== 'VOID')
-      .reduce((sum, row) => sum + row.amount, 0);
-    const cost = harvestedGram > 0 ? Math.round((costs * quantityGram) / harvestedGram) : null;
+    // One live maya: the same varieties the Maya tab shows (`_farmSort`, P:12531).
+    const lines = mayaOverview(farmIds).fruits.flatMap((fruit) => fruit.varieties);
+    const costs = lines.reduce((sum, row) => sum + row.cost, 0);
+    const mayaGram = lines.reduce((sum, row) => sum + row.harvestGram, 0);
+    const cost = mayaGram > 0 ? Math.round((costs * quantityGram) / mayaGram) : null;
     const ratio = harvestedGram > 0 ? soldGram / harvestedGram : 0;
     const local = sales.filter((row) => !row.isExport);
     const exported = sales.filter((row) => row.isExport);
@@ -1750,7 +1928,7 @@ export const financeHandlers = [
       averagePrice: quantityGram > 0 ? Math.round((salesTotal * 1000) / quantityGram) : null,
       cost,
       margin: cost === null ? null : salesTotal - cost,
-      costPerKgE4: harvestedGram > 0 ? Math.round((costs * 100_000) / harvestedGram) : null,
+      costPerKgE4: perKgE4(costs, mayaGram),
       channels: [
         ...(local.length ? [channelCard('LOCAL', local, salesTotal)] : []),
         ...(exported.length ? [channelCard('EXPORT', exported, salesTotal)] : []),

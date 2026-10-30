@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { financeKeys } from '@/features/finance';
 import { isApiError } from '@/shared/api';
 import type {
   CloseSeasonRequest,
@@ -16,7 +17,13 @@ import { plantingKeys, plantingsApi } from './plantingsApi';
 // A planting write changes the list, the card and the land screens that show varieties: refresh this farm's data.
 function useInvalidateFarmPlantings(farmId: string) {
   const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: plantingKeys.farm(farmId) });
+  return async () => {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: plantingKeys.farm(farmId) }),
+      // The Maya tab reads the seasons.
+      queryClient.invalidateQueries({ queryKey: financeKeys.all }),
+    ]);
+  };
 }
 
 export function useCreatePlantingMutation(farmId: string) {

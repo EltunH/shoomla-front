@@ -1980,3 +1980,117 @@ test('a refused beh leaves no sale behind', async () => {
   ).rejects.toMatchObject({ field: 'receivedById' });
   expect(db.financeEvents).toHaveLength(before);
 });
+
+// Maya tab (FINANCE_SPEC 2.4, 17l-1).
+const mayaAnswer = {
+  seasonCount: 3,
+  fruits: [
+    {
+      key: 'f1|alma',
+      farmName: 'Quba Bağı',
+      productName: 'Alma',
+      harvestGram: 6_000_000,
+      cost: 117_138,
+      costPerKgE4: 1_952,
+      salePrice: 80,
+      marginE4: 6_048,
+      varieties: [
+        {
+          name: 'Fuji',
+          harvestGram: 1_000_000,
+          cost: 37_105,
+          costPerKgE4: 3_711,
+          salePrice: null,
+          marginE4: null,
+          deviationPercent: 90,
+        },
+      ],
+    },
+  ],
+  parcels: [
+    {
+      parcelId: 'f1k1',
+      name: 'Alma bağı · Kvartal 1',
+      productName: 'Alma',
+      varietiesText: 'Fuji',
+      harvestGram: 1_000_000,
+      cost: 37_105,
+      costMinE4: 3_711,
+      costMaxE4: 3_711,
+      unassignedHarvestGram: 0,
+      varieties: [
+        {
+          name: 'Fuji',
+          harvestGram: 1_000_000,
+          direct: 7_105,
+          share: 30_000,
+          total: 37_105,
+          costPerKgE4: 3_711,
+        },
+      ],
+    },
+    {
+      parcelId: 'f1k2',
+      name: 'Alma bağı · Kvartal 2',
+      productName: 'Alma',
+      varietiesText: '',
+      harvestGram: 0,
+      cost: 5_000,
+      costMinE4: null,
+      costMaxE4: null,
+      unassignedHarvestGram: 0,
+      varieties: [],
+    },
+  ],
+  unallocated: [{ farmName: 'Şamaxı Bağı', amount: 12_000 }],
+};
+
+test('Maya shows the backend figures: fruit average first, varieties and kvartals open on a click', async () => {
+  server.use(http.get(`${env.apiBaseUrl}/v1/finance/maya/overview`, () => ok(mayaAnswer)));
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(`${MODULE_PATHS.finance}?tab=cost-price`);
+  await screen.findByText(t('finance.maya.title'));
+  expect(screen.getByText('Bütün sezonlar cari · 3 (bağ · məhsul)')).toBeVisible();
+  const fruit = screen.getByRole('button', { name: /^Alma.*sort/ });
+  expect(fruit).toHaveTextContent('0,1952');
+  expect(fruit).toHaveTextContent('1 sort ortadan ±20%-dən çox fərqlənir');
+  expect(screen.queryByText('+90% ortadan')).toBeNull();
+  await user.click(fruit);
+  expect(screen.getByText('+90% ortadan')).toBeVisible();
+  expect(screen.getByText(t('finance.maya.noSale'))).toBeVisible();
+
+  expect(screen.getByText(t('finance.maya.chipNoHarvest'))).toBeVisible();
+  await user.click(screen.getByRole('button', { name: /Kvartal 1/ }));
+  expect(screen.getByRole('columnheader', { name: t('finance.maya.colDirect') })).toBeVisible();
+  await user.click(screen.getByRole('button', { name: /Kvartal 2/ }));
+  expect(screen.getByText(t('finance.maya.noHarvestNote'))).toBeVisible();
+  expect(screen.getByText(/Şamaxı Bağı: ümumi bağ xərci/)).toBeVisible();
+});
+
+test('Maya mock: fruit and variety rows come from the records; a void expense stays out', async () => {
+  signInAs('sahib@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  const before = await financeApi.mayaOverview('f1');
+  expect(before.fruits.length).toBeGreaterThan(0);
+  expect(before.parcels.every((row) => row.name.includes('Kvartal'))).toBe(true);
+  const total = (data: typeof before) => data.parcels.reduce((sum, row) => sum + row.cost, 0);
+  const live = db.financeEvents.find((item) => item.docNo === 'MS-001');
+  if (!live) throw new Error('No MS-001');
+  await financeApi.cancelEvent(live.id, 'səhv qeyd');
+  expect(total(await financeApi.mayaOverview('f1'))).toBeLessThan(total(before));
+});
+
+test('Maya mock: the fruit average is the variety cost over their harvest, and the Gəlir note agrees', async () => {
+  signInAs('sahib@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  const { fruits } = await financeApi.mayaOverview('f1');
+  const alma = fruits.find((fruit) => fruit.productName === 'Alma');
+  if (!alma) throw new Error('No Alma');
+  expect(alma.cost).toBe(alma.varieties.reduce((sum, row) => sum + row.cost, 0));
+  // A weighted average sits between its parts.
+  const rates = alma.varieties.flatMap((row) => row.costPerKgE4 ?? []);
+  expect(alma.costPerKgE4).toBeGreaterThanOrEqual(Math.min(...rates));
+  expect(alma.costPerKgE4).toBeLessThanOrEqual(Math.max(...rates));
+  expect(fruits.every((fruit) => fruit.varieties.length > 0)).toBe(true);
+  expect((await financeApi.incomeSummary('f1')).costPerKgE4).not.toBeNull();
+});

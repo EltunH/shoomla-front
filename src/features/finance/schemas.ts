@@ -437,6 +437,63 @@ export const productBalanceSchema = z.array(
   }),
 );
 
+/**
+ * `GET /v1/finance/maya/overview?farmId`: the Maya tab of the farm scope, current seasons. NOT IN BACKEND YET in this
+ * shape (AN-123, built on `/finance/maya`, S8:208), (inferred). Cost and margin are ₼/kq × 10⁴, `salePrice` qəpik per kq. `deviationPercent`
+ * is set only past ±20% of the fruit average (owner 2026-10-19).
+ */
+export const mayaOverviewSchema = z.object({
+  seasonCount: z.number().int(),
+  fruits: z.array(
+    z.object({
+      key: z.string(),
+      farmName: z.string(),
+      productName: z.string(),
+      harvestGram: z.number().int(),
+      cost: z.number().int(),
+      costPerKgE4: z.number().int().nullable(),
+      salePrice: z.number().int().nullable(),
+      marginE4: z.number().int().nullable(),
+      varieties: z.array(
+        z.object({
+          name: z.string(),
+          harvestGram: z.number().int(),
+          cost: z.number().int(),
+          costPerKgE4: z.number().int().nullable(),
+          salePrice: z.number().int().nullable(),
+          marginE4: z.number().int().nullable(),
+          deviationPercent: z.number().int().nullable(),
+        }),
+      ),
+    }),
+  ),
+  parcels: z.array(
+    z.object({
+      parcelId: z.string(),
+      name: z.string(),
+      productName: z.string(),
+      varietiesText: z.string(),
+      harvestGram: z.number().int(),
+      cost: z.number().int(),
+      costMinE4: z.number().int().nullable(),
+      costMaxE4: z.number().int().nullable(),
+      unassignedHarvestGram: z.number().int(),
+      varieties: z.array(
+        z.object({
+          name: z.string(),
+          harvestGram: z.number().int(),
+          direct: z.number().int(),
+          share: z.number().int(),
+          total: z.number().int(),
+          costPerKgE4: z.number().int().nullable(),
+        }),
+      ),
+    }),
+  ),
+  /** Whole-farm cost with no harvest to share it over yet (P:12522). */
+  unallocated: z.array(z.object({ farmName: z.string(), amount: z.number().int() })),
+});
+
 /** Registry finance category (PRg:58) as `GET /v1/finance/categories?farmId&kind` lists it; (inferred path). */
 export const financeCategorySchema = z.object({
   id: z.string(),

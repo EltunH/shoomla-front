@@ -13,6 +13,7 @@ import { CapexDrawer } from './CapexDrawer';
 import { CapexView } from './CapexView';
 import { ExpenseDrawer } from './ExpenseDrawer';
 import { CashView } from './CashView';
+import { CostPriceView } from './CostPriceView';
 import { ExpenseView } from './ExpenseView';
 import { FinanceTabs } from './FinanceTabs';
 import { IncomeDrawer } from './IncomeDrawer';
@@ -136,6 +137,8 @@ export function FinanceView() {
           farmId={farmId}
           onOpenWriteOffs={() => setParams({ tab: 'write-offs' }, { replace: true })}
         />
+      ) : tab === 'cost-price' ? (
+        <CostPriceView key={farmId ?? 'all'} farmId={farmId} />
       ) : tab === 'capex' ? (
         <CapexView key={farmId ?? 'all'} farmId={farmId} />
       ) : (

@@ -24,6 +24,7 @@ import type {
   expenseSummarySchema,
   capexSummarySchema,
   incomePreviewSchema,
+  mayaOverviewSchema,
   incomeSummarySchema,
   productBalanceSchema,
   saleListSchema,
@@ -175,6 +176,9 @@ export type CapexSummary = z.infer<typeof capexSummarySchema>;
 export type IncomeSummary = z.infer<typeof incomeSummarySchema>;
 export type ProductBalanceRow = z.infer<typeof productBalanceSchema>[number];
 export type SaleRow = z.infer<typeof saleRowSchema>;
+export type MayaOverview = z.infer<typeof mayaOverviewSchema>;
+export type MayaFruit = MayaOverview['fruits'][number];
+export type MayaParcel = MayaOverview['parcels'][number];
 export type IncomePreview = z.infer<typeof incomePreviewSchema>;
 export type IncomePayment = ExpensePayment;
 /** `POST /v1/finance/sales/preview` body (AN-96): a sale, or the `amount` of income without a product. */

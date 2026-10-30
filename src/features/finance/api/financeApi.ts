@@ -6,6 +6,7 @@ import {
   balanceSummarySchema,
   capexSummarySchema,
   incomePreviewSchema,
+  mayaOverviewSchema,
   incomeSummarySchema,
   productBalanceSchema,
   saleListSchema,
@@ -85,6 +86,7 @@ export const financeKeys = {
   ) => [...financeKeys.farm(farmId), 'expenses', kind, group, filters, limit] as const,
   expenseSummary: (farmId: FarmScope, year: string) =>
     [...financeKeys.farm(farmId), 'expense-summary', year] as const,
+  mayaOverview: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'maya-overview'] as const,
   incomePreview: (body: IncomePreviewRequest) =>
     [...financeKeys.farm(body.farmId), 'income-preview', body] as const,
   incomeSummary: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'income-summary'] as const,
@@ -240,6 +242,12 @@ export const financeApi = {
   expenseSummary: (farmId: FarmScope, year: string, signal?: AbortSignal) =>
     apiRequest('/finance/summary', expenseSummarySchema, {
       query: { ...farmQuery(farmId), kind: 'EXPENSE', year },
+      ...signalOption(signal),
+    }),
+  /** AN-123 (inferred path). */
+  mayaOverview: (farmId: FarmScope, signal?: AbortSignal) =>
+    apiRequest('/finance/maya/overview', mayaOverviewSchema, {
+      query: farmQuery(farmId),
       ...signalOption(signal),
     }),
   /** AN-96 (inferred path). */

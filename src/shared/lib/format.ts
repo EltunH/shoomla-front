@@ -72,8 +72,9 @@ export function formatTons(gram: number): string {
 }
 
 /** Unit cost ₼/kq × 10⁴ from the API (`costPerKgE4`), e.g. 1611 -> "0,1611 ₼/kq" (4 decimals, 3.08:79). */
-export function formatPerKg(valueE4: number): string {
-  return `${toPrototypeStyle(fourDecimalFormat, valueE4 / RATE_E4)}${NBSP}₼/kq`;
+export function formatPerKg(valueE4: number, { unit = true }: { unit?: boolean } = {}): string {
+  const rate = toPrototypeStyle(fourDecimalFormat, valueE4 / RATE_E4);
+  return unit ? `${rate}${NBSP}₼/kq` : rate;
 }
 
 /** Formats an ISO date (YYYY-MM-DD) or timestamp as DD.MM.YYYY. */

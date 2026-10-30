@@ -136,6 +136,13 @@ export function useExpenseSummaryQuery(farmId: string | null, year: string) {
   });
 }
 
+export function useMayaOverviewQuery(farmId: string | null) {
+  return useQuery({
+    queryKey: financeKeys.mayaOverview(farmId),
+    queryFn: ({ signal }) => financeApi.mayaOverview(farmId, signal),
+  });
+}
+
 export function useIncomeSummaryQuery(farmId: string | null) {
   return useQuery({
     queryKey: financeKeys.incomeSummary(farmId),

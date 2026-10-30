@@ -1,0 +1,524 @@
+import type { TFunction } from 'i18next';
+import { CalendarRange, Calculator, ChevronRight, TrendingUp } from 'lucide-react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
+import { canSee, useCurrentUser } from '@/features/auth';
+import { MODULE_PATHS } from '@/shared/config/routes';
+import { cn } from '@/shared/lib/cn';
+import { formatKg, formatMoney, formatPerKg } from '@/shared/lib/format';
+import { Callout, ComingSoon, ErrorState, ListSkeleton, Select } from '@/shared/ui';
+import { useMayaOverviewQuery } from '../api/useFinanceQueries';
+import type { MayaFruit, MayaParcel } from '../types';
+
+const FRUIT_GRID =
+  'grid grid-cols-[minmax(0,1.7fr)_repeat(5,minmax(0,1fr))] items-center gap-[10px]';
+const PARCEL_GRID =
+  'grid grid-cols-[minmax(185px,1.5fr)_minmax(130px,1fr)_100px_120px_175px_130px] items-center';
+const NOTE =
+  'mt-[9px] rounded-control border border-warning-border bg-warning-tint px-3 py-[9px] text-badge text-warning-strong';
+const PAGE = 20;
+
+type SortKey = 'parcel' | 'harvest' | 'cost' | 'maya';
+const HEADS = [
+  { key: 'parcel', label: 'finance.maya.colParcel', className: 'pl-[15px]' },
+  { key: 'harvest', label: 'finance.maya.colHarvest', className: 'justify-end' },
+  { key: 'cost', label: 'finance.maya.colCost', className: 'justify-end' },
+  { key: 'maya', label: 'finance.maya.colMaya', className: 'justify-end' },
+] as const satisfies { key: SortKey; label: string; className: string }[];
+/** Sort orders of the returned rows (P:12033): Kvartal ascending, the figures largest first. */
+const COMPARE: Record<SortKey, (a: MayaParcel, b: MayaParcel) => number> = {
+  parcel: (a, b) => a.name.localeCompare(b.name, 'az', { numeric: true }),
+  harvest: (a, b) => b.harvestGram - a.harvestGram,
+  cost: (a, b) => b.cost - a.cost,
+  maya: (a, b) => (b.costMaxE4 ?? -1) - (a.costMaxE4 ?? -1),
+};
+
+const perKg = (value: number | null) => (value === null ? '—' : formatPerKg(value));
+/** Sale prices keep two decimals (P:12095), cost and margin four. */
+const salePrice = (qepik: number | null, t: TFunction) =>
+  qepik === null ? null : t('finance.income.perKg', { price: formatMoney(qepik) });
+/** Signed ₼/kq margin (P:12104); the sign is the backend's figure, the frontend only formats it. */
+const signedPerKg = (value: number) => `${value >= 0 ? '+' : '−'}${formatPerKg(Math.abs(value))}`;
+
+/**
+ * «Maya» (FINANCE_SPEC 2.4, P:1521-1704): the season line, the farm × fruit maya with its varieties (owner 2026-10-19,
+ * product `Decisions.md:26`: the fruit average is the main figure, a variety ±20% off is amber) and the kvartal table.
+ * Every figure comes from `GET /v1/finance/maya/overview` (AN-123). Xərc-izahat is 17l-2, the attention list and the
+ * forecast 17l-3.
+ */
+export function CostPriceView({ farmId }: { farmId: string | null }) {
+  const { t } = useTranslation();
+  const { role } = useCurrentUser();
+  const maya = useMayaOverviewQuery(farmId);
+  const data = maya.data;
+  if (maya.isError) return <ErrorState error={maya.error} onRetry={() => void maya.refetch()} />;
+  if (!data) return <ListSkeleton rows={6} />;
+  const isEmpty = data.fruits.length === 0 && data.parcels.length === 0;
+
+  return (
+    <section className="rounded-card border border-border bg-surface p-[18px]">
+      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-[10px]">
+        <h2 className="flex items-center gap-2 text-input font-semibold text-ink">
+          <Calculator aria-hidden className="size-4 text-brand-600" />
+          {t('finance.maya.title')}
+        </h2>
+        <div className="flex flex-wrap items-center gap-[10px]">
+          <span className="rounded-control border border-hairline bg-canvas px-[10px] py-[7px] text-badge font-semibold text-muted">
+            {t('finance.maya.seasonsCurrent', { count: data.seasonCount })}
+          </span>
+          {/* Mühasib has no Əkmələr module: the link would end on a blocked page. */}
+          {canSee(role, 'plantings') && (
+            <Link
+              to={MODULE_PATHS.plantings}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-[7px] text-label font-semibold text-ink-2 hover:bg-canvas"
+            >
+              <CalendarRange aria-hidden className="size-[13px]" />
+              {t('finance.maya.manageSeasons')}
+            </Link>
+          )}
+        </div>
+      </div>
+
+      {isEmpty && (
+        <div className="mt-3">
+          <Callout tone="info">{t('finance.maya.empty')}</Callout>
+        </div>
+      )}
+      {data.fruits.length > 0 && <FruitTable fruits={data.fruits} isAllFarms={farmId === null} />}
+      {data.parcels.length > 0 && <ParcelTable parcels={data.parcels} />}
+      {data.unallocated.map((row) => (
+        <p key={row.farmName} className={NOTE}>
+          {t('finance.maya.unallocated', { farm: row.farmName, amount: formatMoney(row.amount) })}
+        </p>
+      ))}
+    </section>
+  );
+}
+
+function FruitTable({ fruits, isAllFarms }: { fruits: MayaFruit[]; isAllFarms: boolean }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
+  const toggle = (key: string) =>
+    setOpen((current) => {
+      const next = new Set(current);
+      if (!next.delete(key)) next.add(key);
+      return next;
+    });
+  return (
+    <div className="mt-3 mb-3 overflow-hidden rounded-[11px] border border-brand-100">
+      <div className="bg-brand-50 px-[15px] py-3 text-compact font-bold text-brand-800">
+        {t('finance.maya.fruitTitle')}
+      </div>
+      <div className="overflow-x-auto">
+        <div className="min-w-[640px]">
+          <div
+            className={cn(
+              FRUIT_GRID,
+              'border-b border-brand-100 px-[15px] py-[9px] text-[11px] font-bold tracking-[.03em] text-brand-800 uppercase',
+            )}
+          >
+            <span>{t('finance.maya.colFruit')}</span>
+            <span className="text-right">{t('finance.maya.colHarvest')}</span>
+            <span className="text-right">{t('finance.maya.colCost')}</span>
+            <span className="text-right">{t('finance.maya.colMaya')}</span>
+            <span className="text-right">{t('finance.maya.colSale')}</span>
+            <span className="text-right">{t('finance.maya.colMargin')}</span>
+          </div>
+          {fruits.map((fruit) => {
+            const isOpen = open.has(fruit.key);
+            const off = fruit.varieties.filter((item) => item.deviationPercent !== null).length;
+            return (
+              <div key={fruit.key} className="border-t border-divider">
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  onClick={() => toggle(fruit.key)}
+                  className={cn(
+                    FRUIT_GRID,
+                    'min-h-11 w-full px-[15px] py-3 text-left hover:bg-canvas',
+                  )}
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    <ChevronRight
+                      aria-hidden
+                      className={cn(
+                        'size-4 flex-none text-muted transition-transform',
+                        isOpen && 'rotate-90',
+                      )}
+                    />
+                    <span className="min-w-0">
+                      <span className="block text-[15px] font-bold text-ink">
+                        {fruit.productName}
+                      </span>
+                      <span
+                        className={cn(
+                          'mt-px block text-badge',
+                          off > 0 ? 'font-semibold text-warning' : 'text-muted',
+                        )}
+                      >
+                        {[
+                          isAllFarms ? fruit.farmName : null,
+                          t('finance.maya.varietyCount', { count: fruit.varieties.length }),
+                          off > 0 ? t('finance.maya.varietiesOff', { count: off }) : null,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </span>
+                    </span>
+                  </span>
+                  <span className="text-right text-body text-ink-2 tnum">
+                    {formatKg(fruit.harvestGram)}
+                  </span>
+                  <span className="text-right text-body text-ink-2 tnum">
+                    {formatMoney(fruit.cost)}
+                  </span>
+                  <span className="text-right text-base font-bold text-brand-700 tnum">
+                    {perKg(fruit.costPerKgE4)}
+                  </span>
+                  <span className="text-right text-body text-ink-2 tnum">
+                    {salePrice(fruit.salePrice, t) ?? '—'}
+                  </span>
+                  <Margin value={fruit.marginE4} className="text-body" />
+                </button>
+                {isOpen && (
+                  <div className="border-t border-divider bg-canvas">
+                    {fruit.varieties.map((variety) => (
+                      <div
+                        key={variety.name}
+                        className={cn(
+                          FRUIT_GRID,
+                          'min-h-11 border-t border-divider py-[9px] pr-[15px] pl-[39px]',
+                        )}
+                      >
+                        <span className="flex min-w-0 flex-wrap items-center gap-[7px]">
+                          <span className="text-body font-semibold text-ink">{variety.name}</span>
+                          {variety.deviationPercent !== null && (
+                            <span className="rounded-md border border-warning-border bg-warning-tint px-[7px] py-px text-caption font-bold text-warning-strong tnum">
+                              {t('finance.maya.deviation', {
+                                sign: variety.deviationPercent > 0 ? '+' : '−',
+                                percent: Math.abs(variety.deviationPercent),
+                              })}
+                            </span>
+                          )}
+                        </span>
+                        <span className="text-right text-compact text-ink-3 tnum">
+                          {formatKg(variety.harvestGram)}
+                        </span>
+                        <span className="text-right text-compact text-ink-3 tnum">
+                          {formatMoney(variety.cost)}
+                        </span>
+                        <span className="text-right text-body font-bold text-brand-700 tnum">
+                          {perKg(variety.costPerKgE4)}
+                        </span>
+                        <span className="text-right text-label text-ink-3 tnum">
+                          {variety.salePrice === null
+                            ? t('finance.maya.noSale')
+                            : t('finance.maya.salePrice', {
+                                price: salePrice(variety.salePrice, t),
+                              })}
+                        </span>
+                        <Margin value={variety.marginE4} className="text-label" unit />
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Margin({
+  value,
+  className,
+  unit = false,
+}: {
+  value: number | null;
+  className: string;
+  unit?: boolean;
+}) {
+  const { t } = useTranslation();
+  if (value === null) return <span />;
+  const text = signedPerKg(value);
+  return (
+    <span
+      className={cn(
+        'text-right font-bold tnum',
+        value >= 0 ? 'text-brand-700' : 'text-danger',
+        className,
+      )}
+    >
+      {unit ? t('finance.maya.marginOf', { value: text }) : text}
+    </span>
+  );
+}
+
+function ParcelTable({ parcels }: { parcels: MayaParcel[] }) {
+  const { t } = useTranslation();
+  const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: 'parcel', dir: 1 });
+  const [product, setProduct] = useState('');
+  const [limit, setLimit] = useState(PAGE);
+  const [open, setOpen] = useState<string | null>(null);
+  const products = [...new Set(parcels.map((parcel) => parcel.productName))].toSorted((a, b) =>
+    a.localeCompare(b, 'az'),
+  );
+  const rows = parcels
+    .filter((parcel) => !product || parcel.productName === product)
+    .toSorted((a, b) => COMPARE[sort.key](a, b) * sort.dir);
+  const left = rows.length - limit;
+  const changeSort = (next: typeof sort) => {
+    setSort(next);
+    setLimit(PAGE);
+  };
+
+  return (
+    <div className="overflow-hidden rounded-[11px] border border-divider">
+      <div className="flex flex-wrap items-center justify-between gap-[10px] bg-canvas px-[15px] py-[11px]">
+        <span className="text-compact font-bold text-ink">
+          {t('finance.maya.parcelsTitle')}{' '}
+          <span className="text-[11px] font-semibold text-subtle tnum">
+            {t('finance.maya.parcelsHint', { count: rows.length })}
+          </span>
+        </span>
+        <div className="flex flex-wrap items-center gap-[7px]">
+          {products.length > 1 && (
+            <Select
+              value={product}
+              onChange={(event) => {
+                setProduct(event.target.value);
+                setLimit(PAGE);
+              }}
+              title={t('finance.maya.productFilter')}
+              aria-label={t('finance.maya.productFilter')}
+              className="min-h-9 w-auto max-w-[220px] rounded-control px-[10px] py-[7px] text-label font-semibold text-ink-2"
+            >
+              <option value="">{t('finance.maya.allProducts')}</option>
+              {products.map((name) => (
+                <option key={name} value={name}>
+                  {t('finance.maya.productOrchard', { product: name })}
+                </option>
+              ))}
+            </Select>
+          )}
+          {/* The forecast comes with 17l-3. */}
+          <ComingSoon>
+            <button
+              type="button"
+              disabled
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 text-label font-semibold text-ink-2"
+            >
+              <TrendingUp aria-hidden className="size-[13px]" />
+              {t('finance.maya.forecast')}
+            </button>
+          </ComingSoon>
+        </div>
+      </div>
+      <div className="overflow-x-auto">
+        <div className="min-w-[840px]">
+          <div className={cn(PARCEL_GRID, 'border-t border-divider bg-surface')}>
+            {HEADS.slice(0, 1).map((head) => (
+              <HeadButton key={head.key} head={head} sort={sort} onSort={changeSort} />
+            ))}
+            <span className="px-[10px] py-2 text-badge font-bold text-ink-3 uppercase">
+              {t('finance.maya.colVarieties')}
+            </span>
+            {HEADS.slice(1).map((head) => (
+              <HeadButton key={head.key} head={head} sort={sort} onSort={changeSort} />
+            ))}
+            <span />
+          </div>
+          {rows.slice(0, limit).map((parcel) => (
+            <ParcelRow
+              key={parcel.parcelId}
+              parcel={parcel}
+              isOpen={open === parcel.parcelId}
+              onToggle={() =>
+                setOpen((current) => (current === parcel.parcelId ? null : parcel.parcelId))
+              }
+            />
+          ))}
+          {left > 0 && (
+            <div className="flex border-t border-divider px-[15px] py-2">
+              <button
+                type="button"
+                onClick={() => setLimit((current) => current + PAGE)}
+                className="min-h-11 rounded-control border border-border bg-surface px-4 text-compact font-semibold text-ink-2 hover:bg-canvas"
+              >
+                {t('finance.maya.moreParcels', { count: Math.min(PAGE, left), left })}
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function HeadButton({
+  head,
+  sort,
+  onSort,
+}: {
+  head: (typeof HEADS)[number];
+  sort: { key: SortKey; dir: 1 | -1 };
+  onSort: (next: { key: SortKey; dir: 1 | -1 }) => void;
+}) {
+  const { t } = useTranslation();
+  const isOn = sort.key === head.key;
+  return (
+    <button
+      type="button"
+      onClick={() => onSort({ key: head.key, dir: isOn && sort.dir === 1 ? -1 : 1 })}
+      title={head.key === 'maya' ? t('finance.maya.mayaHint') : undefined}
+      className={cn(
+        'flex gap-1 px-[10px] py-2 text-badge font-bold text-ink-3 uppercase',
+        head.className,
+      )}
+    >
+      {t(head.label)}
+      {isOn && (sort.dir === 1 ? ' ▲' : ' ▼')}
+    </button>
+  );
+}
+
+function ParcelRow({
+  parcel,
+  isOpen,
+  onToggle,
+}: {
+  parcel: MayaParcel;
+  isOpen: boolean;
+  onToggle: () => void;
+}) {
+  const { t } = useTranslation();
+  const unassigned = parcel.unassignedHarvestGram > 0;
+  const hasNoHarvest = parcel.harvestGram === 0 && !unassigned;
+  const range =
+    parcel.costMinE4 === null || parcel.costMaxE4 === null
+      ? '—'
+      : parcel.costMaxE4 > parcel.costMinE4
+        ? t('finance.maya.range', {
+            from: formatPerKg(parcel.costMinE4, { unit: false }),
+            to: formatPerKg(parcel.costMaxE4),
+          })
+        : formatPerKg(parcel.costMinE4);
+  return (
+    <div className="border-t border-canvas">
+      <button
+        type="button"
+        aria-expanded={isOpen}
+        onClick={onToggle}
+        className={cn(PARCEL_GRID, 'w-full bg-surface text-left hover:bg-canvas')}
+      >
+        <span
+          className="truncate px-[15px] py-[10px] text-compact font-bold text-ink"
+          title={parcel.name}
+        >
+          {parcel.name}
+        </span>
+        <span
+          className="truncate px-[10px] py-[10px] text-badge text-muted"
+          title={parcel.varietiesText}
+        >
+          {parcel.varietiesText || '—'}
+        </span>
+        <span className="px-[10px] py-[10px] text-right text-compact text-ink-3 tnum">
+          {formatKg(parcel.harvestGram)}
+        </span>
+        <span className="px-[10px] py-[10px] text-right text-compact text-ink-3 tnum">
+          {formatMoney(parcel.cost)}
+        </span>
+        <span
+          className={cn(
+            'px-[10px] py-[10px] text-right text-compact font-bold tnum',
+            parcel.costMinE4 === null ? 'text-subtle' : 'text-brand-700',
+          )}
+        >
+          {range}
+        </span>
+        <span className="flex items-center justify-end gap-[7px] px-[15px] py-[10px]">
+          {(hasNoHarvest || unassigned) && (
+            <span className="rounded-md border border-warning-border bg-warning-tint px-[7px] py-0.5 text-[10px] font-bold whitespace-nowrap text-warning">
+              {t(hasNoHarvest ? 'finance.maya.chipNoHarvest' : 'finance.maya.chipUnassigned')}
+            </span>
+          )}
+          <span aria-hidden className="flex-none text-[10px] text-subtle">
+            {isOpen ? '▲' : '▼'}
+          </span>
+        </span>
+      </button>
+      {isOpen && (
+        <div className="border-t border-divider bg-info-wash px-3 pt-2 pb-3">
+          {parcel.varieties.length > 0 && (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[520px] border-collapse">
+                <thead>
+                  <tr>
+                    <th className="px-3 py-2 text-left text-caption font-semibold text-subtle uppercase">
+                      {t('finance.maya.colVariety')}
+                    </th>
+                    {(['colHarvest', 'colDirect', 'colShare', 'colTotal', 'colMaya'] as const).map(
+                      (key) => (
+                        <th
+                          key={key}
+                          className="px-[10px] py-2 text-right text-caption font-semibold text-subtle uppercase"
+                        >
+                          {t(`finance.maya.${key}`)}
+                        </th>
+                      ),
+                    )}
+                  </tr>
+                </thead>
+                <tbody>
+                  {parcel.varieties.map((row) => (
+                    <tr key={row.name} className="border-t border-divider">
+                      <td className="px-3 py-[9px] text-compact font-semibold text-ink">
+                        {row.name}
+                      </td>
+                      <td className="px-[10px] py-[9px] text-right text-compact text-ink-3 tnum">
+                        {formatKg(row.harvestGram)}
+                      </td>
+                      <td className="px-[10px] py-[9px] text-right text-compact text-ink-3 tnum">
+                        {formatMoney(row.direct)}
+                      </td>
+                      <td className="px-[10px] py-[9px] text-right text-compact text-ink-3 tnum">
+                        {formatMoney(row.share)}
+                      </td>
+                      <td className="px-[10px] py-[9px] text-right text-compact text-ink-3 tnum">
+                        {formatMoney(row.total)}
+                      </td>
+                      <td
+                        className={cn(
+                          'px-[10px] py-[9px] text-right text-compact font-bold tnum',
+                          row.costPerKgE4 === null ? 'text-subtle' : 'text-brand-700',
+                        )}
+                      >
+                        {row.costPerKgE4 === null
+                          ? t('finance.maya.noHarvestCell')
+                          : formatPerKg(row.costPerKgE4)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {hasNoHarvest && (
+            <p className="rounded-lg border border-warning-border bg-warning-tint px-3 py-[9px] text-label text-warning-strong">
+              {t('finance.maya.noHarvestNote')}
+            </p>
+          )}
+          {unassigned && (
+            <p className="mt-1.5 rounded-lg border border-warning-border bg-warning-tint px-3 py-[9px] text-badge text-warning">
+              {t('finance.maya.unassignedNote', { amount: formatKg(parcel.unassignedHarvestGram) })}
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
