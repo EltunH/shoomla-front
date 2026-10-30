@@ -7,9 +7,10 @@ type PageHeaderProps = {
 };
 
 /**
- * Page title row (PATTERNS.md section 9): stacked on phones, title left / actions right on desktop. On phones the
- * actions share the width and the last one (the primary action) takes a double share, like the prototype. The 28px
- * basis reproduces the prototype's content-box buttons, whose padding + border sit outside the 0% flex basis.
+ * Page title row (PATTERNS.md section 9): stacked on phones, title left / actions right on desktop. On phones the last
+ * action (the primary, `flex:2` in R.pagePrimaryBtn, P:8457) takes the free width; the others keep their own width
+ * like the prototype's İmport / İxrac, unless they grow themselves (land «Filtr»: `max-md:grow max-md:basis-7`). The
+ * 28px basis reproduces the prototype's content-box buttons, whose padding sits outside the 0% flex basis.
  */
 export function PageHeader({ title, subtitle, actions }: PageHeaderProps) {
   return (
@@ -19,7 +20,7 @@ export function PageHeader({ title, subtitle, actions }: PageHeaderProps) {
         {subtitle && <p className="mt-1 text-control text-muted">{subtitle}</p>}
       </div>
       {actions && (
-        <div className="flex flex-wrap gap-[10px] *:grow *:basis-7 md:*:flex-none max-md:*:last:grow-2">
+        <div className="flex flex-wrap gap-[10px] md:*:flex-none max-md:*:last:grow-2 max-md:*:last:basis-7">
           {actions}
         </div>
       )}

@@ -1380,5 +1380,54 @@
         "SURPLUS": "Artıq yazıldı — anbar artırıldı"
       }
     }
+  },
+  "finance": {
+    "export": "İxrac",
+    "tabsLabel": "Maliyyə bölmələri",
+    "more": "Daha çox ▾",
+    "less": "Daha az ▴",
+    "lock": "Dövr kilidi",
+    "lockedUntil": "Kilid: {{date}}",
+    "lockPerFarm": "Kilid: bağ-bağ",
+    "notBuilt": "Bu bölmə tezliklə əlavə olunacaq.",
+    "tabs": {
+      "income": {
+        "label": "Gəlir",
+        "subtitle": "Yerli / İxrac satış və məhsul gəliri",
+        "action": "Yeni gəlir"
+      },
+      "opex": {
+        "label": "Məsrəf",
+        "subtitle": "İllik təkrarlanan işlətmə xərci + maya dəyəri",
+        "action": "Yeni məsrəf"
+      },
+      "cash": {
+        "label": "Kassa",
+        "subtitle": "Kassa, alacaq/verəcək, nisyə və sahibkar çıxışı",
+        "action": "Kassa əməliyyatı"
+      },
+      "cost-price": {
+        "label": "Maya",
+        "subtitle": "Sezon xərcləri ÷ yığım çəkisi — qeyd-qeyd izahatla"
+      },
+      "capex": {
+        "label": "Sərmayə",
+        "subtitle": "Bağa qoyulan birdəfəlik investisiya (capex)",
+        "action": "Sərmayə əlavə et"
+      },
+      "shipments": {
+        "label": "Göndərmələr",
+        "subtitle": "Hər satış = bir göndərmə — yükün tam mayası, açıq / sonlandırılmış",
+        "action": "Yeni satış (göndərmə)"
+      },
+      "storage-lots": {
+        "label": "Saxlama lotları",
+        "subtitle": "Satışsız saxlanılan məhsul partiyaları — xərc lota yığılır, satış lotdan götürür",
+        "action": "Yeni lot"
+      },
+      "write-offs": {
+        "label": "Ziyan"
+      }
+    }
   }
 }

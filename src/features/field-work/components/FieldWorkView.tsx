@@ -191,13 +191,13 @@ export function FieldWorkView() {
           <>
             {/* CSV import / export are not built in the backend (S6:186, S6:197; Q17). */}
             <ComingSoon className="*:flex-1">
-              <Button variant="secondary" size="page" disabled>
+              <Button variant="secondary" disabled>
                 <FileInput aria-hidden className="size-[15px]" />
                 {t('fieldWork.import')}
               </Button>
             </ComingSoon>
             <ComingSoon className="*:flex-1">
-              <Button variant="secondary" size="page" disabled>
+              <Button variant="secondary" disabled>
                 <FileOutput aria-hidden className="size-[15px]" />
                 {t('fieldWork.export')}
               </Button>

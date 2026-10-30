@@ -36,7 +36,7 @@ export function MaterialsView() {
           <>
             {/* Stock CSV export is not built in the backend (AN-89, D-29; Q17). */}
             <ComingSoon className="*:flex-1">
-              <Button variant="secondary" size="page" disabled>
+              <Button variant="secondary" disabled>
                 <FileOutput aria-hidden className="size-[15px]" />
                 {t('materials.export')}
               </Button>

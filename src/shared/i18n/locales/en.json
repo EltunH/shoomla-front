@@ -1380,5 +1380,54 @@
         "SURPLUS": "Surplus recorded — stock increased"
       }
     }
+  },
+  "finance": {
+    "export": "Export",
+    "tabsLabel": "Finance sections",
+    "more": "More ▾",
+    "less": "Less ▴",
+    "lock": "Period lock",
+    "lockedUntil": "Lock: {{date}}",
+    "lockPerFarm": "Lock: per farm",
+    "notBuilt": "This section is coming soon.",
+    "tabs": {
+      "income": {
+        "label": "Income",
+        "subtitle": "Local / export sales and product income",
+        "action": "New income"
+      },
+      "opex": {
+        "label": "Expense",
+        "subtitle": "Yearly recurring operating cost + cost price",
+        "action": "New expense"
+      },
+      "cash": {
+        "label": "Cash",
+        "subtitle": "Cash, receivables/payables, credit and owner withdrawals",
+        "action": "Cash operation"
+      },
+      "cost-price": {
+        "label": "Cost price",
+        "subtitle": "Season costs ÷ harvest weight — explained record by record"
+      },
+      "capex": {
+        "label": "Capex",
+        "subtitle": "One-off investment in the orchard (capex)",
+        "action": "Add capex"
+      },
+      "shipments": {
+        "label": "Shipments",
+        "subtitle": "Each sale = one shipment — full cost of the load, open / closed",
+        "action": "New sale (shipment)"
+      },
+      "storage-lots": {
+        "label": "Storage lots",
+        "subtitle": "Produce batches stored unsold — costs collect on the lot, sales take from it",
+        "action": "New lot"
+      },
+      "write-offs": {
+        "label": "Losses"
+      }
+    }
   }
 }

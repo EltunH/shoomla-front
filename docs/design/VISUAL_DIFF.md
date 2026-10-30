@@ -252,3 +252,22 @@ reason has 3+ characters (`fwcOk`, P:14633). All four fixed (Modal `narrowWide`)
 line, so the app was measured against the markup values (header 26 + 49, meta +8, label +27, input +21, buttons
 +27 after the note). Not built: the green «Səhər götürülən materialların hamısı anbara geri qaytarılacaq.» box
 (P:6065) - the backend spends materials at completion only, so a pending line has none.
+
+## Finance 17b (header, sub-tab strip) and page-header buttons on phones
+
+Compared 2026-10-30 at 1280 and 390 (Sahib, Quba Bağı, tab Gəlir): title, subtitle, «İxrac» / «Yeni gəlir», the four
+daily tabs, «Daha çox ▾» and the «Dövr kilidi» chip at the same coordinates and sizes; content starts right under the
+strip (204 / 239 px) like the prototype's first card. The strip scrolls sideways on a phone (chip off-screen), as in
+the prototype.
+
+Fixed on the way (all page headers, measured at 390 on Maliyyə, Materiallar, Sahə işləri, Reyestr, Bağlar): the
+prototype's İmport / İxrac buttons keep their own width and 36px height (8px 14px padding on every width), only the
+primary takes the free width (`flex:2`, P:8457); land «Filtr» grows with it. `PageHeader` had grown every action and
+`size="page"` made the exports 38px - both now match on all five pages.
+
+| Difference                                           | Why                                                           |
+| ---------------------------------------------------- | ------------------------------------------------------------- |
+| Sub-tab bodies show «Bu bölmə tezliklə…»             | 17c-17s build them one by one (FINANCE_SPEC 8)                |
+| Header primary and the lock chip disabled «tezliklə» | forms and the lock modal come with their sub-phases (17f-17n) |
+| «İxrac» disabled «tezliklə»                          | finance export is not built in the backend (AN-115)           |
+| Tabs are buttons with `aria-pressed`, not divs       | keyboard and screen-reader access; same look                  |

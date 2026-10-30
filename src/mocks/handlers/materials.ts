@@ -5,6 +5,7 @@ import type { Purchase } from '@/features/materials';
 import { todayIso } from '@/features/plantings';
 import { env } from '@/shared/config/env';
 import { db } from '../db';
+import { cashBalance } from '../finance';
 import { EMPLOYEES } from '../fieldWork';
 import { lineValue, MATERIALS, materialOf, stockRows, stockSummary, toBatch } from '../materials';
 import { apiError, ok, page } from '../respond';
@@ -55,6 +56,14 @@ const stocktakePreviewBody = z.object({
 const previewBody = purchaseBody.partial().extend({ farmId: z.string() });
 
 const params = (request: Request) => new URL(request.url).searchParams;
+
+/** The farm kassa now, derived from the finance mock's records (FN-c); a purchase moves it by being recorded. */
+const kassaOf = (farmId: string) =>
+  cashBalance(farmId, {
+    operations: db.cashOperations,
+    events: db.financeEvents,
+    purchases: db.purchases,
+  });
 
 /**
  * The farms a read covers: the `farmId` asked for, or without one («Bütün bağlar», owner Q47 b) every farm of the
@@ -368,12 +377,12 @@ export const materialsHandlers = [
       quantityMilli && unitPrice && quantityMilli > 0 && unitPrice > 0
         ? lineValue(quantityMilli, unitPrice)
         : null;
-    const cashBalance = db.cashBalances.get(farmId) ?? 0;
-    const isOver = isCashOut(body.data) && amount !== null && amount > cashBalance;
+    const balance = kassaOf(farmId);
+    const isOver = isCashOut(body.data) && amount !== null && amount > balance;
     return ok({
       amount,
-      cashBalance,
-      overdraft: isOver ? { kind: 'BALANCE', balance: cashBalance } : null,
+      cashBalance: balance,
+      overdraft: isOver ? { kind: 'BALANCE', balance } : null,
     });
   }),
 
@@ -425,7 +434,7 @@ export const materialsHandlers = [
     if (violation) return violation;
     const amount =
       data.unitPrice === undefined ? null : lineValue(data.quantityMilli, data.unitPrice);
-    const balance = db.cashBalances.get(data.farmId) ?? 0;
+    const balance = kassaOf(data.farmId);
     // R-01 (finance FN-6): cash and bank purchases never take the farm kassa below zero.
     if (isCashOut(data) && amount !== null && amount > balance) {
       return apiError(409, 'OVERDRAFT', 'Purchase is over the farm cash balance', {
@@ -469,7 +478,6 @@ export const materialsHandlers = [
       at === -1
         ? [...db.stockBatches, batch]
         : [...db.stockBatches.slice(0, at), batch, ...db.stockBatches.slice(at)];
-    if (isCashOut(data) && amount !== null) db.cashBalances.set(data.farmId, balance - amount);
     db.createdByClient.set(data.clientUuid, purchase.id);
     return ok(purchase, 201);
   }),

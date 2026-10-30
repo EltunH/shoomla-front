@@ -339,13 +339,6 @@ export function seedDisposals(): Disposal[] {
   });
 }
 
-/** Farm kassa balances in qepik (mock; the finance module is not built), checked by cash purchases (R-01). */
-export const seedCashBalances = () =>
-  new Map<string, number>([
-    ['f1', 1_250_000],
-    ['f2', 300_000],
-  ]);
-
 /** Stock read per catalogue material, like the SQL view (PMt:42): value half up per priced batch. */
 export function stockRows(farmId: string, batches: BatchRow[]): StockRow[] {
   return MATERIALS.filter((material) => material.farmId === farmId).map((material) => {

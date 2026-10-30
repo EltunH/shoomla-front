@@ -5,7 +5,8 @@ import { parcelFigures } from './land';
 import { seedAttendanceDays } from './attendance';
 import { seedWorkEntries } from './fieldWork';
 import { seedFuelIssues } from './machinery';
-import { seedCashBalances, seedDisposals, seedPurchases, seedStockBatches } from './materials';
+import { seedCashOperations, seedFinanceEvents } from './finance';
+import { seedDisposals, seedPurchases, seedStockBatches } from './materials';
 import { seedLosses, seedPlantings, seedSeasons } from './plantings';
 
 export const withFigures = (seed: ParcelSeed): Parcel => ({ ...seed, ...parcelFigures(seed) });
@@ -35,8 +36,10 @@ export const db = {
   stockBatches: seedStockBatches(),
   purchases: seedPurchases(),
   disposals: seedDisposals(),
-  /** Farm id -> kassa balance in qepik (mock, R-01). */
-  cashBalances: seedCashBalances(),
+  /** Kassa operations `KS-` (FN-3); the kassa balance is derived, `cashBalance` in finance.ts (FN-c). */
+  cashOperations: seedCashOperations(),
+  /** Manual Məsrəf / Sərmayə / income events (FN-4). */
+  financeEvents: seedFinanceEvents(),
   /** Last `MA-` number issued (the seed uses MA-001..009). */
   purchaseSequence: 9,
   /** Last stocktake number issued (`st-N`, mock; the seed's Bordo stocktake is folded into its batch figures). */
@@ -70,7 +73,8 @@ export function resetMockDb() {
   db.stockBatches = seedStockBatches();
   db.purchases = seedPurchases();
   db.disposals = seedDisposals();
-  db.cashBalances = seedCashBalances();
+  db.cashOperations = seedCashOperations();
+  db.financeEvents = seedFinanceEvents();
   db.purchaseSequence = 9;
   db.stocktakeSequence = 0;
   db.taskPieceRates.clear();

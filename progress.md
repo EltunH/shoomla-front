@@ -262,7 +262,12 @@ recommendationNo, missing[], extra[]}` -> `CompleteAgronomyGate` after the dose 
    - 2026-10-30: owner chose Finance next (16h / 16i wait) and continuous mode until «dayan». Field-work cancel modal
      brought to the prototype card (e90ec18). 17a Finance spec done (`docs/design/FINANCE_SPEC.md`, AN-93..117,
      Q50-Q53 defaults applied).
-   - NEXT: 17b Finance skeleton (`features/finance`, sub-tab strip, lock chip read, mocks with a derived kassa).
+   - 17b done: `features/finance` skeleton (FinanceView, FinanceTabs with «Daha çox», tab in `?tab=`, lock chip from
+     `farm-settings.lockDate` incl. «Kilid: bağ-bağ», no chip on a failed read), mock kassa derived from records
+     (`src/mocks/finance.ts`: categories, KS-, MS- / SR- seed, opening sized to the old balances, throws on overspend;
+     `db.cashBalances` gone). PageHeader phone rule fixed for all pages (exports natural width, 36px). Review high: 9
+     findings, 9 fixed. Verify: 151 tests, i18n 1175, build; e2e 26 passed. Parity 1280 / 390 equal.
+   - NEXT: 17c Kassa read (section cards, kassa cards `/accounts/cash`, cashbook, movement detail).
      - Earlier pointer: 15f PHI / harvest window / agronomy / late-season gates. The sticky actions column over the fact column at
        1280 is the prototype's own layout (table `min-width:1200px`, actions `sticky right:0`, P:1325-1385) - parity, no fix.
    - Earlier NEXT (now phase 15): field work iteration 2 (FIELD_WORK_SPEC 8.2) - attendance tab and material lines first, or the next module

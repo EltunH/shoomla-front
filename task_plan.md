@@ -250,7 +250,10 @@ Why: purchases, stocktake shortages and wages already write finance events; 16h 
 
 - 17a (done 2026-10-30): spec `docs/design/FINANCE_SPEC.md` (776 lines), AN-93..AN-117, Q50-Q53 (defaults applied,
   continuous mode).
-- 17b skeleton, 17c kassa read, 17d balances, 17e payments, 17f kassa drawer, 17g Məsrəf read, 17h Məsrəf drawer, 17i
+- 17b (done 2026-10-30): skeleton `features/finance` (tabs in the URL, «Daha çox», lock chip from `farm-settings`
+  `lockDate`), derived mock kassa (`src/mocks/finance.ts`, opening sized to 1 250 000 / 300 000), page-header phone
+  buttons fixed on all pages.
+- Next: 17c kassa read, 17d balances, 17e payments, 17f kassa drawer, 17g Məsrəf read, 17h Məsrəf drawer, 17i
   Sərmayə, 17j Gəlir read, 17k Gəlir drawer, 17l Maya, 17m salary, 17n period lock; iteration 2 (mocked) 17o kassa
   count + inter-farm, 17p Ziyan, 17q Göndərmələr, 17r Saxlama lotları, 17s export / date edit / forecast (spec 8).
 

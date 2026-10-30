@@ -17,6 +17,7 @@ const BUILT_MODULES = new Set<ModuleId>([
   'plantings',
   'fieldWork',
   'materials',
+  'finance',
   'registry',
 ]);
 
@@ -94,6 +95,9 @@ export const routes: RouteObject[] = [
       }),
       moduleRoute('materials', MODULE_PATHS.materials, async () => {
         return (await import('@/pages/MaterialsPage')).MaterialsPage;
+      }),
+      moduleRoute('finance', MODULE_PATHS.finance, async () => {
+        return (await import('@/pages/FinancePage')).FinancePage;
       }),
       { path: '*', element: <NotFoundPage /> },
     ],
