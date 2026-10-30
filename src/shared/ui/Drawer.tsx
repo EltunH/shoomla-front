@@ -7,6 +7,8 @@ import { IconButton } from './IconButton';
 
 const WIDTHS = {
   md: 'md:w-[min(80vw,560px)]',
+  // Kassa operation drawer (P:8450 `odenisler`).
+  kassa: 'md:w-[min(80vw,700px)]',
   // Materials and finance drawers (prototype P:8450).
   wide: 'md:w-[min(80vw,840px)]',
   // Planting drawer (prototype P:8450).

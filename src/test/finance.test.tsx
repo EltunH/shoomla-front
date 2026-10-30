@@ -182,12 +182,13 @@ test('kassa cards show the backend balances; «Bütün bağlar» adds the backen
     http.get(`${env.apiBaseUrl}/v1/accounts/cash`, () =>
       ok({
         farms: [
-          { farmId: 'f1', farmName: 'Quba Bağı', balance: 100, lastCount: null },
+          { farmId: 'f1', farmName: 'Quba Bağı', balance: 100, lastCount: null, hasOpening: true },
           {
             farmId: 'f2',
             farmName: 'Şamaxı Bağı',
             balance: 200,
             lastCount: { date: '2026-10-20', difference: -1_500 },
+            hasOpening: true,
           },
         ],
         total: 999_900,
@@ -274,6 +275,7 @@ test('cashbook says how many older movements the backend has beyond this page', 
             status: 'VOID',
             voidReason: 'ikiqat yazılıb',
             paymentId: 'pay-009',
+            cashOperationId: null,
           },
         ],
         meta: { page: 1, limit: 25, total: 40, totalCapped: false },
@@ -644,6 +646,194 @@ test('payment mock rules: FIFO and advance, overdraft, date before the debt, spe
     clientUuid: crypto.randomUUID(),
   });
   await expect(financeApi.cancelPayment(collected.id, 'səhv')).rejects.toMatchObject({
+    code: 'OVERDRAFT',
+  });
+});
+
+// Kassa operations (FINANCE_SPEC 3.4, Q51-Q53, 17f).
+test('kassa drawer: «Pul gətir» sends the other farm as the source, with the debt flag and both persons', async () => {
+  const bodies: unknown[] = [];
+  const onRequest = ({ request }: { request: Request }) => {
+    if (
+      request.method === 'POST' &&
+      new URL(request.url).pathname.endsWith('/v1/cash-operations')
+    ) {
+      void request
+        .clone()
+        .json()
+        .then((body: unknown) => bodies.push(body));
+    }
+  };
+  server.events.on('request:start', onRequest);
+  try {
+    const { user } = await openCash();
+    await user.click(screen.getByRole('button', { name: t('finance.tabs.cash.action') }));
+    const drawer = within(await screen.findByRole('dialog', { name: t('finance.cashOp.title') }));
+    expect(drawer.getByLabelText(t('finance.cashOp.kind'))).toHaveValue('TRANSFER');
+    // Both farms have an opening in the seed: no «Açılış qalığı» (Q52 a).
+    expect(
+      drawer.queryByRole('option', { name: t('finance.cashOp.ops.OPENING.label') }),
+    ).toBeNull();
+    expect(
+      drawer.getByText(
+        t('finance.cashOp.kassaOf', { farm: 'Quba Bağı', amount: money(1_250_000) }),
+      ),
+    ).toBeVisible();
+    expect(drawer.getByRole('button', { name: t('finance.cashOp.bring') })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await user.selectOptions(drawer.getByLabelText(t('finance.cashOp.otherFarm')), 'f2');
+    await user.type(
+      drawer.getByRole('textbox', { name: (name) => name.startsWith(t('finance.payment.amount')) }),
+      '400',
+    );
+    await pick(
+      user,
+      drawer.getByRole('combobox', { name: new RegExp(t('finance.cashOp.assignedBy')) }),
+      'Elşən Quliyev',
+    );
+    await pick(
+      user,
+      drawer.getByRole('combobox', { name: new RegExp(t('finance.payment.paidBy')) }),
+      'Vasif Məmmədov',
+    );
+    const save = drawer.getByRole('button', { name: t('finance.cashOp.save') });
+    await waitFor(() => expect(save).toBeEnabled());
+    const docNo = `KS-${String(db.cashOperations.length + 1).padStart(3, '0')}`;
+    await user.click(save);
+    expect(await screen.findByText(t('finance.cashOp.saved', { docNo }))).toBeVisible();
+    expect(bodies.at(-1)).toMatchObject({
+      op: 'TRANSFER',
+      farmId: 'f2',
+      counterFarmId: 'f1',
+      debt: true,
+      amount: 40_000,
+      assignedById: 'emp-f1-1',
+      executedById: 'emp-f2-1',
+    });
+    expect(await screen.findByText(money(1_290_000))).toBeVisible();
+  } finally {
+    server.events.removeListener('request:start', onRequest);
+  }
+});
+
+test('kassa drawer: a cash out needs a reason; money in names only who received it', async () => {
+  const { user } = await openCash();
+  await user.click(screen.getByRole('button', { name: t('finance.tabs.cash.action') }));
+  const drawer = within(await screen.findByRole('dialog', { name: t('finance.cashOp.title') }));
+  await user.selectOptions(drawer.getByLabelText(t('finance.cashOp.kind')), 'CASH_OUT');
+  expect(drawer.getByText(t('finance.cashOp.noteNeeded'))).toBeVisible();
+  expect(drawer.getByPlaceholderText(t('finance.cashOp.counterpartyPlaceholder'))).toBeVisible();
+  await user.type(drawer.getByPlaceholderText(t('finance.cashOp.notePlaceholder')), 'kredit');
+  expect(drawer.queryByText(t('finance.cashOp.noteNeeded'))).toBeNull();
+  // Over the kassa: the backend's overdraft blocks the save.
+  await user.type(
+    drawer.getByRole('textbox', { name: (name) => name.startsWith(t('finance.payment.amount')) }),
+    '20000',
+  );
+  expect(
+    await drawer.findByText(
+      t('finance.cashOp.overdraft', { farm: 'Quba Bağı', amount: money(1_250_000) }),
+    ),
+  ).toBeVisible();
+  expect(drawer.getByRole('button', { name: t('finance.cashOp.save') })).toBeDisabled();
+
+  await user.selectOptions(drawer.getByLabelText(t('finance.cashOp.kind')), 'CASH_IN');
+  expect(
+    drawer.queryByRole('combobox', { name: new RegExp(t('finance.cashOp.assignedBy')) }),
+  ).toBeNull();
+  expect(
+    drawer.getByRole('combobox', { name: new RegExp(t('finance.payment.receivedBy')) }),
+  ).toBeVisible();
+  await waitFor(() =>
+    expect(drawer.queryByText(new RegExp(t('finance.cashOp.overdraft').slice(0, 8)))).toBeNull(),
+  );
+});
+
+test('kassa void: × on a KS row, the operation leaves the book and the kassa', async () => {
+  const { user } = await openCash();
+  const withdrawal = db.cashOperations.find((op) => op.op === 'OWNER_WITHDRAWAL');
+  if (!withdrawal) throw new Error('no seed withdrawal');
+  await user.click(
+    await screen.findByRole('button', {
+      name: t('finance.voidPayment.buttonOp', { docNo: withdrawal.docNo }),
+    }),
+  );
+  const dialog = within(
+    await screen.findByRole('dialog', { name: t('finance.voidPayment.title') }),
+  );
+  expect(
+    dialog.getByText(
+      t('finance.voidPayment.metaOp', { docNo: withdrawal.docNo, amount: money(50_000) }),
+    ),
+  ).toBeVisible();
+  await user.type(
+    dialog.getByRole('textbox', { name: t('finance.voidPayment.reasonLabel') }),
+    'səhv yazılıb',
+  );
+  await user.click(dialog.getByRole('button', { name: t('finance.voidPayment.confirm') }));
+  expect(
+    await screen.findByText(t('finance.voidPayment.doneOp', { docNo: withdrawal.docNo })),
+  ).toBeVisible();
+  expect(await screen.findByText(money(1_300_000))).toBeVisible();
+  await waitFor(() =>
+    expect(
+      screen.queryByRole('button', {
+        name: t('finance.voidPayment.buttonOp', { docNo: withdrawal.docNo }),
+      }),
+    ).toBeNull(),
+  );
+});
+
+test('cash operation mock rules: one opening, scope, locks, spent transfer void', async () => {
+  signInAs('sahib@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  const accounts = await financeApi.cash(null);
+  expect(accounts.farms.every((farm) => farm.hasOpening)).toBe(true);
+  const base = { businessDate: '2026-10-20', clientUuid: crypto.randomUUID() };
+  await expect(
+    financeApi.createCashOperation({ ...base, op: 'OPENING', farmId: 'f1', amount: 1_000 }),
+  ).rejects.toMatchObject({ code: 'VALIDATION', rule: 'FN-h' });
+  // R-52 on the receiving farm of a transfer too.
+  FARM_SETTINGS.f1 = { ...FARM_SETTINGS.f1!, lockDate: '2026-10-25' };
+  try {
+    await expect(
+      financeApi.createCashOperation({
+        ...base,
+        clientUuid: crypto.randomUUID(),
+        op: 'TRANSFER',
+        farmId: 'f2',
+        counterFarmId: 'f1',
+        amount: 1_000,
+        assignedById: 'emp-f2-1',
+        executedById: 'emp-f2-2',
+      }),
+    ).rejects.toMatchObject({ code: 'LOCKED' });
+  } finally {
+    FARM_SETTINGS.f1 = { ...FARM_SETTINGS.f1, lockDate: null };
+  }
+  // A transfer into f2 whose cash f2 has spent cannot be voided (R-01 on the receiving kassa).
+  const transfer = await financeApi.createCashOperation({
+    ...base,
+    clientUuid: crypto.randomUUID(),
+    op: 'TRANSFER',
+    farmId: 'f1',
+    counterFarmId: 'f2',
+    amount: 100_000,
+    assignedById: 'emp-f1-1',
+    executedById: 'emp-f1-2',
+  });
+  await financeApi.createCashOperation({
+    ...base,
+    clientUuid: crypto.randomUUID(),
+    op: 'OWNER_WITHDRAWAL',
+    farmId: 'f2',
+    amount: 350_000,
+    assignedById: 'emp-f2-1',
+    executedById: 'emp-f2-2',
+  });
+  await expect(financeApi.cancelCashOperation(transfer.id, 'səhv')).rejects.toMatchObject({
     code: 'OVERDRAFT',
   });
 });

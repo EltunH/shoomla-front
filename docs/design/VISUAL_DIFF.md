@@ -309,3 +309,17 @@ Void card 880 x 285 at 1280, 350 x 300 at 390, meta, text, textarea and buttons 
 | No «Ödəniş al» on a crew the farm overpaid                         | no wage collect endpoint (AN-118)                                                      |
 | Void «spent cash» block shows after the 409, not before            | the pre-check is a backend figure (AN-93); the 409 carries the live kassa              |
 | 2px wider side padding at 390                                      | shared Modal phone padding (24px) against the cards' inline 22px; same on every modal  |
+
+## Finance 17f (kassa drawer F4, KS void)
+
+Compared 2026-10-30 at 1280 and 390 (Sahib, Quba Bağı) for «Bağlararası köçürmə», «Mədaxil (digər)» and «Məxaric
+(digər)»: drawer 700 x 900 at 1280, full width at 390; every label and control at the prototype's offsets (±1px at
+1280, equal at 390; the prototype's blocks sit 19px apart from 768px up and 15px on a phone, measured).
+
+| Difference                                                    | Why                                                                                 |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| «Digər bağ» line shows «—» until a farm is picked             | the prototype writes «— · qalıq 0 ₼», a balance of no farm                          |
+| Fifth operation «Açılış qalığı» while the kassa has none      | Q52 a: backend `OPENING` once per farm (AN-106)                                     |
+| × on KS rows of the cashbook                                  | Q53 a; the void modal says the operation leaves the journal (it is not kept struck) |
+| Payer / receiver picker lists the kassa farm's people only    | R-26 / F-6: the person who hands over or takes the cash works at that kassa         |
+| Overdraft and the spent-cash void block come from the backend | R-01 is a backend figure (AN-96, AN-119)                                            |

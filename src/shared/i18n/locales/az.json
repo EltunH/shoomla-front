@@ -1664,7 +1664,71 @@
       "confirm": "Ləğv et",
       "done": "{{docNo}} ləğv olundu",
       "button": "{{docNo}} ödənişini ləğv et",
-      "buttonTitle": "Ödənişi ləğv et"
+      "buttonTitle": "Ödənişi ləğv et",
+      "metaOp": "{{docNo}} · Kassa · {{amount}}",
+      "spentOp": "Bu əməliyyatın pulu artıq xərclənib: {{farm}} kassasında qalıq {{balance}}, əməliyyat isə {{amount}} — ləğv kassanı mənfiyə salar. Əvvəl bağlararası köçürmə ilə pul gətirin, sonra ləğv edin.",
+      "doneOp": "{{docNo}} ləğv olundu",
+      "buttonOp": "{{docNo}} əməliyyatını ləğv et",
+      "buttonOpTitle": "Əməliyyatı ləğv et",
+      "textOp": "Əməliyyat jurnaldan çıxır; kassa təsiri avtomatik geri qayıdır (köçürmədə hər iki kassada).",
+      "transferScope": "Bu köçürmə iki bağ arasındadır — ləğv etmək üçün hər iki bağ sizin əhatənizdə olmalıdır. Sahibə və ya hər iki bağa girişi olan istifadəçiyə müraciət edin."
+    },
+    "cashOp": {
+      "title": "Kassa əməliyyatı",
+      "subtitle": "Köçürmə, mədaxil-məxaric və sahibkar çıxışı kassa balansını dəyişir",
+      "save": "Əməliyyatı qeyd et",
+      "saved": "{{docNo}} — əməliyyat qeyd olundu",
+      "kind": "Əməliyyat növü",
+      "ops": {
+        "TRANSFER": {
+          "label": "Bağlararası köçürmə",
+          "descActive": "Aktiv bağ: {{farm}}. «Pul gətir» — digər bağ bu kassaya pul verir və onun alacağı yaranır; «pul göndər» — əksi. Pul qayıdanda əks istiqamətli köçürmə ilə bağlanır.",
+          "descAll": "Real pul bir kassadan o birinə keçir. «Borc münasibəti» işarəlidirsə, alan bağ verən bağa verəcəkli olur — pul gələndə əks köçürmə ilə bağlanır."
+        },
+        "OWNER_WITHDRAWAL": {
+          "label": "Sahibkar çıxışı",
+          "desc": "Sahibkar şəxsi ehtiyac üçün pul götürür — dividenddir, biznes xərci DEYİL, maya dəyərinə girmir."
+        },
+        "CASH_IN": {
+          "label": "Mədaxil (digər)",
+          "desc": "Kənardan pul girişi: sahibkarın öz qoyduğu pul, bank krediti, subsidiya. Satış pulu üçün istifadə etməyin — satış Gəlir modulunda yazılır və kassaya özü düşür."
+        },
+        "CASH_OUT": {
+          "label": "Məxaric (digər)",
+          "desc": "Kənara pul çıxışı: kredit qaytarılması, səhv düzəlişi kimi dar hallar. Təsərrüfat xərcidirsə, Məsrəf modulunda yazın (kateqoriya + kvartal bölgüsü ora bağlıdır). Səbəb qeydi məcburidir."
+        },
+        "OPENING": {
+          "label": "Açılış qalığı",
+          "desc": "Bağın sistemə başlayan gün kassada olan real pulu — bağ başına bir dəfə yazılır. Sonrakı girişlər üçün «Mədaxil (digər)» istifadə edin."
+        }
+      },
+      "farm": "Bağ",
+      "farmHint": "— yuxarıda seçilmiş aktiv bağ",
+      "kassaOf": "{{farm}} kassası · qalıq {{amount}}",
+      "balanceOf": "{{farm}} · qalıq {{amount}}",
+      "direction": "İstiqamət",
+      "bring": "Pul gətir — digər bağdan",
+      "send": "Pul göndər — digər bağa",
+      "otherFarm": "Digər bağ",
+      "pickFarm": "— bağ seçin *",
+      "from": "Haradan",
+      "to": "Haraya",
+      "debt": "Borc münasibəti yaradır",
+      "debtHint": "— alan bağ verəcəkli olur (bağlar-arası alacaq/verəcək)",
+      "counterparty": "Tərəf",
+      "optional": "(istəyə görə)",
+      "counterpartyPlaceholder": "pul kimdən gəlir / kimə gedir",
+      "overdraft": "{{farm}} kassasında qalıq {{amount}} — bundan artıq çıxarmaq olmaz, kassa mənfiyə düşə bilməz.",
+      "overdraftTransfer": "{{farm}} kassasında qalıq {{amount}} — bundan artıq köçürmək olmaz, kassa mənfiyə düşə bilməz.",
+      "noteHint": "məxaricdə məcburi",
+      "notePlaceholder": "məs. bank kreditinin qaytarılması",
+      "noteNeeded": "Məxaric üçün səbəb qeydi məcburidir — xərcdirsə, Məsrəf modulunda yazın.",
+      "assignedBy": "Tapşırıq verən",
+      "receivedHint": "pul kassaya girir",
+      "personsNote": "Sistemə yazan: {{name}} (profildən — iz).",
+      "errors": {
+        "openingExists": "Bu bağın açılış qalığı artıq yazılıb — sonrakı girişlər «Mədaxil (digər)» ilə."
+      }
     }
   }
 }

@@ -1,5 +1,10 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import type { BalanceFilters, CashbookFilters, PaymentPreviewRequest } from '../types';
+import { keepPreviousData, skipToken, useQuery } from '@tanstack/react-query';
+import type {
+  BalanceFilters,
+  CashbookFilters,
+  CashOperationPreviewRequest,
+  PaymentPreviewRequest,
+} from '../types';
 import { financeApi, financeKeys } from './financeApi';
 
 // `farmId` null = «Bütün bağlar» (AN-117).
@@ -59,6 +64,17 @@ export function usePaymentPreviewQuery(body: PaymentPreviewRequest) {
   return useQuery({
     queryKey: financeKeys.paymentPreview(body),
     queryFn: ({ signal }) => financeApi.paymentPreview(body, signal),
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** Kassa drawer figures from the backend (AN-96); null = the kassas are not picked yet. */
+export function useCashOperationPreviewQuery(body: CashOperationPreviewRequest | null) {
+  return useQuery({
+    queryKey: body
+      ? financeKeys.cashOperationPreview(body)
+      : [...financeKeys.all, 'cash-operation-preview'],
+    queryFn: body ? ({ signal }) => financeApi.cashOperationPreview(body, signal) : skipToken,
     placeholderData: keepPreviousData,
   });
 }

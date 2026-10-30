@@ -1664,7 +1664,71 @@
       "confirm": "Void",
       "done": "{{docNo}} voided",
       "button": "Void payment {{docNo}}",
-      "buttonTitle": "Void the payment"
+      "buttonTitle": "Void the payment",
+      "metaOp": "{{docNo}} · Cash box · {{amount}}",
+      "spentOp": "This operation's cash is already spent: the {{farm}} cash box holds {{balance}}, the operation is {{amount}} — voiding would take the cash box below zero. Bring money with an inter-farm transfer first, then void.",
+      "doneOp": "{{docNo}} voided",
+      "buttonOp": "Void operation {{docNo}}",
+      "buttonOpTitle": "Void the operation",
+      "textOp": "The operation leaves the journal; its cash effect goes back automatically (both cash boxes for a transfer).",
+      "transferScope": "This transfer is between two farms — to void it, both farms must be in your scope. Ask the owner or a user with access to both farms."
+    },
+    "cashOp": {
+      "title": "Cash operation",
+      "subtitle": "Transfers, other cash in / out and owner withdrawals change the cash balance",
+      "save": "Record operation",
+      "saved": "{{docNo}} — operation recorded",
+      "kind": "Operation type",
+      "ops": {
+        "TRANSFER": {
+          "label": "Transfer between farms",
+          "descActive": "Active farm: {{farm}}. «Bring money» — the other farm gives this cash box money and becomes its creditor; «send money» — the reverse. It is settled by a transfer the other way when the money comes back.",
+          "descAll": "Real money moves from one cash box to another. With «Creates a debt» ticked, the receiving farm owes the sending one — settled by a transfer the other way."
+        },
+        "OWNER_WITHDRAWAL": {
+          "label": "Owner withdrawal",
+          "desc": "The owner takes money for personal needs — a dividend, NOT a business expense, it does not go into cost price."
+        },
+        "CASH_IN": {
+          "label": "Cash in (other)",
+          "desc": "Money from outside: the owner's own money, a bank loan, a subsidy. Do not use it for sale money — sales are recorded in Income and reach the cash box by themselves."
+        },
+        "CASH_OUT": {
+          "label": "Cash out (other)",
+          "desc": "Money going out: a loan repayment, a correction — narrow cases. A farm expense goes to Expenses (category and parcel split live there). A reason is required."
+        },
+        "OPENING": {
+          "label": "Opening balance",
+          "desc": "The real money in the farm's cash box on the day it starts in the system — written once per farm. Use «Cash in (other)» for later money."
+        }
+      },
+      "farm": "Farm",
+      "farmHint": "— the active farm picked above",
+      "kassaOf": "{{farm}} cash box · balance {{amount}}",
+      "balanceOf": "{{farm}} · balance {{amount}}",
+      "direction": "Direction",
+      "bring": "Bring money — from another farm",
+      "send": "Send money — to another farm",
+      "otherFarm": "Other farm",
+      "pickFarm": "— pick a farm *",
+      "from": "From",
+      "to": "To",
+      "debt": "Creates a debt",
+      "debtHint": "— the receiving farm owes it (inter-farm receivable / payable)",
+      "counterparty": "Party",
+      "optional": "(optional)",
+      "counterpartyPlaceholder": "who the money comes from / goes to",
+      "overdraft": "The {{farm}} cash box holds {{amount}} — you cannot take out more, the cash box cannot go below zero.",
+      "overdraftTransfer": "The {{farm}} cash box holds {{amount}} — you cannot transfer more, the cash box cannot go below zero.",
+      "noteHint": "required for cash out",
+      "notePlaceholder": "e.g. bank loan repayment",
+      "noteNeeded": "A cash out needs a reason — if it is an expense, record it in Expenses.",
+      "assignedBy": "Ordered by",
+      "receivedHint": "the money goes into the cash box",
+      "personsNote": "Entered by: {{name}} (from the profile — audit).",
+      "errors": {
+        "openingExists": "This farm's opening balance is already recorded — later money goes in as «Cash in (other)»."
+      }
     }
   }
 }

@@ -43,6 +43,10 @@ export type CashOperation = {
   op: 'OPENING' | 'CASH_IN' | 'CASH_OUT' | 'OWNER_WITHDRAWAL' | 'TRANSFER';
   /** TRANSFER: the receiving farm. */
   counterFarmId: string | null;
+  /** TRANSFER: the receiving farm owes the sender (Q51 a, AN-102; inter-farm debts are read in 17o). */
+  debt: boolean;
+  /** CASH_IN / CASH_OUT: who the money comes from / goes to, free text like the prototype (AN-119). */
+  counterparty: string | null;
   amount: number;
   businessDate: string;
   note: string | null;
@@ -110,6 +114,8 @@ const cashOp = (seed: CashOpSeed, sequence: number): CashOperation => ({
   id: `ks-${String(sequence).padStart(3, '0')}`,
   docNo: `KS-${String(sequence).padStart(3, '0')}`,
   counterFarmId: null,
+  debt: false,
+  counterparty: null,
   note: null,
   assignedById: null,
   executedById: null,
@@ -153,6 +159,7 @@ const CASH_OPERATIONS: CashOpSeed[] = [
     farmId: 'f1',
     op: 'TRANSFER',
     counterFarmId: 'f2',
+    debt: true,
     amount: 100_000,
     businessDate: '2026-04-10',
     assignedById: 'emp-f1-1',

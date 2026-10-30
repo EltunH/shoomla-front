@@ -1,4 +1,5 @@
 import { FileOutput, Plus } from 'lucide-react';
+import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
@@ -7,6 +8,7 @@ import { formatDate } from '@/shared/lib/format';
 import { Button, ComingSoon, EmptyState, PageHeader } from '@/shared/ui';
 import { financePermissions } from '../permissions';
 import { toFinanceTab, type FinanceTab } from '../tabs';
+import { CashOperationDrawer } from './CashOperationDrawer';
 import { CashView } from './CashView';
 import { FinanceTabs } from './FinanceTabs';
 
@@ -47,6 +49,7 @@ export function FinanceView() {
   const [params, setParams] = useSearchParams();
   const tab = toFinanceTab(params.get('tab'));
   const primary = PRIMARY[tab];
+  const [isCashOpOpen, setIsCashOpOpen] = useState(false);
   const subtitle = SUBTITLE[tab];
 
   // «Bütün bağlar»: one date when every farm has the same lock, else «Kilid: bağ-bağ» (P:15937).
@@ -73,7 +76,13 @@ export function FinanceView() {
                 {t('finance.export')}
               </Button>
             </ComingSoon>
-            {permissions.canWrite && primary && (
+            {permissions.canWrite && tab === 'cash' && (
+              <Button size="page" onClick={() => setIsCashOpOpen(true)}>
+                <Plus aria-hidden className="size-[15px]" />
+                {t('finance.tabs.cash.action')}
+              </Button>
+            )}
+            {permissions.canWrite && primary && tab !== 'cash' && (
               // Each sub-tab's form comes with its sub-phase (FINANCE_SPEC 8).
               <ComingSoon className="*:flex-1">
                 <Button size="page" disabled>
@@ -97,6 +106,9 @@ export function FinanceView() {
         <CashView key={farmId ?? 'all'} farmId={farmId} canCount={permissions.canWrite} />
       ) : (
         <EmptyState title={t(`finance.tabs.${tab}.label`)} description={t('finance.notBuilt')} />
+      )}
+      {isCashOpOpen && (
+        <CashOperationDrawer activeFarmId={farmId} onClose={() => setIsCashOpOpen(false)} />
       )}
     </>
   );

@@ -10,7 +10,7 @@ import { useCashbookQuery } from '../api/useFinanceQueries';
 import { financePermissions } from '../permissions';
 import type { CashbookKind, CashbookRow } from '../types';
 import { MovementDialog } from './MovementDialog';
-import { VoidPaymentDialog } from './VoidPaymentDialog';
+import { VoidMovementDialog } from './VoidMovementDialog';
 
 /** Kind chips in prototype order (P:9207); `null` = «Hamısı». */
 const CHIPS: (CashbookKind | null)[] = [
@@ -132,7 +132,9 @@ export function CashbookCard({ farmId }: { farmId: string | null }) {
                     row={row}
                     onOpen={() => setOpen(row)}
                     onVoid={
-                      canWrite && row.paymentId && row.status === 'CONFIRMED'
+                      canWrite &&
+                      (row.paymentId ?? row.cashOperationId) &&
+                      row.status === 'CONFIRMED'
                         ? () => setVoiding(row)
                         : null
                     }
@@ -152,7 +154,7 @@ export function CashbookCard({ farmId }: { farmId: string | null }) {
         </>
       )}
       {open && <MovementDialog row={open} onClose={() => setOpen(null)} />}
-      {voiding && <VoidPaymentDialog row={voiding} onClose={() => setVoiding(null)} />}
+      {voiding && <VoidMovementDialog row={voiding} onClose={() => setVoiding(null)} />}
     </Card>
   );
 }
@@ -160,7 +162,7 @@ export function CashbookCard({ farmId }: { farmId: string | null }) {
 type CashbookLineProps = {
   row: CashbookRow;
   onOpen: () => void;
-  /** A live `ÖD-` receipt the user may void: the × after the out column (P:2181). */
+  /** A live `ÖD-` receipt or `KS-` operation the user may void: the × after the out column (P:2181, Q53 a). */
   onVoid: (() => void) | null;
 };
 
@@ -203,8 +205,15 @@ function CashbookLine({ row, onOpen, onVoid }: CashbookLineProps) {
               event.stopPropagation();
               onVoid();
             }}
-            aria-label={t('finance.voidPayment.button', { docNo: row.docNo ?? '' })}
-            title={t('finance.voidPayment.buttonTitle')}
+            aria-label={t(
+              row.paymentId ? 'finance.voidPayment.button' : 'finance.voidPayment.buttonOp',
+              { docNo: row.docNo ?? '' },
+            )}
+            title={t(
+              row.paymentId
+                ? 'finance.voidPayment.buttonTitle'
+                : 'finance.voidPayment.buttonOpTitle',
+            )}
             className="ml-[7px] inline-flex size-[22px] items-center justify-center rounded-[6px] border border-danger-border bg-surface align-middle hover:bg-danger-tint pointer-coarse:size-11"
           >
             <X aria-hidden className="size-[11px] text-danger" />

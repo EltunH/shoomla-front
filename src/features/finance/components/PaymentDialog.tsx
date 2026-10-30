@@ -1,16 +1,16 @@
 import { Wallet } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { fromScaled, QEPIK_PER_MANAT, toScaled, useEmployeesQuery } from '@/features/field-work';
 import { todayIso } from '@/features/plantings';
 import { errorMessageKey, isApiError } from '@/shared/api';
-import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import { Button, Callout, Field, Input, Modal, SearchSelect, toast } from '@/shared/ui';
 import { useCreatePaymentMutation } from '../api/useFinanceMutations';
 import { usePartyBalanceQuery, usePaymentPreviewQuery } from '../api/useFinanceQueries';
+import { FORM_INPUT, isFreshAnswer, useDebouncedBody } from '../hooks/useDebouncedBody';
 import { isMoney, paymentFormSchema } from '../schemas';
 import type {
   PaymentFormValues,
@@ -20,7 +20,7 @@ import type {
 } from '../types';
 
 const toQepik = (value: string) => toScaled(value, QEPIK_PER_MANAT);
-const inputClasses = 'min-h-0 rounded-control px-3 py-[10px] text-control pointer-coarse:min-h-11';
+const inputClasses = FORM_INPUT;
 
 type FieldErrors = Partial<Record<keyof PaymentFormValues, string>>;
 
@@ -66,20 +66,17 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
     setErrors({});
   };
 
-  const previewJson = JSON.stringify({
+  const previewBody: PaymentPreviewRequest = {
     farmId: payee.farmId,
     ...(isWage ? { categoryId: payee.partyId } : { partyId: payee.partyId }),
     direction: payee.direction,
     ...(isMoney(values.amount) ? { amount: toQepik(values.amount) } : {}),
     targets: selected,
-  } satisfies PaymentPreviewRequest);
-  const debouncedJson = useDebouncedValue(previewJson, 300);
-  const preview = usePaymentPreviewQuery(
-    useMemo(() => JSON.parse(debouncedJson) as PaymentPreviewRequest, [debouncedJson]),
-  );
-  // A refetch after a 409 still holds the old answer: it is not fresh until the new one lands.
-  const isFresh =
-    debouncedJson === previewJson && !preview.isPlaceholderData && !preview.isFetching;
+  };
+  const previewJson = JSON.stringify(previewBody);
+  const { debounced, isCurrent } = useDebouncedBody(previewBody);
+  const preview = usePaymentPreviewQuery(debounced);
+  const isFresh = isFreshAnswer(preview, isCurrent);
   const figures = isFresh ? preview.data : undefined;
   // The kassa balance and the earliest date do not depend on the typed amount: the last answer is good to show.
   const lastFigures = preview.data;

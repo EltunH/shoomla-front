@@ -32,6 +32,8 @@ export default defineConfig(
         projectService: {
           allowDefaultProject: ['*.js', '*.ts', 'scripts/*.mjs', 'e2e/*.ts'],
           defaultProject: './tsconfig.node.json',
+          // One e2e spec per module plus the configs: past the default limit of 8 since the finance spec.
+          maximumDefaultProjectFileMatchCount_THIS_WILL_SLOW_DOWN_LINTING: 20,
         },
         tsconfigRootDir: import.meta.dirname,
       },

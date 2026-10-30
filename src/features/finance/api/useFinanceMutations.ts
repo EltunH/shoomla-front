@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { partyKeys } from '@/features/registry';
 import { isApiError } from '@/shared/api';
-import type { PaymentRequest } from '../types';
+import type { CashOperationRequest, PaymentRequest } from '../types';
 import { financeApi, financeKeys } from './financeApi';
 
 /**
@@ -33,6 +33,23 @@ export function useCancelPaymentMutation() {
   return useMutation({
     mutationFn: ({ id, reason }: { id: string; reason: string }) =>
       financeApi.cancelPayment(id, reason),
+    onSettled: (_data, error) => refresh(error),
+  });
+}
+
+export function useCreateCashOperationMutation() {
+  const refresh = useFinanceRefresh();
+  return useMutation({
+    mutationFn: (body: CashOperationRequest) => financeApi.createCashOperation(body),
+    onSettled: (_data, error) => refresh(error),
+  });
+}
+
+export function useCancelCashOperationMutation() {
+  const refresh = useFinanceRefresh();
+  return useMutation({
+    mutationFn: ({ id, reason }: { id: string; reason: string }) =>
+      financeApi.cancelCashOperation(id, reason),
     onSettled: (_data, error) => refresh(error),
   });
 }

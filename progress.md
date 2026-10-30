@@ -289,7 +289,16 @@ recommendationNo, missing[], extra[]}` -> `CompleteAgronomyGate` after the dose 
      (targets, then FIFO, rest = ADVANCE), payments in the kassa and cashbook, preview / create / wages / cancel with
      403 → 422 → 423 → 409. Parity 1280 / 390 equal for both modals (phone 2px = shared Modal padding). Review high:
      10 findings, 10 fixed. AN-118 added. Verify: 163 tests, i18n 1358, build.
-   - NEXT: 17f kassa drawer F4 (4 operations + «Açılış qalığı» Q52, KS void Q53), spec 3.4 / 8.1.
+   - 17e e2e: owner pays part of a supplier debt (28 e2e). The new spec pushed the ESLint default project past 8
+     files: `maximumDefaultProjectFileMatchCount` raised to 20 in this phase (75248a9 had gone in without a verify
+     run; lint was red there, fixed here).
+   - 17f done: CashOperationDrawer F4 (width 700, five operations, transfer «Pul gətir / göndər» → `farmId` =
+     source, `counterFarmId` = target; «Bütün bağlar» Haradan / Haraya; `debt` toggle; payer from the source farm;
+     CASH_OUT reason ≥ 3 live; overdraft from `POST /v1/cash-operations/preview`), VoidMovementDialog (ÖD + KS; transfer
+     scope block; spent-cash block names the receiving kassa), Field `labelNote`. Mock: `/cash-operations` preview /
+     create / cancel with 403 → 422 → 423 (both farms) → 409, `hasOpening`. Parity 1280 / 390 equal (transfer, cash
+     in, cash out). Review high: 10 findings, 10 fixed. AN-119 added. Verify: 167 tests, i18n 1406, build.
+   - NEXT: 17g Məsrəf read (spec 2.2, 8.1).
      - Earlier pointer: 15f PHI / harvest window / agronomy / late-season gates. The sticky actions column over the fact column at
        1280 is the prototype's own layout (table `min-width:1200px`, actions `sticky right:0`, P:1325-1385) - parity, no fix.
    - Earlier NEXT (now phase 15): field work iteration 2 (FIELD_WORK_SPEC 8.2) - attendance tab and material lines first, or the next module

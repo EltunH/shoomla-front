@@ -8,6 +8,9 @@ import type {
   cashAccountsSchema,
   cashbookKindSchema,
   cashbookRowSchema,
+  cashOperationKindSchema,
+  cashOperationPreviewSchema,
+  cashOperationSchema,
   partyBalanceSchema,
   paymentDirectionSchema,
   paymentFormSchema,
@@ -76,3 +79,30 @@ export type PaymentRequest = {
   note?: string;
   clientUuid: string;
 } & ({ partyId: string; direction: PaymentDirection } | { categoryId: string });
+
+export type CashOperationKind = z.infer<typeof cashOperationKindSchema>;
+export type CashOperationPreview = z.infer<typeof cashOperationPreviewSchema>;
+export type CashOperation = z.infer<typeof cashOperationSchema>;
+
+/** `POST /v1/cash-operations/preview` body (AN-96): `farmId` is the kassa the money leaves (or enters). */
+export type CashOperationPreviewRequest = {
+  op: CashOperationKind;
+  farmId: string;
+  counterFarmId?: string;
+  amount?: number;
+};
+
+/**
+ * `POST /v1/cash-operations` body (FN-3, PFn:89): a transfer goes from `farmId` to `counterFarmId`; `debt` (Q51) and
+ * `counterparty` are AN-102 / AN-119.
+ */
+export type CashOperationRequest = CashOperationPreviewRequest & {
+  amount: number;
+  businessDate: string;
+  debt?: boolean;
+  counterparty?: string;
+  assignedById?: string;
+  executedById?: string;
+  note?: string;
+  clientUuid: string;
+};

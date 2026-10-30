@@ -15,6 +15,11 @@ export const cashAccountsSchema = z.object({
       farmName: z.string(),
       balance: z.number().int(),
       lastCount: z.object({ date: z.string(), difference: z.number().int() }).nullable(),
+      /**
+       * The farm has a live `OPENING` (FN-h: one per farm); the drawer offers «Açılış qalığı» until then (Q52). NOT IN
+       * BACKEND YET (AN-106): without it the option stays hidden and the backend's FN-h decides.
+       */
+      hasOpening: z.boolean().default(true),
     }),
   ),
   total: z.number().int().nullable(),
@@ -58,7 +63,9 @@ export const cashbookRowSchema = z.object({
   status: z.enum(['CONFIRMED', 'VOID']),
   voidReason: z.string().nullable(),
   /** The payment receipt behind an `ÖD-` row, for its void (FN-5 `/payments/{id}/cancel`); (inferred). */
-  paymentId: z.string().nullable(),
+  paymentId: z.string().nullable().default(null),
+  /** The `KS-` operation behind the row (both rows of a transfer), for its void (FN-5, Q53); (inferred, AN-119). */
+  cashOperationId: z.string().nullable().default(null),
 });
 
 /** Balance party kinds: registry party types plus wage debts per worker category (`/balances/wages`, W2). */
@@ -202,4 +209,27 @@ export const paymentFormSchema = z.object({
   executedById: z.string().min(1),
   date: z.string().min(1),
   note: z.string(),
+});
+
+export const cashOperationKindSchema = z.enum([
+  'TRANSFER',
+  'OWNER_WITHDRAWAL',
+  'CASH_IN',
+  'CASH_OUT',
+  'OPENING',
+]);
+
+/** `POST /v1/cash-operations/preview` answer: the source kassa and R-01 (AN-96, inferred). */
+export const cashOperationPreviewSchema = z.object({
+  cashBalance: z.number().int(),
+  overdraft: z.object({ balance: z.number().int() }).nullable(),
+});
+
+/** `KS-` operation as `POST /v1/cash-operations` / `/{id}/cancel` answer it (FN-3, FN-5); names (inferred). */
+export const cashOperationSchema = z.object({
+  id: z.string(),
+  docNo: z.string(),
+  op: cashOperationKindSchema,
+  amount: z.number().int(),
+  status: z.enum(['CONFIRMED', 'VOID']),
 });

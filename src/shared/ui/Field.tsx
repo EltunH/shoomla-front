@@ -25,6 +25,8 @@ type FieldProps = {
   size?: 'default' | 'large' | 'compact';
   /** Grey suffix inside the label, e.g. «— cərgə 1 haradan sayılır» (prototype kvartal wizard). */
   labelHint?: string;
+  /** Grey suffix without the dash, e.g. «(istəyə görə)» (prototype kassa drawer «Tərəf», P:6022). */
+  labelNote?: string;
   children: (control: FieldControlProps) => ReactNode;
 };
 
@@ -37,6 +39,7 @@ export function Field({
   error,
   size = 'default',
   labelHint,
+  labelNote,
   children,
 }: FieldProps) {
   const { t } = useTranslation();
@@ -63,6 +66,7 @@ export function Field({
           </span>
         )}
         {labelHint && <span className="font-medium text-subtle"> — {labelHint}</span>}
+        {labelNote && <span className="font-medium text-subtle"> {labelNote}</span>}
         {!required && showOptional && (
           <span className="font-medium text-subtle"> {t('common.form.optional')}</span>
         )}

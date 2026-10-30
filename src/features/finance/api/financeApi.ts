@@ -5,6 +5,8 @@ import {
   balanceSummarySchema,
   cashAccountsSchema,
   cashbookRowSchema,
+  cashOperationPreviewSchema,
+  cashOperationSchema,
   partyBalanceSchema,
   paymentPreviewSchema,
   paymentSchema,
@@ -12,6 +14,8 @@ import {
 import type {
   BalanceFilters,
   CashbookFilters,
+  CashOperationPreviewRequest,
+  CashOperationRequest,
   PaymentPreviewRequest,
   PaymentRequest,
 } from '../types';
@@ -38,6 +42,8 @@ export const financeKeys = {
     [...financeKeys.farm(farmId), 'party-balance', partyId] as const,
   paymentPreview: (body: PaymentPreviewRequest) =>
     [...financeKeys.farm(body.farmId), 'payment-preview', body] as const,
+  cashOperationPreview: (body: CashOperationPreviewRequest) =>
+    [...financeKeys.farm(body.farmId), 'cash-operation-preview', body] as const,
 };
 
 /** Only the set filters go out; `side` always. */
@@ -101,6 +107,20 @@ export const financeApi = {
     apiRequest('categoryId' in body ? '/payments/wages' : '/payments', paymentSchema, {
       method: 'POST',
       body,
+    }),
+  /** AN-96 (inferred path). */
+  cashOperationPreview: (body: CashOperationPreviewRequest, signal?: AbortSignal) =>
+    apiRequest('/cash-operations/preview', cashOperationPreviewSchema, {
+      method: 'POST',
+      body,
+      ...signalOption(signal),
+    }),
+  createCashOperation: (body: CashOperationRequest) =>
+    apiRequest('/cash-operations', cashOperationSchema, { method: 'POST', body }),
+  cancelCashOperation: (id: string, reason: string) =>
+    apiRequest(`/cash-operations/${encodeURIComponent(id)}/cancel`, cashOperationSchema, {
+      method: 'POST',
+      body: { reason },
     }),
   cancelPayment: (id: string, reason: string) =>
     apiRequest(`/payments/${encodeURIComponent(id)}/cancel`, paymentSchema, {
