@@ -293,7 +293,7 @@ function SaleLine({
         <span
           className={cn(
             'inline-block rounded-md px-[9px] py-0.5 text-[11px] font-semibold',
-            row.isExport ? 'bg-variety-soft text-variety' : 'bg-divider text-ink-3',
+            row.isExport ? 'bg-export-soft text-export' : 'bg-divider text-ink-3',
           )}
         >
           {t(`finance.income.channel.${row.isExport ? 'EXPORT' : 'LOCAL'}`)}

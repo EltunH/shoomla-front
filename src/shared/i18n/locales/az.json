@@ -1914,7 +1914,7 @@
       "cost": "Maya dəyəri",
       "margin": "Xalis marja",
       "perKg": "{{price}}/kq",
-      "costNote": "Maya (sezon xərcləri ÷ yığım çəkisi — sizin qeydlər) satılan {{tons}}-a tətbiq olunub. Sort-səviyyəli dəqiq bölgü: Məsrəf → Maya paneli.",
+      "costNote": "Canlı maya {{perKg}} (sezon xərcləri ÷ yığım çəkisi — sizin qeydlər) satılan {{tons}}-a tətbiq olunub. Sort-səviyyəli dəqiq bölgü: Məsrəf → Maya paneli.",
       "costNoteEmpty": "Canlı maya üçün hələ yığım/xərc qeydi yoxdur — maya sezon xərcləri ÷ yığım çəkisindən çıxır (Məsrəf → Maya paneli).",
       "denominatorNone": "Məxrəc yoxdur: {{sold}} satış var, tamamlanmış yığım faktı isə yoxdur — maya ₼/kq hesablana bilmir. Yığım qeydlərini «Sahə işləri»ndə tamamlayın.",
       "denominatorHigh": "Məxrəc şübhəlidir: satış yığımı {{ratio}}× üstələyir — yığılıb {{harvested}}, satılıb {{sold}}. Maya ₼/kq süni yüksək çıxır; çatmayan yığım faktlarını yazın.",

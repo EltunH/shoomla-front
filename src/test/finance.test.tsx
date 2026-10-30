@@ -1660,6 +1660,7 @@ const incomeSummary = {
   averagePrice: 77,
   cost: 22_200,
   margin: 33_300,
+  costPerKgE4: 1_500,
   channels: [{ key: 'EXPORT', amount: 44_400, count: 7, averagePrice: 90, sharePercent: 38 }],
   denominator: { harvestedGram: 1_000_000, soldGram: 2_300_000, ratio: 2.3 },
   writeOffs: { amount: 5_500, count: 2 },
@@ -1673,6 +1674,7 @@ test('Gəlir shows only what the backend sends; the Ziyan line opens the journal
   expect(screen.getByText(money(22_200))).toBeVisible();
   expect(screen.getByText(money(33_300))).toBeVisible();
   expect(screen.getByText('2,5 t')).toBeVisible();
+  expect(screen.getByText(/^Canlı maya 0,1500.*₼\/kq/)).toBeVisible();
   expect(
     screen.getByText(t('finance.income.channel.EXPORT'), { selector: 'span.text-body' }),
   ).toBeVisible();

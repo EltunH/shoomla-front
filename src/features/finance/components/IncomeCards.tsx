@@ -4,7 +4,7 @@ import { HandCoins, Receipt, Scale, Tags, TriangleAlert, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { cn } from '@/shared/lib/cn';
-import { formatDate, formatKg, formatMoney, formatTons } from '@/shared/lib/format';
+import { formatDate, formatKg, formatMoney, formatPerKg, formatTons } from '@/shared/lib/format';
 import { ErrorState, ListSkeleton } from '@/shared/ui';
 import { useOtherIncomeQuery, useProductBalanceQuery } from '../api/useFinanceQueries';
 import { financePermissions } from '../permissions';
@@ -85,9 +85,12 @@ export function SalesSummaryCard({
       )}
       {summary && (
         <p className="mt-[11px] text-[11px] text-subtle">
-          {summary.cost === null
+          {summary.costPerKgE4 === null
             ? t('finance.income.costNoteEmpty')
-            : t('finance.income.costNote', { tons: formatTons(summary.quantityGram) })}
+            : t('finance.income.costNote', {
+                perKg: formatPerKg(summary.costPerKgE4),
+                tons: formatTons(summary.quantityGram),
+              })}
         </p>
       )}
       {denominator && (

@@ -1750,6 +1750,7 @@ export const financeHandlers = [
       averagePrice: quantityGram > 0 ? Math.round((salesTotal * 1000) / quantityGram) : null,
       cost,
       margin: cost === null ? null : salesTotal - cost,
+      costPerKgE4: harvestedGram > 0 ? Math.round((costs * 100_000) / harvestedGram) : null,
       channels: [
         ...(local.length ? [channelCard('LOCAL', local, salesTotal)] : []),
         ...(exported.length ? [channelCard('EXPORT', exported, salesTotal)] : []),

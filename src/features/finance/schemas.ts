@@ -358,8 +358,8 @@ export const saleRowSchema = expenseRowSchema.extend({
 export const saleListSchema = expenseListSchema.extend({ items: z.array(saleRowSchema) });
 
 /**
- * `GET /v1/finance/income-summary?farmId` (W4b, S8:208) as «Satış xülasəsi» reads it (Q50: ₼ totals, no blended average
- * maya, Q12 a). The totals, Yerli / İxrac cards, the `denominator` warning and `writeOffs` are AN-100
+ * `GET /v1/finance/income-summary?farmId` (W4b, S8:208) as «Satış xülasəsi» reads it (owner 2026-10-30, Q54: as the
+ * prototype, with the live maya in the note). The totals, Yerli / İxrac cards, the `denominator` warning and `writeOffs` are AN-100
  * (inferred). `cost` and `margin` are null while no harvest fact exists.
  */
 export const incomeSummarySchema = z.object({
@@ -369,6 +369,8 @@ export const incomeSummarySchema = z.object({
   averagePrice: z.number().int().nullable(),
   cost: z.number().int().nullable(),
   margin: z.number().int().nullable(),
+  /** «Canlı maya» of the note (P:12535), ₼/kq × 10⁴; null while no harvest fact exists. */
+  costPerKgE4: z.number().int().nullable(),
   channels: z.array(
     z.object({
       key: z.enum(['LOCAL', 'EXPORT']),
