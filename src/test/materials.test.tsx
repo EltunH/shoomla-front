@@ -1158,6 +1158,7 @@ test('beh: a real ÖD receipt leaves the kassa and lowers the supplier debt, the
     assignedById: 'emp-f1-1',
   };
   const kassaBefore = (await materialsApi.previewPurchase({ farmId: 'f1' })).cashBalance;
+  const debtBefore = await financeApi.partyBalance('f1', 'pty-s-02');
   const purchase = await materialsApi.createPurchase({
     ...body,
     advance: { amount: 10_000, paidById: 'emp-f1-2' },
@@ -1169,5 +1170,6 @@ test('beh: a real ÖD receipt leaves the kassa and lowers the supplier debt, the
   });
   const balance = await financeApi.partyBalance('f1', 'pty-s-02');
   expect(JSON.stringify(balance)).toContain(purchase.docNo);
-  expect(Math.abs(balance.amount)).toBe(38_000);
+  // 480 ₼ on credit less the 100 ₼ beh: the rest stays payable, on top of the supplier's earlier debt.
+  expect(Math.abs(balance.amount) - Math.abs(debtBefore.amount)).toBe(38_000);
 });
