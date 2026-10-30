@@ -2,7 +2,7 @@ import { useWatch, type UseFormReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { TEXT_MAX } from '@/features/land/schemas';
 import type { ParcelFormValues, TenureType } from '@/features/land/types';
-import { useLandownersQuery } from '@/features/registry';
+import { usePartyPickerQuery } from '@/features/registry';
 import { useFieldError } from '@/shared/i18n';
 import { Field, Input, Select } from '@/shared/ui';
 
@@ -38,7 +38,7 @@ export function TenureSelect({ form }: FormProps) {
 export function TenureDetails({ form, farmId }: FormProps & { farmId: string }) {
   const { t } = useTranslation();
   const fieldError = useFieldError();
-  const landowners = useLandownersQuery(farmId);
+  const landowners = usePartyPickerQuery(farmId, 'LANDOWNER');
   const tenure = useWatch({ control: form.control, name: 'tenure' });
   const { errors } = form.formState;
   if (tenure === 'OWNED') return null;

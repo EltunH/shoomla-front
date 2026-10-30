@@ -2,7 +2,7 @@ import { CalendarClock } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useTerm } from '@/features/farm-scope';
-import { useLandownersQuery } from '@/features/registry';
+import { usePartyPickerQuery } from '@/features/registry';
 import {
   formatDate,
   formatHectares,
@@ -97,7 +97,7 @@ export function ParcelAttributes({ parcel, tenure, varieties }: ParcelAttributes
   const { t } = useTranslation();
   const { level3 } = useTerm();
   const lakes = useLakesQuery(parcel.farmId);
-  const landowners = useLandownersQuery(parcel.farmId);
+  const landowners = usePartyPickerQuery(parcel.farmId, 'LANDOWNER');
   const sectionText = useSectionText(parcel);
   const lakeName = lakes.data?.find((lake) => lake.id === parcel.lakeId)?.name;
   const ownerName = landowners.data?.find((party) => party.id === tenure?.ownerPartyId)?.name;

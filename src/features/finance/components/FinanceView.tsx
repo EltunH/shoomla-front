@@ -15,6 +15,7 @@ import { ExpenseDrawer } from './ExpenseDrawer';
 import { CashView } from './CashView';
 import { ExpenseView } from './ExpenseView';
 import { FinanceTabs } from './FinanceTabs';
+import { IncomeDrawer } from './IncomeDrawer';
 import { IncomeView } from './IncomeView';
 import type { TopUp } from './MoneyFormNotes';
 
@@ -31,7 +32,14 @@ const PRIMARY = {
 } as const satisfies Record<FinanceTab, string | null>;
 
 /** Sub-tabs whose header form is built (FINANCE_SPEC 8): the others show «tezliklə». */
-const LIVE: ReadonlySet<FinanceTab> = new Set(['cash', 'opex', 'capex']);
+const LIVE: ReadonlySet<FinanceTab> = new Set(['income', 'cash', 'opex', 'capex']);
+
+/** The header primary's drawer on the tabs that have one besides Məsrəf. */
+const DRAWER_OF: Partial<Record<FinanceTab, 'cash' | 'capex' | 'income'>> = {
+  cash: 'cash',
+  capex: 'capex',
+  income: 'income',
+};
 
 /** Subtitle per sub-tab (P:8536-8559); Ziyan has none in the prototype's title map (FINANCE_SPEC 1.1). */
 const SUBTITLE = {
@@ -60,7 +68,11 @@ export function FinanceView() {
   const primary = PRIMARY[tab];
   // One drawer at a time: «Sahibkar qoyuluşu yaz» swaps the money drawer for a prefilled kassa one (P:15606).
   const [drawer, setDrawer] = useState<
-    { kind: 'cash'; topUp?: TopUp } | { kind: 'expense' } | { kind: 'capex' } | null
+    | { kind: 'cash'; topUp?: TopUp }
+    | { kind: 'expense' }
+    | { kind: 'capex' }
+    | { kind: 'income' }
+    | null
   >(null);
   const subtitle = SUBTITLE[tab];
 
@@ -89,14 +101,7 @@ export function FinanceView() {
               </Button>
             </ComingSoon>
             {permissions.canWrite && primary && LIVE.has(tab) && (
-              <Button
-                size="page"
-                onClick={() =>
-                  setDrawer({
-                    kind: tab === 'cash' ? 'cash' : tab === 'capex' ? 'capex' : 'expense',
-                  })
-                }
-              >
+              <Button size="page" onClick={() => setDrawer({ kind: DRAWER_OF[tab] ?? 'expense' })}>
                 <Plus aria-hidden className="size-[15px]" />
                 {t(primary)}
               </Button>
@@ -159,6 +164,9 @@ export function FinanceView() {
           onClose={() => setDrawer(null)}
           onTopUp={(topUp) => setDrawer({ kind: 'cash', topUp })}
         />
+      )}
+      {drawer?.kind === 'income' && (
+        <IncomeDrawer activeFarmId={farmId} onClose={() => setDrawer(null)} />
       )}
       {drawer?.kind === 'capex' && (
         <CapexDrawer

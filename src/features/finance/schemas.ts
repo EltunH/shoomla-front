@@ -385,6 +385,44 @@ export const incomeSummarySchema = z.object({
   writeOffs: z.object({ amount: z.number().int(), count: z.number().int() }).nullable(),
 });
 
+/**
+ * F1 figures (AN-96, inferred path `POST /v1/finance/sales/preview`): the amount in SQL (PSl:25), the kassa, the stock
+ * line of the picked variety, the PHI gate over the sold weight (P:15460-15469, AN-98) and the due date / beh checks.
+ */
+export const incomePreviewSchema = z.object({
+  amount: z.number().int(),
+  cashBalance: z.number().int(),
+  stock: z
+    .object({
+      harvestedGram: z.number().int(),
+      soldGram: z.number().int(),
+      remainingGram: z.number().int(),
+      overGram: z.number().int(),
+    })
+    .nullable(),
+  phi: z
+    .object({
+      fromGram: z.number().int(),
+      toGram: z.number().int(),
+      varietyName: z.string(),
+      entries: z.array(
+        z.object({
+          docNo: z.string(),
+          businessDate: z.string(),
+          fromGram: z.number().int(),
+          toGram: z.number().int(),
+          materialName: z.string(),
+          safeFrom: z.string(),
+        }),
+      ),
+    })
+    .nullable(),
+  dueBeforeSale: z.boolean(),
+  /** A due date already past (allowed with a reason, QS-057): how late it starts. */
+  dueLateDays: z.number().int().nullable(),
+  advanceOver: z.boolean(),
+});
+
 /** `GET /v1/finance/product-balance?farmId` (W4b, S8:208): one row per farm and variety; names AN-100 (inferred). */
 export const productBalanceSchema = z.array(
   z.object({

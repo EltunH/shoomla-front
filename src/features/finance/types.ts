@@ -23,6 +23,7 @@ import type {
   expenseStateSchema,
   expenseSummarySchema,
   capexSummarySchema,
+  incomePreviewSchema,
   incomeSummarySchema,
   productBalanceSchema,
   saleListSchema,
@@ -174,6 +175,37 @@ export type CapexSummary = z.infer<typeof capexSummarySchema>;
 export type IncomeSummary = z.infer<typeof incomeSummarySchema>;
 export type ProductBalanceRow = z.infer<typeof productBalanceSchema>[number];
 export type SaleRow = z.infer<typeof saleRowSchema>;
+export type IncomePreview = z.infer<typeof incomePreviewSchema>;
+export type IncomePayment = ExpensePayment;
+/** `POST /v1/finance/sales/preview` body (AN-96): a sale, or the `amount` of income without a product. */
+export type IncomePreviewRequest = {
+  farmId: string;
+  businessDate: string;
+  payment: IncomePayment;
+  varietyId?: string;
+  productName?: string;
+  quantityGram?: number;
+  price?: number;
+  amount?: number;
+  isExport?: boolean;
+  dueDate?: string;
+  advance?: number;
+};
+/**
+ * `POST /v1/finance/sales` (SL-3, PSl:16-31), or `/finance/other-income` (`categoryId`, AN-97). `isExport`, `dest`,
+ * `dueLateReason`, `phiReason` are AN-98, `advance` AN-99, `shipReminderDays` AN-112.
+ */
+export type IncomeRequest = IncomePreviewRequest & {
+  categoryId?: string;
+  partyId: string;
+  dest?: { country: string; market?: string };
+  dueLateReason?: string;
+  phiReason?: string;
+  shipReminderDays?: number;
+  receivedById?: string;
+  note?: string;
+  clientUuid: string;
+};
 export type SaleList = z.infer<typeof saleListSchema>;
 /** Table columns the backend sorts by (P:8937). */
 export type SaleSortKey =

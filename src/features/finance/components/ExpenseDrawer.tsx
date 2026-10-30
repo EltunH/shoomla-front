@@ -15,7 +15,7 @@ import {
   useActiveParcels,
   usePlantingsByParcel,
 } from '@/features/plantings';
-import { PartyFormDialog, useLandownersQuery, useSuppliersQuery } from '@/features/registry';
+import { PartyFormDialog, usePartyPickerQuery } from '@/features/registry';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
@@ -24,7 +24,7 @@ import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody
 import { useCreateExpenseMutation } from '../api/useFinanceMutations';
 import { useExpensePreviewQuery, useFinanceCategoriesQuery } from '../api/useFinanceQueries';
 import { FORM_INPUT, FORM_LABEL, SEG, SEG_OFF, SEG_ON } from '../formInput';
-import { useQuickSupplier } from '../hooks/useQuickSupplier';
+import { useQuickParty } from '../hooks/useQuickParty';
 import { isMoney } from '../schemas';
 import type {
   ExpenseLineRequest,
@@ -119,9 +119,9 @@ export function ExpenseDrawer({
   const [overdraftFor, setOverdraftFor] = useState<string | null>(null);
 
   const categories = useFinanceCategoriesQuery(farmId, 'EXPENSE');
-  const suppliers = useSuppliersQuery(farmId);
-  const landowners = useLandownersQuery(farmId);
-  const quickSupplier = useQuickSupplier(farmId, pickParty);
+  const suppliers = usePartyPickerQuery(farmId, 'SUPPLIER');
+  const landowners = usePartyPickerQuery(farmId, 'LANDOWNER');
+  const quickSupplier = useQuickParty(farmId, 'SUPPLIER', pickParty);
   const employees = useEmployeesQuery(farmId);
   const machines = useMachineOptionsQuery(farmId);
   const parcels = useActiveParcels(farmId);

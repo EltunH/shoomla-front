@@ -39,8 +39,7 @@ test('finance page: Gəlir by default, the daily tabs, «Daha çox» and the tab
     expect(tabButton(t(`finance.tabs.${id}.label`))).toBeVisible();
   }
   expect(strip().queryByRole('button', { name: t('finance.tabs.capex.label') })).toBeNull();
-  // Forms come with their sub-phases: the header primary is shown «tezliklə».
-  expect(screen.getByRole('button', { name: t('finance.tabs.income.action') })).toBeDisabled();
+  expect(screen.getByRole('button', { name: t('finance.tabs.income.action') })).toBeEnabled();
 
   await user.click(tabButton(t('finance.more')));
   await user.click(tabButton(t('finance.tabs.capex.label')));
@@ -90,7 +89,7 @@ test('finance roles: Operator and Aqronom have no Maliyyə; Baxış and Menecer 
   signInAs('muhasib@shoomla.az');
   renderApp(MODULE_PATHS.finance);
   await findHeading();
-  expect(screen.getByRole('button', { name: t('finance.tabs.income.action') })).toBeDisabled();
+  expect(screen.getByRole('button', { name: t('finance.tabs.income.action') })).toBeEnabled();
 });
 
 test('lock chip shows the backend lock date, per farm in «Bütün bağlar»', async () => {
@@ -1797,3 +1796,185 @@ test('sale void: a FIFO share warns and voids, spent cash shows the kassa', asyn
   expect(await second.findByText(/Bu gəlirin pulu artıq xərclənib/)).toBeVisible();
   expect(second.getByRole('button', { name: t('finance.voidPayment.confirm') })).toBeDisabled();
 }, 20_000);
+
+// Gəlir drawer F1 (FINANCE_SPEC 3.1, 17k).
+async function openIncomeDrawer() {
+  const view = await openIncome();
+  await view.user.click(screen.getByRole('button', { name: t('finance.tabs.income.action') }));
+  const drawer = within(await screen.findByRole('dialog', { name: t('finance.incomeForm.title') }));
+  const pick = async (label: RegExp, query: string, option: RegExp) => {
+    await view.user.type(drawer.getByRole('combobox', { name: label }), query);
+    await view.user.click(await drawer.findByRole('option', { name: option }));
+  };
+  return { ...view, drawer, pick };
+}
+const saleOf = (docNo: string) => db.financeEvents.find((item) => item.docNo === docNo);
+
+test('cash sale: the amount and stock line are the backend answer; the kassa rises', async () => {
+  const { user, drawer, pick } = await openIncomeDrawer();
+  const save = drawer.getByRole('button', { name: t('finance.incomeForm.save') });
+  await pick(/^Məhsul & sort/, 'Fuji', /^Fuji — Alma/);
+  await user.type(drawer.getByRole('textbox', { name: /^Miqdar/ }), '100');
+  await user.type(drawer.getByRole('textbox', { name: /^Qiymət/ }), '1,5');
+  await drawer.findByText(money(15_000));
+  expect(await drawer.findByText(/^Bu sezon: yığılıb/)).toBeVisible();
+  await pick(/^Müştəri/, 'Bakı', /^Bakı Marketləri ASC$/);
+  expect(save).toBeDisabled();
+  await pick(/^Qəbul edən/, 'Elşən', /^Elşən Quliyev$/);
+  await waitFor(() => expect(save).toBeEnabled());
+  await user.click(save);
+  expect(await screen.findByText('GS-007 — gəlir qeyd olundu')).toBeVisible();
+  expect(saleOf('GS-007')).toMatchObject({
+    amount: 15_000,
+    payment: 'PAID',
+    product: 'Alma — Fuji',
+    quantityGram: 100_000,
+  });
+  expect(await materialsApi.previewPurchase({ farmId: 'f1' })).toMatchObject({
+    cashBalance: 1_265_000,
+  });
+}, 30_000);
+
+test('credit sale: due date gates, a late one wants a reason, a beh is its own receipt', async () => {
+  const { user, drawer, pick } = await openIncomeDrawer();
+  const save = drawer.getByRole('button', { name: t('finance.incomeForm.save') });
+  await pick(/^Məhsul & sort/, 'Fuji', /^Fuji — Alma/);
+  await user.type(drawer.getByRole('textbox', { name: /^Miqdar/ }), '100');
+  await user.type(drawer.getByRole('textbox', { name: /^Qiymət/ }), '2');
+  await pick(/^Müştəri/, 'Aaf', /^Aaf Meyvə MMC$/);
+  await user.click(drawer.getByRole('button', { name: t('finance.incomeForm.pay.OWED') }));
+  const due = drawer.getByLabelText(/^Gözlənilən ödəniş tarixi/);
+  await user.type(due, '2026-01-01');
+  expect(await drawer.findByText(t('finance.incomeForm.dueBeforeSale'))).toBeVisible();
+  await user.clear(due);
+  await user.type(drawer.getByLabelText(/^Tarix/), '{selectall}');
+  await user.clear(drawer.getByLabelText(/^Tarix/));
+  await user.type(drawer.getByLabelText(/^Tarix/), '2026-10-01');
+  await user.type(due, '2026-10-10');
+  const reason = await drawer.findByRole('textbox', { name: t('finance.incomeForm.dueReason') });
+  expect(drawer.getByText(/gecikib 20 gün/)).toBeVisible();
+  await user.type(drawer.getByRole('textbox', { name: /^Beh/ }), '300');
+  expect(await drawer.findByText(/Beh satış məbləğinə bərabər/)).toBeVisible();
+  await user.clear(drawer.getByRole('textbox', { name: /^Beh/ }));
+  await user.type(drawer.getByRole('textbox', { name: /^Beh/ }), '50');
+  await pick(/^Qəbul edən/, 'Elşən', /^Elşən Quliyev$/);
+  expect(save).toBeDisabled();
+  await user.type(reason, 'dəftərdən köçürmə');
+  await waitFor(() => expect(save).toBeEnabled());
+  await user.click(save);
+  await screen.findByText('GS-007 — gəlir qeyd olundu');
+  expect(saleOf('GS-007')).toMatchObject({
+    payment: 'OWED',
+    dueDate: '2026-10-10',
+    amount: 20_000,
+  });
+  expect(db.payments.at(-1)).toMatchObject({
+    amount: 5_000,
+    direction: 'IN',
+    targets: ['ev-gs-007'],
+  });
+}, 30_000);
+
+test('other income goes apart: no product fields, its own categories, its own card', async () => {
+  const { user, drawer, pick } = await openIncomeDrawer();
+  await user.click(drawer.getByRole('button', { name: t('finance.incomeForm.kindOther') }));
+  expect(drawer.queryByRole('combobox', { name: /^Məhsul & sort/ })).toBeNull();
+  expect(drawer.queryByRole('option', { name: 'Məhsul satışı' })).toBeNull();
+  await user.selectOptions(
+    drawer.getByRole('combobox', { name: /^Kateqoriya/ }),
+    await drawer.findByRole('option', { name: 'Xidmət / Digər gəlir' }),
+  );
+  await user.type(drawer.getByRole('textbox', { name: /^Məbləğ/ }), '75');
+  await pick(/^Müştəri/, 'Bakı', /^Bakı Marketləri ASC$/);
+  await pick(/^Qəbul edən/, 'Elşən', /^Elşən Quliyev$/);
+  const save = drawer.getByRole('button', { name: t('finance.incomeForm.save') });
+  await waitFor(() => expect(save).toBeEnabled());
+  await user.click(save);
+  await screen.findByText('GS-007 — gəlir qeyd olundu');
+  expect(saleOf('GS-007')).toMatchObject({ product: null, categoryId: 'fc-f1-services' });
+}, 30_000);
+
+test('İxrac needs a destination; «Digər məhsul» warns; a free name is sent as text', async () => {
+  const { user, drawer, pick } = await openIncomeDrawer();
+  await pick(/^Məhsul & sort/, 'Digər', /^Digər məhsul…$/);
+  expect(drawer.getByText(/Sərbəst yazılan məhsul adı/)).toBeVisible();
+  await user.type(
+    drawer.getByRole('textbox', { name: t('finance.incomeForm.productNamePlaceholder') }),
+    'Odun',
+  );
+  await user.type(drawer.getByRole('textbox', { name: /^Miqdar/ }), '10');
+  await user.type(drawer.getByRole('textbox', { name: /^Qiymət/ }), '1');
+  await pick(/^Müştəri/, 'Bakı', /^Bakı Marketləri ASC$/);
+  await pick(/^Qəbul edən/, 'Elşən', /^Elşən Quliyev$/);
+  const save = drawer.getByRole('button', { name: t('finance.incomeForm.save') });
+  await user.click(drawer.getByRole('button', { name: t('finance.income.channel.EXPORT') }));
+  expect(drawer.getByText(t('finance.incomeForm.destNeeded'))).toBeVisible();
+  expect(save).toBeDisabled();
+  await user.type(drawer.getByRole('textbox', { name: /^Təyinat/ }), 'Dubai');
+  await waitFor(() => expect(save).toBeEnabled());
+  await user.click(save);
+  await screen.findByText('GS-007 — gəlir qeyd olundu');
+  expect(saleOf('GS-007')).toMatchObject({ product: 'Odun', isExport: true });
+}, 30_000);
+
+test('a sale over a PHI batch shows the amber gate and needs a reason', async () => {
+  signInAs('sahib@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  const base = { farmId: 'f1', businessDate: '2026-10-29', payment: 'PAID' as const };
+  const preview = await financeApi.incomePreview({
+    ...base,
+    varietyId: 'var-f1-golden',
+    quantityGram: 100_000_000,
+    price: 100,
+  });
+  expect(preview.phi?.entries.length).toBeGreaterThan(0);
+  expect(preview.stock?.overGram).toBeGreaterThan(0);
+  await expect(
+    financeApi.createIncome({
+      ...base,
+      varietyId: 'var-f1-golden',
+      quantityGram: 100_000_000,
+      price: 100,
+      partyId: 'pty-c-01',
+      receivedById: 'emp-f1-1',
+      clientUuid: crypto.randomUUID(),
+    }),
+  ).rejects.toMatchObject({ field: 'phiReason' });
+});
+
+test('an unreadable beh blocks the save instead of booking the whole debt', async () => {
+  const { user, drawer, pick } = await openIncomeDrawer();
+  const save = drawer.getByRole('button', { name: t('finance.incomeForm.save') });
+  await pick(/^Məhsul & sort/, 'Fuji', /^Fuji — Alma/);
+  await user.type(drawer.getByRole('textbox', { name: /^Miqdar/ }), '100');
+  await user.type(drawer.getByRole('textbox', { name: /^Qiymət/ }), '2');
+  await pick(/^Müştəri/, 'Aaf', /^Aaf Meyvə MMC$/);
+  await user.click(drawer.getByRole('button', { name: t('finance.incomeForm.pay.OWED') }));
+  await user.type(drawer.getByLabelText(/^Gözlənilən ödəniş tarixi/), '2026-11-30');
+  await waitFor(() => expect(save).toBeEnabled());
+  await user.type(drawer.getByRole('textbox', { name: /^Beh/ }), '50 ₼');
+  expect(drawer.getByText(t('finance.incomeForm.advanceInvalid'))).toBeVisible();
+  expect(save).toBeDisabled();
+}, 30_000);
+
+test('a refused beh leaves no sale behind', async () => {
+  signInAs('sahib@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  const before = db.financeEvents.length;
+  await expect(
+    financeApi.createIncome({
+      farmId: 'f1',
+      businessDate: '2026-10-29',
+      payment: 'OWED',
+      productName: 'Odun',
+      quantityGram: 100_000,
+      price: 100,
+      dueDate: '2026-11-30',
+      advance: 1_000,
+      receivedById: 'emp-f2-1',
+      partyId: 'pty-c-01',
+      clientUuid: crypto.randomUUID(),
+    }),
+  ).rejects.toMatchObject({ field: 'receivedById' });
+  expect(db.financeEvents).toHaveLength(before);
+});

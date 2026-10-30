@@ -8,6 +8,7 @@ import type {
   ExpenseGroup,
   ExpensePreviewRequest,
   FinanceKind,
+  IncomePreviewRequest,
   PaymentPreviewRequest,
   SaleFilters,
   SaleSort,
@@ -97,6 +98,17 @@ export function useExpensePreviewQuery(body: ExpensePreviewRequest | null) {
   });
 }
 
+/** Gəlir drawer figures from the backend (AN-96); null = the farm or the date is not set yet. */
+export function useIncomePreviewQuery(body: IncomePreviewRequest | null) {
+  return useQuery({
+    queryKey: body ? financeKeys.incomePreview(body) : [...financeKeys.all, 'income-preview'],
+    queryFn: body ? ({ signal }) => financeApi.incomePreview(body, signal) : skipToken,
+    // The last answer bridges a retyped amount; another farm's kassa is not a bridge.
+    placeholderData: (previous, query) =>
+      body && query?.queryKey.includes(body.farmId) ? previous : undefined,
+  });
+}
+
 /**
  * One group of Məsrəf (or, with `kind`, Sərmayə) rows; `enabled` false for «Ödəniləsilər» when the role cannot pay (the
  * rows go to the one list).
@@ -167,7 +179,10 @@ export function useCapexSummaryQuery(farmId: string | null) {
   });
 }
 
-export function useFinanceCategoriesQuery(farmId: string | null, kind: FinanceKind | 'INCOME') {
+export function useFinanceCategoriesQuery(
+  farmId: string | null,
+  kind: FinanceKind | 'INCOME' | 'OTHER_INCOME',
+) {
   return useQuery({
     queryKey: financeKeys.categories(farmId, kind),
     queryFn: ({ signal }) => financeApi.categories(farmId, kind, signal),

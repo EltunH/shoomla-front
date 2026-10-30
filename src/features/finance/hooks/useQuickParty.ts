@@ -3,8 +3,12 @@ import { useCreatePartyMutation } from '@/features/registry';
 import { errorMessageKey } from '@/shared/api';
 import { toast } from '@/shared/ui';
 
-/** Prototype `_addParty` (P:15307): a typed name becomes a supplier of the farm with only its name, and is picked. */
-export function useQuickSupplier(farmId: string, onAdded: (id: string) => void) {
+/** Prototype `_addParty` (P:15307): a typed name becomes a party of the farm with only its name, and is picked. */
+export function useQuickParty(
+  farmId: string,
+  type: 'SUPPLIER' | 'CUSTOMER',
+  onAdded: (id: string) => void,
+) {
   const { t } = useTranslation();
   const createParty = useCreatePartyMutation(farmId);
   return {
@@ -21,7 +25,7 @@ export function useQuickSupplier(farmId: string, onAdded: (id: string) => void) 
           note: null,
           clientUuid: crypto.randomUUID(),
           farmId,
-          type: 'SUPPLIER',
+          type,
         },
         {
           onSuccess: (party) => onAdded(party.id),

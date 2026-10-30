@@ -89,6 +89,10 @@ export type FinanceEvent = {
   dueDate: string | null;
   /** «İxrac» (R-44, AN-98); the rest is «Yerli». */
   isExport: boolean;
+  /** Sale extras the form sends (AN-98, AN-112). */
+  dest: { country: string; market: string | null } | null;
+  phiReason: string | null;
+  shipReminderDays: number | null;
   /** R-26: who ordered it; who paid it (PAID only). */
   assignedById: string | null;
   paidById: string | null;
@@ -156,6 +160,9 @@ const event = (
   quantityGram: null,
   dueDate: null,
   isExport: false,
+  dest: null,
+  phiReason: null,
+  shipReminderDays: null,
   assignedById: null,
   paidById: null,
   status: 'CONFIRMED',

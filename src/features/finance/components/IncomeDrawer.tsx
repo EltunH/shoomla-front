@@ -1,0 +1,957 @@
+import type { TFunction } from 'i18next';
+import { CircleAlert, Scale, ShieldAlert, TriangleAlert } from 'lucide-react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useCurrentUser } from '@/features/auth';
+import { QEPIK_PER_MANAT, toScaled, useEmployeesQuery } from '@/features/field-work';
+import { useProductName } from '@/features/land';
+import {
+  distinctVarietyIds,
+  todayIso,
+  useActiveParcels,
+  usePlantingsByParcel,
+} from '@/features/plantings';
+import { PartyFormDialog, usePartyPickerQuery } from '@/features/registry';
+import { errorMessageKey, isApiError } from '@/shared/api';
+import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
+import { cn } from '@/shared/lib/cn';
+import { formatDate, formatKg, formatMoney } from '@/shared/lib/format';
+import {
+  Button,
+  Callout,
+  ComingSoon,
+  Drawer,
+  Field,
+  Input,
+  SearchSelect,
+  Select,
+  toast,
+} from '@/shared/ui';
+import { useCreateIncomeMutation } from '../api/useFinanceMutations';
+import {
+  useFinanceCategoriesQuery,
+  useIncomePreviewQuery,
+  useProductBalanceQuery,
+} from '../api/useFinanceQueries';
+import { FORM_INPUT, FORM_LABEL, SEG, SEG_OFF, SEG_ON } from '../formInput';
+import { useQuickParty } from '../hooks/useQuickParty';
+import { isMoney } from '../schemas';
+import type { IncomePayment, IncomePreview, IncomePreviewRequest, IncomeRequest } from '../types';
+import { RetroDateNote } from './MoneyFormNotes';
+
+const PAYMENTS: IncomePayment[] = ['PAID', 'OWED', 'RETRO'];
+/** Why a past due date or a PHI harvest is sold anyway (P:15378, P:15471). */
+const MIN_REASON = 5;
+const GRAM_PER_KG = 1000;
+/** R-44: a real destination, not a stray letter (P:15456). */
+const MIN_DEST = 2;
+/** Reminder days when the field is empty or unreadable (P:15520). */
+const DEFAULT_SHIP_DAYS = 30;
+/** Fields only the preview can explain: on their 422 the form asks it again. */
+const PREVIEW_FIELDS = new Set(['phiReason', 'dueLateReason', 'advance']);
+/** The `sortKey` of «Digər məhsul…» (P:15336): a free name, out of the cost price. */
+const OTHER_PRODUCT = 'other';
+
+type Errors = Partial<
+  Record<
+    | 'amount'
+    | 'date'
+    | 'category'
+    | 'party'
+    | 'product'
+    | 'quantity'
+    | 'price'
+    | 'dest'
+    | 'due'
+    | 'receivedBy',
+    string
+  >
+>;
+
+/** Request fields the backend blames (`details.field`) -> form field. */
+const FORM_FIELD: Record<string, keyof Errors> = {
+  amount: 'amount',
+  businessDate: 'date',
+  categoryId: 'category',
+  partyId: 'party',
+  varietyId: 'product',
+  quantityGram: 'quantity',
+  price: 'price',
+  dest: 'dest',
+  dueDate: 'due',
+  receivedById: 'receivedBy',
+};
+
+/** The amber PHI text (P:15469): every figure and batch is the backend's. */
+function phiText(phi: NonNullable<IncomePreview['phi']>, isExport: boolean, t: TFunction) {
+  const entries = phi.entries
+    .slice(0, 3)
+    .map((entry) =>
+      t('finance.incomeForm.phiEntry', {
+        docNo: entry.docNo,
+        date: formatDate(entry.businessDate),
+        from: formatKg(entry.fromGram),
+        to: formatKg(entry.toGram),
+        material: entry.materialName,
+        safeFrom: formatDate(entry.safeFrom),
+      }),
+    )
+    .join(' | ');
+  const more = phi.entries.length > 3 ? ` +${String(phi.entries.length - 3)}` : '';
+  return [
+    t(isExport ? 'finance.incomeForm.phiExport' : 'finance.incomeForm.phiLocal'),
+    t('finance.incomeForm.phiText', {
+      from: formatKg(phi.fromGram),
+      to: formatKg(phi.toGram),
+      variety: phi.varietyName,
+      entries: `${entries}${more}`,
+    }),
+    t(isExport ? 'finance.incomeForm.phiTailExport' : 'finance.incomeForm.phiTailLocal'),
+  ].join('');
+}
+
+/**
+ * F1 «Yeni gəlir» (FINANCE_SPEC 3.1, P:5664-5832, logic P:15340-15500): a product sale or income without a product, paid,
+ * on credit (due date, beh) or an old record. The amount, the stock line, the PHI gate and the due and beh checks are
+ * the backend's preview (AN-96, AN-122). Lots wait for 17r; the tara toggle is «tezliklə» (AN-90).
+ */
+export function IncomeDrawer({
+  activeFarmId,
+  onClose,
+}: {
+  /** null = «Bütün bağlar»: the user's first farm. */
+  activeFarmId: string | null;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const user = useCurrentUser();
+  const save = useCreateIncomeMutation();
+  const [clientUuid] = useState(() => crypto.randomUUID());
+  const [isSale, setIsSale] = useState(true);
+  const [farmId, setFarmId] = useState(activeFarmId ?? user.farms[0]?.id ?? '');
+  const [date, setDate] = useState(todayIso());
+  const [categoryId, setCategoryId] = useState('');
+  const [amount, setAmount] = useState('');
+  const [productKey, setProductKey] = useState('');
+  const [productName, setProductName] = useState('');
+  const [quantity, setQuantity] = useState('');
+  const [price, setPrice] = useState('');
+  const [isExport, setIsExport] = useState(false);
+  const [partyId, setPartyId] = useState('');
+  const [destCountry, setDestCountry] = useState('');
+  const [destMarket, setDestMarket] = useState('');
+  const [payment, setPayment] = useState<IncomePayment>('PAID');
+  const [shipDays, setShipDays] = useState('30');
+  const [dueDate, setDueDate] = useState('');
+  const [dueReason, setDueReason] = useState('');
+  const [advance, setAdvance] = useState('');
+  const [receivedById, setReceivedById] = useState('');
+  const [phiReason, setPhiReason] = useState('');
+  const [note, setNote] = useState('');
+  const [errors, setErrors] = useState<Errors>({});
+  const [isAddingParty, setIsAddingParty] = useState(false);
+
+  const categories = useFinanceCategoriesQuery(farmId, 'OTHER_INCOME');
+  const customers = usePartyPickerQuery(farmId, 'CUSTOMER');
+  const employees = useEmployeesQuery(farmId);
+  const parcels = useActiveParcels(farmId);
+  const plantings = usePlantingsByParcel(farmId);
+  const balance = useProductBalanceQuery(farmId);
+  const productNameOf = useProductName(farmId);
+  const touch = () => setErrors({});
+  const pickParty = (id: string) => {
+    setPartyId(id);
+    touch();
+  };
+  const quickCustomer = useQuickParty(farmId, 'CUSTOMER', pickParty);
+
+  const isOtherProduct = productKey === OTHER_PRODUCT;
+  const isOwed = payment === 'OWED';
+  const gram = isMoney(quantity) ? toScaled(quantity, GRAM_PER_KG) : 0;
+  const pricePerKg = isMoney(price) ? toScaled(price, QEPIK_PER_MANAT) : 0;
+  const otherAmount = isMoney(amount) ? toScaled(amount, QEPIK_PER_MANAT) : 0;
+  const advanceAmount = isOwed && isMoney(advance) ? toScaled(advance, QEPIK_PER_MANAT) : 0;
+  // An unreadable beh must not pass as no beh: the sale would book the whole debt while the customer has paid part.
+  const isAdvanceInvalid = isOwed && advance.trim() !== '' && !isMoney(advance);
+  const saleFields: Partial<IncomePreviewRequest> = isSale
+    ? {
+        ...(productKey && !isOtherProduct ? { varietyId: productKey } : {}),
+        ...(isOtherProduct && productName.trim() ? { productName: productName.trim() } : {}),
+        quantityGram: gram,
+        price: pricePerKg,
+        isExport,
+      }
+    : { amount: otherAmount };
+  const previewBody: IncomePreviewRequest | null =
+    farmId && date
+      ? {
+          farmId,
+          businessDate: date,
+          payment,
+          ...saleFields,
+          ...(isOwed && dueDate ? { dueDate } : {}),
+          ...(advanceAmount > 0 ? { advance: advanceAmount } : {}),
+        }
+      : null;
+  const { debounced, isCurrent } = useDebouncedBody(previewBody);
+  const preview = useIncomePreviewQuery(debounced);
+  const isFresh = isFreshAnswer(preview, isCurrent);
+  const figures = isFresh ? preview.data : undefined;
+  // The last answer stays while a figure is retyped, but another farm's balance never shows under this name.
+  const shown = debounced?.farmId === farmId ? preview.data : undefined;
+  const stock = shown?.stock ?? null;
+  const phi = shown?.phi ?? null;
+  const dueLateDays = shown?.dueLateDays ?? null;
+
+  const needsReceiver = payment === 'PAID' || advanceAmount > 0;
+  const isReady =
+    farmId !== '' &&
+    date !== '' &&
+    partyId !== '' &&
+    (isSale
+      ? (isOtherProduct ? productName.trim() !== '' : productKey !== '') &&
+        gram > 0 &&
+        pricePerKg > 0 &&
+        (!isExport || destCountry.trim().length >= MIN_DEST)
+      : categoryId !== '' && otherAmount > 0) &&
+    (!isOwed || dueDate !== '') &&
+    !isAdvanceInvalid &&
+    (!needsReceiver || receivedById !== '');
+  const canSave =
+    isReady &&
+    figures !== undefined &&
+    !figures.dueBeforeSale &&
+    !figures.advanceOver &&
+    (figures.dueLateDays === null || dueReason.trim().length >= MIN_REASON) &&
+    (figures.phi === null || phiReason.trim().length >= MIN_REASON) &&
+    !save.isPending;
+
+  const toOptions = (people: { id: string; name: string }[]) =>
+    people.map((person) => ({ value: person.id, label: person.name }));
+  const receiverOptions = toOptions((employees.data ?? []).filter((person) => person.active));
+  const customerOptions = toOptions(customers.data ?? []);
+  const varieties = [
+    ...new Map(
+      parcels.parcels.flatMap((parcel) =>
+        distinctVarietyIds(plantings.plantingsOf(parcel.id)).map((id) => [
+          id,
+          { id, name: plantings.varietyName(id), product: productNameOf(parcel.productId) },
+        ]),
+      ),
+    ).values(),
+  ].toSorted((a, b) => a.name.localeCompare(b.name, 'az'));
+  const productOptions = [
+    ...varieties.map(({ id, name, product }) => {
+      const line = balance.data?.find((row) => row.farmId === farmId && row.varietyName === name);
+      return {
+        value: id,
+        label: [
+          t('finance.incomeForm.productOption', { variety: name, product }),
+          line && line.harvestedGram > 0
+            ? t('finance.incomeForm.productStock', {
+                harvested: formatKg(line.harvestedGram),
+                left: formatKg(Math.max(0, line.remainingGram)),
+              })
+            : '',
+        ].join(''),
+      };
+    }),
+    { value: OTHER_PRODUCT, label: t('finance.incomeForm.productOther') },
+  ];
+  // A failed read says nothing about the plantings: an «empty farm» warning would be a wrong claim.
+  const hasNoPlanting =
+    !parcels.isPending &&
+    !plantings.isPending &&
+    !parcels.isError &&
+    plantings.error === null &&
+    varieties.length === 0;
+  const warning = hasNoPlanting
+    ? t('finance.incomeForm.warnNoPlanting')
+    : isSale && isOtherProduct
+      ? t('finance.incomeForm.warnOtherProduct')
+      : null;
+
+  const handleError = (error: Error) => {
+    if (isApiError(error) && error.field && PREVIEW_FIELDS.has(error.field)) {
+      // The form was answered for an older state (another sale moved the batches): show the fresh gate.
+      void preview.refetch();
+      return;
+    }
+    const field = isApiError(error) && error.field ? FORM_FIELD[error.field] : undefined;
+    if (isApiError(error) && error.code === 'VALIDATION' && field) {
+      const message =
+        error.rule === '3.0.9-3'
+          ? t('finance.payment.errors.futureDate')
+          : field === 'category'
+            ? t('finance.incomeForm.errors.category')
+            : field === 'party'
+              ? t('finance.incomeForm.errors.party')
+              : field === 'dest'
+                ? t('finance.incomeForm.destNeeded')
+                : field === 'due'
+                  ? t('finance.incomeForm.dueBeforeSale')
+                  : t('validation.required');
+      setErrors({ [field]: message });
+      return;
+    }
+    toast.error(t(errorMessageKey(error)));
+  };
+
+  const submit = () => {
+    if (!canSave || !previewBody) return;
+    const late = figures.dueLateDays !== null;
+    const body: IncomeRequest = {
+      ...previewBody,
+      partyId,
+      clientUuid,
+      ...(isSale ? {} : { categoryId }),
+      ...(isSale && isExport
+        ? {
+            dest: {
+              country: destCountry.trim(),
+              ...(destMarket.trim() ? { market: destMarket.trim() } : {}),
+            },
+          }
+        : {}),
+      ...(isSale
+        ? {
+            shipReminderDays: Math.max(
+              1,
+              Math.round(Number(shipDays.replace(',', '.')) || DEFAULT_SHIP_DAYS),
+            ),
+          }
+        : {}),
+      ...(late ? { dueLateReason: dueReason.trim() } : {}),
+      ...(figures.phi ? { phiReason: phiReason.trim() } : {}),
+      ...(needsReceiver ? { receivedById } : {}),
+      ...(note.trim() ? { note: note.trim() } : {}),
+    };
+    save.mutate(body, {
+      onSuccess: (record) => {
+        toast.success(t('finance.incomeForm.saved', { docNo: record.docNo }));
+        onClose();
+      },
+      onError: handleError,
+    });
+  };
+
+  const money = (value: number | undefined) =>
+    value === undefined || value <= 0 ? '—' : formatMoney(value);
+  const signed = (value: number) => `${value < 0 ? '−' : ''}${formatKg(Math.abs(value))}`;
+
+  return (
+    <Drawer
+      open
+      // A pending save keeps the drawer: its answer (toast, field errors) needs it mounted.
+      onOpenChange={(open) => !open && !save.isPending && onClose()}
+      width="wide"
+      title={t('finance.incomeForm.title')}
+      description={t('finance.incomeForm.subtitle')}
+      footer={
+        <>
+          <Button variant="secondary" size="lg" onClick={onClose} disabled={save.isPending}>
+            {t('common.actions.cancel')}
+          </Button>
+          <Button
+            type="submit"
+            form="finance-income"
+            size="lg"
+            // The amount and the checks are the backend's answer for this form: the save waits for it.
+            disabled={!canSave}
+            aria-busy={save.isPending}
+          >
+            {t('finance.incomeForm.save')}
+          </Button>
+        </>
+      }
+    >
+      <form
+        id="finance-income"
+        onSubmit={(event) => {
+          event.preventDefault();
+          submit();
+        }}
+        noValidate
+        className="flex flex-col gap-[15px] md:gap-[19px]"
+      >
+        {isFresh && preview.isError && (
+          <Callout tone="danger">{t(errorMessageKey(preview.error))}</Callout>
+        )}
+        <div className="grid grid-cols-2 gap-3">
+          <Field label={t('finance.expenseForm.farm')} size="compact">
+            {(control) => (
+              <Select
+                {...control}
+                value={farmId}
+                // A customer being added belongs to this farm: the farm waits for it.
+                disabled={quickCustomer.isPending}
+                onChange={(event) => {
+                  // Another farm, other registers: what was picked for the old one is asked again.
+                  setFarmId(event.target.value);
+                  setCategoryId('');
+                  setProductKey('');
+                  setProductName('');
+                  setPhiReason('');
+                  setPartyId('');
+                  setReceivedById('');
+                  touch();
+                }}
+                className={FORM_INPUT}
+              >
+                {user.farms.map((farm) => (
+                  <option key={farm.id} value={farm.id}>
+                    {farm.name}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+          <Field label={t('finance.expenseForm.date')} size="compact" required error={errors.date}>
+            {(control) => (
+              <div>
+                <Input
+                  {...control}
+                  type="date"
+                  value={date}
+                  onChange={(event) => {
+                    setDate(event.target.value);
+                    touch();
+                  }}
+                  className={FORM_INPUT}
+                />
+                <RetroDateNote date={date} />
+              </div>
+            )}
+          </Field>
+        </div>
+
+        <div>
+          <span className={FORM_LABEL}>{t('finance.incomeForm.kind')}</span>
+          <div className="flex gap-2">
+            {[true, false].map((sale) => (
+              <button
+                key={String(sale)}
+                type="button"
+                aria-pressed={isSale === sale}
+                onClick={() => {
+                  setIsSale(sale);
+                  touch();
+                }}
+                className={cn(SEG, isSale === sale ? SEG_ON : SEG_OFF)}
+              >
+                {t(sale ? 'finance.incomeForm.kindSale' : 'finance.incomeForm.kindOther')}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {!isSale && (
+          <div className="grid grid-cols-2 gap-3">
+            <Field
+              label={t('finance.expenseForm.category')}
+              size="compact"
+              required
+              error={errors.category}
+            >
+              {(control) => (
+                <Select
+                  {...control}
+                  value={categoryId}
+                  onChange={(event) => {
+                    setCategoryId(event.target.value);
+                    touch();
+                  }}
+                  className={FORM_INPUT}
+                >
+                  <option value="">{t('finance.incomeForm.categoryPick')}</option>
+                  {categories.data?.map((category) => (
+                    <option key={category.id} value={category.id}>
+                      {category.name}
+                    </option>
+                  ))}
+                  {/* The finance category form belongs to the registry, not built yet. */}
+                  <option disabled>{t('finance.incomeForm.categoryAdd')}</option>
+                </Select>
+              )}
+            </Field>
+            <Field
+              label={t('finance.expenseForm.amount')}
+              size="compact"
+              required
+              error={errors.amount}
+            >
+              {(control) => (
+                <Input
+                  {...control}
+                  value={amount}
+                  onChange={(event) => {
+                    setAmount(event.target.value);
+                    touch();
+                  }}
+                  inputMode="decimal"
+                  placeholder="0.00"
+                  className={cn(FORM_INPUT, 'tnum')}
+                />
+              )}
+            </Field>
+          </div>
+        )}
+
+        {isSale && (
+          <>
+            <Field
+              label={t('finance.incomeForm.product')}
+              labelNote={t('finance.incomeForm.productHint')}
+              size="compact"
+              required
+              error={errors.product}
+            >
+              {(control) => (
+                <div>
+                  <SearchSelect
+                    {...control}
+                    options={productOptions}
+                    value={productKey}
+                    onChange={(id) => {
+                      setProductKey(id);
+                      // The reason is for that batch, not for the next product's.
+                      setPhiReason('');
+                      touch();
+                    }}
+                    placeholder={t('finance.incomeForm.productPlaceholder')}
+                    emptyText={t('finance.incomeForm.noProduct')}
+                    inputClassName="px-3 py-[10px]"
+                  />
+                  {isOtherProduct && (
+                    <Input
+                      aria-label={t('finance.incomeForm.productNamePlaceholder')}
+                      value={productName}
+                      onChange={(event) => setProductName(event.target.value)}
+                      placeholder={t('finance.incomeForm.productNamePlaceholder')}
+                      className={cn(FORM_INPUT, 'mt-2')}
+                    />
+                  )}
+                </div>
+              )}
+            </Field>
+            <div className="grid grid-cols-3 gap-3">
+              <Field
+                label={t('finance.incomeForm.quantity')}
+                size="compact"
+                required
+                error={errors.quantity}
+              >
+                {(control) => (
+                  <Input
+                    {...control}
+                    value={quantity}
+                    onChange={(event) => {
+                      setQuantity(event.target.value);
+                      touch();
+                    }}
+                    inputMode="decimal"
+                    placeholder="0"
+                    className={cn(FORM_INPUT, 'tnum')}
+                  />
+                )}
+              </Field>
+              <Field
+                label={t('finance.incomeForm.price')}
+                size="compact"
+                required
+                error={errors.price}
+              >
+                {(control) => (
+                  <Input
+                    {...control}
+                    value={price}
+                    onChange={(event) => {
+                      setPrice(event.target.value);
+                      touch();
+                    }}
+                    inputMode="decimal"
+                    placeholder="0.00"
+                    className={cn(FORM_INPUT, 'tnum')}
+                  />
+                )}
+              </Field>
+              <div>
+                <span className={FORM_LABEL}>{t('finance.incomeForm.amount')}</span>
+                <div
+                  className={cn(
+                    'rounded-control border border-brand-100 bg-brand-50 px-3 py-[10px] text-control font-bold text-brand-700 tnum',
+                    !isFresh && 'opacity-60',
+                  )}
+                  aria-busy={!isFresh}
+                >
+                  {money(shown?.amount)}
+                </div>
+              </div>
+            </div>
+          </>
+        )}
+
+        {isSale && stock && (
+          <div className="flex items-start gap-2 rounded-control border border-border bg-canvas px-3 py-[9px]">
+            <Scale aria-hidden className="mt-px size-3.5 flex-none text-muted" />
+            <div className="min-w-0">
+              <div className="text-label font-semibold text-ink-3">
+                {t('finance.incomeForm.stock', {
+                  harvested: formatKg(stock.harvestedGram),
+                  sold: formatKg(stock.soldGram),
+                  left: signed(stock.remainingGram),
+                })}
+              </div>
+              {stock.overGram > 0 && (
+                <div className="mt-1 text-label leading-[1.45] font-semibold text-warning">
+                  {t('finance.incomeForm.stockOver', {
+                    quantity: formatKg(gram),
+                    over: formatKg(stock.overGram),
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {isSale && phi && (
+          <div className="flex flex-col gap-[9px] rounded-[10px] border border-warning-ring bg-warning-tint px-[14px] py-3">
+            <div className="flex items-start gap-2">
+              <ShieldAlert aria-hidden className="mt-px size-4 flex-none text-warning" />
+              <p className="text-label leading-[1.55] text-warning-strong">
+                {phiText(phi, isExport, t)}
+              </p>
+            </div>
+            <Input
+              aria-label={t('finance.incomeForm.phiReason')}
+              value={phiReason}
+              onChange={(event) => setPhiReason(event.target.value)}
+              placeholder={t('finance.incomeForm.phiReason')}
+              className={FORM_INPUT}
+            />
+          </div>
+        )}
+
+        <div className={cn('grid gap-3', isSale && 'grid-cols-2')}>
+          {isSale && (
+            <div>
+              <span className={FORM_LABEL}>{t('finance.incomeForm.channel')}</span>
+              <div className="grid grid-cols-2 gap-1.5">
+                {[false, true].map((exported) => (
+                  <button
+                    key={String(exported)}
+                    type="button"
+                    aria-pressed={isExport === exported}
+                    onClick={() => {
+                      setIsExport(exported);
+                      touch();
+                    }}
+                    className={cn(SEG, 'min-h-[42px]', isExport === exported ? SEG_ON : SEG_OFF)}
+                  >
+                    {t(`finance.income.channel.${exported ? 'EXPORT' : 'LOCAL'}`)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          <Field
+            label={t('finance.incomeForm.customer')}
+            labelNote={t('finance.incomeForm.customerHint')}
+            size="compact"
+            required
+            error={errors.party}
+          >
+            {(control) => (
+              <SearchSelect
+                {...control}
+                options={customerOptions}
+                value={partyId}
+                onChange={pickParty}
+                placeholder={t('finance.incomeForm.customerPlaceholder')}
+                emptyText={t('finance.incomeForm.noCustomer')}
+                add={{
+                  fullLabel: t('finance.incomeForm.addCustomer'),
+                  onFull: () => setIsAddingParty(true),
+                  quickLabel: (name) => t('finance.incomeForm.quickCustomer', { name }),
+                  onQuick: quickCustomer.add,
+                }}
+                inputClassName="px-3 py-[10px]"
+              />
+            )}
+          </Field>
+        </div>
+
+        {isSale && isExport && (
+          <div className="grid grid-cols-2 gap-3">
+            <Field label={t('finance.incomeForm.dest')} size="compact" required error={errors.dest}>
+              {(control) => (
+                <div>
+                  <Input
+                    {...control}
+                    value={destCountry}
+                    onChange={(event) => {
+                      setDestCountry(event.target.value);
+                      touch();
+                    }}
+                    placeholder={t('finance.incomeForm.destPlaceholder')}
+                    className={FORM_INPUT}
+                  />
+                  {destCountry.trim().length < MIN_DEST && !errors.dest && (
+                    <p className="mt-1.5 flex items-center gap-1.5 text-badge font-semibold text-danger">
+                      <CircleAlert aria-hidden className="size-3 flex-none" />
+                      {t('finance.incomeForm.destNeeded')}
+                    </p>
+                  )}
+                </div>
+              )}
+            </Field>
+            <Field
+              label={t('finance.incomeForm.market')}
+              labelNote={t('finance.incomeForm.marketHint')}
+              size="compact"
+            >
+              {(control) => (
+                <Input
+                  {...control}
+                  value={destMarket}
+                  onChange={(event) => setDestMarket(event.target.value)}
+                  placeholder={t('finance.incomeForm.marketPlaceholder')}
+                  className={FORM_INPUT}
+                />
+              )}
+            </Field>
+          </div>
+        )}
+
+        <div className="grid grid-cols-[1fr_1fr] gap-3">
+          <div>
+            <span className={FORM_LABEL}>{t('finance.expenseForm.payment')}</span>
+            <div className="flex gap-2">
+              {PAYMENTS.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  aria-pressed={payment === item}
+                  onClick={() => {
+                    setPayment(item);
+                    touch();
+                  }}
+                  className={cn(SEG, payment === item ? SEG_ON : SEG_OFF)}
+                >
+                  {t(`finance.incomeForm.pay.${item}`)}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div>
+            <span className={FORM_LABEL}>
+              {t('finance.payment.kassa')}{' '}
+              <span className="font-medium text-subtle">{t('finance.expenseForm.kassaHint')}</span>
+            </span>
+            <div className="rounded-control border border-divider bg-canvas px-3 py-[10px] text-compact font-semibold text-muted tnum">
+              {t('finance.cashOp.kassaOf', {
+                farm: user.farms.find((farm) => farm.id === farmId)?.name ?? '',
+                amount: shown ? formatMoney(shown.cashBalance) : '…',
+              })}
+            </div>
+          </div>
+        </div>
+
+        {isSale && (
+          <Field
+            label={t('finance.incomeForm.shipDays')}
+            labelNote={t('finance.incomeForm.shipDaysHint')}
+            size="compact"
+          >
+            {(control) => (
+              <Input
+                {...control}
+                value={shipDays}
+                onChange={(event) => setShipDays(event.target.value)}
+                inputMode="numeric"
+                placeholder="30"
+                className={cn(FORM_INPUT, 'min-h-11 tnum')}
+              />
+            )}
+          </Field>
+        )}
+
+        {isOwed && (
+          <Field label={t('finance.incomeForm.due')} size="compact" required error={errors.due}>
+            {(control) => (
+              <div>
+                <Input
+                  {...control}
+                  type="date"
+                  value={dueDate}
+                  onChange={(event) => {
+                    setDueDate(event.target.value);
+                    touch();
+                  }}
+                  className={FORM_INPUT}
+                />
+                <p className="mt-1 text-caption text-subtle">{t('finance.incomeForm.dueNote')}</p>
+                {shown?.dueBeforeSale && (
+                  <p className="mt-1.5 flex items-center gap-1.5 text-badge font-semibold text-danger">
+                    <CircleAlert aria-hidden className="size-3 flex-none" />
+                    {t('finance.incomeForm.dueBeforeSale')}
+                  </p>
+                )}
+                {dueLateDays !== null && (
+                  <div className="mt-1.5 flex flex-col gap-2 rounded-control border border-warning-border bg-warning-tint px-3 py-[10px]">
+                    <div className="flex items-start gap-1.5">
+                      <TriangleAlert
+                        aria-hidden
+                        className="mt-0.5 size-[13px] flex-none text-warning"
+                      />
+                      <span className="text-label leading-normal text-warning-strong">
+                        {t('finance.incomeForm.dueLate', {
+                          date: formatDate(dueDate),
+                          days: dueLateDays,
+                        })}
+                      </span>
+                    </div>
+                    <Input
+                      aria-label={t('finance.incomeForm.dueReason')}
+                      value={dueReason}
+                      onChange={(event) => setDueReason(event.target.value)}
+                      placeholder={t('finance.incomeForm.dueReason')}
+                      maxLength={120}
+                      className={FORM_INPUT}
+                    />
+                  </div>
+                )}
+              </div>
+            )}
+          </Field>
+        )}
+
+        {isOwed && (
+          <Field
+            label={t('finance.incomeForm.advance')}
+            labelNote={t('finance.incomeForm.advanceHint')}
+            size="compact"
+          >
+            {(control) => (
+              <div>
+                <Input
+                  {...control}
+                  value={advance}
+                  onChange={(event) => setAdvance(event.target.value)}
+                  inputMode="decimal"
+                  placeholder="0.00"
+                  className={cn(FORM_INPUT, 'tnum')}
+                />
+                <p className="mt-1 text-caption text-subtle">
+                  {t('finance.incomeForm.advanceNote')}
+                </p>
+                {isAdvanceInvalid && (
+                  <p className="mt-1.5 flex items-center gap-1.5 text-badge font-semibold text-danger">
+                    <CircleAlert aria-hidden className="size-3 flex-none" />
+                    {t('finance.incomeForm.advanceInvalid')}
+                  </p>
+                )}
+                {shown?.advanceOver && (
+                  <p className="mt-1.5 flex items-center gap-1.5 text-badge font-semibold text-danger">
+                    <CircleAlert aria-hidden className="size-3 flex-none" />
+                    {t('finance.incomeForm.advanceOver', { amount: formatMoney(shown.amount) })}
+                  </p>
+                )}
+              </div>
+            )}
+          </Field>
+        )}
+
+        {needsReceiver && (
+          <Field
+            label={t('finance.incomeForm.receivedBy')}
+            labelNote={t('finance.incomeForm.receivedByHint')}
+            size="compact"
+            required
+            error={errors.receivedBy}
+          >
+            {(control) => (
+              <div>
+                <SearchSelect
+                  {...control}
+                  options={receiverOptions}
+                  value={receivedById}
+                  onChange={(id) => {
+                    setReceivedById(id);
+                    touch();
+                  }}
+                  placeholder={t('finance.payment.personPlaceholder')}
+                  emptyText={t('finance.payment.noPerson')}
+                  add={{ fullLabel: t('finance.payment.addPerson') }}
+                  inputClassName="px-3 py-[10px]"
+                />
+                <p className="mt-1 text-caption text-subtle">
+                  {t('finance.incomeForm.receivedByNote')}
+                </p>
+              </div>
+            )}
+          </Field>
+        )}
+
+        {warning && (
+          <div className="flex items-start gap-[9px] rounded-[10px] border border-warning-border bg-warning-tint px-[13px] py-[11px]">
+            <TriangleAlert
+              aria-hidden
+              className="mt-px size-[15px] flex-none text-warning-accent"
+            />
+            <p className="text-label leading-normal text-warning-strong">{warning}</p>
+          </div>
+        )}
+
+        {isSale && (
+          // Tara is not built (AN-90): the toggle waits «tezliklə», like every element without a backend (Q17).
+          <ComingSoon className="block">
+            <div className="rounded-[10px] border border-border bg-canvas px-[14px] py-3">
+              <button
+                type="button"
+                disabled
+                className="flex w-full items-start gap-[10px] text-left text-compact leading-[1.45] font-semibold text-ink-2"
+              >
+                <span
+                  aria-hidden
+                  className="mt-px flex h-[18px] w-8 flex-none items-center rounded-full bg-disabled p-0.5"
+                >
+                  <span className="size-3.5 rounded-full bg-white" />
+                </span>
+                {t('finance.incomeForm.tara')}
+              </button>
+            </div>
+          </ComingSoon>
+        )}
+
+        <Field
+          label={t('finance.expenseForm.note')}
+          labelNote={t('finance.expenseForm.noteHint')}
+          size="compact"
+        >
+          {(control) => (
+            <Input
+              {...control}
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
+              placeholder={t('finance.incomeForm.notePlaceholder')}
+              className={FORM_INPUT}
+            />
+          )}
+        </Field>
+      </form>
+      {isAddingParty && (
+        <PartyFormDialog
+          open
+          onOpenChange={setIsAddingParty}
+          type="CUSTOMER"
+          farmId={farmId}
+          party={null}
+          canDelete={false}
+          onDelete={() => undefined}
+          onSaved={(party) => pickParty(party.id)}
+        />
+      )}
+    </Drawer>
+  );
+}

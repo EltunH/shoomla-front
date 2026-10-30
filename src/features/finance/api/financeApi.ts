@@ -5,6 +5,7 @@ import {
   balancesTodaySchema,
   balanceSummarySchema,
   capexSummarySchema,
+  incomePreviewSchema,
   incomeSummarySchema,
   productBalanceSchema,
   saleListSchema,
@@ -34,6 +35,8 @@ import type {
   ExpensePreviewRequest,
   ExpenseRequest,
   FinanceKind,
+  IncomePreviewRequest,
+  IncomeRequest,
   PaymentPreviewRequest,
   PaymentRequest,
   SaleFilters,
@@ -82,13 +85,15 @@ export const financeKeys = {
   ) => [...financeKeys.farm(farmId), 'expenses', kind, group, filters, limit] as const,
   expenseSummary: (farmId: FarmScope, year: string) =>
     [...financeKeys.farm(farmId), 'expense-summary', year] as const,
+  incomePreview: (body: IncomePreviewRequest) =>
+    [...financeKeys.farm(body.farmId), 'income-preview', body] as const,
   incomeSummary: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'income-summary'] as const,
   productBalance: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'product-balance'] as const,
   sales: (farmId: FarmScope, filters: SaleFilters, sort: SaleSort, limit: number) =>
     [...financeKeys.farm(farmId), 'sales', filters, sort, limit] as const,
   otherIncome: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'other-income'] as const,
   capexSummary: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'capex-summary'] as const,
-  categories: (farmId: FarmScope, kind: FinanceKind | 'INCOME') =>
+  categories: (farmId: FarmScope, kind: FinanceKind | 'INCOME' | 'OTHER_INCOME') =>
     [...financeKeys.farm(farmId), 'categories', kind] as const,
   expenseDetail: (id: string) => [...financeKeys.all, 'expense-detail', id] as const,
   salaries: (farmId: FarmScope, month: string) =>
@@ -237,6 +242,19 @@ export const financeApi = {
       query: { ...farmQuery(farmId), kind: 'EXPENSE', year },
       ...signalOption(signal),
     }),
+  /** AN-96 (inferred path). */
+  incomePreview: (body: IncomePreviewRequest, signal?: AbortSignal) =>
+    apiRequest('/finance/sales/preview', incomePreviewSchema, {
+      method: 'POST',
+      body,
+      ...signalOption(signal),
+    }),
+  /** A sale goes to `/finance/sales` (SL-3), income without a product to `/finance/other-income` (AN-97). */
+  createIncome: (body: IncomeRequest) =>
+    apiRequest(body.categoryId ? '/finance/other-income' : '/finance/sales', financeEventSchema, {
+      method: 'POST',
+      body,
+    }),
   /** «Satış xülasəsi» and the Yerli / İxrac cards (W4b, S8:208; AN-100). */
   incomeSummary: (farmId: FarmScope, signal?: AbortSignal) =>
     apiRequest('/finance/income-summary', incomeSummarySchema, {
@@ -280,7 +298,11 @@ export const financeApi = {
       method: 'PUT',
       body: { farmId, amount },
     }),
-  categories: (farmId: FarmScope, kind: FinanceKind | 'INCOME', signal?: AbortSignal) =>
+  categories: (
+    farmId: FarmScope,
+    kind: FinanceKind | 'INCOME' | 'OTHER_INCOME',
+    signal?: AbortSignal,
+  ) =>
     apiRequest('/finance/categories', z.array(financeCategorySchema), {
       query: { ...farmQuery(farmId), kind },
       ...signalOption(signal),

@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { MILLI, QEPIK_PER_MANAT, toScaled, useEmployeesQuery } from '@/features/field-work';
 import { todayIso } from '@/features/plantings';
-import { PartyFormDialog, useCreatePartyMutation, useSuppliersQuery } from '@/features/registry';
+import { PartyFormDialog, useCreatePartyMutation, usePartyPickerQuery } from '@/features/registry';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { useFieldError } from '@/shared/i18n';
@@ -138,7 +138,7 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
   const create = useCreatePurchaseMutation(farmId);
   const catalog = useCatalogQuery(farmId);
   const employees = useEmployeesQuery(farmId);
-  const suppliers = useSuppliersQuery(farmId);
+  const suppliers = usePartyPickerQuery(farmId, 'SUPPLIER');
   const createParty = useCreatePartyMutation(farmId);
   const [isAddingSupplier, setIsAddingSupplier] = useState(false);
   const [idempotencyKeys] = useState(() => new Map<string, string>());

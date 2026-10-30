@@ -5,7 +5,7 @@ import { useCurrentUser } from '@/features/auth';
 import { QEPIK_PER_MANAT, toScaled, useEmployeesQuery } from '@/features/field-work';
 import { useParcelLabel, useProductName } from '@/features/land';
 import { todayIso, useActiveParcels } from '@/features/plantings';
-import { PartyFormDialog, useSuppliersQuery } from '@/features/registry';
+import { PartyFormDialog, usePartyPickerQuery } from '@/features/registry';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { useDebouncedBody, isFreshAnswer } from '@/shared/hooks/useDebouncedBody';
 import { cn } from '@/shared/lib/cn';
@@ -14,7 +14,7 @@ import { Button, Callout, Drawer, Field, Input, SearchSelect, Select, toast } fr
 import { useCreateExpenseMutation } from '../api/useFinanceMutations';
 import { useExpensePreviewQuery, useFinanceCategoriesQuery } from '../api/useFinanceQueries';
 import { FORM_INPUT, FORM_LABEL, SEG, SEG_OFF, SEG_ON } from '../formInput';
-import { useQuickSupplier } from '../hooks/useQuickSupplier';
+import { useQuickParty } from '../hooks/useQuickParty';
 import { isMoney } from '../schemas';
 import type { ExpensePreviewRequest, ExpenseRequest } from '../types';
 import { OverdraftBox, RetroDateNote, type TopUp } from './MoneyFormNotes';
@@ -75,7 +75,7 @@ export function CapexDrawer({
   const [overdraftFor, setOverdraftFor] = useState<string | null>(null);
 
   const categories = useFinanceCategoriesQuery(farmId, 'CAPEX');
-  const suppliers = useSuppliersQuery(farmId);
+  const suppliers = usePartyPickerQuery(farmId, 'SUPPLIER');
   const employees = useEmployeesQuery(farmId);
   const parcels = useActiveParcels(farmId);
   const parcelLabel = useParcelLabel();
@@ -85,7 +85,7 @@ export function CapexDrawer({
     setPartyId(id);
     touch();
   };
-  const quickSupplier = useQuickSupplier(farmId, pickParty);
+  const quickSupplier = useQuickParty(farmId, 'SUPPLIER', pickParty);
 
   const qepik = isMoney(amount) ? toScaled(amount, QEPIK_PER_MANAT) : 0;
   const previewBody: ExpensePreviewRequest | null =

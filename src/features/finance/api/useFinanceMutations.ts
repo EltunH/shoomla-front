@@ -3,7 +3,13 @@ import { materialKeys } from '@/features/materials';
 import { plantingKeys } from '@/features/plantings';
 import { partyKeys } from '@/features/registry';
 import { isApiError } from '@/shared/api';
-import type { CashOperationRequest, ExpenseRequest, ExpenseRow, PaymentRequest } from '../types';
+import type {
+  CashOperationRequest,
+  ExpenseRequest,
+  ExpenseRow,
+  IncomeRequest,
+  PaymentRequest,
+} from '../types';
 import { financeApi, financeKeys } from './financeApi';
 
 /**
@@ -61,6 +67,14 @@ export function useCreateExpenseMutation() {
           body.lines &&
           queryClient.invalidateQueries({ queryKey: plantingKeys.farm(body.farmId) }),
       ]),
+  });
+}
+
+export function useCreateIncomeMutation() {
+  const refresh = useFinanceRefresh();
+  return useMutation({
+    mutationFn: (body: IncomeRequest) => financeApi.createIncome(body),
+    onSettled: (_data, error) => refresh(error),
   });
 }
 

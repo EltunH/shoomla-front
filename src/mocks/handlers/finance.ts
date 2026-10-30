@@ -645,6 +645,33 @@ const expenseBody = expensePreviewBody.extend({
   objectGroup: z.string().nullish(),
   clientUuid: z.string(),
 });
+/** F1 (FINANCE_SPEC 3.1): a sale (PSl:25) or, with `categoryId`, income without a product (AN-97). */
+const incomePreviewBody = z.object({
+  farmId: z.string(),
+  businessDate: z.string(),
+  payment: z.enum(['PAID', 'OWED', 'RETRO']),
+  varietyId: z.string().nullish(),
+  productName: z.string().nullish(),
+  quantityGram: z.number().int().optional(),
+  price: z.number().int().optional(),
+  amount: z.number().int().optional(),
+  isExport: z.boolean().optional(),
+  dueDate: z.string().nullish(),
+  advance: z.number().int().optional(),
+});
+const incomeBody = incomePreviewBody.extend({
+  categoryId: z.string().nullish(),
+  partyId: z.string().nullish(),
+  dest: z.object({ country: z.string(), market: z.string().nullish() }).nullish(),
+  dueLateReason: z.string().nullish(),
+  phiReason: z.string().nullish(),
+  shipReminderDays: z.number().int().nullish(),
+  receivedById: z.string().nullish(),
+  note: z.string().nullish(),
+  clientUuid: z.string(),
+});
+type IncomeData = z.infer<typeof incomeBody>;
+type IncomePreviewData = z.infer<typeof incomePreviewBody>;
 const initialCapitalBody = z.object({ farmId: z.string(), amount: z.number().int().min(0) });
 type ExpenseLineData = z.infer<typeof expenseLineBody>;
 type ExpenseData = z.infer<typeof expenseBody>;
@@ -1185,6 +1212,188 @@ function productBalance(farmIds: string[]) {
     );
 }
 
+const productNameOf = (varietyId: string) => {
+  const variety = VARIETIES.find((item) => item.id === varietyId);
+  const product = PRODUCTS.find((item) => item.id === variety?.productId)?.name ?? '';
+  return `${product} — ${variety?.name ?? ''}`;
+};
+
+/** The harvest batches this sale takes, oldest first, that broke a PHI (P:15460-15468); FIFO over the sold weight. */
+function phiOfSale(farmId: string, varietyId: string, quantityGram: number) {
+  const name = VARIETIES.find((item) => item.id === varietyId)?.name ?? '';
+  const soldGram = productBalance([farmId]).find((row) => row.varietyName === name)?.soldGram ?? 0;
+  let at = 0;
+  const batches = db.workEntries
+    .filter((entry) => entry.farmId === farmId && entry.status === 'COMPLETED')
+    .toSorted((a, b) => a.businessDate.localeCompare(b.businessDate))
+    .flatMap((entry) =>
+      entry.harvest
+        .filter((fact) => fact.varietyId === varietyId)
+        .map((fact) => {
+          const fromGram = at;
+          at += fact.quantityGram;
+          return { entry, fromGram, toGram: at };
+        }),
+    );
+  const toGram = soldGram + quantityGram;
+  const hits = batches.filter(
+    ({ entry, fromGram, toGram: end }) =>
+      entry.phi && !entry.phi.resolved && soldGram < end && toGram > fromGram,
+  );
+  if (hits.length === 0) return null;
+  return {
+    fromGram: soldGram,
+    toGram,
+    varietyName: name,
+    entries: hits.map(({ entry, fromGram, toGram: end }) => ({
+      docNo: entry.docNo,
+      businessDate: entry.businessDate,
+      fromGram,
+      toGram: end,
+      materialName: entry.phi?.materialName ?? '',
+      safeFrom: entry.phi?.safeFrom ?? '',
+    })),
+  };
+}
+
+/** AN-96 for F1: the amount in SQL (PSl:25), the stock line, PHI, the due date and beh checks. */
+function incomePreview(data: IncomePreviewData) {
+  const { farmId, varietyId, quantityGram = 0, price = 0 } = data;
+  const isSale = data.amount === undefined;
+  const amount = isSale ? Math.floor((quantityGram * price + 500) / 1000) : (data.amount ?? 0);
+  const today = todayIso();
+  const name = VARIETIES.find((item) => item.id === varietyId)?.name;
+  const line = productBalance([farmId]).find((row) => row.varietyName === name);
+  const stock = varietyId
+    ? {
+        harvestedGram: line?.harvestedGram ?? 0,
+        soldGram: line?.soldGram ?? 0,
+        remainingGram: line?.remainingGram ?? 0,
+        overGram: Math.max(0, quantityGram - (line?.remainingGram ?? 0)),
+      }
+    : null;
+  const isOwed = data.payment === 'OWED';
+  const isBeforeSale = isOwed && !!data.dueDate && data.dueDate < data.businessDate;
+  const isLate = isOwed && !!data.dueDate && !isBeforeSale && data.dueDate < today;
+  return {
+    amount,
+    cashBalance: kassaOf(farmId),
+    stock,
+    phi: varietyId && quantityGram > 0 ? phiOfSale(farmId, varietyId, quantityGram) : null,
+    dueBeforeSale: isBeforeSale,
+    dueLateDays: isLate && data.dueDate ? Math.max(1, daysSince(data.dueDate, today)) : null,
+    advanceOver: isOwed && (data.advance ?? 0) > 0 && amount > 0 && (data.advance ?? 0) >= amount,
+  };
+}
+
+const textOf = (value: string | null | undefined) => value?.trim() ?? '';
+
+/** `POST /v1/finance/sales` checks in the backend's order (S8:199): scope 403, fields 422, R-52 423. */
+function incomeViolation(request: Request, data: IncomeData, isSale: boolean) {
+  if (!inUserScope(request, data.farmId)) return outOfScope();
+  if (data.businessDate > todayIso()) return fieldError('businessDate', '3.0.9-3');
+  const party = db.parties.find((item) => item.id === data.partyId);
+  if (data.partyId && (!party || !party.active || party.farmId !== data.farmId)) {
+    return fieldError('partyId', '3.10.5-fk');
+  }
+  if (data.payment === 'OWED' && !data.partyId) return fieldError('partyId');
+  if (isSale) {
+    if (Boolean(data.varietyId) === Boolean(textOf(data.productName))) {
+      return fieldError('varietyId', 'PSl:25');
+    }
+    if ((data.quantityGram ?? 0) <= 0) return fieldError('quantityGram');
+    if ((data.price ?? 0) <= 0) return fieldError('price');
+    if (data.isExport && textOf(data.dest?.country).length < 2) return fieldError('dest', 'R-44');
+  } else {
+    const category = FINANCE_CATEGORIES.find(
+      (item) => item.id === data.categoryId && item.farmId === data.farmId,
+    );
+    if (category?.kind !== 'INCOME') return fieldError('categoryId', 'R-06');
+    if ((data.amount ?? 0) <= 0) return fieldError('amount');
+  }
+  const preview = incomePreview(data);
+  if (data.payment === 'OWED') {
+    if (!data.dueDate || preview.dueBeforeSale) return fieldError('dueDate', 'R-28');
+    if (preview.dueLateDays !== null && textOf(data.dueLateReason).length < 5) {
+      return fieldError('dueLateReason', 'QS-057');
+    }
+    if (preview.advanceOver) return fieldError('advance', 'R-37');
+  }
+  if (preview.phi && textOf(data.phiReason).length < 5) return fieldError('phiReason', 'AN-98');
+  const takesCash = data.payment === 'PAID' || (data.advance ?? 0) > 0;
+  if (data.payment !== 'RETRO' && takesCash && !isEmployee(data.receivedById, [data.farmId])) {
+    return fieldError('receivedById', 'R-26');
+  }
+  return isLocked(data.farmId, data.businessDate) ? locked() : null;
+}
+
+/** Records the income; a beh is an automatic `ÖD-` naming this sale (R-37, AN-99). */
+function recordIncome(request: Request, data: IncomeData, isSale: boolean) {
+  const retry = db.financeEvents.find(
+    (item) => item.id === db.createdByClient.get(data.clientUuid),
+  );
+  if (retry) return ok(retry, 201);
+  const violation = incomeViolation(request, data, isSale);
+  if (violation) return violation;
+  const sequence = String(
+    db.financeEvents.filter((item) => item.docNo.startsWith('GS-')).length + 1,
+  ).padStart(3, '0');
+  const record: FinanceEvent = {
+    id: `ev-gs-${sequence}`,
+    farmId: data.farmId,
+    docNo: `GS-${sequence}`,
+    kind: 'INCOME',
+    categoryId: isSale ? `fc-${data.farmId}-crop-sales` : (data.categoryId ?? ''),
+    partyId: data.partyId ?? null,
+    amount: incomePreview(data).amount,
+    payment: data.payment,
+    businessDate: data.businessDate,
+    machineId: null,
+    lines: null,
+    note: textOf(data.note) || null,
+    lateReason: textOf(data.dueLateReason) || null,
+    objectGroup: null,
+    isExport: data.isExport ?? false,
+    dest: data.dest ? { country: data.dest.country, market: data.dest.market ?? null } : null,
+    phiReason: textOf(data.phiReason) || null,
+    shipReminderDays: data.shipReminderDays ?? null,
+    product: data.varietyId ? productNameOf(data.varietyId) : textOf(data.productName) || null,
+    quantityGram: data.quantityGram ?? null,
+    dueDate: data.dueDate ?? null,
+    assignedById: null,
+    paidById: data.payment === 'PAID' ? (data.receivedById ?? null) : null,
+    status: 'CONFIRMED',
+    voidReason: null,
+    createdAt: new Date().toISOString(),
+  };
+  db.financeEvents = [record, ...db.financeEvents];
+  db.createdByClient.set(data.clientUuid, record.id);
+  if (data.partyId && data.payment === 'OWED' && (data.advance ?? 0) > 0) {
+    const receipt = recordPayment(
+      request,
+      { id: data.partyId, kind: 'PARTY', farmId: data.farmId },
+      {
+        farmId: data.farmId,
+        partyId: data.partyId,
+        direction: 'IN',
+        amount: data.advance ?? 0,
+        businessDate: data.businessDate,
+        targets: [record.id],
+        executedById: data.receivedById ?? '',
+        note: `Beh — ${record.docNo}`,
+        clientUuid: `${data.clientUuid}-beh`,
+      },
+    );
+    // One transaction: a refused beh leaves no sale behind.
+    if (receipt.status >= 400) {
+      db.financeEvents = db.financeEvents.filter((item) => item.id !== record.id);
+      db.createdByClient.delete(data.clientUuid);
+      return receipt;
+    }
+  }
+  return ok(record, 201);
+}
+
 /** The sale's share of a channel (P:10832): amount share in whole percents, weighted price, record count. */
 function channelCard(key: 'LOCAL' | 'EXPORT', rows: SaleMockRow[], total: number) {
   const amount = rows.reduce((sum, row) => sum + row.amount, 0);
@@ -1346,6 +1555,9 @@ export const financeHandlers = [
       lateReason: data.lateReason?.trim() || null,
       objectGroup: data.objectGroup ?? null,
       isExport: false,
+      dest: null,
+      phiReason: null,
+      shipReminderDays: null,
       product: null,
       quantityGram: null,
       dueDate: null,
@@ -1487,6 +1699,31 @@ export const financeHandlers = [
           : rows.filter((row) => row.state !== 'VOID').reduce((sum, row) => sum + row.amount, 0),
     });
   }),
+  // AN-96 (inferred path): what F1 shows live.
+  http.post(`${v1}/finance/sales/preview`, async ({ request }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const body = incomePreviewBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    if (!inUserScope(request, body.data.farmId)) return outOfScope();
+    return ok(incomePreview(body.data));
+  }),
+  // SL-3 (S8:205, PSl:29); `isExport`, `dest`, the late due reason, `phiReason`, `advance` are AN-98 / AN-99.
+  http.post(`${v1}/finance/sales`, async ({ request }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const body = incomeBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    return recordIncome(request, body.data, true);
+  }),
+  // AN-97 (inferred path): income without a product.
+  http.post(`${v1}/finance/other-income`, async ({ request }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const body = incomeBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    return recordIncome(request, body.data, false);
+  }),
   // W4b `GET /v1/finance/income-summary` (S8:208) as «Satış xülasəsi» reads it; totals, cards and the warning AN-100.
   http.get(`${v1}/finance/income-summary`, ({ request }) => {
     const denied = guard(request, READERS);
@@ -1600,10 +1837,14 @@ export const financeHandlers = [
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
     const kind = params(request).get('kind');
+    // `OTHER_INCOME`: the Gəlir categories but the product sale (P:15342, AN-97).
+    const isOther = kind === 'OTHER_INCOME';
     return ok(
       FINANCE_CATEGORIES.filter(
         (category) =>
-          scoped.some((farm) => farm.id === category.farmId) && (!kind || category.kind === kind),
+          scoped.some((farm) => farm.id === category.farmId) &&
+          (!kind || category.kind === (isOther ? 'INCOME' : kind)) &&
+          !(isOther && category.id.endsWith('-crop-sales')),
       ).map(({ id, farmId, name }) => ({ id, farmId, name })),
     );
   }),

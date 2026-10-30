@@ -99,3 +99,30 @@ test('owner records an investment and the initial capital', async ({ page }) => 
   await expect(page.getByText(/^SR-\d+ — sərmayə qeyd olundu$/)).toBeVisible();
   await expect(page.getByText('Alma bağı · Kvartal 2', { exact: false })).toBeVisible();
 });
+
+// Gəlir drawer (17k): Sahib records a cash sale; it lands in the list and the summary.
+test('owner records a cash sale', async ({ page }) => {
+  await page.goto('/finance');
+  await page.getByLabel('E-poçt').fill('sahib@shoomla.az');
+  await page.getByLabel('Parol').fill('demo1234');
+  await page.getByRole('button', { name: 'Daxil ol' }).click();
+  await expect(page.getByText('Satış xülasəsi (təsdiqlənmiş)')).toBeVisible();
+  await page.getByRole('button', { name: 'Yeni gəlir' }).click();
+
+  const drawer = page.getByRole('dialog', { name: 'Yeni gəlir' });
+  const pick = async (label: RegExp, query: string, option: RegExp) => {
+    await drawer.getByRole('combobox', { name: label }).fill(query);
+    await drawer.getByRole('option', { name: option }).click();
+  };
+  await pick(/^Məhsul & sort/, 'fuji', /^Fuji — Alma/);
+  await drawer.getByRole('textbox', { name: /^Miqdar/ }).fill('100');
+  await drawer.getByRole('textbox', { name: /^Qiymət/ }).fill('1,5');
+  await expect(drawer.getByText('150 ₼', { exact: true })).toBeVisible();
+  await pick(/^Müştəri/, 'bakı', /^Bakı Marketləri ASC$/);
+  await pick(/^Qəbul edən/, 'elşən', /^Elşən Quliyev$/);
+  await drawer.getByRole('button', { name: 'Gəliri qeyd et' }).click();
+
+  await expect(drawer).toBeHidden();
+  await expect(page.getByText(/^GS-\d+ — gəlir qeyd olundu$/)).toBeVisible();
+  await expect(page.getByRole('cell', { name: /^100 kq$/ })).toBeVisible();
+});
