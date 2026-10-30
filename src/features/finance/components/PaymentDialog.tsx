@@ -55,9 +55,10 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
     date: todayIso(),
     note: '',
   });
-  const [selected, setSelected] = useState<string[]>([]);
+  // A Məsrəf row's «Ödə» opens with its record picked (P:9012); its remaining fills the amount like a pick.
+  const [selected, setSelected] = useState<string[]>(payee.target ? [payee.target] : []);
   // A pick refills the amount with the picked records' sum once the backend has answered for that pick.
-  const [fillPending, setFillPending] = useState(false);
+  const [fillPending, setFillPending] = useState(payee.target !== undefined);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [overdraftFor, setOverdraftFor] = useState<string | null>(null);
 

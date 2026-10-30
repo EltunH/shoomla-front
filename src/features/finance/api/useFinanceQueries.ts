@@ -3,6 +3,8 @@ import type {
   BalanceFilters,
   CashbookFilters,
   CashOperationPreviewRequest,
+  ExpenseFilters,
+  ExpenseGroup,
   PaymentPreviewRequest,
 } from '../types';
 import { financeApi, financeKeys } from './financeApi';
@@ -76,5 +78,54 @@ export function useCashOperationPreviewQuery(body: CashOperationPreviewRequest |
       : [...financeKeys.all, 'cash-operation-preview'],
     queryFn: body ? ({ signal }) => financeApi.cashOperationPreview(body, signal) : skipToken,
     placeholderData: keepPreviousData,
+  });
+}
+
+/** One Məsrəf group; `enabled` false for «Ödəniləsilər» when the role cannot pay (the rows go to the one list). */
+export function useExpensesQuery(
+  farmId: string | null,
+  group: ExpenseGroup,
+  filters: ExpenseFilters,
+  limit: number,
+  { enabled = true }: { enabled?: boolean } = {},
+) {
+  return useQuery({
+    queryKey: financeKeys.expenses(farmId, group, filters, limit),
+    queryFn: ({ signal }) => financeApi.expenses(farmId, group, filters, limit, signal),
+    placeholderData: keepPreviousData,
+    enabled,
+  });
+}
+
+export function useExpenseSummaryQuery(farmId: string | null, year: string) {
+  return useQuery({
+    queryKey: financeKeys.expenseSummary(farmId, year),
+    queryFn: ({ signal }) => financeApi.expenseSummary(farmId, year, signal),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useFinanceCategoriesQuery(
+  farmId: string | null,
+  kind: 'EXPENSE' | 'CAPEX' | 'INCOME',
+) {
+  return useQuery({
+    queryKey: financeKeys.categories(farmId, kind),
+    queryFn: ({ signal }) => financeApi.categories(farmId, kind, signal),
+  });
+}
+
+export function useSalaryMonthQuery(farmId: string | null, month: string) {
+  return useQuery({
+    queryKey: financeKeys.salaries(farmId, month),
+    queryFn: ({ signal }) => financeApi.salaries(farmId, month, signal),
+  });
+}
+
+/** Record detail F6 (FN-4, AN-95). */
+export function useExpenseDetailQuery(id: string) {
+  return useQuery({
+    queryKey: financeKeys.expenseDetail(id),
+    queryFn: ({ signal }) => financeApi.expenseDetail(id, signal),
   });
 }

@@ -298,7 +298,16 @@ recommendationNo, missing[], extra[]}` -> `CompleteAgronomyGate` after the dose 
      scope block; spent-cash block names the receiving kassa), Field `labelNote`. Mock: `/cash-operations` preview /
      create / cancel with 403 → 422 → 423 (both farms) → 409, `hasOpening`. Parity 1280 / 390 equal (transfer, cash
      in, cash out). Review high: 10 findings, 10 fixed. AN-119 added. Verify: 167 tests, i18n 1406, build.
-   - NEXT: 17g Məsrəf read (spec 2.2, 8.1).
+   - 17g done: ExpenseView (ExpenseTotalCard year select, SalaryBanner, PayablesStrip + «tam siyahı» modal,
+     filter bar on shared Input / Select, ExpenseTable with status badges, remaining on partial rows, persons line,
+     sticky actions; phone tables content-sized like `main table`), ExpenseDetailDialog F6 (880 grows), VoidExpenseDialog
+     F7 (event cancel / purchase void, paid-on and R-13 blocks), PayButton looks, PaymentDialog `target`. Mock:
+     `expenseRows` (events, EXPENSE purchases, completed labour; state from the FIFO allocation), `/finance/events`
+     list + `/{id}` + `/{id}/cancel`, `/finance/summary`, `/finance/categories`, `/finance/salaries`,
+     `/purchases/{id}/void` (batch leaves the stock), balances `openCount` / `limit` / `rest`. Parity 1280 / 390 equal
+     (cards, filters, headers, detail, void). Review high: 10 findings, 9 fixed (ISO month kept: the prototype shows
+     `salMonth` raw). Verify: 174 tests, i18n 1510, build; e2e 28.
+   - NEXT: 17h Məsrəf drawer F2 (spec 3.2, 8.1).
      - Earlier pointer: 15f PHI / harvest window / agronomy / late-season gates. The sticky actions column over the fact column at
        1280 is the prototype's own layout (table `min-width:1200px`, actions `sticky right:0`, P:1325-1385) - parity, no fix.
    - Earlier NEXT (now phase 15): field work iteration 2 (FIELD_WORK_SPEC 8.2) - attendance tab and material lines first, or the next module

@@ -1,0 +1,125 @@
+import { XCircle } from 'lucide-react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { errorMessageKey, isApiError } from '@/shared/api';
+import { formatMoney } from '@/shared/lib/format';
+import { Button, Callout, Modal, Textarea, toast } from '@/shared/ui';
+import { useVoidExpenseMutation } from '../api/useFinanceMutations';
+import type { ExpenseRow } from '../types';
+
+/** The prototype's void reason minimum (`fcReason`, P:16069; backend `…/cancel` ≥ 3). */
+const MIN_REASON = 3;
+
+/** Blocks the backend answers with 423 (S8:199, PMt:41): payments on the debt, or a touched purchase batch. */
+type Block = 'PAID' | 'BATCH';
+
+function blockOf(error: unknown): Block | null {
+  if (!isApiError(error) || error.code !== 'LOCKED') return null;
+  if (error.rule === '3.9.5-named') return 'PAID';
+  if (error.rule === 'R-13') return 'BATCH';
+  return null;
+}
+
+/**
+ * F7 «Maliyyə qeydini ləğv et?» for a Məsrəf row (FINANCE_SPEC 3.6, P:3906-3925, logic P:16060-16110): a typed-in or
+ * salary event (`/finance/events/{id}/cancel`) or a purchase (`/purchases/{id}/void`, Q45 a). A debt that payments
+ * already closed in part is blocked before the save, from the row's state (P:16077); the backend's 423 says the same
+ * and a touched batch (R-13).
+ */
+export function VoidExpenseDialog({ row, onClose }: { row: ExpenseRow; onClose: () => void }) {
+  const { t } = useTranslation();
+  const cancel = useVoidExpenseMutation();
+  const [reason, setReason] = useState('');
+  const [answered, setAnswered] = useState<Block | null>(null);
+  // A record payments already touched cannot go: the payment would stay with nothing to close (P:16077).
+  const block: Block | null =
+    answered ?? (row.state === 'PARTIAL' || row.state === 'SETTLED' ? 'PAID' : null);
+  const isComplete = reason.trim().length >= MIN_REASON;
+  const isPurchase = row.source === 'PURCHASE';
+
+  const confirm = () => {
+    if (!isComplete || block) return;
+    cancel.mutate(
+      { row, reason: reason.trim() },
+      {
+        onSuccess: () => {
+          toast.success(t('finance.voidExpense.done', { docNo: row.docNo ?? '' }));
+          onClose();
+        },
+        onError: (error) => {
+          const found = blockOf(error);
+          if (found) {
+            setAnswered(found);
+            return;
+          }
+          toast.error(t(errorMessageKey(error)));
+          // A second void (409 STALE_UPDATE) has nothing left to do here.
+          if (isApiError(error) && error.code === 'STALE_UPDATE') onClose();
+        },
+      },
+    );
+  };
+
+  return (
+    <Modal
+      open
+      onOpenChange={(open) => !open && !cancel.isPending && onClose()}
+      width="narrow"
+      grows
+      variant="confirm"
+      title={t('finance.voidPayment.title')}
+      icon={
+        <span className="flex size-[38px] shrink-0 items-center justify-center rounded-[10px] bg-danger-soft">
+          <XCircle aria-hidden className="size-[18px] text-danger" />
+        </span>
+      }
+      footer={
+        <>
+          <Button variant="secondary" size="lg" onClick={onClose} disabled={cancel.isPending}>
+            {t('finance.payment.dismiss')}
+          </Button>
+          <Button
+            variant="danger"
+            size="lg"
+            onClick={confirm}
+            disabled={!isComplete || block !== null || cancel.isPending}
+            aria-busy={cancel.isPending}
+          >
+            {t('finance.voidPayment.confirm')}
+          </Button>
+        </>
+      }
+    >
+      <div className="-mt-1 -mb-0.5 flex flex-col gap-2">
+        <p className="text-compact font-semibold text-ink-3 tnum">
+          {[
+            row.docNo ?? '—',
+            isPurchase ? t('finance.voidExpense.purchase') : t('finance.voidExpense.expense'),
+            isPurchase ? row.description : null,
+            formatMoney(row.amount),
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </p>
+        <p className="mb-1 text-compact leading-[1.55] text-muted">
+          {t('finance.voidPayment.text')}
+        </p>
+        <Textarea
+          rows={2}
+          value={reason}
+          onChange={(event) => setReason(event.target.value)}
+          aria-label={t('finance.voidPayment.reasonLabel')}
+          placeholder={t('finance.voidPayment.reason')}
+          className="rounded-control px-3 py-[10px] text-body"
+        />
+        {block && (
+          <Callout tone="danger" className="text-label">
+            {t(
+              block === 'PAID' ? 'finance.voidExpense.paidBlock' : 'finance.voidExpense.batchBlock',
+            )}
+          </Callout>
+        )}
+      </div>
+    </Modal>
+  );
+}

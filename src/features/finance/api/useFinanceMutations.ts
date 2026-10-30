@@ -1,7 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { materialKeys } from '@/features/materials';
 import { partyKeys } from '@/features/registry';
 import { isApiError } from '@/shared/api';
-import type { CashOperationRequest, PaymentRequest } from '../types';
+import type { CashOperationRequest, ExpenseRow, PaymentRequest } from '../types';
 import { financeApi, financeKeys } from './financeApi';
 
 /**
@@ -51,5 +52,29 @@ export function useCancelCashOperationMutation() {
     mutationFn: ({ id, reason }: { id: string; reason: string }) =>
       financeApi.cancelCashOperation(id, reason),
     onSettled: (_data, error) => refresh(error),
+  });
+}
+
+/**
+ * F7 from a Məsrəf row: a typed-in or salary event goes to `/finance/events/{id}/cancel`, a purchase row to the
+ * purchase void (its batch leaves the stock too, so the materials reads refresh).
+ */
+export function useVoidExpenseMutation() {
+  const refresh = useFinanceRefresh();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ row, reason }: { row: ExpenseRow; reason: string }) => {
+      if (row.source !== 'PURCHASE') return financeApi.cancelEvent(row.id, reason);
+      // The table offers no × on a purchase row without its source.
+      if (!row.sourceId) throw new Error('Purchase row without its purchase');
+      return financeApi.voidPurchase(row.sourceId, reason);
+    },
+    onSettled: (_data, error, { row }) =>
+      Promise.all([
+        refresh(error),
+        !error &&
+          row.source === 'PURCHASE' &&
+          queryClient.invalidateQueries({ queryKey: materialKeys.all }),
+      ]),
   });
 }

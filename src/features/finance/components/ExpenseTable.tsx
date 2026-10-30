@@ -1,0 +1,236 @@
+import { Eye, X } from 'lucide-react';
+import type { TFunction } from 'i18next';
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useCurrentUser } from '@/features/auth';
+import { materialPermissions } from '@/features/materials';
+import { cn } from '@/shared/lib/cn';
+import { formatDate, formatMoney } from '@/shared/lib/format';
+import { Badge } from '@/shared/ui';
+import { EXPENSE_MORE } from '../api/financeApi';
+import { financePermissions } from '../permissions';
+import type { ExpenseList, ExpenseRow, ExpenseState } from '../types';
+import { PayButton } from './BalanceBits';
+
+const TH =
+  'px-2 py-[9px] text-left text-caption font-bold tracking-[0.06em] whitespace-nowrap text-subtle uppercase';
+
+/** Status badge per state (P:8229-8246): paid green, partial orange, owed and void red, «köhnə qeyd» grey. */
+const TONE = {
+  PAID: 'success',
+  SETTLED: 'success',
+  PARTIAL: 'pending',
+  OWED: 'danger',
+  VOID: 'danger',
+  RETRO: 'neutral',
+} as const satisfies Record<ExpenseState, string>;
+
+type ExpenseTableProps = {
+  title: ReactNode;
+  data: ExpenseList;
+  isStale: boolean;
+  onMore: () => void;
+  onOpen: (row: ExpenseRow) => void;
+  onVoid: (row: ExpenseRow) => void;
+};
+
+/**
+ * One Məsrəf card (FINANCE_SPEC 2.2 item 5, P:1794-1832): header with the group's backend total, the table, and
+ * «Daha N göstər (M qalıb)». Row click and the eye open the record detail (F6); «Ödə» opens the payment with this
+ * record picked; × voids (F7). Auto field-work rows have no × (voided at the source, S8:89).
+ */
+export function ExpenseTable({ title, data, isStale, onMore, onOpen, onVoid }: ExpenseTableProps) {
+  const { t } = useTranslation();
+  const left = data.total - data.items.length;
+  return (
+    <section className="overflow-hidden rounded-card border border-border bg-surface">
+      <div className="flex items-center justify-between border-b border-divider px-5 py-[13px]">
+        <h2 className="text-input font-semibold text-ink">{title}</h2>
+        <span className="text-input font-bold text-caution tnum">
+          {formatMoney(data.groupTotal)}
+        </span>
+      </div>
+      {/* Scrolls sideways on a phone; the action column stays pinned on the right (P:1797, P:1807). */}
+      <div className={cn('overflow-x-auto', isStale && 'opacity-60')} aria-busy={isStale}>
+        {/* Under 820px the prototype's tables size their columns by content on one line (`main table`, P:63). */}
+        <table className="w-full min-w-[900px] table-fixed border-collapse max-md:table-auto max-md:whitespace-nowrap">
+          <thead>
+            <tr className="bg-canvas">
+              <th className={cn(TH, 'pl-5')}>{t('finance.expenses.colParty')}</th>
+              <th className={TH}>{t('finance.expenses.colDate')}</th>
+              <th className={TH}>{t('finance.expenses.colCategory')}</th>
+              <th className={TH}>{t('finance.expenses.colDescription')}</th>
+              <th className={cn(TH, 'text-center')}>{t('finance.expenses.colStatus')}</th>
+              <th className={cn(TH, 'text-center')}>{t('finance.expenses.colAmount')}</th>
+              <th className={cn(TH, 'sticky right-0 bg-canvas pr-4 text-right')}>
+                {t('finance.expenses.colActions')}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.items.map((row) => (
+              <ExpenseLine
+                key={row.id}
+                row={row}
+                onOpen={() => onOpen(row)}
+                onVoid={() => onVoid(row)}
+              />
+            ))}
+          </tbody>
+        </table>
+        {data.items.length === 0 && (
+          <p className="px-5 py-[18px] text-compact text-muted">{t('finance.expenses.empty')}</p>
+        )}
+      </div>
+      {left > 0 && (
+        <div className="flex justify-center border-t border-divider px-5 py-[10px]">
+          <button
+            type="button"
+            onClick={onMore}
+            className="min-h-11 rounded-control border border-border bg-surface px-4 text-compact font-semibold text-ink-2 hover:bg-canvas"
+          >
+            {t('finance.expenses.more', { count: Math.min(EXPENSE_MORE, left), left })}
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** «Tərəf · Sənəd» (P:9009): the party and the document number, either alone when the other is missing. */
+const partyCell = (row: ExpenseRow) =>
+  [row.partyName, row.docNo].filter(Boolean).join(' · ') || '—';
+
+function ExpenseLine({
+  row,
+  onOpen,
+  onVoid,
+}: {
+  row: ExpenseRow;
+  onOpen: () => void;
+  onVoid: () => void;
+}) {
+  const { t } = useTranslation();
+  const { role } = useCurrentUser();
+  const { canWrite } = financePermissions(role);
+  // A purchase is voided by the materials writers (Sahib, Menecer; MS §4.1), an event by the finance ones (FN-5).
+  const canVoidPurchase = materialPermissions(role).canWrite;
+  const isVoid = row.state === 'VOID';
+  const strike = isVoid && 'line-through opacity-55';
+  const isPartial = row.state === 'PARTIAL';
+  // A partly paid record shows what is left (P:9009); the description says the record's whole amount.
+  const shown = isPartial ? row.remaining : row.amount;
+  const canVoid =
+    !isVoid &&
+    row.source !== 'FIELD_WORK' &&
+    (row.source === 'PURCHASE' ? canVoidPurchase && row.sourceId !== null : canWrite);
+  const isOwed = (row.state === 'OWED' || isPartial) && row.remaining > 0;
+  const description = [
+    row.description,
+    persons(row, t),
+    row.state === 'SETTLED' ? t('finance.expenses.settledNote') : null,
+    isPartial ? t('finance.expenses.partialNote', { amount: formatMoney(row.amount) }) : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
+  return (
+    <tr
+      className="cursor-pointer border-t border-canvas hover:bg-canvas"
+      onClick={onOpen}
+      title={t('finance.expenses.rowTitle')}
+    >
+      <td className={cn('py-[10px] pr-2 pl-5', strike)}>
+        <span className="block truncate text-body font-medium text-ink-2" title={partyCell(row)}>
+          {partyCell(row)}
+        </span>
+      </td>
+      <td className={cn('px-2 py-[10px] text-label whitespace-nowrap text-muted tnum', strike)}>
+        {formatDate(row.businessDate)}
+      </td>
+      <td className={cn('px-2 py-[10px]', strike)}>
+        <span className="block truncate text-label text-muted" title={row.categoryName}>
+          {row.categoryName}
+        </span>
+      </td>
+      <td className={cn('px-2 py-[10px]', strike)}>
+        <span className="block truncate text-label text-muted" title={description}>
+          {description}
+        </span>
+      </td>
+      <td className={cn('px-2 py-[10px] text-center', strike)}>
+        <Badge tone={TONE[row.state]}>{t(`finance.expenses.states.${row.state}`)}</Badge>
+      </td>
+      <td
+        className={cn(
+          'px-2 py-[10px] text-center text-body font-semibold whitespace-nowrap text-ink tnum',
+          strike,
+        )}
+      >
+        {formatMoney(shown)}
+      </td>
+      {/* The cell keeps its clicks (and those of the dialogs it opens) from opening the row. */}
+      <td
+        className="sticky right-0 border-l border-divider bg-surface py-2 pr-4 pl-2"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="flex items-center justify-end gap-1.5">
+          <span className="flex w-[58px] flex-none justify-end">
+            {isOwed && row.partyId && row.partyType && row.partyOwed !== null && (
+              <PayButton
+                look="row"
+                payee={{
+                  partyId: row.partyId,
+                  partyName: row.partyName ?? '',
+                  partyType: row.partyType,
+                  farmId: row.farmId,
+                  direction: 'OUT',
+                  open: row.partyOwed,
+                  target: row.id,
+                }}
+              />
+            )}
+          </span>
+          <span className="flex w-[26px] flex-none justify-center">
+            <button
+              type="button"
+              onClick={onOpen}
+              title={t('finance.expenses.view')}
+              aria-label={t('finance.expenses.viewOf', { docNo: row.docNo ?? '' })}
+              className="flex size-8 flex-none items-center justify-center rounded-[7px] border border-view-border bg-selected hover:brightness-[0.97] pointer-coarse:size-11"
+            >
+              <Eye aria-hidden className="size-[13px] text-view" />
+            </button>
+          </span>
+          <span className="flex w-[26px] flex-none justify-center">
+            {canVoid && (
+              <button
+                type="button"
+                onClick={onVoid}
+                title={t('finance.expenses.void')}
+                aria-label={t('finance.expenses.voidOf', { docNo: row.docNo ?? '' })}
+                className="flex size-8 flex-none items-center justify-center rounded-[7px] border border-danger-border bg-surface hover:bg-danger-tint pointer-coarse:size-11"
+              >
+                <X aria-hidden className="size-[13px] text-danger" />
+              </button>
+            )}
+          </span>
+        </div>
+      </td>
+    </tr>
+  );
+}
+
+/** One person in both roles is written once (`_tvOdStr`, P:8948). */
+function persons(row: ExpenseRow, t: TFunction) {
+  const assigned = row.assignedByName;
+  const paid = row.paidByName;
+  if (assigned && paid) {
+    return assigned === paid
+      ? t('finance.expenses.personsSame', { name: assigned })
+      : t('finance.expenses.personsBoth', { assigned, paid });
+  }
+  if (assigned) return t('finance.expenses.personsAssigned', { name: assigned });
+  if (paid) return t('finance.expenses.personsPaid', { name: paid });
+  return null;
+}

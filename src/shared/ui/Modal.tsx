@@ -18,6 +18,10 @@ const WIDTHS = {
   movement: 'max-w-[440px]',
   // Kassa party / nisyə detail (P:3273, P:3288).
   partyBalance: 'max-w-[470px]',
+  // Məsrəf «Veriləcəklər — tam siyahı» (P:1751).
+  list: 'max-w-[640px]',
+  // Finance record detail (P:3358).
+  record: 'max-w-[700px]',
   wide: 'max-w-[420px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]',
 } as const;
 

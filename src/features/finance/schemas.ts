@@ -116,9 +116,13 @@ export const balanceListSchema = z.object({
       ageBucket: ageBucketSchema,
       /** Most overdue open item; null when nothing is past its due day. */
       overdueDays: z.number().int().nullable(),
+      /** Open records behind the balance («· N qeyd», P:9149); AN-104 (inferred). */
+      openCount: z.number().int().default(1),
     }),
   ),
   total: z.number().int(),
+  /** With `limit`: the parties past it and their sum («+N tərəf · X — hamısına bax», P:9157); AN-104 (inferred). */
+  rest: z.object({ count: z.number().int(), amount: z.number().int() }).nullable().default(null),
   types: z.array(balancePartyTypeSchema),
   /** The open items whose payment day falls in `from`..`to` (payables). */
   range: z.object({ amount: z.number().int(), count: z.number().int() }).nullable(),
@@ -232,4 +236,142 @@ export const cashOperationSchema = z.object({
   op: cashOperationKindSchema,
   amount: z.number().int(),
   status: z.enum(['CONFIRMED', 'VOID']),
+});
+
+/**
+ * Payment state of a money record (FINANCE_SPEC 2.2, P:9003-9008): booked paid, owed, partly or fully closed by
+ * payments (R-24 FIFO and targeted), «Köhnə qeyd», void. NOT IN BACKEND YET as a row field (AN-93), names (inferred).
+ */
+export const expenseStateSchema = z.enum(['PAID', 'OWED', 'PARTIAL', 'SETTLED', 'RETRO', 'VOID']);
+/** Where a Məsrəf row comes from: typed in, a material purchase `MA-`, field-work labour `Sİ-`, salary `MW-`. */
+export const expenseSourceSchema = z.enum(['MANUAL', 'PURCHASE', 'FIELD_WORK', 'SALARY']);
+
+/**
+ * One Məsrəf row (`GET /v1/finance/events?kind=EXPENSE`, S8:54) with the auto rows of purchases and field work. The
+ * joins (`categoryName`, `partyName`, persons), `source`, `state`, `remaining` and the payee are AN-93 (inferred).
+ */
+export const expenseRowSchema = z.object({
+  id: z.string(),
+  farmId: z.string(),
+  farmName: z.string(),
+  docNo: z.string().nullable(),
+  source: expenseSourceSchema,
+  /** The purchase or work entry behind an auto row (`sourceId`, S8:26); its void goes there. */
+  sourceId: z.string().nullable(),
+  businessDate: z.string(),
+  categoryName: z.string(),
+  /** A registry party, or the worker category of a labour row (`partyType` WORKER). */
+  partyId: z.string().nullable(),
+  partyName: z.string().nullable(),
+  partyType: balancePartyTypeSchema.nullable(),
+  description: z.string(),
+  assignedByName: z.string().nullable(),
+  paidByName: z.string().nullable(),
+  amount: z.number().int(),
+  state: expenseStateSchema,
+  /** Left to pay on an OWED / PARTIAL row; 0 otherwise. */
+  remaining: z.number().int(),
+  /** The payee's whole open balance, for the payment modal; null when nothing is owed to it. */
+  partyOwed: z.number().int().nullable(),
+  voidReason: z.string().nullable(),
+});
+
+/**
+ * A Məsrəf group page: rows, paging and the group's card figure (Σ remaining of «Ödəniləsilər», Σ live amounts of
+ * «Bütün məsrəflər», P:9030-9033). The object wrapper and `groupTotal` are AN-93 / AN-94 (inferred).
+ */
+export const expenseListSchema = z.object({
+  items: z.array(expenseRowSchema),
+  total: z.number().int(),
+  groupTotal: z.number().int(),
+  /** Rows matching the filters in both groups («{N} nəticə», P:9034). */
+  matchedTotal: z.number().int(),
+});
+
+/** `GET /v1/finance/summary?farmId&kind=EXPENSE&year`: «Ümumi məsrəf» card. NOT IN BACKEND YET (AN-94), (inferred). */
+export const expenseSummarySchema = z.object({
+  total: z.number().int(),
+  /** Years with records and the current one, newest first. */
+  years: z.array(z.string()),
+});
+
+/** Registry finance category (PRg:58) as `GET /v1/finance/categories?farmId&kind` lists it; (inferred path). */
+export const financeCategorySchema = z.object({
+  id: z.string(),
+  farmId: z.string(),
+  name: z.string(),
+});
+
+/**
+ * `GET /v1/finance/salaries?farmId&month` (W4a, S8:215) as the «Aylıq maaşlar» banner reads it; the counts are
+ * (inferred) names of what the rows give. The rows come with F10 (17m).
+ */
+export const salaryMonthSchema = z.object({
+  month: z.string(),
+  staffCount: z.number().int(),
+  calculatedCount: z.number().int(),
+  /** Monthly staff without the month's record yet («{m} qalır»). */
+  pendingCount: z.number().int(),
+});
+
+/**
+ * `GET /v1/finance/events/{id}` (FN-4, S8:55) as the record detail F6 reads it (P:15840-15877). Paid and remaining,
+ * the targeted / FIFO split, the payments, persons, the labour breakdown and the source are AN-95 (inferred).
+ */
+export const expenseDetailSchema = z.object({
+  id: z.string(),
+  docNo: z.string().nullable(),
+  source: expenseSourceSchema,
+  /** Category, or the material of a purchase. */
+  title: z.string(),
+  partyName: z.string().nullable(),
+  businessDate: z.string(),
+  amount: z.number().int(),
+  state: expenseStateSchema,
+  /** A purchase paid at the buy: how (P:15842). */
+  paidVia: z.enum(['CASH', 'BANK_TRANSFER']).nullable(),
+  machineName: z.string().nullable(),
+  note: z.string().nullable(),
+  assignedByName: z.string().nullable(),
+  paidByName: z.string().nullable(),
+  dueDate: z.string().nullable(),
+  overdueDays: z.number().int().nullable(),
+  paid: z.number().int(),
+  /** Paid by payments that named this record, and the share of the party's other payments (R-24 FIFO). */
+  targetedPaid: z.number().int(),
+  generalPaid: z.number().int(),
+  remaining: z.number().int(),
+  payments: z.array(
+    z.object({
+      id: z.string(),
+      docNo: z.string(),
+      businessDate: z.string(),
+      amount: z.number().int(),
+      farmName: z.string(),
+      assignedByName: z.string().nullable(),
+      executedByName: z.string().nullable(),
+      note: z.string().nullable(),
+    }),
+  ),
+  /** «TƏRƏFİN AÇILIŞI» of a labour row: crew lines of the source work entry; rate null = monthly or masked. */
+  workers: z.array(
+    z.object({
+      name: z.string(),
+      headcount: z.number().int(),
+      rate: z.number().int().nullable(),
+      gender: z.enum(['MALE', 'FEMALE']).nullable(),
+    }),
+  ),
+  workSource: z
+    .object({ docNo: z.string(), taskName: z.string(), parcelLabel: z.string().nullable() })
+    .nullable(),
+  /** A typed-in record that is not void: the date fix block shows (D-19; its endpoint is AN-108). */
+  editable: z.boolean(),
+});
+
+/** Answer of an event cancel / purchase void (FN-5, PMt:41); (inferred). */
+export const voidedRecordSchema = z.object({
+  id: z.string(),
+  docNo: z.string(),
+  status: z.literal('VOID'),
 });

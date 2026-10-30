@@ -323,3 +323,22 @@ Compared 2026-10-30 at 1280 and 390 (Sahib, Quba Bağı) for «Bağlararası kö
 | × on KS rows of the cashbook                                  | Q53 a; the void modal says the operation leaves the journal (it is not kept struck) |
 | Payer / receiver picker lists the kassa farm's people only    | R-26 / F-6: the person who hands over or takes the cash works at that kassa         |
 | Overdraft and the spent-cash void block come from the backend | R-01 is a backend figure (AN-96, AN-119)                                            |
+
+## Finance 17g (Məsrəf read, record detail F6, void F7)
+
+Compared 2026-10-30 at 1280 and 390 (Sahib, Quba Bağı; the prototype seeded with MS-001 paid, MS-002 nisyə Box Pak
+MMC, MS-006 void): «Ümumi məsrəf» card, «Aylıq maaşlar», «Veriləcəklər», the filter bar and the table headers at the
+prototype's offsets and sizes (equal at 1280; the salary card's button 35px with `leading-[normal]`); the record detail
+880 x 566 at 1280 and 350 x 611 at 390, every line equal; the void modal equal at 1280, the known 2px phone padding of
+the shared Modal at 390. Heights below the strip differ with the data (the mock has more debts and rows).
+
+| Difference                                                                   | Why                                                                                                               |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Two cards «Ödəniləsilər» + «Bütün məsrəflər», not one card per category      | the prototype itself since 13.07 (P:9020-9034, owner); FINANCE_SPEC 2.2 item 5 still describes the older layout   |
+| Category filter lists the registry EXPENSE categories                        | the prototype lists the categories that have rows; the backend filter takes `categoryId` (one name of every farm) |
+| Phone: the action column stays pinned on the right                           | the prototype's `main table{display:block}` rule (P:63) unpins it by accident; the column is `sticky` by design   |
+| «Veriləcəklər» chip wraps on a phone when it would overflow                  | mobile-first rule: no horizontal overflow; a chip that fits looks the same                                        |
+| «Maaş hesabla» / «İşçi əlavə et» disabled «tezliklə»                         | F10 is 17m; the employee registry is not built                                                                    |
+| «TARİXİ DÜZƏLT» date shown disabled «tezliklə»                               | no endpoint (AN-108, D-19)                                                                                        |
+| A paid-on debt's void is blocked from the row state; touched batch on answer | the prototype checks both before; the backend answers 423 `3.9.5-named` / R-13 (AN-93)                            |
+| Placeholder of the filter search lighter                                     | the shared `Input` placeholder colour (`subtle`)                                                                  |

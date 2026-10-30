@@ -40,6 +40,8 @@
   --color-danger-tint: #fef2f2;
   --color-danger-border: #fecaca;
   --color-danger-input: #fca5a5;
+  /* Məsrəf «Veriləcəklər» chip (P:1731). */
+  --color-danger-wash: #fef9f9;
   --color-notify: #ef4444;
 
   --color-warning: #b45309;

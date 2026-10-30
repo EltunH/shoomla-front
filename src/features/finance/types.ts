@@ -16,6 +16,13 @@ import type {
   paymentFormSchema,
   paymentPreviewSchema,
   paymentSchema,
+  expenseDetailSchema,
+  expenseListSchema,
+  expenseRowSchema,
+  expenseStateSchema,
+  expenseSummarySchema,
+  financeCategorySchema,
+  salaryMonthSchema,
 } from './schemas';
 
 export type CashAccounts = z.infer<typeof cashAccountsSchema>;
@@ -38,6 +45,8 @@ export type BalanceFilters = {
   bucket?: AgeBucket | null;
   type?: BalancePartyType | null;
   sort?: 'amount' | 'date';
+  /** The first N parties; the rest come as `rest` (AN-104). */
+  limit?: number;
   from?: string;
   to?: string;
 };
@@ -56,6 +65,8 @@ export type PaymentPayee = {
   direction: PaymentDirection;
   /** The payee's open balance on that side, as the row read it. */
   open: number;
+  /** A record the payment closes first (a Məsrəf row's «Ödə», P:9012); the modal opens with it picked. */
+  target?: string;
 };
 
 /** `POST /v1/payments/preview` body (AN-96): a wage debt names its category instead of a party. */
@@ -106,3 +117,25 @@ export type CashOperationRequest = CashOperationPreviewRequest & {
   note?: string;
   clientUuid: string;
 };
+
+export type ExpenseState = z.infer<typeof expenseStateSchema>;
+export type ExpenseRow = z.infer<typeof expenseRowSchema>;
+export type ExpenseList = z.infer<typeof expenseListSchema>;
+export type ExpenseSummary = z.infer<typeof expenseSummarySchema>;
+export type FinanceCategory = z.infer<typeof financeCategorySchema>;
+export type SalaryMonth = z.infer<typeof salaryMonthSchema>;
+
+/**
+ * Məsrəf list filters (P:1774-1792): search, state, category ids (several when «Bütün bağlar» joins one name of every
+ * farm), date range. `q`, `state` and the comma list are AN-93.
+ */
+export type ExpenseFilters = {
+  q: string;
+  state: ExpenseState | null;
+  categoryIds: string;
+  from: string;
+  to: string;
+};
+/** «Ödəniləsilər» (rows still to pay, oldest first), the rest (newest first), or every row (read-only roles). */
+export type ExpenseGroup = 'PAYABLE' | 'REST' | 'ALL';
+export type ExpenseDetail = z.infer<typeof expenseDetailSchema>;

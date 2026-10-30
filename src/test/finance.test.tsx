@@ -246,7 +246,10 @@ test('cashbook: newest first, search and kind go to the backend, detail opens on
     expect(dialog.getByText(`−${money(20_000)}`)).toBeVisible();
     expect(dialog.getByText(t('finance.movement.kassaOf', { farm: 'Quba Bağı' }))).toBeVisible();
     expect(dialog.getByText(t('finance.movement.kinds.CASH_OP.explain'))).toBeVisible();
-    await user.click(dialog.getByRole('button', { name: t('common.actions.close') }));
+    // The footer «Bağla» (the header × has the same name).
+    const close = dialog.getAllByRole('button', { name: t('common.actions.close') }).at(-1);
+    if (!close) throw new Error('no close button');
+    await user.click(close);
     expect(screen.queryByRole('dialog')).toBeNull();
   } finally {
     server.events.removeListener('request:start', onRequest);
@@ -352,7 +355,10 @@ test('receivables: aging chips filter through the backend; a row opens the party
     expect(
       dialog.getByText(`Alma — Golden · ${formatKg(2_000_000)}`.replace(/\u00a0/g, ' ')),
     ).toBeVisible();
-    await user.click(dialog.getByRole('button', { name: t('common.actions.close') }));
+    // The footer «Bağla» (the header × has the same name).
+    const close = dialog.getAllByRole('button', { name: t('common.actions.close') }).at(-1);
+    if (!close) throw new Error('no close button');
+    await user.click(close);
 
     const chip = screen.getByRole('button', {
       // A function, not a RegExp: «90+» has a regex character.
@@ -836,4 +842,334 @@ test('cash operation mock rules: one opening, scope, locks, spent transfer void'
   await expect(financeApi.cancelCashOperation(transfer.id, 'səhv')).rejects.toMatchObject({
     code: 'OVERDRAFT',
   });
+});
+
+// Məsrəf (FINANCE_SPEC 2.2, 3.6, 3.10; 17g).
+async function openExpenses(email = 'sahib@shoomla.az') {
+  signInAs(email);
+  const view = renderApp(`${MODULE_PATHS.finance}?tab=opex`);
+  await screen.findByRole('heading', { name: t('finance.expenses.allGroup') });
+  return view;
+}
+/** The card (section) under a heading. */
+const sectionOf = (name: string) => {
+  const section = screen.getByRole('heading', { name }).closest('section');
+  if (!section) throw new Error(`no section for ${name}`);
+  return within(section);
+};
+const rowOf = (text: string) => {
+  const row = screen.getByText(text).closest('tr');
+  if (!row) throw new Error(`no row for ${text}`);
+  return within(row);
+};
+
+test('Məsrəf: year total, salary banner, Veriləcəklər and both groups are the backend figures', async () => {
+  const { user } = await openExpenses();
+  expect(await sectionOf(t('finance.expenses.total')).findByText(money(400_950))).toBeVisible();
+  expect(
+    screen.getByText(
+      t('finance.expenses.salaryLine', { count: 2, month: '2026-10', done: 0, left: 2 }),
+    ),
+  ).toBeVisible();
+  // Veriləcəklər: the five biggest debts, record counts and overdue chips, the rest behind «hamısına bax».
+  const debts = sectionOf(t('finance.expenses.debtsTitle'));
+  expect(await debts.findByText(money(883_500))).toBeVisible();
+  expect(debts.getByText(money(640_000))).toBeVisible();
+  expect(
+    debts.getByText(t('finance.expenses.debtAmountCount', { amount: money(46_500), count: 8 })),
+  ).toBeVisible();
+  expect(debts.getByText(t('finance.balances.late', { count: 22 }))).toBeVisible();
+  await user.click(
+    debts.getByRole('button', {
+      // The accessible name keeps the no-break space of the amount.
+      name: (name) =>
+        name.replace(/\u00a0/g, ' ') ===
+        t('finance.expenses.debtsMore', { count: 1, amount: money(7_000) }),
+    }),
+  );
+  const all = within(
+    await screen.findByRole('dialog', { name: t('finance.expenses.allDebtsTitle') }),
+  );
+  expect(await all.findByText('Alətli işçi')).toBeVisible();
+  await user.type(all.getByRole('textbox'), 'zzz');
+  expect(all.getByText(t('finance.expenses.allDebtsEmpty'))).toBeVisible();
+  await user.keyboard('{Escape}');
+
+  // «Ödəniləsilər»: 14 owed rows, 10 first, the remaining sum from the backend; «Daha 4 göstər».
+  const payable = sectionOf(t('finance.expenses.payableGroup', { count: 14 }));
+  expect(payable.getByText(money(269_500))).toBeVisible();
+  expect(payable.getAllByRole('row')).toHaveLength(11);
+  await user.click(
+    payable.getByRole('button', { name: t('finance.expenses.more', { count: 4, left: 4 }) }),
+  );
+  await waitFor(() => expect(payable.getAllByRole('row')).toHaveLength(15));
+  // Auto field-work rows are voided at the source: no ×; a typed-in record has one.
+  expect(
+    screen.queryByRole('button', { name: t('finance.expenses.voidOf', { docNo: 'Sİ-001' }) }),
+  ).toBeNull();
+  expect(
+    screen.getByRole('button', { name: t('finance.expenses.voidOf', { docNo: 'MS-002' }) }),
+  ).toBeVisible();
+  // «Bütün məsrəflər»: the rest, with the struck void and «köhnə qeyd».
+  const rest = sectionOf(t('finance.expenses.allGroup'));
+  expect(rest.getByText(money(400_950))).toBeVisible();
+  expect(
+    within(rest.getByText('MS-006').closest('tr')!).getByText(t('finance.expenses.states.VOID')),
+  ).toBeVisible();
+  expect(rowOf('MS-005').getByText(t('finance.expenses.states.RETRO'))).toBeVisible();
+});
+
+test('Məsrəf filters go to the backend: search, status, count and «Təmizlə»', async () => {
+  const { user } = await openExpenses();
+  await user.type(screen.getByRole('textbox', { name: t('finance.expenses.searchLabel') }), 'Box');
+  expect(await screen.findByText(t('finance.expenses.results', { count: 1 }))).toBeVisible();
+  expect(screen.getByText('Box Pak MMC · MS-002')).toBeVisible();
+  expect(screen.queryByText('MS-001')).toBeNull();
+  await user.click(screen.getByRole('button', { name: t('finance.expenses.clear') }));
+  await user.selectOptions(
+    screen.getByRole('combobox', { name: t('finance.expenses.stateLabel') }),
+    'RETRO',
+  );
+  expect(await screen.findByText(t('finance.expenses.results', { count: 2 }))).toBeVisible();
+  expect(screen.getByText('MS-005')).toBeVisible();
+  expect(screen.queryByText('Box Pak MMC · MS-002')).toBeNull();
+});
+
+test('Məsrəf row «Ödə» opens the payment with that record picked and its remaining', async () => {
+  const { user } = await openExpenses();
+  await user.click(
+    rowOf('Yara Azerbaijan · MS-004').getByRole('button', {
+      name: t('finance.payment.titleOut', { party: 'Yara Azerbaijan' }),
+    }),
+  );
+  const dialog = within(
+    await screen.findByRole('dialog', {
+      name: t('finance.payment.titleOut', { party: 'Yara Azerbaijan' }),
+    }),
+  );
+  expect(await dialog.findByText(t('finance.payment.breakdown.picked'))).toBeVisible();
+  const amount = dialog.getByRole('textbox', {
+    name: (name) => name.startsWith(t('finance.payment.amount')),
+  });
+  await waitFor(() => expect(amount).toHaveValue('600'));
+  // The row click (detail) did not fire under the payment.
+  expect(screen.queryByRole('dialog', { name: /MS-004 · / })).toBeNull();
+});
+
+test('Məsrəf detail: state, remaining and payments from the backend; labour shows its crew', async () => {
+  signInAs('sahib@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  // A payment that names MS-002 closes part of it.
+  await financeApi.createPayment({
+    farmId: 'f1',
+    partyId: 'pty-s-03',
+    direction: 'OUT',
+    amount: 50_000,
+    businessDate: '2026-10-20',
+    targets: ['ev-ms-002'],
+    assignedById: 'emp-f1-1',
+    executedById: 'emp-f1-2',
+    clientUuid: crypto.randomUUID(),
+  });
+  cleanup();
+  const { user } = await openExpenses();
+  const row = rowOf('Box Pak MMC · MS-002');
+  // A partly paid record shows what is left, and says its whole amount.
+  expect(row.getByText(money(70_000))).toBeVisible();
+  expect(row.getByText(t('finance.expenses.states.PARTIAL'))).toBeVisible();
+  await user.click(
+    row.getByRole('button', { name: t('finance.expenses.viewOf', { docNo: 'MS-002' }) }),
+  );
+  const dialog = within(
+    await screen.findByRole('dialog', {
+      name: t('finance.expenseDetail.title', { docNo: 'MS-002', name: 'Qablaşdırma' }),
+    }),
+  );
+  expect(await dialog.findByText(t('finance.expenseDetail.statePartial'))).toBeVisible();
+  expect(
+    dialog.getByText(t('finance.expenseDetail.paidTargeted', { paid: money(50_000) })),
+  ).toBeVisible();
+  expect(dialog.getByText(money(70_000))).toBeVisible();
+  expect(dialog.getByText(/^ÖD-001 · 20\.10\.2026/)).toBeVisible();
+  // The date fix has no endpoint yet (AN-108).
+  expect(dialog.getByLabelText(t('finance.expenseDetail.editTitle'))).toBeDisabled();
+  // The footer «Bağla» (the header × has the same name).
+  const close = dialog.getAllByRole('button', { name: t('common.actions.close') }).at(-1);
+  if (!close) throw new Error('no close button');
+  await user.click(close);
+
+  await user.click(
+    screen.getByRole('button', { name: t('finance.expenses.viewOf', { docNo: 'Sİ-001' }) }),
+  );
+  const labour = within(await screen.findByRole('dialog', { name: /^Sİ-001 · / }));
+  expect(await labour.findByText(t('finance.expenseDetail.workersTitle'))).toBeVisible();
+  expect(labour.getByText(t('finance.expenseDetail.noEdit'))).toBeVisible();
+});
+
+test('Məsrəf void: reason required, the record stays struck; a paid-on debt is blocked', async () => {
+  signInAs('sahib@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  await financeApi.createPayment({
+    farmId: 'f1',
+    partyId: 'pty-s-02',
+    direction: 'OUT',
+    amount: 10_000,
+    businessDate: '2026-10-20',
+    targets: [],
+    assignedById: 'emp-f1-1',
+    executedById: 'emp-f1-2',
+    clientUuid: crypto.randomUUID(),
+  });
+  cleanup();
+  const { user } = await openExpenses();
+  await user.click(
+    screen.getByRole('button', { name: t('finance.expenses.voidOf', { docNo: 'MS-001' }) }),
+  );
+  const dialog = within(
+    await screen.findByRole('dialog', { name: t('finance.voidPayment.title') }),
+  );
+  expect(
+    dialog.getByText(`MS-001 · ${t('finance.voidExpense.expense')} · ${money(45_000)}`),
+  ).toBeVisible();
+  const confirm = dialog.getByRole('button', { name: t('finance.voidPayment.confirm') });
+  const reason = dialog.getByRole('textbox', { name: t('finance.voidPayment.reasonLabel') });
+  await user.type(reason, 'ab');
+  expect(confirm).toBeDisabled();
+  await user.type(reason, 'c');
+  await user.click(confirm);
+  expect(await screen.findByText(t('finance.voidExpense.done', { docNo: 'MS-001' }))).toBeVisible();
+  expect(db.financeEvents.find((item) => item.docNo === 'MS-001')).toMatchObject({
+    status: 'VOID',
+    voidReason: 'abc',
+  });
+  await waitFor(() =>
+    expect(rowOf('MS-001').getByText(t('finance.expenses.states.VOID'))).toBeVisible(),
+  );
+
+  // MS-004 has a FIFO share of the Yara payment: the block shows before the save.
+  await user.click(
+    screen.getByRole('button', { name: t('finance.expenses.voidOf', { docNo: 'MS-004' }) }),
+  );
+  const blocked = within(
+    await screen.findByRole('dialog', { name: t('finance.voidPayment.title') }),
+  );
+  expect(blocked.getByText(t('finance.voidExpense.paidBlock'))).toBeVisible();
+  await user.type(
+    blocked.getByRole('textbox', { name: t('finance.voidPayment.reasonLabel') }),
+    'səhv',
+  );
+  expect(blocked.getByRole('button', { name: t('finance.voidPayment.confirm') })).toBeDisabled();
+});
+
+test('Məsrəf roles: Baxış sees one list without actions; Mühasib voids events, not purchases', async () => {
+  await openExpenses('baxis@shoomla.az');
+  expect(screen.queryByRole('heading', { name: /^Ödəniləsilər/ })).toBeNull();
+  expect(screen.queryByRole('button', { name: /— ləğv et$/ })).toBeNull();
+  expect(
+    screen.queryByRole('button', { name: t('finance.payment.titleOut', { party: 'Box Pak MMC' }) }),
+  ).toBeNull();
+  // Every row in the one list, owed ones included.
+  expect(
+    sectionOf(t('finance.expenses.allGroup')).getByText(
+      t('finance.expenses.more', { count: 13, left: 13 }),
+    ),
+  ).toBeVisible();
+  cleanup();
+
+  // Menecer pays wage rows only: one list, «Ödə» on a crew's labour row, none on a supplier's.
+  const manager = await openExpenses('menecer@shoomla.az');
+  expect(screen.queryByRole('heading', { name: /^Ödəniləsilər/ })).toBeNull();
+  await manager.user.type(
+    screen.getByRole('textbox', { name: t('finance.expenses.searchLabel') }),
+    'MS-002',
+  );
+  await screen.findByText('Box Pak MMC · MS-002');
+  expect(
+    rowOf('Box Pak MMC · MS-002').queryByRole('button', {
+      name: t('finance.payment.titleOut', { party: 'Box Pak MMC' }),
+    }),
+  ).toBeNull();
+  await manager.user.clear(
+    screen.getByRole('textbox', { name: t('finance.expenses.searchLabel') }),
+  );
+  await manager.user.type(
+    screen.getByRole('textbox', { name: t('finance.expenses.searchLabel') }),
+    'Sİ-001',
+  );
+  expect((await screen.findByText('Həmyəlidən gələnlər · Sİ-001')).closest('tr')).not.toBeNull();
+  expect(
+    rowOf('Həmyəlidən gələnlər · Sİ-001').getByRole('button', {
+      name: t('finance.payment.titleOut', { party: 'Həmyəlidən gələnlər' }),
+    }),
+  ).toBeVisible();
+  cleanup();
+
+  await openExpenses('muhasib@shoomla.az');
+  expect(
+    screen.getByRole('button', { name: t('finance.expenses.voidOf', { docNo: 'MS-002' }) }),
+  ).toBeVisible();
+  expect(
+    screen.queryByRole('button', { name: t('finance.expenses.voidOf', { docNo: 'MA-002' }) }),
+  ).toBeNull();
+});
+
+test('Məsrəf mock rules: event cancel and purchase void, order 409 → 423 → 422', async () => {
+  signInAs('sahib@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  const empty = { q: '', state: null, categoryIds: '', from: '', to: '' };
+  // Reason ≥ 3 (422), then the second void is 409 STALE_UPDATE.
+  await expect(financeApi.cancelEvent('ev-ms-003', 'ab')).rejects.toMatchObject({
+    code: 'VALIDATION',
+  });
+  await financeApi.cancelEvent('ev-ms-003', 'səhv');
+  await expect(financeApi.cancelEvent('ev-ms-003', 'səhv')).rejects.toMatchObject({
+    code: 'STALE_UPDATE',
+  });
+  // A debt with a payment on it: 423 `3.9.5-named`.
+  await financeApi.createPayment({
+    farmId: 'f1',
+    partyId: 'pty-s-03',
+    direction: 'OUT',
+    amount: 1_000,
+    businessDate: '2026-10-20',
+    targets: ['ev-ms-002'],
+    assignedById: 'emp-f1-1',
+    executedById: 'emp-f1-2',
+    clientUuid: crypto.randomUUID(),
+  });
+  await expect(financeApi.cancelEvent('ev-ms-002', 'səhv')).rejects.toMatchObject({
+    code: 'LOCKED',
+    rule: '3.9.5-named',
+  });
+  // R-52 after the lock date.
+  FARM_SETTINGS.f1 = { ...FARM_SETTINGS.f1!, lockDate: '2026-09-20' };
+  try {
+    await expect(financeApi.cancelEvent('ev-ms-001', 'səhv')).rejects.toMatchObject({
+      code: 'LOCKED',
+      rule: 'R-52',
+    });
+  } finally {
+    FARM_SETTINGS.f1 = { ...FARM_SETTINGS.f1, lockDate: null };
+  }
+  // A purchase whose batch moved: 423 R-13; an untouched one leaves the list struck.
+  const rows = await financeApi.expenses('f1', 'ALL', empty, 50);
+  const credit = rows.items.find((item) => item.docNo === 'MA-002');
+  const cash = rows.items.find((item) => item.docNo === 'MA-001');
+  const touched = db.purchases.find((item) => item.id === credit?.sourceId);
+  db.stockBatches = db.stockBatches.map((batch) =>
+    batch.id === touched?.batchId ? { ...batch, inStockMilli: batch.inStockMilli - 1 } : batch,
+  );
+  await expect(financeApi.voidPurchase(credit?.sourceId ?? '', 'səhv')).rejects.toMatchObject({
+    code: 'LOCKED',
+    rule: 'R-13',
+  });
+  await financeApi.voidPurchase(cash?.sourceId ?? '', 'səhv');
+  const after = await financeApi.expenses('f1', 'ALL', { ...empty, state: 'VOID' }, 50);
+  expect(after.items.map((item) => item.docNo)).toEqual(
+    expect.arrayContaining(['MA-001', 'MS-003']),
+  );
+  // Auto rows answer the detail; field work has no void here (422 from the source module).
+  const labour = rows.items.find((item) => item.docNo === 'Sİ-001');
+  const detail = await financeApi.expenseDetail(labour?.id ?? '');
+  expect(detail.workers.length).toBeGreaterThan(0);
 });

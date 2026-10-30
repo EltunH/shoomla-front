@@ -264,7 +264,12 @@ Why: purchases, stocktake shortages and wages already write finance events; 16h 
 - 17f (done 2026-10-30): kassa drawer F4 (transfer with direction / other farm or from / to, «Borc münasibəti» Q51 a,
   owner withdrawal, cash in / out with party text and the cash-out reason, «Açılış qalığı» Q52 a, persons per op,
   overdraft from the preview), KS void from the cashbook × (Q53 a), header primary «Kassa əməliyyatı» live.
-- Next: 17g Məsrəf read, 17h Məsrəf drawer, 17i
+- 17g (done 2026-10-30): Məsrəf read - year total (AN-94), salary banner (W4a counts), «Veriləcəklər» top 5 + full
+  list modal (AN-104 `openCount`, `rest`), filters to the backend (`q`, `state`, `categoryId` list, dates), two cards
+  «Ödəniləsilər» / «Bütün məsrəflər» like the prototype since 13.07 (auto rows MA- and Sİ-; fuel YN- with field-work
+  fuel), row «Ödə» with the record picked, record detail F6 (AN-95; date fix disabled AN-108), void F7 for events and
+  purchases (paid-on block, R-13 batch). Wage cash out (PAID labour) still not in the mock kassa.
+- Next: 17h Məsrəf drawer, 17i
   Sərmayə, 17j Gəlir read, 17k Gəlir drawer, 17l Maya, 17m salary, 17n period lock; iteration 2 (mocked) 17o kassa
   count + inter-farm, 17p Ziyan, 17q Göndərmələr, 17r Saxlama lotları, 17s export / date edit / forecast (spec 8).
 

@@ -41,9 +41,14 @@ export function DueChip({ overdueDays }: { overdueDays: number }) {
 }
 
 /** Red alarm chip after a party name: «nisyə / ödəniş gecikib N gün» (P:2079, P:2110). */
-export function LateChip({ text }: { text: string }) {
+export function LateChip({ text, className }: { text: string; className?: string }) {
   return (
-    <span className="ml-2 inline-flex items-center gap-[3px] rounded-[6px] border border-danger-border bg-danger-tint px-[7px] py-px align-middle text-[10px] font-bold text-danger-strong">
+    <span
+      className={cn(
+        'ml-2 inline-flex items-center gap-[3px] rounded-[6px] border border-danger-border bg-danger-tint px-[7px] py-px align-middle text-[10px] font-bold text-danger-strong',
+        className,
+      )}
+    >
       <AlarmClock aria-hidden className="size-[10px]" />
       {text}
     </span>
@@ -55,7 +60,23 @@ export function LateChip({ text }: { text: string }) {
  * Mühasib every party, Menecer wage debts (AC-7, owner Q3); the backend refuses the rest anyway. No button for a crew
  * the farm overpaid (its balance turned receivable): there is no wage collect endpoint (AN-118).
  */
-export function PayButton({ payee }: { payee: PaymentPayee }) {
+/** «Ödə» looks: the balance rows' outline with a wallet, the Veriləcəklər strip's green, a Məsrəf row's soft green. */
+const PAY_LOOK = {
+  balance:
+    'gap-[5px] rounded-lg border border-brand-200 bg-brand-50 px-[11px] py-[6px] text-label font-semibold text-brand-700 hover:bg-brand-100',
+  strip:
+    'rounded-[7px] bg-brand-600 px-[13px] py-[6px] text-badge font-bold text-white hover:bg-brand-700',
+  list: 'rounded-[7px] bg-brand-600 px-[14px] py-[7px] text-badge font-bold text-white hover:bg-brand-700',
+  row: 'rounded-[7px] border border-brand-200 bg-brand-50 px-[11px] py-1 text-badge font-bold text-brand-700 hover:bg-brand-100',
+} as const;
+
+export function PayButton({
+  payee,
+  look = 'balance',
+}: {
+  payee: PaymentPayee;
+  look?: keyof typeof PAY_LOOK;
+}) {
   const { t } = useTranslation();
   const { role } = useCurrentUser();
   const [isOpen, setIsOpen] = useState(false);
@@ -68,14 +89,21 @@ export function PayButton({ payee }: { payee: PaymentPayee }) {
     <>
       <button
         type="button"
-        onClick={() => setIsOpen(true)}
+        onClick={(event) => {
+          // A Məsrəf row opens its detail on click; the button opens only the payment.
+          event.stopPropagation();
+          setIsOpen(true);
+        }}
         aria-label={t(
           payee.direction === 'OUT' ? 'finance.payment.titleOut' : 'finance.payment.titleIn',
           { party: payee.partyName },
         )}
-        className="inline-flex flex-none items-center gap-[5px] rounded-lg border border-brand-200 bg-brand-50 px-[11px] py-[6px] text-label font-semibold whitespace-nowrap text-brand-700 hover:bg-brand-100 pointer-coarse:min-h-11"
+        className={cn(
+          'inline-flex flex-none items-center whitespace-nowrap pointer-coarse:min-h-11',
+          PAY_LOOK[look],
+        )}
       >
-        <Wallet aria-hidden className="size-3" />
+        {look === 'balance' && <Wallet aria-hidden className="size-3" />}
         {t(payee.direction === 'OUT' ? 'finance.balances.pay' : 'finance.balances.collect')}
       </button>
       {isOpen && <PaymentDialog payee={payee} onClose={() => setIsOpen(false)} />}

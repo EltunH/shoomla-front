@@ -10,6 +10,7 @@ import { financePermissions } from '../permissions';
 import { toFinanceTab, type FinanceTab } from '../tabs';
 import { CashOperationDrawer } from './CashOperationDrawer';
 import { CashView } from './CashView';
+import { ExpenseView } from './ExpenseView';
 import { FinanceTabs } from './FinanceTabs';
 
 /** Header primary per sub-tab (P:8562); Maya has only «İxrac» and Ziyan has no entry in the map. */
@@ -104,6 +105,8 @@ export function FinanceView() {
       {tab === 'cash' ? (
         // key: another farm (or «Bütün bağlar») starts with a fresh search and chip.
         <CashView key={farmId ?? 'all'} farmId={farmId} canCount={permissions.canWrite} />
+      ) : tab === 'opex' ? (
+        <ExpenseView key={farmId ?? 'all'} farmId={farmId} />
       ) : (
         <EmptyState title={t(`finance.tabs.${tab}.label`)} description={t('finance.notBuilt')} />
       )}

@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { apiPage, apiRequest, signalOption } from '@/shared/api';
 import {
   balanceListSchema,
@@ -7,15 +8,23 @@ import {
   cashbookRowSchema,
   cashOperationPreviewSchema,
   cashOperationSchema,
+  expenseDetailSchema,
+  expenseListSchema,
+  expenseSummarySchema,
+  financeCategorySchema,
   partyBalanceSchema,
   paymentPreviewSchema,
   paymentSchema,
+  salaryMonthSchema,
+  voidedRecordSchema,
 } from '../schemas';
 import type {
   BalanceFilters,
   CashbookFilters,
   CashOperationPreviewRequest,
   CashOperationRequest,
+  ExpenseFilters,
+  ExpenseGroup,
   PaymentPreviewRequest,
   PaymentRequest,
 } from '../types';
@@ -24,6 +33,10 @@ import type {
 type FarmScope = string | null;
 
 const farmQuery = (farmId: FarmScope): Record<string, string> => (farmId ? { farmId } : {});
+
+/** Məsrəf groups open with 10 rows each and grow by 25 («Daha N göstər», QS-064, P:9037-9040). */
+export const EXPENSE_FIRST = 10;
+export const EXPENSE_MORE = 25;
 
 /** The prototype shows the newest 25 movements and says how many older ones are left (P:9214, P:9225). */
 export const CASHBOOK_LIMIT = 25;
@@ -44,6 +57,15 @@ export const financeKeys = {
     [...financeKeys.farm(body.farmId), 'payment-preview', body] as const,
   cashOperationPreview: (body: CashOperationPreviewRequest) =>
     [...financeKeys.farm(body.farmId), 'cash-operation-preview', body] as const,
+  expenses: (farmId: FarmScope, group: ExpenseGroup, filters: ExpenseFilters, limit: number) =>
+    [...financeKeys.farm(farmId), 'expenses', group, filters, limit] as const,
+  expenseSummary: (farmId: FarmScope, year: string) =>
+    [...financeKeys.farm(farmId), 'expense-summary', year] as const,
+  categories: (farmId: FarmScope, kind: 'EXPENSE' | 'CAPEX' | 'INCOME') =>
+    [...financeKeys.farm(farmId), 'categories', kind] as const,
+  expenseDetail: (id: string) => [...financeKeys.all, 'expense-detail', id] as const,
+  salaries: (farmId: FarmScope, month: string) =>
+    [...financeKeys.farm(farmId), 'salaries', month] as const,
 };
 
 /** Only the set filters go out; `side` always. */
@@ -52,6 +74,27 @@ function balanceQuery(farmId: FarmScope, filters: BalanceFilters): Record<string
   if (filters.bucket) query.bucket = filters.bucket;
   if (filters.type) query.type = filters.type;
   if (filters.sort) query.sort = filters.sort;
+  if (filters.from) query.from = filters.from;
+  if (filters.to) query.to = filters.to;
+  if (filters.limit) query.limit = String(filters.limit);
+  return query;
+}
+
+function expenseQuery(
+  farmId: FarmScope,
+  group: ExpenseGroup,
+  filters: ExpenseFilters,
+  limit: number,
+): Record<string, string> {
+  const query: Record<string, string> = {
+    ...farmQuery(farmId),
+    kind: 'EXPENSE',
+    group,
+    limit: String(limit),
+  };
+  if (filters.q) query.q = filters.q;
+  if (filters.state) query.state = filters.state;
+  if (filters.categoryIds) query.categoryId = filters.categoryIds;
   if (filters.from) query.from = filters.from;
   if (filters.to) query.to = filters.to;
   return query;
@@ -119,6 +162,53 @@ export const financeApi = {
     apiRequest('/cash-operations', cashOperationSchema, { method: 'POST', body }),
   cancelCashOperation: (id: string, reason: string) =>
     apiRequest(`/cash-operations/${encodeURIComponent(id)}/cancel`, cashOperationSchema, {
+      method: 'POST',
+      body: { reason },
+    }),
+  /** Məsrəf rows with the purchase and field-work auto rows (S8:54; group, state, `q`: AN-93). */
+  expenses: (
+    farmId: FarmScope,
+    group: ExpenseGroup,
+    filters: ExpenseFilters,
+    limit: number,
+    signal?: AbortSignal,
+  ) =>
+    apiRequest('/finance/events', expenseListSchema, {
+      query: expenseQuery(farmId, group, filters, limit),
+      ...signalOption(signal),
+    }),
+  /** «Ümumi məsrəf» per calendar year, `year` = «all» for every year (AN-94, inferred path). */
+  expenseSummary: (farmId: FarmScope, year: string, signal?: AbortSignal) =>
+    apiRequest('/finance/summary', expenseSummarySchema, {
+      query: { ...farmQuery(farmId), kind: 'EXPENSE', year },
+      ...signalOption(signal),
+    }),
+  categories: (farmId: FarmScope, kind: 'EXPENSE' | 'CAPEX' | 'INCOME', signal?: AbortSignal) =>
+    apiRequest('/finance/categories', z.array(financeCategorySchema), {
+      query: { ...farmQuery(farmId), kind },
+      ...signalOption(signal),
+    }),
+  /** W4a `GET /v1/finance/salaries` (S8:215); the banner's counts are (inferred). */
+  salaries: (farmId: FarmScope, month: string, signal?: AbortSignal) =>
+    apiRequest('/finance/salaries', salaryMonthSchema, {
+      query: { ...farmQuery(farmId), month },
+      ...signalOption(signal),
+    }),
+  expenseDetail: (id: string, signal?: AbortSignal) =>
+    apiRequest(
+      `/finance/events/${encodeURIComponent(id)}`,
+      expenseDetailSchema,
+      signalOption(signal),
+    ),
+  /** FN-5: typed-in and salary events (auto rows are voided at their source). */
+  cancelEvent: (id: string, reason: string) =>
+    apiRequest(`/finance/events/${encodeURIComponent(id)}/cancel`, voidedRecordSchema, {
+      method: 'POST',
+      body: { reason },
+    }),
+  /** MS §4.1 purchase void, offered from the Məsrəf rows (Q45 a). */
+  voidPurchase: (id: string, reason: string) =>
+    apiRequest(`/purchases/${encodeURIComponent(id)}/void`, voidedRecordSchema, {
       method: 'POST',
       body: { reason },
     }),
