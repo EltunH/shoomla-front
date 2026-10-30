@@ -391,3 +391,16 @@ prototype (P:5098).
 | Beh error shows as the field error (12px, red input wash), no `alert-circle`    | shared `Field` error style, as the due-date error                       |
 | Beh error appears once the preview answers the typed beh                        | the checks are the backend's (AN-83); no frontend comparison of amounts |
 | «Ödəyən» lists only people the backend marks `canPayOut`; the user is not added | persons are employees (AN-91); the prototype also lists system users    |
+
+## Finance 17i (Sərmayə)
+
+Compared with the prototype at 1280px and 390px: cards, filter bar, table head and the F3 drawer sit at the same
+positions (measured). Rows in the table were not compared one by one: the prototype list was empty at login.
+
+| Difference                                                     | Why                                                                           |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Filter status list always holds «köhnə qeyd (ödəniş izlənmir)» | the prototype shows it when such a row exists; the option list is static here |
+| «Daha N göstər» past 100 rows                                  | the backend pages; the prototype lists every row                              |
+| «İlkin sərmayə» input is text with a decimal keyboard          | a number input drops «1,2» (the app decimal comma), as every money field      |
+| Clearing a recorded «İlkin sərmayə» asks in `ConfirmDialog`    | owner rule 2026-10-29                                                         |
+| «+ Yeni kateqoriya» is «tezliklə»                              | the category form belongs to the registry, as in the Məsrəf drawer            |

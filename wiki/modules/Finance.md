@@ -93,6 +93,20 @@ purchases, stocktake shortages and the [[Field Work]] wages already write financ
   amber + required reason sent as `lateReason`. Header «Yeni məsrəf» live. `ComingSoon` is `relative` (its sr-only
   hint widened finance pages to 432px on phones). Parity with screenshots 1280 / 390 equal. Review high: 10 findings,
   9 fixed. Verify 179 tests, i18n 1575; e2e finance 4. Next: 17i Sərmayə.
+- **17i done (repo f46c4ff)**: tab «Sərmayə» = `CapexView` (P:3122-3180). `CapexCards`: «İlkin sərmayə» (Sahib of one
+  farm edits inline, Enter / Escape; clearing a recorded figure goes through [[ConfirmDialog]]; «Bütün bağlar» only
+  reads the sum), «Qeyd olunan sərmayə» + «ilkin sərmayə ilə cəmi» from `GET /v1/finance/capex-summary`, «Niyə ayrılır?».
+  Rows: `GET /v1/finance/events?kind=CAPEX` = capex events `SR-`, CAPEX purchases («{ad} — anbar alışı», no «Ödə» in the
+  row, P:10772) and capitalised labour (`isCapex`, now out of Məsrəf). Table «Sərmayə qalemləri» has no totals in its
+  header, shows the whole amount and «qismən qalıq X» in the chip; only the eye opens the detail, no row click, like the
+  prototype. No «Daha» in the prototype: 100 rows first, the button appears only past that. `CapexDrawer` F3: info box,
+  category (CAPEX list), «Obyekt» (whole farm, all kvartals, one product, one kvartal: AN-120 `objectGroup` or one
+  `lines` entry), supplier (quick / full add), Ödənildi / Veriləcək, no «Köhnə qeyd» (P:5979), R-26 persons, overdraft
+  top-up. No closed-season gate: a Sərmayə does not enter the cost price. Same `POST /finance/events` with `kind CAPEX`;
+  machine 422. Moved out of the Məsrəf files: `RecordFilterBar`, `MoneyFormNotes` (`RetroDateNote`, `OverdraftBox`),
+  `useQuickSupplier`, `ExpenseRowActions`, `records.ts`. Fixed on the way: Məsrəf «Ödəyən» follows R-53 (`canPayOut`), the
+  kassa label never shows another farm's balance, [[Drawer]] header lost `gap-3` (prototype has none; it wrapped the
+  subtitle on a phone). Parity 1280 / 390 equal. Review high: 10 findings, 9 fixed, 1 kept (`scopeTotal` stays required like every other inferred list field; AN-120 records it). Verify 196 tests, i18n 1659 keys, build; e2e 34 before the last review fix, finance e2e 6 after it.
 - **17g done (repo 512c0ad)**: Məsrəf tab `ExpenseView` (P:1706-1832): «Ümumi məsrəf» card with the year select
   (AN-94 `GET /v1/finance/summary?kind=EXPENSE&year`), «Aylıq maaşlar» banner (W4a `/finance/salaries` counts; buttons
   «tezliklə» until 17m), «Veriləcəklər» strip (top 5 debts from `/balances?side=PAYABLE&limit=5`, `openCount`,
@@ -148,8 +162,7 @@ write except the lock; Baxış view; Aqronom and Operator do not see the module.
 | 17f | Kassa drawer (4 ops + «Açılış qalığı», Q52), KS void (Q53) |
 | 17g | Məsrəf read: totals, salary banner, Veriləcəklər, Ödəniləsilər + all rows, detail, void (done) |
 | 17h | Məsrəf drawer F2: whole farm or kvartal lines, payment states, persons, machine, overdraft top-up, late-season reason (done) |
-| 17h | Məsrəf drawer: target lines, machine, persons, köhnə qeyd, late-season reason, preview |
-| 17i | Sərmayə tab and drawer, «İlkin sərmayə» |
+| 17i | Sərmayə tab and drawer, «İlkin sərmayə» (done) |
 | 17j | Gəlir read: summary strip (Q50), Yerli / İxrac cards, product balance, other income, sales list |
 | 17k | Gəlir drawer: sale, İxrac, past due with reason, beh, other income |
 | 17l | Maya tab (plantings maya reads and season modals) |
@@ -171,7 +184,5 @@ the prototype for UI, the backend for data and rules; a real conflict goes to [[
 
 ## Next
 
-17h: Məsrəf drawer F2 (P:5834-5944, spec 3.2): target lines (parcel / sort / rows), machine, persons per payment state
-(R-26), «Köhnə qeyd», late-season reason (`lateReason`, R-07f), preview AN-96 (Σ lines, overdraft), «Sahibkar
-qoyuluşu yaz» → kassa drawer prefill; header primary «Yeni məsrəf» live; e2e Sahib writes a split expense. Then 17i
-Sərmayə.
+17j: Gəlir read (spec 2.1, FINANCE_SPEC 8): summary strip (Q50), Yerli / İxrac cards, product balance, other income,
+sales list. Then 17k Gəlir drawer, 17l Maya, 17m salary, 17n period lock.

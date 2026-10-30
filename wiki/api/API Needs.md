@@ -238,6 +238,7 @@ Source: repo `docs/API_NEEDS.md` rows AN-71..AN-77.
 | AN-117 | «Bütün bağlar» finance aggregates: kassa total, cross-farm balances with farm label, totals; netting rule №46 | D-27, C2 |
 | AN-118 | Payments: cashbook `paymentId`, `/payments/wages` body and answer, preview `open` / `targetsRemaining` / `overpay` / `overdraft` / `minDate`, no collect endpoint for an overpaid crew | 3.5, 3.6 (17e) |
 | AN-119 | Cash operations: cashbook `cashOperationId`, `counterparty` text, `/cash-operations/preview`, spent-cash void `details.farmId`, payer of the kassa's farm | 3.4, Q51-Q53 (17f) |
+| AN-120 | Sərmayə: `objectGroup` on events, `GET /v1/finance/capex-summary`, `PUT /v1/finance/initial-capital`, list `scopeTotal`, row `kind` and description; all (inferred), mocked | |
 
 17g mocks against existing rows: AN-93 Məsrəf list (`group`, `q`, `state`, comma `categoryId`, `state` / `remaining` /
 `partyOwed` / `source` / `sourceId`, `groupTotal`, `matchedTotal`), AN-94 year total, AN-95 record detail for every

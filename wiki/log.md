@@ -336,3 +336,9 @@ Back to [[index]].
   compared. Backlog: `controlSize` reaches the DOM in the complete modal's `<input {...control}>` (5a7e176).
   Next: 17i. Pages: [[Materials and Stock]], [[Module Status]], [[API Needs]], [[index]].
 
+## [2026-10-30] build | Finance 17i - Sərmayə
+- Session resumed from `index.md`. Sərmayə tab (cards, filters, capex events + purchases + capitalised labour), F3 drawer
+  with `kind CAPEX`, «İlkin sərmayə» (Sahib, one farm, clear confirmed). Shared Məsrəf bits extracted. Parity 1280 / 390
+  equal after two fixes (drawer gap, empty «Obyekt»); shared [[Drawer]] header lost `gap-3`.
+- Review high: 10 findings, 9 fixed, 1 kept (`scopeTotal` stays required like every other inferred list field; AN-120 records it). Verify 196 tests, i18n 1659 keys, build; e2e 34 before the last review fix, finance e2e 6 after it.
+- Repo f46c4ff on `feat/finance-17i`. Next: 17j. Pages: [[Finance]], [[Module Status]], [[API Needs]], [[index]].
