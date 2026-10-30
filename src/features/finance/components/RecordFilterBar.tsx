@@ -1,13 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
 import { Input, Select } from '@/shared/ui';
-import { EMPTY_FILTERS } from '../records';
+import { EMPTY_FILTERS, FILTER_CONTROL as FILTER } from '../records';
 import type { ExpenseFilters, ExpenseState } from '../types';
 
 /** Status filter in prototype order (P:9036, P:10792): veriləcək · qismən · ödənilib · ləğv · köhnə qeyd. */
 const STATES: ExpenseState[] = ['OWED', 'PARTIAL', 'PAID', 'VOID', 'RETRO'];
-/** The prototype filter controls (P:1776-1789) on the shared control base: 12.5px, 8px 10px, 9px radius. */
-const FILTER = 'min-h-0 w-auto rounded-control px-[10px] py-2 text-compact text-ink-2';
 
 type RecordFilterBarProps = {
   filters: ExpenseFilters;

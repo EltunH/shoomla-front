@@ -5,6 +5,9 @@ import {
   balancesTodaySchema,
   balanceSummarySchema,
   capexSummarySchema,
+  incomeSummarySchema,
+  productBalanceSchema,
+  saleListSchema,
   cashAccountsSchema,
   cashbookRowSchema,
   cashOperationPreviewSchema,
@@ -33,6 +36,8 @@ import type {
   FinanceKind,
   PaymentPreviewRequest,
   PaymentRequest,
+  SaleFilters,
+  SaleSort,
 } from '../types';
 
 /** Farm of the request; null = «Bütün bağlar»: no `farmId`, every farm of the user's scope (AN-117). */
@@ -44,8 +49,8 @@ const farmQuery = (farmId: FarmScope): Record<string, string> => (farmId ? { far
 export const EXPENSE_FIRST = 10;
 export const EXPENSE_MORE = 25;
 
-/** The prototype lists every Sərmayə row (P:3169); the backend pages, so a long list grows by «Daha N göstər». */
-export const CAPEX_FIRST = 100;
+/** The prototype lists every Sərmayə and sale row (P:3169, P:1496); the backend pages: «Daha N göstər» past this. */
+export const LONG_LIST_FIRST = 100;
 
 /** The prototype shows the newest 25 movements and says how many older ones are left (P:9214, P:9225). */
 export const CASHBOOK_LIMIT = 25;
@@ -77,6 +82,11 @@ export const financeKeys = {
   ) => [...financeKeys.farm(farmId), 'expenses', kind, group, filters, limit] as const,
   expenseSummary: (farmId: FarmScope, year: string) =>
     [...financeKeys.farm(farmId), 'expense-summary', year] as const,
+  incomeSummary: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'income-summary'] as const,
+  productBalance: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'product-balance'] as const,
+  sales: (farmId: FarmScope, filters: SaleFilters, sort: SaleSort, limit: number) =>
+    [...financeKeys.farm(farmId), 'sales', filters, sort, limit] as const,
+  otherIncome: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'other-income'] as const,
   capexSummary: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'capex-summary'] as const,
   categories: (farmId: FarmScope, kind: FinanceKind | 'INCOME') =>
     [...financeKeys.farm(farmId), 'categories', kind] as const,
@@ -84,6 +94,21 @@ export const financeKeys = {
   salaries: (farmId: FarmScope, month: string) =>
     [...financeKeys.farm(farmId), 'salaries', month] as const,
 };
+
+function saleQuery(filters: SaleFilters, sort: SaleSort): Record<string, string> {
+  const query: Record<string, string> = {};
+  if (filters.q) query.q = filters.q;
+  if (filters.channel) query.channel = filters.channel;
+  if (filters.payment) query.payment = filters.payment;
+  if (filters.status) query.status = filters.status;
+  if (filters.from) query.from = filters.from;
+  if (filters.to) query.to = filters.to;
+  if (sort) {
+    query.sort = sort.key;
+    query.order = sort.order;
+  }
+  return query;
+}
 
 /** Only the set filters go out; `side` always. */
 function balanceQuery(farmId: FarmScope, filters: BalanceFilters): Record<string, string> {
@@ -210,6 +235,37 @@ export const financeApi = {
   expenseSummary: (farmId: FarmScope, year: string, signal?: AbortSignal) =>
     apiRequest('/finance/summary', expenseSummarySchema, {
       query: { ...farmQuery(farmId), kind: 'EXPENSE', year },
+      ...signalOption(signal),
+    }),
+  /** «Satış xülasəsi» and the Yerli / İxrac cards (W4b, S8:208; AN-100). */
+  incomeSummary: (farmId: FarmScope, signal?: AbortSignal) =>
+    apiRequest('/finance/income-summary', incomeSummarySchema, {
+      query: farmQuery(farmId),
+      ...signalOption(signal),
+    }),
+  /** «Məhsul qalığı — bu sezon» (W4b, S8:208; AN-100). */
+  productBalance: (farmId: FarmScope, signal?: AbortSignal) =>
+    apiRequest('/finance/product-balance', productBalanceSchema, {
+      query: farmQuery(farmId),
+      ...signalOption(signal),
+    }),
+  /** Sales (`group=SALES`) or income without a product (`group=OTHER`, AN-97) of `kind INCOME` (S8:54, AN-93). */
+  sales: (
+    farmId: FarmScope,
+    group: 'SALES' | 'OTHER',
+    filters: SaleFilters,
+    sort: SaleSort,
+    limit: number,
+    signal?: AbortSignal,
+  ) =>
+    apiRequest('/finance/events', saleListSchema, {
+      query: {
+        ...farmQuery(farmId),
+        kind: 'INCOME',
+        group,
+        limit: String(limit),
+        ...saleQuery(filters, sort),
+      },
       ...signalOption(signal),
     }),
   /** Sərmayə cards and category filter (AN-94, AN-113, inferred path). */

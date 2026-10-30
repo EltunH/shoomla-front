@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { formatMoney } from '@/shared/lib/format';
 import { Button, Callout, Modal, Textarea, toast } from '@/shared/ui';
+import { spentKassa } from '../records';
 import { useVoidExpenseMutation } from '../api/useFinanceMutations';
 import type { ExpenseRow } from '../types';
 
@@ -26,14 +27,26 @@ function blockOf(error: unknown): Block | null {
  * already closed in part is blocked before the save, from the row's state (P:16077); the backend's 423 says the same
  * and a touched batch (R-13).
  */
-export function VoidExpenseDialog({ row, onClose }: { row: ExpenseRow; onClose: () => void }) {
+export function VoidExpenseDialog({
+  row,
+  covered = 0,
+  onClose,
+}: {
+  row: ExpenseRow;
+  /** A sale: what payments closed of it, the amber F-S3 line (P:16071). */
+  covered?: number;
+  onClose: () => void;
+}) {
   const { t } = useTranslation();
   const cancel = useVoidExpenseMutation();
   const [reason, setReason] = useState('');
   const [answered, setAnswered] = useState<Block | null>(null);
-  // A record payments already touched cannot go: the payment would stay with nothing to close (P:16077).
+  const [spent, setSpent] = useState<number | null>(null);
+  // A debt payments already touched cannot go: the payment would stay with nothing to close (P:16077). A sale can: its
+  // FIFO share becomes the customer's advance (F-S3), only a named payment answers 423.
   const block: Block | null =
-    answered ?? (row.state === 'PARTIAL' || row.state === 'SETTLED' ? 'PAID' : null);
+    answered ??
+    (row.kind !== 'INCOME' && (row.state === 'PARTIAL' || row.state === 'SETTLED') ? 'PAID' : null);
   const isComplete = reason.trim().length >= MIN_REASON;
   const isPurchase = row.source === 'PURCHASE';
 
@@ -50,6 +63,11 @@ export function VoidExpenseDialog({ row, onClose }: { row: ExpenseRow; onClose: 
           const found = blockOf(error);
           if (found) {
             setAnswered(found);
+            return;
+          }
+          const kassa = spentKassa(error);
+          if (kassa !== null) {
+            setSpent(kassa.balance);
             return;
           }
           toast.error(t(errorMessageKey(error)));
@@ -82,7 +100,7 @@ export function VoidExpenseDialog({ row, onClose }: { row: ExpenseRow; onClose: 
             variant="danger"
             size="lg"
             onClick={confirm}
-            disabled={!isComplete || block !== null || cancel.isPending}
+            disabled={!isComplete || block !== null || spent !== null || cancel.isPending}
             aria-busy={cancel.isPending}
           >
             {t('finance.voidPayment.confirm')}
@@ -96,11 +114,7 @@ export function VoidExpenseDialog({ row, onClose }: { row: ExpenseRow; onClose: 
             row.docNo ?? '—',
             isPurchase
               ? t('finance.voidExpense.purchase')
-              : t(
-                  row.kind === 'CAPEX'
-                    ? 'finance.voidExpense.capex'
-                    : 'finance.voidExpense.expense',
-                ),
+              : t(`finance.voidExpense.kind.${row.kind}`),
             isPurchase ? row.description : null,
             formatMoney(row.amount),
           ]
@@ -118,6 +132,23 @@ export function VoidExpenseDialog({ row, onClose }: { row: ExpenseRow; onClose: 
           placeholder={t('finance.voidPayment.reason')}
           className="rounded-control px-3 py-[10px] text-body"
         />
+        {covered > 0 && (
+          <Callout tone="warning" className="text-label">
+            {t('finance.voidExpense.coveredWarn', {
+              amount: formatMoney(covered),
+              party: row.partyName ?? t('finance.voidExpense.partyFallback'),
+            })}
+          </Callout>
+        )}
+        {spent !== null && (
+          <Callout tone="danger" className="text-label">
+            {t('finance.voidExpense.spent', {
+              farm: row.farmName,
+              balance: formatMoney(spent),
+              amount: formatMoney(row.amount),
+            })}
+          </Callout>
+        )}
         {block && (
           <Callout tone="danger" className="text-label">
             {t(

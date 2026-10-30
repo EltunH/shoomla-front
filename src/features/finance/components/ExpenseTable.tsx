@@ -161,12 +161,15 @@ function ExpenseLine({
 export function ExpenseRowActions({
   row,
   canPay,
+  hasPayColumn = true,
   onOpen,
   onVoid,
 }: {
   row: ExpenseRow;
   /** Sərmayə purchases have no «Ödə» in the row (P:10772). */
   canPay: boolean;
+  /** Gəlir rows have only the eye and the × (P:1506-1509). */
+  hasPayColumn?: boolean;
   onOpen: () => void;
   onVoid: () => void;
 }) {
@@ -186,22 +189,24 @@ export function ExpenseRowActions({
       onClick={(event) => event.stopPropagation()}
     >
       <div className="flex items-center justify-end gap-1.5">
-        <span className="flex w-[58px] flex-none justify-end">
-          {canPay && isOwed && row.partyId && row.partyType && row.partyOwed !== null && (
-            <PayButton
-              look="row"
-              payee={{
-                partyId: row.partyId,
-                partyName: row.partyName ?? '',
-                partyType: row.partyType,
-                farmId: row.farmId,
-                direction: 'OUT',
-                open: row.partyOwed,
-                target: row.id,
-              }}
-            />
-          )}
-        </span>
+        {hasPayColumn && (
+          <span className="flex w-[58px] flex-none justify-end">
+            {canPay && isOwed && row.partyId && row.partyType && row.partyOwed !== null && (
+              <PayButton
+                look="row"
+                payee={{
+                  partyId: row.partyId,
+                  partyName: row.partyName ?? '',
+                  partyType: row.partyType,
+                  farmId: row.farmId,
+                  direction: 'OUT',
+                  open: row.partyOwed,
+                  target: row.id,
+                }}
+              />
+            )}
+          </span>
+        )}
         <span className="flex w-[26px] flex-none justify-center">
           <button
             type="button"

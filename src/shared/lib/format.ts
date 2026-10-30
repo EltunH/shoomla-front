@@ -66,6 +66,11 @@ export function formatKg(gram: number, { unit = true }: { unit?: boolean } = {})
   return unit ? `${kg}${NBSP}kq` : kg;
 }
 
+/** Integer grams from the API as tons with up to two decimals, e.g. 3500000 -> "3,5 t" (prototype `qty`, P:10040). */
+export function formatTons(gram: number): string {
+  return `${toPrototypeStyle(upToTwoDecimalsFormat, gram / 1_000_000)}${NBSP}t`;
+}
+
 /** Unit cost ₼/kq × 10⁴ from the API (`costPerKgE4`), e.g. 1611 -> "0,1611 ₼/kq" (4 decimals, 3.08:79). */
 export function formatPerKg(valueE4: number): string {
   return `${toPrototypeStyle(fourDecimalFormat, valueE4 / RATE_E4)}${NBSP}₼/kq`;

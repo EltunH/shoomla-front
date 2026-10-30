@@ -1906,6 +1906,62 @@
         "machine": "The machine does not belong to this orchard."
       }
     },
+    "income": {
+      "summaryTitle": "Sales summary (confirmed)",
+      "sales": "Sales income",
+      "quantity": "Quantity",
+      "average": "Average price",
+      "cost": "Cost price",
+      "margin": "Net margin",
+      "perKg": "{{price}}/kg",
+      "costNote": "Cost (season costs ÷ harvest weight — your records) applied to the {{tons}} sold. Exact per-variety split: Expenses → Cost panel.",
+      "costNoteEmpty": "No harvest or cost records for a live cost yet — cost comes from season costs ÷ harvest weight (Expenses → Cost panel).",
+      "denominatorNone": "No denominator: {{sold}} sold but no completed harvest fact — the cost per kg cannot be calculated. Complete the harvest records in «Field work».",
+      "denominatorHigh": "Doubtful denominator: sales are {{ratio}}× the harvest — harvested {{harvested}}, sold {{sold}}. The cost per kg comes out artificially high; add the missing harvest facts.",
+      "writeOffs": "Losses — this year: {{amount}} · {{count}} records",
+      "writeOffsNote": " · for information — not in profit or cost · View details →",
+      "writeOffsTitle": "Go to the loss journal",
+      "channelsTitle": "Local / Export sales",
+      "channelsHint": "— live from the selected farm's sales",
+      "channelsEmpty": "No confirmed sales on the selected farm yet.",
+      "channel": {
+        "LOCAL": "Local",
+        "EXPORT": "Export"
+      },
+      "channelNote": "{{count}} sale records · {{amount}} · {{share}}% of sales",
+      "otherTitle": "Services / Other income",
+      "otherSum": "{{count}} records · {{amount}}",
+      "otherNote": "NOT in the sales table or the cost calculation — an income stream apart from product sales.",
+      "stockTitle": "Product balance — this season",
+      "stockNote": "Derived: completed harvest facts − sales (farm + variety, from the season start). Not a stock model — live from the records.",
+      "stockEmpty": "No harvest or sale records this season yet.",
+      "stockHarvested": "harvested {{value}}",
+      "stockSold": "sold {{value}}",
+      "stockLeft": "left {{value}}",
+      "stockOver": "sales exceed the harvest by {{value}} — check the harvest fact or the sale record",
+      "search": "search: product, customer, lot, amount…",
+      "searchLabel": "Search sales",
+      "channelAll": "Local + Export",
+      "channelLabel": "Sale type",
+      "paymentAll": "Payment — all",
+      "paymentLabel": "Payment",
+      "pay": {
+        "PAID": "paid",
+        "OWED": "on credit",
+        "RETRO": "old record"
+      },
+      "status": {
+        "CONFIRMED": "confirmed",
+        "VOID": "void"
+      },
+      "results": "{{shown}} / {{all}} records",
+      "colParty": "Customer / Document",
+      "colProduct": "Product",
+      "colQty": "Quantity",
+      "colPrice": "Price/kg",
+      "colChannel": "Sale type",
+      "colPay": "Payment"
+    },
     "capexForm": {
       "title": "New investment",
       "subtitle": "One-off investment (capex) — does not enter the cost price",
@@ -2001,15 +2057,25 @@
       "paymentsTitle": "PAYMENTS OF THIS RECORD",
       "kassaOf": "{{farm}} cash",
       "generalLine": "Share of payments made without a record picked — {{amount}} · receipts: Cash & Balances → Payment history",
-      "fifoNote": "Payments made without picking a record («Pay» from the strip / Balances) close the party's debts OLDEST FIRST — so a share can land on this record too. The «Pay» on this row closes exactly this record."
+      "fifoNote": "Payments made without picking a record («Pay» from the strip / Balances) close the party's debts OLDEST FIRST — so a share can land on this record too. The «Pay» on this row closes exactly this record.",
+      "stateCollect": "to collect (on credit)",
+      "stateCollected": "collected — closed by payments",
+      "statePartialIn": "partly collected",
+      "statePaidIn": "paid — cash sale, entered the kassa"
     },
     "voidExpense": {
-      "expense": "Expense",
       "purchase": "Stock purchase",
       "done": "{{docNo}} voided",
       "paidBlock": "This debt already has payments (full or partial) — the record cannot be voided directly: the payment would be left over, the party balance would turn falsely positive and the cash paid out would not come back. To fix a wrong payment, record the reverse in Cash & Balances, then void the record.",
       "batchBlock": "Stock from this purchase was taken to the field — the batch is touched and cannot be voided directly. Void the linked work records first (so the material returns to stock), then void the purchase.",
-      "capex": "Investment"
+      "kind": {
+        "EXPENSE": "Expense",
+        "CAPEX": "Investment",
+        "INCOME": "Income"
+      },
+      "coveredWarn": "Payments (advance / targeted / general) put {{amount}} on this record — voiding turns that amount into an advance for {{party}} (the money is not lost, it shows as an excess on the balance).",
+      "partyFallback": "the party",
+      "spent": "This income's cash is already spent: the {{farm}} cash box holds {{balance}}, the income is {{amount}} — voiding would take the cash box below zero. Bring money with an inter-farm transfer first, then void."
     }
   }
 }

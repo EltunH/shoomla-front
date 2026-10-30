@@ -9,20 +9,11 @@ import {
   useCancelCashOperationMutation,
   useCancelPaymentMutation,
 } from '../api/useFinanceMutations';
+import { spentKassa } from '../records';
 import type { CashbookRow } from '../types';
 
 /** The prototype's void reason minimum (`fcReason`, P:16069; backend `…/cancel` ≥ 3). */
 const MIN_REASON = 3;
-
-/** The live kassa the backend sent with a 409 OVERDRAFT (`details.balance`, and `farmId` for an operation). */
-function spentKassa(error: unknown): { balance: number; farmId: string | null } | null {
-  if (!isApiError(error) || error.code !== 'OVERDRAFT') return null;
-  const { details } = error;
-  if (typeof details !== 'object' || details === null || !('balance' in details)) return null;
-  if (typeof details.balance !== 'number') return null;
-  const farmId = 'farmId' in details && typeof details.farmId === 'string' ? details.farmId : null;
-  return { balance: details.balance, farmId };
-}
 
 /**
  * F7 «Maliyyə qeydini ləğv et?» for a cashbook row (FINANCE_SPEC 3.6, P:3906-3925, logic P:16069-16110): an `ÖD-`

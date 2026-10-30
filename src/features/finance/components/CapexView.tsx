@@ -5,7 +5,7 @@ import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import { Badge, ErrorState, ListSkeleton } from '@/shared/ui';
-import { CAPEX_FIRST, EXPENSE_MORE } from '../api/financeApi';
+import { LONG_LIST_FIRST, EXPENSE_MORE } from '../api/financeApi';
 import { useCapexSummaryQuery, useExpensesQuery } from '../api/useFinanceQueries';
 import { EMPTY_FILTERS, RECORD_TH, STATE_TONE } from '../records';
 import type { ExpenseFilters, ExpenseRow, ExpenseState } from '../types';
@@ -22,7 +22,7 @@ import { VoidExpenseDialog } from './VoidExpenseDialog';
 export function CapexView({ farmId }: { farmId: string | null }) {
   const { t } = useTranslation();
   const [filters, setFilters] = useState<ExpenseFilters>(EMPTY_FILTERS);
-  const [limit, setLimit] = useState(CAPEX_FIRST);
+  const [limit, setLimit] = useState(LONG_LIST_FIRST);
   const [open, setOpen] = useState<ExpenseRow | null>(null);
   const [voiding, setVoiding] = useState<ExpenseRow | null>(null);
   const summary = useCapexSummaryQuery(farmId);
@@ -45,7 +45,7 @@ export function CapexView({ farmId }: { farmId: string | null }) {
         filters={filters}
         onChange={(patch) => {
           setFilters((current) => ({ ...current, ...patch }));
-          setLimit(CAPEX_FIRST);
+          setLimit(LONG_LIST_FIRST);
         }}
         categories={summary.data?.categories ?? []}
         searchPlaceholder={t('finance.capex.search')}

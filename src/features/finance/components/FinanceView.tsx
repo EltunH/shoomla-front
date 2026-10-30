@@ -15,6 +15,7 @@ import { ExpenseDrawer } from './ExpenseDrawer';
 import { CashView } from './CashView';
 import { ExpenseView } from './ExpenseView';
 import { FinanceTabs } from './FinanceTabs';
+import { IncomeView } from './IncomeView';
 import type { TopUp } from './MoneyFormNotes';
 
 /** Header primary per sub-tab (P:8562); Maya has only «İxrac» and Ziyan has no entry in the map. */
@@ -124,6 +125,12 @@ export function FinanceView() {
         <CashView key={farmId ?? 'all'} farmId={farmId} canCount={permissions.canWrite} />
       ) : tab === 'opex' ? (
         <ExpenseView key={farmId ?? 'all'} farmId={farmId} />
+      ) : tab === 'income' ? (
+        <IncomeView
+          key={farmId ?? 'all'}
+          farmId={farmId}
+          onOpenWriteOffs={() => setParams({ tab: 'write-offs' }, { replace: true })}
+        />
       ) : tab === 'capex' ? (
         <CapexView key={farmId ?? 'all'} farmId={farmId} />
       ) : (

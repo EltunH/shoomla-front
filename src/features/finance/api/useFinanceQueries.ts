@@ -1,4 +1,5 @@
 import { keepPreviousData, skipToken, useQuery } from '@tanstack/react-query';
+import { EMPTY_SALE_FILTERS } from '../records';
 import type {
   BalanceFilters,
   CashbookFilters,
@@ -8,8 +9,10 @@ import type {
   ExpensePreviewRequest,
   FinanceKind,
   PaymentPreviewRequest,
+  SaleFilters,
+  SaleSort,
 } from '../types';
-import { financeApi, financeKeys } from './financeApi';
+import { LONG_LIST_FIRST, financeApi, financeKeys } from './financeApi';
 
 // `farmId` null = «Bütün bağlar» (AN-117).
 
@@ -118,6 +121,42 @@ export function useExpenseSummaryQuery(farmId: string | null, year: string) {
     queryKey: financeKeys.expenseSummary(farmId, year),
     queryFn: ({ signal }) => financeApi.expenseSummary(farmId, year, signal),
     placeholderData: keepPreviousData,
+  });
+}
+
+export function useIncomeSummaryQuery(farmId: string | null) {
+  return useQuery({
+    queryKey: financeKeys.incomeSummary(farmId),
+    queryFn: ({ signal }) => financeApi.incomeSummary(farmId, signal),
+  });
+}
+
+export function useProductBalanceQuery(farmId: string | null) {
+  return useQuery({
+    queryKey: financeKeys.productBalance(farmId),
+    queryFn: ({ signal }) => financeApi.productBalance(farmId, signal),
+  });
+}
+
+export function useSalesQuery(
+  farmId: string | null,
+  filters: SaleFilters,
+  sort: SaleSort,
+  limit: number,
+) {
+  return useQuery({
+    queryKey: financeKeys.sales(farmId, filters, sort, limit),
+    queryFn: ({ signal }) => financeApi.sales(farmId, 'SALES', filters, sort, limit, signal),
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** «Xidmət / Digər gəlir» (AN-97): no filters in the prototype. */
+export function useOtherIncomeQuery(farmId: string | null) {
+  return useQuery({
+    queryKey: financeKeys.otherIncome(farmId),
+    queryFn: ({ signal }) =>
+      financeApi.sales(farmId, 'OTHER', EMPTY_SALE_FILTERS, null, LONG_LIST_FIRST, signal),
   });
 }
 

@@ -23,6 +23,10 @@ import type {
   expenseStateSchema,
   expenseSummarySchema,
   capexSummarySchema,
+  incomeSummarySchema,
+  productBalanceSchema,
+  saleListSchema,
+  saleRowSchema,
   financeCategorySchema,
   salaryMonthSchema,
 } from './schemas';
@@ -167,6 +171,23 @@ export type ExpenseRow = z.infer<typeof expenseRowSchema>;
 export type ExpenseList = z.infer<typeof expenseListSchema>;
 export type ExpenseSummary = z.infer<typeof expenseSummarySchema>;
 export type CapexSummary = z.infer<typeof capexSummarySchema>;
+export type IncomeSummary = z.infer<typeof incomeSummarySchema>;
+export type ProductBalanceRow = z.infer<typeof productBalanceSchema>[number];
+export type SaleRow = z.infer<typeof saleRowSchema>;
+export type SaleList = z.infer<typeof saleListSchema>;
+/** Table columns the backend sorts by (P:8937). */
+export type SaleSortKey =
+  'party' | 'date' | 'product' | 'qty' | 'price' | 'channel' | 'pay' | 'amount';
+export type SaleSort = { key: SaleSortKey; order: 'asc' | 'desc' } | null;
+/** Sales list filters (P:1475-1490); all but the dates are AN-93 on the backend's list. */
+export type SaleFilters = {
+  q: string;
+  channel: 'LOCAL' | 'EXPORT' | null;
+  payment: ExpensePayment | null;
+  status: 'CONFIRMED' | 'VOID' | null;
+  from: string;
+  to: string;
+};
 export type FinanceCategory = z.infer<typeof financeCategorySchema>;
 export type SalaryMonth = z.infer<typeof salaryMonthSchema>;
 

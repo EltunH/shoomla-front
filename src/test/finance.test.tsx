@@ -1029,7 +1029,7 @@ test('Məsrəf void: reason required, the record stays struck; a paid-on debt is
     await screen.findByRole('dialog', { name: t('finance.voidPayment.title') }),
   );
   expect(
-    dialog.getByText(`MS-001 · ${t('finance.voidExpense.expense')} · ${money(45_000)}`),
+    dialog.getByText(`MS-001 · ${t('finance.voidExpense.kind.EXPENSE')} · ${money(45_000)}`),
   ).toBeVisible();
   const confirm = dialog.getByRole('button', { name: t('finance.voidPayment.confirm') });
   const reason = dialog.getByRole('textbox', { name: t('finance.voidPayment.reasonLabel') });
@@ -1647,3 +1647,153 @@ test('«İlkin sərmayə»: clearing a recorded figure asks first; Escape leaves
   await screen.findByText(t('finance.capex.initialEmpty'));
   expect(db.initialCapital.get('f1')).toBe(0);
 });
+
+// Gəlir read (FINANCE_SPEC 2.1, 17j).
+async function openIncome(email = 'sahib@shoomla.az') {
+  signInAs(email);
+  const view = renderApp(MODULE_PATHS.finance);
+  await screen.findByText(t('finance.income.summaryTitle'));
+  return view;
+}
+const incomeSummary = {
+  salesTotal: 111_100,
+  quantityGram: 2_500_000,
+  averagePrice: 77,
+  cost: 22_200,
+  margin: 33_300,
+  channels: [{ key: 'EXPORT', amount: 44_400, count: 7, averagePrice: 90, sharePercent: 38 }],
+  denominator: { harvestedGram: 1_000_000, soldGram: 2_300_000, ratio: 2.3 },
+  writeOffs: { amount: 5_500, count: 2 },
+};
+
+test('Gəlir shows only what the backend sends; the Ziyan line opens the journal tab', async () => {
+  // Deliberately not consistent: sales − cost ≠ margin, so a frontend sum would show.
+  server.use(http.get(`${env.apiBaseUrl}/v1/finance/income-summary`, () => ok(incomeSummary)));
+  const { user, router } = await openIncome();
+  expect(await screen.findByText(money(111_100))).toBeVisible();
+  expect(screen.getByText(money(22_200))).toBeVisible();
+  expect(screen.getByText(money(33_300))).toBeVisible();
+  expect(screen.getByText('2,5 t')).toBeVisible();
+  expect(
+    screen.getByText(t('finance.income.channel.EXPORT'), { selector: 'span.text-body' }),
+  ).toBeVisible();
+  expect(screen.getByText(/satışın 38%-i/)).toBeVisible();
+  expect(screen.getByText(/Məxrəc şübhəlidir: satış yığımı 2,3×/)).toBeVisible();
+  await user.click(screen.getByRole('button', { name: /Ziyan — bu il/ }));
+  expect(router.state.location.search).toBe('?tab=write-offs');
+});
+
+test('Gəlir lists sales, other income apart, and the product balance with its amber line', async () => {
+  await openIncome();
+  const table = await screen.findByRole('table');
+  await within(table).findByText('Armud');
+  // Income without a product stays out of the table and has its own card.
+  expect(within(table).queryByText(/GS-006/)).toBeNull();
+  expect(screen.getByText(t('finance.income.otherTitle'))).toBeVisible();
+  expect(screen.getByText('Traktor xidməti')).toBeVisible();
+  // Void sales stay listed.
+  expect(within(table).getAllByText(/GS-005/).length).toBeGreaterThan(0);
+  expect(await screen.findByText(/Quba Bağı · Golden/)).toBeVisible();
+}, 20_000);
+
+test('Gəlir filters and sort go to the backend', async () => {
+  useFarmScopeStore.setState({ selection: ALL_FARMS });
+  const { user } = await openIncome();
+  const table = await screen.findByRole('table');
+  await within(table).findByText('Alma — Mədrəsə');
+  await user.selectOptions(
+    screen.getByRole('combobox', { name: t('finance.income.channelLabel') }),
+    'EXPORT',
+  );
+  await waitFor(() => expect(within(table).queryByText('Armud')).toBeNull());
+  expect(within(table).getByText('Alma — Mədrəsə')).toBeVisible();
+  expect(screen.getByText(/^1 \/ \d+ qeyd$/)).toBeVisible();
+  await user.click(screen.getByRole('button', { name: t('finance.expenses.clear') }));
+  await within(table).findByText('Armud');
+
+  const rows = () => within(table).getAllByRole('row').slice(1);
+  await user.click(within(table).getByRole('button', { name: t('finance.expenses.colAmount') }));
+  await waitFor(() => expect(rows()[0]).toHaveTextContent('Armud'));
+  await user.click(within(table).getByRole('button', { name: /Məbləğ/ }));
+  await waitFor(() => expect(rows()[0]).toHaveTextContent('Alma — Mədrəsə'));
+}, 20_000);
+
+test('a sale opens its detail and voids through the shared modal; roles without write see no ×', async () => {
+  const { user } = await openIncome();
+  const table = await screen.findByRole('table');
+  await within(table).findByText('Armud');
+  await user.click(within(table).getByRole('button', { name: /^GS-001 — ətraflı bax/ }));
+  const detail = await screen.findByRole('dialog', { name: /GS-001/ });
+  expect(detail).toHaveTextContent('Alma — Golden');
+  await user.keyboard('{Escape}');
+  await user.click(within(table).getByRole('button', { name: /^GS-004 — ləğv et/ }));
+  const dialog = within(await screen.findByRole('dialog'));
+  expect(dialog.getByText(/GS-004 · Gəlir/)).toBeVisible();
+  await user.type(
+    dialog.getByRole('textbox', { name: t('finance.voidPayment.reasonLabel') }),
+    'səhv qeyd',
+  );
+  await user.click(dialog.getByRole('button', { name: t('finance.voidPayment.confirm') }));
+  await waitFor(() =>
+    expect(db.financeEvents.find((item) => item.docNo === 'GS-004')?.status).toBe('VOID'),
+  );
+  cleanup();
+
+  await openIncome('baxis@shoomla.az');
+  const readOnly = await screen.findByRole('table');
+  await within(readOnly).findAllByText('Alma — Golden');
+  expect(within(readOnly).queryByRole('button', { name: /ləğv et/ })).toBeNull();
+}, 20_000);
+
+test('sale void: a FIFO share warns and voids, spent cash shows the kassa', async () => {
+  // A general payment closes the party's older items first, then 500 ₼ of GS-002 (1 500 ₼ nisyə).
+  signInAs('sahib@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  const opening = db.partyOpenings.find((item) => item.partyId === 'pty-c-02')?.amount ?? 0;
+  await financeApi.createPayment({
+    farmId: 'f1',
+    partyId: 'pty-c-02',
+    direction: 'IN',
+    amount: opening + 50_000,
+    businessDate: '2026-10-20',
+    targets: [],
+    executedById: 'emp-f1-1',
+    clientUuid: crypto.randomUUID(),
+  });
+  const { user } = await openIncome();
+  const table = await screen.findByRole('table');
+  await within(table).findByText('Armud');
+  await user.click(within(table).getByRole('button', { name: /^GS-002 — ləğv et/ }));
+  const dialog = within(await screen.findByRole('dialog'));
+  expect(dialog.getByText(/500\s₼ pay düşüb/)).toBeVisible();
+  await user.type(
+    dialog.getByRole('textbox', { name: t('finance.voidPayment.reasonLabel') }),
+    'səhv satış',
+  );
+  await user.click(dialog.getByRole('button', { name: t('finance.voidPayment.confirm') }));
+  await waitFor(() =>
+    expect(db.financeEvents.find((item) => item.docNo === 'GS-002')?.status).toBe('VOID'),
+  );
+  cleanup();
+
+  server.use(
+    http.post(`${env.apiBaseUrl}/v1/finance/events/:id/cancel`, () =>
+      HttpResponse.json(
+        { error: { code: 'OVERDRAFT', message: 'spent', details: { balance: 10_000 } } },
+        { status: 409 },
+      ),
+    ),
+  );
+  const again = await openIncome();
+  const next = await screen.findByRole('table');
+  await within(next).findByText('Armud');
+  await again.user.click(within(next).getByRole('button', { name: /^GS-001 — ləğv et/ }));
+  const second = within(await screen.findByRole('dialog'));
+  await again.user.type(
+    second.getByRole('textbox', { name: t('finance.voidPayment.reasonLabel') }),
+    'səhv satış',
+  );
+  await again.user.click(second.getByRole('button', { name: t('finance.voidPayment.confirm') }));
+  expect(await second.findByText(/Bu gəlirin pulu artıq xərclənib/)).toBeVisible();
+  expect(second.getByRole('button', { name: t('finance.voidPayment.confirm') })).toBeDisabled();
+}, 20_000);

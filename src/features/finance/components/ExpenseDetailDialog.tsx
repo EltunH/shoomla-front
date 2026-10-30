@@ -199,23 +199,28 @@ type T = TFunction;
 
 /** Status line (P:15841-15842): how it was paid, or what payments left of it. */
 function stateText(data: ExpenseDetail, t: T) {
+  const isIncome = data.kind === 'INCOME';
   switch (data.state) {
     case 'VOID':
       return t('finance.expenseDetail.stateVoid');
     case 'RETRO':
       return t('finance.expenseDetail.stateRetro');
     case 'SETTLED':
-      return t('finance.expenseDetail.stateSettled');
+      return t(
+        isIncome ? 'finance.expenseDetail.stateCollected' : 'finance.expenseDetail.stateSettled',
+      );
     case 'PARTIAL':
-      return t('finance.expenseDetail.statePartial');
+      return t(
+        isIncome ? 'finance.expenseDetail.statePartialIn' : 'finance.expenseDetail.statePartial',
+      );
     case 'OWED':
-      return t('finance.expenseDetail.stateOwed');
+      return t(isIncome ? 'finance.expenseDetail.stateCollect' : 'finance.expenseDetail.stateOwed');
     case 'PAID':
       return data.paidVia
         ? t('finance.expenseDetail.statePaidVia', {
             via: t(`finance.expenseDetail.via.${data.paidVia}`),
           })
-        : t('finance.expenseDetail.statePaid');
+        : t(isIncome ? 'finance.expenseDetail.statePaidIn' : 'finance.expenseDetail.statePaid');
   }
 }
 

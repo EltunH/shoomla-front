@@ -813,11 +813,11 @@ function cashOpViolation(request: Request, data: CashOpData) {
 type ExpenseState = 'PAID' | 'OWED' | 'PARTIAL' | 'SETTLED' | 'RETRO' | 'VOID';
 type ExpenseMockRow = {
   id: string;
-  kind: 'EXPENSE' | 'CAPEX';
+  kind: 'EXPENSE' | 'CAPEX' | 'INCOME';
   farmId: string;
   farmName: string;
   docNo: string | null;
-  source: 'MANUAL' | 'PURCHASE' | 'FIELD_WORK' | 'SALARY';
+  source: 'MANUAL' | 'PURCHASE' | 'FIELD_WORK' | 'SALARY' | 'SALE';
   /** The purchase or work entry behind an auto row. */
   sourceId: string | null;
   businessDate: string;
@@ -879,7 +879,11 @@ function expenseRows(farmIds: string[]): ExpenseMockRow[] {
   const open = new Map<string, { remaining: number; owed: number }>();
   for (const balance of balanceRows(farmIds)) {
     for (const item of balance.items) {
-      open.set(item.id, { remaining: -item.remaining, owed: Math.max(0, -balance.amount) });
+      // A sale's open item is positive (they owe us), a debt's negative: the amount left is the same either way.
+      open.set(item.id, {
+        remaining: Math.abs(item.remaining),
+        owed: Math.max(0, -balance.amount),
+      });
     }
   }
   // OWED → still fully open, partly closed, or closed by payments (an item missing from a zero balance is closed).
@@ -893,10 +897,10 @@ function expenseRows(farmIds: string[]): ExpenseMockRow[] {
   const settled = (state: ExpenseState) => ({ state, remaining: 0, partyOwed: null });
 
   const events = db.financeEvents
-    .filter((item) => item.kind !== 'INCOME' && farmIds.includes(item.farmId))
+    .filter((item) => farmIds.includes(item.farmId))
     .map((item): ExpenseMockRow => {
       const machine = MACHINES.find((entry) => entry.id === item.machineId)?.name;
-      const kind = item.kind === 'CAPEX' ? 'CAPEX' : 'EXPENSE';
+      const { kind } = item;
       const party = partyName(item.partyId);
       return {
         id: item.id,
@@ -904,7 +908,7 @@ function expenseRows(farmIds: string[]): ExpenseMockRow[] {
         farmId: item.farmId,
         farmName: farmName(item.farmId),
         docNo: item.docNo,
-        source: item.docNo.startsWith('MW-') ? 'SALARY' : 'MANUAL',
+        source: kind === 'INCOME' ? 'SALE' : item.docNo.startsWith('MW-') ? 'SALARY' : 'MANUAL',
         sourceId: null,
         businessDate: item.businessDate,
         categoryId: item.categoryId,
@@ -913,7 +917,7 @@ function expenseRows(farmIds: string[]): ExpenseMockRow[] {
         partyName: party,
         partyType: partyTypeOf(item.partyId),
         description:
-          kind === 'CAPEX'
+          kind !== 'EXPENSE'
             ? // The party, note, object, number and void reason (`sermayeL`, P:8128).
               [
                 party,
@@ -1046,7 +1050,10 @@ function expenseRows(farmIds: string[]): ExpenseMockRow[] {
 
 /** A row the payment modal can pay now: still owed, and its payee still owes on balance (P:9011). */
 const isPayable = (row: ExpenseMockRow) =>
-  (row.state === 'OWED' || row.state === 'PARTIAL') && row.remaining > 0 && row.partyOwed !== null;
+  row.kind !== 'INCOME' &&
+  (row.state === 'OWED' || row.state === 'PARTIAL') &&
+  row.remaining > 0 &&
+  row.partyOwed !== null;
 const newestFirst = (a: ExpenseMockRow, b: ExpenseMockRow) =>
   b.businessDate.localeCompare(a.businessDate) || b.createdAt.localeCompare(a.createdAt);
 
@@ -1079,6 +1086,116 @@ function paymentCovered(id: string, farmId: string) {
   const row = expenseRows([farmId]).find((item) => item.id === id);
   if (!row || (row.state !== 'PARTIAL' && row.state !== 'SETTLED')) return 0;
   return row.amount - row.remaining;
+}
+
+/** Sale fields of a `kind INCOME` row (PSl:25, AN-93, AN-98): names (inferred). */
+const saleRow = (row: ExpenseMockRow) => {
+  const event = db.financeEvents.find((item) => item.id === row.id);
+  const gram = event?.quantityGram ?? null;
+  return {
+    ...row,
+    product: event?.product ?? null,
+    covered: row.state === 'PARTIAL' || row.state === 'SETTLED' ? row.amount - row.remaining : 0,
+    quantityGram: gram,
+    unitPrice: gram ? Math.round((row.amount * 1000) / gram) : null,
+    isExport: event?.isExport ?? false,
+    payment: event?.payment ?? 'PAID',
+    note: event?.note ?? null,
+  };
+};
+type SaleMockRow = ReturnType<typeof saleRow>;
+
+const SALE_SORT: Record<string, (row: SaleMockRow) => string | number> = {
+  party: (row) => row.partyName ?? '',
+  date: (row) => row.businessDate,
+  product: (row) => row.product ?? '',
+  qty: (row) => row.quantityGram ?? 0,
+  price: (row) => row.unitPrice ?? 0,
+  channel: (row) => Number(row.isExport),
+  pay: (row) => row.payment,
+  amount: (row) => row.amount,
+};
+
+/** Sales filters (AN-93): text over product, note, party, number and amount; channel, payment, status, days. */
+function saleMatch(query: URLSearchParams) {
+  const q = query.get('q')?.trim().toLocaleLowerCase('az') ?? '';
+  const channel = query.get('channel');
+  const payment = query.get('payment');
+  const status = query.get('status');
+  const from = query.get('from');
+  const to = query.get('to');
+  return (row: SaleMockRow) => {
+    if (channel && row.isExport !== (channel === 'EXPORT')) return false;
+    if (payment && row.payment !== payment) return false;
+    if (status && (row.state === 'VOID') !== (status === 'VOID')) return false;
+    if (from && row.businessDate < from) return false;
+    if (to && row.businessDate > to) return false;
+    if (!q) return true;
+    return [row.product, row.note, row.partyName, row.docNo, decimal(row.amount, 100)]
+      .join(' ')
+      .toLocaleLowerCase('az')
+      .includes(q);
+  };
+}
+
+const incomeRows = (farmIds: string[]) =>
+  expenseRows(farmIds)
+    .filter((row) => row.kind === 'INCOME')
+    .map(saleRow);
+/** Sales (with a product) of the farms. */
+const salesOf = (farmIds: string[]) => incomeRows(farmIds).filter((row) => row.product !== null);
+
+/** Harvest facts minus sales per farm and variety, like `stockRows` (P:14218); void sales stay out. */
+function productBalance(farmIds: string[]) {
+  const rows = new Map<
+    string,
+    { farmId: string; varietyId: string; harvested: number; sold: number }
+  >();
+  const line = (farmId: string, varietyId: string) => {
+    const key = `${farmId}|${varietyId}`;
+    const found = rows.get(key) ?? { farmId, varietyId, harvested: 0, sold: 0 };
+    rows.set(key, found);
+    return found;
+  };
+  for (const entry of db.workEntries) {
+    if (!farmIds.includes(entry.farmId) || entry.status !== 'COMPLETED') continue;
+    for (const fact of entry.harvest) {
+      line(entry.farmId, fact.varietyId).harvested += fact.quantityGram;
+    }
+  }
+  for (const item of db.financeEvents) {
+    if (item.kind !== 'INCOME' || item.status === 'VOID' || !item.product) continue;
+    if (!farmIds.includes(item.farmId)) continue;
+    const variety = VARIETIES.find(
+      (entry) => entry.farmId === item.farmId && item.product?.endsWith(entry.name),
+    );
+    if (variety) line(item.farmId, variety.id).sold += item.quantityGram ?? 0;
+  }
+  return [...rows.values()]
+    .map((row) => ({
+      farmId: row.farmId,
+      farmName: farmName(row.farmId),
+      varietyName: VARIETIES.find((entry) => entry.id === row.varietyId)?.name ?? '',
+      harvestedGram: row.harvested,
+      soldGram: row.sold,
+      remainingGram: row.harvested - row.sold,
+    }))
+    .toSorted((a, b) =>
+      `${a.farmName}${a.varietyName}`.localeCompare(`${b.farmName}${b.varietyName}`),
+    );
+}
+
+/** The sale's share of a channel (P:10832): amount share in whole percents, weighted price, record count. */
+function channelCard(key: 'LOCAL' | 'EXPORT', rows: SaleMockRow[], total: number) {
+  const amount = rows.reduce((sum, row) => sum + row.amount, 0);
+  const gram = rows.reduce((sum, row) => sum + (row.quantityGram ?? 0), 0);
+  return {
+    key,
+    amount,
+    count: rows.length,
+    averagePrice: gram > 0 ? Math.round((amount * 1000) / gram) : null,
+    sharePercent: total > 0 ? Math.round((amount / total) * 100) : 0,
+  };
 }
 /**
  * A debt with payments on it is not voided directly (P:16077): the payment would stay with no record. The backend's
@@ -1113,12 +1230,13 @@ export const financeHandlers = [
     const machine = MACHINES.find((item) => item.id === event?.machineId)?.name ?? null;
     return ok({
       id: row.id,
+      kind: row.kind,
       docNo: row.docNo,
       source: row.source,
       title:
         row.source === 'PURCHASE'
           ? (materialOf(purchase?.materialId ?? '')?.name ?? '')
-          : row.categoryName,
+          : (event?.product ?? row.categoryName),
       partyName: row.partyName,
       businessDate: row.businessDate,
       amount: row.amount,
@@ -1227,6 +1345,7 @@ export const financeHandlers = [
       note: data.note?.trim() || null,
       lateReason: data.lateReason?.trim() || null,
       objectGroup: data.objectGroup ?? null,
+      isExport: false,
       product: null,
       quantityGram: null,
       dueDate: null,
@@ -1253,8 +1372,22 @@ export const financeHandlers = [
     const body = cancelBody.safeParse(await request.json());
     if (!body.success || body.data.reason.trim().length < 3) return fieldError('reason');
     if (event.status === 'VOID') return apiError(409, 'STALE_UPDATE', 'Already void');
+    // Taking back cash income must not push the kassa below zero (C14, P:16078).
+    if (event.kind === 'INCOME' && event.payment === 'PAID') {
+      const balance = kassaOf(event.farmId);
+      if (event.amount > balance) {
+        return apiError(409, 'OVERDRAFT', 'Void is over the farm cash balance', {
+          rule: 'R-01',
+          details: { balance },
+        });
+      }
+    }
     const covered = paymentCovered(event.id, event.farmId);
-    if (covered > 0) return paymentBlock(covered);
+    // A sale's FIFO share turns into the customer's advance (F-S3, P:16070); only a named payment holds it (S8:199).
+    const isHeld =
+      event.kind !== 'INCOME' ||
+      db.payments.some((item) => item.status !== 'VOID' && item.targets.includes(event.id));
+    if (covered > 0 && isHeld) return paymentBlock(covered);
     if (isLocked(event.farmId, event.businessDate)) return locked();
     db.financeEvents = db.financeEvents.map((item) =>
       item.id === event.id
@@ -1309,6 +1442,32 @@ export const financeHandlers = [
     const group = query.get('group') ?? 'ALL';
     const limit = Number(query.get('limit') ?? '25');
     const kind = query.get('kind') ?? 'EXPENSE';
+    if (kind === 'INCOME') {
+      const farmIds = scoped.map((farm) => farm.id);
+      // Other income lists live records only (`finAct`, P:10030); void sales stay struck in the table.
+      const all =
+        group === 'OTHER'
+          ? incomeRows(farmIds).filter((row) => row.product === null && row.state !== 'VOID')
+          : salesOf(farmIds);
+      const found = all.filter(saleMatch(query));
+      const sort = SALE_SORT[query.get('sort') ?? ''];
+      const sign = query.get('order') === 'asc' ? 1 : -1;
+      const sorted = sort
+        ? found.toSorted((a, b) => {
+            const [left, right] = [sort(a), sort(b)];
+            return (left < right ? -1 : left > right ? 1 : 0) * sign;
+          })
+        : found.toSorted(newestFirst);
+      return ok({
+        items: sorted.slice(0, limit),
+        total: sorted.length,
+        matchedTotal: sorted.length,
+        scopeTotal: all.length,
+        groupTotal: all
+          .filter((row) => row.state !== 'VOID')
+          .reduce((sum, row) => sum + row.amount, 0),
+      });
+    }
     const rows = expenseRows(scoped.map((farm) => farm.id)).filter((row) => row.kind === kind);
     const matched = rows.filter(expenseMatch(query));
     const shown =
@@ -1327,6 +1486,52 @@ export const financeHandlers = [
           ? shown.reduce((sum, row) => sum + row.remaining, 0)
           : rows.filter((row) => row.state !== 'VOID').reduce((sum, row) => sum + row.amount, 0),
     });
+  }),
+  // W4b `GET /v1/finance/income-summary` (S8:208) as «Satış xülasəsi» reads it; totals, cards and the warning AN-100.
+  http.get(`${v1}/finance/income-summary`, ({ request }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const scoped = farmsOf(request);
+    if (!scoped) return outOfScope();
+    const farmIds = scoped.map((farm) => farm.id);
+    const sales = salesOf(farmIds).filter((row) => row.state !== 'VOID');
+    const salesTotal = sales.reduce((sum, row) => sum + row.amount, 0);
+    const quantityGram = sales.reduce((sum, row) => sum + (row.quantityGram ?? 0), 0);
+    const balance = productBalance(farmIds);
+    const harvestedGram = balance.reduce((sum, row) => sum + row.harvestedGram, 0);
+    const soldGram = balance.reduce((sum, row) => sum + row.soldGram, 0);
+    const costs = expenseRows(farmIds)
+      .filter((row) => row.kind === 'EXPENSE' && row.state !== 'VOID')
+      .reduce((sum, row) => sum + row.amount, 0);
+    const cost = harvestedGram > 0 ? Math.round((costs * quantityGram) / harvestedGram) : null;
+    const ratio = harvestedGram > 0 ? soldGram / harvestedGram : 0;
+    const local = sales.filter((row) => !row.isExport);
+    const exported = sales.filter((row) => row.isExport);
+    return ok({
+      salesTotal,
+      quantityGram,
+      averagePrice: quantityGram > 0 ? Math.round((salesTotal * 1000) / quantityGram) : null,
+      cost,
+      margin: cost === null ? null : salesTotal - cost,
+      channels: [
+        ...(local.length ? [channelCard('LOCAL', local, salesTotal)] : []),
+        ...(exported.length ? [channelCard('EXPORT', exported, salesTotal)] : []),
+      ].toSorted((a, b) => b.amount - a.amount),
+      denominator:
+        (harvestedGram === 0 && soldGram > 0) || ratio >= 2
+          ? { harvestedGram, soldGram, ratio: Math.round(ratio * 10) / 10 }
+          : null,
+      // The Ziyan journal comes with 17p (AN-110).
+      writeOffs: null,
+    });
+  }),
+  // W4b `GET /v1/finance/product-balance` (S8:208); field names AN-100.
+  http.get(`${v1}/finance/product-balance`, ({ request }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const scoped = farmsOf(request);
+    if (!scoped) return outOfScope();
+    return ok(productBalance(scoped.map((farm) => farm.id)));
   }),
   // AN-94, AN-113 (inferred path): the Sərmayə cards and the category filter of its rows (P:10792).
   http.get(`${v1}/finance/capex-summary`, ({ request }) => {

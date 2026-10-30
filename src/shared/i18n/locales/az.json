@@ -1906,6 +1906,62 @@
         "machine": "Texnika bu bağa aid deyil."
       }
     },
+    "income": {
+      "summaryTitle": "Satış xülasəsi (təsdiqlənmiş)",
+      "sales": "Satış gəliri",
+      "quantity": "Miqdar",
+      "average": "Orta qiymət",
+      "cost": "Maya dəyəri",
+      "margin": "Xalis marja",
+      "perKg": "{{price}}/kq",
+      "costNote": "Maya (sezon xərcləri ÷ yığım çəkisi — sizin qeydlər) satılan {{tons}}-a tətbiq olunub. Sort-səviyyəli dəqiq bölgü: Məsrəf → Maya paneli.",
+      "costNoteEmpty": "Canlı maya üçün hələ yığım/xərc qeydi yoxdur — maya sezon xərcləri ÷ yığım çəkisindən çıxır (Məsrəf → Maya paneli).",
+      "denominatorNone": "Məxrəc yoxdur: {{sold}} satış var, tamamlanmış yığım faktı isə yoxdur — maya ₼/kq hesablana bilmir. Yığım qeydlərini «Sahə işləri»ndə tamamlayın.",
+      "denominatorHigh": "Məxrəc şübhəlidir: satış yığımı {{ratio}}× üstələyir — yığılıb {{harvested}}, satılıb {{sold}}. Maya ₼/kq süni yüksək çıxır; çatmayan yığım faktlarını yazın.",
+      "writeOffs": "Ziyan — bu il: {{amount}} · {{count}} qeyd",
+      "writeOffsNote": " · məlumat üçün — mənfəətə/mayaya daxil deyil · Ətraflı bax →",
+      "writeOffsTitle": "Ziyan jurnalına keç",
+      "channelsTitle": "Yerli / İxrac satış",
+      "channelsHint": "— seçilmiş bağın satışlarından canlı",
+      "channelsEmpty": "Seçilmiş bağda hələ təsdiqlənmiş satış yoxdur.",
+      "channel": {
+        "LOCAL": "Yerli",
+        "EXPORT": "İxrac"
+      },
+      "channelNote": "{{count}} satış qeydi · {{amount}} · satışın {{share}}%-i",
+      "otherTitle": "Xidmət / Digər gəlir",
+      "otherSum": "{{count}} qeyd · {{amount}}",
+      "otherNote": "Satış cədvəlinə və maya hesabına GİRMİR — məhsul satışından ayrı gəlir axını.",
+      "stockTitle": "Məhsul qalığı — bu sezon",
+      "stockNote": "Törəmə hesab: tamamlanmış yığım faktları − satışlar (bağ + sort, sezon başlanğıcından). Stok modeli deyil — qeydlərdən canlı.",
+      "stockEmpty": "Bu sezon hələ yığım/satış qeydi yoxdur.",
+      "stockHarvested": "yığılıb {{value}}",
+      "stockSold": "satılıb {{value}}",
+      "stockLeft": "qalıq {{value}}",
+      "stockOver": "satış yığımı {{value}} üstələyir — yığım faktını və ya satış qeydini yoxla",
+      "search": "axtar: məhsul, müştəri, partiya, məbləğ…",
+      "searchLabel": "Satışlarda axtar",
+      "channelAll": "Yerli + İxrac",
+      "channelLabel": "Satış növü",
+      "paymentAll": "Ödəniş — hamısı",
+      "paymentLabel": "Ödəniş",
+      "pay": {
+        "PAID": "ödənilib",
+        "OWED": "nisyə",
+        "RETRO": "köhnə qeyd"
+      },
+      "status": {
+        "CONFIRMED": "təsdiqlənmiş",
+        "VOID": "ləğv"
+      },
+      "results": "{{shown}} / {{all}} qeyd",
+      "colParty": "Müştəri / Sənəd",
+      "colProduct": "Məhsul",
+      "colQty": "Miqdar",
+      "colPrice": "Qiymət/kq",
+      "colChannel": "Satış növü",
+      "colPay": "Ödəniş"
+    },
     "capexForm": {
       "title": "Yeni sərmayə",
       "subtitle": "Birdəfəlik qoyuluş (capex) — maya dəyərinə girmir",
@@ -2001,15 +2057,25 @@
       "paymentsTitle": "BU QEYDİN ÖDƏNİŞLƏRİ",
       "kassaOf": "{{farm}} kassası",
       "generalLine": "Qeyd seçilmədən edilən ödənişlərdən bu qeydə düşən pay — {{amount}} · qəbzləri: Kassa & Balanslar → Ödəniş tarixçəsi",
-      "fifoNote": "Qeyd seçilmədən edilən ödənişlər («Ödə» zolaqdan / Balanslardan) tərəfin borclarını KÖHNƏDƏN YENİYƏ növbə ilə bağlayır — ona görə pay bu qeydə də düşə bilir. Bu sətirdəki «Ödə» isə məhz bu qeydi bağlayır."
+      "fifoNote": "Qeyd seçilmədən edilən ödənişlər («Ödə» zolaqdan / Balanslardan) tərəfin borclarını KÖHNƏDƏN YENİYƏ növbə ilə bağlayır — ona görə pay bu qeydə də düşə bilir. Bu sətirdəki «Ödə» isə məhz bu qeydi bağlayır.",
+      "stateCollect": "alınacaq (nisyə)",
+      "stateCollected": "alınıb — ödənişlə bağlanıb",
+      "statePartialIn": "qismən alınıb",
+      "statePaidIn": "ödənilib — nağd satış, kassaya girib"
     },
     "voidExpense": {
-      "expense": "Məsrəf",
       "purchase": "Anbar alışı",
       "done": "{{docNo}} ləğv olundu",
       "paidBlock": "Bu borca artıq ödəniş edilib (tam və ya qismən) — qeydi birbaşa ləğv etmək olmaz: ödəniş ortada qalar, tərəf balansı süni artıya düşər, kassadan çıxan pul isə geri qayıtmaz. Səhv ödənişi düzəltmək üçün Kassa & Balanslarda əks əməliyyat yazın, sonra qeydi ləğv edin.",
       "batchBlock": "Bu alışdan sahəyə götürmə olub — partiya toxunulub, birbaşa ləğv olunmur. Əvvəl bağlı iş qeydlərini ləğv edin (material anbara qayıtsın), sonra alışı ləğv edin.",
-      "capex": "Sərmayə"
+      "kind": {
+        "EXPENSE": "Məsrəf",
+        "CAPEX": "Sərmayə",
+        "INCOME": "Gəlir"
+      },
+      "coveredWarn": "Bu qeydə ödənişlərdən (beh / hədəfli / ümumi) {{amount}} pay düşüb — ləğv etsən həmin məbləğ {{party}} üçün avansa çevriləcək (pul itmir, balansda artıq kimi görünəcək).",
+      "partyFallback": "tərəf",
+      "spent": "Bu gəlirin pulu artıq xərclənib: {{farm}} kassasında qalıq {{balance}}, gəlir isə {{amount}} — ləğv kassanı mənfiyə salar. Əvvəl bağlararası köçürmə ilə pul gətirin, sonra ləğv edin."
     }
   }
 }

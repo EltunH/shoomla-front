@@ -275,7 +275,7 @@ export const cashOperationSchema = z.object({
  */
 export const expenseStateSchema = z.enum(['PAID', 'OWED', 'PARTIAL', 'SETTLED', 'RETRO', 'VOID']);
 /** Where a Məsrəf row comes from: typed in, a material purchase `MA-`, field-work labour `Sİ-`, salary `MW-`. */
-export const expenseSourceSchema = z.enum(['MANUAL', 'PURCHASE', 'FIELD_WORK', 'SALARY']);
+export const expenseSourceSchema = z.enum(['MANUAL', 'PURCHASE', 'FIELD_WORK', 'SALARY', 'SALE']);
 
 /**
  * One Məsrəf row (`GET /v1/finance/events?kind=EXPENSE`, S8:54) with the auto rows of purchases and field work. The
@@ -283,7 +283,7 @@ export const expenseSourceSchema = z.enum(['MANUAL', 'PURCHASE', 'FIELD_WORK', '
  */
 export const expenseRowSchema = z.object({
   id: z.string(),
-  kind: z.enum(['EXPENSE', 'CAPEX']),
+  kind: z.enum(['EXPENSE', 'CAPEX', 'INCOME']),
   farmId: z.string(),
   farmName: z.string(),
   docNo: z.string().nullable(),
@@ -341,6 +341,62 @@ export const capexSummarySchema = z.object({
   categories: z.array(z.object({ name: z.string(), ids: z.string() })),
 });
 
+/**
+ * One income row of `GET /v1/finance/events?kind=INCOME` (S8:54): a sale, or `group=OTHER` income without a product
+ * (AN-97). `unitPrice` is qəpik per kq; `isExport`, `product` and the `group` are AN-93 / AN-98 (inferred).
+ */
+export const saleRowSchema = expenseRowSchema.extend({
+  product: z.string().nullable(),
+  /** What payments closed of it: a void turns that into the customer's advance (F-S3, AN-93). */
+  covered: z.number().int(),
+  quantityGram: z.number().int().nullable(),
+  unitPrice: z.number().int().nullable(),
+  isExport: z.boolean(),
+  payment: z.enum(['PAID', 'OWED', 'RETRO']),
+  note: z.string().nullable(),
+});
+export const saleListSchema = expenseListSchema.extend({ items: z.array(saleRowSchema) });
+
+/**
+ * `GET /v1/finance/income-summary?farmId` (W4b, S8:208) as «Satış xülasəsi» reads it (Q50: ₼ totals, no blended average
+ * maya, Q12 a). The totals, Yerli / İxrac cards, the `denominator` warning and `writeOffs` are AN-100
+ * (inferred). `cost` and `margin` are null while no harvest fact exists.
+ */
+export const incomeSummarySchema = z.object({
+  salesTotal: z.number().int(),
+  quantityGram: z.number().int(),
+  /** Qəpik per kq. */
+  averagePrice: z.number().int().nullable(),
+  cost: z.number().int().nullable(),
+  margin: z.number().int().nullable(),
+  channels: z.array(
+    z.object({
+      key: z.enum(['LOCAL', 'EXPORT']),
+      amount: z.number().int(),
+      count: z.number().int(),
+      averagePrice: z.number().int().nullable(),
+      sharePercent: z.number().int(),
+    }),
+  ),
+  /** Sales far over the harvest facts: the maya ₼/kq is not to be trusted (D4, P:14231). */
+  denominator: z
+    .object({ harvestedGram: z.number().int(), soldGram: z.number().int(), ratio: z.number() })
+    .nullable(),
+  writeOffs: z.object({ amount: z.number().int(), count: z.number().int() }).nullable(),
+});
+
+/** `GET /v1/finance/product-balance?farmId` (W4b, S8:208): one row per farm and variety; names AN-100 (inferred). */
+export const productBalanceSchema = z.array(
+  z.object({
+    farmId: z.string(),
+    farmName: z.string(),
+    varietyName: z.string(),
+    harvestedGram: z.number().int(),
+    soldGram: z.number().int(),
+    remainingGram: z.number().int(),
+  }),
+);
+
 /** Registry finance category (PRg:58) as `GET /v1/finance/categories?farmId&kind` lists it; (inferred path). */
 export const financeCategorySchema = z.object({
   id: z.string(),
@@ -366,6 +422,7 @@ export const salaryMonthSchema = z.object({
  */
 export const expenseDetailSchema = z.object({
   id: z.string(),
+  kind: z.enum(['EXPENSE', 'CAPEX', 'INCOME']),
   docNo: z.string().nullable(),
   source: expenseSourceSchema,
   /** Category, or the material of a purchase. */

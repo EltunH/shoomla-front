@@ -87,6 +87,8 @@ export type FinanceEvent = {
   product: string | null;
   quantityGram: number | null;
   dueDate: string | null;
+  /** «İxrac» (R-44, AN-98); the rest is «Yerli». */
+  isExport: boolean;
   /** R-26: who ordered it; who paid it (PAID only). */
   assignedById: string | null;
   paidById: string | null;
@@ -153,6 +155,7 @@ const event = (
   product: null,
   quantityGram: null,
   dueDate: null,
+  isExport: false,
   assignedById: null,
   paidById: null,
   status: 'CONFIRMED',
@@ -280,7 +283,20 @@ export const seedFinanceEvents = (): FinanceEvent[] => [
     // PAID: the seed has no supplier on f2, and an owed event needs a party of its own farm (3.10.5-fk).
     payment: 'PAID',
   }),
-  // Harvest sales `GS-` (MS §7 «Sales»; full sale fields come with 17j).
+  // Income without a product (AN-97): out of the sales table and the cost price.
+  event({
+    farmId: 'f1',
+    docNo: 'GS-006',
+    kind: 'INCOME',
+    categoryId: 'fc-f1-services',
+    amount: 18_000,
+    payment: 'PAID',
+    partyId: 'pty-c-01',
+    businessDate: '2026-07-20',
+    paidById: 'emp-f1-1',
+    note: 'Traktor xidməti',
+  }),
+  // Harvest sales `GS-` (MS §7 «Sales»).
   event({
     farmId: 'f1',
     docNo: 'GS-001',
@@ -319,6 +335,7 @@ export const seedFinanceEvents = (): FinanceEvent[] => [
     quantityGram: 5_000_000,
     businessDate: '2026-09-28',
     dueDate: '2026-10-15',
+    isExport: true,
   }),
   event({
     farmId: 'f1',
