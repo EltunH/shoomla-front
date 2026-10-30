@@ -93,6 +93,12 @@ purchases, stocktake shortages and the [[Field Work]] wages already write financ
   amber + required reason sent as `lateReason`. Header «Yeni məsrəf» live. `ComingSoon` is `relative` (its sr-only
   hint widened finance pages to 432px on phones). Parity with screenshots 1280 / 390 equal. Review high: 10 findings,
   9 fixed. Verify 179 tests, i18n 1575; e2e finance 4. Next: 17i Sərmayə.
+- **17l-3 done (repo 5a66efd)**: `MayaAttention` (P:1539-1555) with denominator, young and no-harvest points, the
+  «maya NATAMAM» note, and `ForecastCells` (D-12, P:1574-1610): tons × price per kvartal, live figures from a preview,
+  save with a toast, the expected against real sales line (AN-125). Row is now an overlay button, because inputs cannot
+  live inside a button. Unsaved figures live in the table, as in the prototype. Emptying a saved forecast goes through
+  ConfirmDialog (owner rule 2026-10-29; the prototype has none). Read-only roles see the fields disabled. Mock has no
+  young kvartals and no unpriced uses, so those two show only in tests. Review high: 10 findings, 10 fixed (the worst: unsaved figures vanished on a filter or the toggle, the figure cells ate the row click). 221 tests, 1928 i18n keys, e2e 36/36. Forecast columns at 1280 match the prototype widths (170 / 115 / 90 / 110 / 165 / 250 / 130 / 150 / 110), 390 no side scroll
 - **17l-2 done (repo e9e427e)**: `MayaExplain` (P:1641-1702) on `/finance/maya/explain` + `/maya/categories` (AN-124):
   kvartal, sort, type and search filters, strip «SEÇİM ÜZRƏ XƏRC · YIĞIM · ORTA MAYA» (average only with a sort, not bent
   by type, search or category), «PUL HARA GEDİB» bars that narrow the rows, one row per record with its split, line
@@ -219,4 +225,4 @@ the prototype for UI, the backend for data and rules; a real conflict goes to [[
 
 ## Next
 
-17l-3: attention list (P:1539-1555) and forecast (P:1574-1590), then 17m salary, 17n period lock.
+17m salary, 17n period lock.

@@ -377,3 +377,8 @@ Back to [[index]].
 - Filters, strip, category bars, records with their split, line detail, paging; variety rows open it.
 - Review high: 10 findings, 10 fixed (the worst: on a slow answer the old amounts read under the new «bu sorta» label). 218 tests, 1886 i18n keys, e2e 36/36. Measured against the prototype at 1280 (controls 35/33/35/35, same as P), 390 no side scroll
 - Repo e9e427e on `feat/finance-17i`. Next: 17l-3. Pages: [[Finance]], [[Module Status]], [[API Needs]], [[index]].
+
+## [2026-10-30] build | Finance 17l-3 - Maya attention and forecast
+- Attention accordion, «maya NATAMAM» note, forecast columns with a live preview, expected against real sales. Maya tab done.
+- Review high: 10 findings, 10 fixed (the worst: unsaved figures vanished on a filter or the toggle, the figure cells ate the row click). 221 tests, 1928 i18n keys, e2e 36/36. Forecast columns at 1280 match the prototype widths (170 / 115 / 90 / 110 / 165 / 250 / 130 / 150 / 110), 390 no side scroll
+- Repo 5a66efd on `feat/finance-17i`. Next: 17m. Pages: [[Finance]], [[Module Status]], [[API Needs]], [[index]].

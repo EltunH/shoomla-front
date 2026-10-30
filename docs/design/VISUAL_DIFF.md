@@ -436,8 +436,6 @@ side by side. 390px not measured.
 | Difference                                    | Why                                                      |
 | --------------------------------------------- | -------------------------------------------------------- |
 | No archive-season chip or «Cari sezona qayıt» | the archive view is set from Əkmələr, not built here yet |
-| «Proqnoz» disabled, «tezliklə»                | forecast comes with 17l-3                                |
-| Attention block missing                       | comes with 17l-3                                         |
 
 ## Finance 17l-2 (Xərc-izahat)
 
@@ -448,3 +446,14 @@ detail follow its markup: the prototype has no data here. 390px: no side scroll,
 | ----------------------------------------------------------- | ---------------------------------------------------------------------------------- |
 | «Tam qeydə bax» hidden on a line without a financial record | the prototype jumps to Texnika, Materiallar or a work record; the source is AN-124 |
 | A failed bars read shows an error card                      | the prototype has no server call here                                              |
+
+## Finance 17l-3 (attention, forecast)
+
+Forecast column widths measured at 1280: same as the prototype. Its Maya data is empty, so filled cells and the attention
+rows follow its markup. 390px: no side scroll, not compared side by side.
+
+| Difference                           | Why                                                            |
+| ------------------------------------ | -------------------------------------------------------------- |
+| Emptying a saved forecast asks first | clearing a recorded figure is a delete (owner rule 2026-10-29) |
+| Fields disabled for read-only roles  | the backend refuses them; the prototype has no role check here |
+| A failed preview says «hesablanmadı» | the prototype computes locally                                 |
