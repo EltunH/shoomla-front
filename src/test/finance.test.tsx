@@ -1996,6 +1996,7 @@ const mayaAnswer = {
       marginE4: 6_048,
       varieties: [
         {
+          id: 'v-fuji',
           name: 'Fuji',
           harvestGram: 1_000_000,
           cost: 37_105,
@@ -2020,6 +2021,7 @@ const mayaAnswer = {
       unassignedHarvestGram: 0,
       varieties: [
         {
+          id: 'v-fuji',
           name: 'Fuji',
           harvestGram: 1_000_000,
           direct: 7_105,
@@ -2093,4 +2095,187 @@ test('Maya mock: the fruit average is the variety cost over their harvest, and t
   expect(alma.costPerKgE4).toBeLessThanOrEqual(Math.max(...rates));
   expect(fruits.every((fruit) => fruit.varieties.length > 0)).toBe(true);
   expect((await financeApi.incomeSummary('f1')).costPerKgE4).not.toBeNull();
+});
+
+// Xərc-izahat (FINANCE_SPEC 2.4, 17l-2).
+const mayaLine = {
+  parcelId: 'f1k1',
+  parcelName: 'Alma bağı · Kvartal 1',
+  varietyId: 'v-fuji',
+  varietyName: 'Fuji',
+  type: 'SHARED' as const,
+  sharePercent: 37.5,
+  amount: 3_000,
+  crew: [],
+  materialText: null,
+};
+const explainAnswer = (costPerKgE4: number | null) => ({
+  summary: {
+    recordCount: 2,
+    lineCount: 3,
+    amount: 8_000,
+    harvestGram: 1_000_000,
+    costPerKgE4,
+    noHarvestCost: costPerKgE4 === null ? 0 : 5_000,
+  },
+  records: [
+    {
+      key: 'r1',
+      eventId: 'ev-1',
+      businessDate: '2026-05-12',
+      docNo: 'MS-101',
+      description: 'Gübrə',
+      partyName: 'Aqro MMC',
+      assignedByName: 'Elçin',
+      paidByName: null,
+      fullAmount: 8_000,
+      amount: 3_000,
+      lines: [mayaLine],
+    },
+    {
+      key: 'r2',
+      eventId: 'ev-2',
+      businessDate: '2026-05-10',
+      docNo: 'MS-100',
+      description: 'Yanacaq',
+      partyName: null,
+      assignedByName: null,
+      paidByName: null,
+      fullAmount: 5_000,
+      amount: 5_000,
+      lines: [
+        { ...mayaLine, type: 'TARGETED' as const, sharePercent: 60, amount: 3_000 },
+        {
+          ...mayaLine,
+          varietyId: 'v-gala',
+          varietyName: 'Gala',
+          type: 'TARGETED' as const,
+          sharePercent: 40,
+          amount: 2_000,
+        },
+      ],
+    },
+  ],
+});
+
+test('Xərc-izahat: a variety row filters it, a record opens its split and its line, a bar narrows the rows', async () => {
+  const queries: URLSearchParams[] = [];
+  server.use(
+    http.get(`${env.apiBaseUrl}/v1/finance/maya/overview`, () => ok(mayaAnswer)),
+    http.get(`${env.apiBaseUrl}/v1/finance/maya/explain`, ({ request }) => {
+      const query = new URL(request.url).searchParams;
+      queries.push(query);
+      return ok(explainAnswer(query.get('varietyId') ? 3_711 : null));
+    }),
+    http.get(`${env.apiBaseUrl}/v1/finance/maya/categories`, () =>
+      ok([{ id: 'c1', name: 'Gübrə', amount: 8_000, sharePercent: 100 }]),
+    ),
+  );
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(`${MODULE_PATHS.finance}?tab=cost-price`);
+  await screen.findByText('2 qeyd · 3 bölgü sətri · cəmi 80 ₼');
+  expect(screen.getByText(t('finance.maya.explain.pickVariety'))).toBeVisible();
+  expect(screen.getByText('mayaya düşən: 30 ₼')).toBeVisible();
+
+  await user.click(screen.getByRole('button', { name: /^Alma.*sort/ }));
+  await user.click(screen.getByTitle(t('finance.maya.explainVariety')));
+  await screen.findByText('bu sorta: 30 ₼');
+  expect(queries.at(-1)?.get('varietyId')).toBe('v-fuji');
+  expect(queries.at(-1)?.get('parcelId')).toBeNull();
+  // The table shows the same figure: the strip adds one more.
+  expect(screen.getAllByText('0,3711 ₼/kq').length).toBeGreaterThan(1);
+  expect(screen.getByText(/o cümlədən yığımı olmayan kvartalların xərci 50/)).toBeVisible();
+
+  // A record of several lines opens its split; a line opens the detail.
+  const group = screen.getByRole('button', { name: /MS-100/ });
+  expect(group).toHaveAttribute('aria-expanded', 'false');
+  await user.click(group);
+  await user.click(screen.getByRole('button', { name: /Kvartal 1 · Gala/ }));
+  const dialog = await screen.findByRole('dialog');
+  expect(within(dialog).getByText('40% = 20 ₼')).toBeVisible();
+  expect(within(dialog).getByText(t('finance.maya.explain.rule.TARGETED'))).toBeVisible();
+  await user.keyboard('{Escape}');
+
+  await user.click(screen.getByRole('button', { name: /Gübrə.*100%/ }));
+  await waitFor(() => expect(queries.at(-1)?.get('categoryId')).toBe('c1'));
+  expect(queries.at(-1)?.get('varietyId')).toBe('v-fuji');
+  // The picker's own «×» carries the same name; the bar's button comes last.
+  const clear = screen.getAllByRole('button', { name: t('common.actions.clear') }).at(-1);
+  if (!clear) throw new Error('No clear button');
+  await user.click(clear);
+  // Back on the first key: the cached answer shows, no new request.
+  await screen.findByText(t('finance.maya.explain.pickVariety'));
+});
+
+test('Maya mock: Xərc-izahat foots to the qəpik, and a variety average equals the table', async () => {
+  signInAs('sahib@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  const none = { parcelId: '', varietyId: '', type: '', q: '', categoryId: '' } as const;
+  const { fruits } = await financeApi.mayaOverview('f1');
+  const variety = fruits.flatMap((fruit) => fruit.varieties).find((row) => row.harvestGram > 0);
+  if (!variety) throw new Error('No variety with harvest');
+
+  const all = await financeApi.mayaExplain('f1', none, 500);
+  expect(all.records.length).toBeGreaterThan(0);
+  expect(all.summary.costPerKgE4).toBeNull();
+  for (const record of all.records) {
+    expect(record.lines.reduce((sum, line) => sum + line.amount, 0)).toBe(record.amount);
+  }
+  expect(all.records.reduce((sum, row) => sum + row.amount, 0)).toBe(all.summary.amount);
+
+  const picked = await financeApi.mayaExplain('f1', { ...none, varietyId: variety.id }, 500);
+  expect(picked.summary.costPerKgE4).toBe(variety.costPerKgE4);
+  expect(picked.summary.harvestGram).toBe(variety.harvestGram);
+
+  const category = (await financeApi.mayaCategories('f1', none))[0];
+  if (!category) throw new Error('No category');
+  const narrowed = await financeApi.mayaExplain('f1', { ...none, categoryId: category.id }, 500);
+  expect(narrowed.summary.amount).toBeLessThanOrEqual(all.summary.amount);
+  const typed = await financeApi.mayaExplain('f1', { ...none, q: 'tapılmayan-söz' }, 500);
+  expect(typed.summary.lineCount).toBe(0);
+  expect(await financeApi.mayaCategories('f1', { ...none, q: 'tapılmayan-söz' })).toEqual([]);
+
+  const small = await financeApi.mayaExplain('f1', none, 1);
+  expect(small.records).toHaveLength(1);
+  expect(small.summary.recordCount).toBe(all.summary.recordCount);
+});
+
+test('Xərc-izahat: an old answer keeps its own labels, a failed bars read says so, a line without a record has no link', async () => {
+  let release = () => {};
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  server.use(
+    http.get(`${env.apiBaseUrl}/v1/finance/maya/overview`, () => ok(mayaAnswer)),
+    http.get(`${env.apiBaseUrl}/v1/finance/maya/explain`, async ({ request }) => {
+      const picked = new URL(request.url).searchParams.get('varietyId');
+      if (picked) await gate;
+      const answer = explainAnswer(picked ? 3_711 : null);
+      return ok({
+        ...answer,
+        records: answer.records.map((row) => ({ ...row, eventId: null })),
+      });
+    }),
+    http.get(`${env.apiBaseUrl}/v1/finance/maya/categories`, () =>
+      HttpResponse.json({ error: { code: 'INTERNAL', message: 'boom' } }, { status: 500 }),
+    ),
+  );
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(`${MODULE_PATHS.finance}?tab=cost-price`);
+  await screen.findByText('mayaya düşən: 30 ₼');
+  await screen.findByRole('button', { name: t('common.actions.retry') });
+
+  await user.click(screen.getByRole('button', { name: /^Alma.*sort/ }));
+  await user.click(screen.getByTitle(t('finance.maya.explainVariety')));
+  // The request is still out: the rows on screen are the unfiltered ones and say so.
+  expect(screen.getByText('mayaya düşən: 30 ₼')).toBeVisible();
+  expect(screen.queryByText('bu sorta: 30 ₼')).toBeNull();
+  release();
+  await screen.findByText('bu sorta: 30 ₼');
+
+  await user.click(screen.getByRole('button', { name: /MS-101/ }));
+  const dialog = await screen.findByRole('dialog');
+  expect(
+    within(dialog).queryByRole('button', { name: t('finance.maya.explain.line.openFull') }),
+  ).toBeNull();
 });

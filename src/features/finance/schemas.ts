@@ -456,6 +456,7 @@ export const mayaOverviewSchema = z.object({
       marginE4: z.number().int().nullable(),
       varieties: z.array(
         z.object({
+          id: z.string(),
           name: z.string(),
           harvestGram: z.number().int(),
           cost: z.number().int(),
@@ -480,6 +481,7 @@ export const mayaOverviewSchema = z.object({
       unassignedHarvestGram: z.number().int(),
       varieties: z.array(
         z.object({
+          id: z.string(),
           name: z.string(),
           harvestGram: z.number().int(),
           direct: z.number().int(),
@@ -493,6 +495,75 @@ export const mayaOverviewSchema = z.object({
   /** Whole-farm cost with no harvest to share it over yet (P:12522). */
   unallocated: z.array(z.object({ farmName: z.string(), amount: z.number().int() })),
 });
+
+export const mayaLineTypeSchema = z.enum([
+  'TARGETED',
+  'SHARED',
+  'FARM',
+  'MATERIAL',
+  'OVER_NORM',
+  'FUEL',
+  'WRITE_OFF',
+  'PACKAGING',
+]);
+
+/**
+ * `GET /v1/finance/maya/explain?farmId&parcelId&varietyId&type&q&categoryId&limit` (S8:64): Xərc-izahat, one record per
+ * row and its split in `lines` (P:12445). The record grouping, `summary` and the `q` / `type` / `categoryId` filters are
+ * NOT IN BACKEND YET (AN-124, AN-114), (inferred). `summary.costPerKgE4` is set only with a variety and ignores the type,
+ * search and category filters (P:12512); `noHarvestCost` is the variety's cost in kvartals without its harvest (P:12518).
+ * `sharePercent` has one decimal.
+ */
+export const mayaExplainSchema = z.object({
+  summary: z.object({
+    recordCount: z.number().int(),
+    lineCount: z.number().int(),
+    amount: z.number().int(),
+    harvestGram: z.number().int(),
+    costPerKgE4: z.number().int().nullable(),
+    noHarvestCost: z.number().int(),
+  }),
+  records: z.array(
+    z.object({
+      key: z.string(),
+      /** Null for a line with no financial record behind it (material, fuel, write-off, crates: P:12403-12426). */
+      eventId: z.string().nullable(),
+      businessDate: z.string(),
+      docNo: z.string(),
+      description: z.string(),
+      partyName: z.string().nullable(),
+      assignedByName: z.string().nullable(),
+      paidByName: z.string().nullable(),
+      fullAmount: z.number().int(),
+      amount: z.number().int(),
+      lines: z.array(
+        z.object({
+          parcelId: z.string(),
+          parcelName: z.string(),
+          varietyId: z.string(),
+          varietyName: z.string(),
+          type: mayaLineTypeSchema,
+          sharePercent: z.number(),
+          amount: z.number().int(),
+          /** «Kimə nə qədər» of a labour record (P:12377). */
+          crew: z.array(z.string()),
+          /** «Material (miqdar × qiymət)» (P:12494). */
+          materialText: z.string().nullable(),
+        }),
+      ),
+    }),
+  ),
+});
+
+/** `GET /v1/finance/maya/categories` (S8:63), «PUL HARA GEDİB»: the same filters without `categoryId` (P:12499). */
+export const mayaCategoriesSchema = z.array(
+  z.object({
+    id: z.string(),
+    name: z.string(),
+    amount: z.number().int(),
+    sharePercent: z.number(),
+  }),
+);
 
 /** Registry finance category (PRg:58) as `GET /v1/finance/categories?farmId&kind` lists it; (inferred path). */
 export const financeCategorySchema = z.object({

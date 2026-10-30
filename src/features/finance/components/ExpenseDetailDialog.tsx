@@ -15,7 +15,13 @@ const BLOCK_TITLE = 'mb-[7px] text-[11px] font-bold tracking-[0.03em] text-subtl
  * what payments closed (named or by FIFO) and what is left, its payments, and the crew of a labour row. Everything is
  * `GET /v1/finance/events/{id}` (AN-95). The date fix has no endpoint yet (AN-108): shown, disabled.
  */
-export function ExpenseDetailDialog({ row, onClose }: { row: ExpenseRow; onClose: () => void }) {
+export function ExpenseDetailDialog({
+  row,
+  onClose,
+}: {
+  row: Pick<ExpenseRow, 'id' | 'docNo' | 'categoryName'>;
+  onClose: () => void;
+}) {
   const { t } = useTranslation();
   const detail = useExpenseDetailQuery(row.id);
   const data = detail.data;

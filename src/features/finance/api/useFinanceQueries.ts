@@ -1,6 +1,7 @@
 import { keepPreviousData, skipToken, useQuery } from '@tanstack/react-query';
 import { EMPTY_SALE_FILTERS } from '../records';
 import type {
+  MayaFilters,
   BalanceFilters,
   CashbookFilters,
   CashOperationPreviewRequest,
@@ -140,6 +141,29 @@ export function useMayaOverviewQuery(farmId: string | null) {
   return useQuery({
     queryKey: financeKeys.mayaOverview(farmId),
     queryFn: ({ signal }) => financeApi.mayaOverview(farmId, signal),
+  });
+}
+
+export function useMayaExplainQuery(farmId: string | null, filters: MayaFilters, limit: number) {
+  return useQuery({
+    queryKey: financeKeys.mayaExplain(farmId, filters, limit),
+    // The answer carries its filters: a previous answer on screen must not read under the new ones.
+    queryFn: async ({ signal }) => ({
+      ...(await financeApi.mayaExplain(farmId, filters, limit, signal)),
+      filters,
+    }),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useMayaCategoriesQuery(
+  farmId: string | null,
+  filters: Omit<MayaFilters, 'categoryId'>,
+) {
+  return useQuery({
+    queryKey: financeKeys.mayaCategories(farmId, filters),
+    queryFn: ({ signal }) => financeApi.mayaCategories(farmId, filters, signal),
+    placeholderData: keepPreviousData,
   });
 }
 

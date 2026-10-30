@@ -24,6 +24,9 @@ import type {
   expenseSummarySchema,
   capexSummarySchema,
   incomePreviewSchema,
+  mayaCategoriesSchema,
+  mayaExplainSchema,
+  mayaLineTypeSchema,
   mayaOverviewSchema,
   incomeSummarySchema,
   productBalanceSchema,
@@ -179,6 +182,19 @@ export type SaleRow = z.infer<typeof saleRowSchema>;
 export type MayaOverview = z.infer<typeof mayaOverviewSchema>;
 export type MayaFruit = MayaOverview['fruits'][number];
 export type MayaParcel = MayaOverview['parcels'][number];
+export type MayaExplain = z.infer<typeof mayaExplainSchema>;
+export type MayaRecord = MayaExplain['records'][number];
+export type MayaLine = MayaRecord['lines'][number];
+export type MayaLineType = z.infer<typeof mayaLineTypeSchema>;
+export type MayaCategory = z.infer<typeof mayaCategoriesSchema>[number];
+/** Xərc-izahat filters; an empty string is «all» (P:12441). */
+export type MayaFilters = {
+  parcelId: string;
+  varietyId: string;
+  type: MayaLineType | '';
+  q: string;
+  categoryId: string;
+};
 export type IncomePreview = z.infer<typeof incomePreviewSchema>;
 export type IncomePayment = ExpensePayment;
 /** `POST /v1/finance/sales/preview` body (AN-96): a sale, or the `amount` of income without a product. */

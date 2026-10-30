@@ -1400,28 +1400,31 @@ const perKgE4 = (cost: number, gram: number) =>
 const spread = (price: number | null, cost: number | null) =>
   price === null || cost === null ? null : price * 100 - cost;
 
+const mayaParcels = (farmIds: string[]) =>
+  db.parcels.filter((item) => farmIds.includes(item.farmId) && item.status === 'ACTIVE');
+const mayaCosts = (farmIds: string[]) =>
+  db.financeEvents.filter(
+    (item) =>
+      item.kind === 'EXPENSE' && item.status === 'CONFIRMED' && farmIds.includes(item.farmId),
+  );
+const parcelHarvest = (parcelId: string) => {
+  const byVariety = new Map<string, number>();
+  for (const entry of db.workEntries) {
+    if (entry.status !== 'COMPLETED' || entry.parcelId !== parcelId) continue;
+    for (const fact of entry.harvest) {
+      byVariety.set(fact.varietyId, (byVariety.get(fact.varietyId) ?? 0) + fact.quantityGram);
+    }
+  }
+  return byVariety;
+};
+
 /**
  * AN-123 (inferred): the cost model of `CreateMayaFunctions` (S8:206) in small: a line on a variety is direct cost, a
  * kvartal line is shared over its varieties by harvest weight, a whole-farm record over the kvartals by area.
  */
 function mayaOverview(farmIds: string[]) {
-  const parcels = db.parcels.filter(
-    (item) => farmIds.includes(item.farmId) && item.status === 'ACTIVE',
-  );
-  const costs = db.financeEvents.filter(
-    (item) =>
-      item.kind === 'EXPENSE' && item.status === 'CONFIRMED' && farmIds.includes(item.farmId),
-  );
-  const harvestOf = (parcelId: string) => {
-    const byVariety = new Map<string, number>();
-    for (const entry of db.workEntries) {
-      if (entry.status !== 'COMPLETED' || entry.parcelId !== parcelId) continue;
-      for (const fact of entry.harvest) {
-        byVariety.set(fact.varietyId, (byVariety.get(fact.varietyId) ?? 0) + fact.quantityGram);
-      }
-    }
-    return byVariety;
-  };
+  const parcels = mayaParcels(farmIds);
+  const costs = mayaCosts(farmIds);
   const areaOf = (farmId: string) =>
     parcels
       .filter((item) => item.farmId === farmId)
@@ -1432,7 +1435,7 @@ function mayaOverview(farmIds: string[]) {
       .reduce((sum, item) => sum + item.amount, 0);
 
   const parcelRows = parcels.flatMap((parcel) => {
-    const harvest = harvestOf(parcel.id);
+    const harvest = parcelHarvest(parcel.id);
     const total = [...harvest.values()].reduce((a, b) => a + b, 0);
     const lines = costs
       .flatMap((item) => item.lines ?? [])
@@ -1499,10 +1502,11 @@ function mayaOverview(farmIds: string[]) {
   }
   const fruits = [...groups.entries()].map(([key, rows]) => {
     const first = rows[0];
-    const merged = new Map<string, { harvestGram: number; cost: number }>();
+    const merged = new Map<string, { id: string; harvestGram: number; cost: number }>();
     for (const row of rows.flatMap((item) => item.varieties)) {
-      const found = merged.get(row.name) ?? { harvestGram: 0, cost: 0 };
+      const found = merged.get(row.name) ?? { id: row.id, harvestGram: 0, cost: 0 };
       merged.set(row.name, {
+        id: found.id,
         harvestGram: found.harvestGram + row.harvestGram,
         cost: found.cost + row.total,
       });
@@ -1515,7 +1519,7 @@ function mayaOverview(farmIds: string[]) {
     const prices = [...merged.keys()].map((name) => ({
       name,
       price: salePrice(farmId, name),
-      ...(merged.get(name) ?? { harvestGram: 0, cost: 0 }),
+      ...(merged.get(name) ?? { id: '', harvestGram: 0, cost: 0 }),
     }));
     const sold = salesOf([farmId]).filter(
       (row) => row.state !== 'VOID' && prices.some((item) => row.product?.endsWith(item.name)),
@@ -1536,6 +1540,7 @@ function mayaOverview(farmIds: string[]) {
         const rate = perKgE4(item.cost, item.harvestGram);
         const off = rate !== null && costPerKg ? (rate - costPerKg) / costPerKg : 0;
         return {
+          id: item.id,
           name: item.name,
           harvestGram: item.harvestGram,
           cost: item.cost,
@@ -1560,6 +1565,165 @@ function mayaOverview(farmIds: string[]) {
       const amount = farmPool(farmId);
       return amount > 0 && areaOf(farmId) === 0 ? [{ farmName: farmName(farmId), amount }] : [];
     }),
+  };
+}
+
+type MayaSplitType = 'TARGETED' | 'SHARED' | 'FARM';
+
+/** Every cost record split down to kvartal × variety by the rule of `mayaOverview`; amounts are exact, not rounded. */
+function mayaLines(farmIds: string[]) {
+  const parcels = mayaParcels(farmIds);
+  const overWeight = (
+    event: FinanceEvent,
+    parcel: (typeof parcels)[number],
+    amount: number,
+    type: MayaSplitType,
+  ) => {
+    const harvest = parcelHarvest(parcel.id);
+    const total = [...harvest.values()].reduce((a, b) => a + b, 0);
+    return [...harvest].map(([varietyId, gram]) => ({
+      event,
+      parcel,
+      varietyId,
+      type,
+      exact: (amount * gram) / total,
+    }));
+  };
+  return mayaCosts(farmIds).flatMap((event) => {
+    const { lines } = event;
+    if (!lines) {
+      const own = parcels.filter((item) => item.farmId === event.farmId);
+      const area = own.reduce((sum, item) => sum + parcelFigures(item).areaM2, 0);
+      // No area to share it over: `unallocated` of the overview.
+      if (area === 0) return [];
+      return own.flatMap((parcel) =>
+        overWeight(event, parcel, (event.amount * parcelFigures(parcel).areaM2) / area, 'FARM'),
+      );
+    }
+    return lines.flatMap((line) => {
+      const parcel = parcels.find((item) => item.id === line.parcelId);
+      if (!parcel) return [];
+      return line.varietyId
+        ? [
+            {
+              event,
+              parcel,
+              varietyId: line.varietyId,
+              type: 'TARGETED',
+              exact: line.amount,
+            },
+          ]
+        : overWeight(event, parcel, line.amount, 'SHARED');
+    });
+  });
+}
+
+/** Whole qəpik per line whose sum is the rounded total: the largest remainders take the rest (P:12460, R-05). */
+function footed(values: number[]) {
+  const floors = values.map(Math.floor);
+  let left = Math.round(values.reduce((a, b) => a + b, 0)) - floors.reduce((a, b) => a + b, 0);
+  const order = values
+    .map((value, index) => ({ index, part: value - Math.floor(value) }))
+    .toSorted((a, b) => b.part - a.part);
+  for (const { index } of order) {
+    if (left <= 0) break;
+    floors[index] = (floors[index] ?? 0) + 1;
+    left -= 1;
+  }
+  return floors;
+}
+
+type MayaLineRow = ReturnType<typeof mayaLines>[number];
+
+/** The rows both Xərc-izahat reads start from (P:12443): everything but the category. */
+function mayaFiltered(farmIds: string[], query: URLSearchParams) {
+  const parcelId = query.get('parcelId');
+  const varietyId = query.get('varietyId');
+  const type = query.get('type');
+  const q = query.get('q')?.trim().toLowerCase();
+  return mayaLines(farmIds).filter(
+    (row) =>
+      (!parcelId || row.parcel.id === parcelId) &&
+      (!varietyId || row.varietyId === varietyId) &&
+      (!type || row.type === type) &&
+      (!q ||
+        `${partyName(row.event.partyId) ?? ''} ${row.event.docNo} ${categoryName(row.event.categoryId)}`
+          .toLowerCase()
+          .includes(q)),
+  );
+}
+
+/** One row per record, newest first (P:12440, P:12445). */
+function mayaRecords(lines: MayaLineRow[]) {
+  const groups = new Map<string, MayaLineRow[]>();
+  for (const line of lines) {
+    groups.set(line.event.id, [...(groups.get(line.event.id) ?? []), line]);
+  }
+  return [...groups.values()]
+    .flatMap((rows) => {
+      const event = rows[0]?.event;
+      if (!event) return [];
+      const parts = footed(rows.map((row) => row.exact));
+      return [
+        {
+          key: event.id,
+          eventId: event.id,
+          businessDate: event.businessDate,
+          docNo: event.docNo,
+          description: categoryName(event.categoryId),
+          partyName: partyName(event.partyId),
+          assignedByName: personName(event.assignedById),
+          paidByName: personName(event.paidById),
+          fullAmount: event.amount,
+          amount: parts.reduce((a, b) => a + b, 0),
+          lines: rows.map((row, index) => ({
+            parcelId: row.parcel.id,
+            parcelName: parcelText(row.parcel.id),
+            varietyId: row.varietyId,
+            varietyName: VARIETIES.find((item) => item.id === row.varietyId)?.name ?? '',
+            type: row.type,
+            sharePercent:
+              event.amount > 0 ? Math.round((row.exact / event.amount) * 1000) / 10 : 100,
+            amount: parts[index] ?? 0,
+            crew: [],
+            materialText: null,
+          })),
+        },
+      ];
+    })
+    .toSorted(
+      (a, b) =>
+        b.businessDate.localeCompare(a.businessDate) ||
+        b.docNo.localeCompare(a.docNo, 'az', { numeric: true }),
+    );
+}
+
+/** The figures that do not follow the type, search and category filters (P:12506-12518), from the same model as the tables. */
+function mayaYield(farmIds: string[], query: URLSearchParams) {
+  const parcelId = query.get('parcelId');
+  const varietyId = query.get('varietyId');
+  const parcels = mayaOverview(farmIds).parcels.filter(
+    (item) => !parcelId || item.parcelId === parcelId,
+  );
+  if (!varietyId) {
+    return {
+      harvestGram: parcels.reduce((sum, item) => sum + item.harvestGram, 0),
+      costPerKgE4: null,
+      noHarvestCost: 0,
+    };
+  }
+  const rows = parcels.flatMap((item) => item.varieties).filter((row) => row.id === varietyId);
+  const harvestGram = rows.reduce((sum, row) => sum + row.harvestGram, 0);
+  return {
+    harvestGram,
+    costPerKgE4: perKgE4(
+      rows.reduce((sum, row) => sum + row.total, 0),
+      harvestGram,
+    ),
+    noHarvestCost:
+      harvestGram > 0 && !parcelId
+        ? rows.filter((row) => row.harvestGram === 0).reduce((sum, row) => sum + row.total, 0)
+        : 0,
   };
 }
 
@@ -1900,6 +2064,56 @@ export const financeHandlers = [
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
     return ok(mayaOverview(scoped.map((farm) => farm.id)));
+  }),
+  // S8:64, Xərc-izahat; the grouping, `summary` and three filters AN-124.
+  http.get(`${v1}/finance/maya/explain`, ({ request }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const scoped = farmsOf(request);
+    if (!scoped) return outOfScope();
+    const farmIds = scoped.map((farm) => farm.id);
+    const query = new URL(request.url).searchParams;
+    const categoryId = query.get('categoryId');
+    const lines = mayaFiltered(farmIds, query).filter(
+      (row) => !categoryId || row.event.categoryId === categoryId,
+    );
+    const records = mayaRecords(lines);
+    return ok({
+      summary: {
+        recordCount: records.length,
+        lineCount: lines.length,
+        amount: records.reduce((sum, item) => sum + item.amount, 0),
+        ...mayaYield(farmIds, query),
+      },
+      records: records.slice(0, Number(query.get('limit') ?? 50)),
+    });
+  }),
+  // S8:63, «PUL HARA GEDİB».
+  http.get(`${v1}/finance/maya/categories`, ({ request }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const scoped = farmsOf(request);
+    if (!scoped) return outOfScope();
+    const lines = mayaFiltered(
+      scoped.map((farm) => farm.id),
+      new URL(request.url).searchParams,
+    );
+    const total = lines.reduce((sum, row) => sum + row.exact, 0);
+    const byCategory = new Map<string, number>();
+    for (const row of lines) {
+      const id = row.event.categoryId;
+      byCategory.set(id, (byCategory.get(id) ?? 0) + row.exact);
+    }
+    return ok(
+      [...byCategory]
+        .toSorted((a, b) => b[1] - a[1])
+        .map(([id, exact]) => ({
+          id,
+          name: categoryName(id),
+          amount: Math.round(exact),
+          sharePercent: Math.round((exact / total) * 1000) / 10,
+        })),
+    );
   }),
   // W4b `GET /v1/finance/income-summary` (S8:208) as «Satış xülasəsi» reads it; totals, cards and the warning AN-100.
   http.get(`${v1}/finance/income-summary`, ({ request }) => {

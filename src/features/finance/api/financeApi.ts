@@ -6,6 +6,8 @@ import {
   balanceSummarySchema,
   capexSummarySchema,
   incomePreviewSchema,
+  mayaCategoriesSchema,
+  mayaExplainSchema,
   mayaOverviewSchema,
   incomeSummarySchema,
   productBalanceSchema,
@@ -27,6 +29,7 @@ import {
   voidedRecordSchema,
 } from '../schemas';
 import type {
+  MayaFilters,
   BalanceFilters,
   CashbookFilters,
   CashOperationPreviewRequest,
@@ -87,6 +90,10 @@ export const financeKeys = {
   expenseSummary: (farmId: FarmScope, year: string) =>
     [...financeKeys.farm(farmId), 'expense-summary', year] as const,
   mayaOverview: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'maya-overview'] as const,
+  mayaExplain: (farmId: FarmScope, filters: MayaFilters, limit: number) =>
+    [...financeKeys.farm(farmId), 'maya-explain', filters, limit] as const,
+  mayaCategories: (farmId: FarmScope, filters: Omit<MayaFilters, 'categoryId'>) =>
+    [...financeKeys.farm(farmId), 'maya-categories', filters] as const,
   incomePreview: (body: IncomePreviewRequest) =>
     [...financeKeys.farm(body.farmId), 'income-preview', body] as const,
   incomeSummary: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'income-summary'] as const,
@@ -149,6 +156,12 @@ function expenseQuery(
   if (filters.to) query.to = filters.to;
   return query;
 }
+
+/** Only the filters that are set: an empty one is «all». */
+const mayaQuery = (farmId: FarmScope, filters: Record<string, string>) => ({
+  ...farmQuery(farmId),
+  ...Object.fromEntries(Object.entries(filters).filter(([, value]) => value)),
+});
 
 export const financeApi = {
   cash: (farmId: FarmScope, signal?: AbortSignal) =>
@@ -248,6 +261,22 @@ export const financeApi = {
   mayaOverview: (farmId: FarmScope, signal?: AbortSignal) =>
     apiRequest('/finance/maya/overview', mayaOverviewSchema, {
       query: farmQuery(farmId),
+      ...signalOption(signal),
+    }),
+  /** S8:64; record grouping, summary and three filters AN-124. */
+  mayaExplain: (farmId: FarmScope, filters: MayaFilters, limit: number, signal?: AbortSignal) =>
+    apiRequest('/finance/maya/explain', mayaExplainSchema, {
+      query: { ...mayaQuery(farmId, filters), limit: String(limit) },
+      ...signalOption(signal),
+    }),
+  /** S8:63. */
+  mayaCategories: (
+    farmId: FarmScope,
+    filters: Omit<MayaFilters, 'categoryId'>,
+    signal?: AbortSignal,
+  ) =>
+    apiRequest('/finance/maya/categories', mayaCategoriesSchema, {
+      query: mayaQuery(farmId, filters),
       ...signalOption(signal),
     }),
   /** AN-96 (inferred path). */

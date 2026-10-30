@@ -1,5 +1,5 @@
 import { isApiError } from '@/shared/api';
-import type { ExpenseFilters, ExpenseState, SaleFilters } from './types';
+import type { ExpenseFilters, ExpenseState, MayaFilters, SaleFilters } from './types';
 
 /** Status badge per state (P:8229-8246): paid green, partial orange, owed and void red, «köhnə qeyd» grey. */
 export const STATE_TONE = {
@@ -26,6 +26,16 @@ export const EMPTY_SALE_FILTERS: SaleFilters = {
   status: null,
   from: '',
   to: '',
+};
+
+/** Xərc-izahat shows 50 records at a time (P:12455). */
+export const MAYA_PAGE = 50;
+export const EMPTY_MAYA_FILTERS: MayaFilters = {
+  parcelId: '',
+  varietyId: '',
+  type: '',
+  q: '',
+  categoryId: '',
 };
 
 export const EMPTY_FILTERS: ExpenseFilters = {

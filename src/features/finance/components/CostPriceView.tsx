@@ -9,7 +9,9 @@ import { cn } from '@/shared/lib/cn';
 import { formatKg, formatMoney, formatPerKg } from '@/shared/lib/format';
 import { Callout, ComingSoon, ErrorState, ListSkeleton, Select } from '@/shared/ui';
 import { useMayaOverviewQuery } from '../api/useFinanceQueries';
-import type { MayaFruit, MayaParcel } from '../types';
+import { EMPTY_MAYA_FILTERS, MAYA_PAGE } from '../records';
+import type { MayaFilters, MayaFruit, MayaParcel } from '../types';
+import { MayaExplain } from './MayaExplain';
 
 const FRUIT_GRID =
   'grid grid-cols-[minmax(0,1.7fr)_repeat(5,minmax(0,1fr))] items-center gap-[10px]';
@@ -44,59 +46,88 @@ const signedPerKg = (value: number) => `${value >= 0 ? '+' : '−'}${formatPerKg
 /**
  * «Maya» (FINANCE_SPEC 2.4, P:1521-1704): the season line, the farm × fruit maya with its varieties (owner 2026-10-19,
  * product `Decisions.md:26`: the fruit average is the main figure, a variety ±20% off is amber) and the kvartal table.
- * Every figure comes from `GET /v1/finance/maya/overview` (AN-123). Xərc-izahat is 17l-2, the attention list and the
- * forecast 17l-3.
+ * Every figure comes from `GET /v1/finance/maya/overview` (AN-123). A variety row opens Xərc-izahat on that variety, as
+ * in the prototype without scrolling to it (P:12008). The attention list and the forecast are 17l-3.
  */
 export function CostPriceView({ farmId }: { farmId: string | null }) {
   const { t } = useTranslation();
   const { role } = useCurrentUser();
   const maya = useMayaOverviewQuery(farmId);
+  const [filters, setFilters] = useState(EMPTY_MAYA_FILTERS);
+  const [limit, setLimit] = useState(MAYA_PAGE);
   const data = maya.data;
+  const changeFilters = (next: MayaFilters) => {
+    setFilters(next);
+    setLimit(MAYA_PAGE);
+  };
+  // The category stays, as in the prototype (P:12008): only kvartal, variety, type and search are set.
+  const explain = (parcelId: string, varietyId: string) =>
+    changeFilters({ ...filters, parcelId, varietyId, type: '', q: '' });
   if (maya.isError) return <ErrorState error={maya.error} onRetry={() => void maya.refetch()} />;
   if (!data) return <ListSkeleton rows={6} />;
   const isEmpty = data.fruits.length === 0 && data.parcels.length === 0;
 
   return (
-    <section className="rounded-card border border-border bg-surface p-[18px]">
-      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-[10px]">
-        <h2 className="flex items-center gap-2 text-input font-semibold text-ink">
-          <Calculator aria-hidden className="size-4 text-brand-600" />
-          {t('finance.maya.title')}
-        </h2>
-        <div className="flex flex-wrap items-center gap-[10px]">
-          <span className="rounded-control border border-hairline bg-canvas px-[10px] py-[7px] text-badge font-semibold text-muted">
-            {t('finance.maya.seasonsCurrent', { count: data.seasonCount })}
-          </span>
-          {/* Mühasib has no Əkmələr module: the link would end on a blocked page. */}
-          {canSee(role, 'plantings') && (
-            <Link
-              to={MODULE_PATHS.plantings}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-[7px] text-label font-semibold text-ink-2 hover:bg-canvas"
-            >
-              <CalendarRange aria-hidden className="size-[13px]" />
-              {t('finance.maya.manageSeasons')}
-            </Link>
-          )}
+    <div className="flex flex-col gap-[14px]">
+      <section className="rounded-card border border-border bg-surface p-[18px]">
+        <div className="mb-1.5 flex flex-wrap items-center justify-between gap-[10px]">
+          <h2 className="flex items-center gap-2 text-input font-semibold text-ink">
+            <Calculator aria-hidden className="size-4 text-brand-600" />
+            {t('finance.maya.title')}
+          </h2>
+          <div className="flex flex-wrap items-center gap-[10px]">
+            <span className="rounded-control border border-hairline bg-canvas px-[10px] py-[7px] text-badge font-semibold text-muted">
+              {t('finance.maya.seasonsCurrent', { count: data.seasonCount })}
+            </span>
+            {/* Mühasib has no Əkmələr module: the link would end on a blocked page. */}
+            {canSee(role, 'plantings') && (
+              <Link
+                to={MODULE_PATHS.plantings}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-[7px] text-label font-semibold text-ink-2 hover:bg-canvas"
+              >
+                <CalendarRange aria-hidden className="size-[13px]" />
+                {t('finance.maya.manageSeasons')}
+              </Link>
+            )}
+          </div>
         </div>
-      </div>
 
-      {isEmpty && (
-        <div className="mt-3">
-          <Callout tone="info">{t('finance.maya.empty')}</Callout>
-        </div>
-      )}
-      {data.fruits.length > 0 && <FruitTable fruits={data.fruits} isAllFarms={farmId === null} />}
-      {data.parcels.length > 0 && <ParcelTable parcels={data.parcels} />}
-      {data.unallocated.map((row) => (
-        <p key={row.farmName} className={NOTE}>
-          {t('finance.maya.unallocated', { farm: row.farmName, amount: formatMoney(row.amount) })}
-        </p>
-      ))}
-    </section>
+        {isEmpty && (
+          <div className="mt-3">
+            <Callout tone="info">{t('finance.maya.empty')}</Callout>
+          </div>
+        )}
+        {data.fruits.length > 0 && (
+          <FruitTable fruits={data.fruits} isAllFarms={farmId === null} onExplain={explain} />
+        )}
+        {data.parcels.length > 0 && <ParcelTable parcels={data.parcels} onExplain={explain} />}
+        {data.unallocated.map((row) => (
+          <p key={row.farmName} className={NOTE}>
+            {t('finance.maya.unallocated', { farm: row.farmName, amount: formatMoney(row.amount) })}
+          </p>
+        ))}
+      </section>
+      <MayaExplain
+        farmId={farmId}
+        parcels={data.parcels}
+        filters={filters}
+        limit={limit}
+        onFilters={changeFilters}
+        onMore={() => setLimit((current) => current + MAYA_PAGE)}
+      />
+    </div>
   );
 }
 
-function FruitTable({ fruits, isAllFarms }: { fruits: MayaFruit[]; isAllFarms: boolean }) {
+function FruitTable({
+  fruits,
+  isAllFarms,
+  onExplain,
+}: {
+  fruits: MayaFruit[];
+  isAllFarms: boolean;
+  onExplain: (parcelId: string, varietyId: string) => void;
+}) {
   const { t } = useTranslation();
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const toggle = (key: string) =>
@@ -184,11 +215,14 @@ function FruitTable({ fruits, isAllFarms }: { fruits: MayaFruit[]; isAllFarms: b
                 {isOpen && (
                   <div className="border-t border-divider bg-canvas">
                     {fruit.varieties.map((variety) => (
-                      <div
+                      <button
                         key={variety.name}
+                        type="button"
+                        title={t('finance.maya.explainVariety')}
+                        onClick={() => onExplain('', variety.id)}
                         className={cn(
                           FRUIT_GRID,
-                          'min-h-11 border-t border-divider py-[9px] pr-[15px] pl-[39px]',
+                          'min-h-11 w-full border-t border-divider py-[9px] pr-[15px] pl-[39px] text-left hover:bg-surface',
                         )}
                       >
                         <span className="flex min-w-0 flex-wrap items-center gap-[7px]">
@@ -219,7 +253,7 @@ function FruitTable({ fruits, isAllFarms }: { fruits: MayaFruit[]; isAllFarms: b
                               })}
                         </span>
                         <Margin value={variety.marginE4} className="text-label" unit />
-                      </div>
+                      </button>
                     ))}
                   </div>
                 )}
@@ -257,7 +291,13 @@ function Margin({
   );
 }
 
-function ParcelTable({ parcels }: { parcels: MayaParcel[] }) {
+function ParcelTable({
+  parcels,
+  onExplain,
+}: {
+  parcels: MayaParcel[];
+  onExplain: (parcelId: string, varietyId: string) => void;
+}) {
   const { t } = useTranslation();
   const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: 'parcel', dir: 1 });
   const [product, setProduct] = useState('');
@@ -335,6 +375,7 @@ function ParcelTable({ parcels }: { parcels: MayaParcel[] }) {
             <ParcelRow
               key={parcel.parcelId}
               parcel={parcel}
+              onExplain={onExplain}
               isOpen={open === parcel.parcelId}
               onToggle={() =>
                 setOpen((current) => (current === parcel.parcelId ? null : parcel.parcelId))
@@ -387,10 +428,12 @@ function HeadButton({
 
 function ParcelRow({
   parcel,
+  onExplain,
   isOpen,
   onToggle,
 }: {
   parcel: MayaParcel;
+  onExplain: (parcelId: string, varietyId: string) => void;
   isOpen: boolean;
   onToggle: () => void;
 }) {
@@ -475,9 +518,17 @@ function ParcelRow({
                 </thead>
                 <tbody>
                   {parcel.varieties.map((row) => (
-                    <tr key={row.name} className="border-t border-divider">
+                    <tr
+                      key={row.name}
+                      title={t('finance.maya.explainRow')}
+                      onClick={() => onExplain(parcel.parcelId, row.id)}
+                      className="cursor-pointer border-t border-divider hover:bg-surface"
+                    >
                       <td className="px-3 py-[9px] text-compact font-semibold text-ink">
-                        {row.name}
+                        {/* The row takes the click; the button brings it to the keyboard. */}
+                        <button type="button" className="text-left">
+                          {row.name}
+                        </button>
                       </td>
                       <td className="px-[10px] py-[9px] text-right text-compact text-ink-3 tnum">
                         {formatKg(row.harvestGram)}
