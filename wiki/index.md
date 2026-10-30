@@ -11,9 +11,9 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 
 ## Resume here
 Next session: read [[Start Here]] first (reading order, rules), then continue from this section. Phase 17 Finance (owner 2026-10-30: Finance before Materials 16h / 16i; continuous mode until «dayan»): 17a-17h done
-(on `main`), 17i-17l done on branch `feat/finance-17i` (pushed, not merged). Next step: **17m** salary (see [[Finance]] «Next»). Materials 16a-16i
+(on `main`), 17i-17m done on branch `feat/finance-17i` (pushed, not merged). Next step: **17n** period lock (see [[Finance]] «Next»). Materials 16a-16i
 done (iteration 2 complete). Owner rule 2026-10-29: prototype pickers are [[SearchSelect]], never native selects. Details: [[Finance]] «Next»; latest entry in [[log]];
-repo `progress.md` «RESUME HERE» holds the same pointer plus working rules. Open: Q20, Q21, Q23, Q25-Q38, Q50-Q53 (defaults applied); AN-49..AN-125.
+repo `progress.md` «RESUME HERE» holds the same pointer plus working rules. Open: Q20, Q21, Q23, Q25-Q38, Q50-Q53 (defaults applied); AN-49..AN-126.
 
 ## Start here
 - [[Start Here]] - what Shoomla and this frontend are, reading order, end-of-phase routine, outside sources.

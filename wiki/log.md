@@ -382,3 +382,8 @@ Back to [[index]].
 - Attention accordion, «maya NATAMAM» note, forecast columns with a live preview, expected against real sales. Maya tab done.
 - Review high: 10 findings, 10 fixed (the worst: unsaved figures vanished on a filter or the toggle, the figure cells ate the row click). 221 tests, 1928 i18n keys, e2e 36/36. Forecast columns at 1280 match the prototype widths (170 / 115 / 90 / 110 / 165 / 250 / 130 / 150 / 110), 390 no side scroll
 - Repo 5a66efd on `feat/finance-17i`. Next: 17m. Pages: [[Finance]], [[Module Status]], [[API Needs]], [[index]].
+
+## [2026-10-30] build | Finance 17m - salary F10
+- «Maaş hesabla» modal: amounts, paid or owed, part payment, advance, previous debt, persons, kassa check; one `MW-` per employee.
+- Review high: 10 findings, 10 fixed (the worst: a typo in «İndi ödənilən» silently paid the full salary). 226 tests, 1989 i18n keys, e2e 36/36. The prototype has no monthly staff in this demo, so F10 was built from its markup, not measured; ours has no overflow at 390
+- Repo 50a9562 on `feat/finance-17i`. Next: 17n. Pages: [[Finance]], [[Module Status]], [[API Needs]], [[index]].

@@ -457,3 +457,14 @@ rows follow its markup. 390px: no side scroll, not compared side by side.
 | Emptying a saved forecast asks first | clearing a recorded figure is a delete (owner rule 2026-10-29) |
 | Fields disabled for read-only roles  | the backend refuses them; the prototype has no role check here |
 | A failed preview says «hesablanmadı» | the prototype computes locally                                 |
+
+## Finance 17m (salary F10)
+
+The prototype demo has no monthly staff, so its modal cannot be opened: built from its markup, not measured.
+
+| Difference                                     | Why                                                         |
+| ---------------------------------------------- | ----------------------------------------------------------- |
+| «Maaş hesabla» disabled in «Bütün bağlar»      | one run is one farm (S8:214), the payer is checked per farm |
+| «İndi ödənilən» capped at salary minus advance | S8:214; the prototype caps at the salary                    |
+| Row wraps at 390                               | the name fell under the amount                              |
+| «+ İşçi əlavə et» disabled, «tezliklə»         | comes with the employee registry                            |

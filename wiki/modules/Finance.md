@@ -93,6 +93,12 @@ purchases, stocktake shortages and the [[Field Work]] wages already write financ
   amber + required reason sent as `lateReason`. Header «Yeni məsrəf» live. `ComingSoon` is `relative` (its sr-only
   hint widened finance pages to 432px on phones). Parity with screenshots 1280 / 390 equal. Review high: 10 findings,
   9 fixed. Verify 179 tests, i18n 1575; e2e finance 4. Next: 17i Sərmayə.
+- **17m done (repo 50a9562)**: F10 `SalaryDialog` (P:3962-4018) from «Maaş hesabla": month in the header
+  (`Modal.headerAction`), early-month reason, per employee checkbox, amount with a reason when it differs from the card,
+  «Ödənildi / Veriləcək», part payment, advance note, previous months' debt and «Ödə — qalıq» through F5, persons,
+  over-kassa box, footer totals from `/finance/salaries/preview` (AN-126). 409 `DUPLICATE` marks the row. Disabled in
+  «Bütün bağlar»: one run is one farm (S8:214). Not built: start-month confirm (it lives in settings, P:9859), «Bu gün»
+  pending rows (AN-109), «İşçi əlavə et» (employee registry). Review high: 10 findings, 10 fixed (the worst: a typo in «İndi ödənilən» silently paid the full salary). 226 tests, 1989 i18n keys, e2e 36/36. The prototype has no monthly staff in this demo, so F10 was built from its markup, not measured; ours has no overflow at 390
 - **17l-3 done (repo 5a66efd)**: `MayaAttention` (P:1539-1555) with denominator, young and no-harvest points, the
   «maya NATAMAM» note, and `ForecastCells` (D-12, P:1574-1610): tons × price per kvartal, live figures from a preview,
   save with a toast, the expected against real sales line (AN-125). Row is now an overlay button, because inputs cannot
@@ -225,4 +231,4 @@ the prototype for UI, the backend for data and rules; a real conflict goes to [[
 
 ## Next
 
-17m salary, 17n period lock.
+17n period lock, 17n period lock.

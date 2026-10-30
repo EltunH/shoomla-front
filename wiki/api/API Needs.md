@@ -244,6 +244,7 @@ Source: repo `docs/API_NEEDS.md` rows AN-71..AN-77.
 | AN-123 | Maya tab: `/finance/maya/overview` with the farm × fruit average, varieties, kvartal rows, unallocated; all (inferred), mocked | |
 | AN-124 | Xərc-izahat: record grouping, `summary`, `q` / `type` / `categoryId`, crew on the line, a source for lines without a record, all-farms read; (inferred), mocked | |
 | AN-125 | Maya attention, `unpriced`, forecast on the overview, forecast preview and save; writers assumed Sahib and Mühasib; (inferred), mocked | |
+| AN-126 | Salary F10: rows of `/finance/salaries`, `/finance/salaries/preview`, balance type `EMPLOYEE`; one farm per run; counts for roles without SALARIES READ; (inferred), mocked | |
 
 17g mocks against existing rows: AN-93 Məsrəf list (`group`, `q`, `state`, comma `categoryId`, `state` / `remaining` /
 `partyOwed` / `source` / `sourceId`, `groupTotal`, `matchedTotal`), AN-94 year total, AN-95 record detail for every
