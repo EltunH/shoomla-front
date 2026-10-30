@@ -287,3 +287,12 @@ Back to [[index]].
   (shell chain checked grep, not the verify exit code), fixed in b4703cf; verify is now gated on its exit code.
 - Verify: 159 tests, i18n 1305 keys, build. Repo 4396590. Next: 17e. Session ended here for context (owner: «yeni
   sessiyadan davam etməliyik»). Pages: [[Finance]], [[Module Status]], [[index]].
+
+## [2026-10-30] build | Finance 17e - payments and ÖD void
+- Session resumed after `/compact` (owner: «davam elə»). Payment modal F5 with the open-record breakdown, overpay /
+  overdraft / B10 date from the preview, one receipt with targets; wage debts to `/payments/wages`; ÖD void F7 from
+  the cashbook ×. Mock allocator (targets, FIFO, advance). Parity 1280 / 390 equal for both modals.
+- Review high: 10 findings, 10 fixed (wage collect hidden, Menecer 403 told apart by `details.owed`, preview error
+  shown, B10 = latest picked record, stale preview during a refetch, advance order, registry refresh, AN-118).
+- Verify: 163 tests, i18n 1358 keys, build. Repo afdac70. Next: 17f. Pages: [[Finance]], [[Module Status]],
+  [[API Needs]], [[index]].

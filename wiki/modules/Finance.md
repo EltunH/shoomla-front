@@ -62,6 +62,19 @@ purchases, stocktake shortages and the [[Field Work]] wages already write financ
   debts per worker category from PAYABLE day-wage lines (weekly due, inferred). Finance tests pin the clock
   (2026-10-30). Tokens `variety-soft`, `aging-mid`; Modal width `partyBalance` (470).
 
+- **17e done (repo afdac70)**: `PaymentDialog` F5 «Ödə — {tərəf}» / «Ödəniş al — {tərəf}» from every `PayButton`
+  (Bu gün, Alacaq, Verəcək): intro per direction and party type (P:16050-16055), open-record breakdown for money out
+  with «Seç» / «Çıxar» (the amount refills from the backend `targetsRemaining`, never a frontend sum), overpay amber
+  and overdraft red from `POST /v1/payments/preview` (AN-96), kassa «{bağ} · qalıq X» locked to the payee's farm,
+  persons per R-26 v4 («Ödənişi tapşıran» + «Ödəyən» out, «Qəbul edən» in; [[SearchSelect]]), date not before the
+  latest picked record / oldest open item (B10). One receipt with `targets[]` to `POST /v1/payments`; a crew's wage
+  debt to `/payments/wages` (`categoryId`). `VoidPaymentDialog` F7 «Maliyyə qeydini ləğv et?» from the × on a live
+  `ÖD-` cashbook row (reason ≥ 3, `POST /v1/payments/{id}/cancel`; a 409 spent-cash answer shows the live kassa).
+  Roles: Sahib and Mühasib everything, Menecer only crew rows, Baxış no button; no «Ödəniş al» on an overpaid crew
+  (AN-118). Mock: `Payment` receipts, `allocate` (targets first, then oldest first, the rest an `ADVANCE` item),
+  payments in the kassa, cashbook and balances; checks 403 → 422 → 423 → 409. A payment also refreshes the registry
+  party lists. Employee (monthly salary) payments come with 17m.
+
 ## Scope
 
 Göndərmələr and Saxlama lotları are **in scope**: owner 2026-10-11, «Saxlama lotları və tara uçotu
@@ -122,7 +135,6 @@ the prototype for UI, the backend for data and rules; a real conflict goes to [[
 
 ## Next
 
-17e: payment modal F5 «Ödə — {tərəf}» / «Ödəniş al» (P:3219-3270, logic P:15752-15790; spec 3.5): party / wage /
-employee endpoints with `targets[]`, open-item breakdown, overpay and overdraft from a preview (AN-96), ÖD void from
-the cashbook (× on ÖD rows, F7), Menecer only wage / employee rows; wire `PayButton` in Today / Receivables /
-Payables. Then 17f kassa drawer (spec 8.1).
+17f: kassa drawer F4 (P:5993-6044, spec 3.4): four operations (mədaxil, məxaric, köçürmə, sahibkar çıxışı) and
+«Açılış qalığı» (Q52 default), persons per operation, transfer between farms in scope, overdraft from a preview
+(AN-96), KS void from the cashbook (Q53 default); header primary «Kassa əməliyyatı» goes live. Then 17g Məsrəf read.
