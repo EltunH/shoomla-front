@@ -539,3 +539,10 @@ Ids are stable; code comments cite Q1 and Q3.
 - Open: the note's figure mixes all fruits of the farm; the 19.10 decision names only the per-fruit average.
 - Recommended: restore the note as in the prototype. Alternative: keep it removed.
 - Source: `sources/wiki/Decisions.md:26`, `sources/wiki/Backlog.md:85`, P:12101, P:12535.
+
+### Q55 - Finance: scroll to Xərc-izahat after a variety click - DEFAULT APPLIED
+
+- A variety row in the Maya tables filters Xərc-izahat, which sits below the tables. The prototype does not scroll to
+  it (P:12008), so the click can look dead.
+- Default: as in the prototype, no scroll. Recommendation: add the scroll; it changes no layout.
+- Choice for the owner: a) keep it as the prototype, b) scroll to the card.

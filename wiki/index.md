@@ -13,7 +13,7 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 Next session: read [[Start Here]] first (reading order, rules), then continue from this section. Phase 17 Finance (owner 2026-10-30: Finance before Materials 16h / 16i; continuous mode until «dayan»): 17a-17h done
 (on `main`), 17i-17m done on branch `feat/finance-17i` (pushed, not merged). Next step: **17n** period lock (see [[Finance]] «Next»). Materials 16a-16i
 done (iteration 2 complete). Owner rule 2026-10-29: prototype pickers are [[SearchSelect]], never native selects. Details: [[Finance]] «Next»; latest entry in [[log]];
-repo `progress.md` «RESUME HERE» holds the same pointer plus working rules. Open: Q20, Q21, Q23, Q25-Q38, Q50-Q53 (defaults applied); AN-49..AN-126.
+repo `progress.md` «RESUME HERE» holds the same pointer plus working rules. Open: Q20, Q21, Q23, Q25-Q38, Q50-Q53, Q55 (defaults applied); AN-49..AN-126. Left behind in Finance, not phases yet: salary start-month confirm (settings, P:9859), «Bu gün» salary rows (AN-109), «İşçi əlavə et» (employee registry), Maya archive-season view, mock maya counts typed expenses only. Filled Maya rows and F10 follow the prototype markup, not a measurement: its demo has no such data. No PR yet: `gh` is not installed. `.claude/` stays untracked on purpose (local settings).
 
 ## Start here
 - [[Start Here]] - what Shoomla and this frontend are, reading order, end-of-phase routine, outside sources.
