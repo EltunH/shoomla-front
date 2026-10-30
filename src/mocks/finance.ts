@@ -66,6 +66,10 @@ export type FinanceEvent = {
   businessDate: string;
   machineId: string | null;
   note: string | null;
+  /** Sale fields (INCOME, PSl:25): product text, weight in grams; nisyə due date (R-28). */
+  product: string | null;
+  quantityGram: number | null;
+  dueDate: string | null;
   /** R-26: who ordered it; who paid it (PAID only). */
   assignedById: string | null;
   paidById: string | null;
@@ -100,6 +104,9 @@ const event = (
   businessDate: '2026-09-15',
   machineId: null,
   note: null,
+  product: null,
+  quantityGram: null,
+  dueDate: null,
   assignedById: null,
   paidById: null,
   status: 'CONFIRMED',
@@ -226,6 +233,71 @@ export const seedFinanceEvents = (): FinanceEvent[] => [
     // PAID: the seed has no supplier on f2, and an owed event needs a party of its own farm (3.10.5-fk).
     payment: 'PAID',
   }),
+  // Harvest sales `GS-` (MS §7 «Sales»; full sale fields come with 17j).
+  event({
+    farmId: 'f1',
+    docNo: 'GS-001',
+    kind: 'INCOME',
+    categoryId: 'fc-f1-crop-sales',
+    amount: 96_000,
+    payment: 'PAID',
+    partyId: 'pty-c-01',
+    product: 'Alma — Golden',
+    quantityGram: 1_200_000,
+    businessDate: '2026-09-20',
+    paidById: 'emp-f1-1',
+  }),
+  event({
+    farmId: 'f1',
+    docNo: 'GS-002',
+    kind: 'INCOME',
+    categoryId: 'fc-f1-crop-sales',
+    amount: 150_000,
+    payment: 'OWED',
+    partyId: 'pty-c-02',
+    product: 'Alma — Golden',
+    quantityGram: 2_000_000,
+    businessDate: '2026-09-25',
+    dueDate: '2026-11-20',
+  }),
+  event({
+    farmId: 'f2',
+    docNo: 'GS-003',
+    kind: 'INCOME',
+    categoryId: 'fc-f2-crop-sales',
+    amount: 300_000,
+    payment: 'OWED',
+    partyId: 'pty-c-04',
+    product: 'Alma — Mədrəsə',
+    quantityGram: 5_000_000,
+    businessDate: '2026-09-28',
+    dueDate: '2026-10-15',
+  }),
+  event({
+    farmId: 'f1',
+    docNo: 'GS-004',
+    kind: 'INCOME',
+    categoryId: 'fc-f1-crop-sales',
+    amount: 21_000,
+    payment: 'RETRO',
+    product: 'Armud',
+    quantityGram: 300_000,
+    businessDate: '2026-08-10',
+  }),
+  event({
+    farmId: 'f1',
+    docNo: 'GS-005',
+    kind: 'INCOME',
+    categoryId: 'fc-f1-crop-sales',
+    amount: 40_000,
+    payment: 'OWED',
+    partyId: 'pty-c-01',
+    product: 'Alma — Golden',
+    quantityGram: 500_000,
+    businessDate: '2026-10-02',
+    status: 'VOID',
+    voidReason: 'səhv müştəri',
+  }),
 ];
 
 /** Kassa balances the seed lands on; materials and field-work tests count on them (MS §7). */
@@ -284,4 +356,108 @@ export function seedCashOperations(): CashOperation[] {
     return amount > 0 ? [{ farmId, op: 'OPENING', amount, businessDate: '2026-01-01' }] : [];
   });
   return [...openings, ...CASH_OPERATIONS].map((seed, index) => cashOp(seed, index + 1));
+}
+
+// ---- Party balances (3.09 `party_balances`, S9:174-176; FINANCE_SPEC 2.3 items 3-4). ----
+
+/** Party opening balances (`party_opening_balances`, S9:156): + they owe us, − we owe them. */
+export type PartyOpening = {
+  partyId: string;
+  farmId: string;
+  amount: number;
+  businessDate: string;
+};
+
+/** One open item of a (party, farm): signed like the balance; payments (17e) will reduce them oldest first. */
+export type PartyItem = {
+  id: string;
+  kind: 'OPENING' | 'SALE' | 'EVENT' | 'PURCHASE' | 'WAGE';
+  docNo: string | null;
+  businessDate: string;
+  dueDate: string | null;
+  description: string;
+  quantityGram: number | null;
+  amount: number;
+};
+
+type PartyLedger = { events: FinanceEvent[]; purchases: Purchase[]; openings: PartyOpening[] };
+
+export function partyItems(
+  partyId: string,
+  farmId: string,
+  { events, purchases, openings }: PartyLedger,
+): PartyItem[] {
+  const opening = openings.find((item) => item.partyId === partyId && item.farmId === farmId);
+  return [
+    ...(opening
+      ? [
+          {
+            id: `op-${partyId}-${farmId}`,
+            kind: 'OPENING' as const,
+            docNo: null,
+            businessDate: opening.businessDate,
+            dueDate: null,
+            description: 'Açılış qalığı',
+            quantityGram: null,
+            amount: opening.amount,
+          },
+        ]
+      : []),
+    ...events
+      .filter(
+        (item) =>
+          item.status !== 'VOID' &&
+          item.payment === 'OWED' &&
+          item.partyId === partyId &&
+          item.farmId === farmId,
+      )
+      .map((item) => ({
+        id: item.id,
+        kind: item.kind === 'INCOME' ? ('SALE' as const) : ('EVENT' as const),
+        docNo: item.docNo,
+        businessDate: item.businessDate,
+        dueDate: item.dueDate,
+        description: item.product ?? '',
+        quantityGram: item.quantityGram,
+        amount: item.kind === 'INCOME' ? item.amount : -item.amount,
+      })),
+    ...purchases
+      .filter(
+        (item) =>
+          item.status !== 'VOID' &&
+          item.payMethod === 'CREDIT' &&
+          item.partyId === partyId &&
+          item.farmId === farmId,
+      )
+      .map((item) => ({
+        id: item.id,
+        kind: 'PURCHASE' as const,
+        docNo: item.docNo,
+        businessDate: item.businessDate,
+        dueDate: item.dueDate,
+        description: '',
+        quantityGram: null,
+        amount: -(item.amount ?? 0),
+      })),
+  ].toSorted((a, b) => a.businessDate.localeCompare(b.businessDate));
+}
+
+export const partyBalance = (partyId: string, farmId: string, ledger: PartyLedger) =>
+  partyItems(partyId, farmId, ledger).reduce((sum, item) => sum + item.amount, 0);
+
+/**
+ * Openings sized so each party's balance equals its registry fixture `balance` (MS §7 «Party openings»; registry AN-2
+ * reads the same figure). Parties without a fixture balance open at 0.
+ */
+export function seedPartyOpenings(
+  parties: { id: string; farmId: string; balance?: number | null }[],
+): PartyOpening[] {
+  const ledger = { events: seedFinanceEvents(), purchases: seedPurchases(), openings: [] };
+  return parties.flatMap((party) => {
+    if (party.balance === null || party.balance === undefined) return [];
+    const amount = party.balance - partyBalance(party.id, party.farmId, ledger);
+    return amount === 0
+      ? []
+      : [{ partyId: party.id, farmId: party.farmId, amount, businessDate: '2026-01-01' }];
+  });
 }
