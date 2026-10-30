@@ -50,6 +50,18 @@ purchases, stocktake shortages and the [[Field Work]] wages already write financ
   rows, opening «Açılış qalığı»), refuses farms outside the scope (403). A purchase also refreshes `financeKeys.all`.
   Section cards («Bu gün», Alacaq / Verəcək) moved to 17d so cards and lists read the same backend totals.
 
+- **17d done (repo 4396590)**: «Kassa» top = `BalanceSections` (cards from `GET /v1/balances/summary` AN-104:
+  «Bu gün» out / in + row counts, Alacaq / Verəcək — kənar; inter-farm cards «tezliklə» AN-102), `TodaySection`
+  (`GET /v1/balances/today` AN-103: rows per party with type chip, «bu gün» / «gecikib N gün», N qeyd, cəmi borc,
+  schedule; card totals from the summary), `ReceivablesSection` (`GET /v1/balances?side=RECEIVABLE&bucket`, aging
+  chips + «Hamısı ×», header = backend list total, eye / name → `PartyBalanceDialog` on `GET /v1/balances/{partyId}`:
+  opening, sales total, payments in, last move, age, current, open items), `PayablesSection` (`side=PAYABLE&type&sort
+  &from&to`, `types` facet, debounced range, amber range-sum strip from the backend). «Ödə» / «Ödəniş al»
+  (`PayButton`) «tezliklə» until 17e; worker schedule chip does not cycle (AN-103). Mock: party ledger in
+  `src/mocks/finance.ts` (openings sized to registry fixture balances, sales GS-001..005, credit purchases), wage
+  debts per worker category from PAYABLE day-wage lines (weekly due, inferred). Finance tests pin the clock
+  (2026-10-30). Tokens `variety-soft`, `aging-mid`; Modal width `partyBalance` (470).
+
 ## Scope
 
 Göndərmələr and Saxlama lotları are **in scope**: owner 2026-10-11, «Saxlama lotları və tara uçotu
@@ -110,6 +122,7 @@ the prototype for UI, the backend for data and rules; a real conflict goes to [[
 
 ## Next
 
-17d: balance sections of «Kassa» - section cards (P:2017, totals AN-104), «Bu gün» (AN-103), Alacaq — kənar with aging
-chips (`GET /v1/balances?side`), Verəcək — kənar with type / sort / range (AN-104), party and nisyə detail modals;
-bağlararası sections «tezliklə» (AN-102). Spec 2.3 items 1-5.
+17e: payment modal F5 «Ödə — {tərəf}» / «Ödəniş al» (P:3219-3270, logic P:15752-15790; spec 3.5): party / wage /
+employee endpoints with `targets[]`, open-item breakdown, overpay and overdraft from a preview (AN-96), ÖD void from
+the cashbook (× on ÖD rows, F7), Menecer only wage / employee rows; wire `PayButton` in Today / Receivables /
+Payables. Then 17f kassa drawer (spec 8.1).

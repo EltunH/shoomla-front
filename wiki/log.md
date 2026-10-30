@@ -280,3 +280,10 @@ Back to [[index]].
 - Review high: 10 findings, 7 fixed, 3 kept (paging-meta count with `totalCapped`; two mock helper copies; no plural
   keys repo-wide). Verify: 156 tests, i18n 1234 keys, build; e2e 26 passed. Repo 76d5505. Next: 17d. Pages:
   [[Finance]], [[Modal]], [[Auth and Shell]], [[Module Status]], [[index]].
+
+## [2026-10-30] build | Finance 17d - Kassa balance sections
+- Section cards, «Bu gün», receivables (aging, party detail), payables (type / sort / range); mock party ledger and
+  wage debts. Review high: 10 findings, 9 fixed, 1 kept (plural keys). Incident: 5e7b6c9 committed with a red test
+  (shell chain checked grep, not the verify exit code), fixed in b4703cf; verify is now gated on its exit code.
+- Verify: 159 tests, i18n 1305 keys, build. Repo 4396590. Next: 17e. Session ended here for context (owner: «yeni
+  sessiyadan davam etməliyik»). Pages: [[Finance]], [[Module Status]], [[index]].
