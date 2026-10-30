@@ -231,4 +231,4 @@ the prototype for UI, the backend for data and rules; a real conflict goes to [[
 
 ## Next
 
-17n period lock, 17n period lock.
+17n period lock.
