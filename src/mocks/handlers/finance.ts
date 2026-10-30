@@ -5,19 +5,24 @@ import { cashbookKindSchema, type CashbookRow } from '@/features/finance';
 import { env } from '@/shared/config/env';
 import { db } from '../db';
 import { EMPLOYEES, TASK_TYPES, WORKER_CATEGORIES } from '../fieldWork';
+import { toRowRanges } from '@/features/field-work';
 import { todayIso } from '@/features/plantings';
 import {
   allocate,
   cashBalance,
   type CashOperation,
+  type ExpenseLine,
   FINANCE_CATEGORIES,
+  type FinanceEvent,
   partyItems,
   type PartyItem,
   type Payment,
 } from '../finance';
-import { FARM_SETTINGS, FARMS, STAMP } from '../fixtures';
+import { FARM_SETTINGS, FARMS, PRODUCTS, STAMP } from '../fixtures';
+import { parcelFigures } from '../land';
 import { MACHINES } from '../machinery';
 import { materialOf } from '../materials';
+import { VARIETIES } from '../plantings';
 import { apiError, ok, page } from '../respond';
 import { guard, userFromRequest } from '../session';
 
@@ -55,6 +60,9 @@ function farmsOf(request: Request) {
   return FARMS.filter((farm) => inScope(farm.id));
 }
 const outOfScope = () => apiError(403, 'FORBIDDEN_SCOPE', 'Farm outside the user scope');
+/** R-26 persons: an active employee of one of the farms (S9:91). */
+const isEmployee = (id: string | null | undefined, farmIds: string[]) =>
+  EMPLOYEES.some((item) => item.id === id && farmIds.includes(item.farmId) && item.active);
 
 const kassaOf = (farmId: string) =>
   cashBalance(farmId, {
@@ -541,10 +549,8 @@ function recordPayment(request: Request, payee: Payee, data: PaymentData) {
   const earliest = picked.at(-1)?.businessDate ?? minDate;
   if (earliest && data.businessDate < earliest) return fieldError('businessDate', 'B10');
   // R-26 v4: money in names who received it; money out who ordered it and who paid.
-  const isEmployee = (id: string | null | undefined) =>
-    EMPLOYEES.some((item) => item.id === id && item.farmId === data.farmId && item.active);
-  if (!isEmployee(data.executedById)) return fieldError('executedById', 'R-26');
-  if (data.direction === 'OUT' && !isEmployee(data.assignedById)) {
+  if (!isEmployee(data.executedById, [data.farmId])) return fieldError('executedById', 'R-26');
+  if (data.direction === 'OUT' && !isEmployee(data.assignedById, [data.farmId])) {
     return fieldError('assignedById', 'R-26');
   }
   if (data.direction === 'IN' && data.assignedById) return fieldError('assignedById', 'R-26');
@@ -612,6 +618,148 @@ const hasOpening = (farmId: string) =>
 
 type CashOpData = z.infer<typeof cashOpBody>;
 
+const expenseLineBody = z.object({
+  parcelId: z.string(),
+  varietyId: z.string().nullish(),
+  rowRanges: z.string().nullish(),
+  amount: z.number().int(),
+});
+const expensePreviewBody = z.object({
+  farmId: z.string(),
+  businessDate: z.string(),
+  payment: z.enum(['PAID', 'OWED', 'RETRO']),
+  amount: z.number().int().optional(),
+  lines: z.array(expenseLineBody).optional(),
+});
+const expenseBody = expensePreviewBody.extend({
+  kind: z.literal('EXPENSE'),
+  categoryId: z.string(),
+  partyId: z.string().nullish(),
+  amount: z.number().int(),
+  assignedById: z.string().nullish(),
+  paidById: z.string().nullish(),
+  machineId: z.string().nullish(),
+  note: z.string().nullish(),
+  lateReason: z.string().nullish(),
+  clientUuid: z.string(),
+});
+type ExpenseLineData = z.infer<typeof expenseLineBody>;
+type ExpenseData = z.infer<typeof expenseBody>;
+
+/**
+ * R-05 per line (S8:108, P:15549-15556): a picked variety is planted on the parcel; rows are «5» or «1-15» inside the
+ * parcel, and the variety is on every row of the range. An empty row text means the whole parcel.
+ */
+function lineError(line: ExpenseLineData, index: number) {
+  const planted = db.plantings.filter(
+    (item) => item.parcelId === line.parcelId && item.varietyId === line.varietyId,
+  );
+  if (line.varietyId && planted.length === 0) return { index, rowsInvalid: false, missingRows: [] };
+  const text = line.rowRanges?.trim() ?? '';
+  if (!text) return null;
+  const parcel = db.parcels.find((item) => item.id === line.parcelId);
+  const span = toRowRanges(text)?.[0];
+  const rowCount = parcel ? parcelFigures(parcel).rowCount : 0;
+  if (!span || span.fromRow < 1 || span.toRow < span.fromRow || span.toRow > rowCount) {
+    return { index, rowsInvalid: true, missingRows: [] };
+  }
+  if (!line.varietyId) return null;
+  const rows = new Set(
+    planted.flatMap((item) =>
+      item.rowRanges.flatMap((range) =>
+        Array.from({ length: range.toRow - range.fromRow + 1 }, (_, at) => range.fromRow + at),
+      ),
+    ),
+  );
+  const missingRows: number[] = [];
+  for (let row = span.fromRow; row <= span.toRow; row++) if (!rows.has(row)) missingRows.push(row);
+  return missingRows.length ? { index, rowsInvalid: false, missingRows } : null;
+}
+
+/** R-07f (S8:210): the closed seasons of the products the record lands on (the lines' parcels, or the whole farm). */
+function lateSeasons(farmId: string, date: string, lines: ExpenseLineData[] | undefined) {
+  const products = lines?.length
+    ? lines.map((line) => db.parcels.find((item) => item.id === line.parcelId)?.productId)
+    : PRODUCTS.filter((product) => product.farmId === farmId).map((product) => product.id);
+  return db.seasons
+    .filter(
+      (season) =>
+        season.farmId === farmId &&
+        season.status === 'CLOSED' &&
+        products.includes(season.productId) &&
+        season.startOn <= date &&
+        season.endOn !== null &&
+        date <= season.endOn,
+    )
+    .map((season) => ({
+      productName: PRODUCTS.find((product) => product.id === season.productId)?.name ?? '',
+      startOn: season.startOn,
+      endOn: season.endOn ?? '',
+    }));
+}
+
+const lineTotal = (lines: ExpenseLineData[] | undefined) =>
+  (lines ?? []).reduce((sum, line) => sum + line.amount, 0);
+
+/** FN-4 checks in the backend's order: scope 403, fields 422, R-52 423, R-01 409. */
+function expenseViolation(request: Request, data: ExpenseData) {
+  if (!inUserScope(request, data.farmId)) return outOfScope();
+  const category = FINANCE_CATEGORIES.find(
+    (item) => item.id === data.categoryId && item.farmId === data.farmId,
+  );
+  if (!category || category.kind !== 'EXPENSE') return fieldError('categoryId', 'R-06');
+  if (data.amount <= 0) return fieldError('amount');
+  if (data.businessDate > todayIso()) return fieldError('businessDate', '3.0.9-3');
+  const party = db.parties.find((item) => item.id === data.partyId);
+  if (data.partyId && (!party || !party.active || party.farmId !== data.farmId)) {
+    return fieldError('partyId', '3.10.5-fk');
+  }
+  if (data.payment === 'OWED' && !data.partyId) return fieldError('partyId');
+  if (data.lines?.length) {
+    const ownParcel = (line: ExpenseLineData) =>
+      db.parcels.some((item) => item.id === line.parcelId && item.farmId === data.farmId);
+    if (
+      !data.lines.every((line) => ownParcel(line) && line.amount > 0) ||
+      lineTotal(data.lines) !== data.amount ||
+      data.lines.some((line, index) => lineError(line, index))
+    ) {
+      return fieldError('lines', 'R-05');
+    }
+  }
+  // R-26 v4 (P:15611-15612): who ordered it unless «Köhnə qeyd»; who paid only when cash leaves.
+  const farm = [data.farmId];
+  if (data.payment === 'RETRO') {
+    if (data.assignedById || data.paidById) return fieldError('assignedById', 'R-26');
+  } else {
+    if (!isEmployee(data.assignedById, farm)) return fieldError('assignedById', 'R-26');
+    if (data.payment === 'PAID' && !isEmployee(data.paidById, farm)) {
+      return fieldError('paidById', 'R-26');
+    }
+    if (data.payment === 'OWED' && data.paidById) return fieldError('paidById', 'R-26');
+  }
+  if (
+    data.machineId &&
+    !MACHINES.some((item) => item.id === data.machineId && item.farmId === data.farmId)
+  ) {
+    return fieldError('machineId', '3.8.5-machine');
+  }
+  if (
+    lateSeasons(data.farmId, data.businessDate, data.lines).length > 0 &&
+    (data.lateReason?.trim().length ?? 0) < 3
+  ) {
+    return fieldError('lateReason', 'R-07f');
+  }
+  if (isLocked(data.farmId, data.businessDate)) return locked();
+  const balance = kassaOf(data.farmId);
+  if (data.payment === 'PAID' && data.amount > balance) {
+    return apiError(409, 'OVERDRAFT', 'Expense is over the farm cash balance', {
+      rule: 'R-01',
+      details: { balance },
+    });
+  }
+  return null;
+}
+
 /** The checks of `POST /v1/cash-operations` in the backend's order: 403 → 422 → 423 → 409 (S8:199). */
 function cashOpViolation(request: Request, data: CashOpData) {
   const isTransfer = data.op === 'TRANSFER';
@@ -633,8 +781,6 @@ function cashOpViolation(request: Request, data: CashOpData) {
   if (data.op === 'CASH_OUT' && (data.note?.trim().length ?? 0) < 3) return fieldError('note');
   // R-26 v4 (F-6): money out names who ordered it and who paid; money in who received it; an opening nobody.
   // The payer / receiver works at the kassa the money leaves / enters; a transfer may be ordered from either farm.
-  const isEmployee = (id: string | null | undefined, of: string[]) =>
-    EMPLOYEES.some((item) => item.id === id && of.includes(item.farmId) && item.active);
   if (isCashOut(data.op)) {
     if (!isEmployee(data.assignedById, farms)) return fieldError('assignedById', 'R-26');
     if (!isEmployee(data.executedById, [data.farmId])) return fieldError('executedById', 'R-26');
@@ -689,6 +835,26 @@ const categoryName = (id: string) =>
 const partyTypeOf = (id: string | null) =>
   db.parties.find((party) => party.id === id)?.type ?? null;
 const decimal = (value: number, scale: number) => String(value / scale).replace('.', ',');
+const parcelText = (id: string) => {
+  const parcel = db.parcels.find((item) => item.id === id);
+  const product = PRODUCTS.find((item) => item.id === parcel?.productId)?.name ?? '';
+  return `${product} bağı · Kvartal ${String(parcel?.position ?? '')}`;
+};
+/** `finScopeStr` lines (P:8114): «Alma bağı · Kvartal 1: 300 ₼ · hədəf: Gala · cərgə 1-15». */
+const linesText = (lines: ExpenseLine[]) =>
+  lines
+    .map((line) =>
+      [
+        `${parcelText(line.parcelId)}: ${decimal(line.amount, 100)} ₼`,
+        line.varietyId
+          ? `hədəf: ${VARIETIES.find((item) => item.id === line.varietyId)?.name ?? ''}`
+          : null,
+        line.rowRanges ? `cərgə ${line.rowRanges}` : null,
+      ]
+        .filter(Boolean)
+        .join(' · '),
+    )
+    .join('   ·   ');
 
 /**
  * Every Məsrəf row of the farms like the backend would join it (AN-93): manual and salary events, the `EXPENSE`
@@ -729,9 +895,9 @@ function expenseRows(farmIds: string[]): ExpenseMockRow[] {
         partyId: item.partyId,
         partyName: partyName(item.partyId),
         partyType: partyTypeOf(item.partyId),
-        // The scope first, like `finScopeStr` (P:8112): the seed events have no parcel lines (whole farm).
+        // The scope first, like `finScopeStr` (P:8112): the whole farm, or each kvartal line with its target.
         description: [
-          `Ümumi bağ xərci — ${farmName(item.farmId)}`,
+          item.lines ? linesText(item.lines) : `Ümumi bağ xərci — ${farmName(item.farmId)}`,
           machine ? `texnika: ${machine}` : null,
           item.note ? `qeyd: ${item.note}` : null,
         ]
@@ -956,6 +1122,78 @@ export const financeHandlers = [
       editable: (row.source === 'MANUAL' || row.source === 'SALARY') && row.state !== 'VOID',
     });
   }),
+  // AN-96 (inferred path): the line Σ, the kassa and overdraft, the late-season gate and the line row checks.
+  http.post(`${v1}/finance/events/preview`, async ({ request }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const body = expensePreviewBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const { farmId, businessDate, payment, amount, lines } = body.data;
+    if (!inUserScope(request, farmId)) return outOfScope();
+    const total = lines?.length ? lineTotal(lines) : (amount ?? 0);
+    const cash = kassaOf(farmId);
+    return ok({
+      total,
+      cashBalance: cash,
+      overdraft:
+        payment === 'PAID' && total > cash ? { balance: cash, shortfall: total - cash } : null,
+      lateSeasons: lateSeasons(farmId, businessDate, lines),
+      lineErrors: (lines ?? []).flatMap((line, index) => lineError(line, index) ?? []),
+    });
+  }),
+
+  // FN-4 (PFn:78): a farm-level or split expense; a paid one leaves the kassa.
+  http.post(`${v1}/finance/events`, async ({ request }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const body = expenseBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const { data } = body;
+    const retry = db.financeEvents.find(
+      (item) => item.id === db.createdByClient.get(data.clientUuid),
+    );
+    if (retry) return ok(retry, 201);
+    const violation = expenseViolation(request, data);
+    if (violation) return violation;
+    // `MS-` numbers run on from the seed (one series per organisation).
+    const sequence = String(
+      db.financeEvents.filter((item) => item.docNo.startsWith('MS-')).length + 1,
+    ).padStart(3, '0');
+    const record: FinanceEvent = {
+      id: `ev-ms-${sequence}`,
+      farmId: data.farmId,
+      docNo: `MS-${sequence}`,
+      kind: 'EXPENSE',
+      categoryId: data.categoryId,
+      partyId: data.partyId ?? null,
+      amount: data.amount,
+      payment: data.payment,
+      businessDate: data.businessDate,
+      machineId: data.machineId ?? null,
+      lines: data.lines?.length
+        ? data.lines.map((line) => ({
+            parcelId: line.parcelId,
+            varietyId: line.varietyId ?? null,
+            rowRanges: line.rowRanges?.trim() || null,
+            amount: line.amount,
+          }))
+        : null,
+      note: data.note?.trim() || null,
+      lateReason: data.lateReason?.trim() || null,
+      product: null,
+      quantityGram: null,
+      dueDate: null,
+      assignedById: data.assignedById ?? null,
+      paidById: data.paidById ?? null,
+      status: 'CONFIRMED',
+      voidReason: null,
+      createdAt: new Date().toISOString(),
+    };
+    db.financeEvents = [record, ...db.financeEvents];
+    db.createdByClient.set(data.clientUuid, record.id);
+    return ok(record, 201);
+  }),
+
   // FN-5 `POST /v1/finance/events/{id}/cancel` (S8:57): typed-in and salary events; auto rows 422 (void the source).
   // Order 409 → 423 → 422 (S8:199).
   http.post(`${v1}/finance/events/:id/cancel`, async ({ request, params: path }) => {

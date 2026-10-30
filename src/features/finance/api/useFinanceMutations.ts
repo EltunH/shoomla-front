@@ -1,8 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { materialKeys } from '@/features/materials';
+import { plantingKeys } from '@/features/plantings';
 import { partyKeys } from '@/features/registry';
 import { isApiError } from '@/shared/api';
-import type { CashOperationRequest, ExpenseRow, PaymentRequest } from '../types';
+import type { CashOperationRequest, ExpenseRequest, ExpenseRow, PaymentRequest } from '../types';
 import { financeApi, financeKeys } from './financeApi';
 
 /**
@@ -43,6 +44,22 @@ export function useCreateCashOperationMutation() {
   return useMutation({
     mutationFn: (body: CashOperationRequest) => financeApi.createCashOperation(body),
     onSettled: (_data, error) => refresh(error),
+  });
+}
+
+export function useCreateExpenseMutation() {
+  const refresh = useFinanceRefresh();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: ExpenseRequest) => financeApi.createExpense(body),
+    onSettled: (_data, error, body) =>
+      Promise.all([
+        refresh(error),
+        // A kvartal line goes to the variety cost price the plantings season shows (S8:26).
+        !error &&
+          body.lines &&
+          queryClient.invalidateQueries({ queryKey: plantingKeys.farm(body.farmId) }),
+      ]),
   });
 }
 

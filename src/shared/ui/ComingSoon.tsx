@@ -12,7 +12,9 @@ export function ComingSoon({ children, className }: { children: ReactNode; class
   return (
     <span
       title={hint}
-      className={cn('inline-flex cursor-not-allowed *:pointer-events-none', className)}
+      // `relative` keeps the absolute screen-reader hint inside the wrapper: anchored to a farther ancestor it escapes a
+      // scrolling strip and widens the phone page (the finance lock chip did, 17h).
+      className={cn('relative inline-flex cursor-not-allowed *:pointer-events-none', className)}
     >
       {children}
       <span className="sr-only">{hint}</span>

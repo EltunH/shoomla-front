@@ -229,6 +229,37 @@ export const cashOperationPreviewSchema = z.object({
   overdraft: z.object({ balance: z.number().int() }).nullable(),
 });
 
+/**
+ * Məsrəf drawer figures (AN-96, inferred path `POST /v1/finance/events/preview`): the line Σ the save sends as the
+ * amount (C13), the kassa and its overdraft with the shortfall the «Sahibkar qoyuluşu» prefill takes (C14), the closed
+ * seasons the date falls in (R-07f gate), and per-line row errors (R-05).
+ */
+export const expensePreviewSchema = z.object({
+  total: z.number().int(),
+  cashBalance: z.number().int(),
+  overdraft: z.object({ balance: z.number().int(), shortfall: z.number().int() }).nullable(),
+  lateSeasons: z.array(
+    z.object({ productName: z.string(), startOn: z.string(), endOn: z.string() }),
+  ),
+  lineErrors: z.array(
+    z.object({
+      index: z.number().int(),
+      /** «5» or «1-15» inside the parcel's rows. */
+      rowsInvalid: z.boolean(),
+      /** Rows of the range where the picked variety is not planted. */
+      missingRows: z.array(z.number().int()),
+    }),
+  ),
+});
+
+/** `MS-` record as `POST /v1/finance/events` answers it (FN-4); names beyond `id`, `docNo`, `status` (inferred). */
+export const financeEventSchema = z.object({
+  id: z.string(),
+  docNo: z.string(),
+  amount: z.number().int(),
+  status: z.enum(['CONFIRMED', 'VOID']),
+});
+
 /** `KS-` operation as `POST /v1/cash-operations` / `/{id}/cancel` answer it (FN-3, FN-5); names (inferred). */
 export const cashOperationSchema = z.object({
   id: z.string(),

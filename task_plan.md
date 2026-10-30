@@ -269,7 +269,10 @@ Why: purchases, stocktake shortages and wages already write finance events; 16h 
   «Ödəniləsilər» / «Bütün məsrəflər» like the prototype since 13.07 (auto rows MA- and Sİ-; fuel YN- with field-work
   fuel), row «Ödə» with the record picked, record detail F6 (AN-95; date fix disabled AN-108), void F7 for events and
   purchases (paid-on block, R-13 batch). Wage cash out (PAID labour) still not in the mock kassa.
-- Next: 17h Məsrəf drawer, 17i
+- 17h (done 2026-10-30): Məsrəf drawer F2 (whole farm or kvartal lines with sort / rows, payment states, R-26
+  persons, machine, overdraft -> «Sahibkar qoyuluşu» prefilled kassa drawer, late-season reason), preview AN-96 and
+  `POST /finance/events` mocked, header «Yeni məsrəf» live; ComingSoon `relative` (phone page width fix).
+- Next: 17i
   Sərmayə, 17j Gəlir read, 17k Gəlir drawer, 17l Maya, 17m salary, 17n period lock; iteration 2 (mocked) 17o kassa
   count + inter-farm, 17p Ziyan, 17q Göndərmələr, 17r Saxlama lotları, 17s export / date edit / forecast (spec 8).
 

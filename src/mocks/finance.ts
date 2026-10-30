@@ -58,6 +58,13 @@ export type CashOperation = {
   createdAt: string;
 };
 
+export type ExpenseLine = {
+  parcelId: string;
+  varietyId: string | null;
+  rowRanges: string | null;
+  amount: number;
+};
+
 export type FinanceEvent = {
   id: string;
   farmId: string;
@@ -69,7 +76,11 @@ export type FinanceEvent = {
   payment: 'PAID' | 'OWED' | 'RETRO';
   businessDate: string;
   machineId: string | null;
+  /** Kvartal split (PFn:78); null = farm-level («Ümumi bağ xərci»). */
+  lines: ExpenseLine[] | null;
   note: string | null;
+  /** R-07f: why a record lands in a closed season (S8:210). */
+  lateReason: string | null;
   /** Sale fields (INCOME, PSl:25): product text, weight in grams; nisyə due date (R-28). */
   product: string | null;
   quantityGram: number | null;
@@ -133,7 +144,9 @@ const event = (
   partyId: null,
   businessDate: '2026-09-15',
   machineId: null,
+  lines: null,
   note: null,
+  lateReason: null,
   product: null,
   quantityGram: null,
   dueDate: null,

@@ -307,7 +307,18 @@ recommendationNo, missing[], extra[]}` -> `CompleteAgronomyGate` after the dose 
      `/purchases/{id}/void` (batch leaves the stock), balances `openCount` / `limit` / `rest`. Parity 1280 / 390 equal
      (cards, filters, headers, detail, void). Review high: 10 findings, 9 fixed (ISO month kept: the prototype shows
      `salMonth` raw). Verify: 174 tests, i18n 1510, build; e2e 28.
-   - NEXT: 17h Məsrəf drawer F2 (spec 3.2, 8.1).
+   - 17h done: ExpenseDrawer F2 (farm / date with past-date chip, registry category, supplier + landowner party with
+     quick and full add, «Ümumi bağ xərci / Kvartal üzrə bölgü», lines kvartal / ₼ / sort / cərgə with the backend's
+     row errors, CƏMİ, Ödənildi / Veriləcək / Köhnə qeyd, kassa box, R-26 persons, machine, overdraft box with
+     «Sahibkar qoyuluşu yaz» -> prefilled kassa drawer, late-season amber + required reason as `lateReason`); header
+     primary «Yeni məsrəf» live. Mock: `POST /finance/events/preview` (AN-96: total, cashBalance, overdraft with
+     shortfall, lateSeasons, lineErrors) and `POST /finance/events` (R-06, R-05 Σ / parcel / rows / variety, R-26,
+     3.8.5-machine, R-07f, R-52, R-01, clientUuid); split rows described like `finScopeStr`. Fixed the phone layout of
+     every finance page: ComingSoon's sr-only hint escaped the scrolling sub-tab strip and widened the page to 432px
+     (Pixel 7 412) - ComingSoon is `relative` now. Parity with screenshots 1280 / 390 in four states equal (payment row
+     `1fr 1fr` like the prototype). Review high: 10 findings, 9 fixed (shared person picker across drawers kept for
+     later). Verify: 179 tests, i18n 1575, build; e2e finance 4 (desktop + phone).
+   - NEXT: 17i Sərmayə (spec 2.5, 3.3).
      - Earlier pointer: 15f PHI / harvest window / agronomy / late-season gates. The sticky actions column over the fact column at
        1280 is the prototype's own layout (table `min-width:1200px`, actions `sticky right:0`, P:1325-1385) - parity, no fix.
    - Earlier NEXT (now phase 15): field work iteration 2 (FIELD_WORK_SPEC 8.2) - attendance tab and material lines first, or the next module

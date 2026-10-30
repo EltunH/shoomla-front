@@ -51,10 +51,13 @@ const FORM_FIELD: Record<string, keyof Errors> = {
  */
 export function CashOperationDrawer({
   activeFarmId,
+  initial,
   onClose,
 }: {
   /** null = «Bütün bağlar». */
   activeFarmId: string | null;
+  /** A prefill, like the Məsrəf drawer's «Sahibkar qoyuluşu yaz» (P:15606): amount in manat as typed. */
+  initial?: { op: CashOperationKind; amount: string; note: string; date: string };
   onClose: () => void;
 }) {
   const { t } = useTranslation();
@@ -62,16 +65,16 @@ export function CashOperationDrawer({
   const save = useCreateCashOperationMutation();
   const accounts = useCashAccountsQuery(null);
   const [clientUuid] = useState(() => crypto.randomUUID());
-  const [op, setOp] = useState<CashOperationKind>('TRANSFER');
+  const [op, setOp] = useState<CashOperationKind>(initial?.op ?? 'TRANSFER');
   const [isIncoming, setIsIncoming] = useState(true);
   const [other, setOther] = useState('');
   const [from, setFrom] = useState(user.farms[0]?.id ?? '');
   const [to, setTo] = useState('');
   const [debt, setDebt] = useState(true);
-  const [amount, setAmount] = useState('');
-  const [date, setDate] = useState(todayIso());
+  const [amount, setAmount] = useState(initial?.amount ?? '');
+  const [date, setDate] = useState(initial?.date ?? todayIso());
   const [counterparty, setCounterparty] = useState('');
-  const [note, setNote] = useState('');
+  const [note, setNote] = useState(initial?.note ?? '');
   const [assignedById, setAssignedById] = useState('');
   const [executedById, setExecutedById] = useState('');
   const [errors, setErrors] = useState<Errors>({});

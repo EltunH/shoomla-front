@@ -10,6 +10,7 @@ import type {
   cashbookRowSchema,
   cashOperationKindSchema,
   cashOperationPreviewSchema,
+  expensePreviewSchema,
   cashOperationSchema,
   partyBalanceSchema,
   paymentDirectionSchema,
@@ -118,6 +119,44 @@ export type CashOperationRequest = CashOperationPreviewRequest & {
   clientUuid: string;
 };
 
+export type ExpensePayment = 'PAID' | 'OWED' | 'RETRO';
+
+/** One parcel line of a split expense (PFn:78): variety and rows narrow the target; amounts are qəpik. */
+export type ExpenseLineRequest = {
+  parcelId: string;
+  varietyId?: string;
+  rowRanges?: string;
+  amount: number;
+};
+
+export type ExpensePreviewRequest = {
+  farmId: string;
+  businessDate: string;
+  payment: ExpensePayment;
+  /** Farm-level expense: the one amount; a split sends lines instead. */
+  amount?: number;
+  lines?: ExpenseLineRequest[];
+};
+
+/** `POST /v1/finance/events` `kind EXPENSE` (FN-4, PFn:78, S8:201, S8:210). */
+export type ExpenseRequest = {
+  kind: 'EXPENSE';
+  farmId: string;
+  businessDate: string;
+  categoryId: string;
+  partyId?: string;
+  amount: number;
+  payment: ExpensePayment;
+  lines?: ExpenseLineRequest[];
+  assignedById?: string;
+  paidById?: string;
+  machineId?: string;
+  note?: string;
+  lateReason?: string;
+  clientUuid: string;
+};
+
+export type ExpensePreview = z.infer<typeof expensePreviewSchema>;
 export type ExpenseState = z.infer<typeof expenseStateSchema>;
 export type ExpenseRow = z.infer<typeof expenseRowSchema>;
 export type ExpenseList = z.infer<typeof expenseListSchema>;

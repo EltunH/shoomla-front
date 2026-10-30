@@ -9,6 +9,7 @@ import { Button, ComingSoon, EmptyState, PageHeader } from '@/shared/ui';
 import { financePermissions } from '../permissions';
 import { toFinanceTab, type FinanceTab } from '../tabs';
 import { CashOperationDrawer } from './CashOperationDrawer';
+import { ExpenseDrawer, type TopUp } from './ExpenseDrawer';
 import { CashView } from './CashView';
 import { ExpenseView } from './ExpenseView';
 import { FinanceTabs } from './FinanceTabs';
@@ -24,6 +25,9 @@ const PRIMARY = {
   'storage-lots': 'finance.tabs.storage-lots.action',
   'write-offs': null,
 } as const satisfies Record<FinanceTab, string | null>;
+
+/** Sub-tabs whose header form is built (FINANCE_SPEC 8): the others show «tezliklə». */
+const LIVE: ReadonlySet<FinanceTab> = new Set(['cash', 'opex']);
 
 /** Subtitle per sub-tab (P:8536-8559); Ziyan has none in the prototype's title map (FINANCE_SPEC 1.1). */
 const SUBTITLE = {
@@ -50,7 +54,10 @@ export function FinanceView() {
   const [params, setParams] = useSearchParams();
   const tab = toFinanceTab(params.get('tab'));
   const primary = PRIMARY[tab];
-  const [isCashOpOpen, setIsCashOpOpen] = useState(false);
+  // One drawer at a time: «Sahibkar qoyuluşu yaz» swaps the Məsrəf drawer for a prefilled kassa one (P:15606).
+  const [drawer, setDrawer] = useState<
+    { kind: 'cash'; topUp?: TopUp } | { kind: 'expense' } | null
+  >(null);
   const subtitle = SUBTITLE[tab];
 
   // «Bütün bağlar»: one date when every farm has the same lock, else «Kilid: bağ-bağ» (P:15937).
@@ -77,13 +84,16 @@ export function FinanceView() {
                 {t('finance.export')}
               </Button>
             </ComingSoon>
-            {permissions.canWrite && tab === 'cash' && (
-              <Button size="page" onClick={() => setIsCashOpOpen(true)}>
+            {permissions.canWrite && primary && LIVE.has(tab) && (
+              <Button
+                size="page"
+                onClick={() => setDrawer(tab === 'cash' ? { kind: 'cash' } : { kind: 'expense' })}
+              >
                 <Plus aria-hidden className="size-[15px]" />
-                {t('finance.tabs.cash.action')}
+                {t(primary)}
               </Button>
             )}
-            {permissions.canWrite && primary && tab !== 'cash' && (
+            {permissions.canWrite && primary && !LIVE.has(tab) && (
               // Each sub-tab's form comes with its sub-phase (FINANCE_SPEC 8).
               <ComingSoon className="*:flex-1">
                 <Button size="page" disabled>
@@ -110,8 +120,29 @@ export function FinanceView() {
       ) : (
         <EmptyState title={t(`finance.tabs.${tab}.label`)} description={t('finance.notBuilt')} />
       )}
-      {isCashOpOpen && (
-        <CashOperationDrawer activeFarmId={farmId} onClose={() => setIsCashOpOpen(false)} />
+      {drawer?.kind === 'cash' && (
+        <CashOperationDrawer
+          // The top-up is for the expense's farm: its kassa is the one shown.
+          activeFarmId={drawer.topUp?.farmId ?? farmId}
+          {...(drawer.topUp
+            ? {
+                initial: {
+                  op: 'CASH_IN' as const,
+                  amount: drawer.topUp.amount,
+                  note: t('finance.expenseForm.topUpNote'),
+                  date: drawer.topUp.date,
+                },
+              }
+            : {})}
+          onClose={() => setDrawer(null)}
+        />
+      )}
+      {drawer?.kind === 'expense' && (
+        <ExpenseDrawer
+          activeFarmId={farmId}
+          onClose={() => setDrawer(null)}
+          onTopUp={(topUp) => setDrawer({ kind: 'cash', topUp })}
+        />
       )}
     </>
   );

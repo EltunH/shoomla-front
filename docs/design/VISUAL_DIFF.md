@@ -342,3 +342,24 @@ the shared Modal at 390. Heights below the strip differ with the data (the mock 
 | «TARİXİ DÜZƏLT» date shown disabled «tezliklə»                               | no endpoint (AN-108, D-19)                                                                                        |
 | A paid-on debt's void is blocked from the row state; touched batch on answer | the prototype checks both before; the backend answers 423 `3.9.5-named` / R-13 (AN-93)                            |
 | Placeholder of the filter search lighter                                     | the shared `Input` placeholder colour (`subtle`)                                                                  |
+
+## Finance 17h (Məsrəf drawer F2)
+
+Compared 2026-10-30 with screenshots at 1280 and 390 (Sahib, Quba Bağı; height 1500 so the whole drawer shows) in four
+states: whole farm, «Kvartal üzrə bölgü», «Veriləcək (borc)» and an amount over the kassa. Title, labels, the Bağ /
+Tarix, Kateqoriya / Tərəf, scope and payment rows, the split line card, «+ Kvartal əlavə et», CƏMİ, the persons row,
+the overdraft box with «Sahibkar qoyuluşu yaz (mədaxil)» and the footer are at the prototype's offsets, widths and
+font sizes at both widths (blocks 19px apart from 768px up, 15px on a phone, as the kassa drawer). The payment row is
+`1fr 1fr` like the prototype: on a phone the three segments keep their width and the kassa box narrows (with Tailwind's
+`grid-cols-2` «Köhnə qeyd» slid under the kassa box). The kassa figure differs with the data (mock 12 500 ₼).
+
+| Difference                                                        | Why                                                                                                   |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| «Texnika» select shows in Quba Bağı                               | the prototype seed has no machines (`xcMachHas` false); the mock farm has two; same markup otherwise  |
+| Machines are the farm's own                                       | the prototype lists every farm's; the backend answers 422 `3.8.5-machine` for another farm's (S8:201) |
+| No product-group line («Bütün alma bağı»)                         | backend lines carry a `parcelId` (PFn:78); a group target has no field                                |
+| No «Göndərməyə / Lota bağla»                                      | shipments and lots are iteration 2 (AN-111, AN-112)                                                   |
+| CƏMİ, the row-range and variety × rows errors from the preview    | C13 and R-05 are backend checks (AN-96); the save sends the preview's Σ as the amount                 |
+| Late-season amber from the preview's `lateSeasons`; note required | R-07f gate (S8:210); the note is sent as `lateReason` too, the prototype appended it to the note      |
+| «+ Yeni kateqoriya əlavə et…» disabled «tezliklə»                 | the registry finance category form is not built                                                       |
+| «Sahibkar qoyuluşu yaz» swaps to the kassa drawer as a cash in    | as the prototype (the expense form closes); the shortfall is the preview's `overdraft.shortfall`      |

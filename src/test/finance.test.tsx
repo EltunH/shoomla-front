@@ -12,7 +12,7 @@ import { ok } from '@/mocks/respond';
 import { configureApiAuth } from '@/shared/api';
 import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
-import { formatKg, formatMoney } from '@/shared/lib/format';
+import { formatDate, formatKg, formatMoney } from '@/shared/lib/format';
 import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
 
@@ -1172,4 +1172,318 @@ test('Məsrəf mock rules: event cancel and purchase void, order 409 → 423 →
   const labour = rows.items.find((item) => item.docNo === 'Sİ-001');
   const detail = await financeApi.expenseDetail(labour?.id ?? '');
   expect(detail.workers.length).toBeGreaterThan(0);
+});
+
+/** Requests to one endpoint, as sent (the tests read the body the drawer built). */
+function captureBodies(path: string) {
+  const bodies: unknown[] = [];
+  const onRequest = ({ request }: { request: Request }) => {
+    if (request.method === 'POST' && new URL(request.url).pathname.endsWith(path)) {
+      void request
+        .clone()
+        .json()
+        .then((body: unknown) => bodies.push(body));
+    }
+  };
+  server.events.on('request:start', onRequest);
+  return { bodies, stop: () => server.events.removeListener('request:start', onRequest) };
+}
+async function openExpenseDrawer(email = 'sahib@shoomla.az') {
+  const view = await openExpenses(email);
+  await view.user.click(screen.getByRole('button', { name: t('finance.tabs.opex.action') }));
+  const drawer = within(
+    await screen.findByRole('dialog', { name: t('finance.expenseForm.title') }),
+  );
+  return { ...view, drawer };
+}
+/** The toast of the next `MS-` record (the mock numbers them on from the seed). */
+const savedToast = () =>
+  t('finance.expenseForm.saved', {
+    docNo: `MS-${String(db.financeEvents.filter((item) => item.docNo.startsWith('MS-')).length + 1).padStart(3, '0')}`,
+  });
+const saveButton = (drawer: Pick<typeof screen, 'getByRole'>) =>
+  drawer.getByRole('button', { name: t('finance.expenseForm.save') });
+
+test('Məsrəf drawer: a paid whole-farm expense names both persons and leaves the kassa', async () => {
+  const sent = captureBodies('/v1/finance/events');
+  try {
+    const { user, drawer } = await openExpenseDrawer();
+    // Prototype defaults (P:16436): the first registry category, whole farm, paid, today; the farm's kassa.
+    expect(
+      await drawer.findByRole('combobox', {
+        name: (name) => name.startsWith(t('finance.expenseForm.category')),
+      }),
+    ).toHaveValue('Əməliyyat');
+    expect(
+      drawer.getByRole('button', { name: t('finance.expenseForm.scopeFarm') }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    expect(drawer.getByRole('button', { name: t('finance.expenseForm.pay.PAID') })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(
+      await drawer.findByText(
+        t('finance.cashOp.kassaOf', { farm: 'Quba Bağı', amount: money(1_250_000) }),
+      ),
+    ).toBeVisible();
+    await user.type(
+      drawer.getByRole('textbox', {
+        name: (name) => name.startsWith(t('finance.expenseForm.amount')),
+      }),
+      '150,5',
+    );
+    // Both persons are required while cash leaves (R-26).
+    expect(saveButton(drawer)).toBeDisabled();
+    await pick(
+      user,
+      drawer.getByRole('combobox', { name: new RegExp(t('finance.cashOp.assignedBy')) }),
+      'Elşən Quliyev',
+    );
+    await pick(
+      user,
+      drawer.getByRole('combobox', { name: new RegExp(t('finance.payment.paidBy')) }),
+      'Rauf Hüseynov',
+    );
+    await user.selectOptions(
+      drawer.getByLabelText(new RegExp(t('finance.expenseForm.machine'))),
+      'mc-f1-mtz82',
+    );
+    await waitFor(() => expect(saveButton(drawer)).toBeEnabled());
+    const toastText = savedToast();
+    await user.click(saveButton(drawer));
+    expect(await screen.findByText(toastText)).toBeVisible();
+    expect(sent.bodies.at(-1)).toMatchObject({
+      kind: 'EXPENSE',
+      farmId: 'f1',
+      categoryId: 'fc-f1-operations',
+      amount: 15_050,
+      payment: 'PAID',
+      assignedById: 'emp-f1-1',
+      paidById: 'emp-f1-2',
+      machineId: 'mc-f1-mtz82',
+    });
+    expect(sent.bodies.at(-1)).not.toHaveProperty('lines');
+    // The kassa read follows the record (FN-c).
+    const { farms } = await financeApi.cash('f1');
+    expect(farms[0]?.balance).toBe(1_250_000 - 15_050);
+  } finally {
+    sent.stop();
+  }
+}, 20_000);
+
+test('Məsrəf drawer: a split sends the lines, CƏMİ and the row checks are the backend preview', async () => {
+  const sent = captureBodies('/v1/finance/events');
+  try {
+    const { user, drawer } = await openExpenseDrawer();
+    await user.click(drawer.getByRole('button', { name: t('finance.expenseForm.scopeSplit') }));
+    const line = (key: 'lineParcel' | 'lineAmount' | 'lineVariety' | 'lineRows', n: number) =>
+      t(`finance.expenseForm.${key}`, { n });
+    await pick(
+      user,
+      drawer.getByRole('combobox', { name: line('lineParcel', 1) }),
+      'Alma bağı · 2-ci kvartal',
+    );
+    await user.type(drawer.getByRole('textbox', { name: line('lineAmount', 1) }), '300');
+    await pick(user, drawer.getByRole('combobox', { name: line('lineVariety', 1) }), 'Gala');
+    // Gala is planted on rows 45-60 only: the backend names the rows without it (R-05).
+    await user.type(drawer.getByRole('textbox', { name: line('lineRows', 1) }), '40-46');
+    expect(
+      await drawer.findByText(
+        t('finance.expenseForm.missingRows', { variety: 'Gala', rows: '40, 41, 42, 43, 44' }),
+      ),
+    ).toBeVisible();
+    await user.clear(drawer.getByRole('textbox', { name: line('lineRows', 1) }));
+    await user.type(drawer.getByRole('textbox', { name: line('lineRows', 1) }), '45-99');
+    expect(await drawer.findByText(t('finance.expenseForm.rowsInvalid'))).toBeVisible();
+    await user.clear(drawer.getByRole('textbox', { name: line('lineRows', 1) }));
+    await user.type(drawer.getByRole('textbox', { name: line('lineRows', 1) }), '45-60');
+    await user.click(drawer.getByRole('button', { name: t('finance.expenseForm.addLine') }));
+    await pick(
+      user,
+      drawer.getByRole('combobox', { name: line('lineParcel', 2) }),
+      'Alma bağı · 3-cü kvartal',
+    );
+    await user.type(drawer.getByRole('textbox', { name: line('lineAmount', 2) }), '200');
+    expect(await drawer.findByText(money(50_000))).toBeVisible();
+    await waitFor(() =>
+      expect(drawer.queryByText(t('finance.expenseForm.rowsInvalid'))).toBeNull(),
+    );
+
+    // «Veriləcək»: the party is required and nobody pays now.
+    await user.click(drawer.getByRole('button', { name: t('finance.expenseForm.pay.OWED') }));
+    expect(
+      drawer.queryByRole('combobox', { name: new RegExp(t('finance.payment.paidBy')) }),
+    ).toBeNull();
+    await pick(
+      user,
+      drawer.getByRole('combobox', { name: new RegExp(t('finance.cashOp.assignedBy')) }),
+      'Elşən Quliyev',
+    );
+    expect(saveButton(drawer)).toBeDisabled();
+    await pick(
+      user,
+      drawer.getByRole('combobox', {
+        name: (name) => name.startsWith(t('finance.expenseForm.party')),
+      }),
+      'Box Pak MMC',
+    );
+    await waitFor(() => expect(saveButton(drawer)).toBeEnabled());
+    const toastText = savedToast();
+    await user.click(saveButton(drawer));
+    const saved = await screen.findByText(toastText);
+    expect(sent.bodies.at(-1)).toMatchObject({
+      amount: 50_000,
+      payment: 'OWED',
+      partyId: 'pty-s-03',
+      assignedById: 'emp-f1-1',
+      lines: [
+        { parcelId: 'f1k2', amount: 30_000, varietyId: 'var-f1-gala', rowRanges: '45-60' },
+        { parcelId: 'f1k3', amount: 20_000 },
+      ],
+    });
+    expect(sent.bodies.at(-1)).not.toHaveProperty('paidById');
+    // The new record is still owed, with the scope text of both lines (`finScopeStr`, P:8114).
+    const docNo = saved.textContent.split(' ')[0] ?? '';
+    const rows = await financeApi.expenses(
+      'f1',
+      'PAYABLE',
+      { q: '', state: null, categoryIds: '', from: '', to: '' },
+      100,
+    );
+    const record = rows.items.find((item) => item.docNo === docNo);
+    expect(record?.state).toBe('OWED');
+    expect(record?.description).toMatch(
+      /^Alma bağı · Kvartal 2: 300 ₼ · hədəf: Gala · cərgə 45-60 {3}· {3}Alma bağı · Kvartal 3: 200 ₼/,
+    );
+  } finally {
+    sent.stop();
+  }
+}, 20_000);
+
+test('Məsrəf drawer: over the kassa the save is blocked and «Sahibkar qoyuluşu» opens the kassa drawer', async () => {
+  const { user, drawer } = await openExpenseDrawer();
+  await user.type(
+    drawer.getByRole('textbox', {
+      name: (name) => name.startsWith(t('finance.expenseForm.amount')),
+    }),
+    '13000',
+  );
+  expect(
+    await drawer.findByText(t('finance.expenseForm.overdraft', { amount: money(1_250_000) })),
+  ).toBeVisible();
+  expect(saveButton(drawer)).toBeDisabled();
+  // «Köhnə qeyd» moves no cash: no box, and no persons (R-26 v4).
+  await user.click(drawer.getByRole('button', { name: t('finance.expenseForm.pay.RETRO') }));
+  await waitFor(() => expect(drawer.queryByText(/^Kassada bu məbləğ yoxdur/)).toBeNull());
+  expect(
+    drawer.queryByRole('combobox', { name: new RegExp(t('finance.cashOp.assignedBy')) }),
+  ).toBeNull();
+  await user.click(drawer.getByRole('button', { name: t('finance.expenseForm.pay.PAID') }));
+  await user.click(await drawer.findByRole('button', { name: t('finance.expenseForm.topUp') }));
+  // The shortfall the backend named, as a cash in of the same farm, date and «Sahibkar qoyuluşu» (P:15606).
+  const kassa = within(await screen.findByRole('dialog', { name: t('finance.cashOp.title') }));
+  expect(kassa.getByLabelText(t('finance.cashOp.kind'))).toHaveValue('CASH_IN');
+  expect(
+    kassa.getByRole('textbox', { name: (name) => name.startsWith(t('finance.payment.amount')) }),
+  ).toHaveValue('500');
+  expect(kassa.getByPlaceholderText(t('finance.cashOp.notePlaceholder'))).toHaveValue(
+    t('finance.expenseForm.topUpNote'),
+  );
+  expect(screen.queryByRole('dialog', { name: t('finance.expenseForm.title') })).toBeNull();
+}, 20_000);
+
+test('Məsrəf drawer: a date in the closed apple season needs a reason, sent as lateReason', async () => {
+  const sent = captureBodies('/v1/finance/events');
+  try {
+    const { user, drawer } = await openExpenseDrawer();
+    const date = drawer.getByLabelText(new RegExp(`^${t('finance.expenseForm.date')}`));
+    await user.clear(date);
+    await user.type(date, '2025-06-10');
+    expect(
+      await drawer.findByText(
+        t('finance.expenseForm.late', {
+          seasons: t('finance.expenseForm.lateSeason', {
+            product: 'Alma',
+            from: formatDate('2025-01-01'),
+            to: formatDate('2025-12-31'),
+          }),
+        }),
+      ),
+    ).toBeVisible();
+    expect(drawer.getByText(t('finance.expenseForm.lateNeeded'))).toBeVisible();
+    expect(drawer.getByText(/^Keçmiş tarixə yazırsınız: 10\.06\.2025/)).toBeVisible();
+    await user.type(
+      drawer.getByRole('textbox', {
+        name: (name) => name.startsWith(t('finance.expenseForm.amount')),
+      }),
+      '20',
+    );
+    await user.click(drawer.getByRole('button', { name: t('finance.expenseForm.pay.RETRO') }));
+    expect(saveButton(drawer)).toBeDisabled();
+    await user.type(
+      drawer.getByPlaceholderText(t('finance.expenseForm.notePlaceholder')),
+      'gec faktura',
+    );
+    await waitFor(() => expect(saveButton(drawer)).toBeEnabled());
+    const toastText = savedToast();
+    await user.click(saveButton(drawer));
+    expect(await screen.findByText(toastText)).toBeVisible();
+    expect(sent.bodies.at(-1)).toMatchObject({
+      payment: 'RETRO',
+      businessDate: '2025-06-10',
+      note: 'gec faktura',
+      lateReason: 'gec faktura',
+    });
+    expect(sent.bodies.at(-1)).not.toHaveProperty('assignedById');
+  } finally {
+    sent.stop();
+  }
+}, 20_000);
+
+test('Məsrəf create mock rules: R-06, R-05, R-26, R-07f, 409 overdraft, roles', async () => {
+  signInAs('sahib@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  const base = {
+    kind: 'EXPENSE' as const,
+    farmId: 'f1',
+    businessDate: '2026-10-20',
+    categoryId: 'fc-f1-operations',
+    amount: 10_000,
+    payment: 'PAID' as const,
+    assignedById: 'emp-f1-1',
+    paidById: 'emp-f1-2',
+  };
+  const send = (patch: Record<string, unknown>) =>
+    financeApi.createExpense({ ...base, clientUuid: crypto.randomUUID(), ...patch });
+  await expect(send({ categoryId: 'fc-f1-crop-sales' })).rejects.toMatchObject({ rule: 'R-06' });
+  await expect(send({ lines: [{ parcelId: 'f1k2', amount: 9_000 }] })).rejects.toMatchObject({
+    rule: 'R-05',
+    field: 'lines',
+  });
+  await expect(send({ lines: [{ parcelId: 'f2k1', amount: 10_000 }] })).rejects.toMatchObject({
+    rule: 'R-05',
+  });
+  await expect(send({ paidById: undefined })).rejects.toMatchObject({ rule: 'R-26' });
+  await expect(send({ payment: 'OWED', paidById: undefined })).rejects.toMatchObject({
+    field: 'partyId',
+  });
+  await expect(
+    send({
+      payment: 'RETRO',
+      assignedById: undefined,
+      paidById: undefined,
+      businessDate: '2025-05-01',
+    }),
+  ).rejects.toMatchObject({ rule: 'R-07f' });
+  await expect(send({ amount: 2_000_000 })).rejects.toMatchObject({ code: 'OVERDRAFT' });
+  const saved = await send({ machineId: 'mc-f1-mtz82' });
+  expect(saved.docNo).toMatch(/^MS-\d+$/);
+  // Same clientUuid: the first answer again, no second record.
+  const uuid = crypto.randomUUID();
+  const first = await financeApi.createExpense({ ...base, clientUuid: uuid });
+  const again = await financeApi.createExpense({ ...base, clientUuid: uuid });
+  expect(again.id).toBe(first.id);
+  // Menecer does not write events (S9:45).
+  signInAs('menecer@shoomla.az');
+  await expect(send({})).rejects.toMatchObject({ code: 'FORBIDDEN' });
 });

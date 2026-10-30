@@ -5,6 +5,7 @@ import type {
   CashOperationPreviewRequest,
   ExpenseFilters,
   ExpenseGroup,
+  ExpensePreviewRequest,
   PaymentPreviewRequest,
 } from '../types';
 import { financeApi, financeKeys } from './financeApi';
@@ -77,6 +78,15 @@ export function useCashOperationPreviewQuery(body: CashOperationPreviewRequest |
       ? financeKeys.cashOperationPreview(body)
       : [...financeKeys.all, 'cash-operation-preview'],
     queryFn: body ? ({ signal }) => financeApi.cashOperationPreview(body, signal) : skipToken,
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** Məsrəf drawer figures from the backend (AN-96); null = the farm or the date is not set yet. */
+export function useExpensePreviewQuery(body: ExpensePreviewRequest | null) {
+  return useQuery({
+    queryKey: body ? financeKeys.expensePreview(body) : [...financeKeys.all, 'expense-preview'],
+    queryFn: body ? ({ signal }) => financeApi.expensePreview(body, signal) : skipToken,
     placeholderData: keepPreviousData,
   });
 }

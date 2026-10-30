@@ -7,6 +7,8 @@ import {
   cashAccountsSchema,
   cashbookRowSchema,
   cashOperationPreviewSchema,
+  expensePreviewSchema,
+  financeEventSchema,
   cashOperationSchema,
   expenseDetailSchema,
   expenseListSchema,
@@ -25,6 +27,8 @@ import type {
   CashOperationRequest,
   ExpenseFilters,
   ExpenseGroup,
+  ExpensePreviewRequest,
+  ExpenseRequest,
   PaymentPreviewRequest,
   PaymentRequest,
 } from '../types';
@@ -57,6 +61,8 @@ export const financeKeys = {
     [...financeKeys.farm(body.farmId), 'payment-preview', body] as const,
   cashOperationPreview: (body: CashOperationPreviewRequest) =>
     [...financeKeys.farm(body.farmId), 'cash-operation-preview', body] as const,
+  expensePreview: (body: ExpensePreviewRequest) =>
+    [...financeKeys.farm(body.farmId), 'expense-preview', body] as const,
   expenses: (farmId: FarmScope, group: ExpenseGroup, filters: ExpenseFilters, limit: number) =>
     [...financeKeys.farm(farmId), 'expenses', group, filters, limit] as const,
   expenseSummary: (farmId: FarmScope, year: string) =>
@@ -165,6 +171,16 @@ export const financeApi = {
       method: 'POST',
       body: { reason },
     }),
+  /** AN-96 (inferred path). */
+  expensePreview: (body: ExpensePreviewRequest, signal?: AbortSignal) =>
+    apiRequest('/finance/events/preview', expensePreviewSchema, {
+      method: 'POST',
+      body,
+      ...signalOption(signal),
+    }),
+  /** FN-4 (PFn:78). */
+  createExpense: (body: ExpenseRequest) =>
+    apiRequest('/finance/events', financeEventSchema, { method: 'POST', body }),
   /** Məsrəf rows with the purchase and field-work auto rows (S8:54; group, state, `q`: AN-93). */
   expenses: (
     farmId: FarmScope,
