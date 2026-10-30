@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import type { CashbookFilters } from '../types';
+import type { BalanceFilters, CashbookFilters } from '../types';
 import { financeApi, financeKeys } from './financeApi';
 
 // `farmId` null = «Bütün bağlar» (AN-117).
@@ -17,5 +17,34 @@ export function useCashbookQuery(farmId: string | null, filters: CashbookFilters
     queryFn: ({ signal }) => financeApi.cashbook(farmId, filters, signal),
     // A new search or chip keeps the rows on screen until the answer arrives.
     placeholderData: keepPreviousData,
+  });
+}
+
+export function useBalanceSummaryQuery(farmId: string | null) {
+  return useQuery({
+    queryKey: financeKeys.balanceSummary(farmId),
+    queryFn: ({ signal }) => financeApi.balanceSummary(farmId, signal),
+  });
+}
+
+export function useBalancesTodayQuery(farmId: string | null) {
+  return useQuery({
+    queryKey: financeKeys.balancesToday(farmId),
+    queryFn: ({ signal }) => financeApi.balancesToday(farmId, signal),
+  });
+}
+
+export function useBalancesQuery(farmId: string | null, filters: BalanceFilters) {
+  return useQuery({
+    queryKey: financeKeys.balances(farmId, filters),
+    queryFn: ({ signal }) => financeApi.balances(farmId, filters, signal),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function usePartyBalanceQuery(farmId: string, partyId: string) {
+  return useQuery({
+    queryKey: financeKeys.partyBalance(farmId, partyId),
+    queryFn: ({ signal }) => financeApi.partyBalance(farmId, partyId, signal),
   });
 }

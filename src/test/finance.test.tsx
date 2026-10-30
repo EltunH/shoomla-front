@@ -12,11 +12,19 @@ import { ok } from '@/mocks/respond';
 import { configureApiAuth } from '@/shared/api';
 import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
-import { formatMoney } from '@/shared/lib/format';
+import { formatKg, formatMoney } from '@/shared/lib/format';
 import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
 
 const t = i18n.t.bind(i18n);
+
+// Due days, overdue counts and aging move with the date: the finance mocks read today from the clock.
+beforeEach(() => {
+  vi.useFakeTimers({ now: new Date('2026-10-30T09:00:00Z'), toFake: ['Date'] });
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 const findHeading = () => screen.findByRole('heading', { name: t('shell.nav.finance') });
 const strip = () => within(screen.getByRole('navigation', { name: t('finance.tabsLabel') }));
 const tabButton = (label: string) => strip().getByRole('button', { name: label });
@@ -288,4 +296,106 @@ test('cashbook read is refused to roles without finance read', async () => {
   await expect(financeApi.cashbook('f1', { q: '', kind: null })).rejects.toMatchObject({
     status: 403,
   });
+});
+
+// Balance sections (FINANCE_SPEC 2.3 items 1-5, 17d).
+const sectionCard = (label: string) =>
+  screen.getByRole('button', { name: new RegExp(`^${label}`) });
+
+test('section cards show the backend totals; «Bu gün» is picked and lists due rows', async () => {
+  await openCash();
+  const today = await screen.findByRole('button', {
+    name: new RegExp(`^${t('finance.balances.today')}`),
+  });
+  expect(today).toHaveAttribute('aria-pressed', 'true');
+  // Receivables of Quba Bağı: the two customers' fixture balances (12 400 + 8 200 ₼).
+  expect(sectionCard(t('finance.balances.receivableExternal'))).toHaveTextContent(money(2_060_000));
+  // Inter-farm debts are not built (AN-102): «tezliklə».
+  expect(sectionCard(t('finance.balances.receivableInterFarm'))).toBeDisabled();
+  expect(
+    await screen.findByRole('heading', { name: t('finance.balances.payToday') }),
+  ).toBeVisible();
+  expect(screen.getByText('Həmyəlidən gələnlər')).toBeVisible();
+  expect(screen.getAllByText(t('finance.balances.types.WORKER')).length).toBeGreaterThan(0);
+  expect(screen.getByText(t('finance.balances.nothingToday'))).toBeVisible();
+});
+
+test('receivables: aging chips filter through the backend; a row opens the party detail', async () => {
+  const requests: URL[] = [];
+  const onRequest = ({ request }: { request: Request }) => {
+    const url = new URL(request.url);
+    if (url.pathname.endsWith('/v1/balances')) requests.push(url);
+  };
+  server.events.on('request:start', onRequest);
+  try {
+    const { user } = await openCash();
+    await user.click(
+      await screen.findByRole('button', {
+        name: new RegExp(`^${t('finance.balances.receivableExternal')}`),
+      }),
+    );
+    // Aaf Meyvə MMC: an opening of 6 700 ₼ plus the open credit sale GS-002 (1 500 ₼).
+    await user.click(
+      await screen.findByRole('button', {
+        name: t('finance.balances.details', { party: 'Aaf Meyvə MMC' }),
+      }),
+    );
+    const dialog = within(await screen.findByRole('dialog', { name: 'Aaf Meyvə MMC' }));
+    expect(
+      await dialog.findByText(t('finance.partyBalance.amount', { amount: money(820_000) })),
+    ).toBeVisible();
+    expect(dialog.getByText(t('finance.partyBalance.openSales'))).toBeVisible();
+    expect(dialog.getByText('GS-002 · 25.09.2026')).toBeVisible();
+    expect(
+      dialog.getByText(`Alma — Golden · ${formatKg(2_000_000)}`.replace(/\u00a0/g, ' ')),
+    ).toBeVisible();
+    await user.click(dialog.getByRole('button', { name: t('common.actions.close') }));
+
+    const chip = screen.getByRole('button', {
+      // A function, not a RegExp: «90+» has a regex character.
+      name: (name) => name.startsWith(t('finance.balances.ages.AGE_OVER_90')),
+    });
+    await user.click(chip);
+    expect(chip).toHaveAttribute('aria-pressed', 'true');
+    await waitFor(() => expect(requests.at(-1)?.searchParams.get('bucket')).toBe('AGE_OVER_90'));
+    await user.click(screen.getByRole('button', { name: t('finance.balances.allAges') }));
+    // The unfiltered answer is still cached, so no new request: the chip and «Hamısı ×» reset.
+    expect(chip).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.queryByRole('button', { name: t('finance.balances.allAges') })).toBeNull();
+  } finally {
+    server.events.removeListener('request:start', onRequest);
+  }
+});
+
+test('payables: type and sort go to the backend; a date range shows the backend range sum', async () => {
+  const { user } = await openCash();
+  await user.click(
+    await screen.findByRole('button', {
+      name: new RegExp(`^${t('finance.balances.payableExternal')}`),
+    }),
+  );
+  expect(await screen.findByText('AgroKimya MMC')).toBeVisible();
+  expect(screen.getByText('Həmyəlidən gələnlər')).toBeVisible();
+  await user.click(screen.getByRole('button', { name: t('finance.balances.types.SUPPLIER') }));
+  await waitFor(() => expect(screen.queryByText('Həmyəlidən gələnlər')).toBeNull());
+  expect(screen.getByText('AgroKimya MMC')).toBeVisible();
+
+  server.use(
+    http.get(`${env.apiBaseUrl}/v1/balances`, ({ request }) => {
+      const url = new URL(request.url);
+      if (url.searchParams.get('side') !== 'PAYABLE') return undefined;
+      return ok({
+        items: [],
+        total: 0,
+        types: ['SUPPLIER'],
+        range: url.searchParams.get('from') ? { amount: 77_700, count: 3 } : null,
+      });
+    }),
+  );
+  await user.type(screen.getByLabelText(t('finance.balances.from')), '2026-09-01');
+  expect(
+    await screen.findByText(t('finance.balances.rangeSum', { amount: money(77_700), count: 3 })),
+  ).toBeVisible();
+  await user.click(screen.getByRole('button', { name: t('finance.balances.clearRange') }));
+  await waitFor(() => expect(screen.queryByText(t('finance.balances.rangeNote'))).toBeNull());
 });

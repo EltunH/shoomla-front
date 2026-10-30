@@ -255,7 +255,9 @@ Why: purchases, stocktake shortages and wages already write finance events; 16h 
   buttons fixed on all pages.
 - 17c (done 2026-10-30): Kassa tab - kassa cards (`/accounts/cash`), cashbook (`/accounts/cashbook`, `q`, `kind`
   chips, hints, «+N older»), movement detail; section cards moved to 17d with their sections.
-- Next: 17d balances, 17d balances, 17e payments, 17f kassa drawer, 17g Məsrəf read, 17h Məsrəf drawer, 17i
+- 17d (done 2026-10-30): section cards, «Bu gün», Alacaq (aging chips, party detail), Verəcək (type / sort /
+  range); mock party ledger + wage debts.
+- Next: 17e payments, 17d balances, 17e payments, 17f kassa drawer, 17g Məsrəf read, 17h Məsrəf drawer, 17i
   Sərmayə, 17j Gəlir read, 17k Gəlir drawer, 17l Maya, 17m salary, 17n period lock; iteration 2 (mocked) 17o kassa
   count + inter-farm, 17p Ziyan, 17q Göndərmələr, 17r Saxlama lotları, 17s export / date edit / forecast (spec 8).
 

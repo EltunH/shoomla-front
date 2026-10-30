@@ -275,7 +275,15 @@ recommendationNo, missing[], extra[]}` -> `CompleteAgronomyGate` after the dose 
        `?query#hash` of the asked page. Section cards moved to 17d (one source with their lists). Review high: 10
        findings, 7 fixed, 3 kept (older-count is paging meta, `totalCapped` handled; mock helper duplication = two
        copies, extract on the third; no plural keys repo-wide). Verify: 156 tests, i18n 1234, build; e2e 26 passed.
-   - NEXT: 17d balance sections (section cards, «Bu gün», Alacaq / Verəcək kənar, aging, party / nisyə modals).
+   - 17d done: BalanceSections (summary cards, inter-farm «tezliklə»), TodaySection, ReceivablesSection (aging chips
+     via `bucket`, party detail PartyBalanceDialog), PayablesSection (type / sort / debounced range + backend range
+     sum). Mock: party ledger (openings sized to registry balances), sales GS-001..005, payable day wages per worker
+     category (weekly due, inferred), endpoints /balances/summary|today|list|{partyId}. Finance tests pin the clock
+     to 2026-10-30. Review high: 10 findings, 9 fixed, 1 kept (no plural keys). Incident: commit 5e7b6c9 went in with
+     one red test (the chain checked grep, not verify's exit code); fixed in b4703cf; verify is now gated on its
+     exit code. Verify: 159 tests, i18n 1305, build.
+   - NEXT: 17e payment modal F5 (party / wage / employee, targets, overpay + overdraft preview AN-96, ÖD void from the
+     cashbook; Menecer wage rows only) - wire the «Ödə» / «Ödəniş al» PayButtons.
      - Earlier pointer: 15f PHI / harvest window / agronomy / late-season gates. The sticky actions column over the fact column at
        1280 is the prototype's own layout (table `min-width:1200px`, actions `sticky right:0`, P:1325-1385) - parity, no fix.
    - Earlier NEXT (now phase 15): field work iteration 2 (FIELD_WORK_SPEC 8.2) - attendance tab and material lines first, or the next module

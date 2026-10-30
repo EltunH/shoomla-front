@@ -1515,6 +1515,89 @@
           "explain": "Borc ödənişi qəbzi. «Bağlı qeyd» yazılıbsa ödəniş MƏHZ o qeydi örtür; yazılmayıbsa tərəfin borclarını KÖHNƏDƏN YENİYƏ (FIFO) bağlayır. Ləğv edilmiş qəbz kitabda üstüxətli qalır — tarixçə itmir."
         }
       }
+    },
+    "balances": {
+      "today": "Bu gün",
+      "todaySub": "verəcəyik {{out}} · alacağıq {{in}}",
+      "receivableExternal": "Alacaq — kənar",
+      "receivableInterFarm": "Alacaq — bağlararası",
+      "payableExternal": "Verəcək — kənar",
+      "payableInterFarm": "Verəcək — bağlararası",
+      "payToday": "Verəcəyik — bu gün",
+      "payTodayNote": "Ödəniş günü bu gün olan və ya keçmiş açıq borclar: işçi/briqada (kateqoriyanın qrafiki ilə) və təchizatçı.",
+      "collectToday": "Alacağıq — bu gün",
+      "collectTodayNote": "Ödəniş tarixi bu gün olan və ya keçmiş açıq nisyə qeydləri.",
+      "nothingToday": "Bu gün heç nə yoxdur.",
+      "scheduleHint": "İşçi ödəniş qrafiki: Reyestr → Günəmuzd kateqoriyaları → kateqoriyanı redaktə et → «Ödəniş qrafiki».",
+      "late": "gecikib {{count}} gün",
+      "dueToday": "bu gün",
+      "records": "{{count}} qeyd",
+      "nisyeRecords": "{{count}} nisyə qeydi",
+      "partyOwes": "cəmi borc {{amount}}",
+      "partyDue": "cəmi alacaq {{amount}}",
+      "scheduleOf": "qrafik: {{schedule}}",
+      "periods": {
+        "WEEKLY": "həftəlik",
+        "BIWEEKLY": "2 həftəlik",
+        "MONTHLY": "aylıq (ay sonu)"
+      },
+      "pay": "Ödə",
+      "collect": "Ödəniş al",
+      "types": {
+        "CUSTOMER": "Müştəri",
+        "SUPPLIER": "Təchizatçı",
+        "LANDOWNER": "Torpaq sahibi",
+        "WORKER": "İşçi / briqada"
+      },
+      "receivableTitle": "Alacaq — kənar tərəflər",
+      "receivableSub": "— müştəri balansları + nisyə, bizə borcludurlar",
+      "allAges": "Hamısı ×",
+      "ageChip": "{{age}}: {{amount}}",
+      "ages": {
+        "AGE_0_30": "0-30 gün",
+        "AGE_31_60": "31-60 gün",
+        "AGE_61_90": "61-90 gün",
+        "AGE_OVER_90": "90+ gün"
+      },
+      "ageHint": "— çipə klik: yaşa görə süz",
+      "receivableEmpty": "Seçilmiş bağda açıq alacaq yoxdur.",
+      "nisyeLate": "nisyə gecikib {{count}} gün",
+      "lastMove": "son hərəkət {{date}} · {{age}}",
+      "details": "{{party}} — detallar",
+      "payableTitle": "Verəcək — kənar tərəflər",
+      "payableSub": "— təchizatçı və işçi/briqada, biz borcluyuq",
+      "sort": {
+        "amount": "Məbləğ ↓",
+        "date": "Tarix ↓"
+      },
+      "from": "Bu tarixdən",
+      "to": "Bu tarixə",
+      "clearRange": "təmizlə",
+      "rangeSum": "Bu aralıqda veriləcək: {{amount}} · {{count}} açıq qeyd",
+      "rangeNote": "— tarix: gözlənilən ödəniş, yoxdursa yaranma; aşağıdakı siyahı (tərəf balansları) dəyişmir",
+      "payableEmpty": "Seçilmiş bağda açıq verəcək yoxdur.",
+      "payLate": "ödəniş gecikib {{count}} gün",
+      "scheduleChip": "{{period}} · növbəti {{date}}",
+      "lastPayment": "son ödəniş {{date}}"
+    },
+    "partyBalance": {
+      "loading": "Yüklənir…",
+      "sub": "Alacaq — bizə borclu tərəf · açıq qalığın tərkibi",
+      "amount": "{{amount}} cari borc",
+      "customer": "Müştəri",
+      "party": "Tərəf",
+      "kassa": "Bağ / kassa",
+      "opening": "Əvvəlki (açılış) qalıq",
+      "openingPaid": "əvvəlki qalıq {{amount}} — tam ödənilib ✓",
+      "openingOpen": "{{remaining}} ödənilməmiş · cəmi {{amount}}",
+      "sales": "Nisyə satışlar — cəmi",
+      "paymentsIn": "Alınmış ödənişlər",
+      "lastMove": "Son hərəkət (satış və ya ödəniş)",
+      "age": "Yaş",
+      "current": "CARİ borc — açıq qalıq",
+      "openSales": "AÇIQ SATIŞLAR — ÖDƏNİLMƏMİŞ",
+      "openRecords": "AÇIQ QEYDLƏR — ÖDƏNİLMƏMİŞ",
+      "info": "Açıq qalıq — son satışların ÖDƏNİLMƏMİŞ hissəsidir. Əvvəlki (açılış) qalıq varsa yuxarıda ayrıca göstərilir — çoxdan ödənibsə «tam ödənilib ✓». Hər açıq satışa klik → tam detal; jurnalda axtarmağa ehtiyac yoxdur."
     }
   }
 }

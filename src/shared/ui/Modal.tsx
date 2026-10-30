@@ -16,6 +16,8 @@ const WIDTHS = {
   large: 'max-w-[520px]',
   // Cashbook movement detail (P:3311).
   movement: 'max-w-[440px]',
+  // Kassa party / nisyə detail (P:3273, P:3288).
+  partyBalance: 'max-w-[470px]',
   wide: 'max-w-[420px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]',
 } as const;
 

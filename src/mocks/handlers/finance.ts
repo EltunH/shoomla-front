@@ -304,6 +304,39 @@ function wageRows(farmIds: string[], today: string) {
   );
 }
 
+/** «Bu gün» rows (AN-103): a party's items due today or earlier, capped at its open balance; shared by the summary. */
+function dueRows(rows: ReturnType<typeof balanceRows>, side: 1 | -1) {
+  const today = todayIso();
+  return rows
+    .filter((row) => row.amount * side > 0)
+    .flatMap((row) => {
+      const due = row.items.filter(
+        (item) => item.amount * side > 0 && item.dueDate !== null && item.dueDate <= today,
+      );
+      if (due.length === 0) return [];
+      const amount = Math.min(
+        Math.abs(due.reduce((sum, item) => sum + item.amount, 0)),
+        Math.abs(row.amount),
+      );
+      const firstDue = due.map((item) => item.dueDate ?? today).toSorted()[0] ?? today;
+      return [
+        {
+          partyId: row.partyId,
+          partyName: row.partyName,
+          partyType: row.partyType,
+          farmId: row.farmId,
+          farmName: row.farmName,
+          amount,
+          overdueDays: daysSince(firstDue, today),
+          openCount: due.length,
+          partyTotal: Math.abs(row.amount),
+          schedule: row.schedule,
+        },
+      ];
+    })
+    .toSorted((a, b) => b.amount - a.amount);
+}
+
 export const financeHandlers = [
   // FN-8: one row per farm; the all-farms total and the last count are AN-117 / AN-101 (count not built: null).
   http.get(`${v1}/accounts/cash`, ({ request }) => {
@@ -366,17 +399,14 @@ export const financeHandlers = [
     const rows = balanceRows(scoped.map((farm) => farm.id));
     const receivables = rows.filter((item) => item.amount > 0);
     const payables = rows.filter((item) => item.amount < 0);
-    const today = todayIso();
-    const dueOf = (items: PartyItem[]) =>
-      items.filter((item) => item.dueDate !== null && item.dueDate <= today);
-    const dueIn = receivables.flatMap((item) => dueOf(item.items.filter((it) => it.amount > 0)));
-    const dueOut = payables.flatMap((item) => dueOf(item.items.filter((it) => it.amount < 0)));
+    const duePay = dueRows(rows, -1);
+    const dueCollect = dueRows(rows, 1);
     return ok({
       today: {
-        payable: -dueOut.reduce((sum, item) => sum + item.amount, 0),
-        receivable: dueIn.reduce((sum, item) => sum + item.amount, 0),
-        payableCount: new Set(dueOut.map((item) => item.id)).size,
-        receivableCount: new Set(dueIn.map((item) => item.id)).size,
+        payable: duePay.reduce((sum, row) => sum + row.amount, 0),
+        receivable: dueCollect.reduce((sum, row) => sum + row.amount, 0),
+        payableCount: duePay.length,
+        receivableCount: dueCollect.length,
       },
       receivableExternal: receivables.reduce((sum, item) => sum + item.amount, 0),
       payableExternal: -payables.reduce((sum, item) => sum + item.amount, 0),
@@ -398,38 +428,8 @@ export const financeHandlers = [
     if (denied) return denied;
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
-    const today = todayIso();
     const rows = balanceRows(scoped.map((farm) => farm.id));
-    const dueRows = (side: 1 | -1) =>
-      rows
-        .filter((row) => row.amount * side > 0)
-        .flatMap((row) => {
-          const due = row.items.filter(
-            (item) => item.amount * side > 0 && item.dueDate !== null && item.dueDate <= today,
-          );
-          if (due.length === 0) return [];
-          const amount = Math.min(
-            Math.abs(due.reduce((sum, item) => sum + item.amount, 0)),
-            Math.abs(row.amount),
-          );
-          const firstDue = due.map((item) => item.dueDate ?? today).toSorted()[0] ?? today;
-          return [
-            {
-              partyId: row.partyId,
-              partyName: row.partyName,
-              partyType: row.partyType,
-              farmId: row.farmId,
-              farmName: row.farmName,
-              amount,
-              overdueDays: daysSince(firstDue, today),
-              openCount: due.length,
-              partyTotal: Math.abs(row.amount),
-              schedule: row.schedule,
-            },
-          ];
-        })
-        .toSorted((a, b) => b.amount - a.amount);
-    return ok({ payables: dueRows(-1), receivables: dueRows(1) });
+    return ok({ payables: dueRows(rows, -1), receivables: dueRows(rows, 1) });
   }),
 
   // AC-9 `GET /v1/balances?farmId&side` (S9:176): one row per (party, farm). `bucket`, `type`, `sort`, `from` / `to`

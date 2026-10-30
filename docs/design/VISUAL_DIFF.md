@@ -286,3 +286,10 @@ checked against its markup values.
 | «Kassanı say» disabled «tezliklə»                                | kassa count is 17o (AN-101)                                                                 |
 | Rows dim while a new search / chip answer is loading             | the previous answer stays on screen (keepPreviousData); dimming says it is not the new one  |
 | Opening shows as «Açılış qalığı · KS-001» in the book            | backend `OPENING` (Q52); the prototype has no opening operation                             |
+
+## Finance 17d (Kassa balance sections)
+
+Compared 2026-10-30 at 1280 and 390: section card labels, the «Bu gün» cards and their notes at the prototype's
+coordinates (cards top-aligned like the prototype's divs). Differences: inter-farm cards and sections «tezliklə»
+(AN-102, 17o; the prototype shows 0 ₼); «Ödə» / «Ödəniş al» «tezliklə» until 17e; the worker schedule chip does not
+cycle yet (AN-103); open sale lines in the party detail do not open the sale detail yet (17j).

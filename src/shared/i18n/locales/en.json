@@ -1515,6 +1515,89 @@
           "explain": "Debt payment receipt. With a «linked record» the payment covers THAT record; without one it closes the party's debts OLDEST FIRST (FIFO). A voided receipt stays struck in the book — history is kept."
         }
       }
+    },
+    "balances": {
+      "today": "Today",
+      "todaySub": "we pay {{out}} · we collect {{in}}",
+      "receivableExternal": "Receivable — external",
+      "receivableInterFarm": "Receivable — inter-farm",
+      "payableExternal": "Payable — external",
+      "payableInterFarm": "Payable — inter-farm",
+      "payToday": "We pay — today",
+      "payTodayNote": "Open debts whose pay day is today or past: workers/crews (by the category schedule) and suppliers.",
+      "collectToday": "We collect — today",
+      "collectTodayNote": "Open credit sales whose payment date is today or past.",
+      "nothingToday": "Nothing for today.",
+      "scheduleHint": "Worker pay schedule: Registry → Day-wage categories → edit the category → «Pay schedule».",
+      "late": "{{count}} days late",
+      "dueToday": "today",
+      "records": "{{count}} records",
+      "nisyeRecords": "{{count}} credit records",
+      "partyOwes": "total debt {{amount}}",
+      "partyDue": "total receivable {{amount}}",
+      "scheduleOf": "schedule: {{schedule}}",
+      "periods": {
+        "WEEKLY": "weekly",
+        "BIWEEKLY": "every 2 weeks",
+        "MONTHLY": "monthly (month end)"
+      },
+      "pay": "Pay",
+      "collect": "Collect",
+      "types": {
+        "CUSTOMER": "Customer",
+        "SUPPLIER": "Supplier",
+        "LANDOWNER": "Landowner",
+        "WORKER": "Worker / crew"
+      },
+      "receivableTitle": "Receivable — external parties",
+      "receivableSub": "— customer balances + credit, they owe us",
+      "allAges": "All ×",
+      "ageChip": "{{age}}: {{amount}}",
+      "ages": {
+        "AGE_0_30": "0-30 days",
+        "AGE_31_60": "31-60 days",
+        "AGE_61_90": "61-90 days",
+        "AGE_OVER_90": "90+ days"
+      },
+      "ageHint": "— click a chip: filter by age",
+      "receivableEmpty": "No open receivables on the selected farm.",
+      "nisyeLate": "credit {{count}} days late",
+      "lastMove": "last movement {{date}} · {{age}}",
+      "details": "{{party}} — details",
+      "payableTitle": "Payable — external parties",
+      "payableSub": "— suppliers and workers/crews, we owe them",
+      "sort": {
+        "amount": "Amount ↓",
+        "date": "Date ↓"
+      },
+      "from": "From this date",
+      "to": "To this date",
+      "clearRange": "clear",
+      "rangeSum": "Due in this range: {{amount}} · {{count}} open records",
+      "rangeNote": "— date: expected payment, else the record date; the list below (party balances) does not change",
+      "payableEmpty": "No open payables on the selected farm.",
+      "payLate": "payment {{count}} days late",
+      "scheduleChip": "{{period}} · next {{date}}",
+      "lastPayment": "last payment {{date}}"
+    },
+    "partyBalance": {
+      "loading": "Loading…",
+      "sub": "Receivable — a party that owes us · what the open balance is made of",
+      "amount": "{{amount}} current debt",
+      "customer": "Customer",
+      "party": "Party",
+      "kassa": "Farm / kassa",
+      "opening": "Earlier (opening) balance",
+      "openingPaid": "earlier balance {{amount}} — fully paid ✓",
+      "openingOpen": "{{remaining}} unpaid · total {{amount}}",
+      "sales": "Credit sales — total",
+      "paymentsIn": "Payments received",
+      "lastMove": "Last movement (sale or payment)",
+      "age": "Age",
+      "current": "CURRENT debt — open balance",
+      "openSales": "OPEN SALES — UNPAID",
+      "openRecords": "OPEN RECORDS — UNPAID",
+      "info": "The open balance is the UNPAID part of recent sales. An earlier (opening) balance shows separately above — «fully paid ✓» once settled. Click an open sale for its full detail; no need to search the book."
     }
   }
 }

@@ -70,6 +70,9 @@
   --color-view-ink: #1e40af;
   --color-pending-row: #fefce8;
   --color-variety: #7c3aed;
+  --color-variety-soft: #f3e8ff;
+  /* Receivable aging 31-60 days (P:9165). */
+  --color-aging-mid: #f59e0b;
   /* Complete modal: material gate icon (P:4707), harvest split note (P:4612). */
   --color-caution: #ea580c;
   --color-harvest-ink: #4d7c0f;
