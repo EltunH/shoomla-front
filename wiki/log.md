@@ -251,3 +251,10 @@ Back to [[index]].
   user).
 - Verify: 145 tests, i18n 1146 keys, build; e2e 26 passed (system Chromium via a scratch config). Repo 0231a8e. Next:
   16h. Pages: [[Materials and Stock]], [[Module Status]], [[API Needs]], [[Modal]], [[index]].
+
+## [2026-10-30] decision | Finance next; continuous mode; cancel modal parity
+- Owner: «Düzgün struktur nədisə onla davam edək» -> Finance (Phase 17) before Materials 16h / 16i (no backend for
+  either). Owner: continue without approval until «dayan» ([[Working Rules]] §2, [[Decision Log]]).
+- Field-work cancel modal brought to the prototype card: 880px from 960px ([[Modal]] `narrowWide`), meta under the
+  header line, 12px label / 38px input, «Ləğv et» grey until a reason of 3+. Repo e90ec18. Verify: 145 tests, build.
+- 17a spec `docs/design/FINANCE_SPEC.md` in progress (subagent).

@@ -1,6 +1,6 @@
 ---
 type: overview
-updated: 2026-10-29
+updated: 2026-10-30
 tags: [overview, rules, workflow, owner]
 ---
 # Working Rules
@@ -54,6 +54,11 @@ Sources: `C:\Users\user\.claude\CLAUDE.md` «No symbols», «Language», «Criti
   question. Verify a subagent's draft questions against their own cited sources before relaying. Ask the rest as
   plain-language choices, recommended option first.
 - A harness permission dialog is the CLI's own gate, not a reason to ask again in text.
+- **Continuous mode until «dayan»** (owner 2026-10-30: «mən sənə dayan yazana qədər təsdiq gözləmədən növbəti işlərə
+  keç»): after a phase is done (commit, wiki ingest, push, PR), start the next one from [[index]] «Resume here»
+  without asking. Owner questions that come up go to `MORNING_QUESTIONS.md` with the recommended default applied, as
+  in unattended mode; the narrow exceptions above (force-push, deleting the owner's files, spending money, installing
+  skills / plugins / MCP servers) still wait for the owner. «dayan» ends the mode.
 
 Sources: `C:\Users\user\.claude\CLAUDE.md` «Standing authorization», «When in doubt, stop and ask»;
 `progress.md` «RESUME HERE» last bullet ("act without asking"); `SHOOMLA_FRONTEND_PROMPT.md` section 0.1.

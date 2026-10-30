@@ -29,11 +29,11 @@ so on phones it is a near-full-width card, not a separate sheet. Header and foot
 | width | Value | Prototype / users |
 |---|---|---|
 | `compact` | 420px | default `.agri-modal-card` |
-| `narrow` | 430px | field-work cancel (P:6059) |
+| `narrow` | 430px | no current user (field-work cancel moved to `narrowWide` 2026-10-30) |
 | `detail` | 460px | field-work entry detail (P:4415) |
 | `medium` | 480px | season reopen (P:1012) |
 | `large` | 520px | close season, attendance approve (`AttendanceView`) |
-| `narrowWide` | 430px, and `min(880px, 92vw)` from `lg` (960px) | stocktake (P:6079: inline 430px, 5+ children) |
+| `narrowWide` | 430px, and `min(880px, 92vw)` from `lg` (960px) | inline 430px cards with 5+ children: stocktake (P:6079), field-work cancel (P:6059) |
 | `wide` | 420px, and `min(880px, 92vw)` from `lg` (960px) | content-rich modals (prototype `:has(> *:nth-child(5))`): party form / detail, archive parcel, loss, complete, attendance day, ConfirmDialog |
 
 ## Variants
@@ -72,6 +72,6 @@ Buttons in modals are `size="lg"`.
 ## Where used
 [[Registry]] (party form, party detail, ConfirmDialog delete), [[Orchards and Land]] (archive),
 [[Plantings and Seasons]] (loss `wide`, close season `large`, reopen `medium`, replant), [[Field Work]] (complete `wide`,
-attendance day `wide`, cancel `narrow`, detail `detail`, approve `large`), [[Materials and Stock]] (bulk price `large` + `list`, stocktake `narrowWide` + `confirm`). Note: the prototype's field-work cancel card also has 5+ children, so it widens to 880px from 960px too; `CancelDialog` still uses `narrow` (pre-existing, not changed in 16g). See [[Visual Parity]].
+attendance day `wide`, cancel `narrowWide`, detail `detail`, approve `large`), [[Materials and Stock]] (bulk price `large` + `list`, stocktake `narrowWide` + `confirm`). See [[Visual Parity]].
 
 Source: `src/shared/ui/Modal.tsx`; usages: `grep -rn 'width="' src/features`.

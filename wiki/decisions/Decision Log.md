@@ -1,6 +1,6 @@
 ---
 type: decision
-updated: 2026-10-28
+updated: 2026-10-30
 tags: [decision, log, owner]
 ---
 # Decision Log
@@ -27,6 +27,8 @@ Abbreviations: Q = owner question in repo `MORNING_QUESTIONS.md`; AN = API need 
 | 2026-10-27 | Fourth module: Field work (Sahə işləri), recommended when the owner asked | field work is the source of harvest facts that feed the maya (cost price), the season close checks and the plantings KPIs; backend is on `main` | `task_plan.md` Phase 14 |
 | 2026-10-27 | Field work iteration 2 (FIELD_WORK_SPEC 8.2) next, on owner request; split 15a attendance, 15b materials + dose, 15c piece pay, 15d full-size fill, 15e machinery / fuel + irrigation, 15f PHI / harvest-window / agronomy / late-season gates, 15g docs + final review | owner asked for iteration 2 | `task_plan.md` Phase 15 |
 | 2026-10-28 | The frontend wiki becomes the single entry point: a new session reading only the wiki must understand everything and write fitting code (Phase W) | owner request | `task_plan.md` Phase W; vault `CLAUDE.md` «Goal» |
+| 2026-10-29 | Fifth module: Materials & Stock (owner «davam edək» on the recommendation) | MVP-1, feeds Finance (purchases, maya from FIFO values) | `task_plan.md` Phase 16 |
+| 2026-10-30 | Sixth module: Finance, after Materials 16g; 16h transfer and 16i beh wait (owner: «Düzgün struktur nədisə onla davam edək») | purchases, stocktake shortages and wages already write finance events; 16h / 16i have no backend (AN-86, AN-83) and would be mock-only | `task_plan.md` Phase 17 |
 
 ## 2. Architecture and stack
 
@@ -176,3 +178,4 @@ Deferred land items and reasons (per-row sorts, impact-gate modal, hard delete, 
 | 2026-10-27 | Use installed skills proactively (code-review, design-review, qa, decision skills) | standing approval; none were used in a big shared-component diff | memory `use-installed-skills.md` |
 | 2026-10-28 | Wiki ingest and the «Resume here» pointer are part of a finished phase | owner; a phase is not finished until it is in the wiki | commit 6655fa5; vault `CLAUDE.md` |
 | 2026-10-26 | Obsidian's default `Welcome.md` in this vault left in place (not created by Claude) | do not delete files Claude did not create | `MORNING_QUESTIONS.md` «Known risks» |
+| 2026-10-30 | Continuous mode: move to the next phase without waiting for approval until the owner writes «dayan»; questions go to `MORNING_QUESTIONS.md` with defaults applied | owner instruction | [[Working Rules]] §2 |

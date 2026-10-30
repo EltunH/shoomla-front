@@ -242,6 +242,16 @@ ingest after each.
   Modal width `narrowWide`; e2e stocktake shortage.
 - Next: 16h transfer (AN-86), then 16i beh. Iteration 2 = 16f-16i (spec 8.2) plus the V2 machinery mirror behind the Texnika / Aqreqat cards (no slot in the spec); iteration 3 = spec 8.3.
 
+## Phase 17 - Finance module (Maliyyə)
+
+Status: in_progress (owner 2026-10-30, «Düzgün struktur nədisə onla davam edək»: Finance before Materials 16h / 16i.
+Why: purchases, stocktake shortages and wages already write finance events; 16h transfer and 16i beh have no backend
+(AN-86, AN-83) and would be mock-only. 16h / 16i stay pending in Phase 16.)
+
+- 17a: spec `docs/design/FINANCE_SPEC.md` (sources, views, forms, backend contract, computed-live table, mocks,
+  iteration split, API needs from AN-93, owner questions with defaults).
+- 17b+: per the spec's iteration split.
+
 ## Phase W - Frontend wiki as the single entry point (owner 2026-10-28)
 
 Status: complete (50 pages, ~6900 lines; link check clean; backlog of code issues in wiki log 2026-10-28)
