@@ -137,6 +137,10 @@ memory `prototype-features-backend-math.md`; `CONTRIBUTING.md` «Before you writ
   add rows, its grey-until-complete save or shown values like «0 ₼», and never justify a swap with a repo precedent
   that was itself a deviation. Only an owner answer or the backend-math rule changes a prototype behaviour; anything
   else is built as the prototype does, or asked first.
+- **The prototype wins** (owner 2026-10-30: «prototip necədirsə proqram elə olmalıdır»): over older backend docs and
+  specs too; a backend doc that forbids what the prototype shows is an API need, not a reason to change the screen.
+  Before citing a ban, read the product `Decisions.md` for a newer owner decision. Why: the Gəlir maya note was cut
+  on the strength of a backend note that a 19.10 owner decision had already overtaken.
 - **Confirm every cancel / delete / undo / deactivate / restore** (owner 2026-10-29: «ümumiyyətlə ləğv, silmək, geri
   al falan təsdiqlə olmalıdır»): an action that changes saved data that way opens the shared [[ConfirmDialog]] first
   (`tone="primary"` with its own icon for restore-type actions), even where the prototype does it in one click (PHI

@@ -527,7 +527,9 @@ Ids are stable; code comments cite Q1 and Q3.
 - Alternative: no KS void in the UI; correct by a reverse operation (S9:79).
 - Source: `docs/design/FINANCE_SPEC.md` 11.
 
-### Q54 - Finance: «Canlı maya X ₼/kq» in the Gəlir note - OPEN, correction of 17j
+### Q54 - Finance: «Canlı maya X ₼/kq» in the Gəlir note - ANSWERED 2026-10-30
+
+- Owner: «prototip necədirsə proqram elə olmalıdır». The note is restored as in the prototype.
 
 - 17j removed the figure citing Q12 a and Q50 as a ban on blended maya. That was overstated: product wiki
   `Decisions.md:26` (2026-10-19, owner) changed the 08.07 «no blended maya» decision: the farm × fruit weighted average

@@ -410,13 +410,11 @@ positions (measured). Rows in the table were not compared one by one: the protot
 Compared at 1280px: summary, filter bar and table head sit at the same positions; columns differ by the 9px of the
 app's page scrollbar (the prototype's demo page is shorter). 390px: no page overflow, sections 353px wide.
 
-| Difference                                                                                    | Why                                                        |
-| --------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| Cost note without «Canlı maya X ₼/kq»                                                         | no blended maya on screen (owner Q12 a, Q50 default)       |
-| İxrac chip uses the `variety` tokens (`#f3e8ff` / `#7c3aed`), prototype `#f5f3ff` / `#6d28d9` | nearest theme tokens, no raw hex in components             |
-| «Ödəniş» and «Status» filters list every value                                                | the prototype builds them from the rows; the backend pages |
-| «Daha N göstər» past 100 sales                                                                | the backend pages; the prototype lists every row           |
-| Rows with a sold product under its number only; no `LT-` lot number                           | lots come with 17r                                         |
+| Difference                                                          | Why                                                        |
+| ------------------------------------------------------------------- | ---------------------------------------------------------- |
+| «Ödəniş» and «Status» filters list every value                      | the prototype builds them from the rows; the backend pages |
+| «Daha N göstər» past 100 sales                                      | the backend pages; the prototype lists every row           |
+| Rows with a sold product under its number only; no `LT-` lot number | lots come with 17r                                         |
 
 ## Finance 17k (Gəlir drawer)
 

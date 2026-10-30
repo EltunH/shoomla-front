@@ -105,7 +105,7 @@ purchases, stocktake shortages and the [[Field Work]] wages already write financ
   boxes, after fixing the İxrac segment (42px, gap 6) and the 44px reminder input. Review high: 10 findings, 10 fixed (the worst: an unreadable beh passed as no beh and booked the whole debt). Verify 212 passed, i18n 1781 keys, build; e2e 36 passed.
 - **17j done (repo 81e2435)**: tab «Gəlir» = `IncomeView` (P:1400-1519). `IncomeCards`: «Satış xülasəsi» from `GET
   /v1/finance/income-summary` (₼ totals, tons, «Orta qiymət», no blended maya ₼/kq on screen: Q50, Q12 a, so the
-  prototype's «Canlı maya X ₼/kq» note lost its figure), amber `denominator` warning, Ziyan year line → tab Ziyan
+  prototype's «Canlı maya X ₼/kq» note was cut, restored with Q54: `costPerKgE4`), amber `denominator` warning, Ziyan year line → tab Ziyan
   (`writeOffs`, null until 17p); Yerli / İxrac cards from `channels`; «Xidmət / Digər gəlir» (`group=OTHER`, AN-97, live
   rows only, seed `GS-006`); «Məhsul qalığı» from `GET /v1/finance/product-balance`. Sales list: `GET
   /v1/finance/events?kind=INCOME&group=SALES` with `q`, `channel`, `payment`, `status`, dates and heads sorted by the
@@ -207,5 +207,5 @@ the prototype for UI, the backend for data and rules; a real conflict goes to [[
 
 17l: Maya tab (spec 2.4, P:1521-1704), in three commits: 17l-1 seasons, fruit table, kvartal table; 17l-2 Xərc-izahat;
 17l-3 attention list and forecast. The fruit table shows the farm × fruit average as the main figure (owner 2026-10-19,
-product `Decisions.md:26`, ±20% amber): this supersedes spec 2.4 «never a blend» (S8:80). Open: Q54, the Gəlir note. Then
+product `Decisions.md:26`, ±20% amber): this supersedes spec 2.4 «never a blend» (S8:80). Then
 17m salary, 17n period lock.

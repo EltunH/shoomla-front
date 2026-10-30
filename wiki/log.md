@@ -363,3 +363,7 @@ Back to [[index]].
 - 17l reading found owner decision 2026-10-19 (`Decisions.md:26`): the 08.07 «no blend» rule changed, farm × fruit average
   is the main figure. The 17j removal of the Gəlir figure was justified too strongly; Q54 opened. Pages: [[Finance]],
   [[Open Questions]], [[index]].
+
+## [2026-10-30] decision | Q54: the prototype wins
+- Owner: «prototip necədirsə proqram elə olmalıdır». Gəlir note «Canlı maya X ₼/kq» restored, İxrac chip colours set to
+  the prototype values (`export` tokens). Rule added to [[Working Rules]]. Pages: [[Finance]], [[Open Questions]].
