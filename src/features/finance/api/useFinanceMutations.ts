@@ -87,6 +87,14 @@ export function useSetInitialCapitalMutation() {
   });
 }
 
+export function useSaveMayaForecastMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: financeApi.saveMayaForecast,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: financeKeys.all }),
+  });
+}
+
 export function useCancelCashOperationMutation() {
   const refresh = useFinanceRefresh();
   return useMutation({

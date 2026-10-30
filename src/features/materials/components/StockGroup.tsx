@@ -1,6 +1,7 @@
 import { ChevronRight } from 'lucide-react';
-import { useId, useState, type ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useToggleSet } from '@/shared/hooks/useToggleSet';
 import { cn } from '@/shared/lib/cn';
 import { Card } from '@/shared/ui';
 
@@ -41,13 +42,7 @@ export function StockGroup({
   renderActions,
 }: StockGroupProps) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
-  const toggle = (id: string) =>
-    setOpen((prev) => {
-      const next = new Set(prev);
-      if (!next.delete(id)) next.add(id);
-      return next;
-    });
+  const [open, toggle] = useToggleSet();
 
   return (
     <Card className="mb-4">

@@ -1984,6 +1984,9 @@ test('a refused beh leaves no sale behind', async () => {
 // Maya tab (FINANCE_SPEC 2.4, 17l-1).
 const mayaAnswer = {
   seasonCount: 3,
+  attention: { denominator: null, young: null, noHarvest: null },
+  unpriced: null,
+  forecastSales: [],
   fruits: [
     {
       key: 'f1|alma',
@@ -2019,6 +2022,7 @@ const mayaAnswer = {
       costMinE4: 3_711,
       costMaxE4: 3_711,
       unassignedHarvestGram: 0,
+      forecast: null,
       varieties: [
         {
           id: 'v-fuji',
@@ -2041,6 +2045,7 @@ const mayaAnswer = {
       costMinE4: null,
       costMaxE4: null,
       unassignedHarvestGram: 0,
+      forecast: null,
       varieties: [],
     },
   ],
@@ -2278,4 +2283,82 @@ test('Xərc-izahat: an old answer keeps its own labels, a failed bars read says 
   expect(
     within(dialog).queryByRole('button', { name: t('finance.maya.explain.line.openFull') }),
   ).toBeNull();
+});
+
+// Attention list and forecast (FINANCE_SPEC 2.4, 17l-3).
+test('Maya attention: closed until asked, each point opens its detail, the backend list decides what shows', async () => {
+  server.use(
+    http.get(`${env.apiBaseUrl}/v1/finance/maya/overview`, () =>
+      ok({
+        ...mayaAnswer,
+        attention: {
+          denominator: { harvestedGram: 100_000, soldGram: 250_000, ratio: 2.5 },
+          young: {
+            cost: 30_000,
+            parcels: [
+              { name: 'Kvartal 9', cost: 30_000, productiveYear: 2029, harvestGram: 5_000 },
+            ],
+          },
+          noHarvest: { amount: 5_000, parcels: ['Alma bağı · Kvartal 2'] },
+        },
+        unpriced: { count: 2, samples: ['Topaz'] },
+      }),
+    ),
+    http.get(`${env.apiBaseUrl}/v1/finance/maya/explain`, () => ok(explainAnswer(null))),
+    http.get(`${env.apiBaseUrl}/v1/finance/maya/categories`, () => ok([])),
+  );
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(`${MODULE_PATHS.finance}?tab=cost-price`);
+  const head = await screen.findByRole('button', { name: /diqqət tələb edən 3 məqam/ });
+  expect(screen.queryByText(/Məxrəc şübhəlidir/)).toBeNull();
+  await user.click(head);
+  await user.click(screen.getByRole('button', { name: /Məxrəc şübhəlidir: satış yığımı 2,5×/ }));
+  expect(screen.getByText(/yığılıb 100 kq, satılıb 250 kq/)).toBeVisible();
+  await user.click(screen.getByRole('button', { name: /Cavan kvartallar: 1 kvartal/ }));
+  expect(screen.getByText(/Kvartal 9 300 ₼ · məhsuldar 2029/)).toBeVisible();
+  expect(screen.getByText(/Kvartal 9 — 5 kq yığım var/)).toBeVisible();
+  expect(screen.getByText(/maya NATAMAMDIR: Topaz …/)).toBeVisible();
+});
+
+test('Maya forecast: live figures from the preview, saved and counted, emptied only through the confirm', async () => {
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(`${MODULE_PATHS.finance}?tab=cost-price`);
+  const toggle = await screen.findByRole('button', { name: t('finance.maya.forecast') });
+  await user.click(toggle);
+  expect(screen.getByText(t('finance.maya.fc.note'))).toBeVisible();
+  const name = 'Alma bağı · Kvartal 1';
+  const tons = screen.getByRole('textbox', { name: `${name}: gözlənilən ton` });
+  await user.type(tons, '10');
+  expect(await screen.findByText(t('finance.maya.fc.needPrice'))).toBeVisible();
+  await user.type(
+    screen.getByRole('textbox', { name: `${name}: gözlənilən satış qiyməti` }),
+    '0,5',
+  );
+  expect(await screen.findByText('5 000 ₼')).toBeVisible();
+  // Unsaved figures survive the toggle.
+  await user.click(screen.getByRole('button', { name: t('finance.maya.forecast') }));
+  await user.click(screen.getByRole('button', { name: t('finance.maya.forecast') }));
+  expect(screen.getByRole('textbox', { name: `${name}: gözlənilən ton` })).toHaveValue('10');
+  await user.click(screen.getByRole('button', { name: t('finance.maya.fc.save') }));
+  await screen.findByText(t('finance.maya.fc.saved'));
+  await screen.findByRole('button', { name: 'Proqnoz · 1' });
+  expect(screen.queryByRole('button', { name: t('finance.maya.fc.save') })).toBeNull();
+  expect(screen.getByText(/Alma: gözlənilən gəlir 5 000 ₼/)).toBeVisible();
+
+  await user.clear(screen.getByRole('textbox', { name: `${name}: gözlənilən ton` }));
+  await user.click(screen.getByRole('button', { name: t('finance.maya.fc.save') }));
+  const dialog = await screen.findByRole('dialog');
+  await user.click(within(dialog).getByRole('button', { name: t('finance.maya.fc.clearConfirm') }));
+  await screen.findByRole('button', { name: t('finance.maya.forecast') });
+});
+
+test('Maya forecast: a read-only role sees it, cannot type, and the mock refuses the write', async () => {
+  signInAs('baxis@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  await expect(
+    financeApi.saveMayaForecast({ parcelId: 'x', expectedGram: 1000, price: null }),
+  ).rejects.toMatchObject({ status: 403 });
+  const { user } = renderApp(`${MODULE_PATHS.finance}?tab=cost-price`);
+  await user.click(await screen.findByRole('button', { name: t('finance.maya.forecast') }));
+  expect(screen.getAllByRole('textbox', { name: /gözlənilən ton/ })[0]).toBeDisabled();
 });

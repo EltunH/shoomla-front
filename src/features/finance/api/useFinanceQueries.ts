@@ -2,6 +2,7 @@ import { keepPreviousData, skipToken, useQuery } from '@tanstack/react-query';
 import { EMPTY_SALE_FILTERS } from '../records';
 import type {
   MayaFilters,
+  MayaForecastRequest,
   BalanceFilters,
   CashbookFilters,
   CashOperationPreviewRequest,
@@ -153,6 +154,14 @@ export function useMayaExplainQuery(farmId: string | null, filters: MayaFilters,
       filters,
     }),
     placeholderData: keepPreviousData,
+  });
+}
+
+export function useMayaForecastPreviewQuery(body: MayaForecastRequest, enabled: boolean) {
+  return useQuery({
+    queryKey: financeKeys.mayaForecastPreview(body),
+    queryFn: ({ signal }) => financeApi.mayaForecastPreview(body, signal),
+    enabled,
   });
 }
 

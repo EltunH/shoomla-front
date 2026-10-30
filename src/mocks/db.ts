@@ -65,6 +65,8 @@ export const db = {
   fuelSequence: 1,
   /** Last `MS-` driver pay finance doc issued (the seed uses MS-001, AN-64). */
   driverPaySequence: 1,
+  /** Maya forecast per kvartal (AN-125). */
+  mayaForecasts: new Map<string, { expectedGram: number; price: number | null }>(),
   /** Issued access tokens -> user id. */
   tokens: new Map<string, string>(),
   /** Idempotency: POST clientUuid -> created record id. */
@@ -98,6 +100,7 @@ export function resetMockDb() {
   db.fuelIssues = seedFuelIssues();
   db.fuelSequence = 1;
   db.driverPaySequence = 1;
+  db.mayaForecasts.clear();
   db.tokens.clear();
   db.createdByClient.clear();
 }

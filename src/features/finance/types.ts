@@ -182,6 +182,8 @@ export type SaleRow = z.infer<typeof saleRowSchema>;
 export type MayaOverview = z.infer<typeof mayaOverviewSchema>;
 export type MayaFruit = MayaOverview['fruits'][number];
 export type MayaParcel = MayaOverview['parcels'][number];
+/** Preview of unsaved tons and price; `price` in qəpik per kq. */
+export type MayaForecastRequest = { parcelId: string; expectedGram: number; price: number | null };
 export type MayaExplain = z.infer<typeof mayaExplainSchema>;
 export type MayaRecord = MayaExplain['records'][number];
 export type MayaLine = MayaRecord['lines'][number];

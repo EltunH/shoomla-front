@@ -8,6 +8,8 @@ import {
   incomePreviewSchema,
   mayaCategoriesSchema,
   mayaExplainSchema,
+  mayaForecastFiguresSchema,
+  mayaForecastSavedSchema,
   mayaOverviewSchema,
   incomeSummarySchema,
   productBalanceSchema,
@@ -30,6 +32,7 @@ import {
 } from '../schemas';
 import type {
   MayaFilters,
+  MayaForecastRequest,
   BalanceFilters,
   CashbookFilters,
   CashOperationPreviewRequest,
@@ -92,6 +95,8 @@ export const financeKeys = {
   mayaOverview: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'maya-overview'] as const,
   mayaExplain: (farmId: FarmScope, filters: MayaFilters, limit: number) =>
     [...financeKeys.farm(farmId), 'maya-explain', filters, limit] as const,
+  mayaForecastPreview: (body: MayaForecastRequest) =>
+    [...financeKeys.all, 'maya-forecast-preview', body] as const,
   mayaCategories: (farmId: FarmScope, filters: Omit<MayaFilters, 'categoryId'>) =>
     [...financeKeys.farm(farmId), 'maya-categories', filters] as const,
   incomePreview: (body: IncomePreviewRequest) =>
@@ -268,6 +273,23 @@ export const financeApi = {
     apiRequest('/finance/maya/explain', mayaExplainSchema, {
       query: { ...mayaQuery(farmId, filters), limit: String(limit) },
       ...signalOption(signal),
+    }),
+  /** AN-125 (inferred path). */
+  mayaForecastPreview: (body: MayaForecastRequest, signal?: AbortSignal) =>
+    apiRequest('/finance/maya/forecast/preview', mayaForecastFiguresSchema, {
+      method: 'POST',
+      body,
+      ...signalOption(signal),
+    }),
+  /** AN-125 (inferred path): null clears the kvartal's forecast. */
+  saveMayaForecast: (body: {
+    parcelId: string;
+    expectedGram: number | null;
+    price: number | null;
+  }) =>
+    apiRequest('/finance/maya/forecast', mayaForecastSavedSchema, {
+      method: 'PUT',
+      body,
     }),
   /** S8:63. */
   mayaCategories: (

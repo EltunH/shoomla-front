@@ -5,18 +5,25 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { canSee, useCurrentUser } from '@/features/auth';
 import { MODULE_PATHS } from '@/shared/config/routes';
+import { useToggleSet } from '@/shared/hooks/useToggleSet';
 import { cn } from '@/shared/lib/cn';
 import { formatKg, formatMoney, formatPerKg } from '@/shared/lib/format';
-import { Callout, ComingSoon, ErrorState, ListSkeleton, Select } from '@/shared/ui';
+import { Callout, ErrorState, ListSkeleton, Select } from '@/shared/ui';
 import { useMayaOverviewQuery } from '../api/useFinanceQueries';
+import { financePermissions } from '../permissions';
 import { EMPTY_MAYA_FILTERS, MAYA_PAGE } from '../records';
-import type { MayaFilters, MayaFruit, MayaParcel } from '../types';
+import type { MayaFilters, MayaFruit, MayaOverview, MayaParcel } from '../types';
+import { MayaAttention } from './MayaAttention';
 import { MayaExplain } from './MayaExplain';
+import { ForecastCells, type ForecastDraft } from './MayaForecast';
 
+const FORECAST_GRID =
+  'grid grid-cols-[minmax(170px,1.4fr)_minmax(110px,1fr)_90px_110px_165px_250px_130px_150px_110px] items-center';
 const FRUIT_GRID =
   'grid grid-cols-[minmax(0,1.7fr)_repeat(5,minmax(0,1fr))] items-center gap-[10px]';
 const PARCEL_GRID =
   'grid grid-cols-[minmax(185px,1.5fr)_minmax(130px,1fr)_100px_120px_175px_130px] items-center';
+const FORECAST_HEAD = 'px-[10px] py-2 text-badge font-bold text-export uppercase';
 const NOTE =
   'mt-[9px] rounded-control border border-warning-border bg-warning-tint px-3 py-[9px] text-badge text-warning-strong';
 const PAGE = 20;
@@ -47,7 +54,7 @@ const signedPerKg = (value: number) => `${value >= 0 ? '+' : '−'}${formatPerKg
  * «Maya» (FINANCE_SPEC 2.4, P:1521-1704): the season line, the farm × fruit maya with its varieties (owner 2026-10-19,
  * product `Decisions.md:26`: the fruit average is the main figure, a variety ±20% off is amber) and the kvartal table.
  * Every figure comes from `GET /v1/finance/maya/overview` (AN-123). A variety row opens Xərc-izahat on that variety, as
- * in the prototype without scrolling to it (P:12008). The attention list and the forecast are 17l-3.
+ * in the prototype without scrolling to it (P:12008).
  */
 export function CostPriceView({ farmId }: { farmId: string | null }) {
   const { t } = useTranslation();
@@ -92,6 +99,7 @@ export function CostPriceView({ farmId }: { farmId: string | null }) {
           </div>
         </div>
 
+        <MayaAttention attention={data.attention} />
         {isEmpty && (
           <div className="mt-3">
             <Callout tone="info">{t('finance.maya.empty')}</Callout>
@@ -100,12 +108,29 @@ export function CostPriceView({ farmId }: { farmId: string | null }) {
         {data.fruits.length > 0 && (
           <FruitTable fruits={data.fruits} isAllFarms={farmId === null} onExplain={explain} />
         )}
-        {data.parcels.length > 0 && <ParcelTable parcels={data.parcels} onExplain={explain} />}
+        {data.parcels.length > 0 && (
+          <ParcelTable
+            parcels={data.parcels}
+            sales={data.forecastSales}
+            isAllFarms={farmId === null}
+            onExplain={explain}
+          />
+        )}
         {data.unallocated.map((row) => (
           <p key={row.farmName} className={NOTE}>
             {t('finance.maya.unallocated', { farm: row.farmName, amount: formatMoney(row.amount) })}
           </p>
         ))}
+        {data.unpriced && (
+          <p className={NOTE}>
+            {t('finance.maya.unpriced', {
+              count: data.unpriced.count,
+              list:
+                data.unpriced.samples.join(' · ') +
+                (data.unpriced.count > data.unpriced.samples.length ? ' …' : ''),
+            })}
+          </p>
+        )}
       </section>
       <MayaExplain
         farmId={farmId}
@@ -129,13 +154,7 @@ function FruitTable({
   onExplain: (parcelId: string, varietyId: string) => void;
 }) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
-  const toggle = (key: string) =>
-    setOpen((current) => {
-      const next = new Set(current);
-      if (!next.delete(key)) next.add(key);
-      return next;
-    });
+  const [open, toggle] = useToggleSet();
   return (
     <div className="mt-3 mb-3 overflow-hidden rounded-[11px] border border-brand-100">
       <div className="bg-brand-50 px-[15px] py-3 text-compact font-bold text-brand-800">
@@ -293,12 +312,22 @@ function Margin({
 
 function ParcelTable({
   parcels,
+  sales,
+  isAllFarms,
   onExplain,
 }: {
   parcels: MayaParcel[];
+  sales: MayaOverview['forecastSales'];
+  isAllFarms: boolean;
   onExplain: (parcelId: string, varietyId: string) => void;
 }) {
   const { t } = useTranslation();
+  const { role } = useCurrentUser();
+  const [isForecast, setIsForecast] = useState(false);
+  // Here and not in the row: unsaved figures outlive a filter, a sort and the toggle (P:12046).
+  const [drafts, setDrafts] = useState<Record<string, ForecastDraft>>({});
+  const savedCount = parcels.filter((parcel) => parcel.forecast).length;
+  const grid = isForecast ? FORECAST_GRID : PARCEL_GRID;
   const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: 'parcel', dir: 1 });
   const [product, setProduct] = useState('');
   const [limit, setLimit] = useState(PAGE);
@@ -344,22 +373,33 @@ function ParcelTable({
               ))}
             </Select>
           )}
-          {/* The forecast comes with 17l-3. */}
-          <ComingSoon>
-            <button
-              type="button"
-              disabled
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 text-label font-semibold text-ink-2"
-            >
-              <TrendingUp aria-hidden className="size-[13px]" />
-              {t('finance.maya.forecast')}
-            </button>
-          </ComingSoon>
+          <button
+            type="button"
+            aria-pressed={isForecast}
+            title={t('finance.maya.fc.toggleHint')}
+            onClick={() => setIsForecast((current) => !current)}
+            className={cn(
+              'inline-flex min-h-9 items-center gap-1.5 rounded-control border px-3 text-[11.5px] font-bold',
+              isForecast
+                ? 'border-variety bg-variety text-white'
+                : 'border-forecast-border bg-surface text-export',
+            )}
+          >
+            <TrendingUp aria-hidden className="size-[13px]" />
+            {savedCount
+              ? t('finance.maya.fc.toggleCount', { count: savedCount })
+              : t('finance.maya.forecast')}
+          </button>
         </div>
       </div>
+      {isForecast && (
+        <div className="border-t border-forecast-line bg-export-soft px-[15px] py-2 text-label leading-normal text-forecast-strong">
+          {t('finance.maya.fc.note')}
+        </div>
+      )}
       <div className="overflow-x-auto">
-        <div className="min-w-[840px]">
-          <div className={cn(PARCEL_GRID, 'border-t border-divider bg-surface')}>
+        <div className={isForecast ? 'min-w-[1290px]' : 'min-w-[840px]'}>
+          <div className={cn(grid, 'border-t border-divider bg-surface')}>
             {HEADS.slice(0, 1).map((head) => (
               <HeadButton key={head.key} head={head} sort={sort} onSort={changeSort} />
             ))}
@@ -369,12 +409,30 @@ function ParcelTable({
             {HEADS.slice(1).map((head) => (
               <HeadButton key={head.key} head={head} sort={sort} onSort={changeSort} />
             ))}
+            {isForecast && (
+              <>
+                <span className={FORECAST_HEAD}>{t('finance.maya.fc.colExpected')}</span>
+                <span className={cn(FORECAST_HEAD, 'text-right')}>
+                  {t('finance.maya.fc.colMaya')}
+                </span>
+                <span className={cn(FORECAST_HEAD, 'text-right')}>
+                  {t('finance.maya.fc.colRevenue')}
+                </span>
+              </>
+            )}
             <span />
           </div>
           {rows.slice(0, limit).map((parcel) => (
             <ParcelRow
               key={parcel.parcelId}
               parcel={parcel}
+              grid={grid}
+              isForecast={isForecast}
+              canWrite={financePermissions(role).canWrite}
+              draft={drafts[parcel.parcelId]}
+              onDraft={(draft) =>
+                setDrafts((current) => ({ ...current, [parcel.parcelId]: draft }))
+              }
               onExplain={onExplain}
               isOpen={open === parcel.parcelId}
               onToggle={() =>
@@ -391,6 +449,23 @@ function ParcelTable({
               >
                 {t('finance.maya.moreParcels', { count: Math.min(PAGE, left), left })}
               </button>
+            </div>
+          )}
+          {isForecast && sales.length > 0 && (
+            <div className="flex flex-col gap-1 border-t border-forecast-line bg-export-soft px-[15px] py-[9px]">
+              {sales.map((row) => (
+                <div
+                  key={`${row.farmName}|${row.productName}`}
+                  className="text-label font-semibold text-forecast-strong tnum"
+                >
+                  {t('finance.maya.fc.sales', {
+                    product: isAllFarms ? `${row.farmName} · ${row.productName}` : row.productName,
+                    expected: formatMoney(row.expected),
+                    actual: formatMoney(row.actual),
+                    percent: row.percent,
+                  })}
+                </div>
+              ))}
             </div>
           )}
         </div>
@@ -428,11 +503,21 @@ function HeadButton({
 
 function ParcelRow({
   parcel,
+  grid,
+  isForecast,
+  canWrite,
+  draft,
+  onDraft,
   onExplain,
   isOpen,
   onToggle,
 }: {
   parcel: MayaParcel;
+  grid: string;
+  isForecast: boolean;
+  canWrite: boolean;
+  draft: ForecastDraft | undefined;
+  onDraft: (draft: ForecastDraft) => void;
   onExplain: (parcelId: string, varietyId: string) => void;
   isOpen: boolean;
   onToggle: () => void;
@@ -451,22 +536,20 @@ function ParcelRow({
         : formatPerKg(parcel.costMinE4);
   return (
     <div className="border-t border-canvas">
-      <button
-        type="button"
-        aria-expanded={isOpen}
-        onClick={onToggle}
-        className={cn(PARCEL_GRID, 'w-full bg-surface text-left hover:bg-canvas')}
-      >
-        <span
-          className="truncate px-[15px] py-[10px] text-compact font-bold text-ink"
-          title={parcel.name}
-        >
+      <div className={cn(grid, 'relative bg-surface hover:bg-canvas')}>
+        {/* The whole row opens it; the forecast cells sit above this button, inputs cannot live inside one. */}
+        <button
+          type="button"
+          aria-expanded={isOpen}
+          aria-label={parcel.name}
+          title={[parcel.name, parcel.varietiesText].filter(Boolean).join(' · ')}
+          onClick={onToggle}
+          className="absolute inset-0"
+        />
+        <span className="truncate px-[15px] py-[10px] text-compact font-bold text-ink">
           {parcel.name}
         </span>
-        <span
-          className="truncate px-[10px] py-[10px] text-badge text-muted"
-          title={parcel.varietiesText}
-        >
+        <span className="truncate px-[10px] py-[10px] text-badge text-muted">
           {parcel.varietiesText || '—'}
         </span>
         <span className="px-[10px] py-[10px] text-right text-compact text-ink-3 tnum">
@@ -483,6 +566,9 @@ function ParcelRow({
         >
           {range}
         </span>
+        {isForecast && (
+          <ForecastCells parcel={parcel} canWrite={canWrite} draft={draft} onDraft={onDraft} />
+        )}
         <span className="flex items-center justify-end gap-[7px] px-[15px] py-[10px]">
           {(hasNoHarvest || unassigned) && (
             <span className="rounded-md border border-warning-border bg-warning-tint px-[7px] py-0.5 text-[10px] font-bold whitespace-nowrap text-warning">
@@ -493,7 +579,7 @@ function ParcelRow({
             {isOpen ? '▲' : '▼'}
           </span>
         </span>
-      </button>
+      </div>
       {isOpen && (
         <div className="border-t border-divider bg-info-wash px-3 pt-2 pb-3">
           {parcel.varieties.length > 0 && (

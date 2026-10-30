@@ -3,6 +3,7 @@ import { ChevronsDown, ListTree } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
+import { useToggleSet } from '@/shared/hooks/useToggleSet';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatKg, formatMoney, formatPerKg } from '@/shared/lib/format';
 import { Button, ErrorState, Input, ListSkeleton, Modal, SearchSelect, Select } from '@/shared/ui';
@@ -81,7 +82,7 @@ export function MayaExplain({
   const { categoryId, ...rest } = { ...filters, q };
   const explain = useMayaExplainQuery(farmId, { ...rest, categoryId }, limit);
   const categories = useMayaCategoriesQuery(farmId, rest);
-  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
+  const [expanded, toggle] = useToggleSet();
   const [picked, setPicked] = useState<{ record: MayaRecord; line: MayaLine } | null>(null);
   const [full, setFull] = useState<MayaRecord | null>(null);
   const data = explain.data;
@@ -94,12 +95,6 @@ export function MayaExplain({
   );
   const varietyOptions = [...varieties].map(([value, label]) => ({ value, label }));
   const isFiltered = Object.values(filters).some((value) => value.trim());
-  const toggle = (key: string) =>
-    setExpanded((current) => {
-      const next = new Set(current);
-      if (!next.delete(key)) next.add(key);
-      return next;
-    });
 
   return (
     <section className="rounded-card border border-border bg-surface p-[18px]">
@@ -141,7 +136,7 @@ export function MayaExplain({
             placeholder={t('finance.maya.explain.varietySearch')}
             emptyText={t('finance.maya.explain.noMatch')}
             aria-label={t('finance.maya.explain.allVarieties')}
-            inputClassName={cn(FILTER_CONTROL, 'w-full')}
+            inputClassName={cn(FILTER_CONTROL, 'w-full', !filters.varietyId && 'pr-[10px]!')}
           />
         </div>
         <Select

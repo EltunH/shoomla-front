@@ -437,6 +437,17 @@ export const productBalanceSchema = z.array(
   }),
 );
 
+/** Forecast of one kvartal (P:12049-12053), by the backend: null `margin` until a price is typed. AN-125, (inferred). */
+export const mayaForecastFiguresSchema = z.object({
+  costPerKgE4: z.number().int().nullable(),
+  revenue: z.number().int().nullable(),
+  margin: z.number().int().nullable(),
+  harvestPercent: z.number().int().nullable(),
+});
+
+/** What `PUT /finance/maya/forecast` answers (AN-125). */
+export const mayaForecastSavedSchema = z.object({ parcelId: z.string() });
+
 /**
  * `GET /v1/finance/maya/overview?farmId`: the Maya tab of the farm scope, current seasons. NOT IN BACKEND YET in this
  * shape (AN-123, built on `/finance/maya`, S8:208), (inferred). Cost and margin are ₼/kq × 10⁴, `salePrice` qəpik per kq. `deviationPercent`
@@ -444,6 +455,38 @@ export const productBalanceSchema = z.array(
  */
 export const mayaOverviewSchema = z.object({
   seasonCount: z.number().int(),
+  /** The block over the tables (P:1539-1555), AN-125. `denominator` is the one of the income summary (P:14231). */
+  attention: z.object({
+    denominator: z
+      .object({ harvestedGram: z.number().int(), soldGram: z.number().int(), ratio: z.number() })
+      .nullable(),
+    young: z
+      .object({
+        cost: z.number().int(),
+        parcels: z.array(
+          z.object({
+            name: z.string(),
+            cost: z.number().int(),
+            productiveYear: z.number().int(),
+            harvestGram: z.number().int(),
+          }),
+        ),
+      })
+      .nullable(),
+    noHarvest: z.object({ amount: z.number().int(), parcels: z.array(z.string()) }).nullable(),
+  }),
+  /** Material uses with no purchase price: the maya is incomplete (P:11995). */
+  unpriced: z.object({ count: z.number().int(), samples: z.array(z.string()) }).nullable(),
+  /** Expected revenue against real sales, farm × product (P:12081). */
+  forecastSales: z.array(
+    z.object({
+      farmName: z.string(),
+      productName: z.string(),
+      expected: z.number().int(),
+      actual: z.number().int(),
+      percent: z.number().int(),
+    }),
+  ),
   fruits: z.array(
     z.object({
       key: z.string(),
@@ -479,6 +522,9 @@ export const mayaOverviewSchema = z.object({
       costMinE4: z.number().int().nullable(),
       costMaxE4: z.number().int().nullable(),
       unassignedHarvestGram: z.number().int(),
+      forecast: mayaForecastFiguresSchema
+        .extend({ expectedGram: z.number().int(), price: z.number().int().nullable() })
+        .nullable(),
       varieties: z.array(
         z.object({
           id: z.string(),

@@ -672,6 +672,11 @@ const incomeBody = incomePreviewBody.extend({
 });
 type IncomeData = z.infer<typeof incomeBody>;
 type IncomePreviewData = z.infer<typeof incomePreviewBody>;
+const forecastBody = z.object({
+  parcelId: z.string(),
+  expectedGram: z.number().int().positive().nullable(),
+  price: z.number().int().positive().nullable(),
+});
 const initialCapitalBody = z.object({ farmId: z.string(), amount: z.number().int().min(0) });
 type ExpenseLineData = z.infer<typeof expenseLineBody>;
 type ExpenseData = z.infer<typeof expenseBody>;
@@ -1400,6 +1405,30 @@ const perKgE4 = (cost: number, gram: number) =>
 const spread = (price: number | null, cost: number | null) =>
   price === null || cost === null ? null : price * 100 - cost;
 
+/** Sales far over the harvest facts (P:14231). */
+function denominatorOf(harvestedGram: number, soldGram: number) {
+  const ratio = harvestedGram > 0 ? soldGram / harvestedGram : 0;
+  return (harvestedGram === 0 && soldGram > 0) || ratio >= 2
+    ? { harvestedGram, soldGram, ratio: Math.round(ratio * 10) / 10 }
+    : null;
+}
+
+/** The forecast figures of P:12049-12053 over a kvartal's season cost. */
+function forecastFigures(
+  cost: number,
+  harvestGram: number,
+  expectedGram: number,
+  price: number | null,
+) {
+  const revenue = price === null ? null : Math.round((expectedGram * price) / 1000);
+  return {
+    costPerKgE4: cost > 0 ? perKgE4(cost, expectedGram) : null,
+    revenue,
+    margin: revenue === null ? null : revenue - cost,
+    harvestPercent: harvestGram > 0 ? Math.round((harvestGram / expectedGram) * 100) : null,
+  };
+}
+
 const mayaParcels = (farmIds: string[]) =>
   db.parcels.filter((item) => farmIds.includes(item.farmId) && item.status === 'ACTIVE');
 const mayaCosts = (farmIds: string[]) =>
@@ -1469,6 +1498,7 @@ function mayaOverview(farmIds: string[]) {
     const cost = pool + [...direct.values()].reduce((a, b) => a + b, 0);
     if (cost === 0 && total === 0) return [];
     const rates = varieties.flatMap((row) => row.costPerKgE4 ?? []);
+    const saved = db.mayaForecasts.get(parcel.id);
     return [
       {
         parcelId: parcel.id,
@@ -1482,6 +1512,10 @@ function mayaOverview(farmIds: string[]) {
         costMinE4: rates.length ? Math.min(...rates) : null,
         costMaxE4: rates.length ? Math.max(...rates) : null,
         unassignedHarvestGram: 0,
+        forecast: saved
+          ? { ...saved, ...forecastFigures(cost, total, saved.expectedGram, saved.price) }
+          : null,
+        pool,
         varieties,
       },
     ];
@@ -1552,10 +1586,52 @@ function mayaOverview(farmIds: string[]) {
       }),
     };
   });
+  const noHarvest = parcelRows.filter((row) => row.harvestGram === 0 && row.pool > 0);
+  const forecastGroups = new Map<string, typeof parcelRows>();
+  for (const row of parcelRows.filter((item) => item.forecast?.revenue)) {
+    const key = `${row.farmId}|${row.productId}`;
+    forecastGroups.set(key, [...(forecastGroups.get(key) ?? []), row]);
+  }
+  const balance = productBalance(farmIds);
   return {
     seasonCount: db.seasons.filter(
       (item) => item.status === 'OPEN' && farmIds.includes(item.farmId),
     ).length,
+    attention: {
+      denominator: denominatorOf(
+        balance.reduce((sum, row) => sum + row.harvestedGram, 0),
+        balance.reduce((sum, row) => sum + row.soldGram, 0),
+      ),
+      // No planting year in the mock's maya: no kvartal counts as young here.
+      young: null,
+      noHarvest: noHarvest.length
+        ? {
+            amount: noHarvest.reduce((sum, row) => sum + row.pool, 0),
+            parcels: noHarvest.map((row) => row.name),
+          }
+        : null,
+    },
+    unpriced: null,
+    forecastSales: [...forecastGroups.values()].flatMap((rows) => {
+      const first = rows[0];
+      if (!first) return [];
+      const expected = rows.reduce((sum, row) => sum + (row.forecast?.revenue ?? 0), 0);
+      const names = VARIETIES.filter((item) => item.productId === first.productId);
+      const actual = salesOf([first.farmId])
+        .filter(
+          (row) => row.state !== 'VOID' && names.some((item) => row.product?.endsWith(item.name)),
+        )
+        .reduce((sum, row) => sum + row.amount, 0);
+      return [
+        {
+          farmName: farmName(first.farmId),
+          productName: first.productName,
+          expected,
+          actual,
+          percent: Math.round((actual / expected) * 100),
+        },
+      ];
+    }),
     fruits: fruits.toSorted((a, b) =>
       `${a.farmName}${a.productName}`.localeCompare(`${b.farmName}${b.productName}`),
     ),
@@ -2065,6 +2141,36 @@ export const financeHandlers = [
     if (!scoped) return outOfScope();
     return ok(mayaOverview(scoped.map((farm) => farm.id)));
   }),
+  // AN-125 (inferred path): the figures of unsaved tons and price.
+  http.post(`${v1}/finance/maya/forecast/preview`, async ({ request }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const body = forecastBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const { parcelId, expectedGram, price } = body.data;
+    const scoped = farmsOf(request);
+    if (!scoped) return outOfScope();
+    const row = mayaOverview(scoped.map((farm) => farm.id)).parcels.find(
+      (item) => item.parcelId === parcelId,
+    );
+    if (!row) return apiError(404, 'NOT_FOUND', 'No such kvartal');
+    return ok(forecastFigures(row.cost, row.harvestGram, expectedGram ?? 0, price));
+  }),
+  // AN-125 (inferred path): null tons clear the kvartal's forecast.
+  http.put(`${v1}/finance/maya/forecast`, async ({ request }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const body = forecastBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const { parcelId, expectedGram, price } = body.data;
+    const parcel = db.parcels.find((item) => item.id === parcelId);
+    if (!parcel || !inUserScope(request, parcel.farmId)) {
+      return apiError(404, 'NOT_FOUND', 'No such kvartal');
+    }
+    if (expectedGram) db.mayaForecasts.set(parcelId, { expectedGram, price });
+    else db.mayaForecasts.delete(parcelId);
+    return ok({ parcelId });
+  }),
   // S8:64, Xərc-izahat; the grouping, `summary` and three filters AN-124.
   http.get(`${v1}/finance/maya/explain`, ({ request }) => {
     const denied = guard(request, READERS);
@@ -2133,7 +2239,6 @@ export const financeHandlers = [
     const costs = lines.reduce((sum, row) => sum + row.cost, 0);
     const mayaGram = lines.reduce((sum, row) => sum + row.harvestGram, 0);
     const cost = mayaGram > 0 ? Math.round((costs * quantityGram) / mayaGram) : null;
-    const ratio = harvestedGram > 0 ? soldGram / harvestedGram : 0;
     const local = sales.filter((row) => !row.isExport);
     const exported = sales.filter((row) => row.isExport);
     return ok({
@@ -2147,10 +2252,7 @@ export const financeHandlers = [
         ...(local.length ? [channelCard('LOCAL', local, salesTotal)] : []),
         ...(exported.length ? [channelCard('EXPORT', exported, salesTotal)] : []),
       ].toSorted((a, b) => b.amount - a.amount),
-      denominator:
-        (harvestedGram === 0 && soldGram > 0) || ratio >= 2
-          ? { harvestedGram, soldGram, ratio: Math.round(ratio * 10) / 10 }
-          : null,
+      denominator: denominatorOf(harvestedGram, soldGram),
       // The Ziyan journal comes with 17p (AN-110).
       writeOffs: null,
     });
