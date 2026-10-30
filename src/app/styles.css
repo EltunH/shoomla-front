@@ -129,7 +129,27 @@
   --animate-fade: fade 0.18s ease both;
   --animate-drawer: drawer-in 0.24s var(--ease-standard) both;
   --animate-slide-in: slide-in 0.22s var(--ease-standard) both;
+  --animate-toast-in: toast-in 0.28s ease-out;
+  --animate-toast-bar: toast-bar linear forwards;
 
+  @keyframes toast-in {
+    from {
+      transform: translateX(110%);
+      opacity: 0;
+    }
+    to {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+  @keyframes toast-bar {
+    from {
+      transform: scaleX(1);
+    }
+    to {
+      transform: scaleX(0);
+    }
+  }
   @keyframes fade {
     from {
       opacity: 0;

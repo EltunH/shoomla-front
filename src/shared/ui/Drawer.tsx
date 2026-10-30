@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
 import { IconButton } from './IconButton';
+import { keepOpenOnToast } from './toast';
 
 const WIDTHS = {
   md: 'md:w-[min(80vw,560px)]',
@@ -44,6 +45,7 @@ export function Drawer({
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 animate-fade bg-overlay" />
         <Dialog.Content
+          onInteractOutside={keepOpenOnToast}
           {...(description ? {} : { 'aria-describedby': undefined })}
           className={cn(
             'fixed inset-y-0 right-0 z-50 flex w-full animate-drawer flex-col bg-surface shadow-drawer',

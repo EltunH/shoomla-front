@@ -3,6 +3,7 @@ import { Dialog } from 'radix-ui';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
+import { keepOpenOnToast } from './toast';
 
 // Prototype `.agri-modal-card` (agri FMS.dc.html L38-59): 420px by default; content-rich modals (the prototype's
 // ":has(> *:nth-child(5))" rule) widen to min(880px, 92vw) from 960px up.
@@ -72,6 +73,7 @@ export function Modal({
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-60 flex animate-fade items-center justify-center bg-overlay-modal p-5">
           <Dialog.Content
+            onInteractOutside={keepOpenOnToast}
             // Radix links a Description automatically; without one it expects an explicit opt-out.
             {...(description ? {} : { 'aria-describedby': undefined })}
             className={cn(
