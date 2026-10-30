@@ -1,6 +1,6 @@
 ---
 type: component
-updated: 2026-10-28
+updated: 2026-10-30
 tags: [component, layout]
 ---
 # PageHeader
@@ -13,10 +13,14 @@ right (bottom-aligned) from `md`. Catalog: [[Shared UI Catalog]]. Back to [[inde
 -0.02em; subtitle 13.5px muted. Margin below 18px, from `md` 22px.
 
 ## Actions layout
-Actions wrap with 10px gaps. On phones every action grows (`*:grow *:basis-7`) and the **last** one (the primary
-action) takes a double share (`max-md:*:last:grow-2`); from `md` they keep their natural width. The 28px basis
-reproduces the prototype's content-box buttons. So: put the primary [[Button]] last, give action buttons
-`size="page"`, and wrap disabled prototype actions as `<ComingSoon className="*:flex-1">`.
+Actions wrap with 10px gaps. On phones only the **last** action (the primary, `flex:2` in the prototype's
+`R.pagePrimaryBtn`, P:8457) grows (`max-md:*:last:grow-2 max-md:*:last:basis-7`); the others keep their own width,
+like the prototype's İmport / İxrac. An action that grows in the prototype opts in itself (land «Filtr»:
+`max-md:grow max-md:basis-7`). From `md` all keep their natural width. The 28px basis reproduces the prototype's
+content-box buttons. So: put the primary [[Button]] last with `size="page"` (10px vertical padding on phones); give
+İmport / İxrac the default size (36px on every width); wrap disabled prototype actions as
+`<ComingSoon className="*:flex-1">`. Corrected 2026-10-30 after measuring five pages at 390 (every action used to
+grow and exports were 38px).
 
 ## Usage
 

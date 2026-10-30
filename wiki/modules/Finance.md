@@ -18,6 +18,21 @@ purchases, stocktake shortages and the [[Field Work]] wages already write financ
   AN-93..AN-117 ([[API Needs]]), owner questions Q50-Q53 built with their defaults (continuous mode,
   [[Open Questions]]).
 
+- **17b done (repo 2ec0013)**: `src/features/finance` (`FinanceView`, `FinanceTabs`, `tabs.ts`, `permissions.ts`),
+  `src/pages/FinancePage.tsx`, route `/finance`. Sub-tabs in `?tab=` (`income · opex · cash · cost-price` daily;
+  `capex · shipments · storage-lots · write-offs` behind «Daha çox ▾»; Gəlir default, an active hidden tab stays in the
+  row; switching replaces the history entry like the prototype). Header subtitle and primary per tab from the
+  prototype maps (P:8536-8562: no primary on Maya / Ziyan, no subtitle on Ziyan); primary only for writers (Sahib,
+  Mühasib), shown «tezliklə» until its form exists; «İxrac» «tezliklə» (AN-115). Lock chip from `GET
+  /v1/farm-settings` `lockDate` (`farmSettingsSchema` + `useFarmLockDates` in farm-scope): «Dövr kilidi» / «Kilid:
+  {tarix}» / «Kilid: bağ-bağ» in «Bütün bağlar» when farms differ; hidden on a failed read; disabled until 17n.
+  Permissions: `canWrite` Sahib + Mühasib, `canPayWages` + Menecer, `canLock` Sahib. Mock kassa is now derived
+  (`src/mocks/finance.ts`: categories `fc-{farm}-{key}`, `KS-` operations, `MS-` / `SR-` events, `cashBalance` =
+  openings + operations ± paid events − «Nağd» / «Köçürmə» purchases, void / retro / owed move nothing; openings sized
+  at seed time to 1 250 000 / 300 000 and the seed throws if it overspends; field-work wages join in 17g).
+  `db.cashBalances` is gone; the purchase mock reads `cashBalance`. Parity 1280 / 390 equal (VISUAL_DIFF «Finance
+  17b»); on the way [[PageHeader]] phone buttons were corrected for every page.
+
 ## Scope
 
 Göndərmələr and Saxlama lotları are **in scope**: owner 2026-10-11, «Saxlama lotları və tara uçotu
@@ -78,4 +93,5 @@ the prototype for UI, the backend for data and rules; a real conflict goes to [[
 
 ## Next
 
-17b: skeleton `features/finance` per spec 8.1 and 7.
+17c: Kassa read - section cards, kassa cards (`GET /v1/accounts/cash`), cashbook (`/v1/accounts/cashbook`, `q`, kind
+chips AN-105 mocked), movement detail; spec 2.3 and 8.1.

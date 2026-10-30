@@ -264,3 +264,11 @@ Back to [[index]].
   prototype citations checked. Göndərmələr / Saxlama lotları in scope (owner 11.10). AN-93..AN-117 added to the repo
   `docs/API_NEEDS.md`; Q50-Q53 to `MORNING_QUESTIONS.md` with defaults applied. 14 source contradictions listed in
   [[Finance]]. Next: 17b. Pages: [[Finance]], [[Module Status]], [[API Needs]], [[Open Questions]], [[index]].
+
+## [2026-10-30] build | Finance 17b - skeleton, strip, lock chip, derived kassa; page-header phone fix
+- `features/finance` skeleton, tabs in the URL with «Daha çox», lock chip from `farm-settings.lockDate`, derived
+  mock kassa (`src/mocks/finance.ts`). [[PageHeader]] phone rule corrected on all pages (measured on five).
+- Review high: 9 findings, 9 fixed (failed lock read hides the chip, cross-farm party in the seed, KS numbering,
+  overspending seed throws, history comment, dead tooltip, `aria-pressed`, stable `combine`, test DOM coupling).
+- Verify: 151 tests, i18n 1175 keys, build; e2e 26 passed. Repo 2ec0013. Next: 17c. Pages: [[Finance]],
+  [[PageHeader]], [[Glossary]], [[Module Status]], [[index]].

@@ -10,8 +10,8 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
-Next session: read [[Start Here]] first (reading order, rules), then continue from this section. Phase 17 Finance (owner 2026-10-30: Finance before Materials 16h / 16i; continuous mode until «dayan»): 17a spec done
-(`docs/design/FINANCE_SPEC.md`). Next step: **17b** skeleton `features/finance` (spec 8.1, mocks per spec 7). Materials 16a-16g
+Next session: read [[Start Here]] first (reading order, rules), then continue from this section. Phase 17 Finance (owner 2026-10-30: Finance before Materials 16h / 16i; continuous mode until «dayan»): 17a spec and
+17b skeleton done (repo 2ec0013). Next step: **17c** Kassa read (spec 2.3, 8.1). Materials 16a-16g
 done (PR #7); 16h / 16i wait. Owner rule 2026-10-29: prototype pickers are [[SearchSelect]], never native selects. Details: [[Finance]] «Next»; latest entry in [[log]];
 repo `progress.md` «RESUME HERE» holds the same pointer plus working rules. Open: Q20, Q21, Q23, Q25-Q38, Q50-Q53 (defaults applied); AN-49..AN-117.
 
@@ -42,7 +42,7 @@ repo `progress.md` «RESUME HERE» holds the same pointer plus working rules. Op
 - [[Orchards and Land]] - kvartal list, detail, row groups, wizard, tenure, archive.
 - [[Plantings and Seasons]] - plantings, losses, replant / fill, seasons close / reopen with maya.
 - [[Field Work]] - journal, plan, complete (materials, dose, piece pay, full size, machinery, water, gates), cancel, detail, attendance; done.
-- [[Finance]] - kassa, cashbook, payments, Məsrəf, Sərmayə, Gəlir, Maya, salary, period lock; Ziyan, Göndərmələr, Saxlama lotları (mocked); 17a spec done, 17b next.
+- [[Finance]] - kassa, cashbook, payments, Məsrəf, Sərmayə, Gəlir, Maya, salary, period lock; Ziyan, Göndərmələr, Saxlama lotları (mocked); 17a-17b done, 17c next.
 - [[Materials and Stock]] - stock states, batches, purchase, stocktake, price, transfer, tara; stock views, purchase drawer, roles, bulk price, stocktake done; 16h next.
 
 ## Components

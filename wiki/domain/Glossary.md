@@ -168,6 +168,8 @@ Sources: PW `concepts/Materials and Stock.md`, `concepts/PHI and Waiting Periods
 | Debitor borc | debtor balance | Amount a customer owes. | Kassa & Balanslar. |
 | Nisyə | credit sale / purchase on credit | Goods left, cash pending; carries a due date; closes FIFO from the oldest sale (R-03, R-28). | Code `creditSale`; Gəlir, purchases. |
 | Beh | down payment | Optional advance on a credit sale or purchase; record is booked in full, the beh is a targeted payment (R-37). | Gəlir / purchase forms. |
+| Gəlir | income | Sales `GS-` and other income. | Code `income`; Maliyyə → Gəlir. |
+| Ziyan | loss (write-off) | Value lost (stocktake shortage, tree loss, lot close); not in maya. | Code `writeOff` (not `loss` = İtki); Maliyyə → Ziyan. |
 | Kassa | cash (cash box) | Cash on hand; one kassa per orchard (kassa = bağ), never chosen by the user (R-02); cannot go negative (R-01). | Code `cash`; Maliyyə → Kassa & Balanslar. |
 | Köhnə qeyd (retro) | historic record | Entry of a past fact: enters lists and maya, never touches cash or debt (R-04). | Every money form, payment segment. |
 | Ödə / Ödəniş al | pay / receive payment | Targeted payment from a row (`recId`): covers its own record first, then FIFO (R-24). Receipt document ÖD-№. | Finance lists. |
