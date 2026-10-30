@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-10-28
+updated: 2026-10-30
 tags: [module, auth, shell, farm-scope, routing]
 ---
 # Auth and Shell
@@ -325,3 +325,6 @@ Source: `src/test/auth.test.tsx`, `src/test/renderApp.tsx`, `e2e/registry.spec.t
 
 Related: [[Registry]], [[Orchards and Land]], [[Field]], [[Data States]], [[ComingSoon]], [[Code Conventions]],
 [[index]].
+
+- 2026-10-30: `RequireAuth` remembers the whole asked address (`pathname + search + hash`), so a shared link such as
+  `/finance?tab=cash` opens that tab after sign-in (test in `src/test/auth.test.tsx`).

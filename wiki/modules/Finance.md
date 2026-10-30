@@ -33,6 +33,23 @@ purchases, stocktake shortages and the [[Field Work]] wages already write financ
   `db.cashBalances` is gone; the purchase mock reads `cashBalance`. Parity 1280 / 390 equal (VISUAL_DIFF «Finance
   17b»); on the way [[PageHeader]] phone buttons were corrected for every page.
 
+- **17c done (repo 76d5505)**: tab «Kassa» = `CashView` → `KassaCards` + `CashbookCard` + `MovementDialog`. Reads:
+  `GET /v1/accounts/cash[?farmId]` → `{farms:[{farmId, farmName, balance, lastCount{date, difference}|null}],
+  total|null}` (object shape inferred; `total` AN-117 for «Bütün bağlar», `lastCount` AN-101) and `GET
+  /v1/accounts/cashbook?farmId&q&kind&limit=25` → rows `{id, farmId, farmName, businessDate, kind, description,
+  docNo, partyName, assignedByName, executedByName, note, amountIn, amountOut, status, voidReason}` (`description` is
+  the backend's text; `kind` = `SALE · EVENT · PURCHASE · TRANSFER · CASH_OP · OWNER_WITHDRAWAL · PAYMENT_IN ·
+  PAYMENT_OUT`, filter AN-105; names inferred). Kassa card: «{bağ} — kassa qalığı», «indi kassada olan real pul»,
+  «sayım aparılmayıb» / «son sayım: {tarix} · uyğun / ±X», «Kassanı say» (Sahib, Mühasib) «tezliklə» until 17o.
+  Cashbook: search 180px (debounced, `q`), «N nəticə» from `meta.total`, nine kind chips (P:9207), SALE / PURCHASE
+  hint strips (cash only), empty text, table «Tarix · Təsvir · Kassa · Mədaxil · Məxaric» (+ / − amounts; scrolls
+  sideways on a phone), void receipts struck with «LƏĞV · səbəb · məbləğ» and no amount in the columns, «+N daha
+  köhnə hərəkət göstərilmir…» from paging meta (`olderMany` when `totalCapped`). Row (click or Enter on its
+  description) opens the detail: kind title + explanation (P:9228-9235), description, signed amount, Tarix / Kassa /
+  Tərəf / Sənəd № / Tapşırıq verən / İcra / Qeyd / Status. Mock builds the book like the prototype (transfer = two
+  rows, opening «Açılış qalığı»), refuses farms outside the scope (403). A purchase also refreshes `financeKeys.all`.
+  Section cards («Bu gün», Alacaq / Verəcək) moved to 17d so cards and lists read the same backend totals.
+
 ## Scope
 
 Göndərmələr and Saxlama lotları are **in scope**: owner 2026-10-11, «Saxlama lotları və tara uçotu
@@ -93,5 +110,6 @@ the prototype for UI, the backend for data and rules; a real conflict goes to [[
 
 ## Next
 
-17c: Kassa read - section cards, kassa cards (`GET /v1/accounts/cash`), cashbook (`/v1/accounts/cashbook`, `q`, kind
-chips AN-105 mocked), movement detail; spec 2.3 and 8.1.
+17d: balance sections of «Kassa» - section cards (P:2017, totals AN-104), «Bu gün» (AN-103), Alacaq — kənar with aging
+chips (`GET /v1/balances?side`), Verəcək — kənar with type / sort / range (AN-104), party and nisyə detail modals;
+bağlararası sections «tezliklə» (AN-102). Spec 2.3 items 1-5.

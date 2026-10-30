@@ -272,3 +272,11 @@ Back to [[index]].
   overspending seed throws, history comment, dead tooltip, `aria-pressed`, stable `combine`, test DOM coupling).
 - Verify: 151 tests, i18n 1175 keys, build; e2e 26 passed. Repo 2ec0013. Next: 17c. Pages: [[Finance]],
   [[PageHeader]], [[Glossary]], [[Module Status]], [[index]].
+
+## [2026-10-30] build | Finance 17c - kassa cards, cashbook, movement detail
+- Kassa tab: kassa cards, cashbook (search, kind chips, hints, void receipts, older line, phone scroll), movement
+  detail; mock reads with the prototype's descriptions. [[Modal]] `grows` prop + `movement` width. Sign-in keeps the
+  query of the asked page ([[Auth and Shell]]). Section cards moved to 17d.
+- Review high: 10 findings, 7 fixed, 3 kept (paging-meta count with `totalCapped`; two mock helper copies; no plural
+  keys repo-wide). Verify: 156 tests, i18n 1234 keys, build; e2e 26 passed. Repo 76d5505. Next: 17d. Pages:
+  [[Finance]], [[Modal]], [[Auth and Shell]], [[Module Status]], [[index]].
