@@ -259,7 +259,10 @@ recommendationNo, missing[], extra[]}` -> `CompleteAgronomyGate` after the dose 
      prototype's «Fiziki sayı daxil edin», no error; `narrowWide` token has one user, extract on the third).
      Parity measured at 1280 / 390 with the prototype's CDN scripts served from npm packages.
      Verify: 145 tests, i18n 1146, build; e2e 26 passed.
-   - NEXT: 16h transfer modal F4 against a mocked `POST /v1/stock-transfers` + preview (AN-86).
+   - 2026-10-30: owner chose Finance next (16h / 16i wait) and continuous mode until «dayan». Field-work cancel modal
+     brought to the prototype card (e90ec18). 17a Finance spec done (`docs/design/FINANCE_SPEC.md`, AN-93..117,
+     Q50-Q53 defaults applied).
+   - NEXT: 17b Finance skeleton (`features/finance`, sub-tab strip, lock chip read, mocks with a derived kassa).
      - Earlier pointer: 15f PHI / harvest window / agronomy / late-season gates. The sticky actions column over the fact column at
        1280 is the prototype's own layout (table `min-width:1200px`, actions `sticky right:0`, P:1325-1385) - parity, no fix.
    - Earlier NEXT (now phase 15): field work iteration 2 (FIELD_WORK_SPEC 8.2) - attendance tab and material lines first, or the next module

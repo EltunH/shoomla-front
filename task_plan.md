@@ -248,9 +248,11 @@ Status: in_progress (owner 2026-10-30, «Düzgün struktur nədisə onla davam e
 Why: purchases, stocktake shortages and wages already write finance events; 16h transfer and 16i beh have no backend
 (AN-86, AN-83) and would be mock-only. 16h / 16i stay pending in Phase 16.)
 
-- 17a: spec `docs/design/FINANCE_SPEC.md` (sources, views, forms, backend contract, computed-live table, mocks,
-  iteration split, API needs from AN-93, owner questions with defaults).
-- 17b+: per the spec's iteration split.
+- 17a (done 2026-10-30): spec `docs/design/FINANCE_SPEC.md` (776 lines), AN-93..AN-117, Q50-Q53 (defaults applied,
+  continuous mode).
+- 17b skeleton, 17c kassa read, 17d balances, 17e payments, 17f kassa drawer, 17g Məsrəf read, 17h Məsrəf drawer, 17i
+  Sərmayə, 17j Gəlir read, 17k Gəlir drawer, 17l Maya, 17m salary, 17n period lock; iteration 2 (mocked) 17o kassa
+  count + inter-farm, 17p Ziyan, 17q Göndərmələr, 17r Saxlama lotları, 17s export / date edit / forecast (spec 8).
 
 ## Phase W - Frontend wiki as the single entry point (owner 2026-10-28)
 

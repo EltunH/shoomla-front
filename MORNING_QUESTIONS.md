@@ -494,3 +494,35 @@ Ids are stable; code comments cite Q1 and Q3.
 - Default proposed: **iteration 3 against mocks, segment «Tara» shown «tezliklə» until then**
 - Alternative: backend designs tara first, then the frontend builds it.
 - Source: `docs/design/MATERIALS_SPEC.md` 11.
+
+### Q50 - Finance: Gəlir «Satış xülasəsi» totals strip - DEFAULT APPLIED
+
+- Continuous mode (owner 2026-10-30): built with the default; answer to change it.
+
+- Default proposed: **keep the strip with server totals in ₼ (sales, maya of what was sold, margin) and no average maya** - owner Q12 a forbids the blend average, not ₼ sums; the prototype strip is the owner's design (P:1405-1414); figures via AN-100
+- Alternative: drop the totals and show margin only per variety (strict reading of Q12 a, OQ2:151).
+- Source: `docs/design/FINANCE_SPEC.md` 11.
+
+### Q51 - Finance: Transfer «Borc münasibəti» toggle - DEFAULT APPLIED
+
+- Continuous mode (owner 2026-10-30): built with the default; answer to change it.
+
+- Default proposed: **keep the toggle, default on** - (prototype P:6011); the backend adds a `debt` flag (AN-102); off = a gift between farms without debt
+- Alternative: always debt (SRS, backend №49 ⏳), hide the toggle.
+- Source: `docs/design/FINANCE_SPEC.md` 11.
+
+### Q52 - Finance: Kassa opening balance in the Kassa drawer - DEFAULT APPLIED
+
+- Continuous mode (owner 2026-10-30): built with the default; answer to change it.
+
+- Default proposed: **offer «Açılış qalığı» as a fifth operation until the farm has one** - the backend has `OPENING` once per farm (PFn:80) and a pilot farm starts with real cash; «Mədaxil (digər)» would label it as owner money
+- Alternative: prototype only: four operations, opening written as «Mədaxil (digər)».
+- Source: `docs/design/FINANCE_SPEC.md` 11.
+
+### Q53 - Finance: Void of a kassa operation - DEFAULT APPLIED
+
+- Continuous mode (owner 2026-10-30): built with the default; answer to change it.
+
+- Default proposed: **× on KS rows in «Kassa hərəkətləri», same as ÖD rows (P:9218), into the void modal** - the backend voids KS (FN-5) and the modal already handles the two-farm rule (P:16087); otherwise a wrong transfer needs a reverse one
+- Alternative: no KS void in the UI; correct by a reverse operation (S9:79).
+- Source: `docs/design/FINANCE_SPEC.md` 11.
