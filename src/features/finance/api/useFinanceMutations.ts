@@ -87,6 +87,14 @@ export function useSetInitialCapitalMutation() {
   });
 }
 
+export function useCalculateSalariesMutation() {
+  const refresh = useFinanceRefresh();
+  return useMutation({
+    mutationFn: financeApi.calculateSalaries,
+    onSettled: (_data, error) => refresh(error),
+  });
+}
+
 export function useSaveMayaForecastMutation() {
   const queryClient = useQueryClient();
   return useMutation({

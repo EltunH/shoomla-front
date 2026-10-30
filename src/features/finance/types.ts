@@ -25,6 +25,7 @@ import type {
   capexSummarySchema,
   incomePreviewSchema,
   mayaCategoriesSchema,
+  salaryPreviewSchema,
   mayaExplainSchema,
   mayaLineTypeSchema,
   mayaOverviewSchema,
@@ -184,6 +185,20 @@ export type MayaFruit = MayaOverview['fruits'][number];
 export type MayaParcel = MayaOverview['parcels'][number];
 /** Preview of unsaved tons and price; `price` in qəpik per kq. */
 export type MayaForecastRequest = { parcelId: string; expectedGram: number; price: number | null };
+export type SalaryRow = z.infer<typeof salaryMonthSchema>['rows'][number];
+export type SalaryPreview = z.infer<typeof salaryPreviewSchema>;
+export type SalaryPreviewRequest = {
+  month: string;
+  rows: { employeeId: string; amount: number; isPaid: boolean; paidNow: number | null }[];
+};
+export type SalaryRequest = {
+  month: string;
+  clientUuid: string;
+  assignedById: string;
+  executedById: string | null;
+  earlyReason: string | null;
+  rows: { employeeId: string; amount: number; reason: string | null; paidNow: number }[];
+};
 export type MayaExplain = z.infer<typeof mayaExplainSchema>;
 export type MayaRecord = MayaExplain['records'][number];
 export type MayaLine = MayaRecord['lines'][number];

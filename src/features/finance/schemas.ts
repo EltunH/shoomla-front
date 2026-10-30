@@ -69,7 +69,14 @@ export const cashbookRowSchema = z.object({
 });
 
 /** Balance party kinds: registry party types plus wage debts per worker category (`/balances/wages`, W2). */
-export const balancePartyTypeSchema = z.enum(['CUSTOMER', 'SUPPLIER', 'LANDOWNER', 'WORKER']);
+/** WORKER is a day-wage crew (`/payments/wages`), EMPLOYEE one person on a monthly salary (AN-126). */
+export const balancePartyTypeSchema = z.enum([
+  'CUSTOMER',
+  'SUPPLIER',
+  'LANDOWNER',
+  'WORKER',
+  'EMPLOYEE',
+]);
 /** Receivable aging buckets (S9:176). */
 export const ageBucketSchema = z.enum(['AGE_0_30', 'AGE_31_60', 'AGE_61_90', 'AGE_OVER_90']);
 /** R-38 worker pay schedule with the next pay day: NOT IN BACKEND YET as a balance field (AN-103), names (inferred). */
@@ -619,8 +626,9 @@ export const financeCategorySchema = z.object({
 });
 
 /**
- * `GET /v1/finance/salaries?farmId&month` (W4a, S8:215) as the «Aylıq maaşlar» banner reads it; the counts are
- * (inferred) names of what the rows give. The rows come with F10 (17m).
+ * `GET /v1/finance/salaries?farmId&month` (W4a, S8:215): the banner's counts and the rows of F10. Field names are
+ * (inferred); `advance` is the employee's balance in the farm's favour, `previous` the open salaries of earlier months
+ * (P:11858) and `record` the month's `MW-`. AN-126.
  */
 export const salaryMonthSchema = z.object({
   month: z.string(),
@@ -628,7 +636,68 @@ export const salaryMonthSchema = z.object({
   calculatedCount: z.number().int(),
   /** Monthly staff without the month's record yet («{m} qalır»). */
   pendingCount: z.number().int(),
+  rows: z.array(
+    z.object({
+      employeeId: z.string(),
+      name: z.string(),
+      position: z.string().nullable(),
+      payday: z.string().nullable(),
+      farmId: z.string(),
+      farmName: z.string(),
+      cardSalary: z.number().int(),
+      advance: z.number().int(),
+      record: z
+        .object({
+          eventId: z.string(),
+          docNo: z.string(),
+          amount: z.number().int(),
+          /** Set when the month's amount differs from the card. */
+          cardAmount: z.number().int().nullable(),
+          reason: z.string().nullable(),
+          state: expenseStateSchema,
+          remaining: z.number().int(),
+          businessDate: z.string(),
+        })
+        .nullable(),
+      previous: z.array(
+        z.object({ eventId: z.string(), month: z.string(), remaining: z.number().int() }),
+      ),
+    }),
+  ),
 });
+
+/**
+ * F10 figures (AN-126, inferred path `POST /v1/finance/salaries/preview`): what leaves the kassa by the rule of S8:214
+ * `paidNow ≤ min(amount, max(0, balance + amount))`, the advance used, the debt left, and the kassa check per farm.
+ */
+export const salaryPreviewSchema = z.object({
+  rows: z.array(
+    z.object({
+      employeeId: z.string(),
+      paidNow: z.number().int(),
+      maxPaidNow: z.number().int(),
+      advanceUsed: z.number().int(),
+      debt: z.number().int(),
+      isOver: z.boolean(),
+    }),
+  ),
+  total: z.number().int(),
+  paidNowTotal: z.number().int(),
+  advanceTotal: z.number().int(),
+  debtTotal: z.number().int(),
+  kassas: z.array(
+    z.object({
+      farmId: z.string(),
+      farmName: z.string(),
+      balance: z.number().int(),
+      paidNow: z.number().int(),
+      isOver: z.boolean(),
+    }),
+  ),
+});
+
+/** `POST /v1/finance/salaries/calculate` (S8:214); the answer's shape is (inferred). */
+export const salaryCalculatedSchema = z.object({ count: z.number().int() });
 
 /**
  * `GET /v1/finance/events/{id}` (FN-4, S8:55) as the record detail F6 reads it (P:15840-15877). Paid and remaining,

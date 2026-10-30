@@ -27,10 +27,14 @@ import {
   partyBalanceSchema,
   paymentPreviewSchema,
   paymentSchema,
+  salaryCalculatedSchema,
   salaryMonthSchema,
+  salaryPreviewSchema,
   voidedRecordSchema,
 } from '../schemas';
 import type {
+  SalaryPreviewRequest,
+  SalaryRequest,
   MayaFilters,
   MayaForecastRequest,
   BalanceFilters,
@@ -112,6 +116,8 @@ export const financeKeys = {
   expenseDetail: (id: string) => [...financeKeys.all, 'expense-detail', id] as const,
   salaries: (farmId: FarmScope, month: string) =>
     [...financeKeys.farm(farmId), 'salaries', month] as const,
+  salaryPreview: (body: SalaryPreviewRequest) =>
+    [...financeKeys.all, 'salary-preview', body] as const,
 };
 
 function saleQuery(filters: SaleFilters, sort: SaleSort): Record<string, string> {
@@ -378,6 +384,19 @@ export const financeApi = {
       expenseDetailSchema,
       signalOption(signal),
     ),
+  /** AN-126 (inferred path). */
+  salaryPreview: (body: SalaryPreviewRequest, signal?: AbortSignal) =>
+    apiRequest('/finance/salaries/preview', salaryPreviewSchema, {
+      method: 'POST',
+      body,
+      ...signalOption(signal),
+    }),
+  /** W4a (S8:214): 409 `DUPLICATE`, 422 `3.8.5-salary`, R-01 on the paid sum. */
+  calculateSalaries: (body: SalaryRequest) =>
+    apiRequest('/finance/salaries/calculate', salaryCalculatedSchema, {
+      method: 'POST',
+      body,
+    }),
   /** FN-5: typed-in and salary events (auto rows are voided at their source). */
   cancelEvent: (id: string, reason: string) =>
     apiRequest(`/finance/events/${encodeURIComponent(id)}/cancel`, voidedRecordSchema, {

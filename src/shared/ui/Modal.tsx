@@ -36,6 +36,8 @@ type ModalProps = {
   description?: ReactNode;
   /** Icon tile left of the title (delete modals use a red trash tile). */
   icon?: ReactNode;
+  /** A control beside the close button (the month of the salary modal, P:3968). */
+  headerAction?: ReactNode;
   footer?: ReactNode;
   width?: keyof typeof WIDTHS;
   /** Five or more children in the prototype card: the base width, and 880px from 960px up (`wide` = compact + this). */
@@ -59,6 +61,7 @@ export function Modal({
   title,
   description,
   icon,
+  headerAction,
   footer,
   width = 'compact',
   grows = false,
@@ -99,6 +102,7 @@ export function Modal({
                   </Dialog.Description>
                 )}
               </div>
+              {headerAction}
               {!isConfirm && (
                 <Dialog.Close
                   aria-label={t('common.actions.close')}

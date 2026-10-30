@@ -1,6 +1,7 @@
 import { keepPreviousData, skipToken, useQuery } from '@tanstack/react-query';
 import { EMPTY_SALE_FILTERS } from '../records';
 import type {
+  SalaryPreviewRequest,
   MayaFilters,
   MayaForecastRequest,
   BalanceFilters,
@@ -233,6 +234,14 @@ export function useSalaryMonthQuery(farmId: string | null, month: string) {
   return useQuery({
     queryKey: financeKeys.salaries(farmId, month),
     queryFn: ({ signal }) => financeApi.salaries(farmId, month, signal),
+  });
+}
+
+export function useSalaryPreviewQuery(body: SalaryPreviewRequest, enabled: boolean) {
+  return useQuery({
+    queryKey: financeKeys.salaryPreview(body),
+    queryFn: ({ signal }) => financeApi.salaryPreview(body, signal),
+    enabled,
   });
 }
 

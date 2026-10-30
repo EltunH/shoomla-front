@@ -6,6 +6,9 @@ import { cn } from '@/shared/lib/cn';
 import { formatMoney } from '@/shared/lib/format';
 import { ComingSoon, ErrorState, Select } from '@/shared/ui';
 import { useExpenseSummaryQuery, useSalaryMonthQuery } from '../api/useFinanceQueries';
+import type { PaymentPayee } from '../types';
+import { PaymentDialog } from './PaymentDialog';
+import { SalaryDialog } from './SalaryDialog';
 
 /**
  * «Ümumi məsrəf» (FINANCE_SPEC 2.2 item 1, P:1709-1714): the live expense total of a calendar year or of every year;
@@ -64,8 +67,8 @@ export function ExpenseTotalCard({ farmId }: { farmId: string | null }) {
 
 /**
  * «Aylıq maaşlar» (FINANCE_SPEC 2.2 item 2, P:1715-1722, P:11923): monthly staff of the scope and how many have this
- * month's salary record (W4a `GET /v1/finance/salaries`). The salary modal comes with 17m; adding staff with the
- * employee registry.
+ * month's salary record (W4a `GET /v1/finance/salaries`). «Maaş hesabla» opens F10; adding staff comes with the employee
+ * registry.
  */
 export function SalaryBanner({ farmId, canWrite }: { farmId: string | null; canWrite: boolean }) {
   const { t } = useTranslation();
@@ -73,6 +76,8 @@ export function SalaryBanner({ farmId, canWrite }: { farmId: string | null; canW
   const salaries = useSalaryMonthQuery(farmId, month);
   const data = salaries.data;
   const noStaff = data?.staffCount === 0;
+  const [isOpen, setIsOpen] = useState(false);
+  const [payee, setPayee] = useState<PaymentPayee | null>(null);
 
   return (
     <section className="rounded-card border border-border bg-surface px-[18px] py-[15px]">
@@ -95,29 +100,44 @@ export function SalaryBanner({ farmId, canWrite }: { farmId: string | null; canW
                 : ' '}
           </p>
         </div>
-        {canWrite && data && (
-          // F10 is 17m; the employee form comes with the employee registry.
+        {canWrite && data && noStaff && (
+          // The employee form comes with the employee registry.
           <ComingSoon className="flex-none">
-            {noStaff ? (
-              <button
-                type="button"
-                disabled
-                className="rounded-control border border-border bg-surface px-[15px] py-[9px] text-compact leading-[normal] font-semibold text-ink-2"
-              >
-                {t('finance.expenses.addStaff')}
-              </button>
-            ) : (
-              <button
-                type="button"
-                disabled
-                className="rounded-control bg-brand-600 px-[15px] py-[9px] text-compact leading-[normal] font-semibold text-white"
-              >
-                {t('finance.expenses.calculateSalary')}
-              </button>
-            )}
+            <button
+              type="button"
+              disabled
+              className="rounded-control border border-border bg-surface px-[15px] py-[9px] text-compact leading-[normal] font-semibold text-ink-2"
+            >
+              {t('finance.expenses.addStaff')}
+            </button>
           </ComingSoon>
         )}
+        {canWrite && data && !noStaff && (
+          <button
+            type="button"
+            // One salary run is one farm (S8:214); the payer is checked per farm.
+            disabled={farmId === null}
+            title={farmId === null ? t('finance.salary.pickFarm') : undefined}
+            onClick={() => setIsOpen(true)}
+            className="flex-none rounded-control bg-brand-600 px-[15px] py-[9px] text-compact leading-[normal] font-semibold text-white hover:bg-brand-700 disabled:bg-disabled"
+          >
+            {t('finance.expenses.calculateSalary')}
+          </button>
+        )}
       </div>
+      {isOpen && farmId !== null && (
+        <SalaryDialog
+          farmId={farmId}
+          month={month}
+          today={todayIso()}
+          onPay={(next) => {
+            setIsOpen(false);
+            setPayee(next);
+          }}
+          onClose={() => setIsOpen(false)}
+        />
+      )}
+      {payee && <PaymentDialog payee={payee} onClose={() => setPayee(null)} />}
     </section>
   );
 }

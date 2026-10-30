@@ -1,6 +1,7 @@
 import { http } from 'msw';
 import { z } from 'zod';
 import type { Role } from '@/features/auth';
+import type { Party } from '@/features/registry';
 import { cashbookKindSchema, type CashbookRow } from '@/features/finance';
 import { env } from '@/shared/config/env';
 import { db } from '../db';
@@ -672,6 +673,35 @@ const incomeBody = incomePreviewBody.extend({
 });
 type IncomeData = z.infer<typeof incomeBody>;
 type IncomePreviewData = z.infer<typeof incomePreviewBody>;
+const salaryPreviewBody = z.object({
+  month: z.string(),
+  rows: z.array(
+    z.object({
+      employeeId: z.string(),
+      amount: z.number().int().positive(),
+      isPaid: z.boolean(),
+      paidNow: z.number().int().min(0).nullable(),
+    }),
+  ),
+});
+const salaryBody = z.object({
+  month: z.string(),
+  clientUuid: z.string(),
+  assignedById: z.string().min(1),
+  executedById: z.string().nullable(),
+  earlyReason: z.string().nullable(),
+  rows: z
+    .array(
+      z.object({
+        employeeId: z.string(),
+        amount: z.number().int().positive(),
+        reason: z.string().nullable(),
+        paidNow: z.number().int().min(0),
+      }),
+    )
+    .min(1)
+    .max(100),
+});
 const forecastBody = z.object({
   parcelId: z.string(),
   expectedGram: z.number().int().positive().nullable(),
@@ -1427,6 +1457,131 @@ function forecastFigures(
     margin: revenue === null ? null : revenue - cost,
     harvestPercent: harvestGram > 0 ? Math.round((harvestGram / expectedGram) * 100) : null,
   };
+}
+
+/** (mock) The card salary: the employee registry has no such field yet. */
+const CARD_SALARY = 80_000;
+const salaryStaff = (farmIds: string[]) =>
+  EMPLOYEES.filter(
+    (person) =>
+      person.active &&
+      farmIds.includes(person.farmId) &&
+      (person.payMode === null || person.payMode === 'MONTHLY'),
+  );
+const isSalaryOf = (item: FinanceEvent, personId: string) =>
+  item.docNo.startsWith('MW-') && item.status !== 'VOID' && item.partyId === personId;
+
+/** The salary rows of F10 (S8:215); the employee is a party of the ledger from the first salary on. */
+function salaryRows(farmIds: string[], month: string) {
+  const balances = balanceRows(farmIds);
+  const records = expenseRows(farmIds);
+  return salaryStaff(farmIds).map((person) => {
+    const events = db.financeEvents.filter((item) => isSalaryOf(item, person.id));
+    const event = events.find((item) => item.note?.startsWith(month));
+    const row = records.find((item) => item.id === event?.id);
+    const balance = balances.find((item) => item.partyId === person.id)?.amount ?? 0;
+    return {
+      employeeId: person.id,
+      name: person.name,
+      position: person.position,
+      payday: null,
+      farmId: person.farmId,
+      farmName: farmName(person.farmId),
+      cardSalary: CARD_SALARY,
+      advance: Math.max(0, balance),
+      record:
+        event && row
+          ? {
+              eventId: event.id,
+              docNo: event.docNo,
+              amount: event.amount,
+              cardAmount: event.amount === CARD_SALARY ? null : CARD_SALARY,
+              reason: event.lateReason,
+              state: row.state,
+              remaining: row.remaining,
+              businessDate: event.businessDate,
+            }
+          : null,
+      previous: events
+        .filter((item) => item.note && item.note.slice(0, 7) < month)
+        .flatMap((item) => {
+          const open = records.find((entry) => entry.id === item.id)?.remaining ?? 0;
+          return open > 0
+            ? [{ eventId: item.id, month: item.note?.slice(0, 7) ?? '', remaining: open }]
+            : [];
+        }),
+    };
+  });
+}
+
+/** F10 figures: `paidNow ≤ min(amount, max(0, balance + amount))` (S8:214). */
+function salaryPreview(farmIds: string[], data: z.infer<typeof salaryPreviewBody>) {
+  const staff = salaryRows(farmIds, data.month);
+  const rows = data.rows.map((line) => {
+    const advance = staff.find((row) => row.employeeId === line.employeeId)?.advance ?? 0;
+    const used = Math.min(advance, line.amount);
+    const maxPaidNow = line.amount - used;
+    const typed = line.paidNow ?? line.amount - used;
+    const paidNow = line.isPaid ? Math.min(typed, maxPaidNow) : 0;
+    const advanceUsed = used;
+    return {
+      employeeId: line.employeeId,
+      paidNow,
+      maxPaidNow,
+      advanceUsed,
+      debt: line.amount - paidNow - advanceUsed,
+      isOver: line.isPaid && typed > maxPaidNow,
+      amount: line.amount,
+    };
+  });
+  const sum = (key: 'amount' | 'paidNow' | 'advanceUsed' | 'debt') =>
+    rows.reduce((total, row) => total + row[key], 0);
+  const farms = [
+    ...new Set(
+      rows.flatMap((row) => staff.find((item) => item.employeeId === row.employeeId)?.farmId ?? []),
+    ),
+  ];
+  return {
+    rows,
+    total: sum('amount'),
+    paidNowTotal: sum('paidNow'),
+    advanceTotal: sum('advanceUsed'),
+    debtTotal: sum('debt'),
+    kassas: farms.map((farmId) => {
+      const paidNow = rows
+        .filter(
+          (row) => staff.find((item) => item.employeeId === row.employeeId)?.farmId === farmId,
+        )
+        .reduce((total, row) => total + row.paidNow, 0);
+      const balance = kassaOf(farmId);
+      return { farmId, farmName: farmName(farmId), balance, paidNow, isOver: paidNow > balance };
+    }),
+  };
+}
+
+/** The employee as a ledger party. The registry has no such type: the cast stays in the mock (AN-126). */
+function ensureEmployeeParty(person: (typeof EMPLOYEES)[number]) {
+  if (db.parties.some((item) => item.id === person.id)) return;
+  const stamp = new Date().toISOString();
+  db.parties = [
+    ...db.parties,
+    {
+      id: person.id,
+      farmId: person.farmId,
+      type: 'EMPLOYEE' as Party['type'],
+      name: person.name,
+      legalForm: null,
+      category: null,
+      phone: null,
+      address: null,
+      taxId: null,
+      note: null,
+      active: true,
+      balance: null,
+      createdAt: stamp,
+      updatedAt: stamp,
+    },
+  ];
 }
 
 const mayaParcels = (farmIds: string[]) =>
@@ -2351,25 +2506,135 @@ export const financeHandlers = [
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
     const month = params(request).get('month') ?? todayIso().slice(0, 7);
-    const staff = EMPLOYEES.filter(
-      (person) =>
-        person.active &&
-        scoped.some((farm) => farm.id === person.farmId) &&
-        (person.payMode === null || person.payMode === 'MONTHLY'),
-    );
-    const calculated = db.financeEvents.filter(
-      (item) =>
-        item.docNo.startsWith('MW-') &&
-        item.status !== 'VOID' &&
-        item.businessDate.startsWith(month) &&
-        scoped.some((farm) => farm.id === item.farmId),
-    );
+    const farmIds = scoped.map((farm) => farm.id);
+    const staff = salaryStaff(farmIds);
+    const rows = salaryRows(farmIds, month);
+    const calculated = rows.filter((row) => row.record).length;
     return ok({
       month,
       staffCount: staff.length,
-      calculatedCount: calculated.length,
-      pendingCount: Math.max(0, staff.length - calculated.length),
+      calculatedCount: calculated,
+      pendingCount: Math.max(0, staff.length - calculated),
+      // Pay is SALARIES READ, Sahib and Mühasib (S8:215): the banner's other readers get the counts only (AN-126).
+      rows: WRITERS.some((role) => role === userFromRequest(request)?.role) ? rows : [],
     });
+  }),
+  // AN-126 (inferred path): the figures of F10.
+  http.post(`${v1}/finance/salaries/preview`, async ({ request }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const scoped = farmsOf(request);
+    if (!scoped) return outOfScope();
+    const body = salaryPreviewBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    return ok(
+      salaryPreview(
+        scoped.map((farm) => farm.id),
+        body.data,
+      ),
+    );
+  }),
+  // W4a `POST /v1/finance/salaries/calculate` (S8:214): one `MW-` per row; `paidNow` leaves as a targeted payment.
+  http.post(`${v1}/finance/salaries/calculate`, async ({ request }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const scoped = farmsOf(request);
+    if (!scoped) return outOfScope();
+    const body = salaryBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const { data } = body;
+    if (db.createdByClient.has(data.clientUuid)) return ok({ count: data.rows.length }, 201);
+    const farmIds = scoped.map((farm) => farm.id);
+    if (data.month > todayIso().slice(0, 7)) {
+      return apiError(422, 'VALIDATION', 'Month has not started', { rule: '3.8.5-salary' });
+    }
+    const staff = salaryRows(farmIds, data.month);
+    const taken = data.rows.find(
+      (row) => staff.find((item) => item.employeeId === row.employeeId)?.record,
+    );
+    if (taken) {
+      return apiError(409, 'DUPLICATE', 'Salary already calculated', {
+        details: { employeeId: taken.employeeId },
+      });
+    }
+    const figures = salaryPreview(farmIds, {
+      month: data.month,
+      rows: data.rows.map((row) => ({ ...row, isPaid: row.paidNow > 0 })),
+    });
+    const short = figures.kassas.find((kassa) => kassa.isOver);
+    if (short) {
+      return apiError(409, 'OVERDRAFT', 'Over the farm cash balance', {
+        details: { balance: short.balance, farmId: short.farmId },
+      });
+    }
+    // The month's last day, today while it runs (S8:214).
+    const [year = 0, monthNumber = 0] = data.month.split('-').map(Number);
+    const lastDay = new Date(Date.UTC(year, monthNumber, 0)).toISOString().slice(0, 10);
+    const businessDate = lastDay < todayIso() ? lastDay : todayIso();
+    // One transaction: a refused payment leaves no salary behind.
+    const before = { events: db.financeEvents, payments: db.payments };
+    for (const row of data.rows) {
+      const person = EMPLOYEES.find((item) => item.id === row.employeeId);
+      if (!person) continue;
+      ensureEmployeeParty(person);
+      const sequence = String(
+        db.financeEvents.filter((item) => item.docNo.startsWith('MW-')).length + 1,
+      ).padStart(3, '0');
+      const record: FinanceEvent = {
+        id: `ev-mw-${sequence}`,
+        farmId: person.farmId,
+        docNo: `MW-${sequence}`,
+        kind: 'EXPENSE',
+        categoryId: `fc-${person.farmId}-labour`,
+        partyId: person.id,
+        amount: row.amount,
+        payment: 'OWED',
+        businessDate,
+        machineId: null,
+        lines: null,
+        note: `${data.month} aylıq maaşı`,
+        lateReason: row.reason,
+        objectGroup: null,
+        isExport: false,
+        dest: null,
+        phiReason: null,
+        shipReminderDays: null,
+        product: null,
+        quantityGram: null,
+        dueDate: null,
+        assignedById: data.assignedById,
+        paidById: null,
+        status: 'CONFIRMED',
+        voidReason: null,
+        createdAt: new Date().toISOString(),
+      };
+      db.financeEvents = [record, ...db.financeEvents];
+      if (row.paidNow > 0) {
+        const paid = recordPayment(
+          request,
+          { id: person.id, kind: 'PARTY', farmId: person.farmId },
+          {
+            farmId: person.farmId,
+            partyId: person.id,
+            direction: 'OUT',
+            amount: row.paidNow,
+            businessDate,
+            targets: [record.id],
+            executedById: data.executedById ?? '',
+            assignedById: data.assignedById,
+            note: `${data.month} maaşı`,
+            clientUuid: `${data.clientUuid}-${row.employeeId}`,
+          },
+        );
+        if (paid.status >= 400) {
+          db.financeEvents = before.events;
+          db.payments = before.payments;
+          return paid;
+        }
+      }
+    }
+    db.createdByClient.set(data.clientUuid, data.month);
+    return ok({ count: data.rows.length }, 201);
   }),
   // FN-8: one row per farm; the all-farms total and the last count are AN-117 / AN-101 (count not built: null).
   http.get(`${v1}/accounts/cash`, ({ request }) => {
@@ -2600,10 +2865,17 @@ export const financeHandlers = [
 
   // AC-4 (S9:174): a party payment, one receipt with its targets (owner §24 Q2 a).
   http.post(`${v1}/payments`, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = guard(request, WAGE_PAYERS);
     if (denied) return denied;
     const body = paymentBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    // Menecer pays wage and employee debts only (AC-7, owner Q3).
+    if (
+      userFromRequest(request)?.role === 'MANAGER' &&
+      partyTypeOf(body.data.partyId) !== ('EMPLOYEE' as Party['type'])
+    ) {
+      return apiError(403, 'FORBIDDEN', 'Not allowed');
+    }
     const payee = payeeOf(body.data.farmId, body.data.partyId, undefined);
     if (!payee) return fieldError('partyId', '3.9.5-payee');
     return recordPayment(request, payee, body.data);

@@ -1,6 +1,7 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
+import { todayIso } from '@/features/plantings';
 import { createSessionBridge } from '@/features/auth';
 import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
@@ -2361,4 +2362,177 @@ test('Maya forecast: a read-only role sees it, cannot type, and the mock refuses
   const { user } = renderApp(`${MODULE_PATHS.finance}?tab=cost-price`);
   await user.click(await screen.findByRole('button', { name: t('finance.maya.forecast') }));
   expect(screen.getAllByRole('textbox', { name: /gözlənilən ton/ })[0]).toBeDisabled();
+});
+
+// F10 salary (FINANCE_SPEC 3.9, 17m).
+const salaryMonth = todayIso().slice(0, 7);
+const openSalary = async () => {
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(`${MODULE_PATHS.finance}?tab=opex`);
+  await user.click(
+    await screen.findByRole('button', { name: t('finance.expenses.calculateSalary') }),
+  );
+  return { user, dialog: within(await screen.findByRole('dialog')) };
+};
+
+test('F10: a salary paid now leaves the kassa, a changed amount needs a reason, the row then shows its record', async () => {
+  const { user, dialog } = await openSalary();
+  const rows = await dialog.findAllByRole('checkbox');
+  // Only the first employee stays picked.
+  for (const box of rows.slice(1)) await user.click(box);
+  const confirm = dialog.getByRole('button', { name: t('finance.salary.confirm') });
+  expect(confirm).toBeDisabled();
+
+  const amount = dialog.getByRole('textbox', { name: 'Elşən Quliyev: məbləğ' });
+  await user.clear(amount);
+  await user.type(amount, '700');
+  expect(dialog.getByText('kartda 800 ₼ · dəyişib')).toBeVisible();
+  await user.type(
+    dialog.getByRole('textbox', { name: t('finance.salary.earlyReason') }),
+    'tez yazılır',
+  );
+  const people = dialog.getAllByPlaceholderText(t('finance.salary.personSearch'));
+  await user.click(people[0] as HTMLElement);
+  await user.click(await screen.findByRole('option', { name: 'Rauf Hüseynov' }));
+  await user.click(await dialog.findByText(t('finance.salary.assignedBy')));
+  const payer = dialog.getAllByPlaceholderText(t('finance.salary.personSearch')).at(-1);
+  await user.click(payer as HTMLElement);
+  await user.click(await screen.findByRole('option', { name: 'Elşən Quliyev' }));
+  expect(confirm).toBeDisabled();
+  await user.type(dialog.getByRole('textbox', { name: t('finance.salary.reason') }), 'az işləyib');
+  await waitFor(() => expect(confirm).toBeEnabled());
+  const before = db.payments.length;
+  await user.click(confirm);
+  await screen.findByText(`1 maaş qeydi yaradıldı (${salaryMonth})`);
+  expect(db.payments).toHaveLength(before + 1);
+  expect(db.financeEvents[0]).toMatchObject({ docNo: 'MW-001', amount: 70_000 });
+});
+
+test('F10: «Veriləcək» takes no payer and no kassa; a 409 DUPLICATE marks the row', async () => {
+  server.use(
+    http.post(`${env.apiBaseUrl}/v1/finance/salaries/calculate`, () =>
+      HttpResponse.json(
+        {
+          error: {
+            code: 'DUPLICATE',
+            message: 'Already',
+            details: { employeeId: 'emp-f1-1' },
+          },
+        },
+        { status: 409 },
+      ),
+    ),
+  );
+  const { user, dialog } = await openSalary();
+  const rows = await dialog.findAllByRole('checkbox');
+  for (const box of rows.slice(1)) await user.click(box);
+  await user.click(dialog.getByRole('button', { name: t('finance.salary.owed') }));
+  await user.type(
+    dialog.getByRole('textbox', { name: t('finance.salary.earlyReason') }),
+    'tez yazılır',
+  );
+  await user.click(dialog.getByPlaceholderText(t('finance.salary.personSearch')));
+  await user.click(await screen.findByRole('option', { name: 'Rauf Hüseynov' }));
+  await waitFor(() =>
+    expect(dialog.getAllByPlaceholderText(t('finance.salary.personSearch'))).toHaveLength(1),
+  );
+  const confirm = dialog.getByRole('button', { name: t('finance.salary.confirm') });
+  await waitFor(() => expect(confirm).toBeEnabled());
+  await user.click(confirm);
+  expect(await dialog.findByText(t('finance.salary.duplicate'))).toBeVisible();
+});
+
+test('F10 mock: paidNow is capped by the salary, the kassa refuses more than it holds, a calculated month is a duplicate', async () => {
+  signInAs('sahib@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  const row = { employeeId: 'emp-f1-1', amount: 80_000, isPaid: true };
+  const capped = await financeApi.salaryPreview({
+    month: salaryMonth,
+    rows: [{ ...row, paidNow: 90_000 }],
+  });
+  expect(capped.rows[0]).toMatchObject({ paidNow: 80_000, maxPaidNow: 80_000, isOver: true });
+  const owed = await financeApi.salaryPreview({
+    month: salaryMonth,
+    rows: [{ ...row, isPaid: false, paidNow: null }],
+  });
+  expect(owed).toMatchObject({ paidNowTotal: 0, debtTotal: 80_000 });
+
+  const body = {
+    month: salaryMonth,
+    clientUuid: crypto.randomUUID(),
+    assignedById: 'emp-f1-2',
+    executedById: null,
+    earlyReason: 'tez',
+    rows: [{ employeeId: 'emp-f1-1', amount: 80_000, reason: null, paidNow: 0 }],
+  };
+  await financeApi.calculateSalaries(body);
+  // The same key is a retry and answers like the first call; a new key is a duplicate.
+  await expect(financeApi.calculateSalaries(body)).resolves.toMatchObject({ count: 1 });
+  await expect(
+    financeApi.calculateSalaries({ ...body, clientUuid: crypto.randomUUID() }),
+  ).rejects.toMatchObject({ code: 'DUPLICATE' });
+  const month = await financeApi.salaries('f1', salaryMonth);
+  expect(month.calculatedCount).toBe(1);
+  expect(month.rows.find((item) => item.employeeId === 'emp-f1-1')?.record).toMatchObject({
+    docNo: 'MW-001',
+    state: 'OWED',
+    remaining: 80_000,
+  });
+  await expect(
+    financeApi.calculateSalaries({
+      ...body,
+      clientUuid: crypto.randomUUID(),
+      month: '2999-01',
+      rows: [{ employeeId: 'emp-f1-2', amount: 80_000, reason: null, paidNow: 0 }],
+    }),
+  ).rejects.toMatchObject({ status: 422 });
+});
+
+test('F10: a typo in «İndi ödənilən» blocks the save instead of paying the full salary', async () => {
+  const { user, dialog } = await openSalary();
+  const rows = await dialog.findAllByRole('checkbox');
+  for (const box of rows.slice(1)) await user.click(box);
+  await user.click(dialog.getByRole('button', { name: t('finance.salary.partOpen') }));
+  await user.type(
+    dialog.getByRole('textbox', { name: t('finance.salary.earlyReason') }),
+    'tez yazılır',
+  );
+  const paidNow = dialog.getByRole('textbox', { name: t('finance.salary.paidNow') });
+  await user.clear(paidNow);
+  await user.type(paidNow, '3oo');
+  expect(paidNow).toHaveAttribute('aria-invalid', 'true');
+  expect(dialog.getByRole('button', { name: t('finance.salary.confirm') })).toBeDisabled();
+});
+
+test('F10 mock: an employee advance lowers what may leave the kassa, readers get no pay rows', async () => {
+  signInAs('sahib@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  const month = salaryMonth;
+  db.parties = [
+    ...db.parties,
+    { ...(db.parties[0] as (typeof db.parties)[number]), id: 'emp-f1-1', name: 'Elşən Quliyev' },
+  ];
+  await financeApi.createPayment({
+    farmId: 'f1',
+    partyId: 'emp-f1-1',
+    direction: 'OUT',
+    amount: 20_000,
+    businessDate: todayIso(),
+    targets: [],
+    assignedById: 'emp-f1-2',
+    executedById: 'emp-f1-2',
+    clientUuid: crypto.randomUUID(),
+  });
+  const answer = await financeApi.salaryPreview({
+    month,
+    rows: [{ employeeId: 'emp-f1-1', amount: 80_000, isPaid: true, paidNow: null }],
+  });
+  expect(answer.rows[0]).toMatchObject({
+    paidNow: 60_000,
+    maxPaidNow: 60_000,
+    advanceUsed: 20_000,
+    debt: 0,
+  });
+  signInAs('baxis@shoomla.az');
+  expect((await financeApi.salaries('f1', month)).rows).toEqual([]);
 });

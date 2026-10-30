@@ -82,7 +82,8 @@ export function PayButton({
   const [isOpen, setIsOpen] = useState(false);
   const can = financePermissions(role);
   const isWage = payee.partyType === 'WORKER';
-  if (!(can.canWrite || (can.canPayWages && isWage))) return null;
+  const isPayroll = isWage || payee.partyType === 'EMPLOYEE';
+  if (!(can.canWrite || (can.canPayWages && isPayroll))) return null;
   // A wage debt is only paid out (`/payments/wages`, AC-7): taking a crew's advance back has no endpoint (AN-118).
   if (isWage && payee.direction === 'IN') return null;
   return (
