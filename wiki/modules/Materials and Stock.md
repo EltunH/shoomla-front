@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-10-29
+updated: 2026-10-30
 tags: [module, materials, stock]
 ---
 # Materials and Stock
@@ -88,6 +88,16 @@ Finance (maya from FIFO values). Status row in [[Module Status]].
   prototype. Parity at 1280 / 390: modal pixel-equal at 1280; repo VISUAL_DIFF «Materials 16g». Gap: the prototype
   also writes a Ziyan row for a shortage; that is the backend's (stocktake line = Ziyan source, PMt:45).
 
+- **16h done (2026-10-30)**: `components/TransferDialog.tsx` (F4 «Anbarlararası transfer — {ad}», 880px at 1280):
+  FIFO split, value, unpriced quantity and debt text from `POST /v1/stock-transfers/preview` (AN-86, mocked), `TR-`
+  write with idempotency key per body, R-52 on both farms, 409 `STOCK_INSUFFICIENT`, row button «Transfer» live
+  (not on saplings, more than one farm). Gap: the debt is not in Balanslar yet, inter-farm debts are 17o (AN-102).
+- **16i done (2026-10-30)**: «Beh» on a priced credit purchase (AN-83): `advance{amount, paidById}`; preview answers
+  `advanceIssue` and overdraft for the beh; the mock writes a real `ÖD-` payment against the purchase, so the kassa
+  and the supplier debt follow (`db.payments`). «Ödəyən» lists only employees with `canPayOut` (AN-91, 422 `R-53`).
+- 16h / 16i came from the cloud branches `claude/materials-16h` / `-16i`, ported onto Finance on 2026-10-30; that
+  line's older 16g was dropped for main's. Preview helpers: `shared/hooks/useDebouncedBody.ts` (`isFreshAnswer`).
+
 ## Backend state (spec framing)
 
 The `materials` branch (M-1..M-16, M-5b) is on `main` since 2026-09-25: catalogue, purchase `MA-` (cash / bank /
@@ -103,7 +113,7 @@ stocktakes, sapling take. R-52 lock and W5 machinery / fuel are on `main` too. N
 | 16c | Category cards, value strip, state cards, unpriced banner, search, Anbarda / Yararsız groups |
 | 16d | Purchase drawer incl. «Köhnə qeyd», persons, credit due date; «Xərc», kassa line, overdraft from a mocked preview (AN-81) |
 | 16e | Roles (Q39: Operator view only), docs, wiki - done |
-| 16f-16i | Iteration 2: bulk price + lock flag, stocktake with preview, transfer (mocked), beh + payer list |
+| 16f-16i | Iteration 2: bulk price + lock flag, stocktake with preview, transfer (mocked), beh + payer list - done |
 
 Iteration 3: «Sahədə işlək» rows and orphan modals (AN-87), Tara (AN-90), stock export (AN-89).
 
@@ -114,6 +124,5 @@ Purchase / stock / disposal response field names (no `openapi.json`); R-53 cash 
 
 ## Next
 
-16h: transfer modal F4 «Anbarlararası transfer — {ad}» against a mocked `POST /v1/stock-transfers` + preview (AN-86:
-FIFO split, value, unpriced quantity, debt text from the preview), enabling the «Transfer» row button. Source: repo
-`task_plan.md` phase 16, `docs/design/MATERIALS_SPEC.md` 3.4 and 8.2.
+Iteration 2 is done. Left: the V2 machinery mirror behind the Texnika / Aqreqat cards, then iteration 3 (spec 8.3).
+Current work is Finance: see [[Finance]] «Next». Source: repo `task_plan.md` phases 16-17.

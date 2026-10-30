@@ -323,3 +323,16 @@ Back to [[index]].
 - Məsrəf drawer F2 (kvartal split, persons, machine, overdraft top-up, late-season reason); preview AN-96 and create
   mocked; ComingSoon phone width fix. Review high: 10 findings, 9 fixed. Verify: 179 tests, i18n 1575 keys, build;
   e2e finance 4. Repo 92bfafd. Next: 17i. Pages: [[Finance]], [[index]].
+
+## [2026-10-30] build | PR #7 and #8 on main, Materials 16h and 16i ported
+- Owner: «ne tövsiyyə edirsən onu da elə». `feat/finance` (16g, Finance 17a-17h) fast-forwarded to `main` after verify
+  (179 tests) and e2e 30.
+- 16h / 16i ported from `claude/materials-16h` / `-16i` onto Finance: main's 16g kept, that line's older 16g dropped.
+  The beh now writes a real `ÖD-` payment, since the kassa is derived from Finance records. This reverses the order
+  of the 2026-10-30 decision «16h / 16i wait» on the owner's go-ahead; both stay mock-only (AN-86, AN-83).
+- Review high: 10 findings, 9 fixed; open: inter-farm debt not in Balanslar until 17o (AN-102). A failing test went into
+  the port commit by a chained command, fixed in the next commit before any push.
+- Verify: 190 tests, i18n 1613 keys, build; e2e 32. Branches `claude/finance-17a..c` are an older Finance attempt, not
+  compared. Backlog: `controlSize` reaches the DOM in the complete modal's `<input {...control}>` (5a7e176).
+  Next: 17i. Pages: [[Materials and Stock]], [[Module Status]], [[API Needs]], [[index]].
+

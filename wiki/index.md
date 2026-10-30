@@ -11,8 +11,8 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 
 ## Resume here
 Next session: read [[Start Here]] first (reading order, rules), then continue from this section. Phase 17 Finance (owner 2026-10-30: Finance before Materials 16h / 16i; continuous mode until «dayan»): 17a-17h done
-(repo 92bfafd, branch `feat/finance`, PR #8). Next step: **17i** Sərmayə (see [[Finance]] «Next»). Materials 16a-16g
-done (PR #7); 16h / 16i wait. Owner rule 2026-10-29: prototype pickers are [[SearchSelect]], never native selects. Details: [[Finance]] «Next»; latest entry in [[log]];
+(on `main`). Next step: **17i** Sərmayə (see [[Finance]] «Next»). Materials 16a-16i
+done (iteration 2 complete). Owner rule 2026-10-29: prototype pickers are [[SearchSelect]], never native selects. Details: [[Finance]] «Next»; latest entry in [[log]];
 repo `progress.md` «RESUME HERE» holds the same pointer plus working rules. Open: Q20, Q21, Q23, Q25-Q38, Q50-Q53 (defaults applied); AN-49..AN-119.
 
 ## Start here
@@ -43,7 +43,7 @@ repo `progress.md` «RESUME HERE» holds the same pointer plus working rules. Op
 - [[Plantings and Seasons]] - plantings, losses, replant / fill, seasons close / reopen with maya.
 - [[Field Work]] - journal, plan, complete (materials, dose, piece pay, full size, machinery, water, gates), cancel, detail, attendance; done.
 - [[Finance]] - kassa, cashbook, payments, Məsrəf, Sərmayə, Gəlir, Maya, salary, period lock; Ziyan, Göndərmələr, Saxlama lotları (mocked); 17a-17d done, 17e next.
-- [[Materials and Stock]] - stock states, batches, purchase, stocktake, price, transfer, tara; stock views, purchase drawer, roles, bulk price, stocktake done; 16h next.
+- [[Materials and Stock]] - stock states, batches, purchase, stocktake, price, transfer, tara; stock views, purchase drawer, roles, bulk price, stocktake, transfer, beh done; 16h next.
 
 ## Components
 - [[Shared UI Catalog]] - every export of shared/ui, lib, hooks, i18n, api, config.
