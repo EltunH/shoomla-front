@@ -2,23 +2,18 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
-import { cn } from '@/shared/lib/cn';
-import { ErrorState, Input, ListSkeleton, Select } from '@/shared/ui';
+import { ErrorState, ListSkeleton } from '@/shared/ui';
 import { EXPENSE_FIRST, EXPENSE_MORE } from '../api/financeApi';
 import { useExpensesQuery, useFinanceCategoriesQuery } from '../api/useFinanceQueries';
 import { financePermissions } from '../permissions';
-import type { ExpenseFilters, ExpenseRow, ExpenseState } from '../types';
+import { EMPTY_FILTERS } from '../records';
+import type { ExpenseFilters, ExpenseRow } from '../types';
 import { ExpenseTotalCard, SalaryBanner } from './ExpenseCards';
 import { ExpenseDetailDialog } from './ExpenseDetailDialog';
 import { ExpenseTable } from './ExpenseTable';
 import { PayablesStrip } from './PayablesStrip';
+import { RecordFilterBar } from './RecordFilterBar';
 import { VoidExpenseDialog } from './VoidExpenseDialog';
-
-/** Status filter in prototype order (P:9036): veriləcək · qismən · ödənilib · ləğv · köhnə qeyd. */
-const STATES: ExpenseState[] = ['OWED', 'PARTIAL', 'PAID', 'VOID', 'RETRO'];
-/** The prototype filter controls (P:1776-1789) on the shared control base: 12.5px, 8px 10px, 9px radius. */
-const FILTER = 'min-h-0 w-auto rounded-control px-[10px] py-2 text-compact text-ink-2';
-const EMPTY: ExpenseFilters = { q: '', state: null, categoryIds: '', from: '', to: '' };
 
 /**
  * «Məsrəf» (FINANCE_SPEC 2.2, P:1706-1832): the year total, the salary banner, «Veriləcəklər», the filter bar and the
@@ -29,7 +24,7 @@ export function ExpenseView({ farmId }: { farmId: string | null }) {
   const { t } = useTranslation();
   const { role } = useCurrentUser();
   const { canWrite } = financePermissions(role);
-  const [filters, setFilters] = useState<ExpenseFilters>(EMPTY);
+  const [filters, setFilters] = useState<ExpenseFilters>(EMPTY_FILTERS);
   const [payableLimit, setPayableLimit] = useState(EXPENSE_FIRST);
   const [restLimit, setRestLimit] = useState(EXPENSE_FIRST);
   const [open, setOpen] = useState<ExpenseRow | null>(null);
@@ -45,7 +40,6 @@ export function ExpenseView({ farmId }: { farmId: string | null }) {
   const splits = canWrite;
   const payable = useExpensesQuery(farmId, 'PAYABLE', sent, payableLimit, { enabled: splits });
   const rest = useExpensesQuery(farmId, splits ? 'REST' : 'ALL', sent, restLimit);
-  const isOn = Object.values(filters).some((value) => value !== '' && value !== null);
 
   const change = (patch: Partial<ExpenseFilters>) => {
     setFilters((current) => ({ ...current, ...patch }));
@@ -72,80 +66,18 @@ export function ExpenseView({ farmId }: { farmId: string | null }) {
       <SalaryBanner farmId={farmId} canWrite={canWrite} />
       <PayablesStrip farmId={farmId} />
       {/* The prototype bar has its own 14px bottom margin on top of the gap (P:1774). */}
-      <div className="mb-[14px] rounded-card border border-border bg-surface px-4 py-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <Input
-            type="text"
-            value={filters.q}
-            onChange={(event) => change({ q: event.target.value })}
-            aria-label={t('finance.expenses.searchLabel')}
-            placeholder={t('finance.expenses.search')}
-            className={cn(FILTER, 'min-w-[200px] flex-[2]')}
-          />
-          <Select
-            value={filters.state ?? ''}
-            onChange={(event) => {
-              const value = event.target.value;
-              change({ state: STATES.find((state) => state === value) ?? null });
-            }}
-            aria-label={t('finance.expenses.stateLabel')}
-            className={cn(FILTER, 'min-w-[135px] flex-1')}
-          >
-            <option value="">{t('finance.expenses.stateAll')}</option>
-            {STATES.map((state) => (
-              <option key={state} value={state}>
-                {t(`finance.expenses.states.${state}`)}
-              </option>
-            ))}
-          </Select>
-          <Select
-            value={filters.categoryIds}
-            onChange={(event) => change({ categoryIds: event.target.value })}
-            aria-label={t('finance.expenses.categoryLabel')}
-            className={cn(FILTER, 'min-w-[150px] flex-1')}
-          >
-            <option value="">{t('finance.expenses.categoryAll')}</option>
-            {options.map((option) => (
-              <option key={option.ids} value={option.ids}>
-                {option.name}
-              </option>
-            ))}
-          </Select>
-          <Input
-            type="date"
-            value={filters.from}
-            onChange={(event) => change({ from: event.target.value })}
-            title={t('finance.expenses.from')}
-            aria-label={t('finance.expenses.from')}
-            className={FILTER}
-          />
-          <span aria-hidden className="flex-none text-label text-muted">
-            —
-          </span>
-          <Input
-            type="date"
-            value={filters.to}
-            onChange={(event) => change({ to: event.target.value })}
-            title={t('finance.expenses.to')}
-            aria-label={t('finance.expenses.to')}
-            className={FILTER}
-          />
-          {isOn && (
-            <>
-              <span className="flex-none rounded-chip border border-brand-100 bg-brand-50 px-[10px] py-1.5 text-badge font-bold text-brand-700 tnum">
-                {t('finance.expenses.results', { count })}
-              </span>
-              <button
-                type="button"
-                onClick={() => change(EMPTY)}
-                className="flex-none rounded-control border border-border bg-surface px-3 py-[7px] text-label font-semibold text-ink-3 hover:bg-canvas pointer-coarse:min-h-11"
-              >
-                {t('finance.expenses.clear')}
-              </button>
-            </>
-          )}
-        </div>
-      </div>
+      <RecordFilterBar
+        filters={filters}
+        onChange={change}
+        categories={options}
+        searchPlaceholder={t('finance.expenses.search')}
+        searchLabel={t('finance.expenses.searchLabel')}
+        searchClass="min-w-[200px]"
+        stateClass="min-w-[135px]"
+        categoryClass="min-w-[150px]"
+        stateName={(state) => t(`finance.expenses.states.${state}`)}
+        results={t('finance.expenses.results', { count })}
+      />
       {(payable.isError || rest.isError) && (
         <ErrorState
           error={payable.error ?? rest.error}

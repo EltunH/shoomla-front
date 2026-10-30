@@ -50,7 +50,7 @@ export function Drawer({
             WIDTHS[width],
           )}
         >
-          <div className="flex items-center justify-between gap-3 border-b border-divider px-6 py-5 lg:px-12">
+          <div className="flex items-center justify-between border-b border-divider px-6 py-5 lg:px-12">
             <div className="min-w-0">
               <Dialog.Title className="text-drawer-title font-bold text-ink">{title}</Dialog.Title>
               {description && (

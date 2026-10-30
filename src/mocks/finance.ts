@@ -81,6 +81,8 @@ export type FinanceEvent = {
   note: string | null;
   /** R-07f: why a record lands in a closed season (S8:210). */
   lateReason: string | null;
+  /** «Obyekt» of a Sərmayə over a group of kvartals: `ALL`, or a product id (AN-120). */
+  objectGroup: string | null;
   /** Sale fields (INCOME, PSl:25): product text, weight in grams; nisyə due date (R-28). */
   product: string | null;
   quantityGram: number | null;
@@ -147,6 +149,7 @@ const event = (
   lines: null,
   note: null,
   lateReason: null,
+  objectGroup: null,
   product: null,
   quantityGram: null,
   dueDate: null,

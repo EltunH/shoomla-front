@@ -632,7 +632,7 @@ const expensePreviewBody = z.object({
   lines: z.array(expenseLineBody).optional(),
 });
 const expenseBody = expensePreviewBody.extend({
-  kind: z.literal('EXPENSE'),
+  kind: z.enum(['EXPENSE', 'CAPEX']),
   categoryId: z.string(),
   partyId: z.string().nullish(),
   amount: z.number().int(),
@@ -641,8 +641,11 @@ const expenseBody = expensePreviewBody.extend({
   machineId: z.string().nullish(),
   note: z.string().nullish(),
   lateReason: z.string().nullish(),
+  /** AN-120: «Obyekt» of a Sərmayə: every kvartal, or those of one product. */
+  objectGroup: z.string().nullish(),
   clientUuid: z.string(),
 });
+const initialCapitalBody = z.object({ farmId: z.string(), amount: z.number().int().min(0) });
 type ExpenseLineData = z.infer<typeof expenseLineBody>;
 type ExpenseData = z.infer<typeof expenseBody>;
 
@@ -707,7 +710,7 @@ function expenseViolation(request: Request, data: ExpenseData) {
   const category = FINANCE_CATEGORIES.find(
     (item) => item.id === data.categoryId && item.farmId === data.farmId,
   );
-  if (!category || category.kind !== 'EXPENSE') return fieldError('categoryId', 'R-06');
+  if (!category || category.kind !== data.kind) return fieldError('categoryId', 'R-06');
   if (data.amount <= 0) return fieldError('amount');
   if (data.businessDate > todayIso()) return fieldError('businessDate', '3.0.9-3');
   const party = db.parties.find((item) => item.id === data.partyId);
@@ -739,11 +742,14 @@ function expenseViolation(request: Request, data: ExpenseData) {
   }
   if (
     data.machineId &&
-    !MACHINES.some((item) => item.id === data.machineId && item.farmId === data.farmId)
+    (data.kind === 'CAPEX' ||
+      !MACHINES.some((item) => item.id === data.machineId && item.farmId === data.farmId))
   ) {
     return fieldError('machineId', '3.8.5-machine');
   }
+  // A Sərmayə does not enter the cost price (S8:26), so a closed season has nothing to protect from it.
   if (
+    data.kind === 'EXPENSE' &&
     lateSeasons(data.farmId, data.businessDate, data.lines).length > 0 &&
     (data.lateReason?.trim().length ?? 0) < 3
   ) {
@@ -807,6 +813,7 @@ function cashOpViolation(request: Request, data: CashOpData) {
 type ExpenseState = 'PAID' | 'OWED' | 'PARTIAL' | 'SETTLED' | 'RETRO' | 'VOID';
 type ExpenseMockRow = {
   id: string;
+  kind: 'EXPENSE' | 'CAPEX';
   farmId: string;
   farmName: string;
   docNo: string | null;
@@ -840,6 +847,13 @@ const parcelText = (id: string) => {
   const product = PRODUCTS.find((item) => item.id === parcel?.productId)?.name ?? '';
   return `${product} bağı · Kvartal ${String(parcel?.position ?? '')}`;
 };
+/** «Obyekt» of a Sərmayə naming a group of kvartals (AN-120; `_groupOptsFor`, P:15314). */
+const objectGroupText = (item: FinanceEvent) => {
+  if (!item.objectGroup) return null;
+  if (item.objectGroup === 'ALL') return `${farmName(item.farmId)} — bütün kvartallar`;
+  const product = PRODUCTS.find((entry) => entry.id === item.objectGroup)?.name ?? '';
+  return `${product} bağı — bütün kvartallar`;
+};
 /** `finScopeStr` lines (P:8114): «Alma bağı · Kvartal 1: 300 ₼ · hədəf: Gala · cərgə 1-15». */
 const linesText = (lines: ExpenseLine[]) =>
   lines
@@ -857,9 +871,9 @@ const linesText = (lines: ExpenseLine[]) =>
     .join('   ·   ');
 
 /**
- * Every Məsrəf row of the farms like the backend would join it (AN-93): manual and salary events, the `EXPENSE`
- * purchases (`MA-`, FN-6) and the field-work labour of completed work (`Sİ-`, FW §6). An owed record's state and
- * remaining come from the party's FIFO allocation (`allocate`, R-24), the same one the balances read.
+ * Every Məsrəf and Sərmayə row of the farms like the backend would join it (AN-93): manual and salary events, the
+ * purchases (`MA-`, FN-6) and the field-work labour of completed work (`Sİ-`, FW §6), each under its `kind`. An owed
+ * record's state and remaining come from the party's FIFO allocation (`allocate`, R-24), the same one the balances read.
  */
 function expenseRows(farmIds: string[]): ExpenseMockRow[] {
   const open = new Map<string, { remaining: number; owed: number }>();
@@ -879,11 +893,14 @@ function expenseRows(farmIds: string[]): ExpenseMockRow[] {
   const settled = (state: ExpenseState) => ({ state, remaining: 0, partyOwed: null });
 
   const events = db.financeEvents
-    .filter((item) => item.kind === 'EXPENSE' && farmIds.includes(item.farmId))
+    .filter((item) => item.kind !== 'INCOME' && farmIds.includes(item.farmId))
     .map((item): ExpenseMockRow => {
       const machine = MACHINES.find((entry) => entry.id === item.machineId)?.name;
+      const kind = item.kind === 'CAPEX' ? 'CAPEX' : 'EXPENSE';
+      const party = partyName(item.partyId);
       return {
         id: item.id,
+        kind,
         farmId: item.farmId,
         farmName: farmName(item.farmId),
         docNo: item.docNo,
@@ -893,16 +910,28 @@ function expenseRows(farmIds: string[]): ExpenseMockRow[] {
         categoryId: item.categoryId,
         categoryName: categoryName(item.categoryId),
         partyId: item.partyId,
-        partyName: partyName(item.partyId),
+        partyName: party,
         partyType: partyTypeOf(item.partyId),
-        // The scope first, like `finScopeStr` (P:8112): the whole farm, or each kvartal line with its target.
-        description: [
-          item.lines ? linesText(item.lines) : `Ümumi bağ xərci — ${farmName(item.farmId)}`,
-          machine ? `texnika: ${machine}` : null,
-          item.note ? `qeyd: ${item.note}` : null,
-        ]
-          .filter(Boolean)
-          .join(' · '),
+        description:
+          kind === 'CAPEX'
+            ? // The party, note, object, number and void reason (`sermayeL`, P:8128).
+              [
+                party,
+                item.note,
+                item.lines?.[0] ? parcelText(item.lines[0].parcelId) : objectGroupText(item),
+                item.docNo,
+                item.voidReason ? `ləğv: ${item.voidReason}` : null,
+              ]
+                .filter(Boolean)
+                .join(' · ')
+            : // The scope first, like `finScopeStr` (P:8112): the whole farm, or each kvartal line with its target.
+              [
+                item.lines ? linesText(item.lines) : `Ümumi bağ xərci — ${farmName(item.farmId)}`,
+                machine ? `texnika: ${machine}` : null,
+                item.note ? `qeyd: ${item.note}` : null,
+              ]
+                .filter(Boolean)
+                .join(' · '),
         assignedByName: personName(item.assignedById),
         paidByName: personName(item.paidById),
         amount: item.amount,
@@ -919,29 +948,42 @@ function expenseRows(farmIds: string[]): ExpenseMockRow[] {
     });
 
   const purchases = db.purchases
-    .filter((item) => item.kind === 'EXPENSE' && farmIds.includes(item.farmId))
+    .filter((item) => farmIds.includes(item.farmId))
     .map((item): ExpenseMockRow => {
       const material = materialOf(item.materialId);
       const amount = item.amount ?? 0;
+      const isCapex = item.kind === 'CAPEX';
       return {
         id: item.id,
+        kind: item.kind,
         farmId: item.farmId,
         farmName: farmName(item.farmId),
         docNo: item.docNo,
         source: 'PURCHASE',
         sourceId: item.id,
         businessDate: item.businessDate,
-        categoryId: `fc-${item.farmId}-material-purchase`,
-        categoryName: categoryName(`fc-${item.farmId}-material-purchase`),
+        // A Sərmayə purchase is listed under its own «… — anbar alışı» name (P:8130), filterable by that name.
+        categoryId: isCapex ? `mat-${item.materialId}` : `fc-${item.farmId}-material-purchase`,
+        categoryName: isCapex
+          ? `${material?.name ?? 'material'} — anbar alışı`
+          : categoryName(`fc-${item.farmId}-material-purchase`),
         partyId: item.partyId,
         partyName: partyName(item.partyId),
         partyType: partyTypeOf(item.partyId),
         description: [
-          `${material?.name ?? 'material'} — ${decimal(item.quantityMilli, 1000)} ${material?.unit ?? ''}`,
-          typeof item.unitPrice === 'number' ? `${decimal(item.unitPrice, 100)} ₼` : null,
+          [
+            // A Sərmayə purchase has the material in its category already (P:8131).
+            isCapex
+              ? `${decimal(item.quantityMilli, 1000)} ${material?.unit ?? ''}`
+              : `${material?.name ?? 'material'} — ${decimal(item.quantityMilli, 1000)} ${material?.unit ?? ''}`,
+            typeof item.unitPrice === 'number' ? `${decimal(item.unitPrice, 100)} ₼` : null,
+          ]
+            .filter(Boolean)
+            .join(' × '),
+          isCapex && item.voidReason ? `ləğv: ${item.voidReason}` : null,
         ]
           .filter(Boolean)
-          .join(' × '),
+          .join(' · '),
         assignedByName: personName(item.assignedById),
         paidByName: personName(item.paidById),
         amount,
@@ -968,16 +1010,19 @@ function expenseRows(farmIds: string[]): ExpenseMockRow[] {
     .map((entry): ExpenseMockRow => {
       const category = WORKER_CATEGORIES.find((item) => item.id === entry.crew[0]?.categoryId);
       const amount = entry.wageShare ?? 0;
+      // Set-up labour ticked «Sərmayə» at completion is capitalised, not a Məsrəf.
+      const labourCategory = `fc-${entry.farmId}-${entry.isCapex ? 'orchard-planting-labour' : 'labour'}`;
       return {
         id: entry.id,
+        kind: entry.isCapex ? 'CAPEX' : 'EXPENSE',
         farmId: entry.farmId,
         farmName: farmName(entry.farmId),
         docNo: entry.docNo,
         source: 'FIELD_WORK',
         sourceId: entry.id,
         businessDate: entry.businessDate,
-        categoryId: `fc-${entry.farmId}-labour`,
-        categoryName: categoryName(`fc-${entry.farmId}-labour`),
+        categoryId: labourCategory,
+        categoryName: categoryName(labourCategory),
         partyId: category?.id ?? null,
         partyName: category?.name ?? null,
         partyType: category ? 'WORKER' : null,
@@ -1020,8 +1065,8 @@ function expenseMatch(query: URLSearchParams) {
     if (from && row.businessDate < from) return false;
     if (to && row.businessDate > to) return false;
     if (!q) return true;
-    // The amount the table shows: what is left of a partly paid record (P:9009).
-    const shown = row.state === 'PARTIAL' ? row.remaining : row.amount;
+    // The amount the table shows: what is left of a partly paid Məsrəf (P:9009); Sərmayə shows the whole (P:10776).
+    const shown = row.state === 'PARTIAL' && row.kind === 'EXPENSE' ? row.remaining : row.amount;
     return [row.partyName, row.docNo, row.description, row.categoryName, decimal(shown, 100)]
       .join(' ')
       .toLocaleLowerCase('az')
@@ -1142,7 +1187,7 @@ export const financeHandlers = [
     });
   }),
 
-  // FN-4 (PFn:78): a farm-level or split expense; a paid one leaves the kassa.
+  // FN-4 (PFn:78): a farm-level or split expense, or a Sərmayə; a paid one leaves the kassa.
   http.post(`${v1}/finance/events`, async ({ request }) => {
     const denied = guard(request, WRITERS);
     if (denied) return denied;
@@ -1155,15 +1200,16 @@ export const financeHandlers = [
     if (retry) return ok(retry, 201);
     const violation = expenseViolation(request, data);
     if (violation) return violation;
-    // `MS-` numbers run on from the seed (one series per organisation).
+    // `MS-` and `SR-` numbers run on from the seed (one series per organisation).
+    const series = data.kind === 'CAPEX' ? 'SR' : 'MS';
     const sequence = String(
-      db.financeEvents.filter((item) => item.docNo.startsWith('MS-')).length + 1,
+      db.financeEvents.filter((item) => item.docNo.startsWith(`${series}-`)).length + 1,
     ).padStart(3, '0');
     const record: FinanceEvent = {
-      id: `ev-ms-${sequence}`,
+      id: `ev-${series.toLowerCase()}-${sequence}`,
       farmId: data.farmId,
-      docNo: `MS-${sequence}`,
-      kind: 'EXPENSE',
+      docNo: `${series}-${sequence}`,
+      kind: data.kind,
       categoryId: data.categoryId,
       partyId: data.partyId ?? null,
       amount: data.amount,
@@ -1180,6 +1226,7 @@ export const financeHandlers = [
         : null,
       note: data.note?.trim() || null,
       lateReason: data.lateReason?.trim() || null,
+      objectGroup: data.objectGroup ?? null,
       product: null,
       quantityGram: null,
       dueDate: null,
@@ -1251,8 +1298,8 @@ export const financeHandlers = [
     return ok({ id: purchase.id, docNo: purchase.docNo, status: 'VOID' });
   }),
 
-  // FN-4 list `GET /v1/finance/events?kind=EXPENSE` with the auto rows; `group`, `state`, `q`, the comma
-  // `categoryId` and the object answer are AN-93 / AN-94 (inferred).
+  // FN-4 list `GET /v1/finance/events?kind=` with the auto rows; `group`, `state`, `q`, the comma `categoryId` and the
+  // object answer are AN-93 / AN-94 (inferred).
   http.get(`${v1}/finance/events`, ({ request }) => {
     const denied = guard(request, READERS);
     if (denied) return denied;
@@ -1261,7 +1308,8 @@ export const financeHandlers = [
     const query = params(request);
     const group = query.get('group') ?? 'ALL';
     const limit = Number(query.get('limit') ?? '25');
-    const rows = expenseRows(scoped.map((farm) => farm.id));
+    const kind = query.get('kind') ?? 'EXPENSE';
+    const rows = expenseRows(scoped.map((farm) => farm.id)).filter((row) => row.kind === kind);
     const matched = rows.filter(expenseMatch(query));
     const shown =
       group === 'PAYABLE'
@@ -1272,12 +1320,53 @@ export const financeHandlers = [
       items: shown.slice(0, limit),
       total: shown.length,
       matchedTotal: matched.length,
+      scopeTotal: rows.length,
       // «Ödəniləsilər»: what is left on the shown rows; the list card: every live row of the farms (P:9030-9033).
       groupTotal:
         group === 'PAYABLE'
           ? shown.reduce((sum, row) => sum + row.remaining, 0)
           : rows.filter((row) => row.state !== 'VOID').reduce((sum, row) => sum + row.amount, 0),
     });
+  }),
+  // AN-94, AN-113 (inferred path): the Sərmayə cards and the category filter of its rows (P:10792).
+  http.get(`${v1}/finance/capex-summary`, ({ request }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const scoped = farmsOf(request);
+    if (!scoped) return outOfScope();
+    const rows = expenseRows(scoped.map((farm) => farm.id)).filter((row) => row.kind === 'CAPEX');
+    const total = rows
+      .filter((row) => row.state !== 'VOID')
+      .reduce((sum, row) => sum + row.amount, 0);
+    const initialCapital = scoped.reduce(
+      (sum, farm) => sum + (db.initialCapital.get(farm.id) ?? 0),
+      0,
+    );
+    return ok({
+      total,
+      initialCapital,
+      grandTotal: total + initialCapital,
+      categories: [...new Set(rows.map((row) => row.categoryName))]
+        .toSorted((a, b) => a.localeCompare(b, 'az'))
+        .map((name) => ({
+          name,
+          ids: [
+            ...new Set(
+              rows.filter((row) => row.categoryName === name).map((row) => row.categoryId),
+            ),
+          ].join(','),
+        })),
+    });
+  }),
+  // AN-113 (inferred path): one figure per farm, Sahib only; kassa, debts and cost price do not move.
+  http.put(`${v1}/finance/initial-capital`, async ({ request }) => {
+    const denied = guard(request, ['OWNER']);
+    if (denied) return denied;
+    const body = initialCapitalBody.safeParse(await request.json());
+    if (!body.success) return fieldError('amount');
+    if (!inUserScope(request, body.data.farmId)) return outOfScope();
+    db.initialCapital.set(body.data.farmId, body.data.amount);
+    return ok(body.data);
   }),
   // AN-94 (inferred path): «Ümumi məsrəf» of a calendar year or of every year, and the years with records.
   http.get(`${v1}/finance/summary`, ({ request }) => {
@@ -1286,7 +1375,9 @@ export const financeHandlers = [
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
     const year = params(request).get('year') ?? 'all';
-    const live = expenseRows(scoped.map((farm) => farm.id)).filter((row) => row.state !== 'VOID');
+    const live = expenseRows(scoped.map((farm) => farm.id)).filter(
+      (row) => row.kind === 'EXPENSE' && row.state !== 'VOID',
+    );
     const current = todayIso().slice(0, 4);
     return ok({
       total: live

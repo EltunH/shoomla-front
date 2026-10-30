@@ -68,3 +68,34 @@ test('owner records a split expense over two kvartals', async ({ page }) => {
       .first(),
   ).toBeVisible();
 });
+
+// Sərmayə (17i): Sahib writes the initial figure and records a paid investment on one kvartal.
+test('owner records an investment and the initial capital', async ({ page }) => {
+  await page.goto('/finance?tab=capex');
+  await page.getByLabel('E-poçt').fill('sahib@shoomla.az');
+  await page.getByLabel('Parol').fill('demo1234');
+  await page.getByRole('button', { name: 'Daxil ol' }).click();
+  await expect(page.getByText('Sərmayə qalemləri')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Dəyiş', exact: true }).click();
+  await page.getByRole('textbox', { name: 'İlkin sərmayə' }).fill('2000');
+  await page.getByRole('button', { name: 'Saxla' }).click();
+  await expect(page.getByText('İlkin sərmayə yadda saxlandı')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Sərmayə əlavə et' }).click();
+  const drawer = page.getByRole('dialog', { name: 'Yeni sərmayə' });
+  const pick = async (label: RegExp, query: string, option: RegExp) => {
+    await drawer.getByRole('combobox', { name: label }).fill(query);
+    await drawer.getByRole('option', { name: option }).click();
+  };
+  await pick(/^Kateqoriya/, 'tikili', /^Tikili$/);
+  await pick(/^Obyekt/, '2-ci', /^Alma bağı · 2-ci/);
+  await drawer.getByRole('textbox', { name: /^Məbləğ/ }).fill('750');
+  await pick(/^Tapşırıq verən/, 'elşən', /^Elşən Quliyev$/);
+  await pick(/^Ödəyən/, 'rauf', /^Rauf Hüseynov$/);
+  await drawer.getByRole('button', { name: 'Sərmayəni qeyd et' }).click();
+
+  await expect(drawer).toBeHidden();
+  await expect(page.getByText(/^SR-\d+ — sərmayə qeyd olundu$/)).toBeVisible();
+  await expect(page.getByText('Alma bağı · Kvartal 2', { exact: false })).toBeVisible();
+});

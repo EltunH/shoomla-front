@@ -1,10 +1,8 @@
-import { CalendarX, OctagonAlert, TriangleAlert } from 'lucide-react';
+import { CalendarX } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import {
-  daysBefore,
-  fromScaled,
   QEPIK_PER_MANAT,
   toScaled,
   useEmployeesQuery,
@@ -17,12 +15,7 @@ import {
   useActiveParcels,
   usePlantingsByParcel,
 } from '@/features/plantings';
-import {
-  PartyFormDialog,
-  useCreatePartyMutation,
-  useLandownersQuery,
-  useSuppliersQuery,
-} from '@/features/registry';
+import { PartyFormDialog, useLandownersQuery, useSuppliersQuery } from '@/features/registry';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
@@ -30,7 +23,8 @@ import { Button, Callout, Drawer, Field, Input, SearchSelect, Select, toast } fr
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { useCreateExpenseMutation } from '../api/useFinanceMutations';
 import { useExpensePreviewQuery, useFinanceCategoriesQuery } from '../api/useFinanceQueries';
-import { FORM_INPUT } from '../formInput';
+import { FORM_INPUT, FORM_LABEL, SEG, SEG_OFF, SEG_ON } from '../formInput';
+import { useQuickSupplier } from '../hooks/useQuickSupplier';
 import { isMoney } from '../schemas';
 import type {
   ExpenseLineRequest,
@@ -39,19 +33,15 @@ import type {
   ExpensePreviewRequest,
   ExpenseRequest,
 } from '../types';
+import { OverdraftBox, RetroDateNote, type TopUp } from './MoneyFormNotes';
 
 /** Prototype order of the payment segments (P:5925). */
 const PAYMENTS: ExpensePayment[] = ['PAID', 'OWED', 'RETRO'];
 /** The reason a record in a closed season needs (prototype `xcLateBad`, P:15663). */
 const MIN_REASON = 3;
-/** `finSeg` (P:15299): the scope and payment segments. */
-const SEG = 'flex-1 rounded-lg border px-[10px] py-[9px] text-center text-compact font-semibold';
-const SEG_ON = 'border-brand-600 bg-brand-50 text-brand-700';
-const SEG_OFF = 'border-border bg-surface text-muted';
 /** The split line controls (P:5869-5878): 12.5px, 9px 10px. */
 const LINE_INPUT =
   'min-h-0 rounded-control px-[10px] py-[9px] text-compact pointer-coarse:min-h-11';
-const LABEL = 'mb-1.5 block text-label font-semibold text-ink-2';
 
 type LateSeason = ExpensePreview['lateSeasons'][number];
 type Line = { key: string; parcelId: string; amount: string; varietyId: string; rows: string };
@@ -90,9 +80,6 @@ const newLine = (): Line => ({
   varietyId: '',
   rows: '',
 });
-
-/** What the «Sahibkar qoyuluşu yaz» button hands to the kassa drawer (P:15606). */
-export type TopUp = { farmId: string; amount: string; date: string };
 
 /**
  * F2 «Yeni məsrəf» (FINANCE_SPEC 3.2, P:5834-5944, logic P:15542-15665): a whole-farm expense or a split over
@@ -134,7 +121,7 @@ export function ExpenseDrawer({
   const categories = useFinanceCategoriesQuery(farmId, 'EXPENSE');
   const suppliers = useSuppliersQuery(farmId);
   const landowners = useLandownersQuery(farmId);
-  const createParty = useCreatePartyMutation(farmId);
+  const quickSupplier = useQuickSupplier(farmId, pickParty);
   const employees = useEmployeesQuery(farmId);
   const machines = useMachineOptionsQuery(farmId);
   const parcels = useActiveParcels(farmId);
@@ -142,8 +129,6 @@ export function ExpenseDrawer({
   const parcelLabel = useParcelLabel();
   const productName = useProductName(farmId);
 
-  const today = todayIso();
-  const retroDays = date && date < today ? daysBefore(date, today) : 0;
   const pickedCategory = categoryId ?? categories.data?.[0]?.id ?? '';
   const farmName = (id: string) => user.farms.find((farm) => farm.id === id)?.name ?? '';
 
@@ -176,6 +161,8 @@ export function ExpenseDrawer({
   const figures = isFresh ? preview.data : undefined;
   // The last answer stays on screen while the next one is asked; the save waits for a fresh one.
   const shown = preview.data;
+  // Never another farm's balance under this name.
+  const cashBalance = debounced?.farmId === farmId ? shown?.cashBalance : undefined;
   const overdraft = figures?.overdraft ?? null;
   // The closed seasons hang on the farm, the date and the kvartals: the last fresh answer for those stays while an
   // amount is retyped, and goes with any of them.
@@ -228,6 +215,10 @@ export function ExpenseDrawer({
       .filter((person) => person.active)
       .map((person) => ({ value: person.id, label: person.name }));
   const personOptions = toOptions(employees.data ?? []);
+  // «Ödəyən» lists only people allowed to pay out of the kassa (R-53, P:15954); the flag is the backend's (AN-91).
+  const payerOptions = toOptions(
+    (employees.data ?? []).filter((person) => person.canPayOut !== false),
+  );
   // Rent is booked as a Məsrəf to the landowner (owner 19.10, P:15583): suppliers and landowners of the farm.
   const partyOptions = [...(suppliers.data ?? []), ...(landowners.data ?? [])].map((party) => ({
     value: party.id,
@@ -251,30 +242,10 @@ export function ExpenseDrawer({
     }));
   const personAdd = { fullLabel: t('finance.payment.addPerson') };
 
-  const pickParty = (id: string) => {
+  function pickParty(id: string) {
     setPartyId(id);
     touch();
-  };
-  // Prototype `_addParty` (P:15307): a typed name becomes a supplier of the farm with only its name.
-  const quickParty = (name: string) =>
-    createParty.mutate(
-      {
-        name,
-        legalForm: null,
-        category: null,
-        phone: null,
-        address: null,
-        taxId: null,
-        note: null,
-        clientUuid: crypto.randomUUID(),
-        farmId,
-        type: 'SUPPLIER',
-      },
-      {
-        onSuccess: (party) => pickParty(party.id),
-        onError: (error) => toast.error(t(errorMessageKey(error))),
-      },
-    );
+  }
 
   const handleError = (error: Error) => {
     if (isApiError(error) && error.code === 'OVERDRAFT') {
@@ -336,10 +307,15 @@ export function ExpenseDrawer({
     });
   };
 
-  const personPicker = (value: string, onChange: (id: string) => void, control: object) => (
+  const personPicker = (
+    options: typeof personOptions,
+    value: string,
+    onChange: (id: string) => void,
+    control: object,
+  ) => (
     <SearchSelect
       {...control}
-      options={personOptions}
+      options={options}
       value={value}
       onChange={(id) => {
         onChange(id);
@@ -401,7 +377,7 @@ export function ExpenseDrawer({
                 {...control}
                 value={farmId}
                 // A supplier being added belongs to this farm: the farm waits for it.
-                disabled={createParty.isPending}
+                disabled={quickSupplier.isPending}
                 onChange={(event) => {
                   // Another farm, other registers: what was picked for the old one is asked again.
                   setFarmId(event.target.value);
@@ -436,18 +412,7 @@ export function ExpenseDrawer({
                   }}
                   className={FORM_INPUT}
                 />
-                {retroDays > 0 && (
-                  <p className="mt-1.5 flex items-center gap-1.5 rounded-chip border border-warning-border bg-warning-tint px-[9px] py-[5px] text-[11px] font-semibold text-warning">
-                    <TriangleAlert aria-hidden className="size-3 shrink-0" />
-                    {t('finance.expenseForm.retro', {
-                      date: formatDate(date),
-                      ago:
-                        retroDays === 1
-                          ? t('finance.expenseForm.yesterday')
-                          : t('finance.expenseForm.daysAgo', { count: retroDays }),
-                    })}
-                  </p>
-                )}
+                <RetroDateNote date={date} />
               </div>
             )}
           </Field>
@@ -496,7 +461,7 @@ export function ExpenseDrawer({
                   fullLabel: t('finance.expenseForm.addParty'),
                   onFull: () => setIsAddingParty(true),
                   quickLabel: (name) => t('finance.expenseForm.quickParty', { name }),
-                  onQuick: quickParty,
+                  onQuick: quickSupplier.add,
                 }}
                 inputClassName="px-3 py-[10px]"
               />
@@ -505,7 +470,7 @@ export function ExpenseDrawer({
         </div>
 
         <div>
-          <span className={LABEL}>{t('finance.expenseForm.scope')}</span>
+          <span className={FORM_LABEL}>{t('finance.expenseForm.scope')}</span>
           <div className="flex gap-2">
             {[false, true].map((split) => (
               <button
@@ -670,7 +635,7 @@ export function ExpenseDrawer({
             and the kassa box narrows. */}
         <div className="grid grid-cols-[1fr_1fr] gap-3">
           <div>
-            <span className={LABEL}>{t('finance.expenseForm.payment')}</span>
+            <span className={FORM_LABEL}>{t('finance.expenseForm.payment')}</span>
             <div className="flex gap-2">
               {PAYMENTS.map((item) => (
                 <button
@@ -689,14 +654,14 @@ export function ExpenseDrawer({
             </div>
           </div>
           <div>
-            <span className={LABEL}>
+            <span className={FORM_LABEL}>
               {t('finance.payment.kassa')}{' '}
               <span className="font-medium text-subtle">{t('finance.expenseForm.kassaHint')}</span>
             </span>
             <div className="rounded-control border border-divider bg-canvas px-3 py-[10px] text-compact font-semibold text-muted tnum">
               {t('finance.cashOp.kassaOf', {
                 farm: farmName(farmId),
-                amount: shown ? formatMoney(shown.cashBalance) : '…',
+                amount: cashBalance === undefined ? '…' : formatMoney(cashBalance),
               })}
             </div>
           </div>
@@ -711,7 +676,7 @@ export function ExpenseDrawer({
                 required
                 error={errors.assignedById}
               >
-                {(control) => personPicker(assignedById, setAssignedById, control)}
+                {(control) => personPicker(personOptions, assignedById, setAssignedById, control)}
               </Field>
               {needsPayer && (
                 <Field
@@ -720,7 +685,7 @@ export function ExpenseDrawer({
                   required
                   error={errors.paidById}
                 >
-                  {(control) => personPicker(paidById, setPaidById, control)}
+                  {(control) => personPicker(payerOptions, paidById, setPaidById, control)}
                 </Field>
               )}
             </div>
@@ -759,27 +724,7 @@ export function ExpenseDrawer({
         )}
 
         {overdraft && (
-          <div className="flex items-start gap-[9px] rounded-[10px] border border-danger-border bg-danger-tint px-[13px] py-[11px]">
-            <OctagonAlert aria-hidden className="mt-px size-[15px] flex-none text-danger" />
-            <div className="min-w-0">
-              <p className="text-label leading-normal font-semibold text-danger-strong">
-                {t('finance.expenseForm.overdraft', { amount: formatMoney(overdraft.balance) })}
-              </p>
-              <button
-                type="button"
-                onClick={() =>
-                  onTopUp({
-                    farmId,
-                    amount: fromScaled(overdraft.shortfall, QEPIK_PER_MANAT),
-                    date,
-                  })
-                }
-                className="mt-2 rounded-lg border border-danger-border bg-surface px-3 py-[7px] text-label font-bold text-danger-strong hover:bg-danger-tint"
-              >
-                {t('finance.expenseForm.topUp')}
-              </button>
-            </div>
-          </div>
+          <OverdraftBox overdraft={overdraft} farmId={farmId} date={date} onTopUp={onTopUp} />
         )}
         {isLate && (
           <div className="flex items-start gap-[9px] rounded-[10px] border border-warning-border bg-warning-tint px-[13px] py-[11px]">

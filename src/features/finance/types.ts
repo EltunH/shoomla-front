@@ -22,6 +22,7 @@ import type {
   expenseRowSchema,
   expenseStateSchema,
   expenseSummarySchema,
+  capexSummarySchema,
   financeCategorySchema,
   salaryMonthSchema,
 } from './schemas';
@@ -120,6 +121,8 @@ export type CashOperationRequest = CashOperationPreviewRequest & {
 };
 
 export type ExpensePayment = 'PAID' | 'OWED' | 'RETRO';
+/** The money records of `/v1/finance/events` the Məsrəf and Sərmayə tabs list. */
+export type FinanceKind = 'EXPENSE' | 'CAPEX';
 
 /** One parcel line of a split expense (PFn:78): variety and rows narrow the target; amounts are qəpik. */
 export type ExpenseLineRequest = {
@@ -138,9 +141,9 @@ export type ExpensePreviewRequest = {
   lines?: ExpenseLineRequest[];
 };
 
-/** `POST /v1/finance/events` `kind EXPENSE` (FN-4, PFn:78, S8:201, S8:210). */
+/** `POST /v1/finance/events` (FN-4, PFn:78, S8:201, S8:202, S8:210); `objectGroup` is AN-120. */
 export type ExpenseRequest = {
-  kind: 'EXPENSE';
+  kind: FinanceKind;
   farmId: string;
   businessDate: string;
   categoryId: string;
@@ -153,6 +156,8 @@ export type ExpenseRequest = {
   machineId?: string;
   note?: string;
   lateReason?: string;
+  /** «Obyekt» of a Sərmayə over several kvartals: `ALL`, or a product id. */
+  objectGroup?: string;
   clientUuid: string;
 };
 
@@ -161,6 +166,7 @@ export type ExpenseState = z.infer<typeof expenseStateSchema>;
 export type ExpenseRow = z.infer<typeof expenseRowSchema>;
 export type ExpenseList = z.infer<typeof expenseListSchema>;
 export type ExpenseSummary = z.infer<typeof expenseSummarySchema>;
+export type CapexSummary = z.infer<typeof capexSummarySchema>;
 export type FinanceCategory = z.infer<typeof financeCategorySchema>;
 export type SalaryMonth = z.infer<typeof salaryMonthSchema>;
 

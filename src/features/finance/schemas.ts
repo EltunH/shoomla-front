@@ -252,7 +252,7 @@ export const expensePreviewSchema = z.object({
   ),
 });
 
-/** `MS-` record as `POST /v1/finance/events` answers it (FN-4); names beyond `id`, `docNo`, `status` (inferred). */
+/** `MS-` / `SR-` record as `POST /v1/finance/events` answers it (FN-4); names beyond `id`, `docNo`, `status` (inferred). */
 export const financeEventSchema = z.object({
   id: z.string(),
   docNo: z.string(),
@@ -283,6 +283,7 @@ export const expenseSourceSchema = z.enum(['MANUAL', 'PURCHASE', 'FIELD_WORK', '
  */
 export const expenseRowSchema = z.object({
   id: z.string(),
+  kind: z.enum(['EXPENSE', 'CAPEX']),
   farmId: z.string(),
   farmName: z.string(),
   docNo: z.string().nullable(),
@@ -317,6 +318,8 @@ export const expenseListSchema = z.object({
   groupTotal: z.number().int(),
   /** Rows matching the filters in both groups («{N} nəticə», P:9034). */
   matchedTotal: z.number().int(),
+  /** Every row of the kind in the farm scope, before the filters («N / M qeyd», P:10794). */
+  scopeTotal: z.number().int(),
 });
 
 /** `GET /v1/finance/summary?farmId&kind=EXPENSE&year`: «Ümumi məsrəf» card. NOT IN BACKEND YET (AN-94), (inferred). */
@@ -324,6 +327,18 @@ export const expenseSummarySchema = z.object({
   total: z.number().int(),
   /** Years with records and the current one, newest first. */
   years: z.array(z.string()),
+});
+
+/**
+ * `GET /v1/finance/capex-summary?farmId`: the Sərmayə cards and the category filter of its rows, which also holds the
+ * «… — anbar alışı» names (P:10793). NOT IN BACKEND YET (AN-94, AN-113), (inferred). `grandTotal` = «ilkin sərmayə ilə
+ * cəmi» (P:10816).
+ */
+export const capexSummarySchema = z.object({
+  total: z.number().int(),
+  initialCapital: z.number().int(),
+  grandTotal: z.number().int(),
+  categories: z.array(z.object({ name: z.string(), ids: z.string() })),
 });
 
 /** Registry finance category (PRg:58) as `GET /v1/finance/categories?farmId&kind` lists it; (inferred path). */

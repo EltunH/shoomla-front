@@ -6,6 +6,7 @@ import type {
   ExpenseFilters,
   ExpenseGroup,
   ExpensePreviewRequest,
+  FinanceKind,
   PaymentPreviewRequest,
 } from '../types';
 import { financeApi, financeKeys } from './financeApi';
@@ -87,21 +88,26 @@ export function useExpensePreviewQuery(body: ExpensePreviewRequest | null) {
   return useQuery({
     queryKey: body ? financeKeys.expensePreview(body) : [...financeKeys.all, 'expense-preview'],
     queryFn: body ? ({ signal }) => financeApi.expensePreview(body, signal) : skipToken,
-    placeholderData: keepPreviousData,
+    // The last answer bridges a retyped amount; another farm's kassa is not a bridge.
+    placeholderData: (previous, query) =>
+      body && query?.queryKey.includes(body.farmId) ? previous : undefined,
   });
 }
 
-/** One Məsrəf group; `enabled` false for «Ödəniləsilər» when the role cannot pay (the rows go to the one list). */
+/**
+ * One group of Məsrəf (or, with `kind`, Sərmayə) rows; `enabled` false for «Ödəniləsilər» when the role cannot pay (the
+ * rows go to the one list).
+ */
 export function useExpensesQuery(
   farmId: string | null,
   group: ExpenseGroup,
   filters: ExpenseFilters,
   limit: number,
-  { enabled = true }: { enabled?: boolean } = {},
+  { enabled = true, kind = 'EXPENSE' }: { enabled?: boolean; kind?: FinanceKind } = {},
 ) {
   return useQuery({
-    queryKey: financeKeys.expenses(farmId, group, filters, limit),
-    queryFn: ({ signal }) => financeApi.expenses(farmId, group, filters, limit, signal),
+    queryKey: financeKeys.expenses(farmId, kind, group, filters, limit),
+    queryFn: ({ signal }) => financeApi.expenses(farmId, kind, group, filters, limit, signal),
     placeholderData: keepPreviousData,
     enabled,
   });
@@ -115,10 +121,14 @@ export function useExpenseSummaryQuery(farmId: string | null, year: string) {
   });
 }
 
-export function useFinanceCategoriesQuery(
-  farmId: string | null,
-  kind: 'EXPENSE' | 'CAPEX' | 'INCOME',
-) {
+export function useCapexSummaryQuery(farmId: string | null) {
+  return useQuery({
+    queryKey: financeKeys.capexSummary(farmId),
+    queryFn: ({ signal }) => financeApi.capexSummary(farmId, signal),
+  });
+}
+
+export function useFinanceCategoriesQuery(farmId: string | null, kind: FinanceKind | 'INCOME') {
   return useQuery({
     queryKey: financeKeys.categories(farmId, kind),
     queryFn: ({ signal }) => financeApi.categories(farmId, kind, signal),

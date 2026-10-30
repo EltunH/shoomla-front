@@ -1906,6 +1906,57 @@
         "machine": "The machine does not belong to this orchard."
       }
     },
+    "capexForm": {
+      "title": "New investment",
+      "subtitle": "One-off investment (capex) — does not enter the cost price",
+      "infoStart": "Only ",
+      "infoBold": "investments without a quantity",
+      "infoMiddle": " go here: wells, earthworks, contractor services, machinery, buildings. Goods (seedlings, posts, wire…) are recorded in ",
+      "infoMaterials": "Materials & Stock",
+      "infoEnd": " — with quantity + price + the «Investment» class; they land in this list on their own.",
+      "categoryPlaceholder": "search and pick a category…",
+      "object": "Object",
+      "objectPlaceholder": "search object/kvartal…",
+      "noObject": "No matching object.",
+      "objectFarm": "Whole farm — {{farm}}",
+      "objectAll": "{{farm}} — all kvartals ({{count}})",
+      "objectProduct": "{{product}} orchard — all kvartals ({{count}})",
+      "personsNote": "Recorded by: {{name}} (from the profile — trace).",
+      "notePlaceholder": "e.g. 3 270 trees, drip line in 4 kvartals",
+      "save": "Record investment",
+      "saved": "{{docNo}} — investment recorded",
+      "errors": {
+        "category": "This category is not for investments."
+      }
+    },
+    "capex": {
+      "initial": "Initial investment",
+      "initialEmpty": "not recorded",
+      "initialEdit": "Change",
+      "initialPlaceholder": "e.g. 2000000",
+      "initialSave": "Save",
+      "initialCancel": "Cancel",
+      "initialSub": "money put into the farm so far — does not touch the kassa or the cost price",
+      "initialSubAll": "total of all farms — pick a farm above to change it",
+      "initialSaved": "Initial investment saved",
+      "initialInvalid": "The amount is not valid.",
+      "recorded": "Recorded investment",
+      "recordedWithInitial": "{{amount}} with the initial investment",
+      "recordedSub": "recorded investments: trees, posts, wire, irrigation…",
+      "whyTitle": "Why separate?",
+      "whyText": "An investment is made once (capex). An expense repeats every year and enters the cost price.",
+      "search": "search: category, party, document no., amount…",
+      "searchLabel": "Search investments",
+      "results": "{{shown}} / {{all}} records",
+      "stateRetro": "old record (payment not tracked)",
+      "title": "Investment items",
+      "colCategory": "Category / Document",
+      "colParty": "Party",
+      "remaining": "left {{amount}}",
+      "clearTitle": "Clear the initial investment?",
+      "clearText": "The recorded {{amount}} will be cleared. The kassa and the cost price do not change.",
+      "clearConfirm": "Clear"
+    },
     "expenseDetail": {
       "title": "{{docNo}} · {{name}}",
       "record": "Record",
@@ -1957,7 +2008,8 @@
       "purchase": "Stock purchase",
       "done": "{{docNo}} voided",
       "paidBlock": "This debt already has payments (full or partial) — the record cannot be voided directly: the payment would be left over, the party balance would turn falsely positive and the cash paid out would not come back. To fix a wrong payment, record the reverse in Cash & Balances, then void the record.",
-      "batchBlock": "Stock from this purchase was taken to the field — the batch is touched and cannot be voided directly. Void the linked work records first (so the material returns to stock), then void the purchase."
+      "batchBlock": "Stock from this purchase was taken to the field — the batch is touched and cannot be voided directly. Void the linked work records first (so the material returns to stock), then void the purchase.",
+      "capex": "Investment"
     }
   }
 }

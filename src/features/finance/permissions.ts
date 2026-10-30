@@ -12,5 +12,7 @@ export function financePermissions(role: Role) {
     canPayWages: WRITERS.includes(role) || role === 'MANAGER',
     /** Period lock: Sahib only (S16:166). */
     canLock: role === 'OWNER',
+    /** «İlkin sərmayə»: Sahib only (N2, P:10807). */
+    canEditCapital: role === 'OWNER',
   };
 }

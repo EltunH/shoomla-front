@@ -1,0 +1,195 @@
+import type { UseQueryResult } from '@tanstack/react-query';
+import { Pencil } from 'lucide-react';
+import { useState, type KeyboardEvent } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useCurrentUser } from '@/features/auth';
+import { fromScaled, QEPIK_PER_MANAT, toScaled } from '@/features/field-work';
+import { errorMessageKey } from '@/shared/api';
+import { cn } from '@/shared/lib/cn';
+import { formatMoney } from '@/shared/lib/format';
+import { ConfirmDialog, ErrorState, toast } from '@/shared/ui';
+import { useSetInitialCapitalMutation } from '../api/useFinanceMutations';
+import { financePermissions } from '../permissions';
+import { isMoney } from '../schemas';
+import type { CapexSummary } from '../types';
+
+const LABEL = 'text-compact font-medium text-muted';
+const FIGURE = 'mt-1.5 text-page-title font-bold tnum';
+
+/**
+ * Sərmayə cards (FINANCE_SPEC 2.5, P:3124-3140): «İlkin sərmayə», one figure per farm that touches neither the kassa
+ * nor the cost price (N2, P:10805; AN-113), «Qeyd olunan sərmayə» and «Niyə ayrılır?». Totals are the backend's.
+ */
+export function CapexCards({
+  farmId,
+  summary,
+}: {
+  farmId: string | null;
+  summary: UseQueryResult<CapexSummary>;
+}) {
+  const { t } = useTranslation();
+  const { data } = summary;
+  return (
+    <div className="mb-[18px] grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-[14px]">
+      <div className="flex flex-col rounded-card-sm border border-l-4 border-border border-l-ink bg-surface px-[18px] py-4">
+        <InitialCapital farmId={farmId} amount={data?.initialCapital} />
+      </div>
+      <div className="rounded-card-sm border border-l-4 border-border border-l-info-accent bg-surface px-[18px] py-4">
+        <h2 className={LABEL}>{t('finance.capex.recorded')}</h2>
+        {summary.isError ? (
+          <ErrorState error={summary.error} onRetry={() => void summary.refetch()} />
+        ) : (
+          <div className={cn(FIGURE, 'text-info')}>{data ? formatMoney(data.total) : '—'}</div>
+        )}
+        <div className="mt-[3px] text-badge text-muted tnum">
+          {data && data.initialCapital > 0
+            ? t('finance.capex.recordedWithInitial', { amount: formatMoney(data.grandTotal) })
+            : t('finance.capex.recordedSub')}
+        </div>
+      </div>
+      <div className="rounded-card-sm border border-brand-100 bg-brand-50 px-[18px] py-4">
+        <h2 className="text-compact font-semibold text-brand-700">{t('finance.capex.whyTitle')}</h2>
+        <p className="mt-2 text-compact leading-normal text-ink-3">{t('finance.capex.whyText')}</p>
+      </div>
+    </div>
+  );
+}
+
+function InitialCapital({ farmId, amount }: { farmId: string | null; amount: number | undefined }) {
+  const { t } = useTranslation();
+  const { role } = useCurrentUser();
+  const save = useSetInitialCapitalMutation();
+  // The figure belongs to one farm: «Bütün bağlar» only reads the sum (P:10807). Before the summary answers there is
+  // nothing to edit from: an empty draft would clear a figure the page has not seen.
+  const canEdit =
+    farmId !== null && amount !== undefined && financePermissions(role).canEditCapital;
+  const [draft, setDraft] = useState<string | null>(null);
+  const [isInvalid, setIsInvalid] = useState(false);
+  const [isClearing, setIsClearing] = useState(false);
+  const isEditing = canEdit && draft !== null;
+
+  const stop = () => {
+    setDraft(null);
+    setIsInvalid(false);
+    setIsClearing(false);
+  };
+  const write = (next: number) => {
+    if (farmId === null) return;
+    save.mutate(
+      { farmId, amount: next },
+      {
+        onSuccess: () => {
+          toast.success(t('finance.capex.initialSaved'));
+          stop();
+        },
+        onError: (error) => toast.error(t(errorMessageKey(error))),
+      },
+    );
+  };
+  const submit = () => {
+    if (draft === null || save.isPending) return;
+    const text = draft.trim();
+    if (text !== '' && !isMoney(text)) {
+      setIsInvalid(true);
+      return;
+    }
+    // Empty is 0 (the prototype reads it so, P:10808); an unchanged figure writes nothing to the audit.
+    const next = text === '' ? 0 : toScaled(text, QEPIK_PER_MANAT);
+    if (next === amount) {
+      stop();
+      return;
+    }
+    if (next === 0) {
+      // Clearing a recorded figure is a delete (owner rule 2026-10-29).
+      setIsClearing(true);
+      return;
+    }
+    write(next);
+  };
+  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Enter') submit();
+    // A running save cannot be taken back: closing here would look like a cancel.
+    if (event.key === 'Escape' && !save.isPending) stop();
+  };
+
+  return (
+    <>
+      <div className="flex items-center justify-between gap-2">
+        <h2 className={LABEL}>{t('finance.capex.initial')}</h2>
+        {canEdit && !isEditing && (
+          <button
+            type="button"
+            onClick={() => setDraft(amount ? fromScaled(amount, QEPIK_PER_MANAT) : '')}
+            className="inline-flex min-h-8 items-center gap-[5px] rounded-lg border border-border bg-surface px-[10px] text-label font-semibold text-ink-2 hover:bg-canvas pointer-coarse:min-h-11"
+          >
+            <Pencil aria-hidden className="size-3" />
+            {t('finance.capex.initialEdit')}
+          </button>
+        )}
+      </div>
+      {isEditing ? (
+        <div className="mt-1.5 flex flex-wrap gap-1.5">
+          <input
+            value={draft}
+            onChange={(event) => {
+              setDraft(event.target.value);
+              setIsInvalid(false);
+            }}
+            onKeyDown={onKeyDown}
+            aria-label={t('finance.capex.initial')}
+            aria-invalid={isInvalid}
+            inputMode="decimal"
+            placeholder={t('finance.capex.initialPlaceholder')}
+            className={cn(
+              'min-h-11 min-w-0 flex-[1_1_120px] rounded-lg border px-[10px] text-[16px] font-semibold text-ink outline-none tnum',
+              isInvalid ? 'border-danger' : 'border-brand-600',
+            )}
+          />
+          <button
+            type="button"
+            onClick={submit}
+            disabled={save.isPending}
+            aria-busy={save.isPending}
+            className="min-h-11 rounded-lg bg-brand-600 px-[14px] text-[13px] font-semibold text-white"
+          >
+            {t('finance.capex.initialSave')}
+          </button>
+          <button
+            type="button"
+            onClick={stop}
+            disabled={save.isPending}
+            className="min-h-11 rounded-lg border border-border bg-surface px-3 text-[13px] font-semibold text-ink-2"
+          >
+            {t('finance.capex.initialCancel')}
+          </button>
+          {isInvalid && (
+            <p role="alert" className="w-full text-badge font-semibold text-danger">
+              {t('finance.capex.initialInvalid')}
+            </p>
+          )}
+        </div>
+      ) : (
+        <div className={cn(FIGURE, amount ? 'text-ink' : 'text-subtle')}>
+          {amount === undefined
+            ? '—'
+            : amount > 0
+              ? formatMoney(amount)
+              : t('finance.capex.initialEmpty')}
+        </div>
+      )}
+      <div className="mt-1 text-badge leading-[1.4] text-muted">
+        {t(farmId ? 'finance.capex.initialSub' : 'finance.capex.initialSubAll')}
+      </div>
+      <ConfirmDialog
+        open={isClearing}
+        onOpenChange={setIsClearing}
+        title={t('finance.capex.clearTitle')}
+        confirmLabel={t('finance.capex.clearConfirm')}
+        onConfirm={() => write(0)}
+        isPending={save.isPending}
+      >
+        {t('finance.capex.clearText', { amount: formatMoney(amount ?? 0) })}
+      </ConfirmDialog>
+    </>
+  );
+}

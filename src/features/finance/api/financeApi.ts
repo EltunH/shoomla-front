@@ -4,6 +4,7 @@ import {
   balanceListSchema,
   balancesTodaySchema,
   balanceSummarySchema,
+  capexSummarySchema,
   cashAccountsSchema,
   cashbookRowSchema,
   cashOperationPreviewSchema,
@@ -29,6 +30,7 @@ import type {
   ExpenseGroup,
   ExpensePreviewRequest,
   ExpenseRequest,
+  FinanceKind,
   PaymentPreviewRequest,
   PaymentRequest,
 } from '../types';
@@ -41,6 +43,9 @@ const farmQuery = (farmId: FarmScope): Record<string, string> => (farmId ? { far
 /** Məsrəf groups open with 10 rows each and grow by 25 («Daha N göstər», QS-064, P:9037-9040). */
 export const EXPENSE_FIRST = 10;
 export const EXPENSE_MORE = 25;
+
+/** The prototype lists every Sərmayə row (P:3169); the backend pages, so a long list grows by «Daha N göstər». */
+export const CAPEX_FIRST = 100;
 
 /** The prototype shows the newest 25 movements and says how many older ones are left (P:9214, P:9225). */
 export const CASHBOOK_LIMIT = 25;
@@ -63,11 +68,17 @@ export const financeKeys = {
     [...financeKeys.farm(body.farmId), 'cash-operation-preview', body] as const,
   expensePreview: (body: ExpensePreviewRequest) =>
     [...financeKeys.farm(body.farmId), 'expense-preview', body] as const,
-  expenses: (farmId: FarmScope, group: ExpenseGroup, filters: ExpenseFilters, limit: number) =>
-    [...financeKeys.farm(farmId), 'expenses', group, filters, limit] as const,
+  expenses: (
+    farmId: FarmScope,
+    kind: FinanceKind,
+    group: ExpenseGroup,
+    filters: ExpenseFilters,
+    limit: number,
+  ) => [...financeKeys.farm(farmId), 'expenses', kind, group, filters, limit] as const,
   expenseSummary: (farmId: FarmScope, year: string) =>
     [...financeKeys.farm(farmId), 'expense-summary', year] as const,
-  categories: (farmId: FarmScope, kind: 'EXPENSE' | 'CAPEX' | 'INCOME') =>
+  capexSummary: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'capex-summary'] as const,
+  categories: (farmId: FarmScope, kind: FinanceKind | 'INCOME') =>
     [...financeKeys.farm(farmId), 'categories', kind] as const,
   expenseDetail: (id: string) => [...financeKeys.all, 'expense-detail', id] as const,
   salaries: (farmId: FarmScope, month: string) =>
@@ -88,13 +99,14 @@ function balanceQuery(farmId: FarmScope, filters: BalanceFilters): Record<string
 
 function expenseQuery(
   farmId: FarmScope,
+  kind: FinanceKind,
   group: ExpenseGroup,
   filters: ExpenseFilters,
   limit: number,
 ): Record<string, string> {
   const query: Record<string, string> = {
     ...farmQuery(farmId),
-    kind: 'EXPENSE',
+    kind,
     group,
     limit: String(limit),
   };
@@ -181,16 +193,17 @@ export const financeApi = {
   /** FN-4 (PFn:78). */
   createExpense: (body: ExpenseRequest) =>
     apiRequest('/finance/events', financeEventSchema, { method: 'POST', body }),
-  /** Məsrəf rows with the purchase and field-work auto rows (S8:54; group, state, `q`: AN-93). */
+  /** Məsrəf or Sərmayə rows with the purchase and field-work auto rows (S8:54; group, state, `q`: AN-93). */
   expenses: (
     farmId: FarmScope,
+    kind: FinanceKind,
     group: ExpenseGroup,
     filters: ExpenseFilters,
     limit: number,
     signal?: AbortSignal,
   ) =>
     apiRequest('/finance/events', expenseListSchema, {
-      query: expenseQuery(farmId, group, filters, limit),
+      query: expenseQuery(farmId, kind, group, filters, limit),
       ...signalOption(signal),
     }),
   /** «Ümumi məsrəf» per calendar year, `year` = «all» for every year (AN-94, inferred path). */
@@ -199,7 +212,19 @@ export const financeApi = {
       query: { ...farmQuery(farmId), kind: 'EXPENSE', year },
       ...signalOption(signal),
     }),
-  categories: (farmId: FarmScope, kind: 'EXPENSE' | 'CAPEX' | 'INCOME', signal?: AbortSignal) =>
+  /** Sərmayə cards and category filter (AN-94, AN-113, inferred path). */
+  capexSummary: (farmId: FarmScope, signal?: AbortSignal) =>
+    apiRequest('/finance/capex-summary', capexSummarySchema, {
+      query: farmQuery(farmId),
+      ...signalOption(signal),
+    }),
+  /** «İlkin sərmayə» of one farm (AN-113, inferred path). */
+  setInitialCapital: (farmId: string, amount: number) =>
+    apiRequest('/finance/initial-capital', z.object({ amount: z.number().int() }), {
+      method: 'PUT',
+      body: { farmId, amount },
+    }),
+  categories: (farmId: FarmScope, kind: FinanceKind | 'INCOME', signal?: AbortSignal) =>
     apiRequest('/finance/categories', z.array(financeCategorySchema), {
       query: { ...farmQuery(farmId), kind },
       ...signalOption(signal),

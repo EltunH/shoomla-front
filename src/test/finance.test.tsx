@@ -1152,7 +1152,7 @@ test('Məsrəf mock rules: event cancel and purchase void, order 409 → 423 →
     FARM_SETTINGS.f1 = { ...FARM_SETTINGS.f1, lockDate: null };
   }
   // A purchase whose batch moved: 423 R-13; an untouched one leaves the list struck.
-  const rows = await financeApi.expenses('f1', 'ALL', empty, 50);
+  const rows = await financeApi.expenses('f1', 'EXPENSE', 'ALL', empty, 50);
   const credit = rows.items.find((item) => item.docNo === 'MA-002');
   const cash = rows.items.find((item) => item.docNo === 'MA-001');
   const touched = db.purchases.find((item) => item.id === credit?.sourceId);
@@ -1164,7 +1164,7 @@ test('Məsrəf mock rules: event cancel and purchase void, order 409 → 423 →
     rule: 'R-13',
   });
   await financeApi.voidPurchase(cash?.sourceId ?? '', 'səhv');
-  const after = await financeApi.expenses('f1', 'ALL', { ...empty, state: 'VOID' }, 50);
+  const after = await financeApi.expenses('f1', 'EXPENSE', 'ALL', { ...empty, state: 'VOID' }, 50);
   expect(after.items.map((item) => item.docNo)).toEqual(
     expect.arrayContaining(['MA-001', 'MS-003']),
   );
@@ -1346,6 +1346,7 @@ test('Məsrəf drawer: a split sends the lines, CƏMİ and the row checks are th
     const docNo = saved.textContent.split(' ')[0] ?? '';
     const rows = await financeApi.expenses(
       'f1',
+      'EXPENSE',
       'PAYABLE',
       { q: '', state: null, categoryIds: '', from: '', to: '' },
       100,
@@ -1486,4 +1487,163 @@ test('Məsrəf create mock rules: R-06, R-05, R-26, R-07f, 409 overdraft, roles'
   // Menecer does not write events (S9:45).
   signInAs('menecer@shoomla.az');
   await expect(send({})).rejects.toMatchObject({ code: 'FORBIDDEN' });
+});
+
+// Sərmayə (FINANCE_SPEC 2.5, 3.3, 17i).
+async function openCapex(email = 'sahib@shoomla.az') {
+  signInAs(email);
+  const view = renderApp(`${MODULE_PATHS.finance}?tab=capex`);
+  await screen.findByText(t('finance.capex.title'));
+  return view;
+}
+
+test('Sərmayə lists capex events and purchases with the backend figures', async () => {
+  await openCapex();
+  const table = await screen.findByRole('table');
+  await within(table).findByText('Quyu / su infrastrukturu');
+  // The number has its line under the category and closes the description (P:8128).
+  expect(within(table).getAllByText('SR-001')).toHaveLength(2);
+  // Purchases carry their own name; no Məsrəf row is here.
+  expect(within(table).getAllByText(/— anbar alışı$/).length).toBeGreaterThan(0);
+  expect(within(table).queryByText('MS-001')).toBeNull();
+  expect(screen.getByText(t('finance.capex.initialEmpty'))).toBeVisible();
+  expect(screen.getByText(t('finance.capex.recordedSub'))).toBeVisible();
+
+  // Deliberately not a sum of the rows: the cards show what the backend sends (AN-94, AN-113).
+  cleanup();
+  server.use(
+    http.get(`${env.apiBaseUrl}/v1/finance/capex-summary`, () =>
+      ok({ total: 11_100, initialCapital: 22_200, grandTotal: 99_900, categories: [] }),
+    ),
+  );
+  await openCapex();
+  expect(await screen.findByText(money(11_100))).toBeVisible();
+  expect(screen.getByText(money(22_200))).toBeVisible();
+  expect(
+    screen.getByText(t('finance.capex.recordedWithInitial', { amount: money(99_900) })),
+  ).toBeVisible();
+});
+
+test('Sərmayə filters go to the backend and show «N / M qeyd»', async () => {
+  const { user } = await openCapex();
+  const table = await screen.findByRole('table');
+  await within(table).findByText('Quyu / su infrastrukturu');
+  await user.selectOptions(
+    screen.getByRole('combobox', { name: t('finance.expenses.categoryLabel') }),
+    await screen.findByRole('option', { name: 'Quyu / su infrastrukturu' }),
+  );
+  await waitFor(() => expect(within(table).queryByText(/— anbar alışı$/)).toBeNull());
+  expect(within(table).getByText('Quyu / su infrastrukturu')).toBeVisible();
+  expect(screen.getByText(/^1 \/ \d+ qeyd$/)).toBeVisible();
+});
+
+test('«İlkin sərmayə»: Sahib of one farm edits, the kassa stays; others only read', async () => {
+  const { user } = await openCapex();
+  await user.click(await screen.findByRole('button', { name: t('finance.capex.initialEdit') }));
+  const input = screen.getByRole('textbox', { name: t('finance.capex.initial') });
+  await user.type(input, 'abc{Enter}');
+  expect(await screen.findByRole('alert')).toHaveTextContent(t('finance.capex.initialInvalid'));
+  await user.clear(input);
+  await user.type(input, '2000000{Enter}');
+  expect(await screen.findByText(money(200_000_000))).toBeVisible();
+  expect(db.initialCapital.get('f1')).toBe(200_000_000);
+  expect(await materialsApi.previewPurchase({ farmId: 'f1' })).toMatchObject({
+    cashBalance: 1_250_000,
+  });
+  cleanup();
+
+  await openCapex('muhasib@shoomla.az');
+  expect(screen.queryByRole('button', { name: t('finance.capex.initialEdit') })).toBeNull();
+  cleanup();
+
+  signInAs('sahib@shoomla.az');
+  useFarmScopeStore.setState({ selection: ALL_FARMS });
+  renderApp(`${MODULE_PATHS.finance}?tab=capex`);
+  expect(await screen.findByText(t('finance.capex.initialSubAll'))).toBeVisible();
+  expect(screen.queryByRole('button', { name: t('finance.capex.initialEdit') })).toBeNull();
+});
+
+test('Sərmayə drawer: capex categories only, no «Köhnə qeyd», owed needs a party', async () => {
+  const { user } = await openCapex();
+  await user.click(screen.getByRole('button', { name: t('finance.tabs.capex.action') }));
+  const drawer = within(await screen.findByRole('dialog', { name: t('finance.capexForm.title') }));
+  expect(drawer.queryByRole('button', { name: t('finance.expenseForm.pay.RETRO') })).toBeNull();
+  const pick = async (label: RegExp, query: string, option: RegExp) => {
+    await user.type(drawer.getByRole('combobox', { name: label }), query);
+    await user.click(await drawer.findByRole('option', { name: option }));
+  };
+  const category = drawer.getByRole('combobox', { name: /^Kateqoriya/ });
+  await user.click(category);
+  expect(await drawer.findByRole('option', { name: 'Tikili' })).toBeVisible();
+  expect(drawer.queryByRole('option', { name: 'Kommunal' })).toBeNull();
+  await pick(/^Kateqoriya/, 'Tikili', /^Tikili$/);
+  await pick(/^Obyekt/, 'Alma', /^Alma bağı — bütün kvartallar/);
+  await user.type(drawer.getByRole('textbox', { name: /^Məbləğ/ }), '1500');
+  await user.click(drawer.getByRole('button', { name: t('finance.expenseForm.pay.OWED') }));
+  await pick(/^Tapşırıq verən/, 'Elşən', /^Elşən Quliyev$/);
+  const save = drawer.getByRole('button', { name: t('finance.capexForm.save') });
+  expect(save).toBeDisabled();
+  await pick(/^Tərəf/, 'Box', /^Box Pak MMC$/);
+  await waitFor(() => expect(save).toBeEnabled());
+  await user.click(save);
+  expect(await screen.findByText('SR-003 — sərmayə qeyd olundu')).toBeVisible();
+
+  const table = await screen.findByRole('table');
+  const row = (await within(table).findAllByText('SR-003'))[0]?.closest('tr');
+  if (!row) throw new Error('No SR-003 row');
+  expect(row).toHaveTextContent('Alma bağı — bütün kvartallar');
+  expect(row).toHaveTextContent(t('finance.expenses.states.OWED'));
+  // An owed record leaves the kassa alone.
+  expect(await materialsApi.previewPurchase({ farmId: 'f1' })).toMatchObject({
+    cashBalance: 1_250_000,
+  });
+}, 30_000);
+
+test('Sərmayə create mock rules: R-06, no machine, no closed-season gate, series SR-', async () => {
+  signInAs('sahib@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  const base = {
+    kind: 'CAPEX' as const,
+    farmId: 'f1',
+    businessDate: '2026-10-20',
+    categoryId: 'fc-f1-buildings',
+    amount: 10_000,
+    payment: 'PAID' as const,
+    assignedById: 'emp-f1-1',
+    paidById: 'emp-f1-2',
+  };
+  const send = (patch: Record<string, unknown>) =>
+    financeApi.createExpense({ ...base, clientUuid: crypto.randomUUID(), ...patch });
+  await expect(send({ categoryId: 'fc-f1-utilities' })).rejects.toMatchObject({ rule: 'R-06' });
+  await expect(send({ machineId: 'mc-f1-mtz82' })).rejects.toMatchObject({
+    rule: '3.8.5-machine',
+  });
+  const old = await send({ businessDate: '2025-05-01' });
+  expect(old.docNo).toBe('SR-003');
+  const filters = { q: '', state: null, categoryIds: '', from: '', to: '' };
+  const expenses = await financeApi.expenses('f1', 'EXPENSE', 'ALL', filters, 200);
+  expect(expenses.items.some((row) => row.docNo === 'SR-003')).toBe(false);
+  const capex = await financeApi.expenses('f1', 'CAPEX', 'ALL', filters, 200);
+  expect(capex.items.some((row) => row.docNo === 'SR-003')).toBe(true);
+});
+
+test('«İlkin sərmayə»: clearing a recorded figure asks first; Escape leaves it', async () => {
+  db.initialCapital.set('f1', 500_000);
+  const { user } = await openCapex();
+  await user.click(await screen.findByRole('button', { name: t('finance.capex.initialEdit') }));
+  const input = screen.getByRole('textbox', { name: t('finance.capex.initial') });
+  await user.clear(input);
+  await user.click(screen.getByRole('button', { name: t('finance.capex.initialSave') }));
+  const dialog = within(await screen.findByRole('dialog', { name: t('finance.capex.clearTitle') }));
+  await user.click(dialog.getByRole('button', { name: t('common.actions.cancel') }));
+  expect(db.initialCapital.get('f1')).toBe(500_000);
+
+  await user.click(screen.getByRole('button', { name: t('finance.capex.initialSave') }));
+  await user.click(
+    within(await screen.findByRole('dialog')).getByRole('button', {
+      name: t('finance.capex.clearConfirm'),
+    }),
+  );
+  await screen.findByText(t('finance.capex.initialEmpty'));
+  expect(db.initialCapital.get('f1')).toBe(0);
 });

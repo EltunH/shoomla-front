@@ -55,11 +55,21 @@ export function useCreateExpenseMutation() {
     onSettled: (_data, error, body) =>
       Promise.all([
         refresh(error),
-        // A kvartal line goes to the variety cost price the plantings season shows (S8:26).
+        // A kvartal line goes to the variety cost price the plantings season shows (S8:26); a Sərmayə stays out of it.
         !error &&
+          body.kind === 'EXPENSE' &&
           body.lines &&
           queryClient.invalidateQueries({ queryKey: plantingKeys.farm(body.farmId) }),
       ]),
+  });
+}
+
+export function useSetInitialCapitalMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ farmId, amount }: { farmId: string; amount: number }) =>
+      financeApi.setInitialCapital(farmId, amount),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: financeKeys.all }),
   });
 }
 

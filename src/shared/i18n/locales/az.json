@@ -1906,6 +1906,57 @@
         "machine": "Texnika bu bağa aid deyil."
       }
     },
+    "capexForm": {
+      "title": "Yeni sərmayə",
+      "subtitle": "Birdəfəlik qoyuluş (capex) — maya dəyərinə girmir",
+      "infoStart": "Bura yalnız ",
+      "infoBold": "miqdarsız qoyuluşlar",
+      "infoMiddle": " yazılır: quyu, torpaq işləri, podratçı xidməti, texnika, tikili. Mal alışı (ting, parsinka, məftil…) ",
+      "infoMaterials": "Materiallar & Anbar",
+      "infoEnd": "-dan qeyd olunur — miqdar + qiymət + «Sərmayə» təsnifatı ilə; oradan bu siyahıya özü düşür.",
+      "categoryPlaceholder": "kateqoriya axtar və seçin…",
+      "object": "Obyekt",
+      "objectPlaceholder": "obyekt/kvartal axtar…",
+      "noObject": "Uyğun obyekt tapılmadı.",
+      "objectFarm": "Bütün bağ — {{farm}}",
+      "objectAll": "{{farm}} — bütün kvartallar ({{count}})",
+      "objectProduct": "{{product}} bağı — bütün kvartallar ({{count}})",
+      "personsNote": "Sistemə yazan: {{name}} (profildən — iz).",
+      "notePlaceholder": "məs. 3 270 ağac, damla xətti 4 kvartal",
+      "save": "Sərmayəni qeyd et",
+      "saved": "{{docNo}} — sərmayə qeyd olundu",
+      "errors": {
+        "category": "Bu kateqoriya sərmayə üçün deyil."
+      }
+    },
+    "capex": {
+      "initial": "İlkin sərmayə",
+      "initialEmpty": "yazılmayıb",
+      "initialEdit": "Dəyiş",
+      "initialPlaceholder": "məs. 2000000",
+      "initialSave": "Saxla",
+      "initialCancel": "Ləğv",
+      "initialSub": "bağa indiyədək qoyulmuş pul — kassaya və mayaya toxunmur",
+      "initialSubAll": "bütün bağların cəmi — dəyişmək üçün yuxarıdan bağ seçin",
+      "initialSaved": "İlkin sərmayə yadda saxlandı",
+      "initialInvalid": "Məbləğ düzgün deyil.",
+      "recorded": "Qeyd olunan sərmayə",
+      "recordedWithInitial": "ilkin sərmayə ilə cəmi {{amount}}",
+      "recordedSub": "qeyd olunan qoyuluşlar: ağac, dirək, məftil, suvarma…",
+      "whyTitle": "Niyə ayrılır?",
+      "whyText": "Sərmayə bir dəfə qoyulur (capex). Məsrəf hər il təkrarlanır və maya dəyərinə girir.",
+      "search": "axtar: kateqoriya, tərəf, sənəd №, məbləğ…",
+      "searchLabel": "Sərmayədə axtar",
+      "results": "{{shown}} / {{all}} qeyd",
+      "stateRetro": "köhnə qeyd (ödəniş izlənmir)",
+      "title": "Sərmayə qalemləri",
+      "colCategory": "Kateqoriya / Sənəd",
+      "colParty": "Tərəf",
+      "remaining": "qalıq {{amount}}",
+      "clearTitle": "İlkin sərmayə silinsin?",
+      "clearText": "Yazılmış {{amount}} silinəcək. Kassaya və mayaya toxunmur.",
+      "clearConfirm": "Sil"
+    },
     "expenseDetail": {
       "title": "{{docNo}} · {{name}}",
       "record": "Qeyd",
@@ -1957,7 +2008,8 @@
       "purchase": "Anbar alışı",
       "done": "{{docNo}} ləğv olundu",
       "paidBlock": "Bu borca artıq ödəniş edilib (tam və ya qismən) — qeydi birbaşa ləğv etmək olmaz: ödəniş ortada qalar, tərəf balansı süni artıya düşər, kassadan çıxan pul isə geri qayıtmaz. Səhv ödənişi düzəltmək üçün Kassa & Balanslarda əks əməliyyat yazın, sonra qeydi ləğv edin.",
-      "batchBlock": "Bu alışdan sahəyə götürmə olub — partiya toxunulub, birbaşa ləğv olunmur. Əvvəl bağlı iş qeydlərini ləğv edin (material anbara qayıtsın), sonra alışı ləğv edin."
+      "batchBlock": "Bu alışdan sahəyə götürmə olub — partiya toxunulub, birbaşa ləğv olunmur. Əvvəl bağlı iş qeydlərini ləğv edin (material anbara qayıtsın), sonra alışı ləğv edin.",
+      "capex": "Sərmayə"
     }
   }
 }

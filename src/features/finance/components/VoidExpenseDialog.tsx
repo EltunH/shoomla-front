@@ -94,7 +94,13 @@ export function VoidExpenseDialog({ row, onClose }: { row: ExpenseRow; onClose: 
         <p className="text-compact font-semibold text-ink-3 tnum">
           {[
             row.docNo ?? '—',
-            isPurchase ? t('finance.voidExpense.purchase') : t('finance.voidExpense.expense'),
+            isPurchase
+              ? t('finance.voidExpense.purchase')
+              : t(
+                  row.kind === 'CAPEX'
+                    ? 'finance.voidExpense.capex'
+                    : 'finance.voidExpense.expense',
+                ),
             isPurchase ? row.description : null,
             formatMoney(row.amount),
           ]

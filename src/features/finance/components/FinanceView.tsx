@@ -9,10 +9,13 @@ import { Button, ComingSoon, EmptyState, PageHeader } from '@/shared/ui';
 import { financePermissions } from '../permissions';
 import { toFinanceTab, type FinanceTab } from '../tabs';
 import { CashOperationDrawer } from './CashOperationDrawer';
-import { ExpenseDrawer, type TopUp } from './ExpenseDrawer';
+import { CapexDrawer } from './CapexDrawer';
+import { CapexView } from './CapexView';
+import { ExpenseDrawer } from './ExpenseDrawer';
 import { CashView } from './CashView';
 import { ExpenseView } from './ExpenseView';
 import { FinanceTabs } from './FinanceTabs';
+import type { TopUp } from './MoneyFormNotes';
 
 /** Header primary per sub-tab (P:8562); Maya has only «İxrac» and Ziyan has no entry in the map. */
 const PRIMARY = {
@@ -27,7 +30,7 @@ const PRIMARY = {
 } as const satisfies Record<FinanceTab, string | null>;
 
 /** Sub-tabs whose header form is built (FINANCE_SPEC 8): the others show «tezliklə». */
-const LIVE: ReadonlySet<FinanceTab> = new Set(['cash', 'opex']);
+const LIVE: ReadonlySet<FinanceTab> = new Set(['cash', 'opex', 'capex']);
 
 /** Subtitle per sub-tab (P:8536-8559); Ziyan has none in the prototype's title map (FINANCE_SPEC 1.1). */
 const SUBTITLE = {
@@ -54,9 +57,9 @@ export function FinanceView() {
   const [params, setParams] = useSearchParams();
   const tab = toFinanceTab(params.get('tab'));
   const primary = PRIMARY[tab];
-  // One drawer at a time: «Sahibkar qoyuluşu yaz» swaps the Məsrəf drawer for a prefilled kassa one (P:15606).
+  // One drawer at a time: «Sahibkar qoyuluşu yaz» swaps the money drawer for a prefilled kassa one (P:15606).
   const [drawer, setDrawer] = useState<
-    { kind: 'cash'; topUp?: TopUp } | { kind: 'expense' } | null
+    { kind: 'cash'; topUp?: TopUp } | { kind: 'expense' } | { kind: 'capex' } | null
   >(null);
   const subtitle = SUBTITLE[tab];
 
@@ -87,7 +90,11 @@ export function FinanceView() {
             {permissions.canWrite && primary && LIVE.has(tab) && (
               <Button
                 size="page"
-                onClick={() => setDrawer(tab === 'cash' ? { kind: 'cash' } : { kind: 'expense' })}
+                onClick={() =>
+                  setDrawer({
+                    kind: tab === 'cash' ? 'cash' : tab === 'capex' ? 'capex' : 'expense',
+                  })
+                }
               >
                 <Plus aria-hidden className="size-[15px]" />
                 {t(primary)}
@@ -117,6 +124,8 @@ export function FinanceView() {
         <CashView key={farmId ?? 'all'} farmId={farmId} canCount={permissions.canWrite} />
       ) : tab === 'opex' ? (
         <ExpenseView key={farmId ?? 'all'} farmId={farmId} />
+      ) : tab === 'capex' ? (
+        <CapexView key={farmId ?? 'all'} farmId={farmId} />
       ) : (
         <EmptyState title={t(`finance.tabs.${tab}.label`)} description={t('finance.notBuilt')} />
       )}
@@ -139,6 +148,13 @@ export function FinanceView() {
       )}
       {drawer?.kind === 'expense' && (
         <ExpenseDrawer
+          activeFarmId={farmId}
+          onClose={() => setDrawer(null)}
+          onTopUp={(topUp) => setDrawer({ kind: 'cash', topUp })}
+        />
+      )}
+      {drawer?.kind === 'capex' && (
+        <CapexDrawer
           activeFarmId={farmId}
           onClose={() => setDrawer(null)}
           onTopUp={(topUp) => setDrawer({ kind: 'cash', topUp })}

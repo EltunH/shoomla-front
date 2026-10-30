@@ -9,21 +9,9 @@ import { formatDate, formatMoney } from '@/shared/lib/format';
 import { Badge } from '@/shared/ui';
 import { EXPENSE_MORE } from '../api/financeApi';
 import { financePermissions } from '../permissions';
-import type { ExpenseList, ExpenseRow, ExpenseState } from '../types';
+import { RECORD_TH, STATE_TONE } from '../records';
+import type { ExpenseList, ExpenseRow } from '../types';
 import { PayButton } from './BalanceBits';
-
-const TH =
-  'px-2 py-[9px] text-left text-caption font-bold tracking-[0.06em] whitespace-nowrap text-subtle uppercase';
-
-/** Status badge per state (P:8229-8246): paid green, partial orange, owed and void red, «köhnə qeyd» grey. */
-const TONE = {
-  PAID: 'success',
-  SETTLED: 'success',
-  PARTIAL: 'pending',
-  OWED: 'danger',
-  VOID: 'danger',
-  RETRO: 'neutral',
-} as const satisfies Record<ExpenseState, string>;
 
 type ExpenseTableProps = {
   title: ReactNode;
@@ -56,13 +44,13 @@ export function ExpenseTable({ title, data, isStale, onMore, onOpen, onVoid }: E
         <table className="w-full min-w-[900px] table-fixed border-collapse max-md:table-auto max-md:whitespace-nowrap">
           <thead>
             <tr className="bg-canvas">
-              <th className={cn(TH, 'pl-5')}>{t('finance.expenses.colParty')}</th>
-              <th className={TH}>{t('finance.expenses.colDate')}</th>
-              <th className={TH}>{t('finance.expenses.colCategory')}</th>
-              <th className={TH}>{t('finance.expenses.colDescription')}</th>
-              <th className={cn(TH, 'text-center')}>{t('finance.expenses.colStatus')}</th>
-              <th className={cn(TH, 'text-center')}>{t('finance.expenses.colAmount')}</th>
-              <th className={cn(TH, 'sticky right-0 bg-canvas pr-4 text-right')}>
+              <th className={cn(RECORD_TH, 'pl-5')}>{t('finance.expenses.colParty')}</th>
+              <th className={RECORD_TH}>{t('finance.expenses.colDate')}</th>
+              <th className={RECORD_TH}>{t('finance.expenses.colCategory')}</th>
+              <th className={RECORD_TH}>{t('finance.expenses.colDescription')}</th>
+              <th className={cn(RECORD_TH, 'text-center')}>{t('finance.expenses.colStatus')}</th>
+              <th className={cn(RECORD_TH, 'text-center')}>{t('finance.expenses.colAmount')}</th>
+              <th className={cn(RECORD_TH, 'sticky right-0 bg-canvas pr-4 text-right')}>
                 {t('finance.expenses.colActions')}
               </th>
             </tr>
@@ -111,20 +99,11 @@ function ExpenseLine({
   onVoid: () => void;
 }) {
   const { t } = useTranslation();
-  const { role } = useCurrentUser();
-  const { canWrite } = financePermissions(role);
-  // A purchase is voided by the materials writers (Sahib, Menecer; MS §4.1), an event by the finance ones (FN-5).
-  const canVoidPurchase = materialPermissions(role).canWrite;
   const isVoid = row.state === 'VOID';
   const strike = isVoid && 'line-through opacity-55';
   const isPartial = row.state === 'PARTIAL';
   // A partly paid record shows what is left (P:9009); the description says the record's whole amount.
   const shown = isPartial ? row.remaining : row.amount;
-  const canVoid =
-    !isVoid &&
-    row.source !== 'FIELD_WORK' &&
-    (row.source === 'PURCHASE' ? canVoidPurchase && row.sourceId !== null : canWrite);
-  const isOwed = (row.state === 'OWED' || isPartial) && row.remaining > 0;
   const description = [
     row.description,
     persons(row, t),
@@ -159,7 +138,7 @@ function ExpenseLine({
         </span>
       </td>
       <td className={cn('px-2 py-[10px] text-center', strike)}>
-        <Badge tone={TONE[row.state]}>{t(`finance.expenses.states.${row.state}`)}</Badge>
+        <Badge tone={STATE_TONE[row.state]}>{t(`finance.expenses.states.${row.state}`)}</Badge>
       </td>
       <td
         className={cn(
@@ -169,55 +148,86 @@ function ExpenseLine({
       >
         {formatMoney(shown)}
       </td>
-      {/* The cell keeps its clicks (and those of the dialogs it opens) from opening the row. */}
-      <td
-        className="sticky right-0 border-l border-divider bg-surface py-2 pr-4 pl-2"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="flex items-center justify-end gap-1.5">
-          <span className="flex w-[58px] flex-none justify-end">
-            {isOwed && row.partyId && row.partyType && row.partyOwed !== null && (
-              <PayButton
-                look="row"
-                payee={{
-                  partyId: row.partyId,
-                  partyName: row.partyName ?? '',
-                  partyType: row.partyType,
-                  farmId: row.farmId,
-                  direction: 'OUT',
-                  open: row.partyOwed,
-                  target: row.id,
-                }}
-              />
-            )}
-          </span>
-          <span className="flex w-[26px] flex-none justify-center">
+      <ExpenseRowActions row={row} canPay onOpen={onOpen} onVoid={onVoid} />
+    </tr>
+  );
+}
+
+/**
+ * The pinned action cell of a Məsrəf or Sərmayə row (P:1818-1830, P:3176-3180): «Ödə» with this record picked, the
+ * detail, the void. A purchase is voided by the materials writers (Sahib, Menecer; MS §4.1), an event by the finance
+ * ones (FN-5); auto field-work rows are voided at the source (S8:89).
+ */
+export function ExpenseRowActions({
+  row,
+  canPay,
+  onOpen,
+  onVoid,
+}: {
+  row: ExpenseRow;
+  /** Sərmayə purchases have no «Ödə» in the row (P:10772). */
+  canPay: boolean;
+  onOpen: () => void;
+  onVoid: () => void;
+}) {
+  const { t } = useTranslation();
+  const { role } = useCurrentUser();
+  const { canWrite } = financePermissions(role);
+  const canVoidPurchase = materialPermissions(role).canWrite;
+  const canVoid =
+    row.state !== 'VOID' &&
+    row.source !== 'FIELD_WORK' &&
+    (row.source === 'PURCHASE' ? canVoidPurchase && row.sourceId !== null : canWrite);
+  const isOwed = (row.state === 'OWED' || row.state === 'PARTIAL') && row.remaining > 0;
+  return (
+    // The cell keeps its clicks (and those of the dialogs it opens) from opening the row.
+    <td
+      className="sticky right-0 border-l border-divider bg-surface py-2 pr-4 pl-2"
+      onClick={(event) => event.stopPropagation()}
+    >
+      <div className="flex items-center justify-end gap-1.5">
+        <span className="flex w-[58px] flex-none justify-end">
+          {canPay && isOwed && row.partyId && row.partyType && row.partyOwed !== null && (
+            <PayButton
+              look="row"
+              payee={{
+                partyId: row.partyId,
+                partyName: row.partyName ?? '',
+                partyType: row.partyType,
+                farmId: row.farmId,
+                direction: 'OUT',
+                open: row.partyOwed,
+                target: row.id,
+              }}
+            />
+          )}
+        </span>
+        <span className="flex w-[26px] flex-none justify-center">
+          <button
+            type="button"
+            onClick={onOpen}
+            title={t('finance.expenses.view')}
+            aria-label={t('finance.expenses.viewOf', { docNo: row.docNo ?? '' })}
+            className="flex size-8 flex-none items-center justify-center rounded-[7px] border border-view-border bg-selected hover:brightness-[0.97] pointer-coarse:size-11"
+          >
+            <Eye aria-hidden className="size-[13px] text-view" />
+          </button>
+        </span>
+        <span className="flex w-[26px] flex-none justify-center">
+          {canVoid && (
             <button
               type="button"
-              onClick={onOpen}
-              title={t('finance.expenses.view')}
-              aria-label={t('finance.expenses.viewOf', { docNo: row.docNo ?? '' })}
-              className="flex size-8 flex-none items-center justify-center rounded-[7px] border border-view-border bg-selected hover:brightness-[0.97] pointer-coarse:size-11"
+              onClick={onVoid}
+              title={t('finance.expenses.void')}
+              aria-label={t('finance.expenses.voidOf', { docNo: row.docNo ?? '' })}
+              className="flex size-8 flex-none items-center justify-center rounded-[7px] border border-danger-border bg-surface hover:bg-danger-tint pointer-coarse:size-11"
             >
-              <Eye aria-hidden className="size-[13px] text-view" />
+              <X aria-hidden className="size-[13px] text-danger" />
             </button>
-          </span>
-          <span className="flex w-[26px] flex-none justify-center">
-            {canVoid && (
-              <button
-                type="button"
-                onClick={onVoid}
-                title={t('finance.expenses.void')}
-                aria-label={t('finance.expenses.voidOf', { docNo: row.docNo ?? '' })}
-                className="flex size-8 flex-none items-center justify-center rounded-[7px] border border-danger-border bg-surface hover:bg-danger-tint pointer-coarse:size-11"
-              >
-                <X aria-hidden className="size-[13px] text-danger" />
-              </button>
-            )}
-          </span>
-        </div>
-      </td>
-    </tr>
+          )}
+        </span>
+      </div>
+    </td>
   );
 }
 
