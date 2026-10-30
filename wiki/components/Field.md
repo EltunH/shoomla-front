@@ -17,6 +17,7 @@ and hands it, plus the aria attributes and the size, to the child. Catalog: [[Sh
 | `required` | `boolean` | `false` | red « *» with title `common.form.requiredMark`; sets `aria-required` |
 | `showOptional` | `boolean` | `false` | grey `common.form.optional` («istəyə bağlı», optional) when not required (registry forms) |
 | `labelHint` | `string` | - | grey suffix inside the label: « — cərgə 1 haradan sayılır» (land wizard) |
+| `labelNote` | `string` | - | grey suffix without the dash: «Tərəf (istəyə görə)» (finance kassa drawer, 17f) |
 | `hint` | `string` | - | 11px grey line under the control, linked by `aria-describedby` |
 | `error` | `string \| undefined` | - | red 12px text under the control, `role="alert"`, sets `aria-invalid` |
 | `size` | `'default' \| 'large' \| 'compact'` | `'default'` | label size and control size (below) |

@@ -296,3 +296,14 @@ Back to [[index]].
   shown, B10 = latest picked record, stale preview during a refetch, advance order, registry refresh, AN-118).
 - Verify: 163 tests, i18n 1358 keys, build. Repo afdac70. Next: 17f. Pages: [[Finance]], [[Module Status]],
   [[API Needs]], [[index]].
+
+## [2026-10-30] build | Finance 17e e2e + 17f kassa drawer and KS void
+- 17e e2e: owner pays 500 ₼ of Box Pak MMC (28 e2e green). That commit (75248a9) skipped verify and left lint red
+  (ESLint default project > 8 files); fixed in 17f by raising the limit. Rule kept: verify before every commit, e2e
+  commits included.
+- 17f: kassa drawer F4 (five operations, transfer direction, debt toggle, persons per op, overdraft preview), header
+  primary live, KS void through the shared void modal. Parity 1280 / 390 equal for three operations.
+- Review high: 10 findings, 10 fixed (to = from reset, KS void text, payer of the source farm, schema defaults for
+  backend-missing fields, opening option reset, persons reset on farm change, transfer scope block, AN-119, mock
+  helper reuse, shared debounced preview hook). Verify: 167 tests, i18n 1406 keys, build; e2e 28. Repo afacb6b.
+  Next: 17g. Pages: [[Finance]], [[Field]], [[Module Status]], [[API Needs]], [[index]].

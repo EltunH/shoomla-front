@@ -75,6 +75,17 @@ purchases, stocktake shortages and the [[Field Work]] wages already write financ
   payments in the kassa, cashbook and balances; checks 403 → 422 → 423 → 409. A payment also refreshes the registry
   party lists. Employee (monthly salary) payments come with 17m.
 
+- **17f done (repo afacb6b)**: header primary «Kassa əməliyyatı» opens `CashOperationDrawer` F4 (700px, P:5993-6044):
+  «Bağlararası köçürmə» (farm picked above: direction «Pul gətir / Pul göndər» + «Digər bağ»; «Bütün bağlar»: «Haradan»
+  / «Haraya»; «Borc münasibəti yaradır» default on, Q51 a → `debt`), «Sahibkar çıxışı», «Mədaxil (digər)» / «Məxaric
+  (digər)» with the optional party text and the cash-out reason (≥ 3, shown live), «Açılış qalığı» while the kassa has
+  no `OPENING` (Q52 a, `hasOpening` AN-106). Persons: money out «Tapşırıq verən» + «Ödəyən» (payer from the kassa's
+  farm), money in «Qəbul edən», opening none. Balances from `/accounts/cash`, overdraft from `POST
+  /v1/cash-operations/preview`; «Pul gətir» sends the other farm as `farmId` and the active one as `counterFarmId`.
+  The cashbook × now also voids `KS-` rows (Q53 a) through `VoidMovementDialog` (operation leaves the journal; transfer
+  needs both farms in scope; spent cash names the receiving kassa). [[Field]] got `labelNote`. Lint fix: the ESLint
+  default project limit was raised for the eight e2e specs (75248a9 went in without a verify run).
+
 ## Scope
 
 Göndərmələr and Saxlama lotları are **in scope**: owner 2026-10-11, «Saxlama lotları və tara uçotu
@@ -135,6 +146,6 @@ the prototype for UI, the backend for data and rules; a real conflict goes to [[
 
 ## Next
 
-17f: kassa drawer F4 (P:5993-6044, spec 3.4): four operations (mədaxil, məxaric, köçürmə, sahibkar çıxışı) and
-«Açılış qalığı» (Q52 default), persons per operation, transfer between farms in scope, overdraft from a preview
-(AN-96), KS void from the cashbook (Q53 default); header primary «Kassa əməliyyatı» goes live. Then 17g Məsrəf read.
+17g: Məsrəf read V2 (P:1706-1832, spec 2.2): total card (AN-94), salary banner, «Veriləcəklər» strip and modal,
+filters, category groups with auto rows (purchases `MA-`, field-work «Əmək» `Sİ-`, fuel `YN-`), row actions, record
+detail F6 (AN-95), void F7 for events / purchases / payments. Then 17h Məsrəf drawer.

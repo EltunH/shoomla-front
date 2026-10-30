@@ -237,6 +237,7 @@ Source: repo `docs/API_NEEDS.md` rows AN-71..AN-77.
 | AN-116 | Person options for finance forms with the cash permission flag (R-53) per direction (extends AN-91) | D-30 |
 | AN-117 | «Bütün bağlar» finance aggregates: kassa total, cross-farm balances with farm label, totals; netting rule №46 | D-27, C2 |
 | AN-118 | Payments: cashbook `paymentId`, `/payments/wages` body and answer, preview `open` / `targetsRemaining` / `overpay` / `overdraft` / `minDate`, no collect endpoint for an overpaid crew | 3.5, 3.6 (17e) |
+| AN-119 | Cash operations: cashbook `cashOperationId`, `counterparty` text, `/cash-operations/preview`, spent-cash void `details.farmId`, payer of the kassa's farm | 3.4, Q51-Q53 (17f) |
 
 Source: repo `docs/API_NEEDS.md` rows AN-78..AN-92, `docs/design/MATERIALS_SPEC.md` 9.
 
