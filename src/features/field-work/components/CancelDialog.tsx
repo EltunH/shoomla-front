@@ -2,7 +2,7 @@ import { formatQuantity } from '@/shared/lib/format';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { XCircle } from 'lucide-react';
 import type { TFunction } from 'i18next';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { useFieldError } from '@/shared/i18n';
@@ -36,7 +36,10 @@ function fuelDocs(entry: WorkEntry, details: unknown, t: TFunction): string[] {
   return Array.isArray(docNos) ? docNos.filter((item) => typeof item === 'string') : [];
 }
 
-/** F3 «Səhər planını ləğv et?» (P:6058-6077): pending lines only, reason ≥ 3, the line stays as «ləğv». */
+/**
+ * F3 «Səhər planını ləğv et?» (P:6058-6077): pending lines only, reason ≥ 3, the line stays as «ləğv». The prototype's
+ * green «materials go back to stock» box (P:6065) does not apply: the backend spends materials at completion only.
+ */
 export function CancelDialog({ farmId, entry, lookups, onClose }: CancelDialogProps) {
   const { t } = useTranslation();
   const fieldError = useFieldError();
@@ -45,6 +48,10 @@ export function CancelDialog({ farmId, entry, lookups, onClose }: CancelDialogPr
     resolver: zodResolver(cancelFormSchema),
     defaultValues: { reason: '' },
   });
+  // Grey until a reason of 3+ (`fwcOk`, P:14633).
+  const isComplete = cancelFormSchema.safeParse({
+    reason: useWatch({ control: form.control, name: 'reason' }),
+  }).success;
 
   const submit = form.handleSubmit(({ reason }) => {
     cancel.mutate(
@@ -88,10 +95,9 @@ export function CancelDialog({ farmId, entry, lookups, onClose }: CancelDialogPr
     <Modal
       open
       onOpenChange={(open) => !open && onClose()}
-      width="narrow"
+      width="narrowWide"
       variant="confirm"
       title={t('fieldWork.cancel.title')}
-      description={meta}
       icon={
         <span className="flex size-[38px] shrink-0 items-center justify-center rounded-[10px] bg-danger-soft">
           <XCircle aria-hidden className="size-[18px] text-danger" />
@@ -107,7 +113,7 @@ export function CancelDialog({ farmId, entry, lookups, onClose }: CancelDialogPr
             form="work-cancel"
             variant="danger"
             size="lg"
-            disabled={cancel.isPending}
+            disabled={!isComplete || cancel.isPending}
             aria-busy={cancel.isPending}
           >
             {t('fieldWork.cancel.submit')}
@@ -121,8 +127,11 @@ export function CancelDialog({ farmId, entry, lookups, onClose }: CancelDialogPr
         noValidate
         className="flex flex-col gap-2"
       >
+        {/* Under the header line like the prototype (P:6063): 8px under it, 12px above the label. */}
+        <p className="-mt-1 mb-1 text-compact text-muted">{meta}</p>
         <Field
           label={t('fieldWork.cancel.reason')}
+          size="compact"
           required
           error={fieldError(form.formState.errors.reason)}
         >
@@ -131,10 +140,15 @@ export function CancelDialog({ farmId, entry, lookups, onClose }: CancelDialogPr
               {...control}
               {...form.register('reason')}
               placeholder={t('fieldWork.cancel.reasonPlaceholder')}
+              // Prototype input: 13.5px, 10px 12px padding, 9px radius (P:6069).
+              className="min-h-0 rounded-control px-3 py-[10px] pointer-coarse:min-h-11"
             />
           )}
         </Field>
-        <p className="text-[11.5px] leading-normal text-subtle">{t('fieldWork.cancel.note')}</p>
+        {/* 16px above the button strip (P:6070; the confirm body leaves 20px). */}
+        <p className="-mb-1 text-[11.5px] leading-normal text-subtle">
+          {t('fieldWork.cancel.note')}
+        </p>
       </form>
     </Modal>
   );

@@ -245,12 +245,13 @@ test('a pending plan is cancelled with a reason and stays in the journal', async
     }),
   );
   const dialog = await screen.findByRole('dialog', { name: t('fieldWork.cancel.title') });
-  await user.click(within(dialog).getByRole('button', { name: t('fieldWork.cancel.submit') }));
-  expect(await within(dialog).findByText(t('validation.reasonTooShort'))).toBeInTheDocument();
-  await user.type(
-    within(dialog).getByLabelText(t('fieldWork.cancel.reason'), { exact: false }),
-    'Yağış yağdı',
-  );
+  const submit = within(dialog).getByRole('button', { name: t('fieldWork.cancel.submit') });
+  const reason = within(dialog).getByLabelText(t('fieldWork.cancel.reason'), { exact: false });
+  // Grey until a reason of 3+, like the prototype (P:14633).
+  expect(submit).toBeDisabled();
+  await user.type(reason, 'Ya');
+  expect(submit).toBeDisabled();
+  await user.type(reason, 'ğış yağdı');
   await user.click(within(dialog).getByRole('button', { name: t('fieldWork.cancel.submit') }));
 
   await waitFor(() =>

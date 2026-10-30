@@ -242,3 +242,13 @@ gap; at 390 the row total now shrinks like the prototype's (`width:120px` withou
 | Card side padding 24px at 390 (prototype 22px)                     | shared Modal padding on phones, all modals                                             |
 | Name text runs under the row buttons on a phone                    | the prototype does the same (name `min-width:0`, buttons `flex:none`), kept for parity |
 | A 409 shows a red callout «Bu arada anbar qalığı dəyişib…»         | the prototype never re-checks the stock (PMt:45 deviation note); text (inferred)       |
+
+## Field work cancel modal (re-check 2026-10-30)
+
+The prototype card (P:6058-6077) has five or more children, so from 960px it is 880px wide like the stocktake card;
+the meta line «Sİ-№ · iş · kvartal · briqada» sits 8px under the header line at 12.5px, not as an 11px header
+description; the reason label is 12px, the input 38px (13.5px, padding 10px 12px); «Ləğv et» stays grey until the
+reason has 3+ characters (`fwcOk`, P:14633). All four fixed (Modal `narrowWide`). The prototype seed has no pending
+line, so the app was measured against the markup values (header 26 + 49, meta +8, label +27, input +21, buttons
++27 after the note). Not built: the green «Səhər götürülən materialların hamısı anbara geri qaytarılacaq.» box
+(P:6065) - the backend spends materials at completion only, so a pending line has none.
