@@ -353,3 +353,8 @@ Back to [[index]].
 - Owner: the toast must equal the prototype for every kind. `sonner` could not draw it, so `toast` / `Toaster` are own
   code to P:7453-7462; `sonner` uninstalled, ADR 0001 notes it. Three kinds, no info in the prototype. Closing a toast
   no longer risks the open form (`keepOpenOnToast`). Owner kept the blended-maya removal (Q50). Pages: [[Toast]], [[index]].
+
+## [2026-10-30] build | Finance 17k - Gəlir drawer
+- F1 for sales and other income with preview, PHI gate, due date rules, beh receipt; lots hidden, tara «tezliklə».
+- Review high: 10 findings, 10 fixed (the worst: an unreadable beh passed as no beh and booked the whole debt). Verify 212 passed, i18n 1781 keys, build; e2e 36 passed.
+- Repo 74e3b3b on `feat/finance-17i`. Next: 17l. Pages: [[Finance]], [[Module Status]], [[API Needs]], [[index]].

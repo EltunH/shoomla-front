@@ -93,6 +93,16 @@ purchases, stocktake shortages and the [[Field Work]] wages already write financ
   amber + required reason sent as `lateReason`. Header «Yeni məsrəf» live. `ComingSoon` is `relative` (its sr-only
   hint widened finance pages to 432px on phones). Parity with screenshots 1280 / 390 equal. Review high: 10 findings,
   9 fixed. Verify 179 tests, i18n 1575; e2e finance 4. Next: 17i Sərmayə.
+- **17k done (repo 74e3b3b)**: `IncomeDrawer` F1 (P:5664-5832), header «Yeni gəlir» live. «Məhsul satışı»: sort from the
+  plantings (with harvest / left in the option) or «Digər məhsul…» (free name, out of the cost price, amber note), kq,
+  ₼/kq, amount and stock line from `POST /v1/finance/sales/preview` (AN-122), PHI gate with reason ≥ 5 over the sold
+  weight, Yerli / İxrac + destination (≥ 2, R-44). «Xidmət / Digər gəlir» (AN-97): `/finance/other-income`, category
+  list `kind=OTHER_INCOME`. Ödənildi / Nisyə / Köhnə qeyd; nisyə: due date (before the sale blocks, past wants a reason
+  ≥ 5, QS-057), beh (own `ÖD-` naming the sale, AN-99; a refused beh leaves no sale; an unreadable beh blocks the
+  save). «Qəbul edən» on cash or beh. Customer required like the prototype. Hidden: lots (17r). Tara toggle «tezliklə»
+  (AN-90). A 422 on a preview-only field (`phiReason`, `dueLateReason`, `advance`) asks the preview again. Registry
+  `usePartyPickerQuery(farmId, type)` replaces the three picker hooks; `useQuickParty` takes a type. Parity 1280: same
+  boxes, after fixing the İxrac segment (42px, gap 6) and the 44px reminder input. Review high: 10 findings, 10 fixed (the worst: an unreadable beh passed as no beh and booked the whole debt). Verify 212 passed, i18n 1781 keys, build; e2e 36 passed.
 - **17j done (repo 81e2435)**: tab «Gəlir» = `IncomeView` (P:1400-1519). `IncomeCards`: «Satış xülasəsi» from `GET
   /v1/finance/income-summary` (₼ totals, tons, «Orta qiymət», no blended maya ₼/kq on screen: Q50, Q12 a, so the
   prototype's «Canlı maya X ₼/kq» note lost its figure), amber `denominator` warning, Ziyan year line → tab Ziyan
@@ -175,7 +185,7 @@ write except the lock; Baxış view; Aqronom and Operator do not see the module.
 | 17h | Məsrəf drawer F2: whole farm or kvartal lines, payment states, persons, machine, overdraft top-up, late-season reason (done) |
 | 17i | Sərmayə tab and drawer, «İlkin sərmayə» (done) |
 | 17j | Gəlir read: summary strip (Q50), Yerli / İxrac cards, product balance, other income, sales list (done) |
-| 17k | Gəlir drawer: sale, İxrac, past due with reason, beh, other income |
+| 17k | Gəlir drawer: sale, İxrac, past due with reason, beh, other income (done) |
 | 17l | Maya tab (plantings maya reads and season modals) |
 | 17m | Monthly salary modal |
 | 17n | Period lock modal + one shared 423 R-52 mapper |
@@ -195,6 +205,4 @@ the prototype for UI, the backend for data and rules; a real conflict goes to [[
 
 ## Next
 
-17k: Gəlir drawer F1 (spec 3.1, P:5664-5832): sale `POST /v1/finance/sales`, stock line, Yerli / İxrac + destination,
-due + late reason, receivedBy, PHI reason (AN-98), other income (AN-97), beh (AN-99); lot and tara parts hidden. Then
-17l Maya, 17m salary, 17n period lock.
+17l: Maya tab (spec 2.4, P:1521-1704): plantings maya reads and season modals. Then 17m salary, 17n period lock.

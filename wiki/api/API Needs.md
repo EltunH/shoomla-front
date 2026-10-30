@@ -240,6 +240,7 @@ Source: repo `docs/API_NEEDS.md` rows AN-71..AN-77.
 | AN-119 | Cash operations: cashbook `cashOperationId`, `counterparty` text, `/cash-operations/preview`, spent-cash void `details.farmId`, payer of the kassa's farm | 3.4, Q51-Q53 (17f) |
 | AN-120 | Sərmayə: `objectGroup` on events, `GET /v1/finance/capex-summary`, `PUT /v1/finance/initial-capital`, list `scopeTotal`, row `kind` and description; all (inferred), mocked | |
 | AN-121 | Gəlir read: `kind=INCOME` list with `group`, `channel`, `payment`, `status`, `sort` + `order`; sale row fields, `covered`; detail `kind`; `seasonId` not sent yet; all (inferred), mocked | |
+| AN-122 | Gəlir drawer: `/finance/sales/preview`, sale extras (`isExport`, `dest`, `dueLateReason`, `phiReason`, `advance`, `shipReminderDays`), `/finance/other-income`, categories `kind=OTHER_INCOME`; all (inferred), mocked | |
 
 17g mocks against existing rows: AN-93 Məsrəf list (`group`, `q`, `state`, comma `categoryId`, `state` / `remaining` /
 `partyOwed` / `source` / `sourceId`, `groupTotal`, `matchedTotal`), AN-94 year total, AN-95 record detail for every

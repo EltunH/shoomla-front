@@ -280,7 +280,8 @@ Why: purchases, stocktake shortages and wages already write finance events; 16h 
   sərmayə» (AN-113, Sahib, clear confirmed), capitalised labour moved from Məsrəf to Sərmayə.
 - 17j (done 2026-10-30, 81e2435): Gəlir read - summary (Q50, no blended maya), Yerli / İxrac, other income, product balance,
   sales list with backend filters and sort; sales share F6 / F7 (F-S3 amber, spent cash block).
-- Next: 17k Gəlir drawer, 17l Maya, 17m salary, 17n period lock; iteration 2 (mocked) 17o kassa
+- 17k (done 2026-10-30, 74e3b3b): Gəlir drawer F1 - sale and other income, preview AN-122, PHI gate, due date, beh, İxrac.
+- Next: 17l Maya, 17m salary, 17n period lock; iteration 2 (mocked) 17o kassa
   count + inter-farm, 17p Ziyan, 17q Göndərmələr, 17r Saxlama lotları, 17s export / date edit / forecast (spec 8).
 
 ## Phase W - Frontend wiki as the single entry point (owner 2026-10-28)

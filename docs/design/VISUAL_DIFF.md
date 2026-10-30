@@ -417,3 +417,15 @@ app's page scrollbar (the prototype's demo page is shorter). 390px: no page over
 | «Ödəniş» and «Status» filters list every value                                                | the prototype builds them from the rows; the backend pages |
 | «Daha N göstər» past 100 sales                                                                | the backend pages; the prototype lists every row           |
 | Rows with a sold product under its number only; no `LT-` lot number                           | lots come with 17r                                         |
+
+## Finance 17k (Gəlir drawer)
+
+Compared at 1280px with an empty form: every control sits on the same box after the İxrac segment and reminder input
+fixes. Filled states (PHI box, due date, beh, destination) were not compared with the prototype. 390px not measured.
+
+| Difference                                            | Why                                                |
+| ----------------------------------------------------- | -------------------------------------------------- |
+| No «Öz yığımı / Lotdan» block and no lot lines        | lots come with 17r (AN-111)                        |
+| Tara toggle disabled, «tezliklə»                      | tara is not built (AN-90, Q17)                     |
+| «+ Yeni gəlir kateqoriyası…» disabled option          | the category form belongs to the registry          |
+| Text inputs with a decimal keyboard for kq, ₼ and beh | a number input drops «1,2» (the app decimal comma) |
