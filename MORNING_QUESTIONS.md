@@ -526,3 +526,14 @@ Ids are stable; code comments cite Q1 and Q3.
 - Default proposed: **× on KS rows in «Kassa hərəkətləri», same as ÖD rows (P:9218), into the void modal** - the backend voids KS (FN-5) and the modal already handles the two-farm rule (P:16087); otherwise a wrong transfer needs a reverse one
 - Alternative: no KS void in the UI; correct by a reverse operation (S9:79).
 - Source: `docs/design/FINANCE_SPEC.md` 11.
+
+### Q54 - Finance: «Canlı maya X ₼/kq» in the Gəlir note - OPEN, correction of 17j
+
+- 17j removed the figure citing Q12 a and Q50 as a ban on blended maya. That was overstated: product wiki
+  `Decisions.md:26` (2026-10-19, owner) changed the 08.07 «no blended maya» decision: the farm × fruit weighted average
+  is the main figure, varieties are the detail, ±20% amber. It is newer than Q12 a (backend vault, 2026-09-26) and the
+  backend vault lags the prototype. The prototype, which keeps the note, and `wiki/modules/Income.md:34` agree.
+- The owner kept the removal on 2026-10-30 after being told it was a firm ban, so that answer rests on wrong input.
+- Open: the note's figure mixes all fruits of the farm; the 19.10 decision names only the per-fruit average.
+- Recommended: restore the note as in the prototype. Alternative: keep it removed.
+- Source: `sources/wiki/Decisions.md:26`, `sources/wiki/Backlog.md:85`, P:12101, P:12535.

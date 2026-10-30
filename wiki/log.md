@@ -358,3 +358,8 @@ Back to [[index]].
 - F1 for sales and other income with preview, PHI gate, due date rules, beh receipt; lots hidden, tara «tezliklə».
 - Review high: 10 findings, 10 fixed (the worst: an unreadable beh passed as no beh and booked the whole debt). Verify 212 passed, i18n 1781 keys, build; e2e 36 passed.
 - Repo 74e3b3b on `feat/finance-17i`. Next: 17l. Pages: [[Finance]], [[Module Status]], [[API Needs]], [[index]].
+
+## [2026-10-30] query | Blended maya decision re-read
+- 17l reading found owner decision 2026-10-19 (`Decisions.md:26`): the 08.07 «no blend» rule changed, farm × fruit average
+  is the main figure. The 17j removal of the Gəlir figure was justified too strongly; Q54 opened. Pages: [[Finance]],
+  [[Open Questions]], [[index]].

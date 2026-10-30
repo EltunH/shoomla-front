@@ -205,4 +205,7 @@ the prototype for UI, the backend for data and rules; a real conflict goes to [[
 
 ## Next
 
-17l: Maya tab (spec 2.4, P:1521-1704): plantings maya reads and season modals. Then 17m salary, 17n period lock.
+17l: Maya tab (spec 2.4, P:1521-1704), in three commits: 17l-1 seasons, fruit table, kvartal table; 17l-2 Xərc-izahat;
+17l-3 attention list and forecast. The fruit table shows the farm × fruit average as the main figure (owner 2026-10-19,
+product `Decisions.md:26`, ±20% amber): this supersedes spec 2.4 «never a blend» (S8:80). Open: Q54, the Gəlir note. Then
+17m salary, 17n period lock.

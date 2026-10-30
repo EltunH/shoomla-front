@@ -212,3 +212,9 @@ Back to [[index]].
 
 Sources: `C:\Users\user\Desktop\Shoomla Front\MORNING_QUESTIONS.md` Q1-Q24; previous version of this page;
 `progress.md` (review notes for AN-48).
+
+### Q54 - Finance: «Canlı maya X ₼/kq» in the Gəlir note
+
+Open, owner answer needed. 17j removed the figure citing a ban; product `Decisions.md:26` (2026-10-19) had already
+changed that decision for the farm × fruit average, so the reason given to the owner was overstated. Recommended:
+restore the prototype note. Source: repo `MORNING_QUESTIONS.md` Q54.
