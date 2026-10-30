@@ -258,3 +258,9 @@ Back to [[index]].
 - Field-work cancel modal brought to the prototype card: 880px from 960px ([[Modal]] `narrowWide`), meta under the
   header line, 12px label / 38px input, «Ləğv et» grey until a reason of 3+. Repo e90ec18. Verify: 145 tests, build.
 - 17a spec `docs/design/FINANCE_SPEC.md` in progress (subagent).
+
+## [2026-10-30] build | Finance 17a - spec
+- `docs/design/FINANCE_SPEC.md` (776 lines, subagent, same structure as MATERIALS_SPEC); scope citation and 5 random
+  prototype citations checked. Göndərmələr / Saxlama lotları in scope (owner 11.10). AN-93..AN-117 added to the repo
+  `docs/API_NEEDS.md`; Q50-Q53 to `MORNING_QUESTIONS.md` with defaults applied. 14 source contradictions listed in
+  [[Finance]]. Next: 17b. Pages: [[Finance]], [[Module Status]], [[API Needs]], [[Open Questions]], [[index]].

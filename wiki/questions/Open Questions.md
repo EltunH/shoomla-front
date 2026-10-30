@@ -1,6 +1,6 @@
 ---
 type: questions
-updated: 2026-10-28
+updated: 2026-10-30
 tags: [questions]
 ---
 # Open Questions
@@ -140,6 +140,22 @@ Back to [[index]].
 ### Q49 - Materials: Tara (N1) timing?
 - Owner answer 2026-10-29: as proposed - **iteration 3 against mocks, segment «Tara» shown «tezliklə» until then**
 - Source: repo `MORNING_QUESTIONS.md` Q49, `docs/design/MATERIALS_SPEC.md` 11.
+
+### Q50 - Finance: Gəlir «Satış xülasəsi» totals strip
+- Default applied (continuous mode 2026-10-30): **keep the strip with server totals in ₼ (sales, maya of what was sold, margin) and no average maya**
+- Source: repo `MORNING_QUESTIONS.md` Q50, `docs/design/FINANCE_SPEC.md` 11.
+
+### Q51 - Finance: Transfer «Borc münasibəti» toggle
+- Default applied (continuous mode 2026-10-30): **keep the toggle, default on**
+- Source: repo `MORNING_QUESTIONS.md` Q51, `docs/design/FINANCE_SPEC.md` 11.
+
+### Q52 - Finance: Kassa opening balance in the Kassa drawer
+- Default applied (continuous mode 2026-10-30): **offer «Açılış qalığı» as a fifth operation until the farm has one**
+- Source: repo `MORNING_QUESTIONS.md` Q52, `docs/design/FINANCE_SPEC.md` 11.
+
+### Q53 - Finance: Void of a kassa operation
+- Default applied (continuous mode 2026-10-30): **× on KS rows in «Kassa hərəkətləri», same as ÖD rows (P:9218), into the void modal**
+- Source: repo `MORNING_QUESTIONS.md` Q53, `docs/design/FINANCE_SPEC.md` 11.
 
 ## Answered
 

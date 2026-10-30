@@ -1,6 +1,6 @@
 ---
 type: api
-updated: 2026-10-29
+updated: 2026-10-30
 tags: [api, backend, api-needs]
 ---
 # API Needs
@@ -211,6 +211,31 @@ Source: repo `docs/API_NEEDS.md` rows AN-71..AN-77.
 | AN-89 | Stock CSV export `GET /v1/exports?type=anbar` (money columns dropped for roles without finance read, R-63) | D-29 |
 | AN-90 | Tara (N1, R-54): types per farm, `TA-` receipts (8 kinds), balances per place × type, FIFO ageing, `cfgTaraDays`, transfer, count | C15, D-28 |
 | AN-91 | Person options for purchase / transfer forms: active employees of the farm with a cash-out permission flag (R-53) for the payer | D-21 |
+| AN-93 | Finance event list: `q` (docNo, party, description, amount), `partyId`, target filters; row joins `categoryName`, `partyName`, `sourceModule`, `sourceDocNo`; derived `paymentState` (PAID · OWED · PARTIAL · SETTLED · RETRO) + `remaining`; void-guard flags (`namedPaymentAlive`, `fifoCovered` amount, `cashSpent`) | 2.1, 2.2, C4, C16 |
+| AN-94 | Summaries: Məsrəf total per calendar year + per-category totals + year list; Sərmayə total and sub; «Sərmayə itkisi» line (S8:77) | C9, 2.2, 2.5 |
+| AN-95 | `GET /v1/finance/events/{id}` field names: paid / remaining, targeted payments, person names, labour breakdown («TƏRƏFİN AÇILIŞI»), source chip, machine name | 3.10 |
+| AN-96 | Write previews `POST …/preview` for events, sales, cash ops, payments, salaries: amount, line Σ / rest, farm cash balance(s), `overdraft` (incl. the low point after a past date, `HARD_CAP_RETRO` ⏳ S8:111), late-season gate, overpay → avans amount, open-item remaining | C12-C15 |
+| AN-97 | «Xidmət / Digər gəlir»: INCOME without product (category INCOME, amount, party, PAID / OWED / RETRO), list + sum, out of sales and maya | D-11, 2.1 |
+| AN-98 | Sale extras: `isExport` + `dest{country, market?}` (R-44) instead of / beside `channelId`; past-but-≥-sale due date with `dueLateReason` ≥ 5 (QS-057); PHI-violating harvest reason on sale | D-8, D-9, 3.1 |
+| AN-99 | Beh on a nisyə sale (R-37): `advance{amount, receivedById}` → auto targeted ÖD in; 422 when ≥ amount | D-12 |
+| AN-100 | Gəlir reads: `income-summary` field names and farm totals (sales, qty, avg price, maya of sold, margin per Q50), Yerli / İxrac cards, «Ziyan — bu il» line; `product-balance` field names incl. lot share | C10, C11 |
+| AN-101 | Kassa count R-60: `POST /v1/cash-counts {farmId, countedAmount, reason}` (+ preview diff), `lastCount{date, diff}` on `/accounts/cash`, count rows in the cashbook, void | D-7, C17 |
+| AN-102 | Inter-farm: transfer `debt` flag (Q51), `GET /v1/inter-farm?farmId` NET pairs (kassa + TR-) with last movement and gross, «Qaytar» prefill amount | D-4, C8 |
+| AN-103 | «Bu gün» lists: payables due today / overdue incl. wage debts with due derived from the category pay schedule (R-38), nisyə due today / overdue, pending salary groups | C7 |
+| AN-104 | Balance sections: one payables list (supplier + wage + employee) with type label, type filter, sort amount / date, due range, last movement, section totals for the five cards; payable aging (№49) | C5, C6, 2.3 |
+| AN-105 | Cashbook: `kind` filter (sale · cost · purchase · transfer · cash in / out · owner withdrawal · payment in / out), voided ÖD rows with reason and payment id, sum for payment kinds, `what` enum published | C3, D-3 |
+| AN-106 | `hasOpening` per farm on `/accounts/cash` (hide «Açılış qalığı» once used, Q52) | D-6 |
+| AN-107 | Period lock: delegates (`lock_managers`, R-54: forward only), pre-save `openItems` dry run, lock-change notice for the Sahib, reason ≥ 5 server side | D-17, D-18, C22 |
+| AN-108 | Money record date edit (`PATCH …/business-date`): old and new date under R-52, not after the earliest targeted payment, audit | D-19 |
+| AN-109 | Salary extras: salary start month per farm, early-month reason, pending groups for «Bu gün» | 3.9, C7 |
+| AN-110 | Ziyan journal: rows (manual + auto: tree loss, stocktake shortage, disposal, lot remainder), categories, value set later, delete with audit copy, stat cards | D-23, C21 |
+| AN-111 | Storage lots N8 (R-40..R-45): `LT-` CRUD, lines, purchase lots with payment, lot card figures, close / reopen (Sahib), expense `lotLinks`, sale `lotTake` | D-23, C20 |
+| AN-112 | Shipments: per sale card (production maya + linked costs + tara), `gsLinks` on expenses, open / finalised status (Sahib, frozen figures), reminder days, stats | D-23, D-24, C19 |
+| AN-113 | Sərmayə: «İlkin sərmayə» per farm (Sahib, audit), org sum for «Bütün bağlar» | 2.5 |
+| AN-114 | Maya extras: forecast per parcel (ton, price) and its figures, attention list, explain `q` / tip filters, product filter | D-28, C18 |
+| AN-115 | Finance exports `fin · ziyan · maya · mayaiz` (R-63 role rules) | D-29 |
+| AN-116 | Person options for finance forms with the cash permission flag (R-53) per direction (extends AN-91) | D-30 |
+| AN-117 | «Bütün bağlar» finance aggregates: kassa total, cross-farm balances with farm label, totals; netting rule №46 | D-27, C2 |
 
 Source: repo `docs/API_NEEDS.md` rows AN-78..AN-92, `docs/design/MATERIALS_SPEC.md` 9.
 
