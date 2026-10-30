@@ -93,6 +93,13 @@ purchases, stocktake shortages and the [[Field Work]] wages already write financ
   amber + required reason sent as `lateReason`. Header «Yeni məsrəf» live. `ComingSoon` is `relative` (its sr-only
   hint widened finance pages to 432px on phones). Parity with screenshots 1280 / 390 equal. Review high: 10 findings,
   9 fixed. Verify 179 tests, i18n 1575; e2e finance 4. Next: 17i Sərmayə.
+- **17l-1 done (repo 0c60ac4)**: tab «Maya» = `CostPriceView` (P:1521-1704) on `GET /v1/finance/maya/overview` (AN-123):
+  season line, «Sezonları idarə et» (hidden for roles without Əkmələr), farm × fruit table with the average as the main
+  figure (owner 2026-10-19), varieties on a click with the ±20% amber chip, kvartal table (product select, sortable
+  heads, 20 rows + «Daha», variety split with direct and shared cost, «yığım yoxdur» / «sortsuz yığım»), unallocated
+  note. The Gəlir note reads the same model. «Proqnoz» is «tezliklə» until 17l-3; variety rows open nothing until 17l-2.
+  No archive-season view yet. Prototype data was empty, so rows were checked against its markup, not measured. Review
+  high: 10 findings, 10 fixed (the worst: a kvartal without harvest pushed its cost into the fruit average). Verify 215 tests, i18n 1823 keys, build; e2e 36 passed.
 - **17k done (repo 74e3b3b)**: `IncomeDrawer` F1 (P:5664-5832), header «Yeni gəlir» live. «Məhsul satışı»: sort from the
   plantings (with harvest / left in the option) or «Digər məhsul…» (free name, out of the cost price, amber note), kq,
   ₼/kq, amount and stock line from `POST /v1/finance/sales/preview` (AN-122), PHI gate with reason ≥ 5 over the sold
@@ -205,7 +212,6 @@ the prototype for UI, the backend for data and rules; a real conflict goes to [[
 
 ## Next
 
-17l: Maya tab (spec 2.4, P:1521-1704), in three commits: 17l-1 seasons, fruit table, kvartal table; 17l-2 Xərc-izahat;
-17l-3 attention list and forecast. The fruit table shows the farm × fruit average as the main figure (owner 2026-10-19,
-product `Decisions.md:26`, ±20% amber): this supersedes spec 2.4 «never a blend» (S8:80). Then
+17l-2: Xərc-izahat (P:1640-1702): kvartal, sort and type filters, search, «SEÇİM ÜZRƏ XƏRC · YIĞIM · ORTA MAYA», «PUL HARA
+GEDİB» bars, rows with parts, paging; variety rows of the tables open it. Then 17l-3 attention list and forecast, then
 17m salary, 17n period lock.

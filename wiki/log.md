@@ -367,3 +367,8 @@ Back to [[index]].
 ## [2026-10-30] decision | Q54: the prototype wins
 - Owner: «prototip necədirsə proqram elə olmalıdır». Gəlir note «Canlı maya X ₼/kq» restored, İxrac chip colours set to
   the prototype values (`export` tokens). Rule added to [[Working Rules]]. Pages: [[Finance]], [[Open Questions]].
+
+## [2026-10-30] build | Finance 17l-1 - Maya tables
+- Season line, fruit table with the ±20% chip, kvartal table. One maya model for the tab and the Gəlir note.
+- Review high: 10 findings, 10 fixed (the worst: a kvartal without harvest pushed its cost into the fruit average). Verify 215 tests, i18n 1823 keys, build; e2e 36 passed.
+- Repo 0c60ac4 on `feat/finance-17i`. Next: 17l-2. Pages: [[Finance]], [[Module Status]], [[API Needs]], [[index]].

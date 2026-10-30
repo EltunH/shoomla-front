@@ -241,6 +241,7 @@ Source: repo `docs/API_NEEDS.md` rows AN-71..AN-77.
 | AN-120 | Sərmayə: `objectGroup` on events, `GET /v1/finance/capex-summary`, `PUT /v1/finance/initial-capital`, list `scopeTotal`, row `kind` and description; all (inferred), mocked | |
 | AN-121 | Gəlir read: `kind=INCOME` list with `group`, `channel`, `payment`, `status`, `sort` + `order`; sale row fields, `covered`; detail `kind`; `seasonId` not sent yet; all (inferred), mocked | |
 | AN-122 | Gəlir drawer: `/finance/sales/preview`, sale extras (`isExport`, `dest`, `dueLateReason`, `phiReason`, `advance`, `shipReminderDays`), `/finance/other-income`, categories `kind=OTHER_INCOME`; all (inferred), mocked | |
+| AN-123 | Maya tab: `/finance/maya/overview` with the farm × fruit average, varieties, kvartal rows, unallocated; all (inferred), mocked | |
 
 17g mocks against existing rows: AN-93 Məsrəf list (`group`, `q`, `state`, comma `categoryId`, `state` / `remaining` /
 `partyOwed` / `source` / `sourceId`, `groupTotal`, `matchedTotal`), AN-94 year total, AN-95 record detail for every

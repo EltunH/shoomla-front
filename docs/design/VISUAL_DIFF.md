@@ -427,3 +427,15 @@ fixes. Filled states (PHI box, due date, beh, destination) were not compared wit
 | Tara toggle disabled, «tezliklə»                      | tara is not built (AN-90, Q17)                     |
 | «+ Yeni gəlir kateqoriyası…» disabled option          | the category form belongs to the registry          |
 | Text inputs with a decimal keyboard for kq, ₼ and beh | a number input drops «1,2» (the app decimal comma) |
+
+## Finance 17l-1 (Maya)
+
+The prototype shows its empty state on this data, so the tables follow its markup and styles; rows were not measured
+side by side. 390px not measured.
+
+| Difference                                    | Why                                                      |
+| --------------------------------------------- | -------------------------------------------------------- |
+| No archive-season chip or «Cari sezona qayıt» | the archive view is set from Əkmələr, not built here yet |
+| «Proqnoz» disabled, «tezliklə»                | forecast comes with 17l-3                                |
+| Attention block missing                       | comes with 17l-3                                         |
+| Variety rows open nothing                     | Xərc-izahat comes with 17l-2                             |

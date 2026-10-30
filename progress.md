@@ -330,7 +330,8 @@ recommendationNo, missing[], extra[]}` -> `CompleteAgronomyGate` after the dose 
      Verify 201 tests, i18n 1715 keys, build; e2e 34.
    - 17k done (74e3b3b, branch `feat/finance-17i`): Gəlir drawer. Review high: 10 findings, 10 fixed (the worst: an unreadable beh passed as no beh and booked the whole debt).
      Verify 212 passed, i18n 1781 keys, build; e2e 36 passed.
-   - NEXT: 17l Maya (spec 2.4).
+   - 17l-1 done (0c60ac4): Maya tables. Review high: 10 findings, 10 fixed (the worst: a kvartal without harvest pushed its cost into the fruit average). Verify 215 tests, i18n 1823 keys, build; e2e 36 passed.
+   - NEXT: 17l-2 Xərc-izahat (spec 2.4).
      - Earlier pointer: 15f PHI / harvest window / agronomy / late-season gates. The sticky actions column over the fact column at
        1280 is the prototype's own layout (table `min-width:1200px`, actions `sticky right:0`, P:1325-1385) - parity, no fix.
    - Earlier NEXT (now phase 15): field work iteration 2 (FIELD_WORK_SPEC 8.2) - attendance tab and material lines first, or the next module
