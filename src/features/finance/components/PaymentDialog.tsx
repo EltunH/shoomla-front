@@ -8,9 +8,10 @@ import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import { Button, Callout, Field, Input, Modal, SearchSelect, toast } from '@/shared/ui';
+import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { useCreatePaymentMutation } from '../api/useFinanceMutations';
 import { usePartyBalanceQuery, usePaymentPreviewQuery } from '../api/useFinanceQueries';
-import { FORM_INPUT, isFreshAnswer, useDebouncedBody } from '../hooks/useDebouncedBody';
+import { FORM_INPUT } from '../formInput';
 import { isMoney, paymentFormSchema } from '../schemas';
 import type {
   PaymentFormValues,

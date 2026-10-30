@@ -7,13 +7,13 @@ import { useCurrentUser } from '@/features/auth';
 import { MILLI, toScaled, useEmployeesQuery } from '@/features/field-work';
 import { todayIso } from '@/features/plantings';
 import { errorMessageKey, isApiError } from '@/shared/api';
+import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { useFieldError } from '@/shared/i18n';
 import { formatMoney } from '@/shared/lib/format';
 import { Button, Field, FormSearchSelect, Input, Modal, Select, toast } from '@/shared/ui';
 import { useTransferMutation } from '../api/useMaterialsMutations';
 import { useTransferPreviewQuery } from '../api/useMaterialsQueries';
 import { rawQuantity } from '../format';
-import { useDebouncedBody } from '../hooks/useDebouncedBody';
 import { isQuantity, transferFormSchema } from '../schemas';
 import type {
   StockRow,
@@ -79,8 +79,9 @@ export function TransferDialog({ farmId, material, onClose }: TransferDialogProp
   const personAdd = { fullLabel: t('materials.purchaseForm.addPerson') };
 
   const hasQuantity = isQuantity(values.quantity);
+  // No date yet: nothing to ask, the save just stays grey (`mtOk`, P:15275).
   const request = useDebouncedBody<TransferPreviewRequest | null>(
-    hasQuantity
+    hasQuantity && values.date
       ? {
           fromFarmId: farmId,
           materialId: material.materialId,
@@ -91,7 +92,7 @@ export function TransferDialog({ farmId, material, onClose }: TransferDialogProp
   );
   const preview = useTransferPreviewQuery(request.debounced);
   // Fresh = the answer to this quantity against the stock as now read (not while a 409 re-read refetches it).
-  const isFresh = request.isSettled && !preview.isPlaceholderData && !preview.isFetching;
+  const isFresh = isFreshAnswer(preview, request.isCurrent);
   const figures = hasQuantity && isFresh ? preview.data : undefined;
   const previewError = hasQuantity && isFresh && preview.isError ? preview.error : null;
   // «Miqdar 0-dan böyük …» (P:6432): a typed quantity that is not a positive number, or the backend's «over the stock».
@@ -135,17 +136,18 @@ export function TransferDialog({ farmId, material, onClose }: TransferDialogProp
             return;
           }
           const field = isApiError(error) && error.field ? FORM_FIELD[error.field] : undefined;
-          if (isApiError(error) && error.code === 'VALIDATION' && field) {
-            form.setError(field, {
-              message:
-                field === 'toFarmId' && error.rule === '3.10.5-fk'
-                  ? t('materials.transfer.errors.noMaterial')
-                  : error.rule === '3.0.9-3'
-                    ? t('materials.purchaseForm.errors.futureDate')
-                    : error.rule === '3.10.5-fk'
-                      ? t('materials.purchaseForm.errors.inactive')
-                      : t('validation.required'),
-            });
+          const rule = isApiError(error) && error.code === 'VALIDATION' ? error.rule : undefined;
+          // A refusal the form cannot name goes to the toast, not to a filled field as «required».
+          const message =
+            field === 'toFarmId' && rule === '3.10.5-fk'
+              ? t('materials.transfer.errors.noMaterial')
+              : rule === '3.0.9-3'
+                ? t('materials.purchaseForm.errors.futureDate')
+                : rule === '3.10.5-fk'
+                  ? t('materials.purchaseForm.errors.inactive')
+                  : undefined;
+          if (field && message) {
+            form.setError(field, { message });
             return;
           }
           toast.error(t(errorMessageKey(error)));

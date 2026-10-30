@@ -8,6 +8,7 @@ import { MILLI, QEPIK_PER_MANAT, toScaled, useEmployeesQuery } from '@/features/
 import { todayIso } from '@/features/plantings';
 import { PartyFormDialog, useCreatePartyMutation, useSuppliersQuery } from '@/features/registry';
 import { errorMessageKey, isApiError } from '@/shared/api';
+import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { useFieldError } from '@/shared/i18n';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import {
@@ -22,7 +23,6 @@ import {
 } from '@/shared/ui';
 import { useCreatePurchaseMutation } from '../api/useMaterialsMutations';
 import { useCatalogQuery, usePurchasePreviewQuery } from '../api/useMaterialsQueries';
-import { useDebouncedBody } from '../hooks/useDebouncedBody';
 import { isPrice, isQuantity, purchaseFormSchema } from '../schemas';
 import type { PurchaseFormValues, PurchasePreviewRequest, PurchaseRequest } from '../types';
 
@@ -47,10 +47,6 @@ const FORM_FIELD: Record<string, keyof PurchaseFormValues> = {
   businessDate: 'date',
 };
 
-/**
- * Purchase body from the form (PMt:40, R-26): «Köhnə qeyd» sends `retro` and no pay method or persons; credit sends the
- * supplier and no top-level payer (the payer of a beh goes inside `advance`, AN-83); cash and bank send both persons.
- */
 /** Text for a 422 on a form field: by business rule, else by field (no rule = an input-shape refusal). */
 function serverFieldMessage(
   t: TFunction,
@@ -74,6 +70,10 @@ function serverFieldMessage(
   return undefined;
 }
 
+/**
+ * Purchase body from the form (PMt:40, R-26): «Köhnə qeyd» sends `retro` and no pay method or persons; credit sends the
+ * supplier and no top-level payer (the payer of a beh goes inside `advance`, AN-83); cash and bank send both persons.
+ */
 function toRequest(farmId: string, values: PurchaseFormValues): PurchaseRequest {
   const { pay } = values;
   const request: PurchaseRequest = {
@@ -141,8 +141,7 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
   const suppliers = useSuppliersQuery(farmId);
   const createParty = useCreatePartyMutation(farmId);
   const [isAddingSupplier, setIsAddingSupplier] = useState(false);
-  // One idempotency key per drawer: a retried POST after a lost response does not buy twice (PMt:40).
-  const [clientUuid] = useState(() => crypto.randomUUID());
+  const [idempotencyKeys] = useState(() => new Map<string, string>());
   // The 409 text belongs to the form it answered: any change that reaches the preview hides it.
   const [formError, setFormError] = useState<{ text: string; previewJson: string } | null>(null);
   const today = todayIso();
@@ -180,10 +179,11 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
   const pickSupplier = (id: string) =>
     form.setValue('partyId', id, { shouldDirty: true, shouldValidate: form.formState.isSubmitted });
 
-  const request = useDebouncedBody(toPreview(farmId, values));
-  const previewJson = request.json;
+  const previewBody = toPreview(farmId, values);
+  const previewJson = JSON.stringify(previewBody);
+  const request = useDebouncedBody(previewBody);
   const preview = usePurchasePreviewQuery(request.debounced);
-  const isFresh = request.isSettled && !preview.isPlaceholderData;
+  const isFresh = isFreshAnswer(preview, request.isCurrent);
   const figures = isFresh ? preview.data : undefined;
   const overdraft = figures?.overdraft ?? null;
   // The backend's beh check (AN-83): a beh of the whole amount blocks the save like the prototype (P:13777); a beh
@@ -218,8 +218,14 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
   const submit = form.handleSubmit((formValues) => {
     setFormError(null);
     if (isDuePast) return;
+    // Idempotency key per request body: a lost response retried does not buy twice, and an edited form (another beh)
+    // is a new purchase, not a replay of the first.
+    const body = toRequest(farmId, formValues);
+    const json = JSON.stringify(body);
+    const clientUuid = idempotencyKeys.get(json) ?? crypto.randomUUID();
+    idempotencyKeys.set(json, clientUuid);
     create.mutate(
-      { ...toRequest(farmId, formValues), clientUuid },
+      { ...body, clientUuid },
       {
         onSuccess: (purchase) => {
           toast.success(
@@ -481,7 +487,9 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
                           farm: farmName,
                           balance: formatMoney(overdraft.balance),
                         })
-                      : fieldError(errors.advance)
+                      : values.advance.trim() !== '' && !isPrice(values.advance)
+                        ? t('materials.purchaseForm.errors.advanceInvalid')
+                        : fieldError(errors.advance)
               }
             >
               {(control) => (

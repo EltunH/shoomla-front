@@ -83,6 +83,7 @@ test('owner transfers 3 L Topaz to Şamaxı with the debt from the preview', asy
   await dialog.getByRole('button', { name: 'Transfer et' }).click();
   await expect(dialog).toBeHidden();
   await expect(page.getByText(/Transfer edildi — 146\s₼ borc yazıldı/)).toBeVisible();
-  const topazRow = page.getByRole('button', { name: 'Topaz 100 EC', exact: true }).locator('..');
-  await expect(topazRow).toContainText('4,50 L');
+  await expect(page.getByRole('button', { name: /^Topaz 100 EC/ }).first()).toHaveAccessibleName(
+    /4,50 L/,
+  );
 });

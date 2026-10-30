@@ -185,7 +185,7 @@ export const purchasePreviewSchema = z.object({
   cashBalance: z.number().int(),
   /**
    * R-01 for the cash this purchase takes out (the amount, or the beh on credit): `BALANCE` = over the balance now; `PAST_DATE` = over the lowest balance after the business
-   * date (QS-029), `balance` is then that low point. Null for credit, retro or a covered amount.
+   * date (QS-029), `balance` is then that low point. Null for retro, a credit without a beh, or a covered amount.
    */
   overdraft: z
     .object({

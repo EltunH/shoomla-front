@@ -259,6 +259,12 @@ recommendationNo, missing[], extra[]}` -> `CompleteAgronomyGate` after the dose 
      prototype's «Fiziki sayı daxil edin», no error; `narrowWide` token has one user, extract on the third).
      Parity measured at 1280 / 390 with the prototype's CDN scripts served from npm packages.
      Verify: 145 tests, i18n 1146, build; e2e 26 passed.
+   - 2026-10-30 (later, owner «ne tövsiyyə edirsən onu da elə»): PR #7 and #8 fast-forwarded to `main`; 16h and 16i
+     ported from the cloud branches onto Finance (main's 16g kept, the older 16g of that line dropped). Beh = real `ÖD-`
+     payment against the purchase. Review high: 10 findings, 10 fixed except inter-farm debt in balances (AN-102, 17o):
+     R-52 on transfer and purchase + beh, FORBIDDEN_SCOPE on transfer, `useDebouncedBody` + `isFreshAnswer` moved to
+     shared/hooks, finance `FORM_INPUT` to `finance/formInput.ts`, idempotency key per body, live beh input error.
+     Verify: 190 tests, i18n 1613, build; e2e 32 passed.
    - 2026-10-30: owner chose Finance next (16h / 16i wait) and continuous mode until «dayan». Field-work cancel modal
      brought to the prototype card (e90ec18). 17a Finance spec done (`docs/design/FINANCE_SPEC.md`, AN-93..117,
      Q50-Q53 defaults applied).

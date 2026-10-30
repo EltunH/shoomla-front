@@ -18,6 +18,7 @@ import {
   type BatchRow,
 } from '../materials';
 import { apiError, ok, page } from '../respond';
+import { isLocked, locked } from './finance';
 import { FARMS } from '../fixtures';
 import { guard, seesMoney, userFromRequest } from '../session';
 
@@ -121,6 +122,12 @@ const fieldError = (field: string, rule?: string) =>
 const isCashOut = (body: Partial<PurchaseBody>) =>
   !body.retro && (body.payMethod === 'CASH' || body.payMethod === 'BANK_TRANSFER');
 
+const outOfScope = (request: Request, farmIds: string[]) => {
+  const scope = userFromRequest(request)?.farmIds ?? [];
+  return scope.length > 0 && farmIds.some((id) => !scope.includes(id));
+};
+const scopeError = () => apiError(403, 'FORBIDDEN_SCOPE', 'Farm outside the user scope');
+
 /** Every line names a catalogue material of the farm (422 `3.10.5-fk`). */
 const foreignMaterial = (farmId: string, lines: { materialId: string }[]) =>
   lines.some((line) => materialOf(line.materialId)?.farmId !== farmId)
@@ -219,10 +226,7 @@ function stocktakeViolation(
   farmId: string,
   lines: { materialId: string; countedMilli: number }[],
 ) {
-  const scope = userFromRequest(request)?.farmIds ?? [];
-  if (scope.length > 0 && !scope.includes(farmId)) {
-    return apiError(403, 'FORBIDDEN_SCOPE', 'Farm outside the user scope');
-  }
+  if (outOfScope(request, [farmId])) return scopeError();
   for (const [index, line] of lines.entries()) {
     const path = `lines.${String(index)}`;
     if (materialOf(line.materialId)?.farmId !== farmId) {
@@ -483,6 +487,8 @@ export const materialsHandlers = [
     if (retry) return ok(retry, 201);
     const violation = purchaseViolation(data);
     if (violation) return violation;
+    // R-52 (S7:248): the purchase and its beh are money on that day.
+    if (isLocked(data.farmId, data.businessDate)) return locked();
     const amount =
       data.unitPrice === undefined ? null : lineValue(data.quantityMilli, data.unitPrice);
     const balance = kassaOf(data.farmId);
@@ -601,6 +607,7 @@ export const materialsHandlers = [
     return ok({ id: `st-${String(db.stocktakeSequence)}`, farmId, businessDate: todayIso() }, 201);
   }),
 
+  // NOT IN BACKEND YET (AN-86): the preview has no ledger to go back in time with, so
   // it splits today's stock whatever `businessDate` says.
   http.post(`${v1}/stock-transfers/preview`, async ({ request }) => {
     const denied = guard(request, WRITERS);
@@ -608,6 +615,7 @@ export const materialsHandlers = [
     const body = transferPreviewBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
     const { fromFarmId, materialId, quantityMilli } = body.data;
+    if (outOfScope(request, [fromFarmId])) return scopeError();
     const foreign = foreignMaterial(fromFarmId, [body.data]);
     if (foreign) return foreign;
     return ok(transferSplit(materialId, quantityMilli, db.stockBatches));
@@ -623,6 +631,7 @@ export const materialsHandlers = [
     const { data } = body;
     const retry = db.transfers.find((item) => item.id === db.createdByClient.get(data.clientUuid));
     if (retry) return ok(retry, 201);
+    if (outOfScope(request, [data.fromFarmId])) return scopeError();
     const isEmployeeOf = (id: string, farmId: string) =>
       EMPLOYEES.some((item) => item.id === id && item.farmId === farmId && item.active);
     const material = materialOf(data.materialId);
@@ -644,6 +653,10 @@ export const materialsHandlers = [
     }
     if (!isEmployeeOf(data.handedOverById, data.fromFarmId)) {
       return fieldError('handedOverById', '3.10.5-fk');
+    }
+    // R-52 on both farms, like a kassa transfer (P:15282).
+    if ([data.fromFarmId, data.toFarmId].some((id) => isLocked(id, data.businessDate))) {
+      return locked();
     }
     const split = transferSplit(data.materialId, data.quantityMilli, db.stockBatches);
     if (split.insufficient) {

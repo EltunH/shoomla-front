@@ -240,7 +240,11 @@ ingest after each.
 - 16g (done 2026-10-29): stocktake modal F2 (`StocktakeDialog`, preview AN-85 mocked, `POST /v1/stocktakes` mock per
   M-n, 409 `STALE_UPDATE` keeps the modal with the re-read stock), row buttons «Sayım» and «Transfer» («tezliklə»),
   Modal width `narrowWide`; e2e stocktake shortage.
-- Next: 16h transfer (AN-86), then 16i beh. Iteration 2 = 16f-16i (spec 8.2) plus the V2 machinery mirror behind the Texnika / Aqreqat cards (no slot in the spec); iteration 3 = spec 8.3.
+- 16h (done 2026-10-30): transfer modal F4 (`TransferDialog`, preview + `POST /v1/stock-transfers` mocked, AN-86), row
+  button «Transfer» live, e2e transfer. Ported from the cloud branch `claude/materials-16h` onto Finance.
+- 16i (done 2026-10-30): beh on credit purchases (AN-83) and cash-permitted payers (AN-91). Ported from
+  `claude/materials-16i`; the beh is now a real `ÖD-` receipt in `db.payments` (kassa and supplier debt follow).
+- Iteration 2 done. Left: the V2 machinery mirror behind the Texnika / Aqreqat cards (no slot in the spec); iteration 3 = spec 8.3.
 
 ## Phase 17 - Finance module (Maliyyə)
 

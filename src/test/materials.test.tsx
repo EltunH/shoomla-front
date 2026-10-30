@@ -16,6 +16,7 @@ import { materialsApi } from '@/features/materials/api/materialsApi';
 import { purchaseFormSchema, purchaseSchema } from '@/features/materials/schemas';
 import { todayIso } from '@/features/plantings';
 import { db } from '@/mocks/db';
+import { FARM_SETTINGS } from '@/mocks/fixtures';
 import { ok, page } from '@/mocks/respond';
 import { apiPage, configureApiAuth } from '@/shared/api';
 import { env } from '@/shared/config/env';
@@ -1172,4 +1173,51 @@ test('beh: a real ÖD receipt leaves the kassa and lowers the supplier debt, the
   expect(JSON.stringify(balance)).toContain(purchase.docNo);
   // 480 ₼ on credit less the 100 ₼ beh: the rest stays payable, on top of the supplier's earlier debt.
   expect(Math.abs(balance.amount) - Math.abs(debtBefore.amount)).toBe(38_000);
+});
+
+test('R-52: a purchase with a beh and a transfer into a locked day answer 423, nothing moves', async () => {
+  apiAs('sahib@shoomla.az');
+  const lockDate = FARM_SETTINGS.f2?.lockDate ?? null;
+  const settings = FARM_SETTINGS.f2;
+  if (!settings) throw new Error('no f2 settings');
+  FARM_SETTINGS.f2 = { ...settings, lockDate: '2099-12-31' };
+  FARM_SETTINGS.f1 = { ...FARM_SETTINGS.f1!, lockDate: '2099-12-31' };
+  try {
+    const kassaBefore = (await materialsApi.previewPurchase({ farmId: 'f1' })).cashBalance;
+    await expect(
+      materialsApi.createPurchase({
+        farmId: 'f1',
+        materialId: 'mat-f1-topaz',
+        quantityMilli: 10_000,
+        unitPrice: 4_800,
+        kind: 'EXPENSE',
+        payMethod: 'CREDIT',
+        partyId: 'pty-s-02',
+        businessDate: todayIso(),
+        assignedById: 'emp-f1-1',
+        advance: { amount: 10_000, paidById: 'emp-f1-2' },
+        clientUuid: 'lock-1',
+      }),
+    ).rejects.toMatchObject({ status: 423, code: 'LOCKED', rule: 'R-52' });
+    await expect(
+      materialsApi.createTransfer({
+        fromFarmId: 'f1',
+        toFarmId: 'f2',
+        materialId: 'mat-f1-topaz',
+        quantityMilli: 1_000,
+        businessDate: todayIso(),
+        requestedById: 'emp-f2-1',
+        handedOverById: 'emp-f1-1',
+        clientUuid: 'lock-2',
+      }),
+    ).rejects.toMatchObject({ status: 423, rule: 'R-52' });
+    const stock = await materialsApi.stock('f1');
+    expect(stock.find((row) => row.materialId === 'mat-f1-topaz')?.inStockMilli).toBe(7_500);
+    await expect(materialsApi.previewPurchase({ farmId: 'f1' })).resolves.toMatchObject({
+      cashBalance: kassaBefore,
+    });
+  } finally {
+    FARM_SETTINGS.f2 = { ...settings, lockDate };
+    FARM_SETTINGS.f1 = { ...FARM_SETTINGS.f1, lockDate: null };
+  }
 });

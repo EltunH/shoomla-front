@@ -468,11 +468,11 @@ const inUserScope = (request: Request, farmId: string) => {
 };
 
 /** R-52: a money write on or before the farm's lock date answers 423. */
-const isLocked = (farmId: string, date: string) => {
+export const isLocked = (farmId: string, date: string) => {
   const lockDate = FARM_SETTINGS[farmId]?.lockDate ?? null;
   return lockDate !== null && date <= lockDate;
 };
-const locked = () => apiError(423, 'LOCKED', 'Period is locked', { rule: 'R-52' });
+export const locked = () => apiError(423, 'LOCKED', 'Period is locked', { rule: 'R-52' });
 
 /**
  * What a payment to the payee meets (backend allocator figures): the open balance on its side, the open items of that

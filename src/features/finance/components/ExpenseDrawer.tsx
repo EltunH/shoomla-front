@@ -27,9 +27,10 @@ import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import { Button, Callout, Drawer, Field, Input, SearchSelect, Select, toast } from '@/shared/ui';
+import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { useCreateExpenseMutation } from '../api/useFinanceMutations';
 import { useExpensePreviewQuery, useFinanceCategoriesQuery } from '../api/useFinanceQueries';
-import { FORM_INPUT, isFreshAnswer, useDebouncedBody } from '../hooks/useDebouncedBody';
+import { FORM_INPUT } from '../formInput';
 import { isMoney } from '../schemas';
 import type {
   ExpenseLineRequest,

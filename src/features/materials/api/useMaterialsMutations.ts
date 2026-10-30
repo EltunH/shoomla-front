@@ -80,8 +80,10 @@ export function useTransferMutation(fromFarmId: string) {
       materialsApi.createTransfer({ ...body, fromFarmId }),
     onSettled: (_data, error, body) => {
       void refreshAfter(error, 409);
-      if (!error)
-        void queryClient.invalidateQueries({ queryKey: materialKeys.farm(body.toFarmId) });
+      if (error) return;
+      void queryClient.invalidateQueries({ queryKey: materialKeys.farm(body.toFarmId) });
+      // The inter-farm debt reads through the balances (AN-86, AN-102).
+      void queryClient.invalidateQueries({ queryKey: financeKeys.all });
     },
   });
 }
