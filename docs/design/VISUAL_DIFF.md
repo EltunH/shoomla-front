@@ -404,3 +404,16 @@ positions (measured). Rows in the table were not compared one by one: the protot
 | «İlkin sərmayə» input is text with a decimal keyboard          | a number input drops «1,2» (the app decimal comma), as every money field      |
 | Clearing a recorded «İlkin sərmayə» asks in `ConfirmDialog`    | owner rule 2026-10-29                                                         |
 | «+ Yeni kateqoriya» is «tezliklə»                              | the category form belongs to the registry, as in the Məsrəf drawer            |
+
+## Finance 17j (Gəlir)
+
+Compared at 1280px: summary, filter bar and table head sit at the same positions; columns differ by the 9px of the
+app's page scrollbar (the prototype's demo page is shorter). 390px: no page overflow, sections 353px wide.
+
+| Difference                                                                                    | Why                                                        |
+| --------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Cost note without «Canlı maya X ₼/kq»                                                         | no blended maya on screen (owner Q12 a, Q50 default)       |
+| İxrac chip uses the `variety` tokens (`#f3e8ff` / `#7c3aed`), prototype `#f5f3ff` / `#6d28d9` | nearest theme tokens, no raw hex in components             |
+| «Ödəniş» and «Status» filters list every value                                                | the prototype builds them from the rows; the backend pages |
+| «Daha N göstər» past 100 sales                                                                | the backend pages; the prototype lists every row           |
+| Rows with a sold product under its number only; no `LT-` lot number                           | lots come with 17r                                         |

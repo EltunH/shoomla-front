@@ -278,7 +278,9 @@ Why: purchases, stocktake shortages and wages already write finance events; 16h 
   `POST /finance/events` mocked, header «Yeni məsrəf» live; ComingSoon `relative` (phone page width fix).
 - 17i (done 2026-10-30, f46c4ff): Sərmayə tab, F3 drawer (`kind CAPEX`, «Obyekt» with kvartal groups AN-120), «İlkin
   sərmayə» (AN-113, Sahib, clear confirmed), capitalised labour moved from Məsrəf to Sərmayə.
-- Next: 17j Gəlir read, 17k Gəlir drawer, 17l Maya, 17m salary, 17n period lock; iteration 2 (mocked) 17o kassa
+- 17j (done 2026-10-30, 81e2435): Gəlir read - summary (Q50, no blended maya), Yerli / İxrac, other income, product balance,
+  sales list with backend filters and sort; sales share F6 / F7 (F-S3 amber, spent cash block).
+- Next: 17k Gəlir drawer, 17l Maya, 17m salary, 17n period lock; iteration 2 (mocked) 17o kassa
   count + inter-farm, 17p Ziyan, 17q Göndərmələr, 17r Saxlama lotları, 17s export / date edit / forecast (spec 8).
 
 ## Phase W - Frontend wiki as the single entry point (owner 2026-10-28)

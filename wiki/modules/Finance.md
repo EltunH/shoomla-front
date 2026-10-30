@@ -93,6 +93,17 @@ purchases, stocktake shortages and the [[Field Work]] wages already write financ
   amber + required reason sent as `lateReason`. Header «Yeni məsrəf» live. `ComingSoon` is `relative` (its sr-only
   hint widened finance pages to 432px on phones). Parity with screenshots 1280 / 390 equal. Review high: 10 findings,
   9 fixed. Verify 179 tests, i18n 1575; e2e finance 4. Next: 17i Sərmayə.
+- **17j done (repo 81e2435)**: tab «Gəlir» = `IncomeView` (P:1400-1519). `IncomeCards`: «Satış xülasəsi» from `GET
+  /v1/finance/income-summary` (₼ totals, tons, «Orta qiymət», no blended maya ₼/kq on screen: Q50, Q12 a, so the
+  prototype's «Canlı maya X ₼/kq» note lost its figure), amber `denominator` warning, Ziyan year line → tab Ziyan
+  (`writeOffs`, null until 17p); Yerli / İxrac cards from `channels`; «Xidmət / Digər gəlir» (`group=OTHER`, AN-97, live
+  rows only, seed `GS-006`); «Məhsul qalığı» from `GET /v1/finance/product-balance`. Sales list: `GET
+  /v1/finance/events?kind=INCOME&group=SALES` with `q`, `channel`, `payment`, `status`, dates and heads sorted by the
+  backend (`sort`, `order`), «N / M qeyd». Sales reuse F6 and F7: a payment's FIFO share on a sale is the amber F-S3 line
+  and the void goes on (the money becomes the customer's advance), a named payment answers 423, spent cash 409 with
+  the live kassa. F6 has the income state texts. Field-work writes refresh `financeKeys.all` (the balance hangs on
+  harvest facts). Parity 1280 equal (9px column difference is the app's scrollbar); 390 no page overflow. «Yeni gəlir»
+  stays «tezliklə» until 17k. Review high: 10 findings, 9 fixed, 1 kept (no `seasonId` sent yet: the current season is assumed, AN-121). Verify 201 tests, i18n 1715 keys, build; e2e 34.
 - **17i done (repo f46c4ff)**: tab «Sərmayə» = `CapexView` (P:3122-3180). `CapexCards`: «İlkin sərmayə» (Sahib of one
   farm edits inline, Enter / Escape; clearing a recorded figure goes through [[ConfirmDialog]]; «Bütün bağlar» only
   reads the sum), «Qeyd olunan sərmayə» + «ilkin sərmayə ilə cəmi» from `GET /v1/finance/capex-summary`, «Niyə ayrılır?».
@@ -163,7 +174,7 @@ write except the lock; Baxış view; Aqronom and Operator do not see the module.
 | 17g | Məsrəf read: totals, salary banner, Veriləcəklər, Ödəniləsilər + all rows, detail, void (done) |
 | 17h | Məsrəf drawer F2: whole farm or kvartal lines, payment states, persons, machine, overdraft top-up, late-season reason (done) |
 | 17i | Sərmayə tab and drawer, «İlkin sərmayə» (done) |
-| 17j | Gəlir read: summary strip (Q50), Yerli / İxrac cards, product balance, other income, sales list |
+| 17j | Gəlir read: summary strip (Q50), Yerli / İxrac cards, product balance, other income, sales list (done) |
 | 17k | Gəlir drawer: sale, İxrac, past due with reason, beh, other income |
 | 17l | Maya tab (plantings maya reads and season modals) |
 | 17m | Monthly salary modal |
@@ -184,5 +195,6 @@ the prototype for UI, the backend for data and rules; a real conflict goes to [[
 
 ## Next
 
-17j: Gəlir read (spec 2.1, FINANCE_SPEC 8): summary strip (Q50), Yerli / İxrac cards, product balance, other income,
-sales list. Then 17k Gəlir drawer, 17l Maya, 17m salary, 17n period lock.
+17k: Gəlir drawer F1 (spec 3.1, P:5664-5832): sale `POST /v1/finance/sales`, stock line, Yerli / İxrac + destination,
+due + late reason, receivedBy, PHI reason (AN-98), other income (AN-97), beh (AN-99); lot and tara parts hidden. Then
+17l Maya, 17m salary, 17n period lock.

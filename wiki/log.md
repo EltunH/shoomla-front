@@ -342,3 +342,9 @@ Back to [[index]].
   equal after two fixes (drawer gap, empty «Obyekt»); shared [[Drawer]] header lost `gap-3`.
 - Review high: 10 findings, 9 fixed, 1 kept (`scopeTotal` stays required like every other inferred list field; AN-120 records it). Verify 196 tests, i18n 1659 keys, build; e2e 34 before the last review fix, finance e2e 6 after it.
 - Repo f46c4ff on `feat/finance-17i`. Next: 17j. Pages: [[Finance]], [[Module Status]], [[API Needs]], [[index]].
+
+## [2026-10-30] build | Finance 17j - Gəlir read
+- Summary, Yerli / İxrac, other income, product balance, sales list with backend filters and sort. Sales share F6 / F7;
+  F-S3 amber line instead of a block, spent cash red. Field-work writes refresh the finance reads.
+- Review high: 10 findings, 9 fixed, 1 kept (no `seasonId` sent yet: the current season is assumed, AN-121). Verify 201 tests, i18n 1715 keys, build; e2e 34.
+- Repo 81e2435 on `feat/finance-17i`. Next: 17k. Pages: [[Finance]], [[Module Status]], [[API Needs]], [[index]].

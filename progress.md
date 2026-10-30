@@ -326,7 +326,9 @@ recommendationNo, missing[], extra[]}` -> `CompleteAgronomyGate` after the dose 
      later). Verify: 179 tests, i18n 1575, build; e2e finance 4 (desktop + phone).
    - 17i done (f46c4ff, branch `feat/finance-17i`): Sərmayə tab, F3 drawer, «İlkin sərmayə». Review high: 10 findings, 9 fixed, 1 kept (`scopeTotal` stays required like every other inferred list field; AN-120 records it).
      Verify 196 tests, i18n 1659 keys, build; e2e 34 before the last review fix, finance e2e 6 after it.
-   - NEXT: 17j Gəlir read (spec 2.1).
+   - 17j done (81e2435, branch `feat/finance-17i`): Gəlir read. Review high: 10 findings, 9 fixed, 1 kept (no `seasonId` sent yet: the current season is assumed, AN-121).
+     Verify 201 tests, i18n 1715 keys, build; e2e 34.
+   - NEXT: 17k Gəlir drawer (spec 3.1).
      - Earlier pointer: 15f PHI / harvest window / agronomy / late-season gates. The sticky actions column over the fact column at
        1280 is the prototype's own layout (table `min-width:1200px`, actions `sticky right:0`, P:1325-1385) - parity, no fix.
    - Earlier NEXT (now phase 15): field work iteration 2 (FIELD_WORK_SPEC 8.2) - attendance tab and material lines first, or the next module
