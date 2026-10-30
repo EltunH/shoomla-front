@@ -348,3 +348,8 @@ Back to [[index]].
   F-S3 amber line instead of a block, spent cash red. Field-work writes refresh the finance reads.
 - Review high: 10 findings, 9 fixed, 1 kept (no `seasonId` sent yet: the current season is assumed, AN-121). Verify 201 tests, i18n 1715 keys, build; e2e 34.
 - Repo 81e2435 on `feat/finance-17i`. Next: 17k. Pages: [[Finance]], [[Module Status]], [[API Needs]], [[index]].
+
+## [2026-10-30] build | Toast to the prototype
+- Owner: the toast must equal the prototype for every kind. `sonner` could not draw it, so `toast` / `Toaster` are own
+  code to P:7453-7462; `sonner` uninstalled, ADR 0001 notes it. Three kinds, no info in the prototype. Closing a toast
+  no longer risks the open form (`keepOpenOnToast`). Owner kept the blended-maya removal (Q50). Pages: [[Toast]], [[index]].

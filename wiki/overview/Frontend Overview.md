@@ -11,7 +11,7 @@ Repo: `C:\Users\user\Desktop\Shoomla Front\`. Logged-in internal SPA, AZ primary
 ## Stack
 Vite 8, React 19, TypeScript 6.0 strict (`noUncheckedIndexedAccess`), Tailwind CSS 4 (tokens from the prototype),
 Radix primitives wrapped in `shared/ui`, Zustand (client state), TanStack Query (server state), React Router 8,
-React Hook Form + Zod, react-i18next, lucide-react, sonner, Vitest + RTL + MSW, Playwright. Why: [[ADR Index]].
+React Hook Form + Zod, react-i18next, lucide-react, Vitest + RTL + MSW, Playwright. Why: [[ADR Index]].
 
 ## Architecture in one paragraph
 `app -> pages -> features -> shared`, enforced by ESLint boundaries. Each product module is one feature folder with a

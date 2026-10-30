@@ -210,7 +210,7 @@ xəritəsi» (AN-19), planting «Sil» (AN-39, Q18), «Yeni əkin» mode / loss 
 
 Unverified gaps noticed while writing the design pages (not yet in VISUAL_DIFF, measure before changing): the
 read-only banner (P:270 `#e2e8f0` border, `#475569` text, 15px eye) vs the neutral `Callout`; `Modal.tsx` applies
-no `shadow-modal`; toast icon circle and progress bar not reproduced by `sonner`; five `font-extrabold` uses.
+no `shadow-modal`; five `font-extrabold` uses.
 
 Source: `C:\Users\user\Desktop\Shoomla Front\docs\design\VISUAL_DIFF.md` «Shown disabled» and «Remaining
 differences and why».

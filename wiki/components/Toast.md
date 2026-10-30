@@ -5,20 +5,25 @@ tags: [component, feedback]
 ---
 # Toast
 
-`toast` (`src/shared/ui/toast.ts`) and `Toaster` (`src/shared/ui/Toaster.tsx`), a thin wrapper over `sonner`.
-Features import `toast` from `@/shared/ui` only, never from `sonner`. Catalog: [[Shared UI Catalog]]. Back to
-[[index]].
+`toast` (`src/shared/ui/toast.ts`, a small store) and `Toaster` (`src/shared/ui/Toaster.tsx`), built to the prototype
+toast (owner 2026-10-30; `sonner` removed, it cannot draw the icon circle, the bar or the plain top-down stack). Features
+import `toast` from `@/shared/ui` only. Catalog: [[Shared UI Catalog]]. Back to [[index]].
 
 ## API
 
-| Call | Duration | Left border |
-|---|---|---|
-| `toast.success(message: string)` | 4 s | `border-l-brand-600` |
-| `toast.error(message: string)` | 6 s | `border-l-danger` |
-| `toast.warning(message: string)` | 4 s | `border-l-warning-accent` |
+| Call | Duration | Accent | Icon | Role |
+|---|---|---|---|---|
+| `toast.success(message: string)` | 4 s | `brand-600` | ✓ | `status` |
+| `toast.error(message: string)` | 6 s | `danger` | ! | `alert` |
+| `toast.warning(message: string)` | 4 s | `warning-accent` | ! | `status` |
 
-`Toaster`: top-right, at most 4 visible (PATTERNS.md section 13); card `rounded-callout border-l-4 bg-surface
-text-body font-semibold text-ink shadow-toast`. Mounted once in `src/app/App.tsx` and in `renderApp` for tests.
+The prototype has these three kinds, no info. `Toaster` (P:3928, P:7457-7462, PATTERNS.md section 13): top 16, right 16,
+`z-[130]`, width `min(360px, 100vw - 32px)`, gap 10, newest at the bottom, at most 4 (the oldest leaves), the same
+message within 1.5 s is dropped. Card radius 10, 4px accent edge, 22px round icon, 13px / 600 text, «×», a 3px bar that
+runs down the lifetime; slides in from the right, leaves with no animation. A button covers the card: a click anywhere
+closes, the keyboard reaches it. Measured against the prototype at 1280: same card box, padding, icon and text.
+`Modal` and `Drawer` pass `keepOpenOnToast` to `onInteractOutside`, so closing a toast never closes the form under it.
+Mounted once in `src/app/App.tsx` and in `renderApp` for tests; unmounting clears the stack.
 
 ## Usage
 
@@ -32,6 +37,7 @@ goes to a toast. Messages are already translated strings.
 
 ## Gotchas
 - `toast.warning` exists but no feature calls it yet.
+- `aria-live` on the stack keeps it out of the `aria-hidden` an open Radix modal puts on the page.
 - In RTL tests the toast text is found with `screen.findByText(...)` because `renderApp` mounts the Toaster
   (`expect(await screen.findByText(t('plantings.closeDialog.done'))).toBeInTheDocument()` in
   `src/test/plantings.test.tsx`).

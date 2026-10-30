@@ -425,9 +425,7 @@ Source: `C:\Users\user\Desktop\Shoomla Front\src\shared\ui\ConfirmDialog.tsx`; `
 
 ## Toast
 
-App `shared/ui/Toaster.tsx` (sonner): `position="top-right"`, `visibleToasts={4}`; toast `rounded-callout
-border-l-4 bg-surface text-body font-semibold text-ink shadow-toast`; left accent success `brand-600`, error
-`danger`, warning `warning-accent`.
+App `shared/ui/Toaster.tsx` + `toast.ts`: built to these values, see [[Toast]].
 
 Prototype (P:3928, P:7452-7462): stack `top:16px;right:16px;z-index:130;gap 10px;width:min(360px,calc(100vw -
 32px))`; item `radius 10px;border-left 4px;padding 12px 34px 14px 12px;gap 10px`, 22px round icon (accent bg,

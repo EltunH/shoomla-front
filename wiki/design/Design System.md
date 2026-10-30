@@ -30,7 +30,7 @@ Source: `C:\Users\user\Desktop\Shoomla Front\src\app\styles.css`, `src\shared\li
 - Tailwind CSS v4 (`tailwindcss ^4.3.3`); tokens live in the `@theme` block of `src/app/styles.css`, so
   `--color-brand-600` becomes `bg-brand-600`, `text-brand-600`, `border-brand-600`, and so on.
 - Variants with `class-variance-authority` (`cva`), class joining with `cn()` = `clsx` + extended `tailwind-merge`.
-- Primitives: `radix-ui` (Dialog, Switch, Slot), toasts `sonner`, icons `lucide-react ^1.61.0`.
+- Primitives: `radix-ui` (Dialog, Switch, Slot), toasts own (`shared/ui/Toaster`), icons `lucide-react ^1.61.0`.
 - Mobile-first: un-prefixed classes are the **phone** layout; `md:` (820px) is the prototype's desktop.
 
 Source: `C:\Users\user\Desktop\Shoomla Front\package.json`, `src\app\styles.css` lines 1-15.

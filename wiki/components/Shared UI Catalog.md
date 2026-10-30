@@ -37,7 +37,7 @@ Back to [[index]].
 | `Switch` | 40x22 Radix switch with `aria-label` | [[Switch]] |
 | `Table`, `TableHead`, `Td`, `Th`, `Tr` | compound table parts; `Tr isDimmed`, `Td isNumeric` | [[Table and CardList]] |
 | `Textarea` | textarea with shared control classes, `rows = 3` | [[Form Controls]] |
-| `toast` | `toast.success / error / warning(message)`, sonner wrapped | [[Toast]] |
+| `toast` | `toast.success / error / warning(message)`, own store, prototype look | [[Toast]] |
 | `Toaster` | toast stack, mounted once in `App.tsx` | [[Toast]] |
 | `LanguageToggle` | AZ / EN switch button | [[LanguageToggle]] |
 | `Logo` | brand image, variants color / white / mark | [[Logo]] |
