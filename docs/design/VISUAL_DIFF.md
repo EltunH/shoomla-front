@@ -438,4 +438,13 @@ side by side. 390px not measured.
 | No archive-season chip or «Cari sezona qayıt» | the archive view is set from Əkmələr, not built here yet |
 | «Proqnoz» disabled, «tezliklə»                | forecast comes with 17l-3                                |
 | Attention block missing                       | comes with 17l-3                                         |
-| Variety rows open nothing                     | Xərc-izahat comes with 17l-2                             |
+
+## Finance 17l-2 (Xərc-izahat)
+
+Filter controls and the empty card measured against the prototype at 1280: same sizes. Filled rows, bars and the line
+detail follow its markup: the prototype has no data here. 390px: no side scroll, not compared side by side.
+
+| Difference                                                  | Why                                                                                |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| «Tam qeydə bax» hidden on a line without a financial record | the prototype jumps to Texnika, Materiallar or a work record; the source is AN-124 |
+| A failed bars read shows an error card                      | the prototype has no server call here                                              |

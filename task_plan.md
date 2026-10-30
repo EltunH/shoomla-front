@@ -282,7 +282,8 @@ Why: purchases, stocktake shortages and wages already write finance events; 16h 
   sales list with backend filters and sort; sales share F6 / F7 (F-S3 amber, spent cash block).
 - 17k (done 2026-10-30, 74e3b3b): Gəlir drawer F1 - sale and other income, preview AN-122, PHI gate, due date, beh, İxrac.
 - 17l-1 (done 2026-10-30, 0c60ac4): Maya season line, fruit and kvartal tables (AN-123). Left: 17l-2 Xərc-izahat, 17l-3 attention list and forecast.
-- Next: 17l-2, 17l-3, 17m salary, 17n period lock; iteration 2 (mocked) 17o kassa
+- 17l-2 (done 2026-10-30, e9e427e): Xərc-izahat (AN-124). Left: 17l-3 attention list and forecast.
+- Next: 17l-3, 17m salary, 17n period lock; iteration 2 (mocked) 17o kassa
   count + inter-farm, 17p Ziyan, 17q Göndərmələr, 17r Saxlama lotları, 17s export / date edit / forecast (spec 8).
 
 ## Phase W - Frontend wiki as the single entry point (owner 2026-10-28)
