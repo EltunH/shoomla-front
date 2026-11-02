@@ -514,3 +514,14 @@ subtitle); rows and the lot card from the markup (P:1919-1930, P:4250-4323).
 | Lot card tables scroll sideways on a phone  | fixed-width columns (P:4268-4292) overlap at 390, like the load card     |
 | «+ Xərc əlavə et» disabled, «tezliklə»      | the lot link of the Məsrəf drawer is 17r-3                               |
 | Tab strip does not scroll to the active tab | `FinanceTabs` (17b) starts at the left on a phone; the prototype scrolls |
+
+## Finance 17r-2 («Yeni saxlama lotu»)
+
+Measured with the prototype modal open at 1280 and 390: card 880 / 350 px, source segment 405×44 / 150×44, date and
+farm 400×40 (149 / 142 on a phone), place segment 196×35, «Lotu yarat» 104×39 - equal within 1px.
+
+| Difference                                                         | Why                                                          |
+| ------------------------------------------------------------------ | ------------------------------------------------------------ |
+| Card height on a phone is the shared Modal's                       | `max-h: 100vh − 40px` (shared Modal) vs the prototype's 85vh |
+| Free remainder, total, old date, purchase sum wait for the preview | backend figures (AN-111), not frontend sums                  |
+| Seller: quick add only                                             | the full supplier form is the registry's (shown «tezliklə»)  |

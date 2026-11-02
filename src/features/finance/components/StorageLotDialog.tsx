@@ -31,7 +31,14 @@ const HEAD = 'text-caption font-extrabold tracking-[.05em]';
  * remainder and the live cost card (production + linked costs), all `GET /v1/finance/storage-lots/{id}` (AN-111,
  * mocked). «+ Xərc əlavə et» and the closing come in 17r-3.
  */
-export function StorageLotDialog({ row, onClose }: { row: StorageLotRow; onClose: () => void }) {
+export function StorageLotDialog({
+  row,
+  onClose,
+}: {
+  /** The list row, or a lot just created (its card loads the rest). */
+  row: Pick<StorageLotRow, 'id' | 'docNo' | 'product' | 'status'>;
+  onClose: () => void;
+}) {
   const { t } = useTranslation();
   const lot = useStorageLotQuery(row.id);
   const isClosed = (lot.data ?? row).status === 'CLOSED';

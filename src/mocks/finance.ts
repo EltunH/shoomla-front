@@ -6,7 +6,8 @@ import { materialOf, seedPurchases } from './materials';
 // Finance seed and the backend's derived kassa (PLAN-finance FN-c `farm_cash_balances`; FINANCE_SPEC section 7),
 // reproduced for the mock only. App code renders the API figures. Ids and amounts are (inferred) mock data.
 
-type CategoryKind = 'EXPENSE' | 'CAPEX' | 'INCOME' | 'CHANNEL';
+/** SYSTEM: written by the backend only (a lot purchase), never offered in a picker. */
+type CategoryKind = 'EXPENSE' | 'CAPEX' | 'INCOME' | 'CHANNEL' | 'SYSTEM';
 
 /** Finance categories per farm (registry «Maliyyə kateqoriyaları», PRg:58); `fc-{farm}-{key}`. */
 const CATEGORY_SEED: [key: string, name: string, kind: CategoryKind][] = [
@@ -31,6 +32,7 @@ const CATEGORY_SEED: [key: string, name: string, kind: CategoryKind][] = [
   ['season', 'Mövsüm', 'CHANNEL'],
   ['off-season', 'Mövsümdənkənar', 'CHANNEL'],
   ['export', 'İxrac', 'CHANNEL'],
+  ['trade-goods', 'Alınmış məhsul (ticarət malı)', 'SYSTEM'],
 ];
 
 export const FINANCE_CATEGORIES = FARMS.flatMap(({ id: farmId }) =>
@@ -119,6 +121,8 @@ export type FinanceEvent = {
   shipmentIds: string[] | null;
   /** Storage lots this expense is a lot cost of (`lotLinks`, P:12120, AN-111): exclusive with `shipmentIds` (R-41a). */
   lotIds: string[] | null;
+  /** The lot a purchase of trade goods bought (`lotBuy`, P:12213): stock, out of the cost price. */
+  purchaseLotId: string | null;
   /** R-26: who ordered it; who paid it (PAID only). */
   assignedById: string | null;
   paidById: string | null;
@@ -145,6 +149,8 @@ export type StorageLot = {
   /** Days before the amber age warning (default 90, P:12142). */
   warnDays: number;
   note: string | null;
+  /** Why the lot is over the free remainder (QS-054, P:12211). */
+  overReason: string | null;
   createdByName: string | null;
   createdAt: string;
   status: 'OPEN' | 'CLOSED';
@@ -167,6 +173,7 @@ export const seedStorageLots = (): StorageLot[] => [
     location: { kind: 'EXTERNAL', partyName: 'Quba Soyuducu MMC' },
     warnDays: 90,
     note: null,
+    overReason: null,
     createdByName: 'Elçin Şəfa',
     createdAt: '2026-07-20T10:00:00.000Z',
     status: 'OPEN',
@@ -185,6 +192,7 @@ export const seedStorageLots = (): StorageLot[] => [
     location: { kind: 'OWN' },
     warnDays: 90,
     note: 'Soyuq anbar, 2-ci kamera',
+    overReason: null,
     createdByName: 'Elçin Şəfa',
     createdAt: '2026-10-05T09:30:00.000Z',
     status: 'OPEN',
@@ -266,6 +274,7 @@ const event = (
   shipReminderDays: null,
   shipmentIds: null,
   lotIds: null,
+  purchaseLotId: null,
   assignedById: null,
   paidById: null,
   status: 'CONFIRMED',

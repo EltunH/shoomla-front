@@ -1,0 +1,672 @@
+import { Archive, Plus, X } from 'lucide-react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useCurrentUser } from '@/features/auth';
+import { useWriteErrorText } from '@/features/farm-scope';
+import {
+  isDecimal,
+  MILLI,
+  QEPIK_PER_MANAT,
+  toScaled,
+  useEmployeesQuery,
+} from '@/features/field-work';
+import { todayIso } from '@/features/plantings';
+import { usePartyPickerQuery } from '@/features/registry';
+import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
+import { errorMessageKey, isApiError } from '@/shared/api';
+import { cn } from '@/shared/lib/cn';
+import { formatKg, formatMoney } from '@/shared/lib/format';
+import {
+  Button,
+  Callout,
+  Field,
+  Input,
+  Modal,
+  SearchSelect,
+  Select,
+  Textarea,
+  toast,
+} from '@/shared/ui';
+import { useCreateStorageLotMutation } from '../api/useFinanceMutations';
+import { useStorageLotOptionsQuery, useStorageLotPreviewQuery } from '../api/useFinanceQueries';
+import { FORM_INPUT, FORM_LABEL, SEG, SEG_OFF, SEG_ON } from '../formInput';
+import { useQuickParty } from '../hooks/useQuickParty';
+import type { StorageLotPreview, StorageLotPreviewRequest, StorageLotRequest } from '../types';
+
+/** The over-remainder reason (QS-054, P:12204). */
+const OVER_REASON = 5;
+const LINE_INPUT =
+  'min-h-0 rounded-control px-[10px] py-[9px] text-compact pointer-coarse:min-h-11';
+
+type Line = { key: string; varietyName: string; kg: string; price: string };
+const newLine = (): Line => ({ key: crypto.randomUUID(), varietyName: '', kg: '', price: '' });
+/** Typed kg as grams (three decimals), 0 when not a number. */
+const gramOf = (value: string) => (isDecimal(value) ? toScaled(value, MILLI) : 0);
+/** Typed ₼/kq as qəpik, 0 when not a number. */
+const priceOf = (value: string) => (isDecimal(value) ? toScaled(value, QEPIK_PER_MANAT) : 0);
+
+/**
+ * «Yeni saxlama lotu» (FINANCE_SPEC 2.7, P:4180-4248, logic P:12149-12216): an own-harvest batch or bought trade goods
+ * kept without a sale, one product per lot, one line per variety. The free remainder, the total, the old-date note and
+ * a purchase's sum and kassa check are the backend's preview; `POST /v1/finance/storage-lots` (AN-111, mocked).
+ */
+export function StorageLotForm({
+  activeFarmId,
+  onClose,
+  onCreated,
+}: {
+  activeFarmId: string | null;
+  onClose: () => void;
+  onCreated: (lot: { id: string; docNo: string; product: string }) => void;
+}) {
+  const { t } = useTranslation();
+  const user = useCurrentUser();
+  const writeErrorText = useWriteErrorText();
+  const save = useCreateStorageLotMutation();
+  const [clientUuid] = useState(() => crypto.randomUUID());
+  const [isPurchase, setIsPurchase] = useState(false);
+  const [date, setDate] = useState(todayIso());
+  const [farmId, setFarmId] = useState(activeFarmId ?? user.farms[0]?.id ?? '');
+  const [product, setProduct] = useState('');
+  const [lines, setLines] = useState<Line[]>(() => [newLine()]);
+  const [overReason, setOverReason] = useState('');
+  const [isExternal, setIsExternal] = useState(false);
+  const [partyName, setPartyName] = useState('');
+  // Empty until the backend's default arrives with the options.
+  const [warnDays, setWarnDays] = useState<string | null>(null);
+  const [note, setNote] = useState('');
+  const [sellerId, setSellerId] = useState('');
+  const [payment, setPayment] = useState<'PAID' | 'OWED'>('PAID');
+  const [dueDate, setDueDate] = useState('');
+  const [assignedById, setAssignedById] = useState('');
+  const [paidById, setPaidById] = useState('');
+
+  const options = useStorageLotOptionsQuery(farmId, isPurchase);
+  const warnText = warnDays ?? String(options.data?.defaultWarnDays ?? '');
+  const varieties = options.data?.products.find((item) => item.name === product)?.varieties ?? [];
+  const requestLines = lines
+    .filter((line) => line.varietyName)
+    .map((line) => ({
+      varietyName: line.varietyName,
+      quantityGram: gramOf(line.kg),
+      ...(isPurchase && priceOf(line.price) > 0 ? { unitPrice: priceOf(line.price) } : {}),
+    }));
+  const previewBody: StorageLotPreviewRequest | null =
+    farmId && date && product
+      ? {
+          farmId,
+          businessDate: date,
+          isPurchase,
+          product,
+          lines: requestLines,
+          ...(isPurchase ? { payment } : {}),
+        }
+      : null;
+  const { debounced, isCurrent } = useDebouncedBody(previewBody);
+  const preview = useStorageLotPreviewQuery(debounced);
+  // Only the answer of this very form: a kept answer of another farm, product or line order would mislead.
+  const figures = isFreshAnswer(preview, isCurrent) ? preview.data : undefined;
+
+  const isFuture = date > todayIso();
+  const names = lines.map((line) => line.varietyName).filter(Boolean);
+  const hasDuplicate = new Set(names).size !== names.length;
+  const needsReason = figures?.isOver ?? false;
+  const warn = Number(warnText);
+  const linesOk = lines.every(
+    (line) => line.varietyName && gramOf(line.kg) > 0 && (!isPurchase || priceOf(line.price) > 0),
+  );
+  const purchaseOk =
+    !isPurchase ||
+    (sellerId !== '' &&
+      assignedById !== '' &&
+      (payment === 'OWED' ? dueDate !== '' : paidById !== '') &&
+      figures?.purchase?.overdraft === null);
+  const canSave =
+    !isFuture &&
+    product !== '' &&
+    linesOk &&
+    !hasDuplicate &&
+    Number.isInteger(warn) &&
+    warn > 0 &&
+    (!isExternal || partyName.trim().length >= 2) &&
+    (!needsReason || overReason.trim().length >= OVER_REASON) &&
+    purchaseOk &&
+    figures !== undefined &&
+    !save.isPending;
+
+  const updateLine = (key: string, patch: Partial<Line>) =>
+    setLines((current) => current.map((line) => (line.key === key ? { ...line, ...patch } : line)));
+  const resetGoods = () => {
+    setProduct('');
+    setLines([newLine()]);
+    setSellerId('');
+    setAssignedById('');
+    setPaidById('');
+  };
+
+  const submit = () => {
+    if (!canSave) return;
+    const body: StorageLotRequest = {
+      farmId,
+      businessDate: date,
+      isPurchase,
+      product,
+      lines: requestLines,
+      location: isExternal ? { kind: 'EXTERNAL', partyName: partyName.trim() } : { kind: 'OWN' },
+      warnDays: warn,
+      clientUuid,
+      ...(note.trim() ? { note: note.trim() } : {}),
+      ...(needsReason ? { overReason: overReason.trim() } : {}),
+      ...(isPurchase
+        ? {
+            payment,
+            purchase: {
+              partyId: sellerId,
+              payment,
+              assignedById,
+              ...(payment === 'OWED' ? { dueDate } : { paidById }),
+            },
+          }
+        : {}),
+    };
+    save.mutate(body, {
+      onSuccess: (lot) => {
+        toast.success(t('finance.lotForm.saved', { docNo: lot.docNo }));
+        onCreated({ ...lot, product });
+      },
+      onError: (error) => toast.error(writeErrorText(error)),
+    });
+  };
+
+  return (
+    <Modal
+      open
+      onOpenChange={(open) => !open && !save.isPending && onClose()}
+      width="lot"
+      grows
+      variant="list"
+      icon={
+        <span className="flex size-[38px] flex-none items-center justify-center rounded-callout bg-info-tint">
+          <Archive aria-hidden className="size-[18px] text-info" />
+        </span>
+      }
+      title={t('finance.lotForm.title')}
+      description={t('finance.lotForm.subtitle')}
+      footer={
+        <>
+          <Button variant="secondary" size="lg" onClick={onClose} disabled={save.isPending}>
+            {t('finance.lotForm.cancel')}
+          </Button>
+          <Button size="lg" onClick={submit} disabled={!canSave} aria-busy={save.isPending}>
+            {t('finance.lotForm.save')}
+          </Button>
+        </>
+      }
+    >
+      {/* The prototype header keeps 14px under it (P:4184): 7px more than the list header. */}
+      <div className="mt-[7px] flex flex-col gap-3">
+        {preview.isError && isCurrent && (
+          <Callout tone="danger">{t(errorMessageKey(preview.error))}</Callout>
+        )}
+        <div>
+          <span className={FORM_LABEL}>
+            {t('finance.lotForm.source')} <span className="text-danger">*</span>
+          </span>
+          <div className="flex overflow-hidden rounded-[10px] border border-border">
+            {[false, true].map((purchase) => (
+              <button
+                key={String(purchase)}
+                type="button"
+                aria-pressed={isPurchase === purchase}
+                onClick={() => {
+                  setIsPurchase(purchase);
+                  resetGoods();
+                }}
+                className={cn(
+                  'min-h-11 flex-1 text-body font-bold',
+                  isPurchase === purchase ? 'bg-brand-600 text-white' : 'bg-surface text-ink-3',
+                )}
+              >
+                {t(purchase ? 'finance.lotForm.sourcePurchase' : 'finance.lotForm.sourceOwn')}
+              </button>
+            ))}
+          </div>
+          {isPurchase && (
+            <p className="mt-[5px] text-[11px] leading-[1.45] text-muted">
+              {t('finance.lotForm.purchaseNote')}
+            </p>
+          )}
+        </div>
+        {/* `1fr 1fr` like the prototype (P:4192): the date keeps its width on a phone. */}
+        <div className="grid grid-cols-[1fr_1fr] gap-3">
+          <Field label={t('finance.lotForm.date')} size="compact" required>
+            {(control) => (
+              <div>
+                <Input
+                  {...control}
+                  type="date"
+                  value={date}
+                  onChange={(event) => setDate(event.target.value)}
+                  className={FORM_INPUT}
+                />
+                {isFuture && (
+                  <p className="mt-1 text-[11px] font-semibold text-danger">
+                    {t('finance.lotForm.future')}
+                  </p>
+                )}
+                {!isFuture && figures?.isOldDate && (
+                  <p className="mt-1 text-[11px] font-semibold text-warning">
+                    {t('finance.lotForm.oldDate')}
+                  </p>
+                )}
+              </div>
+            )}
+          </Field>
+          <Field label={t('finance.lotForm.farm')} size="compact" required>
+            {(control) => (
+              <Select
+                {...control}
+                value={farmId}
+                onChange={(event) => {
+                  setFarmId(event.target.value);
+                  resetGoods();
+                }}
+                className={FORM_INPUT}
+              >
+                {user.farms.map((farm) => (
+                  <option key={farm.id} value={farm.id}>
+                    {farm.name}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+        </div>
+        <Field
+          label={t('finance.lotForm.product')}
+          labelNote={t('finance.lotForm.productHint')}
+          size="compact"
+          required
+        >
+          {(control) => (
+            <Select
+              {...control}
+              value={product}
+              onChange={(event) => {
+                setProduct(event.target.value);
+                setLines([newLine()]);
+              }}
+              className={FORM_INPUT}
+            >
+              <option value="">{t('finance.lotForm.productPick')}</option>
+              {(options.data?.products ?? []).map((item) => (
+                <option key={item.name} value={item.name}>
+                  {item.name}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
+        <LotLines
+          lines={lines}
+          varieties={varieties}
+          isPurchase={isPurchase}
+          figures={figures}
+          onChange={updateLine}
+          onAdd={() => setLines((current) => [...current, newLine()])}
+          onRemove={(key) => setLines((current) => current.filter((line) => line.key !== key))}
+        />
+        {hasDuplicate && (
+          <p className="-mt-1 text-[11px] font-semibold text-danger">
+            {t('finance.lotForm.duplicate')}
+          </p>
+        )}
+        {needsReason && (
+          <div className="flex flex-col gap-1.5 rounded-control border border-warning-ring bg-warning-tint px-3 py-[10px]">
+            <span className="text-label font-bold text-warning-strong">
+              {t('finance.lotForm.overTitle')}
+            </span>
+            <span className="text-badge leading-[1.45] text-warning-strong">
+              {t('finance.lotForm.overText')}
+            </span>
+            <Textarea
+              rows={2}
+              value={overReason}
+              onChange={(event) => setOverReason(event.target.value)}
+              aria-label={t('finance.lotForm.overTitle')}
+              placeholder={t('finance.lotForm.overPlaceholder')}
+              className="min-h-11 rounded-[8px] border-warning-ring px-[11px] py-[9px] text-body"
+            />
+          </div>
+        )}
+        {isPurchase && (
+          <PurchaseBlock
+            farmId={farmId}
+            sellerId={sellerId}
+            onSeller={setSellerId}
+            payment={payment}
+            onPayment={setPayment}
+            dueDate={dueDate}
+            onDueDate={setDueDate}
+            assignedById={assignedById}
+            onAssigned={setAssignedById}
+            paidById={paidById}
+            onPaid={setPaidById}
+            figures={figures?.purchase ?? null}
+          />
+        )}
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <span className={FORM_LABEL}>{t('finance.lotForm.place')}</span>
+            <div className="flex gap-2">
+              {[false, true].map((external) => (
+                <button
+                  key={String(external)}
+                  type="button"
+                  aria-pressed={isExternal === external}
+                  onClick={() => setIsExternal(external)}
+                  className={cn(SEG, isExternal === external ? SEG_ON : SEG_OFF)}
+                >
+                  {t(external ? 'finance.lotForm.placeExternal' : 'finance.lotForm.placeOwn')}
+                </button>
+              ))}
+            </div>
+          </div>
+          <Field label={t('finance.lotForm.warnDays')} size="compact" required>
+            {(control) => (
+              <div>
+                <Input
+                  {...control}
+                  type="number"
+                  min={1}
+                  value={warnText}
+                  onChange={(event) => setWarnDays(event.target.value)}
+                  className={cn(FORM_INPUT, 'tnum')}
+                />
+                <p className="mt-1 text-caption text-subtle">{t('finance.lotForm.warnHint')}</p>
+              </div>
+            )}
+          </Field>
+        </div>
+        {isExternal && (
+          <Field
+            label={t('finance.lotForm.externalParty')}
+            labelNote={t('finance.lotForm.externalHint')}
+            size="compact"
+            required
+          >
+            {(control) => (
+              <Input
+                {...control}
+                value={partyName}
+                onChange={(event) => setPartyName(event.target.value)}
+                placeholder={t('finance.lotForm.externalPlaceholder')}
+                className={FORM_INPUT}
+              />
+            )}
+          </Field>
+        )}
+        <Field
+          label={t('finance.lotForm.note')}
+          labelNote={t('finance.lotForm.optional')}
+          size="compact"
+        >
+          {(control) => (
+            <Input
+              {...control}
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
+              placeholder={t('finance.lotForm.notePlaceholder')}
+              className={FORM_INPUT}
+            />
+          )}
+        </Field>
+        <p className="text-badge leading-normal text-subtle">{t('finance.lotForm.info')}</p>
+        {isApiError(save.error) && save.error.code === 'OVERDRAFT' && (
+          <Callout tone="danger">{t('finance.lotForm.overdraft')}</Callout>
+        )}
+      </div>
+    </Modal>
+  );
+}
+
+/** «Sortlar və çəki» (P:4199-4215): one variety per line, its kg (and a purchase's price), the free remainder note. */
+function LotLines({
+  lines,
+  varieties,
+  isPurchase,
+  figures,
+  onChange,
+  onAdd,
+  onRemove,
+}: {
+  lines: Line[];
+  varieties: string[];
+  isPurchase: boolean;
+  figures: StorageLotPreview | undefined;
+  onChange: (key: string, patch: Partial<Line>) => void;
+  onAdd: () => void;
+  onRemove: (key: string) => void;
+}) {
+  const { t } = useTranslation();
+  // The preview numbers the lines with a variety, in order.
+  const picked = lines.filter((line) => line.varietyName);
+  return (
+    <div>
+      <span className={FORM_LABEL}>
+        {t('finance.lotForm.lines')} <span className="text-danger">*</span>{' '}
+        <span className="font-medium text-subtle">{t('finance.lotForm.linesHint')}</span>
+      </span>
+      {lines.map((line, index) => {
+        const stock = figures?.lines.find((item) => item.index === picked.indexOf(line));
+        const kg = gramOf(line.kg);
+        return (
+          <div key={line.key} className="mb-2">
+            <div className="flex items-center gap-2">
+              <div className="min-w-0 flex-1">
+                <SearchSelect
+                  aria-label={t('finance.lotForm.lineVariety', { n: index + 1 })}
+                  options={varieties.map((name) => ({ value: name, label: name }))}
+                  value={line.varietyName}
+                  onChange={(name) => onChange(line.key, { varietyName: name })}
+                  placeholder={t('finance.lotForm.varietyPlaceholder')}
+                  emptyText={t('finance.lotForm.noVariety')}
+                  inputClassName="px-[10px] py-[9px] text-compact"
+                />
+              </div>
+              <Input
+                value={line.kg}
+                onChange={(event) => onChange(line.key, { kg: event.target.value })}
+                inputMode="decimal"
+                aria-label={t('finance.lotForm.lineKg', { n: index + 1 })}
+                placeholder={t('finance.lotForm.kgPlaceholder')}
+                className={cn(LINE_INPUT, 'w-[100px] flex-none tnum')}
+              />
+              {isPurchase && (
+                <Input
+                  value={line.price}
+                  onChange={(event) => onChange(line.key, { price: event.target.value })}
+                  inputMode="decimal"
+                  aria-label={t('finance.lotForm.linePrice', { n: index + 1 })}
+                  placeholder={t('finance.lotForm.pricePlaceholder')}
+                  className={cn(LINE_INPUT, 'w-[92px] flex-none tnum')}
+                />
+              )}
+              {lines.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => onRemove(line.key)}
+                  title={t('finance.lotForm.removeLine')}
+                  aria-label={t('finance.lotForm.removeLine')}
+                  className="flex size-[30px] flex-none items-center justify-center rounded-[8px] border border-danger-border bg-surface text-danger pointer-coarse:size-11"
+                >
+                  <X aria-hidden className="size-3.5" />
+                </button>
+              )}
+            </div>
+            {stock?.freeGram !== null && stock?.freeGram !== undefined && (
+              <p
+                className={cn(
+                  'mt-1 text-caption leading-[1.45] font-semibold',
+                  stock.isOver || stock.harvestedGram === 0 ? 'text-warning' : 'text-subtle',
+                )}
+              >
+                {stock.harvestedGram === 0
+                  ? t('finance.lotForm.noHarvest')
+                  : stock.isOver
+                    ? t('finance.lotForm.freeOver', {
+                        free: formatKg(stock.freeGram),
+                        typed: formatKg(kg),
+                      })
+                    : t('finance.lotForm.free', { free: formatKg(stock.freeGram) })}
+              </p>
+            )}
+          </div>
+        );
+      })}
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={onAdd}
+          className="inline-flex items-center gap-[5px] rounded-[8px] border border-dashed border-disabled bg-surface px-3 py-[7px] text-badge font-semibold text-ink-3 hover:bg-canvas"
+        >
+          <Plus aria-hidden className="size-3" />
+          {t('finance.lotForm.addLine')}
+        </button>
+        {figures && figures.totalGram > 0 && (
+          <span className="ml-auto text-label font-bold text-brand-700 tnum">
+            {t('finance.lotForm.total', { total: formatKg(figures.totalGram) })}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** «Alış» (P:4219-4231): seller, cash or nisyə, persons (R-26) and the sum with the kassa check from the preview. */
+function PurchaseBlock(props: {
+  farmId: string;
+  sellerId: string;
+  onSeller: (id: string) => void;
+  payment: 'PAID' | 'OWED';
+  onPayment: (payment: 'PAID' | 'OWED') => void;
+  dueDate: string;
+  onDueDate: (date: string) => void;
+  assignedById: string;
+  onAssigned: (id: string) => void;
+  paidById: string;
+  onPaid: (id: string) => void;
+  figures: StorageLotPreview['purchase'];
+}) {
+  const { t } = useTranslation();
+  const suppliers = usePartyPickerQuery(props.farmId, 'SUPPLIER');
+  const employees = useEmployeesQuery(props.farmId);
+  const quick = useQuickParty(props.farmId, 'SUPPLIER', props.onSeller);
+  const people = (employees.data ?? []).filter((person) => person.active);
+  const personOptions = people.map((person) => ({ value: person.id, label: person.name }));
+  // «Ödəyən»: only people allowed to pay out of the kassa (R-53).
+  const payerOptions = people
+    .filter((person) => person.canPayOut !== false)
+    .map((person) => ({ value: person.id, label: person.name }));
+  const figures = props.figures;
+  return (
+    <div className="rounded-card-sm border border-border bg-canvas px-[14px] py-3">
+      <div className="mb-[10px] text-compact font-bold text-ink">
+        {t('finance.lotForm.purchaseTitle')}
+      </div>
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-[10px]">
+        <Field label={t('finance.lotForm.seller')} size="compact" required>
+          {(control) => (
+            <SearchSelect
+              {...control}
+              options={(suppliers.data ?? []).map((party) => ({
+                value: party.id,
+                label: party.name,
+              }))}
+              value={props.sellerId}
+              onChange={props.onSeller}
+              placeholder={t('finance.lotForm.sellerPlaceholder')}
+              emptyText={t('finance.lotForm.noSeller')}
+              // The full supplier form is the registry's (not opened from here yet): quick add by name only.
+              add={{
+                fullLabel: t('finance.expenseForm.addParty'),
+                quickLabel: (name) => t('finance.expenseForm.quickParty', { name }),
+                onQuick: quick.add,
+              }}
+              inputClassName="px-3 py-[10px]"
+            />
+          )}
+        </Field>
+        <Field label={t('finance.lotForm.payment')} size="compact" required>
+          {(control) => (
+            <Select
+              {...control}
+              value={props.payment}
+              onChange={(event) => props.onPayment(event.target.value === 'OWED' ? 'OWED' : 'PAID')}
+              className={FORM_INPUT}
+            >
+              <option value="PAID">{t('finance.lotForm.payCash')}</option>
+              <option value="OWED">{t('finance.lotForm.payCredit')}</option>
+            </Select>
+          )}
+        </Field>
+        {props.payment === 'OWED' && (
+          <Field label={t('finance.lotForm.dueDate')} size="compact" required>
+            {(control) => (
+              <Input
+                {...control}
+                type="date"
+                value={props.dueDate}
+                onChange={(event) => props.onDueDate(event.target.value)}
+                className={FORM_INPUT}
+              />
+            )}
+          </Field>
+        )}
+        <Field label={t('finance.lotForm.assignedBy')} size="compact" required>
+          {(control) => (
+            <SearchSelect
+              {...control}
+              options={personOptions}
+              value={props.assignedById}
+              onChange={props.onAssigned}
+              placeholder={t('finance.payment.personPlaceholder')}
+              emptyText={t('finance.payment.noPerson')}
+              inputClassName="px-3 py-[10px]"
+            />
+          )}
+        </Field>
+        {props.payment === 'PAID' && (
+          <Field label={t('finance.lotForm.paidBy')} size="compact" required>
+            {(control) => (
+              <SearchSelect
+                {...control}
+                options={payerOptions}
+                value={props.paidById}
+                onChange={props.onPaid}
+                placeholder={t('finance.payment.personPlaceholder')}
+                emptyText={t('finance.payment.noPerson')}
+                inputClassName="px-3 py-[10px]"
+              />
+            )}
+          </Field>
+        )}
+      </div>
+      {figures && figures.amount > 0 && (
+        <div className="mt-[10px] text-compact font-bold text-ink tnum">
+          {props.payment === 'OWED'
+            ? t('finance.lotForm.sumCredit', { amount: formatMoney(figures.amount) })
+            : t('finance.lotForm.sumCash', {
+                amount: formatMoney(figures.amount),
+                balance: formatMoney(figures.cashBalance),
+              })}
+        </div>
+      )}
+      {figures?.overdraft && (
+        <p className="mt-1 text-badge font-semibold text-danger">
+          {t('finance.lotForm.overdraft')}
+        </p>
+      )}
+    </div>
+  );
+}

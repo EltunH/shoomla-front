@@ -19,6 +19,8 @@ import type {
   shipmentFiguresSchema,
   shipmentLinkStateSchema,
   storageLotCardSchema,
+  storageLotOptionsSchema,
+  storageLotPreviewSchema,
   storageLotListSchema,
   storageLotStatusSchema,
   shipmentListSchema,
@@ -160,6 +162,37 @@ export type StorageLotStatus = z.infer<typeof storageLotStatusSchema>;
 export type StorageLotList = z.infer<typeof storageLotListSchema>;
 export type StorageLotRow = StorageLotList['rows'][number];
 export type StorageLotCard = z.infer<typeof storageLotCardSchema>;
+export type StorageLotOptions = z.infer<typeof storageLotOptionsSchema>;
+export type StorageLotPreview = z.infer<typeof storageLotPreviewSchema>;
+export type StorageLotLineRequest = {
+  varietyName: string;
+  quantityGram: number;
+  unitPrice?: number;
+};
+/** `POST /v1/finance/storage-lots/preview` body (AN-111). */
+export type StorageLotPreviewRequest = {
+  farmId: string;
+  businessDate: string;
+  isPurchase: boolean;
+  product: string;
+  lines: StorageLotLineRequest[];
+  payment?: 'PAID' | 'OWED';
+};
+/** `POST /v1/finance/storage-lots` (AN-111): a purchase carries its seller, payment and persons (R-26). */
+export type StorageLotRequest = Omit<StorageLotPreviewRequest, 'payment'> & {
+  location: { kind: 'OWN' } | { kind: 'EXTERNAL'; partyName: string };
+  warnDays: number;
+  note?: string;
+  overReason?: string;
+  purchase?: {
+    partyId: string;
+    payment: 'PAID' | 'OWED';
+    dueDate?: string;
+    assignedById: string;
+    paidById?: string;
+  };
+  clientUuid: string;
+};
 export type StorageLotFilters = { status: StorageLotStatus | null; q: string };
 export type ShipmentLinkState = z.infer<typeof shipmentLinkStateSchema>;
 export type ShipmentLink = ShipmentLinkState['expenseFor'];

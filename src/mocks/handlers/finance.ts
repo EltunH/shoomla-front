@@ -15,6 +15,7 @@ import {
 import { env } from '@/shared/config/env';
 import { formatMoney } from '@/shared/lib/format';
 import { db } from '../db';
+import type { StorageLot } from '../finance';
 import { EMPLOYEES, TASK_TYPES, WORKER_CATEGORIES } from '../fieldWork';
 import { toRowRanges } from '@/features/field-work';
 import { todayIso } from '@/features/plantings';
@@ -1669,6 +1670,7 @@ function recordIncome(request: Request, data: IncomeData, isSale: boolean) {
     shipReminderDays: data.shipReminderDays ?? null,
     shipmentIds: null,
     lotIds: null,
+    purchaseLotId: null,
     product: data.varietyId ? productNameOf(data.varietyId) : textOf(data.productName) || null,
     quantityGram: data.quantityGram ?? null,
     dueDate: data.dueDate ?? null,
@@ -1871,6 +1873,7 @@ const mayaCosts = (farmIds: string[]) =>
       item.status === 'CONFIRMED' &&
       !item.shipmentIds?.length &&
       !item.lotIds?.length &&
+      !item.purchaseLotId &&
       farmIds.includes(item.farmId),
   );
 const parcelHarvest = (parcelId: string) => {
@@ -2551,6 +2554,101 @@ function shipmentCardOf(request: Request, id: string) {
     : null;
 }
 
+const lotLineBody = z.object({
+  varietyName: z.string(),
+  quantityGram: z.number().int(),
+  unitPrice: z.number().int().nullish(),
+});
+const lotPreviewBody = z.object({
+  farmId: z.string(),
+  businessDate: z.string(),
+  isPurchase: z.boolean(),
+  product: z.string(),
+  lines: z.array(lotLineBody),
+  payment: z.enum(['PAID', 'OWED']).nullish(),
+});
+const lotBody = lotPreviewBody.omit({ payment: true }).extend({
+  location: z.object({ kind: z.enum(['OWN', 'EXTERNAL']), partyName: z.string().nullish() }),
+  warnDays: z.number().int(),
+  note: z.string().nullish(),
+  overReason: z.string().nullish(),
+  purchase: z
+    .object({
+      partyId: z.string(),
+      payment: z.enum(['PAID', 'OWED']),
+      dueDate: z.string().nullish(),
+      assignedById: z.string(),
+      paidById: z.string().nullish(),
+    })
+    .nullish(),
+  clientUuid: z.string(),
+});
+/** Lots older than this many days get the amber date note (P:12195). */
+const LOT_OLD_DAYS = 30;
+/** A typed quantity over the free remainder needs a reason this long (QS-054, P:12204). */
+const LOT_OVER_REASON = 5;
+
+/**
+ * The free remainders of a farm's varieties (P:12144-12148): harvested − sold (as the product balance counts them) −
+ * the open own lots. Soft (R-19): over it only asks a reason; a purchase has none (trade goods are not the harvest).
+ */
+function lotFreeOf(farmId: string, product: string) {
+  const balance = productBalance([farmId]);
+  return (varietyName: string) => {
+    const row = balance.find((item) => item.varietyName === varietyName);
+    const inLots = db.storageLots
+      .filter(
+        (lot) =>
+          lot.farmId === farmId &&
+          lot.status === 'OPEN' &&
+          !lot.isPurchase &&
+          lot.product === product,
+      )
+      .flatMap((lot) => lot.lines)
+      .filter((line) => line.varietyName === varietyName)
+      .reduce((sum, line) => sum + line.quantityGram, 0);
+    const harvested = row?.harvestedGram ?? 0;
+    return { harvestedGram: harvested, freeGram: harvested - (row?.soldGram ?? 0) - inLots };
+  };
+}
+
+function lotPreview(data: z.infer<typeof lotPreviewBody>) {
+  const freeOf = lotFreeOf(data.farmId, data.product);
+  const lines = data.lines.map((line, index) => {
+    if (data.isPurchase || !line.varietyName) {
+      return { index, harvestedGram: null, freeGram: null, isOver: false };
+    }
+    const free = freeOf(line.varietyName);
+    return { index, ...free, isOver: line.quantityGram > free.freeGram };
+  });
+  const amount = data.isPurchase
+    ? data.lines.reduce(
+        (sum, line) => sum + Math.round((line.quantityGram * (line.unitPrice ?? 0)) / 1000),
+        0,
+      )
+    : 0;
+  const cash = kassaOf(data.farmId);
+  return {
+    totalGram: data.lines.reduce((sum, line) => sum + line.quantityGram, 0),
+    isOldDate: daysSince(data.businessDate, todayIso()) > LOT_OLD_DAYS,
+    lines,
+    isOver: lines.some((line) => line.isOver),
+    purchase: data.isPurchase
+      ? {
+          amount,
+          cashBalance: cash,
+          overdraft:
+            data.payment !== 'OWED' && amount > cash
+              ? { balance: cash, shortfall: amount - cash }
+              : null,
+        }
+      : null,
+  };
+}
+
+/** Whole kilograms for a record note («300 kq»). */
+const formatKgPlain = (gram: number) => String(Math.round(gram / 1000));
+
 const shipReminderBody = z.object({ days: z.number().int() });
 const shipReopenBody = z.object({ reason: z.string() });
 
@@ -2712,6 +2810,7 @@ export const financeHandlers = [
       shipReminderDays: null,
       shipmentIds: data.shipmentIds?.length ? data.shipmentIds : null,
       lotIds: null,
+      purchaseLotId: null,
       product: null,
       quantityGram: null,
       dueDate: null,
@@ -3211,6 +3310,7 @@ export const financeHandlers = [
         shipReminderDays: null,
         shipmentIds: null,
         lotIds: null,
+        purchaseLotId: null,
         product: null,
         quantityGram: null,
         dueDate: null,
@@ -3655,6 +3755,184 @@ export const financeHandlers = [
               .includes(q)),
       ),
     });
+  }),
+
+  // AN-111 (inferred path): the form's products and varieties (P:12159-12166): own harvest = what the farm plants,
+  // a purchase = the product registry.
+  http.get(`${v1}/finance/storage-lots/options`, ({ request }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const query = params(request);
+    const farmId = query.get('farmId') ?? '';
+    if (!inUserScope(request, farmId)) return outOfScope();
+    const isPurchase = query.get('isPurchase') === 'true';
+    const planted = new Set(
+      db.plantings
+        .filter((item) =>
+          db.parcels.some((parcel) => parcel.id === item.parcelId && parcel.farmId === farmId),
+        )
+        .map((item) => item.varietyId),
+    );
+    const products = PRODUCTS.filter((item) => isPurchase || item.farmId === farmId)
+      .map((product) => ({
+        name: product.name,
+        varieties: VARIETIES.filter(
+          (item) => item.productId === product.id && (isPurchase || planted.has(item.id)),
+        ).map((item) => item.name),
+      }))
+      .filter((item) => item.varieties.length > 0);
+    // One name once (two farms may both grow «Alma»).
+    const merged = new Map<string, Set<string>>();
+    for (const item of products) {
+      merged.set(item.name, new Set([...(merged.get(item.name) ?? []), ...item.varieties]));
+    }
+    return ok({
+      // The settings' default (P:12142 `cfgLotDays`); the mock has no setting, so the prototype's 90.
+      defaultWarnDays: 90,
+      products: [...merged.entries()]
+        .map(([name, varieties]) => ({ name, varieties: [...varieties].toSorted() }))
+        .toSorted((a, b) => a.name.localeCompare(b.name, 'az')),
+    });
+  }),
+
+  // AN-111 (inferred path): the form's figures (P:12168-12206): free remainder per line, total, the purchase sum and
+  // the kassa check. Nothing is written.
+  http.post(`${v1}/finance/storage-lots/preview`, async ({ request }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const body = lotPreviewBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    if (!inUserScope(request, body.data.farmId)) return outOfScope();
+    return ok(lotPreview(body.data));
+  }),
+
+  // AN-111 (inferred path): «Lotu yarat» (P:12207-12216). A purchase writes its record too (cash or nisyə, R-01,
+  // R-52); an own lot moves no money.
+  http.post(`${v1}/finance/storage-lots`, async ({ request }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const body = lotBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const { data } = body;
+    const retry = db.storageLots.find((lot) => lot.id === db.createdByClient.get(data.clientUuid));
+    if (retry) return ok({ id: retry.id, docNo: retry.docNo }, 201);
+    if (!inUserScope(request, data.farmId)) return outOfScope();
+    if (data.businessDate > todayIso()) return fieldError('businessDate', 'R-17');
+    if (!data.product.trim()) return fieldError('product');
+    const names = data.lines.map((line) => line.varietyName.trim());
+    if (
+      names.length === 0 ||
+      names.some((name) => !name) ||
+      new Set(names).size !== names.length ||
+      data.lines.some((line) => line.quantityGram <= 0)
+    ) {
+      return fieldError('lines', 'R-40');
+    }
+    if (data.warnDays < 1) return fieldError('warnDays');
+    if (data.location.kind === 'EXTERNAL' && (data.location.partyName?.trim().length ?? 0) < 2) {
+      return fieldError('location');
+    }
+    const preview = lotPreview({ ...data, payment: data.purchase?.payment ?? null });
+    if (preview.isOver && (data.overReason?.trim().length ?? 0) < LOT_OVER_REASON) {
+      return fieldError('overReason', 'QS-054');
+    }
+    const purchase = data.purchase;
+    if (data.isPurchase) {
+      if (!purchase || data.lines.some((line) => (line.unitPrice ?? 0) <= 0)) {
+        return fieldError('purchase');
+      }
+      const seller = db.parties.find((party) => party.id === purchase.partyId);
+      if (!seller || !seller.active || seller.farmId !== data.farmId) {
+        return fieldError('partyId', '3.10.5-fk');
+      }
+      if (!isEmployee(purchase.assignedById, [data.farmId]))
+        return fieldError('assignedById', 'R-26');
+      if (purchase.payment === 'OWED' && !purchase.dueDate) return fieldError('dueDate');
+      if (purchase.payment === 'PAID' && !isEmployee(purchase.paidById, [data.farmId])) {
+        return fieldError('paidById', 'R-26');
+      }
+      if (isLocked(data.farmId, data.businessDate)) return locked([data.farmId], data.businessDate);
+      if (preview.purchase?.overdraft) {
+        return apiError(409, 'OVERDRAFT', 'Purchase is over the farm cash balance', {
+          rule: 'R-01',
+          details: { balance: preview.purchase.cashBalance },
+        });
+      }
+    }
+    const sequence = String(db.storageLots.length + 1).padStart(3, '0');
+    const user = userFromRequest(request);
+    const lot: StorageLot = {
+      id: `lot-${sequence}-${String(Date.now())}`,
+      docNo: `LT-${sequence}`,
+      farmId: data.farmId,
+      businessDate: data.businessDate,
+      product: data.product.trim(),
+      lines: data.lines.map((line) => ({
+        varietyName: line.varietyName.trim(),
+        quantityGram: line.quantityGram,
+        unitPrice: data.isPurchase ? (line.unitPrice ?? null) : null,
+      })),
+      isPurchase: data.isPurchase,
+      location:
+        data.location.kind === 'EXTERNAL'
+          ? { kind: 'EXTERNAL', partyName: data.location.partyName?.trim() ?? '' }
+          : { kind: 'OWN' },
+      warnDays: data.warnDays,
+      note: data.note?.trim() || null,
+      overReason: preview.isOver ? (data.overReason?.trim() ?? null) : null,
+      createdByName: user?.name ?? null,
+      createdAt: new Date().toISOString(),
+      status: 'OPEN',
+      closed: null,
+      reopened: [],
+      purchaseEventId: null,
+    };
+    if (data.isPurchase && purchase) {
+      const msNo = String(
+        db.financeEvents.filter((item) => item.docNo.startsWith('MS-')).length + 1,
+      ).padStart(3, '0');
+      const record: FinanceEvent = {
+        id: `ev-ms-${msNo}`,
+        farmId: data.farmId,
+        docNo: `MS-${msNo}`,
+        kind: 'EXPENSE',
+        categoryId: `fc-${data.farmId}-trade-goods`,
+        partyId: purchase.partyId,
+        amount: preview.purchase?.amount ?? 0,
+        payment: purchase.payment,
+        businessDate: data.businessDate,
+        machineId: null,
+        lines: null,
+        note: `${lot.docNo} · ${lot.lines
+          .map(
+            (line) =>
+              `${line.varietyName} ${formatKgPlain(line.quantityGram)} kq × ${formatMoney(line.unitPrice ?? 0)}`,
+          )
+          .join(' + ')}`,
+        lateReason: null,
+        objectGroup: null,
+        product: null,
+        quantityGram: null,
+        dueDate: purchase.payment === 'OWED' ? (purchase.dueDate ?? null) : null,
+        isExport: false,
+        dest: null,
+        phiReason: null,
+        shipReminderDays: null,
+        shipmentIds: null,
+        lotIds: null,
+        purchaseLotId: lot.id,
+        assignedById: purchase.assignedById,
+        paidById: purchase.payment === 'PAID' ? (purchase.paidById ?? null) : null,
+        status: 'CONFIRMED',
+        voidReason: null,
+        createdAt: new Date().toISOString(),
+      };
+      db.financeEvents = [record, ...db.financeEvents];
+      lot.purchaseEventId = record.id;
+    }
+    db.storageLots = [lot, ...db.storageLots];
+    db.createdByClient.set(data.clientUuid, lot.id);
+    return ok({ id: lot.id, docNo: lot.docNo }, 201);
   }),
 
   // AN-111 (inferred path): a lot's card (P:4250-4323).

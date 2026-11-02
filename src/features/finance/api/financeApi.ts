@@ -8,6 +8,8 @@ import {
   shipmentCardSchema,
   storageLotCardSchema,
   storageLotListSchema,
+  storageLotOptionsSchema,
+  storageLotPreviewSchema,
   shipmentListSchema,
   writeOffJournalSchema,
   writeOffPreviewSchema,
@@ -45,6 +47,8 @@ import type {
   CashCountRequest,
   ShipmentFilters,
   StorageLotFilters,
+  StorageLotPreviewRequest,
+  StorageLotRequest,
   WriteOffFilters,
   WriteOffPreviewRequest,
   WriteOffRequest,
@@ -145,6 +149,10 @@ export const financeKeys = {
   storageLots: (farmId: FarmScope, filters: StorageLotFilters) =>
     [...financeKeys.farm(farmId), 'storage-lots', filters] as const,
   storageLot: (id: string) => [...financeKeys.all, 'storage-lot', id] as const,
+  storageLotOptions: (farmId: string, isPurchase: boolean) =>
+    [...financeKeys.farm(farmId), 'storage-lot-options', isPurchase] as const,
+  storageLotPreview: (body: StorageLotPreviewRequest) =>
+    [...financeKeys.farm(body.farmId), 'storage-lot-preview', body] as const,
   salaries: (farmId: FarmScope, month: string) =>
     [...financeKeys.farm(farmId), 'salaries', month] as const,
   salaryPreview: (body: SalaryPreviewRequest) =>
@@ -254,6 +262,25 @@ export const financeApi = {
         ...(filters.q ? { q: filters.q } : {}),
       },
       ...signalOption(signal),
+    }),
+  /** AN-111 (inferred path). */
+  storageLotOptions: (farmId: string, isPurchase: boolean, signal?: AbortSignal) =>
+    apiRequest('/finance/storage-lots/options', storageLotOptionsSchema, {
+      query: { farmId, isPurchase: String(isPurchase) },
+      ...signalOption(signal),
+    }),
+  /** AN-111 (inferred path). */
+  storageLotPreview: (body: StorageLotPreviewRequest, signal?: AbortSignal) =>
+    apiRequest('/finance/storage-lots/preview', storageLotPreviewSchema, {
+      method: 'POST',
+      body,
+      ...signalOption(signal),
+    }),
+  /** AN-111 (inferred path). */
+  createStorageLot: (body: StorageLotRequest) =>
+    apiRequest('/finance/storage-lots', z.object({ id: z.string(), docNo: z.string() }), {
+      method: 'POST',
+      body,
     }),
   /** A lot's card (AN-111, inferred path). */
   storageLot: (id: string, signal?: AbortSignal) =>

@@ -1134,3 +1134,37 @@ export const storageLotCardSchema = storageLotRowSchema.extend({
   /** Linked expenses with this lot's weight share (same shape as a load card's expense line). */
   expenses: z.array(costExpenseLineSchema),
 });
+
+/** `GET /v1/finance/storage-lots/options?farmId&isPurchase` (P:12159-12166): products and their varieties for the lot form. AN-111. */
+export const storageLotOptionsSchema = z.object({
+  /** The settings' default warning days (P:12142); the lot keeps its own (R-45). */
+  defaultWarnDays: z.number().int(),
+  products: z.array(z.object({ name: z.string(), varieties: z.array(z.string()) })),
+});
+
+/**
+ * `POST /v1/finance/storage-lots/preview` (P:12168-12206): the free remainder per own-harvest line (harvested − sold −
+ * open lots), the total, the 30-day date note and a purchase's sum with the kassa check. AN-111, inferred, mocked.
+ */
+export const storageLotPreviewSchema = z.object({
+  totalGram: z.number().int(),
+  isOldDate: z.boolean(),
+  lines: z.array(
+    z.object({
+      index: z.number().int(),
+      /** Null for a purchase line or a line without its variety yet. */
+      harvestedGram: z.number().int().nullable(),
+      freeGram: z.number().int().nullable(),
+      isOver: z.boolean(),
+    }),
+  ),
+  /** A line over its free remainder: the lot needs a reason (QS-054). */
+  isOver: z.boolean(),
+  purchase: z
+    .object({
+      amount: z.number().int(),
+      cashBalance: z.number().int(),
+      overdraft: z.object({ balance: z.number().int(), shortfall: z.number().int() }).nullable(),
+    })
+    .nullable(),
+});

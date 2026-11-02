@@ -4,6 +4,7 @@ import { plantingKeys } from '@/features/plantings';
 import { partyKeys } from '@/features/registry';
 import { isApiError } from '@/shared/api';
 import type {
+  StorageLotRequest,
   WriteOffRequest,
   CashCountRequest,
   CashOperationRequest,
@@ -72,6 +73,15 @@ export function useSetWriteOffValueMutation() {
   return useMutation({
     mutationFn: ({ id, value }: { id: string; value: number | null }) =>
       financeApi.setWriteOffValue(id, value),
+    onSettled: (_data, error) => refresh(error),
+  });
+}
+
+/** A new lot (AN-111); a purchase also writes its record, so the money reads change. */
+export function useCreateStorageLotMutation() {
+  const refresh = useFinanceRefresh();
+  return useMutation({
+    mutationFn: (body: StorageLotRequest) => financeApi.createStorageLot(body),
     onSettled: (_data, error) => refresh(error),
   });
 }

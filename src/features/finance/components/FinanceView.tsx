@@ -22,6 +22,8 @@ import { WriteOffRecordDialog } from './WriteOffRecordDialog';
 import { WriteOffsView } from './WriteOffsView';
 import { PeriodLockDialog } from './PeriodLockDialog';
 import { ShipmentsView } from './ShipmentsView';
+import { StorageLotDialog } from './StorageLotDialog';
+import { StorageLotForm } from './StorageLotForm';
 import { StorageLotsView } from './StorageLotsView';
 import { shipmentLinkStateSchema } from '../schemas';
 import type { TopUp } from './MoneyFormNotes';
@@ -49,17 +51,20 @@ const LIVE: ReadonlySet<FinanceTab> = new Set([
   'opex',
   'capex',
   'shipments',
+  'storage-lots',
   'write-offs',
 ]);
 
 /** The header primary's drawer on the tabs that have one besides Məsrəf. */
-const DRAWER_OF: Partial<Record<FinanceTab, 'cash' | 'capex' | 'income' | 'writeOff'>> = {
+const DRAWER_OF: Partial<Record<FinanceTab, 'cash' | 'capex' | 'income' | 'writeOff' | 'lot'>> = {
   'write-offs': 'writeOff',
   cash: 'cash',
   capex: 'capex',
   income: 'income',
   // «Yeni satış (göndərmə)»: a sale is a load, so it is the Gəlir drawer (P:16434).
   shipments: 'income',
+  // «Yeni lot» (P:16433).
+  'storage-lots': 'lot',
 };
 
 /**
@@ -98,9 +103,16 @@ export function FinanceView() {
     | { kind: 'capex' }
     | { kind: 'income' }
     | { kind: 'writeOff' }
+    | { kind: 'lot' }
     | null
   >(null);
   const [isLockOpen, setIsLockOpen] = useState(false);
+  // A lot just created opens its card, like the prototype (P:12216).
+  const [createdLot, setCreatedLot] = useState<{
+    id: string;
+    docNo: string;
+    product: string;
+  } | null>(null);
   // A load card's «+ Xərc əlavə et» navigates here with its load: the drawer opens once per navigation (React's
   // «adjust state on change»), not again on a reload.
   const location = useLocation();
@@ -256,6 +268,22 @@ export function FinanceView() {
             }
           }}
           onTopUp={(topUp) => setDrawer({ kind: 'cash', topUp })}
+        />
+      )}
+      {drawer?.kind === 'lot' && (
+        <StorageLotForm
+          activeFarmId={farmId}
+          onClose={() => setDrawer(null)}
+          onCreated={(lot) => {
+            setDrawer(null);
+            setCreatedLot(lot);
+          }}
+        />
+      )}
+      {createdLot && (
+        <StorageLotDialog
+          row={{ ...createdLot, status: 'OPEN' }}
+          onClose={() => setCreatedLot(null)}
         />
       )}
       {drawer?.kind === 'writeOff' && (

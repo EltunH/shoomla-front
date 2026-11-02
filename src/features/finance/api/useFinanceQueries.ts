@@ -4,6 +4,7 @@ import type {
   SalaryPreviewRequest,
   ShipmentFilters,
   StorageLotFilters,
+  StorageLotPreviewRequest,
   WriteOffFilters,
   WriteOffPreviewRequest,
   MayaFilters,
@@ -87,6 +88,27 @@ export function useStorageLotsQuery(farmId: string | null, filters: StorageLotFi
   return useQuery({
     queryKey: financeKeys.storageLots(farmId, filters),
     queryFn: ({ signal }) => financeApi.storageLots(farmId, filters, signal),
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** Products and varieties of the lot form (AN-111). */
+export function useStorageLotOptionsQuery(farmId: string, isPurchase: boolean) {
+  return useQuery({
+    queryKey: financeKeys.storageLotOptions(farmId, isPurchase),
+    queryFn: farmId
+      ? ({ signal }) => financeApi.storageLotOptions(farmId, isPurchase, signal)
+      : skipToken,
+  });
+}
+
+/** The lot form's figures (AN-111); asked once a farm and a product are picked. */
+export function useStorageLotPreviewQuery(body: StorageLotPreviewRequest | null) {
+  return useQuery({
+    queryKey: body
+      ? financeKeys.storageLotPreview(body)
+      : [...financeKeys.all, 'storage-lot-preview'],
+    queryFn: body ? ({ signal }) => financeApi.storageLotPreview(body, signal) : skipToken,
     placeholderData: keepPreviousData,
   });
 }

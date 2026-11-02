@@ -3479,3 +3479,135 @@ test('Saxlama lotları: Baxış sees no «+ Xərc əlavə et»; no lots says how
   renderApp(`${MODULE_PATHS.finance}?tab=storage-lots`);
   expect(await screen.findByText(t('finance.lots.empty'))).toBeVisible();
 });
+
+// «Yeni saxlama lotu» (FINANCE_SPEC 2.7, 17r-2, AN-111 mocked).
+async function openLotForm() {
+  signInAs('sahib@shoomla.az');
+  const view = renderApp(`${MODULE_PATHS.finance}?tab=storage-lots`);
+  await view.user.click(
+    await screen.findByRole('button', { name: t('finance.tabs.storage-lots.action') }),
+  );
+  const form = within(await screen.findByRole('dialog', { name: t('finance.lotForm.title') }));
+  return { ...view, form };
+}
+
+test('new lot (own harvest): the free remainder from the backend, an outside place, created and opened', async () => {
+  const { user, form } = await openLotForm();
+  await user.selectOptions(
+    await form.findByRole('combobox', { name: new RegExp(`^${t('finance.lotForm.product')}`) }),
+    'Alma',
+  );
+  await pick(
+    user,
+    form.getByRole('combobox', { name: t('finance.lotForm.lineVariety', { n: 1 }) }),
+    'Fuji',
+  );
+  await user.type(
+    form.getByRole('textbox', { name: t('finance.lotForm.lineKg', { n: 1 }) }),
+    '100',
+  );
+  expect(await form.findByText(/^sərbəst: /)).toBeVisible();
+  await user.click(form.getByRole('button', { name: t('finance.lotForm.placeExternal') }));
+  const save = form.getByRole('button', { name: t('finance.lotForm.save') });
+  expect(save).toBeDisabled();
+  await user.type(
+    form.getByRole('textbox', { name: new RegExp(`^${t('finance.lotForm.externalParty')}`) }),
+    'Xaçmaz Soyuducu',
+  );
+  await waitFor(() => expect(save).toBeEnabled());
+  await user.click(save);
+  expect(await screen.findByText(t('finance.lotForm.saved', { docNo: 'LT-003' }))).toBeVisible();
+  expect(await screen.findByRole('dialog', { name: 'LT-003 · Alma' })).toBeVisible();
+  expect(db.storageLots[0]).toMatchObject({
+    docNo: 'LT-003',
+    product: 'Alma',
+    lines: [{ varietyName: 'Fuji', quantityGram: 100_000, unitPrice: null }],
+    location: { kind: 'EXTERNAL', partyName: 'Xaçmaz Soyuducu' },
+    warnDays: 90,
+    purchaseEventId: null,
+  });
+});
+
+test('new lot: over the free remainder needs a reason; the same variety twice is refused', async () => {
+  const { user, form } = await openLotForm();
+  await user.selectOptions(
+    await form.findByRole('combobox', { name: new RegExp(`^${t('finance.lotForm.product')}`) }),
+    'Alma',
+  );
+  await pick(
+    user,
+    form.getByRole('combobox', { name: t('finance.lotForm.lineVariety', { n: 1 }) }),
+    'Golden',
+  );
+  await user.type(
+    form.getByRole('textbox', { name: t('finance.lotForm.lineKg', { n: 1 }) }),
+    '99999',
+  );
+  expect(await form.findByText(t('finance.lotForm.overTitle'))).toBeVisible();
+  const save = form.getByRole('button', { name: t('finance.lotForm.save') });
+  expect(save).toBeDisabled();
+  await user.type(
+    form.getByRole('textbox', { name: t('finance.lotForm.overTitle') }),
+    'keçən ildən',
+  );
+  await waitFor(() => expect(save).toBeEnabled());
+  await user.click(form.getByRole('button', { name: t('finance.lotForm.addLine') }));
+  await pick(
+    user,
+    form.getByRole('combobox', { name: t('finance.lotForm.lineVariety', { n: 2 }) }),
+    'Golden',
+  );
+  expect(form.getByText(t('finance.lotForm.duplicate'))).toBeVisible();
+  expect(save).toBeDisabled();
+});
+
+test('new lot (purchase): the sum and kassa from the backend, a cash purchase record out of the cost price', async () => {
+  const { user, form } = await openLotForm();
+  await user.click(form.getByRole('button', { name: t('finance.lotForm.sourcePurchase') }));
+  await user.selectOptions(
+    await form.findByRole('combobox', { name: new RegExp(`^${t('finance.lotForm.product')}`) }),
+    'Alma',
+  );
+  await pick(
+    user,
+    form.getByRole('combobox', { name: t('finance.lotForm.lineVariety', { n: 1 }) }),
+    'Fuji',
+  );
+  await user.type(
+    form.getByRole('textbox', { name: t('finance.lotForm.lineKg', { n: 1 }) }),
+    '100',
+  );
+  await user.type(
+    form.getByRole('textbox', { name: t('finance.lotForm.linePrice', { n: 1 }) }),
+    '0,8',
+  );
+  expect(await form.findByText(/^Alış cəmi: 80 ₼ — kassadan çıxır/)).toBeVisible();
+  await pick(
+    user,
+    form.getByRole('combobox', { name: new RegExp(`^${t('finance.lotForm.seller')}`) }),
+    'Box Pak MMC',
+  );
+  await pick(
+    user,
+    form.getByRole('combobox', { name: new RegExp(`^${t('finance.lotForm.assignedBy')}`) }),
+    'Elşən Quliyev',
+  );
+  await pick(
+    user,
+    form.getByRole('combobox', { name: new RegExp(`^${t('finance.lotForm.paidBy')}`) }),
+    'Elşən Quliyev',
+  );
+  const save = form.getByRole('button', { name: t('finance.lotForm.save') });
+  await waitFor(() => expect(save).toBeEnabled());
+  await user.click(save);
+  expect(await screen.findByText(t('finance.lotForm.saved', { docNo: 'LT-003' }))).toBeVisible();
+  const lot = db.storageLots[0];
+  expect(lot).toMatchObject({ isPurchase: true, lines: [{ varietyName: 'Fuji', unitPrice: 80 }] });
+  expect(db.financeEvents[0]).toMatchObject({
+    categoryId: 'fc-f1-trade-goods',
+    amount: 8_000,
+    payment: 'PAID',
+    partyId: 'pty-s-03',
+    purchaseLotId: lot?.id,
+  });
+});
