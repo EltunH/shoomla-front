@@ -1,4 +1,3 @@
-import type { TFunction } from 'i18next';
 import { Truck } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -8,13 +7,7 @@ import { useWriteErrorText } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
 import { isApiError } from '@/shared/api';
 import { MODULE_PATHS } from '@/shared/config/routes';
-import {
-  formatDate,
-  formatDateTime,
-  formatKg,
-  formatMoney,
-  formatPerKg,
-} from '@/shared/lib/format';
+import { formatDateTime, formatKg, formatMoney } from '@/shared/lib/format';
 import { Button, ConfirmDialog, ErrorState, ListSkeleton, Textarea, toast } from '@/shared/ui';
 import {
   useSetShipmentReminderMutation,
@@ -22,8 +15,8 @@ import {
 } from '../api/useFinanceMutations';
 import { useShipmentCardQuery } from '../api/useFinanceQueries';
 import { financePermissions } from '../permissions';
-import { percentText, signedMoney } from '../records';
-import type { ShipmentCard as Card, ShipmentLine, ShipmentLinkState } from '../types';
+import { costLineRow, perKgText, percentText, signedMoney } from '../records';
+import type { ShipmentCard as Card, ShipmentLinkState } from '../types';
 
 /** Prototype column widths (P:3394-3399): MADDƏ · DETAL · PAY · MƏBLƏĞ · ₼/KQ. */
 const COL = {
@@ -35,9 +28,6 @@ const COL = {
 };
 const HEAD = 'text-caption font-extrabold tracking-[.05em] text-brand-700';
 const REOPEN_REASON = 3;
-
-const perKg = (value: number | null) =>
-  value === null ? '—' : formatPerKg(value, { unit: false });
 
 /** The load's own refusals (AN-112 rules) in words; the rest through the shared write-error text. */
 function useShipmentErrorText() {
@@ -69,7 +59,7 @@ export function ShipmentCard({ id }: { id: string }) {
   const data = card.data;
   const isComplete = data.net !== null;
   const kg = formatKg(data.quantityGram);
-  const rows = data.lines.map((line) => lineRow(line, kg, t));
+  const rows = data.lines.map((line) => costLineRow(line, kg, t));
   const totals = [
     {
       label: t('finance.shipments.card.full'),
@@ -79,14 +69,14 @@ export function ShipmentCard({ id }: { id: string }) {
       value: isComplete
         ? formatMoney(data.fullCost)
         : t('finance.shipments.fullPartial', { amount: formatMoney(data.fullCost) }),
-      perKg: perKg(data.fullPerKgE4),
+      perKg: perKgText(data.fullPerKgE4),
       tone: 'text-warning',
     },
     {
       label: t('finance.shipments.card.sale'),
       detail: `${kg} × ${t('finance.income.perKg', { price: formatMoney(data.unitPrice) })}`,
       value: formatMoney(data.revenue),
-      perKg: perKg(data.revenuePerKgE4),
+      perKg: perKgText(data.revenuePerKgE4),
       tone: 'text-ink',
     },
     {
@@ -98,7 +88,7 @@ export function ShipmentCard({ id }: { id: string }) {
               percent: percentText(data.marginPercent),
             }),
       value: data.net === null ? '—' : signedMoney(data.net),
-      perKg: perKg(data.netPerKgE4),
+      perKg: perKgText(data.netPerKgE4),
       tone: data.net === null ? 'text-subtle' : data.net >= 0 ? 'text-brand-700' : 'text-danger',
     },
   ];
@@ -378,52 +368,4 @@ function ShipmentCloseDialog({
       )}
     </ConfirmDialog>
   );
-}
-
-/** One cost part as the prototype's table row (P:16005-16008). */
-function lineRow(line: ShipmentLine, kg: string, t: TFunction) {
-  switch (line.kind) {
-    case 'PRODUCTION':
-      return {
-        name: t('finance.shipments.card.production'),
-        detail:
-          line.rateE4 === null
-            ? t('finance.shipments.card.productionMissing')
-            : t('finance.shipments.card.productionDetail', { kg, rate: formatPerKg(line.rateE4) }),
-        share: line.amount === null ? '—' : '100%',
-        amount: line.amount === null ? '—' : formatMoney(line.amount),
-        perKg: perKg(line.rateE4),
-      };
-    case 'EXPENSE':
-      return {
-        name: `${line.docNo} · ${line.categoryName}`,
-        detail: [
-          line.partyName,
-          formatDate(line.businessDate),
-          line.payment === 'OWED' && t('finance.shipments.card.owed'),
-          line.payment === 'RETRO' && t('finance.shipments.card.retro'),
-          line.sharePercent !== null &&
-            t('finance.shipments.card.recordTotal', { amount: formatMoney(line.recordAmount) }),
-        ]
-          .filter(Boolean)
-          .join(' · '),
-        share:
-          line.sharePercent === null
-            ? '100%'
-            : t('finance.shipments.card.share', {
-                amount: formatMoney(line.recordAmount),
-                percent: percentText(line.sharePercent),
-              }),
-        amount: formatMoney(line.amount),
-        perKg: perKg(line.perKgE4),
-      };
-    case 'TARA':
-      return {
-        name: t('finance.shipments.card.tara'),
-        detail: t('finance.shipments.card.taraDetail', { docNos: line.docNos.join(', ') }),
-        share: '—',
-        amount: formatMoney(line.amount),
-        perKg: perKg(line.perKgE4),
-      };
-  }
 }

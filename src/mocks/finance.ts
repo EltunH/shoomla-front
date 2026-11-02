@@ -117,6 +117,8 @@ export type FinanceEvent = {
   shipReminderDays: number | null;
   /** Sales this expense is a shipment cost of (`gsLinks`, P:12306, AN-112): out of the cost price, on the shipments. */
   shipmentIds: string[] | null;
+  /** Storage lots this expense is a lot cost of (`lotLinks`, P:12120, AN-111): exclusive with `shipmentIds` (R-41a). */
+  lotIds: string[] | null;
   /** R-26: who ordered it; who paid it (PAID only). */
   assignedById: string | null;
   paidById: string | null;
@@ -124,6 +126,73 @@ export type FinanceEvent = {
   voidReason: string | null;
   createdAt: string;
 };
+
+/**
+ * Saxlama lotu `LT-` (N8, R-40..R-45, AN-111): a batch kept without a sale - own harvest or a purchase (trade goods),
+ * in our place or at another party's. Names (inferred).
+ */
+export type StorageLot = {
+  id: string;
+  docNo: string;
+  farmId: string;
+  businessDate: string;
+  /** Product name, e.g. «Alma». */
+  product: string;
+  /** One per variety; a purchase line carries its price in qəpik per kq. */
+  lines: { varietyName: string; quantityGram: number; unitPrice: number | null }[];
+  isPurchase: boolean;
+  location: { kind: 'OWN' } | { kind: 'EXTERNAL'; partyName: string };
+  /** Days before the amber age warning (default 90, P:12142). */
+  warnDays: number;
+  note: string | null;
+  createdByName: string | null;
+  createdAt: string;
+  status: 'OPEN' | 'CLOSED';
+  closed: { closedAt: string; closedByName: string | null } | null;
+  reopened: { at: string; byName: string | null; reason: string }[];
+  /** The purchase record of a bought lot (`buyFin`, P:12214). */
+  purchaseEventId: string | null;
+};
+
+/** Two own-harvest lots of Quba Bağı: one fresh, one past its warning days (the prototype seed has none). */
+export const seedStorageLots = (): StorageLot[] => [
+  {
+    id: 'lot-001',
+    docNo: 'LT-001',
+    farmId: 'f1',
+    businessDate: '2026-07-20',
+    product: 'Alma',
+    lines: [{ varietyName: 'Golden', quantityGram: 300_000, unitPrice: null }],
+    isPurchase: false,
+    location: { kind: 'EXTERNAL', partyName: 'Quba Soyuducu MMC' },
+    warnDays: 90,
+    note: null,
+    createdByName: 'Elçin Şəfa',
+    createdAt: '2026-07-20T10:00:00.000Z',
+    status: 'OPEN',
+    closed: null,
+    reopened: [],
+    purchaseEventId: null,
+  },
+  {
+    id: 'lot-002',
+    docNo: 'LT-002',
+    farmId: 'f1',
+    businessDate: '2026-10-05',
+    product: 'Alma',
+    lines: [{ varietyName: 'Golden', quantityGram: 500_000, unitPrice: null }],
+    isPurchase: false,
+    location: { kind: 'OWN' },
+    warnDays: 90,
+    note: 'Soyuq anbar, 2-ci kamera',
+    createdByName: 'Elçin Şəfa',
+    createdAt: '2026-10-05T09:30:00.000Z',
+    status: 'OPEN',
+    closed: null,
+    reopened: [],
+    purchaseEventId: null,
+  },
+];
 
 /** A closed load: its card figures frozen at the closing (P:16031, AN-112). */
 export type ShipmentClosure = {
@@ -196,6 +265,7 @@ const event = (
   phiReason: null,
   shipReminderDays: null,
   shipmentIds: null,
+  lotIds: null,
   assignedById: null,
   paidById: null,
   status: 'CONFIRMED',

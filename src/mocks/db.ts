@@ -14,7 +14,13 @@ import { parcelFigures } from './land';
 import { seedAttendanceDays } from './attendance';
 import { seedWorkEntries } from './fieldWork';
 import { seedFuelIssues } from './machinery';
-import { seedCashOperations, seedFinanceEvents, seedPartyOpenings, type Payment } from './finance';
+import {
+  seedCashOperations,
+  seedFinanceEvents,
+  seedPartyOpenings,
+  seedStorageLots,
+  type Payment,
+} from './finance';
 import { seedDisposals, seedPurchases, seedStockBatches } from './materials';
 import type { ManualWriteOff, ShipmentClosure } from './finance';
 import { seedLosses, seedPlantings, seedSeasons } from './plantings';
@@ -84,6 +90,8 @@ export const db = {
   mayaForecasts: new Map<string, { expectedGram: number; price: number | null }>(),
   /** Closed shipments by sale id (AN-112); the seed has none. */
   shipmentClosures: new Map<string, ShipmentClosure>(),
+  /** Saxlama lotları `LT-` (AN-111). */
+  storageLots: seedStorageLots(),
   /** Issued access tokens -> user id. */
   tokens: new Map<string, string>(),
   /** Idempotency: POST clientUuid -> created record id. */
@@ -119,6 +127,7 @@ export function resetMockDb() {
   db.driverPaySequence = 1;
   db.mayaForecasts.clear();
   db.shipmentClosures.clear();
+  db.storageLots = seedStorageLots();
   db.writeOffs = [];
   db.writeOffValues.clear();
   db.writeOffDeleted.clear();

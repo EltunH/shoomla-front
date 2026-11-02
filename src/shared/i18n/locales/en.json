@@ -1462,7 +1462,6 @@
         "date": "The lock date must be before today — locking today would stop today's kassa."
       }
     },
-    "notBuilt": "This section is coming soon.",
     "tabs": {
       "income": {
         "label": "Income",
@@ -1494,7 +1493,6 @@
       },
       "storage-lots": {
         "label": "Storage lots",
-        "subtitle": "Produce batches stored unsold — costs collect on the lot, sales take from it",
         "action": "New lot"
       },
       "write-offs": {
@@ -2674,6 +2672,80 @@
         "addCost": "+ Add cost",
         "addCostHint": "Logistics, cold store, sorting… — a cost linked to this shipment"
       }
+    },
+    "lots": {
+      "search": "search: LT-no., product, variety, place…",
+      "all": "All",
+      "status": {
+        "OPEN": "Open",
+        "CLOSED": "Final"
+      },
+      "count": "{{count}} lots · {{open}} open",
+      "note": "Lot = a product batch sent out WITHOUT a sale (cold store, an outside store or right at the farm). Logistics · cold-store fees · sorting · crate costs gather on the lot WITHOUT recording income; when a sale takes from the lot, its cost moves to the sale. After «Finalise» no cost is booked to the lot (Owner only).",
+      "empty": "No storage lots yet. Lot = a product batch sent out WITHOUT a sale (cold store, an outside store or right at the farm). Create one with «+ New lot»; costs gather through «Link to lot» in the expense form; the sale form's «Take from lot» moves the cost to the sale.",
+      "emptyFiltered": "No lot matches the filter.",
+      "colDoc": "LT-no.",
+      "colDate": "Date",
+      "colProduct": "Product · varieties",
+      "colPlace": "Place",
+      "colInitial": "Initial",
+      "colLeft": "Left",
+      "colFull": "Full cost",
+      "colPerKg": "₼/kg",
+      "colAge": "Age",
+      "colStatus": "Status",
+      "rowTitle": "Lot card — click the row",
+      "openOf": "{{docNo}} — open the lot card",
+      "purchase": "BOUGHT",
+      "locOwn": "{{name}} — own",
+      "locExternal": "{{name}} — outside",
+      "age_one": "{{count}} day",
+      "age_other": "{{count}} days",
+      "ageOver": " — OVER THE LIMIT",
+      "open": "open",
+      "openCard": "OPEN",
+      "closed": "FINAL",
+      "cardTitle": "{{docNo}} · {{product}}",
+      "cardSub": "storage lot — the card is LIVE",
+      "metaDate": "Date",
+      "metaSource": "Source",
+      "sourceOwn": "Own harvest",
+      "sourcePurchase": "BOUGHT — {{party}} · {{docNo}} · {{amount}}",
+      "sourcePurchaseMissing": "BOUGHT — purchase record not found",
+      "metaPayment": "Payment",
+      "metaFarm": "Source farm",
+      "metaBuyerFarm": "Buying farm",
+      "metaPlace": "Place",
+      "metaAge": "Age",
+      "metaWarn": "Warning limit",
+      "warnValue_one": "{{count}} day — the lot's own field",
+      "warnValue_other": "{{count}} days — the lot's own field",
+      "metaNote": "Note",
+      "metaCreated": "Created by",
+      "metaClosed": "FINALISED BY",
+      "metaReopened": "Reopened",
+      "payCash": "CASH — paid from the cash box ({{amount}})",
+      "payCovered": "ON CREDIT — settled: an earlier payment / advance to {{party}} covers it (0 ₼ to pay)",
+      "payPartial": "ON CREDIT — partly settled · {{amount}} to pay",
+      "payOwed": "ON CREDIT — {{amount}} to pay",
+      "payDue": " · due {{date}}",
+      "sortsTitle": "LEFT BY VARIETY — goes down as sales take from the lot",
+      "colSort": "VARIETY",
+      "colInitialUp": "INITIAL",
+      "colSold": "SOLD",
+      "colLeftUp": "LEFT",
+      "costTitle": "LOT COST CARD — production + linked costs (live)",
+      "addCostHint": "Logistics, cold-store fee, sorting… — a cost linked to this lot",
+      "lineOwn": "Production — {{variety}}",
+      "linePurchase": "Purchase — {{variety}}",
+      "lineDetailOwn": "{{kg}} × {{rate}} — live variety cost",
+      "lineDetailPurchase": "{{kg}} × {{rate}} — purchase price",
+      "totalVariety": "TOTAL — {{variety}}",
+      "totalVarietyDetail": "{{kg}} × {{rate}} ₼/kg — the variety's own production + its weight share of the lot costs",
+      "averageNote": " · the ₼/kg column is an AVERAGE — variety costs above",
+      "left": "LEFT",
+      "leftDetail": "sold {{sold}} / {{all}}",
+      "costHint": "LIVE figures — production cost from the variety cost, the card updates as costs are linked (not frozen). A lot cost does NOT enter the variety cost (R-41 — never counted twice). When a sale takes from the lot, the cost moves to the sale's load card."
     }
   }
 }

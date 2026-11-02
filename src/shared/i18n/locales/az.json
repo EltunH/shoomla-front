@@ -1462,7 +1462,6 @@
         "date": "Kilid tarixi bu gündən əvvəl olmalıdır — bu günü bağlamaq günün kassasını dayandırar."
       }
     },
-    "notBuilt": "Bu bölmə tezliklə əlavə olunacaq.",
     "tabs": {
       "income": {
         "label": "Gəlir",
@@ -1494,7 +1493,6 @@
       },
       "storage-lots": {
         "label": "Saxlama lotları",
-        "subtitle": "Satışsız saxlanılan məhsul partiyaları — xərc lota yığılır, satış lotdan götürür",
         "action": "Yeni lot"
       },
       "write-offs": {
@@ -2674,6 +2672,80 @@
         "addCost": "+ Xərc əlavə et",
         "addCostHint": "Logistika, soyuducu, çeşidləmə… — bu göndərməyə bağlı xərc"
       }
+    },
+    "lots": {
+      "search": "axtar: LT-№, məhsul, sort, yer…",
+      "all": "Hamısı",
+      "status": {
+        "OPEN": "Açıq",
+        "CLOSED": "Yekun"
+      },
+      "count": "{{count}} lot · {{open}} açıq",
+      "note": "Lot = SATIŞSIZ göndərilən məhsul partiyası (soyuducu, kənar anbar və ya elə bağda). Logistika · soyuducu haqqı · çeşidləmə · tara xərcləri GƏLİR YAZMADAN lota yığılır; satış lotdan götürəndə maya satışa keçir. «Yekunlaşdır»dan sonra lota xərc yazılmır (yalnız Sahib).",
+      "empty": "Hələ saxlama lotu yoxdur. Lot = SATIŞSIZ göndərilən məhsul partiyası (soyuducu, kənar anbar və ya elə bağda). «+ Yeni lot» ilə yaradın; xərclər Məsrəf formasında «Lota bağla» ilə yığılır; satış formasında «Lotdan götür» maya-nı satışa keçirir.",
+      "emptyFiltered": "Filtrə uyğun lot yoxdur.",
+      "colDoc": "LT-№",
+      "colDate": "Tarix",
+      "colProduct": "Məhsul · sortlar",
+      "colPlace": "Yer",
+      "colInitial": "İlkin",
+      "colLeft": "Qalıq",
+      "colFull": "Tam maya",
+      "colPerKg": "₼/kq",
+      "colAge": "Yaş",
+      "colStatus": "Status",
+      "rowTitle": "Lot kartı — sətrə klik",
+      "openOf": "{{docNo}} — lot kartını aç",
+      "purchase": "ALIŞ",
+      "locOwn": "{{name}} — öz",
+      "locExternal": "{{name}} — kənar",
+      "age_one": "{{count}} gün",
+      "age_other": "{{count}} gün",
+      "ageOver": " — HƏDDİ AŞIB",
+      "open": "açıq",
+      "openCard": "AÇIQ",
+      "closed": "YEKUN",
+      "cardTitle": "{{docNo}} · {{product}}",
+      "cardSub": "saxlama lotu — kart CANLIDIR",
+      "metaDate": "Tarix",
+      "metaSource": "Mənbə",
+      "sourceOwn": "Öz yığımı",
+      "sourcePurchase": "ALIŞ — {{party}} · {{docNo}} · {{amount}}",
+      "sourcePurchaseMissing": "ALIŞ — alış qeydi tapılmadı",
+      "metaPayment": "Ödəniş",
+      "metaFarm": "Mənbə bağ",
+      "metaBuyerFarm": "Alan bağ",
+      "metaPlace": "Yer",
+      "metaAge": "Yaş",
+      "metaWarn": "Xəbərdarlıq həddi",
+      "warnValue_one": "{{count}} gün — lotun öz sahəsi",
+      "warnValue_other": "{{count}} gün — lotun öz sahəsi",
+      "metaNote": "Qeyd",
+      "metaCreated": "Yaradıb",
+      "metaClosed": "YEKUNLAŞDIRIB",
+      "metaReopened": "Yenidən açılıb",
+      "payCash": "NAĞD — kassadan ödənilib ({{amount}})",
+      "payCovered": "NİSYƏ — bağlanıb: {{party}}-ya əvvəlki ödəniş/avans bu borcu örtür (veriləcək 0 ₼)",
+      "payPartial": "NİSYƏ — qismən bağlanıb · veriləcək {{amount}}",
+      "payOwed": "NİSYƏ — veriləcək {{amount}}",
+      "payDue": " · son {{date}}",
+      "sortsTitle": "SORT-SORT QALIQ — satış lotdan götürdükcə azalır",
+      "colSort": "SORT",
+      "colInitialUp": "İLKİN",
+      "colSold": "SATILIB",
+      "colLeftUp": "QALIQ",
+      "costTitle": "LOT MAYA KARTI — istehsal + bağlı xərclər (canlı)",
+      "addCostHint": "Logistika, soyuducu haqqı, çeşidləmə… — bu lota bağlı xərc",
+      "lineOwn": "İstehsal — {{variety}}",
+      "linePurchase": "Alış — {{variety}}",
+      "lineDetailOwn": "{{kg}} × {{rate}} — canlı sort-maya",
+      "lineDetailPurchase": "{{kg}} × {{rate}} — alış qiyməti",
+      "totalVariety": "CƏM — {{variety}}",
+      "totalVarietyDetail": "{{kg}} × {{rate}} ₼/kq — sortun öz istehsalı + lot xərclərinin çəki payı",
+      "averageNote": " · ₼/kq sütunu ORTAdır — sort mayaları yuxarıda",
+      "left": "QALIQ",
+      "leftDetail": "satılıb {{sold}} / {{all}}",
+      "costHint": "CANLI hesabdır — istehsal mayası sort-mayadan, xərclər bağlandıqca kart yenilənir (möhür yox). Lot xərci sort-mayaya GİRMİR (R-41 — ikiqat sayılmır). Satış lotdan götürəndə maya satışın partiya kartına keçir."
     }
   }
 }

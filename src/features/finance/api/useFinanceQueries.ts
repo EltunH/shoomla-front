@@ -3,6 +3,7 @@ import { EMPTY_SALE_FILTERS } from '../records';
 import type {
   SalaryPreviewRequest,
   ShipmentFilters,
+  StorageLotFilters,
   WriteOffFilters,
   WriteOffPreviewRequest,
   MayaFilters,
@@ -78,6 +79,23 @@ export function useShipmentCardQuery(id: string) {
   return useQuery({
     queryKey: financeKeys.shipmentCard(id),
     queryFn: ({ signal }) => financeApi.shipmentCard(id, signal),
+  });
+}
+
+/** Saxlama lotları (AN-111); the last answer stays while a filter reloads. */
+export function useStorageLotsQuery(farmId: string | null, filters: StorageLotFilters) {
+  return useQuery({
+    queryKey: financeKeys.storageLots(farmId, filters),
+    queryFn: ({ signal }) => financeApi.storageLots(farmId, filters, signal),
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** A lot's card (AN-111). */
+export function useStorageLotQuery(id: string) {
+  return useQuery({
+    queryKey: financeKeys.storageLot(id),
+    queryFn: ({ signal }) => financeApi.storageLot(id, signal),
   });
 }
 

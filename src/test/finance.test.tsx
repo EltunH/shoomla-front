@@ -3410,3 +3410,72 @@ test('shipment cost: a load closed meanwhile blocks the save with the prototype 
     }),
   ).rejects.toMatchObject({ rule: 'ship-closed' });
 });
+
+// V7 Saxlama lotları (FINANCE_SPEC 2.7, 17r-1, AN-111 mocked).
+test('Saxlama lotları: rows and counts are the backend figures; chips and search go to it; a row opens the lot card', async () => {
+  const requests: URL[] = [];
+  const onRequest = ({ request }: { request: Request }) => {
+    const url = new URL(request.url);
+    if (url.pathname.endsWith('/finance/storage-lots')) requests.push(url);
+  };
+  server.events.on('request:start', onRequest);
+  try {
+    signInAs('sahib@shoomla.az');
+    const { user } = renderApp(`${MODULE_PATHS.finance}?tab=storage-lots`);
+    expect(await screen.findByText(t('finance.lots.count', { count: 2, open: 2 }))).toBeVisible();
+    // LT-001: 300 kq of Golden at the live variety cost price; past its 90 days.
+    const old = rowOf('Quba Soyuducu MMC — kənar');
+    expect(old.getByText(money(9_885))).toBeVisible();
+    expect(old.getByText(formatPerKg(3_295, { unit: false }))).toBeVisible();
+    expect(old.getByText(t('finance.lots.age', { count: 102 }))).toHaveClass('text-warning');
+    expect(rowOf('Quba Bağı — öz').getByText(t('finance.lots.age', { count: 25 }))).toHaveClass(
+      'text-muted',
+    );
+
+    await user.click(screen.getByRole('button', { name: t('finance.lots.status.CLOSED') }));
+    expect(await screen.findByText(t('finance.lots.emptyFiltered'))).toBeVisible();
+    expect(requests.at(-1)?.searchParams.get('status')).toBe('CLOSED');
+    await user.click(screen.getByRole('button', { name: t('finance.lots.status.CLOSED') }));
+    await user.type(screen.getByRole('textbox', { name: t('finance.lots.search') }), 'soyuducu');
+    await waitFor(() => expect(requests.at(-1)?.searchParams.get('q')).toBe('soyuducu'));
+    await waitFor(() => expect(screen.queryByText('Quba Bağı — öz')).toBeNull());
+
+    await user.click(
+      screen.getByRole('button', { name: t('finance.lots.openOf', { docNo: 'LT-001' }) }),
+    );
+    const card = within(await screen.findByRole('dialog', { name: 'LT-001 · Alma' }));
+    expect(await card.findByText(t('finance.lots.sourceOwn'))).toBeVisible();
+    expect(
+      card.getByText(t('finance.lots.age', { count: 102 }) + t('finance.lots.ageOver')),
+    ).toBeVisible();
+    expect(card.getByText(t('finance.lots.lineOwn', { variety: 'Golden' }))).toBeVisible();
+    expect(card.getAllByText(money(9_885)).length).toBeGreaterThan(0);
+    expect(
+      card.getByText(
+        t('finance.lots.leftDetail', { sold: formatKg(0), all: formatKg(300_000) }).replaceAll(
+          String.fromCharCode(160),
+          ' ',
+        ),
+      ),
+    ).toBeVisible();
+  } finally {
+    server.events.removeListener('request:start', onRequest);
+  }
+});
+
+test('Saxlama lotları: Baxış sees no «+ Xərc əlavə et»; no lots says how they come', async () => {
+  signInAs('baxis@shoomla.az');
+  const { user } = renderApp(`${MODULE_PATHS.finance}?tab=storage-lots`);
+  await user.click(
+    await screen.findByRole('button', { name: t('finance.lots.openOf', { docNo: 'LT-002' }) }),
+  );
+  const card = within(await screen.findByRole('dialog', { name: 'LT-002 · Alma' }));
+  expect(await card.findByText('Soyuq anbar, 2-ci kamera')).toBeVisible();
+  expect(card.queryByRole('button', { name: t('finance.shipments.card.addCost') })).toBeNull();
+  cleanup();
+
+  db.storageLots = [];
+  signInAs('sahib@shoomla.az');
+  renderApp(`${MODULE_PATHS.finance}?tab=storage-lots`);
+  expect(await screen.findByText(t('finance.lots.empty'))).toBeVisible();
+});

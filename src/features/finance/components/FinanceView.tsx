@@ -1,11 +1,11 @@
 import { FileOutput, Plus } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { useFarmLockDates, useSelectedFarm } from '@/features/farm-scope';
 import { formatDate } from '@/shared/lib/format';
-import { Button, ComingSoon, EmptyState, PageHeader } from '@/shared/ui';
+import { Button, ComingSoon, PageHeader } from '@/shared/ui';
 import { financePermissions } from '../permissions';
 import { toFinanceTab, type FinanceTab } from '../tabs';
 import { CashOperationDrawer } from './CashOperationDrawer';
@@ -22,6 +22,7 @@ import { WriteOffRecordDialog } from './WriteOffRecordDialog';
 import { WriteOffsView } from './WriteOffsView';
 import { PeriodLockDialog } from './PeriodLockDialog';
 import { ShipmentsView } from './ShipmentsView';
+import { StorageLotsView } from './StorageLotsView';
 import { shipmentLinkStateSchema } from '../schemas';
 import type { TopUp } from './MoneyFormNotes';
 import type { InterFarmPair, ShipmentLink } from '../types';
@@ -62,8 +63,9 @@ const DRAWER_OF: Partial<Record<FinanceTab, 'cash' | 'capex' | 'income' | 'write
 };
 
 /**
- * Subtitle per sub-tab (P:8536-8559); Ziyan has none in the prototype's title map (FINANCE_SPEC 1.1). Göndərmələr shows
- * none either: its map entry is written after the Maliyyə line reads it (P:8556-8558), so the rendered page has no line.
+ * Subtitle per sub-tab (P:8536-8559); Ziyan has none in the prototype's title map (FINANCE_SPEC 1.1). Göndərmələr and
+ * Saxlama lotları show none either: their map entries are written after the Maliyyə line reads it (P:8556-8559), so the
+ * rendered page has no line.
  */
 const SUBTITLE = {
   income: 'finance.tabs.income.subtitle',
@@ -72,13 +74,13 @@ const SUBTITLE = {
   'cost-price': 'finance.tabs.cost-price.subtitle',
   capex: 'finance.tabs.capex.subtitle',
   shipments: null,
-  'storage-lots': 'finance.tabs.storage-lots.subtitle',
+  'storage-lots': null,
   'write-offs': null,
 } as const satisfies Record<FinanceTab, string | null>;
 
 /**
  * «Maliyyə» screen (FINANCE_SPEC 8.1, sub-phase 17b): header per sub-tab, the sticky sub-tab strip with the period-lock
- * chip, and the sub-tab bodies, which come in 17c-17s. The tab lives in the URL so a reload or a shared link keeps it;
+ * chip, and the sub-tab bodies (17c-17r). The tab lives in the URL so a reload or a shared link keeps it;
  * switching replaces the entry, like the prototype, which keeps no tab history.
  */
 export function FinanceView() {
@@ -123,6 +125,54 @@ export function FinanceView() {
       ? t('finance.lockedUntil', { date: formatDate(first) })
       : t('finance.lock');
 
+  // key: another farm (or «Bütün bağlar») starts each tab with fresh filters.
+  const view = farmId ?? 'all';
+  let body: ReactNode;
+  switch (tab) {
+    case 'cash':
+      body = (
+        <CashView
+          key={view}
+          farmId={farmId}
+          canCount={permissions.canWrite}
+          onReturn={
+            permissions.canWrite ? (pair) => setDrawer({ kind: 'cash', returnOf: pair }) : undefined
+          }
+        />
+      );
+      break;
+    case 'opex':
+      body = <ExpenseView key={view} farmId={farmId} />;
+      break;
+    case 'income':
+      body = (
+        <IncomeView
+          key={view}
+          farmId={farmId}
+          onOpenWriteOffs={() => setParams({ tab: 'write-offs' }, { replace: true })}
+        />
+      );
+      break;
+    case 'cost-price':
+      body = <CostPriceView key={view} farmId={farmId} />;
+      break;
+    case 'capex':
+      body = <CapexView key={view} farmId={farmId} />;
+      break;
+    case 'shipments':
+      body = <ShipmentsView key={view} farmId={farmId} />;
+      break;
+    case 'storage-lots':
+      body = <StorageLotsView key={view} farmId={farmId} />;
+      break;
+    case 'write-offs':
+      body = <WriteOffsView key={view} farmId={farmId} canWrite={permissions.canWrite} />;
+      break;
+    default:
+      // Every tab has its body: a new one fails the typecheck here until it gets one.
+      body = tab satisfies never;
+  }
+
   return (
     <>
       <PageHeader
@@ -164,35 +214,7 @@ export function FinanceView() {
         onLockOpen={() => setIsLockOpen(true)}
       />
       {isLockOpen && <PeriodLockDialog farmId={farmId} onClose={() => setIsLockOpen(false)} />}
-      {tab === 'cash' ? (
-        // key: another farm (or «Bütün bağlar») starts with a fresh search and chip.
-        <CashView
-          key={farmId ?? 'all'}
-          farmId={farmId}
-          canCount={permissions.canWrite}
-          onReturn={
-            permissions.canWrite ? (pair) => setDrawer({ kind: 'cash', returnOf: pair }) : undefined
-          }
-        />
-      ) : tab === 'opex' ? (
-        <ExpenseView key={farmId ?? 'all'} farmId={farmId} />
-      ) : tab === 'income' ? (
-        <IncomeView
-          key={farmId ?? 'all'}
-          farmId={farmId}
-          onOpenWriteOffs={() => setParams({ tab: 'write-offs' }, { replace: true })}
-        />
-      ) : tab === 'cost-price' ? (
-        <CostPriceView key={farmId ?? 'all'} farmId={farmId} />
-      ) : tab === 'capex' ? (
-        <CapexView key={farmId ?? 'all'} farmId={farmId} />
-      ) : tab === 'shipments' ? (
-        <ShipmentsView key={farmId ?? 'all'} farmId={farmId} />
-      ) : tab === 'write-offs' ? (
-        <WriteOffsView key={farmId ?? 'all'} farmId={farmId} canWrite={permissions.canWrite} />
-      ) : (
-        <EmptyState title={t(`finance.tabs.${tab}.label`)} description={t('finance.notBuilt')} />
-      )}
+      {body}
       {drawer?.kind === 'cash' && (
         <CashOperationDrawer
           // The top-up is for the expense's farm: its kassa is the one shown.

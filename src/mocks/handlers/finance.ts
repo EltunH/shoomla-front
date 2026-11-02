@@ -1668,6 +1668,7 @@ function recordIncome(request: Request, data: IncomeData, isSale: boolean) {
     phiReason: textOf(data.phiReason) || null,
     shipReminderDays: data.shipReminderDays ?? null,
     shipmentIds: null,
+    lotIds: null,
     product: data.varietyId ? productNameOf(data.varietyId) : textOf(data.productName) || null,
     quantityGram: data.quantityGram ?? null,
     dueDate: data.dueDate ?? null,
@@ -1869,6 +1870,7 @@ const mayaCosts = (farmIds: string[]) =>
       item.kind === 'EXPENSE' &&
       item.status === 'CONFIRMED' &&
       !item.shipmentIds?.length &&
+      !item.lotIds?.length &&
       farmIds.includes(item.farmId),
   );
 const parcelHarvest = (parcelId: string) => {
@@ -2251,6 +2253,184 @@ function channelCard(key: 'LOCAL' | 'EXPORT', rows: SaleMockRow[], total: number
   };
 }
 
+/**
+ * The live farm-variety cost price, ₼/kq × 10⁴ (N5): a sale names «{meyvə} — {sort}» (productNameOf), matched exactly so
+ * «Gala» never takes «Royal Gala».
+ */
+function varietyRates(farmIds: string[]) {
+  return mayaOverview(farmIds).fruits.flatMap((fruit) =>
+    fruit.varieties.map((variety) => ({
+      farmId: fruit.key.split('|')[0],
+      product: `${fruit.productName} — ${variety.name}`,
+      rate: variety.costPerKgE4,
+    })),
+  );
+}
+
+/**
+ * Linked expenses split by weight over the loads or lots they name (P:12120-12125, P:12304-12312): per target its
+ * record, amount and share (one decimal, null when the record names only it).
+ */
+function linkedShares(
+  idsOf: (item: FinanceEvent) => string[] | null,
+  weightOf: (id: string) => number,
+  lastTakesRest: boolean,
+) {
+  const linked = new Map<
+    string,
+    { event: FinanceEvent; amount: number; sharePercent: number | null }[]
+  >();
+  for (const item of db.financeEvents) {
+    const ids = idsOf(item);
+    if (item.kind !== 'EXPENSE' || item.status !== 'CONFIRMED' || !ids?.length) continue;
+    const total = ids.reduce((sum, id) => sum + weightOf(id), 0);
+    let given = 0;
+    ids.forEach((id, index) => {
+      const share = total > 0 ? weightOf(id) / total : 1 / ids.length;
+      const amount =
+        lastTakesRest && index === ids.length - 1
+          ? item.amount - given
+          : Math.round(item.amount * share);
+      given += amount;
+      linked.set(id, [
+        ...(linked.get(id) ?? []),
+        {
+          event: item,
+          amount,
+          sharePercent: ids.length > 1 ? Math.round(share * 1000) / 10 : null,
+        },
+      ]);
+    });
+  }
+  return linked;
+}
+
+/**
+ * AN-111 (inferred): a lot's card (P:12127-12139, P:12254-12265). Production per variety at the live variety cost price
+ * (a purchase at its price), linked expenses shared over the lots by weight, then inside a lot by variety weight
+ * (R-41); the remainder is the lines minus what sales took (R-40; `lotTake` comes with 17r-4).
+ */
+function storageLotCards(farmIds: string[], onlyId?: string) {
+  const today = todayIso();
+  const rates = varietyRates(farmIds);
+  const lots = db.storageLots.filter(
+    (lot) => farmIds.includes(lot.farmId) && (!onlyId || lot.id === onlyId),
+  );
+  const registry = new Map(farmIds.map((farmId) => [farmId, expenseRows([farmId])]));
+  const weightOf = (id: string) =>
+    db.storageLots
+      .find((lot) => lot.id === id)
+      ?.lines.reduce((sum, line) => sum + line.quantityGram, 0) ?? 0;
+  // The last lot takes the rest, so the shares foot to the record (R-05, P:12124).
+  const linked = linkedShares((item) => item.lotIds, weightOf, true);
+  return lots
+    .toSorted(
+      (a, b) => b.businessDate.localeCompare(a.businessDate) || b.docNo.localeCompare(a.docNo),
+    )
+    .map((lot) => {
+      const gram = lot.lines.reduce((sum, line) => sum + line.quantityGram, 0);
+      const expenses = (linked.get(lot.id) ?? []).toSorted((a, b) =>
+        a.event.businessDate.localeCompare(b.event.businessDate),
+      );
+      const linkedCost = expenses.reduce((sum, line) => sum + line.amount, 0);
+      let given = 0;
+      const varieties = lot.lines.map((line, index) => {
+        const rate = lot.isPurchase
+          ? line.unitPrice === null
+            ? null
+            : line.unitPrice * 100
+          : (rates.find(
+              (item) =>
+                item.farmId === lot.farmId &&
+                item.product === `${lot.product} — ${line.varietyName}`,
+            )?.rate ?? null);
+        const production = rate === null ? null : Math.round((line.quantityGram * rate) / 100_000);
+        // The last variety takes the rest, so the variety totals foot to the lot (R-05).
+        const share =
+          index === lot.lines.length - 1
+            ? linkedCost - given
+            : gram > 0
+              ? Math.round((linkedCost * line.quantityGram) / gram)
+              : 0;
+        given += share;
+        const soldGram = 0;
+        return {
+          varietyName: line.varietyName,
+          quantityGram: line.quantityGram,
+          soldGram,
+          remainingGram: line.quantityGram - soldGram,
+          rateE4: rate,
+          production,
+          amount: production === null ? null : production + share,
+          costPerKgE4: production === null ? null : perKgE4(production + share, line.quantityGram),
+        };
+      });
+      const isComplete = varieties.every((item) => item.production !== null);
+      const fullCost =
+        varieties.reduce((sum, item) => sum + (item.production ?? 0), 0) + linkedCost;
+      const ageDays = Math.max(0, daysSince(lot.businessDate, today));
+      const purchase = db.financeEvents.find((item) => item.id === lot.purchaseEventId);
+      const purchaseRow = purchase
+        ? registry.get(lot.farmId)?.find((item) => item.id === purchase.id)
+        : undefined;
+      return {
+        id: lot.id,
+        docNo: lot.docNo,
+        farmId: lot.farmId,
+        farmName: farmName(lot.farmId),
+        businessDate: lot.businessDate,
+        product: lot.product,
+        varieties: lot.lines.map((line) => line.varietyName),
+        isPurchase: lot.isPurchase,
+        location:
+          lot.location.kind === 'OWN'
+            ? { kind: 'OWN' as const, name: farmName(lot.farmId) }
+            : { kind: 'EXTERNAL' as const, name: lot.location.partyName },
+        quantityGram: gram,
+        remainingGram: varieties.reduce((sum, item) => sum + item.remainingGram, 0),
+        soldGram: varieties.reduce((sum, item) => sum + item.soldGram, 0),
+        fullCost,
+        isComplete,
+        costPerKgE4: isComplete ? perKgE4(fullCost, gram) : null,
+        ageDays,
+        warnDays: lot.warnDays,
+        isOverdue: lot.status === 'OPEN' && ageDays > lot.warnDays,
+        status: lot.status,
+        note: lot.note,
+        createdByName: lot.createdByName,
+        createdAt: lot.createdAt,
+        closed: lot.closed,
+        reopened: lot.reopened,
+        purchase:
+          purchase && purchaseRow
+            ? {
+                docNo: purchase.docNo,
+                partyName: partyName(purchase.partyId),
+                amount: purchase.amount,
+                // Only cash or nisyə: the lot form writes no «köhnə qeyd» purchase (P:12213).
+                state: purchaseRow.state,
+                remaining: purchaseRow.remaining,
+                dueDate: purchase.dueDate,
+              }
+            : null,
+        varietyRows: varieties,
+        expenses: expenses.map((line) => ({
+          kind: 'EXPENSE' as const,
+          eventId: line.event.id,
+          docNo: line.event.docNo,
+          categoryName: categoryName(line.event.categoryId),
+          partyName: partyName(line.event.partyId),
+          businessDate: line.event.businessDate,
+          payment: line.event.payment,
+          recordAmount: line.event.amount,
+          sharePercent: line.sharePercent,
+          amount: line.amount,
+          perKgE4: perKgE4(line.amount, gram) ?? 0,
+        })),
+      };
+    });
+}
+
 /** One load per live sale with a weight (P:12302); the card and the record's `isShipment` both ask this. */
 const isLoad = (sale: SaleMockRow) => sale.state !== 'VOID' && (sale.quantityGram ?? 0) > 0;
 
@@ -2266,39 +2446,13 @@ const SHIP_REMINDER_DAYS = 30;
  */
 function shipmentCards(farmIds: string[]) {
   const today = todayIso();
-  // The sale names «{meyvə} — {sort}» (productNameOf): an exact match, so «Gala» never takes «Royal Gala».
-  const rates = mayaOverview(farmIds).fruits.flatMap((fruit) =>
-    fruit.varieties.map((variety) => ({
-      farmId: fruit.key.split('|')[0],
-      product: `${fruit.productName} — ${variety.name}`,
-      rate: variety.costPerKgE4,
-    })),
-  );
+  const rates = varietyRates(farmIds);
   const weightOf = (id: string) => {
     const sale = db.financeEvents.find((item) => item.id === id && item.status === 'CONFIRMED');
     return sale?.quantityGram ?? 0;
   };
-  const linked = new Map<
-    string,
-    { event: FinanceEvent; amount: number; sharePercent: number | null }[]
-  >();
-  for (const item of db.financeEvents) {
-    if (item.kind !== 'EXPENSE' || item.status !== 'CONFIRMED' || !item.shipmentIds?.length)
-      continue;
-    const ids = item.shipmentIds;
-    const total = ids.reduce((sum, id) => sum + weightOf(id), 0);
-    for (const id of ids) {
-      const share = total > 0 ? weightOf(id) / total : 1 / ids.length;
-      linked.set(id, [
-        ...(linked.get(id) ?? []),
-        {
-          event: item,
-          amount: Math.round(item.amount * share),
-          sharePercent: ids.length > 1 ? Math.round(share * 1000) / 10 : null,
-        },
-      ]);
-    }
-  }
+  // Each load rounds on its own, like the prototype (P:12311).
+  const linked = linkedShares((item) => item.shipmentIds, weightOf, false);
   return salesOf(farmIds)
     .filter(isLoad)
     .toSorted(
@@ -2557,6 +2711,7 @@ export const financeHandlers = [
       phiReason: null,
       shipReminderDays: null,
       shipmentIds: data.shipmentIds?.length ? data.shipmentIds : null,
+      lotIds: null,
       product: null,
       quantityGram: null,
       dueDate: null,
@@ -3055,6 +3210,7 @@ export const financeHandlers = [
         phiReason: null,
         shipReminderDays: null,
         shipmentIds: null,
+        lotIds: null,
         product: null,
         quantityGram: null,
         dueDate: null,
@@ -3475,6 +3631,44 @@ export const financeHandlers = [
       seasons: [...new Set(all.map((row) => row.businessDate.slice(0, 4)))].toSorted().toReversed(),
       rows: rows.slice(0, limit),
     });
+  }),
+
+  // AN-111 (inferred path): V7 «Saxlama lotları» (P:12219-12233). Counts over the farm's lots before the filters.
+  http.get(`${v1}/finance/storage-lots`, ({ request }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const scoped = farmsOf(request);
+    if (!scoped) return outOfScope();
+    const query = params(request);
+    const status = query.get('status');
+    const q = (query.get('q') ?? '').trim().toLocaleLowerCase('az');
+    const all = storageLotCards(scoped.map((farm) => farm.id));
+    return ok({
+      counts: { all: all.length, open: all.filter((lot) => lot.status === 'OPEN').length },
+      rows: all.filter(
+        (lot) =>
+          (!status || lot.status === status) &&
+          (!q ||
+            [lot.docNo, lot.product, ...lot.varieties, lot.location.name, lot.note ?? '']
+              .join(' ')
+              .toLocaleLowerCase('az')
+              .includes(q)),
+      ),
+    });
+  }),
+
+  // AN-111 (inferred path): a lot's card (P:4250-4323).
+  http.get(`${v1}/finance/storage-lots/:id`, ({ request, params: path }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const scoped = farmsOf(request);
+    if (!scoped) return outOfScope();
+    const [card] = storageLotCards(
+      scoped.map((farm) => farm.id),
+      String(path.id),
+    );
+    if (!card) return apiError(404, 'NOT_FOUND', 'No such lot');
+    return ok(card);
   }),
 
   // AN-112 (inferred path): a sale's load card (P:16000-16013).

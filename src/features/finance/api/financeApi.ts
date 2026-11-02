@@ -6,6 +6,8 @@ import {
   balanceSummarySchema,
   interFarmSchema,
   shipmentCardSchema,
+  storageLotCardSchema,
+  storageLotListSchema,
   shipmentListSchema,
   writeOffJournalSchema,
   writeOffPreviewSchema,
@@ -42,6 +44,7 @@ import {
 import type {
   CashCountRequest,
   ShipmentFilters,
+  StorageLotFilters,
   WriteOffFilters,
   WriteOffPreviewRequest,
   WriteOffRequest,
@@ -139,6 +142,9 @@ export const financeKeys = {
     [...financeKeys.farm(farmId), 'categories', kind] as const,
   expenseDetail: (id: string) => [...financeKeys.all, 'expense-detail', id] as const,
   shipmentCard: (id: string) => [...financeKeys.all, 'shipment-card', id] as const,
+  storageLots: (farmId: FarmScope, filters: StorageLotFilters) =>
+    [...financeKeys.farm(farmId), 'storage-lots', filters] as const,
+  storageLot: (id: string) => [...financeKeys.all, 'storage-lot', id] as const,
   salaries: (farmId: FarmScope, month: string) =>
     [...financeKeys.farm(farmId), 'salaries', month] as const,
   salaryPreview: (body: SalaryPreviewRequest) =>
@@ -237,6 +243,21 @@ export const financeApi = {
         ...(filters.q ? { q: filters.q } : {}),
         limit: String(limit),
       },
+      ...signalOption(signal),
+    }),
+  /** Saxlama lotları (AN-111, inferred path); an empty filter is left out. */
+  storageLots: (farmId: FarmScope, filters: StorageLotFilters, signal?: AbortSignal) =>
+    apiRequest('/finance/storage-lots', storageLotListSchema, {
+      query: {
+        ...farmQuery(farmId),
+        ...(filters.status ? { status: filters.status } : {}),
+        ...(filters.q ? { q: filters.q } : {}),
+      },
+      ...signalOption(signal),
+    }),
+  /** A lot's card (AN-111, inferred path). */
+  storageLot: (id: string, signal?: AbortSignal) =>
+    apiRequest(`/finance/storage-lots/${encodeURIComponent(id)}`, storageLotCardSchema, {
       ...signalOption(signal),
     }),
   /** A sale's load card (AN-112, inferred path). */

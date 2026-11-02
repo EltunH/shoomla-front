@@ -503,3 +503,14 @@ checked by screenshot at 1280 and 390 (no side scroll).
 | Weight split text waits for the preview | the shares are the backend's (AN-112), not a frontend formula         |
 | Chip shows «…» until its load is read   | «silinmiş/ləğvli qeyd» only once both reads answered without the load |
 | No «Lota bağla»                         | lots come with 17r (AN-111)                                           |
+
+## Finance 17r-1 (Saxlama lotları list, lot card)
+
+Prototype demo has no lots: bar, search, chips, count and note measured equal at 1280 and 390 (same boxes, no header
+subtitle); rows and the lot card from the markup (P:1919-1930, P:4250-4323).
+
+| Difference                                  | Why                                                                      |
+| ------------------------------------------- | ------------------------------------------------------------------------ |
+| Lot card tables scroll sideways on a phone  | fixed-width columns (P:4268-4292) overlap at 390, like the load card     |
+| «+ Xərc əlavə et» disabled, «tezliklə»      | the lot link of the Məsrəf drawer is 17r-3                               |
+| Tab strip does not scroll to the active tab | `FinanceTabs` (17b) starts at the left on a phone; the prototype scrolls |

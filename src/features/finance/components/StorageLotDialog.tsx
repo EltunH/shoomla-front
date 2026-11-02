@@ -1,0 +1,352 @@
+import type { TFunction } from 'i18next';
+import { Archive, Calculator } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { cn } from '@/shared/lib/cn';
+import {
+  formatDate,
+  formatDateTime,
+  formatKg,
+  formatMoney,
+  formatPerKg,
+} from '@/shared/lib/format';
+import { Button, ComingSoon, ErrorState, ListSkeleton, Modal } from '@/shared/ui';
+import { useCurrentUser } from '@/features/auth';
+import { useStorageLotQuery } from '../api/useFinanceQueries';
+import { financePermissions } from '../permissions';
+import { costLineRow, lotLocationText, perKgText } from '../records';
+import type { StorageLotCard, StorageLotRow } from '../types';
+
+const COL = {
+  name: 'min-w-0 flex-1',
+  detail: 'min-w-0 flex-[1.5]',
+  share: 'w-[110px] flex-none text-right',
+  amount: 'w-[88px] flex-none text-right whitespace-nowrap',
+  perKg: 'w-[66px] flex-none text-right',
+};
+const SORT_COL = 'w-[86px] flex-none text-right';
+const HEAD = 'text-caption font-extrabold tracking-[.05em]';
+
+/**
+ * Lot card «LT-n · {məhsul}» (FINANCE_SPEC 2.7, P:4250-4323, logic P:12238-12265): its facts, the per-variety
+ * remainder and the live cost card (production + linked costs), all `GET /v1/finance/storage-lots/{id}` (AN-111,
+ * mocked). «+ Xərc əlavə et» and the closing come in 17r-3.
+ */
+export function StorageLotDialog({ row, onClose }: { row: StorageLotRow; onClose: () => void }) {
+  const { t } = useTranslation();
+  const lot = useStorageLotQuery(row.id);
+  const isClosed = (lot.data ?? row).status === 'CLOSED';
+  return (
+    <Modal
+      open
+      onOpenChange={(open) => !open && onClose()}
+      width="record"
+      variant="list"
+      icon={
+        <span className="flex size-[38px] flex-none items-center justify-center rounded-callout bg-info-tint">
+          <Archive aria-hidden className="size-[18px] text-info" />
+        </span>
+      }
+      title={t('finance.lots.cardTitle', { docNo: row.docNo, product: row.product })}
+      description={t('finance.lots.cardSub')}
+      headerAction={
+        <span
+          className={cn(
+            'inline-block flex-none rounded-[7px] px-3 py-[3px] text-[11px] font-extrabold',
+            isClosed ? 'bg-divider text-ink-3' : 'bg-brand-100 text-brand-700',
+          )}
+        >
+          {t(isClosed ? 'finance.lots.closed' : 'finance.lots.openCard')}
+        </span>
+      }
+      footer={
+        <Button variant="secondary" size="lg" onClick={onClose}>
+          {t('common.actions.close')}
+        </Button>
+      }
+    >
+      {lot.isError && <ErrorState error={lot.error} onRetry={() => void lot.refetch()} />}
+      {lot.isPending && <ListSkeleton rows={5} />}
+      {lot.data && <LotBody lot={lot.data} />}
+    </Modal>
+  );
+}
+
+function LotBody({ lot }: { lot: StorageLotCard }) {
+  const { t } = useTranslation();
+  const { role } = useCurrentUser();
+  const isClosed = lot.status === 'CLOSED';
+  const kg = formatKg(lot.quantityGram);
+  const purchase = lot.purchase;
+  const meta: [string, string][] = [
+    [t('finance.lots.metaDate'), formatDate(lot.businessDate)],
+    [
+      t('finance.lots.metaSource'),
+      lot.isPurchase
+        ? purchase
+          ? t('finance.lots.sourcePurchase', {
+              party: purchase.partyName ?? '—',
+              docNo: purchase.docNo,
+              amount: formatMoney(purchase.amount),
+            })
+          : t('finance.lots.sourcePurchaseMissing')
+        : t('finance.lots.sourceOwn'),
+    ],
+    ...(purchase ? [[t('finance.lots.metaPayment'), paymentText(lot, t)] as [string, string]] : []),
+    [t(lot.isPurchase ? 'finance.lots.metaBuyerFarm' : 'finance.lots.metaFarm'), lot.farmName],
+    [t('finance.lots.metaPlace'), lotLocationText(t, lot.location)],
+    [
+      t('finance.lots.metaAge'),
+      t('finance.lots.age', { count: lot.ageDays }) +
+        (lot.isOverdue ? t('finance.lots.ageOver') : ''),
+    ],
+    [t('finance.lots.metaWarn'), t('finance.lots.warnValue', { count: lot.warnDays })],
+    ...(lot.note ? [[t('finance.lots.metaNote'), lot.note] as [string, string]] : []),
+    [
+      t('finance.lots.metaCreated'),
+      `${lot.createdByName ?? '—'} · ${formatDateTime(lot.createdAt)}`,
+    ],
+    ...(lot.closed
+      ? [
+          [
+            t('finance.lots.metaClosed'),
+            `${lot.closed.closedByName ?? '—'} · ${formatDateTime(lot.closed.closedAt)}`,
+          ] as [string, string],
+        ]
+      : []),
+    ...(lot.reopened.length
+      ? [
+          [
+            t('finance.lots.metaReopened'),
+            lot.reopened
+              .map((item) => `${item.byName ?? '—'} · ${formatDateTime(item.at)} — ${item.reason}`)
+              .join(' ; '),
+          ] as [string, string],
+        ]
+      : []),
+  ];
+  const several = lot.varietyRows.length > 1;
+  const rows = [
+    ...lot.varietyRows.map((variety) => ({
+      name: t(lot.isPurchase ? 'finance.lots.linePurchase' : 'finance.lots.lineOwn', {
+        variety: variety.varietyName,
+      }),
+      detail:
+        variety.rateE4 === null || variety.production === null
+          ? t('finance.shipments.card.productionMissing')
+          : t(lot.isPurchase ? 'finance.lots.lineDetailPurchase' : 'finance.lots.lineDetailOwn', {
+              kg: formatKg(variety.quantityGram),
+              rate: formatPerKg(variety.rateE4),
+            }),
+      share: variety.production === null ? '—' : '100%',
+      amount: variety.production === null ? '—' : formatMoney(variety.production),
+      perKg: perKgText(variety.rateE4),
+    })),
+    ...lot.expenses.map((line) => costLineRow(line, kg, t)),
+  ];
+  const totals = [
+    ...(several
+      ? lot.varietyRows.map((variety, index) => ({
+          key: `variety-${String(index)}`,
+          label: t('finance.lots.totalVariety', { variety: variety.varietyName }),
+          detail: t('finance.lots.totalVarietyDetail', {
+            kg: formatKg(variety.quantityGram),
+            rate: variety.costPerKgE4 === null ? '?' : perKgText(variety.costPerKgE4),
+          }),
+          value: variety.amount === null ? '—' : formatMoney(variety.amount),
+          perKg: perKgText(variety.costPerKgE4),
+          tone: 'text-ink-2',
+        }))
+      : []),
+    {
+      key: 'full',
+      label: t('finance.shipments.card.full'),
+      detail:
+        (lot.isComplete
+          ? t('finance.shipments.card.items', { count: rows.length })
+          : t('finance.shipments.card.fullIncomplete')) +
+        (several ? t('finance.lots.averageNote') : ''),
+      value: lot.isComplete
+        ? formatMoney(lot.fullCost)
+        : t('finance.shipments.fullPartial', { amount: formatMoney(lot.fullCost) }),
+      perKg: perKgText(lot.costPerKgE4),
+      tone: 'text-warning',
+    },
+    {
+      key: 'left',
+      label: t('finance.lots.left'),
+      detail: t('finance.lots.leftDetail', {
+        sold: formatKg(Math.max(0, lot.soldGram)),
+        all: kg,
+      }),
+      value: formatKg(Math.max(0, lot.remainingGram)),
+      perKg: '',
+      tone: 'text-ink',
+    },
+  ];
+  const canAddCost = !isClosed && financePermissions(role).canWrite;
+
+  return (
+    <>
+      <dl className="mt-1 mb-[14px] flex flex-col">
+        {meta.map(([key, value]) => (
+          <div key={key} className="flex gap-3 border-b border-canvas py-1.5">
+            <dt className="w-[150px] flex-none text-label font-semibold text-muted">{key}</dt>
+            <dd className="flex-1 text-compact leading-[1.45] font-semibold text-ink">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="mb-[14px] rounded-callout border border-divider bg-canvas px-[13px] py-[11px]">
+        <div className="mb-[7px] text-[11px] font-bold tracking-[.03em] text-subtle">
+          {t('finance.lots.sortsTitle')}
+        </div>
+        <div className="overflow-x-auto">
+          <div className="min-w-[420px]">
+            <div className="flex gap-[10px] border-b border-border pt-0.5 pb-[5px]">
+              <span className={cn('flex-1 text-muted', HEAD)}>{t('finance.lots.colSort')}</span>
+              <span className={cn(SORT_COL, 'text-muted', HEAD)}>
+                {t('finance.lots.colInitialUp')}
+              </span>
+              <span className={cn(SORT_COL, 'text-muted', HEAD)}>{t('finance.lots.colSold')}</span>
+              <span className={cn(SORT_COL, 'text-muted', HEAD)}>
+                {t('finance.lots.colLeftUp')}
+              </span>
+              <span className={cn('w-[76px] flex-none text-right text-muted', HEAD)}>
+                {t('finance.shipments.card.colPerKg')}
+              </span>
+            </div>
+            {lot.varietyRows.map((variety, index) => (
+              <div
+                key={`${variety.varietyName}-${String(index)}`}
+                className="flex gap-[10px] border-b border-divider py-1.5 tnum"
+              >
+                <span className="flex-1 text-compact font-bold text-ink">
+                  {variety.varietyName}
+                </span>
+                <span className={cn(SORT_COL, 'text-compact text-ink-3')}>
+                  {formatKg(variety.quantityGram)}
+                </span>
+                <span className={cn(SORT_COL, 'text-compact text-ink-3')}>
+                  {formatKg(variety.soldGram)}
+                </span>
+                <span className={cn(SORT_COL, 'text-compact font-bold text-ink')}>
+                  {formatKg(Math.max(0, variety.remainingGram))}
+                </span>
+                <span className="w-[76px] flex-none text-right text-label text-ink-3">
+                  {perKgText(variety.costPerKgE4)}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="rounded-callout border border-info-border bg-info-tint px-[13px] py-[11px]">
+        <div className="mb-2 flex items-center gap-[7px]">
+          <Calculator aria-hidden className="size-[13px] flex-none text-info" />
+          <span className="min-w-0 flex-1 text-[11px] font-bold tracking-[.03em] text-info-strong">
+            {t('finance.lots.costTitle')}
+          </span>
+          {canAddCost && (
+            // The lot link of the Məsrəf drawer is 17r-3 (AN-111).
+            <ComingSoon>
+              <button
+                type="button"
+                disabled
+                title={t('finance.lots.addCostHint')}
+                className="flex-none rounded-[8px] border border-info-edge bg-surface px-3 py-[7px] text-label font-bold text-info"
+              >
+                {t('finance.shipments.card.addCost')}
+              </button>
+            </ComingSoon>
+          )}
+        </div>
+        {/* Five fixed-width columns (P:4287-4292) do not fit a phone: the table scrolls sideways there. */}
+        <div className="overflow-x-auto">
+          <div className="min-w-[520px]">
+            <div className="flex gap-[10px] border-b border-info-border pt-0.5 pb-1.5">
+              <span className={cn(COL.name, HEAD, 'text-info')}>
+                {t('finance.shipments.card.colName')}
+              </span>
+              <span className={cn(COL.detail, HEAD, 'text-info')}>
+                {t('finance.shipments.card.colDetail')}
+              </span>
+              <span className={cn(COL.share, HEAD, 'text-info')}>
+                {t('finance.shipments.card.colShare')}
+              </span>
+              <span className={cn(COL.amount, HEAD, 'text-info')}>
+                {t('finance.shipments.card.colAmount')}
+              </span>
+              <span className={cn(COL.perKg, HEAD, 'text-info')}>
+                {t('finance.shipments.card.colPerKg')}
+              </span>
+            </div>
+            {rows.map((item, index) => (
+              <div
+                key={index}
+                className="flex items-baseline gap-[10px] border-b border-info-soft py-[7px]"
+              >
+                <span className={cn(COL.name, 'text-body leading-[1.4] font-bold text-ink')}>
+                  {item.name}
+                </span>
+                <span className={cn(COL.detail, 'text-label leading-[1.45] text-ink-3')}>
+                  {item.detail}
+                </span>
+                <span className={cn(COL.share, 'text-label font-semibold text-ink-3 tnum')}>
+                  {item.share}
+                </span>
+                <span className={cn(COL.amount, 'text-[13.5px] font-bold text-ink tnum')}>
+                  {item.amount}
+                </span>
+                <span className={cn(COL.perKg, 'text-label font-semibold text-ink-3 tnum')}>
+                  {item.perKg}
+                </span>
+              </div>
+            ))}
+            <div className="mt-[5px]">
+              {totals.map((total) => (
+                <div
+                  key={total.key}
+                  className="flex items-baseline gap-[10px] border-b border-dashed border-info-border py-[7px]"
+                >
+                  <span className={cn(COL.name, 'text-body font-extrabold', total.tone)}>
+                    {total.label}
+                  </span>
+                  <span className={cn(COL.detail, 'text-label text-muted')}>{total.detail}</span>
+                  <span className={COL.share} />
+                  <span className={cn(COL.amount, 'text-[14px] font-extrabold tnum', total.tone)}>
+                    {total.value}
+                  </span>
+                  <span className={cn(COL.perKg, 'text-label font-bold text-muted tnum')}>
+                    {total.perKg}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+        <p className="mt-[7px] text-caption leading-normal text-muted">
+          {t('finance.lots.costHint')}
+        </p>
+      </div>
+    </>
+  );
+}
+
+/** The purchase line (P:12246-12247): cash, or nisyə with what is left to pay and the due day. */
+function paymentText(lot: StorageLotCard, t: TFunction) {
+  const purchase = lot.purchase;
+  if (!purchase) return '';
+  if (purchase.state === 'PAID' || purchase.state === 'RETRO' || purchase.state === 'VOID') {
+    return t('finance.lots.payCash', { amount: formatMoney(purchase.amount) });
+  }
+  const due = purchase.dueDate
+    ? t('finance.lots.payDue', { date: formatDate(purchase.dueDate) })
+    : '';
+  if (purchase.state === 'SETTLED') {
+    return t('finance.lots.payCovered', { party: purchase.partyName ?? '—' }) + due;
+  }
+  return (
+    t(purchase.state === 'PARTIAL' ? 'finance.lots.payPartial' : 'finance.lots.payOwed', {
+      amount: formatMoney(purchase.remaining),
+    }) + due
+  );
+}

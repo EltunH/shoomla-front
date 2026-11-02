@@ -262,6 +262,22 @@ export const shipmentListSchema = z.object({
   ),
 });
 
+/** A linked expense on a load or lot card with that target's weight share (P:16007, P:12260). */
+const costExpenseLineSchema = z.object({
+  kind: z.literal('EXPENSE'),
+  eventId: z.string(),
+  docNo: z.string(),
+  categoryName: z.string(),
+  partyName: z.string().nullable(),
+  businessDate: z.string(),
+  payment: z.enum(['PAID', 'OWED', 'RETRO']),
+  recordAmount: z.number().int(),
+  /** This load's weight share, one decimal, when the expense covers several loads; null = all of it. */
+  sharePercent: z.number().nullable(),
+  amount: z.number().int(),
+  perKgE4: z.number().int(),
+});
+
 /** One cost part of a load (P:16005-16008): production, a linked expense (its weight share), unreturned tara. */
 const shipmentLineSchema = z.discriminatedUnion('kind', [
   z.object({
@@ -270,20 +286,7 @@ const shipmentLineSchema = z.discriminatedUnion('kind', [
     rateE4: z.number().int().nullable(),
     amount: z.number().int().nullable(),
   }),
-  z.object({
-    kind: z.literal('EXPENSE'),
-    eventId: z.string(),
-    docNo: z.string(),
-    categoryName: z.string(),
-    partyName: z.string().nullable(),
-    businessDate: z.string(),
-    payment: z.enum(['PAID', 'OWED', 'RETRO']),
-    recordAmount: z.number().int(),
-    /** This load's weight share, one decimal, when the expense covers several loads; null = all of it. */
-    sharePercent: z.number().nullable(),
-    amount: z.number().int(),
-    perKgE4: z.number().int(),
-  }),
+  costExpenseLineSchema,
   z.object({
     kind: z.literal('TARA'),
     docNos: z.array(z.string()),
@@ -1044,4 +1047,90 @@ export const voidedRecordSchema = z.object({
   id: z.string(),
   docNo: z.string(),
   status: z.literal('VOID'),
+});
+
+/** Lot status (P:12229): open, or closed «YEKUN» by the Sahib (R-42). */
+export const storageLotStatusSchema = z.enum(['OPEN', 'CLOSED']);
+
+/** One lot row (P:12224-12230); figures are the server's (AN-111, inferred). */
+const storageLotRowSchema = z.object({
+  id: z.string(),
+  docNo: z.string(),
+  farmId: z.string(),
+  farmName: z.string(),
+  businessDate: z.string(),
+  product: z.string(),
+  varieties: z.array(z.string()),
+  /** A bought lot (trade goods, «ALIŞ»). */
+  isPurchase: z.boolean(),
+  /** Our own place (the farm's name) or another party's. */
+  location: z.object({ kind: z.enum(['OWN', 'EXTERNAL']), name: z.string() }),
+  quantityGram: z.number().int(),
+  soldGram: z.number().int(),
+  remainingGram: z.number().int(),
+  /** The known part while incomplete («X + ?», P:12227). */
+  fullCost: z.number().int(),
+  /** False while a variety has no cost price yet. */
+  isComplete: z.boolean(),
+  costPerKgE4: z.number().int().nullable(),
+  ageDays: z.number().int(),
+  warnDays: z.number().int(),
+  /** Open past its warning days (P:12228). */
+  isOverdue: z.boolean(),
+  status: storageLotStatusSchema,
+});
+
+/**
+ * `GET /v1/finance/storage-lots?farmId&status&q` (V7, P:1887-1938, logic P:12219-12235): the lots with their
+ * remainder, full cost and age. NOT IN BACKEND YET: AN-111, names (inferred), mocked.
+ */
+export const storageLotListSchema = z.object({
+  /** Over the farm's lots before the filters («N lot · M açıq», P:12233). */
+  counts: z.object({ all: z.number().int(), open: z.number().int() }),
+  rows: z.array(storageLotRowSchema),
+});
+
+/** `GET /v1/finance/storage-lots/{id}` (P:4250-4323, logic P:12238-12265): the lot card. AN-111, mocked. */
+export const storageLotCardSchema = storageLotRowSchema.extend({
+  note: z.string().nullable(),
+  createdByName: z.string().nullable(),
+  createdAt: z.iso.datetime({ offset: true }),
+  closed: z
+    .object({ closedAt: z.iso.datetime({ offset: true }), closedByName: z.string().nullable() })
+    .nullable(),
+  reopened: z.array(
+    z.object({
+      at: z.iso.datetime({ offset: true }),
+      byName: z.string().nullable(),
+      reason: z.string(),
+    }),
+  ),
+  /** The purchase record of a bought lot, with what is left to pay (P:12245-12247). */
+  purchase: z
+    .object({
+      docNo: z.string(),
+      partyName: z.string().nullable(),
+      amount: z.number().int(),
+      /** Paid at the buy, or nisyə: owed / partly / fully settled (the record's state, R-24 FIFO). */
+      state: expenseStateSchema,
+      remaining: z.number().int(),
+      dueDate: z.string().nullable(),
+    })
+    .nullable(),
+  /** Per variety: lines, sold, left, its production and its cost per kq with its share of the lot costs (R-41). */
+  varietyRows: z.array(
+    z.object({
+      varietyName: z.string(),
+      quantityGram: z.number().int(),
+      soldGram: z.number().int(),
+      remainingGram: z.number().int(),
+      /** Live variety cost price, or the purchase price, ₼/kq × 10⁴. */
+      rateE4: z.number().int().nullable(),
+      production: z.number().int().nullable(),
+      amount: z.number().int().nullable(),
+      costPerKgE4: z.number().int().nullable(),
+    }),
+  ),
+  /** Linked expenses with this lot's weight share (same shape as a load card's expense line). */
+  expenses: z.array(costExpenseLineSchema),
 });

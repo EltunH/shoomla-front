@@ -18,6 +18,9 @@ import type {
   shipmentCardSchema,
   shipmentFiguresSchema,
   shipmentLinkStateSchema,
+  storageLotCardSchema,
+  storageLotListSchema,
+  storageLotStatusSchema,
   shipmentListSchema,
   shipmentStatusSchema,
   writeOffCategorySchema,
@@ -153,6 +156,11 @@ export type WriteOffFilters = {
   to: string;
 };
 export type InterFarmPair = z.infer<typeof interFarmSchema>['receivable'][number];
+export type StorageLotStatus = z.infer<typeof storageLotStatusSchema>;
+export type StorageLotList = z.infer<typeof storageLotListSchema>;
+export type StorageLotRow = StorageLotList['rows'][number];
+export type StorageLotCard = z.infer<typeof storageLotCardSchema>;
+export type StorageLotFilters = { status: StorageLotStatus | null; q: string };
 export type ShipmentLinkState = z.infer<typeof shipmentLinkStateSchema>;
 export type ShipmentLink = ShipmentLinkState['expenseFor'];
 export type ShipmentStatus = z.infer<typeof shipmentStatusSchema>;

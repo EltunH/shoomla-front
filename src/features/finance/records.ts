@@ -1,7 +1,21 @@
 import type { TFunction } from 'i18next';
 import { isApiError } from '@/shared/api';
-import { formatMoney, formatNumber, formatQuantity } from '@/shared/lib/format';
-import type { ExpenseFilters, ExpenseState, MayaFilters, SaleFilters, WriteOffRow } from './types';
+import {
+  formatDate,
+  formatMoney,
+  formatNumber,
+  formatPerKg,
+  formatQuantity,
+} from '@/shared/lib/format';
+import type {
+  ExpenseFilters,
+  ExpenseState,
+  MayaFilters,
+  SaleFilters,
+  ShipmentLine,
+  StorageLotRow,
+  WriteOffRow,
+} from './types';
 
 /** A Ziyan row's quantity: «N ağac» or «N kq»; empty when the row has none. */
 export function writeOffQuantity(t: TFunction, row: WriteOffRow) {
@@ -73,3 +87,61 @@ export function spentKassa(error: unknown): { balance: number; farmId: string | 
   const farmId = 'farmId' in details && typeof details.farmId === 'string' ? details.farmId : null;
   return { balance: details.balance, farmId };
 }
+
+/** A per-kq figure (₼/kq × 10⁴) without its unit, or «—». */
+export const perKgText = (value: number | null) =>
+  value === null ? '—' : formatPerKg(value, { unit: false });
+
+/** One cost part of a load or lot card as the prototype's table row (P:16005-16008, P:12259-12260). */
+export function costLineRow(line: ShipmentLine, kg: string, t: TFunction) {
+  switch (line.kind) {
+    case 'PRODUCTION':
+      return {
+        name: t('finance.shipments.card.production'),
+        detail:
+          line.rateE4 === null
+            ? t('finance.shipments.card.productionMissing')
+            : t('finance.shipments.card.productionDetail', { kg, rate: formatPerKg(line.rateE4) }),
+        share: line.amount === null ? '—' : '100%',
+        amount: line.amount === null ? '—' : formatMoney(line.amount),
+        perKg: perKgText(line.rateE4),
+      };
+    case 'EXPENSE':
+      return {
+        name: `${line.docNo} · ${line.categoryName}`,
+        detail: [
+          line.partyName,
+          formatDate(line.businessDate),
+          line.payment === 'OWED' && t('finance.shipments.card.owed'),
+          line.payment === 'RETRO' && t('finance.shipments.card.retro'),
+          line.sharePercent !== null &&
+            t('finance.shipments.card.recordTotal', { amount: formatMoney(line.recordAmount) }),
+        ]
+          .filter(Boolean)
+          .join(' · '),
+        share:
+          line.sharePercent === null
+            ? '100%'
+            : t('finance.shipments.card.share', {
+                amount: formatMoney(line.recordAmount),
+                percent: percentText(line.sharePercent),
+              }),
+        amount: formatMoney(line.amount),
+        perKg: perKgText(line.perKgE4),
+      };
+    case 'TARA':
+      return {
+        name: t('finance.shipments.card.tara'),
+        detail: t('finance.shipments.card.taraDetail', { docNos: line.docNos.join(', ') }),
+        share: '—',
+        amount: formatMoney(line.amount),
+        perKg: perKgText(line.perKgE4),
+      };
+  }
+}
+
+/** «{bağ} — öz» / «{tərəf} — kənar» (P:12143). */
+export const lotLocationText = (t: TFunction, location: StorageLotRow['location']) =>
+  t(location.kind === 'OWN' ? 'finance.lots.locOwn' : 'finance.lots.locExternal', {
+    name: location.name,
+  });
