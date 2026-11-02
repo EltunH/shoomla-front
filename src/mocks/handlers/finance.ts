@@ -31,7 +31,7 @@ import { parcelFigures } from '../land';
 import { MACHINES } from '../machinery';
 import { materialOf } from '../materials';
 import { VARIETIES } from '../plantings';
-import { apiError, ok, page } from '../respond';
+import { apiError, noContent, ok, page } from '../respond';
 import { guard, userFromRequest } from '../session';
 
 // Mock of the finance reads (PLAN-finance FN-8, 3.09 S9:170-177; FINANCE_SPEC section 4). Names beyond the quoted
@@ -719,6 +719,8 @@ function writeOffRows(farmIds: string[]): (WriteOffRow & { createdAt: string })[
         unit: null,
         value: null,
         createdByName: null,
+        canDelete: false,
+        parcelId: parcel.id,
         createdAt: loss.createdAt,
       },
     ];
@@ -739,12 +741,18 @@ function writeOffRows(farmIds: string[]): (WriteOffRow & { createdAt: string })[
       unit: item.unit,
       value: item.value ?? null,
       createdByName: null,
+      canDelete: true,
+      parcelId: null,
       createdAt: item.createdAt,
     }));
-  return [...trees, ...disposals].sort(
-    (a, b) =>
-      b.businessDate.localeCompare(a.businessDate) || b.createdAt.localeCompare(a.createdAt),
-  );
+  // A value written later wins; a deleted row leaves the journal (its copy stays in the audit map).
+  return [...trees, ...disposals]
+    .filter((row) => !db.writeOffDeleted.has(row.id))
+    .map((row) => ({ ...row, value: db.writeOffValues.get(row.id) ?? row.value }))
+    .sort(
+      (a, b) =>
+        b.businessDate.localeCompare(a.businessDate) || b.createdAt.localeCompare(a.createdAt),
+    );
 }
 
 /** The pairs a farm scope sees: other farms owe it (receivable), it owes them (payable). */
@@ -3167,6 +3175,43 @@ export const financeHandlers = [
         };
       }),
     });
+  }),
+
+  // AN-110 (inferred path): a value written later on any Ziyan row; null clears it (P:13708).
+  http.put(`${v1}/finance/write-offs/:id/value`, async ({ request, params: path }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const scoped = farmsOf(request);
+    if (!scoped) return outOfScope();
+    const body = z
+      .object({ value: z.number().int().min(1).nullable() })
+      .safeParse(await request.json());
+    if (!body.success) return fieldError('value');
+    const id = String(path.id);
+    if (!writeOffRows(scoped.map((farm) => farm.id)).some((row) => row.id === id)) {
+      return apiError(404, 'NOT_FOUND', 'No such Ziyan row');
+    }
+    if (body.data.value === null) db.writeOffValues.delete(id);
+    else db.writeOffValues.set(id, body.data.value);
+    return noContent();
+  }),
+
+  // AN-110 (inferred path): a Ziyan row leaves the journal, its copy goes to the audit (P:13717); tree losses are
+  // deleted where they were written (plantings).
+  http.delete(`${v1}/finance/write-offs/:id`, ({ request, params: path }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const scoped = farmsOf(request);
+    if (!scoped) return outOfScope();
+    const row = writeOffRows(scoped.map((farm) => farm.id)).find((item) => item.id === path.id);
+    if (!row) return apiError(404, 'NOT_FOUND', 'No such Ziyan row');
+    if (!row.canDelete) {
+      return apiError(422, 'VALIDATION', 'A tree loss is deleted in plantings', {
+        rule: 'write-off-tree',
+      });
+    }
+    db.writeOffDeleted.set(row.id, row);
+    return noContent();
   }),
 
   // AN-102 (inferred path): NET inter-farm debts of the scope, biggest first.

@@ -157,7 +157,7 @@ export function FinanceView() {
       ) : tab === 'capex' ? (
         <CapexView key={farmId ?? 'all'} farmId={farmId} />
       ) : tab === 'write-offs' ? (
-        <WriteOffsView key={farmId ?? 'all'} farmId={farmId} />
+        <WriteOffsView key={farmId ?? 'all'} farmId={farmId} canWrite={permissions.canWrite} />
       ) : (
         <EmptyState title={t(`finance.tabs.${tab}.label`)} description={t('finance.notBuilt')} />
       )}

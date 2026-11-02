@@ -1,13 +1,15 @@
-import { Download, Info } from 'lucide-react';
+import { Download, Info, X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { cn } from '@/shared/lib/cn';
-import { formatDate, formatMoney, formatNumber, formatQuantity } from '@/shared/lib/format';
+import { formatDate, formatMoney, formatNumber } from '@/shared/lib/format';
 import { ComingSoon, ErrorState, Input, ListSkeleton } from '@/shared/ui';
 import { useWriteOffsQuery } from '../api/useFinanceQueries';
 import { FILTER_CONTROL } from '../records';
 import type { WriteOffCategory, WriteOffFilters, WriteOffRow } from '../types';
+import { writeOffQuantity } from '../records';
+import { WriteOffDeleteDialog, WriteOffDetailDialog, WriteOffValueDialog } from './WriteOffDialogs';
 
 // Category chip colours (P:13548): background, text.
 const CHIP: Record<WriteOffCategory, string> = {
@@ -23,10 +25,15 @@ const CHIP: Record<WriteOffCategory, string> = {
 /**
  * V8 «Ziyan jurnalı» (FINANCE_SPEC 2.8, P:1940-2012, logic P:13548-13633): losses are not expenses - out of maya and
  * profit. Stat cards, category chips, search and a date range go to the backend (AN-110, mocked); rows by month with
- * the server's sums. Record, value, detail and delete come with 17p-2; CSV with the export (AN-115).
+ * the server's sums. A row opens its detail; writers set a value and delete (17p-2); the new record is 17p-3, CSV the
+ * export (AN-115).
  */
-export function WriteOffsView({ farmId }: { farmId: string | null }) {
+export function WriteOffsView({ farmId, canWrite }: { farmId: string | null; canWrite: boolean }) {
   const { t } = useTranslation();
+  const [open, setOpen] = useState<{
+    kind: 'detail' | 'value' | 'delete';
+    row: WriteOffRow;
+  } | null>(null);
   const [category, setCategory] = useState<WriteOffCategory | null>(null);
   const [search, setSearch] = useState('');
   const [from, setFrom] = useState('');
@@ -250,17 +257,43 @@ export function WriteOffsView({ farmId }: { farmId: string | null }) {
             </span>
           </div>
           {month.rows.map((row) => (
-            <WriteOffLine key={row.id} row={row} />
+            <WriteOffLine
+              key={row.id}
+              row={row}
+              canWrite={canWrite}
+              onOpen={(kind) => setOpen({ kind, row })}
+            />
           ))}
         </section>
       ))}
+      {open?.kind === 'detail' && (
+        <WriteOffDetailDialog row={open.row} onClose={() => setOpen(null)} />
+      )}
+      {open?.kind === 'value' && (
+        <WriteOffValueDialog row={open.row} onClose={() => setOpen(null)} />
+      )}
+      {open?.kind === 'delete' && (
+        <WriteOffDeleteDialog row={open.row} onClose={() => setOpen(null)} />
+      )}
     </div>
   );
 }
 
-/** One row (P:1986-2006): date, category chip, object, reason in dark then the rest, quantity, value. */
-function WriteOffLine({ row }: { row: WriteOffRow }) {
+/**
+ * One row (P:1986-2006): date, category chip, object, reason in dark then the rest, quantity, value; a click opens the
+ * detail (an overlay button, so «₼ dəyər» and × stay their own buttons).
+ */
+function WriteOffLine({
+  row,
+  canWrite,
+  onOpen,
+}: {
+  row: WriteOffRow;
+  canWrite: boolean;
+  onOpen: (kind: 'detail' | 'value' | 'delete') => void;
+}) {
   const { t } = useTranslation();
+  const quantity = writeOffQuantity(t, row);
   const main = row.reason ?? row.description ?? '';
   const rest = [
     row.description !== null && row.description !== main ? row.description : null,
@@ -268,14 +301,15 @@ function WriteOffLine({ row }: { row: WriteOffRow }) {
     row.source === 'DISPOSAL' ? t('finance.writeOffs.fromStock') : null,
     row.source === 'COUNT' ? t('finance.writeOffs.fromCount') : null,
   ].filter((item): item is string => item !== null);
-  const quantity =
-    row.treeCount !== null
-      ? t('finance.writeOffs.treeCount', { count: row.treeCount, n: formatNumber(row.treeCount) })
-      : row.quantityMilli !== null
-        ? formatQuantity(row.quantityMilli, row.unit)
-        : '';
   return (
-    <div className="-mx-1 flex flex-wrap items-start gap-[10px] border-b border-canvas px-1 py-[10px]">
+    <div className="relative -mx-1 flex flex-wrap items-start gap-[10px] rounded-[8px] border-b border-canvas px-1 py-[10px] hover:bg-canvas">
+      <button
+        type="button"
+        onClick={() => onOpen('detail')}
+        title={t('finance.writeOffs.openDetail')}
+        aria-label={t('finance.writeOffs.openDetailOf', { object: row.object })}
+        className="absolute inset-0 rounded-[8px]"
+      />
       <div className="mt-0.5 w-[74px] flex-none">
         <div className="text-label font-semibold text-muted tnum">
           {formatDate(row.businessDate)}
@@ -303,20 +337,42 @@ function WriteOffLine({ row }: { row: WriteOffRow }) {
         {quantity}
       </span>
       {row.value !== null && row.value > 0 ? (
-        <span className="mt-0.5 min-w-[84px] flex-none text-right text-body font-bold text-ink tnum">
-          {formatMoney(row.value)}
-        </span>
-      ) : (
-        // Writing a value is 17p-2 (F12).
-        <ComingSoon>
+        canWrite ? (
           <button
             type="button"
-            disabled
-            className="flex-none rounded-[7px] border border-dashed border-disabled bg-surface px-[10px] py-[3px] text-[11px] font-semibold text-muted"
+            onClick={() => onOpen('value')}
+            title={t('finance.writeOffs.editValueTitle')}
+            className="relative mt-0.5 min-w-[84px] flex-none text-right text-body font-bold text-ink tnum hover:underline"
           >
-            {t('finance.writeOffs.addValue')}
+            {formatMoney(row.value)}
           </button>
-        </ComingSoon>
+        ) : (
+          <span className="mt-0.5 min-w-[84px] flex-none text-right text-body font-bold text-ink tnum">
+            {formatMoney(row.value)}
+          </span>
+        )
+      ) : canWrite ? (
+        <button
+          type="button"
+          onClick={() => onOpen('value')}
+          title={t('finance.writeOffs.addValueTitle')}
+          className="relative flex-none rounded-[7px] border border-dashed border-disabled bg-surface px-[10px] py-[3px] text-[11px] font-semibold text-muted hover:brightness-[0.955]"
+        >
+          {t('finance.writeOffs.addValue')}
+        </button>
+      ) : (
+        <span className="mt-0.5 min-w-[84px] flex-none text-right text-label text-disabled">—</span>
+      )}
+      {canWrite && row.canDelete && (
+        <button
+          type="button"
+          onClick={() => onOpen('delete')}
+          title={t('finance.writeOffs.deleteHint')}
+          aria-label={t('finance.writeOffs.deleteOf', { object: row.object })}
+          className="relative flex size-6 flex-none items-center justify-center rounded-[7px] border border-danger-border bg-surface hover:bg-danger-tint pointer-coarse:size-11"
+        >
+          <X aria-hidden className="size-3 text-danger" />
+        </button>
       )}
     </div>
   );

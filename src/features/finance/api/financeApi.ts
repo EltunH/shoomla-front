@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { apiPage, apiRequest, signalOption } from '@/shared/api';
+import { apiCommand, apiPage, apiRequest, signalOption } from '@/shared/api';
 import {
   balanceListSchema,
   balancesTodaySchema,
@@ -213,6 +213,15 @@ export const financeApi = {
       },
       ...signalOption(signal),
     }),
+  /** AN-110 (inferred path): null clears the value. */
+  setWriteOffValue: (id: string, value: number | null) =>
+    apiCommand(`/finance/write-offs/${encodeURIComponent(id)}/value`, {
+      method: 'PUT',
+      body: { value },
+    }),
+  /** AN-110 (inferred path). */
+  deleteWriteOff: (id: string) =>
+    apiCommand(`/finance/write-offs/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   /** Inter-farm NET debts (AN-102, inferred path). */
   interFarm: (farmId: FarmScope, signal?: AbortSignal) =>
     apiRequest('/inter-farm', interFarmSchema, {

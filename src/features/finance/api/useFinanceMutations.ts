@@ -15,13 +15,13 @@ import { financeApi, financeKeys } from './financeApi';
 
 /**
  * A payment or its void moves the kassa, the cashbook and the payee's balance: every finance read changes, and so does
- * the registry's party balance (AN-2). Also after a 409 (the kassa or the receipt moved meanwhile), so the modal's
- * figures are the live ones.
+ * the registry's party balance (AN-2). Also after a 409 (the kassa or the receipt moved meanwhile) or a 404 (the
+ * record is gone), so the screen shows the live state.
  */
 function useFinanceRefresh() {
   const queryClient = useQueryClient();
   return (error: Error | null) =>
-    !error || (isApiError(error) && error.status === 409)
+    !error || (isApiError(error) && (error.status === 409 || error.status === 404))
       ? Promise.all([
           queryClient.invalidateQueries({ queryKey: financeKeys.all }),
           !error && queryClient.invalidateQueries({ queryKey: partyKeys.all }),
@@ -42,6 +42,25 @@ export function useCancelPaymentMutation() {
   return useMutation({
     mutationFn: ({ id, reason }: { id: string; reason: string }) =>
       financeApi.cancelPayment(id, reason),
+    onSettled: (_data, error) => refresh(error),
+  });
+}
+
+/** Ziyan value (AN-110): the journal, its stats and the Gəlir «Ziyan — bu il» line change. */
+export function useSetWriteOffValueMutation() {
+  const refresh = useFinanceRefresh();
+  return useMutation({
+    mutationFn: ({ id, value }: { id: string; value: number | null }) =>
+      financeApi.setWriteOffValue(id, value),
+    onSettled: (_data, error) => refresh(error),
+  });
+}
+
+/** Ziyan delete (AN-110). */
+export function useDeleteWriteOffMutation() {
+  const refresh = useFinanceRefresh();
+  return useMutation({
+    mutationFn: (id: string) => financeApi.deleteWriteOff(id),
     onSettled: (_data, error) => refresh(error),
   });
 }

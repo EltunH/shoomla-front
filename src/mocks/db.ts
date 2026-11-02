@@ -73,6 +73,10 @@ export const db = {
   fuelSequence: 1,
   /** Last `MS-` driver pay finance doc issued (the seed uses MS-001, AN-64). */
   driverPaySequence: 1,
+  /** Ziyan values written later, by journal row id (AN-110). */
+  writeOffValues: new Map<string, number>(),
+  /** Ziyan rows taken out of the journal, with their field-by-field audit copy (AN-110). */
+  writeOffDeleted: new Map<string, unknown>(),
   /** Maya forecast per kvartal (AN-125). */
   mayaForecasts: new Map<string, { expectedGram: number; price: number | null }>(),
   /** Issued access tokens -> user id. */
@@ -109,6 +113,8 @@ export function resetMockDb() {
   db.fuelSequence = 1;
   db.driverPaySequence = 1;
   db.mayaForecasts.clear();
+  db.writeOffValues.clear();
+  db.writeOffDeleted.clear();
   db.tokens.clear();
   db.createdByClient.clear();
   Object.assign(FARM_SETTINGS, seedFarmSettings());

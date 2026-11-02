@@ -135,6 +135,10 @@ const writeOffRowSchema = z.object({
   /** Value in qəpik, written later and optional; null = not written. */
   value: z.number().int().nullable(),
   createdByName: z.string().nullable(),
+  /** Writers may take it out of the journal; a tree loss is deleted in plantings (P:13562 `canDel`). */
+  canDelete: z.boolean(),
+  /** The kvartal of a tree loss, for «Kvartal/cərgə detalına keç» (P:13627). */
+  parcelId: z.string().nullable(),
 });
 
 /**

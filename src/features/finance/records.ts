@@ -1,5 +1,16 @@
+import type { TFunction } from 'i18next';
 import { isApiError } from '@/shared/api';
-import type { ExpenseFilters, ExpenseState, MayaFilters, SaleFilters } from './types';
+import { formatNumber, formatQuantity } from '@/shared/lib/format';
+import type { ExpenseFilters, ExpenseState, MayaFilters, SaleFilters, WriteOffRow } from './types';
+
+/** A Ziyan row's quantity: «N ağac» or «N kq»; empty when the row has none. */
+export function writeOffQuantity(t: TFunction, row: WriteOffRow) {
+  return row.treeCount !== null
+    ? t('finance.writeOffs.treeCount', { count: row.treeCount, n: formatNumber(row.treeCount) })
+    : row.quantityMilli !== null
+      ? formatQuantity(row.quantityMilli, row.unit)
+      : '';
+}
 
 /** Status badge per state (P:8229-8246): paid green, partial orange, owed and void red, «köhnə qeyd» grey. */
 export const STATE_TONE = {

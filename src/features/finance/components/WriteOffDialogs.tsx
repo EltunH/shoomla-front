@@ -1,0 +1,222 @@
+import { FileSearch, MapPin } from 'lucide-react';
+import { useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
+import { useWriteErrorText } from '@/features/farm-scope';
+import { fromScaled, QEPIK_PER_MANAT, toScaled } from '@/features/field-work';
+import { ROUTES } from '@/shared/config/routes';
+import { formatDate, formatMoney } from '@/shared/lib/format';
+import { Button, Callout, ConfirmDialog, Input, Modal, toast } from '@/shared/ui';
+import { useDeleteWriteOffMutation, useSetWriteOffValueMutation } from '../api/useFinanceMutations';
+import { FORM_INPUT } from '../formInput';
+import { writeOffQuantity } from '../records';
+import { isMoney } from '../schemas';
+import type { WriteOffRow } from '../types';
+
+/**
+ * «İtkinin ₼ dəyəri» (P:6703-6713, logic P:13708): a value written later on any Ziyan row; empty clears it. Out of maya
+ * and profit, it only joins the journal's known value.
+ */
+export function WriteOffValueDialog({ row, onClose }: { row: WriteOffRow; onClose: () => void }) {
+  const { t } = useTranslation();
+  const writeErrorText = useWriteErrorText();
+  const save = useSetWriteOffValueMutation();
+  const [value, setValue] = useState(
+    row.value === null ? '' : fromScaled(row.value, QEPIK_PER_MANAT),
+  );
+  const typed = value.trim();
+  const isValid = typed === '' || isMoney(typed);
+  const amount = typed === '' || !isValid ? null : toScaled(typed, QEPIK_PER_MANAT);
+  // Nothing to save on an empty first value; an empty field clears a written one.
+  const next = amount !== null && amount > 0 ? amount : null;
+  const canSave = isValid && next !== row.value;
+
+  const submit = () => {
+    if (!canSave) return;
+    save.mutate(
+      { id: row.id, value: next },
+      {
+        onSuccess: () => {
+          toast.success(
+            t(next !== null ? 'finance.writeOffs.valueSaved' : 'finance.writeOffs.valueCleared'),
+          );
+          onClose();
+        },
+        onError: (error) => toast.error(writeErrorText(error)),
+      },
+    );
+  };
+
+  return (
+    <Modal
+      open
+      onOpenChange={(open) => !open && !save.isPending && onClose()}
+      variant="confirm"
+      title={t('finance.writeOffs.valueTitle')}
+      footer={
+        <>
+          <Button variant="secondary" size="lg" onClick={onClose} disabled={save.isPending}>
+            {t('finance.writeOffs.dismiss')}
+          </Button>
+          <Button
+            size="lg"
+            onClick={submit}
+            disabled={!canSave || save.isPending}
+            aria-busy={save.isPending}
+          >
+            {t('finance.writeOffs.save')}
+          </Button>
+        </>
+      }
+    >
+      <p className="mb-3 text-label leading-[1.55] text-muted">
+        {t('finance.writeOffs.valueText')}
+      </p>
+      <Input
+        inputMode="decimal"
+        value={value}
+        onChange={(event) => setValue(event.target.value)}
+        placeholder={t('finance.writeOffs.valuePlaceholder')}
+        aria-label={t('finance.writeOffs.valueTitle')}
+        aria-invalid={!isValid}
+        className={`${FORM_INPUT} tnum`}
+      />
+      {!isValid && (
+        <Callout tone="danger" className="mt-2 text-label">
+          {t('finance.writeOffs.valueInvalid')}
+        </Callout>
+      )}
+    </Modal>
+  );
+}
+
+/** «Ziyan qeydi — detal» (P:6528-6551, logic P:13622-13630): every field of the row and where it comes from. */
+export function WriteOffDetailDialog({ row, onClose }: { row: WriteOffRow; onClose: () => void }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const quantity = writeOffQuantity(t, row);
+  const lines: [string, string][] = [
+    [
+      t('finance.writeOffs.detail.date'),
+      row.time
+        ? t('finance.writeOffs.detail.dateTime', {
+            date: formatDate(row.businessDate),
+            time: row.time,
+          })
+        : formatDate(row.businessDate),
+    ],
+    [t('finance.writeOffs.detail.category'), t(`finance.writeOffs.categories.${row.category}`)],
+    [t('finance.writeOffs.detail.object'), row.object],
+    ...(row.description
+      ? [[t('finance.writeOffs.detail.description'), row.description] as [string, string]]
+      : []),
+    [
+      t('finance.writeOffs.detail.quantity'),
+      !quantity
+        ? '—'
+        : row.source === 'TREE_LOSS'
+          ? t('finance.writeOffs.detail.removed', { quantity })
+          : quantity,
+    ],
+    [
+      t('finance.writeOffs.detail.value'),
+      row.value !== null && row.value > 0
+        ? formatMoney(row.value)
+        : t('finance.writeOffs.detail.notWritten'),
+    ],
+    [t('finance.writeOffs.detail.reason'), row.reason ?? t('finance.writeOffs.detail.notWritten')],
+    [t('finance.writeOffs.detail.who'), row.createdByName ?? '—'],
+    [t('finance.writeOffs.detail.source'), t(`finance.writeOffs.sources.${row.source}`)],
+  ];
+  return (
+    <Modal
+      open
+      onOpenChange={(open) => !open && onClose()}
+      width="movement"
+      variant="confirm"
+      title={t('finance.writeOffs.detail.title')}
+      description={t(`finance.writeOffs.categories.${row.category}`)}
+      icon={
+        <span className="flex size-[38px] shrink-0 items-center justify-center rounded-[10px] bg-divider">
+          <FileSearch aria-hidden className="size-[18px] text-ink-3" />
+        </span>
+      }
+      footer={
+        <>
+          {row.parcelId && (
+            <Button
+              variant="secondary"
+              size="lg"
+              onClick={() => {
+                if (row.parcelId) void navigate(ROUTES.parcel(row.parcelId));
+              }}
+              className="border-brand-200 bg-brand-50 text-brand-700"
+            >
+              <MapPin aria-hidden className="size-[14px]" />
+              {t('finance.writeOffs.detail.goToParcel')}
+            </Button>
+          )}
+          <Button size="lg" onClick={onClose}>
+            {t('finance.writeOffs.detail.close')}
+          </Button>
+        </>
+      }
+    >
+      <dl>
+        {lines.map(([key, value]) => (
+          <div key={key} className="flex items-start gap-3 border-b border-canvas py-[7px]">
+            <dt className="mt-px w-24 flex-none text-[11px] font-bold tracking-[.02em] text-subtle uppercase">
+              {key}
+            </dt>
+            <dd className="flex-1 text-body leading-normal font-medium text-ink">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </Modal>
+  );
+}
+
+/** «Silinsin?» (P:6715-6730, logic P:13713-13719): the row leaves the journal, its copy stays in the audit. */
+export function WriteOffDeleteDialog({ row, onClose }: { row: WriteOffRow; onClose: () => void }) {
+  const { t } = useTranslation();
+  const writeErrorText = useWriteErrorText();
+  const remove = useDeleteWriteOffMutation();
+  const quantity = writeOffQuantity(t, row);
+  return (
+    <ConfirmDialog
+      open
+      onOpenChange={(open) => !open && onClose()}
+      title={t('finance.writeOffs.deleteTitle')}
+      confirmLabel={t('finance.writeOffs.delete')}
+      isPending={remove.isPending}
+      onConfirm={() =>
+        remove.mutate(row.id, {
+          onSuccess: () => {
+            toast.success(t('finance.writeOffs.deleted'));
+            onClose();
+          },
+          onError: (error) => toast.error(writeErrorText(error)),
+        })
+      }
+    >
+      <p className="mb-2 text-control leading-[1.55] text-ink-2">
+        <Trans
+          i18nKey="finance.writeOffs.deleteText"
+          values={{
+            label: `${t(`finance.writeOffs.categories.${row.category}`)} · ${row.object}`,
+          }}
+          components={{ b: <b /> }}
+        />
+      </p>
+      {/* A disposal really took the stock down; the journal delete does not give it back (P:13715). */}
+      {row.source === 'DISPOSAL' && (
+        <Callout tone="warning" className="mb-2 text-label">
+          {t('finance.writeOffs.deleteStockWarn', {
+            what: [quantity, row.object].filter(Boolean).join(' '),
+          })}
+        </Callout>
+      )}
+      <p className="text-label leading-[1.55] text-muted">{t('finance.writeOffs.deleteAudit')}</p>
+    </ConfirmDialog>
+  );
+}

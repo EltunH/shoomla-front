@@ -12,7 +12,7 @@ import { FARM_SETTINGS } from '@/mocks/fixtures';
 import { ok } from '@/mocks/respond';
 import { configureApiAuth } from '@/shared/api';
 import { env } from '@/shared/config/env';
-import { MODULE_PATHS } from '@/shared/config/routes';
+import { MODULE_PATHS, ROUTES } from '@/shared/config/routes';
 import { formatDate, formatKg, formatMoney, formatNumber } from '@/shared/lib/format';
 import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
@@ -2948,4 +2948,90 @@ test('Ziyan: stats, months and rows come from the backend; chips, search and a r
   } finally {
     server.events.removeListener('request:start', onRequest);
   }
+});
+
+// F12 Ziyan value, detail and delete (17p-2, AN-110 mocked).
+const openWriteOffs = async (email = 'sahib@shoomla.az') => {
+  signInAs(email);
+  const view = renderApp(`${MODULE_PATHS.finance}?tab=write-offs`);
+  await screen.findByText(t('finance.writeOffs.note'));
+  await screen.findAllByText('Quruma');
+  return view;
+};
+
+test('Ziyan: a value on a tree loss joins the total; the detail shows the source and goes to the kvartal', async () => {
+  const { user, router } = await openWriteOffs();
+  const tree = screen
+    .getAllByRole('button', { name: t('finance.writeOffs.addValue') })
+    .find((button) => button.closest('div')?.textContent.includes('Quruma'));
+  await user.click(tree as HTMLElement);
+  const dialog = within(
+    await screen.findByRole('dialog', { name: t('finance.writeOffs.valueTitle') }),
+  );
+  await user.type(dialog.getByRole('textbox'), '45,5');
+  await user.click(dialog.getByRole('button', { name: t('finance.writeOffs.save') }));
+  expect(await screen.findByText(t('finance.writeOffs.valueSaved'))).toBeVisible();
+  expect(db.writeOffValues.get('tree-ls-e2-1')).toBe(4_550);
+  expect(await screen.findAllByText(money(4_550))).not.toHaveLength(0);
+
+  const loss = db.losses.find((item) => item.id === 'ls-e2-1');
+  const planting = db.plantings.find((item) => item.id === loss?.plantingId);
+  await user.click(
+    screen
+      .getAllByRole('button', { name: /— ətraflı$/ })
+      .find((button) => button.parentElement?.textContent.includes('Quruma')) as HTMLElement,
+  );
+  const detail = within(
+    await screen.findByRole('dialog', { name: t('finance.writeOffs.detail.title') }),
+  );
+  expect(detail.getByText(t('finance.writeOffs.sources.TREE_LOSS'))).toBeVisible();
+  expect(detail.getByText(money(4_550))).toBeVisible();
+  await user.click(detail.getByRole('button', { name: t('finance.writeOffs.detail.goToParcel') }));
+  await waitFor(() =>
+    expect(router.state.location.pathname).toBe(ROUTES.parcel(planting?.parcelId ?? '')),
+  );
+});
+
+test('Ziyan: a disposal is deleted after the confirm with the stock warning; tree losses have no ×', async () => {
+  const disposal = db.disposals.find((item) => item.farmId === 'f1');
+  expect(disposal).toBeDefined();
+  const { user } = await openWriteOffs();
+  const remove = screen.getAllByRole('button', { name: /— sil$/ });
+  // Only the non-tree rows have ×: one per disposal of Quba Bağı.
+  expect(remove).toHaveLength(db.disposals.filter((item) => item.farmId === 'f1').length);
+  await user.click(
+    screen.getByRole('button', {
+      name: t('finance.writeOffs.deleteOf', { object: disposal?.materialName ?? '' }),
+    }),
+  );
+  const dialog = within(
+    await screen.findByRole('dialog', { name: t('finance.writeOffs.deleteTitle') }),
+  );
+  expect(dialog.getByText(/stoku REAL azaldıb/)).toBeVisible();
+  await user.click(dialog.getByRole('button', { name: t('finance.writeOffs.delete') }));
+  expect(await screen.findByText(t('finance.writeOffs.deleted'))).toBeVisible();
+  expect(db.writeOffDeleted.has(`disp-${disposal?.id ?? ''}`)).toBe(true);
+});
+
+test('Ziyan: readers open the detail but write no value and delete nothing', async () => {
+  await openWriteOffs('baxis@shoomla.az');
+  expect(screen.queryByRole('button', { name: t('finance.writeOffs.addValue') })).toBeNull();
+  expect(screen.queryAllByRole('button', { name: /— sil$/ })).toHaveLength(0);
+  expect(screen.getAllByRole('button', { name: /— ətraflı$/ }).length).toBeGreaterThan(0);
+});
+
+test('Ziyan: a written value opens again and an empty field clears it', async () => {
+  db.writeOffValues.set('tree-ls-e2-1', 4_550);
+  const { user } = await openWriteOffs();
+  await user.click(screen.getByTitle(t('finance.writeOffs.editValueTitle')));
+  const dialog = within(
+    await screen.findByRole('dialog', { name: t('finance.writeOffs.valueTitle') }),
+  );
+  const save = dialog.getByRole('button', { name: t('finance.writeOffs.save') });
+  // The same value is nothing to save.
+  expect(save).toBeDisabled();
+  await user.clear(dialog.getByRole('textbox'));
+  await user.click(save);
+  expect(await screen.findByText(t('finance.writeOffs.valueCleared'))).toBeVisible();
+  expect(db.writeOffValues.has('tree-ls-e2-1')).toBe(false);
 });
