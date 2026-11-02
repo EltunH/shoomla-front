@@ -3319,3 +3319,94 @@ test('load card: an incomplete cost price cannot be closed; only the Sahib close
     viewer.dialog.getByRole('spinbutton', { name: t('finance.shipments.card.reminderLabel') }),
   ).toBeDisabled();
 });
+
+// Shipment costs (FINANCE_SPEC 2.6, 17q-3, AN-112 mocked).
+async function openShipmentCost(docNo: string) {
+  const view = await openLoad(docNo);
+  await view.user.click(
+    view.dialog.getByRole('button', { name: t('finance.shipments.card.addCost') }),
+  );
+  const drawer = within(
+    await screen.findByRole('dialog', { name: t('finance.expenseForm.title') }),
+  );
+  return { ...view, drawer };
+}
+
+test('load card «+ Xərc əlavə et»: the Məsrəf drawer links the load, a second load splits by weight, saved out of maya', async () => {
+  const { user, drawer, router } = await openShipmentCost('GS-002');
+  expect(router.state.location.search).toBe('?tab=opex');
+  expect(drawer.getByText(t('finance.expenseForm.shipTitle'))).toBeVisible();
+  expect(drawer.getByPlaceholderText(t('finance.expenseForm.notePlaceholder'))).toHaveValue(
+    t('finance.expenseForm.shipmentNote', { docNo: 'GS-002' }),
+  );
+  // Farm-level, no machine: no scope switch (P:5858).
+  expect(drawer.queryByText(t('finance.expenseForm.scope'))).toBeNull();
+  await user.type(
+    drawer.getByRole('textbox', {
+      name: (name) => name.startsWith(t('finance.expenseForm.amount')),
+    }),
+    '100',
+  );
+  await user.click(drawer.getByRole('button', { name: t('finance.expenseForm.pay.RETRO') }));
+  await user.selectOptions(
+    drawer.getByRole('combobox', { name: t('finance.expenseForm.shipAdd') }),
+    'ev-gs-001',
+  );
+  // GS-002 2 t, GS-001 1,2 t: the backend's 62,5% / 37,5% of 100 ₼.
+  expect(
+    await drawer.findByText(
+      t('finance.expenseForm.shipSplit', {
+        split: `GS-002 — 62,5% (${money(6_250)}) · GS-001 — 37,5% (${money(3_750)})`,
+      }),
+    ),
+  ).toBeVisible();
+  const toast = savedToast();
+  await waitFor(() => expect(saveButton(drawer)).toBeEnabled());
+  await user.click(saveButton(drawer));
+  expect(await screen.findByText(toast)).toBeVisible();
+  expect(db.financeEvents[0]).toMatchObject({
+    categoryId: 'fc-f1-logistics',
+    amount: 10_000,
+    shipmentIds: ['ev-gs-002', 'ev-gs-001'],
+    lines: null,
+  });
+});
+
+test('shipment cost: a load closed meanwhile blocks the save with the prototype text', async () => {
+  const { user, drawer } = await openShipmentCost('GS-001');
+  db.shipmentClosures.set('ev-gs-001', {
+    closedAt: '2026-10-30T09:00:00.000Z',
+    closedByName: 'Elçin Şəfa',
+    figures: {
+      lines: [],
+      fullCost: 0,
+      fullPerKgE4: null,
+      revenuePerKgE4: 0,
+      net: 0,
+      netPerKgE4: null,
+      marginPercent: null,
+    },
+  });
+  await user.type(
+    drawer.getByRole('textbox', {
+      name: (name) => name.startsWith(t('finance.expenseForm.amount')),
+    }),
+    '50',
+  );
+  await user.click(drawer.getByRole('button', { name: t('finance.expenseForm.pay.RETRO') }));
+  expect(await drawer.findByRole('alert')).toHaveTextContent(t('finance.expenseForm.shipClosed'));
+  expect(saveButton(drawer)).toBeDisabled();
+  // The backend refuses it too.
+  await expect(
+    financeApi.createExpense({
+      kind: 'EXPENSE',
+      farmId: 'f1',
+      businessDate: '2026-10-30',
+      categoryId: 'fc-f1-logistics',
+      amount: 5_000,
+      payment: 'RETRO',
+      shipmentIds: ['ev-gs-001'],
+      clientUuid: crypto.randomUUID(),
+    }),
+  ).rejects.toMatchObject({ rule: 'ship-closed' });
+});

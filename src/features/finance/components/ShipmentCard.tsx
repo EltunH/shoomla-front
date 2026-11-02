@@ -2,10 +2,12 @@ import type { TFunction } from 'i18next';
 import { Truck } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
 import { useCurrentUser } from '@/features/auth';
 import { useWriteErrorText } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
 import { isApiError } from '@/shared/api';
+import { MODULE_PATHS } from '@/shared/config/routes';
 import {
   formatDate,
   formatDateTime,
@@ -21,7 +23,7 @@ import {
 import { useShipmentCardQuery } from '../api/useFinanceQueries';
 import { financePermissions } from '../permissions';
 import { percentText, signedMoney } from '../records';
-import type { ShipmentCard as Card, ShipmentLine } from '../types';
+import type { ShipmentCard as Card, ShipmentLine, ShipmentLinkState } from '../types';
 
 /** Prototype column widths (P:3394-3399): MADDƏ · DETAL · PAY · MƏBLƏĞ · ₼/KQ. */
 const COL = {
@@ -59,6 +61,8 @@ function useShipmentErrorText() {
  */
 export function ShipmentCard({ id }: { id: string }) {
   const { t } = useTranslation();
+  const { role } = useCurrentUser();
+  const navigate = useNavigate();
   const card = useShipmentCardQuery(id);
   if (card.isError) return <ErrorState error={card.error} onRetry={() => void card.refetch()} />;
   if (card.isPending) return <ListSkeleton rows={3} />;
@@ -122,6 +126,30 @@ export function ShipmentCard({ id }: { id: string }) {
           {data.destination &&
             ` → ${[data.destination.country, data.destination.market].filter(Boolean).join(' · ')}`}
         </span>
+        {!data.closed && financePermissions(role).canWrite && (
+          <button
+            type="button"
+            // The Məsrəf tab with its drawer for this load (P:16014): the record detail closes with the tab.
+            onClick={() =>
+              void navigate(`${MODULE_PATHS.finance}?tab=opex`, {
+                // Tab changes keep no history (FinanceView): this one neither.
+                replace: true,
+                state: {
+                  expenseFor: {
+                    id: data.id,
+                    farmId: data.farmId,
+                    docNo: data.docNo,
+                    categoryId: data.costCategoryId,
+                  },
+                } satisfies ShipmentLinkState,
+              })
+            }
+            title={t('finance.shipments.card.addCostHint')}
+            className="flex-none rounded-[8px] border border-brand-300 bg-surface px-3 py-[7px] text-label font-bold text-brand-700 hover:bg-brand-50 pointer-coarse:min-h-11"
+          >
+            {t('finance.shipments.card.addCost')}
+          </button>
+        )}
       </div>
       {/* Five columns with fixed widths (P:3394-3399) do not fit a phone: the table scrolls sideways there. */}
       <div className="overflow-x-auto">

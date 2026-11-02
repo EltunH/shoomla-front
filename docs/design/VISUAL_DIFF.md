@@ -492,3 +492,14 @@ checked by screenshot at 1280 and 390.
 | Close / reopen ask through the shared ConfirmDialog | owner rule 2026-10-29: every undo / restore through it («Ləğv et», icon) |
 | Reminder days editable by writers only              | Baxış is read-only; the prototype has no role check there                |
 | No «+ Xərc əlavə et» yet                            | comes with 17q-3 (expense links)                                         |
+
+## Finance 17q-3 (shipment cost links)
+
+Prototype demo has no sales, so the drawer cannot be opened with a link there: built from its markup (P:5890-5903),
+checked by screenshot at 1280 and 390 (no side scroll).
+
+| Difference                              | Why                                                                   |
+| --------------------------------------- | --------------------------------------------------------------------- |
+| Weight split text waits for the preview | the shares are the backend's (AN-112), not a frontend formula         |
+| Chip shows «…» until its load is read   | «silinmiş/ləğvli qeyd» only once both reads answered without the load |
+| No «Lota bağla»                         | lots come with 17r (AN-111)                                           |

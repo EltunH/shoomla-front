@@ -342,7 +342,8 @@ recommendationNo, missing[], extra[]}` -> `CompleteAgronomyGate` after the dose 
    - 17p-3 done (85049d3): Ziyan record modal. Review high: 10 findings, 10 fixed. 242 tests, 2171 i18n keys, e2e finance 10/10. 17p done.
    - 17q-1 done (commit below): Göndərmələr list (AN-112 mocked). Review high: 6 findings, 5 fixed, kept 1 (an expense whose loads are all void stays out of the cost price, like P:11968). 244 tests, 2200 i18n keys, e2e finance 10/10; 1280 equal to the prototype (header without subtitle, like the rendered prototype), 390 no side scroll.
    - 17q-2 done (commit below): load card in F6, reminder days, close / reopen (Sahib). Review high: 10 findings, 9 fixed, kept 1 (the mock builds every card per request: MSW only, 4 seed sales). 248 tests, 2246 i18n keys, e2e finance 10/10. Prototype demo has no sales: built from its markup; 1280 checked by screenshot, 390 no side scroll (the card table scrolls sideways).
-   - NEXT: 17q-3 «Göndərməyə bağla» in the Məsrəf drawer + «+ Xərc əlavə et» from the card.
+   - 17q-3 done (commit below): «+ Xərc əlavə et» on the load card opens the Məsrəf drawer linked to the load; more loads, weight split from the preview, closed loads block. Review high: 10 findings, 10 fixed. 250 tests, 2259 i18n keys, e2e finance 10/10; drawer 1280 / 390 no side scroll (prototype demo has no sales: built from its markup). 17q done.
+   - NEXT: 17r Saxlama lotları (AN-111, mocked); check its header subtitle like Göndərmələr (P:8559).
      - Earlier pointer: 15f PHI / harvest window / agronomy / late-season gates. The sticky actions column over the fact column at
        1280 is the prototype's own layout (table `min-width:1200px`, actions `sticky right:0`, P:1325-1385) - parity, no fix.
    - Earlier NEXT (now phase 15): field work iteration 2 (FIELD_WORK_SPEC 8.2) - attendance tab and material lines first, or the next module

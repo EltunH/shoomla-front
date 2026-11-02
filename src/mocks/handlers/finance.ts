@@ -890,6 +890,7 @@ const expensePreviewBody = z.object({
   payment: z.enum(['PAID', 'OWED', 'RETRO']),
   amount: z.number().int().optional(),
   lines: z.array(expenseLineBody).optional(),
+  shipmentIds: z.array(z.string()).optional(),
 });
 const expenseBody = expensePreviewBody.extend({
   kind: z.enum(['EXPENSE', 'CAPEX']),
@@ -1068,9 +1069,23 @@ function expenseViolation(request: Request, data: ExpenseData) {
   ) {
     return fieldError('machineId', '3.8.5-machine');
   }
+  // AN-112: loads of this farm, open (P:15665); a shipment cost is farm-level and not a machine's (P:16560).
+  if (data.shipmentIds?.length) {
+    const shares = shipmentShares(data.farmId, data.shipmentIds, data.amount);
+    if (
+      data.kind !== 'EXPENSE' ||
+      shares.length !== data.shipmentIds.length ||
+      data.lines?.length ||
+      data.machineId
+    ) {
+      return fieldError('shipmentIds', 'ship-link');
+    }
+    if (shares.some((item) => item.isClosed)) return fieldError('shipmentIds', 'ship-closed');
+  }
   // A Sərmayə does not enter the cost price (S8:26), so a closed season has nothing to protect from it.
   if (
     data.kind === 'EXPENSE' &&
+    !data.shipmentIds?.length &&
     lateSeasons(data.farmId, data.businessDate, data.lines).length > 0 &&
     (data.lateReason?.trim().length ?? 0) < 3
   ) {
@@ -2333,6 +2348,9 @@ function shipmentCards(farmIds: string[]) {
       const ageDays = Math.max(0, daysSince(sale.businessDate, today));
       return {
         id: sale.id,
+        farmId: sale.farmId,
+        costCategoryId:
+          FINANCE_CATEGORIES.find((item) => item.id === `fc-${sale.farmId}-logistics`)?.id ?? null,
         docNo: sale.docNo ?? '',
         businessDate: sale.businessDate,
         partyName: sale.partyName,
@@ -2349,6 +2367,26 @@ function shipmentCards(farmIds: string[]) {
         closed: closure ? { closedAt: closure.closedAt, closedByName: closure.closedByName } : null,
       };
     });
+}
+
+/** The weight shares of an amount over the farm's loads (P:12309); unknown or other-farm ids are left out. */
+function shipmentShares(farmId: string, ids: string[], amount: number) {
+  if (ids.length === 0) return [];
+  const cards = shipmentCards([farmId]).filter((card) => ids.includes(card.id));
+  const total = cards.reduce((sum, card) => sum + card.quantityGram, 0);
+  return cards.map((card) => {
+    const share = total > 0 ? card.quantityGram / total : 1 / cards.length;
+    return {
+      id: card.id,
+      docNo: card.docNo,
+      businessDate: card.businessDate,
+      partyName: card.partyName,
+      quantityGram: card.quantityGram,
+      sharePercent: Math.round(share * 1000) / 10,
+      amount: Math.round(amount * share),
+      isClosed: card.closed !== null,
+    };
+  });
 }
 
 /** The card of one load in the user's farms; null = not a load (no weight, void, other income) or out of scope. */
@@ -2467,8 +2505,10 @@ export const financeHandlers = [
       cashBalance: cash,
       overdraft:
         payment === 'PAID' && total > cash ? { balance: cash, shortfall: total - cash } : null,
-      lateSeasons: lateSeasons(farmId, businessDate, lines),
+      // A shipment cost does not enter the cost price, so no season is late for it (P:15659).
+      lateSeasons: body.data.shipmentIds?.length ? [] : lateSeasons(farmId, businessDate, lines),
       lineErrors: (lines ?? []).flatMap((line, index) => lineError(line, index) ?? []),
+      shipments: shipmentShares(farmId, body.data.shipmentIds ?? [], total),
     });
   }),
 
@@ -2516,7 +2556,7 @@ export const financeHandlers = [
       dest: null,
       phiReason: null,
       shipReminderDays: null,
-      shipmentIds: null,
+      shipmentIds: data.shipmentIds?.length ? data.shipmentIds : null,
       product: null,
       quantityGram: null,
       dueDate: null,

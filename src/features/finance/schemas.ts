@@ -202,6 +202,19 @@ export const writeOffJournalSchema = z.object({
   ),
 });
 
+/**
+ * What «+ Xərc əlavə et» of a load card hands the Məsrəf drawer (P:16014-16015), as router state `{ expenseFor }`;
+ * the one definition the card writes and the finance page reads.
+ */
+export const shipmentLinkStateSchema = z.object({
+  expenseFor: z.object({
+    id: z.string(),
+    farmId: z.string(),
+    docNo: z.string(),
+    categoryId: z.string().nullable(),
+  }),
+});
+
 /** Göndərmələr tabs (P:12359): open, closed («Sonlandırılmış»), all. */
 export const shipmentStatusSchema = z.enum(['OPEN', 'CLOSED', 'ALL']);
 
@@ -297,6 +310,9 @@ export const shipmentFiguresSchema = z.object({
  */
 export const shipmentCardSchema = shipmentFiguresSchema.extend({
   id: z.string(),
+  farmId: z.string(),
+  /** The farm's category «+ Xərc əlavə et» starts with (Logistika, P:16015); null when it has none. */
+  costCategoryId: z.string().nullable(),
   docNo: z.string(),
   partyName: z.string().nullable(),
   quantityGram: z.number().int(),
@@ -504,6 +520,24 @@ export const expensePreviewSchema = z.object({
       missingRows: z.array(z.number().int()),
     }),
   ),
+  /** The linked loads with the weight share of the amount (P:15636-15640, AN-112, inferred); empty without links. */
+  shipments: z
+    .array(
+      z.object({
+        id: z.string(),
+        docNo: z.string(),
+        businessDate: z.string(),
+        partyName: z.string().nullable(),
+        quantityGram: z.number().int(),
+        /** One decimal. */
+        sharePercent: z.number(),
+        amount: z.number().int(),
+        /** A closed load takes no new expense (P:15665). */
+        isClosed: z.boolean(),
+      }),
+    )
+    // Only a linked expense has it: a Sərmayə or plain preview without it still parses.
+    .default([]),
 });
 
 /** `MS-` / `SR-` record as `POST /v1/finance/events` answers it (FN-4); names beyond `id`, `docNo`, `status` (inferred). */

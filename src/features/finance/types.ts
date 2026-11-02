@@ -17,6 +17,7 @@ import type {
   interFarmSchema,
   shipmentCardSchema,
   shipmentFiguresSchema,
+  shipmentLinkStateSchema,
   shipmentListSchema,
   shipmentStatusSchema,
   writeOffCategorySchema,
@@ -152,6 +153,8 @@ export type WriteOffFilters = {
   to: string;
 };
 export type InterFarmPair = z.infer<typeof interFarmSchema>['receivable'][number];
+export type ShipmentLinkState = z.infer<typeof shipmentLinkStateSchema>;
+export type ShipmentLink = ShipmentLinkState['expenseFor'];
 export type ShipmentStatus = z.infer<typeof shipmentStatusSchema>;
 export type ShipmentList = z.infer<typeof shipmentListSchema>;
 export type ShipmentRow = ShipmentList['rows'][number];
@@ -208,6 +211,8 @@ export type ExpensePreviewRequest = {
   /** Farm-level expense: the one amount; a split sends lines instead. */
   amount?: number;
   lines?: ExpenseLineRequest[];
+  /** The loads (sales) this is a shipment cost of (`gsLinks`, AN-112): shared by weight, out of the cost price. */
+  shipmentIds?: string[];
 };
 
 /** `POST /v1/finance/events` (FN-4, PFn:78, S8:201, S8:202, S8:210); `objectGroup` is AN-120. */
@@ -227,6 +232,8 @@ export type ExpenseRequest = {
   lateReason?: string;
   /** «Obyekt» of a Sərmayə over several kvartals: `ALL`, or a product id. */
   objectGroup?: string;
+  /** AN-112: see `ExpensePreviewRequest`. */
+  shipmentIds?: string[];
   clientUuid: string;
 };
 

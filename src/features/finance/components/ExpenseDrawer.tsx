@@ -33,8 +33,10 @@ import type {
   ExpensePayment,
   ExpensePreviewRequest,
   ExpenseRequest,
+  ShipmentLink,
 } from '../types';
 import { OverdraftBox, RetroDateNote, type TopUp } from './MoneyFormNotes';
+import { ShipmentLinks } from './ShipmentLinks';
 
 /** Prototype order of the payment segments (P:5925). */
 const PAYMENTS: ExpensePayment[] = ['PAID', 'OWED', 'RETRO'];
@@ -56,6 +58,7 @@ type Errors = Partial<
     | 'assignedById'
     | 'paidById'
     | 'machine'
+    | 'shipments'
     | 'note',
     string
   >
@@ -72,6 +75,7 @@ const FORM_FIELD: Record<string, keyof Errors> = {
   paidById: 'paidById',
   machineId: 'machine',
   lateReason: 'note',
+  shipmentIds: 'shipments',
 };
 
 const newLine = (): Line => ({
@@ -86,15 +90,19 @@ const newLine = (): Line => ({
  * F2 «Yeni məsrəf» (FINANCE_SPEC 3.2, P:5834-5944, logic P:15542-15665): a whole-farm expense or a split over
  * kvartals (variety and rows narrow the target), paid / to pay / old record with the R-26 persons, optional machine.
  * The line Σ, the kassa overdraft, the closed-season gate and the line row checks are the backend's preview (AN-96);
- * `POST /v1/finance/events` (FN-4). Shipment and lot links are iteration 2 (AN-111, AN-112).
+ * `POST /v1/finance/events` (FN-4). Opened from a load card it is a shipment cost (17q-3, P:16014): farm-level, shared
+ * by weight over the linked loads, out of the cost price, no machine (AN-112). Lot links wait (AN-111).
  */
 export function ExpenseDrawer({
   activeFarmId,
+  shipment,
   onClose,
   onTopUp,
 }: {
   /** null = «Bütün bağlar»: the user's first farm. */
   activeFarmId: string | null;
+  /** «+ Xərc əlavə et» of a load card: its farm, the Logistika category and the load linked (P:16015). */
+  shipment?: ShipmentLink | undefined;
   onClose: () => void;
   onTopUp: (topUp: TopUp) => void;
 }) {
@@ -103,10 +111,10 @@ export function ExpenseDrawer({
   const user = useCurrentUser();
   const save = useCreateExpenseMutation();
   const [clientUuid] = useState(() => crypto.randomUUID());
-  const [farmId, setFarmId] = useState(activeFarmId ?? user.farms[0]?.id ?? '');
+  const [farmId, setFarmId] = useState(shipment?.farmId ?? activeFarmId ?? user.farms[0]?.id ?? '');
   const [date, setDate] = useState(todayIso());
   // null = the backend's first category, like the prototype's «Əməliyyat» default (P:16436).
-  const [categoryId, setCategoryId] = useState<string | null>(null);
+  const [categoryId, setCategoryId] = useState<string | null>(shipment?.categoryId ?? null);
   const [partyId, setPartyId] = useState('');
   const [isSplit, setIsSplit] = useState(false);
   const [amount, setAmount] = useState('');
@@ -115,7 +123,17 @@ export function ExpenseDrawer({
   const [assignedById, setAssignedById] = useState('');
   const [paidById, setPaidById] = useState('');
   const [machineId, setMachineId] = useState('');
-  const [note, setNote] = useState('');
+  const shipmentNote = shipment
+    ? t('finance.expenseForm.shipmentNote', { docNo: shipment.docNo })
+    : '';
+  const [note, setNote] = useState(shipmentNote);
+  const [shipmentIds, setShipmentIds] = useState<string[]>(shipment ? [shipment.id] : []);
+  const isShipment = shipmentIds.length > 0;
+  // Without links it is a plain expense again: the untouched «Göndərmə xərci — …» note goes with them.
+  const linkShipments = (ids: string[]) => {
+    setShipmentIds(ids);
+    if (ids.length === 0 && note === shipmentNote) setNote('');
+  };
   const [errors, setErrors] = useState<Errors>({});
   const [isAddingParty, setIsAddingParty] = useState(false);
   const [overdraftFor, setOverdraftFor] = useState<string | null>(null);
@@ -154,6 +172,7 @@ export function ExpenseDrawer({
             : isMoney(amount)
               ? { amount: toScaled(amount, QEPIK_PER_MANAT) }
               : {}),
+          ...(isShipment ? { shipmentIds } : {}),
         }
       : null;
   const previewJson = JSON.stringify(previewBody);
@@ -198,11 +217,14 @@ export function ExpenseDrawer({
     (!needsAssigned || assignedById !== '') &&
     (!needsPayer || paidById !== '') &&
     !isReasonShort;
+  // A closed load takes no new expense (P:15665): the link goes, or the Sahib reopens it.
+  const hasClosedLoad = figures?.shipments.some((item) => item.isClosed) ?? false;
   const canSave =
     isComplete &&
     figures !== undefined &&
     figures.total > 0 &&
     figures.lineErrors.length === 0 &&
+    !hasClosedLoad &&
     overdraft === null &&
     !save.isPending;
 
@@ -269,11 +291,17 @@ export function ExpenseDrawer({
                 ? t('finance.expenseForm.errors.lines')
                 : field === 'machine'
                   ? t('finance.expenseForm.errors.machine')
-                  : field === 'note'
-                    ? t('finance.expenseForm.lateNeeded')
-                    : field === 'amount'
-                      ? t('validation.positiveNumber')
-                      : t('validation.required');
+                  : field === 'shipments'
+                    ? t(
+                        error.rule === 'ship-closed'
+                          ? 'finance.expenseForm.shipClosed'
+                          : 'finance.expenseForm.shipLink',
+                      )
+                    : field === 'note'
+                      ? t('finance.expenseForm.lateNeeded')
+                      : field === 'amount'
+                        ? t('validation.positiveNumber')
+                        : t('validation.required');
       setErrors({ [field]: message });
       return;
     }
@@ -299,6 +327,7 @@ export function ExpenseDrawer({
       ...(machineId ? { machineId } : {}),
       ...(note.trim() ? { note: note.trim() } : {}),
       ...(isLate ? { lateReason: note.trim() } : {}),
+      ...(isShipment ? { shipmentIds } : {}),
     };
     save.mutate(body, {
       onSuccess: (record) => {
@@ -389,6 +418,7 @@ export function ExpenseDrawer({
                   setAssignedById('');
                   setPaidById('');
                   setMachineId('');
+                  linkShipments([]);
                   touch();
                 }}
                 className={FORM_INPUT}
@@ -471,26 +501,29 @@ export function ExpenseDrawer({
           </Field>
         </div>
 
-        <div>
-          <span className={FORM_LABEL}>{t('finance.expenseForm.scope')}</span>
-          <div className="flex gap-2">
-            {[false, true].map((split) => (
-              <button
-                key={String(split)}
-                type="button"
-                aria-pressed={isSplit === split}
-                onClick={() => {
-                  setIsSplit(split);
-                  touch();
-                }}
-                className={cn(SEG, isSplit === split ? SEG_ON : SEG_OFF)}
-              >
-                {t(split ? 'finance.expenseForm.scopeSplit' : 'finance.expenseForm.scopeFarm')}
-              </button>
-            ))}
+        {/* A shipment cost is farm-level: it goes on the loads, so it has no kvartal split (P:5858). */}
+        {!isShipment && (
+          <div>
+            <span className={FORM_LABEL}>{t('finance.expenseForm.scope')}</span>
+            <div className="flex gap-2">
+              {[false, true].map((split) => (
+                <button
+                  key={String(split)}
+                  type="button"
+                  aria-pressed={isSplit === split}
+                  onClick={() => {
+                    setIsSplit(split);
+                    touch();
+                  }}
+                  className={cn(SEG, isSplit === split ? SEG_ON : SEG_OFF)}
+                >
+                  {t(split ? 'finance.expenseForm.scopeSplit' : 'finance.expenseForm.scopeFarm')}
+                </button>
+              ))}
+            </div>
+            <p className="mt-1.5 text-badge text-subtle">{t('finance.expenseForm.scopeNote')}</p>
           </div>
-          <p className="mt-1.5 text-badge text-subtle">{t('finance.expenseForm.scopeNote')}</p>
-        </div>
+        )}
 
         {!isSplit && (
           <Field
@@ -633,6 +666,20 @@ export function ExpenseDrawer({
           </div>
         )}
 
+        {isShipment && (
+          <ShipmentLinks
+            farmId={farmId}
+            ids={shipmentIds}
+            shares={shown?.shipments}
+            isClosed={hasClosedLoad}
+            error={errors.shipments}
+            onChange={(ids) => {
+              linkShipments(ids);
+              touch();
+            }}
+          />
+        )}
+
         {/* `1fr 1fr` like the prototype (P:5924), not `minmax(0,1fr)`: on a phone the three segments keep their width
             and the kassa box narrows. */}
         <div className="grid grid-cols-[1fr_1fr] gap-3">
@@ -697,7 +744,7 @@ export function ExpenseDrawer({
           </>
         )}
 
-        {(machines.data?.length ?? 0) > 0 && (
+        {!isShipment && (machines.data?.length ?? 0) > 0 && (
           <Field
             label={t('finance.expenseForm.machine')}
             labelNote={t('finance.expenseForm.machineHint')}

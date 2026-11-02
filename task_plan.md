@@ -296,7 +296,7 @@ Why: purchases, stocktake shortages and wages already write finance events; 16h 
   maya = weight × farm-variety maya + linked expenses (`shipmentIds`, weight shares). Verify: test list + filters.
 - 17q-2 (done 2026-11-02): partiya kartı in F6 of a sale (P:3391-3426, P:16000-16046), reminder days, close / reopen (Sahib,
   P:4360-4375) with frozen figures.
-- 17q-3 (pending): Məsrəf drawer «Göndərməyə bağla» (P:5890-5923, P:15625-15667) + «+ Xərc əlavə et» from the card.
+- 17q-3 (done 2026-11-02): Məsrəf drawer «Göndərməyə bağla» (P:5890-5923, P:15625-15667) + «+ Xərc əlavə et» from the card.
 - Next after 17q: 17r Saxlama lotları; iteration 2 (mocked) 17o kassa
   count + inter-farm, 17p Ziyan, 17q Göndərmələr, 17r Saxlama lotları, 17s export / date edit / forecast (spec 8).
 

@@ -2108,7 +2108,18 @@
         "party": "The party is deleted or inactive.",
         "lines": "The kvartal lines are wrong — check the kvartal, amount and rows.",
         "machine": "The machine does not belong to this orchard."
-      }
+      },
+      "shipmentNote": "Shipment cost — {{docNo}}",
+      "shipTitle": "Cost linked to a shipment — goes to the load cost",
+      "shipRemove": "Remove the link",
+      "shipRemoveOf": "{{docNo}} — remove the link",
+      "shipAdd": "+ link another shipment too…",
+      "shipGone": "deleted / voided record",
+      "shipClosedTag": "closed",
+      "shipClosed": "A closed shipment takes no cost — remove the link or have the Owner reopen the shipment.",
+      "shipLink": "These shipments cannot take a cost — check the links.",
+      "shipHint": "This cost goes to the load card (full cost) — it does NOT enter the variety cost (never counted twice, so no kvartal split either). If one invoice covers several loads (e.g. a monthly cold-store invoice), link the other shipments below — the amount is shared by WEIGHT.",
+      "shipSplit": "Split by weight: {{split}}"
     },
     "income": {
       "summaryTitle": "Sales summary (confirmed)",
@@ -2659,7 +2670,9 @@
         "confirm": "Confirm",
         "closedToast": "{{docNo}} closed",
         "reopened": "{{docNo}} reopened",
-        "stale": "The shipment changed meanwhile — the card was reloaded."
+        "stale": "The shipment changed meanwhile — the card was reloaded.",
+        "addCost": "+ Add cost",
+        "addCostHint": "Logistics, cold store, sorting… — a cost linked to this shipment"
       }
     }
   }

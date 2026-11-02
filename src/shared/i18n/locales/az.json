@@ -2108,7 +2108,18 @@
         "party": "Tərəf silinib və ya aktiv deyil.",
         "lines": "Kvartal sətirləri xətalıdır — kvartalı, məbləği və cərgələri yoxlayın.",
         "machine": "Texnika bu bağa aid deyil."
-      }
+      },
+      "shipmentNote": "Göndərmə xərci — {{docNo}}",
+      "shipTitle": "Göndərməyə bağlı xərc — partiya mayasına düşür",
+      "shipRemove": "Bağlantını çıxar",
+      "shipRemoveOf": "{{docNo}} — bağlantını çıxar",
+      "shipAdd": "+ başqa göndərməni də bağla…",
+      "shipGone": "silinmiş/ləğvli qeyd",
+      "shipClosedTag": "sonlandırılıb",
+      "shipClosed": "Bağlanmış göndərməyə xərc yazıla bilməz — bağlantını çıxarın və ya göndərməni Sahib yenidən açsın.",
+      "shipLink": "Bu göndərmələrə xərc bağlamaq olmur — bağlantıları yoxlayın.",
+      "shipHint": "Bu xərc yükün partiya kartına (tam mayaya) düşür — SORT-MAYAYA GİRMİR (ikiqat sayılmır; ona görə kvartal bölgüsü də yoxdur). Bir faktura bir neçə yükü örtürsə (məs. soyuducunun aylıq fakturası), aşağıdan digər göndərmələri də bağlayın — məbləğ ÇƏKİYƏ görə bölünəcək.",
+      "shipSplit": "Bölgü çəkiyə görə: {{split}}"
     },
     "income": {
       "summaryTitle": "Satış xülasəsi (təsdiqlənmiş)",
@@ -2659,7 +2670,9 @@
         "confirm": "Təsdiqlə",
         "closedToast": "{{docNo}} sonlandırıldı",
         "reopened": "{{docNo}} yenidən açıldı",
-        "stale": "Göndərmənin vəziyyəti dəyişib — kart yeniləndi."
+        "stale": "Göndərmənin vəziyyəti dəyişib — kart yeniləndi.",
+        "addCost": "+ Xərc əlavə et",
+        "addCostHint": "Logistika, soyuducu, çeşidləmə… — bu göndərməyə bağlı xərc"
       }
     }
   }

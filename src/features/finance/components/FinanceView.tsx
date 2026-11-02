@@ -1,6 +1,6 @@
 import { FileOutput, Plus } from 'lucide-react';
 import { useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { useFarmLockDates, useSelectedFarm } from '@/features/farm-scope';
@@ -22,8 +22,9 @@ import { WriteOffRecordDialog } from './WriteOffRecordDialog';
 import { WriteOffsView } from './WriteOffsView';
 import { PeriodLockDialog } from './PeriodLockDialog';
 import { ShipmentsView } from './ShipmentsView';
+import { shipmentLinkStateSchema } from '../schemas';
 import type { TopUp } from './MoneyFormNotes';
-import type { InterFarmPair } from '../types';
+import type { InterFarmPair, ShipmentLink } from '../types';
 import { fromScaled, QEPIK_PER_MANAT } from '@/features/field-work';
 import { todayIso } from '@/features/plantings';
 
@@ -91,13 +92,25 @@ export function FinanceView() {
   // One drawer at a time: «Sahibkar qoyuluşu yaz» swaps the money drawer for a prefilled kassa one (P:15606).
   const [drawer, setDrawer] = useState<
     | { kind: 'cash'; topUp?: TopUp; returnOf?: InterFarmPair }
-    | { kind: 'expense' }
+    | { kind: 'expense'; shipment?: ShipmentLink }
     | { kind: 'capex' }
     | { kind: 'income' }
     | { kind: 'writeOff' }
     | null
   >(null);
   const [isLockOpen, setIsLockOpen] = useState(false);
+  // A load card's «+ Xərc əlavə et» navigates here with its load: the drawer opens once per navigation (React's
+  // «adjust state on change»), not again on a reload.
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [seenKey, setSeenKey] = useState(location.key);
+  if (location.key !== seenKey) {
+    setSeenKey(location.key);
+    const link = shipmentLinkStateSchema.safeParse(location.state);
+    if (link.success && permissions.canWrite) {
+      setDrawer({ kind: 'expense', shipment: link.data.expenseFor });
+    }
+  }
   const subtitle = SUBTITLE[tab];
 
   // «Bütün bağlar»: one date when every farm has the same lock, else «Kilid: bağ-bağ» (P:15937).
@@ -212,7 +225,14 @@ export function FinanceView() {
       {drawer?.kind === 'expense' && (
         <ExpenseDrawer
           activeFarmId={farmId}
-          onClose={() => setDrawer(null)}
+          shipment={drawer.shipment}
+          onClose={() => {
+            setDrawer(null);
+            // The load stays in the history entry: Back / Forward must not open it again.
+            if (drawer.shipment) {
+              void navigate({ search: location.search }, { replace: true, state: null });
+            }
+          }}
           onTopUp={(topUp) => setDrawer({ kind: 'cash', topUp })}
         />
       )}
