@@ -93,6 +93,15 @@ purchases, stocktake shortages and the [[Field Work]] wages already write financ
   amber + required reason sent as `lateReason`. Header «Yeni məsrəf» live. `ComingSoon` is `relative` (its sr-only
   hint widened finance pages to 432px on phones). Parity with screenshots 1280 / 390 equal. Review high: 10 findings,
   9 fixed. Verify 179 tests, i18n 1575; e2e finance 4. Next: 17i Sərmayə.
+- **17p-2 done (repo 069a0bb)**: `WriteOffDialogs` - the row is an overlay button to «Ziyan qeydi — detal» (P:6528-6551:
+  date and time, category, object, description, quantity «— çıxarılıb» for trees, value, reason, who, source text per
+  `source`; «Kvartal/cərgə detalına keç» to the parcel when `parcelId`; the land page takes no row in the URL yet, so
+  the row is not preselected). Writers: «₼ dəyər» / the written amount open «İtkinin ₼ dəyəri» (P:6703-6713; save
+  only on a change, empty clears) -> `PUT /v1/finance/write-offs/{id}/value {value|null}`; × on non-tree rows opens the
+  ConfirmDialog «Silinsin?» (P:6715-6730, stock warning on a disposal, audit note) -> `DELETE
+  /v1/finance/write-offs/{id}` (mock keeps the audit copy; a tree loss answers 422 `write-off-tree`). Finance reads now
+  refresh after a 404 too. The prototype demo journal is empty, so the modals follow its markup, not a measurement.
+  Review high: 8 findings, 8 fixed (the worst: a written value could never be corrected). 239 tests, 2124 i18n keys.
 - **17p-1 done (repo 4043683)**: `WriteOffsView` (V8, P:1940-2012, logic P:13548-13633) on tab «Ziyan»: three stat
   cards («ÜMUMİ ZİYAN DƏYƏRİ / AĞAC İTKİSİ / QEYDLƏR», « — SEÇİM» while filtered, from the shown answer), the blue
   «Ziyan MƏSRƏF DEYİL» note, category chips with counts (the picked one stays at zero), search, a debounced date range
@@ -283,4 +292,4 @@ the prototype for UI, the backend for data and rules; a real conflict goes to [[
 
 ## Next
 
-17p-2 Ziyan modals: new record, value, detail, delete with audit copy (F12, AN-110).
+17p-3 «+ Yeni qeyd» Ziyan record modal (P:6627-6700: category, farm, kvartal, material / machinery flows, recent works, value, reason).

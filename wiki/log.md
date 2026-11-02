@@ -412,3 +412,8 @@ Back to [[index]].
 - Tab «Ziyan»: stat cards, note, category chips, search, date range, rows by month from the mocked journal (AN-110: tree losses + disposals); Gəlir «Ziyan — bu il» from the same rows.
 - Review high: 10 findings, 10 fixed (the worst: the reversed-range test proved nothing). 235 tests, 2085 i18n keys, e2e finance 10/10.
 - Repo 4043683 on `feat/finance-17i`. Next: 17p-2. Pages: [[Finance]], [[Module Status]], [[API Needs]], [[index]].
+
+## [2026-11-02] build | Finance 17p-2 - Ziyan value, detail, delete
+- Row detail with source and the kvartal link; writers write / change / clear a value and delete non-tree rows through the confirm (stock warning on disposals); mocked AN-110 writes.
+- Review high: 8 findings, 8 fixed (the worst: a written value could never be corrected). 239 tests, 2124 i18n keys.
+- Repo 069a0bb on `feat/finance-17i`. Next: 17p-3. Pages: [[Finance]], [[Module Status]], [[API Needs]], [[index]].
