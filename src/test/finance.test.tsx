@@ -1,4 +1,4 @@
-import { cleanup, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
 import { todayIso } from '@/features/plantings';
@@ -97,7 +97,7 @@ test('lock chip shows the backend lock date, per farm in «Bütün bağlar»', a
   signInAs('sahib@shoomla.az');
   renderApp(MODULE_PATHS.finance);
   await findHeading();
-  expect(await strip().findByRole('button', { name: t('finance.lock') })).toBeDisabled();
+  expect(await strip().findByRole('button', { name: t('finance.lock') })).toBeEnabled();
   cleanup();
 
   server.use(
@@ -132,6 +132,167 @@ test('a failed lock read shows no lock chip', async () => {
     expect(strip().queryByRole('button', { name: t('finance.lock') })).toBeNull(),
   );
   expect(strip().getByRole('button', { name: t('finance.tabs.income.label') })).toBeVisible();
+});
+
+// F9 period lock (FINANCE_SPEC 3.8, 17n). The clock is 2026-10-30, so the latest day to close is 29.10.
+const openLock = async (email = 'sahib@shoomla.az') => {
+  signInAs(email);
+  const view = renderApp(MODULE_PATHS.finance);
+  await findHeading();
+  await view.user.click(await strip().findByRole('button', { name: t('finance.lock') }));
+  const dialog = within(await screen.findByRole('dialog', { name: t('finance.lockDialog.title') }));
+  return { ...view, dialog };
+};
+const lockInfo = (quba: string, samaxi: string) =>
+  t('finance.lockDialog.infoFarms', {
+    list: [
+      t('finance.lockDialog.infoFarm', { farm: 'Quba Bağı', date: quba }),
+      t('finance.lockDialog.infoFarm', { farm: 'Şamaxı Bağı', date: samaxi }),
+    ].join(' · '),
+  });
+
+test('F9: the Sahib closes both farms, sees the open items first; a pull back needs a reason of 5', async () => {
+  const { user, dialog } = await openLock();
+  const none = t('finance.lockDialog.none');
+  expect(dialog.getByText(lockInfo(none, none))).toBeVisible();
+  const save = dialog.getByRole('button', { name: t('finance.lockDialog.save') });
+  expect(save).toBeDisabled();
+
+  await user.click(
+    dialog.getByRole('button', { name: t('finance.lockDialog.scopeAll', { n: 2 }) }),
+  );
+  await user.click(dialog.getByRole('button', { name: t('finance.lockDialog.lastMonthEnd') }));
+  expect(dialog.getByLabelText(t('finance.lockDialog.date'))).toHaveValue('2026-09-30');
+  fireEvent.change(dialog.getByLabelText(t('finance.lockDialog.date')), {
+    target: { value: '2026-10-29' },
+  });
+  // The seed's pending plans and unpriced batches stay open in the closed period (AN-107 dry run, mock figures).
+  const plans = db.workEntries.filter(
+    (entry) => entry.status === 'PENDING' && entry.businessDate <= '2026-10-29',
+  ).length;
+  const batches = db.stockBatches.filter(
+    (batch) =>
+      batch.unpriced &&
+      !batch.isSeedling &&
+      batch.inStockMilli > 0 &&
+      batch.receivedOn <= '2026-10-29',
+  ).length;
+  expect(plans * batches).toBeGreaterThan(0);
+  expect(
+    await dialog.findByText(
+      t('finance.lockDialog.open', {
+        list: [
+          t('finance.lockDialog.openPlans', { n: plans }),
+          t('finance.lockDialog.openBatches', { n: batches }),
+        ].join(' · '),
+      }),
+    ),
+  ).toBeVisible();
+  await user.click(save);
+  expect(
+    await screen.findByText(
+      t('finance.lockDialog.done', {
+        scope: t('finance.lockDialog.scopeToast', { n: 2 }),
+        date: '29.10.2026',
+      }),
+    ),
+  ).toBeVisible();
+  expect([FARM_SETTINGS.f1?.lockDate, FARM_SETTINGS.f2?.lockDate]).toEqual([
+    '2026-10-29',
+    '2026-10-29',
+  ]);
+  // The closed modal hands the page back to the reader (Radix hides it while the modal is open).
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  const chip = await strip().findByRole('button', {
+    name: t('finance.lockedUntil', { date: '29.10.2026' }),
+  });
+
+  // Pulling Quba Bağı back opens a closed period: the reason is required, 5 letters (P:15911).
+  await user.click(chip);
+  const again = within(await screen.findByRole('dialog', { name: t('finance.lockDialog.title') }));
+  expect(again.getByText(lockInfo('29.10.2026', '29.10.2026'))).toBeVisible();
+  fireEvent.change(again.getByLabelText(t('finance.lockDialog.date')), {
+    target: { value: '2026-10-01' },
+  });
+  const reason = again.getByPlaceholderText(t('finance.lockDialog.reasonPlaceholder'));
+  const saveAgain = again.getByRole('button', { name: t('finance.lockDialog.save') });
+  await user.type(reason, 'gecd');
+  expect(saveAgain).toBeDisabled();
+  await user.type(reason, 'i');
+  await user.click(saveAgain);
+  expect(
+    await screen.findByText(
+      t('finance.lockDialog.done', { scope: 'Quba Bağı', date: '01.10.2026' }),
+    ),
+  ).toBeVisible();
+  expect([FARM_SETTINGS.f1?.lockDate, FARM_SETTINGS.f2?.lockDate]).toEqual([
+    '2026-10-01',
+    '2026-10-29',
+  ]);
+});
+
+test('F9: other readers see the lock read-only; a stale lock answers 409 and the dialog stays', async () => {
+  FARM_SETTINGS.f1 = { ...FARM_SETTINGS.f1!, lockDate: '2026-09-30' };
+  signInAs('muhasib@shoomla.az');
+  const { user: reader } = renderApp(MODULE_PATHS.finance);
+  await findHeading();
+  await reader.click(
+    await strip().findByRole('button', { name: t('finance.lockedUntil', { date: '30.09.2026' }) }),
+  );
+  const dialog = within(await screen.findByRole('dialog', { name: t('finance.lockDialog.title') }));
+  expect(dialog.getByText(t('finance.lockDialog.notOwner'))).toBeVisible();
+  expect(dialog.queryByRole('button', { name: t('finance.lockDialog.clear') })).toBeNull();
+  fireEvent.change(dialog.getByLabelText(t('finance.lockDialog.date')), {
+    target: { value: '2026-09-01' },
+  });
+  expect(dialog.getByText(t('finance.lockDialog.backBlocked'))).toBeVisible();
+  expect(dialog.queryByPlaceholderText(t('finance.lockDialog.reasonPlaceholder'))).toBeNull();
+  expect(dialog.getByRole('button', { name: t('finance.lockDialog.save') })).toBeDisabled();
+  cleanup();
+
+  server.use(
+    http.put(`${env.apiBaseUrl}/v1/farm-settings/lock-date`, () =>
+      HttpResponse.json(
+        { error: { code: 'STALE_UPDATE', message: 'stale', rule: '3.0.4' } },
+        { status: 409 },
+      ),
+    ),
+  );
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(MODULE_PATHS.finance);
+  await findHeading();
+  await user.click(
+    await strip().findByRole('button', { name: t('finance.lockedUntil', { date: '30.09.2026' }) }),
+  );
+  const owner = within(await screen.findByRole('dialog', { name: t('finance.lockDialog.title') }));
+  fireEvent.change(owner.getByLabelText(t('finance.lockDialog.date')), {
+    target: { value: '2026-10-15' },
+  });
+  await user.click(owner.getByRole('button', { name: t('finance.lockDialog.save') }));
+  expect(await screen.findByText(t('common.errors.stale'))).toBeVisible();
+  expect(screen.getByRole('dialog', { name: t('finance.lockDialog.title') })).toBeVisible();
+});
+
+test('a money write into a closed period gets the lock toast with the farm and its date (one mapper)', async () => {
+  FARM_SETTINGS.f1 = { ...FARM_SETTINGS.f1!, lockDate: '2026-09-30' };
+  const { user } = await openExpenses();
+  await user.click(
+    screen.getByRole('button', { name: t('finance.expenses.voidOf', { docNo: 'MS-001' }) }),
+  );
+  const dialog = within(
+    await screen.findByRole('dialog', { name: t('finance.voidPayment.title') }),
+  );
+  await user.type(
+    dialog.getByRole('textbox', { name: t('finance.voidPayment.reasonLabel') }),
+    'səhv',
+  );
+  await user.click(dialog.getByRole('button', { name: t('finance.voidPayment.confirm') }));
+  expect(
+    await screen.findByText(
+      t('common.errors.periodLocked', { farm: 'Quba Bağı', date: '30.09.2026' }),
+    ),
+  ).toBeVisible();
+  expect(db.financeEvents.find((item) => item.docNo === 'MS-001')?.status).not.toBe('VOID');
 });
 
 test('the mock kassa is derived from records and starts at the seeded balances', async () => {
@@ -2365,7 +2526,8 @@ test('Maya forecast: a read-only role sees it, cannot type, and the mock refuses
 });
 
 // F10 salary (FINANCE_SPEC 3.9, 17m).
-const salaryMonth = todayIso().slice(0, 7);
+// The faked clock's month (beforeEach): read at import time, `todayIso()` would still see the real one.
+const salaryMonth = '2026-10';
 const openSalary = async () => {
   signInAs('sahib@shoomla.az');
   const { user } = renderApp(`${MODULE_PATHS.finance}?tab=opex`);
@@ -2395,8 +2557,11 @@ test('F10: a salary paid now leaves the kassa, a changed amount needs a reason, 
   await user.click(people[0] as HTMLElement);
   await user.click(await screen.findByRole('option', { name: 'Rauf Hüseynov' }));
   await user.click(await dialog.findByText(t('finance.salary.assignedBy')));
-  const payer = dialog.getAllByPlaceholderText(t('finance.salary.personSearch')).at(-1);
-  await user.click(payer as HTMLElement);
+  // «Ödəyən» shows once the preview has the payout (a slow answer must not leave «Tapşırıq verən» as the last input).
+  const payer = await dialog.findByRole('combobox', {
+    name: new RegExp(t('finance.salary.executedBy')),
+  });
+  await user.click(payer);
   await user.click(await screen.findByRole('option', { name: 'Elşən Quliyev' }));
   expect(confirm).toBeDisabled();
   await user.type(dialog.getByRole('textbox', { name: t('finance.salary.reason') }), 'az işləyib');

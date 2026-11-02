@@ -23,6 +23,8 @@ const WIDTHS = {
   list: 'max-w-[640px]',
   // Finance record detail (P:3358).
   record: 'max-w-[700px]',
+  // Finance period lock (P:3331).
+  lock: 'max-w-[540px]',
   wide: 'max-w-[420px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]',
 } as const;
 

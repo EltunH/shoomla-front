@@ -15,7 +15,8 @@ import type { ParseKeys } from 'i18next';
 import { useId, useMemo, useState } from 'react';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { errorMessageKey, isApiError, type ApiError } from '@/shared/api';
+import { useWriteErrorText } from '@/features/farm-scope';
+import { isApiError } from '@/shared/api';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { useFieldError } from '@/shared/i18n';
 import { cn } from '@/shared/lib/cn';
@@ -76,17 +77,6 @@ const RULE_ERRORS: Record<string, ParseKeys> = {
   'piece-monthly': 'fieldWork.plan.errors.pieceMonthly',
   '3.12.5-implement': 'fieldWork.machine.noTractor',
 };
-
-/** The lock date of a 423 R-52 (`details.lockDate`, PLAN-mvp2 R-52 golden rows). */
-function lockDateOf(error: ApiError): string | null {
-  const { details } = error;
-  return typeof details === 'object' &&
-    details !== null &&
-    'lockDate' in details &&
-    typeof details.lockDate === 'string'
-    ? details.lockDate
-    : null;
-}
 
 // Small controls inside the worker / parcel cards (P:5164-5262): 8px radius, 12.5-13px text.
 const cardControl =
@@ -193,6 +183,7 @@ function toRequest(
  */
 export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerProps) {
   const { t } = useTranslation();
+  const writeErrorText = useWriteErrorText();
   const fieldError = useFieldError();
   const create = useCreatePlanMutation(farmId);
   // One idempotency key per drawer: a retried POST after a lost response does not plan the day twice (PF F-g).
@@ -302,16 +293,6 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
 
   const farmName = lookups.me.farms.find((farm) => farm.id === farmId)?.name ?? '';
   const handleError = (error: unknown) => {
-    // 423 R-52: the day is in a locked period, nothing was written (P:7649).
-    if (isApiError(error) && error.code === 'LOCKED') {
-      toast.error(
-        t('fieldWork.plan.errors.locked', {
-          farm: farmName,
-          date: formatDate(lockDateOf(error) ?? values.date),
-        }),
-      );
-      return;
-    }
     if (isApiError(error) && error.code === 'VALIDATION') {
       if (error.rule === 'R-17' || error.field === 'date') {
         form.setError('date', { message: t('fieldWork.plan.errors.harvestBeforePlanting') });
@@ -338,7 +319,8 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
         return;
       }
     }
-    toast.error(t(errorMessageKey(error)));
+    // 423 R-52 (a locked day, P:7649) and the rest: nothing was written.
+    toast.error(writeErrorText(error));
   };
 
   const isPiece = values.payMode === 'PIECE';

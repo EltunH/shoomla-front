@@ -24,6 +24,20 @@ test('the October sheet shows the backend joins of attendance and work facts', a
     target: { value: '2026-10' },
   });
 
+  // 20.10: 6 harvesters came, 8 were written to work - the backend's «over» line.
+  // Waiting for it also waits for the October answer: the sheet opens on the current month.
+  expect(
+    await screen.findByText(
+      t('fieldWork.attendance.over', {
+        list: t('fieldWork.attendance.overLine', {
+          name: 'Həmyəlidən gələnlər',
+          came: 6,
+          worked: 8,
+          difference: 2,
+        }),
+      }),
+    ),
+  ).toBeInTheDocument();
   const staffCard = (
     await screen.findByRole('heading', { name: t('fieldWork.attendance.staffTitle') })
   ).closest('section')!;
@@ -34,20 +48,6 @@ test('the October sheet shows the backend joins of attendance and work facts', a
   ).toBeInTheDocument();
   expect(
     within(elsen).getByText(t('fieldWork.attendance.unassignedDays', { count: 1 })),
-  ).toBeInTheDocument();
-
-  // 20.10: 6 harvesters came, 8 were written to work - the backend's «over» line.
-  expect(
-    screen.getByText(
-      t('fieldWork.attendance.over', {
-        list: t('fieldWork.attendance.overLine', {
-          name: 'Həmyəlidən gələnlər',
-          came: 6,
-          worked: 8,
-          difference: 2,
-        }),
-      }),
-    ),
   ).toBeInTheDocument();
 
   // Staff month: the lines he worked on open the work detail.

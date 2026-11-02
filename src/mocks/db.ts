@@ -1,7 +1,15 @@
 import type { Parcel, ParcelHistoryEntry } from '@/features/land';
 import type { Transfer } from '@/features/materials';
 import type { Party } from '@/features/registry';
-import { seedParcels, seedParties, seedTenures, STAMP, type ParcelSeed } from './fixtures';
+import {
+  FARM_SETTINGS,
+  seedFarmSettings,
+  seedParcels,
+  seedParties,
+  seedTenures,
+  STAMP,
+  type ParcelSeed,
+} from './fixtures';
 import { parcelFigures } from './land';
 import { seedAttendanceDays } from './attendance';
 import { seedWorkEntries } from './fieldWork';
@@ -103,6 +111,7 @@ export function resetMockDb() {
   db.mayaForecasts.clear();
   db.tokens.clear();
   db.createdByClient.clear();
+  Object.assign(FARM_SETTINGS, seedFarmSettings());
 }
 
 export function replaceParty(next: Party) {

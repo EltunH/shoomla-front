@@ -1,7 +1,8 @@
 import { XCircle } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { errorMessageKey, isApiError } from '@/shared/api';
+import { useWriteErrorText } from '@/features/farm-scope';
+import { isApiError } from '@/shared/api';
 import { formatMoney } from '@/shared/lib/format';
 import { Button, Callout, Modal, Textarea, toast } from '@/shared/ui';
 import { spentKassa } from '../records';
@@ -38,6 +39,7 @@ export function VoidExpenseDialog({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
+  const writeErrorText = useWriteErrorText();
   const cancel = useVoidExpenseMutation();
   const [reason, setReason] = useState('');
   const [answered, setAnswered] = useState<Block | null>(null);
@@ -70,7 +72,7 @@ export function VoidExpenseDialog({
             setSpent(kassa.balance);
             return;
           }
-          toast.error(t(errorMessageKey(error)));
+          toast.error(writeErrorText(error));
           // A second void (409 STALE_UPDATE) has nothing left to do here.
           if (isApiError(error) && error.code === 'STALE_UPDATE') onClose();
         },

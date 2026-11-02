@@ -473,7 +473,14 @@ export const isLocked = (farmId: string, date: string) => {
   const lockDate = FARM_SETTINGS[farmId]?.lockDate ?? null;
   return lockDate !== null && date <= lockDate;
 };
-export const locked = () => apiError(423, 'LOCKED', 'Period is locked', { rule: 'R-52' });
+/** The R-52 answer for the first locked farm of the write (S16:176): `details{farmId, lockDate, field, date}`. */
+export const locked = (farmIds: readonly string[], date: string, field = 'businessDate') => {
+  const farmId = farmIds.find((id) => isLocked(id, date)) ?? farmIds[0] ?? '';
+  return apiError(423, 'LOCKED', 'Period is locked', {
+    rule: 'R-52',
+    details: { farmId, lockDate: FARM_SETTINGS[farmId]?.lockDate ?? null, field, date },
+  });
+};
 
 /**
  * What a payment to the payee meets (backend allocator figures): the open balance on its side, the open items of that
@@ -555,7 +562,7 @@ function recordPayment(request: Request, payee: Payee, data: PaymentData) {
     return fieldError('assignedById', 'R-26');
   }
   if (data.direction === 'IN' && data.assignedById) return fieldError('assignedById', 'R-26');
-  if (isLocked(data.farmId, data.businessDate)) return locked();
+  if (isLocked(data.farmId, data.businessDate)) return locked([data.farmId], data.businessDate);
   const balance = kassaOf(data.farmId);
   if (data.direction === 'OUT' && data.amount > balance) {
     return apiError(409, 'OVERDRAFT', 'Payment is over the farm cash balance', {
@@ -817,7 +824,7 @@ function expenseViolation(request: Request, data: ExpenseData) {
   ) {
     return fieldError('lateReason', 'R-07f');
   }
-  if (isLocked(data.farmId, data.businessDate)) return locked();
+  if (isLocked(data.farmId, data.businessDate)) return locked([data.farmId], data.businessDate);
   const balance = kassaOf(data.farmId);
   if (data.payment === 'PAID' && data.amount > balance) {
     return apiError(409, 'OVERDRAFT', 'Expense is over the farm cash balance', {
@@ -859,7 +866,8 @@ function cashOpViolation(request: Request, data: CashOpData) {
     return fieldError('executedById', 'R-26');
   }
   // R-52 on both farms of a transfer (S16:194).
-  if (farms.some((farmId) => isLocked(farmId, data.businessDate))) return locked();
+  if (farms.some((farmId) => isLocked(farmId, data.businessDate)))
+    return locked(farms, data.businessDate);
   const balance = kassaOf(data.farmId);
   if (isCashOut(data.op) && data.amount > balance) {
     return apiError(409, 'OVERDRAFT', 'Operation is over the farm cash balance', {
@@ -1359,7 +1367,7 @@ function incomeViolation(request: Request, data: IncomeData, isSale: boolean) {
   if (data.payment !== 'RETRO' && takesCash && !isEmployee(data.receivedById, [data.farmId])) {
     return fieldError('receivedById', 'R-26');
   }
-  return isLocked(data.farmId, data.businessDate) ? locked() : null;
+  return isLocked(data.farmId, data.businessDate) ? locked([data.farmId], data.businessDate) : null;
 }
 
 /** Records the income; a beh is an automatic `ÖD-` naming this sale (R-37, AN-99). */
@@ -2164,7 +2172,8 @@ export const financeHandlers = [
       event.kind !== 'INCOME' ||
       db.payments.some((item) => item.status !== 'VOID' && item.targets.includes(event.id));
     if (covered > 0 && isHeld) return paymentBlock(covered);
-    if (isLocked(event.farmId, event.businessDate)) return locked();
+    if (isLocked(event.farmId, event.businessDate))
+      return locked([event.farmId], event.businessDate);
     db.financeEvents = db.financeEvents.map((item) =>
       item.id === event.id
         ? { ...item, status: 'VOID' as const, voidReason: body.data.reason.trim() }
@@ -2191,7 +2200,8 @@ export const financeHandlers = [
     }
     const covered = paymentCovered(purchase.id, purchase.farmId);
     if (covered > 0) return paymentBlock(covered);
-    if (isLocked(purchase.farmId, purchase.businessDate)) return locked();
+    if (isLocked(purchase.farmId, purchase.businessDate))
+      return locked([purchase.farmId], purchase.businessDate);
     // The batch the purchase received leaves the stock with it (PMt:41).
     db.stockBatches = db.stockBatches.filter((batch) => batch.id !== purchase.batchId);
     db.purchases = db.purchases.map((item) =>
@@ -2548,6 +2558,22 @@ export const financeHandlers = [
     if (data.month > todayIso().slice(0, 7)) {
       return apiError(422, 'VALIDATION', 'Month has not started', { rule: '3.8.5-salary' });
     }
+    // The month's last day, today while it runs (S8:214).
+    const [year = 0, monthNumber = 0] = data.month.split('-').map(Number);
+    const lastDay = new Date(Date.UTC(year, monthNumber, 0)).toISOString().slice(0, 10);
+    const businessDate = lastDay < todayIso() ? lastDay : todayIso();
+    // R-52 on each employee's farm (S16:190 #4); a paid-now part is today, never before the record's day.
+    const salaryFarms = [
+      ...new Set(
+        data.rows.flatMap((row) => {
+          const farmId = EMPLOYEES.find((item) => item.id === row.employeeId)?.farmId;
+          return farmId && farmIds.includes(farmId) ? [farmId] : [];
+        }),
+      ),
+    ];
+    if (salaryFarms.some((farmId) => isLocked(farmId, businessDate))) {
+      return locked(salaryFarms, businessDate);
+    }
     const staff = salaryRows(farmIds, data.month);
     const taken = data.rows.find(
       (row) => staff.find((item) => item.employeeId === row.employeeId)?.record,
@@ -2567,10 +2593,6 @@ export const financeHandlers = [
         details: { balance: short.balance, farmId: short.farmId },
       });
     }
-    // The month's last day, today while it runs (S8:214).
-    const [year = 0, monthNumber = 0] = data.month.split('-').map(Number);
-    const lastDay = new Date(Date.UTC(year, monthNumber, 0)).toISOString().slice(0, 10);
-    const businessDate = lastDay < todayIso() ? lastDay : todayIso();
     // One transaction: a refused payment leaves no salary behind.
     const before = { events: db.financeEvents, payments: db.payments };
     for (const row of data.rows) {
@@ -2907,7 +2929,8 @@ export const financeHandlers = [
     const body = cancelBody.safeParse(await request.json());
     if (!body.success || body.data.reason.trim().length < 3) return fieldError('reason');
     if (payment.status === 'VOID') return apiError(409, 'STALE_UPDATE', 'Already void');
-    if (isLocked(payment.farmId, payment.businessDate)) return locked();
+    if (isLocked(payment.farmId, payment.businessDate))
+      return locked([payment.farmId], payment.businessDate);
     const balance = kassaOf(payment.farmId);
     // A collected payment whose cash is spent cannot go back: the kassa would drop below zero (R-01).
     if (payment.direction === 'IN' && payment.amount > balance) {
@@ -2987,7 +3010,8 @@ export const financeHandlers = [
     if (!body.success || body.data.reason.trim().length < 3) return fieldError('reason');
     if (operation.status === 'VOID') return apiError(409, 'STALE_UPDATE', 'Already void');
     const farms = [operation.farmId, ...(operation.counterFarmId ? [operation.counterFarmId] : [])];
-    if (farms.some((farmId) => isLocked(farmId, operation.businessDate))) return locked();
+    if (farms.some((farmId) => isLocked(farmId, operation.businessDate)))
+      return locked(farms, operation.businessDate);
     // Money that came in (an opening, a cash in, a transfer's receiving side) may be spent already (R-01).
     const receiver =
       operation.op === 'TRANSFER'

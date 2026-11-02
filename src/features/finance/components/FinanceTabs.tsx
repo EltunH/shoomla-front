@@ -2,7 +2,6 @@ import { Lock } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
-import { ComingSoon } from '@/shared/ui';
 import { DAILY_TABS, isMoreTab, MORE_TABS, type FinanceTab } from '../tabs';
 
 const TAB =
@@ -16,13 +15,15 @@ type FinanceTabsProps = {
   /** Chip text: «Dövr kilidi», «Kilid: {tarix}» or «Kilid: bağ-bağ» (P:15937); null hides the chip. */
   lockText: string | null;
   isLocked: boolean;
+  /** Opens F9 «Dövr kilidi» (P:1395); every finance reader may look, only the Sahib saves. */
+  onLockOpen: () => void;
 };
 
 /**
  * Sticky sub-tab strip under the top bar (FINANCE_SPEC 1.3, P:1392-1396, logic P:16742-16747): the four daily tabs,
  * the «Daha çox» ones when opened (an active hidden tab stays in the row), and the period-lock chip on the right.
  */
-export function FinanceTabs({ tab, onSelect, lockText, isLocked }: FinanceTabsProps) {
+export function FinanceTabs({ tab, onSelect, lockText, isLocked, onLockOpen }: FinanceTabsProps) {
   const { t } = useTranslation();
   const [isMoreOpen, setIsMoreOpen] = useState(false);
   const shown = [...DAILY_TABS, ...(isMoreOpen ? MORE_TABS : isMoreTab(tab) ? [tab] : [])];
@@ -55,23 +56,21 @@ export function FinanceTabs({ tab, onSelect, lockText, isLocked }: FinanceTabsPr
         >
           {t(isMoreOpen ? 'finance.less' : 'finance.more')}
         </button>
-        {/* The lock modal F9 is 17n; until then the chip only shows the backend's lock date. */}
         {lockText !== null && (
-          <ComingSoon className="ml-auto flex-none">
-            <button
-              type="button"
-              disabled
-              className={cn(
-                'inline-flex items-center gap-[6px] rounded-control px-[13px] py-2 text-label font-bold whitespace-nowrap',
-                isLocked
-                  ? 'border border-warning-border bg-warning-tint text-warning'
-                  : 'border border-dashed border-disabled bg-surface text-muted',
-              )}
-            >
-              <Lock aria-hidden className="size-3 flex-none" />
-              {lockText}
-            </button>
-          </ComingSoon>
+          <button
+            type="button"
+            onClick={onLockOpen}
+            title={t('finance.lockTitle')}
+            className={cn(
+              'ml-auto inline-flex flex-none items-center gap-[6px] rounded-control px-[13px] py-2 text-label font-bold whitespace-nowrap',
+              isLocked
+                ? 'border border-warning-border bg-warning-tint text-warning'
+                : 'border border-dashed border-disabled bg-surface text-muted',
+            )}
+          >
+            <Lock aria-hidden className="size-3 flex-none" />
+            {lockText}
+          </button>
         )}
       </nav>
     </div>

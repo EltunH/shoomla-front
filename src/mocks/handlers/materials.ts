@@ -488,7 +488,7 @@ export const materialsHandlers = [
     const violation = purchaseViolation(data);
     if (violation) return violation;
     // R-52 (S7:248): the purchase and its beh are money on that day.
-    if (isLocked(data.farmId, data.businessDate)) return locked();
+    if (isLocked(data.farmId, data.businessDate)) return locked([data.farmId], data.businessDate);
     const amount =
       data.unitPrice === undefined ? null : lineValue(data.quantityMilli, data.unitPrice);
     const balance = kassaOf(data.farmId);
@@ -655,8 +655,9 @@ export const materialsHandlers = [
       return fieldError('handedOverById', '3.10.5-fk');
     }
     // R-52 on both farms, like a kassa transfer (P:15282).
-    if ([data.fromFarmId, data.toFarmId].some((id) => isLocked(id, data.businessDate))) {
-      return locked();
+    const farmIds = [data.fromFarmId, data.toFarmId];
+    if (farmIds.some((id) => isLocked(id, data.businessDate))) {
+      return locked(farmIds, data.businessDate);
     }
     const split = transferSplit(data.materialId, data.quantityMilli, db.stockBatches);
     if (split.insufficient) {

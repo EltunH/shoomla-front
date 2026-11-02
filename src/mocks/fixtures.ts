@@ -41,16 +41,26 @@ export const USERS: CurrentUser[] = [
   { id: 'u-view', name: 'Nigar Həsənova', email: 'baxis@shoomla.az', role: 'VIEWER', ...allFarms },
 ];
 
-export const FARM_SETTINGS: Record<
-  string,
-  { terminologyL2: string | null; terminologyL3: string | null; lockDate: string | null }
-> = {
-  // No R-52 lock yet: the mock refuses locked writes only from 17n on (FINANCE_SPEC 8.1), so no farm claims one.
-  f1: { terminologyL2: null, terminologyL3: null, lockDate: null },
-  f2: { terminologyL2: 'Parsel', terminologyL3: 'Blok', lockDate: null },
+export const STAMP = '2026-09-24T08:00:00.000Z';
+
+type FarmSettingsSeed = {
+  terminologyL2: string | null;
+  terminologyL3: string | null;
+  lockDate: string | null;
+  updatedAt: string;
 };
 
-export const STAMP = '2026-09-24T08:00:00.000Z';
+/**
+ * Per-farm settings (3.16). No farm starts locked: the seed's September records stay voidable for the demo and the
+ * tests; the Sahib sets a lock through F9 (FINANCE_SPEC 7 seeded f1 2026-09-30, dropped in 17n).
+ */
+export const seedFarmSettings = (): Record<string, FarmSettingsSeed> => ({
+  f1: { terminologyL2: null, terminologyL3: null, lockDate: null, updatedAt: STAMP },
+  f2: { terminologyL2: 'Parsel', terminologyL3: 'Blok', lockDate: null, updatedAt: STAMP },
+});
+
+/** Mutable: the lock PUT and tests change it; `resetMockDb` puts the seed back. */
+export const FARM_SETTINGS = seedFarmSettings();
 
 type PartySeed = Pick<Party, 'id' | 'farmId' | 'type' | 'name'> & Partial<Party>;
 

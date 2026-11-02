@@ -126,3 +126,30 @@ test('owner records a cash sale', async ({ page }) => {
   await expect(page.getByText(/^GS-\d+ — gəlir qeyd olundu$/)).toBeVisible();
   await expect(page.getByRole('cell', { name: /^100 kq$/ })).toBeVisible();
 });
+
+// F9 period lock (17n): the Sahib closes Quba Bağı up to the end of last month; voiding a September record is then
+// refused with the prototype lock toast (one 423 R-52 mapper for every finance form).
+test('owner locks last month and a void inside it gets the lock toast', async ({ page }) => {
+  await page.goto('/finance?tab=opex');
+  await page.getByLabel('E-poçt').fill('sahib@shoomla.az');
+  await page.getByLabel('Parol').fill('demo1234');
+  await page.getByRole('button', { name: 'Daxil ol' }).click();
+  await page.getByRole('button', { name: 'Dövr kilidi' }).click();
+
+  const dialog = page.getByRole('dialog', { name: 'Dövr kilidi' });
+  await dialog.getByRole('button', { name: 'Keçən ayın sonu' }).click();
+  await dialog.getByRole('button', { name: 'Saxla' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(
+    page.getByText(/^Dövr bağlandı \(Quba Bağı\): \d\d\.\d\d\.\d{4} və əvvəli$/),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Kilid: \d\d\.\d\d\.\d{4}$/ })).toBeVisible();
+
+  await page.getByRole('button', { name: 'MS-001 — ləğv et' }).click();
+  const voidDialog = page.getByRole('dialog', { name: 'Maliyyə qeydini ləğv et?' });
+  await voidDialog.getByRole('textbox', { name: 'Ləğv səbəbi' }).fill('səhv yazılıb');
+  await voidDialog.getByRole('button', { name: 'Ləğv et' }).click();
+  await expect(
+    page.getByText(/^Dövr bağlıdır \(Quba Bağı\): \d\d\.\d\d\.\d{4} və əvvəli kilidlidir\./),
+  ).toBeVisible();
+});

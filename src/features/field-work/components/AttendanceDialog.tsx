@@ -3,7 +3,8 @@ import { Check, X } from 'lucide-react';
 import { useState } from 'react';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { errorMessageKey, isApiError } from '@/shared/api';
+import { useWriteErrorText } from '@/features/farm-scope';
+import { isApiError } from '@/shared/api';
 import { useFieldError } from '@/shared/i18n';
 import { cn } from '@/shared/lib/cn';
 import { formatDate } from '@/shared/lib/format';
@@ -56,6 +57,7 @@ export function AttendanceDialog({
   onClose,
 }: AttendanceDialogProps) {
   const { t } = useTranslation();
+  const writeErrorText = useWriteErrorText();
   const fieldError = useFieldError();
   const save = useSaveAttendanceMutation(farmId);
   const approve = useApproveAttendanceMutation(farmId);
@@ -132,7 +134,7 @@ export function AttendanceDialog({
             form.setError('day', { message: t('fieldWork.attendance.outside') });
             return;
           }
-          toast.error(t(errorMessageKey(error)));
+          toast.error(writeErrorText(error));
           // 409: someone saved this day meanwhile; reopening shows their record.
           if (isApiError(error) && error.status === 409) onClose();
         },
@@ -239,7 +241,7 @@ export function AttendanceDialog({
                 onClick={() =>
                   approve.mutate(record.day, {
                     onSuccess: () => toast.success(t('fieldWork.attendance.approved')),
-                    onError: (error) => toast.error(t(errorMessageKey(error))),
+                    onError: (error) => toast.error(writeErrorText(error)),
                   })
                 }
               >

@@ -18,6 +18,7 @@ import { ExpenseView } from './ExpenseView';
 import { FinanceTabs } from './FinanceTabs';
 import { IncomeDrawer } from './IncomeDrawer';
 import { IncomeView } from './IncomeView';
+import { PeriodLockDialog } from './PeriodLockDialog';
 import type { TopUp } from './MoneyFormNotes';
 
 /** Header primary per sub-tab (P:8562); Maya has only «İxrac» and Ziyan has no entry in the map. */
@@ -75,6 +76,7 @@ export function FinanceView() {
     | { kind: 'income' }
     | null
   >(null);
+  const [isLockOpen, setIsLockOpen] = useState(false);
   const subtitle = SUBTITLE[tab];
 
   // «Bütün bağlar»: one date when every farm has the same lock, else «Kilid: bağ-bağ» (P:15937).
@@ -125,7 +127,9 @@ export function FinanceView() {
         // A failed lock read shows no chip: an unlocked look would be a wrong claim.
         lockText={lockDates === null ? null : lockText}
         isLocked={differ || first !== null}
+        onLockOpen={() => setIsLockOpen(true)}
       />
+      {isLockOpen && <PeriodLockDialog farmId={farmId} onClose={() => setIsLockOpen(false)} />}
       {tab === 'cash' ? (
         // key: another farm (or «Bütün bağlar») starts with a fresh search and chip.
         <CashView key={farmId ?? 'all'} farmId={farmId} canCount={permissions.canWrite} />

@@ -18,3 +18,18 @@ export function errorMessageKey(error: unknown): ParseKeys {
   if (!isApiError(error)) return 'common.errors.generic';
   return MESSAGE_BY_CODE[error.code] ?? 'common.errors.generic';
 }
+
+/**
+ * A 423 R-52 (a write on or before the farm's lock date, S16:176): `details{farmId, lockDate}` for the prototype toast
+ * «Dövr bağlıdır ({bağ}): {tarix} …» (P:7649); null for any other error.
+ */
+export function periodLockOf(error: unknown): { farmId: string | null; lockDate: string } | null {
+  if (!isApiError(error) || error.code !== 'LOCKED' || error.rule !== 'R-52') return null;
+  const { details } = error;
+  if (typeof details !== 'object' || details === null) return null;
+  const lockDate = 'lockDate' in details ? details.lockDate : null;
+  const farmId = 'farmId' in details ? details.farmId : null;
+  return typeof lockDate === 'string'
+    ? { farmId: typeof farmId === 'string' ? farmId : null, lockDate }
+    : null;
+}

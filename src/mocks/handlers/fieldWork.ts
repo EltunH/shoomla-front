@@ -14,6 +14,7 @@ import { piecePay } from '../piece';
 import { seasonGates } from '../seasonGates';
 import { LAKES, USERS } from '../fixtures';
 import { apiError, ok, page } from '../respond';
+import { isLocked, locked } from './finance';
 import { guard, seesMoney, userFromRequest } from '../session';
 
 // Mock of /v1/work-entries and the field-work catalogues following backend 3.06 / PLAN-field-work, plus the prototype
@@ -738,6 +739,10 @@ export const fieldWorkHandlers = [
       );
     const violation = planViolation(body.data, roleOf(request));
     if (violation) return violation;
+    // R-52 (S16 #21): a plan on a closed day could never be completed.
+    if (isLocked(body.data.farmId, body.data.businessDate)) {
+      return locked([body.data.farmId], body.data.businessDate);
+    }
     const { total, lineTotals, shares } = wageOf(body.data);
     const planId = `wp-${crypto.randomUUID()}`;
     const now = new Date().toISOString();
@@ -873,6 +878,10 @@ export const fieldWorkHandlers = [
     const found = findEntry(route.id, body.data.farmId);
     if (!found) return apiError(404, 'NOT_FOUND', 'Work entry not found');
     if (found.status !== 'PENDING') return apiError(409, 'STALE_UPDATE', 'The line is not pending');
+    // R-52 (S16 #22): use, harvest, wages and fuel all land on the plan's day.
+    if (isLocked(found.farmId, found.businessDate)) {
+      return locked([found.farmId], found.businessDate);
+    }
     const taskType = taskOf(found.taskTypeId, found.farmId);
     const isHarvest = taskType?.systemKey === 'HARVEST';
     const isObservation = taskType?.unit === null;
@@ -1189,6 +1198,8 @@ export const fieldWorkHandlers = [
         details: { field: 'day' },
       });
     }
+    // R-52 (S16 #24).
+    if (isLocked(body.data.farmId, day)) return locked([body.data.farmId], day, 'day');
     const staff = new Set(
       EMPLOYEES.filter((item) => item.farmId === body.data.farmId).map((item) => item.id),
     );
@@ -1241,6 +1252,8 @@ export const fieldWorkHandlers = [
     );
     if (!found) return apiError(404, 'NOT_FOUND', 'Attendance day not found');
     if (found.status !== 'PENDING') return apiError(409, 'STALE_UPDATE', 'Already confirmed');
+    // R-52 (S16 #25).
+    if (isLocked(found.farmId, found.day)) return locked([found.farmId], found.day, 'day');
     const approved = {
       ...found,
       status: 'CONFIRMED' as const,

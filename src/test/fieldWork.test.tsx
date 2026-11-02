@@ -394,7 +394,7 @@ test('plan drawer: a locked period (423 R-52) gives the prototype toast with the
   await user.click(within(drawer).getByRole('button', { name: t('common.actions.save') }));
   expect(
     await screen.findByText(
-      t('fieldWork.plan.errors.locked', { farm: 'Quba Bağı', date: '31.10.2026' }),
+      t('common.errors.periodLocked', { farm: 'Quba Bağı', date: '31.10.2026' }),
     ),
   ).toBeInTheDocument();
 });

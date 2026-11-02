@@ -39,6 +39,7 @@
       "stale": "Qeyd başqa istifadəçi tərəfindən dəyişdirilib — siyahını yeniləyib yenidən cəhd edin.",
       "rateLimited": "Çox sayda cəhd — bir az sonra yenidən yoxlayın.",
       "locked": "Bu dövr bağlanıb — dəyişiklik edilə bilməz.",
+      "periodLocked": "Dövr bağlıdır ({{farm}}): {{date}} və əvvəli kilidlidir. Yalnız Sahib Maliyyədəki kilid çipindən aça bilər.",
       "sessionExpired": "Sessiyanın vaxtı bitdi — yenidən daxil olun."
     },
     "boundary": {
@@ -1073,7 +1074,6 @@
         "rate": "Tarifi yalnız Sahib və ya Menecer dəyişə bilər.",
         "attendance": "Bu günün davamiyyəti yazılmayıb və ya adam sayı davamiyyətdən çoxdur — əvvəl davamiyyəti yazın.",
         "archived": "Seçilmiş kvartal, iş növü, kateqoriya və ya texnika artıq aktiv deyil — siyahını yeniləyin.",
-        "locked": "Dövr bağlıdır ({{farm}}): {{date}} və əvvəli kilidlidir. Yalnız Sahib Maliyyədəki kilid çipindən aça bilər.",
         "emptyBrigade": "Briqada boşdur — ən azı bir işçi əlavə edin.",
         "pieceRate": "İşə görə ödənişdə hər iş növü üçün qiymət (₼/vahid) yazılmalıdır.",
         "pieceObservation": "Müşahidə işi işə görə ödənilə bilməz — kəmiyyəti yoxdur. Günəmuzd seçin.",
@@ -1431,6 +1431,37 @@
     "lock": "Dövr kilidi",
     "lockedUntil": "Kilid: {{date}}",
     "lockPerFarm": "Kilid: bağ-bağ",
+    "lockTitle": "Dövr kilidi — bağlanmış aya qeyd yazılmır",
+    "lockDialog": {
+      "title": "Dövr kilidi",
+      "text": "Seçilən tarix və ondan əvvəlki günlər <b>bağlanır</b>: o dövrə yeni qeyd yazılmır, tarix dəyişilmir, ləğv olunmur — gəlir, məsrəf, sərmayə, ödəniş, kassa köçürməsi, anbar alışı/transferi, yanacaq, tara, ziyan, davamiyyət, sahə işi (yaratma·tamamlama·ləğv) daxil. Ayın hesabatı veriləndən sonra bağlayın — hesabat sabah da eyni rəqəmi göstərsin.",
+      "infoFarms": "Hazırkı kilid: {{list}}",
+      "infoFarm": "{{farm}} — {{date}}",
+      "none": "yoxdur",
+      "infoOn": "Hazırkı kilid: {{date}} və ondan əvvəlki bütün tarixlər bağlıdır.",
+      "infoOff": "Hazırda kilid yoxdur — bütün tarixlər açıqdır.",
+      "scopeOne": "Yalnız {{farm}}",
+      "scopeAll": "Bütün bağlara eyni ({{n}})",
+      "scopeToast": "bütün bağlar ({{n}})",
+      "date": "Kilid tarixi",
+      "lastMonthEnd": "Keçən ayın sonu",
+      "clear": "Kilidi götür (tarixi boşalt)",
+      "open": "Bağlanan dövrdə açıq işlər: {{list}}. Kilid qoyulsa, bunlar o dövrdə dəyişdirilə bilməyəcək.",
+      "openPlans": "{{n}} gözləyən plan (Tamamla və ya ləğv et)",
+      "openBatches": "{{n}} qiymətsiz material partiyası (Toplu qiymət ver)",
+      "notOwner": "Dövr kilidini yalnız Sahib və ona həvalə edilən şəxs dəyişə bilər — sizin yalnız baxış hüququnuz var.",
+      "backBlocked": "Seçilən tarix hazırkı kiliddən əvvəldir — bu, bağlı dövrü açmaq deməkdir. Bunu yalnız Sahib edə bilər.",
+      "reason": "Səbəb",
+      "reasonHint": "— bağlı dövr açılır",
+      "reasonPlaceholder": "məs. sentyabr satışı gec gəldi",
+      "close": "Bağla",
+      "save": "Saxla",
+      "done": "Dövr bağlandı ({{scope}}): {{date}} və əvvəli",
+      "cleared": "Dövr kilidi götürüldü ({{scope}})",
+      "errors": {
+        "date": "Kilid tarixi bu gündən əvvəl olmalıdır — bu günü bağlamaq günün kassasını dayandırar."
+      }
+    },
     "notBuilt": "Bu bölmə tezliklə əlavə olunacaq.",
     "tabs": {
       "income": {

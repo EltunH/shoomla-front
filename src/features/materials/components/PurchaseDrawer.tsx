@@ -3,6 +3,7 @@ import type { ParseKeys, TFunction } from 'i18next';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { useWriteErrorText } from '@/features/farm-scope';
 import { useCurrentUser } from '@/features/auth';
 import { MILLI, QEPIK_PER_MANAT, toScaled, useEmployeesQuery } from '@/features/field-work';
 import { todayIso } from '@/features/plantings';
@@ -133,6 +134,7 @@ function toPreview(farmId: string, values: PurchaseFormValues): PurchasePreviewR
  */
 export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
   const { t } = useTranslation();
+  const writeErrorText = useWriteErrorText();
   const fieldError = useFieldError();
   const user = useCurrentUser();
   const create = useCreatePurchaseMutation(farmId);
@@ -212,7 +214,7 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
         return;
       }
     }
-    toast.error(t(errorMessageKey(error)));
+    toast.error(writeErrorText(error));
   };
 
   const submit = form.handleSubmit((formValues) => {

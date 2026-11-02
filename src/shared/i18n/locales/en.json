@@ -39,6 +39,7 @@
       "stale": "Someone else changed this record — refresh the list and try again.",
       "rateLimited": "Too many attempts — please try again later.",
       "locked": "This period is locked — changes are not allowed.",
+      "periodLocked": "The period is locked ({{farm}}): {{date}} and earlier are locked. Only the Owner can unlock it from the lock chip in Finance.",
       "sessionExpired": "Your session has expired — please sign in again."
     },
     "boundary": {
@@ -1073,7 +1074,6 @@
         "rate": "Only the Owner or a Manager can change the rate.",
         "attendance": "Today's attendance is not recorded or the head count exceeds it — record attendance first.",
         "archived": "The chosen parcel, task, category or machine is no longer active — refresh the list.",
-        "locked": "The period is locked ({{farm}}): {{date}} and earlier are locked. Only the Owner can unlock it from the lock chip in Finance.",
         "emptyBrigade": "The brigade is empty — add at least one worker.",
         "pieceRate": "Piece pay needs a rate (₼/unit) for every task.",
         "pieceObservation": "Observation work cannot be paid by the piece — it has no quantity. Choose day wage.",
@@ -1431,6 +1431,37 @@
     "lock": "Period lock",
     "lockedUntil": "Lock: {{date}}",
     "lockPerFarm": "Lock: per farm",
+    "lockTitle": "Period lock — no records go into a locked month",
+    "lockDialog": {
+      "title": "Period lock",
+      "text": "The chosen day and every day before it are <b>locked</b>: no new record goes into that period, no date changes, no voids — income, expenses, capital, payments, kassa transfers, stock purchases / transfers, fuel, crates, write-offs, attendance and field work (create · complete · cancel) included. Lock after the month's report is out, so the report shows the same figure tomorrow.",
+      "infoFarms": "Current lock: {{list}}",
+      "infoFarm": "{{farm}} — {{date}}",
+      "none": "none",
+      "infoOn": "Current lock: {{date}} and every earlier date are locked.",
+      "infoOff": "No lock at the moment — every date is open.",
+      "scopeOne": "Only {{farm}}",
+      "scopeAll": "Same for all farms ({{n}})",
+      "scopeToast": "all farms ({{n}})",
+      "date": "Lock date",
+      "lastMonthEnd": "End of last month",
+      "clear": "Remove the lock (clear the date)",
+      "open": "Open work in the period being locked: {{list}}. Once locked, these cannot be changed in that period.",
+      "openPlans": "pending plans: {{n}} (complete or cancel)",
+      "openBatches": "unpriced material batches: {{n}} (set a bulk price)",
+      "notOwner": "Only the Owner and the person they delegate can change the period lock — you can only view it.",
+      "backBlocked": "The chosen date is before the current lock — that reopens a locked period. Only the Owner can do that.",
+      "reason": "Reason",
+      "reasonHint": "— a locked period is reopened",
+      "reasonPlaceholder": "e.g. a September sale came in late",
+      "close": "Close",
+      "save": "Save",
+      "done": "Period locked ({{scope}}): {{date}} and earlier",
+      "cleared": "Period lock removed ({{scope}})",
+      "errors": {
+        "date": "The lock date must be before today — locking today would stop today's kassa."
+      }
+    },
     "notBuilt": "This section is coming soon.",
     "tabs": {
       "income": {

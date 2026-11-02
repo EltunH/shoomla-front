@@ -3,6 +3,7 @@ import { ArrowRightLeft, Tag } from 'lucide-react';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { useWriteErrorText } from '@/features/farm-scope';
 import { useCurrentUser } from '@/features/auth';
 import { MILLI, toScaled, useEmployeesQuery } from '@/features/field-work';
 import { todayIso } from '@/features/plantings';
@@ -45,6 +46,7 @@ const FORM_FIELD: Record<string, keyof TransferFormValues> = {
  */
 export function TransferDialog({ farmId, material, onClose }: TransferDialogProps) {
   const { t } = useTranslation();
+  const writeErrorText = useWriteErrorText();
   const fieldError = useFieldError();
   const { farms } = useCurrentUser();
   const save = useTransferMutation(farmId);
@@ -150,7 +152,7 @@ export function TransferDialog({ farmId, material, onClose }: TransferDialogProp
             form.setError(field, { message });
             return;
           }
-          toast.error(t(errorMessageKey(error)));
+          toast.error(writeErrorText(error));
         },
       },
     );

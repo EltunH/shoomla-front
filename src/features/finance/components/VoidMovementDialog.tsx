@@ -2,7 +2,8 @@ import { XCircle } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
-import { errorMessageKey, isApiError } from '@/shared/api';
+import { useWriteErrorText } from '@/features/farm-scope';
+import { isApiError } from '@/shared/api';
 import { formatMoney } from '@/shared/lib/format';
 import { Button, Callout, Modal, Textarea, toast } from '@/shared/ui';
 import {
@@ -24,6 +25,7 @@ const MIN_REASON = 3;
  */
 export function VoidMovementDialog({ row, onClose }: { row: CashbookRow; onClose: () => void }) {
   const { t } = useTranslation();
+  const writeErrorText = useWriteErrorText();
   const { farms } = useCurrentUser();
   const cancelPayment = useCancelPaymentMutation();
   const cancelOperation = useCancelCashOperationMutation();
@@ -61,7 +63,7 @@ export function VoidMovementDialog({ row, onClose }: { row: CashbookRow; onClose
             setIsOutOfScope(true);
             return;
           }
-          toast.error(t(errorMessageKey(error)));
+          toast.error(writeErrorText(error));
           // A second void (409 STALE_UPDATE) has nothing left to do here.
           if (isApiError(error) && error.code === 'STALE_UPDATE') onClose();
         },

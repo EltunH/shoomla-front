@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useWriteErrorText } from '@/features/farm-scope';
 import { fromScaled, QEPIK_PER_MANAT, toScaled, useEmployeesQuery } from '@/features/field-work';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
@@ -67,6 +68,7 @@ export function SalaryDialog({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
+  const writeErrorText = useWriteErrorText();
   const [month, setMonth] = useState(firstMonth);
   const list = useSalaryMonthQuery(farmId, month);
   const save = useCalculateSalariesMutation();
@@ -181,7 +183,7 @@ export function SalaryDialog({
             setDuplicates(new Set([details.employeeId]));
             void list.refetch();
           }
-          toast.error(t(errorMessageKey(error)));
+          toast.error(writeErrorText(error));
         },
       },
     );

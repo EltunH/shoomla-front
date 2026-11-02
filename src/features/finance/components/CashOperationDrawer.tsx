@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
+import { useWriteErrorText } from '@/features/farm-scope';
 import { QEPIK_PER_MANAT, toScaled, useEmployeesQuery } from '@/features/field-work';
 import { todayIso } from '@/features/plantings';
 import { errorMessageKey, isApiError } from '@/shared/api';
@@ -62,6 +63,7 @@ export function CashOperationDrawer({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
+  const writeErrorText = useWriteErrorText();
   const user = useCurrentUser();
   const save = useCreateCashOperationMutation();
   const accounts = useCashAccountsQuery(null);
@@ -197,7 +199,7 @@ export function CashOperationDrawer({
       setErrors({ [field]: message });
       return;
     }
-    toast.error(t(errorMessageKey(error)));
+    toast.error(writeErrorText(error));
   };
 
   const submit = () => {

@@ -2,6 +2,7 @@ import { CalendarX } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
+import { useWriteErrorText } from '@/features/farm-scope';
 import {
   QEPIK_PER_MANAT,
   toScaled,
@@ -98,6 +99,7 @@ export function ExpenseDrawer({
   onTopUp: (topUp: TopUp) => void;
 }) {
   const { t } = useTranslation();
+  const writeErrorText = useWriteErrorText();
   const user = useCurrentUser();
   const save = useCreateExpenseMutation();
   const [clientUuid] = useState(() => crypto.randomUUID());
@@ -275,7 +277,7 @@ export function ExpenseDrawer({
       setErrors({ [field]: message });
       return;
     }
-    toast.error(t(errorMessageKey(error)));
+    toast.error(writeErrorText(error));
   };
 
   const submit = () => {
