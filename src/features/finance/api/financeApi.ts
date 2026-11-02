@@ -17,6 +17,8 @@ import {
   cashAccountsSchema,
   cashbookRowSchema,
   cashOperationPreviewSchema,
+  cashCountPreviewSchema,
+  cashCountSchema,
   expensePreviewSchema,
   financeEventSchema,
   cashOperationSchema,
@@ -33,6 +35,7 @@ import {
   voidedRecordSchema,
 } from '../schemas';
 import type {
+  CashCountRequest,
   SalaryPreviewRequest,
   SalaryRequest,
   MayaFilters,
@@ -85,6 +88,8 @@ export const financeKeys = {
     [...financeKeys.farm(body.farmId), 'payment-preview', body] as const,
   cashOperationPreview: (body: CashOperationPreviewRequest) =>
     [...financeKeys.farm(body.farmId), 'cash-operation-preview', body] as const,
+  cashCountPreview: (body: { farmId: string; countedAmount: number | undefined }) =>
+    [...financeKeys.farm(body.farmId), 'cash-count-preview', body] as const,
   expensePreview: (body: ExpensePreviewRequest) =>
     [...financeKeys.farm(body.farmId), 'expense-preview', body] as const,
   expenses: (
@@ -232,6 +237,16 @@ export const financeApi = {
       body,
       ...signalOption(signal),
     }),
+  /** AN-101 (inferred path). */
+  cashCountPreview: (body: { farmId: string; countedAmount?: number }, signal?: AbortSignal) =>
+    apiRequest('/cash-counts/preview', cashCountPreviewSchema, {
+      method: 'POST',
+      body,
+      ...signalOption(signal),
+    }),
+  /** AN-101 (inferred path). */
+  createCashCount: (body: CashCountRequest) =>
+    apiRequest('/cash-counts', cashCountSchema, { method: 'POST', body }),
   createCashOperation: (body: CashOperationRequest) =>
     apiRequest('/cash-operations', cashOperationSchema, { method: 'POST', body }),
   cancelCashOperation: (id: string, reason: string) =>

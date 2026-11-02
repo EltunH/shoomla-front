@@ -1512,6 +1512,24 @@
       "lastCount": "last count: {{date}} · {{result}}",
       "count": "Count the kassa"
     },
+    "count": {
+      "title": "Kassa count — {{farm}}",
+      "date": "Date: {{date}} · count the cash in the kassa and enter it",
+      "system": "System balance",
+      "counted": "Counted amount (₼)",
+      "countedPlaceholder": "e.g. 5 230.50",
+      "typeAmount": "Enter the counted amount",
+      "matched": "No difference — the kassa matches",
+      "over": "Surplus: +{{amount}}",
+      "short": "Shortage: −{{amount}}",
+      "reason": "Reason for the difference",
+      "reasonPlaceholder": "e.g. small expense without a receipt, counting mistake",
+      "note": "The difference is written as a «count» kassa record and the balance becomes the counted amount. It does not go into the cost price. It is audited; a wrong count can be voided in Finance.",
+      "dismiss": "Cancel",
+      "confirm": "Record the count",
+      "doneMatched": "Count recorded — the kassa matches",
+      "done": "Count recorded — the balance is now {{amount}}"
+    },
     "cashbook": {
       "title": "Cash movements",
       "subtitle": "— ONE journal: ALL money in and out of the selected farm + payment receipts (voids too), newest first · click a row for details",

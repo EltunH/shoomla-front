@@ -12,6 +12,8 @@ import type {
   cashOperationPreviewSchema,
   expensePreviewSchema,
   cashOperationSchema,
+  cashCountPreviewSchema,
+  cashCountSchema,
   partyBalanceSchema,
   paymentDirectionSchema,
   paymentFormSchema,
@@ -106,6 +108,14 @@ export type PaymentRequest = {
 export type CashOperationKind = z.infer<typeof cashOperationKindSchema>;
 export type CashOperationPreview = z.infer<typeof cashOperationPreviewSchema>;
 export type CashOperation = z.infer<typeof cashOperationSchema>;
+export type CashCountPreview = z.infer<typeof cashCountPreviewSchema>;
+export type CashCount = z.infer<typeof cashCountSchema>;
+export type CashCountRequest = {
+  farmId: string;
+  countedAmount: number;
+  reason?: string;
+  clientUuid: string;
+};
 
 /** `POST /v1/cash-operations/preview` body (AN-96): `farmId` is the kassa the money leaves (or enters). */
 export type CashOperationPreviewRequest = {

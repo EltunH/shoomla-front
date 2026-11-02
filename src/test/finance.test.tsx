@@ -354,7 +354,7 @@ test('kassa cards show the backend balances; «Bütün bağlar» adds the backen
   await openCash();
   expect(screen.getByText(money(1_250_000))).toBeVisible();
   expect(screen.getByText(t('finance.cash.notCounted'))).toBeVisible();
-  expect(screen.getByRole('button', { name: t('finance.cash.count') })).toBeDisabled();
+  expect(screen.getByRole('button', { name: t('finance.cash.count') })).toBeEnabled();
   expect(screen.queryByText(t('finance.cash.total'))).toBeNull();
   cleanup();
 
@@ -385,6 +385,79 @@ test('kassa cards show the backend balances; «Bütün bağlar» adds the backen
       t('finance.cash.lastCount', { date: '20.10.2026', result: `−${money(1_500)}` }),
     ),
   ).toBeVisible();
+});
+
+// F8 kassa count (FINANCE_SPEC 3.7, 17o, AN-101 mocked).
+test('F8: a shortage needs a reason of 5; the count row and the last count follow', async () => {
+  const { user } = await openCash();
+  await user.click(screen.getByRole('button', { name: t('finance.cash.count') }));
+  const dialog = within(
+    await screen.findByRole('dialog', { name: t('finance.count.title', { farm: 'Quba Bağı' }) }),
+  );
+  expect(await dialog.findByText(money(1_250_000))).toBeVisible();
+  const confirm = dialog.getByRole('button', { name: t('finance.count.confirm') });
+  expect(dialog.getByText(t('finance.count.typeAmount'))).toBeVisible();
+  expect(confirm).toBeDisabled();
+
+  await user.type(dialog.getByRole('textbox', { name: /^Sayılan məbləğ/ }), '12 400');
+  expect(
+    await dialog.findByText(t('finance.count.short', { amount: money(10_000) })),
+  ).toBeVisible();
+  const reason = dialog.getByRole('textbox', { name: /^Fərqin səbəbi/ });
+  await user.type(reason, 'xərc');
+  expect(confirm).toBeDisabled();
+  await user.type(reason, 'i');
+  await waitFor(() => expect(confirm).toBeEnabled());
+  await user.click(confirm);
+  expect(
+    await screen.findByText(t('finance.count.done', { amount: money(1_240_000) })),
+  ).toBeVisible();
+  const count = db.cashOperations.find((item) => item.op === 'COUNT');
+  expect(count).toMatchObject({ amount: -10_000, countedAmount: 1_240_000, note: 'xərci' });
+  expect(
+    await screen.findByText(
+      t('finance.cash.lastCount', { date: formatDate(todayIso()), result: `−${money(10_000)}` }),
+    ),
+  ).toBeVisible();
+  expect(
+    await screen.findByText(
+      `Kassa sayımı — əskik çıxdı · sayılan ${money(1_240_000)} — xərci · ${count?.docNo ?? ''}`,
+    ),
+  ).toBeVisible();
+});
+
+test('F8 mock: a match needs no reason, a difference needs one; the count moves the kassa', async () => {
+  signInAs('sahib@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  const preview = await financeApi.cashCountPreview({ farmId: 'f1', countedAmount: 1_260_000 });
+  expect(preview).toEqual({ systemBalance: 1_250_000, difference: 10_000 });
+  await expect(
+    financeApi.createCashCount({
+      farmId: 'f1',
+      countedAmount: 1_260_000,
+      clientUuid: crypto.randomUUID(),
+    }),
+  ).rejects.toMatchObject({ code: 'VALIDATION', rule: 'R-60' });
+  await expect(
+    financeApi.createCashCount({
+      farmId: 'f1',
+      countedAmount: 1_250_000,
+      clientUuid: crypto.randomUUID(),
+    }),
+  ).resolves.toMatchObject({ difference: 0 });
+  const surplus = await financeApi.createCashCount({
+    farmId: 'f1',
+    countedAmount: 1_260_000,
+    reason: 'qəbz itib',
+    clientUuid: crypto.randomUUID(),
+  });
+  expect(surplus).toMatchObject({ difference: 10_000, balance: 1_260_000 });
+  // A wrong count is voided in the cashbook (P:6603): the answer parses and the kassa goes back.
+  await expect(financeApi.cancelCashOperation(surplus.id, 'səhv sayım')).resolves.toMatchObject({
+    op: 'COUNT',
+    status: 'VOID',
+  });
+  expect((await financeApi.cashCountPreview({ farmId: 'f1' })).systemBalance).toBe(1_250_000);
 });
 
 test('cashbook: newest first, search and kind go to the backend, detail opens on a row', async () => {

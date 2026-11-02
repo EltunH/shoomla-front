@@ -40,14 +40,17 @@ export type CashOperation = {
   id: string;
   farmId: string;
   docNo: string;
-  op: 'OPENING' | 'CASH_IN' | 'CASH_OUT' | 'OWNER_WITHDRAWAL' | 'TRANSFER';
+  op: 'OPENING' | 'CASH_IN' | 'CASH_OUT' | 'OWNER_WITHDRAWAL' | 'TRANSFER' | 'COUNT';
   /** TRANSFER: the receiving farm. */
   counterFarmId: string | null;
   /** TRANSFER: the receiving farm owes the sender (Q51 a, AN-102; inter-farm debts are read in 17o). */
   debt: boolean;
   /** CASH_IN / CASH_OUT: who the money comes from / goes to, free text like the prototype (AN-119). */
   counterparty: string | null;
+  /** COUNT (AN-101): the signed difference, counted − system; every other op a positive amount. */
   amount: number;
+  /** COUNT: the cash the person counted; null for every other op. */
+  countedAmount?: number | null;
   businessDate: string;
   note: string | null;
   /** R-26 persons: who ordered it, who handed over / received the cash (S9:91). */
@@ -394,6 +397,8 @@ function movements(farmId: string, { operations, events, purchases, payments }: 
         ];
       }
       if (op.farmId !== farmId) return [];
+      // A count moves the kassa by its signed difference (R-60, AN-101).
+      if (op.op === 'COUNT') return [op.amount];
       return [op.op === 'OPENING' || op.op === 'CASH_IN' ? op.amount : -op.amount];
     }),
     ...live(events)

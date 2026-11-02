@@ -79,6 +79,22 @@ export function usePaymentPreviewQuery(body: PaymentPreviewRequest) {
   });
 }
 
+/** Kassa count figures from the backend (AN-101); asked only once a sum is typed. */
+export function useCashCountPreviewQuery(body: {
+  farmId: string;
+  countedAmount: number | undefined;
+}) {
+  const { farmId, countedAmount } = body;
+  return useQuery({
+    queryKey: financeKeys.cashCountPreview({ farmId, countedAmount }),
+    queryFn:
+      countedAmount === undefined
+        ? skipToken
+        : ({ signal }) => financeApi.cashCountPreview({ farmId, countedAmount }, signal),
+    placeholderData: keepPreviousData,
+  });
+}
+
 /** Kassa drawer figures from the backend (AN-96); null = the kassas are not picked yet. */
 export function useCashOperationPreviewQuery(body: CashOperationPreviewRequest | null) {
   return useQuery({

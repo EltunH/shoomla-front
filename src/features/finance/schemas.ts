@@ -222,6 +222,23 @@ export const paymentFormSchema = z.object({
   note: z.string(),
 });
 
+/**
+ * Kassa count F8 figures before the save (C17): the system balance and, once a sum is typed, counted − system. NOT IN
+ * BACKEND YET: AN-101 (`POST /v1/cash-counts/preview`, inferred), mocked in MSW.
+ */
+export const cashCountPreviewSchema = z.object({
+  systemBalance: z.number().int(),
+  difference: z.number().int().nullable(),
+});
+
+/** `POST /v1/cash-counts` answer (AN-101, inferred): the kassa record of the difference and the kassa after it. */
+export const cashCountSchema = z.object({
+  id: z.string(),
+  docNo: z.string(),
+  difference: z.number().int(),
+  balance: z.number().int(),
+});
+
 export const cashOperationKindSchema = z.enum([
   'TRANSFER',
   'OWNER_WITHDRAWAL',
@@ -271,7 +288,8 @@ export const financeEventSchema = z.object({
 export const cashOperationSchema = z.object({
   id: z.string(),
   docNo: z.string(),
-  op: cashOperationKindSchema,
+  // A count (AN-101) is a kassa record too: its void answers through the same endpoint.
+  op: z.union([cashOperationKindSchema, z.literal('COUNT')]),
   amount: z.number().int(),
   status: z.enum(['CONFIRMED', 'VOID']),
 });

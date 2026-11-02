@@ -4,6 +4,7 @@ import type { Role } from '@/features/auth';
 import type { Party } from '@/features/registry';
 import { cashbookKindSchema, type CashbookRow } from '@/features/finance';
 import { env } from '@/shared/config/env';
+import { formatMoney } from '@/shared/lib/format';
 import { db } from '../db';
 import { EMPLOYEES, TASK_TYPES, WORKER_CATEGORIES } from '../fieldWork';
 import { toRowRanges } from '@/features/field-work';
@@ -139,6 +140,23 @@ function cashbook() {
             amountOut: op.amount,
           }),
         ];
+      case 'COUNT': {
+        // P:9196: «Kassa sayımı — uyğun / artıq çıxdı / əskik çıxdı · sayılan X — səbəb».
+        const result =
+          op.amount === 0 ? 'uyğun (fərq yoxdur)' : op.amount > 0 ? 'artıq çıxdı' : 'əskik çıxdı';
+        const counted = `Kassa sayımı — ${result} · sayılan ${formatMoney(op.countedAmount ?? 0)}`;
+        return [
+          row({
+            ...base,
+            id: op.id,
+            farmId: op.farmId,
+            kind: 'CASH_OP',
+            description: withDoc(op.note ? `${counted} — ${op.note}` : counted, op.docNo),
+            amountIn: Math.max(op.amount, 0),
+            amountOut: Math.max(-op.amount, 0),
+          }),
+        ];
+      }
       case 'CASH_OUT':
         return [
           row({
@@ -619,6 +637,28 @@ const cashOpPreviewBody = z.object({
 
 /** Money leaves the source kassa: everything but an opening and a cash in (R-01 applies). */
 const isCashOut = (op: (typeof CASH_OPS)[number]) => op !== 'OPENING' && op !== 'CASH_IN';
+/** The farm's latest live count (AN-101): its day and signed difference. */
+const lastCount = (farmId: string) => {
+  const count = db.cashOperations
+    .filter((op) => op.farmId === farmId && op.op === 'COUNT' && op.status !== 'VOID')
+    .sort(
+      (a, b) =>
+        b.businessDate.localeCompare(a.businessDate) || b.createdAt.localeCompare(a.createdAt),
+    )[0];
+  return count ? { date: count.businessDate, difference: count.amount } : null;
+};
+const countBody = z.object({
+  farmId: z.string(),
+  countedAmount: z.number().int().min(0),
+  reason: z.string().optional(),
+  clientUuid: z.string(),
+});
+const countPreviewBody = z.object({
+  farmId: z.string(),
+  countedAmount: z.number().int().min(0).optional(),
+});
+/** R-60 reason minimum on a difference (S9:74); the prototype asks 5 (P:12554), AN-101. */
+const COUNT_REASON = 3;
 const hasOpening = (farmId: string) =>
   db.cashOperations.some(
     (op) => op.farmId === farmId && op.op === 'OPENING' && op.status !== 'VOID',
@@ -2658,7 +2698,7 @@ export const financeHandlers = [
     db.createdByClient.set(data.clientUuid, data.month);
     return ok({ count: data.rows.length }, 201);
   }),
-  // FN-8: one row per farm; the all-farms total and the last count are AN-117 / AN-101 (count not built: null).
+  // FN-8: one row per farm; the all-farms total and the last count are AN-117 / AN-101.
   http.get(`${v1}/accounts/cash`, ({ request }) => {
     const denied = guard(request, READERS);
     if (denied) return denied;
@@ -2668,7 +2708,7 @@ export const financeHandlers = [
       farmId: farm.id,
       farmName: farm.name,
       balance: kassaOf(farm.id),
-      lastCount: null,
+      lastCount: lastCount(farm.id),
       hasOpening: hasOpening(farm.id),
     }));
     const isAllFarms = !params(request).get('farmId');
@@ -2943,6 +2983,75 @@ export const financeHandlers = [
     db.payments = db.payments.map((item) => (item.id === payment.id ? voided : item));
     return ok(voided);
   }),
+  // AN-101 (inferred path): the system balance and the difference before the save; nothing is written.
+  http.post(`${v1}/cash-counts/preview`, async ({ request }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const body = countPreviewBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const { farmId, countedAmount } = body.data;
+    if (!inUserScope(request, farmId)) return outOfScope();
+    const system = kassaOf(farmId);
+    return ok({
+      systemBalance: system,
+      difference: countedAmount === undefined ? null : countedAmount - system,
+    });
+  }),
+
+  // AN-101 (S9:31-32, S9:53): the count writes its difference as a kassa record of today, out of maya.
+  http.post(`${v1}/cash-counts`, async ({ request }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const body = countBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const { data } = body;
+    const retry = db.cashOperations.find(
+      (item) => item.id === db.createdByClient.get(data.clientUuid),
+    );
+    if (retry) {
+      return ok(
+        {
+          id: retry.id,
+          docNo: retry.docNo,
+          difference: retry.amount,
+          balance: kassaOf(retry.farmId),
+        },
+        201,
+      );
+    }
+    if (!inUserScope(request, data.farmId)) return outOfScope();
+    const difference = data.countedAmount - kassaOf(data.farmId);
+    const reason = data.reason?.trim() ?? '';
+    if (difference !== 0 && reason.length < COUNT_REASON) return fieldError('reason', 'R-60');
+    const today = todayIso();
+    if (isLocked(data.farmId, today)) return locked([data.farmId], today);
+    const sequence = String(db.cashOperations.length + 1).padStart(3, '0');
+    const operation: CashOperation = {
+      id: `ks-${sequence}`,
+      farmId: data.farmId,
+      docNo: `KS-${sequence}`,
+      op: 'COUNT',
+      counterFarmId: null,
+      debt: false,
+      counterparty: null,
+      amount: difference,
+      countedAmount: data.countedAmount,
+      businessDate: today,
+      note: reason || null,
+      assignedById: null,
+      executedById: null,
+      status: 'CONFIRMED',
+      voidReason: null,
+      createdAt: new Date().toISOString(),
+    };
+    db.cashOperations = [...db.cashOperations, operation];
+    db.createdByClient.set(data.clientUuid, operation.id);
+    return ok(
+      { id: operation.id, docNo: operation.docNo, difference, balance: kassaOf(data.farmId) },
+      201,
+    );
+  }),
+
   // AN-96 (inferred path): the source kassa and its overdraft before the save; nothing is written.
   http.post(`${v1}/cash-operations/preview`, async ({ request }) => {
     const denied = guard(request, WRITERS);
@@ -3013,12 +3122,9 @@ export const financeHandlers = [
     if (farms.some((farmId) => isLocked(farmId, operation.businessDate)))
       return locked(farms, operation.businessDate);
     // Money that came in (an opening, a cash in, a transfer's receiving side) may be spent already (R-01).
+    const cameIn = operation.op === 'COUNT' ? operation.amount > 0 : !isCashOut(operation.op);
     const receiver =
-      operation.op === 'TRANSFER'
-        ? operation.counterFarmId
-        : isCashOut(operation.op)
-          ? null
-          : operation.farmId;
+      operation.op === 'TRANSFER' ? operation.counterFarmId : cameIn ? operation.farmId : null;
     if (receiver && operation.amount > kassaOf(receiver)) {
       return apiError(409, 'OVERDRAFT', 'Operation cash is spent', {
         rule: 'R-01',

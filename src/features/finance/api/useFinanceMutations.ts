@@ -4,6 +4,7 @@ import { plantingKeys } from '@/features/plantings';
 import { partyKeys } from '@/features/registry';
 import { isApiError } from '@/shared/api';
 import type {
+  CashCountRequest,
   CashOperationRequest,
   ExpenseRequest,
   ExpenseRow,
@@ -41,6 +42,15 @@ export function useCancelPaymentMutation() {
   return useMutation({
     mutationFn: ({ id, reason }: { id: string; reason: string }) =>
       financeApi.cancelPayment(id, reason),
+    onSettled: (_data, error) => refresh(error),
+  });
+}
+
+/** Kassa count F8 (AN-101): the difference becomes a kassa record, every finance read changes. */
+export function useCreateCashCountMutation() {
+  const refresh = useFinanceRefresh();
+  return useMutation({
+    mutationFn: (body: CashCountRequest) => financeApi.createCashCount(body),
     onSettled: (_data, error) => refresh(error),
   });
 }

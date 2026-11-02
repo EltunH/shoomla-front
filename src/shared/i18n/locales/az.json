@@ -1512,6 +1512,24 @@
       "lastCount": "son sayım: {{date}} · {{result}}",
       "count": "Kassanı say"
     },
+    "count": {
+      "title": "Kassa sayımı — {{farm}}",
+      "date": "Tarix: {{date}} · kassadakı nağd pulu sayıb yazın",
+      "system": "Sistem qalığı",
+      "counted": "Sayılan məbləğ (₼)",
+      "countedPlaceholder": "məs. 5 230,50",
+      "typeAmount": "Sayılan məbləği yazın",
+      "matched": "Fərq yoxdur — kassa uyğundur",
+      "over": "Artıq: +{{amount}}",
+      "short": "Əskik: −{{amount}}",
+      "reason": "Fərqin səbəbi",
+      "reasonPlaceholder": "məs. qəbzsiz xırda xərc, sayım səhvi",
+      "note": "Fərq «sayım» kassa qeydi kimi yazılır və qalıq sayılan məbləğə bərabərləşir. Maya dəyərinə girmir. Audit jurnalına düşür; səhv sayım Maliyyədə ləğv edilə bilər.",
+      "dismiss": "İmtina",
+      "confirm": "Sayımı qeyd et",
+      "doneMatched": "Sayım qeyd edildi — kassa uyğundur",
+      "done": "Sayım qeyd edildi — qalıq {{amount}}-a düzəldi"
+    },
     "cashbook": {
       "title": "Kassa hərəkətləri",
       "subtitle": "— TƏK jurnal: seçilmiş bağın BÜTÜN pul giriş-çıxışları + ödəniş qəbzləri (ləğv də burada), ən yenisi üstdə · sətrə klik → ətraflı",

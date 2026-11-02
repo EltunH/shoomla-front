@@ -1,7 +1,6 @@
 import { Calculator } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { formatDate, formatMoney } from '@/shared/lib/format';
-import { ComingSoon } from '@/shared/ui';
 import type { CashAccounts } from '../types';
 
 const CARD = 'rounded-card-sm border border-border bg-surface px-[18px] py-4';
@@ -22,9 +21,17 @@ function useLastCountText() {
 
 /**
  * Kassa cards (FINANCE_SPEC 2.3 item 6, P:2162-2164): «Ümumi kassa qalığı» in «Bütün bağlar», then one card per farm
- * with the backend balance and the last count. «Kassanı say» waits for the kassa count (17o, AN-101).
+ * with the backend balance and the last count; «Kassanı say» opens F8 (17o, AN-101).
  */
-export function KassaCards({ accounts, canCount }: { accounts: CashAccounts; canCount: boolean }) {
+export function KassaCards({
+  accounts,
+  canCount,
+  onCount,
+}: {
+  accounts: CashAccounts;
+  canCount: boolean;
+  onCount: (farm: CashAccounts['farms'][number]) => void;
+}) {
   const { t } = useTranslation();
   const lastCountText = useLastCountText();
   return (
@@ -50,16 +57,14 @@ export function KassaCards({ accounts, canCount }: { accounts: CashAccounts; can
           <div className="mt-[10px] flex flex-wrap items-center justify-between gap-2 border-t border-divider pt-[10px]">
             <span className="text-badge text-muted">{lastCountText(farm.lastCount)}</span>
             {canCount && (
-              <ComingSoon>
-                <button
-                  type="button"
-                  disabled
-                  className="inline-flex min-h-11 items-center gap-[6px] rounded-control border border-border bg-surface px-[13px] text-compact font-semibold text-ink-2"
-                >
-                  <Calculator aria-hidden className="size-[14px] text-brand-600" />
-                  {t('finance.cash.count')}
-                </button>
-              </ComingSoon>
+              <button
+                type="button"
+                onClick={() => onCount(farm)}
+                className="inline-flex min-h-11 items-center gap-[6px] rounded-control border border-border bg-surface px-[13px] text-compact font-semibold text-ink-2 hover:brightness-[0.955]"
+              >
+                <Calculator aria-hidden className="size-[14px] text-brand-600" />
+                {t('finance.cash.count')}
+              </button>
             )}
           </div>
         </div>

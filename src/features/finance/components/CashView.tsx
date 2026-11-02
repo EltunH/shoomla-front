@@ -1,6 +1,9 @@
+import { useState } from 'react';
 import { ErrorState, ListSkeleton } from '@/shared/ui';
 import { useCashAccountsQuery } from '../api/useFinanceQueries';
+import type { CashAccounts } from '../types';
 import { BalanceSections } from './BalanceSections';
+import { CashCountDialog } from './CashCountDialog';
 import { CashbookCard } from './CashbookCard';
 import { KassaCards } from './KassaCards';
 
@@ -10,6 +13,7 @@ import { KassaCards } from './KassaCards';
  */
 export function CashView({ farmId, canCount }: { farmId: string | null; canCount: boolean }) {
   const accounts = useCashAccountsQuery(farmId);
+  const [counting, setCounting] = useState<CashAccounts['farms'][number] | null>(null);
   return (
     <>
       <BalanceSections farmId={farmId} />
@@ -17,7 +21,17 @@ export function CashView({ farmId, canCount }: { farmId: string | null; canCount
         <ErrorState error={accounts.error} onRetry={() => void accounts.refetch()} />
       )}
       {accounts.isPending && <ListSkeleton rows={2} />}
-      {accounts.data && <KassaCards accounts={accounts.data} canCount={canCount} />}
+      {accounts.data && (
+        <KassaCards accounts={accounts.data} canCount={canCount} onCount={setCounting} />
+      )}
+      {counting && (
+        <CashCountDialog
+          farmId={counting.farmId}
+          farmName={counting.farmName}
+          balance={counting.balance}
+          onClose={() => setCounting(null)}
+        />
+      )}
       <CashbookCard farmId={farmId} />
     </>
   );
