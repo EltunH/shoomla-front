@@ -93,6 +93,18 @@ purchases, stocktake shortages and the [[Field Work]] wages already write financ
   amber + required reason sent as `lateReason`. Header «Yeni məsrəf» live. `ComingSoon` is `relative` (its sr-only
   hint widened finance pages to 432px on phones). Parity with screenshots 1280 / 390 equal. Review high: 10 findings,
   9 fixed. Verify 179 tests, i18n 1575; e2e finance 4. Next: 17i Sərmayə.
+- **17o-2 done (repo 7fa662b)**: `InterFarmSection` (P:2120-2153, logic P:8142-8150, P:12569-12580) behind the two
+  «— bağlararası» section cards, which are compact and muted at zero (P:12688-12691) and clickable. Rows: «{borclu},
+  {kreditor}-a borcludur», Alacaq / Verəcək tag, «son hərəkət {tarix}», «köçürülüb X · qaytarılıb Y — NET» once money
+  came back, NET amount, «Qaytar» (writers, both farms in scope). `GET /v1/inter-farm?farmId` -> `{receivable[],
+  payable[]}` pairs `{creditorFarmId, debtorFarmId, names, amount, lastDate, sent, returned}` (AN-102, mocked from kassa
+  `TRANSFER` with `debt` + material `TR-` with a value); summary inter-farm totals from the same pairs. «Qaytar» opens
+  the kassa drawer prefilled (`initial.from/to`: debtor -> creditor, NET in manat via `fromScaled`, note «Bağlararası
+  borcun qaytarılması»): creditor farm open = «Pul gətir», debtor farm = «Pul göndər», all farms = Haradan / Haraya.
+  The transfer `debt` toggle (Q51 a) was already in 17f. Prototype demo has no inter-farm rows for Quba Bağı: header
+  and footer measured equal at 1280, rows from the markup. Review high: 7 findings, 7 fixed (the worst: no test on the
+  return's direction, which would double the debt if inverted). The spray field-work test got 10 s (5.2 s under the
+  parallel suite). 234 tests, 2049 i18n keys, e2e finance 10/10.
 - **17o-1 done (repo 014a088)**: F8 `CashCountDialog` (P:6586-6608, logic P:12540-12563) from «Kassanı say» on a kassa
   card (Sahib, Mühasib). System balance from the card, counted sum (spaces allowed), difference line from the preview
   `POST /v1/cash-counts/preview` (AN-101, mocked): «Sayılan məbləği yazın / Fərq yoxdur / Artıq: +X» green, «Əskik: −X»
@@ -260,4 +272,4 @@ the prototype for UI, the backend for data and rules; a real conflict goes to [[
 
 ## Next
 
-17o-2 bağlararası (inter-farm) sections, transfer `debt` (Q51), «Qaytar» prefill (AN-102).
+17p Ziyan journal (AN-110, mocked).

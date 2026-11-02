@@ -402,3 +402,8 @@ Back to [[index]].
 - «Kassanı say»: system balance, counted sum, difference from the mocked preview (AN-101), reason 5 on a difference; a COUNT kassa record moves the kassa, shows in the cashbook and as «son sayım», voidable.
 - Review high: 9 findings, 8 fixed (the worst: a voided count failed to parse), kept 1 with source (P:12554). 232 tests, 2032 i18n keys, e2e finance 10/10; 1280 equal.
 - Repo 014a088 on `feat/finance-17i`. Next: 17o-2. Pages: [[Finance]], [[Module Status]], [[API Needs]], [[index]].
+
+## [2026-11-02] build | Finance 17o-2 - inter-farm debts
+- «Alacaq / Verəcək — bağlararası» cards and sections: NET per farm pair from debt transfers (AN-102, mocked), «Qaytar» opens the reverse transfer filled in.
+- Review high: 7 findings, 7 fixed (the worst: the return direction had no test). Slow spray test given 10 s. 234 tests, 2049 i18n keys, e2e finance 10/10.
+- Repo 7fa662b on `feat/finance-17i`. Next: 17p. Pages: [[Finance]], [[Module Status]], [[API Needs]], [[index]].
