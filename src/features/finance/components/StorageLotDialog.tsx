@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next';
-import { Archive, Calculator } from 'lucide-react';
+import { Archive, Calculator, Lock, LockOpen } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
 import {
@@ -9,7 +9,20 @@ import {
   formatMoney,
   formatPerKg,
 } from '@/shared/lib/format';
-import { Button, ComingSoon, ErrorState, ListSkeleton, Modal } from '@/shared/ui';
+import { useState } from 'react';
+import { useWriteErrorText } from '@/features/farm-scope';
+import { isApiError } from '@/shared/api';
+import {
+  Button,
+  ComingSoon,
+  ConfirmDialog,
+  ErrorState,
+  Input,
+  ListSkeleton,
+  Modal,
+  toast,
+} from '@/shared/ui';
+import { useStorageLotCloseMutation } from '../api/useFinanceMutations';
 import { useCurrentUser } from '@/features/auth';
 import { useStorageLotQuery } from '../api/useFinanceQueries';
 import { financePermissions } from '../permissions';
@@ -29,7 +42,7 @@ const HEAD = 'text-caption font-extrabold tracking-[.05em]';
 /**
  * Lot card «LT-n · {məhsul}» (FINANCE_SPEC 2.7, P:4250-4323, logic P:12238-12265): its facts, the per-variety
  * remainder and the live cost card (production + linked costs), all `GET /v1/finance/storage-lots/{id}` (AN-111,
- * mocked). «+ Xərc əlavə et» and the closing come in 17r-3.
+ * mocked). The Sahib closes and reopens it (17r-3a); «+ Xərc əlavə et» comes with 17r-3b.
  */
 export function StorageLotDialog({
   row,
@@ -66,9 +79,12 @@ export function StorageLotDialog({
         </span>
       }
       footer={
-        <Button variant="secondary" size="lg" onClick={onClose}>
-          {t('common.actions.close')}
-        </Button>
+        <>
+          {lot.data && <LotActions lot={lot.data} />}
+          <Button variant="secondary" size="lg" onClick={onClose}>
+            {t('common.actions.close')}
+          </Button>
+        </>
       }
     >
       {lot.isError && <ErrorState error={lot.error} onRetry={() => void lot.refetch()} />}
@@ -355,5 +371,142 @@ function paymentText(lot: StorageLotCard, t: TFunction) {
     t(purchase.state === 'PARTIAL' ? 'finance.lots.payPartial' : 'finance.lots.payOwed', {
       amount: formatMoney(purchase.remaining),
     }) + due
+  );
+}
+
+const REOPEN_REASON = 3;
+
+/** «Yenidən aç (səbəblə)» / «Yekunlaşdır» (P:4317-4318), Sahib only (R-42), each through its confirm (P:4376-4410). */
+function LotActions({ lot }: { lot: StorageLotCard }) {
+  const { t } = useTranslation();
+  const { role } = useCurrentUser();
+  const [asking, setAsking] = useState<'close' | 'reopen' | null>(null);
+  if (!financePermissions(role).canCloseLot) return null;
+  const isClosed = lot.status === 'CLOSED';
+  return (
+    <>
+      {isClosed ? (
+        <Button
+          variant="secondary"
+          size="lg"
+          onClick={() => setAsking('reopen')}
+          className="border-warning-border bg-warning-tint text-warning"
+        >
+          {t('finance.lots.reopen')}
+        </Button>
+      ) : (
+        <Button size="lg" onClick={() => setAsking('close')} className="bg-ink hover:bg-ink-2">
+          {t('finance.lots.close')}
+        </Button>
+      )}
+      {asking && <LotCloseDialog lot={lot} mode={asking} onClose={() => setAsking(null)} />}
+    </>
+  );
+}
+
+function LotCloseDialog({
+  lot,
+  mode,
+  onClose,
+}: {
+  lot: StorageLotCard;
+  mode: 'close' | 'reopen';
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const writeErrorText = useWriteErrorText();
+  const action = useStorageLotCloseMutation();
+  const [reason, setReason] = useState('');
+  const isReopen = mode === 'reopen';
+  const left = lot.varietyRows.filter((item) => item.remainingGram > 0);
+  const leftText = left
+    .map((item) => `${item.varietyName} ${formatKg(item.remainingGram)}`)
+    .join(' + ');
+  const confirm = () =>
+    action.mutate(isReopen ? { mode, id: lot.id, reason: reason.trim() } : { mode, id: lot.id }, {
+      onSuccess: (answer) => {
+        const removed = answer !== undefined && answer.writeOffRemoved;
+        toast.success(
+          t(
+            isReopen
+              ? removed
+                ? 'finance.lots.reopened'
+                : 'finance.lots.reopenedPlain'
+              : left.length
+                ? 'finance.lots.closedLeft'
+                : 'finance.lots.closedDone',
+            { docNo: lot.docNo },
+          ),
+        );
+        onClose();
+      },
+      onError: (error) => {
+        // Another tab closed or reopened it meanwhile: the card has reloaded, this ask is void.
+        if (isApiError(error) && (error.rule === 'lot-closed' || error.rule === 'lot-open')) {
+          toast.error(t('finance.lots.stale'));
+          onClose();
+          return;
+        }
+        toast.error(writeErrorText(error));
+      },
+    });
+  return (
+    <ConfirmDialog
+      open
+      onOpenChange={(open) => !open && onClose()}
+      tone="primary"
+      icon={
+        isReopen ? (
+          <LockOpen aria-hidden className="size-[18px] text-warning" />
+        ) : (
+          <Lock aria-hidden className="size-[18px] text-ink" />
+        )
+      }
+      title={t(isReopen ? 'finance.lots.reopenTitle' : 'finance.lots.closeTitle')}
+      confirmLabel={t(isReopen ? 'finance.lots.reopenConfirm' : 'finance.lots.close')}
+      onConfirm={confirm}
+      isPending={action.isPending}
+      isBlocked={isReopen && reason.trim().length < REOPEN_REASON}
+    >
+      <p className="mb-3 text-badge text-subtle tnum">
+        {t('finance.lots.cardTitle', { docNo: lot.docNo, product: lot.product })}
+      </p>
+      {isReopen ? (
+        <>
+          <p className="mb-3 text-label leading-[1.55] text-muted">
+            {t('finance.lots.reopenInfo')}
+          </p>
+          <label
+            htmlFor="lot-reopen-reason"
+            className="mb-1.5 block text-label font-semibold text-ink-2"
+          >
+            {t('finance.lots.reason')}{' '}
+            <span className="text-danger">{t('finance.lots.reasonMin')}</span>
+          </label>
+          <Input
+            id="lot-reopen-reason"
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+            placeholder={t('finance.lots.reasonPlaceholder')}
+            className="min-h-0 rounded-control px-3 py-[10px] text-control"
+          />
+        </>
+      ) : (
+        <p className="text-compact leading-[1.6] text-ink-2">
+          {t('finance.lots.closeInfo')}
+          {left.length
+            ? t(
+                lot.remainderValue > 0
+                  ? 'finance.lots.closeLeftValued'
+                  : 'finance.lots.closeLeftUnvalued',
+                {
+                  left: leftText,
+                  value: formatMoney(lot.remainderValue),
+                },
+              )
+            : t('finance.lots.closeNoLeft')}
+        </p>
+      )}
+    </ConfirmDialog>
   );
 }

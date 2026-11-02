@@ -86,6 +86,20 @@ export function useCreateStorageLotMutation() {
   });
 }
 
+/** Close or reopen a lot (AN-111, Sahib): the remainder's Ziyan row comes or goes, so every finance read changes. */
+export function useStorageLotCloseMutation() {
+  const refresh = useFinanceRefresh();
+  return useMutation({
+    mutationFn: (
+      action: { mode: 'close'; id: string } | { mode: 'reopen'; id: string; reason: string },
+    ) =>
+      action.mode === 'close'
+        ? financeApi.closeStorageLot(action.id).then(() => undefined)
+        : financeApi.reopenStorageLot(action.id, action.reason),
+    onSettled: (_data, error) => refresh(error),
+  });
+}
+
 /** Load reminder days (AN-112): the list's amber line changes. */
 export function useSetShipmentReminderMutation() {
   const refresh = useFinanceRefresh();

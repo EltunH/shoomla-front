@@ -14,6 +14,8 @@ export function financePermissions(role: Role) {
     canLock: role === 'OWNER',
     /** Close / reopen a load (Göndərmə): Sahib only, like the lots (R-42, P:16019). */
     canCloseShipment: role === 'OWNER',
+    /** Close / reopen a storage lot (R-42, P:12242). */
+    canCloseLot: role === 'OWNER',
     /** «İlkin sərmayə»: Sahib only (N2, P:10807). */
     canEditCapital: role === 'OWNER',
   };

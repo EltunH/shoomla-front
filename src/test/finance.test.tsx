@@ -3611,3 +3611,54 @@ test('new lot (purchase): the sum and kassa from the backend, a cash purchase re
     purchaseLotId: lot?.id,
   });
 });
+
+// Lot close / reopen (FINANCE_SPEC 2.7, 17r-3a, R-42, AN-111 mocked).
+async function openLotCard(docNo: string, email = 'sahib@shoomla.az') {
+  signInAs(email);
+  const view = renderApp(`${MODULE_PATHS.finance}?tab=storage-lots`);
+  await view.user.click(
+    await screen.findByRole('button', { name: t('finance.lots.openOf', { docNo }) }),
+  );
+  const card = within(await screen.findByRole('dialog', { name: new RegExp(`^${docNo} · `) }));
+  await card.findByText(t('finance.lots.sourceOwn'));
+  return { ...view, card };
+}
+
+test('lot close: the remainder becomes a valued Ziyan row; reopen with a reason removes it', async () => {
+  const { user, card } = await openLotCard('LT-001');
+  await user.click(card.getByRole('button', { name: t('finance.lots.close') }));
+  const ask = within(await screen.findByRole('dialog', { name: t('finance.lots.closeTitle') }));
+  expect(
+    ask.getByText(
+      (text) => text.includes('Golden 300') && text.includes(money(9_885).replace(' ₼', '')),
+    ),
+  ).toBeVisible();
+  await user.click(ask.getByRole('button', { name: t('finance.lots.close') }));
+  expect(await screen.findByText(t('finance.lots.closedLeft', { docNo: 'LT-001' }))).toBeVisible();
+  expect(db.storageLots.find((lot) => lot.docNo === 'LT-001')?.status).toBe('CLOSED');
+  expect(db.writeOffs[0]).toMatchObject({
+    category: 'PRODUCE',
+    lotId: 'lot-001',
+    value: 9_885,
+    quantityMilli: 300_000,
+    reason: 'Lot yekunlaşdı — satılmamış qalıq',
+  });
+
+  await user.click(await card.findByRole('button', { name: t('finance.lots.reopen') }));
+  const reopen = within(await screen.findByRole('dialog', { name: t('finance.lots.reopenTitle') }));
+  const confirm = reopen.getByRole('button', { name: t('finance.lots.reopenConfirm') });
+  expect(confirm).toBeDisabled();
+  await user.type(reopen.getByLabelText(/^Səbəb/), 'gec faktura');
+  await user.click(confirm);
+  expect(await screen.findByText(t('finance.lots.reopened', { docNo: 'LT-001' }))).toBeVisible();
+  const lot = db.storageLots.find((item) => item.docNo === 'LT-001');
+  expect(lot?.status).toBe('OPEN');
+  expect(lot?.reopened).toHaveLength(1);
+  expect(db.writeOffs.some((item) => item.lotId === 'lot-001')).toBe(false);
+});
+
+test('lot close: only the Sahib sees the buttons', async () => {
+  const { card } = await openLotCard('LT-002', 'muhasib@shoomla.az');
+  expect(card.queryByRole('button', { name: t('finance.lots.close') })).toBeNull();
+  expect(card.queryByRole('button', { name: t('finance.lots.reopen') })).toBeNull();
+});

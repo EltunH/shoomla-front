@@ -53,6 +53,8 @@ export type ManualWriteOff = {
   reason: string | null;
   materialId: string | null;
   machineId: string | null;
+  /** The lot whose closing wrote this remainder row (R-42, P:12278); its reopening removes it. */
+  lotId?: string;
   createdByName: string | null;
   createdAt: string;
 };

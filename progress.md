@@ -345,7 +345,8 @@ recommendationNo, missing[], extra[]}` -> `CompleteAgronomyGate` after the dose 
    - 17q-3 done (commit below): «+ Xərc əlavə et» on the load card opens the Məsrəf drawer linked to the load; more loads, weight split from the preview, closed loads block. Review high: 10 findings, 10 fixed. 250 tests, 2259 i18n keys, e2e finance 10/10; drawer 1280 / 390 no side scroll (prototype demo has no sales: built from its markup). 17q done.
    - 17r-1 done (commit below): Saxlama lotları list + lot card (read). Review high: 9 findings, 8 fixed, kept 1 (no «köhnə qeyd» lot purchase: the lot form writes cash or nisyə only, P:12213). 252 tests, 2327 i18n keys, e2e finance 10/10; 1280 equal to the prototype (no header subtitle there either), 390 equal.
    - 17r-2 done (commit below): «Yeni saxlama lotu» (own harvest / purchase). Review high: 10 findings, 10 fixed. 255 tests, 2387 i18n keys, e2e finance 10/10; form measured against the prototype at 1280 / 390 (same boxes within 1px).
-   - NEXT: 17r-3 Yekunlaşdır / Yenidən aç (Sahib, auto Ziyan row) + «Lota bağla» in the Məsrəf drawer.
+   - 17r-3a done (commit below): lot Yekunlaşdır / Yenidən aç (Sahib) with the remainder's Ziyan row. Review high: 10 findings, 6 fixed, kept 4 with prototype reasons (closed lots free their kg again P:12147, partial value P:12274, remainder rounding P:12273, second copy of the close flow = watch item). 257 tests, 2405 i18n keys, e2e finance 10/10.
+   - NEXT: 17r-3b «Lota bağla» in the Məsrəf drawer + «+ Xərc əlavə et» from the lot card.
      - Earlier pointer: 15f PHI / harvest window / agronomy / late-season gates. The sticky actions column over the fact column at
        1280 is the prototype's own layout (table `min-width:1200px`, actions `sticky right:0`, P:1325-1385) - parity, no fix.
    - Earlier NEXT (now phase 15): field work iteration 2 (FIELD_WORK_SPEC 8.2) - attendance tab and material lines first, or the next module

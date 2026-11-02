@@ -1092,6 +1092,8 @@ export const storageLotListSchema = z.object({
 
 /** `GET /v1/finance/storage-lots/{id}` (P:4250-4323, logic P:12238-12265): the lot card. AN-111, mocked. */
 export const storageLotCardSchema = storageLotRowSchema.extend({
+  /** The unsold remainder at the varieties' lot cost, for the closing's Ziyan row (P:12274); 0 = nothing valued. */
+  remainderValue: z.number().int(),
   note: z.string().nullable(),
   createdByName: z.string().nullable(),
   createdAt: z.iso.datetime({ offset: true }),

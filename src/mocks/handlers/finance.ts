@@ -2395,6 +2395,15 @@ function storageLotCards(farmIds: string[], onlyId?: string) {
         fullCost,
         isComplete,
         costPerKgE4: isComplete ? perKgE4(fullCost, gram) : null,
+        // What the unsold remainder is worth at the varieties' lot cost (P:12274); a variety without one adds 0.
+        remainderValue: varieties.reduce(
+          (sum, item) =>
+            sum +
+            (item.remainingGram > 0 && item.amount !== null && item.quantityGram > 0
+              ? Math.round((item.amount * item.remainingGram) / item.quantityGram)
+              : 0),
+          0,
+        ),
         ageDays,
         warnDays: lot.warnDays,
         isOverdue: lot.status === 'OPEN' && ageDays > lot.warnDays,
@@ -3933,6 +3942,83 @@ export const financeHandlers = [
     db.storageLots = [lot, ...db.storageLots];
     db.createdByClient.set(data.clientUuid, lot.id);
     return ok({ id: lot.id, docNo: lot.docNo }, 201);
+  }),
+
+  // AN-111 (inferred path): Sahib closes a lot (R-42, P:12277-12281): no more costs or sales; the unsold remainder
+  // becomes a Ziyan row valued at the lot cost (Məhsul, outside the cost price and the kassa).
+  http.post(`${v1}/finance/storage-lots/:id/close`, ({ request, params: path }) => {
+    const denied = guard(request, ['OWNER']);
+    if (denied) return denied;
+    const scoped = farmsOf(request);
+    if (!scoped) return outOfScope();
+    const lot = db.storageLots.find(
+      (item) => item.id === path.id && scoped.some((farm) => farm.id === item.farmId),
+    );
+    if (!lot) return apiError(404, 'NOT_FOUND', 'No such lot');
+    if (lot.status === 'CLOSED') {
+      return apiError(409, 'STALE_UPDATE', 'Lot is closed', { rule: 'lot-closed' });
+    }
+    const [card] = storageLotCards([lot.farmId], lot.id);
+    if (!card) return apiError(404, 'NOT_FOUND', 'No such lot');
+    const user = userFromRequest(request);
+    const now = new Date().toISOString();
+    lot.status = 'CLOSED';
+    lot.closed = { closedAt: now, closedByName: user?.name ?? null };
+    const left = card.varietyRows.filter((item) => item.remainingGram > 0);
+    if (left.length > 0) {
+      const text = left
+        .map((item) => `${item.varietyName} ${String(Math.round(item.remainingGram / 1000))} kq`)
+        .join(' + ');
+      db.writeOffs = [
+        {
+          id: `wo-${lot.id}-${String(Date.now())}`,
+          farmId: lot.farmId,
+          businessDate: todayIso(),
+          category: 'PRODUCE',
+          parcelId: null,
+          description: `Lot qalığı — ${lot.docNo} ${lot.product} (${text})`,
+          quantityMilli: Math.round(card.remainingGram) || null,
+          unit: 'kq',
+          value: card.remainderValue > 0 ? card.remainderValue : null,
+          reason: 'Lot yekunlaşdı — satılmamış qalıq',
+          materialId: null,
+          machineId: null,
+          lotId: lot.id,
+          createdByName: user?.name ?? null,
+          createdAt: now,
+        },
+        ...db.writeOffs,
+      ];
+    }
+    return noContent();
+  }),
+
+  // AN-111 (inferred path): Sahib reopens with a reason ≥ 3 (P:12287); the closing's Ziyan row goes (R-42).
+  http.post(`${v1}/finance/storage-lots/:id/reopen`, async ({ request, params: path }) => {
+    const denied = guard(request, ['OWNER']);
+    if (denied) return denied;
+    const scoped = farmsOf(request);
+    if (!scoped) return outOfScope();
+    const lot = db.storageLots.find(
+      (item) => item.id === path.id && scoped.some((farm) => farm.id === item.farmId),
+    );
+    if (!lot) return apiError(404, 'NOT_FOUND', 'No such lot');
+    if (lot.status === 'OPEN') {
+      return apiError(409, 'STALE_UPDATE', 'Lot is open', { rule: 'lot-open' });
+    }
+    const body = shipReopenBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const reason = body.data.reason.trim();
+    if (reason.length < 3) return fieldError('reason', 'R-42');
+    lot.status = 'OPEN';
+    lot.closed = null;
+    lot.reopened = [
+      ...lot.reopened,
+      { at: new Date().toISOString(), byName: userFromRequest(request)?.name ?? null, reason },
+    ];
+    const before = db.writeOffs.length;
+    db.writeOffs = db.writeOffs.filter((item) => item.lotId !== lot.id);
+    return ok({ writeOffRemoved: db.writeOffs.length < before });
   }),
 
   // AN-111 (inferred path): a lot's card (P:4250-4323).

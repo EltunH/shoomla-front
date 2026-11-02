@@ -282,6 +282,17 @@ export const financeApi = {
       method: 'POST',
       body,
     }),
+  /** AN-111 (inferred path): Sahib only. */
+  closeStorageLot: (id: string) =>
+    apiCommand(`/finance/storage-lots/${encodeURIComponent(id)}/close`, { method: 'POST' }),
+  /** AN-111 (inferred path): Sahib only, with a reason. */
+  reopenStorageLot: (id: string, reason: string) =>
+    apiRequest(
+      `/finance/storage-lots/${encodeURIComponent(id)}/reopen`,
+      // Whether the closing's Ziyan row was removed (P:12292 `zyGone`).
+      z.object({ writeOffRemoved: z.boolean() }),
+      { method: 'POST', body: { reason } },
+    ),
   /** A lot's card (AN-111, inferred path). */
   storageLot: (id: string, signal?: AbortSignal) =>
     apiRequest(`/finance/storage-lots/${encodeURIComponent(id)}`, storageLotCardSchema, {

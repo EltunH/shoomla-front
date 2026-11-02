@@ -525,3 +525,12 @@ farm 400×40 (149 / 142 on a phone), place segment 196×35, «Lotu yarat» 104×
 | Card height on a phone is the shared Modal's                       | `max-h: 100vh − 40px` (shared Modal) vs the prototype's 85vh |
 | Free remainder, total, old date, purchase sum wait for the preview | backend figures (AN-111), not frontend sums                  |
 | Seller: quick add only                                             | the full supplier form is the registry's (shown «tezliklə»)  |
+
+## Finance 17r-3a (lot close / reopen)
+
+Prototype demo has no lots: the confirms follow the markup (P:4376-4410).
+
+| Difference                                          | Why                                                                |
+| --------------------------------------------------- | ------------------------------------------------------------------ |
+| Close / reopen ask through the shared ConfirmDialog | owner rule 2026-10-29 («Ləğv et», tile icon); prototype card 440px |
+| «LT-n · məhsul» is the first body line              | ConfirmDialog has no subtitle slot                                 |
