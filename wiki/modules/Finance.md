@@ -93,6 +93,22 @@ purchases, stocktake shortages and the [[Field Work]] wages already write financ
   amber + required reason sent as `lateReason`. Header «Yeni məsrəf» live. `ComingSoon` is `relative` (its sr-only
   hint widened finance pages to 432px on phones). Parity with screenshots 1280 / 390 equal. Review high: 10 findings,
   9 fixed. Verify 179 tests, i18n 1575; e2e finance 4. Next: 17i Sərmayə.
+- **17r-1 done (repo c65cb4d)**: tab «Saxlama lotları» = `StorageLotsView` (V7, P:1887-1938, logic P:12219-12235):
+  bar with search «axtar: LT-№, məhsul, sort, yer…», chips Hamısı / Açıq / Yekun (a picked chip clicked again = all),
+  «N lot · M açıq» (server counts before the filters), the blue note; empty texts; table `min-w-900` «LT-№ (+ ALIŞ) ·
+  Tarix · Məhsul · sortlar · Yer («{bağ} — öz» / «{tərəf} — kənar») · İlkin · Qalıq · Tam maya («X + ?» while
+  incomplete) · ₼/kq · Yaş (amber past the lot's `warnDays`, «—» once closed) · Status». Row opens `StorageLotDialog`
+  (P:4250-4323): «LT-n · {məhsul}», «saxlama lotu — kart CANLIDIR», AÇIQ / YEKUN chip in the header, facts (date,
+  source own / «ALIŞ — tərəf · № · məbləğ», payment line from the purchase record's state, farm, place, age «— HƏDDİ
+  AŞIB», warn days, note, created, closed, reopened), «SORT-SORT QALIQ» table and «LOT MAYA KARTI» (İstehsal / Alış
+  per variety, linked costs via the shared `costLineRow`, per-variety «CƏM — sort» when several, CƏM MAYA, QALIQ, live
+  hint); «+ Xərc əlavə et» «tezliklə» until 17r-3. `GET /v1/finance/storage-lots?farmId&status&q` and `/{id}`
+  (AN-111, mocked; seed LT-001 Golden 300 kq at Quba Soyuducu MMC, 102 days, LT-002 Golden 500 kq own place). Mock:
+  `lotIds` on finance events (out of the cost price, R-41), one `linkedShares` helper for loads and lots (lots: the last
+  takes the rest, P:12124). No header subtitle (same code order as Göndərmələr, measured: bar at the same y). The
+  `FinanceView` tab bodies became an exhaustive switch (`tab satisfies never`); `finance.notBuilt` is gone. Tokens
+  `purchase(-soft)`, `info-strong`, `info-edge`. Review high: 9 findings, 8 fixed, kept 1 (no «köhnə qeyd» lot
+  purchase: the lot form writes cash or nisyə only, P:12213). 252 tests, 2327 i18n keys, e2e finance 10/10.
 - **17q-3 done (repo 5eaec48)**: «+ Xərc əlavə et» in an open load card's header (writers, P:3393) navigates to the
   Məsrəf tab (replace, router state `{expenseFor}` = `shipmentLinkStateSchema`) and `FinanceView` opens `ExpenseDrawer`
   with `shipment`: the sale's farm, `costCategoryId` (the farm's Logistika, from the card), note «Göndərmə xərci —
@@ -347,6 +363,8 @@ the prototype for UI, the backend for data and rules; a real conflict goes to [[
 
 ## Next
 
-17r Saxlama lotları (V7, P:1887-1938; AN-111, mocked): list, «Yeni saxlama lotu», lot card, close / reopen (Sahib,
-R-42), «Lota bağla» in the Məsrəf drawer (exclusive with shipment links, R-41a), sale `lotTake`. Check the header
-subtitle like Göndərmələr: `titleMap.lotlar` is also set after the Maliyyə line reads it (P:8556-8559).
+17r-2 «Yeni saxlama lotu» (P:4180-4248, logic P:12149-12216): source «Öz yığımı / Alış (ticarət malı)», date (future
+blocked, > 30 days amber), farm, product, variety lines with the free remainder from the backend (harvest − sold −
+other open lots; over it amber + reason ≥ 5, QS-054), place «Öz yerimizdə / Kənar tərəfdə», warn days (default 90),
+note; purchase: price per line, seller, «Nağd (kassadan) / Nisyə» with persons / due date, R-01 over the kassa. Then
+17r-3 close / reopen + «Lota bağla», 17r-4 «Lotdan götür» on sales.

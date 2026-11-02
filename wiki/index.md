@@ -11,7 +11,7 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 
 ## Resume here
 Next session: read [[Start Here]] first (reading order, rules), then continue from this section. Phase 17 Finance (owner 2026-10-30: Finance before Materials 16h / 16i; continuous mode until «dayan»): 17a-17h done
-(on `main`), 17i-17q (kassa count, inter-farm, Ziyan journal, Göndərmələr) done on branch `feat/finance-17i` (pushed, not merged). Next step: **17r** Saxlama lotları, mocked (see [[Finance]] «Next»). Materials 16a-16i
+(on `main`), 17i-17q and 17r-1 (kassa count, inter-farm, Ziyan journal, Göndərmələr, Saxlama lotları list + card) done on branch `feat/finance-17i` (pushed, not merged). Next step: **17r-2** «Yeni saxlama lotu», mocked (see [[Finance]] «Next»). Materials 16a-16i
 done (iteration 2 complete). Owner rule 2026-10-29: prototype pickers are [[SearchSelect]], never native selects. Details: [[Finance]] «Next»; latest entry in [[log]];
 repo `progress.md` «RESUME HERE» holds the same pointer plus working rules. Open: Q20, Q21, Q23, Q25-Q38, Q50-Q53, Q55 (defaults applied); AN-49..AN-126. Left behind in Finance, not phases yet: Ziyan from a kvartal's field material (ours always from stock), the kvartal link does not preselect the row (land takes no row in the URL), the Ziyan header label «Yeni qeyd» is not verified in the prototype, machinery hint without purchase price (AN-62); salary start-month confirm (settings, P:9859), «Bu gün» salary rows (AN-109), «İşçi əlavə et» (employee registry), Maya archive-season view, mock maya counts typed expenses only. Filled Maya rows and F10 follow the prototype markup, not a measurement: its demo has no such data. No PR yet: `gh` is not installed. `.claude/` stays untracked on purpose (local settings).
 
@@ -42,7 +42,7 @@ repo `progress.md` «RESUME HERE» holds the same pointer plus working rules. Op
 - [[Orchards and Land]] - kvartal list, detail, row groups, wizard, tenure, archive.
 - [[Plantings and Seasons]] - plantings, losses, replant / fill, seasons close / reopen with maya.
 - [[Field Work]] - journal, plan, complete (materials, dose, piece pay, full size, machinery, water, gates), cancel, detail, attendance; done.
-- [[Finance]] - kassa, cashbook, payments, Məsrəf, Sərmayə, Gəlir, Maya, salary, period lock; Ziyan, Göndərmələr, Saxlama lotları (mocked); 17a-17q done, 17r next.
+- [[Finance]] - kassa, cashbook, payments, Məsrəf, Sərmayə, Gəlir, Maya, salary, period lock; Ziyan, Göndərmələr, Saxlama lotları (mocked); 17a-17q, 17r-1 done, 17r-2 next.
 - [[Materials and Stock]] - stock states, batches, purchase, stocktake, price, transfer, tara; stock views, purchase drawer, roles, bulk price, stocktake, transfer, beh done; 16h next.
 
 ## Components

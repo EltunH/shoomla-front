@@ -437,3 +437,8 @@ Back to [[index]].
 - «+ Xərc əlavə et» on a load card opens the Məsrəf drawer with the load linked (Logistika, note); more loads, weight split from the preview, closed loads block; farm-level, no machine, no late gate. Mocked AN-112. Göndərmələr (17q) done.
 - Review high: 10 findings, 10 fixed (the worst: Back / Forward reopened the prefilled drawer). 250 tests, 2259 i18n keys, e2e finance 10/10.
 - Repo 5eaec48 on `feat/finance-17i`. Next: 17r. Pages: [[Finance]], [[Module Status]], [[API Needs]], [[index]].
+
+## [2026-11-02] build | Finance 17r-1 - Saxlama lotları list and lot card
+- Tab «Saxlama lotları»: search, status chips, counts, note, lot rows (remainder, full cost, ₼/kq, age amber); lot card with facts, variety remainder and the live cost card. Mocked AN-111 with two seed lots; tab bodies now an exhaustive switch.
+- Review high: 9 findings, 8 fixed, kept 1 (no «köhnə qeyd» lot purchase, P:12213). 252 tests, 2327 i18n keys, e2e finance 10/10; 1280 / 390 equal to the prototype chrome.
+- Repo c65cb4d on `feat/finance-17i`. Next: 17r-2. Pages: [[Finance]], [[Module Status]], [[API Needs]], [[index]].
