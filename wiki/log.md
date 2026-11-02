@@ -442,3 +442,8 @@ Back to [[index]].
 - Tab «Saxlama lotları»: search, status chips, counts, note, lot rows (remainder, full cost, ₼/kq, age amber); lot card with facts, variety remainder and the live cost card. Mocked AN-111 with two seed lots; tab bodies now an exhaustive switch.
 - Review high: 9 findings, 8 fixed, kept 1 (no «köhnə qeyd» lot purchase, P:12213). 252 tests, 2327 i18n keys, e2e finance 10/10; 1280 / 390 equal to the prototype chrome.
 - Repo c65cb4d on `feat/finance-17i`. Next: 17r-2. Pages: [[Finance]], [[Module Status]], [[API Needs]], [[index]].
+
+## [2026-11-03] build | Finance 17r-2 - new storage lot form
+- «Yeni saxlama lotu»: own harvest or purchase, variety lines with the backend's free remainder and an over-remainder reason, place, warn days, purchase seller / cash or nisyə / persons with the kassa check; the new lot's card opens. Mocked AN-111 (options, preview, create; purchase record out of the cost price).
+- Review high: 10 findings, 10 fixed (the worst: another farm's purchase sum stayed on screen after a farm change). 255 tests, 2387 i18n keys, e2e finance 10/10; form equal to the prototype within 1px at 1280 / 390.
+- Repo 5c040da on `feat/finance-17i`. Next: 17r-3. Pages: [[Finance]], [[Module Status]], [[API Needs]], [[index]].

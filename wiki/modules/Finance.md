@@ -93,6 +93,20 @@ purchases, stocktake shortages and the [[Field Work]] wages already write financ
   amber + required reason sent as `lateReason`. Header «Yeni məsrəf» live. `ComingSoon` is `relative` (its sr-only
   hint widened finance pages to 432px on phones). Parity with screenshots 1280 / 390 equal. Review high: 10 findings,
   9 fixed. Verify 179 tests, i18n 1575; e2e finance 4. Next: 17i Sərmayə.
+- **17r-2 done (repo 5c040da)**: `StorageLotForm` «Yeni saxlama lotu» from the header «Yeni lot» (writers; P:4180-4248,
+  logic P:12149-12216), Modal `lot` (560px, grows to 880 from 960px): source «Öz yığımı / Alış (ticarət malı)»
+  (switching resets product, lines and purchase), date (future = red, R-17; > 30 days = amber from the preview), farm,
+  product (`GET /finance/storage-lots/options`: own = what the farm plants, purchase = the registry), variety lines
+  (SearchSelect, kq, ₼/kq for a purchase, ×, «Sort sətri», «Cəmi» from the preview), per line «sərbəst: X» / over in amber
+  / «YIĞIM FAKTI YOXDUR», duplicate variety red (R-40), over the free remainder = amber box with a reason ≥ 5 (QS-054);
+  purchase block: seller (quick add), «Nağd (kassadan) / Nisyə», due date or «Ödəyən», «Tapşıran», «Alış cəmi … — kassadan
+  çıxır · qalıq X» / «— nisyə», R-01 red; place «Öz yerimizdə / Kənar tərəfdə» (+ party ≥ 2), warn days (default from
+  the backend options, R-45), note, the long info text; «İmtina / Lotu yarat». The new lot's card opens after the save
+  (P:12216). `POST /finance/storage-lots/preview` and `POST /finance/storage-lots` (AN-111, mocked): a purchase writes an
+  `MS-` record of the system category «Alınmış məhsul (ticarət malı)» (`purchaseLotId`, out of the cost price; system
+  categories are never offered in a picker); the reason is kept on the lot. Measured with the prototype modal open: same
+  boxes within 1px at 1280 and 390. Review high: 10 findings, 10 fixed (the worst: the form kept showing another farm's
+  purchase sum after a farm change). 255 tests, 2387 i18n keys, e2e finance 10/10.
 - **17r-1 done (repo c65cb4d)**: tab «Saxlama lotları» = `StorageLotsView` (V7, P:1887-1938, logic P:12219-12235):
   bar with search «axtar: LT-№, məhsul, sort, yer…», chips Hamısı / Açıq / Yekun (a picked chip clicked again = all),
   «N lot · M açıq» (server counts before the filters), the blue note; empty texts; table `min-w-900` «LT-№ (+ ALIŞ) ·
@@ -363,8 +377,7 @@ the prototype for UI, the backend for data and rules; a real conflict goes to [[
 
 ## Next
 
-17r-2 «Yeni saxlama lotu» (P:4180-4248, logic P:12149-12216): source «Öz yığımı / Alış (ticarət malı)», date (future
-blocked, > 30 days amber), farm, product, variety lines with the free remainder from the backend (harvest − sold −
-other open lots; over it amber + reason ≥ 5, QS-054), place «Öz yerimizdə / Kənar tərəfdə», warn days (default 90),
-note; purchase: price per line, seller, «Nağd (kassadan) / Nisyə» with persons / due date, R-01 over the kassa. Then
-17r-3 close / reopen + «Lota bağla», 17r-4 «Lotdan götür» on sales.
+17r-3: «Yekunlaşdır» / «Yenidən aç (səbəblə)» on the lot card (Sahib, P:4317-4318, logic P:12268-12295, modals
+P:4376-4410): closing writes the unsold remainder as an auto Ziyan row (Məhsul, valued at the lot cost), reopening
+deletes it (R-42); «Lota bağla» in the Məsrəf drawer (P:5905-5923, P:15641-15657: exclusive with shipment links, R-41a;
+no closed or other-farm lot) and «+ Xərc əlavə et» from the lot card (P:12266). Then 17r-4 «Lotdan götür» on sales.
