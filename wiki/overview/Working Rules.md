@@ -54,6 +54,8 @@ Sources: `C:\Users\user\.claude\CLAUDE.md` «No symbols», «Language», «Criti
   question. Verify a subagent's draft questions against their own cited sources before relaying. Ask the rest as
   plain-language choices, recommended option first.
 - A harness permission dialog is the CLI's own gate, not a reason to ask again in text.
+- **No approval between phases** (owner 2026-11-02: «bundan sonraki addıma məndən təsdiq istəmədən davam et»): finish a
+  phase (verify, review, commit, ingest, push) and start the next one; report at a natural stop, never ask to go on.
 - **Continuous mode until «dayan»** (owner 2026-10-30: «mən sənə dayan yazana qədər təsdiq gözləmədən növbəti işlərə
   keç»): after a phase is done (commit, wiki ingest, push, PR), start the next one from [[index]] «Resume here»
   without asking. Owner questions that come up go to `MORNING_QUESTIONS.md` with the recommended default applied, as
