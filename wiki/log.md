@@ -447,3 +447,8 @@ Back to [[index]].
 - «Yeni saxlama lotu»: own harvest or purchase, variety lines with the backend's free remainder and an over-remainder reason, place, warn days, purchase seller / cash or nisyə / persons with the kassa check; the new lot's card opens. Mocked AN-111 (options, preview, create; purchase record out of the cost price).
 - Review high: 10 findings, 10 fixed (the worst: another farm's purchase sum stayed on screen after a farm change). 255 tests, 2387 i18n keys, e2e finance 10/10; form equal to the prototype within 1px at 1280 / 390.
 - Repo 5c040da on `feat/finance-17i`. Next: 17r-3. Pages: [[Finance]], [[Module Status]], [[API Needs]], [[index]].
+
+## [2026-11-03] build | Finance 17r-3a - lot close / reopen
+- Sahib finalises or reopens a lot from its card through ConfirmDialog; closing writes the unsold remainder as a valued Ziyan row (Məhsul, `lotId`), reopening removes it. Mocked AN-111.
+- Review high: 10 findings, 6 fixed, kept 4 with prototype reasons (P:12147, P:12274, P:12273, watch item). 257 tests, 2405 i18n keys, e2e finance 10/10.
+- Repo 232ef5b on `feat/finance-17i`. Next: 17r-3b. Pages: [[Finance]], [[Module Status]], [[API Needs]], [[index]].

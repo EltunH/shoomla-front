@@ -93,6 +93,17 @@ purchases, stocktake shortages and the [[Field Work]] wages already write financ
   amber + required reason sent as `lateReason`. Header «Yeni məsrəf» live. `ComingSoon` is `relative` (its sr-only
   hint widened finance pages to 432px on phones). Parity with screenshots 1280 / 390 equal. Review high: 10 findings,
   9 fixed. Verify 179 tests, i18n 1575; e2e finance 4. Next: 17i Sərmayə.
+- **17r-3a done (repo 232ef5b)**: on the lot card the Sahib (`canCloseLot`) has «Yekunlaşdır» (dark) or «Yenidən aç
+  (səbəblə)» (amber), P:4317-4318; both through [[ConfirmDialog]] `tone="primary"` (Lock / LockOpen tile, «LT-n ·
+  məhsul» as the first line). Close text (P:12275): no costs or sales after it, the remainder «Golden 300 kq» goes to
+  Ziyan valued at the lot cost «~X» or «natamamdır — dəyərsiz», or «Qalıq yoxdur — təmiz yekun». Reopen: the reason ≥ 3
+  and the R-42 note. `POST /finance/storage-lots/{id}/close` writes a Ziyan record (Məhsul, «Lot qalığı — LT-n …»,
+  reason «Lot yekunlaşdı — satılmamış qalıq», `lotId`; shown like a manual row and deletable, as the prototype does,
+  P:13590 / P:13627); `…/reopen` removes it and answers `{writeOffRemoved}` for the toast; 409 `lot-closed` / `lot-open`
+  close the ask with «Lotun vəziyyəti dəyişib». Card `remainderValue` = Σ remainder × variety amount / quantity. Review
+  high: 10 findings, 6 fixed, kept 4 with prototype reasons (a closed lot frees its kg in the remainder, P:12147; a
+  partly valued remainder, P:12274; kg rounding of the remainder text, P:12273; the second copy of the close flow is a
+  watch item before a third). 257 tests, 2405 i18n keys, e2e finance 10/10.
 - **17r-2 done (repo 5c040da)**: `StorageLotForm` «Yeni saxlama lotu» from the header «Yeni lot» (writers; P:4180-4248,
   logic P:12149-12216), Modal `lot` (560px, grows to 880 from 960px): source «Öz yığımı / Alış (ticarət malı)»
   (switching resets product, lines and purchase), date (future = red, R-17; > 30 days = amber from the preview), farm,
@@ -377,7 +388,8 @@ the prototype for UI, the backend for data and rules; a real conflict goes to [[
 
 ## Next
 
-17r-3: «Yekunlaşdır» / «Yenidən aç (səbəblə)» on the lot card (Sahib, P:4317-4318, logic P:12268-12295, modals
-P:4376-4410): closing writes the unsold remainder as an auto Ziyan row (Məhsul, valued at the lot cost), reopening
-deletes it (R-42); «Lota bağla» in the Məsrəf drawer (P:5905-5923, P:15641-15657: exclusive with shipment links, R-41a;
-no closed or other-farm lot) and «+ Xərc əlavə et» from the lot card (P:12266). Then 17r-4 «Lotdan götür» on sales.
+17r-3b: «Lota bağla» in the Məsrəf drawer (P:5905-5923, logic P:15641-15657): a «Lota bağla» select when the farm has
+open lots and no shipment link, then a blue block of lot chips with × and «+ lota bağla…», exclusive with shipment links
+(R-41a: adding one clears the other), no closed or other-farm lot, the weight split from the preview; the lot card's
+«+ Xərc əlavə et» opens the drawer with the lot linked (P:12266, note «Lot xərci — LT-n», Logistika). Then 17r-4
+«Lotdan götür» on sales.
