@@ -93,6 +93,18 @@ purchases, stocktake shortages and the [[Field Work]] wages already write financ
   amber + required reason sent as `lateReason`. Header «Yeni məsrəf» live. `ComingSoon` is `relative` (its sr-only
   hint widened finance pages to 432px on phones). Parity with screenshots 1280 / 390 equal. Review high: 10 findings,
   9 fixed. Verify 179 tests, i18n 1575; e2e finance 4. Next: 17i Sərmayə.
+- **17o-1 done (repo 014a088)**: F8 `CashCountDialog` (P:6586-6608, logic P:12540-12563) from «Kassanı say» on a kassa
+  card (Sahib, Mühasib). System balance from the card, counted sum (spaces allowed), difference line from the preview
+  `POST /v1/cash-counts/preview` (AN-101, mocked): «Sayılan məbləği yazın / Fərq yoxdur / Artıq: +X» green, «Əskik: −X»
+  amber, `role=status`; a difference needs a reason ≥ 5 (prototype P:12554; backend ≥ 3, kept with that source); the
+  reason field stays while a corrected sum reloads; a new body gets a new `clientUuid`. `POST /v1/cash-counts` answers
+  `{id, docNo, difference, balance}`; the toast «qalıq X-a düzəldi» uses the server balance. Mock: `COUNT` kassa
+  record of today with the signed difference (moves the kassa, out of maya), `lastCount` on `/accounts/cash`, cashbook
+  row «Kassa sayımı — uyğun / artıq çıxdı / əskik çıxdı · sayılan X — səbəb · KS-n» (P:9196), voidable from the
+  cashbook (`cashOperationSchema.op` accepts `COUNT`). 1280: card 880px (seven children, P:59), fields 400×44, buttons
+  44, equal to the prototype; card +8px from the shared Modal lines. Review high: 9 findings, 8 fixed (the worst: a
+  voided count failed to parse and the book kept showing it), kept 1 (reason 5, P:12554). 232 tests, 2032 i18n keys,
+  e2e finance 10/10.
 - **17n done (repo 5f84e1a)**: F9 `PeriodLockDialog` (P:3329-3352, logic P:15897-15940) from the lock chip, open for
   every finance reader. Info line per farm, «Yalnız {bağ} / Bütün bağlara eyni (N)» (one farm selected) or every farm
   («Bütün bağlar»), date + «Keçən ayın sonu» + «Kilidi götür» (Sahib, when the shown farm is locked, like P:16683),
@@ -248,4 +260,4 @@ the prototype for UI, the backend for data and rules; a real conflict goes to [[
 
 ## Next
 
-Iteration 2 (mocked): 17o kassa count + inter-farm debts.
+17o-2 bağlararası (inter-farm) sections, transfer `debt` (Q51), «Qaytar» prefill (AN-102).

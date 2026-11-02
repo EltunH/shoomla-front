@@ -219,7 +219,7 @@ Source: repo `docs/API_NEEDS.md` rows AN-71..AN-77.
 | AN-98 | Sale extras: `isExport` + `dest{country, market?}` (R-44) instead of / beside `channelId`; past-but-≥-sale due date with `dueLateReason` ≥ 5 (QS-057); PHI-violating harvest reason on sale | D-8, D-9, 3.1 |
 | AN-99 | Beh on a nisyə sale (R-37): `advance{amount, receivedById}` → auto targeted ÖD in; 422 when ≥ amount | D-12 |
 | AN-100 | Gəlir reads: `income-summary` field names and farm totals (sales, qty, avg price, maya of sold, margin per Q50), Yerli / İxrac cards, «Ziyan — bu il» line; `product-balance` field names incl. lot share | C10, C11 |
-| AN-101 | Kassa count R-60: `POST /v1/cash-counts {farmId, countedAmount, reason}` (+ preview diff), `lastCount{date, diff}` on `/accounts/cash`, count rows in the cashbook, void | D-7, C17 |
+| AN-101 | Kassa count R-60: `POST /v1/cash-counts {farmId, countedAmount, reason}` -> `{id, docNo, difference, balance}` (+ preview `{systemBalance, difference}`, mocked 17o-1), `lastCount{date, diff}` on `/accounts/cash`, count rows in the cashbook, void | D-7, C17 |
 | AN-102 | Inter-farm: transfer `debt` flag (Q51), `GET /v1/inter-farm?farmId` NET pairs (kassa + TR-) with last movement and gross, «Qaytar» prefill amount | D-4, C8 |
 | AN-103 | «Bu gün» lists: payables due today / overdue incl. wage debts with due derived from the category pay schedule (R-38), nisyə due today / overdue, pending salary groups | C7 |
 | AN-104 | Balance sections: one payables list (supplier + wage + employee) with type label, type filter, sort amount / date, due range, last movement, section totals for the five cards; payable aging (№49) | C5, C6, 2.3 |

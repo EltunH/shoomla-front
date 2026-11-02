@@ -335,7 +335,8 @@ recommendationNo, missing[], extra[]}` -> `CompleteAgronomyGate` after the dose 
    - 17l-3 done (5a66efd): attention and forecast. Review high: 10 findings, 10 fixed (the worst: unsaved figures vanished on a filter or the toggle, the figure cells ate the row click). 221 tests, 1928 i18n keys, e2e 36/36. Forecast columns at 1280 match the prototype widths (170 / 115 / 90 / 110 / 165 / 250 / 130 / 150 / 110), 390 no side scroll
    - 17m done (50a9562): salary F10. Review high: 10 findings, 10 fixed (the worst: a typo in «İndi ödənilən» silently paid the full salary). 226 tests, 1989 i18n keys, e2e 36/36. The prototype has no monthly staff in this demo, so F10 was built from its markup, not measured; ours has no overflow at 390
    - 17n done (5f84e1a): period lock F9 + one R-52 mapper. Review high: 10 findings, 8 fixed, 2 kept with reasons. Date-bound attendance / F10 tests fixed (failed from 01.11). 229 tests, 2016 i18n keys, e2e 38/38; 1280 equal to the prototype.
-   - NEXT: 17o kassa count + inter-farm debts (iteration 2, mocked).
+   - 17o-1 done (014a088): kassa count F8. Review high: 9 findings, 8 fixed, kept 1 (reason 5, P:12554). 232 tests, 2032 i18n keys, e2e finance 10/10; 1280 equal to the prototype.
+   - NEXT: 17o-2 bağlararası debts, transfer `debt`, «Qaytar» (AN-102).
      - Earlier pointer: 15f PHI / harvest window / agronomy / late-season gates. The sticky actions column over the fact column at
        1280 is the prototype's own layout (table `min-width:1200px`, actions `sticky right:0`, P:1325-1385) - parity, no fix.
    - Earlier NEXT (now phase 15): field work iteration 2 (FIELD_WORK_SPEC 8.2) - attendance tab and material lines first, or the next module

@@ -397,3 +397,8 @@ Back to [[index]].
 ## [2026-11-02] decision | 17n review: kept findings re-checked
 - Owner asked why 2 of 10 findings stayed. The required `updatedAt` reason was unverified (no openapi.json): made optional, the modal saves only with every token; test added. «Kilidi götür» stays as the prototype (Q54).
 - Rule: a review finding is kept only with a verified reason (prototype line or source); a cheap fix of a real risk is made. Pages: [[Finance]], [[Working Rules]].
+
+## [2026-11-02] build | Finance 17o-1 - kassa count F8
+- «Kassanı say»: system balance, counted sum, difference from the mocked preview (AN-101), reason 5 on a difference; a COUNT kassa record moves the kassa, shows in the cashbook and as «son sayım», voidable.
+- Review high: 9 findings, 8 fixed (the worst: a voided count failed to parse), kept 1 with source (P:12554). 232 tests, 2032 i18n keys, e2e finance 10/10; 1280 equal.
+- Repo 014a088 on `feat/finance-17i`. Next: 17o-2. Pages: [[Finance]], [[Module Status]], [[API Needs]], [[index]].
