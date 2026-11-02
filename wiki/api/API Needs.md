@@ -225,7 +225,7 @@ Source: repo `docs/API_NEEDS.md` rows AN-71..AN-77.
 | AN-104 | Balance sections: one payables list (supplier + wage + employee) with type label, type filter, sort amount / date, due range, last movement, section totals for the five cards; payable aging (№49) | C5, C6, 2.3 |
 | AN-105 | Cashbook: `kind` filter (sale · cost · purchase · transfer · cash in / out · owner withdrawal · payment in / out), voided ÖD rows with reason and payment id, sum for payment kinds, `what` enum published | C3, D-3 |
 | AN-106 | `hasOpening` per farm on `/accounts/cash` (hide «Açılış qalığı» once used, Q52) | D-6 |
-| AN-107 | Period lock: delegates (`lock_managers`, R-54: forward only), pre-save `openItems` dry run, lock-change notice for the Sahib, reason ≥ 5 server side | D-17, D-18, C22 |
+| AN-107 | Period lock: delegates (`lock_managers`, R-54: forward only), pre-save `openItems` dry run (mocked 17n: `POST /v1/farm-settings/lock-date/preview` `{farmIds, lockDate}` -> `{openItems}` totals), lock-change notice for the Sahib, reason ≥ 5 server side | D-17, D-18, C22 |
 | AN-108 | Money record date edit (`PATCH …/business-date`): old and new date under R-52, not after the earliest targeted payment, audit | D-19 |
 | AN-109 | Salary extras: salary start month per farm, early-month reason, pending groups for «Bu gün» | 3.9, C7 |
 | AN-110 | Ziyan journal: rows (manual + auto: tree loss, stocktake shortage, disposal, lot remainder), categories, value set later, delete with audit copy, stat cards | D-23, C21 |

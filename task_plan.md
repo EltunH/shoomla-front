@@ -285,7 +285,8 @@ Why: purchases, stocktake shortages and wages already write finance events; 16h 
 - 17l-2 (done 2026-10-30, e9e427e): Xərc-izahat (AN-124). Left: 17l-3 attention list and forecast.
 - 17l-3 (done 2026-10-30, 5a66efd): Maya attention and forecast (AN-125). Maya tab done.
 - 17m (done 2026-10-30, 50a9562): salary F10 (AN-126). Left for later: start-month confirm, «Bu gün» pending rows (AN-109).
-- Next: 17n period lock; iteration 2 (mocked) 17o kassa
+- 17n (done 2026-11-02, 5f84e1a): period lock F9 + one 423 R-52 mapper (`useWriteErrorText`); open items mocked (AN-107).
+- Next: iteration 2 (mocked) 17o kassa
   count + inter-farm, 17p Ziyan, 17q Göndərmələr, 17r Saxlama lotları, 17s export / date edit / forecast (spec 8).
 
 ## Phase W - Frontend wiki as the single entry point (owner 2026-10-28)

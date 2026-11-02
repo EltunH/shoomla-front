@@ -198,6 +198,9 @@ CONVENTIONS K-10). A response that fails the Zod schema throws `ApiError` code `
 and getter `field` (= `details.field` when it is a string). Unknown backend codes become `UNKNOWN`.
 `isApiError(error)` narrows. `errorMessageKey(error)` gives the i18n key of a generic message
 (`common.errors.network`, `.forbidden`, `.notFound`, `.stale`, `.sessionExpired`, ... else `common.errors.generic`).
+A write that carries a day (money, stock, field work, attendance) ends its toast with `useWriteErrorText()` from
+farm-scope (17n): a 423 R-52 with `details{farmId, lockDate}` (`periodLockOf`) becomes the prototype lock toast
+`common.errors.periodLocked` «Dövr bağlıdır ({bağ}): {tarix} …» (P:7649); anything else falls back to `errorMessageKey`.
 
 Mapping a backend 422 onto form fields - two patterns in use:
 

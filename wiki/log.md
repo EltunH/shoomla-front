@@ -1,6 +1,6 @@
 ---
 type: log
-updated: 2026-10-30
+updated: 2026-11-02
 tags: [log]
 ---
 # Log
@@ -387,3 +387,9 @@ Back to [[index]].
 - «Maaş hesabla» modal: amounts, paid or owed, part payment, advance, previous debt, persons, kassa check; one `MW-` per employee.
 - Review high: 10 findings, 10 fixed (the worst: a typo in «İndi ödənilən» silently paid the full salary). 226 tests, 1989 i18n keys, e2e 36/36. The prototype has no monthly staff in this demo, so F10 was built from its markup, not measured; ours has no overflow at 390
 - Repo 50a9562 on `feat/finance-17i`. Next: 17n. Pages: [[Finance]], [[Module Status]], [[API Needs]], [[index]].
+
+## [2026-11-02] build | Finance 17n - period lock F9
+- Lock chip opens «Dövr kilidi»: one farm or all, last month end, clear, pull back with a reason of 5, open items from a mocked dry run (AN-107); only the Sahib saves.
+- One 423 R-52 mapper (`useWriteErrorText`) for finance, materials purchase / transfer, field-work plan and attendance; mocks enforce R-52 there too.
+- Review high: 10 findings, 8 fixed (the worst: a stale lock answered 422 instead of 409, so the dialog never re-read). Date-bound attendance / F10 tests fixed. 229 tests, 2016 i18n keys, e2e 38/38; 1280 measured equal to the prototype.
+- Repo 5f84e1a on `feat/finance-17i`. Next: 17o. Pages: [[Finance]], [[Module Status]], [[API Needs]], [[index]].

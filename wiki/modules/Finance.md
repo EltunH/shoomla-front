@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-10-30
+updated: 2026-11-02
 tags: [module, finance, kassa]
 ---
 # Finance
@@ -25,7 +25,7 @@ purchases, stocktake shortages and the [[Field Work]] wages already write financ
   prototype maps (P:8536-8562: no primary on Maya / Ziyan, no subtitle on Ziyan); primary only for writers (Sahib,
   Mühasib), shown «tezliklə» until its form exists; «İxrac» «tezliklə» (AN-115). Lock chip from `GET
   /v1/farm-settings` `lockDate` (`farmSettingsSchema` + `useFarmLockDates` in farm-scope): «Dövr kilidi» / «Kilid:
-  {tarix}» / «Kilid: bağ-bağ» in «Bütün bağlar» when farms differ; hidden on a failed read; disabled until 17n.
+  {tarix}» / «Kilid: bağ-bağ» in «Bütün bağlar» when farms differ; hidden on a failed read; opens F9 since 17n.
   Permissions: `canWrite` Sahib + Mühasib, `canPayWages` + Menecer, `canLock` Sahib. Mock kassa is now derived
   (`src/mocks/finance.ts`: categories `fc-{farm}-{key}`, `KS-` operations, `MS-` / `SR-` events, `cashBalance` =
   openings + operations ± paid events − «Nağd» / «Köçürmə» purchases, void / retro / owed move nothing; openings sized
@@ -93,6 +93,23 @@ purchases, stocktake shortages and the [[Field Work]] wages already write financ
   amber + required reason sent as `lateReason`. Header «Yeni məsrəf» live. `ComingSoon` is `relative` (its sr-only
   hint widened finance pages to 432px on phones). Parity with screenshots 1280 / 390 equal. Review high: 10 findings,
   9 fixed. Verify 179 tests, i18n 1575; e2e finance 4. Next: 17i Sərmayə.
+- **17n done (repo 5f84e1a)**: F9 `PeriodLockDialog` (P:3329-3352, logic P:15897-15940) from the lock chip, open for
+  every finance reader. Info line per farm, «Yalnız {bağ} / Bütün bağlara eyni (N)» (one farm selected) or every farm
+  («Bütün bağlar»), date + «Keçən ayın sonu» + «Kilidi götür» (Sahib, when the shown farm is locked, like P:16683),
+  pull back = reason ≥ 5 (prototype; backend ≥ 3), red block for a non-Sahib pull back, non-Sahib notice, Save only for
+  the Sahib. `PUT /v1/farm-settings/lock-date` with `alsoFarms[{farmId, updatedAt}]` (each farm its own token, S16:166);
+  409 re-reads the dates and keeps the pick; 422 `R-52-date` has its own toast. Open items before the save from a
+  mocked dry run `POST /v1/farm-settings/lock-date/preview` (AN-107, server totals; plans and batches shown, attendance
+  days have no prototype text). Not shown: delegation and the Sahib's change notice (AN-107). `farmSettingsSchema` now
+  needs `updatedAt` (3.0.4). One mapper: `useWriteErrorText` (farm-scope) + `periodLockOf` (shared/api) turn a 423 R-52
+  `details{farmId, lockDate}` into the prototype toast «Dövr bağlıdır ({bağ}): {tarix} …» (P:7649) in every finance
+  form, the materials purchase / transfer, the field-work plan and attendance; key `common.errors.periodLocked`. Mocks:
+  423 details on every write, R-52 on salaries, work entries (create, complete) and attendance (save, approve); no farm
+  starts locked (spec 7 seeded f1 30.09, dropped: the seed's September records must stay voidable). Card 880px from
+  960px like the prototype's `.agri-modal-card` rule; 1280 measured equal within 1px (card +19px from the shared Modal
+  rules); 390 no side scroll (prototype nav did not open in the script). Review high: 10 findings, 8 fixed, kept 2
+  (required `updatedAt` is the 3.0.4 token; «Kilidi götür» follows the prototype). Also fixed: the attendance and F10
+  tests read the real month (failed from 01.11). Verify 229 tests, 2016 i18n keys, build; e2e 38/38.
 - **17m done (repo 50a9562)**: F10 `SalaryDialog` (P:3962-4018) from «Maaş hesabla»: month in the header
   (`Modal.headerAction`), early-month reason, per employee checkbox, amount with a reason when it differs from the card,
   «Ödənildi / Veriləcək», part payment, advance note, previous months' debt and «Ödə — qalıq» through F5, persons,
@@ -214,7 +231,7 @@ write except the lock; Baxış view; Aqronom and Operator do not see the module.
 | 17k | Gəlir drawer: sale, İxrac, past due with reason, beh, other income (done) |
 | 17l | Maya tab (plantings maya reads and season modals) |
 | 17m | Monthly salary modal |
-| 17n | Period lock modal + one shared 423 R-52 mapper |
+| 17n | Period lock modal + one shared 423 R-52 mapper (done) |
 | 17o-17s | Iteration 2 (mocked): kassa count + inter-farm debts, Ziyan, Göndərmələr, Saxlama lotları, export / date edit / forecast |
 
 ## Source contradictions found by the spec
@@ -231,4 +248,4 @@ the prototype for UI, the backend for data and rules; a real conflict goes to [[
 
 ## Next
 
-17n period lock.
+Iteration 2 (mocked): 17o kassa count + inter-farm debts.
