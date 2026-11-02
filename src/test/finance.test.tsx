@@ -343,6 +343,12 @@ test('the mock kassa is derived from records and starts at the seeded balances',
 
 // Kassa read (FINANCE_SPEC 2.3, 17c).
 const money = (qepik: number) => formatMoney(qepik).replace(/\u00a0/g, ' ');
+async function openCashOf(farm: string) {
+  signInAs('sahib@shoomla.az');
+  const view = renderApp(`${MODULE_PATHS.finance}?tab=cash`);
+  await screen.findByText(t('finance.cash.balanceOf', { farm }));
+  return view;
+}
 async function openCash(email = 'sahib@shoomla.az') {
   signInAs(email);
   const view = renderApp(`${MODULE_PATHS.finance}?tab=cash`);
@@ -562,6 +568,95 @@ test('cashbook read is refused to roles without finance read', async () => {
 const sectionCard = (label: string) =>
   screen.getByRole('button', { name: new RegExp(`^${label}`) });
 
+// Inter-farm debts (FINANCE_SPEC 2.3 item 5, 17o-2, AN-102 mocked).
+test('bağlararası: NET per pair with the gross once money came back; «Qaytar» opens the reverse transfer', async () => {
+  signInAs('sahib@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  // Şamaxı returns 400 ₼ of the seed's 1 000 ₼: 600 ₼ NET left.
+  await financeApi.createCashOperation({
+    op: 'TRANSFER',
+    farmId: 'f2',
+    counterFarmId: 'f1',
+    debt: true,
+    amount: 40_000,
+    businessDate: '2026-10-20',
+    assignedById: 'emp-f2-1',
+    executedById: 'emp-f2-2',
+    clientUuid: crypto.randomUUID(),
+  });
+  cleanup();
+  const { user } = await openCash();
+  await user.click(sectionCard(t('finance.balances.receivableInterFarm')));
+  const section = within(
+    (await screen.findByRole('heading', { name: /Alacaq — bağlararası/ })).closest('section')!,
+  );
+  expect(
+    await section.findByText(
+      t('finance.interFarm.owes', { debtor: 'Şamaxı Bağı', creditor: 'Quba Bağı' }),
+    ),
+  ).toBeVisible();
+  expect(section.getAllByText(money(60_000)).length).toBeGreaterThan(0);
+  expect(
+    section.getByText(
+      `${t('finance.interFarm.last', { date: '20.10.2026' })} · ${t('finance.interFarm.gross', {
+        sent: money(100_000),
+        returned: money(40_000),
+      })}`,
+    ),
+  ).toBeVisible();
+  // Quba owes nobody: the payable card is the muted zero one and its list is empty.
+  await user.click(sectionCard(t('finance.balances.payableInterFarm')));
+  expect(await screen.findByText(t('finance.interFarm.payable.empty'))).toBeVisible();
+
+  await user.click(sectionCard(t('finance.balances.receivableInterFarm')));
+  await user.click(await screen.findByRole('button', { name: t('finance.interFarm.return') }));
+  const drawer = within(await screen.findByRole('dialog'));
+  expect(drawer.getByDisplayValue('600')).toBeVisible();
+  expect(drawer.getByDisplayValue(t('finance.interFarm.returnNote'))).toBeVisible();
+  // Quba is the creditor: the money comes in from Şamaxı, the debtor (a return, not a new debt).
+  expect(drawer.getByRole('button', { name: t('finance.cashOp.bring') })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  expect(drawer.getByRole('combobox', { name: t('finance.cashOp.otherFarm') })).toHaveValue('f2');
+  cleanup();
+
+  // From the debtor's side the same «Qaytar» sends the money out to Quba.
+  useFarmScopeStore.setState({ selection: 'f2' });
+  const debtor = await openCashOf('Şamaxı Bağı');
+  await debtor.user.click(sectionCard(t('finance.balances.payableInterFarm')));
+  await debtor.user.click(
+    await screen.findByRole('button', { name: t('finance.interFarm.return') }),
+  );
+  const out = within(await screen.findByRole('dialog'));
+  expect(out.getByRole('button', { name: t('finance.cashOp.send') })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  expect(out.getByRole('combobox', { name: t('finance.cashOp.otherFarm') })).toHaveValue('f1');
+  cleanup();
+
+  // «Bütün bağlar»: «Haradan» is the debtor, «Haraya» the creditor.
+  useFarmScopeStore.setState({ selection: ALL_FARMS });
+  const all = await openCashOf('Quba Bağı');
+  await all.user.click(sectionCard(t('finance.balances.receivableInterFarm')));
+  await all.user.click(await screen.findByRole('button', { name: t('finance.interFarm.return') }));
+  const both = within(await screen.findByRole('dialog'));
+  expect(both.getByRole('combobox', { name: t('finance.cashOp.from') })).toHaveValue('f2');
+  expect(both.getByRole('combobox', { name: t('finance.cashOp.to') })).toHaveValue('f1');
+});
+
+test('bağlararası: readers see the debts without «Qaytar»', async () => {
+  const { user } = await openCash('baxis@shoomla.az');
+  await user.click(sectionCard(t('finance.balances.receivableInterFarm')));
+  expect(
+    await screen.findByText(
+      t('finance.interFarm.owes', { debtor: 'Şamaxı Bağı', creditor: 'Quba Bağı' }),
+    ),
+  ).toBeVisible();
+  expect(screen.queryByRole('button', { name: t('finance.interFarm.return') })).toBeNull();
+});
+
 test('section cards show the backend totals; «Bu gün» is picked and lists due rows', async () => {
   await openCash();
   const today = await screen.findByRole('button', {
@@ -570,8 +665,8 @@ test('section cards show the backend totals; «Bu gün» is picked and lists due
   expect(today).toHaveAttribute('aria-pressed', 'true');
   // Receivables of Quba Bağı: the two customers' fixture balances (12 400 + 8 200 ₼).
   expect(sectionCard(t('finance.balances.receivableExternal'))).toHaveTextContent(money(2_060_000));
-  // Inter-farm debts are not built (AN-102): «tezliklə».
-  expect(sectionCard(t('finance.balances.receivableInterFarm'))).toBeDisabled();
+  // The seed's debt transfer KS f1 -> f2 (1 000 ₼): Şamaxı owes Quba (AN-102).
+  expect(sectionCard(t('finance.balances.receivableInterFarm'))).toHaveTextContent(money(100_000));
   expect(
     await screen.findByRole('heading', { name: t('finance.balances.payToday') }),
   ).toBeVisible();

@@ -1672,6 +1672,29 @@
       "scheduleChip": "{{period}} · növbəti {{date}}",
       "lastPayment": "son ödəniş {{date}}"
     },
+    "interFarm": {
+      "receivable": {
+        "title": "Alacaq — bağlararası",
+        "sub": "— NET qalıq: digər bağlar bu bağa borcludur",
+        "empty": "Seçilmiş bağın bağlararası alacağı yoxdur.",
+        "tag": "Alacaq",
+        "returnTitle": "Əks köçürmə formasını hazır açır",
+        "footer": "Kassa köçürmələri + material transferləri (TR-№) birlikdə, cüt-cüt NET hesablanır. Qaytarma əks köçürmə ilə olur — «Qaytar» formanı hazır açır."
+      },
+      "payable": {
+        "title": "Verəcək — bağlararası",
+        "sub": "— NET qalıq: bu bağ digər bağlara borcludur",
+        "empty": "Seçilmiş bağın bağlararası verəcəyi yoxdur.",
+        "tag": "Verəcək",
+        "returnTitle": "Əks köçürmə formasını hazır açır — borc bağlanır",
+        "footer": "Kassa köçürmələri + material transferləri (TR-№) birlikdə, cüt-cüt NET hesablanır. Borcu bağlamaq üçün «Qaytar» — əks köçürmə formasını məbləğlə hazır açır."
+      },
+      "owes": "{{debtor}}, {{creditor}}-a borcludur",
+      "last": "son hərəkət {{date}}",
+      "gross": "köçürülüb {{sent}} · qaytarılıb {{returned}} — NET",
+      "return": "Qaytar",
+      "returnNote": "Bağlararası borcun qaytarılması"
+    },
     "partyBalance": {
       "loading": "Yüklənir…",
       "sub": "Alacaq — bizə borclu tərəf · açıq qalığın tərkibi",

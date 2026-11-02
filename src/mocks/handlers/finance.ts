@@ -2,7 +2,7 @@ import { http } from 'msw';
 import { z } from 'zod';
 import type { Role } from '@/features/auth';
 import type { Party } from '@/features/registry';
-import { cashbookKindSchema, type CashbookRow } from '@/features/finance';
+import { cashbookKindSchema, type CashbookRow, type InterFarmPair } from '@/features/finance';
 import { env } from '@/shared/config/env';
 import { formatMoney } from '@/shared/lib/format';
 import { db } from '../db';
@@ -637,6 +637,60 @@ const cashOpPreviewBody = z.object({
 
 /** Money leaves the source kassa: everything but an opening and a cash in (R-01 applies). */
 const isCashOut = (op: (typeof CASH_OPS)[number]) => op !== 'OPENING' && op !== 'CASH_IN';
+/**
+ * AN-102 (prototype `interNet`, P:8142-8150): what one farm owes another, NET per pair, from the debt transfers - kassa
+ * `TRANSFER` with `debt` and material `TR-` with a value. The sender is the creditor; a return is a transfer back.
+ */
+function interFarmPairs() {
+  const gross = new Map<string, number>();
+  const last = new Map<string, string>();
+  const pairKey = (a: string, b: string) => [a, b].sort().join('|');
+  const put = (creditor: string, debtor: string, amount: number, date: string) => {
+    if (creditor === debtor || amount <= 0) return;
+    gross.set(`${creditor}|${debtor}`, (gross.get(`${creditor}|${debtor}`) ?? 0) + amount);
+    const key = pairKey(creditor, debtor);
+    if ((last.get(key) ?? '') < date) last.set(key, date);
+  };
+  for (const op of db.cashOperations) {
+    if (op.op === 'TRANSFER' && op.debt && op.status !== 'VOID' && op.counterFarmId) {
+      put(op.farmId, op.counterFarmId, op.amount, op.businessDate);
+    }
+  }
+  for (const transfer of db.transfers) {
+    if (transfer.debt)
+      put(transfer.fromFarmId, transfer.toFarmId, transfer.debt, transfer.businessDate);
+  }
+  const seen = new Set<string>();
+  const pairs: InterFarmPair[] = [];
+  for (const key of gross.keys()) {
+    const [a = '', b = ''] = key.split('|');
+    if (seen.has(pairKey(a, b))) continue;
+    seen.add(pairKey(a, b));
+    const net = (gross.get(`${a}|${b}`) ?? 0) - (gross.get(`${b}|${a}`) ?? 0);
+    if (net === 0) continue;
+    const [creditor, debtor] = net > 0 ? [a, b] : [b, a];
+    pairs.push({
+      creditorFarmId: creditor,
+      creditorName: farmName(creditor),
+      debtorFarmId: debtor,
+      debtorName: farmName(debtor),
+      amount: Math.abs(net),
+      lastDate: last.get(pairKey(a, b)) ?? null,
+      sent: gross.get(`${creditor}|${debtor}`) ?? 0,
+      returned: gross.get(`${debtor}|${creditor}`) ?? 0,
+    });
+  }
+  return pairs.sort((x, y) => y.amount - x.amount);
+}
+/** The pairs a farm scope sees: other farms owe it (receivable), it owes them (payable). */
+const interFarmOf = (farmIds: string[]) => {
+  const pairs = interFarmPairs();
+  return {
+    receivable: pairs.filter((pair) => farmIds.includes(pair.creditorFarmId)),
+    payable: pairs.filter((pair) => farmIds.includes(pair.debtorFarmId)),
+  };
+};
+
 /** The farm's latest live count (AN-101): its day and signed difference. */
 const lastCount = (farmId: string) => {
   const count = db.cashOperations
@@ -2762,6 +2816,9 @@ export const financeHandlers = [
     const payables = rows.filter((item) => item.amount < 0);
     const duePay = dueRows(rows, -1);
     const dueCollect = dueRows(rows, 1);
+    const interFarm = interFarmOf(scoped.map((farm) => farm.id));
+    const sumOf = (pairs: { amount: number }[]) =>
+      pairs.reduce((sum, pair) => sum + pair.amount, 0);
     return ok({
       today: {
         payable: duePay.reduce((sum, row) => sum + row.amount, 0),
@@ -2771,9 +2828,8 @@ export const financeHandlers = [
       },
       receivableExternal: receivables.reduce((sum, item) => sum + item.amount, 0),
       payableExternal: -payables.reduce((sum, item) => sum + item.amount, 0),
-      // Inter-farm debts are not built (AN-102): 0 until 17o.
-      receivableInterFarm: 0,
-      payableInterFarm: 0,
+      receivableInterFarm: sumOf(interFarm.receivable),
+      payableInterFarm: sumOf(interFarm.payable),
       receivableAging: AGE_BUCKETS.map((bucket) => ({
         bucket,
         amount: receivables
@@ -2983,6 +3039,15 @@ export const financeHandlers = [
     db.payments = db.payments.map((item) => (item.id === payment.id ? voided : item));
     return ok(voided);
   }),
+  // AN-102 (inferred path): NET inter-farm debts of the scope, biggest first.
+  http.get(`${v1}/inter-farm`, ({ request }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const scoped = farmsOf(request);
+    if (!scoped) return outOfScope();
+    return ok(interFarmOf(scoped.map((farm) => farm.id)));
+  }),
+
   // AN-101 (inferred path): the system balance and the difference before the save; nothing is written.
   http.post(`${v1}/cash-counts/preview`, async ({ request }) => {
     const denied = guard(request, WRITERS);

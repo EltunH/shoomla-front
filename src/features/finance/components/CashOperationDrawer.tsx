@@ -59,7 +59,15 @@ export function CashOperationDrawer({
   /** null = «Bütün bağlar». */
   activeFarmId: string | null;
   /** A prefill, like the Məsrəf drawer's «Sahibkar qoyuluşu yaz» (P:15606): amount in manat as typed. */
-  initial?: { op: CashOperationKind; amount: string; note: string; date: string };
+  initial?: {
+    op: CashOperationKind;
+    amount: string;
+    note: string;
+    date: string;
+    /** A transfer's kassas («Qaytar», P:12574): the money leaves `from` for `to`. */
+    from?: string;
+    to?: string;
+  };
   onClose: () => void;
 }) {
   const { t } = useTranslation();
@@ -69,10 +77,13 @@ export function CashOperationDrawer({
   const accounts = useCashAccountsQuery(null);
   const [clientUuid] = useState(() => crypto.randomUUID());
   const [op, setOp] = useState<CashOperationKind>(initial?.op ?? 'TRANSFER');
-  const [isIncoming, setIsIncoming] = useState(true);
-  const [other, setOther] = useState('');
-  const [from, setFrom] = useState(user.farms[0]?.id ?? '');
-  const [to, setTo] = useState('');
+  // With one farm open the transfer runs from or to it; a prefill says which side that farm is on.
+  const [isIncoming, setIsIncoming] = useState(initial?.from !== activeFarmId);
+  const [other, setOther] = useState(
+    (initial?.from === activeFarmId ? initial.to : initial?.from) ?? '',
+  );
+  const [from, setFrom] = useState(initial?.from ?? user.farms[0]?.id ?? '');
+  const [to, setTo] = useState(initial?.to ?? '');
   const [debt, setDebt] = useState(true);
   const [amount, setAmount] = useState(initial?.amount ?? '');
   const [date, setDate] = useState(initial?.date ?? todayIso());

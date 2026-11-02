@@ -85,6 +85,26 @@ const scheduleSchema = z
   .nullable();
 
 /**
+ * `GET /v1/inter-farm?farmId` (AN-102, inferred): NET debts per farm pair from kassa transfers with `debt` and material
+ * transfers `TR-` (P:8142-8150). NOT IN BACKEND YET, mocked in MSW.
+ */
+const interFarmPairSchema = z.object({
+  creditorFarmId: z.string(),
+  creditorName: z.string(),
+  debtorFarmId: z.string(),
+  debtorName: z.string(),
+  amount: z.number().int(),
+  lastDate: z.string().nullable(),
+  /** Gross sent by the creditor and returned by the debtor; the row shows both once something came back. */
+  sent: z.number().int(),
+  returned: z.number().int(),
+});
+export const interFarmSchema = z.object({
+  receivable: z.array(interFarmPairSchema),
+  payable: z.array(interFarmPairSchema),
+});
+
+/**
  * `GET /v1/balances/summary?farmId`: section card totals and the receivable aging chips. NOT IN BACKEND YET
  * (docs/API_NEEDS.md AN-104, AN-103; inter-farm AN-102), path and names (inferred).
  */

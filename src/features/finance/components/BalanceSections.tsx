@@ -2,26 +2,43 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney } from '@/shared/lib/format';
-import { ComingSoon, ErrorState, ListSkeleton } from '@/shared/ui';
+import { ErrorState, ListSkeleton } from '@/shared/ui';
 import { useBalanceSummaryQuery } from '../api/useFinanceQueries';
+import type { InterFarmPair } from '../types';
+import { InterFarmSection } from './InterFarmSection';
 import { PayablesSection } from './PayablesSection';
 import { ReceivablesSection } from './ReceivablesSection';
 import { TodaySection } from './TodaySection';
 
-type Section = 'today' | 'receivable' | 'payable';
+type Section = 'today' | 'receivable' | 'receivableInterFarm' | 'payable' | 'payableInterFarm';
 
 /**
  * Section cards of «Kassa & Balanslar» and the picked section (FINANCE_SPEC 2.3 items 1-5, P:2017-2153; T5, Task 21:
- * «Bu gün» by default). Every figure is the backend's (AN-103, AN-104); the inter-farm sections wait for AN-102 (17o).
+ * «Bu gün» by default). Every figure is the backend's (AN-103, AN-104, inter-farm AN-102).
  */
-export function BalanceSections({ farmId }: { farmId: string | null }) {
+export function BalanceSections({
+  farmId,
+  onReturn,
+}: {
+  farmId: string | null;
+  /** Writers only: «Qaytar» of an inter-farm debt opens the reverse transfer. */
+  onReturn?: ((pair: InterFarmPair) => void) | undefined;
+}) {
   const { t } = useTranslation();
   const [section, setSection] = useState<Section>('today');
   // The cards wait for the summary; the sections load their own lists at the same time (no request waterfall).
   const summary = useBalanceSummaryQuery(farmId);
   const figures = summary.data;
 
-  const card = (id: Section, label: string, value: string, valueClass: string, sub?: string) => (
+  // A zero inter-farm card is compact and muted, still clickable (P:12688-12691, owner 07.10).
+  const card = (
+    id: Section,
+    label: string,
+    value: string,
+    valueClass: string,
+    sub?: string,
+    isMuted = false,
+  ) => (
     <button
       key={id}
       type="button"
@@ -29,31 +46,29 @@ export function BalanceSections({ farmId }: { farmId: string | null }) {
       onClick={() => setSection(id)}
       // A button centres its content when the grid row stretches it; the prototype's card starts at the top.
       className={cn(
-        'flex flex-col justify-start rounded-card px-4 py-[13px] text-left',
+        'flex flex-col justify-start rounded-card text-left',
+        isMuted ? 'px-[14px] py-[9px]' : 'px-4 py-[13px]',
         section === id
           ? 'border-[1.5px] border-brand-400 bg-brand-50'
-          : 'border border-border bg-surface',
+          : isMuted
+            ? 'border border-dashed border-border bg-canvas'
+            : 'border border-border bg-surface',
       )}
     >
       <span className="block text-label font-semibold text-muted">{label}</span>
-      <span className={cn('mt-1 block text-[19px] font-bold tnum', valueClass)}>{value}</span>
+      <span
+        className={cn(
+          'block tnum',
+          isMuted ? 'mt-0.5 text-input font-semibold text-muted' : 'mt-1 text-[19px] font-bold',
+          !isMuted && valueClass,
+        )}
+      >
+        {value}
+      </span>
       {sub && (
         <span className="mt-0.5 block text-[11px] font-semibold text-subtle tnum">{sub}</span>
       )}
     </button>
-  );
-  // Inter-farm debts (transfers + material transfers, NET per pair) are not built: muted cards «tezliklə».
-  const interFarm = (label: string) => (
-    <ComingSoon key={label} className="*:flex-1">
-      <button
-        type="button"
-        disabled
-        className="flex flex-col justify-start rounded-card border border-dashed border-border bg-canvas px-[14px] py-[9px] text-left"
-      >
-        <span className="block text-label font-semibold text-muted">{label}</span>
-        <span className="mt-0.5 block text-input font-semibold text-muted">—</span>
-      </button>
-    </ComingSoon>
   );
 
   return (
@@ -80,14 +95,28 @@ export function BalanceSections({ farmId }: { farmId: string | null }) {
             formatMoney(figures.receivableExternal),
             'text-info',
           )}
-          {interFarm(t('finance.balances.receivableInterFarm'))}
+          {card(
+            'receivableInterFarm',
+            t('finance.balances.receivableInterFarm'),
+            formatMoney(figures.receivableInterFarm),
+            'text-info',
+            undefined,
+            figures.receivableInterFarm === 0,
+          )}
           {card(
             'payable',
             t('finance.balances.payableExternal'),
             formatMoney(figures.payableExternal),
             'text-danger',
           )}
-          {interFarm(t('finance.balances.payableInterFarm'))}
+          {card(
+            'payableInterFarm',
+            t('finance.balances.payableInterFarm'),
+            formatMoney(figures.payableInterFarm),
+            'text-danger',
+            undefined,
+            figures.payableInterFarm === 0,
+          )}
         </div>
       )}
       {section === 'today' && <TodaySection farmId={farmId} totals={figures?.today ?? null} />}
@@ -95,6 +124,20 @@ export function BalanceSections({ farmId }: { farmId: string | null }) {
         <ReceivablesSection farmId={farmId} aging={figures?.receivableAging ?? []} />
       )}
       {section === 'payable' && <PayablesSection farmId={farmId} />}
+      {(section === 'receivableInterFarm' || section === 'payableInterFarm') && (
+        <InterFarmSection
+          farmId={farmId}
+          side={section === 'receivableInterFarm' ? 'receivable' : 'payable'}
+          total={
+            figures
+              ? section === 'receivableInterFarm'
+                ? figures.receivableInterFarm
+                : figures.payableInterFarm
+              : null
+          }
+          onReturn={onReturn}
+        />
+      )}
     </>
   );
 }

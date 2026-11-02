@@ -118,6 +118,7 @@ test('completing a harvest shows the backend total and closes the line', async (
   expect(within(rowOf('Sİ-012')).getByText('1 500 kq')).toBeInTheDocument();
 });
 
+// The longest flow of the file (two pickers, batches, dose rows): ~5 s under the parallel suite, so 10 s here.
 test('a spray spends from a batch: stock sum and dose deviation come from the backend', async () => {
   const { user } = await openJournal('sahib@shoomla.az');
   await user.click(
@@ -174,7 +175,7 @@ test('a spray spends from a batch: stock sum and dose deviation come from the ba
     expect(within(rowOf('Sİ-014')).getByText(t('fieldWork.status.COMPLETED'))).toBeInTheDocument(),
   );
   expect(within(rowOf('Sİ-014')).getByText(t('fieldWork.flags.dose'))).toBeInTheDocument();
-});
+}, 10_000);
 
 test('piece pay: the plan keeps a rate per task, completion pays trees × rate from the backend', async () => {
   const { user } = await openJournal('sahib@shoomla.az');

@@ -14,6 +14,7 @@ import type {
   cashOperationSchema,
   cashCountPreviewSchema,
   cashCountSchema,
+  interFarmSchema,
   partyBalanceSchema,
   paymentDirectionSchema,
   paymentFormSchema,
@@ -110,6 +111,7 @@ export type CashOperationPreview = z.infer<typeof cashOperationPreviewSchema>;
 export type CashOperation = z.infer<typeof cashOperationSchema>;
 export type CashCountPreview = z.infer<typeof cashCountPreviewSchema>;
 export type CashCount = z.infer<typeof cashCountSchema>;
+export type InterFarmPair = z.infer<typeof interFarmSchema>['receivable'][number];
 export type CashCountRequest = {
   farmId: string;
   countedAmount: number;

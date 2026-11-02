@@ -20,6 +20,9 @@ import { IncomeDrawer } from './IncomeDrawer';
 import { IncomeView } from './IncomeView';
 import { PeriodLockDialog } from './PeriodLockDialog';
 import type { TopUp } from './MoneyFormNotes';
+import type { InterFarmPair } from '../types';
+import { fromScaled, QEPIK_PER_MANAT } from '@/features/field-work';
+import { todayIso } from '@/features/plantings';
 
 /** Header primary per sub-tab (P:8562); Maya has only «İxrac» and Ziyan has no entry in the map. */
 const PRIMARY = {
@@ -70,7 +73,7 @@ export function FinanceView() {
   const primary = PRIMARY[tab];
   // One drawer at a time: «Sahibkar qoyuluşu yaz» swaps the money drawer for a prefilled kassa one (P:15606).
   const [drawer, setDrawer] = useState<
-    | { kind: 'cash'; topUp?: TopUp }
+    | { kind: 'cash'; topUp?: TopUp; returnOf?: InterFarmPair }
     | { kind: 'expense' }
     | { kind: 'capex' }
     | { kind: 'income' }
@@ -132,7 +135,14 @@ export function FinanceView() {
       {isLockOpen && <PeriodLockDialog farmId={farmId} onClose={() => setIsLockOpen(false)} />}
       {tab === 'cash' ? (
         // key: another farm (or «Bütün bağlar») starts with a fresh search and chip.
-        <CashView key={farmId ?? 'all'} farmId={farmId} canCount={permissions.canWrite} />
+        <CashView
+          key={farmId ?? 'all'}
+          farmId={farmId}
+          canCount={permissions.canWrite}
+          onReturn={
+            permissions.canWrite ? (pair) => setDrawer({ kind: 'cash', returnOf: pair }) : undefined
+          }
+        />
       ) : tab === 'opex' ? (
         <ExpenseView key={farmId ?? 'all'} farmId={farmId} />
       ) : tab === 'income' ? (
@@ -161,7 +171,19 @@ export function FinanceView() {
                   date: drawer.topUp.date,
                 },
               }
-            : {})}
+            : drawer.returnOf
+              ? {
+                  // «Qaytar» (P:12574-12578): the debtor sends the NET back, still a debt transfer.
+                  initial: {
+                    op: 'TRANSFER' as const,
+                    amount: fromScaled(drawer.returnOf.amount, QEPIK_PER_MANAT),
+                    note: t('finance.interFarm.returnNote'),
+                    date: todayIso(),
+                    from: drawer.returnOf.debtorFarmId,
+                    to: drawer.returnOf.creditorFarmId,
+                  },
+                }
+              : {})}
           onClose={() => setDrawer(null)}
         />
       )}

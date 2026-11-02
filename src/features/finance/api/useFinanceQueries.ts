@@ -43,6 +43,14 @@ export function useBalanceSummaryQuery(farmId: string | null) {
   });
 }
 
+/** Inter-farm NET debts (AN-102). */
+export function useInterFarmQuery(farmId: string | null) {
+  return useQuery({
+    queryKey: financeKeys.interFarm(farmId),
+    queryFn: ({ signal }) => financeApi.interFarm(farmId, signal),
+  });
+}
+
 export function useBalancesTodayQuery(farmId: string | null) {
   return useQuery({
     queryKey: financeKeys.balancesToday(farmId),

@@ -4,6 +4,7 @@ import {
   balanceListSchema,
   balancesTodaySchema,
   balanceSummarySchema,
+  interFarmSchema,
   capexSummarySchema,
   incomePreviewSchema,
   mayaCategoriesSchema,
@@ -79,6 +80,7 @@ export const financeKeys = {
   cashbook: (farmId: FarmScope, filters: CashbookFilters) =>
     [...financeKeys.farm(farmId), 'cashbook', filters] as const,
   balanceSummary: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'balance-summary'] as const,
+  interFarm: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'inter-farm'] as const,
   balancesToday: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'balances-today'] as const,
   balances: (farmId: FarmScope, filters: BalanceFilters) =>
     [...financeKeys.farm(farmId), 'balances', filters] as const,
@@ -193,6 +195,12 @@ export const financeApi = {
         ...(filters.kind ? { kind: filters.kind } : {}),
         limit: String(CASHBOOK_LIMIT),
       },
+      ...signalOption(signal),
+    }),
+  /** Inter-farm NET debts (AN-102, inferred path). */
+  interFarm: (farmId: FarmScope, signal?: AbortSignal) =>
+    apiRequest('/inter-farm', interFarmSchema, {
+      query: farmQuery(farmId),
       ...signalOption(signal),
     }),
   /** Section totals and receivable aging (AN-104, inferred path). */

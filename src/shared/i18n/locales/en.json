@@ -1672,6 +1672,29 @@
       "scheduleChip": "{{period}} · next {{date}}",
       "lastPayment": "last payment {{date}}"
     },
+    "interFarm": {
+      "receivable": {
+        "title": "Receivable — inter-farm",
+        "sub": "— NET balance: other farms owe this farm",
+        "empty": "The selected farm has no inter-farm receivable.",
+        "tag": "Receivable",
+        "returnTitle": "Opens the reverse transfer, filled in",
+        "footer": "Kassa transfers and material transfers (TR-№) together, NET per pair. A return is a reverse transfer — «Return» opens the form filled in."
+      },
+      "payable": {
+        "title": "Payable — inter-farm",
+        "sub": "— NET balance: this farm owes other farms",
+        "empty": "The selected farm has no inter-farm payable.",
+        "tag": "Payable",
+        "returnTitle": "Opens the reverse transfer, filled in — the debt closes",
+        "footer": "Kassa transfers and material transfers (TR-№) together, NET per pair. To close the debt use «Return» — it opens the reverse transfer with the amount."
+      },
+      "owes": "{{debtor}} owes {{creditor}}",
+      "last": "last movement {{date}}",
+      "gross": "sent {{sent}} · returned {{returned}} — NET",
+      "return": "Return",
+      "returnNote": "Return of an inter-farm debt"
+    },
     "partyBalance": {
       "loading": "Loading…",
       "sub": "Receivable — a party that owes us · what the open balance is made of",
