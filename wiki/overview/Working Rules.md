@@ -216,6 +216,8 @@ files»; vault `CLAUDE.md` «Conventions», «Operations».
 - **Process skills are opt-in** (superpowers brainstorming / TDD / writing-plans): only when the owner invokes them
   or for genuinely multi-file feature work; never gate single-file edits, CSS tweaks, config changes or quick fixes.
 - Review routing: working-diff review = built-in `/code-review`; `/review` is for GitHub PRs only.
+- Kept review findings (owner 2026-11-02, asked why 2 of 10 stayed): keep one only with a verified reason (a
+  prototype line, a source page); an unverified reason does not count, and a cheap fix of a real risk is made.
 - **Subagents deliberately**: delegate fan-out work (many files, parallel searches); work directly for single-file
   or sequential edits. **Do independent work while a subagent runs** instead of waiting (owner working rule).
 - No skill, plugin or hook may inject into `CLAUDE.md` / `AGENTS.md` on its own; Claude's own edits to these files are

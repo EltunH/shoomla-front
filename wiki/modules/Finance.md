@@ -101,15 +101,15 @@ purchases, stocktake shortages and the [[Field Work]] wages already write financ
   409 re-reads the dates and keeps the pick; 422 `R-52-date` has its own toast. Open items before the save from a
   mocked dry run `POST /v1/farm-settings/lock-date/preview` (AN-107, server totals; plans and batches shown, attendance
   days have no prototype text). Not shown: delegation and the Sahib's change notice (AN-107). `farmSettingsSchema` now
-  needs `updatedAt` (3.0.4). One mapper: `useWriteErrorText` (farm-scope) + `periodLockOf` (shared/api) turn a 423 R-52
+  has optional `updatedAt` (3.0.4 token; optional so a missing one cannot break the chip and terminology, the modal then cannot save). One mapper: `useWriteErrorText` (farm-scope) + `periodLockOf` (shared/api) turn a 423 R-52
   `details{farmId, lockDate}` into the prototype toast «Dövr bağlıdır ({bağ}): {tarix} …» (P:7649) in every finance
   form, the materials purchase / transfer, the field-work plan and attendance; key `common.errors.periodLocked`. Mocks:
   423 details on every write, R-52 on salaries, work entries (create, complete) and attendance (save, approve); no farm
   starts locked (spec 7 seeded f1 30.09, dropped: the seed's September records must stay voidable). Card 880px from
   960px like the prototype's `.agri-modal-card` rule; 1280 measured equal within 1px (card +19px from the shared Modal
-  rules); 390 no side scroll (prototype nav did not open in the script). Review high: 10 findings, 8 fixed, kept 2
-  (required `updatedAt` is the 3.0.4 token; «Kilidi götür» follows the prototype). Also fixed: the attendance and F10
-  tests read the real month (failed from 01.11). Verify 229 tests, 2016 i18n keys, build; e2e 38/38.
+  rules); 390 no side scroll (prototype nav did not open in the script). Review high: 10 findings, 9 fixed (the token one in a follow-up
+  after the owner asked), kept 1: «Kilidi götür» follows the prototype (P:16683, Q54). Also fixed: the attendance and F10
+  tests read the real month (failed from 01.11). Verify 230 tests, 2016 i18n keys, build; e2e 38/38.
 - **17m done (repo 50a9562)**: F10 `SalaryDialog` (P:3962-4018) from «Maaş hesabla»: month in the header
   (`Modal.headerAction`), early-month reason, per employee checkbox, amount with a reason when it differs from the card,
   «Ödənildi / Veriləcək», part payment, advance note, previous months' debt and «Ödə — qalıq» through F5, persons,

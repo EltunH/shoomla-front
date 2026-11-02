@@ -393,3 +393,7 @@ Back to [[index]].
 - One 423 R-52 mapper (`useWriteErrorText`) for finance, materials purchase / transfer, field-work plan and attendance; mocks enforce R-52 there too.
 - Review high: 10 findings, 8 fixed (the worst: a stale lock answered 422 instead of 409, so the dialog never re-read). Date-bound attendance / F10 tests fixed. 229 tests, 2016 i18n keys, e2e 38/38; 1280 measured equal to the prototype.
 - Repo 5f84e1a on `feat/finance-17i`. Next: 17o. Pages: [[Finance]], [[Module Status]], [[API Needs]], [[index]].
+
+## [2026-11-02] decision | 17n review: kept findings re-checked
+- Owner asked why 2 of 10 findings stayed. The required `updatedAt` reason was unverified (no openapi.json): made optional, the modal saves only with every token; test added. «Kilidi götür» stays as the prototype (Q54).
+- Rule: a review finding is kept only with a verified reason (prototype line or source); a cheap fix of a real risk is made. Pages: [[Finance]], [[Working Rules]].
