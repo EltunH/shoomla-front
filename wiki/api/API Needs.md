@@ -228,7 +228,7 @@ Source: repo `docs/API_NEEDS.md` rows AN-71..AN-77.
 | AN-107 | Period lock: delegates (`lock_managers`, R-54: forward only), pre-save `openItems` dry run (mocked 17n: `POST /v1/farm-settings/lock-date/preview` `{farmIds, lockDate}` -> `{openItems}` totals), lock-change notice for the Sahib, reason ≥ 5 server side | D-17, D-18, C22 |
 | AN-108 | Money record date edit (`PATCH …/business-date`): old and new date under R-52, not after the earliest targeted payment, audit | D-19 |
 | AN-109 | Salary extras: salary start month per farm, early-month reason, pending groups for «Bu gün» | 3.9, C7 |
-| AN-110 | Ziyan journal: rows (manual + auto: tree loss, stocktake shortage, disposal, lot remainder), categories, value set later, delete with audit copy, stat cards | D-23, C21 |
+| AN-110 | Ziyan journal: rows (manual + auto: tree loss, stocktake shortage, disposal, lot remainder), categories, value set later, delete with audit copy, stat cards (read mocked 17p-1: `GET /v1/finance/write-offs` -> `{stats, categories, months[]}`) | D-23, C21 |
 | AN-111 | Storage lots N8 (R-40..R-45): `LT-` CRUD, lines, purchase lots with payment, lot card figures, close / reopen (Sahib), expense `lotLinks`, sale `lotTake` | D-23, C20 |
 | AN-112 | Shipments: per sale card (production maya + linked costs + tara), `gsLinks` on expenses, open / finalised status (Sahib, frozen figures), reminder days, stats | D-23, D-24, C19 |
 | AN-113 | Sərmayə: «İlkin sərmayə» per farm (Sahib, audit), org sum for «Bütün bağlar» | 2.5 |

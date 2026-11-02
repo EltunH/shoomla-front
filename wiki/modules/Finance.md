@@ -93,6 +93,17 @@ purchases, stocktake shortages and the [[Field Work]] wages already write financ
   amber + required reason sent as `lateReason`. Header «Yeni məsrəf» live. `ComingSoon` is `relative` (its sr-only
   hint widened finance pages to 432px on phones). Parity with screenshots 1280 / 390 equal. Review high: 10 findings,
   9 fixed. Verify 179 tests, i18n 1575; e2e finance 4. Next: 17i Sərmayə.
+- **17p-1 done (repo 4043683)**: `WriteOffsView` (V8, P:1940-2012, logic P:13548-13633) on tab «Ziyan»: three stat
+  cards («ÜMUMİ ZİYAN DƏYƏRİ / AĞAC İTKİSİ / QEYDLƏR», « — SEÇİM» while filtered, from the shown answer), the blue
+  «Ziyan MƏSRƏF DEYİL» note, category chips with counts (the picked one stays at zero), search, a debounced date range
+  («Aralıq tərsdir» and ignored when reversed), «Təmizlə», CSV «tezliklə» (AN-115); months with the server's sums and
+  rows (date, category chip, object, reason dark + rest, quantity red, value or «₼ dəyər» «tezliklə»). `GET
+  /v1/finance/write-offs?farmId&category&q&from&to` -> `{stats, categories, months[{month, rowCount, treeTotal, value,
+  rows}]}` (AN-110, mocked from tree losses and stock disposals; manual records 17p-2). The Gəlir «Ziyan — bu il» line
+  (AN-100) now comes from the same rows. Chip colours are tokens (`produce-soft`, `machinery(-soft)`, `infra(-soft)`,
+  `faint`). Prototype demo journal is empty: note, chips, search measured equal at 1280, rows from the markup. Review
+  high: 10 findings, 10 fixed (the worst: the reversed-range test proved nothing). 235 tests, 2085 i18n keys, e2e
+  finance 10/10.
 - **17o-2 done (repo 7fa662b)**: `InterFarmSection` (P:2120-2153, logic P:8142-8150, P:12569-12580) behind the two
   «— bağlararası» section cards, which are compact and muted at zero (P:12688-12691) and clickable. Rows: «{borclu},
   {kreditor}-a borcludur», Alacaq / Verəcək tag, «son hərəkət {tarix}», «köçürülüb X · qaytarılıb Y — NET» once money
@@ -272,4 +283,4 @@ the prototype for UI, the backend for data and rules; a real conflict goes to [[
 
 ## Next
 
-17p Ziyan journal (AN-110, mocked).
+17p-2 Ziyan modals: new record, value, detail, delete with audit copy (F12, AN-110).

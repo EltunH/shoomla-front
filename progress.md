@@ -337,7 +337,8 @@ recommendationNo, missing[], extra[]}` -> `CompleteAgronomyGate` after the dose 
    - 17n done (5f84e1a): period lock F9 + one R-52 mapper. Review high: 10 findings, 8 fixed, 2 kept with reasons. Date-bound attendance / F10 tests fixed (failed from 01.11). 229 tests, 2016 i18n keys, e2e 38/38; 1280 equal to the prototype.
    - 17o-1 done (014a088): kassa count F8. Review high: 9 findings, 8 fixed, kept 1 (reason 5, P:12554). 232 tests, 2032 i18n keys, e2e finance 10/10; 1280 equal to the prototype.
    - 17o-2 done (7fa662b): inter-farm debts + «Qaytar». Review high: 7 findings, 7 fixed. 234 tests, 2049 i18n keys, e2e finance 10/10.
-   - NEXT: 17p Ziyan journal (AN-110, mocked).
+   - 17p-1 done (4043683): Ziyan read. Review high: 10 findings, 10 fixed. 235 tests, 2085 i18n keys, e2e finance 10/10.
+   - NEXT: 17p-2 Ziyan modals (record, value, detail, delete).
      - Earlier pointer: 15f PHI / harvest window / agronomy / late-season gates. The sticky actions column over the fact column at
        1280 is the prototype's own layout (table `min-width:1200px`, actions `sticky right:0`, P:1325-1385) - parity, no fix.
    - Earlier NEXT (now phase 15): field work iteration 2 (FIELD_WORK_SPEC 8.2) - attendance tab and material lines first, or the next module

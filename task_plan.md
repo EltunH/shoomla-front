@@ -288,7 +288,8 @@ Why: purchases, stocktake shortages and wages already write finance events; 16h 
 - 17n (done 2026-11-02, 5f84e1a): period lock F9 + one 423 R-52 mapper (`useWriteErrorText`); open items mocked (AN-107).
 - 17o-1 (done 2026-11-02, 014a088): kassa count F8 (AN-101 mocked).
 - 17o-2 (done 2026-11-02, 7fa662b): inter-farm debts + «Qaytar» (AN-102 mocked).
-- Next: 17p Ziyan; iteration 2 (mocked) 17o kassa
+- 17p-1 (done 2026-11-02, 4043683): Ziyan journal read (AN-110 mocked).
+- Next: 17p-2 Ziyan modals; iteration 2 (mocked) 17o kassa
   count + inter-farm, 17p Ziyan, 17q Göndərmələr, 17r Saxlama lotları, 17s export / date edit / forecast (spec 8).
 
 ## Phase W - Frontend wiki as the single entry point (owner 2026-10-28)
