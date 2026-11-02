@@ -1,0 +1,401 @@
+import type { TFunction } from 'i18next';
+import { Truck } from 'lucide-react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useCurrentUser } from '@/features/auth';
+import { useWriteErrorText } from '@/features/farm-scope';
+import { cn } from '@/shared/lib/cn';
+import { isApiError } from '@/shared/api';
+import {
+  formatDate,
+  formatDateTime,
+  formatKg,
+  formatMoney,
+  formatPerKg,
+} from '@/shared/lib/format';
+import { Button, ConfirmDialog, ErrorState, ListSkeleton, Textarea, toast } from '@/shared/ui';
+import {
+  useSetShipmentReminderMutation,
+  useShipmentCloseMutation,
+} from '../api/useFinanceMutations';
+import { useShipmentCardQuery } from '../api/useFinanceQueries';
+import { financePermissions } from '../permissions';
+import { percentText, signedMoney } from '../records';
+import type { ShipmentCard as Card, ShipmentLine } from '../types';
+
+/** Prototype column widths (P:3394-3399): MADDƏ · DETAL · PAY · MƏBLƏĞ · ₼/KQ. */
+const COL = {
+  name: 'min-w-0 flex-1',
+  detail: 'min-w-0 flex-[1.5]',
+  share: 'w-[110px] flex-none text-right',
+  amount: 'w-[88px] flex-none text-right whitespace-nowrap',
+  perKg: 'w-[66px] flex-none text-right',
+};
+const HEAD = 'text-caption font-extrabold tracking-[.05em] text-brand-700';
+const REOPEN_REASON = 3;
+
+const perKg = (value: number | null) =>
+  value === null ? '—' : formatPerKg(value, { unit: false });
+
+/** The load's own refusals (AN-112 rules) in words; the rest through the shared write-error text. */
+function useShipmentErrorText() {
+  const { t } = useTranslation();
+  const writeErrorText = useWriteErrorText();
+  return (error: unknown) => {
+    if (isApiError(error) && error.rule === 'ship-incomplete') {
+      return t('finance.shipments.card.closeIncomplete');
+    }
+    if (isApiError(error) && (error.rule === 'ship-closed' || error.rule === 'ship-open')) {
+      return t('finance.shipments.card.stale');
+    }
+    return writeErrorText(error);
+  };
+}
+
+/**
+ * «PARTİYA KARTI» of a sale (FINANCE_SPEC 2.6, P:3391-3426, logic P:12313-12334, P:16000-16046): the load's full cost
+ * part by part with the server's shares and per-kq figures, live until the Sahib closes it, then frozen. Open loads
+ * take reminder days (writers). Everything is `GET /v1/finance/shipments/{id}` (AN-112, mocked).
+ */
+export function ShipmentCard({ id }: { id: string }) {
+  const { t } = useTranslation();
+  const card = useShipmentCardQuery(id);
+  if (card.isError) return <ErrorState error={card.error} onRetry={() => void card.refetch()} />;
+  if (card.isPending) return <ListSkeleton rows={3} />;
+  const data = card.data;
+  const isComplete = data.net !== null;
+  const kg = formatKg(data.quantityGram);
+  const rows = data.lines.map((line) => lineRow(line, kg, t));
+  const totals = [
+    {
+      label: t('finance.shipments.card.full'),
+      detail: isComplete
+        ? t('finance.shipments.card.items', { count: rows.length })
+        : t('finance.shipments.card.fullIncomplete'),
+      value: isComplete
+        ? formatMoney(data.fullCost)
+        : t('finance.shipments.fullPartial', { amount: formatMoney(data.fullCost) }),
+      perKg: perKg(data.fullPerKgE4),
+      tone: 'text-warning',
+    },
+    {
+      label: t('finance.shipments.card.sale'),
+      detail: `${kg} × ${t('finance.income.perKg', { price: formatMoney(data.unitPrice) })}`,
+      value: formatMoney(data.revenue),
+      perKg: perKg(data.revenuePerKgE4),
+      tone: 'text-ink',
+    },
+    {
+      label: t('finance.shipments.card.net'),
+      detail:
+        data.marginPercent === null
+          ? t('finance.shipments.card.netIncomplete')
+          : t('finance.shipments.margin', {
+              percent: percentText(data.marginPercent),
+            }),
+      value: data.net === null ? '—' : signedMoney(data.net),
+      perKg: perKg(data.netPerKgE4),
+      tone: data.net === null ? 'text-subtle' : data.net >= 0 ? 'text-brand-700' : 'text-danger',
+    },
+  ];
+
+  return (
+    <div className="mt-3 rounded-callout border border-brand-100 bg-brand-50 px-[13px] py-[11px]">
+      <div className="mb-2 flex items-center gap-[7px]">
+        <Truck aria-hidden className="size-[13px] flex-none text-brand-700" />
+        <span className="min-w-0 flex-1 text-[11px] font-bold tracking-[.03em] text-brand-800">
+          {data.closed
+            ? t('finance.shipments.card.titleClosed', {
+                when: formatDateTime(data.closed.closedAt),
+              })
+            : t('finance.shipments.card.title')}
+        </span>
+        <span
+          className={cn(
+            'inline-block flex-none rounded-[6px] px-[10px] py-[3px] text-[11px] font-bold tnum',
+            data.destination
+              ? 'bg-selected text-progress'
+              : 'border border-brand-200 bg-surface text-brand-700',
+          )}
+        >
+          {t(`finance.income.channel.${data.isExport ? 'EXPORT' : 'LOCAL'}`)}
+          {data.destination &&
+            ` → ${[data.destination.country, data.destination.market].filter(Boolean).join(' · ')}`}
+        </span>
+      </div>
+      {/* Five columns with fixed widths (P:3394-3399) do not fit a phone: the table scrolls sideways there. */}
+      <div className="overflow-x-auto">
+        <div className="min-w-[520px]">
+          <div className="flex gap-[10px] border-b border-brand-200 pt-0.5 pb-1.5">
+            <span className={cn(COL.name, HEAD)}>{t('finance.shipments.card.colName')}</span>
+            <span className={cn(COL.detail, HEAD)}>{t('finance.shipments.card.colDetail')}</span>
+            <span className={cn(COL.share, HEAD)}>{t('finance.shipments.card.colShare')}</span>
+            <span className={cn(COL.amount, HEAD)}>{t('finance.shipments.card.colAmount')}</span>
+            <span className={cn(COL.perKg, HEAD)}>{t('finance.shipments.card.colPerKg')}</span>
+          </div>
+          {rows.map((row, index) => (
+            <div
+              key={index}
+              className="flex items-baseline gap-[10px] border-b border-brand-100 py-[7px]"
+            >
+              <span className={cn(COL.name, 'text-body leading-[1.4] font-bold text-ink')}>
+                {row.name}
+              </span>
+              <span className={cn(COL.detail, 'text-label leading-[1.45] text-ink-3')}>
+                {row.detail}
+              </span>
+              <span className={cn(COL.share, 'text-label font-semibold text-ink-3 tnum')}>
+                {row.share}
+              </span>
+              <span className={cn(COL.amount, 'text-[13.5px] font-bold text-ink tnum')}>
+                {row.amount}
+              </span>
+              <span className={cn(COL.perKg, 'text-label font-semibold text-ink-3 tnum')}>
+                {row.perKg}
+              </span>
+            </div>
+          ))}
+          <div className="mt-[5px]">
+            {totals.map((total) => (
+              <div
+                key={total.label}
+                className="flex items-baseline gap-[10px] border-b border-dashed border-brand-200 py-[7px]"
+              >
+                <span className={cn(COL.name, 'text-body font-extrabold', total.tone)}>
+                  {total.label}
+                </span>
+                <span className={cn(COL.detail, 'text-label text-muted')}>{total.detail}</span>
+                <span className={COL.share} />
+                <span className={cn(COL.amount, 'text-[14px] font-extrabold tnum', total.tone)}>
+                  {total.value}
+                </span>
+                <span className={cn(COL.perKg, 'text-label font-bold text-muted tnum')}>
+                  {total.perKg}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <p className="mt-[7px] text-caption leading-normal text-muted">
+        {data.closed
+          ? t('finance.shipments.card.hintClosed', {
+              when: formatDateTime(data.closed.closedAt),
+              who: data.closed.closedByName ?? '—',
+            })
+          : t('finance.shipments.card.hint')}
+      </p>
+      {!data.closed && <ReminderLine key={data.reminderDays} card={data} />}
+    </div>
+  );
+}
+
+/** «Xatırlatma: N gün …» (P:3423): saved on leaving the field, like the prototype; writers only. */
+function ReminderLine({ card }: { card: Card }) {
+  const { t } = useTranslation();
+  const { role } = useCurrentUser();
+  const errorText = useShipmentErrorText();
+  const save = useSetShipmentReminderMutation();
+  const [draft, setDraft] = useState(String(card.reminderDays));
+  const commit = () => {
+    const days = Math.round(Number(draft));
+    if (!(days >= 1)) {
+      setDraft(String(card.reminderDays));
+      toast.error(t('finance.shipments.card.reminderMin'));
+      return;
+    }
+    if (days === card.reminderDays) {
+      setDraft(String(days));
+      return;
+    }
+    save.mutate(
+      { id: card.id, days },
+      {
+        onSuccess: () => toast.success(t('finance.shipments.card.reminderSaved', { count: days })),
+        onError: (error) => {
+          setDraft(String(card.reminderDays));
+          toast.error(errorText(error));
+        },
+      },
+    );
+  };
+  return (
+    <div className="mt-[10px] flex flex-wrap items-center gap-2 text-label text-ink-2">
+      <span className="font-semibold">{t('finance.shipments.card.reminder')}</span>
+      <input
+        type="number"
+        min={1}
+        value={draft}
+        onChange={(event) => setDraft(event.target.value)}
+        onBlur={commit}
+        disabled={!financePermissions(role).canWrite || save.isPending}
+        aria-label={t('finance.shipments.card.reminderLabel')}
+        className="min-h-11 w-[78px] rounded-control border border-brand-200 bg-surface px-[10px] py-2 text-body text-ink outline-none tnum focus-visible:border-brand-400 disabled:bg-canvas disabled:text-muted"
+      />
+      <span>{t('finance.shipments.card.reminderText')}</span>
+      <span className="text-muted tnum">
+        · {t('finance.shipments.card.age', { count: card.ageDays })}
+      </span>
+    </div>
+  );
+}
+
+/**
+ * Footer buttons of F6 for a load (P:3439-3440): «Yenidən aç» / «Göndərməni sonlandır», Sahib only (R-42, P:16019),
+ * and their confirm (P:4360-4375). An incomplete cost price cannot be frozen (P:16021).
+ */
+export function ShipmentActions({ id }: { id: string }) {
+  const { t } = useTranslation();
+  const { role } = useCurrentUser();
+  const card = useShipmentCardQuery(id);
+  const [asking, setAsking] = useState<'close' | 'reopen' | null>(null);
+  const data = card.data;
+  if (!financePermissions(role).canCloseShipment || !data) return null;
+  return (
+    <>
+      {data.closed ? (
+        <Button
+          variant="secondary"
+          size="lg"
+          onClick={() => setAsking('reopen')}
+          className="min-h-11 border-warning-border bg-warning-tint text-warning-strong"
+        >
+          {t('finance.shipments.card.reopen')}
+        </Button>
+      ) : (
+        <Button
+          size="lg"
+          onClick={() =>
+            data.net === null
+              ? toast.error(t('finance.shipments.card.closeIncomplete'))
+              : setAsking('close')
+          }
+          className="min-h-11 bg-ink hover:bg-ink-2"
+        >
+          {t('finance.shipments.card.close')}
+        </Button>
+      )}
+      {asking && <ShipmentCloseDialog card={data} mode={asking} onClose={() => setAsking(null)} />}
+    </>
+  );
+}
+
+/** «Göndərmə sonlandırılsın? / yenidən açılsın?» (P:4360-4375) through the shared confirm; reopen needs a reason. */
+function ShipmentCloseDialog({
+  card,
+  mode,
+  onClose,
+}: {
+  card: Card;
+  mode: 'close' | 'reopen';
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const errorText = useShipmentErrorText();
+  const action = useShipmentCloseMutation();
+  const [reason, setReason] = useState('');
+  const isReopen = mode === 'reopen';
+  const confirm = () =>
+    action.mutate(isReopen ? { mode, id: card.id, reason: reason.trim() } : { mode, id: card.id }, {
+      onSuccess: () => {
+        toast.success(
+          t(isReopen ? 'finance.shipments.card.reopened' : 'finance.shipments.card.closedToast', {
+            docNo: card.docNo,
+          }),
+        );
+        onClose();
+      },
+      onError: (error) => toast.error(errorText(error)),
+    });
+  return (
+    <ConfirmDialog
+      open
+      onOpenChange={(open) => !open && onClose()}
+      tone="primary"
+      title={t(
+        isReopen ? 'finance.shipments.card.reopenTitle' : 'finance.shipments.card.closeTitle',
+      )}
+      confirmLabel={t('finance.shipments.card.confirm')}
+      onConfirm={confirm}
+      isPending={action.isPending}
+      isBlocked={isReopen && reason.trim().length < REOPEN_REASON}
+    >
+      <p className="mb-[14px] text-compact leading-[1.6] text-pretty text-ink-2">
+        {isReopen
+          ? t('finance.shipments.card.reopenInfo')
+          : t('finance.shipments.card.closeInfo', {
+              docNo: card.docNo,
+              party: card.partyName ?? '—',
+              full: formatMoney(card.fullCost),
+              net: card.net === null ? '—' : signedMoney(card.net),
+            })}
+      </p>
+      {isReopen && (
+        <>
+          <label
+            htmlFor="ship-reopen-reason"
+            className="mb-1.5 block text-compact font-semibold text-ink-2"
+          >
+            {t('finance.shipments.card.reason')}
+          </label>
+          <Textarea
+            id="ship-reopen-reason"
+            rows={2}
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+            placeholder={t('finance.shipments.card.reasonPlaceholder')}
+            className="rounded-control px-3 py-[10px] text-input"
+          />
+        </>
+      )}
+    </ConfirmDialog>
+  );
+}
+
+/** One cost part as the prototype's table row (P:16005-16008). */
+function lineRow(line: ShipmentLine, kg: string, t: TFunction) {
+  switch (line.kind) {
+    case 'PRODUCTION':
+      return {
+        name: t('finance.shipments.card.production'),
+        detail:
+          line.rateE4 === null
+            ? t('finance.shipments.card.productionMissing')
+            : t('finance.shipments.card.productionDetail', { kg, rate: formatPerKg(line.rateE4) }),
+        share: line.amount === null ? '—' : '100%',
+        amount: line.amount === null ? '—' : formatMoney(line.amount),
+        perKg: perKg(line.rateE4),
+      };
+    case 'EXPENSE':
+      return {
+        name: `${line.docNo} · ${line.categoryName}`,
+        detail: [
+          line.partyName,
+          formatDate(line.businessDate),
+          line.payment === 'OWED' && t('finance.shipments.card.owed'),
+          line.payment === 'RETRO' && t('finance.shipments.card.retro'),
+          line.sharePercent !== null &&
+            t('finance.shipments.card.recordTotal', { amount: formatMoney(line.recordAmount) }),
+        ]
+          .filter(Boolean)
+          .join(' · '),
+        share:
+          line.sharePercent === null
+            ? '100%'
+            : t('finance.shipments.card.share', {
+                amount: formatMoney(line.recordAmount),
+                percent: percentText(line.sharePercent),
+              }),
+        amount: formatMoney(line.amount),
+        perKg: perKg(line.perKgE4),
+      };
+    case 'TARA':
+      return {
+        name: t('finance.shipments.card.tara'),
+        detail: t('finance.shipments.card.taraDetail', { docNos: line.docNos.join(', ') }),
+        share: '—',
+        amount: formatMoney(line.amount),
+        perKg: perKg(line.perKgE4),
+      };
+  }
+}

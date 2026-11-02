@@ -15,6 +15,8 @@ import type {
   cashCountPreviewSchema,
   cashCountSchema,
   interFarmSchema,
+  shipmentCardSchema,
+  shipmentFiguresSchema,
   shipmentListSchema,
   shipmentStatusSchema,
   writeOffCategorySchema,
@@ -153,6 +155,9 @@ export type InterFarmPair = z.infer<typeof interFarmSchema>['receivable'][number
 export type ShipmentStatus = z.infer<typeof shipmentStatusSchema>;
 export type ShipmentList = z.infer<typeof shipmentListSchema>;
 export type ShipmentRow = ShipmentList['rows'][number];
+export type ShipmentCard = z.infer<typeof shipmentCardSchema>;
+export type ShipmentFigures = z.infer<typeof shipmentFiguresSchema>;
+export type ShipmentLine = ShipmentFigures['lines'][number];
 export type ShipmentFilters = { status: ShipmentStatus; season: string; q: string };
 export type CashCountRequest = {
   farmId: string;

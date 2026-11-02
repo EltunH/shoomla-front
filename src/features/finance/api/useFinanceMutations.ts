@@ -76,6 +76,30 @@ export function useSetWriteOffValueMutation() {
   });
 }
 
+/** Load reminder days (AN-112): the list's amber line changes. */
+export function useSetShipmentReminderMutation() {
+  const refresh = useFinanceRefresh();
+  return useMutation({
+    mutationFn: ({ id, days }: { id: string; days: number }) =>
+      financeApi.setShipmentReminder(id, days),
+    onSettled: (_data, error) => refresh(error),
+  });
+}
+
+/** Close or reopen a load (AN-112, Sahib): its figures freeze or go live again. */
+export function useShipmentCloseMutation() {
+  const refresh = useFinanceRefresh();
+  return useMutation({
+    mutationFn: (
+      action: { mode: 'close'; id: string } | { mode: 'reopen'; id: string; reason: string },
+    ) =>
+      action.mode === 'close'
+        ? financeApi.closeShipment(action.id)
+        : financeApi.reopenShipment(action.id, action.reason),
+    onSettled: (_data, error) => refresh(error),
+  });
+}
+
 /** Ziyan delete (AN-110). */
 export function useDeleteWriteOffMutation() {
   const refresh = useFinanceRefresh();

@@ -480,3 +480,15 @@ side scroll.
 | No header subtitle on Göndərmələr  | the rendered prototype has none: its map entry comes after the Maliyyə line (P:8556) |
 | Season = sale year in the mock     | the crop season of the sale comes from the backend (AN-112)                          |
 | No «Qayıtmayan tara» part in costs | tara is AN-90, lots AN-111                                                           |
+
+## Finance 17q-2 (partiya kartı, close / reopen)
+
+Prototype demo has no sales, so the card cannot be opened there: built from its markup (P:3391-3426, P:4360-4375),
+checked by screenshot at 1280 and 390.
+
+| Difference                                          | Why                                                                      |
+| --------------------------------------------------- | ------------------------------------------------------------------------ |
+| Card table scrolls sideways on a phone              | five fixed-width columns (P:3394-3399) overlapped at 390                 |
+| Close / reopen ask through the shared ConfirmDialog | owner rule 2026-10-29: every undo / restore through it («Ləğv et», icon) |
+| Reminder days editable by writers only              | Baxış is read-only; the prototype has no role check there                |
+| No «+ Xərc əlavə et» yet                            | comes with 17q-3 (expense links)                                         |

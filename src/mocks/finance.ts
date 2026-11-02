@@ -1,4 +1,4 @@
-import type { ManualWriteOffCategory } from '@/features/finance';
+import type { ManualWriteOffCategory, ShipmentFigures } from '@/features/finance';
 import type { Purchase } from '@/features/materials';
 import { FARMS, STAMP } from './fixtures';
 import { materialOf, seedPurchases } from './materials';
@@ -125,12 +125,12 @@ export type FinanceEvent = {
   createdAt: string;
 };
 
-/** A closed load's figures, frozen at the closing (P:16031, AN-112). */
+/** A closed load: its card figures frozen at the closing (P:16031, AN-112). */
 export type ShipmentClosure = {
+  /** ISO instant of the closing. */
   closedAt: string;
-  closedById: string | null;
-  fullCost: number;
-  net: number;
+  closedByName: string | null;
+  figures: ShipmentFigures;
 };
 
 /**

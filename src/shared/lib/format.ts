@@ -88,6 +88,20 @@ export function formatDate(iso: string): string {
   return `${part('day')}.${part('month')}.${part('year')}`;
 }
 
+const timeFormat = new Intl.DateTimeFormat(LOCALE, {
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+/** Formats an ISO timestamp as local «DD.MM.YYYY HH:MM». */
+export function formatDateTime(iso: string): string {
+  const parts = timeFormat.formatToParts(new Date(iso));
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((item) => item.type === type)?.value ?? '';
+  return `${formatDate(iso)} ${part('hour')}:${part('minute')}`;
+}
+
 // Month names spelled out, not taken from Intl, for the same locale-fallback reason (prototype dateAz, P:7865).
 const MONTHS_AZ = [
   'Yanvar',

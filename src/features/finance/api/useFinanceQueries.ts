@@ -73,6 +73,14 @@ export function useShipmentsQuery(farmId: string | null, filters: ShipmentFilter
   });
 }
 
+/** A sale's load card (AN-112); its record says it is a load (`isShipment`). */
+export function useShipmentCardQuery(id: string) {
+  return useQuery({
+    queryKey: financeKeys.shipmentCard(id),
+    queryFn: ({ signal }) => financeApi.shipmentCard(id, signal),
+  });
+}
+
 /** Inter-farm NET debts (AN-102). */
 export function useInterFarmQuery(farmId: string | null) {
   return useQuery({

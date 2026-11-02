@@ -8,7 +8,7 @@ import { cn } from '@/shared/lib/cn';
 import { formatDate, formatKg, formatMoney, formatPerKg } from '@/shared/lib/format';
 import { Button, ErrorState, Input, ListSkeleton, Modal, SearchSelect, Select } from '@/shared/ui';
 import { useMayaCategoriesQuery, useMayaExplainQuery } from '../api/useFinanceQueries';
-import { EMPTY_MAYA_FILTERS, FILTER_CONTROL, MAYA_PAGE } from '../records';
+import { EMPTY_MAYA_FILTERS, FILTER_CONTROL, MAYA_PAGE, percentText } from '../records';
 import type {
   MayaCategory,
   MayaFilters,
@@ -42,7 +42,6 @@ const RULE_KEY = {
 
 const uniqueCount = (values: string[]) => new Set(values).size;
 /** One decimal only when there is one: «44,4%», «40%» (P:12379). */
-const percentText = (value: number) => String(value).replace('.', ',');
 
 /** The full chip of one line (P:12386): a targeted or whole line shows no percent. */
 function useLineChip() {

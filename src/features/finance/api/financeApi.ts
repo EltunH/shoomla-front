@@ -5,6 +5,7 @@ import {
   balancesTodaySchema,
   balanceSummarySchema,
   interFarmSchema,
+  shipmentCardSchema,
   shipmentListSchema,
   writeOffJournalSchema,
   writeOffPreviewSchema,
@@ -137,6 +138,7 @@ export const financeKeys = {
   categories: (farmId: FarmScope, kind: FinanceKind | 'INCOME' | 'OTHER_INCOME') =>
     [...financeKeys.farm(farmId), 'categories', kind] as const,
   expenseDetail: (id: string) => [...financeKeys.all, 'expense-detail', id] as const,
+  shipmentCard: (id: string) => [...financeKeys.all, 'shipment-card', id] as const,
   salaries: (farmId: FarmScope, month: string) =>
     [...financeKeys.farm(farmId), 'salaries', month] as const,
   salaryPreview: (body: SalaryPreviewRequest) =>
@@ -236,6 +238,26 @@ export const financeApi = {
         limit: String(limit),
       },
       ...signalOption(signal),
+    }),
+  /** A sale's load card (AN-112, inferred path). */
+  shipmentCard: (id: string, signal?: AbortSignal) =>
+    apiRequest(`/finance/shipments/${encodeURIComponent(id)}`, shipmentCardSchema, {
+      ...signalOption(signal),
+    }),
+  /** AN-112 (inferred path). */
+  setShipmentReminder: (id: string, days: number) =>
+    apiCommand(`/finance/shipments/${encodeURIComponent(id)}/reminder`, {
+      method: 'PUT',
+      body: { days },
+    }),
+  /** AN-112 (inferred path): Sahib only. */
+  closeShipment: (id: string) =>
+    apiCommand(`/finance/shipments/${encodeURIComponent(id)}/close`, { method: 'POST' }),
+  /** AN-112 (inferred path): Sahib only, with a reason. */
+  reopenShipment: (id: string, reason: string) =>
+    apiCommand(`/finance/shipments/${encodeURIComponent(id)}/reopen`, {
+      method: 'POST',
+      body: { reason },
     }),
   /** AN-110 (inferred path). */
   writeOffPreview: (body: WriteOffPreviewRequest, signal?: AbortSignal) =>

@@ -8,6 +8,8 @@ import {
   writeOffCategorySchema,
   type CashbookRow,
   type InterFarmPair,
+  type ShipmentCard,
+  type ShipmentFigures,
   type WriteOffRow,
 } from '@/features/finance';
 import { env } from '@/shared/config/env';
@@ -2234,16 +2236,20 @@ function channelCard(key: 'LOCAL' | 'EXPORT', rows: SaleMockRow[], total: number
   };
 }
 
+/** One load per live sale with a weight (P:12302); the card and the record's `isShipment` both ask this. */
+const isLoad = (sale: SaleMockRow) => sale.state !== 'VOID' && (sale.quantityGram ?? 0) > 0;
+
 /** Days a load may stay open before the amber reminder (P:12337; the sale form's default, P:5783). */
 const SHIP_REMINDER_DAYS = 30;
 
 /**
  * AN-112 (inferred): one load per live sale with a weight (P:12302). Full cost = weight × the farm-variety cost price
  * (live, N5) + its linked expenses, an expense over several loads shared by weight (P:12309). No variety cost price =
- * incomplete: the known part stays, no net. A closed load keeps the figures of its closing (P:12339). Not modelled:
- * unreturned tara (AN-90) and lots (AN-111); the season is the sale's year (the prototype takes the crop's season).
+ * incomplete: the known part stays, no net. A closed load keeps the figures of its closing (P:12339, P:16031); age and
+ * reminder stay live. Not modelled: unreturned tara (AN-90) and lots (AN-111); the season is the sale's year (the
+ * prototype takes the crop's season).
  */
-function shipmentRows(farmIds: string[]) {
+function shipmentCards(farmIds: string[]) {
   const today = todayIso();
   // The sale names «{meyvə} — {sort}» (productNameOf): an exact match, so «Gala» never takes «Royal Gala».
   const rates = mayaOverview(farmIds).fruits.flatMap((fruit) =>
@@ -2257,7 +2263,10 @@ function shipmentRows(farmIds: string[]) {
     const sale = db.financeEvents.find((item) => item.id === id && item.status === 'CONFIRMED');
     return sale?.quantityGram ?? 0;
   };
-  const linked = new Map<string, number>();
+  const linked = new Map<
+    string,
+    { event: FinanceEvent; amount: number; sharePercent: number | null }[]
+  >();
   for (const item of db.financeEvents) {
     if (item.kind !== 'EXPENSE' || item.status !== 'CONFIRMED' || !item.shipmentIds?.length)
       continue;
@@ -2265,25 +2274,60 @@ function shipmentRows(farmIds: string[]) {
     const total = ids.reduce((sum, id) => sum + weightOf(id), 0);
     for (const id of ids) {
       const share = total > 0 ? weightOf(id) / total : 1 / ids.length;
-      linked.set(id, (linked.get(id) ?? 0) + Math.round(item.amount * share));
+      linked.set(id, [
+        ...(linked.get(id) ?? []),
+        {
+          event: item,
+          amount: Math.round(item.amount * share),
+          sharePercent: ids.length > 1 ? Math.round(share * 1000) / 10 : null,
+        },
+      ]);
     }
   }
   return salesOf(farmIds)
-    .filter((sale) => sale.state !== 'VOID' && (sale.quantityGram ?? 0) > 0)
+    .filter(isLoad)
     .toSorted(
       (a, b) =>
         b.businessDate.localeCompare(a.businessDate) || b.createdAt.localeCompare(a.createdAt),
     )
-    .map((sale) => {
+    .map((sale): ShipmentCard & { businessDate: string; product: string } => {
       const gram = sale.quantityGram ?? 0;
+      const event = db.financeEvents.find((item) => item.id === sale.id);
       const closure = db.shipmentClosures.get(sale.id);
       const rate =
         rates.find((item) => item.farmId === sale.farmId && item.product === sale.product)?.rate ??
         null;
       const production = rate === null ? null : Math.round((gram * rate) / 100_000);
-      const fullCost = closure?.fullCost ?? (production ?? 0) + (linked.get(sale.id) ?? 0);
-      const net = closure ? closure.net : production === null ? null : sale.amount - fullCost;
-      const event = db.financeEvents.find((item) => item.id === sale.id);
+      const expenses = (linked.get(sale.id) ?? []).toSorted((a, b) =>
+        a.event.businessDate.localeCompare(b.event.businessDate),
+      );
+      const fullCost = (production ?? 0) + expenses.reduce((sum, line) => sum + line.amount, 0);
+      const net = production === null ? null : sale.amount - fullCost;
+      const live: ShipmentFigures = {
+        lines: [
+          { kind: 'PRODUCTION', rateE4: rate, amount: production },
+          ...expenses.map((line) => ({
+            kind: 'EXPENSE' as const,
+            eventId: line.event.id,
+            docNo: line.event.docNo,
+            categoryName: categoryName(line.event.categoryId),
+            partyName: partyName(line.event.partyId),
+            businessDate: line.event.businessDate,
+            payment: line.event.payment,
+            recordAmount: line.event.amount,
+            sharePercent: line.sharePercent,
+            amount: line.amount,
+            perKgE4: perKgE4(line.amount, gram) ?? 0,
+          })),
+        ],
+        fullCost,
+        fullPerKgE4: net === null ? null : perKgE4(fullCost, gram),
+        revenuePerKgE4: perKgE4(sale.amount, gram) ?? 0,
+        net,
+        netPerKgE4: net === null ? null : perKgE4(net, gram),
+        marginPercent:
+          net !== null && sale.amount > 0 ? Math.round((net / sale.amount) * 1000) / 10 : null,
+      };
       // At least one day; none or 0 is the default (P:12337).
       const reminderDays = Math.max(1, event?.shipReminderDays || SHIP_REMINDER_DAYS);
       const ageDays = Math.max(0, daysSince(sale.businessDate, today));
@@ -2294,18 +2338,29 @@ function shipmentRows(farmIds: string[]) {
         partyName: sale.partyName,
         product: sale.product ?? '',
         quantityGram: gram,
+        unitPrice: sale.unitPrice ?? 0,
         revenue: sale.amount,
-        fullCost,
-        net,
-        marginPercent:
-          net !== null && sale.amount > 0 ? Math.round((net / sale.amount) * 1000) / 10 : null,
-        closedAt: closure?.closedAt ?? null,
-        ageDays,
+        isExport: sale.isExport,
+        destination: event?.dest ?? null,
+        ...(closure?.figures ?? live),
         reminderDays,
+        ageDays,
         isOverdue: !closure && ageDays > reminderDays,
+        closed: closure ? { closedAt: closure.closedAt, closedByName: closure.closedByName } : null,
       };
     });
 }
+
+/** The card of one load in the user's farms; null = not a load (no weight, void, other income) or out of scope. */
+function shipmentCardOf(request: Request, id: string) {
+  const scoped = farmsOf(request);
+  return scoped
+    ? (shipmentCards(scoped.map((farm) => farm.id)).find((card) => card.id === id) ?? null)
+    : null;
+}
+
+const shipReminderBody = z.object({ days: z.number().int() });
+const shipReopenBody = z.object({ reason: z.string() });
 
 /**
  * A debt with payments on it is not voided directly (P:16077): the payment would stay with no record. The backend's
@@ -2391,6 +2446,8 @@ export const financeHandlers = [
             parcelLabel: entry.parcelNo === null ? null : `Kvartal ${String(entry.parcelNo)}`,
           }
         : null,
+      // A live sale with a weight is a load: its card is `/finance/shipments/{id}` (AN-112).
+      isShipment: row.kind === 'INCOME' && row.state !== 'VOID' && (event?.quantityGram ?? 0) > 0,
       // A typed-in record that is not void takes a date fix (D-19); the endpoint is AN-108.
       editable: (row.source === 'MANUAL' || row.source === 'SALARY') && row.state !== 'VOID',
     });
@@ -3353,7 +3410,10 @@ export const financeHandlers = [
     const season = query.get('season') ?? '';
     const q = (query.get('q') ?? '').trim().toLocaleLowerCase('az');
     const limit = Number(query.get('limit') ?? 20);
-    const all = shipmentRows(scoped.map((farm) => farm.id));
+    const all = shipmentCards(scoped.map((farm) => farm.id)).map((card) => ({
+      ...card,
+      closedAt: card.closed?.closedAt ?? null,
+    }));
     const inSeason = all.filter((row) => !season || row.businessDate.startsWith(season));
     const rows = inSeason.filter(
       (row) =>
@@ -3375,6 +3435,74 @@ export const financeHandlers = [
       seasons: [...new Set(all.map((row) => row.businessDate.slice(0, 4)))].toSorted().toReversed(),
       rows: rows.slice(0, limit),
     });
+  }),
+
+  // AN-112 (inferred path): a sale's load card (P:16000-16013).
+  http.get(`${v1}/finance/shipments/:id`, ({ request, params: path }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const card = shipmentCardOf(request, String(path.id));
+    if (!card) return apiError(404, 'NOT_FOUND', 'No such shipment');
+    return ok(card);
+  }),
+
+  // AN-112 (inferred path): reminder days of an open load (P:16044-16046); at least one day.
+  http.put(`${v1}/finance/shipments/:id/reminder`, async ({ request, params: path }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const body = shipReminderBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const card = shipmentCardOf(request, String(path.id));
+    const event = db.financeEvents.find((item) => item.id === path.id);
+    if (!card || !event) return apiError(404, 'NOT_FOUND', 'No such shipment');
+    if (card.closed)
+      return apiError(409, 'STALE_UPDATE', 'Shipment is closed', { rule: 'ship-closed' });
+    if (body.data.days < 1) return fieldError('days', 'ship-reminder-min');
+    event.shipReminderDays = body.data.days;
+    return noContent();
+  }),
+
+  // AN-112 (inferred path): Sahib closes a load (Task 27, P:16016-16032): the figures freeze; an incomplete cost price
+  // cannot be frozen (P:16021).
+  http.post(`${v1}/finance/shipments/:id/close`, ({ request, params: path }) => {
+    const denied = guard(request, ['OWNER']);
+    if (denied) return denied;
+    const card = shipmentCardOf(request, String(path.id));
+    if (!card) return apiError(404, 'NOT_FOUND', 'No such shipment');
+    if (card.closed)
+      return apiError(409, 'STALE_UPDATE', 'Shipment is closed', { rule: 'ship-closed' });
+    if (card.net === null) {
+      return apiError(422, 'VALIDATION', 'Cost price incomplete', { rule: 'ship-incomplete' });
+    }
+    db.shipmentClosures.set(card.id, {
+      closedAt: new Date().toISOString(),
+      closedByName: userFromRequest(request)?.name ?? null,
+      figures: {
+        lines: card.lines,
+        fullCost: card.fullCost,
+        fullPerKgE4: card.fullPerKgE4,
+        revenuePerKgE4: card.revenuePerKgE4,
+        net: card.net,
+        netPerKgE4: card.netPerKgE4,
+        marginPercent: card.marginPercent,
+      },
+    });
+    return noContent();
+  }),
+
+  // AN-112 (inferred path): Sahib reopens with a reason (P:16024: ≥ 3); the card is live again.
+  http.post(`${v1}/finance/shipments/:id/reopen`, async ({ request, params: path }) => {
+    const denied = guard(request, ['OWNER']);
+    if (denied) return denied;
+    const body = shipReopenBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const card = shipmentCardOf(request, String(path.id));
+    if (!card) return apiError(404, 'NOT_FOUND', 'No such shipment');
+    if (!card.closed)
+      return apiError(409, 'STALE_UPDATE', 'Shipment is open', { rule: 'ship-open' });
+    if (body.data.reason.trim().length < 3) return fieldError('reason', 'ship-reopen-reason');
+    db.shipmentClosures.delete(card.id);
+    return noContent();
   }),
 
   // AN-110 (inferred path): the record modal's figures - the material's stock and FIFO value, the kvartal's works

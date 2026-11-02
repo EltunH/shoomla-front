@@ -240,13 +240,78 @@ export const shipmentListSchema = z.object({
       net: z.number().int().nullable(),
       /** One decimal (P:12333). */
       marginPercent: z.number().nullable(),
-      closedAt: z.string().nullable(),
+      closedAt: z.iso.datetime({ offset: true }).nullable(),
       ageDays: z.number().int(),
       reminderDays: z.number().int(),
       /** Open past its reminder days (P:12340). */
       isOverdue: z.boolean(),
     }),
   ),
+});
+
+/** One cost part of a load (P:16005-16008): production, a linked expense (its weight share), unreturned tara. */
+const shipmentLineSchema = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('PRODUCTION'),
+    /** The live variety cost price, ₼/kq × 10⁴; null = no harvest fact / season cost yet. */
+    rateE4: z.number().int().nullable(),
+    amount: z.number().int().nullable(),
+  }),
+  z.object({
+    kind: z.literal('EXPENSE'),
+    eventId: z.string(),
+    docNo: z.string(),
+    categoryName: z.string(),
+    partyName: z.string().nullable(),
+    businessDate: z.string(),
+    payment: z.enum(['PAID', 'OWED', 'RETRO']),
+    recordAmount: z.number().int(),
+    /** This load's weight share, one decimal, when the expense covers several loads; null = all of it. */
+    sharePercent: z.number().nullable(),
+    amount: z.number().int(),
+    perKgE4: z.number().int(),
+  }),
+  z.object({
+    kind: z.literal('TARA'),
+    docNos: z.array(z.string()),
+    amount: z.number().int(),
+    perKgE4: z.number().int(),
+  }),
+]);
+
+/** The figures a closing freezes (P:16031). Per-kq values are ₼/kq × 10⁴. */
+export const shipmentFiguresSchema = z.object({
+  lines: z.array(shipmentLineSchema),
+  fullCost: z.number().int(),
+  fullPerKgE4: z.number().int().nullable(),
+  revenuePerKgE4: z.number().int(),
+  net: z.number().int().nullable(),
+  netPerKgE4: z.number().int().nullable(),
+  marginPercent: z.number().nullable(),
+});
+
+/**
+ * `GET /v1/finance/shipments/{saleId}` (P:3391-3426, logic P:12313-12334, P:16000-16046): the load card of a sale -
+ * every cost part with its share, the totals and per-kq figures, the reminder and the closing. NOT IN BACKEND YET:
+ * AN-112, names (inferred), mocked.
+ */
+export const shipmentCardSchema = shipmentFiguresSchema.extend({
+  id: z.string(),
+  docNo: z.string(),
+  partyName: z.string().nullable(),
+  quantityGram: z.number().int(),
+  /** Qəpik per kq. */
+  unitPrice: z.number().int(),
+  revenue: z.number().int(),
+  isExport: z.boolean(),
+  destination: z.object({ country: z.string(), market: z.string().nullable() }).nullable(),
+  reminderDays: z.number().int(),
+  ageDays: z.number().int(),
+  isOverdue: z.boolean(),
+  /** Set once the Sahib closed it; the figures above are then the frozen ones. */
+  closed: z
+    .object({ closedAt: z.iso.datetime({ offset: true }), closedByName: z.string().nullable() })
+    .nullable(),
 });
 
 /**
@@ -888,6 +953,8 @@ export const salaryCalculatedSchema = z.object({ count: z.number().int() });
  */
 export const expenseDetailSchema = z.object({
   id: z.string(),
+  /** A live sale with a weight: one load, its card is `GET /v1/finance/shipments/{id}` (AN-112, inferred). */
+  isShipment: z.boolean(),
   kind: z.enum(['EXPENSE', 'CAPEX', 'INCOME']),
   docNo: z.string().nullable(),
   source: expenseSourceSchema,

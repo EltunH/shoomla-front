@@ -6,6 +6,7 @@ import { formatDate, formatMoney } from '@/shared/lib/format';
 import { Button, ComingSoon, ErrorState, ListSkeleton, Modal } from '@/shared/ui';
 import { useExpenseDetailQuery } from '../api/useFinanceQueries';
 import type { ExpenseDetail, ExpenseRow } from '../types';
+import { ShipmentActions, ShipmentCard } from './ShipmentCard';
 
 const BLOCK = 'mt-3 rounded-callout border border-divider bg-canvas px-[13px] py-[11px]';
 const BLOCK_TITLE = 'mb-[7px] text-[11px] font-bold tracking-[0.03em] text-subtle uppercase';
@@ -13,7 +14,8 @@ const BLOCK_TITLE = 'mb-[7px] text-[11px] font-bold tracking-[0.03em] text-subtl
 /**
  * F6 «{№} · {kateqoriya}» (FINANCE_SPEC 3.10, P:3355-3443, logic P:15830-15877): what the record booked, its state,
  * what payments closed (named or by FIFO) and what is left, its payments, and the crew of a labour row. Everything is
- * `GET /v1/finance/events/{id}` (AN-95). The date fix has no endpoint yet (AN-108): shown, disabled.
+ * `GET /v1/finance/events/{id}` (AN-95). The date fix has no endpoint yet (AN-108): shown, disabled. A sale that is a
+ * load adds its card and, for the Sahib, the closing (17q-2, AN-112).
  */
 export function ExpenseDetailDialog({
   row,
@@ -45,9 +47,12 @@ export function ExpenseDetailDialog({
         name: 'title' in title ? title.title : row.categoryName,
       })}
       footer={
-        <Button variant="secondary" size="lg" onClick={onClose}>
-          {t('common.actions.close')}
-        </Button>
+        <>
+          {data?.isShipment && <ShipmentActions id={data.id} />}
+          <Button variant="secondary" size="lg" onClick={onClose}>
+            {t('common.actions.close')}
+          </Button>
+        </>
       }
     >
       {detail.isError && <ErrorState error={detail.error} onRetry={() => void detail.refetch()} />}
@@ -162,6 +167,7 @@ function DetailBody({ data }: { data: ExpenseDetail }) {
           )}
         </div>
       )}
+      {data.isShipment && <ShipmentCard id={data.id} />}
       {(data.payments.length > 0 || data.generalPaid > 0) && (
         <div className={BLOCK}>
           <div className={BLOCK_TITLE}>{t('finance.expenseDetail.paymentsTitle')}</div>

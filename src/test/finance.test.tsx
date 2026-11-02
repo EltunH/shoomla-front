@@ -13,7 +13,7 @@ import { ok } from '@/mocks/respond';
 import { configureApiAuth } from '@/shared/api';
 import { env } from '@/shared/config/env';
 import { MODULE_PATHS, ROUTES } from '@/shared/config/routes';
-import { formatDate, formatKg, formatMoney, formatNumber } from '@/shared/lib/format';
+import { formatDate, formatKg, formatMoney, formatNumber, formatPerKg } from '@/shared/lib/format';
 import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
 
@@ -3205,4 +3205,117 @@ test('Göndərmələr: the header «Yeni satış (göndərmə)» opens the Gəli
   expect(await screen.findByText(t('finance.shipments.empty'))).toBeVisible();
   await user.click(screen.getByRole('button', { name: t('finance.tabs.shipments.action') }));
   expect(await screen.findByRole('dialog', { name: t('finance.incomeForm.title') })).toBeVisible();
+});
+
+// Load card in F6 (FINANCE_SPEC 2.6, 17q-2, AN-112 mocked).
+async function openLoad(docNo: string, email = 'sahib@shoomla.az') {
+  signInAs(email);
+  useFarmScopeStore.setState({ selection: ALL_FARMS });
+  const view = renderApp(`${MODULE_PATHS.finance}?tab=shipments`);
+  await view.user.click(
+    await screen.findByRole('button', { name: t('finance.shipments.openOf', { docNo }) }),
+  );
+  const dialog = within(await screen.findByRole('dialog', { name: new RegExp(`^${docNo} · `) }));
+  await dialog.findByText(t('finance.shipments.card.title'));
+  return { ...view, dialog };
+}
+
+test('load card: production at the variety cost, the weight share of a linked expense, totals and per-kq figures', async () => {
+  const { dialog } = await openLoad('GS-002');
+  expect(
+    dialog.getByText(
+      t('finance.shipments.card.productionDetail', {
+        kg: formatKg(2_000_000),
+        rate: formatPerKg(3_295),
+      }).replaceAll(String.fromCharCode(160), ' '),
+    ),
+  ).toBeVisible();
+  // MS-007 covers GS-001 (1,2 t) and GS-002 (2 t): 62,5% of 320 ₼ by weight, from the backend.
+  const share = dialog.getByText('MS-007 · Logistika').parentElement;
+  if (!share) throw new Error('no share row');
+  expect(
+    within(share).getByText(
+      t('finance.shipments.card.share', { amount: money(32_000), percent: '62,5' }),
+    ),
+  ).toBeVisible();
+  expect(within(share).getByText(money(20_000))).toBeVisible();
+  expect(dialog.getByText(money(85_900))).toBeVisible();
+  expect(dialog.getByText(`+${money(64_100)}`)).toBeVisible();
+  expect(
+    dialog.getByRole('spinbutton', { name: t('finance.shipments.card.reminderLabel') }),
+  ).toHaveValue(30);
+  expect(dialog.getByText(`· ${t('finance.shipments.card.age', { count: 35 })}`)).toBeVisible();
+});
+
+test('load card: reminder days saved on leaving the field; below one is refused before any request', async () => {
+  const { user, dialog } = await openLoad('GS-002');
+  const days = dialog.getByRole('spinbutton', { name: t('finance.shipments.card.reminderLabel') });
+  await user.clear(days);
+  await user.type(days, '0');
+  await user.tab();
+  expect(await screen.findByText(t('finance.shipments.card.reminderMin'))).toBeVisible();
+  expect(db.financeEvents.find((item) => item.id === 'ev-gs-002')?.shipReminderDays).toBeNull();
+  await user.clear(days);
+  await user.type(days, '45');
+  await user.tab();
+  expect(
+    await screen.findByText(t('finance.shipments.card.reminderSaved', { count: 45 })),
+  ).toBeVisible();
+  expect(db.financeEvents.find((item) => item.id === 'ev-gs-002')?.shipReminderDays).toBe(45);
+});
+
+test('load card: the Sahib closes a load (frozen) and reopens it with a reason', async () => {
+  const { user, dialog } = await openLoad('GS-002');
+  await user.click(dialog.getByRole('button', { name: t('finance.shipments.card.close') }));
+  const ask = within(
+    await screen.findByRole('dialog', { name: t('finance.shipments.card.closeTitle') }),
+  );
+  await user.click(ask.getByRole('button', { name: t('finance.shipments.card.confirm') }));
+  expect(
+    await screen.findByText(t('finance.shipments.card.closedToast', { docNo: 'GS-002' })),
+  ).toBeVisible();
+  expect(db.shipmentClosures.get('ev-gs-002')?.figures.net).toBe(64_100);
+  // The title carries the local closing time; the frozen prefix is enough here.
+  const closedPrefix = t('finance.shipments.card.titleClosed', { when: '|' }).split('|')[0] ?? '';
+  expect(await dialog.findByText((text) => text.startsWith(closedPrefix))).toBeVisible();
+  expect(
+    dialog.queryByRole('spinbutton', { name: t('finance.shipments.card.reminderLabel') }),
+  ).toBeNull();
+
+  await user.click(dialog.getByRole('button', { name: t('finance.shipments.card.reopen') }));
+  const reopen = within(
+    await screen.findByRole('dialog', { name: t('finance.shipments.card.reopenTitle') }),
+  );
+  const confirm = reopen.getByRole('button', { name: t('finance.shipments.card.confirm') });
+  expect(confirm).toBeDisabled();
+  await user.type(reopen.getByLabelText(t('finance.shipments.card.reason')), 'qaytarma');
+  await user.click(confirm);
+  expect(
+    await screen.findByText(t('finance.shipments.card.reopened', { docNo: 'GS-002' })),
+  ).toBeVisible();
+  expect(db.shipmentClosures.has('ev-gs-002')).toBe(false);
+  expect(await dialog.findByText(t('finance.shipments.card.title'))).toBeVisible();
+});
+
+test('load card: an incomplete cost price cannot be closed; only the Sahib closes; Baxış reads the reminder', async () => {
+  const { user, dialog } = await openLoad('GS-003');
+  expect(dialog.getByText(t('finance.shipments.card.productionMissing'))).toBeVisible();
+  await user.click(dialog.getByRole('button', { name: t('finance.shipments.card.close') }));
+  expect(await screen.findByText(t('finance.shipments.card.closeIncomplete'))).toBeVisible();
+  expect(screen.queryByRole('dialog', { name: t('finance.shipments.card.closeTitle') })).toBeNull();
+  cleanup();
+
+  const accountant = await openLoad('GS-002', 'muhasib@shoomla.az');
+  expect(
+    accountant.dialog.queryByRole('button', { name: t('finance.shipments.card.close') }),
+  ).toBeNull();
+  expect(
+    accountant.dialog.getByRole('spinbutton', { name: t('finance.shipments.card.reminderLabel') }),
+  ).toBeEnabled();
+  cleanup();
+
+  const viewer = await openLoad('GS-002', 'baxis@shoomla.az');
+  expect(
+    viewer.dialog.getByRole('spinbutton', { name: t('finance.shipments.card.reminderLabel') }),
+  ).toBeDisabled();
 });

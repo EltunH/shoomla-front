@@ -12,5 +12,7 @@ export type {
   CashbookRow,
   InterFarmPair,
   ManualWriteOffCategory,
+  ShipmentCard,
+  ShipmentFigures,
   WriteOffRow,
 } from './types';

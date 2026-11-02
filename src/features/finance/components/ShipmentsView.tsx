@@ -7,7 +7,7 @@ import { formatDate, formatKg, formatMoney } from '@/shared/lib/format';
 import { ErrorState, Input, ListSkeleton, Select } from '@/shared/ui';
 import { SHIPMENT_PAGE } from '../api/financeApi';
 import { useShipmentsQuery } from '../api/useFinanceQueries';
-import { FILTER_CONTROL } from '../records';
+import { FILTER_CONTROL, percentText, signedMoney } from '../records';
 import type { ShipmentRow, ShipmentStatus } from '../types';
 import { ExpenseDetailDialog } from './ExpenseDetailDialog';
 
@@ -16,8 +16,6 @@ const COUNT_OF = { OPEN: 'open', CLOSED: 'closed', ALL: 'all' } as const;
 const TH = 'px-2 py-2 text-[11px] font-bold text-subtle uppercase';
 const TD = 'px-2 py-[9px] text-compact text-ink-3 tnum';
 
-/** «+X ₼» / «−X ₼» (P:12345). */
-const signed = (value: number) => `${value >= 0 ? '+' : '−'}${formatMoney(Math.abs(value))}`;
 const netClass = (value: number | null) =>
   value === null ? 'text-subtle' : value >= 0 ? 'text-brand-700' : 'text-danger';
 
@@ -69,7 +67,7 @@ export function ShipmentsView({ farmId }: { farmId: string | null }) {
             },
             {
               label: t('finance.shipments.statNet'),
-              value: data.stats.net === null ? '—' : signed(data.stats.net),
+              value: data.stats.net === null ? '—' : signedMoney(data.stats.net),
               // A dash stays green like the prototype (P:12369: the sum of no rows is 0).
               valueClass: (data.stats.net ?? 0) >= 0 ? 'text-brand-700' : 'text-danger',
               sub:
@@ -231,13 +229,13 @@ function ShipmentLine({ row, onOpen }: { row: ShipmentRow; onOpen: () => void })
       <td className={cn(TD, 'text-right font-semibold whitespace-nowrap text-warning')}>{full}</td>
       <td className="py-[9px] pr-0.5 pl-2 text-right whitespace-nowrap tnum">
         <span className={cn('block text-compact font-bold', netClass(row.net))}>
-          {row.net === null ? '—' : signed(row.net)}
+          {row.net === null ? '—' : signedMoney(row.net)}
         </span>
         <span className="block text-caption font-semibold text-subtle">
           {row.marginPercent === null
             ? t('finance.shipments.incomplete')
             : t('finance.shipments.margin', {
-                percent: String(row.marginPercent).replace('.', ','),
+                percent: percentText(row.marginPercent),
               })}
         </span>
       </td>
