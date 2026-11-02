@@ -1650,6 +1650,7 @@ function recordIncome(request: Request, data: IncomeData, isSale: boolean) {
     dest: data.dest ? { country: data.dest.country, market: data.dest.market ?? null } : null,
     phiReason: textOf(data.phiReason) || null,
     shipReminderDays: data.shipReminderDays ?? null,
+    shipmentIds: null,
     product: data.varietyId ? productNameOf(data.varietyId) : textOf(data.productName) || null,
     quantityGram: data.quantityGram ?? null,
     dueDate: data.dueDate ?? null,
@@ -1844,10 +1845,14 @@ function ensureEmployeeParty(person: (typeof EMPLOYEES)[number]) {
 
 const mayaParcels = (farmIds: string[]) =>
   db.parcels.filter((item) => farmIds.includes(item.farmId) && item.status === 'ACTIVE');
+// A shipment cost goes on its loads, not into the cost price: it would count twice (N5, P:11968).
 const mayaCosts = (farmIds: string[]) =>
   db.financeEvents.filter(
     (item) =>
-      item.kind === 'EXPENSE' && item.status === 'CONFIRMED' && farmIds.includes(item.farmId),
+      item.kind === 'EXPENSE' &&
+      item.status === 'CONFIRMED' &&
+      !item.shipmentIds?.length &&
+      farmIds.includes(item.farmId),
   );
 const parcelHarvest = (parcelId: string) => {
   const byVariety = new Map<string, number>();
@@ -2228,6 +2233,80 @@ function channelCard(key: 'LOCAL' | 'EXPORT', rows: SaleMockRow[], total: number
     sharePercent: total > 0 ? Math.round((amount / total) * 100) : 0,
   };
 }
+
+/** Days a load may stay open before the amber reminder (P:12337; the sale form's default, P:5783). */
+const SHIP_REMINDER_DAYS = 30;
+
+/**
+ * AN-112 (inferred): one load per live sale with a weight (P:12302). Full cost = weight × the farm-variety cost price
+ * (live, N5) + its linked expenses, an expense over several loads shared by weight (P:12309). No variety cost price =
+ * incomplete: the known part stays, no net. A closed load keeps the figures of its closing (P:12339). Not modelled:
+ * unreturned tara (AN-90) and lots (AN-111); the season is the sale's year (the prototype takes the crop's season).
+ */
+function shipmentRows(farmIds: string[]) {
+  const today = todayIso();
+  // The sale names «{meyvə} — {sort}» (productNameOf): an exact match, so «Gala» never takes «Royal Gala».
+  const rates = mayaOverview(farmIds).fruits.flatMap((fruit) =>
+    fruit.varieties.map((variety) => ({
+      farmId: fruit.key.split('|')[0],
+      product: `${fruit.productName} — ${variety.name}`,
+      rate: variety.costPerKgE4,
+    })),
+  );
+  const weightOf = (id: string) => {
+    const sale = db.financeEvents.find((item) => item.id === id && item.status === 'CONFIRMED');
+    return sale?.quantityGram ?? 0;
+  };
+  const linked = new Map<string, number>();
+  for (const item of db.financeEvents) {
+    if (item.kind !== 'EXPENSE' || item.status !== 'CONFIRMED' || !item.shipmentIds?.length)
+      continue;
+    const ids = item.shipmentIds;
+    const total = ids.reduce((sum, id) => sum + weightOf(id), 0);
+    for (const id of ids) {
+      const share = total > 0 ? weightOf(id) / total : 1 / ids.length;
+      linked.set(id, (linked.get(id) ?? 0) + Math.round(item.amount * share));
+    }
+  }
+  return salesOf(farmIds)
+    .filter((sale) => sale.state !== 'VOID' && (sale.quantityGram ?? 0) > 0)
+    .toSorted(
+      (a, b) =>
+        b.businessDate.localeCompare(a.businessDate) || b.createdAt.localeCompare(a.createdAt),
+    )
+    .map((sale) => {
+      const gram = sale.quantityGram ?? 0;
+      const closure = db.shipmentClosures.get(sale.id);
+      const rate =
+        rates.find((item) => item.farmId === sale.farmId && item.product === sale.product)?.rate ??
+        null;
+      const production = rate === null ? null : Math.round((gram * rate) / 100_000);
+      const fullCost = closure?.fullCost ?? (production ?? 0) + (linked.get(sale.id) ?? 0);
+      const net = closure ? closure.net : production === null ? null : sale.amount - fullCost;
+      const event = db.financeEvents.find((item) => item.id === sale.id);
+      // At least one day; none or 0 is the default (P:12337).
+      const reminderDays = Math.max(1, event?.shipReminderDays || SHIP_REMINDER_DAYS);
+      const ageDays = Math.max(0, daysSince(sale.businessDate, today));
+      return {
+        id: sale.id,
+        docNo: sale.docNo ?? '',
+        businessDate: sale.businessDate,
+        partyName: sale.partyName,
+        product: sale.product ?? '',
+        quantityGram: gram,
+        revenue: sale.amount,
+        fullCost,
+        net,
+        marginPercent:
+          net !== null && sale.amount > 0 ? Math.round((net / sale.amount) * 1000) / 10 : null,
+        closedAt: closure?.closedAt ?? null,
+        ageDays,
+        reminderDays,
+        isOverdue: !closure && ageDays > reminderDays,
+      };
+    });
+}
+
 /**
  * A debt with payments on it is not voided directly (P:16077): the payment would stay with no record. The backend's
  * `3.9.5-named` is the named-payment case; the FIFO share is the prototype's block, kept here (AN-93).
@@ -2380,6 +2459,7 @@ export const financeHandlers = [
       dest: null,
       phiReason: null,
       shipReminderDays: null,
+      shipmentIds: null,
       product: null,
       quantityGram: null,
       dueDate: null,
@@ -2877,6 +2957,7 @@ export const financeHandlers = [
         dest: null,
         phiReason: null,
         shipReminderDays: null,
+        shipmentIds: null,
         product: null,
         quantityGram: null,
         dueDate: null,
@@ -3257,6 +3338,42 @@ export const financeHandlers = [
           rows: inMonth,
         };
       }),
+    });
+  }),
+
+  // AN-112 (inferred path): V6 «Göndərmələr» (P:12339-12371). Tab counts after the season; stats and paging after
+  // every filter (the prototype sums the filtered rows, not the page).
+  http.get(`${v1}/finance/shipments`, ({ request }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const scoped = farmsOf(request);
+    if (!scoped) return outOfScope();
+    const query = params(request);
+    const status = query.get('status') ?? 'OPEN';
+    const season = query.get('season') ?? '';
+    const q = (query.get('q') ?? '').trim().toLocaleLowerCase('az');
+    const limit = Number(query.get('limit') ?? 20);
+    const all = shipmentRows(scoped.map((farm) => farm.id));
+    const inSeason = all.filter((row) => !season || row.businessDate.startsWith(season));
+    const rows = inSeason.filter(
+      (row) =>
+        (status === 'ALL' || (status === 'CLOSED') === (row.closedAt !== null)) &&
+        (!q ||
+          `${row.docNo} ${row.partyName ?? ''} ${row.product}`.toLocaleLowerCase('az').includes(q)),
+    );
+    const complete = rows.filter((row) => row.net !== null);
+    const closed = inSeason.filter((row) => row.closedAt !== null).length;
+    return ok({
+      stats: {
+        count: rows.length,
+        revenue: rows.reduce((sum, row) => sum + row.revenue, 0),
+        net: complete.length ? complete.reduce((sum, row) => sum + (row.net ?? 0), 0) : null,
+        completeCount: complete.length,
+        incompleteCount: rows.length - complete.length,
+      },
+      counts: { open: inSeason.length - closed, closed, all: inSeason.length },
+      seasons: [...new Set(all.map((row) => row.businessDate.slice(0, 4)))].toSorted().toReversed(),
+      rows: rows.slice(0, limit),
     });
   }),
 

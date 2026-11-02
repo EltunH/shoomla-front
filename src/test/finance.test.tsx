@@ -1214,7 +1214,7 @@ const rowOf = (text: string) => {
 
 test('Məsrəf: year total, salary banner, Veriləcəklər and both groups are the backend figures', async () => {
   const { user } = await openExpenses();
-  expect(await sectionOf(t('finance.expenses.total')).findByText(money(400_950))).toBeVisible();
+  expect(await sectionOf(t('finance.expenses.total')).findByText(money(432_950))).toBeVisible();
   expect(
     screen.getByText(
       t('finance.expenses.salaryLine', { count: 2, month: '2026-10', done: 0, left: 2 }),
@@ -1261,7 +1261,7 @@ test('Məsrəf: year total, salary banner, Veriləcəklər and both groups are t
   ).toBeVisible();
   // «Bütün məsrəflər»: the rest, with the struck void and «köhnə qeyd».
   const rest = sectionOf(t('finance.expenses.allGroup'));
-  expect(rest.getByText(money(400_950))).toBeVisible();
+  expect(rest.getByText(money(432_950))).toBeVisible();
   expect(
     within(rest.getByText('MS-006').closest('tr')!).getByText(t('finance.expenses.states.VOID')),
   ).toBeVisible();
@@ -1279,7 +1279,8 @@ test('Məsrəf filters go to the backend: search, status, count and «Təmizlə�
     screen.getByRole('combobox', { name: t('finance.expenses.stateLabel') }),
     'RETRO',
   );
-  expect(await screen.findByText(t('finance.expenses.results', { count: 2 }))).toBeVisible();
+  // One more since 17q: MS-007, the seeded shipment cost, is a «köhnə qeyd» too.
+  expect(await screen.findByText(t('finance.expenses.results', { count: 3 }))).toBeVisible();
   expect(screen.getByText('MS-005')).toBeVisible();
   expect(screen.queryByText('Box Pak MMC · MS-002')).toBeNull();
 });
@@ -1420,7 +1421,7 @@ test('Məsrəf roles: Baxış sees one list without actions; Mühasib voids even
   // Every row in the one list, owed ones included.
   expect(
     sectionOf(t('finance.expenses.allGroup')).getByText(
-      t('finance.expenses.more', { count: 13, left: 13 }),
+      t('finance.expenses.more', { count: 14, left: 14 }),
     ),
   ).toBeVisible();
   cleanup();
@@ -3131,4 +3132,77 @@ test('Ziyan record: machinery needs a machine of the registry', async () => {
   });
   expect(dialog.getByText(t('finance.writeOffForm.machineHint'))).toBeVisible();
   await waitFor(() => expect(save).toBeEnabled());
+});
+
+// V6 Göndərmələr (FINANCE_SPEC 2.6, 17q-1, AN-112 mocked).
+test('Göndərmələr: stats, tab counts and rows are the backend figures; filters go to it; a row opens the sale', async () => {
+  const requests: URL[] = [];
+  const onRequest = ({ request }: { request: Request }) => {
+    const url = new URL(request.url);
+    if (url.pathname.endsWith('/finance/shipments')) requests.push(url);
+  };
+  server.events.on('request:start', onRequest);
+  try {
+    signInAs('sahib@shoomla.az');
+    useFarmScopeStore.setState({ selection: ALL_FARMS });
+    const { user } = renderApp(`${MODULE_PATHS.finance}?tab=shipments`);
+    expect(await screen.findByText(money(567_000))).toBeVisible();
+    // Net over the complete loads only, with how many are incomplete (P:12369).
+    expect(screen.getByText(`+${money(108_560)}`)).toBeVisible();
+    expect(
+      screen.getByText(t('finance.shipments.statNetSub', { complete: 2, incomplete: 2 })),
+    ).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Açıq · 4' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.getByRole('button', { name: 'Sonlandırılmış · 0' })).toBeVisible();
+    expect(requests.at(-1)?.searchParams.get('status')).toBe('OPEN');
+
+    // GS-002: production at the variety cost price + its weight share of MS-007; net and margin.
+    const load = rowOf('Aaf Meyvə MMC');
+    expect(load.getByText(money(85_900))).toBeVisible();
+    expect(load.getByText(`+${money(64_100)}`)).toBeVisible();
+    expect(load.getByText(t('finance.shipments.margin', { percent: '42,7' }))).toBeVisible();
+    expect(load.getByText(t('finance.shipments.overdue', { age: 35, days: 30 }))).toBeVisible();
+    // No cost price for Mədrəsə yet: no net, «maya natamam».
+    const incomplete = rowOf('Gənclik Şərab MMC');
+    expect(incomplete.getByText(t('finance.shipments.incomplete'))).toBeVisible();
+    expect(incomplete.getAllByText('—')).toHaveLength(2);
+
+    await user.type(
+      screen.getByRole('textbox', { name: t('finance.shipments.search') }),
+      'Mədrəsə',
+    );
+    await waitFor(() => expect(requests.at(-1)?.searchParams.get('q')).toBe('Mədrəsə'));
+    await waitFor(() => expect(screen.queryByText('Aaf Meyvə MMC')).toBeNull());
+    await user.clear(screen.getByRole('textbox', { name: t('finance.shipments.search') }));
+    await user.click(screen.getByRole('button', { name: 'Sonlandırılmış · 0' }));
+    expect(await screen.findByText(t('finance.shipments.emptyFiltered'))).toBeVisible();
+    expect(requests.at(-1)?.searchParams.get('status')).toBe('CLOSED');
+    await user.click(screen.getByRole('button', { name: 'Hamısı · 4' }));
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: t('finance.shipments.seasonLabel') }),
+      '2026',
+    );
+    await waitFor(() => expect(requests.at(-1)?.searchParams.get('season')).toBe('2026'));
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: t('finance.shipments.openOf', { docNo: 'GS-001' }),
+      }),
+    );
+    expect(await screen.findByRole('dialog', { name: /^GS-001 · / })).toBeVisible();
+  } finally {
+    server.events.removeListener('request:start', onRequest);
+  }
+});
+
+test('Göndərmələr: the header «Yeni satış (göndərmə)» opens the Gəlir drawer; no loads says where they come from', async () => {
+  db.financeEvents = db.financeEvents.filter((item) => item.kind !== 'INCOME');
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(`${MODULE_PATHS.finance}?tab=shipments`);
+  expect(await screen.findByText(t('finance.shipments.empty'))).toBeVisible();
+  await user.click(screen.getByRole('button', { name: t('finance.tabs.shipments.action') }));
+  expect(await screen.findByRole('dialog', { name: t('finance.incomeForm.title') })).toBeVisible();
 });

@@ -16,7 +16,7 @@ import { seedWorkEntries } from './fieldWork';
 import { seedFuelIssues } from './machinery';
 import { seedCashOperations, seedFinanceEvents, seedPartyOpenings, type Payment } from './finance';
 import { seedDisposals, seedPurchases, seedStockBatches } from './materials';
-import type { ManualWriteOff } from './finance';
+import type { ManualWriteOff, ShipmentClosure } from './finance';
 import { seedLosses, seedPlantings, seedSeasons } from './plantings';
 
 export const withFigures = (seed: ParcelSeed): Parcel => ({ ...seed, ...parcelFigures(seed) });
@@ -82,6 +82,8 @@ export const db = {
   writeOffDeleted: new Map<string, unknown>(),
   /** Maya forecast per kvartal (AN-125). */
   mayaForecasts: new Map<string, { expectedGram: number; price: number | null }>(),
+  /** Closed shipments by sale id (AN-112); the seed has none. */
+  shipmentClosures: new Map<string, ShipmentClosure>(),
   /** Issued access tokens -> user id. */
   tokens: new Map<string, string>(),
   /** Idempotency: POST clientUuid -> created record id. */
@@ -116,6 +118,7 @@ export function resetMockDb() {
   db.fuelSequence = 1;
   db.driverPaySequence = 1;
   db.mayaForecasts.clear();
+  db.shipmentClosures.clear();
   db.writeOffs = [];
   db.writeOffValues.clear();
   db.writeOffDeleted.clear();

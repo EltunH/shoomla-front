@@ -115,12 +115,22 @@ export type FinanceEvent = {
   dest: { country: string; market: string | null } | null;
   phiReason: string | null;
   shipReminderDays: number | null;
+  /** Sales this expense is a shipment cost of (`gsLinks`, P:12306, AN-112): out of the cost price, on the shipments. */
+  shipmentIds: string[] | null;
   /** R-26: who ordered it; who paid it (PAID only). */
   assignedById: string | null;
   paidById: string | null;
   status: 'CONFIRMED' | 'VOID';
   voidReason: string | null;
   createdAt: string;
+};
+
+/** A closed load's figures, frozen at the closing (P:16031, AN-112). */
+export type ShipmentClosure = {
+  closedAt: string;
+  closedById: string | null;
+  fullCost: number;
+  net: number;
 };
 
 /**
@@ -185,6 +195,7 @@ const event = (
   dest: null,
   phiReason: null,
   shipReminderDays: null,
+  shipmentIds: null,
   assignedById: null,
   paidById: null,
   status: 'CONFIRMED',
@@ -390,6 +401,18 @@ export const seedFinanceEvents = (): FinanceEvent[] => [
     businessDate: '2026-10-02',
     status: 'VOID',
     voidReason: 'səhv müştəri',
+  }),
+  // A shipment cost over two loads (P:12309: shared by weight), out of the cost price (N5).
+  event({
+    farmId: 'f1',
+    docNo: 'MS-007',
+    kind: 'EXPENSE',
+    categoryId: 'fc-f1-logistics',
+    amount: 32_000,
+    payment: 'RETRO',
+    businessDate: '2026-09-26',
+    note: 'Göndərmə xərci — GS-001 + GS-002',
+    shipmentIds: ['ev-gs-001', 'ev-gs-002'],
   }),
 ];
 

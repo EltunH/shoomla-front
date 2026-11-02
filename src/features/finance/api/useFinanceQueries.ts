@@ -2,6 +2,7 @@ import { keepPreviousData, skipToken, useQuery } from '@tanstack/react-query';
 import { EMPTY_SALE_FILTERS } from '../records';
 import type {
   SalaryPreviewRequest,
+  ShipmentFilters,
   WriteOffFilters,
   WriteOffPreviewRequest,
   MayaFilters,
@@ -59,6 +60,15 @@ export function useWriteOffsQuery(farmId: string | null, filters: WriteOffFilter
   return useQuery({
     queryKey: financeKeys.writeOffs(farmId, filters),
     queryFn: ({ signal }) => financeApi.writeOffs(farmId, filters, signal),
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** Göndərmələr (AN-112); the last answer stays while a filter or the next page loads. */
+export function useShipmentsQuery(farmId: string | null, filters: ShipmentFilters, limit: number) {
+  return useQuery({
+    queryKey: financeKeys.shipments(farmId, filters, limit),
+    queryFn: ({ signal }) => financeApi.shipments(farmId, filters, limit, signal),
     placeholderData: keepPreviousData,
   });
 }

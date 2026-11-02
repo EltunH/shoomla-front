@@ -1490,7 +1490,6 @@
       },
       "shipments": {
         "label": "Shipments",
-        "subtitle": "Each sale = one shipment — full cost of the load, open / closed",
         "action": "New sale (shipment)"
       },
       "storage-lots": {
@@ -2580,6 +2579,40 @@
       "coveredWarn": "Payments (advance / targeted / general) put {{amount}} on this record — voiding turns that amount into an advance for {{party}} (the money is not lost, it shows as an excess on the balance).",
       "partyFallback": "the party",
       "spent": "This income's cash is already spent: the {{farm}} cash box holds {{balance}}, the income is {{amount}} — voiding would take the cash box below zero. Bring money with an inter-farm transfer first, then void."
+    },
+    "shipments": {
+      "title": "Shipments — load cost",
+      "statCount": "Shipments",
+      "statRevenue": "Revenue",
+      "statNet": "Net profit",
+      "statNetSub": "{{complete}} fully costed · {{incomplete}} incomplete",
+      "tabs": {
+        "OPEN": "Open",
+        "CLOSED": "Closed",
+        "ALL": "All"
+      },
+      "seasonLabel": "Season",
+      "seasonAll": "All seasons",
+      "season": "Season {{year}}",
+      "search": "search: document, buyer, product…",
+      "colDoc": "Document",
+      "colParty": "Buyer",
+      "colProduct": "Product",
+      "colWeight": "Weight",
+      "colRevenue": "Revenue",
+      "colFull": "Full cost",
+      "colNet": "Net profit",
+      "openOf": "{{docNo}} — open the load card",
+      "closedSuffix": "closed",
+      "overdue": "open for {{age}} days · limit {{days}}",
+      "fullPartial": "{{amount}} + ?",
+      "rowTitle": "Load card — click the row",
+      "rowTitleIncomplete": "No production cost yet (no harvest fact / season cost for this variety) — the total is incomplete",
+      "margin": "margin {{percent}}%",
+      "incomplete": "cost incomplete",
+      "emptyFiltered": "No shipments for this filter.",
+      "empty": "No shipments yet — they appear here when a product sale (Income) is recorded.",
+      "more": "More — {{left}} left"
     }
   }
 }

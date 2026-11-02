@@ -5,6 +5,7 @@ import {
   balancesTodaySchema,
   balanceSummarySchema,
   interFarmSchema,
+  shipmentListSchema,
   writeOffJournalSchema,
   writeOffPreviewSchema,
   capexSummarySchema,
@@ -39,6 +40,7 @@ import {
 } from '../schemas';
 import type {
   CashCountRequest,
+  ShipmentFilters,
   WriteOffFilters,
   WriteOffPreviewRequest,
   WriteOffRequest,
@@ -68,6 +70,9 @@ type FarmScope = string | null;
 
 const farmQuery = (farmId: FarmScope): Record<string, string> => (farmId ? { farmId } : {});
 
+/** Göndərmələr shows 20 loads a page (P:12356). */
+export const SHIPMENT_PAGE = 20;
+
 /** Məsrəf groups open with 10 rows each and grow by 25 («Daha N göstər», QS-064, P:9037-9040). */
 export const EXPENSE_FIRST = 10;
 export const EXPENSE_MORE = 25;
@@ -90,6 +95,8 @@ export const financeKeys = {
     [...financeKeys.farm(body.farmId), 'write-off-preview', body] as const,
   writeOffs: (farmId: FarmScope, filters: WriteOffFilters) =>
     [...financeKeys.farm(farmId), 'write-offs', filters] as const,
+  shipments: (farmId: FarmScope, filters: ShipmentFilters, limit: number) =>
+    [...financeKeys.farm(farmId), 'shipments', filters, limit] as const,
   balancesToday: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'balances-today'] as const,
   balances: (farmId: FarmScope, filters: BalanceFilters) =>
     [...financeKeys.farm(farmId), 'balances', filters] as const,
@@ -215,6 +222,18 @@ export const financeApi = {
         ...(filters.q ? { q: filters.q } : {}),
         ...(filters.from ? { from: filters.from } : {}),
         ...(filters.to ? { to: filters.to } : {}),
+      },
+      ...signalOption(signal),
+    }),
+  /** Göndərmələr (AN-112, inferred path); an empty season or search is left out. */
+  shipments: (farmId: FarmScope, filters: ShipmentFilters, limit: number, signal?: AbortSignal) =>
+    apiRequest('/finance/shipments', shipmentListSchema, {
+      query: {
+        ...farmQuery(farmId),
+        status: filters.status,
+        ...(filters.season ? { season: filters.season } : {}),
+        ...(filters.q ? { q: filters.q } : {}),
+        limit: String(limit),
       },
       ...signalOption(signal),
     }),

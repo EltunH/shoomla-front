@@ -202,6 +202,53 @@ export const writeOffJournalSchema = z.object({
   ),
 });
 
+/** Göndərmələr tabs (P:12359): open, closed («Sonlandırılmış»), all. */
+export const shipmentStatusSchema = z.enum(['OPEN', 'CLOSED', 'ALL']);
+
+/**
+ * `GET /v1/finance/shipments?farmId&status&season&q&limit` (V6, P:1834-1885, logic P:12296-12371): one load per sale
+ * with its full cost (production at the live variety cost price + linked expenses + unreturned tara), net and margin,
+ * frozen once closed. Stats and tab counts are the server's. NOT IN BACKEND YET: AN-112, names (inferred), mocked.
+ */
+export const shipmentListSchema = z.object({
+  /** Over every row the filters keep, not only the page (P:12364); `count` also pages «Daha çox». */
+  stats: z.object({
+    count: z.number().int(),
+    revenue: z.number().int(),
+    /** Σ net of the complete loads; null when none is complete. */
+    net: z.number().int().nullable(),
+    completeCount: z.number().int(),
+    incompleteCount: z.number().int(),
+  }),
+  /** Tab counts after the season filter (P:12358). */
+  counts: z.object({ open: z.number().int(), closed: z.number().int(), all: z.number().int() }),
+  /** Season years with loads, newest first (P:12353). */
+  seasons: z.array(z.string()),
+  rows: z.array(
+    z.object({
+      /** The sale's id: the load is the sale (SSL:20). */
+      id: z.string(),
+      docNo: z.string(),
+      businessDate: z.string(),
+      partyName: z.string().nullable(),
+      product: z.string(),
+      quantityGram: z.number().int(),
+      revenue: z.number().int(),
+      /** The known part when incomplete («X + ?», P:12343). */
+      fullCost: z.number().int(),
+      /** Null while the variety has no cost price yet (no harvest fact or season cost): the load is incomplete. */
+      net: z.number().int().nullable(),
+      /** One decimal (P:12333). */
+      marginPercent: z.number().nullable(),
+      closedAt: z.string().nullable(),
+      ageDays: z.number().int(),
+      reminderDays: z.number().int(),
+      /** Open past its reminder days (P:12340). */
+      isOverdue: z.boolean(),
+    }),
+  ),
+});
+
 /**
  * `GET /v1/balances/summary?farmId`: section card totals and the receivable aging chips. NOT IN BACKEND YET
  * (docs/API_NEEDS.md AN-104, AN-103; inter-farm AN-102), path and names (inferred).

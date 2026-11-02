@@ -1490,7 +1490,6 @@
       },
       "shipments": {
         "label": "Göndərmələr",
-        "subtitle": "Hər satış = bir göndərmə — yükün tam mayası, açıq / sonlandırılmış",
         "action": "Yeni satış (göndərmə)"
       },
       "storage-lots": {
@@ -2580,6 +2579,40 @@
       "coveredWarn": "Bu qeydə ödənişlərdən (beh / hədəfli / ümumi) {{amount}} pay düşüb — ləğv etsən həmin məbləğ {{party}} üçün avansa çevriləcək (pul itmir, balansda artıq kimi görünəcək).",
       "partyFallback": "tərəf",
       "spent": "Bu gəlirin pulu artıq xərclənib: {{farm}} kassasında qalıq {{balance}}, gəlir isə {{amount}} — ləğv kassanı mənfiyə salar. Əvvəl bağlararası köçürmə ilə pul gətirin, sonra ləğv edin."
+    },
+    "shipments": {
+      "title": "Göndərmələr — partiya mayası",
+      "statCount": "Göndərmə",
+      "statRevenue": "Gəlir",
+      "statNet": "Net mənfəət",
+      "statNetSub": "{{complete}} tam-mayalı · {{incomplete}} natamam",
+      "tabs": {
+        "OPEN": "Açıq",
+        "CLOSED": "Sonlandırılmış",
+        "ALL": "Hamısı"
+      },
+      "seasonLabel": "Sezon",
+      "seasonAll": "Bütün sezonlar",
+      "season": "Sezon {{year}}",
+      "search": "axtar: sənəd, alıcı, məhsul…",
+      "colDoc": "Sənəd",
+      "colParty": "Alıcı",
+      "colProduct": "Məhsul",
+      "colWeight": "Çəki",
+      "colRevenue": "Gəlir",
+      "colFull": "Tam maya",
+      "colNet": "Net mənfəət",
+      "openOf": "{{docNo}} — partiya kartını aç",
+      "closedSuffix": "sonlandırılıb",
+      "overdue": "{{age}} gündür açıqdır · hədd {{days}}",
+      "fullPartial": "{{amount}} + ?",
+      "rowTitle": "Partiya kartı — sətrə klik",
+      "rowTitleIncomplete": "İstehsal mayası hələ yoxdur (bu sortda yığım faktı / sezon xərci) — cəm natamamdır",
+      "margin": "marja {{percent}}%",
+      "incomplete": "maya natamam",
+      "emptyFiltered": "Bu filtrdə göndərmə yoxdur.",
+      "empty": "Hələ göndərmə yoxdur — məhsul satışı (Gəlir) yazılanda burada avtomatik görünür.",
+      "more": "Daha çox — {{left}} qalıb"
     }
   }
 }

@@ -21,6 +21,7 @@ import { IncomeView } from './IncomeView';
 import { WriteOffRecordDialog } from './WriteOffRecordDialog';
 import { WriteOffsView } from './WriteOffsView';
 import { PeriodLockDialog } from './PeriodLockDialog';
+import { ShipmentsView } from './ShipmentsView';
 import type { TopUp } from './MoneyFormNotes';
 import type { InterFarmPair } from '../types';
 import { fromScaled, QEPIK_PER_MANAT } from '@/features/field-work';
@@ -40,7 +41,14 @@ const PRIMARY = {
 } as const satisfies Record<FinanceTab, string | null>;
 
 /** Sub-tabs whose header form is built (FINANCE_SPEC 8): the others show «tezliklə». */
-const LIVE: ReadonlySet<FinanceTab> = new Set(['income', 'cash', 'opex', 'capex', 'write-offs']);
+const LIVE: ReadonlySet<FinanceTab> = new Set([
+  'income',
+  'cash',
+  'opex',
+  'capex',
+  'shipments',
+  'write-offs',
+]);
 
 /** The header primary's drawer on the tabs that have one besides Məsrəf. */
 const DRAWER_OF: Partial<Record<FinanceTab, 'cash' | 'capex' | 'income' | 'writeOff'>> = {
@@ -48,16 +56,21 @@ const DRAWER_OF: Partial<Record<FinanceTab, 'cash' | 'capex' | 'income' | 'write
   cash: 'cash',
   capex: 'capex',
   income: 'income',
+  // «Yeni satış (göndərmə)»: a sale is a load, so it is the Gəlir drawer (P:16434).
+  shipments: 'income',
 };
 
-/** Subtitle per sub-tab (P:8536-8559); Ziyan has none in the prototype's title map (FINANCE_SPEC 1.1). */
+/**
+ * Subtitle per sub-tab (P:8536-8559); Ziyan has none in the prototype's title map (FINANCE_SPEC 1.1). Göndərmələr shows
+ * none either: its map entry is written after the Maliyyə line reads it (P:8556-8558), so the rendered page has no line.
+ */
 const SUBTITLE = {
   income: 'finance.tabs.income.subtitle',
   opex: 'finance.tabs.opex.subtitle',
   cash: 'finance.tabs.cash.subtitle',
   'cost-price': 'finance.tabs.cost-price.subtitle',
   capex: 'finance.tabs.capex.subtitle',
-  shipments: 'finance.tabs.shipments.subtitle',
+  shipments: null,
   'storage-lots': 'finance.tabs.storage-lots.subtitle',
   'write-offs': null,
 } as const satisfies Record<FinanceTab, string | null>;
@@ -160,6 +173,8 @@ export function FinanceView() {
         <CostPriceView key={farmId ?? 'all'} farmId={farmId} />
       ) : tab === 'capex' ? (
         <CapexView key={farmId ?? 'all'} farmId={farmId} />
+      ) : tab === 'shipments' ? (
+        <ShipmentsView key={farmId ?? 'all'} farmId={farmId} />
       ) : tab === 'write-offs' ? (
         <WriteOffsView key={farmId ?? 'all'} farmId={farmId} canWrite={permissions.canWrite} />
       ) : (

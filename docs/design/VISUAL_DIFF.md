@@ -468,3 +468,15 @@ The prototype demo has no monthly staff, so its modal cannot be opened: built fr
 | «İndi ödənilən» capped at salary minus advance | S8:214; the prototype caps at the salary                    |
 | Row wraps at 390                               | the name fell under the amount                              |
 | «+ İşçi əlavə et» disabled, «tezliklə»         | comes with the employee registry                            |
+
+## Finance 17q-1 (Göndərmələr)
+
+Prototype demo has no sales: header, stat tiles, tabs, season select, search and table heads measured equal at 1280
+(title, tiles 10px 13px, tabs 44px 8px 14px, select 13px/600, search 12.5px, th 11px); rows from the markup. 390: no
+side scroll.
+
+| Difference                         | Why                                                                                  |
+| ---------------------------------- | ------------------------------------------------------------------------------------ |
+| No header subtitle on Göndərmələr  | the rendered prototype has none: its map entry comes after the Maliyyə line (P:8556) |
+| Season = sale year in the mock     | the crop season of the sale comes from the backend (AN-112)                          |
+| No «Qayıtmayan tara» part in costs | tara is AN-90, lots AN-111                                                           |

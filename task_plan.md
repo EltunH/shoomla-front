@@ -291,7 +291,13 @@ Why: purchases, stocktake shortages and wages already write finance events; 16h 
 - 17p-1 (done 2026-11-02, 4043683): Ziyan journal read (AN-110 mocked).
 - 17p-2 (done 2026-11-02, 069a0bb): Ziyan value, detail, delete.
 - 17p-3 (done 2026-11-02, 85049d3): Ziyan «Yeni qeyd» record modal. 17p done.
-- Next: 17q Göndərmələr; iteration 2 (mocked) 17o kassa
+- 17q-1 (done 2026-11-02): V6 Göndərmələr list (P:1834-1885, logic P:12296-12371): stats, Açıq / Sonlandırılmış
+  / Hamısı, season, search, 20 per page; header «Yeni satış (göndərmə)» opens the Gəlir drawer (P:16434). Mock: full
+  maya = weight × farm-variety maya + linked expenses (`shipmentIds`, weight shares). Verify: test list + filters.
+- 17q-2 (pending): partiya kartı in F6 of a sale (P:3391-3426, P:16000-16046), reminder days, close / reopen (Sahib,
+  P:4360-4375) with frozen figures.
+- 17q-3 (pending): Məsrəf drawer «Göndərməyə bağla» (P:5890-5923, P:15625-15667) + «+ Xərc əlavə et» from the card.
+- Next after 17q: 17r Saxlama lotları; iteration 2 (mocked) 17o kassa
   count + inter-farm, 17p Ziyan, 17q Göndərmələr, 17r Saxlama lotları, 17s export / date edit / forecast (spec 8).
 
 ## Phase W - Frontend wiki as the single entry point (owner 2026-10-28)
