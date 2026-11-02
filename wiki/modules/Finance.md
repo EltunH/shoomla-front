@@ -93,6 +93,20 @@ purchases, stocktake shortages and the [[Field Work]] wages already write financ
   amber + required reason sent as `lateReason`. Header «Yeni məsrəf» live. `ComingSoon` is `relative` (its sr-only
   hint widened finance pages to 432px on phones). Parity with screenshots 1280 / 390 equal. Review high: 10 findings,
   9 fixed. Verify 179 tests, i18n 1575; e2e finance 4. Next: 17i Sərmayə.
+- **17p-3 done (repo 85049d3)**: `WriteOffRecordDialog` «Ziyan qeydi» (F12, P:6627-6700, logic P:13633-13690) from the
+  header «Yeni qeyd» on the Ziyan tab (label from the empty text, P:13607; the prototype's header label is not
+  verified). Date (≤ today), category (`manualWriteOffCategorySchema`: Məhsul, Material, Texnika, İnfrastruktur, Digər),
+  farm, kvartal (SearchSelect, Məsrəf drawer names) with «son 14 gündə görülən işlər» and their responsible (N4b),
+  material from the farm's stock (SearchSelect «… — anbarda X», flow note, FIFO value hint, «Anbarda yalnız X» block),
+  machinery from the registry (hint without the purchase price: no price in the machines read, AN-62), infrastructure
+  note, «journal only» note, description ≥ 3, quantity / unit / value / reason. `POST /v1/finance/write-offs/preview`
+  -> `{material{availableMilli, value, isOver}, recentWorks[]}`, `POST /v1/finance/write-offs` (AN-110, mocked): a
+  material record moves the stock FIFO to unusable, takes the FIFO value when none is typed and writes a `dsp-wo-`
+  disposal so Materials sees it (the journal shows the record once); R-52 on the day. Not modelled: the kvartal's field
+  material (the prototype takes it from the kvartal; ours always from the stock). Card 880px from 960px, 14px controls
+  (from the markup: the prototype's modal did not open in the script). Review high: 10 findings, 10 fixed (the worst:
+  the FIFO value read the purchase price, not the effective one after a late price). 242 tests, 2171 i18n keys, e2e
+  finance 10/10.
 - **17p-2 done (repo 069a0bb)**: `WriteOffDialogs` - the row is an overlay button to «Ziyan qeydi — detal» (P:6528-6551:
   date and time, category, object, description, quantity «— çıxarılıb» for trees, value, reason, who, source text per
   `source`; «Kvartal/cərgə detalına keç» to the parcel when `parcelId`; the land page takes no row in the URL yet, so
@@ -292,4 +306,4 @@ the prototype for UI, the backend for data and rules; a real conflict goes to [[
 
 ## Next
 
-17p-3 «+ Yeni qeyd» Ziyan record modal (P:6627-6700: category, farm, kvartal, material / machinery flows, recent works, value, reason).
+17q Göndərmələr (shipments, AN-112, mocked).

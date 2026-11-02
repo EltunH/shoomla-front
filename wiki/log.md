@@ -417,3 +417,8 @@ Back to [[index]].
 - Row detail with source and the kvartal link; writers write / change / clear a value and delete non-tree rows through the confirm (stock warning on disposals); mocked AN-110 writes.
 - Review high: 8 findings, 8 fixed (the worst: a written value could never be corrected). 239 tests, 2124 i18n keys.
 - Repo 069a0bb on `feat/finance-17i`. Next: 17p-3. Pages: [[Finance]], [[Module Status]], [[API Needs]], [[index]].
+
+## [2026-11-02] build | Finance 17p-3 - Ziyan record modal
+- «Yeni qeyd»: category, farm, kvartal with recent works, material from stock (FIFO, unusable, a disposal in Materials), machinery, value, reason; mocked AN-110. Ziyan journal done.
+- Review high: 10 findings, 10 fixed (the worst: FIFO value from the purchase price, not the effective one). 242 tests, 2171 i18n keys, e2e finance 10/10.
+- Repo 85049d3 on `feat/finance-17i`. Next: 17q. Pages: [[Finance]], [[Module Status]], [[API Needs]], [[index]].

@@ -339,7 +339,8 @@ recommendationNo, missing[], extra[]}` -> `CompleteAgronomyGate` after the dose 
    - 17o-2 done (7fa662b): inter-farm debts + «Qaytar». Review high: 7 findings, 7 fixed. 234 tests, 2049 i18n keys, e2e finance 10/10.
    - 17p-1 done (4043683): Ziyan read. Review high: 10 findings, 10 fixed. 235 tests, 2085 i18n keys, e2e finance 10/10.
    - 17p-2 done (069a0bb): Ziyan value, detail, delete. Review high: 8 findings, 8 fixed. 239 tests, 2124 i18n keys.
-   - NEXT: 17p-3 Ziyan «+ Yeni qeyd» modal.
+   - 17p-3 done (85049d3): Ziyan record modal. Review high: 10 findings, 10 fixed. 242 tests, 2171 i18n keys, e2e finance 10/10. 17p done.
+   - NEXT: 17q Göndərmələr (AN-112, mocked).
      - Earlier pointer: 15f PHI / harvest window / agronomy / late-season gates. The sticky actions column over the fact column at
        1280 is the prototype's own layout (table `min-width:1200px`, actions `sticky right:0`, P:1325-1385) - parity, no fix.
    - Earlier NEXT (now phase 15): field work iteration 2 (FIELD_WORK_SPEC 8.2) - attendance tab and material lines first, or the next module

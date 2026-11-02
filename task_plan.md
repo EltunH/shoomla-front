@@ -290,7 +290,8 @@ Why: purchases, stocktake shortages and wages already write finance events; 16h 
 - 17o-2 (done 2026-11-02, 7fa662b): inter-farm debts + «Qaytar» (AN-102 mocked).
 - 17p-1 (done 2026-11-02, 4043683): Ziyan journal read (AN-110 mocked).
 - 17p-2 (done 2026-11-02, 069a0bb): Ziyan value, detail, delete.
-- Next: 17p-3 Ziyan record modal; iteration 2 (mocked) 17o kassa
+- 17p-3 (done 2026-11-02, 85049d3): Ziyan «Yeni qeyd» record modal. 17p done.
+- Next: 17q Göndərmələr; iteration 2 (mocked) 17o kassa
   count + inter-farm, 17p Ziyan, 17q Göndərmələr, 17r Saxlama lotları, 17s export / date edit / forecast (spec 8).
 
 ## Phase W - Frontend wiki as the single entry point (owner 2026-10-28)
