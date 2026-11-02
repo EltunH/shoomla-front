@@ -93,6 +93,21 @@ purchases, stocktake shortages and the [[Field Work]] wages already write financ
   amber + required reason sent as `lateReason`. Header «Yeni məsrəf» live. `ComingSoon` is `relative` (its sr-only
   hint widened finance pages to 432px on phones). Parity with screenshots 1280 / 390 equal. Review high: 10 findings,
   9 fixed. Verify 179 tests, i18n 1575; e2e finance 4. Next: 17i Sərmayə.
+- **17q-1 done (repo ec29572)**: tab «Göndərmələr» = `ShipmentsView` (V6, P:1834-1885, logic P:12296-12371): card
+  «Göndərmələr — partiya mayası», stat tiles «Göndərmə · Gəlir · Net mənfəət» («{n} tam-mayalı · {m} natamam» when some
+  loads lack a cost price), tabs «Açıq · N / Sonlandırılmış · N / Hamısı · N» (default Açıq), season select, debounced
+  search, table «Sənəd · Alıcı · Məhsul · Çəki · Gəlir · Tam maya · Net mənfəət» (amber «N gündür açıqdır · hədd M»,
+  «X + ?» / «—» and «maya natamam» while incomplete, «marja X%»), 20 per page «Daha çox — N qalıb» (paging resets when
+  a filter, or the debounced search, changes). `GET /v1/finance/shipments?farmId&status&season&q&limit` -> `{stats,
+  counts, seasons, rows}` (AN-112, mocked): one load per live sale with a weight; full cost = weight × farm-variety maya
+  (exact «{meyvə} — {sort}» match) + linked expenses shared by weight; linked expenses (`shipmentIds`, the prototype's
+  `gsLinks`) leave the cost price (N5, P:11968); reminder days = the sale's `shipReminderDays`, at least 1, default 30.
+  Seed MS-007 (Logistika, köhnə qeyd) links GS-001 + GS-002, so the Məsrəf totals moved by 320 ₼. A row opens F6 of the
+  sale; the header «Yeni satış (göndərmə)» opens the Gəlir drawer (P:16434). No header subtitle: the rendered prototype
+  has none (its map entry is written after the Maliyyə line reads it, P:8556-8558). Not modelled: unreturned tara
+  (AN-90), lots (AN-111), the crop season (mock uses the sale year). Parity 1280 equal (demo has no sales: chrome only),
+  390 no side scroll. Review high: 6 findings, 5 fixed, kept 1 (an expense whose loads are all void stays out of the cost
+  price, like P:11968). 244 tests, 2200 i18n keys, e2e finance 10/10.
 - **17p-3 done (repo 85049d3)**: `WriteOffRecordDialog` «Ziyan qeydi» (F12, P:6627-6700, logic P:13633-13690) from the
   header «Yeni qeyd» on the Ziyan tab (label from the empty text, P:13607; the prototype's header label is not
   verified). Date (≤ today), category (`manualWriteOffCategorySchema`: Məhsul, Material, Texnika, İnfrastruktur, Digər),
@@ -306,4 +321,8 @@ the prototype for UI, the backend for data and rules; a real conflict goes to [[
 
 ## Next
 
-17q Göndərmələr (shipments, AN-112, mocked).
+17q-2: partiya kartı in F6 of a sale (P:3391-3426, logic P:16000-16046: MADDƏ · DETAL · PAY · MƏBLƏĞ · ₼/KQ rows,
+CƏM MAYA / SATIŞ / NET MƏNFƏƏT, live hint, «Xatırlatma» days), «Göndərməni sonlandır» / «Yenidən aç» (Sahib only,
+modal P:4360-4375, reopen reason ≥ 3, incomplete maya cannot close, frozen figures). Then 17q-3: Məsrəf drawer
+«Göndərməyə bağla» (P:5890-5923, P:15625-15667, exclusive with lots R-41a, closed loads refused) and «+ Xərc əlavə et»
+from the card (prefilled Logistika, P:16014).
