@@ -73,6 +73,13 @@
   --color-pending-row: #fefce8;
   --color-variety: #7c3aed;
   --color-variety-soft: #f3e8ff;
+  /* Ziyan category chips (P:13548): produce, machinery, infrastructure; the row's time (P:1987). */
+  --color-produce-soft: #ffedd5;
+  --color-machinery: #7c3aed;
+  --color-machinery-soft: #f3e8ff;
+  --color-infra: #0f766e;
+  --color-infra-soft: #ccfbf1;
+  --color-faint: #b6c2d1;
   --color-export: #6d28d9;
   --color-export-soft: #f5f3ff;
   --color-forecast-border: #ddd6fe;

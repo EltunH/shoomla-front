@@ -2,6 +2,7 @@ import { keepPreviousData, skipToken, useQuery } from '@tanstack/react-query';
 import { EMPTY_SALE_FILTERS } from '../records';
 import type {
   SalaryPreviewRequest,
+  WriteOffFilters,
   MayaFilters,
   MayaForecastRequest,
   BalanceFilters,
@@ -40,6 +41,15 @@ export function useBalanceSummaryQuery(farmId: string | null) {
   return useQuery({
     queryKey: financeKeys.balanceSummary(farmId),
     queryFn: ({ signal }) => financeApi.balanceSummary(farmId, signal),
+  });
+}
+
+/** Ziyan journal (AN-110); the last answer stays while a filter reloads. */
+export function useWriteOffsQuery(farmId: string | null, filters: WriteOffFilters) {
+  return useQuery({
+    queryKey: financeKeys.writeOffs(farmId, filters),
+    queryFn: ({ signal }) => financeApi.writeOffs(farmId, filters, signal),
+    placeholderData: keepPreviousData,
   });
 }
 

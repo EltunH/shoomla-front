@@ -104,6 +104,66 @@ export const interFarmSchema = z.object({
   payable: z.array(interFarmPairSchema),
 });
 
+/** Ziyan categories (P:13578): tree loss, produce, material, count difference, machinery, infrastructure, other. */
+export const writeOffCategorySchema = z.enum([
+  'TREE_LOSS',
+  'PRODUCE',
+  'MATERIAL',
+  'COUNT_DIFF',
+  'MACHINERY',
+  'INFRASTRUCTURE',
+  'OTHER',
+]);
+
+/** One Ziyan row (P:13552-13571): a tree loss, a stock disposal or a manual record; names (inferred), AN-110. */
+const writeOffRowSchema = z.object({
+  id: z.string(),
+  /** Where it comes from: auto rows (tree loss, disposal, count) or a manual record (17p-2). */
+  source: z.enum(['TREE_LOSS', 'DISPOSAL', 'COUNT', 'MANUAL']),
+  category: writeOffCategorySchema,
+  businessDate: z.string(),
+  /** «HH:MM» of the writing on that day, when known. */
+  time: z.string().nullable(),
+  /** What was lost and where («Qızıl əhmədi — Alma bağı · Kvartal 4 · cərgə 60–62»). */
+  object: z.string(),
+  /** The typed description, when it is not already the object. */
+  description: z.string().nullable(),
+  reason: z.string().nullable(),
+  treeCount: z.number().int().nullable(),
+  quantityMilli: z.number().int().nullable(),
+  unit: z.string().nullable(),
+  /** Value in qəpik, written later and optional; null = not written. */
+  value: z.number().int().nullable(),
+  createdByName: z.string().nullable(),
+});
+
+/**
+ * `GET /v1/finance/write-offs?farmId&category&q&from&to` (V8, P:1940-2012): the Ziyan journal. Stats, chip counts and
+ * month sums are the server's. NOT IN BACKEND YET: AN-110, path and names (inferred), mocked in MSW.
+ */
+export const writeOffJournalSchema = z.object({
+  stats: z.object({
+    value: z.number().int(),
+    valuedCount: z.number().int(),
+    rowCount: z.number().int(),
+    treeTotal: z.number().int(),
+    treeRowCount: z.number().int(),
+    manualCount: z.number().int(),
+    autoCount: z.number().int(),
+  }),
+  /** Every category with rows before the filters (the chip counts). */
+  categories: z.array(z.object({ category: writeOffCategorySchema, count: z.number().int() })),
+  months: z.array(
+    z.object({
+      month: z.string(),
+      rowCount: z.number().int(),
+      treeTotal: z.number().int(),
+      value: z.number().int(),
+      rows: z.array(writeOffRowSchema),
+    }),
+  ),
+});
+
 /**
  * `GET /v1/balances/summary?farmId`: section card totals and the receivable aging chips. NOT IN BACKEND YET
  * (docs/API_NEEDS.md AN-104, AN-103; inter-farm AN-102), path and names (inferred).

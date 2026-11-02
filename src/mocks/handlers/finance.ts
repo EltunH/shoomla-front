@@ -2,7 +2,13 @@ import { http } from 'msw';
 import { z } from 'zod';
 import type { Role } from '@/features/auth';
 import type { Party } from '@/features/registry';
-import { cashbookKindSchema, type CashbookRow, type InterFarmPair } from '@/features/finance';
+import {
+  cashbookKindSchema,
+  writeOffCategorySchema,
+  type CashbookRow,
+  type InterFarmPair,
+  type WriteOffRow,
+} from '@/features/finance';
 import { env } from '@/shared/config/env';
 import { formatMoney } from '@/shared/lib/format';
 import { db } from '../db';
@@ -682,6 +688,65 @@ function interFarmPairs() {
   }
   return pairs.sort((x, y) => y.amount - x.amount);
 }
+/**
+ * AN-110 (prototype P:13552-13571): the Ziyan rows of a farm scope, newest first - tree losses (plantings), stock
+ * disposals (materials); manual records come with 17p-2. Mock only: the figures below are the backend's job.
+ */
+function writeOffRows(farmIds: string[]): (WriteOffRow & { createdAt: string })[] {
+  const level2 = (farmId: string) => FARM_SETTINGS[farmId]?.terminologyL2 ?? 'Kvartal';
+  const trees = db.losses.flatMap((loss) => {
+    const planting = db.plantings.find((item) => item.id === loss.plantingId);
+    const parcel = db.parcels.find((item) => item.id === planting?.parcelId);
+    if (!planting || !parcel || !farmIds.includes(parcel.farmId)) return [];
+    const variety = VARIETIES.find((item) => item.id === planting.varietyId)?.name ?? '';
+    const product = PRODUCTS.find((item) => item.id === parcel.productId)?.name ?? '';
+    const rows =
+      loss.fromRow === null
+        ? ''
+        : ` · cərgə ${String(loss.fromRow)}${loss.toRow !== null && loss.toRow > loss.fromRow ? `–${String(loss.toRow)}` : ''}`;
+    return [
+      {
+        id: `tree-${loss.id}`,
+        source: 'TREE_LOSS' as const,
+        category: 'TREE_LOSS' as const,
+        businessDate: loss.lossDate,
+        time: null,
+        object: `${variety} — ${product} bağı · ${level2(parcel.farmId)} ${String(parcel.position ?? '')}${rows}`,
+        description: null,
+        reason: loss.reason || null,
+        treeCount: loss.qty,
+        quantityMilli: null,
+        unit: null,
+        value: null,
+        createdByName: null,
+        createdAt: loss.createdAt,
+      },
+    ];
+  });
+  const disposals = db.disposals
+    .filter((item) => farmIds.includes(item.farmId))
+    .map((item) => ({
+      id: `disp-${item.id}`,
+      source: 'DISPOSAL' as const,
+      category: 'MATERIAL' as const,
+      businessDate: item.businessDate,
+      time: null,
+      object: item.materialName,
+      description: null,
+      reason: item.reason || null,
+      treeCount: null,
+      quantityMilli: item.quantityMilli,
+      unit: item.unit,
+      value: item.value ?? null,
+      createdByName: null,
+      createdAt: item.createdAt,
+    }));
+  return [...trees, ...disposals].sort(
+    (a, b) =>
+      b.businessDate.localeCompare(a.businessDate) || b.createdAt.localeCompare(a.createdAt),
+  );
+}
+
 /** The pairs a farm scope sees: other farms owe it (receivable), it owes them (payable). */
 const interFarmOf = (farmIds: string[]) => {
   const pairs = interFarmPairs();
@@ -2512,8 +2577,14 @@ export const financeHandlers = [
         ...(exported.length ? [channelCard('EXPORT', exported, salesTotal)] : []),
       ].toSorted((a, b) => b.amount - a.amount),
       denominator: denominatorOf(harvestedGram, soldGram),
-      // The Ziyan journal comes with 17p (AN-110).
-      writeOffs: null,
+      // «Ziyan — bu il» (P:13620-13621): this year's Ziyan rows, info only (out of profit).
+      writeOffs: (() => {
+        const year = todayIso().slice(0, 4);
+        const rows = writeOffRows(farmIds).filter((row) => row.businessDate.startsWith(year));
+        return rows.length === 0
+          ? null
+          : { amount: rows.reduce((sum, row) => sum + (row.value ?? 0), 0), count: rows.length };
+      })(),
     });
   }),
   // W4b `GET /v1/finance/product-balance` (S8:208); field names AN-100.
@@ -3039,6 +3110,65 @@ export const financeHandlers = [
     db.payments = db.payments.map((item) => (item.id === payment.id ? voided : item));
     return ok(voided);
   }),
+  // AN-110 (inferred path): the Ziyan journal with its stats, chip counts and month sums.
+  http.get(`${v1}/finance/write-offs`, ({ request }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const scoped = farmsOf(request);
+    if (!scoped) return outOfScope();
+    const query = params(request);
+    const category = query.get('category');
+    const q = (query.get('q') ?? '').trim().toLocaleLowerCase('az');
+    const from = query.get('from') ?? '';
+    const to = query.get('to') ?? '';
+    const all = writeOffRows(scoped.map((farm) => farm.id));
+    const rows = all.filter(
+      (row) =>
+        (!category || row.category === category) &&
+        (!q ||
+          `${row.object} ${row.reason ?? ''} ${row.createdByName ?? ''}`
+            .toLocaleLowerCase('az')
+            .includes(q)) &&
+        (!from || row.businessDate >= from) &&
+        (!to || row.businessDate <= to),
+    );
+    const sum = (items: typeof rows, pick: (row: (typeof rows)[number]) => number | null) =>
+      items.reduce((total, row) => total + (pick(row) ?? 0), 0);
+    const treeRows = rows.filter((row) => row.source === 'TREE_LOSS');
+    const autoCount = rows.filter(
+      (row) => row.source === 'TREE_LOSS' || row.source === 'COUNT',
+    ).length;
+    const monthKeys = [...new Set(rows.map((row) => row.businessDate.slice(0, 7)))];
+    return ok({
+      stats: {
+        value: sum(rows, (row) => row.value),
+        valuedCount: rows.filter((row) => (row.value ?? 0) > 0).length,
+        rowCount: rows.length,
+        treeTotal: sum(treeRows, (row) => row.treeCount),
+        treeRowCount: treeRows.length,
+        manualCount: rows.length - autoCount,
+        autoCount,
+      },
+      categories: writeOffCategorySchema.options
+        .map((item) => ({
+          category: item,
+          count: all.filter((row) => row.category === item).length,
+        }))
+        .filter((item) => item.count > 0),
+      months: monthKeys.map((month) => {
+        const inMonth = rows.filter((row) => row.businessDate.startsWith(month));
+        return {
+          month,
+          rowCount: inMonth.length,
+          treeTotal: sum(inMonth, (row) => row.treeCount),
+          value: sum(inMonth, (row) => row.value),
+          // `createdAt` only orders the mock rows; the schema leaves it out.
+          rows: inMonth,
+        };
+      }),
+    });
+  }),
+
   // AN-102 (inferred path): NET inter-farm debts of the scope, biggest first.
   http.get(`${v1}/inter-farm`, ({ request }) => {
     const denied = guard(request, READERS);

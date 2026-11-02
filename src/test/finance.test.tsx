@@ -13,7 +13,7 @@ import { ok } from '@/mocks/respond';
 import { configureApiAuth } from '@/shared/api';
 import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
-import { formatDate, formatKg, formatMoney } from '@/shared/lib/format';
+import { formatDate, formatKg, formatMoney, formatNumber } from '@/shared/lib/format';
 import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
 
@@ -55,7 +55,7 @@ test('finance page: Gəlir by default, the daily tabs, «Daha çox» and the tab
   await user.click(tabButton(t('finance.more')));
   await user.click(tabButton(t('finance.tabs.write-offs.label')));
   expect(router.state.location.search).toBe('?tab=write-offs');
-  expect(screen.getByText(t('finance.notBuilt'))).toBeVisible();
+  expect(await screen.findByText(t('finance.writeOffs.note'))).toBeVisible();
   expect(screen.queryByText(t('finance.tabs.capex.subtitle'))).toBeNull();
   // Only «İxrac» in the header: no sub-tab's primary.
   for (const id of ['income', 'opex', 'cash', 'capex', 'shipments', 'storage-lots'] as const) {
@@ -2888,4 +2888,64 @@ test('F10 mock: an employee advance lowers what may leave the kassa, readers get
   });
   signInAs('baxis@shoomla.az');
   expect((await financeApi.salaries('f1', month)).rows).toEqual([]);
+});
+
+// V8 Ziyan journal (FINANCE_SPEC 2.8, 17p-1, AN-110 mocked).
+test('Ziyan: stats, months and rows come from the backend; chips, search and a reversed range filter', async () => {
+  const requests: URL[] = [];
+  const onRequest = ({ request }: { request: Request }) => {
+    const url = new URL(request.url);
+    if (url.pathname.endsWith('/finance/write-offs')) requests.push(url);
+  };
+  server.events.on('request:start', onRequest);
+  try {
+    signInAs('sahib@shoomla.az');
+    const { user } = renderApp(`${MODULE_PATHS.finance}?tab=write-offs`);
+    const fruitLosses = db.losses.filter((loss) =>
+      db.parcels.some(
+        (parcel) =>
+          parcel.farmId === 'f1' &&
+          parcel.id === db.plantings.find((item) => item.id === loss.plantingId)?.parcelId,
+      ),
+    );
+    const trees = fruitLosses.reduce((sum, loss) => sum + loss.qty, 0);
+    expect(trees).toBeGreaterThan(0);
+    expect(
+      await screen.findByText(
+        t('finance.writeOffs.treeCount', { count: trees, n: formatNumber(trees) }),
+        {
+          selector: 'div',
+        },
+      ),
+    ).toBeVisible();
+    expect(screen.getByText(t('finance.writeOffs.note'))).toBeVisible();
+    expect(screen.getAllByText('Quruma').length).toBeGreaterThan(0);
+
+    await user.click(
+      screen.getByRole('button', {
+        name: new RegExp(`^${t('finance.writeOffs.categories.TREE_LOSS')}`),
+      }),
+    );
+    await waitFor(() => expect(requests.at(-1)?.searchParams.get('category')).toBe('TREE_LOSS'));
+    await user.type(screen.getByRole('textbox', { name: t('finance.writeOffs.search') }), 'quru');
+    await waitFor(() => expect(requests.at(-1)?.searchParams.get('q')).toBe('quru'));
+
+    fireEvent.change(screen.getByLabelText(t('finance.writeOffs.from')), {
+      target: { value: '2026-10-01' },
+    });
+    // From October on, the July «Quruma» loss is out.
+    await waitFor(() => expect(requests.at(-1)?.searchParams.get('from')).toBe('2026-10-01'));
+    await waitFor(() => expect(screen.queryByText('Quruma')).toBeNull());
+    fireEvent.change(screen.getByLabelText(t('finance.writeOffs.to')), {
+      target: { value: '2026-09-01' },
+    });
+    expect(await screen.findByText(t('finance.writeOffs.rangeBad'))).toBeVisible();
+    // A reversed range is ignored (P:13583): the July row is back, and no request carries it.
+    expect(await screen.findByText('Quruma')).toBeVisible();
+    expect(requests.some((url) => url.searchParams.get('to') === '2026-09-01')).toBe(false);
+    await user.click(screen.getByRole('button', { name: t('finance.writeOffs.clear') }));
+    await waitFor(() => expect(requests.at(-1)?.searchParams.get('category')).toBeNull());
+  } finally {
+    server.events.removeListener('request:start', onRequest);
+  }
 });

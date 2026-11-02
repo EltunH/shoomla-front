@@ -5,6 +5,7 @@ import {
   balancesTodaySchema,
   balanceSummarySchema,
   interFarmSchema,
+  writeOffJournalSchema,
   capexSummarySchema,
   incomePreviewSchema,
   mayaCategoriesSchema,
@@ -37,6 +38,7 @@ import {
 } from '../schemas';
 import type {
   CashCountRequest,
+  WriteOffFilters,
   SalaryPreviewRequest,
   SalaryRequest,
   MayaFilters,
@@ -81,6 +83,8 @@ export const financeKeys = {
     [...financeKeys.farm(farmId), 'cashbook', filters] as const,
   balanceSummary: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'balance-summary'] as const,
   interFarm: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'inter-farm'] as const,
+  writeOffs: (farmId: FarmScope, filters: WriteOffFilters) =>
+    [...financeKeys.farm(farmId), 'write-offs', filters] as const,
   balancesToday: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'balances-today'] as const,
   balances: (farmId: FarmScope, filters: BalanceFilters) =>
     [...financeKeys.farm(farmId), 'balances', filters] as const,
@@ -194,6 +198,18 @@ export const financeApi = {
         ...(filters.q ? { q: filters.q } : {}),
         ...(filters.kind ? { kind: filters.kind } : {}),
         limit: String(CASHBOOK_LIMIT),
+      },
+      ...signalOption(signal),
+    }),
+  /** Ziyan journal (AN-110, inferred path); empty filters are left out. */
+  writeOffs: (farmId: FarmScope, filters: WriteOffFilters, signal?: AbortSignal) =>
+    apiRequest('/finance/write-offs', writeOffJournalSchema, {
+      query: {
+        ...farmQuery(farmId),
+        ...(filters.category ? { category: filters.category } : {}),
+        ...(filters.q ? { q: filters.q } : {}),
+        ...(filters.from ? { from: filters.from } : {}),
+        ...(filters.to ? { to: filters.to } : {}),
       },
       ...signalOption(signal),
     }),

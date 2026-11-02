@@ -18,6 +18,7 @@ import { ExpenseView } from './ExpenseView';
 import { FinanceTabs } from './FinanceTabs';
 import { IncomeDrawer } from './IncomeDrawer';
 import { IncomeView } from './IncomeView';
+import { WriteOffsView } from './WriteOffsView';
 import { PeriodLockDialog } from './PeriodLockDialog';
 import type { TopUp } from './MoneyFormNotes';
 import type { InterFarmPair } from '../types';
@@ -155,6 +156,8 @@ export function FinanceView() {
         <CostPriceView key={farmId ?? 'all'} farmId={farmId} />
       ) : tab === 'capex' ? (
         <CapexView key={farmId ?? 'all'} farmId={farmId} />
+      ) : tab === 'write-offs' ? (
+        <WriteOffsView key={farmId ?? 'all'} farmId={farmId} />
       ) : (
         <EmptyState title={t(`finance.tabs.${tab}.label`)} description={t('finance.notBuilt')} />
       )}

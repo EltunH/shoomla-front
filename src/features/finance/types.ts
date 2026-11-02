@@ -15,6 +15,8 @@ import type {
   cashCountPreviewSchema,
   cashCountSchema,
   interFarmSchema,
+  writeOffCategorySchema,
+  writeOffJournalSchema,
   partyBalanceSchema,
   paymentDirectionSchema,
   paymentFormSchema,
@@ -111,6 +113,15 @@ export type CashOperationPreview = z.infer<typeof cashOperationPreviewSchema>;
 export type CashOperation = z.infer<typeof cashOperationSchema>;
 export type CashCountPreview = z.infer<typeof cashCountPreviewSchema>;
 export type CashCount = z.infer<typeof cashCountSchema>;
+export type WriteOffCategory = z.infer<typeof writeOffCategorySchema>;
+export type WriteOffJournal = z.infer<typeof writeOffJournalSchema>;
+export type WriteOffRow = WriteOffJournal['months'][number]['rows'][number];
+export type WriteOffFilters = {
+  category: WriteOffCategory | null;
+  q: string;
+  from: string;
+  to: string;
+};
 export type InterFarmPair = z.infer<typeof interFarmSchema>['receivable'][number];
 export type CashCountRequest = {
   farmId: string;
