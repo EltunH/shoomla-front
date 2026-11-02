@@ -93,6 +93,20 @@ purchases, stocktake shortages and the [[Field Work]] wages already write financ
   amber + required reason sent as `lateReason`. Header «Yeni məsrəf» live. `ComingSoon` is `relative` (its sr-only
   hint widened finance pages to 432px on phones). Parity with screenshots 1280 / 390 equal. Review high: 10 findings,
   9 fixed. Verify 179 tests, i18n 1575; e2e finance 4. Next: 17i Sərmayə.
+- **17q-2 done (repo 81e1616)**: `ShipmentCard` in F6 of a sale that is a load (`isShipment` on `GET
+  /v1/finance/events/{id}`), between the crew and payments blocks (P:3391-3426): green block «PARTİYA KARTI — yükün tam
+  mayası (canlı)» / «— SONLANDIRILIB ({tarix saat})», Yerli / İxrac chip (blue with «→ ölkə · bazar»), table «MADDƏ ·
+  DETAL · PAY · MƏBLƏĞ · ₼/KQ» (İstehsal «{kq} × {maya} — canlı sort-maya» or «yığım faktı … yoxdur»; linked expenses
+  «{№} · {kateqoriya}», party · date · veriləcək / köhnə qeyd · «qeydin cəmi», share «X × N%»; «Qayıtmayan tara»), totals
+  CƏM MAYA / SATIŞ / NET MƏNFƏƏT with per-kq figures, live or frozen hint, «Xatırlatma: N gün …» (writers, saved on blur,
+  < 1 refused before any request). Footer for the Sahib (`canCloseShipment`): «Göndərməni sonlandır» (incomplete maya =
+  toast, no dialog, P:16021) / «Yenidən aç» (reason ≥ 3), both through [[ConfirmDialog]] `tone="primary"` (owner rule;
+  the prototype's own 440px card says «İmtina»). `GET /v1/finance/shipments/{id}`, `PUT …/reminder`, `POST …/close`,
+  `POST …/reopen` (AN-112, mocked; closing freezes `lines` and totals, `closedAt` is an ISO instant shown local with the
+  new `formatDateTime`). Rules `ship-incomplete`, `ship-closed` / `ship-open` have their own toasts. The card table
+  scrolls sideways on a phone (`min-w-[520px]`). `signedMoney` / `percentText` moved to `records.ts` (MayaExplain reuses
+  it). Prototype demo has no sales: built from its markup, checked by screenshot. Review high: 10 findings, 9 fixed,
+  kept 1 (the mock builds every card per request: MSW only). 248 tests, 2246 i18n keys, e2e finance 10/10.
 - **17q-1 done (repo ec29572)**: tab «Göndərmələr» = `ShipmentsView` (V6, P:1834-1885, logic P:12296-12371): card
   «Göndərmələr — partiya mayası», stat tiles «Göndərmə · Gəlir · Net mənfəət» («{n} tam-mayalı · {m} natamam» when some
   loads lack a cost price), tabs «Açıq · N / Sonlandırılmış · N / Hamısı · N» (default Açıq), season select, debounced
@@ -321,8 +335,6 @@ the prototype for UI, the backend for data and rules; a real conflict goes to [[
 
 ## Next
 
-17q-2: partiya kartı in F6 of a sale (P:3391-3426, logic P:16000-16046: MADDƏ · DETAL · PAY · MƏBLƏĞ · ₼/KQ rows,
-CƏM MAYA / SATIŞ / NET MƏNFƏƏT, live hint, «Xatırlatma» days), «Göndərməni sonlandır» / «Yenidən aç» (Sahib only,
-modal P:4360-4375, reopen reason ≥ 3, incomplete maya cannot close, frozen figures). Then 17q-3: Məsrəf drawer
+17q-3: Məsrəf drawer
 «Göndərməyə bağla» (P:5890-5923, P:15625-15667, exclusive with lots R-41a, closed loads refused) and «+ Xərc əlavə et»
 from the card (prefilled Logistika, P:16014).

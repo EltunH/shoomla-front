@@ -1,6 +1,6 @@
 ---
 type: component
-updated: 2026-10-28
+updated: 2026-11-02
 tags: [component, lib, format]
 ---
 # Format Helpers
@@ -26,6 +26,7 @@ data (Playwright's Chromium) fall back to «1,234.5». Dates are assembled from 
 | `formatHectares(areaM2, { digits = 1 })` | integer m² | `38808` -> «3,9»; `digits: 2` -> «3,88» (plantings list) |
 | `formatMetres(lengthCm)` | integer cm | `21000` -> «210», `220` -> «2,2» |
 | `formatDate(iso)` | `YYYY-MM-DD` or timestamp | «15.03.2026»; a bare date is parsed as local midnight (never shifts a day) |
+| `formatDateTime(iso)` | ISO timestamp | «30.10.2026 13:05» local time, 24 h (finance load closing, 17q-2) |
 | `formatDateLong(iso)` | `YYYY-MM-DD` | «15 Mart 2026» (month names spelled out, prototype `dateAz` P:7865) |
 | `formatOrdinalAz(n)` | integer | «4-cü», «6-cı», «10-cu» (vowel harmony, prototype `ordAz` L7742) |
 
@@ -47,7 +48,7 @@ Units in strings (₼, kq) are hard-coded az; labels around them come from i18n
 ## Where used
 `formatMoney`: registry, land, plantings, field-work. `formatNumber`, `formatDate`: land, plantings, field-work.
 `formatHectares`, `formatMetres`, `formatOrdinalAz`: land, plantings. `formatKg`: plantings, field-work.
-`formatPerKg`, `formatDateLong`: plantings.
+`formatPerKg`, `formatDateLong`: plantings. `formatDateTime`: finance (load card).
 
 Source: `src/shared/lib/format.ts`, `src/shared/lib/format.test.ts`, `src/features/field-work/format.ts`,
 `src/features/plantings/format.ts`.

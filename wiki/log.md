@@ -427,3 +427,8 @@ Back to [[index]].
 - Tab «Göndərmələr»: stat tiles, Açıq / Sonlandırılmış / Hamısı with counts, season, search, load rows with full cost, net, margin and the overdue reminder; 20 per page. Mocked AN-112; linked expenses (`shipmentIds`) leave the cost price; seed MS-007 links GS-001 + GS-002. Header primary opens the Gəlir drawer; no subtitle, like the rendered prototype.
 - Review high: 6 findings, 5 fixed, kept 1 (all-void loads: expense stays out of maya, P:11968). 244 tests, 2200 i18n keys, e2e finance 10/10; 1280 parity equal, 390 no side scroll.
 - Repo ec29572 on `feat/finance-17i`. Next: 17q-2. Pages: [[Finance]], [[Module Status]], [[API Needs]], [[index]].
+
+## [2026-11-02] build | Finance 17q-2 - load card, reminder, close / reopen
+- F6 of a load shows the partiya kartı (production, linked expense shares, totals, per-kq figures), reminder days (writers) and, for the Sahib, close (frozen figures) / reopen with a reason through ConfirmDialog. Mocked AN-112; `formatDateTime` added; card table scrolls sideways on phones.
+- Review high: 10 findings, 9 fixed, kept 1 (mock builds every card per request). 248 tests, 2246 i18n keys, e2e finance 10/10.
+- Repo 81e1616 on `feat/finance-17i`. Next: 17q-3. Pages: [[Finance]], [[Module Status]], [[API Needs]], [[index]].
