@@ -3,6 +3,7 @@ import { EMPTY_SALE_FILTERS } from '../records';
 import type {
   SalaryPreviewRequest,
   WriteOffFilters,
+  WriteOffPreviewRequest,
   MayaFilters,
   MayaForecastRequest,
   BalanceFilters,
@@ -41,6 +42,15 @@ export function useBalanceSummaryQuery(farmId: string | null) {
   return useQuery({
     queryKey: financeKeys.balanceSummary(farmId),
     queryFn: ({ signal }) => financeApi.balanceSummary(farmId, signal),
+  });
+}
+
+/** Ziyan record figures (AN-110): material stock / FIFO value and the kvartal's recent works. */
+export function useWriteOffPreviewQuery(body: WriteOffPreviewRequest) {
+  return useQuery({
+    queryKey: financeKeys.writeOffPreview(body),
+    queryFn: ({ signal }) => financeApi.writeOffPreview(body, signal),
+    placeholderData: keepPreviousData,
   });
 }
 

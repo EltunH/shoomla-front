@@ -115,6 +115,12 @@ export const writeOffCategorySchema = z.enum([
   'OTHER',
 ]);
 
+/** The categories of «+ Yeni qeyd» (P:13547): tree losses and count differences come by themselves. */
+export const manualWriteOffCategorySchema = writeOffCategorySchema.exclude([
+  'TREE_LOSS',
+  'COUNT_DIFF',
+]);
+
 /** One Ziyan row (P:13552-13571): a tree loss, a stock disposal or a manual record; names (inferred), AN-110. */
 const writeOffRowSchema = z.object({
   id: z.string(),
@@ -139,6 +145,34 @@ const writeOffRowSchema = z.object({
   canDelete: z.boolean(),
   /** The kvartal of a tree loss, for «Kvartal/cərgə detalına keç» (P:13627). */
   parcelId: z.string().nullable(),
+});
+
+/**
+ * `POST /v1/finance/write-offs/preview` (AN-110, inferred): the record modal's figures - the picked material's stock
+ * and FIFO value of the typed quantity, and the kvartal's works of the last 14 days (N4b). NOT IN BACKEND YET, mocked.
+ */
+export const writeOffPreviewSchema = z.object({
+  material: z
+    .object({
+      availableMilli: z.number().int(),
+      /** FIFO value of the quantity; null when unpriced or no quantity yet. */
+      value: z.number().int().nullable(),
+      isOver: z.boolean(),
+    })
+    .nullable(),
+  recentWorks: z
+    .array(
+      z.object({
+        id: z.string(),
+        docNo: z.string(),
+        businessDate: z.string(),
+        taskName: z.string(),
+        headcount: z.number().int(),
+        responsibleName: z.string().nullable(),
+        isPending: z.boolean(),
+      }),
+    )
+    .nullable(),
 });
 
 /**

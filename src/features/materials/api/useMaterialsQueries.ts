@@ -18,10 +18,12 @@ export function useCatalogQuery(farmId: string) {
   });
 }
 
-export function useStockQuery(farmId: string | null) {
+/** `enabled: false` keeps a closed picker from reading (null is «Bütün bağlar», not «nothing»). */
+export function useStockQuery(farmId: string | null, enabled = true) {
   return useQuery({
     queryKey: materialKeys.stock(farmId),
     queryFn: ({ signal }) => materialsApi.stock(farmId, signal),
+    enabled,
   });
 }
 

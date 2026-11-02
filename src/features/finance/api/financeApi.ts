@@ -6,6 +6,7 @@ import {
   balanceSummarySchema,
   interFarmSchema,
   writeOffJournalSchema,
+  writeOffPreviewSchema,
   capexSummarySchema,
   incomePreviewSchema,
   mayaCategoriesSchema,
@@ -39,6 +40,8 @@ import {
 import type {
   CashCountRequest,
   WriteOffFilters,
+  WriteOffPreviewRequest,
+  WriteOffRequest,
   SalaryPreviewRequest,
   SalaryRequest,
   MayaFilters,
@@ -83,6 +86,8 @@ export const financeKeys = {
     [...financeKeys.farm(farmId), 'cashbook', filters] as const,
   balanceSummary: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'balance-summary'] as const,
   interFarm: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'inter-farm'] as const,
+  writeOffPreview: (body: WriteOffPreviewRequest) =>
+    [...financeKeys.farm(body.farmId), 'write-off-preview', body] as const,
   writeOffs: (farmId: FarmScope, filters: WriteOffFilters) =>
     [...financeKeys.farm(farmId), 'write-offs', filters] as const,
   balancesToday: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'balances-today'] as const,
@@ -213,6 +218,16 @@ export const financeApi = {
       },
       ...signalOption(signal),
     }),
+  /** AN-110 (inferred path). */
+  writeOffPreview: (body: WriteOffPreviewRequest, signal?: AbortSignal) =>
+    apiRequest('/finance/write-offs/preview', writeOffPreviewSchema, {
+      method: 'POST',
+      body,
+      ...signalOption(signal),
+    }),
+  /** AN-110 (inferred path). */
+  createWriteOff: (body: WriteOffRequest) =>
+    apiRequest('/finance/write-offs', z.object({ id: z.string() }), { method: 'POST', body }),
   /** AN-110 (inferred path): null clears the value. */
   setWriteOffValue: (id: string, value: number | null) =>
     apiCommand(`/finance/write-offs/${encodeURIComponent(id)}/value`, {

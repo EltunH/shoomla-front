@@ -3035,3 +3035,100 @@ test('Ziyan: a written value opens again and an empty field clears it', async ()
   expect(await screen.findByText(t('finance.writeOffs.valueCleared'))).toBeVisible();
   expect(db.writeOffValues.has('tree-ls-e2-1')).toBe(false);
 });
+
+// F12 «+ Yeni qeyd» (17p-3, AN-110 mocked).
+const openRecord = async () => {
+  const view = await openWriteOffs();
+  await view.user.click(screen.getByRole('button', { name: t('finance.writeOffForm.new') }));
+  const dialog = within(
+    await screen.findByRole('dialog', { name: t('finance.writeOffForm.title') }),
+  );
+  return { ...view, dialog };
+};
+const choose = async (
+  user: ReturnType<typeof renderApp>['user'],
+  combobox: HTMLElement,
+  option: RegExp,
+) => {
+  await user.click(combobox);
+  await user.click(await within(combobox.parentElement!).findByRole('option', { name: option }));
+};
+
+test('Ziyan record: a produce loss goes into the journal only; a kvartal shows its recent works', async () => {
+  const { user, dialog } = await openRecord();
+  const save = dialog.getByRole('button', { name: t('finance.writeOffForm.save') });
+  expect(save).toBeDisabled();
+  // f1k4 is the peach orchard's first kvartal.
+  await choose(user, dialog.getByRole('combobox', { name: /^Kvartal/ }), /^Şaftalı bağı · 1-ci/);
+  // Sİ-011 of 26.10 on Kvartal 4 is in the last 14 days, still pending.
+  expect(await dialog.findByText(t('finance.writeOffForm.recentTitle'))).toBeVisible();
+  expect(dialog.getByText(/Sİ-011/)).toBeVisible();
+  expect(dialog.getByText(t('finance.writeOffForm.journalOnly'))).toBeVisible();
+  await user.type(dialog.getByRole('textbox', { name: /^Nə zərər gördü/ }), '300 kq alma zay');
+  await user.type(dialog.getByRole('textbox', { name: /^Səbəb/ }), 'dolu');
+  await waitFor(() => expect(save).toBeEnabled());
+  await user.click(save);
+  expect(await screen.findByText(t('finance.writeOffForm.done'))).toBeVisible();
+  expect(db.writeOffs[0]).toMatchObject({
+    category: 'PRODUCE',
+    parcelId: 'f1k4',
+    description: '300 kq alma zay',
+    reason: 'dolu',
+    materialId: null,
+  });
+  expect(await screen.findByText(/300 kq alma zay/)).toBeVisible();
+});
+
+test('Ziyan record: material leaves the stock to unusable with its FIFO value; more than the stock is blocked', async () => {
+  const batch = db.stockBatches.find(
+    (item) =>
+      item.farmId === 'f1' && item.inStockMilli > 0 && item.unitPrice !== null && !item.isSeedling,
+  );
+  expect(batch).toBeDefined();
+  const { user, dialog } = await openRecord();
+  fireEvent.change(dialog.getByRole('combobox', { name: t('finance.writeOffForm.category') }), {
+    target: { value: 'MATERIAL' },
+  });
+  expect(dialog.getByText(t('finance.writeOffForm.stockFlow'))).toBeVisible();
+  await choose(
+    user,
+    await dialog.findByRole('combobox', { name: /^Material/ }),
+    new RegExp(`^${batch?.materialName ?? ''}`),
+  );
+  const quantity = dialog.getByRole('textbox', { name: /^Miqdar/ });
+  await user.type(quantity, '999999');
+  expect(await dialog.findByText(/^Anbarda yalnız/)).toBeVisible();
+  const save = dialog.getByRole('button', { name: t('finance.writeOffForm.save') });
+  expect(save).toBeDisabled();
+  await user.clear(quantity);
+  await user.type(quantity, '1');
+  expect(await dialog.findByText(/^Dəyər partiya qiymətindən/)).toBeVisible();
+  await waitFor(() => expect(save).toBeEnabled());
+  const unusableOf = () =>
+    db.stockBatches
+      .filter((item) => item.farmId === 'f1' && item.materialId === batch?.materialId)
+      .reduce((sum, item) => sum + item.unusableMilli, 0);
+  const before = unusableOf();
+  await user.click(save);
+  expect(await screen.findByText(t('finance.writeOffForm.doneStock'))).toBeVisible();
+  expect(unusableOf()).toBe(before + 1_000);
+  // Materials sees the same event as a disposal.
+  expect(db.disposals.some((item) => item.id.startsWith('dsp-wo-'))).toBe(true);
+  expect(db.writeOffs[0]).toMatchObject({ category: 'MATERIAL', quantityMilli: 1_000 });
+  expect(db.writeOffs[0]?.value).toBeGreaterThan(0);
+});
+
+test('Ziyan record: machinery needs a machine of the registry', async () => {
+  const { user, dialog } = await openRecord();
+  fireEvent.change(dialog.getByRole('combobox', { name: t('finance.writeOffForm.category') }), {
+    target: { value: 'MACHINERY' },
+  });
+  await user.type(dialog.getByRole('textbox', { name: /^Nə zərər gördü/ }), 'şin partladı');
+  const save = dialog.getByRole('button', { name: t('finance.writeOffForm.save') });
+  expect(save).toBeDisabled();
+  fireEvent.change(await dialog.findByRole('combobox', { name: /^Texnika/ }), {
+    target: { value: 'mc-f1-mtz82' },
+  });
+  expect(dialog.getByText(t('finance.writeOffForm.machineHint'))).toBeVisible();
+  await waitFor(() => expect(save).toBeEnabled());
+});

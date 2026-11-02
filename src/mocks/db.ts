@@ -16,6 +16,7 @@ import { seedWorkEntries } from './fieldWork';
 import { seedFuelIssues } from './machinery';
 import { seedCashOperations, seedFinanceEvents, seedPartyOpenings, type Payment } from './finance';
 import { seedDisposals, seedPurchases, seedStockBatches } from './materials';
+import type { ManualWriteOff } from './finance';
 import { seedLosses, seedPlantings, seedSeasons } from './plantings';
 
 export const withFigures = (seed: ParcelSeed): Parcel => ({ ...seed, ...parcelFigures(seed) });
@@ -73,6 +74,8 @@ export const db = {
   fuelSequence: 1,
   /** Last `MS-` driver pay finance doc issued (the seed uses MS-001, AN-64). */
   driverPaySequence: 1,
+  /** Manual Ziyan records «+ Yeni qeyd» (AN-110); the seed has none, like the prototype. */
+  writeOffs: [] as ManualWriteOff[],
   /** Ziyan values written later, by journal row id (AN-110). */
   writeOffValues: new Map<string, number>(),
   /** Ziyan rows taken out of the journal, with their field-by-field audit copy (AN-110). */
@@ -113,6 +116,7 @@ export function resetMockDb() {
   db.fuelSequence = 1;
   db.driverPaySequence = 1;
   db.mayaForecasts.clear();
+  db.writeOffs = [];
   db.writeOffValues.clear();
   db.writeOffDeleted.clear();
   db.tokens.clear();

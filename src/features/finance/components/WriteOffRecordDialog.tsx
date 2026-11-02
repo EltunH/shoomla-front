@@ -1,0 +1,465 @@
+import { TriangleAlert } from 'lucide-react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useCurrentUser } from '@/features/auth';
+import { useWriteErrorText } from '@/features/farm-scope';
+import {
+  isDecimal,
+  MILLI,
+  QEPIK_PER_MANAT,
+  toScaled,
+  useMachineOptionsQuery,
+} from '@/features/field-work';
+import { useParcelLabel, useProductName } from '@/features/land';
+import { useStockQuery } from '@/features/materials';
+import { todayIso, useActiveParcels } from '@/features/plantings';
+import { isApiError } from '@/shared/api';
+import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
+import { cn } from '@/shared/lib/cn';
+import { formatDate, formatMoney, formatQuantity } from '@/shared/lib/format';
+import { Button, Callout, Field, Input, Modal, SearchSelect, Select, toast } from '@/shared/ui';
+import { useCreateWriteOffMutation } from '../api/useFinanceMutations';
+import { useWriteOffPreviewQuery } from '../api/useFinanceQueries';
+import { FORM_INPUT } from '../formInput';
+import { isMoney, manualWriteOffCategorySchema } from '../schemas';
+import type { ManualWriteOffCategory } from '../types';
+
+const CATEGORIES = manualWriteOffCategorySchema.options;
+const MIN_DESCRIPTION = 3;
+// The card's controls are 14px (P:6634-6690), one step over the drawers' FORM_INPUT.
+const CONTROL = cn(FORM_INPUT, 'text-input');
+const NOTE = 'mb-3 rounded-[8px] border px-[11px] py-2 text-badge leading-normal';
+
+/**
+ * «Ziyan qeydi» (F12, P:6627-6700, logic P:13633-13690): a loss written by hand. Material takes the stock to unusable
+ * (FIFO, its value from the batch price unless typed), machinery names a machine of the registry, the rest only goes
+ * into the journal; no money moves. Stock, FIFO value and the kvartal's recent works come from the backend preview
+ * (AN-110, mocked). A kvartal's field material is not modelled: the material always comes from the farm's stock.
+ */
+export function WriteOffRecordDialog({
+  activeFarmId,
+  onClose,
+}: {
+  activeFarmId: string | null;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const { farms } = useCurrentUser();
+  const writeErrorText = useWriteErrorText();
+  const save = useCreateWriteOffMutation();
+  const [clientUuid] = useState(() => crypto.randomUUID());
+  const [date, setDate] = useState(todayIso());
+  const [category, setCategory] = useState<ManualWriteOffCategory>('PRODUCE');
+  const [farmId, setFarmId] = useState(activeFarmId ?? farms[0]?.id ?? '');
+  const [parcelId, setParcelId] = useState('');
+  const [materialId, setMaterialId] = useState('');
+  const [machineId, setMachineId] = useState('');
+  const [description, setDescription] = useState('');
+  const [quantity, setQuantity] = useState('');
+  const [unit, setUnit] = useState('');
+  const [value, setValue] = useState('');
+  const [reason, setReason] = useState('');
+
+  // A picked material or machine filled the description (and the unit); dropping the pick drops them too.
+  const clearPicked = () => {
+    if (materialId || machineId) {
+      setDescription('');
+      setUnit('');
+    }
+    setMaterialId('');
+    setMachineId('');
+  };
+  const isMaterial = category === 'MATERIAL';
+  const isMachinery = category === 'MACHINERY';
+  const parcels = useActiveParcels(farmId);
+  const parcelLabel = useParcelLabel();
+  const productName = useProductName(farmId);
+  // The same kvartal name as the Məsrəf drawer's picker.
+  const parcelName = (id: string) => {
+    const parcel = parcels.parcels.find((item) => item.id === id);
+    return parcel
+      ? t('fieldWork.parcelName', {
+          product: productName(parcel.productId),
+          label: parcelLabel(parcel),
+        })
+      : '';
+  };
+  const stock = useStockQuery(farmId, isMaterial);
+  const machines = useMachineOptionsQuery(farmId);
+  const stockRows = (stock.data ?? []).filter((row) => row.inStockMilli > 0);
+  const picked = stockRows.find((row) => row.materialId === materialId);
+  const machine = machines.data?.find((item) => item.id === machineId);
+
+  const quantityText = quantity.trim();
+  const isQuantityValid = quantityText === '' || isDecimal(quantityText);
+  const quantityMilli =
+    quantityText !== '' && isQuantityValid ? toScaled(quantityText, MILLI) : undefined;
+  const valueText = value.trim();
+  const isValueValid = valueText === '' || isMoney(valueText);
+  const typedValue =
+    valueText !== '' && isValueValid ? toScaled(valueText, QEPIK_PER_MANAT) : undefined;
+
+  const { debounced, isCurrent } = useDebouncedBody({
+    farmId,
+    businessDate: date,
+    ...(parcelId ? { parcelId } : {}),
+    ...(isMaterial && materialId ? { materialId } : {}),
+    ...(isMaterial && quantityMilli !== undefined ? { quantityMilli } : {}),
+  });
+  const preview = useWriteOffPreviewQuery(debounced);
+  const isFresh = isFreshAnswer(preview, isCurrent);
+  const material = isMaterial && materialId ? preview.data?.material : null;
+  const recent = parcelId ? preview.data?.recentWorks : null;
+  const isOver = material?.isOver === true;
+
+  const canSave =
+    date !== '' &&
+    description.trim().length >= MIN_DESCRIPTION &&
+    isQuantityValid &&
+    isValueValid &&
+    (!isMaterial || (materialId !== '' && (quantityMilli ?? 0) > 0 && isFresh && !isOver)) &&
+    (!isMachinery || machine !== undefined) &&
+    !save.isPending;
+
+  const submit = () => {
+    if (!canSave) return;
+    save.mutate(
+      {
+        farmId,
+        businessDate: date,
+        category,
+        description: description.trim(),
+        clientUuid,
+        ...(parcelId ? { parcelId } : {}),
+        ...(quantityMilli !== undefined && quantityMilli > 0 ? { quantityMilli } : {}),
+        ...(unit.trim() ? { unit: unit.trim() } : {}),
+        ...(typedValue !== undefined && typedValue > 0 ? { value: typedValue } : {}),
+        ...(reason.trim() ? { reason: reason.trim() } : {}),
+        ...(isMaterial ? { materialId } : {}),
+        ...(isMachinery ? { machineId } : {}),
+      },
+      {
+        onSuccess: () => {
+          toast.success(
+            t(isMaterial ? 'finance.writeOffForm.doneStock' : 'finance.writeOffForm.done'),
+          );
+          onClose();
+        },
+        onError: (error) => {
+          if (isApiError(error) && error.code === 'STOCK_INSUFFICIENT') {
+            toast.error(t('finance.writeOffForm.stockShort'));
+            return;
+          }
+          toast.error(writeErrorText(error));
+        },
+      },
+    );
+  };
+
+  return (
+    <Modal
+      open
+      onOpenChange={(open) => !open && !save.isPending && onClose()}
+      width="detail"
+      // Many children: the prototype card widens to 880px from 960px up (P:59).
+      grows
+      variant="confirm"
+      title={t('finance.writeOffForm.title')}
+      icon={
+        <span className="flex size-[38px] shrink-0 items-center justify-center rounded-[10px] bg-produce-soft">
+          <TriangleAlert aria-hidden className="size-[18px] text-warning" />
+        </span>
+      }
+      footer={
+        <>
+          <Button variant="secondary" size="lg" onClick={onClose} disabled={save.isPending}>
+            {t('finance.writeOffForm.dismiss')}
+          </Button>
+          <Button size="lg" onClick={submit} disabled={!canSave} aria-busy={save.isPending}>
+            {t('finance.writeOffForm.save')}
+          </Button>
+        </>
+      }
+    >
+      <div className="mb-3 grid grid-cols-2 gap-3">
+        <Field label={t('finance.writeOffForm.date')} size="compact" required>
+          {(control) => (
+            <Input
+              {...control}
+              type="date"
+              value={date}
+              max={todayIso()}
+              onChange={(event) => setDate(event.target.value)}
+              className={CONTROL}
+            />
+          )}
+        </Field>
+        <Field label={t('finance.writeOffForm.category')} size="compact">
+          {(control) => (
+            <Select
+              {...control}
+              value={category}
+              onChange={(event) => {
+                setCategory(event.target.value as ManualWriteOffCategory);
+                clearPicked();
+              }}
+              className={CONTROL}
+            >
+              {CATEGORIES.map((item) => (
+                <option key={item} value={item}>
+                  {t(`finance.writeOffs.categories.${item}`)}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
+      </div>
+      <div className="mb-3 grid grid-cols-2 gap-3">
+        <Field label={t('finance.writeOffForm.farm')} size="compact">
+          {(control) => (
+            <Select
+              {...control}
+              value={farmId}
+              onChange={(event) => {
+                setFarmId(event.target.value);
+                setParcelId('');
+                clearPicked();
+              }}
+              className={CONTROL}
+            >
+              {farms.map((farm) => (
+                <option key={farm.id} value={farm.id}>
+                  {farm.name}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
+        <Field label={t('finance.writeOffForm.parcel')} size="compact" showOptional>
+          {(control) => (
+            <SearchSelect
+              {...control}
+              options={parcels.parcels.map((parcel) => ({
+                value: parcel.id,
+                label: parcelName(parcel.id),
+              }))}
+              value={parcelId}
+              onChange={setParcelId}
+              placeholder={t('finance.writeOffForm.parcelSearch')}
+              emptyText={t('finance.writeOffForm.noMatch')}
+            />
+          )}
+        </Field>
+      </div>
+      {recent && recent.length > 0 && (
+        <div className="mb-3 overflow-hidden rounded-[10px] border border-border">
+          <div className="bg-canvas px-3 py-2 text-[11px] font-bold tracking-[.04em] text-ink-3 uppercase">
+            {t('finance.writeOffForm.recentTitle')}
+          </div>
+          {recent.map((work) => (
+            <div
+              key={work.id}
+              className="flex min-h-11 flex-wrap items-center gap-[10px] border-t border-divider px-3 py-2"
+            >
+              <div className="min-w-0 flex-[1_1_160px]">
+                <div className="text-compact font-semibold text-ink">{work.taskName}</div>
+                <div className="text-[11px] text-muted tnum">
+                  {formatDate(work.businessDate)} · {work.docNo} ·{' '}
+                  {t('finance.writeOffForm.headcount', { count: work.headcount })}
+                  {work.isPending && ` · ${t('finance.writeOffForm.pending')}`}
+                </div>
+              </div>
+              <div className="text-right">
+                <div className="text-caption font-semibold text-muted">
+                  {t('finance.writeOffForm.responsible')}
+                </div>
+                <div className="text-compact font-semibold text-ink">
+                  {work.responsibleName ?? t('finance.writeOffForm.noResponsible')}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      {recent && recent.length === 0 && (
+        <p className="mb-3 text-badge text-muted">{t('finance.writeOffForm.recentNone')}</p>
+      )}
+      {isMaterial && (
+        <>
+          <Field
+            label={t('finance.writeOffForm.material')}
+            size="compact"
+            required
+            labelNote={t('finance.writeOffForm.fromStock')}
+          >
+            {(control) => (
+              <SearchSelect
+                {...control}
+                options={stockRows.map((row) => ({
+                  value: row.materialId,
+                  label: t('finance.writeOffForm.materialOption', {
+                    name: row.materialName,
+                    quantity: formatQuantity(row.inStockMilli, row.unit),
+                  }),
+                }))}
+                value={materialId}
+                onChange={(id) => {
+                  const row = stockRows.find((item) => item.materialId === id);
+                  setMaterialId(id);
+                  if (row) {
+                    setUnit(row.unit);
+                    setDescription(row.materialName);
+                  }
+                }}
+                placeholder={t('finance.writeOffForm.materialSearch')}
+                emptyText={t('finance.writeOffForm.noMatch')}
+              />
+            )}
+          </Field>
+          {stock.data && stockRows.length === 0 && (
+            <p
+              className={cn(NOTE, 'mt-2 border-warning-border bg-warning-tint text-warning-strong')}
+            >
+              {t('finance.writeOffForm.stockEmpty')}
+            </p>
+          )}
+          <p className={cn(NOTE, 'mt-2 border-info-border bg-info-tint text-info')}>
+            {t('finance.writeOffForm.stockFlow')}
+          </p>
+        </>
+      )}
+      {isMachinery && (
+        <>
+          <Field label={t('finance.writeOffForm.machine')} size="compact" required>
+            {(control) => (
+              <Select
+                {...control}
+                value={machineId}
+                onChange={(event) => {
+                  const next = machines.data?.find((item) => item.id === event.target.value);
+                  setMachineId(event.target.value);
+                  if (next) setDescription(`${next.name} — ${next.typeName}`);
+                }}
+                className={cn(CONTROL, 'mb-2')}
+              >
+                <option value="">{t('finance.writeOffForm.machinePick')}</option>
+                {(machines.data ?? []).map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.name} — {item.typeName}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+          {machines.data?.length === 0 && (
+            <p className={cn(NOTE, 'border-warning-border bg-warning-tint text-warning-strong')}>
+              {t('finance.writeOffForm.machinesEmpty')}
+            </p>
+          )}
+          {machine && (
+            <p className={cn(NOTE, 'border-info-border bg-info-tint text-info')}>
+              {t('finance.writeOffForm.machineHint')}
+            </p>
+          )}
+        </>
+      )}
+      {category === 'INFRASTRUCTURE' && (
+        <p className={cn(NOTE, 'border-info-border bg-info-tint text-info')}>
+          {t('finance.writeOffForm.infraHint')}
+        </p>
+      )}
+      {!isMaterial && (
+        <p className="mb-3 text-badge leading-normal text-subtle">
+          {t('finance.writeOffForm.journalOnly')}
+        </p>
+      )}
+      <Field label={t('finance.writeOffForm.description')} size="compact" required>
+        {(control) => (
+          <Input
+            {...control}
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
+            placeholder={t('finance.writeOffForm.descriptionPlaceholder')}
+            className={cn(CONTROL, 'mb-3')}
+          />
+        )}
+      </Field>
+      <div className="mb-3 grid grid-cols-3 gap-3">
+        <Field label={t('finance.writeOffForm.quantity')} size="compact">
+          {(control) => (
+            <Input
+              {...control}
+              inputMode="decimal"
+              value={quantity}
+              onChange={(event) => setQuantity(event.target.value)}
+              placeholder={t('finance.writeOffForm.quantityPlaceholder')}
+              aria-invalid={!isQuantityValid}
+              className={cn(CONTROL, 'tnum')}
+            />
+          )}
+        </Field>
+        <Field label={t('finance.writeOffForm.unit')} size="compact">
+          {(control) => (
+            <Input
+              {...control}
+              value={unit}
+              onChange={(event) => setUnit(event.target.value)}
+              placeholder={t('finance.writeOffForm.unitPlaceholder')}
+              disabled={isMaterial && picked !== undefined}
+              className={CONTROL}
+            />
+          )}
+        </Field>
+        <Field label={t('finance.writeOffForm.value')} size="compact">
+          {(control) => (
+            <Input
+              {...control}
+              inputMode="decimal"
+              value={value}
+              onChange={(event) => setValue(event.target.value)}
+              placeholder={t('finance.writeOffForm.valuePlaceholder')}
+              aria-invalid={!isValueValid}
+              className={cn(CONTROL, 'tnum')}
+            />
+          )}
+        </Field>
+      </div>
+      {materialId && (quantityMilli ?? 0) > 0 && material && (
+        <p className="mb-2 text-badge font-semibold text-machinery tnum">
+          {material.value !== null
+            ? t('finance.writeOffForm.fifoValue', { amount: formatMoney(material.value) })
+            : t('finance.writeOffForm.unpriced')}
+        </p>
+      )}
+      {isOver && picked && (
+        <p className="mb-2 text-badge font-semibold text-danger">
+          {t('finance.writeOffForm.over', {
+            available: formatQuantity(material.availableMilli, picked.unit),
+          })}
+        </p>
+      )}
+      {preview.isError && (isMaterial || parcelId !== '') && (
+        <Callout tone="danger" className="mb-2 text-label">
+          {writeErrorText(preview.error)}
+        </Callout>
+      )}
+      {(!isQuantityValid || !isValueValid) && (
+        <Callout tone="danger" className="mb-2 text-label">
+          {t('finance.writeOffForm.numberInvalid')}
+        </Callout>
+      )}
+      <Field label={t('finance.writeOffForm.reason')} size="compact" showOptional>
+        {(control) => (
+          <Input
+            {...control}
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+            placeholder={t('finance.writeOffForm.reasonPlaceholder')}
+            className={cn(CONTROL, 'mb-[10px]')}
+          />
+        )}
+      </Field>
+      <p className="text-badge leading-normal text-subtle">{t('finance.writeOffForm.note')}</p>
+    </Modal>
+  );
+}

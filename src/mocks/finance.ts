@@ -1,3 +1,4 @@
+import type { ManualWriteOffCategory } from '@/features/finance';
 import type { Purchase } from '@/features/materials';
 import { FARMS, STAMP } from './fixtures';
 import { materialOf, seedPurchases } from './materials';
@@ -35,6 +36,24 @@ const CATEGORY_SEED: [key: string, name: string, kind: CategoryKind][] = [
 export const FINANCE_CATEGORIES = FARMS.flatMap(({ id: farmId }) =>
   CATEGORY_SEED.map(([key, name, kind]) => ({ id: `fc-${farmId}-${key}`, farmId, name, kind })),
 );
+
+/** A manual Ziyan record (P:13675-13690); MATERIAL moved stock to unusable (FIFO), MACHINERY names a machine. */
+export type ManualWriteOff = {
+  id: string;
+  farmId: string;
+  businessDate: string;
+  category: ManualWriteOffCategory;
+  parcelId: string | null;
+  description: string;
+  quantityMilli: number | null;
+  unit: string | null;
+  value: number | null;
+  reason: string | null;
+  materialId: string | null;
+  machineId: string | null;
+  createdByName: string | null;
+  createdAt: string;
+};
 
 export type CashOperation = {
   id: string;

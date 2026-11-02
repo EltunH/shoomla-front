@@ -4,6 +4,7 @@ import { plantingKeys } from '@/features/plantings';
 import { partyKeys } from '@/features/registry';
 import { isApiError } from '@/shared/api';
 import type {
+  WriteOffRequest,
   CashCountRequest,
   CashOperationRequest,
   ExpenseRequest,
@@ -43,6 +44,25 @@ export function useCancelPaymentMutation() {
     mutationFn: ({ id, reason }: { id: string; reason: string }) =>
       financeApi.cancelPayment(id, reason),
     onSettled: (_data, error) => refresh(error),
+  });
+}
+
+/** Ziyan record (AN-110): a material record also moves stock to unusable. */
+export function useCreateWriteOffMutation() {
+  const refresh = useFinanceRefresh();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: WriteOffRequest) => financeApi.createWriteOff(body),
+    onSettled: (_data, error, body) =>
+      Promise.all([
+        refresh(error),
+        body.category === 'MATERIAL' &&
+          (!error || (isApiError(error) && error.status === 409)) &&
+          Promise.all([
+            queryClient.invalidateQueries({ queryKey: materialKeys.farm(body.farmId) }),
+            queryClient.invalidateQueries({ queryKey: materialKeys.farm(null) }),
+          ]),
+      ]),
   });
 }
 

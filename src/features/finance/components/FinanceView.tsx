@@ -18,6 +18,7 @@ import { ExpenseView } from './ExpenseView';
 import { FinanceTabs } from './FinanceTabs';
 import { IncomeDrawer } from './IncomeDrawer';
 import { IncomeView } from './IncomeView';
+import { WriteOffRecordDialog } from './WriteOffRecordDialog';
 import { WriteOffsView } from './WriteOffsView';
 import { PeriodLockDialog } from './PeriodLockDialog';
 import type { TopUp } from './MoneyFormNotes';
@@ -34,14 +35,16 @@ const PRIMARY = {
   capex: 'finance.tabs.capex.action',
   shipments: 'finance.tabs.shipments.action',
   'storage-lots': 'finance.tabs.storage-lots.action',
-  'write-offs': null,
+  // «+ Yeni qeyd» opens the Ziyan modal (P:16432; the label is the empty text's, P:13607).
+  'write-offs': 'finance.writeOffForm.new',
 } as const satisfies Record<FinanceTab, string | null>;
 
 /** Sub-tabs whose header form is built (FINANCE_SPEC 8): the others show «tezliklə». */
-const LIVE: ReadonlySet<FinanceTab> = new Set(['income', 'cash', 'opex', 'capex']);
+const LIVE: ReadonlySet<FinanceTab> = new Set(['income', 'cash', 'opex', 'capex', 'write-offs']);
 
 /** The header primary's drawer on the tabs that have one besides Məsrəf. */
-const DRAWER_OF: Partial<Record<FinanceTab, 'cash' | 'capex' | 'income'>> = {
+const DRAWER_OF: Partial<Record<FinanceTab, 'cash' | 'capex' | 'income' | 'writeOff'>> = {
+  'write-offs': 'writeOff',
   cash: 'cash',
   capex: 'capex',
   income: 'income',
@@ -78,6 +81,7 @@ export function FinanceView() {
     | { kind: 'expense' }
     | { kind: 'capex' }
     | { kind: 'income' }
+    | { kind: 'writeOff' }
     | null
   >(null);
   const [isLockOpen, setIsLockOpen] = useState(false);
@@ -196,6 +200,9 @@ export function FinanceView() {
           onClose={() => setDrawer(null)}
           onTopUp={(topUp) => setDrawer({ kind: 'cash', topUp })}
         />
+      )}
+      {drawer?.kind === 'writeOff' && (
+        <WriteOffRecordDialog activeFarmId={farmId} onClose={() => setDrawer(null)} />
       )}
       {drawer?.kind === 'income' && (
         <IncomeDrawer activeFarmId={farmId} onClose={() => setDrawer(null)} />
