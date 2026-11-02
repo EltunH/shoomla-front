@@ -432,3 +432,8 @@ Back to [[index]].
 - F6 of a load shows the partiya kartı (production, linked expense shares, totals, per-kq figures), reminder days (writers) and, for the Sahib, close (frozen figures) / reopen with a reason through ConfirmDialog. Mocked AN-112; `formatDateTime` added; card table scrolls sideways on phones.
 - Review high: 10 findings, 9 fixed, kept 1 (mock builds every card per request). 248 tests, 2246 i18n keys, e2e finance 10/10.
 - Repo 81e1616 on `feat/finance-17i`. Next: 17q-3. Pages: [[Finance]], [[Module Status]], [[API Needs]], [[index]].
+
+## [2026-11-02] build | Finance 17q-3 - shipment cost links
+- «+ Xərc əlavə et» on a load card opens the Məsrəf drawer with the load linked (Logistika, note); more loads, weight split from the preview, closed loads block; farm-level, no machine, no late gate. Mocked AN-112. Göndərmələr (17q) done.
+- Review high: 10 findings, 10 fixed (the worst: Back / Forward reopened the prefilled drawer). 250 tests, 2259 i18n keys, e2e finance 10/10.
+- Repo 5eaec48 on `feat/finance-17i`. Next: 17r. Pages: [[Finance]], [[Module Status]], [[API Needs]], [[index]].

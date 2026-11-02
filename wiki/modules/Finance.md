@@ -93,6 +93,18 @@ purchases, stocktake shortages and the [[Field Work]] wages already write financ
   amber + required reason sent as `lateReason`. Header «Yeni məsrəf» live. `ComingSoon` is `relative` (its sr-only
   hint widened finance pages to 432px on phones). Parity with screenshots 1280 / 390 equal. Review high: 10 findings,
   9 fixed. Verify 179 tests, i18n 1575; e2e finance 4. Next: 17i Sərmayə.
+- **17q-3 done (repo 5eaec48)**: «+ Xərc əlavə et» in an open load card's header (writers, P:3393) navigates to the
+  Məsrəf tab (replace, router state `{expenseFor}` = `shipmentLinkStateSchema`) and `FinanceView` opens `ExpenseDrawer`
+  with `shipment`: the sale's farm, `costCategoryId` (the farm's Logistika, from the card), note «Göndərmə xərci —
+  GS-n», the load linked. Linked = `ShipmentLinks` block «Göndərməyə bağlı xərc — partiya mayasına düşür» (P:5890-5903):
+  chips «№ · tarix · alıcı · kq» with ×, «+ başqa göndərməni də bağla…» (open loads of the farm, 40), the one-load hint or
+  «Bölgü çəkiyə görə: GS-n — X% (Y ₼) · …» from the preview; scope switch and machine hidden (farm-level, P:5858,
+  P:16560), no late-season gate. A closed load (preview `isClosed`) shows the prototype's red text and blocks the save;
+  without links the drawer is a plain expense again (the untouched note goes too; a farm change drops the links).
+  `shipmentIds` on the preview and `POST /finance/events`, preview `shipments[]` (`.default([])`, so Sərmayə previews
+  parse without it), 422 `ship-link` / `ship-closed` (AN-112, mocked). Closing the drawer clears the router state (Back /
+  Forward never reopen it). Review high: 10 findings, 10 fixed (the worst: Back then Forward reopened the prefilled drawer
+  with a new idempotency key). 250 tests, 2259 i18n keys, e2e finance 10/10. **17q done.**
 - **17q-2 done (repo 81e1616)**: `ShipmentCard` in F6 of a sale that is a load (`isShipment` on `GET
   /v1/finance/events/{id}`), between the crew and payments blocks (P:3391-3426): green block «PARTİYA KARTI — yükün tam
   mayası (canlı)» / «— SONLANDIRILIB ({tarix saat})», Yerli / İxrac chip (blue with «→ ölkə · bazar»), table «MADDƏ ·
@@ -335,6 +347,6 @@ the prototype for UI, the backend for data and rules; a real conflict goes to [[
 
 ## Next
 
-17q-3: Məsrəf drawer
-«Göndərməyə bağla» (P:5890-5923, P:15625-15667, exclusive with lots R-41a, closed loads refused) and «+ Xərc əlavə et»
-from the card (prefilled Logistika, P:16014).
+17r Saxlama lotları (V7, P:1887-1938; AN-111, mocked): list, «Yeni saxlama lotu», lot card, close / reopen (Sahib,
+R-42), «Lota bağla» in the Məsrəf drawer (exclusive with shipment links, R-41a), sale `lotTake`. Check the header
+subtitle like Göndərmələr: `titleMap.lotlar` is also set after the Maliyyə line reads it (P:8556-8559).
