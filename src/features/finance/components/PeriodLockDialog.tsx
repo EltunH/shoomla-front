@@ -74,8 +74,13 @@ export function PeriodLockDialog({ farmId, onClose }: PeriodLockDialogProps) {
   const needsReason = isBack && canLock;
   const isReasonOk = !needsReason || reason.trim().length >= MIN_REASON;
   const isChanged = targets.some((id) => lockOf(id) !== value);
+  // Every farm saved needs its token (S16:166); without one the PUT would be refused.
+  const hasTokens = targets.every(
+    (id) => !!settings?.[farms.findIndex((farm) => farm.id === id)]?.updatedAt,
+  );
   const canSave =
     Array.isArray(settings) &&
+    hasTokens &&
     canLock &&
     !isBackBlocked &&
     isReasonOk &&

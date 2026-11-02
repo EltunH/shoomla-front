@@ -273,6 +273,26 @@ test('F9: other readers see the lock read-only; a stale lock answers 409 and the
   expect(screen.getByRole('dialog', { name: t('finance.lockDialog.title') })).toBeVisible();
 });
 
+test('F9: settings without a token still show the lock, but the dialog cannot save', async () => {
+  server.use(
+    http.get(`${env.apiBaseUrl}/v1/farm-settings`, ({ request }) => {
+      const farmId = new URL(request.url).searchParams.get('farmId') ?? '';
+      return ok({ ...FARM_SETTINGS[farmId], updatedAt: undefined, lockDate: '2026-09-30' });
+    }),
+  );
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(MODULE_PATHS.finance);
+  await findHeading();
+  await user.click(
+    await strip().findByRole('button', { name: t('finance.lockedUntil', { date: '30.09.2026' }) }),
+  );
+  const dialog = within(await screen.findByRole('dialog', { name: t('finance.lockDialog.title') }));
+  fireEvent.change(dialog.getByLabelText(t('finance.lockDialog.date')), {
+    target: { value: '2026-10-15' },
+  });
+  expect(dialog.getByRole('button', { name: t('finance.lockDialog.save') })).toBeDisabled();
+});
+
 test('a money write into a closed period gets the lock toast with the farm and its date (one mapper)', async () => {
   FARM_SETTINGS.f1 = { ...FARM_SETTINGS.f1!, lockDate: '2026-09-30' };
   const { user } = await openExpenses();

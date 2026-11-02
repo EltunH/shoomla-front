@@ -10,12 +10,14 @@ import { apiRequest, isApiError } from '@/shared/api';
 
 // GET /v1/farm-settings (3.16, per farm). Terminology names are (inferred) from the columns terminology_l2 /
 // terminology_l3 and must be checked against openapi.json; `lockDate` is the R-52 period lock (S16:165, ISO day, null
-// = no lock); `updatedAt` is the concurrency token the lock PUT sends back (3.0.4, S16:166).
+// = no lock); `updatedAt` is the concurrency token the lock PUT sends back (3.0.4, S16:166). It is optional here:
+// the schema also feeds the lock chip and the terminology, which must not fail if the real answer lacks it (not
+// confirmed against openapi.json); the lock modal then cannot save.
 export const farmSettingsSchema = z.object({
   terminologyL2: z.string().nullable(),
   terminologyL3: z.string().nullable(),
   lockDate: z.string().nullish(),
-  updatedAt: z.string(),
+  updatedAt: z.string().nullish(),
 });
 
 /** Work the lock would freeze unfinished (S16:169, R52-Q4): a warning only, never a block. */
