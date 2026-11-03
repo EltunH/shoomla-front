@@ -351,7 +351,7 @@ the owner reviews the report.
 
 ## Phase SA - Super Admin (platform panel) (owner 2026-11-03)
 
-Status: pending
+Status: pending (owner 2026-11-03: last, after every other phase of the project is done)
 
 Owner: «super admin bizim üçün lazımdır, o olmasa müştərilərimizi izləyə bilmərik». Prototype: separate file
 `sources/Super Admin.dc.html` (copied from the 03.11 export; not part of the 03.11 audit). Product spec:
