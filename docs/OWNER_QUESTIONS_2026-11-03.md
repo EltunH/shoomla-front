@@ -11,6 +11,17 @@ How to answer: one line per question, e.g. «OQ-1 a, OQ-2 a, OQ-3 b …». The f
 **Owner answers (2026-11-03):** OQ-1 a, OQ-2 **c** (Bütün bağlar stays view-only), OQ-3 a, OQ-4 a, OQ-5 a, OQ-6 a,
 OQ-7 a, OQ-8 a, OQ-9 a, OQ-10 a, OQ-11 a, OQ-12 a, OQ-13 a.
 
+**Follow-up answers (2026-11-03, from the plantings inventory):**
+
+- OQ-14 planting «Sil» (Q18 said wait for AN-39): **a**, build it now against the mock (OQ-1 a wins), with ConfirmDialog.
+- OQ-15 weight format: owner: «bağlarda kq az istifadə olunur, əsasən ton; böyük rəqəmlərdə ton olmalıdır, böyük
+  tonlarda ayrılsa yaxşıdır». Rule: from 1 000 kq show tons (`formatTons`, up to two decimals, thousands grouped,
+  e.g. «13,1 t», «1 250 t»); below that kq, grouped. Threshold 1 000 kq as in the prototype (F2-07). Applies app-wide
+  (audit pattern 8).
+- OQ-16 loss dialog date: **a**, no future date (same rule as Ziyan, OQ-5 a / F2-15).
+- OQ-17 remaining Əkmələr screens (Kvartallar list + KPIs, planting drawer, close / reopen season, sort modal,
+  replant, loss void): **a**, an inventory for each and the same fix process.
+
 Citations: `P:n` = `sources/agri FMS.dc.html` (export of 2026-11-03); «29.10 P:n» = the version the app was built
 from (`git show 4111b59~1:"sources/agri FMS.dc.html"`); app paths are repo paths; `az.json` =
 `src/shared/i18n/locales/az.json`; «Working Rules» = `wiki/overview/Working Rules.md`; «3.0x-…md» =
