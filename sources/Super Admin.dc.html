@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,sans-serif;color:#0f172a;background:#f8fafc;-webkit-font-smoothing:antialiased}
+a{color:#16a34a;text-decoration:none}a:hover{color:#15803d;text-decoration:underline}
+input,select,textarea,button{font-family:inherit}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-direction:column;background:#f8fafc">
+  <header style="background:#0f172a;color:#fff;padding:8px 16px;min-height:58px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:30">
+    <div style="width:32px;height:32px;border-radius:9px;background:#16a34a;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex:none">S</div>
+    <div style="display:flex;flex-direction:column;line-height:1.25;min-width:0">
+      <span style="font-size:14.5px;font-weight:700;letter-spacing:-.01em">Shoomla · Platforma</span>
+      <span style="font-size:11px;color:#94a3b8">Super admin paneli</span>
+    </div>
+    <div style="margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span style="font-size:10.5px;font-weight:700;letter-spacing:.05em;color:#fbbf24;border:1px solid #78350f;background:#451a03;border-radius:6px;padding:4px 8px">PROTOTİP</span>
+      <label style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:11px;color:#94a3b8">Admin</span>
+        <select value="{{ me.id }}" onChange="{{ onAdminSwitch }}" style="min-height:40px;max-width:230px;background:#1e293b;color:#fff;border:1px solid #334155;border-radius:9px;padding:0 10px;font-size:13px;font-weight:600">
+          <sc-for list="{{ adminOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.id }}">{{ o.label }}</option></sc-for>
+        </select>
+      </label>
+    </div>
+  </header>
+
+  <sc-if value="{{ sessOn }}" hint-placeholder-val="{{ false }}">
+    <div style="background:#fffbeb;border-bottom:2px solid #f59e0b;padding:8px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:58px;z-index:29">
+      <span style="width:9px;height:9px;border-radius:50%;background:#f59e0b;flex:none"></span>
+      <div style="flex:1;min-width:200px;font-size:13px;color:#78350f;line-height:1.45">
+        <strong>Aktiv sessiya:</strong> {{ sess.tname }} · <span style="{{ sess.modeStyle }}">{{ sess.modeTxt }}</span> · {{ sess.admin }} · qalan <strong style="font-variant-numeric:tabular-nums">{{ sess.leftEl }}</strong>
+      </div>
+      <sc-if value="{{ sess.isDemo }}" hint-placeholder-val="{{ false }}">
+        <span style="font-size:12px;color:#92400e;max-width:260px;line-height:1.4">Demo müştərinin real paneli yoxdur — panelə keçid yalnız REAL müştəridə (AgroŞəfa) işləyir.</span>
+      </sc-if>
+      <sc-if value="{{ sess.canOpen }}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{ openTenantApp }}" style="min-height:44px;padding:0 14px;border-radius:9px;border:1px solid #f59e0b;background:#fff;color:#78350f;font-size:13px;font-weight:600;cursor:pointer">Müştəri panelinə keç</button>
+      </sc-if>
+      <button onClick="{{ extendSession }}" style="min-height:44px;padding:0 14px;border-radius:9px;border:1px solid #f59e0b;background:#fff;color:#78350f;font-size:13px;font-weight:600;cursor:pointer">+15 dəq</button>
+      <button onClick="{{ endSession }}" style="min-height:44px;padding:0 14px;border-radius:9px;border:none;background:#b45309;color:#fff;font-size:13px;font-weight:600;cursor:pointer">Sessiyanı bitir</button>
+    </div>
+  </sc-if>
+
+  <div style="flex:1;display:flex;align-items:stretch;width:100%">
+    <sc-if value="{{ isDesk }}" hint-placeholder-val="{{ true }}">
+      <aside style="width:232px;flex:none;border-right:1px solid #e2e8f0;background:#fff;padding:16px 12px;display:flex;flex-direction:column;gap:4px">
+        <sc-for list="{{ nav }}" as="n" hint-placeholder-count="6">
+          <button onClick="{{ n.go }}" style="{{ n.style }}"><span style="flex:1;text-align:left">{{ n.label }}</span><span style="font-size:11.5px;color:#94a3b8;font-variant-numeric:tabular-nums">{{ n.cnt }}</span></button>
+        </sc-for>
+        <div style="margin-top:auto;border-top:1px solid #f1f5f9;padding:14px 6px 0;display:flex;flex-direction:column;gap:4px">
+          <span style="font-size:13px;font-weight:700">{{ me.name }}</span>
+          <span style="font-size:11.5px;color:#64748b">{{ me.roleTxt }} · {{ me.email }}</span>
+          <span style="font-size:11px;color:#94a3b8;line-height:1.5;margin-top:4px;text-wrap:pretty">{{ me.permTxt }}</span>
+        </div>
+      </aside>
+    </sc-if>
+
+    <main style="flex:1;min-width:0;display:flex;flex-direction:column">
+      <sc-if value="{{ isMobile }}" hint-placeholder-val="{{ false }}">
+        <nav style="display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:#fff;border-bottom:1px solid #e2e8f0">
+          <sc-for list="{{ nav }}" as="n" hint-placeholder-count="6">
+            <button onClick="{{ n.go }}" style="{{ n.mStyle }}">{{ n.label }}</button>
+          </sc-for>
+        </nav>
+      </sc-if>
+
+      <div style="width:100%;max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:flex;flex-direction:column;gap:16px">
+
+        <sc-if value="{{ vIcmal }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap">
+            <div style="flex:1;min-width:220px">
+              <h1 style="font-size:22px;font-weight:700;letter-spacing:-.02em">İcmal</h1>
+              <p style="margin-top:4px;font-size:13px;color:#64748b;line-height:1.5;text-wrap:pretty">{{ srcTxt }}</p>
+            </div>
+            <button onClick="{{ toggleDemo }}" style="{{ demoBtnStyle }}"><span style="{{ demoDot }}"></span>DEMO müştərilər daxil</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
+            <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="7">
+              <div style="background:#fff;border:1px solid #e2e8f0;border-radius:13px;padding:14px 15px;display:flex;flex-direction:column;gap:4px;min-width:0">
+                <span style="font-size:11.5px;color:#64748b;font-weight:600">{{ k.label }}</span>
+                <span style="font-size:21px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums">{{ k.val }}</span>
+                <span style="font-size:11.5px;color:#94a3b8;font-variant-numeric:tabular-nums">{{ k.sub }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px">
+            <section style="background:#fff;border:1px solid #e2e8f0;border-radius:13px;overflow:hidden">
+              <div style="padding:14px 16px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;gap:8px"><h2 style="font-size:15px;font-weight:700">Diqqət tələb edir</h2><span style="font-size:12px;color:#94a3b8">{{ alertCnt }}</span></div>
+              <sc-if value="{{ alertsEmpty }}" hint-placeholder-val="{{ false }}"><div style="padding:22px 16px;font-size:13px;color:#64748b">Hamısı qaydasındadır — açıq xəbərdarlıq yoxdur.</div></sc-if>
+              <sc-for list="{{ alerts }}" as="a" hint-placeholder-count="4">
+                <button onClick="{{ a.go }}" style="width:100%;text-align:left;border:none;border-top:1px solid #f1f5f9;background:#fff;padding:11px 16px;min-height:52px;display:flex;align-items:center;gap:10px;cursor:pointer">
+                  <span style="{{ a.dot }}"></span>
+                  <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:600;color:#0f172a">{{ a.title }} — {{ a.tname }}</span><span style="font-size:12px;color:#64748b">{{ a.sub }}</span></span>
+                  <span style="font-size:16px;color:#cbd5e1">›</span>
+                </button>
+              </sc-for>
+            </section>
+            <section style="background:#fff;border:1px solid #e2e8f0;border-radius:13px;overflow:hidden">
+              <div style="padding:14px 16px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;gap:8px"><h2 style="font-size:15px;font-weight:700">Məhsul üzrə sahə</h2><span style="font-size:12px;color:#94a3b8">ha</span></div>
+              <div style="padding:12px 16px 16px;display:flex;flex-direction:column;gap:10px">
+                <sc-for list="{{ bars }}" as="b" hint-placeholder-count="7">
+                  <div style="display:flex;flex-direction:column;gap:5px">
+                    <div style="display:flex;font-size:12.5px"><span style="font-weight:600;flex:1">{{ b.name }}</span><span style="color:#64748b;font-variant-numeric:tabular-nums">{{ b.val }}</span></div>
+                    <div style="height:8px;border-radius:4px;background:#f1f5f9;overflow:hidden;display:flex"><div style="{{ b.pStyle }}"></div><div style="{{ b.uStyle }}"></div></div>
+                  </div>
+                </sc-for>
+                <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:#64748b;margin-top:2px">
+                  <span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:3px;background:#16a34a"></span>əkilmiş</span>
+                  <span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:3px;background:#bbf7d0"></span>əkilməmiş</span>
+                </div>
+              </div>
+            </section>
+          </div>
+          <section style="background:#fff;border:1px solid #e2e8f0;border-radius:13px;overflow:hidden">
+            <div style="padding:14px 16px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="font-size:15px;font-weight:700">Məhsul üzrə göstəricilər</h2><span style="font-size:12px;color:#94a3b8">sahə · yığım · satış</span></div>
+            <sc-if value="{{ isMobile }}" hint-placeholder-val="{{ false }}">
+              <sc-for list="{{ crops }}" as="c" hint-placeholder-count="5">
+                <div style="padding:12px 16px;border-top:1px solid #f1f5f9;display:flex;flex-direction:column;gap:6px">
+                  <div style="display:flex;align-items:center;gap:8px"><span style="font-size:14px;font-weight:700">{{ c.name }}</span><span style="font-size:12px;color:#64748b">{{ c.tn }} müştəri</span></div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:12.5px;font-variant-numeric:tabular-nums">
+                    <span style="color:#64748b">Sahə</span><span style="text-align:right;font-weight:600">{{ c.haN }} ha</span>
+                    <span style="color:#64748b">Əkilmiş</span><span style="text-align:right;font-weight:600">{{ c.phaN }} ha</span>
+                    <span style="color:#64748b">Yığım</span><span style="text-align:right;font-weight:600">{{ c.htN }} t</span>
+                    <span style="color:#64748b">Satış</span><span style="text-align:right;font-weight:600">{{ c.saN }} ₼</span>
+                    <span style="color:#64748b">Orta qiymət</span><span style="text-align:right;font-weight:600">{{ c.avgN }} ₼/kq</span>
+                  </div>
+                </div>
+              </sc-for>
+            </sc-if>
+            <sc-if value="{{ isDesk }}" hint-placeholder-val="{{ true }}">
+              <div style="overflow-x:auto">
+                <table style="width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums">
+                  <thead><tr style="background:#f8fafc;color:#64748b;font-size:11.5px;text-align:right">
+                    <th style="text-align:left;padding:9px 16px;font-weight:600">Məhsul</th><th style="padding:9px 12px;font-weight:600">Müştəri</th><th style="padding:9px 12px;font-weight:600">Sahə, ha</th><th style="padding:9px 12px;font-weight:600">Əkilmiş, ha</th><th style="padding:9px 12px;font-weight:600">Yığım, t</th><th style="padding:9px 12px;font-weight:600">Satılıb, t</th><th style="padding:9px 12px;font-weight:600">Satış, ₼</th><th style="padding:9px 16px;font-weight:600">₼ / kq</th>
+                  </tr></thead>
+                  <tbody>
+                    <sc-for list="{{ crops }}" as="c" hint-placeholder-count="5">
+                      <tr style="border-top:1px solid #f1f5f9;text-align:right"><td style="text-align:left;padding:10px 16px;font-weight:600">{{ c.name }}</td><td style="padding:10px 12px">{{ c.tn }}</td><td style="padding:10px 12px">{{ c.haN }}</td><td style="padding:10px 12px">{{ c.phaN }}</td><td style="padding:10px 12px">{{ c.htN }}</td><td style="padding:10px 12px">{{ c.stN }}</td><td style="padding:10px 12px;font-weight:600">{{ c.saN }}</td><td style="padding:10px 16px;color:#64748b">{{ c.avgN }}</td></tr>
+                    </sc-for>
+                    <tr style="border-top:2px solid #e2e8f0;text-align:right;font-weight:700;background:#f8fafc"><td style="text-align:left;padding:10px 16px">Cəmi</td><td style="padding:10px 12px">{{ tot.tn }}</td><td style="padding:10px 12px">{{ tot.haN }}</td><td style="padding:10px 12px">{{ tot.phaN }}</td><td style="padding:10px 12px">{{ tot.htN }}</td><td style="padding:10px 12px">{{ tot.stN }}</td><td style="padding:10px 12px">{{ tot.saN }}</td><td style="padding:10px 16px;color:#64748b">{{ tot.avgN }}</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </sc-if>
+          </section>
+          <p style="font-size:11.5px;color:#94a3b8;line-height:1.6;text-wrap:pretty">Hesab qaydası: sahə = cərgə sayı × uzunluq × cərgə arası (yaddaşdakı kvartallar) · əkilmiş = əkmə cərgələri · yığım = tamamlanmış yığım işləri (sort bölgüsü) · satış = ləğv olunmamış gəlir qeydləri. Real müştərinin datası yalnız oxunur.</p>
+        </sc-if>
+
+        <sc-if value="{{ vTenants }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap">
+            <div style="flex:1;min-width:200px"><h1 style="font-size:22px;font-weight:700;letter-spacing:-.02em">Müştərilər</h1><p style="margin-top:4px;font-size:13px;color:#64748b">{{ tl.countTxt }}</p></div>
+            <button onClick="{{ exportTenants }}" style="min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #e2e8f0;background:#fff;color:#334155;font-size:13px;font-weight:600;cursor:pointer">CSV ixrac</button>
+          </div>
+          <div style="background:#fff;border:1px solid #e2e8f0;border-radius:13px;padding:12px;display:flex;flex-direction:column;gap:10px">
+            <input value="{{ S.q }}" onChange="{{ onQ }}" placeholder="Axtarış: ad, sahib, rayon, e-poçt" style="width:100%;min-height:44px;border:1px solid #e2e8f0;border-radius:10px;padding:0 12px;font-size:14px;outline:none;background:#f8fafc">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <sc-for list="{{ tl.statusChips }}" as="c" hint-placeholder-count="5"><button onClick="{{ c.go }}" style="{{ c.style }}">{{ c.label }} <span style="opacity:.7;font-variant-numeric:tabular-nums">{{ c.n }}</span></button></sc-for>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-left:auto">
+                <select value="{{ S.fCrop }}" onChange="{{ onCrop }}" style="min-height:44px;border:1px solid #e2e8f0;border-radius:10px;padding:0 10px;font-size:13px;background:#fff"><sc-for list="{{ tl.cropOpts }}" as="o" hint-placeholder-count="8"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select>
+                <select value="{{ S.sort }}" onChange="{{ onSort }}" style="min-height:44px;border:1px solid #e2e8f0;border-radius:10px;padding:0 10px;font-size:13px;background:#fff"><sc-for list="{{ tl.sortOpts }}" as="o" hint-placeholder-count="6"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select>
+              </div>
+            </div>
+          </div>
+          <section style="background:#fff;border:1px solid #e2e8f0;border-radius:13px;overflow:hidden">
+            <sc-if value="{{ tl.empty }}" hint-placeholder-val="{{ false }}"><div style="padding:28px 16px;text-align:center;font-size:13px;color:#64748b">Süzgəcə uyğun müştəri yoxdur.</div></sc-if>
+            <sc-for list="{{ tl.rows }}" as="t" hint-placeholder-count="7">
+              <button onClick="{{ t.open }}" style="width:100%;text-align:left;border:none;border-top:1px solid #f1f5f9;background:#fff;padding:12px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-height:64px;cursor:pointer">
+                <div style="flex:1;min-width:210px;display:flex;flex-direction:column;gap:4px">
+                  <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap"><span style="font-size:14px;font-weight:700;color:#0f172a">{{ t.name }}</span><span style="{{ t.badgeStyle }}">{{ t.badge }}</span><span style="{{ t.statusStyle }}">{{ t.statusTxt }}</span></div>
+                  <span style="font-size:12px;color:#64748b">{{ t.owner }} · {{ t.region }} · {{ t.cropsTxt }}</span>
+                </div>
+                <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;font-variant-numeric:tabular-nums;color:#0f172a">
+                  <div style="display:flex;flex-direction:column;gap:2px;min-width:62px"><span style="color:#94a3b8;font-size:11px">Sahə</span><span style="font-weight:600">{{ t.ha }}</span></div>
+                  <div style="display:flex;flex-direction:column;gap:2px;min-width:80px"><span style="color:#94a3b8;font-size:11px">Satış</span><span style="font-weight:600">{{ t.sa }}</span></div>
+                  <div style="display:flex;flex-direction:column;gap:2px;min-width:70px"><span style="color:#94a3b8;font-size:11px">Tarif</span><span style="font-weight:600">{{ t.plan }}</span></div>
+                  <div style="display:flex;flex-direction:column;gap:2px;min-width:48px"><span style="color:#94a3b8;font-size:11px">Bağ</span><span style="{{ t.licStyle }}">{{ t.lic }}</span></div>
+                  <div style="display:flex;flex-direction:column;gap:2px;min-width:84px"><span style="color:#94a3b8;font-size:11px">Son aktivlik</span><span style="font-weight:600">{{ t.last }}</span></div>
+                  <div style="display:flex;flex-direction:column;gap:2px;min-width:72px"><span style="color:#94a3b8;font-size:11px">Vəziyyət</span><span style="display:flex;align-items:center;gap:6px;font-weight:600"><span style="{{ t.hDot }}"></span>{{ t.hTxt }}</span></div>
+                </div>
+              </button>
+            </sc-for>
+            <div style="border-top:1px solid #f1f5f9;padding:10px 16px;display:flex;align-items:center;gap:10px">
+              <span style="font-size:12px;color:#64748b;flex:1;font-variant-numeric:tabular-nums">{{ tl.pageTxt }}</span>
+              <button onClick="{{ tl.prev }}" style="{{ tl.prevStyle }}">‹ Əvvəlki</button>
+              <button onClick="{{ tl.next }}" style="{{ tl.nextStyle }}">Növbəti ›</button>
+            </div>
+          </section>
+        </sc-if>
+
+        <sc-if value="{{ vTenant }}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{ backTenants }}" style="align-self:flex-start;min-height:44px;border:none;background:transparent;color:#16a34a;font-size:13px;font-weight:600;cursor:pointer;padding:0">‹ Müştərilər</button>
+          <section style="background:#fff;border:1px solid #e2e8f0;border-radius:13px;padding:16px;display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start">
+              <div style="flex:1;min-width:220px;display:flex;flex-direction:column;gap:5px">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h1 style="font-size:21px;font-weight:700;letter-spacing:-.02em">{{ pt.name }}</h1><span style="{{ pt.badgeStyle }}">{{ pt.badge }}</span><span style="{{ pt.statusStyle }}">{{ pt.statusTxt }}</span></div>
+                <span style="font-size:13px;color:#64748b;line-height:1.5">{{ pt.owner }} · {{ pt.region }} · {{ pt.email }} · {{ pt.phone }}</span>
+                <span style="font-size:12px;color:#94a3b8">Müştəri {{ pt.start }}-dən · tarif {{ pt.plan }} · {{ pt.mrr }} / ay</span>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <sc-if value="{{ pt.canImp }}" hint-placeholder-val="{{ false }}"><button onClick="{{ pt.impGo }}" style="min-height:44px;padding:0 16px;border-radius:10px;border:none;background:#16a34a;color:#fff;font-size:13px;font-weight:600;cursor:pointer">Profilə daxil ol</button></sc-if>
+                <sc-if value="{{ pt.sessHere }}" hint-placeholder-val="{{ false }}"><span style="min-height:44px;display:inline-flex;align-items:center;padding:0 12px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:12.5px;font-weight:600">Sessiya aktivdir</span></sc-if>
+                <sc-if value="{{ pt.canLic }}" hint-placeholder-val="{{ false }}"><button onClick="{{ pt.licGo }}" style="min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #e2e8f0;background:#fff;color:#334155;font-size:13px;font-weight:600;cursor:pointer">Lisenziya</button></sc-if>
+                <sc-if value="{{ pt.canStatus }}" hint-placeholder-val="{{ false }}"><button onClick="{{ pt.statusGo }}" style="{{ pt.statusBtnStyle }}">{{ pt.statusBtn }}</button></sc-if>
+              </div>
+            </div>
+            <sc-for list="{{ pt.alerts }}" as="a" hint-placeholder-count="0">
+              <div style="{{ a.box }}"><span style="{{ a.dot }}"></span><span style="flex:1"><strong>{{ a.title }}</strong> · {{ a.sub }}</span></div>
+            </sc-for>
+          </section>
+          <nav style="display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid #e2e8f0">
+            <sc-for list="{{ pt.tabs }}" as="tb" hint-placeholder-count="6"><button onClick="{{ tb.go }}" style="{{ tb.style }}">{{ tb.label }}</button></sc-for>
+          </nav>
+
+          <sc-if value="{{ pt.tSum }}" hint-placeholder-val="{{ true }}">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px">
+              <sc-for list="{{ pt.kpis }}" as="k" hint-placeholder-count="6">
+                <div style="background:#fff;border:1px solid #e2e8f0;border-radius:13px;padding:13px 14px;display:flex;flex-direction:column;gap:3px"><span style="font-size:11.5px;color:#64748b;font-weight:600">{{ k.label }}</span><span style="font-size:19px;font-weight:700;font-variant-numeric:tabular-nums">{{ k.val }}</span><span style="font-size:11.5px;color:#94a3b8">{{ k.sub }}</span></div>
+              </sc-for>
+            </div>
+            <section style="background:#fff;border:1px solid #e2e8f0;border-radius:13px;overflow:hidden">
+              <div style="padding:13px 16px;border-bottom:1px solid #f1f5f9"><h2 style="font-size:14.5px;font-weight:700">Məhsullar</h2></div>
+              <sc-for list="{{ pt.crops }}" as="c" hint-placeholder-count="2">
+                <div style="padding:11px 16px;border-top:1px solid #f1f5f9;display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:12.5px;font-variant-numeric:tabular-nums">
+                  <span style="font-size:13.5px;font-weight:700;min-width:90px;flex:1">{{ c.name }}</span>
+                  <span style="min-width:96px"><span style="color:#94a3b8">sahə </span><strong>{{ c.haN }} ha</strong></span>
+                  <span style="min-width:96px"><span style="color:#94a3b8">əkilmiş </span><strong>{{ c.phaN }} ha</strong></span>
+                  <span style="min-width:90px"><span style="color:#94a3b8">yığım </span><strong>{{ c.htN }} t</strong></span>
+                  <span style="min-width:110px"><span style="color:#94a3b8">satış </span><strong>{{ c.saN }} ₼</strong></span>
+                  <span style="min-width:80px;color:#64748b">{{ c.avgN }} ₼/kq</span>
+                </div>
+              </sc-for>
+              <sc-if value="{{ pt.cropsEmpty }}" hint-placeholder-val="{{ false }}"><div style="padding:18px 16px;font-size:13px;color:#64748b">Məhsul məlumatı yoxdur.</div></sc-if>
+            </section>
+          </sc-if>
+
+          <sc-if value="{{ pt.tFarms }}" hint-placeholder-val="{{ false }}">
+            <section style="background:#fff;border:1px solid #e2e8f0;border-radius:13px;overflow:hidden">
+              <div style="padding:13px 16px;border-bottom:1px solid #f1f5f9;display:flex;gap:8px;align-items:center"><h2 style="font-size:14.5px;font-weight:700">Bağlar</h2><span style="font-size:12px;color:#94a3b8">{{ pt.lic }} lisenziya</span></div>
+              <sc-for list="{{ pt.farms }}" as="f" hint-placeholder-count="3">
+                <div style="padding:11px 16px;border-top:1px solid #f1f5f9;display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:12.5px;font-variant-numeric:tabular-nums">
+                  <div style="flex:1;min-width:170px;display:flex;flex-direction:column;gap:2px"><span style="font-size:13.5px;font-weight:700">{{ f.name }}</span><span style="color:#64748b">{{ f.region }}</span></div>
+                  <span style="min-width:120px;color:#334155">{{ f.crops }}</span>
+                  <span style="min-width:80px"><span style="color:#94a3b8">kvartal </span><strong>{{ f.kv }}</strong></span>
+                  <span style="min-width:80px;font-weight:700;text-align:right">{{ f.ha }} ha</span>
+                </div>
+              </sc-for>
+              <sc-if value="{{ pt.real }}" hint-placeholder-val="{{ false }}"><div style="padding:10px 16px;border-top:1px solid #f1f5f9;font-size:11.5px;color:#94a3b8;line-height:1.5">Kvartalı olmayan bağlarda sahə 0 göstərilir. Proqrama daxil edilmiş ilkin kvartallar bu paneldən görünmür — yalnız istifadəçinin yaratdıqları.</div></sc-if>
+            </section>
+          </sc-if>
+
+          <sc-if value="{{ pt.tUsers }}" hint-placeholder-val="{{ false }}">
+            <section style="background:#fff;border:1px solid #e2e8f0;border-radius:13px;overflow:hidden">
+              <div style="padding:13px 16px;border-bottom:1px solid #f1f5f9;display:flex;gap:8px;align-items:center"><h2 style="font-size:14.5px;font-weight:700">İstifadəçilər</h2><span style="font-size:12px;color:#94a3b8">{{ pt.usersN }}</span></div>
+              <sc-for list="{{ pt.users }}" as="u" hint-placeholder-count="4">
+                <div style="padding:11px 16px;border-top:1px solid #f1f5f9;display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:12.5px">
+                  <div style="flex:1;min-width:180px;display:flex;flex-direction:column;gap:2px"><span style="font-size:13.5px;font-weight:700">{{ u.name }}</span><span style="color:#64748b">{{ u.email }}</span></div>
+                  <span style="min-width:140px;font-weight:600;color:#334155">{{ u.role }}</span>
+                  <span style="min-width:110px;color:#64748b">{{ u.scope }}</span>
+                  <span style="min-width:120px;color:#64748b;font-variant-numeric:tabular-nums">son giriş {{ u.last }}</span>
+                </div>
+              </sc-for>
+            </section>
+          </sc-if>
+
+          <sc-if value="{{ pt.tAct }}" hint-placeholder-val="{{ false }}">
+            <section style="background:#fff;border:1px solid #e2e8f0;border-radius:13px;overflow:hidden">
+              <div style="padding:13px 16px;border-bottom:1px solid #f1f5f9;display:flex;flex-direction:column;gap:3px"><h2 style="font-size:14.5px;font-weight:700">Aktivlik</h2><span style="font-size:12px;color:#94a3b8">{{ pt.actNote }}</span></div>
+              <sc-for list="{{ pt.activity }}" as="e" hint-placeholder-count="6">
+                <div style="padding:10px 16px;border-top:1px solid #f1f5f9;display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;line-height:1.45">
+                  <span style="min-width:118px;color:#64748b;font-variant-numeric:tabular-nums">{{ e.when }}</span>
+                  <span style="min-width:120px;font-weight:600">{{ e.who }}</span>
+                  <span style="flex:1;min-width:200px;color:#334155"><strong style="font-weight:600">{{ e.module }}</strong> · {{ e.action }}<span style="color:#94a3b8"> {{ e.diff }}</span></span>
+                </div>
+              </sc-for>
+            </section>
+          </sc-if>
+
+          <sc-if value="{{ pt.tLic }}" hint-placeholder-val="{{ false }}">
+            <section style="background:#fff;border:1px solid #e2e8f0;border-radius:13px;padding:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px">
+              <sc-for list="{{ pt.licRows }}" as="r" hint-placeholder-count="6">
+                <div style="display:flex;flex-direction:column;gap:3px"><span style="font-size:11.5px;color:#94a3b8">{{ r.l }}</span><span style="font-size:14px;font-weight:700;font-variant-numeric:tabular-nums">{{ r.v }}</span></div>
+              </sc-for>
+            </section>
+            <section style="background:#fff;border:1px solid #e2e8f0;border-radius:13px;overflow:hidden">
+              <div style="padding:13px 16px;border-bottom:1px solid #f1f5f9"><h2 style="font-size:14.5px;font-weight:700">Lisenziya tarixçəsi</h2></div>
+              <sc-if value="{{ pt.licHistEmpty }}" hint-placeholder-val="{{ false }}"><div style="padding:18px 16px;font-size:13px;color:#64748b">Panel vasitəsilə dəyişiklik edilməyib.</div></sc-if>
+              <sc-for list="{{ pt.licHist }}" as="e" hint-placeholder-count="0">
+                <div style="padding:10px 16px;border-top:1px solid #f1f5f9;display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;line-height:1.45"><span style="min-width:118px;color:#64748b;font-variant-numeric:tabular-nums">{{ e.when }}</span><span style="min-width:120px;font-weight:600">{{ e.admin }}</span><span style="flex:1;min-width:200px">{{ e.detail }}<span style="color:#94a3b8"> · səbəb: {{ e.reason }}</span></span></div>
+              </sc-for>
+            </section>
+          </sc-if>
+
+          <sc-if value="{{ pt.tNotes }}" hint-placeholder-val="{{ false }}">
+            <section style="background:#fff;border:1px solid #e2e8f0;border-radius:13px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+              <span style="font-size:12px;color:#64748b">Daxili qeyd — yalnız super adminlər görür, müştəriyə görünmür.</span>
+              <textarea value="{{ S.noteTxt }}" onChange="{{ onNote }}" rows="3" placeholder="Məsələn: 12.11-də zəng — 2 bağ əlavə etmək istəyir" style="width:100%;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;font-size:14px;outline:none;resize:vertical;background:#f8fafc"></textarea>
+              <button onClick="{{ addNote }}" style="align-self:flex-end;min-height:44px;padding:0 16px;border-radius:10px;border:none;background:#16a34a;color:#fff;font-size:13px;font-weight:600;cursor:pointer">Qeyd əlavə et</button>
+            </section>
+            <section style="background:#fff;border:1px solid #e2e8f0;border-radius:13px;overflow:hidden">
+              <sc-if value="{{ pt.notesEmpty }}" hint-placeholder-val="{{ false }}"><div style="padding:18px 16px;font-size:13px;color:#64748b">Hələ qeyd yoxdur.</div></sc-if>
+              <sc-for list="{{ pt.notes }}" as="n" hint-placeholder-count="0">
+                <div style="padding:11px 16px;border-top:1px solid #f1f5f9;display:flex;flex-direction:column;gap:4px"><span style="font-size:13px;line-height:1.5;white-space:pre-wrap">{{ n.text }}</span><span style="font-size:11.5px;color:#94a3b8">{{ n.who }} · {{ n.when }}</span></div>
+              </sc-for>
+            </section>
+          </sc-if>
+
+          <sc-if value="{{ pt.tHist }}" hint-placeholder-val="{{ false }}">
+            <section style="background:#fff;border:1px solid #e2e8f0;border-radius:13px;overflow:hidden">
+              <div style="padding:13px 16px;border-bottom:1px solid #f1f5f9;display:flex;flex-direction:column;gap:3px"><h2 style="font-size:14.5px;font-weight:700">Platforma tarixçəsi</h2><span style="font-size:12px;color:#94a3b8">Bu müştəri ilə bağlı bütün super admin əməliyyatları, səssiz girişlər daxil. Müştəri bunu görmür.</span></div>
+              <sc-if value="{{ pt.histEmpty }}" hint-placeholder-val="{{ false }}"><div style="padding:18px 16px;font-size:13px;color:#64748b">Qeyd yoxdur.</div></sc-if>
+              <sc-for list="{{ pt.hist }}" as="e" hint-placeholder-count="0">
+                <div style="padding:10px 16px;border-top:1px solid #f1f5f9;display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:12.5px;line-height:1.45"><span style="min-width:118px;color:#64748b;font-variant-numeric:tabular-nums">{{ e.when }}</span><span style="min-width:120px;font-weight:600">{{ e.admin }}</span><span style="{{ e.actStyle }}">{{ e.act }}</span><span style="flex:1;min-width:180px;color:#334155">{{ e.detail }}</span></div>
+              </sc-for>
+            </section>
+          </sc-if>
+        </sc-if>
+
+        <sc-if value="{{ vLic }}" hint-placeholder-val="{{ false }}">
+          <div><h1 style="font-size:22px;font-weight:700;letter-spacing:-.02em">Lisenziya &amp; tarif</h1><p style="margin-top:4px;font-size:13px;color:#64748b;line-height:1.5;text-wrap:pretty">Tarif bağ limitini və aylıq ödənişi müəyyən edir: tarifə daxil olandan artıq hər bağ +{{ extraPrice }} ₼/ay. Limit aktiv bağ sayından az ola bilməz (R-51).</p></div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px">
+            <sc-for list="{{ lic.kpis }}" as="k" hint-placeholder-count="4">
+              <div style="background:#fff;border:1px solid #e2e8f0;border-radius:13px;padding:14px 15px;display:flex;flex-direction:column;gap:4px"><span style="font-size:11.5px;color:#64748b;font-weight:600">{{ k.label }}</span><span style="font-size:21px;font-weight:700;font-variant-numeric:tabular-nums">{{ k.val }}</span><span style="font-size:11.5px;color:#94a3b8">{{ k.sub }}</span></div>
+            </sc-for>
+          </div>
+          <section style="background:#fff;border:1px solid #e2e8f0;border-radius:13px;overflow:hidden">
+            <sc-for list="{{ lic.rows }}" as="r" hint-placeholder-count="7">
+              <div style="padding:12px 16px;border-top:1px solid #f1f5f9;display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:12.5px;font-variant-numeric:tabular-nums">
+                <div style="flex:1;min-width:190px;display:flex;flex-direction:column;gap:3px"><span style="font-size:13.5px;font-weight:700">{{ r.name }}</span><span style="color:#64748b">{{ r.plan }} · {{ r.statusTxt }}</span></div>
+                <div style="min-width:150px;display:flex;flex-direction:column;gap:5px"><span><strong>{{ r.lic }}</strong><span style="color:#94a3b8"> bağ</span></span><div style="height:6px;border-radius:3px;background:#f1f5f9;overflow:hidden"><div style="{{ r.bar }}"></div></div></div>
+                <div style="min-width:90px;display:flex;flex-direction:column;gap:2px"><span style="color:#94a3b8;font-size:11px">Aylıq</span><strong>{{ r.mrr }}</strong></div>
+                <div style="min-width:120px;display:flex;flex-direction:column;gap:2px"><span style="color:#94a3b8;font-size:11px">Bitmə</span><span style="{{ r.expStyle }}">{{ r.exp }}</span></div>
+                <button onClick="{{ r.edit }}" style="min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #e2e8f0;background:#fff;color:#334155;font-size:13px;font-weight:600;cursor:pointer">Dəyiş</button>
+              </div>
+            </sc-for>
+          </section>
+        </sc-if>
+
+        <sc-if value="{{ vSess }}" hint-placeholder-val="{{ false }}">
+          <div><h1 style="font-size:22px;font-weight:700;letter-spacing:-.02em">Sessiyalar</h1><p style="margin-top:4px;font-size:13px;color:#64748b;line-height:1.5;text-wrap:pretty">Müştəri profilinə girişlər. Hər sessiya 30 dəqiqədir, sonra avtomatik bağlanır. Eyni anda bir sessiya ola bilər.</p></div>
+          <section style="background:#fff;border:1px solid #e2e8f0;border-radius:13px;padding:16px;display:flex;flex-direction:column;gap:8px">
+            <h2 style="font-size:14.5px;font-weight:700">Aktiv sessiya</h2>
+            <sc-if value="{{ sessOff }}" hint-placeholder-val="{{ true }}"><span style="font-size:13px;color:#64748b">Aktiv sessiya yoxdur. Sessiya müştəri profilindəki «Profilə daxil ol» düyməsi ilə başlayır.</span></sc-if>
+            <sc-if value="{{ sessOn }}" hint-placeholder-val="{{ false }}">
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;font-size:13px">
+                <div style="display:flex;flex-direction:column;gap:3px"><span style="font-size:11.5px;color:#94a3b8">Müştəri</span><strong>{{ sess.tname }}</strong></div>
+                <div style="display:flex;flex-direction:column;gap:3px"><span style="font-size:11.5px;color:#94a3b8">Rejim</span><span style="{{ sess.modeStyle }}">{{ sess.modeTxt }}</span></div>
+                <div style="display:flex;flex-direction:column;gap:3px"><span style="font-size:11.5px;color:#94a3b8">Admin</span><strong>{{ sess.admin }}</strong></div>
+                <div style="display:flex;flex-direction:column;gap:3px"><span style="font-size:11.5px;color:#94a3b8">Başladı</span><strong style="font-variant-numeric:tabular-nums">{{ sess.started }}</strong></div>
+                <div style="display:flex;flex-direction:column;gap:3px"><span style="font-size:11.5px;color:#94a3b8">Qalan</span><strong style="font-variant-numeric:tabular-nums">{{ sess.leftEl }}</strong></div>
+                <div style="display:flex;flex-direction:column;gap:3px"><span style="font-size:11.5px;color:#94a3b8">Səbəb</span><span>{{ sess.reason }}</span></div>
+              </div>
+            </sc-if>
+          </section>
+          <section style="background:#fff;border:1px solid #e2e8f0;border-radius:13px;overflow:hidden">
+            <div style="padding:13px 16px;border-bottom:1px solid #f1f5f9;display:flex;gap:8px;align-items:center"><h2 style="font-size:14.5px;font-weight:700">Tarixçə</h2><span style="font-size:12px;color:#94a3b8">{{ sh.note }}</span></div>
+            <sc-if value="{{ sh.empty }}" hint-placeholder-val="{{ false }}"><div style="padding:18px 16px;font-size:13px;color:#64748b">Hələ sessiya olmayıb.</div></sc-if>
+            <sc-for list="{{ sh.rows }}" as="e" hint-placeholder-count="0">
+              <div style="padding:10px 16px;border-top:1px solid #f1f5f9;display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:12.5px;line-height:1.45"><span style="min-width:118px;color:#64748b;font-variant-numeric:tabular-nums">{{ e.when }}</span><span style="min-width:120px;font-weight:600">{{ e.admin }}</span><span style="{{ e.actStyle }}">{{ e.act }}</span><span style="min-width:140px;font-weight:600">{{ e.tname }}</span><span style="{{ e.modeStyle }}">{{ e.modeTxt }}</span><span style="flex:1;min-width:160px;color:#64748b">{{ e.detail }}</span></div>
+            </sc-for>
+          </section>
+        </sc-if>
+
+        <sc-if value="{{ vAdmins }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap">
+            <div style="flex:1;min-width:200px"><h1 style="font-size:22px;font-weight:700;letter-spacing:-.02em">Super adminlər</h1><p style="margin-top:4px;font-size:13px;color:#64748b">{{ ad.countTxt }}</p></div>
+            <button onClick="{{ ad.addGo }}" style="min-height:44px;padding:0 16px;border-radius:10px;border:none;background:#16a34a;color:#fff;font-size:13px;font-weight:600;cursor:pointer">+ Admin əlavə et</button>
+          </div>
+          <section style="background:#fff;border:1px solid #e2e8f0;border-radius:13px;overflow:hidden">
+            <sc-for list="{{ ad.rows }}" as="a" hint-placeholder-count="3">
+              <div style="padding:12px 16px;border-top:1px solid #f1f5f9;display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+                <div style="flex:1;min-width:200px;display:flex;flex-direction:column;gap:3px">
+                  <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap"><span style="{{ a.nameStyle }}">{{ a.name }}</span><sc-if value="{{ a.isMe }}" hint-placeholder-val="{{ false }}"><span style="font-size:10.5px;font-weight:700;color:#166534;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:5px;padding:2px 6px">SİZ</span></sc-if><span style="{{ a.stStyle }}">{{ a.stTxt }}</span></div>
+                  <span style="font-size:12px;color:#64748b">{{ a.email }} · əlavə: {{ a.created }}</span>
+                </div>
+                <select value="{{ a.role }}" onChange="{{ a.onRole }}" style="min-height:44px;border:1px solid #e2e8f0;border-radius:10px;padding:0 10px;font-size:13px;background:#fff;min-width:130px"><option value="owner">Owner</option><option value="support">Dəstək</option><option value="analyst">Analitik</option></select>
+                <button onClick="{{ a.toggle }}" style="{{ a.btnStyle }}">{{ a.btnTxt }}</button>
+              </div>
+            </sc-for>
+          </section>
+          <section style="background:#fff;border:1px solid #e2e8f0;border-radius:13px;overflow:hidden">
+            <div style="padding:13px 16px;border-bottom:1px solid #f1f5f9"><h2 style="font-size:14.5px;font-weight:700">Rol icazələri</h2></div>
+            <div style="overflow-x:auto">
+              <table style="width:100%;min-width:440px;border-collapse:collapse;font-size:12.5px">
+                <thead><tr style="background:#f8fafc;color:#64748b;font-size:11.5px"><th style="text-align:left;padding:9px 16px;font-weight:600">İcazə</th><th style="padding:9px 10px;font-weight:600">Owner</th><th style="padding:9px 10px;font-weight:600">Dəstək</th><th style="padding:9px 10px;font-weight:600">Analitik</th></tr></thead>
+                <tbody><sc-for list="{{ ad.matrix }}" as="m" hint-placeholder-count="8"><tr style="border-top:1px solid #f1f5f9;text-align:center"><td style="text-align:left;padding:9px 16px">{{ m.l }}</td><td style="padding:9px 10px;font-weight:700;color:#16a34a">{{ m.o }}</td><td style="padding:9px 10px;font-weight:700;color:#16a34a">{{ m.s }}</td><td style="padding:9px 10px;font-weight:700;color:#16a34a">{{ m.a }}</td></tr></sc-for></tbody>
+              </table>
+            </div>
+            <div style="padding:10px 16px;border-top:1px solid #f1f5f9;font-size:11.5px;color:#94a3b8;line-height:1.5">Ən azı bir aktiv Owner həmişə qalır. Özünüzü deaktiv edə bilməzsiniz. Analitik müştəri adlarını görmür.</div>
+          </section>
+        </sc-if>
+
+        <sc-if value="{{ vAudit }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap">
+            <div style="flex:1;min-width:200px"><h1 style="font-size:22px;font-weight:700;letter-spacing:-.02em">Platforma auditi</h1><p style="margin-top:4px;font-size:13px;color:#64748b;line-height:1.5;text-wrap:pretty">Bütün super admin əməliyyatları, silinməz. Səssiz girişlər yalnız burada görünür. {{ au.countTxt }}</p></div>
+            <button onClick="{{ exportAudit }}" style="min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #e2e8f0;background:#fff;color:#334155;font-size:13px;font-weight:600;cursor:pointer">CSV ixrac</button>
+          </div>
+          <div style="background:#fff;border:1px solid #e2e8f0;border-radius:13px;padding:12px;display:flex;gap:8px;flex-wrap:wrap">
+            <input value="{{ S.aq }}" onChange="{{ onAq }}" placeholder="Axtarış: müştəri, səbəb, detal" style="flex:1;min-width:200px;min-height:44px;border:1px solid #e2e8f0;border-radius:10px;padding:0 12px;font-size:14px;outline:none;background:#f8fafc">
+            <select value="{{ S.aAdmin }}" onChange="{{ onAAdmin }}" style="min-height:44px;border:1px solid #e2e8f0;border-radius:10px;padding:0 10px;font-size:13px;background:#fff"><sc-for list="{{ au.adminOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select>
+            <select value="{{ S.aAct }}" onChange="{{ onAAct }}" style="min-height:44px;border:1px solid #e2e8f0;border-radius:10px;padding:0 10px;font-size:13px;background:#fff"><sc-for list="{{ au.actOpts }}" as="o" hint-placeholder-count="8"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select>
+          </div>
+          <section style="background:#fff;border:1px solid #e2e8f0;border-radius:13px;overflow:hidden">
+            <sc-if value="{{ au.empty }}" hint-placeholder-val="{{ false }}"><div style="padding:24px 16px;text-align:center;font-size:13px;color:#64748b">Qeyd tapılmadı.</div></sc-if>
+            <sc-for list="{{ au.rows }}" as="e" hint-placeholder-count="8">
+              <div style="padding:10px 16px;border-top:1px solid #f1f5f9;display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:12.5px;line-height:1.45">
+                <span style="min-width:118px;color:#64748b;font-variant-numeric:tabular-nums">{{ e.when }}</span>
+                <span style="min-width:130px;display:flex;flex-direction:column"><strong style="font-weight:600">{{ e.admin }}</strong><span style="font-size:11px;color:#94a3b8">{{ e.role }}</span></span>
+                <span style="{{ e.actStyle }}">{{ e.act }}</span>
+                <span style="min-width:120px;font-weight:600">{{ e.tname }}</span>
+                <span style="{{ e.modeStyle }}">{{ e.modeTxt }}</span>
+                <span style="flex:1;min-width:180px;color:#334155">{{ e.detail }}<span style="color:#94a3b8">{{ e.reasonTxt }}</span></span>
+              </div>
+            </sc-for>
+            <div style="border-top:1px solid #f1f5f9;padding:10px 16px;display:flex;align-items:center;gap:10px">
+              <span style="font-size:12px;color:#64748b;flex:1;font-variant-numeric:tabular-nums">{{ au.pageTxt }}</span>
+              <button onClick="{{ au.prev }}" style="{{ au.prevStyle }}">‹ Əvvəlki</button>
+              <button onClick="{{ au.next }}" style="{{ au.nextStyle }}">Növbəti ›</button>
+            </div>
+          </section>
+        </sc-if>
+      </div>
+    </main>
+  </div>
+
+  <sc-if value="{{ mOn }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:50;display:flex;align-items:center;justify-content:center;padding:12px">
+      <div style="background:#fff;border-radius:16px;width:100%;max-width:540px;max-height:calc(100vh - 24px);overflow-y:auto;box-shadow:0 24px 60px rgba(15,23,42,.25);display:flex;flex-direction:column">
+        <div style="padding:16px 18px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;gap:10px">
+          <div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:700">{{ m.title }}</span><span style="font-size:12.5px;color:#64748b">{{ m.sub }}</span></div>
+          <button onClick="{{ closeModal }}" style="width:44px;height:44px;border:none;background:#f1f5f9;border-radius:10px;font-size:18px;color:#475569;cursor:pointer">×</button>
+        </div>
+        <div style="padding:16px 18px;display:flex;flex-direction:column;gap:14px">
+
+          <sc-if value="{{ m.isImp }}" hint-placeholder-val="{{ false }}">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
+              <button onClick="{{ m.pickA }}" style="{{ m.aStyle }}"><span style="font-size:14px;font-weight:700;color:#0f172a">A · Auditli giriş</span><span style="font-size:12px;color:#475569;line-height:1.5">Giriş və hər dəyişiklik müştərinin auditinə «Shoomla dəstək» adı ilə yazılır. Səbəb məcburidir.</span></button>
+              <button onClick="{{ m.pickB }}" style="{{ m.bStyle }}"><span style="font-size:14px;font-weight:700;color:#0f172a">B · Səssiz giriş</span><span style="font-size:12px;color:#475569;line-height:1.5">Müştərinin auditinə heç nə yazılmır. Giriş və dəyişikliklər yalnız platforma auditinə düşür.</span></button>
+            </div>
+            <sc-if value="{{ m.isA }}" hint-placeholder-val="{{ true }}">
+              <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:#334155">Səbəb *</span>
+                <textarea value="{{ m.reason }}" onChange="{{ m.onReason }}" rows="3" placeholder="Məsələn: müştəri zəng etdi — satış hesabatında rəqəm uyğun gəlmir" style="width:100%;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;font-size:14px;outline:none;resize:vertical"></textarea>
+                <span style="font-size:11.5px;color:#94a3b8">ən azı 10 simvol · müştəri bu səbəbi öz auditində görəcək</span>
+              </label>
+            </sc-if>
+            <div style="font-size:12px;color:#64748b;line-height:1.55;background:#f8fafc;border-radius:10px;padding:10px 12px">Sessiya 30 dəqiqədir. Başqa admin seçəndə və ya vaxt bitəndə avtomatik bağlanır. {{ m.impNote }}</div>
+          </sc-if>
+
+          <sc-if value="{{ m.isLic }}" hint-placeholder-val="{{ false }}">
+            <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:#334155">Tarif</span>
+              <select value="{{ m.plan }}" onChange="{{ m.onPlan }}" style="min-height:44px;border:1px solid #e2e8f0;border-radius:10px;padding:0 10px;font-size:14px;background:#fff"><sc-for list="{{ planOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select>
+            </label>
+            <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:#334155">Bağ limiti</span>
+              <sc-if value="{{ m.limEdit }}" hint-placeholder-val="{{ true }}">
+                <div style="display:flex;align-items:center;gap:8px">
+                  <button onClick="{{ m.limDec }}" style="width:44px;height:44px;border:1px solid #e2e8f0;background:#fff;border-radius:10px;font-size:18px;cursor:pointer">−</button>
+                  <span style="min-width:56px;text-align:center;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums">{{ m.limit }}</span>
+                  <button onClick="{{ m.limInc }}" style="width:44px;height:44px;border:1px solid #e2e8f0;background:#fff;border-radius:10px;font-size:18px;cursor:pointer">+</button>
+                  <span style="font-size:12px;color:#64748b">aktiv bağ: {{ m.farms }}</span>
+                </div>
+              </sc-if>
+              <sc-if value="{{ m.limRO }}" hint-placeholder-val="{{ false }}">
+                <span style="font-size:12.5px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;line-height:1.5">{{ m.limit }} bağ · aktiv {{ m.farms }}. Real müştərinin limiti onun öz yaddaşındadır; bu panel ora yazmır. Limit dəyişikliyi M4-də müştəri faylı vasitəsilə qoşulacaq.</span>
+              </sc-if>
+            </div>
+            <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:#334155">Bitmə tarixi</span>
+              <input type="date" value="{{ m.expiry }}" onChange="{{ m.onExp }}" style="min-height:44px;border:1px solid #e2e8f0;border-radius:10px;padding:0 12px;font-size:14px">
+            </label>
+            <div style="font-size:13px;background:#f8fafc;border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums"><span style="color:#64748b">Aylıq ödəniş</span><strong>{{ m.mrrTxt }}</strong></div>
+            <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:#334155">Səbəb *</span>
+              <input value="{{ m.reason }}" onChange="{{ m.onReason }}" placeholder="Məsələn: 2 bağ əlavə ödənişi alındı" style="min-height:44px;border:1px solid #e2e8f0;border-radius:10px;padding:0 12px;font-size:14px;outline:none">
+            </label>
+          </sc-if>
+
+          <sc-if value="{{ m.isStatus }}" hint-placeholder-val="{{ false }}">
+            <div style="font-size:13px;color:#334155;line-height:1.55">{{ m.statusInfo }}</div>
+            <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:#334155">Səbəb *</span>
+              <input value="{{ m.reason }}" onChange="{{ m.onReason }}" placeholder="Məsələn: 2 aydır ödəniş yoxdur" style="min-height:44px;border:1px solid #e2e8f0;border-radius:10px;padding:0 12px;font-size:14px;outline:none">
+            </label>
+          </sc-if>
+
+          <sc-if value="{{ m.isAdmin }}" hint-placeholder-val="{{ false }}">
+            <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:#334155">Ad Soyad *</span><input value="{{ m.name }}" onChange="{{ m.onName }}" style="min-height:44px;border:1px solid #e2e8f0;border-radius:10px;padding:0 12px;font-size:14px;outline:none"></label>
+            <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:#334155">E-poçt *</span><input value="{{ m.email }}" onChange="{{ m.onEmail }}" placeholder="ad@shoomla.az" style="min-height:44px;border:1px solid #e2e8f0;border-radius:10px;padding:0 12px;font-size:14px;outline:none"></label>
+            <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:#334155">Rol</span><select value="{{ m.role }}" onChange="{{ m.onRole }}" style="min-height:44px;border:1px solid #e2e8f0;border-radius:10px;padding:0 10px;font-size:14px;background:#fff"><option value="owner">Owner — hər şey</option><option value="support">Dəstək — müştəri profili və giriş</option><option value="analyst">Analitik — yalnız statistika</option></select></label>
+          </sc-if>
+
+          <sc-if value="{{ m.hasErr }}" hint-placeholder-val="{{ false }}"><div style="font-size:12.5px;color:#b91c1c;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:10px 12px;line-height:1.5">{{ m.err }}</div></sc-if>
+        </div>
+        <div style="padding:12px 18px 16px;border-top:1px solid #f1f5f9;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+          <button onClick="{{ closeModal }}" style="min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #e2e8f0;background:#fff;color:#334155;font-size:13px;font-weight:600;cursor:pointer">Ləğv et</button>
+          <button onClick="{{ m.ok }}" style="{{ m.okStyle }}">{{ m.okTxt }}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ toastOn }}" hint-placeholder-val="{{ false }}">
+    <div style="{{ toastStyle }}">{{ toastTxt }}</div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  static KEY = 'saPlatform.v1';
+  static CROPS = ['Alma', 'Armud', 'Fındıq', 'Üzüm', 'Nar', 'Şaftalı', 'Gilas'];
+  static PLANS = { start: { name: 'Başlanğıc', price: 49, inc: 1 }, std: { name: 'Standart', price: 119, inc: 3 }, pro: { name: 'Pro', price: 249, inc: 5 } };
+  static EXTRA = 30;
+  static ROLES = { owner: 'Owner', support: 'Dəstək', analyst: 'Analitik' };
+  static PERMS = {
+    owner: { icmal: 1, tenants: 1, profile: 1, imp: 1, lic: 1, status: 1, notes: 1, admins: 1, audit: 1, sess: 1, hist: 1, names: 1 },
+    support: { icmal: 1, tenants: 1, profile: 1, imp: 1, notes: 1, sess: 1, names: 1 },
+    analyst: { icmal: 1 }
+  };
+  static ACT = { seed: 'Platforma yaradıldı', login: 'Panelə giriş', imp_start: 'Sessiya başladı', imp_end: 'Sessiya bitdi', imp_expire: 'Sessiya vaxtı bitdi', imp_extend: 'Sessiya uzadıldı', imp_change: 'Səssiz dəyişiklik', lic: 'Lisenziya', status: 'Status', note: 'Daxili qeyd', admin_add: 'Admin əlavə', admin_role: 'Rol dəyişdi', admin_state: 'Admin statusu', export: 'İxrac' };
+  static STATUS = { aktiv: 'Aktiv', 'sınaq': 'Sınaq', dondurulub: 'Dondurulub' };
+
+  state = { w: typeof window !== 'undefined' ? window.innerWidth : 1200, view: 'icmal', tid: null, ptab: 'sum', demo: true, q: '', fStatus: 'all', fCrop: 'all', sort: 'ha', page: 0, aq: '', aAdmin: 'all', aAct: 'all', apage: 0, modal: null, toast: null, now: Date.now(), p: null, noteTxt: '', tick: 0 };
+
+  componentDidMount() {
+    let p = this.readP();
+    if (!p) { p = this.seedP(); localStorage.setItem(Component.KEY, JSON.stringify(p)); }
+    this.setState({ p });
+    this._rs = () => this.setState({ w: window.innerWidth });
+    this._st = e => {
+      if (e.key === Component.KEY) this.setState({ p: this.readP() || this.seedP() });
+      if (e.key === 'agriUserData.v1') { this._rc = null; this.setState(s => ({ tick: s.tick + 1 })); }
+    };
+    window.addEventListener('resize', this._rs);
+    window.addEventListener('storage', this._st);
+    this._iv = setInterval(() => {
+      const s = this.state.p && this.state.p.session;
+      if (!s) return;
+      if (Date.now() >= s.exp) this.endSession('imp_expire');
+    }, 1000);
+  }
+  componentWillUnmount() { window.removeEventListener('resize', this._rs); window.removeEventListener('storage', this._st); clearInterval(this._iv); clearTimeout(this._tt); }
+
+  // Geri sayım öz-özünə yenilənən kiçik element — bütün səhifə hər saniyə yenidən çəkilmir (28.10 donma fix)
+  static cd() {
+    if (!Component._Cd) Component._Cd = class extends React.Component {
+      constructor(p) { super(p); this.state = { n: Date.now() }; }
+      componentDidMount() { this.iv = setInterval(() => this.setState({ n: Date.now() }), 1000); }
+      componentWillUnmount() { clearInterval(this.iv); }
+      render() { const l = Math.max(0, this.props.exp - this.state.n); return React.createElement('span', null, String(Math.floor(l / 6e4)).padStart(2, '0') + ':' + String(Math.floor(l / 1000) % 60).padStart(2, '0')); }
+    };
+    return Component._Cd;
+  }
+  readP() {
+    try { const p = JSON.parse(localStorage.getItem(Component.KEY) || 'null'); return p && Array.isArray(p.admins) ? p : null; } catch (e) { return null; }
+  }
+  seedP() {
+    const ts = new Date().toISOString();
+    return {
+      v: 1, current: 'a1', tov: {}, notes: {}, session: null,
+      admins: [
+        { id: 'a1', name: 'Elçin Şəfa', email: 'elcin@shoomla.az', role: 'owner', active: true, created: ts },
+        { id: 'a2', name: 'Nicat Həsənov', email: 'nicat@shoomla.az', role: 'support', active: true, created: ts },
+        { id: 'a3', name: 'Leyla Kərimova', email: 'leyla@shoomla.az', role: 'analyst', active: true, created: ts }
+      ],
+      audit: [{ id: 'pa0', ts, adminId: 'a1', adminName: 'Elçin Şəfa', role: 'owner', action: 'seed', detail: '3 admin yaradıldı (prototip)' }]
+    };
+  }
+  P() { return this.state.p || this.readP() || this.seedP(); }
+  me(p) {
+    return p.admins.find(a => a.id === p.current && a.active) || p.admins.find(a => a.active && a.role === 'owner') || p.admins[0];
+  }
+  commit(fn, entry) {
+    const p = JSON.parse(JSON.stringify(this.readP() || this.seedP()));
+    const me = this.me(p);
+    fn(p);
+    if (entry) p.audit = [{ id: 'pa' + Date.now() + Math.random().toString(36).slice(2, 6), ts: new Date().toISOString(), adminId: me.id, adminName: me.name, role: me.role, ...entry }, ...(p.audit || [])];
+    localStorage.setItem(Component.KEY, JSON.stringify(p));
+    this.setState({ p });
+    return p;
+  }
+  toast(txt, tone = 'ok') {
+    clearTimeout(this._tt);
+    this.setState({ toast: { txt, tone } });
+    this._tt = setTimeout(() => this.setState({ toast: null }), 3800);
+  }
+
+  normCrop(s) {
+    const t = String(s || '').toLocaleLowerCase('az');
+    const map = [['alma', 'Alma'], ['armud', 'Armud'], ['fındıq', 'Fındıq'], ['findiq', 'Fındıq'], ['üzüm', 'Üzüm'], ['nar', 'Nar'], ['şaftalı', 'Şaftalı'], ['gilas', 'Gilas']];
+    for (const [k, v] of map) if (t.includes(k)) return v;
+    return 'Digər';
+  }
+  translit(s) {
+    const m = { 'ə': 'e', 'ö': 'o', 'ü': 'u', 'ğ': 'g', 'ı': 'i', 'ş': 's', 'ç': 'c', 'i̇': 'i' };
+    return String(s).toLocaleLowerCase('az').split('').map(c => m[c] ?? c).join('').replace(/[^a-z]/g, '');
+  }
+  fmt(n, dec = 0) {
+    const s = (Math.round((+n || 0) * 10 ** dec) / 10 ** dec).toFixed(dec);
+    const [i, f] = s.split('.');
+    return i.replace(/\B(?=(\d{3})+(?!\d))/g, '\u2009') + (f ? ',' + f : '');
+  }
+  fdate(iso) { if (!iso) return '—'; const [y, m, d] = iso.slice(0, 10).split('-'); return `${d}.${m}.${y}`; }
+  fts(iso) { const d = new Date(iso); const z = n => String(n).padStart(2, '0'); return `${z(d.getDate())}.${z(d.getMonth() + 1)}.${d.getFullYear()} ${z(d.getHours())}:${z(d.getMinutes())}`; }
+  today0() { const d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+  daysTo(iso) { if (!iso) return null; return Math.round((new Date(iso.slice(0, 10) + 'T00:00:00') - this.today0()) / 864e5); }
+  mrr(t) { if (t.status !== 'aktiv') return 0; const pl = Component.PLANS[t.plan] || Component.PLANS.std; return pl.price + Math.max(0, t.limit - pl.inc) * Component.EXTRA; }
+  mrrOf(plan, limit) { const pl = Component.PLANS[plan] || Component.PLANS.std; return pl.price + Math.max(0, limit - pl.inc) * Component.EXTRA; }
+
+  demoBase() {
+    const C = (crop, ha, pha, ht, st, sa) => ({ crop, ha, pha, ht, st, sa });
+    const D = (id, name, owner, email, phone, region, status, plan, limit, start, expiry, last, farms, crops, users) => ({ id, name, owner, email, phone, region, status, plan, limit, start, expiry, last, farmsList: farms.map(f => ({ name: f[0], region: f[1], crops: f[2], ha: f[3], kv: f[4] })), crops, usersRaw: users });
+    return [
+      D('d1', 'Qəbələ Fındıq MMC', 'Rauf Məmmədov', 'rauf@qebelefindiq.az', '+994 50 312 44 18', 'Qəbələ', 'aktiv', 'std', 3, '2026-03-01', '2027-03-01', '2026-10-27',
+        [['Nic sahəsi', 'Qəbələ', 'Fındıq', 40, 6], ['Vəndam', 'Qəbələ', 'Fındıq', 28, 4], ['Bum', 'Qəbələ', 'Fındıq', 18, 3]], [C('Fındıq', 86, 86, 94, 88, 528000)],
+        ['Rauf Məmmədov|Sahib|Bütün bağlar|2026-10-27', 'Aynur Məmmədova|Mühasib|Bütün bağlar|2026-10-25', 'Kənan Səfərov|Aqronom|Bütün bağlar|2026-10-24', 'Ramil Babayev|Operator (briqadir)|Nic sahəsi|2026-10-27']),
+      D('d2', 'Göyçay Nar Kooperativi', 'Səbinə Hüseynova', 'sebine@goycaynar.az', '+994 55 418 20 07', 'Göyçay', 'aktiv', 'std', 3, '2026-04-15', '2026-11-15', '2026-10-26',
+        [['Potu', 'Göyçay', 'Nar', 20, 4], ['Bığır', 'Göyçay', 'Nar', 14, 3]], [C('Nar', 34, 31, 412, 376, 338400)],
+        ['Səbinə Hüseynova|Sahib|Bütün bağlar|2026-10-26', 'Fərid Hüseynov|Mühasib|Bütün bağlar|2026-10-22', 'Orxan Cəfərli|Operator (briqadir)|Potu|2026-10-26']),
+      D('d3', 'Şamaxı Üzüm Evi', 'Elşən Quliyev', 'elsen@samaxiuzum.az', '+994 70 225 61 90', 'Şamaxı', 'aktiv', 'start', 2, '2026-02-10', '2027-01-10', '2026-10-21',
+        [['Mədrəsə', 'Şamaxı', 'Üzüm', 30, 5], ['Qızmeydan', 'Şamaxı', 'Üzüm', 18, 3]], [C('Üzüm', 48, 46, 520, 498, 348600)],
+        ['Elşən Quliyev|Sahib|Bütün bağlar|2026-10-21', 'Gülnar Quliyeva|Mühasib|Bütün bağlar|2026-10-18']),
+      D('d4', 'Quba Meyvə Bağları', 'Tural Abbasov', 'tural@qubameyve.az', '+994 50 677 13 52', 'Quba', 'aktiv', 'pro', 5, '2026-01-20', '2027-06-01', '2026-10-28',
+        [['Qırmızı Qəsəbə', 'Quba', 'Alma', 32, 7], ['Talabı', 'Quba', 'Alma', 30, 6], ['Qəçrəş', 'Quba', 'Armud', 12, 2], ['Yeni sahə', 'Quba', '—', 0, 0]], [C('Alma', 62, 58, 1480, 1210, 786500), C('Armud', 12, 12, 190, 172, 154800)],
+        ['Tural Abbasov|Sahib|Bütün bağlar|2026-10-28', 'Nərgiz Abbasova|Mühasib|Bütün bağlar|2026-10-27', 'Samir Rüstəmov|Aqronom|Bütün bağlar|2026-10-25', 'Elvin Nəsibov|Operator (briqadir)|Qırmızı Qəsəbə|2026-10-28', 'Rəşad Kazımov|Operator (briqadir)|Talabı|2026-10-26']),
+      D('d5', 'Zaqatala Bağ', 'Nərmin Əliyeva', 'nermin@zaqatalabag.az', '+994 51 904 38 26', 'Zaqatala', 'sınaq', 'start', 2, '2026-10-05', '2026-11-04', '2026-10-14',
+        [['Car', 'Zaqatala', 'Fındıq, Gilas', 48, 5]], [C('Fındıq', 40, 36, 38, 30, 171000), C('Gilas', 8, 8, 42, 40, 112000)],
+        ['Nərmin Əliyeva|Sahib|Bütün bağlar|2026-10-14']),
+      D('d6', 'Xaçmaz Şaftalı', 'Vüqar Rzayev', 'vuqar@xacmazsaftali.az', '+994 55 731 09 64', 'Xaçmaz', 'aktiv', 'std', 3, '2026-05-01', '2027-02-20', '2026-10-25',
+        [['Nabran', 'Xaçmaz', 'Şaftalı, Gilas', 32, 5], ['Xudat', 'Xaçmaz', 'Alma', 15, 3]], [C('Şaftalı', 22, 20, 310, 284, 255600), C('Gilas', 10, 9, 48, 46, 138000), C('Alma', 15, 15, 330, 300, 177000)],
+        ['Vüqar Rzayev|Sahib|Bütün bağlar|2026-10-25', 'Lalə Rzayeva|Mühasib|Bütün bağlar|2026-10-20', 'Tofiq Məlikov|Operator (briqadir)|Nabran|2026-10-25'])
+    ].map(t => {
+      const dom = t.email.split('@')[1];
+      const users = t.usersRaw.map(s => { const [name, role, scope, last] = s.split('|'); return { name, role, scope, last: this.fdate(last), email: role === 'Sahib' ? t.email : this.translit(name.split(' ')[0]) + '@' + dom }; });
+      const mods = [['Sahə işləri', 'iş qeydi tamamlandı', c => `${c} · yığım`], ['Maliyyə', 'gəlir qeydi əlavə', () => 'GS-0' + (20 + t.id.charCodeAt(1))], ['Materiallar', 'alış qeydi', () => 'MA-0' + (40 + t.id.charCodeAt(1))], ['Giriş', 'giriş etdi', () => ''], ['Əkmələr', 'əkmə düzəlişi', c => c], ['Sahə işləri', 'iş qeydi yaradıldı', c => `${c} · çiləmə`]];
+      const base = new Date(t.last + 'T09:00:00');
+      const activity = Array.from({ length: 8 }, (_, i) => {
+        const d = new Date(base.getTime() - i * 1.7 * 864e5 - i * 37 * 6e4);
+        const md = mods[i % mods.length]; const u = users[i % users.length];
+        return { when: this.fts(d.toISOString()), who: u.name, module: md[0], action: md[1], diff: md[2](t.crops[i % t.crops.length].crop) };
+      });
+      return { ...t, real: false, farms: t.farmsList.length, users, activity, actNote: 'Demo müştəri — nümunə aktivlik' };
+    });
+  }
+
+  realBase() {
+    if (this._rc && this._rcTick === this.state.tick) return this._rc;
+    let d; try { d = JSON.parse(localStorage.getItem('agriUserData.v1') || 'null'); } catch (e) { d = null; }
+    if (!d) { this._rc = null; this._rcTick = this.state.tick; return null; }
+    const del = new Set(d.deletedKvartals || []);
+    const agg = {}; const A = c => (agg[c] = agg[c] || { crop: c, ha: 0, pha: 0, ht: 0, st: 0, sa: 0 });
+    const fm = {}; const addF = (id, name, region) => (fm[id] = fm[id] || { id, name: name || id, region: region || '', ha: 0, kv: 0, crops: new Set() });
+    const kvs = Object.entries(d.userKvartals || {}).filter(([id]) => !del.has(id));
+    const bagOf = id => { const k = kvs.find(([, v]) => v.farm === id && v.bag); return k ? k[1].bag : null; };
+    addF('f1', bagOf('f1') || 'Quba Bağı', 'Quba'); addF('f2', bagOf('f2') || 'Bağ 2', '');
+    for (const f of d.userFarms || []) addF(f.id, f.label, f.region);
+    const kvInfo = {};
+    for (const [id, k] of kvs) {
+      const groups = (k.rowGroups && k.rowGroups.length) ? k.rowGroups : [{ count: +k.rows || 0, len: +k.rowLen || 0 }];
+      const sp = +k.rowSpace || 0; let m2 = 0, rows = 0;
+      for (const g of groups) { m2 += (+g.count || 0) * (+g.len || 0) * sp; rows += +g.count || 0; }
+      const ha = m2 / 1e4, crop = this.normCrop(k.product);
+      kvInfo[id] = { ha, perRow: rows ? ha / rows : 0, crop, planted: 0 };
+      A(crop).ha += ha;
+      const f = addF(k.farm, k.bag, ''); f.ha += ha; f.kv++; f.crops.add(crop);
+    }
+    const sortCrop = {};
+    for (const s of d.userRegSorts || []) if (s && s.name) sortCrop[s.name] = this.normCrop(s.product);
+    for (const e of d.userEkmeler || []) {
+      if (e.sort && !sortCrop[e.sort]) sortCrop[e.sort] = this.normCrop(e.product);
+      const ki = kvInfo[e.kvartalId]; if (!ki) continue;
+      let r = 0; for (const rr of e.rowRanges || []) r += Math.max(0, (+rr[1] || 0) - (+rr[0] || 0) + 1);
+      ki.planted = Math.min(ki.ha, ki.planted + r * ki.perRow);
+    }
+    for (const id in kvInfo) A(kvInfo[id].crop).pha += kvInfo[id].planted;
+    for (const f of d.fwList || []) {
+      if (f.status !== 'tamamlandı' || !Array.isArray(f.sortSplit)) continue;
+      for (const s of f.sortSplit) A(sortCrop[s.sort] || this.normCrop(s.sort)).ht += (+s.qty || 0) / 1000;
+    }
+    for (const g of d.userFin || []) {
+      if (g.kind !== 'gelir' || g.cancelled) continue;
+      const a = A(this.normCrop(g.product)); a.st += (+g.qty || 0) / 1000; a.sa += +g.amount || 0;
+    }
+    const au = d.userAudit || [];
+    const ownerRow = au.find(a => a.rol === 'Sahib');
+    const ownerLogin = au.find(a => a.module === 'Giriş' && a.rol === 'Sahib');
+    const lastLogin = {};
+    for (const a of au) if (a.module === 'Giriş' && a.diff && !lastLogin[a.diff]) lastLogin[a.diff] = a.when;
+    const ownerEmail = ownerLogin ? ownerLogin.diff : 'sahib@agroshefa.az';
+    const users = [{ name: ownerRow ? ownerRow.who : 'Sahib', email: ownerEmail, role: 'Sahib', scope: 'Bütün bağlar', last: (lastLogin[ownerEmail] || '—').slice(0, 10) }]
+      .concat((d.userSysUsers || []).map(u => ({ name: u.name, email: u.email || '—', role: u.role || '—', scope: u.scope || '—', last: (lastLogin[u.email] || '—').slice(0, 10) })));
+    const m = ((au[0] && au[0].when) || '').match(/(\d{2})\.(\d{2})\.(\d{4})/);
+    const farmsList = Object.values(fm).map(f => ({ name: f.name, region: f.region || '—', crops: [...f.crops].join(', ') || '—', ha: f.ha, kv: f.kv }));
+    this._rc = {
+      id: 'real', real: true, name: 'AgroŞəfa MMC', owner: users[0].name, email: ownerEmail, phone: '—',
+      region: 'Quba', status: 'aktiv', plan: 'pro', limit: +d.cfgFarmLimit || 5, start: '2026-07-01', expiry: '2027-07-01',
+      last: m ? `${m[3]}-${m[2]}-${m[1]}` : '', farmsList, farms: farmsList.length,
+      crops: Object.values(agg).filter(c => c.ha || c.ht || c.sa), users,
+      activity: au.slice(0, 40).map(a => ({ when: a.when || '', who: a.who || '—', module: a.module || '—', action: a.action || '', diff: String(a.diff || '').slice(0, 140) })),
+      actNote: `Müştərinin öz audit jurnalından son 40 qeyd (cəmi ${au.length})`
+    };
+    this._rcTick = this.state.tick;
+    return this._rc;
+  }
+
+  allTenants(p) {
+    const r = this.realBase();
+    return [...(r ? [r] : []), ...this.demoBase()].map(t => {
+      const o = (p.tov || {})[t.id] || {};
+      return { ...t, status: o.status || t.status, statusReason: o.statusReason || '', plan: o.plan || t.plan, expiry: o.expiry || t.expiry, limit: t.real ? t.limit : (o.limit ?? t.limit) };
+    });
+  }
+  alertsOf(t) {
+    const out = [];
+    if (t.status === 'dondurulub') out.push({ tone: 'red', title: 'Hesab dondurulub', sub: t.statusReason || 'səbəb qeyd olunmayıb' });
+    const d = this.daysTo(t.expiry);
+    const what = t.status === 'sınaq' ? 'Sınaq müddəti' : 'Lisenziya';
+    if (d !== null && d < 0) out.push({ tone: 'red', title: `${what} bitib`, sub: `${-d} gün əvvəl · ${this.fdate(t.expiry)}` });
+    else if (d !== null && d <= 30) out.push({ tone: 'amber', title: `${what} bitir`, sub: `${d} gün qalıb · ${this.fdate(t.expiry)}` });
+    const di = t.last ? -this.daysTo(t.last) : null;
+    if (di !== null && di >= 14) out.push({ tone: 'amber', title: 'Aktivlik yoxdur', sub: `${di} gündür heç kim daxil olmayıb` });
+    if (t.farms >= t.limit) out.push({ tone: 'blue', title: 'Bağ limiti dolub', sub: `${t.farms} / ${t.limit} — əlavə bağ təklif edin` });
+    return out;
+  }
+  tone(t) { return { red: ['#dc2626', '#fef2f2', '#fecaca', '#991b1b'], amber: ['#f59e0b', '#fffbeb', '#fde68a', '#92400e'], blue: ['#3b82f6', '#eff6ff', '#bfdbfe', '#1e40af'], green: ['#16a34a', '#f0fdf4', '#bbf7d0', '#166534'], gray: ['#94a3b8', '#f1f5f9', '#e2e8f0', '#475569'] }[t]; }
+  pill(t) { const c = this.tone(t); return `font-size:10.5px;font-weight:700;letter-spacing:.03em;color:${c[3]};background:${c[1]};border:1px solid ${c[2]};border-radius:5px;padding:2px 6px;white-space:nowrap`; }
+  dot(t, sz = 9) { return `width:${sz}px;height:${sz}px;border-radius:50%;background:${this.tone(t)[0]};flex:none`; }
+  statusTone(s) { return s === 'aktiv' ? 'green' : s === 'sınaq' ? 'blue' : 'red'; }
+  sumT(t) { return t.crops.reduce((a, c) => ({ ha: a.ha + c.ha, pha: a.pha + c.pha, ht: a.ht + c.ht, st: a.st + c.st, sa: a.sa + c.sa }), { ha: 0, pha: 0, ht: 0, st: 0, sa: 0 }); }
+  btn(on) { return `min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #e2e8f0;background:#fff;color:${on ? '#334155' : '#cbd5e1'};font-size:13px;font-weight:600;cursor:${on ? 'pointer' : 'default'}`; }
+
+  go(view, extra = {}) { this.setState({ view, ...extra }); if (typeof window !== 'undefined') window.scrollTo(0, 0); }
+  openModal(m) { this.setState({ modal: { err: '', reason: '', ...m } }); }
+  setM(patch) { this.setState(s => ({ modal: { ...s.modal, ...patch, err: '' } })); }
+  errM(err) { this.setState(s => ({ modal: { ...s.modal, err } })); }
+
+  download(name, rows) {
+    const csv = '\ufeff' + rows.map(r => r.map(v => { const s = String(v ?? ''); return /[";\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(';')).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  startImp(t) {
+    const m = this.state.modal; const p = this.P();
+    if (p.session) return this.errM('Artıq aktiv sessiya var — əvvəl onu bitirin.');
+    const reason = (m.reason || '').trim();
+    if (m.mode === 'A' && reason.length < 10) return this.errM('Auditli girişdə səbəb məcburidir (ən azı 10 simvol).');
+    const now = Date.now();
+    const me = this.me(p);
+    const sess = { id: 'ss' + now, tid: t.id, tname: t.name, real: !!t.real, mode: m.mode, reason: m.mode === 'A' ? reason : '', adminId: me.id, adminName: me.name, start: now, exp: now + 30 * 6e4 };
+    this.commit(q => { q.session = sess; }, { action: 'imp_start', tid: t.id, tname: t.name, mode: m.mode, reason: sess.reason, detail: m.mode === 'A' ? 'Auditli giriş — müştəri auditinə yazılır' : 'Səssiz giriş — müştəri auditinə yazılmır' });
+    try { sessionStorage.setItem('saImp', JSON.stringify(sess)); } catch (e) { }
+    this.setState({ modal: null });
+    this.toast(`Sessiya başladı: ${t.name} · ${m.mode === 'A' ? 'auditli' : 'səssiz'}`);
+  }
+  // 29.10 (sahib): «+15 dəq» uzatma — hər uzatma platforma auditinə; cəmi ən çox 120 dəq (başlanğıcdan)
+  extendSession() {
+    const s = this.P().session; if (!s) return;
+    const cap = s.start + 120 * 6e4, nx = Math.min(cap, Math.max(s.exp, Date.now()) + 15 * 6e4);
+    if (nx <= s.exp) { this.toast('Uzatma limiti: sessiya ən çox 120 dəq ola bilər — yeni səbəblə yeni sessiya açın', 'warn'); return; }
+    const add = Math.round((nx - s.exp) / 6e4);
+    this.commit(q => { if (q.session && q.session.id === s.id) q.session.exp = nx; }, { action: 'imp_extend', tid: s.tid, tname: s.tname, mode: s.mode, detail: `+${add} dəq · cəmi ${Math.round((nx - s.start) / 6e4)} dəq` });
+    try { const x = JSON.parse(sessionStorage.getItem('saImp') || 'null'); if (x && x.id === s.id) { x.exp = nx; sessionStorage.setItem('saImp', JSON.stringify(x)); } } catch (e) { }
+    this.toast(`Sessiya +${add} dəq uzadıldı`);
+  }
+  endSession(code = 'imp_end') {
+    const s = this.P().session; if (!s) return;
+    const min = Math.max(1, Math.round((Math.min(Date.now(), s.exp) - s.start) / 6e4));
+    this.commit(q => { q.session = null; }, { action: code, tid: s.tid, tname: s.tname, mode: s.mode, detail: `${min} dəq${code === 'imp_expire' ? ' · vaxt doldu' : ''}` });
+    try { sessionStorage.removeItem('saImp'); } catch (e) { }
+    this.toast(code === 'imp_expire' ? 'Sessiyanın vaxtı bitdi — bağlandı' : 'Sessiya bitdi', code === 'imp_expire' ? 'warn' : 'ok');
+  }
+  saveLic(t) {
+    const m = this.state.modal;
+    const reason = (m.reason || '').trim();
+    if (!m.expiry || !/^\d{4}-\d{2}-\d{2}$/.test(m.expiry)) return this.errM('Bitmə tarixini seçin.');
+    if (!t.real && m.limit < t.farms) return this.errM(`R-51: limit aktiv bağ sayından (${t.farms}) az ola bilməz. Əvvəl müştəri bağı bağlamalıdır.`);
+    if (reason.length < 5) return this.errM('Səbəb məcburidir (ən azı 5 simvol).');
+    const ch = [];
+    if (m.plan !== t.plan) ch.push(`tarif ${Component.PLANS[t.plan].name} → ${Component.PLANS[m.plan].name}`);
+    if (!t.real && m.limit !== t.limit) ch.push(`limit ${t.limit} → ${m.limit}`);
+    if (m.expiry !== t.expiry) ch.push(`bitmə ${this.fdate(t.expiry)} → ${this.fdate(m.expiry)}`);
+    if (!ch.length) return this.errM('Heç nə dəyişməyib.');
+    const oldM = this.mrr(t), newM = this.mrr({ ...t, plan: m.plan, limit: t.real ? t.limit : m.limit });
+    if (oldM !== newM) ch.push(`aylıq ${oldM} → ${newM} ₼`);
+    this.commit(q => { q.tov = q.tov || {}; q.tov[t.id] = { ...(q.tov[t.id] || {}), plan: m.plan, expiry: m.expiry, ...(t.real ? {} : { limit: m.limit }) }; }, { action: 'lic', tid: t.id, tname: t.name, reason, detail: ch.join(' · ') });
+    this.setState({ modal: null }); this.toast('Lisenziya yeniləndi');
+  }
+  saveStatus(t) {
+    const m = this.state.modal; const reason = (m.reason || '').trim();
+    if (reason.length < 5) return this.errM('Səbəb məcburidir (ən azı 5 simvol).');
+    this.commit(q => { q.tov = q.tov || {}; q.tov[t.id] = { ...(q.tov[t.id] || {}), status: m.to, statusReason: reason }; }, { action: 'status', tid: t.id, tname: t.name, reason, detail: `${Component.STATUS[t.status]} → ${Component.STATUS[m.to]}` });
+    this.setState({ modal: null }); this.toast(m.to === 'dondurulub' ? 'Hesab donduruldu' : 'Hesab aktivləşdirildi');
+  }
+  addAdmin() {
+    const m = this.state.modal; const p = this.P();
+    const name = (m.name || '').trim(), email = (m.email || '').trim().toLowerCase();
+    if (name.length < 3) return this.errM('Ad Soyad yazın.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return this.errM('E-poçt düzgün deyil.');
+    if (p.admins.some(a => a.email.toLowerCase() === email)) return this.errM('Bu e-poçt ilə admin artıq var.');
+    const id = 'a' + Date.now();
+    this.commit(q => { q.admins.push({ id, name, email, role: m.role, active: true, created: new Date().toISOString() }); }, { action: 'admin_add', detail: `${name} · ${email} · ${Component.ROLES[m.role]}` });
+    this.setState({ modal: null }); this.toast('Admin əlavə edildi');
+  }
+  changeRole(a, role) {
+    const p = this.P();
+    if (a.role === role) return;
+    const owners = p.admins.filter(x => x.active && x.role === 'owner');
+    if (a.role === 'owner' && a.active && owners.length <= 1) return this.toast('Son aktiv Owner-in rolunu dəyişmək olmaz', 'err');
+    this.commit(q => { const x = q.admins.find(y => y.id === a.id); x.role = role; }, { action: 'admin_role', detail: `${a.name}: ${Component.ROLES[a.role]} → ${Component.ROLES[role]}` });
+    this.toast('Rol dəyişdi');
+  }
+  toggleAdmin(a) {
+    const p = this.P(); const me = this.me(p);
+    if (a.id === me.id) return this.toast('Özünüzü deaktiv edə bilməzsiniz', 'err');
+    const owners = p.admins.filter(x => x.active && x.role === 'owner');
+    if (a.active && a.role === 'owner' && owners.length <= 1) return this.toast('Son aktiv Owner deaktiv edilə bilməz', 'err');
+    this.commit(q => { const x = q.admins.find(y => y.id === a.id); x.active = !x.active; }, { action: 'admin_state', detail: `${a.name}: ${a.active ? 'deaktiv edildi' : 'aktivləşdirildi'}` });
+    this.toast(a.active ? 'Admin deaktiv edildi' : 'Admin aktivləşdirildi');
+  }
+  switchAdmin(id) {
+    const p = this.P();
+    const a = p.admins.find(x => x.id === id);
+    if (!a || !a.active || a.id === p.current) return;
+    if (p.session) this.endSession('imp_end');
+    const q = this.commit(x => { x.current = id; }, null);
+    this.commit(() => { }, { action: 'login', detail: `${Component.ROLES[a.role]} kimi daxil oldu` });
+    this.setState({ view: 'icmal', modal: null });
+    this.toast(`${a.name} (${Component.ROLES[a.role]}) kimi daxil oldunuz`);
+    return q;
+  }
+
+  renderVals() {
+    const S = this.state, p = this.P(), isMobile = S.w <= 480;
+    const F = this.fmt.bind(this), me = this.me(p), role = me.role, PR = Component.PERMS[role];
+    const all = this.allTenants(p);
+    const list = S.demo ? all : all.filter(t => t.real);
+    const maskIdx = {}; all.forEach((t, i) => { maskIdx[t.id] = i; });
+    const nm = t => PR.names ? t.name : `Müştəri ${String.fromCharCode(65 + maskIdx[t.id])}`;
+    const avg = (sa, st) => st > 0 ? F(sa / (st * 1000), 2) : '—';
+    const need = { icmal: 'icmal', tenants: 'tenants', tenant: 'profile', lic: 'lic', sess: 'sess', admins: 'admins', audit: 'audit' };
+    let view = S.view; if (!PR[need[view]]) view = 'icmal';
+    const t0 = view === 'tenant' ? all.find(t => t.id === S.tid) : null;
+    if (view === 'tenant' && !t0) view = 'tenants';
+
+    const navDef = [['icmal', 'İcmal', ''], ['tenants', 'Müştərilər', String(list.length)], ['lic', 'Lisenziya & tarif', ''], ['sess', 'Sessiyalar', p.session ? '1 aktiv' : ''], ['admins', 'Super adminlər', String(p.admins.filter(a => a.active).length)], ['audit', 'Platforma auditi', String((p.audit || []).length)]];
+    const nav = navDef.filter(n => PR[need[n[0]]]).map(([k, label, cnt]) => {
+      const on = view === k || (view === 'tenant' && k === 'tenants');
+      return {
+        label, cnt, go: () => this.go(k, { page: 0, apage: 0 }),
+        style: `display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0 12px;border:none;border-radius:9px;background:${on ? '#f0fdf4' : 'transparent'};color:${on ? '#166534' : '#334155'};font-size:13.5px;font-weight:${on ? 700 : 500};cursor:pointer`,
+        mStyle: `flex:none;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid ${on ? '#bbf7d0' : '#e2e8f0'};background:${on ? '#f0fdf4' : '#fff'};color:${on ? '#166534' : '#334155'};font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap`
+      };
+    });
+    const permTxt = { owner: 'Bütün bölmələr: müştəri profili, giriş, lisenziya, adminlər, audit.', support: 'Müştəri siyahısı, profil, profilə giriş və daxili qeydlər. Lisenziya, adminlər və audit bağlıdır.', analyst: 'Yalnız İcmal. Müştəri adları gizlədilir.' }[role];
+
+    // İcmal
+    const byCrop = {};
+    for (const t of list) for (const c of t.crops) {
+      const b = byCrop[c.crop] = byCrop[c.crop] || { name: c.crop, ids: new Set(), ha: 0, pha: 0, ht: 0, st: 0, sa: 0 };
+      b.ids.add(t.id); b.ha += c.ha; b.pha += c.pha; b.ht += c.ht; b.st += c.st; b.sa += c.sa;
+    }
+    const order = [...Component.CROPS, 'Digər'];
+    const rows = Object.values(byCrop).sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
+    const cropRow = r => ({ name: r.name, tn: r.ids ? r.ids.size : '', haN: F(r.ha, 1), phaN: F(r.pha, 1), htN: F(r.ht, 1), stN: F(r.st, 1), saN: F(r.sa), avgN: avg(r.sa, r.st) });
+    const crops = rows.map(cropRow);
+    const T = rows.reduce((s, r) => ({ ha: s.ha + r.ha, pha: s.pha + r.pha, ht: s.ht + r.ht, st: s.st + r.st, sa: s.sa + r.sa }), { ha: 0, pha: 0, ht: 0, st: 0, sa: 0 });
+    const maxHa = Math.max(1, ...rows.map(r => r.ha));
+    const bars = [...rows].sort((a, b) => b.ha - a.ha).map(r => ({ name: r.name, val: `${F(r.pha, 1)} / ${F(r.ha, 1)} ha`, pStyle: `width:${r.pha / maxHa * 100}%;background:#16a34a`, uStyle: `width:${Math.max(0, r.ha - r.pha) / maxHa * 100}%;background:#bbf7d0` }));
+    const farmsT = list.reduce((s, t) => s + t.farms, 0), limT = list.reduce((s, t) => s + t.limit, 0);
+    const mrrT = list.reduce((s, t) => s + this.mrr(t), 0);
+    const cnt = st => list.filter(t => t.status === st).length;
+    const kpis = [
+      { label: 'Müştərilər', val: String(list.length), sub: `${cnt('aktiv')} aktiv · ${cnt('sınaq')} sınaq · ${cnt('dondurulub')} dondurulub` },
+      { label: 'Ümumi sahə', val: F(T.ha, 1) + ' ha', sub: `${farmsT} bağ` },
+      { label: 'Əkilmiş', val: F(T.pha, 1) + ' ha', sub: T.ha ? `sahənin ${F(T.pha / T.ha * 100)}%-i` : '—' },
+      { label: 'Yığım', val: F(T.ht, 1) + ' t', sub: `satılıb ${F(T.st, 1)} t` },
+      { label: 'Satış', val: F(T.sa) + ' ₼', sub: `orta ${avg(T.sa, T.st)} ₼/kq` },
+      { label: 'Aylıq gəlir', val: F(mrrT) + ' ₼', sub: 'aktiv abunələr' },
+      { label: 'Lisenziya', val: `${farmsT} / ${limT}`, sub: `${list.filter(t => t.farms >= t.limit).length} müştəridə limit dolub` }
+    ];
+    const rank = { red: 0, amber: 1, blue: 2 };
+    const alertsAll = [];
+    for (const t of list) for (const a of this.alertsOf(t)) alertsAll.push({ ...a, t });
+    alertsAll.sort((a, b) => rank[a.tone] - rank[b.tone]);
+    const alerts = alertsAll.slice(0, 8).map(a => ({ title: a.title, sub: a.sub, tname: nm(a.t), dot: this.dot(a.tone), go: () => PR.profile ? this.go('tenant', { tid: a.t.id, ptab: 'sum' }) : this.toast('Müştəri profilinə icazəniz yoxdur', 'err') }));
+    const real = all.find(t => t.real);
+    const srcTxt = (real ? (S.demo ? '1 real müştəri (bu brauzerin yaddaşı) və 6 demo müştəri' : 'Yalnız real müştəri (bu brauzerin yaddaşı)') : 'Real müştəri yaddaşı boşdur') + (PR.names ? '.' : '. Analitik rolu: müştəri adları gizlədilib.');
+
+    // Tenants list
+    const q = S.q.trim().toLocaleLowerCase('az');
+    let fl = list.filter(t => !q || [t.name, t.owner, t.region, t.email].join(' ').toLocaleLowerCase('az').includes(q));
+    const stCounts = { all: fl.length, aktiv: 0, 'sınaq': 0, dondurulub: 0, risk: 0 };
+    fl.forEach(t => { stCounts[t.status]++; if (this.alertsOf(t).some(a => a.tone !== 'blue')) stCounts.risk++; });
+    if (S.fStatus === 'risk') fl = fl.filter(t => this.alertsOf(t).some(a => a.tone !== 'blue'));
+    else if (S.fStatus !== 'all') fl = fl.filter(t => t.status === S.fStatus);
+    if (S.fCrop !== 'all') fl = fl.filter(t => t.crops.some(c => c.crop === S.fCrop));
+    const sorters = { ha: (a, b) => this.sumT(b).ha - this.sumT(a).ha, sa: (a, b) => this.sumT(b).sa - this.sumT(a).sa, last: (a, b) => (b.last || '').localeCompare(a.last || ''), exp: (a, b) => (a.expiry || '').localeCompare(b.expiry || ''), name: (a, b) => a.name.localeCompare(b.name, 'az'), mrr: (a, b) => this.mrr(b) - this.mrr(a) };
+    fl.sort(sorters[S.sort] || sorters.ha);
+    const PS = 10, pages = Math.max(1, Math.ceil(fl.length / PS)), page = Math.min(S.page, pages - 1);
+    const tRow = t => {
+      const s = this.sumT(t), al = this.alertsOf(t);
+      const h = al.some(a => a.tone === 'red') ? ['red', 'Risk'] : al.some(a => a.tone === 'amber') ? ['amber', 'Diqqət'] : ['green', 'Sağlam'];
+      return {
+        name: nm(t), owner: t.owner, region: t.region, cropsTxt: [...new Set(t.crops.map(c => c.crop))].join(', ') || '—',
+        badge: t.real ? 'REAL' : 'DEMO', badgeStyle: this.pill(t.real ? 'green' : 'gray'),
+        statusTxt: Component.STATUS[t.status], statusStyle: this.pill(this.statusTone(t.status)),
+        ha: F(s.ha, 1) + ' ha', sa: F(s.sa) + ' ₼', plan: Component.PLANS[t.plan].name, lic: `${t.farms} / ${t.limit}`, licStyle: `font-weight:600;color:${t.farms >= t.limit ? '#b45309' : '#0f172a'}`,
+        last: this.fdate(t.last), hDot: this.dot(h[0], 8), hTxt: h[1],
+        open: () => this.go('tenant', { tid: t.id, ptab: 'sum', noteTxt: '' })
+      };
+    };
+    const chip = (k, label) => {
+      const on = S.fStatus === k;
+      return { label, n: stCounts[k], go: () => this.setState({ fStatus: k, page: 0 }), style: `min-height:44px;padding:0 13px;border-radius:999px;border:1px solid ${on ? '#16a34a' : '#e2e8f0'};background:${on ? '#f0fdf4' : '#fff'};color:${on ? '#166534' : '#475569'};font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap` };
+    };
+    const tl = {
+      countTxt: `${list.length} müştəri · süzgəcdən sonra ${fl.length}`,
+      statusChips: [chip('all', 'Hamısı'), chip('aktiv', 'Aktiv'), chip('sınaq', 'Sınaq'), chip('dondurulub', 'Dondurulub'), chip('risk', 'Diqqət / risk')],
+      cropOpts: [{ v: 'all', l: 'Bütün məhsullar' }, ...Component.CROPS.map(c => ({ v: c, l: c }))],
+      sortOpts: [{ v: 'ha', l: 'Sahə ↓' }, { v: 'sa', l: 'Satış ↓' }, { v: 'mrr', l: 'Aylıq ödəniş ↓' }, { v: 'last', l: 'Son aktivlik' }, { v: 'exp', l: 'Bitmə tarixi' }, { v: 'name', l: 'Ad (A–Z)' }],
+      rows: fl.slice(page * PS, page * PS + PS).map(tRow), empty: fl.length === 0,
+      pageTxt: fl.length ? `${page * PS + 1}–${Math.min(fl.length, page * PS + PS)} / ${fl.length}` : '0',
+      prev: () => page > 0 && this.setState({ page: page - 1 }), next: () => page < pages - 1 && this.setState({ page: page + 1 }),
+      prevStyle: this.btn(page > 0), nextStyle: this.btn(page < pages - 1)
+    };
+
+    // Audit helpers
+    const aRow = e => {
+      const tn = e.action.startsWith('imp') ? 'blue' : e.action === 'lic' || e.action === 'status' ? 'amber' : e.action.startsWith('admin') ? 'green' : 'gray';
+      return {
+        when: this.fts(e.ts), admin: e.adminName, role: Component.ROLES[e.role] || '', act: Component.ACT[e.action] || e.action, actStyle: this.pill(tn),
+        tname: e.tname || '', modeTxt: e.mode ? (e.mode === 'A' ? 'A · auditli' : 'B · səssiz') : '', modeStyle: e.mode ? this.pill(e.mode === 'A' ? 'green' : 'red') : 'display:none',
+        detail: e.detail || '', reason: e.reason || '—', reasonTxt: e.reason ? ` · səbəb: ${e.reason}` : ''
+      };
+    };
+
+    // Profile
+    let pt = {};
+    if (t0) {
+      const s = this.sumT(t0), al = this.alertsOf(t0);
+      const tabsDef = [['sum', 'Xülasə'], ['farms', 'Bağlar'], ['users', 'İstifadəçilər'], ['act', 'Aktivlik'], ['lic', 'Lisenziya'], ['notes', 'Qeydlər'], ['hist', 'Platforma tarixçəsi']].filter(([k]) => k === 'notes' ? PR.notes : k === 'hist' ? PR.hist : true);
+      const ptab = tabsDef.some(([k]) => k === S.ptab) ? S.ptab : 'sum';
+      const tAudit = (p.audit || []).filter(e => e.tid === t0.id);
+      const notes = ((p.notes || {})[t0.id] || []);
+      const dl = this.daysTo(t0.expiry);
+      const sessHere = !!(p.session && p.session.tid === t0.id);
+      const frozen = t0.status === 'dondurulub';
+      pt = {
+        real: !!t0.real, name: t0.name, owner: t0.owner, region: t0.region, email: t0.email, phone: t0.phone,
+        badge: t0.real ? 'REAL' : 'DEMO', badgeStyle: this.pill(t0.real ? 'green' : 'gray'),
+        statusTxt: Component.STATUS[t0.status], statusStyle: this.pill(this.statusTone(t0.status)),
+        start: this.fdate(t0.start), plan: Component.PLANS[t0.plan].name, mrr: F(this.mrr(t0)) + ' ₼', lic: `${t0.farms} / ${t0.limit}`,
+        canImp: !!PR.imp && !sessHere, sessHere, canLic: !!PR.lic, canStatus: !!PR.status,
+        statusBtn: frozen ? 'Aktivləşdir' : 'Dondur',
+        statusBtnStyle: `min-height:44px;padding:0 14px;border-radius:10px;border:1px solid ${frozen ? '#bbf7d0' : '#fecaca'};background:#fff;color:${frozen ? '#166534' : '#b91c1c'};font-size:13px;font-weight:600;cursor:pointer`,
+        impGo: () => p.session ? this.toast('Artıq aktiv sessiya var — əvvəl onu bitirin', 'err') : this.openModal({ kind: 'imp', tid: t0.id, mode: 'A' }),
+        licGo: () => this.openModal({ kind: 'lic', tid: t0.id, plan: t0.plan, limit: t0.limit, expiry: t0.expiry }),
+        statusGo: () => this.openModal({ kind: 'status', tid: t0.id, to: frozen ? 'aktiv' : 'dondurulub' }),
+        alerts: al.map(a => { const c = this.tone(a.tone); return { title: a.title, sub: a.sub, dot: this.dot(a.tone, 8), box: `display:flex;align-items:center;gap:9px;font-size:12.5px;color:${c[3]};background:${c[1]};border:1px solid ${c[2]};border-radius:10px;padding:9px 12px;line-height:1.45` }; }),
+        tabs: tabsDef.map(([k, label]) => { const on = k === ptab; return { label, go: () => this.setState({ ptab: k }), style: `flex:none;min-height:44px;padding:0 14px;border:none;border-bottom:2px solid ${on ? '#16a34a' : 'transparent'};background:transparent;color:${on ? '#166534' : '#64748b'};font-size:13px;font-weight:${on ? 700 : 600};cursor:pointer;white-space:nowrap;margin-bottom:-1px` }; }),
+        tSum: ptab === 'sum', tFarms: ptab === 'farms', tUsers: ptab === 'users', tAct: ptab === 'act', tLic: ptab === 'lic', tNotes: ptab === 'notes', tHist: ptab === 'hist',
+        kpis: [
+          { label: 'Sahə', val: F(s.ha, 1) + ' ha', sub: `${t0.farms} bağ` },
+          { label: 'Əkilmiş', val: F(s.pha, 1) + ' ha', sub: s.ha ? `${F(s.pha / s.ha * 100)}%` : '—' },
+          { label: 'Yığım', val: F(s.ht, 1) + ' t', sub: `satılıb ${F(s.st, 1)} t` },
+          { label: 'Satış', val: F(s.sa) + ' ₼', sub: `orta ${avg(s.sa, s.st)} ₼/kq` },
+          { label: 'İstifadəçi', val: String(t0.users.length), sub: `son aktivlik ${this.fdate(t0.last)}` },
+          { label: 'Aylıq ödəniş', val: F(this.mrr(t0)) + ' ₼', sub: Component.PLANS[t0.plan].name }
+        ],
+        crops: t0.crops.map(c => cropRow(c)).map((c, i) => ({ ...c, name: t0.crops[i].crop })), cropsEmpty: !t0.crops.length,
+        farms: t0.farmsList.map(f => ({ ...f, ha: F(f.ha, 1) })),
+        users: t0.users, usersN: `${t0.users.length} nəfər`,
+        activity: t0.activity, actNote: t0.actNote,
+        licRows: [
+          { l: 'Tarif', v: Component.PLANS[t0.plan].name }, { l: 'Bağ istifadəsi', v: `${t0.farms} / ${t0.limit}` }, { l: 'Aylıq ödəniş', v: F(this.mrr(t0)) + ' ₼' },
+          { l: 'Başlama', v: this.fdate(t0.start) }, { l: 'Bitmə', v: this.fdate(t0.expiry) }, { l: 'Qalan', v: dl === null ? '—' : dl < 0 ? `${-dl} gün keçib` : `${dl} gün` }
+        ],
+        licHist: tAudit.filter(e => e.action === 'lic').map(e => ({ when: this.fts(e.ts), admin: e.adminName, detail: e.detail, reason: e.reason || '—' })),
+        notes: notes.map(n => ({ text: n.text, who: n.who, when: this.fts(n.ts) })), notesEmpty: !notes.length,
+        hist: tAudit.slice(0, 60).map(aRow), histEmpty: !tAudit.length
+      };
+      pt.licHistEmpty = !pt.licHist.length;
+    }
+
+    // License page
+    const lic = {
+      kpis: [
+        { label: 'Aylıq gəlir', val: F(mrrT) + ' ₼', sub: `illik ≈ ${F(mrrT * 12)} ₼` },
+        { label: 'Bağ istifadəsi', val: `${farmsT} / ${limT}`, sub: limT ? `${F(farmsT / limT * 100)}% dolu` : '—' },
+        { label: '30 gündə bitən', val: String(list.filter(t => { const d = this.daysTo(t.expiry); return d !== null && d >= 0 && d <= 30; }).length), sub: 'lisenziya / sınaq' },
+        { label: 'Limiti dolan', val: String(list.filter(t => t.farms >= t.limit).length), sub: 'əlavə bağ satışı imkanı' }
+      ],
+      rows: [...list].sort((a, b) => (a.expiry || '').localeCompare(b.expiry || '')).map(t => {
+        const d = this.daysTo(t.expiry); const pc = Math.min(100, t.farms / Math.max(1, t.limit) * 100);
+        return {
+          name: nm(t), plan: Component.PLANS[t.plan].name, statusTxt: Component.STATUS[t.status], lic: `${t.farms} / ${t.limit}`,
+          bar: `height:100%;width:${pc}%;background:${pc >= 100 ? '#f59e0b' : '#16a34a'}`, mrr: F(this.mrr(t)) + ' ₼',
+          exp: `${this.fdate(t.expiry)} · ${d < 0 ? `${-d} gün keçib` : `${d} gün`}`, expStyle: `font-weight:600;color:${d < 0 ? '#b91c1c' : d <= 30 ? '#b45309' : '#0f172a'}`,
+          edit: () => this.openModal({ kind: 'lic', tid: t.id, plan: t.plan, limit: t.limit, expiry: t.expiry })
+        };
+      })
+    };
+
+    // Session
+    const ss = p.session;
+    const left = ss ? Math.max(0, ss.exp - S.now) : 0;
+    const sess = ss ? {
+      tname: ss.tname, admin: ss.adminName, modeTxt: ss.mode === 'A' ? 'A · auditli' : 'B · səssiz', modeStyle: this.pill(ss.mode === 'A' ? 'green' : 'red'),
+      leftEl: React.createElement(Component.cd(), { exp: ss.exp }), isDemo: !ss.real,
+      started: this.fts(new Date(ss.start).toISOString()), reason: ss.reason || '— (səssiz giriş)', canOpen: !!ss.real
+    } : {};
+    const sessRows = (p.audit || []).filter(e => e.action.startsWith('imp') && (role === 'owner' || e.adminId === me.id));
+    const sh = { rows: sessRows.slice(0, 50).map(aRow), empty: !sessRows.length, note: role === 'owner' ? 'bütün adminlər' : 'yalnız sizin sessiyalarınız' };
+
+    // Admins
+    const ad = {
+      countTxt: `${p.admins.filter(a => a.active).length} aktiv · ${p.admins.filter(a => !a.active).length} deaktiv`,
+      addGo: () => this.openModal({ kind: 'admin', name: '', email: '', role: 'support' }),
+      rows: p.admins.map(a => ({
+        name: a.name, email: a.email, role: a.role, created: this.fdate(a.created), isMe: a.id === me.id,
+        stTxt: a.active ? 'AKTİV' : 'DEAKTİV', stStyle: this.pill(a.active ? 'green' : 'gray'),
+        nameStyle: `font-size:14px;font-weight:700;color:${a.active ? '#0f172a' : '#94a3b8'}`,
+        onRole: e => this.changeRole(a, e.target.value),
+        toggle: () => this.toggleAdmin(a), btnTxt: a.active ? 'Deaktiv et' : 'Aktivləşdir',
+        btnStyle: `min-height:44px;padding:0 14px;border-radius:10px;border:1px solid ${a.active ? '#fecaca' : '#bbf7d0'};background:#fff;color:${a.active ? '#b91c1c' : '#166534'};font-size:13px;font-weight:600;cursor:pointer`
+      })),
+      matrix: [['İcmal (aqreqat statistika)', 'icmal'], ['Müştəri adlarını görmək', 'names'], ['Müştəri siyahısı və profili', 'profile'], ['Profilə daxil olmaq (A/B)', 'imp'], ['Daxili qeydlər', 'notes'], ['Lisenziya və tarif', 'lic'], ['Hesabı dondurmaq', 'status'], ['Super adminləri idarə', 'admins'], ['Platforma auditi', 'audit']]
+        .map(([l, k]) => ({ l, o: Component.PERMS.owner[k] ? '✓' : '—', s: Component.PERMS.support[k] ? '✓' : '—', a: Component.PERMS.analyst[k] ? '✓' : '—' }))
+    };
+
+    // Audit page
+    const aq = S.aq.trim().toLocaleLowerCase('az');
+    let al = (p.audit || []).filter(e => (S.aAdmin === 'all' || e.adminId === S.aAdmin) && (S.aAct === 'all' || (S.aAct === 'imp' ? e.action.startsWith('imp') : S.aAct === 'silent' ? e.mode === 'B' : e.action === S.aAct)) && (!aq || [e.tname, e.detail, e.reason, e.adminName].join(' ').toLocaleLowerCase('az').includes(aq)));
+    const APS = 25, apages = Math.max(1, Math.ceil(al.length / APS)), apage = Math.min(S.apage, apages - 1);
+    const au = {
+      countTxt: `Cəmi ${(p.audit || []).length} qeyd.`,
+      adminOpts: [{ v: 'all', l: 'Bütün adminlər' }, ...p.admins.map(a => ({ v: a.id, l: a.name }))],
+      actOpts: [{ v: 'all', l: 'Bütün əməliyyatlar' }, { v: 'imp', l: 'Sessiyalar' }, { v: 'silent', l: 'Yalnız səssiz (B)' }, { v: 'imp_change', l: 'Səssiz dəyişikliklər' }, { v: 'lic', l: 'Lisenziya' }, { v: 'status', l: 'Status' }, { v: 'note', l: 'Daxili qeyd' }, { v: 'login', l: 'Panelə giriş' }, { v: 'admin_add', l: 'Admin əlavə' }, { v: 'admin_role', l: 'Rol dəyişdi' }, { v: 'admin_state', l: 'Admin statusu' }, { v: 'export', l: 'İxrac' }],
+      rows: al.slice(apage * APS, apage * APS + APS).map(aRow), empty: !al.length,
+      pageTxt: al.length ? `${apage * APS + 1}–${Math.min(al.length, apage * APS + APS)} / ${al.length}` : '0',
+      prev: () => apage > 0 && this.setState({ apage: apage - 1 }), next: () => apage < apages - 1 && this.setState({ apage: apage + 1 }),
+      prevStyle: this.btn(apage > 0), nextStyle: this.btn(apage < apages - 1)
+    };
+
+    // Modal
+    const M = S.modal; let m = {};
+    if (M) {
+      const mt = M.tid ? all.find(t => t.id === M.tid) : null;
+      const okBase = 'min-height:44px;padding:0 18px;border-radius:10px;border:none;color:#fff;font-size:13px;font-weight:600;cursor:pointer;';
+      const card = on => `text-align:left;display:flex;flex-direction:column;gap:6px;padding:13px 14px;border-radius:12px;cursor:pointer;background:${on ? '#f0fdf4' : '#fff'};border:2px solid ${on ? '#16a34a' : '#e2e8f0'}`;
+      m = { err: M.err, hasErr: !!M.err, reason: M.reason || '', onReason: e => this.setM({ reason: e.target.value }), isImp: M.kind === 'imp', isLic: M.kind === 'lic', isStatus: M.kind === 'status', isAdmin: M.kind === 'admin' };
+      if (M.kind === 'imp') Object.assign(m, {
+        title: 'Profilə daxil ol', sub: mt ? mt.name : '', isA: M.mode === 'A',
+        aStyle: card(M.mode === 'A'), bStyle: card(M.mode === 'B'),
+        pickA: () => this.setM({ mode: 'A' }), pickB: () => this.setM({ mode: 'B' }),
+        impNote: mt && mt.real ? 'Sessiya başlayandan sonra «Müştəri panelini aç» ilə müştərinin panelinə keçə bilərsiniz.' : 'Demo müştərinin real paneli yoxdur — sessiya yalnız axını və auditi göstərir.',
+        okTxt: 'Sessiyanı başlat', okStyle: okBase + 'background:#16a34a', ok: () => mt && this.startImp(mt)
+      });
+      if (M.kind === 'lic' && mt) Object.assign(m, {
+        title: 'Lisenziya və tarif', sub: mt.name, plan: M.plan, limit: M.limit, farms: mt.farms, expiry: M.expiry, limEdit: !mt.real, limRO: !!mt.real,
+        onPlan: e => this.setM({ plan: e.target.value }), onExp: e => this.setM({ expiry: e.target.value }),
+        limDec: () => this.setM({ limit: Math.max(1, M.limit - 1) }), limInc: () => this.setM({ limit: Math.min(99, M.limit + 1) }),
+        mrrTxt: (() => { const a = this.mrr(mt), b = mt.status === 'aktiv' ? this.mrrOf(M.plan, mt.real ? mt.limit : M.limit) : 0; return a === b ? `${F(a)} ₼` : `${F(a)} ₼ → ${F(b)} ₼`; })(),
+        okTxt: 'Yadda saxla', okStyle: okBase + 'background:#16a34a', ok: () => this.saveLic(mt)
+      });
+      if (M.kind === 'status' && mt) Object.assign(m, {
+        title: M.to === 'dondurulub' ? 'Hesabı dondur' : 'Hesabı aktivləşdir', sub: mt.name,
+        statusInfo: M.to === 'dondurulub' ? 'Müştərinin bütün istifadəçiləri panelə daxil ola bilməyəcək — giriş ekranında «lisenziya tələb olunur» mesajı görünür, açıq sessiyalar 15 saniyə ərzində bağlanır. Aylıq ödənişə daxil edilmir. Data silinmir. Dəstək girişi (A/B) işləməyə davam edir.' : 'Hesab yenidən aktiv olur və aylıq ödəniş tarifə görə hesablanır.',
+        okTxt: M.to === 'dondurulub' ? 'Dondur' : 'Aktivləşdir', okStyle: okBase + `background:${M.to === 'dondurulub' ? '#b91c1c' : '#16a34a'}`, ok: () => this.saveStatus(mt)
+      });
+      if (M.kind === 'admin') Object.assign(m, {
+        title: 'Super admin əlavə et', sub: 'Rol sonradan dəyişdirilə bilər', name: M.name, email: M.email, role: M.role,
+        onName: e => this.setM({ name: e.target.value }), onEmail: e => this.setM({ email: e.target.value }), onRole: e => this.setM({ role: e.target.value }),
+        okTxt: 'Əlavə et', okStyle: okBase + 'background:#16a34a', ok: () => this.addAdmin()
+      });
+    }
+
+    const on = S.demo, tt = S.toast;
+    const tc = tt ? (tt.tone === 'err' ? '#b91c1c' : tt.tone === 'warn' ? '#b45309' : '#0f172a') : '#0f172a';
+    return {
+      S, isMobile, isDesk: !isMobile, nav,
+      me: { id: me.id, name: me.name, email: me.email, roleTxt: Component.ROLES[role], permTxt },
+      adminOpts: p.admins.filter(a => a.active).map(a => ({ id: a.id, label: `${a.name} · ${Component.ROLES[a.role]}` })),
+      onAdminSwitch: e => this.switchAdmin(e.target.value),
+      vIcmal: view === 'icmal', vTenants: view === 'tenants', vTenant: view === 'tenant', vLic: view === 'lic', vSess: view === 'sess', vAdmins: view === 'admins', vAudit: view === 'audit',
+      srcTxt, kpis, crops, bars, alerts, alertsEmpty: !alerts.length, alertCnt: alertsAll.length ? `${alertsAll.length}` : '',
+      tot: { tn: list.length, haN: F(T.ha, 1), phaN: F(T.pha, 1), htN: F(T.ht, 1), stN: F(T.st, 1), saN: F(T.sa), avgN: avg(T.sa, T.st) },
+      toggleDemo: () => this.setState(s => ({ demo: !s.demo, page: 0 })),
+      demoBtnStyle: `display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid ${on ? '#bbf7d0' : '#e2e8f0'};background:${on ? '#f0fdf4' : '#fff'};color:${on ? '#166534' : '#475569'};font-size:13px;font-weight:600;cursor:pointer`,
+      demoDot: `width:10px;height:10px;border-radius:3px;background:${on ? '#16a34a' : '#cbd5e1'}`,
+      tl, onQ: e => this.setState({ q: e.target.value, page: 0 }), onCrop: e => this.setState({ fCrop: e.target.value, page: 0 }), onSort: e => this.setState({ sort: e.target.value, page: 0 }),
+      exportTenants: () => {
+        this.download('shoomla-musteriler.csv', [['Ad', 'Tip', 'Status', 'Sahib', 'E-poçt', 'Rayon', 'Məhsullar', 'Sahə ha', 'Əkilmiş ha', 'Yığım t', 'Satış AZN', 'Tarif', 'Bağ', 'Limit', 'Aylıq AZN', 'Bitmə', 'Son aktivlik'],
+          ...fl.map(t => { const s = this.sumT(t); return [t.name, t.real ? 'REAL' : 'DEMO', Component.STATUS[t.status], t.owner, t.email, t.region, [...new Set(t.crops.map(c => c.crop))].join(', '), s.ha.toFixed(1), s.pha.toFixed(1), s.ht.toFixed(1), Math.round(s.sa), Component.PLANS[t.plan].name, t.farms, t.limit, this.mrr(t), this.fdate(t.expiry), this.fdate(t.last)]; })]);
+        this.commit(() => { }, { action: 'export', detail: `Müştəri siyahısı · ${fl.length} sətir` });
+      },
+      backTenants: () => this.go('tenants'), pt,
+      onNote: e => this.setState({ noteTxt: e.target.value }),
+      addNote: () => {
+        const txt = S.noteTxt.trim(); if (txt.length < 3 || !t0) return this.toast('Qeyd çox qısadır', 'err');
+        this.commit(q => { q.notes = q.notes || {}; q.notes[t0.id] = [{ id: 'n' + Date.now(), text: txt, who: me.name, ts: new Date().toISOString() }, ...(q.notes[t0.id] || [])]; }, { action: 'note', tid: t0.id, tname: t0.name, detail: txt.slice(0, 80) });
+        this.setState({ noteTxt: '' }); this.toast('Qeyd əlavə edildi');
+      },
+      lic, extraPrice: Component.EXTRA, planOpts: Object.entries(Component.PLANS).map(([v, x]) => ({ v, l: `${x.name} — ${x.price} ₼/ay, ${x.inc} bağ daxil` })),
+      sessOn: !!ss, sessOff: !ss, sess, sh, endSession: () => this.endSession('imp_end'), extendSession: () => this.extendSession(),
+      // 28.10 fix: yeni tab preview tokenini itirirdi («preview token required») — eyni tabda, cari query (token) saxlanılaraq keçilir
+      openTenantApp: () => { if (ss && ss.real) window.location.href = 'agri FMS.dc.html' + window.location.search + '#saImp=' + ss.id; },
+      ad, au,
+      onAq: e => this.setState({ aq: e.target.value, apage: 0 }), onAAdmin: e => this.setState({ aAdmin: e.target.value, apage: 0 }), onAAct: e => this.setState({ aAct: e.target.value, apage: 0 }),
+      exportAudit: () => {
+        this.download('shoomla-platforma-auditi.csv', [['Tarix', 'Admin', 'Rol', 'Əməliyyat', 'Müştəri', 'Rejim', 'Detal', 'Səbəb'], ...al.map(e => [this.fts(e.ts), e.adminName, Component.ROLES[e.role] || '', Component.ACT[e.action] || e.action, e.tname || '', e.mode || '', e.detail || '', e.reason || ''])]);
+        this.commit(() => { }, { action: 'export', detail: `Platforma auditi · ${al.length} sətir` });
+      },
+      mOn: !!M, m, closeModal: () => this.setState({ modal: null }),
+      toastOn: !!tt, toastTxt: tt ? tt.txt : '',
+      toastStyle: `position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;max-width:calc(100% - 24px);background:${tc};color:#fff;border-radius:10px;padding:12px 16px;font-size:13px;font-weight:600;box-shadow:0 10px 30px rgba(15,23,42,.25)`
+    };
+  }
+}
+</script>
+</body>
+</html>

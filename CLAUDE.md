@@ -22,7 +22,7 @@ password `demo1234`. The session survives a reload through the (mock) httpOnly r
 
 ## Sources of truth (read-only, never edit)
 
-Owner 2026-10-29: a read-only text copy of the design export lives in `sources/` (prototype html + `support.js`, and
+Owner 2026-10-29: a read-only text copy of the design export lives in `sources/` (prototype html, `Super Admin.dc.html` + `support.js`, and
 every `.md` / `.csv` of `wiki`, `hesabat`, `uploads`, `import-sablonlar`; no images), so cloud sessions can read it.
 Any path below or in older docs written as `C:\Users\user\Desktop\Layihə analizi və hesabat\X` (or `...\X`) is
 `sources/X` in the repo. Never edit `sources/`; when the owner updates the export, re-copy it the same way (local

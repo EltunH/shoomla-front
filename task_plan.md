@@ -328,7 +328,7 @@ else.
 
 ## Phase A - Full audit of built modules against the prototype (owner 2026-11-03)
 
-Status: in_progress (A3 waits for the owner's fix order)
+Status: in_progress (owner answered OQ-1..OQ-13 on 2026-11-03, see `docs/OWNER_QUESTIONS_2026-11-03.md`; A3 next)
 
 Owner: after the lot mistake (claimed «no demo lots» without opening the prototype; the owner's data has LT-001,
 LT-007, LT-008) everything built so far is suspect. Audit against `sources/agri FMS.dc.html` (29.10 copy = what the
@@ -348,6 +348,22 @@ the owner reviews the report.
 - A2 (complete): merged report `docs/AUDIT_2026-11-03.md` (groups A frontend now 26, B backend 80, C owner 53, D nits 82; checked by script: every finding once).
 - A3 (pending): fixes in owner-approved order, each with verify.
 - Verify: every finding has prototype and code evidence; no claim without a tool result.
+
+## Phase SA - Super Admin (platform panel) (owner 2026-11-03)
+
+Status: pending
+
+Owner: «super admin bizim üçün lazımdır, o olmasa müştərilərimizi izləyə bilmərik». Prototype: separate file
+`sources/Super Admin.dc.html` (copied from the 03.11 export; not part of the 03.11 audit). Product spec:
+`sources/wiki/modules/Super Admin.md`, `sources/hesabat/Super Admin planı - 2026-10-28.md`, Backend Handoff
+«PLATFORMA / SUPER ADMIN» (P-01..P-10), backend vault `decisions/0016-platform-admin.md`.
+
+- SA0 (pending): inventories per screen (İcmal, Müştərilər, Profil 7 tabs, Lisenziya & tarif, Sessiyalar, Super
+  adminlər, Platforma auditi; roles Owner / Dəstək / Analitik), live from the prototype with the owner's
+  `saPlatform.v1` data; plus the tenant-side rules in agri FMS (frozen login P:7554, support session P:7549-7571,
+  P:8386).
+- SA1 (pending): architecture decision (separate app / route tree, auth, API needs), then build against MSW mocks.
+- Verify: inventories complete with a passing gate each; `npm run verify` green.
 
 ## Phase W - Frontend wiki as the single entry point (owner 2026-10-28)
 
