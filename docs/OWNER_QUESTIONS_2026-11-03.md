@@ -8,6 +8,9 @@ sources** (list at the end) and are not asked.
 
 How to answer: one line per question, e.g. «OQ-1 a, OQ-2 a, OQ-3 b …». The first choice is the recommended one.
 
+**Owner answers (2026-11-03):** OQ-1 a, OQ-2 **c** (Bütün bağlar stays view-only), OQ-3 a, OQ-4 a, OQ-5 a, OQ-6 a,
+OQ-7 a, OQ-8 a, OQ-9 a, OQ-10 a, OQ-11 a, OQ-12 open (owner asked for a fuller explanation), OQ-13 a.
+
 Citations: `P:n` = `sources/agri FMS.dc.html` (export of 2026-11-03); «29.10 P:n» = the version the app was built
 from (`git show 4111b59~1:"sources/agri FMS.dc.html"`); app paths are repo paths; `az.json` =
 `src/shared/i18n/locales/az.json`; «Working Rules» = `wiki/overview/Working Rules.md`; «3.0x-…md» =
