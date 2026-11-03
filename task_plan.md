@@ -305,6 +305,29 @@ Why: purchases, stocktake shortages and wages already write finance events; 16h 
 - Next after 17r: 17s export / date edit; iteration 2 (mocked) 17o kassa
   count + inter-farm, 17p Ziyan, 17q Göndərmələr, 17r Saxlama lotları, 17s export / date edit / forecast (spec 8).
 
+## Phase A - Full audit of built modules against the prototype (owner 2026-11-03)
+
+Status: in_progress (A3 waits for the owner's fix order)
+
+Owner: after the lot mistake (claimed «no demo lots» without opening the prototype; the owner's data has LT-001,
+LT-007, LT-008) everything built so far is suspect. Audit against `sources/agri FMS.dc.html` (29.10 copy = what the
+code was built from); the owner's newer export comes later as a separate diff. Read-only: findings first, fixes after
+the owner reviews the report.
+
+- A0 (complete, 4111b59): owner export of 03.11 (`Desktop\Layihə analizi və hesabat export 03.11.26`) re-copied into
+  `sources/`: agri FMS +283 / -66 lines, 12 product wiki pages, Super Admin module + plan. Owner data
+  `agri-data-2026-11-03.json` (localStorage: agriUserData.v1, saPlatform.v1, shoomlaDemo.v1; 5 farms, 10 lots) loads
+  into the local prototype through the scratchpad helper `audit/proto.cjs` (checked: Quba Bağı lots LT-001/007/008).
+- A1 (complete 2026-11-03): 241 findings (bug 43, risk 64, nit 82, q 52; COPY 226, NEW 13, 2 other). Seven parallel read-only auditors, one per area: Auth + Shell + Registry; Bağlar & Torpaq;
+  Əkmələr & Mövsümlər; Sahə işləri; Materiallar & Anbar; Maliyyə I (Kassa, Məsrəf, Sərmayə, Gəlir, Maya, salary,
+  lock); Maliyyə II (kassa count, inter-farm, Ziyan, Göndərmələr, Saxlama lotları). Each: every prototype screen /
+  state / control / text / rule of the area vs the app, live in both (prototype 8090, app 5173) at 1280 and 390,
+  plus every «default applied» / «kept» decision re-checked against the source. Report `audit/<area>.md` in the
+  scratchpad with file:line + P:line evidence and severity (bug / risk / nit / q).
+- A2 (complete): merged report `docs/AUDIT_2026-11-03.md` (groups A frontend now 26, B backend 80, C owner 53, D nits 82; checked by script: every finding once).
+- A3 (pending): fixes in owner-approved order, each with verify.
+- Verify: every finding has prototype and code evidence; no claim without a tool result.
+
 ## Phase W - Frontend wiki as the single entry point (owner 2026-10-28)
 
 Status: complete (50 pages, ~6900 lines; link check clean; backlog of code issues in wiki log 2026-10-28)
