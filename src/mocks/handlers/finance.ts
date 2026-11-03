@@ -892,6 +892,7 @@ const expensePreviewBody = z.object({
   amount: z.number().int().optional(),
   lines: z.array(expenseLineBody).optional(),
   shipmentIds: z.array(z.string()).optional(),
+  lotIds: z.array(z.string()).optional(),
 });
 const expenseBody = expensePreviewBody.extend({
   kind: z.enum(['EXPENSE', 'CAPEX']),
@@ -1083,10 +1084,25 @@ function expenseViolation(request: Request, data: ExpenseData) {
     }
     if (shares.some((item) => item.isClosed)) return fieldError('shipmentIds', 'ship-closed');
   }
+  // AN-111: open lots of this farm (R-42, P:15650), never with loads too (R-41a); farm-level like a load cost.
+  if (data.lotIds?.length) {
+    const shares = lotShares(data.farmId, data.lotIds, data.amount);
+    if (
+      data.kind !== 'EXPENSE' ||
+      data.shipmentIds?.length ||
+      shares.length !== data.lotIds.length ||
+      data.lines?.length ||
+      data.machineId
+    ) {
+      return fieldError('lotIds', 'lot-link');
+    }
+    if (shares.some((item) => item.isClosed)) return fieldError('lotIds', 'lot-closed');
+  }
   // A Sərmayə does not enter the cost price (S8:26), so a closed season has nothing to protect from it.
   if (
     data.kind === 'EXPENSE' &&
     !data.shipmentIds?.length &&
+    !data.lotIds?.length &&
     lateSeasons(data.farmId, data.businessDate, data.lines).length > 0 &&
     (data.lateReason?.trim().length ?? 0) < 3
   ) {
@@ -2381,6 +2397,8 @@ function storageLotCards(farmIds: string[], onlyId?: string) {
         docNo: lot.docNo,
         farmId: lot.farmId,
         farmName: farmName(lot.farmId),
+        costCategoryId:
+          FINANCE_CATEGORIES.find((item) => item.id === `fc-${lot.farmId}-logistics`)?.id ?? null,
         businessDate: lot.businessDate,
         product: lot.product,
         varieties: lot.lines.map((line) => line.varietyName),
@@ -2551,6 +2569,35 @@ function shipmentShares(farmId: string, ids: string[], amount: number) {
       sharePercent: Math.round(share * 1000) / 10,
       amount: Math.round(amount * share),
       isClosed: card.closed !== null,
+    };
+  });
+}
+
+/**
+ * The weight shares of an amount over the farm's lots (P:15652-15657), the last taking the rest like the lot card
+ * (P:12124); unknown or other-farm ids are left out.
+ */
+function lotShares(farmId: string, ids: string[], amount: number) {
+  const lots = [...new Set(ids)].flatMap(
+    (id) => db.storageLots.find((lot) => lot.id === id && lot.farmId === farmId) ?? [],
+  );
+  const gramOf = (lot: (typeof lots)[number]) =>
+    lot.lines.reduce((sum, line) => sum + line.quantityGram, 0);
+  const total = lots.reduce((sum, lot) => sum + gramOf(lot), 0);
+  let given = 0;
+  return lots.map((lot, index) => {
+    const share = total > 0 ? gramOf(lot) / total : 1 / lots.length;
+    const part = index === lots.length - 1 ? amount - given : Math.round(amount * share);
+    given += part;
+    return {
+      id: lot.id,
+      docNo: lot.docNo,
+      businessDate: lot.businessDate,
+      product: lot.product,
+      quantityGram: gramOf(lot),
+      sharePercent: Math.round(share * 1000) / 10,
+      amount: part,
+      isClosed: lot.status === 'CLOSED',
     };
   });
 }
@@ -2766,10 +2813,14 @@ export const financeHandlers = [
       cashBalance: cash,
       overdraft:
         payment === 'PAID' && total > cash ? { balance: cash, shortfall: total - cash } : null,
-      // A shipment cost does not enter the cost price, so no season is late for it (P:15659).
-      lateSeasons: body.data.shipmentIds?.length ? [] : lateSeasons(farmId, businessDate, lines),
+      // A load or lot cost does not enter the cost price, so no season is late for it (P:15659).
+      lateSeasons:
+        body.data.shipmentIds?.length || body.data.lotIds?.length
+          ? []
+          : lateSeasons(farmId, businessDate, lines),
       lineErrors: (lines ?? []).flatMap((line, index) => lineError(line, index) ?? []),
       shipments: shipmentShares(farmId, body.data.shipmentIds ?? [], total),
+      lots: lotShares(farmId, body.data.lotIds ?? [], total),
     });
   }),
 
@@ -2818,7 +2869,7 @@ export const financeHandlers = [
       phiReason: null,
       shipReminderDays: null,
       shipmentIds: data.shipmentIds?.length ? data.shipmentIds : null,
-      lotIds: null,
+      lotIds: data.lotIds?.length ? data.lotIds : null,
       purchaseLotId: null,
       product: null,
       quantityGram: null,

@@ -2117,7 +2117,19 @@
       "shipClosed": "A closed shipment takes no cost — remove the link or have the Owner reopen the shipment.",
       "shipLink": "These shipments cannot take a cost — check the links.",
       "shipHint": "This cost goes to the load card (full cost) — it does NOT enter the variety cost (never counted twice, so no kvartal split either). If one invoice covers several loads (e.g. a monthly cold-store invoice), link the other shipments below — the amount is shared by WEIGHT.",
-      "shipSplit": "Split by weight: {{split}}"
+      "shipSplit": "Split by weight: {{split}}",
+      "lotNote": "Lot cost — {{docNo}}",
+      "lotTitle": "Cost linked to a lot — goes to the lot cost (no sale yet)",
+      "lotGone": "deleted lot",
+      "lotClosedTag": "CLOSED — locked!",
+      "lotAdd": "+ link to a lot…",
+      "lotClosed": "A closed lot takes no cost — remove the link or have the Owner reopen the lot (R-42).",
+      "lotBadHint": "A closed, deleted or ANOTHER FARM’S lot takes no cost (R-42) — remove the link.",
+      "lotLink": "These lots cannot take a cost — check the links.",
+      "lotHint": "This cost goes to the LOT’s full cost — it does NOT enter the variety cost (never counted twice), so no kvartal split either. When the lot is sold, the cost moves to the sale. «Link to a shipment» is HIDDEN — one cost cannot go on a lot and a shipment both (R-41a).",
+      "lotSplit": "Split by WEIGHT: {{split}}",
+      "lotEntry": "Link to a lot",
+      "lotEntryHint": "— to a storage lot’s cost (optional; NOT together with a shipment link)"
     },
     "income": {
       "summaryTitle": "Sales summary (confirmed)",

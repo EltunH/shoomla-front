@@ -17,7 +17,7 @@ import type {
   interFarmSchema,
   shipmentCardSchema,
   shipmentFiguresSchema,
-  shipmentLinkStateSchema,
+  expenseLinkStateSchema,
   storageLotCardSchema,
   storageLotOptionsSchema,
   storageLotPreviewSchema,
@@ -194,8 +194,8 @@ export type StorageLotRequest = Omit<StorageLotPreviewRequest, 'payment'> & {
   clientUuid: string;
 };
 export type StorageLotFilters = { status: StorageLotStatus | null; q: string };
-export type ShipmentLinkState = z.infer<typeof shipmentLinkStateSchema>;
-export type ShipmentLink = ShipmentLinkState['expenseFor'];
+export type ExpenseLinkState = z.infer<typeof expenseLinkStateSchema>;
+export type ExpenseLink = ExpenseLinkState['expenseFor'];
 export type ShipmentStatus = z.infer<typeof shipmentStatusSchema>;
 export type ShipmentList = z.infer<typeof shipmentListSchema>;
 export type ShipmentRow = ShipmentList['rows'][number];
@@ -254,6 +254,8 @@ export type ExpensePreviewRequest = {
   lines?: ExpenseLineRequest[];
   /** The loads (sales) this is a shipment cost of (`gsLinks`, AN-112): shared by weight, out of the cost price. */
   shipmentIds?: string[];
+  /** The storage lots this is a lot cost of (`lotLinks`, AN-111): exclusive with `shipmentIds` (R-41a). */
+  lotIds?: string[];
 };
 
 /** `POST /v1/finance/events` (FN-4, PFn:78, S8:201, S8:202, S8:210); `objectGroup` is AN-120. */
@@ -275,6 +277,8 @@ export type ExpenseRequest = {
   objectGroup?: string;
   /** AN-112: see `ExpensePreviewRequest`. */
   shipmentIds?: string[];
+  /** AN-111: see `ExpensePreviewRequest`. */
+  lotIds?: string[];
   clientUuid: string;
 };
 

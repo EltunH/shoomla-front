@@ -2117,7 +2117,19 @@
       "shipClosed": "Bağlanmış göndərməyə xərc yazıla bilməz — bağlantını çıxarın və ya göndərməni Sahib yenidən açsın.",
       "shipLink": "Bu göndərmələrə xərc bağlamaq olmur — bağlantıları yoxlayın.",
       "shipHint": "Bu xərc yükün partiya kartına (tam mayaya) düşür — SORT-MAYAYA GİRMİR (ikiqat sayılmır; ona görə kvartal bölgüsü də yoxdur). Bir faktura bir neçə yükü örtürsə (məs. soyuducunun aylıq fakturası), aşağıdan digər göndərmələri də bağlayın — məbləğ ÇƏKİYƏ görə bölünəcək.",
-      "shipSplit": "Bölgü çəkiyə görə: {{split}}"
+      "shipSplit": "Bölgü çəkiyə görə: {{split}}",
+      "lotNote": "Lot xərci — {{docNo}}",
+      "lotTitle": "Lota bağlı xərc — lot mayasına düşür (satışsız)",
+      "lotGone": "silinmiş lot",
+      "lotClosedTag": "YEKUN — bağlıdır!",
+      "lotAdd": "+ lota bağla…",
+      "lotClosed": "Bağlı (YEKUN) lota xərc yazıla bilməz — bağlantını çıxarın və ya Sahib lotu yenidən açsın (R-42).",
+      "lotBadHint": "Bağlı (YEKUN), silinmiş və ya BAŞQA BAĞIN lotuna xərc yazıla bilməz (R-42) — bağlantını çıxarın.",
+      "lotLink": "Bu lotlara xərc bağlamaq olmur — bağlantıları yoxlayın.",
+      "lotHint": "Bu xərc LOTUN tam mayasına düşür — SORT-MAYAYA GİRMİR (ikiqat sayılmır); ona görə kvartal bölgüsü də yoxdur. Lot satılanda maya satışa keçir. «Göndərməyə bağla» seçimi GİZLƏDİLDİ — eyni xərc həm lota, həm göndərməyə bağlana bilməz (R-41a).",
+      "lotSplit": "Bölgü ÇƏKİYƏ görə: {{split}}",
+      "lotEntry": "Lota bağla",
+      "lotEntryHint": "— saxlama lotunun mayasına (istəyə bağlı; göndərmə bağlantısı ilə birgə OLMAZ)"
     },
     "income": {
       "summaryTitle": "Satış xülasəsi (təsdiqlənmiş)",

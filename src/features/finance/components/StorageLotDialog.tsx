@@ -1,6 +1,8 @@
 import type { TFunction } from 'i18next';
 import { Archive, Calculator, Lock, LockOpen } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
+import { MODULE_PATHS } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
 import {
   formatDate,
@@ -12,22 +14,13 @@ import {
 import { useState } from 'react';
 import { useWriteErrorText } from '@/features/farm-scope';
 import { isApiError } from '@/shared/api';
-import {
-  Button,
-  ComingSoon,
-  ConfirmDialog,
-  ErrorState,
-  Input,
-  ListSkeleton,
-  Modal,
-  toast,
-} from '@/shared/ui';
+import { Button, ConfirmDialog, ErrorState, Input, ListSkeleton, Modal, toast } from '@/shared/ui';
 import { useStorageLotCloseMutation } from '../api/useFinanceMutations';
 import { useCurrentUser } from '@/features/auth';
 import { useStorageLotQuery } from '../api/useFinanceQueries';
 import { financePermissions } from '../permissions';
 import { costLineRow, lotLocationText, perKgText } from '../records';
-import type { StorageLotCard, StorageLotRow } from '../types';
+import type { ExpenseLinkState, StorageLotCard, StorageLotRow } from '../types';
 
 const COL = {
   name: 'min-w-0 flex-1',
@@ -42,7 +35,7 @@ const HEAD = 'text-caption font-extrabold tracking-[.05em]';
 /**
  * Lot card «LT-n · {məhsul}» (FINANCE_SPEC 2.7, P:4250-4323, logic P:12238-12265): its facts, the per-variety
  * remainder and the live cost card (production + linked costs), all `GET /v1/finance/storage-lots/{id}` (AN-111,
- * mocked). The Sahib closes and reopens it (17r-3a); «+ Xərc əlavə et» comes with 17r-3b.
+ * mocked). The Sahib closes and reopens it (17r-3a); «+ Xərc əlavə et» opens the Məsrəf drawer with the lot linked (17r-3b).
  */
 export function StorageLotDialog({
   row,
@@ -97,6 +90,7 @@ export function StorageLotDialog({
 function LotBody({ lot }: { lot: StorageLotCard }) {
   const { t } = useTranslation();
   const { role } = useCurrentUser();
+  const navigate = useNavigate();
   const isClosed = lot.status === 'CLOSED';
   const kg = formatKg(lot.quantityGram);
   const purchase = lot.purchase;
@@ -269,17 +263,29 @@ function LotBody({ lot }: { lot: StorageLotCard }) {
             {t('finance.lots.costTitle')}
           </span>
           {canAddCost && (
-            // The lot link of the Məsrəf drawer is 17r-3 (AN-111).
-            <ComingSoon>
-              <button
-                type="button"
-                disabled
-                title={t('finance.lots.addCostHint')}
-                className="flex-none rounded-[8px] border border-info-edge bg-surface px-3 py-[7px] text-label font-bold text-info"
-              >
-                {t('finance.shipments.card.addCost')}
-              </button>
-            </ComingSoon>
+            <button
+              type="button"
+              // The Məsrəf tab with its drawer for this lot (P:12266-12267): the card closes with the tab.
+              onClick={() =>
+                void navigate(`${MODULE_PATHS.finance}?tab=opex`, {
+                  // Tab changes keep no history (FinanceView): this one neither.
+                  replace: true,
+                  state: {
+                    expenseFor: {
+                      kind: 'LOT',
+                      id: lot.id,
+                      farmId: lot.farmId,
+                      docNo: lot.docNo,
+                      categoryId: lot.costCategoryId,
+                    },
+                  } satisfies ExpenseLinkState,
+                })
+              }
+              title={t('finance.lots.addCostHint')}
+              className="flex-none rounded-[8px] border border-info-edge bg-surface px-3 py-[7px] text-label font-bold text-info hover:bg-info-tint pointer-coarse:min-h-11"
+            >
+              {t('finance.shipments.card.addCost')}
+            </button>
           )}
         </div>
         {/* Five fixed-width columns (P:4287-4292) do not fit a phone: the table scrolls sideways there. */}

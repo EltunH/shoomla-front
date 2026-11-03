@@ -203,11 +203,12 @@ export const writeOffJournalSchema = z.object({
 });
 
 /**
- * What «+ Xərc əlavə et» of a load card hands the Məsrəf drawer (P:16014-16015), as router state `{ expenseFor }`;
- * the one definition the card writes and the finance page reads.
+ * What «+ Xərc əlavə et» of a load card (P:16014-16015) or a lot card (P:12266-12267) hands the Məsrəf drawer, as
+ * router state `{ expenseFor }`; the one definition the cards write and the finance page reads.
  */
-export const shipmentLinkStateSchema = z.object({
+export const expenseLinkStateSchema = z.object({
   expenseFor: z.object({
+    kind: z.enum(['SHIPMENT', 'LOT']),
     id: z.string(),
     farmId: z.string(),
     docNo: z.string(),
@@ -540,6 +541,23 @@ export const expensePreviewSchema = z.object({
       }),
     )
     // Only a linked expense has it: a Sərmayə or plain preview without it still parses.
+    .default([]),
+  /** The linked storage lots with the weight share of the amount (P:15652-15657, AN-111, inferred); empty without. */
+  lots: z
+    .array(
+      z.object({
+        id: z.string(),
+        docNo: z.string(),
+        businessDate: z.string(),
+        product: z.string(),
+        quantityGram: z.number().int(),
+        /** One decimal. */
+        sharePercent: z.number(),
+        amount: z.number().int(),
+        /** A closed («YEKUN») lot takes no new expense (R-42, P:15650). */
+        isClosed: z.boolean(),
+      }),
+    )
     .default([]),
 });
 
@@ -1092,6 +1110,8 @@ export const storageLotListSchema = z.object({
 
 /** `GET /v1/finance/storage-lots/{id}` (P:4250-4323, logic P:12238-12265): the lot card. AN-111, mocked. */
 export const storageLotCardSchema = storageLotRowSchema.extend({
+  /** The farm's Logistika category, the one «+ Xərc əlavə et» picks (P:12267); null = none. */
+  costCategoryId: z.string().nullable(),
   /** The unsold remainder at the varieties' lot cost, for the closing's Ziyan row (P:12274); 0 = nothing valued. */
   remainderValue: z.number().int(),
   note: z.string().nullable(),

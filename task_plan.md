@@ -300,7 +300,7 @@ Why: purchases, stocktake shortages and wages already write finance events; 16h 
 - 17r-1 (done 2026-11-02): V7 Saxlama lotları list + lot card read (P:1887-1938, P:4250-4323; AN-111 mocked).
 - 17r-2 (done 2026-11-03): «Yeni saxlama lotu» (own harvest / purchase with payment, free remainder, warn days).
 - 17r-3a (done 2026-11-03): Yekunlaşdır / Yenidən aç (Sahib, auto Ziyan row, R-42).
-- 17r-3b (pending): «Lota bağla» in the Məsrəf drawer (R-41a) + «+ Xərc əlavə et» from the lot card.
+- 17r-3b (done 2026-11-03): «Lota bağla» in the Məsrəf drawer (R-41a) + «+ Xərc əlavə et» from the lot card.
 - 17r-4 (pending): sale «Lotdan götür» (`lotTake`, R-43) + lot rows on the load card.
 - Next after 17r: 17s export / date edit; iteration 2 (mocked) 17o kassa
   count + inter-farm, 17p Ziyan, 17q Göndərmələr, 17r Saxlama lotları, 17s export / date edit / forecast (spec 8).

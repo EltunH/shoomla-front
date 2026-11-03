@@ -25,9 +25,9 @@ import { ShipmentsView } from './ShipmentsView';
 import { StorageLotDialog } from './StorageLotDialog';
 import { StorageLotForm } from './StorageLotForm';
 import { StorageLotsView } from './StorageLotsView';
-import { shipmentLinkStateSchema } from '../schemas';
+import { expenseLinkStateSchema } from '../schemas';
 import type { TopUp } from './MoneyFormNotes';
-import type { InterFarmPair, ShipmentLink } from '../types';
+import type { ExpenseLink, InterFarmPair } from '../types';
 import { fromScaled, QEPIK_PER_MANAT } from '@/features/field-work';
 import { todayIso } from '@/features/plantings';
 
@@ -99,7 +99,7 @@ export function FinanceView() {
   // One drawer at a time: «Sahibkar qoyuluşu yaz» swaps the money drawer for a prefilled kassa one (P:15606).
   const [drawer, setDrawer] = useState<
     | { kind: 'cash'; topUp?: TopUp; returnOf?: InterFarmPair }
-    | { kind: 'expense'; shipment?: ShipmentLink }
+    | { kind: 'expense'; link?: ExpenseLink }
     | { kind: 'capex' }
     | { kind: 'income' }
     | { kind: 'writeOff' }
@@ -113,16 +113,18 @@ export function FinanceView() {
     docNo: string;
     product: string;
   } | null>(null);
-  // A load card's «+ Xərc əlavə et» navigates here with its load: the drawer opens once per navigation (React's
-  // «adjust state on change»), not again on a reload.
+  // A load or lot card's «+ Xərc əlavə et» navigates here with its target: the drawer opens once per navigation
+  // (React's «adjust state on change»), not again on a reload.
   const location = useLocation();
   const navigate = useNavigate();
   const [seenKey, setSeenKey] = useState(location.key);
   if (location.key !== seenKey) {
     setSeenKey(location.key);
-    const link = shipmentLinkStateSchema.safeParse(location.state);
+    const link = expenseLinkStateSchema.safeParse(location.state);
     if (link.success && permissions.canWrite) {
-      setDrawer({ kind: 'expense', shipment: link.data.expenseFor });
+      setDrawer({ kind: 'expense', link: link.data.expenseFor });
+      // A just-created lot's card lives here, not in the tab: it closes with the move to Məsrəf.
+      setCreatedLot(null);
     }
   }
   const subtitle = SUBTITLE[tab];
@@ -259,11 +261,11 @@ export function FinanceView() {
       {drawer?.kind === 'expense' && (
         <ExpenseDrawer
           activeFarmId={farmId}
-          shipment={drawer.shipment}
+          link={drawer.link}
           onClose={() => {
             setDrawer(null);
-            // The load stays in the history entry: Back / Forward must not open it again.
-            if (drawer.shipment) {
+            // The target stays in the history entry: Back / Forward must not open it again.
+            if (drawer.link) {
               void navigate({ search: location.search }, { replace: true, state: null });
             }
           }}

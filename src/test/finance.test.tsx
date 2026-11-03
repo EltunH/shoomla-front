@@ -3662,3 +3662,125 @@ test('lot close: only the Sahib sees the buttons', async () => {
   expect(card.queryByRole('button', { name: t('finance.lots.close') })).toBeNull();
   expect(card.queryByRole('button', { name: t('finance.lots.reopen') })).toBeNull();
 });
+
+// Lot costs (FINANCE_SPEC 2.7, 17r-3b, AN-111 mocked).
+test('lot card «+ Xərc əlavə et»: the Məsrəf drawer links the lot, a second lot splits by weight, saved out of maya', async () => {
+  const { user, card, router } = await openLotCard('LT-001');
+  await user.click(card.getByRole('button', { name: t('finance.shipments.card.addCost') }));
+  const drawer = within(
+    await screen.findByRole('dialog', { name: t('finance.expenseForm.title') }),
+  );
+  expect(router.state.location.search).toBe('?tab=opex');
+  expect(screen.queryByRole('dialog', { name: 'LT-001 · Alma' })).toBeNull();
+  expect(drawer.getByText(t('finance.expenseForm.lotTitle'))).toBeVisible();
+  expect(drawer.getByPlaceholderText(t('finance.expenseForm.notePlaceholder'))).toHaveValue(
+    t('finance.expenseForm.lotNote', { docNo: 'LT-001' }),
+  );
+  // Farm-level like a load cost: no scope switch, no second «Lota bağla» entry (P:5858, P:15651).
+  expect(drawer.queryByText(t('finance.expenseForm.scope'))).toBeNull();
+  expect(drawer.queryByText(t('finance.expenseForm.lotEntry'))).toBeNull();
+  await user.type(
+    drawer.getByRole('textbox', {
+      name: (name) => name.startsWith(t('finance.expenseForm.amount')),
+    }),
+    '100',
+  );
+  await user.click(drawer.getByRole('button', { name: t('finance.expenseForm.pay.RETRO') }));
+  expect(await drawer.findByText(t('finance.expenseForm.lotHint'))).toBeVisible();
+  await user.selectOptions(
+    drawer.getByRole('combobox', { name: t('finance.expenseForm.lotAdd') }),
+    'lot-002',
+  );
+  // LT-001 300 kq, LT-002 500 kq: the backend's 37,5% / 62,5% of 100 ₼.
+  expect(
+    await drawer.findByText(
+      t('finance.expenseForm.lotSplit', {
+        split: `LT-001 — 37,5% (${money(3_750)}) · LT-002 — 62,5% (${money(6_250)})`,
+      }),
+    ),
+  ).toBeVisible();
+  const toast = savedToast();
+  await waitFor(() => expect(saveButton(drawer)).toBeEnabled());
+  await user.click(saveButton(drawer));
+  expect(await screen.findByText(toast)).toBeVisible();
+  expect(db.financeEvents[0]).toMatchObject({
+    categoryId: 'fc-f1-logistics',
+    amount: 10_000,
+    lotIds: ['lot-001', 'lot-002'],
+    shipmentIds: null,
+    lines: null,
+  });
+});
+
+test('Məsrəf drawer «Lota bağla»: picks an open lot, hides the split; a lot closed meanwhile blocks the save', async () => {
+  const { user, drawer } = await openExpenseDrawer();
+  const machine = () => drawer.getByLabelText(new RegExp(t('finance.expenseForm.machine')));
+  await user.selectOptions(await waitFor(machine), 'mc-f1-mtz82');
+  await user.click(drawer.getByRole('button', { name: t('finance.expenseForm.scopeSplit') }));
+  await user.selectOptions(
+    await drawer.findByRole('combobox', {
+      name: (name) => name.startsWith(t('finance.expenseForm.lotEntry')),
+    }),
+    'lot-002',
+  );
+  // A lot cost is farm-level and no machine's: the hidden picks go (P:16560).
+  expect(drawer.queryByLabelText(new RegExp(t('finance.expenseForm.machine')))).toBeNull();
+  expect(drawer.getByText(t('finance.expenseForm.lotTitle'))).toBeVisible();
+  expect(drawer.queryByText(t('finance.expenseForm.scope'))).toBeNull();
+  expect(drawer.queryByRole('button', { name: t('finance.expenseForm.addLine') })).toBeNull();
+  await user.type(
+    drawer.getByRole('textbox', {
+      name: (name) => name.startsWith(t('finance.expenseForm.amount')),
+    }),
+    '40',
+  );
+  await user.click(drawer.getByRole('button', { name: t('finance.expenseForm.pay.RETRO') }));
+  await waitFor(() => expect(saveButton(drawer)).toBeEnabled());
+
+  const lot = db.storageLots.find((item) => item.id === 'lot-002');
+  if (lot) lot.status = 'CLOSED';
+  await user.type(
+    drawer.getByRole('textbox', {
+      name: (name) => name.startsWith(t('finance.expenseForm.amount')),
+    }),
+    '0',
+  );
+  expect(await drawer.findByRole('alert')).toHaveTextContent(t('finance.expenseForm.lotClosed'));
+  expect(drawer.getByText(t('finance.expenseForm.lotBadHint'))).toBeVisible();
+  expect(saveButton(drawer)).toBeDisabled();
+  // The backend refuses it too, and never a lot and a load at once (R-41a).
+  const body = {
+    kind: 'EXPENSE' as const,
+    farmId: 'f1',
+    businessDate: '2026-10-30',
+    categoryId: 'fc-f1-logistics',
+    amount: 5_000,
+    payment: 'RETRO' as const,
+  };
+  await expect(
+    financeApi.createExpense({ ...body, lotIds: ['lot-002'], clientUuid: crypto.randomUUID() }),
+  ).rejects.toMatchObject({ rule: 'lot-closed' });
+  await expect(
+    financeApi.createExpense({
+      ...body,
+      lotIds: ['lot-001'],
+      shipmentIds: ['ev-gs-001'],
+      clientUuid: crypto.randomUUID(),
+    }),
+  ).rejects.toMatchObject({ rule: 'lot-link' });
+
+  // Without the link it is a plain expense again: the entry comes back once the farm has an open lot.
+  await user.click(
+    drawer.getByRole('button', {
+      name: t('finance.expenseForm.shipRemoveOf', { docNo: 'LT-002' }),
+    }),
+  );
+  expect(drawer.queryByText(t('finance.expenseForm.lotTitle'))).toBeNull();
+  expect(drawer.getByText(t('finance.expenseForm.scope'))).toBeVisible();
+  expect(machine()).toHaveValue('');
+  expect(
+    drawer.getByRole('combobox', {
+      name: (name) => name.startsWith(t('finance.expenseForm.lotEntry')),
+    }),
+  ).toBeVisible();
+});

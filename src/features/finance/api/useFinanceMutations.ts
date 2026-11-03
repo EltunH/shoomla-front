@@ -17,13 +17,18 @@ import { financeApi, financeKeys } from './financeApi';
 
 /**
  * A payment or its void moves the kassa, the cashbook and the payee's balance: every finance read changes, and so does
- * the registry's party balance (AN-2). Also after a 409 (the kassa or the receipt moved meanwhile) or a 404 (the
- * record is gone), so the screen shows the live state.
+ * the registry's party balance (AN-2). Also after a 409 (the kassa or the receipt moved meanwhile), a 404 (the
+ * record is gone) or a 422 on a load or lot closed meanwhile, so the screen shows the live state.
  */
 function useFinanceRefresh() {
   const queryClient = useQueryClient();
   return (error: Error | null) =>
-    !error || (isApiError(error) && (error.status === 409 || error.status === 404))
+    !error ||
+    (isApiError(error) &&
+      (error.status === 409 ||
+        error.status === 404 ||
+        error.rule === 'ship-closed' ||
+        error.rule === 'lot-closed'))
       ? Promise.all([
           queryClient.invalidateQueries({ queryKey: financeKeys.all }),
           !error && queryClient.invalidateQueries({ queryKey: partyKeys.all }),

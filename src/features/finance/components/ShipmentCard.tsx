@@ -16,7 +16,7 @@ import {
 import { useShipmentCardQuery } from '../api/useFinanceQueries';
 import { financePermissions } from '../permissions';
 import { costLineRow, perKgText, percentText, signedMoney } from '../records';
-import type { ShipmentCard as Card, ShipmentLinkState } from '../types';
+import type { ShipmentCard as Card, ExpenseLinkState } from '../types';
 
 /** Prototype column widths (P:3394-3399): MADDƏ · DETAL · PAY · MƏBLƏĞ · ₼/KQ. */
 const COL = {
@@ -126,12 +126,13 @@ export function ShipmentCard({ id }: { id: string }) {
                 replace: true,
                 state: {
                   expenseFor: {
+                    kind: 'SHIPMENT',
                     id: data.id,
                     farmId: data.farmId,
                     docNo: data.docNo,
                     categoryId: data.costCategoryId,
                   },
-                } satisfies ShipmentLinkState,
+                } satisfies ExpenseLinkState,
               })
             }
             title={t('finance.shipments.card.addCostHint')}
