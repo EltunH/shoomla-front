@@ -93,6 +93,22 @@ purchases, stocktake shortages and the [[Field Work]] wages already write financ
   amber + required reason sent as `lateReason`. Header «Yeni məsrəf» live. `ComingSoon` is `relative` (its sr-only
   hint widened finance pages to 432px on phones). Parity with screenshots 1280 / 390 equal. Review high: 10 findings,
   9 fixed. Verify 179 tests, i18n 1575; e2e finance 4. Next: 17i Sərmayə.
+- **17r-3b done (repo 38f3e6a)**: lot costs in the Məsrəf drawer (P:5905-5923, logic P:15641-15669). The lot card's
+  «+ Xərc əlavə et» (writers, open lot; P:12266-12267) navigates to `?tab=opex` (replace) with router state
+  `expenseLinkStateSchema` `{expenseFor: {kind: SHIPMENT · LOT, id, farmId, docNo, categoryId}}` (renamed from the
+  shipment-only schema; the card's `costCategoryId` = the farm's Logistika); the drawer prop is `link`, the note «Lot
+  xərci — LT-n». `FinanceView` closes a just-created lot's card on that navigation. In the drawer: a «Lota bağla» select
+  (label note «— saxlama lotunun mayasına …») while nothing is linked and the farm has open lots (`useStorageLotsQuery`
+  `status=OPEN`, never another farm's placeholder rows); `LotLinks` block «Lota bağlı xərc — lot mayasına düşür
+  (satışsız)» (info tokens, 1:1 the prototype's inline colours): chips «LT-n · tarix · məhsul · kq» (+ «YEKUN —
+  bağlıdır!»), ×, «+ lota bağla…» (40 open lots, «LT-n · tarix · məhsul · yer»), the long hint, «Bölgü ÇƏKİYƏ görə: …» from
+  preview `lots[]` (AN-111), red R-42 text + «… BAŞQA BAĞIN lotuna …» hint when a lot is closed, gone or another farm's
+  (blocks the save). R-41a: linking lots clears loads and back. A linked cost is farm-level: scope switch and machine
+  hidden, and linking a lot resets the split and the machine (deviation: the prototype keeps both hidden in its state and
+  saves a hidden machine, P:15669). 422 `lot-link` / `lot-closed`; a 422 `ship-closed` / `lot-closed` now refreshes the
+  finance reads. Parity: no demo lots in the prototype (`s.userLots`), so checked by the inline styles and app
+  screenshots 1280 / 390 (no page overflow). Review high: 4 findings, 4 fixed. 259 tests, 2417 i18n keys, e2e finance
+  10/10.
 - **17r-3a done (repo 232ef5b)**: on the lot card the Sahib (`canCloseLot`) has «Yekunlaşdır» (dark) or «Yenidən aç
   (səbəblə)» (amber), P:4317-4318; both through [[ConfirmDialog]] `tone="primary"` (Lock / LockOpen tile, «LT-n ·
   məhsul» as the first line). Close text (P:12275): no costs or sales after it, the remainder «Golden 300 kq» goes to
@@ -388,8 +404,6 @@ the prototype for UI, the backend for data and rules; a real conflict goes to [[
 
 ## Next
 
-17r-3b: «Lota bağla» in the Məsrəf drawer (P:5905-5923, logic P:15641-15657): a «Lota bağla» select when the farm has
-open lots and no shipment link, then a blue block of lot chips with × and «+ lota bağla…», exclusive with shipment links
-(R-41a: adding one clears the other), no closed or other-farm lot, the weight split from the preview; the lot card's
-«+ Xərc əlavə et» opens the drawer with the lot linked (P:12266, note «Lot xərci — LT-n», Logistika). Then 17r-4
-«Lotdan götür» on sales.
+17r-4: «Lotdan götür» on sales (`lotTake`, R-43, optional: a sale without a lot stays as it is) and the lot rows on the load
+card (P:12110-12112; read the sale drawer's lot block and its logic before building). Then 17s (export / date edit /
+forecast).

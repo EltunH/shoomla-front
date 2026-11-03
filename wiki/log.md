@@ -452,3 +452,8 @@ Back to [[index]].
 - Sahib finalises or reopens a lot from its card through ConfirmDialog; closing writes the unsold remainder as a valued Ziyan row (Məhsul, `lotId`), reopening removes it. Mocked AN-111.
 - Review high: 10 findings, 6 fixed, kept 4 with prototype reasons (P:12147, P:12274, P:12273, watch item). 257 tests, 2405 i18n keys, e2e finance 10/10.
 - Repo 232ef5b on `feat/finance-17i`. Next: 17r-3b. Pages: [[Finance]], [[Module Status]], [[API Needs]], [[index]].
+
+## [2026-11-03] build | Finance 17r-3b - lot costs in the Məsrəf drawer
+- Lot card «+ Xərc əlavə et» opens the Məsrəf drawer with the lot linked (router state `expenseLinkStateSchema`, kind SHIPMENT / LOT); «Lota bağla» select while nothing is linked; `LotLinks` block with the backend's weight split; R-41a exclusive with loads; farm-level (split and machine reset); closed / gone / other-farm lot blocks the save. Mocked AN-111 (`lotIds`, preview `lots[]`, 422 `lot-link` / `lot-closed`).
+- Review high: 4 findings, 4 fixed (hidden machine sent with a lot link, 422 on a closed load / lot refreshes the reads, «gone» chip after a failed lot read, mock duplicate ids). 259 tests, 2417 i18n keys, e2e finance 10/10; app screenshots 1280 / 390 (prototype has no demo lots).
+- Repo 38f3e6a on `feat/finance-17i`. Next: 17r-4. Pages: [[Finance]], [[Module Status]], [[API Needs]], [[index]].
