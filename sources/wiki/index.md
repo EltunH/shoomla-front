@@ -1,9 +1,11 @@
 ---
 type: index
-updated: 2026-10-26
+updated: 2026-10-28
 tags: [moc]
 ---
 # agri — Wiki Index
+
+> **28.10 STATUS:** ★ **SUPER ADMIN v1** — ayrıca `Super Admin.dc.html` (İcmal · Müştərilər · Profil · Lisenziya & tarif · Sessiyalar · Super adminlər · Platforma auditi) + kanonik inteqrasiya (A auditli / B səssiz giriş, dondurma = giriş bağlı) + MOBİL ×4 · [[Super Admin]] · [[Decisions]] 28.10 · [[Backend Handoff]] «PLATFORMA». Tamamlanma şərti dəyişmədi: Aqronom sahib məlumatını gözləyir. **Növbəti sessiya:** [[log]] 29.10·1 «NÖVBƏTİ SESSİYA».
 
 > **26.10 STATUS:** ★ **Suvarma & Göllər bölməsi TAM** (19.10 meyarlar sahib təsdiqi + 7/7 tur, [[log]] 26.10·9–10) — tamamlanma şərtinin 1-ci bəndi bağlandı. Reqressiya (maaş zənciri + əsas axınlar) PASS · Regression Checklist #236–250 · avans toastı fix · gizli `stop` regressiyası fix · MOBİL ×4. Aqronom — sahib məlumat gətirənə qədər gözləyir (sual verilmir). 20–26.10: QA-SEZON düzəlişləri (QS-005…072) + aylıq maaş modeli (avto-hazırlanma → təsdiq) — [[Decisions]] 26.10.
 
@@ -61,6 +63,7 @@ Knowledge base for the **agri** orchard-management prototype. Start here.
 ## Modules (screens — nav 12: Göllər ayrıca bölmə 02.10)
 - [[Dashboard]] · [[Orchards and Land]] · [[Plantings and Seasons]] · [[Field Work]] · [[Materials and Stock Module]]
 - **Göllər** — [[Water Management]] (02.10-dan ayrıca nav bölməsi)
+- **Platforma (ayrı fayl, nav-da deyil):** [[Super Admin]] — bütün müştərilər, lisenziya, A/B dəstək girişi, platforma auditi (28.10)
 - **Maliyyə** (tək nav, 8 alt-tab: Gəlir · Məsrəf · Sərmayə · Kassa & Balanslar · Maya dəyəri · Göndərmələr · Saxlama lotları · Ziyan): [[Income]] · [[Operating Cost]] · [[Investment Capex]] · [[Cash and Balances]] · **Maya dəyəri** ([[Cost Price]] canlı səhifəsi: panel + filtrli qeyd-qeyd xərc-izahat + satış/marja)
 - **Ziyan** — [[Damage Journal]] (6-cı Maliyyə alt-tabı, D-23 03.08: itki=ziyan; maya hovuzuna girmir; əl qeydi + tag + dəyər)
 - [[Aqronomluq]] · [[Texnika]] · [[Registry]] (+ [[Users and Roles]] tabı) · **Xəbərdarlıqlar** (bütün aktiv siqnallar bir tabda; header 🔔 canlı say) · [[Audit Log]]

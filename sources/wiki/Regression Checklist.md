@@ -461,3 +461,16 @@ Links: [[Backlog]] · [[Roadmap]] · [[Backend Handoff]]
 248. **Bitməmiş ay** — amber mətn + səbəb məcburi; qeyd qeydində və auditdə «AY BİTMƏMİŞ — səbəb».
 249. **Avans** — işçiyə ümumi ödəniş (müsbət balans) → maaşda «avans X çıxılır · kassadan Y»; saxlamadan sonra balans 0, qeyd bağlı. (Kosmetik: toast «qismən» deyir — açıq.)
 250. **Maaş qeydində ay** — `finScopeStr`: «Avqust 2026 maaşı · kartda 800 ₼ — Bağ».
+251. **Anbar ilkin qalıq importu (27.10)** — Materiallar & Anbar → başlıqda İmport (yalnız pul görən rol) → «Anbar ilkin qalığı»: Material* · Miqdar* · Qiymət · Qeyd. Kataloqda olmayan material / miqdar 0 / faylda təkrar → XƏTA; ad böyük-kiçik hərf fərqi ilə tanınır. Yazı: `buy:null`, `imp:1`, `qty0`, state anbarda, aktiv bağ — userFin/userPays DƏYİŞMİR, audit +1 (Materiallar & Anbar). Təkrar import → «dəyişiksiz». Bağ seçilməyibsə blok.
+252. **Kvartallar CSV (27.10)** — Bağlar & Torpaq → İxrac → 14 sütun (Bağ…Status), ağac = əkilmiş, tutum ayrıca; Operatorda «İcarə haqqı (₼/ha)» sütunu düşür.
+253. **Davamiyyət tabeli CSV (27.10)** — Sahə işləri → Davamiyyət tabeli → İxrac = «tabel» (Jurnal tabında «fw»); seçilmiş ay (`davAy`), hər gün × aylıq işçi / günəmuzd kateqoriyası bir sətir, status «təsdiq gözləyir / qüvvədə».
+254. **İlkin borc qalığı (27.10)** — «+ İlkin qalıq» (Alacaq/Verəcək başlığı): yazı kassanı DƏYİŞMİR, balans ± məbləğ; təkrar (bağ+tərəf+istiqamət) və gələcək tarix bloklu; «Ödəniş al» max = qalıq, min tarix = ilkin qalıq tarixi, kassa +; «Ödə» kassa −; ləğv səbəbsiz bloklu, ödəniş varsa avans qalır; audit hər addımda; userFin dəyişmir.
+
+### Super Admin (28.10)
+255. **B səssiz giriş** — Super Admin → AgroŞəfa → Profilə daxil ol → B → başlat → «Müştəri panelini aç»: avto-giriş, narıncı çərçivə, hash təmizlənir; müştəri auditi sayı DƏYİŞMİR.
+256. **B data yazısı** — sessiyada istənilən dəyişiklik (məs. terminologiya): data dəyişir, müştəri auditi +0, `saPlatform.v1` audit +1 `imp_change`.
+257. **A auditli giriş** — səbəbsiz başlatma BLOK; səbəblə: müştəri auditinə «Shoomla dəstək (admin) · dəstək girişi» (+1); sonrakı yazılar +1, `rol='Shoomla dəstək'`.
+258. **Sessiyanı bitir** — müştəri panelindəki düymə: `session=null`, audit `imp_end`, giriş ekranı.
+259. **Dondurma** — status «Dondurulub» → giriş ekranında qırmızı kart + səbəb; «Daxil ol» BLOK; müştəri auditi «⛔ giriş cəhdi» +1.
+260. **Admin qoruması** — son aktiv Owner deaktiv/rol endirmə BLOK; özünü deaktiv BLOK; Analitik yalnız İcmal, adlar maskalı.
+261. **Sessiya uzatma** — banner «+15 dəq» (Super Admin + müştəri paneli): exp +15, platforma auditi `imp_extend` +1; cəmi 120 dəq-də +0 və amber toast; müştəri auditi +0.

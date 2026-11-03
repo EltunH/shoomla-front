@@ -1,9 +1,11 @@
 ---
 type: overview
-updated: 2026-10-11
+updated: 2026-10-28
 tags: [overview]
 ---
 # Product Overview
+
+> **28.10:** ikinci məhsul səthi — **[[Super Admin]]** (`Super Admin.dc.html`, platforma operatoru üçün): bütün müştərilərin statistikası, lisenziya/tarif, A/B dəstək girişi, dondurma, platforma auditi. Müştəri tətbiqi (`agri FMS.dc.html`) dəstək sessiyasını tanıyır və dondurulmuş hesabda girişi bağlayır.
 
 > **11.10 aktuallaşdırma (lint):** nav artıq **12** bəndədir — **Göllər** ayrıca bölmədir (02.10, [[Water Management]]). Maliyyə **8** alt-tabdır: Gəlir · Məsrəf · Sərmayə · Kassa & Balanslar · Maya dəyəri · Göndərmələr · Saxlama lotları · Ziyan ([[Damage Journal]]). Aqronom rolu yalnız Aqronomluq deyil — nav-ı [[Aqronomluq]] səhifəsindədir. Aşağıdakı «Two orchards» demo datadır; 22.09-dan təmiz başlanğıc (demo maliyyə qatı söndürülüb, [[Decisions]] 22.09). Satış kanalı 06.10-da çıxıb ([[Sales Channels]]).
 

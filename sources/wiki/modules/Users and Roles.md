@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-07-05
+updated: 2026-10-28
 tags: [module, admin]
 ---
 # Users & Roles (İstifadəçilər & Rollar)
@@ -19,3 +19,8 @@ tags: [module, admin]
 ## 30.09 — Kassa icazəsi + dövr kilidi həvaləsi (Task 5, 25)
 - **Kassa icazəsi:** şəxs × bağ × istiqamət («Pul verir» / «Pul qəbul edir»), default YOX, Sahib həmişə. İcazəsiz şəxs Ödəyən/Qəbul edən siyahısında görünmür. Bağlararası köçürmədə göndərən yalnız sistem istifadəçisi. Yer: Reyestr → Sistem girişi & Rollar / İşçilər → «Kassa icazəsi» (modal). Açar `userRegOff['kperm|out|in|Ad|fid']`. → [[Decisions]] 30.09, [[Backend Handoff]] R-53.
 - **Dövr kilidi həvaləsi:** eyni modalda «Dövr kilidini idarə edir» (yalnız sistem istifadəçisi). Həvalə alan yalnız irəli çəkir; geri/götürmə = Sahib + məcburi səbəb; həvalə alanın dəyişikliyi Sahibə Xəbərdarlıq + «Gördüm». → R-54.
+
+## 28.10 — Platforma səviyyəsi ([[Super Admin]])
+- Müştəri rollarından AYRI **super admin rolları**: Owner · Dəstək · Analitik (`saPlatform.v1.admins`). Real sistemdə ayrı auth + MFA.
+- Dəstək sessiyasında müştəri tətbiqi **Sahib** kimi açılır (A-da audit «Shoomla dəstək» möhürlü, B-də müştəri auditinə yazılmır).
+- Hesab **dondurulubsa** müştərinin bütün istifadəçiləri üçün giriş bağlıdır (sahib 28.10).

@@ -74,6 +74,15 @@
 <style>@keyframes agriToastIn{from{transform:translateX(110%);opacity:0}to{transform:translateX(0);opacity:1}}@keyframes agriToastBar{from{transform:scaleX(1)}to{transform:scaleX(0)}}</style>
 </helmet>
 
+<sc-if value="{{ saImpOn }}" hint-placeholder-val="{{ false }}">
+  <div style="position:fixed;inset:0;border:3px solid #f59e0b;pointer-events:none;z-index:9998"></div>
+  <div style="position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9999;max-width:calc(100% - 20px);display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#78350f;color:#fff;border-radius:12px;padding:6px 6px 6px 14px;box-shadow:0 10px 30px rgba(15,23,42,.3);font-size:12.5px;font-weight:600">
+    <span>{{ saImpTxt }}</span>
+    <button onClick="{{ saImpExt }}" style="min-height:44px;padding:0 14px;border:1px solid #fbbf24;border-radius:9px;background:transparent;color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">+15 dəq</button>
+    <button onClick="{{ saImpEnd }}" style="min-height:44px;padding:0 14px;border:none;border-radius:9px;background:#fff;color:#78350f;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">Sessiyanı bitir</button>
+  </div>
+</sc-if>
+
 <sc-if value="{{ showLogin }}" hint-placeholder-val="{{ true }}">
 <div style="{{ R.loginWrap }}">
   <div style="{{ R.loginBrand }}">
@@ -111,6 +120,13 @@
           <span></span>
           <span class="agri-link" onClick="{{ goForgot }}" style="color:#16a34a;font-weight:600;cursor:pointer">Parolu unutmusunuz?</span>
         </div>
+        <sc-if value="{{ saFrozenOn }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:18px;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:4px">
+            <span style="font-size:14px;font-weight:700;color:#991b1b">Hesabınız dondurulub</span>
+            <span style="font-size:13px;color:#7f1d1d;line-height:1.5">Panelə giriş üçün lisenziya tələb olunur. Lisenziyanı yeniləmək üçün Shoomla ilə əlaqə saxlayın. Məlumatlarınız silinmir.</span>
+            <span style="font-size:12px;color:#b91c1c">{{ saFrozenReason }}</span>
+          </div>
+        </sc-if>
         <button class="agri-btn" onClick="{{ login }}" style="margin-top:22px;width:100%;background:#16a34a;color:#fff;border:none;border-radius:9px;padding:12px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit">Daxil ol</button>
       </div>
       </sc-if>
@@ -337,27 +353,52 @@
         </div>
         <div style="{{ R.dashRow }}">
           <div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:20px">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
-              <div style="font-size:15px;font-weight:600">Aylıq gəlir / xərc</div>
-              <div style="display:flex;gap:14px;font-size:12px;color:#64748b">
-                <span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:3px;background:#16a34a"></span>Gəlir</span>
-                <span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:3px;background:#fb923c"></span>Xərc</span>
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap">
+              <div style="display:flex;flex-direction:column;gap:3px">
+                <div style="font-size:15px;font-weight:600">Gəlir və xərc · {{ chartYear }}</div>
+                <div style="font-size:12px;color:#64748b">təsdiqlənmiş · ilin əvvəlindən cəm · ₼</div>
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+                <div class="tnum" style="font-size:13px;color:#64748b">İlin xalisi: <span style="{{ chartNetStyle }}">{{ chartNet }}</span></div>
+                <div style="display:flex;gap:14px;font-size:12px;color:#64748b;flex-wrap:wrap;justify-content:flex-end">
+                  <span style="display:flex;align-items:center;gap:6px"><span style="width:14px;height:3px;border-radius:2px;background:#16a34a"></span>Gəlir <b class="tnum" style="color:#15803d">{{ chartGT }}</b></span>
+                  <span style="display:flex;align-items:center;gap:6px"><span style="width:14px;height:3px;border-radius:2px;background:#fb923c"></span>Xərc <b class="tnum" style="color:#c2410c">{{ chartXT }}</b></span>
+                </div>
               </div>
             </div>
-            <div style="display:flex;align-items:flex-end;gap:18px;height:210px;padding-top:10px">
-              <sc-for list="{{ chartMonths }}" as="m" hint-placeholder-count="6">
-                <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end">
-                  <div style="display:flex;align-items:flex-end;gap:5px;height:100%;width:100%;justify-content:center">
-                    <div title="{{ m.gLabel }}" style="{{ m.gStyle }}"></div>
-                    <div title="{{ m.xLabel }}" style="{{ m.xStyle }}"></div>
+            <div style="display:grid;grid-template-columns:34px minmax(0,1fr);gap:6px">
+              <div></div>
+              <div style="position:relative;height:150px">
+                <sc-for list="{{ chartTicks }}" as="t" hint-placeholder-count="4"><div style="{{ t.lineStyle }}"></div><div class="tnum" style="{{ t.lblStyle }}">{{ t.label }}</div></sc-for>
+                <sc-if value="{{ chartCrossShow }}" hint-placeholder-val="{{ false }}">
+                  <div style="{{ chartCrossLine }}"></div>
+                  <div style="{{ chartCrossLbl }}">{{ chartCrossText }}</div>
+                </sc-if>
+                <svg viewBox="0 0 1200 150" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible">
+                  <polyline points="{{ chartCumX }}" fill="none" stroke="#fb923c" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"></polyline>
+                  <polyline points="{{ chartCumG }}" fill="none" stroke="#16a34a" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"></polyline>
+                </svg>
+              </div>
+              <div style="font-size:10.5px;color:#94a3b8;line-height:1.3;padding-top:20px">aylıq xərc</div>
+              <div style="position:relative;height:84px;border-top:1px dashed #e2e8f0;display:flex;align-items:flex-end;gap:{{ chartGap }}">
+                <sc-for list="{{ chartMonths }}" as="m" hint-placeholder-count="12">
+                  <div title="{{ m.tip }}" style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px">
+                    <div class="tnum" style="font-size:9.5px;color:#c2410c;font-weight:600;white-space:nowrap">{{ m.xK }}</div>
+                    <div style="{{ m.xStyle }}"></div>
                   </div>
-                  <div style="font-size:12px;color:#64748b;font-weight:500">{{ m.label }}</div>
-                </div>
-              </sc-for>
+                </sc-for>
+              </div>
+              <div></div>
+              <div style="display:flex;gap:{{ chartGap }}">
+                <sc-for list="{{ chartMonths }}" as="m" hint-placeholder-count="12"><div style="{{ m.lblStyle }}">{{ m.label }}</div></sc-for>
+              </div>
             </div>
           </div>
           <div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:20px">
-            <div style="font-size:15px;font-weight:600;margin-bottom:3px">Bu mövsüm yığım — fakt</div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:3px">
+              <div style="font-size:15px;font-weight:600">Bu mövsüm yığım — fakt</div>
+              <sc-if value="{{ seasonYieldHas }}" hint-placeholder-val="{{ true }}"><div class="tnum" style="font-size:13px;color:#334155;font-weight:600;white-space:nowrap">{{ seasonYieldTotal }}</div></sc-if>
+            </div>
             <div style="font-size:11.5px;color:#94a3b8;margin-bottom:14px">Tamamlanmış yığım qeydlərindən (sort üzrə, sezon başlanğıcından)</div>
             <sc-if value="{{ seasonYieldEmpty }}" hint-placeholder-val="{{ false }}">
               <div style="padding:20px 0;text-align:center;font-size:12.5px;color:#64748b;line-height:1.6">Bu mövsüm hələ yığım faktı yoxdur.<br>Yığım «Sahə işləri»ndə tamamlananda burada sort üzrə görünəcək.</div>
@@ -366,7 +407,7 @@
               <div style="margin-bottom:15px">
                 <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px">
                   <span style="font-weight:500;color:#334155">{{ c.name }}</span>
-                  <span class="tnum" style="color:#64748b">{{ c.text }}</span>
+                  <span class="tnum" style="color:#334155;font-weight:600">{{ c.text }} <span style="color:#94a3b8;font-weight:400">· {{ c.pct }}</span></span>
                 </div>
                 <div style="height:9px;border-radius:6px;background:#f1f5f9;overflow:hidden">
                   <div style="{{ c.barStyle }}"></div>
@@ -2071,7 +2112,7 @@
         <sc-if value="{{ kbArK }}" hint-placeholder-val="{{ false }}">
         <div style="margin-top:14px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden">
           <div style="padding:14px 18px;border-bottom:1px solid #f1f5f9">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600"><i data-lucide="arrow-down-left" style="width:16px;height:16px;color:#16a34a"></i>Alacaq — kənar tərəflər <span style="color:#64748b;font-weight:500;font-size:12px">— müştəri balansları + nisyə, bizə borcludurlar</span></span><span class="tnum" style="font-size:14px;font-weight:700;color:#15803d">{{ arTotalStr }}</span></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600"><i data-lucide="arrow-down-left" style="width:16px;height:16px;color:#16a34a"></i>Alacaq — kənar tərəflər <span style="color:#64748b;font-weight:500;font-size:12px">— müştəri balansları + nisyə, bizə borcludurlar</span></span><span style="display:flex;align-items:center;gap:10px"><sc-if value="{{ obCan }}" hint-placeholder-val="{{ false }}"><button class="agri-ghost" onClick="{{ obGoIn }}" title="Sistemdən əvvəlki borc — kassaya düşmür" style="border:1px solid #e2e8f0;background:#fff;border-radius:8px;padding:6px 10px;min-height:32px;font-size:12px;font-weight:600;color:#334155;cursor:pointer;font-family:inherit">+ İlkin qalıq</button></sc-if><span class="tnum" style="font-size:14px;font-weight:700;color:#15803d">{{ arTotalStr }}</span></span></div>
             <sc-if value="{{ agedChipsHas }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px"><sc-for list="{{ agedChips }}" as="ag" hint-placeholder-count="2"><button class="tnum" onClick="{{ ag.pick }}" style="{{ ag.style }}">{{ ag.label }}</button></sc-for><span style="font-size:10px;color:#94a3b8;align-self:center">— çipə klik: yaşa görə süz</span></div></sc-if>
           </div>
           <sc-if value="{{ arEmpty }}" hint-placeholder-val="{{ false }}"><div style="padding:16px 18px;font-size:12.5px;color:#64748b">Seçilmiş bağda açıq alacaq yoxdur.</div></sc-if>
@@ -2090,7 +2131,7 @@
         </sc-if>
         <sc-if value="{{ kbApK }}" hint-placeholder-val="{{ false }}">
         <div style="margin-top:14px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden">
-          <div style="padding:14px 18px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between;gap:10px"><span style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600"><i data-lucide="arrow-up-right" style="width:16px;height:16px;color:#dc2626"></i>Verəcək — kənar tərəflər <span style="color:#64748b;font-weight:500;font-size:12px">— təchizatçı və işçi/briqada, biz borcluyuq</span></span><span class="tnum" style="font-size:14px;font-weight:700;color:#dc2626">{{ apTotalStr }}</span></div>
+          <div style="padding:14px 18px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between;gap:10px"><span style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600"><i data-lucide="arrow-up-right" style="width:16px;height:16px;color:#dc2626"></i>Verəcək — kənar tərəflər <span style="color:#64748b;font-weight:500;font-size:12px">— təchizatçı və işçi/briqada, biz borcluyuq</span></span><span style="display:flex;align-items:center;gap:10px"><sc-if value="{{ obCan }}" hint-placeholder-val="{{ false }}"><button class="agri-ghost" onClick="{{ obGoOut }}" title="Sistemdən əvvəlki borc — kassaya düşmür" style="border:1px solid #e2e8f0;background:#fff;border-radius:8px;padding:6px 10px;min-height:32px;font-size:12px;font-weight:600;color:#334155;cursor:pointer;font-family:inherit">+ İlkin qalıq</button></sc-if><span class="tnum" style="font-size:14px;font-weight:700;color:#dc2626">{{ apTotalStr }}</span></span></div>
           <div style="padding:10px 18px;border-bottom:1px solid #f1f5f9;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
             <sc-for list="{{ apTypeChips }}" as="tc" hint-placeholder-count="3"><button onClick="{{ tc.pick }}" style="{{ tc.style }}">{{ tc.label }}</button></sc-for>
             <span style="width:1px;height:18px;background:#e2e8f0;margin:0 2px"></span>
@@ -3277,6 +3318,51 @@
       <sc-if value="{{ ndPaysHas }}" hint-placeholder-val="{{ false }}"><div style="background:#f8fafc;border-radius:10px;padding:10px 13px;margin-top:10px"><div style="font-size:10.5px;font-weight:700;color:#64748b;letter-spacing:.4px;margin-bottom:6px">BU QEYDİN ÖDƏNİŞ QƏBZLƏRİ</div><sc-for list="{{ ndPays }}" as="p" hint-placeholder-count="2"><div class="tnum" style="font-size:11.5px;color:#334155;padding:3px 0">{{ p.line }}</div></sc-for></div></sc-if>
       <div style="display:flex;gap:9px;align-items:flex-start;background:#f8fafc;border-radius:10px;padding:11px 13px;margin-top:10px"><i data-lucide="info" style="width:14px;height:14px;color:#64748b;flex:none;margin-top:1px"></i><span style="font-size:11.5px;color:#64748b;line-height:1.55">{{ ndInfo }}</span></div>
       <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:14px"><sc-if value="{{ ndCanPay }}" hint-placeholder-val="{{ false }}"><button onClick="{{ ndPay }}" style="border:none;background:#16a34a;color:#fff;border-radius:9px;padding:9px 16px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit">Ödəniş al</button></sc-if><button class="agri-ghost" onClick="{{ ndClose }}" style="border:1px solid #e2e8f0;background:#fff;border-radius:9px;padding:9px 16px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit">Bağla</button></div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- 27.10 İLKİN BORC QALIĞI -->
+  <sc-if value="{{ obOpen }}" hint-placeholder-val="{{ false }}">
+  <div style="position:fixed;inset:0;background:rgba(15,23,42,.42);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px">
+    <div onClick="{{ stop }}" style="background:#fff;border-radius:16px;width:100%;max-width:520px;max-height:92vh;overflow-y:auto;padding:20px 20px 18px;box-sizing:border-box">
+      <div style="display:flex;align-items:flex-start;gap:10px">
+        <div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:700;color:#0f172a">İlkin borc qalığı — {{ obFarmStr }}</div><div style="font-size:12px;color:#64748b;line-height:1.5;margin-top:3px;text-wrap:pretty">Sistemdən əvvəlki borc. Kassa, gəlir, xərc və maya DƏYİŞMİR — yalnız tərəfin balansı. Sonra borc ödənəndə «Ödəniş al» kassanı artırır, «Ödə» azaldır.</div></div>
+        <button onClick="{{ obH.close }}" style="width:44px;height:44px;flex:none;border:none;background:#f1f5f9;border-radius:10px;cursor:pointer;font-size:18px;color:#475569;font-family:inherit">×</button>
+      </div>
+      <sc-if value="{{ obNoCx }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:16px">
+        <div><label style="display:block;font-size:12px;font-weight:600;color:#334155;margin-bottom:6px">İstiqamət</label><div style="display:flex;gap:8px"><button onClick="{{ obH.dirIn }}" style="{{ obInStyle }}">Bizə borcludur</button><button onClick="{{ obH.dirOut }}" style="{{ obOutStyle }}">Biz borcluyuq</button></div></div>
+        <div><label style="display:block;font-size:12px;font-weight:600;color:#334155;margin-bottom:6px">{{ obPartyLbl }} <span style="color:#dc2626">*</span></label><select value="{{ obPartyVal }}" onChange="{{ obH.onParty }}" style="width:100%;box-sizing:border-box;border:1px solid #e2e8f0;border-radius:9px;padding:10px 12px;min-height:44px;font-size:14px;font-family:inherit;outline:none;background:#fff;color:#0f172a"><option value="">— seçin</option><sc-for list="{{ obPartyOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}">{{ o.label }}</option></sc-for></select></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px">
+          <div><label style="display:block;font-size:12px;font-weight:600;color:#334155;margin-bottom:6px">Məbləğ (₼) <span style="color:#dc2626">*</span></label><input inputMode="decimal" value="{{ obAmtVal }}" onChange="{{ obH.onAmount }}" placeholder="məs. 1 250,50" style="width:100%;box-sizing:border-box;border:1px solid #e2e8f0;border-radius:9px;padding:10px 12px;min-height:44px;font-size:14px;font-family:inherit;outline:none;background:#fff;color:#0f172a"></div>
+          <div><label style="display:block;font-size:12px;font-weight:600;color:#334155;margin-bottom:6px">Tarix <span style="color:#dc2626">*</span></label><input class="agri-dinp" type="date" max="{{ obDateMax }}" value="{{ obDateVal }}" onChange="{{ obH.onDate }}" style="width:100%;box-sizing:border-box;border:1px solid #e2e8f0;border-radius:9px;padding:10px 12px;min-height:44px;font-size:14px;font-family:inherit;outline:none;background:#fff;color:#0f172a"></div>
+        </div>
+        <div><label style="display:block;font-size:12px;font-weight:600;color:#334155;margin-bottom:6px">Qeyd</label><input value="{{ obNoteVal }}" onChange="{{ obH.onNote }}" placeholder="məs. 2025 payız satışından qalıq" style="width:100%;box-sizing:border-box;border:1px solid #e2e8f0;border-radius:9px;padding:10px 12px;min-height:44px;font-size:14px;font-family:inherit;outline:none;background:#fff;color:#0f172a"></div>
+        <sc-if value="{{ obErrHas }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:9px;padding:8px 11px">{{ obErr }}</div></sc-if>
+        <div style="display:flex;justify-content:flex-end;gap:10px"><button onClick="{{ obH.close }}" style="border:1px solid #e2e8f0;background:#fff;border-radius:9px;padding:10px 18px;min-height:44px;font-size:14px;font-weight:600;color:#334155;cursor:pointer;font-family:inherit">Bağla</button><button onClick="{{ obH.save }}" style="{{ obSaveStyle }}">Yaz</button></div>
+      </div>
+      </sc-if>
+      <sc-if value="{{ obCxOpen }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:16px">
+        <div style="font-size:13px;color:#0f172a;font-weight:600">Ləğv: {{ obCxStr }}</div>
+        <div style="font-size:12px;color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:9px;padding:8px 11px;line-height:1.5">Bu qalığa artıq ödəniş yazılıbsa, ləğvdən sonra həmin ödəniş tərəfin avansı kimi qalır.</div>
+        <div><label style="display:block;font-size:12px;font-weight:600;color:#334155;margin-bottom:6px">Səbəb (məcburi, ən azı 3 hərf)</label><input value="{{ obCxWhyVal }}" onChange="{{ obH.onCxWhy }}" style="width:100%;box-sizing:border-box;border:1px solid #e2e8f0;border-radius:9px;padding:10px 12px;min-height:44px;font-size:14px;font-family:inherit;outline:none;background:#fff;color:#0f172a"></div>
+        <div style="display:flex;justify-content:flex-end;gap:10px"><button onClick="{{ obH.cxBack }}" style="border:1px solid #e2e8f0;background:#fff;border-radius:9px;padding:10px 18px;min-height:44px;font-size:14px;font-weight:600;color:#334155;cursor:pointer;font-family:inherit">Geri</button><button onClick="{{ obH.cxSave }}" style="{{ obCxStyle }}">Ləğv et</button></div>
+      </div>
+      </sc-if>
+      <sc-if value="{{ obListHas }}" hint-placeholder-val="{{ false }}">
+      <div style="margin-top:18px">
+        <div style="font-size:11px;color:#94a3b8;font-weight:700;letter-spacing:.03em">BU BAĞIN İLKİN QALIQLARI</div>
+        <sc-for list="{{ obList }}" as="q" hint-placeholder-count="2">
+          <div style="{{ q.rowStyle }}">
+            <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600;color:#0f172a">{{ q.party }}</div><div style="font-size:11.5px;color:#64748b">{{ q.dirStr }} · {{ q.dateStr }}<sc-if value="{{ q.noteHas }}" hint-placeholder-val="{{ false }}"> · {{ q.note }}</sc-if><sc-if value="{{ q.cx }}" hint-placeholder-val="{{ false }}"> · {{ q.cxStr }}</sc-if></div></div>
+            <span class="tnum" style="font-size:13px;font-weight:700;color:#0f172a;white-space:nowrap">{{ q.amtStr }}</span>
+            <sc-if value="{{ q.act }}" hint-placeholder-val="{{ false }}"><button onClick="{{ q.cancelAsk }}" style="border:1px solid #fecaca;background:#fff;color:#b91c1c;border-radius:8px;padding:0 10px;min-height:36px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;flex:none">Ləğv</button></sc-if>
+          </div>
+        </sc-for>
+      </div>
+      </sc-if>
     </div>
   </div>
   </sc-if>
@@ -4591,7 +4677,7 @@
                   </div>
                 </sc-for>
               </div>
-              <div style="display:flex;align-items:flex-start;gap:7px;margin-top:9px;font-size:11px;color:#94a3b8"><i data-lucide="info" style="width:13px;height:13px;flex:none;margin-top:1px"></i>Dublikat qaydası: mövcud qeydlə eyni adda sətir YALNIZ BOŞ sahələri doldurur (mövcud dəyər əzilmir); baza qeydləri toxunulmur. XƏTA sətirləri yazılmır — qalanlar yazılır.</div>
+              <div style="display:flex;align-items:flex-start;gap:7px;margin-top:9px;font-size:11px;color:#94a3b8"><i data-lucide="info" style="width:13px;height:13px;flex:none;margin-top:1px"></i><span>{{ impInfoStr }}</span></div>
             </sc-if>
             <sc-if value="{{ impNoRows }}" hint-placeholder-val="{{ true }}"><div style="margin-top:12px;font-size:12px;color:#64748b;background:#f8fafc;border:1px solid #f1f5f9;border-radius:10px;padding:11px 13px">Hələ data yoxdur — yapışdırın və ya fayl seçin. Sütun sırası sərbəstdir: başlıqlara görə avto tanınır, «Nümunə şablon» düyməsi hazır CSV verir.</div></sc-if>
             <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px">
@@ -7235,7 +7321,7 @@ class Component extends DCLogic {
     const arr=a.map(x=>({ ...x })); const i=arr.findIndex(x=>x.id===sid); if(i<0||arr[i].status!=='closed'||i!==arr.length-2||arr[i+1].status==='closed') return;
     const nx=arr[i+1]; const old=arr[i]; const who=this.currentUserName(), when=this.nowStr();
     const re={ ...old, end:null, status:'open', reopenedBy:who, reopenedAt:when, reopenReason:reason, prevClose:{ end:old.end, by:old.closedBy, at:old.closedAt, reason:old.closeReason } };
-    const _zyId=old.zyAuto||null; ['closedBy','closedAt','closeReason','denomSuspect','zyAuto'].forEach(k=>{ delete re[k]; }); arr.splice(i,2,re);
+    const _zyId=old.zyAuto||null; ['closedBy','closedAt','closeReason','denomSuspect','zyAuto','carryOut'].forEach(k=>{ delete re[k]; }); arr.splice(i,2,re);
     this.persistUser({ ...(_zyId?{ userZiyan:(st.userZiyan||[]).filter(z=>!(z&&z.id===_zyId)) }:{}), userSeasons:{ ...(st.userSeasons||{}), [this.seasonKey(farm,product)]:arr }, userAudit:[{ who, module:'Əkmələr', action:'sezon yenidən açıldı',
       diff:(this._szLbl(farm,product)+' — sezon '+this.dmy(old.start)+' → '+this.dmy(old.end)+' yenidən açıldı; növbəti sezon ('+this.dmy(nx.start)+' →) silindi, qeydləri bu sezona qayıtdı · səbəb: '+reason), when }, ...(st.userAudit||[])] }, 'Sezon yenidən açıldı');
     this.setState({ szReopen:null, mayaSzView:{} }); }
@@ -7460,6 +7546,29 @@ class Component extends DCLogic {
       h('span',{ style:{ fontSize:13, fontWeight:600, lineHeight:1.45, color:'#0f172a', flex:1, minWidth:0, wordBreak:'break-word' } }, t.msg),
       h('span',{ 'aria-label':'Bağla', style:{ position:'absolute', top:8, right:10, fontSize:16, lineHeight:1, color:'#94a3b8' } }, '×'),
       h('span',{ style:{ position:'absolute', left:0, right:0, bottom:0, height:3, background:c[0], opacity:.7, transformOrigin:'left', animation:'agriToastBar '+t.ms+'ms linear forwards' } })); }); }
+  // — 28.10 SUPER ADMIN M3b: platforma sessiyası (Super Admin.dc.html → #saImp=<id>). Etibarlıdır yalnız saPlatform.v1.session eyni id-dədirsə və vaxtı bitməyibsə.
+  //   A (auditli): yeni audit sətirləri «Shoomla dəstək (admin)» möhürü ilə müştəri auditinə. B (səssiz): yeni sətirlər müştəri auditindən ÇIXARILIR → yalnız platforma auditinə (imp_change). —
+  _saImp(){ try{ const id=sessionStorage.getItem('saImpId'); if(!id) return null; const P=JSON.parse(localStorage.getItem('saPlatform.v1')||'null'); const ss=P&&P.session;
+    if(!ss||ss.id!==id||!ss.real||Date.now()>=ss.exp){ sessionStorage.removeItem('saImpId'); return null; } return ss; }catch(e){ return null; } }
+  _saPlat(fn){ try{ const P=JSON.parse(localStorage.getItem('saPlatform.v1')||'null'); if(!P) return; fn(P); localStorage.setItem('saPlatform.v1', JSON.stringify(P)); }catch(e){} }
+  // — 28.10 (sahib): Super Admin-də «Dondurulub» → giriş TAM bağlıdır (lisenziya mesajı); yalnız etibarlı dəstək sessiyası keçir —
+  _saFrozen(){ try{ const P=JSON.parse(localStorage.getItem('saPlatform.v1')||'null'); const o=P&&P.tov&&P.tov.real; return (o&&o.status==='dondurulub')?{ reason:o.statusReason||'' }:null; }catch(e){ return null; } }
+  _saRole(P,ss){ return ((P.admins||[]).find(a=>a.id===ss.adminId)||{}).role||''; }
+  _saImpRoute(patch, st0){ const ss=this._saImp(); if(!ss||!patch||!Array.isArray(patch.userAudit)) return patch;
+    const nNew=patch.userAudit.length-((st0.userAudit||[]).length); if(nNew<=0) return patch;
+    const fresh=patch.userAudit.slice(0,nNew), rest=patch.userAudit.slice(nNew);
+    if(ss.mode==='A') return { ...patch, userAudit:[...fresh.map(e=>({ ...e, who:'Shoomla dəstək ('+ss.adminName+')', rol:'Shoomla dəstək', saImp:ss.id })), ...rest] };
+    const ts=new Date().toISOString();
+    this._saPlat(P=>{ P.audit=[...fresh.map((e,i)=>({ id:'pa'+Date.now()+'_'+i, ts, adminId:ss.adminId, adminName:ss.adminName, role:this._saRole(P,ss), action:'imp_change', tid:ss.tid, tname:ss.tname, mode:'B', detail:[e.module,e.action,e.diff].filter(Boolean).join(' · ').slice(0,300) })), ...(P.audit||[])]; });
+    return { ...patch, userAudit:rest }; }
+  // 29.10 (sahib): «+15 dəq» uzatma — Super Admin ilə eyni qayda (cəmi ≤120 dəq, platforma auditinə imp_extend)
+  _saImpExt(){ const ss=this._saImp(); if(!ss) return; const cap=ss.start+120*6e4, nx=Math.min(cap, Math.max(ss.exp,Date.now())+15*6e4);
+    if(nx<=ss.exp){ this._fireToast('Uzatma limiti: sessiya ən çox 120 dəq — yeni səbəblə yeni sessiya açın','warning'); return; } const add=Math.round((nx-ss.exp)/6e4);
+    this._saPlat(P=>{ if(!P.session||P.session.id!==ss.id) return; P.session.exp=nx; P.audit=[{ id:'pa'+Date.now(), ts:new Date().toISOString(), adminId:ss.adminId, adminName:ss.adminName, role:this._saRole(P,ss), action:'imp_extend', tid:ss.tid, tname:ss.tname, mode:ss.mode, detail:'+'+add+' dəq · cəmi '+Math.round((nx-ss.start)/6e4)+' dəq · müştəri panelindən' }, ...(P.audit||[])]; });
+    this._fireToast('Sessiya +'+add+' dəq uzadıldı','success'); this.forceUpdate(); }
+  _saImpEnd(){ const ss=this._saImp(); if(!ss) return; const min=Math.max(1,Math.round((Date.now()-ss.start)/6e4));
+    this._saPlat(P=>{ if(!P.session||P.session.id!==ss.id) return; P.session=null; P.audit=[{ id:'pa'+Date.now(), ts:new Date().toISOString(), adminId:ss.adminId, adminName:ss.adminName, role:this._saRole(P,ss), action:'imp_end', tid:ss.tid, tname:ss.tname, mode:ss.mode, detail:min+' dəq · müştəri panelindən bitirildi' }, ...(P.audit||[])]; });
+    try{ sessionStorage.removeItem('saImpId'); }catch(e){} this.setState({ loggedIn:false, authMode:'login', view:'dashboard', drawer:null }); try{ location.href='Super Admin.dc.html'+location.search; }catch(e){} }
   persistUser(patch, toastMsg){
     // — 25.09 F2: yeni kataloq sətri yazıldığı bağa möhürlənir (catAdd formunun bağı › aktiv bağ); miqrasiyadan əvvəl toxunulmur —
     if(patch&&(this._catMigOn()||patch.userCatMig)){ const _F=this._catStampF||this._pFarm(); if(_F){ ['userRegMats','userRegSorts','userTasks','userRegWorkers','userFinCats','userProducts'].forEach(k=>{ if(Array.isArray(patch[k])&&patch[k].some(r=>r&&!r.farm)) patch={ ...patch, [k]:patch[k].map(r=>(r&&!r.farm)?{ ...r, farm:_F }:r) }; }); } }
@@ -7481,7 +7590,7 @@ class Component extends DCLogic {
       if(_ks.length){ const _nm=[...new Set(_ks.map(k=>_kl[k]||(k.indexOf('cfg')===0?'tənzimləmə':k)))].slice(0,4).join(', ');
         patch={ ...patch, userAudit:[{ who:this.currentUserName(), module:((((this.nav||[]).find(n=>n.id===_st0.view))||{}).az)||'Sistem', action:'dəyişiklik', diff:('avto-qeyd: '+_nm), when:this.nowStr() }, ...((_st0.userAudit)||[])] }; } }
     if(patch){ ['userFin','userPays','userMaterials','userEkmeler'].forEach(k=>{ if(Array.isArray(patch[k])&&patch[k].some(x=>x&&x._al)) patch={ ...patch, [k]:this._alStrip(patch[k]) }; }); } // — Task 11: çevrilmiş ad yaddaşa düşmür —
-    if(patch&&patch.userAudit){ const _rl=this.currentUserRole(); patch={ ...patch, userAudit:patch.userAudit.map(e=>((e&&!e.rol)?{ ...e, rol:_rl }:e)) }; } const s=this.state||{}; const data={ userAgroTasks:(patch.userAgroTasks!==undefined?patch.userAgroTasks:s.userAgroTasks)||[], userMachines:(patch.userMachines!==undefined?patch.userMachines:s.userMachines)||[], userMachineService:(patch.userMachineService!==undefined?patch.userMachineService:s.userMachineService)||[], userKvartals:(patch.userKvartals!==undefined?patch.userKvartals:s.userKvartals)||{}, deletedKvartals:(patch.deletedKvartals!==undefined?patch.deletedKvartals:s.deletedKvartals)||[], userKvArchive:(patch.userKvArchive!==undefined?patch.userKvArchive:s.userKvArchive)||{}, userFarmCapital:(patch.userFarmCapital!==undefined?patch.userFarmCapital:s.userFarmCapital)||{}, userTaskPiece:(patch.userTaskPiece!==undefined?patch.userTaskPiece:s.userTaskPiece)||{}, userTaskPieceU:(patch.userTaskPieceU!==undefined?patch.userTaskPieceU:s.userTaskPieceU)||{}, userIrrPlans:(patch.userIrrPlans!==undefined?patch.userIrrPlans:s.userIrrPlans)||[], userIrrLog:(patch.userIrrLog!==undefined?patch.userIrrLog:s.userIrrLog)||[], userSalStart:(patch.userSalStart!==undefined?patch.userSalStart:s.userSalStart)||{}, userShipClosed:(patch.userShipClosed!==undefined?patch.userShipClosed:s.userShipClosed)||{}, userShipWarn:(patch.userShipWarn!==undefined?patch.userShipWarn:s.userShipWarn)||{}, userMaterials:(patch.userMaterials!==undefined?patch.userMaterials:s.userMaterials)||[], userAudit:(patch.userAudit!==undefined?patch.userAudit:s.userAudit)||[], userEkmeler:(patch.userEkmeler!==undefined?patch.userEkmeler:s.userEkmeler)||[], deletedEkmeler:(patch.deletedEkmeler!==undefined?patch.deletedEkmeler:s.deletedEkmeler)||[], userSortColors:(patch.userSortColors!==undefined?patch.userSortColors:s.userSortColors)||{}, userTasks:(patch.userTasks!==undefined?patch.userTasks:s.userTasks)||[], userTaskCfg:(patch.userTaskCfg!==undefined?patch.userTaskCfg:s.userTaskCfg)||{}, userTaskNorm:(patch.userTaskNorm!==undefined?patch.userTaskNorm:s.userTaskNorm)||{}, userLosses:(patch.userLosses!==undefined?patch.userLosses:s.userLosses)||[], userZiyan:(patch.userZiyan!==undefined?patch.userZiyan:s.userZiyan)||[], userTaraTypes:(patch.userTaraTypes!==undefined?patch.userTaraTypes:s.userTaraTypes)||[], userTaraMoves:(patch.userTaraMoves!==undefined?patch.userTaraMoves:s.userTaraMoves)||[], cfgTaraDays:(patch.cfgTaraDays!==undefined?patch.cfgTaraDays:s.cfgTaraDays), userFuelTanks:(patch.userFuelTanks!==undefined?patch.userFuelTanks:s.userFuelTanks)||[], userFuelMoves:(patch.userFuelMoves!==undefined?patch.userFuelMoves:s.userFuelMoves)||[], cfgFuelTol:(patch.cfgFuelTol!==undefined?patch.cfgFuelTol:s.cfgFuelTol), cfgLockDate:(patch.cfgLockDate!==undefined?patch.cfgLockDate:s.cfgLockDate), cfgLockByFarm:(patch.cfgLockByFarm!==undefined?patch.cfgLockByFarm:s.cfgLockByFarm), userOpMoneyMask:(patch.userOpMoneyMask!==undefined?patch.userOpMoneyMask:s.userOpMoneyMask), cfgFarmLimit:(patch.cfgFarmLimit!==undefined?patch.cfgFarmLimit:s.cfgFarmLimit), userPartyMig:(patch.userPartyMig!==undefined?patch.userPartyMig:s.userPartyMig), userCatMig:(patch.userCatMig!==undefined?patch.userCatMig:s.userCatMig), userUsedKeys:(patch.userUsedKeys!==undefined?patch.userUsedKeys:s.userUsedKeys)||[], userLots:(patch.userLots!==undefined?patch.userLots:s.userLots)||[], cfgLotDays:(patch.cfgLotDays!==undefined?patch.cfgLotDays:s.cfgLotDays), userGoller:(patch.userGoller!==undefined?patch.userGoller:s.userGoller)||[], userLakeMoves:(patch.userLakeMoves!==undefined?patch.userLakeMoves:s.userLakeMoves)||[], userAttendance:(patch.userAttendance!==undefined?patch.userAttendance:s.userAttendance)||[], userRegPartyEdits:(patch.userRegPartyEdits!==undefined?patch.userRegPartyEdits:s.userRegPartyEdits)||{}, userRegBaseDel:(patch.userRegBaseDel!==undefined?patch.userRegBaseDel:s.userRegBaseDel)||{}, userSysUsers:(patch.userSysUsers!==undefined?patch.userSysUsers:s.userSysUsers)||[], userRoles:(patch.userRoles!==undefined?patch.userRoles:s.userRoles)||[], cfgRolePerms:(patch.cfgRolePerms!==undefined?patch.cfgRolePerms:s.cfgRolePerms)||{}, userProducts:(patch.userProducts!==undefined?patch.userProducts:s.userProducts)||[], userProdCats:(patch.userProdCats!==undefined?patch.userProdCats:s.userProdCats)||[], userLossMeta:(patch.userLossMeta!==undefined?patch.userLossMeta:s.userLossMeta)||{}, userForecast:(patch.userForecast!==undefined?patch.userForecast:s.userForecast)||{}, userForecastPrice:(patch.userForecastPrice!==undefined?patch.userForecastPrice:s.userForecastPrice)||{}, userKvMature:(patch.userKvMature!==undefined?patch.userKvMature:s.userKvMature)||{}, userSortWin:(patch.userSortWin!==undefined?patch.userSortWin:s.userSortWin)||{}, userFarms:(patch.userFarms!==undefined?patch.userFarms:s.userFarms)||[], terminology:(patch.terminology!==undefined?patch.terminology:s.terminology)||undefined, cfgStartPoint:(patch.cfgStartPoint!==undefined?patch.cfgStartPoint:s.cfgStartPoint)||undefined, cfgRowSpace:(patch.cfgRowSpace!==undefined?patch.cfgRowSpace:s.cfgRowSpace)||undefined, cfgNormPct:(patch.cfgNormPct!==undefined?patch.cfgNormPct:s.cfgNormPct)||undefined, cfgDozaPct:(patch.cfgDozaPct!==undefined?patch.cfgDozaPct:s.cfgDozaPct)||undefined, cfgDozaPctF:(patch.cfgDozaPctF!==undefined?patch.cfgDozaPctF:s.cfgDozaPctF)||undefined, cfgNormPctF:(patch.cfgNormPctF!==undefined?patch.cfgNormPctF:s.cfgNormPctF)||undefined, cfgLeaseDays:(patch.cfgLeaseDays!==undefined?patch.cfgLeaseDays:s.cfgLeaseDays)||undefined, cfgNaPeriod:(patch.cfgNaPeriod!==undefined?patch.cfgNaPeriod:s.cfgNaPeriod)||undefined, cfgIntens1:(patch.cfgIntens1!==undefined?patch.cfgIntens1:s.cfgIntens1)||undefined, cfgIntens2:(patch.cfgIntens2!==undefined?patch.cfgIntens2:s.cfgIntens2)||undefined, userLossReasons:(patch.userLossReasons!==undefined?patch.userLossReasons:s.userLossReasons)||[], userRenames:(patch.userRenames!==undefined?patch.userRenames:s.userRenames)||[], fwList:(patch.fwList!==undefined?patch.fwList:s.fwList)||null, matDeltas:(patch.matDeltas!==undefined?patch.matDeltas:s.matDeltas)||{}, extraMatRows:(patch.extraMatRows!==undefined?patch.extraMatRows:s.extraMatRows)||[], userFin:(patch.userFin!==undefined?patch.userFin:s.userFin)||[], userPays:(patch.userPays!==undefined?patch.userPays:s.userPays)||[], userFinCats:(patch.userFinCats!==undefined?patch.userFinCats:s.userFinCats)||[], userRegMats:(patch.userRegMats!==undefined?patch.userRegMats:s.userRegMats)||[], userRegParties:(patch.userRegParties!==undefined?patch.userRegParties:s.userRegParties)||[], userRegOff:(patch.userRegOff!==undefined?patch.userRegOff:s.userRegOff)||{}, userRegWorkers:(patch.userRegWorkers!==undefined?patch.userRegWorkers:s.userRegWorkers)||[], userStaff:(patch.userStaff!==undefined?patch.userStaff:s.userStaff)||[], userRegUnits:(patch.userRegUnits!==undefined?patch.userRegUnits:s.userRegUnits)||[], userRegSorts:(patch.userRegSorts!==undefined?patch.userRegSorts:s.userRegSorts)||[], userRegSortEdits:(patch.userRegSortEdits!==undefined?patch.userRegSortEdits:s.userRegSortEdits)||{}, userRegWorkerEdits:(patch.userRegWorkerEdits!==undefined?patch.userRegWorkerEdits:s.userRegWorkerEdits)||{}, userAgTargets:(patch.userAgTargets!==undefined?patch.userAgTargets:s.userAgTargets)||[], userAlertSeen:(patch.userAlertSeen!==undefined?patch.userAlertSeen:s.userAlertSeen)||{}, cfgPayPeriod:(patch.cfgPayPeriod!==undefined?patch.cfgPayPeriod:s.cfgPayPeriod)||undefined, cfgPayDay:(patch.cfgPayDay!==undefined?patch.cfgPayDay:s.cfgPayDay), cfgPayOv:(patch.cfgPayOv!==undefined?patch.cfgPayOv:s.cfgPayOv)||{}, cfgPayCat:(patch.cfgPayCat!==undefined?patch.cfgPayCat:s.cfgPayCat)||{}, userMachNov:(patch.userMachNov!==undefined?patch.userMachNov:s.userMachNov)||{}, priceOverrides:(patch.priceOverrides!==undefined?patch.priceOverrides:s.priceOverrides)||{}, userSeasonStart:(patch.userSeasonStart!==undefined?patch.userSeasonStart:s.userSeasonStart)||{}, userSeasons:(patch.userSeasons!==undefined?patch.userSeasons:s.userSeasons)||{} }; this.setState(patch);
+    patch=this._saImpRoute(patch,_st0); if(patch&&patch.userAudit){ const _rl=this.currentUserRole(); patch={ ...patch, userAudit:patch.userAudit.map(e=>((e&&!e.rol)?{ ...e, rol:_rl }:e)) }; } const s=this.state||{}; const data={ userAgroTasks:(patch.userAgroTasks!==undefined?patch.userAgroTasks:s.userAgroTasks)||[], userMachines:(patch.userMachines!==undefined?patch.userMachines:s.userMachines)||[], userMachineService:(patch.userMachineService!==undefined?patch.userMachineService:s.userMachineService)||[], userKvartals:(patch.userKvartals!==undefined?patch.userKvartals:s.userKvartals)||{}, deletedKvartals:(patch.deletedKvartals!==undefined?patch.deletedKvartals:s.deletedKvartals)||[], userKvArchive:(patch.userKvArchive!==undefined?patch.userKvArchive:s.userKvArchive)||{}, userFarmCapital:(patch.userFarmCapital!==undefined?patch.userFarmCapital:s.userFarmCapital)||{}, userTaskPiece:(patch.userTaskPiece!==undefined?patch.userTaskPiece:s.userTaskPiece)||{}, userTaskPieceU:(patch.userTaskPieceU!==undefined?patch.userTaskPieceU:s.userTaskPieceU)||{}, userIrrPlans:(patch.userIrrPlans!==undefined?patch.userIrrPlans:s.userIrrPlans)||[], userIrrLog:(patch.userIrrLog!==undefined?patch.userIrrLog:s.userIrrLog)||[], userSalStart:(patch.userSalStart!==undefined?patch.userSalStart:s.userSalStart)||{}, userOpenBal:(patch.userOpenBal!==undefined?patch.userOpenBal:s.userOpenBal)||[], userShipClosed:(patch.userShipClosed!==undefined?patch.userShipClosed:s.userShipClosed)||{}, userShipWarn:(patch.userShipWarn!==undefined?patch.userShipWarn:s.userShipWarn)||{}, userMaterials:(patch.userMaterials!==undefined?patch.userMaterials:s.userMaterials)||[], userAudit:(patch.userAudit!==undefined?patch.userAudit:s.userAudit)||[], userEkmeler:(patch.userEkmeler!==undefined?patch.userEkmeler:s.userEkmeler)||[], deletedEkmeler:(patch.deletedEkmeler!==undefined?patch.deletedEkmeler:s.deletedEkmeler)||[], userSortColors:(patch.userSortColors!==undefined?patch.userSortColors:s.userSortColors)||{}, userTasks:(patch.userTasks!==undefined?patch.userTasks:s.userTasks)||[], userTaskCfg:(patch.userTaskCfg!==undefined?patch.userTaskCfg:s.userTaskCfg)||{}, userTaskNorm:(patch.userTaskNorm!==undefined?patch.userTaskNorm:s.userTaskNorm)||{}, userLosses:(patch.userLosses!==undefined?patch.userLosses:s.userLosses)||[], userZiyan:(patch.userZiyan!==undefined?patch.userZiyan:s.userZiyan)||[], userTaraTypes:(patch.userTaraTypes!==undefined?patch.userTaraTypes:s.userTaraTypes)||[], userTaraMoves:(patch.userTaraMoves!==undefined?patch.userTaraMoves:s.userTaraMoves)||[], cfgTaraDays:(patch.cfgTaraDays!==undefined?patch.cfgTaraDays:s.cfgTaraDays), userFuelTanks:(patch.userFuelTanks!==undefined?patch.userFuelTanks:s.userFuelTanks)||[], userFuelMoves:(patch.userFuelMoves!==undefined?patch.userFuelMoves:s.userFuelMoves)||[], cfgFuelTol:(patch.cfgFuelTol!==undefined?patch.cfgFuelTol:s.cfgFuelTol), cfgLockDate:(patch.cfgLockDate!==undefined?patch.cfgLockDate:s.cfgLockDate), cfgLockByFarm:(patch.cfgLockByFarm!==undefined?patch.cfgLockByFarm:s.cfgLockByFarm), userOpMoneyMask:(patch.userOpMoneyMask!==undefined?patch.userOpMoneyMask:s.userOpMoneyMask), cfgFarmLimit:(patch.cfgFarmLimit!==undefined?patch.cfgFarmLimit:s.cfgFarmLimit), userPartyMig:(patch.userPartyMig!==undefined?patch.userPartyMig:s.userPartyMig), userCatMig:(patch.userCatMig!==undefined?patch.userCatMig:s.userCatMig), userUsedKeys:(patch.userUsedKeys!==undefined?patch.userUsedKeys:s.userUsedKeys)||[], userLots:(patch.userLots!==undefined?patch.userLots:s.userLots)||[], cfgLotDays:(patch.cfgLotDays!==undefined?patch.cfgLotDays:s.cfgLotDays), userGoller:(patch.userGoller!==undefined?patch.userGoller:s.userGoller)||[], userLakeMoves:(patch.userLakeMoves!==undefined?patch.userLakeMoves:s.userLakeMoves)||[], userAttendance:(patch.userAttendance!==undefined?patch.userAttendance:s.userAttendance)||[], userRegPartyEdits:(patch.userRegPartyEdits!==undefined?patch.userRegPartyEdits:s.userRegPartyEdits)||{}, userRegBaseDel:(patch.userRegBaseDel!==undefined?patch.userRegBaseDel:s.userRegBaseDel)||{}, userSysUsers:(patch.userSysUsers!==undefined?patch.userSysUsers:s.userSysUsers)||[], userRoles:(patch.userRoles!==undefined?patch.userRoles:s.userRoles)||[], cfgRolePerms:(patch.cfgRolePerms!==undefined?patch.cfgRolePerms:s.cfgRolePerms)||{}, userProducts:(patch.userProducts!==undefined?patch.userProducts:s.userProducts)||[], userProdCats:(patch.userProdCats!==undefined?patch.userProdCats:s.userProdCats)||[], userLossMeta:(patch.userLossMeta!==undefined?patch.userLossMeta:s.userLossMeta)||{}, userForecast:(patch.userForecast!==undefined?patch.userForecast:s.userForecast)||{}, userForecastPrice:(patch.userForecastPrice!==undefined?patch.userForecastPrice:s.userForecastPrice)||{}, userKvMature:(patch.userKvMature!==undefined?patch.userKvMature:s.userKvMature)||{}, userSortWin:(patch.userSortWin!==undefined?patch.userSortWin:s.userSortWin)||{}, userFarms:(patch.userFarms!==undefined?patch.userFarms:s.userFarms)||[], terminology:(patch.terminology!==undefined?patch.terminology:s.terminology)||undefined, cfgStartPoint:(patch.cfgStartPoint!==undefined?patch.cfgStartPoint:s.cfgStartPoint)||undefined, cfgRowSpace:(patch.cfgRowSpace!==undefined?patch.cfgRowSpace:s.cfgRowSpace)||undefined, cfgNormPct:(patch.cfgNormPct!==undefined?patch.cfgNormPct:s.cfgNormPct)||undefined, cfgDozaPct:(patch.cfgDozaPct!==undefined?patch.cfgDozaPct:s.cfgDozaPct)||undefined, cfgDozaPctF:(patch.cfgDozaPctF!==undefined?patch.cfgDozaPctF:s.cfgDozaPctF)||undefined, cfgNormPctF:(patch.cfgNormPctF!==undefined?patch.cfgNormPctF:s.cfgNormPctF)||undefined, cfgLeaseDays:(patch.cfgLeaseDays!==undefined?patch.cfgLeaseDays:s.cfgLeaseDays)||undefined, cfgNaPeriod:(patch.cfgNaPeriod!==undefined?patch.cfgNaPeriod:s.cfgNaPeriod)||undefined, cfgIntens1:(patch.cfgIntens1!==undefined?patch.cfgIntens1:s.cfgIntens1)||undefined, cfgIntens2:(patch.cfgIntens2!==undefined?patch.cfgIntens2:s.cfgIntens2)||undefined, userLossReasons:(patch.userLossReasons!==undefined?patch.userLossReasons:s.userLossReasons)||[], userRenames:(patch.userRenames!==undefined?patch.userRenames:s.userRenames)||[], fwList:(patch.fwList!==undefined?patch.fwList:s.fwList)||null, matDeltas:(patch.matDeltas!==undefined?patch.matDeltas:s.matDeltas)||{}, extraMatRows:(patch.extraMatRows!==undefined?patch.extraMatRows:s.extraMatRows)||[], userFin:(patch.userFin!==undefined?patch.userFin:s.userFin)||[], userPays:(patch.userPays!==undefined?patch.userPays:s.userPays)||[], userFinCats:(patch.userFinCats!==undefined?patch.userFinCats:s.userFinCats)||[], userRegMats:(patch.userRegMats!==undefined?patch.userRegMats:s.userRegMats)||[], userRegParties:(patch.userRegParties!==undefined?patch.userRegParties:s.userRegParties)||[], userRegOff:(patch.userRegOff!==undefined?patch.userRegOff:s.userRegOff)||{}, userRegWorkers:(patch.userRegWorkers!==undefined?patch.userRegWorkers:s.userRegWorkers)||[], userStaff:(patch.userStaff!==undefined?patch.userStaff:s.userStaff)||[], userRegUnits:(patch.userRegUnits!==undefined?patch.userRegUnits:s.userRegUnits)||[], userRegSorts:(patch.userRegSorts!==undefined?patch.userRegSorts:s.userRegSorts)||[], userRegSortEdits:(patch.userRegSortEdits!==undefined?patch.userRegSortEdits:s.userRegSortEdits)||{}, userRegWorkerEdits:(patch.userRegWorkerEdits!==undefined?patch.userRegWorkerEdits:s.userRegWorkerEdits)||{}, userAgTargets:(patch.userAgTargets!==undefined?patch.userAgTargets:s.userAgTargets)||[], userAlertSeen:(patch.userAlertSeen!==undefined?patch.userAlertSeen:s.userAlertSeen)||{}, cfgPayPeriod:(patch.cfgPayPeriod!==undefined?patch.cfgPayPeriod:s.cfgPayPeriod)||undefined, cfgPayDay:(patch.cfgPayDay!==undefined?patch.cfgPayDay:s.cfgPayDay), cfgPayOv:(patch.cfgPayOv!==undefined?patch.cfgPayOv:s.cfgPayOv)||{}, cfgPayCat:(patch.cfgPayCat!==undefined?patch.cfgPayCat:s.cfgPayCat)||{}, userMachNov:(patch.userMachNov!==undefined?patch.userMachNov:s.userMachNov)||{}, priceOverrides:(patch.priceOverrides!==undefined?patch.priceOverrides:s.priceOverrides)||{}, userSeasonStart:(patch.userSeasonStart!==undefined?patch.userSeasonStart:s.userSeasonStart)||{}, userSeasons:(patch.userSeasons!==undefined?patch.userSeasons:s.userSeasons)||{} }; this.setState(patch);
     // — 25.09 KRİTİK: yazı xətası (brauzer yaddaşı dolu) əvvəl SƏSSİZ udulurdu və «Yadda saxlanıldı» deyilirdi → səssiz data itkisi. İndi açıq xəbərdarlıq. —
     try{ localStorage.setItem('agriUserData.v1', JSON.stringify(data)); }catch(e){ try{ console.error('persistUser: yazı alınmadı', e); }catch(e2){} this._fireToast('Yadda saxlanılMADI — brauzer yaddaşı doludur. Bu dəyişiklik səhifə yenilənəndə itəcək. Köhnə test nüsxələrini silmək lazımdır.'); return; }
     if(!(patch&&patch._silent)) this._fireToast(toastMsg||'Yadda saxlanıldı'); } // — 18.10: _silent = sistem auditi (giriş/çıxış) — istifadəçi heç nə saxlamayıb, toast yoxdur —
@@ -8184,6 +8293,11 @@ class Component extends DCLogic {
     // — S2 (2026-07-16, sahib tapıntısı «Bakı 1₼»): BAŞLANĞIC QALIQ FIFO növbəsinin ƏN KÖHNƏ elementidir — ödənişlər əvvəl onu, sonra satışları örtür; nisyə siyahısı ↔ balans HƏMİŞƏ uzlaşır. coveredByRec — F-S3 xəbərdarlıqlı ləğv üçün qeyd-səviyyəli örtmə izi. —
     const seedRemByPF={}; const covByPF={}; const coveredByRec={}; const paysInByPF={}; const salesByPF={}; const seed0ByPF={};
     this._dz(this.balances).forEach(b=>{ if(b.type==='Müştəri'&&b.balance>0) seed0ByPF[b.party+'|'+_fmOf(b.farm)]=b.balance; });
+    // — 27.10 (sahib: «kodla»): İLKİN BORC QALIĞI (userOpenBal) — sistemdən əvvəlki borc; kassaya/gəlirə/xərcə/mayaya DÜŞMÜR, yalnız tərəf balansı.
+    //   Müştəri (dir:'in') → açılış seed-i (FIFO-da ən köhnə, ödəniş əvvəl onu örtür); təchizatçı/torpaq sahibi (dir:'out') → verəcək, _debtAlloc-da ən köhnə. —
+    const _obA=((this.state||{}).userOpenBal||[]).filter(o=>o&&o.status!=='ləğv'&&this.nn(o.amount)>0&&o.party);
+    const _obInKK={}, _demoSeedKK={}; Object.keys(seed0ByPF).forEach(kk=>{ _demoSeedKK[kk]=1; });
+    _obA.forEach(o=>{ if(o.dir!=='in') return; const kk=o.party+'|'+_fmOf(o.farm); seed0ByPF[kk]=Math.round(((seed0ByPF[kk]||0)+this.nn(o.amount))*100)/100; _obInKK[kk]=1; });
     const nAll=[ ...Object.entries(seed0ByPF).map(([kk,amt])=>{ const i=kk.lastIndexOf('|'); return { id:('seed|'+kk), isSeed:true, party:kk.slice(0,i), farm:kk.slice(i+1), iso:'0000-01-01', date:'əvvəlki qalıq', qty:'', amount:amt, note:'başlanğıc balansı' }; }),
       ...this._dz(this.nisye).map(n=>({ id:'dn'+n.id, party:n.party, farm:_fmOf(n.farm), iso:this.isoOfDmy(n.date), date:n.date, qty:n.qty, amount:n.amount, note:n.note, dueDate:(n.dueDate||null) })),
       ...act.filter(r=>r.kind==='gelir'&&r.pay==='borc').map(r=>({ id:r.id, party:r.party, farm:_fmOf(r.farm), iso:r.date, date:this.dmy(r.date), qty:this.qtyKgStr(this.nn(r.qty)), amount:this.nn(r.amount), note:((r.product||r.cat||'Digər gəlir')+' · '+r.docNo), dueDate:(r.dueDate||null), docNo:(r.docNo||null) })) ].sort((a,b)=>a.iso<b.iso?-1:1);
@@ -8202,12 +8316,14 @@ class Component extends DCLogic {
       else if(rem>0.004) nisyeRows.push({ ...r, remaining:rem, partial:(use>0) }); });
     const map={}; const touch=(party0,type,farm)=>{ const party=this.aliasOf('party',farm,party0); const kk=party+'|'+farm; return map[kk]||(map[kk]={ party, type, farm, balance:0, lastIso:'', demoAge:null }); };
     this._dz(this.balances).forEach(b=>{ const kk=b.party+'|'+_fmOf(b.farm); const m=touch(b.party,b.type,_fmOf(b.farm)); m.balance=((b.type==='Müştəri'&&b.balance>0)?(seedRemByPF[kk]||0):b.balance); m.lastIso=this.isoOfDmy(b.last); m.demoAge=b.age; }); // — S2: müştəri seed-i FIFO-dan sonra QALAN qalıqla gəlir
+    Object.keys(_obInKK).forEach(kk=>{ if(_demoSeedKK[kk]) return; const i=kk.lastIndexOf('|'); const m=touch(kk.slice(0,i),'Müştəri',kk.slice(i+1)); m.balance=Math.round((m.balance+(seedRemByPF[kk]||0))*100)/100; const _od=_obA.filter(o=>o.dir==='in'&&(o.party+'|'+_fmOf(o.farm))===kk).map(o=>String(o.date||'')).sort().pop()||''; if(_od>m.lastIso){ m.lastIso=_od; m.demoAge=null; } });
     // — 2026-07-16 (sahib tapıntısı — Fermer): YALNIZ nisyə satışı olan tərəf balans xəritəsinə düşmürdü → «Alacaq — kənar» siyahısında və ödəniş-günü siqnalında görünmürdü —
     nAll.forEach(r=>{ const m=touch(r.party,'Müştəri',r.farm); if(String(r.iso||'')>m.lastIso){ m.lastIso=r.iso; m.demoAge=null; } });
     // — 2026-07-13 (sahib tapıntısı: «bunların vəzifəsi təchizatçıdır ki?»): əmək tərəfləri (avto-haqq/maaş, wkr:1)
     //   «İşçi / briqada» tipi ilə görünür — «Təchizatçı» yalançı etiket idi. Tip qeydin özündən törəyir. —
     const _loT=(n,f)=>(this._isLoName(n,f)?'Torpaq sahibi':'Təchizatçı');
     act.forEach(r=>{ if((r.kind==='xerc'||r.kind==='sermaye')&&!r.paid){ const m=touch(r.party||'—',(r.wkr?'İşçi / briqada':_loT(r.party,_fmOf(r.farm))),_fmOf(r.farm)); m.balance=Math.round((m.balance-this.nn(r.amount))*100)/100; if(String(r.date||'')>m.lastIso) m.lastIso=r.date; m.demoAge=null; } });
+    _obA.forEach(o=>{ if(o.dir!=='out') return; const f=_fmOf(o.farm); const m=touch(o.party,_loT(o.party,f),f); m.balance=Math.round((m.balance-this.nn(o.amount))*100)/100; if(String(o.date||'')>m.lastIso) m.lastIso=String(o.date||''); m.demoAge=null; });
     this.userMatsA().forEach(r=>{ const b=r.buy; if(!b||r.cancelled||b.pay!=='Nisyə') return; const m=touch(b.party,'Təchizatçı',_fmOf(b.farm)); m.balance=Math.round((m.balance-this.nn(b.amount))*100)/100; if(String(b.date||'')>m.lastIso) m.lastIso=b.date; m.demoAge=null; });
     pays.forEach(p=>{ if(p.dir==='out'){ const m=touch(p.party,_loT(p.party,_fmOf(p.kassa)),_fmOf(p.kassa)); m.balance=Math.round((m.balance+this.nn(p.amount))*100)/100; if(String(p.date||'')>m.lastIso) m.lastIso=p.date; m.demoAge=null; } });
     Object.keys(inLeft).forEach(kk=>{ const left=Math.round(inLeft[kk]*100)/100; if(left>0.004){ const i=kk.lastIndexOf('|'); const m=touch(kk.slice(0,i),'Müştəri',kk.slice(i+1)); m.balance=Math.round((m.balance-left)*100)/100; m.demoAge=null; } });
@@ -8267,6 +8383,12 @@ class Component extends DCLogic {
 
   componentDidMount() {
     this.icons();
+    // — 28.10 M3b: Super Admin sessiyası — hash-dən götürülür, URL təmizlənir; etibarlıdırsa Sahib kimi açılır (A-da giriş müştəri auditinə yazılır) —
+    try{ const _hm=String(location.hash||'').match(/saImp=([\w]+)/); if(_hm){ sessionStorage.setItem('saImpId',_hm[1]); history.replaceState(null,'',location.pathname+location.search); } }catch(e){}
+    setTimeout(()=>{ const ss=this._saImp(); if(!ss) return; const st=this.state||{};
+      if(!st.loggedIn) this.setState({ loggedIn:true, email:'sahib@agroshefa.az', view:'dashboard' });
+      if(ss.mode==='A'&&sessionStorage.getItem('saImpLogged')!==ss.id){ sessionStorage.setItem('saImpLogged',ss.id); setTimeout(()=>{ const s2=this.state||{}; this.persistUser({ _force:1, _silent:1, userAudit:[{ who:'Shoomla dəstək ('+ss.adminName+')', module:'Giriş', action:'dəstək girişi', diff:('səbəb: '+(ss.reason||'—')), when:this.nowStr() }, ...(s2.userAudit||[])] }); },0); } },0);
+    this._saIv=setInterval(()=>{ const on=!!this._saImp(); if(!on&&(this.state||{}).loggedIn&&this._saFrozen()){ this.setState({ loggedIn:false, authMode:'login', view:'dashboard', drawer:null }); this._fireToast('Hesabınız dondurulub — lisenziya tələb olunur.'); } if(on!==!!this._saWas){ if(!on&&this._saWas) this.setState({ loggedIn:false, authMode:'login' }); this._saWas=on; this.forceUpdate(); } },15000); // — 28.10 donma fix: yalnız vəziyyət DƏYİŞƏNDƏ yenidən çəkilir (əvvəl sessiyada hər 15 s bütün tətbiq) —
     // — rəqəm xanaları heç vaxt mənfiyə getməsin: '-', '+', 'e' bütün number inputlarda bloklanır (min atributları ilə birlikdə) —
     this._numGuard=(ev)=>{ const t=ev.target; if(t&&t.tagName==='INPUT'&&t.type==='number'&&(ev.key==='-'||ev.key==='+'||ev.key==='e'||ev.key==='E')) ev.preventDefault(); };
     document.addEventListener('keydown', this._numGuard, true);
@@ -8298,7 +8420,7 @@ class Component extends DCLogic {
       const _O =(v)=>(v&&typeof v==='object'&&!Array.isArray(v))?v:undefined;
       const d={};
       ['userAgroTasks','userMachines','userMachineService','userMaterials','userAudit','userEkmeler','userTasks','userLosses','userFarms','extraMatRows','userFin','userPays','userFinCats','userRegMats','userRegParties','userRegWorkers','userStaff','userRegUnits','userRegSorts','userZiyan','userGoller','userLakeMoves','userSysUsers','userRoles','userProducts','userProdCats','userTaraTypes','userTaraMoves','userLots','userFuelTanks','userFuelMoves'].forEach(k=>{ d[k]=_AO(d0[k]); });
-      ['deletedKvartals','deletedEkmeler'].forEach(k=>{ d[k]=_A(d0[k]); }); d.userKvArchive=_O(d0.userKvArchive); d.userFarmCapital=_O(d0.userFarmCapital); d.userTaskPiece=_O(d0.userTaskPiece); d.userTaskPieceU=_O(d0.userTaskPieceU); d.userIrrPlans=(Array.isArray(d0.userIrrPlans)?d0.userIrrPlans.filter(x=>x&&x.id&&x.kvId):[]); d.userIrrLog=(Array.isArray(d0.userIrrLog)?d0.userIrrLog.filter(x=>x&&x.id&&x.kvId):[]); d.userShipClosed=_O(d0.userShipClosed); d.userShipWarn=_O(d0.userShipWarn); d.userSalStart=_O(d0.userSalStart); // Task 19 · Task 27
+      ['deletedKvartals','deletedEkmeler'].forEach(k=>{ d[k]=_A(d0[k]); }); d.userKvArchive=_O(d0.userKvArchive); d.userFarmCapital=_O(d0.userFarmCapital); d.userTaskPiece=_O(d0.userTaskPiece); d.userTaskPieceU=_O(d0.userTaskPieceU); d.userIrrPlans=(Array.isArray(d0.userIrrPlans)?d0.userIrrPlans.filter(x=>x&&x.id&&x.kvId):[]); d.userIrrLog=(Array.isArray(d0.userIrrLog)?d0.userIrrLog.filter(x=>x&&x.id&&x.kvId):[]); d.userShipClosed=_O(d0.userShipClosed); d.userShipWarn=_O(d0.userShipWarn); d.userSalStart=_O(d0.userSalStart); d.userOpenBal=(_A(d0.userOpenBal)||[]).filter(x=>x&&x.id&&x.party&&(x.dir==='in'||x.dir==='out')); // Task 19 · Task 27
       // — 06.10 FIX: userLossReasons heç yüklənmirdi (22.07-dən), userAgTargets massiv olduğu halda _O ilə atılırdı → reload-da itirdi —
       d.userLossReasons=(_A(d0.userLossReasons)||[]).filter(x=>(typeof x==='string'&&x.trim())||(x&&typeof x==='object'&&typeof x.name==='string'));
       d.userAgTargets=(_A(d0.userAgTargets)||[]).filter(x=>typeof x==='string'&&x.trim());
@@ -8333,7 +8455,7 @@ class Component extends DCLogic {
       d.cfgFarmLimit=((typeof d0.cfgFarmLimit==='string'&&/^\d{1,2}$/.test(d0.cfgFarmLimit))||typeof d0.cfgFarmLimit==='number')?String(d0.cfgFarmLimit):undefined;
       d.userPartyMig=((d0.userPartyMig===1||d0.userPartyMig==='1')?1:undefined); d.userCatMig=((d0.userCatMig===1||d0.userCatMig==='1')?1:undefined);
       d.userUsedKeys=Array.isArray(d0.userUsedKeys)?d0.userUsedKeys.filter(x=>typeof x==='string'):undefined;
-      this.setState({ userAttendance:d.userAttendance||[], userLossReasons:d.userLossReasons||[], userRenames:d.userRenames||[], userAgroTasks:d.userAgroTasks||[], userFarmCapital:d.userFarmCapital||{}, userTaskPiece:d.userTaskPiece||{}, userTaskPieceU:d.userTaskPieceU||{}, userIrrPlans:d.userIrrPlans||[], userIrrLog:d.userIrrLog||[], userSalStart:d.userSalStart||{}, userMachines:d.userMachines||[], userMachineService:d.userMachineService||[], userKvartals:d.userKvartals||{}, deletedKvartals:d.deletedKvartals||[], userKvArchive:d.userKvArchive||{}, userShipClosed:d.userShipClosed||{}, userShipWarn:d.userShipWarn||{}, userMaterials:d.userMaterials||[], userAudit:d.userAudit||[], userEkmeler:d.userEkmeler||[], userSortColors:d.userSortColors||{}, userTasks:d.userTasks||[], userTaskCfg:d.userTaskCfg||{}, userTaskNorm:d.userTaskNorm||{}, userLosses:d.userLosses||[], userZiyan:d.userZiyan||[], userLossMeta:d.userLossMeta||{}, userForecast:d.userForecast||{}, userForecastPrice:d.userForecastPrice||{}, userKvMature:d.userKvMature||{}, userSortWin:d.userSortWin||{}, userFarms:d.userFarms||[], terminology:(d.terminology||this.state.terminology), cfgStartPoint:(d.cfgStartPoint||this.state.cfgStartPoint), cfgRowSpace:(d.cfgRowSpace||this.state.cfgRowSpace), cfgDozaPct:(d.cfgDozaPct||this.state.cfgDozaPct), cfgDozaPctF:(d.cfgDozaPctF||this.state.cfgDozaPctF), cfgNormPctF:(d.cfgNormPctF||this.state.cfgNormPctF), cfgNormPct:(d.cfgNormPct||this.state.cfgNormPct), cfgLeaseDays:(d.cfgLeaseDays||this.state.cfgLeaseDays), cfgNaPeriod:(d.cfgNaPeriod||this.state.cfgNaPeriod), cfgLotDays:(d.cfgLotDays||this.state.cfgLotDays), cfgIntens1:(d.cfgIntens1||this.state.cfgIntens1), cfgIntens2:(d.cfgIntens2||this.state.cfgIntens2), cfgLockDate:(d.cfgLockDate||this.state.cfgLockDate), cfgLockByFarm:(d.cfgLockByFarm||this.state.cfgLockByFarm), userOpMoneyMask:((d0&&d0.userOpMoneyMask===1)?1:undefined), cfgFarmLimit:(d.cfgFarmLimit||this.state.cfgFarmLimit), userPartyMig:(d.userPartyMig||undefined), userCatMig:(d.userCatMig||undefined), userUsedKeys:(d.userUsedKeys||[]), fwList:(d.fwList||null), matDeltas:d.matDeltas||{}, extraMatRows:d.extraMatRows||[], deletedEkmeler:d.deletedEkmeler||[], userFin:d.userFin||[], userPays:d.userPays||[], userFinCats:d.userFinCats||[], userRegMats:d.userRegMats||[], userRegParties:d.userRegParties||[], userRegWorkers:d.userRegWorkers||[], userStaff:d.userStaff||[], userRegUnits:d.userRegUnits||[], userRegSorts:d.userRegSorts||[], userRegSortEdits:d.userRegSortEdits||{}, userRegWorkerEdits:d.userRegWorkerEdits||{}, userAgTargets:d.userAgTargets||[], userAlertSeen:d.userAlertSeen||{}, cfgPayOv:d.cfgPayOv||{}, cfgPayCat:d.cfgPayCat||{}, userMachNov:d.userMachNov||{}, ...(d.cfgPayPeriod?{ cfgPayPeriod:d.cfgPayPeriod }:{}), ...(d.cfgPayDay!=null?{ cfgPayDay:d.cfgPayDay }:{}), userRegOff:d.userRegOff||{}, priceOverrides:d.priceOverrides||{}, userSeasonStart:d.userSeasonStart||{}, userSeasons:d.userSeasons||{}, userGoller:d.userGoller||[], userLakeMoves:d.userLakeMoves||[], userRegPartyEdits:d.userRegPartyEdits||{}, userRegBaseDel:d.userRegBaseDel||{}, userSysUsers:d.userSysUsers||[], userRoles:d.userRoles||[], cfgRolePerms:d.cfgRolePerms||{}, userProducts:d.userProducts||[], userProdCats:d.userProdCats||[], userFuelTanks:d.userFuelTanks||[], userFuelMoves:d.userFuelMoves||[], cfgFuelTol:(d.cfgFuelTol||this.state.cfgFuelTol), userTaraTypes:d.userTaraTypes||[], userLots:d.userLots||[], userTaraMoves:d.userTaraMoves||[], cfgTaraDays:(d.cfgTaraDays||this.state.cfgTaraDays) }); } } catch(e) {}
+      this.setState({ userAttendance:d.userAttendance||[], userLossReasons:d.userLossReasons||[], userRenames:d.userRenames||[], userAgroTasks:d.userAgroTasks||[], userFarmCapital:d.userFarmCapital||{}, userTaskPiece:d.userTaskPiece||{}, userTaskPieceU:d.userTaskPieceU||{}, userIrrPlans:d.userIrrPlans||[], userIrrLog:d.userIrrLog||[], userSalStart:d.userSalStart||{}, userOpenBal:d.userOpenBal||[], userMachines:d.userMachines||[], userMachineService:d.userMachineService||[], userKvartals:d.userKvartals||{}, deletedKvartals:d.deletedKvartals||[], userKvArchive:d.userKvArchive||{}, userShipClosed:d.userShipClosed||{}, userShipWarn:d.userShipWarn||{}, userMaterials:d.userMaterials||[], userAudit:d.userAudit||[], userEkmeler:d.userEkmeler||[], userSortColors:d.userSortColors||{}, userTasks:d.userTasks||[], userTaskCfg:d.userTaskCfg||{}, userTaskNorm:d.userTaskNorm||{}, userLosses:d.userLosses||[], userZiyan:d.userZiyan||[], userLossMeta:d.userLossMeta||{}, userForecast:d.userForecast||{}, userForecastPrice:d.userForecastPrice||{}, userKvMature:d.userKvMature||{}, userSortWin:d.userSortWin||{}, userFarms:d.userFarms||[], terminology:(d.terminology||this.state.terminology), cfgStartPoint:(d.cfgStartPoint||this.state.cfgStartPoint), cfgRowSpace:(d.cfgRowSpace||this.state.cfgRowSpace), cfgDozaPct:(d.cfgDozaPct||this.state.cfgDozaPct), cfgDozaPctF:(d.cfgDozaPctF||this.state.cfgDozaPctF), cfgNormPctF:(d.cfgNormPctF||this.state.cfgNormPctF), cfgNormPct:(d.cfgNormPct||this.state.cfgNormPct), cfgLeaseDays:(d.cfgLeaseDays||this.state.cfgLeaseDays), cfgNaPeriod:(d.cfgNaPeriod||this.state.cfgNaPeriod), cfgLotDays:(d.cfgLotDays||this.state.cfgLotDays), cfgIntens1:(d.cfgIntens1||this.state.cfgIntens1), cfgIntens2:(d.cfgIntens2||this.state.cfgIntens2), cfgLockDate:(d.cfgLockDate||this.state.cfgLockDate), cfgLockByFarm:(d.cfgLockByFarm||this.state.cfgLockByFarm), userOpMoneyMask:((d0&&d0.userOpMoneyMask===1)?1:undefined), cfgFarmLimit:(d.cfgFarmLimit||this.state.cfgFarmLimit), userPartyMig:(d.userPartyMig||undefined), userCatMig:(d.userCatMig||undefined), userUsedKeys:(d.userUsedKeys||[]), fwList:(d.fwList||null), matDeltas:d.matDeltas||{}, extraMatRows:d.extraMatRows||[], deletedEkmeler:d.deletedEkmeler||[], userFin:d.userFin||[], userPays:d.userPays||[], userFinCats:d.userFinCats||[], userRegMats:d.userRegMats||[], userRegParties:d.userRegParties||[], userRegWorkers:d.userRegWorkers||[], userStaff:d.userStaff||[], userRegUnits:d.userRegUnits||[], userRegSorts:d.userRegSorts||[], userRegSortEdits:d.userRegSortEdits||{}, userRegWorkerEdits:d.userRegWorkerEdits||{}, userAgTargets:d.userAgTargets||[], userAlertSeen:d.userAlertSeen||{}, cfgPayOv:d.cfgPayOv||{}, cfgPayCat:d.cfgPayCat||{}, userMachNov:d.userMachNov||{}, ...(d.cfgPayPeriod?{ cfgPayPeriod:d.cfgPayPeriod }:{}), ...(d.cfgPayDay!=null?{ cfgPayDay:d.cfgPayDay }:{}), userRegOff:d.userRegOff||{}, priceOverrides:d.priceOverrides||{}, userSeasonStart:d.userSeasonStart||{}, userSeasons:d.userSeasons||{}, userGoller:d.userGoller||[], userLakeMoves:d.userLakeMoves||[], userRegPartyEdits:d.userRegPartyEdits||{}, userRegBaseDel:d.userRegBaseDel||{}, userSysUsers:d.userSysUsers||[], userRoles:d.userRoles||[], cfgRolePerms:d.cfgRolePerms||{}, userProducts:d.userProducts||[], userProdCats:d.userProdCats||[], userFuelTanks:d.userFuelTanks||[], userFuelMoves:d.userFuelMoves||[], cfgFuelTol:(d.cfgFuelTol||this.state.cfgFuelTol), userTaraTypes:d.userTaraTypes||[], userLots:d.userLots||[], userTaraMoves:d.userTaraMoves||[], cfgTaraDays:(d.cfgTaraDays||this.state.cfgTaraDays) }); } } catch(e) {}
     // — sezon miqrasiyası: yükləmə setState-i boşaldıqdan SONRA (this.kvartals state-ə bağlıdır) —
     setTimeout(()=>{ try{ if(!this._seasonMigDone) this._migrateSeasons(); }catch(e){} try{ this._opMoneyMig(); }catch(e){} try{ this._loMig(); }catch(e){} try{ this._rolePerm25Mig(); }catch(e){ console.warn('rolePerm25', e); } }, 0);
     setTimeout(()=>{ try{ if(!this._catMigDone) this._migrateCatFarm(); }catch(e){ console.warn('catMig', e); } }, 60);
@@ -8638,21 +8760,34 @@ class Component extends DCLogic {
       { label:'Bağ sahəsi', value:areaInfo.area, sub:areaInfo.sub, icon:'map', iconBg:'#dcfce7', iconColor:'#16a34a', valColor:'#0f172a' },
     ];
 
-    // chart — son 6 ay (cari ay daxil): istifadəçi qeydləri öz ayına düşür, demo ayları pəncərəyə düşəndə görünür
+    // — 30.10 (sahib: təklif 4a): 12 ay · üstdə ilin əvvəlindən gəlir/xərc cəmi (xətt) · altda aylıq xərc sütunu; gəlir sütunu YOX (meyvə bağında gəlir 1–3 aya yığılır) —
     const _curM = (new Date()).getMonth()+1;
-    const months = []; for(let i=5;i>=0;i--){ const mm=_curM-i; if(mm>=1) months.push(mm); }
-    let maxV = 1;
-    const mAgg = months.map(m => {
-      const g = incF.filter(r => r.m === m && r.status === 'təsdiqlənmiş').reduce((a,b) => a + b.amount, 0);
-      const x = expF.filter(r => r.m === m && r.status === 'təsdiqlənmiş').reduce((a,b) => a + b.amount, 0);
-      maxV = Math.max(maxV, g, x); return { m, g, x };
-    });
-    const chartMonths = mAgg.map(o => ({
+    const _ck=v=>{ const a=Math.abs(v), s0=v<0?'−':''; if(a>=1000) return s0+String(Math.round(a/100)/10).replace('.',',')+'k'; return s0+String(Math.round(a)); };
+    const mAgg=[]; for(let m=1;m<=12;m++){ const g=incF.filter(r=>r.m===m&&r.status==='təsdiqlənmiş').reduce((a,b)=>a+b.amount,0); const x=expF.filter(r=>r.m===m&&r.status==='təsdiqlənmiş').reduce((a,b)=>a+b.amount,0); mAgg.push({m,g,x}); }
+    let _cg=0,_cx=0; const _CG=[],_CX=[]; mAgg.forEach(o=>{ if(o.m>_curM) return; _cg+=o.g; _cx+=o.x; _CG.push(_cg); _CX.push(_cx); });
+    const _niceS=(mx,n)=>{ const raw=Math.max(1,mx)/n, p=Math.pow(10,Math.floor(Math.log10(raw))); const f=raw/p; return ([1,1.5,2,2.5,3,4,5,6,8,10].find(q=>f<=q))*p; };
+    const _cStep=_niceS(Math.max(_cg,_cx),3), _cAx=_cStep*3;
+    const chartTicks=[0,1,2,3].map(i=>{ const t=i*_cStep, pc=(t/_cAx*100);
+      return { label:(t?_ck(t):'0'), lblStyle:'position:absolute;left:-40px;width:34px;text-align:right;bottom:'+pc+'%;transform:translateY(50%);font-size:10.5px;color:#94a3b8', lineStyle:'position:absolute;left:0;right:0;bottom:'+pc+'%;height:1px;background:'+(i?'#f1f5f9':'#e2e8f0') }; });
+    const _px=i=>((i+0.5)/12*1200).toFixed(1), _pcx=i=>((i+0.5)/12*100)+'%';
+    const _ln=arr=>arr.map((v,i)=>_px(i)+','+(150-v/_cAx*150).toFixed(1)).join(' ');
+    const _ci=_CG.findIndex((v,i)=>i>0&&_CX[i]>0&&v>=_CX[i]&&_CG[i-1]<_CX[i-1]);
+    const _cNetT=_cg-_cx;
+    const chartNet=this.fmt(Math.round(_cNetT*100)/100), chartNetStyle='font-weight:700;color:'+(_cNetT>0?'#15803d':_cNetT<0?'#dc2626':'#334155');
+    const _xmx=Math.max(1,...mAgg.map(o=>o.x));
+    const chartMonths = mAgg.map(o => { const fut=o.m>_curM;
+      return {
       label:this.monthLabels[o.m],
-      gLabel:'Gəlir: ' + this.fmt(o.g), xLabel:'Xərc: ' + this.fmt(o.x),
-      gStyle:'width:16px;border-radius:5px 5px 0 0;background:#16a34a;height:'+Math.max(2,Math.round(o.g/maxV*100))+'%',
-      xStyle:'width:16px;border-radius:5px 5px 0 0;background:#fb923c;height:'+Math.max(2,Math.round(o.x/maxV*100))+'%',
-    }));
+      tip:this.monthLabels[o.m]+': xərc '+this.fmt(o.x)+' · gəlir '+this.fmt(o.g),
+      xK:((fut||o.x<=0||(M&&o.x<_xmx))?'':_ck(o.x)),
+      xStyle:'width:70%;max-width:26px;border-radius:3px 3px 0 0;background:'+(fut?'#f1f5f9':'#fb923c')+';height:'+(fut?2:Math.max(2,Math.round(o.x/_xmx*62)))+'px',
+      lblStyle:'flex:1;min-width:0;text-align:center;font-size:'+(M?'10px':'11px')+';color:'+(fut?'#cbd5e1':(o.m===_curM?'#0f172a':'#475569'))+';font-weight:'+(o.m===_curM?'700':'400'),
+    }; });
+    const chartYear=String(NOW_YEAR), chartGT=_ck(_cg), chartXT=_ck(_cx), chartGap=(M?'2px':'4px');
+    const chartCumG=_ln(_CG), chartCumX=_ln(_CX), chartCrossShow=(_ci>=0);
+    const chartCrossLine='position:absolute;top:0;bottom:0;left:'+(_ci>=0?_pcx(_ci):'0')+';width:0;border-left:1.5px dashed #15803d';
+    const chartCrossLbl='position:absolute;bottom:4px;left:'+(_ci>=0?_pcx(_ci):'0')+';transform:translateX('+(_ci>=6?'-100%':'0')+');margin-left:'+(_ci>=6?'-6px':'6px')+';padding:1px 5px;background:#fff;border-radius:4px;font-size:11px;font-weight:600;color:#15803d;white-space:nowrap';
+    const chartCrossText=(_ci>=0?(this.monthLabels[_ci+1]+': gəlir xərci keçdi'):'');
 
     // — B1 (Plan B): «Cari mövsüm məhsulu» demo tonnajdan YOX — canlı yığım FAKTLARINDAN (sort üzrə, sezon başlanğıcından; audit O2 həlli) —
     const _sOfD=(fid,prod)=>this.seasonStartFor(fid,prod);
@@ -8666,8 +8801,11 @@ class Component extends DCLogic {
     const _syColors=['#16a34a','#22c55e','#84cc16','#7c3aed','#a855f7','#0ea5e9','#f59e0b'];
     const _syEntries=Object.entries(_syAgg).sort((a,b)=>b[1]-a[1]).slice(0,7);
     const _symax=Math.max(1,..._syEntries.map(e=>e[1]));
-    const seasonYield=_syEntries.map(([nm,q],i)=>({ name:nm, text:(Math.round(q*10)/10)+' kq',
-      barStyle:'height:100%;width:'+Math.max(2,Math.round(q/_symax*100))+'%;background:'+_syColors[i%_syColors.length]+';border-radius:6px' }));
+    // — 29.10 (sahib: təklif 2b «okey»): bir rəng (uzunluq fərqi göstərir) + ümumi yığımdakı pay + başlıqda cəm —
+    const _syTot=Object.values(_syAgg).reduce((a,b)=>a+b,0);
+    const seasonYieldTotal=this.qtyKgStr(_syTot);
+    const seasonYield=_syEntries.map(([nm,q],i)=>({ name:nm, text:(Math.round(q*10)/10)+' kq', pct:(_syTot>0?Math.round(q/_syTot*100):0)+'%',
+      barStyle:'height:100%;width:'+Math.max(2,Math.round(q/_symax*100))+'%;background:#16a34a;border-radius:6px' }));
     const seasonYieldHas=seasonYield.length>0;
 
     const recentOps = (s.fwList||this.fieldWork).filter(o => this.farmMatch(o.farm)).slice(0,5).map(o => ({
@@ -8852,7 +8990,7 @@ class Component extends DCLogic {
         // — #15: ağac itkisi qeydi (quruyan/çıxarılan) — say azalır, tarixçə auditə düşür —
         askLoss: (ev)=>{ if(ev&&ev.stopPropagation)ev.stopPropagation(); set({ lossAsk:p.id, lossForm:{ qty:'', reason:'', reasonCustom:'', date:this._todayIso(), row:'' } }); },
         lossN: this.lossOf(p.id), hasLoss: this.lossOf(p.id)>0,
-        lossStr: ('− '+thou(this.lossOf(p.id))+' itki'),
+        lossStr: (()=>{ let lo=0, mv=0; ((this.state||{}).userLosses||[]).forEach(L=>{ if(L.ekmeId!==p.id) return; if(L.moved) mv+=(+L.qty||0); else lo+=(+L.qty||0); }); const pr=[]; if(lo>0) pr.push('− '+thou(lo)+' itki'); if(mv>0) pr.push(thou(mv)+' köçürülüb'); return pr.join(' · '); })(), // — 28.10 UX: köçürmə itki kimi göstərilmir —
         caret: s.expandedPlantings[p.id] ? 'chevron-down' : 'chevron-right', caretDeg:(s.expandedPlantings[p.id]?'90':'0'),
         open: !!s.expandedPlantings[p.id],
         toggle: () => set({ expandedPlantings:{ ...s.expandedPlantings, [p.id]:!s.expandedPlantings[p.id] } }),
@@ -8951,6 +9089,7 @@ class Component extends DCLogic {
       // — T2 (2026-07-14): allokasiya (party, BAĞ) hovuzunda gedir — ledger-in farm açarı ilə birəbir —
       this.finAct().forEach(r=>{ if((r.kind==='xerc'||r.kind==='sermaye') && r.paid===false && !r.retro){ const kk=r.party+'|'+(r.farm||'f1'); (byParty[kk]=byParty[kk]||[]).push({ id:r.id, amt:this.nn(r.amount), iso:String(r.date||'') }); } });
       this.userMatsA().forEach(m=>{ if(m.buy && m.buy.pay==='Nisyə' && !m.cancelled){ const kk=m.buy.party+'|'+(m.buy.farm||'f1'); (byParty[kk]=byParty[kk]||[]).push({ id:('mat:'+m.id), amt:this.nn(m.buy.amount), iso:String(m.buy.date||'') }); } });
+      ((s.userOpenBal)||[]).forEach(o=>{ if(o&&o.dir==='out'&&o.status!=='ləğv'&&this.nn(o.amount)>0){ const kk=o.party+'|'+(o.farm||'f1'); (byParty[kk]=byParty[kk]||[]).push({ id:('ob:'+o.id), amt:this.nn(o.amount), iso:'0000-01-01' }); } }); // 27.10: ilkin qalıq ən köhnədir
       // — HƏDƏFLİ ödəniş (2026-07-07, istifadəçi tapıntısı): sətirdəki «Ödə» konkret QEYDƏ bağlanır (recId) —
       //   briqada kimi anonim tərəflərdə («Həmyəlidən gələnlər») FIFO çaşdırıcı idi: yuxarıdakı qeydə basırdın,
       //   ödəniş ən köhnəyə düşürdü. İndi: əvvəl hədəfli məbləğ ÖZ qeydini örtür, qalan hovuz köhnədən-yeniyə (FIFO). —
@@ -9056,6 +9195,7 @@ class Component extends DCLogic {
       let _payMin='';
       if(rec&&rec.date){ _payMin=String(rec.date).slice(0,10); }
       else { const ds=[];
+        ((s.userOpenBal)||[]).forEach(o=>{ if(o&&o.status!=='ləğv'&&o.party===party&&(o.farm||'f1')===(farm||o.farm||'f1')&&o.date) ds.push(String(o.date).slice(0,10)); }); // 27.10: ödəniş ilkin qalıq tarixindən əvvəl ola bilməz
         this.finAct().forEach(r2=>{ if((r2.kind==='xerc'||r2.kind==='sermaye')&&r2.paid===false&&!r2.retro&&r2.party===party&&_debtAlloc[r2.id]!=='full'&&r2.date) ds.push(String(r2.date).slice(0,10));
           if(r2.kind==='gelir'&&r2.pay==='borc'&&r2.party===party&&r2.date&&(_led.nisyeRows||[]).some(n2=>String(n2.id)===String(r2.id)&&this.nn(n2.remaining)>0.004)) ds.push(String(r2.date).slice(0,10)); }); // 16.10 QA fix (B2): yalnız AÇIQ nisyə — ödənmiş köhnə satış min-tarix olmur
         this.userMatsA().forEach(m=>{ if(m.buy&&m.buy.pay==='Nisyə'&&!m.cancelled&&m.buy.party===party&&_debtAlloc['mat:'+m.id]!=='full'&&m.buy.date) ds.push(String(m.buy.date).slice(0,10)); });
@@ -9266,7 +9406,7 @@ class Component extends DCLogic {
     const regNotUsers = !isUsersTab;
     // — S6 İMPORT (29.08, sahib qərarları: 6 reyestr · dublikatda «yenilə — boş sahələri doldur» · hər tabda düymə).
     //   Axın (16.07 planı): CSV/paste → header-uyğunlaşdırma (avto+əl) → TAM validasiya → önizləmə → yazma. Baza qeydi ilə eyni ad = toxunulmur (keçilir, hesabatda görünür). —
-    const _impSyn={ date:['tarix','date'], task:['iş növü','is novu','əməliyyat','emeliyyat','task'], kv:['kvartal','sahə','sahe','block'], who:['briqada','kateqoriya','işçi','isci'], count:['say','nəfər','nefer','count'], qty:['fakt','kəmiyyət','kemiyyet','miqdar','qty'], name:['ad','name','müştəri','musteri','təchizatçı','techizatci','kateqoriya','sort','material','əməliyyat','emeliyyat'], nov:['növ','nov','tip'], phone:['telefon','tel','phone','əlaqə','elaqe'], addr:['ünvan','unvan','address','addr'], voen:['vöen','voen'], note:['qeyd','note','izah'], rate:['kişi','kisi','qiymət','qiymet','rate','günlük','gunluk'], rateF:['qadın','qadin','ratef'], unit:['vahid','unit','ölçü','olcu'], minQ:['min'], phi:['phi','gözləmə','gozleme'], dozaN:['doza norması','doza normasi','dozan'], dozaU:['doza vahidi','dozau'], product:['məhsul','mehsul','product','meyvə','meyve'], ripen:['yetişmə','yetisme','ripen'], keep:['saxlama','keep'], norm:['norma','adambaşı','adambasi'] };
+    const _impSyn={ date:['tarix','date'], task:['iş növü','is novu','əməliyyat','emeliyyat','task'], kv:['kvartal','sahə','sahe','block'], who:['briqada','kateqoriya','işçi','isci'], count:['say','nəfər','nefer','count'], qty:['fakt','kəmiyyət','kemiyyet','miqdar','qty'], name:['ad','name','müştəri','musteri','təchizatçı','techizatci','kateqoriya','sort','material','əməliyyat','emeliyyat'], nov:['növ','nov','tip'], phone:['telefon','tel','phone','əlaqə','elaqe'], addr:['ünvan','unvan','address','addr'], voen:['vöen','voen'], note:['qeyd','note','izah'], rate:['kişi','kisi','qiymət','qiymet','rate','günlük','gunluk'], rateF:['qadın','qadin','ratef'], unit:['vahid','unit','ölçü','olcu'], minQ:['min'], phi:['phi','gözləmə','gozleme'], dozaN:['doza norması','doza normasi','dozan'], dozaU:['doza vahidi','dozau'], product:['məhsul','mehsul','product','meyvə','meyve'], ripen:['yetişmə','yetisme','ripen'], keep:['saxlama','keep'], norm:['norma','adambaşı','adambasi'], price:['qiymət','qiymet','price'] };
     const _impCfg={
       customers:{ lbl:'Müştərilər', flds:[['name','Ad *',1],['nov','Növ',0],['phone','Telefon',0],['addr','Ünvan',0],['voen','VÖEN',0],['note','Qeyd',0]] },
       suppliers:{ lbl:'Təchizatçılar', flds:[['name','Ad *',1],['nov','Növ',0],['phone','Telefon',0],['addr','Ünvan',0],['voen','VÖEN',0],['note','Qeyd',0]] },
@@ -9276,6 +9416,9 @@ class Component extends DCLogic {
       tasks:{ lbl:'Əməliyyat növləri', flds:[['name','Ad *',1],['unit','Vahid',0],['norm','Norma (adambaşı/gün)',0,'num']] },
       // — 29.08 sahib qərarı: jurnal-importu «KÖHNƏ QEYD» semantikası ilə (pul/anbar/davamiyyət zənciri İŞƏ DÜŞMÜR;
       //   tam-təsirli B-variantı backend-də — Handoff qeydi). Presedent: vaxt-jurnalı sistemləri sətir-importuna icazə verir, pul sənədinə yox. —
+      // — 27.10 (sahib: «nə tövsiyə edirsənsə»): ANBAR İLKİN QALIĞI — «Köhnə qeyd» alışı ilə eyni qeyd (buy:null): kassa/borc/məsrəf YOXDUR,
+      //   partiya tarixsizdir → FIFO-da ən köhnə; material kataloqda (aktiv bağ) olmalıdır —
+      anb:{ lbl:'Anbar ilkin qalığı — «köhnə qeyd» kimi', jrn:1, flds:[['name','Material *',1],['qty','Miqdar *',1,'num'],['price','Qiymət (₼/vahid)',0,'num'],['note','Qeyd',0]] },
       fwj:{ lbl:'Sahə işləri jurnalı — «köhnə qeyd» kimi', jrn:1, flds:[['date','Tarix *',1],['task','İş növü *',1],['kv','Kvartal',0],['who','Briqada/kateqoriya',0],['count','İşçi sayı',0,'num'],['qty','Fakt (kəmiyyət)',0,'num'],['note','Qeyd',0]] } };
     const impTab=(s.registryTab||'customers');
     const impTabOn=!!_impCfg[impTab];
@@ -9330,6 +9473,14 @@ class Component extends DCLogic {
           const dup=(s.fwList||[]).some(e2=>e2&&e2.date===dmy&&e2.type===tk&&_ciEq(e2.block||'',o.vals.kv||'—')&&this.nn(e2.actualQty)===this.nn(o.vals.qty));
           if(dup){ o.st='eyni'; return o; }
           o.st='yeni'; return o; }
+        if(tb==='anb'){ const _aF=this._pFarm(); if(!_aF) return bad('əvvəl yuxarıdan bağ seçin');
+          if(this.lockBad(this._todayIso(),_aF)) return bad('bu günün tarixi bağlı dövrdədir');
+          for(const f of impC.flds){ if(f[3]==='num'&&o.vals[f[0]]!==''){ const n2=this._pnum(o.vals[f[0]]); if(!isFinite(n2)||n2<0) return bad('«'+f[1].replace(' *','')+'» rəqəm deyil'); o.vals[f[0]]=String(n2); } }
+          const reg=this.regMaterials.find(r2=>_ciEq(r2[0],o.vals.name)); if(!reg) return bad('material kataloqda yoxdur: «'+o.vals.name+'» — əvvəl Reyestr → Materiallar');
+          o.vals.name=String(reg[0]); o.vals._unit=(reg[1]||'ədəd'); const qn=this.nn(o.vals.qty); if(!(qn>0)) return bad('miqdar 0-dan böyük olmalıdır');
+          const pn=this.nn(o.vals.price); const k2=('anb|'+o.vals.name+'|'+qn+'|'+pn); if(seen[k2]) return bad('faylda təkrar sətir'); seen[k2]=1;
+          const dup=this.userMatsA().some(m2=>m2&&!m2.buy&&!m2.cancelled&&m2.imp&&this.matFarmOf(m2)===_aF&&m2.name===o.vals.name&&this.nn(m2.qty0!=null?m2.qty0:m2.qty)===qn&&this.nn(this._pnum(m2.price))===pn);
+          if(dup){ o.st='eyni'; return o; } o.st='yeni'; return o; }
         const nm=o.vals.name;
         if(!nm||nm.length<2) return bad('ad boş və ya çox qısadır');
         if(nm.length>90) return bad('ad 90 simvoldan uzundur');
@@ -9371,7 +9522,7 @@ class Component extends DCLogic {
     const impSaveN=impOpen?(_impPlan.c.yeni+_impPlan.c.yen):0;
     const impSaveGo=()=>{ if(!impOpen||!impSaveN) return; const P=_impPlan, tb=s.impAsk;
       const who=this.currentUserName(), when=this.nowStr(); const patch={};
-      if(['workers','materials','varieties','tasks','categories','products'].includes(tb)&&!this._pFarm()){ this._fireToast('Əvvəl bağ seçin — kataloqlar bağa məxsusdur («Bütün bağlar» yalnız baxışdır).'); return; }
+      if(['workers','materials','varieties','tasks','categories','products','anb'].includes(tb)&&!this._pFarm()){ this._fireToast('Əvvəl bağ seçin — kataloqlar bağa məxsusdur («Bütün bağlar» yalnız baxışdır).'); return; }
       if(tb==='customers'||tb==='suppliers'){ const _iF=this._pFarm(); if(!_iF){ this._fireToast('Əvvəl bağ seçin — tərəflər bağa məxsusdur.'); return; } const tip=(tb==='customers'?'Müştəri':'Təchizatçı'); let list=(s.userRegParties||[]).slice();
         P.rows.forEach(o=>{ if(o.st==='yeni'){ list.push({ name:o.vals.name, tip, farm:_iF, nov:(o.vals.nov||undefined), phone:(o.vals.phone||undefined), addr:(o.vals.addr||undefined), voen:(o.vals.voen||undefined), note:(o.vals.note||undefined) }); }
           else if(o.st==='yen'){ list=list.map(p=>(p.tip===tip&&_ciEq(p.name,o.vals.name)&&(!p.farm||p.farm===_iF))?{ ...p, ...o.fill }:p); } });
@@ -9404,7 +9555,11 @@ class Component extends DCLogic {
             plan:'—', planQty:null, planUnit:un, actual:(((qn>0?(qn+' '+un):'')+(o.vals.note?((qn>0?' · ':'')+o.vals.note):''))||'köhnə qeyd (import)'), actualQty:(qn||0),
             status:'tamamlandı', diff:'—', imp:1 }); });
         patch.fwList=[...base, ...recs]; }
-      patch.userAudit=[{ who, module:(tb==='fwj'?'Sahə işləri':'Reyestr'), action:'import', diff:(impC.lbl+' — CSV/paste: '+P.c.yeni+' yeni · '+P.c.yen+' yeniləndi · '+P.c.baza+' baza-keçildi · '+P.c.eyni+' dəyişiksiz · '+P.c.xeta+' xəta'), when }, ...(s.userAudit||[])];
+      else if(tb==='anb'){ const _aF=this._pFarm(); const _t0=Date.now(); const recs=[];
+        P.rows.forEach((o,i2)=>{ if(o.st!=='yeni') return; const un=o.vals._unit, qn=this.nn(o.vals.qty), pn=this.nn(o.vals.price); const _cr=(this.matCatOf(o.vals.name)==='ting')?this.matCropOf(o.vals.name):null;
+          recs.push({ id:('pmi'+_t0+'-'+i2), name:o.vals.name, unit:un, qty:qn, qty0:qn, ...(_cr?{ crop:_cr }:{}), state:'anbarda', farm:_aF, loc:(_farmLabelOf(_aF)+' anbarı'), price:(pn?(pn+' ₼/'+un):'—'), buy:null, imp:1, note:(o.vals.note||undefined) }); });
+        patch.userMaterials=[...this.userMatsA(), ...recs]; }
+      patch.userAudit=[{ who, module:(tb==='fwj'?'Sahə işləri':(tb==='anb'?'Materiallar & Anbar':'Reyestr')), action:'import', diff:(impC.lbl+' — CSV/paste: '+P.c.yeni+' yeni · '+P.c.yen+' yeniləndi · '+P.c.baza+' baza-keçildi · '+P.c.eyni+' dəyişiksiz · '+P.c.xeta+' xəta'), when }, ...(s.userAudit||[])];
       this.persistUser(patch, ('İmport: '+P.c.yeni+' yeni, '+P.c.yen+' yeniləndi'));
       set({ impAsk:null, impRaw:'', impMap:null }); };
     const impColOpts=[{ v:'-1', label:'— yoxdur' }].concat(Array.from({ length:impColN }, (x2,i)=>({ v:String(i), label:('Sütun '+(i+1)+((impHdrOn&&impHead[i])?(' — '+String(impHead[i]).slice(0,16)):'')) })));
@@ -10894,7 +11049,7 @@ class Component extends DCLogic {
       pending:(pending&&_cwCur), notPending:!(pending&&_cwCur), eyeOpen:(e)=>{ if(e&&e.stopPropagation)e.stopPropagation(); set({ detailId:w.id }); }, confirm:(e)=>{ if(e&&e.stopPropagation)e.stopPropagation(); set({ confirmTried:false, confirmId:w.id, confirmAttendees:((w.attendees&&w.attendees.length)?w.attendees.slice():((w.plannedStaff||[]).slice())), confirmSolL:'', confirmTankN:'', confirmDozaReason:'', confirmAgReason:'', confirmPhiReason:'', confirmActual:'', confirmQty:'', confirmObsStatus:'tamamlandı', confirmMats:_seedConfirmMats(w), confirmSorts:[{sort:(w.sort||''),qty:''}], confirmWagePaid:'paid', confirmCapex:false, confirmPieceRate:null, confirmPieceMode:null, confirmPieceRows:null, confirmPieceRowsStr:null, confirmPieceTrees:null }); }, open:()=>set({ detailId:w.id }),
       askCancel:(e)=>{ if(e&&e.stopPropagation)e.stopPropagation(); set({ fwCancelAsk:w.id, fwCancelReason:'' }); },
       wageMain: _allMon?'Aylıq maaşlı':(w.pay?(this.mny((w.groupN>1)?(w.wageShare||0):_wage)+' ₼'):''), wageMainColor:(_allMon?'#94a3b8':'#15803d'),
-      wageSub: _allMon?(_monN?(_monN+' nəfər aylıq'):''):(_paySub+((w.groupN>1)?(' · cəmi '+_wage+' ₼ ÷ '+w.groupN+' kvartal'):'')),
+      wageSub: _allMon?(_monN?(_monN+' nəfər aylıq'):''):(_paySub+((w.groupN>1)?(' · cəmi '+_wage+' ₼ ÷ '+w.groupN+' sətir'):'')),
       // — 20.10 (reqressiya T3): işə görə sətri «0 ₼ · 4×0 ₼» göstərirdi → qiymət / ödənilən məbləğ —
       ...((w.payMode==='piece')?(()=>{ const _u=(w.pieceUnit||'vahid'), _r=this.nn(w.pieceRate), _q=this.nn(w.pieceQty); const _paid=(Array.isArray(w.pieceSplit)&&w.pieceSplit.length)?w.pieceSplit.reduce((t,x)=>t+this.nn(x.amount),0):(_q*_r);
         const _done=(w.status==='tamamlandı'); const _rs=String(_r).replace('.',',');
@@ -11959,22 +12114,28 @@ class Component extends DCLogic {
         const w=_kvHa(id); W+=w; if(v&&w>0) el.push([id,w]); });
       if(!inView) return null; const sh={}; if(W>0) el.forEach(e=>{ sh[e[0]]=e[1]/W; }); return { sh, W }; };
     const _kvCost={}; const _farmPool={}; const _kvPoolSh={};
-    const _addPool=(farm, iso, amt)=>{ if(!(amt>0)) return;
+    // — 30.10 sahib qaydası (R-07g): sortda «Yığım bitdi»dən SONRAKI sahə xərci həmin sortun GƏLƏN sezonuna aiddir; yığılmış çəkiyə aid olan (Qablaşdırma, Logistika, yığım işinin əməyi/sərfi, tara) bu sezonda qalır. Log tarixi+tipi saxlayır —
+    const _kvL={}, _kvPL={}, _carryIn={}, _deferFP={}, _deferFS={};
+    const _fwById={}; (fwList||[]).forEach(w=>{ if(w&&w.id!=null) _fwById[String(w.id)]=w; });
+    const _fwHarv=(w)=>!!(w&&((w.type in this.taskDefs)?this.taskDefs[w.type]:null)==='kq');
+    const _fldR=(r)=>!(r.cat==='Qablaşdırma'||r.cat==='Logistika'||(r.srcFw!=null&&_fwHarv(_fwById[String(r.srcFw)])));
+    const _addPool=(farm, iso, amt, fld)=>{ if(!(amt>0)) return;
       if(!(_kvsByFarm[farm]||[]).length){ if(this.inSzView(farm,null,iso)) _farmPool[farm]=(_farmPool[farm]||0)+amt; return; }
       const P=_poolSh(farm, iso); if(!P) return; if(!(P.W>0)){ _farmPool[farm]=(_farmPool[farm]||0)+amt; return; }
-      Object.keys(P.sh).forEach(id=>{ _kvPoolSh[id]=(_kvPoolSh[id]||0)+amt*P.sh[id]; }); };
-    const _addKvCost=(kvId,amt,srt)=>{ if(!(amt>0)) return; const C=(_kvCost[kvId]=_kvCost[kvId]||{ pool:0, bySort:{} }); if(srt) C.bySort[srt]=(C.bySort[srt]||0)+amt; else C.pool+=amt; };
+      Object.keys(P.sh).forEach(id=>{ _kvPoolSh[id]=(_kvPoolSh[id]||0)+amt*P.sh[id]; (_kvPL[id]=_kvPL[id]||[]).push([String(iso||''), amt*P.sh[id], fld!==false]); }); };
+    const _addKvCost=(kvId,amt,srt,iso,fld)=>{ if(!(amt>0)) return; const C=(_kvCost[kvId]=_kvCost[kvId]||{ pool:0, bySort:{} }); if(srt) C.bySort[srt]=(C.bySort[srt]||0)+amt; else C.pool+=amt; (_kvL[kvId]=_kvL[kvId]||[]).push([String(iso||''), amt, (srt||null), fld!==false]); };
     this.finAct().forEach(r=>{ if(r.kind!=='xerc') return; if(!r.date) return;
       if(r.gsLinks&&r.gsLinks.length) return; // — N5 (13.08 #10): göndərməyə bağlı xərc İSTEHSAL hovuzuna girmir — partiya kartında sayılır (ikiqat qadağası)
       if(r.lotLinks&&r.lotLinks.length) return; // — N8 (R-41): lota bağlı xərc də istehsal hovuzuna girmir — lot kartında sayılır
       if(r.fuelStock||r.lotBuy) return; // — 24.09: alınmış məhsul alışı da stokdur · N3 (R-46): yanacaq ALIŞI stok mədaxilidir — maya SƏRFDƏ düşür (aşağıda YN-verilmə)
-      if(!r.lines||!r.lines.length){ _addPool(r.farm, String(r.date), this.nn(r.amount)); return; }
+      const _fr=_fldR(r);
+      if(!r.lines||!r.lines.length){ _addPool(r.farm, String(r.date), this.nn(r.amount), _fr); return; }
       r.lines.forEach(l=>{ const amt=this.nn(l.amount); if(!(amt>0)) return;
         const _rd=String(r.date);
         if(String(l.kvId||'').indexOf('g:')===0){ const members=Object.keys(this.kvartals).filter(id=>this.inGroup(this.kvartals[id], l.kvId)&&!this.kvArchAfter(id,_rd)).filter(id=>!!this.seasonAt(this.kvartals[id].farm,this.prodOfKv(id),_rd));
           const wsum=members.reduce((a2,id)=>a2+_szW(id,_rd),0);
-          members.forEach(id=>{ if(!this.inSzView(this.kvartals[id].farm,this.prodOfKv(id),_rd)) return; const share=(wsum>0)?(amt*_szW(id,_rd)/wsum):(members.length?(amt/members.length):0); _addKvCost(id, share, (l.sort||null)); }); }
-        else if(l.kvId){ if(this.kvartals[l.kvId]&&!this.inSzView(this.kvartals[l.kvId].farm,this.prodOfKv(l.kvId),_rd)) return; _addKvCost(l.kvId, amt, (l.sort||null)); } }); });
+          members.forEach(id=>{ if(!this.inSzView(this.kvartals[id].farm,this.prodOfKv(id),_rd)) return; const share=(wsum>0)?(amt*_szW(id,_rd)/wsum):(members.length?(amt/members.length):0); _addKvCost(id, share, (l.sort||null), _rd, _fr); }); }
+        else if(l.kvId){ if(this.kvartals[l.kvId]&&!this.inSzView(this.kvartals[l.kvId].farm,this.prodOfKv(l.kvId),_rd)) return; _addKvCost(l.kvId, amt, (l.sort||null), _rd, _fr); } }); });
     // — C12/FIFO (Roadmap 1.4, 2026-07-05): sərf mənbə SƏTRİNİN qiyməti ilə qiymətləndirilir (partiya = ayrıca
     //   alış sətri; götürmə seçimində default ən köhnə partiyadır — FIFO). Qiymətsiz mənbədən sərf mayaya 0
     //   düşür — bu artıq SUSQUN qalmır: amber xəbərdarlıq natamam mayanı bildirir və Toplu qiymətə yönləndirir. —
@@ -11983,15 +12144,19 @@ class Component extends DCLogic {
       const iso=this.isoOfDmy(w.date); const kvId=_kvIdOfBlock(w.farm,w.block); if(!kvId||!iso||!this.inSzView(w.farm,this.prodOfKv(kvId),iso)) return;
       w.mats.forEach(m=>{ const used=this.nn(m.used!=null?m.used:m.taken); if(used<=0) return;
         const src=this.materials.find(x=>String(x.id)===String(m.srcId)); const p=src?this.matPriceOf(src):0;
-        if(p>0){ const _c=Math.round(used*p*100)/100; const _ws=this.fwSortsOf(w); if(_ws.length>1) this.splitBySorts(kvId,_ws,_c).forEach(x=>_addKvCost(kvId, x.amount, x.sort)); else _addKvCost(kvId, _c, (_ws[0]||null)); } // — 08.10: işin sortu(ları)na hədəfli (əvvəl həmişə ortaq idi; real datada sortlu+materiallı qeyd 0 idi) —
+        if(p>0){ const _c=Math.round(used*p*100)/100; const _ws=this.fwSortsOf(w); const _fw=!_fwHarv(w); if(_ws.length>1) this.splitBySorts(kvId,_ws,_c).forEach(x=>_addKvCost(kvId, x.amount, x.sort, iso, _fw)); else _addKvCost(kvId, _c, (_ws[0]||null), iso, _fw); } // — 08.10: işin sortu(ları)na hədəfli (əvvəl həmişə ortaq idi; real datada sortlu+materiallı qeyd 0 idi) —
         else if(src) _mayaNoPrice.push(src.name+' — '+used+' '+(src.unit||'')+' ('+this.docNoOf(w)+')'); }); });
     // — N3 (R-46): yanacaq SƏRFİ mayaya FIFO dəyəri ilə düşür — kvartal seçilibsə ora, yoxsa bağ hovuzuna; KƏNAR verilmə (qonşu-borc, R-48) istehsala GİRMİR —
     (()=>{ const FC=this.fuelCalc; const _tf={}; FC.tanks.forEach(t=>{ _tf[t.id]=(t.farm||'f1'); });
       FC.moves.forEach(m=>{ if(m.kind!=='verilme'||m.target==='kenar') return; const c=FC.useCost[String(m.id)]||0; if(!(c>0)) return;
         const fm=_tf[m.tankId]||'f1'; if(!m.date) return; if(m.kvId&&this.kvartals[m.kvId]&&!this.inSzView(fm,this.prodOfKv(m.kvId),this._isoAny(m.date))) return;
-        if(m.kvId&&this.kvartals[m.kvId]) _addKvCost(m.kvId, c, null); else _addPool(fm, this._isoAny(m.date), c); }); })();
-    this.userMatsA().forEach(m=>{ const w=m&&m.woMaya; if(!w||!(this.nn(w.val)>0)||!this.kvartals[w.kvId]) return; if(!this.inSzView(this.kvartals[w.kvId].farm,this.prodOfKv(w.kvId),w.date)) return; _addKvCost(w.kvId, this.nn(w.val), null); }); // — Task 9: kvartaldan yararsız → maya —
-    this.taraAmort.forEach(a=>_addPool(a.farm, a.iso, a.amt)); // — Task 23: tara amortizasiyası = bağ-səviyyə ortaq xərc (hektar payı) —
+        if(m.kvId&&this.kvartals[m.kvId]) _addKvCost(m.kvId, c, null, this._isoAny(m.date), true); else _addPool(fm, this._isoAny(m.date), c, true); }); })();
+    this.userMatsA().forEach(m=>{ const w=m&&m.woMaya; if(!w||!(this.nn(w.val)>0)||!this.kvartals[w.kvId]) return; if(!this.inSzView(this.kvartals[w.kvId].farm,this.prodOfKv(w.kvId),w.date)) return; _addKvCost(w.kvId, this.nn(w.val), null, String(w.date||''), true); }); // — Task 9: kvartaldan yararsız → maya —
+    this.taraAmort.forEach(a=>_addPool(a.farm, a.iso, a.amt, false)); // — Task 23: tara amortizasiyası = bağ-səviyyə ortaq xərc (hektar payı); 30.10: yığılmış çəkiyə aid → bu sezonda qalır —
+    // — R-07g: əvvəlki (bağlı) sezonun «növbəti sezona keçən» məbləği baxılan sezonun həmin kvartal·sortuna birbaşa xərc kimi girir (bağlanmada möhürlənir: carryOut) —
+    this.farms.forEach(f=>{ this.prodsOfFarm(f.id).forEach(p=>{ const arr=this.seasonsFor(f.id,p)||[]; const vid=this.szViewId(f.id,p); const i=arr.findIndex(x=>x&&x.id===vid); const pv=(i>0)?arr[i-1]:null;
+      if(!pv||pv.status!=='closed'||!pv.carryOut) return; Object.keys(pv.carryOut).forEach(k=>{ const j=k.indexOf('|'); const kvId=k.slice(0,j), srt=k.slice(j+1); const amt=this.nn(pv.carryOut[k]); if(!this.kvartals[kvId]||!(amt>0)) return;
+        _addKvCost(kvId, amt, srt, String(arr[i].start||''), false); _carryIn[f.id+'|'+srt]=(_carryIn[f.id+'|'+srt]||0)+amt; }); }); });
     const mayaNoPriceHas=_mayaNoPrice.length>0;
     const mayaNoPriceStr=mayaNoPriceHas?('Sezonda '+_mayaNoPrice.length+' material sərfinin mənbəyində alış qiyməti yoxdur — maya NATAMAMDIR: '+_mayaNoPrice.slice(0,3).join(' · ')+(_mayaNoPrice.length>3?' …':'')+'. Həll: Materiallar & Anbar → «Toplu qiymət ver» (retro, pul hərəkətsiz).'):'';
     __rvT('m-kvharv'); const _farmWeights={}; Object.keys(_kvHarv).forEach(kvId=>{ const kv=this.kvartals[kvId]; if(kv) _farmWeights[kv.farm]=(_farmWeights[kv.farm]||0)+_kvHarv[kvId].total; });
@@ -12002,11 +12167,16 @@ class Component extends DCLogic {
       const H=_kvHarv[kvId]||{ total:0, bySort:{}, nosort:0 }; const C=_kvCost[kvId]||{ pool:0, bySort:{} };
       if(this.kvYoungInView(kvId)){ const _tc=C.pool+(_kvPoolSh[kvId]||0)+Object.values(C.bySort).reduce((a2,b2)=>a2+b2,0); _youngCap.push({ kvId, farm:kv.farm, product:kv.product, name:this.kvNameOf(kvId), cost:_tc, kg:H.total, bySort:{ ...(H.bySort||{}) }, my:this.kvMatureYear(kvId) }); return; } // — C-4: cavan kvartal sort mayasına girmir —
       const pool=C.pool+(_kvPoolSh[kvId]||0);
+      const _pr=this.prodOfKv(kvId); const _vs=(this.seasonsFor(kv.farm,_pr)||[]).find(x=>x&&x.id===this.szViewId(kv.farm,_pr)); const _sd=(_vs&&_vs.sortDone)||{}; const _L=_kvL[kvId]||[], _PL=_kvPL[kvId]||[]; let _defKv=0;
       const sortsM=[...new Set([...Object.keys(H.bySort), ...Object.keys(C.bySort)])];
-      const rows=sortsM.map(srt=>{ const kg=H.bySort[srt]||0; const direct=C.bySort[srt]||0; const pShare=(H.total>0)?(pool*kg/H.total):0; const tot=direct+pShare;
+      const rows=sortsM.map(srt=>{ const kg=H.bySort[srt]||0; const direct=C.bySort[srt]||0; const pShare=(H.total>0)?(pool*kg/H.total):0;
+        const _D=_sd[srt]; let def=0; if(_D){ const dD=_L.reduce((a2,e)=>a2+((e[2]===srt&&e[3]&&e[0]>_D)?e[1]:0),0); const pl=_L.reduce((a2,e)=>a2+((e[2]==null&&e[3]&&e[0]>_D)?e[1]:0),0)+_PL.reduce((a2,e)=>a2+((e[2]&&e[0]>_D)?e[1]:0),0);
+          def=Math.min(direct+pShare, dD+((H.total>0)?(pl*kg/H.total):0)); def=Math.round(def*100)/100; }
+        if(def>0.004){ _defKv+=def; const fp=(_deferFP[kv.farm+'|'+_pr]=_deferFP[kv.farm+'|'+_pr]||{}); fp[kvId+'|'+srt]=def; _deferFS[kv.farm+'|'+srt]=(_deferFS[kv.farm+'|'+srt]||0)+def; }
+        const tot=direct+pShare-def;
         const FS=(_farmSort[kv.farm+'|'+srt]=_farmSort[kv.farm+'|'+srt]||{ kg:0, cost:0 }); FS.kg+=kg; FS.cost+=tot;
-        return { sort:srt, _kgN:kg, _mayaN:((kg>0)?(tot/kg):null), open:()=>set({ finTab:'maya', myKv:kvId, mySort:srt, myTip:'', myQ:'' }), kg:(String(Math.round(kg)).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' kq'), direct:this.fmt(Math.round(direct)), share:this.fmt(Math.round(pShare)), total:this.fmt(Math.round(tot)), maya:((kg>0)?(_fmt4(tot/kg)+' ₼/kq'):'— yığım yoxdur'), mayaColor:((kg>0)?'#15803d':'#94a3b8') }; });
-      const totalCost=pool+Object.values(C.bySort).reduce((a2,b2)=>a2+b2,0);
+        return { sort:srt, _kgN:kg, _mayaN:((kg>0)?(tot/kg):null), open:()=>set({ finTab:'maya', myKv:kvId, mySort:srt, myTip:'', myQ:'' }), kg:(String(Math.round(kg)).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' kq'), direct:this.fmt(Math.round(direct)), share:this.fmt(Math.round(pShare)), total:(this.fmt(Math.round(tot))+(def>0.004?(' · −'+this.fmt(Math.round(def))+' növbəti sezona'):'')), maya:((kg>0)?(_fmt4(tot/kg)+' ₼/kq'):'— yığım yoxdur'), mayaColor:((kg>0)?'#15803d':'#94a3b8') }; });
+      const totalCost=pool+Object.values(C.bySort).reduce((a2,b2)=>a2+b2,0)-_defKv;
       const poolOnly=(rows.length===0 && totalCost>0);
       const _mVals=rows.filter(r2=>r2._kgN>0).map(r2=>r2._mayaN);
       mayaKvBlocks.push({ kvId, product:kv.product, _lbl:(parseInt(kv.label)||0), _kgN:H.total, _costN:totalCost, _poolN:pool,
@@ -14059,7 +14229,7 @@ class Component extends DCLogic {
     // ---------- CSV İXRAC (Roadmap F2-9, 2026-07-05): mock export drawer real oldu ----------
     // CSV UTF-8 BOM + ';' ayırıcı — Excel birbaşa açır (C-5 cavabı: Excel+CSV). Native .xlsx backend mərhələsində.
     const _exM=this.canSeeMoney(); // 19.10: pul görməyən rol (Operator) maliyyə/maya/audit CSV-sini endirə bilmir; anbar/ziyan CSV-dən ₼ sütunu çıxır
-    const exOpts=[{v:'ziyan',label:'Ziyan jurnalı (filtrə tabe)'},{v:'fin',label:'Maliyyə qeydləri (Gəlir/Məsrəf/Sərmayə/Kassa)'},{v:'fw',label:'Sahə işləri jurnalı'},{v:'maya',label:'Maya dəyəri cədvəli'},{v:'mayaiz',label:'Maya izahatı (qeyd-qeyd)'},{v:'audit',label:'Audit jurnalı'},{v:'anbar',label:'Anbar balansı (materiallar + istinad bayrağı)'},{v:'cilame',label:'Çiləmə jurnalı (dərman/gübrə işləri — sertifikasiya)'}].filter(o=>_exM||['fin','maya','mayaiz','audit'].indexOf(o.v)<0);
+    const exOpts=[{v:'ziyan',label:'Ziyan jurnalı (filtrə tabe)'},{v:'fin',label:'Maliyyə qeydləri (Gəlir/Məsrəf/Sərmayə/Kassa)'},{v:'fw',label:'Sahə işləri jurnalı'},{v:'maya',label:'Maya dəyəri cədvəli'},{v:'mayaiz',label:'Maya izahatı (qeyd-qeyd)'},{v:'audit',label:'Audit jurnalı'},{v:'anbar',label:'Anbar balansı (materiallar + istinad bayrağı)'},{v:'cilame',label:'Çiləmə jurnalı (dərman/gübrə işləri — sertifikasiya)'},{v:'kvartal',label:'Kvartallar (sahə, ağac, sort, torpaq sahibi, icarə)'},{v:'tabel',label:'Davamiyyət tabeli (seçilmiş ay)'}].filter(o=>_exM||['fin','maya','mayaiz','audit'].indexOf(o.v)<0);
     const exType=(exOpts.some(o=>o.v===s.exType)?s.exType:(exOpts.some(o=>o.v==='fin')?'fin':exOpts[0].v));
     const onExType=(e)=>set({ exType:e.target.value });
     const _csvEsc=(v)=>{ const t=String(v==null?'':v); return '"'+t.replace(/"/g,'""')+'"'; };
@@ -14080,6 +14250,17 @@ class Component extends DCLogic {
       if(t==='maya'){ const rows=[['Kvartal','Sort','Yığım','Hədəfli xərc','Ortaq pay','Cəmi','Maya']]; mayaKvBlocks.forEach(mb=>(mb.rows||[]).forEach(mr=>rows.push([mb.name,mr.sort,mr.kg,mr.direct,mr.share,mr.total,mr.maya]))); return rows; }
       if(t==='mayaiz') return [['Tarix','Sənəd','Kvartal','Sort','Tip','Təsvir','Tərəf','Verən/Ödəyən','Pay (₼)','Qeydin cəmi'],...mayaAllRows.map(r=>[r.date,r.docNo,r.kvName,r.sort,r.tipFull,r.desc,r.party,r.tapsOd,String(r.amtN).replace('.',','),String(r.fullStr).replace('qeydin cəmi ','')])];
       if(t==='audit') return [['Kim','Modul','Əməliyyat','Dəyişiklik','Nə vaxt'],...this.audit.map(a=>[a.who,a.module,a.action,a.diff,a.when])];
+      // — 27.10 (sahib: «nə tövsiyə edirsənsə»): KVARTAL siyahısı — icarə/subsidiya sənədləri üçün; ağac = əkilmiş (itki çıxılıb), tutum ayrıca —
+      if(t==='kvartal'){ const _c=(v)=>String(v).replace('.',','); const out=[['Bağ','Kvartal','Məhsul','Sahə (ha)','Cərgə','Ağac (əkilmiş)','Tutum (ağac)','Sortlar','Suvarma','İstifadə','Torpaq sahibi','Müqavilə sahəsi (ha)','İcarə haqqı (₼/ha)','Status']];
+        Object.keys(this.kvartals).forEach(id=>{ const kv=this.kvartals[id]; if(!kv||!this.farmMatch(kv.farm)) return; let pl=0; const so=[]; this.ekmeler.forEach(e=>{ if(e.kvartalId!==id) return; const n=this.ekmeTreesOf(e); pl+=n; if(n>0&&e.sort&&so.indexOf(e.sort)<0) so.push(e.sort); });
+          out.push([_farmLabelOf(kv.farm),(kv.label||''),(kv.product||''),_c(+this.kvAreaOf(kv).toFixed(2)),(kv.rows||''),pl,this.kvTreesOf(kv),so.join(', '),(kv.irrigation||''),(kv.tenure||''),(kv.owner||''),(this.nn(kv.leaseHa)>0?_c(this.nn(kv.leaseHa)):''),(this.nn(kv.leaseFee)>0?_c(this.nn(kv.leaseFee)):''),(this.kvArch(id)?'arxiv':'aktiv')]); });
+        return out; }
+      // — 27.10: DAVAMİYYƏT TABELİ — Sahə işləri → Davamiyyət tabında seçilmiş ay; hər gün × (aylıq işçi | günəmuzd kateqoriyası) bir sətir —
+      if(t==='tabel'){ const ay=(s.davAy||this._todayIso().slice(0,7)); const out=[['Tarix','Bağ','Növ','Ad / kateqoriya','Cins','Say','Status','Yazan','Qeyd']];
+        (s.userAttendance||[]).filter(a=>a&&String(a.date||'').slice(0,7)===ay&&this.farmMatch(a.farm)).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))).forEach(a=>{ const st=(a.pending?'təsdiq gözləyir':'qüvvədə'); const d=this.dmy(a.date), f=_farmLabelOf(a.farm);
+          (a.staff||[]).forEach(n=>out.push([d,f,'Aylıq işçi',n,'',1,st,(a.who||''),(a.note||'')]));
+          (a.gm||[]).forEach(g=>out.push([d,f,'Günəmuzd',(g.cat||''),(g.gender||''),this.nn(g.count),st,(a.who||''),(a.note||'')])); });
+        return out; }
       // — 27.08 (17.08 tapıntısı bağlandı): anbar CSV + orphan sütunu —
       if(t==='anbar'){ const stL={anbarda:'Anbarda',sahede:'Sahədə işlək',yararsiz:'Yararsız'};
         return [['Material','Vəziyyət','Bağ','Yer','Miqdar','Vahid','Qiymət (₼/vahid)','Silinmiş cərgəyə istinad'],
@@ -14094,7 +14275,7 @@ class Component extends DCLogic {
       this.finPays().filter(p=>this.farmMatch(p.kassa||p.farm||'f1')).forEach(p=>_xr.push({ iso:String(p.date||''), row:[(p.docNo||''),(p.dir==='in'?'Ödəniş — alınan':'Ödəniş — verilən'),this.dmy(p.date),_farmLabelOf(p.kassa||p.farm||'f1'),(p.recNo?('qeyd '+p.recNo):'ümumi (köhnədən yeniyə)'),(p.party||''),_xN(p.amount),'—',(p.cancelled||p.status==='ləğv'?'ləğv':'aktiv'),(p.note||'')] }));
       _xr.sort((a,b)=>a.iso<b.iso?1:(a.iso>b.iso?-1:0));
       return [['Sənəd','Növ','Tarix','Bağ','Kateqoriya/Məhsul','Tərəf','Məbləğ (₼)','Ödəniş','Status','Qeyd'],..._xr.map(x=>x.row)]; };
-    const _exNames={fin:'maliyye',fw:'sahe-isleri',maya:'maya-deyeri',mayaiz:'maya-izahat',audit:'audit',ziyan:'ziyan',anbar:'anbar',cilame:'cilame-jurnali'};
+    const _exNames={fin:'maliyye',fw:'sahe-isleri',maya:'maya-deyeri',mayaiz:'maya-izahat',audit:'audit',ziyan:'ziyan',anbar:'anbar',cilame:'cilame-jurnali',kvartal:'kvartallar',tabel:'davamiyyet-tabeli'};
     const exHint=((exOpts.find(o=>o.v===exType)||{}).label)+' — '+(s.activeFarm==='all'?'bütün bağlar':(_farmLabelOf(s.activeFarm)+' (yuxarıda seçilmiş bağ)'))+' · '+(_exRows(exType).length-1)+' sətir. «İxrac et» faylı yükləyir.';
     const exDownload=()=>{ const rows=_exRows(exType); const csv='\uFEFF'+rows.map(r=>r.map(_csvEsc).join(';')).join('\r\n');
       const nm='agri-'+_exNames[exType]+'-'+this._todayIso()+'.csv';
@@ -14261,7 +14442,7 @@ class Component extends DCLogic {
           winStr:(W?(W.from.split('-').reverse().join('.')+'–'+W.to.split('-').reverse().join('.')):'— təyin edin'), winColor:(W?'#475569':'#94a3b8'),
           stStr:(isDone?('✓ bitdi · '+this.dmy(done[srt])):(_wEnded?'! pəncərə bitib — bitdi işarələnsin?':(_winOut[srt]?('! '+_winOut[srt]+' yığım pəncərədən kənar'):'● davam edir'))),
           stColor:(isDone?'#475569':((_wEnded||_winOut[srt])?'#92400e':'#15803d')),
-          open:()=>set({ szSortEdit:{ farm:f.id, prod:p, sort:srt } }), kgStr:(viewIsOpen?(Math.round(FS.kg)+' kq'+(_yKgOf(srt)>0.004?(' (+'+Math.round(_yKgOf(srt))+' cavan)'):'')):'—'), costStr:(viewIsOpen?this.fmt(Math.round(FS.cost)):'—'),
+          open:()=>set({ szSortEdit:{ farm:f.id, prod:p, sort:srt } }), kgStr:(viewIsOpen?(Math.round(FS.kg)+' kq'+(_yKgOf(srt)>0.004?(' (+'+Math.round(_yKgOf(srt))+' cavan)'):'')):'—'), costStr:(viewIsOpen?(this.fmt(Math.round(FS.cost))+((_deferFS[f.id+'|'+srt]||0)>0.004?(' · −'+this.fmt(Math.round(_deferFS[f.id+'|'+srt]))+' növbəti sezona'):'')+((_carryIn[f.id+'|'+srt]||0)>0.004?(' · +'+this.fmt(Math.round(_carryIn[f.id+'|'+srt]))+' keçən sezondan'):'')):'—'),
           mayaStr:((viewIsOpen&&FS.kg>0)?(_fmt4(FS.cost/FS.kg)+' ₼/kq'):'—'),
           doneStr:(isDone?('✓ yığım bitdi · '+this.dmy(done[srt])):'● yığım davam edir'), doneColor:(isDone?'#475569':'#15803d'),
           toggleStr:(isDone?'Geri al':'Yığım bitdi'), toggle:()=>this._seasonSortDone(f.id,p,srt), canToggle:szCan }; });
@@ -14293,7 +14474,7 @@ class Component extends DCLogic {
         kvRows, kvHas:(kvRows.length>0), kvOpen:!!(s.szKvOpen||{})[key], kvToggle:()=>set({ szKvOpen:{ ...(s.szKvOpen||{}), [key]:!(s.szKvOpen||{})[key] } }),
         kvSumStr:(()=>{ const yN=kvRows.filter(r=>r.stStr!=='məhsuldar').length; const yC=_yP.reduce((a2,y)=>a2+y.cost,0); return 'Kvartallar ('+kvRows.length+')'+(yN?(' · '+yN+' cavan — '+this.fmt(Math.round(yC))+' sərmayə'):' · hamısı məhsuldar'); })(),
         kvHarvWarn:kvRows.some(r=>r.harvHas), archOpen:!!(s.szArchOpen||{})[key], archToggle:()=>set({ szArchOpen:{ ...(s.szArchOpen||{}), [key]:!(s.szArchOpen||{})[key] } }), archRows, archHas:(archRows.length>0), archStr:('Arxiv: '+archRows.length+' bağlı sezon'), canClose:szCan,
-        _gate:{ kgT, hT, sT, notDone, openFw, start:cur.start, costAllP, noHarvP },
+        _gate:{ kgT, hT, sT, notDone, openFw, start:cur.start, costAllP, noHarvP, carry:(viewIsOpen?(_deferFP[f.id+'|'+p]||null):null) },
         noHarvHas:(noHarvP>0.004), noHarvStr:('yığımsız kvartallarda '+this.fmt(Math.round(noHarvP))),
         closeGo:()=>set({ szClose:{ farm:f.id, prod:p, end:_todayIso0, reason:'' } }) }); }); });
     const szHas=(szProducts.length>0);
@@ -14316,6 +14497,7 @@ class Component extends DCLogic {
           const srts=(_szP.sortRows||[]).map(r=>String(r.sort||'')).filter(Boolean);
           const late=this.finAct().filter(r=>r&&r.kind==='gelir'&&!r.giKind&&r.farm===_szc.farm&&this.nn(r.qty)>0&&!((r.lotTake||[]).length)&&String(r.date||'')>e0&&srts.some(x=>{ const pr=String(r.product||''); return pr===x||pr.indexOf(x+' ')===0; }));
           return !late.length?{ ok:true, txt:'Son tarixdən sonrakı lotsuz satış yoxdur' }:{ ok:false, txt:('Son tarixdən ('+this.dmy(e0)+') sonra '+late.length+' lotsuz satış var: '+late.slice(0,3).map(r=>r.docNo+' · '+r.product+' '+Math.round(this.nn(r.qty))+' kq · '+this.dmy(r.date)).join('; ')+(late.length>3?' …':'')+' — bunlar YENİ sezona düşəcək, köhnə sezonun qalığı keçmir. Məhsul anbardadırsa əvvəl qalığı saxlama lotuna ayırın, satışı lotdan yazın.') }; })(),
+        ...((G.carry&&Object.keys(G.carry).length)?[{ ok:true, txt:('Yığımı bitmiş sortlardan sonrakı sahə xərci — '+this.fmt(Math.round(Object.values(G.carry).reduce((a2,v)=>a2+this.nn(v),0)))+' — yeni sezonun həmin sortlarının mayasına keçəcək (R-07g).') }]:[]),
         (!szcSuspect?{ ok:true, txt:'Satış öz yığımını üstələmir' }:{ ok:false, txt:('Satış öz yığımını üstələyir — yığılıb '+Math.round(G.hT)+' kq, satılıb '+Math.round(G.sT)+' kq. Maya məxrəci şübhəlidir; arxivdə «məxrəc şübhəli» nişanı qalacaq.') }) ]
         .map(c=>({ ...c, goHas:!!c.go, icon:(c.ok?'✓':'!'), rowStyle:('display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.5;'+(c.ok?'color:#0f172a':'color:#92400e')), iconStyle:('font-weight:700;flex:none;'+(c.ok?'color:#16a34a':'color:#b45309')) }));
       szcNeed=szcChecks.some(c=>!c.ok); const e=String(_szc.end||'');
@@ -14325,7 +14507,7 @@ class Component extends DCLogic {
     const szcVals={ szcOpen, szcTitle:(_szP?(_szP.label+' — sezonu bağla'):''), szcChecks, szcNeed, szcErr, szcErrHas:!!szcErr,
       szcEnd:(_szc?_szc.end:''), szcReason:(_szc?_szc.reason:''), szcNextStr:((_szc&&!szcErr)?(this.dmy(this._isoAdd(_szc.end,1))+' →'):'—'),
       szcOnEnd:(e)=>set({ szClose:{ ...(s.szClose||{}), end:e.target.value } }), szcOnReason:(e)=>set({ szClose:{ ...(s.szClose||{}), reason:e.target.value } }),
-      szcCancel:()=>set({ szClose:null }), szcSave:()=>{ if(!szcOk) return; const _G=_szP._gate; const _fl={}; if(szcSuspect) _fl.denomSuspect=true; if(!(_G.kgT>0.004)&&_G.costAllP>0.004) _fl.zyValue=Math.round(_G.costAllP*100)/100;
+      szcCancel:()=>set({ szClose:null }), szcSave:()=>{ if(!szcOk) return; const _G=_szP._gate; const _fl={}; if(szcSuspect) _fl.denomSuspect=true; if(_G.carry&&Object.keys(_G.carry).length) _fl.carryOut={ ..._G.carry }; if(!(_G.kgT>0.004)&&_G.costAllP>0.004) _fl.zyValue=Math.round(_G.costAllP*100)/100;
         this._seasonClose(_szc.farm,_szc.prod,_szc.end,String(_szc.reason||'').trim(),(Object.keys(_fl).length?_fl:null)); },
       szcSaveStyle:('min-height:44px;border:none;border-radius:9px;padding:0 18px;font-size:13.5px;font-weight:700;font-family:inherit;'+(szcOk?'background:#16a34a;color:#fff;cursor:pointer':'background:#cbd5e1;color:#fff;cursor:not-allowed')) };
     const _szr=s.szReopen||null; const _szrOk=!!(_szr&&szCan&&String(_szr.reason||'').trim().length>=3);
@@ -15704,6 +15886,32 @@ class Component extends DCLogic {
         amount:Math.round(srAmountN*100)/100, kvId:(sr.kvId||null), paid:(sr.paid!==false), retro:(sr.retro?1:undefined), date:sr.date, note:(sr.note||'').trim(), who, when };
       this.persistUser({ userFin:[rec, ...this.finList()], userAudit:[{ who, module:'Sərmayə', action:'yaradıldı', diff:('— → '+rec.docNo+' '+rec.cat+' '+this.fmt(rec.amount)+(rec.party?(' · '+rec.party):'')+(rec.paid?'':' · veriləcək')+(rec.tapsiran?(' · tapşırıq verən: '+rec.tapsiran):'')+(rec.paid?(' · ödəyən: '+(rec.odeyen||who)):'')+' · kassa: '+_farmLabelOf(rec.kassa)), when }, ...(s.userAudit||[])] });
       set({ drawer:null }); };
+    // — 27.10 İLKİN BORC QALIĞI modalı (Kassa & Balanslar → Alacaq/Verəcək başlığı): bağ + tərəf + istiqamət bir aktiv qeyd; ləğv səbəblə —
+    const ob=(s.obForm||null); const obOpen=!!ob; const _obF=this._pFarm();
+    const obCan=!!(_cwCur&&this.canSeeMoney()&&_obF);
+    const _obAll=(s.userOpenBal||[]);
+    const obPartyOpts=(!obOpen||!_obF)?[]:((ob.dir==='out')?[...this.regPartiesOf('Təchizatçı',_obF), ...this.landOwnersOf(_obF)]:this.regPartiesOf('Müştəri',_obF)).map(String).filter((x,i,a)=>x&&a.indexOf(x)===i).map(n=>({ v:n, label:n }));
+    const _obAmtN=obOpen?this._pnum(ob.amount):0; const _obT=this._todayIso();
+    const _obDup=obOpen?_obAll.find(o=>o&&o.status!=='ləğv'&&o.farm===_obF&&o.dir===ob.dir&&o.party===ob.party):null;
+    const obErr=!obOpen?'':(!ob.party?'Tərəfi seçin':(!(isFinite(_obAmtN)&&_obAmtN>0)?'Məbləğ 0-dan böyük olmalıdır':(!ob.date?'Tarixi yazın':((ob.date>_obT)?'Tarix gələcəkdə ola bilməz':(_obDup?('Bu tərəfin ilkin qalığı artıq var ('+this.fmt(this.nn(_obDup.amount))+') — əvvəl onu ləğv edin'):(this.lockBad(ob.date,_obF)?'Bu tarix bağlı dövrdədir':''))))));
+    const obOk=obOpen&&!obErr;
+    const obList=_obAll.filter(o=>o&&o.farm===_obF).slice().sort((a,b)=>String(b.when||'').localeCompare(String(a.when||''))).map(o=>{ const cx=(o.status==='ləğv');
+      return { key:o.id, party:o.party, dirStr:(o.dir==='in'?'bizə borcludur':'biz borcluyuq'), amtStr:this.fmt(this.nn(o.amount)), dateStr:this.dmy(o.date), note:(o.note||''), noteHas:!!o.note, cx, act:!cx, cxStr:(cx?('ləğv edilib — '+(o.cancelReason||'')):''),
+        rowStyle:('display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-top:1px solid #f1f5f9;'+(cx?'opacity:.55':'')),
+        cancelAsk:()=>set({ obForm:{ ...ob, cxId:o.id, cxWhy:'' } }) }; });
+    const obCx=(obOpen&&ob.cxId)?_obAll.find(o=>o.id===ob.cxId):null; const _obCxWhy=String((ob&&ob.cxWhy)||'').trim();
+    const obH={ dirIn:()=>set({ obForm:{ ...ob, dir:'in', party:'' } }), dirOut:()=>set({ obForm:{ ...ob, dir:'out', party:'' } }),
+      onParty:(e)=>set({ obForm:{ ...ob, party:e.target.value } }), onAmount:(e)=>set({ obForm:{ ...ob, amount:e.target.value } }), onDate:(e)=>set({ obForm:{ ...ob, date:e.target.value } }), onNote:(e)=>set({ obForm:{ ...ob, note:e.target.value } }),
+      onCxWhy:(e)=>set({ obForm:{ ...ob, cxWhy:e.target.value } }), cxBack:()=>set({ obForm:{ ...ob, cxId:null, cxWhy:'' } }),
+      close:()=>set({ obForm:null }),
+      save:()=>{ if(!obOk) return; const who=this.currentUserName(), when=this.nowStr(); const rec={ id:('ob'+Date.now()), farm:_obF, party:ob.party, dir:ob.dir, amount:Math.round(_obAmtN*100)/100, date:ob.date, note:String(ob.note||'').trim()||undefined, who, when };
+        this.persistUser({ userOpenBal:[rec, ..._obAll], userAudit:[{ who, module:'Kassa & Balanslar', action:'ilkin qalıq', diff:('— → '+rec.party+' · '+(rec.dir==='in'?'bizə borcludur':'biz borcluyuq')+' '+this.fmt(rec.amount)+' · tarix '+this.dmy(rec.date)+' · '+_farmLabelOf(_obF)+' · kassaya/gəlirə/xərcə düşmür'+(rec.note?(' · qeyd: '+rec.note):'')), when }, ...(s.userAudit||[])] }, 'İlkin qalıq yazıldı — yalnız tərəfin balansına');
+        set({ obForm:{ dir:ob.dir, party:'', amount:'', date:ob.date, note:'' } }); },
+      cxSave:()=>{ if(!obCx||_obCxWhy.length<3) return; const who=this.currentUserName(), when=this.nowStr();
+        this.persistUser({ userOpenBal:_obAll.map(o=>o.id===obCx.id?{ ...o, status:'ləğv', cancelReason:_obCxWhy, cancelBy:who, cancelWhen:when }:o), userAudit:[{ who, module:'Kassa & Balanslar', action:'ilkin qalıq ləğv', diff:(obCx.party+' '+this.fmt(this.nn(obCx.amount))+' ('+(obCx.dir==='in'?'bizə borcludur':'biz borcluyuq')+') → ləğv · səbəb: '+_obCxWhy), when }, ...(s.userAudit||[])] }, 'İlkin qalıq ləğv edildi');
+        set({ obForm:{ ...ob, cxId:null, cxWhy:'' } }); } };
+    const obGo=(dir)=>()=>{ if(!obCan){ this._fireToast(_obF?'Rolunuz bu modulda yalnız baxa bilər.':'Əvvəl yuxarıdan bağ seçin — ilkin qalıq bağa yazılır.'); return; } set({ obForm:{ dir, party:'', amount:'', date:_obT, note:'' } }); };
+    const _obSeg=(on)=>('flex:1;min-height:40px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;'+(on?'background:#16a34a;color:#fff;border:1px solid #16a34a':'background:#fff;color:#334155;border:1px solid #e2e8f0'));
     // — Kassa əməliyyatı: köçürmə / sahibkar çıxışı / mədaxil / məxaric —
     const ksOpOpts=[{v:'transfer',label:'Bağlararası köçürmə'},{v:'cixis',label:'Sahibkar çıxışı'},{v:'medaxil',label:'Mədaxil (digər)'},{v:'mexaric',label:'Məxaric (digər)'}];
     const ksIsTransfer=(ks.op||'transfer')==='transfer'; const ksShowParty=(ks.op==='medaxil'||ks.op==='mexaric');
@@ -16503,6 +16711,9 @@ class Component extends DCLogic {
     __rvT('forms-son');
     return {
       showLogin: !s.loggedIn, showApp: s.loggedIn,
+      ...(()=>{ const fz=this._saFrozen(); return { saFrozenOn:!!fz, saFrozenReason:(fz&&fz.reason)?('Səbəb: '+fz.reason):'' }; })(),
+      ...(()=>{ const ss=this._saImp(); if(!ss) return { saImpOn:false }; const _e=new Date(ss.exp); const left=String(_e.getHours()).padStart(2,'0')+':'+String(_e.getMinutes()).padStart(2,'0');
+        return { saImpOn:true, saImpTxt:('Shoomla dəstək · '+ss.adminName+' · '+(ss.mode==='A'?'A — auditli':'B — səssiz')+' · bitir '+left), saImpEnd:()=>this._saImpEnd(), saImpExt:()=>this._saImpExt() }; })(),
       email:s.email, password:s.password,
       onEmail: (e) => set({ email:e.target.value }), onPass: (e) => set({ password:e.target.value }),
       login: () => { const em=String(s.email||'').toLowerCase();
@@ -16512,6 +16723,7 @@ class Component extends DCLogic {
         // — QA 16.08 fix (rol-körpüsü bugu): qeydiyyatsız e-poçt (məs. köhnə demo gunel@/tural@) girib rolsuz («tanınmayan → tam») qalırdı;
         //   icazəli girişlər = baza 3 real hesab + Sistem girişində yaradılanlar (rol matrisi məhz onlara işləyir) —
         const _okEm=['sahib@agroshefa.az','resad@agroshefa.az','aqronom@agroshefa.az', ...(((s.userSysUsers)||[]).map(u=>String(u.email||'').toLowerCase()))];
+        if(this._saFrozen()&&!this._saImp()){ _sesAud('⛔ giriş cəhdi','hesab dondurulub — lisenziya tələb olunur', em); this._fireToast('Hesabınız dondurulub — davam etmək üçün lisenziyanı yeniləyin.'); return; }
         if(!_okEm.includes(em)){ _sesAud('⛔ giriş cəhdi','qeydsiz e-poçt — hesab tapılmadı', em); this._fireToast('Bu e-poçtla hesab tapılmadı — Reyestr → Sistem girişi bölməsində istifadəçi yaradılmalıdır.'); return; }
         const _r=this.currentUserRole(); const _known=this.roleNamesAll.includes(_r);
         let _v='dashboard';
@@ -16747,7 +16959,7 @@ class Component extends DCLogic {
         list.push({ label:(_open?'Daha az ▴':'Daha çox ▾'), style:(_st(false)+'border-style:dashed;'), select:()=>set({ finMoreOpen:!_open }) }); return list; })(),
       vReyestr:s.view==='reyestr', vAudit:s.view==='audit',
       // dashboard
-      heroCards, borcCards, ilCards, goSermayeTab:()=>set({ view:'maliyye', finTab:'sermaye' }), goXercTab:()=>set({ view:'maliyye', finTab:'xerc' }), chartMonths, seasonYield, seasonYieldHas, seasonYieldEmpty:!seasonYieldHas, recentOps,
+      heroCards, borcCards, ilCards, goSermayeTab:()=>set({ view:'maliyye', finTab:'sermaye' }), goXercTab:()=>set({ view:'maliyye', finTab:'xerc' }), chartMonths, chartTicks, chartNet, chartNetStyle, chartYear, chartGT, chartXT, chartGap, chartCumG, chartCumX, chartCrossShow, chartCrossLine, chartCrossLbl, chartCrossText, seasonYield, seasonYieldTotal, seasonYieldHas, seasonYieldEmpty:!seasonYieldHas, recentOps,
       // fermalar
       termToggle,
       showLandFilt:(s.view==='fermalar'), landFiltToggle:()=>set({ landFiltOpen:!landFiltOpen }),
@@ -16904,12 +17116,17 @@ class Component extends DCLogic {
       // — S6 import exposures —
       impTabOn, impOpenGo:()=>set({ impAsk:impTab, impRaw:'', impMap:null, impHdr:true }), impOpen, impLbl:(impC?impC.lbl:''),
       impFwGo:()=>set({ impAsk:'fwj', impRaw:'', impMap:null, impHdr:true }), impIsJrn:!!(impC&&impC.jrn),
+      obOpen, obCan, obGoIn:obGo('in'), obGoOut:obGo('out'), obH, obPartyOpts, obPartyVal:(ob&&ob.party)||'', obAmtVal:(ob&&ob.amount)||'', obDateVal:(ob&&ob.date)||'', obNoteVal:(ob&&ob.note)||'', obDateMax:_obT,
+      obErr, obErrHas:!!obErr, obSaveStyle:('border:none;border-radius:9px;padding:10px 18px;min-height:44px;font-size:14px;font-weight:600;font-family:inherit;'+(obOk?'background:#16a34a;color:#fff;cursor:pointer':'background:#cbd5e1;color:#fff;cursor:not-allowed')),
+      obInStyle:_obSeg(!!(ob&&ob.dir==='in')), obOutStyle:_obSeg(!!(ob&&ob.dir==='out')), obFarmStr:(_obF?_farmLabelOf(_obF):''), obPartyLbl:((ob&&ob.dir==='out')?'Təchizatçı / torpaq sahibi':'Müştəri'),
+      obList, obListHas:obList.length>0, obCxOpen:!!obCx, obCxStr:(obCx?(obCx.party+' · '+this.fmt(this.nn(obCx.amount))):''), obCxWhyVal:(ob&&ob.cxWhy)||'', obNoCx:!obCx,
+      obCxStyle:('border:none;border-radius:9px;padding:10px 18px;min-height:44px;font-size:14px;font-weight:600;font-family:inherit;'+(_obCxWhy.length>=3?'background:#dc2626;color:#fff;cursor:pointer':'background:#cbd5e1;color:#fff;cursor:not-allowed')), impInfoStr:((s.impAsk==='anb')?'Hər sətir anbara bir partiya kimi düşür (aktiv bağ). Kassa, borc və məsrəf YARANMIR — «Köhnə qeyd» alışı ilə eyni. Material əvvəlcə Reyestr → Materiallar-da olmalıdır. Qiymət boşdursa partiya qiymətsiz qalır (maya üçün sonra «Toplu qiymət ver»). XƏTA sətirləri yazılmır — qalanlar yazılır.':((s.impAsk==='fwj')?'Hər sətir «tamamlandı» jurnal qeydi kimi yazılır — pul, anbar və davamiyyət dəyişmir. XƏTA sətirləri yazılmır — qalanlar yazılır.':'Dublikat qaydası: mövcud qeydlə eyni adda sətir YALNIZ BOŞ sahələri doldurur (mövcud dəyər əzilmir); baza qeydləri toxunulmur. XƏTA sətirləri yazılmır — qalanlar yazılır.')),
       // — 29.08 sahib təsdiqi: İmport/İxrac toolbar-ı səhifə başlığında, BÜTÜN import/ixraclı tablara; ikonlar file-input/file-output (sənaye konvensiyası: ox sənədə girir / sənəddən çıxır) —
-      impHdrImpOn:((s.view==='emeliyyatlar')||(s.view==='reyestr'&&impTabOn)),
-      impHdrImpGo:()=>set({ impAsk:(s.view==='reyestr'?impTab:'fwj'), impRaw:'', impMap:null, impHdr:true }),
-      exHdrOn:((s.view==='emeliyyatlar')||(s.view==='materiallar')||(s.view==='maliyye')||(s.view==='reyestr'&&impTabOn&&impTab!=='fwj')),
+      impHdrImpOn:((s.view==='emeliyyatlar')||(s.view==='materiallar'&&this.canSeeMoney())||(s.view==='reyestr'&&impTabOn)),
+      impHdrImpGo:()=>set({ impAsk:(s.view==='reyestr'?impTab:(s.view==='materiallar'?'anb':'fwj')), impRaw:'', impMap:null, impHdr:true }),
+      exHdrOn:((s.view==='emeliyyatlar')||(s.view==='materiallar')||(s.view==='fermalar')||(s.view==='maliyye')||(s.view==='reyestr'&&impTabOn&&impTab!=='fwj')),
       exHdrTitle:((s.view==='reyestr')?'Bu tabın siyahısını CSV çıxar — sütunlar import şablonu ilə uyğundur':'Bu tabın hesabatını CSV kimi çıxar'),
-      exHdrGo:()=>{ if(s.view==='reyestr'){ _regExGo(); return; } set({ drawer:'export', exType:(s.view==='emeliyyatlar'?'fw':(s.view==='materiallar'?'anbar':((s.finTab==='ziyan')?'ziyan':((s.finTab==='maya')?'maya':'fin')))) }); },
+      exHdrGo:()=>{ if(s.view==='reyestr'){ _regExGo(); return; } set({ drawer:'export', exType:(s.view==='emeliyyatlar'?(fwTab==='davamiyyet'?'tabel':'fw'):(s.view==='fermalar'?'kvartal':(s.view==='materiallar'?'anbar':((s.finTab==='ziyan')?'ziyan':((s.finTab==='maya')?'maya':'fin'))))) }); },
       impClose:()=>set({ impAsk:null, impRaw:'', impMap:null }), impRawVal:impRaw, onImpRaw:(e)=>set({ impRaw:e.target.value, impMap:null }),
       impHdrOn, impHdrTgl:()=>set({ impHdr:!impHdrOn, impMap:null }), impColOpts, impMapRows, impPrevRows, impPrevHas:(impPrevRows.length>0),
       impCntStr, impHasRows:(impBody.length>0), impNoRows:(impBody.length===0), impSaveGo, impSaveN,

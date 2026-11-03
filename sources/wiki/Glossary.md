@@ -1,6 +1,6 @@
 ---
 type: glossary
-updated: 2026-10-11
+updated: 2026-10-28
 tags: [glossary]
 ---
 # Glossary (AZ ⇄ EN)
@@ -40,3 +40,8 @@ tags: [glossary]
 - **Motor-saat** — texnikanın iş saatı; saatlıq sürücü ödənişinin əsası. [[Texnika]]
 - **Ənənəvi / İntensiv / Superintensiv** — bağ sinfi (ağac/ha, meyvə növünə görə). [[Araşdırma - Bağ intensivliyi 2026-10-07]]
 - ~~Kanal~~ — 06.10-da çıxıb, əvəzi Satış növü: Yerli / İxrac. [[Sales Channels]]
+- **Tenant / Müştəri** — platformada ayrıca təsərrüfat hesabı (məs. AgroŞəfa MMC). [[Super Admin]]
+- **Super admin** — platforma operatoru (Shoomla) rolları: Owner · Dəstək · Analitik. [[Super Admin]]
+- **Dəstək girişi (impersonation)** — adminin müştəri profilinə daxil olması: **A auditli** / **B səssiz**, 30 dəq. [[Super Admin]]
+- **Dondurulub** — müştəri hesabının statusu: giriş bağlı, data saxlanır. [[Super Admin]]
+- **Tarif** — Başlanğıc · Standart · Pro; bağ limiti + aylıq ödəniş. [[Super Admin]]

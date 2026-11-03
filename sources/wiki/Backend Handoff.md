@@ -246,6 +246,7 @@ backend-də **ID ilə** qurulmalıdır (R-25; prototip ad-əsaslıdır — renam
 - **R-07c Məcburi artıq sərf** (doza normadan artıq) məhsulun mayasına daxildir (IAS 2 normal itki), izahatda ayrıca tip ilə.
 - **R-07d Yığımsız sezon** (0 kq) bağlananda xərc avto Ziyan qeydi; yenidən açma silir.
 - **R-07e Cavan kvartal = sərmayə (IAS 16):** `userKvMature{kvId:il}` və ya default (ən erkən əkmə ili + N−1; Alma intensiv 3 / ənənəvi 5, Şaftalı 3, digər 3); baxılan sezonun başlanğıc ili < il → kvartalın bütün xərci sort mayasına girmir, «cavan bağ qoyuluşu» (törəmə, pul hərəkəti yox). v2: çoxillik cəm + amortizasiya.
+- **R-07g Yığımdan sonrakı xərc (30.10):** `sortDone[sort]=D` olan sortda `date > D` VƏ sahə tipli xərc (Qablaşdırma/Logistika/tara amort./yığım işinin sərfi+`srcFw` əməyi XARİC) o sorta düşən hissəsi (birbaşa + kvartal hovuzunun kq payı + bağ hovuzunun ha→kq payı) bu sezon mayasından ÇIXIR; bağlanmada `carryOut{"kvId|sort":₼}` sezon sətrinə yazılır, növbəti sezonda həmin kvartal·sorta birbaşa xərc (ikinci dəfə ötürülmür); reopen silir. Yığımsız sezonun Ziyan məbləği (R-07d) ötürülən hissəsiz hesablanır.
 - **R-07f Sort yığım pəncərəsi:** `userSortWin{"bağ|sort":{from:MM-DD,to:MM-DD}}` — yalnız siqnal (kənar yığım amber), sezon sərhədi DEYİL. Bağlı sezona gec qeyd: amber + səbəb məcburi (server: 422 səbəbsiz).
 - **R-41a əlavə:** xərc yalnız ÖZ bağının lotuna bağlana bilər (başqa bağ → 422).
 - **R-08 Sərf mənbə partiyasının qiyməti ilə** qiymətləndirilir (default götürmə = ən köhnə partiya, FIFO); qiymətsiz mənbədən sərf susqun 0 deyil — «maya NATAMAMDIR» xəbərdarlığı + Toplu qiymət yolu.
@@ -563,3 +564,28 @@ izah mətnləri ilə uyuşdurulsun.
 **UI-runtime q eydi (yalnız prototip):** köhnə runtime kontrollu date-input görüntüsünü dondururdu — lot tarixi «sərbəst» input + didUpdate sinxronu ilə həll olundu; DIGƏR tarix sahələri eyni riski daşıyır (MOBİL rebuild-də düzəlməli). Serverə aid deyil.
 
 Bağlantılar: [[Roadmap]] · [[Decisions]] · [[Regression Checklist]] · [[Finance Model]] · [[Cost Price]] · [[Materials and Stock]] · [[Land Hierarchy]] · [[Field Work and Brigadier]]
+
+## 2026-10-27 — İlkin borc qalığı (`userOpenBal`)
+- Sxem: `{id, farm, party, dir:'in'|'out', amount, date, note?, who, when, status?:'ləğv', cancelReason?, cancelBy?, cancelWhen?}`. Unikal: (farm, party, dir) üzrə bir aktiv qeyd.
+- Qayda: kassa/gəlir/xərc/maya hesablarına GİRMİR; yalnız tərəf ledger-i. AR tərəfdə açılış seed-i (FIFO ilk), AP tərəfdə ən köhnə borc (`ob:id`). Ödəniş tarixi ≥ ilkin qalıq tarixi. Dəyişiklik yoxdur — ləğv + yeni qeyd (audit).
+- Anbar ilkin qalığı importu: `userMaterials` qeydi `buy:null, imp:1, qty0` («Köhnə qeyd» alışı ilə eyni).
+
+## ⭐ PLATFORMA / SUPER ADMIN (28.10.2026 — prototip: `Super Admin.dc.html`; plan: `hesabat/Super Admin planı - 2026-10-28.md`)
+**Prototip həddi:** bütün axın eyni brauzerdə localStorage ilə işləyir (`saPlatform.v1` + real tenant `agriUserData.v1` YALNIZ OXU). Aşağıdakıların HAMISI serverdə icra olunmalıdır — client qapıları UX-dır.
+**Varlıqlar:**
+- `platform_admins` {id, name, email, role ∈ owner|support|analyst, active, created} — müştəri istifadəçilərindən AYRI cədvəl, ayrıca auth (ayrı domen/route) + MFA məcburi.
+- `tenant_commercial` {tenant_id, status ∈ aktiv|sınaq|dondurulub, status_reason, plan ∈ start|std|pro, farm_limit, start, expiry} — platformanın öz datası (müştəri datası deyil). Tarif: Başlanğıc 49₼/1 bağ · Standart 119₼/3 · Pro 249₼/5; artıq hər bağ +30₼/ay (qiymətlər sahib təsdiqi gözləyir). Aylıq = 0, status ≠ aktiv.
+- `tenant_notes` {tenant_id, text, admin_id, ts} — müştəriyə görünmür.
+- `impersonation_sessions` {id, tenant_id, admin_id, mode ∈ A|B, reason, start, exp (=start+30 dəq), ended_at, end_code ∈ imp_end|imp_expire}.
+- `platform_audit` (append-only, UPDATE/DELETE YOX) {id, ts, admin_id, admin_name, role, action, tenant_id?, mode?, reason?, detail}. action: login · imp_start · imp_end · imp_expire · imp_change · lic · status · note · admin_add · admin_role · admin_state · export.
+**Qaydalar (server təkrar icra edir):**
+- **P-01 Rol qapısı:** owner — hamısı; support — müştəri siyahısı/profili, impersonation, qeyd; analyst — yalnız aqreqat statistika, müştəri adları MASKALI. Qapı API-də (403 RBAC), menyu gizlətməsi kifayət deyil.
+- **P-02 Son Owner qorunur:** son aktiv owner deaktiv edilə / rolu endirilə bilməz; admin özünü deaktiv edə bilməz (409).
+- **P-03 Impersonation:** bir admin üçün eyni anda 1 aktiv sessiya; 30 dəq sonra token avtomatik bitir; admin dəyişəndə/çıxanda sessiya bağlanır. Token qısa ömürlü, tenant_id + session_id daşıyır; client `#saImp=` hash-i prototip əvəzidir.
+- **P-04 A (auditli):** reason ≥10 simvol MƏCBURİ (422); girişin özü + sessiya ərzində HƏR mutasiya tenant auditinə `who='Shoomla dəstək (admin)'`, `rol='Shoomla dəstək'`, `saImp=session_id` ilə yazılır.
+- **P-05 B (səssiz, sahib qərarı 28.10):** reason TƏLƏB OLUNMUR; tenant auditinə HEÇ NƏ yazılmır; giriş + hər mutasiya `platform_audit`-ə `imp_change` kimi (modul · əməliyyat · diff). ⚠ Qeydlərin `who/createdBy` sahələrində tenant sahibinin adı görünür — mübahisədə yeganə həqiqət mənbəyi platform_audit-dir. Hüquqi qeyd: müqavilədə/istifadə şərtlərində bu giriş növü üçün bənd lazımdır (AZ «Fərdi məlumatlar» qanunu — yazılı razılıq).
+- **P-06 Lisenziya:** dəyişiklik səbəb ≥5 (422); R-51 — farm_limit < aktiv bağ → 409 (SƏRT BLOK); dəyişiklik diff-i (tarif/limit/bitmə/aylıq) audit-ə.
+- **P-07 Dondurma:** səbəb ≥5; dondurulmuş tenant aylıq gəlirə girmir; data silinmir. **Sahib qərarı 28.10: tenantın BÜTÜN istifadəçiləri üçün giriş TAM bağlanır** (login → 403 + «lisenziya tələb olunur» mesajı; açıq sessiyalar ləğv olunur; cəhd tenant auditinə). Platforma dəstək sessiyası keçir.
+- **P-08 Xəbərdarlıqlar (törəmə):** bitib (expiry<bu gün) · ≤30 gün qalıb · ≥14 gün aktivlik yox · farms ≥ limit.
+- **P-09 Statistika:** aqreqatlar tenant datasından törəyir (sahə = Σ cərgə×uzunluq×cərgə arası; yığım = tamamlanmış yığım sortSplit; satış = ləğvsiz gəlir). Benchmark müştərilərə göstəriləcəksə — ≥3 tenant həddi (v2).
+- **P-10 İxrac:** CSV ixracı özü audit-ə düşür.

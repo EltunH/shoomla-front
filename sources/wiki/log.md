@@ -5,6 +5,125 @@ tags: [log]
 ---
 # Build log
 
+## [2026-11-03 · 1] docs | Task 22 zay — sual sənədi (Word)
+- `hesabat/Zay məhsul - suallar - 2026-11-03.docx`: 5 bölmə · 13 sual — zayın tərifi, taleyi, qiymət %, normal zay %, ayrılma vaxtı, sort/kvartal izi, ölçü, siniflər · ★ maya A/B/C rəqəmli cədvəllə (tövsiyə B: əlavə məhsul, satışı xərci azaldır) · atılan zay ↔ Ziyan · kim yazır · hesabat istəkləri. Sahib doldurur (lazımsa sahədə).
+
+## [2026-10-30 · 2] rebuild | MOBİL ×4 — 4a + R-07g
+- Skelet ×2 2 501 431 bayt · tpl JSON round-trip ✓ · logic === DC ✓ · parse ✓ · `_deferFP` + `chartCumG` içində ✓ · support.js eyni · bundle telefon + iphone (2,6 MB). Sahib telefona köçürür.
+- Wiki: Backlog 30.10 (növbə, Aqronom 2-ci tur, v2 əlavələri: R-07g CSV, 4b kassa xətti, ildə iki əkin) · Decisions 30.10 · Handoff R-07g · log 30.10·1–2.
+
+## [2026-10-30 · 1] feat | Dashboard 4a (12 ay) · R-07g yığımdan sonrakı xərc → gələn sezon
+- **4a:** «Gəlir və xərc · 2026» — üst panel ilin əvvəlindən cəm xətləri (gəlir/xərc, «Ay: gəlir xərci keçdi» işarəsi yalnız keçid olanda), alt panel 12 ay xərc sütunu; gələcək aylar boz; cari ay qalın; mobil (M): yalnız ən böyük ayın yazısı. Ox addımı [1,1.5,2,2.5,3,4,5,6,8,10]. Test datası: 0/6k/12k/18k, xalis −8 562,50 ₼, 375px daşma yox. Köhnə 1b mobil sətir görünüşü çıxdı (12 ay sətir kimi uzun idi).
+- **R-07g:** `_kvL/_kvPL` logları (tarix, məbləğ, sort, sahə?) · `_fldR` (Qablaşdırma/Logistika/srcFw yığım → saxla) · sort sətrində `def` çıxılır · `_deferFP` → `_gate.carry` → bağlamada `carryOut` · növbəti sezonda `_carryIn` birbaşa xərc · reopen silir. UI: Sezonlar sort xərci «· −X növbəti sezona» / «· +X keçən sezondan»; maya kvartal sətri «Cəm» eyni; bağlama pəncərəsində ✓ sətir.
+- **Real dataya təsir (gözlənilən):** Quba · Alma — Golden/Rozblov (bitdi 25.09) 845→430 ₼, hər biri −415 ₼ növbəti sezona; Fuji (bitməyib) 1 141 dəyişmədi; sezon cəmi 2 933 → 2 102 ₼.
+- **E2E (JS, istifadəçi preview, snapshot→bərpa 552 328 bayt ✓, qa qeydi 0):** f1k1-ə 30.10 tarixli Əməliyyat 900 + Logistika 600 (sortsuz) → Fuji +500 · Golden/Rozblov +200 və təxirə +300 ✓ (dəqiq) · bağlama pəncərəsi «1 431 ₼ keçəcək» ✓ · bağla → carryOut {f1k1|Golden:715,48, f1k1|Rozblov:715,48} ✓ · yeni sezon Golden/Rozblov 715 ₼ «+715 keçən sezondan» ✓ · yenidən aç → carryOut yox, 3 002 ₼ geri ✓.
+- Məhdudiyyət: maya-izahat CSV ötürülən hissəni ayrıca sətir kimi göstərmir (v2 adayı).
+- ⏳ MOBİL ×4: kanonik dəyişdi — növbəti batch.
+
+## [2026-10-29 · 6] ui | Dashboard qrafikləri — təklif 1b + 2b (sahib: «1 və 2 xəşuma gəldi, 3 lazƒ±m deyil»)
+- Təklif səhifəsi: `hesabat/Qrafik redizayn təklifi - 2026-10-29.dc.html` (diagram-design repo-su müzakirə olundu: birbaşa istifadə olunmur — statik diaqram alətidir; qaydaları götürüldü). 3a/3b rədd.
+- **Aylıq gəlir/xərc:** sütun üstündə məbləğ (k-format) · ₼ oxu + 4 şəbəkə xətti («nice» addım) · ayın altında xalis (+ yaşıl / − qırmızı) · başlıqda 6 ayın xalisi · 210→180px. Mobil (`chartMob`): ay = sətir (üfüqi gəlir/xərc zolaqları + xalis), 44px.
+- **Yığım faktı:** bir rəng #16a34a · pay % · başlıqda cəm (`seasonYieldTotal`). `_syColors` artıq istifadə olunmur (zərərsiz qalıq).
+- QA (JS, istifadəçi preview, data yazısı YOX): masaüstü mətn tərkibi ✓ (0–8k ox, 6 ay, xalis −8 562,50 ₼) · yığım 120 kq, 46/42/4/4/4%, 5 bar eyni rəng ✓ · mobil 375px: 6 sətir × 44px, daşma yox ✓ · DOM 673.
+- Qeyd: başlıqdakı xalis = son 6 ay (yuxarıdakı illək kartlardan fərqli ola bilər — etiketdə «son 6 ay»).
+- ⏳ MOBİL ×4: kanonik dəyişdi — növbəti batch.
+
+## [2026-10-29 · 5] qa+rebuild | #257 A-rejim rol turu PASS · MOBİL ×4 rebuild
+- **#257 (JS-skript, istifadəçi preview):** snapshot sessionStorage `__qa2910U/P` (548 545 / 6 117) → A sessiyası (Nicat, support) → reload: banner ✓, müştəri auditi +1 «dəstək girişi» `who:'Shoomla dəstək (Nicat Həsənov)'`, `rol:'Shoomla dəstək'`, saImp ✓ · Bağlar & Torpaq → Kvartal→Parsel: audit +1 «avto-qeyd: terminology» eyni möhürlə ✓ · «Sessiyanı bitir» → session null, platforma imp_end ✓ · bayt-dəqiq bərpa (eqU/eqP) → reload → 548 545, audit 1 848, terminologiya Kvartal ✓. Snapshot açarları `''` (alət silməyə icazə vermir).
+- **MOBİL ×4:** skelet ×2 2 492 845 bayt (tpl 987 728 + logic 1 387 946) — tpl JSON round-trip ✓ · logic === DC ✓ · parse ✓ · `_saImpExt` içində ✓ · support.js eyni · bundle ×2 (telefon, iphone) 2,6 MB. **Sahib `agri-mobil-telefon.html`-i telefona yenidən köçürməlidir.**
+- Qalan: aqronom 2-ci tur cavabı · donma məlumatı (sahibdən) · real istifadə.
+
+## [2026-10-29 · 4] docs | Aqronom cavabları (1-ci tur, WhatsApp) analizi + 2-ci tur sənədi
+- Cavablardan qəbul edilən (aqronom təsdiqi gözlənilir): çən qarışığı bəli · fərqli icra = amber + səbəb · müşahidə həftədə 1–2, foto məcburi · sabit siyahı (16 ad) · mövsüm planı var, plandankənar tövsiyə işarələnir + müəllif məsuliyyəti · telefon + kompüter.
+- Cavabsız/natamam: 13 preparat cədvəli (ad·doza·PHI) · 7a–d PHI qaydası · 14a doza % · 3 nəticə qeydi · 6 fazalar · 1b, 4b–c, 9, 10a/d/e, 11, 12 internet. Siyahıda alma qurdu və mənənə yoxdur.
+- Sənəd: `hesabat/Aqronoma suallar - 2-ci tur - 2026-10-29.docx` (5 bölmə: təsdiq · ★ 6 sual + 15 sətirlik preparat cədvəli · siyahı/faza yoxlaması · istəyə bağlı · hazırlıq meyarları). Sahib aqronoma göndərir.
+
+## [2026-10-29 · 3] feature | Sessiya uzatma «+15 dəq» (sahib: «uzatma düyməsi olsun»)
+- Səbəb: 30 dəq limiti qalır (unudulmuş sessiya riski), amma iş yarımçıq qalmasın. Qayda: hər klik +15 dəq, cəmi başlanğıcdan ən çox **120 dəq**; limitdə amber toast «yeni səbəblə yeni sessiya açın». Hər uzatma platforma auditinə `imp_extend` («+15 dəq · cəmi N dəq»); müştəri auditinə yazılmır.
+- Yer: Super Admin sessiya banneri + kanonik faylda narıncı pill (`_saImpExt`, eyni qayda). `imp_expire` detalı «30 dəqiqə doldu» → «vaxt doldu».
+- QA (skript, bayt-dəqiq bərpa 4 989 bayt, reload sonrası session yox): düymə 44px ✓ · 1-ci klik +15 dəq, audit +1 imp_extend ✓ · 2-ci klik limitdə +0, audit +0, toast ✓. Kanonik tərəf: parse-assert PASS, canlı klik #257 turu ilə birgə.
+- ⏳ MOBİL ×4: kanonik yenidən dəyişdi — növbəti batch.
+
+## [2026-10-29 · 2] build | MOBİL ×4 REBUILD — 28.10·8/·9 yığını
+- Kanonikdən: tpl 987 492 (dəyişməyib, köhnə ilə ===) + logic əvəz olundu → `agri-mobil.html` + `safari-src` 2 491 666 bayt ×2 (round-trip tpl/logic PASS) · iphone + telefon bundle 2,6 MB · support.js root ilə eyni · yükləmədə konsol xətası 0.
+- Qalan: #257 A-rejim klik turu · donma ölçüsü (sahibdən tab/vaxt məlumatı gözlənilir) · tarif qiymətləri.
+
+## [2026-10-29 · 1] perf+handoff | «tab yenə donur» ölçüsü + sessiya sonu
+- Ölçü (sahibin tabında, Super Admin): DOM 446 · 8 s boş dayanmada long task 0, max boşluq 115 ms, mutasiya 0 · kliklər (Müştərilər, Profil, Aktivlik, Audit, axtarış, İcmal) 7–14 ms · localStorage 660 KB · heap 9 MB. → **Super Admin səhifəsi donmur.** Ehtimal mənbə: brauzer tabının özü — redaktor/söhbət paneli (çox uzun sessiya) və ya eyni anda açıq kanonik fayl (2,5 MB). Yeni sessiya bunu yoxlayacaq.
+- **NÖVBƏTİ SESSİYA — buradan başla:**
+  1. Donma: sahibdən hansı tab (Super Admin / müştəri paneli / redaktorun özü) + nə vaxt (boş / klikdə / sessiyada) — ölç: DOM, long task, `performance.now()` boşluqları. Kanonik faylda sessiyasız `_saIv` 15 s-də heç nə etmir (yoxlanılmalı).
+  2. **MOBİL ×4 rebuild** — kanonik 28.10·8 və ·9-da dəyişib (render fix, «bitir HH:MM», bitir → Super Admin-ə qayıdış). Resept: `<x-dc>` arası tpl → `__tplRaw` JSON (\u003c), `text/x-dc` logic əvəz, round-trip assert, 2 skelet + super_inline_html ×2.
+  3. A rejimi rol fix (`rol:'Shoomla dəstək'`) təkrar klik turu (#257).
+  4. Açıq sahib qərarı: tarif qiymətləri («hələlik qalsın»).
+
+## [2026-10-28 · 9] fix | «Müştəri panelini aç» → «preview token required»
+- Səbəb: yeni tab (window.open) preview tokenini (URL query) itirirdi. Fix: keçid EYNİ tabda, cari `location.search` saxlanılır (`agri FMS.dc.html?<token>#saImp=<id>`); düymə adı «Müştəri panelinə keç». Kanonikdə «Sessiyanı bitir» → avtomatik Super Admin-ə qayıdır.
+- QA (real klik, bayt-dəqiq bərpa): keçid ✓ token saxlandı ✓ banner «B — səssiz · bitir 16:12» ✓ bitir → Super Admin İcmal, session null ✓.
+
+## [2026-10-28 · 8] perf+ux | Sahib: «bu tab dəhşət donur» + «niyə bağa keçmir»
+- **Donma:** Super Admin sessiya taymeri hər saniyə BÜTÜN paneli yenidən çəkirdi; kanonik fayl sessiyada hər 15 s BÜTÜN tətbiqi (forceUpdate). Fix: panel — geri sayım öz-özünə yenilənən kiçik element (`Component.cd()`), səhifə yenidən çəkilmir (yoxlama: 3 s-də main mutasiyası 0, taymer 25:50→25:48 ✓); kanonik — yalnız sessiya vəziyyəti dəyişəndə render, banner «qalan ~N dəq» → «bitir HH:MM».
+- **«Bağa keçmir»:** sessiya DEMO müştəridə idi (Zaqatala) — demo müştərinin real paneli yoxdur. Bannerə izah əlavə olundu; keçid yalnız REAL (AgroŞəfa).
+- ⏳ MOBİL ×4 rebuild (kanonik dəyişdi) — növbəti batch.
+
+## [2026-10-28 · 7] meta | Wiki tam sinxron (sahib)
+- Yeni: [[Super Admin]] modul səhifəsi. Yeniləndi: index (28.10 STATUS + link) · Product Overview · Audit Log · Users and Roles · Glossary (5 termin) · Regression Checklist #255–260 · Roadmap · Decisions 28.10 · Backend Handoff «PLATFORMA» · Backlog.
+
+## [2026-10-28 · 6] feature | SUPER ADMIN M3b — kanonik faylda sessiya inteqrasiyası
+- `agri FMS.dc.html`: `_saImp/_saPlat/_saImpRoute/_saImpEnd` + persistUser-də TƏK çağırış (`patch=this._saImpRoute(patch,_st0)` — rol möhüründən əvvəl). Mount: `#saImp=<id>` → sessionStorage `saImpId`, URL təmizlənir; etibarlı sessiyada Sahib kimi açılır; A-da «dəstək girişi» müştəri auditinə. Narıncı çərçivə + aşağıda «Sessiyanı bitir» pill. Sessiya bitəndə/vaxtı dolanda (15 s yoxlama) çıxışa qayıdır.
+- A: yeni audit sətirlərinin `who` = «Shoomla dəstək (admin)» + `saImp` id. B: yeni sətirlər müştəri auditindən çıxarılır → `saPlatform.v1` audit `imp_change`. Sessiyasız davranış DƏYİŞMƏYİB (hook null qaytarır).
+- Panel: «Müştəri panelini aç» → `agri FMS.dc.html#saImp=<id>` · audit süzgəcinə «Səssiz dəyişikliklər».
+- ✅ QA 28.10 (real UI klikləri, snapshot → bayt-dəqiq bərpa ✓): B — avto-giriş ✓, banner ✓, hash təmizləndi ✓, müştəri auditi 1846→1846 ✓, platforma +1 imp_change ✓, «Sessiyanı bitir» → session null + imp_end ✓. A — səbəbsiz başlatma BLOK ✓, giriş sətri «Shoomla dəstək (admin)» +1 ✓, çıxış +1 möhürlü ✓. Tapıntı: A sətirlərində rol «Sahib» qalırdı → `rol:'Shoomla dəstək'` (fix).
+- ✅ B data-yazı turu (28.10): Bağlar & Torpaq → terminologiya «Kvartal→Parsel» — data dəyişdi ✓, müştəri auditi 1846→1846 ✓, platforma +1 imp_change («avto-qeyd: terminology») ✓. Bayt-dəqiq bərpa ✓.
+- ✅ Backend Handoff: «PLATFORMA / SUPER ADMIN» bölməsi (varlıqlar + P-01…P-10).
+- ✅ Dondurma (sahib 28.10: «giriş tam bağlanır, lisenziya lazımdır yazsın»): kanonikdə `_saFrozen()` — login ekranında qırmızı «Hesabınız dondurulub · lisenziya tələb olunur» kartı + səbəb; giriş BLOK + audit «⛔ giriş cəhdi · hesab dondurulub»; açıq sessiya 15 s-də çıxışa; dəstək sessiyası (A/B) keçir. QA: kart ✓ səbəb ✓ blok ✓ audit +1 ✓ bayt-dəqiq bərpa ✓. Tarif qiymətləri — sahib: «hələlik qalsın».
+- ✅ **MOBİL ×4 (28.10):** skelet ×2 (`agri-mobil.html` = `agri-mobil-safari-src.html`) 2 491 433 bayt (tpl 987 492 + logic 1 386 785) — tpl JSON round-trip ✓ · logic === DC ✓ · parse ✓ · `_saImpRoute`/`_saFrozen`/`saImpOn` içində ✓ · support.js eyni · bundle ×2 (telefon + iphone, 2,6 MB) · load ERR 0. Sahib `agri-mobil-telefon.html`-i telefona yenidən köçürməlidir. Qeyd: Super Admin ayrı fayldır — mobil paketə girmir (eyni brauzer yaddaşı lazımdır).
+- **Super Admin mərhələsi bağlandı.** Açıq: tarif qiymətləri (sahib: «hələlik qalsın»).
+
+## [2026-10-28 · 5] feature | SUPER ADMIN — tam panel (M2–M5 bir paketdə; sahib: «əməlli başlı, funksional»)
+- `Super Admin.dc.html` yenidən quruldu: sol menyu (mobil: üfüqi zolaq) · İcmal (7 KPI, «Diqqət tələb edir» xəbərdarlıqları, məhsul sahə barları, məhsul cədvəli) · Müştərilər (axtarış, status/risk çipləri, məhsul süzgəci, 6 sıralama, səhifələnmə 10, CSV) · Profil (7 tab: xülasə, bağlar, istifadəçilər, aktivlik, lisenziya, daxili qeydlər, platforma tarixçəsi) · Lisenziya & tarif (Başlanğıc 49/1 · Standart 119/3 · Pro 249/5, +30 ₼/bağ; R-51 SƏRT BLOK) · Sessiyalar (A/B, 30 dəq taymer, banner) · Super adminlər (əlavə, rol, deaktiv; son Owner + özünü qoruma) · Platforma auditi (süzgəc, «yalnız səssiz», səhifələnmə 25, CSV).
+- Yaddaş: YENİ açar `saPlatform.v1` (admins, current, tov, notes, session, audit — prepend). `agriUserData.v1` yalnız oxunur. Real müştərinin limiti read-only (M4: kanonik fayl).
+- Rollar: Owner hər şey · Dəstək (profil, giriş, qeyd) · Analitik (yalnız İcmal, adlar maskalı).
+- **Açıq:** M3b — kanonik faylda sessiya bannerı + A/B audit yönləndirməsi (persistUser, audit sayı yoxlaması ilə).
+
+## [2026-10-28 · 4] feature | SUPER ADMIN M1 — `Super Admin.dc.html` İcmal (sahib təsdiqi «təsdiq»)
+- Yeni fayl (CLAUDE.md istisna 2). İcmal: 6 KPI · məhsul üzrə cədvəl (mobil: kart) · müştəri siyahısı · «DEMO daxil» açarı. Real tenant (AgroŞəfa) `agriUserData.v1`-dən canlı (yalnız oxu, storage hadisəsində yenilənir); 6 demo tenant (7 məhsul) kodda.
+- Hesab: sahə = Σ cərgə×uzunluq×cərgə arası (yaddaşdakı kvartallar; koddakı baza kvartallar daxil DEYİL) · əkilmiş = əkmə cərgələri × cərgə payı · yığım = tamamlanmış sortSplit · satış = ləğvsiz gəlir.
+- **Növbəti:** M2 — Müştərilər siyahısı (axtarış/süzgəc/səhifələnmə) + Müştəri profili.
+
+## [2026-10-28 · 3] research+plan | SUPER ADMIN — araşdırma + plan qaralaması
+- Plan: `hesabat/Super Admin planı - 2026-10-28.md` (P1–P6, M1–M6, v1/v2). Sahib təsdiq formu açıqdır — kod YOX.
+- **Növbəti addım:** sahib cavabı → planı yenilə → M1 (demo tenant + İcmal).
+- Sahib qərarları: ayrıca fayl · 3 rol · 6 demo müştəri (7 məhsul) · 2 giriş düyməsi: A auditli / B səssiz (müştəri auditinə heç nə, platforma auditinə hamısı, səbəb yox). Plan §6a yeniləndi; yekun «təsdiq» gözlənilir.
+
+## [2026-10-28 · 2] decision | Sahib: SUPER ADMIN paneli — növbəti sessiyanın mövzusu
+- Tetik sözü «super admin». Ardıcıllıq: web araşdırma → plan → sahib təsdiqi → kod. Detal: [[Backlog]] «SUPER ADMIN» bloku.
+
+## [2026-10-28 · 1] decision+ui | Backlog §4 qərarları (sahib)
+- Bağ-limit ☑ «indiki kimi» · Nisyə kartı ☑ (07.10·3-də çıxarılıb, köhnə bənd) · Perf + xırda nit-lər → v2 · domen shoomla.az alınıb, TM sahibdə · S2d — yer göstərildi, rəy gözlənilir.
+- Kod: əkmə sətrində itki/köçürmə ayrıldı («− N itki · M köçürülüb», `L.moved`) · jurnal maaş alt-sətri «÷ N kvartal» → «÷ N sətir». Mobil ×4 — mərhələ sonu.
+
+## [2026-10-27 · 4] rebuild | MOBİL ×4 (27.10 dəyişiklikləri: anbar ilkin qalıq importu · kvartal/tabel CSV · ilkin borc qalığı)
+Skelet ×2 (`agri-mobil.html` = `agri-mobil-safari-src.html`) 2 484 786 bayt (tpl 986 066 + logic 1 381 703) — tpl JSON round-trip ✓ · logic === DC ✓ · parse ✓ · support.js eyni · bundle ×2 (telefon, iphone) 2,6 MB. **Sahib `mobil/agri-mobil-telefon.html`-i telefona yenidən köçürməlidir.**
+
+## [2026-10-27 · 3] feature | Tərəflərin İLKİN BORC QALIĞI (`userOpenBal`) — sahib: «kodla»
+**Model:** `{id, farm, party, dir:'in'|'out', amount, date, note, who, when, status?:'ləğv', cancelReason, cancelBy, cancelWhen}`. Kassa, gəlir, xərc və maya DƏYİŞMİR — yalnız tərəf balansı. `dir:'in'` (müştəri bizə borcludur) → `seed0ByPF`-ə (FIFO-da ən köhnə, «Ödəniş al» əvvəl onu örtür; detalda «Əvvəlki (açılış) qalıq») · `dir:'out'` (biz təchizatçıya / torpaq sahibinə borcluyuq) → balans −, `_debtAlloc`-da `ob:id` ən köhnə. Ödəniş minimum tarixi ilkin qalıq tarixindən. Persist + load + setState əlavə.
+**UI:** Kassa & Balanslar → «Alacaq — kənar» və «Verəcək — kənar» başlığında «+ İlkin qalıq» (yalnız yazma icazəli + pul görən rol, bağ seçilmiş). Modal: istiqamət · tərəf (Reyestrdən) · məbləğ · tarix (≤ bu gün, kilid) · qeyd; bir bağda tərəf+istiqamət üçün bir aktiv qeyd (təkrar → amber blok); siyahı + «Ləğv» (səbəb ≥3, amber: ödəniş varsa avans kimi qalır). Audit hər yazı/ləğvdə.
+**JS-test (istifadəçi preview, QA-SEZON; snapshot → bayt-dəqiq bərpa 547 461 → reload ✓):** Bazar 500 «bizə borcludur» → balans +500, kassa 20 110 dəyişmədi ✓ · təkrar → blok ✓ · gələcək tarix → blok ✓ · Tara Zavodu 300 «biz borcluyuq» → −300, kassa dəyişmədi ✓ · userFin dəyişmədi, audit +2 ✓ · «Ödəniş al» 200 (max 500, min tarix 27.10) → kassa 20 310 ✓, borc 300 ✓ · «Ödə» 300 → kassa 20 010 ✓, balans 0 ✓ · ləğv: səbəb «ab» bloklu, səbəblə → Bazar balansı −200 (alınmış 200 avans kimi qalır) ✓ · JS-ERR 0 · DOM 1 157.
+**Qeyd:** preview yavaşdır — eval ≤10 s limitinə görə test 1–3 addımlıq hissələrlə aparıldı; snapshot sessionStorage-da.
+**Qalır:** MOBİL ×4 batch · import (ilkin qalıq CSV) — sahib istəsə.
+
+## [2026-10-27 · 2] feature | Anbar ilkin qalıq importu · Kvartallar CSV · Davamiyyət tabeli CSV ([[Decisions]] 27.10)
+**Kod:** `_impCfg.anb` — «Köhnə qeyd» alışı ilə eyni qeyd (`buy:null`; kassa/borc/məsrəf yox; tarixsiz → FIFO-da ən köhnə), material kataloqdan məcburi, kilid bu günə görə, dublikat (`imp`+ad+qty0+qiymət) → dəyişiksiz; İmport düyməsi Materiallar başlığında yalnız `canSeeMoney` rolda · modal izah mətni növə görə (`impInfoStr`) · `exOpts` + «kvartal», «tabel»; Bağlar & Torpaq başlığında İxrac; Sahə işləri Davamiyyət tabında İxrac → tabel.
+**JS-test (istifadəçi preview, QA-SEZON):** snapshot 547 333 → 5 sətir: 2 yeni · 3 xəta (kataloqda yox / təkrar / miqdar 0) ✓ · yazı: Parsinka 12,5 × 3,40, Anker 4 qiymətsiz, `buy:null`, anbarda görünür ✓ · userFin/userPays dəyişmədi ✓ · audit +1 ✓ · təkrar import «2 dəyişiksiz» ✓ · kvartal CSV 39 sətir, tabel (2026-10) 7 sətir, tərkib ✓ · JS-ERR 0 · bərpa bayt-dəqiq (547 333), reload, yenə EQ ✓.
+**⚠ Test intizamı dərsi:** ilk test skripti eval limitini (10 s) keçdi və bərpadan ƏVVƏL kəsildi — test datası ~1 dəqiqə yaddaşda qaldı (548 065), dərhal bərpa edildi. Snapshot səhifə yaddaşında idi, itmədi. Bundan sonra: snapshot sessionStorage-a, test 3–4 s-lik hissələrlə.
+**Qeyd:** «ədəd» vahidli materiala kəsr miqdar (12,5) qəbul olunur — UI forması ilə eyni davranış, toxunulmadı.
+**Qalır:** MOBİL ×4 batch (mərhələ sonunda) · tərəflərin ilkin borc qalığı — sahibə izah verildi (aşağıda).
+
+## [2026-10-27 · 1] meta | Backlog təmizliyi · gələcək ay maaşı (artıq var) · import/ixrac tövsiyəsi
+- **Backlog:** 400 sətir → 5 qrup (★ tamamlanma · sona qalan · sahibin əl işləri · sahib qərarı · real istifadə) + arayış (v2 / Backend / qaydalar / məhdudiyyətlər). Köhnə bölmələr [[Backlog arxivi]] → «⤓ 27.10 arxivi» (olduğu kimi, silinmədi). 15.10 bug 1–3 → 16.10·4 B1–B3 ilə bağlandığı yoxlandı.
+- **Gələcək ay maaşı:** kod dəyişmədi — 26.10·5-dən bəri seçilmiş ay ≥ bu ay olanda amber zolaq + məcburi səbəb var (`salEarly`, qeyd və auditdə «AY BİTMƏMİŞ»). MS-066 (16.08) bu qaydadan əvvəl yazılıb. 26.10·4 tapıntısı bağlandı.
+- **İmport/ixrac — indiki vəziyyət:** İmport: Sahə işləri + Reyestr 6 tab. İxrac: Sahə işləri · Anbar · Maliyyə (fin/ziyan/maya) · Reyestr 6 tab · Audit · Çiləmə jurnalı. Tövsiyə sahibə verildi, cavab gözlənilir.
+
 ## [2026-10-26 · 12] meta | Sessiya sonu — wiki yeniləndi
 Sahib: «bütün dəyişiklikləri wiki-yə yaz». Yazıldı: Backlog «▶ YENİ SESSİYA BURADAN» (26.10 axşam yekunu + növbəti sessiya sırası) · index 26.10 STATUS · Decisions 26.10 (axşam) · Regression Checklist #236–250 · log 26.10·8–12. Kod son vəziyyət: avans toastı + `stop` fix; MOBİL ×4 aktualdır.
 
