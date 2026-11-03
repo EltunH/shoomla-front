@@ -1,0 +1,54 @@
+# Parity gate (process guard P2)
+
+Owner decision 2026-11-03. The builder does not judge its own parity: at the end of every phase a fresh agent, which
+never sees the builder's summary, checks the phase's screens against the prototype. It is the per-phase version of
+the audit that found 241 differences (`docs/AUDIT_2026-11-03.md`).
+
+## How the builder starts it
+
+Spawn one `worker-deep` agent (Agent tool, a fresh agent, not a fork) with this file as its brief plus only:
+
+- the phase id and the list of inventory files `docs/inventory/<...>.md` it covers;
+- the app routes of those screens;
+- nothing else: no summary of what was built, no claims about what matches.
+
+Prerequisites the builder runs first: `npm run dev` (5173), the prototype server
+(`python -I -m http.server 8090 --bind 127.0.0.1 --directory sources`), and `SHOOMLA_OWNER_DATA` pointing at the
+owner's latest data export (outside the repo).
+
+## What the gate agent does
+
+1. Completeness of each inventory: open the prototype screens live with `scripts/parity/proto.mjs` and the owner's
+   data, read the markup and logic, and list every element, state and rule the inventory misses.
+2. Truth of each row: `built` rows are checked in the live app (1280 and 390 px, measured with computed styles /
+   `getBoundingClientRect`, not by eye) and in the code at the cited line; `coming-soon` / `api-need` rows must cite an
+   AN that exists in `docs/API_NEEDS.md`; `deferred` rows must cite an owner answer that exists and says that.
+3. Roles: every role the prototype shows the screen to.
+4. Claims: any wiki or doc sentence the phase added that says «matches», «parity equal», «not in the prototype» or
+   «no demo X» needs evidence; an unsupported one is a finding.
+
+Rules: read only, edit no repo file except its report; every finding with P:line and file:line or a measurement;
+«not verified» where it could not check.
+
+## Report
+
+`docs/inventory/gates/<inventory name>.md`, one per inventory:
+
+```md
+# Gate: <inventory name>
+
+Date: YYYY-MM-DD
+Checked: prototype P:<range>, app <routes>, widths 1280 / 390, roles <list>, owner data <file name>
+Result: pass | fail
+
+| id  | severity (bug / risk / nit / q) | finding | prototype | app |
+| --- | ------------------------------- | ------- | --------- | --- |
+```
+
+`Result: pass` only when no bug or risk is open and every missing inventory row was added. Nits may stay open when
+listed. A `q` goes to the owner and blocks only the rows it is about (they stay `deferred` until answered).
+
+## After a fail
+
+The builder fixes the findings (or adds the missing rows), then starts a new gate agent; the report is rewritten.
+The builder never edits a gate report to make it pass.

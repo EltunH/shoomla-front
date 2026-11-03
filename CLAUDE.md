@@ -45,7 +45,27 @@ machine only). Serve the prototype for parity checks from `sources/` (`python -I
   value goes to `docs/API_NEEDS.md`, never into a frontend formula.
 - API shapes live in each feature's `schemas.ts` (Zod) until `openapi.json` is available; then codegen replaces them.
 - Every UI string in both `az.json` and `en.json`; run `npm run i18n:check`.
-- Commit only with a green `npm run verify`. Conventional Commits.
+- Commit only with a green `npm run verify`. Conventional Commits. The husky pre-commit hook runs it on every commit
+  that stages code (owner 2026-11-03); never bypass it (`--no-verify`).
+
+## Definition of done for a phase (owner 2026-11-03, after `docs/AUDIT_2026-11-03.md`)
+
+The audit found 241 differences, 226 of them already in the prototype the code was built from: features cut silently
+or as «tezliklə» without an owner answer, prototype lines misread, «matches» written to the wiki unchecked. Rules alone
+had not stopped it, so a phase is done only when all of this holds:
+
+1. **Inventory first** (`docs/process/INVENTORY.md`): before code, one inventory per screen, built from the live
+   prototype with the owner's data (`scripts/parity/proto.mjs`, `SHOOMLA_OWNER_DATA`), every element with its P:line.
+2. **No silent cut**: each row ends `built` / `coming-soon` (AN-n) / `api-need` (AN-n) / `deferred` (owner Q-n) /
+   `n-a`. Leaving a prototype feature out on your own call is not allowed: ask the owner first. A new `<ComingSoon`
+   needs an AN-n / Q-n comment (`npm run guards`).
+3. **Parity gate** (`docs/process/PARITY_GATE.md`): a fresh agent, without your summary, checks the inventory and the
+   app live at 1280 / 390 and writes `docs/inventory/gates/<name>.md`; the inventory is `complete` only with
+   `Result: pass`. `npm run guards` fails otherwise, and with it `verify` and the commit.
+4. **No claim without evidence**: never write or say what the prototype has or lacks («no demo lots», «parity
+   equal») without having opened it in that state; cite P:line and the measurement, or write «not verified».
+5. **States reachable**: when the app cannot reach a prototype state (no lots, no sales, «Bütün bağlar»), extend the
+   MSW seed so it can, then compare.
 
 ## Cloud sessions (claude.ai/code)
 

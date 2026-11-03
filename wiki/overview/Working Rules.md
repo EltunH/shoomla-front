@@ -1,6 +1,6 @@
 ---
 type: overview
-updated: 2026-10-30
+updated: 2026-11-03
 tags: [overview, rules, workflow, owner]
 ---
 # Working Rules
@@ -189,6 +189,27 @@ Sources: `progress.md` «RESUME HERE» (opening paragraph, items 2 and 5); memor
 
 Sources: `C:\Users\user\.claude\CLAUDE.md` «Working discipline», «Frontier-behavior rules», «Skill arbitration»;
 repo `CLAUDE.md` «Non-negotiables»; `SHOOMLA_FRONTEND_PROMPT.md` section 0.6.
+
+### 6a. Phase guards (owner 2026-11-03)
+
+Why: the audit of 2026-11-03 (`docs/AUDIT_2026-11-03.md`) found 241 differences from the prototype, 226 already in the
+version the code was built from. The rules above existed and were broken (features cut silently or as «tezliklə»
+without an owner answer, prototype lines misread, «matches» and «no demo lots» written unchecked). So the checks are
+now enforced, not only written:
+
+- **Inventory before code**: `docs/process/INVENTORY.md`. Every prototype element of the phase's screens, from the live
+  prototype with the owner's data (`scripts/parity/proto.mjs`, env `SHOOMLA_OWNER_DATA`), each ending `built` /
+  `coming-soon` / `api-need` / `deferred` (owner Q) / `n-a`. No status for «skipped»: ask the owner.
+- **Parity gate**: `docs/process/PARITY_GATE.md`. A fresh agent without the builder's summary checks inventory and app
+  live at 1280 / 390 and writes `docs/inventory/gates/<name>.md`; only `Result: pass` completes the inventory.
+- **Enforced**: `npm run guards` (in `verify`) fails on a draft inventory, a missing / failing gate, a row without a
+  valid reference, or a new `<ComingSoon` without an AN-n / Q-n comment (16 older uses are in a shrinking baseline in
+  `scripts/check-coming-soon.mjs`). The husky pre-commit runs `npm run verify` for any commit that stages code.
+- **Claims**: never state what the prototype has or lacks without opening it in that state; cite P:line and the
+  measurement, or write «not verified».
+
+Sources: owner chat 2026-11-03 (options 1 + 2 + 3 + 4 + 5 and the commit hook approved); repo `CLAUDE.md` «Definition
+of done for a phase»; memory `verify-prototype-live.md`.
 
 ## 7. Planning and knowledge
 

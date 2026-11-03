@@ -305,6 +305,27 @@ Why: purchases, stocktake shortages and wages already write finance events; 16h 
 - Next after 17r: 17s export / date edit; iteration 2 (mocked) 17o kassa
   count + inter-farm, 17p Ziyan, 17q Göndərmələr, 17r Saxlama lotları, 17s export / date edit / forecast (spec 8).
 
+## Phase P - Process guards so builds match the prototype (owner 2026-11-03)
+
+Status: complete (2026-11-03)
+
+Owner approved options 1 + 2 + 3 + 4 + 5 and a hook: no commit without verify. Why: rules alone were already written
+(parity 27.10, Q17) and were broken; the builder also judged «done». Guards make cuts visible and checked by someone
+else.
+
+- P1 (complete): inventory format `docs/process/INVENTORY.md` + check script `scripts/check-inventory.mjs` in `verify`
+  (every row has a status; built -> file:line, coming-soon -> AN-n, deferred -> Q/OQ-n; complete inventory needs a gate
+  report with «Result: pass»). Verify: script fails on a bad fixture, passes on a good one.
+- P2 (complete): parity gate brief `docs/process/PARITY_GATE.md` (fresh worker agent, no builder summary, owner data,
+  1280 / 390). Verify: brief names inputs, outputs, pass rule.
+- P3 (complete): owner-data loader in repo `scripts/parity/proto.cjs` (data path from env, data file stays outside the
+  repo). Verify: smoke run opens the prototype with the owner data.
+- P4 (complete): `ComingSoon` reference check in `verify` (AN-n / Q-n near each use). Verify: script output on the
+  current tree.
+- P5 (complete): husky pre-commit runs `npm run verify` when code is staged (docs-only commits: lint-staged). Verify: a
+  code commit runs verify.
+- P6 (complete): rules text: `CLAUDE.md` «Definition of done», wiki `Working Rules`, memory. Verify: files read back.
+
 ## Phase A - Full audit of built modules against the prototype (owner 2026-11-03)
 
 Status: in_progress (A3 waits for the owner's fix order)

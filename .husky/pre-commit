@@ -1,2 +1,11 @@
 npx lint-staged
-npm run typecheck
+
+# Owner rule 2026-11-03: no commit without a green `npm run verify` (typecheck, lint, i18n, guards, tests, build).
+# A commit that stages only docs (wiki/, docs/, sources/, *.md) skips the full gate: nothing it changes is built.
+code=$(git diff --cached --name-only --diff-filter=ACMRD | grep -vE '^(wiki/|docs/|sources/)|\.md$' || true)
+if [ -n "$code" ]; then
+  echo "pre-commit: code staged, running npm run verify"
+  npm run verify
+else
+  echo "pre-commit: docs only, verify skipped"
+fi
