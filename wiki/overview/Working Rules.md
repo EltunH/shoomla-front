@@ -326,6 +326,11 @@ Sources: `C:\Users\user\Desktop\Shoomla Front\CONTRIBUTING.md`; `SHOOMLA_FRONTEN
   then open a PR to `main` (the owner merges, or asks Claude to). The default network level blocks unpkg.com
   (prototype icons) and the Playwright browser download, so parity measuring and e2e need the environment's network
   set to Custom with those hosts, else they wait for the local machine.
+- **RTL-ready (owner 2026-11-04):** the app will also be sold to Arabic-speaking markets. Layout uses logical
+  Tailwind utilities only (`ms/me`, `ps/pe`, `start-/end-`, `border-s/e`, `rounded-s/e`, `text-start/end`); a physical
+  one only behind `rtl:` / `ltr:` as the fix itself. `scripts/check-rtl.mjs` in `npm run guards` enforces it.
+  `<html dir>` comes from `i18n.dir()`; shadows and slide-ins flip via `--flip`, lucide arrows/chevrons mirror via
+  one CSS rule, a `rotate-90` disclosure chevron also gets `rtl:-rotate-90`.
 
 Sources: `C:\Users\user\.claude\CLAUDE.md` «Environment facts», «Minimize visible terminal windows»; `progress.md`
 15c notes; `MORNING_QUESTIONS.md` Q5.
