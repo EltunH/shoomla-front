@@ -53,6 +53,10 @@
 
 ## RESUME HERE (next session)
 
+Latest (2026-11-04): A3 LND-02 kvartal wizard done and committed (b8eefb9, gate pass round 10). Next: Əkmələr
+parcel panel + loss dialog from `docs/inventory/plantings-*.md` (drafts; keep them out of `docs/inventory/` only for a
+commit of other work, the guard fails on drafts), then A3-sys (task_plan). Details: wiki index «Resume here».
+
 The frontend wiki is the full entry point (owner 2026-10-28): `wiki/` in this repo (moved in 2026-10-29)
 
 - start at its «Start Here», then index «Resume here». Code issues found while writing it (backlog, not fixed): wiki

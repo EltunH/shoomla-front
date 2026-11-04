@@ -1,6 +1,6 @@
 ---
 type: log
-updated: 2026-11-02
+updated: 2026-11-04
 tags: [log]
 ---
 # Log
@@ -462,3 +462,16 @@ Back to [[index]].
 - Owner suspected the build after the lot claim (the prototype "had no demo lots": wrong, the owner's data has 10). Seven read-only auditors compared every built module with the 03.11 export and the owner's data: 241 differences, 226 already in the 29.10 version the code was built from (`docs/AUDIT_2026-11-03.md`). Group C became 13 owner questions (`docs/OWNER_QUESTIONS_2026-11-03.md`).
 - Owner approved guards (repo 83f9c60): screen inventory before code, fresh-agent parity gate with `Result: pass`, `npm run guards` in `verify`, husky pre-commit runs `verify` when code is staged. Rules in [[Working Rules]] 6a and repo `CLAUDE.md` «Definition of done for a phase».
 - Wrong wiki claims found by the audit (no demo lots / no sales / empty Ziyan journal in [[Finance]], card line «kind · phone» in [[Registry]], others in the audit section 5) are fixed with the audit fixes, screen by screen. Next: owner answers OQ-1..OQ-13, then audit group A.
+
+## [2026-11-04] build | A3 LND-02 - kvartal wizard rebuilt
+- Bug: «Növbəti» at step 3 became the submit button on the same DOM node, so a real browser created the kvartal
+  before step 4. Fixed with distinct keys and the prototype's 400 ms click lock (double click covered by e2e).
+- Wizard rebuilt from the screen inventory `docs/inventory/land-parcel-wizard.md` (156 rows); parity gate passed in
+  round 10 (`docs/inventory/gates/land-parcel-wizard.md`, nits listed there). Owner answers OQ-18..OQ-24 and the
+  «Data start» rule (backend starts empty; system seed data only deactivated, never edited or deleted) in
+  `docs/OWNER_QUESTIONS_2026-11-03.md`. ANs AN-127..AN-133 new, AN-15 / AN-18 / AN-21 / AN-23 / AN-128 updated.
+- Gate cost: 10 rounds, 110k-400k tokens and 3-28 min each; rounds 1-6 found gaps one by one because the brief did
+  not ask for a full pass. [[Working Rules]] gate brief (`docs/process/PARITY_GATE.md` point 5) now asks for one.
+- Verify: 281 tests, 2505 i18n keys, e2e land 6/6, build. Repo b8eefb9 on `feat/finance-17i`. Next: Əkmələr parcel
+  panel and loss dialog (inventories drafted), then A3-sys. Pages: [[Orchards and Land]], [[Module Status]],
+  [[API Needs]], [[index]].

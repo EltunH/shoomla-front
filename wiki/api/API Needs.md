@@ -62,15 +62,15 @@ Consumer: [[Registry]].
 |---|---|---|---|---|---|
 | AN-13 | Planted / live tree count per parcel and per farm (plantings minus losses) | prototype «Ağac» means planted trees; backend `treeCount` is geometric capacity, so the UI labels it «tutum» | LAND_SPEC L-5 | column labelled capacity | open |
 | AN-14 | `rowCount` (total rows) on the parcel list and card | rows column and card size line; the frontend must not sum `rowGroups` | LAND_SPEC 2.1 | `Parcel.rowCount` in the mock | open |
-| AN-15 | Wizard dry run (`POST /v1/parcels?dryRun=true` or a preview route) returning area, trees, per-group trees and rule errors | prototype shows a live rollup while typing; the frontend must not compute it | LAND_SPEC L-6, 3.6 C8-C9 | no preview, server answer after save | open |
+| AN-15 | Wizard dry run `POST /v1/parcels/preview` (inferred) returning, while typing: the new parcel's `position` and `positionCount` in its fruit group, row count, area, trees, longest row; per group `fromRow` / `toRow`, trees per row, auto length, R-29 `isTooShort`, `isLongAuto`; sections `sumCm`, `isValid`, `autoCm` (~105 m split), per-group `split`. The UI shows the area to 0,01 ha rounded half-up (0,495 ha → 0,50); the prototype's float `toFixed(2)` shows 0,49 (P:12953), so the backend should state its rounding. Section sum rule: `isValid` when the sections miss the longest row by less than 0,5 m (`abs(sum − longest) < 50 cm`, P:12955: 149,7 and 150,4 m pass for a 150 m row, 149,4 m does not); the mock uses that tolerance on the preview and on save (`src/mocks/land.ts` `SECTION_SUM_TOLERANCE_CM`) | Prototype shows a live rollup while typing and keeps «Növbəti» grey on R-29 and a wrong section sum (P:13060); the frontend must not compute it | LAND_SPEC L-6, L-20, L-21, 3.6 C8-C9; P:12919-12966 | built against the mock (`src/mocks/parcelPreview.ts`, kvartal wizard 2026-11-03) | open, built against the mock |
 | AN-16 | `status` filter on `GET /v1/parcels` (ACTIVE / ARCHIVED) | archived section under the list | LAND_SPEC L-51 | mock filters by `status` | open |
 | AN-17 | Linked-record check before deleting a parcel (count endpoint or 422), plus archive reason and who / when | prototype archives linked parcels with a reason and hard-deletes free ones | LAND_SPEC L-24, 3.3 | archive only, no reason, no hard delete | open |
 | AN-18 | Schema of the 423 `LOCKED` impact `details` and the resolution DTO for parcel edits that touch plantings | edit-impact modal (clip / re-target / block) | LAND_SPEC L-23, 3.2 | 423 shown as a blocking message | open |
 | AN-19 | Per-row (or per-range) plantings overlay on `/rows`: varieties, live count, losses | row list «Cərgələr → sort», row detail, sort finder | LAND_SPEC L-28, L-29, L-35 | group-level rows only | open |
 | AN-20 | Confirm whether the parcel DTO returns a display label («4-cü kvartal») or only `position` | label after delete gaps and renumbering | LAND_SPEC L-21 | label formatted from `position` | open |
-| AN-21 | Accept a row group without `lengthCm` when `treesPerRow` is given and derive the length server-side | prototype: empty length = auto | LAND_SPEC L-56 | length required in the form | open |
+| AN-21 | Accept a row group without `lengthCm` when `treesPerRow` is given and derive the length server-side | prototype: empty length = auto | LAND_SPEC L-56 | built against the mock: `lengthCm: null` accepted on POST / PATCH and derived as trees per row × tree spacing (`src/mocks/handlers/land.ts`); the auto length shows from the preview (AN-15) | open, built against the mock |
 | AN-22 | Organisation-wide parcel list and fruit-group / org rollups | «Bütün bağlar» ledger and group header totals | LAND_SPEC L-40 (cf. AN-5) | notice instead of list; group headers without totals | open |
-| AN-23 | `cfg_start_point` and `cfg_row_space` defaults in `/v1/farm-settings` | wizard defaults («Kənd tərəfi», 2,2 m) | LAND_SPEC L-46 | prototype defaults in the frontend | open |
+| AN-23 | `cfg_start_point` and `cfg_row_space` defaults in `/v1/farm-settings` (mocked as `defaultStartPoint`, `defaultRowSpacingCm`, inferred) | wizard defaults («Kənd tərəfi», 2,2 m) | LAND_SPEC L-46 | built against the mock: the wizard reads them from `/v1/farm-settings`, prototype base values when null | open, built against the mock |
 | AN-24 | Tenure type on the parcel list and card (`tenure`) | Mülkiyyət column and badge without one request per parcel | LAND_SPEC 2.1 | `Parcel.tenure` in the mock | open |
 
 Consumer: [[Orchards and Land]] (AN-13 and AN-19 also block [[Plantings and Seasons]] cells and the row map).
@@ -245,6 +245,13 @@ Source: repo `docs/API_NEEDS.md` rows AN-71..AN-77.
 | AN-124 | Xərc-izahat: record grouping, `summary`, `q` / `type` / `categoryId`, crew on the line, a source for lines without a record, all-farms read; (inferred), mocked | |
 | AN-125 | Maya attention, `unpriced`, forecast on the overview, forecast preview and save; writers assumed Sahib and Mühasib; (inferred), mocked | |
 | AN-126 | Salary F10: rows of `/finance/salaries`, `/finance/salaries/preview`, balance type `EMPLOYEE`; one farm per run; counts for roles without SALARIES READ; (inferred), mocked | |
+| AN-127 | Density `densityPerHa` on the wizard preview; (inferred), mocked | L-32 |
+| AN-128 | Kvartal wizard trellis material: norm lines, intervals, free lines, totals on the preview; `trellis` on create writes stock «sahədə» records; line `quantityMilli` null = norm, 0 = cleared (P:13008); norm totals in whole units (P:13048, P:13160), free lines two decimals; (inferred), mocked | L-43 |
+| AN-129 | Fee and pay schedule on a share lease (owner OQ-8 a; backend refuses them) | L-12 |
+| AN-130 | Contract area `leaseAreaM2` on tenure, used by the annual amount; (inferred), mocked | L-14 |
+| AN-131 | Lake `source` on `/v1/lakes`; (inferred), mocked | L-52 |
+| AN-132 | Parcel `createdBy {name, at}` on the DTO; (inferred), mocked | L-27 |
+| AN-133 | Kvartal history `note` (create summary, edit change list, renumber), also to the Audit journal; (inferred), mocked | L-26 |
 
 17g mocks against existing rows: AN-93 Məsrəf list (`group`, `q`, `state`, comma `categoryId`, `state` / `remaining` /
 `partyOwed` / `source` / `sourceId`, `groupTotal`, `matchedTotal`), AN-94 year total, AN-95 record detail for every
@@ -256,10 +263,10 @@ Source: repo `docs/API_NEEDS.md` rows AN-78..AN-92, `docs/design/MATERIALS_SPEC.
 
 | Treatment | IDs |
 |---|---|
-| Built against a mocked endpoint or mocked field (works in the mock, needs the backend) | AN-1, AN-2, AN-8, AN-11, AN-14, AN-16, AN-24, AN-45..AN-61 |
+| Built against a mocked endpoint or mocked field (works in the mock, needs the backend) | AN-1, AN-2, AN-8, AN-11, AN-14, AN-15, AN-16, AN-21, AN-23, AN-24, AN-45..AN-61, AN-127..AN-133 |
 | Shown as «tezliklə» ([[ComingSoon]]) | AN-6, AN-25, AN-29, AN-30, AN-32, AN-36, AN-39, AN-44 |
 | Not shown / not built / generic fallback | AN-3, AN-4, AN-5, AN-9, AN-17, AN-22, AN-26, AN-27, AN-28, AN-33, AN-34, AN-35, AN-38, AN-40, AN-42, AN-43 |
-| Frontend workaround (label, default, paging, server answer after submit) | AN-0, AN-7, AN-10, AN-12, AN-13, AN-15, AN-18, AN-19, AN-20, AN-21, AN-23, AN-31, AN-37, AN-41 |
+| Frontend workaround (label, default, paging, server answer after submit) | AN-0, AN-7, AN-10, AN-12, AN-13, AN-18, AN-19, AN-20, AN-31, AN-37, AN-41 |
 
 This grouping is a reading aid derived from the «Mocked as» column; the per-row text above is authoritative.
 

@@ -10,10 +10,14 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
-Next session: read [[Start Here]] first (reading order, rules), then continue from this section. Phase 17 Finance (owner 2026-10-30: Finance before Materials 16h / 16i; continuous mode until «dayan»): 17a-17h done
-(on `main`), 17i-17q and 17r-1..17r-3b (kassa count, inter-farm, Ziyan journal, Göndərmələr, Saxlama lotları list, card, new lot, close / reopen, lot costs) done on branch `feat/finance-17i` (pushed, not merged). Next step: **17r-4** «Lotdan götür» on sales, mocked (see [[Finance]] «Next»). Materials 16a-16i
-done (iteration 2 complete). Owner rule 2026-10-29: prototype pickers are [[SearchSelect]], never native selects. Details: [[Finance]] «Next»; latest entry in [[log]];
-repo `progress.md` «RESUME HERE» holds the same pointer plus working rules. Open: Q20, Q21, Q23, Q25-Q38, Q50-Q53, Q55 (defaults applied); AN-49..AN-126. Left behind in Finance, not phases yet: Ziyan from a kvartal's field material (ours always from stock), the kvartal link does not preselect the row (land takes no row in the URL), the Ziyan header label «Yeni qeyd» is not verified in the prototype, machinery hint without purchase price (AN-62); salary start-month confirm (settings, P:9859), «Bu gün» salary rows (AN-109), «İşçi əlavə et» (employee registry), Maya archive-season view, mock maya counts typed expenses only. Filled Maya rows and F10 follow the prototype markup, not a measurement: its demo has no such data. No PR yet: `gh` is not installed. `.claude/` stays untracked on purpose (local settings).
+Next session: read [[Start Here]] first (reading order, rules), then continue from this section. Phase A (audit,
+owner 2026-11-03) is running: A3 fixes in owner order under the process guards (screen inventory, fresh-agent parity
+gate with `Result: pass`, verify hook). Done: LND-02 kvartal wizard (repo b8eefb9 on `feat/finance-17i`, see
+[[Orchards and Land]] F1). Next: Əkmələr parcel panel and loss dialog (`docs/inventory/plantings-*.md` drafted, owner
+answers OQ-14 Sil, OQ-15 tons, OQ-16 no future date, OQ-17 an inventory per screen), then A3-sys (system seed data
+only deactivated, never edited or deleted), then the rest of `docs/AUDIT_2026-11-03.md` group A. Super Admin (phase SA) is last. Gate brief point 5: one full pass, then re-checks only. Owner
+answers: `docs/OWNER_QUESTIONS_2026-11-03.md` (final; map a gate `q` onto them before asking). Latest entry in
+[[log]]; repo `progress.md` «RESUME HERE». `.claude/` stays untracked on purpose.
 
 ## Start here
 - [[Start Here]] - what Shoomla and this frontend are, reading order, end-of-phase routine, outside sources.

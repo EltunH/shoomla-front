@@ -159,51 +159,28 @@ Source: `src/features/land/components/ParcelDetailView.tsx`, `ParcelAttributes.t
 
 ## F1 - kvartal wizard (create and edit)
 
-Right-side [[Drawer]] (default width `lg` = 80vw), title «Yeni {kvartal}» / «Redaktə: {label}», description «Addım
-{n} / 4 · {name} — {Bağ}». Stepper (`WizardStepper`): «Yer» → «Cərgələr» → «{Seksiya}» → «Material» (create) /
-«Xülasə» (edit). Footer: «Geri» (from step 2), «Ləğv et», «Növbəti» (validates only the current step's
-`STEP_FIELDS` via `form.trigger`) or on the last step «{Kvartal} yarat» / «Yadda saxla». Create preselects the first
-fruit. React Hook Form + `parcelFormSchema`; values are text until `toParcelFields`.
+Rebuilt in phase A3 (LND-02, 2026-11-04) from the screen inventory `docs/inventory/land-parcel-wizard.md` (156 rows,
+each with its P:line; the inventory is the detailed spec, this section is the summary). Parity gate:
+`docs/inventory/gates/land-parcel-wizard.md`.
 
-| Step | Field | Rule / default |
-|---|---|---|
-| Yer | info box (create only) «{Meyvə} bağı · yeni {kvartal} — {Bağ}. Nömrə meyvə qrupu daxilində avtomatik verilir (sonuna əlavə).» | - |
-| Yer | «Bağ» | disabled select = selected orchard |
-| Yer | «Meyvə» * | required; disabled on edit with hint «Redaktədə dəyişmir» (L-22) |
-| Yer | «Cərgə arası (m)», «Ağac arası (m)» | positive decimal, comma or point; defaults «2,2» and «3» |
-| Yer | «Suvarma» | Damla (default) / Su çəni (traktor) / Kanal; empty option only if a stored parcel has none |
-| Yer | «Mülkiyyət» * | Mülkiyyət (default) / İcarə / İcarə (pai); «Subicarə» only if already stored (L-10) |
-| Yer | «Torpaq sahibi» * | not OWNED only; active landowners of the orchard; hint «Reyestr → Tərəflər → Torpaq sahibləri» |
-| Yer | fieldset «İcarə şərtləri» | not OWNED only: «Haqq (₼/ha/il)» and «Ödəniş qrafiki» (İllik / Rüblük, default İllik) hidden for pai; «Müqavilə nömrəsi» (≤ 200), «Müqavilə başlayır», «Müqavilə bitir» (dates, start ≤ end) |
-| Yer | «Başlanğıc nöqtəsi» * | trimmed, ≤ 200, default «Kənd tərəfi», hint «cərgə 1 haradan sayılır» |
-| Yer | «Su mənbəyi» | optional, «— seçilməyib» or a lake |
-| Cərgələr | per group «Qrup {n}»: «Cərgə sayı» *, «Ağac / cərgə», «Uzunluq (m)» * | whole ≥ 1; optional whole ≥ 1; positive decimal; 1-100 groups («Fərqli uzunluqlu qrup əlavə et»); Callout «Sahə və ağac sayı yadda saxlanandan sonra server tərəfindən hesablanır.» |
-| Seksiya | checkbox «{Seksiya} bölgüsü var» | off: warning «Bölgüsüz — hər cərgə tam uzunluğu boyunca gedir.» |
-| Seksiya | «{N-ci} {seksiya} (m)» list, «Aralarındakı boşluq (m)» | default two sections of 105 m; each positive, checked only when divided; 1-100; text «Uzunluqların cəmi ən uzun cərgəyə bərabər olmalıdır.»; gap optional ≥ 0 |
-| Material / Xülasə | «Qeyd — materiallar / quraşdırma haqqında» | optional, ≤ 200; info Callout: trellis norms come with the materials module (L-43) |
+- [[Drawer]] width `xl` (`min(80vw, 1150px)`), stepper «Yer» → «Cərgələr» → «{Seksiya}» → «Material» (edit: «Xülasə»).
+- Closes on a click outside, X and «Ləğv et»; not on Escape (owner OQ-18, OQ-18 b).
+- Primary button grey and inert until the step is valid and the backend preview is current (P:16662); stays grey on
+  hover (OQ-21 a). 400 ms click lock per click (P:14786), so a double click on «Növbəti» at step 3 does not create.
+  LND-02 root cause: the «Növbəti» node was reused as the submit button; fixed with distinct keys.
+- Live figures (label, density, area, trees, section sums, trellis totals, history note) come from the backend preview
+  (mock `src/mocks/parcelPreview.ts`, AN-15, AN-127, AN-128, AN-133); the component only formats.
+- Numbers: text inputs taking a decimal comma or point, digits only (OQ-19 a; «1e3», «Infinity» refused). A «0» is
+  selected on focus. A started row group shows what it misses under the field and blocks the step (OQ-22 b);
+  spacings required and above 0 (OQ-23 a).
+- Section sum passes within 0,5 m of the longest row (P:12955, AN-15). Cleared norm quantities count 0; «ədəd»
+  totals are whole units (AN-128).
+- Edit: 423 impact modal per planting (clip / delete / re-target section, AN-18), «Razıyam» with its own click lock;
+  closes like «Geri qayıt» on a click outside (OQ-24). Row-sort split block item deferred to the sort modal (OQ-20).
+- «Bağ» change keeps the fruit by name (P:13067). Create opens the new kvartal, no toast (P:13188).
 
-Client messages: «Bu sahə məcburidir», «0-dan böyük rəqəm yazın (məs. 2,2)», «0 və ya daha böyük rəqəm yazın», «1 və
-ya daha böyük tam ədəd yazın», «Məcburidir — cərgə sayımının haradan başladığını yazın.», «Başlama tarixi bitmə
-tarixindən sonra ola bilməz.» (on «Müqavilə bitir»). The frontend checks shape only; R-29 and the section sum are
-the backend's.
-
-Conversion at the boundary (`parcelFields.ts`): metres and manat text × 100 rounded -> cm / qəpik; empty optional ->
-`null`; `treesPerRow` empty -> `null`; no sections -> `sectionLengthsCm: null`, `sectionGapCm: 0`. Tenure segment
-(`toTenureFields`): OWNED -> owner, money, contract and dates all `null`; SHARE_LEASE -> no fee / pay.
-
-Save (`useSaveParcel`):
-- Create: one `POST /v1/parcels` with fields + `clientUuid` + `farmId` + `productId` + `tenure` (omitted when OWNED:
-  no tenure row means owned). Toast ««{label}» yaradıldı», navigate to the new parcel.
-- Edit: `PATCH /v1/parcels/{id}` (fields + `farmId` + the parcel `updatedAt`); then, only if a tenure field is dirty,
-  `PATCH /v1/parcels/{id}/tenure` with the tenure segment + `farmId` + the tenure's own `updatedAt` (null when no row).
-  If the second call fails the wizard stays open with «Kvartalın özü yadda saxlanıldı, mülkiyyət məlumatı isə yox.
-  Xətanı düzəldib yenidən «Yadda saxla» basın.» plus the mapped error; the retry uses the saved parcel's new
-  `updatedAt` so it does not hit its own 409 (L-19). Success toast «Yadda saxlanıldı».
-- No `position` is sent: a new parcel is appended (insert-between not built, L-20 / L-21). `productId` is not sent on
-  edit.
-
-Source: `src/features/land/components/ParcelWizard.tsx`, `components/wizard/*.tsx`, `src/features/land/schemas.ts`,
-`parcelFields.ts`, `hooks/useSaveParcel.ts`, `wizardErrors.ts`, `docs/design/LAND_SPEC.md` 3.1, `src/shared/ui/Drawer.tsx`.
+Source: `src/features/land/components/ParcelWizard.tsx`, `components/wizard/*.tsx`, `schemas.ts`, `parcelFields.ts`,
+`hooks/useSaveParcel.ts`, `wizardErrors.ts`, owner answers `docs/OWNER_QUESTIONS_2026-11-03.md`.
 
 ## Backend rules and how the UI reacts (`wizardErrorOf`)
 
@@ -325,16 +302,13 @@ Source: `docs/design/LAND_SPEC.md` sections 3.6, 5, 7, `MORNING_QUESTIONS.md` Q1
 | «Meyvə · Sort» with a variety band, fruit-group totals | fruit only, no group totals | AN-19, AN-22 |
 | «Bütün bağlar» ledger across orchards | notice | AN-22 / L-40 |
 | detail Sıxlıq, Yaradan, per-row sort list, row detail V3 | not shown | AN-13, AN-19, L-27, L-28 |
-| wizard label preview «4-cü kvartal», density «~1515 ağac/ha», position select | «yeni kvartal», no density, appended | L-6, L-21, L-32 |
 | owner picker also for Mülkiyyət | hidden for owned land | backend rejects it (L-11) |
-| step 4 trellis norm lines | note only | materials module (L-43) |
 | archive with reason, linked-record count, hard delete of free parcels | archive only, reason disabled | AN-17, L-24 |
+| wizard: closes on outside click, not Escape; invalid button grey on hover; half-filled group blocked; empty spacing refused | prototype: no outside close, dark green hover, group dropped, fallback 2,2 / 3 | OQ-18, OQ-21 a, OQ-22 b, OQ-23 a |
 | title «Kvartalı arxivə göndər?» | «Arxivə göndərilsin?» | tenant term case suffix |
 | merged timeline (plantings, losses, work) | land audit rows only | L-26 |
 | «Filtr» sort finder, terminology toggle, «Bağ» and «Mülkiyyət / İcarə» KPI | disabled «Tezliklə» | L-35, L-36, L-31 (Q17) |
 | lake tiles with fill and status | name chips | irrigation module (L-52) |
-| edit impact modal (clip / re-target / block) | 423 blocking message | AN-18, L-23 |
-| empty row length = auto | length required | AN-21, L-56 |
 | phone card variety band | figures right under the title | AN-19 |
 
 Aligned and measured (VISUAL_DIFF, 1280 / 390 px): orchard header with rollup, grey fruit headers, tenure badges,
@@ -350,7 +324,7 @@ Source: `docs/design/VISUAL_DIFF.md`, `docs/design/LAND_SPEC.md` section 5.
   check + archive reason, AN-18 423 details, AN-19 per-row plantings overlay, AN-20 label, AN-21 auto length, AN-22
   org-wide list and group rollups, AN-23 settings defaults, AN-24 tenure on the list - [[API Needs]].
 - Not built yet (LAND_SPEC 7.2 / 7.3): «Yeni bağ» with the R-51 limit, terminology writes, insert-between position,
-  hard delete, impact-gate modal, sort finder, row detail, lease register and CSV export, tenure split KPI, density,
+  hard delete, sort finder, row detail, lease register and CSV export, tenure split KPI,
   bearing year, water used.
 - Aqronom landing on this module, see [[Auth and Shell]]; questions in [[Open Questions]].
 
@@ -358,16 +332,11 @@ Source: `docs/API_NEEDS.md`, `docs/design/LAND_SPEC.md` section 7.
 
 ## Tests
 
-- `src/test/land.test.tsx` (13): list grouped by fruit with backend figures («11,1 ha», «15 616»), no `f2` rows;
-  wizard create opens «4-cü kvartal · Alma»; empty start point stops step 1 with the client message; backend R-29 shows
-  on the rows step; detail shows «3,9 ha · tutum 5 880 ağac · 84 cərgə», «Cərgə 1–84», «2-ci seksiya · 105 m · 35
-  ağac»; archive then restore; Agronomist list only (no links, no create, no KPI); tenure badges on the list (2 İcarə,
-  2 Mülkiyyət); tenure card «İcarə — Quba Bələdiyyəsi» and «120 ₼/ha/il · illik 475,20 ₼ · İllik · müqavilə:
-  01.03.2021 → 01.03.2031»; expiry notice from an overridden backend banner (19 days); leased parcel needs a landowner
-  on step 1; creates a leased parcel; tenure 422 after the parcel saved shows the partial-save message and the field
-  error.
-- `e2e/land.spec.ts` (desktop + phone): sign in at `/orchards`, «11,1 ha» with a decimal comma, open «2-ci kvartal»,
-  see «Cərgə 1–60».
+- `src/test/land.test.tsx` (32): list, detail, archive, tenure, and the wizard (create walk, preview texts, Escape
+  stays open, fruit kept on a «Bağ» change, half-filled group, number parsing, section tolerance, cleared norm, whole
+  units, «0» select on focus, «Razıyam» double click).
+- `e2e/land.spec.ts` (desktop + phone, 3 tests): list and detail; the wizard reaches step 4 before it creates (LND-02);
+  a double click on «Növbəti» at step 3 creates nothing.
 - Not covered: 423 LOCKED, `3.3.5-sections`, `3.10.5-fk` on product, 409 on parcel edit, Accountant / Viewer views.
 
 Source: `src/test/land.test.tsx`, `e2e/land.spec.ts`.

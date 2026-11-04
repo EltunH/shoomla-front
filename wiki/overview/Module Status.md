@@ -14,7 +14,7 @@ Product module pages: `C:\Users\user\Desktop\Layihə analizi və hesabat\wiki\mo
 | Registry - parties (customers, suppliers, landowners) | done (import/export deferred) | `features/registry` | [[Registry]] | Q4, Q8, Q9, Q10, Q11 |
 | Registry - other tabs (workers, materials, machinery...) | not started | - | [[Registry]] | - |
 | Dashboard (İdarə paneli) | not started (placeholder) | - | - | - |
-| Orchards & Land (Bağlar & Torpaq) | iterations 1-2 done (incl. tenure); visual parity done | `features/land` | [[Orchards and Land]] | Q17 |
+| Orchards & Land (Bağlar & Torpaq) | iterations 1-2 done (incl. tenure); kvartal wizard rebuilt in A3 (LND-02, inventory + gate 2026-11-04) | `features/land` | [[Orchards and Land]] | Q17 |
 | Plantings & Seasons (Əkmələr & Mövsümlər) | iterations 1-2 done (seasons close / reopen, replant / fill) | `features/plantings` | [[Plantings and Seasons]] | Q18, Q19, Q20 |
 | Field work (Sahə işləri) | iteration 1 done; iteration 2: 15a attendance, 15b materials + dose, 15c piece pay, 15d full-size fill, 15e machinery / fuel / driver / irrigation, 15f-1 season gates, 15f-2 PHI, 15f-3 re-entry, 15f-4 agronomy, 15g docs + final review done (phase 15 complete) | `features/field-work` | [[Field Work]] | Q21, Q23 |
 | Materials & Stock (Materiallar & Anbar) | 16a-16i done (spec, skeleton, stock views, purchase drawer, roles + e2e, bulk price, stocktake, transfer, beh); 16h transfer next | `features/materials` | [[Materials and Stock]] | Q39-Q49 answered |
