@@ -1,0 +1,14 @@
+import { chromium, openProto, flat, protoNav } from '../gate/h.mjs';
+const browser = await chromium.launch();
+const p = await openProto(browser, 1280);
+await protoNav(p, 1280);
+await p.locator('button', { hasText: 'İdarə et' }).click(); await p.waitForTimeout(500);
+const sz = p.locator('[data-screen-label="Sezonlar"]');
+await sz.locator('button', { hasText: 'Kvartallar (' }).first().click(); await p.waitForTimeout(300);
+const inp = sz.locator('input[type=number]').first();
+const row = inp.locator('xpath=ancestor::div[1]');
+console.log('P start', JSON.stringify([await inp.inputValue(), flat(await row.innerText()).slice(0, 90)]));
+await inp.fill('2027.5'); await inp.press('Tab'); await p.waitForTimeout(900);
+const t = flat(await p.locator('body').innerText()).match(/Məhsuldarlıq ili yeniləndi/g);
+console.log('P 2027.5', JSON.stringify([await inp.inputValue(), flat(await row.innerText()).slice(0, 90), t && t.length]));
+await browser.close();

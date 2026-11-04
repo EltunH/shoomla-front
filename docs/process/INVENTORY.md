@@ -19,6 +19,22 @@ Before writing code for a phase, one inventory per screen or dialog the phase bu
    «I read one line and it looked absent» is not an inventory: a row about absence needs the live check too.
 3. Fill the status while building, and nowhere else decide to skip.
 
+## Behaviour table and tests first (owner 2026-11-04, after the A3-PL gate loop)
+
+A3-PL needed five gate rounds: every bug was edge behaviour written from a guess (parseInt, the change event, «no
+change, no save», first page only, a failed read) and found by the gate hours later. So, before code:
+
+1. **Slice.** A phase builds at most one screen section, about 15-20 rows. The next slice starts only when this one is
+   built, tested and checked live.
+2. **Behaviour table.** For every interactive row (field, button, list, dialog) add under the inventory a table
+   `| row | input / action | prototype result | P:line |`, read from the prototype's logic and confirmed live:
+   empty, 0, invalid, decimal, the same value again, focus + Tab without typing, Escape / outside click, double click,
+   a failed read, no data, many pages, each role. The prototype source line is the rule, not a summary of it.
+3. **Tests from the table, red first.** One test per table line, run and seen failing before the code exists; then
+   the code until they pass. A test written after the code is not evidence.
+4. **Own edge run.** Before the gate, run the same table live on both sides with the committed parity scripts
+   (`scripts/parity/`); a difference is fixed first, with its test.
+
 ## Format
 
 ```md

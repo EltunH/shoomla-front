@@ -20,6 +20,8 @@ export default defineConfig(
       'sources',
       'playwright-report',
       'test-results',
+      // Gate agents' parity scripts, kept for the builder to rerun (PARITY_GATE «Round limit» 6).
+      'scripts/parity/*/**',
     ],
   },
   js.configs.recommended,

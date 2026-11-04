@@ -57,6 +57,11 @@ The audit found 241 differences, 226 of them already in the prototype the code w
 or as «tezliklə» without an owner answer, prototype lines misread, «matches» written to the wiki unchecked. Rules alone
 had not stopped it, so a phase is done only when all of this holds:
 
+0. **Behaviour table and tests first** (owner 2026-11-04, `docs/process/INVENTORY.md` «Behaviour table»): small
+   slices (one screen section, ~15-20 rows); every interactive row gets an input → prototype result table from the
+   prototype source line, confirmed live; tests from that table seen red before the code; the builder's own live run
+   of the table with `scripts/parity/` before the gate. Never fix a gate finding without its red/green test and a
+   re-run of that control's table.
 1. **Inventory first** (`docs/process/INVENTORY.md`): before code, one inventory per screen, built from the live
    prototype with the owner's data (`scripts/parity/proto.mjs`, `SHOOMLA_OWNER_DATA`), every element with its P:line.
 2. **No silent cut**: each row ends `built` / `coming-soon` (AN-n) / `api-need` (AN-n) / `deferred` (owner Q-n) /

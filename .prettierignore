@@ -11,3 +11,6 @@ SHOOMLA_FRONTEND_PROMPT.md
 wiki/
 # Read-only copy of the design export (prototype, product wiki, backend vault, reports)
 sources/
+
+# Gate agents' parity scripts, kept as written
+scripts/parity/*/

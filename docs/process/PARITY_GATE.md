@@ -73,3 +73,8 @@ The LND-02 wizard took 10 rounds (110k-400k tokens and 3-28 min each). So:
    answer already covers is not asked.
 5. Drafts of the next phase live in `docs/inventory/drafts/` (not checked by the guard) and move to `docs/inventory/`
    when their phase starts.
+6. (Owner 2026-11-04, after A3-PL took five rounds and the session ran from 2:14.) A fix for a gate finding goes back
+   only with: the behaviour table line for it, its test seen red without the fix and green with it, and the builder's
+   own live run of the whole table of that control. No chained re-check rounds: what round 2 leaves open is closed in
+   the closeout. Every gate agent saves its scripts under `scripts/parity/<phase>/` so the builder reruns them
+   before the next gate.
