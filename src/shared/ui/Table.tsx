@@ -15,15 +15,15 @@ export function TableHead(props: ComponentProps<'thead'>) {
   return <thead className="bg-canvas" {...props} />;
 }
 
-type ThProps = ComponentProps<'th'> & { align?: 'left' | 'right' };
+type ThProps = Omit<ComponentProps<'th'>, 'align'> & { align?: 'start' | 'end' };
 
-export function Th({ className, align = 'left', ...props }: ThProps) {
+export function Th({ className, align = 'start', ...props }: ThProps) {
   return (
     <th
       scope="col"
       className={cn(
         'px-5 py-3 text-badge font-semibold tracking-[0.04em] whitespace-nowrap text-subtle uppercase',
-        align === 'right' ? 'text-right' : 'text-left',
+        align === 'end' ? 'text-end' : 'text-start',
         className,
       )}
       {...props}
@@ -42,14 +42,17 @@ export function Tr({ className, isDimmed = false, ...props }: TrProps) {
   );
 }
 
-type TdProps = ComponentProps<'td'> & { align?: 'left' | 'right'; isNumeric?: boolean };
+type TdProps = Omit<ComponentProps<'td'>, 'align'> & {
+  align?: 'start' | 'end';
+  isNumeric?: boolean;
+};
 
-export function Td({ className, align = 'left', isNumeric = false, ...props }: TdProps) {
+export function Td({ className, align = 'start', isNumeric = false, ...props }: TdProps) {
   return (
     <td
       className={cn(
         'px-5 py-[13px] text-body text-ink-3',
-        (align === 'right' || isNumeric) && 'text-right whitespace-nowrap',
+        (align === 'end' || isNumeric) && 'text-end whitespace-nowrap',
         isNumeric && 'tnum',
         className,
       )}

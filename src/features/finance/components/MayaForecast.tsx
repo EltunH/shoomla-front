@@ -15,8 +15,8 @@ const GRAM_PER_TON = 1_000_000;
 /** Tons down to the gram the API keeps. */
 const TONS = /^\d+([.,]\d{1,6})?$/;
 const INPUT =
-  'min-h-9 rounded-lg border border-forecast-border bg-surface text-right text-compact text-ink tnum outline-none disabled:bg-canvas disabled:text-subtle aria-invalid:border-danger';
-const CELL = 'flex flex-col items-end px-[10px] py-1.5 text-right tnum';
+  'min-h-9 rounded-lg border border-forecast-border bg-surface text-end text-compact text-ink tnum outline-none disabled:bg-canvas disabled:text-subtle aria-invalid:border-danger';
+const CELL = 'flex flex-col items-end px-[10px] py-1.5 text-end tnum';
 
 /** Unsaved text of the two fields; null is «as saved». */
 export type ForecastDraft = { tons: string | null; price: string | null };

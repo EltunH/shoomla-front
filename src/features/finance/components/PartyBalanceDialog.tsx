@@ -103,7 +103,7 @@ export function PartyBalanceDialog({
                   className="flex justify-between gap-[14px] border-t border-canvas py-[7px]"
                 >
                   <dt className="flex-none text-badge text-subtle">{label}</dt>
-                  <dd className="min-w-0 text-right text-compact font-semibold text-ink tnum">
+                  <dd className="min-w-0 text-end text-compact font-semibold text-ink tnum">
                     {value}
                   </dd>
                 </div>

@@ -28,7 +28,7 @@ export function PartyTable({ type, parties, canWrite, onOpen, onEdit }: PartyTab
           <Th>{t('registry.columns.address')}</Th>
           <Th>{t('registry.columns.taxId')}</Th>
           <Th>{t('registry.columns.note')}</Th>
-          <Th align="right">{t('registry.columns.balance')}</Th>
+          <Th align="end">{t('registry.columns.balance')}</Th>
           {canWrite && <Th>{t('registry.columns.status')}</Th>}
           {canWrite && (
             <Th>
@@ -44,7 +44,7 @@ export function PartyTable({ type, parties, canWrite, onOpen, onEdit }: PartyTab
               <button
                 type="button"
                 onClick={() => onOpen(party)}
-                className="text-left font-semibold text-ink hover:underline"
+                className="text-start font-semibold text-ink hover:underline"
               >
                 {party.name}
               </button>
@@ -69,7 +69,7 @@ export function PartyTable({ type, parties, canWrite, onOpen, onEdit }: PartyTab
             <Td title={party.address ?? undefined}>{truncate(party.address)}</Td>
             <Td title={party.taxId ?? undefined}>{truncate(party.taxId)}</Td>
             <Td title={party.note ?? undefined}>{truncate(party.note)}</Td>
-            <Td align="right">
+            <Td align="end">
               <PartyBalance balance={party.balance} />
             </Td>
             {canWrite && (

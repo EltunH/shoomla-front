@@ -35,7 +35,7 @@ const GROUP_OPTIONS: TaskType['group'][] = ['GENERAL', 'IRRIGATION', 'SPRAY_FERT
 const filterControl =
   'rounded-control border border-border bg-surface px-[10px] py-[7px] text-compact text-ink outline-none focus-visible:border-brand-400 pointer-coarse:min-h-11';
 const thClasses =
-  'px-2 py-[9px] text-left text-caption font-bold tracking-[0.06em] whitespace-nowrap text-subtle uppercase';
+  'px-2 py-[9px] text-start text-caption font-bold tracking-[0.06em] whitespace-nowrap text-subtle uppercase';
 const iconButton =
   'inline-flex size-8 shrink-0 items-center justify-center rounded-chip border pointer-coarse:size-11';
 
@@ -101,7 +101,7 @@ export function JournalCard({ farmId, lookups, onOpen, onComplete, onCancel }: J
         <ClipboardCheck aria-hidden className="size-[18px] text-brand-600" />
         <h2 className="text-card-title font-semibold text-ink">{t('fieldWork.journal.title')}</h2>
         <span className="text-label text-muted">{t('fieldWork.journal.note')}</span>
-        <div className="ml-auto flex flex-wrap items-center gap-2">
+        <div className="ms-auto flex flex-wrap items-center gap-2">
           <input
             type="search"
             value={search}
@@ -215,7 +215,7 @@ export function JournalCard({ farmId, lookups, onOpen, onComplete, onCancel }: J
             <table className="w-full min-w-[1200px] table-fixed border-collapse">
               <thead>
                 <tr className="bg-canvas">
-                  <th scope="col" className={cn(thClasses, 'w-28 pl-5')}>
+                  <th scope="col" className={cn(thClasses, 'w-28 ps-5')}>
                     {t('fieldWork.journal.columns.date')}
                   </th>
                   <th scope="col" className={cn(thClasses, 'w-[140px]')}>
@@ -238,7 +238,7 @@ export function JournalCard({ farmId, lookups, onOpen, onComplete, onCancel }: J
                   </th>
                   <th
                     scope="col"
-                    className={cn(thClasses, 'sticky right-0 w-[184px] bg-canvas pr-4 text-right')}
+                    className={cn(thClasses, 'sticky end-0 w-[184px] bg-canvas pe-4 text-end')}
                   >
                     {t('fieldWork.journal.columns.actions')}
                   </th>
@@ -268,7 +268,7 @@ export function JournalCard({ farmId, lookups, onOpen, onComplete, onCancel }: J
                         isCancelled && 'opacity-55',
                       )}
                     >
-                      <td className="py-[10px] pr-2 pl-5 align-top">
+                      <td className="py-[10px] pe-2 ps-5 align-top">
                         <div className="text-compact whitespace-nowrap text-muted tnum">
                           {formatDate(entry.businessDate)}
                         </div>
@@ -344,7 +344,7 @@ export function JournalCard({ farmId, lookups, onOpen, onComplete, onCancel }: J
                       </td>
                       <td
                         className={cn(
-                          'sticky right-0 border-l border-divider py-2 pr-4 pl-2 align-top',
+                          'sticky end-0 border-s border-divider py-2 pe-4 ps-2 align-top',
                           isPending ? 'bg-pending-row' : 'bg-surface',
                         )}
                       >

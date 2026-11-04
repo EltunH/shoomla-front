@@ -79,7 +79,7 @@ function PlantingRow({
         type="button"
         aria-expanded={isOpen}
         onClick={() => setOpen(!isOpen)}
-        className="flex min-h-11 w-full items-center gap-[10px] px-3 py-[11px] text-left hover:bg-canvas"
+        className="flex min-h-11 w-full items-center gap-[10px] px-3 py-[11px] text-start hover:bg-canvas"
       >
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-2">
@@ -96,7 +96,10 @@ function PlantingRow({
         </span>
         <ChevronRight
           aria-hidden
-          className={cn('size-4 shrink-0 text-subtle transition-transform', isOpen && 'rotate-90')}
+          className={cn(
+            'size-4 shrink-0 text-subtle transition-transform',
+            isOpen && 'rotate-90 rtl:-rotate-90',
+          )}
         />
       </button>
       {isOpen && (

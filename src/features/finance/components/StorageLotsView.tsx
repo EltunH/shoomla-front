@@ -61,7 +61,7 @@ export function StorageLotsView({ farmId }: { farmId: string | null }) {
             );
           })}
           {data && (
-            <span className="ml-auto text-badge font-semibold text-subtle tnum">
+            <span className="ms-auto text-badge font-semibold text-subtle tnum">
               {t('finance.lots.count', { count: data.counts.all, open: data.counts.open })}
             </span>
           )}
@@ -87,16 +87,16 @@ export function StorageLotsView({ farmId }: { farmId: string | null }) {
             <table className="w-full min-w-[900px] border-collapse text-compact tnum">
               <thead>
                 <tr className="border-b border-border">
-                  <th className={cn(TH, 'pl-5 text-left')}>{t('finance.lots.colDoc')}</th>
-                  <th className={cn(TH, 'text-left')}>{t('finance.lots.colDate')}</th>
-                  <th className={cn(TH, 'text-left')}>{t('finance.lots.colProduct')}</th>
-                  <th className={cn(TH, 'text-left')}>{t('finance.lots.colPlace')}</th>
-                  <th className={cn(TH, 'text-right')}>{t('finance.lots.colInitial')}</th>
-                  <th className={cn(TH, 'text-right')}>{t('finance.lots.colLeft')}</th>
-                  <th className={cn(TH, 'text-right')}>{t('finance.lots.colFull')}</th>
-                  <th className={cn(TH, 'text-right')}>{t('finance.lots.colPerKg')}</th>
-                  <th className={cn(TH, 'text-right')}>{t('finance.lots.colAge')}</th>
-                  <th className={cn(TH, 'pr-5 text-center')}>{t('finance.lots.colStatus')}</th>
+                  <th className={cn(TH, 'ps-5 text-start')}>{t('finance.lots.colDoc')}</th>
+                  <th className={cn(TH, 'text-start')}>{t('finance.lots.colDate')}</th>
+                  <th className={cn(TH, 'text-start')}>{t('finance.lots.colProduct')}</th>
+                  <th className={cn(TH, 'text-start')}>{t('finance.lots.colPlace')}</th>
+                  <th className={cn(TH, 'text-end')}>{t('finance.lots.colInitial')}</th>
+                  <th className={cn(TH, 'text-end')}>{t('finance.lots.colLeft')}</th>
+                  <th className={cn(TH, 'text-end')}>{t('finance.lots.colFull')}</th>
+                  <th className={cn(TH, 'text-end')}>{t('finance.lots.colPerKg')}</th>
+                  <th className={cn(TH, 'text-end')}>{t('finance.lots.colAge')}</th>
+                  <th className={cn(TH, 'pe-5 text-center')}>{t('finance.lots.colStatus')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -123,7 +123,7 @@ function LotLine({ row, onOpen }: { row: StorageLotRow; onOpen: () => void }) {
       title={t('finance.lots.rowTitle')}
       className="cursor-pointer border-b border-divider hover:bg-canvas"
     >
-      <td className={cn(TD, 'pl-5 font-bold whitespace-nowrap text-ink')}>
+      <td className={cn(TD, 'ps-5 font-bold whitespace-nowrap text-ink')}>
         <span className="inline-flex items-center gap-1.5">
           <button type="button" aria-label={t('finance.lots.openOf', { docNo: row.docNo })}>
             {row.docNo}
@@ -140,28 +140,28 @@ function LotLine({ row, onOpen }: { row: StorageLotRow; onOpen: () => void }) {
         {row.product} <span className="font-medium text-muted">— {row.varieties.join(' + ')}</span>
       </td>
       <td className={cn(TD, 'text-ink-3')}>{lotLocationText(t, row.location)}</td>
-      <td className={cn(TD, 'text-right whitespace-nowrap text-ink-3')}>
+      <td className={cn(TD, 'text-end whitespace-nowrap text-ink-3')}>
         {formatKg(row.quantityGram)}
       </td>
-      <td className={cn(TD, 'text-right font-bold whitespace-nowrap text-ink')}>
+      <td className={cn(TD, 'text-end font-bold whitespace-nowrap text-ink')}>
         {formatKg(Math.max(0, row.remainingGram))}
       </td>
-      <td className={cn(TD, 'text-right font-bold whitespace-nowrap text-warning')}>
+      <td className={cn(TD, 'text-end font-bold whitespace-nowrap text-warning')}>
         {row.isComplete
           ? formatMoney(row.fullCost)
           : row.fullCost > 0
             ? t('finance.shipments.fullPartial', { amount: formatMoney(row.fullCost) })
             : '—'}
       </td>
-      <td className={cn(TD, 'text-right whitespace-nowrap text-ink-3')}>
+      <td className={cn(TD, 'text-end whitespace-nowrap text-ink-3')}>
         {perKgText(row.costPerKgE4)}
       </td>
-      <td className={cn(TD, 'text-right whitespace-nowrap')}>
+      <td className={cn(TD, 'text-end whitespace-nowrap')}>
         <span className={cn('text-label font-bold', row.isOverdue ? 'text-warning' : 'text-muted')}>
           {isClosed ? '—' : t('finance.lots.age', { count: row.ageDays })}
         </span>
       </td>
-      <td className={cn(TD, 'pr-5 text-center')}>
+      <td className={cn(TD, 'pe-5 text-center')}>
         <span
           className={cn(
             'inline-block rounded-[6px] px-[10px] py-0.5 text-caption font-bold',

@@ -21,7 +21,7 @@ export function LakesCard({ farmId }: { farmId: string }) {
         <span className="text-label text-muted">{t('land.lakes.subtitle')}</span>
         <Link
           to={MODULE_PATHS.irrigation}
-          className="ml-auto flex min-h-9 items-center rounded-lg border border-info-border bg-info-tint px-3 text-label font-bold text-info hover:bg-info-soft"
+          className="ms-auto flex min-h-9 items-center rounded-lg border border-info-border bg-info-tint px-3 text-label font-bold text-info hover:bg-info-soft"
         >
           {t('land.lakes.link')}
         </Link>

@@ -269,7 +269,7 @@ export function WriteOffRecordDialog({
                   {work.isPending && ` · ${t('finance.writeOffForm.pending')}`}
                 </div>
               </div>
-              <div className="text-right">
+              <div className="text-end">
                 <div className="text-caption font-semibold text-muted">
                   {t('finance.writeOffForm.responsible')}
                 </div>

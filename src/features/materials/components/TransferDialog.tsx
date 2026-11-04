@@ -391,7 +391,7 @@ function SplitBox({
           <span className="flex-none text-label font-semibold text-ink tnum">
             {rawQuantity(line.quantityMilli, unit)}
           </span>
-          <span className="w-20 flex-none text-right text-label text-muted tnum">
+          <span className="w-20 flex-none text-end text-label text-muted tnum">
             {line.value === null || line.value === undefined ? '—' : formatMoney(line.value)}
           </span>
         </div>

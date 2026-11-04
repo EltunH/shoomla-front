@@ -101,7 +101,7 @@ function ParcelDetail({ parcel, farmName, canWrite, plantings }: ParcelDetailPro
               {isArchived && <Badge>{t('land.archived.badge')}</Badge>}
             </h2>
             {canWrite && !isArchived && (
-              <div className="ml-auto flex flex-wrap gap-2">
+              <div className="ms-auto flex flex-wrap gap-2">
                 {plantings.onAddPlanting && (
                   <Button
                     variant="secondary"

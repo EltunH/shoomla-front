@@ -138,8 +138,9 @@
   --shadow-menu: 0 12px 28px rgb(15 23 42 / 0.12);
   --shadow-modal: 0 24px 70px rgb(15 23 42 / 0.28);
   --shadow-toast: 0 10px 28px rgb(15 23 42 / 0.18);
-  --shadow-drawer: -12px 0 40px rgb(15 23 42 / 0.18);
-  --shadow-nav: 10px 0 34px rgb(15 23 42 / 0.2);
+  /* x offsets and slide-ins multiply by --flip (1 ltr, -1 rtl) so they follow the text direction. */
+  --shadow-drawer: calc(-12px * var(--flip)) 0 40px rgb(15 23 42 / 0.18);
+  --shadow-nav: calc(10px * var(--flip)) 0 34px rgb(15 23 42 / 0.2);
   --shadow-knob: 0 1px 2px rgb(15 23 42 / 0.25);
 
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
@@ -151,7 +152,7 @@
 
   @keyframes toast-in {
     from {
-      transform: translateX(110%);
+      transform: translateX(calc(110% * var(--flip)));
       opacity: 0;
     }
     to {
@@ -179,7 +180,7 @@
   }
   @keyframes drawer-in {
     from {
-      transform: translateX(100%);
+      transform: translateX(calc(100% * var(--flip)));
     }
     to {
       transform: translateX(0);
@@ -187,7 +188,7 @@
   }
   @keyframes slide-in {
     from {
-      transform: translateX(-100%);
+      transform: translateX(calc(-100% * var(--flip)));
     }
     to {
       transform: translateX(0);
@@ -199,6 +200,18 @@
   /* The prototype never sets a line height, so text uses the font's normal one (Tailwind preflight sets 1.5). */
   html {
     line-height: normal;
+    --flip: 1;
+  }
+
+  /* RTL (Arabic market, owner 2026-11-04): <html dir> comes from i18n.dir(); layout uses logical utilities only
+     (npm run guards). Horizontal arrows point the other way; a disclosure chevron also turns the other way
+     (rtl:-rotate-90 next to rotate-90). */
+  html[dir='rtl'] {
+    --flip: -1;
+  }
+  [dir='rtl']
+    :is(.lucide-chevron-right, .lucide-chevron-left, .lucide-arrow-right, .lucide-arrow-left) {
+    scale: -1 1;
   }
 
   body {

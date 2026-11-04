@@ -318,7 +318,7 @@ export function AttendanceDialog({
                         aria-pressed={isOn}
                         onClick={() => toggle(person.id)}
                         className={cn(
-                          'flex min-h-11 w-full items-center gap-[9px] border-t border-canvas px-3 text-left text-compact',
+                          'flex min-h-11 w-full items-center gap-[9px] border-t border-canvas px-3 text-start text-compact',
                           isOn ? 'bg-brand-50 font-bold text-brand-700' : 'bg-surface text-ink-2',
                         )}
                       >

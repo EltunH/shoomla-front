@@ -75,7 +75,7 @@ export function CapexView({ farmId }: { farmId: string | null }) {
             <table className="w-full min-w-[920px] table-fixed border-collapse max-md:table-auto max-md:whitespace-nowrap">
               <thead>
                 <tr className="bg-canvas">
-                  <th className={cn(RECORD_TH, 'w-[230px] pl-5')}>
+                  <th className={cn(RECORD_TH, 'w-[230px] ps-5')}>
                     {t('finance.capex.colCategory')}
                   </th>
                   <th className={cn(RECORD_TH, 'w-[96px]')}>{t('finance.expenses.colDate')}</th>
@@ -87,9 +87,7 @@ export function CapexView({ farmId }: { farmId: string | null }) {
                   <th className={cn(RECORD_TH, 'w-[110px] text-center')}>
                     {t('finance.expenses.colAmount')}
                   </th>
-                  <th
-                    className={cn(RECORD_TH, 'sticky right-0 w-[132px] bg-canvas pr-4 text-right')}
-                  >
+                  <th className={cn(RECORD_TH, 'sticky end-0 w-[132px] bg-canvas pe-4 text-end')}>
                     {t('finance.expenses.colActions')}
                   </th>
                 </tr>
@@ -143,7 +141,7 @@ function CapexRow({
   const strike = row.state === 'VOID' && 'line-through opacity-55';
   return (
     <tr className="border-t border-canvas hover:bg-canvas">
-      <td className={cn('py-[10px] pr-2 pl-5', strike)}>
+      <td className={cn('py-[10px] pe-2 ps-5', strike)}>
         <span className="block truncate text-body font-medium text-ink-2" title={row.categoryName}>
           {row.categoryName}
         </span>

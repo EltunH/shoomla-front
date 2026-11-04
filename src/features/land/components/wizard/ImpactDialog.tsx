@@ -133,7 +133,7 @@ export function ImpactDialog({ impact, isSaving, onCancel, onApply }: ImpactDial
                   onChange={(event) =>
                     setChoices({ ...choices, [item.plantingId]: event.target.value })
                   }
-                  className="mt-2 ml-[22px] w-auto px-[9px] py-[7px] text-compact"
+                  className="mt-2 ms-[22px] w-auto px-[9px] py-[7px] text-compact"
                 >
                   {impact.sectionLengthsCm.map((lengthCm, index) => (
                     <option key={index} value={String(index + 1)}>

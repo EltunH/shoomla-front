@@ -30,7 +30,7 @@ const PAGE = 20;
 
 type SortKey = 'parcel' | 'harvest' | 'cost' | 'maya';
 const HEADS = [
-  { key: 'parcel', label: 'finance.maya.colParcel', className: 'pl-[15px]' },
+  { key: 'parcel', label: 'finance.maya.colParcel', className: 'ps-[15px]' },
   { key: 'harvest', label: 'finance.maya.colHarvest', className: 'justify-end' },
   { key: 'cost', label: 'finance.maya.colCost', className: 'justify-end' },
   { key: 'maya', label: 'finance.maya.colMaya', className: 'justify-end' },
@@ -169,11 +169,11 @@ function FruitTable({
             )}
           >
             <span>{t('finance.maya.colFruit')}</span>
-            <span className="text-right">{t('finance.maya.colHarvest')}</span>
-            <span className="text-right">{t('finance.maya.colCost')}</span>
-            <span className="text-right">{t('finance.maya.colMaya')}</span>
-            <span className="text-right">{t('finance.maya.colSale')}</span>
-            <span className="text-right">{t('finance.maya.colMargin')}</span>
+            <span className="text-end">{t('finance.maya.colHarvest')}</span>
+            <span className="text-end">{t('finance.maya.colCost')}</span>
+            <span className="text-end">{t('finance.maya.colMaya')}</span>
+            <span className="text-end">{t('finance.maya.colSale')}</span>
+            <span className="text-end">{t('finance.maya.colMargin')}</span>
           </div>
           {fruits.map((fruit) => {
             const isOpen = open.has(fruit.key);
@@ -186,7 +186,7 @@ function FruitTable({
                   onClick={() => toggle(fruit.key)}
                   className={cn(
                     FRUIT_GRID,
-                    'min-h-11 w-full px-[15px] py-3 text-left hover:bg-canvas',
+                    'min-h-11 w-full px-[15px] py-3 text-start hover:bg-canvas',
                   )}
                 >
                   <span className="flex min-w-0 items-center gap-2">
@@ -194,7 +194,7 @@ function FruitTable({
                       aria-hidden
                       className={cn(
                         'size-4 flex-none text-muted transition-transform',
-                        isOpen && 'rotate-90',
+                        isOpen && 'rotate-90 rtl:-rotate-90',
                       )}
                     />
                     <span className="min-w-0">
@@ -217,16 +217,16 @@ function FruitTable({
                       </span>
                     </span>
                   </span>
-                  <span className="text-right text-body text-ink-2 tnum">
+                  <span className="text-end text-body text-ink-2 tnum">
                     {formatKg(fruit.harvestGram)}
                   </span>
-                  <span className="text-right text-body text-ink-2 tnum">
+                  <span className="text-end text-body text-ink-2 tnum">
                     {formatMoney(fruit.cost)}
                   </span>
-                  <span className="text-right text-base font-bold text-brand-700 tnum">
+                  <span className="text-end text-base font-bold text-brand-700 tnum">
                     {perKg(fruit.costPerKgE4)}
                   </span>
-                  <span className="text-right text-body text-ink-2 tnum">
+                  <span className="text-end text-body text-ink-2 tnum">
                     {salePrice(fruit.salePrice, t) ?? '—'}
                   </span>
                   <Margin value={fruit.marginE4} className="text-body" />
@@ -241,7 +241,7 @@ function FruitTable({
                         onClick={() => onExplain('', variety.id)}
                         className={cn(
                           FRUIT_GRID,
-                          'min-h-11 w-full border-t border-divider py-[9px] pr-[15px] pl-[39px] text-left hover:bg-surface',
+                          'min-h-11 w-full border-t border-divider py-[9px] pe-[15px] ps-[39px] text-start hover:bg-surface',
                         )}
                       >
                         <span className="flex min-w-0 flex-wrap items-center gap-[7px]">
@@ -255,16 +255,16 @@ function FruitTable({
                             </span>
                           )}
                         </span>
-                        <span className="text-right text-compact text-ink-3 tnum">
+                        <span className="text-end text-compact text-ink-3 tnum">
                           {formatKg(variety.harvestGram)}
                         </span>
-                        <span className="text-right text-compact text-ink-3 tnum">
+                        <span className="text-end text-compact text-ink-3 tnum">
                           {formatMoney(variety.cost)}
                         </span>
-                        <span className="text-right text-body font-bold text-brand-700 tnum">
+                        <span className="text-end text-body font-bold text-brand-700 tnum">
                           {perKg(variety.costPerKgE4)}
                         </span>
-                        <span className="text-right text-label text-ink-3 tnum">
+                        <span className="text-end text-label text-ink-3 tnum">
                           {variety.salePrice === null
                             ? t('finance.maya.noSale')
                             : t('finance.maya.salePrice', {
@@ -300,7 +300,7 @@ function Margin({
   return (
     <span
       className={cn(
-        'text-right font-bold tnum',
+        'text-end font-bold tnum',
         value >= 0 ? 'text-brand-700' : 'text-danger',
         className,
       )}
@@ -412,10 +412,10 @@ function ParcelTable({
             {isForecast && (
               <>
                 <span className={FORECAST_HEAD}>{t('finance.maya.fc.colExpected')}</span>
-                <span className={cn(FORECAST_HEAD, 'text-right')}>
+                <span className={cn(FORECAST_HEAD, 'text-end')}>
                   {t('finance.maya.fc.colMaya')}
                 </span>
-                <span className={cn(FORECAST_HEAD, 'text-right')}>
+                <span className={cn(FORECAST_HEAD, 'text-end')}>
                   {t('finance.maya.fc.colRevenue')}
                 </span>
               </>
@@ -552,15 +552,15 @@ function ParcelRow({
         <span className="truncate px-[10px] py-[10px] text-badge text-muted">
           {parcel.varietiesText || '—'}
         </span>
-        <span className="px-[10px] py-[10px] text-right text-compact text-ink-3 tnum">
+        <span className="px-[10px] py-[10px] text-end text-compact text-ink-3 tnum">
           {formatKg(parcel.harvestGram)}
         </span>
-        <span className="px-[10px] py-[10px] text-right text-compact text-ink-3 tnum">
+        <span className="px-[10px] py-[10px] text-end text-compact text-ink-3 tnum">
           {formatMoney(parcel.cost)}
         </span>
         <span
           className={cn(
-            'px-[10px] py-[10px] text-right text-compact font-bold tnum',
+            'px-[10px] py-[10px] text-end text-compact font-bold tnum',
             parcel.costMinE4 === null ? 'text-subtle' : 'text-brand-700',
           )}
         >
@@ -587,14 +587,14 @@ function ParcelRow({
               <table className="w-full min-w-[520px] border-collapse">
                 <thead>
                   <tr>
-                    <th className="px-3 py-2 text-left text-caption font-semibold text-subtle uppercase">
+                    <th className="px-3 py-2 text-start text-caption font-semibold text-subtle uppercase">
                       {t('finance.maya.colVariety')}
                     </th>
                     {(['colHarvest', 'colDirect', 'colShare', 'colTotal', 'colMaya'] as const).map(
                       (key) => (
                         <th
                           key={key}
-                          className="px-[10px] py-2 text-right text-caption font-semibold text-subtle uppercase"
+                          className="px-[10px] py-2 text-end text-caption font-semibold text-subtle uppercase"
                         >
                           {t(`finance.maya.${key}`)}
                         </th>
@@ -612,25 +612,25 @@ function ParcelRow({
                     >
                       <td className="px-3 py-[9px] text-compact font-semibold text-ink">
                         {/* The row takes the click; the button brings it to the keyboard. */}
-                        <button type="button" className="text-left">
+                        <button type="button" className="text-start">
                           {row.name}
                         </button>
                       </td>
-                      <td className="px-[10px] py-[9px] text-right text-compact text-ink-3 tnum">
+                      <td className="px-[10px] py-[9px] text-end text-compact text-ink-3 tnum">
                         {formatKg(row.harvestGram)}
                       </td>
-                      <td className="px-[10px] py-[9px] text-right text-compact text-ink-3 tnum">
+                      <td className="px-[10px] py-[9px] text-end text-compact text-ink-3 tnum">
                         {formatMoney(row.direct)}
                       </td>
-                      <td className="px-[10px] py-[9px] text-right text-compact text-ink-3 tnum">
+                      <td className="px-[10px] py-[9px] text-end text-compact text-ink-3 tnum">
                         {formatMoney(row.share)}
                       </td>
-                      <td className="px-[10px] py-[9px] text-right text-compact text-ink-3 tnum">
+                      <td className="px-[10px] py-[9px] text-end text-compact text-ink-3 tnum">
                         {formatMoney(row.total)}
                       </td>
                       <td
                         className={cn(
-                          'px-[10px] py-[9px] text-right text-compact font-bold tnum',
+                          'px-[10px] py-[9px] text-end text-compact font-bold tnum',
                           row.costPerKgE4 === null ? 'text-subtle' : 'text-brand-700',
                         )}
                       >

@@ -37,7 +37,7 @@ export function KassaCards({
   return (
     <div className="mt-[18px] mb-4 grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-[14px]">
       {accounts.total !== null && (
-        <div className={`${CARD} border-l-4 border-l-brand-600`}>
+        <div className={`${CARD} border-s-4 border-s-brand-600`}>
           <div className="text-compact font-medium text-muted">{t('finance.cash.total')}</div>
           <div className="mt-[6px] text-[22px] font-bold text-brand-700 tnum">
             {formatMoney(accounts.total)}

@@ -120,7 +120,7 @@ export function PartyFormDialog({
           {party && canDelete && (
             <Button
               variant="dangerOutline"
-              className="ml-auto px-[14px] py-[10px]"
+              className="ms-auto px-[14px] py-[10px]"
               onClick={() => onDelete(party)}
             >
               {t('common.actions.delete')}

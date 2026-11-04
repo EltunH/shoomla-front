@@ -146,15 +146,15 @@ export function ShipmentsView({ farmId }: { farmId: string | null }) {
             <table className="w-full min-w-[780px] border-collapse">
               <thead>
                 <tr>
-                  <th className={cn(TH, 'pl-0.5 text-left whitespace-nowrap')}>
+                  <th className={cn(TH, 'ps-0.5 text-start whitespace-nowrap')}>
                     {t('finance.shipments.colDoc')}
                   </th>
-                  <th className={cn(TH, 'text-left')}>{t('finance.shipments.colParty')}</th>
-                  <th className={cn(TH, 'text-left')}>{t('finance.shipments.colProduct')}</th>
-                  <th className={cn(TH, 'text-right')}>{t('finance.shipments.colWeight')}</th>
-                  <th className={cn(TH, 'text-right')}>{t('finance.shipments.colRevenue')}</th>
-                  <th className={cn(TH, 'text-right')}>{t('finance.shipments.colFull')}</th>
-                  <th className={cn(TH, 'pr-0.5 text-right')}>{t('finance.shipments.colNet')}</th>
+                  <th className={cn(TH, 'text-start')}>{t('finance.shipments.colParty')}</th>
+                  <th className={cn(TH, 'text-start')}>{t('finance.shipments.colProduct')}</th>
+                  <th className={cn(TH, 'text-end')}>{t('finance.shipments.colWeight')}</th>
+                  <th className={cn(TH, 'text-end')}>{t('finance.shipments.colRevenue')}</th>
+                  <th className={cn(TH, 'text-end')}>{t('finance.shipments.colFull')}</th>
+                  <th className={cn(TH, 'pe-0.5 text-end')}>{t('finance.shipments.colNet')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -211,7 +211,7 @@ function ShipmentLine({ row, onOpen }: { row: ShipmentRow; onOpen: () => void })
       title={t(isComplete ? 'finance.shipments.rowTitle' : 'finance.shipments.rowTitleIncomplete')}
       className="cursor-pointer border-t border-canvas hover:bg-canvas"
     >
-      <td className="py-[9px] pr-2 pl-0.5 text-label whitespace-nowrap text-muted tnum">
+      <td className="py-[9px] pe-2 ps-0.5 text-label whitespace-nowrap text-muted tnum">
         <button type="button" aria-label={t('finance.shipments.openOf', { docNo: row.docNo })}>
           {row.docNo} · {formatDate(row.businessDate)}
           {row.closedAt !== null && ` · ${t('finance.shipments.closedSuffix')}`}
@@ -224,10 +224,10 @@ function ShipmentLine({ row, onOpen }: { row: ShipmentRow; onOpen: () => void })
       </td>
       <td className="px-2 py-[9px] text-compact font-semibold text-ink">{row.partyName ?? '—'}</td>
       <td className="px-2 py-[9px] text-compact text-ink-3">{row.product}</td>
-      <td className={cn(TD, 'text-right whitespace-nowrap')}>{formatKg(row.quantityGram)}</td>
-      <td className={cn(TD, 'text-right whitespace-nowrap')}>{formatMoney(row.revenue)}</td>
-      <td className={cn(TD, 'text-right font-semibold whitespace-nowrap text-warning')}>{full}</td>
-      <td className="py-[9px] pr-0.5 pl-2 text-right whitespace-nowrap tnum">
+      <td className={cn(TD, 'text-end whitespace-nowrap')}>{formatKg(row.quantityGram)}</td>
+      <td className={cn(TD, 'text-end whitespace-nowrap')}>{formatMoney(row.revenue)}</td>
+      <td className={cn(TD, 'text-end font-semibold whitespace-nowrap text-warning')}>{full}</td>
+      <td className="py-[9px] pe-0.5 ps-2 text-end whitespace-nowrap tnum">
         <span className={cn('block text-compact font-bold', netClass(row.net))}>
           {row.net === null ? '—' : signedMoney(row.net)}
         </span>

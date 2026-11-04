@@ -120,7 +120,7 @@ export function ReceivablesSection({ farmId, aging }: ReceivablesSectionProps) {
             <button
               type="button"
               onClick={() => setDetail(row)}
-              className="min-w-0 flex-1 text-left"
+              className="min-w-0 flex-1 text-start"
             >
               <span className="block text-body font-semibold text-ink">
                 {row.partyName}

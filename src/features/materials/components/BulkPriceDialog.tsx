@@ -137,7 +137,7 @@ export function BulkPriceDialog({ farmId, farmName, onClose }: BulkPriceDialogPr
                 onChange={(event) =>
                   setPrices((current) => ({ ...current, [batch.id]: event.target.value }))
                 }
-                className="tnum w-[92px] flex-none rounded-[8px] border border-border bg-surface px-[9px] py-2 text-right text-[12.5px] text-ink outline-none focus-visible:border-brand-400 pointer-coarse:text-[16px]"
+                className="tnum w-[92px] flex-none rounded-[8px] border border-border bg-surface px-[9px] py-2 text-end text-[12.5px] text-ink outline-none focus-visible:border-brand-400 pointer-coarse:text-[16px]"
               />
               <span className="w-14 flex-none text-[11px] text-subtle">
                 {t('materials.bulkPrice.unit', { unit: batch.unit })}

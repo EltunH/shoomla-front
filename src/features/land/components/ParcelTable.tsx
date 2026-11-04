@@ -20,8 +20,8 @@ type ParcelTableProps = {
 
 // Measured on the prototype ledger (P:736-776): header 10.5px/700 caps, rows 11px 16px, numbers 13px/600.
 const TH =
-  'px-2 py-[11px] text-caption font-bold tracking-[0.04em] text-subtle uppercase first:pl-4';
-const TD = 'px-2 py-[11px] first:pl-4';
+  'px-2 py-[11px] text-caption font-bold tracking-[0.04em] text-subtle uppercase first:ps-4';
+const TD = 'px-2 py-[11px] first:ps-4';
 
 function ParcelName({ parcel, canOpenDetail }: { parcel: Parcel; canOpenDetail: boolean }) {
   const label = useParcelLabel()(parcel);
@@ -49,25 +49,25 @@ export function ParcelTable({
     <table className="w-full border-collapse">
       <thead>
         <tr className="border-b border-hairline bg-canvas">
-          <th scope="col" className={`${TH} text-left`}>
+          <th scope="col" className={`${TH} text-start`}>
             {level2}
           </th>
-          <th scope="col" className={`${TH} text-left`}>
+          <th scope="col" className={`${TH} text-start`}>
             {t('land.columns.product')}
           </th>
-          <th scope="col" className={`${TH} text-left`}>
+          <th scope="col" className={`${TH} text-start`}>
             {t('land.columns.tenure')}
           </th>
-          <th scope="col" className={`${TH} text-right`}>
+          <th scope="col" className={`${TH} text-end`}>
             {t('land.columns.rows')}
           </th>
-          <th scope="col" className={`${TH} text-right`}>
+          <th scope="col" className={`${TH} text-end`}>
             {t('land.columns.area')}
           </th>
-          <th scope="col" className={`${TH} text-right`} title={t('land.capacityHint')}>
+          <th scope="col" className={`${TH} text-end`} title={t('land.capacityHint')}>
             {t('land.columns.capacity')}
           </th>
-          <th scope="col" className={`${TH} text-left`}>
+          <th scope="col" className={`${TH} text-start`}>
             {t('land.columns.irrigation')}
           </th>
           {canOpenDetail && (
@@ -82,7 +82,7 @@ export function ParcelTable({
           <th
             scope="rowgroup"
             colSpan={columnCount}
-            className="px-4 py-[13px] text-left font-normal"
+            className="px-4 py-[13px] text-start font-normal"
           >
             <span className="flex items-center gap-[10px]">
               <Trees aria-hidden className="size-4 text-brand-600" />
@@ -101,7 +101,7 @@ export function ParcelTable({
           <tr
             className={`border-y border-group-line bg-divider ${index > 0 ? 'border-t-[9px] border-t-surface' : ''}`}
           >
-            <th scope="colgroup" colSpan={columnCount} className="px-4 py-2 text-left">
+            <th scope="colgroup" colSpan={columnCount} className="px-4 py-2 text-start">
               <span className="flex items-center gap-[9px] text-badge font-bold tracking-[0.05em] text-ink-2 uppercase">
                 <Sprout aria-hidden className="size-[15px] text-muted" />
                 {t('land.group', { product: productName(group.productId) })}
@@ -122,20 +122,20 @@ export function ParcelTable({
               <td className={TD}>
                 <TenureBadge tenure={parcel.tenure} />
               </td>
-              <td className={`${TD} text-right text-body font-semibold text-ink tnum`}>
+              <td className={`${TD} text-end text-body font-semibold text-ink tnum`}>
                 {formatNumber(parcel.rowCount)}
               </td>
-              <td className={`${TD} text-right text-body font-semibold text-ink tnum`}>
+              <td className={`${TD} text-end text-body font-semibold text-ink tnum`}>
                 {formatHectares(parcel.areaM2)}
               </td>
-              <td className={`${TD} text-right text-body font-bold text-brand-700 tnum`}>
+              <td className={`${TD} text-end text-body font-bold text-brand-700 tnum`}>
                 {formatNumber(parcel.treeCount)}
               </td>
               <td className={`${TD} text-label text-muted`}>
                 {t(`land.irrigation.${parcel.irrigation ?? 'none'}`)}
               </td>
               {canOpenDetail && (
-                <td className={`${TD} w-5 pr-4 text-subtle`}>
+                <td className={`${TD} w-5 pe-4 text-subtle`}>
                   <ChevronRight aria-hidden className="size-4" />
                 </td>
               )}

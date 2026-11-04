@@ -291,7 +291,7 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
               <button
                 type="button"
                 disabled
-                className="rounded-[11px] border-[1.5px] border-border bg-surface px-[13px] py-[11px] text-left"
+                className="rounded-[11px] border-[1.5px] border-border bg-surface px-[13px] py-[11px] text-start"
               >
                 <span className="flex items-center gap-2 text-body font-bold text-ink-2">
                   <Sprout aria-hidden className="size-[15px]" />

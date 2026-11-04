@@ -5,9 +5,9 @@ import { toastStore, type ToastItem, type ToastKind } from './toast';
 
 /** Accent of the card edge, icon and bar, and the icon glyph (P:7457). */
 const KIND: Record<ToastKind, { edge: string; fill: string; glyph: string }> = {
-  success: { edge: 'border-l-brand-600', fill: 'bg-brand-600', glyph: '✓' },
-  error: { edge: 'border-l-danger', fill: 'bg-danger', glyph: '!' },
-  warning: { edge: 'border-l-warning-accent', fill: 'bg-warning-accent', glyph: '!' },
+  success: { edge: 'border-s-brand-600', fill: 'bg-brand-600', glyph: '✓' },
+  error: { edge: 'border-s-danger', fill: 'bg-danger', glyph: '!' },
+  warning: { edge: 'border-s-warning-accent', fill: 'bg-warning-accent', glyph: '!' },
 };
 
 /**
@@ -24,7 +24,7 @@ export function Toaster() {
     <div
       aria-live="polite"
       data-toaster
-      className="pointer-events-none fixed top-4 right-4 z-[130] flex w-[min(360px,calc(100vw-32px))] flex-col gap-[10px]"
+      className="pointer-events-none fixed top-4 end-4 z-[130] flex w-[min(360px,calc(100vw-32px))] flex-col gap-[10px]"
     >
       {items.map((item) => (
         <ToastCard key={item.id} item={item} />
@@ -40,7 +40,7 @@ function ToastCard({ item }: { item: ToastItem }) {
     <div
       role={item.kind === 'error' ? 'alert' : 'status'}
       className={cn(
-        'pointer-events-auto relative flex animate-toast-in items-start gap-[10px] overflow-hidden rounded-[10px] border-l-4 bg-surface py-3 pr-[34px] pb-[14px] pl-3 shadow-toast',
+        'pointer-events-auto relative flex animate-toast-in items-start gap-[10px] overflow-hidden rounded-[10px] border-s-4 bg-surface py-3 pe-[34px] pb-[14px] ps-3 shadow-toast',
         kind.edge,
       )}
     >
@@ -56,16 +56,13 @@ function ToastCard({ item }: { item: ToastItem }) {
       <span className="min-w-0 flex-1 text-[13px] leading-[1.45] font-semibold wrap-break-word text-ink">
         {item.message}
       </span>
-      <span
-        aria-hidden
-        className="absolute top-2 right-[10px] text-[16px] leading-none text-subtle"
-      >
+      <span aria-hidden className="absolute top-2 end-[10px] text-[16px] leading-none text-subtle">
         ×
       </span>
       <span
         aria-hidden
         className={cn(
-          'absolute inset-x-0 bottom-0 h-[3px] origin-left animate-toast-bar opacity-70',
+          'absolute inset-x-0 bottom-0 h-[3px] origin-left animate-toast-bar rtl:origin-right opacity-70',
           kind.fill,
         )}
         style={{ animationDuration: `${String(item.ms)}ms` }}

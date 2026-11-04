@@ -25,11 +25,11 @@ import type { ExpenseLinkState, StorageLotCard, StorageLotRow } from '../types';
 const COL = {
   name: 'min-w-0 flex-1',
   detail: 'min-w-0 flex-[1.5]',
-  share: 'w-[110px] flex-none text-right',
-  amount: 'w-[88px] flex-none text-right whitespace-nowrap',
-  perKg: 'w-[66px] flex-none text-right',
+  share: 'w-[110px] flex-none text-end',
+  amount: 'w-[88px] flex-none text-end whitespace-nowrap',
+  perKg: 'w-[66px] flex-none text-end',
 };
-const SORT_COL = 'w-[86px] flex-none text-right';
+const SORT_COL = 'w-[86px] flex-none text-end';
 const HEAD = 'text-caption font-extrabold tracking-[.05em]';
 
 /**
@@ -227,7 +227,7 @@ function LotBody({ lot }: { lot: StorageLotCard }) {
               <span className={cn(SORT_COL, 'text-muted', HEAD)}>
                 {t('finance.lots.colLeftUp')}
               </span>
-              <span className={cn('w-[76px] flex-none text-right text-muted', HEAD)}>
+              <span className={cn('w-[76px] flex-none text-end text-muted', HEAD)}>
                 {t('finance.shipments.card.colPerKg')}
               </span>
             </div>
@@ -248,7 +248,7 @@ function LotBody({ lot }: { lot: StorageLotCard }) {
                 <span className={cn(SORT_COL, 'text-compact font-bold text-ink')}>
                   {formatKg(Math.max(0, variety.remainingGram))}
                 </span>
-                <span className="w-[76px] flex-none text-right text-label text-ink-3">
+                <span className="w-[76px] flex-none text-end text-label text-ink-3">
                   {perKgText(variety.costPerKgE4)}
                 </span>
               </div>

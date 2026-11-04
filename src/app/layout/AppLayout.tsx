@@ -24,7 +24,7 @@ function MobileNav({
         <Dialog.Overlay className="fixed inset-x-0 top-[60px] bottom-0 z-45 animate-fade bg-overlay md:hidden" />
         <Dialog.Content
           aria-describedby={undefined}
-          className="fixed top-[60px] bottom-0 left-0 z-46 w-[264px] animate-slide-in overflow-y-auto border-r border-border bg-surface px-3 py-[14px] shadow-nav md:hidden"
+          className="fixed top-[60px] bottom-0 start-0 z-46 w-[264px] animate-slide-in overflow-y-auto border-e border-border bg-surface px-3 py-[14px] shadow-nav md:hidden"
         >
           <Dialog.Title className="sr-only">{t('shell.mainNav')}</Dialog.Title>
           <SidebarNav onNavigate={() => onOpenChange(false)} />
@@ -43,7 +43,7 @@ function Shell() {
       <div className="flex">
         <aside
           className={cn(
-            'sticky top-[60px] hidden h-[calc(100vh-60px)] shrink-0 overflow-y-auto border-r border-border bg-surface py-[14px] md:block',
+            'sticky top-[60px] hidden h-[calc(100vh-60px)] shrink-0 overflow-y-auto border-e border-border bg-surface py-[14px] md:block',
             isCollapsed ? 'w-16 px-3' : 'w-[236px] px-3',
           )}
         >

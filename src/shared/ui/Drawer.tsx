@@ -54,7 +54,7 @@ export function Drawer({
             : { onEscapeKeyDown: (event: KeyboardEvent) => event.preventDefault() })}
           {...(description ? {} : { 'aria-describedby': undefined })}
           className={cn(
-            'fixed inset-y-0 right-0 z-50 flex w-full animate-drawer flex-col bg-surface shadow-drawer',
+            'fixed inset-y-0 end-0 z-50 flex w-full animate-drawer flex-col bg-surface shadow-drawer',
             WIDTHS[width],
           )}
         >

@@ -135,7 +135,7 @@ export function MayaExplain({
             placeholder={t('finance.maya.explain.varietySearch')}
             emptyText={t('finance.maya.explain.noMatch')}
             aria-label={t('finance.maya.explain.allVarieties')}
-            inputClassName={cn(FILTER_CONTROL, 'w-full', !filters.varietyId && 'pr-[10px]!')}
+            inputClassName={cn(FILTER_CONTROL, 'w-full', !filters.varietyId && 'pe-[10px]!')}
           />
         </div>
         <Select
@@ -322,7 +322,7 @@ function CategoryBars({
           title={t('finance.maya.explain.barTitle')}
           onClick={() => onPick(row.id)}
           className={cn(
-            '-mx-2 flex w-[calc(100%+16px)] items-center gap-[10px] rounded-lg px-2 py-[5px] text-left hover:bg-canvas',
+            '-mx-2 flex w-[calc(100%+16px)] items-center gap-[10px] rounded-lg px-2 py-[5px] text-start hover:bg-canvas',
             selected === row.id && 'bg-brand-50 shadow-[inset_0_0_0_1px_var(--color-brand-300)]',
           )}
         >
@@ -338,7 +338,7 @@ function CategoryBars({
           <span className="flex-none text-label font-bold text-ink tnum">
             {formatMoney(row.amount)}
           </span>
-          <span className="w-[52px] flex-none text-right text-[11px] font-semibold text-subtle tnum">
+          <span className="w-[52px] flex-none text-end text-[11px] font-semibold text-subtle tnum">
             {percentText(row.sharePercent)}%
           </span>
         </button>
@@ -392,7 +392,7 @@ function RecordRow({
         aria-expanded={isGroup ? isOpen : undefined}
         title={t(isGroup ? 'finance.maya.explain.rowToggle' : 'finance.maya.explain.rowOpen')}
         onClick={isGroup ? onToggle : () => onLine(first)}
-        className="flex min-h-11 w-full items-start gap-[10px] px-1 py-[10px] text-left hover:bg-canvas"
+        className="flex min-h-11 w-full items-start gap-[10px] px-1 py-[10px] text-start hover:bg-canvas"
       >
         <span className="block min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-[7px]">
@@ -416,7 +416,7 @@ function RecordRow({
           </span>
           {people && <span className="mt-px block text-[11px] text-subtle">{people}</span>}
         </span>
-        <span className="block flex-none text-right">
+        <span className="block flex-none text-end">
           <span className="block text-[13.5px] font-bold text-ink tnum">
             {formatMoney(record.fullAmount)}
           </span>
@@ -430,14 +430,14 @@ function RecordRow({
         </span>
       </button>
       {isOpen && (
-        <div className="mr-1 mb-[10px] ml-[21px] flex flex-col border-l-2 border-brand-100 pl-[10px]">
+        <div className="me-1 mb-[10px] ms-[21px] flex flex-col border-s-2 border-brand-100 ps-[10px]">
           {lines.map((line, index) => (
             <button
               key={index}
               type="button"
               title={t('finance.maya.explain.partOpen')}
               onClick={() => onLine(line)}
-              className="flex min-h-11 items-center gap-[10px] border-b border-canvas px-1 py-2 text-left hover:bg-canvas"
+              className="flex min-h-11 items-center gap-[10px] border-b border-canvas px-1 py-2 text-start hover:bg-canvas"
             >
               <span className="block min-w-0 flex-1">
                 <span className="block text-label font-semibold text-ink-2">
@@ -450,7 +450,7 @@ function RecordRow({
               <span className="flex-none text-[11px] font-semibold text-subtle tnum">
                 {percentText(line.sharePercent)}%
               </span>
-              <span className="min-w-[78px] flex-none text-right text-compact font-bold text-ink tnum">
+              <span className="min-w-[78px] flex-none text-end text-compact font-bold text-ink tnum">
                 {formatMoney(line.amount)}
               </span>
             </button>
@@ -543,9 +543,7 @@ function LineDialog({
           <span className="max-w-[46%] flex-none text-[11.5px] font-semibold text-subtle">
             {label}
           </span>
-          <span className="min-w-0 text-right text-compact font-semibold text-ink tnum">
-            {value}
-          </span>
+          <span className="min-w-0 text-end text-compact font-semibold text-ink tnum">{value}</span>
         </div>
       ))}
     </Modal>

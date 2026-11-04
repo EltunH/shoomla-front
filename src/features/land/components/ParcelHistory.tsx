@@ -33,7 +33,7 @@ export function ParcelHistory({ parcel }: { parcel: Parcel }) {
       <summary className="flex cursor-pointer list-none items-center gap-1.5 text-label font-semibold text-ink-3">
         <ChevronRight
           aria-hidden
-          className="size-[13px] shrink-0 text-subtle transition-transform group-open:rotate-90"
+          className="size-[13px] shrink-0 text-subtle transition-transform group-open:rotate-90 rtl:group-open:-rotate-90"
         />
         {t('land.history.title')}
         {total !== undefined && (

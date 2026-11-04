@@ -55,7 +55,7 @@ export function CashbookCard({ farmId }: { farmId: string | null }) {
           {t('finance.cashbook.title')}
         </h2>
         <span className="text-badge text-subtle">{t('finance.cashbook.subtitle')}</span>
-        <div className="ml-auto flex flex-wrap items-center gap-[7px]">
+        <div className="ms-auto flex flex-wrap items-center gap-[7px]">
           <input
             type="text"
             value={search}
@@ -110,19 +110,15 @@ export function CashbookCard({ farmId }: { farmId: string | null }) {
             <table className="w-full min-w-[520px] border-collapse">
               <thead>
                 <tr className="bg-canvas">
-                  <th className={cn(TH, 'w-[92px] px-5 text-left')}>
+                  <th className={cn(TH, 'w-[92px] px-5 text-start')}>
                     {t('finance.cashbook.date')}
                   </th>
-                  <th className={cn(TH, 'px-3 text-left')}>{t('finance.cashbook.description')}</th>
-                  <th className={cn(TH, 'w-[110px] px-3 text-left')}>
+                  <th className={cn(TH, 'px-3 text-start')}>{t('finance.cashbook.description')}</th>
+                  <th className={cn(TH, 'w-[110px] px-3 text-start')}>
                     {t('finance.cashbook.kassa')}
                   </th>
-                  <th className={cn(TH, 'w-[110px] px-3 text-right')}>
-                    {t('finance.cashbook.in')}
-                  </th>
-                  <th className={cn(TH, 'w-[110px] px-5 text-right')}>
-                    {t('finance.cashbook.out')}
-                  </th>
+                  <th className={cn(TH, 'w-[110px] px-3 text-end')}>{t('finance.cashbook.in')}</th>
+                  <th className={cn(TH, 'w-[110px] px-5 text-end')}>{t('finance.cashbook.out')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -178,7 +174,7 @@ function CashbookLine({ row, onOpen, onVoid }: CashbookLineProps) {
       <td className="px-3 py-[10px] text-compact text-ink-2">
         {/* The row opens with the keyboard through its description (a button), not the whole <tr>. */}
         {/* Enter / Space click the button; the click bubbles to the row's handler. */}
-        <button type="button" className={cn('text-left', strike)}>
+        <button type="button" className={cn('text-start', strike)}>
           {row.description}
         </button>
         {isVoid && (
@@ -192,10 +188,10 @@ function CashbookLine({ row, onOpen, onVoid }: CashbookLineProps) {
         )}
       </td>
       <td className="px-3 py-[10px] text-label whitespace-nowrap text-muted">{row.farmName}</td>
-      <td className="px-3 py-[10px] text-right text-body font-bold whitespace-nowrap text-brand-700 tnum">
+      <td className="px-3 py-[10px] text-end text-body font-bold whitespace-nowrap text-brand-700 tnum">
         {!isVoid && row.amountIn > 0 && `+${formatMoney(row.amountIn)}`}
       </td>
-      <td className="px-5 py-[10px] text-right text-body font-bold whitespace-nowrap text-danger tnum">
+      <td className="px-5 py-[10px] text-end text-body font-bold whitespace-nowrap text-danger tnum">
         {!isVoid && row.amountOut > 0 && `−${formatMoney(row.amountOut)}`}
         {onVoid && (
           <button
@@ -214,7 +210,7 @@ function CashbookLine({ row, onOpen, onVoid }: CashbookLineProps) {
                 ? 'finance.voidPayment.buttonTitle'
                 : 'finance.voidPayment.buttonOpTitle',
             )}
-            className="ml-[7px] inline-flex size-[22px] items-center justify-center rounded-[6px] border border-danger-border bg-surface align-middle hover:bg-danger-tint pointer-coarse:size-11"
+            className="ms-[7px] inline-flex size-[22px] items-center justify-center rounded-[6px] border border-danger-border bg-surface align-middle hover:bg-danger-tint pointer-coarse:size-11"
           >
             <X aria-hidden className="size-[11px] text-danger" />
           </button>

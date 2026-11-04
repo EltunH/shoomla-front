@@ -51,7 +51,7 @@ export function StepRows({ form, preview }: StepRowsProps) {
                   ? t('land.wizard.groupRange', { from: figures.fromRow, to: figures.toRow })
                   : '—'}
               </span>
-              <span className="ml-auto text-badge font-bold text-brand-600 tabular-nums">
+              <span className="ms-auto text-badge font-bold text-brand-600 tabular-nums">
                 {t('land.wizard.groupTrees', { value: formatNumber(figures?.treesPerRow ?? 0) })}
               </span>
               {groups.fields.length > 1 && (

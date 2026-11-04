@@ -77,7 +77,7 @@ export function ArchivedParcels({ farmId, canWrite }: { farmId: string; canWrite
         <summary className="flex cursor-pointer items-center gap-2 px-4 py-3 text-control font-semibold text-ink-2">
           <Archive aria-hidden className="size-4 text-muted" />
           {t('land.archived.title', { count: total })}
-          <span className="ml-auto text-label font-normal text-subtle">
+          <span className="ms-auto text-label font-normal text-subtle">
             {t('land.archived.note')}
           </span>
         </summary>

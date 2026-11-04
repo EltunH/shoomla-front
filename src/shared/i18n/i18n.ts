@@ -22,11 +22,17 @@ export function initI18n(language: Language) {
     returnNull: false,
     initAsync: false,
   });
-  document.documentElement.lang = language;
+  setDocumentLanguage(language);
   return i18n;
 }
 
 export function changeLanguage(language: Language) {
-  document.documentElement.lang = language;
+  setDocumentLanguage(language);
   return i18n.changeLanguage(language);
+}
+
+// dir follows the language (ar → rtl), so adding an RTL locale needs no layout change.
+function setDocumentLanguage(language: Language) {
+  document.documentElement.lang = language;
+  document.documentElement.dir = i18n.dir(language);
 }

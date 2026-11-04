@@ -15,7 +15,7 @@ import { VoidExpenseDialog } from './VoidExpenseDialog';
 
 /** Heads in prototype order with their widths (P:8935-8937); the rest of the row goes to «Məhsul». */
 const HEADS = [
-  { key: 'party', label: 'finance.income.colParty', className: 'w-[190px] pl-5' },
+  { key: 'party', label: 'finance.income.colParty', className: 'w-[190px] ps-5' },
   { key: 'date', label: 'finance.expenses.colDate', className: 'w-[92px]' },
   { key: 'product', label: 'finance.income.colProduct', className: '' },
   { key: 'qty', label: 'finance.income.colQty', className: 'w-[90px]' },
@@ -196,9 +196,7 @@ export function IncomeView({
                       </button>
                     </th>
                   ))}
-                  <th
-                    className={cn(RECORD_TH, 'sticky right-0 w-[96px] bg-canvas pr-4 text-right')}
-                  >
+                  <th className={cn(RECORD_TH, 'sticky end-0 w-[96px] bg-canvas pe-4 text-end')}>
                     {t('finance.expenses.colActions')}
                   </th>
                 </tr>
@@ -260,7 +258,7 @@ function SaleLine({
   const lot = [row.docNo, formatDate(row.businessDate), row.note].filter(Boolean).join(' · ');
   return (
     <tr className="border-t border-divider hover:bg-canvas">
-      <td className={cn('py-[10px] pr-2 pl-5', strike)}>
+      <td className={cn('py-[10px] pe-2 ps-5', strike)}>
         <span
           className="block truncate text-body font-medium text-ink-2"
           title={row.partyName ?? undefined}

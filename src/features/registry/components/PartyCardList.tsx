@@ -36,7 +36,7 @@ export function PartyCardList({ parties, canWrite, onOpen, onEdit }: PartyCardLi
             )}
           >
             <div className="flex items-start justify-between gap-3">
-              <button type="button" onClick={() => onOpen(party)} className="min-w-0 text-left">
+              <button type="button" onClick={() => onOpen(party)} className="min-w-0 text-start">
                 <span className="block text-input font-bold text-ink">{party.name}</span>
                 {details && <span className="mt-0.5 block text-label text-muted">{details}</span>}
               </button>
@@ -52,7 +52,7 @@ export function PartyCardList({ parties, canWrite, onOpen, onEdit }: PartyCardLi
               {canWrite && (
                 <Button
                   variant="secondary"
-                  className="ml-auto min-h-11 px-[14px] text-body"
+                  className="ms-auto min-h-11 px-[14px] text-body"
                   onClick={() => onEdit(party)}
                 >
                   {t('registry.cardEdit')}

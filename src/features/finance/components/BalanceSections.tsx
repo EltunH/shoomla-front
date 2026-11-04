@@ -46,7 +46,7 @@ export function BalanceSections({
       onClick={() => setSection(id)}
       // A button centres its content when the grid row stretches it; the prototype's card starts at the top.
       className={cn(
-        'flex flex-col justify-start rounded-card text-left',
+        'flex flex-col justify-start rounded-card text-start',
         isMuted ? 'px-[14px] py-[9px]' : 'px-4 py-[13px]',
         section === id
           ? 'border-[1.5px] border-brand-400 bg-brand-50'

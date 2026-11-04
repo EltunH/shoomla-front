@@ -96,7 +96,7 @@ export function MayaAttention({ attention }: { attention: MayaOverview['attentio
         type="button"
         aria-expanded={isOpen}
         onClick={() => setIsOpen((current) => !current)}
-        className="flex min-h-11 w-full items-center gap-[7px] bg-surface px-[13px] text-left hover:bg-canvas"
+        className="flex min-h-11 w-full items-center gap-[7px] bg-surface px-[13px] text-start hover:bg-canvas"
       >
         <AlertCircle aria-hidden className="size-[14px] flex-none text-warning" />
         <span className="flex-1 text-compact font-semibold text-ink-3">
@@ -116,7 +116,7 @@ export function MayaAttention({ attention }: { attention: MayaOverview['attentio
                 aria-expanded={isItemOpen}
                 onClick={() => toggle(item.key)}
                 className={cn(
-                  'flex min-h-11 w-full flex-wrap items-center gap-[10px] px-[13px] py-2 text-left',
+                  'flex min-h-11 w-full flex-wrap items-center gap-[10px] px-[13px] py-2 text-start',
                   item.isWarning ? 'bg-warning-tint' : 'bg-surface',
                 )}
               >

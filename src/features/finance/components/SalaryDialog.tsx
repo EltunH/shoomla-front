@@ -25,7 +25,7 @@ import type { PaymentPayee, SalaryPreview, SalaryRow } from '../types';
 
 const REASON_MIN = 3;
 const AMOUNT =
-  'min-h-11 w-[92px] flex-none rounded-lg border bg-surface px-[10px] text-right text-[13.5px] font-bold text-ink tnum outline-none';
+  'min-h-11 w-[92px] flex-none rounded-lg border bg-surface px-[10px] text-end text-[13.5px] font-bold text-ink tnum outline-none';
 const REASON =
   'min-h-11 w-full rounded-lg border border-warning-border bg-warning-tint px-[10px] text-compact text-ink outline-none';
 const LINK = 'self-start py-1 text-label font-semibold text-brand-700';
@@ -228,7 +228,7 @@ export function SalaryDialog({
       }
       footer={
         <div className="flex w-full flex-wrap items-center justify-end gap-[10px]">
-          <div className="mr-auto min-w-0 flex-[1_1_220px]">
+          <div className="me-auto min-w-0 flex-[1_1_220px]">
             <div className="text-[13px] font-bold text-ink tnum">
               {t('finance.salary.total', {
                 count: picked.length,
@@ -422,7 +422,7 @@ function SalaryRowItem({
     <div className="flex flex-col gap-[7px] border-b border-divider py-[11px]">
       <div className="flex flex-wrap items-center gap-[10px]">
         {!record && (
-          <label className="-my-1.5 -mr-2 -ml-[10px] flex size-11 flex-none cursor-pointer items-center justify-center">
+          <label className="-my-1.5 -me-2 -ms-[10px] flex size-11 flex-none cursor-pointer items-center justify-center">
             <input
               type="checkbox"
               checked={draft.isOn}
@@ -482,7 +482,7 @@ function SalaryRowItem({
                 aria-pressed={!draft.isPaid}
                 onClick={() => onChange({ isPaid: false, isPartial: false, paidNow: '' })}
                 className={cn(
-                  'flex min-h-11 items-center border-l border-border px-[11px] text-label font-semibold',
+                  'flex min-h-11 items-center border-s border-border px-[11px] text-label font-semibold',
                   draft.isPaid ? 'bg-surface text-muted' : 'bg-danger-tint text-danger-strong',
                 )}
               >
@@ -499,7 +499,7 @@ function SalaryRowItem({
       </div>
 
       {previousTotal > 0 && first && (
-        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-warning-border bg-warning-tint py-1 pr-1 pl-[10px]">
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-warning-border bg-warning-tint py-1 pe-1 ps-[10px]">
           <span className="min-w-[160px] flex-1 text-[11.5px] font-semibold text-warning-strong">
             {t('finance.salary.previous', {
               amount: formatMoney(previousTotal),
@@ -582,7 +582,7 @@ function SalaryRowItem({
                 aria-label={t('finance.salary.paidNow')}
                 aria-invalid={draft.paidNow.trim() !== '' && !isMoney(draft.paidNow)}
                 onChange={(event) => onChange({ paidNow: event.target.value })}
-                className="min-h-11 w-[92px] rounded-lg border border-border bg-surface px-[9px] text-right text-compact text-ink tnum outline-none"
+                className="min-h-11 w-[92px] rounded-lg border border-border bg-surface px-[9px] text-end text-compact text-ink tnum outline-none"
               />
               {(line?.debt ?? 0) > 0 && (
                 <span className="text-[11px] font-semibold text-warning">

@@ -333,7 +333,7 @@ function WriteOffLine({
           )}
         </div>
       </div>
-      <span className="mt-0.5 min-w-16 flex-none text-right text-compact font-bold text-danger tnum">
+      <span className="mt-0.5 min-w-16 flex-none text-end text-compact font-bold text-danger tnum">
         {quantity}
       </span>
       {row.value !== null && row.value > 0 ? (
@@ -342,12 +342,12 @@ function WriteOffLine({
             type="button"
             onClick={() => onOpen('value')}
             title={t('finance.writeOffs.editValueTitle')}
-            className="relative mt-0.5 min-w-[84px] flex-none text-right text-body font-bold text-ink tnum hover:underline"
+            className="relative mt-0.5 min-w-[84px] flex-none text-end text-body font-bold text-ink tnum hover:underline"
           >
             {formatMoney(row.value)}
           </button>
         ) : (
-          <span className="mt-0.5 min-w-[84px] flex-none text-right text-body font-bold text-ink tnum">
+          <span className="mt-0.5 min-w-[84px] flex-none text-end text-body font-bold text-ink tnum">
             {formatMoney(row.value)}
           </span>
         )
@@ -361,7 +361,7 @@ function WriteOffLine({
           {t('finance.writeOffs.addValue')}
         </button>
       ) : (
-        <span className="mt-0.5 min-w-[84px] flex-none text-right text-label text-disabled">—</span>
+        <span className="mt-0.5 min-w-[84px] flex-none text-end text-label text-disabled">—</span>
       )}
       {canWrite && row.canDelete && (
         <button

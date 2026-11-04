@@ -62,7 +62,7 @@ export function FinanceTabs({ tab, onSelect, lockText, isLocked, onLockOpen }: F
             onClick={onLockOpen}
             title={t('finance.lockTitle')}
             className={cn(
-              'ml-auto inline-flex flex-none items-center gap-[6px] rounded-control px-[13px] py-2 text-label font-bold whitespace-nowrap',
+              'ms-auto inline-flex flex-none items-center gap-[6px] rounded-control px-[13px] py-2 text-label font-bold whitespace-nowrap',
               isLocked
                 ? 'border border-warning-border bg-warning-tint text-warning'
                 : 'border border-dashed border-disabled bg-surface text-muted',

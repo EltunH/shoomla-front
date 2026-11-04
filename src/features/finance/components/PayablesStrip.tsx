@@ -51,7 +51,7 @@ export function PayablesStrip({ farmId }: { farmId: string | null }) {
           <div
             key={`${row.partyId}-${row.farmId}`}
             // Wraps only when it would overflow a phone screen.
-            className="flex max-w-full flex-wrap items-center gap-[9px] rounded-control border border-danger-soft bg-danger-wash py-1.5 pr-[7px] pl-3"
+            className="flex max-w-full flex-wrap items-center gap-[9px] rounded-control border border-danger-soft bg-danger-wash py-1.5 pe-[7px] ps-3"
           >
             <DebtParts row={row} farmId={farmId} size="strip" />
             <PayButton look="strip" payee={payeeOf(row)} />
@@ -127,7 +127,7 @@ function DebtParts({
         // In a chip the gap spaces it (P:1735): no margin of its own; 2px 7px like the prototype chip.
         <LateChip
           text={t('finance.balances.late', { count: row.overdueDays })}
-          className="ml-0 py-[2px]"
+          className="ms-0 py-[2px]"
         />
       )}
     </>

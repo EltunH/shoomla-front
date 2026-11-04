@@ -534,7 +534,7 @@ function LotLines({
           {t('finance.lotForm.addLine')}
         </button>
         {figures && figures.totalGram > 0 && (
-          <span className="ml-auto text-label font-bold text-brand-700 tnum">
+          <span className="ms-auto text-label font-bold text-brand-700 tnum">
             {t('finance.lotForm.total', { total: formatKg(figures.totalGram) })}
           </span>
         )}

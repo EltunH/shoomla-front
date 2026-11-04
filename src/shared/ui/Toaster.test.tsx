@@ -15,10 +15,10 @@ test('each kind has its role and the prototype accent; the close button covers t
     toast.error('failed');
     toast.warning('careful');
   });
-  expect(screen.getByRole('alert')).toHaveClass('border-l-danger');
+  expect(screen.getByRole('alert')).toHaveClass('border-s-danger');
   const [success, warning] = screen.getAllByRole('status');
-  expect(success).toHaveClass('border-l-brand-600');
-  expect(warning).toHaveClass('border-l-warning-accent');
+  expect(success).toHaveClass('border-s-brand-600');
+  expect(warning).toHaveClass('border-s-warning-accent');
   if (!success) throw new Error('No success toast');
   await userEvent.click(within(success).getByRole('button'));
   expect(screen.queryByText('saved')).toBeNull();

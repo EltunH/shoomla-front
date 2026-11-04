@@ -45,7 +45,7 @@ export function LateChip({ text, className }: { text: string; className?: string
   return (
     <span
       className={cn(
-        'ml-2 inline-flex items-center gap-[3px] rounded-[6px] border border-danger-border bg-danger-tint px-[7px] py-px align-middle text-[10px] font-bold text-danger-strong',
+        'ms-2 inline-flex items-center gap-[3px] rounded-[6px] border border-danger-border bg-danger-tint px-[7px] py-px align-middle text-[10px] font-bold text-danger-strong',
         className,
       )}
     >

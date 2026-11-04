@@ -93,7 +93,7 @@ const removeButton =
   'flex size-8 flex-none items-center justify-center rounded-chip text-subtle hover:brightness-[0.955] disabled:cursor-not-allowed pointer-coarse:size-11';
 const pickRow = (isOn: boolean) =>
   cn(
-    'flex min-h-11 w-full items-center gap-[9px] border-t border-canvas px-[11px] text-left text-body',
+    'flex min-h-11 w-full items-center gap-[9px] border-t border-canvas px-[11px] text-start text-body',
     isOn ? 'bg-brand-50 font-bold text-brand-700' : 'bg-surface text-ink-2',
   );
 
@@ -582,7 +582,7 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
                       aria-label={t('fieldWork.plan.pieceRate', { task: task.name })}
                       aria-invalid={task.isBad}
                       placeholder={t('fieldWork.plan.pieceRatePlaceholder')}
-                      className="min-h-10 w-[84px] flex-none rounded-[8px] px-2 py-0 text-right text-input tnum"
+                      className="min-h-10 w-[84px] flex-none rounded-[8px] px-2 py-0 text-end text-input tnum"
                     />
                     {task.workUnit === 'cərgə' ? (
                       <Select
@@ -646,7 +646,7 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
                           aria-expanded={namesOpen === field.id}
                           onClick={() => setNamesOpen(namesOpen === field.id ? null : field.id)}
                           className={cn(
-                            'min-w-0 flex-1 truncate rounded-[8px] border border-border bg-surface px-[10px] py-2 text-left text-compact pointer-coarse:min-h-11',
+                            'min-w-0 flex-1 truncate rounded-[8px] border border-border bg-surface px-[10px] py-2 text-start text-compact pointer-coarse:min-h-11',
                             names.length ? 'font-semibold text-ink' : 'text-subtle',
                           )}
                         >
@@ -779,7 +779,7 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
                         </div>
                       )}
                       {!isMonthly && isPiece && (
-                        <span className="ml-auto flex-none text-[11.5px] font-semibold text-brand-700">
+                        <span className="ms-auto flex-none text-[11.5px] font-semibold text-brand-700">
                           {t('fieldWork.plan.paidByPiece')}
                         </span>
                       )}
@@ -801,13 +801,13 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
                           <span className="flex-none text-label text-muted">
                             {t('fieldWork.plan.perDayUnit')}
                           </span>
-                          <span className="ml-auto flex-none text-compact font-bold text-brand-700 tnum">
+                          <span className="ms-auto flex-none text-compact font-bold text-brand-700 tnum">
                             {lineTotal(index)}
                           </span>
                         </>
                       )}
                       {isMonthly && (
-                        <span className="ml-auto flex-none text-[11.5px] text-muted">
+                        <span className="ms-auto flex-none text-[11.5px] text-muted">
                           {t('fieldWork.plan.noDailyWage')}
                         </span>
                       )}
@@ -947,7 +947,7 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
                           aria-expanded={sortsOpen === field.id}
                           onClick={() => setSortsOpen(sortsOpen === field.id ? null : field.id)}
                           className={cn(
-                            'min-h-10 w-full truncate rounded-[8px] border border-border bg-surface px-[10px] py-2 text-left text-compact',
+                            'min-h-10 w-full truncate rounded-[8px] border border-border bg-surface px-[10px] py-2 text-start text-compact',
                             chosen.length ? 'text-ink' : 'text-muted',
                           )}
                         >

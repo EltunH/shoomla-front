@@ -67,7 +67,7 @@ export function ParcelRowGroups({ parcel }: { parcel: Parcel }) {
             <Rows3 aria-hidden className="size-4 text-brand-600" />
             {t('land.rows.title')}
           </h2>
-          <span className="ml-auto text-right text-[11px] font-semibold text-subtle tnum">
+          <span className="ms-auto text-end text-[11px] font-semibold text-subtle tnum">
             {t('land.rows.caption', { startPoint: parcel.startPoint })}
           </span>
         </div>

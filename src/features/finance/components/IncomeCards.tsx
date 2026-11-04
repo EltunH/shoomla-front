@@ -75,7 +75,7 @@ export function SalesSummaryCard({
           <span aria-hidden className="text-base font-bold text-disabled">
             =
           </span>
-          <div className="ml-auto rounded-[10px] border border-brand-100 bg-brand-50 px-4 py-2">
+          <div className="ms-auto rounded-[10px] border border-brand-100 bg-brand-50 px-4 py-2">
             <div className="text-[11px] font-semibold text-brand-700">
               {t('finance.income.margin')}
             </div>
@@ -112,7 +112,7 @@ export function SalesSummaryCard({
           type="button"
           onClick={onOpenWriteOffs}
           title={t('finance.income.writeOffsTitle')}
-          className="mt-[10px] block w-full rounded-[10px] border border-warning-border bg-warning-tint px-3 py-2 text-left text-label leading-[1.4] text-warning-strong"
+          className="mt-[10px] block w-full rounded-[10px] border border-warning-border bg-warning-tint px-3 py-2 text-start text-label leading-[1.4] text-warning-strong"
         >
           <span className="font-bold">
             {t('finance.income.writeOffs', {
@@ -199,7 +199,7 @@ export function OtherIncomeCard({ farmId }: { farmId: string | null }) {
       <div className="mb-1 flex items-center gap-2">
         <HandCoins aria-hidden className="size-[15px] text-brand-600" />
         <h2 className="text-input font-bold text-ink">{t('finance.income.otherTitle')}</h2>
-        <span className="ml-auto text-label text-muted tnum">
+        <span className="ms-auto text-label text-muted tnum">
           {t('finance.income.otherSum', {
             count: other.data?.total ?? 0,
             amount: formatMoney(other.data?.groupTotal ?? 0),

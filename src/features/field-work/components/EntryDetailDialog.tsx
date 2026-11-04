@@ -153,7 +153,7 @@ export function EntryDetailDialog({
                   .join(' · ')}
               </span>
               {line.total !== null && (
-                <span className="min-w-14 text-right text-body font-bold text-brand-700 tnum">
+                <span className="min-w-14 text-end text-body font-bold text-brand-700 tnum">
                   {formatMoney(line.total)}
                 </span>
               )}
@@ -336,7 +336,7 @@ function MachineBox({ entry }: { entry: WorkEntry }) {
       {rows.map((row) => (
         <div key={row.key} className="flex items-baseline justify-between gap-3 py-1">
           <span className="flex-none text-[11.5px] font-semibold text-muted">{row.key}</span>
-          <span className="text-right text-compact leading-normal font-semibold text-ink tnum">
+          <span className="text-end text-compact leading-normal font-semibold text-ink tnum">
             {row.lines.map((line) => (
               <span key={line} className="block">
                 {line}

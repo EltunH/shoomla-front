@@ -44,37 +44,37 @@ type Accent = { left: string; active: string; tile: string; text: string };
 
 const ACCENTS = {
   sky: {
-    left: 'border-l-info-accent',
+    left: 'border-s-info-accent',
     active: 'border-info-accent bg-info-accent/7',
     tile: 'bg-info-accent/10 text-info-accent',
     text: 'text-info-accent',
   },
   green: {
-    left: 'border-l-brand-600',
+    left: 'border-s-brand-600',
     active: 'border-brand-600 bg-brand-600/7',
     tile: 'bg-brand-600/10 text-brand-600',
     text: 'text-brand-600',
   },
   lime: {
-    left: 'border-l-seedling',
+    left: 'border-s-seedling',
     active: 'border-seedling bg-seedling/7',
     tile: 'bg-seedling/10 text-seedling',
     text: 'text-seedling',
   },
   amber: {
-    left: 'border-l-warning',
+    left: 'border-s-warning',
     active: 'border-warning bg-warning/7',
     tile: 'bg-warning/10 text-warning',
     text: 'text-warning',
   },
   violet: {
-    left: 'border-l-variety',
+    left: 'border-s-variety',
     active: 'border-variety bg-variety/7',
     tile: 'bg-variety/10 text-variety',
     text: 'text-variety',
   },
   red: {
-    left: 'border-l-danger',
+    left: 'border-s-danger',
     active: 'border-danger bg-danger/7',
     tile: 'bg-danger/10 text-danger',
     text: 'text-danger',
@@ -109,7 +109,7 @@ const ROW_BUTTON =
 
 const cardClasses = (accent: Accent, isActive: boolean) =>
   cn(
-    'rounded-card-sm border border-l-[5px] text-left',
+    'rounded-card-sm border border-s-[5px] text-start',
     isActive ? accent.active : 'border-border bg-surface',
     accent.left,
   );

@@ -45,6 +45,9 @@ machine only). Serve the prototype for parity checks from `sources/` (`python -I
   value goes to `docs/API_NEEDS.md`, never into a frontend formula.
 - API shapes live in each feature's `schemas.ts` (Zod) until `openapi.json` is available; then codegen replaces them.
 - Every UI string in both `az.json` and `en.json`; run `npm run i18n:check`.
+- RTL-ready (owner 2026-11-04, Arabic market later): logical Tailwind utilities only (`ms/me`, `ps/pe`, `start-/end-`,
+  `border-s/e`, `rounded-s/e`, `text-start/end`); a physical one only behind `rtl:` / `ltr:`. `npm run guards`
+  (`scripts/check-rtl.mjs`) fails otherwise. `<html dir>` follows `i18n.dir()`; details in `src/app/styles.css` (`--flip`).
 - Commit only with a green `npm run verify`. Conventional Commits. The husky pre-commit hook runs it on every commit
   that stages code (owner 2026-11-03); never bypass it (`--no-verify`).
 

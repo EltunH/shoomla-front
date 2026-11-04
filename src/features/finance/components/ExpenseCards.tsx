@@ -21,7 +21,7 @@ export function ExpenseTotalCard({ farmId }: { farmId: string | null }) {
   const years = summary.data?.years ?? [year];
 
   return (
-    <section className="flex flex-wrap items-center justify-between gap-[14px] rounded-card-sm border border-l-4 border-border border-l-caution bg-surface px-[18px] py-4">
+    <section className="flex flex-wrap items-center justify-between gap-[14px] rounded-card-sm border border-s-4 border-border border-s-caution bg-surface px-[18px] py-4">
       <div className="min-w-0">
         <h2 className="text-compact font-medium text-muted">{t('finance.expenses.total')}</h2>
         {summary.isError ? (

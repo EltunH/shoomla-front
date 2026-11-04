@@ -18,7 +18,7 @@ const itemClasses = ({ isActive }: { isActive: boolean }) =>
 function RegistrySubNav({ onNavigate }: { onNavigate: () => void }) {
   const { t } = useTranslation();
   return (
-    <div className="mt-0.5 mb-2 ml-[22px] border-l border-border pl-[10px]">
+    <div className="mt-0.5 mb-2 ms-[22px] border-s border-border ps-[10px]">
       <p className="px-[10px] pt-1 pb-1 text-[10px] font-bold tracking-[0.06em] text-subtle uppercase">
         {t('registry.groups.parties')}
       </p>
@@ -83,7 +83,7 @@ export function SidebarNav({ onNavigate, isCollapsed = false }: SidebarNavProps)
                 {/* The prototype's 24px chevron sits in the row's flow; a button cannot live inside a link, so
                     this slot reserves its space and the real button below is centred over it. */}
                 {module === 'registry' && !isCollapsed && (
-                  <span aria-hidden className="ml-auto size-6 shrink-0" />
+                  <span aria-hidden className="ms-auto size-6 shrink-0" />
                 )}
               </NavLink>
               {module === 'registry' && !isCollapsed && (
@@ -92,7 +92,7 @@ export function SidebarNav({ onNavigate, isCollapsed = false }: SidebarNavProps)
                   aria-expanded={isRegistryOpen}
                   aria-label={t('shell.registrySections')}
                   onClick={() => setRegistryToggle(!isRegistryOpen)}
-                  className="absolute top-1/2 right-3 flex size-6 -translate-y-1/2 items-center justify-center rounded-chip bg-divider text-muted hover:brightness-[0.955]"
+                  className="absolute top-1/2 end-3 flex size-6 -translate-y-1/2 items-center justify-center rounded-chip bg-divider text-muted hover:brightness-[0.955]"
                 >
                   <ChevronDown
                     aria-hidden

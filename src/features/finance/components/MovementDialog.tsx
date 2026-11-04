@@ -66,7 +66,7 @@ export function MovementDialog({ row, onClose }: { row: CashbookRow; onClose: ()
               className="flex items-baseline justify-between gap-[14px] border-b border-canvas py-2"
             >
               <dt className="flex-none text-label text-muted">{label}</dt>
-              <dd className="text-right text-body font-semibold text-ink tnum">{value}</dd>
+              <dd className="text-end text-body font-semibold text-ink tnum">{value}</dd>
             </div>
           ))}
       </dl>

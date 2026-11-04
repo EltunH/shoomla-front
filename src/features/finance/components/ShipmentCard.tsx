@@ -22,9 +22,9 @@ import type { ShipmentCard as Card, ExpenseLinkState } from '../types';
 const COL = {
   name: 'min-w-0 flex-1',
   detail: 'min-w-0 flex-[1.5]',
-  share: 'w-[110px] flex-none text-right',
-  amount: 'w-[88px] flex-none text-right whitespace-nowrap',
-  perKg: 'w-[66px] flex-none text-right',
+  share: 'w-[110px] flex-none text-end',
+  amount: 'w-[88px] flex-none text-end whitespace-nowrap',
+  perKg: 'w-[66px] flex-none text-end',
 };
 const HEAD = 'text-caption font-extrabold tracking-[.05em] text-brand-700';
 const REOPEN_REASON = 3;

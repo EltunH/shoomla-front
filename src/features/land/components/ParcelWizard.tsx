@@ -232,7 +232,7 @@ export function ParcelWizard({ farmId, parcel, tenure, onClose, onSaved }: Parce
               variant="secondary"
               size="lg"
               // Prototype «Geri» pads 10px 16px (P:6133).
-              className="mr-auto gap-1.5 px-4"
+              className="me-auto gap-1.5 px-4"
               onClick={() => goTo(step - 1)}
             >
               <ArrowLeft aria-hidden className="size-[15px]" />

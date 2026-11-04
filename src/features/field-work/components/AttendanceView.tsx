@@ -207,7 +207,7 @@ function ReportCards({
             onClick={() => onStaff(row)}
             title={t('fieldWork.attendance.staffOpen')}
             // Wraps on a phone: the figures move under the name instead of pushing the page wider.
-            className="flex min-h-11 w-full flex-wrap items-center gap-x-[10px] gap-y-1 border-t border-canvas px-1 py-[10px] text-left hover:bg-canvas"
+            className="flex min-h-11 w-full flex-wrap items-center gap-x-[10px] gap-y-1 border-t border-canvas px-1 py-[10px] text-start hover:bg-canvas"
           >
             <span className="min-w-[140px] flex-1 text-body font-semibold text-ink">
               {row.name}
@@ -429,7 +429,7 @@ function StaffMonthDialog({
           key={entry.id}
           type="button"
           onClick={() => onOpenEntry(entry.id)}
-          className="flex min-h-11 w-full items-center gap-[10px] border-t border-divider px-1 py-[10px] text-left hover:bg-canvas"
+          className="flex min-h-11 w-full items-center gap-[10px] border-t border-divider px-1 py-[10px] text-start hover:bg-canvas"
         >
           <span className="flex-none text-compact text-muted tnum">
             {formatDate(entry.businessDate)}

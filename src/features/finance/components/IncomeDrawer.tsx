@@ -912,7 +912,7 @@ export function IncomeDrawer({
               <button
                 type="button"
                 disabled
-                className="flex w-full items-start gap-[10px] text-left text-compact leading-[1.45] font-semibold text-ink-2"
+                className="flex w-full items-start gap-[10px] text-start text-compact leading-[1.45] font-semibold text-ink-2"
               >
                 <span
                   aria-hidden

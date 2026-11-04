@@ -23,7 +23,7 @@ export function Switch({ checked, onCheckedChange, label, title, disabled = fals
         'bg-disabled data-[state=checked]:bg-brand-600',
       )}
     >
-      <RadixSwitch.Thumb className="absolute top-0.5 left-0.5 size-[18px] rounded-full bg-white shadow-knob transition-transform data-[state=checked]:translate-x-[18px]" />
+      <RadixSwitch.Thumb className="absolute top-0.5 start-0.5 size-[18px] rounded-full bg-white shadow-knob transition-transform data-[state=checked]:translate-x-[18px] rtl:data-[state=checked]:-translate-x-[18px]" />
     </RadixSwitch.Root>
   );
 }

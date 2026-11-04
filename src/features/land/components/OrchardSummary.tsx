@@ -9,7 +9,7 @@ export function OrchardSummary({ rollup }: { rollup: FarmRollup | undefined }) {
   const { level2 } = useTerm();
   if (!rollup) return null;
   return (
-    <span className="ml-auto text-[11px] font-semibold text-subtle tnum md:text-badge">
+    <span className="ms-auto text-[11px] font-semibold text-subtle tnum md:text-badge">
       {t('land.orchardSummary', {
         count: rollup.parcelCount,
         term: level2.toLocaleLowerCase('az'),

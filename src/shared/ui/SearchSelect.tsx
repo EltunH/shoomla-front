@@ -134,7 +134,7 @@ export function SearchSelect({
         }}
         onBlur={close}
         onKeyDown={onKeyDown}
-        className={cn(inputClassName, clearable && 'pr-[34px]')}
+        className={cn(inputClassName, clearable && 'pe-[34px]')}
       />
       {value && !disabled && clearable && (
         <button
@@ -144,7 +144,7 @@ export function SearchSelect({
           // Keeps the focus in the input, so the list does not open and close around the click.
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => pick('')}
-          className="absolute top-1/2 right-2 flex size-[22px] -translate-y-1/2 items-center justify-center rounded-[7px] bg-divider text-[13px] leading-none font-bold text-muted"
+          className="absolute top-1/2 end-2 flex size-[22px] -translate-y-1/2 items-center justify-center rounded-[7px] bg-divider text-[13px] leading-none font-bold text-muted"
         >
           ×
         </button>
@@ -184,7 +184,7 @@ export function SearchSelect({
               title={addHandler ? undefined : t('common.soon')}
               onMouseDown={(event) => event.preventDefault()}
               onClick={runAdd}
-              className="sticky bottom-0 w-full border-t border-brand-100 bg-brand-50 px-3 py-[10px] text-left text-[12.5px] font-bold text-brand-700 disabled:cursor-not-allowed"
+              className="sticky bottom-0 w-full border-t border-brand-100 bg-brand-50 px-3 py-[10px] text-start text-[12.5px] font-bold text-brand-700 disabled:cursor-not-allowed"
             >
               {addLabel}
               {!addHandler && <span className="sr-only"> {t('common.soon')}</span>}

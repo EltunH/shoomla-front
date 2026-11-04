@@ -166,8 +166,8 @@ function TrellisBlock({
           onClick={isAllOff ? restore : skip}
           className={
             isAllOff
-              ? 'ml-auto rounded-[8px] border border-brand-200 bg-brand-50 px-3 py-[7px] text-label font-semibold text-brand-700'
-              : 'ml-auto rounded-[8px] border border-border bg-surface px-3 py-[7px] text-label font-semibold text-muted'
+              ? 'ms-auto rounded-[8px] border border-brand-200 bg-brand-50 px-3 py-[7px] text-label font-semibold text-brand-700'
+              : 'ms-auto rounded-[8px] border border-border bg-surface px-3 py-[7px] text-label font-semibold text-muted'
           }
         >
           {isAllOff ? t('land.wizard.materialRestore') : t('land.wizard.materialSkip')}
@@ -250,13 +250,13 @@ function TrellisBlock({
                         value={state.quantity ?? milliText(line.normQuantityMilli)}
                         onChange={(event) => setLine(id, { quantity: event.target.value })}
                         inputMode="decimal"
-                        className="w-[86px] shrink-0 px-[9px] py-[7px] text-right text-compact"
+                        className="w-[86px] shrink-0 px-[9px] py-[7px] text-end text-compact"
                       />
                       <span className="w-[38px] shrink-0 text-[11px] text-subtle">{unit}</span>
                     </>
                   )}
                 </div>
-                <div className="mt-0.5 flex flex-wrap items-center gap-[10px] pl-[22px]">
+                <div className="mt-0.5 flex flex-wrap items-center gap-[10px] ps-[22px]">
                   <span className="shrink-0 text-caption text-subtle tabular-nums">
                     {line.perRowMilli === null
                       ? t('land.wizard.byIntervals')
@@ -346,7 +346,7 @@ function TrellisBlock({
                     inputMode="decimal"
                     placeholder={t('land.wizard.customPerRow')}
                     title={t('land.wizard.customPerRowTitle')}
-                    className="w-[74px] shrink-0 border-brand-200 bg-brand-50 px-[9px] py-2 text-right text-compact"
+                    className="w-[74px] shrink-0 border-brand-200 bg-brand-50 px-[9px] py-2 text-end text-compact"
                   />
                 )}
                 <Select
@@ -391,7 +391,7 @@ function TrellisBlock({
                   }
                 />
               </div>
-              <div className="flex items-center gap-3 pl-0.5">
+              <div className="flex items-center gap-3 ps-0.5">
                 <button
                   type="button"
                   onClick={() =>
@@ -517,7 +517,7 @@ function Intervals({
   const update = (index: number, patch: Partial<IntervalInput>) =>
     onChange(intervals.map((item, at) => (at === index ? { ...item, ...patch } : item)));
   return (
-    <div className="mt-[7px] ml-[22px] flex flex-col gap-1.5 rounded-input border border-divider bg-canvas px-[10px] py-[9px]">
+    <div className="mt-[7px] ms-[22px] flex flex-col gap-1.5 rounded-input border border-divider bg-canvas px-[10px] py-[9px]">
       {intervals.map((interval, index) => {
         const total = totals[index];
         return (
@@ -551,13 +551,13 @@ function Intervals({
                 inputMode="decimal"
                 placeholder={perPlaceholder}
                 title={perTitle}
-                className="ml-[3px] w-[78px] shrink-0 border-brand-200 bg-brand-50 px-[7px] py-1.5 text-label"
+                className="ms-[3px] w-[78px] shrink-0 border-brand-200 bg-brand-50 px-[7px] py-1.5 text-label"
               />
               <span className="shrink-0 text-[11px] text-muted">
                 {t('land.wizard.unitPerRow', { unit })}
               </span>
               {(total != null || emptyTotal !== null) && (
-                <span className="ml-auto shrink-0 text-badge font-bold text-ink tabular-nums">
+                <span className="ms-auto shrink-0 text-badge font-bold text-ink tabular-nums">
                   = {total == null ? emptyTotal : formatQuantity(total, unit)}
                 </span>
               )}

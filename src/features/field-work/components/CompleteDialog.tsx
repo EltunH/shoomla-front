@@ -880,7 +880,7 @@ export function CompleteDialog({
                   aria-invalid={Boolean(errors.harvest?.[index]?.kg)}
                   aria-label={t('fieldWork.complete.kg')}
                   placeholder={t('fieldWork.complete.kg')}
-                  className="min-h-0 w-[92px] flex-none rounded-[8px] px-[9px] py-2 text-right text-compact tnum"
+                  className="min-h-0 w-[92px] flex-none rounded-[8px] px-[9px] py-2 text-end text-compact tnum"
                 />
                 {harvestRows.fields.length > 1 && (
                   <button
@@ -936,7 +936,7 @@ export function CompleteDialog({
                     placeholder={t('fieldWork.complete.actualPlaceholder')}
                     className="min-w-0 flex-1 px-3 py-[11px] text-input text-ink outline-none tnum"
                   />
-                  <span className="flex flex-none items-center border-l border-divider bg-canvas px-[11px] text-compact font-semibold text-muted">
+                  <span className="flex flex-none items-center border-s border-divider bg-canvas px-[11px] text-compact font-semibold text-muted">
                     {unit}
                   </span>
                 </div>
@@ -1106,7 +1106,7 @@ export function CompleteDialog({
                       aria-label={t('fieldWork.complete.quantity')}
                       aria-invalid={Boolean(short ?? rowError?.quantity)}
                       placeholder={t('fieldWork.complete.quantityPlaceholder')}
-                      className="min-h-0 w-[74px] flex-none rounded-[7px] px-[9px] py-2 text-right text-compact tnum"
+                      className="min-h-0 w-[74px] flex-none rounded-[7px] px-[9px] py-2 text-end text-compact tnum"
                     />
                     <span className="w-[34px] flex-none text-badge font-semibold text-muted">
                       {batch?.unit}
@@ -1146,7 +1146,7 @@ export function CompleteDialog({
                   .map((item) => (
                     <p
                       key={item.batchId}
-                      className="pl-5 text-[11.5px] leading-normal text-danger-strong tnum"
+                      className="ps-5 text-[11.5px] leading-normal text-danger-strong tnum"
                     >
                       {t('fieldWork.complete.stockBlockedLine', {
                         name: batchOf(item.batchId)?.materialName ?? '—',
@@ -1341,7 +1341,7 @@ export function CompleteDialog({
                     // The computed count reads as the value until a hand count is typed (P:4781).
                     placeholder={trees ? String(trees.count) : ''}
                     inputMode="numeric"
-                    className="min-h-11 w-[100px] flex-none rounded-[8px] border-brand-600 px-[10px] py-0 text-right text-[15px] font-bold tnum placeholder:text-ink"
+                    className="min-h-11 w-[100px] flex-none rounded-[8px] border-brand-600 px-[10px] py-0 text-end text-[15px] font-bold tnum placeholder:text-ink"
                   />
                   <span className="text-label text-muted">{t('fieldWork.piece.tree')}</span>
                   {trees && treesTyped !== undefined && treesTyped !== trees.count && (
@@ -1416,9 +1416,9 @@ export function CompleteDialog({
                       inputMode="decimal"
                       aria-label={t('fieldWork.piece.quantity')}
                       placeholder="0"
-                      className="min-h-11 w-[76px] flex-none rounded-[8px] px-2 py-0 text-right text-input tnum"
+                      className="min-h-11 w-[76px] flex-none rounded-[8px] px-2 py-0 text-end text-input tnum"
                     />
-                    <span className="w-[70px] flex-none text-right text-compact font-bold text-brand-700 tnum">
+                    <span className="w-[70px] flex-none text-end text-compact font-bold text-brand-700 tnum">
                       {rowAmount(index) === undefined ? '—' : formatMoney(rowAmount(index) ?? 0)}
                     </span>
                     <button

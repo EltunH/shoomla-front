@@ -74,18 +74,18 @@ export function ParcelPlantingList({
           <Trees aria-hidden className="size-[18px] text-brand-600" />
           {t('plantings.list.title')}
         </h2>
-        <label className="relative ml-auto max-w-[260px] flex-[1_1_180px]">
+        <label className="relative ms-auto max-w-[260px] flex-[1_1_180px]">
           <span className="sr-only">{t('plantings.list.searchLabel')}</span>
           <Search
             aria-hidden
-            className="pointer-events-none absolute top-1/2 left-[10px] size-[14px] -translate-y-1/2 text-subtle"
+            className="pointer-events-none absolute top-1/2 start-[10px] size-[14px] -translate-y-1/2 text-subtle"
           />
           <input
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder={t('plantings.list.searchPlaceholder')}
-            className="w-full rounded-lg border border-border bg-surface py-2 pr-[11px] pl-[30px] text-compact text-ink outline-none placeholder:text-subtle focus-visible:border-brand-400 pointer-coarse:min-h-11"
+            className="w-full rounded-lg border border-border bg-surface py-2 pe-[11px] ps-[30px] text-compact text-ink outline-none placeholder:text-subtle focus-visible:border-brand-400 pointer-coarse:min-h-11"
           />
         </label>
       </div>
@@ -123,7 +123,7 @@ export function ParcelPlantingList({
                       type="button"
                       onClick={() => onSelect(parcel.id)}
                       aria-current={isSelected ? 'true' : undefined}
-                      className="text-left text-control font-bold text-ink after:absolute after:inset-0"
+                      className="text-start text-control font-bold text-ink after:absolute after:inset-0"
                     >
                       {label}
                     </button>
@@ -147,7 +147,7 @@ export function ParcelPlantingList({
                   ) : (
                     <>
                       <SoonCell className="rounded-md bg-canvas px-2 py-0.5 text-[11px] font-bold text-subtle" />
-                      <SoonCell className="min-w-[74px] text-right text-body font-bold text-brand-700 tnum" />
+                      <SoonCell className="min-w-[74px] text-end text-body font-bold text-brand-700 tnum" />
                     </>
                   )}
                   <ChevronRight aria-hidden className="hidden size-[15px] text-disabled md:block" />

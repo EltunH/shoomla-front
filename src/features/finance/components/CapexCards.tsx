@@ -31,10 +31,10 @@ export function CapexCards({
   const { data } = summary;
   return (
     <div className="mb-[18px] grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-[14px]">
-      <div className="flex flex-col rounded-card-sm border border-l-4 border-border border-l-ink bg-surface px-[18px] py-4">
+      <div className="flex flex-col rounded-card-sm border border-s-4 border-border border-s-ink bg-surface px-[18px] py-4">
         <InitialCapital farmId={farmId} amount={data?.initialCapital} />
       </div>
-      <div className="rounded-card-sm border border-l-4 border-border border-l-info-accent bg-surface px-[18px] py-4">
+      <div className="rounded-card-sm border border-s-4 border-border border-s-info-accent bg-surface px-[18px] py-4">
         <h2 className={LABEL}>{t('finance.capex.recorded')}</h2>
         {summary.isError ? (
           <ErrorState error={summary.error} onRetry={() => void summary.refetch()} />

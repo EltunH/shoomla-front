@@ -45,7 +45,7 @@ export const STATE_TONE = {
 
 /** Table head cell of the Məsrəf and Sərmayə lists (P:1798, P:3160). */
 export const RECORD_TH =
-  'px-2 py-[9px] text-left text-caption font-bold tracking-[0.06em] whitespace-nowrap text-subtle uppercase';
+  'px-2 py-[9px] text-start text-caption font-bold tracking-[0.06em] whitespace-nowrap text-subtle uppercase';
 
 /** The prototype filter controls (P:1776-1789) on the shared control base: 12.5px, 8px 10px, 9px radius. */
 export const FILTER_CONTROL =

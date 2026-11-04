@@ -76,7 +76,7 @@ export function TopBar({ onOpenMenu }: { onOpenMenu: () => void }) {
           <span
             aria-hidden
             title={t('common.soon')}
-            className="absolute -top-[3px] -right-[3px] flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-surface bg-disabled px-[3px] text-[10px] font-bold text-white"
+            className="absolute -top-[3px] -end-[3px] flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-surface bg-disabled px-[3px] text-[10px] font-bold text-white"
           >
             –
           </span>

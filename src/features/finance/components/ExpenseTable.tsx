@@ -44,13 +44,13 @@ export function ExpenseTable({ title, data, isStale, onMore, onOpen, onVoid }: E
         <table className="w-full min-w-[900px] table-fixed border-collapse max-md:table-auto max-md:whitespace-nowrap">
           <thead>
             <tr className="bg-canvas">
-              <th className={cn(RECORD_TH, 'pl-5')}>{t('finance.expenses.colParty')}</th>
+              <th className={cn(RECORD_TH, 'ps-5')}>{t('finance.expenses.colParty')}</th>
               <th className={RECORD_TH}>{t('finance.expenses.colDate')}</th>
               <th className={RECORD_TH}>{t('finance.expenses.colCategory')}</th>
               <th className={RECORD_TH}>{t('finance.expenses.colDescription')}</th>
               <th className={cn(RECORD_TH, 'text-center')}>{t('finance.expenses.colStatus')}</th>
               <th className={cn(RECORD_TH, 'text-center')}>{t('finance.expenses.colAmount')}</th>
-              <th className={cn(RECORD_TH, 'sticky right-0 bg-canvas pr-4 text-right')}>
+              <th className={cn(RECORD_TH, 'sticky end-0 bg-canvas pe-4 text-end')}>
                 {t('finance.expenses.colActions')}
               </th>
             </tr>
@@ -119,7 +119,7 @@ function ExpenseLine({
       onClick={onOpen}
       title={t('finance.expenses.rowTitle')}
     >
-      <td className={cn('py-[10px] pr-2 pl-5', strike)}>
+      <td className={cn('py-[10px] pe-2 ps-5', strike)}>
         <span className="block truncate text-body font-medium text-ink-2" title={partyCell(row)}>
           {partyCell(row)}
         </span>
@@ -185,7 +185,7 @@ export function ExpenseRowActions({
   return (
     // The cell keeps its clicks (and those of the dialogs it opens) from opening the row.
     <td
-      className="sticky right-0 border-l border-divider bg-surface py-2 pr-4 pl-2"
+      className="sticky end-0 border-s border-divider bg-surface py-2 pe-4 ps-2"
       onClick={(event) => event.stopPropagation()}
     >
       <div className="flex items-center justify-end gap-1.5">

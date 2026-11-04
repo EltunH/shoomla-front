@@ -107,7 +107,7 @@ function MaterialRow({ row, isOpen, onToggle, actions }: MaterialRowProps) {
           aria-hidden
           className={cn(
             'size-4 shrink-0 text-subtle transition-transform duration-200',
-            isOpen && 'rotate-90',
+            isOpen && 'rotate-90 rtl:-rotate-90',
           )}
         />
         <span id={`${id}-name`} className="min-w-0 flex-1 text-control font-semibold text-ink">
@@ -119,10 +119,7 @@ function MaterialRow({ row, isOpen, onToggle, actions }: MaterialRowProps) {
           </span>
         )}
         {actions && <span className="relative flex shrink-0 gap-3">{actions}</span>}
-        <span
-          id={`${id}-total`}
-          className="w-[120px] text-right text-input font-bold text-ink tnum"
-        >
+        <span id={`${id}-total`} className="w-[120px] text-end text-input font-bold text-ink tnum">
           {row.total}
         </span>
       </div>
@@ -130,13 +127,13 @@ function MaterialRow({ row, isOpen, onToggle, actions }: MaterialRowProps) {
         row.lines.map((line) => (
           <div
             key={line.id}
-            className="flex items-center gap-3 border-t border-canvas bg-canvas py-[9px] pr-5 pl-12"
+            className="flex items-center gap-3 border-t border-canvas bg-canvas py-[9px] pe-5 ps-12"
           >
             <span className="min-w-0 flex-1 text-compact text-ink-3">{line.label}</span>
-            <span className="w-[70px] shrink-0 text-right text-badge text-subtle tnum">
+            <span className="w-[70px] shrink-0 text-end text-badge text-subtle tnum">
               {line.price}
             </span>
-            <span className="w-[120px] shrink-0 text-right text-body font-semibold text-ink tnum">
+            <span className="w-[120px] shrink-0 text-end text-body font-semibold text-ink tnum">
               {line.qty}
             </span>
           </div>

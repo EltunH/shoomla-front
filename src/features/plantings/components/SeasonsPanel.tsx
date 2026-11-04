@@ -13,7 +13,7 @@ import { ReopenSeasonDialog } from './ReopenSeasonDialog';
 
 // Sort table grid of the prototype (P:912-913).
 const GRID =
-  'grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.7fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_minmax(0,0.9fr)] gap-2 pl-[33px] pr-3';
+  'grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.7fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_minmax(0,0.9fr)] gap-2 ps-[33px] pe-3';
 // The prototype keeps the six columns on a phone (P:912); real figures are wider than its «0 kq», so they wrap
 // inside their cell instead of running into the next one.
 const NUMBER = 'tnum [overflow-wrap:anywhere]';
@@ -121,7 +121,7 @@ function SeasonBlock({
           type="button"
           onClick={() => setOpen(!isOpen)}
           aria-expanded={isOpen}
-          className="flex min-h-10 flex-[1_1_180px] items-center gap-[7px] text-left text-control font-bold text-ink"
+          className="flex min-h-10 flex-[1_1_180px] items-center gap-[7px] text-start text-control font-bold text-ink"
         >
           <span aria-hidden className="w-[14px] text-muted">
             {isOpen ? '▾' : '▸'}
@@ -184,7 +184,7 @@ function SeasonBlock({
                 type="button"
                 onClick={() => setArchiveOpen(!isArchiveOpen)}
                 aria-expanded={isArchiveOpen}
-                className="min-h-9 text-left text-badge font-bold text-muted"
+                className="min-h-9 text-start text-badge font-bold text-muted"
               >
                 ▸ {t('plantings.season.archive', { count: closed.length })}
               </button>
