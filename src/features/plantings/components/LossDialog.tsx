@@ -1,96 +1,225 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Leaf } from 'lucide-react';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { useTranslation } from 'react-i18next';
+import { useForm, useWatch } from 'react-hook-form';
+import { Trans, useTranslation } from 'react-i18next';
+import { useParcelLabel, useProductName, type Parcel } from '@/features/land';
 import { errorMessageKey, isApiError } from '@/shared/api';
-import { useFieldError } from '@/shared/i18n';
-import { formatNumber } from '@/shared/lib/format';
-import { Button, ComingSoon, Field, Input, Modal, Select, toast } from '@/shared/ui';
-import { useAddLossMutation } from '../api/usePlantingMutations';
+import { cn } from '@/shared/lib/cn';
+import { formatNumber, formatOrdinalAz } from '@/shared/lib/format';
+import { Button, Field, Input, Modal, Select, toast } from '@/shared/ui';
+import { useLossReasonsQuery, useRowTreesQuery } from '../api/usePlantingQueries';
+import { useAddLossMutation, useMovePlantingMutation } from '../api/usePlantingMutations';
 import { formatRowRanges, todayIso } from '../format';
 import { lossFormSchema, ROW_SPAN } from '../schemas';
 import type { LossFormValues, Planting } from '../types';
 
-// Base reasons of the registry «İtki səbəbləri» (P:7026). The backend stores free text (S5:37); a reason catalogue
-// is not in the backend yet (PLANTINGS_SPEC P-26), so «Başqa səbəb» is typed per loss and not saved as a choice.
-const BASE_REASONS = ['drying', 'unproductive', 'pest', 'mechanical', 'frost'] as const;
-const OTHER = 'other';
+const CUSTOM = '__custom';
 
 type LossDialogProps = {
   farmId: string;
   planting: Planting;
-  parcelName: string;
+  parcel: Parcel;
   varietyName: string;
+  /** Other active parcels of the farm: where trees can move to (P:13615). */
+  moveTargets: Parcel[];
   onClose: () => void;
 };
 
-/** Tree loss F2 (PLANTINGS_SPEC 3.2), loss mode only: «köçürmə» is not in the backend (P-25). */
+/** «61» / «60-68» → first and last row; null when empty or not a row span. */
+function spanOf(value: string) {
+  const match = ROW_SPAN.exec(value.trim());
+  if (!match) return null;
+  const fromRow = Number(match[1]);
+  const toRow = match[2] ? Number(match[2]) : fromRow;
+  return toRow >= fromRow && fromRow >= 1 ? { fromRow, toRow } : null;
+}
+
+const spanText = ({ fromRow, toRow }: { fromRow: number; toRow: number }) =>
+  fromRow === toRow ? String(fromRow) : `${String(fromRow)}–${String(toRow)}`;
+
+const SEGMENT = 'min-h-10 flex-1 text-body font-bold';
+
+/**
+ * Tree loss / move F2 (P:6557-6612, P:13566-13653). The limits are checked as the user types, against API figures:
+ * the planting's rows, its live trees (AN-19 on the typed rows) and the target's row count; the backend checks again.
+ */
 export function LossDialog({
   farmId,
   planting,
-  parcelName,
+  parcel,
   varietyName,
+  moveTargets,
   onClose,
 }: LossDialogProps) {
   const { t } = useTranslation();
-  const fieldError = useFieldError();
+  const parcelLabel = useParcelLabel();
+  const productName = useProductName(farmId);
+  const reasons = useLossReasonsQuery(farmId);
   const addLoss = useAddLossMutation(farmId);
-  const firstReason = t(`plantings.lossDialog.reasons.${BASE_REASONS[0]}`);
+  const move = useMovePlantingMutation(farmId);
   const form = useForm<LossFormValues>({
     resolver: zodResolver(lossFormSchema),
-    defaultValues: { qty: '', lossDate: todayIso(), reason: firstReason, rows: '' },
+    defaultValues: {
+      mode: 'LOSS',
+      qty: '',
+      lossDate: todayIso(),
+      reason: '',
+      rows: '',
+      targetParcelId: '',
+      targetRows: '',
+    },
   });
-  // The picker only fills `reason`; «Başqa səbəb» clears it for typing.
-  const [reasonChoice, setReasonChoice] = useState(firstReason);
-  const errors = form.formState.errors;
+  // '' = the catalogue's first reason, once it has loaded.
+  const [reasonChoice, setReasonChoice] = useState('');
+  const [mode, qtyText, lossDate, typedReason, rowsText, targetParcelId, targetRows] = useWatch({
+    control: form.control,
+    name: ['mode', 'qty', 'lossDate', 'reason', 'rows', 'targetParcelId', 'targetRows'],
+  });
+  const values = {
+    mode,
+    qty: qtyText,
+    lossDate,
+    reason: typedReason,
+    rows: rowsText,
+    targetParcelId,
+    targetRows,
+  };
+  const isMove = values.mode === 'MOVE';
+  const firstReason = reasons.data?.[0]?.name ?? '';
+  const choice = reasonChoice || firstReason;
+  const isCustom = choice === CUSTOM;
+  const reason = (isCustom ? values.reason : choice).trim();
 
-  const submit = form.handleSubmit((values) => {
-    const match = ROW_SPAN.exec(values.rows);
-    const fromRow = match ? Number(match[1]) : null;
+  const planted = formatRowRanges(planting.rowRanges);
+  const span = spanOf(values.rows);
+  const isOnPlanting =
+    span !== null &&
+    Array.from({ length: span.toRow - span.fromRow + 1 }, (_, index) => span.fromRow + index).every(
+      (row) => planting.rowRanges.some((range) => row >= range.fromRow && row <= range.toRow),
+    );
+  const isRowBad = values.rows.trim() !== '' && !isOnPlanting;
+  const rowTrees = useRowTreesQuery(farmId, planting.id, isOnPlanting ? span : null);
+  const rowLive = isOnPlanting ? rowTrees.data?.liveTrees : undefined;
+  const max = rowLive === undefined ? planting.liveCount : Math.min(planting.liveCount, rowLive);
+  const qty = /^\d+$/.test(values.qty.trim()) ? Number(values.qty) : 0;
+  const isQtyBad = values.qty.trim() !== '' && !(qty > 0 && qty <= max);
+
+  const target = moveTargets.find((item) => item.id === values.targetParcelId);
+  const targetSpan = spanOf(values.targetRows);
+  const isTargetRowsBad =
+    isMove &&
+    target !== undefined &&
+    values.targetRows.trim() !== '' &&
+    (targetSpan === null || targetSpan.toRow > target.rowCount);
+  const isDateBad = !values.lossDate || values.lossDate > todayIso();
+  const isOk =
+    qty > 0 &&
+    qty <= max &&
+    !isRowBad &&
+    (!isOnPlanting || rowTrees.isSuccess) &&
+    !isDateBad &&
+    (isMove ? target !== undefined && targetSpan !== null && !isTargetRowsBad : reason.length >= 3);
+  const isPending = addLoss.isPending || move.isPending;
+
+  const onError = (error: Error) => {
+    // The backend owns the live count and the date rule (S5:37, S5:91); show its answer on the field.
+    if (isApiError(error) && error.code === 'VALIDATION') {
+      if (error.field === 'qty') {
+        form.setError('qty', { message: t('plantings.lossDialog.qtyRange') });
+        return;
+      }
+      if (error.field === 'lossDate') {
+        form.setError('lossDate', { message: t('plantings.lossDialog.dateBeforePlant') });
+        return;
+      }
+      if (error.field === 'targetRows') {
+        form.setError('targetRows', { message: t('plantings.lossDialog.targetRowsBad') });
+        return;
+      }
+    }
+    toast.error(t(errorMessageKey(error)));
+  };
+
+  const submit = form.handleSubmit((data) => {
+    if (!isOk) return;
+    const rows = spanOf(data.rows);
+    const common = {
+      qty: Number(data.qty),
+      fromRow: rows?.fromRow ?? null,
+      toRow: rows?.toRow ?? null,
+    };
+    if (data.mode === 'MOVE' && targetSpan) {
+      move.mutate(
+        {
+          plantingId: planting.id,
+          body: {
+            ...common,
+            moveDate: data.lossDate,
+            targetParcelId: data.targetParcelId,
+            targetFromRow: targetSpan.fromRow,
+            targetToRow: targetSpan.toRow,
+          },
+        },
+        {
+          onSuccess: () => {
+            toast.success(t('plantings.lossDialog.doneMove', { count: formatNumber(common.qty) }));
+            onClose();
+          },
+          onError,
+        },
+      );
+      return;
+    }
     addLoss.mutate(
       {
         plantingId: planting.id,
-        body: {
-          qty: Number(values.qty),
-          reason: values.reason.trim(),
-          lossDate: values.lossDate,
-          fromRow,
-          toRow: match?.[2] ? Number(match[2]) : fromRow,
-        },
+        body: { ...common, reason, lossDate: data.lossDate, saveReason: isCustom },
       },
       {
         onSuccess: () => {
           toast.success(t('plantings.lossDialog.done'));
           onClose();
         },
-        onError: (error) => {
-          // The backend owns the live count and the date rule (S5:37, S5:91); show its answer on the field.
-          if (isApiError(error) && error.code === 'VALIDATION') {
-            if (error.field === 'qty') {
-              form.setError('qty', {
-                message: t('plantings.lossDialog.qtyTooHigh', {
-                  live: formatNumber(planting.liveCount),
-                }),
-              });
-              return;
-            }
-            if (error.field === 'lossDate') {
-              form.setError('lossDate', { message: t('plantings.lossDialog.dateBeforePlant') });
-              return;
-            }
-          }
-          toast.error(t(errorMessageKey(error)));
-        },
+        onError,
       },
     );
   });
 
+  const parcelValue = t('plantings.lossDialog.parcelValue', {
+    product: productName(parcel.productId),
+    label: parcelLabel(parcel),
+  });
+  const section =
+    planting.sectionIndex === null
+      ? ''
+      : ` · ${t('plantings.lossDialog.section', { ordinal: formatOrdinalAz(planting.sectionIndex), n: planting.sectionIndex })}`;
   const context = [
-    [t('plantings.lossDialog.parcel'), parcelName],
-    [t('plantings.lossDialog.rows'), formatRowRanges(planting.rowRanges)],
-    [t('plantings.lossDialog.variety'), varietyName],
+    [t('plantings.lossDialog.parcel'), parcelValue, 'truncate'],
+    [t('plantings.lossDialog.rows'), `${planted}${section}`, 'tnum'],
+    [t('plantings.lossDialog.variety'), varietyName, 'truncate'],
+    [
+      t('plantings.lossDialog.live'),
+      t('plantings.card.treesValue', { value: formatNumber(planting.liveCount) }),
+      'tnum text-brand-700',
+    ],
   ] as const;
+  const rangeInfo =
+    span && isOnPlanting && rowLive !== undefined
+      ? t(
+          span.fromRow === span.toRow
+            ? 'plantings.lossDialog.rangeOne'
+            : 'plantings.lossDialog.rangeMany',
+          {
+            rows: spanText(span),
+            live: formatNumber(rowLive),
+            from: span.fromRow,
+            to: span.toRow,
+          },
+        ) + (rowTrees.data?.sharedWithOther ? t('plantings.lossDialog.rangeShared') : '')
+      : '';
+  const setMode = (mode: LossFormValues['mode']) =>
+    form.setValue('mode', mode, { shouldValidate: form.formState.isSubmitted });
 
   return (
     <Modal
@@ -114,114 +243,229 @@ export function LossDialog({
             form="loss-dialog"
             variant="danger"
             size="lg"
-            disabled={addLoss.isPending}
-            aria-busy={addLoss.isPending}
+            disabled={!isOk || isPending}
+            aria-busy={isPending}
           >
-            {t('plantings.lossDialog.submit')}
+            {t(isMove ? 'plantings.lossDialog.submitMove' : 'plantings.lossDialog.submit')}
           </Button>
         </>
       }
     >
       <form
         id="loss-dialog"
-        onSubmit={(event) => void submit(event)}
+        onSubmit={(event) => {
+          // The picker shows the catalogue's first reason before any change; the form value follows it.
+          if (!isMove && !isCustom) form.setValue('reason', choice);
+          void submit(event);
+        }}
         noValidate
         className="flex flex-col gap-3"
       >
-        <div className="grid grid-cols-2 overflow-hidden rounded-control border border-border">
-          <span className="bg-ink py-[9px] text-center text-body font-bold text-white">
-            {t('plantings.lossDialog.modeLoss')}
-          </span>
-          {/* Moving trees to another parcel is not in the backend (PLANTINGS_SPEC P-25). */}
-          <ComingSoon className="*:w-full">
+        <div
+          role="group"
+          aria-label={t('plantings.lossDialog.title')}
+          className="flex overflow-hidden rounded-[10px] border border-border"
+        >
+          {(['LOSS', 'MOVE'] as const).map((mode) => (
             <button
+              key={mode}
               type="button"
-              disabled
-              className="bg-surface py-[9px] text-body font-bold text-ink-3"
+              aria-pressed={values.mode === mode}
+              onClick={() => setMode(mode)}
+              className={cn(
+                SEGMENT,
+                values.mode === mode
+                  ? 'bg-ink text-white'
+                  : 'bg-surface text-muted hover:bg-canvas',
+              )}
             >
-              {t('plantings.lossDialog.modeMove')}
+              {t(
+                mode === 'LOSS' ? 'plantings.lossDialog.modeLoss' : 'plantings.lossDialog.modeMove',
+              )}
             </button>
-          </ComingSoon>
+          ))}
         </div>
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-control border border-divider bg-canvas px-3 py-[9px] md:grid-cols-4">
-          {context.map(([label, value]) => (
-            <div key={label}>
-              <dt className="text-[10.5px] font-bold tracking-[0.04em] text-subtle uppercase">
+        <dl className="grid grid-cols-[repeat(auto-fit,minmax(88px,1fr))] gap-x-[14px] gap-y-2 rounded-[10px] border border-divider bg-canvas px-3 py-[10px]">
+          {context.map(([label, value, className]) => (
+            <div key={label} className="min-w-0">
+              <dt className="text-[10.5px] font-bold tracking-[0.02em] text-subtle uppercase">
                 {label}
               </dt>
-              <dd className="text-label font-semibold text-ink">{value}</dd>
+              <dd className={cn('mt-0.5 text-label font-semibold text-ink', className)}>{value}</dd>
             </div>
           ))}
-          <div>
-            <dt className="text-[10.5px] font-bold tracking-[0.04em] text-subtle uppercase">
-              {t('plantings.lossDialog.live')}
-            </dt>
-            <dd className="text-label font-semibold text-brand-700 tnum">
-              {t('plantings.card.treesValue', { value: formatNumber(planting.liveCount) })}
-            </dd>
-          </div>
         </dl>
-        <div className="grid gap-3 md:grid-cols-2">
-          <Field label={t('plantings.lossDialog.qty')} required error={fieldError(errors.qty)}>
-            {(control) => <Input {...control} {...form.register('qty')} inputMode="numeric" />}
+        <div className="grid grid-cols-2 gap-3">
+          <Field
+            label={t(isMove ? 'plantings.lossDialog.qtyMove' : 'plantings.lossDialog.qty')}
+            error={form.formState.errors.qty?.message}
+          >
+            {(control) => (
+              <Input
+                {...control}
+                {...form.register('qty')}
+                inputMode="numeric"
+                placeholder={t('plantings.lossDialog.qtyPlaceholder')}
+                className="tnum"
+              />
+            )}
           </Field>
           <Field
             label={t('plantings.lossDialog.date')}
             required
-            error={fieldError(errors.lossDate)}
+            error={
+              form.formState.errors.lossDate?.message ??
+              (!values.lossDate
+                ? t('validation.required')
+                : values.lossDate > todayIso()
+                  ? t('plantings.lossDialog.dateFuture')
+                  : undefined)
+            }
           >
             {(control) => (
               <Input {...control} {...form.register('lossDate')} type="date" max={todayIso()} />
             )}
           </Field>
         </div>
-        <Field label={t('plantings.lossDialog.reason')} error={fieldError(errors.reason)}>
-          {(control) => (
-            <Select
-              {...control}
-              value={reasonChoice}
-              onChange={(event) => {
-                setReasonChoice(event.target.value);
-                form.setValue('reason', event.target.value === OTHER ? '' : event.target.value, {
-                  // After a failed submit, re-check right away so a stale error does not linger.
-                  shouldValidate: form.formState.isSubmitted,
-                });
-              }}
-            >
-              {BASE_REASONS.map((key) => {
-                const label = t(`plantings.lossDialog.reasons.${key}`);
-                return (
-                  <option key={key} value={label}>
-                    {label}
-                  </option>
-                );
-              })}
-              <option value={OTHER}>{t('plantings.lossDialog.otherReason')}</option>
-            </Select>
-          )}
-        </Field>
-        {reasonChoice === OTHER && (
-          <Input
-            {...form.register('reason')}
-            aria-label={t('plantings.lossDialog.otherReasonPlaceholder')}
-            placeholder={t('plantings.lossDialog.otherReasonPlaceholder')}
-          />
+
+        {isMove && (
+          <>
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,160px),1fr))] gap-3">
+              <Field label={t('plantings.lossDialog.target')} required>
+                {(control) => (
+                  <Select {...control} {...form.register('targetParcelId')}>
+                    <option value="">{t('plantings.lossDialog.targetPlaceholder')}</option>
+                    {moveTargets.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {t('plantings.lossDialog.targetOption', {
+                          product: productName(item.productId),
+                          label: parcelLabel(item),
+                        })}
+                      </option>
+                    ))}
+                  </Select>
+                )}
+              </Field>
+              <Field
+                label={t('plantings.lossDialog.targetRows')}
+                required
+                error={form.formState.errors.targetRows?.message}
+              >
+                {(control) => (
+                  <Input
+                    {...control}
+                    {...form.register('targetRows')}
+                    inputMode="numeric"
+                    placeholder={t('plantings.lossDialog.targetRowsPlaceholder')}
+                    className="tnum"
+                  />
+                )}
+              </Field>
+            </div>
+            {target && (
+              <p className="text-badge leading-normal font-semibold text-info">
+                {t('plantings.lossDialog.targetHint', {
+                  parcel: t('plantings.lossDialog.parcelValue', {
+                    product: productName(target.productId),
+                    label: parcelLabel(target),
+                  }),
+                  rows: target.rowCount,
+                })}
+              </p>
+            )}
+            {isTargetRowsBad && (
+              <p role="alert" className="text-badge font-semibold text-danger">
+                {t('plantings.lossDialog.targetRowsBad')}
+              </p>
+            )}
+            <p className="rounded-[9px] border border-divider bg-canvas px-[10px] py-2 text-badge leading-normal text-ink-3">
+              {t('plantings.lossDialog.moveInfo')}
+            </p>
+          </>
         )}
-        <Field
-          label={t('plantings.lossDialog.rowSpan')}
-          showOptional
-          error={fieldError(errors.rows)}
-        >
-          {(control) => (
-            <Input
-              {...control}
-              {...form.register('rows')}
-              placeholder={t('plantings.lossDialog.rowSpanPlaceholder')}
-              className="md:max-w-[calc(50%-6px)]"
+
+        {!isMove && (
+          <>
+            <Field
+              label={t('plantings.lossDialog.reason')}
+              error={form.formState.errors.reason?.message}
+            >
+              {(control) => (
+                <Select
+                  {...control}
+                  value={choice}
+                  disabled={!reasons.isSuccess}
+                  onChange={(event) => {
+                    setReasonChoice(event.target.value);
+                    form.setValue(
+                      'reason',
+                      event.target.value === CUSTOM ? '' : event.target.value,
+                    );
+                  }}
+                >
+                  {reasons.data?.map((item) => (
+                    <option key={item.id} value={item.name}>
+                      {item.name}
+                    </option>
+                  ))}
+                  <option value={CUSTOM}>{t('plantings.lossDialog.otherReason')}</option>
+                </Select>
+              )}
+            </Field>
+            {isCustom && (
+              <Input
+                {...form.register('reason')}
+                aria-label={t('plantings.lossDialog.otherReason')}
+                placeholder={t('plantings.lossDialog.otherReasonPlaceholder')}
+              />
+            )}
+            {isCustom && reason.length > 0 && reason.length < 3 && (
+              <p role="alert" className="text-badge font-semibold text-danger">
+                {t('validation.reasonTooShort')}
+              </p>
+            )}
+          </>
+        )}
+
+        <div className="grid grid-cols-2 gap-3">
+          <Field
+            label={t(isMove ? 'plantings.lossDialog.rowSpanMove' : 'plantings.lossDialog.rowSpan')}
+            showOptional
+          >
+            {(control) => (
+              <Input
+                {...control}
+                {...form.register('rows')}
+                inputMode="numeric"
+                placeholder={t('plantings.lossDialog.rowSpanPlaceholder')}
+                className="tnum"
+              />
+            )}
+          </Field>
+          <p className="self-end pb-1 text-[11px] leading-normal text-subtle">
+            <Trans
+              i18nKey="plantings.lossDialog.rowsHint"
+              values={{ rows: planted }}
+              components={{ b: <b className="text-ink-3 tnum" /> }}
             />
-          )}
-        </Field>
-        <p className="text-[11.5px] leading-normal text-subtle">{t('plantings.lossDialog.note')}</p>
+          </p>
+        </div>
+        {rangeInfo && (
+          <p className="text-badge leading-normal font-semibold text-info tnum">{rangeInfo}</p>
+        )}
+        {isRowBad && (
+          <p role="alert" className="text-badge font-semibold text-danger">
+            {t('plantings.lossDialog.rowOutside', { rows: planted })}
+          </p>
+        )}
+        {isQtyBad && (
+          <p role="alert" className="text-badge font-semibold text-danger">
+            {rowLive === undefined
+              ? t('plantings.lossDialog.qtyRange')
+              : t('plantings.lossDialog.qtyRangeRows', { live: formatNumber(max) })}
+          </p>
+        )}
+        <p className="text-badge leading-normal text-subtle">{t('plantings.lossDialog.note')}</p>
       </form>
     </Modal>
   );

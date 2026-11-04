@@ -286,6 +286,27 @@ export function seedParcels(): ParcelSeed[] {
       position: 2,
       rowGroups: [{ rowCount: 96, lengthCm: 11_500 }],
     }),
+    // States the plantings panel must reach (CLAUDE.md DoD 5): a young parcel with section plantings of one variety
+    // twice (f2k3) and a parcel with no planting (f2k4).
+    parcelSeed({
+      farmId: 'f2',
+      productId: 'prd-f2-alma',
+      id: 'f2k3',
+      position: 1,
+      rowSpacingCm: 400,
+      treeSpacingCm: 200,
+      rowGroups: [{ rowCount: 30, lengthCm: 12_000 }],
+      sectionLengthsCm: [6_000, 6_000],
+    }),
+    parcelSeed({
+      farmId: 'f2',
+      productId: 'prd-f2-alma',
+      id: 'f2k4',
+      position: 2,
+      rowSpacingCm: 400,
+      treeSpacingCm: 200,
+      rowGroups: [{ rowCount: 20, lengthCm: 10_000 }],
+    }),
   ];
 }
 

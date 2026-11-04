@@ -42,3 +42,50 @@ export function useVarietiesQuery(farmId: string) {
     queryFn: ({ signal }) => plantingsApi.varieties(farmId, signal),
   });
 }
+
+/** Per-parcel live trees, maturity and this season's harvest (panel header, AN-13 / AN-30 / AN-44). */
+export function useParcelSummaryQuery(farmId: string) {
+  return useQuery({
+    queryKey: plantingKeys.summary(farmId),
+    queryFn: ({ signal }) => plantingsApi.summary(farmId, signal),
+  });
+}
+
+/** Live trees of a planting on the typed rows (loss dialog, AN-19); off until the rows are valid. */
+export function useRowTreesQuery(
+  farmId: string,
+  plantingId: string,
+  rows: { fromRow: number; toRow: number } | null,
+) {
+  return useQuery({
+    queryKey: plantingKeys.rowTrees(farmId, plantingId, rows?.fromRow ?? 0, rows?.toRow ?? 0),
+    queryFn: ({ signal }) =>
+      plantingsApi.rowTrees(farmId, plantingId, rows?.fromRow ?? 0, rows?.toRow ?? 0, signal),
+    enabled: rows !== null,
+  });
+}
+
+/** What blocks a planting delete (AN-39). */
+export function useDeleteCheckQuery(farmId: string, plantingId: string) {
+  return useQuery({
+    queryKey: plantingKeys.deleteCheck(farmId, plantingId),
+    queryFn: ({ signal }) => plantingsApi.deleteCheck(farmId, plantingId, signal),
+  });
+}
+
+/** Active loss reasons of the farm (AN-37). */
+export function useLossReasonsQuery(farmId: string) {
+  return useQuery({
+    queryKey: plantingKeys.lossReasons(farmId),
+    queryFn: ({ signal }) => plantingsApi.lossReasons(farmId, signal),
+    select: (reasons) => reasons.filter((reason) => reason.active),
+  });
+}
+
+/** «yığım bitdi» marks, windows and parcel maturity of an open season (AN-43, AN-44). */
+export function useSeasonStatusQuery(farmId: string, seasonId: string) {
+  return useQuery({
+    queryKey: plantingKeys.seasonStatus(farmId, seasonId),
+    queryFn: ({ signal }) => plantingsApi.seasonStatus(farmId, seasonId, signal),
+  });
+}

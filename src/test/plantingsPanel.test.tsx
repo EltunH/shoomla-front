@@ -1,0 +1,360 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import i18n from 'i18next';
+import { http, HttpResponse } from 'msw';
+import { env } from '@/shared/config/env';
+import { server } from './server';
+import { ALL_FARMS } from '@/features/farm-scope';
+import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
+import { MODULE_PATHS } from '@/shared/config/routes';
+import { renderApp, signInAs } from './renderApp';
+
+// Parcel panel and loss dialog of «Əkmələr» (docs/inventory/plantings-parcel-panel.md, plantings-loss-dialog.md).
+const t = i18n.t.bind(i18n);
+const openPanel = async (parcelId: string, name: string, tab = '') => {
+  const app = renderApp(`${MODULE_PATHS.plantings}?parcel=${parcelId}${tab}`);
+  const panel = await screen.findByRole('region', { name });
+  return { ...app, panel };
+};
+
+test('the panel header shows live trees, maturity and this season harvest from the backend', async () => {
+  signInAs('sahib@shoomla.az');
+  const { panel } = await openPanel('f1k1', 'Alma · 1-ci kvartal');
+  expect(await within(panel).findByText(t('plantings.panel.maturity.MATURE'))).toBeInTheDocument();
+  // 3 500 kq Golden + 600 kq Fuji: tons from 1 000 kq (owner OQ-15).
+  expect(within(panel).getAllByText('4,1 t').length).toBeGreaterThan(0);
+  expect(within(panel).getByText(/3,88 ha · .+ ağac · 3 sort/)).toBeInTheDocument();
+  // Variety yield on the variety row, colour square before the name.
+  expect(within(panel).getByText('3,5 t')).toBeInTheDocument();
+});
+
+test('a young parcel shows «cavan · year» and its harvest as young', async () => {
+  signInAs('sahib@shoomla.az');
+  const { panel } = await openPanel('f1k2', 'Alma · 2-ci kvartal');
+  expect(await within(panel).findByText('cavan · 2027')).toBeInTheDocument();
+  expect(within(panel).getByText('+120 kq cavan')).toBeInTheDocument();
+});
+
+test('a parcel without planting has no tabs and no extra text', async () => {
+  signInAs('sahib@shoomla.az');
+  useFarmScopeStore.setState({ selection: 'f2' });
+  const { panel } = await openPanel('f2k4', 'Alma · 2-ci parsel');
+  expect(within(panel).getByText('0,80 ha · — · əkmə yoxdur')).toBeInTheDocument();
+  expect(
+    within(panel).queryByRole('button', { name: t('plantings.panel.tabs.varieties') }),
+  ).not.toBeInTheDocument();
+});
+
+test('the expanded card shows current age, area, section and the life stage', async () => {
+  signInAs('sahib@shoomla.az');
+  const { user, panel } = await openPanel('f1k1', 'Alma · 1-ci kvartal');
+  await user.click(within(panel).getByRole('button', { name: /Golden/ }));
+  const age = new Date().getFullYear() - 2018;
+  expect(within(panel).getByText(t('plantings.card.years', { count: age }))).toBeInTheDocument();
+  expect(
+    within(panel).getByText(t('plantings.card.lifeStandard', { age, life: 25, product: 'Alma' })),
+  ).toBeInTheDocument();
+  expect(within(panel).getByText(t('plantings.card.stages.PEAK'))).toBeInTheDocument();
+  // Whole-row plantings have no «Seksiya» line (P:1137).
+  expect(within(panel).queryByText(t('plantings.card.section'))).not.toBeInTheDocument();
+});
+
+test('the row map tab draws the parcel rows and the legend', async () => {
+  signInAs('sahib@shoomla.az');
+  const { user, panel } = await openPanel('f1k1', 'Alma · 1-ci kvartal');
+  await user.click(within(panel).getByRole('button', { name: t('plantings.panel.tabs.rowMap') }));
+  expect(
+    within(panel).getByText(t('plantings.rowMap.summary', { rows: 84, count: 3 })),
+  ).toBeInTheDocument();
+  expect(
+    within(panel).getByText(t('plantings.rowMap.legend', { count: 16, rows: '60–75' })),
+  ).toBeInTheDocument();
+  expect(within(panel).getByText(t('plantings.rowMap.noteMixed'))).toBeInTheDocument();
+  expect(within(panel).getByTitle('Fuji · cərgə 60–75')).toBeInTheDocument();
+});
+
+test('Tarixçə lists the season cards of a planting', async () => {
+  signInAs('sahib@shoomla.az');
+  const { panel } = await openPanel('f1k1', 'Alma · 1-ci kvartal', '&tab=history');
+  expect(await within(panel).findByText('2024')).toBeInTheDocument();
+  expect(within(panel).getByText('6 t')).toBeInTheDocument();
+  expect(within(panel).getByText(t('plantings.history.noCost'))).toBeInTheDocument();
+  expect(within(panel).getByText(t('plantings.history.pending'))).toBeInTheDocument();
+});
+
+test('delete: blocked by work entries, allowed otherwise with a confirm', async () => {
+  signInAs('sahib@shoomla.az');
+  const { user, panel } = await openPanel('f1k4', 'Şaftalı · 1-ci kvartal');
+  await user.click(within(panel).getByRole('button', { name: /Cresthaven/ }));
+  await user.click(within(panel).getByRole('button', { name: t('plantings.card.delete') }));
+  const dialog = await screen.findByRole('dialog', { name: t('plantings.deleteDialog.title') });
+  expect(await within(dialog).findByText(/iş qeydi var/)).toBeInTheDocument();
+  expect(
+    within(dialog).getByRole('button', { name: t('plantings.deleteDialog.confirm') }),
+  ).toBeDisabled();
+});
+
+test('a section planting shows its section; without work entries the delete goes through the confirm', async () => {
+  signInAs('sahib@shoomla.az');
+  useFarmScopeStore.setState({ selection: 'f2' });
+  const { user, panel } = await openPanel('f2k3', 'Alma · 1-ci parsel');
+  const golden = () => within(panel).queryAllByRole('button', { name: /Golden/ });
+  expect(golden()).toHaveLength(2);
+  await user.click(golden()[1]!);
+  expect(
+    within(panel).getByText(t('plantings.card.onlySection', { ordinal: '2-ci', n: 2 })),
+  ).toBeInTheDocument();
+  await user.click(within(panel).getByRole('button', { name: t('plantings.card.delete') }));
+  const dialog = await screen.findByRole('dialog', { name: t('plantings.deleteDialog.title') });
+  await waitFor(() =>
+    expect(
+      within(dialog).getByRole('button', { name: t('plantings.deleteDialog.confirm') }),
+    ).toBeEnabled(),
+  );
+  await user.click(
+    within(dialog).getByRole('button', { name: t('plantings.deleteDialog.confirm') }),
+  );
+  expect(await screen.findByText(t('plantings.deleteDialog.done'))).toBeInTheDocument();
+  await waitFor(() => expect(golden()).toHaveLength(1));
+});
+
+test('loss dialog checks rows and live trees while typing; the save stays grey until valid', async () => {
+  signInAs('sahib@shoomla.az');
+  const { user, panel } = await openPanel('f1k1', 'Alma · 1-ci kvartal');
+  await user.click(within(panel).getByRole('button', { name: /Fuji/ }));
+  await user.click(within(panel).getByRole('button', { name: t('plantings.card.loss') }));
+  const dialog = await screen.findByRole('dialog', { name: t('plantings.lossDialog.title') });
+  const save = within(dialog).getByRole('button', { name: t('plantings.lossDialog.submit') });
+  expect(save).toBeDisabled();
+  expect(within(dialog).getByText('Alma bağı · 1-ci kvartal')).toBeInTheDocument();
+
+  const rows = within(dialog).getByLabelText(t('plantings.lossDialog.rowSpan'), { exact: false });
+  await user.type(rows, '5');
+  expect(
+    within(dialog).getByText(t('plantings.lossDialog.rowOutside', { rows: '60–75' })),
+  ).toBeInTheDocument();
+  await user.clear(rows);
+  await user.type(rows, '60-62');
+  expect(
+    await within(dialog).findByText(/Cərgə 60–62: bu əkmə qeydində hazırda ~/),
+  ).toBeInTheDocument();
+
+  const qty = within(dialog).getByLabelText(t('plantings.lossDialog.qty'), { exact: false });
+  await user.type(qty, '99999');
+  expect(within(dialog).getByText(/Seçilən cərgə\(lər\)də hazırda ~/)).toBeInTheDocument();
+  expect(save).toBeDisabled();
+  await user.clear(qty);
+  await user.type(qty, '5');
+  await waitFor(() => expect(save).toBeEnabled());
+  await user.click(save);
+  expect(await screen.findByText(t('plantings.lossDialog.done'))).toBeInTheDocument();
+});
+
+test('move mode records a move: not a loss, the badge says «köçürülüb»', async () => {
+  signInAs('sahib@shoomla.az');
+  const { user, panel } = await openPanel('f1k1', 'Alma · 1-ci kvartal');
+  await user.click(within(panel).getByRole('button', { name: /Fuji/ }));
+  await user.click(within(panel).getByRole('button', { name: t('plantings.card.loss') }));
+  const dialog = await screen.findByRole('dialog', { name: t('plantings.lossDialog.title') });
+  await user.click(
+    within(dialog).getByRole('button', { name: t('plantings.lossDialog.modeMove') }),
+  );
+  expect(within(dialog).queryByLabelText(t('plantings.lossDialog.reason'))).not.toBeInTheDocument();
+  expect(within(dialog).getByText(t('plantings.lossDialog.moveInfo'))).toBeInTheDocument();
+
+  await user.type(within(dialog).getByLabelText(t('plantings.lossDialog.qtyMove')), '10');
+  await user.selectOptions(
+    within(dialog).getByLabelText(t('plantings.lossDialog.target'), { exact: false }),
+    'Alma · 2-ci kvartal',
+  );
+  expect(
+    within(dialog).getByText(/Yeni yer: Alma bağı · 2-ci kvartal — cərgə 1–60/),
+  ).toBeInTheDocument();
+  const targetRows = within(dialog).getByLabelText(t('plantings.lossDialog.targetRows'), {
+    exact: false,
+  });
+  await user.type(targetRows, '999');
+  expect(within(dialog).getByText(t('plantings.lossDialog.targetRowsBad'))).toBeInTheDocument();
+  await user.clear(targetRows);
+  await user.type(targetRows, '3-4');
+  await user.click(
+    within(dialog).getByRole('button', { name: t('plantings.lossDialog.submitMove') }),
+  );
+  expect(
+    await screen.findByText(t('plantings.lossDialog.doneMove', { count: 10 })),
+  ).toBeInTheDocument();
+  expect(await within(panel).findByText('− 150 itki · 10 köçürülüb')).toBeInTheDocument();
+});
+
+test('a typed reason joins the farm catalogue for the next loss', async () => {
+  signInAs('sahib@shoomla.az');
+  const { user, panel } = await openPanel('f1k1', 'Alma · 1-ci kvartal');
+  await user.click(within(panel).getByRole('button', { name: /Golden/ }));
+  await user.click(within(panel).getByRole('button', { name: t('plantings.card.loss') }));
+  let dialog = await screen.findByRole('dialog', { name: t('plantings.lossDialog.title') });
+  const reason = within(dialog).getByLabelText(t('plantings.lossDialog.reason'));
+  await waitFor(() => expect(reason).toBeEnabled());
+  await user.selectOptions(reason, t('plantings.lossDialog.otherReason'));
+  await user.type(
+    within(dialog).getByPlaceholderText(t('plantings.lossDialog.otherReasonPlaceholder')),
+    'Su basması',
+  );
+  await user.type(within(dialog).getByLabelText(t('plantings.lossDialog.qty')), '2');
+  await user.click(within(dialog).getByRole('button', { name: t('plantings.lossDialog.submit') }));
+  expect(await screen.findByText(t('plantings.lossDialog.done'))).toBeInTheDocument();
+
+  await user.click(within(panel).getByRole('button', { name: t('plantings.card.loss') }));
+  dialog = await screen.findByRole('dialog', { name: t('plantings.lossDialog.title') });
+  expect(await within(dialog).findByRole('option', { name: 'Su basması' })).toBeInTheDocument();
+});
+
+test('the season panel shows variety marks, windows and parcel maturity; the Sahib resets a year', async () => {
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(MODULE_PATHS.plantings);
+  await user.click(await screen.findByRole('button', { name: t('plantings.season.manage') }));
+  const panel = await screen.findByRole('region', { name: t('plantings.season.panelTitle') });
+  expect(await within(panel).findByText('✓ bitdi · 25.09.2026')).toBeInTheDocument();
+  expect(within(panel).getByText('25.09–08.10')).toBeInTheDocument();
+  expect(within(panel).getByText(t('plantings.season.state.windowEnded'))).toBeInTheDocument();
+  expect(within(panel).getAllByText(t('plantings.season.windowUnset')).length).toBeGreaterThan(0);
+  expect(within(panel).getByText(/açıq · 1\/4 sort bitdi/)).toBeInTheDocument();
+  expect(within(panel).getByText(/−415\s₼ növbəti sezona/)).toBeInTheDocument();
+
+  const toggle = within(panel).getByRole('button', {
+    name: /Kvartallar \(3\) · 1 cavan — 41\s₼ sərmayə/,
+  });
+  await user.click(toggle);
+  expect(within(panel).getByText(t('plantings.season.parcels.MANUAL'))).toBeInTheDocument();
+  await user.click(
+    within(panel).getByRole('button', { name: t('plantings.season.parcels.reset') }),
+  );
+  expect(
+    await within(panel).findByRole('button', { name: /Kvartallar \(3\) · hamısı məhsuldar/ }),
+  ).toBeInTheDocument();
+});
+
+test('the season archive shows who closed it, the reason and the suspect chip', async () => {
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(MODULE_PATHS.plantings);
+  await user.click(await screen.findByRole('button', { name: t('plantings.season.manage') }));
+  const panel = await screen.findByRole('region', { name: t('plantings.season.panelTitle') });
+  await user.click(
+    await within(panel).findByRole('button', {
+      name: `▸ ${t('plantings.season.archive', { count: 1 })}`,
+    }),
+  );
+  expect(within(panel).getByText(/bağladı: Elçin Şəfa · 03\.01\.2026/)).toBeInTheDocument();
+  expect(within(panel).getByText(t('plantings.season.suspect'))).toBeInTheDocument();
+  expect(within(panel).getByText(/səbəb: Gala yığılmadı/)).toBeInTheDocument();
+  expect(within(panel).getByRole('link', { name: t('plantings.season.viewMaya') })).toHaveAttribute(
+    'href',
+    `${MODULE_PATHS.finance}?tab=cost-price&season=sz-f1-alma-2025`,
+  );
+});
+
+test('«Bütün bağlar» lists every orchard «farm · product» and opens a panel read only', async () => {
+  signInAs('sahib@shoomla.az');
+  useFarmScopeStore.setState({ selection: ALL_FARMS });
+  const { user, router } = renderApp(MODULE_PATHS.plantings);
+  expect(await screen.findByRole('heading', { name: 'Quba Bağı · Alma' })).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: 'Şamaxı Bağı · Üzüm' })).toBeInTheDocument();
+  await user.click(screen.getAllByRole('button', { name: '1-ci kvartal' })[0]!);
+  expect(router.state.location.search).toBe('?farm=f1&parcel=f1k1');
+  const panel = await screen.findByRole('region', { name: 'Alma · 1-ci kvartal' });
+  await user.click(within(panel).getByRole('button', { name: /Golden/ }));
+  expect(
+    within(panel).queryByRole('button', { name: t('plantings.card.loss') }),
+  ).not.toBeInTheDocument();
+  expect(
+    within(panel).queryByRole('button', { name: t('plantings.panel.addHere') }),
+  ).not.toBeInTheDocument();
+  // Seasons of both orchards in one strip; no close in the merged view.
+  expect(await screen.findByText(/Şamaxı Bağı · Üzüm · 01\.01\.2026 → açıq/)).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: t('plantings.season.manage') }));
+  const seasons = await screen.findByRole('region', { name: t('plantings.season.panelTitle') });
+  expect(
+    within(seasons).queryByRole('button', { name: t('plantings.season.close') }),
+  ).not.toBeInTheDocument();
+});
+
+test('gate G-2 / G-5: the loss badge groups thousands; an open card stays open across tabs', async () => {
+  signInAs('sahib@shoomla.az');
+  const { user, panel } = await openPanel('f1k1', 'Alma · 1-ci kvartal');
+  await user.click(within(panel).getByRole('button', { name: /Golden/ }));
+  await user.click(within(panel).getByRole('button', { name: t('plantings.card.loss') }));
+  const dialog = await screen.findByRole('dialog', { name: t('plantings.lossDialog.title') });
+  await user.type(within(dialog).getByLabelText(t('plantings.lossDialog.qty')), '1200');
+  const save = within(dialog).getByRole('button', { name: t('plantings.lossDialog.submit') });
+  await waitFor(() => expect(save).toBeEnabled());
+  await user.click(save);
+  expect(await within(panel).findByText('− 1 200 itki')).toBeInTheDocument();
+
+  await user.click(within(panel).getByRole('button', { name: t('plantings.panel.tabs.history') }));
+  await user.click(
+    within(panel).getByRole('button', { name: t('plantings.panel.tabs.varieties') }),
+  );
+  expect(within(panel).getByRole('button', { name: /Golden/ })).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  );
+});
+
+test('gate loss G-2: a custom reason under 3 characters says why the save is off', async () => {
+  signInAs('sahib@shoomla.az');
+  const { user, panel } = await openPanel('f1k1', 'Alma · 1-ci kvartal');
+  await user.click(within(panel).getByRole('button', { name: /Fuji/ }));
+  await user.click(within(panel).getByRole('button', { name: t('plantings.card.loss') }));
+  const dialog = await screen.findByRole('dialog', { name: t('plantings.lossDialog.title') });
+  const reason = within(dialog).getByLabelText(t('plantings.lossDialog.reason'));
+  await waitFor(() => expect(reason).toBeEnabled());
+  await user.selectOptions(reason, t('plantings.lossDialog.otherReason'));
+  await user.type(
+    within(dialog).getByPlaceholderText(t('plantings.lossDialog.otherReasonPlaceholder')),
+    'Su',
+  );
+  expect(within(dialog).getByText(t('validation.reasonTooShort'))).toBeInTheDocument();
+});
+
+test('gate G-4: clearing the maturity year goes back to automatic, with the toast', async () => {
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(MODULE_PATHS.plantings);
+  await user.click(await screen.findByRole('button', { name: t('plantings.season.manage') }));
+  const panel = await screen.findByRole('region', { name: t('plantings.season.panelTitle') });
+  await user.click(await within(panel).findByRole('button', { name: /Kvartallar \(3\)/ }));
+  const manual = within(panel).getByDisplayValue('2027');
+  await user.clear(manual);
+  await user.tab();
+  expect(await screen.findByText(t('plantings.season.parcels.saved'))).toBeInTheDocument();
+  expect(
+    await within(panel).findByRole('button', { name: /Kvartallar \(3\) · hamısı məhsuldar/ }),
+  ).toBeInTheDocument();
+});
+
+test('closeout G-7: without an open season the strip and «İdarə et ›» are hidden', async () => {
+  server.use(
+    http.get(`${env.apiBaseUrl}/v1/seasons`, () =>
+      HttpResponse.json({ data: [], meta: { page: 1, limit: 20, total: 0, totalCapped: false } }),
+    ),
+  );
+  signInAs('sahib@shoomla.az');
+  renderApp(MODULE_PATHS.plantings);
+  await screen.findByRole('heading', { name: t('plantings.list.title') });
+  await waitFor(() =>
+    expect(
+      screen.queryByRole('button', { name: t('plantings.season.manage') }),
+    ).not.toBeInTheDocument(),
+  );
+});
+
+test('closeout G-14: «Bütün bağlar» groups are product first in the DOM, so Tab follows the screen', async () => {
+  signInAs('sahib@shoomla.az');
+  useFarmScopeStore.setState({ selection: ALL_FARMS });
+  renderApp(MODULE_PATHS.plantings);
+  await screen.findByRole('heading', { name: 'Şamaxı Bağı · Üzüm' });
+  const titles = screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent);
+  expect(titles).toEqual([
+    'Quba Bağı · Alma',
+    'Şamaxı Bağı · Alma',
+    'Quba Bağı · Şaftalı',
+    'Şamaxı Bağı · Üzüm',
+  ]);
+});

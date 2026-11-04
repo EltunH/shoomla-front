@@ -347,6 +347,22 @@ the owner reviews the report.
   scratchpad with file:line + P:line evidence and severity (bug / risk / nit / q).
 - A2 (complete): merged report `docs/AUDIT_2026-11-03.md` (groups A frontend now 26, B backend 80, C owner 53, D nits 82; checked by script: every finding once).
 - A3 (pending): fixes in owner-approved order, each with verify.
+- A3-PL (in_progress 2026-11-04): Əkmələr parcel panel + loss dialog, inventories `docs/inventory/plantings-parcel-panel.md`
+  and `plantings-loss-dialog.md` (moved out of drafts). OQ-1 a: every «(to fix)» row is built against the MSW mock,
+  each new figure with its AN in `docs/API_NEEDS.md`; OQ-14 a Sil with ConfirmDialog; OQ-15 tons from 1 000 kq;
+  OQ-16 no future loss date; OQ-2 c «Bütün bağlar» view only; OQ-17 a: sort modal, close / reopen dialogs and the
+  delete confirm content are their own inventories (rows that only open them stay here).
+  - PL-1 (complete 2026-11-04) contract + mock: planting `currentAge`, `areaM2`, `lifeStage`, `rowsCount`, `movedCount`; variety
+    `color`; parcel summary read (live trees, maturity, season harvest, per-variety harvest); planting season history;
+    loss reasons catalogue; row-trees preview; move; delete with guard; season variety status / window / ready,
+    carry-over, kvartal maturity list + Sahib edit, closed-season info. Verify: typecheck, handler tests.
+  - PL-2 (complete 2026-11-04) panel: header, chips, rows, expanded card, row map tab, Tarixçə season cards, empty parcel, phone
+    back. Verify: tests + live 1280 / 390.
+  - PL-3 (complete 2026-11-04) Sezonlar panel + strip rows I-55..I-82. Verify: tests + live.
+  - PL-4 (complete 2026-11-04) loss dialog I-5..I-39 incl. move mode. Verify: tests + live.
+  - PL-5 (complete 2026-11-04) «Bütün bağlar» merged list / seasons / panel, view only. Verify: tests + live.
+  - PL-6 (in_progress: own edge pass done, gate round 1 running) own edge-set pass, inventories updated, gate round 1 (fresh agent), fixes, round 2 or closeout;
+    verify, commit, wiki ingest, push.
 - A3-sys (pending, owner 2026-11-04): system seed data (units kq / ha / metr, the 7 system materials
   `src/mocks/materials.ts:42`, system categories) can never be deleted or edited, only deactivated / activated. Check
   every registry screen for an edit or delete control on system rows and fix it.

@@ -543,7 +543,6 @@
   "plantings": {
     "subtitle": "Perennial plantings and annual crop seasons",
     "add": "New planting",
-    "allFarmsNotice": "All orchards are selected. Plantings are kept per orchard — select one above to see the list and record plantings.",
     "kpi": {
       "area": "Planted area",
       "trees": "Trees",
@@ -575,7 +574,41 @@
       },
       "archive": "Archive: closed seasons ({{count}})",
       "viewMaya": "View unit cost",
-      "reopen": "Reopen"
+      "reopen": "Reopen",
+      "statusProgress": "open · {{done}}/{{total}} varieties done",
+      "statusReady": "ready to close",
+      "window": "{{from}}–{{to}}",
+      "windowUnset": "— set it",
+      "state": {
+        "done": "✓ done · {{date}}",
+        "windowEnded": "! window ended — mark as done?",
+        "outOfWindow": "! {{count}} harvests outside the window",
+        "ongoing": "● ongoing"
+      },
+      "costDeferred": " · −{{amount}} to the next season",
+      "costCarried": " · +{{amount}} from the last season",
+      "parcels": {
+        "toggle": "Parcels ({{count}})",
+        "young": " · {{count}} young — {{cost}} capital",
+        "allMature": " · all bearing",
+        "harvestWarn": "· a young parcel has harvest",
+        "name": "{{product}} · {{label}}",
+        "plantYear": "planted {{year}}",
+        "noPlantYear": "no plant year",
+        "MATURE": "bearing",
+        "YOUNG": "young — capital",
+        "capital": "invested {{amount}}",
+        "matureYear": "bearing from:",
+        "AUTO": "automatic",
+        "MANUAL": "by hand",
+        "reset": "Automatic",
+        "harvestAsk": "{{kg}} harvested — first harvest on a young parcel: count it as bearing?",
+        "harvestAction": "Bearing from this season",
+        "saved": "Bearing year updated"
+      },
+      "suspect": "denominator suspect",
+      "closedBy": "closed by: {{who}} · {{when}}",
+      "closeReason": "reason: {{reason}}"
     },
     "closeDialog": {
       "title": "{{name}} — close the season",
@@ -628,13 +661,14 @@
       "noPlanting": "no planting",
       "noResults": "No quarter found.",
       "addPlanting": "+ Planting",
-      "empty": "This orchard has no quarters yet — create one in Orchards & Land first."
+      "empty": "This orchard has no quarters yet — create one in Orchards & Land first.",
+      "farmGroup": "{{farm}} · {{product}}"
     },
     "panel": {
       "title": "{{product}} · {{label}}",
-      "summary": "{{area}} · {{count}} varieties",
-      "summaryEmpty": "{{area}} · no planting",
-      "close": "Close the panel",
+      "summary": "{{area}} · {{trees}} · {{count}} varieties",
+      "summaryEmpty": "{{area}} · — · no planting",
+      "close": "Close",
       "back": "‹ Quarters",
       "tabs": {
         "varieties": "Varieties",
@@ -642,25 +676,38 @@
         "history": "History"
       },
       "addHere": "+ Planting in this quarter",
-      "empty": "No planting has been recorded in this quarter yet."
+      "trees": "{{value}} trees",
+      "maturity": {
+        "MATURE": "bearing",
+        "YOUNG": "young · {{year}}"
+      },
+      "harvestLabel": "this season harvest:",
+      "harvestYoung": "+{{value}} young"
     },
     "card": {
       "lossBadge": "− {{count}} lost",
       "plantDate": "Planting date",
-      "treeAge": "Tree age (at purchase)",
+      "treeAge": "Tree age",
       "years": "{{count}} yr",
       "trees": "Trees",
       "rows": "Rows",
       "section": "Section",
-      "wholeRow": "Whole row",
       "onlySection": "Section {{n}} only",
       "lifespan": "Productive life",
-      "lifespanDefault": "{{count}} yr · default",
-      "lifespanCustom": "{{count}} yr",
       "edit": "Edit",
       "loss": "Loss / move",
       "delete": "Delete",
-      "treesValue": "{{value}} trees"
+      "treesValue": "{{value}} trees",
+      "area": "Area",
+      "lifeStandard": "{{age}} / {{life}} yrs · standard {{product}}",
+      "lifeCustom": "{{age}} / {{life}} yrs",
+      "stages": {
+        "YOUNG": "Young (forming)",
+        "RISING": "Rising yield",
+        "PEAK": "Peak yield",
+        "DECLINING": "Declining yield"
+      },
+      "movedBadge": "{{count}} moved"
     },
     "history": {
       "empty": "No history yet — when the first season closes, yield, income and plan/actual collect here; losses show here too.",
@@ -668,7 +715,16 @@
       "rows": "rows {{rows}}",
       "replant": "Replant",
       "replantHint": "Replant the same variety in place of this loss — the old record stays in the history",
-      "filled": "→ space filled ({{date}})"
+      "filled": "→ space filled ({{date}})",
+      "seasonStatus": {
+        "DONE": "completed",
+        "ONGOING": "ongoing"
+      },
+      "perHa": "{{value}} t/ha",
+      "income": "Income",
+      "margin": "Profit",
+      "noCost": "— no cost record",
+      "pending": "expected"
     },
     "drawer": {
       "newTitle": "New planting",
@@ -734,22 +790,58 @@
       "date": "Date",
       "reason": "Reason",
       "otherReason": "+ Other reason…",
-      "otherReasonPlaceholder": "Type the reason",
+      "otherReasonPlaceholder": "Type the reason — e.g. Flooding (it is saved)",
       "rowSpan": "Row no.",
-      "rowSpanPlaceholder": "e.g. 61 or 60-68",
-      "note": "The live count goes down (so does the “in the field” stock line) and it is written to the audit log. When the gap is filled, record it as a new planting.",
+      "rowSpanPlaceholder": "e.g. 7 or 60-68",
+      "note": "The record is not undone — the live count drops (the «in use in the field» tree line in stock too) and goes to the audit log. When the gap is filled, record it as a new planting.",
       "cancel": "Cancel",
       "submit": "Record the loss",
-      "done": "Loss recorded",
-      "qtyTooHigh": "The number must be between 1 and the live count ({{live}}).",
+      "done": "Saved",
       "dateBeforePlant": "The date cannot be before the planting date.",
-      "reasons": {
-        "drying": "Drying out",
-        "unproductive": "Unproductive — removed",
-        "pest": "Pest / disease",
-        "mechanical": "Mechanical damage",
-        "frost": "Frost / hail"
-      }
+      "parcelValue": "{{product}} orchard · {{label}}",
+      "qtyMove": "Trees moved",
+      "qtyPlaceholder": "e.g. 12",
+      "rowSpanMove": "Row at the old place",
+      "rowsHint": "This planting: rows <b>{{rows}}</b>. If you fill it in, the map shows «−N loss» on that row.",
+      "rangeOne": "Row {{rows}}: this planting has ~{{live}} trees there now.",
+      "rangeMany": "Rows {{rows}}: this planting has ~{{live}} trees there now. The number is spread over rows with live trees ({{from}} → {{to}}) — type {{live}} to remove them all.",
+      "rangeShared": " Note: ANOTHER planting also has trees on these rows — they are not part of this one and show separately on the map.",
+      "rowOutside": "This planting is on rows {{rows}} — type one row \"61\" or a range \"60-68\" (from these rows).",
+      "qtyRange": "The number must be between 1 and the live tree count.",
+      "qtyRangeRows": "The chosen rows have ~{{live}} trees now — the number must be 1–{{live}}.",
+      "dateFuture": "The date cannot be in the future.",
+      "submitMove": "Record the move",
+      "doneMove": "{{count}} trees moved",
+      "target": "Where to — parcel",
+      "targetPlaceholder": "— choose a parcel",
+      "targetOption": "{{product}} · {{label}}",
+      "targetRows": "Row at the new place",
+      "targetRowsPlaceholder": "e.g. 3 or 3-4",
+      "targetHint": "New place: {{parcel}} — rows 1–{{rows}}. Tree age and plant year stay (the bearing year does not change).",
+      "targetRowsBad": "The row must be within the new parcel's rows («3» or «3-4»).",
+      "moveInfo": "A move is not a loss — it does not go to the Damage log. The old parcel keeps its cost; cost after the move goes to the new parcel.",
+      "section": "section {{n}}"
+    },
+    "rowMap": {
+      "title": "Row split",
+      "summary": "{{rows}} rows · {{count}} varieties",
+      "segment": "{{variety}} · row {{rows}}",
+      "axisStart": "row 1",
+      "axisEnd": "row {{n}}",
+      "legend": "{{count}} rows · {{rows}}",
+      "noteMixed": "The strip is to scale — the exact row→variety match is kept in the Orchards & Land structure.",
+      "noteSingle": "All rows are one variety. The row→variety match is kept in the Orchards & Land structure.",
+      "openLand": "Open row by row in Orchards & Land ›"
+    },
+    "deleteDialog": {
+      "title": "Delete the planting?",
+      "body": "The {{variety}} planting — {{farm}} · {{parcel}} will be deleted; its row→variety split leaves the structure.",
+      "parcel": "{{product}} orchard · {{label}}",
+      "seasons": "{{count}} season records belong to this planting — they leave the list with its history.",
+      "blocked": "The parcel has {{count}} work entries after this planting ({{docs}}) — the planting is not deleted: cost, harvest and work history would lose it. Archive the parcel instead (Orchards & Land → parcel → Delete → «Send to archive») — it stays in the reports.",
+      "audit": "The delete is written to the audit log.",
+      "confirm": "Delete",
+      "done": "Planting deleted"
     }
   },
   "fieldWork": {

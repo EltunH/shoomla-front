@@ -11,12 +11,14 @@ export function usePlantingsByParcel(farmId: string) {
   for (const planting of plantingsQuery.data ?? []) {
     byParcel.set(planting.parcelId, [...(byParcel.get(planting.parcelId) ?? []), planting]);
   }
-  const varietyNames = new Map((varietiesQuery.data ?? []).map((item) => [item.id, item.name]));
+  const varieties = new Map((varietiesQuery.data ?? []).map((item) => [item.id, item]));
   const queries = [plantingsQuery, varietiesQuery];
 
   return {
     plantingsOf: (parcelId: string) => byParcel.get(parcelId) ?? [],
-    varietyName: (varietyId: string) => varietyNames.get(varietyId) ?? '—',
+    varietyName: (varietyId: string) => varieties.get(varietyId)?.name ?? '—',
+    /** Variety colour (AN-40); grey like the prototype's «boş» when the backend has none. */
+    varietyColor: (varietyId: string) => varieties.get(varietyId)?.color ?? 'var(--color-disabled)',
     isPending: queries.some((query) => query.isPending),
     error: queries.find((query) => query.isError)?.error ?? null,
     retry: () => {

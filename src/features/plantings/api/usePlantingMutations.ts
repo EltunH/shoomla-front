@@ -4,6 +4,7 @@ import { isApiError } from '@/shared/api';
 import type {
   CloseSeasonRequest,
   CreateLossRequest,
+  CreateMoveRequest,
   CreatePlantingRequest,
   Planting,
   PlantingLoss,
@@ -60,6 +61,39 @@ export function useAddLossMutation(farmId: string) {
       plantingId: string;
       body: Omit<CreateLossRequest, 'farmId'>;
     }) => plantingsApi.addLoss(plantingId, { ...body, farmId }),
+    onSuccess: invalidate,
+  });
+}
+
+export function useMovePlantingMutation(farmId: string) {
+  const invalidate = useInvalidateFarmPlantings(farmId);
+  return useMutation({
+    mutationFn: ({
+      plantingId,
+      body,
+    }: {
+      plantingId: string;
+      body: Omit<CreateMoveRequest, 'farmId'>;
+    }) => plantingsApi.move(plantingId, { ...body, farmId }),
+    onSuccess: invalidate,
+  });
+}
+
+export function useDeletePlantingMutation(farmId: string) {
+  const invalidate = useInvalidateFarmPlantings(farmId);
+  return useMutation({
+    mutationFn: (plantingId: string) => plantingsApi.remove(plantingId, farmId),
+    // A 409 means a work entry appeared since the check: refresh what is on screen.
+    onSettled: invalidate,
+  });
+}
+
+/** Sahib: first productive year of a parcel, or null for automatic (AN-44). */
+export function useSetMaturityMutation(farmId: string) {
+  const invalidate = useInvalidateFarmPlantings(farmId);
+  return useMutation({
+    mutationFn: ({ parcelId, matureFrom }: { parcelId: string; matureFrom: number | null }) =>
+      plantingsApi.setMaturity(parcelId, { farmId, matureFrom }),
     onSuccess: invalidate,
   });
 }

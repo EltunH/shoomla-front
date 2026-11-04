@@ -50,12 +50,14 @@ export function useParcelHistoryQuery(farmId: string, parcelId: string) {
 }
 
 /** Products (Meyvə) of the orchard, for names in the list and the wizard picker. */
+/** Products of an orchard; also read for several orchards at once («Bütün bağlar» group order). */
+export const productsQueryOptions = (farmId: string) => ({
+  queryKey: landKeys.products(farmId),
+  queryFn: ({ signal }: { signal: AbortSignal }) => landApi.products(farmId, signal),
+});
+
 export function useProductsQuery(farmId: string) {
-  return useQuery({
-    queryKey: landKeys.products(farmId),
-    queryFn: ({ signal }) => landApi.products(farmId, signal),
-    select: (page) => page.items,
-  });
+  return useQuery({ ...productsQueryOptions(farmId), select: (page) => page.items });
 }
 
 export function useLakesQuery(farmId: string) {

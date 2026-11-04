@@ -1,24 +1,59 @@
 import { Plus } from 'lucide-react';
+import { useQueries } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { moduleAccess, useCurrentUser } from '@/features/auth';
-import { useParcelLabel, useProductName } from '@/features/land';
+import { productsQueryOptions, useParcelLabel, useProductName } from '@/features/land';
 import { useSelectedFarm } from '@/features/farm-scope';
-import { Button, Callout, ErrorState, ListSkeleton, PageHeader } from '@/shared/ui';
-import { distinctVarietyIds } from '../format';
+import { Button, Callout, ErrorState, ListSkeleton, PageHeader, Skeleton } from '@/shared/ui';
+import { useParcelSummaryQuery } from '../api/usePlantingQueries';
 import { usePlantingDrawer } from '../hooks/usePlantingDrawer';
 import { useParcelPlantings } from '../hooks/useParcelPlantings';
 import { plantingPermissions } from '../permissions';
 import type { Planting, PlantingLoss } from '../types';
+import { DeletePlantingDialog } from './DeletePlantingDialog';
 import { LossDialog } from './LossDialog';
-import { ParcelPlantingList } from './ParcelPlantingList';
+import { ParcelGroups, ParcelListCard } from './ParcelPlantingList';
 import { ParcelPlantingPanel, type PanelTab } from './ParcelPlantingPanel';
 import { PlantingKpis } from './PlantingKpis';
 import { ReplantDialog } from './ReplantDialog';
 import { SeasonStrip } from './SeasonStrip';
 
 type PlantingDrawerApi = ReturnType<typeof usePlantingDrawer>;
+type Farm = { id: string; name: string };
+/** Open planting cards of the screen (prototype `expandedPlantings`, P:8994-8996). */
+type Expanded = {
+  expandedIds: ReadonlySet<string>;
+  onToggleExpanded: (plantingId: string) => void;
+};
+
+/** The open parcel, its tab and (in «Bütün bağlar») its orchard live in the URL, so back / reload keep them. */
+function usePanelParams() {
+  const [params, setParams] = useSearchParams();
+  const tabParam = params.get('tab');
+  const tab: PanelTab = tabParam === 'history' || tabParam === 'rowMap' ? tabParam : 'varieties';
+  return {
+    parcelId: params.get('parcel'),
+    farmId: params.get('farm'),
+    tab,
+    select: (
+      parcelId: string | null,
+      nextTab: PanelTab = 'varieties',
+      farmId: string | null = null,
+    ) =>
+      setParams(
+        parcelId
+          ? {
+              ...(farmId ? { farm: farmId } : {}),
+              parcel: parcelId,
+              ...(nextTab === 'varieties' ? {} : { tab: nextTab }),
+            }
+          : {},
+        { replace: true },
+      ),
+  };
+}
 
 function OrchardPlantings({
   farmId,
@@ -26,40 +61,29 @@ function OrchardPlantings({
   canWrite,
   canManageSeasons,
   drawer,
+  expanded,
 }: {
   farmId: string;
   farmName: string;
   canWrite: boolean;
   canManageSeasons: boolean;
+  expanded: Expanded;
   /** The screen's one planting drawer (also opened from the header). */
   drawer: PlantingDrawerApi;
 }) {
   const { t } = useTranslation();
-  const [params, setParams] = useSearchParams();
+  const panel = usePanelParams();
   const parcelLabel = useParcelLabel();
   const productName = useProductName(farmId);
   const data = useParcelPlantings(farmId);
+  const summary = useParcelSummaryQuery(farmId);
+  const [search, setSearch] = useState('');
   const [lossFor, setLossFor] = useState<Planting | null>(null);
+  const [deleteFor, setDeleteFor] = useState<Planting | null>(null);
   const [replantFor, setReplantFor] = useState<PlantingLoss | null>(null);
 
-  // The open parcel and tab live in the URL (PLANTINGS_SPEC 1.3), so back / reload keep them.
-  const selectedId = params.get('parcel');
-  const tab: PanelTab = params.get('tab') === 'history' ? 'history' : 'varieties';
-  const select = (parcelId: string | null, nextTab: PanelTab = 'varieties') =>
-    setParams(
-      parcelId ? { parcel: parcelId, ...(nextTab === 'history' ? { tab: nextTab } : {}) } : {},
-      {
-        replace: true,
-      },
-    );
-  const selected = data.parcels.find((parcel) => parcel.id === selectedId);
-  // Varieties planted on a product's parcels, by name (grouping for the season panel, no arithmetic).
-  const varietiesOf = (productId: string) =>
-    distinctVarietyIds(
-      data.parcels
-        .filter((parcel) => parcel.productId === productId)
-        .flatMap((parcel) => data.plantingsOf(parcel.id)),
-    ).sort((a, b) => data.varietyName(a).localeCompare(data.varietyName(b), 'az'));
+  const select = (parcelId: string | null, nextTab?: PanelTab) => panel.select(parcelId, nextTab);
+  const selected = data.parcels.find((parcel) => parcel.id === panel.parcelId);
   const replantPlanting =
     replantFor && selected
       ? data.plantingsOf(selected.id).find((planting) => planting.id === replantFor.plantingId)
@@ -71,37 +95,42 @@ function OrchardPlantings({
   return (
     <>
       <PlantingKpis />
-      <SeasonStrip
-        farmId={farmId}
-        farmName={farmName}
-        varietiesOf={varietiesOf}
-        varietyName={data.varietyName}
-        canManage={canManageSeasons}
-      />
+      <SeasonStrip farms={[{ farmId, farmName }]} canManage={canManageSeasons} />
       <div className="flex flex-wrap items-start gap-[14px]">
-        <ParcelPlantingList
-          farmId={farmId}
-          parcels={data.parcels}
-          plantingsOf={data.plantingsOf}
-          varietyName={data.varietyName}
-          selectedId={selected?.id ?? null}
-          // Desktop: clicking the open parcel again closes the panel (P:16469).
-          onSelect={(parcelId) => select(parcelId === selected?.id ? null : parcelId)}
-          onAdd={canWrite ? (parcelId) => drawer.openCreate(parcelId) : undefined}
+        <ParcelListCard
+          search={search}
+          onSearch={setSearch}
           className={selected ? 'max-md:hidden' : undefined}
-        />
+        >
+          <ParcelGroups
+            farmId={farmId}
+            parcels={data.parcels}
+            plantingsOf={data.plantingsOf}
+            varietyName={data.varietyName}
+            search={search}
+            selectedId={selected?.id ?? null}
+            // Desktop: clicking the open parcel again closes the panel (P:16469).
+            onSelect={(parcelId) => select(parcelId === selected?.id ? null : parcelId)}
+            onAdd={canWrite ? (parcelId) => drawer.openCreate(parcelId) : undefined}
+            showEmpty
+          />
+        </ParcelListCard>
         {selected && (
           <ParcelPlantingPanel
             farmId={farmId}
             parcel={selected}
             plantings={data.plantingsOf(selected.id)}
+            summary={summary.data?.find((item) => item.parcelId === selected.id)}
             varietyName={data.varietyName}
-            tab={tab}
+            varietyColor={data.varietyColor}
+            tab={panel.tab}
             onTab={(next) => select(selected.id, next)}
+            {...expanded}
             onClose={() => select(null)}
             onAdd={canWrite ? () => drawer.openCreate(selected.id) : undefined}
             onEdit={canWrite ? drawer.openEdit : undefined}
             onLoss={canWrite ? setLossFor : undefined}
+            onDelete={canWrite ? setDeleteFor : undefined}
             onReplant={canWrite ? setReplantFor : undefined}
           />
         )}
@@ -110,9 +139,23 @@ function OrchardPlantings({
         <LossDialog
           farmId={farmId}
           planting={lossFor}
-          parcelName={`${productName(selected.productId)} · ${parcelLabel(selected)}`}
+          parcel={selected}
           varietyName={data.varietyName(lossFor.varietyId)}
+          moveTargets={data.parcels.filter((parcel) => parcel.id !== selected.id)}
           onClose={() => setLossFor(null)}
+        />
+      )}
+      {deleteFor && selected && (
+        <DeletePlantingDialog
+          farmId={farmId}
+          farmName={farmName}
+          planting={deleteFor}
+          varietyName={data.varietyName(deleteFor.varietyId)}
+          parcelName={t('plantings.deleteDialog.parcel', {
+            product: productName(selected.productId),
+            label: parcelLabel(selected),
+          })}
+          onClose={() => setDeleteFor(null)}
         />
       )}
       {replantFor && selected && replantPlanting && (
@@ -131,16 +174,162 @@ function OrchardPlantings({
   );
 }
 
-/** «Əkmələr & Mövsümlər» screen (PLANTINGS_SPEC section 8.1, iteration 1) for the selected orchard. */
+/** One orchard's groups of one product in the merged «Bütün bağlar» list. */
+function FarmGroups({
+  farm,
+  search,
+  selectedId,
+  onSelect,
+  productName,
+}: {
+  farm: Farm;
+  search: string;
+  selectedId: string | null;
+  onSelect: (parcelId: string) => void;
+  productName: string;
+}) {
+  const data = useParcelPlantings(farm.id);
+  if (data.isPending) return null;
+  if (data.error) return <ErrorState error={data.error} onRetry={data.retry} />;
+  return (
+    <ParcelGroups
+      farmId={farm.id}
+      farmName={farm.name}
+      parcels={data.parcels}
+      plantingsOf={data.plantingsOf}
+      varietyName={data.varietyName}
+      search={search}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      onAdd={undefined}
+      productName={productName}
+    />
+  );
+}
+
+/** Product names of every orchard, sorted (az): the group order of «Bütün bağlar». */
+function useAllProductNames(farms: Farm[]) {
+  const products = useQueries({ queries: farms.map((farm) => productsQueryOptions(farm.id)) });
+  return [
+    ...new Set(products.flatMap((query) => query.data?.items.map((item) => item.name) ?? [])),
+  ].sort((a, b) => a.localeCompare(b, 'az'));
+}
+
+/** The selected parcel's panel in «Bütün bağlar»: read only (owner OQ-2 c). */
+function FarmPanel({
+  farmId,
+  parcelId,
+  tab,
+  onTab,
+  onClose,
+  expanded,
+}: {
+  farmId: string;
+  parcelId: string;
+  tab: PanelTab;
+  onTab: (tab: PanelTab) => void;
+  onClose: () => void;
+  expanded: Expanded;
+}) {
+  const data = useParcelPlantings(farmId);
+  const summary = useParcelSummaryQuery(farmId);
+  const parcel = data.parcels.find((item) => item.id === parcelId);
+  if (!parcel) return null;
+  return (
+    <ParcelPlantingPanel
+      farmId={farmId}
+      parcel={parcel}
+      plantings={data.plantingsOf(parcel.id)}
+      summary={summary.data?.find((item) => item.parcelId === parcel.id)}
+      varietyName={data.varietyName}
+      varietyColor={data.varietyColor}
+      tab={tab}
+      onTab={onTab}
+      {...expanded}
+      onClose={onClose}
+      onAdd={undefined}
+      onEdit={undefined}
+      onLoss={undefined}
+      onDelete={undefined}
+      onReplant={undefined}
+    />
+  );
+}
+
+/**
+ * «Bütün bağlar» (P:16683-16685, P:14420): every orchard's parcels in one list grouped «farm · product», its seasons in
+ * one strip, a parcel opens in the panel. View only (owner OQ-2 c, 2026-11-03): no write and no season close here.
+ */
+function AllFarmsPlantings({ farms, expanded }: { farms: Farm[]; expanded: Expanded }) {
+  const panel = usePanelParams();
+  const [search, setSearch] = useState('');
+  const productNames = useAllProductNames(farms);
+  const isOpen = panel.farmId !== null && panel.parcelId !== null;
+  return (
+    <>
+      <PlantingKpis />
+      <SeasonStrip
+        farms={farms.map((farm) => ({ farmId: farm.id, farmName: farm.name }))}
+        canManage={false}
+      />
+      <div className="flex flex-wrap items-start gap-[14px]">
+        <ParcelListCard
+          search={search}
+          onSearch={setSearch}
+          className={isOpen ? 'max-md:hidden' : undefined}
+        >
+          {productNames.length === 0 && <Skeleton className="mx-4 my-3 h-10" />}
+          {/* Products first, then orchards in their order, in the DOM too (keyboard and screen readers). */}
+          {productNames.flatMap((productName) =>
+            farms.map((farm) => (
+              <FarmGroups
+                key={`${productName}-${farm.id}`}
+                productName={productName}
+                farm={farm}
+                search={search}
+                selectedId={panel.farmId === farm.id ? panel.parcelId : null}
+                onSelect={(parcelId) =>
+                  panel.select(parcelId === panel.parcelId ? null : parcelId, 'varieties', farm.id)
+                }
+              />
+            )),
+          )}
+        </ParcelListCard>
+        {panel.farmId && panel.parcelId && (
+          <FarmPanel
+            farmId={panel.farmId}
+            parcelId={panel.parcelId}
+            tab={panel.tab}
+            onTab={(next) => panel.select(panel.parcelId, next, panel.farmId)}
+            onClose={() => panel.select(null)}
+            expanded={expanded}
+          />
+        )}
+      </div>
+    </>
+  );
+}
+
+/** «Əkmələr & Mövsümlər» screen (PLANTINGS_SPEC section 8.1) for the selected orchard or all of them. */
 export function PlantingsView() {
   const { t } = useTranslation();
   const { role } = useCurrentUser();
-  const { farm, farmId } = useSelectedFarm();
+  const { farm, farmId, farms } = useSelectedFarm();
   const { canWrite: roleCanWrite, canManageSeasons } = plantingPermissions(role);
   // Plantings belong to one orchard's parcels; "all orchards" is read-only, like land.
   const canWrite = roleCanWrite && farmId !== null;
   const isViewOnly = moduleAccess(role, 'plantings') === 'view' || !roleCanWrite;
   const drawer = usePlantingDrawer(farmId);
+  const [expandedIds, setExpandedIds] = useState<ReadonlySet<string>>(new Set());
+  const expanded: Expanded = {
+    expandedIds,
+    onToggleExpanded: (plantingId) =>
+      setExpandedIds((ids) => {
+        const next = new Set(ids);
+        if (!next.delete(plantingId)) next.add(plantingId);
+        return next;
+      }),
+  };
 
   return (
     <>
@@ -159,7 +348,7 @@ export function PlantingsView() {
       />
       {isViewOnly && <Callout className="mb-[14px]">{t('common.readOnlyRole')}</Callout>}
       {farm === null ? (
-        <Callout tone="info">{t('plantings.allFarmsNotice')}</Callout>
+        <AllFarmsPlantings farms={farms} expanded={expanded} />
       ) : (
         <OrchardPlantings
           farmId={farm.id}
@@ -167,6 +356,7 @@ export function PlantingsView() {
           canWrite={canWrite}
           canManageSeasons={canManageSeasons}
           drawer={drawer}
+          expanded={expanded}
         />
       )}
       {drawer.drawer}

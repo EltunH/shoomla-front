@@ -23,7 +23,13 @@ import {
 } from './finance';
 import { seedDisposals, seedPurchases, seedStockBatches } from './materials';
 import type { ManualWriteOff, ShipmentClosure } from './finance';
-import { seedLosses, seedPlantings, seedSeasons } from './plantings';
+import {
+  seedLossReasons,
+  seedLosses,
+  seedMaturityOverrides,
+  seedPlantings,
+  seedSeasons,
+} from './plantings';
 
 export const withFigures = (seed: ParcelSeed): Parcel => ({ ...seed, ...parcelFigures(seed) });
 
@@ -47,6 +53,10 @@ export const db = {
   plantings: seedPlantings(),
   losses: seedLosses(),
   seasons: seedSeasons(),
+  /** Farm loss reason catalogue (AN-37). */
+  lossReasons: seedLossReasons(),
+  /** Sahib first productive year per parcel (AN-44). */
+  maturityOverrides: seedMaturityOverrides(),
   workEntries: seedWorkEntries(),
   attendanceDays: seedAttendanceDays(),
   stockBatches: seedStockBatches(),
@@ -119,6 +129,8 @@ export function resetMockDb() {
   db.plantings = seedPlantings();
   db.losses = seedLosses();
   db.seasons = seedSeasons();
+  db.lossReasons = seedLossReasons();
+  db.maturityOverrides = seedMaturityOverrides();
   db.workEntries = seedWorkEntries();
   db.attendanceDays = seedAttendanceDays();
   db.stockBatches = seedStockBatches();

@@ -2,33 +2,44 @@ import type { TFunction } from 'i18next';
 import { CalendarRange } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useProductName } from '@/features/land';
+import { Link } from 'react-router';
+import { useParcelLabel, useProductName, type Parcel } from '@/features/land';
+import { MODULE_PATHS } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
-import { formatDate, formatKg, formatMoney, formatPerKg } from '@/shared/lib/format';
-import { ComingSoon, ErrorState, Skeleton } from '@/shared/ui';
-import { useSeasonMayaQuery } from '../api/usePlantingQueries';
-import type { Season, SeasonMaya } from '../types';
+import {
+  formatDate,
+  formatDateTime,
+  formatKg,
+  formatManat,
+  formatPerKg,
+  formatWeight,
+} from '@/shared/lib/format';
+import { ErrorState, Skeleton, toast } from '@/shared/ui';
+import { errorMessageKey } from '@/shared/api';
+import {
+  useSeasonMayaQuery,
+  useSeasonsQuery,
+  useSeasonStatusQuery,
+} from '../api/usePlantingQueries';
+import { useSetMaturityMutation } from '../api/usePlantingMutations';
+import { seasonStatusText } from '../format';
+import { useActiveParcels } from '../hooks/useActiveParcels';
+import { usePlantingsByParcel } from '../hooks/useParcelPlantings';
+import type { Season, SeasonMaya, SeasonStatusDetail } from '../types';
 import { CloseSeasonDialog } from './CloseSeasonDialog';
 import { ReopenSeasonDialog } from './ReopenSeasonDialog';
 
-// Sort table grid of the prototype (P:912-913).
+// Sort table grid of the prototype (P:953).
 const GRID =
   'grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.7fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_minmax(0,0.9fr)] gap-2 ps-[33px] pe-3';
-// The prototype keeps the six columns on a phone (P:912); real figures are wider than its «0 kq», so they wrap
+// The prototype keeps the six columns on a phone (P:953); real figures are wider than its «0 kq», so they wrap
 // inside their cell instead of running into the next one.
 const NUMBER = 'tnum [overflow-wrap:anywhere]';
 const SMALL_BUTTON =
   'min-h-10 rounded-[8px] border bg-surface px-3 text-label disabled:cursor-not-allowed';
+const CHIP = 'rounded-md px-[7px] py-0.5 text-caption font-bold';
 
-type SeasonsPanelProps = {
-  farmId: string;
-  farmName: string;
-  seasons: Season[];
-  /** Planted variety ids on the parcels of a product, sorted by name. */
-  varietiesOf: (productId: string) => string[];
-  varietyName: (varietyId: string) => string;
-  canManage: boolean;
-};
+export type SeasonFarm = { farmId: string; farmName: string };
 
 // TFunction, not ReturnType<typeof useTranslation>['t']: the latter is too deep for tsc with the full key set.
 const rangeOf = (season: Season, t: TFunction) =>
@@ -39,35 +50,61 @@ const rangeOf = (season: Season, t: TFunction) =>
       })
     : t('plantings.season.rangeOpen', { start: formatDate(season.startOn) });
 
+/** «09-25» → «25.09». */
+const dayMonth = (monthDay: string) => monthDay.split('-').reverse().join('.');
+
 function VarietyRows({
   maya,
-  varietyIds,
+  status,
   varietyName,
 }: {
   maya: SeasonMaya;
-  varietyIds: string[];
+  status: SeasonStatusDetail;
   varietyName: (varietyId: string) => string;
 }) {
   const { t } = useTranslation();
-  const soon = t('common.soon');
   // Planted varieties, plus any variety the backend reports figures for (harvested, then removed), so the rows add up
   // to the header totals.
-  const ids = [...new Set([...varietyIds, ...maya.varieties.map((row) => row.varietyId)])];
+  const ids = [
+    ...new Set([
+      ...status.varieties.map((row) => row.varietyId),
+      ...maya.varieties.map((row) => row.varietyId),
+    ]),
+  ];
   return ids.map((varietyId) => {
     const row = maya.varieties.find((item) => item.varietyId === varietyId);
-    const harvest = formatKg(row?.harvestGram ?? 0);
+    const mark = status.varieties.find((item) => item.varietyId === varietyId);
+    const harvest = formatWeight(row?.harvestGram ?? 0);
+    // One status per row, by priority: done › window ended › harvest outside the window › ongoing (P:14443).
+    const state = mark?.doneOn
+      ? {
+          text: t('plantings.season.state.done', { date: formatDate(mark.doneOn) }),
+          tone: 'text-ink-3',
+        }
+      : mark?.windowEnded
+        ? { text: t('plantings.season.state.windowEnded'), tone: 'text-warning-strong' }
+        : mark?.outOfWindowCount
+          ? {
+              text: t('plantings.season.state.outOfWindow', { count: mark.outOfWindowCount }),
+              tone: 'text-warning-strong',
+            }
+          : { text: t('plantings.season.state.ongoing'), tone: 'text-brand-700' };
     return (
       <div
         key={varietyId}
         className={cn(GRID, 'min-h-11 items-center border-t border-hairline py-2 text-compact')}
       >
         <span className="font-semibold [overflow-wrap:anywhere]">{varietyName(varietyId)}</span>
-        {/* Harvest windows and «yığım bitdi» are not in the backend (AN-43). */}
-        <span title={soon} className="text-label text-subtle tnum">
-          —
+        <span className={cn('text-label tnum', mark?.windowFrom ? 'text-ink-3' : 'text-subtle')}>
+          {mark?.windowFrom && mark.windowTo
+            ? t('plantings.season.window', {
+                from: dayMonth(mark.windowFrom),
+                to: dayMonth(mark.windowTo),
+              })
+            : t('plantings.season.windowUnset')}
         </span>
-        <span title={soon} className="text-badge font-bold text-subtle">
-          —
+        <span className={cn('text-badge font-bold [overflow-wrap:anywhere]', state.tone)}>
+          {state.text}
         </span>
         <span className={NUMBER}>
           {row && row.youngHarvestGram > 0
@@ -77,7 +114,15 @@ function VarietyRows({
               })
             : harvest}
         </span>
-        <span className={cn(NUMBER, 'text-ink-3')}>{formatMoney(row?.costQepik ?? 0)}</span>
+        <span className={cn(NUMBER, 'text-ink-3')}>
+          {formatManat(row?.costQepik ?? 0)}
+          {row &&
+            row.deferredQepik > 0 &&
+            t('plantings.season.costDeferred', { amount: formatManat(row.deferredQepik) })}
+          {row &&
+            row.carriedInQepik > 0 &&
+            t('plantings.season.costCarried', { amount: formatManat(row.carriedInQepik) })}
+        </span>
         <span className={cn(NUMBER, 'font-bold')}>
           {row?.costPerKgE4 != null ? formatPerKg(row.costPerKgE4) : '—'}
         </span>
@@ -86,12 +131,169 @@ function VarietyRows({
   });
 }
 
+/** «▸ Kvartallar (4) · 1 cavan — 41 ₼ sərmayə» and the maturity rows (P:964-980, P:14459-14476). */
+function ParcelMaturity({
+  farmId,
+  season,
+  status,
+  parcels,
+  canManage,
+}: {
+  farmId: string;
+  season: Season;
+  status: SeasonStatusDetail;
+  parcels: Parcel[];
+  canManage: boolean;
+}) {
+  const { t } = useTranslation();
+  const parcelLabel = useParcelLabel();
+  const productName = useProductName(farmId);
+  const setMaturity = useSetMaturityMutation(farmId);
+  const [isOpen, setOpen] = useState(false);
+  const seasonYear = Number(season.startOn.slice(0, 4));
+  const save = (parcelId: string, matureFrom: number | null) =>
+    setMaturity.mutate(
+      { parcelId, matureFrom },
+      {
+        onSuccess: () => toast.success(t('plantings.season.parcels.saved')),
+        onError: (error) => toast.error(t(errorMessageKey(error))),
+      },
+    );
+  if (status.parcels.length === 0) return null;
+  const hasYoungHarvest = status.parcels.some(
+    (row) => row.maturity === 'YOUNG' && row.youngHarvestGram > 0,
+  );
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(!isOpen)}
+        aria-expanded={isOpen}
+        className="flex min-h-11 w-full items-center gap-2 border-t border-hairline bg-[#fcfcfd] px-3 text-start text-label font-semibold text-ink-3"
+      >
+        <span>
+          ▸ {t('plantings.season.parcels.toggle', { count: status.parcels.length })}
+          {status.youngCount > 0
+            ? t('plantings.season.parcels.young', {
+                count: status.youngCount,
+                cost: formatManat(status.youngCostQepik),
+              })
+            : t('plantings.season.parcels.allMature')}
+        </span>
+        {hasYoungHarvest && (
+          <span className="font-bold text-warning-strong">
+            {t('plantings.season.parcels.harvestWarn')}
+          </span>
+        )}
+      </button>
+      {isOpen && (
+        <div className="flex flex-col gap-1.5 bg-[#fcfcfd] px-3 pt-1.5 pb-[10px]">
+          {status.parcels.map((row) => {
+            const parcel = parcels.find((item) => item.id === row.parcelId);
+            const isYoung = row.maturity === 'YOUNG';
+            return (
+              <div
+                key={row.parcelId}
+                className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-compact"
+              >
+                <span className="flex-[1_1_150px] font-semibold">
+                  {parcel
+                    ? t('plantings.season.parcels.name', {
+                        product: productName(parcel.productId),
+                        label: parcelLabel(parcel),
+                      })
+                    : '—'}
+                </span>
+                <span className="text-badge text-muted">
+                  {row.plantYear === null
+                    ? t('plantings.season.parcels.noPlantYear')
+                    : t('plantings.season.parcels.plantYear', { year: row.plantYear })}
+                </span>
+                <span
+                  className={cn(
+                    CHIP,
+                    'border',
+                    isYoung
+                      ? 'border-forecast-border bg-export-soft text-export'
+                      : 'border-brand-200 bg-brand-50 text-brand-700',
+                  )}
+                >
+                  {t(`plantings.season.parcels.${row.maturity}`)}
+                </span>
+                {isYoung && row.youngCostQepik > 0 && (
+                  <span className="text-badge font-bold text-export tnum">
+                    {t('plantings.season.parcels.capital', {
+                      amount: formatManat(row.youngCostQepik),
+                    })}
+                  </span>
+                )}
+                <label className="flex items-center gap-1.5 text-badge text-ink-3">
+                  {t('plantings.season.parcels.matureYear')}
+                  <input
+                    // Re-mounts on a saved change so the field shows the backend's year.
+                    key={`${row.parcelId}-${String(row.matureFrom)}`}
+                    type="number"
+                    min={1990}
+                    max={2100}
+                    defaultValue={row.matureFrom ?? ''}
+                    disabled={!canManage}
+                    onBlur={(event) => {
+                      // Prototype `_kvMatureSet` (P:7289-7290): a year 1901–2199 is kept; anything else (empty, 0,
+                      // 1800) drops the override, so the parcel is automatic again.
+                      const text = event.target.value.trim();
+                      const year = Number(text);
+                      const isYear = /^\d+$/.test(text) && year > 1900 && year < 2200;
+                      if (isYear && year !== row.matureFrom) save(row.parcelId, year);
+                      else if (!isYear && row.matureSource === 'MANUAL') save(row.parcelId, null);
+                      else if (!isYear) event.target.value = String(row.matureFrom ?? '');
+                    }}
+                    className="min-h-10 w-[84px] rounded-[8px] border border-border bg-surface px-2 text-compact text-ink outline-none focus-visible:border-brand-400 disabled:text-ink"
+                  />
+                  <span className="text-subtle">
+                    {t(`plantings.season.parcels.${row.matureSource}`)}
+                  </span>
+                </label>
+                {canManage && row.matureSource === 'MANUAL' && (
+                  <button
+                    type="button"
+                    onClick={() => save(row.parcelId, null)}
+                    className="min-h-10 rounded-[8px] border border-border bg-surface px-[10px] text-badge font-semibold text-ink-2 hover:brightness-[0.97]"
+                  >
+                    {t('plantings.season.parcels.reset')}
+                  </button>
+                )}
+                {isYoung && row.youngHarvestGram > 0 && (
+                  <span className="flex flex-[1_1_100%] flex-wrap items-center gap-2 rounded-[8px] border border-warning-border bg-warning-tint px-[9px] py-1.5 text-badge text-warning-strong">
+                    {t('plantings.season.parcels.harvestAsk', {
+                      kg: formatWeight(row.youngHarvestGram),
+                    })}
+                    {canManage && (
+                      <button
+                        type="button"
+                        onClick={() => save(row.parcelId, seasonYear)}
+                        className="min-h-9 rounded-chip border border-warning-border bg-surface px-[10px] text-badge font-bold text-warning-strong hover:brightness-[0.97]"
+                      >
+                        {t('plantings.season.parcels.harvestAction')}
+                      </button>
+                    )}
+                  </span>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </>
+  );
+}
+
 function SeasonBlock({
   farmId,
   label,
   season,
   closed,
-  varietyIds,
+  parcels,
   varietyName,
   canManage,
   onClose,
@@ -102,7 +304,7 @@ function SeasonBlock({
   season: Season;
   /** Closed seasons of the same product, newest first. */
   closed: Season[];
-  varietyIds: string[];
+  parcels: Parcel[];
   varietyName: (varietyId: string) => string;
   canManage: boolean;
   onClose: () => void;
@@ -110,9 +312,12 @@ function SeasonBlock({
 }) {
   const { t } = useTranslation();
   const maya = useSeasonMayaQuery(farmId, season.id);
+  const status = useSeasonStatusQuery(farmId, season.id);
   const [isOpen, setOpen] = useState(true);
   const [isArchiveOpen, setArchiveOpen] = useState(false);
   const totals = maya.data?.totals;
+  const isReady = status.data?.readyToClose ?? false;
+  const failed = maya.isError ? maya : status.isError ? status : null;
 
   return (
     <div className="overflow-hidden rounded-[11px] border border-border">
@@ -129,25 +334,38 @@ function SeasonBlock({
           {label}
         </button>
         <span className="text-compact text-ink-3 tnum">{rangeOf(season, t)}</span>
-        {/* «bağlamağa hazır» needs the per-variety «yığım bitdi» mark (AN-43). */}
-        <span className="rounded-md border border-brand-200 bg-brand-50 px-2 py-0.5 text-[11px] font-bold text-brand-700">
-          {t('plantings.season.statusOpen')}
-        </span>
+        {status.data && (
+          <span
+            className={cn(
+              'rounded-md border px-2 py-0.5 text-[11px] font-bold',
+              isReady
+                ? 'border-view-border bg-selected text-progress'
+                : 'border-brand-200 bg-brand-50 text-brand-700',
+            )}
+          >
+            {seasonStatusText(status.data, t)}
+          </span>
+        )}
         {totals && (
           <span className="text-compact font-semibold text-ink tnum">
             {t('plantings.season.totals', {
-              kg: formatKg(totals.harvestGram),
-              cost: formatMoney(totals.costQepik),
+              kg: formatWeight(totals.harvestGram),
+              cost: formatManat(totals.costQepik),
             })}
             {totals.youngHarvestGram > 0 &&
-              t('plantings.season.totalsYoung', { kg: formatKg(totals.youngHarvestGram) })}
+              t('plantings.season.totalsYoung', { kg: formatWeight(totals.youngHarvestGram) })}
           </span>
         )}
         {canManage && (
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex min-h-10 items-center justify-center rounded-control border border-disabled bg-surface px-[14px] text-compact font-bold text-ink hover:brightness-[0.955]"
+            className={cn(
+              'inline-flex min-h-10 items-center justify-center rounded-control px-[14px] text-compact font-bold',
+              isReady
+                ? 'bg-brand-600 text-white hover:bg-brand-700'
+                : 'border border-disabled bg-surface text-ink hover:brightness-[0.955]',
+            )}
           >
             {t('plantings.season.close')}
           </button>
@@ -169,14 +387,24 @@ function SeasonBlock({
             <span>{t('plantings.season.columns.cost')}</span>
             <span>{t('plantings.season.columns.maya')}</span>
           </div>
-          {maya.isPending && <Skeleton className="mx-3 my-2 h-8" />}
-          {maya.isError && (
+          {(maya.isPending || status.isPending) && <Skeleton className="mx-3 my-2 h-8" />}
+          {failed && (
             <div className="border-t border-hairline p-3">
-              <ErrorState error={maya.error} onRetry={() => void maya.refetch()} />
+              <ErrorState error={failed.error} onRetry={() => void failed.refetch()} />
             </div>
           )}
-          {maya.isSuccess && (
-            <VarietyRows maya={maya.data} varietyIds={varietyIds} varietyName={varietyName} />
+          {maya.isSuccess && status.isSuccess && (
+            <>
+              {/* A variety row opens the sort modal (P:1007-1026): its own inventory (owner OQ-17 a). */}
+              <VarietyRows maya={maya.data} status={status.data} varietyName={varietyName} />
+              <ParcelMaturity
+                farmId={farmId}
+                season={season}
+                status={status.data}
+                parcels={parcels}
+                canManage={canManage}
+              />
+            </>
           )}
           {closed.length > 0 && (
             <div className="flex flex-col gap-2 border-t border-hairline bg-[#fcfcfd] px-3 py-[10px]">
@@ -195,21 +423,30 @@ function SeasonBlock({
                     className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-compact"
                   >
                     <span className="font-semibold tnum">{rangeOf(item, t)}</span>
-                    <span className="rounded-md bg-divider px-[7px] py-0.5 text-caption font-bold text-ink-3">
+                    <span className={cn(CHIP, 'bg-divider text-ink-3')}>
                       {t('plantings.season.statusClosed')}
                     </span>
-                    {/* «bağladı: who · when» and the reason live in the audit, not on the season (AN-42). */}
-                    <span className="flex-[1_1_200px]" />
-                    {/* The maya page belongs to the finance module, not built yet. */}
-                    <ComingSoon>
-                      <button
-                        type="button"
-                        disabled
-                        className={cn(SMALL_BUTTON, 'border-border font-semibold text-ink-2')}
-                      >
-                        {t('plantings.season.viewMaya')}
-                      </button>
-                    </ComingSoon>
+                    {item.denominatorSuspect && (
+                      <span className={cn(CHIP, 'bg-warning-soft text-warning-strong')}>
+                        {t('plantings.season.suspect')}
+                      </span>
+                    )}
+                    <span className="flex-[1_1_200px] text-badge text-muted tnum">
+                      {t('plantings.season.closedBy', {
+                        who: item.closedBy ?? '—',
+                        when: item.closedAt ? formatDateTime(item.closedAt) : '',
+                      })}
+                    </span>
+                    {/* The archived-season view of the Maya tab is Y-3; the season id rides along for it. */}
+                    <Link
+                      to={`${MODULE_PATHS.finance}?tab=cost-price&season=${encodeURIComponent(item.id)}`}
+                      className={cn(
+                        SMALL_BUTTON,
+                        'inline-flex items-center border-border font-semibold text-ink-2 hover:bg-canvas',
+                      )}
+                    >
+                      {t('plantings.season.viewMaya')}
+                    </Link>
                     {/* Only the last closed season can be reopened (PM:241). */}
                     {canManage && index === 0 && (
                       <button
@@ -223,6 +460,11 @@ function SeasonBlock({
                         {t('plantings.season.reopen')}
                       </button>
                     )}
+                    {item.closeReason && (
+                      <span className="flex-[1_1_100%] text-badge text-warning-strong">
+                        {t('plantings.season.closeReason', { reason: item.closeReason })}
+                      </span>
+                    )}
                   </div>
                 ))}
             </div>
@@ -233,52 +475,36 @@ function SeasonBlock({
   );
 }
 
-/**
- * «Sezonlar» panel V3 (PLANTINGS_SPEC 2.3), iteration 2: one block per (orchard, product) with the orchard × variety
- * maya and the closed-season archive; close / reopen for the Sahib. Sort windows, «yığım bitdi» and the maturity
- * «Kvartallar» list are not in the backend (AN-43, AN-44) and are left out.
- */
-export function SeasonsPanel({
-  farmId,
-  farmName,
-  seasons,
-  varietiesOf,
-  varietyName,
-  canManage,
-}: SeasonsPanelProps) {
+/** One orchard's blocks inside the panel, with its own season read and its close / reopen dialogs. */
+function FarmSeasonBlocks({ farmId, farmName, canManage }: SeasonFarm & { canManage: boolean }) {
   const { t } = useTranslation();
   const productName = useProductName(farmId);
+  const seasons = useSeasonsQuery(farmId);
+  const { parcels } = useActiveParcels(farmId);
+  const { varietyName } = usePlantingsByParcel(farmId);
   const [closing, setClosing] = useState<Season | null>(null);
   const [reopening, setReopening] = useState<Season | null>(null);
-  const open = seasons.filter((season) => season.status === 'OPEN');
+  if (seasons.isPending) return <Skeleton className="h-12" />;
+  if (seasons.isError) {
+    return <ErrorState error={seasons.error} onRetry={() => void seasons.refetch()} />;
+  }
+  const open = seasons.data.filter((season) => season.status === 'OPEN');
   const labelOf = (season: Season) =>
     t('plantings.season.label', { farm: farmName, product: productName(season.productId) });
-  const nextOf = (season: Season) =>
-    open.find((item) => item.productId === season.productId) ?? null;
-  const reopenNext = reopening && nextOf(reopening);
+  const reopenNext = reopening && open.find((item) => item.productId === reopening.productId);
 
   return (
-    <section
-      aria-label={t('plantings.season.panelTitle')}
-      className="mb-4 flex flex-col gap-3 rounded-card border border-border bg-surface px-4 py-[14px]"
-    >
-      <div className="flex flex-wrap items-center gap-2">
-        <CalendarRange aria-hidden className="size-[17px] flex-none text-brand-600" />
-        <h2 className="text-card-title font-semibold">{t('plantings.season.panelTitle')}</h2>
-        <p className="flex-[1_1_240px] text-badge leading-normal text-muted">
-          {t('plantings.season.panelNote')}
-        </p>
-      </div>
+    <>
       {open.map((season) => (
         <SeasonBlock
           key={season.id}
           farmId={farmId}
           label={labelOf(season)}
           season={season}
-          closed={seasons
+          closed={seasons.data
             .filter((item) => item.status === 'CLOSED' && item.productId === season.productId)
             .sort((a, b) => b.startOn.localeCompare(a.startOn))}
-          varietyIds={varietiesOf(season.productId)}
+          parcels={parcels}
           varietyName={varietyName}
           canManage={canManage}
           onClose={() => setClosing(season)}
@@ -302,6 +528,32 @@ export function SeasonsPanel({
           onClose={() => setReopening(null)}
         />
       )}
+    </>
+  );
+}
+
+/**
+ * «Sezonlar» panel V3 (P:935-1005, P:14416-14486): one block per (orchard, product) with the variety marks and
+ * windows (AN-43), the orchard × variety maya, the parcels' maturity (AN-44) and the closed-season archive (AN-42);
+ * close / reopen and the maturity year for the Sahib. «Bütün bağlar» lists every orchard's blocks (P:14420).
+ */
+export function SeasonsPanel({ farms, canManage }: { farms: SeasonFarm[]; canManage: boolean }) {
+  const { t } = useTranslation();
+  return (
+    <section
+      aria-label={t('plantings.season.panelTitle')}
+      className="mb-4 flex flex-col gap-3 rounded-card border border-border bg-surface px-4 py-[14px]"
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <CalendarRange aria-hidden className="size-[17px] flex-none text-brand-600" />
+        <h2 className="text-card-title font-semibold">{t('plantings.season.panelTitle')}</h2>
+        <p className="flex-[1_1_240px] text-badge leading-normal text-muted">
+          {t('plantings.season.panelNote')}
+        </p>
+      </div>
+      {farms.map((farm) => (
+        <FarmSeasonBlocks key={farm.farmId} {...farm} canManage={canManage} />
+      ))}
     </section>
   );
 }

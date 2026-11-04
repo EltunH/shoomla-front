@@ -14,6 +14,8 @@ export const varietySchema = z.object({
   productId: z.string(),
   name: z.string(),
   active: z.boolean(),
+  /** Variety colour «#16a34a» for the squares and the row map (AN-40, inferred name); null = grey. */
+  color: z.string().nullable().default(null),
 });
 
 export const rowRangeSchema = z.object({
@@ -39,10 +41,78 @@ export const plantingSchema = z.object({
   mode: plantingModeSchema,
   /** Gross trees, derived by the backend (`planting_tree_count`). (inferred) name. */
   treeCount: z.number().int(),
+  /** Trees lost (losses only, moves not counted: P:8993). */
   lostCount: z.number().int(),
+  /** Trees moved to another parcel (AN-36, inferred name). */
+  movedCount: z.number().int().default(0),
   liveCount: z.number().int(),
+  // Figures the backend derives for the planting card (inferred names; null when the backend does not send them):
+  /** Current tree age in years, this year − plant year (AN-28). */
+  currentAge: z.number().int().nullable().default(null),
+  /** Productive life stage of the current age (AN-28, P:8848-8851). */
+  lifeStage: z.enum(['YOUNG', 'RISING', 'PEAK', 'DECLINING']).nullable().default(null),
+  /** Current age / lifespan, whole percent capped at 100 (AN-28). */
+  lifePercent: z.number().int().nullable().default(null),
+  /** Planted area in m² (AN-27). */
+  areaM2: z.number().int().nullable().default(null),
+  /** Rows this planting covers (AN-19). */
+  rowsCount: z.number().int().nullable().default(null),
   createdAt: z.string(),
   updatedAt: z.string(),
+});
+
+/**
+ * GET /v1/plantings/parcel-summary?farmId=: per-parcel figures of the panel header and the list (AN-13 live trees,
+ * AN-29 variety count, AN-44 maturity, AN-30 this season's harvest). (inferred) shape.
+ */
+export const parcelPlantingSummarySchema = z.object({
+  parcelId: z.string(),
+  liveTrees: z.number().int(),
+  varietyCount: z.number().int(),
+  /** null = no planting on the parcel. */
+  maturity: z.enum(['MATURE', 'YOUNG']).nullable(),
+  /** First productive season year (default from the plant year, or the Sahib's override). */
+  matureFrom: z.number().int().nullable(),
+  /** Harvest of the open season, grams: maya harvest on a mature parcel, capitalised harvest on a young one. */
+  harvestGram: z.number().int(),
+  varietyHarvest: z.array(z.object({ varietyId: z.string(), harvestGram: z.number().int() })),
+});
+
+/**
+ * GET /v1/plantings/{id}/seasons: the planting's season history for «Tarixçə» (AN-134, P:1172-1181). The prototype
+ * prints a seed plan; the backend has no `planting_seasons` table (PLANTINGS_SPEC P-38), so this is a new need.
+ */
+export const plantingSeasonSchema = z.object({
+  year: z.number().int(),
+  status: z.enum(['DONE', 'ONGOING']),
+  harvestGram: z.number().int(),
+  /** Tons per hectare × 10 (one decimal). */
+  yieldPerHaE1: z.number().int().nullable(),
+  incomeQepik: z.number().int().nullable(),
+  /** Margin from the season's maya; null with `marginState` saying why. */
+  marginQepik: z.number().int().nullable(),
+  marginState: z.enum(['VALUE', 'NO_COST', 'PENDING']),
+});
+
+/** GET /v1/plantings/{id}/row-trees?farmId=&fromRow=&toRow=: live trees of this planting on those rows (AN-19). */
+export const rowTreesSchema = z.object({
+  liveTrees: z.number().int(),
+  /** Another planting also has trees on these rows (P:13597). */
+  sharedWithOther: z.boolean(),
+});
+
+/** GET /v1/plantings/{id}/delete-check: what blocks or follows a delete (AN-39, P:13553-13565). */
+export const deleteCheckSchema = z.object({
+  /** Work entries on the parcel after the plant date: a delete is refused while any exists. */
+  workEntries: z.array(z.object({ id: z.string(), docNo: z.string() })),
+  seasonCount: z.number().int(),
+});
+
+/** GET /v1/loss-reasons?farmId=: the farm's loss reason catalogue, registry «İtki səbəbləri» (AN-37). */
+export const lossReasonSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  active: z.boolean(),
 });
 
 /** Loss row on the planting card (S5:37). (inferred) names: lossDate, fromRow, toRow. */
@@ -60,6 +130,8 @@ export const plantingLossSchema = z.object({
    */
   filledByPlantingId: z.string().nullable().default(null),
   filledOn: z.string().nullable().default(null),
+  /** Set when the trees were moved, not lost (AN-36, inferred name): no Ziyan, not in `lostCount`. */
+  movedToParcelId: z.string().nullable().default(null),
   createdAt: z.string(),
 });
 
@@ -76,7 +148,50 @@ export const seasonSchema = z.object({
   startOn: z.string(),
   endOn: z.string().nullable(),
   status: seasonStatusSchema,
+  // Closed-season audit fields (AN-42, inferred names).
+  closedBy: z.string().nullable().default(null),
+  closedAt: z.string().nullable().default(null),
+  closeReason: z.string().nullable().default(null),
+  /** The maya denominator looked wrong at close («məxrəc şübhəli», P:990). */
+  denominatorSuspect: z.boolean().default(false),
   updatedAt: z.string(),
+});
+
+/**
+ * GET /v1/seasons/{id}/status: per-variety harvest marks and windows (AN-43) and the parcels' maturity (AN-44) of an
+ * open season. (inferred) shape.
+ */
+export const seasonStatusDetailSchema = z.object({
+  readyToClose: z.boolean(),
+  doneCount: z.number().int(),
+  varietyCount: z.number().int(),
+  varieties: z.array(
+    z.object({
+      varietyId: z.string(),
+      /** «yığım bitdi» date; null = still harvesting. */
+      doneOn: z.string().nullable(),
+      /** Harvest window as MM-DD, null = not set. */
+      windowFrom: z.string().nullable(),
+      windowTo: z.string().nullable(),
+      windowEnded: z.boolean(),
+      outOfWindowCount: z.number().int(),
+    }),
+  ),
+  parcels: z.array(
+    z.object({
+      parcelId: z.string(),
+      plantYear: z.number().int().nullable(),
+      maturity: z.enum(['MATURE', 'YOUNG']),
+      matureFrom: z.number().int().nullable(),
+      /** MANUAL = the Sahib set the year («əl ilə»). */
+      matureSource: z.enum(['AUTO', 'MANUAL']),
+      /** Cost capitalised on a young parcel this season, qepik. */
+      youngCostQepik: z.number().int(),
+      youngHarvestGram: z.number().int(),
+    }),
+  ),
+  youngCount: z.number().int(),
+  youngCostQepik: z.number().int(),
 });
 
 const mayaFiguresSchema = z.object({
@@ -97,6 +212,9 @@ export const seasonMayaSchema = z.object({
     mayaFiguresSchema.extend({
       varietyId: z.string(),
       costPerKgE4: z.number().int().nullable(),
+      /** R-07g carry-over (AN-135, inferred names): cost moved to the next season / brought from the last one. */
+      deferredQepik: z.number().int().default(0),
+      carriedInQepik: z.number().int().default(0),
     }),
   ),
   totals: mayaFiguresSchema,
@@ -174,20 +292,50 @@ export const replantFormSchema = z.object({
 /** «61» or «60-68»: group 1 = first row, group 2 = last row. */
 export const ROW_SPAN = /^(\d+)(?:\s*[-–]\s*(\d+))?$/;
 
-export const lossFormSchema = z.object({
-  qty: positiveWhole,
-  lossDate: z.string().min(1, { error: VALIDATION_KEYS.required }),
-  reason: z.string().trim().min(3, { error: VALIDATION_KEYS.reasonTooShort }),
-  /** Optional row or range as the prototype takes it: «61» or «60-68» (P:13404). */
-  rows: z
-    .string()
-    .trim()
-    .refine((value) => value === '' || ROW_SPAN.test(value), { error: VALIDATION_KEYS.rowSpan })
-    .refine(
-      (value) => {
-        const match = ROW_SPAN.exec(value);
-        return !match?.[2] || Number(match[2]) >= Number(match[1]);
-      },
-      { error: VALIDATION_KEYS.rangeOrder },
-    ),
-});
+const rowSpan = z
+  .string()
+  .trim()
+  .refine((value) => value === '' || ROW_SPAN.test(value), { error: VALIDATION_KEYS.rowSpan })
+  .refine(
+    (value) => {
+      const match = ROW_SPAN.exec(value);
+      return !match?.[2] || Number(match[2]) >= Number(match[1]);
+    },
+    { error: VALIDATION_KEYS.rangeOrder },
+  );
+
+/**
+ * F2 loss / move (P:6557-6612). Input shape only; the limits that need the planting (rows it covers, live trees on
+ * them, the target's row count) are checked in the dialog against API figures, and again by the backend.
+ */
+export const lossFormSchema = z
+  .object({
+    mode: z.enum(['LOSS', 'MOVE']),
+    qty: positiveWhole,
+    lossDate: z.string().min(1, { error: VALIDATION_KEYS.required }),
+    reason: z.string().trim(),
+    /** Optional row or range as the prototype takes it: «61» or «60-68» (P:13404). */
+    rows: rowSpan,
+    targetParcelId: z.string(),
+    targetRows: rowSpan,
+  })
+  .superRefine((values, context) => {
+    if (values.mode === 'LOSS' && values.reason.length < 3) {
+      context.addIssue({
+        code: 'custom',
+        path: ['reason'],
+        message: VALIDATION_KEYS.reasonTooShort,
+      });
+    }
+    if (values.mode !== 'MOVE') return;
+    if (!values.targetParcelId) {
+      context.addIssue({
+        code: 'custom',
+        path: ['targetParcelId'],
+        message: VALIDATION_KEYS.required,
+      });
+    }
+    if (!values.targetRows) {
+      context.addIssue({ code: 'custom', path: ['targetRows'], message: VALIDATION_KEYS.required });
+    }
+  });

@@ -1,7 +1,13 @@
 import type { z } from 'zod';
 import type {
   closeSeasonFormSchema,
+  deleteCheckSchema,
   lossFormSchema,
+  lossReasonSchema,
+  parcelPlantingSummarySchema,
+  plantingSeasonSchema,
+  rowTreesSchema,
+  seasonStatusDetailSchema,
   plantingCardSchema,
   plantingFormSchema,
   plantingLossSchema,
@@ -28,6 +34,13 @@ export type SeasonMaya = z.infer<typeof seasonMayaSchema>;
 export type CloseSeasonFormValues = z.infer<typeof closeSeasonFormSchema>;
 export type ReopenSeasonFormValues = z.infer<typeof reopenSeasonFormSchema>;
 export type ReplantFormValues = z.infer<typeof replantFormSchema>;
+export type ParcelPlantingSummary = z.infer<typeof parcelPlantingSummarySchema>;
+export type PlantingSeason = z.infer<typeof plantingSeasonSchema>;
+export type RowTrees = z.infer<typeof rowTreesSchema>;
+export type DeleteCheck = z.infer<typeof deleteCheckSchema>;
+export type LossReason = z.infer<typeof lossReasonSchema>;
+export type SeasonStatusDetail = z.infer<typeof seasonStatusDetailSchema>;
+export type LifeStage = NonNullable<Planting['lifeStage']>;
 
 /** Planting fields as the API expects them. */
 export type PlantingFields = {
@@ -60,7 +73,27 @@ export type CreateLossRequest = {
   lossDate: string;
   fromRow: number | null;
   toRow: number | null;
+  /** A reason typed under «+ Başqa səbəb…» joins the farm catalogue (P:13650, AN-37). (inferred) name. */
+  saveReason: boolean;
 };
+
+/**
+ * POST /v1/plantings/{id}/moves (AN-36, P:13626-13646): trees leave this planting (not a loss, no Ziyan) and a planting
+ * of the same variety, plant date and age is created on the target rows. (inferred) body.
+ */
+export type CreateMoveRequest = {
+  farmId: string;
+  qty: number;
+  moveDate: string;
+  fromRow: number | null;
+  toRow: number | null;
+  targetParcelId: string;
+  targetFromRow: number;
+  targetToRow: number;
+};
+
+/** PUT /v1/parcels/{id}/maturity (AN-44): the Sahib's first productive year; null = back to automatic. */
+export type SetMaturityRequest = { farmId: string; matureFrom: number | null };
 
 /** POST /v1/seasons/{id}/close (PM:239); `reason` is required when the backend reports warnings. */
 export type CloseSeasonRequest = { farmId: string; endOn: string; reason?: string };

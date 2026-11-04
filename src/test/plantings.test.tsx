@@ -109,7 +109,7 @@ test('the Sahib closes a season: backend warnings make the reason required', asy
   const panel = await openSeasons(user);
   // Orchard × variety maya from GET /v1/finance/maya, 4 decimals (backend golden data).
   expect(await within(panel).findByText('0,1601 ₼/kq')).toBeInTheDocument();
-  expect(within(panel).getByText('5 000 kq (+120 cavan)')).toBeInTheDocument();
+  expect(within(panel).getByText('5 t (+120 cavan)')).toBeInTheDocument();
 
   const [appleClose] = within(panel).getAllByRole('button', { name: t('plantings.season.close') });
   await user.click(appleClose!);

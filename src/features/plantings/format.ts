@@ -1,4 +1,5 @@
-import type { Planting, PlantingLoss, RowRange } from './types';
+import type { TFunction } from 'i18next';
+import type { Planting, PlantingLoss, RowRange, SeasonStatusDetail } from './types';
 
 /** Today in the browser's time zone as YYYY-MM-DD: default and `max` of the date inputs (the backend re-checks). */
 export function todayIso(): string {
@@ -36,3 +37,13 @@ export function formatRowRanges(rowRanges: RowRange[]): string {
 export function distinctVarietyIds(plantings: Pick<Planting, 'varietyId'>[]): string[] {
   return [...new Set(plantings.map((planting) => planting.varietyId))];
 }
+
+/** «açıq · 3/4 sort bitdi» / «bağlamağa hazır» (P:14469). */
+// TFunction, not the hook type: the latter is too deep for tsc with the full key set.
+export const seasonStatusText = (status: SeasonStatusDetail, t: TFunction) =>
+  status.readyToClose
+    ? t('plantings.season.statusReady')
+    : t('plantings.season.statusProgress', {
+        done: status.doneCount,
+        total: status.varietyCount,
+      });

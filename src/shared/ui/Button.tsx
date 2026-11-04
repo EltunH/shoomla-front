@@ -13,7 +13,8 @@ const buttonVariants = cva(
           'bg-brand-600 text-white hover:bg-brand-700 disabled:bg-disabled disabled:hover:bg-disabled',
         secondary:
           'border border-border bg-surface text-ink-2 hover:brightness-[0.955] disabled:text-subtle',
-        danger: 'bg-danger text-white hover:bg-danger-strong disabled:bg-disabled',
+        danger:
+          'bg-danger text-white hover:bg-danger-strong disabled:bg-disabled disabled:hover:bg-disabled',
         dangerOutline:
           'border border-danger-border bg-surface text-danger-strong hover:bg-danger-tint disabled:text-subtle',
         link: 'p-0 text-muted hover:text-ink-2',

@@ -543,7 +543,6 @@
   "plantings": {
     "subtitle": "Çoxillik əkmələr və illik məhsul mövsümləri",
     "add": "Yeni əkmə",
-    "allFarmsNotice": "Bütün bağlar seçilib. Əkmələr bağ-bağ aparılır — siyahını görmək və əkmə qeyd etmək üçün yuxarıdan bir bağ seçin.",
     "kpi": {
       "area": "Əkili sahə",
       "trees": "Ağac",
@@ -575,7 +574,41 @@
       },
       "archive": "Arxiv: {{count}} bağlı sezon",
       "viewMaya": "Mayaya bax",
-      "reopen": "Yenidən aç"
+      "reopen": "Yenidən aç",
+      "statusProgress": "açıq · {{done}}/{{total}} sort bitdi",
+      "statusReady": "bağlamağa hazır",
+      "window": "{{from}}–{{to}}",
+      "windowUnset": "— təyin edin",
+      "state": {
+        "done": "✓ bitdi · {{date}}",
+        "windowEnded": "! pəncərə bitib — bitdi işarələnsin?",
+        "outOfWindow": "! {{count}} yığım pəncərədən kənar",
+        "ongoing": "● davam edir"
+      },
+      "costDeferred": " · −{{amount}} növbəti sezona",
+      "costCarried": " · +{{amount}} keçən sezondan",
+      "parcels": {
+        "toggle": "Kvartallar ({{count}})",
+        "young": " · {{count}} cavan — {{cost}} sərmayə",
+        "allMature": " · hamısı məhsuldar",
+        "harvestWarn": "· cavan kvartalda yığım var",
+        "name": "{{product}} · {{label}}",
+        "plantYear": "əkmə {{year}}",
+        "noPlantYear": "əkmə ili yoxdur",
+        "MATURE": "məhsuldar",
+        "YOUNG": "cavan — sərmayə",
+        "capital": "qoyuluş {{amount}}",
+        "matureYear": "məhsuldar:",
+        "AUTO": "avtomatik",
+        "MANUAL": "əl ilə",
+        "reset": "Avtomatik",
+        "harvestAsk": "{{kg}} yığım var — cavan kvartalda ilk yığım: məhsuldar sayılsın?",
+        "harvestAction": "Bu sezondan məhsuldar",
+        "saved": "Məhsuldarlıq ili yeniləndi"
+      },
+      "suspect": "məxrəc şübhəli",
+      "closedBy": "bağladı: {{who}} · {{when}}",
+      "closeReason": "səbəb: {{reason}}"
     },
     "closeDialog": {
       "title": "{{name}} — sezonu bağla",
@@ -628,13 +661,14 @@
       "noPlanting": "əkmə yoxdur",
       "noResults": "Kvartal tapılmadı.",
       "addPlanting": "+ Əkmə",
-      "empty": "Bu bağda hələ kvartal yoxdur — əvvəl Bağlar & Torpaq bölməsində kvartal yaradın."
+      "empty": "Bu bağda hələ kvartal yoxdur — əvvəl Bağlar & Torpaq bölməsində kvartal yaradın.",
+      "farmGroup": "{{farm}} · {{product}}"
     },
     "panel": {
       "title": "{{product}} · {{label}}",
-      "summary": "{{area}} · {{count}} sort",
-      "summaryEmpty": "{{area}} · əkmə yoxdur",
-      "close": "Paneli bağla",
+      "summary": "{{area}} · {{trees}} · {{count}} sort",
+      "summaryEmpty": "{{area}} · — · əkmə yoxdur",
+      "close": "Bağla",
       "back": "‹ Kvartallar",
       "tabs": {
         "varieties": "Sortlar",
@@ -642,25 +676,38 @@
         "history": "Tarixçə"
       },
       "addHere": "+ Əkmə bu kvartala",
-      "empty": "Bu kvartalda hələ əkmə qeyd olunmayıb."
+      "trees": "{{value}} ağac",
+      "maturity": {
+        "MATURE": "məhsuldar",
+        "YOUNG": "cavan · {{year}}"
+      },
+      "harvestLabel": "bu sezon yığım:",
+      "harvestYoung": "+{{value}} cavan"
     },
     "card": {
       "lossBadge": "− {{count}} itki",
       "plantDate": "Əkim tarixi",
-      "treeAge": "Ağacın yaşı (alınarkən)",
+      "treeAge": "Ağacın yaşı",
       "years": "{{count}} il",
       "trees": "Ağac sayı",
       "rows": "Cərgələr",
       "section": "Seksiya",
-      "wholeRow": "Bütün cərgə boyu",
       "onlySection": "Yalnız {{ordinal}} seksiya",
       "lifespan": "Məhsuldar ömür",
-      "lifespanDefault": "{{count}} il · standart",
-      "lifespanCustom": "{{count}} il",
       "edit": "Redaktə",
       "loss": "İtki / köçür",
       "delete": "Sil",
-      "treesValue": "{{value}} ağac"
+      "treesValue": "{{value}} ağac",
+      "area": "Sahə",
+      "lifeStandard": "{{age}} / {{life}} il · standart {{product}}",
+      "lifeCustom": "{{age}} / {{life}} il",
+      "stages": {
+        "YOUNG": "Cavan (formalaşma)",
+        "RISING": "Yüksələn məhsul",
+        "PEAK": "Pik məhsuldarlıq",
+        "DECLINING": "Azalan məhsul"
+      },
+      "movedBadge": "{{count}} köçürülüb"
     },
     "history": {
       "empty": "Tarixçə hələ yoxdur — ilk mövsüm bağlananda məhsul, gəlir və plan/fakt burada yığılacaq; itkilər də burada görünür.",
@@ -668,7 +715,16 @@
       "rows": "cərgə {{rows}}",
       "replant": "Yenidən əkin",
       "replantHint": "Bu itkinin yerinə eyni sortla yenidən əkin — köhnə qeyd tarixçədə qalır",
-      "filled": "→ yeri doldurulub ({{date}})"
+      "filled": "→ yeri doldurulub ({{date}})",
+      "seasonStatus": {
+        "DONE": "tamamlandı",
+        "ONGOING": "davam edir"
+      },
+      "perHa": "{{value}} t/ha",
+      "income": "Gəlir",
+      "margin": "Mənfəət",
+      "noCost": "— maya qeydi yoxdur",
+      "pending": "gözlənilir"
     },
     "drawer": {
       "newTitle": "Yeni əkmə",
@@ -734,22 +790,58 @@
       "date": "Tarix",
       "reason": "Səbəb",
       "otherReason": "+ Başqa səbəb…",
-      "otherReasonPlaceholder": "Səbəbi yazın",
+      "otherReasonPlaceholder": "Səbəbi yazın — məs. Su basması (yadda saxlanılır)",
       "rowSpan": "Cərgə №si",
-      "rowSpanPlaceholder": "məs. 61 və ya 60-68",
-      "note": "Canlı say azalır (anbardakı «sahədə işlək» ağac sətri də), audit jurnalına düşür. Yeri doldurulanda yeni əkin kimi qeyd edin.",
+      "rowSpanPlaceholder": "məs. 7 və ya 60-68",
+      "note": "Qeyd geri alınmır — canlı say azalır (anbardakı «sahədə işlək» ağac sətri də), audit jurnalına düşür. Yeri doldurulanda yeni əkin kimi qeyd edin.",
       "cancel": "İmtina",
       "submit": "İtkini qeyd et",
-      "done": "İtki qeyd olundu",
-      "qtyTooHigh": "Say 1 ilə mövcud ağac sayı ({{live}}) arasında olmalıdır.",
+      "done": "Yadda saxlanıldı",
       "dateBeforePlant": "Tarix əkim tarixindən əvvəl ola bilməz.",
-      "reasons": {
-        "drying": "Quruma",
-        "unproductive": "Məhsuldar deyil — çıxarıldı",
-        "pest": "Zərərverici / xəstəlik",
-        "mechanical": "Mexaniki zədə",
-        "frost": "Şaxta / dolu"
-      }
+      "parcelValue": "{{product}} bağı · {{label}}",
+      "qtyMove": "Köçən ağac sayı",
+      "qtyPlaceholder": "məs. 12",
+      "rowSpanMove": "Köhnə yerdə cərgə",
+      "rowsHint": "Bu əkmə: cərgə <b>{{rows}}</b>. Yazsanız xəritədə həmin cərgədə «−N itki» görünəcək.",
+      "rangeOne": "Cərgə {{rows}}: bu əkmə qeydində hazırda ~{{live}} ağac.",
+      "rangeMany": "Cərgə {{rows}}: bu əkmə qeydində hazırda ~{{live}} ağac. Say canlısı olan cərgələrə bölünür ({{from}} → {{to}} istiqamətində) — hamısını çıxarmaq üçün {{live}} yazın.",
+      "rangeShared": " Qeyd: həmin cərgələrdə BAŞQA əkmə qeydinin ağacları da var — onlar bura aid deyil, xəritədə ayrıca görünür.",
+      "rowOutside": "Bu əkmə cərgə {{rows}} üzərindədir — tək cərgə \"61\" və ya aralıq \"60-68\" yazın (bu aralıqdan).",
+      "qtyRange": "Say 1 ilə mövcud ağac sayı arasında olmalıdır.",
+      "qtyRangeRows": "Seçilən cərgə(lər)də hazırda ~{{live}} ağac var — say 1–{{live}} aralığında olmalıdır.",
+      "dateFuture": "Tarix gələcəkdə ola bilməz.",
+      "submitMove": "Köçürməni qeyd et",
+      "doneMove": "{{count}} ağac köçürüldü",
+      "target": "Hara — kvartal",
+      "targetPlaceholder": "— kvartal seçin",
+      "targetOption": "{{product}} · {{label}}",
+      "targetRows": "Yeni yerdə cərgə",
+      "targetRowsPlaceholder": "məs. 3 və ya 3-4",
+      "targetHint": "Yeni yer: {{parcel}} — cərgə 1–{{rows}}. Ağacın yaşı və əkmə ili qalır (bar ili dəyişmir).",
+      "targetRowsBad": "Cərgə nömrəsi yeni kvartalın cərgələri içində olmalıdır («3» və ya «3-4»).",
+      "moveInfo": "Köçürmə ziyan deyil — Ziyan jurnalına düşmür. Köhnə kvartalın xərci orada qalır; köçürmədən sonrakı xərc yeni kvartala yazılır.",
+      "section": "{{ordinal}} seksiya"
+    },
+    "rowMap": {
+      "title": "Cərgə bölgüsü",
+      "summary": "{{rows}} cərgə · {{count}} sort",
+      "segment": "{{variety}} · cərgə {{rows}}",
+      "axisStart": "cərgə 1",
+      "axisEnd": "cərgə {{n}}",
+      "legend": "{{count}} cərgə · {{rows}}",
+      "noteMixed": "Zolaq miqyaslıdır — dəqiq cərgə→sort uyğunluğu Bağlar & Torpaq strukturunda saxlanır.",
+      "noteSingle": "Bütün cərgələr eyni sortdandır. Cərgə→sort uyğunluğu Bağlar & Torpaq strukturunda saxlanır.",
+      "openLand": "Bağlar & Torpaqda cərgə-cərgə aç ›"
+    },
+    "deleteDialog": {
+      "title": "Əkməni sil?",
+      "body": "{{variety}} əkməsi — {{farm}} · {{parcel}} silinəcək; cərgə→sort bölgüsü strukturdan çıxacaq.",
+      "parcel": "{{product}} bağı · {{label}}",
+      "seasons": "{{count}} mövsüm qeydi bu əkməyə bağlıdır — tarixçəsi ilə birlikdə siyahıdan çıxacaq.",
+      "blocked": "Bu əkmədən sonra kvartalda {{count}} iş qeydi var ({{docs}}) — əkmə silinmir: maya, yığım və iş tarixçəsi əkməsiz qalardı. Kvartalı arxivə keçirin (Bağlar & Torpaq → kvartal → Sil → «Arxivə göndər») — hesabatda qalır.",
+      "audit": "Silinmə Audit jurnalına yazılır.",
+      "confirm": "Sil",
+      "done": "Əkmə silindi"
     }
   },
   "fieldWork": {

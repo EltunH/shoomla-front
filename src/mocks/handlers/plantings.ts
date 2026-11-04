@@ -6,13 +6,19 @@ import { db } from '../db';
 import {
   FULL_ROWS_LOSSES,
   LIFESPAN_DEFAULTS,
+  liveOnRows,
+  moveRanges,
+  parcelSummary,
+  plantingSeasons,
   plantingViolation,
   SEASON_MAYA,
+  seasonCountOf,
+  seasonStatus,
   VARIETIES,
   withCounts,
 } from '../plantings';
-import { apiError, ok, page } from '../respond';
-import { guard } from '../session';
+import { apiError, noContent, ok, page } from '../respond';
+import { guard, userFromRequest } from '../session';
 
 // Mock of /v1/plantings, /v1/seasons, /v1/varieties following backend 3.05 / PLAN-plantings (PLANTINGS_SPEC section 4).
 const v1 = `${env.apiBaseUrl}/v1`;
@@ -61,6 +67,21 @@ const lossBody = z.object({
   lossDate: z.string(),
   fromRow: z.number().int().min(1).nullable(),
   toRow: z.number().int().min(1).nullable(),
+  saveReason: z.boolean().optional(),
+});
+const moveBody = z.object({
+  farmId: z.string(),
+  qty: z.number().int().min(1),
+  moveDate: z.string(),
+  fromRow: z.number().int().min(1).nullable(),
+  toRow: z.number().int().min(1).nullable(),
+  targetParcelId: z.string(),
+  targetFromRow: z.number().int().min(1),
+  targetToRow: z.number().int().min(1),
+});
+const maturityBody = z.object({
+  farmId: z.string(),
+  matureFrom: z.number().int().min(1901).max(2199).nullable(),
 });
 
 const replantBody = z.object({
@@ -122,6 +143,61 @@ function violationResponse(violation: NonNullable<ReturnType<typeof plantingViol
     ...(violation.field ? { details: { field: violation.field } } : {}),
   });
 }
+
+/** The open season year of a parcel's product, else this year (maturity is read for that season). */
+const seasonYearOf = (farmId: string, productId: string) =>
+  Number(
+    db.seasons
+      .find((item) => item.farmId === farmId && item.productId === productId && !item.endOn)
+      ?.startOn.slice(0, 4) ?? new Date().getFullYear(),
+  );
+
+/**
+ * Loss rows check (P:13576-13584, R-15): the rows must lie on the planting and the qty must not exceed its live trees
+ * there; returns the 422 or null.
+ */
+function rowsViolation(
+  found: NonNullable<ReturnType<typeof findPlanting>>,
+  qty: number,
+  live: number,
+  fromRow: number | null,
+  toRow: number | null,
+) {
+  if (fromRow === null) {
+    return qty > live
+      ? apiError(422, 'VALIDATION', 'Loss is above the live count', {
+          details: { field: 'qty', live },
+        })
+      : null;
+  }
+  const last = toRow ?? fromRow;
+  const covered = (row: number) =>
+    found.record.rowRanges.some((range) => row >= range.fromRow && row <= range.toRow);
+  for (let row = fromRow; row <= last; row += 1) {
+    if (!covered(row)) {
+      return apiError(422, 'VALIDATION', 'Rows are not on this planting', {
+        details: { field: 'rows' },
+      });
+    }
+  }
+  const onRows = liveOnRows(found.record, found.parcel, db.losses, fromRow, last);
+  return qty > Math.min(live, onRows)
+    ? apiError(422, 'VALIDATION', 'Loss is above the live trees on these rows', {
+        details: { field: 'qty', live: Math.min(live, onRows) },
+      })
+    : null;
+}
+
+/** Work entries that keep a planting from being deleted (P:13560-13563): same parcel, not cancelled, on or after
+ * the plant date, and either for no variety or for this one. */
+const blockingEntries = (record: { parcelId: string; plantDate: string; varietyId: string }) =>
+  db.workEntries.filter(
+    (entry) =>
+      entry.parcelId === record.parcelId &&
+      entry.status !== 'CANCELLED' &&
+      entry.businessDate >= record.plantDate &&
+      (entry.varietyIds.length === 0 || entry.varietyIds.includes(record.varietyId)),
+  );
 
 const varietyOfFarm = (varietyId: string, farmId: string) =>
   VARIETIES.find((item) => item.id === varietyId && item.farmId === farmId && item.active);
@@ -199,6 +275,99 @@ export const plantingsHandlers = [
     return paged(rows, request);
   }),
 
+  // Before `/plantings/:id`, which would take «parcel-summary» as an id.
+  http.get(`${v1}/plantings/parcel-summary`, ({ request }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const farmId = farmIdOf(request);
+    if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
+    const parcels = db.parcels.filter((parcel) => parcel.farmId === farmId);
+    const plantings = db.plantings.flatMap((record) => {
+      const parcel = parcels.find((item) => item.id === record.parcelId);
+      return parcel ? [withCounts(record, parcel, db.losses)] : [];
+    });
+    return paged(
+      parcels.map((parcel) =>
+        parcelSummary(
+          parcel,
+          plantings,
+          db.plantings,
+          db.maturityOverrides,
+          seasonYearOf(farmId, parcel.productId),
+        ),
+      ),
+      request,
+    );
+  }),
+
+  http.get(`${v1}/plantings/:id/seasons`, ({ request, params }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const card = cardOf(String(params.id), farmIdOf(request));
+    return card ? ok(plantingSeasons(card)) : apiError(404, 'NOT_FOUND', 'Planting not found');
+  }),
+
+  http.get(`${v1}/plantings/:id/row-trees`, ({ request, params }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const found = findPlanting(params.id, farmIdOf(request));
+    if (!found) return apiError(404, 'NOT_FOUND', 'Planting not found');
+    const query = new URL(request.url).searchParams;
+    const fromRow = Number(query.get('fromRow'));
+    const toRow = Number(query.get('toRow') ?? fromRow);
+    if (!(fromRow >= 1 && toRow >= fromRow)) {
+      return apiError(422, 'VALIDATION', 'fromRow / toRow out of range');
+    }
+    const sharedWithOther = db.plantings.some(
+      (other) =>
+        other.id !== found.record.id &&
+        other.parcelId === found.record.parcelId &&
+        other.rowRanges.some((range) => range.fromRow <= toRow && range.toRow >= fromRow),
+    );
+    return ok({
+      liveTrees: liveOnRows(found.record, found.parcel, db.losses, fromRow, toRow),
+      sharedWithOther,
+    });
+  }),
+
+  http.get(`${v1}/plantings/:id/delete-check`, ({ request, params }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const found = findPlanting(params.id, farmIdOf(request));
+    if (!found) return apiError(404, 'NOT_FOUND', 'Planting not found');
+    return ok({
+      workEntries: blockingEntries(found.record).map((entry) => ({
+        id: entry.id,
+        docNo: entry.docNo,
+      })),
+      seasonCount: seasonCountOf(found.record.id),
+    });
+  }),
+
+  http.delete(`${v1}/plantings/:id`, ({ request, params }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const found = findPlanting(params.id, farmIdOf(request));
+    if (!found) return apiError(404, 'NOT_FOUND', 'Planting not found');
+    // Owner 2026-10-18 (P:13560): a planting with work entries after its plant date is never deleted.
+    if (blockingEntries(found.record).length) {
+      return apiError(422, 'VALIDATION', 'Planting has work entries', {
+        rule: 'AN-39',
+        details: { field: 'workEntries' },
+      });
+    }
+    db.plantings = db.plantings.filter((planting) => planting.id !== found.record.id);
+    // Its own losses go with it; a loss it had filled opens again (P:13896-13899).
+    db.losses = db.losses
+      .filter((loss) => loss.plantingId !== found.record.id)
+      .map((loss) =>
+        loss.filledByPlantingId === found.record.id
+          ? { ...loss, filledByPlantingId: null, filledOn: null }
+          : loss,
+      );
+    return noContent();
+  }),
+
   http.get(`${v1}/plantings/:id`, ({ request, params }) => {
     const denied = guard(request, READERS);
     if (denied) return denied;
@@ -270,19 +439,23 @@ export const plantingsHandlers = [
     if (denied) return denied;
     const body = lossBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const found = findPlanting(params.id, body.data.farmId);
     const card = cardOf(String(params.id), body.data.farmId);
-    if (!card) return apiError(404, 'NOT_FOUND', 'Planting not found');
-    if (body.data.qty > card.liveCount) {
-      return apiError(422, 'VALIDATION', 'Loss is above the live count', {
-        details: { field: 'qty', live: card.liveCount },
-      });
-    }
-    if (body.data.lossDate < card.plantDate) {
-      return apiError(422, 'VALIDATION', 'Loss date is before the plant date', {
+    if (!found || !card) return apiError(404, 'NOT_FOUND', 'Planting not found');
+    const rowsError = rowsViolation(
+      found,
+      body.data.qty,
+      card.liveCount,
+      body.data.fromRow,
+      body.data.toRow,
+    );
+    if (rowsError) return rowsError;
+    if (body.data.lossDate < card.plantDate || body.data.lossDate > today()) {
+      return apiError(422, 'VALIDATION', 'Loss date is out of range', {
         details: { field: 'lossDate' },
       });
     }
-    const { farmId, ...fields } = body.data;
+    const { farmId, saveReason, ...fields } = body.data;
     db.losses = [
       ...db.losses,
       {
@@ -291,10 +464,106 @@ export const plantingsHandlers = [
         plantingId: card.id,
         filledByPlantingId: null,
         filledOn: null,
+        movedToParcelId: null,
         createdAt: new Date().toISOString(),
       },
     ];
+    // A typed reason joins the farm catalogue unless it is already there (P:13650).
+    const known = db.lossReasons.some(
+      (item) => item.farmId === farmId && item.name.toLowerCase() === fields.reason.toLowerCase(),
+    );
+    if (saveReason && !known) {
+      db.lossReasons = [
+        ...db.lossReasons,
+        { id: `lr-${crypto.randomUUID()}`, farmId, name: fields.reason, active: true },
+      ];
+    }
     return ok(cardOf(card.id, farmId), 201);
+  }),
+
+  http.post(`${v1}/plantings/:id/moves`, async ({ request, params }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const body = moveBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const { farmId, qty, moveDate, fromRow, toRow, targetParcelId } = body.data;
+    const found = findPlanting(params.id, farmId);
+    const card = cardOf(String(params.id), farmId);
+    if (!found || !card) return apiError(404, 'NOT_FOUND', 'Planting not found');
+    const target = parcelOf(targetParcelId, farmId);
+    if (!target || target.status !== 'ACTIVE' || target.id === found.parcel.id) {
+      return apiError(422, 'VALIDATION', 'Unknown target parcel', {
+        details: { field: 'targetParcelId' },
+      });
+    }
+    const { targetFromRow, targetToRow } = body.data;
+    if (targetToRow < targetFromRow || targetToRow > target.rowCount) {
+      return apiError(422, 'VALIDATION', 'Target rows out of range', {
+        details: { field: 'targetRows' },
+      });
+    }
+    const rowsError = rowsViolation(found, qty, card.liveCount, fromRow, toRow);
+    if (rowsError) return rowsError;
+    if (moveDate < card.plantDate || moveDate > today()) {
+      return apiError(422, 'VALIDATION', 'Move date is out of range', {
+        details: { field: 'lossDate' },
+      });
+    }
+    const now = new Date().toISOString();
+    // Same variety, plant date and age on the new rows; the old cost stays where it was (P:13612).
+    const created = {
+      ...found.record,
+      id: `pl-${crypto.randomUUID()}`,
+      parcelId: target.id,
+      sectionIndex: null,
+      rowRanges: moveRanges(target, targetFromRow, targetToRow, qty),
+      createdAt: now,
+      updatedAt: now,
+    };
+    db.plantings = [...db.plantings, created];
+    db.losses = [
+      ...db.losses,
+      {
+        id: `ls-${crypto.randomUUID()}`,
+        plantingId: found.record.id,
+        qty,
+        reason: 'Köçürüldü',
+        lossDate: moveDate,
+        fromRow,
+        toRow,
+        filledByPlantingId: null,
+        filledOn: null,
+        movedToParcelId: target.id,
+        createdAt: now,
+      },
+    ];
+    return ok(withCounts(created, target, db.losses), 201);
+  }),
+
+  http.get(`${v1}/loss-reasons`, ({ request }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const farmId = farmIdOf(request);
+    return paged(
+      db.lossReasons
+        .filter((item) => item.farmId === farmId)
+        .map((item) => ({ id: item.id, name: item.name, active: item.active })),
+      request,
+    );
+  }),
+
+  http.put(`${v1}/parcels/:id/maturity`, async ({ request, params }) => {
+    const denied = guard(request, SEASON_ADMINS);
+    if (denied) return denied;
+    const body = maturityBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const parcel = parcelOf(String(params.id), body.data.farmId);
+    if (!parcel) return apiError(404, 'NOT_FOUND', 'Parcel not found');
+    const next = new Map(db.maturityOverrides);
+    if (body.data.matureFrom === null) next.delete(parcel.id);
+    else next.set(parcel.id, body.data.matureFrom);
+    db.maturityOverrides = next;
+    return noContent();
   }),
 
   http.post(`${v1}/plantings/:id/losses/:lossId/replant`, async ({ request, params }) => {
@@ -388,7 +657,15 @@ export const plantingsHandlers = [
       });
     }
     const updatedAt = bumped(season.updatedAt);
-    const closed = { ...season, endOn, status: 'CLOSED' as const, updatedAt };
+    const closed = {
+      ...season,
+      endOn,
+      status: 'CLOSED' as const,
+      closedBy: userFromRequest(request)?.name ?? null,
+      closedAt: new Date().toISOString(),
+      closeReason: warnings.length ? (body.data.reason?.trim() ?? null) : null,
+      updatedAt,
+    };
     // The next season opens the day after the end (PM:239).
     const next = {
       ...season,
@@ -423,12 +700,27 @@ export const plantingsHandlers = [
       ...season,
       endOn: null,
       status: 'OPEN' as const,
+      closedBy: null,
+      closedAt: null,
+      closeReason: null,
+      denominatorSuspect: false,
       updatedAt: bumped(season.updatedAt),
     };
     db.seasons = db.seasons
       .filter((item) => item.id !== next.id)
       .map((item) => (item.id === season.id ? reopened : item));
     return ok(reopened);
+  }),
+
+  http.get(`${v1}/seasons/:id/status`, ({ request, params }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const farmId = farmIdOf(request);
+    const season = seasonOf(params.id, farmId);
+    if (!season) return apiError(404, 'NOT_FOUND', 'Season not found');
+    return ok(
+      seasonStatus(season, db.parcels, db.plantings, VARIETIES, db.maturityOverrides, today()),
+    );
   }),
 
   http.get(`${v1}/finance/maya`, ({ request }) => {

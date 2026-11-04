@@ -1,17 +1,26 @@
-import { apiAllPages, apiRequest, signalOption } from '@/shared/api';
+import { apiAllPages, apiCommand, apiRequest, signalOption } from '@/shared/api';
+import { z } from 'zod';
 import {
+  deleteCheckSchema,
+  lossReasonSchema,
+  parcelPlantingSummarySchema,
   plantingCardSchema,
   plantingSchema,
+  plantingSeasonSchema,
+  rowTreesSchema,
   seasonMayaSchema,
   seasonSchema,
+  seasonStatusDetailSchema,
   varietySchema,
 } from '../schemas';
 import type {
   CloseSeasonRequest,
   CreateLossRequest,
+  CreateMoveRequest,
   CreatePlantingRequest,
   ReopenSeasonRequest,
   ReplantRequest,
+  SetMaturityRequest,
   UpdatePlantingRequest,
 } from '../types';
 
@@ -28,6 +37,16 @@ export const plantingKeys = {
   maya: (farmId: string, seasonId: string) =>
     [...plantingKeys.farm(farmId), 'maya', seasonId] as const,
   varieties: (farmId: string) => [...plantingKeys.farm(farmId), 'varieties'] as const,
+  summary: (farmId: string) => [...plantingKeys.farm(farmId), 'summary'] as const,
+  plantingSeasons: (farmId: string, plantingId: string) =>
+    [...plantingKeys.farm(farmId), 'planting-seasons', plantingId] as const,
+  rowTrees: (farmId: string, plantingId: string, fromRow: number, toRow: number) =>
+    [...plantingKeys.farm(farmId), 'row-trees', plantingId, fromRow, toRow] as const,
+  deleteCheck: (farmId: string, plantingId: string) =>
+    [...plantingKeys.farm(farmId), 'delete-check', plantingId] as const,
+  lossReasons: (farmId: string) => [...plantingKeys.farm(farmId), 'loss-reasons'] as const,
+  seasonStatus: (farmId: string, seasonId: string) =>
+    [...plantingKeys.farm(farmId), 'season-status', seasonId] as const,
 };
 
 export const plantingsApi = {
@@ -42,10 +61,46 @@ export const plantingsApi = {
     apiAllPages('/seasons', seasonSchema, { farmId }, signal),
   varieties: (farmId: string, signal?: AbortSignal) =>
     apiAllPages('/varieties', varietySchema, { farmId }, signal),
+  summary: (farmId: string, signal?: AbortSignal) =>
+    apiAllPages('/plantings/parcel-summary', parcelPlantingSummarySchema, { farmId }, signal),
+  plantingSeasons: (farmId: string, plantingId: string, signal?: AbortSignal) =>
+    apiRequest(`/plantings/${id(plantingId)}/seasons`, z.array(plantingSeasonSchema), {
+      query: { farmId },
+      ...signalOption(signal),
+    }),
+  rowTrees: (
+    farmId: string,
+    plantingId: string,
+    fromRow: number,
+    toRow: number,
+    signal?: AbortSignal,
+  ) =>
+    apiRequest(`/plantings/${id(plantingId)}/row-trees`, rowTreesSchema, {
+      query: { farmId, fromRow: String(fromRow), toRow: String(toRow) },
+      ...signalOption(signal),
+    }),
+  deleteCheck: (farmId: string, plantingId: string, signal?: AbortSignal) =>
+    apiRequest(`/plantings/${id(plantingId)}/delete-check`, deleteCheckSchema, {
+      query: { farmId },
+      ...signalOption(signal),
+    }),
+  lossReasons: (farmId: string, signal?: AbortSignal) =>
+    apiAllPages('/loss-reasons', lossReasonSchema, { farmId }, signal),
+  seasonStatus: (farmId: string, seasonId: string, signal?: AbortSignal) =>
+    apiRequest(`/seasons/${id(seasonId)}/status`, seasonStatusDetailSchema, {
+      query: { farmId },
+      ...signalOption(signal),
+    }),
   create: (body: CreatePlantingRequest) =>
     apiRequest('/plantings', plantingSchema, { method: 'POST', body }),
   update: (plantingId: string, body: UpdatePlantingRequest) =>
     apiRequest(`/plantings/${id(plantingId)}`, plantingSchema, { method: 'PATCH', body }),
+  remove: (plantingId: string, farmId: string) =>
+    apiCommand(`/plantings/${id(plantingId)}`, { method: 'DELETE', query: { farmId } }),
+  move: (plantingId: string, body: CreateMoveRequest) =>
+    apiRequest(`/plantings/${id(plantingId)}/moves`, plantingSchema, { method: 'POST', body }),
+  setMaturity: (parcelId: string, body: SetMaturityRequest) =>
+    apiCommand(`/parcels/${id(parcelId)}/maturity`, { method: 'PUT', body }),
   addLoss: (plantingId: string, body: CreateLossRequest) =>
     apiRequest(`/plantings/${id(plantingId)}/losses`, plantingCardSchema, {
       method: 'POST',

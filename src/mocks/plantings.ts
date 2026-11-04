@@ -1,10 +1,15 @@
 import type { Parcel } from '@/features/land';
 import type {
+  LifeStage,
+  LossReason,
+  ParcelPlantingSummary,
   Planting,
   PlantingLoss,
+  PlantingSeason,
   RowRange,
   Season,
   SeasonMaya,
+  SeasonStatusDetail,
   Variety,
 } from '@/features/plantings';
 import { STAMP } from './fixtures';
@@ -14,7 +19,45 @@ import { parcelRows } from './land';
 // R-17 checks, reproduced for the mock only. App code never does this: it renders the API figures.
 
 /** Stored planting: the derived counts are added on read. */
-export type PlantingRecord = Omit<Planting, 'treeCount' | 'lostCount' | 'liveCount'>;
+export type PlantingRecord = Omit<
+  Planting,
+  | 'treeCount'
+  | 'lostCount'
+  | 'movedCount'
+  | 'liveCount'
+  | 'currentAge'
+  | 'lifeStage'
+  | 'lifePercent'
+  | 'areaM2'
+  | 'rowsCount'
+>;
+
+// Prototype sort colours (`sortColors`, P:7843), else its hash palette (`sortColorOf`, P:7952).
+const SORT_COLORS: Record<string, string> = {
+  Golden: '#16a34a',
+  Fuji: '#f59e0b',
+  Gala: '#0ea5e9',
+  Rozblov: '#ef4444',
+  Mədrəsə: '#7c3aed',
+  Bayanşirə: '#db2777',
+  Cresthaven: '#f97316',
+  Redhaven: '#e11d48',
+};
+const PALETTE = [
+  '#0d9488',
+  '#c026d3',
+  '#65a30d',
+  '#dc2626',
+  '#2563eb',
+  '#d97706',
+  '#4f46e5',
+  '#0891b2',
+];
+function colorOf(name: string) {
+  let hash = 0;
+  for (const char of name) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return SORT_COLORS[name] ?? PALETTE[hash % PALETTE.length] ?? null;
+}
 
 const variety = (id: string, farmId: string, productId: string, name: string): Variety => ({
   id,
@@ -22,6 +65,7 @@ const variety = (id: string, farmId: string, productId: string, name: string): V
   productId,
   name,
   active: true,
+  color: colorOf(name),
 });
 
 // PLANTINGS_SPEC 7.1 (prototype sort lists P:7844).
@@ -35,6 +79,7 @@ export const VARIETIES: Variety[] = [
   variety('var-f1-elegant-lady', 'f1', 'prd-f1-saftali', 'Elegant Lady'),
   variety('var-f2-medrese', 'f2', 'prd-f2-uzum', 'Mədrəsə'),
   variety('var-f2-bayansire', 'f2', 'prd-f2-uzum', 'Bayanşirə'),
+  variety('var-f2-golden', 'f2', 'prd-f2-alma', 'Golden'),
 ];
 
 /** Product lifespan defaults (PP:55): Alma 25, Şaftalı 18, Üzüm 30. */
@@ -42,6 +87,7 @@ export const LIFESPAN_DEFAULTS: Record<string, number> = {
   'prd-f1-alma': 25,
   'prd-f1-saftali': 18,
   'prd-f2-uzum': 30,
+  'prd-f2-alma': 25,
 };
 
 const ranges = (...pairs: [number, number][]): RowRange[] =>
@@ -54,13 +100,14 @@ function seed(
   rowRanges: RowRange[],
   plantDate: string,
   lifespanYears: number | null = null,
+  sectionIndex: number | null = null,
 ): PlantingRecord {
   const productId = VARIETIES.find((item) => item.id === varietyId)?.productId ?? '';
   return {
     id,
     parcelId,
     varietyId,
-    sectionIndex: null,
+    sectionIndex,
     rowRanges,
     plantDate,
     treeAge: 1,
@@ -98,6 +145,9 @@ export function seedPlantings(): PlantingRecord[] {
     seed('e9', 'f2k2', 'var-f2-bayansire', ranges([1, 96]), '2019-04-15'),
     seed('e10', 'f1k4', 'var-f1-cresthaven', ranges([1, 24]), '2020-03-15'),
     seed('e11', 'f1k4', 'var-f1-redhaven', ranges([25, 40]), '2021-03-15'),
+    // f2k3: a young parcel with one variety twice, each on its own section (panel states, CLAUDE.md DoD 5).
+    seed('e12', 'f2k3', 'var-f2-golden', ranges([1, 30]), '2025-03-15', 20, 1),
+    seed('e13', 'f2k3', 'var-f2-golden', ranges([1, 15]), '2025-04-10', null, 2),
   ];
 }
 
@@ -114,6 +164,7 @@ export function seedLosses(): PlantingLoss[] {
       toRow: 62,
       filledByPlantingId: null,
       filledOn: null,
+      movedToParcelId: null,
       createdAt: '2026-07-22T09:00:00.000Z',
     },
     // Rows already taken again by another planting: replant answers 409 (FULL_ROWS_LOSSES).
@@ -127,6 +178,7 @@ export function seedLosses(): PlantingLoss[] {
       toRow: 10,
       filledByPlantingId: null,
       filledOn: null,
+      movedToParcelId: null,
       createdAt: '2026-04-02T09:00:00.000Z',
     },
   ];
@@ -154,13 +206,25 @@ export function seedSeasons(): Season[] {
     startOn,
     endOn,
     status: endOn ? 'CLOSED' : 'OPEN',
+    closedBy: null,
+    closedAt: null,
+    closeReason: null,
+    denominatorSuspect: false,
     updatedAt: STAMP,
   });
   return [
-    season('sz-f1-alma-2025', 'f1', 'prd-f1-alma', '2025-01-01', '2025-12-31'),
+    // Closed with warnings, so the archive row has who, when, the reason and the suspect chip (AN-42).
+    {
+      ...season('sz-f1-alma-2025', 'f1', 'prd-f1-alma', '2025-01-01', '2025-12-31'),
+      closedBy: 'Elçin Şəfa',
+      closedAt: '2026-01-03T15:32:00.000Z',
+      closeReason: 'Gala yığılmadı, xərci növbəti sezona keçir',
+      denominatorSuspect: true,
+    },
     season('sz-f1-alma', 'f1', 'prd-f1-alma', '2026-01-01'),
     season('sz-f1-saftali', 'f1', 'prd-f1-saftali', '2026-01-01'),
     season('sz-f2-uzum', 'f2', 'prd-f2-uzum', '2026-01-01'),
+    season('sz-f2-alma', 'f2', 'prd-f2-alma', '2026-01-01'),
   ];
 }
 
@@ -176,13 +240,33 @@ const figures = (harvestKg: number, costQepik: number, youngHarvestKg = 0) => ({
 export const SEASON_MAYA: Record<string, SeasonMaya> = {
   'sz-f1-alma': {
     varieties: [
-      { varietyId: 'var-f1-golden', ...figures(5000, 80_033, 120), costPerKgE4: 1601 },
-      { varietyId: 'var-f1-fuji', ...figures(1000, 37_105), costPerKgE4: 3711 },
+      {
+        varietyId: 'var-f1-golden',
+        ...figures(5000, 80_033, 120),
+        costPerKgE4: 1601,
+        deferredQepik: 41_500,
+        carriedInQepik: 0,
+      },
+      {
+        varietyId: 'var-f1-fuji',
+        ...figures(1000, 37_105),
+        costPerKgE4: 3711,
+        deferredQepik: 0,
+        carriedInQepik: 12_000,
+      },
     ],
     totals: figures(6000, 117_138, 120),
   },
   'sz-f1-saftali': {
-    varieties: [{ varietyId: 'var-f1-redhaven', ...figures(4000, 33_074), costPerKgE4: 827 }],
+    varieties: [
+      {
+        varietyId: 'var-f1-redhaven',
+        ...figures(4000, 33_074),
+        costPerKgE4: 827,
+        deferredQepik: 0,
+        carriedInQepik: 0,
+      },
+    ],
     totals: figures(4000, 33_074),
   },
 };
@@ -209,16 +293,315 @@ export function grossTrees(
   return total;
 }
 
+/** Land length of one row for this planting (its section's piece, or the whole row), cm. */
+function lengthInRow(parcel: Parcel, row: number, sectionIndex: number | null) {
+  const group = parcelRows(parcel).find((item) => row >= item.fromRow && row <= item.toRow);
+  if (!group) return 0;
+  if (sectionIndex === null) return group.lengthCm;
+  return group.sections.find((section) => section.index === sectionIndex)?.lengthCm ?? 0;
+}
+
+const plantedIn = (
+  record: Pick<PlantingRecord, 'rowRanges' | 'sectionIndex'>,
+  parcel: Parcel,
+  row: number,
+) =>
+  record.rowRanges.find((range) => row >= range.fromRow && row <= range.toRow)?.treesPerRow ??
+  treesInRow(parcel, row, record.sectionIndex);
+
+/** The farm's year (the browser's year stands in for Asia/Baku, as for `today`). */
+const thisYear = () => new Date().getFullYear();
+
+// Productive life stage of a tree age (P:8848-8851).
+function lifeStageOf(age: number): LifeStage {
+  if (age < 4) return 'YOUNG';
+  if (age <= 6) return 'RISING';
+  if (age <= 18) return 'PEAK';
+  return 'DECLINING';
+}
+
 export function withCounts(
   record: PlantingRecord,
   parcel: Parcel,
   losses: PlantingLoss[],
 ): Planting {
   const treeCount = grossTrees(record, parcel);
-  const lostCount = losses
-    .filter((loss) => loss.plantingId === record.id)
-    .reduce((sum, loss) => sum + loss.qty, 0);
-  return { ...record, treeCount, lostCount, liveCount: treeCount - lostCount };
+  const own = losses.filter((loss) => loss.plantingId === record.id);
+  const sum = (items: PlantingLoss[]) => items.reduce((total, loss) => total + loss.qty, 0);
+  const lostCount = sum(own.filter((loss) => loss.movedToParcelId === null));
+  const movedCount = sum(own.filter((loss) => loss.movedToParcelId !== null));
+  const rows = rowsOf(record.rowRanges);
+  const currentAge = thisYear() - Number(record.plantDate.slice(0, 4));
+  const lifespan = record.lifespanYears ?? record.lifespanDefault ?? 25;
+  // Row length × row spacing, cm²; 10 000 cm² = 1 m².
+  const areaCm2 = rows.reduce(
+    (total, row) => total + lengthInRow(parcel, row, record.sectionIndex) * parcel.rowSpacingCm,
+    0,
+  );
+  return {
+    ...record,
+    treeCount,
+    lostCount,
+    movedCount,
+    liveCount: treeCount - lostCount - movedCount,
+    currentAge,
+    lifeStage: lifeStageOf(currentAge),
+    lifePercent: Math.min(100, Math.round((currentAge / lifespan) * 100)),
+    areaM2: Math.round(areaCm2 / 10_000),
+    rowsCount: rows.length,
+  };
+}
+
+/**
+ * Live trees of a planting on rows a..b (P:13588-13592): planted trees of those rows minus each earlier loss, spread
+ * over its own rows in order (a one-row loss takes it all; a range takes up to each row's trees).
+ */
+export function liveOnRows(
+  record: PlantingRecord,
+  parcel: Parcel,
+  losses: PlantingLoss[],
+  fromRow: number,
+  toRow: number,
+) {
+  let live = 0;
+  for (let row = fromRow; row <= toRow; row += 1) live += plantedIn(record, parcel, row);
+  for (const loss of losses) {
+    if (loss.plantingId !== record.id || loss.fromRow === null) continue;
+    const last = loss.toRow ?? loss.fromRow;
+    let rest = loss.qty;
+    for (let row = loss.fromRow; row <= last && rest > 0; row += 1) {
+      const take = loss.fromRow === last ? rest : Math.min(rest, plantedIn(record, parcel, row));
+      if (row >= fromRow && row <= toRow) live -= take;
+      rest -= take;
+    }
+    if (rest > 0 && last >= fromRow && last <= toRow) live -= rest;
+  }
+  return Math.max(0, live);
+}
+
+/** Rows of the moved trees (P:13628-13631): one row takes all; a range fills rows up to their trees, in order. */
+export function moveRanges(parcel: Parcel, fromRow: number, toRow: number, qty: number) {
+  const perRow: [number, number][] = [];
+  if (fromRow === toRow) perRow.push([fromRow, qty]);
+  else {
+    let rest = qty;
+    for (let row = fromRow; row <= toRow && rest > 0; row += 1) {
+      const take = Math.min(rest, Math.max(1, treesInRow(parcel, row, null)));
+      perRow.push([row, take]);
+      rest -= take;
+    }
+    const last = perRow.at(-1);
+    if (rest > 0 && last) last[1] += rest;
+  }
+  const merged: RowRange[] = [];
+  for (const [row, trees] of perRow) {
+    const previous = merged.at(-1);
+    if (previous?.treesPerRow === trees && previous.toRow === row - 1) previous.toRow = row;
+    else merged.push({ fromRow: row, toRow: row, treesPerRow: trees });
+  }
+  return merged;
+}
+
+// ---- Panel and season figures (AN-13, AN-30, AN-43, AN-44, AN-134): what the backend reads from its harvest and
+// cost records, seeded for the mock. ----
+
+/** Open-season harvest per parcel and variety, kg (Golden 3 500 + 1 500 mature + 120 young = SEASON_MAYA). */
+const PARCEL_HARVEST_KG: Record<string, Record<string, number>> = {
+  f1k1: { 'var-f1-golden': 3_500, 'var-f1-fuji': 600 },
+  f1k2: { 'var-f1-golden': 120 },
+  f1k3: { 'var-f1-golden': 1_500, 'var-f1-fuji': 400 },
+  f1k4: { 'var-f1-redhaven': 4_000 },
+};
+
+/** Cost capitalised on young parcels this season, qepik («qoyuluş 41 ₼», P:14462). */
+const YOUNG_COST_QEPIK: Record<string, number> = { f1k2: 4_100, f2k3: 2_600 };
+
+/** Sahib overrides of the first productive year (`userKvMature`, P:14465): f1k2 is held young by hand. */
+export const seedMaturityOverrides = () => new Map<string, number>([['f1k2', 2027]]);
+
+const plantYearOf = (records: PlantingRecord[], parcelId: string) => {
+  const years = records
+    .filter((item) => item.parcelId === parcelId)
+    .map((item) => Number(item.plantDate.slice(0, 4)));
+  return years.length ? Math.min(...years) : null;
+};
+
+/** Parcel maturity (P:7198-7201): first productive year = earliest plant year + 2, unless the Sahib set one. */
+export function maturityOf(
+  parcelId: string,
+  records: PlantingRecord[],
+  overrides: Map<string, number>,
+  seasonYear: number,
+) {
+  const plantYear = plantYearOf(records, parcelId);
+  const override = overrides.get(parcelId) ?? null;
+  const matureFrom = override ?? (plantYear === null ? null : plantYear + 2);
+  return {
+    plantYear,
+    matureFrom,
+    matureSource: override === null ? ('AUTO' as const) : ('MANUAL' as const),
+    maturity:
+      matureFrom !== null && seasonYear < matureFrom ? ('YOUNG' as const) : ('MATURE' as const),
+  };
+}
+
+export function parcelSummary(
+  parcel: Parcel,
+  plantings: Planting[],
+  records: PlantingRecord[],
+  overrides: Map<string, number>,
+  seasonYear: number,
+): ParcelPlantingSummary {
+  const own = plantings.filter((item) => item.parcelId === parcel.id);
+  const harvest = PARCEL_HARVEST_KG[parcel.id] ?? {};
+  const maturity = maturityOf(parcel.id, records, overrides, seasonYear);
+  return {
+    parcelId: parcel.id,
+    liveTrees: own.reduce((total, item) => total + item.liveCount, 0),
+    varietyCount: new Set(own.map((item) => item.varietyId)).size,
+    maturity: own.length ? maturity.maturity : null,
+    matureFrom: own.length ? maturity.matureFrom : null,
+    harvestGram: Object.values(harvest).reduce((total, kg) => total + kg * 1000, 0),
+    varietyHarvest: Object.entries(harvest).map(([varietyId, kg]) => ({
+      varietyId,
+      harvestGram: kg * 1000,
+    })),
+  };
+}
+
+type SeasonMark = { doneOn: string | null; from: string | null; to: string | null; out?: number };
+
+/** «yığım bitdi» marks and windows (P:14435-14444); window dates are MM-DD of the season year. */
+const SEASON_MARKS: Record<string, Record<string, SeasonMark>> = {
+  'sz-f1-alma': {
+    'var-f1-golden': { doneOn: '2026-09-25', from: '09-10', to: '09-25' },
+    'var-f1-fuji': { doneOn: null, from: '09-25', to: '10-08' },
+    'var-f1-gala': { doneOn: null, from: null, to: null },
+    'var-f1-rozblov': { doneOn: null, from: '08-20', to: '12-15', out: 2 },
+  },
+  'sz-f1-saftali': {
+    'var-f1-cresthaven': { doneOn: '2026-08-12', from: '07-20', to: '08-10' },
+    'var-f1-redhaven': { doneOn: '2026-08-20', from: '07-25', to: '08-20' },
+  },
+};
+
+export function seasonStatus(
+  season: Season,
+  parcels: Parcel[],
+  records: PlantingRecord[],
+  varieties: Variety[],
+  overrides: Map<string, number>,
+  today: string,
+): SeasonStatusDetail {
+  const own = parcels.filter(
+    (parcel) =>
+      parcel.farmId === season.farmId &&
+      parcel.productId === season.productId &&
+      parcel.status === 'ACTIVE',
+  );
+  const planted = new Set(
+    records
+      .filter((item) => own.some((parcel) => parcel.id === item.parcelId))
+      .map((item) => item.varietyId),
+  );
+  const year = season.startOn.slice(0, 4);
+  const marks = SEASON_MARKS[season.id] ?? {};
+  const rows = varieties
+    .filter((item) => planted.has(item.id))
+    .sort((a, b) => a.name.localeCompare(b.name, 'az'))
+    .map((item) => {
+      const mark = marks[item.id];
+      const doneOn = mark?.doneOn ?? null;
+      const windowTo = mark?.to ?? null;
+      return {
+        varietyId: item.id,
+        doneOn,
+        windowFrom: mark?.from ?? null,
+        windowTo,
+        windowEnded: doneOn === null && windowTo !== null && `${year}-${windowTo}` < today,
+        outOfWindowCount: mark?.out ?? 0,
+      };
+    });
+  const doneCount = rows.filter((row) => row.doneOn !== null).length;
+  const parcelRows = own.map((parcel) => {
+    const maturity = maturityOf(parcel.id, records, overrides, Number(year));
+    const isYoung = maturity.maturity === 'YOUNG';
+    const harvestKg = Object.values(PARCEL_HARVEST_KG[parcel.id] ?? {}).reduce(
+      (total, kg) => total + kg,
+      0,
+    );
+    return {
+      parcelId: parcel.id,
+      plantYear: maturity.plantYear,
+      maturity: maturity.maturity,
+      matureFrom: maturity.matureFrom,
+      matureSource: maturity.matureSource,
+      youngCostQepik: isYoung ? (YOUNG_COST_QEPIK[parcel.id] ?? 0) : 0,
+      youngHarvestGram: isYoung ? harvestKg * 1000 : 0,
+    };
+  });
+  const young = parcelRows.filter((row) => row.maturity === 'YOUNG');
+  return {
+    readyToClose: rows.length > 0 && doneCount === rows.length,
+    doneCount,
+    varietyCount: rows.length,
+    varieties: rows,
+    parcels: parcelRows,
+    youngCount: young.length,
+    youngCostQepik: young.reduce((total, row) => total + row.youngCostQepik, 0),
+  };
+}
+
+type SeasonSeed = {
+  year: number;
+  done: boolean;
+  t: number;
+  income: number | null;
+  margin: number | null;
+};
+
+/** Season history per planting (the prototype's seed seasons, P:7874-7896); margin from that season's maya. */
+const PLANTING_SEASONS: Record<string, SeasonSeed[]> = {
+  e1: [
+    { year: 2024, done: true, t: 6, income: 700_000, margin: 410_000 },
+    { year: 2025, done: true, t: 5.4, income: 640_000, margin: null },
+    { year: 2026, done: false, t: 3.5, income: null, margin: null },
+  ],
+  e2: [{ year: 2025, done: true, t: 1.2, income: 150_000, margin: 61_000 }],
+};
+
+export const seasonCountOf = (plantingId: string) => PLANTING_SEASONS[plantingId]?.length ?? 0;
+
+export function plantingSeasons(planting: Planting): PlantingSeason[] {
+  return (PLANTING_SEASONS[planting.id] ?? []).map((item) => ({
+    year: item.year,
+    status: item.done ? 'DONE' : 'ONGOING',
+    harvestGram: Math.round(item.t * 1_000_000),
+    // Tons per hectare × 10; area m² / 10 000 = ha.
+    yieldPerHaE1: planting.areaM2 ? Math.round((item.t / (planting.areaM2 / 10_000)) * 10) : null,
+    incomeQepik: item.income,
+    marginQepik: item.margin,
+    marginState: !item.done ? 'PENDING' : item.margin === null ? 'NO_COST' : 'VALUE',
+  }));
+}
+
+/** Registry «İtki səbəbləri» per farm (owner data 2026-11-03, P:13606-13609). */
+export function seedLossReasons(): (LossReason & { farmId: string })[] {
+  const names = [
+    'Quruma',
+    'Məhsuldar deyil — çıxarıldı',
+    'Zərərverici / xəstəlik',
+    'Mexaniki zədə',
+    'Şaxta / dolu',
+  ];
+  return ['f1', 'f2'].flatMap((farmId) =>
+    names.map((name, index) => ({
+      id: `lr-${farmId}-${String(index + 1)}`,
+      farmId,
+      name,
+      active: true,
+    })),
+  );
 }
 
 const rowsOf = (rowRanges: RowRange[]) =>
