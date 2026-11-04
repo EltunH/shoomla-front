@@ -23,6 +23,7 @@ export function useCreateParcelMutation(farmId: string) {
 }
 
 export function useUpdateParcelMutation(farmId: string) {
+  const queryClient = useQueryClient();
   const invalidate = useInvalidateFarmLand(farmId);
   return useMutation({
     mutationFn: ({
@@ -32,8 +33,13 @@ export function useUpdateParcelMutation(farmId: string) {
       parcel: Parcel;
       body: Omit<UpdateParcelRequest, 'farmId' | 'updatedAt'>;
     }) => landApi.update(parcel.id, { ...body, farmId, updatedAt: parcel.updatedAt }),
-    // Also after a failure: a 409 STALE_UPDATE means what is on screen is out of date.
-    onSettled: invalidate,
+    // Also after a failure: a 409 STALE_UPDATE means what is on screen is out of date. An impact answer clips or
+    // moves plantings, so their cache goes too (`plantingKeys.farm`, spelled out: plantings imports land).
+    onSettled: () =>
+      Promise.all([
+        invalidate(),
+        queryClient.invalidateQueries({ queryKey: ['plantings', farmId] }),
+      ]),
   });
 }
 

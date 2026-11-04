@@ -1,5 +1,5 @@
 export { materialKeys } from './api/materialsApi';
-export { useStockQuery } from './api/useMaterialsQueries';
+export { useCatalogQuery, useStockQuery } from './api/useMaterialsQueries';
 export { MaterialsView } from './components/MaterialsView';
 export { materialPermissions } from './permissions';
 export type {

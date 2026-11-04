@@ -66,6 +66,9 @@ export function parcelRows(geometry: Geometry): ParcelRowGroup[] {
   });
 }
 
+/** The sections may miss the longest row by less than 0,5 m (P:12955, AN-15). */
+export const SECTION_SUM_TOLERANCE_CM = 50;
+
 /** Backend validation rules for a parcel body (PL:38): returns the violated rule, or null. */
 export function parcelRuleViolation(geometry: Geometry): 'R-29' | '3.3.5-sections' | null {
   const tooShort = geometry.rowGroups.some(
@@ -76,7 +79,7 @@ export function parcelRuleViolation(geometry: Geometry): 'R-29' | '3.3.5-section
   if (geometry.sectionLengthsCm) {
     const longest = Math.max(...geometry.rowGroups.map((group) => group.lengthCm));
     const sum = geometry.sectionLengthsCm.reduce((total, length) => total + length, 0);
-    if (sum !== longest) return '3.3.5-sections';
+    if (Math.abs(sum - longest) >= SECTION_SUM_TOLERANCE_CM) return '3.3.5-sections';
   }
   return null;
 }

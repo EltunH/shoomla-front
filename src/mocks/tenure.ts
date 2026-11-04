@@ -14,6 +14,8 @@ export const tenureBodySchema = z.object({
   tenure: tenureTypeSchema,
   ownerPartyId: z.string().nullable(),
   leaseFee: z.number().int().min(0).max(MAX_FEE).nullable(),
+  // AN-130: contract area; optional so a body without it stays valid.
+  leaseAreaM2: z.number().int().min(0).nullish(),
   leasePay: leasePaySchema.nullable(),
   contractNo: z.string().max(200).nullable(),
   leaseStart: z.iso.date().nullable(),
@@ -38,9 +40,8 @@ export function tenureViolation(body: TenureBody, farmId: string) {
   if (owner?.type !== 'LANDOWNER' || owner.farmId !== farmId || !owner.active) {
     return fieldError('ownerPartyId', 'Unknown landowner', '3.10.5-fk');
   }
-  if (body.tenure === 'SHARE_LEASE' && hasMoney) {
-    return fieldError('leaseFee', 'A share lease is paid in kind, not money');
-  }
+  // Backend 3.04 refuses money on a share lease (S4:53); owner OQ-8 a keeps the full fee panel on pai, so the mock
+  // accepts it (AN-129).
   if (body.leaseStart && body.leaseEnd && body.leaseStart > body.leaseEnd) {
     return fieldError('leaseEnd', 'Lease end is before its start');
   }
@@ -68,8 +69,11 @@ export function tenureCard(parcelId: string, today = new Date()): ParcelTenure {
   return { ...row, remainingDays, banner };
 }
 
-/** Annual amount: div(leaseFee × areaM2 + 5000, 10000) qəpik; null without fee, start or pay (PM:159). */
+/**
+ * Annual amount: div(leaseFee × area + 5000, 10000) qəpik; null without fee, start or pay (PM:159). The contract
+ * area replaces the system area when set (LAND_SPEC L-14, AN-130).
+ */
 export function leaseAnnualAmount(tenure: TenureSeed, areaM2: number) {
   if (tenure.leaseFee === null || !tenure.leaseStart || !tenure.leasePay) return null;
-  return Math.floor((tenure.leaseFee * areaM2 + 5000) / 10_000);
+  return Math.floor((tenure.leaseFee * (tenure.leaseAreaM2 ?? areaM2) + 5000) / 10_000);
 }

@@ -3,13 +3,25 @@ export { useParcelLabel } from './hooks/useParcelLabel';
 export { useProductName } from './hooks/useProductName';
 export { LandView } from './components/LandView';
 export { ParcelDetailView, type ParcelPlantingSlots } from './components/ParcelDetailView';
-export { irrigationSchema, leasePaySchema, parcelStatusSchema, tenureTypeSchema } from './schemas';
+export {
+  irrigationSchema,
+  leasePaySchema,
+  materialUnitSchema,
+  parcelStatusSchema,
+  tenureTypeSchema,
+} from './schemas';
 export type {
   Irrigation,
+  MaterialUnit,
   Parcel,
   ParcelHistoryEntry,
+  ParcelPreview,
+  ParcelPreviewRequest,
   ParcelRowGroup,
   ParcelTenure,
   Product,
   RowGroup,
+  TrellisInterval,
+  TrellisPreview,
+  TrellisRequest,
 } from './types';

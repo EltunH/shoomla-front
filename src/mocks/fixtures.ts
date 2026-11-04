@@ -48,6 +48,9 @@ type FarmSettingsSeed = {
   terminologyL3: string | null;
   lockDate: string | null;
   updatedAt: string;
+  /** Kvartal wizard defaults, Registry → Tənzimləmələr (AN-23); prototype base values 2.2 m and «Kənd tərəfi». */
+  defaultRowSpacingCm: number | null;
+  defaultStartPoint: string | null;
 };
 
 /**
@@ -55,8 +58,22 @@ type FarmSettingsSeed = {
  * tests; the Sahib sets a lock through F9 (FINANCE_SPEC 7 seeded f1 2026-09-30, dropped in 17n).
  */
 export const seedFarmSettings = (): Record<string, FarmSettingsSeed> => ({
-  f1: { terminologyL2: null, terminologyL3: null, lockDate: null, updatedAt: STAMP },
-  f2: { terminologyL2: 'Parsel', terminologyL3: 'Blok', lockDate: null, updatedAt: STAMP },
+  f1: {
+    terminologyL2: null,
+    terminologyL3: null,
+    lockDate: null,
+    updatedAt: STAMP,
+    defaultRowSpacingCm: 220,
+    defaultStartPoint: 'Kənd tərəfi',
+  },
+  f2: {
+    terminologyL2: 'Parsel',
+    terminologyL3: 'Blok',
+    lockDate: null,
+    updatedAt: STAMP,
+    defaultRowSpacingCm: 200,
+    defaultStartPoint: 'Yol tərəfi',
+  },
 });
 
 /** Mutable: the lock PUT and tests change it; `resetMockDb` puts the seed back. */
@@ -183,15 +200,18 @@ export const PRODUCTS: Product[] = [
   { id: 'prd-f1-alma', farmId: 'f1', name: 'Alma' },
   { id: 'prd-f1-saftali', farmId: 'f1', name: 'Şaftalı' },
   { id: 'prd-f2-uzum', farmId: 'f2', name: 'Üzüm' },
+  // Same name as on f1, so a «Bağ» change in the wizard can keep the fruit (P:13067, I-143).
+  { id: 'prd-f2-alma', farmId: 'f2', name: 'Alma' },
 ];
 
 /**
  * Lakes (FIELD_WORK_SPEC 11.6): f1 «Göl №1» (form placeholder P:3533) irrigates f1k1 and f1k2 (parcel `lakeId`); the
  * second f1 lake is (mock) and serves nothing; f2 has none, so its irrigation offers only «Göl yoxdur».
  */
-export const LAKES: { id: string; farmId: string; name: string }[] = [
-  { id: 'lake-f1-1', farmId: 'f1', name: 'Göl №1' },
-  { id: 'lake-f1-2', farmId: 'f1', name: 'Göl №2' },
+// `source` (AN-131) uses the prototype's lake source names (P:10311).
+export const LAKES: { id: string; farmId: string; name: string; source: string | null }[] = [
+  { id: 'lake-f1-1', farmId: 'f1', name: 'Göl №1', source: 'Kanal / çay' },
+  { id: 'lake-f1-2', farmId: 'f1', name: 'Göl №2', source: 'Quyu / artezian' },
 ];
 
 export type ParcelSeed = Omit<Parcel, 'areaM2' | 'treeCount' | 'rowCount'>;

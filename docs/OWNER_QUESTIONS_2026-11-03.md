@@ -19,8 +19,31 @@ OQ-7 a, OQ-8 a, OQ-9 a, OQ-10 a, OQ-11 a, OQ-12 a, OQ-13 a.
   e.g. «13,1 t», «1 250 t»); below that kq, grouped. Threshold 1 000 kq as in the prototype (F2-07). Applies app-wide
   (audit pattern 8).
 - OQ-16 loss dialog date: **a**, no future date (same rule as Ziyan, OQ-5 a / F2-15).
+- OQ-18 drawer dismiss: owner «qırağa basanda bağlansın» — the kvartal wizard and every other drawer close on a click
+  outside, unlike the prototype (P:4976). Escape (asked again 2026-11-03, answer **b**): the wizard does not close on
+  Escape, only on a click outside, X and «Ləğv et».
+- OQ-19 numeric wizard fields: **a**, keep the text input that takes a decimal comma or point («2,2» / «2.2»), not the
+  prototype `type=number`.
 - OQ-17 remaining Əkmələr screens (Kvartallar list + KPIs, planting drawer, close / reopen season, sort modal,
   replant, loss void): **a**, an inventory for each and the same fix process.
+- OQ-20 row-sort split (2026-11-04): the owner data stores `rowSorts` on «Şaftalı bağı · 2-ci kvartal» and f1k1, and a
+  section change on such a kvartal shows the prototype's red block item (P:13141-13142); no current prototype code
+  writes `rowSorts`. Answer **a**: build per-row sort splits with the Əkmələr sort modal (OQ-17); the wizard block
+  item is added then, deferred until that phase.
+- OQ-21 invalid primary button on hover (2026-11-04): the prototype turns it dark green on hover through the global
+  `.agri-btn:hover` rule (P:33) while it stays inert (P:16662). Answer **a**: it stays grey on hover in the app.
+- OQ-22 half-filled row group (2026-11-04): the prototype drops a group with only «Cərgə sayı» and moves on
+  (P:12941-12943). Answer **b**: the step stays blocked and the group shows «Bu sahə məcburidir» on the missing field.
+- OQ-23 empty or 0 spacing (2026-11-04): the prototype saves the fallback 2,2 / 3 m (P:13095). Answer **a**: both
+  spacings stay required and above 0 (LAND_SPEC `rowSpacingCm` >= 1).
+- OQ-24 impact modal on a click outside (owner 2026-11-04: «bunu danışmışıq», already answered by OQ-18): it closes
+  like «Geri qayıt», nothing is saved and the wizard stays open; Escape does the same (the wizard itself stays open on
+  Escape, OQ-18 b).
+- Data start (owner 2026-11-04): the backend starts empty; there is no legacy data to migrate. Mock data only shows
+  how screens work; real data is entered once the orchards are integrated. Prototype states built for legacy data
+  (free-text owners, stored row-sort splits) are not app states.
+  Exception: the system seed data (units such as kq, ha, metr; the system materials; system categories) ships with
+  the backend. It is never deleted or edited, only deactivated and activated again.
 
 Citations: `P:n` = `sources/agri FMS.dc.html` (export of 2026-11-03); «29.10 P:n» = the version the app was built
 from (`git show 4111b59~1:"sources/agri FMS.dc.html"`); app paths are repo paths; `az.json` =

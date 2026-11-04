@@ -26,6 +26,8 @@ type DrawerProps = {
   description?: ReactNode;
   footer?: ReactNode;
   width?: keyof typeof WIDTHS;
+  /** false = Escape does not close it (kvartal wizard, owner OQ-18 b); a click outside still does. */
+  closeOnEscape?: boolean;
   children?: ReactNode;
 };
 
@@ -37,6 +39,7 @@ export function Drawer({
   description,
   footer,
   width = 'lg',
+  closeOnEscape = true,
   children,
 }: DrawerProps) {
   const { t } = useTranslation();
@@ -46,6 +49,9 @@ export function Drawer({
         <Dialog.Overlay className="fixed inset-0 z-50 animate-fade bg-overlay" />
         <Dialog.Content
           onInteractOutside={keepOpenOnToast}
+          {...(closeOnEscape
+            ? {}
+            : { onEscapeKeyDown: (event: KeyboardEvent) => event.preventDefault() })}
           {...(description ? {} : { 'aria-describedby': undefined })}
           className={cn(
             'fixed inset-y-0 right-0 z-50 flex w-full animate-drawer flex-col bg-surface shadow-drawer',

@@ -2,6 +2,7 @@ export {
   farmSettingsSchema,
   useFarmLockDates,
   useFarmSettingsList,
+  useFarmSettingsQuery,
   useLockPreviewQuery,
   useSetLockDateMutation,
   type LockOpenItems,

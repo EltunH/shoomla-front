@@ -1,25 +1,30 @@
+import { CircleAlert } from 'lucide-react';
+import { useState } from 'react';
 import { useWatch, type UseFormReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { TEXT_MAX } from '@/features/land/schemas';
 import type { ParcelFormValues, TenureType } from '@/features/land/types';
-import { usePartyPickerQuery } from '@/features/registry';
+import { PartyFormDialog, usePartyPickerQuery } from '@/features/registry';
 import { useFieldError } from '@/shared/i18n';
 import { Field, Input, Select } from '@/shared/ui';
+import { PANEL_INPUT, SmallField } from './SmallField';
 
 type FormProps = { form: UseFormReturn<ParcelFormValues> };
 
 // Prototype offers three kinds (P:12733); SUBLEASE is shown only for a parcel that already has it (L-10).
 const OFFERED: readonly TenureType[] = ['OWNED', 'LEASE', 'SHARE_LEASE'];
+/** Option value of «+ Yeni torpaq sahibi…» (P:13078): opens the Registry form instead of picking. */
+const NEW_OWNER = '__new';
 
-/** «Mülkiyyət» select, next to «Suvarma» in the step-1 grid. */
+/** «Mülkiyyət» select, next to «Suvarma» in the step-1 grid; no asterisk, like the prototype (P:5406). */
 export function TenureSelect({ form }: FormProps) {
   const { t } = useTranslation();
   const tenure = useWatch({ control: form.control, name: 'tenure' });
   const kinds = OFFERED.includes(tenure) ? OFFERED : [...OFFERED, tenure];
   return (
-    <Field label={t('land.wizard.tenure')} size="large" required>
+    <Field label={t('land.wizard.tenure')} size="large">
       {(control) => (
-        <Select {...control} {...form.register('tenure')}>
+        <Select {...control} {...form.register('tenure', { deps: ['leaseEnd'] })}>
           {kinds.map((kind) => (
             <option key={kind} value={kind}>
               {t(`land.tenure.types.${kind}`)}
@@ -32,17 +37,19 @@ export function TenureSelect({ form }: FormProps) {
 }
 
 /**
- * Landowner and lease terms under the step-1 grid (backend 3.04). Owned land shows neither (L-11) and a share lease
- * has no fee or schedule (L-12), because the backend rejects them there.
+ * «Torpaq sahibi» from the Registry landowners, with «+ Yeni torpaq sahibi…» opening the Registry form; the new owner
+ * is picked (P:13069). Required on both leases, hidden on owned land (owner OQ-8 a).
  */
-export function TenureDetails({ form, farmId }: FormProps & { farmId: string }) {
+export function OwnerField({ form }: FormProps) {
   const { t } = useTranslation();
   const fieldError = useFieldError();
-  const landowners = usePartyPickerQuery(farmId, 'LANDOWNER');
+  const farmId = useWatch({ control: form.control, name: 'farmId' });
   const tenure = useWatch({ control: form.control, name: 'tenure' });
-  const { errors } = form.formState;
+  const ownerPartyId = useWatch({ control: form.control, name: 'ownerPartyId' });
+  const landowners = usePartyPickerQuery(farmId, 'LANDOWNER');
+  const [isAdding, setAdding] = useState(false);
   if (tenure === 'OWNED') return null;
-
+  const owner = form.register('ownerPartyId');
   return (
     <>
       <Field
@@ -50,74 +57,148 @@ export function TenureDetails({ form, farmId }: FormProps & { farmId: string }) 
         size="large"
         required
         hint={t('land.wizard.ownerHint')}
-        error={fieldError(errors.ownerPartyId)}
+        error={fieldError(form.formState.errors.ownerPartyId)}
       >
         {(control) => (
-          <Select {...control} {...form.register('ownerPartyId')}>
+          <Select
+            {...control}
+            {...owner}
+            // Controlled, so an owner added in the Registry shows once the list has it.
+            value={ownerPartyId}
+            onChange={(event) => {
+              if (event.target.value === NEW_OWNER) {
+                setAdding(true);
+                return;
+              }
+              void owner.onChange(event);
+            }}
+            // «Bu sahə məcburidir» only after the user left the field, never on switching to a lease (P:5417-5421).
+            onBlur={(event) => {
+              void owner.onBlur(event);
+              void form.trigger('ownerPartyId');
+            }}
+          >
             <option value="">{t('land.wizard.ownerPlaceholder')}</option>
             {landowners.data?.map((party) => (
               <option key={party.id} value={party.id}>
                 {party.name}
               </option>
             ))}
+            <option value={NEW_OWNER}>{t('land.wizard.ownerNew')}</option>
           </Select>
         )}
       </Field>
-      <fieldset className="rounded-card-sm border border-border p-4">
-        <legend className="px-1 text-caption font-bold tracking-[0.06em] text-subtle uppercase">
-          {t('land.wizard.leasePanel')}
-        </legend>
-        <div className="grid gap-3 md:grid-cols-2">
-          {tenure !== 'SHARE_LEASE' && (
-            <>
-              <Field
-                label={t('land.wizard.leaseFee')}
-                size="large"
-                showOptional
-                error={fieldError(errors.leaseFee)}
-              >
-                {(control) => (
-                  <Input
-                    {...control}
-                    {...form.register('leaseFee')}
-                    inputMode="decimal"
-                    placeholder={t('land.wizard.leaseFeePlaceholder')}
-                  />
-                )}
-              </Field>
-              <Field label={t('land.wizard.leasePay')} size="large">
-                {(control) => (
-                  <Select {...control} {...form.register('leasePay')}>
-                    <option value="ANNUAL">{t('land.tenure.pay.ANNUAL')}</option>
-                    <option value="QUARTERLY">{t('land.tenure.pay.QUARTERLY')}</option>
-                  </Select>
-                )}
-              </Field>
-            </>
-          )}
-          <Field
-            label={t('land.wizard.contractNo')}
-            size="large"
-            showOptional
-            error={fieldError(errors.contractNo)}
-          >
-            {(control) => (
-              <Input {...control} {...form.register('contractNo')} maxLength={TEXT_MAX} />
-            )}
-          </Field>
-          <Field label={t('land.wizard.leaseStart')} size="large" showOptional>
-            {(control) => <Input {...control} {...form.register('leaseStart')} type="date" />}
-          </Field>
-          <Field
-            label={t('land.wizard.leaseEnd')}
-            size="large"
-            showOptional
-            error={fieldError(errors.leaseEnd)}
-          >
-            {(control) => <Input {...control} {...form.register('leaseEnd')} type="date" />}
-          </Field>
-        </div>
-      </fieldset>
+      <PartyFormDialog
+        open={isAdding}
+        onOpenChange={setAdding}
+        type="LANDOWNER"
+        farmId={farmId}
+        party={null}
+        canDelete={false}
+        onDelete={() => undefined}
+        onSaved={(party) =>
+          form.setValue('ownerPartyId', party.id, { shouldDirty: true, shouldValidate: true })
+        }
+      />
     </>
+  );
+}
+
+/**
+ * «İcarə şərtləri» on both leases: fee, contract area, schedule, dates in a grey box with the title inside
+ * (P:5427-5439). A share lease keeps the fee and schedule too (owner OQ-8 a; the backend refuses them there, AN-129).
+ */
+export function LeasePanel({ form }: FormProps) {
+  const { t } = useTranslation();
+  const fieldError = useFieldError();
+  const tenure = useWatch({ control: form.control, name: 'tenure' });
+  const { errors } = form.formState;
+  if (tenure === 'OWNED') return null;
+  const dateError = fieldError(errors.leaseEnd);
+
+  return (
+    <section
+      aria-label={t('land.wizard.leasePanel')}
+      className="flex flex-col gap-[10px] rounded-[11px] border border-divider bg-canvas px-[14px] py-3"
+    >
+      <p className="text-[11px] font-bold tracking-[0.03em] text-subtle uppercase">
+        {t('land.wizard.leasePanel')}
+      </p>
+      {/* Two columns on every width, like the prototype (P:5430). */}
+      <div className="grid grid-cols-2 gap-[10px]">
+        <SmallField label={t('land.wizard.leaseFee')} error={fieldError(errors.leaseFee)}>
+          {(id) => (
+            <Input
+              id={id}
+              {...form.register('leaseFee')}
+              aria-invalid={Boolean(errors.leaseFee)}
+              inputMode="decimal"
+              placeholder={t('land.wizard.leaseFeePlaceholder')}
+              className={PANEL_INPUT}
+            />
+          )}
+        </SmallField>
+        <SmallField label={t('land.wizard.leaseArea')} error={fieldError(errors.leaseArea)}>
+          {(id) => (
+            <Input
+              id={id}
+              {...form.register('leaseArea')}
+              aria-invalid={Boolean(errors.leaseArea)}
+              inputMode="decimal"
+              placeholder={t('land.wizard.leaseAreaPlaceholder')}
+              className={PANEL_INPUT}
+            />
+          )}
+        </SmallField>
+        <SmallField label={t('land.wizard.leasePay')}>
+          {(id) => (
+            <Select id={id} {...form.register('leasePay')} className={`${PANEL_INPUT} px-2`}>
+              <option value="ANNUAL">{t('land.tenure.pay.ANNUAL')}</option>
+              <option value="QUARTERLY">{t('land.tenure.pay.QUARTERLY')}</option>
+            </Select>
+          )}
+        </SmallField>
+        <SmallField label={t('land.wizard.leaseStart')}>
+          {(id) => (
+            <Input
+              id={id}
+              {...form.register('leaseStart', { deps: ['leaseEnd'] })}
+              type="date"
+              className={`${PANEL_INPUT} h-9 py-0`}
+            />
+          )}
+        </SmallField>
+        <SmallField label={t('land.wizard.leaseEnd')}>
+          {(id) => (
+            <Input
+              id={id}
+              {...form.register('leaseEnd')}
+              aria-invalid={Boolean(errors.leaseEnd)}
+              type="date"
+              className={`${PANEL_INPUT} h-9 py-0`}
+            />
+          )}
+        </SmallField>
+        {/* App-only field after the prototype's five (I-51, owner OQ-5 a). */}
+        <SmallField label={t('land.wizard.contractNo')} error={fieldError(errors.contractNo)}>
+          {(id) => (
+            <Input
+              id={id}
+              {...form.register('contractNo')}
+              maxLength={TEXT_MAX}
+              className={PANEL_INPUT}
+            />
+          )}
+        </SmallField>
+      </div>
+      {dateError && (
+        <div className="flex items-center gap-[7px]">
+          <CircleAlert aria-hidden className="size-[13px] shrink-0 text-danger" />
+          <span role="alert" className="text-badge font-semibold text-danger">
+            {dateError}
+          </span>
+        </div>
+      )}
+    </section>
   );
 }

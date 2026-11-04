@@ -29,6 +29,8 @@ type SearchSelectProps = Partial<FieldControlProps> & {
   ref?: Ref<HTMLInputElement>;
   /** Read-only: the chosen label stays, no list and no «×». */
   disabled?: boolean;
+  /** false = no «×» (the kvartal wizard fruit picker, P:5389). */
+  clearable?: boolean;
   /** The person pickers pad 10px 12px, the material picker 9px 11px (prototype P:5088 vs P:5066). */
   inputClassName?: string;
 };
@@ -53,6 +55,7 @@ export function SearchSelect({
   add,
   inputClassName,
   disabled = false,
+  clearable = true,
   ref,
   controlSize,
   ...control
@@ -131,9 +134,9 @@ export function SearchSelect({
         }}
         onBlur={close}
         onKeyDown={onKeyDown}
-        className={cn(inputClassName, 'pr-[34px]')}
+        className={cn(inputClassName, clearable && 'pr-[34px]')}
       />
-      {value && !disabled && (
+      {value && !disabled && clearable && (
         <button
           type="button"
           aria-label={t('common.actions.clear')}

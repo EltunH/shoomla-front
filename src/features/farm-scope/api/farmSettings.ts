@@ -18,6 +18,12 @@ export const farmSettingsSchema = z.object({
   terminologyL3: z.string().nullable(),
   lockDate: z.string().nullish(),
   updatedAt: z.string().nullish(),
+  /**
+   * NOT IN BACKEND YET (docs/API_NEEDS.md AN-23): kvartal wizard defaults `cfg_row_space` / `cfg_start_point`
+   * (Registry → Tənzimləmələr). (inferred) names; null = the prototype base default.
+   */
+  defaultRowSpacingCm: z.number().int().nullish(),
+  defaultStartPoint: z.string().nullish(),
 });
 
 /** Work the lock would freeze unfinished (S16:169, R52-Q4): a warning only, never a block. */

@@ -1,5 +1,6 @@
 import type { ParseKeys } from 'i18next';
 import { isApiError } from '@/shared/api';
+import { parcelFormSchema } from './schemas';
 import type { ParcelFormValues } from './types';
 
 export const WIZARD_STEPS = ['place', 'rows', 'sections', 'material'] as const;
@@ -7,7 +8,9 @@ export const WIZARD_STEPS = ['place', 'rows', 'sections', 'material'] as const;
 /** Fields validated before leaving each step (index = step). */
 export const STEP_FIELDS: readonly (readonly (keyof ParcelFormValues)[])[] = [
   [
+    'farmId',
     'productId',
+    'position',
     'rowSpacing',
     'treeSpacing',
     'irrigation',
@@ -16,6 +19,7 @@ export const STEP_FIELDS: readonly (readonly (keyof ParcelFormValues)[])[] = [
     'tenure',
     'ownerPartyId',
     'leaseFee',
+    'leaseArea',
     'leasePay',
     'contractNo',
     'leaseStart',
@@ -25,6 +29,13 @@ export const STEP_FIELDS: readonly (readonly (keyof ParcelFormValues)[])[] = [
   ['hasSections', 'sections', 'sectionGap'],
   ['materialNote'],
 ];
+
+/** The form rules of one step hold (the backend's live checks come on top, from the preview). */
+export function isStepValid(values: ParcelFormValues, step: number) {
+  const fields = new Set<PropertyKey>(STEP_FIELDS[step] ?? []);
+  const result = parcelFormSchema.safeParse(values);
+  return result.success || !result.error.issues.some((issue) => fields.has(issue.path[0] ?? ''));
+}
 
 type WizardError =
   | { kind: 'step'; step: number; messageKey: ParseKeys }

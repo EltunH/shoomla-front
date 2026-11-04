@@ -1,6 +1,6 @@
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, skipToken, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import type { Page } from '@/shared/api';
-import type { ParcelStatus } from '../types';
+import type { ParcelPreviewRequest, ParcelStatus } from '../types';
 import { landApi, landKeys } from './landApi';
 
 const nextPage = ({ meta }: Page<unknown>) =>
@@ -79,5 +79,17 @@ export function useLeaseScheduleQuery(farmId: string, parcelId: string) {
   return useQuery({
     queryKey: landKeys.leaseSchedule(farmId, parcelId),
     queryFn: ({ signal }) => landApi.leaseSchedule(farmId, parcelId, signal),
+  });
+}
+
+/**
+ * Wizard figures from the backend dry run (AN-15); the last answer stays while the next one loads. null = no fruit
+ * picked yet.
+ */
+export function useParcelPreviewQuery(body: ParcelPreviewRequest | null) {
+  return useQuery({
+    queryKey: body ? landKeys.preview(body) : [...landKeys.all, 'preview'],
+    queryFn: body ? ({ signal }) => landApi.preview(body, signal) : skipToken,
+    placeholderData: keepPreviousData,
   });
 }

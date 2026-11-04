@@ -86,8 +86,14 @@ function HistoryRows({ entries, actionTitle, emptyText }: HistoryRowsProps) {
           className="flex items-center gap-3 border-t border-divider py-[9px] first:border-t-0"
         >
           <span aria-hidden className="size-2 shrink-0 rounded-full bg-brand-600" />
-          <span className="flex-1 text-body font-semibold text-ink-2">
-            {actionTitle(entry.action)}
+          <span className="min-w-0 flex-1">
+            <span className="block text-body font-semibold text-ink-2">
+              {actionTitle(entry.action)}
+            </span>
+            {/* The backend's change note under the title (P:625, AN-133). */}
+            {entry.note && (
+              <span className="mt-px block text-badge leading-[1.45] text-muted">{entry.note}</span>
+            )}
           </span>
           <span className="text-label text-muted">{entry.actorName}</span>
           <span className="text-label text-subtle tnum">{formatDate(entry.at)}</span>

@@ -5,6 +5,7 @@ import {
   lakeSchema,
   leaseScheduleSchema,
   parcelHistoryEntrySchema,
+  parcelPreviewSchema,
   parcelRowGroupSchema,
   parcelSchema,
   parcelTenureSchema,
@@ -12,6 +13,7 @@ import {
 } from '../schemas';
 import type {
   CreateParcelRequest,
+  ParcelPreviewRequest,
   ParcelStatus,
   UpdateParcelRequest,
   UpdateTenureRequest,
@@ -42,6 +44,8 @@ export const landKeys = {
     [...landKeys.parcel(farmId, parcelId), 'lease-schedule'] as const,
   products: (farmId: string) => [...landKeys.farm(farmId), 'products'] as const,
   lakes: (farmId: string) => [...landKeys.farm(farmId), 'lakes'] as const,
+  preview: (body: ParcelPreviewRequest) =>
+    [...landKeys.farm(body.farmId), 'preview', body] as const,
 };
 
 export const landApi = {
@@ -90,6 +94,13 @@ export const landApi = {
     }),
   updateTenure: (parcelId: string, body: UpdateTenureRequest) =>
     apiRequest(`/parcels/${id(parcelId)}/tenure`, parcelTenureSchema, { method: 'PATCH', body }),
+  /** Wizard figures while typing (AN-15). NOT IN BACKEND YET, mocked in MSW. */
+  preview: (body: ParcelPreviewRequest, signal?: AbortSignal) =>
+    apiRequest('/parcels/preview', parcelPreviewSchema, {
+      method: 'POST',
+      body,
+      ...signalOption(signal),
+    }),
   create: (body: CreateParcelRequest) =>
     apiRequest('/parcels', parcelSchema, { method: 'POST', body }),
   update: (parcelId: string, body: UpdateParcelRequest) =>

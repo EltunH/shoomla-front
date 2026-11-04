@@ -27,6 +27,11 @@ owner's latest data export (outside the repo).
 4. Claims: any wiki or doc sentence the phase added that says «matches», «parity equal», «not in the prototype» or
    «no demo X» needs evidence; an unsupported one is a finding.
 
+5. One pass, everything (owner 2026-11-04, after six wizard rounds): walk every row, not only what changed, and for
+   every input and button run the same edge set on both sides: empty, 0, half-filled group, invalid value, hover,
+   disabled, double click, Escape / outside click. Report every finding and every owner question in this one report;
+   a later round only re-checks the fixes.
+
 Rules: read only, edit no repo file except its report; every finding with P:line and file:line or a measurement;
 «not verified» where it could not check.
 

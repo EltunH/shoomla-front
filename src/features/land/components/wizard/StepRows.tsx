@@ -1,89 +1,173 @@
-import { Plus, X } from 'lucide-react';
-import { useFieldArray, type UseFormReturn } from 'react-hook-form';
-import { useTranslation } from 'react-i18next';
+import { CircleAlert, Plus, TriangleAlert, X } from 'lucide-react';
+import { Trans, useTranslation } from 'react-i18next';
+import { useFieldArray, useWatch, type UseFormReturn } from 'react-hook-form';
 import { useFieldError } from '@/shared/i18n';
-import { Button, Callout, Field, IconButton, Input } from '@/shared/ui';
-import { ARRAY_MAX } from '@/features/land/schemas';
-import type { ParcelFormValues } from '@/features/land/types';
+import { formatMetres, formatNumber } from '@/shared/lib/format';
+import { IconButton, Input } from '@/shared/ui';
+import { ARRAY_MAX, parseDecimal } from '@/features/land/schemas';
+import type { ParcelFormValues, ParcelPreview } from '@/features/land/types';
+import { ParcelSummary } from './ParcelSummary';
+import { SMALL_INPUT, SmallField } from './SmallField';
 
-/** Step 2 «Cərgələr»: row groups. No live area/tree preview: the backend computes them (LAND_SPEC L-6). */
-export function StepRows({ form }: { form: UseFormReturn<ParcelFormValues> }) {
+type StepRowsProps = { form: UseFormReturn<ParcelFormValues>; preview: ParcelPreview | undefined };
+
+/**
+ * Step 2 «Cərgələr»: row groups (P:5468-5514). Ranges, auto trees and lengths, the R-29 check and the summary are the
+ * backend's preview (AN-15, AN-21); the step only formats them.
+ */
+export function StepRows({ form, preview }: StepRowsProps) {
   const { t } = useTranslation();
   const fieldError = useFieldError();
   const groups = useFieldArray({ control: form.control, name: 'rowGroups' });
+  const typed = useWatch({ control: form.control, name: 'rowGroups' });
+  const treeSpacing = useWatch({ control: form.control, name: 'treeSpacing' });
   const groupErrors = form.formState.errors.rowGroups;
 
   return (
-    <div className="flex flex-col gap-[14px]">
-      <p className="text-compact text-muted">{t('land.wizard.rowsIntro')}</p>
+    <div className="flex flex-col gap-3">
+      <p className="text-compact leading-[1.55] text-muted">
+        <Trans
+          i18nKey="land.wizard.rowsIntro"
+          components={{ b: <b className="text-ink-2" />, n: <span className="tabular-nums" /> }}
+        />
+      </p>
       {groups.fields.map((group, index) => {
         const errors = groupErrors?.[index];
+        const figures = preview?.groups[index];
+        const value = typed[index];
+        const autoLength = figures?.autoLengthCm ?? null;
         return (
-          <fieldset key={group.id} className="relative rounded-card-sm border border-border p-4">
-            <legend className="px-1 text-body font-bold text-ink">
-              {t('land.wizard.groupTitle', { n: index + 1 })}
-            </legend>
-            {groups.fields.length > 1 && (
-              <IconButton
-                label={t('land.wizard.removeGroup', { n: index + 1 })}
-                icon={<X className="size-4" />}
-                onClick={() => groups.remove(index)}
-                className="absolute top-1 right-1"
-              />
-            )}
-            <div className="grid gap-[14px] md:grid-cols-3">
-              <Field
-                label={t('land.wizard.rowCount')}
-                required
-                error={fieldError(errors?.rowCount)}
-              >
-                {(control) => (
+          <section
+            key={group.id}
+            aria-label={t('land.wizard.groupTitle', { n: index + 1 })}
+            className="rounded-[11px] border border-border px-[13px] py-3"
+          >
+            <div className="mb-[10px] flex items-center gap-[9px]">
+              <span className="text-label font-bold text-brand-700">
+                {t('land.wizard.groupTitle', { n: index + 1 })}
+              </span>
+              <span className="text-badge font-semibold text-subtle tabular-nums">
+                {figures?.fromRow != null && figures.toRow != null
+                  ? t('land.wizard.groupRange', { from: figures.fromRow, to: figures.toRow })
+                  : '—'}
+              </span>
+              <span className="ml-auto text-badge font-bold text-brand-600 tabular-nums">
+                {t('land.wizard.groupTrees', { value: formatNumber(figures?.treesPerRow ?? 0) })}
+              </span>
+              {groups.fields.length > 1 && (
+                <IconButton
+                  label={t('land.wizard.removeGroup', { n: index + 1 })}
+                  icon={<X className="size-[14px]" />}
+                  onClick={() => groups.remove(index)}
+                  // 28px like the prototype (P:5477).
+                  className="size-7 rounded-[7px]"
+                />
+              )}
+            </div>
+            {/* Three columns on every width, like the prototype (P:5480). A started group shows what it
+                still misses at once (`deps`), not only on the field typed in (owner OQ-22 b). */}
+            <div className="grid grid-cols-3 gap-[10px]">
+              <SmallField label={t('land.wizard.rowCount')} error={fieldError(errors?.rowCount)}>
+                {(id) => (
                   <Input
-                    {...control}
-                    {...form.register(`rowGroups.${index}.rowCount`)}
+                    id={id}
+                    {...form.register(`rowGroups.${index}.rowCount`, {
+                      deps: [`rowGroups.${index}.treesPerRow`, `rowGroups.${index}.length`],
+                    })}
+                    aria-invalid={Boolean(errors?.rowCount)}
                     inputMode="numeric"
                     placeholder="15"
+                    className={SMALL_INPUT}
                   />
                 )}
-              </Field>
-              <Field
+              </SmallField>
+              <SmallField
                 label={t('land.wizard.treesPerRow')}
-                showOptional
                 error={fieldError(errors?.treesPerRow)}
               >
-                {(control) => (
+                {(id) => (
                   <Input
-                    {...control}
-                    {...form.register(`rowGroups.${index}.treesPerRow`)}
+                    id={id}
+                    {...form.register(`rowGroups.${index}.treesPerRow`, {
+                      deps: [`rowGroups.${index}.rowCount`, `rowGroups.${index}.length`],
+                    })}
+                    aria-invalid={Boolean(errors?.treesPerRow)}
                     inputMode="numeric"
+                    placeholder={
+                      figures?.treesPerRow
+                        ? String(figures.treesPerRow)
+                        : t('land.wizard.autoTrees')
+                    }
+                    className={SMALL_INPUT}
                   />
                 )}
-              </Field>
-              <Field label={t('land.wizard.length')} required error={fieldError(errors?.length)}>
-                {(control) => (
+              </SmallField>
+              <SmallField
+                label={t('land.wizard.length')}
+                note={t('land.wizard.lengthAuto')}
+                error={fieldError(errors?.length)}
+              >
+                {(id) => (
                   <Input
-                    {...control}
-                    {...form.register(`rowGroups.${index}.length`)}
+                    id={id}
+                    {...form.register(`rowGroups.${index}.length`, {
+                      deps: [`rowGroups.${index}.rowCount`, `rowGroups.${index}.treesPerRow`],
+                    })}
+                    aria-invalid={Boolean(errors?.length)}
                     inputMode="decimal"
-                    placeholder="150"
+                    title={t('land.wizard.lengthTitle')}
+                    placeholder={
+                      autoLength === null ? t('land.wizard.autoLength') : formatMetres(autoLength)
+                    }
+                    className={`${SMALL_INPUT} border-brand-200 bg-brand-50`}
                   />
                 )}
-              </Field>
+              </SmallField>
             </div>
-          </fieldset>
+            {figures?.isTooShort && (
+              <div className="mt-[9px] flex items-start gap-[7px] rounded-[8px] border border-danger-border bg-danger-tint px-[11px] py-2">
+                <CircleAlert aria-hidden className="mt-px size-[13px] shrink-0 text-danger" />
+                <span
+                  role="alert"
+                  className="text-[11px] leading-[1.45] font-semibold text-danger-strong"
+                >
+                  {t('land.wizard.lengthTooShort', {
+                    gap: treeSpacing,
+                    trees: value?.treesPerRow ?? '',
+                    min: formatMetres(autoLength ?? 0),
+                    // The parsed length, «100.0» shows «100» (P:12932).
+                    length: String(parseDecimal(value?.length ?? '')).replace('.', ','),
+                  })}
+                </span>
+              </div>
+            )}
+            {figures?.isLongAuto && (
+              <div className="mt-[9px] flex items-start gap-[7px] rounded-[8px] border border-warning-soft bg-warning-tint px-[11px] py-2">
+                <TriangleAlert
+                  aria-hidden
+                  className="mt-px size-[13px] shrink-0 text-warning-strong"
+                />
+                <span className="text-[11px] leading-[1.45] text-warning-strong">
+                  {t('land.wizard.lengthLongAuto', { length: formatMetres(autoLength ?? 0) })}
+                </span>
+              </div>
+            )}
+          </section>
         );
       })}
       {groups.fields.length < ARRAY_MAX && (
-        <Button
-          variant="secondary"
-          className="self-start"
+        <button
+          type="button"
           onClick={() => groups.append({ rowCount: '', treesPerRow: '', length: '' })}
+          className="flex items-center justify-center gap-[7px] rounded-callout border border-dashed border-disabled bg-surface p-3 text-body font-semibold text-ink-3 hover:brightness-[0.97]"
         >
           <Plus aria-hidden className="size-[15px]" />
           {t('land.wizard.addGroup')}
-        </Button>
+        </button>
       )}
-      <Callout>{t('land.wizard.noPreview')}</Callout>
+      <div className="rounded-callout border border-divider bg-canvas px-[14px] py-3">
+        <ParcelSummary preview={preview} />
+      </div>
     </div>
   );
 }

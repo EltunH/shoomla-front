@@ -2,11 +2,14 @@
 // a phase's screens is a row with a status and its evidence, so nothing is cut silently. Fails when a row has no
 // valid status / reference, a built row points at a missing file or line, or an inventory is not `complete` with a
 // parity gate report that says `Result: pass`.
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { basename, dirname, join, resolve } from 'node:path';
 
 const ROOT = join(import.meta.dirname, '..');
-const DIR = process.argv[2] ? resolve(ROOT, process.argv[2]) : join(ROOT, 'docs', 'inventory');
+const target = process.argv[2] ? resolve(ROOT, process.argv[2]) : join(ROOT, 'docs', 'inventory');
+// One inventory file or a folder of them.
+const isFile = existsSync(target) && statSync(target).isFile();
+const DIR = isFile ? dirname(target) : target;
 const PROTOTYPE_LINE = /\bP:\d+/;
 /** What each status needs in the reference column. */
 const REFERENCE = {
@@ -18,7 +21,11 @@ const REFERENCE = {
 };
 
 const errors = [];
-const files = existsSync(DIR) ? readdirSync(DIR).filter((name) => name.endsWith('.md')) : [];
+const files = isFile
+  ? [basename(target)]
+  : existsSync(DIR)
+    ? readdirSync(DIR).filter((name) => name.endsWith('.md'))
+    : [];
 for (const name of files) {
   const text = readFileSync(join(DIR, name), 'utf8');
   const fail = (message) => errors.push(`${name}: ${message}`);

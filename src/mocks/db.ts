@@ -1,4 +1,4 @@
-import type { Parcel, ParcelHistoryEntry } from '@/features/land';
+import type { MaterialUnit, Parcel, ParcelHistoryEntry } from '@/features/land';
 import type { Transfer } from '@/features/materials';
 import type { Party } from '@/features/registry';
 import {
@@ -96,6 +96,19 @@ export const db = {
   tokens: new Map<string, string>(),
   /** Idempotency: POST clientUuid -> created record id. */
   createdByClient: new Map<string, string>(),
+  /** Trellis stock «sahədə» records written by the kvartal wizard (AN-128); the seed has none. */
+  fieldMaterials: [] as FieldMaterial[],
+};
+
+export type FieldMaterial = {
+  id: string;
+  parcelId: string;
+  name: string;
+  unit: MaterialUnit;
+  quantityMilli: number;
+  fromRow: number;
+  toRow: number;
+  note: string | null;
 };
 
 export function resetMockDb() {
@@ -133,6 +146,7 @@ export function resetMockDb() {
   db.writeOffDeleted.clear();
   db.tokens.clear();
   db.createdByClient.clear();
+  db.fieldMaterials = [];
   Object.assign(FARM_SETTINGS, seedFarmSettings());
 }
 

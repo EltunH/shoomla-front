@@ -1,9 +1,10 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { env } from '@/shared/config/env';
 import { server } from './server';
-import i18n from 'i18next';
+import i18n, { type ParseKeys } from 'i18next';
 import { MODULE_PATHS, ROUTES } from '@/shared/config/routes';
+import { db } from '@/mocks/db';
 import { renderApp, signInAs } from './renderApp';
 
 const t = i18n.t.bind(i18n);
@@ -25,69 +26,341 @@ test('lists the parcels of the selected orchard grouped by fruit, with backend f
   expect(screen.getByText('15 616')).toBeInTheDocument();
 });
 
-test('creates a parcel through the wizard and opens it', async () => {
-  signInAs('sahib@shoomla.az');
-  const { user, router } = renderApp(MODULE_PATHS.orchards);
-  await findTable();
-  await user.click(screen.getByRole('button', { name: t('land.add', { term: 'Kvartal' }) }));
+type User = ReturnType<typeof renderApp>['user'];
 
+// Every wizard step waits out the 400 ms click lock, so a full walk takes a few seconds under a loaded runner.
+vi.setConfig({ testTimeout: 20_000 });
+
+/**
+ * The wizard's primary waits for the backend preview (grey until then, P:16662) and ignores a second click inside its
+ * 400 ms lock (P:14786); a test click waits for both.
+ */
+async function clickPrimary(user: User, drawer: HTMLElement, name: string) {
+  const button = within(drawer).getByRole('button', { name });
+  await waitFor(() => expect(button).toBeEnabled());
+  await new Promise((resolve) => setTimeout(resolve, 450));
+  await user.click(button);
+}
+
+const next = (user: User, drawer: HTMLElement) => clickPrimary(user, drawer, t('land.wizard.next'));
+const field = (drawer: HTMLElement, key: ParseKeys) =>
+  within(drawer).getByLabelText(t(key), { exact: false });
+
+/** Opens the create wizard, picks «Alma» and fills one row group. */
+async function startParcel(rows = '20', length = '150') {
+  signInAs('sahib@shoomla.az');
+  const view = renderApp(MODULE_PATHS.orchards);
+  await findTable();
+  await view.user.click(screen.getByRole('button', { name: t('land.add', { term: 'Kvartal' }) }));
   const drawer = await screen.findByRole('dialog');
   // Search picker (prototype `mkSel`): focus opens the list, a click picks.
-  await user.click(within(drawer).getByLabelText(t('land.wizard.product'), { exact: false }));
-  await user.click(await within(drawer).findByRole('option', { name: 'Alma' }));
-  await user.click(within(drawer).getByRole('button', { name: t('land.wizard.next') }));
-  await user.type(within(drawer).getByLabelText(t('land.wizard.rowCount'), { exact: false }), '20');
-  await user.type(within(drawer).getByLabelText(t('land.wizard.length'), { exact: false }), '150');
-  await user.click(within(drawer).getByRole('button', { name: t('land.wizard.next') }));
-  await user.click(within(drawer).getByRole('button', { name: t('land.wizard.next') }));
-  await user.click(
-    within(drawer).getByRole('button', { name: t('land.wizard.create', { term: 'Kvartal' }) }),
-  );
+  await view.user.click(field(drawer, 'land.wizard.product'));
+  await view.user.click(await within(drawer).findByRole('option', { name: 'Alma' }));
+  await next(view.user, drawer);
+  await view.user.type(field(drawer, 'land.wizard.rowCount'), rows);
+  if (length) await view.user.type(field(drawer, 'land.wizard.length'), length);
+  return { ...view, drawer };
+}
+
+test('creates a parcel through the wizard and opens it', async () => {
+  const { user, drawer, router } = await startParcel();
+  await next(user, drawer);
+  await next(user, drawer);
+  await clickPrimary(user, drawer, t('land.wizard.create'));
 
   // The new Alma parcel is appended after the three existing ones.
   expect(await screen.findByRole('heading', { name: /4-cü kvartal · Alma/ })).toBeInTheDocument();
   expect(router.state.location.pathname).toMatch(/^\/orchards\/prc-/);
+  // The backend's history note (AN-133, P:13113): 20 × 150 m × 2,2 m.
+  expect(await screen.findByText('20 cərgə · 0,66 ha · seksiyasız')).toBeInTheDocument();
 });
 
-test('client validation stops an empty start point on the first step', async () => {
+test('the wizard shows the prototype texts and the backend figures while typing', async () => {
   signInAs('sahib@shoomla.az');
   const { user } = renderApp(MODULE_PATHS.orchards);
   await findTable();
   await user.click(screen.getByRole('button', { name: t('land.add', { term: 'Kvartal' }) }));
   const drawer = await screen.findByRole('dialog');
-  await user.clear(within(drawer).getByLabelText(t('land.wizard.startPoint'), { exact: false }));
-  await user.click(within(drawer).getByRole('button', { name: t('land.wizard.next') }));
+
+  // Label, density and position come from the preview (AN-15, AN-127).
+  expect(
+    await within(drawer).findByText('Addım 1 / 4 · Alma bağı · 4-cü kvartal — Quba Bağı'),
+  ).toBeInTheDocument();
+  expect(within(drawer).getByText(/~1.515 ağac\/ha/)).toBeInTheDocument();
+  expect(
+    within(drawer).getByRole('option', { name: '4-ci — sona (standart)' }),
+  ).toBeInTheDocument();
+  expect(within(drawer).getByRole('option', { name: 'Göl №1 (Kanal / çay)' })).toBeInTheDocument();
+  expect(within(drawer).getByText(/Elçin Şəfa · Sahib — yadda saxlananda/)).toBeInTheDocument();
+  // No «×» clear in the fruit picker (P:5389).
+  expect(within(drawer).queryByRole('button', { name: t('common.actions.clear') })).toBeNull();
+
+  await next(user, drawer);
+  await user.type(field(drawer, 'land.wizard.rowCount'), '20');
+  await user.type(field(drawer, 'land.wizard.length'), '150');
+  expect(await within(drawer).findByText('Cərgə 1–20')).toBeInTheDocument();
+  expect(within(drawer).getByText('≈ 50 ağac/cərgə')).toBeInTheDocument();
+  // 20 × 150 m × 2,2 m = 0,66 ha; 20 × 50 trees.
+  expect(await within(drawer).findByText('0,66 ha')).toBeInTheDocument();
+  expect(within(drawer).getByText(/^1.000$/)).toBeInTheDocument();
+});
+
+test('a half-filled row group blocks «Növbəti» and says what is missing (owner OQ-22 b)', async () => {
+  const { user, drawer } = await startParcel('5', '');
+
+  const length = field(drawer, 'land.wizard.length');
+  await waitFor(() => expect(length).toHaveAttribute('aria-invalid', 'true'));
+  expect(within(drawer).getByText(t('validation.required'))).toBeInTheDocument();
+  expect(within(drawer).getByRole('button', { name: t('land.wizard.next') })).toBeDisabled();
+
+  // A tree count is enough: the length is derived then (AN-21).
+  await user.type(field(drawer, 'land.wizard.treesPerRow'), '40');
+  await waitFor(() => expect(length).toHaveAttribute('aria-invalid', 'false'));
+});
+
+test('a «Bağ» change keeps the fruit by name (P:13067, I-143)', async () => {
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(MODULE_PATHS.orchards);
+  await findTable();
+  await user.click(screen.getByRole('button', { name: t('land.add', { term: 'Kvartal' }) }));
+  const drawer = await screen.findByRole('dialog');
+  await within(drawer).findByText('Addım 1 / 4 · Alma bağı · 4-cü kvartal — Quba Bağı');
+
+  await user.selectOptions(within(drawer).getByLabelText(t('land.wizard.farm')), 'Şamaxı Bağı');
+
+  expect(
+    await within(drawer).findByText(/Alma bağı · \d+-\S+ kvartal — Şamaxı Bağı/),
+  ).toBeInTheDocument();
+});
+
+test('an empty start point keeps «Növbəti» grey with the message', async () => {
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(MODULE_PATHS.orchards);
+  await findTable();
+  await user.click(screen.getByRole('button', { name: t('land.add', { term: 'Kvartal' }) }));
+  const drawer = await screen.findByRole('dialog');
+  await user.clear(field(drawer, 'land.wizard.startPoint'));
 
   expect(await within(drawer).findByText(t('validation.startPoint'))).toBeInTheDocument();
+  expect(within(drawer).getByRole('button', { name: t('land.wizard.next') })).toBeDisabled();
 });
 
-test('a backend R-29 rejection is shown on the rows step', async () => {
+test('R-29 shows under the group while typing and blocks «Növbəti»', async () => {
+  // 100 trees at 3 m need at least 300 m; the backend preview flags 150 m (rule R-29).
+  const { user, drawer } = await startParcel('10', '150');
+  await user.type(field(drawer, 'land.wizard.treesPerRow'), '100');
+
+  expect(
+    await within(drawer).findByText(
+      t('land.wizard.lengthTooShort', { gap: '3', trees: '100', min: '300', length: '150' }),
+    ),
+  ).toBeInTheDocument();
+  expect(within(drawer).getByRole('button', { name: t('land.wizard.next') })).toBeDisabled();
+});
+
+test('a row group without a length takes the backend length from its trees (AN-21)', async () => {
+  const { user, drawer } = await startParcel('20', '');
+  await user.type(field(drawer, 'land.wizard.treesPerRow'), '50');
+  // The auto length is the placeholder: 50 trees × 3 m.
+  await waitFor(() =>
+    expect(field(drawer, 'land.wizard.length')).toHaveAttribute('placeholder', '150'),
+  );
+  await next(user, drawer);
+  await next(user, drawer);
+  await clickPrimary(user, drawer, t('land.wizard.create'));
+
+  expect(await screen.findByRole('heading', { name: /4-cü kvartal · Alma/ })).toBeInTheDocument();
+});
+
+test('the section sum blocks «Növbəti» on step 3 until it matches the longest row', async () => {
+  const { user, drawer } = await startParcel('20', '150');
+  await next(user, drawer);
+  await user.click(field(drawer, 'land.wizard.hasSections'));
+
+  // Default 105 + 105 = 210 m against a 150 m row.
+  expect(
+    await within(drawer).findByText(t('land.wizard.sumRule', { sum: '210', longest: '150' })),
+  ).toBeInTheDocument();
+  expect(within(drawer).getByRole('button', { name: t('land.wizard.next') })).toBeDisabled();
+  await user.click(within(drawer).getByRole('button', { name: t('land.wizard.autoSplit') }));
+  expect(
+    await within(drawer).findByText(t('land.wizard.sumRule', { sum: '150', longest: '150' })),
+  ).toBeInTheDocument();
+  await waitFor(() =>
+    expect(within(drawer).getByRole('button', { name: t('land.wizard.next') })).toBeEnabled(),
+  );
+});
+
+test('the section sum passes within 0,5 m of the longest row (P:12955)', async () => {
+  const { user, drawer } = await startParcel('20', '150');
+  await next(user, drawer);
+  await user.click(field(drawer, 'land.wizard.hasSections'));
+  const second = within(drawer).getByLabelText('2-ci seksiya');
+  const button = within(drawer).getByRole('button', { name: t('land.wizard.next') });
+
+  await user.clear(second);
+  await user.type(second, '44,7');
+  expect(
+    await within(drawer).findByText(t('land.wizard.sumRule', { sum: '149,7', longest: '150' })),
+  ).toBeInTheDocument();
+  await waitFor(() => expect(button).toBeEnabled());
+  await user.clear(second);
+  await user.type(second, '44,4');
+  expect(
+    await within(drawer).findByText(t('land.wizard.sumRule', { sum: '149,4', longest: '150' })),
+  ).toBeInTheDocument();
+  await waitFor(() => expect(button).toBeDisabled());
+});
+
+test.each(['1e3', '0x10', 'Infinity'])(
+  '«Cərgə arası» «%s» is not a number: message and «Növbəti» grey (owner OQ-19 a)',
+  async (text) => {
+    const { user, drawer } = await openWizardFromList();
+    const spacing = field(drawer, 'land.wizard.rowSpacing');
+    await user.clear(spacing);
+    await user.type(spacing, text);
+
+    expect(await within(drawer).findByText(t('validation.positiveNumber'))).toBeInTheDocument();
+    expect(within(drawer).getByRole('button', { name: t('land.wizard.next') })).toBeDisabled();
+  },
+);
+
+/** Step 4 of a new parcel with one row group. */
+async function startMaterial(rows = '20', length = '150') {
+  const view = await startParcel(rows, length);
+  await next(view.user, view.drawer);
+  await next(view.user, view.drawer);
+  await within(view.drawer).findByText(t('land.wizard.totalsTitle'));
+  return view;
+}
+const totalsOf = (drawer: HTMLElement) => {
+  const totals = within(drawer).getByText(t('land.wizard.totalsTitle')).parentElement;
+  if (!totals) throw new Error('no totals');
+  return totals;
+};
+const postQuantity = (drawer: HTMLElement) =>
+  within(drawer).getByLabelText(t('land.wizard.lineQuantity', { name: 'Parsinka (stolba)' }));
+
+test('a cleared norm quantity counts 0, not the norm (P:13008)', async () => {
+  const { user, drawer } = await startMaterial();
+  expect(within(totalsOf(drawer)).getByText('300 ədəd')).toBeInTheDocument();
+
+  await user.clear(postQuantity(drawer));
+  expect(await within(drawer).findByText('≈ 0 ədəd/cərgə')).toBeInTheDocument();
+  expect(within(totalsOf(drawer)).queryByText('Parsinka (stolba)')).toBeNull();
+});
+
+test('a fractional norm quantity is counted in whole units (P:13048, P:13160)', async () => {
+  const { user, drawer } = await startMaterial('15');
+  await user.clear(postQuantity(drawer));
+  await user.type(postQuantity(drawer), '20,5');
+
+  expect(await within(totalsOf(drawer)).findByText('21 ədəd')).toBeInTheDocument();
+  expect(within(drawer).getByText('≈ 1,4 ədəd/cərgə')).toBeInTheDocument();
+});
+
+test('step 4 number fields say when the text is not a number and block the create', async () => {
+  const { user, drawer } = await startMaterial();
+  const wire = field(drawer, 'land.wizard.wireRows');
+  const create = within(drawer).getByRole('button', { name: t('land.wizard.create') });
+
+  await user.clear(wire);
+  await user.type(wire, 'abc');
+  expect(await within(drawer).findByText(t('validation.nonNegativeNumber'))).toBeInTheDocument();
+  await waitFor(() => expect(create).toBeDisabled());
+
+  // «2,5» wire rows count 2, like the prototype's parseInt (P:7936): 20 × 150 m × 2.
+  await user.clear(wire);
+  await user.type(wire, '2,5');
+  expect(await within(totalsOf(drawer)).findByText('6 000 metr')).toBeInTheDocument();
+  expect(within(drawer).queryByText(t('validation.nonNegativeNumber'))).toBeNull();
+
+  await user.clear(postQuantity(drawer));
+  await user.type(postQuantity(drawer), 'abc');
+  expect(await within(drawer).findByText(t('validation.nonNegativeNumber'))).toBeInTheDocument();
+  await waitFor(() => expect(create).toBeDisabled());
+});
+
+test('a «0» in a number field is selected on focus, so typing replaces it (P:8395-8397)', async () => {
+  const { user, drawer } = await startMaterial();
+  const cables = field(drawer, 'land.wizard.cablesPerRow');
+  await user.clear(cables);
+  await user.type(cables, '0');
+  await user.click(field(drawer, 'land.wizard.wireRows'));
+
+  await user.click(cables);
+  await user.keyboard('2');
+  expect(cables).toHaveValue('2');
+});
+
+test('step 4 shows the trellis norms from the backend and saves them as field stock', async () => {
+  const { user, drawer } = await startParcel('20', '150');
+  await next(user, drawer);
+  await next(user, drawer);
+
+  // 20 rows × 150 m: 15 posts and 300 m of wire (2 rows) per row.
+  const totals = (await within(drawer).findByText(t('land.wizard.totalsTitle'))).parentElement;
+  if (!totals) throw new Error('no totals');
+  expect(within(totals).getByText('300 ədəd')).toBeInTheDocument();
+  expect(within(totals).getByText('6 000 metr')).toBeInTheDocument();
+  expect(within(drawer).getAllByText('≈ 15 ədəd/cərgə')).toHaveLength(1);
+
+  // An interval past the group's rows is an error and the create stays grey (P:13055).
+  const [split] = within(drawer).getAllByRole('button', { name: t('land.wizard.splitOn') });
+  if (!split) throw new Error('no split');
+  await user.click(split);
+  const to = within(drawer).getByLabelText(t('land.wizard.intervalTo', { n: 1 }));
+  await user.clear(to);
+  await user.type(to, '25');
+  expect(
+    await within(drawer).findByText(t('land.wizard.intervalError', { from: 1, to: 20 })),
+  ).toBeInTheDocument();
+  expect(within(drawer).getByRole('button', { name: t('land.wizard.create') })).toBeDisabled();
+  await user.click(within(drawer).getByRole('button', { name: t('land.wizard.splitOff') }));
+
+  await clickPrimary(user, drawer, t('land.wizard.create'));
+  expect(await screen.findByRole('heading', { name: /4-cü kvartal · Alma/ })).toBeInTheDocument();
+  // Six norm lines, one stock «sahədə» record each (AN-128).
+  expect(db.fieldMaterials).toHaveLength(6);
+});
+
+test('«Materialsız keç» turns every norm off and «Normaları geri qaytar» brings them back', async () => {
+  const { user, drawer } = await startParcel('20', '150');
+  await next(user, drawer);
+  await next(user, drawer);
+  await within(drawer).findByText('300 ədəd');
+
+  await user.click(within(drawer).getByRole('button', { name: t('land.wizard.materialSkip') }));
+  await waitFor(() => expect(within(drawer).queryByText('300 ədəd')).toBeNull());
+  await user.click(within(drawer).getByRole('button', { name: t('land.wizard.materialRestore') }));
+  expect(await within(drawer).findByText('300 ədəd')).toBeInTheDocument();
+});
+
+test('a fast double click on «Növbəti» at step 3 lands on step 4 and saves nothing', async () => {
+  const { user, drawer } = await startParcel('20', '150');
+  await next(user, drawer);
+  const button = within(drawer).getByRole('button', { name: t('land.wizard.next') });
+  await waitFor(() => expect(button).toBeEnabled());
+  await new Promise((resolve) => setTimeout(resolve, 450));
+  await user.dblClick(button);
+
+  expect(
+    await within(drawer).findByRole('button', { name: t('land.wizard.create') }),
+  ).toBeInTheDocument();
+  await new Promise((resolve) => setTimeout(resolve, 600));
+  expect(screen.queryByRole('heading', { name: /4-cü kvartal · Alma/ })).toBeNull();
+  expect(screen.getByRole('dialog')).toBeInTheDocument();
+});
+
+test('Escape does not close the wizard (owner OQ-18 b)', async () => {
   signInAs('sahib@shoomla.az');
   const { user } = renderApp(MODULE_PATHS.orchards);
   await findTable();
   await user.click(screen.getByRole('button', { name: t('land.add', { term: 'Kvartal' }) }));
-  const drawer = await screen.findByRole('dialog');
-  // Search picker (prototype `mkSel`): focus opens the list, a click picks.
-  await user.click(within(drawer).getByLabelText(t('land.wizard.product'), { exact: false }));
-  await user.click(await within(drawer).findByRole('option', { name: 'Alma' }));
-  await user.click(within(drawer).getByRole('button', { name: t('land.wizard.next') }));
-  await user.type(within(drawer).getByLabelText(t('land.wizard.rowCount'), { exact: false }), '10');
-  // 100 trees at 3 m need at least 300 m; the backend rejects 150 m (rule R-29).
-  await user.type(
-    within(drawer).getByLabelText(t('land.wizard.treesPerRow'), { exact: false }),
-    '100',
-  );
-  await user.type(within(drawer).getByLabelText(t('land.wizard.length'), { exact: false }), '150');
-  await user.click(within(drawer).getByRole('button', { name: t('land.wizard.next') }));
-  await user.click(within(drawer).getByRole('button', { name: t('land.wizard.next') }));
-  await user.click(
-    within(drawer).getByRole('button', { name: t('land.wizard.create', { term: 'Kvartal' }) }),
-  );
+  await screen.findByRole('dialog');
+  await user.keyboard('{Escape}');
 
-  expect(await within(drawer).findByText(t('land.errors.rowLength'))).toBeInTheDocument();
-  expect(
-    within(drawer).getByLabelText(t('land.wizard.length'), { exact: false }),
-  ).toBeInTheDocument();
+  expect(screen.getByRole('dialog')).toBeInTheDocument();
 });
 
 test('the parcel detail shows attributes and row groups with the section split', async () => {
@@ -210,45 +483,79 @@ test('the lease expiry notice comes from the backend banner', async () => {
 
 test('a leased parcel needs a landowner before leaving the first step', async () => {
   const { user, drawer } = await openWizardFromList();
-  // Search picker (prototype `mkSel`): focus opens the list, a click picks.
-  await user.click(within(drawer).getByLabelText(t('land.wizard.product'), { exact: false }));
-  await user.click(await within(drawer).findByRole('option', { name: 'Alma' }));
-  await user.selectOptions(
-    within(drawer).getByLabelText(t('land.wizard.tenure'), { exact: false }),
-    'LEASE',
-  );
-  await user.click(within(drawer).getByRole('button', { name: t('land.wizard.next') }));
+  await user.selectOptions(field(drawer, 'land.wizard.tenure'), 'LEASE');
 
+  // Grey at once, but no message before the user has been in the field (P:5417-5421).
+  expect(within(drawer).getByRole('button', { name: t('land.wizard.next') })).toBeDisabled();
+  expect(within(drawer).queryByText(t('validation.required'))).toBeNull();
+  await user.click(field(drawer, 'land.wizard.owner'));
+  await user.tab();
   expect(await within(drawer).findByText(t('validation.required'))).toBeInTheDocument();
+});
+
+test('lease values hidden by «Mülkiyyət» do not block the first step (P:13057)', async () => {
+  const { user, drawer } = await openWizardFromList();
+  await user.selectOptions(field(drawer, 'land.wizard.tenure'), 'LEASE');
+  await user.type(field(drawer, 'land.wizard.leaseFee'), 'abc');
+  await user.type(field(drawer, 'land.wizard.leaseStart'), '2026-05-01');
+  await user.type(field(drawer, 'land.wizard.leaseEnd'), '2026-01-01');
+  expect(await within(drawer).findByText(t('validation.dateOrder'))).toBeInTheDocument();
+  expect(within(drawer).getByRole('button', { name: t('land.wizard.next') })).toBeDisabled();
+
+  await user.selectOptions(field(drawer, 'land.wizard.tenure'), 'OWNED');
+  await waitFor(() =>
+    expect(within(drawer).getByRole('button', { name: t('land.wizard.next') })).toBeEnabled(),
+  );
 });
 
 test('creates a leased parcel with its landowner', async () => {
   const { user, drawer } = await openWizardFromList();
-  // Search picker (prototype `mkSel`): focus opens the list, a click picks.
-  await user.click(within(drawer).getByLabelText(t('land.wizard.product'), { exact: false }));
-  await user.click(await within(drawer).findByRole('option', { name: 'Alma' }));
-  await user.selectOptions(
-    within(drawer).getByLabelText(t('land.wizard.tenure'), { exact: false }),
-    'LEASE',
-  );
-  await user.selectOptions(
-    within(drawer).getByLabelText(t('land.wizard.owner'), { exact: false }),
-    'Quba Bələdiyyəsi',
-  );
-  await user.type(
-    within(drawer).getByLabelText(t('land.wizard.leaseFee'), { exact: false }),
-    '100',
-  );
-  await user.click(within(drawer).getByRole('button', { name: t('land.wizard.next') }));
-  await user.type(within(drawer).getByLabelText(t('land.wizard.rowCount'), { exact: false }), '10');
-  await user.type(within(drawer).getByLabelText(t('land.wizard.length'), { exact: false }), '100');
-  await user.click(within(drawer).getByRole('button', { name: t('land.wizard.next') }));
-  await user.click(within(drawer).getByRole('button', { name: t('land.wizard.next') }));
-  await user.click(
-    within(drawer).getByRole('button', { name: t('land.wizard.create', { term: 'Kvartal' }) }),
-  );
+  await user.selectOptions(field(drawer, 'land.wizard.tenure'), 'LEASE');
+  await user.selectOptions(field(drawer, 'land.wizard.owner'), 'Quba Bələdiyyəsi');
+  await user.type(field(drawer, 'land.wizard.leaseFee'), '100');
+  await next(user, drawer);
+  await user.type(field(drawer, 'land.wizard.rowCount'), '10');
+  await user.type(field(drawer, 'land.wizard.length'), '100');
+  await next(user, drawer);
+  await next(user, drawer);
+  await clickPrimary(user, drawer, t('land.wizard.create'));
 
   expect(await screen.findByText('İcarə — Quba Bələdiyyəsi')).toBeInTheDocument();
+});
+
+test('a share lease keeps its fee and schedule (owner OQ-8 a, AN-129)', async () => {
+  const { user, drawer } = await openWizardFromList();
+  await user.selectOptions(field(drawer, 'land.wizard.tenure'), 'SHARE_LEASE');
+  await user.selectOptions(field(drawer, 'land.wizard.owner'), 'Quba Bələdiyyəsi');
+  await user.type(field(drawer, 'land.wizard.leaseFee'), '100');
+  expect(field(drawer, 'land.wizard.leasePay')).toBeInTheDocument();
+  await next(user, drawer);
+  await user.type(field(drawer, 'land.wizard.rowCount'), '10');
+  await user.type(field(drawer, 'land.wizard.length'), '100');
+  await next(user, drawer);
+  await next(user, drawer);
+  await clickPrimary(user, drawer, t('land.wizard.create'));
+
+  expect(await screen.findByText('İcarə (pai) — Quba Bələdiyyəsi')).toBeInTheDocument();
+  expect(await screen.findByText(/^100 ₼\/ha\/il/)).toBeInTheDocument();
+});
+
+test('«+ Yeni torpaq sahibi…» adds a landowner in the Registry and picks it', async () => {
+  const { user, drawer } = await openWizardFromList();
+  await user.selectOptions(field(drawer, 'land.wizard.tenure'), 'LEASE');
+  await user.selectOptions(field(drawer, 'land.wizard.owner'), t('land.wizard.ownerNew'));
+  const dialog = await screen.findByRole('dialog', {
+    name: t('registry.form.newTitle.LANDOWNER'),
+  });
+  await user.type(
+    within(dialog).getByLabelText(t('registry.form.name'), { exact: false }),
+    'Rəşid Məmmədov',
+  );
+  await user.click(within(dialog).getByRole('button', { name: t('common.actions.add') }));
+
+  await waitFor(() =>
+    expect(field(drawer, 'land.wizard.owner')).toHaveDisplayValue('Rəşid Məmmədov'),
+  );
 });
 
 test('a tenure rejected after the parcel was saved is reported as a partial save', async () => {
@@ -264,19 +571,87 @@ test('a tenure rejected after the parcel was saved is reported as a partial save
   const { user } = renderApp(ROUTES.parcel('f1k1'));
   await user.click(await screen.findByRole('button', { name: t('land.detail.edit') }));
   const drawer = await screen.findByRole('dialog');
-  await user.selectOptions(
-    within(drawer).getByLabelText(t('land.wizard.tenure'), { exact: false }),
-    'LEASE',
-  );
-  await user.selectOptions(
-    within(drawer).getByLabelText(t('land.wizard.owner'), { exact: false }),
-    'Quba Bələdiyyəsi',
-  );
-  await user.click(within(drawer).getByRole('button', { name: t('land.wizard.next') }));
-  await user.click(within(drawer).getByRole('button', { name: t('land.wizard.next') }));
-  await user.click(within(drawer).getByRole('button', { name: t('land.wizard.next') }));
-  await user.click(within(drawer).getByRole('button', { name: t('common.actions.save') }));
+  expect(within(drawer).getByText(t('land.wizard.editTitle'))).toBeInTheDocument();
+  expect(within(drawer).getByText(/Yaradan: — \(demo qeyd\)/)).toBeInTheDocument();
+  await user.selectOptions(field(drawer, 'land.wizard.tenure'), 'LEASE');
+  await user.selectOptions(field(drawer, 'land.wizard.owner'), 'Quba Bələdiyyəsi');
+  await next(user, drawer);
+  await next(user, drawer);
+  await next(user, drawer);
+  expect(within(drawer).getByText(/Redaktədə materiallar dəyişdirilmir/)).toBeInTheDocument();
+  await clickPrimary(user, drawer, t('common.actions.save'));
 
   expect(await within(drawer).findByText(t('land.wizard.tenurePartial'))).toBeInTheDocument();
   expect(within(drawer).getByText('fee too high')).toBeInTheDocument();
+});
+
+test('an edit that cuts planted rows asks per planting first (L-23, AN-18)', async () => {
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(ROUTES.parcel('f1k1'));
+  await user.click(await screen.findByRole('button', { name: t('land.detail.edit') }));
+  const drawer = await screen.findByRole('dialog');
+  await next(user, drawer);
+  const rows = field(drawer, 'land.wizard.rowCount');
+  await user.clear(rows);
+  await user.type(rows, '50');
+  await next(user, drawer);
+  await next(user, drawer);
+  await clickPrimary(user, drawer, t('common.actions.save'));
+
+  const modal = await screen.findByRole('dialog', { name: t('land.impact.title') });
+  // Fuji sits in rows 60–75 only: all of it falls into the removed part.
+  expect(within(modal).getByText(/^Fuji əkməsi 60–75-ci cərgələrdədir/)).toBeInTheDocument();
+  await user.click(within(modal).getByRole('button', { name: t('land.impact.cancel') }));
+  await waitFor(() =>
+    expect(screen.queryByRole('dialog', { name: t('land.impact.title') })).toBeNull(),
+  );
+  expect(db.plantings.some((planting) => planting.id === 'e2')).toBe(true);
+
+  await clickPrimary(user, drawer, t('common.actions.save'));
+  await user.click(
+    within(await screen.findByRole('dialog', { name: t('land.impact.title') })).getByRole(
+      'button',
+      {
+        name: t('land.impact.apply'),
+      },
+    ),
+  );
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  expect(db.plantings.some((planting) => planting.id === 'e2')).toBe(false);
+  expect(db.parcels.find((parcel) => parcel.id === 'f1k1')?.rowCount).toBe(50);
+  expect(db.parcelHistory.get('f1k1')?.[0]?.note).toBe('cərgə 84 → 50 · qruplar 84×210 → 50×210');
+});
+
+test('a double click on «Razıyam» sends the edit once', async () => {
+  const patches: string[] = [];
+  const onRequest = ({ request }: { request: Request }) => {
+    if (request.method === 'PATCH' && new URL(request.url).pathname.endsWith('/parcels/f1k1')) {
+      patches.push(request.url);
+    }
+  };
+  server.events.on('request:start', onRequest);
+  try {
+    signInAs('sahib@shoomla.az');
+    const { user } = renderApp(ROUTES.parcel('f1k1'));
+    await user.click(await screen.findByRole('button', { name: t('land.detail.edit') }));
+    const drawer = await screen.findByRole('dialog');
+    await next(user, drawer);
+    const rows = field(drawer, 'land.wizard.rowCount');
+    await user.clear(rows);
+    await user.type(rows, '50');
+    await next(user, drawer);
+    await next(user, drawer);
+    await clickPrimary(user, drawer, t('common.actions.save'));
+    const modal = await screen.findByRole('dialog', { name: t('land.impact.title') });
+
+    // Two clicks before React renders the pending state (a fast double click in the browser).
+    const apply = within(modal).getByRole('button', { name: t('land.impact.apply') });
+    fireEvent.click(apply);
+    fireEvent.click(apply);
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    // The first PATCH answers 423 with the impact, the «Razıyam» one saves.
+    expect(patches).toHaveLength(2);
+  } finally {
+    server.events.removeListener('request:start', onRequest);
+  }
 });

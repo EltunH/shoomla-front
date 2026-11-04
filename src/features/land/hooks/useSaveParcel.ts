@@ -4,8 +4,13 @@ import {
   useUpdateParcelMutation,
   useUpdateTenureMutation,
 } from '../api/useParcelMutations';
-import { toParcelFields, toTenureFields } from '../parcelFields';
-import type { Parcel, ParcelFormValues, ParcelTenure } from '../types';
+import {
+  toParcelFields,
+  toTenureFields,
+  toTrellisRequest,
+  type TrellisInput,
+} from '../parcelFields';
+import type { ImpactAnswer, Parcel, ParcelFormValues, ParcelTenure } from '../types';
 
 export type SaveResult =
   | { ok: true; parcel: Parcel }
@@ -27,7 +32,12 @@ export function useSaveParcel(farmId: string, parcel: Parcel | null, tenure: Par
   const updateTenure = useUpdateTenureMutation(farmId);
   const [latest, setLatest] = useState({ parcel, tenure });
 
-  const save = async (values: ParcelFormValues, isTenureDirty: boolean): Promise<SaveResult> => {
+  const save = async (
+    values: ParcelFormValues,
+    isTenureDirty: boolean,
+    trellis: TrellisInput | null,
+    impactResolution?: ImpactAnswer[],
+  ): Promise<SaveResult> => {
     const fields = toParcelFields(values);
     const tenureFields = toTenureFields(values);
     if (!latest.parcel) {
@@ -37,8 +47,10 @@ export function useSaveParcel(farmId: string, parcel: Parcel | null, tenure: Par
           clientUuid: crypto.randomUUID(),
           farmId,
           productId: values.productId,
+          ...(values.position === '' ? {} : { position: Number(values.position) }),
           // No tenure row means owned land (PM:149).
           ...(tenureFields.tenure === 'OWNED' ? {} : { tenure: tenureFields }),
+          ...(trellis ? { trellis: toTrellisRequest(trellis) } : {}),
         });
         return { ok: true, parcel: created };
       } catch (error) {
@@ -48,7 +60,10 @@ export function useSaveParcel(farmId: string, parcel: Parcel | null, tenure: Par
 
     let saved: Parcel;
     try {
-      saved = await update.mutateAsync({ parcel: latest.parcel, body: fields });
+      saved = await update.mutateAsync({
+        parcel: latest.parcel,
+        body: impactResolution ? { ...fields, impactResolution } : fields,
+      });
     } catch (error) {
       return { ok: false, error, isPartial: false };
     }

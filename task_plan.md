@@ -347,6 +347,9 @@ the owner reviews the report.
   scratchpad with file:line + P:line evidence and severity (bug / risk / nit / q).
 - A2 (complete): merged report `docs/AUDIT_2026-11-03.md` (groups A frontend now 26, B backend 80, C owner 53, D nits 82; checked by script: every finding once).
 - A3 (pending): fixes in owner-approved order, each with verify.
+- A3-sys (pending, owner 2026-11-04): system seed data (units kq / ha / metr, the 7 system materials
+  `src/mocks/materials.ts:42`, system categories) can never be deleted or edited, only deactivated / activated. Check
+  every registry screen for an edit or delete control on system rows and fix it.
 - Verify: every finding has prototype and code evidence; no claim without a tool result.
 
 ## Phase SA - Super Admin (platform panel) (owner 2026-11-03)

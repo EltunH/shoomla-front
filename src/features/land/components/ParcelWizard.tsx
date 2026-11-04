@@ -1,21 +1,38 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { ParseKeys } from 'i18next';
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { ArrowLeft } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { useSelectedFarm, useTerm } from '@/features/farm-scope';
-import { errorMessageKey } from '@/shared/api';
+import { useFarmSettingsQuery, useSelectedFarm, useTerm } from '@/features/farm-scope';
+import { errorMessageKey, isApiError } from '@/shared/api';
+import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { Button, Callout, Drawer, toast } from '@/shared/ui';
+import { useParcelPreviewQuery, useProductsQuery } from '../api/useLandQueries';
 import { useParcelLabel } from '../hooks/useParcelLabel';
 import { useSaveParcel } from '../hooks/useSaveParcel';
-import { toFormValues } from '../parcelFields';
-import { parcelFormSchema } from '../schemas';
-import type { Parcel, ParcelFormValues, ParcelTenure } from '../types';
-import { STEP_FIELDS, WIZARD_STEPS, wizardErrorOf } from '../wizardErrors';
+import {
+  NEW_TRELLIS,
+  isTrellisInputValid,
+  toFormValues,
+  toPreviewRequest,
+  type TrellisInput,
+} from '../parcelFields';
+import { parcelFormSchema, parcelImpactSchema } from '../schemas';
+import type {
+  ImpactAnswer,
+  Parcel,
+  ParcelFormValues,
+  ParcelImpact,
+  ParcelPreview,
+  ParcelTenure,
+} from '../types';
+import { WIZARD_STEPS, isStepValid, wizardErrorOf } from '../wizardErrors';
 import { StepPlace } from './wizard/StepPlace';
 import { StepRows } from './wizard/StepRows';
 import { StepMaterial } from './wizard/StepMaterial';
 import { StepSections } from './wizard/StepSections';
+import { ImpactDialog } from './wizard/ImpactDialog';
 import { WizardStepper } from './wizard/WizardStepper';
 
 type ParcelWizardProps = {
@@ -29,44 +46,97 @@ type ParcelWizardProps = {
 };
 
 const LAST_STEP = WIZARD_STEPS.length - 1;
+/** Prototype drawer input lock (P:14786): a fast second click on the primary does nothing. */
+const CLICK_LOCK_MS = 400;
 
 const TENURE_FIELDS = [
   'tenure',
   'ownerPartyId',
   'leaseFee',
+  'leaseArea',
   'leasePay',
   'contractNo',
   'leaseStart',
   'leaseEnd',
 ] as const;
 
-/** Kvartal wizard (LAND_SPEC 3.1): steps Yer (with tenure) → Cərgələr → Bölgü in the right-side drawer. */
+/** The backend's live checks for a step (P:13060): R-29 on the rows, the section sum, the material intervals. */
+function backendAllows(step: number, preview: ParcelPreview | undefined, isEdit: boolean) {
+  if (step === 0) return true;
+  if (!preview) return false;
+  if (step === 1) return !preview.groups.some((group) => group.isTooShort);
+  if (step === 2) return preview.sections.isValid;
+  return isEdit || preview.trellis?.isValid === true;
+}
+
+/** Kvartal wizard (LAND_SPEC 3.1): steps Yer (with tenure) → Cərgələr → Seksiya → Material in the right-side drawer. */
 export function ParcelWizard({ farmId, parcel, tenure, onClose, onSaved }: ParcelWizardProps) {
   const { t } = useTranslation();
   const { level2, level3 } = useTerm();
-  const { farm } = useSelectedFarm();
+  const { farms } = useSelectedFarm();
+  const settings = useFarmSettingsQuery(farmId);
   const parcelLabel = useParcelLabel();
   const [step, setStep] = useState(0);
   const [stepError, setStepError] = useState<ParseKeys | null>(null);
-  const saving = useSaveParcel(farmId, parcel, tenure);
+  const [trellis, setTrellis] = useState<TrellisInput>(NEW_TRELLIS);
+  const [impact, setImpact] = useState<{ details: ParcelImpact; values: ParcelFormValues } | null>(
+    null,
+  );
+  const lockedUntil = useRef(0);
+  const isEdit = parcel !== null;
+  const defaultStartPoint = t('land.wizard.defaultStartPoint');
   const form = useForm<ParcelFormValues>({
     resolver: zodResolver(parcelFormSchema),
-    defaultValues: toFormValues(parcel, tenure, t('land.wizard.defaultStartPoint')),
+    // Messages show while typing; the primary button stays grey until the step holds (P:16662).
+    mode: 'onChange',
+    defaultValues: toFormValues(parcel, tenure, {
+      farmId,
+      rowSpacingCm: settings.data?.defaultRowSpacingCm,
+      startPoint: settings.data?.defaultStartPoint ?? defaultStartPoint,
+    }),
   });
+  const values = useWatch({ control: form.control }) as ParcelFormValues;
+  const formFarmId = values.farmId;
+  const saving = useSaveParcel(formFarmId, parcel, tenure);
+  const products = useProductsQuery(formFarmId);
+  const productName = products.data?.find((product) => product.id === values.productId)?.name;
+
+  // Registry defaults that arrive after the drawer opened still fill untouched fields (AN-23).
+  const { defaultRowSpacingCm, defaultStartPoint: settingsStartPoint } = settings.data ?? {};
+  useEffect(() => {
+    if (isEdit) return;
+    if (defaultRowSpacingCm && !form.getFieldState('rowSpacing').isDirty) {
+      form.setValue('rowSpacing', String(defaultRowSpacingCm / 100).replace('.', ','));
+    }
+    if (settingsStartPoint && !form.getFieldState('startPoint').isDirty) {
+      form.setValue('startPoint', settingsStartPoint);
+    }
+  }, [isEdit, defaultRowSpacingCm, settingsStartPoint, form]);
+
+  const previewBody =
+    values.productId === ''
+      ? null
+      : toPreviewRequest(values, parcel?.id ?? null, isEdit ? null : trellis);
+  const { debounced, isCurrent } = useDebouncedBody(previewBody);
+  const previewQuery = useParcelPreviewQuery(debounced);
+  const isFresh = isFreshAnswer(previewQuery, isCurrent);
+  const preview = previewQuery.data;
+  const canGoOn =
+    isStepValid(values, step) &&
+    (isEdit ||
+      step !== LAST_STEP ||
+      isTrellisInputValid(trellis, preview?.trellis?.groups.length ?? 0)) &&
+    backendAllows(step, isFresh ? preview : undefined, isEdit);
+
+  const takeClick = () => {
+    if (Date.now() < lockedUntil.current) return false;
+    lockedUntil.current = Date.now() + CLICK_LOCK_MS;
+    return true;
+  };
 
   const goTo = (next: number) => {
     setStepError(null);
     setStep(next);
-  };
-
-  const handleNext = async () => {
-    if (await form.trigger([...(STEP_FIELDS[step] ?? [])])) goTo(step + 1);
-  };
-
-  const handleSaved = (saved: Parcel) => {
-    const label = parcelLabel(saved);
-    toast.success(parcel ? t('land.wizard.updated') : t('land.wizard.created', { label }));
-    onSaved(saved);
   };
 
   const handleError = (error: unknown) => {
@@ -84,44 +154,76 @@ export function ParcelWizard({ farmId, parcel, tenure, onClose, onSaved }: Parce
     form.setError(target.field, { message: message ?? '' });
   };
 
-  const submit = form.handleSubmit(async (values) => {
+  const runSave = async (formValues: ParcelFormValues, answers?: ImpactAnswer[]) => {
     setStepError(null);
     const { dirtyFields } = form.formState;
     const result = await saving.save(
-      values,
+      formValues,
       TENURE_FIELDS.some((field) => dirtyFields[field]),
+      isEdit ? null : trellis,
+      answers,
     );
+    // No toast after a save: the prototype closes the drawer and shows the kvartal (P:13188).
     if (result.ok) {
-      handleSaved(result.parcel);
+      setImpact(null);
+      onSaved(result.parcel);
       return;
     }
+    // 423: the edit touches plantings; the modal asks what happens to each one (L-23, AN-18).
+    const { error } = result;
+    const details =
+      isApiError(error) && error.code === 'LOCKED'
+        ? parcelImpactSchema.safeParse(error.details)
+        : null;
+    if (details?.success) {
+      setImpact({ details: details.data, values: formValues });
+      return;
+    }
+    setImpact(null);
     handleError(result.error);
     // The parcel part is stored already; say so, so the user does not think nothing was saved.
     if (result.isPartial) setStepError('land.wizard.tenurePartial');
-  });
+  };
+  const submit = form.handleSubmit((formValues) => runSave(formValues));
+
+  const handlePrimary = () => {
+    if (!canGoOn || !takeClick()) return;
+    if (step < LAST_STEP) goTo(step + 1);
+    else void submit();
+  };
 
   const stepNames = WIZARD_STEPS.map((name) => {
     if (name === 'sections') return level3;
-    if (name === 'material' && parcel) return t('land.wizard.steps.summary');
+    if (name === 'material' && isEdit) return t('land.wizard.steps.summary');
     return t(`land.wizard.steps.${name}`);
   });
+  const position = isEdit ? parcel.position : (preview?.position ?? null);
+  const label =
+    position === null
+      ? t('land.wizard.newShort', { term: level2.toLocaleLowerCase('az') })
+      : parcelLabel({ position });
+  const placeLabel = productName
+    ? t('land.wizard.placeTitle', { product: productName, label })
+    : label;
+  const farmName = farms.find((farm) => farm.id === formFarmId)?.name ?? '';
   const isLast = step === LAST_STEP;
   return (
     <Drawer
       open
       onOpenChange={(open) => !open && onClose()}
+      closeOnEscape={false}
+      // Prototype kvartal drawer min(80vw, 1150px) (P:8572).
+      width="xl"
       title={
-        parcel
-          ? t('land.wizard.editTitle', { label: parcelLabel(parcel) })
+        isEdit
+          ? t('land.wizard.editTitle')
           : t('land.wizard.newTitle', { term: level2.toLocaleLowerCase('az') })
       }
       description={t('land.wizard.stepOf', {
         step: step + 1,
         total: WIZARD_STEPS.length,
-        name: parcel
-          ? parcelLabel(parcel)
-          : t('land.wizard.newShort', { term: level2.toLocaleLowerCase('az') }),
-        farm: farm?.name ?? '',
+        name: placeLabel,
+        farm: farmName,
       })}
       footer={
         <>
@@ -129,45 +231,88 @@ export function ParcelWizard({ farmId, parcel, tenure, onClose, onSaved }: Parce
             <Button
               variant="secondary"
               size="lg"
-              className="mr-auto"
+              // Prototype «Geri» pads 10px 16px (P:6133).
+              className="mr-auto gap-1.5 px-4"
               onClick={() => goTo(step - 1)}
             >
+              <ArrowLeft aria-hidden className="size-[15px]" />
               {t('land.wizard.back')}
             </Button>
           )}
           <Button variant="secondary" size="lg" onClick={onClose}>
             {t('common.actions.cancel')}
           </Button>
-          {isLast ? (
-            <Button
-              type="submit"
-              form="parcel-wizard"
-              size="lg"
-              disabled={saving.isPending}
-              aria-busy={saving.isPending}
-            >
-              {parcel ? t('common.actions.save') : t('land.wizard.create', { term: level2 })}
-            </Button>
-          ) : (
-            <Button size="lg" onClick={() => void handleNext()}>
-              {t('land.wizard.next')}
-            </Button>
-          )}
+          {/* One handler for every step, behind the 400 ms lock, so a double click on «Növbəti» never saves (LND-02). */}
+          <Button
+            key={isLast ? 'submit' : 'next'}
+            size="lg"
+            disabled={!canGoOn || saving.isPending}
+            aria-busy={saving.isPending}
+            onClick={handlePrimary}
+          >
+            {!isLast
+              ? t('land.wizard.next')
+              : isEdit
+                ? t('common.actions.save')
+                : t('land.wizard.create')}
+          </Button>
         </>
       }
     >
       <WizardStepper steps={stepNames} current={step} />
-      <form id="parcel-wizard" onSubmit={(event) => void submit(event)} noValidate>
+      {/* Enter in a field neither moves nor saves (P:8393): the form never submits on its own. */}
+      <form
+        id="parcel-wizard"
+        onSubmit={(event) => event.preventDefault()}
+        // A «0» in a number field is selected on focus, so typing replaces it («01500», P:8395-8397).
+        onFocus={(event) => {
+          const input = event.target;
+          if (
+            input instanceof HTMLInputElement &&
+            input.hasAttribute('inputmode') &&
+            input.value === '0'
+          ) {
+            input.select();
+          }
+        }}
+        noValidate
+      >
         {stepError && (
           <div className="mb-[14px]">
             <Callout tone="danger">{t(stepError)}</Callout>
           </div>
         )}
-        {step === 0 && <StepPlace form={form} farmId={farmId} isEdit={parcel !== null} />}
-        {step === 1 && <StepRows form={form} />}
-        {step === 2 && <StepSections form={form} />}
-        {step === 3 && <StepMaterial form={form} />}
+        {step === 0 && (
+          <StepPlace
+            form={form}
+            parcel={parcel}
+            placeLabel={placeLabel}
+            farmName={farmName}
+            preview={preview}
+          />
+        )}
+        {step === 1 && <StepRows form={form} preview={preview} />}
+        {step === 2 && <StepSections form={form} preview={preview} />}
+        {step === 3 && (
+          <StepMaterial
+            form={form}
+            isEdit={isEdit}
+            placeLabel={placeLabel}
+            farmName={farmName}
+            preview={preview}
+            trellis={trellis}
+            onTrellisChange={setTrellis}
+          />
+        )}
       </form>
+      {impact && (
+        <ImpactDialog
+          impact={impact.details}
+          isSaving={saving.isPending}
+          onCancel={() => setImpact(null)}
+          onApply={(answers) => void runSave(impact.values, answers)}
+        />
+      )}
     </Drawer>
   );
 }

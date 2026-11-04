@@ -5,8 +5,11 @@ import type {
   leasePaySchema,
   leaseScheduleSchema,
   lakeSchema,
+  materialUnitSchema,
   parcelFormSchema,
   parcelHistoryEntrySchema,
+  parcelImpactSchema,
+  parcelPreviewSchema,
   parcelRowGroupSchema,
   parcelSchema,
   parcelStatusSchema,
@@ -14,6 +17,7 @@ import type {
   productSchema,
   rowGroupSchema,
   tenureTypeSchema,
+  trellisPreviewSchema,
 } from './schemas';
 
 export type Irrigation = z.infer<typeof irrigationSchema>;
@@ -30,6 +34,16 @@ export type TenureType = z.infer<typeof tenureTypeSchema>;
 export type LeasePay = z.infer<typeof leasePaySchema>;
 export type ParcelTenure = z.infer<typeof parcelTenureSchema>;
 export type LeaseSchedule = z.infer<typeof leaseScheduleSchema>;
+export type MaterialUnit = z.infer<typeof materialUnitSchema>;
+export type ParcelPreview = z.infer<typeof parcelPreviewSchema>;
+export type ParcelImpact = z.infer<typeof parcelImpactSchema>;
+/** The user's answer to one impacted planting (AN-18). (inferred) */
+export type ImpactAnswer = {
+  plantingId: string;
+  action: 'CLIP' | 'DELETE' | 'SECTION';
+  sectionIndex: number | null;
+};
+export type TrellisPreview = z.infer<typeof trellisPreviewSchema>;
 
 /** Tenure segment as sent: create puts it inside POST /parcels, edit sends PATCH /parcels/{id}/tenure. */
 export type TenureFields = Omit<ParcelTenure, 'remainingDays' | 'banner' | 'updatedAt'>;
@@ -41,7 +55,8 @@ export type ParcelFields = {
   irrigation: Irrigation | null;
   startPoint: string;
   lakeId: string | null;
-  rowGroups: RowGroup[];
+  /** `lengthCm` null = derived by the backend from trees per row (AN-21). */
+  rowGroups: (Omit<RowGroup, 'lengthCm'> & { lengthCm: number | null })[];
   sectionLengthsCm: number[] | null;
   sectionGapCm: number;
   materialNote: string | null;
@@ -51,8 +66,56 @@ export type CreateParcelRequest = ParcelFields & {
   clientUuid: string;
   farmId: string;
   productId: string;
+  /** Omitted = append to the fruit group (LAND_SPEC L-20). */
+  position?: number;
   /** Omitted = OWNED (no tenure row). */
   tenure?: TenureFields;
+  /** Trellis material written as stock «sahədə» records of the new parcel (AN-128). */
+  trellis?: TrellisRequest;
+};
+
+/** One row interval of a material line; quantities in unit × 1000. */
+export type TrellisInterval = {
+  fromRow: number | null;
+  toRow: number | null;
+  perRowMilli: number | null;
+};
+
+/** Wizard step 4 state as sent to the preview and the create (AN-128). (inferred) names. */
+export type TrellisRequest = {
+  wireRows: number | null;
+  cablesPerRow: number | null;
+  lines: {
+    group: number;
+    key: string;
+    isOff: boolean;
+    quantityMilli: number | null;
+    note: string | null;
+    intervals: TrellisInterval[] | null;
+  }[];
+  custom: {
+    name: string;
+    unit: MaterialUnit;
+    perRowMilli: number | null;
+    /** «5» or «1-15»; empty = every row. Checked by the backend against the row count. */
+    rows: string;
+    intervals: TrellisInterval[] | null;
+  }[];
+};
+
+/** POST /v1/parcels/preview (AN-15): the wizard as typed, empty numbers as null. */
+export type ParcelPreviewRequest = {
+  farmId: string;
+  productId: string;
+  /** The edited parcel; null on create. */
+  parcelId: string | null;
+  position: number | null;
+  rowSpacingCm: number | null;
+  treeSpacingCm: number | null;
+  rowGroups: { rowCount: number | null; lengthCm: number | null; treesPerRow: number | null }[];
+  sectionLengthsCm: number[] | null;
+  sectionGapCm: number;
+  trellis: TrellisRequest | null;
 };
 
 export type UpdateTenureRequest = TenureFields & {
@@ -66,4 +129,6 @@ export type UpdateParcelRequest = Partial<ParcelFields> & {
   /** Optimistic lock: 409 STALE_UPDATE when the parcel changed since this value. */
   updatedAt: string;
   status?: ParcelStatus;
+  /** Answers to a 423 impact list, sent with the same edit again (AN-18). */
+  impactResolution?: ImpactAnswer[];
 };

@@ -1,17 +1,37 @@
-import type { Parcel, ParcelFields, ParcelFormValues, ParcelTenure, TenureFields } from './types';
+import { isEmptyGroup, parseDecimal } from './schemas';
+import type {
+  MaterialUnit,
+  Parcel,
+  ParcelFields,
+  ParcelFormValues,
+  ParcelPreviewRequest,
+  ParcelTenure,
+  TenureFields,
+  TrellisInterval,
+  TrellisRequest,
+} from './types';
 
 // Metres -> cm and manat -> qəpik are the same ×100 step. Unit conversion at the API boundary only: the backend
 // stores whole cm and whole qəpik.
 const HUNDRED = 100;
+const M2_PER_HA = 10_000;
+const MILLI = 1000;
 
 /** «2,2» or «2.2» -> 220. */
 function toHundredths(text: string) {
-  return Math.round(Number(text.replace(',', '.')) * HUNDRED);
+  return Math.round(parseDecimal(text) * HUNDRED);
 }
 
 /** 220 -> «2,2» for an input (Azerbaijani decimal comma). */
 function fromHundredths(value: number) {
   return String(value / HUNDRED).replace('.', ',');
+}
+
+/** An optional typed number scaled for the API; null when empty or not a number. */
+function scaledOrNull(text: string, scale: number) {
+  if (text.trim() === '') return null;
+  const value = parseDecimal(text);
+  return Number.isFinite(value) ? Math.round(value * scale) : null;
 }
 
 const nullIfEmpty = (value: string) => (value === '' ? null : value);
@@ -24,11 +44,14 @@ export function toParcelFields(values: ParcelFormValues): ParcelFields {
     irrigation: values.irrigation === '' ? null : values.irrigation,
     startPoint: values.startPoint,
     lakeId: nullIfEmpty(values.lakeId),
-    rowGroups: values.rowGroups.map((group) => ({
-      rowCount: Number(group.rowCount),
-      lengthCm: toHundredths(group.length),
-      treesPerRow: group.treesPerRow === '' ? null : Number(group.treesPerRow),
-    })),
+    // An untouched group is left out (P:12941); an empty length is derived by the backend (AN-21).
+    rowGroups: values.rowGroups
+      .filter((group) => !isEmptyGroup(group))
+      .map((group) => ({
+        rowCount: Number(group.rowCount),
+        lengthCm: scaledOrNull(group.length, HUNDRED),
+        treesPerRow: group.treesPerRow === '' ? null : Number(group.treesPerRow),
+      })),
     sectionLengthsCm: values.hasSections
       ? values.sections.map((section) => toHundredths(section.length))
       : null,
@@ -38,31 +61,178 @@ export function toParcelFields(values: ParcelFormValues): ParcelFields {
   };
 }
 
-// Prototype defaults for a new kvartal (P:7816): 2,2 m rows, 3 m trees, drip, sections 105 + 105 m. The start point
-// default («Kənd tərəfi») is user-facing text, so the caller passes it translated. Settings-driven defaults wait for
-// /v1/farm-settings fields (LAND_SPEC L-46).
+// ---- Step 4 trellis state (AN-128) ----
+
+export type IntervalInput = { from: string; to: string; per: string };
+/** One norm line of a row group, keyed `${group}.${key}`; only what the user changed. */
+export type TrellisLineInput = {
+  isOff?: boolean;
+  quantity?: string;
+  note?: string;
+  intervals?: IntervalInput[];
+};
+export type TrellisCustomInput = {
+  name: string;
+  perRow: string;
+  unit: MaterialUnit;
+  rows: string;
+  intervals?: IntervalInput[];
+};
+export type TrellisInput = {
+  wireRows: string;
+  cablesPerRow: string;
+  lines: Record<string, TrellisLineInput>;
+  custom: TrellisCustomInput[];
+};
+
+/** Prototype defaults: 2 wire rows, 1 cable per row (P:7925). */
+export const NEW_TRELLIS: TrellisInput = {
+  wireRows: '2',
+  cablesPerRow: '1',
+  lines: {},
+  custom: [],
+};
+
+export const lineKey = (group: number, key: string) => `${String(group)}.${key}`;
+
+const wholeOrNull = (text: string) => {
+  const value = scaledOrNull(text, 1);
+  return value === null ? null : Math.round(value);
+};
+
+/** Whole part of a count, like the prototype's `parseInt` (P:7936): «2,5» wire rows = 2. */
+const truncOrNull = (text: string) => {
+  const value = parseDecimal(text);
+  return Number.isFinite(value) ? Math.trunc(value) : null;
+};
+
+/** A step 4 number input holds a decimal or nothing (owner OQ-19 a); other text shows a message. */
+export const isNumberText = (text: string | undefined) =>
+  text === undefined || text.trim() === '' || !Number.isNaN(parseDecimal(text));
+
+/**
+ * Every step 4 number input of the shown row groups holds a number or nothing; otherwise the create stays grey
+ * (input shape only, the quantities are the backend's, AN-128).
+ */
+export function isTrellisInputValid(input: TrellisInput, groupCount: number) {
+  const intervalsOk = (intervals: IntervalInput[] | undefined) =>
+    (intervals ?? []).every((interval) =>
+      [interval.from, interval.to, interval.per].every(isNumberText),
+    );
+  return (
+    isNumberText(input.wireRows) &&
+    isNumberText(input.cablesPerRow) &&
+    Object.entries(input.lines).every(
+      ([id, line]) =>
+        Number(id.split('.')[0]) >= groupCount ||
+        (isNumberText(line.quantity) && intervalsOk(line.intervals)),
+    ) &&
+    input.custom.every((line) => isNumberText(line.perRow) && intervalsOk(line.intervals))
+  );
+}
+
+const toIntervals = (intervals: IntervalInput[] | undefined): TrellisInterval[] | null =>
+  intervals
+    ? intervals.map((interval) => ({
+        fromRow: wholeOrNull(interval.from),
+        toRow: wholeOrNull(interval.to),
+        perRowMilli: scaledOrNull(interval.per, MILLI),
+      }))
+    : null;
+
+export function toTrellisRequest(input: TrellisInput): TrellisRequest {
+  return {
+    wireRows: truncOrNull(input.wireRows),
+    cablesPerRow: truncOrNull(input.cablesPerRow),
+    lines: Object.entries(input.lines).map(([id, line]) => {
+      const [group = '0', key = ''] = id.split('.');
+      return {
+        group: Number(group),
+        key,
+        isOff: line.isOff ?? false,
+        // null = untouched (the norm counts); a cleared field counts 0 (P:13008).
+        quantityMilli:
+          line.quantity === undefined ? null : (scaledOrNull(line.quantity, MILLI) ?? 0),
+        note: line.note?.trim() ? line.note.trim() : null,
+        intervals: toIntervals(line.intervals),
+      };
+    }),
+    custom: input.custom.map((line) => ({
+      name: line.name,
+      unit: line.unit,
+      perRowMilli: scaledOrNull(line.perRow, MILLI),
+      rows: line.rows,
+      intervals: toIntervals(line.intervals),
+    })),
+  };
+}
+
+/** The wizard as typed, for the backend dry run (AN-15): nothing is computed here. */
+export function toPreviewRequest(
+  values: ParcelFormValues,
+  parcelId: string | null,
+  trellis: TrellisInput | null,
+): ParcelPreviewRequest {
+  return {
+    farmId: values.farmId,
+    productId: values.productId,
+    parcelId,
+    position: values.position === '' ? null : Number(values.position),
+    rowSpacingCm: scaledOrNull(values.rowSpacing, HUNDRED),
+    treeSpacingCm: scaledOrNull(values.treeSpacing, HUNDRED),
+    rowGroups: values.rowGroups.map((group) => ({
+      rowCount: wholeOrNull(group.rowCount),
+      lengthCm: scaledOrNull(group.length, HUNDRED),
+      treesPerRow: wholeOrNull(group.treesPerRow),
+    })),
+    sectionLengthsCm: values.hasSections
+      ? values.sections.map((section) => scaledOrNull(section.length, HUNDRED) ?? 0)
+      : null,
+    sectionGapCm: values.hasSections ? (scaledOrNull(values.sectionGap, HUNDRED) ?? 0) : 0,
+    trellis: trellis ? toTrellisRequest(trellis) : null,
+  };
+}
+
+// Prototype defaults for a new kvartal (P:7925): 3 m trees, drip, sections 105 + 105 m. Row spacing and start point
+// come from the farm settings (AN-23); the fallbacks are the prototype base values 2.2 m and «Kənd tərəfi», the
+// latter user-facing text the caller passes translated.
 const NEW_PARCEL_DEFAULTS = {
-  rowSpacing: '2,2',
+  rowSpacingCm: 220,
   treeSpacing: '3',
   irrigation: 'DRIP',
   section: '105',
 } as const;
 
+export type NewParcelDefaults = {
+  farmId: string;
+  rowSpacingCm: number | null | undefined;
+  startPoint: string;
+};
+
 type TenureFormValues = Pick<
   ParcelFormValues,
-  'tenure' | 'ownerPartyId' | 'leaseFee' | 'leasePay' | 'contractNo' | 'leaseStart' | 'leaseEnd'
+  | 'tenure'
+  | 'ownerPartyId'
+  | 'leaseFee'
+  | 'leaseArea'
+  | 'leasePay'
+  | 'contractNo'
+  | 'leaseStart'
+  | 'leaseEnd'
 >;
 
-/** Tenure part of the wizard -> the segment the API expects; field sets follow 3.04 (S4:53). */
+/**
+ * Tenure part of the wizard -> the segment the API expects; field sets follow 3.04 (S4:53), except that a share lease
+ * (pai) keeps its fee and schedule (owner OQ-8 a; the backend refuses them there, AN-129).
+ */
 export function toTenureFields(values: ParcelFormValues): TenureFields {
   const isOwned = values.tenure === 'OWNED';
-  // A share lease (pai) is paid in kind: no fee and no money schedule.
-  const hasMoney = !isOwned && values.tenure !== 'SHARE_LEASE';
   return {
     tenure: values.tenure,
     ownerPartyId: isOwned ? null : nullIfEmpty(values.ownerPartyId),
-    leaseFee: hasMoney && values.leaseFee !== '' ? toHundredths(values.leaseFee) : null,
-    leasePay: hasMoney && values.leasePay !== '' ? values.leasePay : null,
+    leaseFee: !isOwned && values.leaseFee !== '' ? toHundredths(values.leaseFee) : null,
+    leaseAreaM2: isOwned ? null : scaledOrNull(values.leaseArea, M2_PER_HA),
+    leasePay: !isOwned && values.leasePay !== '' ? values.leasePay : null,
     contractNo: isOwned ? null : nullIfEmpty(values.contractNo),
     leaseStart: isOwned ? null : nullIfEmpty(values.leaseStart),
     leaseEnd: isOwned ? null : nullIfEmpty(values.leaseEnd),
@@ -74,6 +244,8 @@ function tenureFormValues(tenure: ParcelTenure | null): TenureFormValues {
     tenure: tenure?.tenure ?? 'OWNED',
     ownerPartyId: tenure?.ownerPartyId ?? '',
     leaseFee: tenure?.leaseFee == null ? '' : fromHundredths(tenure.leaseFee),
+    leaseArea:
+      tenure?.leaseAreaM2 == null ? '' : String(tenure.leaseAreaM2 / M2_PER_HA).replace('.', ','),
     leasePay: tenure?.leasePay ?? 'ANNUAL',
     contractNo: tenure?.contractNo ?? '',
     leaseStart: tenure?.leaseStart ?? '',
@@ -84,16 +256,18 @@ function tenureFormValues(tenure: ParcelTenure | null): TenureFormValues {
 export function toFormValues(
   parcel: Parcel | null,
   tenure: ParcelTenure | null,
-  defaultStartPoint: string,
+  defaults: NewParcelDefaults,
 ): ParcelFormValues {
   if (!parcel) {
     return {
       ...tenureFormValues(null),
+      farmId: defaults.farmId,
       productId: '',
-      rowSpacing: NEW_PARCEL_DEFAULTS.rowSpacing,
+      position: '',
+      rowSpacing: fromHundredths(defaults.rowSpacingCm ?? NEW_PARCEL_DEFAULTS.rowSpacingCm),
       treeSpacing: NEW_PARCEL_DEFAULTS.treeSpacing,
       irrigation: NEW_PARCEL_DEFAULTS.irrigation,
-      startPoint: defaultStartPoint,
+      startPoint: defaults.startPoint,
       lakeId: '',
       rowGroups: [{ rowCount: '', treesPerRow: '', length: '' }],
       hasSections: false,
@@ -105,7 +279,9 @@ export function toFormValues(
   const sections = parcel.sectionLengthsCm ?? [];
   return {
     ...tenureFormValues(tenure),
+    farmId: parcel.farmId,
     productId: parcel.productId,
+    position: '',
     rowSpacing: fromHundredths(parcel.rowSpacingCm),
     treeSpacing: fromHundredths(parcel.treeSpacingCm),
     irrigation: parcel.irrigation ?? '',
@@ -117,7 +293,11 @@ export function toFormValues(
       length: fromHundredths(group.lengthCm),
     })),
     hasSections: sections.length > 0,
-    sections: sections.map((lengthCm) => ({ length: fromHundredths(lengthCm) })),
+    // An undivided parcel offers one 105 m section when the user turns the division on (P:10607).
+    sections:
+      sections.length > 0
+        ? sections.map((lengthCm) => ({ length: fromHundredths(lengthCm) }))
+        : [{ length: NEW_PARCEL_DEFAULTS.section }],
     sectionGap: parcel.sectionGapCm > 0 ? fromHundredths(parcel.sectionGapCm) : '',
     materialNote: parcel.materialNote ?? '',
   };
