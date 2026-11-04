@@ -1,7 +1,8 @@
 // Screen inventories (process guard P1, 2026-11-03; format in docs/process/INVENTORY.md): every prototype element of
 // a phase's screens is a row with a status and its evidence, so nothing is cut silently. Fails when a row has no
 // valid status / reference, a built row points at a missing file or line, or an inventory is not `complete` with a
-// parity gate report that says `Result: pass`.
+// parity gate report that says `Result: pass` (or a builder closeout after the last round). Drafts live in
+// `docs/inventory/drafts/`, which is not checked, so a draft of the next phase never blocks a commit.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 
@@ -34,8 +35,23 @@ for (const name of files) {
   if (status !== 'complete') fail(`Status is «${status ?? 'missing'}», not «complete»`);
   if (!gate) fail('no «Gate:» line');
   else if (!existsSync(resolve(ROOT, gate))) fail(`gate report ${gate} does not exist`);
-  else if (!/^Result:\s*pass\b/m.test(readFileSync(resolve(ROOT, gate), 'utf8'))) {
-    fail(`gate report ${gate} does not say «Result: pass»`);
+  else {
+    const report = readFileSync(resolve(ROOT, gate), 'utf8');
+    // After the second and last round the builder may close the open bug / risk findings itself, each with its fix
+    // and test, in `<report>.closeout.md` (owner 2026-11-04, PARITY_GATE «Round limit»).
+    const closeoutPath = resolve(ROOT, gate.replace(/\.md$/, '.closeout.md'));
+    const closeout = existsSync(closeoutPath) ? readFileSync(closeoutPath, 'utf8') : '';
+    if (!/^Result:\s*pass\b/m.test(report)) {
+      if (!/^Result:\s*closed\b/m.test(closeout)) {
+        fail(
+          `gate report ${gate} does not say «Result: pass» and has no closeout «Result: closed»`,
+        );
+      }
+      for (const [, id] of report.matchAll(/^\|\s*(G-\d+)\s*\|\s*(?:bug|risk)\b/gm)) {
+        if (!new RegExp(`^\\|\\s*${id}\\s*\\|`, 'm').test(closeout))
+          fail(`closeout has no row for ${id}`);
+      }
+    }
   }
   const rows = text
     .split('\n')

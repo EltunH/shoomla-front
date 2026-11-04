@@ -57,3 +57,19 @@ listed. A `q` goes to the owner and blocks only the rows it is about (they stay 
 
 The builder fixes the findings (or adds the missing rows), then starts a new gate agent; the report is rewritten.
 The builder never edits a gate report to make it pass.
+
+## Round limit (owner 2026-11-04)
+
+The LND-02 wizard took 10 rounds (110k-400k tokens and 3-28 min each). So:
+
+1. Before round 1 the builder runs the point 5 edge set itself, live on both sides, and fixes what it finds. The gate
+   should find little.
+2. At most two rounds: round 1 is the full pass, round 2 re-checks only the round 1 fixes. There is no round 3.
+3. If round 2 still has a bug or risk, the builder fixes each one with a test (red before, green after) and writes
+   `docs/inventory/gates/<name>.closeout.md` with `Result: closed` and one row per open finding:
+   `| G-n | fix file:line | test name |`. `npm run guards` accepts that instead of `Result: pass`. Doc-only findings
+   (refs, wording) are fixed the same way. Nits stay listed in the report.
+4. Owner questions: once per phase, as one batch, each first mapped onto `docs/OWNER_QUESTIONS_2026-11-03.md`; one an
+   answer already covers is not asked.
+5. Drafts of the next phase live in `docs/inventory/drafts/` (not checked by the guard) and move to `docs/inventory/`
+   when their phase starts.

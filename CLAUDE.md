@@ -61,7 +61,10 @@ had not stopped it, so a phase is done only when all of this holds:
    needs an AN-n / Q-n comment (`npm run guards`).
 3. **Parity gate** (`docs/process/PARITY_GATE.md`): a fresh agent, without your summary, checks the inventory and the
    app live at 1280 / 390 and writes `docs/inventory/gates/<name>.md`; the inventory is `complete` only with
-   `Result: pass`. `npm run guards` fails otherwise, and with it `verify` and the commit.
+   `Result: pass`. `npm run guards` fails otherwise, and with it `verify` and the commit. Owner 2026-11-04: at most
+   two rounds (full pass, then re-check); after round 2 the builder closes what is left with fix + test in
+   `<name>.closeout.md` (`Result: closed`). Run the edge set yourself before round 1. Drafts of the next phase go in
+   `docs/inventory/drafts/`.
 4. **No claim without evidence**: never write or say what the prototype has or lacks («no demo lots», «parity
    equal») without having opened it in that state; cite P:line and the measurement, or write «not verified».
 5. **States reachable**: when the app cannot reach a prototype state (no lots, no sales, «Bütün bağlar»), extend the

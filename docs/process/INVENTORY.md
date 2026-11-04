@@ -7,7 +7,7 @@ checkable. `npm run guards` (part of `npm run verify`, so of every code commit) 
 ## When
 
 Before writing code for a phase, one inventory per screen or dialog the phase builds or changes:
-`docs/inventory/<area>-<screen>.md`. Fixing an audit finding counts: the inventory of that screen is written first.
+`docs/inventory/<area>-<screen>.md` (a draft for a later phase waits in `docs/inventory/drafts/`). Fixing an audit finding counts: the inventory of that screen is written first.
 
 ## How to build it
 
