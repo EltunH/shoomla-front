@@ -44,6 +44,10 @@ OQ-7 a, OQ-8 a, OQ-9 a, OQ-10 a, OQ-11 a, OQ-12 a, OQ-13 a.
   shows «Redaktə», «İtki / köçür», «Sil», «+ Əkmə bu kvartala», «+ Əkmə», «Avtomatik», «Bu sezondan məhsuldar» to a
   view role and stops the save with a toast, although its callout says «yazı düymələri gizlədilib» (P:286, P:7580).
   a) hide them, as the callout says (the app today, recommended); b) show them inert, as the prototype does.
+- OQ-26 base variety edit (asked 2026-11-04 after A3-sys; owner 2026-11-04: **a**): backend PLAN-registry R-m and the
+  prototype (P:10046, base variety «isEd») let the owner change ripening and storage months on a base variety, while
+  the system-row rule says seed data is never edited. a) name locked, ripening and storage editable (backend and
+  prototype); b) no edit at all. Applies when Sortlar (audit AR-02) is built.
 - Data start (owner 2026-11-04): the backend starts empty; there is no legacy data to migrate. Mock data only shows
   how screens work; real data is entered once the orchards are integrated. Prototype states built for legacy data
   (free-text owners, stored row-sort splits) are not app states.

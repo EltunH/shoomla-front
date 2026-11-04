@@ -238,6 +238,8 @@ only deactivated and activated again. Locked keys `LABOUR`, `ORCHARD_PLANTING_LA
 deactivated (backend PLAN-registry R-c; delete 422 `R-33`, R-g). The prototype does the same: base rows get only the
 status switch (P:9737-9749), edit / delete only on user rows (P:10046, P:10049). The AZ name of a system row comes
 from i18n by `systemKey`; the backend name is English (R-b). Contract: AN-136 in [[API Needs]].
+Exception (owner 2026-11-04, OQ-26 a): on a base variety the name stays locked, but ripening and storage months can be
+edited (backend R-m, prototype P:10046).
 
 Check 2026-11-04 (`scripts/parity/a3-sys.mjs`, live, Sahib): the app has no Kataloq screen yet, and Materiallar,
 Məsrəf, Sərmayə and Sahə işləri show no edit or delete control on any row; the system material «Parsinka (stolba)»

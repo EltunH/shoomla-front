@@ -59,4 +59,4 @@ says two).
   closed without code. The rule moves into the Kataloq build (audit AR-02) through AN-136.
 - Open for the Sortlar build: backend PLAN-registry R-m and the prototype (P:10046, base variety «isEd») let the
   owner change ripening and storage months on a base variety, while the owner rule says seed data is never edited.
-  Ask the owner before Sortlar is built; not blocking now.
+  Owner 2026-11-04 OQ-26 a: name locked, ripening and storage editable.
