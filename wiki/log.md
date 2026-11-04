@@ -510,3 +510,11 @@ Back to [[index]].
   `docs/process/INVENTORY.md`, `PARITY_GATE.md` «Round limit» 6, [[Working Rules]] and the global CLAUDE.md: small
   slices, behaviour table from the prototype source before code, tests red first, own live run before the gate, no
   chained gate rounds. Gate scripts kept in `scripts/parity/a3-pl/` (repo `b4559da`).
+
+## [2026-11-04] check | A3-sys system rows only deactivated
+- Owner rule: system seed data (units, the 7 system materials, system categories) is never edited or deleted, only
+  deactivated / activated. Code search + live check `scripts/parity/a3-sys.mjs` (Sahib): the app has only the party
+  sections in the registry and no edit / delete control on any system row, so nothing to fix. Contract for the future
+  Kataloq screens: AN-136 (`systemKey`, `active`, locked keys LABOUR / ORCHARD_PLANTING_LABOUR / HARVEST; backend
+  PLAN-registry R-a..R-i). Open for Sortlar: base variety ripening / storage edit (R-m) vs the owner rule.
+  Pages: [[Registry]], [[API Needs]], [[index]].

@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-10-28
+updated: 2026-11-04
 tags: [module, registry, parties]
 ---
 # Registry (Reyestr - master data)
@@ -228,7 +228,20 @@ section 4, `findings.md`.
 
 | Prototype | App | Reason |
 |---|---|---|
-| İşçilər, Kataloq and Sistem groups in the sidebar | only «Tərəflər» | other tabs not built |
+| İşçilər, Kataloq and Sistem groups in the sidebar | only «Tərəflər» | other tabs not built (audit AR-02) |
+
+## System rows (owner 2026-11-04, A3-sys)
+
+The system seed data (units such as kq, ha, metr; the 7 system materials; system finance categories, task types,
+products, varieties) ships with the backend, one copy per orchard with a `systemKey`. It is never edited or deleted,
+only deactivated and activated again. Locked keys `LABOUR`, `ORCHARD_PLANTING_LABOUR`, `HARVEST` cannot even be
+deactivated (backend PLAN-registry R-c; delete 422 `R-33`, R-g). The prototype does the same: base rows get only the
+status switch (P:9737-9749), edit / delete only on user rows (P:10046, P:10049). The AZ name of a system row comes
+from i18n by `systemKey`; the backend name is English (R-b). Contract: AN-136 in [[API Needs]].
+
+Check 2026-11-04 (`scripts/parity/a3-sys.mjs`, live, Sahib): the app has no Kataloq screen yet, and Materiallar,
+Məsrəf, Sərmayə and Sahə işləri show no edit or delete control on any row; the system material «Parsinka (stolba)»
+opens no edit dialog. Nothing to fix now; the rule applies when the Kataloq sections (AR-02) are built.
 | detail «Mənbə», «Əlaqəli qeydlər — canlı» | not shown | AN-3 and no source field |
 | delete line «Heç bir qeyddə istifadə olunmayıb» / usage count | not shown | AN-3 / AN-4 |
 | «Bütün bağlar» merged list «Ad · Bağ» | notice instead of the list | AN-5 |
