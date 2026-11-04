@@ -52,3 +52,11 @@ A3-PL: every round 2 finding and nit fixed first (G-7 test, G-8 / loss G-3 refs 
 G-14 DOM order, G-15 group order by product, position, orchard; G-16 rows in their sections, loss G-4 hover), OQ-25 a
 recorded, then round 3. Whether a third round becomes the general rule is not decided (PARITY_GATE «Round limit» still
 says two).
+
+## 2026-11-04 A3-sys system rows
+
+- The app has no screen that edits or deletes system seed data (live check `scripts/parity/a3-sys.mjs`), so A3-sys
+  closed without code. The rule moves into the Kataloq build (audit AR-02) through AN-136.
+- Open for the Sortlar build: backend PLAN-registry R-m and the prototype (P:10046, base variety «isEd») let the
+  owner change ripening and storage months on a base variety, while the owner rule says seed data is never edited.
+  Ask the owner before Sortlar is built; not blocking now.

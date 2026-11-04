@@ -363,9 +363,15 @@ the owner reviews the report.
   - PL-5 (complete 2026-11-04) «Bütün bağlar» merged list / seasons / panel, view only. Verify: tests + live.
   - PL-6 (complete 2026-11-04: gate 2 rounds + closeout, 7e99525) own edge-set pass, inventories updated, gate round 1 (fresh agent), fixes, round 2 or closeout;
     verify, commit, wiki ingest, push.
-- A3-sys (pending, owner 2026-11-04): system seed data (units kq / ha / metr, the 7 system materials
+- A3-sys (complete 2026-11-04, owner 2026-11-04): system seed data (units kq / ha / metr, the 7 system materials
   `src/mocks/materials.ts:42`, system categories) can never be deleted or edited, only deactivated / activated. Check
   every registry screen for an edit or delete control on system rows and fix it.
+  Result: nothing to fix. The app registry has only the 3 party sections (`src/shared/config/routes.ts:37-40`); no mock
+  handler edits or deletes a unit, material, task type, category or loss reason; the category «+ add» entries are
+  create-only «tezliklə» (`CapexDrawer.tsx:363`, `ExpenseDrawer.tsx:518`, `PlanDrawer.tsx:670`). Live check
+  `scripts/parity/a3-sys.mjs`: no edit / delete control on Materiallar, Məsrəf, Sərmayə, Sahə işləri; «Parsinka
+  (stolba)» opens no edit dialog. Contract for the future Kataloq screens (AR-02): AN-136 (`systemKey`, `active`,
+  locked keys; backend PLAN-registry R-a..R-i). No code, so no behaviour table or tests.
 - Verify: every finding has prototype and code evidence; no claim without a tool result.
 
 ## Phase SA - Super Admin (platform panel) (owner 2026-11-03)
