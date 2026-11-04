@@ -44,3 +44,11 @@
   `materials[{materialId, batchId, quantityMilli}]` with the batch always named (specific identification; FIFO is
   only the default pick). Stock sums and every dose figure come from the complete preview (AN-61); submit gates
   trust a preview only when it answers the current input (debounce / kept data).
+
+## 2026-11-04 A3-PL gate round 3 (owner)
+
+Owner 2026-11-04: «2-ci gate fail olubsa 3-cünü gedək, amma xətaları düzəlt, 3-cüdə fail görmək istəmirəm». Applied to
+A3-PL: every round 2 finding and nit fixed first (G-7 test, G-8 / loss G-3 refs recomputed after the last code change,
+G-14 DOM order, G-15 group order by product, position, orchard; G-16 rows in their sections, loss G-4 hover), OQ-25 a
+recorded, then round 3. Whether a third round becomes the general rule is not decided (PARITY_GATE «Round limit» still
+says two).

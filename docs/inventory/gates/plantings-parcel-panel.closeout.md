@@ -1,21 +1,29 @@
 # Closeout: plantings-parcel-panel
 
 Date: 2026-11-04
-Round 2 (last) left risks open; each is closed here with its fix and test (PARITY_GATE «Round limit» point 3).
+The owner stopped the gate loop after round 5 (owner 2026-11-04). Findings the report lists as fixed were checked
+live by the gate; the three round 5 bugs are closed here with fix and test (each test red without its fix, green
+with it, run 2026-11-04).
 Result: closed
 
-| id   | fix                                                                                                                                              | test                                                                                                                                     |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| G-1  | src/features/plantings/components/ParcelPlantingPanel.tsx:391 (border-view-border, #bfdbfe)                                                      | gate round 2 measured rgb(191,219,254) at 1280 / 390                                                                                     |
-| G-2  | src/features/plantings/hooks/useLossBadge.ts:11 (formatNumber)                                                                                   | src/test/plantingsPanel.test.tsx «gate G-2 / G-5: the loss badge groups thousands; an open card stays open across tabs»                  |
-| G-3  | src/features/plantings/components/PlantingsView.tsx:283 (product-first groups)                                                                   | src/test/plantingsPanel.test.tsx «closeout G-14: «Bütün bağlar» groups are product first in the DOM, so Tab follows the screen»          |
-| G-4  | src/features/plantings/components/SeasonsPanel.tsx:246 (1901–2199 kept, else automatic; toast)                                                   | src/test/plantingsPanel.test.tsx «gate G-4: clearing the maturity year goes back to automatic, with the toast»                           |
-| G-5  | src/features/plantings/components/PlantingsView.tsx:323 (open cards kept by the screen)                                                          | src/test/plantingsPanel.test.tsx «gate G-2 / G-5: …an open card stays open across tabs»                                                  |
-| G-6  | docs/inventory/plantings-parcel-panel.md row I-97 (n-a, Y-3)                                                                                     | doc only; checked in gate round 2                                                                                                        |
-| G-7  | src/features/plantings/components/SeasonStrip.tsx:61 (null without an open season)                                                               | src/test/plantingsPanel.test.tsx «closeout G-7: without an open season the strip and «İdarə et ›» are hidden» (MSW override: no seasons) |
-| G-8  | docs/inventory/plantings-parcel-panel.md: every built ref recomputed from its element in the code after the last code change; I-56 fixed by hand | ref audit: each built ref's line read back (unmapped rows I-56, I-91, I-92, I-96, I-98 checked), `npm run guards`                        |
-| G-14 | src/features/plantings/components/PlantingsView.tsx:283 (DOM order product first; CSS order removed)                                             | src/test/plantingsPanel.test.tsx «closeout G-14: …» (heading order in the DOM)                                                           |
+| id   | fix                                                           | test                                                            |
+| ---- | ------------------------------------------------------------- | --------------------------------------------------------------- |
+| G-1  | `ParcelPlantingPanel.tsx` border-view-border                  | gate round 3 live (rgb(191,219,254))                            |
+| G-2  | `useLossBadge.ts` formatNumber                                | `plantingsPanel.test.tsx` «gate G-2 / G-5»                      |
+| G-3  | `PlantingsView.tsx` `useMergedGroups` order                   | `plantingsPanel.test.tsx` «closeout G-14»                       |
+| G-4  | `SeasonsPanel.tsx` maturity blur (1901–2199)                  | `plantingsPanel.test.tsx` «gate G-4»                            |
+| G-5  | `PlantingsView.tsx` expanded ids on the screen                | `plantingsPanel.test.tsx` «gate G-2 / G-5»                      |
+| G-6  | inventory row I-97 (n-a, Y-3)                                 | gate round 3                                                    |
+| G-7  | `SeasonStrip.tsx` null without an open season                 | `plantingsPanel.test.tsx` «closeout G-7»                        |
+| G-8  | inventory refs recomputed after the last code change          | gate round 5 (all refs checked)                                 |
+| G-14 | `PlantingsView.tsx` groups in DOM order                       | `plantingsPanel.test.tsx` «closeout G-14»                       |
+| G-17 | `useLandQueries.ts` allParcelsQueryOptions                    | `plantingsPanel.test.tsx` «round 3 G-17»                        |
+| G-18 | `PlantingsView.tsx` empty / error states                      | `plantingsPanel.test.tsx` «round 3 G-18 / G-19», «round 4 G-24» |
+| G-19 | `PlantingsView.tsx` «Kvartal tapılmadı.» on no match          | `plantingsPanel.test.tsx` «round 3 G-18 / G-19»                 |
+| G-22 | `SeasonsPanel.tsx` no save when year and flag unchanged       | `plantingsPanel.test.tsx` «round 4 G-22»                        |
+| G-25 | `SeasonsPanel.tsx` blur returns when the text is unchanged    | `plantingsPanel.test.tsx` «round 5 G-25»                        |
+| G-26 | `PlantingsView.tsx` an orchard with a failed read is left out | `plantingsPanel.test.tsx` «round 5 G-26» (products, plantings)  |
+| G-27 | `SeasonsPanel.tsx` input key includes `matureSource`          | `plantingsPanel.test.tsx` «round 5 G-27»                        |
 
-Open nits (listed, not blocking): G-10..G-13 fixed in round 1; G-15 orchard order within one product follows the farm
-list (equal with the mock data); G-16 rows I-96..I-98 sit after the «Roles» table. G-9 is owner question OQ-25 (I-94
-deferred).
+Open nits: G-15 (tie order under a search, not reachable with the data), G-24 (each orchard's parcels read twice in
+«Bütün bağlar»).

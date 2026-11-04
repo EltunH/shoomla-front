@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { apiPage, apiRequest, signalOption } from '@/shared/api';
+import { apiAllPages, apiPage, apiRequest, signalOption } from '@/shared/api';
 import {
   farmRollupSchema,
   lakeSchema,
@@ -57,6 +57,9 @@ export const landApi = {
       query: { farmId, status, page, limit: LIST_LIMIT },
       ...signalOption(signal),
     }),
+  /** Every page at once, for reads over several orchards («Bütün bağlar»). */
+  allParcels: (farmId: string, status: ParcelStatus, signal?: AbortSignal) =>
+    apiAllPages('/parcels', parcelSchema, { farmId, status }, signal),
   parcel: (farmId: string, parcelId: string, signal?: AbortSignal) =>
     apiRequest(`/parcels/${id(parcelId)}`, parcelSchema, {
       query: { farmId },

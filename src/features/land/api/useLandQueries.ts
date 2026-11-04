@@ -26,6 +26,15 @@ export function useParcelsQuery(farmId: string, status: ParcelStatus) {
   });
 }
 
+/**
+ * Every parcel of an orchard (all pages) for reads over several orchards at once («Bütün bağlar»). Under the list
+ * key, so a parcel write refreshes it too.
+ */
+export const allParcelsQueryOptions = (farmId: string, status: ParcelStatus) => ({
+  queryKey: [...landKeys.parcelList(farmId, status), 'all-pages'] as const,
+  queryFn: ({ signal }: { signal: AbortSignal }) => landApi.allParcels(farmId, status, signal),
+});
+
 export function useParcelQuery(farmId: string, parcelId: string) {
   return useQuery({
     queryKey: landKeys.parcel(farmId, parcelId),

@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
 import { env } from '@/shared/config/env';
@@ -357,4 +357,162 @@ test('closeout G-14: «Bütün bağlar» groups are product first in the DOM, so
     'Quba Bağı · Şaftalı',
     'Şamaxı Bağı · Üzüm',
   ]);
+});
+
+const cleanupAll = () => cleanup();
+
+// Round 3 G-17: two-row pages, so later parcels sit past page 1; the real handler answers each page.
+const splitParcelPages = () =>
+  server.use(
+    http.get(`${env.apiBaseUrl}/v1/parcels`, ({ request }) => {
+      const url = new URL(request.url);
+      if (url.searchParams.get('limit') === '2') return undefined;
+      url.searchParams.set('limit', '2');
+      return fetch(url, { headers: request.headers });
+    }),
+  );
+
+test('round 3 G-17: «Bütün bağlar» lists parcels past the first page', async () => {
+  splitParcelPages();
+  signInAs('sahib@shoomla.az');
+  useFarmScopeStore.setState({ selection: ALL_FARMS });
+  renderApp(MODULE_PATHS.plantings);
+  expect(await screen.findByRole('heading', { name: 'Quba Bağı · Şaftalı' })).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: 'Şamaxı Bağı · Alma' })).toBeInTheDocument();
+});
+
+test('round 3 G-18 / G-19: «Bütün bağlar» says «Kvartal tapılmadı.» when nothing is there or matches; a failed read retries', async () => {
+  signInAs('sahib@shoomla.az');
+  useFarmScopeStore.setState({ selection: ALL_FARMS });
+  const { user } = renderApp(MODULE_PATHS.plantings);
+  await screen.findByRole('heading', { name: 'Quba Bağı · Alma' });
+  await user.type(screen.getByPlaceholderText(t('plantings.list.searchPlaceholder')), 'zzz');
+  expect(screen.getByText(t('plantings.list.noResults'))).toBeInTheDocument();
+  cleanupAll();
+
+  server.use(
+    http.get(`${env.apiBaseUrl}/v1/parcels`, () =>
+      HttpResponse.json({ data: [], meta: { page: 1, limit: 100, total: 0, totalCapped: false } }),
+    ),
+  );
+  renderApp(MODULE_PATHS.plantings);
+  expect(await screen.findByText(t('plantings.list.noResults'))).toBeInTheDocument();
+  cleanupAll();
+
+  server.use(
+    http.get(`${env.apiBaseUrl}/v1/parcels`, () =>
+      HttpResponse.json({ error: { code: 'NOT_FOUND', message: 'gone' } }, { status: 404 }),
+    ),
+  );
+  renderApp(MODULE_PATHS.plantings);
+  expect(
+    await screen.findByRole('button', { name: t('common.actions.retry') }),
+  ).toBeInTheDocument();
+});
+
+const openMaturity = async () => {
+  const { user } = renderApp(MODULE_PATHS.plantings);
+  await user.click(await screen.findByRole('button', { name: t('plantings.season.manage') }));
+  const panel = await screen.findByRole('region', { name: t('plantings.season.panelTitle') });
+  await user.click(await within(panel).findByRole('button', { name: /Kvartallar \(3\)/ }));
+  return { user, panel };
+};
+
+test('round 4 G-22: an unchanged manual year («2027.5» on 2027) saves nothing (P:7290)', async () => {
+  signInAs('sahib@shoomla.az');
+  const { user, panel } = await openMaturity();
+  const manual = within(panel).getByDisplayValue('2027');
+  await user.click(manual);
+  await user.tab();
+  await user.clear(manual);
+  await user.type(manual, '2027.5');
+  await user.tab();
+  expect(within(panel).getByDisplayValue('2027')).toBeInTheDocument();
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  expect(screen.queryByText(t('plantings.season.parcels.saved'))).not.toBeInTheDocument();
+});
+
+test('round 5 G-25: leaving an automatic year unchanged saves nothing; «2020.5» makes it manual', async () => {
+  signInAs('sahib@shoomla.az');
+  const { user, panel } = await openMaturity();
+  // f1k1 is automatic: earliest plant year 2018 + 2.
+  const automatic = within(panel).getByDisplayValue('2020');
+  await user.click(automatic);
+  await user.tab();
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  expect(screen.queryByText(t('plantings.season.parcels.saved'))).not.toBeInTheDocument();
+  expect(within(panel).getAllByText(t('plantings.season.parcels.MANUAL'))).toHaveLength(1);
+
+  await user.clear(automatic);
+  await user.type(automatic, '2020.5');
+  await user.tab();
+  expect(await screen.findByText(t('plantings.season.parcels.saved'))).toBeInTheDocument();
+  await waitFor(() =>
+    expect(within(panel).getAllByText(t('plantings.season.parcels.MANUAL'))).toHaveLength(2),
+  );
+});
+
+test('round 5 G-27: an invalid year on a manual row goes back to automatic and the field shows it', async () => {
+  signInAs('sahib@shoomla.az');
+  const { user, panel } = await openMaturity();
+  const field = within(panel).getByDisplayValue('2020');
+  await user.clear(field);
+  await user.type(field, '2020.5');
+  await user.tab();
+  await waitFor(() =>
+    expect(within(panel).getAllByText(t('plantings.season.parcels.MANUAL'))).toHaveLength(2),
+  );
+  const manual = within(panel).getAllByDisplayValue('2020')[0]!;
+  await user.clear(manual);
+  await user.type(manual, '2');
+  await user.tab();
+  await waitFor(() =>
+    expect(within(panel).getAllByText(t('plantings.season.parcels.MANUAL'))).toHaveLength(1),
+  );
+  expect(within(panel).getByDisplayValue('2020')).toBeInTheDocument();
+});
+
+test.each(['products', 'plantings'])(
+  'round 5 G-26: a failed %s read of one orchard shows the error once, keeps the rest, does not loop',
+  async (path) => {
+    let calls = 0;
+    server.use(
+      http.get(`${env.apiBaseUrl}/v1/${path}`, ({ request }) => {
+        if (new URL(request.url).searchParams.get('farmId') !== 'f2') return undefined;
+        calls += 1;
+        return HttpResponse.json(
+          { error: { code: 'NOT_FOUND', message: 'gone' } },
+          { status: 404 },
+        );
+      }),
+    );
+    signInAs('sahib@shoomla.az');
+    useFarmScopeStore.setState({ selection: ALL_FARMS });
+    renderApp(MODULE_PATHS.plantings);
+    expect(await screen.findByRole('heading', { name: 'Quba Bağı · Alma' })).toBeInTheDocument();
+    expect(
+      screen.getAllByRole('button', { name: t('common.actions.retry') }).length,
+    ).toBeGreaterThan(0);
+    const settled = calls;
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    expect(calls).toBe(settled);
+    expect(calls).toBeLessThan(6);
+  },
+);
+
+test('round 4 G-24: one orchard failing shows the error and keeps the other orchard listed', async () => {
+  server.use(
+    http.get(`${env.apiBaseUrl}/v1/parcels`, ({ request }) =>
+      new URL(request.url).searchParams.get('farmId') === 'f2'
+        ? HttpResponse.json({ error: { code: 'NOT_FOUND', message: 'gone' } }, { status: 404 })
+        : undefined,
+    ),
+  );
+  signInAs('sahib@shoomla.az');
+  useFarmScopeStore.setState({ selection: ALL_FARMS });
+  renderApp(MODULE_PATHS.plantings);
+  expect(
+    await screen.findByRole('button', { name: t('common.actions.retry') }),
+  ).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: 'Quba Bağı · Alma' })).toBeInTheDocument();
 });

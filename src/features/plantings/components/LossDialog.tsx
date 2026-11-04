@@ -243,6 +243,8 @@ export function LossDialog({
             form="loss-dialog"
             variant="danger"
             size="lg"
+            // The prototype save keeps its red on hover (P:13653).
+            className="hover:bg-danger"
             disabled={!isOk || isPending}
             aria-busy={isPending}
           >

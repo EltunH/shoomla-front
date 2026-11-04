@@ -4,9 +4,15 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { moduleAccess, useCurrentUser } from '@/features/auth';
-import { productsQueryOptions, useParcelLabel, useProductName } from '@/features/land';
+import {
+  allParcelsQueryOptions,
+  productsQueryOptions,
+  useParcelLabel,
+  useProductName,
+} from '@/features/land';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { Button, Callout, ErrorState, ListSkeleton, PageHeader, Skeleton } from '@/shared/ui';
+import { plantingKeys, plantingsApi } from '../api/plantingsApi';
 import { useParcelSummaryQuery } from '../api/usePlantingQueries';
 import { usePlantingDrawer } from '../hooks/usePlantingDrawer';
 import { useParcelPlantings } from '../hooks/useParcelPlantings';
@@ -207,12 +213,73 @@ function FarmGroups({
   );
 }
 
-/** Product names of every orchard, sorted (az): the group order of «Bütün bağlar». */
-function useAllProductNames(farms: Farm[]) {
-  const products = useQueries({ queries: farms.map((farm) => productsQueryOptions(farm.id)) });
-  return [
-    ...new Set(products.flatMap((query) => query.data?.items.map((item) => item.name) ?? [])),
-  ].sort((a, b) => a.localeCompare(b, 'az'));
+/**
+ * Rows of «Bütün bağlar» (P:16680-16686), from every page of every orchard: the prototype sorts the parcels that match
+ * the search by product, then label, and groups them «farm · product» in that order. Labels come from the position
+ * here, so within a product an orchard comes first by its lowest matching position, then by its place in the list.
+ */
+function useMergedGroups(farms: Farm[], search: string) {
+  const parcelLabel = useParcelLabel();
+  const queriesOf = <T,>(make: (farmId: string) => T) => farms.map((farm) => make(farm.id));
+  const products = useQueries({ queries: queriesOf(productsQueryOptions) });
+  const parcels = useQueries({
+    queries: queriesOf((farmId) => allParcelsQueryOptions(farmId, 'ACTIVE')),
+  });
+  const plantings = useQueries({
+    queries: queriesOf((farmId) => ({
+      queryKey: plantingKeys.list(farmId),
+      queryFn: ({ signal }: { signal: AbortSignal }) => plantingsApi.list(farmId, signal),
+    })),
+  });
+  const varieties = useQueries({
+    queries: queriesOf((farmId) => ({
+      queryKey: plantingKeys.varieties(farmId),
+      queryFn: ({ signal }: { signal: AbortSignal }) => plantingsApi.varieties(farmId, signal),
+    })),
+  });
+  const all = [...products, ...parcels, ...plantings, ...varieties];
+  const failed = all.filter((query) => query.isError);
+  const needle = search.trim().toLocaleLowerCase('az');
+  const rows = farms.flatMap((farm, farmIndex) => {
+    // An orchard with a failed read lists nothing: its groups would mount, refetch the failed query and loop.
+    const reads = [products, parcels, plantings, varieties].map((list) => list[farmIndex]);
+    if (reads.some((query) => query?.isError)) return [];
+    const productNames = new Map(
+      products[farmIndex]?.data?.items.map((item) => [item.id, item.name]),
+    );
+    const varietyNames = new Map(varieties[farmIndex]?.data?.map((item) => [item.id, item.name]));
+    return (parcels[farmIndex]?.data ?? []).flatMap((parcel) => {
+      const productName = productNames.get(parcel.productId) ?? '—';
+      const names = (plantings[farmIndex]?.data ?? [])
+        .filter((planting) => planting.parcelId === parcel.id)
+        .map((planting) => varietyNames.get(planting.varietyId) ?? '');
+      const texts = [parcelLabel(parcel), productName, ...names];
+      const isMatch =
+        !needle || texts.some((text) => text.toLocaleLowerCase('az').includes(needle));
+      return isMatch
+        ? [{ farm, farmIndex, productName, position: parcel.position ?? Infinity }]
+        : [];
+    });
+  });
+  const groups = new Map<string, (typeof rows)[number]>();
+  for (const row of rows) {
+    const key = `${row.farm.id}|${row.productName}`;
+    const seen = groups.get(key);
+    if (!seen || row.position < seen.position) groups.set(key, row);
+  }
+  return {
+    groups: [...groups.values()].sort(
+      (a, b) =>
+        a.productName.localeCompare(b.productName, 'az') ||
+        a.position - b.position ||
+        a.farmIndex - b.farmIndex,
+    ),
+    isPending: all.some((query) => query.isPending),
+    failed,
+    retry: () => {
+      for (const query of failed) void query.refetch();
+    },
+  };
 }
 
 /** The selected parcel's panel in «Bütün bağlar»: read only (owner OQ-2 c). */
@@ -261,9 +328,10 @@ function FarmPanel({
  * one strip, a parcel opens in the panel. View only (owner OQ-2 c, 2026-11-03): no write and no season close here.
  */
 function AllFarmsPlantings({ farms, expanded }: { farms: Farm[]; expanded: Expanded }) {
+  const { t } = useTranslation();
   const panel = usePanelParams();
   const [search, setSearch] = useState('');
-  const productNames = useAllProductNames(farms);
+  const merged = useMergedGroups(farms, search);
   const isOpen = panel.farmId !== null && panel.parcelId !== null;
   return (
     <>
@@ -278,10 +346,21 @@ function AllFarmsPlantings({ farms, expanded }: { farms: Farm[]; expanded: Expan
           onSearch={setSearch}
           className={isOpen ? 'max-md:hidden' : undefined}
         >
-          {productNames.length === 0 && <Skeleton className="mx-4 my-3 h-10" />}
-          {/* Products first, then orchards in their order, in the DOM too (keyboard and screen readers). */}
-          {productNames.flatMap((productName) =>
-            farms.map((farm) => (
+          {merged.isPending && <Skeleton className="mx-4 my-3 h-10" />}
+          {!merged.isPending && merged.failed[0] && (
+            <div className="p-4">
+              <ErrorState error={merged.failed[0].error} onRetry={merged.retry} />
+            </div>
+          )}
+          {/* No active parcel anywhere, or none matches the search: «Kvartal tapılmadı.» (P:1078, P:16686). */}
+          {!merged.isPending && merged.failed.length === 0 && merged.groups.length === 0 && (
+            <p className="px-4 py-[22px] text-center text-compact text-muted">
+              {t('plantings.list.noResults')}
+            </p>
+          )}
+          {/* In the DOM in screen order, so Tab and screen readers follow it; a failed orchard does not hide the rest. */}
+          {!merged.isPending &&
+            merged.groups.map(({ farm, productName }) => (
               <FarmGroups
                 key={`${productName}-${farm.id}`}
                 productName={productName}
@@ -292,8 +371,7 @@ function AllFarmsPlantings({ farms, expanded }: { farms: Farm[]; expanded: Expan
                   panel.select(parcelId === panel.parcelId ? null : parcelId, 'varieties', farm.id)
                 }
               />
-            )),
-          )}
+            ))}
         </ParcelListCard>
         {panel.farmId && panel.parcelId && (
           <FarmPanel

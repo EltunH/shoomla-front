@@ -1,4 +1,9 @@
-export { productsQueryOptions, useParcelsQuery, useProductsQuery } from './api/useLandQueries';
+export {
+  allParcelsQueryOptions,
+  productsQueryOptions,
+  useParcelsQuery,
+  useProductsQuery,
+} from './api/useLandQueries';
 export { useParcelLabel } from './hooks/useParcelLabel';
 export { useProductName } from './hooks/useProductName';
 export { LandView } from './components/LandView';

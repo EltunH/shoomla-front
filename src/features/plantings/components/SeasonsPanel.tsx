@@ -232,20 +232,27 @@ function ParcelMaturity({
                   {t('plantings.season.parcels.matureYear')}
                   <input
                     // Re-mounts on a saved change so the field shows the backend's year.
-                    key={`${row.parcelId}-${String(row.matureFrom)}`}
+                    key={`${row.parcelId}-${String(row.matureFrom)}-${row.matureSource}`}
                     type="number"
                     min={1990}
                     max={2100}
                     defaultValue={row.matureFrom ?? ''}
                     disabled={!canManage}
                     onBlur={(event) => {
+                      // Like the prototype's change event (P:974): text left as it was is no change at all.
+                      if (event.target.value === event.target.defaultValue) return;
                       // Prototype `_kvMatureSet` (P:7289-7290): a year 1901–2199 is kept; anything else (empty, 0,
                       // 1800) drops the override, so the parcel is automatic again.
-                      const text = event.target.value.trim();
-                      const year = Number(text);
-                      const isYear = /^\d+$/.test(text) && year > 1900 && year < 2200;
-                      if (isYear && year !== row.matureFrom) save(row.parcelId, year);
-                      else if (!isYear && row.matureSource === 'MANUAL') save(row.parcelId, null);
+                      // Like the prototype's parseInt: «2027.5» is 2027.
+                      const year = Number.parseInt(event.target.value, 10);
+                      const isYear = year > 1900 && year < 2200;
+                      if (isYear) event.target.value = String(year);
+                      // P:7290 returns early when neither the year nor the «əl ilə» flag changes: a manual year
+                      // typed again saves nothing; a year typed on an automatic row makes it manual.
+                      const isManual = row.matureSource === 'MANUAL';
+                      if (isYear && !(isManual && year === row.matureFrom))
+                        save(row.parcelId, year);
+                      else if (!isYear && isManual) save(row.parcelId, null);
                       else if (!isYear) event.target.value = String(row.matureFrom ?? '');
                     }}
                     className="min-h-10 w-[84px] rounded-[8px] border border-border bg-surface px-2 text-compact text-ink outline-none focus-visible:border-brand-400 disabled:text-ink"
