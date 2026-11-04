@@ -326,6 +326,11 @@ Sources: `C:\Users\user\Desktop\Shoomla Front\CONTRIBUTING.md`; `SHOOMLA_FRONTEN
   then open a PR to `main` (the owner merges, or asks Claude to). The default network level blocks unpkg.com
   (prototype icons) and the Playwright browser download, so parity measuring and e2e need the environment's network
   set to Custom with those hosts, else they wait for the local machine.
+- **Right the first time (owner 2026-11-04, binding in every session):** small slices (~15-20 rows); for every
+  interactive row a behaviour table «input → prototype result → P:line» read from the prototype source and confirmed
+  live; tests from it seen red before the code; own live run of the table with `scripts/parity/` before the gate; a
+  gate fix only with its red/green test and a re-run of that control; no chained gate rounds. Repo `CLAUDE.md` DoD 0,
+  `docs/process/INVENTORY.md` «Behaviour table and tests first». Reason: A3-PL took five gate rounds.
 - **RTL-ready (owner 2026-11-04):** the app will also be sold to Arabic-speaking markets. Layout uses logical
   Tailwind utilities only (`ms/me`, `ps/pe`, `start-/end-`, `border-s/e`, `rounded-s/e`, `text-start/end`); a physical
   one only behind `rtl:` / `ltr:` as the fix itself. `scripts/check-rtl.mjs` in `npm run guards` enforces it.

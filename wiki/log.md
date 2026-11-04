@@ -504,3 +504,9 @@ Back to [[index]].
   Repo `bfb5a5e`, 309 tests. OQ-25 answered a.
 - Lesson: before handing a fix to the gate, run the edge set on that exact control myself and prove each test red
   without the fix. Pages: [[Plantings and Seasons]], [[index]].
+
+## [2026-11-04] decision | Right the first time
+- Owner, after A3-PL: errors came from guessing, not missing input. New binding rule in repo `CLAUDE.md` DoD 0,
+  `docs/process/INVENTORY.md`, `PARITY_GATE.md` «Round limit» 6, [[Working Rules]] and the global CLAUDE.md: small
+  slices, behaviour table from the prototype source before code, tests red first, own live run before the gate, no
+  chained gate rounds. Gate scripts kept in `scripts/parity/a3-pl/` (repo `b4559da`).

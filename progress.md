@@ -54,7 +54,8 @@
 ## RESUME HERE (next session)
 
 Latest (2026-11-04): RTL-ready layout (40ab6d8) and A3-PL Əkmələr parcel panel + loss dialog (7e99525, gate 2 rounds +
-closeout, 301 tests). Next: A3-sys, then the remaining Əkmələr inventories (OQ-17 a). Open owner question OQ-25.
+closeout, 301 tests). Next: A3-sys, then the remaining Əkmələr inventories (OQ-17 a), under the new «Right the first
+time» rule (CLAUDE.md DoD 0). OQ-25 answered a.
 Details: wiki index «Resume here».
 
 The frontend wiki is the full entry point (owner 2026-10-28): `wiki/` in this repo (moved in 2026-10-29)

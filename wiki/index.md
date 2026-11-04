@@ -12,12 +12,15 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 ## Resume here
 Next session: read [[Start Here]] first (reading order, rules), then continue from this section. Phase A (audit,
 owner 2026-11-03) is running: A3 fixes in owner order under the process guards (screen inventory, fresh-agent parity
-gate, verify hook; at most two gate rounds, then closeout, PARITY_GATE «Round limit»). Done: LND-02 kvartal wizard
-(b8eefb9), RTL-ready layout (40ab6d8, rule in [[Working Rules]]), Əkmələr parcel panel + loss dialog (7e99525, see
+gate, verify hook; at most two gate rounds, then closeout, PARITY_GATE «Round limit»). **New since 2026-11-04 (owner,
+binding): «Right the first time»** - small slices, a behaviour table from the prototype source line before code,
+tests seen red first, own live run with `scripts/parity/` before the gate, no chained gate rounds (repo `CLAUDE.md`
+DoD 0, `docs/process/INVENTORY.md` «Behaviour table and tests first», [[Working Rules]]). Done: LND-02 kvartal wizard
+(b8eefb9), RTL-ready layout (40ab6d8), Əkmələr parcel panel + loss dialog (7e99525, bfb5a5e closeout, see
 [[Plantings and Seasons]]). Next: A3-sys (system seed data only deactivated, never edited or deleted), then the
 remaining Əkmələr inventories (OQ-17 a: Kvartallar list + KPIs, planting drawer, close / reopen, sort modal, replant,
 loss void, delete confirm), then the rest of `docs/AUDIT_2026-11-03.md` group A. Super Admin (phase SA) is last.
-Open owner question: OQ-25 (`docs/OWNER_QUESTIONS_2026-11-03.md`). Latest entry in [[log]]; repo `progress.md`
+No open owner question (OQ-25 answered a). Latest entry in [[log]]; repo `progress.md`
 «RESUME HERE». `.claude/` stays untracked on purpose.
 
 ## Start here
