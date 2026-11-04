@@ -496,3 +496,11 @@ Back to [[index]].
   buttons). Pages: [[Plantings and Seasons]], [[Module Status]], [[API Needs]], [[index]].
 - Lesson: refs drift whenever a file changes after the inventory; recompute them from the element (needle) after the
   last code change, not by hand.
+
+## [2026-11-04] fix | A3-PL gate rounds 3-5, then closeout
+- Owner allowed a third round; my own fixes kept bringing in new bugs (G-17..G-19 from the G-15 fix, G-22, G-25..G-27
+  from the maturity and error fixes), so rounds 4 and 5 followed. Owner stopped the loop after round 5: three last bugs
+  fixed with red/green tests, closeout `docs/inventory/gates/plantings-parcel-panel.closeout.md`, loss dialog pass.
+  Repo `bfb5a5e`, 309 tests. OQ-25 answered a.
+- Lesson: before handing a fix to the gate, run the edge set on that exact control myself and prove each test red
+  without the fix. Pages: [[Plantings and Seasons]], [[index]].
