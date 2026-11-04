@@ -53,9 +53,9 @@
 
 ## RESUME HERE (next session)
 
-Latest (2026-11-04): A3 LND-02 kvartal wizard done and committed (b8eefb9, gate pass round 10). Next: Əkmələr
-parcel panel + loss dialog from `docs/inventory/drafts/plantings-*.md` (move them to `docs/inventory/` when the phase
-starts), then A3-sys (task_plan). Gate: max two rounds, then closeout (PARITY_GATE «Round limit», owner 2026-11-04). Details: wiki index «Resume here».
+Latest (2026-11-04): RTL-ready layout (40ab6d8) and A3-PL Əkmələr parcel panel + loss dialog (7e99525, gate 2 rounds +
+closeout, 301 tests). Next: A3-sys, then the remaining Əkmələr inventories (OQ-17 a). Open owner question OQ-25.
+Details: wiki index «Resume here».
 
 The frontend wiki is the full entry point (owner 2026-10-28): `wiki/` in this repo (moved in 2026-10-29)
 

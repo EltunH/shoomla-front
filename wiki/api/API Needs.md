@@ -77,6 +77,8 @@ Consumer: [[Orchards and Land]] (AN-13 and AN-19 also block [[Plantings and Seas
 
 ## Plantings and seasons (AN-26..AN-48)
 
+A3-PL (2026-11-04): AN-13, AN-19, AN-27..AN-30, AN-36, AN-37, AN-39, AN-40, AN-42..AN-44 are now in the MSW mock and used by the plantings panel, loss dialog and Sezonlar; new AN-134 (season history per planting) and AN-135 (R-07g carry-over per variety). Repo `docs/API_NEEDS.md` has the current «Frontend now» text.
+
 AN-26..AN-44 are `PLANTINGS_SPEC.md` section 9 `AN-new-1..19` (AN-new-n = AN-(25 + n)).
 
 | ID | Need | Why | Ref | Mocked as | Status |

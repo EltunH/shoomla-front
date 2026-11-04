@@ -485,3 +485,14 @@ Back to [[index]].
 - Drafts of later phases moved to `docs/inventory/drafts/` (not checked), so they no longer block other commits.
 - Verify: guard checked on a scratch copy (no closeout: fail; closeout without the G-id: fail; with it: ok).
 
+
+## [2026-11-04] build | A3-PL plantings parcel panel and loss dialog; RTL-ready layout
+- RTL (owner: the app will be sold to Arabic markets): logical Tailwind utilities everywhere, `<html dir>` from
+  `i18n.dir()`, `--flip` for shadows and slide-ins, lucide arrows mirrored, `scripts/check-rtl.mjs` in `npm run guards`
+  (repo `40ab6d8`). Rule in [[Working Rules]].
+- A3-PL (repo `7e99525`): inventories plantings-parcel-panel and plantings-loss-dialog complete. Gate round 1 fail
+  (panel 5 bug / 3 risk, loss 3 risk), round 2 fail (panel 3 risk, loss 1 risk: refs, strip without seasons, DOM order
+  of «Bütün bağlar»), closed with fix + test in `*.closeout.md`. 301 tests. Owner question OQ-25 (view role write
+  buttons). Pages: [[Plantings and Seasons]], [[Module Status]], [[API Needs]], [[index]].
+- Lesson: refs drift whenever a file changes after the inventory; recompute them from the element (needle) after the
+  last code change, not by hand.

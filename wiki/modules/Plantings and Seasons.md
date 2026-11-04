@@ -1,8 +1,20 @@
 ---
 type: module
-updated: 2026-10-28
+updated: 2026-11-04
 tags: [module, plantings, seasons]
 ---
+> **A3-PL (2026-11-04, repo `7e99525`) supersedes the panel, loss dialog and «Sezonlar» parts below.** Built to the
+> inventories `docs/inventory/plantings-parcel-panel.md` and `plantings-loss-dialog.md` (gate 2 rounds + closeout,
+> `docs/inventory/gates/*.closeout.md`), against the MSW mock per owner OQ-1 a: panel header (live trees AN-13,
+> maturity AN-44, season harvest AN-30, tons from 1 000 kq OQ-15), variety colours AN-40, card current age / area /
+> life stage AN-27 / AN-28, «Cərgə xəritəsi» tab, Tarixçə season cards AN-134, delete with the work-entry guard
+> AN-39 (OQ-14 a); loss dialog move mode AN-36, reason catalogue AN-37, live row / tree checks AN-19; Sezonlar marks
+> and windows AN-43, parcel maturity with the Sahib's year AN-44, carry-over AN-135, closed-season who / when / reason
+> AN-42; «Bütün bağlar» merged list, seasons and panel, view only (OQ-2 c). New reads in
+> `features/plantings/api/plantingsApi.ts`. MSW seed: f2 Alma parcels f2k3 (young, section plantings, Golden twice)
+> and f2k4 (no planting). Open: OQ-25 (view role write buttons, I-94 deferred); sort modal, close / reopen dialog
+> content, delete confirm content, Kvartallar list columns and KPIs are their own inventories (OQ-17 a).
+
 # Plantings and Seasons
 
 «Əkmələr & Mövsümlər» (plantings and seasons): perennial plantings per parcel («kvartal»), tree losses, replanting,

@@ -12,12 +12,13 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 ## Resume here
 Next session: read [[Start Here]] first (reading order, rules), then continue from this section. Phase A (audit,
 owner 2026-11-03) is running: A3 fixes in owner order under the process guards (screen inventory, fresh-agent parity
-gate with `Result: pass`, verify hook). Done: LND-02 kvartal wizard (repo b8eefb9 on `feat/finance-17i`, see
-[[Orchards and Land]] F1). Next: Əkmələr parcel panel and loss dialog (`docs/inventory/drafts/plantings-*.md`, move them to `docs/inventory/` first; owner
-answers OQ-14 Sil, OQ-15 tons, OQ-16 no future date, OQ-17 an inventory per screen), then A3-sys (system seed data
-only deactivated, never edited or deleted), then the rest of `docs/AUDIT_2026-11-03.md` group A. Super Admin (phase SA) is last. Gate: run the edge set yourself first; at most two rounds, then closeout (PARITY_GATE «Round limit»). Owner
-answers: `docs/OWNER_QUESTIONS_2026-11-03.md` (final; map a gate `q` onto them before asking). Latest entry in
-[[log]]; repo `progress.md` «RESUME HERE». `.claude/` stays untracked on purpose.
+gate, verify hook; at most two gate rounds, then closeout, PARITY_GATE «Round limit»). Done: LND-02 kvartal wizard
+(b8eefb9), RTL-ready layout (40ab6d8, rule in [[Working Rules]]), Əkmələr parcel panel + loss dialog (7e99525, see
+[[Plantings and Seasons]]). Next: A3-sys (system seed data only deactivated, never edited or deleted), then the
+remaining Əkmələr inventories (OQ-17 a: Kvartallar list + KPIs, planting drawer, close / reopen, sort modal, replant,
+loss void, delete confirm), then the rest of `docs/AUDIT_2026-11-03.md` group A. Super Admin (phase SA) is last.
+Open owner question: OQ-25 (`docs/OWNER_QUESTIONS_2026-11-03.md`). Latest entry in [[log]]; repo `progress.md`
+«RESUME HERE». `.claude/` stays untracked on purpose.
 
 ## Start here
 - [[Start Here]] - what Shoomla and this frontend are, reading order, end-of-phase routine, outside sources.
