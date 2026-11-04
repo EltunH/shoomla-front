@@ -202,6 +202,11 @@ now enforced, not only written:
   `coming-soon` / `api-need` / `deferred` (owner Q) / `n-a`. No status for «skipped»: ask the owner.
 - **Parity gate**: `docs/process/PARITY_GATE.md`. A fresh agent without the builder's summary checks inventory and app
   live at 1280 / 390 and writes `docs/inventory/gates/<name>.md`; only `Result: pass` completes the inventory.
+- **Round limit** (owner 2026-11-04, after 10 rounds on the kvartal wizard): the builder runs the edge set (empty, 0,
+  half-filled, invalid, hover, disabled, double click, Escape / outside click) itself before round 1; at most two
+  rounds (full pass, then re-check); what round 2 leaves open the builder fixes with a test and lists in
+  `<name>.closeout.md` (`Result: closed`, accepted by the guard). Owner questions once per phase, only those no
+  answer in `docs/OWNER_QUESTIONS_2026-11-03.md` covers. Drafts of later phases in `docs/inventory/drafts/`.
 - **Enforced**: `npm run guards` (in `verify`) fails on a draft inventory, a missing / failing gate, a row without a
   valid reference, or a new `<ComingSoon` without an AN-n / Q-n comment (16 older uses are in a shrinking baseline in
   `scripts/check-coming-soon.mjs`). The husky pre-commit runs `npm run verify` for any commit that stages code.

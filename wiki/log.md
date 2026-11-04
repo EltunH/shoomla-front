@@ -475,3 +475,13 @@ Back to [[index]].
 - Verify: 281 tests, 2505 i18n keys, e2e land 6/6, build. Repo b8eefb9 on `feat/finance-17i`. Next: Əkmələr parcel
   panel and loss dialog (inventories drafted), then A3-sys. Pages: [[Orchards and Land]], [[Module Status]],
   [[API Needs]], [[index]].
+
+## [2026-11-04] decision | Parity gate round limit
+- Owner: «pass gələnə qədər» took 10 rounds on the wizard and costs too much time and tokens. New rule in
+  `docs/process/PARITY_GATE.md` «Round limit», repo `CLAUDE.md` DoD 3 and [[Working Rules]] 6a: the builder runs the
+  edge set itself before round 1; at most two rounds; after round 2 the builder closes what is left with fix + test in
+  `docs/inventory/gates/<name>.closeout.md` (`Result: closed`, accepted by `scripts/check-inventory.mjs`); owner
+  questions once per phase, only those no answer covers.
+- Drafts of later phases moved to `docs/inventory/drafts/` (not checked), so they no longer block other commits.
+- Verify: guard checked on a scratch copy (no closeout: fail; closeout without the G-id: fail; with it: ok).
+
