@@ -570,3 +570,14 @@ Back to [[index]].
   line content in the same slice.
 - Verify: `npm run verify` green (407 tests, guards: 7 complete inventories). Pages: [[Plantings and Seasons]],
   [[Module Status]], [[API Needs]], [[Open Questions]], [[Planting Drawer Logic]], [[index]].
+
+## [2026-11-05] build | A3-PD planting drawer D4: pre-save banners
+- Inventory `docs/inventory/plantings-drawer-checks.md` (16 rows), 12 tests red first; repo `59f64e6`. Built from the
+  logic map §5 only; AN-26 grows `checks` (mock `previewChecks`: loss spread per row, capacity, grouped runs).
+- Gate round 1 fail on one risk (G-1: on edit the prototype counts the edited planting's own trees in «mövcud» through
+  `rowSorts`; the app does not — written as inventory I-16 and an AN-26 note, guard test seen red with the mock counting
+  it) and five nits (recorded vs geometric count alone on a row, D3 input rules changing the banner, two unsupported
+  claims, a wrong status, map overCap grouping); round 2 pass. Gate cost about 248k + 124k tokens.
+- Lesson: the RTL guard reads test files too; an id like `'pl-…'` reads as a physical padding utility.
+- Verify: `npm run verify` green (420 tests, guards: 8 complete inventories). Pages: [[Plantings and Seasons]],
+  [[Module Status]], [[API Needs]], [[Planting Drawer Logic]], [[index]].

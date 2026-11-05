@@ -3,6 +3,14 @@ type: module
 updated: 2026-11-05
 tags: [module, plantings, seasons]
 ---
+> **A3-PD D4 (2026-11-05, repo `59f64e6`): drawer pre-save banners.** Inventory `docs/inventory/plantings-drawer-checks.md`
+> (gate round 2 pass), from [[Planting Drawer Logic]] §5. `PlantingChecks.tsx` words the preview's `checks` (AN-26) into
+> the prototype's eight banners in its order and looks: needCnt (amber, runs «Cərgə 6–9: Golden — 70 ağac (… əkilib, −…
+> çıxarılıb) · tutum ~70 · boş yer ~0» + bold tail), same (red, section wording, zero-live replant note), rangeBad
+> («1–N», «1–0» with no kvartal), mix, add (green, sectioned-kvartal sentence), overCap (amber scale), carve (blue),
+> clip (red). On edit the planting never counts against itself in «mövcud» (the prototype counts it through
+> `rowSorts`, AN-26 note); a planting alone on its row counts its recorded trees. Banners follow the D3 freshness rule.
+>
 > **A3-PD D3 (2026-11-05, repo `88080f9`): drawer row ranges, per-range sort and strip.** Inventory
 > `docs/inventory/plantings-drawer-ranges.md` (gate 2 rounds + closeout), built from [[Planting Drawer Logic]] §3, §4,
 > §6, §8. `PlantingRanges.tsx`: label with its grey row count, range lines (reverse warning at once, «avto N» /

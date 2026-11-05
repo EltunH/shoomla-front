@@ -155,8 +155,10 @@ Every planting on this kvartal except the one being edited: per row, `whole[]` =
 - `_capOfRow(n)`: section → the section piece trees (0 when clipped); whole → `max(1, round(rowLenOfN / (treeGap||3)))`.
 - `plantLossRow[n]`: losses of this kvartal's plantings spread over their rows (single row → all on it; a range →
   each row takes up to its planted trees in order, the rest on the last row), total and per sort.
-- `_existOfRow(n)` → `{t: live, planted, lost, sorts}` from the kvartal `rowSorts` (derived per-row map) or, without
-  it, the occupancy and the geometric trees; `lost` capped at `planted`; section chosen → only that section and only
+- `_existOfRow(n)` → `{t: live, planted, lost, sorts}` from the kvartal `rowSorts` (derived per-row map, built from
+  every planting including the edited one, P:7353-7390, so on edit «mövcud» includes the record's own trees) or,
+  without it (no derived row cells: P:7377 builds them only when two or more plantings share the row and one has a
+  recorded count, a same-sort replant included), the occupancy and the geometric trees (P:13384, not the recorded count); `lost` capped at `planted`; section chosen → only that section and only
   losses of its sorts.
 - `_rowsGrp(rows, fmt)`: consecutive rows with equal text merge: label «Cərgə 3» / «Cərgə 3–5».
 
@@ -186,7 +188,7 @@ giriş; intervallar üst-üstə düşməməlidir.» Both block the save.
   {whole: «cərgədə» / section: «seçilmiş seksiyada»} artıq başqa sort var — {plantSortFinal or «yeni sort»} qeyd etdiyiniz
   sayla YANAŞI yazılacaq; mövcud sortun sayına toxunulmur.» + whole row on a sectioned kvartal: « Xəritədə bütöv-cərgə
   əlavəsi 1-ci seksiyanın xanasında görünür (real yerləşmə: bütün cərgə boyu).» Not blocking.
-- overCap, amber, icon `scale`: per add row with `live + tpr > cap`: «**Cərgə n:** mövcud {t} + yeni {tpr} = {sum} —
+- overCap, amber, icon `scale`: add rows with `live + tpr > cap`, consecutive rows of equal text grouped by `_rowsGrp` (P:13402): «**Cərgə 6–9:** mövcud {t} + yeni {tpr} = {sum} —
   nominal tutum ~{cap}-dən artıqdır»; tail (not bold) «Bloklanmır — tozlayıcı/sınaq ağacları mövcud ağacların ARASINA
   əkilir. Səhvdirsə sayı düzəldin; çıxarılmış ağac varsa əvvəl itki qeyd edin.» Not blocking.
 
