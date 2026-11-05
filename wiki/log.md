@@ -527,3 +527,18 @@ Back to [[index]].
   231k + 179k tokens.
 - Lessons: the KPI term was my own call (prototype says «kvartal»), and a renumbering script must never touch gate
   reports (fixed). Pages: [[Plantings and Seasons]], [[Module Status]], [[API Needs]], [[index]].
+
+## [2026-11-05] build | A3-PD planting drawer D1: frame and place fields
+- Inventory `docs/inventory/plantings-drawer-place.md` (56 rows), behaviour table, 13 + 4 tests red first; repo
+  `481a7f2`. Owner OQ-30 a (draft kept, never from an edit), OQ-31 (researched: place read-only on edit, a physical move
+  is «İtki / köçür»), OQ-32 a (Escape: list first).
+- Shared fixes: Escape in an open picker closed the whole Drawer / Modal (Radix capture phase); a pick left the focus
+  so a click did not reopen the list; pickers matched hidden ids; drawer overlay .45 -> .38, close icon colour.
+- Gate round 1 fail (5 bugs, 2 risks, 9 nits: id search, draft of another orchard, typed name cleared, land term after
+  a farm switch, stale arrow mark, unreachable inactive sort, missing table lines); round 2 fail on one new bug of the
+  same kind as G-5 on the keyboard path (G-17), closed with test in `plantings-drawer-place.closeout.md`. Gate cost
+  about 242k + 218k tokens. Lesson: a fix to a shared state (the arrow mark) must reset it in every path that ends the
+  state (click, Enter, Escape, blur), not only the one the finding named.
+- Verify: `npm run verify` green (357 tests, guards: 5 complete inventories). Pages: [[Plantings and Seasons]],
+  [[Module Status]], [[API Needs]], [[Open Questions]], [[SearchSelect]], [[Drawer]], [[Modal]], [[index]].
+

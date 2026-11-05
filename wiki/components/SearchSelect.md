@@ -1,6 +1,6 @@
 ---
 type: component
-updated: 2026-10-29
+updated: 2026-11-05
 tags: [component, form, picker]
 ---
 # SearchSelect
@@ -46,3 +46,13 @@ variety, rows, section). Prefer it over hand-written `setValue` wiring.
 [[Materials and Stock]] purchase drawer (material, persons, supplier with quick add + registry full form),
 [[Plantings and Seasons]] drawer (Kvartal, Məhsul, Sort), [[Orchards and Land]] wizard (Meyvə), [[Field Work]] plan
 drawer (category, parcel, task) and complete modal (sort, material, persons).
+
+## Changes 2026-11-05 (A3-PD gate)
+- Search matches the visible label only; the app value is a backend id nobody sees (gate G-1). The prototype `mkSel`
+  also matched its own values (names for products / sorts, ids for kvartals).
+- A click on the closed, focused field opens the list (a pick keeps the focus; prototype opens on every focus click,
+  P:7777); every close drops the arrow mark, so a reopened list starts from the first row (gate G-5, G-17).
+- `onRepick` (and `FormSearchSelect repick`): a pick of the chosen option runs the pick again (prototype P:7772).
+- `compact`: the plain `mkSel` markup (list 4px below, «Tapılmadı.» 9px 11px), used by the planting drawer; other
+  pickers keep 6px / 10px 12px (the prototype has 35 pickers at 4px and 21 at 6px, not re-checked one by one).
+- Escape in an open list closes only the list inside a [[Drawer]] or [[Modal]] (owner OQ-32 a).

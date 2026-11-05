@@ -1,6 +1,6 @@
 ---
 type: component
-updated: 2026-10-28
+updated: 2026-11-05
 tags: [component, dialog]
 ---
 # Drawer
@@ -57,3 +57,12 @@ Form ids in use: `work-plan`, `planting-drawer`, `parcel-wizard`.
 
 Source: `src/shared/ui/Drawer.tsx`, `src/features/land/components/ParcelWizard.tsx`,
 `src/features/plantings/components/PlantingDrawer.tsx`, `src/features/field-work/components/PlanDrawer.tsx`.
+
+## Changes 2026-11-05 (A3-PD)
+- Overlay `--color-overlay-drawer` rgba(15,23,42,.38) like the one prototype drawer shell (P:4977); was .45.
+- Close icon #64748b (P:4984); was #475569.
+- `onEscapeKeyDown`: an Escape whose target is an open combobox (`[role=combobox][aria-expanded=true]`) does not close
+  the drawer; Radix hears Escape in the capture phase, before the field (owner OQ-32 a). `closeOnEscape={false}` still
+  blocks every Escape (kvartal wizard, OQ-18 b).
+- The prototype adds 4px under each drawer body row block from 960px (`.agri-drawer-body > * > div`, P:55); only the
+  planting drawer form applies it so far (`lg:*:mb-1`); other drawers not re-measured.

@@ -101,7 +101,8 @@ plantings or varieties load; `ErrorState` with retry ([[Data States]]).
 
 ### Header
 Title from nav «Əkmələr & Mövsümlər», subtitle «Çoxillik əkmələr və illik məhsul mövsümləri». Primary «Yeni əkmə»
-(writers, one orchard selected) opens the drawer on the first parcel with no variety preselected (P:16442-16444).
+(writers, one orchard selected) opens the drawer with the kept draft, else on the first parcel with no variety
+(P:16651-16652, owner OQ-30 a; see F1 «Entries and draft»).
 
 ### V1 KPI row - «tezliklə»
 Three cards «Əkili sahə», «Ağac», «Bu sezon yığım», value «—», each wrapped in [[ComingSoon]]. No backend rollup
@@ -166,19 +167,28 @@ jurnalına düşür». Footer «Əkməni yarat» / «Yadda saxla».
 
 | Field (AZ label) | Form value | Client validation (`plantingFormSchema`) | Sent as |
 |---|---|---|---|
-| mode cards «Mövcud əkinin qeydi» / «Yeni əkin» | - | create only; «Yeni əkin» is [[ComingSoon]] (AN-32) | `mode: 'RETROSPECTIVE'` always |
-| «Bağ» | - | select disabled (current orchard) | `farmId` added by the mutation |
-| «Kvartal» | `parcelId` | required; disabled in edit (parcel is immutable, P-17) | `parcelId` (create only) |
+| mode cards «Mövcud əkinin qeydi» / «Yeni əkin» | - | create only; «Yeni əkin» is [[ComingSoon]] (AN-32) until slice D2 | `mode: 'RETROSPECTIVE'` always |
+| «Bağ» | `farmId` | the user's orchards (P:7898); a change loads that orchard: first kvartal, its product, first sort (P:13449); read-only on edit (OQ-31) | the mutation's `farmId` |
+| «Kvartal» | `parcelId` | required; search picker sorted by label (P:7766), no «×»; a pick (also of the same one, P:7772) sets the product and first sort and clears the section; read-only on edit (OQ-31, PLAN-plantings P-l) | `parcelId` (create only) |
 | «Hara əkilib» (only if the parcel has sections) | `sectionIndex` '' or '1'.. | - | `sectionIndex` null or 1-based number |
-| «Məhsul» | `productId` | picker filter only | not sent (backend derives product from variety) |
-| «Sort» | `varietyId` | required; placeholder «— sort seçin —» | `varietyId` |
+| «Məhsul» | `productId` | the orchard's products; a pick sets its first sort, or «Digər sort…» if it has none (P:13454) | not sent (backend derives product from variety) |
+| «Sort» | `varietyId` | required; active sorts then «Digər sort…» (`__custom`, P:13282); an edit keeps its own inactive sort (R-25) | `varietyId` |
+| «Sortun adını yazın — məs. Qırmızı Gala» (only for «Digər sort…») | `customVarietyName` | required when shown, trimmed; a listed name (any case) is that sort | `POST /v1/varieties` first, then the planting with its id (AN-33) |
 | «Cərgələr (kvartalda N cərgə var)» lines «başlanğıc» / «son» / «ağac/cərgə» | `ranges[]` | `fromRow`, `toRow` whole ≥ 1; `toRow ≥ fromRow` (`rangeOrder`); `treesPerRow` '' or whole ≥ 1; min 1 line; «İnterval əlavə et» / «İntervalı sil» | `rowRanges[{fromRow, toRow, treesPerRow: n or null}]` |
 | «Əkim tarixi» | `plantDate` | required; default today | `plantDate` |
 | «Ağac yaşı (alınarkən)» | `treeAge` | whole ≥ 0; default '1' | `treeAge` |
 | «Məhsuldar ömür (il) — istəyə görə» | `lifespanYears` | '' or whole ≥ 1 | number or null |
 | geometry box | - | read only: «Cərgə uz. X m · cərgə arası Y m · ağac arası Z m» | - |
 
-- One variety per save: «sort/tarix fərqləndir» and «Digər sort…» are not built (P-11, AN-33).
+- One variety per save: «sort/tarix fərqləndir» is slice D3 (P-11). Slices D2-D5 (mode cards and NEW stock, row
+  ranges and strip, banners and live calculation, date / age / lifespan and the save state) are scoped in repo
+  `docs/inventory/drafts/plantings-drawer-next.md`; D1 (frame and place fields) is `docs/inventory/plantings-drawer-place.md`.
+- Entries and draft (owner OQ-30 a, P:16651-16678, P:13544): the create form is kept in memory per signed-in user
+  (`store/usePlantingDraftStore.ts`) whenever the drawer goes away (X, «Ləğv et», outside, Escape, leaving the
+  screen). Header entry: the draft while its orchard and kvartal still fit, else the first kvartal with no sort over the
+  draft's date / age / lifespan. Row, panel and land entries: that kvartal, its first sort, over the draft's date /
+  age / lifespan. After a create only the ranges and the typed name are cleared. An edit never writes or reads it (the
+  prototype leaks a cancelled edit into the next create).
 - No live calculation, row strip or pre-save R-15 banners: the backend answers after submit (AN-26).
 - `clientUuid` is generated once per drawer, so a retried POST is idempotent. PATCH sends the loaded `updatedAt`.
 - Server answers mapped (`handleError`):

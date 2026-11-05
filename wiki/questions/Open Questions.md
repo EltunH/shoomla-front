@@ -1,6 +1,6 @@
 ---
 type: questions
-updated: 2026-10-30
+updated: 2026-11-05
 tags: [questions]
 ---
 # Open Questions
@@ -182,6 +182,9 @@ Back to [[index]].
 | Q19 | Plantings: Mühasib access | Keep the module hidden for the accountant (prototype matrix P:7758), although the backend allows read (2026-10-27) | [[Plantings and Seasons]], [[Roles and Permissions]] |
 | Q22 | Field work: running sums in the plan drawer and harvest split | The prototype is the reference; the backend computes every figure; live sums come from backend preview endpoints (AN-52, AN-57), mocked in MSW (2026-10-27). Earlier default (no running sums) withdrawn | [[Field Work]], [[API Needs]] |
 | Q24 | Field work: may the Operator plan «İşə görə» (piece pay)? | No; and monthly staff can never be paid by the piece - piece pay is for day workers only (2026-10-28). Built: Operator cannot pick it; in piece mode «Aylıq maaşlı» is off and a monthly line blocks save; mock 422 `piece-monthly` | [[Field Work]] |
+| OQ-30 | Planting drawer: keep the create form between opens (prototype P:16651)? | Yes, as the prototype, but a cancelled edit never fills the next create (a, 2026-11-05) | [[Plantings and Seasons]] |
+| OQ-31 | Planting edit: may «Bağ» / «Kvartal» change (prototype yes, backend P-l no)? | Owner: research it. Read-only on edit; a physical move is the loss dialog «Başqa yerə köçürmə» (P:6576-6584) that keeps both kvartals' history; GAP record keeping keeps a permanent per-location record; sources in repo `docs/OWNER_QUESTIONS_2026-11-03.md` (2026-11-05) | [[Plantings and Seasons]] |
+| OQ-32 | Escape in a drawer (prototype: nothing) | An open search list closes first, a second Escape closes the drawer; every drawer and dialog except the kvartal wizard (a, 2026-11-05) | [[Drawer]], [[SearchSelect]] |
 
 ## Open backend questions (not owner questions)
 

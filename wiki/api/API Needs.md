@@ -1,6 +1,6 @@
 ---
 type: api
-updated: 2026-10-30
+updated: 2026-11-05
 tags: [api, backend, api-needs]
 ---
 # API Needs
@@ -96,7 +96,7 @@ AN-26..AN-44 are `PLANTINGS_SPEC.md` section 9 `AN-new-1..19` (AN-new-n = AN-(25
 | AN-30 | Harvest this season per parcel (mature / young split) and orchard total | KPI, list, panel (P-32) | AN-new-5, P:16465 | KPI / list cells «tezliklə» (Q17) | open |
 | AN-31 | Replant maximum (free space) for a loss | F5 «maksimum N» (C10) | AN-new-6, P:6566 | replant dialog without «maksimum N»; count defaults to the loss qty, backend clamps (422 `details.max`) | open |
 | AN-32 | Sapling stock per product for an orchard (or confirm the materials endpoint) | F1 NEW mode (P-6) | AN-new-7, P:5050-5056 | NEW mode card «tezliklə» (Q17) | open |
-| AN-33 | «Digər sort…» flow: create variety + planting in one call, or confirm two calls | P-12 | AN-new-8, S5:79 | «Digər sort…» hidden | open |
+| AN-33 | «Digər sort…»: two calls, registry `POST /v1/varieties {farmId, productId, name}` (Sahib, Menecer; trimmed, unique within the product, 409 `DUPLICATE` `details.field=name`), then `POST /v1/plantings` with its id (inferred) | P-12, A3-PD D1 | AN-new-8, S5:79 | mocked 2026-11-05 (`src/mocks/handlers/plantings.ts`); a listed name uses that sort; a failed planting save reuses the created one | open |
 | AN-34 | Error code / details for rejected carve-outs | P-16 | AN-new-9, S5:68 | generic error | open |
 | AN-35 | Auto «yeri doldurulub» when a planting fully covers a loss, or drop it | P-19 | AN-new-10, P:13349-13358 | not built | open |
 | AN-36 | Tree move between parcels (not a loss) | P-25 | AN-new-11, P:13446-13477 | «Başqa yerə köçürmə» «tezliklə» (Q17) | open |

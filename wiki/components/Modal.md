@@ -1,6 +1,6 @@
 ---
 type: component
-updated: 2026-10-30
+updated: 2026-11-05
 tags: [component, dialog]
 ---
 # Modal
@@ -80,3 +80,7 @@ Buttons in modals are `size="lg"`.
 attendance day `wide`, cancel `narrow` + `grows`, detail `detail`, approve `large`), [[Materials and Stock]] (bulk price `large` + `list`, stocktake `narrow` + `grows` + `confirm`, movement detail `movement` + `grows`). See [[Visual Parity]].
 
 Source: `src/shared/ui/Modal.tsx`; usages: `grep -rn 'width="' src/features`.
+
+## Changes 2026-11-05 (A3-PD)
+- Escape in an open search list closes only the list, the dialog stays (owner OQ-32 a); checked live on the
+  materials «Transfer» dialog.
