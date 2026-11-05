@@ -1,8 +1,18 @@
 ---
 type: module
-updated: 2026-11-05
+updated: 2026-11-06
 tags: [module, plantings, seasons]
 ---
+> **A3-PD D5 (2026-11-06, repo `555a875`): drawer date / age / lifespan, geometry, save.** Inventory
+> `docs/inventory/plantings-drawer-save.md` (gate 2 rounds + closeout G-10), from [[Planting Drawer Logic]] §7-§8.
+> Date, age and lifespan in one 1fr 1fr grid at every width (lifespan half width, PL-37); 1990 warning (PL-05); a
+> future base date is a toast (backend R-17), a range's own late date is marked on the range; empty age = 0; decimal /
+> negative age and lifespan 0 refused at once (OQ-33 b, backend 422); the lifespan placeholder from the product's
+> `lifespanYears` (`GET /v1/products`, 25 when none set, AN-139); geometry box with the longest row (`rowLengthCm`,
+> AN-138). The save is grey (#cbd5e1, stays grey on hover, OQ-21 a) until the form parses and the preview answer for the
+> form as typed has rows, trees, no blocking check and enough NEW saplings; 400 ms click lock. A save opens no panel; the
+> record is marked expanded. On edit an empty lifespan keeps the planting's own value on the first group only (AN-137).
+>
 > **A3-PD D4 (2026-11-05, repo `59f64e6`): drawer pre-save banners.** Inventory `docs/inventory/plantings-drawer-checks.md`
 > (gate round 2 pass), from [[Planting Drawer Logic]] §5. `PlantingChecks.tsx` words the preview's `checks` (AN-26) into
 > the prototype's eight banners in its order and looks: needCnt (amber, runs «Cərgə 6–9: Golden — 70 ağac (… əkilib, −…

@@ -581,3 +581,18 @@ Back to [[index]].
 - Lesson: the RTL guard reads test files too; an id like `'pl-…'` reads as a physical padding utility.
 - Verify: `npm run verify` green (420 tests, guards: 8 complete inventories). Pages: [[Plantings and Seasons]],
   [[Module Status]], [[API Needs]], [[Planting Drawer Logic]], [[index]].
+
+## [2026-11-06] build | A3-PD planting drawer D5: date, age, lifespan, geometry, save gate
+- Inventory `docs/inventory/plantings-drawer-save.md` (19 rows), 15 tests red first; repo `555a875`. Built from the logic map
+  §7-§8 only. New: AN-138 (parcel `rowLengthCm`), AN-139 (every product returns a default lifespan, 25 when none);
+  the product schema carries `lifespanYears` (PLANTINGS_SPEC 6); AN-137 notes the edit lifespan rule.
+- Gate round 1 fail: G-1 bug, my own wrong evidence: I claimed a save opens the kvartal panel from a `dblclick` run,
+  whose second click hit the list row under the closed drawer; a single click opens nothing (map §8 step 8 corrected).
+  G-2 Armud 25, G-4 base + range future date toast, G-5 edit keeps its own lifespan, G-6 audit row, nits. Round 2: the
+  G-5 frontend fix spilled the lifespan into split-off groups (G-10), moved to the backend rule and closed in the
+  closeout with a red/green test. Gate cost about 232k + 174k tokens.
+- Lessons: never take a double click run as evidence of what one click does; renumber inventory refs from the HEAD
+  inventory (a second content-based pass against HEAD source corrupts refs already moved); the default 5 s test timeout
+  failed under the pre-commit load (1.2 s alone, same as before the slice), so `testTimeout` is 15 s.
+- Verify: `npm run verify` green (444 tests, guards: 9 complete inventories). Pages: [[Plantings and Seasons]],
+  [[Module Status]], [[API Needs]], [[Planting Drawer Logic]], [[index]].

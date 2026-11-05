@@ -227,7 +227,8 @@ tarixi»; each `display:flex;align-items:flex-start;gap:8px`, icon `flex:none;ma
 - «Ağac yaşı (alınarkən)», `type=number min=0`, placeholder «məs. 1 (0 = qələmə/toxmacar)»; handler P:13459
   `Math.max(0, parseInt(v) || 0)`: '' → 0, «-3» → 0, «2.7» → 2 (the field shows the number back).
 - «Məhsuldar ömür (il) — istəyə görə» (suffix `#94a3b8` / 500), `type=number min=1`, placeholder P:16924 «boşsa
-  standart: {ekmeLifeDef[pfCrop] or 25} il — {pfCrop}»; handler writes the text.
+  standart: {ekmeLifeDef[pfCrop] or 25} il — {pfCrop}»; `ekmeLifeDef = {Alma 25, Üzüm 30, Şaftalı 18, Armud 25, Nar 20}`
+  (P:7954); handler writes the text.
 - Geometry box `background:#f8fafc;border:1px solid #f1f5f9;border-radius:9px;padding:8px 11px`: caption 10.5px / 500
   `#94a3b8` «Kvartal qeydindən — həndəsə buradan gəlir, burada dəyişilmir»; line `tnum` 12.5px / 600 `#475569`
   `margin-top:2px` «Cərgə uz. {rowLenOf} m · cərgə arası {rowSpace} m · ağac arası {treeGap} m» (no kvartal: 0 m).
@@ -259,8 +260,11 @@ Note: `!!plantSortFinal` is required even when every range overrides its sort.
 6. Losses filled: an unfilled loss on this kvartal whose allocated rows all get new trees and whose new trees ≥ the lost
    count is stamped filled by the first new record, dated its plant date; audit «yeri dolduruldu (avto)».
 7. NEW create only: stock out oldest batch first (P:13538-13540; built in D2).
-8. Close the drawer, expand the kvartal and the record in the list, keep the form with `ranges:[{from:'',to:''}]` and
-   `sortCustom:''` (P:13543-13545).
+8. Close the drawer, toast «Yadda saxlanıldı», mark the record expanded (`expandedPlantings`, read by the panel cards
+   P:1129) and the kvartal in `expandedKvartals` (read by no list row: rows open the panel through `ekKvSel`, P:16677),
+   so no panel opens; the record shows open when its kvartal's panel is the one shown (gate D5 G-1, live single click).
+   Keep the form with `ranges:[{from:'',to:''}]` and `sortCustom:''` (P:13543-13545).
+9. A second click within 400 ms does nothing (drawer input lock, P:14786).
 
 ## 9. Edit entry (P:13547-13551)
 `mode:'retro'`, the planting's orchard, kvartal, section, product, lifespan only when custom, sort (unknown name →

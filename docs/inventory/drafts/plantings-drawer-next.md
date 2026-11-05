@@ -3,7 +3,7 @@
 Status: draft (not checked by the guard; each slice becomes its own inventory in `docs/inventory/` when it starts)
 
 Slice D1 (frame and place fields) is `docs/inventory/plantings-drawer-place.md`, D2 `plantings-drawer-calc.md`, D3
-`plantings-drawer-ranges.md`, D4 `plantings-drawer-checks.md` (done 2026-11-05). Logic for D4-D5: `wiki/prototype/Planting Drawer Logic.md` §5, §7, §8. Owner answers that also bind these
+`plantings-drawer-ranges.md`, D4 `plantings-drawer-checks.md` (done 2026-11-05), D5 `plantings-drawer-save.md` (done 2026-11-06). Logic for D4-D5: `wiki/prototype/Planting Drawer Logic.md` §5, §7, §8. Owner answers that also bind these
 slices: OQ-1 a (build against the mock, live figures from a backend preview), OQ-30 a (the kept draft holds the mode,
 ranges, date, age, lifespan the same way), OQ-32 a.
 

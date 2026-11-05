@@ -22,9 +22,8 @@ DoD 0, `docs/process/INVENTORY.md` «Behaviour table and tests first», [[Workin
 [[Plantings and Seasons]]), A3-sys (no app control edits or deletes a system row; rule and AN-136 in [[Registry]]
 «System rows»), A3-PLL Kvartallar list + KPIs (`7ab312b`, OQ-27..OQ-29), A3-PD planting drawer slice D1 frame + place fields
 (`481a7f2`, OQ-30..OQ-32), slice D2 mode cards + live calculation (`14a1edf`, OQ-33), the prototype logic map [[Planting Drawer Logic]] (`5a1225f`),
-slice D3 row ranges + per-range sort + strip (`88080f9`, OQ-34 a, AN-137), slice D4 pre-save banners (`59f64e6`). Next:
-A3-PD D5 (date / age / lifespan, geometry box, save gate and save, map §7-§8), read from [[Planting Drawer Logic]] only (scope in repo
-`docs/inventory/drafts/plantings-drawer-next.md`), then the other Əkmələr inventories (OQ-17 a: close / reopen, sort
+slice D3 row ranges + per-range sort + strip (`88080f9`, OQ-34 a, AN-137), slice D4 pre-save banners (`59f64e6`), slice D5
+date / age / lifespan, geometry box, save gate and save (`555a875`, AN-138, AN-139; the planting drawer is done). Next: the other Əkmələr inventories (OQ-17 a: close / reopen, sort
 modal, replant, loss void, delete confirm), then the rest of `docs/AUDIT_2026-11-03.md` group A. Super Admin (phase SA) is last.
 No open owner question (OQ-34 answered a). Latest entry in [[log]]; repo `progress.md`
 «RESUME HERE». `.claude/` stays untracked on purpose.
