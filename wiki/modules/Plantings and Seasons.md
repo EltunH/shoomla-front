@@ -1,8 +1,20 @@
 ---
 type: module
-updated: 2026-11-04
+updated: 2026-11-05
 tags: [module, plantings, seasons]
 ---
+> **A3-PLL (2026-11-05, repo `7ab312b`): Kvartallar list rows and KPI cards.** Inventory
+> `docs/inventory/plantings-parcel-list.md` (gate 2 rounds + closeout). KPI cards read `GET /v1/plantings/kpis`
+> (one orchard, or every orchard in scope without `farmId`; AN-29, AN-30): area and count of planted kvartals, live
+> trees, variety names counted once, mature harvest and the young one in the sub-line; the sub-line says «kvartal»
+> literally (P:16690). Rows: area over live trees, maturity chip and harvest shared with the panel header
+> (`ParcelFigures.tsx`), empty kvartal «—» chip and «+ Əkmə». Search: name, product and varieties as one text,
+> `toLowerCase`, «əkmə yoxdur» searchable, kept across orchard switch / «Bütün bağlar» / leaving the screen
+> (`usePlantSearchStore`), empty after reload. Groups sort by product name. Archived kvartals are listed and counted
+> (owner OQ-27 b); their panel is view only and they are no move target (OQ-28 a, OQ-29 a). Seed: young-only harvest
+> on f2k3; demo login `yeni@` owns the empty orchard «Test Bağı» (f3, outside FARMS). Open nit: «Bütün bağlar» labels
+> use the base term, not each orchard's (closeout).
+>
 > **A3-PL (2026-11-04, repo `7e99525`) supersedes the panel, loss dialog and «Sezonlar» parts below.** Built to the
 > inventories `docs/inventory/plantings-parcel-panel.md` and `plantings-loss-dialog.md` (gate 2 rounds + closeout,
 > `docs/inventory/gates/*.closeout.md`), against the MSW mock per owner OQ-1 a: panel header (live trees AN-13,

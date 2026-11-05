@@ -518,3 +518,12 @@ Back to [[index]].
   Kataloq screens: AN-136 (`systemKey`, `active`, locked keys LABOUR / ORCHARD_PLANTING_LABOUR / HARVEST; backend
   PLAN-registry R-a..R-i). Open for Sortlar: base variety ripening / storage edit (R-m) vs the owner rule.
   Pages: [[Registry]], [[API Needs]], [[index]].
+
+## [2026-11-05] build | A3-PLL Kvartallar list rows and KPI cards
+- Inventory `docs/inventory/plantings-parcel-list.md`, behaviour table and 22 tests red first; repo `7ab312b`.
+- Gate round 1 fail (2 bugs, 6 risks, 3 nits: group order, Bütün bağlar summary error, search kept across views,
+  archived kvartal, missing rows, P-lines); round 2 fail on what the archive fix broke (panel writes, move targets);
+  closed in `plantings-parcel-list.closeout.md`. Owner answers OQ-26 a, OQ-27 b, OQ-28 a, OQ-29 a. Gate cost: about
+  231k + 179k tokens.
+- Lessons: the KPI term was my own call (prototype says «kvartal»), and a renumbering script must never touch gate
+  reports (fixed). Pages: [[Plantings and Seasons]], [[Module Status]], [[API Needs]], [[index]].

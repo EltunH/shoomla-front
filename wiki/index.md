@@ -1,6 +1,6 @@
 ---
 type: index
-updated: 2026-11-03
+updated: 2026-11-05
 tags: [index]
 ---
 # Shoomla Frontend wiki
@@ -18,7 +18,7 @@ tests seen red first, own live run with `scripts/parity/` before the gate, no ch
 DoD 0, `docs/process/INVENTORY.md` «Behaviour table and tests first», [[Working Rules]]). Done: LND-02 kvartal wizard
 (b8eefb9), RTL-ready layout (40ab6d8), Əkmələr parcel panel + loss dialog (7e99525, bfb5a5e closeout, see
 [[Plantings and Seasons]]), A3-sys (no app control edits or deletes a system row; rule and AN-136 in [[Registry]]
-«System rows»). Next: the remaining Əkmələr inventories (OQ-17 a: Kvartallar list + KPIs, planting drawer, close / reopen, sort modal, replant,
+«System rows»), A3-PLL Kvartallar list + KPIs (`7ab312b`, OQ-27..OQ-29). Next: the remaining Əkmələr inventories (OQ-17 a: planting drawer, close / reopen, sort modal, replant,
 loss void, delete confirm), then the rest of `docs/AUDIT_2026-11-03.md` group A. Super Admin (phase SA) is last.
 No open owner question (OQ-25 answered a). Latest entry in [[log]]; repo `progress.md`
 «RESUME HERE». `.claude/` stays untracked on purpose.

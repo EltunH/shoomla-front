@@ -77,6 +77,9 @@ Consumer: [[Orchards and Land]] (AN-13 and AN-19 also block [[Plantings and Seas
 
 ## Plantings and seasons (AN-26..AN-48)
 
+A3-PLL (2026-11-05): AN-29 / AN-30 KPI rollup `GET /v1/plantings/kpis` (mock), AN-13 / AN-30 / AN-44 also on the
+Kvartallar rows.
+
 A3-sys (2026-11-04): new AN-136, every catalogue row returns `systemKey` and `active` plus the locked keys, so the
 Kataloq screens can hide edit / delete on system rows (rule in [[Registry]] «System rows»).
 
