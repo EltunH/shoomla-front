@@ -3,6 +3,9 @@ type: module
 updated: 2026-11-05
 tags: [module, plantings, seasons]
 ---
+> **Logic map (2026-11-05):** the planting drawer's prototype logic is in [[Planting Drawer Logic]]; drawer slices read
+> it instead of the prototype code.
+>
 > **A3-PLL (2026-11-05, repo `7ab312b`): Kvartallar list rows and KPI cards.** Inventory
 > `docs/inventory/plantings-parcel-list.md` (gate 2 rounds + closeout). KPI cards read `GET /v1/plantings/kpis`
 > (one orchard, or every orchard in scope without `farmId`; AN-29, AN-30): area and count of planted kvartals, live

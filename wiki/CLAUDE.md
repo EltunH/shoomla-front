@@ -24,6 +24,7 @@ it in Obsidian. Re-read this file at the start of every session.
 | decision | `decisions/` | short ADR summary + path of the repo ADR (the repo holds the full text) |
 | api | `api/` | mirror of repo `docs/API_NEEDS.md` |
 | questions | `questions/` | unresolved questions and source contradictions |
+| prototype | `prototype/` | logic map of one prototype screen: state, handlers, formulas, texts, styles with P:lines («Prototype logic map», owner 2026-11-05) |
 
 ## Conventions
 
