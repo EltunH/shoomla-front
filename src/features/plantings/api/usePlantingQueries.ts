@@ -1,4 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import type { PlantingPreviewRequest } from '../types';
 import { plantingKeys, plantingsApi } from './plantingsApi';
 
 /**
@@ -70,6 +71,16 @@ export function useRowTreesQuery(
     queryFn: ({ signal }) =>
       plantingsApi.rowTrees(farmId, plantingId, rows?.fromRow ?? 0, rows?.toRow ?? 0, signal),
     enabled: rows !== null,
+  });
+}
+
+/** «Canlı hesablama» of the planting drawer (AN-26); the last answer stays while the next one loads. */
+export function usePlantingPreviewQuery(body: PlantingPreviewRequest | null) {
+  return useQuery({
+    queryKey: body ? plantingKeys.preview(body) : [...plantingKeys.all, 'preview', null],
+    queryFn: ({ signal }) => plantingsApi.preview(body as PlantingPreviewRequest, signal),
+    enabled: body !== null,
+    placeholderData: keepPreviousData,
   });
 }
 

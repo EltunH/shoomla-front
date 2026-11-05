@@ -11,6 +11,7 @@ import type {
   seasonStatusDetailSchema,
   plantingCardSchema,
   plantingFormSchema,
+  plantingPreviewSchema,
   plantingLossSchema,
   plantingModeSchema,
   plantingSchema,
@@ -58,8 +59,23 @@ export type CreatePlantingRequest = PlantingFields & {
   clientUuid: string;
   farmId: string;
   parcelId: string;
-  /** Iteration 1 records existing orchards only; NEW (sapling stock out) comes later (PLANTINGS_SPEC 8.2). */
-  mode: 'RETROSPECTIVE';
+  /** NEW takes the saplings out of the orchard's stock (P:13538-13540, AN-32); 409 STOCK_INSUFFICIENT when short. */
+  mode: 'RETROSPECTIVE' | 'NEW';
+};
+
+export type PlantingPreview = z.infer<typeof plantingPreviewSchema>;
+
+/** The drawer form as the preview reads it; a row number that is not a whole number goes as null. */
+export type PlantingPreviewRequest = {
+  farmId: string;
+  /** null = no kvartal yet: 0 figures, NEW still reads the stock. */
+  parcelId: string | null;
+  /** The planting being edited, so its own rows do not count as taken (banners, slice D4). */
+  plantingId: string | null;
+  sectionIndex: number | null;
+  productId: string;
+  mode: 'RETROSPECTIVE' | 'NEW';
+  rowRanges: { fromRow: number | null; toRow: number | null; treesPerRow: number | null }[];
 };
 
 /** A farm variety typed in the planting drawer («Digər sort…», AN-33, inferred shape). */

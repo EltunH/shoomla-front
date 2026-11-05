@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { financeKeys } from '@/features/finance';
+import { materialKeys } from '@/features/materials';
 import { isApiError } from '@/shared/api';
 import type {
   CloseSeasonRequest,
@@ -30,11 +31,18 @@ function useInvalidateFarmPlantings(farmId: string) {
 }
 
 export function useCreatePlantingMutation(farmId: string) {
+  const queryClient = useQueryClient();
   const invalidate = useInvalidateFarmPlantings(farmId);
   return useMutation({
     mutationFn: (body: Omit<CreatePlantingRequest, 'farmId'>) =>
       plantingsApi.create({ ...body, farmId }),
-    onSuccess: invalidate,
+    onSuccess: async (_planting, body) => {
+      await invalidate();
+      // NEW took the saplings out of the orchard's stock (P:13538-13540, AN-32); «Bütün bağlar» shows it too.
+      if (body.mode === 'NEW') {
+        await queryClient.invalidateQueries({ queryKey: materialKeys.all });
+      }
+    },
   });
 }
 

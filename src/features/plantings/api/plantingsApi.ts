@@ -5,6 +5,7 @@ import {
   lossReasonSchema,
   parcelPlantingSummarySchema,
   plantingKpisSchema,
+  plantingPreviewSchema,
   plantingCardSchema,
   plantingSchema,
   plantingSeasonSchema,
@@ -20,6 +21,7 @@ import type {
   CreateMoveRequest,
   CreatePlantingRequest,
   CreateVarietyRequest,
+  PlantingPreviewRequest,
   ReopenSeasonRequest,
   ReplantRequest,
   SetMaturityRequest,
@@ -51,6 +53,8 @@ export const plantingKeys = {
     [...plantingKeys.farm(farmId), 'row-trees', plantingId, fromRow, toRow] as const,
   deleteCheck: (farmId: string, plantingId: string) =>
     [...plantingKeys.farm(farmId), 'delete-check', plantingId] as const,
+  preview: (body: PlantingPreviewRequest) =>
+    [...plantingKeys.farm(body.farmId), 'preview', body] as const,
   lossReasons: (farmId: string) => [...plantingKeys.farm(farmId), 'loss-reasons'] as const,
   seasonStatus: (farmId: string, seasonId: string) =>
     [...plantingKeys.farm(farmId), 'season-status', seasonId] as const,
@@ -101,6 +105,13 @@ export const plantingsApi = {
   seasonStatus: (farmId: string, seasonId: string, signal?: AbortSignal) =>
     apiRequest(`/seasons/${id(seasonId)}/status`, seasonStatusDetailSchema, {
       query: { farmId },
+      ...signalOption(signal),
+    }),
+  /** The drawer's live calculation (AN-26); a read, so it is a query, not a mutation. */
+  preview: (body: PlantingPreviewRequest, signal?: AbortSignal) =>
+    apiRequest('/plantings/preview', plantingPreviewSchema, {
+      method: 'POST',
+      body,
       ...signalOption(signal),
     }),
   /** Registry 3.10 `POST /v1/varieties`: the drawer «Digər sort…» (AN-33). */

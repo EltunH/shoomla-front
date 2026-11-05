@@ -7,12 +7,13 @@ import { useCurrentUser } from '@/features/auth';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { useParcelLabel, useProductName, useProductsQuery, type Parcel } from '@/features/land';
 import { errorMessageKey, isApiError } from '@/shared/api';
-import { useFieldError } from '@/shared/i18n';
-import { formatMetres, formatOrdinalAz } from '@/shared/lib/format';
+import { useFieldError, VALIDATION_KEYS } from '@/shared/i18n';
+import { cn } from '@/shared/lib/cn';
+import { formatMetres, formatNumber, formatOrdinalAz } from '@/shared/lib/format';
+import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import {
   Button,
   Callout,
-  ComingSoon,
   Drawer,
   Field,
   FormSearchSelect,
@@ -26,11 +27,22 @@ import {
   useCreateVarietyMutation,
   useUpdatePlantingMutation,
 } from '../api/usePlantingMutations';
-import { usePlantingsQuery, useVarietiesQuery } from '../api/usePlantingQueries';
+import {
+  usePlantingPreviewQuery,
+  usePlantingsQuery,
+  useVarietiesQuery,
+} from '../api/usePlantingQueries';
 import { useActiveParcels } from '../hooks/useActiveParcels';
 import { CUSTOM_VARIETY, plantingFormSchema } from '../schemas';
 import { usePlantingDraftStore } from '../store/usePlantingDraftStore';
-import type { Planting, PlantingFields, PlantingFormValues, Variety } from '../types';
+import type {
+  Planting,
+  PlantingFields,
+  PlantingFormValues,
+  PlantingPreviewRequest,
+  Variety,
+} from '../types';
+import { PlantingCalc } from './PlantingCalc';
 
 export type PlantingDrawerTarget =
   /** `parcelId` null = the header «Yeni əkmə»; a parcel = the list, panel and land entries (P:16678, P:10747). */
@@ -66,6 +78,7 @@ function firstVarietyOf(varieties: Variety[] | undefined, productId: string) {
 
 function emptyValues(farmId: string, parcel: Parcel | undefined): PlantingFormValues {
   return {
+    mode: 'RETROSPECTIVE',
     farmId,
     parcelId: parcel?.id ?? '',
     sectionIndex: '',
@@ -95,6 +108,8 @@ function toFormValues(
     const { planting } = target;
     const parcel = parcels.find((item) => item.id === planting.parcelId);
     return {
+      // The prototype opens every edit as «retro» (P:13549); the mode cards are hidden on edit.
+      mode: 'RETROSPECTIVE',
       farmId,
       parcelId: planting.parcelId,
       sectionIndex: planting.sectionIndex === null ? '' : String(planting.sectionIndex),
@@ -134,6 +149,8 @@ function toFormValues(
   const parcel = parcels.find((item) => item.id === target.parcelId);
   return {
     ...(draft ?? emptyValues(farmId, parcel)),
+    // A parcel entry always starts «retro» (P:16678); the header keeps the draft's mode (P:16652).
+    mode: 'RETROSPECTIVE',
     farmId,
     parcelId: target.parcelId,
     sectionIndex: '',
@@ -182,6 +199,23 @@ function overlapOf(error: unknown) {
 
 const dirty = { shouldDirty: true } as const;
 
+const isWholeText = (value: string) => /^\d+$/.test(value.trim());
+/** A typed row field that is not a whole number (owner OQ-33 b: refused at once, «1.5» is never read as 1). */
+const isBadWhole = (value: string) => value.trim() !== '' && !isWholeText(value);
+const wholeOrNull = (value: string) => (isWholeText(value) ? Number(value) : null);
+
+/** A range for the preview: one refused field and the whole range counts nothing (OQ-33 b). */
+function previewRange(range: { fromRow: string; toRow: string; treesPerRow: string }) {
+  if ([range.fromRow, range.toRow, range.treesPerRow].some(isBadWhole)) {
+    return { fromRow: null, toRow: null, treesPerRow: null };
+  }
+  return {
+    fromRow: wholeOrNull(range.fromRow),
+    toRow: wholeOrNull(range.toRow),
+    treesPerRow: wholeOrNull(range.treesPerRow),
+  };
+}
+
 /**
  * Planting drawer F1 (PLANTINGS_SPEC 3.1). Slice D1 (A3-PD): frame and place fields. The ranges, live calculation,
  * pre-save banners and the NEW mode are the next slices (docs/inventory/drafts/plantings-drawer-*.md); until then
@@ -216,7 +250,6 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
   const [clientUuid] = useState(() => crypto.randomUUID());
   // A variety created by «Digər sort…» before a failed planting save is reused on the retry.
   const [createdVariety, setCreatedVariety] = useState<Variety | null>(null);
-  const [formError, setFormError] = useState<string | null>(null);
 
   // Edit saves against the newest copy in the cache, so a retry after 409 STALE_UPDATE sends the fresh lock.
   const current = isEdit
@@ -229,10 +262,32 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
     resetOptions: { keepDirtyValues: true },
   });
   const ranges = useFieldArray({ control: form.control, name: 'ranges' });
-  const [parcelId, productId, varietyId] = useWatch({
+  // A save answer (409 shortage, R-15 rows) belongs to the values it answered: shown only while the form still holds
+  // them, so any change takes it away (gate G-15).
+  const [savedError, setSavedError] = useState<{ text: string; values: string } | null>(null);
+  const formValuesKey = JSON.stringify(useWatch({ control: form.control }));
+  const formError = savedError?.values === formValuesKey ? savedError.text : null;
+  const setFormError = (text: string | null) =>
+    setSavedError(text === null ? null : { text, values: JSON.stringify(form.getValues()) });
+  const [parcelId, productId, varietyId, mode, sectionIndex, watchedRanges] = useWatch({
     control: form.control,
-    name: ['parcelId', 'productId', 'varietyId'],
+    name: ['parcelId', 'productId', 'varietyId', 'mode', 'sectionIndex', 'ranges'],
   });
+  // «Canlı hesablama» (AN-26): the form as typed, asked once the typing stops (shared preview debounce).
+  const { debounced: previewBody, isCurrent: previewIsCurrent } =
+    useDebouncedBody<PlantingPreviewRequest>({
+      farmId: activeFarmId,
+      // No kvartal: the figures are 0 and NEW still shows the stock (P:5136, gate G-3).
+      parcelId: parcelId || null,
+      plantingId: isEdit ? target.planting.id : null,
+      sectionIndex: sectionIndex === '' ? null : Number(sectionIndex),
+      productId,
+      mode: isEdit ? 'RETROSPECTIVE' : mode,
+      rowRanges: watchedRanges.map(previewRange),
+    });
+  const preview = usePlantingPreviewQuery(previewBody);
+  const previewIsFresh = isFreshAnswer(preview, previewIsCurrent);
+
   const parcel = parcels.find((item) => item.id === parcelId);
   const productVarieties = (varieties.data ?? []).filter(
     (item) =>
@@ -264,6 +319,15 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
   const errors = form.formState.errors;
 
   const handleError = (error: unknown) => {
+    if (isApiError(error) && error.code === 'STOCK_INSUFFICIENT') {
+      const { shortage } = (error.details ?? {}) as { shortage?: unknown };
+      setFormError(
+        t('plantings.drawer.errors.saplingShort', {
+          count: formatNumber(typeof shortage === 'number' ? shortage : 0),
+        }),
+      );
+      return;
+    }
     const overlap = overlapOf(error);
     if (overlap) {
       setFormError(
@@ -346,7 +410,7 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
       return;
     }
     create.mutate(
-      { ...fields, clientUuid, parcelId: values.parcelId, mode: 'RETROSPECTIVE' },
+      { ...fields, clientUuid, parcelId: values.parcelId, mode: values.mode },
       {
         onSuccess: () => {
           toast.success(t('plantings.drawer.created'));
@@ -428,32 +492,51 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
         className="flex flex-col gap-[14px] lg:*:mb-1"
       >
         {!isEdit && (
-          // Iteration 1 records existing orchards only; NEW (sapling stock out) waits for the stock read (8.2).
+          // Mode cards (P:4989-4998, styles P:13441-13447): «Mövcud əkinin qeydi» records an orchard already planted,
+          // «Yeni əkin» takes the saplings out of the stock on save (AN-32).
           <div className="flex gap-[10px]">
-            <div className="min-w-0 flex-1 rounded-[11px] border-[1.5px] border-brand-600 bg-brand-50 px-[13px] py-[11px]">
-              <p className="flex items-center gap-2 text-body font-bold text-brand-700">
-                <NotebookPen aria-hidden className="size-[15px]" />
-                {t('plantings.drawer.modeRetro')}
-              </p>
-              <p className="mt-1 text-[11.5px] leading-normal text-brand-800">
-                {t('plantings.drawer.modeRetroText')}
-              </p>
-            </div>
-            <ComingSoon className="min-w-0 flex-1 *:w-full">
-              <button
-                type="button"
-                disabled
-                className="rounded-[11px] border-[1.5px] border-border bg-surface px-[13px] py-[11px] text-start"
-              >
-                <span className="flex items-center gap-2 text-body font-bold text-ink-2">
-                  <Sprout aria-hidden className="size-[15px]" />
-                  {t('plantings.drawer.modeNew')}
-                </span>
-                <span className="mt-1 block text-[11.5px] leading-normal text-muted">
-                  {t('plantings.drawer.modeNewText')}
-                </span>
-              </button>
-            </ComingSoon>
+            {(
+              [
+                ['RETROSPECTIVE', NotebookPen, 'modeRetro', 'modeRetroText'],
+                ['NEW', Sprout, 'modeNew', 'modeNewText'],
+              ] as const
+            ).map(([value, Icon, title, text]) => {
+              const on = mode === value;
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => form.setValue('mode', value, dirty)}
+                  className={cn(
+                    'min-w-0 flex-1 cursor-pointer rounded-[11px] px-[13px] py-[11px] text-start hover:brightness-[0.955]',
+                    on
+                      ? 'border-[1.5px] border-brand-600 bg-brand-50'
+                      : 'border border-border bg-surface',
+                  )}
+                >
+                  <span className="flex items-center gap-[7px]">
+                    <Icon
+                      aria-hidden
+                      className={cn('size-4 flex-none', on ? 'text-brand-600' : 'text-subtle')}
+                    />
+                    <span
+                      className={cn('text-[13px] font-bold', on ? 'text-brand-700' : 'text-ink-2')}
+                    >
+                      {t(`plantings.drawer.${title}`)}
+                    </span>
+                  </span>
+                  <span
+                    className={cn(
+                      'mt-[3px] block text-[11px] leading-[1.45]',
+                      on ? 'text-brand-800' : 'text-subtle',
+                    )}
+                  >
+                    {t(`plantings.drawer.${text}`)}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         )}
 
@@ -596,10 +679,15 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
           <ul className="flex flex-col gap-2">
             {ranges.fields.map((item, index) => {
               const rangeErrors = errors.ranges?.[index];
+              const typed = watchedRanges[index];
+              // OQ-33 b: a typed row number that is not whole is refused at once, before any save.
+              const typedBad =
+                typed && [typed.fromRow, typed.toRow, typed.treesPerRow].some(isBadWhole);
               const message =
                 fieldError(rangeErrors?.fromRow) ??
                 fieldError(rangeErrors?.toRow) ??
-                fieldError(rangeErrors?.treesPerRow);
+                fieldError(rangeErrors?.treesPerRow) ??
+                (typedBad ? t(VALIDATION_KEYS.positiveWhole) : undefined);
               return (
                 <li key={item.id}>
                   <div className="flex items-center gap-2">
@@ -609,7 +697,10 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
                       inputMode="numeric"
                       placeholder={t('plantings.drawer.fromRow')}
                       aria-label={t('plantings.drawer.fromRow')}
-                      aria-invalid={Boolean(rangeErrors?.fromRow)}
+                      aria-invalid={
+                        Boolean(rangeErrors?.fromRow) || isBadWhole(typed?.fromRow ?? '')
+                      }
+                      aria-describedby={message ? `${item.id}-error` : undefined}
                       className="min-w-0 flex-1"
                     />
                     <span aria-hidden className="text-subtle">
@@ -621,7 +712,8 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
                       inputMode="numeric"
                       placeholder={t('plantings.drawer.toRow')}
                       aria-label={t('plantings.drawer.toRow')}
-                      aria-invalid={Boolean(rangeErrors?.toRow)}
+                      aria-invalid={Boolean(rangeErrors?.toRow) || isBadWhole(typed?.toRow ?? '')}
+                      aria-describedby={message ? `${item.id}-error` : undefined}
                       className="min-w-0 flex-1"
                     />
                     <span aria-hidden className="text-disabled">
@@ -634,7 +726,10 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
                       placeholder={`${t('plantings.drawer.treesPerRowPlaceholder')} —`}
                       aria-label={t('plantings.drawer.treesPerRow')}
                       title={t('plantings.drawer.treesPerRowHint')}
-                      aria-invalid={Boolean(rangeErrors?.treesPerRow)}
+                      aria-invalid={
+                        Boolean(rangeErrors?.treesPerRow) || isBadWhole(typed?.treesPerRow ?? '')
+                      }
+                      aria-describedby={message ? `${item.id}-error` : undefined}
                       className="min-w-0 flex-1 border-brand-200 bg-brand-50"
                     />
                     {ranges.fields.length > 1 && (
@@ -646,7 +741,11 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
                     )}
                   </div>
                   {message && (
-                    <p role="alert" className="mt-1.5 text-label text-danger-strong">
+                    <p
+                      id={`${item.id}-error`}
+                      role="alert"
+                      className="mt-1.5 text-label text-danger-strong"
+                    >
                       {message}
                     </p>
                   )}
@@ -667,7 +766,11 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
           </p>
         </fieldset>
 
-        {formError && <Callout tone="danger">{formError}</Callout>}
+        {formError && (
+          <div role="alert">
+            <Callout tone="danger">{formError}</Callout>
+          </div>
+        )}
 
         <div className="grid gap-3 md:grid-cols-2">
           <Field
@@ -731,6 +834,14 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
             </p>
           </div>
         )}
+
+        <PlantingCalc
+          preview={preview.data}
+          isError={preview.isError}
+          isFresh={previewIsFresh}
+          isNew={!isEdit && mode === 'NEW'}
+          productName={productId ? productName(productId) : ''}
+        />
       </form>
     </Drawer>
   );

@@ -81,6 +81,10 @@ OQ-7 a, OQ-8 a, OQ-9 a, OQ-10 a, OQ-11 a, OQ-12 a, OQ-13 a.
 - OQ-32 Escape in a drawer (asked 2026-11-05, A3-PD; owner 2026-11-05: **a**): the prototype ignores Escape. Escape
   first closes an open search list, a second Escape closes the drawer (every app drawer except the kvartal wizard,
   OQ-18 b); before this an Escape in an open list closed the whole drawer (bug).
+- OQ-33 decimal row number in the planting drawer (asked 2026-11-05, A3-PD D2 gate G-6; owner 2026-11-05: **b**): the
+  prototype reads «1.5» as row 1 without a word (`type=number` + `parseInt`, P:5027, P:13321) and saves it. b) refuse
+  it at once with the field error, the live calculation counts that range as nothing, no save; a) read it as row 1 like
+  the prototype; c) refuse on save only.
 - Data start (owner 2026-11-04): the backend starts empty; there is no legacy data to migrate. Mock data only shows
   how screens work; real data is entered once the orchards are integrated. Prototype states built for legacy data
   (free-text owners, stored row-sort splits) are not app states.

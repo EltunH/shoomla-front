@@ -782,8 +782,21 @@
         "futureDate": "Əkmə tarixi gələcəkdə ola bilməz — tarixi yoxlayın.",
         "archived": "Kvartal arxivdədir və ya sort aktiv deyil — siyahını yeniləyin.",
         "rows": "Cərgə intervalı xətalıdır — rəqəmlər kvartalın cərgə sayı aralığında olmalı, son ≥ başlanğıc.",
-        "varietyExists": "Bu məhsulda bu adda sort artıq var — siyahıdan seçin."
-      }
+        "varietyExists": "Bu məhsulda bu adda sort artıq var — siyahıdan seçin.",
+        "saplingShort": "Anbarda ting çatmır — {{count}} ting əskik. Sayı azaldın və ya əvvəlcə ting alışı qeyd edin."
+      },
+      "calcTitle": "Canlı hesablama",
+      "calcSuffix": "— kvartal həndəsəsindən",
+      "calcRows": "Seçilən cərgə",
+      "calcTrees": "Ağac",
+      "calcArea": "Sahə",
+      "saplingStock": "Anbarda ting ({{product}})",
+      "statusRetro": "Anbardan çıxış yoxdur — ağaclar «sahədə işlək» kimi qeydə düşür",
+      "statusEnough": "✓ Anbarda kifayət edir",
+      "statusShort": "✗ Çatmır — {{count}} ting əskik",
+      "statusPending": "Ehtiyat yoxlanılır…",
+      "statusUnknown": "Ehtiyat yoxlanılmadı — bir az sonra yenidən baxın",
+      "saplingStockNoProduct": "Anbarda ting"
     },
     "lossDialog": {
       "title": "Ağac itkisi / köçürmə",

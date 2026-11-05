@@ -309,6 +309,44 @@ export function grossTrees(
   return total;
 }
 
+/** One drawer range as typed: whole numbers or null. */
+export type PreviewRange = {
+  fromRow: number | null;
+  toRow: number | null;
+  treesPerRow: number | null;
+};
+
+/**
+ * The drawer's live figures (P:13318-13328, P:13338-13340, P:13419-13421): one side typed = that row; a reversed, 0
+ * or out-of-parcel range counts nothing; a row in two ranges counts once; the last «ağac/cərgə» of a row wins.
+ */
+export function previewFigures(
+  parcel: Parcel,
+  sectionIndex: number | null,
+  ranges: PreviewRange[],
+) {
+  const perRow = new Map<number, number | null>();
+  for (const range of ranges) {
+    if (range.fromRow === null && range.toRow === null) continue;
+    const from = range.fromRow ?? range.toRow ?? 0;
+    const to = range.toRow ?? range.fromRow ?? 0;
+    if (from < 1 || to < 1 || from > parcel.rowCount || to > parcel.rowCount || from > to) continue;
+    const own = range.treesPerRow !== null && range.treesPerRow > 0 ? range.treesPerRow : null;
+    for (let row = from; row <= to; row += 1) {
+      if (own !== null || !perRow.has(row)) perRow.set(row, own);
+    }
+  }
+  let treeCount = 0;
+  let areaCm2 = 0;
+  for (const [row, own] of perRow) {
+    const length = lengthInRow(parcel, row, sectionIndex);
+    if (sectionIndex !== null && length === 0) continue; // a short row misses the section (clip, slice D4)
+    treeCount += own ?? treesInRow(parcel, row, sectionIndex);
+    areaCm2 += length * parcel.rowSpacingCm;
+  }
+  return { selectedRows: perRow.size, treeCount, areaM2: Math.round(areaCm2 / 10_000) };
+}
+
 /** Land length of one row for this planting (its section's piece, or the whole row), cm. */
 function lengthInRow(parcel: Parcel, row: number, sectionIndex: number | null) {
   const group = parcelRows(parcel).find((item) => row >= item.fromRow && row <= item.toRow);

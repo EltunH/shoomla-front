@@ -94,3 +94,17 @@ says two).
   drawers never had it. Added in the planting drawer form only; other drawers not re-measured (pre-existing).
 - Products are per orchard in the backend, so «Məhsul» lists the orchard's products (prototype: the registry's).
 - «Digər sort…»: two calls (`POST /v1/varieties`, then the planting), AN-33; a typed listed name uses that variety.
+
+## 2026-11-05 A3-PD D2 mode cards and live calculation
+
+- The stock line and the status chip live inside «Canlı hesablama» and read its tree count, so D2 took the calc box
+  too; one backend preview (`POST /v1/plantings/preview`, AN-26) answers rows / trees / area and, in NEW, the sapling
+  stock and shortage (AN-32). The banners (D4) will extend the same answer.
+- A verdict needs the answer to the current form (`isFreshAnswer`): while it loads «…», after a failed read «—» and
+  «Ehtiyat yoxlanılmadı …», never a green «✓» without an answer (gate G-1, G-2).
+- A save error belongs to the values it answered: the drawer keeps `{text, values}` and shows it only while the form
+  still holds those values. `form.watch` in an effect made the React compiler skip the component (lint warning).
+- Owner OQ-33 b: a decimal row number is refused at once, its range counts nothing; the prototype reads «1.5» as 1.
+- Inventory refs drift whenever a later slice moves lines: renumber by line content against the earlier version, then
+  check duplicate lines (`disabled={isEdit}`) by hand; the guard only checks that the line exists.
+- Gate cost: about 220k + 216k tokens.

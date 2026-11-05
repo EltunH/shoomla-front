@@ -5,6 +5,7 @@ import { env } from '@/shared/config/env';
 import { db } from '../db';
 import {
   FULL_ROWS_LOSSES,
+  grossTrees,
   LIFESPAN_DEFAULTS,
   liveOnRows,
   moveRanges,
@@ -12,6 +13,7 @@ import {
   plantingKpis,
   plantingSeasons,
   plantingViolation,
+  previewFigures,
   SEASON_MAYA,
   seasonCountOf,
   seasonStatus,
@@ -20,6 +22,7 @@ import {
   withCounts,
 } from '../plantings';
 import { FARMS, PRODUCTS } from '../fixtures';
+import { MATERIALS } from '../materials';
 import { apiError, noContent, ok, page } from '../respond';
 import { guard, userFromRequest } from '../session';
 
@@ -60,8 +63,37 @@ const fieldsBody = z.object({
 const createBody = fieldsBody.extend({
   clientUuid: z.string(),
   parcelId: z.string(),
-  mode: z.literal('RETROSPECTIVE'),
+  mode: z.enum(['RETROSPECTIVE', 'NEW']),
 });
+const previewBody = z.object({
+  farmId: z.string(),
+  parcelId: z.string().nullable(),
+  plantingId: z.string().nullable(),
+  sectionIndex: z.number().int().min(1).nullable(),
+  productId: z.string(),
+  mode: z.enum(['RETROSPECTIVE', 'NEW']),
+  rowRanges: z.array(
+    z.object({
+      fromRow: z.number().int().nullable(),
+      toRow: z.number().int().nullable(),
+      treesPerRow: z.number().int().nullable(),
+    }),
+  ),
+});
+
+/** In-stock seedling batches of a product on the orchard, oldest first (FIFO, M-h; prototype P:13423). */
+const saplingBatches = (farmId: string, productId: string) =>
+  db.stockBatches.filter(
+    (batch) =>
+      batch.farmId === farmId &&
+      batch.isSeedling &&
+      batch.inStockMilli > 0 &&
+      MATERIALS.find((material) => material.id === batch.materialId)?.productId === productId,
+  );
+const saplingStock = (farmId: string, productId: string) =>
+  Math.floor(
+    saplingBatches(farmId, productId).reduce((sum, batch) => sum + batch.inStockMilli, 0) / 1000,
+  );
 const updateBody = fieldsBody.extend({ updatedAt: z.string() });
 const varietyBody = z.object({
   farmId: z.string(),
@@ -419,6 +451,25 @@ export const plantingsHandlers = [
     return card ? ok(card) : apiError(404, 'NOT_FOUND', 'Planting not found');
   }),
 
+  // AN-26 (inferred): the drawer's «Canlı hesablama»; NEW adds the sapling stock and the shortage (AN-32).
+  http.post(`${v1}/plantings/preview`, async ({ request }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const body = previewBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const { farmId, parcelId, sectionIndex, productId, mode, rowRanges } = body.data;
+    const parcel = parcelId === null ? null : parcelOf(parcelId, farmId);
+    if (parcelId !== null && !parcel) return apiError(404, 'NOT_FOUND', 'Parcel not found');
+    const figures = parcel
+      ? previewFigures(parcel, sectionIndex, rowRanges)
+      : { selectedRows: 0, treeCount: 0, areaM2: 0 };
+    const stock = saplingStock(farmId, productId);
+    return ok({
+      ...figures,
+      sapling: mode === 'NEW' ? { stock, shortage: Math.max(0, figures.treeCount - stock) } : null,
+    });
+  }),
+
   http.post(`${v1}/plantings`, async ({ request }) => {
     const denied = guard(request, WRITERS);
     if (denied) return denied;
@@ -440,6 +491,24 @@ export const plantingsHandlers = [
     if (violation) return violationResponse(violation);
     const now = new Date().toISOString();
     const productId = VARIETIES.find((item) => item.id === fields.varietyId)?.productId ?? '';
+    if (fields.mode === 'NEW') {
+      // NEW takes the saplings out of the stock, oldest batch first (P:13538-13540); short = refused.
+      let need = grossTrees(fields, parcel);
+      const stock = saplingStock(farmId, productId);
+      if (need > stock) {
+        return apiError(409, 'STOCK_INSUFFICIENT', 'Not enough saplings in stock', {
+          details: { shortage: need - stock },
+        });
+      }
+      for (const batch of saplingBatches(farmId, productId)) {
+        if (need <= 0) break;
+        const take = Math.min(need * 1000, batch.inStockMilli);
+        need -= take / 1000;
+        db.stockBatches = db.stockBatches.map((item) =>
+          item.id === batch.id ? { ...item, inStockMilli: item.inStockMilli - take } : item,
+        );
+      }
+    }
     const created = {
       ...fields,
       id: `pl-${crypto.randomUUID()}`,

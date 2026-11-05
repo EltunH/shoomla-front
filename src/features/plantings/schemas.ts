@@ -115,6 +115,19 @@ export const rowTreesSchema = z.object({
   sharedWithOther: z.boolean(),
 });
 
+/**
+ * POST /v1/plantings/preview (AN-26, inferred shape): the drawer's «Canlı hesablama» from the parcel geometry, as the
+ * user types (P:13318-13440). The backend reads the rows as the prototype does: one side typed = that row, a reversed,
+ * 0 or out-of-parcel range counts nothing, a row in two ranges counts once, «ağac/cərgə» wins over the geometry.
+ * `sapling` only in NEW mode (AN-32): the orchard's in-stock saplings of the product and what is missing.
+ */
+export const plantingPreviewSchema = z.object({
+  selectedRows: z.number().int(),
+  treeCount: z.number().int(),
+  areaM2: z.number().int(),
+  sapling: z.object({ stock: z.number().int(), shortage: z.number().int() }).nullable(),
+});
+
 /** GET /v1/plantings/{id}/delete-check: what blocks or follows a delete (AN-39, P:13553-13565). */
 export const deleteCheckSchema = z.object({
   /** Work entries on the parcel after the plant date: a delete is refused while any exists. */
@@ -262,6 +275,8 @@ export const CUSTOM_VARIETY = '__custom';
 
 export const plantingFormSchema = z
   .object({
+    /** «Mövcud əkinin qeydi» / «Yeni əkin» (P:4989-4998); NEW takes the saplings out of the stock (AN-32). */
+    mode: z.enum(['RETROSPECTIVE', 'NEW']),
     /** «Bağ» (P:5002): the orchard the planting goes to; read-only on edit (owner OQ-31). */
     farmId: z.string().min(1, { error: VALIDATION_KEYS.required }),
     parcelId: z.string().min(1, { error: VALIDATION_KEYS.required }),

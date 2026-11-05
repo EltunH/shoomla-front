@@ -27,6 +27,8 @@ type MaterialSeed = {
   minStockMilli?: number;
   dose: { unit: DoseUnit; normMilli: number } | null;
   isSeedling?: boolean;
+  /** The product a seedling grows into (prototype `m.crop`, P:13423): the planting drawer's NEW stock (AN-32). */
+  productId?: string;
   /** Waiting days before harvest (catalogue `phi_days`, PMt:33); registry form placeholder, not label data. */
   phiDays?: number;
   /** Re-entry after a spray: hand work days, machine work days, wash hours (AN-74, Q36; form placeholders P:16184-16186). */
@@ -83,6 +85,7 @@ export const MATERIALS: MaterialSeed[] = [
     category: 'SEEDLING',
     dose: null,
     isSeedling: true,
+    productId: 'prd-f1-alma',
   },
   {
     id: 'mat-f2-topaz',

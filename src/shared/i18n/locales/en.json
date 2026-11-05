@@ -782,8 +782,21 @@
         "futureDate": "The planting date cannot be in the future — check the date.",
         "archived": "The quarter is archived or the variety is inactive — refresh the list.",
         "rows": "The row range is wrong — numbers must be within the quarter’s row count, last ≥ first.",
-        "varietyExists": "This product already has a variety with this name — pick it from the list."
-      }
+        "varietyExists": "This product already has a variety with this name — pick it from the list.",
+        "saplingShort": "Not enough saplings in stock — {{count}} missing. Lower the count or record a sapling purchase first."
+      },
+      "calcTitle": "Live calculation",
+      "calcSuffix": "— from the kvartal geometry",
+      "calcRows": "Selected rows",
+      "calcTrees": "Trees",
+      "calcArea": "Area",
+      "saplingStock": "Saplings in stock ({{product}})",
+      "statusRetro": "Nothing leaves the store — the trees are recorded as «in use in the field»",
+      "statusEnough": "✓ Enough in stock",
+      "statusShort": "✗ Short — {{count}} saplings missing",
+      "statusPending": "Checking the stock…",
+      "statusUnknown": "Stock not checked — look again in a moment",
+      "saplingStockNoProduct": "Saplings in stock"
     },
     "lossDialog": {
       "title": "Tree loss / move",
