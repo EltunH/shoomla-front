@@ -3,6 +3,15 @@ type: module
 updated: 2026-11-06
 tags: [module, plantings, seasons]
 ---
+> **A3-SZ S1 (2026-11-06, repo `c61ebc2`): «Sezonu bağla» with the checks on open.** Inventory
+> `docs/inventory/plantings-season-close.md` (gate 2 rounds + closeout), from [[Season Dialogs Logic]] §3. The six checks
+> come from `GET /v1/seasons/{id}/close-checks` (AN-140) on open and for each complete end date (harvest + no-harvest
+> cost, varieties not done, pending work with «İlk qeydi aç», late lot-free sales, R-07g carry, sales over harvest),
+> money whole manat; date errors while typing («Son tarixi seçin.», before start, future); reason only with an amber
+> check, the save grey until the date and a 3-character reason hold; 400 ms lock. «İlk qeydi aç» opens the work entry
+> over Əkmələr with «Tamamla» (`FieldWorkEntryDetail`). The card is the shared Modal `card` variant. A close keeps
+> the block order (the next season takes the closed one's place). Escape / outside click close it (OQ-18 / OQ-24).
+>
 > **A3-PD D5 (2026-11-06, repo `555a875`): drawer date / age / lifespan, geometry, save.** Inventory
 > `docs/inventory/plantings-drawer-save.md` (gate 2 rounds + closeout G-10), from [[Planting Drawer Logic]] §7-§8.
 > Date, age and lifespan in one 1fr 1fr grid at every width (lifespan half width, PL-37); 1990 warning (PL-05); a

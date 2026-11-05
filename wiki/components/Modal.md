@@ -48,6 +48,10 @@ Prop `grows` (2026-10-30): a prototype card with five or more children widens to
   footer `justify-end`. Used by most field-work, plantings and land dialogs (`CompleteDialog`, `CancelDialog`,
   `EntryDetailDialog`, `AttendanceView` approve, `LossDialog`, `CloseSeasonDialog`, `ReopenSeasonDialog`,
   `ReplantDialog`, `ArchiveParcelDialog`).
+- `card` (2026-11-06, A3-SZ S1): the prototype's plain fixed cards of the seasons (P:1008-1060): overlay `bg-overlay`
+  (.45) with 16px padding, card padding 20, no line under the title or above the buttons, 14px between parts, 16px
+  title, no close X, buttons on the right, the whole card scrolls when the screen is short (P:1030). Used by
+  `CloseSeasonDialog`; reopen and the sort modal follow in A3-SZ S2 / S3.
 
 Footer has no `items-center`: buttons stretch to the tallest one, like the prototype. Card padding 16px 24px, from
 `lg` 26px 34px. Overlay `z-60`, `bg-overlay-modal`, `animate-fade` (a Modal opened from a [[Drawer]], which is

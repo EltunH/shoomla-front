@@ -59,6 +59,9 @@ live-checked). A3-PD D3 built (ranges, «sort/tarix fərqləndir», save groups 
 banners done (`59f64e6`, gate round 2 pass, 420 tests). D5 date / age / lifespan / geometry / save gate done (`555a875`,
 gate 2 rounds + closeout G-10, 444 tests, AN-138, AN-139); the planting drawer is complete. Next: the other Əkmələr
 inventories (OQ-17 a: close / reopen, sort modal, replant, loss void, delete confirm).
+2026-11-06: logic map `wiki/prototype/Season Dialogs Logic.md` (`35643e5`); A3-SZ S1 «Sezonu bağla» done (`c61ebc2`, gate 2
+rounds + closeout, 460 tests, AN-140, shared Modal `card` variant, `FieldWorkEntryDetail`). Next: S2 reopen, S3 sort
+modal (map §4, §2), then replant, loss void, delete confirm.
 Earlier (2026-11-05): A3-PD D1 planting drawer frame + place fields done (inventory `plantings-drawer-place.md`, gate
 2 rounds + closeout G-17, 357 tests). OQ-30 a / OQ-31 (research) / OQ-32 a answered. Shared fixes: Escape in an open
 picker no longer closes Drawer / Modal, pickers search names only and reopen on click, drawer overlay .38, close icon

@@ -596,3 +596,19 @@ Back to [[index]].
   failed under the pre-commit load (1.2 s alone, same as before the slice), so `testTimeout` is 15 s.
 - Verify: `npm run verify` green (444 tests, guards: 9 complete inventories). Pages: [[Plantings and Seasons]],
   [[Module Status]], [[API Needs]], [[Planting Drawer Logic]], [[index]].
+
+## [2026-11-06] build | A3-SZ season dialogs: logic map and S1 «Sezonu bağla»
+- Logic map [[Season Dialogs Logic]] (`35643e5`): sort modal, close, reopen with their writes, live-checked on the owner
+  data (`scripts/parity/a3-sz/dialogs.mjs`).
+- S1: inventory `docs/inventory/plantings-season-close.md` (23 rows), 9 tests red first; repo `c61ebc2`. New AN-140 (close
+  checks before the save); mock `closeChecks` replaces the old warning subset. Own live run found a crash (a cleared
+  date after one with late sales formatted the held answer: RangeError), reproduced red with a delayed answer, fixed.
+- Gate round 1 fail: double click closed twice (G-2), money not whole manat (G-3), card frame / field / button styles
+  (G-1, G-4, G-5, G-7), the link left Əkmələr (G-6), block order after a close (G-12). Round 2: the G-6 fix had no
+  failed-read path (G-14) and no «Tamamla» (G-13), the card did not scroll as a whole (G-1b), two missing rows (G-15);
+  closed in the closeout with red/green tests. Gate cost about 225k + 188k tokens.
+- Lessons: a probe that returns null is not evidence the app failed (two false alarms here: the dialog detector); a
+  jsdom test can miss a browser-only race, so delay the mock answer to make the held state reachable; never write
+`||` inside a markdown table cell (it split the AN-139 row).
+- Verify: `npm run verify` green (460 tests, guards: 10 complete inventories). Pages: [[Plantings and Seasons]],
+  [[Module Status]], [[API Needs]], [[Modal]], [[Field Work]], [[Season Dialogs Logic]], [[index]].

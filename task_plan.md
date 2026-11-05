@@ -401,6 +401,12 @@ the owner reviews the report.
   - D4 (pending) pre-save banners + live calc via preview (P:5062-5135, AN-26, PL-34).
   - D5 (pending) date / age / lifespan, old-date warning, geometry, save state and save (P:5119-5128, P:13427, PL-05).
 - Verify: every finding has prototype and code evidence; no claim without a tool result.
+- A3-SZ (in_progress 2026-11-06; OQ-17 a): the season dialogs, from `wiki/prototype/Season Dialogs Logic.md`
+  (`35643e5`, live-checked). Scripts `scripts/parity/a3-sz/`.
+  - S1 (complete 2026-11-06, `c61ebc2`, gate 2 rounds + closeout) «Sezonu bağla» with the checks on open (AN-140, PL-06..PL-09, PL-39).
+  - S2 (pending) «Yenidən aç» (map §4, PL-39 part).
+  - S3 (pending) the sort modal (map §2, PL-13, panel I-73).
+  - Then: replant (PL-31, PL-24), loss void (PL-25), delete confirm (PL-30).
 
 ## Phase SA - Super Admin (platform panel) (owner 2026-11-03)
 

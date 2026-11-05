@@ -23,6 +23,10 @@ feed the maya, the season close checks and the plantings KPIs. Status row in [[M
 Sources: repo `docs/design/FIELD_WORK_SPEC.md` (prototype P:1157-1385, P:4412-4884, P:5127-5275, P:6058-6077; backend
 `3.06-field-work.md` = S6, `PLAN-field-work.md` = PF), `task_plan.md` phases 14-15, `progress.md`, `findings.md`.
 
+> **2026-11-06 (A3-SZ S1):** `FieldWorkEntryDetail` (exported from `features/field-work`) opens one work entry's detail
+> over another screen with the viewer's rights, «Tamamla» opening the complete dialog there; a failed lookups read shows
+> the error toast and closes. Used by the season close «İlk qeydi aç» (P:14494).
+
 ## Where it lives (file map)
 
 | Path (repo `src/`) | Role |
