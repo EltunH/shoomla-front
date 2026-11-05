@@ -9,6 +9,7 @@ import {
   liveOnRows,
   moveRanges,
   parcelSummary,
+  plantingKpis,
   plantingSeasons,
   plantingViolation,
   SEASON_MAYA,
@@ -17,6 +18,7 @@ import {
   VARIETIES,
   withCounts,
 } from '../plantings';
+import { FARMS } from '../fixtures';
 import { apiError, noContent, ok, page } from '../respond';
 import { guard, userFromRequest } from '../session';
 
@@ -260,6 +262,28 @@ function closeWarnings(seasonId: string, farmId: string, productId: string) {
   ];
 }
 
+/** One farm's parcels (archived too, owner OQ-27 b) with their planting summary and variety names, for the KPI rollup. */
+function farmSummary(farmId: string) {
+  const parcels = db.parcels.filter((parcel) => parcel.farmId === farmId);
+  const plantings = db.plantings.flatMap((record) => {
+    const parcel = parcels.find((item) => item.id === record.parcelId);
+    return parcel ? [withCounts(record, parcel, db.losses)] : [];
+  });
+  return parcels.map((parcel) => ({
+    parcel,
+    summary: parcelSummary(
+      parcel,
+      plantings,
+      db.plantings,
+      db.maturityOverrides,
+      seasonYearOf(farmId, parcel.productId),
+    ),
+    varietyNames: plantings
+      .filter((planting) => planting.parcelId === parcel.id)
+      .map((planting) => VARIETIES.find((item) => item.id === planting.varietyId)?.name ?? ''),
+  }));
+}
+
 export const plantingsHandlers = [
   http.get(`${v1}/plantings`, ({ request }) => {
     const denied = guard(request, LIST_READERS);
@@ -273,6 +297,20 @@ export const plantingsHandlers = [
       return [withCounts(record, parcel, db.losses)];
     });
     return paged(rows, request);
+  }),
+
+  // KPI cards (AN-29, AN-30): one farm, or every farm of the user's scope without `farmId` («Bütün bağlar»).
+  http.get(`${v1}/plantings/kpis`, ({ request }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const farmId = farmIdOf(request);
+    const scope = userFromRequest(request)?.farmIds ?? [];
+    const inScope = (id: string) => scope.length === 0 || scope.includes(id);
+    if (farmId && !inScope(farmId)) {
+      return apiError(403, 'FORBIDDEN_SCOPE', 'Farm outside the user scope');
+    }
+    const farmIds = farmId ? [farmId] : FARMS.map((farm) => farm.id).filter(inScope);
+    return ok(plantingKpis(farmIds.map(farmSummary)));
   }),
 
   // Before `/plantings/:id`, which would take «parcel-summary» as an id.

@@ -21,6 +21,7 @@ function useInvalidateFarmPlantings(farmId: string) {
   return async () => {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: plantingKeys.farm(farmId) }),
+      queryClient.invalidateQueries({ queryKey: plantingKeys.kpis(null) }),
       // The Maya tab reads the seasons.
       queryClient.invalidateQueries({ queryKey: financeKeys.all }),
     ]);

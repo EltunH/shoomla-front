@@ -6,7 +6,7 @@ import { renderApp, signInAs } from './renderApp';
 const t = i18n.t.bind(i18n);
 const findList = () => screen.findByRole('heading', { name: t('plantings.list.title') });
 
-test('lists the parcels of the orchard with their variety names; KPIs wait for the backend', async () => {
+test('lists the parcels of the orchard with their variety names', async () => {
   signInAs('sahib@shoomla.az');
   renderApp(MODULE_PATHS.plantings);
   await findList();
@@ -16,9 +16,6 @@ test('lists the parcels of the orchard with their variety names; KPIs wait for t
   expect(screen.getByText('Cresthaven · Redhaven')).toBeInTheDocument();
   // Area from the land parcel, two decimals like the prototype list.
   expect(screen.getByText('3,88 ha')).toBeInTheDocument();
-  // No rollup in the backend yet: the KPI values are «—» placeholders, never a frontend sum.
-  expect(screen.getByText(t('plantings.kpi.trees'))).toBeInTheDocument();
-  expect(screen.queryByText('15 616')).not.toBeInTheDocument();
   // Open season from GET /v1/seasons.
   expect(await screen.findByText('Quba Bağı · Alma · 01.01.2026 → açıq')).toBeInTheDocument();
 });

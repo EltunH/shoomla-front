@@ -48,6 +48,16 @@ OQ-7 a, OQ-8 a, OQ-9 a, OQ-10 a, OQ-11 a, OQ-12 a, OQ-13 a.
   prototype (P:10046, base variety «isEd») let the owner change ripening and storage months on a base variety, while
   the system-row rule says seed data is never edited. a) name locked, ripening and storage editable (backend and
   prototype); b) no edit at all. Applies when Sortlar (audit AR-02) is built.
+- OQ-27 archived kvartal in Əkmələr (asked 2026-11-04, gate plantings-parcel-list G-4; owner 2026-11-04: **b**): the
+  prototype lists and counts an archived kvartal in «Kvartallar» and the KPI cards (P:16680 has no `kvArch` filter),
+  against its own rule P:7884. a) active parcels only; b) list and count archived ones as the prototype does.
+- OQ-28 «+ Əkmə» on an archived empty kvartal (asked 2026-11-04 after OQ-27; owner 2026-11-04: **a**, hide it): the
+  prototype shows it and opens the drawer on that kvartal (P:16678, P:7766), but the backend refuses a planting on an
+  archived parcel (PLAN-registry R-f, 422 `3.10.5-fk`). a) hide the button; b) show it and let the 422 show.
+- OQ-29 write buttons in the panel of an archived kvartal (asked 2026-11-04, gate plantings-parcel-list round 2 G-14;
+  owner 2026-11-04: **a**, hide them): the prototype offers «Redaktə», «İtki / köçür», «Sil» there (live on QA-SEZON
+  «Albalı · 1-ci kvartal»), the backend refuses the edit with 422 «Parcel is archived». a) hide them (view only);
+  b) show them as the prototype does.
 - Data start (owner 2026-11-04): the backend starts empty; there is no legacy data to migrate. Mock data only shows
   how screens work; real data is entered once the orchards are integrated. Prototype states built for legacy data
   (free-text owners, stored row-sort splits) are not app states.

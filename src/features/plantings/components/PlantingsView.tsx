@@ -1,6 +1,6 @@
 import { Plus } from 'lucide-react';
 import { useQueries } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { moduleAccess, useCurrentUser } from '@/features/auth';
@@ -14,7 +14,9 @@ import { useSelectedFarm } from '@/features/farm-scope';
 import { Button, Callout, ErrorState, ListSkeleton, PageHeader, Skeleton } from '@/shared/ui';
 import { plantingKeys, plantingsApi } from '../api/plantingsApi';
 import { useParcelSummaryQuery } from '../api/usePlantingQueries';
+import { matchesParcelSearch } from '../format';
 import { usePlantingDrawer } from '../hooks/usePlantingDrawer';
+import { usePlantSearchStore } from '../store/usePlantSearchStore';
 import { useParcelPlantings } from '../hooks/useParcelPlantings';
 import { plantingPermissions } from '../permissions';
 import type { Planting, PlantingLoss } from '../types';
@@ -39,25 +41,37 @@ function usePanelParams() {
   const [params, setParams] = useSearchParams();
   const tabParam = params.get('tab');
   const tab: PanelTab = tabParam === 'history' || tabParam === 'rowMap' ? tabParam : 'varieties';
+  const parcelId = params.get('parcel');
+  // The URL updates after the click, so a double click would read the old parcel twice; the last pick lives here.
+  const lastPick = useRef(parcelId);
+  useEffect(() => {
+    lastPick.current = parcelId;
+  }, [parcelId]);
+  const select = (
+    nextParcelId: string | null,
+    nextTab: PanelTab = 'varieties',
+    farmId: string | null = null,
+  ) => {
+    lastPick.current = nextParcelId;
+    setParams(
+      nextParcelId
+        ? {
+            ...(farmId ? { farm: farmId } : {}),
+            parcel: nextParcelId,
+            ...(nextTab === 'varieties' ? {} : { tab: nextTab }),
+          }
+        : {},
+      { replace: true },
+    );
+  };
   return {
-    parcelId: params.get('parcel'),
+    parcelId,
     farmId: params.get('farm'),
     tab,
-    select: (
-      parcelId: string | null,
-      nextTab: PanelTab = 'varieties',
-      farmId: string | null = null,
-    ) =>
-      setParams(
-        parcelId
-          ? {
-              ...(farmId ? { farm: farmId } : {}),
-              parcel: parcelId,
-              ...(nextTab === 'varieties' ? {} : { tab: nextTab }),
-            }
-          : {},
-        { replace: true },
-      ),
+    /** A list row click: opens the parcel, or closes it when it is the open one (P:16677). */
+    toggle: (rowParcelId: string, farmId: string | null = null) =>
+      select(lastPick.current === rowParcelId ? null : rowParcelId, 'varieties', farmId),
+    select,
   };
 }
 
@@ -83,13 +97,15 @@ function OrchardPlantings({
   const productName = useProductName(farmId);
   const data = useParcelPlantings(farmId);
   const summary = useParcelSummaryQuery(farmId);
-  const [search, setSearch] = useState('');
+  const { search, setSearch } = usePlantSearchStore();
   const [lossFor, setLossFor] = useState<Planting | null>(null);
   const [deleteFor, setDeleteFor] = useState<Planting | null>(null);
   const [replantFor, setReplantFor] = useState<PlantingLoss | null>(null);
 
   const select = (parcelId: string | null, nextTab?: PanelTab) => panel.select(parcelId, nextTab);
   const selected = data.parcels.find((parcel) => parcel.id === panel.parcelId);
+  // An archived parcel's panel is view only: the backend refuses writes on it (owner OQ-28 a, OQ-29 a).
+  const canWritePanel = canWrite && selected?.status === 'ACTIVE';
   const replantPlanting =
     replantFor && selected
       ? data.plantingsOf(selected.id).find((planting) => planting.id === replantFor.plantingId)
@@ -100,7 +116,7 @@ function OrchardPlantings({
 
   return (
     <>
-      <PlantingKpis />
+      <PlantingKpis farmId={farmId} />
       <SeasonStrip farms={[{ farmId, farmName }]} canManage={canManageSeasons} />
       <div className="flex flex-wrap items-start gap-[14px]">
         <ParcelListCard
@@ -108,15 +124,21 @@ function OrchardPlantings({
           onSearch={setSearch}
           className={selected ? 'max-md:hidden' : undefined}
         >
+          {summary.isError && (
+            <div className="p-4">
+              <ErrorState error={summary.error} onRetry={() => void summary.refetch()} />
+            </div>
+          )}
           <ParcelGroups
             farmId={farmId}
             parcels={data.parcels}
             plantingsOf={data.plantingsOf}
             varietyName={data.varietyName}
+            summaryOf={(parcelId) => summary.data?.find((item) => item.parcelId === parcelId)}
             search={search}
             selectedId={selected?.id ?? null}
             // Desktop: clicking the open parcel again closes the panel (P:16469).
-            onSelect={(parcelId) => select(parcelId === selected?.id ? null : parcelId)}
+            onSelect={(parcelId) => panel.toggle(parcelId)}
             onAdd={canWrite ? (parcelId) => drawer.openCreate(parcelId) : undefined}
             showEmpty
           />
@@ -133,11 +155,11 @@ function OrchardPlantings({
             onTab={(next) => select(selected.id, next)}
             {...expanded}
             onClose={() => select(null)}
-            onAdd={canWrite ? () => drawer.openCreate(selected.id) : undefined}
-            onEdit={canWrite ? drawer.openEdit : undefined}
-            onLoss={canWrite ? setLossFor : undefined}
-            onDelete={canWrite ? setDeleteFor : undefined}
-            onReplant={canWrite ? setReplantFor : undefined}
+            onAdd={canWritePanel ? () => drawer.openCreate(selected.id) : undefined}
+            onEdit={canWritePanel ? drawer.openEdit : undefined}
+            onLoss={canWritePanel ? setLossFor : undefined}
+            onDelete={canWritePanel ? setDeleteFor : undefined}
+            onReplant={canWritePanel ? setReplantFor : undefined}
           />
         )}
       </div>
@@ -147,7 +169,10 @@ function OrchardPlantings({
           planting={lossFor}
           parcel={selected}
           varietyName={data.varietyName(lossFor.varietyId)}
-          moveTargets={data.parcels.filter((parcel) => parcel.id !== selected.id)}
+          // Archived parcels take no new trees (P:13615, backend R-f).
+          moveTargets={data.parcels.filter(
+            (parcel) => parcel.id !== selected.id && parcel.status === 'ACTIVE',
+          )}
           onClose={() => setLossFor(null)}
         />
       )}
@@ -187,29 +212,41 @@ function FarmGroups({
   selectedId,
   onSelect,
   productName,
+  showSummaryError,
 }: {
   farm: Farm;
   search: string;
   selectedId: string | null;
   onSelect: (parcelId: string) => void;
   productName: string;
+  showSummaryError: boolean;
 }) {
   const data = useParcelPlantings(farm.id);
+  const summary = useParcelSummaryQuery(farm.id);
   if (data.isPending) return null;
   if (data.error) return <ErrorState error={data.error} onRetry={data.retry} />;
   return (
-    <ParcelGroups
-      farmId={farm.id}
-      farmName={farm.name}
-      parcels={data.parcels}
-      plantingsOf={data.plantingsOf}
-      varietyName={data.varietyName}
-      search={search}
-      selectedId={selectedId}
-      onSelect={onSelect}
-      onAdd={undefined}
-      productName={productName}
-    />
+    <>
+      {/* Once per orchard, on its first group (gate G-2). */}
+      {showSummaryError && summary.isError && (
+        <div className="p-4">
+          <ErrorState error={summary.error} onRetry={() => void summary.refetch()} />
+        </div>
+      )}
+      <ParcelGroups
+        farmId={farm.id}
+        farmName={farm.name}
+        parcels={data.parcels}
+        plantingsOf={data.plantingsOf}
+        varietyName={data.varietyName}
+        summaryOf={(parcelId) => summary.data?.find((item) => item.parcelId === parcelId)}
+        search={search}
+        selectedId={selectedId}
+        onSelect={onSelect}
+        onAdd={undefined}
+        productName={productName}
+      />
+    </>
   );
 }
 
@@ -219,11 +256,16 @@ function FarmGroups({
  * here, so within a product an orchard comes first by its lowest matching position, then by its place in the list.
  */
 function useMergedGroups(farms: Farm[], search: string) {
+  const { t } = useTranslation();
   const parcelLabel = useParcelLabel();
   const queriesOf = <T,>(make: (farmId: string) => T) => farms.map((farm) => make(farm.id));
   const products = useQueries({ queries: queriesOf(productsQueryOptions) });
   const parcels = useQueries({
     queries: queriesOf((farmId) => allParcelsQueryOptions(farmId, 'ACTIVE')),
+  });
+  // Archived parcels are listed too (owner OQ-27 b, P:16680).
+  const archived = useQueries({
+    queries: queriesOf((farmId) => allParcelsQueryOptions(farmId, 'ARCHIVED')),
   });
   const plantings = useQueries({
     queries: queriesOf((farmId) => ({
@@ -237,29 +279,32 @@ function useMergedGroups(farms: Farm[], search: string) {
       queryFn: ({ signal }: { signal: AbortSignal }) => plantingsApi.varieties(farmId, signal),
     })),
   });
-  const all = [...products, ...parcels, ...plantings, ...varieties];
+  const all = [...products, ...parcels, ...archived, ...plantings, ...varieties];
   const failed = all.filter((query) => query.isError);
-  const needle = search.trim().toLocaleLowerCase('az');
   const rows = farms.flatMap((farm, farmIndex) => {
     // An orchard with a failed read lists nothing: its groups would mount, refetch the failed query and loop.
-    const reads = [products, parcels, plantings, varieties].map((list) => list[farmIndex]);
+    const reads = [products, parcels, archived, plantings, varieties].map(
+      (list) => list[farmIndex],
+    );
     if (reads.some((query) => query?.isError)) return [];
     const productNames = new Map(
       products[farmIndex]?.data?.items.map((item) => [item.id, item.name]),
     );
     const varietyNames = new Map(varieties[farmIndex]?.data?.map((item) => [item.id, item.name]));
-    return (parcels[farmIndex]?.data ?? []).flatMap((parcel) => {
-      const productName = productNames.get(parcel.productId) ?? '—';
-      const names = (plantings[farmIndex]?.data ?? [])
-        .filter((planting) => planting.parcelId === parcel.id)
-        .map((planting) => varietyNames.get(planting.varietyId) ?? '');
-      const texts = [parcelLabel(parcel), productName, ...names];
-      const isMatch =
-        !needle || texts.some((text) => text.toLocaleLowerCase('az').includes(needle));
-      return isMatch
-        ? [{ farm, farmIndex, productName, position: parcel.position ?? Infinity }]
-        : [];
-    });
+    return [...(parcels[farmIndex]?.data ?? []), ...(archived[farmIndex]?.data ?? [])].flatMap(
+      (parcel) => {
+        const productName = productNames.get(parcel.productId) ?? '—';
+        const names = (plantings[farmIndex]?.data ?? [])
+          .filter((planting) => planting.parcelId === parcel.id)
+          .map((planting) => varietyNames.get(planting.varietyId) ?? '');
+        const varieties = names.length
+          ? [...new Set(names)].join(' · ')
+          : t('plantings.list.noPlanting');
+        return matchesParcelSearch(search, [parcelLabel(parcel), productName, varieties])
+          ? [{ farm, farmIndex, productName, position: parcel.position ?? Infinity }]
+          : [];
+      },
+    );
   });
   const groups = new Map<string, (typeof rows)[number]>();
   for (const row of rows) {
@@ -330,12 +375,12 @@ function FarmPanel({
 function AllFarmsPlantings({ farms, expanded }: { farms: Farm[]; expanded: Expanded }) {
   const { t } = useTranslation();
   const panel = usePanelParams();
-  const [search, setSearch] = useState('');
+  const { search, setSearch } = usePlantSearchStore();
   const merged = useMergedGroups(farms, search);
   const isOpen = panel.farmId !== null && panel.parcelId !== null;
   return (
     <>
-      <PlantingKpis />
+      <PlantingKpis farmId={null} />
       <SeasonStrip
         farms={farms.map((farm) => ({ farmId: farm.id, farmName: farm.name }))}
         canManage={false}
@@ -360,16 +405,17 @@ function AllFarmsPlantings({ farms, expanded }: { farms: Farm[]; expanded: Expan
           )}
           {/* In the DOM in screen order, so Tab and screen readers follow it; a failed orchard does not hide the rest. */}
           {!merged.isPending &&
-            merged.groups.map(({ farm, productName }) => (
+            merged.groups.map(({ farm, productName }, index) => (
               <FarmGroups
                 key={`${productName}-${farm.id}`}
                 productName={productName}
                 farm={farm}
+                showSummaryError={
+                  merged.groups.findIndex((group) => group.farm.id === farm.id) === index
+                }
                 search={search}
                 selectedId={panel.farmId === farm.id ? panel.parcelId : null}
-                onSelect={(parcelId) =>
-                  panel.select(parcelId === panel.parcelId ? null : parcelId, 'varieties', farm.id)
-                }
+                onSelect={(parcelId) => panel.toggle(parcelId, farm.id)}
               />
             ))}
         </ParcelListCard>

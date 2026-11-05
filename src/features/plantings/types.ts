@@ -5,6 +5,7 @@ import type {
   lossFormSchema,
   lossReasonSchema,
   parcelPlantingSummarySchema,
+  plantingKpisSchema,
   plantingSeasonSchema,
   rowTreesSchema,
   seasonStatusDetailSchema,
@@ -35,6 +36,7 @@ export type CloseSeasonFormValues = z.infer<typeof closeSeasonFormSchema>;
 export type ReopenSeasonFormValues = z.infer<typeof reopenSeasonFormSchema>;
 export type ReplantFormValues = z.infer<typeof replantFormSchema>;
 export type ParcelPlantingSummary = z.infer<typeof parcelPlantingSummarySchema>;
+export type PlantingKpis = z.infer<typeof plantingKpisSchema>;
 export type PlantingSeason = z.infer<typeof plantingSeasonSchema>;
 export type RowTrees = z.infer<typeof rowTreesSchema>;
 export type DeleteCheck = z.infer<typeof deleteCheckSchema>;

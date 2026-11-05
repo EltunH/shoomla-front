@@ -51,6 +51,14 @@ export function useParcelSummaryQuery(farmId: string) {
   });
 }
 
+/** The KPI cards of one orchard, or of every orchard in scope when `farmId` is null (AN-29, AN-30). */
+export function usePlantingKpisQuery(farmId: string | null) {
+  return useQuery({
+    queryKey: plantingKeys.kpis(farmId),
+    queryFn: ({ signal }) => plantingsApi.kpis(farmId, signal),
+  });
+}
+
 /** Live trees of a planting on the typed rows (loss dialog, AN-19); off until the rows are valid. */
 export function useRowTreesQuery(
   farmId: string,

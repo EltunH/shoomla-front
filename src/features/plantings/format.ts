@@ -1,5 +1,12 @@
 import type { TFunction } from 'i18next';
-import type { Planting, PlantingLoss, RowRange, SeasonStatusDetail } from './types';
+import { formatWeight } from '@/shared/lib/format';
+import type {
+  ParcelPlantingSummary,
+  Planting,
+  PlantingLoss,
+  RowRange,
+  SeasonStatusDetail,
+} from './types';
 
 /** Today in the browser's time zone as YYYY-MM-DD: default and `max` of the date inputs (the backend re-checks). */
 export function todayIso(): string {
@@ -33,6 +40,14 @@ export function formatRowRanges(rowRanges: RowRange[]): string {
     .join(', ');
 }
 
+/**
+ * «Kvartallar» search (P:16669, P:16682): the parcel name, product and variety text («əkmə yoxdur» on an empty parcel)
+ * joined by spaces, lower-cased like the prototype (`toLowerCase`, so «FUJI» finds «Fuji»), the input trimmed.
+ */
+export function matchesParcelSearch(search: string, texts: string[]): boolean {
+  return texts.join(' ').toLowerCase().includes(search.trim().toLowerCase());
+}
+
 /** Distinct variety ids of the plantings, in first-seen order (grouping only, no arithmetic). */
 export function distinctVarietyIds(plantings: Pick<Planting, 'varietyId'>[]): string[] {
   return [...new Set(plantings.map((planting) => planting.varietyId))];
@@ -47,3 +62,11 @@ export const seasonStatusText = (status: SeasonStatusDetail, t: TFunction) =>
         done: status.doneCount,
         total: status.varietyCount,
       });
+
+/** This season's harvest of a parcel (P:16675): «4,1 t», young «+120 kq cavan», nothing harvested «—». */
+export const parcelHarvestText = (summary: ParcelPlantingSummary | undefined, t: TFunction) =>
+  summary && summary.harvestGram > 0
+    ? summary.maturity === 'YOUNG'
+      ? t('plantings.panel.harvestYoung', { value: formatWeight(summary.harvestGram) })
+      : formatWeight(summary.harvestGram)
+    : '—';

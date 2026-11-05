@@ -10,6 +10,7 @@ export type {
   LifeStage,
   LossReason,
   ParcelPlantingSummary,
+  PlantingKpis,
   Planting,
   PlantingCard,
   PlantingLoss,

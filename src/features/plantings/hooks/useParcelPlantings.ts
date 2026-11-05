@@ -1,6 +1,6 @@
 import { usePlantingsQuery, useVarietiesQuery } from '../api/usePlantingQueries';
 import type { Planting } from '../types';
-import { useActiveParcels } from './useActiveParcels';
+import { useActiveParcels, useArchivedParcels } from './useActiveParcels';
 
 /** Plantings of the orchard grouped by parcel, with variety names, joined by id (no arithmetic). */
 export function usePlantingsByParcel(farmId: string) {
@@ -27,17 +27,19 @@ export function usePlantingsByParcel(farmId: string) {
   };
 }
 
-/** Active parcels of the orchard plus their plantings: the Kvartallar list and panel. */
+/** Active and archived parcels of the orchard (owner OQ-27 b) plus their plantings: the Kvartallar list and panel. */
 export function useParcelPlantings(farmId: string) {
-  const parcels = useActiveParcels(farmId);
+  const active = useActiveParcels(farmId);
+  const archived = useArchivedParcels(farmId);
   const plantings = usePlantingsByParcel(farmId);
   return {
     ...plantings,
-    parcels: parcels.parcels,
-    isPending: parcels.isPending || plantings.isPending,
-    error: parcels.error ?? plantings.error,
+    parcels: [...active.parcels, ...archived.parcels],
+    isPending: active.isPending || archived.isPending || plantings.isPending,
+    error: active.error ?? archived.error ?? plantings.error,
     retry: () => {
-      if (parcels.isError) void parcels.refetch();
+      if (active.isError) void active.refetch();
+      if (archived.isError) void archived.refetch();
       plantings.retry();
     },
   };

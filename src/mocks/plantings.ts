@@ -3,6 +3,7 @@ import type {
   LifeStage,
   LossReason,
   ParcelPlantingSummary,
+  PlantingKpis,
   Planting,
   PlantingLoss,
   PlantingSeason,
@@ -411,6 +412,8 @@ const PARCEL_HARVEST_KG: Record<string, Record<string, number>> = {
   f1k2: { 'var-f1-golden': 120 },
   f1k3: { 'var-f1-golden': 1_500, 'var-f1-fuji': 400 },
   f1k4: { 'var-f1-redhaven': 4_000 },
+  // Young-only harvest on Şamaxı: KPI «— · mayaya girən · +50 kq cavan» (gate A3-PLL G-11).
+  f2k3: { 'var-f2-golden': 50 },
 };
 
 /** Cost capitalised on young parcels this season, qepik («qoyuluş 41 ₼», P:14462). */
@@ -466,6 +469,30 @@ export function parcelSummary(
       varietyId,
       harvestGram: kg * 1000,
     })),
+  };
+}
+
+/**
+ * KPI rollup over the farms' parcels (P:16687-16692): parcels with a planting only, variety names counted once across
+ * farms (P:16689 `c.label`), harvest split by the parcel's maturity.
+ */
+export function plantingKpis(
+  farms: { parcel: Parcel; summary: ParcelPlantingSummary; varietyNames: string[] }[][],
+): PlantingKpis {
+  const planted = farms.flat().filter((item) => item.summary.maturity !== null);
+  const sumOf = (pick: (item: (typeof planted)[number]) => number) =>
+    planted.reduce((total, item) => total + pick(item), 0);
+  return {
+    plantedAreaM2: sumOf((item) => item.parcel.areaM2),
+    plantedParcelCount: planted.length,
+    liveTrees: sumOf((item) => item.summary.liveTrees),
+    varietyCount: new Set(planted.flatMap((item) => item.varietyNames)).size,
+    harvestMatureGram: sumOf((item) =>
+      item.summary.maturity === 'MATURE' ? item.summary.harvestGram : 0,
+    ),
+    harvestYoungGram: sumOf((item) =>
+      item.summary.maturity === 'YOUNG' ? item.summary.harvestGram : 0,
+    ),
   };
 }
 

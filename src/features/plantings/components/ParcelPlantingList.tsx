@@ -3,19 +3,11 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParcelLabel, useProductName, type Parcel } from '@/features/land';
 import { cn } from '@/shared/lib/cn';
-import { formatHectares } from '@/shared/lib/format';
-import { Card, ComingSoon } from '@/shared/ui';
-import { distinctVarietyIds } from '../format';
-import type { Planting } from '../types';
-
-/** «—» chip and yield cells: maturity and season harvest per parcel are not in the backend (P-32, P-34). */
-function SoonCell({ className }: { className: string }) {
-  return (
-    <ComingSoon>
-      <span className={className}>—</span>
-    </ComingSoon>
-  );
-}
+import { formatHectares, formatNumber } from '@/shared/lib/format';
+import { Card } from '@/shared/ui';
+import { distinctVarietyIds, matchesParcelSearch, parcelHarvestText } from '../format';
+import type { ParcelPlantingSummary, Planting } from '../types';
+import { MaturityChip } from './ParcelFigures';
 
 type ParcelListCardProps = {
   search: string;
@@ -29,19 +21,20 @@ export function ParcelListCard({ search, onSearch, children, className }: Parcel
   const { t } = useTranslation();
   return (
     <Card className={cn('min-w-0 flex-[1_1_440px]', className)}>
-      <div className="flex flex-wrap items-center gap-3 border-b border-divider px-4 py-3">
-        <h2 className="flex items-center gap-2 text-card-title font-bold text-ink">
+      <div className="flex flex-wrap items-center gap-[10px] border-b border-divider px-4 py-3">
+        <h2 className="flex flex-[1_1_auto] items-center gap-[10px] text-card-title font-bold text-ink">
           <Trees aria-hidden className="size-[18px] text-brand-600" />
           {t('plantings.list.title')}
         </h2>
-        <label className="relative ms-auto max-w-[260px] flex-[1_1_180px]">
+        <label className="relative max-w-[260px] flex-[1_1_180px]">
           <span className="sr-only">{t('plantings.list.searchLabel')}</span>
           <Search
             aria-hidden
             className="pointer-events-none absolute top-1/2 start-[10px] size-[14px] -translate-y-1/2 text-subtle"
           />
           <input
-            type="search"
+            // A plain text field like the prototype (P:1075): `type="search"` would clear on Escape.
+            type="text"
             value={search}
             onChange={(event) => onSearch(event.target.value)}
             placeholder={t('plantings.list.searchPlaceholder')}
@@ -61,6 +54,8 @@ type ParcelGroupsProps = {
   parcels: Parcel[];
   plantingsOf: (parcelId: string) => Planting[];
   varietyName: (varietyId: string) => string;
+  /** Live trees, maturity and harvest per parcel (AN-13, AN-30, AN-44); undefined while loading or failed. */
+  summaryOf: (parcelId: string) => ParcelPlantingSummary | undefined;
   search: string;
   selectedId: string | null;
   onSelect: (parcelId: string) => void;
@@ -78,6 +73,7 @@ export function ParcelGroups({
   parcels,
   plantingsOf,
   varietyName,
+  summaryOf,
   search,
   selectedId,
   onSelect,
@@ -91,17 +87,24 @@ export function ParcelGroups({
 
   const rows = parcels.map((parcel) => {
     const names = distinctVarietyIds(plantingsOf(parcel.id)).map(varietyName);
-    return { parcel, names, label: parcelLabel(parcel), product: productName(parcel.productId) };
+    const varieties = names.length ? names.join(' · ') : t('plantings.list.noPlanting');
+    return {
+      parcel,
+      names,
+      varieties,
+      label: parcelLabel(parcel),
+      product: productName(parcel.productId),
+    };
   });
-  const needle = search.trim().toLocaleLowerCase('az');
-  const visible = needle
-    ? rows.filter((row) =>
-        [row.label, row.product, ...row.names].some((text) =>
-          text.toLocaleLowerCase('az').includes(needle),
-        ),
-      )
-    : rows;
-  // Parcels arrive sorted by product, then position (backend); group consecutive rows.
+  // Product name, then parcel name with numbers in order (P:16681); the backend order is the catalogue's.
+  const visible = rows
+    .filter((row) => matchesParcelSearch(search, [row.label, row.product, row.varieties]))
+    .sort(
+      (a, b) =>
+        a.product.localeCompare(b.product, 'az') ||
+        a.label.localeCompare(b.label, 'az', { numeric: true }),
+    );
+  // Group consecutive rows of one product.
   const groups: { productId: string; rows: typeof visible }[] = [];
   for (const row of visible) {
     if (onlyProduct !== undefined && row.product !== onlyProduct) continue;
@@ -112,12 +115,8 @@ export function ParcelGroups({
 
   return (
     <>
-      {showEmpty && parcels.length === 0 && (
-        <p className="px-4 py-[22px] text-center text-compact text-muted">
-          {t('plantings.list.empty')}
-        </p>
-      )}
-      {showEmpty && parcels.length > 0 && visible.length === 0 && (
+      {/* No parcel, or none matches: one text, like the prototype (P:1078, P:16686). */}
+      {showEmpty && visible.length === 0 && (
         <p className="px-4 py-[22px] text-center text-compact text-muted">
           {t('plantings.list.noResults')}
         </p>
@@ -132,15 +131,18 @@ export function ParcelGroups({
               {title}
             </h3>
             <ul>
-              {group.rows.map(({ parcel, names, label }) => {
+              {group.rows.map(({ parcel, names, varieties, label }) => {
                 const isSelected = parcel.id === selectedId;
+                const summary = summaryOf(parcel.id);
+                const hasPlanting = names.length > 0;
                 return (
                   <li
                     key={parcel.id}
                     className={cn(
                       'relative flex min-h-11 flex-wrap items-center gap-x-[14px] gap-y-[10px] border-t border-divider px-4 py-3',
                       isSelected
-                        ? 'bg-selected shadow-[inset_3px_0_0_var(--color-info)]'
+                        ? // The prototype hover wins over the selection too (`.agri-row:hover` !important, P:30).
+                          'bg-selected shadow-[inset_3px_0_0_var(--color-info)] hover:bg-canvas'
                         : 'hover:bg-canvas',
                     )}
                   >
@@ -150,32 +152,45 @@ export function ParcelGroups({
                         type="button"
                         onClick={() => onSelect(parcel.id)}
                         aria-current={isSelected ? 'true' : undefined}
-                        className="text-start text-control font-bold text-ink after:absolute after:inset-0"
+                        className="block text-start text-control font-bold text-ink after:absolute after:inset-0"
                       >
                         {label}
                       </button>
-                      <p className="mt-0.5 text-badge wrap-anywhere text-muted">
-                        {names.length ? names.join(' · ') : t('plantings.list.noPlanting')}
-                      </p>
+                      <p className="mt-0.5 text-badge wrap-anywhere text-muted">{varieties}</p>
                     </div>
-                    <span className="flex-[0_1_150px] text-label text-ink-3 tnum">
-                      {t('land.kpi.hectares', {
-                        value: formatHectares(parcel.areaM2, { digits: 2 }),
-                      })}
+                    {/* Area over live trees (P:1088, P:16673). */}
+                    <span className="flex-[0_1_150px] text-label leading-[1.45] text-ink-3 tnum">
+                      <span className="block">
+                        {t('land.kpi.hectares', {
+                          value: formatHectares(parcel.areaM2, { digits: 2 }),
+                        })}
+                      </span>
+                      <span className="block">
+                        {hasPlanting && summary
+                          ? t('plantings.panel.trees', { value: formatNumber(summary.liveTrees) })
+                          : '—'}
+                      </span>
                     </span>
-                    {names.length === 0 && onAdd ? (
+                    <MaturityChip summary={hasPlanting ? summary : undefined} />
+                    {hasPlanting && (
+                      <span
+                        className={cn(
+                          'min-w-[74px] flex-none text-end text-[13px] font-bold whitespace-nowrap tnum',
+                          summary?.maturity === 'YOUNG' ? 'text-variety' : 'text-brand-700',
+                        )}
+                      >
+                        {parcelHarvestText(summary, t)}
+                      </span>
+                    )}
+                    {/* Not on an archived parcel: the backend refuses it (owner OQ-28 a, R-f). */}
+                    {!hasPlanting && onAdd && parcel.status === 'ACTIVE' && (
                       <button
                         type="button"
                         onClick={() => onAdd(parcel.id)}
-                        className="relative z-10 min-h-10 rounded-control border border-brand-200 bg-brand-50 px-3 py-1.5 text-label font-bold text-brand-700 hover:bg-brand-100"
+                        className="relative z-10 min-h-10 rounded-control border border-brand-200 bg-brand-50 px-3 py-1.5 text-label font-bold text-brand-700"
                       >
                         {t('plantings.list.addPlanting')}
                       </button>
-                    ) : (
-                      <>
-                        <SoonCell className="rounded-md bg-canvas px-2 py-0.5 text-[11px] font-bold text-subtle" />
-                        <SoonCell className="min-w-[74px] text-end text-body font-bold text-brand-700 tnum" />
-                      </>
                     )}
                     <ChevronRight
                       aria-hidden

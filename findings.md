@@ -60,3 +60,19 @@ says two).
 - Open for the Sortlar build: backend PLAN-registry R-m and the prototype (P:10046, base variety «isEd») let the
   owner change ripening and storage months on a base variety, while the owner rule says seed data is never edited.
   Owner 2026-11-04 OQ-26 a: name locked, ripening and storage editable.
+
+## 2026-11-04/05 A3-PLL list + KPIs
+
+- KPI rollup is a backend read `GET /v1/plantings/kpis?farmId=` (no farmId = every farm in scope); the frontend never
+  sums the per-parcel summary. Variety count by name across farms, as P:16689 does.
+- KPI sub-line says «kvartal» literally (P:16690), not the orchard term: my first build used the term and the gate
+  flagged it (G-10); the prototype is the spec.
+- Tons keep OQ-15 (up to two decimals) where the prototype rounds to one (P:16667).
+- Archived kvartal is listed and counted (owner OQ-27 b); «+ Əkmə» is hidden on it because the backend refuses a
+  planting on an archived parcel (owner OQ-28 a, PLAN-registry R-f).
+- Empty-orchard state is reachable live through a separate demo owner `yeni@` (orchard f3 outside FARMS): adding f3 to
+  FARMS changed finance / materials totals and broke 3 tests of closed screens.
+- The search text lives in a memory store (P:9022 keeps it across views, P:6957 empties it on reload).
+- Double click on a row: jsdom passes without the fix (memory router updates at once); the red/green evidence is the
+  live `scripts/parity/a3-pl-list/edges.mjs`.
+- Gate round 1 cost about 231k tokens / 16 min; 2 bugs, 6 risks, 3 nits, most of them rows missing from my inventory.

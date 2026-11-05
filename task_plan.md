@@ -372,6 +372,15 @@ the owner reviews the report.
   `scripts/parity/a3-sys.mjs`: no edit / delete control on Materiallar, Məsrəf, Sərmayə, Sahə işləri; «Parsinka
   (stolba)» opens no edit dialog. Contract for the future Kataloq screens (AR-02): AN-136 (`systemKey`, `active`,
   locked keys; backend PLAN-registry R-a..R-i). No code, so no behaviour table or tests.
+- A3-PLL (complete 2026-11-05, OQ-17 a; gate 2 rounds + closeout): Əkmələr «Kvartallar» list rows + KPI cards (PL-17, PL-18, PL-42), inventory
+  `docs/inventory/plantings-parcel-list.md` (moved out of drafts). Right the first time: behaviour table from P:16666-16693, P:1066-1098,
+  P:905-921, tests red first, own run `scripts/parity/a3-pl-list/` before the gate.
+  - L1 (complete 2026-11-04) contract: `GET /v1/plantings/kpis?farmId=` (no farmId = every farm in scope), AN-29 / AN-30. Verify:
+    handler test (one farm, all farms, empty farm, scope 403).
+  - L2 (complete 2026-11-04) KPI cards from the read. Verify: tests from the table, live both sides.
+  - L3 (complete 2026-11-04) row trees line, maturity chip, yield, empty row chip, search (case, «əkmə yoxdur»), empty text.
+    Verify: tests from the table, live both sides, «Bütün bağlar».
+  - L4 (complete 2026-11-05: round 1 fail, fixes with tests, OQ-27 b / OQ-28 a / OQ-29 a, round 2 fail, closeout) own edge run, gate round 1, fix or closeout, verify, commit, wiki ingest, push.
 - Verify: every finding has prototype and code evidence; no claim without a tool result.
 
 ## Phase SA - Super Admin (platform panel) (owner 2026-11-03)

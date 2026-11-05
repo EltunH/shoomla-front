@@ -23,6 +23,7 @@ export type {
   ParcelPreview,
   ParcelPreviewRequest,
   ParcelRowGroup,
+  ParcelStatus,
   ParcelTenure,
   Product,
   RowGroup,

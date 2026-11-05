@@ -12,9 +12,10 @@ import {
   formatWeight,
 } from '@/shared/lib/format';
 import { Button, IconButton } from '@/shared/ui';
-import { formatRowRanges } from '../format';
+import { formatRowRanges, parcelHarvestText } from '../format';
 import { useLossBadge } from '../hooks/useLossBadge';
 import type { LifeStage, ParcelPlantingSummary, Planting, PlantingLoss } from '../types';
+import { MaturityChip } from './ParcelFigures';
 import { PlantingHistory } from './PlantingHistory';
 
 export type PanelTab = 'varieties' | 'rowMap' | 'history';
@@ -369,13 +370,7 @@ export function ParcelPlantingPanel({
   const area = t('land.kpi.hectares', { value: formatHectares(parcel.areaM2, { digits: 2 }) });
   const title = t('plantings.panel.title', { product, label: parcelLabel(parcel) });
   const hasPlanting = plantings.length > 0;
-  const isYoung = summary?.maturity === 'YOUNG';
-  const harvest =
-    summary && summary.harvestGram > 0
-      ? isYoung
-        ? t('plantings.panel.harvestYoung', { value: formatWeight(summary.harvestGram) })
-        : formatWeight(summary.harvestGram)
-      : '—';
+  const harvest = parcelHarvestText(summary, t);
   // The variety yield shows on the first row of each variety only, so a replanted variety is not counted twice.
   const seen = new Set<string>();
   const harvestOf = (varietyId: string) => {
@@ -412,22 +407,7 @@ export function ParcelPlantingPanel({
               : t('plantings.panel.summaryEmpty', { area })}
           </p>
           <div className="mt-[7px] flex flex-wrap items-center gap-2">
-            <span
-              className={cn(
-                'rounded-md px-2 py-0.5 text-[11px] font-bold whitespace-nowrap',
-                !summary?.maturity
-                  ? 'bg-canvas text-subtle'
-                  : isYoung
-                    ? 'bg-purchase-soft text-purchase'
-                    : 'bg-brand-50 text-brand-700',
-              )}
-            >
-              {summary?.maturity
-                ? t(`plantings.panel.maturity.${summary.maturity}`, {
-                    year: summary.matureFrom ?? '—',
-                  })
-                : '—'}
-            </span>
+            <MaturityChip summary={summary} />
             <span className="text-label text-ink-3 tnum">
               {t('plantings.panel.harvestLabel')} <b>{harvest}</b>
             </span>

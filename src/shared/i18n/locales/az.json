@@ -546,7 +546,11 @@
     "kpi": {
       "area": "Əkili sahə",
       "trees": "Ağac",
-      "harvest": "Bu sezon yığım"
+      "harvest": "Bu sezon yığım",
+      "areaSub": "{{count}} kvartal",
+      "treesSub": "{{count}} sort",
+      "harvestSub": "mayaya girən",
+      "harvestSubYoung": "mayaya girən · +{{value}} cavan"
     },
     "season": {
       "open": "{{farm}} · {{product}} · {{start}} → açıq",
@@ -661,7 +665,6 @@
       "noPlanting": "əkmə yoxdur",
       "noResults": "Kvartal tapılmadı.",
       "addPlanting": "+ Əkmə",
-      "empty": "Bu bağda hələ kvartal yoxdur — əvvəl Bağlar & Torpaq bölməsində kvartal yaradın.",
       "farmGroup": "{{farm}} · {{product}}"
     },
     "panel": {

@@ -546,7 +546,11 @@
     "kpi": {
       "area": "Planted area",
       "trees": "Trees",
-      "harvest": "Harvest this season"
+      "harvest": "Harvest this season",
+      "areaSub": "{{count}} quarters",
+      "treesSub": "{{count}} varieties",
+      "harvestSub": "into cost price",
+      "harvestSubYoung": "into cost price · +{{value}} young"
     },
     "season": {
       "open": "{{farm}} · {{product}} · {{start}} → open",
@@ -661,7 +665,6 @@
       "noPlanting": "no planting",
       "noResults": "No quarter found.",
       "addPlanting": "+ Planting",
-      "empty": "This orchard has no quarters yet — create one in Orchards & Land first.",
       "farmGroup": "{{farm}} · {{product}}"
     },
     "panel": {

@@ -13,8 +13,26 @@ export const FARMS = [
 
 const allFarms = { farmIds: [], farms: FARMS };
 
+/**
+ * An orchard with no parcel, outside FARMS so no other module's seed or total changes; only yeni@ sees it. Reaches the
+ * empty Əkmələr state live (zero KPIs, «Kvartal tapılmadı.», gate A3-PLL G-11).
+ */
+const EMPTY_FARM = {
+  id: 'f3',
+  name: 'Test Bağı',
+  status: 'ACTIVE',
+} satisfies CurrentUser['farms'][number];
+
 export const USERS: CurrentUser[] = [
   { id: 'u-owner', name: 'Elçin Şəfa', email: 'sahib@shoomla.az', role: 'OWNER', ...allFarms },
+  {
+    id: 'u-new',
+    name: 'Nihad Kərimov',
+    email: 'yeni@shoomla.az',
+    role: 'OWNER',
+    farmIds: [EMPTY_FARM.id],
+    farms: [EMPTY_FARM],
+  },
   {
     id: 'u-acc',
     name: 'Leyla Məmmədova',
@@ -73,6 +91,14 @@ export const seedFarmSettings = (): Record<string, FarmSettingsSeed> => ({
     updatedAt: STAMP,
     defaultRowSpacingCm: 200,
     defaultStartPoint: 'Yol tərəfi',
+  },
+  f3: {
+    terminologyL2: null,
+    terminologyL3: null,
+    lockDate: null,
+    updatedAt: STAMP,
+    defaultRowSpacingCm: 220,
+    defaultStartPoint: 'Kənd tərəfi',
   },
 });
 

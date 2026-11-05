@@ -79,6 +79,20 @@ export const parcelPlantingSummarySchema = z.object({
 });
 
 /**
+ * GET /v1/plantings/kpis?farmId=: the three KPI cards (AN-29, AN-30; P:16687-16692). Without `farmId` every farm of
+ * the user's scope («Bütün bağlar»). Only parcels with a planting count; varieties are counted by name. (inferred) shape.
+ */
+export const plantingKpisSchema = z.object({
+  plantedAreaM2: z.number().int(),
+  plantedParcelCount: z.number().int(),
+  liveTrees: z.number().int(),
+  varietyCount: z.number().int(),
+  /** This season's harvest on mature parcels (goes into the maya) and on young ones (capitalised), grams. */
+  harvestMatureGram: z.number().int(),
+  harvestYoungGram: z.number().int(),
+});
+
+/**
  * GET /v1/plantings/{id}/seasons: the planting's season history for «Tarixçə» (AN-134, P:1172-1181). The prototype
  * prints a seed plan; the backend has no `planting_seasons` table (PLANTINGS_SPEC P-38), so this is a new need.
  */

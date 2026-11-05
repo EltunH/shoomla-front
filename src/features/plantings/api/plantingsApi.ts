@@ -4,6 +4,7 @@ import {
   deleteCheckSchema,
   lossReasonSchema,
   parcelPlantingSummarySchema,
+  plantingKpisSchema,
   plantingCardSchema,
   plantingSchema,
   plantingSeasonSchema,
@@ -38,6 +39,11 @@ export const plantingKeys = {
     [...plantingKeys.farm(farmId), 'maya', seasonId] as const,
   varieties: (farmId: string) => [...plantingKeys.farm(farmId), 'varieties'] as const,
   summary: (farmId: string) => [...plantingKeys.farm(farmId), 'summary'] as const,
+  /** null = «Bütün bağlar»; outside the farm keys, so a farm write refreshes it by its own key. */
+  kpis: (farmId: string | null) =>
+    farmId
+      ? ([...plantingKeys.farm(farmId), 'kpis'] as const)
+      : ([...plantingKeys.all, 'kpis'] as const),
   plantingSeasons: (farmId: string, plantingId: string) =>
     [...plantingKeys.farm(farmId), 'planting-seasons', plantingId] as const,
   rowTrees: (farmId: string, plantingId: string, fromRow: number, toRow: number) =>
@@ -63,6 +69,11 @@ export const plantingsApi = {
     apiAllPages('/varieties', varietySchema, { farmId }, signal),
   summary: (farmId: string, signal?: AbortSignal) =>
     apiAllPages('/plantings/parcel-summary', parcelPlantingSummarySchema, { farmId }, signal),
+  kpis: (farmId: string | null, signal?: AbortSignal) =>
+    apiRequest('/plantings/kpis', plantingKpisSchema, {
+      query: farmId ? { farmId } : {},
+      ...signalOption(signal),
+    }),
   plantingSeasons: (farmId: string, plantingId: string, signal?: AbortSignal) =>
     apiRequest(`/plantings/${id(plantingId)}/seasons`, z.array(plantingSeasonSchema), {
       query: { farmId },
