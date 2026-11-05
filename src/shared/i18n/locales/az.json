@@ -626,12 +626,23 @@
       "done": "Sezon bağlandı",
       "endBeforeStart": "Son tarix sezon başlanğıcından ({{start}}) əvvəl ola bilməz.",
       "endInFuture": "Gələcək tarixlə sezonu bağlamaq olmaz.",
-      "warnings": {
-        "NO_HARVEST": "Bu sezonda mayaya girən yığım faktı yoxdur — sezon xərci maya verməyəcək.",
-        "UNFINISHED_VARIETY": "Yığımı bitməyən sort var — bağlasanız, sonrakı yığım yeni sezona düşəcək.",
-        "OPEN_WORK": "«Gözləyir» statusunda iş qeydi var — tamamlanmasa sezona düşməyəcək.",
-        "SALE_OVER_HARVEST": "Satış öz yığımını üstələyir — maya məxrəci şübhəlidir; arxivdə «məxrəc şübhəli» nişanı qalacaq.",
-        "other": "Bağlamadan əvvəl yoxlanmalı bənd var."
+      "endEmpty": "Son tarixi seçin.",
+      "checksLoading": "Yoxlanılır…",
+      "checks": {
+        "harvestOk": "Yığım faktı var — {{weight}}{{noHarvest}}",
+        "noHarvestCost": " · yığımsız kvartallarda {{cost}} xərc qalır (mayaya girmir)",
+        "harvestNoneCost": "Bu sezonda mayaya girən yığım faktı yoxdur — {{cost}} sezon xərci maya verməyəcək; bağlananda Ziyan jurnalına «yığımsız sezon» kimi yazılacaq (C-3).",
+        "harvestNone": "Bu sezonda mayaya girən yığım faktı və sezon xərci yoxdur — bağlamaq heç nə yazmır (Ziyan yaranmır).",
+        "varietiesOk": "Bütün sortların yığımı bitib",
+        "varietiesOpen": "Yığımı bitməyən sort: {{names}} — bağlasanız, sonrakı yığım yeni sezona düşəcək.",
+        "workOk": "Tamamlanmamış (gözləyən) iş qeydi yoxdur",
+        "workOpen": "{{count}} iş qeydi hələ «gözləyir»: {{list}}{{more}} — tamamlanmasa sezona düşməyəcək.",
+        "workLink": "İlk qeydi aç",
+        "salesOk": "Son tarixdən sonrakı lotsuz satış yoxdur",
+        "salesLate": "Son tarixdən ({{date}}) sonra {{count}} lotsuz satış var: {{list}}{{more}} — bunlar YENİ sezona düşəcək, köhnə sezonun qalığı keçmir. Məhsul anbardadırsa əvvəl qalığı saxlama lotuna ayırın, satışı lotdan yazın.",
+        "carry": "Yığımı bitmiş sortlardan sonrakı sahə xərci — {{cost}} — yeni sezonun həmin sortlarının mayasına keçəcək (R-07g).",
+        "denominatorOk": "Satış öz yığımını üstələmir",
+        "denominatorOver": "Satış öz yığımını üstələyir — yığılıb {{harvest}}, satılıb {{sold}}. Maya məxrəci şübhəlidir; arxivdə «məxrəc şübhəli» nişanı qalacaq."
       }
     },
     "reopenDialog": {

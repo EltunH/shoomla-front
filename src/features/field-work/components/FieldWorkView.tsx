@@ -36,6 +36,7 @@ function EntryDetailById({
   canWriteWater,
   canResolvePhi,
   onClose,
+  onComplete,
 }: {
   farmId: string;
   entryId: string;
@@ -43,6 +44,8 @@ function EntryDetailById({
   canWriteWater: boolean;
   canResolvePhi: boolean;
   onClose: () => void;
+  /** «Tamamla» in the detail; the attendance sheet opens it without (undefined). */
+  onComplete?: ((entry: WorkEntry) => void) | undefined;
 }) {
   const { t } = useTranslation();
   const entry = useEntryQuery(farmId, entryId);
@@ -58,9 +61,56 @@ function EntryDetailById({
       entry={entry.data}
       lookups={lookups}
       onClose={onClose}
-      onComplete={undefined}
+      onComplete={onComplete}
       canWriteWater={canWriteWater}
       canResolvePhi={canResolvePhi}
+    />
+  );
+}
+
+/** One work entry's detail over any screen, with the viewer's rights (the season close «İlk qeydi aç», P:14494). */
+export function FieldWorkEntryDetail({
+  farmId,
+  entryId,
+  onClose,
+}: {
+  farmId: string;
+  entryId: string;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const { role } = useCurrentUser();
+  const lookups = useFieldWorkLookups(farmId);
+  const permissions = fieldWorkPermissions(role);
+  const [completeOf, setCompleteOf] = useState<WorkEntry | null>(null);
+  const { error } = lookups;
+  // A failed read says so and gives the screen back, like a failed entry read (gate S1 G-14).
+  useEffect(() => {
+    if (!error) return;
+    toast.error(t(errorMessageKey(error)));
+    onClose();
+  }, [error, onClose, t]);
+  if (lookups.isPending || lookups.error) return null;
+  if (completeOf) {
+    return (
+      <CompleteDialog
+        farmId={farmId}
+        entry={completeOf}
+        lookups={lookups}
+        canSetWage={permissions.canSetWage}
+        onClose={onClose}
+      />
+    );
+  }
+  return (
+    <EntryDetailById
+      farmId={farmId}
+      entryId={entryId}
+      lookups={lookups}
+      canWriteWater={permissions.canWriteWater}
+      canResolvePhi={permissions.canResolvePhi}
+      onClose={onClose}
+      onComplete={permissions.canComplete ? setCompleteOf : undefined}
     />
   );
 }

@@ -1,4 +1,4 @@
-export { FieldWorkView } from './components/FieldWorkView';
+export { FieldWorkEntryDetail, FieldWorkView } from './components/FieldWorkView';
 export { fieldWorkPermissions } from './permissions';
 export { useEmployeesQuery, useMachineOptionsQuery } from './api/useFieldWorkQueries';
 export { daysBefore, fromScaled, MILLI, QEPIK_PER_MANAT, toRowRanges, toScaled } from './format';

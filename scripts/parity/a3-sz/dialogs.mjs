@@ -14,9 +14,9 @@ const dialog = (p) =>
     const roots = [...document.querySelectorAll('[role="dialog"], div')].filter(
       (e) => e.innerText.trim() && (e.getAttribute('role') === 'dialog' || (getComputedStyle(e).position === 'fixed' && getComputedStyle(e).backgroundColor === 'rgba(15, 23, 42, 0.45)')),
     );
-    const root = roots.at(-1);
+    const root = document.querySelector('[role="dialog"]') ?? roots.at(-1);
     if (!root) return null;
-    const card = root.querySelector('div') ?? root;
+    const card = root.getAttribute('role') === 'dialog' ? root : (root.querySelector('div') ?? root);
     const r = card.getBoundingClientRect();
     return {
       box: `${Math.round(r.width)}x${Math.round(r.height)}`,

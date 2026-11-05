@@ -1,33 +1,117 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import type { ParseKeys } from 'i18next';
-import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useId, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { FieldWorkEntryDetail } from '@/features/field-work';
 import { errorMessageKey, isApiError } from '@/shared/api';
-import { useFieldError, VALIDATION_KEYS } from '@/shared/i18n';
-import { formatDate } from '@/shared/lib/format';
+import { cn } from '@/shared/lib/cn';
+import { formatDate, formatManat, formatWeight } from '@/shared/lib/format';
 import { Button, Input, Modal, Textarea, toast } from '@/shared/ui';
+import { plantingKeys } from '../api/plantingsApi';
 import { useCloseSeasonMutation } from '../api/usePlantingMutations';
+import { useCloseChecksQuery } from '../api/usePlantingQueries';
 import { nextDayIso, todayIso } from '../format';
-import { closeSeasonFormSchema, closeWarningsSchema } from '../schemas';
-import type { CloseSeasonFormValues, Season } from '../types';
-
-type Warning = { code: string; message?: string | undefined };
-
-// The four `season_close_checks` (PM:239). Codes are (inferred) until openapi.json (AN-0); others show their message.
-const WARNING_KEYS: Record<string, ParseKeys> = {
-  NO_HARVEST: 'plantings.closeDialog.warnings.NO_HARVEST',
-  UNFINISHED_VARIETY: 'plantings.closeDialog.warnings.UNFINISHED_VARIETY',
-  OPEN_WORK: 'plantings.closeDialog.warnings.OPEN_WORK',
-  SALE_OVER_HARVEST: 'plantings.closeDialog.warnings.SALE_OVER_HARVEST',
-};
+import { closeSeasonFormSchema } from '../schemas';
+import type { CloseChecks, CloseSeasonFormValues, Season } from '../types';
 
 const LABEL = 'flex flex-col gap-[5px] text-badge font-semibold text-ink-3';
+/** The card's 44px buttons, 13.5px (P:1045-1046). */
+const BUTTON = 'min-h-11 px-4 py-0 text-[13.5px]';
+const isIsoDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value);
+
+type Check = { ok: boolean; text: string; entryId?: string | undefined };
+
+/** The six checks in the prototype's order and words (P:14490-14503); the verdicts and figures are the backend's. */
+function useCheckRows(checks: CloseChecks | undefined, endOn: string): Check[] {
+  const { t } = useTranslation();
+  if (!checks) return [];
+  const { harvest, varieties, openWork, lateSales, carry, denominator } = checks;
+  const more = (count: number) => (count > 3 ? ' …' : '');
+  return [
+    {
+      ok: harvest.ok,
+      text: harvest.ok
+        ? t('plantings.closeDialog.checks.harvestOk', {
+            weight: formatWeight(harvest.harvestGram),
+            noHarvest:
+              harvest.noHarvestCostQepik > 0
+                ? t('plantings.closeDialog.checks.noHarvestCost', {
+                    cost: formatManat(harvest.noHarvestCostQepik),
+                  })
+                : '',
+          })
+        : harvest.seasonCostQepik > 0
+          ? t('plantings.closeDialog.checks.harvestNoneCost', {
+              cost: formatManat(harvest.seasonCostQepik),
+            })
+          : t('plantings.closeDialog.checks.harvestNone'),
+    },
+    {
+      ok: varieties.ok,
+      text: varieties.ok
+        ? t('plantings.closeDialog.checks.varietiesOk')
+        : t('plantings.closeDialog.checks.varietiesOpen', {
+            names: varieties.unfinished.join(', '),
+          }),
+    },
+    {
+      ok: openWork.ok,
+      text: openWork.ok
+        ? t('plantings.closeDialog.checks.workOk')
+        : t('plantings.closeDialog.checks.workOpen', {
+            count: openWork.count,
+            list: openWork.entries
+              .map(
+                (entry) => `${entry.docNo} · ${entry.taskName} · ${formatDate(entry.businessDate)}`,
+              )
+              .join('; '),
+            more: more(openWork.count),
+          }),
+      entryId: openWork.ok ? undefined : openWork.entries[0]?.id,
+    },
+    // An incomplete end date has no late sales (P:14495); the answer held for the last date is not used for it.
+    {
+      ok: lateSales.ok || !isIsoDate(endOn),
+      text:
+        lateSales.ok || !isIsoDate(endOn)
+          ? t('plantings.closeDialog.checks.salesOk')
+          : t('plantings.closeDialog.checks.salesLate', {
+              date: formatDate(endOn),
+              count: lateSales.count,
+              list: lateSales.sales
+                .map(
+                  (sale) =>
+                    `${sale.docNo} · ${sale.product} ${formatWeight(sale.quantityGram)} · ${formatDate(sale.businessDate)}`,
+                )
+                .join('; '),
+              more: more(lateSales.count),
+            }),
+    },
+    ...(carry
+      ? [
+          {
+            ok: true,
+            text: t('plantings.closeDialog.checks.carry', { cost: formatManat(carry.costQepik) }),
+          },
+        ]
+      : []),
+    {
+      ok: denominator.ok,
+      text: denominator.ok
+        ? t('plantings.closeDialog.checks.denominatorOk')
+        : t('plantings.closeDialog.checks.denominatorOver', {
+            harvest: formatWeight(denominator.harvestGram),
+            sold: formatWeight(denominator.saleGram),
+          }),
+    },
+  ];
+}
 
 /**
- * Close season F7 (PLANTINGS_SPEC 3.7). The four checks are the backend's (`season_close_checks`, PM:239): the dialog
- * does not compute them. The first submit goes without a reason; a 422 R-07a-checks returns the warnings, which are
- * listed in amber with the now required reason (≥ 3), as the prototype's checklist (P:990-1004).
+ * Close season F7 (PLANTINGS_SPEC 3.7, map wiki/prototype/Season Dialogs Logic.md §3). The six checks are the backend's
+ * (`season_close_checks`, PM:239, AN-140), shown on open and for the end date as typed; an amber one makes the reason
+ * required (≥ 3). The save is grey until the date holds and the reason does (P:14505).
  */
 export function CloseSeasonDialog({
   farmId,
@@ -41,46 +125,55 @@ export function CloseSeasonDialog({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const fieldError = useFieldError();
+  const errorId = useId();
+  // The work entry «İlk qeydi aç» opens over this screen (P:14494, gate G-6).
+  const [entryId, setEntryId] = useState<string | null>(null);
+  // A second click within 400 ms does nothing; after that the pending close greys the save (gate G-2).
+  const lockedUntil = useRef(0);
+  const queryClient = useQueryClient();
   const close = useCloseSeasonMutation(farmId);
-  // Warnings belong to the end date they were checked for; another date needs a new check by the backend.
-  const [checked, setChecked] = useState<{ endOn: string; warnings: Warning[] } | null>(null);
   const form = useForm<CloseSeasonFormValues>({
     resolver: zodResolver(closeSeasonFormSchema),
     defaultValues: { endOn: todayIso(), reason: '' },
   });
-  const errors = form.formState.errors;
-  const endOn = useWatch({ control: form.control, name: 'endOn' });
-  const warnings = checked?.endOn === endOn ? checked.warnings : null;
-  const endError =
-    errors.endOn?.message ??
-    // Same hard limits as the backend R-07a, shown while typing like the prototype (P:14322).
-    (endOn && endOn < season.startOn
+  const [endOn, reason] = useWatch({ control: form.control, name: ['endOn', 'reason'] });
+  // Shown while typing, before any save, like the prototype (P:14504).
+  const endError = !isIsoDate(endOn)
+    ? t('plantings.closeDialog.endEmpty')
+    : endOn < season.startOn
       ? t('plantings.closeDialog.endBeforeStart', { start: formatDate(season.startOn) })
       : endOn > todayIso()
         ? t('plantings.closeDialog.endInFuture')
-        : undefined);
+        : undefined;
+  // The late-sales check reads any complete date, also one out of range (P:14495).
+  const checks = useCloseChecksQuery(farmId, season.id, isIsoDate(endOn) ? endOn : null);
+  const fresh = checks.data !== undefined && !checks.isPlaceholderData;
+  const rows = useCheckRows(checks.data, endOn);
+  const needReason = rows.some((row) => !row.ok) || checks.isError;
+  const canSave =
+    !endError &&
+    (fresh || checks.isError) &&
+    (!needReason || reason.trim().length >= 3) &&
+    !close.isPending;
 
   const submit = form.handleSubmit((values) => {
-    if (endError) return;
-    const reason = values.reason.trim();
-    if (warnings && reason.length < 3) {
-      form.setError('reason', { message: VALIDATION_KEYS.reasonTooShort });
-      return;
-    }
+    if (!canSave) return;
+    const trimmed = values.reason.trim();
     close.mutate(
-      { season, body: { endOn: values.endOn, ...(reason ? { reason } : {}) } },
+      {
+        season,
+        body: { endOn: values.endOn, ...(needReason && trimmed ? { reason: trimmed } : {}) },
+      },
       {
         onSuccess: () => {
           toast.success(t('plantings.closeDialog.done'));
           onClose();
         },
         onError: (error) => {
+          // The checks changed since they were read: read them again, the reason may now be required.
           if (isApiError(error) && error.rule === 'R-07a-checks') {
-            const parsed = closeWarningsSchema.safeParse(error.details);
-            setChecked({
-              endOn: values.endOn,
-              warnings: parsed.success ? parsed.data.warnings : [{ code: 'other' }],
+            void queryClient.invalidateQueries({
+              queryKey: plantingKeys.closeChecks(farmId, season.id, values.endOn),
             });
             return;
           }
@@ -92,28 +185,28 @@ export function CloseSeasonDialog({
     );
   });
 
-  const warningText = (warning: Warning) => {
-    const key = WARNING_KEYS[warning.code];
-    return key ? t(key) : (warning.message ?? t('plantings.closeDialog.warnings.other'));
-  };
+  if (entryId) {
+    return <FieldWorkEntryDetail farmId={farmId} entryId={entryId} onClose={onClose} />;
+  }
 
   return (
     <Modal
       open
       onOpenChange={(open) => !open && onClose()}
       width="large"
-      variant="confirm"
+      variant="card"
       title={t('plantings.closeDialog.title', { name })}
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose}>
+          <Button variant="secondary" size="lg" onClick={onClose} className={BUTTON}>
             {t('plantings.closeDialog.cancel')}
           </Button>
           <Button
             type="submit"
             form="close-season"
             size="lg"
-            disabled={close.isPending}
+            disabled={!canSave}
+            className={cn(BUTTON, 'px-[18px] font-bold hover:bg-brand-600')}
             aria-busy={close.isPending}
           >
             {t('plantings.closeDialog.submit')}
@@ -123,21 +216,52 @@ export function CloseSeasonDialog({
     >
       <form
         id="close-season"
-        onSubmit={(event) => void submit(event)}
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (Date.now() < lockedUntil.current) return;
+          lockedUntil.current = Date.now() + 400;
+          void submit(event);
+        }}
         noValidate
         className="flex flex-col gap-[14px]"
       >
-        {warnings && (
-          <ul role="alert" className="flex flex-col gap-2">
-            {warnings.map((warning, index) => (
+        {checks.isError ? (
+          <p role="alert" className="text-body text-warning-strong">
+            {t(errorMessageKey(checks.error))}
+          </p>
+        ) : rows.length === 0 ? (
+          <p className="text-body text-muted">{t('plantings.closeDialog.checksLoading')}</p>
+        ) : (
+          <ul className="flex flex-col gap-2">
+            {rows.map(({ entryId, ...row }, index) => (
               <li
-                key={`${warning.code}-${String(index)}`}
-                className="flex items-start gap-2 text-body leading-normal text-warning-strong"
+                key={index}
+                className={cn(
+                  'flex items-start gap-2 text-body leading-normal',
+                  row.ok ? 'text-ink' : 'text-warning-strong',
+                )}
               >
-                <span aria-hidden className="flex-none font-bold text-warning">
-                  !
+                <span
+                  aria-hidden
+                  className={cn('flex-none font-bold', row.ok ? 'text-brand-600' : 'text-warning')}
+                >
+                  {row.ok ? '✓' : '!'}
+                </span>{' '}
+                <span className="flex-1">
+                  {row.text}
+                  {entryId && (
+                    <>
+                      {' '}
+                      <button
+                        type="button"
+                        onClick={() => setEntryId(entryId)}
+                        className="cursor-pointer text-compact font-bold text-warning-strong underline"
+                      >
+                        {t('plantings.closeDialog.checks.workLink')}
+                      </button>
+                    </>
+                  )}
                 </span>
-                <span className="flex-1">{warningText(warning)}</span>
               </li>
             ))}
           </ul>
@@ -148,37 +272,31 @@ export function CloseSeasonDialog({
             <Input
               {...form.register('endOn')}
               type="date"
-              min={season.startOn}
-              max={todayIso()}
-              aria-invalid={Boolean(endError)}
-              className="min-h-11"
+              aria-describedby={endError ? errorId : undefined}
+              className="min-h-11 rounded-control px-[11px] py-0 text-[13px]"
             />
           </label>
           <div className={LABEL}>
             {t('plantings.closeDialog.nextOpens')}
             <div className="flex min-h-11 items-center rounded-control border border-border bg-canvas px-[11px] text-body text-ink-3 tnum">
-              {endOn && !endError ? `${formatDate(nextDayIso(endOn))} →` : '—'}
+              {endError ? '—' : `${formatDate(nextDayIso(endOn))} →`}
             </div>
           </div>
         </div>
         {endError && (
-          <p className="text-compact font-semibold text-danger-strong">
-            {fieldError({ type: 'manual', message: endError })}
+          <p id={errorId} className="text-compact font-semibold text-danger-strong">
+            {endError}
           </p>
         )}
-        {warnings && (
+        {needReason && (
           <label className={`${LABEL} text-warning-strong`}>
             {t('plantings.closeDialog.reason')}
             <Textarea
               {...form.register('reason')}
               rows={2}
               placeholder={t('plantings.closeDialog.reasonPlaceholder')}
-              aria-invalid={Boolean(errors.reason)}
-              className="border-warning-border bg-warning-tint"
+              className="rounded-control border-warning-border bg-warning-tint px-[11px] py-[10px] text-[13px]"
             />
-            {errors.reason && (
-              <span className="font-semibold text-danger-strong">{fieldError(errors.reason)}</span>
-            )}
           </label>
         )}
         <p className="text-badge leading-normal text-muted">{t('plantings.closeDialog.note')}</p>

@@ -9,6 +9,7 @@ import type {
   plantingSeasonSchema,
   rowTreesSchema,
   seasonStatusDetailSchema,
+  closeChecksSchema,
   plantingCardSchema,
   plantingFormSchema,
   plantingPreviewSchema,
@@ -43,6 +44,7 @@ export type RowTrees = z.infer<typeof rowTreesSchema>;
 export type DeleteCheck = z.infer<typeof deleteCheckSchema>;
 export type LossReason = z.infer<typeof lossReasonSchema>;
 export type SeasonStatusDetail = z.infer<typeof seasonStatusDetailSchema>;
+export type CloseChecks = z.infer<typeof closeChecksSchema>;
 export type LifeStage = NonNullable<Planting['lifeStage']>;
 
 /** Planting fields as the API expects them. */

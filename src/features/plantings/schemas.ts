@@ -314,9 +314,52 @@ export const seasonMayaSchema = z.object({
   totals: mayaFiguresSchema,
 });
 
-/** 422 R-07a-checks `details.warnings` of a season close (PM:239). (inferred) shape: a code and a message. */
-export const closeWarningsSchema = z.object({
-  warnings: z.array(z.object({ code: z.string(), message: z.string().optional() })),
+/**
+ * GET /v1/seasons/{id}/close-checks?farmId=&endOn= (AN-140, inferred shape): the six `season_close_checks` (PM:239)
+ * with their figures, before the save (P:14490-14503). `ok` is the backend's verdict; the dialog only words it.
+ * `lateSales` reads the end date asked (no `endOn` = ok).
+ */
+export const closeChecksSchema = z.object({
+  harvest: z.object({
+    ok: z.boolean(),
+    harvestGram: z.number().int(),
+    /** Season cost on parcels with no harvest (stays out of the maya). */
+    noHarvestCostQepik: z.number().int(),
+    seasonCostQepik: z.number().int(),
+  }),
+  varieties: z.object({ ok: z.boolean(), unfinished: z.array(z.string()) }),
+  openWork: z.object({
+    ok: z.boolean(),
+    count: z.number().int(),
+    /** The first three «gözləyir» entries in the season. */
+    entries: z.array(
+      z.object({
+        id: z.string(),
+        docNo: z.string(),
+        taskName: z.string(),
+        businessDate: z.string(),
+      }),
+    ),
+  }),
+  lateSales: z.object({
+    ok: z.boolean(),
+    count: z.number().int(),
+    sales: z.array(
+      z.object({
+        docNo: z.string(),
+        product: z.string(),
+        quantityGram: z.number().int(),
+        businessDate: z.string(),
+      }),
+    ),
+  }),
+  /** R-07g cost moved to the next season; null when none. */
+  carry: z.object({ costQepik: z.number().int() }).nullable(),
+  denominator: z.object({
+    ok: z.boolean(),
+    harvestGram: z.number().int(),
+    saleGram: z.number().int(),
+  }),
 });
 
 // ---- Forms: input shape only. R-15 overlap, R-17 dates and live counts are the backend's rules (409 / 422). ----

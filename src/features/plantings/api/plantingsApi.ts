@@ -13,6 +13,7 @@ import {
   seasonMayaSchema,
   seasonSchema,
   seasonStatusDetailSchema,
+  closeChecksSchema,
   varietySchema,
 } from '../schemas';
 import type {
@@ -58,6 +59,8 @@ export const plantingKeys = {
   lossReasons: (farmId: string) => [...plantingKeys.farm(farmId), 'loss-reasons'] as const,
   seasonStatus: (farmId: string, seasonId: string) =>
     [...plantingKeys.farm(farmId), 'season-status', seasonId] as const,
+  closeChecks: (farmId: string, seasonId: string, endOn: string | null) =>
+    [...plantingKeys.farm(farmId), 'close-checks', seasonId, endOn] as const,
 };
 
 export const plantingsApi = {
@@ -105,6 +108,12 @@ export const plantingsApi = {
   seasonStatus: (farmId: string, seasonId: string, signal?: AbortSignal) =>
     apiRequest(`/seasons/${id(seasonId)}/status`, seasonStatusDetailSchema, {
       query: { farmId },
+      ...signalOption(signal),
+    }),
+  /** The close dialog's checks for an end date (AN-140); `endOn` null while the typed date is not valid. */
+  closeChecks: (farmId: string, seasonId: string, endOn: string | null, signal?: AbortSignal) =>
+    apiRequest(`/seasons/${id(seasonId)}/close-checks`, closeChecksSchema, {
+      query: { farmId, ...(endOn ? { endOn } : {}) },
       ...signalOption(signal),
     }),
   /** The drawer's live calculation (AN-26); a read, so it is a query, not a mutation. */

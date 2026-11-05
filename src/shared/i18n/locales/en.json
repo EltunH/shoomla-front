@@ -626,12 +626,23 @@
       "done": "Season closed",
       "endBeforeStart": "The end date cannot be before the season start ({{start}}).",
       "endInFuture": "A season cannot be closed with a future date.",
-      "warnings": {
-        "NO_HARVEST": "This season has no harvest that enters the unit cost — its costs will give no unit cost.",
-        "UNFINISHED_VARIETY": "A variety’s harvest is not finished — after closing, later harvest goes to the new season.",
-        "OPEN_WORK": "A work entry is still «pending» — unless completed it will not count in this season.",
-        "SALE_OVER_HARVEST": "Sales exceed the own harvest — the unit cost denominator is suspect; the archive keeps a «suspect denominator» mark.",
-        "other": "There is an item to check before closing."
+      "endEmpty": "Pick the end date.",
+      "checksLoading": "Checking…",
+      "checks": {
+        "harvestOk": "Harvest recorded — {{weight}}{{noHarvest}}",
+        "noHarvestCost": " · {{cost}} of cost stays on quarters with no harvest (out of the cost price)",
+        "harvestNoneCost": "No harvest entering the cost price this season — {{cost}} of season cost gives no cost price; on close it goes to the Loss journal as a «season without harvest» (C-3).",
+        "harvestNone": "No harvest and no season cost this season — closing writes nothing (no loss).",
+        "varietiesOk": "Every variety's harvest is finished",
+        "varietiesOpen": "Harvest not finished: {{names}} — if you close, later harvest goes to the new season.",
+        "workOk": "No pending work entry",
+        "workOpen": "{{count}} work entries still «pending»: {{list}}{{more}} — unless completed they stay out of the season.",
+        "workLink": "Open the first entry",
+        "salesOk": "No sale without a lot after the end date",
+        "salesLate": "{{count}} sales without a lot after the end date ({{date}}): {{list}}{{more}} — they go to the NEW season, the old season's remainder does not move. If the crop is in storage, put the remainder into a storage lot first and sell from the lot.",
+        "carry": "Field cost after the finished varieties — {{cost}} — goes to those varieties' cost price in the new season (R-07g).",
+        "denominatorOk": "Sales do not exceed their harvest",
+        "denominatorOver": "Sales exceed their harvest — harvested {{harvest}}, sold {{sold}}. The cost price denominator is doubtful; the archive keeps a «doubtful denominator» mark."
       }
     },
     "reopenDialog": {

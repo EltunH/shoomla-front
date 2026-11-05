@@ -49,9 +49,11 @@ type ModalProps = {
   /**
    * form: 17px title, close button, buttons on the left (catAdd L4140). confirm: icon tile + 16px title, no close
    * button, buttons on the right (regDelOpen L4021). list: 16px title, close button, 6px under the header, buttons on
-   * the right (bulk price P:3933-3952).
+   * the right (bulk price P:3933-3952). card: the plain fixed cards of the seasons (P:1008-1060): overlay .45 with
+   * 16px padding, 20px card padding, no lines under the title or above the buttons, 14px between parts, 16px title,
+   * buttons on the right, no close button.
    */
-  variant?: 'form' | 'confirm' | 'list';
+  variant?: 'form' | 'confirm' | 'list' | 'card';
   children?: ReactNode;
 };
 
@@ -74,11 +76,17 @@ export function Modal({
 }: ModalProps) {
   const isConfirm = variant === 'confirm';
   const isList = variant === 'list';
+  const isCard = variant === 'card';
   const { t } = useTranslation();
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-60 flex animate-fade items-center justify-center bg-overlay-modal p-5">
+        <Dialog.Overlay
+          className={cn(
+            'fixed inset-0 z-60 flex animate-fade items-center justify-center',
+            isCard ? 'bg-overlay p-4' : 'bg-overlay-modal p-5',
+          )}
+        >
           <Dialog.Content
             onInteractOutside={keepOpenOnToast}
             // An open search list takes the first Escape and closes itself; the dialog stays (owner OQ-32 a).
@@ -90,18 +98,26 @@ export function Modal({
             // Radix links a Description automatically; without one it expects an explicit opt-out.
             {...(description ? {} : { 'aria-describedby': undefined })}
             className={cn(
-              'flex max-h-[calc(100vh-40px)] w-full animate-fade flex-col overflow-hidden rounded-modal bg-surface px-6 py-4 lg:px-[34px] lg:py-[26px]',
+              'flex w-full animate-fade flex-col rounded-modal bg-surface',
+              isCard
+                ? 'max-h-[calc(100vh-32px)] overflow-y-auto p-5'
+                : 'max-h-[calc(100vh-40px)] overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px]',
               WIDTHS[width],
               grows && GROWS,
             )}
           >
-            <div className="flex items-center justify-between gap-[10px] border-b border-hairline pb-[10px]">
+            <div
+              className={cn(
+                'flex items-center justify-between gap-[10px]',
+                !isCard && 'border-b border-hairline pb-[10px]',
+              )}
+            >
               {icon}
               <div className="min-w-0 flex-1">
                 <Dialog.Title
                   className={cn(
                     'font-bold text-ink',
-                    isConfirm || isList ? 'text-modal-title' : 'text-drawer-title',
+                    isConfirm || isList || isCard ? 'text-modal-title' : 'text-drawer-title',
                   )}
                 >
                   {title}
@@ -113,7 +129,7 @@ export function Modal({
                 )}
               </div>
               {headerAction}
-              {!isConfirm && (
+              {!isConfirm && !isCard && (
                 <Dialog.Close
                   aria-label={t('common.actions.close')}
                   className="flex size-7 shrink-0 items-center justify-center rounded-[7px] text-subtle hover:brightness-[0.955]"
@@ -125,8 +141,15 @@ export function Modal({
             {/* Confirm dialogs sit 12px under the header and 20px above the buttons; lists 6 / 16, forms 16 / 16. */}
             <div
               className={cn(
-                '-mx-1 flex-1 overflow-y-auto px-1',
-                isConfirm ? 'pt-3 pb-5' : isList ? 'pt-[6px] pb-4' : 'pt-4 pb-4',
+                '-mx-1 flex-1 px-1',
+                !isCard && 'overflow-y-auto',
+                isCard
+                  ? 'py-[14px]'
+                  : isConfirm
+                    ? 'pt-3 pb-5'
+                    : isList
+                      ? 'pt-[6px] pb-4'
+                      : 'pt-4 pb-4',
               )}
             >
               {children}
@@ -135,8 +158,9 @@ export function Modal({
               // No items-center: like the prototype, buttons stretch to the tallest one in the row.
               <div
                 className={cn(
-                  'flex flex-wrap gap-[10px] border-t border-hairline pt-[10px]',
-                  (isConfirm || isList) && 'justify-end',
+                  'flex flex-wrap gap-[10px]',
+                  !isCard && 'border-t border-hairline pt-[10px]',
+                  (isConfirm || isList || isCard) && 'justify-end',
                 )}
               >
                 {footer}

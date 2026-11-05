@@ -1,6 +1,7 @@
 import { http } from 'msw';
 import { z } from 'zod';
 import type { Role } from '@/features/auth';
+import type { Season } from '@/features/plantings';
 import { env } from '@/shared/config/env';
 import { db } from '../db';
 import {
@@ -23,6 +24,7 @@ import {
   VARIETIES,
   withCounts,
 } from '../plantings';
+import { TASK_TYPES } from '../fieldWork';
 import { FARMS, PRODUCTS } from '../fixtures';
 import { MATERIALS } from '../materials';
 import { apiError, noContent, ok, page } from '../respond';
@@ -310,34 +312,87 @@ const seasonOf = (id: unknown, farmId: string | null) =>
 const bumped = (updatedAt: string) =>
   new Date(Math.max(Date.now(), Date.parse(updatedAt) + 1)).toISOString();
 
-/** season_close_checks (PM:239), mock subset: no harvest, and planted varieties without harvest. */
-function closeWarnings(seasonId: string, farmId: string, productId: string) {
-  const maya = SEASON_MAYA[seasonId];
-  const harvested = new Set(
-    maya?.varieties.filter((row) => row.harvestGram > 0).map((row) => row.varietyId),
+/** Season cost on parcels with no harvest (mock figure; the prototype's `noHarvP`, P:14434). */
+const NO_HARVEST_COST: Record<string, number> = { 'sz-f1-alma': 216_800 };
+
+/**
+ * season_close_checks (PM:239, AN-140, P:14490-14503): the six checks with their figures. Sales never take from a lot
+ * in the mock yet, so every sale counts as lot-free.
+ */
+function closeChecks(season: Season, farmId: string, endOn: string | null) {
+  const maya = SEASON_MAYA[season.id];
+  const harvestGram = maya?.totals.harvestGram ?? 0;
+  const seasonCostQepik = maya?.totals.costQepik ?? 0;
+  const status = seasonStatus(
+    season,
+    db.parcels,
+    db.plantings,
+    VARIETIES,
+    db.maturityOverrides,
+    today(),
   );
-  const planted = new Set(
-    db.plantings
-      .filter((planting) => parcelOf(planting.parcelId, farmId))
-      .map((planting) => planting.varietyId),
+  const unfinished = status.varieties
+    .filter((row) => row.doneOn === null)
+    .map((row) => VARIETIES.find((item) => item.id === row.varietyId)?.name ?? row.varietyId);
+  const productName = PRODUCTS.find((item) => item.id === season.productId)?.name ?? '';
+  const pending = db.workEntries.filter(
+    (entry) =>
+      entry.status === 'PENDING' &&
+      entry.farmId === farmId &&
+      parcelOf(entry.parcelId, farmId)?.productId === season.productId &&
+      entry.businessDate >= season.startOn,
   );
-  const unfinished = VARIETIES.filter(
-    (item) => item.productId === productId && planted.has(item.id) && !harvested.has(item.id),
+  const sales = db.financeEvents.filter(
+    (event) =>
+      event.kind === 'INCOME' &&
+      event.status === 'CONFIRMED' &&
+      event.farmId === farmId &&
+      (event.quantityGram ?? 0) > 0 &&
+      (event.product ?? '').startsWith(productName),
   );
-  return [
-    ...(maya && maya.totals.harvestGram > 0
-      ? []
-      : [{ code: 'NO_HARVEST', message: 'No harvest in this season' }]),
-    ...(unfinished.length
-      ? [
-          {
-            code: 'UNFINISHED_VARIETY',
-            message: `Varieties without harvest: ${unfinished.map((item) => item.name).join(', ')}`,
-          },
-        ]
-      : []),
-  ];
+  const late = endOn ? sales.filter((event) => event.businessDate > endOn) : [];
+  const saleGram = sales
+    .filter((event) => event.businessDate >= season.startOn)
+    .reduce((total, event) => total + (event.quantityGram ?? 0), 0);
+  const carry = (maya?.varieties ?? []).reduce((total, row) => total + row.deferredQepik, 0);
+  return {
+    harvest: {
+      ok: harvestGram > 0,
+      harvestGram,
+      noHarvestCostQepik: NO_HARVEST_COST[season.id] ?? 0,
+      seasonCostQepik,
+    },
+    varieties: { ok: unfinished.length === 0, unfinished },
+    openWork: {
+      ok: pending.length === 0,
+      count: pending.length,
+      entries: pending.slice(0, 3).map((entry) => ({
+        id: entry.id,
+        docNo: entry.docNo,
+        taskName: TASK_TYPES.find((item) => item.id === entry.taskTypeId)?.name ?? '',
+        businessDate: entry.businessDate,
+      })),
+    },
+    lateSales: {
+      ok: late.length === 0,
+      count: late.length,
+      sales: late.slice(0, 3).map((event) => ({
+        docNo: event.docNo,
+        product: event.product ?? '',
+        quantityGram: event.quantityGram ?? 0,
+        businessDate: event.businessDate,
+      })),
+    },
+    carry: carry > 0 ? { costQepik: carry } : null,
+    denominator: { ok: saleGram <= harvestGram, harvestGram, saleGram },
+  };
 }
+
+/** The codes of the checks that are not ok: a close needs a reason then (R-07a-checks). */
+const closeWarnings = (checks: ReturnType<typeof closeChecks>) =>
+  (['harvest', 'varieties', 'openWork', 'lateSales', 'denominator'] as const)
+    .filter((key) => !checks[key].ok)
+    .map((code) => ({ code }));
 
 /** One farm's parcels (archived too, owner OQ-27 b) with their planting summary and variety names, for the KPI rollup. */
 function farmSummary(farmId: string) {
@@ -857,6 +912,19 @@ export const plantingsHandlers = [
     );
   }),
 
+  // AN-140 (inferred): the close dialog's six checks for an end date, before the save.
+  http.get(`${v1}/seasons/:id/close-checks`, ({ request, params }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const farmId = farmIdOf(request);
+    const season = seasonOf(params.id, farmId);
+    if (!season || !farmId) return apiError(404, 'NOT_FOUND', 'Season not found');
+    const endOn = new URL(request.url).searchParams.get('endOn');
+    return ok(
+      closeChecks(season, farmId, endOn && /^\d{4}-\d{2}-\d{2}$/.test(endOn) ? endOn : null),
+    );
+  }),
+
   http.post(`${v1}/seasons/:id/close`, async ({ request, params }) => {
     const denied = guard(request, SEASON_ADMINS);
     if (denied) return denied;
@@ -872,7 +940,7 @@ export const plantingsHandlers = [
         details: { field: 'endOn' },
       });
     }
-    const warnings = closeWarnings(season.id, farmId, season.productId);
+    const warnings = closeWarnings(closeChecks(season, farmId, endOn));
     if (warnings.length && (body.data.reason?.trim().length ?? 0) < 3) {
       return apiError(422, 'VALIDATION', 'A reason is required', {
         rule: 'R-07a-checks',
@@ -897,7 +965,7 @@ export const plantingsHandlers = [
       endOn: null,
       updatedAt,
     };
-    db.seasons = [...db.seasons.map((item) => (item.id === season.id ? closed : item)), next];
+    db.seasons = db.seasons.flatMap((item) => (item.id === season.id ? [closed, next] : [item]));
     return ok(closed);
   }),
 

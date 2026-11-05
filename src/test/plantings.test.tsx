@@ -116,16 +116,19 @@ test('the Sahib closes a season: backend warnings make the reason required', asy
   const dialog = await screen.findByRole('dialog', {
     name: t('plantings.closeDialog.title', { name: 'Quba Bağı · Alma' }),
   });
-  await user.click(within(dialog).getByRole('button', { name: t('plantings.closeDialog.submit') }));
-  // Gala and Rozblov are planted but have no harvest: the backend answers R-07a-checks.
+  // The backend's checks show on open (AN-140): Fuji, Gala and Rozblov are not done, so the reason is required and the
+  // save stays grey until it holds 3 characters (P:14505).
+  const submit = within(dialog).getByRole('button', { name: t('plantings.closeDialog.submit') });
   expect(
-    await within(dialog).findByText(t('plantings.closeDialog.warnings.UNFINISHED_VARIETY')),
+    await within(dialog).findByText(
+      t('plantings.closeDialog.checks.varietiesOpen', { names: 'Fuji, Gala, Rozblov' }),
+    ),
   ).toBeInTheDocument();
-  await user.click(within(dialog).getByRole('button', { name: t('plantings.closeDialog.submit') }));
-  expect(await within(dialog).findByText(t('validation.reasonTooShort'))).toBeInTheDocument();
+  expect(submit).toBeDisabled();
 
   await user.type(within(dialog).getByRole('textbox'), 'Yığım bitdi');
-  await user.click(within(dialog).getByRole('button', { name: t('plantings.closeDialog.submit') }));
+  await waitFor(() => expect(submit).toBeEnabled());
+  await user.click(submit);
   expect(await screen.findByText(t('plantings.closeDialog.done'))).toBeInTheDocument();
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(

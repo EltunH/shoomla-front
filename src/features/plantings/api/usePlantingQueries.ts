@@ -106,6 +106,15 @@ export function useLossReasonsQuery(farmId: string) {
 }
 
 /** «yığım bitdi» marks, windows and parcel maturity of an open season (AN-43, AN-44). */
+/** The close dialog's checks (AN-140); the last answer stays while another end date is asked. */
+export function useCloseChecksQuery(farmId: string, seasonId: string, endOn: string | null) {
+  return useQuery({
+    queryKey: plantingKeys.closeChecks(farmId, seasonId, endOn),
+    queryFn: ({ signal }) => plantingsApi.closeChecks(farmId, seasonId, endOn, signal),
+    placeholderData: keepPreviousData,
+  });
+}
+
 export function useSeasonStatusQuery(farmId: string, seasonId: string) {
   return useQuery({
     queryKey: plantingKeys.seasonStatus(farmId, seasonId),

@@ -30,7 +30,7 @@ Column «gap»: empty when the app matches; otherwise the difference and «(to f
 | I-8  | Context «SORT»                                                                        | P:6569                | built  | src/features/plantings/components/LossDialog.tsx:200                                                    |                                                       |
 | I-9  | Context «HAZIRDA» «4 525 ağac» green                                                  | P:6570, P:13603       | built  | src/features/plantings/components/LossDialog.tsx:202                                                    |                                                       |
 | I-10 | Context box #f8fafc, labels 10.5px / 700 uppercase, `auto-fit minmax(88px,1fr)`       | P:6566                | built  | src/features/plantings/components/LossDialog.tsx:290                                                    |                                                       |
-| I-40 | Escape and a click outside close the dialog (prototype: neither)                      | P:6559                | built  | src/shared/ui/Modal.tsx:79                                                                              | owner OQ-18 / OQ-24: dialogs close on a click outside |
+| I-40 | Escape and a click outside close the dialog (prototype: neither)                      | P:6559                | built  | src/shared/ui/Modal.tsx:82                                                                              | owner OQ-18 / OQ-24: dialogs close on a click outside |
 
 ## Loss fields
 
