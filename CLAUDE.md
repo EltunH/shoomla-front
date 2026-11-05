@@ -73,7 +73,10 @@ had not stopped it, so a phase is done only when all of this holds:
    `Result: pass`. `npm run guards` fails otherwise, and with it `verify` and the commit. Owner 2026-11-04: at most
    two rounds (full pass, then re-check); after round 2 the builder closes what is left with fix + test in
    `<name>.closeout.md` (`Result: closed`). Run the edge set yourself before round 1. Drafts of the next phase go in
-   `docs/inventory/drafts/`.
+   `docs/inventory/drafts/`. Owner 2026-11-05 («6 raund gate lazım deyil»): inside those two rounds every bug must
+   be found and fixed; round 1 finds, round 2 confirms. Before round 1 inventory every prototype element of the range,
+   and after each fix re-check every control that reads the changed data (A3-PLL round 2 bugs came from that).
+   Prototype, code, design and data are all in the repo and `SHOOMLA_OWNER_DATA`: no error is excused by missing input.
 4. **No claim without evidence**: never write or say what the prototype has or lacks («no demo lots», «parity
    equal») without having opened it in that state; cite P:line and the measurement, or write «not verified».
 5. **States reachable**: when the app cannot reach a prototype state (no lots, no sales, «Bütün bağlar»), extend the

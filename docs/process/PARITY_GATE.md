@@ -78,3 +78,8 @@ The LND-02 wizard took 10 rounds (110k-400k tokens and 3-28 min each). So:
    own live run of the whole table of that control. No chained re-check rounds: what round 2 leaves open is closed in
    the closeout. Every gate agent saves its scripts under `scripts/parity/<phase>/` so the builder reruns them
    before the next gate.
+7. (Owner 2026-11-05, «6 raund gate lazım deyil».) Two rounds are the ceiling and every bug is found and fixed inside
+   them: round 1 finds, round 2 confirms. So before round 1 the builder gives every prototype element of the range a
+   row, and after each fix re-runs the table of every control that reads the changed data or helper (A3-PLL round 2
+   found two bugs a fix caused elsewhere). A closeout of bugs after round 2 is a builder failure to report, not a
+   routine step.

@@ -10,7 +10,9 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
-Next session: read [[Start Here]] first (reading order, rules), then continue from this section. Phase A (audit,
+Next session: read [[Start Here]] first (reading order, rules), then continue from this section. **Owner
+2026-11-05, never forget: at most two gate rounds and every bug found and fixed inside them; prototype, code, design
+and data are all given, so no error is excused** ([[Working Rules]] «Two rounds, all bugs»). Phase A (audit,
 owner 2026-11-03) is running: A3 fixes in owner order under the process guards (screen inventory, fresh-agent parity
 gate, verify hook; at most two gate rounds, then closeout, PARITY_GATE «Round limit»). **New since 2026-11-04 (owner,
 binding): «Right the first time»** - small slices, a behaviour table from the prototype source line before code,

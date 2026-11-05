@@ -331,6 +331,11 @@ Sources: `C:\Users\user\Desktop\Shoomla Front\CONTRIBUTING.md`; `SHOOMLA_FRONTEN
   live; tests from it seen red before the code; own live run of the table with `scripts/parity/` before the gate; a
   gate fix only with its red/green test and a re-run of that control; no chained gate rounds. Repo `CLAUDE.md` DoD 0,
   `docs/process/INVENTORY.md` «Behaviour table and tests first». Reason: A3-PL took five gate rounds.
+- **Two rounds, all bugs (owner 2026-11-05, «qətiyyən unutmasın»):** «mənə 6 raund gate lazım deyil, maks 2 raundda
+  bütün buglar tapılıb həll olmalıdır». Round 1 finds everything, round 2 only confirms. Before round 1 every
+  prototype element of the slice has an inventory row; after each fix every control that reads the changed data is
+  re-checked. «Hər şeyi vermişəm: prototip, kod, dizayn, data»: no error is excused by missing input. Reason: A3-PLL
+  round 1 had 7 rows I had not inventoried and round 2 two bugs my own fix caused in other controls.
 - **RTL-ready (owner 2026-11-04):** the app will also be sold to Arabic-speaking markets. Layout uses logical
   Tailwind utilities only (`ms/me`, `ps/pe`, `start-/end-`, `border-s/e`, `rounded-s/e`, `text-start/end`); a physical
   one only behind `rtl:` / `ltr:` as the fix itself. `scripts/check-rtl.mjs` in `npm run guards` enforces it.
