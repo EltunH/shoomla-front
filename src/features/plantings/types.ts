@@ -62,6 +62,9 @@ export type CreatePlantingRequest = PlantingFields & {
   mode: 'RETROSPECTIVE';
 };
 
+/** A farm variety typed in the planting drawer («Digər sort…», AN-33, inferred shape). */
+export type CreateVarietyRequest = { farmId: string; productId: string; name: string };
+
 export type UpdatePlantingRequest = PlantingFields & {
   farmId: string;
   /** Optimistic lock: 409 STALE_UPDATE when the planting changed since this value. */

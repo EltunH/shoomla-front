@@ -6,6 +6,7 @@ import type {
   CreateLossRequest,
   CreateMoveRequest,
   CreatePlantingRequest,
+  CreateVarietyRequest,
   Planting,
   PlantingLoss,
   ReopenSeasonRequest,
@@ -34,6 +35,16 @@ export function useCreatePlantingMutation(farmId: string) {
     mutationFn: (body: Omit<CreatePlantingRequest, 'farmId'>) =>
       plantingsApi.create({ ...body, farmId }),
     onSuccess: invalidate,
+  });
+}
+
+/** «Digər sort…»: the new variety joins the farm's list before the planting is saved with its id (AN-33). */
+export function useCreateVarietyMutation(farmId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: Omit<CreateVarietyRequest, 'farmId'>) =>
+      plantingsApi.createVariety({ ...body, farmId }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: plantingKeys.varieties(farmId) }),
   });
 }
 

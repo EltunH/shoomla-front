@@ -81,6 +81,12 @@ export function Modal({
         <Dialog.Overlay className="fixed inset-0 z-60 flex animate-fade items-center justify-center bg-overlay-modal p-5">
           <Dialog.Content
             onInteractOutside={keepOpenOnToast}
+            // An open search list takes the first Escape and closes itself; the dialog stays (owner OQ-32 a).
+            onEscapeKeyDown={(event: KeyboardEvent) => {
+              const target = event.target instanceof Element ? event.target : null;
+              if (target?.closest('[role="combobox"][aria-expanded="true"]'))
+                event.preventDefault();
+            }}
             // Radix links a Description automatically; without one it expects an explicit opt-out.
             {...(description ? {} : { 'aria-describedby': undefined })}
             className={cn(

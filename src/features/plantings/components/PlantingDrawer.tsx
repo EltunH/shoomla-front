@@ -1,8 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { NotebookPen, Plus, Sprout, Trash2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, type ChangeEvent } from 'react';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { useCurrentUser } from '@/features/auth';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { useParcelLabel, useProductName, useProductsQuery, type Parcel } from '@/features/land';
 import { errorMessageKey, isApiError } from '@/shared/api';
@@ -20,15 +21,20 @@ import {
   Select,
   toast,
 } from '@/shared/ui';
-import { useCreatePlantingMutation, useUpdatePlantingMutation } from '../api/usePlantingMutations';
+import {
+  useCreatePlantingMutation,
+  useCreateVarietyMutation,
+  useUpdatePlantingMutation,
+} from '../api/usePlantingMutations';
 import { usePlantingsQuery, useVarietiesQuery } from '../api/usePlantingQueries';
 import { useActiveParcels } from '../hooks/useActiveParcels';
-import { plantingFormSchema } from '../schemas';
-import type { Planting, PlantingFields, PlantingFormValues } from '../types';
+import { CUSTOM_VARIETY, plantingFormSchema } from '../schemas';
+import { usePlantingDraftStore } from '../store/usePlantingDraftStore';
+import type { Planting, PlantingFields, PlantingFormValues, Variety } from '../types';
 
 export type PlantingDrawerTarget =
-  | { kind: 'create'; parcelId: string | null; pickFirstVariety: boolean }
-  | { kind: 'edit'; planting: Planting };
+  /** `parcelId` null = the header «Yeni əkmə»; a parcel = the list, panel and land entries (P:16678, P:10747). */
+  { kind: 'create'; parcelId: string | null } | { kind: 'edit'; planting: Planting };
 
 type PlantingDrawerProps = {
   farmId: string;
@@ -44,18 +50,61 @@ const todayIso = () => {
   return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
 };
 
+/** A typed variety name matches a listed one the way the backend keeps names unique (QS-005). */
+const sameName = (a: string, b: string) => a.toLocaleLowerCase('az') === b.toLocaleLowerCase('az');
+
+const byLabel = (a: { label: string }, b: { label: string }) =>
+  a.label.localeCompare(b.label, 'az', { numeric: true });
+
+/** The prototype's first sort of a product, or «Digər sort…» when it has none (P:13285, P:13454). */
+function firstVarietyOf(varieties: Variety[] | undefined, productId: string) {
+  if (!varieties) return '';
+  return (
+    varieties.find((item) => item.productId === productId && item.active)?.id ?? CUSTOM_VARIETY
+  );
+}
+
+function emptyValues(farmId: string, parcel: Parcel | undefined): PlantingFormValues {
+  return {
+    farmId,
+    parcelId: parcel?.id ?? '',
+    sectionIndex: '',
+    productId: parcel?.productId ?? '',
+    varietyId: '',
+    customVarietyName: '',
+    ranges: [EMPTY_RANGE],
+    plantDate: todayIso(),
+    treeAge: '1',
+    lifespanYears: '',
+  };
+}
+
+/**
+ * Where each entry starts (owner OQ-30 a): the header restores the kept draft while its orchard and parcel still fit,
+ * else the first parcel with no variety (P:16651-16652); a parcel entry sets the parcel, its product and first variety
+ * over the draft's date, age and lifespan (P:16678); an edit shows the planting (P:13547-13549).
+ */
 function toFormValues(
   target: PlantingDrawerTarget,
-  parcelId: string,
-  parcel: Parcel | undefined,
+  farmId: string,
+  parcels: Parcel[],
+  varieties: Variety[] | undefined,
+  draft: PlantingFormValues | null,
 ): PlantingFormValues {
   if (target.kind === 'edit') {
     const { planting } = target;
+    const parcel = parcels.find((item) => item.id === planting.parcelId);
     return {
+      farmId,
       parcelId: planting.parcelId,
       sectionIndex: planting.sectionIndex === null ? '' : String(planting.sectionIndex),
-      productId: parcel?.productId ?? '',
+      // The backend derives the product from the variety (3.05 LINT 2026-09-26).
+      productId:
+        varieties?.find((item) => item.id === planting.varietyId)?.productId ??
+        parcel?.productId ??
+        '',
       varietyId: planting.varietyId,
+      customVarietyName: '',
       ranges: planting.rowRanges.map((range) => ({
         fromRow: String(range.fromRow),
         toRow: String(range.toRow),
@@ -66,21 +115,38 @@ function toFormValues(
       lifespanYears: planting.lifespanYears === null ? '' : String(planting.lifespanYears),
     };
   }
+  if (target.parcelId === null) {
+    if (draft?.farmId === farmId && parcels.some((item) => item.id === draft.parcelId))
+      return draft;
+    // Otherwise the orchard's first kvartal with no sort, over the draft's date, age and lifespan (P:16652).
+    const first = parcels[0];
+    return {
+      ...(draft ?? emptyValues(farmId, first)),
+      farmId,
+      parcelId: first?.id ?? '',
+      sectionIndex: '',
+      productId: first?.productId ?? '',
+      varietyId: '',
+      customVarietyName: '',
+      ranges: [EMPTY_RANGE],
+    };
+  }
+  const parcel = parcels.find((item) => item.id === target.parcelId);
   return {
-    parcelId,
+    ...(draft ?? emptyValues(farmId, parcel)),
+    farmId,
+    parcelId: target.parcelId,
     sectionIndex: '',
     productId: parcel?.productId ?? '',
-    varietyId: '',
+    varietyId: parcel ? firstVarietyOf(varieties, parcel.productId) : '',
+    customVarietyName: '',
     ranges: [EMPTY_RANGE],
-    plantDate: todayIso(),
-    treeAge: '1',
-    lifespanYears: '',
   };
 }
 
-function toFields(values: PlantingFormValues): PlantingFields {
+function toFields(values: PlantingFormValues, varietyId: string): PlantingFields {
   return {
-    varietyId: values.varietyId,
+    varietyId,
     sectionIndex: values.sectionIndex === '' ? null : Number(values.sectionIndex),
     rowRanges: values.ranges.map((range) => ({
       fromRow: Number(range.fromRow),
@@ -114,31 +180,44 @@ function overlapOf(error: unknown) {
   return { rows, isSame: kind === 'SAME' };
 }
 
+const dirty = { shouldDirty: true } as const;
+
 /**
- * Planting drawer F1 (PLANTINGS_SPEC 3.1), iteration 1: retro mode, one variety per save, no live calculation or
- * pre-save banners (the backend answers R-15 / R-17 after submit; the live panel waits for AN-26).
+ * Planting drawer F1 (PLANTINGS_SPEC 3.1). Slice D1 (A3-PD): frame and place fields. The ranges, live calculation,
+ * pre-save banners and the NEW mode are the next slices (docs/inventory/drafts/plantings-drawer-*.md); until then
+ * the backend answers R-15 / R-17 after submit.
  */
 export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps) {
   const { t } = useTranslation();
   const fieldError = useFieldError();
-  const { farm } = useSelectedFarm();
-  const parcelLabel = useParcelLabel();
-  const productName = useProductName(farmId);
-  const { parcels } = useActiveParcels(farmId);
-  const plantings = usePlantingsQuery(farmId);
-  const products = useProductsQuery(farmId);
-  const varieties = useVarietiesQuery(farmId);
-  const create = useCreatePlantingMutation(farmId);
-  const update = useUpdatePlantingMutation(farmId);
+  const user = useCurrentUser();
+  const { farms } = useSelectedFarm();
+  // Declared below the orchard state: the labels use the land term of the orchard the drawer reads (gate G-4).
+  const draft = usePlantingDraftStore((state) =>
+    state.draft?.userId === user.id ? state.draft.values : null,
+  );
+  const setDraft = usePlantingDraftStore((state) => state.setDraft);
+  const isEdit = target.kind === 'edit';
+  // «Bağ» switches the orchard the pickers read (P:13449); the entry orchard only seeds the first values.
+  const [activeFarmId, setActiveFarmId] = useState(farmId);
+  const fillFirstParcel = useRef(false);
+  const entry = useActiveParcels(farmId);
+  const entryVarieties = useVarietiesQuery(farmId);
+  const { parcels, isPending: parcelsPending } = useActiveParcels(activeFarmId);
+  const productName = useProductName(activeFarmId);
+  const parcelLabel = useParcelLabel(activeFarmId);
+  const plantings = usePlantingsQuery(activeFarmId);
+  const products = useProductsQuery(activeFarmId);
+  const varieties = useVarietiesQuery(activeFarmId);
+  const create = useCreatePlantingMutation(activeFarmId);
+  const update = useUpdatePlantingMutation(activeFarmId);
+  const createVariety = useCreateVarietyMutation(activeFarmId);
   // One idempotency key per drawer: a retried POST after a lost response does not create a second planting.
   const [clientUuid] = useState(() => crypto.randomUUID());
+  // A variety created by «Digər sort…» before a failed planting save is reused on the retry.
+  const [createdVariety, setCreatedVariety] = useState<Variety | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
-  const isEdit = target.kind === 'edit';
-  // A named parcel is never swapped for another one; only the header entry (no parcel) starts on the first.
-  const initialParcelId =
-    (isEdit ? target.planting.parcelId : target.parcelId) ?? parcels[0]?.id ?? '';
-  const initialParcel = parcels.find((parcel) => parcel.id === initialParcelId);
   // Edit saves against the newest copy in the cache, so a retry after 409 STALE_UPDATE sends the fresh lock.
   const current = isEdit
     ? (plantings.data?.find((item) => item.id === target.planting.id) ?? target.planting)
@@ -146,13 +225,13 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
 
   const form = useForm<PlantingFormValues>({
     resolver: zodResolver(plantingFormSchema),
-    values: toFormValues(target, initialParcelId, initialParcel),
+    values: toFormValues(target, farmId, entry.parcels, entryVarieties.data, draft),
     resetOptions: { keepDirtyValues: true },
   });
   const ranges = useFieldArray({ control: form.control, name: 'ranges' });
-  const [parcelId, productId] = useWatch({
+  const [parcelId, productId, varietyId] = useWatch({
     control: form.control,
-    name: ['parcelId', 'productId'],
+    name: ['parcelId', 'productId', 'varietyId'],
   });
   const parcel = parcels.find((item) => item.id === parcelId);
   const productVarieties = (varieties.data ?? []).filter(
@@ -160,16 +239,28 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
       item.productId === productId &&
       (item.active || (isEdit && item.id === target.planting.varietyId)),
   );
-  const firstVarietyId = productVarieties[0]?.id ?? '';
-  // Land and row entry points preselect the first variety of the product (P:10592); the header leaves it empty.
-  const pickFirst = target.kind === 'create' && target.pickFirstVariety;
-  useEffect(() => {
-    if (pickFirst && firstVarietyId && !form.getValues('varietyId')) {
-      form.setValue('varietyId', firstVarietyId);
-    }
-  }, [pickFirst, firstVarietyId, form]);
 
-  const isPending = create.isPending || update.isPending;
+  // After a «Bağ» change: that orchard's first parcel, its product and first variety once they are read (P:13449).
+  useEffect(() => {
+    if (!fillFirstParcel.current || parcelsPending || !varieties.data) return;
+    fillFirstParcel.current = false;
+    const first = parcels[0];
+    if (!first) return;
+    form.setValue('parcelId', first.id, dirty);
+    form.setValue('productId', first.productId, dirty);
+    form.setValue('varietyId', firstVarietyOf(varieties.data, first.productId), dirty);
+  }, [activeFarmId, parcelsPending, parcels, varieties.data, form]);
+
+  // The create form is kept whenever the drawer goes away: a close or leaving the screen (gate G-13); after a save the
+  // draft the save wrote stays (P:13544).
+  const [drawerId] = useState(() => crypto.randomUUID());
+  const keepDraftInStore = usePlantingDraftStore((state) => state.keepDraft);
+  const keepDraft = useEffectEvent(() => {
+    if (!isEdit) keepDraftInStore(user.id, form.getValues(), drawerId);
+  });
+  useEffect(() => () => keepDraft(), []);
+
+  const isPending = create.isPending || update.isPending || createVariety.isPending;
   const errors = form.formState.errors;
 
   const handleError = (error: unknown) => {
@@ -207,9 +298,40 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
     toast.error(t(errorMessageKey(error)));
   };
 
-  const submit = form.handleSubmit((values) => {
+  /** «Digər sort…»: a listed name is that variety (P:13284); a new one is created first (AN-33, two calls). */
+  const resolveVariety = async (values: PlantingFormValues) => {
+    if (values.varietyId !== CUSTOM_VARIETY) return values.varietyId;
+    const name = values.customVarietyName.trim();
+    const listed = (varieties.data ?? []).find(
+      (item) => item.productId === values.productId && item.active && sameName(item.name, name),
+    );
+    if (listed) return listed.id;
+    if (createdVariety?.productId === values.productId && sameName(createdVariety.name, name)) {
+      return createdVariety.id;
+    }
+    try {
+      const created = await createVariety.mutateAsync({ productId: values.productId, name });
+      setCreatedVariety(created);
+      return created.id;
+    } catch (error) {
+      if (isApiError(error) && (error.code === 'DUPLICATE' || error.field === 'name')) {
+        form.setError('customVarietyName', {
+          message: t(
+            error.code === 'DUPLICATE'
+              ? 'plantings.drawer.errors.varietyExists'
+              : errorMessageKey(error),
+          ),
+        });
+      } else handleError(error);
+      return null;
+    }
+  };
+
+  const submit = form.handleSubmit(async (values) => {
     setFormError(null);
-    const fields = toFields(values);
+    const resolved = await resolveVariety(values);
+    if (!resolved) return;
+    const fields = toFields(values, resolved);
     if (current) {
       update.mutate(
         { planting: current, body: fields },
@@ -228,6 +350,8 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
       {
         onSuccess: () => {
           toast.success(t('plantings.drawer.created'));
+          // A save clears only the ranges and the typed name (P:13544).
+          setDraft(user.id, { ...values, ranges: [EMPTY_RANGE], customVarietyName: '' }, drawerId);
           onClose();
         },
         onError: handleError,
@@ -235,15 +359,41 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
     );
   });
 
+  // Picks reset what depends on them, as the prototype handlers do (P:13449-13455).
+  const pickParcel = (value: string) => {
+    const next = parcels.find((item) => item.id === value);
+    form.setValue('sectionIndex', '', dirty);
+    form.setValue('customVarietyName', '', dirty);
+    if (!next) return;
+    form.setValue('productId', next.productId, dirty);
+    form.setValue('varietyId', firstVarietyOf(varieties.data, next.productId), dirty);
+  };
+  const pickProduct = (value: string) => {
+    form.setValue('varietyId', firstVarietyOf(varieties.data, value), dirty);
+    form.setValue('customVarietyName', '', dirty);
+  };
+  const pickFarm = (value: string) => {
+    setActiveFarmId(value);
+    form.setValue('farmId', value, dirty);
+    for (const name of ['parcelId', 'sectionIndex', 'productId', 'varietyId'] as const) {
+      form.setValue(name, '', dirty);
+    }
+    form.setValue('customVarietyName', '', dirty);
+    fillFirstParcel.current = true;
+  };
+
   const lifespanDefault = isEdit ? target.planting.lifespanDefault : null;
   const rowLengths = [...new Set(parcel?.rowGroups.map((group) => formatMetres(group.lengthCm)))];
-  const parcelOptions = parcels.map((item) => ({
-    value: item.id,
-    label: t('plantings.drawer.parcelOption', {
-      product: productName(item.productId),
-      label: parcelLabel(item),
-    }),
-  }));
+  // «Alma bağı · 1-ci kvartal», sorted by label with numbers in order (kvOptsSorted, P:7765-7766).
+  const parcelOptions = parcels
+    .map((item) => ({
+      value: item.id,
+      label: t('plantings.drawer.parcelOption', {
+        product: productName(item.productId),
+        label: parcelLabel(item),
+      }),
+    }))
+    .toSorted(byLabel);
 
   return (
     <Drawer
@@ -273,7 +423,9 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
         id="planting-drawer"
         onSubmit={(event) => void submit(event)}
         noValidate
-        className="flex flex-col gap-[14px]"
+        // From 960px the prototype adds 4px under each row block of the drawer body (`.agri-drawer-body > * > div`,
+        // P:55); the bare custom name input gets none.
+        className="flex flex-col gap-[14px] lg:*:mb-1"
       >
         {!isEdit && (
           // Iteration 1 records existing orchards only; NEW (sapling stock out) waits for the stock read (8.2).
@@ -305,35 +457,43 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
           </div>
         )}
 
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid grid-cols-2 gap-3">
           <Field label={t('plantings.drawer.farm')} size="compact">
             {(control) => (
-              <Select {...control} value={farmId} disabled onChange={() => undefined}>
-                <option value={farmId}>{farm?.name ?? ''}</option>
+              // «Bağ» (P:5002): the orchards of the user's scope (P:7898); read-only on edit (owner OQ-31).
+              <Select
+                {...control}
+                {...form.register('farmId', {
+                  onChange: (event: ChangeEvent<HTMLSelectElement>) => pickFarm(event.target.value),
+                })}
+                disabled={isEdit}
+              >
+                {farms.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.name}
+                  </option>
+                ))}
               </Select>
             )}
           </Field>
           <Field
             label={t('plantings.drawer.parcel')}
             size="compact"
-            required
             error={fieldError(errors.parcelId)}
           >
             {(control) => (
-              // Search picker «kvartal axtar…» (selPlK, P:4917); the backend cannot move a planting to another parcel
-              // (PP:47), so it is read-only on edit.
+              // Search picker «kvartal axtar…» (selPlK, P:5003, P:16200): no «×»; a re-pick runs the reset again
+              // (P:7772). Read-only on edit: the backend never moves a planting (PLAN-plantings P-l, owner OQ-31).
               <FormSearchSelect
                 {...control}
                 control={form.control}
                 name="parcelId"
                 disabled={isEdit}
+                clearable={false}
+                compact
+                repick
                 options={parcelOptions}
-                onPicked={(value) => {
-                  const next = parcels.find((item) => item.id === value);
-                  form.setValue('sectionIndex', '');
-                  if (next) form.setValue('productId', next.productId);
-                  form.setValue('varietyId', '');
-                }}
+                onPicked={pickParcel}
                 placeholder={t('plantings.drawer.parcelPlaceholder')}
                 emptyText={t('plantings.drawer.noMatch')}
               />
@@ -364,20 +524,22 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
           </Field>
         )}
 
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid grid-cols-2 gap-3">
           <Field label={t('plantings.drawer.product')} size="compact">
             {(control) => (
-              // Search picker «məhsul axtar…» (selPlP, P:4927).
+              // Search picker «məhsul axtar…» (selPlP, P:5013, P:16201): the orchard's products.
               <FormSearchSelect
                 {...control}
                 control={form.control}
                 name="productId"
+                clearable={false}
+                compact
+                repick
                 options={(products.data ?? []).map((product) => ({
                   value: product.id,
                   label: product.name,
                 }))}
-                // Prototype: a new product resets the variety to its first one (P:13285).
-                onPicked={() => form.setValue('varietyId', '')}
+                onPicked={pickProduct}
                 placeholder={t('plantings.drawer.productPlaceholder')}
                 emptyText={t('plantings.drawer.noMatch')}
               />
@@ -386,22 +548,44 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
           <Field
             label={t('plantings.drawer.variety')}
             size="compact"
-            required
             error={fieldError(errors.varietyId)}
           >
             {(control) => (
-              // Search picker «sort axtar…» (selPlS, P:4928).
+              // Search picker «sort axtar…» (selPlS, P:5014, P:16204): active sorts, then «Digər sort…» (P:13282).
               <FormSearchSelect
                 {...control}
                 control={form.control}
                 name="varietyId"
-                options={productVarieties.map((item) => ({ value: item.id, label: item.name }))}
+                clearable={false}
+                compact
+                options={[
+                  ...productVarieties.map((item) => ({ value: item.id, label: item.name })),
+                  { value: CUSTOM_VARIETY, label: t('plantings.drawer.otherVariety') },
+                ]}
                 placeholder={t('plantings.drawer.varietyPlaceholder')}
                 emptyText={t('plantings.drawer.noMatch')}
               />
             )}
           </Field>
         </div>
+
+        {varietyId === CUSTOM_VARIETY && (
+          // The typed sort name (P:5016-5018); it becomes a farm variety on save (AN-33).
+          <div className="lg:mb-0!">
+            <Input
+              {...form.register('customVarietyName')}
+              controlSize="compact"
+              aria-label={t('plantings.drawer.customVarietyLabel')}
+              placeholder={t('plantings.drawer.customVarietyPlaceholder')}
+              aria-invalid={Boolean(errors.customVarietyName)}
+            />
+            {errors.customVarietyName && (
+              <p role="alert" className="mt-1.5 text-label text-danger-strong">
+                {fieldError(errors.customVarietyName)}
+              </p>
+            )}
+          </div>
+        )}
 
         <fieldset>
           <legend className="mb-1.5 text-label font-semibold text-ink-2">

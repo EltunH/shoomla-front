@@ -750,6 +750,9 @@
       "parcelPlaceholder": "kvartal axtar…",
       "productPlaceholder": "məhsul axtar…",
       "varietyPlaceholder": "sort axtar…",
+      "otherVariety": "Digər sort…",
+      "customVarietyLabel": "Sortun adı",
+      "customVarietyPlaceholder": "Sortun adını yazın — məs. Qırmızı Gala",
       "noMatch": "Tapılmadı.",
       "ranges": "Cərgələr (kvartalda {{count}} cərgə var)",
       "fromRow": "başlanğıc",
@@ -778,7 +781,8 @@
         "clip": "Bəzi cərgələr seçilmiş seksiyaya çatmır (qısa cərgə) — fiziki mövcud olmayan seksiyaya əkmə yazıla bilməz. Bu cərgələri intervaldan çıxarın.",
         "futureDate": "Əkmə tarixi gələcəkdə ola bilməz — tarixi yoxlayın.",
         "archived": "Kvartal arxivdədir və ya sort aktiv deyil — siyahını yeniləyin.",
-        "rows": "Cərgə intervalı xətalıdır — rəqəmlər kvartalın cərgə sayı aralığında olmalı, son ≥ başlanğıc."
+        "rows": "Cərgə intervalı xətalıdır — rəqəmlər kvartalın cərgə sayı aralığında olmalı, son ≥ başlanğıc.",
+        "varietyExists": "Bu məhsulda bu adda sort artıq var — siyahıdan seçin."
       }
     },
     "lossDialog": {

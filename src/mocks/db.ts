@@ -29,6 +29,7 @@ import {
   seedMaturityOverrides,
   seedPlantings,
   seedSeasons,
+  resetVarieties,
 } from './plantings';
 
 export const withFigures = (seed: ParcelSeed): Parcel => ({ ...seed, ...parcelFigures(seed) });
@@ -127,6 +128,7 @@ export function resetMockDb() {
   db.parcelHistory = seedHistory();
   db.tenures = seedTenures();
   db.plantings = seedPlantings();
+  resetVarieties();
   db.losses = seedLosses();
   db.seasons = seedSeasons();
   db.lossReasons = seedLossReasons();

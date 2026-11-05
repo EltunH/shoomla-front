@@ -462,8 +462,8 @@ export function PlantingsView() {
         subtitle={t('plantings.subtitle')}
         actions={
           canWrite ? (
-            // Header create: first parcel, no variety preselected (P:16442-16444).
-            <Button size="page" onClick={() => drawer.openCreate(null, false)}>
+            // Header create: the kept draft, else the first parcel with no variety (P:16651-16652, OQ-30 a).
+            <Button size="page" onClick={() => drawer.openCreate(null)}>
               <Plus aria-hidden className="size-[15px]" />
               {t('plantings.add')}
             </Button>

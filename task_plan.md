@@ -381,6 +381,17 @@ the owner reviews the report.
   - L3 (complete 2026-11-04) row trees line, maturity chip, yield, empty row chip, search (case, «əkmə yoxdur»), empty text.
     Verify: tests from the table, live both sides, «Bütün bağlar».
   - L4 (complete 2026-11-05: round 1 fail, fixes with tests, OQ-27 b / OQ-28 a / OQ-29 a, round 2 fail, closeout) own edge run, gate round 1, fix or closeout, verify, commit, wiki ingest, push.
+- A3-PD (in_progress 2026-11-05, D1 done, D2 next; OQ-17 a): Əkmələr planting drawer (P:4987-5144, logic P:13267-13549), in slices.
+  OQ-30 a (draft kept, never from an edit), OQ-31 (place read-only on edit, research in OWNER_QUESTIONS), OQ-32 a
+  (Escape closes the list, then the drawer). Scripts `scripts/parity/a3-pd/`.
+  - D1 (complete 2026-11-05: gate 2 rounds + closeout G-17) frame + place fields (Bağ, Kvartal, Hara əkilib, Məhsul, Sort, «Digər sort…», entries, draft),
+    inventory `docs/inventory/plantings-drawer-place.md`. Verify: behaviour table tests red then green, own live run
+    both sides, gate (max 2 rounds), verify, commit, wiki ingest, push.
+  - D2 (pending) mode cards + NEW mode stock line / status (P:4989-5000, P:5136-5142, AN-32). D2-D5 scope:
+    `docs/inventory/drafts/plantings-drawer-next.md`.
+  - D3 (pending) row ranges, per-range «sort/tarix fərqləndir», strip (P:5020-5061, PL-33).
+  - D4 (pending) pre-save banners + live calc via preview (P:5062-5135, AN-26, PL-34).
+  - D5 (pending) date / age / lifespan, old-date warning, geometry, save state and save (P:5119-5128, P:13427, PL-05).
 - Verify: every finding has prototype and code evidence; no claim without a tool result.
 
 ## Phase SA - Super Admin (platform panel) (owner 2026-11-03)

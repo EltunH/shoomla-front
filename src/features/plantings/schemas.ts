@@ -257,34 +257,49 @@ const optionalPositiveWhole = z
     error: VALIDATION_KEYS.positiveWhole,
   });
 
-export const plantingFormSchema = z.object({
-  parcelId: z.string().min(1, { error: VALIDATION_KEYS.required }),
-  /** '' = the whole row, otherwise the 1-based section number. */
-  sectionIndex: z.string(),
-  /** Picker filter only: the backend derives the product from the variety. */
-  productId: z.string(),
-  varietyId: z.string().min(1, { error: VALIDATION_KEYS.required }),
-  ranges: z
-    .array(
-      z
-        .object({
-          fromRow: positiveWhole,
-          toRow: positiveWhole,
-          treesPerRow: optionalPositiveWhole,
-        })
-        .refine((range) => Number(range.toRow) >= Number(range.fromRow), {
-          path: ['toRow'],
-          error: VALIDATION_KEYS.rangeOrder,
-        }),
-    )
-    .min(1),
-  plantDate: z.string().min(1, { error: VALIDATION_KEYS.required }),
-  treeAge: z
-    .string()
-    .trim()
-    .refine((value) => isWhole(value), { error: VALIDATION_KEYS.nonNegativeWhole }),
-  lifespanYears: optionalPositiveWhole,
-});
+/** «Digər sort…» in the variety picker (prototype `__custom`, P:13282): the variety is typed by name. */
+export const CUSTOM_VARIETY = '__custom';
+
+export const plantingFormSchema = z
+  .object({
+    /** «Bağ» (P:5002): the orchard the planting goes to; read-only on edit (owner OQ-31). */
+    farmId: z.string().min(1, { error: VALIDATION_KEYS.required }),
+    parcelId: z.string().min(1, { error: VALIDATION_KEYS.required }),
+    /** '' = the whole row, otherwise the 1-based section number. */
+    sectionIndex: z.string(),
+    /** Picker filter only: the backend derives the product from the variety. */
+    productId: z.string(),
+    varietyId: z.string().min(1, { error: VALIDATION_KEYS.required }),
+    /** The typed name when `varietyId` is «Digər sort…» (P:5016-5018), trimmed on save (P:13284). */
+    customVarietyName: z.string(),
+    ranges: z
+      .array(
+        z
+          .object({
+            fromRow: positiveWhole,
+            toRow: positiveWhole,
+            treesPerRow: optionalPositiveWhole,
+          })
+          .refine((range) => Number(range.toRow) >= Number(range.fromRow), {
+            path: ['toRow'],
+            error: VALIDATION_KEYS.rangeOrder,
+          }),
+      )
+      .min(1),
+    plantDate: z.string().min(1, { error: VALIDATION_KEYS.required }),
+    treeAge: z
+      .string()
+      .trim()
+      .refine((value) => isWhole(value), { error: VALIDATION_KEYS.nonNegativeWhole }),
+    lifespanYears: optionalPositiveWhole,
+  })
+  .refine(
+    (values) => values.varietyId !== CUSTOM_VARIETY || values.customVarietyName.trim() !== '',
+    {
+      path: ['customVarietyName'],
+      error: VALIDATION_KEYS.required,
+    },
+  );
 
 const reason = z.string().trim().min(3, { error: VALIDATION_KEYS.reasonTooShort });
 

@@ -3,6 +3,7 @@ import { cleanup, configure } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import { useSessionStore } from '@/features/auth';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
+import { usePlantingDraftStore } from '@/features/plantings/store/usePlantingDraftStore';
 import { usePlantSearchStore } from '@/features/plantings/store/usePlantSearchStore';
 import { resetMockDb } from '@/mocks/db';
 import { configureApiAuth } from '@/shared/api';
@@ -23,6 +24,7 @@ afterEach(() => {
   useSessionStore.getState().endSession();
   useFarmScopeStore.setState({ selection: null });
   usePlantSearchStore.setState({ search: '' });
+  usePlantingDraftStore.setState({ draft: null });
   localStorage.clear();
   sessionStorage.clear();
   vi.restoreAllMocks();

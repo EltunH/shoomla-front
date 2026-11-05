@@ -31,6 +31,10 @@ type SearchSelectProps = Partial<FieldControlProps> & {
   disabled?: boolean;
   /** false = no «×» (the kvartal wizard fruit picker, P:5389). */
   clearable?: boolean;
+  /** A pick of the option already chosen; the prototype `mkSel` runs its pick again (P:7772), e.g. to reset a field. */
+  onRepick?: () => void;
+  /** The plain `mkSel` markup of the planting drawer (P:5003): list 4px below the field, «Tapılmadı.» 9px 11px. */
+  compact?: boolean;
   /** The person pickers pad 10px 12px, the material picker 9px 11px (prototype P:5088 vs P:5066). */
   inputClassName?: string;
 };
@@ -56,6 +60,8 @@ export function SearchSelect({
   inputClassName,
   disabled = false,
   clearable = true,
+  compact = false,
+  onRepick,
   ref,
   controlSize,
   ...control
@@ -68,12 +74,8 @@ export function SearchSelect({
   const isOpen = query !== null;
   const typed = (query ?? '').trim();
   const items = options
-    .filter(
-      (option) =>
-        !typed ||
-        fold(option.label).includes(fold(typed)) ||
-        fold(option.value).includes(fold(typed)),
-    )
+    // The visible name only: the app value is a record id the user never sees (gate G-1).
+    .filter((option) => !typed || fold(option.label).includes(fold(typed)))
     .slice(0, MAX_ITEMS);
   const isExact = options.some((option) => fold(option.label) === fold(typed));
   const isQuick = Boolean(add?.onQuick) && typed.length >= 2;
@@ -82,10 +84,15 @@ export function SearchSelect({
   const addHandler = isQuick ? () => add?.onQuick?.(typed) : add?.onFull;
   const current = options.find((option) => option.value === value);
 
-  const close = () => setQuery(null);
+  // Every close drops the arrow mark, so a reopened list starts from its first row (gate G-17).
+  const close = () => {
+    setQuery(null);
+    setActive(-1);
+  };
   const pick = (next: string) => {
-    // A re-pick of the chosen option changes nothing (a native select fires no change either).
+    // A re-pick of the chosen option changes nothing (a native select fires no change either), unless asked.
     if (next !== value) onChange(next);
+    else onRepick?.();
     close();
   };
   const runAdd = () => {
@@ -128,6 +135,13 @@ export function SearchSelect({
           setQuery('');
           setActive(-1);
         }}
+        // A pick keeps the focus here, so a click on the closed field opens the list again (prototype: every
+        // focus click opens it, P:7777).
+        onClick={() => {
+          if (isOpen) return;
+          setQuery('');
+          setActive(-1);
+        }}
         onChange={(event) => {
           setQuery(event.target.value);
           setActive(-1);
@@ -150,7 +164,12 @@ export function SearchSelect({
         </button>
       )}
       {isOpen && (
-        <div className="absolute inset-x-0 top-[calc(100%+6px)] z-[60] max-h-[200px] overflow-y-auto rounded-[10px] border border-border bg-surface shadow-dropdown">
+        <div
+          className={cn(
+            'absolute inset-x-0 z-[60] max-h-[200px] overflow-y-auto rounded-[10px] border border-border bg-surface shadow-dropdown',
+            compact ? 'top-[calc(100%+4px)]' : 'top-[calc(100%+6px)]',
+          )}
+        >
           {/* The add row is a button, so it sits beside the listbox, not in it (ARIA: a listbox holds options). */}
           <div id={listId} role="listbox">
             {items.map((item, index) => (
@@ -175,7 +194,14 @@ export function SearchSelect({
             ))}
           </div>
           {items.length === 0 && !showAdd && (
-            <div className="px-3 py-[10px] text-label text-muted">{emptyText}</div>
+            <div
+              className={cn(
+                'text-label text-muted',
+                compact ? 'px-[11px] py-[9px]' : 'px-3 py-[10px]',
+              )}
+            >
+              {emptyText}
+            </div>
           )}
           {showAdd && (
             <button

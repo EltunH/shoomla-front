@@ -58,6 +58,29 @@ OQ-7 a, OQ-8 a, OQ-9 a, OQ-10 a, OQ-11 a, OQ-12 a, OQ-13 a.
   owner 2026-11-04: **a**, hide them): the prototype offers «Redaktə», «İtki / köçür», «Sil» there (live on QA-SEZON
   «Albalı · 1-ci kvartal»), the backend refuses the edit with 422 «Parcel is archived». a) hide them (view only);
   b) show them as the prototype does.
+- OQ-30 planting drawer draft (asked 2026-11-05, A3-PD; owner 2026-11-05: **a**): the prototype keeps the drawer form
+  between opens (P:16651-16652 header entry keeps `plantForm` when the farm and kvartal still fit; P:16678 row entry
+  and the panel entry keep date, age and lifespan, set the kvartal and its first sort; P:13544 a save clears only the
+  ranges and the custom sort name), and a cancelled «Redaktə» leaks its rows and date into the next «Yeni əkmə» (live,
+  owner data: date 2020-03-15 after a cancelled edit). a) keep the create draft as the prototype does, but values of an
+  edit never carry into a new planting; b) exactly as the prototype; c) every open starts empty.
+- OQ-31 «Bağ» / «Kvartal» on edit (asked 2026-11-05, A3-PD; owner 2026-11-05: «özün araşdır, ola bilər ki alma 3-cü
+  kvartalda əkilib sonra 1-ci kvartala köçürürlər; mənbələri və səbəbləri qeyd et»). Decision after research:
+  **read-only on edit** (as the backend). Reasons: (1) the physical move the owner describes is already its own flow,
+  «İtki / köçür» -> «Başqa yerə köçürmə» (prototype P:6576-6584, P:13612-13647; app `LossDialog.tsx` move mode,
+  AN-36): the source keeps a «köçürülüb» record and the target gets a new planting, so both kvartals keep their
+  history and cost («Köçürmə ziyan deyil … köhnə kvartalın xərci orada qalır», P:6582); (2) the backend PATCH never
+  changes `parcelId` because the prototype's edit move leaves the losses on the old rows (PLAN-plantings P-l, bug #7,
+  `sources/uploads/agri/code-sessions/PLAN-plantings.md:47`); (3) good-practice record keeping keeps a permanent
+  record of what grew on each location and traces by block (BC tree fruit GAP guide
+  https://bac-lac.wayback.archive-it.org/web/20061229041928/http://www.agf.gov.bc.ca/treefrt/product/bcgap.pdf ,
+  GRAS2P tips https://www.aginfo.net/report/22479/Fruit-Grower-Report/More-GRAS2P-Tips , GLOBALG.A.P. IFA fruit
+  control points https://documents.globalgap.org/documents/220929_IFA_Smart_PCs_FO_v6_0_Sep22_en.pdf); rewriting the
+  location of an existing record erases that. No source found that names a block move by record edit as practice.
+  A planting typed on the wrong kvartal is corrected by «Sil» and a new record (the delete guard keeps work entries).
+- OQ-32 Escape in a drawer (asked 2026-11-05, A3-PD; owner 2026-11-05: **a**): the prototype ignores Escape. Escape
+  first closes an open search list, a second Escape closes the drawer (every app drawer except the kvartal wizard,
+  OQ-18 b); before this an Escape in an open list closed the whole drawer (bug).
 - Data start (owner 2026-11-04): the backend starts empty; there is no legacy data to migrate. Mock data only shows
   how screens work; real data is entered once the orchards are integrated. Prototype states built for legacy data
   (free-text owners, stored row-sort splits) are not app states.

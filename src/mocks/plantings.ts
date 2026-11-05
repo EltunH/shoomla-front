@@ -78,15 +78,30 @@ export const VARIETIES: Variety[] = [
   variety('var-f1-cresthaven', 'f1', 'prd-f1-saftali', 'Cresthaven'),
   variety('var-f1-redhaven', 'f1', 'prd-f1-saftali', 'Redhaven'),
   variety('var-f1-elegant-lady', 'f1', 'prd-f1-saftali', 'Elegant Lady'),
+  variety('var-f1-guloyse', 'f1', 'prd-f1-nar', 'Gülöyşə'),
+  variety('var-f1-konfrans', 'f1', 'prd-f1-armud', 'Konfrans'),
   variety('var-f2-medrese', 'f2', 'prd-f2-uzum', 'Mədrəsə'),
-  variety('var-f2-bayansire', 'f2', 'prd-f2-uzum', 'Bayanşirə'),
+  // Switched off in the registry: new pickers leave it out, its planting on f2k2 keeps it (A3-PD gate G-6).
+  { ...variety('var-f2-bayansire', 'f2', 'prd-f2-uzum', 'Bayanşirə'), active: false },
   variety('var-f2-golden', 'f2', 'prd-f2-alma', 'Golden'),
 ];
 
-/** Product lifespan defaults (PP:55): Alma 25, Şaftalı 18, Üzüm 30. */
+const SEED_VARIETY_COUNT = VARIETIES.length;
+
+/** Drops the varieties a test or a session added through `POST /v1/varieties` (mock reset). */
+export function resetVarieties() {
+  VARIETIES.length = SEED_VARIETY_COUNT;
+}
+
+/** A user variety of the planting drawer «Digər sort…» (AN-33): the palette colour like the prototype (P:7952). */
+export const userVariety = (farmId: string, productId: string, name: string): Variety =>
+  variety(`var-${crypto.randomUUID()}`, farmId, productId, name);
+
+/** Product lifespan defaults (PP:55): Alma 25, Şaftalı 18, Üzüm 30; Nar 20 (prototype «boşsa standart: 20 il — Nar»). */
 export const LIFESPAN_DEFAULTS: Record<string, number> = {
   'prd-f1-alma': 25,
   'prd-f1-saftali': 18,
+  'prd-f1-nar': 20,
   'prd-f2-uzum': 30,
   'prd-f2-alma': 25,
 };

@@ -225,6 +225,11 @@ export function seedParties(): Party[] {
 export const PRODUCTS: Product[] = [
   { id: 'prd-f1-alma', farmId: 'f1', name: 'Alma' },
   { id: 'prd-f1-saftali', farmId: 'f1', name: 'Şaftalı' },
+  // No parcel grows these yet: the planting drawer «Məhsul» list of the owner data (Nar, Armud) and a product with no
+  // variety, which the drawer answers with «Digər sort…» (P:13282, A3-PD).
+  { id: 'prd-f1-nar', farmId: 'f1', name: 'Nar' },
+  { id: 'prd-f1-armud', farmId: 'f1', name: 'Armud' },
+  { id: 'prd-f1-findiq', farmId: 'f1', name: 'Fındıq' },
   { id: 'prd-f2-uzum', farmId: 'f2', name: 'Üzüm' },
   // Same name as on f1, so a «Bağ» change in the wizard can keep the fruit (P:13067, I-143).
   { id: 'prd-f2-alma', farmId: 'f2', name: 'Alma' },

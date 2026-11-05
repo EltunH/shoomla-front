@@ -15,10 +15,11 @@ import {
   SEASON_MAYA,
   seasonCountOf,
   seasonStatus,
+  userVariety,
   VARIETIES,
   withCounts,
 } from '../plantings';
-import { FARMS } from '../fixtures';
+import { FARMS, PRODUCTS } from '../fixtures';
 import { apiError, noContent, ok, page } from '../respond';
 import { guard, userFromRequest } from '../session';
 
@@ -62,6 +63,11 @@ const createBody = fieldsBody.extend({
   mode: z.literal('RETROSPECTIVE'),
 });
 const updateBody = fieldsBody.extend({ updatedAt: z.string() });
+const varietyBody = z.object({
+  farmId: z.string(),
+  productId: z.string(),
+  name: z.string().trim().min(1).max(80),
+});
 const lossBody = z.object({
   farmId: z.string(),
   qty: z.number().int().min(1),
@@ -457,7 +463,9 @@ export const plantingsHandlers = [
       return apiError(409, 'STALE_UPDATE', 'Planting was changed by someone else');
     }
     const { farmId, updatedAt, ...fields } = body.data;
-    if (!varietyOfFarm(fields.varietyId, farmId)) {
+    // An inactive variety is left out of new choices only; the record may keep its own (3.10 «aktiv süzgəci yeni
+    // seçimlərə»).
+    if (fields.varietyId !== found.record.varietyId && !varietyOfFarm(fields.varietyId, farmId)) {
       return apiError(422, 'VALIDATION', 'Unknown variety', { rule: '3.10.5-fk' });
     }
     const others = db.plantings.filter((planting) => planting.id !== found.record.id);
@@ -770,6 +778,39 @@ export const plantingsHandlers = [
     }
     const empty = { harvestGram: 0, youngHarvestGram: 0, costQepik: 0 };
     return ok(SEASON_MAYA[seasonId] ?? { varieties: [], totals: empty });
+  }),
+
+  // Registry 3.10: POST /v1/varieties (Sahib, Menecer). The planting drawer «Digər sort…» creates the variety first,
+  // then the planting with its id (AN-33, two calls). The name is unique within the product (PL-35, QS-005).
+  http.post(`${v1}/varieties`, async ({ request }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const body = varietyBody.safeParse(await request.json());
+    if (!body.success) {
+      return apiError(422, 'VALIDATION', z.prettifyError(body.error), {
+        details: { field: 'name' },
+      });
+    }
+    const { farmId, productId, name } = body.data;
+    if (!PRODUCTS.some((item) => item.id === productId && item.farmId === farmId)) {
+      return apiError(422, 'VALIDATION', 'Unknown product', { rule: '3.10.5-fk' });
+    }
+    const key = name.toLocaleLowerCase('az');
+    if (
+      VARIETIES.some(
+        (item) =>
+          item.farmId === farmId &&
+          item.productId === productId &&
+          item.name.toLocaleLowerCase('az') === key,
+      )
+    ) {
+      return apiError(409, 'DUPLICATE', 'Variety name exists for this product', {
+        details: { field: 'name' },
+      });
+    }
+    const created = userVariety(farmId, productId, name);
+    VARIETIES.push(created);
+    return ok(created, 201);
   }),
 
   http.get(`${v1}/varieties`, ({ request }) => {

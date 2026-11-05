@@ -13,8 +13,7 @@ export function usePlantingDrawer(farmId: string | null) {
       <PlantingDrawer farmId={farmId} target={target} onClose={() => setTarget(null)} />
     ) : null;
   return {
-    openCreate: (parcelId: string | null, pickFirstVariety = true) =>
-      setTarget({ kind: 'create', parcelId, pickFirstVariety }),
+    openCreate: (parcelId: string | null) => setTarget({ kind: 'create', parcelId }),
     openEdit: (planting: Planting) => setTarget({ kind: 'edit', planting }),
     drawer,
   };

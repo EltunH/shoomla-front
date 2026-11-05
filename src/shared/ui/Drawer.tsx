@@ -46,12 +46,16 @@ export function Drawer({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 animate-fade bg-overlay" />
+        <Dialog.Overlay className="fixed inset-0 z-50 animate-fade bg-overlay-drawer" />
         <Dialog.Content
           onInteractOutside={keepOpenOnToast}
-          {...(closeOnEscape
-            ? {}
-            : { onEscapeKeyDown: (event: KeyboardEvent) => event.preventDefault() })}
+          // Radix hears Escape on the document before the field does: an open search list takes the first Escape and
+          // closes itself, the drawer stays (owner OQ-32 a); the wizard never closes on Escape (OQ-18 b).
+          onEscapeKeyDown={(event: KeyboardEvent) => {
+            const target = event.target instanceof Element ? event.target : null;
+            if (!closeOnEscape || target?.closest('[role="combobox"][aria-expanded="true"]'))
+              event.preventDefault();
+          }}
           {...(description ? {} : { 'aria-describedby': undefined })}
           className={cn(
             'fixed inset-y-0 end-0 z-50 flex w-full animate-drawer flex-col bg-surface shadow-drawer',
@@ -67,8 +71,12 @@ export function Drawer({
                 </Dialog.Description>
               )}
             </div>
+            {/* Icon #64748b like every prototype drawer head (P:4984). */}
             <Dialog.Close asChild>
-              <IconButton label={t('common.actions.close')} icon={<X className="size-[19px]" />} />
+              <IconButton
+                label={t('common.actions.close')}
+                icon={<X className="size-[19px] text-muted" />}
+              />
             </Dialog.Close>
           </div>
           <div className="flex-1 overflow-y-auto px-6 py-[22px] lg:px-12 lg:py-[30px]">

@@ -19,6 +19,7 @@ import type {
   CreateLossRequest,
   CreateMoveRequest,
   CreatePlantingRequest,
+  CreateVarietyRequest,
   ReopenSeasonRequest,
   ReplantRequest,
   SetMaturityRequest,
@@ -102,6 +103,9 @@ export const plantingsApi = {
       query: { farmId },
       ...signalOption(signal),
     }),
+  /** Registry 3.10 `POST /v1/varieties`: the drawer «Digər sort…» (AN-33). */
+  createVariety: (body: CreateVarietyRequest) =>
+    apiRequest('/varieties', varietySchema, { method: 'POST', body }),
   create: (body: CreatePlantingRequest) =>
     apiRequest('/plantings', plantingSchema, { method: 'POST', body }),
   update: (plantingId: string, body: UpdatePlantingRequest) =>

@@ -53,7 +53,11 @@
 
 ## RESUME HERE (next session)
 
-Latest (2026-11-04): RTL-ready layout (40ab6d8) and A3-PL Əkmələr parcel panel + loss dialog (7e99525, gate 2 rounds +
+Latest (2026-11-05): A3-PD D1 planting drawer frame + place fields done (inventory `plantings-drawer-place.md`, gate
+2 rounds + closeout G-17, 357 tests). OQ-30 a / OQ-31 (research) / OQ-32 a answered. Shared fixes: Escape in an open
+picker no longer closes Drawer / Modal, pickers search names only and reopen on click, drawer overlay .38, close icon
+#64748b. Next: A3-PD D2 (mode cards + NEW stock, AN-32), scope `docs/inventory/drafts/plantings-drawer-next.md`.
+Before (2026-11-04): RTL-ready layout (40ab6d8) and A3-PL Əkmələr parcel panel + loss dialog (7e99525, gate 2 rounds +
 closeout, 301 tests). A3-sys done (AN-136). A3-PLL done 2026-11-05: Kvartallar rows + KPI cards (`GET /v1/plantings/kpis`),
 gate 2 rounds + closeout, OQ-26..OQ-29 answered, demo login yeni@ (empty orchard). Next: the remaining Əkmələr inventories (OQ-17 a), under the «Right the first time» rule (CLAUDE.md
 DoD 0). OQ-25 answered a.

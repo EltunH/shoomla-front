@@ -11,6 +11,8 @@ type FormSearchSelectProps<T extends FieldValues, N extends FieldPath<T>> = Omit
   name: N;
   /** Side effects of a new pick (reset dependent fields); SearchSelect skips a re-pick of the same option. */
   onPicked?: (value: string) => void;
+  /** Run `onPicked` on a re-pick of the chosen option too (prototype `mkSel`, P:7772). */
+  repick?: boolean;
 };
 
 /**
@@ -21,6 +23,7 @@ export function FormSearchSelect<T extends FieldValues, N extends FieldPath<T>>(
   control,
   name,
   onPicked,
+  repick = false,
   ...props
 }: FormSearchSelectProps<T, N>) {
   const {
@@ -32,6 +35,7 @@ export function FormSearchSelect<T extends FieldValues, N extends FieldPath<T>>(
       {...props}
       ref={inputRef}
       value={value}
+      {...(repick && onPicked ? { onRepick: () => onPicked(value) } : {})}
       onChange={(next) => {
         onChange(next);
         onPicked?.(next);

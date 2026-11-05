@@ -76,3 +76,21 @@ says two).
 - Double click on a row: jsdom passes without the fix (memory router updates at once); the red/green evidence is the
   live `scripts/parity/a3-pl-list/edges.mjs`.
 - Gate round 1 cost about 231k tokens / 16 min; 2 bugs, 6 risks, 3 nits, most of them rows missing from my inventory.
+
+## 2026-11-05 A3-PD D1 planting drawer, frame and place fields
+
+- Owner OQ-30 a: the create form is a draft kept in memory per signed-in user (prototype `plantForm`); a cancelled
+  edit never fills the next create (the prototype leaks it, live 2020-03-15).
+- OQ-31 (owner asked for research): place read-only on edit. The physical move is the loss dialog «Başqa yerə
+  köçürmə»; the backend never changes `parcelId` (PLAN-plantings P-l, bug #7). Sources in OWNER_QUESTIONS.
+- OQ-32 a: Escape closes an open search list first. Root cause of the old bug: Radix hears Escape on the document in
+  the capture phase, so the picker's own `stopPropagation` came too late and the whole Drawer / Modal closed.
+- Shared SearchSelect: a pick kept the focus in the field, so a second click opened nothing (prototype opens on every
+  focus click). Fixed for every picker; `onRepick` for the prototype's re-pick reset; `compact` for the planting
+  pickers (list 4px, «Tapılmadı.» 9/11). Other app pickers keep 6px; the prototype uses 4px in 35 pickers and 6px in
+  21 (not re-checked per picker, pre-existing).
+- Drawer close icon was #475569 in every drawer; prototype #64748b (P:4984). Fixed in the shared Drawer.
+- Prototype `.agri-drawer-body > * > div { margin-bottom: 4px }` from 960px (P:55) applies to every drawer; the app
+  drawers never had it. Added in the planting drawer form only; other drawers not re-measured (pre-existing).
+- Products are per orchard in the backend, so «Məhsul» lists the orchard's products (prototype: the registry's).
+- «Digər sort…»: two calls (`POST /v1/varieties`, then the planting), AN-33; a typed listed name uses that variety.

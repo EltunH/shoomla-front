@@ -750,6 +750,9 @@
       "parcelPlaceholder": "search a quarter…",
       "productPlaceholder": "search a product…",
       "varietyPlaceholder": "search a variety…",
+      "otherVariety": "Other variety…",
+      "customVarietyLabel": "Variety name",
+      "customVarietyPlaceholder": "Type the variety name — e.g. Red Gala",
       "noMatch": "Not found.",
       "ranges": "Rows (the quarter has {{count}} rows)",
       "fromRow": "first",
@@ -778,7 +781,8 @@
         "clip": "Some rows do not reach the chosen section (short rows) — a planting cannot be recorded in a section that does not exist. Remove those rows from the range.",
         "futureDate": "The planting date cannot be in the future — check the date.",
         "archived": "The quarter is archived or the variety is inactive — refresh the list.",
-        "rows": "The row range is wrong — numbers must be within the quarter’s row count, last ≥ first."
+        "rows": "The row range is wrong — numbers must be within the quarter’s row count, last ≥ first.",
+        "varietyExists": "This product already has a variety with this name — pick it from the list."
       }
     },
     "lossDialog": {
