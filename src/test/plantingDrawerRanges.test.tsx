@@ -5,6 +5,17 @@ import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
 
+/** The save once it is on: it waits for the preview answer for the form as typed (D5, P:13427). */
+async function clickSave(
+  user: ReturnType<typeof renderApp>['user'],
+  drawer: HTMLElement,
+  name = d('create'),
+) {
+  const save = within(drawer).getByRole('button', { name });
+  await waitFor(() => expect(save).toBeEnabled());
+  await user.click(save);
+}
+
 // A3-PD slice D3 behaviour table (docs/inventory/drafts/plantings-drawer-ranges.md, map wiki/prototype/Planting
 // Drawer Logic.md §3, §4, §6, §8): range lines, per-range «sort/tarix fərqləndir», the save of its groups, the strip.
 // Mock f1k1 = the owner's «Alma bağı · 1-ci kvartal»: 84 rows, 70 trees a row; Golden 1-9 11-19 21-29 31-39 41-59
@@ -221,7 +232,7 @@ test('save: each sort, date and age group becomes its own planting (P:13470-1348
   const date = within(drawer).getAllByLabelText(d('rangeDate'))[1]!;
   await user.clear(date);
   await user.type(date, '2025-04-01');
-  await user.click(within(drawer).getByRole('button', { name: d('create') }));
+  await clickSave(user, drawer);
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   const saved = db.plantings
     .filter((item) => item.parcelId === 'f2k4')
@@ -241,7 +252,7 @@ test('save: two overlapping ranges of one key are one planting, rows once (P:134
   await range(user, drawer, 0, '1', '5');
   await user.click(within(drawer).getByRole('button', { name: d('addRange') }));
   await range(user, drawer, 1, '4', '8');
-  await user.click(within(drawer).getByRole('button', { name: d('create') }));
+  await clickSave(user, drawer);
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   const saved = db.plantings.filter((item) => item.parcelId === 'f2k4');
   expect(saved.map((item) => item.rowRanges.map((r) => `${r.fromRow}-${r.toRow}`))).toEqual([
@@ -392,8 +403,9 @@ test('G-8: the rows of a save conflict read as the prototype writes them, «4–
   await range(user, drawer, 0, '1', '5');
   await user.click(within(drawer).getByRole('button', { name: d('addRange') }));
   await range(user, drawer, 1, '4', '8', '3');
-  await user.click(within(drawer).getByRole('button', { name: d('create') }));
+  // The mix banner names the rows before any save, and the save stays grey (D4 I-9, D5 P:13427).
   expect(await within(drawer).findByText(d('errors.mix', { rows: '4–5' }))).toBeInTheDocument();
+  expect(within(drawer).getByRole('button', { name: d('create') })).toBeDisabled();
 });
 
 test('G-9: a future range date is marked on that range, not on «Əkim tarixi» (R-17)', async () => {
@@ -404,7 +416,7 @@ test('G-9: a future range date is marked on that range, not on «Əkim tarixi» 
   const date = within(drawer).getByLabelText(d('rangeDate'));
   await user.clear(date);
   await user.type(date, '2099-01-01');
-  await user.click(within(drawer).getByRole('button', { name: d('create') }));
+  await clickSave(user, drawer);
   await waitFor(() =>
     expect(within(drawer).getByLabelText(d('rangeDate'))).toHaveAttribute('aria-invalid', 'true'),
   );
@@ -446,7 +458,7 @@ test('G-3 (owner OQ-34 a): an empty range is skipped, a half range is that row, 
   await user.click(within(drawer).getByRole('button', { name: d('addRange') }));
   await user.click(within(drawer).getByRole('button', { name: d('addRange') }));
   await range(user, drawer, 2, '', '6');
-  await user.click(within(drawer).getByRole('button', { name: d('create') }));
+  await clickSave(user, drawer);
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   const saved = db.plantings.filter((item) => item.parcelId === 'f2k4');
   expect(saved.map((item) => item.rowRanges)).toEqual([
@@ -457,11 +469,12 @@ test('G-3 (owner OQ-34 a): an empty range is skipped, a half range is that row, 
   ]);
 });
 
-test('G-3 (owner OQ-34 a): with every range empty nothing is saved', async () => {
+test('G-3 (owner OQ-34 a): with every range empty the save stays grey and nothing is saved', async () => {
   const { user, drawer } = await openHeader();
   await toF2k4(user, drawer);
-  await user.click(within(drawer).getByRole('button', { name: d('create') }));
-  expect(await within(drawer).findAllByRole('alert')).not.toHaveLength(0);
+  const save = within(drawer).getByRole('button', { name: d('create') });
+  expect(save).toBeDisabled();
+  await user.click(save);
   expect(db.plantings.filter((item) => item.parcelId === 'f2k4')).toEqual([]);
 });
 

@@ -5,6 +5,17 @@ import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore
 import { MODULE_PATHS, ROUTES } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
 
+/** The save once it is on: it waits for the preview answer for the form as typed (D5, P:13427). */
+async function clickSave(
+  user: ReturnType<typeof renderApp>['user'],
+  drawer: HTMLElement,
+  name = d('create'),
+) {
+  const save = within(drawer).getByRole('button', { name });
+  await waitFor(() => expect(save).toBeEnabled());
+  await user.click(save);
+}
+
 // A3-PD slice 1, gate round 1 findings (docs/inventory/gates/plantings-drawer-place.md) and the behaviour table lines
 // it found missing (G-7). Prototype P:4976-5019, P:13448-13457, P:16651-16678, P:7767-7779.
 const t = i18n.t.bind(i18n);
@@ -55,7 +66,7 @@ test('G-2: a draft of another orchard still gives the header entry its date, age
   await within(drawer).findByDisplayValue('Üzüm bağı · 1-ci parsel');
   await user.clear(field(drawer, d('treeAge')));
   await user.type(field(drawer, d('treeAge')), '4');
-  await user.type(field(drawer, d('lifespan')), '30');
+  await user.type(field(drawer, `${d('lifespan')} — ${d('lifespanHint')}`), '30');
   await user.click(within(drawer).getByRole('button', { name: t('common.actions.cancel') }));
 
   const again = await reopen(user);
@@ -63,7 +74,7 @@ test('G-2: a draft of another orchard still gives the header entry its date, age
   expect(field(again, d('parcel'))).toHaveDisplayValue('Alma bağı · 1-ci kvartal');
   expect(field(again, d('variety'))).toHaveDisplayValue('');
   expect(field(again, d('treeAge'))).toHaveValue('4');
-  expect(field(again, d('lifespan'))).toHaveValue('30');
+  expect(field(again, `${d('lifespan')} — ${d('lifespanHint')}`)).toHaveValue('30');
 });
 
 test('G-3: a listed sort pick keeps the typed name for «Digər sort…» (P:13455)', async () => {
@@ -84,7 +95,7 @@ test('G-6: an inactive sort is not offered; an edit of its planting keeps it and
   await user.click(within(panel).getByRole('button', { name: t('plantings.card.edit') }));
   const drawer = await screen.findByRole('dialog', { name: d('editTitle') });
   expect(field(drawer, d('variety'))).toHaveDisplayValue('Bayanşirə');
-  await user.click(within(drawer).getByRole('button', { name: d('save') }));
+  await clickSave(user, drawer, d('save'));
   expect(await screen.findByText(d('saved'))).toBeInTheDocument();
 
   const create = await reopen(user);
@@ -135,8 +146,8 @@ test('I-46: after a create the next header open keeps the place and sort, the ro
   await user.type(within(drawer).getByLabelText(d('fromRow')), '1');
   await user.type(within(drawer).getByLabelText(d('toRow')), '2');
   await user.type(within(drawer).getByLabelText(d('treesPerRow')), '5');
-  await user.click(within(drawer).getByRole('button', { name: d('create') }));
-  expect(await screen.findByText(d('created'))).toBeInTheDocument();
+  await clickSave(user, drawer);
+  expect(await screen.findByText(d('saved'))).toBeInTheDocument();
 
   const again = await reopen(user);
   expect(field(again, d('parcel'))).toHaveDisplayValue('Alma bağı · 3-cü kvartal');

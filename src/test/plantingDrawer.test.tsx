@@ -1,7 +1,18 @@
-import { screen, within } from '@testing-library/react';
+import { screen, within, waitFor } from '@testing-library/react';
 import i18n from 'i18next';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
+
+/** The save once it is on: it waits for the preview answer for the form as typed (D5, P:13427). */
+async function clickSave(
+  user: ReturnType<typeof renderApp>['user'],
+  drawer: HTMLElement,
+  name = d('create'),
+) {
+  const save = within(drawer).getByRole('button', { name });
+  await waitFor(() => expect(save).toBeEnabled());
+  await user.click(save);
+}
 
 // A3-PD slice 1, behaviour table in docs/inventory/plantings-drawer-place.md (prototype P:4976-5019, P:13270-13285,
 // P:13448-13457, P:16651-16678, P:13547-13549; owner OQ-30 a, OQ-31, OQ-32 a).
@@ -117,8 +128,8 @@ test('a typed new variety is created for the product and the planting saved with
   await user.type(within(drawer).getByLabelText(d('fromRow')), '1');
   await user.type(within(drawer).getByLabelText(d('toRow')), '2');
   await user.type(within(drawer).getByLabelText(d('treesPerRow')), '5');
-  await user.click(within(drawer).getByRole('button', { name: d('create') }));
-  expect(await screen.findByText(d('created'))).toBeInTheDocument();
+  await clickSave(user, drawer);
+  expect(await screen.findByText(d('saved'))).toBeInTheDocument();
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(await screen.findByText(/Qırmızı Gala/)).toBeInTheDocument();
 });
@@ -131,8 +142,8 @@ test('a typed name of an existing variety uses it, no second variety (P:13284)',
   await user.type(within(drawer).getByLabelText(d('fromRow')), '1');
   await user.type(within(drawer).getByLabelText(d('toRow')), '2');
   await user.type(within(drawer).getByLabelText(d('treesPerRow')), '5');
-  await user.click(within(drawer).getByRole('button', { name: d('create') }));
-  expect(await screen.findByText(d('created'))).toBeInTheDocument();
+  await clickSave(user, drawer);
+  expect(await screen.findByText(d('saved'))).toBeInTheDocument();
   // Reopen: the variety list has one Gala only.
   await user.click(screen.getByRole('button', { name: t('plantings.add') }));
   const again = await screen.findByRole('dialog', { name: d('newTitle') });
@@ -140,13 +151,20 @@ test('a typed name of an existing variety uses it, no second variety (P:13284)',
   expect(optionNames(again).filter((name) => /gala/i.test(name))).toEqual(['Gala']);
 });
 
-test('an empty custom name blocks the save with «required» (P:13284, P:13427)', async () => {
+test('an empty custom name keeps the save grey (P:13284, P:13427)', async () => {
   const { user, drawer } = await openHeader();
+  await pick(user, drawer, d('parcel'), 'Alma bağı · 3-cü kvartal');
   await pick(user, drawer, d('variety'), d('otherVariety'));
+  await user.type(within(drawer).getByLabelText(d('fromRow')), '1');
+  await user.type(within(drawer).getByLabelText(d('toRow')), '2');
+  await user.type(within(drawer).getByLabelText(d('treesPerRow')), '5');
   await user.type(within(drawer).getByPlaceholderText(d('customVarietyPlaceholder')), '   ');
-  await user.click(within(drawer).getByRole('button', { name: d('create') }));
-  expect(await within(drawer).findAllByText(t('validation.required'))).not.toHaveLength(0);
+  const save = within(drawer).getByRole('button', { name: d('create') });
+  await waitFor(() => expect(save).toBeDisabled());
+  await user.click(save);
   expect(screen.getByRole('dialog', { name: d('newTitle') })).toBeInTheDocument();
+  await user.type(within(drawer).getByPlaceholderText(d('customVarietyPlaceholder')), 'X');
+  await waitFor(() => expect(save).toBeEnabled());
 });
 
 test('a farm change loads that farm: first parcel, its product and first variety in its own land term (P:13449, gate G-4)', async () => {

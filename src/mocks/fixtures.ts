@@ -223,16 +223,16 @@ export function seedParties(): Party[] {
 // the mock (mocks/land.ts) the way the backend derives them in SQL.
 
 export const PRODUCTS: Product[] = [
-  { id: 'prd-f1-alma', farmId: 'f1', name: 'Alma' },
-  { id: 'prd-f1-saftali', farmId: 'f1', name: 'Şaftalı' },
+  { id: 'prd-f1-alma', farmId: 'f1', name: 'Alma', lifespanYears: 25 },
+  { id: 'prd-f1-saftali', farmId: 'f1', name: 'Şaftalı', lifespanYears: 18 },
   // No parcel grows these yet: the planting drawer «Məhsul» list of the owner data (Nar, Armud) and a product with no
   // variety, which the drawer answers with «Digər sort…» (P:13282, A3-PD).
-  { id: 'prd-f1-nar', farmId: 'f1', name: 'Nar' },
-  { id: 'prd-f1-armud', farmId: 'f1', name: 'Armud' },
-  { id: 'prd-f1-findiq', farmId: 'f1', name: 'Fındıq' },
-  { id: 'prd-f2-uzum', farmId: 'f2', name: 'Üzüm' },
+  { id: 'prd-f1-nar', farmId: 'f1', name: 'Nar', lifespanYears: 20 },
+  { id: 'prd-f1-armud', farmId: 'f1', name: 'Armud', lifespanYears: 25 },
+  { id: 'prd-f1-findiq', farmId: 'f1', name: 'Fındıq', lifespanYears: 25 },
+  { id: 'prd-f2-uzum', farmId: 'f2', name: 'Üzüm', lifespanYears: 30 },
   // Same name as on f1, so a «Bağ» change in the wizard can keep the fruit (P:13067, I-143).
-  { id: 'prd-f2-alma', farmId: 'f2', name: 'Alma' },
+  { id: 'prd-f2-alma', farmId: 'f2', name: 'Alma', lifespanYears: 25 },
 ];
 
 /**
@@ -245,7 +245,7 @@ export const LAKES: { id: string; farmId: string; name: string; source: string |
   { id: 'lake-f1-2', farmId: 'f1', name: 'Göl №2', source: 'Quyu / artezian' },
 ];
 
-export type ParcelSeed = Omit<Parcel, 'areaM2' | 'treeCount' | 'rowCount'>;
+export type ParcelSeed = Omit<Parcel, 'areaM2' | 'treeCount' | 'rowCount' | 'rowLengthCm'>;
 
 function parcelSeed(
   seed: Pick<

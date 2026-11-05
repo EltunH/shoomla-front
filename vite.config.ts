@@ -23,5 +23,7 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.mjs'],
     css: false,
+    // Drawer tests type and wait for the debounced preview; under the pre-commit load one ran 5.2 s (1.2 s alone).
+    testTimeout: 15_000,
   },
 });

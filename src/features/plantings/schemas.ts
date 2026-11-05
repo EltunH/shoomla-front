@@ -401,10 +401,8 @@ export const plantingFormSchema = z
         });
       }),
     plantDate: z.string().min(1, { error: VALIDATION_KEYS.required }),
-    treeAge: z
-      .string()
-      .trim()
-      .refine((value) => isWhole(value), { error: VALIDATION_KEYS.nonNegativeWhole }),
+    /** Empty = 0 (P:13459 `parseInt(v) || 0`). */
+    treeAge: optionalWhole,
     lifespanYears: optionalPositiveWhole,
   })
   .refine(

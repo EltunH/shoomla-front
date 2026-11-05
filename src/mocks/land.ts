@@ -34,13 +34,15 @@ export function parcelFigures(geometry: Geometry) {
   let areaCm2 = 0;
   let treeCount = 0;
   let rowCount = 0;
+  let rowLengthCm = 0;
   for (const group of geometry.rowGroups) {
     const figures = groupFigures(group, geometry);
     areaCm2 += group.rowCount * figures.landLengthCm * geometry.rowSpacingCm;
     treeCount += group.rowCount * figures.treesPerRow;
     rowCount += group.rowCount;
+    rowLengthCm = Math.max(rowLengthCm, group.lengthCm);
   }
-  return { areaM2: Math.round(areaCm2 / 10_000), treeCount, rowCount };
+  return { areaM2: Math.round(areaCm2 / 10_000), treeCount, rowCount, rowLengthCm };
 }
 
 export function parcelRows(geometry: Geometry): ParcelRowGroup[] {

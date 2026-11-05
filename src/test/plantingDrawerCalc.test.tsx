@@ -6,6 +6,17 @@ import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
 
+/** The save once it is on: it waits for the preview answer for the form as typed (D5, P:13427). */
+async function clickSave(
+  user: ReturnType<typeof renderApp>['user'],
+  drawer: HTMLElement,
+  name = d('create'),
+) {
+  const save = within(drawer).getByRole('button', { name });
+  await waitFor(() => expect(save).toBeEnabled());
+  await user.click(save);
+}
+
 // A3-PD slice D2 behaviour table (docs/inventory/plantings-drawer-calc.md): mode cards (P:4989-5000, P:13441-13447),
 // «Canlı hesablama» from the backend preview (P:5129-5143, P:13318-13440, AN-26) and the NEW sapling stock (AN-32).
 // Mock f1k1 «Alma bağı · 1-ci kvartal»: 84 rows of 210 m, trees 3 m apart (70 a row, 35 a section), rows 2,2 m apart
@@ -158,8 +169,8 @@ test('NEW save takes the saplings out of the stock (P:13538-13540, AN-32)', asyn
   await user.click(mode(drawer, 'modeNew'));
   await pickVariety(user, drawer, 'Gala');
   await rows(user, drawer, '1', '1', '2');
-  await user.click(within(drawer).getByRole('button', { name: d('create') }));
-  expect(await screen.findByText(d('created'))).toBeInTheDocument();
+  await clickSave(user, drawer);
+  expect(await screen.findByText(d('saved'))).toBeInTheDocument();
 
   const again = await reopen(user);
   expect(mode(again, 'modeNew')).toHaveAttribute('aria-pressed', 'true');
@@ -170,12 +181,20 @@ test('NEW save takes the saplings out of the stock (P:13538-13540, AN-32)', asyn
   );
 });
 
-test('NEW save with too few saplings shows the shortage (409 STOCK_INSUFFICIENT)', async () => {
+test('NEW save refused for a stock that ran out after the preview shows the shortage (409 STOCK_INSUFFICIENT)', async () => {
+  server.use(
+    http.post(`${env.apiBaseUrl}/v1/plantings`, () =>
+      HttpResponse.json(
+        { error: { code: 'STOCK_INSUFFICIENT', message: 'short', details: { shortage: 100 } } },
+        { status: 409 },
+      ),
+    ),
+  );
   const { user, drawer } = await openHeader();
   await user.click(mode(drawer, 'modeNew'));
   await pickVariety(user, drawer, 'Gala');
-  await rows(user, drawer, '1', '1', '300');
-  await user.click(within(drawer).getByRole('button', { name: d('create') }));
+  await rows(user, drawer, '1', '1', '2');
+  await clickSave(user, drawer);
   expect(
     await within(drawer).findByText(d('errors.saplingShort', { count: '100' })),
   ).toBeInTheDocument();
@@ -224,8 +243,8 @@ test('after a NEW save the materials stock shows the saplings gone (stock read r
   await user.click(mode(drawer, 'modeNew'));
   await pickVariety(user, drawer, 'Gala');
   await rows(user, drawer, '1', '1', '2');
-  await user.click(within(drawer).getByRole('button', { name: d('create') }));
-  expect(await screen.findByText(d('created'))).toBeInTheDocument();
+  await clickSave(user, drawer);
+  expect(await screen.findByText(d('saved'))).toBeInTheDocument();
 
   await router.navigate(MODULE_PATHS.materials);
   await waitFor(async () =>
@@ -240,6 +259,7 @@ test('a failed preview read shows «—» in the figures, the form stays usable'
     ),
   );
   const { user, drawer } = await openHeader();
+  await pickVariety(user, drawer, 'Gala');
   await rows(user, drawer, '1', '2');
   await waitFor(() => expect(cell(drawer, d('calcTrees'))).toBe('—'), { timeout: 8000 });
   expect(cell(drawer, d('calcRows'))).toBe('—');
@@ -315,24 +335,40 @@ test('OQ-33 b: a decimal row number is refused at once and the range counts noth
 });
 
 test('G-12: the save shortage message is announced (role alert)', async () => {
+  server.use(
+    http.post(`${env.apiBaseUrl}/v1/plantings`, () =>
+      HttpResponse.json(
+        { error: { code: 'STOCK_INSUFFICIENT', message: 'short', details: { shortage: 100 } } },
+        { status: 409 },
+      ),
+    ),
+  );
   const { user, drawer } = await openHeader();
   await user.click(mode(drawer, 'modeNew'));
   await pickVariety(user, drawer, 'Gala');
-  await rows(user, drawer, '1', '1', '300');
-  await user.click(within(drawer).getByRole('button', { name: d('create') }));
+  await rows(user, drawer, '1', '1', '2');
+  await clickSave(user, drawer);
   expect(await within(drawer).findByRole('alert')).toHaveTextContent(
     d('errors.saplingShort', { count: '100' }),
   );
 });
 
 test('G-15: the save shortage alert goes away once the form changes', async () => {
+  server.use(
+    http.post(`${env.apiBaseUrl}/v1/plantings`, () =>
+      HttpResponse.json(
+        { error: { code: 'STOCK_INSUFFICIENT', message: 'short', details: { shortage: 100 } } },
+        { status: 409 },
+      ),
+    ),
+  );
   const { user, drawer } = await openHeader();
   await user.click(mode(drawer, 'modeNew'));
   await pickVariety(user, drawer, 'Gala');
-  await rows(user, drawer, '1', '1', '300');
-  await user.click(within(drawer).getByRole('button', { name: d('create') }));
-  expect(await within(drawer).findByRole('alert')).toBeInTheDocument();
   await rows(user, drawer, '1', '1', '2');
+  await clickSave(user, drawer);
+  expect(await within(drawer).findByRole('alert')).toBeInTheDocument();
+  await rows(user, drawer, '1', '1', '3');
   expect(within(drawer).queryByText(d('errors.saplingShort', { count: '100' }))).toBeNull();
 });
 
@@ -359,7 +395,10 @@ test('G-16 / G-18: a decimal row marks its field, the asked preview counts nothi
     }),
   );
   await waitFor(() => expect(cell(drawer, d('calcRows'))).toBe('0'));
-  await user.click(within(drawer).getByRole('button', { name: d('create') }));
+  // The save stays grey (D5, P:13427); a click sends nothing.
+  const save = within(drawer).getByRole('button', { name: d('create') });
+  expect(save).toBeDisabled();
+  await user.click(save);
   expect(posts).toBe(0);
 });
 

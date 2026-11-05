@@ -7,7 +7,7 @@ import { useCurrentUser } from '@/features/auth';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { useParcelLabel, useProductName, useProductsQuery, type Parcel } from '@/features/land';
 import { errorMessageKey, isApiError } from '@/shared/api';
-import { useFieldError } from '@/shared/i18n';
+import { useFieldError, VALIDATION_KEYS } from '@/shared/i18n';
 import { cn } from '@/shared/lib/cn';
 import { formatMetres, formatNumber, formatOrdinalAz } from '@/shared/lib/format';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
@@ -44,7 +44,7 @@ import type {
 } from '../types';
 import { PlantingCalc } from './PlantingCalc';
 import { PlantingChecks } from './PlantingChecks';
-import { EMPTY_RANGE, isBadWhole } from '../rangeForm';
+import { EMPTY_RANGE, isBadWhole, isWholeText } from '../rangeForm';
 import { PlantingRanges } from './PlantingRanges';
 import { PlantingStrip } from './PlantingStrip';
 
@@ -56,7 +56,12 @@ type PlantingDrawerProps = {
   farmId: string;
   target: PlantingDrawerTarget;
   onClose: () => void;
+  /** After a save, with the (first) saved planting: the screen marks the record expanded (P:13544). */
+  onSaved?: (planting: Planting) => void;
 };
+
+/** Prototype drawer input lock (P:14786): a fast second click on the save does nothing. */
+const CLICK_LOCK_MS = 400;
 
 /** Business "today" for the date input default; the backend checks R-17 in the farm time zone. */
 const todayIso = () => {
@@ -261,7 +266,7 @@ function previewRange(range: PlantingFormValues['ranges'][number]) {
  * pre-save banners and the NEW mode are the next slices (docs/inventory/drafts/plantings-drawer-*.md); until then
  * the backend answers R-15 / R-17 after submit.
  */
-export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps) {
+export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDrawerProps) {
   const { t } = useTranslation();
   const fieldError = useFieldError();
   const user = useCurrentUser();
@@ -304,7 +309,8 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
   // A save answer (409 shortage, R-15 rows) belongs to the values it answered: shown only while the form still holds
   // them, so any change takes it away (gate G-15).
   const [savedError, setSavedError] = useState<{ text: string; values: string } | null>(null);
-  const formValuesKey = JSON.stringify(useWatch({ control: form.control }));
+  const watchedValues = useWatch({ control: form.control });
+  const formValuesKey = JSON.stringify(watchedValues);
   const formError = savedError?.values === formValuesKey ? savedError.text : null;
   const setFormError = (text: string | null) =>
     setSavedError(text === null ? null : { text, values: JSON.stringify(form.getValues()) });
@@ -318,6 +324,7 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
     watchedRanges,
     plantDate,
     treeAge,
+    lifespanYears,
   ] = useWatch({
     control: form.control,
     name: [
@@ -330,6 +337,7 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
       'ranges',
       'plantDate',
       'treeAge',
+      'lifespanYears',
     ],
   });
   // «Canlı hesablama» (AN-26): the form as typed, asked once the typing stops (shared preview debounce).
@@ -343,7 +351,8 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
     mode: isEdit ? 'RETROSPECTIVE' : mode,
     ...sortOf(varietyId, customVarietyName),
     plantDate,
-    treeAge: wholeOrNull(treeAge),
+    // An empty age is 0 (P:13459).
+    treeAge: treeAge.trim() === '' ? 0 : wholeOrNull(treeAge),
     rowRanges: watchedRanges.map(previewRange),
   };
   const { debounced: previewBody, isCurrent: previewIsCurrent } = useDebouncedBody(previewRequest);
@@ -418,14 +427,13 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
     }
     if (isApiError(error) && error.code === 'VALIDATION') {
       if (error.rule === 'R-17') {
-        // A range's own date in the future is marked on that range; else the base date (P:5046, P:5121).
+        // A range's own date in the future is marked on that range (D3 G-9); the base date is a toast (P:13464).
         const message = t('plantings.drawer.errors.futureDate');
         const late = form
           .getValues('ranges')
           .flatMap((range, index) => (range.diff && range.plantDate > todayIso() ? [index] : []));
-        if (late.length)
-          for (const index of late) form.setError(`ranges.${index}.plantDate`, { message });
-        else form.setError('plantDate', { message });
+        for (const index of late) form.setError(`ranges.${index}.plantDate`, { message });
+        if (!late.length || form.getValues('plantDate') > todayIso()) toast.error(message);
         return;
       }
       if (error.rule === 'R-15-mix') {
@@ -522,8 +530,9 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
       update.mutate(
         { planting: current, body: fields },
         {
-          onSuccess: () => {
+          onSuccess: (saved) => {
             toast.success(t('plantings.drawer.saved'));
+            onSaved?.(saved);
             onClose();
           },
           onError: handleError,
@@ -534,10 +543,11 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
     create.mutate(
       { ...fields, clientUuid, parcelId: values.parcelId, mode: values.mode },
       {
-        onSuccess: () => {
-          toast.success(t('plantings.drawer.created'));
+        onSuccess: (saved) => {
+          toast.success(t('plantings.drawer.saved'));
           // A save clears only the ranges and the typed name (P:13544).
           setDraft(user.id, { ...values, ranges: [EMPTY_RANGE], customVarietyName: '' }, drawerId);
+          onSaved?.(saved);
           onClose();
         },
         onError: handleError,
@@ -581,8 +591,32 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
     fillFirstParcel.current = true;
   };
 
-  const lifespanDefault = isEdit ? target.planting.lifespanDefault : null;
-  const rowLengths = [...new Set(parcel?.rowGroups.map((group) => formatMetres(group.lengthCm)))];
+  // The product's default productive life (P:16924, `GET /v1/products` lifespanYears).
+  const lifespanDefault =
+    products.data?.find((product) => product.id === productId)?.lifespanYears ??
+    (isEdit ? target.planting.lifespanDefault : null);
+  const ageBad = isBadWhole(treeAge);
+  const lifespanBad =
+    lifespanYears.trim() !== '' && !(isWholeText(lifespanYears) && Number(lifespanYears) >= 1);
+
+  // The save is grey until the form can be saved (P:13427, P:16662): the typed values hold, and the backend answer for
+  // the form as typed has rows and trees, no blocking check (same, needCnt, rangeBad, mix, clip) and, NEW, enough
+  // saplings. A failed preview read leaves the checks to the save (D2 I-19).
+  const answer = previewIsFresh ? preview.data : undefined;
+  const checks = answer?.checks;
+  const previewAllows =
+    (preview.isError && previewIsCurrent) ||
+    (answer !== undefined &&
+      answer.selectedRows > 0 &&
+      answer.treeCount > 0 &&
+      !checks?.rangeBad &&
+      !checks?.same.length &&
+      !checks?.needCount.length &&
+      !checks?.mix.length &&
+      !checks?.clip.length &&
+      (isEdit || mode !== 'NEW' || answer.sapling?.shortage === 0));
+  const canSave = plantingFormSchema.safeParse(watchedValues).success && previewAllows;
+  const lockedUntil = useRef(0);
   // «Alma bağı · 1-ci kvartal», sorted by label with numbers in order (kvOptsSorted, P:7765-7766).
   const parcelOptions = parcels
     .map((item) => ({
@@ -610,7 +644,7 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
             type="submit"
             form="planting-drawer"
             size="lg"
-            disabled={isPending}
+            disabled={isPending || !canSave}
             aria-busy={isPending}
           >
             {t(isEdit ? 'plantings.drawer.save' : 'plantings.drawer.create')}
@@ -620,7 +654,13 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
     >
       <form
         id="planting-drawer"
-        onSubmit={(event) => void submit(event)}
+        onSubmit={(event) => {
+          event.preventDefault();
+          // A grey save does nothing (P:14787); a second click within 400 ms neither (P:14786).
+          if (!canSave || Date.now() < lockedUntil.current) return;
+          lockedUntil.current = Date.now() + CLICK_LOCK_MS;
+          void submit(event);
+        }}
         noValidate
         // From 960px the prototype adds 4px under each row block of the drawer body (`.agri-drawer-body > * > div`,
         // P:55); the bare custom name input gets none.
@@ -837,21 +877,31 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
           </div>
         )}
 
-        <div className="grid gap-3 md:grid-cols-2">
-          <Field
-            label={t('plantings.drawer.plantDate')}
-            size="compact"
-            required
-            error={fieldError(errors.plantDate)}
-          >
-            {(control) => (
-              <Input {...control} {...form.register('plantDate')} type="date" max={todayIso()} />
+        {/* Three cells in a 1fr 1fr grid at every width: the lifespan takes half a row (P:5120-5124). */}
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <Field
+              label={t('plantings.drawer.plantDate')}
+              size="compact"
+              required
+              error={fieldError(errors.plantDate)}
+            >
+              {(control) => <Input {...control} {...form.register('plantDate')} type="date" />}
+            </Field>
+            {plantDate !== '' && plantDate < '1990-01-01' && (
+              // Not blocking (P:16925).
+              <p className="mt-[3px] text-[11px] font-semibold text-warning">
+                {t('plantings.drawer.dateBefore1990')}
+              </p>
             )}
-          </Field>
+          </div>
           <Field
             label={t('plantings.drawer.treeAge')}
             size="compact"
-            error={fieldError(errors.treeAge)}
+            error={
+              fieldError(errors.treeAge) ??
+              (ageBad ? t(VALIDATION_KEYS.nonNegativeWhole) : undefined)
+            }
           >
             {(control) => (
               <Input
@@ -862,43 +912,46 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
               />
             )}
           </Field>
+          <Field
+            label={t('plantings.drawer.lifespan')}
+            labelHint={t('plantings.drawer.lifespanHint')}
+            size="compact"
+            error={
+              fieldError(errors.lifespanYears) ??
+              (lifespanBad ? t(VALIDATION_KEYS.positiveWhole) : undefined)
+            }
+          >
+            {(control) => (
+              <Input
+                {...control}
+                {...form.register('lifespanYears')}
+                inputMode="numeric"
+                placeholder={
+                  lifespanDefault === null
+                    ? t('plantings.drawer.lifespanPlaceholderNone')
+                    : t('plantings.drawer.lifespanPlaceholder', {
+                        count: lifespanDefault,
+                        product: productName(productId),
+                      })
+                }
+              />
+            )}
+          </Field>
         </div>
-        <Field
-          label={t('plantings.drawer.lifespan')}
-          size="compact"
-          error={fieldError(errors.lifespanYears)}
-        >
-          {(control) => (
-            <Input
-              {...control}
-              {...form.register('lifespanYears')}
-              inputMode="numeric"
-              placeholder={
-                lifespanDefault === null
-                  ? t('plantings.drawer.lifespanPlaceholderNone')
-                  : t('plantings.drawer.lifespanPlaceholder', {
-                      count: lifespanDefault,
-                      product: productName(productId),
-                    })
-              }
-            />
-          )}
-        </Field>
 
-        {parcel && (
-          <div className="rounded-control border border-border bg-canvas px-3 py-[10px]">
-            <p className="text-[11px] font-semibold text-subtle">
-              {t('plantings.drawer.geometryTitle')}
-            </p>
-            <p className="mt-1 text-label text-ink-2 tnum">
-              {t('plantings.drawer.geometry', {
-                length: rowLengths.join(' / '),
-                rowSpacing: formatMetres(parcel.rowSpacingCm),
-                treeSpacing: formatMetres(parcel.treeSpacingCm),
-              })}
-            </p>
-          </div>
-        )}
+        {/* Geometry box (P:5125-5128): from the kvartal record; no kvartal = 0 m. */}
+        <div className="rounded-control border border-divider bg-canvas px-[11px] py-2">
+          <p className="text-[10.5px] font-medium text-subtle">
+            {t('plantings.drawer.geometryTitle')}
+          </p>
+          <p className="mt-0.5 text-[12.5px] font-semibold text-ink-3 tnum">
+            {t('plantings.drawer.geometry', {
+              length: formatMetres(parcel?.rowLengthCm ?? 0),
+              rowSpacing: formatMetres(parcel?.rowSpacingCm ?? 0),
+              treeSpacing: formatMetres(parcel?.treeSpacingCm ?? 0),
+            })}
+          </p>
+        </div>
 
         <PlantingCalc
           preview={preview.data}

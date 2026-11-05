@@ -13,7 +13,7 @@ import type {
   SeasonStatusDetail,
   Variety,
 } from '@/features/plantings';
-import { STAMP } from './fixtures';
+import { PRODUCTS, STAMP } from './fixtures';
 import { parcelRows } from './land';
 
 // What the backend computes in SQL (planting_tree_count, live = recorded - losses; PP:45, PP:70) and its R-15 /
@@ -98,13 +98,11 @@ export const userVariety = (farmId: string, productId: string, name: string): Va
   variety(`var-${crypto.randomUUID()}`, farmId, productId, name);
 
 /** Product lifespan defaults (PP:55): Alma 25, Şaftalı 18, Üzüm 30; Nar 20 (prototype «boşsa standart: 20 il — Nar»). */
-export const LIFESPAN_DEFAULTS: Record<string, number> = {
-  'prd-f1-alma': 25,
-  'prd-f1-saftali': 18,
-  'prd-f1-nar': 20,
-  'prd-f2-uzum': 30,
-  'prd-f2-alma': 25,
-};
+export const LIFESPAN_DEFAULTS: Record<string, number> = Object.fromEntries(
+  PRODUCTS.flatMap((product) =>
+    product.lifespanYears === null ? [] : [[product.id, product.lifespanYears]],
+  ),
+);
 
 const ranges = (...pairs: [number, number][]): RowRange[] =>
   pairs.map(([fromRow, toRow]) => ({ fromRow, toRow }));

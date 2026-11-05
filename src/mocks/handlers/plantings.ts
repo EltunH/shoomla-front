@@ -635,7 +635,14 @@ export const plantingsHandlers = [
     // AN-137: the first group keeps the planting, every other group is a new one (P:13478-13483).
     const [firstGroup, ...rest] = split.groups;
     const stamp = new Date(Math.max(Date.now(), Date.parse(updatedAt) + 1)).toISOString();
-    const next = { ...found.record, ...fields, ...firstGroup, updatedAt: stamp };
+    // An empty lifespan keeps the edited planting's own one; split-off groups take the default (P:13481, AN-137).
+    const next = {
+      ...found.record,
+      ...fields,
+      ...firstGroup,
+      lifespanYears: firstGroup?.lifespanYears ?? found.record.lifespanYears,
+      updatedAt: stamp,
+    };
     const added = rest.map((group) => ({
       ...next,
       ...group,

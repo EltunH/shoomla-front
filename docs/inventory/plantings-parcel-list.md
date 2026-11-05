@@ -26,7 +26,7 @@ Live prototype figures (Sahib, 1280):
 | Bütün bağlar | 87,6 ha · 20 kvartal | 127 214 · 19 sort | 17,9 t · mayaya girən · +1,7 t cavan |
 
 «19 sort» in «Bütün bağlar» is less than the farms' 7 + 13 + 2 + 2: the prototype counts distinct variety names
-(`c.label`, P:16689), so «Golden» in two orchards counts once. The mock does the same (`src/mocks/plantings.ts:542`).
+(`c.label`, P:16689), so «Golden» in two orchards counts once. The mock does the same (`src/mocks/plantings.ts:540`).
 
 App mock figures (MSW seed): Quba Bağı «11,1 ha · 4 kvartal», «15 446 · 6 sort», «10 t · mayaya girən · +120 kq
 cavan»; Şamaxı Bağı «9,0 ha · 3 kvartal», «26 422 · 3 sort», «— · mayaya girən · +50 kq cavan» (young-only harvest on f2k3,

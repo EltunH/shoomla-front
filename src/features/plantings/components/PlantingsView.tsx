@@ -443,8 +443,11 @@ export function PlantingsView() {
   // Plantings belong to one orchard's parcels; "all orchards" is read-only, like land.
   const canWrite = roleCanWrite && farmId !== null;
   const isViewOnly = moduleAccess(role, 'plantings') === 'view' || !roleCanWrite;
-  const drawer = usePlantingDrawer(farmId);
   const [expandedIds, setExpandedIds] = useState<ReadonlySet<string>>(new Set());
+  // After a save the record is expanded; no panel opens, so it shows where its kvartal panel is open (P:13544, gate G-1).
+  const drawer = usePlantingDrawer(farmId, (planting) =>
+    setExpandedIds((ids) => new Set(ids).add(planting.id)),
+  );
   const expanded: Expanded = {
     expandedIds,
     onToggleExpanded: (plantingId) =>

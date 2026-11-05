@@ -37,6 +37,8 @@ export const parcelSchema = z.object({
   treeCount: z.number().int(),
   /** NOT IN BACKEND YET (docs/API_NEEDS.md AN-14): total rows; the frontend must not sum rowGroups itself. */
   rowCount: z.number().int(),
+  /** NOT IN BACKEND YET (docs/API_NEEDS.md AN-138): the longest row, cm (prototype `rowLenOf`, P:7226). */
+  rowLengthCm: z.number().int(),
   /** NOT IN BACKEND YET (docs/API_NEEDS.md AN-24): tenure type for the list's Mülkiyyət column. */
   tenure: tenureTypeSchema.optional(),
   /** NOT IN BACKEND YET (docs/API_NEEDS.md AN-132): who created the parcel; null for old records. (inferred) */
@@ -77,7 +79,13 @@ export const parcelHistoryEntrySchema = z.object({
   note: z.string().nullish(),
 });
 
-export const productSchema = z.object({ id: z.string(), farmId: z.string(), name: z.string() });
+export const productSchema = z.object({
+  id: z.string(),
+  farmId: z.string(),
+  name: z.string(),
+  /** Default productive life in years (PLANTINGS_SPEC 6 `GET /v1/products`); null = none set. */
+  lifespanYears: z.number().int().nullable(),
+});
 export const lakeSchema = z.object({
   id: z.string(),
   farmId: z.string(),
