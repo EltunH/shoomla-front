@@ -147,6 +147,18 @@ const farmBody = z.object({ farmId: z.string() });
 const closeBody = farmBody.extend({ endOn: z.string(), reason: z.string().optional() });
 const reopenBody = farmBody.extend({ reason: z.string().trim().min(3) });
 
+const EMPTY_CHECKS = {
+  needCount: [],
+  same: [],
+  sameZeroLive: false,
+  rangeBad: false,
+  mix: [],
+  add: [],
+  overCap: [],
+  carve: [],
+  clip: [],
+};
+
 const farmIdOf = (request: Request) => new URL(request.url).searchParams.get('farmId');
 // The farm's day (Asia/Baku, CONVENTIONS K-16); the browser's local day stands in for it, as in the forms.
 const today = () => {
@@ -497,6 +509,8 @@ export const plantingsHandlers = [
           { ...body.data, farmId, productId },
           rowRanges,
           db.plantings.filter((planting) => planting.id !== plantingId),
+          db.losses,
+          db.plantings,
         )
       : {
           ranges: rowRanges.map(() => ({
@@ -505,6 +519,11 @@ export const plantingsHandlers = [
             needsCount: false,
           })),
           strip: [],
+          // No kvartal: every typed range is out of 1–0 (P:16926).
+          checks: {
+            ...EMPTY_CHECKS,
+            rangeBad: rowRanges.some((range) => range.fromRow !== null || range.toRow !== null),
+          },
         };
     const stock = saplingStock(farmId, productId);
     return ok({

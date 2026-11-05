@@ -10,9 +10,9 @@ without the fix and green with it; the nits are fixed or written down below.
 
 | id   | fix file:line                                            | test name                                                                                                                                      |
 | ---- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| R2-1 | src/features/plantings/components/PlantingDrawer.tsx:562 | `src/test/plantingDrawerRanges.test.tsx` «R2-1: a kvartal of the same product keeps the range sort» (red before, green after)                  |
-| R2-2 | src/features/plantings/components/PlantingDrawer.tsx:357 | «R2-2: after a section or kvartal change no answer of the old form shows» (red before, green after); «R2-2: a mode card click keeps the strip» |
-| R2-3 | src/mocks/handlers/plantings.ts:602                      | mock only, not reachable from the UI (kvartal and orchard are read-only on edit); the PATCH now refuses a range variety of another product     |
+| R2-1 | src/features/plantings/components/PlantingDrawer.tsx:563 | `src/test/plantingDrawerRanges.test.tsx` «R2-1: a kvartal of the same product keeps the range sort» (red before, green after)                  |
+| R2-2 | src/features/plantings/components/PlantingDrawer.tsx:358 | «R2-2: after a section or kvartal change no answer of the old form shows» (red before, green after); «R2-2: a mode card click keeps the strip» |
+| R2-3 | src/mocks/handlers/plantings.ts:621                      | mock only, not reachable from the UI (kvartal and orchard are read-only on edit); the PATCH now refuses a range variety of another product     |
 | R2-4 | src/features/plantings/format.ts:33                      | doc comment moved back onto `formatRowRanges`; no behaviour                                                                                    |
 | G-11 | src/features/plantings/components/PlantingRanges.tsx:185 | nit kept: the app box is `max-width:170px` as P:5042 says; why the prototype measures 168 px is not verified                                   |
 | G-13 | docs/inventory/plantings-drawer-ranges.md (I-14 gap)     | nit written down: negatives refused at once (OQ-33 b), letter case of a typed sort ignored (QS-005)                                            |

@@ -813,7 +813,29 @@
       "stripLabel": "Cərgə zolağı",
       "stripSegment": "cərgə {{rows}}",
       "axisFrom": "cərgə 1",
-      "axisTo": "cərgə {{count}}"
+      "axisTo": "cərgə {{count}}",
+      "checks": {
+        "rowLabel": "Cərgə {{rows}}:",
+        "needLine": "{{sorts}} — {{live}} ağac{{lost}} · tutum ~{{capacity}} · boş yer ~{{free}}",
+        "needLost": " ({{planted}} əkilib, −{{lost}} çıxarılıb)",
+        "planted": "əkili",
+        "needTail": "Seçdiyiniz sortu ({{sort}}) bu cərgələrə ƏLAVƏ etmək üçün intervalın YAŞIL xanasına ağac sayını yazın — mövcud sortun üstünə yazılmır, yanına qeyd olunur (tozlayıcı / sınaq ağacları).",
+        "same": "Cərgə {{rows}}: {{sort}} onsuz da {{where}} — üst-üstə yazılmır. Sayı dəyişmək üçün köhnə qeydi redaktə edin (Əkmələr siyahısında qələm ikonu).",
+        "sameWhole": "bu cərgə(lər)dədir",
+        "sameSection": "seçilmiş seksiyadadır",
+        "sameAny": "bu sort",
+        "sameZero": " Qeyd: bu sortun canlı sayı 0-dır (çıxarılıb) — yenidən əkin üçün Bağlar & Torpaq → kvartal → cərgə detalındakı İTKİ TARİXÇƏSİNDƏ «Yenidən əkin» düyməsini işlədin.",
+        "rangeBad": "Cərgə intervalı xətalıdır — rəqəmlər 1–{{count}} aralığında olmalı, son ≥ başlanğıc.",
+        "add": "Cərgə {{rows}}: {{where}} artıq başqa sort var — {{sort}} qeyd etdiyiniz sayla YANAŞI yazılacaq; mövcud sortun sayına toxunulmur.",
+        "addWhole": "cərgədə",
+        "addSection": "seçilmiş seksiyada",
+        "addAny": "yeni sort",
+        "addSections": " Xəritədə bütöv-cərgə əlavəsi 1-ci seksiyanın xanasında görünür (real yerləşmə: bütün cərgə boyu).",
+        "overLine": "mövcud {{live}} + yeni {{added}} = {{sum}} — nominal tutum ~{{capacity}}-dən artıqdır",
+        "overTail": "Bloklanmır — tozlayıcı/sınaq ağacları mövcud ağacların ARASINA əkilir. Səhvdirsə sayı düzəldin; çıxarılmış ağac varsa əvvəl itki qeyd edin.",
+        "carve": "Cərgə {{rows}} hazırda bütöv-cərgə qeydindədir. Yadda saxlayanda avtomatik bölünəcək: seçdiyiniz seksiya yeni sorta keçir, qalan seksiyalar köhnə sortda qalır (tarixçəyə düşür).",
+        "clip": "Cərgə {{rows}} seçilmiş seksiyaya çatmır (qısa cərgə) — fiziki mövcud olmayan seksiyaya əkmə yazıla bilməz. Bu cərgələri intervaldan çıxarın."
+      }
     },
     "lossDialog": {
       "title": "Ağac itkisi / köçürmə",

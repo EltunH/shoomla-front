@@ -399,18 +399,26 @@ export function previewRows(
   base: PreviewBase,
   ranges: PreviewRangeFull[],
   others: PlantingRecord[],
+  /** Losses of the parcel's plantings, for the live trees of a needCnt / overCap row (P:13369-13376). */
+  losses: PlantingLoss[] = [],
+  /** Every planting, to find a loss's planting (the edited one too, as the prototype does). */
+  plantings: PlantingRecord[] = others,
 ) {
   const rowCount = parcel.rowCount;
   const baseKey = sortKeyOf(base, base.varietyId, base.varietyName);
   const claim = new Map<number, string>();
   const mix = new Set<number>();
   const rowSort = new Map<number, string>();
-  const rowCounted = new Set<number>();
+  const rowCounted = new Map<number, number>();
+  let rangeBad = false;
   for (const range of ranges) {
     if (range.fromRow === null && range.toRow === null) continue;
     const from = range.fromRow ?? range.toRow ?? 0;
     const to = range.toRow ?? range.fromRow ?? 0;
-    if (from < 1 || to < 1 || from > rowCount || to > rowCount || from > to) continue;
+    if (from < 1 || to < 1 || from > rowCount || to > rowCount || from > to) {
+      rangeBad = true;
+      continue;
+    }
     const own = range.varietyId !== null || range.varietyName !== null;
     const sort = own ? sortKeyOf(base, range.varietyId, range.varietyName) : baseKey;
     const counted = range.treesPerRow !== null && range.treesPerRow > 0 ? range.treesPerRow : null;
@@ -420,7 +428,7 @@ export function previewRows(
       if (before !== undefined && before !== key) mix.add(row);
       claim.set(row, key);
       rowSort.set(row, sort);
-      if (counted !== null) rowCounted.add(row);
+      if (counted !== null) rowCounted.set(row, counted);
     }
   }
   // Rows of the other plantings: whole-row sorts and section sorts, in seed order (P:13342-13346).
@@ -445,6 +453,9 @@ export function previewRows(
     sectionIndex === null || lengthInRow(parcel, row, sectionIndex) > 0;
   const conflict = new Set<number>(mix);
   const needCount = new Set<number>();
+  const same = new Set<number>();
+  const added = new Set<number>();
+  const carve = new Set<number>();
   for (const row of claim.keys()) {
     if (!reaches(row)) continue;
     const sort = rowSort.get(row) || baseKey;
@@ -453,9 +464,15 @@ export function previewRows(
       sectionIndex === null
         ? [...(whole.get(row) ?? []), ...[...(cells?.values() ?? [])].flat()]
         : (cells?.get(sectionIndex) ?? []);
-    if (!there.length) continue;
-    if (there.includes(sort)) conflict.add(row);
-    else if (!rowCounted.has(row)) {
+    if (!there.length) {
+      if (sectionIndex !== null && whole.get(row)?.length) carve.add(row);
+      continue;
+    }
+    if (there.includes(sort)) {
+      same.add(row);
+      conflict.add(row);
+    } else if (rowCounted.has(row)) added.add(row);
+    else {
       needCount.add(row);
       conflict.add(row);
     }
@@ -495,7 +512,138 @@ export function previewRows(
     if (last && last.state === cell.state && last.color === cell.color) last.toRow = row;
     else strip.push({ ...cell, fromRow: row, toRow: row });
   }
-  return { ranges: rangesOut, strip };
+  const checks = previewChecks({
+    parcel,
+    sectionIndex,
+    others: others.filter((other) => other.parcelId === parcel.id),
+    losses,
+    plantings,
+    rows: { needCount, same, added, carve, mix, rowCounted },
+    clip: [...claim.keys()].filter((row) => !reaches(row)),
+    rangeBad,
+  });
+  return { ranges: rangesOut, strip, checks };
+}
+
+const sortedRows = (rows: Iterable<number>) => [...rows].toSorted((a, b) => a - b);
+const nameOf = (varietyId: string) => VARIETIES.find((item) => item.id === varietyId)?.name ?? '';
+
+/** Consecutive rows with equal figures as one line (`_rowsGrp`, P:13389-13392). */
+function groupRows<T>(rows: number[], figures: (row: number) => T) {
+  const out: { fromRow: number; toRow: number; value: T; key: string }[] = [];
+  for (const row of rows) {
+    const value = figures(row);
+    const key = JSON.stringify(value);
+    const last = out.at(-1);
+    if (last?.key === key && last.toRow === row - 1) last.toRow = row;
+    else out.push({ fromRow: row, toRow: row, value, key });
+  }
+  return out.map(({ fromRow, toRow, value }) => ({ ...value, fromRow, toRow }));
+}
+
+/**
+ * The pre-save banners (P:13341-13417): live trees of a taken row are its planted trees less the losses spread over
+ * the loss rows (one row takes all; a range takes up to each row's trees in order, the rest on the last row); the
+ * capacity is the section's trees, or the row length ÷ tree spacing (at least 1).
+ */
+function previewChecks(input: {
+  parcel: Parcel;
+  sectionIndex: number | null;
+  others: PlantingRecord[];
+  losses: PlantingLoss[];
+  plantings: PlantingRecord[];
+  rows: {
+    needCount: Set<number>;
+    same: Set<number>;
+    added: Set<number>;
+    carve: Set<number>;
+    mix: Set<number>;
+    rowCounted: Map<number, number>;
+  };
+  clip: number[];
+  rangeBad: boolean;
+}) {
+  const { parcel, sectionIndex, others, rows } = input;
+  const lostOn = new Map<number, { total: number; bySort: Map<string, number> }>();
+  for (const loss of input.losses) {
+    const planting = input.plantings.find((item) => item.id === loss.plantingId);
+    if (!planting || planting.parcelId !== parcel.id || loss.fromRow === null) continue;
+    const from = loss.fromRow;
+    const to = loss.toRow ?? from;
+    const book = (row: number, qty: number) => {
+      const cell = lostOn.get(row) ?? { total: 0, bySort: new Map<string, number>() };
+      cell.total += qty;
+      cell.bySort.set(planting.varietyId, (cell.bySort.get(planting.varietyId) ?? 0) + qty);
+      lostOn.set(row, cell);
+    };
+    let rest = loss.qty;
+    for (let row = from; row <= to && rest > 0; row += 1) {
+      const take = from === to ? rest : Math.min(rest, plantedIn(planting, parcel, row));
+      if (take <= 0) continue;
+      book(row, take);
+      rest -= take;
+    }
+    if (rest > 0) book(to, rest);
+  }
+  const onRow = (row: number) =>
+    others.filter(
+      (other) =>
+        (sectionIndex === null || other.sectionIndex === sectionIndex) &&
+        other.rowRanges.some((range) => row >= range.fromRow && row <= range.toRow),
+    );
+  const existing = (row: number) => {
+    const here = onRow(row);
+    const sorts = [...new Set(here.map((other) => other.varietyId))];
+    const planted = here.reduce((sum, other) => sum + plantedIn(other, parcel, row), 0);
+    const cell = lostOn.get(row);
+    const lostRaw =
+      sectionIndex === null
+        ? (cell?.total ?? 0)
+        : sorts.reduce((sum, sort) => sum + (cell?.bySort.get(sort) ?? 0), 0);
+    const lost = Math.min(lostRaw, planted);
+    return { sorts, planted, lost, live: Math.max(0, planted - lost) };
+  };
+  const capacity = (row: number) =>
+    sectionIndex !== null
+      ? lengthInRow(parcel, row, sectionIndex) > 0
+        ? treesInRow(parcel, row, sectionIndex)
+        : 0
+      : Math.max(1, Math.round(lengthInRow(parcel, row, null) / parcel.treeSpacingCm));
+  const needCount = groupRows(sortedRows(rows.needCount), (row) => {
+    const here = existing(row);
+    const cap = capacity(row);
+    return {
+      sorts: here.sorts.map(nameOf),
+      live: here.live,
+      planted: here.planted,
+      lost: here.lost,
+      capacity: cap,
+      free: Math.max(0, cap - here.live),
+    };
+  });
+  const overRows = sortedRows(rows.added).filter(
+    (row) => existing(row).live + (rows.rowCounted.get(row) ?? 0) > capacity(row),
+  );
+  const overCap = groupRows(overRows, (row) => {
+    const live = existing(row).live;
+    const add = rows.rowCounted.get(row) ?? 0;
+    return { live, added: add, sum: live + add, capacity: capacity(row) };
+  });
+  const same = sortedRows(rows.same);
+  return {
+    needCount,
+    same,
+    sameZeroLive: same.some((row) => {
+      const here = existing(row);
+      return here.lost > 0 && here.live <= 0;
+    }),
+    rangeBad: input.rangeBad,
+    mix: sortedRows(rows.mix),
+    add: sortedRows(rows.added),
+    overCap,
+    carve: sortedRows(rows.carve),
+    clip: sortedRows(input.clip),
+  };
 }
 
 /** A saved range with its overrides (AN-137); a missing key = the base value. */

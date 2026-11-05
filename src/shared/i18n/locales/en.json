@@ -813,7 +813,29 @@
       "stripLabel": "Row strip",
       "stripSegment": "row {{rows}}",
       "axisFrom": "row 1",
-      "axisTo": "row {{count}}"
+      "axisTo": "row {{count}}",
+      "checks": {
+        "rowLabel": "Row {{rows}}:",
+        "needLine": "{{sorts}} — {{live}} trees{{lost}} · capacity ~{{capacity}} · free room ~{{free}}",
+        "needLost": " ({{planted}} planted, −{{lost}} removed)",
+        "planted": "planted",
+        "needTail": "To ADD the chosen variety ({{sort}}) to these rows, enter the tree count in the range's GREEN cell — it is not written over the existing variety but recorded beside it (pollinator / trial trees).",
+        "same": "Row {{rows}}: {{sort}} is already {{where}} — it is not written twice. To change the count, edit the old record (pencil icon in the Plantings list).",
+        "sameWhole": "in these row(s)",
+        "sameSection": "in the chosen section",
+        "sameAny": "this variety",
+        "sameZero": " Note: this variety has 0 live trees (removed) — to replant, use «Replant» in the LOSS HISTORY of the row detail under Orchards & Land → quarter.",
+        "rangeBad": "The row range is wrong — numbers must be within 1–{{count}}, last ≥ first.",
+        "add": "Row {{rows}}: {{where}} already holds another variety — {{sort}} is recorded BESIDE it with the count you entered; the existing variety's count is not touched.",
+        "addWhole": "the row",
+        "addSection": "the chosen section",
+        "addAny": "the new variety",
+        "addSections": " On the map a whole-row addition shows in the 1st section's cell (real placement: the whole row).",
+        "overLine": "existing {{live}} + new {{added}} = {{sum}} — over the nominal capacity ~{{capacity}}",
+        "overTail": "Not blocked — pollinator/trial trees are planted BETWEEN the existing trees. If wrong, fix the count; if trees were removed, record the loss first.",
+        "carve": "Row {{rows}} is currently in a whole-row record. On save it is split automatically: the chosen section moves to the new variety, the other sections keep the old one (goes to history).",
+        "clip": "Row {{rows}} does not reach the chosen section (short row) — a planting cannot be written to a section that does not exist. Remove these rows from the range."
+      }
     },
     "lossDialog": {
       "title": "Tree loss / move",

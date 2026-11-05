@@ -43,6 +43,7 @@ import type {
   Variety,
 } from '../types';
 import { PlantingCalc } from './PlantingCalc';
+import { PlantingChecks } from './PlantingChecks';
 import { EMPTY_RANGE, isBadWhole } from '../rangeForm';
 import { PlantingRanges } from './PlantingRanges';
 import { PlantingStrip } from './PlantingStrip';
@@ -817,6 +818,17 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
         <PlantingStrip
           rowCount={parcel?.rowCount ?? 0}
           strip={sameForm ? (preview.data?.strip ?? []) : []}
+        />
+        <PlantingChecks
+          checks={sameForm ? (preview.data?.checks ?? null) : null}
+          rowCount={parcel?.rowCount ?? 0}
+          sortName={
+            varietyId === CUSTOM_VARIETY
+              ? customVarietyName.trim()
+              : (productVarieties.find((item) => item.id === varietyId)?.name ?? '')
+          }
+          inSection={sectionIndex !== ''}
+          hasSections={Boolean(parcel?.sectionLengthsCm)}
         />
 
         {formError && (

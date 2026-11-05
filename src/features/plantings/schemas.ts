@@ -154,6 +154,45 @@ export const plantingPreviewSchema = z.object({
       }),
     )
     .default([]),
+  /**
+   * The pre-save banners (slice D4, P:13341-13417): runs of rows with their figures for needCount (sort names, live /
+   * planted / lost trees, capacity, free room) and overCap (live + added = sum over the capacity), row lists for the
+   * rest; `sameZeroLive` = a «same» row whose trees are all lost; `rangeBad` = a range out of 1..rows or reversed.
+   */
+  checks: z
+    .object({
+      needCount: z.array(
+        z.object({
+          fromRow: z.number().int(),
+          toRow: z.number().int(),
+          sorts: z.array(z.string()),
+          live: z.number().int(),
+          planted: z.number().int(),
+          lost: z.number().int(),
+          capacity: z.number().int(),
+          free: z.number().int(),
+        }),
+      ),
+      same: z.array(z.number().int()),
+      sameZeroLive: z.boolean(),
+      rangeBad: z.boolean(),
+      mix: z.array(z.number().int()),
+      add: z.array(z.number().int()),
+      overCap: z.array(
+        z.object({
+          fromRow: z.number().int(),
+          toRow: z.number().int(),
+          live: z.number().int(),
+          added: z.number().int(),
+          sum: z.number().int(),
+          capacity: z.number().int(),
+        }),
+      ),
+      carve: z.array(z.number().int()),
+      clip: z.array(z.number().int()),
+    })
+    .nullable()
+    .default(null),
 });
 
 /** GET /v1/plantings/{id}/delete-check: what blocks or follows a delete (AN-39, P:13553-13565). */
