@@ -555,3 +555,18 @@ Back to [[index]].
 - Verify: `npm run verify` green (377 tests, guards: 6 complete inventories). Pages: [[Plantings and Seasons]],
   [[Module Status]], [[API Needs]], [[Open Questions]], [[index]].
 
+## [2026-11-05] build | Planting drawer logic map and A3-PD D3: ranges, per-range sort, strip
+- Logic map [[Planting Drawer Logic]] (P:5019-5128, P:13288-13551, helpers), live-checked on the owner export; repo
+  `5a1225f`. D3 was then built from the map only, with no re-read of the prototype code.
+- Inventory `docs/inventory/plantings-drawer-ranges.md` (23 rows), 14 tests red first; repo `88080f9`. AN-26 grows
+  (per-range automatic trees, «needs a count», strip runs), AN-137 new (per-range overrides split into plantings).
+- Gate round 1 fail (7 bugs: label colour, remove button, empty / half range and 0 refused at save, a hidden range sort
+  saved on another product, strip joined on state not colour, rows written «4, 5», a future range date marked on the
+  base date; risks: stale per-range answers, unreachable mock states); owner OQ-34 a. Round 2 confirmed them and found
+  R2-1 / R2-2, two side effects of my own fixes (range sort cleared on a same-product kvartal; answers of the old form
+  after a section / kvartal change), closed with red-then-green tests in `plantings-drawer-ranges.closeout.md`.
+- Lesson: a fix that clears or reuses state needs the opposite case tested too (same product keeps, other product
+  clears; same form shows, other form hides); round 2 found exactly those. Earlier inventories' refs renumbered by
+  line content in the same slice.
+- Verify: `npm run verify` green (407 tests, guards: 7 complete inventories). Pages: [[Plantings and Seasons]],
+  [[Module Status]], [[API Needs]], [[Open Questions]], [[Planting Drawer Logic]], [[index]].

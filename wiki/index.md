@@ -21,13 +21,12 @@ DoD 0, `docs/process/INVENTORY.md` «Behaviour table and tests first», [[Workin
 (b8eefb9), RTL-ready layout (40ab6d8), Əkmələr parcel panel + loss dialog (7e99525, bfb5a5e closeout, see
 [[Plantings and Seasons]]), A3-sys (no app control edits or deletes a system row; rule and AN-136 in [[Registry]]
 «System rows»), A3-PLL Kvartallar list + KPIs (`7ab312b`, OQ-27..OQ-29), A3-PD planting drawer slice D1 frame + place fields
-(`481a7f2`, OQ-30..OQ-32), slice D2 mode cards + live calculation (`14a1edf`, OQ-33). Next, first task (owner 2026-11-05): write the prototype logic map
-`wiki/prototype/Planting Drawer Logic.md` for the rest of the drawer (P:5019-5128, P:13288-13545), complete and exact
-enough that a slice never re-reads the prototype code ([[Working Rules]] «Prototype logic map»); then A3-PD slice D3 (row
-ranges, «sort/tarix fərqləndir», strip) from that map, then D4-D5 (scope in repo
+(`481a7f2`, OQ-30..OQ-32), slice D2 mode cards + live calculation (`14a1edf`, OQ-33), the prototype logic map [[Planting Drawer Logic]] (`5a1225f`),
+slice D3 row ranges + per-range sort + strip (`88080f9`, OQ-34 a, AN-137). Next: A3-PD D4 (pre-save banners, map §5)
+and D5 (date / age / lifespan, save gate, map §7-§8), each read from [[Planting Drawer Logic]] only (scope in repo
 `docs/inventory/drafts/plantings-drawer-next.md`), then the other Əkmələr inventories (OQ-17 a: close / reopen, sort
 modal, replant, loss void, delete confirm), then the rest of `docs/AUDIT_2026-11-03.md` group A. Super Admin (phase SA) is last.
-No open owner question (OQ-33 answered b). Latest entry in [[log]]; repo `progress.md`
+No open owner question (OQ-34 answered a). Latest entry in [[log]]; repo `progress.md`
 «RESUME HERE». `.claude/` stays untracked on purpose.
 
 ## Start here

@@ -3,6 +3,19 @@ type: module
 updated: 2026-11-05
 tags: [module, plantings, seasons]
 ---
+> **A3-PD D3 (2026-11-05, repo `88080f9`): drawer row ranges, per-range sort and strip.** Inventory
+> `docs/inventory/plantings-drawer-ranges.md` (gate 2 rounds + closeout), built from [[Planting Drawer Logic]] §3, §4,
+> §6, §8. `PlantingRanges.tsx`: label with its grey row count, range lines (reverse warning at once, «avto N» /
+> «avto min–max» / amber «ağac sayını yazın!» from the preview, 32px remove), «sort/tarix fərqləndir» per range (sort
+> picker without «Əsas sort», typed «sort adı», date, age; on clears, off drops), «İnterval əlavə et», help with two
+> bold parts. `PlantingStrip.tsx`: runs from the preview joined by shown colour, red for same / needCount / mix, axis.
+> Save: ranges carry `varietyId` / `plantDate` / `treeAge` overrides and the backend makes one planting per sort, date
+> and age (AN-137, mock `groupRanges`); typed range sorts are created first (AN-33); 422 `R-15-mix` shows the
+> prototype text with rows as «4–5» (`formatRowList`, also for R-15). Owner OQ-34 a: empty range skipped, half range =
+> that row, 0 a row = automatic. A range shows only the preview answer to itself as typed now; a kvartal / section /
+> sort / date / age change empties the strip until the new answer. A change to another product clears range sorts
+> (the prototype keeps them shown). Mock f2k4 has rows of 100 m and 60 m and two sections (0,64 ha).
+>
 > **Logic map (2026-11-05):** the planting drawer's prototype logic is in [[Planting Drawer Logic]]; drawer slices read
 > it instead of the prototype code.
 >

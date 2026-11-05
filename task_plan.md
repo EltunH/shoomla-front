@@ -395,7 +395,7 @@ the owner reviews the report.
     the prototype code. Verify: every D3-D5 element of `docs/inventory/drafts/plantings-drawer-next.md` is in the map
     with its P:line.
   - Logic map done 2026-11-05 (`wiki/prototype/Planting Drawer Logic.md`, live checks in it).
-  - D3 (in_progress) row ranges, per-range «sort/tarix fərqləndir», strip (P:5020-5061, PL-33).
+  - D3 (complete 2026-11-05, `88080f9`, gate 2 rounds + closeout, OQ-34 a) row ranges, per-range «sort/tarix fərqləndir», strip (P:5020-5061, PL-33).
   - D4 (pending) pre-save banners + live calc via preview (P:5062-5135, AN-26, PL-34).
   - D5 (pending) date / age / lifespan, old-date warning, geometry, save state and save (P:5119-5128, P:13427, PL-05).
 - Verify: every finding has prototype and code evidence; no claim without a tool result.

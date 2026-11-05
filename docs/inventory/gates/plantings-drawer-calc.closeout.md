@@ -13,8 +13,8 @@ I-17 gap. The rows for G-1, G-2 and G-5 repeat the round 2 confirmation so the g
 | ---- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | G-1  | src/features/plantings/components/PlantingCalc.tsx:27    | `src/test/plantingDrawerCalc.test.tsx` «G-1: NEW with a failed read never shows «✓ Anbarda kifayət edir»» (round 2: fixed)       |
 | G-2  | src/features/plantings/components/PlantingCalc.tsx:27    | `src/test/plantingDrawerCalc.test.tsx` «G-2: while the answer for a new mode or product loads …» (round 2: fixed)                |
-| G-5  | src/features/plantings/components/PlantingDrawer.tsx:208 | `src/test/plantingDrawerCalc.test.tsx` «OQ-33 b: a decimal row number is refused at once …» (round 2: fixed)                     |
-| G-15 | src/features/plantings/components/PlantingDrawer.tsx:269 | `src/test/plantingDrawerCalc.test.tsx` «G-15: the save shortage alert goes away once the form changes» (red before, green after) |
+| G-5  | src/features/plantings/components/PlantingDrawer.tsx:237 | `src/test/plantingDrawerCalc.test.tsx` «OQ-33 b: a decimal row number is refused at once …» (round 2: fixed)                     |
+| G-15 | src/features/plantings/components/PlantingDrawer.tsx:307 | `src/test/plantingDrawerCalc.test.tsx` «G-15: the save shortage alert goes away once the form changes» (red before, green after) |
 
 G-15 evidence: the test failed with the alert kept in plain state until the next submit; it passes now that the alert
 belongs to the values it answered (shown only while the form still holds them; no effect, so the React compiler keeps
