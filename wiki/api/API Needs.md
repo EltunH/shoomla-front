@@ -89,13 +89,13 @@ AN-26..AN-44 are `PLANTINGS_SPEC.md` section 9 `AN-new-1..19` (AN-new-n = AN-(25
 
 | ID | Need | Why | Ref | Mocked as | Status |
 |---|---|---|---|---|---|
-| AN-26 | Planting dry run (`POST /v1/plantings?dryRun=true` or preview): selected rows, gross trees, area, per-row R-15 class (same / needCount / add / carve / clip / overCap with capacity and free space) | F1 live calc and banners (P-13, P-14) | AN-new-1, P:4976-5057 | not mocked; drawer shows server 409 / 422 after submit | open |
+| AN-26 | Planting preview `POST /v1/plantings/preview {farmId, parcelId or null, plantingId, sectionIndex, productId, mode, rowRanges as typed}` -> `{selectedRows, treeCount, areaM2, sapling{stock, shortage} or null}`; D4 adds the per-row R-15 classes | F1 live calc and banners | AN-new-1, P:4976-5143 | mocked 2026-11-05 (A3-PD D2): rows, trees, area, NEW stock; banners still after submit until D4 | open |
 | AN-27 | Planting area (m²) on list / card | «Sahə» per planting (P-23) | AN-new-2, P:1094 | not shown | open |
 | AN-28 | Current age / life stage / life % per planting, or owner drops it (№44) | accordion stage chip (P-21) | AN-new-3, P:1098-1099 | stored age at purchase only | open |
 | AN-29 | Plantings summary per orchard (and per parcel): planted area, live trees, variety count | KPI row, list column (P-30, P-31, P-33) | AN-new-4, P:16479-16485 | KPI cards «tezliklə» (Q17) | open |
 | AN-30 | Harvest this season per parcel (mature / young split) and orchard total | KPI, list, panel (P-32) | AN-new-5, P:16465 | KPI / list cells «tezliklə» (Q17) | open |
 | AN-31 | Replant maximum (free space) for a loss | F5 «maksimum N» (C10) | AN-new-6, P:6566 | replant dialog without «maksimum N»; count defaults to the loss qty, backend clamps (422 `details.max`) | open |
-| AN-32 | Sapling stock per product for an orchard (or confirm the materials endpoint) | F1 NEW mode (P-6) | AN-new-7, P:5050-5056 | NEW mode card «tezliklə» (Q17) | open |
+| AN-32 | Sapling stock per product for an orchard (seedling batches linked to a product); NEW create takes the trees out oldest batch first, 409 `STOCK_INSUFFICIENT` `details.shortage`; stock rows always belong to an orchard (the prototype also counts orchard-less saplings) - confirm | F1 NEW mode | AN-new-7, P:5136-5141, P:13423, P:13538-13540 | mocked 2026-11-05 (A3-PD D2) | open |
 | AN-33 | «Digər sort…»: two calls, registry `POST /v1/varieties {farmId, productId, name}` (Sahib, Menecer; trimmed, unique within the product, 409 `DUPLICATE` `details.field=name`), then `POST /v1/plantings` with its id (inferred) | P-12, A3-PD D1 | AN-new-8, S5:79 | mocked 2026-11-05 (`src/mocks/handlers/plantings.ts`); a listed name uses that sort; a failed planting save reuses the created one | open |
 | AN-34 | Error code / details for rejected carve-outs | P-16 | AN-new-9, S5:68 | generic error | open |
 | AN-35 | Auto «yeri doldurulub» when a planting fully covers a loss, or drop it | P-19 | AN-new-10, P:13349-13358 | not built | open |

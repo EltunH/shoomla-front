@@ -542,3 +542,16 @@ Back to [[index]].
 - Verify: `npm run verify` green (357 tests, guards: 5 complete inventories). Pages: [[Plantings and Seasons]],
   [[Module Status]], [[API Needs]], [[Open Questions]], [[SearchSelect]], [[Drawer]], [[Modal]], [[index]].
 
+## [2026-11-05] build | A3-PD planting drawer D2: mode cards and live calculation
+- Inventory `docs/inventory/plantings-drawer-calc.md` (30 rows), 12 + 7 tests red first; repo `14a1edf`. The slice took
+  the calc box too: the NEW stock line and verdict live in it and read its tree count (P:13423-13440).
+- Backend preview `POST /v1/plantings/preview` (AN-26) for rows / trees / area and the NEW sapling stock (AN-32); NEW
+  save takes the saplings out FIFO and refreshes the materials screens. Owner OQ-33 b (decimal row number refused).
+- Gate round 1 fail (1 bug: a failed read showed a green verdict; risks: a stale count next to a new product, the
+  decimal row reading, wrong P-lines); round 2 fail on one risk (a save error stayed after the form changed), closed
+  with test in `plantings-drawer-calc.closeout.md`. Gate cost about 220k + 216k tokens.
+- Lesson: every later slice moves the lines earlier inventories cite; renumber the refs by line content in the same
+  slice, and check duplicate lines by hand.
+- Verify: `npm run verify` green (377 tests, guards: 6 complete inventories). Pages: [[Plantings and Seasons]],
+  [[Module Status]], [[API Needs]], [[Open Questions]], [[index]].
+

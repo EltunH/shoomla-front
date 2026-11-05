@@ -167,7 +167,7 @@ jurnalına düşür». Footer «Əkməni yarat» / «Yadda saxla».
 
 | Field (AZ label) | Form value | Client validation (`plantingFormSchema`) | Sent as |
 |---|---|---|---|
-| mode cards «Mövcud əkinin qeydi» / «Yeni əkin» | - | create only; «Yeni əkin» is [[ComingSoon]] (AN-32) until slice D2 | `mode: 'RETROSPECTIVE'` always |
+| mode cards «Mövcud əkinin qeydi» / «Yeni əkin» | `mode` | create only (P:4989-4998); header keeps the draft's mode, parcel entries start «Mövcud» | `mode: 'RETROSPECTIVE' or 'NEW'`; NEW takes the saplings out of the stock, oldest batch first, 409 `STOCK_INSUFFICIENT` `details.shortage` when short (AN-32) |
 | «Bağ» | `farmId` | the user's orchards (P:7898); a change loads that orchard: first kvartal, its product, first sort (P:13449); read-only on edit (OQ-31) | the mutation's `farmId` |
 | «Kvartal» | `parcelId` | required; search picker sorted by label (P:7766), no «×»; a pick (also of the same one, P:7772) sets the product and first sort and clears the section; read-only on edit (OQ-31, PLAN-plantings P-l) | `parcelId` (create only) |
 | «Hara əkilib» (only if the parcel has sections) | `sectionIndex` '' or '1'.. | - | `sectionIndex` null or 1-based number |
@@ -180,6 +180,11 @@ jurnalına düşür». Footer «Əkməni yarat» / «Yadda saxla».
 | «Məhsuldar ömür (il) — istəyə görə» | `lifespanYears` | '' or whole ≥ 1 | number or null |
 | geometry box | - | read only: «Cərgə uz. X m · cərgə arası Y m · ağac arası Z m» | - |
 
+- «Canlı hesablama» (`PlantingCalc.tsx`, P:5129-5143): selected rows, trees, area from `POST /v1/plantings/preview`
+  (AN-26, mocked) 300 ms after the typing stops; NEW adds «Anbarda ting (product)» and «✓ Anbarda kifayət edir» /
+  «✗ Çatmır — N ting əskik» (AN-32), shown only for the answer to the current form («…» / «Ehtiyat yoxlanılır…»
+  while it loads, «—» / «Ehtiyat yoxlanılmadı …» after a failed read). A decimal row number is refused at once and its
+  range counts nothing (owner OQ-33 b). A save error is shown only while the form holds the values it answered.
 - One variety per save: «sort/tarix fərqləndir» is slice D3 (P-11). Slices D2-D5 (mode cards and NEW stock, row
   ranges and strip, banners and live calculation, date / age / lifespan and the save state) are scoped in repo
   `docs/inventory/drafts/plantings-drawer-next.md`; D1 (frame and place fields) is `docs/inventory/plantings-drawer-place.md`.
