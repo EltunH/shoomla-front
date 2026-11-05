@@ -22,7 +22,7 @@ const rangesState = (p) =>
       const block = line.parentElement;
       const ins = [...line.querySelectorAll('input')];
       const [, to, tpr] = ins;
-      const warn = [...block.querySelectorAll('span, p')].find((s) => vis(s) && /Son cərgə başlanğıcdan/.test(s.innerText));
+      const warn = [...block.querySelectorAll('span')].find((s) => vis(s) && /Son cərgə başlanğıcdan/.test(s.innerText));
       const toggle = [...block.querySelectorAll('button')].find((b) => vis(b) && /fərqləndir/.test(b.innerText));
       const diffInputs = [...block.querySelectorAll('input')].filter((i) => vis(i) && !ins.includes(i));
       return {

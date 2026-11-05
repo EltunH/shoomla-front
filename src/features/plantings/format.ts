@@ -29,6 +29,18 @@ export function lossRows(loss: Pick<PlantingLoss, 'fromRow' | 'toRow'>): string 
     : `${String(loss.fromRow)}–${String(loss.toRow)}`;
 }
 
+/** Row numbers as the prototype writes them (`rangeStr`, P:8902-8907): sorted, runs joined, «1–3, 7». */
+export function formatRowList(rows: number[]): string {
+  const sorted = [...new Set(rows)].toSorted((a, b) => a - b);
+  const runs: RowRange[] = [];
+  for (const row of sorted) {
+    const last = runs.at(-1);
+    if (last && last.toRow === row - 1) last.toRow = row;
+    else runs.push({ fromRow: row, toRow: row });
+  }
+  return formatRowRanges(runs);
+}
+
 /** «1–9, 11–19, 60»: display of the stored ranges as the prototype compresses them (P:8764-8769). */
 export function formatRowRanges(rowRanges: RowRange[]): string {
   return rowRanges

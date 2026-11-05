@@ -336,7 +336,13 @@ export function seedParcels(): ParcelSeed[] {
       position: 2,
       rowSpacingCm: 400,
       treeSpacingCm: 200,
-      rowGroups: [{ rowCount: 20, lengthCm: 10_000 }],
+      // Two row lengths and two sections, so the drawer's «avto 30–50» and a row too short for a section (avto 0, clip)
+      // are reachable like in the owner data (gate D3 G-10).
+      rowGroups: [
+        { rowCount: 10, lengthCm: 10_000 },
+        { rowCount: 10, lengthCm: 6_000 },
+      ],
+      sectionLengthsCm: [6_000, 4_000],
     }),
   ];
 }

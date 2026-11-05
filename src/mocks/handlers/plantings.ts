@@ -6,6 +6,7 @@ import { db } from '../db';
 import {
   FULL_ROWS_LOSSES,
   grossTrees,
+  groupRanges,
   LIFESPAN_DEFAULTS,
   liveOnRows,
   moveRanges,
@@ -14,6 +15,7 @@ import {
   plantingSeasons,
   plantingViolation,
   previewFigures,
+  previewRows,
   SEASON_MAYA,
   seasonCountOf,
   seasonStatus,
@@ -50,6 +52,10 @@ const rangeBody = z.object({
   fromRow: z.number().int().min(1),
   toRow: z.number().int().min(1),
   treesPerRow: z.number().int().min(1).nullable().optional(),
+  // «sort/tarix fərqləndir» overrides (AN-137): one planting per variety, date and age.
+  varietyId: z.string().optional(),
+  plantDate: z.string().optional(),
+  treeAge: z.number().int().min(0).optional(),
 });
 const fieldsBody = z.object({
   farmId: z.string(),
@@ -72,11 +78,19 @@ const previewBody = z.object({
   sectionIndex: z.number().int().min(1).nullable(),
   productId: z.string(),
   mode: z.enum(['RETROSPECTIVE', 'NEW']),
+  varietyId: z.string().nullable(),
+  varietyName: z.string().nullable(),
+  plantDate: z.string(),
+  treeAge: z.number().int().nullable(),
   rowRanges: z.array(
     z.object({
       fromRow: z.number().int().nullable(),
       toRow: z.number().int().nullable(),
       treesPerRow: z.number().int().nullable(),
+      varietyId: z.string().nullable(),
+      varietyName: z.string().nullable(),
+      plantDate: z.string().nullable(),
+      treeAge: z.number().int().nullable(),
     }),
   ),
 });
@@ -183,6 +197,19 @@ function violationResponse(violation: NonNullable<ReturnType<typeof plantingViol
     ...(violation.field ? { details: { field: violation.field } } : {}),
   });
 }
+
+/** The body's ranges as plantings: one per variety, date and age (AN-137). */
+function splitBody<F extends Omit<z.infer<typeof fieldsBody>, 'farmId'>>(fields: F) {
+  const { groups, mix } = groupRanges(fields, fields.rowRanges);
+  return { mix, groups: groups.map((group) => ({ ...fields, ...group })) };
+}
+
+/** Two ranges claim one row with another sort / date / age or count (P:13331): refused, the rows named. */
+const mixResponse = (rows: number[]) =>
+  apiError(422, 'VALIDATION', `Rows ${rows.join(', ')} are claimed twice`, {
+    rule: 'R-15-mix',
+    details: { rows },
+  });
 
 /** The open season year of a parcel's product, else this year (maturity is read for that season). */
 const seasonYearOf = (farmId: string, productId: string) =>
@@ -457,15 +484,32 @@ export const plantingsHandlers = [
     if (denied) return denied;
     const body = previewBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
-    const { farmId, parcelId, sectionIndex, productId, mode, rowRanges } = body.data;
+    const { farmId, parcelId, plantingId, sectionIndex, productId, mode, rowRanges } = body.data;
     const parcel = parcelId === null ? null : parcelOf(parcelId, farmId);
     if (parcelId !== null && !parcel) return apiError(404, 'NOT_FOUND', 'Parcel not found');
     const figures = parcel
       ? previewFigures(parcel, sectionIndex, rowRanges)
       : { selectedRows: 0, treeCount: 0, areaM2: 0 };
+    const rows = parcel
+      ? previewRows(
+          parcel,
+          sectionIndex,
+          { ...body.data, farmId, productId },
+          rowRanges,
+          db.plantings.filter((planting) => planting.id !== plantingId),
+        )
+      : {
+          ranges: rowRanges.map(() => ({
+            autoTreesMin: null,
+            autoTreesMax: null,
+            needsCount: false,
+          })),
+          strip: [],
+        };
     const stock = saplingStock(farmId, productId);
     return ok({
       ...figures,
+      ...rows,
       sapling: mode === 'NEW' ? { stock, shortage: Math.max(0, figures.treeCount - stock) } : null,
     });
   }),
@@ -484,16 +528,28 @@ export const plantingsHandlers = [
       if (parcel) return ok(withCounts(existing, parcel, db.losses), 201); // idempotent retry
     }
     const parcel = parcelOf(fields.parcelId, farmId);
-    if (!parcel || !varietyOfFarm(fields.varietyId, farmId)) {
+    const split = splitBody(fields);
+    if (
+      !parcel ||
+      split.groups.some(
+        (group) =>
+          !varietyOfFarm(group.varietyId, farmId) ||
+          varietyOfFarm(group.varietyId, farmId)?.productId !==
+            varietyOfFarm(fields.varietyId, farmId)?.productId,
+      )
+    ) {
       return apiError(422, 'VALIDATION', 'Unknown parcel or variety', { rule: '3.10.5-fk' });
     }
-    const violation = plantingViolation(fields, parcel, db.plantings, today());
-    if (violation) return violationResponse(violation);
+    if (split.mix.length) return mixResponse(split.mix);
+    for (const group of split.groups) {
+      const violation = plantingViolation(group, parcel, db.plantings, today());
+      if (violation) return violationResponse(violation);
+    }
     const now = new Date().toISOString();
     const productId = VARIETIES.find((item) => item.id === fields.varietyId)?.productId ?? '';
     if (fields.mode === 'NEW') {
       // NEW takes the saplings out of the stock, oldest batch first (P:13538-13540); short = refused.
-      let need = grossTrees(fields, parcel);
+      let need = split.groups.reduce((sum, group) => sum + grossTrees(group, parcel), 0);
       const stock = saplingStock(farmId, productId);
       if (need > stock) {
         return apiError(409, 'STOCK_INSUFFICIENT', 'Not enough saplings in stock', {
@@ -509,16 +565,20 @@ export const plantingsHandlers = [
         );
       }
     }
-    const created = {
+    // AN-137: one planting per variety, date and age; the response is the first one.
+    const created = split.groups.map((group) => ({
       ...fields,
+      ...group,
       id: `pl-${crypto.randomUUID()}`,
       lifespanDefault: LIFESPAN_DEFAULTS[productId] ?? null,
       createdAt: now,
       updatedAt: now,
-    };
-    db.createdByClient.set(clientUuid, created.id);
-    db.plantings = [...db.plantings, created];
-    return ok(withCounts(created, parcel, db.losses), 201);
+    }));
+    const [first] = created;
+    if (!first) return apiError(422, 'VALIDATION', 'No row range');
+    db.createdByClient.set(clientUuid, first.id);
+    db.plantings = [...db.plantings, ...created];
+    return ok(withCounts(first, parcel, db.losses), 201);
   }),
 
   http.patch(`${v1}/plantings/:id`, async ({ request, params }) => {
@@ -532,20 +592,42 @@ export const plantingsHandlers = [
       return apiError(409, 'STALE_UPDATE', 'Planting was changed by someone else');
     }
     const { farmId, updatedAt, ...fields } = body.data;
+    const split = splitBody(fields);
     // An inactive variety is left out of new choices only; the record may keep its own (3.10 «aktiv süzgəci yeni
     // seçimlərə»).
-    if (fields.varietyId !== found.record.varietyId && !varietyOfFarm(fields.varietyId, farmId)) {
+    if (
+      split.groups.some(
+        (group) =>
+          (group.varietyId !== found.record.varietyId && !varietyOfFarm(group.varietyId, farmId)) ||
+          // A range variety must be of the planting's product (gate R2-3).
+          (group.varietyId !== fields.varietyId &&
+            varietyOfFarm(group.varietyId, farmId)?.productId !==
+              VARIETIES.find((item) => item.id === fields.varietyId)?.productId),
+      )
+    ) {
       return apiError(422, 'VALIDATION', 'Unknown variety', { rule: '3.10.5-fk' });
     }
+    if (split.mix.length) return mixResponse(split.mix);
     const others = db.plantings.filter((planting) => planting.id !== found.record.id);
-    const violation = plantingViolation(fields, found.parcel, others, today());
-    if (violation) return violationResponse(violation);
-    const next = {
-      ...found.record,
-      ...fields,
-      updatedAt: new Date(Math.max(Date.now(), Date.parse(updatedAt) + 1)).toISOString(),
-    };
-    db.plantings = db.plantings.map((planting) => (planting.id === next.id ? next : planting));
+    for (const group of split.groups) {
+      const violation = plantingViolation(group, found.parcel, others, today());
+      if (violation) return violationResponse(violation);
+    }
+    // AN-137: the first group keeps the planting, every other group is a new one (P:13478-13483).
+    const [firstGroup, ...rest] = split.groups;
+    const stamp = new Date(Math.max(Date.now(), Date.parse(updatedAt) + 1)).toISOString();
+    const next = { ...found.record, ...fields, ...firstGroup, updatedAt: stamp };
+    const added = rest.map((group) => ({
+      ...next,
+      ...group,
+      id: `pl-${crypto.randomUUID()}`,
+      mode: 'RETROSPECTIVE' as const,
+      createdAt: stamp,
+    }));
+    db.plantings = [
+      ...db.plantings.map((planting) => (planting.id === next.id ? next : planting)),
+      ...added,
+    ];
     return ok(withCounts(next, found.parcel, db.losses));
   }),
 

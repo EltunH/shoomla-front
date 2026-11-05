@@ -59,9 +59,10 @@ test('a second variety in a planted row needs a tree count (backend R-15)', asyn
   await user.click(await within(drawer).findByRole('option', { name: 'Fuji' }));
   await user.type(within(drawer).getByLabelText(t('plantings.drawer.fromRow')), '1');
   await user.type(within(drawer).getByLabelText(t('plantings.drawer.toRow')), '3');
+  // The rows read as the prototype writes them, «1–3» (rangeStr P:8902, gate D3 G-8).
   await user.click(within(drawer).getByRole('button', { name: t('plantings.drawer.create') }));
   expect(
-    await within(drawer).findByText(t('plantings.drawer.errors.needCount', { rows: '1, 2, 3' })),
+    await within(drawer).findByText(t('plantings.drawer.errors.needCount', { rows: '1–3' })),
   ).toBeInTheDocument();
 
   await user.type(within(drawer).getByLabelText(t('plantings.drawer.treesPerRow')), '4');

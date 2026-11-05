@@ -78,7 +78,11 @@ export function useRowTreesQuery(
 export function usePlantingPreviewQuery(body: PlantingPreviewRequest | null) {
   return useQuery({
     queryKey: body ? plantingKeys.preview(body) : [...plantingKeys.all, 'preview', null],
-    queryFn: ({ signal }) => plantingsApi.preview(body as PlantingPreviewRequest, signal),
+    // The answer keeps the request it answers, so a range shows only its own figures while a newer one loads.
+    queryFn: async ({ signal }) => ({
+      ...(await plantingsApi.preview(body as PlantingPreviewRequest, signal)),
+      request: body as PlantingPreviewRequest,
+    }),
     enabled: body !== null,
     placeholderData: keepPreviousData,
   });

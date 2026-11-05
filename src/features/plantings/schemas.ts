@@ -126,6 +126,34 @@ export const plantingPreviewSchema = z.object({
   treeCount: z.number().int(),
   areaM2: z.number().int(),
   sapling: z.object({ stock: z.number().int(), shortage: z.number().int() }).nullable(),
+  /**
+   * Per request range, in order (slice D3, P:13296-13299, P:13404-13408): the geometric trees of one row of its rows
+   * (min and max; null = nothing to count), and whether one of its rows holds another sort and needs a typed count.
+   */
+  ranges: z
+    .array(
+      z.object({
+        autoTreesMin: z.number().int().nullable(),
+        autoTreesMax: z.number().int().nullable(),
+        needsCount: z.boolean(),
+      }),
+    )
+    .default([]),
+  /**
+   * The row strip (P:13429-13436): runs of rows with one state and colour. SELECTED = the form's rows, CONFLICT = form
+   * rows the save refuses (same sort there, a count missing, or two ranges claiming them differently), TAKEN = rows
+   * of other plantings, FREE = empty. `color` = the variety colour (null = grey).
+   */
+  strip: z
+    .array(
+      z.object({
+        fromRow: z.number().int(),
+        toRow: z.number().int(),
+        state: z.enum(['FREE', 'TAKEN', 'SELECTED', 'CONFLICT']),
+        color: z.string().nullable(),
+      }),
+    )
+    .default([]),
 });
 
 /** GET /v1/plantings/{id}/delete-check: what blocks or follows a delete (AN-39, P:13553-13565). */
@@ -270,6 +298,11 @@ const optionalPositiveWhole = z
     error: VALIDATION_KEYS.positiveWhole,
   });
 
+const optionalWhole = z
+  .string()
+  .trim()
+  .refine((value) => value === '' || isWhole(value), { error: VALIDATION_KEYS.nonNegativeWhole });
+
 /** «Digər sort…» in the variety picker (prototype `__custom`, P:13282): the variety is typed by name. */
 export const CUSTOM_VARIETY = '__custom';
 
@@ -291,16 +324,43 @@ export const plantingFormSchema = z
       .array(
         z
           .object({
-            fromRow: positiveWhole,
-            toRow: positiveWhole,
-            treesPerRow: optionalPositiveWhole,
+            // Owner OQ-34 a (P:13320-13325): an empty range is skipped, one side typed is that row, 0 a row = automatic.
+            fromRow: optionalPositiveWhole,
+            toRow: optionalPositiveWhole,
+            treesPerRow: optionalWhole,
+            /** «sort/tarix fərqləndir» (P:5039-5048): this range has its own sort, date or age; '' = the base one. */
+            diff: z.boolean(),
+            varietyId: z.string(),
+            customVarietyName: z.string(),
+            plantDate: z.string(),
+            treeAge: optionalWhole,
           })
-          .refine((range) => Number(range.toRow) >= Number(range.fromRow), {
-            path: ['toRow'],
-            error: VALIDATION_KEYS.rangeOrder,
-          }),
+          .refine(
+            (range) =>
+              !range.fromRow || !range.toRow || Number(range.toRow) >= Number(range.fromRow),
+            {
+              path: ['toRow'],
+              error: VALIDATION_KEYS.rangeOrder,
+            },
+          )
+          .refine(
+            (range) =>
+              !range.diff ||
+              range.varietyId !== CUSTOM_VARIETY ||
+              range.customVarietyName.trim() !== '',
+            { path: ['customVarietyName'], error: VALIDATION_KEYS.required },
+          ),
       )
-      .min(1),
+      .min(1)
+      .superRefine((ranges, context) => {
+        // Nothing to save when every range is empty (P:13427 `plantSelRows.length > 0`).
+        if (ranges.some((range) => range.fromRow.trim() || range.toRow.trim())) return;
+        context.addIssue({
+          code: 'custom',
+          path: [0, 'fromRow'],
+          message: VALIDATION_KEYS.required,
+        });
+      }),
     plantDate: z.string().min(1, { error: VALIDATION_KEYS.required }),
     treeAge: z
       .string()

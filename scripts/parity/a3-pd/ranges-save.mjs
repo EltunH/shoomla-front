@@ -7,6 +7,8 @@ const side = process.argv[2] ?? 'proto';
 const width = Number(process.argv[3] ?? 1280);
 const kvartal = process.argv[4];
 const browser = await chromium.launch();
+const o = side === 'app' ? -51 : 0;
+const r = (n) => String(n + o);
 const d = (p) => drawerOf(p, side);
 
 const strip = (p) =>
@@ -46,40 +48,51 @@ try {
       show(`strip ${label}`, await strip(p));
     }
   } else {
+    // The app's free rows are on f2k4 (Şamaxı Bağı, rows 1-20); the owner data's on «Şaftalı bağı · 2-ci kvartal» 52-65.
+    if (side === 'app') {
+      await d(p).locator('select').first().selectOption({ label: 'Şamaxı Bağı' });
+      await p.waitForTimeout(800);
+    }
     await pick(p, side, 'kvartal axtar…', kvartal);
-    await fillRange(p, 0, '52', '56');
+    await fillRange(p, 0, r(52), r(56));
     show('A rows 52-56', await strip(p));
     await d(p).getByRole('button', { name: /İnterval əlavə et/ }).click();
-    await fillRange(p, 1, '55', '59');
+    await fillRange(p, 1, r(55), r(59));
     show('B 52-56 and 55-59 same key (no conflict)', await strip(p));
-    await fillRange(p, 1, '55', '59', '3');
+    await fillRange(p, 1, r(55), r(59), '3');
     show('C 55-59 with 3 a row (mix on 55-56)', await strip(p));
-    await fillRange(p, 1, '57', '59', '');
+    await fillRange(p, 1, r(57), r(59), '');
     await d(p).getByRole('button', { name: /sort\/tarix fərqləndir/ }).nth(1).click();
     await p.waitForTimeout(300);
     await d(p).getByPlaceholder('sort axtar…').nth(1).click();
     await p.waitForTimeout(200);
-    await p.locator('[data-selbox] > div > div, [role="option"]').filter({ hasText: /^Redhaven$/ }).first().click();
+    await p.locator('[data-selbox] > div > div, [role="option"]').filter({ hasText: side === 'app' ? /^Digər sort…$/ : /^Redhaven$/ }).first().click();
     await p.waitForTimeout(500);
+    if (side === 'app') {
+      await d(p).getByPlaceholder('sort adı').fill('Redhaven');
+      await p.waitForTimeout(700);
+    }
     show('D 57-59 Redhaven', await strip(p));
     await d(p).getByRole('button', { name: /sort\/tarix fərqləndir/ }).nth(0).click();
     await p.waitForTimeout(300);
     await d(p).getByPlaceholder('yaş').nth(0).fill('3');
     await p.waitForTimeout(500);
     show('E range 1 age 3', await strip(p));
-    await p.getByRole('button', { name: /^(Əkməni yarat|Yadda saxla)$/ }).click();
-    await p.waitForTimeout(1200);
-    // The kvartal's planting lines after the save: one record per sort|date|age.
-    const lines = await p.evaluate(() => {
-      const out = [];
-      for (const k of Object.keys(localStorage)) {
-        let v; try { v = JSON.parse(localStorage.getItem(k)); } catch { continue; }
-        const list = v && Array.isArray(v.userEkmeler) ? v.userEkmeler : null;
-        if (list) out.push(...list.filter((e) => /Redhaven|Cresthaven/.test(e.sort) && String(e.id).startsWith('ue17')).map((e) => ({ key: k, sort: e.sort, rows: e.rowRanges, date: e.plantDateIso, age: e.treeAge, kv: e.kvartalId })));
-      }
-      return out;
-    });
-    show('F after save', lines);
+    if (side === 'proto') {
+      await p.getByRole('button', { name: /^(Əkməni yarat|Yadda saxla)$/ }).click();
+      await p.waitForTimeout(1200);
+      // The kvartal's planting lines after the save: one record per sort|date|age.
+      const lines = await p.evaluate(() => {
+        const out = [];
+        for (const k of Object.keys(localStorage)) {
+          let v; try { v = JSON.parse(localStorage.getItem(k)); } catch { continue; }
+          const list = v && Array.isArray(v.userEkmeler) ? v.userEkmeler : null;
+          if (list) out.push(...list.filter((e) => /Redhaven|Cresthaven/.test(e.sort) && String(e.id).startsWith('ue17')).map((e) => ({ key: k, sort: e.sort, rows: e.rowRanges, date: e.plantDateIso, age: e.treeAge, kv: e.kvartalId })));
+        }
+        return out;
+      });
+      show('F after save', lines);
+    }
   }
 } finally {
   await browser.close();

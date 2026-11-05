@@ -1,13 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { NotebookPen, Plus, Sprout, Trash2 } from 'lucide-react';
+import { NotebookPen, Sprout } from 'lucide-react';
 import { useEffect, useEffectEvent, useRef, useState, type ChangeEvent } from 'react';
-import { useFieldArray, useForm, useWatch } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { useParcelLabel, useProductName, useProductsQuery, type Parcel } from '@/features/land';
 import { errorMessageKey, isApiError } from '@/shared/api';
-import { useFieldError, VALIDATION_KEYS } from '@/shared/i18n';
+import { useFieldError } from '@/shared/i18n';
 import { cn } from '@/shared/lib/cn';
 import { formatMetres, formatNumber, formatOrdinalAz } from '@/shared/lib/format';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
@@ -17,7 +17,6 @@ import {
   Drawer,
   Field,
   FormSearchSelect,
-  IconButton,
   Input,
   Select,
   toast,
@@ -33,6 +32,7 @@ import {
   useVarietiesQuery,
 } from '../api/usePlantingQueries';
 import { useActiveParcels } from '../hooks/useActiveParcels';
+import { formatRowList } from '../format';
 import { CUSTOM_VARIETY, plantingFormSchema } from '../schemas';
 import { usePlantingDraftStore } from '../store/usePlantingDraftStore';
 import type {
@@ -43,6 +43,9 @@ import type {
   Variety,
 } from '../types';
 import { PlantingCalc } from './PlantingCalc';
+import { EMPTY_RANGE, isBadWhole } from '../rangeForm';
+import { PlantingRanges } from './PlantingRanges';
+import { PlantingStrip } from './PlantingStrip';
 
 export type PlantingDrawerTarget =
   /** `parcelId` null = the header «Yeni əkmə»; a parcel = the list, panel and land entries (P:16678, P:10747). */
@@ -53,8 +56,6 @@ type PlantingDrawerProps = {
   target: PlantingDrawerTarget;
   onClose: () => void;
 };
-
-const EMPTY_RANGE = { fromRow: '', toRow: '', treesPerRow: '' };
 
 /** Business "today" for the date input default; the backend checks R-17 in the farm time zone. */
 const todayIso = () => {
@@ -120,7 +121,9 @@ function toFormValues(
         '',
       varietyId: planting.varietyId,
       customVarietyName: '',
+      // An edit shows no override: every «sort/tarix fərqləndir» is off (P:13550).
       ranges: planting.rowRanges.map((range) => ({
+        ...EMPTY_RANGE,
         fromRow: String(range.fromRow),
         toRow: String(range.toRow),
         treesPerRow: range.treesPerRow == null ? '' : String(range.treesPerRow),
@@ -161,15 +164,35 @@ function toFormValues(
   };
 }
 
-function toFields(values: PlantingFormValues, varietyId: string): PlantingFields {
+/**
+ * The form as the API takes it. A range with «sort/tarix fərqləndir» on sends only what it sets; the backend makes one
+ * planting per variety, date and age (AN-137, P:13470-13483). `rangeVarietyIds[i]` = the resolved sort of range i.
+ */
+function toFields(
+  values: PlantingFormValues,
+  varietyId: string,
+  rangeVarietyIds: (string | null)[],
+): PlantingFields {
   return {
     varietyId,
     sectionIndex: values.sectionIndex === '' ? null : Number(values.sectionIndex),
-    rowRanges: values.ranges.map((range) => ({
-      fromRow: Number(range.fromRow),
-      toRow: Number(range.toRow),
-      treesPerRow: range.treesPerRow === '' ? null : Number(range.treesPerRow),
-    })),
+    // Owner OQ-34 a: an empty range is left out, one side typed is that row, 0 a row = automatic (P:13320-13325).
+    rowRanges: values.ranges.flatMap((range, index) => {
+      const from = range.fromRow.trim() || range.toRow.trim();
+      const to = range.toRow.trim() || range.fromRow.trim();
+      if (!from) return [];
+      const perRow = Number(range.treesPerRow || '0');
+      return [
+        {
+          fromRow: Number(from),
+          toRow: Number(to),
+          treesPerRow: perRow > 0 ? perRow : null,
+          ...(rangeVarietyIds[index] ? { varietyId: rangeVarietyIds[index] } : {}),
+          ...(range.diff && range.plantDate ? { plantDate: range.plantDate } : {}),
+          ...(range.diff && range.treeAge.trim() !== '' ? { treeAge: Number(range.treeAge) } : {}),
+        },
+      ];
+    }),
     plantDate: values.plantDate,
     treeAge: Number(values.treeAge),
     lifespanYears: values.lifespanYears === '' ? null : Number(values.lifespanYears),
@@ -192,27 +215,43 @@ const isFormField = (field: string | undefined): field is keyof PlantingFormValu
 function overlapOf(error: unknown) {
   if (!isApiError(error) || error.code !== 'OVERLAP_CONFLICT') return null;
   const details = (error.details ?? {}) as { rows?: unknown; kind?: unknown };
-  const rows = Array.isArray(details.rows) ? details.rows.join(', ') : '';
+  const rows = Array.isArray(details.rows) ? formatRowList(details.rows.map(Number)) : '';
   const kind = typeof details.kind === 'string' ? details.kind.toUpperCase() : '';
   return { rows, isSame: kind === 'SAME' };
 }
 
 const dirty = { shouldDirty: true } as const;
 
-const isWholeText = (value: string) => /^\d+$/.test(value.trim());
-/** A typed row field that is not a whole number (owner OQ-33 b: refused at once, «1.5» is never read as 1). */
-const isBadWhole = (value: string) => value.trim() !== '' && !isWholeText(value);
-const wholeOrNull = (value: string) => (isWholeText(value) ? Number(value) : null);
+const wholeOrNull = (value: string) => (/^\d+$/.test(value.trim()) ? Number(value) : null);
 
-/** A range for the preview: one refused field and the whole range counts nothing (OQ-33 b). */
-function previewRange(range: { fromRow: string; toRow: string; treesPerRow: string }) {
-  if ([range.fromRow, range.toRow, range.treesPerRow].some(isBadWhole)) {
-    return { fromRow: null, toRow: null, treesPerRow: null };
+/** A sort as the preview reads it: a listed variety, or the typed «Digər sort…» name (P:13284, P:13316). */
+const sortOf = (varietyId: string, customName: string) =>
+  varietyId === CUSTOM_VARIETY
+    ? { varietyId: null, varietyName: customName.trim() }
+    : { varietyId: varietyId || null, varietyName: null };
+
+/**
+ * A range for the preview: one refused field and the whole range counts nothing (OQ-33 b); its own sort / date / age
+ * only while «sort/tarix fərqləndir» is on (P:13316-13318), else null = the base.
+ */
+function previewRange(range: PlantingFormValues['ranges'][number]) {
+  const rows = [range.fromRow, range.toRow, range.treesPerRow].some(isBadWhole)
+    ? { fromRow: null, toRow: null, treesPerRow: null }
+    : {
+        fromRow: wholeOrNull(range.fromRow),
+        toRow: wholeOrNull(range.toRow),
+        treesPerRow: wholeOrNull(range.treesPerRow),
+      };
+  if (!range.diff) {
+    return { ...rows, varietyId: null, varietyName: null, plantDate: null, treeAge: null };
   }
   return {
-    fromRow: wholeOrNull(range.fromRow),
-    toRow: wholeOrNull(range.toRow),
-    treesPerRow: wholeOrNull(range.treesPerRow),
+    ...rows,
+    ...(range.varietyId === ''
+      ? { varietyId: null, varietyName: null }
+      : sortOf(range.varietyId, range.customVarietyName)),
+    plantDate: range.plantDate || null,
+    treeAge: wholeOrNull(range.treeAge),
   };
 }
 
@@ -248,8 +287,8 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
   const createVariety = useCreateVarietyMutation(activeFarmId);
   // One idempotency key per drawer: a retried POST after a lost response does not create a second planting.
   const [clientUuid] = useState(() => crypto.randomUUID());
-  // A variety created by «Digər sort…» before a failed planting save is reused on the retry.
-  const [createdVariety, setCreatedVariety] = useState<Variety | null>(null);
+  // Varieties created by «Digər sort…» before a failed planting save are reused on the retry.
+  const [createdVarieties, setCreatedVarieties] = useState<Variety[]>([]);
 
   // Edit saves against the newest copy in the cache, so a retry after 409 STALE_UPDATE sends the fresh lock.
   const current = isEdit
@@ -261,7 +300,6 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
     values: toFormValues(target, farmId, entry.parcels, entryVarieties.data, draft),
     resetOptions: { keepDirtyValues: true },
   });
-  const ranges = useFieldArray({ control: form.control, name: 'ranges' });
   // A save answer (409 shortage, R-15 rows) belongs to the values it answered: shown only while the form still holds
   // them, so any change takes it away (gate G-15).
   const [savedError, setSavedError] = useState<{ text: string; values: string } | null>(null);
@@ -269,24 +307,64 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
   const formError = savedError?.values === formValuesKey ? savedError.text : null;
   const setFormError = (text: string | null) =>
     setSavedError(text === null ? null : { text, values: JSON.stringify(form.getValues()) });
-  const [parcelId, productId, varietyId, mode, sectionIndex, watchedRanges] = useWatch({
+  const [
+    parcelId,
+    productId,
+    varietyId,
+    customVarietyName,
+    mode,
+    sectionIndex,
+    watchedRanges,
+    plantDate,
+    treeAge,
+  ] = useWatch({
     control: form.control,
-    name: ['parcelId', 'productId', 'varietyId', 'mode', 'sectionIndex', 'ranges'],
+    name: [
+      'parcelId',
+      'productId',
+      'varietyId',
+      'customVarietyName',
+      'mode',
+      'sectionIndex',
+      'ranges',
+      'plantDate',
+      'treeAge',
+    ],
   });
   // «Canlı hesablama» (AN-26): the form as typed, asked once the typing stops (shared preview debounce).
-  const { debounced: previewBody, isCurrent: previewIsCurrent } =
-    useDebouncedBody<PlantingPreviewRequest>({
-      farmId: activeFarmId,
-      // No kvartal: the figures are 0 and NEW still shows the stock (P:5136, gate G-3).
-      parcelId: parcelId || null,
-      plantingId: isEdit ? target.planting.id : null,
-      sectionIndex: sectionIndex === '' ? null : Number(sectionIndex),
-      productId,
-      mode: isEdit ? 'RETROSPECTIVE' : mode,
-      rowRanges: watchedRanges.map(previewRange),
-    });
+  const previewRequest: PlantingPreviewRequest = {
+    farmId: activeFarmId,
+    // No kvartal: the figures are 0 and NEW still shows the stock (P:5136, gate G-3).
+    parcelId: parcelId || null,
+    plantingId: isEdit ? target.planting.id : null,
+    sectionIndex: sectionIndex === '' ? null : Number(sectionIndex),
+    productId,
+    mode: isEdit ? 'RETROSPECTIVE' : mode,
+    ...sortOf(varietyId, customVarietyName),
+    plantDate,
+    treeAge: wholeOrNull(treeAge),
+    rowRanges: watchedRanges.map(previewRange),
+  };
+  const { debounced: previewBody, isCurrent: previewIsCurrent } = useDebouncedBody(previewRequest);
   const preview = usePlantingPreviewQuery(previewBody);
   const previewIsFresh = isFreshAnswer(preview, previewIsCurrent);
+
+  // Per range, only the answer to that same range as typed now (gate G-6): after a remove or an edit the old answer of
+  // another range never shows here; the range reads «avto —» until its own answer comes.
+  const answeredRequest = preview.data?.request;
+  // The last answer is for this form apart from its ranges (kvartal, section, sort, date, age): else nothing of
+  // it shows, the strip stays empty and every range reads «avto —» until the new answer (gate R2-2).
+  const sameForm =
+    answeredRequest !== undefined &&
+    // The mode reads only the sapling stock, so a mode card click keeps the strip and the ranges.
+    JSON.stringify({ ...answeredRequest, mode: null, rowRanges: [] }) ===
+      JSON.stringify({ ...previewRequest, mode: null, rowRanges: [] });
+  const ownRanges = watchedRanges.map((range, index) =>
+    sameForm &&
+    JSON.stringify(answeredRequest.rowRanges[index]) === JSON.stringify(previewRange(range))
+      ? preview.data?.ranges[index]
+      : undefined,
+  );
 
   const parcel = parcels.find((item) => item.id === parcelId);
   const productVarieties = (varieties.data ?? []).filter(
@@ -339,7 +417,23 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
     }
     if (isApiError(error) && error.code === 'VALIDATION') {
       if (error.rule === 'R-17') {
-        form.setError('plantDate', { message: t('plantings.drawer.errors.futureDate') });
+        // A range's own date in the future is marked on that range; else the base date (P:5046, P:5121).
+        const message = t('plantings.drawer.errors.futureDate');
+        const late = form
+          .getValues('ranges')
+          .flatMap((range, index) => (range.diff && range.plantDate > todayIso() ? [index] : []));
+        if (late.length)
+          for (const index of late) form.setError(`ranges.${index}.plantDate`, { message });
+        else form.setError('plantDate', { message });
+        return;
+      }
+      if (error.rule === 'R-15-mix') {
+        const { rows } = (error.details ?? {}) as { rows?: unknown };
+        setFormError(
+          t('plantings.drawer.errors.mix', {
+            rows: Array.isArray(rows) ? formatRowList(rows.map(Number)) : '',
+          }),
+        );
         return;
       }
       if (error.rule === 'R-15-clip') {
@@ -362,24 +456,27 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
     toast.error(t(errorMessageKey(error)));
   };
 
-  /** «Digər sort…»: a listed name is that variety (P:13284); a new one is created first (AN-33, two calls). */
-  const resolveVariety = async (values: PlantingFormValues) => {
-    if (values.varietyId !== CUSTOM_VARIETY) return values.varietyId;
-    const name = values.customVarietyName.trim();
-    const listed = (varieties.data ?? []).find(
-      (item) => item.productId === values.productId && item.active && sameName(item.name, name),
+  /**
+   * «Digər sort…»: a listed name is that variety (P:13284); a new one is created first (AN-33, two calls). `field` is
+   * where a refused name shows its error.
+   */
+  const resolveName = async (
+    name: string,
+    productIdOf: string,
+    field: 'customVarietyName' | `ranges.${number}.customVarietyName`,
+  ) => {
+    const trimmed = name.trim();
+    const listed = [...(varieties.data ?? []), ...createdVarieties].find(
+      (item) => item.productId === productIdOf && item.active && sameName(item.name, trimmed),
     );
     if (listed) return listed.id;
-    if (createdVariety?.productId === values.productId && sameName(createdVariety.name, name)) {
-      return createdVariety.id;
-    }
     try {
-      const created = await createVariety.mutateAsync({ productId: values.productId, name });
-      setCreatedVariety(created);
+      const created = await createVariety.mutateAsync({ productId: productIdOf, name: trimmed });
+      setCreatedVarieties((list) => [...list, created]);
       return created.id;
     } catch (error) {
       if (isApiError(error) && (error.code === 'DUPLICATE' || error.field === 'name')) {
-        form.setError('customVarietyName', {
+        form.setError(field, {
           message: t(
             error.code === 'DUPLICATE'
               ? 'plantings.drawer.errors.varietyExists'
@@ -391,11 +488,35 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
     }
   };
 
+  /** The base sort and each range's own sort (null = the base), created first when typed (AN-33, AN-137). */
+  const resolveVarieties = async (values: PlantingFormValues) => {
+    const base =
+      values.varietyId === CUSTOM_VARIETY
+        ? await resolveName(values.customVarietyName, values.productId, 'customVarietyName')
+        : values.varietyId;
+    if (!base) return null;
+    const perRange: (string | null)[] = [];
+    for (const [index, range] of values.ranges.entries()) {
+      if (!range.diff || range.varietyId === '') perRange.push(null);
+      else if (range.varietyId !== CUSTOM_VARIETY) perRange.push(range.varietyId);
+      else {
+        const id = await resolveName(
+          range.customVarietyName,
+          values.productId,
+          `ranges.${index}.customVarietyName`,
+        );
+        if (!id) return null;
+        perRange.push(id);
+      }
+    }
+    return { base, perRange };
+  };
+
   const submit = form.handleSubmit(async (values) => {
     setFormError(null);
-    const resolved = await resolveVariety(values);
+    const resolved = await resolveVarieties(values);
     if (!resolved) return;
-    const fields = toFields(values, resolved);
+    const fields = toFields(values, resolved.base, resolved.perRange);
     if (current) {
       update.mutate(
         { planting: current, body: fields },
@@ -423,16 +544,28 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
     );
   });
 
+  // A range sort belongs to the form's product (its picker lists that product's sorts, P:13309): a change of product
+  // clears it, so no sort of another product stays hidden behind an empty picker (gate G-5).
+  const clearRangeSorts = () =>
+    form.getValues('ranges').forEach((range, index) => {
+      if (range.varietyId === '' && range.customVarietyName === '') return;
+      form.setValue(`ranges.${index}.varietyId`, '', dirty);
+      form.setValue(`ranges.${index}.customVarietyName`, '', dirty);
+    });
+
   // Picks reset what depends on them, as the prototype handlers do (P:13449-13455).
   const pickParcel = (value: string) => {
     const next = parcels.find((item) => item.id === value);
     form.setValue('sectionIndex', '', dirty);
     form.setValue('customVarietyName', '', dirty);
+    // `productId` is still the one before this pick: only another product clears the range sorts (gate R2-1).
+    if (next?.productId !== productId) clearRangeSorts();
     if (!next) return;
     form.setValue('productId', next.productId, dirty);
     form.setValue('varietyId', firstVarietyOf(varieties.data, next.productId), dirty);
   };
   const pickProduct = (value: string) => {
+    if (value !== productId) clearRangeSorts();
     form.setValue('varietyId', firstVarietyOf(varieties.data, value), dirty);
     form.setValue('customVarietyName', '', dirty);
   };
@@ -443,6 +576,7 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
       form.setValue(name, '', dirty);
     }
     form.setValue('customVarietyName', '', dirty);
+    clearRangeSorts();
     fillFirstParcel.current = true;
   };
 
@@ -670,101 +804,20 @@ export function PlantingDrawer({ farmId, target, onClose }: PlantingDrawerProps)
           </div>
         )}
 
-        <fieldset>
-          <legend className="mb-1.5 text-label font-semibold text-ink-2">
-            {parcel
-              ? t('plantings.drawer.ranges', { count: parcel.rowCount })
-              : t('plantings.card.rows')}
-          </legend>
-          <ul className="flex flex-col gap-2">
-            {ranges.fields.map((item, index) => {
-              const rangeErrors = errors.ranges?.[index];
-              const typed = watchedRanges[index];
-              // OQ-33 b: a typed row number that is not whole is refused at once, before any save.
-              const typedBad =
-                typed && [typed.fromRow, typed.toRow, typed.treesPerRow].some(isBadWhole);
-              const message =
-                fieldError(rangeErrors?.fromRow) ??
-                fieldError(rangeErrors?.toRow) ??
-                fieldError(rangeErrors?.treesPerRow) ??
-                (typedBad ? t(VALIDATION_KEYS.positiveWhole) : undefined);
-              return (
-                <li key={item.id}>
-                  <div className="flex items-center gap-2">
-                    <Input
-                      {...form.register(`ranges.${index}.fromRow`)}
-                      controlSize="compact"
-                      inputMode="numeric"
-                      placeholder={t('plantings.drawer.fromRow')}
-                      aria-label={t('plantings.drawer.fromRow')}
-                      aria-invalid={
-                        Boolean(rangeErrors?.fromRow) || isBadWhole(typed?.fromRow ?? '')
-                      }
-                      aria-describedby={message ? `${item.id}-error` : undefined}
-                      className="min-w-0 flex-1"
-                    />
-                    <span aria-hidden className="text-subtle">
-                      —
-                    </span>
-                    <Input
-                      {...form.register(`ranges.${index}.toRow`)}
-                      controlSize="compact"
-                      inputMode="numeric"
-                      placeholder={t('plantings.drawer.toRow')}
-                      aria-label={t('plantings.drawer.toRow')}
-                      aria-invalid={Boolean(rangeErrors?.toRow) || isBadWhole(typed?.toRow ?? '')}
-                      aria-describedby={message ? `${item.id}-error` : undefined}
-                      className="min-w-0 flex-1"
-                    />
-                    <span aria-hidden className="text-disabled">
-                      ·
-                    </span>
-                    <Input
-                      {...form.register(`ranges.${index}.treesPerRow`)}
-                      controlSize="compact"
-                      inputMode="numeric"
-                      placeholder={`${t('plantings.drawer.treesPerRowPlaceholder')} —`}
-                      aria-label={t('plantings.drawer.treesPerRow')}
-                      title={t('plantings.drawer.treesPerRowHint')}
-                      aria-invalid={
-                        Boolean(rangeErrors?.treesPerRow) || isBadWhole(typed?.treesPerRow ?? '')
-                      }
-                      aria-describedby={message ? `${item.id}-error` : undefined}
-                      className="min-w-0 flex-1 border-brand-200 bg-brand-50"
-                    />
-                    {ranges.fields.length > 1 && (
-                      <IconButton
-                        label={t('plantings.drawer.removeRange')}
-                        icon={<Trash2 className="size-[15px]" />}
-                        onClick={() => ranges.remove(index)}
-                      />
-                    )}
-                  </div>
-                  {message && (
-                    <p
-                      id={`${item.id}-error`}
-                      role="alert"
-                      className="mt-1.5 text-label text-danger-strong"
-                    >
-                      {message}
-                    </p>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-          <button
-            type="button"
-            onClick={() => ranges.append(EMPTY_RANGE)}
-            className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-control border border-dashed border-disabled py-[9px] text-body font-semibold text-brand-700 hover:bg-canvas pointer-coarse:min-h-11"
-          >
-            <Plus aria-hidden className="size-[14px]" />
-            {t('plantings.drawer.addRange')}
-          </button>
-          <p className="mt-2 text-[11.5px] leading-normal text-subtle">
-            {t('plantings.drawer.rangesHelp')}
-          </p>
-        </fieldset>
+        <PlantingRanges
+          form={form}
+          rowCount={parcel?.rowCount ?? 0}
+          previewRanges={ownRanges}
+          varietyOptions={[
+            ...productVarieties.map((item) => ({ value: item.id, label: item.name })),
+            { value: CUSTOM_VARIETY, label: t('plantings.drawer.otherVariety') },
+          ]}
+          emptyText={t('plantings.drawer.noMatch')}
+        />
+        <PlantingStrip
+          rowCount={parcel?.rowCount ?? 0}
+          strip={sameForm ? (preview.data?.strip ?? []) : []}
+        />
 
         {formError && (
           <div role="alert">

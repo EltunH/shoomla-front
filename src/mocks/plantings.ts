@@ -347,6 +347,214 @@ export function previewFigures(
   return { selectedRows: perRow.size, treeCount, areaM2: Math.round(areaCm2 / 10_000) };
 }
 
+/** A drawer range with its own sort / date / age, null = the base one (slice D3, P:13316-13318). */
+export type PreviewRangeFull = PreviewRange & {
+  varietyId: string | null;
+  varietyName: string | null;
+  plantDate: string | null;
+  treeAge: number | null;
+};
+
+export type PreviewBase = {
+  farmId: string;
+  productId: string;
+  varietyId: string | null;
+  varietyName: string | null;
+  plantDate: string;
+  treeAge: number | null;
+};
+
+/** A sort as a key: the variety id, or a typed name (a name equal to a listed variety of the product is that one). */
+function sortKeyOf(base: PreviewBase, varietyId: string | null, varietyName: string | null) {
+  if (varietyId) return varietyId;
+  const name = (varietyName ?? '').trim();
+  if (!name) return '';
+  const listed = VARIETIES.find(
+    (item) =>
+      item.farmId === base.farmId &&
+      item.productId === base.productId &&
+      item.name.toLocaleLowerCase('az') === name.toLocaleLowerCase('az'),
+  );
+  return listed ? listed.id : `name:${name}`;
+}
+
+/** Colour of a sort key; no sort at all reads as the prototype's «yeni» (P:13430). */
+function colorOfKey(key: string) {
+  if (!key) return colorOf('yeni');
+  if (key.startsWith('name:')) return colorOf(key.slice(5));
+  return VARIETIES.find((item) => item.id === key)?.color ?? null;
+}
+
+type StripCell = { state: 'FREE' | 'TAKEN' | 'SELECTED' | 'CONFLICT'; color: string | null };
+
+/**
+ * Per-range automatic trees, «needs a count», and the row strip (P:13288-13364, P:13404-13408, P:13428-13436). A
+ * range with only one side is that row; reversed, 0 or past the last row selects nothing; the same row claimed by
+ * ranges with another sort / date / age or another count is a conflict (mix). Other plantings of the parcel decide
+ * same / needCount (R-15): whole row = every sort of the row, a section = that section's sorts.
+ */
+export function previewRows(
+  parcel: Parcel,
+  sectionIndex: number | null,
+  base: PreviewBase,
+  ranges: PreviewRangeFull[],
+  others: PlantingRecord[],
+) {
+  const rowCount = parcel.rowCount;
+  const baseKey = sortKeyOf(base, base.varietyId, base.varietyName);
+  const claim = new Map<number, string>();
+  const mix = new Set<number>();
+  const rowSort = new Map<number, string>();
+  const rowCounted = new Set<number>();
+  for (const range of ranges) {
+    if (range.fromRow === null && range.toRow === null) continue;
+    const from = range.fromRow ?? range.toRow ?? 0;
+    const to = range.toRow ?? range.fromRow ?? 0;
+    if (from < 1 || to < 1 || from > rowCount || to > rowCount || from > to) continue;
+    const own = range.varietyId !== null || range.varietyName !== null;
+    const sort = own ? sortKeyOf(base, range.varietyId, range.varietyName) : baseKey;
+    const counted = range.treesPerRow !== null && range.treesPerRow > 0 ? range.treesPerRow : null;
+    const key = `${sort}|${range.plantDate ?? base.plantDate}|${range.treeAge ?? base.treeAge}|${counted ?? 'avto'}`;
+    for (let row = from; row <= to; row += 1) {
+      const before = claim.get(row);
+      if (before !== undefined && before !== key) mix.add(row);
+      claim.set(row, key);
+      rowSort.set(row, sort);
+      if (counted !== null) rowCounted.add(row);
+    }
+  }
+  // Rows of the other plantings: whole-row sorts and section sorts, in seed order (P:13342-13346).
+  const whole = new Map<number, string[]>();
+  const sections = new Map<number, Map<number, string[]>>();
+  const addTo = (map: Map<number, string[]>, key: number, sort: string) => {
+    const list = map.get(key) ?? [];
+    if (!list.includes(sort)) map.set(key, [...list, sort]);
+  };
+  for (const other of others) {
+    if (other.parcelId !== parcel.id) continue;
+    for (const row of rowsOf(other.rowRanges)) {
+      if (other.sectionIndex === null) addTo(whole, row, other.varietyId);
+      else {
+        const cells = sections.get(row) ?? new Map<number, string[]>();
+        addTo(cells, other.sectionIndex, other.varietyId);
+        sections.set(row, cells);
+      }
+    }
+  }
+  const reaches = (row: number) =>
+    sectionIndex === null || lengthInRow(parcel, row, sectionIndex) > 0;
+  const conflict = new Set<number>(mix);
+  const needCount = new Set<number>();
+  for (const row of claim.keys()) {
+    if (!reaches(row)) continue;
+    const sort = rowSort.get(row) || baseKey;
+    const cells = sections.get(row);
+    const there =
+      sectionIndex === null
+        ? [...(whole.get(row) ?? []), ...[...(cells?.values() ?? [])].flat()]
+        : (cells?.get(sectionIndex) ?? []);
+    if (!there.length) continue;
+    if (there.includes(sort)) conflict.add(row);
+    else if (!rowCounted.has(row)) {
+      needCount.add(row);
+      conflict.add(row);
+    }
+  }
+  const rangesOut = ranges.map((range) => {
+    const none = { autoTreesMin: null, autoTreesMax: null, needsCount: false };
+    if (range.fromRow === null && range.toRow === null) return none;
+    const from = Math.max(1, range.fromRow ?? range.toRow ?? 0);
+    const to = Math.min(rowCount, range.toRow ?? range.fromRow ?? 0);
+    if (!(from >= 1 && to >= from)) return none;
+    let min = Infinity;
+    let max = 0;
+    let needs = false;
+    for (let row = from; row <= to; row += 1) {
+      const trees = reaches(row) ? treesInRow(parcel, row, sectionIndex) : 0;
+      min = Math.min(min, trees);
+      max = Math.max(max, trees);
+      if (needCount.has(row)) needs = true;
+    }
+    return { autoTreesMin: min, autoTreesMax: max, needsCount: needs };
+  });
+  const cellOf = (row: number): StripCell => {
+    if (claim.has(row)) {
+      return conflict.has(row)
+        ? { state: 'CONFLICT', color: null }
+        : { state: 'SELECTED', color: colorOfKey(rowSort.get(row) || baseKey) };
+    }
+    const first =
+      whole.get(row)?.[0] ??
+      [...(sections.get(row)?.entries() ?? [])].toSorted(([a], [b]) => a - b)[0]?.[1][0];
+    return first ? { state: 'TAKEN', color: colorOfKey(first) } : { state: 'FREE', color: null };
+  };
+  const strip: (StripCell & { fromRow: number; toRow: number })[] = [];
+  for (let row = 1; row <= rowCount; row += 1) {
+    const cell = cellOf(row);
+    const last = strip.at(-1);
+    if (last && last.state === cell.state && last.color === cell.color) last.toRow = row;
+    else strip.push({ ...cell, fromRow: row, toRow: row });
+  }
+  return { ranges: rangesOut, strip };
+}
+
+/** A saved range with its overrides (AN-137); a missing key = the base value. */
+export type RangeInput = RowRange & { varietyId?: string; plantDate?: string; treeAge?: number };
+
+/**
+ * One planting per variety, date and age (P:13470-13477, AN-137), in first-seen order: rows of a group are a set
+ * (overlap counted once), joined into ranges of consecutive rows with the same count. `mix` = rows two groups claim,
+ * or one group claims with two counts (P:13329-13331).
+ */
+export function groupRanges(
+  base: { varietyId: string; plantDate: string; treeAge: number },
+  ranges: RangeInput[],
+) {
+  type Group = {
+    varietyId: string;
+    plantDate: string;
+    treeAge: number;
+    rows: Map<number, number | null>;
+  };
+  const groups = new Map<string, Group>();
+  const claim = new Map<number, string>();
+  const mix = new Set<number>();
+  for (const range of ranges) {
+    const varietyId = range.varietyId ?? base.varietyId;
+    const plantDate = range.plantDate ?? base.plantDate;
+    const treeAge = range.treeAge ?? base.treeAge;
+    const key = `${varietyId}|${plantDate}|${treeAge}`;
+    const group = groups.get(key) ?? { varietyId, plantDate, treeAge, rows: new Map() };
+    groups.set(key, group);
+    const counted = range.treesPerRow ?? null;
+    for (let row = range.fromRow; row <= range.toRow; row += 1) {
+      const value = `${key}|${counted ?? 'avto'}`;
+      const before = claim.get(row);
+      if (before !== undefined && before !== value) mix.add(row);
+      claim.set(row, value);
+      group.rows.set(row, counted);
+    }
+  }
+  const out = [...groups.values()].map(({ rows, ...group }) => {
+    const rowRanges: RowRange[] = [];
+    for (const row of [...rows.keys()].toSorted((a, b) => a - b)) {
+      const counted = rows.get(row) ?? null;
+      const last = rowRanges.at(-1);
+      if (last && last.toRow === row - 1 && (last.treesPerRow ?? null) === counted) {
+        last.toRow = row;
+      } else {
+        rowRanges.push({
+          fromRow: row,
+          toRow: row,
+          ...(counted === null ? {} : { treesPerRow: counted }),
+        });
+      }
+    }
+    return { ...group, rowRanges };
+  });
+  return { groups: out, mix: [...mix].toSorted((a, b) => a - b) };
+}
+
 /** Land length of one row for this planting (its section's piece, or the whole row), cm. */
 function lengthInRow(parcel: Parcel, row: number, sectionIndex: number | null) {
   const group = parcelRows(parcel).find((item) => row >= item.fromRow && row <= item.toRow);

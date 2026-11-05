@@ -53,7 +53,10 @@
 
 ## RESUME HERE (next session)
 
-Latest (2026-11-05): A3-PD D1 planting drawer frame + place fields done (inventory `plantings-drawer-place.md`, gate
+Latest (2026-11-05, session 2): prototype logic map `wiki/prototype/Planting Drawer Logic.md` committed (5a1225f,
+live-checked). A3-PD D3 built (ranges, «sort/tarix fərqləndir», save groups AN-137, strip; AN-26 grows), inventory
+`docs/inventory/plantings-drawer-ranges.md`, 16 tests red then green, 393 total; gate round 1 running, not committed yet.
+Earlier (2026-11-05): A3-PD D1 planting drawer frame + place fields done (inventory `plantings-drawer-place.md`, gate
 2 rounds + closeout G-17, 357 tests). OQ-30 a / OQ-31 (research) / OQ-32 a answered. Shared fixes: Escape in an open
 picker no longer closes Drawer / Modal, pickers search names only and reopen on click, drawer overlay .38, close icon
 #64748b. A3-PD D2 (mode cards, «Canlı hesablama» from `POST /v1/plantings/preview`, NEW sapling stock + FIFO stock out) done:

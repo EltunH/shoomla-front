@@ -36,6 +36,10 @@ OQ-7 a, OQ-8 a, OQ-9 a, OQ-10 a, OQ-11 a, OQ-12 a, OQ-13 a.
   (P:12941-12943). Answer **b**: the step stays blocked and the group shows «Bu sahə məcburidir» on the missing field.
 - OQ-23 empty or 0 spacing (2026-11-04): the prototype saves the fallback 2,2 / 3 m (P:13095). Answer **a**: both
   spacings stay required and above 0 (LAND_SPEC `rowSpacingCm` >= 1).
+- OQ-34 planting drawer ranges the prototype saves (2026-11-05, gate plantings-drawer-ranges G-3 / G-4): an empty
+  range added with «İnterval əlavə et» (prototype skips it), a half range «56»–«» (saved as row 56) and «ağac/cərgə» 0
+  (read as automatic), P:13320-13325. Answer **a**: as the prototype; the live calculation, the strip and the save read
+  the same rule; with every range empty nothing is saved.
 - OQ-24 impact modal on a click outside (owner 2026-11-04: «bunu danışmışıq», already answered by OQ-18): it closes
   like «Geri qayıt», nothing is saved and the wizard stays open; Escape does the same (the wizard itself stays open on
   Escape, OQ-18 b).

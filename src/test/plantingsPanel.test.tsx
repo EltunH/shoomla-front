@@ -38,7 +38,8 @@ test('a parcel without planting has no tabs and no extra text', async () => {
   signInAs('sahib@shoomla.az');
   useFarmScopeStore.setState({ selection: 'f2' });
   const { panel } = await openPanel('f2k4', 'Alma · 2-ci parsel');
-  expect(within(panel).getByText('0,80 ha · — · əkmə yoxdur')).toBeInTheDocument();
+  // f2k4: 10 rows of 100 m and 10 of 60 m, rows 4 m apart (two lengths since gate D3 G-10).
+  expect(within(panel).getByText('0,64 ha · — · əkmə yoxdur')).toBeInTheDocument();
   expect(
     within(panel).queryByRole('button', { name: t('plantings.panel.tabs.varieties') }),
   ).not.toBeInTheDocument();

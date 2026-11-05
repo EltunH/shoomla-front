@@ -46,10 +46,20 @@ export type SeasonStatusDetail = z.infer<typeof seasonStatusDetailSchema>;
 export type LifeStage = NonNullable<Planting['lifeStage']>;
 
 /** Planting fields as the API expects them. */
+/**
+ * A saved range with its «sort/tarix fərqləndir» overrides (AN-137): the backend makes one planting per variety, date
+ * and age; a missing key = the base value.
+ */
+export type RowRangeInput = RowRange & {
+  varietyId?: string;
+  plantDate?: string;
+  treeAge?: number;
+};
+
 export type PlantingFields = {
   varietyId: string;
   sectionIndex: number | null;
-  rowRanges: RowRange[];
+  rowRanges: RowRangeInput[];
   plantDate: string;
   treeAge: number;
   lifespanYears: number | null;
@@ -75,7 +85,21 @@ export type PlantingPreviewRequest = {
   sectionIndex: number | null;
   productId: string;
   mode: 'RETROSPECTIVE' | 'NEW';
-  rowRanges: { fromRow: number | null; toRow: number | null; treesPerRow: number | null }[];
+  /** The base sort: a listed variety, or the typed «Digər sort…» name (null when the other one is set). */
+  varietyId: string | null;
+  varietyName: string | null;
+  plantDate: string;
+  treeAge: number | null;
+  /** Each range as typed; its own sort / date / age only while «sort/tarix fərqləndir» is on (null = the base). */
+  rowRanges: {
+    fromRow: number | null;
+    toRow: number | null;
+    treesPerRow: number | null;
+    varietyId: string | null;
+    varietyName: string | null;
+    plantDate: string | null;
+    treeAge: number | null;
+  }[];
 };
 
 /** A farm variety typed in the planting drawer («Digər sort…», AN-33, inferred shape). */
