@@ -344,3 +344,17 @@ Sources: `C:\Users\user\Desktop\Shoomla Front\CONTRIBUTING.md`; `SHOOMLA_FRONTEN
 
 Sources: `C:\Users\user\.claude\CLAUDE.md` «Environment facts», «Minimize visible terminal windows»; `progress.md`
 15c notes; `MORNING_QUESTIONS.md` Q5.
+
+## Prototype logic map (owner 2026-11-05)
+
+Owner: «hər dəfə eyni kodu oxumamalısan, bir xəritəsini çıxarmalısan, amma tam dəqiq və ətraflı formada; hər dəfə
+sadəcə onu oxumaq sənə kifayət etməlidir». Why: A3-PD D2 spent 17 of 111 minutes re-reading prototype JS that D1 had
+already read; the product wiki (`sources/wiki`) has no line-level logic.
+
+- Before building a prototype screen, write its map once in `wiki/prototype/<Screen> Logic.md`: every state field and
+  default, every handler and its exact effect, every derived value with its formula and edge cases (empty, 0,
+  reversed, decimal, out of range, section, edit, each role), every text verbatim, every style value, every show
+  condition, each with its P:line. Later slices read only the map and write the behaviour table from it.
+- The live prototype check stays (no claim without opening it); the map replaces only re-reading the code.
+- After a new owner export, re-check the map's P:lines.
+

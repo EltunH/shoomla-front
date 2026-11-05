@@ -390,6 +390,10 @@ the owner reviews the report.
   - D2 (complete 2026-11-05: gate 2 rounds + closeout G-15) mode cards + «Canlı hesablama» + NEW sapling stock (AN-26, AN-32), inventory
     `docs/inventory/plantings-drawer-calc.md`. D3-D5 scope:
     `docs/inventory/drafts/plantings-drawer-next.md`.
+  - D2b (pending, first task of the next session, owner 2026-11-05) prototype logic map
+    `wiki/prototype/Planting Drawer Logic.md` (P:5019-5128, P:13288-13545): complete enough that D3-D5 never re-read
+    the prototype code. Verify: every D3-D5 element of `docs/inventory/drafts/plantings-drawer-next.md` is in the map
+    with its P:line.
   - D3 (pending) row ranges, per-range «sort/tarix fərqləndir», strip (P:5020-5061, PL-33).
   - D4 (pending) pre-save banners + live calc via preview (P:5062-5135, AN-26, PL-34).
   - D5 (pending) date / age / lifespan, old-date warning, geometry, save state and save (P:5119-5128, P:13427, PL-05).

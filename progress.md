@@ -57,8 +57,8 @@ Latest (2026-11-05): A3-PD D1 planting drawer frame + place fields done (invento
 2 rounds + closeout G-17, 357 tests). OQ-30 a / OQ-31 (research) / OQ-32 a answered. Shared fixes: Escape in an open
 picker no longer closes Drawer / Modal, pickers search names only and reopen on click, drawer overlay .38, close icon
 #64748b. A3-PD D2 (mode cards, «Canlı hesablama» from `POST /v1/plantings/preview`, NEW sapling stock + FIFO stock out) done:
-inventory `plantings-drawer-calc.md`, gate 2 rounds + closeout G-15, 377 tests, owner OQ-33 b. Next: A3-PD D3 (row
-ranges, «sort/tarix fərqləndir», strip), scope `docs/inventory/drafts/plantings-drawer-next.md`.
+inventory `plantings-drawer-calc.md`, gate 2 rounds + closeout G-15, 377 tests, owner OQ-33 b. Next (owner 2026-11-05): first the prototype logic map `wiki/prototype/Planting Drawer Logic.md` (P:5019-5128,
+P:13288-13545), then A3-PD D3 from it.
 Before (2026-11-04): RTL-ready layout (40ab6d8) and A3-PL Əkmələr parcel panel + loss dialog (7e99525, gate 2 rounds +
 closeout, 301 tests). A3-sys done (AN-136). A3-PLL done 2026-11-05: Kvartallar rows + KPI cards (`GET /v1/plantings/kpis`),
 gate 2 rounds + closeout, OQ-26..OQ-29 answered, demo login yeni@ (empty orchard). Next: the remaining Əkmələr inventories (OQ-17 a), under the «Right the first time» rule (CLAUDE.md
