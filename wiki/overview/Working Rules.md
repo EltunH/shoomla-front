@@ -357,4 +357,9 @@ already read; the product wiki (`sources/wiki`) has no line-level logic.
   condition, each with its P:line. Later slices read only the map and write the behaviour table from it.
 - The live prototype check stays (no claim without opening it); the map replaces only re-reading the code.
 - After a new owner export, re-check the map's P:lines.
+- Owner 2026-11-06 («ümumiyyətlə hamısını elə edək, əkmələrdən sonrakı modullarda da xəritənin hamısını yazıb sonra
+  işə keçək»): every map first, then the building. Before any further slice, write the maps of every remaining
+  screen of the built modules (repo `task_plan.md` Phase M), commit each, and only then go back to the slices.
+  Why: a slice should never stop to read prototype code; risk accepted: maps written before an owner re-export need
+  their P:lines re-checked.
 

@@ -63,6 +63,9 @@ had not stopped it, so a phase is done only when all of this holds:
    prototype source line, confirmed live; tests from that table seen red before the code; the builder's own live run
    of the table with `scripts/parity/` before the gate. Never fix a gate finding without its red/green test and a
    re-run of that control's table.
+   0b. **Logic maps first** (owner 2026-11-05 / 2026-11-06): a screen is built only from its map
+   `wiki/prototype/<Area> Logic.md`; every map of the remaining screens is written before any further slice
+   (`task_plan.md` Phase M). A slice never re-reads prototype code; the live check stays.
 1. **Inventory first** (`docs/process/INVENTORY.md`): before code, one inventory per screen, built from the live
    prototype with the owner's data (`scripts/parity/proto.mjs`, `SHOOMLA_OWNER_DATA`), every element with its P:line.
 2. **No silent cut**: each row ends `built` / `coming-soon` (AN-n) / `api-need` (AN-n) / `deferred` (owner Q-n) /

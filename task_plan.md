@@ -404,9 +404,38 @@ the owner reviews the report.
 - A3-SZ (in_progress 2026-11-06; OQ-17 a): the season dialogs, from `wiki/prototype/Season Dialogs Logic.md`
   (`35643e5`, live-checked). Scripts `scripts/parity/a3-sz/`.
   - S1 (complete 2026-11-06, `c61ebc2`, gate 2 rounds + closeout) «Sezonu bağla» with the checks on open (AN-140, PL-06..PL-09, PL-39).
+  - Paused 2026-11-06 for Phase M (maps first, owner).
   - S2 (pending) «Yenidən aç» (map §4, PL-39 part).
   - S3 (pending) the sort modal (map §2, PL-13, panel I-73).
   - Then: replant (PL-31, PL-24), loss void (PL-25), delete confirm (PL-30).
+
+## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
+
+Status: in_progress (owner 2026-11-06: «ümumiyyətlə hamısını elə edək, əkmələrdən sonrakı modullarda da xəritənin
+hamısını yazıb sonra işə keçək»). Every map first, then the slices (Phase A3 paused at A3-SZ S2 until this is done).
+Rule and format: `wiki/overview/Working Rules.md` «Prototype logic map»; models: `wiki/prototype/Planting Drawer Logic.md`,
+`wiki/prototype/Season Dialogs Logic.md`. One map page per screen area (`wiki/prototype/<Area> Logic.md`), a module may
+need several. Each map: every state field and default, handler and exact effect, derived value with formula and edge
+cases, text verbatim, style value, show condition, each with its P:line; a «Live checks» section run on the owner
+export with a saved script under `scripts/parity/<area>/`; a «What the app gets from the backend» section; listed in
+wiki `index.md` «Prototype logic maps»; its own commit `docs(wiki): <area> prototype logic map`.
+Scope (assumed 2026-11-06, the built modules of the audit; Aqronomluq, Suvarma & Göllər, Texnika not built, Super
+Admin last per owner): in this order.
+
+- M1 (pending) Əkmələr rest: replant dialog (P:6552-6585, P:6647-6655, PL-31, PL-24), loss cancel from the land row
+  detail (P:13654-13664, PL-25), planting delete confirm (P:6927-6946, P:13553-13565, PL-30), and anything of
+  P:905-1193 / P:13267-13667 / P:16650-16710 no map covers yet. Verify: every Əkmələr element of
+  `docs/AUDIT_2026-11-03.md` PL-01..PL-45 is in a map or in a complete inventory.
+- M2 (pending) Sahə işləri (FW): journal, plan drawer, complete dialog, cancel, entry detail, attendance (FIELD_WORK_SPEC).
+- M3 (pending) Materiallar & Anbar: stock views, purchase drawer, stocktake, price, transfer, tara.
+- M4 (pending) Maliyyə I / II: kassa, cashbook, payments, Məsrəf, Sərmayə, Gəlir, Maya, salary, period lock, Ziyan,
+  Göndərmələr, Saxlama lotları.
+- M5 (pending) Bağlar & Torpaq rest: list, detail, row detail, tenure, archive (the wizard was built before maps).
+- M6 (pending) Auth + Shell + Registry: login, shell, orchard switcher, nav, registry list / detail / form.
+- Verify for the phase: for every module the audit area's findings and every prototype screen of the module map to a
+  map page and P:line; the map pages are in the wiki index; `npm run verify` green; pushed.
+
+Then: back to Phase A3 at A3-SZ S2 («Yenidən aç», map Season Dialogs §4), S3 sort modal (§2), then the Əkmələr rest.
 
 ## Phase SA - Super Admin (platform panel) (owner 2026-11-03)
 
