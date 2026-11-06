@@ -435,6 +435,10 @@ Admin last per owner): in this order.
 - Verify for the phase: for every module the audit area's findings and every prototype screen of the module map to a
   map page and P:line; the map pages are in the wiki index; `npm run verify` green; pushed.
 
+Not in Phase M (not built yet): the Dashboard. Owner change 2026-11-05 to its «Gəlir və xərc» chart is filed in
+`docs/design/changes/2026-11-05-dashboard-income-expense-chart.md` (owner 2026-11-06: «ora çatanda onu da edək»); the
+repo `sources/` copy still has the 30.10 version, so re-copy the newest owner export before the Dashboard map.
+
 Then: back to Phase A3 at A3-SZ S2 («Yenidən aç», map Season Dialogs §4), S3 sort modal (§2), then the Əkmələr rest.
 
 ## Phase SA - Super Admin (platform panel) (owner 2026-11-03)
