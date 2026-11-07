@@ -83,6 +83,11 @@ No open owner question (OQ-34 answered a). Latest entry in [[log]]; repo `progre
 - [[Finance Ziyan Logic]] - Ziyan journal: rows, filters, stat and month cards, sources that write rows, «Yeni» / «İxrac», roles (P:1982-2059, P:13716-13798).
 - [[Finance Ziyan Dialogs Logic]] - detail, add, «İtkinin ₼ dəyəri», «Silinsin?» (P:6614-6636, P:6713-6817, P:13802-13889).
 - [[Finance Shipments Logic]] - Göndərmələr: tab, season select, shipment card in the record detail, close / reopen confirm, expense links, alerts (P:1876-1928, P:3477-3530, P:12466-12541, P:15808-15852).
+- [[Materials Stock Logic]] - Anbar tab: header İmport / İxrac / Alış, segment, category cards, value strip, state cards, unpriced banner, search, material and location rows, opening-stock import, CSV, roles (P:2894-3011, P:4641-4689, P:7506-7521, P:9405-9575, P:10200-10308).
+- [[Materials Stock Dialogs Logic]] - stocktake «— sayım», «Toplu qiymət», inter-orchard transfer, orphan return / loss (P:3923-3957, P:4016-4040, P:6165-6196, P:6475-6555, P:10227-10280, P:14830-14868, P:15429-15477).
+- [[Materials Purchase Drawer Logic]] - purchase drawer «Yeni anbar elementi»: fields, checks, save (P:5146-5212, P:13905-13958, P:14216-14228).
+- [[Materials Tara Logic]] - Tara tab: model, inter-farm block, balance list, types table, receipt journal, roles (P:3012-3159, P:7413-7462, P:11441-11615, P:11743-11816).
+- [[Materials Tara Modals Logic]] - the eight Tara modals (P:3533-3557, P:6198-6474, P:11494-11816).
 
 ## Components
 - [[Shared UI Catalog]] - every export of shared/ui, lib, hooks, i18n, api, config.

@@ -64,6 +64,12 @@ rounds + closeout, 460 tests, AN-140, shared Modal `card` variant, `FieldWorkEnt
 modal (map §4, §2), then replant, loss void, delete confirm.
 2026-11-06 owner: every prototype logic map first, then the building. NEXT = task_plan.md Phase M, M1 (Əkmələr rest:
 replant, loss cancel, delete confirm), then M2 Sahə işləri .. M6 Auth + Shell + Registry; A3-SZ S2 waits until Phase M is done.
+2026-11-07: M1 done (`eaccd6e`, `wiki/prototype/Plantings Loss Replant Logic.md`, script `scripts/parity/m1-plantings/`).
+M2-M6 maps are written by parallel agents from the brief in the session scratchpad (one page per area under
+`wiki/prototype/`, scripts under `scripts/parity/{fw,mat,fin-a,fin-b,land,shell}/`); the 2026-11-06 weekly limit stopped
+them half way, so untracked partial pages exist. Each module is committed only after its pages are complete and
+spot-checked: never commit a partial page. Cross-cutting found in M1: modal CSS P:38-40 / P:56-59 (≥ 960px a card with
+≥ 5 direct children is 880 wide), no outside-click / Escape close, persistUser write gate P:7572.
 Earlier (2026-11-05): A3-PD D1 planting drawer frame + place fields done (inventory `plantings-drawer-place.md`, gate
 2 rounds + closeout G-17, 357 tests). OQ-30 a / OQ-31 (research) / OQ-32 a answered. Shared fixes: Escape in an open
 picker no longer closes Drawer / Modal, pickers search names only and reopen on click, drawer overlay .38, close icon
