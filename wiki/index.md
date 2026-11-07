@@ -76,6 +76,13 @@ No open owner question (OQ-34 answered a). Latest entry in [[log]]; repo `progre
 - [[Field Work Detail Logic]] - entry detail modal by status and the cancel modal «Səhər planını ləğv et?» (P:4498-4639, P:6142-6164, P:14808-14828, P:15254-15392).
 - [[Field Work Attendance Logic]] - Davamiyyət tab: today card, month picker, staff / günəmuzd / daily sheets, tabel export, alerts (P:1205-1217, P:1285-1360, P:14519-14547, P:14615-14673).
 - [[Field Work Attendance Dialog Logic]] - «Günlük davamiyyət» dialog: 4-day window, banner and «Təsdiqlə», staff picker, günəmuzd rows, save and approve (P:1218-1284, P:14548-14615).
+- [[Finance Maya Logic]] - Maliyyə › Maya: season feed, cost pools and R-07g carry, archive chips, attention list, fruit and kvartal tables, forecast columns, roles (P:1563-1681, P:7267-7290, P:12080-12278, P:14388-14414).
+- [[Finance Maya Explain Logic]] - «Xərc-izahat — qeyd-qeyd»: rows per source, filters, «PUL HARA GEDİB», paging, line-detail modal, exports (P:1682-1743, P:3237-3257, P:12545-12691).
+- [[Finance Lots Logic]] - Saxlama lotları: model and card figures, lot card, close / reopen with the auto Ziyan row, lot blocks of the sale and expense drawers, alerts (P:1929-1979, P:4337-4498, P:12279-12312, P:12389-12465, P:15566-15625).
+- [[Finance Lots Dialogs Logic]] - «Yeni saxlama lotu» form: source, sort lines, free stock, over-stock reason, payment, save (P:4267-4334, P:12313-12388).
+- [[Finance Ziyan Logic]] - Ziyan journal: rows, filters, stat and month cards, sources that write rows, «Yeni» / «İxrac», roles (P:1982-2059, P:13716-13798).
+- [[Finance Ziyan Dialogs Logic]] - detail, add, «İtkinin ₼ dəyəri», «Silinsin?» (P:6614-6636, P:6713-6817, P:13802-13889).
+- [[Finance Shipments Logic]] - Göndərmələr: tab, season select, shipment card in the record detail, close / reopen confirm, expense links, alerts (P:1876-1928, P:3477-3530, P:12466-12541, P:15808-15852).
 
 ## Components
 - [[Shared UI Catalog]] - every export of shared/ui, lib, hooks, i18n, api, config.

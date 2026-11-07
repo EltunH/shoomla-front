@@ -428,7 +428,7 @@ Admin last per owner): in this order.
   `docs/AUDIT_2026-11-03.md` PL-01..PL-45 is in a map or in a complete inventory.
 - M2 (complete 2026-11-07, nine `wiki/prototype/Field Work *.md` pages, audit FW P:line fixes listed in the Journal / Detail pages) Sahə işləri (FW): journal, plan drawer, complete dialog, cancel, entry detail, attendance (FIELD_WORK_SPEC).
 - M3 (pending) Materiallar & Anbar: stock views, purchase drawer, stocktake, price, transfer, tara.
-- M4 (pending) Maliyyə I / II: kassa, cashbook, payments, Məsrəf, Sərmayə, Gəlir, Maya, salary, period lock, Ziyan,
+- M4 (in_progress: cost side done 2026-11-07 - Maya, Maya Explain, Lots, Lots Dialogs, Ziyan, Ziyan Dialogs, Shipments; money side pending) Maliyyə I / II: kassa, cashbook, payments, Məsrəf, Sərmayə, Gəlir, Maya, salary, period lock, Ziyan,
   Göndərmələr, Saxlama lotları.
 - M5 (pending) Bağlar & Torpaq rest: list, detail, row detail, tenure, archive (the wizard was built before maps).
 - M6 (pending) Auth + Shell + Registry: login, shell, orchard switcher, nav, registry list / detail / form.
