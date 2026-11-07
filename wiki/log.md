@@ -694,3 +694,14 @@ Back to [[index]].
   «İmtina» disabled while it runs. «Yenidən əkin» on the same line made 44 high on touch.
 - Gate cost about 202k + 177k tokens. Verify green (517 tests, 15 complete inventories). A3-PR complete. Status scan of
   audit group A: 7 of 26 closed, 19 open, planned in `task_plan.md` «A3-rest».
+
+## [2026-11-08] build | A3-rest FW-07 fertigation fact
+- Inventory `docs/inventory/fieldwork-fertigation.md` (12 rows) from [[Field Work Complete Materials Logic]] §4; live
+  `scripts/parity/a3-fw/fert.mjs` (prototype clones owner Sİ-068 as a pending line); 10 tests in `fieldWork.test.tsx`,
+  each red first; repo `0207ef5`. New AN-142 (complete body `fertigation`), AN-143 (catalogue keys of the system and
+  legacy fertigation tasks); batches carry their category (AN-79).
+- Gate round 1 fail: box not centred, default line, the system / legacy task not told apart, journal suffix. Round 2:
+  the first default-line fix keyed on the evening tick; the prototype keys it on the plan flag (P:11026-11031), the
+  tick takes the first batch of any category; the system task saved no flag. Closeout with red/green tests.
+- Lesson: read the prototype function a default comes from (`_seedConfirmMats`), not the map sentence about it.
+- Gate cost about 215k + 220k tokens. Verify green (527 tests, 16 complete inventories).

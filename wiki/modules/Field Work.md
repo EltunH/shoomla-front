@@ -5,6 +5,11 @@ tags: [module, field-work, attendance]
 ---
 # Field Work
 
+> **A3-rest FW-07 (2026-11-08, repo `0207ef5`): fertigation fact.** Inventory `docs/inventory/fieldwork-fertigation.md`
+> (gate 2 rounds + closeout), from [[Field Work Complete Materials Logic]] §4: the checkbox on irrigation lines, the
+> system task «Fertiqasiya» (AN-143) and the legacy one, the plan-keyed default material line, batch categories (AN-79),
+> the saved flag (AN-142), the journal suffix rule.
+
 «Sahə işləri» (field work): the brigade's morning plan («səhər planı») and evening actual («axşam faktı») per parcel
 line, plus the attendance tab («Davamiyyət tabeli»). Fourth module, after [[Plantings and Seasons]]; its harvest facts
 feed the maya, the season close checks and the plantings KPIs. Status row in [[Module Status]].
