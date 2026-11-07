@@ -1065,6 +1065,13 @@ const PLANTING_SEASONS: Record<string, SeasonSeed[]> = {
     { year: 2026, done: false, t: 3.5, income: null, margin: null },
   ],
   e2: [{ year: 2025, done: true, t: 1.2, income: 150_000, margin: 61_000 }],
+  // Şamaxı Bağı Bayanşirə: three seasons and no work entries, so its delete shows the seasons note (P:6935-6937; the
+  // owner data has the same case, gate A3-PR D G-3). Mock figures.
+  e9: [
+    { year: 2024, done: true, t: 2.4, income: 250_000, margin: 104_000 },
+    { year: 2025, done: true, t: 2.2, income: 230_000, margin: null },
+    { year: 2026, done: false, t: 0, income: null, margin: null },
+  ],
 };
 
 export const seasonCountOf = (plantingId: string) => PLANTING_SEASONS[plantingId]?.length ?? 0;

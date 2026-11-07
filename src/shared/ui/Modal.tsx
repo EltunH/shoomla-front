@@ -54,6 +54,8 @@ type ModalProps = {
    * buttons on the right, no close button.
    */
   variant?: 'form' | 'confirm' | 'list' | 'card';
+  /** `agri`: the .44 overlay of the Əkmələr loss, replant and delete cards (P:6640, P:6698, P:6928). */
+  overlay?: 'agri';
   children?: ReactNode;
 };
 
@@ -72,6 +74,7 @@ export function Modal({
   width = 'compact',
   grows = false,
   variant = 'form',
+  overlay,
   children,
 }: ModalProps) {
   const isConfirm = variant === 'confirm';
@@ -84,7 +87,11 @@ export function Modal({
         <Dialog.Overlay
           className={cn(
             'fixed inset-0 z-60 flex animate-fade items-center justify-center',
-            isCard ? 'bg-overlay p-4' : 'bg-overlay-modal p-5',
+            isCard
+              ? 'bg-overlay p-4'
+              : overlay === 'agri'
+                ? 'bg-overlay-agri p-5'
+                : 'bg-overlay-modal p-5',
           )}
         >
           <Dialog.Content

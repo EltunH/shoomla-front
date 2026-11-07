@@ -280,13 +280,16 @@ function rowsViolation(
 /** Work entries that keep a planting from being deleted (P:13560-13563): same parcel, not cancelled, on or after
  * the plant date, and either for no variety or for this one. */
 const blockingEntries = (record: { parcelId: string; plantDate: string; varietyId: string }) =>
-  db.workEntries.filter(
-    (entry) =>
-      entry.parcelId === record.parcelId &&
-      entry.status !== 'CANCELLED' &&
-      entry.businessDate >= record.plantDate &&
-      (entry.varietyIds.length === 0 || entry.varietyIds.includes(record.varietyId)),
-  );
+  db.workEntries
+    .filter(
+      (entry) =>
+        entry.parcelId === record.parcelId &&
+        entry.status !== 'CANCELLED' &&
+        entry.businessDate >= record.plantDate &&
+        (entry.varietyIds.length === 0 || entry.varietyIds.includes(record.varietyId)),
+    )
+    // Newest first, as the prototype's stored order (P:13561-13563, gate A3-PR D G-4).
+    .toSorted((a, b) => b.businessDate.localeCompare(a.businessDate));
 
 const varietyOfFarm = (varietyId: string, farmId: string) =>
   VARIETIES.find((item) => item.id === varietyId && item.farmId === farmId && item.active);

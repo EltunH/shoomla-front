@@ -197,7 +197,10 @@ export const plantingPreviewSchema = z.object({
 
 /** GET /v1/plantings/{id}/delete-check: what blocks or follows a delete (AN-39, P:13553-13565). */
 export const deleteCheckSchema = z.object({
-  /** Work entries on the parcel after the plant date: a delete is refused while any exists. */
+  /**
+   * Work entries on the parcel after the plant date, newest first (the dialog names the first three, P:13561-13563): a
+   * delete is refused while any exists.
+   */
   workEntries: z.array(z.object({ id: z.string(), docNo: z.string() })),
   seasonCount: z.number().int(),
 });

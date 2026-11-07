@@ -928,7 +928,8 @@
       "blocked": "The parcel has {{count}} work entries after this planting ({{docs}}) — the planting is not deleted: cost, harvest and work history would lose it. Archive the parcel instead (Orchards & Land → parcel → Delete → «Send to archive») — it stays in the reports.",
       "audit": "The delete is written to the audit log.",
       "confirm": "Delete",
-      "done": "Planting deleted"
+      "done": "Saved",
+      "cancel": "Cancel"
     }
   },
   "fieldWork": {

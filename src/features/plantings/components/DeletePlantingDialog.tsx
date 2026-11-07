@@ -1,14 +1,19 @@
+import { Trash2 } from 'lucide-react';
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessageKey } from '@/shared/api';
-import { ConfirmDialog, Skeleton, toast } from '@/shared/ui';
+import { cn } from '@/shared/lib/cn';
+import { Button, Modal, Skeleton, toast } from '@/shared/ui';
 import { useDeleteCheckQuery } from '../api/usePlantingQueries';
 import { useDeletePlantingMutation } from '../api/usePlantingMutations';
 import type { Planting } from '../types';
 
-// Boxes of the prototype confirm (P:6935-6937): red block, orange note.
+// Boxes of the prototype confirm (P:6935-6938): red block, orange note.
 const BOX = 'mb-[10px] rounded-[9px] border px-3 py-[9px] text-compact leading-normal';
 const BLOCK = `${BOX} border-danger-border bg-danger-tint text-danger-strong`;
 const NOTE = `${BOX} border-caution-border bg-caution-tint text-caution-ink`;
+/** The card's 44px buttons (P:6941-6942). */
+const BUTTON = 'min-h-11';
 
 type DeletePlantingDialogProps = {
   farmId: string;
@@ -21,8 +26,10 @@ type DeletePlantingDialogProps = {
 };
 
 /**
- * «Əkməni sil?» (P:6927-6946, owner OQ-14 a): the backend's check (AN-39) blocks the delete while work entries exist
- * after the plant date (P:13560); otherwise the seasons that go with it are named.
+ * «Əkməni sil?» (map wiki/prototype/Plantings Loss Replant Logic.md §4, P:6926-6946, owner OQ-14 a): the backend's check
+ * (AN-39) blocks the delete while work entries exist after the plant date (P:13560); a click on the grey «Sil» then
+ * says why (P:13565). Otherwise the seasons that go with it are named. 430 wide, 880 from 960px up when the block or the
+ * seasons note makes it five parts (P:56-59).
  */
 export function DeletePlantingDialog({
   farmId,
@@ -35,52 +42,97 @@ export function DeletePlantingDialog({
   const { t } = useTranslation();
   const check = useDeleteCheckQuery(farmId, planting.id);
   const remove = useDeletePlantingMutation(farmId);
+  const lockedUntil = useRef(0);
   const entries = check.data?.workEntries ?? [];
   const isBlocked = !check.isSuccess || entries.length > 0;
+  const hasSeasons = entries.length === 0 && (check.data?.seasonCount ?? 0) > 0;
   const docs =
     entries
       .slice(0, 3)
       .map((entry) => entry.docNo)
       .join(', ') + (entries.length > 3 ? ' …' : '');
+  const blockText = t('plantings.deleteDialog.blocked', { count: entries.length, docs });
+
+  const confirm = () => {
+    // A second click within 400 ms does nothing; after that the pending delete greys the button (gate G-1).
+    if (Date.now() < lockedUntil.current) return;
+    lockedUntil.current = Date.now() + 400;
+    if (isBlocked) {
+      if (entries.length > 0) toast.error(blockText);
+      return;
+    }
+    // The promise, not mutate's callbacks: the toast still shows when the dialog closes first (reopen gate G-1).
+    remove.mutateAsync(planting.id).then(
+      () => {
+        toast.success(t('plantings.deleteDialog.done'));
+        onClose();
+      },
+      (error: unknown) => toast.error(t(errorMessageKey(error))),
+    );
+  };
 
   return (
-    <ConfirmDialog
+    <Modal
       open
-      onOpenChange={(open) => !open && onClose()}
+      onOpenChange={(open) => !open && !remove.isPending && onClose()}
+      width="narrow"
+      grows={entries.length > 0 || hasSeasons}
+      variant="confirm"
+      overlay="agri"
       title={t('plantings.deleteDialog.title')}
-      confirmLabel={t('plantings.deleteDialog.confirm')}
-      isPending={remove.isPending}
-      isBlocked={isBlocked}
-      onConfirm={() =>
-        remove.mutate(planting.id, {
-          onSuccess: () => {
-            toast.success(t('plantings.deleteDialog.done'));
-            onClose();
-          },
-          onError: (error) => toast.error(t(errorMessageKey(error))),
-        })
+      icon={
+        <span className="flex size-[38px] shrink-0 items-center justify-center rounded-input bg-danger-soft">
+          <Trash2 aria-hidden className="size-[18px] text-danger" />
+        </span>
+      }
+      footer={
+        <>
+          <Button
+            variant="secondary"
+            size="lg"
+            onClick={onClose}
+            disabled={remove.isPending}
+            className={BUTTON}
+          >
+            {t('plantings.deleteDialog.cancel')}
+          </Button>
+          <Button
+            variant="danger"
+            size="lg"
+            onClick={confirm}
+            // Grey but still clickable while blocked, so the click can say why (P:13565).
+            aria-disabled={isBlocked || remove.isPending}
+            aria-busy={remove.isPending}
+            disabled={remove.isPending}
+            // No darker hover (P:13565), grey while blocked.
+            className={cn(
+              BUTTON,
+              isBlocked ? 'cursor-not-allowed bg-disabled hover:bg-disabled' : 'hover:bg-danger',
+            )}
+          >
+            {t('plantings.deleteDialog.confirm')}
+          </Button>
+        </>
       }
     >
-      <p className="mb-[10px] text-control leading-[1.55] text-ink-2">
-        {t('plantings.deleteDialog.body', {
-          variety: varietyName,
-          farm: farmName,
-          parcel: parcelName,
-        })}
-      </p>
-      {check.isPending && <Skeleton className="mb-[10px] h-10" />}
-      {check.isError && <p className={BLOCK}>{t(errorMessageKey(check.error))}</p>}
-      {entries.length > 0 && (
-        <p className={BLOCK}>
-          {t('plantings.deleteDialog.blocked', { count: entries.length, docs })}
+      <div className="flex flex-col text-control leading-[1.55] text-ink-2">
+        <p className="mb-[10px]">
+          {t('plantings.deleteDialog.body', {
+            variety: varietyName,
+            farm: farmName,
+            parcel: parcelName,
+          })}
         </p>
-      )}
-      {entries.length === 0 && (check.data?.seasonCount ?? 0) > 0 && (
-        <p className={NOTE}>
-          {t('plantings.deleteDialog.seasons', { count: check.data?.seasonCount })}
-        </p>
-      )}
-      <p className="text-label leading-normal text-muted">{t('plantings.deleteDialog.audit')}</p>
-    </ConfirmDialog>
+        {check.isPending && <Skeleton className="mb-[10px] h-10" />}
+        {check.isError && <p className={BLOCK}>{t(errorMessageKey(check.error))}</p>}
+        {entries.length > 0 && <p className={BLOCK}>{blockText}</p>}
+        {hasSeasons && (
+          <p className={NOTE}>
+            {t('plantings.deleteDialog.seasons', { count: check.data?.seasonCount })}
+          </p>
+        )}
+        <p className="text-label leading-normal text-muted">{t('plantings.deleteDialog.audit')}</p>
+      </div>
+    </Modal>
   );
 }

@@ -928,7 +928,8 @@
       "blocked": "Bu əkmədən sonra kvartalda {{count}} iş qeydi var ({{docs}}) — əkmə silinmir: maya, yığım və iş tarixçəsi əkməsiz qalardı. Kvartalı arxivə keçirin (Bağlar & Torpaq → kvartal → Sil → «Arxivə göndər») — hesabatda qalır.",
       "audit": "Silinmə Audit jurnalına yazılır.",
       "confirm": "Sil",
-      "done": "Əkmə silindi"
+      "done": "Yadda saxlanıldı",
+      "cancel": "İmtina"
     }
   },
   "fieldWork": {

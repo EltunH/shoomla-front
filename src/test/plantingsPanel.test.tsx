@@ -89,9 +89,10 @@ test('delete: blocked by work entries, allowed otherwise with a confirm', async 
   await user.click(within(panel).getByRole('button', { name: t('plantings.card.delete') }));
   const dialog = await screen.findByRole('dialog', { name: t('plantings.deleteDialog.title') });
   expect(await within(dialog).findByText(/iş qeydi var/)).toBeInTheDocument();
+  // Grey but clickable, so the click can say why (P:13565, plantingDelete.test.tsx I-6).
   expect(
     within(dialog).getByRole('button', { name: t('plantings.deleteDialog.confirm') }),
-  ).toBeDisabled();
+  ).toHaveAttribute('aria-disabled', 'true');
 });
 
 test('a section planting shows its section; without work entries the delete goes through the confirm', async () => {
