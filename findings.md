@@ -120,3 +120,6 @@ says two).
   (field-work complete gates: Fuji done 20.10, 10-25..11-30). The test suites rely on the opposite Fuji states, so
   they are not merged; a sort-modal write changes only the plantings side. The backend has one store (AN-43).
 - Map fix: «Yığım bitdi» shows the generic «Yadda saxlanıldı» toast (Season Dialogs Logic §2 said «no toast»).
+- S3 gate G-9 (mock gap): Fuji shows 371 ₼ / 0,3711 ₼/kq in the sort modal (plantings `SEASON_MAYA`) and 235,57 ₼ /
+  0,2356 ₼/kq in Maliyyə › Xərc-izahat (finance maya seed). Two seeds, one backend figure in production; the app only
+  formats what each read returns.

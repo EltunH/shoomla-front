@@ -1,21 +1,13 @@
 import type { WorkEntry } from '@/features/field-work';
 import { db } from './db';
 import { PRODUCTS } from './fixtures';
+import { windowKey } from './plantings';
 
 // Season gates of the complete modal (FIELD_WORK_SPEC 12.2 items 5-7): «yığım bitdi» marks and harvest windows do not
-// exist in the backend yet (AN-43, AN-76), so the mock keeps them here. Values are mock data, not from any source.
+// exist in the backend yet (AN-43, AN-76, AN-141). They are read from the one store the Sezonlar sort modal writes
+// (`db.seasonMarks`), as the prototype reads one state (P:7329 → P:15002, P:7296 → P:17034).
 
-/** «Yığım bitdi» per season and variety (the seasons page sets them, AN-43): Fuji is done in the 2026 apple season. */
-export const HARVEST_DONE: Record<string, Record<string, string>> = {
-  'sz-f1-alma': { 'var-f1-fuji': '2026-10-20' },
-};
-
-/** Harvest window per variety as MM-DD, repeating yearly; `from > to` wraps over New Year (P:7208-7209). */
-export const HARVEST_WINDOWS: Record<string, { from: string; to: string }> = {
-  'var-f1-golden': { from: '09-01', to: '10-31' },
-  'var-f1-fuji': { from: '10-25', to: '11-30' },
-};
-
+/** A window as MM-DD needs both sides; `from > to` wraps over New Year (P:7294-7295). */
 const inWindow = (window: { from: string; to: string }, monthDay: string) =>
   window.from <= window.to
     ? monthDay >= window.from && monthDay <= window.to
@@ -40,12 +32,17 @@ export function seasonGates(entry: WorkEntry, isHarvest: boolean, varietyIds: st
   const season = seasonAt(entry);
   const product = PRODUCTS.find((item) => item.id === season?.productId);
   const split = isHarvest ? [...new Set(varietyIds)] : [];
-  const marks = season ? (HARVEST_DONE[season.id] ?? {}) : {};
-  const done = split.filter((id) => id in marks);
+  const done = split.filter(
+    (id) => season !== undefined && Boolean(db.seasonMarks.done.get(`${season.id}|${id}`)),
+  );
   const monthDay = entry.businessDate.slice(5);
   const outside = split.filter((id) => {
-    const window = HARVEST_WINDOWS[id];
-    return window !== undefined && !inWindow(window, monthDay);
+    const window = db.seasonMarks.windows.get(windowKey(entry.farmId, id));
+    return (
+      window?.from != null &&
+      window.to != null &&
+      !inWindow({ from: window.from, to: window.to }, monthDay)
+    );
   });
   return {
     harvestDone: done.length ? { varietyIds: done } : null,

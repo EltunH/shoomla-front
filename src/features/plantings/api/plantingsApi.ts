@@ -25,6 +25,8 @@ import type {
   PlantingPreviewRequest,
   ReopenSeasonRequest,
   ReplantRequest,
+  SetHarvestDoneRequest,
+  SetHarvestWindowRequest,
   SetMaturityRequest,
   UpdatePlantingRequest,
 } from '../types';
@@ -136,6 +138,13 @@ export const plantingsApi = {
     apiRequest(`/plantings/${id(plantingId)}/moves`, plantingSchema, { method: 'POST', body }),
   setMaturity: (parcelId: string, body: SetMaturityRequest) =>
     apiCommand(`/parcels/${id(parcelId)}/maturity`, { method: 'PUT', body }),
+  setHarvestWindow: (farmId: string, varietyId: string, body: SetHarvestWindowRequest) =>
+    apiCommand(`/farms/${id(farmId)}/varieties/${id(varietyId)}/harvest-window`, {
+      method: 'PUT',
+      body,
+    }),
+  setHarvestDone: (seasonId: string, varietyId: string, body: SetHarvestDoneRequest) =>
+    apiCommand(`/seasons/${id(seasonId)}/varieties/${id(varietyId)}/done`, { method: 'PUT', body }),
   addLoss: (plantingId: string, body: CreateLossRequest) =>
     apiRequest(`/plantings/${id(plantingId)}/losses`, plantingCardSchema, {
       method: 'POST',

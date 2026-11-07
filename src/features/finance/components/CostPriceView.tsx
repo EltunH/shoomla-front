@@ -2,7 +2,7 @@ import type { TFunction } from 'i18next';
 import { CalendarRange, Calculator, ChevronRight, TrendingUp } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { canSee, useCurrentUser } from '@/features/auth';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { useToggleSet } from '@/shared/hooks/useToggleSet';
@@ -60,7 +60,12 @@ export function CostPriceView({ farmId }: { farmId: string | null }) {
   const { t } = useTranslation();
   const { role } = useCurrentUser();
   const maya = useMayaOverviewQuery(farmId);
-  const [filters, setFilters] = useState(EMPTY_MAYA_FILTERS);
+  // «Maya izahatına bax ›» of the Əkmələr sort modal opens Xərc-izahat on that sort (P:14486 `mySort`).
+  const [params] = useSearchParams();
+  const [filters, setFilters] = useState(() => ({
+    ...EMPTY_MAYA_FILTERS,
+    varietyId: params.get('variety') ?? '',
+  }));
   const [limit, setLimit] = useState(MAYA_PAGE);
   const data = maya.data;
   const changeFilters = (next: MayaFilters) => {

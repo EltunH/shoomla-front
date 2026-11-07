@@ -28,6 +28,7 @@ import {
   seedLosses,
   seedMaturityOverrides,
   seedPlantings,
+  seedSeasonMarks,
   seedSeasons,
   resetVarieties,
 } from './plantings';
@@ -58,6 +59,8 @@ export const db = {
   lossReasons: seedLossReasons(),
   /** Sahib first productive year per parcel (AN-44). */
   maturityOverrides: seedMaturityOverrides(),
+  /** «Yığım bitdi» marks and harvest windows written by the sort modal (AN-141). */
+  seasonMarks: seedSeasonMarks(),
   workEntries: seedWorkEntries(),
   attendanceDays: seedAttendanceDays(),
   stockBatches: seedStockBatches(),
@@ -133,6 +136,7 @@ export function resetMockDb() {
   db.seasons = seedSeasons();
   db.lossReasons = seedLossReasons();
   db.maturityOverrides = seedMaturityOverrides();
+  db.seasonMarks = seedSeasonMarks();
   db.workEntries = seedWorkEntries();
   db.attendanceDays = seedAttendanceDays();
   db.stockBatches = seedStockBatches();

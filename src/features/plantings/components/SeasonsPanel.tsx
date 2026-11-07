@@ -28,6 +28,7 @@ import { usePlantingsByParcel } from '../hooks/useParcelPlantings';
 import type { Season, SeasonMaya, SeasonStatusDetail } from '../types';
 import { CloseSeasonDialog } from './CloseSeasonDialog';
 import { ReopenSeasonDialog } from './ReopenSeasonDialog';
+import { SeasonSortDialog } from './SeasonSortDialog';
 
 // Sort table grid of the prototype (P:953).
 const GRID =
@@ -53,14 +54,43 @@ const rangeOf = (season: Season, t: TFunction) =>
 /** «09-25» → «25.09». */
 const dayMonth = (monthDay: string) => monthDay.split('-').reverse().join('.');
 
+type MayaRow = SeasonMaya['varieties'][number];
+
+/** The row's harvest, cost (with the R-07g carry suffixes) and maya, shared by the row and its sort modal (P:14482). */
+function figuresOf(row: MayaRow | undefined, t: TFunction) {
+  const harvest = formatWeight(row?.harvestGram ?? 0);
+  return {
+    harvest:
+      row && row.youngHarvestGram > 0
+        ? t('plantings.season.harvestYoung', {
+            kg: harvest,
+            young: formatKg(row.youngHarvestGram, { unit: false }),
+          })
+        : harvest,
+    cost: [
+      formatManat(row?.costQepik ?? 0),
+      row && row.deferredQepik > 0
+        ? t('plantings.season.costDeferred', { amount: formatManat(row.deferredQepik) })
+        : '',
+      row && row.carriedInQepik > 0
+        ? t('plantings.season.costCarried', { amount: formatManat(row.carriedInQepik) })
+        : '',
+    ].join(''),
+    maya: row?.costPerKgE4 != null ? formatPerKg(row.costPerKgE4) : '—',
+  };
+}
+
 function VarietyRows({
   maya,
   status,
   varietyName,
+  onOpen,
 }: {
   maya: SeasonMaya;
   status: SeasonStatusDetail;
   varietyName: (varietyId: string) => string;
+  /** A row click opens its sort modal (P:14445). */
+  onOpen: (varietyId: string) => void;
 }) {
   const { t } = useTranslation();
   // Planted varieties, plus any variety the backend reports figures for (harvested, then removed), so the rows add up
@@ -74,7 +104,7 @@ function VarietyRows({
   return ids.map((varietyId) => {
     const row = maya.varieties.find((item) => item.varietyId === varietyId);
     const mark = status.varieties.find((item) => item.varietyId === varietyId);
-    const harvest = formatWeight(row?.harvestGram ?? 0);
+    const figures = figuresOf(row, t);
     // One status per row, by priority: done › window ended › harvest outside the window › ongoing (P:14443).
     const state = mark?.doneOn
       ? {
@@ -90,12 +120,25 @@ function VarietyRows({
             }
           : { text: t('plantings.season.state.ongoing'), tone: 'text-brand-700' };
     return (
-      <div
+      <button
+        type="button"
         key={varietyId}
-        className={cn(GRID, 'min-h-11 items-center border-t border-hairline py-2 text-compact')}
+        data-season-sort-row
+        onClick={() => onOpen(varietyId)}
+        // `.agri-row:hover` (P:30).
+        className={cn(
+          GRID,
+          'min-h-11 w-full items-center border-t border-hairline py-2 text-start text-compact hover:bg-canvas',
+        )}
       >
         <span className="font-semibold [overflow-wrap:anywhere]">{varietyName(varietyId)}</span>
-        <span className={cn('text-label tnum', mark?.windowFrom ? 'text-ink-3' : 'text-subtle')}>
+        {/* A window needs both sides (P:14442 `W`); one side alone is «— təyin edin» in #94a3b8. */}
+        <span
+          className={cn(
+            'text-label tnum',
+            mark?.windowFrom && mark.windowTo ? 'text-ink-3' : 'text-subtle',
+          )}
+        >
           {mark?.windowFrom && mark.windowTo
             ? t('plantings.season.window', {
                 from: dayMonth(mark.windowFrom),
@@ -106,27 +149,10 @@ function VarietyRows({
         <span className={cn('text-badge font-bold [overflow-wrap:anywhere]', state.tone)}>
           {state.text}
         </span>
-        <span className={NUMBER}>
-          {row && row.youngHarvestGram > 0
-            ? t('plantings.season.harvestYoung', {
-                kg: harvest,
-                young: formatKg(row.youngHarvestGram, { unit: false }),
-              })
-            : harvest}
-        </span>
-        <span className={cn(NUMBER, 'text-ink-3')}>
-          {formatManat(row?.costQepik ?? 0)}
-          {row &&
-            row.deferredQepik > 0 &&
-            t('plantings.season.costDeferred', { amount: formatManat(row.deferredQepik) })}
-          {row &&
-            row.carriedInQepik > 0 &&
-            t('plantings.season.costCarried', { amount: formatManat(row.carriedInQepik) })}
-        </span>
-        <span className={cn(NUMBER, 'font-bold')}>
-          {row?.costPerKgE4 != null ? formatPerKg(row.costPerKgE4) : '—'}
-        </span>
-      </div>
+        <span className={NUMBER}>{figures.harvest}</span>
+        <span className={cn(NUMBER, 'text-ink-3')}>{figures.cost}</span>
+        <span className={cn(NUMBER, 'font-bold')}>{figures.maya}</span>
+      </button>
     );
   });
 }
@@ -298,6 +324,7 @@ function ParcelMaturity({
 function SeasonBlock({
   farmId,
   label,
+  product,
   season,
   closed,
   parcels,
@@ -308,6 +335,8 @@ function SeasonBlock({
 }: {
   farmId: string;
   label: string;
+  /** The product name, for the sort modal title «Alma · Fuji». */
+  product: string;
   season: Season;
   /** Closed seasons of the same product, newest first. */
   closed: Season[];
@@ -322,6 +351,21 @@ function SeasonBlock({
   const status = useSeasonStatusQuery(farmId, season.id);
   const [isOpen, setOpen] = useState(true);
   const [isArchiveOpen, setArchiveOpen] = useState(false);
+  const [sortId, setSortId] = useState<string | null>(null);
+  // Shown while its row exists (P:14484): a closed season or a removed variety closes it.
+  // A sort with figures but no planting has no status row: it opens with no window and no mark (P:14423, P:14445).
+  const sortMark =
+    status.data?.varieties.find((item) => item.varietyId === sortId) ??
+    (sortId && maya.data?.varieties.some((item) => item.varietyId === sortId)
+      ? {
+          varietyId: sortId,
+          doneOn: null,
+          windowFrom: null,
+          windowTo: null,
+          windowEnded: false,
+          outOfWindowCount: 0,
+        }
+      : undefined);
   const totals = maya.data?.totals;
   const isReady = status.data?.readyToClose ?? false;
   const failed = maya.isError ? maya : status.isError ? status : null;
@@ -402,8 +446,29 @@ function SeasonBlock({
           )}
           {maya.isSuccess && status.isSuccess && (
             <>
-              {/* A variety row opens the sort modal (P:1007-1026): its own inventory (owner OQ-17 a). */}
-              <VarietyRows maya={maya.data} status={status.data} varietyName={varietyName} />
+              <VarietyRows
+                maya={maya.data}
+                status={status.data}
+                varietyName={varietyName}
+                onOpen={setSortId}
+              />
+              {sortMark && (
+                <SeasonSortDialog
+                  farmId={farmId}
+                  season={season}
+                  title={t('plantings.sortDialog.title', {
+                    product,
+                    variety: varietyName(sortMark.varietyId),
+                  })}
+                  figures={figuresOf(
+                    maya.data.varieties.find((item) => item.varietyId === sortMark.varietyId),
+                    t,
+                  )}
+                  mark={sortMark}
+                  canManage={canManage}
+                  onClose={() => setSortId(null)}
+                />
+              )}
               <ParcelMaturity
                 farmId={farmId}
                 season={season}
@@ -507,6 +572,7 @@ function FarmSeasonBlocks({ farmId, farmName, canManage }: SeasonFarm & { canMan
           key={season.id}
           farmId={farmId}
           label={labelOf(season)}
+          product={productName(season.productId)}
           season={season}
           closed={seasons.data
             .filter((item) => item.status === 'CLOSED' && item.productId === season.productId)

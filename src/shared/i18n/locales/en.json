@@ -654,6 +654,22 @@
       "done": "Season reopened",
       "blocked": "The season cannot be reopened — the next season has sales or the list is out of date. Refresh the list."
     },
+    "sortDialog": {
+      "title": "{{product}} · {{variety}}",
+      "figures": "{{harvest}} · {{cost}} · {{maya}}",
+      "maya": "unit cost {{maya}}",
+      "warnOut": "{{count}} harvests outside the window",
+      "warnEnded": "window ended",
+      "windowFrom": "Harvest window — start",
+      "windowTo": "Window — end",
+      "note": "The window repeats every year (month-day only) and is for this orchard. Changes go to the audit.",
+      "mayaLink": "See the unit cost breakdown ›",
+      "close": "Close",
+      "done": "Harvest done",
+      "undo": "Undo",
+      "windowSaved": "Harvest window updated",
+      "saved": "Saved"
+    },
     "replantDialog": {
       "title": "{{variety}} — replant",
       "info": "{{parcel}} · rows {{rows}} · removed: {{qty}} trees ({{reason}}, {{date}})",

@@ -654,6 +654,22 @@
       "done": "Sezon yenidən açıldı",
       "blocked": "Sezonu yenidən açmaq olmur — növbəti sezona satış yazılıb və ya siyahı köhnəlib. Siyahını yeniləyin."
     },
+    "sortDialog": {
+      "title": "{{product}} · {{variety}}",
+      "figures": "{{harvest}} · {{cost}} · {{maya}}",
+      "maya": "maya {{maya}}",
+      "warnOut": "{{count}} yığım pəncərədən kənar",
+      "warnEnded": "pəncərə bitib",
+      "windowFrom": "Yığım pəncərəsi — başlanğıc",
+      "windowTo": "Pəncərə — son",
+      "note": "Pəncərə hər il təkrarlanır (yalnız ay-gün), bu bağ üçündür. Dəyişikliklər auditə düşür.",
+      "mayaLink": "Maya izahatına bax ›",
+      "close": "Bağla",
+      "done": "Yığım bitdi",
+      "undo": "Geri al",
+      "windowSaved": "Yığım pəncərəsi yeniləndi",
+      "saved": "Yadda saxlanıldı"
+    },
     "replantDialog": {
       "title": "{{variety}} — yenidən əkin",
       "info": "{{parcel}} · cərgə {{rows}} · çıxarılan: {{qty}} ağac ({{reason}}, {{date}})",

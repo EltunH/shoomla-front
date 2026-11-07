@@ -9,6 +9,15 @@ import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
 
 const t = i18n.t.bind(i18n);
+
+// The season gates read the marks the Sezonlar sort modal writes (one store, AN-141). This file's harvest cases need:
+// Golden harvesting with window 01.09–31.10, Fuji «yığım bitdi» on 20.10 with window 25.10–30.11 (2026 apple season).
+beforeEach(() => {
+  db.seasonMarks.done.set('sz-f1-alma|var-f1-golden', null);
+  db.seasonMarks.done.set('sz-f1-alma|var-f1-fuji', '2026-10-20');
+  db.seasonMarks.windows.set('f1|var-f1-golden', { from: '09-01', to: '10-31' });
+  db.seasonMarks.windows.set('f1|var-f1-fuji', { from: '10-25', to: '11-30' });
+});
 const findJournal = () => screen.findByRole('heading', { name: t('fieldWork.journal.title') });
 const rowOf = (docNo: string) => screen.getByText(docNo).closest('tr')!;
 

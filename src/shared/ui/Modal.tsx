@@ -123,7 +123,13 @@ export function Modal({
                   {title}
                 </Dialog.Title>
                 {description && (
-                  <Dialog.Description className="mt-[3px] text-[11px] font-medium text-muted">
+                  <Dialog.Description
+                    className={cn(
+                      'mt-[3px] text-muted',
+                      // The sort modal's figures line (P:1010): 12px, tabular figures.
+                      isCard ? 'text-[12px] tnum' : 'text-[11px] font-medium',
+                    )}
+                  >
                     {description}
                   </Dialog.Description>
                 )}

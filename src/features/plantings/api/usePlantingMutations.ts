@@ -12,6 +12,7 @@ import type {
   PlantingLoss,
   ReopenSeasonRequest,
   ReplantRequest,
+  SetHarvestWindowRequest,
   Season,
   UpdatePlantingRequest,
 } from '../types';
@@ -114,6 +115,33 @@ export function useSetMaturityMutation(farmId: string) {
   return useMutation({
     mutationFn: ({ parcelId, matureFrom }: { parcelId: string; matureFrom: number | null }) =>
       plantingsApi.setMaturity(parcelId, { farmId, matureFrom }),
+    onSuccess: invalidate,
+  });
+}
+
+/** The sort modal window (AN-141): the status read gives the new window, `windowEnded` and out-of-window count. */
+export function useSetHarvestWindowMutation(farmId: string) {
+  const invalidate = useInvalidateFarmPlantings(farmId);
+  return useMutation({
+    mutationFn: ({ varietyId, ...body }: SetHarvestWindowRequest & { varietyId: string }) =>
+      plantingsApi.setHarvestWindow(farmId, varietyId, body),
+    onSuccess: invalidate,
+  });
+}
+
+/** «Yığım bitdi» / «Geri al» of the sort modal (AN-141); the close checks read the marks too. */
+export function useSetHarvestDoneMutation(farmId: string) {
+  const invalidate = useInvalidateFarmPlantings(farmId);
+  return useMutation({
+    mutationFn: ({
+      seasonId,
+      varietyId,
+      done,
+    }: {
+      seasonId: string;
+      varietyId: string;
+      done: boolean;
+    }) => plantingsApi.setHarvestDone(seasonId, varietyId, { farmId, done }),
     onSuccess: invalidate,
   });
 }

@@ -142,6 +142,15 @@ export type CreateMoveRequest = {
 /** PUT /v1/parcels/{id}/maturity (AN-44): the Sahib's first productive year; null = back to automatic. */
 export type SetMaturityRequest = { farmId: string; matureFrom: number | null };
 
+/**
+ * PUT /v1/farms/{farmId}/varieties/{varietyId}/harvest-window (AN-141, inferred): the yearly window as MM-DD; both null
+ * removes it, one side only is stored but is no window (P:7294-7300).
+ */
+export type SetHarvestWindowRequest = { from: string | null; to: string | null };
+
+/** PUT /v1/seasons/{id}/varieties/{varietyId}/done (AN-141, inferred): «yığım bitdi» today, or its removal (P:7328). */
+export type SetHarvestDoneRequest = { farmId: string; done: boolean };
+
 /** POST /v1/seasons/{id}/close (PM:239); `reason` is required when the backend reports warnings. */
 export type CloseSeasonRequest = { farmId: string; endOn: string; reason?: string };
 

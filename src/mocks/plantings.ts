@@ -1,3 +1,4 @@
+import type { WorkEntry } from '@/features/field-work';
 import type { Parcel } from '@/features/land';
 import type {
   LifeStage,
@@ -903,7 +904,15 @@ export function plantingKpis(
   };
 }
 
-type SeasonMark = { doneOn: string | null; from: string | null; to: string | null; out?: number };
+type SeasonMark = { doneOn: string | null; from: string | null; to: string | null };
+type HarvestWindow = { from: string | null; to: string | null };
+/** The sort modal writes (AN-141): «yığım bitdi» per season and variety, the yearly window per farm and variety. */
+export type SeasonMarks = {
+  done: Map<string, string | null>;
+  windows: Map<string, HarvestWindow>;
+};
+const doneKey = (seasonId: string, varietyId: string) => `${seasonId}|${varietyId}`;
+export const windowKey = (farmId: string, varietyId: string) => `${farmId}|${varietyId}`;
 
 /** «yığım bitdi» marks and windows (P:14435-14444); window dates are MM-DD of the season year. */
 const SEASON_MARKS: Record<string, Record<string, SeasonMark>> = {
@@ -911,13 +920,38 @@ const SEASON_MARKS: Record<string, Record<string, SeasonMark>> = {
     'var-f1-golden': { doneOn: '2026-09-25', from: '09-10', to: '09-25' },
     'var-f1-fuji': { doneOn: null, from: '09-25', to: '10-08' },
     'var-f1-gala': { doneOn: null, from: null, to: null },
-    'var-f1-rozblov': { doneOn: null, from: '08-20', to: '12-15', out: 2 },
+    'var-f1-rozblov': { doneOn: null, from: '08-20', to: '12-15' },
   },
   'sz-f1-saftali': {
     'var-f1-cresthaven': { doneOn: '2026-08-12', from: '07-20', to: '08-10' },
     'var-f1-redhaven': { doneOn: '2026-08-20', from: '07-25', to: '08-20' },
   },
 };
+
+/** Seed of the marks store from `SEASON_MARKS`; a season id names its farm (`sz-f1-alma` → f1). */
+export function seedSeasonMarks(): SeasonMarks {
+  const done = new Map<string, string | null>();
+  const windows = new Map<string, HarvestWindow>();
+  for (const [seasonId, rows] of Object.entries(SEASON_MARKS)) {
+    const farmId = seasonId.split('-')[1] ?? '';
+    for (const [varietyId, mark] of Object.entries(rows)) {
+      done.set(doneKey(seasonId, varietyId), mark.doneOn);
+      if (mark.from !== null || mark.to !== null) {
+        windows.set(windowKey(farmId, varietyId), { from: mark.from, to: mark.to });
+      }
+    }
+  }
+  return { done, windows };
+}
+
+export function setHarvestDone(
+  marks: SeasonMarks,
+  seasonId: string,
+  varietyId: string,
+  on: string | null,
+) {
+  marks.done.set(doneKey(seasonId, varietyId), on);
+}
 
 export function seasonStatus(
   season: Season,
@@ -926,6 +960,8 @@ export function seasonStatus(
   varieties: Variety[],
   overrides: Map<string, number>,
   today: string,
+  store: SeasonMarks,
+  entries: WorkEntry[],
 ): SeasonStatusDetail {
   const own = parcels.filter(
     (parcel) =>
@@ -933,27 +969,54 @@ export function seasonStatus(
       parcel.productId === season.productId &&
       parcel.status === 'ACTIVE',
   );
-  const planted = new Set(
-    records
+  // Planted varieties and any variety with season figures (harvested, then removed): the prototype lists both and
+  // counts both in «not done» (P:14423, P:14449).
+  const planted = new Set([
+    ...records
       .filter((item) => own.some((parcel) => parcel.id === item.parcelId))
       .map((item) => item.varietyId),
+    ...(SEASON_MAYA[season.id]?.varieties ?? []).map((row) => row.varietyId),
+  ]);
+  const inSeason = (day: string) =>
+    day >= season.startOn && (season.endOn === null || day <= season.endOn);
+  // Completed or partial harvests of the season on the product's parcels, per variety (P:14429-14431).
+  const harvests = entries.filter(
+    (entry) =>
+      (entry.status === 'COMPLETED' || entry.status === 'PARTIAL') &&
+      own.some((parcel) => parcel.id === entry.parcelId) &&
+      inSeason(entry.businessDate),
   );
   const year = season.startOn.slice(0, 4);
-  const marks = SEASON_MARKS[season.id] ?? {};
   const rows = varieties
     .filter((item) => planted.has(item.id))
     .sort((a, b) => a.name.localeCompare(b.name, 'az'))
     .map((item) => {
-      const mark = marks[item.id];
-      const doneOn = mark?.doneOn ?? null;
-      const windowTo = mark?.to ?? null;
+      const key = doneKey(season.id, item.id);
+      const doneOn = store.done.has(key) ? (store.done.get(key) ?? null) : null;
+      const window = store.windows.get(windowKey(season.farmId, item.id));
+      const windowFrom = window?.from ?? null;
+      const windowTo = window?.to ?? null;
+      // One side only is no window (P:7294): nothing ends and nothing is outside it.
+      const isWindow = windowFrom !== null && windowTo !== null;
       return {
         varietyId: item.id,
         doneOn,
-        windowFrom: mark?.from ?? null,
+        windowFrom,
         windowTo,
-        windowEnded: doneOn === null && windowTo !== null && `${year}-${windowTo}` < today,
-        outOfWindowCount: mark?.out ?? 0,
+        // A window over new year («01.12–31.01») never ends (P:14437 `W.from<=W.to`).
+        windowEnded:
+          isWindow && doneOn === null && windowFrom <= windowTo && `${year}-${windowTo}` < today,
+        outOfWindowCount: isWindow
+          ? harvests.filter((entry) => {
+              const quantity = entry.harvest.find((row) => row.varietyId === item.id);
+              if (!quantity || quantity.quantityGram <= 0) return false;
+              const monthDay = entry.businessDate.slice(5);
+              // P:7295: outside = before the start or after the end; over new year, both.
+              return windowFrom <= windowTo
+                ? monthDay < windowFrom || monthDay > windowTo
+                : monthDay < windowFrom && monthDay > windowTo;
+            }).length
+          : 0,
       };
     });
   const doneCount = rows.filter((row) => row.doneOn !== null).length;

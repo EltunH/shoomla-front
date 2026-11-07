@@ -20,6 +20,8 @@ import {
   SEASON_MAYA,
   seasonCountOf,
   seasonStatus,
+  setHarvestDone,
+  windowKey,
   userVariety,
   VARIETIES,
   withCounts,
@@ -148,6 +150,12 @@ const replantBody = z.object({
 const farmBody = z.object({ farmId: z.string() });
 const closeBody = farmBody.extend({ endOn: z.string(), reason: z.string().optional() });
 const reopenBody = farmBody.extend({ reason: z.string().trim().min(3) });
+const monthDay = z
+  .string()
+  .regex(/^\d{2}-\d{2}$/)
+  .nullable();
+const windowBody = z.object({ from: monthDay, to: monthDay });
+const doneBody = farmBody.extend({ done: z.boolean() });
 
 const EMPTY_CHECKS = {
   needCount: [],
@@ -330,6 +338,8 @@ function closeChecks(season: Season, farmId: string, endOn: string | null) {
     VARIETIES,
     db.maturityOverrides,
     today(),
+    db.seasonMarks,
+    db.workEntries,
   );
   const unfinished = status.varieties
     .filter((row) => row.doneOn === null)
@@ -1010,8 +1020,50 @@ export const plantingsHandlers = [
     const season = seasonOf(params.id, farmId);
     if (!season) return apiError(404, 'NOT_FOUND', 'Season not found');
     return ok(
-      seasonStatus(season, db.parcels, db.plantings, VARIETIES, db.maturityOverrides, today()),
+      seasonStatus(
+        season,
+        db.parcels,
+        db.plantings,
+        VARIETIES,
+        db.maturityOverrides,
+        today(),
+        db.seasonMarks,
+        db.workEntries,
+      ),
     );
+  }),
+
+  // AN-141 (inferred): the yearly harvest window of a variety on a farm, Sahib only (P:7296).
+  http.put(
+    `${v1}/farms/:farmId/varieties/:varietyId/harvest-window`,
+    async ({ request, params }) => {
+      const denied = guard(request, SEASON_ADMINS);
+      if (denied) return denied;
+      const body = windowBody.safeParse(await request.json());
+      if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+      const key = windowKey(String(params.farmId), String(params.varietyId));
+      if (body.data.from === null && body.data.to === null) db.seasonMarks.windows.delete(key);
+      else db.seasonMarks.windows.set(key, body.data);
+      return noContent();
+    },
+  ),
+
+  // AN-141 (inferred): «yığım bitdi» of a variety in the open season, today or removed, Sahib only (P:7328-7331).
+  http.put(`${v1}/seasons/:id/varieties/:varietyId/done`, async ({ request, params }) => {
+    const denied = guard(request, SEASON_ADMINS);
+    if (denied) return denied;
+    const body = doneBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const season = seasonOf(params.id, body.data.farmId);
+    if (!season) return apiError(404, 'NOT_FOUND', 'Season not found');
+    if (season.status !== 'OPEN') return apiError(409, 'STALE_UPDATE', 'The season is closed');
+    setHarvestDone(
+      db.seasonMarks,
+      season.id,
+      String(params.varietyId),
+      body.data.done ? today() : null,
+    );
+    return noContent();
   }),
 
   http.get(`${v1}/finance/maya`, ({ request }) => {
