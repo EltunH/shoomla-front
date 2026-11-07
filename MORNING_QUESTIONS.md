@@ -546,3 +546,13 @@ Ids are stable; code comments cite Q1 and Q3.
   it (P:12008), so the click can look dead.
 - Default: as in the prototype, no scroll. Recommendation: add the scroll; it changes no layout.
 - Choice for the owner: a) keep it as the prototype, b) scroll to the card.
+
+### Q56 (OQ-35) - Plantings: sort modal window dates for a role that cannot write - DEFAULT APPLIED
+
+- Added 2026-11-07 (A3-SZ S3, map `wiki/prototype/Season Dialogs Logic.md` §2).
+- Prototype (live, `scripts/parity/a3-sz/sort.mjs proto 1280 qa-baxis@qa.az`): a viewer opens the sort modal, the two
+  window date inputs are enabled, a typed date stays in the field but nothing is saved (no toast, the row keeps
+  «— təyin edin», P:7296 role check); «Yığım bitdi» is not shown (P:1021). Only the Sahib writes.
+- The app rule elsewhere: a role that cannot write gets no write controls (plantings viewers, `plantings.test.tsx`).
+- Default applied: the inputs are shown read-only (disabled, same values) for everyone except the Sahib, so a typed
+  date never looks saved. Alternative: as the prototype, enabled inputs that save nothing.

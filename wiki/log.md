@@ -629,3 +629,20 @@ Back to [[index]].
 - Process: six parallel agents from one brief; the weekly limit stopped them half way on 2026-11-06, they resumed on
   2026-11-07. Two commits failed only on test timeouts under that load (passed alone, then in the hook).
 - Verify: `npm run verify` green at every commit (460 tests).
+
+## [2026-11-07] build | A3-SZ S2 «Yenidən aç»
+- Inventory `docs/inventory/plantings-season-reopen.md` (18 rows) from [[Season Dialogs Logic]] §4; live script
+  `scripts/parity/a3-sz/reopen.mjs` (both sides, 1280 / 390); 10 tests in `src/test/seasonReopen.test.tsx`, red first for
+  I-7, I-4/I-5, I-6/I-10, I-11 and G-1; repo `b513335`.
+- Was: `confirm` Modal variant (480 × 351, lines), label with a star, always-amber save, 39px buttons. Now equal to the
+  prototype (480 × 301, 358 × 322 at 390). A double click sent two POSTs; react-query keeps only the last `mutate`
+  call's callbacks, so the 409 of the second showed: 400 ms submit lock.
+- Gate round 1 fail: G-1 bug, a pending save closed by «Ləğv» / Escape lost its toast (callbacks dropped on unmount),
+  also in the close dialog: fixed with the mutateAsync promise and a red/green test each; G-2 (423 = the next season has
+  a sale, not a period lock), G-3 missing rows, G-4..G-7 refs. Round 2 pass; five nits open in the report (R2-1 second
+  save after a cancel gets a 409 toast, R2-2 the text shows a stale date for the refresh time, G-5 mock never sends 423).
+  Gate cost about 142k + 181k tokens.
+- Also: map §2 fix («Yığım bitdi» shows «Yadda saxlanıldı»), S3 prepared (live `sort.mjs` Sahib + qa-baxis, draft
+  inventory, AN-141, Q56 / OQ-35), mock gap noted in repo `findings.md` (two stores of harvest marks).
+- Verify: `npm run verify` green (471 tests, 11 complete inventories). Pages: [[Plantings and Seasons]], [[Module Status]],
+  [[API Needs]], [[Season Dialogs Logic]], [[index]].

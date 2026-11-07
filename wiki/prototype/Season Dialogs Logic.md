@@ -71,7 +71,8 @@ writes `userSortWin` and an audit «{orchard} · {sort} — pəncərə başlanğ
 
 `_seasonSortDone(farm, product, sort)` (P:7328-7331): Sahib only; on the last season of the array (virtual → a new array
 of one open season, `_szArr` P:7303) toggles `sortDone[sort]`: set to today, or removed; audit «{orchard · product} ·
-{sort} — «yığım bitdi» işarəsi qoyuldu|götürüldü»; no toast.
+{sort} — «yığım bitdi» işarəsi qoyuldu|götürüldü»; no own toast, so the generic «Yadda saxlanıldı» of `persistUser`
+(P:7572) shows (live 2026-11-07, `scripts/parity/a3-sz/sort.mjs`; this line said «no toast» before).
 
 ## 3. «{orchard · product} — sezonu bağla» (markup P:1028-1050, logic P:14488-14511)
 

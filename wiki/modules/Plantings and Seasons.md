@@ -3,6 +3,12 @@ type: module
 updated: 2026-11-06
 tags: [module, plantings, seasons]
 ---
+> **A3-SZ S2 (2026-11-07, repo `b513335`): «Yenidən aç» to parity.** Inventory
+> `docs/inventory/plantings-season-reopen.md` (gate round 2 pass), from [[Season Dialogs Logic]] §4: `card` Modal
+> variant, the save grey until the trimmed reason has 3 characters (PL-39 reopen part), a 400 ms submit lock, and the
+> result toast kept when «Ləğv» / Escape closes a pending save (mutateAsync promise; the close dialog had the same bug,
+> close inventory I-24). 409 re-reads the season list, 423 (the next season has a sale) does not.
+>
 > **A3-SZ S1 (2026-11-06, repo `c61ebc2`): «Sezonu bağla» with the checks on open.** Inventory
 > `docs/inventory/plantings-season-close.md` (gate 2 rounds + closeout), from [[Season Dialogs Logic]] §3. The six checks
 > come from `GET /v1/seasons/{id}/close-checks` (AN-140) on open and for each complete end date (harvest + no-harvest
