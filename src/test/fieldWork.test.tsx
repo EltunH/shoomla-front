@@ -5,6 +5,7 @@ import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore
 import { db } from '@/mocks/db';
 import { MATERIALS } from '@/mocks/materials';
 import { env } from '@/shared/config/env';
+import { formatWeight } from '@/shared/lib/format';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
@@ -125,7 +126,10 @@ test('completing a harvest shows the backend total and closes the line', async (
   await waitFor(() =>
     expect(within(rowOf('Sİ-012')).getByText(t('fieldWork.status.COMPLETED'))).toBeInTheDocument(),
   );
-  expect(within(rowOf('Sİ-012')).getByText('1 500 kq')).toBeInTheDocument();
+  // FAKT carries the harvest split (P:15240, FW-02).
+  expect(rowOf('Sİ-012').textContent).toContain(
+    `${formatWeight(1_500_000)} (Golden ${formatWeight(1_500_000)})`,
+  );
 });
 
 // The longest flow of the file (two pickers, batches, dose rows): ~5 s under the parallel suite, so 10 s here.
@@ -1624,4 +1628,47 @@ test('FW-07 R2-4: the system task saves the fertigation flag (P:15242)', async (
     server.events.removeListener('request:start', on);
   }
   expect(bodies[0]).toEqual(expect.objectContaining({ fertigation: true }));
+});
+
+// FW-02 / FW-03 (audit; map wiki/prototype/Field Work Journal Logic.md, P:15240, P:14825, P:1404): the FAKT cell.
+test('FW-02: the FAKT cell carries the harvest split and « · note», weights in tons from 1 000 kq (P:15240, OQ-15)', async () => {
+  db.workEntries = db.workEntries.map((entry) =>
+    entry.docNo === 'Sİ-007' ? { ...entry, note: 'Yaxşı keyfiyyət' } : entry,
+  );
+  await openJournal('sahib@shoomla.az');
+  expect(rowOf('Sİ-007').textContent).toContain(
+    `${formatWeight(4_000_000)} (Golden ${formatWeight(3_000_000)}, Fuji ${formatWeight(1_000_000)}) · Yaxşı keyfiyyət`,
+  );
+});
+
+test('FW-03: a cancelled line shows «Ləğv: <reason>» in FAKT (P:14825)', async () => {
+  await openJournal('sahib@shoomla.az');
+  expect(
+    within(rowOf('Sİ-006')).getByText('Ləğv: Yağış yağdı, iş təxirə salındı'),
+  ).toBeInTheDocument();
+});
+
+test('FW-02 G-1: a line completed without material adds « · [materialsız: reason]» (P:15232-15233)', async () => {
+  db.workEntries = db.workEntries.map((entry) =>
+    entry.docNo === 'Sİ-007'
+      ? { ...entry, note: 'Külək zəif', noMaterialReason: 'Sifarişlə gəlib' }
+      : entry,
+  );
+  await openJournal('sahib@shoomla.az');
+  expect(rowOf('Sİ-007').textContent).toContain(' · Külək zəif · [materialsız: Sifarişlə gəlib]');
+});
+
+test('FW-02 G-3: the text search finds a quantity typed as plain digits (P:11013)', async () => {
+  const { user } = await openJournal('sahib@shoomla.az');
+  await user.type(screen.getByRole('searchbox', { name: t('fieldWork.journal.search') }), '4000');
+  await waitFor(() => expect(screen.queryByText('Sİ-012')).toBeNull());
+  expect(screen.getByText('Sİ-007')).toBeInTheDocument();
+});
+
+test('FW-02 G-5: the detail «Axşam: fakt» holds the same text as the journal (P:4541-4544)', async () => {
+  const { user } = await openJournal('sahib@shoomla.az');
+  await user.click(screen.getByText('Sİ-006'));
+  const dialog = await screen.findByRole('dialog');
+  expect(within(dialog).getByText('Ləğv: Yağış yağdı, iş təxirə salındı')).toBeInTheDocument();
+  expect(within(dialog).queryAllByText(/Yağış yağdı, iş təxirə salındı/)).toHaveLength(1);
 });

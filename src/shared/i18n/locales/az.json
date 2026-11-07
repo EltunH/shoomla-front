@@ -1035,7 +1035,9 @@
       "cancelEntry": "{{docNo}} — səhər planını ləğv et",
       "empty": "Seçilmiş aralıqda qeyd yoxdur",
       "clearFilter": "Filtri təmizlə",
-      "footer": "Axşam faktiki yazılanda işlədilən material avtomatik anbarda \"sahədə işlək\" vəziyyətinə keçir; tamamlanan iş maya dəyəri / AKEA jurnalına düşür."
+      "footer": "Axşam faktiki yazılanda işlədilən material avtomatik anbarda \"sahədə işlək\" vəziyyətinə keçir; tamamlanan iş maya dəyəri / AKEA jurnalına düşür.",
+      "cancelledFact": "Ləğv: {{reason}}",
+      "noMaterialFact": "[materialsız: {{reason}}]"
     },
     "cancel": {
       "title": "Səhər planını ləğv et?",
@@ -1074,9 +1076,6 @@
       "grouped": "Bu iş həmin gün {{count}} kvartala bölünüb — bu kvartalın əmək payı: {{share}}",
       "belowNorm": "NƏTİCƏ NORMADAN AŞAĞIDIR",
       "reasonAtComplete": "Səbəb (tamamlayanda yazılıb):",
-      "noMaterial": "Materialsız tamamlanıb — səbəb: {{reason}}",
-      "cancelReason": "Ləğv səbəbi: {{reason}}",
-      "note": "Qeyd: {{note}}",
       "materials": "MATERİAL SƏRFİ",
       "materialLine": "{{name}} — {{quantity}}",
       "machineTitle": "TEXNİKA",

@@ -1035,7 +1035,9 @@
       "cancelEntry": "{{docNo}} — cancel the morning plan",
       "empty": "No entries in the selected range",
       "clearFilter": "Clear filter",
-      "footer": "When the evening actual is recorded, the material used moves to \"in the field\" in stock automatically; completed work goes to the cost / agronomy journal."
+      "footer": "When the evening actual is recorded, the material used moves to \"in the field\" in stock automatically; completed work goes to the cost / agronomy journal.",
+      "cancelledFact": "Cancelled: {{reason}}",
+      "noMaterialFact": "[no material: {{reason}}]"
     },
     "cancel": {
       "title": "Cancel the morning plan?",
@@ -1074,9 +1076,6 @@
       "grouped": "This work was split over {{count}} parcels that day — this parcel's labour share: {{share}}",
       "belowNorm": "RESULT BELOW THE NORM",
       "reasonAtComplete": "Reason (given at completion):",
-      "noMaterial": "Completed without material — reason: {{reason}}",
-      "cancelReason": "Cancel reason: {{reason}}",
-      "note": "Note: {{note}}",
       "materials": "MATERIAL USE",
       "materialLine": "{{name}} — {{quantity}}",
       "machineTitle": "MACHINERY",

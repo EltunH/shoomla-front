@@ -1,8 +1,9 @@
 import { Check, Droplets, Leaf, ShieldAlert, Split, Tractor, TrendingDown } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { formatDate, formatKg, formatMoney, formatQuantity } from '@/shared/lib/format';
-import { Badge, Button, Callout, Modal } from '@/shared/ui';
+import { factText } from '../fact';
+import { formatDate, formatMoney, formatQuantity } from '@/shared/lib/format';
+import { Badge, Button, Modal } from '@/shared/ui';
 import { formatRate, formatRows, STATUS_TONE } from '../format';
 import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
 import type { WorkEntry } from '../types';
@@ -43,12 +44,9 @@ export function EntryDetailDialog({
   ]
     .filter(Boolean)
     .join(' · ');
-  const fact =
-    entry.actualMilli !== null
-      ? formatQuantity(entry.actualMilli, unit)
-      : entry.status === 'COMPLETED' || entry.status === 'PARTIAL'
-        ? t(`fieldWork.outcome.${entry.status}`)
-        : '—';
+  // The journal's fact text, not split into parts (P:4541-4544: the split, note, no-material and cancel reasons are inside
+  // it; audit FW-02, FW-03).
+  const fact = factText(entry, unit, lookups.varietyName, t);
   const isPending = entry.status === 'PENDING';
   const isPiece = entry.payMode === 'PIECE';
   const people: { key: 'responsible' | 'assignedBy' | 'wage'; value: string; sub: string }[] = [
@@ -108,14 +106,7 @@ export function EntryDetailDialog({
     >
       <div className="grid grid-cols-2 gap-[10px]">
         <Box label={t('fieldWork.detail.plan')}>{entry.planText || '—'}</Box>
-        <Box label={t('fieldWork.detail.fact')}>
-          {fact}
-          {entry.harvest.map((row) => (
-            <span key={row.varietyId} className="block text-label font-medium text-ink-3 tnum">
-              {lookups.varietyName(row.varietyId)} — {formatKg(row.quantityGram)}
-            </span>
-          ))}
-        </Box>
+        <Box label={t('fieldWork.detail.fact')}>{fact}</Box>
       </div>
 
       <p className={`${caption} mt-[18px] mb-2`}>{t('fieldWork.detail.who')}</p>
@@ -255,21 +246,6 @@ export function EntryDetailDialog({
           <Droplets aria-hidden className="mt-px size-[14px] shrink-0 text-warning" />
           {t('fieldWork.flags.reason', { reason: entry.doseDeviation.reason })}
         </p>
-      )}
-      {entry.noMaterialReason && (
-        <Callout tone="neutral" className="mt-3">
-          {t('fieldWork.detail.noMaterial', { reason: entry.noMaterialReason })}
-        </Callout>
-      )}
-      {entry.cancelReason && (
-        <Callout tone="danger" className="mt-3">
-          {t('fieldWork.detail.cancelReason', { reason: entry.cancelReason })}
-        </Callout>
-      )}
-      {entry.note && (
-        <Callout tone="neutral" className="mt-3">
-          {t('fieldWork.detail.note', { note: entry.note })}
-        </Callout>
       )}
     </Modal>
   );

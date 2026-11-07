@@ -15,6 +15,7 @@ import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney, formatQuantity } from '@/shared/lib/format';
 import { Badge, ErrorState, ListSkeleton } from '@/shared/ui';
 import { useJournalQuery, useJournalTotalQuery } from '../api/useFieldWorkQueries';
+import { factSearchText, factText } from '../fact';
 import { formatRate, formatRows, monthAgoIso, STATUS_TONE, todayIso } from '../format';
 import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
 import type { JournalFilters, TaskType, WorkEntry } from '../types';
@@ -66,11 +67,9 @@ export function JournalCard({ farmId, lookups, onOpen, onComplete, onCancel }: J
 
   // Text search is the prototype's client filter over the loaded lines (P:10855); the backend has none (F-20).
   const query = search.trim().toLocaleLowerCase('az');
-  const factText = (entry: WorkEntry) => {
-    const unit = lookups.taskType(entry.taskTypeId)?.unit ?? null;
-    if (entry.actualMilli !== null) return formatQuantity(entry.actualMilli, unit);
-    return entry.status === 'COMPLETED' || entry.status === 'PARTIAL' ? (entry.note ?? '—') : '—';
-  };
+  // FAKT as the prototype writes it (P:15240, P:14825; audit FW-02, FW-03), shared with the detail.
+  const factOf = (entry: WorkEntry) =>
+    factText(entry, lookups.taskType(entry.taskTypeId)?.unit ?? null, lookups.varietyName, t);
   const rows = (journal.data ?? []).filter(
     (entry) =>
       !query ||
@@ -80,7 +79,7 @@ export function JournalCard({ farmId, lookups, onOpen, onComplete, onCancel }: J
         lookups.parcelName(entry.parcelId, entry.parcelNo),
         lookups.crewText(entry),
         entry.planText,
-        factText(entry),
+        factSearchText(entry, factOf(entry)),
       ]
         .join(' ')
         .toLocaleLowerCase('az')
@@ -316,7 +315,7 @@ export function JournalCard({ farmId, lookups, onOpen, onComplete, onCancel }: J
                         {entry.planText || '—'}
                       </td>
                       <td className="px-2 py-[10px] align-top text-label text-ink">
-                        {factText(entry)}
+                        {factOf(entry)}
                         <WaterLine entry={entry} taskType={lookups.taskType(entry.taskTypeId)} />
                       </td>
                       <td className="px-2 py-[10px] text-center align-top">
