@@ -612,3 +612,20 @@ Back to [[index]].
 `||` inside a markdown table cell (it split the AN-139 row).
 - Verify: `npm run verify` green (460 tests, guards: 10 complete inventories). Pages: [[Plantings and Seasons]],
   [[Module Status]], [[API Needs]], [[Modal]], [[Field Work]], [[Season Dialogs Logic]], [[index]].
+
+## [2026-11-07] docs | Phase M: prototype logic maps for every built module
+- Owner 2026-11-06: every map first, then the building. 49 new map pages (51 with the two earlier ones) in `wiki/prototype/` (listed in [[index]]
+  «Prototype logic maps»), each with its P:lines, a «Live checks» section run on the owner export with a saved script
+  under `scripts/parity/{m1-plantings,fw,mat,fin-a,fin-b,land,shell}/`, and a «What the app gets from the backend» section.
+- Commits: M1 `eaccd6e` ([[Plantings Loss Replant Logic]]), M2 `33c63c1` (Field Work, 9), M4 cost side `0c322e7` (7),
+  M3 `a165e35` (Materials, 5), M5 `109ef73` (Land, 4), M4 money side `c9365ad` (13), M6 `9c574f6` (Auth, Shell, Registry 8).
+- Phase check: a script compared every P:line cited by the 241 audit rows with the P:lines of all maps and inventories:
+  none uncovered. Not proof of completeness: rows without a P:line and screens the audit never named rely on the maps.
+- Cross-cutting found: modal CSS P:38-40 / P:56-59 (at ≥ 960px a card with ≥ 5 direct children is `min(880px,92vw)`
+  whatever its inline max-width), no overlay closes on an outside click or Escape, every write goes through
+  `persistUser` (P:7572: read-only gate, default toast «Yadda saxlanıldı»). The prototype has no «Menecer» role.
+- Spec P:lines are stale: `FIELD_WORK_SPEC`, `MATERIALS_SPEC`, `LAND_SPEC`, `FINANCE_SPEC`, `REGISTRY_SPEC` cite older
+  exports (about 40-200 lines off); the maps give the current lines and list the wrong audit P:lines per area.
+- Process: six parallel agents from one brief; the weekly limit stopped them half way on 2026-11-06, they resumed on
+  2026-11-07. Two commits failed only on test timeouts under that load (passed alone, then in the hook).
+- Verify: `npm run verify` green at every commit (460 tests).

@@ -411,7 +411,7 @@ the owner reviews the report.
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 
-Status: in_progress (owner 2026-11-06: «ümumiyyətlə hamısını elə edək, əkmələrdən sonrakı modullarda da xəritənin
+Status: complete 2026-11-07 (49 new map pages, 51 in all, audit P:line coverage check clean; wiki log 2026-11-07). Was: (owner 2026-11-06: «ümumiyyətlə hamısını elə edək, əkmələrdən sonrakı modullarda da xəritənin
 hamısını yazıb sonra işə keçək»). Every map first, then the slices (Phase A3 paused at A3-SZ S2 until this is done).
 Rule and format: `wiki/overview/Working Rules.md` «Prototype logic map»; models: `wiki/prototype/Planting Drawer Logic.md`,
 `wiki/prototype/Season Dialogs Logic.md`. One map page per screen area (`wiki/prototype/<Area> Logic.md`), a module may

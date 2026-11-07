@@ -25,11 +25,7 @@ DoD 0, `docs/process/INVENTORY.md` «Behaviour table and tests first», [[Workin
 slice D3 row ranges + per-range sort + strip (`88080f9`, OQ-34 a, AN-137), slice D4 pre-save banners (`59f64e6`), slice D5
 date / age / lifespan, geometry box, save gate and save (`555a875`, AN-138, AN-139; the planting drawer is done), the
 logic map [[Season Dialogs Logic]] (`35643e5`) and A3-SZ S1 «Sezonu bağla» with the checks on open (`c61ebc2`, AN-140).
-**Owner 2026-11-06: every prototype logic map first, then the building** ([[Working Rules]] «Prototype logic map»). Next:
-repo `task_plan.md` Phase M (M1 Əkmələr rest: replant, loss cancel, delete confirm; M2 Sahə işləri; M3 Materiallar &
-Anbar; M4 Maliyyə; M5 Bağlar & Torpaq rest; M6 Auth + Shell + Registry), each map its own commit. After it: A3-SZ S2
-«Yenidən aç» and S3 the sort modal (map §4, §2), then the other Əkmələr inventories (OQ-17 a: close / reopen, sort
-modal, replant, loss void, delete confirm), then the rest of `docs/AUDIT_2026-11-03.md` group A. Super Admin (phase SA) is last.
+**Owner 2026-11-06: every prototype logic map first, then the building** ([[Working Rules]] «Prototype logic map»). Phase M is complete (2026-11-07, [[log]]): 51 maps under «Prototype logic maps» below; a slice reads only its map and runs its saved live script. Next: A3-SZ S2 «Yenidən aç» ([[Season Dialogs Logic]] §4) and S3 the sort modal (§2), then the other Əkmələr slices from [[Plantings Loss Replant Logic]] (replant, loss void, delete confirm), then the rest of `docs/AUDIT_2026-11-03.md` group A. The Dashboard map waits for a fresh owner export (repo `docs/design/changes`). Super Admin (phase SA) is last.
 No open owner question (OQ-34 answered a). Latest entry in [[log]]; repo `progress.md`
 «RESUME HERE». `.claude/` stays untracked on purpose.
 
