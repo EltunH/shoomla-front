@@ -405,8 +405,14 @@ the owner reviews the report.
   (`35643e5`, live-checked). Scripts `scripts/parity/a3-sz/`.
   - S1 (complete 2026-11-06, `c61ebc2`, gate 2 rounds + closeout) «Sezonu bağla» with the checks on open (AN-140, PL-06..PL-09, PL-39).
   - Paused 2026-11-06 for Phase M (maps first, owner).
-  - S2 (pending) «Yenidən aç» (map §4, PL-39 part).
-  - S3 (pending) the sort modal (map §2, PL-13, panel I-73).
+  - S2 (complete 2026-11-07, gate round 2 pass, five nits open in the report) «Yenidən aç» (map §4, PL-39 part); the
+    pending-cancel fix G-1 also went into the close dialog (close inventory I-24).
+  - S3 (in_progress 2026-11-07) the sort modal (map §2, PL-13, panel I-73): live probe `sort.mjs` (Sahib, qa-baxis),
+    draft inventory `docs/inventory/drafts/plantings-season-sort.md`, AN-141, Q56 / OQ-35, 9 red tests and the dialog
+    parked in the scratchpad until S2 is committed. Steps: (1) restore files; (2) i18n `plantings.sortDialog.*` both
+    locales; (3) API + hooks + types for AN-141; (4) mock `db.seasonMarks` + two PUT handlers; (5) Modal card
+    description 12px; (6) sort rows as buttons + dialog in SeasonsPanel; (7) CostPriceView takes `?variety=`;
+    (8) tests green, verify; (9) own live run app vs proto 1280 / 390; (10) gate round 1 / 2; (11) commit, ingest, push.
   - Then: replant (PL-31, PL-24), loss void (PL-25), delete confirm (PL-30).
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)

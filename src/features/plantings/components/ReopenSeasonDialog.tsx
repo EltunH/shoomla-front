@@ -1,17 +1,22 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
+import { useRef } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { errorMessageKey, isApiError } from '@/shared/api';
-import { useFieldError } from '@/shared/i18n';
+import { cn } from '@/shared/lib/cn';
 import { formatDate } from '@/shared/lib/format';
-import { Button, Field, Modal, Textarea, toast } from '@/shared/ui';
+import { Button, Modal, Textarea, toast } from '@/shared/ui';
 import { useReopenSeasonMutation } from '../api/usePlantingMutations';
 import { reopenSeasonFormSchema } from '../schemas';
 import type { ReopenSeasonFormValues, Season } from '../types';
 
+/** The card's 44px buttons, 13.5px (P:1059-1060). */
+const BUTTON = 'min-h-11 px-4 py-0 text-[13.5px]';
+
 /**
- * Reopen season F8 (PLANTINGS_SPEC 3.8): only the last closed season; the backend deletes the next season and answers
- * 409 when that season already has a sale (PM:241).
+ * Reopen season F8 (PLANTINGS_SPEC 3.8, map wiki/prototype/Season Dialogs Logic.md §4): only the last closed season; the
+ * backend deletes the next season; it answers 423 when that season already has a sale and 409 when the list on screen is
+ * out of date (PM:241, 3.08-finance.md:210). The save is grey until the trimmed reason has 3 characters (P:14513, P:14518).
  */
 export function ReopenSeasonDialog({
   farmId,
@@ -28,49 +33,52 @@ export function ReopenSeasonDialog({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const fieldError = useFieldError();
   const reopen = useReopenSeasonMutation(farmId);
+  // A second click within 400 ms does nothing; after that the pending reopen greys the save (as the close dialog G-2).
+  const lockedUntil = useRef(0);
   const form = useForm<ReopenSeasonFormValues>({
     resolver: zodResolver(reopenSeasonFormSchema),
     defaultValues: { reason: '' },
   });
+  const reason = useWatch({ control: form.control, name: 'reason' });
+  const canSave = reason.trim().length >= 3 && !reopen.isPending;
 
-  const submit = form.handleSubmit((values) =>
-    reopen.mutate(
-      { season, reason: values.reason.trim() },
-      {
-        onSuccess: () => {
-          toast.success(t('plantings.reopenDialog.done'));
-          onClose();
-        },
-        onError: (error) => {
-          const isBlocked = isApiError(error) && (error.status === 409 || error.status === 423);
-          toast.error(isBlocked ? t('plantings.reopenDialog.blocked') : t(errorMessageKey(error)));
-          if (isBlocked) onClose();
-        },
+  const submit = form.handleSubmit((values) => {
+    if (!canSave) return;
+    // The promise, not mutate's callbacks: those are dropped once «Ləğv» / Escape unmounts the dialog while the
+    // reopen is pending, and the result would go unsaid (gate G-1).
+    reopen.mutateAsync({ season, reason: values.reason.trim() }).then(
+      () => {
+        toast.success(t('plantings.reopenDialog.done'));
+        onClose();
       },
-    ),
-  );
+      (error: unknown) => {
+        const isBlocked = isApiError(error) && (error.status === 409 || error.status === 423);
+        toast.error(isBlocked ? t('plantings.reopenDialog.blocked') : t(errorMessageKey(error)));
+        if (isBlocked) onClose();
+      },
+    );
+  });
 
   return (
     <Modal
       open
       onOpenChange={(open) => !open && onClose()}
       width="medium"
-      variant="confirm"
+      variant="card"
       title={t('plantings.reopenDialog.title', { name })}
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose}>
+          <Button variant="secondary" size="lg" onClick={onClose} className={BUTTON}>
             {t('plantings.reopenDialog.cancel')}
           </Button>
           <Button
             type="submit"
             form="reopen-season"
             size="lg"
-            disabled={reopen.isPending}
+            disabled={!canSave}
             aria-busy={reopen.isPending}
-            className="bg-warning hover:bg-warning-strong"
+            className={cn(BUTTON, 'bg-warning px-[18px] font-bold hover:bg-warning')}
           >
             {t('plantings.reopenDialog.submit')}
           </Button>
@@ -79,7 +87,12 @@ export function ReopenSeasonDialog({
     >
       <form
         id="reopen-season"
-        onSubmit={(event) => void submit(event)}
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (Date.now() < lockedUntil.current) return;
+          lockedUntil.current = Date.now() + 400;
+          void submit(event);
+        }}
         noValidate
         className="flex flex-col gap-[14px]"
       >
@@ -92,13 +105,14 @@ export function ReopenSeasonDialog({
             next: formatDate(next.startOn),
           })}
         </p>
-        <Field
-          label={t('plantings.reopenDialog.reason')}
-          required
-          error={fieldError(form.formState.errors.reason)}
-        >
-          {(control) => <Textarea {...control} {...form.register('reason')} rows={2} />}
-        </Field>
+        <label className="flex flex-col gap-[5px] text-badge font-semibold text-ink-3">
+          {t('plantings.reopenDialog.reason')}
+          <Textarea
+            {...form.register('reason')}
+            rows={2}
+            className="rounded-control px-[11px] py-[10px] text-[13px]"
+          />
+        </label>
       </form>
     </Modal>
   );

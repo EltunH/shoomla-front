@@ -159,17 +159,19 @@ export function CloseSeasonDialog({
   const submit = form.handleSubmit((values) => {
     if (!canSave) return;
     const trimmed = values.reason.trim();
-    close.mutate(
-      {
+    // The promise, not mutate's callbacks: those are dropped once «Ləğv» / Escape unmounts the dialog while the close
+    // is pending (reopen gate G-1).
+    close
+      .mutateAsync({
         season,
         body: { endOn: values.endOn, ...(needReason && trimmed ? { reason: trimmed } : {}) },
-      },
-      {
-        onSuccess: () => {
+      })
+      .then(
+        () => {
           toast.success(t('plantings.closeDialog.done'));
           onClose();
         },
-        onError: (error) => {
+        (error: unknown) => {
           // The checks changed since they were read: read them again, the reason may now be required.
           if (isApiError(error) && error.rule === 'R-07a-checks') {
             void queryClient.invalidateQueries({
@@ -181,8 +183,7 @@ export function CloseSeasonDialog({
           // 409: the season is no longer open; the list behind is refreshed.
           if (isApiError(error) && error.code === 'STALE_UPDATE') onClose();
         },
-      },
-    );
+      );
   });
 
   if (entryId) {

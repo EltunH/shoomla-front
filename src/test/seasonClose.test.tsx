@@ -325,3 +325,20 @@ test('G-1b: the card scrolls as a whole, title and buttons with it (P:1030 overf
   expect(dialog.className.split(' ')).toContain('overflow-y-auto');
   expect(dialog.querySelector('.overflow-y-auto')).toBeNull();
 });
+
+test('G-1 (reopen gate): «Ləğv» while the close is pending still says «Sezon bağlandı»', async () => {
+  server.use(
+    http.post(`${env.apiBaseUrl}/v1/seasons/:id/close`, async () => {
+      await delay(400);
+      return undefined;
+    }),
+  );
+  const { user, dialog } = await openClose();
+  await waitFor(() => expect(checks(dialog)).toHaveLength(6));
+  await user.type(within(dialog).getByLabelText(c('reason')), 'abc');
+  await waitFor(() => expect(save(dialog)).toBeEnabled());
+  await user.click(save(dialog));
+  await user.click(within(dialog).getByRole('button', { name: c('cancel') }));
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(await screen.findByText(c('done'))).toBeInTheDocument();
+});

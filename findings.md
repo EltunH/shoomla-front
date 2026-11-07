@@ -108,3 +108,15 @@ says two).
 - Inventory refs drift whenever a later slice moves lines: renumber by line content against the earlier version, then
   check duplicate lines (`disabled={isEdit}`) by hand; the guard only checks that the line exists.
 - Gate cost: about 220k + 216k tokens.
+
+## A3-SZ S2 / S3 (2026-11-07)
+
+- S2 reopen: the dialog used the `confirm` Modal variant and an always-on amber save; now the `card` variant like the
+  close dialog and a save grey until the trimmed reason has 3 characters (P:14517). A double click sent two POSTs:
+  react-query keeps only the last `mutate` call's callbacks, so the first success toast was lost and the 409 of the
+  second showed; a 400 ms submit lock (as the close dialog G-2) fixes it.
+- Mock gap (not a prototype gap): «yığım bitdi» marks and windows live twice in the mock, `src/mocks/plantings.ts`
+  `SEASON_MARKS` (Sezonlar panel, close checks: Fuji not done, 09-25..10-08) and `src/mocks/seasonGates.ts`
+  (field-work complete gates: Fuji done 20.10, 10-25..11-30). The test suites rely on the opposite Fuji states, so
+  they are not merged; a sort-modal write changes only the plantings side. The backend has one store (AN-43).
+- Map fix: «Yığım bitdi» shows the generic «Yadda saxlanıldı» toast (Season Dialogs Logic §2 said «no toast»).
