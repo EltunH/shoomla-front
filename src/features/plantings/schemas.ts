@@ -205,6 +205,16 @@ export const deleteCheckSchema = z.object({
   seasonCount: z.number().int(),
 });
 
+/**
+ * GET /v1/plantings/{id}/losses/{lossId}/replant-check (AN-31, inferred): free places on the loss rows, the replant
+ * maximum min(loss, free) and whether nothing is free (P:13677-13688), read when the dialog opens.
+ */
+export const replantCheckSchema = z.object({
+  freeTrees: z.number().int(),
+  maxTrees: z.number().int(),
+  blocked: z.boolean(),
+});
+
 /** GET /v1/loss-reasons?farmId=: the farm's loss reason catalogue, registry «İtki səbəbləri» (AN-37). */
 export const lossReasonSchema = z.object({
   id: z.string(),

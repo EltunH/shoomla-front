@@ -680,10 +680,13 @@
       "cancel": "İmtina",
       "submit": "Əkildi qeyd et",
       "fill": "Yeri doldurulub — işarələ",
-      "done": "Yenidən əkin yazıldı",
-      "filled": "İtki «yeri doldurulub» kimi işarələndi",
-      "qtyTooHigh": "Say boş yerdən çoxdur — maksimum {{max}}.",
-      "futureDate": "Əkin tarixi gələcəkdə ola bilməz."
+      "done": "Yenidən əkin yazıldı — cərgə xəritəsi yeniləndi",
+      "filled": "Yadda saxlanıldı",
+      "futureDate": "Əkin tarixi gələcəkdə ola bilməz.",
+      "max": "maksimum {{max}} ağac",
+      "maxFree": "maksimum {{max}} ağac (boş yer)",
+      "qtyOverLoss": "Maksimum {{max}} ağac — itki qeydi qədər.",
+      "qtyOverFree": "Maksimum {{max}} ağac — cərgələrdə bu qədər boş yer var (qalanı başqa əkmə ilə dolub)."
     },
     "list": {
       "title": "Kvartallar",

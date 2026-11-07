@@ -1,11 +1,14 @@
 import { http } from 'msw';
 import { z } from 'zod';
 import type { Role } from '@/features/auth';
+import type { Parcel } from '@/features/land';
 import type { Season } from '@/features/plantings';
 import { env } from '@/shared/config/env';
 import { db } from '../db';
 import {
   FULL_ROWS_LOSSES,
+  PARTLY_FREE_LOSSES,
+  type PlantingRecord,
   grossTrees,
   groupRanges,
   LIFESPAN_DEFAULTS,
@@ -306,15 +309,29 @@ const stampLoss = (lossId: string, filledByPlantingId: string | null, filledOn: 
   );
 };
 
-/** `qty` trees over the loss rows, as even as whole trees allow (the backend's split is not specified). */
-function replantRanges(fromRow: number, toRow: number, qty: number) {
-  const rows = toRow - fromRow + 1;
-  const base = Math.floor(qty / rows);
-  const extra = qty % rows;
-  return [
-    ...(extra > 0 ? [{ fromRow, toRow: fromRow + extra - 1, treesPerRow: base + 1 }] : []),
-    ...(base > 0 ? [{ fromRow: fromRow + extra, toRow, treesPerRow: base }] : []),
-  ];
+/**
+ * `qty` trees over the loss rows as the prototype spreads them (P:13700-13704, backend «PROTO bölgüsü»,
+ * PLAN-plantings:74): from the first row, each row takes min(rest, max(1, the planting's trees on it)), the rest goes on
+ * the last row; equal neighbours merge into one range.
+ */
+function replantRanges(
+  record: PlantingRecord,
+  parcel: Parcel,
+  fromRow: number,
+  toRow: number,
+  qty: number,
+) {
+  const out: { fromRow: number; toRow: number; treesPerRow: number }[] = [];
+  let rest = qty;
+  for (let row = fromRow; row <= toRow && rest > 0; row++) {
+    const take =
+      row === toRow ? rest : Math.min(rest, Math.max(1, liveOnRows(record, parcel, [], row, row)));
+    rest -= take;
+    const last = out.at(-1);
+    if (last && last.toRow === row - 1 && last.treesPerRow === take) last.toRow = row;
+    else out.push({ fromRow: row, toRow: row, treesPerRow: take });
+  }
+  return out;
 }
 
 const seasonOf = (id: unknown, farmId: string | null) =>
@@ -857,6 +874,23 @@ export const plantingsHandlers = [
     return noContent();
   }),
 
+  // AN-31 (inferred): the replant maximum on open. Free = the loss on rows a whole other planting has not taken (mock
+  // seed `FULL_ROWS_LOSSES` = none free).
+  http.get(`${v1}/plantings/:id/losses/:lossId/replant-check`, ({ request, params }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const found = findLoss(params.id, params.lossId, farmIdOf(request) ?? '');
+    if (!found) return apiError(404, 'NOT_FOUND', 'Loss not found');
+    const freeTrees = FULL_ROWS_LOSSES.has(found.loss.id)
+      ? 0
+      : (PARTLY_FREE_LOSSES[found.loss.id] ?? found.loss.qty);
+    return ok({
+      freeTrees,
+      maxTrees: Math.min(found.loss.qty, freeTrees),
+      blocked: freeTrees <= 0,
+    });
+  }),
+
   http.post(`${v1}/plantings/:id/losses/:lossId/replant`, async ({ request, params }) => {
     const denied = guard(request, WRITERS);
     if (denied) return denied;
@@ -873,9 +907,11 @@ export const plantingsHandlers = [
         details: { kind: 'NO_FREE_SPACE', rows: [loss.fromRow] },
       });
     }
-    if (body.data.qty > loss.qty) {
+    // The save clamps at min(loss, free) as the check answers (AN-31).
+    const max = Math.min(loss.qty, PARTLY_FREE_LOSSES[loss.id] ?? loss.qty);
+    if (body.data.qty > max) {
       return apiError(422, 'VALIDATION', 'Replant is above the free space', {
-        details: { field: 'qty', max: loss.qty },
+        details: { field: 'qty', max },
       });
     }
     if (body.data.plantDate > today()) {
@@ -888,7 +924,13 @@ export const plantingsHandlers = [
     const created = {
       ...record,
       id: `pl-${crypto.randomUUID()}`,
-      rowRanges: replantRanges(loss.fromRow, loss.toRow ?? loss.fromRow, body.data.qty),
+      rowRanges: replantRanges(
+        record,
+        parcel,
+        loss.fromRow,
+        loss.toRow ?? loss.fromRow,
+        body.data.qty,
+      ),
       plantDate: body.data.plantDate,
       treeAge: 1,
       lifespanYears: null,

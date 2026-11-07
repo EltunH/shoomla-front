@@ -201,9 +201,14 @@ export function seedLosses(): PlantingLoss[] {
 
 /**
  * Stand-in for the backend's SQL free-space check (`planting_row_losses`, PP:74): losses whose rows have no free space
- * left. The frontend has no read for it (AN-31) and learns it from the 409 answer.
+ * left. The replant dialog reads it on open (`replant-check`, AN-31); the save answers 409 for them.
  */
 export const FULL_ROWS_LOSSES = new Set(['ls-e3-1']);
+/**
+ * Losses whose rows another planting partly took: free places below the loss (replant «(boş yer)», P:6656). Mock seed,
+ * not computed from the rows (gate R G-12).
+ */
+export const PARTLY_FREE_LOSSES: Record<string, number> = { 'ls-e2-1': 140 };
 
 // PLANTINGS_SPEC 7.4: one open season per (orchard, product) from 1 January (PP:52), plus one closed apple season of
 // 2025 so the archive and reopen have something to show.

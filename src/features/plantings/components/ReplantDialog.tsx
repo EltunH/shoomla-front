@@ -1,16 +1,16 @@
-import { zodResolver } from '@hookform/resolvers/zod';
 import { Info, Sprout } from 'lucide-react';
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessageKey, isApiError } from '@/shared/api';
-import { useFieldError } from '@/shared/i18n';
 import { formatDateLong, formatNumber } from '@/shared/lib/format';
-import { Button, Field, Input, Modal, toast } from '@/shared/ui';
+import { Button, Input, Modal, Skeleton, toast } from '@/shared/ui';
 import { useFillLossMutation, useReplantMutation } from '../api/usePlantingMutations';
+import { useReplantCheckQuery } from '../api/usePlantingQueries';
 import { lossRows, todayIso } from '../format';
-import { replantFormSchema } from '../schemas';
-import type { PlantingLoss, ReplantFormValues } from '../types';
+import type { PlantingLoss } from '../types';
+
+const LABEL = 'flex flex-col gap-[5px] text-label font-semibold text-ink-2';
+const ERROR = 'text-[11.5px] font-semibold text-danger';
 
 type ReplantDialogProps = {
   farmId: string;
@@ -20,15 +20,6 @@ type ReplantDialogProps = {
   onClose: () => void;
 };
 
-/** `details.max` of a 422 on qty: the free space the backend allows. */
-const maxOf = (details: unknown) =>
-  typeof details === 'object' &&
-  details !== null &&
-  'max' in details &&
-  typeof details.max === 'number'
-    ? details.max
-    : null;
-
 /** R-15 row conflicts (SAME / NEED_COUNT, as in the drawer) are not "no free space" (inferred kind, AN-31). */
 const isRowConflict = (details: unknown) =>
   typeof details === 'object' &&
@@ -37,9 +28,9 @@ const isRowConflict = (details: unknown) =>
   (details.kind === 'SAME' || details.kind === 'NEED_COUNT');
 
 /**
- * Replant F5 (PLANTINGS_SPEC 3.5), opened from the Tarixçə loss list. The free space («maksimum N») has no read field
- * (AN-31): the count defaults to the loss and the backend clamps it; a 409 means the rows are full, and the dialog
- * offers the manual «yeri doldurulub» stamp instead (P:6560-6563).
+ * Replant F5 (PLANTINGS_SPEC 3.5, map wiki/prototype/Plantings Loss Replant Logic.md §2, P:6638-6670): the free places
+ * come from the backend on open (AN-31), so the dialog opens blocked when nothing is free (P:6647) and otherwise caps the
+ * count at min(loss, free) with live errors; the save stays grey until the count and the date hold (P:13667-13688).
  */
 export function ReplantDialog({
   farmId,
@@ -49,66 +40,79 @@ export function ReplantDialog({
   onClose,
 }: ReplantDialogProps) {
   const { t } = useTranslation();
-  const fieldError = useFieldError();
+  const check = useReplantCheckQuery(farmId, loss.plantingId, loss.id);
   const replant = useReplantMutation(farmId);
   const fill = useFillLossMutation(farmId);
-  const [isBlocked, setBlocked] = useState(false);
-  const form = useForm<ReplantFormValues>({
-    resolver: zodResolver(replantFormSchema),
-    defaultValues: { qty: String(loss.qty), plantDate: todayIso() },
-  });
-  const errors = form.formState.errors;
+  // A 409 on save still blocks: the rows filled up after the check was read.
+  const [isLateBlocked, setLateBlocked] = useState(false);
+  const isBlocked = isLateBlocked || check.data?.blocked === true;
+  const max = check.data?.maxTrees ?? 0;
+  const isFreeShort = check.data !== undefined && check.data.freeTrees < loss.qty;
+  const [qty, setQty] = useState<string | null>(null);
+  const [plantDate, setPlantDate] = useState(todayIso());
+  const lockedUntil = useRef(0);
+  // The default is the maximum, once it is known (P:10759).
+  const qtyValue = qty ?? (check.data ? String(max) : '');
+  // As the prototype's number read (P:8379-8382): the leading digits only, so «1e1» is 1, «1.5» is 2.
+  const leading = /^[-+]?\d+(?:[.,]\d+)?/.exec(qtyValue.trim());
+  const qtyNumber = leading ? Math.round(Number(leading[0].replace(',', '.'))) : Number.NaN;
+  const isQtyGiven = qtyValue.trim() !== '' && Number.isFinite(qtyNumber) && qtyNumber > 0;
+  const isQtyOver = isQtyGiven && qtyNumber > max;
+  const isDateBad = plantDate !== '' && plantDate > todayIso();
+  const canSave =
+    check.isSuccess &&
+    !isBlocked &&
+    isQtyGiven &&
+    !isQtyOver &&
+    plantDate !== '' &&
+    !isDateBad &&
+    !replant.isPending;
 
-  const submit = form.handleSubmit((values) => {
-    replant.mutate(
-      { loss, body: { qty: Number(values.qty), plantDate: values.plantDate } },
-      {
-        onSuccess: () => {
-          toast.success(t('plantings.replantDialog.done'));
-          onClose();
-        },
-        onError: (error) => {
-          if (
-            isApiError(error) &&
-            error.code === 'OVERLAP_CONFLICT' &&
-            !isRowConflict(error.details)
-          ) {
-            setBlocked(true);
-            return;
-          }
-          if (isApiError(error) && error.code === 'VALIDATION') {
-            const max = maxOf(error.details);
-            if (error.field === 'qty' && max !== null) {
-              form.setError('qty', {
-                message: t('plantings.replantDialog.qtyTooHigh', { max: formatNumber(max) }),
-              });
-              return;
-            }
-            if (error.field === 'plantDate' && error.rule === 'R-17') {
-              form.setError('plantDate', { message: t('plantings.replantDialog.futureDate') });
-              return;
-            }
-          }
-          toast.error(t(errorMessageKey(error)));
-        },
+  const save = () => {
+    if (!canSave || Date.now() < lockedUntil.current) return;
+    lockedUntil.current = Date.now() + 400;
+    // The promise, not mutate's callbacks: the toast still shows when the dialog closes first.
+    replant.mutateAsync({ loss, body: { qty: qtyNumber, plantDate } }).then(
+      () => {
+        toast.success(t('plantings.replantDialog.done'));
+        onClose();
+      },
+      (error: unknown) => {
+        if (
+          isApiError(error) &&
+          error.code === 'OVERLAP_CONFLICT' &&
+          !isRowConflict(error.details)
+        ) {
+          setLateBlocked(true);
+          return;
+        }
+        toast.error(t(errorMessageKey(error)));
       },
     );
-  });
+  };
 
-  const markFilled = () =>
-    fill.mutate(loss, {
-      onSuccess: () => {
+  const markFilled = () => {
+    // A second click within 400 ms does nothing (gate G-1).
+    if (Date.now() < lockedUntil.current) return;
+    lockedUntil.current = Date.now() + 400;
+    return fill.mutateAsync(loss).then(
+      () => {
         toast.success(t('plantings.replantDialog.filled'));
         onClose();
       },
-      onError: (error) => toast.error(t(errorMessageKey(error))),
-    });
+      (error: unknown) => toast.error(t(errorMessageKey(error))),
+    );
+  };
 
   return (
     <Modal
       open
       onOpenChange={(open) => !open && onClose()}
+      width="narrow"
+      // The form makes five children (P:6641-6669): 880 from 960px up; the blocked card has four and stays 430.
+      grows={!isBlocked}
       variant="confirm"
+      overlay="agri"
       title={t('plantings.replantDialog.title', { variety: varietyName })}
       icon={
         <span className="flex size-[38px] shrink-0 items-center justify-center rounded-input bg-brand-100">
@@ -123,20 +127,20 @@ export function ReplantDialog({
           {isBlocked ? (
             <Button
               size="lg"
-              onClick={markFilled}
+              onClick={() => void markFilled()}
               disabled={fill.isPending}
               aria-busy={fill.isPending}
-              className="bg-warning hover:bg-warning-strong"
+              className="bg-warning hover:bg-warning"
             >
               {t('plantings.replantDialog.fill')}
             </Button>
           ) : (
             <Button
-              type="submit"
-              form="replant-dialog"
               size="lg"
-              disabled={replant.isPending}
+              onClick={save}
+              disabled={!canSave}
               aria-busy={replant.isPending}
+              className="hover:bg-brand-600"
             >
               {t('plantings.replantDialog.submit')}
             </Button>
@@ -153,48 +157,70 @@ export function ReplantDialog({
           date: formatDateLong(loss.lossDate),
         })}
       </p>
-      {isBlocked ? (
-        <div
-          role="alert"
-          className="flex items-start gap-2 rounded-callout border border-warning-border bg-warning-tint px-3 py-[10px]"
-        >
+      {check.isPending && <Skeleton className="h-16" />}
+      {check.isError && (
+        <p role="alert" className="text-label text-danger-strong">
+          {t(errorMessageKey(check.error))}
+        </p>
+      )}
+      {isBlocked && (
+        <div className="flex items-start gap-2 rounded-callout border border-warning-border bg-warning-tint px-3 py-[10px]">
           <Info aria-hidden className="mt-px size-[14px] flex-none text-warning" />
           <span className="text-label leading-[1.55] text-warning-strong">
             {t('plantings.replantDialog.blocked')}
           </span>
         </div>
-      ) : (
-        <form
-          id="replant-dialog"
-          onSubmit={(event) => void submit(event)}
-          noValidate
-          className="flex flex-col gap-2"
-        >
+      )}
+      {check.isSuccess && !isBlocked && (
+        <div className="flex flex-col gap-2">
           <div className="grid grid-cols-2 gap-3">
-            <Field label={t('plantings.replantDialog.qty')} error={fieldError(errors.qty)}>
-              {(control) => (
-                <Input
-                  {...control}
-                  {...form.register('qty')}
-                  inputMode="numeric"
-                  className="tnum"
-                />
-              )}
-            </Field>
-            <Field
-              label={t('plantings.replantDialog.date')}
-              required
-              error={fieldError(errors.plantDate)}
-            >
-              {(control) => (
-                <Input {...control} {...form.register('plantDate')} type="date" max={todayIso()} />
-              )}
-            </Field>
+            <label className={LABEL}>
+              {t('plantings.replantDialog.qty')}
+              <Input
+                type="number"
+                min={1}
+                value={qtyValue}
+                onChange={(event) => setQty(event.target.value)}
+                // P:6652: radius 9, padding 10px 12px, 14px (39 high); 44 on touch screens.
+                className="min-h-0 rounded-control px-3 py-[10px] text-input tnum pointer-coarse:min-h-11"
+              />
+              <span className="text-[10.5px] font-normal text-subtle tnum">
+                {t(
+                  isFreeShort ? 'plantings.replantDialog.maxFree' : 'plantings.replantDialog.max',
+                  {
+                    max: formatNumber(max),
+                  },
+                )}
+              </span>
+            </label>
+            <label className={LABEL}>
+              <span>
+                {t('plantings.replantDialog.date')} <span className="text-danger">*</span>
+              </span>
+              <Input
+                type="date"
+                value={plantDate}
+                onChange={(event) => setPlantDate(event.target.value)}
+                // P:6653: padding 9px 12px.
+                className="min-h-0 rounded-control px-3 py-[9px] text-input pointer-coarse:min-h-11"
+              />
+            </label>
           </div>
+          {isQtyOver && (
+            <p className={ERROR}>
+              {t(
+                isFreeShort
+                  ? 'plantings.replantDialog.qtyOverFree'
+                  : 'plantings.replantDialog.qtyOverLoss',
+                { max: formatNumber(max) },
+              )}
+            </p>
+          )}
+          {isDateBad && <p className={ERROR}>{t('plantings.replantDialog.futureDate')}</p>}
           <p className="text-badge leading-normal text-subtle">
             {t('plantings.replantDialog.note')}
           </p>
-        </form>
+        </div>
       )}
     </Modal>
   );

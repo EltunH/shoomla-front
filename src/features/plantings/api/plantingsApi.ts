@@ -2,6 +2,7 @@ import { apiAllPages, apiCommand, apiRequest, signalOption } from '@/shared/api'
 import { z } from 'zod';
 import {
   deleteCheckSchema,
+  replantCheckSchema,
   lossReasonSchema,
   parcelPlantingSummarySchema,
   plantingKpisSchema,
@@ -56,6 +57,8 @@ export const plantingKeys = {
     [...plantingKeys.farm(farmId), 'row-trees', plantingId, fromRow, toRow] as const,
   deleteCheck: (farmId: string, plantingId: string) =>
     [...plantingKeys.farm(farmId), 'delete-check', plantingId] as const,
+  replantCheck: (farmId: string, lossId: string) =>
+    [...plantingKeys.farm(farmId), 'replant-check', lossId] as const,
   preview: (body: PlantingPreviewRequest) =>
     [...plantingKeys.farm(body.farmId), 'preview', body] as const,
   lossReasons: (farmId: string) => [...plantingKeys.farm(farmId), 'loss-reasons'] as const,
@@ -105,6 +108,12 @@ export const plantingsApi = {
       query: { farmId },
       ...signalOption(signal),
     }),
+  replantCheck: (farmId: string, plantingId: string, lossId: string, signal?: AbortSignal) =>
+    apiRequest(
+      `/plantings/${id(plantingId)}/losses/${id(lossId)}/replant-check`,
+      replantCheckSchema,
+      { query: { farmId }, ...signalOption(signal) },
+    ),
   lossReasons: (farmId: string, signal?: AbortSignal) =>
     apiAllPages('/loss-reasons', lossReasonSchema, { farmId }, signal),
   seasonStatus: (farmId: string, seasonId: string, signal?: AbortSignal) =>

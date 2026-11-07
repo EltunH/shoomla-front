@@ -25,7 +25,7 @@ against those files found only PL-31 uncovered (now here).
 |---|---|---|
 | overlay | P:6640, P:6698, P:6928 | fixed inset 0, `rgba(15,23,42,.44)`, centred, padding 20; z 71 replant, 72 void, 60 delete; no click handler: a click outside does nothing; Escape does nothing (the only Escape handler is P:10970, another control) |
 | card | P:6641, P:6699, P:6929 | `.agri-modal-card`, white, radius 16, inline `max-width:430px`, padding 22, `agriFade .18s` |
-| card at ≥ 960px | P:56-59 | padding `0 34px`, 26px white top / bottom border; a card with ≥ 5 direct children widens to `min(880px,92vw)`: live the replant (both states), the void and the blocked delete render 880 wide, the plain delete 430 |
+| card at ≥ 960px | P:56-59 | padding `0 34px`, 26px white top / bottom border; a card with ≥ 5 direct children widens to `min(880px,92vw)`: live the replant form, the void and the blocked delete render 880 wide; the blocked replant (four children, 430 × 323, re-measured 2026-11-07) and the plain delete 430 |
 | card below 960px | P:38-40 | 16px white top / bottom border, first and last child sticky (header / buttons) |
 | write gate | P:7572-7585 | every write goes through `persistUser`: a non-Sahib role whose permission on the current view is 1 («Baxır») gets toast «Rolunuz bu modulda YALNIZ BAXIR — dəyişiklik yazılmadı.» and an audit «rədd edildi»; a write without its own toast text shows «Yadda saxlanıldı» |
 | `thou(n)` | P:8847 | rounded, thousands with a space: 4400 → «4 400» |
@@ -128,7 +128,7 @@ yenidən açıldı» ««yeri doldurulub» işarəsi götürüldü — dolduran 
 `agri-data-2026-11-03.json`, Sahib:
 - Quba Bağı «2-ci kvartal» row 3: line «−1 Fuji · Mexaniki zədə · 22 İyul 2026 · Elçin Şəfa» with both buttons and
   titles. Replant opens blocked: info «Alma bağı · 2-ci kvartal · cərgə 3 · çıxarılan: 1 ağac (Mexaniki zədə, 22 İyul
-  2026)», amber note, buttons «İmtina» / «Yeri doldurulub — işarələ» (#b45309), card 880 × 323 at 1280, 350 × 321 at
+  2026)», amber note, buttons «İmtina» / «Yeri doldurulub — işarələ» (#b45309), card 430 × 323 at 1280 (four children), 350 × 321 at
   390. Escape and an outside click keep it open. Mark filled → toast «Yadda saxlanıldı», line gets « → yeri doldurulub
   (6 Noyabr 2026)», buttons gone.
 - Delete Fuji there: blocked «… 2 iş qeydi var (Sİ-069, Sİ-039) — əkmə silinmir: …», «Sil» #cbd5e1 not-allowed h44;

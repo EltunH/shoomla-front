@@ -96,6 +96,14 @@ export function useDeleteCheckQuery(farmId: string, plantingId: string) {
   });
 }
 
+/** Free places and the replant maximum of a loss, read when the replant dialog opens (AN-31). */
+export function useReplantCheckQuery(farmId: string, plantingId: string, lossId: string) {
+  return useQuery({
+    queryKey: plantingKeys.replantCheck(farmId, lossId),
+    queryFn: ({ signal }) => plantingsApi.replantCheck(farmId, plantingId, lossId, signal),
+  });
+}
+
 /** Active loss reasons of the farm (AN-37). */
 export function useLossReasonsQuery(farmId: string) {
   return useQuery({

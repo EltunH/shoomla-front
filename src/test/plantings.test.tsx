@@ -182,9 +182,10 @@ test('replants a loss from the history; full rows offer the «yeri doldurulub» 
   let dialog = await screen.findByRole('dialog', {
     name: t('plantings.replantDialog.title', { variety: 'Fuji' }),
   });
-  await user.click(
-    within(dialog).getByRole('button', { name: t('plantings.replantDialog.submit') }),
-  );
+  // The free places load first (AN-31); then the save is live.
+  const submit = within(dialog).getByRole('button', { name: t('plantings.replantDialog.submit') });
+  await waitFor(() => expect(submit).toBeEnabled());
+  await user.click(submit);
   expect(await screen.findByText(t('plantings.replantDialog.done'))).toBeInTheDocument();
   await waitFor(() => expect(replantButtons()).toHaveLength(1));
 
@@ -192,9 +193,7 @@ test('replants a loss from the history; full rows offer the «yeri doldurulub» 
   dialog = await screen.findByRole('dialog', {
     name: t('plantings.replantDialog.title', { variety: 'Rozblov' }),
   });
-  await user.click(
-    within(dialog).getByRole('button', { name: t('plantings.replantDialog.submit') }),
-  );
+  // Rozblov's rows are full: the dialog opens blocked (AN-31 read on open, PL-31).
   expect(await within(dialog).findByText(t('plantings.replantDialog.blocked'))).toBeInTheDocument();
   await user.click(within(dialog).getByRole('button', { name: t('plantings.replantDialog.fill') }));
   expect(await screen.findByText(t('plantings.replantDialog.filled'))).toBeInTheDocument();
