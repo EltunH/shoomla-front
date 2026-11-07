@@ -430,7 +430,7 @@ Admin last per owner): in this order.
 - M3 (complete 2026-11-07, five `wiki/prototype/Materials *.md` pages; the prototype has no material detail / movement history screen, a row only expands to its locations) Materiallar & Anbar: stock views, purchase drawer, stocktake, price, transfer, tara.
 - M4 (in_progress: cost side done 2026-11-07 - Maya, Maya Explain, Lots, Lots Dialogs, Ziyan, Ziyan Dialogs, Shipments; money side pending) Maliyyə I / II: kassa, cashbook, payments, Məsrəf, Sərmayə, Gəlir, Maya, salary, period lock, Ziyan,
   Göndərmələr, Saxlama lotları.
-- M5 (pending) Bağlar & Torpaq rest: list, detail, row detail, tenure, archive (the wizard was built before maps).
+- M5 (complete 2026-11-07, four `wiki/prototype/Land *.md` pages; the prototype has no orchard edit / delete, n-a) Bağlar & Torpaq rest: list, detail, row detail, tenure, archive (the wizard was built before maps).
 - M6 (pending) Auth + Shell + Registry: login, shell, orchard switcher, nav, registry list / detail / form.
 - Verify for the phase: for every module the audit area's findings and every prototype screen of the module map to a
   map page and P:line; the map pages are in the wiki index; `npm run verify` green; pushed.

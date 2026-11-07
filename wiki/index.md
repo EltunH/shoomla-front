@@ -88,6 +88,10 @@ No open owner question (OQ-34 answered a). Latest entry in [[log]]; repo `progre
 - [[Materials Purchase Drawer Logic]] - purchase drawer «Yeni anbar elementi»: fields, checks, save (P:5146-5212, P:13905-13958, P:14216-14228).
 - [[Materials Tara Logic]] - Tara tab: model, inter-farm block, balance list, types table, receipt journal, roles (P:3012-3159, P:7413-7462, P:11441-11615, P:11743-11816).
 - [[Materials Tara Modals Logic]] - the eight Tara modals (P:3533-3557, P:6198-6474, P:11494-11816).
+- [[Land Orchards Logic]] - Bağlar & Torpaq list: header, terminology toggle, empty orchard, KPIs and tenure split, kvartal ledger with paging, sort finder, lakes card, «Yeni bağ» and licence modals, CSV, roles (P:486-531, P:759-905, P:6818-6866, P:8583-8650, P:10581-10600, P:10830-10910).
+- [[Land Kvartal Detail Logic]] - kvartal detail: breadcrumb, attribute card, field materials, row groups, «Tarixçə» timeline, «Cərgələr → sort» row list (P:524-660, P:10589-10747).
+- [[Land Row Detail Logic]] - «Cərgə N» card: trees, sections, sort split, row share of materials; loss history in [[Plantings Loss Replant Logic]] (P:661-755, P:10748-10828).
+- [[Land Tenure Archive Logic]] - tenure and lease terms, contract-area and expiry warnings, «Sil» delete / archive dialog, «Arxiv kvartallar» and «Geri qaytar» (P:852-878, P:6897-6924, P:7942-7949, P:10675-10694, P:13219-13264).
 
 ## Components
 - [[Shared UI Catalog]] - every export of shared/ui, lib, hooks, i18n, api, config.
