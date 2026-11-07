@@ -3,6 +3,11 @@ type: module
 updated: 2026-11-06
 tags: [module, plantings, seasons]
 ---
+> **A3-PR D (2026-11-07, repo `291eabc`): «Əkməni sil?» to parity.** Inventory `docs/inventory/plantings-delete.md`
+> (gate 2 rounds + closeout), from [[Plantings Loss Replant Logic]] §4: own Modal (430, 880 with the block or the seasons
+> note), .44 overlay token `overlay="agri"`, «İmtina» / «Sil» 44px, a click on the grey «Sil» toasts the block (P:13565),
+> «Yadda saxlanıldı», double click deletes once. AN-39 now asks the work entries newest first.
+>
 > **A3-SZ S3 (2026-11-07, repo `63a03f4`): the sort modal.** Inventory `docs/inventory/plantings-season-sort.md`
 > (gate 2 rounds + closeout), from [[Season Dialogs Logic]] §2: a sort row opens «Alma · Fuji» with the row figures, the
 > window warning, the yearly window saved on change (AN-141, inferred `PUT …/harvest-window`), «Yığım bitdi» / «Geri al»

@@ -410,10 +410,8 @@ the owner reviews the report.
   - S3 (complete 2026-11-07, `63a03f4`, gate 2 rounds + closeout, G-9 mock gap open) the sort modal (map §2, PL-13, panel I-73).
   - Then: replant (PL-31, PL-24), loss void (PL-25), delete confirm (PL-30), as phase A3-PR from
     `wiki/prototype/Plantings Loss Replant Logic.md`:
-    - D (in_progress 2026-11-07) delete confirm content: live `scripts/parity/a3-pr/delete.mjs`, draft inventory
-      `docs/inventory/drafts/plantings-delete.md`, 3 red tests (parked in the session scratchpad `pr/`; blocked click toast,
-      «İmtina», «Yadda saxlanıldı» + loss reopen). Code waits for the S3 gate (same feature on the dev server).
-    - R (pending) replant: max / free / blocked known on open (AN-31 read), live qty / date errors, grey save,
+    - D (complete 2026-11-07, `291eabc`, gate 2 rounds + closeout) delete confirm content.
+    - R (in_progress 2026-11-07) replant (draft `docs/inventory/drafts/plantings-replant.md`, 7 red tests): max / free / blocked known on open (AN-31 read), live qty / date errors, grey save,
       «İmtina» resets (map §2); entry in the land row detail too (Q57 / OQ-36 default).
     - V (pending) loss void dialog, new (PL-25, AN-38): reason ≥ 5 trimmed, toast, Ziyan row goes (map §3).
 

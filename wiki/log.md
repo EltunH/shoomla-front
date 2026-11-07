@@ -660,3 +660,16 @@ Back to [[index]].
   fix written before its test still needs a red check (revert in place, run, restore).
 - Gate cost about 195k + 194k tokens. Verify green (487 tests, 12 complete inventories). Pages: [[Plantings and Seasons]],
   [[Module Status]], [[API Needs]], [[index]].
+
+## [2026-11-07] build | A3-PR D planting delete confirm
+- Inventory `docs/inventory/plantings-delete.md` (13 rows) from [[Plantings Loss Replant Logic]] §4; live
+  `scripts/parity/a3-pr/delete.mjs` both sides 1280 / 390; tests `src/test/plantingDelete.test.tsx` (8), red first; repo `291eabc`.
+- Was `ConfirmDialog` (880 always, 34px tile, «Ləğv et», 39px, disabled blocked «Sil», toast «Əkmə silindi»). Now its own
+  Modal: 430 / 880 by the prototype's five-children rule, .44 overlay (new token, `overlay="agri"`), the grey «Sil» click
+  toasts the block.
+- Gate round 1 fail: double click sent two DELETEs (404 toast); overlay .5; the seasons note unreachable in the mock;
+  documents oldest first; missing rows. Round 2: overlay still .5, AN-39 did not ask the order. Closeout: the token, the
+  AN-39 order, the Bayanşirə seeds. lint-staged now passes `--no-warn-ignored` so a staged gate helper `.ts` under the
+  ESLint-ignored `scripts/` does not fail the commit.
+- Gate cost about 226k + 158k tokens. Verify green (495 tests, 13 complete inventories). Pages: [[Plantings and Seasons]],
+  [[Module Status]], [[index]].
