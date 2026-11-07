@@ -714,3 +714,14 @@ Back to [[index]].
   inventory claims (G-7); closeout fixed them and the cheap nits (orphaned i18n keys, «—» no search hit). AN-144 new.
 - Lesson: the behaviour table's prototype column takes the prototype run, never the app run.
 - Gate cost about 164k + 181k tokens. Verify green (532 tests).
+
+## [2026-11-08] build | A3-rest FW-04 piece pay block
+- Inventory `docs/inventory/fieldwork-piece-detail.md` (11 rows); `PiecePayBlock.tsx`; live `scripts/parity/a3-fw/piece.mjs`
+  and the gate scripts; tests FW-04 (9), red first where there is behaviour. AN-145 new.
+- Measuring found the detail card 460 wide (built before the map); the prototype card is 880 from 960px (always ≥ 5
+  children) and capped at 85vh. Gate round 1: spacing (5 places), completion rows, the finance line, masked amounts,
+  duplicate keys. Round 2: the finance line named a seed MS number: the wage doc now takes the next Məsrəf / Sərmayə
+  number and names the expense row (one series, as the prototype). Closeout with tests.
+- Lesson: a patch replacement without an assert can miss silently (two fixes were lost and found only on the doc step);
+  every replacement in a patch script asserts.
+- Gate cost about 228k + 233k tokens. Verify green (541 tests).

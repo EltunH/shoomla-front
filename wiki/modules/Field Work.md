@@ -5,6 +5,10 @@ tags: [module, field-work, attendance]
 ---
 # Field Work
 
+> **A3-rest FW-04 (2026-11-08): piece pay block.** Inventory `docs/inventory/fieldwork-piece-detail.md` (gate 2 rounds +
+> closeout): «İŞƏ GÖRƏ ÖDƏNİŞ» in the detail with the per-worker rows, total and the wage finance line; detail card 880 /
+> 85vh; AN-145 (row amounts, completion rows, wage doc no).
+>
 > **A3-rest FW-02 + FW-03 (2026-11-08): the fact text.** Inventory `docs/inventory/fieldwork-journal-fact.md` (gate 2
 > rounds + closeout): one helper `fact.ts` for the journal FAKT cell, its search and the detail «Axşam: fakt»: split,
 > note, « · [materialsız: …]», «Ləğv: …»; weights by OQ-15. AN-144 journal export.

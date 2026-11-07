@@ -417,7 +417,7 @@ the owner reviews the report.
   LND-02, PL-01..PL-06; nothing partly). Each as a slice from its map (`wiki/prototype/*Logic.md`), behaviour table,
   red tests, own live run, gate (max 2 rounds + closeout). Order = audit §7:
   1. Wrong figures / data loss: FW-07 fertigation fact (complete 2026-11-08, `0207ef5`, gate 2 rounds + closeout), FW-02 + FW-03 journal fact cell (complete 2026-11-08) (harvest split,
-     note, cancel reason; JournalCard), FW-04 entry detail «İŞƏ GÖRƏ ÖDƏNİŞ» block, FW-08 attendance save rules,
+     note, cancel reason; JournalCard), FW-04 entry detail «İŞƏ GÖRƏ ÖDƏNİŞ» block (complete 2026-11-08), FW-08 attendance save rules,
      M-1..M-4 + M-6 finance party balance / nisyə sale detail / targeted receive / supplier advance / payment title,
      LND-04 tenure «— → end».
   2. AR-05 party balance link; AR-04 party table sort; AR-06 party card fields; AR-28 no-landing sign-in; FW-01
