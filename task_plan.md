@@ -426,7 +426,7 @@ Admin last per owner): in this order.
   detail (P:13654-13664, PL-25), planting delete confirm (P:6927-6946, P:13553-13565, PL-30), and anything of
   P:905-1193 / P:13267-13667 / P:16650-16710 no map covers yet. Verify: every Əkmələr element of
   `docs/AUDIT_2026-11-03.md` PL-01..PL-45 is in a map or in a complete inventory.
-- M2 (pending) Sahə işləri (FW): journal, plan drawer, complete dialog, cancel, entry detail, attendance (FIELD_WORK_SPEC).
+- M2 (complete 2026-11-07, nine `wiki/prototype/Field Work *.md` pages, audit FW P:line fixes listed in the Journal / Detail pages) Sahə işləri (FW): journal, plan drawer, complete dialog, cancel, entry detail, attendance (FIELD_WORK_SPEC).
 - M3 (pending) Materiallar & Anbar: stock views, purchase drawer, stocktake, price, transfer, tara.
 - M4 (pending) Maliyyə I / II: kassa, cashbook, payments, Məsrəf, Sərmayə, Gəlir, Maya, salary, period lock, Ziyan,
   Göndərmələr, Saxlama lotları.

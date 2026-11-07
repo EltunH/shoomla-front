@@ -67,6 +67,15 @@ No open owner question (OQ-34 answered a). Latest entry in [[log]]; repo `progre
 - [[Planting Drawer Logic]] - planting drawer from «Cərgələr» to the save (P:5019-5128, P:13288-13551): ranges, per-range overrides, parsing, R-15 row classes, banners, strip, date / age, save gate and groups.
 - [[Season Dialogs Logic]] - sort modal, «Sezonu bağla» (six checks, date errors, reason gate) and «Yenidən aç» (P:1007-1068, P:14416-14518, P:7258-7333).
 - [[Plantings Loss Replant Logic]] - replant (blocked / open), loss void, planting delete confirm with the work-entry block (P:6638-6711, P:6926-6946, P:13553-13715, P:13890-13903).
+- [[Field Work Journal Logic]] - module head, Jurnal / Davamiyyət, filters, sort, row fields and chips, empty state, 390, roles, «Bütün bağlar», export / import, entry points (P:1199-1204, P:1361-1428, P:9422-9562, P:10992-11058, P:14232-14284).
+- [[Field Work Drawer Logic]] - plan drawer: open paths and prefills, Bağ / Tarix, machine / driver warnings, kvartal lines, re-entry warning, eight save gates, entry and audit (P:4976-4986, P:5213-5360, P:13959-14214, P:16619-16664).
+- [[Field Work Drawer Crew Logic]] - «İşçilər» card: worker lines, footer figures, piece pay, rate helpers (P:5238-5316, P:8161-8172, P:13969-14047).
+- [[Field Work Complete Logic]] - complete dialog: roles, harvest split, measured quantity, norm check, season / window warnings, enabled formula, `confirmFinalize` (P:4691-4974, P:14788-14807, P:14869-15252).
+- [[Field Work Complete Materials Logic]] - material blocks, no-material gate, fertigation, dose check, PHI / re-entry / wash warnings (P:4764-4856, P:14905-14935, P:15019-15118).
+- [[Field Work Complete Pay Logic]] - piece pay, day wage and payers, water, machine hours, driver pay, fuel (P:4863-4960, P:14955-14995, P:15147-15214).
+- [[Field Work Detail Logic]] - entry detail modal by status and the cancel modal «Səhər planını ləğv et?» (P:4498-4639, P:6142-6164, P:14808-14828, P:15254-15392).
+- [[Field Work Attendance Logic]] - Davamiyyət tab: today card, month picker, staff / günəmuzd / daily sheets, tabel export, alerts (P:1205-1217, P:1285-1360, P:14519-14547, P:14615-14673).
+- [[Field Work Attendance Dialog Logic]] - «Günlük davamiyyət» dialog: 4-day window, banner and «Təsdiqlə», staff picker, günəmuzd rows, save and approve (P:1218-1284, P:14548-14615).
 
 ## Components
 - [[Shared UI Catalog]] - every export of shared/ui, lib, hooks, i18n, api, config.
