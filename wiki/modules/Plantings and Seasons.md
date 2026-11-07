@@ -3,6 +3,13 @@ type: module
 updated: 2026-11-06
 tags: [module, plantings, seasons]
 ---
+> **A3-SZ S3 (2026-11-07, repo `63a03f4`): the sort modal.** Inventory `docs/inventory/plantings-season-sort.md`
+> (gate 2 rounds + closeout), from [[Season Dialogs Logic]] §2: a sort row opens «Alma · Fuji» with the row figures, the
+> window warning, the yearly window saved on change (AN-141, inferred `PUT …/harvest-window`), «Yığım bitdi» / «Geri al»
+> (`PUT /v1/seasons/{id}/varieties/{id}/done`) and «Maya izahatına bax ›» to Xərc-izahat on the sort. The mock keeps one
+> marks store that the field-work complete gates read too. Read-only roles get disabled dates (Q56 / OQ-35). Open: the
+> mock's season maya and finance Xərc-izahat are two seeds that disagree (G-9).
+>
 > **A3-SZ S2 (2026-11-07, repo `b513335`): «Yenidən aç» to parity.** Inventory
 > `docs/inventory/plantings-season-reopen.md` (gate round 2 pass), from [[Season Dialogs Logic]] §4: `card` Modal
 > variant, the save grey until the trimmed reason has 3 characters (PL-39 reopen part), a 400 ms submit lock, and the

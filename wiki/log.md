@@ -646,3 +646,17 @@ Back to [[index]].
   inventory, AN-141, Q56 / OQ-35), mock gap noted in repo `findings.md` (two stores of harvest marks).
 - Verify: `npm run verify` green (471 tests, 11 complete inventories). Pages: [[Plantings and Seasons]], [[Module Status]],
   [[API Needs]], [[Season Dialogs Logic]], [[index]].
+
+## [2026-11-07] build | A3-SZ S3 sort modal
+- Inventory `docs/inventory/plantings-season-sort.md` (21 rows) from [[Season Dialogs Logic]] §2; live `scripts/parity/a3-sz/sort.mjs`
+  (Sahib and qa-baxis on the prototype, Sahib / baxis on the app, 1280 / 390); 16 tests in `src/test/seasonSort.test.tsx`,
+  red first; repo `63a03f4`. AN-141 (inferred writes); Q56 / OQ-35 default (dates disabled for roles that cannot write).
+- Gate round 1 fail: wrong toast key (the maturity toast), keyboard typing lost focus after each save (remount by `key`),
+  one-side colour, no row hover, a no-planting sort was a dead row; mock risks: fixed out-of-window seed, a window over
+  new year ended. Round 2 fail: G-16, the G-2 fix compared with the last read so retyping back saved nothing; G-17, the
+  field-work gates read other mock seeds. Closeout: compare with the last value sent; one marks store for both modules
+  (`fieldWork.test.tsx` sets its marks in `beforeEach`). Open: G-9, the season maya and Xərc-izahat mock seeds disagree.
+- Lessons: a test that compares with an i18n key passes when the key is wrong, assert the prototype text literally; a
+  fix written before its test still needs a red check (revert in place, run, restore).
+- Gate cost about 195k + 194k tokens. Verify green (487 tests, 12 complete inventories). Pages: [[Plantings and Seasons]],
+  [[Module Status]], [[API Needs]], [[index]].

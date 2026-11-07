@@ -556,3 +556,13 @@ Ids are stable; code comments cite Q1 and Q3.
 - The app rule elsewhere: a role that cannot write gets no write controls (plantings viewers, `plantings.test.tsx`).
 - Default applied: the inputs are shown read-only (disabled, same values) for everyone except the Sahib, so a typed
   date never looks saved. Alternative: as the prototype, enabled inputs that save nothing.
+
+### Q57 (OQ-36) - Plantings: replant and loss void in the land row detail (audit PL-24) - DEFAULT APPLIED
+
+- Added 2026-11-07 (next Əkmələr slices, map `wiki/prototype/Plantings Loss Replant Logic.md` §1).
+- Prototype: «Yenidən əkin» and the trash icon (loss void) sit on the loss lines of «İTKİ TARİXÇƏSİ» in Bağlar &
+  Torpaq › kvartal › row detail (P:716-726, P:10750-10760). The app has «Yenidən əkin» only in Əkmələr › Tarixçə
+  (`PlantingHistory.tsx`), and no loss void at all (PL-25, AN-38).
+- Default applied: keep the Tarixçə entry and add the prototype's entry in the land row detail too (owner rule: build
+  every prototype feature); the loss void goes to both places with the same dialog.
+- Alternative: only where the prototype has them (land row detail), removing the Tarixçə button.

@@ -407,13 +407,15 @@ the owner reviews the report.
   - Paused 2026-11-06 for Phase M (maps first, owner).
   - S2 (complete 2026-11-07, gate round 2 pass, five nits open in the report) «Yenidən aç» (map §4, PL-39 part); the
     pending-cancel fix G-1 also went into the close dialog (close inventory I-24).
-  - S3 (in_progress 2026-11-07) the sort modal (map §2, PL-13, panel I-73): live probe `sort.mjs` (Sahib, qa-baxis),
-    draft inventory `docs/inventory/drafts/plantings-season-sort.md`, AN-141, Q56 / OQ-35, 9 red tests and the dialog
-    parked in the scratchpad until S2 is committed. Steps: (1) restore files; (2) i18n `plantings.sortDialog.*` both
-    locales; (3) API + hooks + types for AN-141; (4) mock `db.seasonMarks` + two PUT handlers; (5) Modal card
-    description 12px; (6) sort rows as buttons + dialog in SeasonsPanel; (7) CostPriceView takes `?variety=`;
-    (8) tests green, verify; (9) own live run app vs proto 1280 / 390; (10) gate round 1 / 2; (11) commit, ingest, push.
-  - Then: replant (PL-31, PL-24), loss void (PL-25), delete confirm (PL-30).
+  - S3 (complete 2026-11-07, `63a03f4`, gate 2 rounds + closeout, G-9 mock gap open) the sort modal (map §2, PL-13, panel I-73).
+  - Then: replant (PL-31, PL-24), loss void (PL-25), delete confirm (PL-30), as phase A3-PR from
+    `wiki/prototype/Plantings Loss Replant Logic.md`:
+    - D (in_progress 2026-11-07) delete confirm content: live `scripts/parity/a3-pr/delete.mjs`, draft inventory
+      `docs/inventory/drafts/plantings-delete.md`, 3 red tests (parked in the session scratchpad `pr/`; blocked click toast,
+      «İmtina», «Yadda saxlanıldı» + loss reopen). Code waits for the S3 gate (same feature on the dev server).
+    - R (pending) replant: max / free / blocked known on open (AN-31 read), live qty / date errors, grey save,
+      «İmtina» resets (map §2); entry in the land row detail too (Q57 / OQ-36 default).
+    - V (pending) loss void dialog, new (PL-25, AN-38): reason ≥ 5 trimmed, toast, Ziyan row goes (map §3).
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 
