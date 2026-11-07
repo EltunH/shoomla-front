@@ -66,6 +66,7 @@ No open owner question (OQ-34 answered a). Latest entry in [[log]]; repo `progre
 ## Prototype logic maps
 - [[Planting Drawer Logic]] - planting drawer from «Cərgələr» to the save (P:5019-5128, P:13288-13551): ranges, per-range overrides, parsing, R-15 row classes, banners, strip, date / age, save gate and groups.
 - [[Season Dialogs Logic]] - sort modal, «Sezonu bağla» (six checks, date errors, reason gate) and «Yenidən aç» (P:1007-1068, P:14416-14518, P:7258-7333).
+- [[Plantings Loss Replant Logic]] - replant (blocked / open), loss void, planting delete confirm with the work-entry block (P:6638-6711, P:6926-6946, P:13553-13715, P:13890-13903).
 
 ## Components
 - [[Shared UI Catalog]] - every export of shared/ui, lib, hooks, i18n, api, config.

@@ -422,7 +422,7 @@ wiki `index.md` «Prototype logic maps»; its own commit `docs(wiki): <area> pro
 Scope (assumed 2026-11-06, the built modules of the audit; Aqronomluq, Suvarma & Göllər, Texnika not built, Super
 Admin last per owner): in this order.
 
-- M1 (pending) Əkmələr rest: replant dialog (P:6552-6585, P:6647-6655, PL-31, PL-24), loss cancel from the land row
+- M1 (complete 2026-11-06, `wiki/prototype/Plantings Loss Replant Logic.md`; replant is P:6638-6670, not P:6552) Əkmələr rest: replant dialog (P:6552-6585, P:6647-6655, PL-31, PL-24), loss cancel from the land row
   detail (P:13654-13664, PL-25), planting delete confirm (P:6927-6946, P:13553-13565, PL-30), and anything of
   P:905-1193 / P:13267-13667 / P:16650-16710 no map covers yet. Verify: every Əkmələr element of
   `docs/AUDIT_2026-11-03.md` PL-01..PL-45 is in a map or in a complete inventory.
