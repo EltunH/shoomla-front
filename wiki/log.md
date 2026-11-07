@@ -684,3 +684,13 @@ Back to [[index]].
   «.5», the 140 free places are a seed).
 - Gate cost about 220k + 170k tokens. Verify green (508 tests, 14 complete inventories). Pages: [[Plantings and Seasons]],
   [[Module Status]], [[Plantings Loss Replant Logic]], [[index]].
+
+## [2026-11-07] build | A3-PR V loss void
+- Inventory `docs/inventory/plantings-loss-void.md` (16 rows) from [[Plantings Loss Replant Logic]] §3; live `scripts/parity/a3-pr/void.mjs`
+  against `loss-replant-delete.mjs` C; tests `src/test/plantingLossVoid.test.tsx` (9), red first. New: trash icon, dialog,
+  mock 3.05 DELETE with the reason (AN-38).
+- Gate round 1 fail: 404 / 409 must close silently (P:13660), missing rows, the move line case (now Q58 / OQ-37).
+  Round 2: a pending void could be dismissed and still went through (Working Rules §5); closeout: not dismissible,
+  «İmtina» disabled while it runs. «Yenidən əkin» on the same line made 44 high on touch.
+- Gate cost about 202k + 177k tokens. Verify green (517 tests, 15 complete inventories). A3-PR complete. Status scan of
+  audit group A: 7 of 26 closed, 19 open, planned in `task_plan.md` «A3-rest».

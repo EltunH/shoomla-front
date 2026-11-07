@@ -3,6 +3,11 @@ type: module
 updated: 2026-11-06
 tags: [module, plantings, seasons]
 ---
+> **A3-PR V (2026-11-07): loss void (PL-25).** Inventory `docs/inventory/plantings-loss-void.md` (gate 2 rounds +
+> closeout), from [[Plantings Loss Replant Logic]] §3: trash icon on an open loss line in Tarixçə, the dialog with the
+> reason rule (trimmed ≥ 5 or an error toast), 3.05 `DELETE …/losses/{lossId}` + reason (AN-38). Move lines wait on
+> Q58 / OQ-37 (default: no buttons).
+>
 > **A3-PR R (2026-11-07, repo `42539d1`): replant to parity.** Inventory `docs/inventory/plantings-replant.md` (gate
 > round 2 pass), from [[Plantings Loss Replant Logic]] §2: free places read on open (AN-31 `replant-check`), blocked on
 > open when none (PL-31 closed), «maksimum N ağac[ (boş yer)]», live errors, grey save, prototype toasts; mock row spread

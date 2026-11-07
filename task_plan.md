@@ -412,7 +412,17 @@ the owner reviews the report.
     `wiki/prototype/Plantings Loss Replant Logic.md`:
     - D (complete 2026-11-07, `291eabc`, gate 2 rounds + closeout) delete confirm content.
     - R (complete 2026-11-07, `42539d1`, gate round 2 pass) replant; land row-detail entry deferred (Q57 / OQ-36).
-    - V (in_progress 2026-11-07, draft `docs/inventory/drafts/plantings-loss-void.md`, 7 tests) loss void dialog, new (PL-25, AN-38): reason ≥ 5 trimmed, toast, Ziyan row goes (map §3).
+    - V (complete 2026-11-07, gate 2 rounds + closeout) loss void dialog (PL-25, AN-38, Q58 / OQ-37).
+- A3-rest (pending, planned 2026-11-07 after A3-PR): the 19 group A rows still open (status scan 2026-11-07: closed
+  LND-02, PL-01..PL-06; nothing partly). Each as a slice from its map (`wiki/prototype/*Logic.md`), behaviour table,
+  red tests, own live run, gate (max 2 rounds + closeout). Order = audit §7:
+  1. Wrong figures / data loss: FW-07 fertigation fact (CompleteDialog), FW-02 + FW-03 journal fact cell (harvest split,
+     note, cancel reason; JournalCard), FW-04 entry detail «İŞƏ GÖRƏ ÖDƏNİŞ» block, FW-08 attendance save rules,
+     M-1..M-4 + M-6 finance party balance / nisyə sale detail / targeted receive / supplier advance / payment title,
+     LND-04 tenure «— → end».
+  2. AR-05 party balance link; AR-04 party table sort; AR-06 party card fields; AR-28 no-landing sign-in; FW-01
+     all-orchards journal (needs an AN first); FW-12 attendance checks in the mock; M-7 payment persons prefill; Y-4
+     Maya chip from «no variety rows».
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 
