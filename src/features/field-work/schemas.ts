@@ -322,6 +322,8 @@ export const stockBatchSchema = z.object({
   unpriced: z.boolean(),
   /** Saplings are spent only by a NEW planting, never by field work (prototype Task 15, M-o). */
   isSeedling: z.boolean(),
+  /** Store category (AN-79): fertigation lists and defaults to «gübrə-dərman» (P:14901, P:11030). */
+  category: z.enum(['INVENTORY', 'AGROCHEMICAL', 'SEEDLING']).nullable().default(null),
 });
 
 /** One material line of the dose check (R-36, PF F-k); the backend picks the check and every figure. */

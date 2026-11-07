@@ -118,19 +118,32 @@ export function CompleteDialog({
   const taskType = lookups.taskType(entry.taskTypeId);
   const isHarvest = taskType?.systemKey === 'HARVEST';
   const isObservation = taskType?.unit === null;
-  const needsMaterial = !isObservation && ((taskType?.needsMaterial ?? false) || entry.fertigation);
+  // Water fact for the irrigation group (Suvarma, fertigation), never for an observation (P:14750, AN-68).
+  const isIrrigation = needsWaterFact(entry, taskType);
+  // «Suya gübrə / dərman qatılıb (fertiqasiya)» is the evening fact of an irrigation line whose task does not always
+  // take material (P:17029 `cIrr0 && !cFertSys`); the plan's flag is the default (P:14934, audit FW-07).
+  // The system task «Fertiqasiya» is always fertigation (P:14933 `cFertSys`); the legacy one starts ticked (P:14934).
+  const isFertSys = taskType?.systemKey === 'FERTIGATION';
+  const asksFertigation = isIrrigation && !isFertSys;
+  const [isFertigation, setFertigation] = useState(
+    entry.fertigation || taskType?.systemKey === 'LEGACY_FERTIGATION',
+  );
+  const isFert = isIrrigation && (isFertSys || isFertigation);
+  const needsMaterial = !isObservation && ((taskType?.needsMaterial ?? false) || isFert);
   const stock = useStockBatchesQuery(farmId, needsMaterial);
+  // The system fertigation lists only «gübrə-dərman» batches (P:14901).
   const spendable = useMemo(
-    () => (stock.data ?? []).filter((batch) => !batch.isSeedling),
-    [stock.data],
+    () =>
+      (stock.data ?? []).filter(
+        (batch) => !batch.isSeedling && (!isFertSys || batch.category === 'AGROCHEMICAL'),
+      ),
+    [stock.data, isFertSys],
   );
   const batchOf = (id: string): StockBatch | undefined => spendable.find((item) => item.id === id);
   const isPiece = entry.payMode === 'PIECE';
   const planted = lookups.plantedVarieties(entry.parcelId);
   const hasMachine = entry.machineId !== null;
   const fuelTanks = useFuelTankOptionsQuery(farmId, hasMachine);
-  // Water fact for the irrigation group (Suvarma, fertigation), never for an observation (P:14750, AN-68).
-  const isIrrigation = needsWaterFact(entry, taskType);
   const servingLakeId = lookups.servingLakeId(entry.parcelId);
   const lakeChoice = useLakeChoice(farmId, servingLakeId, isIrrigation);
 
@@ -215,12 +228,37 @@ export function CompleteDialog({
   const pickerId = useId();
   // One line from the first batch once the stock is known (prototype `_seedConfirmMats`, P:10871).
   const isSeeded = useRef(false);
+  // The line on open follows the plan, not the evening tick (`_seedConfirmMats` P:11026-11031): a task that needs
+  // material, or a planned fertigation / legacy task on irrigation. A spray / fertilizer task or a planned fertigation
+  // takes the first «gübrə-dərman» batch, else no line; any other the first batch (the recommendation's own batch first
+  // is the backend's, AN-142). The evening tick takes the first batch of the list (P:14935), also when the list arrives
+  // after the tick.
+  const isLegacyFert = taskType?.systemKey === 'LEGACY_FERTIGATION';
+  const seedsOnOpen =
+    !isObservation &&
+    ((taskType?.needsMaterial ?? false) || (isIrrigation && (entry.fertigation || isLegacyFert)));
+  const seedsDoseBatch = taskType?.group === 'SPRAY_FERT' || entry.fertigation;
+  const [isTickSeedDue, setTickSeedDue] = useState(false);
   useEffect(() => {
-    const [first] = spendable;
-    if (isSeeded.current || !needsMaterial || !first) return;
+    if (isSeeded.current || !needsMaterial || !stock.isSuccess) return;
     isSeeded.current = true;
-    materialRows.replace([{ batchId: first.id, quantity: '' }]);
-  }, [needsMaterial, spendable, materialRows]);
+    const pick = isTickSeedDue
+      ? spendable[0]
+      : !seedsOnOpen
+        ? undefined
+        : seedsDoseBatch
+          ? spendable.find((batch) => batch.category === 'AGROCHEMICAL')
+          : spendable[0];
+    if (pick) materialRows.replace([{ batchId: pick.id, quantity: '' }]);
+  }, [
+    needsMaterial,
+    stock.isSuccess,
+    spendable,
+    materialRows,
+    seedsOnOpen,
+    seedsDoseBatch,
+    isTickSeedDue,
+  ]);
   const errors = form.formState.errors;
   const harvestError = errors.harvest?.root?.message ?? errors.harvest?.message;
 
@@ -241,7 +279,22 @@ export function CompleteDialog({
       : [];
   });
   // Fertigation has no tank: the dose goes by hectare only (P:4758).
-  const hasTank = !entry.fertigation;
+  const hasTank = !isFert;
+  // On: one line of the first batch when there is none (P:14935); off: the lines and the no-material path go.
+  const toggleFertigation = (on: boolean) => {
+    setFertigation(on);
+    if (on) {
+      const [first] = spendable;
+      if (materials.length > 0) return;
+      if (first) materialRows.replace([{ batchId: first.id, quantity: '' }]);
+      // The batches are read once material is needed: seed when they arrive.
+      else if (!stock.isSuccess) setTickSeedDue(true);
+      return;
+    }
+    materialRows.replace([]);
+    form.setValue('noMaterial', false);
+    form.setValue('noMaterialReason', '');
+  };
   const solutionMilli = hasTank && isDecimal(solution) ? toScaled(solution, MILLI) : undefined;
   const tankCount = hasTank && /^\d+$/.test(tanks.trim()) ? Number(tanks.trim()) : undefined;
   const factPart = isObservation
@@ -457,7 +510,7 @@ export function CompleteDialog({
   const isMaterialGateOpen = needsMaterial && materials.every((row) => row.quantity.trim() === '');
   const showDose =
     needsMaterial &&
-    (Boolean(dose?.rows.length) || taskType?.group === 'SPRAY_FERT' || needsDoseReason);
+    (Boolean(dose?.rows.length) || taskType?.group === 'SPRAY_FERT' || isFert || needsDoseReason);
   const shortOf = (batchId: string) => stockShort.find((item) => item.batchId === batchId);
   const batchQuantity = (batchId: string, milli: number) =>
     formatQuantity(milli, batchOf(batchId)?.unit ?? null);
@@ -587,7 +640,12 @@ export function CompleteDialog({
     ) {
       issues.push(['harvest', t('fieldWork.complete.harvestInvalid')]);
     }
-    if (isMaterialGateOpen && (!values.noMaterial || values.noMaterialReason.trim().length < 3)) {
+    // The system fertigation has no no-material path: its own refusal below (P:4794, P:15215-15252 step 4).
+    if (
+      isMaterialGateOpen &&
+      !isFertSys &&
+      (!values.noMaterial || values.noMaterialReason.trim().length < 3)
+    ) {
       issues.push(['noMaterialReason', t('fieldWork.complete.noMaterialReason')]);
     }
     if (needsMaterial && !isMaterialGateOpen) {
@@ -645,6 +703,11 @@ export function CompleteDialog({
     if (isIrrigation && !(isDecimal(values.waterHours) && toScaled(values.waterHours, MILLI) > 0)) {
       issues.push(['waterHours', t('fieldWork.water.hoursMissing')]);
     }
+    // The system fertigation is refused right after the hours (P:15219-15220, step 4), before the other fields.
+    if (isFertSys && isMaterialGateOpen && !issues.length) {
+      toast.error(t('fieldWork.complete.fertSysRefuse'));
+      return;
+    }
     if (hasWage && canSetWage) {
       if (!values.assignedById) issues.push(['assignedById', t('validation.required')]);
       if (values.wageStatus === 'PAID' && !values.paidById) {
@@ -695,6 +758,8 @@ export function CompleteDialog({
         : {}),
       ...hoursPart,
       ...fuelPart,
+      // Every irrigation line saves its fertigation fact; the system task always true (P:15242).
+      ...(isIrrigation ? { fertigation: isFert } : {}),
       ...(isIrrigation
         ? {
             water: {
@@ -1031,6 +1096,28 @@ export function CompleteDialog({
           </div>
         )}
 
+        {asksFertigation && (
+          // P:4782-4787: margin-top 14, min-height 44, #bae6fd / #f8fdff, radius 10, padding 8px 13px.
+          <label
+            htmlFor={`${pickerId}-fert`}
+            className="flex min-h-11 cursor-pointer items-center gap-[10px] rounded-[10px] border border-[#bae6fd] bg-[#f8fdff] px-[13px] py-2"
+          >
+            <input
+              id={`${pickerId}-fert`}
+              type="checkbox"
+              checked={isFertigation}
+              onChange={(event) => toggleFertigation(event.target.checked)}
+              className="size-[18px] flex-none accent-[#0369a1]"
+            />
+            <span className="flex flex-col gap-0.5 text-[13px] font-bold text-[#0369a1]">
+              {t('fieldWork.complete.fertigation')}
+              <span className="text-[11.5px] font-normal leading-[1.45] text-ink-3">
+                {t('fieldWork.complete.fertigationSub')}
+              </span>
+            </span>
+          </label>
+        )}
+
         {needsMaterial && (
           <div className="rounded-[10px] border border-divider bg-canvas px-[13px] py-[11px]">
             <p className={cn(sectionLabel, 'mb-2 text-subtle')}>
@@ -1040,16 +1127,21 @@ export function CompleteDialog({
               <div className="mb-2 rounded-[9px] border border-caution-border bg-caution-tint px-3 py-[10px]">
                 <p className="flex items-start gap-[7px] text-[11.5px] leading-normal text-caution-ink">
                   <TriangleAlert aria-hidden className="mt-px size-[14px] shrink-0 text-caution" />
-                  {t('fieldWork.complete.materialGate', { task: taskType?.name ?? '' })}
+                  {isFertSys
+                    ? t('fieldWork.complete.fertSysGate')
+                    : t('fieldWork.complete.materialGate', { task: taskType?.name ?? '' })}
                 </p>
-                <label className="mt-2 flex cursor-pointer items-center gap-[7px] text-label font-semibold text-caution-ink">
-                  <input
-                    type="checkbox"
-                    {...form.register('noMaterial')}
-                    className="accent-caution"
-                  />
-                  {t('fieldWork.complete.noMaterial')}
-                </label>
+                {/* No «Materialsız tamamla» for the system fertigation (P:4794 `cNoMatAllowed`). */}
+                {!isFertSys && (
+                  <label className="mt-2 flex cursor-pointer items-center gap-[7px] text-label font-semibold text-caution-ink">
+                    <input
+                      type="checkbox"
+                      {...form.register('noMaterial')}
+                      className="accent-caution"
+                    />
+                    {t('fieldWork.complete.noMaterial')}
+                  </label>
+                )}
                 {noMaterial && (
                   <Input
                     {...form.register('noMaterialReason')}
@@ -1068,7 +1160,7 @@ export function CompleteDialog({
             )}
             {stock.isSuccess && spendable.length === 0 && (
               <p className="mb-1.5 text-[11.5px] leading-normal text-caution-ink">
-                {t('fieldWork.complete.noStock')}
+                {t(isFertSys ? 'fieldWork.complete.fertSysNoStock' : 'fieldWork.complete.noStock')}
               </p>
             )}
             {materialRows.fields.map((row, index) => {

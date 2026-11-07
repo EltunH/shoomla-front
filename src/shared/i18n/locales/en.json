@@ -1167,7 +1167,12 @@
       "stockShortServer": "Not enough material in stock — the stock was refreshed, check the use.",
       "noStock": "This farm has no material in stock — no use can be entered; use «Complete without material».",
       "materialsNote": "Use comes straight out of stock from the chosen batch (price shown, oldest first by default — FIFO) and goes into the parcel cost.",
-      "locked": "This work's date ({{date}}) is in a locked period — the Owner must unlock it to complete the work (use / harvest would change that period's cost)."
+      "locked": "This work's date ({{date}}) is in a locked period — the Owner must unlock it to complete the work (use / harvest would change that period's cost).",
+      "fertigation": "Fertilizer / pesticide added to the water (fertigation)",
+      "fertigationSub": "When ticked, the material use is required — it leaves the store and goes into the parcel's unit cost.",
+      "fertSysGate": "Fertigation — the fertilizer / pesticide added to the water must be recorded (required). Only fertilizers and pesticides are listed.",
+      "fertSysNoStock": "This orchard has no fertilizer / pesticide in store — fertigation cannot be recorded. Receive fertilizer first; irrigation without fertilizer is recorded in «Irrigation & Ponds».",
+      "fertSysRefuse": "Fertigation — the fertilizer / pesticide use is required. Irrigation without fertilizer is recorded in «Irrigation & Ponds»."
     },
     "machine": {
       "machine": "Machine (self-propelled)",

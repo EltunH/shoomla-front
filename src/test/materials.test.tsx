@@ -130,6 +130,8 @@ test('field work still reads the batches it spends from', async () => {
     effectivePrice: 4_800,
     unpriced: false,
     isSeedling: false,
+    // The store category rides with the batch (AN-79): fertigation lists and defaults by it (FW-07).
+    category: 'AGROCHEMICAL',
   });
 });
 

@@ -18,7 +18,10 @@ type TaskSeed = [
 const TASKS: TaskSeed[] = [
   ['spray', 'Dərmanlama', 'cərgə', true, 'SPRAY_FERT'],
   ['irrigate', 'Suvarma', 'cərgə', false, 'IRRIGATION'],
-  ['fertigate', 'Fertiqasiya (suvarma+dərman)', 'cərgə', true, 'IRRIGATION'],
+  // System task (P:7613, owner 20.10): irrigation + material always; the legacy one keeps old lines (P:7616), its
+  // material comes with the fertigation default, not the catalogue flag (P:7610).
+  ['fertigation', 'Fertiqasiya', 'cərgə', false, 'IRRIGATION'],
+  ['fertigate', 'Fertiqasiya (suvarma+dərman)', 'cərgə', false, 'IRRIGATION'],
   ['prune', 'Budama', 'cərgə', false, 'GENERAL'],
   ['fertilize', 'Gübrələmə', 'cərgə', true, 'SPRAY_FERT'],
   ['mow', 'Ot biçini', 'cərgə', false, 'GENERAL'],
@@ -27,6 +30,13 @@ const TASKS: TaskSeed[] = [
   ['scout', 'Scouting', null, false, 'GENERAL'],
 ];
 
+/** Catalogue keys the frontend reads (AN-143, inferred): the harvest, the system fertigation and the legacy one. */
+const SYSTEM_KEYS: Record<string, string> = {
+  harvest: 'HARVEST',
+  fertigation: 'FERTIGATION',
+  fertigate: 'LEGACY_FERTIGATION',
+};
+
 export const TASK_TYPES: TaskType[] = FARMS.flatMap((farmId) =>
   TASKS.map(([key, name, unit, needsMaterial, group]) => ({
     id: `tt-${farmId}-${key}`,
@@ -34,7 +44,7 @@ export const TASK_TYPES: TaskType[] = FARMS.flatMap((farmId) =>
     name,
     unit,
     needsMaterial,
-    systemKey: key === 'harvest' ? 'HARVEST' : null,
+    systemKey: SYSTEM_KEYS[key] ?? null,
     group,
     pieceRate: null,
     pieceUnit: null,

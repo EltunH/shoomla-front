@@ -74,6 +74,7 @@ const createBody = planBody.extend({ clientUuid: z.string() });
 const harvestBody = z.array(z.object({ varietyId: z.string(), quantityGram: z.number().int() }));
 const completeBody = z.object({
   farmId: z.string(),
+  fertigation: z.boolean().optional(),
   actualMilli: z.number().int().min(0).optional(),
   outcome: z.enum(['COMPLETED', 'PARTIAL']).optional(),
   harvest: harvestBody.optional(),
@@ -947,8 +948,14 @@ export const fieldWorkHandlers = [
       return field('reEntryReason', 'Work inside the re-entry time: a reason is required');
     }
     const materials = isObservation ? [] : (body.data.materials ?? []);
-    const needsMaterial =
-      !isObservation && ((taskType?.needsMaterial ?? false) || found.fertigation);
+    // FW-07: the evening fact overrides the plan's fertigation flag on an irrigation line (AN-142); the system task
+    // «Fertiqasiya» is always fertigation and never completes without material (AN-143, P:15220).
+    const isFertSys = taskType?.systemKey === 'FERTIGATION';
+    const fertigation = isFertSys || (body.data.fertigation ?? found.fertigation);
+    const needsMaterial = !isObservation && ((taskType?.needsMaterial ?? false) || fertigation);
+    if (isFertSys && materials.length === 0) {
+      return field('noMaterialReason', 'Fertigation needs its fertilizer / pesticide use');
+    }
     if (needsMaterial && materials.length === 0 && !reasonOk(body.data.noMaterialReason)) {
       return field('noMaterialReason', 'Material use or a no-material reason is required');
     }
@@ -1058,6 +1065,7 @@ export const fieldWorkHandlers = [
     }
     const completed: WorkEntry = {
       ...found,
+      fertigation,
       status: isObservation ? (body.data.outcome ?? 'COMPLETED') : 'COMPLETED',
       actualMilli: isObservation ? null : (fact ?? null),
       harvest: isHarvest ? (body.data.harvest ?? []) : [],

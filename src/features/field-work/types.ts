@@ -93,6 +93,8 @@ export type CreatePlanRequest = PlanRequest & { clientUuid: string };
 /** POST /v1/work-entries/{id}/complete (PF F-h..F-m). */
 export type CompleteRequest = {
   farmId: string;
+  /** The evening fertigation fact of an irrigation line (FW-07, P:15242 `fert`; AN-142, inferred). */
+  fertigation?: boolean;
   actualMilli?: number;
   outcome?: 'COMPLETED' | 'PARTIAL';
   harvest?: { varietyId: string; quantityGram: number }[];

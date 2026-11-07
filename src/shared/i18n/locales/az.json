@@ -1167,7 +1167,12 @@
       "stockShortServer": "Anbarda kifayət qədər material yoxdur — qalıqlar yeniləndi, sərfi yoxlayın.",
       "noStock": "Bu bağın anbarında material yoxdur — sərf yazıla bilməz; «Materialsız tamamla» yolunu istifadə edin.",
       "materialsNote": "Sərf seçilmiş partiyadan (qiyməti görünür, default ən köhnə — FIFO) birbaşa anbardan çıxır və kvartalın mayasına düşür.",
-      "locked": "Bu işin tarixi ({{date}}) bağlı dövrdədir — tamamlamaq üçün Sahib kilidi açmalıdır (sərf/yığım o dövrün mayasını dəyişər)."
+      "locked": "Bu işin tarixi ({{date}}) bağlı dövrdədir — tamamlamaq üçün Sahib kilidi açmalıdır (sərf/yığım o dövrün mayasını dəyişər).",
+      "fertigation": "Suya gübrə / dərman qatılıb (fertiqasiya)",
+      "fertigationSub": "İşarələnsə material sərfi məcburidir — anbardan çıxır və kvartalın mayasına düşür.",
+      "fertSysGate": "Fertiqasiya — suya qatılan gübrə/dərman yazılmalıdır (məcburi). Siyahıda yalnız gübrə və dərmanlar var.",
+      "fertSysNoStock": "Bu bağın anbarında gübrə/dərman yoxdur — fertiqasiya yazıla bilməz. Əvvəl anbara gübrə daxil edin; gübrəsiz suvarma «Suvarma & Göllər»də yazılır.",
+      "fertSysRefuse": "Fertiqasiya — gübrə/dərman sərfi məcburidir. Gübrəsiz suvarma «Suvarma & Göllər» bölməsində yazılır."
     },
     "machine": {
       "machine": "Texnika (özügedən)",

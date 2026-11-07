@@ -3,6 +3,7 @@ import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { db } from '@/mocks/db';
+import { MATERIALS } from '@/mocks/materials';
 import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
@@ -1400,4 +1401,227 @@ test('a 422 on the agronomy reason before the preview answered opens the box', a
   await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
   expect(await within(dialog).findByText(t('fieldWork.agronomy.diffServer'))).toBeInTheDocument();
   expect(within(dialog).getByText(t('fieldWork.agronomy.reasonMissing'))).toBeInTheDocument();
+});
+
+// FW-07 (audit; map wiki/prototype/Field Work Complete Materials Logic.md §4, P:4782-4787, P:14934-14935): the
+// fertigation fact is set in the evening on an irrigation line, not fixed by the plan.
+
+test('FW-07: an irrigation line asks «Suya gübrə / dərman qatılıb»; on adds the material block and is sent', async () => {
+  const bodies: unknown[] = [];
+  const on = ({ request }: { request: Request }) => {
+    if (request.method === 'POST' && request.url.endsWith('/complete')) {
+      void request
+        .clone()
+        .json()
+        .then((body) => bodies.push(body));
+    }
+  };
+  server.events.on('request:start', on);
+  try {
+    const { user } = await openJournal('sahib@shoomla.az');
+    const dialog = await openComplete(user, 'Sİ-016');
+    const fert = within(dialog).getByRole('checkbox', {
+      name: /^Suya gübrə \/ dərman qatılıb/,
+    });
+    expect(fert).not.toBeChecked();
+    expect(within(dialog).queryByText(t('fieldWork.complete.materialsTitle'))).toBeNull();
+    await user.click(fert);
+    expect(
+      await within(dialog).findByText(t('fieldWork.complete.materialsTitle')),
+    ).toBeInTheDocument();
+    // One line from the first batch (P:14935); the dose note is the fertigation one (no tank).
+    await waitFor(() =>
+      expect(within(dialog).getAllByLabelText(t('fieldWork.complete.quantity'))).toHaveLength(1),
+    );
+    // 12 kq on 3,88 ha is inside ±20% of the 3 kq/ha norm, so no dose reason is asked.
+    await user.type(within(dialog).getAllByLabelText(t('fieldWork.complete.quantity'))[0]!, '12');
+    expect(await within(dialog).findByText(t('fieldWork.dose.fertigation'))).toBeInTheDocument();
+    await user.type(
+      within(dialog).getByLabelText(t('fieldWork.water.hours'), { exact: false }),
+      '4',
+    );
+    await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
+    await waitFor(() => expect(bodies).toHaveLength(1));
+  } finally {
+    server.events.removeListener('request:start', on);
+  }
+  expect(bodies[0]).toEqual(expect.objectContaining({ fertigation: true }));
+});
+
+test('FW-07: a line planned with fertigation starts checked; off clears the material block (P:14935)', async () => {
+  db.workEntries = db.workEntries.map((entry) =>
+    entry.docNo === 'Sİ-016' ? { ...entry, fertigation: true } : entry,
+  );
+  const { user } = await openJournal('sahib@shoomla.az');
+  const dialog = await openComplete(user, 'Sİ-016');
+  const fert = within(dialog).getByRole('checkbox', {
+    name: /^Suya gübrə \/ dərman qatılıb/,
+  });
+  expect(fert).toBeChecked();
+  expect(
+    await within(dialog).findByText(t('fieldWork.complete.materialsTitle')),
+  ).toBeInTheDocument();
+  await user.click(fert);
+  await waitFor(() =>
+    expect(within(dialog).queryByText(t('fieldWork.complete.materialsTitle'))).toBeNull(),
+  );
+});
+
+const useTask = (docNo: string, key: string) => {
+  db.workEntries = db.workEntries.map((entry) =>
+    entry.docNo === docNo ? { ...entry, taskTypeId: `tt-${entry.farmId}-${key}` } : entry,
+  );
+};
+
+test('FW-07 G-3: the legacy «Fertiqasiya (suvarma+dərman)» asks too and starts ticked (P:14934 legacyTasks)', async () => {
+  useTask('Sİ-016', 'fertigate');
+  const { user } = await openJournal('sahib@shoomla.az');
+  const dialog = await openComplete(user, 'Sİ-016');
+  expect(
+    within(dialog).getByRole('checkbox', { name: /^Suya gübrə \/ dərman qatılıb/ }),
+  ).toBeChecked();
+});
+
+test('FW-07 G-4: the system task «Fertiqasiya» has no checkbox, no no-material path and refuses without material (P:14933-14940)', async () => {
+  useTask('Sİ-016', 'fertigation');
+  const { user } = await openJournal('sahib@shoomla.az');
+  const dialog = await openComplete(user, 'Sİ-016');
+  expect(
+    within(dialog).queryByRole('checkbox', { name: /^Suya gübrə \/ dərman qatılıb/ }),
+  ).toBeNull();
+  expect(
+    await within(dialog).findByText(
+      'Fertiqasiya — suya qatılan gübrə/dərman yazılmalıdır (məcburi). Siyahıda yalnız gübrə və dərmanlar var.',
+    ),
+  ).toBeInTheDocument();
+  expect(within(dialog).queryByText(t('fieldWork.complete.noMaterial'))).toBeNull();
+  await user.type(within(dialog).getByLabelText(t('fieldWork.water.hours'), { exact: false }), '4');
+  await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
+  expect(
+    await screen.findByText(
+      'Fertiqasiya — gübrə/dərman sərfi məcburidir. Gübrəsiz suvarma «Suvarma & Göllər» bölməsində yazılır.',
+    ),
+  ).toBeInTheDocument();
+});
+
+test('FW-07 G-2: with fertigation the default line is the first agrochemical batch (P:11026-11031)', async () => {
+  // An inventory batch first in FIFO order: it must not be the default of a fertigation line.
+  const isAgro = (batch: (typeof db.stockBatches)[number]) =>
+    MATERIALS.find((item) => item.id === batch.materialId)?.category === 'AGROCHEMICAL';
+  const other = db.stockBatches.find(
+    (batch) =>
+      batch.farmId === 'f1' && batch.inStockMilli > 0 && !batch.isSeedling && !isAgro(batch),
+  )!;
+  db.stockBatches = [other, ...db.stockBatches.filter((batch) => batch !== other)];
+  db.workEntries = db.workEntries.map((entry) =>
+    entry.docNo === 'Sİ-016' ? { ...entry, fertigation: true } : entry,
+  );
+  const { user } = await openJournal('sahib@shoomla.az');
+  const dialog = await openComplete(user, 'Sİ-016');
+  const agro = db.stockBatches.find(
+    (batch) =>
+      batch.farmId === 'f1' &&
+      batch.inStockMilli > 0 &&
+      !batch.isSeedling &&
+      MATERIALS.find((item) => item.id === batch.materialId)?.category === 'AGROCHEMICAL',
+  )!;
+  const name = MATERIALS.find((item) => item.id === agro.materialId)!.name;
+  const pick = await within(dialog).findByRole('combobox', {
+    name: t('fieldWork.complete.materialPick'),
+  });
+  expect((pick as HTMLInputElement).value).toContain(name);
+});
+
+test('FW-07: the journal adds « · fertiqasiya» to an irrigation line, not to the legacy task (P:11043)', async () => {
+  useTask('Sİ-016', 'fertigate');
+  db.workEntries = db.workEntries.map((entry) =>
+    entry.docNo === 'Sİ-016' || entry.docNo === 'Sİ-029' ? { ...entry, fertigation: true } : entry,
+  );
+  await openJournal('sahib@shoomla.az');
+  expect(within(rowOf('Sİ-016')).getByText('Fertiqasiya (suvarma+dərman)')).toBeInTheDocument();
+  expect(
+    within(rowOf('Sİ-029')).getByText(t('fieldWork.withFertigation', { task: 'Suvarma' })),
+  ).toBeInTheDocument();
+});
+
+/** An inventory batch first in f1's FIFO order, as in the owner data («Parsinka (stolba)»). */
+function inventoryFirst() {
+  const isAgro = (batch: (typeof db.stockBatches)[number]) =>
+    MATERIALS.find((item) => item.id === batch.materialId)?.category === 'AGROCHEMICAL';
+  const other = db.stockBatches.find(
+    (batch) =>
+      batch.farmId === 'f1' && batch.inStockMilli > 0 && !batch.isSeedling && !isAgro(batch),
+  )!;
+  db.stockBatches = [other, ...db.stockBatches.filter((batch) => batch !== other)];
+  const firstAgro = db.stockBatches.find(
+    (batch) =>
+      batch.farmId === 'f1' && batch.inStockMilli > 0 && !batch.isSeedling && isAgro(batch),
+  )!;
+  const name = (batch: typeof other) =>
+    MATERIALS.find((item) => item.id === batch.materialId)!.name;
+  return { other: name(other), agro: name(firstAgro) };
+}
+const materialPicks = (dialog: HTMLElement) =>
+  within(dialog)
+    .queryAllByRole('combobox', { name: t('fieldWork.complete.materialPick') })
+    .map((input) => (input as HTMLInputElement).value);
+
+test('FW-07 R2-1: the evening tick seeds the first batch of any category (P:14935)', async () => {
+  const names = inventoryFirst();
+  const { user } = await openJournal('sahib@shoomla.az');
+  const dialog = await openComplete(user, 'Sİ-016');
+  await user.click(within(dialog).getByRole('checkbox', { name: /^Suya gübrə \/ dərman qatılıb/ }));
+  await waitFor(() => expect(materialPicks(dialog)).toHaveLength(1));
+  expect(materialPicks(dialog)[0]).toContain(names.other);
+});
+
+test('FW-07 R2-2: the system task without the plan flag opens with no line (P:11027-11030)', async () => {
+  inventoryFirst();
+  useTask('Sİ-016', 'fertigation');
+  const { user } = await openJournal('sahib@shoomla.az');
+  const dialog = await openComplete(user, 'Sİ-016');
+  expect(await within(dialog).findByText(t('fieldWork.complete.fertSysGate'))).toBeInTheDocument();
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  expect(materialPicks(dialog)).toHaveLength(0);
+});
+
+test('FW-07 R2-3: the legacy task without the plan flag seeds the first batch of any category (P:11027-11030)', async () => {
+  const names = inventoryFirst();
+  useTask('Sİ-016', 'fertigate');
+  const { user } = await openJournal('sahib@shoomla.az');
+  const dialog = await openComplete(user, 'Sİ-016');
+  await waitFor(() => expect(materialPicks(dialog)).toHaveLength(1));
+  expect(materialPicks(dialog)[0]).toContain(names.other);
+});
+
+test('FW-07 R2-4: the system task saves the fertigation flag (P:15242)', async () => {
+  useTask('Sİ-016', 'fertigation');
+  db.workEntries = db.workEntries.map((entry) =>
+    entry.docNo === 'Sİ-016' ? { ...entry, fertigation: true } : entry,
+  );
+  const bodies: unknown[] = [];
+  const on = ({ request }: { request: Request }) => {
+    if (request.method === 'POST' && request.url.endsWith('/complete')) {
+      void request
+        .clone()
+        .json()
+        .then((body) => bodies.push(body));
+    }
+  };
+  server.events.on('request:start', on);
+  try {
+    const { user } = await openJournal('sahib@shoomla.az');
+    const dialog = await openComplete(user, 'Sİ-016');
+    await waitFor(() => expect(materialPicks(dialog)).toHaveLength(1));
+    await user.type(within(dialog).getAllByLabelText(t('fieldWork.complete.quantity'))[0]!, '12');
+    await user.type(
+      within(dialog).getByLabelText(t('fieldWork.water.hours'), { exact: false }),
+      '4',
+    );
+    await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
+    await waitFor(() => expect(bodies).toHaveLength(1));
+  } finally {
+    server.events.removeListener('request:start', on);
+  }
+  expect(bodies[0]).toEqual(expect.objectContaining({ fertigation: true }));
 });

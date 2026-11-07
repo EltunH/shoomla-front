@@ -240,7 +240,8 @@ const PURCHASES: PurchaseSeed[] = [
 export const lineValue = (quantityMilli: number, price: number) =>
   Math.floor((quantityMilli * price + 500) / 1000);
 
-export type BatchRow = StockBatch &
+// The category is not stored on the batch: the batches read adds it from the material (AN-79).
+export type BatchRow = Omit<StockBatch, 'category'> &
   Pick<MaterialBatch, 'docNo' | 'source' | 'unusableMilli' | 'lockedBy'> & {
     farmId: string;
     unitPrice: number | null;

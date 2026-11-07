@@ -254,9 +254,14 @@ export function JournalCard({ farmId, lookups, onOpen, onComplete, onCancel }: J
                     .filter(Boolean)
                     .join(' · ');
                   const taskName = lookups.taskName(entry.taskTypeId);
-                  const task = entry.fertigation
-                    ? t('fieldWork.withFertigation', { task: taskName })
-                    : taskName;
+                  // « · fertiqasiya» on an irrigation line, never on the legacy task (P:11043).
+                  const taskType = lookups.taskType(entry.taskTypeId);
+                  const task =
+                    entry.fertigation &&
+                    taskType?.group === 'IRRIGATION' &&
+                    taskType.systemKey !== 'LEGACY_FERTIGATION'
+                      ? t('fieldWork.withFertigation', { task: taskName })
+                      : taskName;
                   const parcel = lookups.parcelName(entry.parcelId, entry.parcelNo);
                   return (
                     <tr
