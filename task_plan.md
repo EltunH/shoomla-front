@@ -411,9 +411,8 @@ the owner reviews the report.
   - Then: replant (PL-31, PL-24), loss void (PL-25), delete confirm (PL-30), as phase A3-PR from
     `wiki/prototype/Plantings Loss Replant Logic.md`:
     - D (complete 2026-11-07, `291eabc`, gate 2 rounds + closeout) delete confirm content.
-    - R (in_progress 2026-11-07) replant (draft `docs/inventory/drafts/plantings-replant.md`, 7 red tests): max / free / blocked known on open (AN-31 read), live qty / date errors, grey save,
-      «İmtina» resets (map §2); entry in the land row detail too (Q57 / OQ-36 default).
-    - V (pending) loss void dialog, new (PL-25, AN-38): reason ≥ 5 trimmed, toast, Ziyan row goes (map §3).
+    - R (complete 2026-11-07, `42539d1`, gate round 2 pass) replant; land row-detail entry deferred (Q57 / OQ-36).
+    - V (in_progress 2026-11-07, draft `docs/inventory/drafts/plantings-loss-void.md`, 7 tests) loss void dialog, new (PL-25, AN-38): reason ≥ 5 trimmed, toast, Ziyan row goes (map §3).
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 

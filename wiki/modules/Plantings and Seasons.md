@@ -3,6 +3,11 @@ type: module
 updated: 2026-11-06
 tags: [module, plantings, seasons]
 ---
+> **A3-PR R (2026-11-07, repo `42539d1`): replant to parity.** Inventory `docs/inventory/plantings-replant.md` (gate
+> round 2 pass), from [[Plantings Loss Replant Logic]] §2: free places read on open (AN-31 `replant-check`), blocked on
+> open when none (PL-31 closed), «maksimum N ağac[ (boş yer)]», live errors, grey save, prototype toasts; mock row spread
+> as the prototype. The land row-detail entry waits for that screen (Q57 / OQ-36).
+>
 > **A3-PR D (2026-11-07, repo `291eabc`): «Əkməni sil?» to parity.** Inventory `docs/inventory/plantings-delete.md`
 > (gate 2 rounds + closeout), from [[Plantings Loss Replant Logic]] §4: own Modal (430, 880 with the block or the seasons
 > note), .44 overlay token `overlay="agri"`, «İmtina» / «Sil» 44px, a click on the grey «Sil» toasts the block (P:13565),

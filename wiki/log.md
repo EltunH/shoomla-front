@@ -673,3 +673,14 @@ Back to [[index]].
   ESLint-ignored `scripts/` does not fail the commit.
 - Gate cost about 226k + 158k tokens. Verify green (495 tests, 13 complete inventories). Pages: [[Plantings and Seasons]],
   [[Module Status]], [[index]].
+
+## [2026-11-07] build | A3-PR R replant dialog
+- Inventory `docs/inventory/plantings-replant.md` (20 rows) from [[Plantings Loss Replant Logic]] §2; live `scripts/parity/a3-pr/replant.mjs`
+  against `loss-replant-delete.mjs` A / B; tests `src/test/plantingReplant.test.tsx` (13), red first; repo `42539d1`.
+- New read AN-31 `GET …/losses/{lossId}/replant-check` (inferred) on open: blocked on open, default min(loss, free), the
+  hint and both error texts. The map said both replant cards are 880; live the blocked one is 430 (four children).
+- Gate round 1 fail: double click on the mark (two POSTs), the mock spread evenly instead of the prototype rule, the
+  «(boş yer)» state unreachable, missing rows. Round 2 pass (nits: shared confirm variant 8px taller, grey cursor,
+  «.5», the 140 free places are a seed).
+- Gate cost about 220k + 170k tokens. Verify green (508 tests, 14 complete inventories). Pages: [[Plantings and Seasons]],
+  [[Module Status]], [[Plantings Loss Replant Logic]], [[index]].
