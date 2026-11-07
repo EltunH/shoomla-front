@@ -1088,7 +1088,32 @@
       "fuelNone": "yazılmayıb",
       "driverRow": "Sürücü",
       "driverHours": "{{name}} · {{hours}} m-saat × {{rate}} = {{amount}} (işçi borcu)",
-      "driverHoursMasked": "{{name}} · {{hours}} m-saat (işçi borcu)"
+      "driverHoursMasked": "{{name}} · {{hours}} m-saat (işçi borcu)",
+      "piece": {
+        "title": "İŞƏ GÖRƏ ÖDƏNİŞ",
+        "tree": "ağac",
+        "unit": "vahid",
+        "rateTree": "Ağac başı qiymət",
+        "rateUnit": "Qiymət — 1 {{unit}}",
+        "perUnit": "hər {{unit}} üçün",
+        "fact": "Görülən iş (fakt)",
+        "factSub": "axşam yazılan",
+        "rowsDone": "Budanan / işlənən cərgələr",
+        "rowsPlan": "Plan cərgələr",
+        "rowsValue": "{{count}} cərgə",
+        "rowsSub": "cərgə {{rows}}",
+        "paidTrees": "Ödənilən ağac",
+        "treesValue": "{{qty}} ağac",
+        "paidQty": "Ödənilən miqdar",
+        "split": "Hər işçiyə ayrıca",
+        "total": "Ümumi iş haqqı",
+        "pending": "Tamamlamada hesablanır",
+        "formulaPending": "{{rate}} ₼ × görülən {{unit}}",
+        "formulaSplit": "{{count}} işçi üzrə cəm",
+        "formula": "{{qty}} {{unit}} × {{rate}} ₼",
+        "finPaid": "{{doc}} · verildi — kassadan çıxdı",
+        "finOwed": "{{doc}} · veriləcək — işçi borcu"
+      }
     },
     "complete": {
       "title": "İşi tamamla — axşam faktı",

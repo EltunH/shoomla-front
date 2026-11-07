@@ -157,7 +157,16 @@ export const workEntrySchema = z.object({
     .object({
       mode: z.enum(['CREW', 'EACH']),
       payQuantityMilli: z.number().int(),
-      rows: z.array(z.object({ name: z.string(), quantityMilli: z.number().int() })),
+      /** Per-worker rows; `amount` (qepik) is the backend's (AN-145, inferred), null when masked or not sent. */
+      rows: z.array(
+        z.object({
+          name: z.string(),
+          quantityMilli: z.number().int(),
+          amount: z.number().int().nullable().default(null),
+        }),
+      ),
+      /** Rows typed at completion (P:15278 `pieceTreesRows`; AN-145, inferred). */
+      rowRanges: z.array(rowRangeSchema).nullable().default(null),
     })
     .nullable(),
   crew: z.array(crewLineSchema),
@@ -209,6 +218,8 @@ export const workEntrySchema = z.object({
   agronomy: agronomyDiffSchema.extend({ reason: z.string() }).nullable(),
   attendeeIds: z.array(z.string()),
   wageStatus: wageStatusSchema.nullable(),
+  /** Finance doc of the wage («MS-079»; AN-145, inferred), null when none or masked. */
+  wageDocNo: z.string().nullable().default(null),
   isCapex: z.boolean(),
   assignedById: z.string().nullable(),
   paidById: z.string().nullable(),

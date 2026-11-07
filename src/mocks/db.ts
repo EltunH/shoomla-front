@@ -92,8 +92,6 @@ export const db = {
   fuelIssues: seedFuelIssues(),
   /** Last `YN-` number issued (the seed uses YN-001). */
   fuelSequence: 1,
-  /** Last `MS-` driver pay finance doc issued (the seed uses MS-001, AN-64). */
-  driverPaySequence: 1,
   /** Manual Ziyan records «+ Yeni qeyd» (AN-110); the seed has none, like the prototype. */
   writeOffs: [] as ManualWriteOff[],
   /** Ziyan values written later, by journal row id (AN-110). */
@@ -155,7 +153,6 @@ export function resetMockDb() {
   db.docSequence = 18;
   db.fuelIssues = seedFuelIssues();
   db.fuelSequence = 1;
-  db.driverPaySequence = 1;
   db.mayaForecasts.clear();
   db.shipmentClosures.clear();
   db.storageLots = seedStorageLots();

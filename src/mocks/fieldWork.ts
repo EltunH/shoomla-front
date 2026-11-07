@@ -262,6 +262,7 @@ function entry(seed: EntrySeed): WorkEntry {
     agronomy: null,
     attendeeIds: done ? (seed.staffIds ?? []) : [],
     wageStatus: done && crew.length ? (seed.wageStatus ?? 'PAYABLE') : null,
+    wageDocNo: null,
     isCapex: false,
     assignedById: done && crew.length ? 'emp-f1-1' : null,
     paidById: seed.wageStatus === 'PAID' ? 'emp-f1-1' : null,

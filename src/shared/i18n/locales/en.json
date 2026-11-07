@@ -1088,7 +1088,32 @@
       "fuelNone": "not recorded",
       "driverRow": "Driver",
       "driverHours": "{{name}} · {{hours}} motor-hours × {{rate}} = {{amount}} (employee debt)",
-      "driverHoursMasked": "{{name}} · {{hours}} motor-hours (employee debt)"
+      "driverHoursMasked": "{{name}} · {{hours}} motor-hours (employee debt)",
+      "piece": {
+        "title": "PIECE PAY",
+        "tree": "tree",
+        "unit": "unit",
+        "rateTree": "Rate per tree",
+        "rateUnit": "Rate — 1 {{unit}}",
+        "perUnit": "per {{unit}}",
+        "fact": "Work done (fact)",
+        "factSub": "written in the evening",
+        "rowsDone": "Rows pruned / worked",
+        "rowsPlan": "Planned rows",
+        "rowsValue": "{{count}} rows",
+        "rowsSub": "rows {{rows}}",
+        "paidTrees": "Trees paid",
+        "treesValue": "{{qty}} trees",
+        "paidQty": "Quantity paid",
+        "split": "Per worker",
+        "total": "Total pay",
+        "pending": "Worked out on completion",
+        "formulaPending": "{{rate}} ₼ × {{unit}} done",
+        "formulaSplit": "sum of {{count}} workers",
+        "formula": "{{qty}} {{unit}} × {{rate}} ₼",
+        "finPaid": "{{doc}} · paid — out of the cash box",
+        "finOwed": "{{doc}} · to pay — a worker debt"
+      }
     },
     "complete": {
       "title": "Complete work — evening actual",

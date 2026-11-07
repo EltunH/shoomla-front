@@ -1,7 +1,9 @@
 import { Check, Droplets, Leaf, ShieldAlert, Split, Tractor, TrendingDown } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { cn } from '@/shared/lib/cn';
 import { factText } from '../fact';
+import { PiecePayBlock } from './PiecePayBlock';
 import { formatDate, formatMoney, formatQuantity } from '@/shared/lib/format';
 import { Badge, Button, Modal } from '@/shared/ui';
 import { formatRate, formatRows, STATUS_TONE } from '../format';
@@ -80,6 +82,9 @@ export function EntryDetailDialog({
       open
       onOpenChange={(open) => !open && onClose()}
       width="detail"
+      // Always five or more children: 880 from 960px up (P:4501, map Field Work Detail Logic.md card row).
+      grows
+      maxHeight="85vh"
       variant="confirm"
       title={
         <span className="flex items-start justify-between gap-[10px]">
@@ -104,7 +109,10 @@ export function EntryDetailDialog({
         </>
       }
     >
-      <div className="grid grid-cols-2 gap-[10px]">
+      {/* «İŞƏ GÖRƏ ÖDƏNİŞ» sits above plan / fact (P:4506-4540; audit FW-04). */}
+      {isPiece && <PiecePayBlock entry={entry} taskUnit={unit} />}
+      {/* Plan / fact 16 below the piece block, 16 below the header without it (P:4541). */}
+      <div className={cn('grid grid-cols-2 gap-[10px]', isPiece ? 'mt-4' : 'mt-1')}>
         <Box label={t('fieldWork.detail.plan')}>{entry.planText || '—'}</Box>
         <Box label={t('fieldWork.detail.fact')}>{fact}</Box>
       </div>

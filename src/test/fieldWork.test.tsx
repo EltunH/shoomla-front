@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
@@ -1671,4 +1671,161 @@ test('FW-02 G-5: the detail «Axşam: fakt» holds the same text as the journal 
   const dialog = await screen.findByRole('dialog');
   expect(within(dialog).getByText('Ləğv: Yağış yağdı, iş təxirə salındı')).toBeInTheDocument();
   expect(within(dialog).queryAllByText(/Yağış yağdı, iş təxirə salındı/)).toHaveLength(1);
+});
+
+// FW-04 (audit; map wiki/prototype/Field Work Detail Logic.md §3.2, P:4506-4540, P:15273-15295): the detail
+// «İŞƏ GÖRƏ ÖDƏNİŞ» block of a piece-pay line. Mock Sİ-015: Budama, 0,20 ₼ per tree.
+async function openPieceDetail(patch: Partial<(typeof db.workEntries)[number]> = {}) {
+  db.workEntries = db.workEntries.map((entry) =>
+    entry.docNo === 'Sİ-015' ? { ...entry, ...patch } : entry,
+  );
+  const { user } = await openJournal('sahib@shoomla.az');
+  await user.click(screen.getByText('Sİ-015'));
+  return screen.findByRole('dialog');
+}
+const pieceBlock = (dialog: HTMLElement) =>
+  within(dialog).getByRole('region', { name: 'İŞƏ GÖRƏ ÖDƏNİŞ' });
+
+test('FW-04: a pending piece line shows the rate and «Tamamlamada hesablanır» (P:15284, P:4530-4536)', async () => {
+  const dialog = await openPieceDetail();
+  const block = pieceBlock(dialog);
+  expect(within(block).getByText('Ağac başı qiymət')).toBeInTheDocument();
+  expect(within(block).getByText('0,20 ₼')).toBeInTheDocument();
+  expect(within(block).getByText('hər ağac üçün')).toBeInTheDocument();
+  expect(within(block).getByText('Tamamlamada hesablanır')).toBeInTheDocument();
+  expect(within(block).getByText('0,20 ₼ × görülən ağac')).toBeInTheDocument();
+});
+
+test('FW-04: a completed crew piece line shows the fact, rows, paid trees and the backend total (P:15285-15288)', async () => {
+  const dialog = await openPieceDetail({
+    status: 'COMPLETED',
+    actualMilli: 3_000,
+    rowRanges: [{ fromRow: 1, toRow: 3 }],
+    piece: { mode: 'CREW', payQuantityMilli: 1_050_000, rows: [], rowRanges: null },
+    wageTotal: 21_000,
+  });
+  const block = pieceBlock(dialog);
+  expect(within(block).getByText('Görülən iş (fakt)')).toBeInTheDocument();
+  expect(within(block).getByText('Budanan / işlənən cərgələr')).toBeInTheDocument();
+  expect(within(block).getAllByText('3 cərgə').length).toBeGreaterThan(0);
+  expect(within(block).getByText('Ödənilən ağac')).toBeInTheDocument();
+  expect(block.textContent).toMatch(/1\s050 ağac/);
+  expect(block.textContent).toMatch(/050\s\S+\s×\s0,20\s₼/);
+  expect(within(block).getByText('Ümumi iş haqqı')).toBeInTheDocument();
+  expect(block.textContent).toMatch(/210\s₼/);
+});
+
+test('FW-04: «Hər işçiyə ayrıca» lists each worker with the backend amount (P:4518-4529)', async () => {
+  const dialog = await openPieceDetail({
+    status: 'COMPLETED',
+    actualMilli: 3_000,
+    piece: {
+      mode: 'EACH',
+      payQuantityMilli: 1_050_000,
+      rows: [
+        { name: 'Rauf Hüseynov', quantityMilli: 600_000, amount: 12_000 },
+        { name: 'Elşən Quliyev', quantityMilli: 450_000, amount: 9_000 },
+      ],
+      rowRanges: null,
+    },
+    wageTotal: 21_000,
+  });
+  const block = pieceBlock(dialog);
+  expect(within(block).getByText('Hər işçiyə ayrıca')).toBeInTheDocument();
+  expect(within(block).getByText('Rauf Hüseynov')).toBeInTheDocument();
+  expect(within(block).getByText('120 ₼')).toBeInTheDocument();
+  expect(within(block).getByText('2 işçi üzrə cəm')).toBeInTheDocument();
+});
+
+test('FW-04 G-6: a completed line shows the rows typed at completion (P:15278, P:15286)', async () => {
+  const dialog = await openPieceDetail({
+    status: 'COMPLETED',
+    actualMilli: 3_000,
+    rowRanges: null,
+    piece: {
+      mode: 'CREW',
+      payQuantityMilli: 1_050_000,
+      rows: [],
+      rowRanges: [{ fromRow: 1, toRow: 3 }],
+    },
+    wageTotal: 21_000,
+  });
+  const block = pieceBlock(dialog);
+  expect(within(block).getByText('Budanan / işlənən cərgələr')).toBeInTheDocument();
+});
+
+test('FW-04 G-7: the finance line «MS-n · verildi — kassadan çıxdı» / «veriləcək — işçi borcu» (P:4538, P:15293)', async () => {
+  const done = {
+    status: 'COMPLETED' as const,
+    actualMilli: 3_000,
+    piece: { mode: 'CREW' as const, payQuantityMilli: 1_050_000, rows: [], rowRanges: null },
+    wageTotal: 21_000,
+  };
+  let dialog = await openPieceDetail({ ...done, wageStatus: 'PAID', wageDocNo: 'MS-079' });
+  expect(
+    within(pieceBlock(dialog)).getByText('MS-079 · verildi — kassadan çıxdı'),
+  ).toBeInTheDocument();
+  cleanup();
+  dialog = await openPieceDetail({ ...done, wageStatus: 'PAYABLE', wageDocNo: 'MS-080' });
+  expect(
+    within(pieceBlock(dialog)).getByText('MS-080 · veriləcək — işçi borcu'),
+  ).toBeInTheDocument();
+});
+
+test('FW-04 G-8: a role without the money sees no amounts: «—», not the per-worker sums (PF F-12)', async () => {
+  db.workEntries = db.workEntries.map((entry) =>
+    entry.docNo === 'Sİ-015'
+      ? {
+          ...entry,
+          status: 'COMPLETED' as const,
+          actualMilli: 3_000,
+          piece: {
+            mode: 'EACH' as const,
+            payQuantityMilli: 1_050_000,
+            rows: [{ name: 'Rauf Hüseynov', quantityMilli: 1_050_000, amount: 21_000 }],
+            rowRanges: null,
+          },
+          wageTotal: 21_000,
+        }
+      : entry,
+  );
+  const { user } = await openJournal('operator@shoomla.az');
+  await user.click(screen.getByText('Sİ-015'));
+  const block = pieceBlock(await screen.findByRole('dialog'));
+  expect(block.textContent).not.toMatch(/210/);
+  expect(within(block).queryByText('Tamamlamada hesablanır')).toBeNull();
+});
+
+test('FW-04 G-11: a piece line paid per unit of work shows «Qiymət — 1 cərgə» and «Ödənilən miqdar» (P:15284, P:15289)', async () => {
+  const dialog = await openPieceDetail({
+    pieceUnit: 'WORK',
+    status: 'COMPLETED',
+    actualMilli: 3_000,
+    piece: { mode: 'CREW', payQuantityMilli: 3_000, rows: [], rowRanges: null },
+    wageTotal: 60,
+  });
+  const block = pieceBlock(dialog);
+  expect(within(block).getByText('Qiymət — 1 cərgə')).toBeInTheDocument();
+  expect(within(block).getByText('Ödənilən miqdar')).toBeInTheDocument();
+});
+
+test('FW-04 G-11: a pending piece line with plan rows shows «Plan cərgələr» (P:15286)', async () => {
+  const dialog = await openPieceDetail({ rowRanges: [{ fromRow: 1, toRow: 3 }] });
+  const block = pieceBlock(dialog);
+  expect(within(block).getByText('Plan cərgələr')).toBeInTheDocument();
+  expect(within(block).getByText('cərgə 1–3')).toBeInTheDocument();
+});
+
+test('FW-04 G-15: the wage doc number is a new Məsrəf number, the one the expense list shows (P:15187-15197)', async () => {
+  const { user } = await openJournal('sahib@shoomla.az');
+  const dialog = await openComplete(user, 'Sİ-016');
+  await user.type(within(dialog).getByLabelText(t('fieldWork.water.hours'), { exact: false }), '4');
+  await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
+  await waitFor(() =>
+    expect(within(rowOf('Sİ-016')).getByText(t('fieldWork.status.COMPLETED'))).toBeInTheDocument(),
+  );
+  const done = db.workEntries.find((entry) => entry.docNo === 'Sİ-016')!;
+  expect(done.wageDocNo).toMatch(/^MS-\d{3}$/);
+  // Not a number the finance seed already holds.
+  expect(db.financeEvents.map((event) => event.docNo)).not.toContain(done.wageDocNo);
 });

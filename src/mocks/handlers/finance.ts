@@ -1375,7 +1375,8 @@ function expenseRows(farmIds: string[]): ExpenseMockRow[] {
         kind: entry.isCapex ? 'CAPEX' : 'EXPENSE',
         farmId: entry.farmId,
         farmName: farmName(entry.farmId),
-        docNo: entry.docNo,
+        // The wage's own finance doc when the line has one (AN-145), else the line's number as before.
+        docNo: entry.wageDocNo ?? entry.docNo,
         source: 'FIELD_WORK',
         sourceId: entry.id,
         businessDate: entry.businessDate,

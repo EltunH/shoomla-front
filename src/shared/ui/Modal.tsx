@@ -54,6 +54,8 @@ type ModalProps = {
    * buttons on the right, no close button.
    */
   variant?: 'form' | 'confirm' | 'list' | 'card';
+  /** `85vh`: the cap of the field-work detail card (P:4501 `max-height:85vh`) instead of the screen less 40. */
+  maxHeight?: '85vh';
   /** `agri`: the .44 overlay of the Əkmələr loss, replant and delete cards (P:6640, P:6698, P:6928). */
   overlay?: 'agri';
   children?: ReactNode;
@@ -75,6 +77,7 @@ export function Modal({
   grows = false,
   variant = 'form',
   overlay,
+  maxHeight,
   children,
 }: ModalProps) {
   const isConfirm = variant === 'confirm';
@@ -108,7 +111,10 @@ export function Modal({
               'flex w-full animate-fade flex-col rounded-modal bg-surface',
               isCard
                 ? 'max-h-[calc(100vh-32px)] overflow-y-auto p-5'
-                : 'max-h-[calc(100vh-40px)] overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px]',
+                : cn(
+                    maxHeight === '85vh' ? 'max-h-[85vh]' : 'max-h-[calc(100vh-40px)]',
+                    'overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px]',
+                  ),
               WIDTHS[width],
               grows && GROWS,
             )}

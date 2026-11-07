@@ -223,6 +223,16 @@ function maskDriverPay<T extends { rate: number | null; amount: number | null }>
   return pay && (money ? pay : { ...pay, rate: null, amount: null });
 }
 
+/** Next number of a finance series: the seed's finance records, then the wage and driver docs field work issued. */
+function nextFinanceDocNo(series: 'MS' | 'SR') {
+  const taken = [
+    ...db.financeEvents.map((event) => event.docNo),
+    ...db.workEntries.flatMap((entry) => [entry.wageDocNo, entry.driverPay?.financeDocNo ?? null]),
+  ].filter((docNo): docNo is string => docNo?.startsWith(`${series}-`) ?? false);
+  const last = Math.max(0, ...taken.map((docNo) => Number(docNo.slice(series.length + 1)) || 0));
+  return `${series}-${String(last + 1).padStart(3, '0')}`;
+}
+
 /** The entry as the backend sends it: figures read from the parcel, money masked per role (PF F-12). */
 const served = (entry: WorkEntry, request: Request): WorkEntry => {
   const fuel = entryFuel(entry.id, db.fuelIssues);
@@ -237,6 +247,11 @@ const served = (entry: WorkEntry, request: Request): WorkEntry => {
         crew: entry.crew.map((line) => ({ ...line, rate: null, total: null })),
         fuel: fuel.map((line) => ({ ...line, value: null })),
         driverPay: maskDriverPay(entry.driverPay, false),
+        wageDocNo: null,
+        piece: entry.piece && {
+          ...entry.piece,
+          rows: entry.piece.rows.map((row) => ({ ...row, amount: null })),
+        },
       };
 };
 const machineOf = (id: string, farmId: string) =>
@@ -800,6 +815,7 @@ export const fieldWorkHandlers = [
         agronomy: null,
         attendeeIds: [],
         wageStatus: null,
+        wageDocNo: null,
         isCapex: false,
         assignedById: null,
         paidById: null,
@@ -1049,13 +1065,14 @@ export const fieldWorkHandlers = [
         },
       ];
     }
-    // Driver pay: an unpaid labour debt with its own finance doc, even when the crew has no wage (P:15014-15022).
+    // The wage's finance record first, then the driver's (P:15187-15197), each the next number of its finance series
+    // (MS- for Məsrəf, SR- for a set-up wage booked as Sərmayə), so the detail names the record the Məsrəf list shows
+    // (AN-145; gate FW-04 G-15).
+    const wageDocNo = wageStatus
+      ? nextFinanceDocNo(body.data.isCapex === true ? 'SR' : 'MS')
+      : null;
     const driver = driverPayOf(found, machineHoursMilli);
-    let financeDocNo: string | null = null;
-    if (driver && (driver.pay.amount ?? 0) > 0) {
-      db.driverPaySequence += 1;
-      financeDocNo = `MS-${String(db.driverPaySequence).padStart(3, '0')}`;
-    }
+    const financeDocNo = driver && (driver.pay.amount ?? 0) > 0 ? nextFinanceDocNo('MS') : null;
     for (const take of figures.takes) {
       db.stockBatches = db.stockBatches.map((batch) =>
         batch.id === take.batchId
@@ -1094,6 +1111,7 @@ export const fieldWorkHandlers = [
       isCapex: !operator && hasWage ? (body.data.isCapex ?? false) : false,
       assignedById: !operator && hasWage ? (body.data.assignedById ?? null) : null,
       paidById: !operator && wageStatus === 'PAID' ? (body.data.paidById ?? null) : null,
+      wageDocNo,
       machineHoursMilli: machineHoursMilli ?? null,
       driverPay: driver && { ...driver.pay, financeDocNo },
       water,
@@ -1104,7 +1122,18 @@ export const fieldWorkHandlers = [
             piece: {
               mode: body.data.piece?.mode ?? 'CREW',
               payQuantityMilli: piece.payQuantityMilli,
-              rows: body.data.piece?.mode === 'EACH' ? (body.data.piece.rows ?? []) : [],
+              // Each worker's amount is the backend's: quantity × rate (AN-145, inferred).
+              rows:
+                body.data.piece?.mode === 'EACH'
+                  ? (body.data.piece.rows ?? []).map((row) => ({
+                      ...row,
+                      amount:
+                        found.pieceRate === null
+                          ? null
+                          : Math.round((row.quantityMilli * found.pieceRate) / 1000),
+                    }))
+                  : [],
+              rowRanges: body.data.piece?.rowRanges ?? null,
             },
           }
         : {}),
