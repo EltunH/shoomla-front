@@ -92,6 +92,19 @@ No open owner question (OQ-34 answered a). Latest entry in [[log]]; repo `progre
 - [[Land Kvartal Detail Logic]] - kvartal detail: breadcrumb, attribute card, field materials, row groups, «Tarixçə» timeline, «Cərgələr → sort» row list (P:524-660, P:10589-10747).
 - [[Land Row Detail Logic]] - «Cərgə N» card: trees, sections, sort split, row share of materials; loss history in [[Plantings Loss Replant Logic]] (P:661-755, P:10748-10828).
 - [[Land Tenure Archive Logic]] - tenure and lease terms, contract-area and expiry warnings, «Sil» delete / archive dialog, «Arxiv kvartallar» and «Geri qaytar» (P:852-878, P:6897-6924, P:7942-7949, P:10675-10694, P:13219-13264).
+- [[Finance Tabs Logic]] - Maliyyə sub-tab bar and «Daha çox», heading and buttons per sub-tab, CSV export, roles, drawer frame, helpers, «Kassa icazəsi» (P:1430-1440, P:4411-4444, P:8202-8384, P:8656-8690, P:16618-16665).
+- [[Finance Period Lock Logic]] - lock chip, «Dövr kilidi» modal, per-farm lock, open items, every lock check (P:1436, P:3414-3440, P:7754-7759, P:16105-16146).
+- [[Finance Income Logic]] - Gəlir sub-tab: sales summary, denominator warning, Yerli / İxrac, other income, «Məhsul qalığı», filters, sales table (P:1441-1561, P:9041-9077, P:14385-14415).
+- [[Finance Income Drawer Logic]] - «Yeni gəlir»: sale and other income, stock line, lots, PHI, due date, beh, receiver, tara, save (P:5751-5916, P:15478-15726).
+- [[Finance Expenses Logic]] - Məsrəf sub-tab: FIFO status, salary banner, «Veriləcəklər», filters, tables, paging (P:1747-1873, P:9078-9179, P:9283-9306).
+- [[Finance Expense Drawer Logic]] - «Yeni məsrəf»: kvartal split lines, shipment / lot links, persons, machine, overdraft, closed-season note, save (P:5921-6031, P:15727-15852).
+- [[Finance Salary Logic]] - monthly salary modal: start month, pending groups, pay day, advance, partial pay, save (P:4042-4104, P:11957-12079).
+- [[Finance Kassa Logic]] - Kassa & Balanslar: ledger and inter-farm NET, «Bu gün», Alacaq / Verəcək, party and nisyə modals, opening debt, «Qaytar» (P:2055-2202, P:3311-3393, P:9180-9320, P:12755-12872).
+- [[Finance Cashbook Logic]] - kassa cards, «Kassa sayımı», «Kassa hərəkətləri» journal, movement detail (P:2203-2226, P:3394-3412, P:6672-6694, P:9321-9396).
+- [[Finance Kassa Drawer Logic]] - «Kassa əməliyyatı»: four operations, transfer, debt flag, overdraft, save (P:6080-6129, P:15915-15962).
+- [[Finance Investment Logic]] - Sərmayə sub-tab and «Yeni sərmayə» drawer (P:3163-3234, P:6033-6078, P:10912-10972, P:15852-15888).
+- [[Finance Payment Logic]] - «Ödə» / «Ödəniş al» modal: entry points, open-item breakdown, warnings, gate, save (P:3259-3309, P:15966-16050).
+- [[Finance Record Detail Logic]] - record detail, «TARİXİ DÜZƏLT» and the void modal (P:3441-3531, P:3992-4011, P:16045-16104, P:16267-16319).
 
 ## Components
 - [[Shared UI Catalog]] - every export of shared/ui, lib, hooks, i18n, api, config.
