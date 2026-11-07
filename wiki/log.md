@@ -705,3 +705,12 @@ Back to [[index]].
   tick takes the first batch of any category; the system task saved no flag. Closeout with red/green tests.
 - Lesson: read the prototype function a default comes from (`_seedConfirmMats`), not the map sentence about it.
 - Gate cost about 215k + 220k tokens. Verify green (527 tests, 16 complete inventories).
+
+## [2026-11-08] build | A3-rest FW-02 + FW-03 fact text
+- Inventory `docs/inventory/fieldwork-journal-fact.md` (12 rows); shared helper `src/features/field-work/fact.ts`; live
+  `scripts/parity/a3-fw/fact.mjs`; tests FW-02, FW-03, G-1, G-3, G-5, each red first.
+- Gate round 1 fail: the « · [materialsız: …]» suffix (P:15232-15233, missing in the map too), the number format vs
+  OQ-15, search of raw digits, the detail box split into callouts, inventory values copied from the app. Round 2: only
+  inventory claims (G-7); closeout fixed them and the cheap nits (orphaned i18n keys, «—» no search hit). AN-144 new.
+- Lesson: the behaviour table's prototype column takes the prototype run, never the app run.
+- Gate cost about 164k + 181k tokens. Verify green (532 tests).

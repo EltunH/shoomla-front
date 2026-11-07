@@ -5,6 +5,10 @@ tags: [module, field-work, attendance]
 ---
 # Field Work
 
+> **A3-rest FW-02 + FW-03 (2026-11-08): the fact text.** Inventory `docs/inventory/fieldwork-journal-fact.md` (gate 2
+> rounds + closeout): one helper `fact.ts` for the journal FAKT cell, its search and the detail «Axşam: fakt»: split,
+> note, « · [materialsız: …]», «Ləğv: …»; weights by OQ-15. AN-144 journal export.
+>
 > **A3-rest FW-07 (2026-11-08, repo `0207ef5`): fertigation fact.** Inventory `docs/inventory/fieldwork-fertigation.md`
 > (gate 2 rounds + closeout), from [[Field Work Complete Materials Logic]] §4: the checkbox on irrigation lines, the
 > system task «Fertiqasiya» (AN-143) and the legacy one, the plan-keyed default material line, batch categories (AN-79),
