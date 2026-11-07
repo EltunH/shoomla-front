@@ -105,6 +105,16 @@ No open owner question (OQ-34 answered a). Latest entry in [[log]]; repo `progre
 - [[Finance Investment Logic]] - Sərmayə sub-tab and «Yeni sərmayə» drawer (P:3163-3234, P:6033-6078, P:10912-10972, P:15852-15888).
 - [[Finance Payment Logic]] - «Ödə» / «Ödəniş al» modal: entry points, open-item breakdown, warnings, gate, save (P:3259-3309, P:15966-16050).
 - [[Finance Record Detail Logic]] - record detail, «TARİXİ DÜZƏLT» and the void modal (P:3441-3531, P:3992-4011, P:16045-16104, P:16267-16319).
+- [[Auth Logic]] - login, forgot / sent screens, sign-in checks, user / role / permission helpers, logout, frozen card and support session (P:77-161, P:7536-7571, P:7853-7898, P:8505-8601, P:16712-16742).
+- [[Shell Logic]] - breakpoints, header (farm switcher, «Yeni bağ», «Lisenziya», search, language, bell, user), sidebar and role visibility, page head, drawer frame, toasts, persistUser write gate, modal CSS / overlays / z ladder (P:24-74, P:163-287, P:4013-4014, P:6818-6866, P:7536-7600, P:8505-8687, P:14323-14344, P:16620-16791).
+- [[Registry Logic]] - Registry frame: tabs, phone «Bölmə», banners, «Bütün bağlar», search, sort, cells, deactivate / restore, system rows, delete, detail and form frames (P:2675-2843, P:4106-4264, P:9577-9760, P:16321-16435).
+- [[Registry Parties Logic]] - Müştərilər, Təchizatçılar, Torpaq sahibləri: scope, columns, balance, detail, forms, duplicate rules, deactivate / delete (P:7671-7724, P:9783-9854, P:16443-16472).
+- [[Registry Import Logic]] - İmport modal (parse, mapping, rows, preview, save) and Registry CSV export (P:4640-4689, P:9407-9574, P:14289-14320).
+- [[Registry Catalog Logic]] - Məhsullar, Sortlar, Əməliyyatlar, Vahidlər, İtki səbəbləri (P:2688-2693, P:7090-7116, P:9623-9958, P:16466-16607).
+- [[Registry Catalog 2 Logic]] - Materiallar, Günəmuzd kateqoriyaları, Maliyyə kateqoriyaları (P:2700-2705, P:7117-7134, P:9662-9920, P:16482-16575).
+- [[Registry Staff Logic]] - İşçilər: rows, status switch, kassa cell, detail, form with payday rules, delete impact (P:9594-9622, P:10027-10068, P:16540-16550).
+- [[Registry Users Logic]] - Sistem girişi & Rollar: users, user form, «Kassa icazəsi», role matrix and modal, `_permOf` (P:2706-2732, P:4145-4179, P:4411-4443, P:10070-10120).
+- [[Registry Settings Logic]] - Tənzimləmələr: storage card, setting sections, save / audit rules, salary start month (P:2750-2826, P:9959-10024).
 
 ## Components
 - [[Shared UI Catalog]] - every export of shared/ui, lib, hooks, i18n, api, config.

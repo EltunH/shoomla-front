@@ -431,7 +431,7 @@ Admin last per owner): in this order.
 - M4 (complete 2026-11-07, 20 `wiki/prototype/Finance *.md` pages: money side and cost side) Maliyyə I / II: kassa, cashbook, payments, Məsrəf, Sərmayə, Gəlir, Maya, salary, period lock, Ziyan,
   Göndərmələr, Saxlama lotları.
 - M5 (complete 2026-11-07, four `wiki/prototype/Land *.md` pages; the prototype has no orchard edit / delete, n-a) Bağlar & Torpaq rest: list, detail, row detail, tenure, archive (the wizard was built before maps).
-- M6 (pending) Auth + Shell + Registry: login, shell, orchard switcher, nav, registry list / detail / form.
+- M6 (complete 2026-11-07, ten pages: Auth, Shell, eight Registry pages) Auth + Shell + Registry: login, shell, orchard switcher, nav, registry list / detail / form.
 - Verify for the phase: for every module the audit area's findings and every prototype screen of the module map to a
   map page and P:line; the map pages are in the wiki index; `npm run verify` green; pushed.
 
