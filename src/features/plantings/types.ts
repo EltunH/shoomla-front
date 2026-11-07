@@ -142,6 +142,9 @@ export type CreateMoveRequest = {
 /** PUT /v1/parcels/{id}/maturity (AN-44): the Sahib's first productive year; null = back to automatic. */
 export type SetMaturityRequest = { farmId: string; matureFrom: number | null };
 
+/** DELETE /v1/plantings/{id}/losses/{lossId} (3.05) with the reason (AN-38, inferred body): a wrong loss is voided. */
+export type VoidLossRequest = { farmId: string; reason: string };
+
 /**
  * PUT /v1/farms/{farmId}/varieties/{varietyId}/harvest-window (AN-141, inferred): the yearly window as MM-DD; both null
  * removes it, one side only is stored but is no window (P:7294-7300).

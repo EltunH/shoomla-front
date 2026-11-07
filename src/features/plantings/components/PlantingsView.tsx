@@ -25,6 +25,7 @@ import { LossDialog } from './LossDialog';
 import { ParcelGroups, ParcelListCard } from './ParcelPlantingList';
 import { ParcelPlantingPanel, type PanelTab } from './ParcelPlantingPanel';
 import { PlantingKpis } from './PlantingKpis';
+import { LossVoidDialog } from './LossVoidDialog';
 import { ReplantDialog } from './ReplantDialog';
 import { SeasonStrip } from './SeasonStrip';
 
@@ -101,6 +102,7 @@ function OrchardPlantings({
   const [lossFor, setLossFor] = useState<Planting | null>(null);
   const [deleteFor, setDeleteFor] = useState<Planting | null>(null);
   const [replantFor, setReplantFor] = useState<PlantingLoss | null>(null);
+  const [voidFor, setVoidFor] = useState<PlantingLoss | null>(null);
 
   const select = (parcelId: string | null, nextTab?: PanelTab) => panel.select(parcelId, nextTab);
   const selected = data.parcels.find((parcel) => parcel.id === panel.parcelId);
@@ -160,6 +162,7 @@ function OrchardPlantings({
             onLoss={canWritePanel ? setLossFor : undefined}
             onDelete={canWritePanel ? setDeleteFor : undefined}
             onReplant={canWritePanel ? setReplantFor : undefined}
+            onVoid={canWritePanel ? setVoidFor : undefined}
           />
         )}
       </div>
@@ -199,6 +202,17 @@ function OrchardPlantings({
             label: parcelLabel(selected),
           })}
           onClose={() => setReplantFor(null)}
+        />
+      )}
+      {voidFor && selected && (
+        <LossVoidDialog
+          farmId={farmId}
+          loss={voidFor}
+          varietyName={data.varietyName(
+            data.plantingsOf(selected.id).find((planting) => planting.id === voidFor.plantingId)
+              ?.varietyId ?? '',
+          )}
+          onClose={() => setVoidFor(null)}
         />
       )}
     </>
@@ -364,6 +378,7 @@ function FarmPanel({
       onLoss={undefined}
       onDelete={undefined}
       onReplant={undefined}
+      onVoid={undefined}
     />
   );
 }

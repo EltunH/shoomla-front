@@ -1,0 +1,109 @@
+import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { errorMessageKey, isApiError } from '@/shared/api';
+import { formatDateLong, formatNumber } from '@/shared/lib/format';
+import { Button, Input, Modal, toast } from '@/shared/ui';
+import { useVoidLossMutation } from '../api/usePlantingMutations';
+import type { PlantingLoss } from '../types';
+
+/**
+ * «İtki qeydi ləğv edilsin?» (map wiki/prototype/Plantings Loss Replant Logic.md §3, P:6696-6711, P:13654-13664): «Ləğv
+ * et» is always red; a trimmed reason under 5 characters is refused with an error toast and the dialog stays. The void
+ * itself is the backend's (3.05 DELETE, reason AN-38): the live count comes back and the Ziyan row goes.
+ */
+export function LossVoidDialog({
+  farmId,
+  loss,
+  varietyName,
+  onClose,
+}: {
+  farmId: string;
+  loss: PlantingLoss;
+  varietyName: string;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const voidLoss = useVoidLossMutation(farmId);
+  const [reason, setReason] = useState('');
+  const lockedUntil = useRef(0);
+
+  const submit = () => {
+    if (Date.now() < lockedUntil.current || voidLoss.isPending) return;
+    lockedUntil.current = Date.now() + 400;
+    const trimmed = reason.trim();
+    if (trimmed.length < 5) {
+      toast.error(t('plantings.lossVoid.short'));
+      return;
+    }
+    // The promise, not mutate's callbacks: the toast still shows when the dialog closes first.
+    voidLoss.mutateAsync({ loss, reason: trimmed }).then(
+      () => {
+        toast.success(t('plantings.lossVoid.done'));
+        onClose();
+      },
+      (error: unknown) => {
+        // The loss is gone or filled meanwhile: the prototype just closes (P:13660 `if(!L) return`).
+        if (isApiError(error) && (error.status === 404 || error.status === 409)) {
+          onClose();
+          return;
+        }
+        toast.error(t(errorMessageKey(error)));
+      },
+    );
+  };
+
+  return (
+    <Modal
+      open
+      // Not dismissible while the void runs (Working Rules §5, gate G-9).
+      onOpenChange={(open) => !open && !voidLoss.isPending && onClose()}
+      width="narrow"
+      // Five children (P:6699-6709): 880 from 960px up.
+      grows
+      variant="confirm"
+      overlay="agri"
+      title={t('plantings.lossVoid.title')}
+      footer={
+        <>
+          <Button variant="secondary" size="lg" onClick={onClose} disabled={voidLoss.isPending}>
+            {t('plantings.lossVoid.cancel')}
+          </Button>
+          <Button
+            variant="danger"
+            size="lg"
+            onClick={submit}
+            aria-busy={voidLoss.isPending}
+            className="hover:bg-danger"
+          >
+            {t('plantings.lossVoid.submit')}
+          </Button>
+        </>
+      }
+    >
+      {/* P:6701-6704: the loss line 10 above the text, then 16 to «Səbəb». */}
+      <div className="flex flex-col gap-[10px]">
+        <p className="text-[12.5px] font-semibold text-danger-strong tnum">
+          {t('plantings.lossVoid.line', {
+            qty: formatNumber(loss.qty),
+            variety: varietyName,
+            reason: loss.reason || '—',
+            date: formatDateLong(loss.lossDate),
+          })}
+        </p>
+        <p className="text-label leading-[1.55] text-muted">{t('plantings.lossVoid.text')}</p>
+        <label className="mt-[6px] flex flex-col gap-[6px] text-label font-semibold text-ink-2">
+          <span>
+            {t('plantings.lossVoid.reason')} <span className="text-danger">*</span>
+          </span>
+          <Input
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+            placeholder={t('plantings.lossVoid.placeholder')}
+            // P:6704: border #fecaca, radius 9, padding 10px 12px, 13px, min-height 44.
+            className="rounded-control border-danger-border px-3 py-[10px] text-[13px]"
+          />
+        </label>
+      </div>
+    </Modal>
+  );
+}

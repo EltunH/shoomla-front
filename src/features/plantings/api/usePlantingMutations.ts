@@ -146,6 +146,20 @@ export function useSetHarvestDoneMutation(farmId: string) {
   });
 }
 
+/** Loss void (P:13654-13664): the planting card, the history and the counts change. */
+export function useVoidLossMutation(farmId: string) {
+  const invalidate = useInvalidateFarmPlantings(farmId);
+  return useMutation({
+    mutationFn: ({ loss, reason }: { loss: PlantingLoss; reason: string }) =>
+      plantingsApi.voidLoss(loss.plantingId, loss.id, { farmId, reason }),
+    // Also after a 404 / 409: the loss is gone or filled, the list on screen is out of date.
+    onSettled: (_data, error) =>
+      !error || (isApiError(error) && (error.status === 404 || error.status === 409))
+        ? invalidate()
+        : undefined,
+  });
+}
+
 export function useReplantMutation(farmId: string) {
   const invalidate = useInvalidateFarmPlantings(farmId);
   return useMutation({

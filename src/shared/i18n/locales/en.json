@@ -680,10 +680,25 @@
       "cancel": "Cancel",
       "submit": "Record planting",
       "fill": "Space filled — mark",
-      "done": "Replant recorded",
-      "filled": "Loss marked «space filled»",
-      "qtyTooHigh": "The count is above the free space — maximum {{max}}.",
-      "futureDate": "The planting date cannot be in the future."
+      "done": "Replant saved — the row map is updated",
+      "filled": "Saved",
+      "futureDate": "The planting date cannot be in the future.",
+      "max": "maximum {{max}} trees",
+      "maxFree": "maximum {{max}} trees (free places)",
+      "qtyOverLoss": "Maximum {{max}} trees — as many as the loss.",
+      "qtyOverFree": "Maximum {{max}} trees — that many free places are left on the rows (the rest is taken by another planting)."
+    },
+    "lossVoid": {
+      "trash": "Delete a wrongly recorded loss — the live count comes back, the audit trail stays",
+      "title": "Void the loss record?",
+      "line": "−{{qty}} {{variety}} · {{reason}} · {{date}}",
+      "text": "For wrongly recorded entries: the row's live count comes back and the line in the write-off journal is removed too. It goes to the audit log with the reason — the trail stays. If a correct count is needed, record a new loss afterwards.",
+      "reason": "Reason",
+      "placeholder": "e.g. wrong count — 5, not 15",
+      "cancel": "Cancel",
+      "submit": "Void",
+      "short": "Write the reason (at least 5 characters).",
+      "done": "Saved"
     },
     "list": {
       "title": "Quarters",

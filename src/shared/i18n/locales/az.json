@@ -688,6 +688,18 @@
       "qtyOverLoss": "Maksimum {{max}} ağac — itki qeydi qədər.",
       "qtyOverFree": "Maksimum {{max}} ağac — cərgələrdə bu qədər boş yer var (qalanı başqa əkmə ilə dolub)."
     },
+    "lossVoid": {
+      "trash": "Yanlış yazılmış itki qeydini sil — canlı say geri qayıdır, audit izi qalır",
+      "title": "İtki qeydi ləğv edilsin?",
+      "line": "−{{qty}} {{variety}} · {{reason}} · {{date}}",
+      "text": "Yanlış yazılmış qeydlər üçündür: cərgənin canlı sayı geri qayıdır, Ziyan jurnalındakı sətir də silinir. Ləğv səbəbi ilə audit jurnalına düşür — iz itmir. Düzgün say lazımdırsa, sonra yeni itki qeydi yazın.",
+      "reason": "Səbəb",
+      "placeholder": "məs. say səhv yazılıb — 15 yox, 5",
+      "cancel": "İmtina",
+      "submit": "Ləğv et",
+      "short": "Ləğv səbəbini yazın (ən azı 5 simvol).",
+      "done": "Yadda saxlanıldı"
+    },
     "list": {
       "title": "Kvartallar",
       "searchLabel": "Kvartal və ya sort axtar",

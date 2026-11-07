@@ -1,5 +1,5 @@
 import { useQueries } from '@tanstack/react-query';
-import { Sprout } from 'lucide-react';
+import { Sprout, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
 import {
@@ -70,10 +70,12 @@ function PlantingLosses({
   farmId,
   planting,
   onReplant,
+  onVoid,
 }: {
   farmId: string;
   planting: Planting;
   onReplant: ReplantHandler;
+  onVoid: ReplantHandler;
 }) {
   const { t } = useTranslation();
   const card = usePlantingCardQuery(farmId, planting.id);
@@ -107,12 +109,24 @@ function PlantingLosses({
                 type="button"
                 onClick={() => onReplant(loss)}
                 title={t('plantings.history.replantHint')}
-                className="inline-flex flex-none items-center gap-[5px] rounded-chip border border-brand-200 bg-brand-50 px-[10px] py-[3px] text-[11px] font-bold text-brand-700 hover:bg-brand-100 pointer-coarse:min-h-10"
+                className="inline-flex flex-none items-center gap-[5px] rounded-chip border border-brand-200 bg-brand-50 px-[10px] py-[3px] text-[11px] font-bold text-brand-700 hover:bg-brand-100 pointer-coarse:min-h-11"
               >
                 <Sprout aria-hidden className="size-3" />
                 {t('plantings.history.replant')}
               </button>
             )}
+          {/* A wrong loss is voided while it is not filled (P:723 `!L.filledBy`); a move is not a loss (AN-36). */}
+          {onVoid && loss.filledOn === null && loss.movedToParcelId === null && (
+            <button
+              type="button"
+              onClick={() => onVoid(loss)}
+              title={t('plantings.lossVoid.trash')}
+              aria-label={t('plantings.lossVoid.trash')}
+              className="inline-flex flex-none items-center rounded-chip border border-danger-border bg-surface px-2 py-[3px] text-danger hover:brightness-[0.955] pointer-coarse:min-h-11"
+            >
+              <Trash2 aria-hidden className="size-3" />
+            </button>
+          )}
         </li>
       ))}
     </ul>
@@ -128,11 +142,14 @@ export function PlantingHistory({
   plantings,
   varietyName,
   onReplant,
+  onVoid,
 }: {
   farmId: string;
   plantings: Planting[];
   varietyName: (varietyId: string) => string;
   onReplant: ReplantHandler;
+  /** The trash icon of an open loss: the void dialog (P:723). */
+  onVoid: ReplantHandler;
 }) {
   const { t } = useTranslation();
   const lossBadge = useLossBadge();
@@ -182,7 +199,12 @@ export function PlantingHistory({
               </div>
             )}
             {(planting.lostCount > 0 || planting.movedCount > 0) && (
-              <PlantingLosses farmId={farmId} planting={planting} onReplant={onReplant} />
+              <PlantingLosses
+                farmId={farmId}
+                planting={planting}
+                onReplant={onReplant}
+                onVoid={onVoid}
+              />
             )}
           </li>
         );

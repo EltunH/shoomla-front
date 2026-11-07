@@ -29,6 +29,7 @@ import type {
   SetHarvestDoneRequest,
   SetHarvestWindowRequest,
   SetMaturityRequest,
+  VoidLossRequest,
   UpdatePlantingRequest,
 } from '../types';
 
@@ -165,6 +166,9 @@ export const plantingsApi = {
       method: 'POST',
       body,
     }),
+  /** Void a wrong loss (3.05, reason AN-38): the live count comes back, its Ziyan row goes (P:13661-13664). */
+  voidLoss: (plantingId: string, lossId: string, body: VoidLossRequest) =>
+    apiCommand(`/plantings/${id(plantingId)}/losses/${id(lossId)}`, { method: 'DELETE', body }),
   /** Manual «yeri doldurulub» when the rows are already taken by another planting (PP:73). */
   fill: (plantingId: string, lossId: string, farmId: string) =>
     apiRequest(`/plantings/${id(plantingId)}/losses/${id(lossId)}/fill`, plantingCardSchema, {

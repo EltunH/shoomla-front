@@ -153,6 +153,7 @@ const replantBody = z.object({
 const farmBody = z.object({ farmId: z.string() });
 const closeBody = farmBody.extend({ endOn: z.string(), reason: z.string().optional() });
 const reopenBody = farmBody.extend({ reason: z.string().trim().min(3) });
+const voidLossBody = farmBody.extend({ reason: z.string().trim().min(5) });
 const monthDay = z
   .string()
   .regex(/^\d{2}-\d{2}$/)
@@ -941,6 +942,19 @@ export const plantingsHandlers = [
     db.plantings = [...db.plantings, created];
     stampLoss(loss.id, created.id, body.data.plantDate);
     return ok(withCounts(created, parcel, db.losses), 201);
+  }),
+
+  // 3.05 DELETE: a wrong loss is removed; a filled loss is not (409). The reason (AN-38) is trimmed, at least 5.
+  http.delete(`${v1}/plantings/:id/losses/:lossId`, async ({ request, params }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const body = voidLossBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const found = findLoss(params.id, params.lossId, body.data.farmId);
+    if (!found) return apiError(404, 'NOT_FOUND', 'Loss not found');
+    if (found.loss.filledOn !== null) return apiError(409, 'STALE_UPDATE', 'Loss is filled');
+    db.losses = db.losses.filter((loss) => loss.id !== found.loss.id);
+    return noContent();
   }),
 
   http.post(`${v1}/plantings/:id/losses/:lossId/fill`, async ({ request, params }) => {

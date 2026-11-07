@@ -35,7 +35,7 @@ against those files found only PL-31 uncovered (now here).
 
 | control | P:line | show condition | effect |
 |---|---|---|---|
-| «İTKİ TARİXÇƏSİ — bu cərgəyə düşən qeydlər» block | P:716-726, P:10750-10760 | Bağlar & Torpaq › kvartal › row detail, when a loss of a planting of this kvartal covers the row (`row`, or `rowA..rowB`); losses without a row (e.g. a move) are not listed | label 10.5px / 700 #94a3b8, suffix #cbd5e1 / 500 |
+| «İTKİ TARİXÇƏSİ — bu cərgəyə düşən qeydlər» block | P:716-726, P:10750-10760 | Bağlar & Torpaq › kvartal › row detail, when a loss of a planting of this kvartal covers the row (`row`, or `rowA..rowB`); losses without a row are not listed; a move with a source row is listed and gets both buttons (gate A3-PR V G-3, live 2026-11-07) | label 10.5px / 700 #94a3b8, suffix #cbd5e1 / 500 |
 | loss line | P:721, P:10756 | | 11.5px #b91c1c `tnum`: «−{thou(qty)} {sort}[ — cərgə {a}–{b} üzrə bölünüb] · {reason} · {dateAz(date)}[ · {who}][ → yeri doldurulub[ ({dateAz(filledDate)})]]» |
 | «Yenidən əkin» | P:722, P:10757 | `!L.filledBy` (no role check) | border #bbf7d0, bg #f0fdf4, radius 7, padding 3px 10px, 11px / 700 #15803d, sprout icon 12; title «Bu itkinin yerinə eyni sortla yenidən əkin — köhnə qeyd tarixçədə qalır»; opens §2 with `replForm = {qty: String(min(L.qty, f)), date: today}` where f = Σ over rows a..b of max(0, capN − max(0, rowTrees − lostOnRow)) from the row list (P:10759) |
 | trash icon | P:723, P:10757-10758 | `!L.filledBy` | border #fecaca, white, radius 7, padding 3px 8px, icon 12 #dc2626; title «Yanlış yazılmış itki qeydini sil — canlı say geri qayıdır, audit izi qalır»; opens §3 with `lossDelAsk = {id, txt: «−{qty} {sort} · {reason or —} · {dateAz(date)}»}` |

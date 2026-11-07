@@ -561,8 +561,20 @@ Ids are stable; code comments cite Q1 and Q3.
 
 - Added 2026-11-07 (next Əkmələr slices, map `wiki/prototype/Plantings Loss Replant Logic.md` §1).
 - Prototype: «Yenidən əkin» and the trash icon (loss void) sit on the loss lines of «İTKİ TARİXÇƏSİ» in Bağlar &
-  Torpaq › kvartal › row detail (P:716-726, P:10750-10760). The app has «Yenidən əkin» only in Əkmələr › Tarixçə
-  (`PlantingHistory.tsx`), and no loss void at all (PL-25, AN-38).
-- Default applied: keep the Tarixçə entry and add the prototype's entry in the land row detail too (owner rule: build
-  every prototype feature); the loss void goes to both places with the same dialog.
+  Torpaq › kvartal › row detail (P:716-726, P:10750-10760). The app has «Yenidən əkin» and (since A3-PR V, 2026-11-07) the loss void only in Əkmələr ›
+  Tarixçə (`PlantingHistory.tsx`). Note: owner OQ-9 a kept the Tarixçə loss lines «until the land row detail exists».
+- Default applied: build the land row-detail entry with that screen; until then Tarixçə has them (OQ-9 a). Whether
+  Tarixçə keeps them after the row detail exists is this question.
 - Alternative: only where the prototype has them (land row detail), removing the Tarixçə button.
+
+### Q58 (OQ-37) - Plantings: void / replant on a move line and on a loss without a row - DEFAULT APPLIED
+
+- Added 2026-11-07 (A3-PR V gate G-3, map `wiki/prototype/Plantings Loss Replant Logic.md` §1).
+- Prototype (live, gate-v/proto-move.mjs): a move («Başqa yerə köçürmə») that has a source row is listed in the row
+  detail «İTKİ TARİXÇƏSİ» with «Yenidən əkin» and the trash icon, and the trash voids it (P:10754-10757,
+  P:13661-13662). A loss without a row is not listed there, so it has no void.
+- App: Əkmələr › Tarixçə hides both buttons on a move (a move is not a loss, AN-36) and offers the void on a loss
+  without a row. What the backend does when a move record is deleted (are the moved trees taken back from the target
+  parcel?) is not documented in 3.05.
+- Default applied: a) keep the buttons hidden on a move; keep the void on a rowless loss (the Tarixçə lists it).
+  Alternative: b) as the prototype (void and replant on a move with a source row; no void on a rowless loss).

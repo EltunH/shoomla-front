@@ -40,6 +40,8 @@ type ParcelPlantingPanelProps = {
   onDelete: ((planting: Planting) => void) | undefined;
   /** «Yenidən əkin» on an unfilled loss in the Tarixçə tab. */
   onReplant: ((loss: PlantingLoss) => void) | undefined;
+  /** The trash icon on an open loss in the Tarixçə tab: the void dialog. */
+  onVoid: ((loss: PlantingLoss) => void) | undefined;
 };
 
 const PILL = 'min-h-9 flex-none rounded-full border px-[13px] py-1.5 text-label font-bold';
@@ -362,6 +364,7 @@ export function ParcelPlantingPanel({
   onLoss,
   onDelete,
   onReplant,
+  onVoid,
 }: ParcelPlantingPanelProps) {
   const { t } = useTranslation();
   const parcelLabel = useParcelLabel();
@@ -464,6 +467,7 @@ export function ParcelPlantingPanel({
           plantings={plantings}
           varietyName={varietyName}
           onReplant={onReplant}
+          onVoid={onVoid}
         />
       )}
 
