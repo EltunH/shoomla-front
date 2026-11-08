@@ -787,3 +787,10 @@ Back to [[index]].
   invalidation has the same body.
 - Gate cost: FW-12 about 218k + 208k, Y-4 about 225k + 180k tokens. Verify green (587 tests).
 
+## [2026-11-08] build | A3-rest FW-01a all-orchards journal
+- Inventory `docs/inventory/fieldwork-all-farms-journal.md` (12 rows); round 1: default term on every row, no refresh
+  after a PHI / water write, filters reset on a switch, catalogue options instead of row names, serial catalogues;
+  round 2: a kept kvartal name showed a false empty journal while the names loaded and an absent name sent
+  `parcelIds=-`; closeout with tests (G-15 / G-16 red first), 4 more behaviour tests.
+- Lesson: a filter derived from another query must wait for that query, and «no match» must not become a made-up id.
+- Verify green (602 tests). Commit `4410880`.

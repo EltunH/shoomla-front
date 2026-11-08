@@ -5,6 +5,12 @@ tags: [module, field-work, attendance]
 ---
 # Field Work
 
+> **A3-rest FW-01a (2026-11-08): one journal under «Bütün bağlar».** Inventory
+> `docs/inventory/fieldwork-all-farms-journal.md` (2 rounds + closeout, `4410880`, AN-150): every orchard's lines in one
+> card, each row in its orchard's term, kvartal options from the row names (equal names one option), filters kept as page
+> state across a farm switch, catalogues in parallel; a kept kvartal name waits for the names (no false empty state), an
+> absent one reads nothing. The attendance tab there still shows the pick-an-orchard notice (FW-01b next).
+>
 > **A3-rest FW-12 (2026-11-08): the plan's attendance gate and day-over box.** Inventory
 > `docs/inventory/fieldwork-attendance-gate.md` (2 rounds + closeout, `e5fa16a`): N2 in the prototype's order (over,
 > day-over without a 5-letter reason, a missing monthly name, no record in the window), the day-over box from the
