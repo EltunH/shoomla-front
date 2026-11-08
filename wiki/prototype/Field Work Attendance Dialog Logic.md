@@ -36,7 +36,7 @@ Logic]]); the monthly staff chip in Tamamla ([[Field Work Complete Pay Logic]] �
 | `attStaffQ`, `attDdOpen` | P:14560, P:16884 | search text (trimmed, `toLowerCase`, no Azerbaijani folding) and the dropdown flag |
 | `_attStaffAll` | P:14561 | `userStaff` with `(farm or 'f1') === attFarm`, not switched off in Reyestr as `workers` or `staff` (`regOff`) |
 | `attCatOpts` | P:14570 | every `regWorkers` name not switched off: day-wage categories AND the farm's staff names (measured: the list ends with «Bəxtiyar Vahabzadə», «Elnur Məmmədov», «Mirzə Hüseynli») |
-| `attGmTotal` | P:14576 | Σ `nn(count)` over the draft rows (empty, 0, negative, text → 0; «2,5» → 2.5) |
+| `attGmTotal` | P:14576 | Σ `nn(count)` over the draft rows (empty, 0, negative, no leading number → 0 (`nn` = `_pnum`, P:8379-8382: «+3» → 3, «3abc» → 3, «1 000» → 1000, «2.5.1» → 251); «2,5» → 2.5) |
 | `attDateBad` | P:14577 | `attDate > today` or `attDate < _attMin` (string compare) |
 | `attDirty` | P:14580 | the user touched the staff (`s.attStaff` set) or the günəmuzd rows (`s.attGm` set) or typed a non-blank note. No comparison with the record: ticking the same set again, «Təmizlə» on an empty list or deleting the last row all count as a change |
 | `attOk` | P:14581 | `!attDateBad && attDirty` |
@@ -111,7 +111,7 @@ No record and dirty → no banner.
 | element | P:line | markup / style | value / rule |
 |---|---|---|---|
 | note | P:1277 | flex 1, `min-width:180px`, border #e2e8f0, radius 9, padding 9px 11px, 12.5px #334155; placeholder «qeyd (istəyə bağlı)» | `onNote`; a non-blank note alone makes the form dirty |
-| summary | P:1278 | `tnum` 12px #64748b, flex none | «{selected} daimi işçi · günəmuzd {attGmTotal} nəfər»: counts typed heads, decimals kept («2,5» → «2.5», «-3» / «abc» / '' / «0» → 0; measured) |
+| summary | P:1278 | `tnum` 12px #64748b, flex none | «{selected} daimi işçi · günəmuzd {attGmTotal} nəfər»: counts typed heads, decimals kept («2,5» → «2.5», «-3» / «abc» / '' / «0» → 0; «+3», «3abc» → 3, «1 000» → 1000 by `nn` (gate R2-1); measured) |
 | «Ləğv et» | P:1279 | outline #e2e8f0, white, radius 9, padding 10px 15px, 13px / 600 #334155 | `attH.close` |
 | «Saxla» | P:1280, P:16892 | no border, radius 9, padding 10px 18px, 13.5px / 700, white; `attOk` → #16a34a, else #cbd5e1; cursor pointer in both | always clickable: a grey click runs the save and gets a toast (§7) |
 
@@ -160,7 +160,7 @@ təsdiqləndi.». No lock or window check. The dialog stays open and the banner 
 | empty date | today | P:14555 |
 | tick, untick the same name | still dirty, save green, a correction is written | P:14580 |
 | count «2,5» | summary 2.5, stored 2.5 | P:14576, P:14584 |
-| count 0 / «-3» / «abc» / '' | summary 0, row dropped on save | P:14584 |
+| count 0 / «-3» / «abc» / '' (and «+3» / «3abc» → 3) | summary 0, row dropped on save (the leading number counts) | P:14584, P:8379-8382 |
 | row without category (no `regWorkers`) | dropped on save | P:14584 |
 | date or farm change with edits | staff and günəmuzd edits lost, note kept | P:14606 |
 | reopen a saved day | note field empty; saving a correction clears the stored note | P:16885, P:14591 |

@@ -725,3 +725,14 @@ Back to [[index]].
 - Lesson: a patch replacement without an assert can miss silently (two fixes were lost and found only on the doc step);
   every replacement in a patch script asserts.
 - Gate cost about 228k + 233k tokens. Verify green (541 tests).
+
+## [2026-11-08] build | A3-rest FW-08 attendance save rules
+- Inventory `docs/inventory/fieldwork-attendance-save.md` (21 rows); live `scripts/parity/a3-fw/att.mjs` and the gate
+  scripts `gate-att/`; tests FW-08 (16), each red before its code. AN-146 and owner Q59 / OQ-38 (decimal head count).
+- Gate round 1 fail (9 bugs): toast kind (`_toastKind` makes «yoxdur —» red), «SAHİB», pending banner time and «⚠»,
+  approve beside the red banner, the record of an out-of-window day, note kept on a date change, last day reopened,
+  empty date = today, lock before the other checks, button size. Round 2: the count parser (`_pnum`: «+3», «3abc»,
+  «1 000») and a slow per-day read over edits; closeout with tests. Map corrected («text → 0» was wrong).
+- Lesson: a toast's kind is a prototype rule too (`_toastKind`), measure colour and role, not only the text.
+- Gate cost about 229k + 233k tokens. Verify green (562 tests).
+

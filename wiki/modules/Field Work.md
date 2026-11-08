@@ -5,6 +5,12 @@ tags: [module, field-work, attendance]
 ---
 # Field Work
 
+> **A3-rest FW-08 (2026-11-08): attendance save rules.** Inventory `docs/inventory/fieldwork-attendance-save.md`
+> (gate 2 rounds + closeout, `66853b2`): «Saxla» grey but clickable with the reason toast (lock first, window, «Dəyişiklik
+> yoxdur» red), record / correction / pending banners («⚠ … · HH:MM»), «Təsdiqlə» beside the out-of-window banner, the
+> record of any day (per-day read), the note kept on a date change, the last day reopened, counts read like the
+> prototype `nn` (`headsOf`). Decimal head counts: owner Q59 / OQ-38, AN-146.
+>
 > **A3-rest FW-04 (2026-11-08): piece pay block.** Inventory `docs/inventory/fieldwork-piece-detail.md` (gate 2 rounds +
 > closeout): «İŞƏ GÖRƏ ÖDƏNİŞ» in the detail with the per-worker rows, total and the wage finance line; detail card 880 /
 > 85vh; AN-145 (row amounts, completion rows, wage doc no).
