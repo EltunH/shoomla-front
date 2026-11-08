@@ -57,7 +57,7 @@ Logic]] §1), entry rows on each page, the void of a payment ([[Finance Record D
 | «Qeyd» | P:3301 | placeholder «istəyə görə» | |
 | «İmtina» / «Ödənişi qeyd et» | P:3304-3305, P:16266 | 14px / 600 padding 10px 18px; ok `#16a34a`; not ok `#cbd5e1` with `cursor:not-allowed` overridden by a later `cursor:pointer` (computed pointer) | |
 
-Pick toggle (P:16024-16026): toggles `paySel[key]`, clears the header target (`recId`, `recNo` null: the title loses «
+Pick toggle (P:16016-16018): toggles `paySel[key]`, clears the header target (`recId`, `recNo` null: the title loses «
 · MS-n»), amount = Σ remaining of the picks, or the max when none.
 
 ## 3. Gate and save (P:15976-16010)

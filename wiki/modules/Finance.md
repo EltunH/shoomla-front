@@ -5,6 +5,13 @@ tags: [module, finance, kassa]
 ---
 # Finance
 
+> **A3-rest F1 (2026-11-08): nisyə sale detail and targeted payments (audit M-1, M-2, M-3, M-6).** Inventory
+> `docs/inventory/finance-nisye-detail.md` (gate round 2 pass, `07f3d9c`): open sale rows in the «Alacaq» party detail
+> (sub «{product} · {GS} · {qty}») open `NisyeDetailDialog` «{GS} · açıq nisyə» in place of the party detail (lines,
+> beh, receipts from `GET /finance/events/{id}`, AN-95 extension); its «Ödəniş al» pays that sale; a payment opened from
+> one record names it («Ödə — {party} · MS-n», «Qeydin qalığı: …») and the preview caps it by the party balance
+> (`recordId`, AN-96). Next: F3 supplier-advance party detail (M-4).
+
 «Maliyyə» (finance): per-farm kassa (cash box) and cashbook, payments (`ÖD-`), Məsrəf (expense, `MS-`), Sərmayə
 (capital expense, `SR-`), Gəlir (income: harvest sales `GS-`), Maya dəyəri (cost price per variety and season),
 monthly salary (`MW-`), period lock, and in iteration 2 kassa count, inter-farm debts, Ziyan (loss) journal,

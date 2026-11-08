@@ -736,3 +736,13 @@ Back to [[index]].
 - Lesson: a toast's kind is a prototype rule too (`_toastKind`), measure colour and role, not only the text.
 - Gate cost about 229k + 233k tokens. Verify green (562 tests).
 
+## [2026-11-08] build | A3-rest F1 nisyə sale detail and targeted payments (M-1, M-2, M-3, M-6)
+- Inventory `docs/inventory/finance-nisye-detail.md` (18 rows); `NisyeDetailDialog.tsx`; live `scripts/parity/fin-m/nisye.mjs`
+  and `gate-f1/`; tests F1 (6 + the salary head), each red before its code.
+- Gate round 1 fail (3 bugs, 1 risk): the party detail stays open under the nisyə detail (the prototype replaces it,
+  `arDetail:null`), the targeted payment warned and refilled against the party total, a record «Ödə» was not capped by
+  the party balance, a due-today suffix copied from the hidden list. Round 2 pass (nits only: shared Modal head /
+  overlay, chip margin, «Bağla» colour, the min date after «Çıxar»).
+- Lesson: a P:line taken from a hidden block (`kbNisye=false`) is not the rule of the visible one; check the route.
+- Gate cost about 320k + 257k tokens. Verify green (569 tests).
+

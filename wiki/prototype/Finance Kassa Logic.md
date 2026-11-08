@@ -126,7 +126,7 @@ items header 10.5px / 700; info box; «Bağla». Two variants:
   kassa» «{farm} kassası», «Əvvəlki (açılış) qalıq» («əvvəlki qalıq {fmt} — tam ödənilib ✓» or «{rem} ödənilməmiş ·
   cəmi {fmt}»), «Nisyə satışlar — cəmi», «Alınmış ödənişlər», «Son hərəkət (satış və ya ödəniş)», «Yaş», «CARİ borc —
   açıq qalıq»; items «AÇIQ SATIŞLAR — ÖDƏNİLMƏMİŞ»: «{GS} · {date}», sub note · qty, amount `#dc2626`, late chip, click →
-  nisyə detail; info «Açıq qalıq — son satışların ÖDƏNİLMƏMİŞ hissəsidir. Əvvəlki (açılış) qalıq varsa yuxarıda ayrıca
+  nisyə detail (the party detail closes: `set({ arDetail:null, nisyeDetail })`, P:12828; sub «{product} · {GS} · {qty}», P:8303); info «Açıq qalıq — son satışların ÖDƏNİLMƏMİŞ hissəsidir. Əvvəlki (açılış) qalıq varsa yuxarıda ayrıca
   göstərilir — çoxdan ödənibsə «tam ödənilib ✓». Hər açıq satışa klik → tam detal; jurnalda axtarmağa ehtiyac yoxdur.»
 - Supplier with our advance: sub «Alacaq — təchizatçıda AVANSIMIZ var · tərkibi», amount «{adv} avans qalığı»; lines
   «Tərəf» «{party} · {type}», «Bağ / kassa», «Verdiyimiz ödənişlər» «{fmt} — {n} qəbz», «Geri aldığımız» «− {fmt} — {n}
