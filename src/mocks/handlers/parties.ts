@@ -92,7 +92,8 @@ export const partiesHandlers = [
       .filter(
         (party) => party.farmId === farmId && (!type || party.type === type) && matches(party, q),
       )
-      .sort((a, b) => a.name.localeCompare(b.name, 'az'));
+      // `sort=name` (AN-7, the landowner pickers); none: the creation order (a new party comes last; gate R1 G-6).
+      .toSorted((a, b) => (params.get('sort') === 'name' ? a.name.localeCompare(b.name, 'az') : 0));
     const start = (pageNumber - 1) * limit;
     return page(rows.slice(start, start + limit), { page: pageNumber, limit, total: rows.length });
   }),

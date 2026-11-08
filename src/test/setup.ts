@@ -5,6 +5,7 @@ import { useSessionStore } from '@/features/auth';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { usePlantingDraftStore } from '@/features/plantings/store/usePlantingDraftStore';
 import { usePlantSearchStore } from '@/features/plantings/store/usePlantSearchStore';
+import { useRegistrySortStore } from '@/features/registry/store/useRegistrySortStore';
 import { resetMockDb } from '@/mocks/db';
 import { configureApiAuth } from '@/shared/api';
 import { initI18n } from '@/shared/i18n';
@@ -24,6 +25,7 @@ afterEach(() => {
   useSessionStore.getState().endSession();
   useFarmScopeStore.setState({ selection: null });
   usePlantSearchStore.setState({ search: '' });
+  useRegistrySortStore.setState({ sort: null });
   usePlantingDraftStore.setState({ draft: null });
   localStorage.clear();
   sessionStorage.clear();

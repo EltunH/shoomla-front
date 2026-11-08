@@ -424,7 +424,8 @@ the owner reviews the report.
      MS / SR record and category, G-10 an automatic wage record detail lacks author, «Qeyd», «TARİXİ DÜZƏLT»),
      LND-04 tenure «— → end» (complete 2026-11-08, gate round 2 pass; new row for the next land slice: the material
      note box is the amber callout, the prototype a sticky-note box P:578-583, gate LND-04 G-7, no audit row).
-  2. AR-05 party balance link; AR-04 party table sort; AR-06 party card fields; AR-28 no-landing sign-in; FW-01
+  2. AR-05 party balance link; AR-04 party table sort; AR-06 party card fields (complete 2026-11-08 as R1, 2 rounds +
+     closeout, Q60); AR-28 no-landing sign-in; FW-01
      all-orchards journal (needs an AN first); FW-12 attendance checks in the mock; M-7 payment persons prefill; Y-4
      Maya chip from «no variety rows».
 

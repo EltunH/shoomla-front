@@ -4,7 +4,8 @@ import type { CreatePartyRequest, PartyType, UpdatePartyRequest } from '../types
 
 export const PAGE_SIZE = 20; // backend default page size (PLAN-registry: 20 / max 100)
 
-export type PartyListFilter = { type: PartyType; q: string };
+/** `sort: 'name'` (AN-7): the landowner pickers list by name (P:7676); lists keep the creation order. */
+export type PartyListFilter = { type: PartyType; q: string; sort?: 'name' };
 
 export const partyKeys = {
   all: ['parties'] as const,
@@ -23,7 +24,14 @@ export const partiesApi = {
     limit = PAGE_SIZE,
   ) =>
     apiPage('/parties', partySchema, {
-      query: { farmId, type: filter.type, q: filter.q, page, limit },
+      query: {
+        farmId,
+        type: filter.type,
+        q: filter.q,
+        page,
+        limit,
+        ...(filter.sort ? { sort: filter.sort } : {}),
+      },
       ...(signal ? { signal } : {}),
     }),
   create: (body: CreatePartyRequest) =>

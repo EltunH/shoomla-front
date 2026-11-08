@@ -1,7 +1,10 @@
 import { Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { formatMoney } from '@/shared/lib/format';
 import { Button, EmptyState, ErrorState, ListSkeleton } from '@/shared/ui';
 import type { usePartiesQuery } from '../api/usePartiesQuery';
+import { compareCells, truncate } from '../partyFields';
+import { useRegistrySortStore } from '../store/useRegistrySortStore';
 import type { Party, PartyType } from '../types';
 import { PartyCardList } from './PartyCardList';
 import { PartyTable } from './PartyTable';
@@ -18,6 +21,7 @@ type PartyListProps = {
 /** Loading, error and empty states, then table (desktop) or cards (phone), plus "load more". */
 export function PartyList({ type, query, isSearching, canWrite, onOpen, onEdit }: PartyListProps) {
   const { t } = useTranslation();
+  const { sort, setSort } = useRegistrySortStore();
 
   if (query.isPending) return <ListSkeleton />;
   if (query.isError) {
@@ -28,7 +32,41 @@ export function PartyList({ type, query, isSearching, canWrite, onOpen, onEdit }
     );
   }
 
-  const parties = query.data.pages.flatMap((page) => page.items);
+  const loaded = query.data.pages.flatMap((page) => page.items);
+  // The text each column shows: the sort compares it like the prototype (P:10055-10059).
+  const cellText: Record<string, (party: Party) => string> = {
+    // The shown (cut) text, like the prototype's cell `v` (P:10055-10059).
+    name: (party) => truncate(party.name),
+    kind: (party) =>
+      party.type === 'CUSTOMER'
+        ? t(`registry.legalForm.${party.legalForm ?? 'none'}`)
+        : truncate(party.category),
+    phone: (party) => party.phone ?? '—',
+    address: (party) => truncate(party.address),
+    taxId: (party) => truncate(party.taxId),
+    note: (party) => truncate(party.note),
+    balance: (party) =>
+      party.balance === undefined
+        ? '—'
+        : party.balance === null
+          ? t('registry.balance.none')
+          : formatMoney(party.balance),
+    status: () => '',
+  };
+  const active = sort?.tab === type ? sort : null;
+  const text = active ? cellText[active.column] : undefined;
+  const parties = text
+    ? loaded.toSorted((a, b) => (active?.dir === 'desc' ? -1 : 1) * compareCells(text(a), text(b)))
+    : loaded;
+  // Unsorted → asc → desc → off (P:9760).
+  const onSort = (column: string) =>
+    setSort(
+      active?.column !== column
+        ? { tab: type, column, dir: 'asc' }
+        : active.dir === 'asc'
+          ? { tab: type, column, dir: 'desc' }
+          : null,
+    );
   if (parties.length === 0) {
     return (
       <div className="p-4">
@@ -46,6 +84,8 @@ export function PartyList({ type, query, isSearching, canWrite, onOpen, onEdit }
         <PartyTable
           type={type}
           parties={parties}
+          sort={active}
+          onSort={onSort}
           canWrite={canWrite}
           onOpen={onOpen}
           onEdit={onEdit}

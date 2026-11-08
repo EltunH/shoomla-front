@@ -2,6 +2,7 @@ import { Pencil } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { IconButton, Table, TableHead, Td, Th, Tr } from '@/shared/ui';
 import { telHref, truncate } from '../partyFields';
+import type { RegistrySort } from '../store/useRegistrySortStore';
 import type { Party, PartyType } from '../types';
 import { PartyActiveSwitch } from './PartyActiveSwitch';
 import { PartyBalance } from './PartyBalance';
@@ -10,26 +11,56 @@ type PartyTableProps = {
   type: PartyType;
   parties: Party[];
   canWrite: boolean;
+  sort: RegistrySort;
+  onSort: (column: string) => void;
   onOpen: (party: Party) => void;
   onEdit: (party: Party) => void;
 };
 
 /** Desktop list (REGISTRY_SPEC.md 2.2). Columns follow the prototype per party type. */
-export function PartyTable({ type, parties, canWrite, onOpen, onEdit }: PartyTableProps) {
+export function PartyTable({
+  type,
+  parties,
+  canWrite,
+  sort,
+  onSort,
+  onOpen,
+  onEdit,
+}: PartyTableProps) {
   const { t } = useTranslation();
+  // A labelled header sorts on click; « ↑» / « ↓» after the label (P:9755-9760).
+  // The whole cell is the target (P:2835, P:9759): the button's ::after covers it.
+  const head = (column: string, label: string, align?: 'end') => (
+    <Th
+      align={align}
+      className="relative cursor-pointer select-none"
+      aria-sort={
+        sort?.column === column ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined
+      }
+    >
+      <button
+        type="button"
+        onClick={() => onSort(column)}
+        className="cursor-pointer uppercase select-none after:absolute after:inset-0"
+      >
+        {label}
+        {sort?.column === column && (sort.dir === 'asc' ? ' ↑' : ' ↓')}
+      </button>
+    </Th>
+  );
   return (
     <Table>
       <TableHead>
         <tr>
-          <Th>{t('registry.columns.name')}</Th>
-          {type === 'CUSTOMER' && <Th>{t('registry.columns.legalForm')}</Th>}
-          {type === 'SUPPLIER' && <Th>{t('registry.columns.category')}</Th>}
-          <Th>{t('registry.columns.phone')}</Th>
-          <Th>{t('registry.columns.address')}</Th>
-          <Th>{t('registry.columns.taxId')}</Th>
-          <Th>{t('registry.columns.note')}</Th>
-          <Th align="end">{t('registry.columns.balance')}</Th>
-          {canWrite && <Th>{t('registry.columns.status')}</Th>}
+          {head('name', t('registry.columns.name'))}
+          {type === 'CUSTOMER' && head('kind', t('registry.columns.legalForm'))}
+          {type === 'SUPPLIER' && head('kind', t('registry.columns.category'))}
+          {head('phone', t('registry.columns.phone'))}
+          {head('address', t('registry.columns.address'))}
+          {head('taxId', t('registry.columns.taxId'))}
+          {head('note', t('registry.columns.note'))}
+          {head('balance', t('registry.columns.balance'), 'end')}
+          {canWrite && head('status', t('registry.columns.status'))}
           {canWrite && (
             <Th>
               <span className="sr-only">{t('registry.columns.actions')}</span>
@@ -45,8 +76,9 @@ export function PartyTable({ type, parties, canWrite, onOpen, onEdit }: PartyTab
                 type="button"
                 onClick={() => onOpen(party)}
                 className="text-start font-semibold text-ink hover:underline"
+                // The name is cut at 45 like every text cell (P:9792); the prototype gives it no title.
               >
-                {party.name}
+                {truncate(party.name)}
               </button>
             </Td>
             {type === 'CUSTOMER' && <Td>{t(`registry.legalForm.${party.legalForm ?? 'none'}`)}</Td>}
@@ -70,7 +102,7 @@ export function PartyTable({ type, parties, canWrite, onOpen, onEdit }: PartyTab
             <Td title={party.taxId ?? undefined}>{truncate(party.taxId)}</Td>
             <Td title={party.note ?? undefined}>{truncate(party.note)}</Td>
             <Td align="end">
-              <PartyBalance balance={party.balance} />
+              <PartyBalance balance={party.balance} isLink />
             </Td>
             {canWrite && (
               <Td>

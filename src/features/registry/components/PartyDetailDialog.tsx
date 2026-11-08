@@ -87,7 +87,12 @@ export function PartyDetailDialog({
         <Row label={t('registry.form.taxId')}>{party.taxId ?? '—'}</Row>
         <Row label={t('registry.form.note')}>{party.note ?? '—'}</Row>
         <Row label={t('registry.detail.balanceTitle')}>
-          <PartyBalance balance={party.balance} />
+          <PartyBalance
+            balance={party.balance}
+            isLink
+            isDetail
+            onLeave={() => onOpenChange(false)}
+          />
         </Row>
       </dl>
     </Modal>

@@ -1,6 +1,13 @@
-import { screen, within } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { renderHook, screen, waitFor, within } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { createSessionBridge } from '@/features/auth';
+import { usePartyPickerQuery } from '@/features/registry';
+import { db } from '@/mocks/db';
+import { configureApiAuth } from '@/shared/api';
 import i18n from 'i18next';
 import { ROUTES } from '@/shared/config/routes';
+import { cardLine, truncate } from '@/features/registry/partyFields';
 import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
 
@@ -134,4 +141,148 @@ test('a name used by another party type in the same orchard is a duplicate too (
   await user.click(within(dialog).getByRole('button', { name: t('common.actions.add') }));
 
   expect(await within(dialog).findByText(t('registry.form.duplicateName'))).toBeInTheDocument();
+});
+
+// R1 (audit AR-04, AR-05, AR-06; maps wiki/prototype/Registry Logic.md «Sort», Registry Parties Logic.md §2-§3).
+const rowNames = (table: HTMLElement) =>
+  within(table)
+    .getAllByRole('row')
+    .slice(1)
+    .map((row) => within(row).getAllByRole('button')[0]?.textContent);
+const header = (table: HTMLElement, label: string) =>
+  within(table).getByRole('columnheader', { name: new RegExp(`^${label}`) });
+
+test('R1: a header sorts asc, desc, then off; one sort for the whole Registry (P:9755-9760, P:10054-10059)', async () => {
+  signInAs('sahib@shoomla.az');
+  const { user, router } = renderApp(customersPath);
+  const table = await findTable();
+  // The backend's default order is the creation order, like the prototype's list (gate R1 G-6, AN-7).
+  const original = [
+    'Bakı Marketləri ASC',
+    'Aaf Meyvə MMC',
+    'Fermer Kooperativi',
+    'Araz Market ASC',
+  ];
+  expect(rowNames(table)).toEqual(original);
+  const balance = header(table, t('registry.columns.balance'));
+  // Gate R1 G-1: the whole cell is the target (P:2835, P:9759).
+  expect(balance).toHaveClass('cursor-pointer', 'select-none');
+  await user.click(within(balance).getByRole('button'));
+  // «— hərəkət yoxdur» sorts as text before the numbers (P:10055-10059).
+  expect(rowNames(table)).toEqual([
+    'Araz Market ASC',
+    'Fermer Kooperativi',
+    'Aaf Meyvə MMC',
+    'Bakı Marketləri ASC',
+  ]);
+  expect(balance).toHaveTextContent(`${t('registry.columns.balance')} ↑`);
+  await user.click(within(balance).getByRole('button'));
+  expect(rowNames(table)).toEqual([
+    'Bakı Marketləri ASC',
+    'Aaf Meyvə MMC',
+    'Fermer Kooperativi',
+    'Araz Market ASC',
+  ]);
+  expect(balance).toHaveTextContent(`${t('registry.columns.balance')} ↓`);
+  await user.click(within(balance).getByRole('button'));
+  expect(rowNames(table)).toEqual(original);
+  expect(balance).toHaveTextContent(new RegExp(`^${t('registry.columns.balance')}$`));
+
+  const name = within(header(table, t('registry.columns.name'))).getByRole('button');
+  await user.click(name);
+  await user.click(name);
+  const byNameDesc = [
+    'Fermer Kooperativi',
+    'Bakı Marketləri ASC',
+    'Araz Market ASC',
+    'Aaf Meyvə MMC',
+  ];
+  expect(rowNames(table)).toEqual(byNameDesc);
+  await router.navigate(ROUTES.registryTab('suppliers'));
+  await screen.findByRole('button', { name: 'Yara Azerbaijan' });
+  const suppliers = await screen.findByRole('columnheader', {
+    name: new RegExp(`^${t('registry.columns.name')}`),
+  });
+  expect(suppliers).toHaveTextContent(new RegExp(`^${t('registry.columns.name')}$`));
+  await router.navigate(customersPath);
+  await screen.findByRole('button', { name: 'Araz Market ASC' });
+  expect(rowNames(await findTable())).toEqual(byNameDesc);
+});
+
+test('R1: the balance links to Kassa › Alacaq / Verəcək by its sign, also from the detail (P:9783-9788, P:9842, P:4198)', async () => {
+  signInAs('sahib@shoomla.az');
+  const { user, router } = renderApp(customersPath);
+  const table = await findTable();
+  const link = within(table).getByRole('button', { name: /12\s400\s₼/ });
+  expect(link).toHaveAttribute('title', 'Kassa & Balanslara keç — Alacaq');
+  await user.click(link);
+  expect(router.state.location.pathname).toBe('/finance');
+  expect(router.state.location.search).toBe('?tab=cash&section=receivable');
+  expect(
+    await screen.findByRole('button', {
+      name: new RegExp(`^${t('finance.balances.receivableExternal')}`),
+      pressed: true,
+    }),
+  ).toBeInTheDocument();
+
+  await router.navigate(customersPath);
+  await user.click(await screen.findByRole('button', { name: 'Aaf Meyvə MMC' }));
+  const dialog = await screen.findByRole('dialog', { name: 'Aaf Meyvə MMC' });
+  const detailLink = within(dialog).getByRole('button', { name: /8\s200\s₼/ });
+  // Gate R1 G-2: the detail link title is the plain «Kassa & Balanslara keç» (P:4198).
+  expect(detailLink).toHaveAttribute('title', 'Kassa & Balanslara keç');
+  await user.click(detailLink);
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  expect(router.state.location.search).toBe('?tab=cash&section=receivable');
+  // Gate R1 G-10: picking another section drops the link's section from the URL.
+  await user.click(
+    await screen.findByRole('button', {
+      name: new RegExp(`^${t('finance.balances.payableExternal')}`),
+    }),
+  );
+  expect(router.state.location.search).toBe('?tab=cash');
+
+  // Gate R1 G-3: a party without movements says «— hərəkət yoxdur» in #334155 in the detail (P:4199).
+  await router.navigate(customersPath);
+  await user.click(await screen.findByRole('button', { name: 'Araz Market ASC' }));
+  const araz = await screen.findByRole('dialog', { name: 'Araz Market ASC' });
+  expect(within(araz).getByText(t('registry.balance.none'))).toHaveClass('text-ink-2');
+});
+
+test('R1 G-4, G-7: the 45 cut trims before «…»; a «—» value is not a card part (P:9792, P:10067)', () => {
+  expect(truncate(`${'a'.repeat(44)} b`)).toBe(`${'a'.repeat(44)}…`);
+  expect(cardLine(['Hüquqi', '—', null, 'Bakı'])).toBe('Hüquqi · Bakı');
+});
+
+test('R1: the phone card line joins every filled text cell (P:10067-10068)', async () => {
+  signInAs('sahib@shoomla.az');
+  renderApp(customersPath);
+  await findTable();
+  const card = screen
+    .getAllByRole('listitem')
+    .find((item) => item.textContent.includes('Araz Market ASC'));
+  if (!card) throw new Error('no card');
+  expect(within(card).getByText('012 345 67 89 · Bakı · 1409876543 · sezon alıcısı')).toBeVisible();
+});
+
+test('R1 R2-1: the landowner picker lists by name, the Registry by creation (P:7676, P:9805)', async () => {
+  const quba = db.parties.find((party) => party.id === 'pty-l-01')!;
+  db.parties.push({ ...quba, id: 'pty-l-99', name: 'Abbas Yoxlama' });
+  signInAs('sahib@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  const client = new QueryClient();
+  const { result } = renderHook(() => usePartyPickerQuery('f1', 'LANDOWNER'), {
+    wrapper: ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    ),
+  });
+  await waitFor(() => expect(result.current.data).toBeDefined());
+  expect(result.current.data?.map((party) => party.name)).toEqual([
+    'Abbas Yoxlama',
+    'Quba Bələdiyyəsi',
+  ]);
+});
+
+test('R1 R2-5: the name sort compares the shown (cut) text (P:10055-10059)', () => {
+  expect(truncate(`${'Q'.repeat(45)}b`)).toBe(truncate(`${'Q'.repeat(45)}a`));
 });

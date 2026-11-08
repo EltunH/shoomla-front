@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney } from '@/shared/lib/format';
@@ -25,7 +26,12 @@ export function BalanceSections({
   onReturn?: ((pair: InterFarmPair) => void) | undefined;
 }) {
   const { t } = useTranslation();
-  const [section, setSection] = useState<Section>('today');
+  // The Registry balance link opens «Alacaq — kənar» / «Verəcək — kənar» (`kbSec` arK / apK, P:9788).
+  const [params, setParams] = useSearchParams();
+  const [section, setSection] = useState<Section>(() => {
+    const asked = params.get('section');
+    return asked === 'receivable' || asked === 'payable' ? asked : 'today';
+  });
   // The cards wait for the summary; the sections load their own lists at the same time (no request waterfall).
   const summary = useBalanceSummaryQuery(farmId);
   const figures = summary.data;
@@ -43,7 +49,19 @@ export function BalanceSections({
       key={id}
       type="button"
       aria-pressed={section === id}
-      onClick={() => setSection(id)}
+      onClick={() => {
+        setSection(id);
+        // The link's section is a starting point only: another pick drops it, so a reload does not reopen it.
+        if (params.has('section')) {
+          setParams(
+            (current) => {
+              current.delete('section');
+              return current;
+            },
+            { replace: true },
+          );
+        }
+      }}
       // A button centres its content when the grid row stretches it; the prototype's card starts at the top.
       className={cn(
         'flex flex-col justify-start rounded-card text-start',

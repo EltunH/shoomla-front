@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Badge, Button } from '@/shared/ui';
 import { cn } from '@/shared/lib/cn';
+import { cardLine, truncate } from '../partyFields';
 import type { Party } from '../types';
 import { PartyActiveSwitch } from './PartyActiveSwitch';
 import { PartyBalance } from './PartyBalance';
@@ -21,12 +22,18 @@ export function PartyCardList({ parties, canWrite, onOpen, onEdit }: PartyCardLi
   return (
     <ul className="flex flex-col gap-2 p-[10px]">
       {parties.map((party) => {
-        // Prototype card line: kind (legal form or category) · phone (P:9912).
+        // Prototype card line: every filled text cell, each cut at 45 (P:10067-10068, audit AR-06).
         const kind =
           party.type === 'CUSTOMER' && party.legalForm
             ? t(`registry.legalForm.${party.legalForm}`)
             : party.category;
-        const details = [kind, party.phone].filter(Boolean).join(' · ');
+        const details = cardLine([
+          kind ?? null,
+          party.phone,
+          party.address,
+          party.taxId,
+          party.note,
+        ]);
         return (
           <li
             key={party.id}
@@ -37,12 +44,17 @@ export function PartyCardList({ parties, canWrite, onOpen, onEdit }: PartyCardLi
           >
             <div className="flex items-start justify-between gap-3">
               <button type="button" onClick={() => onOpen(party)} className="min-w-0 text-start">
-                <span className="block text-input font-bold text-ink">{party.name}</span>
+                <span className="block text-input font-bold text-ink" title={party.name}>
+                  {truncate(party.name)}
+                </span>
                 {details && <span className="mt-0.5 block text-label text-muted">{details}</span>}
               </button>
-              <span className="shrink-0 text-input font-bold">
-                <PartyBalance balance={party.balance} emphasis />
-              </span>
+              {/* A landowner card has no balance (its 7th cell is the status, P:10067). */}
+              {party.type !== 'LANDOWNER' && (
+                <span className="shrink-0 text-input font-bold">
+                  <PartyBalance balance={party.balance} emphasis />
+                </span>
+              )}
             </div>
             <div className="flex items-center gap-3">
               <Badge tone={party.active ? 'success' : 'neutral'}>
