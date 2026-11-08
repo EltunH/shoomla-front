@@ -846,3 +846,10 @@ Back to [[index]].
   dialog orchard / day) is session state, kept across a module visit.
 - Lesson: «kept» in the prototype usually means page state for the whole session, not component state.
 - Verify green (638 tests).
+
+## [2026-11-08] build | A3-rest driver-pay record
+- Inventory `docs/inventory/finance-driver-pay-record.md` (2 rounds + closeout, `901649f`): round 1 the record showed
+  settled, shared the crew record's number, named the responsible person, dropped the rows and the author; round 2 a
+  system user picked as assigner lost its name. Owner Q67, Q68.
+- Lesson: a mock's lookup tables must cover every id a picker can send (employees and system users).
+- Verify green (641 tests).

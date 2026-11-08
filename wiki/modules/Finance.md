@@ -5,6 +5,11 @@ tags: [module, finance, kassa]
 ---
 # Finance
 
+> **A3-rest driver-pay record (2026-11-08, `901649f`, mock).** Inventory `docs/inventory/finance-driver-pay-record.md` (2
+> rounds + closeout): the driver's pay is its own owed Məsrəf record in the list, detail and Maya; crew rows name the
+> crew (P:14185); «Tapşırıq verən» is the assigner picked at completion; person names resolve system users. Open: the
+> driver as a balance party (AN-152), owner Q67 (monthly group name), Q68 (void of auto records).
+
 > **A3-rest Maya wage records (2026-11-08, `60b7783`, mock only).** Inventory `docs/inventory/finance-maya-wage-records.md`
 > (2 rounds + closeout): the automatic wage and driver-pay records are Məsrəf records in the Maya pools, sort cost,
 > lots, loads and the Xərc-izahat «Əmək (avto — iş haqqı)» with the crew party (P:14185), persons, crew lines and a per-sort
