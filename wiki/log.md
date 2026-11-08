@@ -824,3 +824,8 @@ Back to [[index]].
 - Lesson: a jsdom test of an outside click can pass while the browser fails; Radix's deferred `click` path needs a test
   on the detached target.
 - Verify green (621 tests). Commits `f062946`, `bd16e3b`.
+
+## [2026-11-08] build | A3-rest plan created toast and journal tie order
+- Inventory `docs/inventory/fieldwork-plan-toast.md` (2 rounds + closeout, `6a98c3c`): «İş qeydi yaradıldı — Sİ-n» /
+  «{N} iş qeydi yaradıldı» (P:14212); from its gate: lines saved together list the higher number first (mock, AN-50).
+- Verify green (624 tests).
