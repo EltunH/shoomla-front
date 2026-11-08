@@ -829,3 +829,11 @@ Back to [[index]].
 - Inventory `docs/inventory/fieldwork-plan-toast.md` (2 rounds + closeout, `6a98c3c`): «İş qeydi yaradıldı — Sİ-n» /
   «{N} iş qeydi yaradıldı» (P:14212); from its gate: lines saved together list the higher number first (mock, AN-50).
 - Verify green (624 tests).
+
+## [2026-11-08] build | A3-rest Maya wage records and FW-01b nits
+- Maya wage records (`docs/inventory/finance-maya-wage-records.md`, 2 rounds + closeout, `60b7783`): the mock maya books the
+  wage and driver records; lots / loads figures moved (Golden 0,3295 → 0,4708 ₼/kq). Round 1: party, persons, crew lines,
+  search, yarımçıq, per-sort split; round 2: the driver record of a Sərmayə line, its detail link, the P:14185 crew text.
+- FW-01b nits (`f05debd`): crews sorted by the key «{cat}|{gender}», idle / over by name.
+- Lesson: one mock source per prototype record keeps every screen that reads it in step.
+- Verify green (628 tests).

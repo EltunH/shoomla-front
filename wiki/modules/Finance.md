@@ -5,6 +5,11 @@ tags: [module, finance, kassa]
 ---
 # Finance
 
+> **A3-rest Maya wage records (2026-11-08, `60b7783`, mock only).** Inventory `docs/inventory/finance-maya-wage-records.md`
+> (2 rounds + closeout): the automatic wage and driver-pay records are Məsrəf records in the Maya pools, sort cost,
+> lots, loads and the Xərc-izahat «Əmək (avto — iş haqqı)» with the crew party (P:14185), persons, crew lines and a per-sort
+> split by trees; yarımçıq lines book their wage. The frontend is unchanged (AN-152, AN-135).
+
 > **A3-rest wage record detail (2026-11-08, `bd16e3b`).** Inventory `docs/inventory/finance-wage-record-detail.md` (2
 > rounds + closeout): «Yaranma tarixi {dmy} · {who}» on every record (audit M-11), a wage record's author = who completed
 > the line, its «Qeyd», the date block on every non-void record, the labour box in its own case, «· Kişi / Qadın», the
