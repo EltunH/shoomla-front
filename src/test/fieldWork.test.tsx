@@ -2601,3 +2601,39 @@ test('journal range closeout: an emptied date, a future pending line, a range wi
   expect(await screen.findByText(t('fieldWork.journal.rangeReversed'))).toBeInTheDocument();
   await waitFor(() => expect(screen.getAllByRole('row')).toHaveLength(1));
 });
+
+test('plan drawer: after a backend refusal the focus is on the field or back on «Saxla», never the page body (check-order gate G-5)', async () => {
+  let answer: 'R-17' | 'N2' = 'R-17';
+  server.use(
+    http.post(`${env.apiBaseUrl}/v1/work-entries`, () =>
+      HttpResponse.json(
+        {
+          error: {
+            code: 'VALIDATION',
+            message: 'refused',
+            rule: answer,
+            details: answer === 'R-17' ? { field: 'date' } : { case: 'NO_RECORD' },
+          },
+        },
+        { status: 422 },
+      ),
+    ),
+  );
+  const { user } = await openJournal('sahib@shoomla.az');
+  await user.click(screen.getByRole('button', { name: t('fieldWork.add') }));
+  const drawer = within(await screen.findByRole('dialog', { name: t('fieldWork.plan.title') }));
+  await pick(user, drawer.getByRole('combobox', { name: t('fieldWork.plan.task') }), 'Ot biçini');
+  await user.type(drawer.getByLabelText(t('fieldWork.plan.planText')), 'Tam sahə');
+  const reason = drawer.queryByPlaceholderText('səbəb (ən azı 5 hərf)');
+  if (reason) await user.type(reason, 'günorta keçdi');
+  await user.click(drawer.getByRole('button', { name: t('common.actions.save') }));
+  // R-17: the date field that the answer names.
+  await waitFor(() => expect(document.activeElement).toHaveAttribute('type', 'date'));
+  answer = 'N2';
+  await user.click(drawer.getByRole('button', { name: t('common.actions.save') }));
+  await waitFor(() =>
+    expect(document.activeElement).toBe(
+      drawer.getByRole('button', { name: t('common.actions.save') }),
+    ),
+  );
+});

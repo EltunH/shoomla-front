@@ -206,6 +206,7 @@ function toRequest(
 export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerProps) {
   const { t } = useTranslation();
   const writeErrorText = useWriteErrorText();
+  const saveId = useId();
   const { farms } = useCurrentUser();
   const lockDate = useFarmLockDates([farmId])?.[0] ?? null;
   const fieldError = useFieldError();
@@ -381,20 +382,33 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
   };
 
   const handleError = (error: unknown) => {
+    // A refusal never leaves the focus on the page body (the save button was disabled while it ran; check-order gate
+    // G-5): the field it names takes it, else «Saxla» once it is enabled again.
+    setTimeout(() => {
+      if (document.activeElement === document.body) document.getElementById(saveId)?.focus();
+    }, 0);
     if (isApiError(error) && error.code === 'VALIDATION') {
       if (error.rule === 'R-17' || error.field === 'date') {
-        form.setError('date', { message: t('fieldWork.plan.errors.harvestBeforePlanting') });
+        form.setError(
+          'date',
+          { message: t('fieldWork.plan.errors.harvestBeforePlanting') },
+          { shouldFocus: true },
+        );
         return;
       }
       const lineField = /^entries\.(\d+)\.(rows|varietyIds)$/.exec(error.field ?? '');
       if (lineField) {
-        form.setError(`lines.${Number(lineField[1])}.rows`, {
-          message: t(
-            lineField[2] === 'rows'
-              ? 'fieldWork.plan.errors.rows'
-              : 'fieldWork.plan.errors.varieties',
-          ),
-        });
+        form.setError(
+          `lines.${Number(lineField[1])}.rows`,
+          {
+            message: t(
+              lineField[2] === 'rows'
+                ? 'fieldWork.plan.errors.rows'
+                : 'fieldWork.plan.errors.varieties',
+            ),
+          },
+          { shouldFocus: true },
+        );
         return;
       }
       // N2 names the case (P:14174-14184, FW-12); an answer without details keeps the general text.
@@ -548,6 +562,7 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
             {t('common.actions.cancel')}
           </Button>
           <Button
+            id={saveId}
             type="submit"
             form="work-plan"
             size="lg"
