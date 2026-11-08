@@ -62,8 +62,9 @@ Ids are stable; code comments cite Q1 and Q3.
 
 ## Owner answers 2026-11-08
 
-The owner answered Q27 b, Q30 b, Q37 b and «the rest as recommended» (chat 2026-11-08). Letters refer to each
-question's default (a) and alternative (b).
+The owner answered in two messages (chat 2026-11-08): part C (Q25-Q38, Q50-Q55) with Q27 b, Q30 b, Q37 b and «the
+rest as recommended»; then parts A and B (N1-N6, Q56-Q69) with N6 a, Q59 a, Q67 c and «the rest as recommended».
+Letters refer to each question's default (a) and alternatives (b, c).
 
 - Code changes from these answers (each a slice with its table and red/green test):
   - Q27 b: the Operator / Aqronom see the driver pay amount (not the rate).
@@ -72,17 +73,18 @@ question's default (a) and alternative (b).
   - Q38 b: the no-material reason also covers the recommendation diff (one reason).
   - Q55 b: a variety click scrolls to Xərc-izahat.
   - Q66 b: a sign-out clears the journal and attendance view.
-  - Q67 b: the wage record party names the monthly part «Daimi işçilər».
+  - Q67 c: the wage record party lists the monthly staff by name.
   - Q54 follow-up a: the «Canlı maya» note uses the per-fruit average (backend figure; AN if missing).
   - Q63 b: prefill the payment persons once the backend sends AN-149 (no change before).
-- Q59: no recommendation was given (owner's call), so the default a (whole heads) stays until the owner says otherwise.
+- Q59 a (owner): whole heads only.
 - New group B questions (A4 scan, `docs/inventory/drafts/A4-group-b-status.md`), answered as recommended:
   - N1 a: the AR-01 licence / farm-limit part waits for Super Admin (Phase SA).
   - N2 a: registry İmport / İxrac is built against the mock now (OQ-1 a overrides Q11).
   - N3 a: the bell is hidden for Operator / Aqronom (to confirm against the prototype role matrix first).
   - N4 a: land screens show live trees next to the capacity.
   - N5 a: the term (Seksiya / Blok) is set per farm.
-  - N6 b: old-record imports (M-04 opening stock, FW-14 İmport) wait for the backend format.
+  - N6 a (owner): old-record imports (M-04 opening stock, FW-14 İmport) are built against the mock now (format from
+    the prototype templates in `sources/import-sablonlar`, missing parts filed as AN).
 
 ### Q2 - Backend repo, `openapi.json`, dev API URL
 
@@ -681,7 +683,7 @@ question's default (a) and alternative (b).
 - Default applied: a) as the prototype (kept). Alternative: b) a sign-out clears the view (privacy of the search text and
   filters between users of one device).
 
-### Q67 (OQ-46) - Wage record party: name the monthly staff group? - ANSWERED 2026-11-08 (b)
+### Q67 (OQ-46) - Wage record party: name the monthly staff group? - ANSWERED 2026-11-08 (c)
 
 - Added 2026-11-08 (driver-pay record gate G-7).
 - Prototype: the party of a wage record lists every worker group by its `who`, monthly ones too: «Həmyəlidən gələnlər +
