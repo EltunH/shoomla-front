@@ -5,6 +5,12 @@ tags: [module, registry, parties]
 ---
 # Registry (Reyestr - master data)
 
+> **A3-rest R1 (2026-11-08): party sort, balance link, card line (audit AR-04, AR-05, AR-06).** Inventory
+> `docs/inventory/registry-party-r1.md` (2 rounds + closeout, `0d79f15`): every labelled header sorts asc / desc / off
+> with the prototype comparator, one sort for the whole Registry (owner Q60 on the landowner / supplier sharing); the
+> balance links to Kassa «Alacaq» / «Verəcək» by its sign (table and detail); the card line joins every filled cell cut at
+> 45. Lists keep the creation order (AN-7), landowner pickers sort by name.
+
 «Reyestr» (registry, master data). Built so far: the «Tərəflər» (parties) group - «Müştərilər» (customers),
 «Təchizatçılar» (suppliers), «Torpaq sahibləri» (landowners) - per orchard. It was the template module (phase 6):
 later modules copy its shape (feature folder, `schemas.ts`, query keys with `farmId`, MSW handler with the backend
@@ -213,7 +219,7 @@ Source: `src/mocks/handlers/parties.ts`, `src/mocks/fixtures.ts`.
 - Paging with a «Daha çox göstər» load-more button instead of the prototype's full list, because the backend pages 20 /
   max 100 (G-13).
 - Backend search `q` instead of the prototype's client search over all columns (G-12, AN-8).
-- No column sort; fixed backend name order (G-11, AN-7).
+- Column sort built 2026-11-08 (R1): on the loaded rows; across pages it needs the backend `sort` (AN-7). The list order is the creation order.
 - Active switch also on phone cards, which the prototype lacks (G-25, owner kept it, Q10).
 - A duplicate on create shows the field error; the prototype instead selects the existing party with a toast (G-3).
 - Type change (backend PATCH allows it) is not exposed (G-22). Prototype name-keyed mechanisms (base-row overrides,

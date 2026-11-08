@@ -5,6 +5,12 @@ tags: [module, finance, kassa]
 ---
 # Finance
 
+> **A3-rest F3 (2026-11-08): supplier holding our advance (audit M-4).** Inventory
+> `docs/inventory/finance-supplier-advance.md` (2 rounds + closeout, `0736875`): the «Alacaq» detail of a non-customer
+> with our advance: paid out, refunded, owed records covered (expense, Sərmayə, credit purchase, a crew's wage line under
+> its MS / SR record and category), opening rest, advance left (AN-147, owner Q61 on cancelled receipts). Open rows from
+> the gate: the crew «Ödə» breakdown names, the automatic wage record detail.
+>
 > **A3-rest F1 (2026-11-08): nisyə sale detail and targeted payments (audit M-1, M-2, M-3, M-6).** Inventory
 > `docs/inventory/finance-nisye-detail.md` (gate round 2 pass, `07f3d9c`): open sale rows in the «Alacaq» party detail
 > (sub «{product} · {GS} · {qty}») open `NisyeDetailDialog` «{GS} · açıq nisyə» in place of the party detail (lines,

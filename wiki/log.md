@@ -755,3 +755,15 @@ Back to [[index]].
   and the box the rows had left out).
 - Gate cost about 162k + 131k tokens. Verify green (570 tests).
 
+## [2026-11-08] build | A3-rest F3 supplier advance (M-4) and R1 registry party table (AR-04, AR-05, AR-06)
+- F3: inventory `docs/inventory/finance-supplier-advance.md` (8 rows), AN-147, Q61; tests F3 (6). Round 1: crew wage
+  lines missing, coverage by FIFO instead of the prototype pool; round 2: a Sərmayə wage named «Əmək», missing tests;
+  closeout with tests. Two older finance gaps filed as plan rows (crew «Ödə» breakdown names, wage record detail).
+- R1: inventory `docs/inventory/registry-party-r1.md` (13 rows), Q60, AN-7 note; tests R1 (6). Round 1: header hit
+  area, detail link title and colour, the 45 cut trim, «off» = creation order; round 2: the creation order also reached
+  the landowner pickers (the prototype sorts those by name), sort on loaded rows only (AN-7); closeout.
+- Lesson: changing a shared mock order changes every reader of that list; re-check the pickers in the same slice.
+- Lesson: a `sed s///` over a whole file can hit an identical line elsewhere (a `let pool = 0;` in another function);
+  restore by line number and diff against HEAD.
+- Gate cost: F3 about 221k + 200k, R1 about 246k + 223k tokens. Verify green (582 tests).
+
