@@ -7,7 +7,7 @@ import { canSee, useCurrentUser } from '@/features/auth';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { useToggleSet } from '@/shared/hooks/useToggleSet';
 import { cn } from '@/shared/lib/cn';
-import { formatKg, formatMoney, formatPerKg } from '@/shared/lib/format';
+import { formatKg, formatManat, formatMoney, formatPerKg } from '@/shared/lib/format';
 import { Callout, ErrorState, ListSkeleton, Select } from '@/shared/ui';
 import { useMayaOverviewQuery } from '../api/useFinanceQueries';
 import { financePermissions } from '../permissions';
@@ -226,7 +226,7 @@ function FruitTable({
                     {formatKg(fruit.harvestGram)}
                   </span>
                   <span className="text-end text-body text-ink-2 tnum">
-                    {formatMoney(fruit.cost)}
+                    {formatManat(fruit.cost)}
                   </span>
                   <span className="text-end text-base font-bold text-brand-700 tnum">
                     {perKg(fruit.costPerKgE4)}
@@ -264,7 +264,7 @@ function FruitTable({
                           {formatKg(variety.harvestGram)}
                         </span>
                         <span className="text-end text-compact text-ink-3 tnum">
-                          {formatMoney(variety.cost)}
+                          {formatManat(variety.cost)}
                         </span>
                         <span className="text-end text-body font-bold text-brand-700 tnum">
                           {perKg(variety.costPerKgE4)}
@@ -562,7 +562,7 @@ function ParcelRow({
           {formatKg(parcel.harvestGram)}
         </span>
         <span className="px-[10px] py-[10px] text-end text-compact text-ink-3 tnum">
-          {formatMoney(parcel.cost)}
+          {formatManat(parcel.cost)}
         </span>
         <span
           className={cn(
@@ -626,13 +626,19 @@ function ParcelRow({
                         {formatKg(row.harvestGram)}
                       </td>
                       <td className="px-[10px] py-[9px] text-end text-compact text-ink-3 tnum">
-                        {formatMoney(row.direct)}
+                        {formatManat(row.direct)}
                       </td>
                       <td className="px-[10px] py-[9px] text-end text-compact text-ink-3 tnum">
-                        {formatMoney(row.share)}
+                        {formatManat(row.share)}
                       </td>
-                      <td className="px-[10px] py-[9px] text-end text-compact text-ink-3 tnum">
-                        {formatMoney(row.total)}
+                      {/* Net of the R-07g carry-out, 600 / ink (P:1660, P:12179, AN-135). */}
+                      <td className="px-[10px] py-[9px] text-end text-compact font-semibold text-ink tnum">
+                        {row.deferred > 0
+                          ? t('finance.maya.totalDeferred', {
+                              total: formatManat(row.total),
+                              deferred: formatManat(row.deferred),
+                            })
+                          : formatManat(row.total)}
                       </td>
                       <td
                         className={cn(

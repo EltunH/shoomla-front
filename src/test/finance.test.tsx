@@ -8,6 +8,7 @@ import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore
 import { financeApi } from '@/features/finance/api/financeApi';
 import { materialsApi } from '@/features/materials/api/materialsApi';
 import { db } from '@/mocks/db';
+import { nextFinanceDocNo } from '@/mocks/financeDocNo';
 import { WORKER_CATEGORIES } from '@/mocks/fieldWork';
 import { FARM_SETTINGS } from '@/mocks/fixtures';
 import { ok } from '@/mocks/respond';
@@ -1388,7 +1389,7 @@ test('Məsrəf: year total, salary banner, Veriləcəklər and both groups are t
   await waitFor(() => expect(payable.getAllByRole('row')).toHaveLength(15));
   // Auto field-work rows are voided at the source: no ×; a typed-in record has one.
   expect(
-    screen.queryByRole('button', { name: t('finance.expenses.voidOf', { docNo: 'Sİ-001' }) }),
+    screen.queryByRole('button', { name: t('finance.expenses.voidOf', { docNo: 'MS-021' }) }),
   ).toBeNull();
   expect(
     screen.getByRole('button', { name: t('finance.expenses.voidOf', { docNo: 'MS-002' }) }),
@@ -1492,9 +1493,9 @@ test('Məsrəf detail: state, remaining and payments from the backend; labour sh
   await user.click(close);
 
   await user.click(
-    screen.getByRole('button', { name: t('finance.expenses.viewOf', { docNo: 'Sİ-001' }) }),
+    screen.getByRole('button', { name: t('finance.expenses.viewOf', { docNo: 'MS-021' }) }),
   );
-  const labour = within(await screen.findByRole('dialog', { name: /^Sİ-001 · / }));
+  const labour = within(await screen.findByRole('dialog', { name: /^MS-021 · / }));
   expect(await labour.findByText(t('finance.expenseDetail.workersTitle'))).toBeVisible();
   expect(labour.getByText(t('finance.expenseDetail.noEdit'))).toBeVisible();
 });
@@ -1587,11 +1588,11 @@ test('Məsrəf roles: Baxış sees one list without actions; Mühasib voids even
   );
   await manager.user.type(
     screen.getByRole('textbox', { name: t('finance.expenses.searchLabel') }),
-    'Sİ-001',
+    'MS-021',
   );
-  expect((await screen.findByText('Həmyəlidən gələnlər · Sİ-001')).closest('tr')).not.toBeNull();
+  expect((await screen.findByText('Həmyəlidən gələnlər · MS-021')).closest('tr')).not.toBeNull();
   expect(
-    rowOf('Həmyəlidən gələnlər · Sİ-001').getByRole('button', {
+    rowOf('Həmyəlidən gələnlər · MS-021').getByRole('button', {
       name: t('finance.payment.titleOut', { party: 'Həmyəlidən gələnlər' }),
     }),
   ).toBeVisible();
@@ -1662,7 +1663,7 @@ test('Məsrəf mock rules: event cancel and purchase void, order 409 → 423 →
     expect.arrayContaining(['MA-001', 'MS-003']),
   );
   // Auto rows answer the detail; field work has no void here (422 from the source module).
-  const labour = rows.items.find((item) => item.docNo === 'Sİ-001');
+  const labour = rows.items.find((item) => item.docNo === 'MS-021');
   const detail = await financeApi.expenseDetail(labour?.id ?? '');
   expect(detail.workers.length).toBeGreaterThan(0);
 });
@@ -1692,7 +1693,8 @@ async function openExpenseDrawer(email = 'sahib@shoomla.az') {
 /** The toast of the next `MS-` record (the mock numbers them on from the seed). */
 const savedToast = () =>
   t('finance.expenseForm.saved', {
-    docNo: `MS-${String(db.financeEvents.filter((item) => item.docNo.startsWith('MS-')).length + 1).padStart(3, '0')}`,
+    // One MS series over the finance records and the wage docs (crew-pay gate R2-4).
+    docNo: nextFinanceDocNo('MS'),
   });
 const saveButton = (drawer: Pick<typeof screen, 'getByRole'>) =>
   drawer.getByRole('button', { name: t('finance.expenseForm.save') });
@@ -1847,7 +1849,8 @@ test('Məsrəf drawer: a split sends the lines, CƏMİ and the row checks are th
     const record = rows.items.find((item) => item.docNo === docNo);
     expect(record?.state).toBe('OWED');
     expect(record?.description).toMatch(
-      /^Alma bağı · Kvartal 2: 300 ₼ · hədəf: Gala · cərgə 45-60 {3}· {3}Alma bağı · Kvartal 3: 200 ₼/,
+      // The prototype's line text (kvNameOf P:8216, `fmt` P:8222; crew-pay gate R2-1).
+      /^Alma bağı · 2-ci kvartal: 300\s₼ · hədəf: Gala · cərgə 45-60 {3}· {3}Alma bağı · 3-cü kvartal: 200\s₼/,
     );
   } finally {
     sent.stop();
@@ -4286,4 +4289,157 @@ test('Y-4: «yığım yoxdur» only for a kvartal without sort rows that has a c
   await user.click(screen.getByRole('button', { name: 'Kvartal D' }));
   expect(screen.getByText(t('finance.maya.noHarvestNote'))).toBeVisible();
   expect(screen.getByText(new RegExp(`^Diqqət: `))).toBeVisible();
+});
+
+// Maya kvartal cells in whole manat (prototype `fmt(Math.round(x))`, P:12178, P:12207; Y-4 gate G-4).
+test('Maya: kvartal, fruit and attention money in whole manat; «Cəmi» carries the R-07g part (P:12178-12179, P:12207, P:12264, P:12191, P:1660)', async () => {
+  const kv1 = mayaAnswer.parcels[0]!;
+  const answer = {
+    ...mayaAnswer,
+    attention: {
+      ...mayaAnswer.attention,
+      young: { cost: 131_115, parcels: [] },
+      noHarvest: { amount: 50_049, parcels: ['Alma bağı · Kvartal 2'] },
+    },
+    parcels: [
+      {
+        ...kv1,
+        // Net of the carry-out like the sort total (P:12179): 371,05 − 41,50.
+        cost: 32_955,
+        varieties: [{ ...kv1.varieties[0]!, total: 32_955, deferred: 4_150 }],
+      },
+      ...mayaAnswer.parcels.slice(1),
+    ],
+  };
+  server.use(http.get(`${env.apiBaseUrl}/v1/finance/maya/overview`, () => ok(answer)));
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(`${MODULE_PATHS.finance}?tab=cost-price`);
+  await screen.findByText(t('finance.maya.title'));
+  const kv = screen.getByRole('button', { name: 'Alma bağı · Kvartal 1' }).parentElement!;
+  expect(within(kv).getByText('330 ₼')).toBeVisible();
+  // The fruit card cost (P:12264): 1 171,38 ₼ → «1 171 ₼».
+  expect(screen.getAllByText('1 171 ₼').length).toBeGreaterThan(0);
+  // Attention amounts (P:12191-12194).
+  await user.click(
+    screen.getByRole('button', { name: new RegExp(`${t('finance.maya.attention.show')}$`) }),
+  );
+  expect(screen.getByText(/1 311 ₼/)).toBeVisible();
+  expect(screen.getByText(/500 ₼/)).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Alma bağı · Kvartal 1' }));
+  expect(screen.getByText('71 ₼')).toBeVisible();
+  expect(screen.getAllByText('300 ₼').length).toBeGreaterThan(0);
+  // Gate G-1, G-2: «Cəmi» net of the carried part, 600 / ink (P:1660, P:12179).
+  const total = screen.getByText('330 ₼ · −42 ₼ növbəti sezona');
+  expect(total).toHaveClass('font-semibold', 'text-ink');
+});
+
+// Crew «Ödə» breakdown (F3 gate G-9; map wiki/prototype/Finance Payment Logic.md §2): a wage line is named by its
+// finance record and «{category} · {note}», the note «Avto — {Sİ} {task} ({kvartal})» (P:15192, P:16016-16044).
+test('crew «Ödə»: a wage line reads «{MS} · Əmək · Avto — Sİ-n task (kvartal)», piece part, note cut at 64 (P:15192, P:16027)', async () => {
+  // Gate G-4: a seed wage line has its record (Sİ-001 → MS-021, like every wage in the prototype).
+  // Gate G-1, G-2: a piece line adds « · işə görə: …» to the note, the note is cut at 64.
+  const piece = db.workEntries.find((entry) => entry.docNo === 'Sİ-002')!;
+  Object.assign(piece, {
+    payMode: 'PIECE',
+    pieceRate: 10,
+    pieceUnit: 'TREE',
+    piece: { mode: 'CREW', payQuantityMilli: 1_050_000, rows: [], rowRanges: null },
+  });
+  const { user } = await openCash();
+  await user.click(
+    await screen.findByRole('button', {
+      name: new RegExp(`^${t('finance.balances.payableExternal')}`),
+    }),
+  );
+  await user.click(
+    await screen.findByRole('button', {
+      name: t('finance.payment.titleOut', { party: 'Həmyəlidən gələnlər' }),
+    }),
+  );
+  const dialog = within(await screen.findByRole('dialog'));
+  const first = (await dialog.findByText('MS-021')).closest('li')!;
+  expect(
+    within(first).getByText('Əmək · Avto — Sİ-001 Budama (Şaftalı bağı · 1-ci kvartal)'),
+  ).toBeVisible();
+  const note = 'Avto — Sİ-002 Budama (Şaftalı bağı · 1-ci kvartal) · işə görə: 1050 ağac × 0,1 ₼';
+  const second = dialog.getByText('MS-022').closest('li')!;
+  expect(within(second).getByText(`Əmək · ${note.slice(0, 64)}`)).toBeVisible();
+});
+
+test('Məsrəf: a wage row reads like the prototype list «{kvartal}: {fmt} · hədəf · cərgə · qeyd: Avto — …» (P:8216-8222, P:15191)', async () => {
+  // Round 2 R2-1: the kvartal as «1-ci kvartal» (kvNameOf P:8216) and the amount in `fmt`; R2-2: the one target sort
+  // and the rows of the line.
+  const golden = db.workEntries.find((entry) => entry.docNo === 'Sİ-001')!;
+  Object.assign(golden, { varietyIds: ['var-f1-golden'], rowRanges: [{ fromRow: 46, toRow: 50 }] });
+  signInAs('sahib@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  const empty = { q: '', from: '', to: '', parcelId: '', categoryId: '', state: '' } as never;
+  const rows = await financeApi.expenses('f1', 'EXPENSE', 'ALL', empty, 50);
+  const wage = rows.items.find((item) => item.docNo === 'MS-021');
+  expect(wage?.description).toBe(
+    'Şaftalı bağı · 1-ci kvartal: 50\u00a0₼ · hədəf: Golden · cərgə 46-50 · qeyd: Avto — Sİ-001 Budama (Şaftalı bağı · 1-ci kvartal)',
+  );
+});
+
+test('Sərmayə: a set-up wage row reads «{party} · {note} · {kvartal} · {SR}» (P:8237, P:15190)', async () => {
+  // Round 2 R2-5: the Sərmayə path.
+  const entry = db.workEntries.find((item) => item.docNo === 'Sİ-001')!;
+  Object.assign(entry, { isCapex: true, wageDocNo: 'SR-050' });
+  signInAs('sahib@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  const empty = { q: '', from: '', to: '', parcelId: '', categoryId: '', state: '' } as never;
+  const rows = await financeApi.expenses('f1', 'CAPEX', 'ALL', empty, 50);
+  const wage = rows.items.find((item) => item.docNo === 'SR-050');
+  expect(wage?.description).toBe(
+    'Həmyəlidən gələnlər · Avto — Sİ-001 Budama (Şaftalı bağı · 1-ci kvartal) · Şaftalı bağı · 1-ci kvartal · SR-050',
+  );
+});
+
+test('crew «Ödə»: a per-worker piece note and the exact tree bracket counts each row once (P:15185, P:14965-14977)', async () => {
+  // Round 2 R2-5 / R2-3: «{name} {qty}×{rate}={amount}» per worker; rows «1-2 2-3» are 3 rows.
+  const each = db.workEntries.find((entry) => entry.docNo === 'Sİ-001')!;
+  Object.assign(each, {
+    payMode: 'PIECE',
+    pieceRate: 20,
+    pieceUnit: 'WORK',
+    piece: {
+      mode: 'EACH',
+      payQuantityMilli: 0,
+      rows: [{ name: 'Rauf Hüseynov', quantityMilli: 1_200_000, amount: 24_000 }],
+      rowRanges: null,
+    },
+  });
+  const crew = db.workEntries.find((entry) => entry.docNo === 'Sİ-002')!;
+  Object.assign(crew, {
+    payMode: 'PIECE',
+    pieceRate: 20,
+    pieceUnit: 'TREE',
+    piece: {
+      mode: 'CREW',
+      payQuantityMilli: 210_000,
+      rows: [],
+      rowRanges: [
+        { fromRow: 1, toRow: 2 },
+        { fromRow: 2, toRow: 3 },
+      ],
+    },
+  });
+  signInAs('sahib@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  const empty = { q: '', from: '', to: '', parcelId: '', categoryId: '', state: '' } as never;
+  const rows = await financeApi.expenses('f1', 'EXPENSE', 'ALL', empty, 50);
+  expect(rows.items.find((item) => item.docNo === 'MS-021')?.description).toContain(
+    'qeyd: Avto — Sİ-001 Budama (Şaftalı bağı · 1-ci kvartal) · işə görə: Rauf Hüseynov 1200×0,2=240',
+  );
+  expect(rows.items.find((item) => item.docNo === 'MS-022')?.description).toContain(
+    '· işə görə: 210 ağac × 0,2 ₼ (3 cərgədə 210 ağac (dəqiq))',
+  );
+});
+
+test('a manual Məsrəf number never repeats a wage record number (P:8213, P:15196-15197)', () => {
+  // Round 2 R2-4: one series per kind over the finance records and the wage / driver docs.
+  const wageDocs = db.workEntries.map((entry) => entry.wageDocNo).filter(Boolean);
+  expect(wageDocs).toContain('MS-021');
+  expect(wageDocs).not.toContain(nextFinanceDocNo('MS'));
+  expect(db.financeEvents.map((event) => event.docNo)).not.toContain(nextFinanceDocNo('MS'));
 });

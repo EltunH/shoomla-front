@@ -1,6 +1,7 @@
 import { http } from 'msw';
 import { z } from 'zod';
 import type { Role } from '@/features/auth';
+import type { WorkEntry } from '@/features/field-work';
 import type { Party } from '@/features/registry';
 import {
   cashbookKindSchema,
@@ -13,7 +14,8 @@ import {
   type WriteOffRow,
 } from '@/features/finance';
 import { env } from '@/shared/config/env';
-import { formatMoney } from '@/shared/lib/format';
+import { formatMoney, formatOrdinalAz } from '@/shared/lib/format';
+import { nextFinanceDocNo } from '../financeDocNo';
 import { db } from '../db';
 import type { StorageLot } from '../finance';
 import { EMPLOYEES, TASK_TYPES, WORKER_CATEGORIES } from '../fieldWork';
@@ -376,10 +378,13 @@ function wageRows(farmIds: string[], today: string) {
         .map((entry) => ({
           id: entry.id,
           kind: 'WAGE' as const,
-          docNo: entry.docNo,
+          // Named by its finance record and «{category} · {note}», the note «Avto — {Sİ} {task} ({kvartal})»
+          // (P:15192, P:16034; F3 gate G-9).
+          docNo: entry.wageDocNo ?? entry.docNo,
           businessDate: entry.businessDate,
           dueDate: addDays(entry.businessDate, WAGE_PERIOD_DAYS),
-          description: 'Əmək',
+          // The breakdown cuts the note at 64 (P:16027).
+          description: `${categoryName(`fc-${entry.farmId}-${entry.isCapex ? 'orchard-planting-labour' : 'labour'}`)} · ${wageNote(entry).slice(0, 64)}`,
           quantityGram: null,
           amount: -(entry.wageShare ?? 0),
           remaining: -(entry.wageShare ?? 0),
@@ -1207,6 +1212,56 @@ const parcelText = (id: string) => {
   const product = PRODUCTS.find((item) => item.id === parcel?.productId)?.name ?? '';
   return `${product} bağı · Kvartal ${String(parcel?.position ?? '')}`;
 };
+/**
+ * The wage record's note «Avto — {Sİ} {task} ({kvartal})[ · işə görə: …]» (P:15192 with `_cPcNote` P:15185): the piece
+ * part per worker «{name} {qty}×{rate}={amount}, …» or for the crew «{qty} {unit} × {rate} ₼» (+ the tree count when
+ * trees were paid on a row-unit task).
+ */
+const comma = (value: number) => String(value).replace('.', ',');
+/** A line's rows as the plan text «46-50 52» (the prototype keeps the typed text, P:15191). */
+const rangesText = (ranges: { fromRow: number; toRow: number }[] | null) =>
+  ranges?.length
+    ? ranges
+        .map((range) =>
+          range.fromRow === range.toRow
+            ? String(range.fromRow)
+            : `${String(range.fromRow)}-${String(range.toRow)}`,
+        )
+        .join(' ')
+    : null;
+function wageNote(entry: WorkEntry) {
+  const task = TASK_TYPES.find((type) => type.id === entry.taskTypeId);
+  const base = `Avto — ${entry.docNo} ${task?.name ?? ''} (${blockText(entry.parcelId)})`;
+  const piece = entry.payMode === 'PIECE' ? entry.piece : null;
+  if (!piece || entry.pieceRate === null) return base;
+  const rate = comma(entry.pieceRate / 100);
+  if (piece.mode === 'EACH') {
+    return `${base} · işə görə: ${piece.rows
+      .map(
+        (row) =>
+          `${row.name || 'işçi'} ${comma(row.quantityMilli / 1000)}×${rate}=${comma((row.amount ?? 0) / 100)}`,
+      )
+      .join(', ')}`;
+  }
+  const unit = entry.pieceUnit === 'TREE' ? 'ağac' : (task?.unit ?? '');
+  const rows = new Set(
+    (piece.rowRanges ?? []).flatMap((range) =>
+      Array.from({ length: range.toRow - range.fromRow + 1 }, (_, index) => range.fromRow + index),
+    ),
+  ).size;
+  const trees =
+    entry.pieceUnit === 'TREE' && task?.unit === 'cərgə' && rows > 0
+      ? ` (${String(rows)} cərgədə ${comma(piece.payQuantityMilli / 1000)} ağac (dəqiq))`
+      : '';
+  return `${base} · işə görə: ${comma(piece.payQuantityMilli / 1000)} ${unit} × ${rate} ₼${trees}`;
+}
+
+/** The prototype's kvartal block text «Alma bağı · 1-ci kvartal» (`w.block`). */
+const blockText = (id: string) => {
+  const parcel = db.parcels.find((item) => item.id === id);
+  const product = PRODUCTS.find((item) => item.id === parcel?.productId)?.name ?? '';
+  return `${product} bağı · ${formatOrdinalAz(parcel?.position ?? 0)} kvartal`;
+};
 /** «Obyekt» of a Sərmayə naming a group of kvartals (AN-120; `_groupOptsFor`, P:15314). */
 const objectGroupText = (item: FinanceEvent) => {
   if (!item.objectGroup) return null;
@@ -1219,7 +1274,7 @@ const linesText = (lines: ExpenseLine[]) =>
   lines
     .map((line) =>
       [
-        `${parcelText(line.parcelId)}: ${decimal(line.amount, 100)} ₼`,
+        `${blockText(line.parcelId)}: ${formatMoney(line.amount)}`,
         line.varietyId
           ? `hədəf: ${VARIETIES.find((item) => item.id === line.varietyId)?.name ?? ''}`
           : null,
@@ -1282,7 +1337,7 @@ function expenseRows(farmIds: string[]): ExpenseMockRow[] {
               [
                 party,
                 item.note,
-                item.lines?.[0] ? parcelText(item.lines[0].parcelId) : objectGroupText(item),
+                item.lines?.[0] ? blockText(item.lines[0].parcelId) : objectGroupText(item),
                 item.docNo,
                 item.voidReason ? `ləğv: ${item.voidReason}` : null,
               ]
@@ -1391,12 +1446,20 @@ function expenseRows(farmIds: string[]): ExpenseMockRow[] {
         partyId: category?.id ?? null,
         partyName: category?.name ?? null,
         partyType: category ? 'WORKER' : null,
-        description: [
-          'Sahə işi',
-          TASK_TYPES.find((item) => item.id === entry.taskTypeId)?.name ?? null,
-        ]
-          .filter(Boolean)
-          .join(' · '),
+        // Like the prototype's list rows (P:8217-8222, P:8237): a Məsrəf names its kvartal line and the note, a Sərmayə
+        // the party, the note, the kvartal and its doc (crew-pay gate G-3).
+        description: entry.isCapex
+          ? [category?.name, wageNote(entry), blockText(entry.parcelId), entry.wageDocNo]
+              .filter(Boolean)
+              .join(' · ')
+          : `${linesText([
+              {
+                parcelId: entry.parcelId,
+                varietyId: entry.varietyIds.length === 1 ? (entry.varietyIds[0] ?? null) : null,
+                rowRanges: rangesText(entry.rowRanges),
+                amount,
+              },
+            ])} · qeyd: ${wageNote(entry)}`,
         assignedByName: entry.responsibleName,
         paidByName: personName(entry.paidById),
         amount,
@@ -1963,6 +2026,8 @@ function mayaOverview(farmIds: string[]) {
         direct: own,
         share,
         total: own + share,
+        // R-07g per kvartal · sort is not mocked yet (plan row): the production maya of lots and shipments reads it.
+        deferred: 0,
         costPerKgE4: perKgE4(own + share, gram),
       };
     });
@@ -2873,11 +2938,9 @@ export const financeHandlers = [
     if (retry) return ok(retry, 201);
     const violation = expenseViolation(request, data);
     if (violation) return violation;
-    // `MS-` and `SR-` numbers run on from the seed (one series per organisation).
+    // `MS-` and `SR-` numbers run on from the seed and the wage docs (one series per kind, crew-pay gate R2-4).
     const series = data.kind === 'CAPEX' ? 'SR' : 'MS';
-    const sequence = String(
-      db.financeEvents.filter((item) => item.docNo.startsWith(`${series}-`)).length + 1,
-    ).padStart(3, '0');
+    const sequence = nextFinanceDocNo(series).slice(3);
     const record: FinanceEvent = {
       id: `ev-${series.toLowerCase()}-${sequence}`,
       farmId: data.farmId,
@@ -4050,9 +4113,7 @@ export const financeHandlers = [
       purchaseEventId: null,
     };
     if (data.isPurchase && purchase) {
-      const msNo = String(
-        db.financeEvents.filter((item) => item.docNo.startsWith('MS-')).length + 1,
-      ).padStart(3, '0');
+      const msNo = nextFinanceDocNo('MS').slice(3);
       const record: FinanceEvent = {
         id: `ev-ms-${msNo}`,
         farmId: data.farmId,

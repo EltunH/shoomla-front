@@ -868,7 +868,13 @@ export const mayaOverviewSchema = z.object({
           harvestGram: z.number().int(),
           direct: z.number().int(),
           share: z.number().int(),
+          /**
+           * Net of `deferred` (direct + share − deferred, P:12176-12178); the kvartal `cost`, its maya range and the fruit
+           * card figures are net too (P:12179, P:12207, P:12276), the Xərc-izahat stays gross (P:12682-12683).
+           */
           total: z.number().int(),
+          /** R-07g: cost carried to the next season (AN-135 on the Maya overview, inferred); 0 when none. */
+          deferred: z.number().int().default(0),
           costPerKgE4: z.number().int().nullable(),
         }),
       ),

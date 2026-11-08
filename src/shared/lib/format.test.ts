@@ -1,5 +1,6 @@
 import {
   formatDate,
+  formatManat,
   formatHectares,
   formatKg,
   formatMetres,
@@ -76,5 +77,19 @@ describe('formatOrdinalAz', () => {
     [21, '21-ci'],
   ])('%i -> %s', (n, expected) => {
     expect(formatOrdinalAz(n)).toBe(expected);
+  });
+});
+
+// Whole manat like the prototype's `fmt(Math.round(x))` (Maya gate G-5).
+describe('formatManat', () => {
+  test.each([
+    [40, '0 ₼'],
+    [50, '1 ₼'],
+    [250, '3 ₼'],
+    [99_950, '1 000 ₼'],
+    [123_449, '1 234 ₼'],
+    [-41_500, '−415 ₼'],
+  ])('%i -> %s', (qepik, expected) => {
+    expect(formatManat(qepik).replace(/\u00a0/g, ' ')).toBe(expected);
   });
 });

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useToggleSet } from '@/shared/hooks/useToggleSet';
 import { cn } from '@/shared/lib/cn';
-import { formatKg, formatMoney } from '@/shared/lib/format';
+import { formatKg, formatManat } from '@/shared/lib/format';
 import type { MayaOverview } from '../types';
 
 const NAMES_SHOWN = 4;
@@ -45,16 +45,16 @@ export function MayaAttention({ attention }: { attention: MayaOverview['attentio
       isWarning: false,
       title: t('finance.maya.attention.youngTitle', {
         count: young.parcels.length,
-        amount: formatMoney(young.cost),
+        amount: formatManat(young.cost),
       }),
       detail: [
         t('finance.maya.attention.youngDetail', {
-          amount: formatMoney(young.cost),
+          amount: formatManat(young.cost),
           list: young.parcels
             .map((row) =>
               t('finance.maya.attention.youngItem', {
                 name: row.name,
-                amount: formatMoney(row.cost),
+                amount: formatManat(row.cost),
                 year: row.productiveYear,
               }),
             )
@@ -77,10 +77,10 @@ export function MayaAttention({ attention }: { attention: MayaOverview['attentio
       isWarning: false,
       title: t('finance.maya.attention.noHarvestTitle', {
         count: noHarvest.parcels.length,
-        amount: formatMoney(noHarvest.amount),
+        amount: formatManat(noHarvest.amount),
       }),
       detail: t('finance.maya.attention.noHarvestDetail', {
-        amount: formatMoney(noHarvest.amount),
+        amount: formatManat(noHarvest.amount),
         list:
           noHarvest.parcels.slice(0, NAMES_SHOWN).join(', ') +
           (noHarvest.parcels.length > NAMES_SHOWN ? ' …' : ''),

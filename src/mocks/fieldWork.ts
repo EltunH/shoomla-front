@@ -262,7 +262,12 @@ function entry(seed: EntrySeed): WorkEntry {
     agronomy: null,
     attendeeIds: done ? (seed.staffIds ?? []) : [],
     wageStatus: done && crew.length ? (seed.wageStatus ?? 'PAYABLE') : null,
-    wageDocNo: null,
+    // Every wage has its finance record in the prototype (P:15187-15197): MS-0{20+n} for the seed's Sİ-n, clear of the
+    // finance seed's own MS numbers (crew-pay gate G-4).
+    wageDocNo:
+      done && crew.length
+        ? `MS-${String(20 + Number(seed.docNo.slice(3))).padStart(3, '0')}`
+        : null,
     isCapex: false,
     assignedById: done && crew.length ? 'emp-f1-1' : null,
     paidById: seed.wageStatus === 'PAID' ? 'emp-f1-1' : null,
