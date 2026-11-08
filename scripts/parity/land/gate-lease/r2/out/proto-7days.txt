@@ -1,0 +1,1 @@
+P 1280: {"text":"İcarə müqaviləsi 7 günə bitir (15 Noyabr 2026) — yeniləməni planlaşdırın.","box":[567,56],"spanTop":10,"firstGlyph":[11,33],"icon":[11,14],"iconCenterVsLineCenter":-1,"span":"block m 0px va baseline font Inter, system-ui, sans-serif","iconCss":"m 1px 0px 0px display block va baseline","boxCss":"flex border 1px pad 9px"}

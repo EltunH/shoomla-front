@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useTerm } from '@/features/farm-scope';
 import { usePartyPickerQuery } from '@/features/registry';
 import {
-  formatDate,
+  formatDateLong,
   formatHectares,
   formatMetres,
   formatMoney,
@@ -56,14 +56,14 @@ function LeaseTerms({ parcel, tenure }: { parcel: Parcel; tenure: ParcelTenure }
       ? t('land.tenure.noFee')
       : t('land.tenure.fee', { fee: formatMoney(tenure.leaseFee) }),
     annual == null ? null : t('land.tenure.annual', { amount: formatMoney(annual) }),
-    tenure.leasePay ? t(`land.tenure.pay.${tenure.leasePay}`) : null,
+    // «—» without a pay schedule (`leasePay || '—'`, P:10693).
+    tenure.leasePay ? t(`land.tenure.pay.${tenure.leasePay}`) : '—',
     tenure.contractNo ? t('land.tenure.contractNo', { no: tenure.contractNo }) : null,
-    tenure.leaseStart && tenure.leaseEnd
-      ? t('land.tenure.contract', {
-          start: formatDate(tenure.leaseStart),
-          end: formatDate(tenure.leaseEnd),
-        })
-      : null,
+    // Always printed, «—» for a missing date, the long date form (`leaseTermStr`, P:10692, audit LND-04).
+    t('land.tenure.contract', {
+      start: tenure.leaseStart ? formatDateLong(tenure.leaseStart) : '—',
+      end: tenure.leaseEnd ? formatDateLong(tenure.leaseEnd) : '—',
+    }),
   ];
   return <>{parts.filter(Boolean).join(' · ')}</>;
 }
@@ -72,16 +72,22 @@ function LeaseTerms({ parcel, tenure }: { parcel: Parcel; tenure: ParcelTenure }
 function LeaseExpiry({ tenure }: { tenure: ParcelTenure }) {
   const { t } = useTranslation();
   if (!tenure.banner || !tenure.leaseEnd) return null;
-  const date = formatDate(tenure.leaseEnd);
+  // The long date of the prototype's `dateAz` (P:10675-10678, P:7974).
+  const date = formatDateLong(tenure.leaseEnd);
   return (
-    <Callout tone="warning">
-      <span className="inline-flex items-center gap-2">
-        <CalendarClock aria-hidden className="size-4" />
+    // Orange box, one calendar-clock 14 at the text top (P:565-570): 12 below the cells (the column gap is 14), #fff7ed, border #fed7aa, radius 9, 9px 12px, 12px /
+    // 600 #9a3412, line 1.5.
+    <div
+      data-lease-notice
+      className="-mt-0.5 flex items-start gap-2 rounded-[9px] border border-caution-border bg-caution-tint px-3 py-[9px] text-[12px] leading-[1.5] font-semibold text-caution-ink"
+    >
+      <CalendarClock aria-hidden className="mt-px size-[14px] flex-none text-caution" />
+      <span>
         {tenure.banner === 'EXPIRED'
           ? t('land.tenure.expired', { date })
           : t('land.tenure.expiring', { date, days: tenure.remainingDays ?? 0 })}
       </span>
-    </Callout>
+    </div>
   );
 }
 

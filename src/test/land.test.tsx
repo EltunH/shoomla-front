@@ -449,7 +449,7 @@ test('the parcel card shows tenure, landowner and the backend lease amount', asy
   expect(await screen.findByText('İcarə — Quba Bələdiyyəsi')).toBeInTheDocument();
   expect(
     await screen.findByText(
-      '120 ₼/ha/il · illik 475,20 ₼ · İllik · müqavilə: 01.03.2021 → 01.03.2031',
+      '120 ₼/ha/il · illik 475,20 ₼ · İllik · müqavilə: 1 Mart 2021 → 1 Mart 2031',
     ),
   ).toBeInTheDocument();
 });
@@ -476,9 +476,72 @@ test('the lease expiry notice comes from the backend banner', async () => {
   signInAs('sahib@shoomla.az');
   renderApp(ROUTES.parcel('f1k3'));
 
+  // LND-04: the long date of the prototype's `dateAz` (P:10677, P:7974).
+  const notice = await screen.findByText(
+    'İcarə müqaviləsi 19 günə bitir (15 Noyabr 2026) — yeniləməni planlaşdırın.',
+  );
+  // Gate LND-04 G-2, G-3: one calendar-clock icon in an orange box, not the amber callout (P:565-570).
+  const box = notice.closest('[data-lease-notice]');
+  expect(box).not.toBeNull();
+  expect(box?.querySelectorAll('svg')).toHaveLength(1);
+});
+
+test('LND-04: an expired lease says so with the long date (P:10676)', async () => {
+  server.use(
+    http.get(`${env.apiBaseUrl}/v1/parcels/f1k3/tenure`, () =>
+      HttpResponse.json({
+        data: {
+          tenure: 'LEASE',
+          ownerPartyId: 'pty-l-01',
+          leaseFee: 11_000,
+          leasePay: 'ANNUAL',
+          contractNo: null,
+          leaseStart: '2016-11-15',
+          leaseEnd: '2026-10-15',
+          remainingDays: -24,
+          banner: 'EXPIRED',
+          updatedAt: '2026-09-24T08:00:00.000Z',
+        },
+      }),
+    ),
+  );
+  signInAs('sahib@shoomla.az');
+  renderApp(ROUTES.parcel('f1k3'));
   expect(
-    await screen.findByText(t('land.tenure.expiring', { days: 19, date: '15.11.2026' })),
+    await screen.findByText('İcarə müqaviləsinin vaxtı keçib (15 Oktyabr 2026) — yenilənməlidir.'),
   ).toBeInTheDocument();
+});
+
+// LND-04 (audit; map wiki/prototype/Land Tenure Archive Logic.md §2): the term is always printed, «—» for a missing
+// date, dates in the long form (P:10692).
+test.each([
+  ['2021-03-01', '2031-03-01', 'ANNUAL', 'İllik · müqavilə: 1 Mart 2021 → 1 Mart 2031'],
+  [null, '2031-03-01', 'ANNUAL', 'İllik · müqavilə: — → 1 Mart 2031'],
+  ['2021-03-01', null, 'ANNUAL', 'İllik · müqavilə: 1 Mart 2021 → —'],
+  // Gate LND-04 G-1: no pay schedule prints «—» (`leasePay || '—'`, P:10693).
+  [null, null, null, '— · müqavilə: — → —'],
+])('LND-04: the term of a lease %s → %s, pay %s', async (leaseStart, leaseEnd, leasePay, term) => {
+  server.use(
+    http.get(`${env.apiBaseUrl}/v1/parcels/f1k3/tenure`, () =>
+      HttpResponse.json({
+        data: {
+          tenure: 'LEASE',
+          ownerPartyId: 'pty-l-01',
+          leaseFee: 11_000,
+          leasePay,
+          contractNo: null,
+          leaseStart,
+          leaseEnd,
+          remainingDays: null,
+          banner: null,
+          updatedAt: '2026-09-24T08:00:00.000Z',
+        },
+      }),
+    ),
+  );
+  signInAs('sahib@shoomla.az');
+  renderApp(ROUTES.parcel('f1k3'));
+  expect(await screen.findByText(new RegExp(`· ${term}$`))).toBeInTheDocument();
 });
 
 test('a leased parcel needs a landowner before leaving the first step', async () => {

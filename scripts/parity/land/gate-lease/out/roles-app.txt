@@ -1,0 +1,6 @@
+sahib: {"url":"/orchards/f1k3","term":"110 ₼/ha/il · illik 202,31 ₼ · İllik · müqavilə: 15 Noyabr 2016 → 15 Noyabr 2026","notice":"İcarə müqaviləsi 7 günə bitir (15 Noyabr 2026) — yeniləməni planlaşdırın.","h1":"Bağlar & Torpaq"}
+muhasib: {"url":"/orchards/f1k3","term":"110 ₼/ha/il · illik 202,31 ₼ · İllik · müqavilə: 15 Noyabr 2016 → 15 Noyabr 2026","notice":"İcarə müqaviləsi 7 günə bitir (15 Noyabr 2026) — yeniləməni planlaşdırın.","h1":"Bağlar & Torpaq"}
+menecer: {"url":"/orchards/f1k3","term":"110 ₼/ha/il · illik 202,31 ₼ · İllik · müqavilə: 15 Noyabr 2016 → 15 Noyabr 2026","notice":"İcarə müqaviləsi 7 günə bitir (15 Noyabr 2026) — yeniləməni planlaşdırın.","h1":"Bağlar & Torpaq"}
+aqronom: {"url":"/orchards","term":null,"notice":null,"h1":"Bağlar & Torpaq"}
+operator: {"url":"/field-work","term":null,"notice":null,"h1":"Sahə işləri"}
+baxis: {"url":"/orchards/f1k3","term":"110 ₼/ha/il · illik 202,31 ₼ · İllik · müqavilə: 15 Noyabr 2016 → 15 Noyabr 2026","notice":"İcarə müqaviləsi 7 günə bitir (15 Noyabr 2026) — yeniləməni planlaşdırın.","h1":"Bağlar & Torpaq"}
