@@ -33,9 +33,27 @@ function useSectionText(parcel: Parcel) {
       level3 === t('farm.terms.level3')
         ? t('land.detail.noSections')
         : t('land.detail.noSectionsCustom');
-    const [only] = parcel.rowGroups;
-    if (parcel.rowGroups.length !== 1 || !only) return none;
-    return t('land.detail.noSectionsLength', { none, length: formatMetres(only.lengthCm) });
+    // «Seksiyasız · {rowLenOf} m[ (ən uzun)]» (P:10671): the longest row when the groups differ.
+    const length = t('land.detail.noSectionsLength', {
+      none,
+      length: formatMetres(parcel.rowLengthCm),
+    });
+    return parcel.rowGroups.length > 1 ? `${length} ${t('land.detail.longest')}` : length;
+  }
+  // Several groups: the cuts and each group's section count (P:10673-10674; LND-28); without the backend counts
+  // (AN-153) the cuts alone, never the one-group text (gate G-4).
+  if (parcel.rowGroups.length > 1) {
+    const lengths = sections.map(formatMetres).join(' + ');
+    const text = parcel.groupSectionCounts
+      ? t('land.detail.sectionsGroups', {
+          lengths,
+          counts: parcel.groupSectionCounts.join(' / '),
+          term: level3.toLocaleLowerCase('az'),
+        })
+      : t('land.detail.sectionsCuts', { lengths });
+    return parcel.sectionGapCm === 0
+      ? text
+      : text + t('land.detail.gapValue', { gap: formatMetres(parcel.sectionGapCm) });
   }
   const text = t('land.detail.sectionsValue', {
     count: sections.length,
@@ -164,17 +182,24 @@ export function ParcelAttributes({ parcel, tenure, varieties }: ParcelAttributes
       {parcel.rowGroups.length > 1 && (
         // 13px under the block above, a 1px rule and 12px inside (P:602; land note gate G-1).
         <div data-row-groups className="-mt-px border-t border-divider pt-3">
-          <p className="mb-2 text-[11px] text-subtle">{t('land.detail.rowGroups')}</p>
-          <ul className="flex flex-wrap gap-2">
+          <p className="mb-1.5 text-[11px] text-subtle">{t('land.detail.rowGroups')}</p>
+          <ul className="flex flex-wrap gap-[7px]">
             {parcel.rowGroups.map((group, index) => (
               <li
                 key={index}
-                className="rounded-chip border border-border bg-canvas px-[10px] py-1 text-label font-semibold text-ink-3 tnum"
+                className="rounded-[8px] border border-brand-100 bg-brand-50 px-[11px] py-[5px] text-[12px] font-semibold text-brand-800 tnum"
               >
                 {t('land.detail.rowGroupChip', {
                   rows: formatNumber(group.rowCount),
                   length: formatMetres(group.lengthCm),
                 })}
+                {/* «· {n} seksiya» when the kvartal has sections (P:10704). */}
+                {parcel.groupSectionCounts?.[index]
+                  ? t('land.detail.rowGroupSections', {
+                      count: parcel.groupSectionCounts[index],
+                      term: level3.toLocaleLowerCase('az'),
+                    })
+                  : null}
               </li>
             ))}
           </ul>

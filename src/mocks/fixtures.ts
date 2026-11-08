@@ -245,7 +245,10 @@ export const LAKES: { id: string; farmId: string; name: string; source: string |
   { id: 'lake-f1-2', farmId: 'f1', name: 'Göl №2', source: 'Quyu / artezian' },
 ];
 
-export type ParcelSeed = Omit<Parcel, 'areaM2' | 'treeCount' | 'rowCount' | 'rowLengthCm'>;
+export type ParcelSeed = Omit<
+  Parcel,
+  'areaM2' | 'treeCount' | 'rowCount' | 'rowLengthCm' | 'groupSectionCounts'
+>;
 
 function parcelSeed(
   seed: Pick<

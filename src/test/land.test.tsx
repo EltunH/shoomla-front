@@ -751,3 +751,99 @@ test('land detail: a parcel without a material note shows no note box (land note
   await screen.findByText(i18n.t('land.detail.startPoint'));
   expect(document.querySelector('[data-material-note]')).toBeNull();
 });
+
+test('LND-28: several row groups: section text «Kəsiklər … · qruplar üzrə a / b seksiya», full caption, green chips with the section count (P:10671-10674, P:601-610)', async () => {
+  const parcel = db.parcels.find((item) => item.id === 'f1k1')!;
+  Object.assign(parcel, {
+    rowGroups: [
+      { rowCount: 2, lengthCm: 11_800 },
+      { rowCount: 50, lengthCm: 30_500 },
+    ],
+    sectionLengthsCm: [10_000, 10_000, 10_000, 10_000],
+    sectionGapCm: 0,
+  });
+  signInAs('sahib@shoomla.az');
+  renderApp(ROUTES.parcel('f1k1'));
+  // clipSegs (P:7231): 118 m spans 2 sections, 305 m spans 4.
+  expect(
+    await screen.findByText('Kəsiklər 100 + 100 + 100 + 100 m · qruplar üzrə 2 / 4 seksiya'),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByText('Cərgə qrupları — hər qrupun öz uzunluğu və seksiya sayı'),
+  ).toBeInTheDocument();
+  const chip = screen.getByText('50 cərgə × 305 m · 4 seksiya');
+  expect(chip).toHaveClass('bg-brand-50', 'border-brand-100', 'text-brand-800');
+});
+
+test('LND-28: several row groups without sections: «Seksiyasız · {longest} m (ən uzun)» (P:10671)', async () => {
+  const parcel = db.parcels.find((item) => item.id === 'f1k1')!;
+  Object.assign(parcel, {
+    rowGroups: [
+      { rowCount: 2, lengthCm: 11_800 },
+      { rowCount: 50, lengthCm: 15_300 },
+    ],
+    sectionLengthsCm: null,
+    // The backend's longest row (AN-138).
+    rowLengthCm: 15_300,
+  });
+  signInAs('sahib@shoomla.az');
+  renderApp(ROUTES.parcel('f1k1'));
+  expect(await screen.findByText('Seksiyasız · 153 m (ən uzun)')).toBeInTheDocument();
+  expect(screen.getByText('50 cərgə × 153 m')).toBeInTheDocument();
+});
+
+describe('LND-28 round 1 (land row groups gate G-1..G-4)', () => {
+  const setGroups = (lengths: number[], sections: number[] | null, gapCm = 0) =>
+    Object.assign(
+      db.parcels.find((item) => item.id === 'f1k1')!,
+      {
+        rowGroups: lengths.map((lengthCm, index) => ({ rowCount: index + 1, lengthCm })),
+        sectionLengthsCm: sections,
+        sectionGapCm: gapCm,
+        rowLengthCm: Math.max(...lengths),
+      },
+    );
+
+  test('a gap, a group shorter than one section, the 1 cm tolerance of clipSegs (P:7231, P:10673-10674)', async () => {
+    // 200,01 m over 100 m sections spans 2 (rem ≤ 0,01 m stops), 50 m spans 1.
+    setGroups([20_001, 5_000], [10_000, 10_000, 10_000], 600);
+    signInAs('sahib@shoomla.az');
+    renderApp(ROUTES.parcel('f1k1'));
+    expect(
+      await screen.findByText(
+        'Kəsiklər 100 + 100 + 100 m · qruplar üzrə 2 / 1 seksiya · ara boşluq 6 m',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByText('2 cərgə × 50 m · 1 seksiya')).toBeInTheDocument();
+  });
+
+  test('without the backend counts the cuts show without them, not the one-group text (G-4)', async () => {
+    setGroups([11_800, 30_500], [10_000, 10_000, 10_000, 10_000]);
+    const parcel = db.parcels.find((item) => item.id === 'f1k1')!;
+    signInAs('sahib@shoomla.az');
+    server.use(
+      http.get(`${env.apiBaseUrl}/v1/parcels/f1k1`, () =>
+        HttpResponse.json({ data: { ...parcel, groupSectionCounts: null, tenure: 'OWNED' } }),
+      ),
+    );
+    renderApp(ROUTES.parcel('f1k1'));
+    expect(await screen.findByText('Kəsiklər 100 + 100 + 100 + 100 m')).toBeInTheDocument();
+  });
+
+  test('a tenant term: the text and chips use it (P:8829-8840)', async () => {
+    const { FARM_SETTINGS } = await import('@/mocks/fixtures');
+    const term = FARM_SETTINGS.f1!.terminologyL3;
+    FARM_SETTINGS.f1!.terminologyL3 = 'Blok';
+    try {
+      setGroups([11_800, 30_500], [10_000, 10_000, 10_000, 10_000]);
+      signInAs('sahib@shoomla.az');
+      renderApp(ROUTES.parcel('f1k1'));
+      expect(
+        await screen.findByText('Kəsiklər 100 + 100 + 100 + 100 m · qruplar üzrə 2 / 4 blok'),
+      ).toBeInTheDocument();
+      expect(screen.getByText('2 cərgə × 305 m · 4 blok')).toBeInTheDocument();
+    } finally {
+      FARM_SETTINGS.f1!.terminologyL3 = term;
+    }
+  });
+});

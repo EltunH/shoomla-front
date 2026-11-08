@@ -14,7 +14,8 @@ function segmentsOf(lengthCm: number, sectionLengthsCm: number[] | null) {
   const pieces: number[] = [];
   let left = lengthCm;
   for (const section of sectionLengthsCm) {
-    if (left <= 0) break;
+    // `clipSegs` stops at a rest of 0,01 m (P:7231; land row groups gate G-3).
+    if (left <= 1) break;
     pieces.push(Math.min(section, left));
     left -= section;
   }
@@ -26,9 +27,17 @@ function groupFigures(group: RowGroup, geometry: Geometry) {
   const sectionTrees = pieces.map((piece) => Math.round(piece / geometry.treeSpacingCm));
   const treesPerRow = group.treesPerRow ?? sectionTrees.reduce((sum, trees) => sum + trees, 0);
   // The gap between sections is not planted but is land (LAND_SPEC 3.1 step 3).
-  const landLengthCm = group.lengthCm + geometry.sectionGapCm * (pieces.length - 1);
+  const landLengthCm = group.lengthCm + geometry.sectionGapCm * Math.max(0, pieces.length - 1);
   return { pieces, sectionTrees, treesPerRow, landLengthCm };
 }
+
+/** Sections each row group spans (`clipSegs` P:7231, AN-153); null without sections. */
+export const groupSectionCounts = (geometry: Geometry) =>
+  geometry.sectionLengthsCm
+    ? geometry.rowGroups.map(
+        (group) => segmentsOf(group.lengthCm, geometry.sectionLengthsCm).length,
+      )
+    : null;
 
 export function parcelFigures(geometry: Geometry) {
   let areaCm2 = 0;
@@ -42,7 +51,13 @@ export function parcelFigures(geometry: Geometry) {
     rowCount += group.rowCount;
     rowLengthCm = Math.max(rowLengthCm, group.lengthCm);
   }
-  return { areaM2: Math.round(areaCm2 / 10_000), treeCount, rowCount, rowLengthCm };
+  return {
+    areaM2: Math.round(areaCm2 / 10_000),
+    treeCount,
+    rowCount,
+    rowLengthCm,
+    groupSectionCounts: groupSectionCounts(geometry),
+  };
 }
 
 export function parcelRows(geometry: Geometry): ParcelRowGroup[] {

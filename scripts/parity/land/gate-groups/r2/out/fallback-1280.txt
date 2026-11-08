@@ -1,0 +1,3 @@
+A 1280 f2k4 counts null: {"value":"Kəsiklər 60 + 40 m","chips":["10 cərgə × 100 m","10 cərgə × 60 m"]}
+A 1280 f2k1 counts null: {"value":"Kəsiklər 110 + 95 m · ara boşluq 2,5 m","chips":["10 cərgə × 205 m","5 cərgə × 150 m"]}
+A 1280 f2k3 counts null: {"value":"2 blok · 60 + 60 m","chips":[]}

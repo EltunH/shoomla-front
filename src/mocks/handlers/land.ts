@@ -11,7 +11,7 @@ import {
 import { env } from '@/shared/config/env';
 import { db, withFigures } from '../db';
 import { FARMS, LAKES, PRODUCTS } from '../fixtures';
-import { parcelRows, parcelRuleViolation } from '../land';
+import { groupSectionCounts, parcelRows, parcelRuleViolation } from '../land';
 import { applyImpact, parcelImpact } from '../parcelImpact';
 import { createdNote, editNote, renumberNote } from '../parcelNotes';
 import { parcelPreview, trellisPreview, validGroups } from '../parcelPreview';
@@ -138,6 +138,7 @@ const siblingsOf = (farmId: string, productId: string) =>
 // AN-24: the list and card carry the tenure type, which the real backend only has on /tenure.
 const withTenure = (parcel: Parcel): Parcel => ({
   ...parcel,
+  groupSectionCounts: groupSectionCounts(parcel),
   tenure: tenureCard(parcel.id).tenure,
 });
 

@@ -39,6 +39,11 @@ export const parcelSchema = z.object({
   rowCount: z.number().int(),
   /** NOT IN BACKEND YET (docs/API_NEEDS.md AN-138): the longest row, cm (prototype `rowLenOf`, P:7226). */
   rowLengthCm: z.number().int(),
+  /**
+   * NOT IN BACKEND YET (docs/API_NEEDS.md AN-153): sections each row group's length spans (`clipSegs`, P:7231), in
+   * `rowGroups` order; null without sections.
+   */
+  groupSectionCounts: z.array(z.number().int()).nullable().default(null),
   /** NOT IN BACKEND YET (docs/API_NEEDS.md AN-24): tenure type for the list's Mülkiyyət column. */
   tenure: tenureTypeSchema.optional(),
   /** NOT IN BACKEND YET (docs/API_NEEDS.md AN-132): who created the parcel; null for old records. (inferred) */

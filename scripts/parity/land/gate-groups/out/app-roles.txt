@@ -1,0 +1,7 @@
+sahib: {"url":"/orchards/f1k1","value":"Kəsiklər 100 + 100 + 100 + 100 m · qruplar üzrə 2 / 4 seksiya","caption":"Cərgə qrupları — hər qrupun öz uzunluğu və seksiya sayı","chips":["2 cərgə × 118 m · 2 seksiya","50 cərgə × 305 m · 4 seksiya"]}
+muhasib: {"url":"/orchards/f1k1","value":"Kəsiklər 100 + 100 + 100 + 100 m · qruplar üzrə 2 / 4 seksiya","caption":"Cərgə qrupları — hər qrupun öz uzunluğu və seksiya sayı","chips":["2 cərgə × 118 m · 2 seksiya","50 cərgə × 305 m · 4 seksiya"]}
+menecer: {"url":"/orchards/f1k1","value":"Kəsiklər 100 + 100 + 100 + 100 m · qruplar üzrə 2 / 4 seksiya","caption":"Cərgə qrupları — hər qrupun öz uzunluğu və seksiya sayı","chips":["2 cərgə × 118 m · 2 seksiya","50 cərgə × 305 m · 4 seksiya"]}
+aqronom: {"url":"/orchards","value":null,"caption":null,"chips":[]}
+operator: {"url":"/field-work","value":null,"caption":null,"chips":[]}
+baxis: {"url":"/orchards/f1k1","value":"Kəsiklər 100 + 100 + 100 + 100 m · qruplar üzrə 2 / 4 seksiya","caption":"Cərgə qrupları — hər qrupun öz uzunluğu və seksiya sayı","chips":["2 cərgə × 118 m · 2 seksiya","50 cərgə × 305 m · 4 seksiya"]}
+aqronom: {"url":"/orchards","value":null,"caption":null,"chips":[]}

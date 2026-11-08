@@ -1,0 +1,48 @@
+A 1280 A tolerance: 100 × 300 m + 100 × 200,01 m over 3 × 100 m, gap 6: {
+ "size": "19,7 ha · tutum 16 500 ağac · 200 cərgə",
+ "section": "Kəsiklər 100 + 100 + 100 m · qruplar üzrə 3 / 2 blok · ara boşluq 6 m",
+ "chips": [
+  "100 cərgə × 300 m · 3 blok",
+  "100 cərgə × 200,01 m · 2 blok"
+ ],
+ "rowGroups": [
+  "Cərgə 1–100 | 300 m | ≈ 99 ağac |  | 1-ci blok · 100 m · 33 ağac | 2-ci blok · 100 m · 33 ağac | 3-cü blok · 100 m · 33 ağac",
+  "Cərgə 101–200 | 200,01 m | ≈ 66 ağac |  | 1-ci blok · 100 m · 33 ağac | 2-ci blok · 100 m · 33 ağac"
+ ]
+}
+A 1280 B 2 cm rest: 100 × 300 m + 100 × 200,02 m over 3 × 100 m, gap 6: {
+ "size": "19,9 ha · tutum 16 500 ağac · 200 cərgə",
+ "section": "Kəsiklər 100 + 100 + 100 m · qruplar üzrə 3 / 3 blok · ara boşluq 6 m",
+ "chips": [
+  "100 cərgə × 300 m · 3 blok",
+  "100 cərgə × 200,02 m · 3 blok"
+ ],
+ "rowGroups": [
+  "Cərgə 1–100 | 300 m | ≈ 99 ağac |  | 1-ci blok · 100 m · 33 ağac | 2-ci blok · 100 m · 33 ağac | 3-cü blok · 100 m · 33 ağac",
+  "Cərgə 101–200 | 200,02 m | ≈ 66 ağac |  | 1-ci blok · 100 m · 33 ağac | 2-ci blok · 100 m · 33 ağac | 3-cü blok · 0,02 m · 0 ağac"
+ ]
+}
+A 1280 C 1 cm row: 100 × 300 m + 1 × 0,01 m over 3 × 100 m, gap 6: {
+ "size": "11,9 ha · tutum 9 900 ağac · 101 cərgə",
+ "section": "Kəsiklər 100 + 100 + 100 m · qruplar üzrə 3 / 0 blok · ara boşluq 6 m",
+ "chips": [
+  "100 cərgə × 300 m · 3 blok",
+  "1 cərgə × 0,01 m"
+ ],
+ "rowGroups": [
+  "Cərgə 1–100 | 300 m | ≈ 99 ağac |  | 1-ci blok · 100 m · 33 ağac | 2-ci blok · 100 m · 33 ağac | 3-cü blok · 100 m · 33 ağac",
+  "Cərgə 101 | 0,01 m | ≈ 0 ağac"
+ ]
+}
+A 1280 D float: 10 × 210 m + 10 × 105,01 m over 105 + 105 m, gap 0: {
+ "size": "1,2 ha · tutum 1 050 ağac · 20 cərgə",
+ "section": "Kəsiklər 105 + 105 m · qruplar üzrə 2 / 1 blok",
+ "chips": [
+  "10 cərgə × 210 m · 2 blok",
+  "10 cərgə × 105,01 m · 1 blok"
+ ],
+ "rowGroups": [
+  "Cərgə 1–10 | 210 m | ≈ 70 ağac |  | 1-ci blok · 105 m · 35 ağac | 2-ci blok · 105 m · 35 ağac",
+  "Cərgə 11–20 | 105,01 m | ≈ 35 ağac |  | 1-ci blok · 105 m · 35 ağac"
+ ]
+}
