@@ -767,3 +767,12 @@ Back to [[index]].
   restore by line number and diff against HEAD.
 - Gate cost: F3 about 221k + 200k, R1 about 246k + 223k tokens. Verify green (582 tests).
 
+## [2026-11-08] build | A3-rest AR-28 sign-in without any module
+- Inventory `docs/inventory/auth-no-module.md` (7 rows), AN-148, owner Q62; test `authNoModule.test.tsx` (the landing
+  mocked in a fresh module graph: `vi.resetModules` + `vi.doMock`, because the test setup has already loaded auth).
+- Round 1: the toast kind (`_toastKind` makes it green), the toast place and role label (Q62), a late logout ending the
+  next session. Round 2: the refused user kept a session until the logout answered; now it ends at once and the lock
+  is global. Closeout with tests.
+- Lesson: a `vi.mock` in a test file is too late for a module the setup file already imported; reset the graph.
+- Gate cost about 157k + 130k tokens. Verify green (583 tests).
+

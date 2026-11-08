@@ -180,3 +180,5 @@ effective permissions per module (AN-12; the prototype's default matrix and `cfg
 landing module and «no module» answer (AR-28), the sign-in / sign-out audit rows, the password-reset mail (the
 prototype sends nothing), and the support session with its expiry and extension cap (Super Admin, AR-30, later phase).
 Pure input checks may stay in the form: e-mail format and a non-empty password before the request.
+
+AR-28 (2026-11-08): the «no module» refusal was measured live (gate `scripts/parity/shell/gate-ar28/`): a green success toast ««Operator (briqadir)» roluna …», only in the shell (P:4014), no session.

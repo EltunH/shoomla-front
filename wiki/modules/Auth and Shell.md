@@ -5,6 +5,11 @@ tags: [module, auth, shell, farm-scope, routing]
 ---
 # Auth and Shell
 
+> **A3-rest AR-28 (2026-11-08): sign-in of a role without any module.** Inventory `docs/inventory/auth-no-module.md`
+> (2 rounds + closeout, `60c115a`): the prototype's green toast ««{role}» roluna hələ heç bir modul icazəsi verilməyib —
+> Sahib matrisdə açmalıdır.», no session (the local session ends at once), the login form locked while the logout runs
+> (`useIsLoggingOut`, global). Owner Q62 (toast on the login screen, role label); AN-148 (sign-in audit rows).
+
 Sign-in, session, role gating, orchard selection and the app frame (top bar, sidebar, mobile menu, routes, error
 pages) that every module renders inside. Built in phase 5 (repo commit 635ab82), cookie session in 1968385 and
 7a487ad, aligned with the prototype in phase 12. Status row in [[Module Status]]; role rules in
