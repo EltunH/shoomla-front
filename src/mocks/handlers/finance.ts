@@ -2468,11 +2468,13 @@ function mayaFiltered(farmIds: string[], query: URLSearchParams) {
   );
 }
 
-/** «{cat} (avto — iş haqqı)» for a wage record (P:12563-12565). */
+/** «{cat} (avto — iş haqqı)» for a wage record, «{cat} (maaş)» for a monthly salary (P:12563-12565). */
 const mayaDescription = (event: FinanceEvent) =>
   WAGE_EVENTS.has(event)
     ? `${categoryName(event.categoryId)} (avto — iş haqqı)`
-    : categoryName(event.categoryId);
+    : event.docNo.startsWith('MW-')
+      ? `${categoryName(event.categoryId)} (maaş)`
+      : categoryName(event.categoryId);
 
 /** One row per record, newest first (P:12440, P:12445). */
 function mayaRecords(lines: MayaLineRow[]) {

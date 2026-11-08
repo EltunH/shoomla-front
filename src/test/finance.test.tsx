@@ -4698,3 +4698,28 @@ test('driver-pay record closeout: the current user picked as «Tapşırıq verə
   expect(crew.assignedByName).toBe('Elçin Şəfa');
   expect(crew.paidByName).toBe('Elçin Şəfa');
 });
+
+test('Maya Xərc-izahat: a monthly salary record reads «{cat} (maaş)» (Maya wage gate G-12, P:12563-12565)', async () => {
+  signInAs('sahib@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  const base = db.financeEvents.find((item) => item.docNo === 'MS-002')!;
+  db.financeEvents.push({
+    ...base,
+    id: 'ev-mw-900',
+    docNo: 'MW-900',
+    categoryId: 'fc-f1-labour',
+    partyId: 'emp-f1-1',
+    lines: null,
+    amount: 50_000,
+    shipmentIds: null,
+    lotIds: null,
+    purchaseLotId: null,
+    status: 'CONFIRMED',
+    businessDate: '2026-10-15',
+  });
+  const none = { parcelId: '', varietyId: '', type: '', q: '', categoryId: '' } as const;
+  const explain = await financeApi.mayaExplain('f1', none, 200);
+  expect(explain.records.find((record) => record.docNo === 'MW-900')?.description).toBe(
+    'Əmək (maaş)',
+  );
+});
