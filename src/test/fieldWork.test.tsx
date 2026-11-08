@@ -2762,10 +2762,18 @@ test('plan drawer: after a backend refusal the focus is on the field or back on 
   // R-17: the date field that the answer names.
   await waitFor(() => expect(document.activeElement).toHaveAttribute('type', 'date'));
   answer = 'N2';
-  await user.click(drawer.getByRole('button', { name: t('common.actions.save') }));
-  await waitFor(() =>
-    expect(document.activeElement).toBe(
-      drawer.getByRole('button', { name: t('common.actions.save') }),
-    ),
-  );
+  // A browser drops the focus of a button that turns disabled to the body a few ms later (Chrome measured 2026-11-08:
+  // disabled at 67 ms, BODY at 72 ms); jsdom keeps it, which hid the bug (live focus stayed on BODY). Do the same.
+  const save = drawer.getByRole('button', { name: t('common.actions.save') });
+  const observer = new MutationObserver(() => {
+    if (!save.hasAttribute('disabled')) return;
+    setTimeout(() => {
+      if (document.activeElement === save) save.blur();
+    }, 5);
+  });
+  observer.observe(save, { attributes: true, attributeFilter: ['disabled'] });
+  await user.click(save);
+  await waitFor(() => expect(save).not.toBeDisabled());
+  await waitFor(() => expect(document.activeElement).toBe(save));
+  observer.disconnect();
 });

@@ -13,7 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import type { ParseKeys } from 'i18next';
-import { useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
@@ -211,6 +211,20 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
   const lockDate = useFarmLockDates([farmId])?.[0] ?? null;
   const fieldError = useFieldError();
   const create = useCreatePlanMutation(farmId);
+  // A refusal never leaves the focus on the page body (check-order gate G-5): the field it names keeps it, else
+  // «Saxla» takes it back. The button was disabled while the request ran, and a browser drops a disabled control's
+  // focus to the body a frame later (measured 2026-11-08), so this waits for the enabled button and that frame.
+  const [refusals, setRefusals] = useState(0);
+  const isSaving = create.isPending;
+  useEffect(() => {
+    if (refusals === 0 || isSaving) return;
+    const frame = requestAnimationFrame(() => {
+      const save = document.getElementById(saveId);
+      const active = document.activeElement;
+      if (save && (active === document.body || active === save || active === null)) save.focus();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [refusals, isSaving, saveId]);
   // One idempotency key per drawer: a retried POST after a lost response does not plan the day twice (PF F-g).
   const [clientUuid] = useState(() => crypto.randomUUID());
   // The day-over reason (P:5237): outside the form values, so it never goes to the preview.
@@ -382,11 +396,7 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
   };
 
   const handleError = (error: unknown) => {
-    // A refusal never leaves the focus on the page body (the save button was disabled while it ran; check-order gate
-    // G-5): the field it names takes it, else «Saxla» once it is enabled again.
-    setTimeout(() => {
-      if (document.activeElement === document.body) document.getElementById(saveId)?.focus();
-    }, 0);
+    setRefusals((count) => count + 1);
     if (isApiError(error) && error.code === 'VALIDATION') {
       if (error.rule === 'R-17' || error.field === 'date') {
         form.setError(
