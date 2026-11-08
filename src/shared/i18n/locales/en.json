@@ -2378,6 +2378,7 @@
         "RETRO": "old record"
       },
       "payableGroup": "To be paid — records with debt left ({{count}})",
+      "payTitle": "Pay the debt",
       "allGroup": "All expenses",
       "colParty": "Party / Doc",
       "colDate": "Date",

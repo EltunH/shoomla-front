@@ -2378,6 +2378,7 @@
         "RETRO": "köhnə qeyd"
       },
       "payableGroup": "Ödəniləsilər — borc qalan qeydlər ({{count}})",
+      "payTitle": "Borcu ödə",
       "allGroup": "Bütün məsrəflər",
       "colParty": "Tərəf / Sənəd",
       "colDate": "Tarix",

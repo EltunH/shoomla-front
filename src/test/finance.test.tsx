@@ -1658,7 +1658,7 @@ test('Məsrəf roles: Baxış sees one list without actions; Mühasib voids even
     rowOf('Həmyəlidən gələnlər 2 nəfər · MS-021').getByRole('button', {
       name: t('finance.payment.titleOut', { party: 'Həmyəlidən gələnlər 2 nəfər' }),
     }),
-  ).toBeVisible();
+  ).toHaveAttribute('title', 'Borcu ödə');
   cleanup();
 
   await openExpenses('muhasib@shoomla.az');

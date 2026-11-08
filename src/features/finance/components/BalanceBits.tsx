@@ -99,6 +99,8 @@ export function PayButton({
           payee.direction === 'OUT' ? 'finance.payment.titleOut' : 'finance.payment.titleIn',
           { party: payee.partyName },
         )}
+        // A Məsrəf row's «Ödə» says what it does on hover (P:1860; driver gate G-8).
+        title={look === 'row' ? t('finance.expenses.payTitle') : undefined}
         className={cn(
           'inline-flex flex-none items-center whitespace-nowrap pointer-coarse:min-h-11',
           PAY_LOOK[look],
