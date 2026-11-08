@@ -656,3 +656,22 @@ Ids are stable; code comments cite Q1 and Q3.
 - App: the same (session store `useJournalViewStore`); a reload resets it on both sides.
 - Default applied: a) as the prototype (kept). Alternative: b) a sign-out clears the view (privacy of the search text and
   filters between users of one device).
+
+### Q67 (OQ-46) - Wage record party: name the monthly staff group? - DEFAULT APPLIED
+
+- Added 2026-11-08 (driver-pay record gate G-7).
+- Prototype: the party of a wage record lists every worker group by its `who`, monthly ones too: «Həmyəlidən gələnlər +
+  Daimi briqada · 5 nəfər» (P:14185, P:14016).
+- App: monthly staff are named employees picked on the line, with no group label; the party counts their heads but names
+  only the day-wage categories («Həmyəlidən gələnlər · 5 nəfər» style).
+- Default applied: a) count without a name. Alternatives: b) add «Daimi işçilər» as the name of the monthly part; c) list
+  the monthly staff by name.
+
+### Q68 (OQ-47) - Void of an automatic wage / driver record from the Məsrəf list - DEFAULT APPLIED
+
+- Added 2026-11-08 (wage detail gate G-7, driver-pay gate G-6).
+- Prototype: «Ləğv et» on an automatic wage or driver record voids it directly (P:16267-16319), the work line stays
+  completed.
+- App: an automatic record cannot be voided from the list; the source line is the place to change it.
+- Default applied: a) as the app (no direct void). Alternative: b) as the prototype (void the record, the line keeps its
+  fact).

@@ -1192,9 +1192,14 @@ export const fieldWorkHandlers = [
     const wageDocNo = wageStatus
       ? nextFinanceDocNo(body.data.isCapex === true ? 'SR' : 'MS')
       : null;
-    if (wageDocNo) db.wageAuthors.set(found.id, userFromRequest(request)?.name ?? '');
     const driver = driverPayOf(found, machineHoursMilli);
-    const financeDocNo = driver && (driver.pay.amount ?? 0) > 0 ? nextFinanceDocNo('MS') : null;
+    // The driver's record takes the number after the crew record's (P:15196 «MS-047 ×2» fix; driver gate G-2).
+    const financeDocNo =
+      driver && (driver.pay.amount ?? 0) > 0 ? nextFinanceDocNo('MS', wageDocNo) : null;
+    // Both records are written by who completes the line (P:15187, P:15198; driver gate G-5).
+    if (wageDocNo || financeDocNo) {
+      db.wageAuthors.set(found.id, userFromRequest(request)?.name ?? '');
+    }
     for (const take of figures.takes) {
       db.stockBatches = db.stockBatches.map((batch) =>
         batch.id === take.batchId

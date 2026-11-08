@@ -1350,7 +1350,7 @@ const rowOf = (text: string) => {
 
 test('Məsrəf: year total, salary banner, Veriləcəklər and both groups are the backend figures', async () => {
   const { user } = await openExpenses();
-  expect(await sectionOf(t('finance.expenses.total')).findByText(money(432_950))).toBeVisible();
+  expect(await sectionOf(t('finance.expenses.total')).findByText(money(438_150))).toBeVisible();
   expect(
     screen.getByText(
       t('finance.expenses.salaryLine', { count: 2, month: '2026-10', done: 0, left: 2 }),
@@ -1397,11 +1397,15 @@ test('Məsrəf: year total, salary banner, Veriləcəklər and both groups are t
   ).toBeVisible();
   // «Bütün məsrəflər»: the rest, with the struck void and «köhnə qeyd».
   const rest = sectionOf(t('finance.expenses.allGroup'));
-  expect(rest.getByText(money(432_950))).toBeVisible();
+  expect(rest.getByText(money(438_150))).toBeVisible();
   expect(
     within(rest.getByText('MS-006').closest('tr')!).getByText(t('finance.expenses.states.VOID')),
   ).toBeVisible();
-  expect(rowOf('MS-005').getByText(t('finance.expenses.states.RETRO'))).toBeVisible();
+  // The driver-pay record (wage detail gate G-6) moved MS-005 to the second page.
+  fireEvent.click(rest.getByRole('button', { name: /^Daha \d+ göstər/ }));
+  expect((await screen.findByText('MS-005')).closest('tr')!.textContent).toContain(
+    t('finance.expenses.states.RETRO'),
+  );
 });
 
 test('Məsrəf filters go to the backend: search, status, count and «Təmizlə»', async () => {
@@ -1622,7 +1626,7 @@ test('Məsrəf roles: Baxış sees one list without actions; Mühasib voids even
   // Every row in the one list, owed ones included.
   expect(
     sectionOf(t('finance.expenses.allGroup')).getByText(
-      t('finance.expenses.more', { count: 14, left: 14 }),
+      t('finance.expenses.more', { count: 15, left: 15 }),
     ),
   ).toBeVisible();
   cleanup();
@@ -1647,10 +1651,12 @@ test('Məsrəf roles: Baxış sees one list without actions; Mühasib voids even
     screen.getByRole('textbox', { name: t('finance.expenses.searchLabel') }),
     'MS-021',
   );
-  expect((await screen.findByText('Həmyəlidən gələnlər · MS-021')).closest('tr')).not.toBeNull();
   expect(
-    rowOf('Həmyəlidən gələnlər · MS-021').getByRole('button', {
-      name: t('finance.payment.titleOut', { party: 'Həmyəlidən gələnlər' }),
+    (await screen.findByText('Həmyəlidən gələnlər 2 nəfər · MS-021')).closest('tr'),
+  ).not.toBeNull();
+  expect(
+    rowOf('Həmyəlidən gələnlər 2 nəfər · MS-021').getByRole('button', {
+      name: t('finance.payment.titleOut', { party: 'Həmyəlidən gələnlər 2 nəfər' }),
     }),
   ).toBeVisible();
   cleanup();
@@ -4590,8 +4596,8 @@ test('Maya wage rows closeout: the driver record of a Sərmayə line, its row fi
   const explain = await financeApi.mayaExplain('f1', none, 200);
   const driver = explain.records.find((record) => record.docNo === driven.driverPay!.financeDocNo)!;
   expect(driver).toBeDefined();
-  // R2-2: no record detail behind it in the app yet (driver-pay record row in task_plan): no «Tam qeydə bax».
-  expect(driver.eventId).toBeNull();
+  // R2-2: «Tam qeydə bax» opens the driver-pay record (its row id; wage detail gate G-6).
+  expect(driver.eventId).toBe(`${driven.id}-driver`);
   // R2-4: «verən» and the line's crew (P:15198, P:12565).
   expect(driver.lines[0]?.crew.length).toBe(driven.crew.length + (driven.staffIds.length ? 1 : 0));
   // R2-3: a crew of several categories «{A} + {B} · {n} nəfər» (P:14185).
@@ -4600,4 +4606,95 @@ test('Maya wage rows closeout: the driver record of a Sərmayə line, its row fi
   if (row) expect(row.partyName).toBe('Həmyəlidən gələnlər + Göylərdən · 5 nəfər');
   const party = await financeApi.mayaExplain('f1', { ...none, q: 'Göylərdən · 5' }, 200);
   expect(party.records.some((record) => record.docNo === mixed.wageDocNo)).toBe(true);
+});
+
+test('Məsrəf: the driver-pay record is a row with its note, and a crew wage names its crew (wage detail gate G-6, P:15196-15200, P:14185)', async () => {
+  signInAs('sahib@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  const empty = { q: '', from: '', to: '', parcelId: '', categoryId: '', state: '' } as never;
+  const rows = await financeApi.expenses('f1', 'EXPENSE', 'ALL', empty, 100);
+  const entry = db.workEntries.find((item) => item.docNo === 'Sİ-007')!;
+  const driver = rows.items.find((item) => item.docNo === 'MS-060');
+  expect(driver?.partyName).toBe(entry.driverName);
+  expect(driver?.description.replaceAll(String.fromCharCode(160), ' ')).toBe(
+    'Alma bağı · 1-ci kvartal: 52 ₼ · qeyd: Avto — sürücü haqqı: 6.5 motor-saat × 8 ₼/saat · Sİ-007 (Məhsul yığımı)',
+  );
+  // Its record detail: the note, the date block, the line's crew.
+  const detail = await financeApi.expenseDetail(driver!.id);
+  expect(detail.note).toBe(
+    'Avto — sürücü haqqı: 6.5 motor-saat × 8 ₼/saat · Sİ-007 (Məhsul yığımı)',
+  );
+  expect(detail.editable).toBe(true);
+  expect(detail.workers.length).toBeGreaterThan(0);
+  // The Maya row links to it.
+  const none = { parcelId: '', varietyId: '', type: '', q: '', categoryId: '' } as const;
+  const explain = await financeApi.mayaExplain('f1', none, 200);
+  expect(explain.records.find((record) => record.docNo === 'MS-060')?.eventId).toBe(driver!.id);
+  // A crew of two categories (P:14185).
+  const mixed = db.workEntries.find((item) => item.docNo === 'Sİ-009')!;
+  expect(rows.items.find((item) => item.docNo === mixed.wageDocNo)?.partyName).toBe(
+    'Həmyəlidən gələnlər + Göylərdən · 5 nəfər',
+  );
+});
+
+test('driver-pay record round 1: owed, its own number, the assigner, the rows, the author (gate G-1..G-5, P:15196-15200)', async () => {
+  signInAs('menecer@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  const empty = { q: '', from: '', to: '', parcelId: '', categoryId: '', state: '' } as never;
+  // G-1: the seed driver record is owed («veriləcək», P:15199 `paid:false`).
+  let rows = await financeApi.expenses('f1', 'EXPENSE', 'ALL', empty, 100);
+  const seed = rows.items.find((item) => item.docNo === 'MS-060')!;
+  expect(seed.state).toBe('OWED');
+  expect(seed.remaining).toBe(5_200);
+  // A line with a crew wage and a driver, rows 1-5, completed by the Menecer with an assigner picked.
+  const line = db.workEntries.find((item) => item.docNo === 'Sİ-011')!;
+  Object.assign(line, {
+    rowRanges: [{ fromRow: 1, toRow: 5 }],
+    varietyIds: [],
+    machine: { machineId: 'mc-f1-mtz82', hoursMilli: 0, driverId: 'emp-f1-3' },
+  });
+  await fieldWorkApi.complete(line.id, {
+    farmId: 'f1',
+    actualMilli: 5_000,
+    belowNormReason: 'yağış düşdü',
+    attendeeIds: [],
+    wageStatus: 'PAYABLE',
+    assignedById: 'emp-f1-2',
+    machineHoursMilli: 2_000,
+  } as never);
+  const done = db.workEntries.find((item) => item.id === line.id)!;
+  rows = await financeApi.expenses('f1', 'EXPENSE', 'ALL', empty, 100);
+  const crew = rows.items.find((item) => item.id === line.id)!;
+  const driver = rows.items.find((item) => item.id === `${line.id}-driver`);
+  if (driver) {
+    // G-2: two records, two numbers.
+    expect(driver.docNo).not.toBe(crew.docNo);
+    // G-4: the rows of the line on the driver record too.
+    expect(driver.description).toContain('cərgə 1-5');
+    // G-5: the author of a driver record is who completed the line.
+    expect((await financeApi.expenseDetail(driver.id)).createdByName).toBe('Tural Quliyev');
+  }
+  expect(done.driverPay?.financeDocNo ?? null).not.toBeNull();
+  // G-3: «Tapşırıq verən» is the assigner picked at completion, not the line's responsible person.
+  expect(crew.assignedByName).toBe('Rauf Hüseynov');
+});
+
+test('driver-pay record closeout: the current user picked as «Tapşırıq verən» keeps the name (gate G-9, P:15198, P:15408-15416)', async () => {
+  signInAs('sahib@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  const line = db.workEntries.find((item) => item.docNo === 'Sİ-011')!;
+  await fieldWorkApi.complete(line.id, {
+    farmId: 'f1',
+    actualMilli: 5_000,
+    belowNormReason: 'yağış düşdü',
+    attendeeIds: [],
+    wageStatus: 'PAID',
+    assignedById: 'u-owner',
+    paidById: 'u-owner',
+  } as never);
+  const empty = { q: '', from: '', to: '', parcelId: '', categoryId: '', state: '' } as never;
+  const rows = await financeApi.expenses('f1', 'EXPENSE', 'ALL', empty, 100);
+  const crew = rows.items.find((item) => item.id === line.id)!;
+  expect(crew.assignedByName).toBe('Elçin Şəfa');
+  expect(crew.paidByName).toBe('Elçin Şəfa');
 });

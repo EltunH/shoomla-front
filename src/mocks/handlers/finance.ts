@@ -53,8 +53,11 @@ const WAGE_PAYERS: readonly Role[] = [...WRITERS, 'MANAGER'];
 
 const params = (request: Request) => new URL(request.url).searchParams;
 const farmName = (farmId: string | null) => FARMS.find((farm) => farm.id === farmId)?.name ?? '';
+// An employee, or a system user picked as «(siz)» in the person lists (P:15408-15416; driver gate G-9).
 const personName = (id: string | null) =>
-  EMPLOYEES.find((person) => person.id === id)?.name ?? null;
+  EMPLOYEES.find((person) => person.id === id)?.name ??
+  USERS.find((user) => user.id === id)?.name ??
+  null;
 const partyName = (id: string | null) => db.parties.find((party) => party.id === id)?.name ?? null;
 /** A receipt's payee: the registry party, or the worker category of a wage payment. */
 const payeeName = (payment: Pick<Payment, 'partyId' | 'partyKind'>) =>
@@ -1258,6 +1261,19 @@ function wageNote(entry: WorkEntry) {
   return `${base} · işə görə: ${comma(piece.payQuantityMilli / 1000)} ${unit} × ${rate} ₼${trees}`;
 }
 
+/** The driver-pay record of a line (P:15196-15200): its id and note «Avto — sürücü haqqı: {calc} · {Sİ} ({task})». */
+const driverRecordId = (entry: WorkEntry) => `${entry.id}-driver`;
+function driverNote(entry: WorkEntry) {
+  const pay = entry.driverPay;
+  const task = TASK_TYPES.find((type) => type.id === entry.taskTypeId)?.name ?? '';
+  // `_cDrvCalc` (P:15184): the hours raw with a dot, the rate in manat.
+  const calc =
+    pay?.mode === 'DAILY'
+      ? `günəmuzd ${String((pay.rate ?? 0) / 100)} ₼/gün (${entry.businessDate.split('-').reverse().join('.')})`
+      : `${String((pay?.hoursMilli ?? 0) / 1000)} motor-saat × ${String((pay?.rate ?? 0) / 100)} ₼/saat`;
+  return `Avto — sürücü haqqı: ${calc} · ${entry.docNo} (${task})`;
+}
+
 /** The prototype's kvartal block text «Alma bağı · 1-ci kvartal» (`w.block`). */
 const blockText = (id: string) => {
   const parcel = db.parcels.find((item) => item.id === id);
@@ -1312,6 +1328,15 @@ function expenseRows(farmIds: string[]): ExpenseMockRow[] {
     return { state, remaining, partyOwed: found && found.owed > 0 ? found.owed : null };
   };
   const settled = (state: ExpenseState) => ({ state, remaining: 0, partyOwed: null });
+  const driverState = (id: string, amount: number) => {
+    const paid = db.payments
+      .filter((payment) => payment.status !== 'VOID' && payment.targets.includes(id))
+      .reduce((sum, payment) => sum + payment.amount, 0);
+    const remaining = Math.max(0, amount - paid);
+    const state: ExpenseState =
+      remaining === 0 ? 'SETTLED' : remaining < amount ? 'PARTIAL' : 'OWED';
+    return { state, remaining, partyOwed: null };
+  };
 
   const events = db.financeEvents
     .filter((item) => farmIds.includes(item.farmId))
@@ -1446,7 +1471,8 @@ function expenseRows(farmIds: string[]): ExpenseMockRow[] {
         categoryId: labourCategory,
         categoryName: categoryName(labourCategory),
         partyId: category?.id ?? null,
-        partyName: category?.name ?? null,
+        // The crew text the prototype books as the party (P:14185, P:15190; wage detail gate G-6).
+        partyName: category ? crewText(entry) : null,
         partyType: category ? 'WORKER' : null,
         // Like the prototype's list rows (P:8217-8222, P:8237): a Məsrəf names its kvartal line and the note, a Sərmayə
         // the party, the note, the kvartal and its doc (crew-pay gate G-3).
@@ -1462,7 +1488,8 @@ function expenseRows(farmIds: string[]): ExpenseMockRow[] {
                 amount,
               },
             ])} · qeyd: ${wageNote(entry)}`,
-        assignedByName: entry.responsibleName,
+        // «Tapşırıq verən» is the one picked at completion (`confirmTapsiran`, P:15189; driver gate G-3).
+        assignedByName: entry.assignedById ? personName(entry.assignedById) : null,
         paidByName: personName(entry.paidById),
         amount,
         ...(entry.wageStatus === 'PAID' ? settled('PAID') : owedState(entry.id, amount)),
@@ -1471,7 +1498,47 @@ function expenseRows(farmIds: string[]): ExpenseMockRow[] {
       };
     });
 
-  return [...events, ...purchases, ...labour];
+  // The driver's pay of a line: its own Məsrəf record, party the driver (P:15196-15200; wage detail gate G-6).
+  const driverPay = db.workEntries
+    .filter(
+      (entry) =>
+        farmIds.includes(entry.farmId) &&
+        (entry.status === 'COMPLETED' || entry.status === 'PARTIAL') &&
+        Boolean(entry.driverPay?.financeDocNo) &&
+        (entry.driverPay?.amount ?? 0) > 0,
+    )
+    .map((entry): ExpenseMockRow => {
+      const amount = entry.driverPay?.amount ?? 0;
+      const id = driverRecordId(entry);
+      const labourCategory = `fc-${entry.farmId}-labour`;
+      return {
+        id,
+        kind: 'EXPENSE',
+        farmId: entry.farmId,
+        farmName: farmName(entry.farmId),
+        docNo: entry.driverPay?.financeDocNo ?? entry.docNo,
+        source: 'FIELD_WORK',
+        sourceId: entry.id,
+        businessDate: entry.businessDate,
+        categoryId: labourCategory,
+        categoryName: categoryName(labourCategory),
+        partyId: entry.driverId,
+        partyName: entry.driverName,
+        partyType: 'WORKER',
+        // The line's sort and rows like the crew record (P:15198; driver gate G-4).
+        description: `${linesText(wageLines(entry, amount))} · qeyd: ${driverNote(entry)}`,
+        // «Tapşırıq verən» is the one picked at completion (`confirmTapsiran`, P:15198; gate G-3).
+        assignedByName: entry.assignedById ? personName(entry.assignedById) : null,
+        paidByName: null,
+        amount,
+        // Owed until a payment names it (`paid:false`, P:15199): the driver is no balance party yet (gate G-1).
+        ...driverState(id, amount),
+        voidReason: null,
+        createdAt: STAMP,
+      };
+    });
+
+  return [...events, ...purchases, ...labour, ...driverPay];
 }
 
 /** A row the payment modal can pay now: still owed, and its payee still owes on balance (P:9011). */
@@ -2071,7 +2138,7 @@ const wageEvents = (farmIds: string[]) =>
       const driver = entry.driverPay;
       if (driver?.financeDocNo && (driver.amount ?? 0) > 0) {
         const record = financeEvent({
-          id: `${entry.id}-driver`,
+          id: driverRecordId(entry),
           farmId: entry.farmId,
           docNo: driver.financeDocNo,
           kind: 'EXPENSE',
@@ -2087,7 +2154,6 @@ const wageEvents = (farmIds: string[]) =>
         WAGE_EVENTS.set(record, {
           party: entry.driverName ?? '',
           crew: crewLinesOf(entry),
-          noDetail: true,
         });
         records.push(record);
       }
@@ -2989,7 +3055,11 @@ export const financeHandlers = [
           : null,
       machineName: machine,
       // A wage record keeps the work line's note «Avto — Sİ-n …» (P:15192, P:16061).
-      note: entry ? wageNote(entry) : (event?.note ?? null),
+      note: entry
+        ? row.id === driverRecordId(entry)
+          ? driverNote(entry)
+          : wageNote(entry)
+        : (event?.note ?? null),
       assignedByName: row.assignedByName,
       paidByName: row.paidByName,
       dueDate,
