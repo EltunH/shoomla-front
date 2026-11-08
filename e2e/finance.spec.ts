@@ -62,7 +62,7 @@ test('owner records a split expense over two kvartals', async ({ page }) => {
   await expect(
     page
       .getByText(
-        'Alma bağı · Kvartal 2: 300 ₼ · hədəf: Gala · cərgə 45-60   ·   Alma bağı · Kvartal 3: 200 ₼',
+        'Alma bağı · 2-ci kvartal: 300 ₼ · hədəf: Gala · cərgə 45-60 · Alma bağı · 3-cü kvartal: 200 ₼',
         { exact: false },
       )
       .first(),
@@ -97,7 +97,7 @@ test('owner records an investment and the initial capital', async ({ page }) => 
 
   await expect(drawer).toBeHidden();
   await expect(page.getByText(/^SR-\d+ — sərmayə qeyd olundu$/)).toBeVisible();
-  await expect(page.getByText('Alma bağı · Kvartal 2', { exact: false })).toBeVisible();
+  await expect(page.getByText('Alma bağı · 2-ci kvartal · SR-', { exact: false })).toBeVisible();
 });
 
 // Gəlir drawer (17k): Sahib records a cash sale; it lands in the list and the summary.

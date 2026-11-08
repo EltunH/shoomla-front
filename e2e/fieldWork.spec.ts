@@ -159,6 +159,8 @@ test('owner completes a PHI harvest and resolves the stored lot', async ({ page 
   await expect(dialog.getByText(/^PHI XƏBƏRDARLIĞI: «Topaz 100 EC» 21\.10\.2026-də/)).toBeVisible();
   await dialog.getByPlaceholder('kq *').fill('700');
   await dialog.getByLabel('PHI keçmədən yığım səbəbi').fill('Yalnız şirəyə gedir');
+  // The seed marks Golden «yığım bitdi» (shared season marks since A3-SZ S3, P:15002), so a reason is asked too.
+  await dialog.getByLabel('«Yığım bitdi» səbəbi').fill('Gec yetişən meyvə toplandı');
   await dialog.getByRole('button', { name: 'Veriləcək — işçi borcu' }).click();
   await dialog.getByLabel('Tapşırıq verən', { exact: false }).click();
   await dialog.getByRole('option', { name: 'Elşən Quliyev' }).click();

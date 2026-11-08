@@ -433,6 +433,24 @@ the owner reviews the report.
      manat, `fmt(Math.round)`, P:12178, P:12207; the app prints qəpik: built 2026-11-08; api-need, not mocked (decided 2026-11-08: the frontend reads `deferred` and shows it; the mock maya has no season-scoped, dated, field-flagged costs to compute it, AN-135): the mock R-07g carry-out per
      kvartal · sort, which also moves the production maya of lots and shipments, P:12173-12179, P:12693-12700).
 
+## Phase S - Stabilise 2026-11-07/08 work, then owner answers, then audit group B (owner 2026-11-08)
+
+Status: in_progress (owner 2026-11-08 answered Q25-Q69 and N1-N6, `MORNING_QUESTIONS.md` «Owner answers 2026-11-08»;
+«tövsiyə etdiyin kimi işə başla»: stabilise first, then the answer changes, then group B)
+
+1. S1 regression: full `npm run e2e`; a live pass over every slice of 2026-11-07/08 at 1280 and 390 with the saved
+   `scripts/parity/` scripts; each difference fixed with a red/green test. Status: in_progress (e2e: 3 stale specs ×
+   2 viewports fixed 2026-11-08, app behaviour unchanged; flaky unit tests under load: three full runs gave 4, 2 and
+   0 failures, each set different, all green alone: plantingDrawer, attendance, plantingDrawerRanges, registry R1;
+   find the waits that race and fix them, S1b)
+2. S2 answer changes, one slice each with its table and red/green test: Q27 b driver amount for Operator / Aqronom;
+   Q30 b water fact writers S M; Q37 b PHI resolve S M; Q38 b one reason; Q55 b scroll to Xərc-izahat; Q66 b sign-out
+   clears the field-work view; Q67 c monthly staff by name in the wage party; Q54 per-fruit «Canlı maya» (AN if the
+   figure is missing). Q63 b waits for AN-149. Status: pending
+3. S3 group B (`docs/inventory/drafts/A4-group-b-status.md`): B0 AN rows, then B1.., with N2 a (registry import /
+   export on the mock), N3 a (bell hidden, check the prototype matrix first), N4 a (live trees next to capacity), N5 a
+   (term per farm), N6 a (M-04 / FW-14 imports on the mock); N1 a waits for Phase SA. Status: pending
+
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 
 Status: complete 2026-11-07 (49 new map pages, 51 in all, audit P:line coverage check clean; wiki log 2026-11-07). Was: (owner 2026-11-06: «ümumiyyətlə hamısını elə edək, əkmələrdən sonrakı modullarda da xəritənin

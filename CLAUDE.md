@@ -61,7 +61,8 @@ had not stopped it, so a phase is done only when all of this holds:
 0. **Behaviour table and tests first** (owner 2026-11-04, `docs/process/INVENTORY.md` «Behaviour table»): small
    slices (one screen section, ~15-20 rows); every interactive row gets an input → prototype result table from the
    prototype source line, confirmed live; tests from that table seen red before the code; the builder's own live run
-   of the table with `scripts/parity/` before the gate. Never fix a gate finding without its red/green test and a
+   of the table with `scripts/parity/` before the gate, and a green `npm run e2e` (`verify` does not run it; on
+   2026-11-08 three e2e specs had gone stale unseen for a day after seed and text changes). Never fix a gate finding without its red/green test and a
    re-run of that control's table.
    0b. **Logic maps first** (owner 2026-11-05 / 2026-11-06): a screen is built only from its map
    `wiki/prototype/<Area> Logic.md`; every map of the remaining screens is written before any further slice
