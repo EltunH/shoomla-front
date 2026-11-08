@@ -5,7 +5,7 @@ import { addDaysIso, todayIso } from '@/features/field-work/format';
 import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { db } from '@/mocks/db';
-import { EMPLOYEES } from '@/mocks/fieldWork';
+import { EMPLOYEES, WORKER_CATEGORIES } from '@/mocks/fieldWork';
 import { FARM_SETTINGS } from '@/mocks/fixtures';
 import { ok } from '@/mocks/respond';
 import { env } from '@/shared/config/env';
@@ -553,4 +553,35 @@ test('FW-01b round 1: a pending day of the picked orchard shows its banner and �
       'CONFIRMED',
     ),
   );
+});
+
+test('FW-01b nits: crews sort by the key «{cat}|{gender}», idle lists by category name (gate R2-1, R2-2, P:14630-14635)', async () => {
+  // Names chosen so the key order, the text order and the id order differ.
+  const names = new Map(WORKER_CATEGORIES.map((item) => [item.id, item.name]));
+  WORKER_CATEGORIES.find((item) => item.id === 'wc-f1-goyler')!.name = 'Göy';
+  WORKER_CATEGORIES.find((item) => item.id === 'wc-f1-hemyeli')!.name = 'Göylər';
+  WORKER_CATEGORIES.find((item) => item.id === 'wc-f1-aletli')!.name = 'Zəmi';
+  try {
+    await openAttendance('sahib@shoomla.az');
+    const dayCard = (
+      await screen.findByRole('heading', { name: t('fieldWork.attendance.dayTitle') })
+    ).closest('section')!;
+    const crew = (name: string) =>
+      t('fieldWork.attendance.crewCount', { name: `${name} — kişi`, count: 20 });
+    // Key order: «Göylər|Kişi» < «Göy|Kişi» < «Qonaqkənddən|Kişi» < «Zəmi|Kişi» (the text order puts «Göy —» first).
+    expect(
+      await within(dayCard).findByText(
+        [crew('Göylər'), crew('Göy'), crew('Qonaqkənddən'), crew('Zəmi')].join(' · '),
+        { exact: false },
+      ),
+    ).toBeInTheDocument();
+    // Idle by category name: Göy, Göylər, Qonaqkənddən, Zəmi (the ids would give Zəmi first).
+    const idle = within(dayCard).getByText(/nəfər işsiz/);
+    const order = ['Göy:', 'Göylər:', 'Qonaqkənddən:', 'Zəmi:'].map((name) =>
+      idle.textContent.indexOf(name),
+    );
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+  } finally {
+    for (const item of WORKER_CATEGORIES) item.name = names.get(item.id)!;
+  }
 });

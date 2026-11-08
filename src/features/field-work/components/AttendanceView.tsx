@@ -77,11 +77,15 @@ export function AttendanceView({
   const personName = (id: string) => firstKnown(scopeLookups.map((item) => item.personName(id)));
   const genderLabel = (gender: 'MALE' | 'FEMALE' | null) =>
     gender ? t(`fieldWork.gender.${gender}`) : t('fieldWork.attendance.noGender');
-  // Sorted by the text like the prototype's `.sort()` of its keys (P:14630-14634; FW-01b G-3).
+  // Sorted by the prototype key «{cat}|{gender}» with `.sort()` (P:14630-14634; FW-01b G-3, gate R2-1).
+  const crewKey = (crew: { categoryId: string; gender: 'MALE' | 'FEMALE' | null }) =>
+    `${label(crew.categoryId)}|${crew.gender ? genderLabel(crew.gender) : '—'}`;
+  const byKey = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
   const crewList = (
     crews: { categoryId: string; gender: 'MALE' | 'FEMALE' | null; count: number }[],
   ) =>
     crews
+      .toSorted((a, b) => byKey(crewKey(a), crewKey(b)))
       .map((crew) =>
         t('fieldWork.attendance.crewCount', {
           name: crew.gender
@@ -90,7 +94,6 @@ export function AttendanceView({
           count: crew.count,
         }),
       )
-      .sort()
       .join(' · ');
 
   const todayRecord = days.data?.find((item) => item.day === today && item.farmId === attFarm);
@@ -227,6 +230,10 @@ function ReportCards({
   const { t } = useTranslation();
   // Names sorted like the prototype's `.sort()` (P:14630-14634; FW-01b G-3).
   const names = (ids: string[]) => ids.map(personName).sort().join(', ');
+  const byName = (a: string, b: string) => {
+    const [x, y] = [label(a), label(b)];
+    return x < y ? -1 : x > y ? 1 : 0;
+  };
   // Day-wage rows by the prototype key «{who}|{gender}» (P:14543).
   const crewRows = report.crews.toSorted((a, b) => {
     const key = (row: (typeof report.crews)[number]) =>
@@ -320,7 +327,9 @@ function ReportCards({
               t('fieldWork.attendance.unassignedStaff', { names: names(row.unassignedStaffIds) }),
             row.idle.length > 0 &&
               t('fieldWork.attendance.idleCrews', {
+                // By category name (P:14635; FW-01b gate R2-2).
                 list: row.idle
+                  .toSorted((a, b) => byName(a.categoryId, b.categoryId))
                   .map((gap) =>
                     t('fieldWork.attendance.idleLine', {
                       name: label(gap.categoryId),
@@ -370,6 +379,7 @@ function ReportCards({
                     <TriangleAlert aria-hidden className="mt-0.5 size-3 shrink-0" />
                     {t('fieldWork.attendance.over', {
                       list: row.over
+                        .toSorted((a, b) => byName(a.categoryId, b.categoryId))
                         .map((gap) =>
                           t('fieldWork.attendance.overLine', {
                             name: label(gap.categoryId),

@@ -45,4 +45,4 @@ and «× 40» per category, one staff card with six people.
 
 Tests: `src/test/attendance.test.tsx` FW-01b (3), red before the code 2026-11-08 (the notice, no card, no sheet); round 1: FW-01b round 1 (3), G-1 / G-2 / G-3 red with the first code, G-4 a coverage test (the code already did it).
 
-Gate round 2 nits R2-1 (sort by the key, not the text) and R2-2 (idle / over order) are filed in `task_plan.md` (FW-01 row); neither shows in the seed or the owner data.
+Gate round 2 nits R2-1 (sort by the key «{cat}|{gender}», not the text) and R2-2 (idle / over by category name) fixed 2026-11-08 in `src/features/field-work/components/AttendanceView.tsx` (`crewKey`, `byName`); test «FW-01b nits: crews sort by the key …» (red before, with renamed categories, since neither shows in the seed or the owner data).
