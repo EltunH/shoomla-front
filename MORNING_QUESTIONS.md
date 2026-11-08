@@ -606,3 +606,24 @@ Ids are stable; code comments cite Q1 and Q3.
   7 490 ₼ — 5 qəbz» and a false «Açılış qalığı −1 000 ₼».
 - App: live receipts only (AN-147).
 - Default applied: a) live receipts only, the lines add up to the advance. Alternative: b) copy the prototype.
+
+### Q62 (OQ-41) - Sign-in refused for a role without modules: where the toast shows, the role name - DEFAULT APPLIED
+
+- Added 2026-11-08 (AR-28 gate G-2, G-3, map `wiki/prototype/Auth Logic.md` «Sign-in» 4).
+- Prototype: the toast stack lives inside the app shell (P:163, P:4014), so the login screen shows no toast: the refusal
+  is invisible there (a sign-in within 4 s shows it in the next user's shell). The text names the role as stored,
+  ««Operator (briqadir)» roluna …» (P:7858).
+- App: the green toast shows on the login screen at once; the role is named by the app's label «Operator».
+- Default applied: a) show it on the login screen, app role labels. Alternative: b) as the prototype (no toast on the
+  login screen; the prototype role names in the text).
+
+### Q63 (OQ-42) - Payment dialog: prefilled persons (the Sahib as payer) - DEFAULT APPLIED
+
+- Added 2026-11-08 (audit M-7, map `wiki/prototype/Finance Payment Logic.md` §1.5).
+- Prototype: «Ödənişi tapşıran» opens with the record's tapşıran (a targeted payment) or the current user when he is
+  the Sahib; «Ödəyən» / «Qəbul edən» with the current user when Sahib (P:9205), so the save is green at once.
+- App: the person pickers list the farm's employees (the backend checks R-26 against employees); the Sahib is a system
+  user, not an employee, and the expense rows carry the tapşıran's name, not its id. Nothing can be prefilled without
+  the backend.
+- Default applied: a) empty pickers until the backend accepts the current system user as a payment person and sends
+  `assignedById` on the rows (AN-149). Alternative: b) as the prototype (prefill the record's tapşıran and the Sahib).

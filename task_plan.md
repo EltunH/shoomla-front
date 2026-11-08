@@ -425,8 +425,8 @@ the owner reviews the report.
      LND-04 tenure «— → end» (complete 2026-11-08, gate round 2 pass; new row for the next land slice: the material
      note box is the amber callout, the prototype a sticky-note box P:578-583, gate LND-04 G-7, no audit row).
   2. AR-05 party balance link; AR-04 party table sort; AR-06 party card fields (complete 2026-11-08 as R1, 2 rounds +
-     closeout, Q60); AR-28 no-landing sign-in; FW-01
-     all-orchards journal (needs an AN first); FW-12 attendance checks in the mock; M-7 payment persons prefill; Y-4
+     closeout, Q60); AR-28 no-landing sign-in (complete 2026-11-08, 2 rounds + closeout, Q62); FW-01
+     all-orchards journal (needs an AN first); FW-12 attendance checks in the mock; M-7 payment persons prefill (deferred: owner Q63, AN-149); Y-4
      Maya chip from «no variety rows».
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)

@@ -12,6 +12,8 @@ import type { CurrentUser, LoginForm as LoginFormValues } from '../types';
 
 type LoginFormProps = {
   onSuccess: (user: CurrentUser) => void;
+  /** Locked from outside (a logout still running). */
+  isBusy?: boolean;
 };
 
 // One generic message for every credential failure: the backend never says which part was wrong (3.1.4 q1).
@@ -20,7 +22,7 @@ function loginErrorKey(error: unknown) {
   return errorMessageKey(error);
 }
 
-export function LoginForm({ onSuccess }: LoginFormProps) {
+export function LoginForm({ onSuccess, isBusy = false }: LoginFormProps) {
   const { t } = useTranslation();
   const fieldError = useFieldError();
   const login = useLoginMutation();
@@ -31,6 +33,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
   const { errors } = form.formState;
 
   const handleSubmit = form.handleSubmit((values) => {
+    if (isBusy) return;
     login.mutate(values, { onSuccess });
   });
 
@@ -84,8 +87,8 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
         type="submit"
         size="block"
         className="mt-[22px] text-[15px]"
-        disabled={login.isPending}
-        aria-busy={login.isPending}
+        disabled={login.isPending || isBusy}
+        aria-busy={login.isPending || isBusy}
       >
         {t('auth.submit')}
       </Button>

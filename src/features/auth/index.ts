@@ -1,4 +1,4 @@
-export { useLogoutMutation } from './api/useLogoutMutation';
+export { useIsLoggingOut, useLogoutMutation } from './api/useLogoutMutation';
 export { useMeQuery } from './api/useMeQuery';
 export { AuthLayout } from './components/AuthLayout';
 export { ForgotPasswordFlow } from './components/ForgotPasswordFlow';
