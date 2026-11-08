@@ -1193,14 +1193,101 @@ test('the PHI filter goes to the backend and the Sahib resolves and reopens the 
   );
 });
 
-test('only the Sahib may resolve a PHI lot', async () => {
+test('Q37 b: the Menecer resolves a PHI lot too (owner 2026-11-08; prototype Sahib only P:15306)', async () => {
   const { user } = await openJournal('menecer@shoomla.az');
   await user.click(within(rowOf('Sİ-027')).getByRole('button', { name: t('fieldWork.flags.phi') }));
   const detail = await screen.findByRole('dialog', { name: /Sİ-027/ });
   expect(within(detail).getByText(/satışda xəbərdarlıq verilir/)).toBeInTheDocument();
+  await user.click(within(detail).getByRole('button', { name: t('fieldWork.phi.resolve') }));
+  await user.type(
+    within(detail).getByLabelText(t('fieldWork.phi.resolveReason')),
+    'Partiya ayrıca satıldı',
+  );
+  await user.click(within(detail).getByRole('button', { name: t('fieldWork.phi.resolveConfirm') }));
+  expect(await screen.findByText(t('fieldWork.phi.resolved'))).toBeInTheDocument();
+  await user.click(within(detail).getByRole('button', { name: t('fieldWork.phi.undo') }));
+  await user.click(
+    within(
+      await screen.findByRole('dialog', {
+        name: t('fieldWork.phi.undoTitle', { docNo: 'Sİ-027' }),
+      }),
+    ).getByRole('button', { name: t('fieldWork.phi.undo') }),
+  );
+  expect(await screen.findByText(t('fieldWork.phi.undone'))).toBeInTheDocument();
+});
+
+test('Q37 b: the Operator and Baxış get no resolve, and the API refuses the Operator', async () => {
+  for (const email of ['operator@shoomla.az', 'baxis@shoomla.az']) {
+    const { user } = await openJournal(email);
+    await user.click(
+      within(rowOf('Sİ-027')).getByRole('button', { name: t('fieldWork.flags.phi') }),
+    );
+    const detail = await screen.findByRole('dialog', { name: /Sİ-027/ });
+    expect(
+      within(detail).queryByRole('button', { name: t('fieldWork.phi.resolve') }),
+    ).not.toBeInTheDocument();
+    cleanup();
+  }
+  signInAs('operator@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  const refused = await fieldWorkApi
+    .resolvePhi('we-22', { farmId: 'f1', reason: 'Partiya ayrıca satıldı' })
+    .catch((error: unknown) => (isApiError(error) ? error.status : 'other'));
+  expect(refused).toBe(403);
+});
+
+test('Q30 b: the Operator reads the water fact but cannot write it; the API refuses (owner 2026-11-08)', async () => {
+  const { user } = await openJournal('operator@shoomla.az');
+  await user.click(
+    within(rowOf('Sİ-018')).getByRole('button', {
+      name: t('fieldWork.journal.viewEntry', { docNo: 'Sİ-018' }),
+    }),
+  );
+  const detail = await screen.findByRole('dialog', { name: /Sİ-018/ });
+  expect(within(detail).getByText(t('fieldWork.water.missingDetail'))).toBeInTheDocument();
   expect(
-    within(detail).queryByRole('button', { name: t('fieldWork.phi.resolve') }),
+    within(detail).queryByRole('button', { name: t('fieldWork.water.write') }),
   ).not.toBeInTheDocument();
+  signInAs('operator@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  const refused = await fieldWorkApi
+    .saveWater('we-13', { farmId: 'f1', lakeId: 'lake-f1-1', hoursMilli: 3000 })
+    .catch((error: unknown) => (isApiError(error) ? error.status : 'other'));
+  expect(refused).toBe(403);
+});
+
+test('Q30 b keeps the «Tamamla» path: the Operator completes irrigation with its water fact', async () => {
+  const { user } = await openJournal('operator@shoomla.az');
+  // The Operator has no wage step (R-21), so not the owner's `openComplete`.
+  await user.click(
+    within(rowOf('Sİ-016')).getByRole('button', { name: t('fieldWork.journal.complete') }),
+  );
+  const dialog = await screen.findByRole('dialog', { name: t('fieldWork.complete.title') });
+  await user.type(within(dialog).getByLabelText(t('fieldWork.complete.actual')), '10');
+  await waitFor(() =>
+    expect(within(dialog).getByRole('combobox', { name: t('fieldWork.water.lake') })).toHaveValue(
+      'lake-f1-1',
+    ),
+  );
+  await user.type(within(dialog).getByLabelText(t('fieldWork.water.hours'), { exact: false }), '4');
+  await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
+  await waitFor(() =>
+    expect(within(rowOf('Sİ-016')).getByText(t('fieldWork.status.COMPLETED'))).toBeInTheDocument(),
+  );
+});
+
+test('Q30 b: the Menecer writes the water fact from the detail', async () => {
+  const { user } = await openJournal('menecer@shoomla.az');
+  await user.click(
+    within(rowOf('Sİ-018')).getByRole('button', {
+      name: t('fieldWork.journal.viewEntry', { docNo: 'Sİ-018' }),
+    }),
+  );
+  const detail = await screen.findByRole('dialog', { name: /Sİ-018/ });
+  await user.click(within(detail).getByRole('button', { name: t('fieldWork.water.write') }));
+  await user.type(within(detail).getByLabelText(t('fieldWork.water.hours')), '2');
+  await user.click(within(detail).getByRole('button', { name: t('common.actions.save') }));
+  expect(await screen.findByText(t('fieldWork.water.saved'))).toBeInTheDocument();
 });
 
 // ---- 15f-3 re-entry / wash (AN-74) ----

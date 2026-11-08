@@ -1269,9 +1269,10 @@ export const fieldWorkHandlers = [
     return ok(served(completed, request));
   }),
 
-  // PHI lot handled / taken back by the Sahib (AN-73, P:15123-15132): reason ≥ 5 to resolve, none to undo.
+  // PHI lot handled / taken back by the Sahib or Menecer (AN-73, owner Q37 b; P:15306): reason ≥ 5 to resolve, none
+  // to undo.
   http.put(`${v1}/work-entries/:id/phi-resolution`, async ({ request, params: route }) => {
-    const denied = guard(request, ['OWNER']);
+    const denied = guard(request, MANAGERS);
     if (denied) return denied;
     const body = phiResolutionBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -1294,7 +1295,7 @@ export const fieldWorkHandlers = [
   }),
 
   http.delete(`${v1}/work-entries/:id/phi-resolution`, ({ request, params: route }) => {
-    const denied = guard(request, ['OWNER']);
+    const denied = guard(request, MANAGERS);
     if (denied) return denied;
     const found = findEntry(route.id, params(request).get('farmId'));
     if (!found?.phi) return apiError(404, 'NOT_FOUND', 'No PHI harvest');
@@ -1304,9 +1305,10 @@ export const fieldWorkHandlers = [
     return ok(served(updated, request));
   }),
 
-  // Write or correct the water fact after completion (AN-68, P:15133-15146); a correction needs a reason (Q30).
+  // Write or correct the water fact after completion (AN-68, P:15313-15330); Sahib and Menecer (owner Q30 b); a
+  // correction needs a reason.
   http.put(`${v1}/work-entries/:id/water`, async ({ request, params: route }) => {
-    const denied = guard(request, PLANNERS);
+    const denied = guard(request, MANAGERS);
     if (denied) return denied;
     const body = waterBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));

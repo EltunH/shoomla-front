@@ -9,7 +9,7 @@ import type { WorkEntry } from '../types';
 
 type EntryPhiBlockProps = {
   entry: WorkEntry;
-  /** «Partiya həll edildi» / «Geri al»: Sahib only (Q37); the backend checks again. */
+  /** «Partiya həll edildi» / «Geri al»: Sahib and Menecer (owner Q37 b); the backend checks again. */
   canResolve: boolean;
 };
 
