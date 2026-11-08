@@ -491,7 +491,10 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
       },
       {
         onSuccess: (created) => {
-          toast.success(t('fieldWork.plan.created', { count: created.length }));
+          // «İş qeydi yaradıldı — Sİ-n» for one line, «{N} iş qeydi yaradıldı» for more (P:14212).
+          toast.success(
+            t('fieldWork.plan.created', { count: created.length, docNo: created[0]?.docNo ?? '' }),
+          );
           onClose();
         },
         onError: handleError,

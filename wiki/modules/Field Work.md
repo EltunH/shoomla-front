@@ -196,7 +196,7 @@ işçilər ayrı-ayrı qiymətlə». Defaults: today, «Məsul şəxs» = signed
 - Piece mode: worker lines read «işə görə ödənilir», footer «İş haqqı (fakt × qiymət) · N nəfər» + «Tamamlamada»,
   note «Qiymət iş növü üçün yadda qalır. Haqq Tamamlamada: görülən iş × qiymət.»; «Aylıq maaşlı» is off and a monthly
   line blocks the save (owner 2026-10-28: piece pay is for day workers only).
-- `clientUuid` once per drawer (idempotent POST). Success toast «İş qeydi yaradıldı ({count} sətir)».
+- `clientUuid` once per drawer (idempotent POST). Success toast «İş qeydi yaradıldı — {Sİ-n}» for one line, «{N} iş qeydi yaradıldı» for more (P:14212).
 - Server answers: 422 `R-17` or field `date` -> on the date («Yığım bu kvartalın ilk əkinindən əvvəlki tarixə yazıla
   bilməz.»); field `entries.N.rows` / `entries.N.varietyIds` -> on that line; rules `3.6.4-rate`, `N2`, `3.10.5-fk`,
   `piece-rate`, `piece-observation`, `piece-monthly` and field `workers` (empty brigade) -> form banner with their

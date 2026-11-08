@@ -57,8 +57,8 @@ test('journal lists pending lines first with the backend wage figures', async ()
     .getAllByRole('row')
     .slice(1)
     .map((row) => within(row).getByText(/^Sİ-/).textContent);
-  // Pending first (AN-50), then the newest work date.
-  expect(docNos.slice(0, 3)).toEqual(['Sİ-012', 'Sİ-014', 'Sİ-015']);
+  // Pending first (AN-50), then the newest work date, then the newer number (P:11034-11036; plan toast gate G-1).
+  expect(docNos.slice(0, 3)).toEqual(['Sİ-015', 'Sİ-014', 'Sİ-012']);
   // Two parcels share one brigade: the line shows the backend share and the total it was split from.
   const split = within(rowOf('Sİ-010'));
   expect(split.getByText('67,50 ₼')).toBeInTheDocument();
@@ -2434,4 +2434,61 @@ test('plan drawer: a missing piece rate answers before the lock (check-order gat
   } finally {
     FARM_SETTINGS.f1!.lockDate = lock;
   }
+});
+
+test('plan drawer: the created toast names the doc of one line «İş qeydi yaradıldı — Sİ-n», else the count (FW-12 gate O-1, P:14212)', async () => {
+  const { user } = await openJournal('sahib@shoomla.az');
+  await user.click(screen.getByRole('button', { name: t('fieldWork.add') }));
+  const drawer = await screen.findByRole('dialog', { name: t('fieldWork.plan.title') });
+  await within(drawer)
+    .findByText('Günün adam-günü davamiyyətdən çoxdur — səbəb yazın *')
+    .catch(() => null);
+  await pick(
+    user,
+    within(drawer).getByRole('combobox', { name: t('fieldWork.plan.task') }),
+    'Ot biçini',
+  );
+  await user.type(within(drawer).getByLabelText(t('fieldWork.plan.planText')), 'Tam sahə');
+  const reason = within(drawer).queryByPlaceholderText('səbəb (ən azı 5 hərf)');
+  if (reason) await user.type(reason, 'günorta keçdi');
+  const next = `Sİ-${String(db.docSequence + 1).padStart(3, '0')}`;
+  await user.click(within(drawer).getByRole('button', { name: t('common.actions.save') }));
+  expect(await screen.findByText(`İş qeydi yaradıldı — ${next}`)).toBeInTheDocument();
+  // Several lines (one per kvartal): the count (measured «2 iş qeydi yaradıldı»).
+  expect(t('fieldWork.plan.created', { count: 2, docNo: 'Sİ-001' })).toBe('2 iş qeydi yaradıldı');
+});
+
+test('journal order: lines saved together list the higher number first (plan toast gate G-1, P:11034-11036)', async () => {
+  signInAs('sahib@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  const taskTypeId = TASK_TYPES.find(
+    (item) => item.farmId === 'f1' && item.name === 'Ot biçini',
+  )!.id;
+  const line = (parcelId: string) => ({
+    parcelId,
+    taskTypeId,
+    varietyIds: [],
+    rowRanges: null,
+    planText: 'x',
+    fertigation: false,
+  });
+  const created = await fieldWorkApi.createPlan({
+    clientUuid: crypto.randomUUID(),
+    farmId: 'f1',
+    businessDate: addDaysIso(todayIso(), 1),
+    responsibleId: 'u-owner',
+    workers: [],
+    staffIds: ['emp-f1-1'],
+    entries: [line('f1k1'), line('f1k2')],
+  });
+  const [first, second] = created.map((entry) => entry.docNo);
+  const journal = await fieldWorkApi.journal('f1', {
+    from: '',
+    to: '',
+    parcelId: '',
+    status: '',
+    group: '',
+  });
+  const docs = journal.map((entry) => entry.docNo);
+  expect(docs.indexOf(second!)).toBeLessThan(docs.indexOf(first!));
 });

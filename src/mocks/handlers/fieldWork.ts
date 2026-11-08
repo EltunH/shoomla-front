@@ -766,12 +766,14 @@ export const fieldWorkHandlers = [
       .filter(
         (item) => !group || TASK_TYPES.find((type) => type.id === item.taskTypeId)?.group === group,
       )
-      // Pending first, then work date and creation, newest first (P:10876-10880, AN-50).
+      // Pending first, then work date and creation, newest first (P:11034-11036, AN-50); lines saved together: the
+      // higher number first, like the prototype's newer id (P:11034-11036; plan toast gate G-1).
       .sort(
         (a, b) =>
           Number(b.status === 'PENDING') - Number(a.status === 'PENDING') ||
           b.businessDate.localeCompare(a.businessDate) ||
-          b.createdAt.localeCompare(a.createdAt),
+          b.createdAt.localeCompare(a.createdAt) ||
+          b.docNo.localeCompare(a.docNo, 'az', { numeric: true }),
       )
       .map((item) => served(item, request));
     return paged(rows, request);

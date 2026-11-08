@@ -1333,7 +1333,8 @@
     "plan": {
       "title": "New operation",
       "subtitle": "Foreman morning plan → evening actual; workers at their own rates",
-      "created": "Work entry created ({{count}} lines)",
+      "created_one": "Work entry created — {{docNo}}",
+      "created_other": "{{count}} work entries created",
       "farm": "Orchard",
       "date": "Date",
       "retro": "You are recording a past date: {{date}} ({{ago}})",

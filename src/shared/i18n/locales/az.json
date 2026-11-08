@@ -1333,7 +1333,8 @@
     "plan": {
       "title": "Yeni əməliyyat",
       "subtitle": "Briqadir səhər planı → axşam faktı; işçilər ayrı-ayrı qiymətlə",
-      "created": "İş qeydi yaradıldı ({{count}} sətir)",
+      "created_one": "İş qeydi yaradıldı — {{docNo}}",
+      "created_other": "{{count}} iş qeydi yaradıldı",
       "farm": "Bağ",
       "date": "Tarix",
       "retro": "Keçmiş tarixə yazırsınız: {{date}} ({{ago}})",
