@@ -406,7 +406,7 @@ function SalaryRowItem({
   const isAmountOk = isMoney(draft.amount) && toQepik(draft.amount) > 0;
   const isChanged = isAmountOk && toQepik(draft.amount) !== row.cardSalary;
   const recordChanged = record?.cardAmount != null && record.cardAmount !== record.amount;
-  const payee = (open: number, target: string): PaymentPayee => ({
+  const payee = (open: number, target: string, targetDocNo?: string): PaymentPayee => ({
     partyId: row.employeeId,
     partyName: row.name,
     partyType: 'EMPLOYEE',
@@ -414,6 +414,7 @@ function SalaryRowItem({
     direction: 'OUT',
     open,
     target,
+    targetDocNo,
   });
   const previousTotal = row.previous.reduce((sum, item) => sum + item.remaining, 0);
   const first = row.previous[0];
@@ -508,7 +509,7 @@ function SalaryRowItem({
           </span>
           <button
             type="button"
-            onClick={() => onPay(payee(first.remaining, first.eventId))}
+            onClick={() => onPay(payee(first.remaining, first.eventId, first.docNo))}
             className="min-h-11 flex-none rounded-lg border border-warning-border bg-surface px-3 text-label font-bold text-warning-strong"
           >
             {t('finance.salary.payPrevious')}
@@ -539,7 +540,7 @@ function SalaryRowItem({
           {record.remaining > 0 && (
             <button
               type="button"
-              onClick={() => onPay(payee(record.remaining, record.eventId))}
+              onClick={() => onPay(payee(record.remaining, record.eventId, record.docNo))}
               className="min-h-11 flex-none rounded-lg bg-brand-600 px-[14px] text-label font-bold text-white"
             >
               {t('finance.salary.payRemaining', { amount: formatMoney(record.remaining) })}

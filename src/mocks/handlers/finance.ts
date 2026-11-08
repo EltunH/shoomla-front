@@ -30,7 +30,7 @@ import {
   type PartyItem,
   type Payment,
 } from '../finance';
-import { FARM_SETTINGS, FARMS, PRODUCTS, STAMP } from '../fixtures';
+import { FARM_SETTINGS, FARMS, PRODUCTS, STAMP, USERS } from '../fixtures';
 import { parcelFigures } from '../land';
 import { MACHINES } from '../machinery';
 import { lineValue, materialOf } from '../materials';
@@ -480,6 +480,7 @@ const paymentPreviewBody = z.object({
   direction: z.enum(['IN', 'OUT']),
   amount: z.number().int().optional(),
   targets: z.array(z.string()).default([]),
+  recordId: z.string().optional(),
 });
 const cancelBody = z.object({ reason: z.string() });
 
@@ -532,8 +533,13 @@ function previewOf(
   direction: Payment['direction'],
   amount: number | undefined,
   targets: string[],
+  recordId?: string,
 ) {
-  const { items, open, minDate } = payeeState(payee, direction);
+  const state = payeeState(payee, direction);
+  const { items, minDate } = state;
+  // Opened from one record: its remaining, never more than the party is owed on that side (P:9145, P:9152).
+  const record = items.find((item) => item.id === recordId);
+  const open = record ? Math.min(Math.abs(record.remaining), state.open) : state.open;
   const picked = items.filter((item) => targets.includes(item.id));
   const cash = kassaOf(payee.farmId);
   return {
@@ -1696,6 +1702,7 @@ function recordIncome(request: Request, data: IncomeData, isSale: boolean) {
     status: 'CONFIRMED',
     voidReason: null,
     createdAt: new Date().toISOString(),
+    createdById: userFromRequest(request)?.id ?? null,
   };
   db.financeEvents = [record, ...db.financeEvents];
   db.createdByClient.set(data.clientUuid, record.id);
@@ -1803,7 +1810,14 @@ function salaryRows(farmIds: string[], month: string) {
         .flatMap((item) => {
           const open = records.find((entry) => entry.id === item.id)?.remaining ?? 0;
           return open > 0
-            ? [{ eventId: item.id, month: item.note?.slice(0, 7) ?? '', remaining: open }]
+            ? [
+                {
+                  eventId: item.id,
+                  docNo: item.docNo,
+                  month: item.note?.slice(0, 7) ?? '',
+                  remaining: open,
+                },
+              ]
             : [];
         }),
     };
@@ -2732,10 +2746,18 @@ export const financeHandlers = [
     const targeted = db.payments.filter(
       (payment) => payment.status !== 'VOID' && payment.targets.includes(row.id),
     );
+    // The beh of a nisyə sale is its automatic receipt «Beh — GS-n» (R-37); the prototype reads the same note (P:12773).
+    const isBeh = (payment: Payment) => /beh/i.test(payment.note ?? '');
     const paid = isDebt ? row.amount - row.remaining : row.state === 'PAID' ? row.amount : 0;
-    const targetedPaid = Math.min(
+    const advancePaid = Math.min(
       paid,
-      targeted.reduce((sum, payment) => sum + payment.amount, 0),
+      targeted.filter(isBeh).reduce((sum, payment) => sum + payment.amount, 0),
+    );
+    const targetedPaid = Math.min(
+      paid - advancePaid,
+      targeted
+        .filter((payment) => !isBeh(payment))
+        .reduce((sum, payment) => sum + payment.amount, 0),
     );
     const dueDate = event?.dueDate ?? purchase?.dueDate ?? null;
     const today = todayIso();
@@ -2768,7 +2790,8 @@ export const financeHandlers = [
           : null,
       paid,
       targetedPaid,
-      generalPaid: isDebt ? paid - targetedPaid : 0,
+      advancePaid,
+      generalPaid: isDebt ? paid - targetedPaid - advancePaid : 0,
       remaining: row.remaining,
       payments: targeted.map((payment) => ({
         id: payment.id,
@@ -2779,7 +2802,19 @@ export const financeHandlers = [
         assignedByName: personName(payment.assignedById),
         executedByName: personName(payment.executedById),
         note: payment.note,
+        isAdvance: isBeh(payment),
       })),
+      farmName: farmName(row.farmId),
+      quantityGram: event?.quantityGram ?? null,
+      unitPrice:
+        event?.quantityGram && event.quantityGram > 0
+          ? Math.round((event.amount * 1000) / event.quantityGram)
+          : null,
+      destination: event?.isExport && event.dest ? event.dest : null,
+      // A sale taking stock from a lot is not mocked (AN-111).
+      lotTakes: [],
+      createdByName: USERS.find((user) => user.id === event?.createdById)?.name ?? null,
+      createdAt: event?.createdAt ?? purchase?.createdAt ?? row.businessDate,
       workers: (entry?.crew ?? []).map((line) => ({
         name: WORKER_CATEGORIES.find((item) => item.id === line.categoryId)?.name ?? '',
         headcount: line.headcount,
@@ -2880,6 +2915,7 @@ export const financeHandlers = [
       status: 'CONFIRMED',
       voidReason: null,
       createdAt: new Date().toISOString(),
+      createdById: userFromRequest(request)?.id ?? null,
     };
     db.financeEvents = [record, ...db.financeEvents];
     db.createdByClient.set(data.clientUuid, record.id);
@@ -3380,6 +3416,7 @@ export const financeHandlers = [
         status: 'CONFIRMED',
         voidReason: null,
         createdAt: new Date().toISOString(),
+        createdById: userFromRequest(request)?.id ?? null,
       };
       db.financeEvents = [record, ...db.financeEvents];
       if (row.paidNow > 0) {
@@ -3631,11 +3668,11 @@ export const financeHandlers = [
     if (denied) return denied;
     const body = paymentPreviewBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
-    const { farmId, partyId, categoryId, direction, amount, targets } = body.data;
+    const { farmId, partyId, categoryId, direction, amount, targets, recordId } = body.data;
     if (!inUserScope(request, farmId)) return outOfScope();
     const payee = payeeOf(farmId, partyId, categoryId);
     if (!payee) return fieldError(categoryId ? 'categoryId' : 'partyId', '3.9.5-payee');
-    return ok(previewOf(payee, direction, amount, targets));
+    return ok(previewOf(payee, direction, amount, targets, recordId));
   }),
 
   // AC-4 (S9:174): a party payment, one receipt with its targets (owner §24 Q2 a).
@@ -3987,6 +4024,7 @@ export const financeHandlers = [
         status: 'CONFIRMED',
         voidReason: null,
         createdAt: new Date().toISOString(),
+        createdById: userFromRequest(request)?.id ?? null,
       };
       db.financeEvents = [record, ...db.financeEvents];
       lot.purchaseEventId = record.id;

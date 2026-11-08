@@ -182,7 +182,9 @@
     "balance": {
       "none": "— hərəkət yoxdur",
       "receivable": "Alacaq",
-      "payable": "Verəcək"
+      "payable": "Verəcək",
+      "linkReceivable": "Kassa & Balanslara keç — Alacaq",
+      "linkPayable": "Kassa & Balanslara keç — Verəcək"
     },
     "toast": {
       "created": "{{name}} əlavə edildi",
@@ -3187,7 +3189,6 @@
       "product": "{{product}} — {{qty}} × {{price}}/kq",
       "general": "{{amount}} — tərəf ödənişləri köhnədən-yeniyə",
       "late": "gecikib {{count}} gün",
-      "dueToday": "BU GÜN ödəniş günü",
       "receipts": "BU QEYDİN ÖDƏNİŞ QƏBZLƏRİ",
       "beh": "BEH",
       "receivedBy": "qəbul edən: {{name}}",

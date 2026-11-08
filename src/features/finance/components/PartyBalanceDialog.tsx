@@ -1,14 +1,21 @@
-import { ArrowDownLeft, Info } from 'lucide-react';
+import { ArrowDownLeft, ChevronRight, Info } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { formatDate, formatKg, formatMoney } from '@/shared/lib/format';
+import { formatDate, formatMoney, formatWeight } from '@/shared/lib/format';
 import { Button, ErrorState, ListSkeleton, Modal } from '@/shared/ui';
 import { usePartyBalanceQuery } from '../api/useFinanceQueries';
+import type { PartyBalance, PaymentPayee } from '../types';
 import { LateChip } from './BalanceBits';
+import { ExpenseDetailDialog } from './ExpenseDetailDialog';
+import { NisyeDetailDialog } from './NisyeDetailDialog';
+import { PaymentDialog } from './PaymentDialog';
+
+type OpenItem = PartyBalance['items'][number];
 
 /**
- * «Alacaq — kənar tərəf» detail (F-B6, P:3285-3306, logic P:12625-12666): what the party's open receivable is made
- * of. Every line is the backend's (`GET /v1/balances/{partyId}`, AN-104). A sale line opens the sale detail with the
- * Gəlir records (17j); a supplier advance arises from payments (17e).
+ * «Alacaq — kənar tərəf» detail (F-B6, P:3370-3392, logic P:12795-12838): what the party's open receivable is made
+ * of. Every line is the backend's (`GET /v1/balances/{partyId}`, AN-104). An open sale opens its nisyə detail, a
+ * record or credit purchase its record detail (P:12828, audit M-1); the nisyə «Ödəniş al» pays that sale (M-3).
  */
 export function PartyBalanceDialog({
   farmId,
@@ -25,6 +32,8 @@ export function PartyBalanceDialog({
   const { t } = useTranslation();
   const balance = usePartyBalanceQuery(farmId, partyId);
   const data = balance.data;
+  const [item, setItem] = useState<OpenItem | null>(null);
+  const [payee, setPayee] = useState<PaymentPayee | null>(null);
   const opening = data?.opening;
   const lines: [string, string | null][] = data
     ? [
@@ -65,12 +74,49 @@ export function PartyBalanceDialog({
       ]
     : [];
 
+  // An opened item replaces this dialog (`set({ arDetail:null, … })`, P:12828); closing it ends on the list.
+  if (item || payee) {
+    return (
+      <>
+        {item?.kind === 'SALE' && data && (
+          <NisyeDetailDialog
+            saleId={item.id}
+            docNo={item.docNo}
+            onClose={onClose}
+            onPay={(sale) => {
+              // The nisyə detail closes; the payment names the sale (P:12770).
+              setItem(null);
+              setPayee({
+                partyId: data.partyId,
+                partyName: data.partyName,
+                partyType: data.partyType,
+                farmId: data.farmId,
+                direction: 'IN',
+                open: sale.remaining,
+                target: sale.id,
+                targetDocNo: sale.docNo ?? undefined,
+              });
+            }}
+          />
+        )}
+        {item && item.kind !== 'SALE' && (
+          <ExpenseDetailDialog
+            row={{ id: item.id, docNo: item.docNo, categoryName: item.description }}
+            onClose={onClose}
+          />
+        )}
+        {payee && <PaymentDialog payee={payee} onClose={onClose} />}
+      </>
+    );
+  }
+
   return (
     <Modal
       open
       onOpenChange={(open) => !open && onClose()}
       width="partyBalance"
       grows
+      maxHeight="85vh"
       variant="confirm"
       title={partyName}
       description={t('finance.partyBalance.sub')}
@@ -80,7 +126,7 @@ export function PartyBalanceDialog({
         </span>
       }
       footer={
-        <Button variant="secondary" onClick={onClose}>
+        <Button variant="secondary" className="px-4 py-[9px] text-[12.5px]" onClick={onClose}>
           {t('common.actions.close')}
         </Button>
       }
@@ -120,28 +166,39 @@ export function PartyBalanceDialog({
               </h4>
               <ul>
                 {data.items.map((item) => (
-                  <li
-                    key={item.id}
-                    className="mb-[6px] flex items-center gap-[10px] rounded-[10px] border border-divider px-[11px] py-[9px]"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="text-compact font-semibold text-ink">
-                        {[item.docNo, formatDate(item.businessDate)].filter(Boolean).join(' · ')}
-                        {item.overdueDays !== null && (
-                          <LateChip
-                            text={t('finance.balances.late', { count: item.overdueDays })}
-                          />
-                        )}
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      // Sales, records and credit purchases have a detail; an opening or an advance has none.
+                      disabled={!OPENS.includes(item.kind)}
+                      onClick={() => setItem(item)}
+                      title={t('finance.partyBalance.itemHint')}
+                      className="mb-[6px] flex w-full items-center gap-[10px] rounded-[10px] border border-divider px-[11px] py-[9px] text-start enabled:hover:bg-canvas"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="text-compact font-semibold text-ink">
+                          {[item.docNo, formatDate(item.businessDate)].filter(Boolean).join(' · ')}
+                          {item.overdueDays !== null && (
+                            <LateChip
+                              text={t('finance.balances.late', { count: item.overdueDays })}
+                            />
+                          )}
+                        </div>
+                        <div className="mt-px text-[11px] text-subtle">
+                          {[
+                            item.description,
+                            item.kind === 'SALE' ? item.docNo : null,
+                            item.quantityGram ? formatWeight(item.quantityGram) : null,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </div>
                       </div>
-                      <div className="mt-px text-[11px] text-subtle">
-                        {[item.description, item.quantityGram ? formatKg(item.quantityGram) : null]
-                          .filter(Boolean)
-                          .join(' · ')}
-                      </div>
-                    </div>
-                    <span className="flex-none text-body font-bold text-danger tnum">
-                      {formatMoney(item.remaining)}
-                    </span>
+                      <span className="flex-none text-body font-bold text-danger tnum">
+                        {formatMoney(item.remaining)}
+                      </span>
+                      <ChevronRight aria-hidden className="size-[15px] flex-none text-disabled" />
+                    </button>
                   </li>
                 ))}
               </ul>
@@ -156,3 +213,5 @@ export function PartyBalanceDialog({
     </Modal>
   );
 }
+
+const OPENS: OpenItem['kind'][] = ['SALE', 'EVENT', 'PURCHASE'];

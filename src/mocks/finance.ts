@@ -131,6 +131,8 @@ export type FinanceEvent = {
   status: 'CONFIRMED' | 'VOID';
   voidReason: string | null;
   createdAt: string;
+  /** Who wrote it (the sale detail «Yaradan», P:12787); the seed is the Sahib's. */
+  createdById?: string | null;
 };
 
 /**
@@ -282,6 +284,7 @@ const event = (
   status: 'CONFIRMED',
   voidReason: null,
   createdAt: STAMP,
+  createdById: 'u-owner',
   ...seed,
 });
 

@@ -60,6 +60,8 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
   });
   // A Məsrəf row's «Ödə» opens with its record picked (P:9012); its remaining fills the amount like a pick.
   const [selected, setSelected] = useState<string[]>(payee.target ? [payee.target] : []);
+  // The head names the target record until a pick toggle (P:16016-16018).
+  const [headDocNo, setHeadDocNo] = useState(payee.targetDocNo);
   // A pick refills the amount with the picked records' sum once the backend has answered for that pick.
   const [fillPending, setFillPending] = useState(payee.target !== undefined);
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -76,6 +78,7 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
     direction: payee.direction,
     ...(isMoney(values.amount) ? { amount: toQepik(values.amount) } : {}),
     targets: selected,
+    ...(payee.target ? { recordId: payee.target } : {}),
   };
   const previewJson = JSON.stringify(previewBody);
   const { debounced, isCurrent } = useDebouncedBody(previewBody);
@@ -89,7 +92,13 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
     setFillPending(false);
     setValues((current) => ({
       ...current,
-      amount: fromScaled(figures.targetsRemaining ?? figures.open, QEPIK_PER_MANAT),
+      // Only the record it was opened from, or nothing picked: the record's cap (P:16018); other picks: their sum.
+      amount: fromScaled(
+        selected.some((id) => id !== payee.target)
+          ? (figures.targetsRemaining ?? figures.open)
+          : figures.open,
+        QEPIK_PER_MANAT,
+      ),
     }));
   }
 
@@ -106,6 +115,7 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
     setSelected((current) =>
       current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
     );
+    setHeadDocNo(undefined);
     setFillPending(true);
   };
 
@@ -181,12 +191,15 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
   const rows = (party.data?.items ?? []).toSorted((a, b) =>
     a.businessDate.localeCompare(b.businessDate),
   );
-  const open = formatMoney(payee.open);
-  const intro = isOut
-    ? t('finance.payment.intro.out', { amount: open })
-    : payee.partyType === 'CUSTOMER'
-      ? t('finance.payment.intro.inCustomer', { amount: open })
-      : t('finance.payment.intro.inRefund', { amount: open });
+  // The backend's maximum once it answered (a record's cap, P:9152), the row's figure before.
+  const open = formatMoney(lastFigures?.open ?? payee.open);
+  const intro = headDocNo
+    ? t('finance.payment.intro.record', { amount: open, docNo: headDocNo })
+    : isOut
+      ? t('finance.payment.intro.out', { amount: open })
+      : payee.partyType === 'CUSTOMER'
+        ? t('finance.payment.intro.inCustomer', { amount: open })
+        : t('finance.payment.intro.inRefund', { amount: open });
   const breakNote =
     selected.length > 0
       ? t('finance.payment.breakdown.noteSelected', { count: selected.length })
@@ -200,9 +213,11 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
       width="movement"
       grows
       variant="confirm"
-      title={t(isOut ? 'finance.payment.titleOut' : 'finance.payment.titleIn', {
-        party: payee.partyName,
-      })}
+      title={
+        t(isOut ? 'finance.payment.titleOut' : 'finance.payment.titleIn', {
+          party: payee.partyName,
+        }) + (headDocNo ? ` · ${headDocNo}` : '')
+      }
       icon={
         <span className="flex size-[38px] shrink-0 items-center justify-center rounded-[10px] bg-brand-100">
           <Wallet aria-hidden className="size-[18px] text-brand-600" />

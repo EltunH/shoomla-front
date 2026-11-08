@@ -200,8 +200,10 @@ export function ExpenseRowActions({
                   partyType: row.partyType,
                   farmId: row.farmId,
                   direction: 'OUT',
-                  open: row.partyOwed,
+                  // The record's own remaining (P:9152, audit M-6), named in the head.
+                  open: row.remaining,
                   target: row.id,
+                  targetDocNo: row.docNo ?? undefined,
                 }}
               />
             )}

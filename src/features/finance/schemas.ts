@@ -963,7 +963,12 @@ export const salaryMonthSchema = z.object({
         })
         .nullable(),
       previous: z.array(
-        z.object({ eventId: z.string(), month: z.string(), remaining: z.number().int() }),
+        z.object({
+          eventId: z.string(),
+          docNo: z.string(),
+          month: z.string(),
+          remaining: z.number().int(),
+        }),
       ),
     }),
   ),
@@ -1028,8 +1033,13 @@ export const expenseDetailSchema = z.object({
   dueDate: z.string().nullable(),
   overdueDays: z.number().int().nullable(),
   paid: z.number().int(),
-  /** Paid by payments that named this record, and the share of the party's other payments (R-24 FIFO). */
+  /**
+   * Paid by payments that named this record after it was written (the sale's beh excluded), and the share of the
+   * party's other payments (R-24 FIFO).
+   */
   targetedPaid: z.number().int(),
+  /** A nisyə sale's beh taken at the sale (R-37, AN-99); 0 for any other record. */
+  advancePaid: z.number().int(),
   generalPaid: z.number().int(),
   remaining: z.number().int(),
   payments: z.array(
@@ -1042,8 +1052,22 @@ export const expenseDetailSchema = z.object({
       assignedByName: z.string().nullable(),
       executedByName: z.string().nullable(),
       note: z.string().nullable(),
+      /** The sale's beh receipt (R-37). */
+      isAdvance: z.boolean(),
     }),
   ),
+  /** Nisyə sale detail extras (P:12775-12788, AN-95 extension, inferred). */
+  farmName: z.string(),
+  quantityGram: z.number().int().nullable(),
+  /** Qəpik per kq of a sale with a weight. */
+  unitPrice: z.number().int().nullable(),
+  destination: z.object({ country: z.string(), market: z.string().nullable() }).nullable(),
+  /** Stock taken from storage lots by the sale. */
+  lotTakes: z.array(
+    z.object({ docNo: z.string(), sortName: z.string(), quantityGram: z.number().int() }),
+  ),
+  createdByName: z.string().nullable(),
+  createdAt: z.string(),
   /** «TƏRƏFİN AÇILIŞI» of a labour row: crew lines of the source work entry; rate null = monthly or masked. */
   workers: z.array(
     z.object({

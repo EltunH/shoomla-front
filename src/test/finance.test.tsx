@@ -701,7 +701,7 @@ test('receivables: aging chips filter through the backend; a row opens the party
     ).toBeVisible();
     expect(dialog.getByText(t('finance.partyBalance.openSales'))).toBeVisible();
     expect(dialog.getByText('GS-002 · 25.09.2026')).toBeVisible();
-    expect(dialog.getByText('Alma — Golden · 2 t')).toBeVisible();
+    expect(dialog.getByText('Alma — Golden · GS-002 · 2 t')).toBeVisible();
     // The footer «Bağla» (the header × has the same name).
     const close = dialog.getAllByRole('button', { name: t('common.actions.close') }).at(-1);
     if (!close) throw new Error('no close button');
@@ -759,8 +759,12 @@ async function openSaleDetail(email = 'sahib@shoomla.az') {
   const party = within(await screen.findByRole('dialog', { name: 'Aaf Meyvə MMC' }));
   const row = await party.findByRole('button', { name: /GS-002 · 25\.09\.2026/ });
   expect(row).toHaveAttribute('title', 'Sətrə klik — satışın tam detalı');
+  // Gate F1 G-9: the sub-line names the sale (P:8303, P:12828).
+  expect(party.getByText('Alma — Golden · GS-002 · 2 t')).toBeVisible();
   await view.user.click(row);
   const dialog = within(await screen.findByRole('dialog', { name: 'GS-002 · açıq nisyə' }));
+  // Gate F1 G-1: the party detail closes (`set({ arDetail:null, nisyeDetail })`, P:12828).
+  expect(screen.queryByRole('dialog', { name: 'Aaf Meyvə MMC' })).toBeNull();
   return { ...view, dialog };
 }
 
@@ -815,6 +819,18 @@ test('F1: «Ödəniş al» in the nisyə detail pays that sale; a view role has 
     name: (name) => name.startsWith(t('finance.payment.amount')),
   });
   await waitFor(() => expect(amount).toHaveValue('1500'));
+  // Gate F1 G-2: over the sale's remaining warns (P:16264).
+  await user.clear(amount);
+  await user.type(amount, '1600');
+  expect(
+    await pay.findByText(
+      t('finance.payment.overpay.in', {
+        open: money(150_000),
+        amount: money(160_000),
+        over: money(10_000),
+      }),
+    ),
+  ).toBeVisible();
   await user.clear(amount);
   await user.type(amount, '500');
   await pick(
@@ -832,11 +848,9 @@ test('F1: «Ödəniş al» in the nisyə detail pays that sale; a view role has 
     amount: 50_000,
     targets: ['ev-gs-002'],
   });
-  // The party detail under it follows the backend after the write.
-  const party = within(screen.getByRole('dialog', { name: 'Aaf Meyvə MMC' }));
-  expect(
-    await party.findByText(t('finance.partyBalance.amount', { amount: money(770_000) })),
-  ).toBeVisible();
+  // Back on the Kassa list (G-1), which follows the backend after the write.
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  expect(await screen.findByText(money(770_000))).toBeVisible();
   cleanup();
 
   const view = await openSaleDetail('baxis@shoomla.az');
@@ -1429,7 +1443,9 @@ test('Məsrəf row «Ödə» opens the payment with that record picked and its r
   // A pick toggle drops the header target (P:16024-16026): the party title and intro come back.
   await user.click(dialog.getByRole('button', { name: t('finance.payment.breakdown.unpick') }));
   expect(box).toHaveAccessibleName('Ödə — Yara Azerbaijan');
-  expect(dialog.getByText(/^Qalıq borcunuz: /)).toBeVisible();
+  // Gate F1 G-2: the maximum stays the record's (P:16018): the amount and the intro say 600.
+  expect(dialog.getByText(t('finance.payment.intro.out', { amount: money(60_000) }))).toBeVisible();
+  await waitFor(() => expect(amount).toHaveValue('600'));
 });
 
 test('Məsrəf detail: state, remaining and payments from the backend; labour shows its crew', async () => {
@@ -3940,4 +3956,41 @@ test('Məsrəf drawer «Lota bağla»: picks an open lot, hides the split; a lot
       name: (name) => name.startsWith(t('finance.expenseForm.lotEntry')),
     }),
   ).toBeVisible();
+});
+
+test('F1 G-3: a record «Ödə» is capped by what the party is owed (P:9145, P:9152)', async () => {
+  // Yara Azerbaijan also owes us a 200 ₼ sale: we owe 600 − 200 = 400 ₼ on the balance.
+  db.financeEvents.push({
+    ...db.financeEvents.find((item) => item.docNo === 'GS-002')!,
+    id: 'ev-gs-099',
+    docNo: 'GS-099',
+    partyId: 'pty-s-02',
+    amount: 20_000,
+  });
+  const { user } = await openExpenses();
+  await user.click(
+    rowOf('Yara Azerbaijan · MS-004').getByRole('button', {
+      name: t('finance.payment.titleOut', { party: 'Yara Azerbaijan' }),
+    }),
+  );
+  const dialog = within(
+    await screen.findByRole('dialog', { name: 'Ödə — Yara Azerbaijan · MS-004' }),
+  );
+  expect(
+    await dialog.findByText(
+      `Qeydin qalığı: ${money(40_000)} — bu ödəniş məhz MS-004 qeydinə bağlanır; qismən ödəniş mümkündür.`,
+    ),
+  ).toBeVisible();
+  const amount = dialog.getByRole('textbox', {
+    name: (name) => name.startsWith(t('finance.payment.amount')),
+  });
+  await waitFor(() => expect(amount).toHaveValue('400'));
+});
+
+test('F1 G-4: a sale due today shows the date only (P:12827)', async () => {
+  const sale = db.financeEvents.find((item) => item.docNo === 'GS-002')!;
+  sale.dueDate = todayIso();
+  const { dialog } = await openSaleDetail();
+  expect(await dialog.findByText(formatDate(todayIso()), { selector: 'dd' })).toBeVisible();
+  expect(dialog.queryByText(/BU GÜN ödəniş günü/)).toBeNull();
 });

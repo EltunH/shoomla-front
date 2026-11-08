@@ -96,6 +96,8 @@ export type PaymentPayee = {
   open: number;
   /** A record the payment closes first (a Məsrəf row's «Ödə», P:9012); the modal opens with it picked. */
   target?: string;
+  /** The target's number: the head names it until a pick changes the picks (P:3265, P:16024). */
+  targetDocNo?: string;
 };
 
 /** `POST /v1/payments/preview` body (AN-96): a wage debt names its category instead of a party. */
@@ -106,6 +108,8 @@ export type PaymentPreviewRequest = {
   direction: PaymentDirection;
   amount?: number;
   targets: string[];
+  /** The record the payment was opened from: `open` is its remaining, capped by the party balance (P:9145). */
+  recordId?: string;
 };
 
 /** `POST /v1/payments` (party) or `/payments/wages` (category, `direction` implied OUT) body (AC-4, AC-7). */

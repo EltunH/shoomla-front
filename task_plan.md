@@ -418,7 +418,8 @@ the owner reviews the report.
   red tests, own live run, gate (max 2 rounds + closeout). Order = audit §7:
   1. Wrong figures / data loss: FW-07 fertigation fact (complete 2026-11-08, `0207ef5`, gate 2 rounds + closeout), FW-02 + FW-03 journal fact cell (complete 2026-11-08) (harvest split,
      note, cancel reason; JournalCard), FW-04 entry detail «İŞƏ GÖRƏ ÖDƏNİŞ» block (complete 2026-11-08), FW-08 attendance save rules (complete 2026-11-08, gate 2 rounds + closeout; decimals Q59),
-     M-1..M-4 + M-6 finance party balance / nisyə sale detail / targeted receive / supplier advance / payment title,
+     M-1..M-4 + M-6 finance party balance / nisyə sale detail / targeted receive / supplier advance / payment title
+     (M-1, M-2, M-3, M-6 complete 2026-11-08 as F1, gate round 2 pass; M-4 next as F3),
      LND-04 tenure «— → end».
   2. AR-05 party balance link; AR-04 party table sort; AR-06 party card fields; AR-28 no-landing sign-in; FW-01
      all-orchards journal (needs an AN first); FW-12 attendance checks in the mock; M-7 payment persons prefill; Y-4

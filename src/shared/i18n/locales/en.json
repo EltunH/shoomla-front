@@ -182,7 +182,9 @@
     "balance": {
       "none": "— no movements",
       "receivable": "Receivable",
-      "payable": "Payable"
+      "payable": "Payable",
+      "linkReceivable": "Go to Kassa & Balances — Receivable",
+      "linkPayable": "Go to Kassa & Balances — Payable"
     },
     "toast": {
       "created": "{{name}} added",
@@ -3187,7 +3189,6 @@
       "product": "{{product}} — {{qty}} × {{price}}/kg",
       "general": "{{amount}} — party payments oldest first",
       "late": "{{count}} days late",
-      "dueToday": "payment due TODAY",
       "receipts": "PAYMENT RECEIPTS OF THIS RECORD",
       "beh": "DEPOSIT",
       "receivedBy": "received by: {{name}}",
