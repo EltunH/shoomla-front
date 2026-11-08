@@ -837,3 +837,12 @@ Back to [[index]].
 - FW-01b nits (`f05debd`): crews sorted by the key «{cat}|{gender}», idle / over by name.
 - Lesson: one mock source per prototype record keeps every screen that reads it in step.
 - Verify green (628 tests).
+
+## [2026-11-08] build | A3-rest land row groups (LND-28) and journal range
+- Land row groups (`docs/inventory/land-row-groups.md`, 2 rounds, pass, `c45af06`, AN-153, owner Q65): cuts text with
+  per-group section counts, «(ən uzun)», full caption, green chips; the mock follows `clipSegs`' 1 cm rule.
+- Journal range (`docs/inventory/fieldwork-journal-range.md`, 2 rounds + closeout, `a63afb2`, AN-50, owner Q66): old
+  pending lines only in the untouched default range; the field-work view (dates, filters, search, tab, attendance month,
+  dialog orchard / day) is session state, kept across a module visit.
+- Lesson: «kept» in the prototype usually means page state for the whole session, not component state.
+- Verify green (638 tests).

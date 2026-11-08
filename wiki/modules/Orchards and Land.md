@@ -136,8 +136,9 @@ Source: `src/features/land/components/LandView.tsx`, `LandHeader.tsx`, `TermTogg
 - `ParcelAttributes` (prototype order P:504-523; label 11px grey, value 13px/600):
   - «Sortlar» - from the plantings slot, only for roles that see plantings.
   - «Ölçü» «{ha} ha · tutum {treeCount} ağac · {rowCount} cərgə».
-  - «{Seksiya}» - «Seksiyasız» (or «Bölgüsüz» for a tenant term), with « · {length} m» when there is one row group;
-    or «{count} {seksiya} · {a + b} m» plus « · ara boşluq {gap} m».
+  - «{Seksiya}» - «Seksiyasız» (or «Bölgüsüz» for a tenant term, owner Q65) « · {longest} m», + « (ən uzun)» with
+    several row groups; or «{count} {seksiya} · {a + b} m»; with several groups «Kəsiklər {a + b} m · qruplar üzrə
+    {x / y} {seksiya}» (AN-153; without the counts the cuts alone); plus « · ara boşluq {gap} m» (LND-28, `c45af06`).
   - «Aralıq» «Cərgə {row} m · ağac {tree} m».
   - «Mülkiyyət» «{type} — {landowner name}» (owner name looked up in the registry landowner list).
   - «Başlanğıc nöqtəsi».
