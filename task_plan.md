@@ -419,7 +419,9 @@ the owner reviews the report.
   1. Wrong figures / data loss: FW-07 fertigation fact (complete 2026-11-08, `0207ef5`, gate 2 rounds + closeout), FW-02 + FW-03 journal fact cell (complete 2026-11-08) (harvest split,
      note, cancel reason; JournalCard), FW-04 entry detail «İŞƏ GÖRƏ ÖDƏNİŞ» block (complete 2026-11-08), FW-08 attendance save rules (complete 2026-11-08, gate 2 rounds + closeout; decimals Q59),
      M-1..M-4 + M-6 finance party balance / nisyə sale detail / targeted receive / supplier advance / payment title
-     (M-1, M-2, M-3, M-6 complete 2026-11-08 as F1, gate round 2 pass; M-4 next as F3),
+     (M-1, M-2, M-3, M-6 complete 2026-11-08 as F1, gate round 2 pass; M-4 complete 2026-11-08 as F3, 2 rounds +
+     closeout; new finance rows from the F3 gate: G-9 crew «Ödə» breakdown names a wage line by Sİ / «Əmək» instead of its
+     MS / SR record and category, G-10 an automatic wage record detail lacks author, «Qeyd», «TARİXİ DÜZƏLT»),
      LND-04 tenure «— → end» (complete 2026-11-08, gate round 2 pass; new row for the next land slice: the material
      note box is the amber callout, the prototype a sticky-note box P:578-583, gate LND-04 G-7, no audit row).
   2. AR-05 party balance link; AR-04 party table sort; AR-06 party card fields; AR-28 no-landing sign-in; FW-01

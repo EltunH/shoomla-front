@@ -588,3 +588,21 @@ Ids are stable; code comments cite Q1 and Q3.
   a positive decimal stays a field error «0 və ya daha böyük tam ədəd yazın».
 - Default applied: a) whole heads only until the backend takes a decimal count (half a day = a separate row?).
   Alternative: b) as the prototype, a decimal head count (backend `count` becomes decimal, AN-146).
+
+### Q60 (OQ-39) - Registry: one sort shared by Təchizatçılar and Torpaq sahibləri - DEFAULT APPLIED
+
+- Added 2026-11-08 (R1 gate G-5, map `wiki/prototype/Registry Logic.md` «Sort»).
+- Prototype: landowners are a switch inside the Təchizatçılar tab, so both share one sort key (`regSort.tab` =
+  'suppliers'): sorting landowners by TELEFON (column 2) shows Təchizatçılar «KATEQORIYA ↑» (P:9397, P:9755, P:9760).
+- App: Torpaq sahibləri is its own tab; the sort is kept per party type.
+- Default applied: a) a sort per party tab (the column index coupling is a side effect of the switch). Alternative: b)
+  copy the prototype (the two tabs share the sort by column position).
+
+### Q61 (OQ-40) - Finance: cancelled payments in a supplier's advance make-up - DEFAULT APPLIED
+
+- Added 2026-11-08 (F3 gate G-3, map `wiki/prototype/Finance Kassa Logic.md` §6).
+- Prototype: the supplier-advance detail counts every receipt of the party, cancelled ones too (`finPaysAll`, P:12806),
+  while the ledger counts only live ones (`finPays`, P:8207): a cancelled 1 000 ₼ receipt gives «Verdiyimiz ödənişlər
+  7 490 ₼ — 5 qəbz» and a false «Açılış qalığı −1 000 ₼».
+- App: live receipts only (AN-147).
+- Default applied: a) live receipts only, the lines add up to the advance. Alternative: b) copy the prototype.

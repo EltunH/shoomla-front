@@ -426,6 +426,32 @@ export const partyBalanceSchema = balancePartySchema.omit({ schedule: true }).ex
       overdueDays: z.number().int().nullable(),
     }),
   ),
+  /**
+   * A party that is not a customer holding our advance (P:12802-12817, AN-147, inferred): what we paid it, what came
+   * back, its owed records the advance covered (newest first) and the opening rest; null otherwise.
+   */
+  advance: z
+    .object({
+      paidOut: z.number().int(),
+      paidOutCount: z.number().int(),
+      refunded: z.number().int(),
+      refundedCount: z.number().int(),
+      owed: z.number().int(),
+      owedCount: z.number().int(),
+      opening: z.number().int(),
+      records: z.array(
+        z.object({
+          id: z.string(),
+          docNo: z.string().nullable(),
+          businessDate: z.string(),
+          /** Category, or the material of a credit purchase. */
+          description: z.string(),
+          amount: z.number().int(),
+          coverage: z.enum(['FULL', 'PART', 'OPEN']),
+        }),
+      ),
+    })
+    .nullable(),
 });
 
 export const paymentDirectionSchema = z.enum(['IN', 'OUT']);

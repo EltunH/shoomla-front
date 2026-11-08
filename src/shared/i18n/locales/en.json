@@ -90,7 +90,8 @@
     "footer": "© {{year}} Shoomla",
     "logout": "Sign out",
     "brandModules": "12 modules",
-    "brandLanguages": "AZ / EN"
+    "brandLanguages": "AZ / EN",
+    "noModule": "The «{{role}}» role has no module permission yet — the Sahib has to open one in the matrix."
   },
   "shell": {
     "nav": {
@@ -184,7 +185,8 @@
       "receivable": "Receivable",
       "payable": "Payable",
       "linkReceivable": "Go to Kassa & Balances — Receivable",
-      "linkPayable": "Go to Kassa & Balances — Payable"
+      "linkPayable": "Go to Kassa & Balances — Payable",
+      "link": "Go to Kassa & Balances"
     },
     "toast": {
       "created": "{{name}} added",
@@ -1408,7 +1410,18 @@
       "pieceNote": "The rate is remembered for the task. Pay at completion: work done × rate.",
       "paidByPiece": "paid by the piece",
       "pieceFooter": "Pay (actual × rate) · {{count}} people",
-      "atCompletion": "At completion"
+      "atCompletion": "At completion",
+      "n2": {
+        "over": "«{{category}}» — this job lists {{need}} people, but the {{day}} attendance shows {{came}}. Absent people cannot be assigned — fix the attendance first (Attendance sheet).",
+        "dayOver": "«{{category}}» — {{day}} totals {{sum}} person-days, attendance shows {{came}} people. If the same person worked two jobs — write the reason in the form.",
+        "staff": "{{name}} — not in the {{day}} attendance; absent people cannot be assigned. Fix the attendance record first.",
+        "noRecord": "No attendance for {{day}} — first write «today's arrivals» in Field work → Attendance sheet (a job is tied to who came)."
+      },
+      "dayOver": {
+        "title": "The day's person-days exceed attendance — write a reason *",
+        "text": "«{{category}}»: {{used}} person-days are already written today + this job {{need}} = {{sum}}, but attendance shows {{came}} people. The day wage may be written twice. E.g. the same people moved to another job at noon. The reason stays on the entry.",
+        "placeholder": "reason (at least 5 letters)"
+      }
     },
     "attendance": {
       "todayTitle": "Daily attendance — «who came today»",
@@ -2166,7 +2179,26 @@
       "openSales": "OPEN SALES — UNPAID",
       "openRecords": "OPEN RECORDS — UNPAID",
       "info": "The open balance is the UNPAID part of recent sales. An earlier (opening) balance shows separately above — «fully paid ✓» once settled. Click an open sale for its full detail; no need to search the book.",
-      "itemHint": "Click the row — the full sale detail"
+      "itemHint": "Click the row — the full sale detail",
+      "advance": {
+        "sub": "Receivable — the supplier holds OUR ADVANCE · breakdown",
+        "amount": "{{amount}} advance left",
+        "paidOut": "Payments we made",
+        "refunded": "Paid back to us",
+        "owed": "Credit purchases (taken from the advance)",
+        "opening": "Opening balance",
+        "left": "ADVANCE LEFT — our money with the party",
+        "lastMove": "Last movement",
+        "receipts": "{{amount}} — {{count}} receipts",
+        "records": "{{amount}} — {{count}} records",
+        "header": "CREDIT PURCHASES — TAKEN FROM THE ADVANCE",
+        "coverage": {
+          "FULL": "covered by the advance ✓",
+          "PART": "partly covered",
+          "OPEN": "open"
+        },
+        "info": "We paid the supplier MORE than we owed — the difference is our advance (Receivable). A new credit purchase is taken from this advance automatically (oldest first), so it does not show under Payables. Click a record for its full detail."
+      }
     },
     "payment": {
       "titleOut": "Pay — {{party}}",

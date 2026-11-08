@@ -10,12 +10,13 @@ import { ExpenseDetailDialog } from './ExpenseDetailDialog';
 import { NisyeDetailDialog } from './NisyeDetailDialog';
 import { PaymentDialog } from './PaymentDialog';
 
-type OpenItem = PartyBalance['items'][number];
+type OpenItem = Pick<PartyBalance['items'][number], 'id' | 'kind' | 'docNo' | 'description'>;
 
 /**
  * «Alacaq — kənar tərəf» detail (F-B6, P:3370-3392, logic P:12795-12838): what the party's open receivable is made
  * of. Every line is the backend's (`GET /v1/balances/{partyId}`, AN-104). An open sale opens its nisyə detail, a
- * record or credit purchase its record detail (P:12828, audit M-1); the nisyə «Ödəniş al» pays that sale (M-3).
+ * record or credit purchase its record detail (P:12828, audit M-1); the nisyə «Ödəniş al» pays that sale (M-3). A
+ * party that is not a customer holding our advance gets the advance version (P:12802-12817, audit M-4, AN-147).
  */
 export function PartyBalanceDialog({
   farmId,
@@ -35,44 +36,124 @@ export function PartyBalanceDialog({
   const [item, setItem] = useState<OpenItem | null>(null);
   const [payee, setPayee] = useState<PaymentPayee | null>(null);
   const opening = data?.opening;
-  const lines: [string, string | null][] = data
-    ? [
-        [
-          t(
-            data.partyType === 'CUSTOMER'
-              ? 'finance.partyBalance.customer'
-              : 'finance.partyBalance.party',
-          ),
-          data.partyName,
-        ],
-        [t('finance.partyBalance.kassa'), t('finance.movement.kassaOf', { farm: data.farmName })],
-        [
-          t('finance.partyBalance.opening'),
-          opening
-            ? opening.remaining === 0
-              ? t('finance.partyBalance.openingPaid', { amount: formatMoney(opening.amount) })
-              : t('finance.partyBalance.openingOpen', {
-                  remaining: formatMoney(opening.remaining),
-                  amount: formatMoney(opening.amount),
-                })
-            : null,
-        ],
-        [
-          t('finance.partyBalance.sales'),
-          data.salesTotal > 0 ? formatMoney(data.salesTotal) : null,
-        ],
-        [
-          t('finance.partyBalance.paymentsIn'),
-          data.paymentsIn > 0 ? formatMoney(data.paymentsIn) : null,
-        ],
-        [
-          t('finance.partyBalance.lastMove'),
-          data.lastMovementDate ? formatDate(data.lastMovementDate) : null,
-        ],
-        [t('finance.partyBalance.age'), t(`finance.balances.ages.${data.ageBucket}`)],
-        [t('finance.partyBalance.current'), formatMoney(data.amount)],
-      ]
-    : [];
+  const advance = data?.advance ?? null;
+  const advanceLines = (
+    adv: NonNullable<typeof advance>,
+    party: PartyBalance,
+  ): [string, string | null][] => [
+    [
+      t('finance.partyBalance.party'),
+      `${party.partyName} · ${t(`finance.balances.types.${party.partyType}`)}`,
+    ],
+    [t('finance.partyBalance.kassa'), t('finance.movement.kassaOf', { farm: party.farmName })],
+    [
+      t('finance.partyBalance.advance.paidOut'),
+      adv.paidOut > 0
+        ? t('finance.partyBalance.advance.receipts', {
+            amount: formatMoney(adv.paidOut),
+            count: adv.paidOutCount,
+          })
+        : null,
+    ],
+    [
+      t('finance.partyBalance.advance.refunded'),
+      adv.refunded > 0
+        ? `− ${t('finance.partyBalance.advance.receipts', {
+            amount: formatMoney(adv.refunded),
+            count: adv.refundedCount,
+          })}`
+        : null,
+    ],
+    [
+      t('finance.partyBalance.advance.owed'),
+      adv.owed > 0
+        ? `− ${t('finance.partyBalance.advance.records', {
+            amount: formatMoney(adv.owed),
+            count: adv.owedCount,
+          })}`
+        : null,
+    ],
+    [
+      t('finance.partyBalance.advance.opening'),
+      adv.opening !== 0 ? formatMoney(adv.opening) : null,
+    ],
+    [t('finance.partyBalance.advance.left'), formatMoney(party.amount)],
+    [
+      t('finance.partyBalance.advance.lastMove'),
+      party.lastMovementDate ? formatDate(party.lastMovementDate) : null,
+    ],
+  ];
+  // The rows under the lines: open items, or the advance's covered records (booked amount, coverage).
+  const rows = advance
+    ? advance.records.map((record) => ({
+        item: {
+          id: record.id,
+          kind: 'EVENT' as const,
+          docNo: record.docNo,
+          description: record.description,
+        },
+        businessDate: record.businessDate,
+        sub: `${record.description} · ${t(`finance.partyBalance.advance.coverage.${record.coverage}`)}`,
+        amount: record.amount,
+        overdueDays: null,
+      }))
+    : (data?.items ?? []).map((item) => ({
+        item,
+        businessDate: item.businessDate,
+        sub: [
+          item.description,
+          item.kind === 'SALE' ? item.docNo : null,
+          item.quantityGram ? formatWeight(item.quantityGram) : null,
+        ]
+          .filter(Boolean)
+          .join(' · '),
+        amount: item.remaining,
+        overdueDays: item.overdueDays,
+      }));
+  const lines: [string, string | null][] =
+    advance && data
+      ? advanceLines(advance, data)
+      : data
+        ? [
+            [
+              t(
+                data.partyType === 'CUSTOMER'
+                  ? 'finance.partyBalance.customer'
+                  : 'finance.partyBalance.party',
+              ),
+              data.partyName,
+            ],
+            [
+              t('finance.partyBalance.kassa'),
+              t('finance.movement.kassaOf', { farm: data.farmName }),
+            ],
+            [
+              t('finance.partyBalance.opening'),
+              opening
+                ? opening.remaining === 0
+                  ? t('finance.partyBalance.openingPaid', { amount: formatMoney(opening.amount) })
+                  : t('finance.partyBalance.openingOpen', {
+                      remaining: formatMoney(opening.remaining),
+                      amount: formatMoney(opening.amount),
+                    })
+                : null,
+            ],
+            [
+              t('finance.partyBalance.sales'),
+              data.salesTotal > 0 ? formatMoney(data.salesTotal) : null,
+            ],
+            [
+              t('finance.partyBalance.paymentsIn'),
+              data.paymentsIn > 0 ? formatMoney(data.paymentsIn) : null,
+            ],
+            [
+              t('finance.partyBalance.lastMove'),
+              data.lastMovementDate ? formatDate(data.lastMovementDate) : null,
+            ],
+            [t('finance.partyBalance.age'), t(`finance.balances.ages.${data.ageBucket}`)],
+            [t('finance.partyBalance.current'), formatMoney(data.amount)],
+          ]
+        : [];
 
   // An opened item replaces this dialog (`set({ arDetail:null, … })`, P:12828); closing it ends on the list.
   if (item || payee) {
@@ -119,7 +200,7 @@ export function PartyBalanceDialog({
       maxHeight="85vh"
       variant="confirm"
       title={partyName}
-      description={t('finance.partyBalance.sub')}
+      description={t(advance ? 'finance.partyBalance.advance.sub' : 'finance.partyBalance.sub')}
       icon={
         <span className="flex size-[34px] shrink-0 items-center justify-center rounded-control bg-brand-50">
           <ArrowDownLeft aria-hidden className="size-[17px] text-brand-600" />
@@ -138,7 +219,9 @@ export function PartyBalanceDialog({
       {data && (
         <>
           <div className="mt-0.5 mb-[10px] text-[20px] font-extrabold text-brand-700 tnum">
-            {t('finance.partyBalance.amount', { amount: formatMoney(data.amount) })}
+            {t(advance ? 'finance.partyBalance.advance.amount' : 'finance.partyBalance.amount', {
+              amount: formatMoney(data.amount),
+            })}
           </div>
           <dl>
             {lines
@@ -155,47 +238,43 @@ export function PartyBalanceDialog({
                 </div>
               ))}
           </dl>
-          {data.items.length > 0 && (
+          {rows.length > 0 && (
             <div className="mt-3">
               <h4 className="mb-[6px] text-[10.5px] font-bold tracking-[0.4px] text-muted">
                 {t(
-                  data.items.every((item) => item.kind === 'SALE')
-                    ? 'finance.partyBalance.openSales'
-                    : 'finance.partyBalance.openRecords',
+                  advance
+                    ? 'finance.partyBalance.advance.header'
+                    : data.items.every((item) => item.kind === 'SALE')
+                      ? 'finance.partyBalance.openSales'
+                      : 'finance.partyBalance.openRecords',
                 )}
               </h4>
               <ul>
-                {data.items.map((item) => (
-                  <li key={item.id}>
+                {rows.map((row) => (
+                  <li key={row.item.id}>
                     <button
                       type="button"
                       // Sales, records and credit purchases have a detail; an opening or an advance has none.
-                      disabled={!OPENS.includes(item.kind)}
-                      onClick={() => setItem(item)}
+                      disabled={!OPENS.includes(row.item.kind)}
+                      onClick={() => setItem(row.item)}
                       title={t('finance.partyBalance.itemHint')}
                       className="mb-[6px] flex w-full items-center gap-[10px] rounded-[10px] border border-divider px-[11px] py-[9px] text-start enabled:hover:bg-canvas"
                     >
                       <div className="min-w-0 flex-1">
                         <div className="text-compact font-semibold text-ink">
-                          {[item.docNo, formatDate(item.businessDate)].filter(Boolean).join(' · ')}
-                          {item.overdueDays !== null && (
+                          {[row.item.docNo, formatDate(row.businessDate)]
+                            .filter(Boolean)
+                            .join(' · ')}
+                          {row.overdueDays !== null && (
                             <LateChip
-                              text={t('finance.balances.late', { count: item.overdueDays })}
+                              text={t('finance.balances.late', { count: row.overdueDays })}
                             />
                           )}
                         </div>
-                        <div className="mt-px text-[11px] text-subtle">
-                          {[
-                            item.description,
-                            item.kind === 'SALE' ? item.docNo : null,
-                            item.quantityGram ? formatWeight(item.quantityGram) : null,
-                          ]
-                            .filter(Boolean)
-                            .join(' · ')}
-                        </div>
+                        <div className="mt-px text-[11px] text-subtle">{row.sub}</div>
                       </div>
                       <span className="flex-none text-body font-bold text-danger tnum">
-                        {formatMoney(item.remaining)}
+                        {formatMoney(row.amount)}
                       </span>
                       <ChevronRight aria-hidden className="size-[15px] flex-none text-disabled" />
                     </button>
@@ -206,7 +285,9 @@ export function PartyBalanceDialog({
           )}
           <p className="mt-[10px] flex items-start gap-[9px] rounded-[10px] bg-canvas px-[13px] py-[11px] text-badge leading-[1.55] text-muted">
             <Info aria-hidden className="mt-px size-[14px] flex-none text-muted" />
-            <span>{t('finance.partyBalance.info')}</span>
+            <span>
+              {t(advance ? 'finance.partyBalance.advance.info' : 'finance.partyBalance.info')}
+            </span>
           </p>
         </>
       )}

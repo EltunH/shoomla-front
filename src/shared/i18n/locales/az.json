@@ -90,7 +90,8 @@
     "footer": "© {{year}} Shoomla",
     "logout": "Çıxış",
     "brandModules": "12 modul",
-    "brandLanguages": "AZ / EN"
+    "brandLanguages": "AZ / EN",
+    "noModule": "«{{role}}» roluna hələ heç bir modul icazəsi verilməyib — Sahib matrisdə açmalıdır."
   },
   "shell": {
     "nav": {
@@ -184,7 +185,8 @@
       "receivable": "Alacaq",
       "payable": "Verəcək",
       "linkReceivable": "Kassa & Balanslara keç — Alacaq",
-      "linkPayable": "Kassa & Balanslara keç — Verəcək"
+      "linkPayable": "Kassa & Balanslara keç — Verəcək",
+      "link": "Kassa & Balanslara keç"
     },
     "toast": {
       "created": "{{name}} əlavə edildi",
@@ -1408,7 +1410,18 @@
       "pieceNote": "Qiymət iş növü üçün yadda qalır. Haqq Tamamlamada: görülən iş × qiymət.",
       "paidByPiece": "işə görə ödənilir",
       "pieceFooter": "İş haqqı (fakt × qiymət) · {{count}} nəfər",
-      "atCompletion": "Tamamlamada"
+      "atCompletion": "Tamamlamada",
+      "n2": {
+        "over": "«{{category}}» — bu işdə {{need}} nəfər yazılıb, amma {{day}} davamiyyətində {{came}} nəfər gəlib. Gəlməyən işə təyin olunmur — əvvəl davamiyyəti düzəlt (Davamiyyət tabeli).",
+        "dayOver": "«{{category}}» — {{day}} günü cəmi {{sum}} adam-gün olur, davamiyyətdə {{came}} nəfər gəlib. Eyni adam iki işdə idisə — formada səbəb yazın.",
+        "staff": "{{name}} — {{day}} davamiyyətində yoxdur; gəlməyən işə təyin olunmur. Əvvəl davamiyyət qeydini düzəlt.",
+        "noRecord": "{{day}} üçün davamiyyət yazılmayıb — əvvəl Sahə işləri → Davamiyyət tabelində «bu gün gələnlər»i yaz (iş qeydi gələnlərə bağlıdır)."
+      },
+      "dayOver": {
+        "title": "Günün adam-günü davamiyyətdən çoxdur — səbəb yazın *",
+        "text": "«{{category}}»: bu gün artıq {{used}} adam-gün yazılıb + bu iş {{need}} = {{sum}}, davamiyyətdə isə {{came}} nəfər gəlib. Gündəlik haqq artıq yazıla bilər. Məs. eyni adamlar günorta başqa işə keçib. Səbəb iş qeydində qalır.",
+        "placeholder": "səbəb (ən azı 5 hərf)"
+      }
     },
     "attendance": {
       "todayTitle": "Günlük davamiyyət — «bu gün gələnlər»",
@@ -2166,7 +2179,26 @@
       "openSales": "AÇIQ SATIŞLAR — ÖDƏNİLMƏMİŞ",
       "openRecords": "AÇIQ QEYDLƏR — ÖDƏNİLMƏMİŞ",
       "info": "Açıq qalıq — son satışların ÖDƏNİLMƏMİŞ hissəsidir. Əvvəlki (açılış) qalıq varsa yuxarıda ayrıca göstərilir — çoxdan ödənibsə «tam ödənilib ✓». Hər açıq satışa klik → tam detal; jurnalda axtarmağa ehtiyac yoxdur.",
-      "itemHint": "Sətrə klik — satışın tam detalı"
+      "itemHint": "Sətrə klik — satışın tam detalı",
+      "advance": {
+        "sub": "Alacaq — təchizatçıda AVANSIMIZ var · tərkibi",
+        "amount": "{{amount}} avans qalığı",
+        "paidOut": "Verdiyimiz ödənişlər",
+        "refunded": "Geri aldığımız",
+        "owed": "Nisyə alışlar (avansdan çıxılıb)",
+        "opening": "Açılış qalığı",
+        "left": "QALAN AVANS — bizim pulumuz tərəfdə",
+        "lastMove": "Son hərəkət",
+        "receipts": "{{amount}} — {{count}} qəbz",
+        "records": "{{amount}} — {{count}} qeyd",
+        "header": "NİSYƏ ALIŞLAR — AVANSDAN ÇIXILAN",
+        "coverage": {
+          "FULL": "avansdan örtülüb ✓",
+          "PART": "qismən örtülüb",
+          "OPEN": "açıq"
+        },
+        "info": "Təchizatçıya borcdan ÇOX ödəmişik — fərq bizim avansımızdır (Alacaq). Yeni nisyə alış yazılanda borc avtomatik bu avansdan çıxılır (köhnədən-yeniyə), ona görə Verəcək siyahısında görünmür. Hər qeydə klik → tam detal."
+      }
     },
     "payment": {
       "titleOut": "Ödə — {{party}}",

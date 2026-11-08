@@ -3627,6 +3627,69 @@ export const financeHandlers = [
     if (!found) return apiError(404, 'NOT_FOUND', 'No open balance');
     const sign = found.amount > 0 ? 1 : -1;
     const opening = found.items.find((item) => item.kind === 'OPENING');
+    // AN-147: a non-customer holding our advance (P:12802-12817).
+    const live = found.paid.filter((item) => item.status !== 'VOID');
+    const sum = (list: { amount: number }[]) =>
+      list.reduce((total, item) => total + Math.abs(item.amount), 0);
+    const out = live.filter((item) => item.direction === 'OUT');
+    const back = live.filter((item) => item.direction === 'IN');
+    // Owed records: expense / Sərmayə rows, credit purchases and a crew's wage lines (gate F3 G-1).
+    const records = found.items.filter(
+      (item) => item.kind === 'EVENT' || item.kind === 'PURCHASE' || item.kind === 'WAGE',
+    );
+    // Coverage like the prototype's `_debtAlloc` (P:9100-9109): a pool of what was paid on them (Σ − what is still
+    // owed on the balance) covers the records oldest first (gate F3 G-2).
+    let pool = sum(records) - Math.max(0, -found.amount);
+    const covered = new Map(
+      records
+        .toSorted((a, b) => a.businessDate.localeCompare(b.businessDate))
+        .map((item) => {
+          const amount = Math.abs(item.amount);
+          const used = Math.max(0, Math.min(pool, amount));
+          pool -= used;
+          return [item.id, used === amount ? 'FULL' : used > 0 ? 'PART' : 'OPEN'] as const;
+        }),
+    );
+    const advance =
+      found.partyType !== 'CUSTOMER' && found.amount > 0
+        ? {
+            paidOut: sum(out),
+            paidOutCount: out.length,
+            refunded: sum(back),
+            refundedCount: back.length,
+            owed: sum(records),
+            owedCount: records.length,
+            opening: found.amount - (sum(out) - sum(back) - sum(records)),
+            // Newest first; on one date the later booked first (P:12809, gate F3 G-7).
+            records: records
+              .toReversed()
+              .toSorted((a, b) => b.businessDate.localeCompare(a.businessDate))
+              .map((item) => {
+                const event = db.financeEvents.find((entry) => entry.id === item.id);
+                const purchase = db.purchases.find((entry) => entry.id === item.id);
+                const work = db.workEntries.find((entry) => entry.id === item.id);
+                return {
+                  id: item.id,
+                  // A wage line is named by its finance record (the Məsrəf row), like the prototype «MS-117».
+                  docNo: work?.wageDocNo ?? item.docNo,
+                  businessDate: item.businessDate,
+                  description: event
+                    ? (FINANCE_CATEGORIES.find((entry) => entry.id === event.categoryId)?.name ??
+                      '')
+                    : purchase
+                      ? (materialOf(purchase.materialId)?.name ?? '')
+                      : // A wage line: its finance record's category (Əmək, or set-up labour booked as Sərmayə).
+                        work
+                        ? categoryName(
+                            `fc-${work.farmId}-${work.isCapex ? 'orchard-planting-labour' : 'labour'}`,
+                          )
+                        : item.description,
+                  amount: Math.abs(item.amount),
+                  coverage: covered.get(item.id) ?? ('OPEN' as const),
+                };
+              }),
+          }
+        : null;
     const open = found.items.filter((item) => item.kind !== 'OPENING' && item.remaining * sign > 0);
     const today = todayIso();
     return ok({
@@ -3660,6 +3723,7 @@ export const financeHandlers = [
           remaining: Math.abs(item.remaining),
           overdueDays: overdueDays(item, today),
         })),
+      advance,
     });
   }),
   // AN-96 (inferred path): what the payment modal shows before the save; nothing is written.

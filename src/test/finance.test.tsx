@@ -8,6 +8,7 @@ import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore
 import { financeApi } from '@/features/finance/api/financeApi';
 import { materialsApi } from '@/features/materials/api/materialsApi';
 import { db } from '@/mocks/db';
+import { WORKER_CATEGORIES } from '@/mocks/fieldWork';
 import { FARM_SETTINGS } from '@/mocks/fixtures';
 import { ok } from '@/mocks/respond';
 import { configureApiAuth } from '@/shared/api';
@@ -3993,4 +3994,250 @@ test('F1 G-4: a sale due today shows the date only (P:12827)', async () => {
   const { dialog } = await openSaleDetail();
   expect(await dialog.findByText(formatDate(todayIso()), { selector: 'dd' })).toBeVisible();
   expect(dialog.queryByText(/BU GÜN ödəniş günü/)).toBeNull();
+});
+
+// F3 (audit M-4; map wiki/prototype/Finance Kassa Logic.md §6): a supplier holding our advance shows the advance version.
+test('F3: a supplier with our advance shows how it is made up and what it covered (P:12802-12817)', async () => {
+  db.payments.push(
+    receipt({
+      docNo: 'ÖD-001',
+      partyId: 'pty-s-03',
+      direction: 'OUT',
+      amount: 200_000,
+      businessDate: '2026-10-01',
+      targets: [],
+    }),
+    receipt({
+      docNo: 'ÖD-002',
+      partyId: 'pty-s-03',
+      direction: 'IN',
+      amount: 10_000,
+      businessDate: '2026-10-05',
+      targets: [],
+    }),
+  );
+  const { user } = await openCash();
+  await user.click(
+    await screen.findByRole('button', {
+      name: new RegExp(`^${t('finance.balances.receivableExternal')}`),
+    }),
+  );
+  await user.click(
+    await screen.findByRole('button', {
+      name: t('finance.balances.details', { party: 'Box Pak MMC' }),
+    }),
+  );
+  const dialog = within(await screen.findByRole('dialog', { name: 'Box Pak MMC' }));
+  expect(dialog.getByText('Alacaq — təchizatçıda AVANSIMIZ var · tərkibi')).toBeVisible();
+  expect(await dialog.findByText(`${money(70_000)} avans qalığı`)).toBeVisible();
+  expect(nisyeLine(dialog, 'Tərəf')).toBe('Box Pak MMC · Təchizatçı');
+  expect(nisyeLine(dialog, 'Bağ / kassa')).toBe('Quba Bağı kassası');
+  expect(nisyeLine(dialog, 'Verdiyimiz ödənişlər')).toBe(`${money(200_000)} — 1 qəbz`);
+  expect(nisyeLine(dialog, 'Geri aldığımız')).toBe(`− ${money(10_000)} — 1 qəbz`);
+  expect(nisyeLine(dialog, 'Nisyə alışlar (avansdan çıxılıb)')).toBe(
+    `− ${money(120_000)} — 1 qeyd`,
+  );
+  expect(nisyeLine(dialog, 'QALAN AVANS — bizim pulumuz tərəfdə')).toBe(money(70_000));
+  expect(nisyeLine(dialog, 'Son hərəkət')).toBe('05.10.2026');
+  expect(dialog.queryByText('Müştəri')).toBeNull();
+  expect(dialog.getByText('NİSYƏ ALIŞLAR — AVANSDAN ÇIXILAN')).toBeVisible();
+  const row = dialog.getByRole('button', { name: /^MS-002 · 15\.09\.2026/ });
+  expect(within(row).getByText(/ · avansdan örtülüb ✓$/)).toBeVisible();
+  expect(within(row).getByText(money(120_000))).toBeVisible();
+  expect(
+    dialog.getByText(/^Təchizatçıya borcdan ÇOX ödəmişik — fərq bizim avansımızdır \(Alacaq\)\./),
+  ).toBeVisible();
+  await user.click(row);
+  expect(await screen.findByRole('dialog', { name: /^MS-002 · / })).toBeVisible();
+  expect(screen.queryByRole('dialog', { name: 'Box Pak MMC' })).toBeNull();
+});
+
+test('F3 G-1: a worker category we overpaid lists its wage records, covered by the advance (P:12805-12816)', async () => {
+  const wage = db.workEntries.find(
+    (entry) =>
+      entry.farmId === 'f1' && entry.wageStatus === 'PAYABLE' && (entry.wageShare ?? 0) > 0,
+  );
+  const categoryId = wage?.crew[0]?.categoryId;
+  if (!wage || !categoryId) throw new Error('no payable wage in the seed');
+  const owed = db.workEntries
+    .filter(
+      (entry) =>
+        entry.farmId === 'f1' &&
+        entry.wageStatus === 'PAYABLE' &&
+        (entry.wageShare ?? 0) > 0 &&
+        entry.crew[0]?.categoryId === categoryId,
+    )
+    .reduce((sum, entry) => sum + (entry.wageShare ?? 0), 0);
+  db.payments.push(
+    receipt({
+      docNo: 'ÖD-001',
+      partyId: categoryId,
+      partyKind: 'WAGE',
+      direction: 'OUT',
+      amount: owed + 50_000,
+      businessDate: todayIso(),
+      targets: [],
+    }),
+  );
+  const name = WORKER_CATEGORIES.find((item) => item.id === categoryId)?.name ?? '';
+  const { user } = await openCash();
+  await user.click(
+    await screen.findByRole('button', {
+      name: new RegExp(`^${t('finance.balances.receivableExternal')}`),
+    }),
+  );
+  await user.click(
+    await screen.findByRole('button', { name: t('finance.balances.details', { party: name }) }),
+  );
+  const dialog = within(await screen.findByRole('dialog', { name }));
+  expect(await dialog.findByText(`${money(50_000)} avans qalığı`)).toBeVisible();
+  expect(nisyeLine(dialog, 'Nisyə alışlar (avansdan çıxılıb)')).toMatch(/^− .+ — \d+ qeyd$/);
+  expect(dialog.queryByText('Açılış qalığı')).toBeNull();
+  expect(dialog.getAllByText('Əmək · avansdan örtülüb ✓').length).toBeGreaterThan(0);
+  // Gate F3 G-4b: the wage row is named by its finance record and opens it (P:12807, P:12814).
+  const docNo = wage.wageDocNo ?? wage.docNo;
+  const row = dialog.getByRole('button', { name: new RegExp(`^${docNo} · `) });
+  await user.click(row);
+  expect(await screen.findByRole('dialog', { name: new RegExp(`^${docNo} · `) })).toBeVisible();
+});
+
+test('F3 G-6: a set-up wage booked as Sərmayə shows its own category in the advance row (P:12807 `r.cat`)', async () => {
+  const wage = db.workEntries.find(
+    (entry) =>
+      entry.farmId === 'f1' && entry.wageStatus === 'PAYABLE' && (entry.wageShare ?? 0) > 0,
+  )!;
+  wage.isCapex = true;
+  const categoryId = wage.crew[0]!.categoryId;
+  const owed = db.workEntries
+    .filter(
+      (entry) =>
+        entry.farmId === 'f1' &&
+        entry.wageStatus === 'PAYABLE' &&
+        (entry.wageShare ?? 0) > 0 &&
+        entry.crew[0]?.categoryId === categoryId,
+    )
+    .reduce((sum, entry) => sum + (entry.wageShare ?? 0), 0);
+  db.payments.push(
+    receipt({
+      docNo: 'ÖD-001',
+      partyId: categoryId,
+      partyKind: 'WAGE',
+      direction: 'OUT',
+      amount: owed + 50_000,
+      businessDate: todayIso(),
+      targets: [],
+    }),
+  );
+  const name = WORKER_CATEGORIES.find((item) => item.id === categoryId)?.name ?? '';
+  const { user } = await openCash();
+  await user.click(
+    await screen.findByRole('button', {
+      name: new RegExp(`^${t('finance.balances.receivableExternal')}`),
+    }),
+  );
+  await user.click(
+    await screen.findByRole('button', { name: t('finance.balances.details', { party: name }) }),
+  );
+  const dialog = within(await screen.findByRole('dialog', { name }));
+  expect(
+    await dialog.findByText('Bağ salınma işçiliyi — podratçı · avansdan örtülüb ✓'),
+  ).toBeVisible();
+});
+
+test('F3 G-4b: a credit purchase covered by the advance names its material (P:12808)', async () => {
+  // AgroKimya MMC owes 6 400 ₼ (MA-002 Topaz among it); 7 000 ₼ paid leaves our 600 ₼ advance.
+  db.payments.push(
+    receipt({
+      docNo: 'ÖD-001',
+      partyId: 'pty-s-01',
+      direction: 'OUT',
+      amount: 700_000,
+      businessDate: '2026-10-20',
+      targets: [],
+    }),
+  );
+  const { user } = await openCash();
+  await user.click(
+    await screen.findByRole('button', {
+      name: new RegExp(`^${t('finance.balances.receivableExternal')}`),
+    }),
+  );
+  await user.click(
+    await screen.findByRole('button', {
+      name: t('finance.balances.details', { party: 'AgroKimya MMC' }),
+    }),
+  );
+  const dialog = within(await screen.findByRole('dialog', { name: 'AgroKimya MMC' }));
+  expect(await dialog.findByText(`${money(60_000)} avans qalığı`)).toBeVisible();
+  const row = dialog.getByRole('button', { name: /^MA-002 · 05\.10\.2026/ });
+  expect(within(row).getByText('Topaz 100 EC · avansdan örtülüb ✓')).toBeVisible();
+});
+
+test('F3 G-4: an opening debt shows as «Açılış qalığı» in the advance make-up (P:12810)', async () => {
+  db.partyOpenings.push({
+    partyId: 'pty-s-03',
+    farmId: 'f1',
+    amount: -30_000,
+    businessDate: '2026-01-01',
+  });
+  db.payments.push(
+    receipt({
+      docNo: 'ÖD-001',
+      partyId: 'pty-s-03',
+      direction: 'OUT',
+      amount: 200_000,
+      businessDate: '2026-10-01',
+      targets: [],
+    }),
+  );
+  const { user } = await openCash();
+  await user.click(
+    await screen.findByRole('button', {
+      name: new RegExp(`^${t('finance.balances.receivableExternal')}`),
+    }),
+  );
+  await user.click(
+    await screen.findByRole('button', {
+      name: t('finance.balances.details', { party: 'Box Pak MMC' }),
+    }),
+  );
+  const dialog = within(await screen.findByRole('dialog', { name: 'Box Pak MMC' }));
+  expect(await dialog.findByText(`${money(50_000)} avans qalığı`)).toBeVisible();
+  expect(nisyeLine(dialog, 'Açılış qalığı')).toBe(money(-30_000));
+  expect(dialog.queryByText('Geri aldığımız')).toBeNull();
+});
+
+test('F3 G-2: under our advance every owed record reads «avansdan örtülüb ✓» (`_debtAlloc`, P:9100-9109)', async () => {
+  // They owe us an opening 400 ₼; we paid 1 000 ₼ on the 1 200 ₼ MS-002: the balance is our 200 ₼ advance, and FIFO
+  // left 200 ₼ of MS-002 open (the opening took the rest), yet the prototype's pool covers it whole.
+  db.partyOpenings.push({
+    partyId: 'pty-s-03',
+    farmId: 'f1',
+    amount: 40_000,
+    businessDate: '2026-01-01',
+  });
+  db.payments.push(
+    receipt({
+      docNo: 'ÖD-001',
+      partyId: 'pty-s-03',
+      direction: 'OUT',
+      amount: 100_000,
+      businessDate: '2026-10-01',
+      targets: [],
+    }),
+  );
+  const { user } = await openCash();
+  await user.click(
+    await screen.findByRole('button', {
+      name: new RegExp(`^${t('finance.balances.receivableExternal')}`),
+    }),
+  );
+  await user.click(
+    await screen.findByRole('button', {
+      name: t('finance.balances.details', { party: 'Box Pak MMC' }),
+    }),
+  );
+  const dialog = within(await screen.findByRole('dialog', { name: 'Box Pak MMC' }));
+  expect(await dialog.findByText(`${money(20_000)} avans qalığı`)).toBeVisible();
+  expect(dialog.getByText(/ · avansdan örtülüb ✓$/)).toBeVisible();
 });
