@@ -776,3 +776,14 @@ Back to [[index]].
 - Lesson: a `vi.mock` in a test file is too late for a module the setup file already imported; reset the graph.
 - Gate cost about 157k + 130k tokens. Verify green (583 tests).
 
+## [2026-11-08] build | A3-rest FW-12 plan attendance gate and Y-4 Maya chip
+- FW-12: inventory `docs/inventory/fieldwork-attendance-gate.md` (9 rows); tests FW-12 (7). Round 1: case order, a stale
+  box, the answer as a callout off screen (the prototype toasts, kind from the text), the reason stored without a
+  day-over; round 2: a refetch of the same body was ignored (the box keyed on the request, now on every answer) and a
+  reason typed before a brigade change was dropped; closeout with tests.
+- Y-4: inventory `docs/inventory/finance-maya-pool-only.md` (5 rows); round 1: sortless + no sorts + cost must still be
+  `poolOnly`; round 2 pass.
+- Lesson: «show the last answer» needs the answer's own time (`dataUpdatedAt`), not the request body: a refetch after an
+  invalidation has the same body.
+- Gate cost: FW-12 about 218k + 208k, Y-4 about 225k + 180k tokens. Verify green (587 tests).
+

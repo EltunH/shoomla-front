@@ -5,6 +5,9 @@ tags: [module, finance, kassa]
 ---
 # Finance
 
+> **A3-rest Y-4 (2026-11-08): Maya «yığım yoxdur».** Inventory `docs/inventory/finance-maya-pool-only.md` (round 2
+> pass, `54c5fa0`): chip and note only for `poolOnly` (no sort rows and a cost). Open row: whole-manat kvartal cells.
+>
 > **A3-rest F3 (2026-11-08): supplier holding our advance (audit M-4).** Inventory
 > `docs/inventory/finance-supplier-advance.md` (2 rounds + closeout, `0736875`): the «Alacaq» detail of a non-customer
 > with our advance: paid out, refunded, owed records covered (expense, Sərmayə, credit purchase, a crew's wage line under

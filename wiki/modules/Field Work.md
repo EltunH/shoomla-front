@@ -5,6 +5,12 @@ tags: [module, field-work, attendance]
 ---
 # Field Work
 
+> **A3-rest FW-12 (2026-11-08): the plan's attendance gate and day-over box.** Inventory
+> `docs/inventory/fieldwork-attendance-gate.md` (2 rounds + closeout, `e5fa16a`): N2 in the prototype's order (over,
+> day-over without a 5-letter reason, a missing monthly name, no record in the window), the day-over box from the
+> preview (AN-52 `dayOver`), toasts with the prototype's kind; the seed writes today's attendance. Open rows: the
+> implement / R-17 checks before the lock, the plan-created toast doc number.
+>
 > **A3-rest FW-08 (2026-11-08): attendance save rules.** Inventory `docs/inventory/fieldwork-attendance-save.md`
 > (gate 2 rounds + closeout, `66853b2`): «Saxla» grey but clickable with the reason toast (lock first, window, «Dəyişiklik
 > yoxdur» red), record / correction / pending banners («⚠ … · HH:MM»), «Təsdiqlə» beside the out-of-window banner, the
