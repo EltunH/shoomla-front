@@ -2031,14 +2031,16 @@ const mayaParcels = (farmIds: string[]) =>
 /**
  * The crew of a line as the prototype's `w.crew` (P:14185, party P:15190): one category «{name} {n} nəfər», several
  * «{A} + {B} · {n} nəfər» (each name once), none «İşçi {n} nəfər»; n counts the monthly staff too (Maya wage gate R2-3).
+ * The monthly staff are named after the categories, in pick order (owner Q67 c, 2026-11-08; an unknown id is counted only).
  */
 const crewText = (entry: WorkEntry) => {
   const names = [
-    ...new Set(
-      entry.crew.map(
+    ...new Set([
+      ...entry.crew.map(
         (line) => WORKER_CATEGORIES.find((item) => item.id === line.categoryId)?.name ?? 'İşçi',
       ),
-    ),
+      ...entry.staffIds.flatMap((id) => EMPLOYEES.find((person) => person.id === id)?.name ?? []),
+    ]),
   ];
   const total = entry.crew.reduce((sum, line) => sum + line.headcount, 0) + entry.staffIds.length;
   return names.length <= 1

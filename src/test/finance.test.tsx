@@ -4608,6 +4608,29 @@ test('Maya wage rows closeout: the driver record of a Sərmayə line, its row fi
   expect(party.records.some((record) => record.docNo === mixed.wageDocNo)).toBe(true);
 });
 
+test('Q67 c: a wage record party names the monthly staff after the crews (owner 2026-11-08, P:14185)', async () => {
+  signInAs('sahib@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  const mixed = db.workEntries.find((entry) => entry.docNo === 'Sİ-009')!;
+  mixed.staffIds = ['emp-f1-1', 'emp-f1-2'];
+  const party = 'Həmyəlidən gələnlər + Göylərdən + Elşən Quliyev + Rauf Hüseynov · 7 nəfər';
+  const empty = { q: '', from: '', to: '', parcelId: '', categoryId: '', state: '' } as never;
+  const rows = await financeApi.expenses('f1', 'EXPENSE', 'ALL', empty, 100);
+  expect(rows.items.find((item) => item.docNo === mixed.wageDocNo)?.partyName).toBe(party);
+  const none = { parcelId: '', varietyId: '', type: '', q: '', categoryId: '' } as const;
+  const explain = await financeApi.mayaExplain('f1', none, 200);
+  expect(explain.records.find((record) => record.docNo === mixed.wageDocNo)?.partyName).toBe(party);
+  // The Maya search finds the line by a staff name.
+  const found = await financeApi.mayaExplain('f1', { ...none, q: 'Rauf' }, 200);
+  expect(found.records.some((record) => record.docNo === mixed.wageDocNo)).toBe(true);
+  // A staff id with no employee is left out of the names, still counted.
+  mixed.staffIds = ['emp-f1-1', 'emp-gone'];
+  const counted = await financeApi.expenses('f1', 'EXPENSE', 'ALL', empty, 100);
+  expect(counted.items.find((item) => item.docNo === mixed.wageDocNo)?.partyName).toBe(
+    'Həmyəlidən gələnlər + Göylərdən + Elşən Quliyev · 7 nəfər',
+  );
+});
+
 test('Məsrəf: the driver-pay record is a row with its note, and a crew wage names its crew (wage detail gate G-6, P:15196-15200, P:14185)', async () => {
   signInAs('sahib@shoomla.az');
   configureApiAuth(createSessionBridge(() => undefined));
