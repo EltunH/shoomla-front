@@ -87,7 +87,8 @@ export const db = {
   /** Task type id -> last piece rate and unit used in a plan (the backend remembers it, AN-53). */
   taskPieceRates: new Map<string, { rate: number; unit: 'WORK' | 'TREE' }>(),
   /** Last `Sİ-` number issued (the seed uses Sİ-001..018). */
-  docSequence: 18,
+  // The highest seed «Sİ-n», so a new line never repeats one (FW-01 gate G-11).
+  docSequence: 31,
   /** Fuel issues `YN-` (W5b); balances are purchases − issues (machinery.ts). */
   fuelIssues: seedFuelIssues(),
   /** Last `YN-` number issued (the seed uses YN-001). */
@@ -150,7 +151,7 @@ export function resetMockDb() {
   db.stocktakeSequence = 0;
   db.transfers = [];
   db.taskPieceRates.clear();
-  db.docSequence = 18;
+  db.docSequence = 31;
   db.fuelIssues = seedFuelIssues();
   db.fuelSequence = 1;
   db.mayaForecasts.clear();

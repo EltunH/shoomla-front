@@ -1,0 +1,3 @@
+F1 all + Şamaxı name: "skel 0 rows 2 empty false chip 2 / 27 qeyd kv «Üzüm bağı · 1-ci parsel» opts 6"
+F2 frames after the switch to Şamaxı: [{"ms":498,"f":"skel 0 rows 0 empty true chip 0 / 2 qeyd kv «Bütün kvartallar» opts 1"},{"ms":2026,"f":"skel 0 rows 2 empty false chip 2 / 2 qeyd kv «Üzüm bağı · 1-ci parsel» opts 2"}]
+F3 requests: ["471ms farm f2 parcelIds «» limit 100","472ms farm f2 parcelIds «-» limit 100","472ms farm f2 parcelIds «» limit 1","473ms farm f2 parcelIds «» limit 100","473ms farm f2 parcelIds «-» limit 100","474ms farm f2 parcelIds «» limit 1","1992ms farm f2 parcelIds «f2k1» limit 100"]

@@ -1,0 +1,2 @@
+X1 slow main: {"text":["Sahə işləri","İşçi + briqadir plan→fakt; tamamlanan iş aqronomik jurnala düşür","İmport","Tezliklə","İxrac","Tezliklə","Yeni iş qeydi","Jurnal","Davamiyyət tabeli","Yüklənir…"],"skeleton":6,"alert":[]}
+X2 after slow load: {"chips":["22 / 27 qeyd"],"rows":22}

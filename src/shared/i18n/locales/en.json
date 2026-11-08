@@ -956,7 +956,6 @@
     "import": "Import",
     "export": "Export",
     "add": "New work entry",
-    "allFarmsNotice": "Field work is recorded on one orchard's parcels — pick an orchard at the top to see the journal.",
     "tabs": {
       "journal": "Journal",
       "attendance": "Attendance sheet"
@@ -1563,7 +1562,8 @@
       "byPiece": "By the piece",
       "splitEach": "split between {{count}} workers",
       "rateShort": "{{rate}} ₼/{{unit}}"
-    }
+    },
+    "attendanceAllFarms": "Pick an orchard to see the attendance sheet."
   },
   "materials": {
     "subtitle": "Three-state material inventory: in the field / in stock / unusable",
@@ -2842,7 +2842,8 @@
           "MATERIAL": "Material used by a work record (at batch price) is a shared kvartal cost: split over varieties by HARVEST WEIGHT; this variety's share is {{percent}}%.",
           "OVER_NORM": "The dose went OVER the norm (the work record gives the reason). As an unavoidable loss it enters this product's cost price (IAS 2 normal loss); it is labelled separately for transparency and split over the kvartal's varieties by harvest weight."
         }
-      }
+      },
+      "totalDeferred": "{{total}} · −{{deferred}} to the next season"
     },
     "capexForm": {
       "title": "New investment",

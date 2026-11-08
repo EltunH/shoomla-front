@@ -732,19 +732,25 @@ export const fieldWorkHandlers = [
     const denied = guard(request, READERS);
     if (denied) return denied;
     const query = params(request);
+    // No `farmId`: every orchard in the user's scope («Bütün bağlar», AN-150, inferred).
     const farmId = query.get('farmId');
-    if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
+    const scope = farmId
+      ? [farmId]
+      : (userFromRequest(request)?.farms.map((farm) => farm.id) ?? []);
     const [from, to] = [query.get('from') ?? '', query.get('to') ?? ''];
     const group = query.get('group');
+    const parcelIds = (query.get('parcelIds') ?? query.get('parcelId') ?? '')
+      .split(',')
+      .filter(Boolean);
     const rows = db.workEntries
-      .filter((item) => item.farmId === farmId)
+      .filter((item) => scope.includes(item.farmId))
       // The prototype keeps old pending lines visible in the default range (P:10849); the mock keeps every pending.
       .filter(
         (item) =>
           item.status === 'PENDING' ||
           ((!from || item.businessDate >= from) && (!to || item.businessDate <= to)),
       )
-      .filter((item) => !query.get('parcelId') || item.parcelId === query.get('parcelId'))
+      .filter((item) => parcelIds.length === 0 || parcelIds.includes(item.parcelId))
       .filter((item) => !query.get('status') || item.status === query.get('status'))
       .filter((item) => query.get('belowNorm') !== 'true' || item.belowNorm !== null)
       .filter((item) => query.get('doseDeviation') !== 'true' || item.doseDeviation !== null)

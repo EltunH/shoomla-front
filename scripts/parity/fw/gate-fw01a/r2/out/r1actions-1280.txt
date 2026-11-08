@@ -1,0 +1,25 @@
+A1 Şamaxı rows under all: ["27.10.2026 Sİ-013 | Budama | Üzüm bağı · 1-ci parsel | Göylərdən 5 nəfər / 150 ₼ / 5×30 ₼ | gözləyir | acts: Tamamla,Ətraflı bax,Səhər planını ləğv et (səbəblə, audit izi ilə)","25.10.2026 Sİ-030 | Dərmanlama | Üzüm bağı · 1-ci parsel | Göylərdən 2 nəfər / 60 ₼ / 2×30 ₼ | tamamlandı | acts: Ətraflı bax"]
+A2 detail Sİ-030 (Şamaxı): [["Sİ-030 · 25.10.2026 · Dərmanlama","tamamlandı","Üzüm bağı · 1-ci parsel","Səhər: plan","Topaz, bütün kvartal","Axşam: fakt","20 cərgə","KİM — tapşırıq · məsuliyyət · icra · ödəniş","Məsul şəxs","Vasif Məmmədov","işin üstündə duran","Tapşırıq verən","—","haqqı təsdiqləyən","İş haqqı · 60 ₼","Göylərdən 2 nəfər","hələ ödənilməyib (borc)","İcra edənlər","Göylərdən","2 nəfər · Kişi · 30 ₼/gün","60 ₼","Günəmuzd haqqı","60 ₼","MATERİAL SƏRFİ","Topaz 100 EC — 0,50 L","Bağla"]]
+A3 Tamamla Sİ-013 (Şamaxı): [["İşi tamamla — axşam faktı","Sİ-013 · Budama · Üzüm bağı · 1-ci parsel · Göylərdən 5 nəfər","Səhər planı","5 cərgə","Axşam: faktiki kəmiyyət","cərgə","Bütün kvartal · 130 cərgə","GÜNƏMUZD HAQQI","150 ₼","Verildi — kassadan çıxdı","Veriləcək — işçi borcu","Tapşırıq verən *","Ödəyən *","Bağ salınma işidir → Sərmayə. Bağ bar verənə qədərki quruluş işçiliyi (əkin, trellis) kapitallaşdırılır — maya dəyərinə girmir. İşarəsizdirsə haqq «Əmək» məsrəfi kimi kvartala düşür.","Qeyd avtomatik Məsrəf/Sərmayə siyahısına düşür (sənəd №-si ilə); «veriləcək» seçilsə Kassa & Balanslarda işçi borcu yaranır və «Ödə» ilə bağlanır.","Motor-saat — Belarus MTZ-892 bu işdə neçə saat işlədi (istəyə bağlı)","Texnika kartındakı sayğac bu saatla artır.","Yanacaq (L) sahəsi yoxdur, çünki bu bağda yanacaq çəni qeydə alınmayıb. Texnika → Yanacaq → «+ Çən yarat» — sonra hər texnikalı işdə litr yazılır və mayaya düşür.","SAHƏYƏ ÇIXIŞ XƏBƏRDARLIĞI: «Topaz 100 EC» 25.10.2026-də bu kvartala vurulub, maşınla işləri üçün çıxış müddəti 3 gündür — iş 28.10.2026-dən təhlükəsizdir. Səbəb yazın (məs. qoruyucu geyimlə) — qeydə mane olmur.","İştirak edən aylıq işçilər — davamiyyət üçün · 0 seçilib","Vasif Məmmədov","Tural Həsənov","Qeyd — istəyə bağlı","Fakt yalnız kəmiyyət xanasından götürülür — qeyd mətnindəki rəqəmlər nəzərə alınmır. Təsdiqlənəndə iş maya dəyəri / AKEA jurnalına düşür.","Bağla","İşi tamamla"]]
+A4 cancel dialog Sİ-013: [["Səhər planını ləğv et?","Sİ-013 · Budama · Üzüm bağı · 1-ci parsel · Göylərdən 5 nəfər","Ləğv səbəbi *","Qeyd silinmir — «ləğv» statusu ilə jurnalda qalır, səbəb Audit jurnalına düşür. Tamamlanmış qeyd ləğv oluna bilməz.","İmtina","Ləğv et"]]
+A5 after cancel: {"before":[],"after":[],"row":"27.10.2026 Sİ-013 | Budama | Üzüm bağı · 1-ci parsel | Göylərdən 5 nəfər / 150 ₼ / 5×30 ₼ | ləğv | acts: Ətraflı bax"}
+A6 Sİ-027 row before: "23.10.2026 Sİ-027 | Məhsul yığımı | Alma bağı · 3-cü kvartal | Həmyəlidən gələnlər 4 nəfər / 80 ₼ / 4×20 ₼ | tamamlandı / PHI | acts: Ətraflı bax"
+A7 detail after resolve: ["PHI pozulmuş yığım — «Topaz 100 EC» 21.10.2026-də vurulub, təhlükəsiz yığım 04.11.2026-dən; səbəb: Yalnız şirəyə gedir, MRL analizi edilib · HƏLL EDİLDİ: gate FW-01a PHI (Elçin Şəfa, 08.11.2026)"]
+A8 Sİ-027 row after resolve (all farms): "23.10.2026 Sİ-027 | Məhsul yığımı | Alma bağı · 3-cü kvartal | Həmyəlidən gələnlər 4 nəfər / 80 ₼ / 4×20 ₼ | tamamlandı / PHI · həll edildi | acts: Ətraflı bax"
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('button', { name: 'Təmizlə', exact: true })[22m
+
+    at clear (C:\Users\user\Desktop\Shoomla Front\scripts\parity\fw\gate-fw01a\app.mjs:42:78)
+    at C:\Users\user\Desktop\Shoomla Front\scripts\parity\fw\gate-fw01a\app.mjs:163:11 {
+  log: [
+    "  - waiting for getByRole('button', { name: 'Təmizlə', exact: true })"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.0

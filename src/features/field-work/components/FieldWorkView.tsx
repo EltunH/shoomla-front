@@ -1,5 +1,5 @@
 import { FileInput, FileOutput, Plus } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { moduleAccess, useCurrentUser } from '@/features/auth';
 import { useSelectedFarm } from '@/features/farm-scope';
@@ -22,6 +22,7 @@ import { AttendanceView } from './AttendanceView';
 import { CancelDialog } from './CancelDialog';
 import { CompleteDialog } from './CompleteDialog';
 import { EntryDetailDialog } from './EntryDetailDialog';
+import { defaultJournalView, type JournalView } from '../journalView';
 import { JournalCard } from './JournalCard';
 import { PlanDrawer } from './PlanDrawer';
 
@@ -115,51 +116,162 @@ export function FieldWorkEntryDetail({
   );
 }
 
-function OrchardFieldWork({
+/**
+ * The catalogues of every orchard of the view, one hook per orchard: a component per farm keeps the hook order fixed.
+ * «Bütün bağlar» needs each row's own orchard catalogues (FW-01).
+ */
+function FarmLookups({
+  farmIds,
+  found = {},
+  children,
+}: {
+  farmIds: string[];
+  found?: Record<string, FieldWorkLookups>;
+  children: (lookupsOf: (farmId: string) => FieldWorkLookups) => ReactNode;
+}) {
+  const [first, ...rest] = farmIds;
+  if (!first) {
+    return children((farmId) => {
+      const lookups = found[farmId];
+      if (!lookups) throw new Error(`No catalogues for ${farmId}`);
+      return lookups;
+    });
+  }
+  return (
+    <OneFarmLookups farmId={first} rest={rest} found={found}>
+      {children}
+    </OneFarmLookups>
+  );
+}
+
+function OneFarmLookups({
   farmId,
+  rest,
+  found,
+  children,
+}: {
+  farmId: string;
+  rest: string[];
+  found: Record<string, FieldWorkLookups>;
+  children: (lookupsOf: (farmId: string) => FieldWorkLookups) => ReactNode;
+}) {
+  const lookups = useFieldWorkLookups(farmId);
+  if (lookups.isPending) return <ListSkeleton rows={6} />;
+  if (lookups.error) return <ErrorState error={lookups.error} onRetry={lookups.retry} />;
+  return (
+    <FarmLookups farmIds={rest} found={{ ...found, [farmId]: lookups }}>
+      {children}
+    </FarmLookups>
+  );
+}
+
+function OrchardFieldWork({
+  view,
+  onView,
+  farmId,
+  farmIds,
   permissions,
   tab,
   isPlanOpen,
   onPlanClose,
 }: {
-  farmId: string;
+  /** null: «Bütün bağlar» (the journal of every orchard, FW-01). */
+  farmId: string | null;
+  farmIds: string[];
   permissions: Permissions;
   tab: Tab;
   isPlanOpen: boolean;
   onPlanClose: () => void;
+  view: JournalView;
+  onView: (patch: Partial<JournalView>) => void;
 }) {
-  const lookups = useFieldWorkLookups(farmId);
+  return (
+    <>
+      {/* Every orchard's catalogues load at once; the chain below then reads them from the cache (FW-01 G-6). */}
+      {farmIds.map((id) => (
+        <PrefetchLookups key={id} farmId={id} />
+      ))}
+      <FarmLookups farmIds={farmIds}>
+        {(lookupsOf) => (
+          <FieldWorkBody
+            view={view}
+            onView={onView}
+            farmId={farmId}
+            farmIds={farmIds}
+            lookupsOf={lookupsOf}
+            permissions={permissions}
+            tab={tab}
+            isPlanOpen={isPlanOpen}
+            onPlanClose={onPlanClose}
+          />
+        )}
+      </FarmLookups>
+    </>
+  );
+}
+
+function PrefetchLookups({ farmId }: { farmId: string }) {
+  useFieldWorkLookups(farmId);
+  return null;
+}
+
+function FieldWorkBody({
+  view,
+  onView,
+  farmId,
+  farmIds,
+  lookupsOf,
+  permissions,
+  tab,
+  isPlanOpen,
+  onPlanClose,
+}: {
+  farmId: string | null;
+  farmIds: string[];
+  lookupsOf: (farmId: string) => FieldWorkLookups;
+  permissions: Permissions;
+  tab: Tab;
+  isPlanOpen: boolean;
+  onPlanClose: () => void;
+  view: JournalView;
+  onView: (patch: Partial<JournalView>) => void;
+}) {
+  const { t } = useTranslation();
   const [detailOf, setDetailOf] = useState<WorkEntry | null>(null);
   const [completeOf, setCompleteOf] = useState<WorkEntry | null>(null);
   const [cancelOf, setCancelOf] = useState<WorkEntry | null>(null);
   const [detailId, setDetailId] = useState<string | null>(null);
-
-  if (lookups.isPending) return <ListSkeleton rows={6} />;
-  if (lookups.error) return <ErrorState error={lookups.error} onRetry={lookups.retry} />;
+  // «Yeni iş qeydi» under «Bütün bağlar» plans for a concrete orchard: the first in scope (P:16653-16655).
+  const planFarmId = farmId ?? farmIds[0] ?? '';
 
   return (
     <>
       {tab === 'journal' ? (
         <JournalCard
           farmId={farmId}
-          lookups={lookups}
+          lookupsOf={lookupsOf}
+          view={view}
+          onView={onView}
           onOpen={setDetailOf}
           onComplete={permissions.canComplete ? setCompleteOf : undefined}
           onCancel={permissions.canCancel ? setCancelOf : undefined}
         />
+      ) : farmId === null ? (
+        // The attendance of every orchard is FW-01b.
+        <Callout tone="info">{t('fieldWork.attendanceAllFarms')}</Callout>
       ) : (
         <AttendanceView
           farmId={farmId}
-          lookups={lookups}
+          lookups={lookupsOf(farmId)}
           permissions={permissions}
           onOpenEntry={setDetailId}
         />
       )}
-      {detailId && (
+      {detailId && farmId && (
         <EntryDetailById
           farmId={farmId}
           entryId={detailId}
-          lookups={lookups}
+          lookups={lookupsOf(farmId)}
           canWriteWater={permissions.canWriteWater}
           canResolvePhi={permissions.canResolvePhi}
           onClose={() => setDetailId(null)}
@@ -168,7 +280,7 @@ function OrchardFieldWork({
       {detailOf && (
         <EntryDetailDialog
           entry={detailOf}
-          lookups={lookups}
+          lookups={lookupsOf(detailOf.farmId)}
           canWriteWater={permissions.canWriteWater}
           canResolvePhi={permissions.canResolvePhi}
           onClose={() => setDetailOf(null)}
@@ -184,25 +296,25 @@ function OrchardFieldWork({
       )}
       {completeOf && (
         <CompleteDialog
-          farmId={farmId}
+          farmId={completeOf.farmId}
           entry={completeOf}
-          lookups={lookups}
+          lookups={lookupsOf(completeOf.farmId)}
           canSetWage={permissions.canSetWage}
           onClose={() => setCompleteOf(null)}
         />
       )}
       {cancelOf && (
         <CancelDialog
-          farmId={farmId}
+          farmId={cancelOf.farmId}
           entry={cancelOf}
-          lookups={lookups}
+          lookups={lookupsOf(cancelOf.farmId)}
           onClose={() => setCancelOf(null)}
         />
       )}
       {isPlanOpen && (
         <PlanDrawer
-          farmId={farmId}
-          lookups={lookups}
+          farmId={planFarmId}
+          lookups={lookupsOf(planFarmId)}
           seesMoney={permissions.seesMoney}
           onClose={onPlanClose}
         />
@@ -222,14 +334,16 @@ const segmentClasses = (isOn: boolean) =>
 export function FieldWorkView() {
   const { t } = useTranslation();
   const { role } = useCurrentUser();
-  const { farmId } = useSelectedFarm();
+  const { farmId, farms } = useSelectedFarm();
   const permissions = fieldWorkPermissions(role);
   const [isPlanOpen, setPlanOpen] = useState(false);
   const [tab, setTab] = useState<Tab>('journal');
+  // Kept across a header farm change, like the prototype's `fwFrom` / `fwKvFilter` … (P:8652, FW-01 G-3).
+  const [journalView, setJournalView] = useState(defaultJournalView);
   // The sheet and the day records have their own backend roles (PF F-o, F-w); Baxış has neither yet.
   const seesAttendance = permissions.canReadAttendance || permissions.canReadAttendanceReport;
-  // Work lines belong to one orchard's parcels; "all orchards" is read-only, like land and plantings.
-  const canPlan = permissions.canPlan && farmId !== null;
+  // «Bütün bağlar» plans for the first orchard in scope (P:16653-16655, FW-01).
+  const canPlan = permissions.canPlan;
   const isViewOnly = moduleAccess(role, 'fieldWork') === 'view' || !permissions.canPlan;
 
   return (
@@ -288,19 +402,20 @@ export function FieldWorkView() {
           </ComingSoon>
         )}
       </div>
-      {farmId === null ? (
-        <Callout tone="info">{t('fieldWork.allFarmsNotice')}</Callout>
-      ) : (
-        // key: another orchard is another journal (filters and dialogs start fresh).
+      {
+        // key: another orchard is another journal (dialogs start fresh; the journal filters live above, FW-01a I-8).
         <OrchardFieldWork
-          key={farmId}
+          key={farmId ?? 'all'}
           farmId={farmId}
+          farmIds={farmId ? [farmId] : farms.map((farm) => farm.id)}
+          view={journalView}
+          onView={(patch) => setJournalView((current) => ({ ...current, ...patch }))}
           permissions={permissions}
           tab={tab}
           isPlanOpen={isPlanOpen}
           onPlanClose={() => setPlanOpen(false)}
         />
-      )}
+      }
     </>
   );
 }

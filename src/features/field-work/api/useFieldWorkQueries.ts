@@ -2,16 +2,17 @@ import { keepPreviousData, skipToken, useQuery } from '@tanstack/react-query';
 import type { CompletePreviewRequest, JournalFilters, PlanRequest } from '../types';
 import { fieldWorkApi, fieldWorkKeys } from './fieldWorkApi';
 
-export function useJournalQuery(farmId: string, filters: JournalFilters) {
+export function useJournalQuery(farmId: string | null, filters: JournalFilters, enabled = true) {
   return useQuery({
     queryKey: fieldWorkKeys.journal(farmId, filters),
     queryFn: ({ signal }) => fieldWorkApi.journal(farmId, filters, signal),
+    enabled,
     // Keep the table while a new filter loads instead of flashing a skeleton.
     placeholderData: keepPreviousData,
   });
 }
 
-export function useJournalTotalQuery(farmId: string) {
+export function useJournalTotalQuery(farmId: string | null) {
   return useQuery({
     queryKey: fieldWorkKeys.total(farmId),
     queryFn: ({ signal }) => fieldWorkApi.total(farmId, signal),

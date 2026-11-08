@@ -1,0 +1,3 @@
+R1 menecer@shoomla.az switcher: ["Bütün bağlar / Təşkilat","Quba Bağı / Bağ","Şamaxı Bağı / Bağ"]
+R2 menecer@shoomla.az page: {"url":"/field-work","head":["İmport","İxrac","Yeni iş qeydi","Jurnal","Davamiyyət tabeli","Təmizlə"],"banner":false}
+R3 menecer@shoomla.az pending rows: {"chips":["12 / 27 qeyd"],"kvOpts":6,"acts":["Tamamla,Ətraflı bax,Səhər planını ləğv et (səbəblə, audit izi ilə)","Tamamla,Ətraflı bax,Səhər planını ləğv et (səbəblə, audit izi ilə)","Tamamla,Ətraflı bax,Səhər planını ləğv et (səbəblə, audit izi ilə)"]}

@@ -1,8 +1,10 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
-import { http, HttpResponse } from 'msw';
+import { delay, http, HttpResponse } from 'msw';
+import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { db } from '@/mocks/db';
+import { FARM_SETTINGS } from '@/mocks/fixtures';
 import { MATERIALS } from '@/mocks/materials';
 import { env } from '@/shared/config/env';
 import { formatWeight } from '@/shared/lib/format';
@@ -2147,4 +2149,167 @@ test('FW-12 R2-2: a reason typed before a brigade change still goes with an imme
     ).not.toBeInTheDocument(),
   );
   expect(db.workEntries.at(-1)).toMatchObject({ dayOverReason: 'günorta keçdi' });
+});
+
+// FW-01a (audit FW-01; map wiki/prototype/Field Work Journal Logic.md §4, §8): «Bütün bağlar» is one merged journal.
+test('FW-01a: «Bütün bağlar» lists every orchard in one journal with merged kvartal options (P:8364, P:11005-11016)', async () => {
+  useFarmScopeStore.setState({ selection: ALL_FARMS });
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(MODULE_PATHS.fieldWork);
+  await findJournal();
+  // The counter chip shows with a filter (the default range is one): the total covers every orchard.
+  const total = db.workEntries.length;
+  expect(await screen.findByText(new RegExp(` / ${String(total)} qeyd$`))).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: t('common.actions.clear') }));
+  // Quba Bağı and Şamaxı Bağı rows side by side.
+  expect(await screen.findByText('Sİ-001')).toBeInTheDocument();
+  expect(screen.getByText('Sİ-030')).toBeInTheDocument();
+  const options = within(screen.getByRole('combobox', { name: t('fieldWork.journal.allParcels') }))
+    .getAllByRole('option')
+    .map((option) => option.textContent);
+  expect(new Set(options).size).toBe(options.length);
+});
+
+test('FW-01a round 1: each orchard names its own kvartals, options from the rows sorted, filters survive a farm switch (P:11009, P:11043, P:8652)', async () => {
+  useFarmScopeStore.setState({ selection: ALL_FARMS });
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(MODULE_PATHS.fieldWork);
+  await findJournal();
+  await user.click(screen.getByRole('button', { name: t('common.actions.clear') }));
+  // Gate G-1: Şamaxı Bağı calls its kvartals «parsel» (its own term).
+  const shamakhi = (await screen.findByText('Sİ-030')).closest('tr')!;
+  expect(shamakhi.textContent).toMatch(/parsel/);
+  // Gate G-4: options are the row names, distinct and sorted; a kvartal with no row is not offered.
+  const select = screen.getByRole('combobox', { name: t('fieldWork.journal.allParcels') });
+  const labels = within(select)
+    .getAllByRole('option')
+    .slice(1)
+    .map((option) => option.textContent);
+  expect(labels).toEqual(labels.toSorted((a, b) => a.localeCompare(b, 'az', { numeric: true })));
+  const rowNames = new Set(
+    screen
+      .getAllByRole('row')
+      .slice(1)
+      .map((row) => row.textContent),
+  );
+  for (const label of labels) {
+    expect([...rowNames].some((text) => text.includes(label))).toBe(true);
+  }
+  // Gate G-3: a status filter stays when the header farm changes.
+  await user.selectOptions(
+    screen.getByRole('combobox', { name: t('fieldWork.journal.allStatuses') }),
+    'COMPLETED',
+  );
+  useFarmScopeStore.setState({ selection: 'f1' });
+  await waitFor(() =>
+    expect(screen.getByRole('combobox', { name: t('fieldWork.journal.allStatuses') })).toHaveValue(
+      'COMPLETED',
+    ),
+  );
+});
+
+test('FW-01a round 2: a kept kvartal name waits for the new view names, an absent one reads nothing (G-15, G-16)', async () => {
+  const sent: string[] = [];
+  let slow = false;
+  server.use(
+    http.get(`${env.apiBaseUrl}/v1/work-entries`, async ({ request }) => {
+      const params = new URL(request.url).searchParams;
+      sent.push(params.get('parcelIds') ?? '');
+      // The every-line read (no range, no kvartal) of the next view answers late.
+      if (slow && !params.get('from') && !params.get('parcelIds')) await delay(300);
+      return undefined;
+    }),
+  );
+  useFarmScopeStore.setState({ selection: ALL_FARMS });
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(MODULE_PATHS.fieldWork);
+  await findJournal();
+  await user.click(screen.getByRole('button', { name: t('common.actions.clear') }));
+  const row = (await screen.findByText('Sİ-030')).closest('tr')!;
+  const select = screen.getByRole('combobox', { name: t('fieldWork.journal.allParcels') });
+  const name = within(select)
+    .getAllByRole('option')
+    .map((option) => option.textContent)
+    .find((label) => label && row.textContent.includes(label))!;
+  await user.selectOptions(select, name);
+  await screen.findByText('Sİ-030');
+  // G-15: switching to Şamaxı Bağı keeps the name; no empty state while its names load.
+  slow = true;
+  useFarmScopeStore.setState({ selection: 'f2' });
+  const empty = t('fieldWork.journal.empty');
+  for (let tick = 0; tick < 6; tick += 1) {
+    expect(screen.queryByText(empty)).toBeNull();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  expect(await screen.findByText('Sİ-030')).toBeInTheDocument();
+  // G-16: Quba Bağı has no kvartal of that name: an empty journal without a made-up id read.
+  slow = false;
+  useFarmScopeStore.setState({ selection: 'f1' });
+  expect(await screen.findByText(empty)).toBeInTheDocument();
+  expect(sent).not.toContain('-');
+});
+
+test('FW-01a round 2: equal kvartal names of two orchards are one option filtering both (I-3, P:11009)', async () => {
+  // Şamaxı Bağı in the default term: its «Alma bağı · 1-ci parsel» (f2k3) reads like Quba's f1k1.
+  const term = FARM_SETTINGS.f2!.terminologyL2;
+  FARM_SETTINGS.f2!.terminologyL2 = null;
+  try {
+    const seed = db.workEntries.find((entry) => entry.docNo === 'Sİ-030')!;
+    db.workEntries.push({ ...seed, id: 'we-merge', docNo: 'Sİ-099', parcelId: 'f2k3' });
+    const quba = db.workEntries.find((entry) => entry.parcelId === 'f1k1')!.docNo;
+    useFarmScopeStore.setState({ selection: ALL_FARMS });
+    signInAs('sahib@shoomla.az');
+    const { user } = renderApp(MODULE_PATHS.fieldWork);
+    await findJournal();
+    await user.click(screen.getByRole('button', { name: t('common.actions.clear') }));
+    await screen.findByText('Sİ-099');
+    const select = screen.getByRole('combobox', { name: t('fieldWork.journal.allParcels') });
+    const labels = within(select)
+      .getAllByRole('option')
+      .map((option) => option.textContent);
+    expect(labels.filter((label) => label === 'Alma bağı · 1-ci kvartal')).toHaveLength(1);
+    await user.selectOptions(select, 'Alma bağı · 1-ci kvartal');
+    expect(await screen.findByText('Sİ-099')).toBeInTheDocument();
+    expect(screen.getByText(quba)).toBeInTheDocument();
+    expect(screen.queryByText('Sİ-030')).toBeNull();
+  } finally {
+    FARM_SETTINGS.f2!.terminologyL2 = term;
+  }
+});
+
+test('FW-01a round 2: the search and the dates stay on a farm switch; the attendance tab names its notice (I-8, I-11)', async () => {
+  useFarmScopeStore.setState({ selection: ALL_FARMS });
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(MODULE_PATHS.fieldWork);
+  await findJournal();
+  const from = screen.getByLabelText(t('fieldWork.journal.from'));
+  fireEvent.change(from, { target: { value: '2026-10-01' } });
+  await user.type(screen.getByLabelText(t('fieldWork.journal.search')), 'Budama');
+  useFarmScopeStore.setState({ selection: 'f1' });
+  await waitFor(() =>
+    expect(screen.getByLabelText(t('fieldWork.journal.search'))).toHaveValue('Budama'),
+  );
+  expect(screen.getByLabelText(t('fieldWork.journal.from'))).toHaveValue('2026-10-01');
+  useFarmScopeStore.setState({ selection: ALL_FARMS });
+  await user.click(await screen.findByRole('button', { name: t('fieldWork.tabs.attendance') }));
+  expect(await screen.findByText(t('fieldWork.attendanceAllFarms'))).toBeInTheDocument();
+});
+
+test('FW-01a round 2: one orchard catalogue failing shows its retry; a new line number follows the seed (I-10, I-12)', async () => {
+  // I-12: the seed's highest «Sİ-n» is the sequence start, so a new plan never repeats one.
+  const highest = Math.max(...db.workEntries.map((entry) => Number(entry.docNo.slice(3))));
+  expect(db.docSequence).toBeGreaterThanOrEqual(highest);
+  server.use(
+    http.get(`${env.apiBaseUrl}/v1/task-types`, ({ request }) =>
+      new URL(request.url).searchParams.get('farmId') === 'f2'
+        ? HttpResponse.json({ error: { code: 'INTERNAL', message: 'boom' } }, { status: 500 })
+        : undefined,
+    ),
+  );
+  useFarmScopeStore.setState({ selection: ALL_FARMS });
+  signInAs('sahib@shoomla.az');
+  renderApp(MODULE_PATHS.fieldWork);
+  expect(
+    (await screen.findAllByRole('button', { name: t('common.actions.retry') })).length,
+  ).toBeGreaterThan(0);
 });

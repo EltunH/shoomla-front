@@ -11,7 +11,7 @@ import type {
   WaterRequest,
   WorkEntry,
 } from '../types';
-import { fieldWorkApi, fieldWorkKeys } from './fieldWorkApi';
+import { ALL_FARMS_KEY, fieldWorkApi, fieldWorkKeys } from './fieldWorkApi';
 
 // A field-work write changes the journal, through harvests the plantings maya and the Gəlir product balance, and
 // through material use the warehouse (this farm and the «Bütün bağlar» total): refresh them all.
@@ -20,6 +20,8 @@ function useInvalidateFarm(farmId: string) {
   return () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: fieldWorkKeys.farm(farmId) }),
+      // The «Bütün bağlar» journal lists this orchard's lines too (FW-01).
+      queryClient.invalidateQueries({ queryKey: fieldWorkKeys.farm(ALL_FARMS_KEY) }),
       queryClient.invalidateQueries({ queryKey: plantingKeys.farm(farmId) }),
       queryClient.invalidateQueries({ queryKey: materialKeys.farm(farmId) }),
       queryClient.invalidateQueries({ queryKey: materialKeys.farm(null) }),
@@ -62,11 +64,15 @@ export function useCancelMutation(farmId: string) {
 function useInvalidateLine(farmId: string) {
   const queryClient = useQueryClient();
   return () =>
-    Promise.all(
-      (['journal', 'entry'] as const).map((name) =>
+    Promise.all([
+      ...(['journal', 'entry'] as const).map((name) =>
         queryClient.invalidateQueries({ queryKey: [...fieldWorkKeys.farm(farmId), name] }),
       ),
-    );
+      // The «Bütün bağlar» journal shows the line too (FW-01 G-2).
+      queryClient.invalidateQueries({
+        queryKey: [...fieldWorkKeys.farm(ALL_FARMS_KEY), 'journal'],
+      }),
+    ]);
 }
 
 /**

@@ -16,7 +16,8 @@ import type { WorkEntry } from '../types';
 export function useFieldWorkLookups(farmId: string) {
   const { t } = useTranslation();
   const me = useCurrentUser();
-  const parcelLabel = useParcelLabel();
+  // The orchard's own term («kvartal», «parsel»): under «Bütün bağlar» each row names its kvartal its way (FW-01 G-1).
+  const parcelLabel = useParcelLabel(farmId);
   const productName = useProductName(farmId);
   const taskTypes = useTaskTypesQuery(farmId);
   const categories = useWorkerCategoriesQuery(farmId);

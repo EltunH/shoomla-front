@@ -1,0 +1,6 @@
+P1 merged options before: ["Bütün kvartallar","Alma bağı · 1-ci kvartal","Alma bağı · 2-ci kvartal","Alma bağı · 3-cü kvartal","Şaftalı bağı · 1-ci kvartal","Üzüm bağı · 1-ci parsel"]
+P2 Şamaxı drawer kvartal choices: ["Üzüm bağı · 1-ci parsel","Üzüm bağı · 2-ci parsel","Alma bağı · 1-ci parsel","Alma bağı · 2-ci parsel"]
+P3 saved, drawer open: false
+P4 Şamaxı options: ["Bütün kvartallar","Üzüm bağı · 1-ci parsel","Üzüm bağı · 2-ci parsel"]
+P5 merged options after: ["Bütün kvartallar","Alma bağı · 1-ci kvartal","Alma bağı · 2-ci kvartal","Alma bağı · 3-cü kvartal","Şaftalı bağı · 1-ci kvartal","Üzüm bağı · 1-ci parsel","Üzüm bağı · 2-ci parsel"]
+P6 merged filtered by it: "skel 0 rows 1 empty false chip 1 / 28 qeyd kv «Üzüm bağı · 2-ci parsel» opts 7"

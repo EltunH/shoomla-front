@@ -28,9 +28,14 @@ import type {
 const id = (value: string) => encodeURIComponent(value);
 
 /** Filter query: empty values are left out; the two flag statuses are the backend's boolean filters. */
-function journalQuery(farmId: string, filters: JournalFilters): Record<string, string> {
-  const query: Record<string, string> = { farmId, from: filters.from, to: filters.to };
-  if (filters.parcelId) query.parcelId = filters.parcelId;
+/** «Bütün bağlar» journal: no `farmId`, the backend lists every orchard in the user's scope (AN-150, inferred). */
+export const ALL_FARMS_KEY = '*all';
+
+function journalQuery(farmId: string | null, filters: JournalFilters): Record<string, string> {
+  const query: Record<string, string> = { from: filters.from, to: filters.to };
+  if (farmId) query.farmId = farmId;
+  // One kvartal name may stand for a kvartal on several orchards (P:11009): its ids, comma-separated (AN-150).
+  if (filters.parcelId) query.parcelIds = filters.parcelId;
   if (filters.group) query.group = filters.group;
   if (filters.status === 'BELOW_NORM') query.belowNorm = 'true';
   else if (filters.status === 'DOSE_DEVIATION') query.doseDeviation = 'true';
@@ -42,9 +47,10 @@ function journalQuery(farmId: string, filters: JournalFilters): Record<string, s
 export const fieldWorkKeys = {
   all: ['field-work'] as const,
   farm: (farmId: string) => [...fieldWorkKeys.all, farmId] as const,
-  journal: (farmId: string, filters: JournalFilters) =>
-    [...fieldWorkKeys.farm(farmId), 'journal', filters] as const,
-  total: (farmId: string) => [...fieldWorkKeys.farm(farmId), 'total'] as const,
+  journal: (farmId: string | null, filters: JournalFilters) =>
+    [...fieldWorkKeys.farm(farmId ?? ALL_FARMS_KEY), 'journal', filters] as const,
+  total: (farmId: string | null) =>
+    [...fieldWorkKeys.farm(farmId ?? ALL_FARMS_KEY), 'total'] as const,
   entry: (farmId: string, entryId: string) =>
     [...fieldWorkKeys.farm(farmId), 'entry', entryId] as const,
   catalogue: (farmId: string, name: 'task-types' | 'worker-categories' | 'employees') =>
@@ -63,14 +69,14 @@ export const fieldWorkKeys = {
 
 export const fieldWorkApi = {
   /** All lines of the farm (meta.total of a one-row page): the «N / M qeyd» counter (P:10861). */
-  total: async (farmId: string, signal?: AbortSignal) =>
+  total: async (farmId: string | null, signal?: AbortSignal) =>
     (
       await apiPage('/work-entries', workEntrySchema, {
-        query: { farmId, page: 1, limit: 1 },
+        query: { ...(farmId ? { farmId } : {}), page: 1, limit: 1 },
         ...signalOption(signal),
       })
     ).meta.total,
-  journal: (farmId: string, filters: JournalFilters, signal?: AbortSignal) =>
+  journal: (farmId: string | null, filters: JournalFilters, signal?: AbortSignal) =>
     apiAllPages('/work-entries', workEntrySchema, journalQuery(farmId, filters), signal),
   entry: (farmId: string, entryId: string, signal?: AbortSignal) =>
     apiRequest(`/work-entries/${id(entryId)}`, workEntrySchema, {

@@ -956,7 +956,6 @@
     "import": "İmport",
     "export": "İxrac",
     "add": "Yeni iş qeydi",
-    "allFarmsNotice": "Sahə işləri bir bağın kvartallarına yazılır — jurnalı görmək üçün yuxarıdan bağ seçin.",
     "tabs": {
       "journal": "Jurnal",
       "attendance": "Davamiyyət tabeli"
@@ -1563,7 +1562,8 @@
       "byPiece": "İşə görə",
       "splitEach": "{{count}} işçiyə ayrıca",
       "rateShort": "{{rate}} ₼/{{unit}}"
-    }
+    },
+    "attendanceAllFarms": "Davamiyyət tabelini görmək üçün bağ seçin."
   },
   "materials": {
     "subtitle": "3 vəziyyətli material inventarı: sahədə / anbarda / yararsız",
@@ -2842,7 +2842,8 @@
           "MATERIAL": "İş qeydinin material sərfi (partiya qiyməti ilə) kvartal-ortaq xərcdir — sortlara YIĞIM ÇƏKİSİ ilə bölünür; bu sortun payı {{percent}}%.",
           "OVER_NORM": "Doza normadan ARTIQ sərf olunub (iş qeydində səbəb yazılıb). Qaçılmaz itki kimi bu məhsulun mayasına daxildir (IAS 2 «normal itki») — şəffaflıq üçün ayrıca etiketlənir; kvartal-daxili sortlara yığım çəkisi ilə bölünür."
         }
-      }
+      },
+      "totalDeferred": "{{total}} · −{{deferred}} növbəti sezona"
     },
     "capexForm": {
       "title": "Yeni sərmayə",

@@ -9,14 +9,15 @@ import {
   TriangleAlert,
   X,
 } from 'lucide-react';
-import { useState, type MouseEvent, type ReactNode } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
+import type { JournalView } from '../journalView';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney, formatQuantity } from '@/shared/lib/format';
 import { Badge, ErrorState, ListSkeleton } from '@/shared/ui';
 import { useJournalQuery, useJournalTotalQuery } from '../api/useFieldWorkQueries';
 import { factSearchText, factText } from '../fact';
-import { formatRate, formatRows, monthAgoIso, STATUS_TONE, todayIso } from '../format';
+import { formatRate, formatRows, STATUS_TONE } from '../format';
 import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
 import type { JournalFilters, TaskType, WorkEntry } from '../types';
 import { isDone, needsWaterFact, waterLine } from '../water';
@@ -41,43 +42,82 @@ const iconButton =
   'inline-flex size-8 shrink-0 items-center justify-center rounded-chip border pointer-coarse:size-11';
 
 type JournalCardProps = {
-  farmId: string;
-  lookups: FieldWorkLookups;
+  /** null: «Bütün bağlar», one journal of every orchard in scope (P:8364, P:11005, audit FW-01). */
+  farmId: string | null;
+  /** Catalogues of a row's own orchard. */
+  lookupsOf: (farmId: string) => FieldWorkLookups;
   onOpen: (entry: WorkEntry) => void;
   onComplete: ((entry: WorkEntry) => void) | undefined;
   onCancel: ((entry: WorkEntry) => void) | undefined;
+  /**
+   * The filters and the search, kept by the page so a header farm change keeps them (P:8652, FW-01 G-3);
+   * `filters.parcelId` holds the kvartal NAME (one name may be a kvartal on several orchards, P:11007).
+   */
+  view: JournalView;
+  onView: (patch: Partial<JournalView>) => void;
 };
 
+// Every line of the view, for the kvartal options (`fwKvOpts` reads every date and status, P:11009).
+const EVERY_LINE: JournalFilters = { from: '', to: '', parcelId: '', status: '', group: '' };
+
 /** Journal V1 (FIELD_WORK_SPEC 2.2, P:1321-1385): filters, counter, table in the server order (AN-50). */
-export function JournalCard({ farmId, lookups, onOpen, onComplete, onCancel }: JournalCardProps) {
+export function JournalCard({
+  farmId,
+  lookupsOf,
+  onOpen,
+  onComplete,
+  onCancel,
+  view,
+  onView,
+}: JournalCardProps) {
   const { t } = useTranslation();
-  const [filters, setFilters] = useState<JournalFilters>(() => {
-    const today = todayIso();
-    return { from: monthAgoIso(today), to: today, parcelId: '', status: '', group: '' };
-  });
-  const [search, setSearch] = useState('');
-  const journal = useJournalQuery(farmId, filters);
+  const { filters, search } = view;
+  const setSearch = (value: string) => onView({ search: value });
+  // Options: the distinct kvartal names of every line of the view, sorted (P:11009, `kvOptsSorted` P:7765-7766);
+  // equal names of several orchards are one option that filters all of them (FW-01 G-4).
+  const everyLine = useJournalQuery(farmId, EVERY_LINE);
+  const idsByName = (everyLine.data ?? []).reduce((names, entry) => {
+    const name = lookupsOf(entry.farmId).parcelName(entry.parcelId, entry.parcelNo);
+    names.set(name, new Set([...(names.get(name) ?? []), entry.parcelId]));
+    return names;
+  }, new Map<string, Set<string>>());
+  const parcelOptions = [...idsByName.keys()].toSorted((a, b) =>
+    a.localeCompare(b, 'az', { numeric: true }),
+  );
+  // A kept kvartal name waits for the names (no false empty while they load, FW-01a G-15); a name no line of this
+  // view has filters to nothing without a read, like the prototype's in-memory text match (G-16).
+  const nameIds = filters.parcelId ? idsByName.get(filters.parcelId) : undefined;
+  const isNameHeld = Boolean(filters.parcelId) && !everyLine.isSuccess;
+  const isNameAbsent = Boolean(filters.parcelId) && everyLine.isSuccess && !nameIds;
+  const journal = useJournalQuery(
+    farmId,
+    nameIds ? { ...filters, parcelId: [...nameIds].join(',') } : filters,
+    !isNameHeld && !isNameAbsent,
+  );
+  const lines = isNameAbsent ? [] : journal.data;
   const total = useJournalTotalQuery(farmId);
   const setFilter = (patch: Partial<JournalFilters>) =>
-    setFilters((prev) => ({ ...prev, ...patch }));
-  const clear = () => {
-    setFilters({ from: '', to: '', parcelId: '', status: '', group: '' });
-    setSearch('');
-  };
+    onView({ filters: { ...filters, ...patch } });
+  const clear = () => onView({ filters: EVERY_LINE, search: '' });
 
   // Text search is the prototype's client filter over the loaded lines (P:10855); the backend has none (F-20).
   const query = search.trim().toLocaleLowerCase('az');
   // FAKT as the prototype writes it (P:15240, P:14825; audit FW-02, FW-03), shared with the detail.
   const factOf = (entry: WorkEntry) =>
-    factText(entry, lookups.taskType(entry.taskTypeId)?.unit ?? null, lookups.varietyName, t);
-  const rows = (journal.data ?? []).filter(
+    factText(
+      entry,
+      lookupsOf(entry.farmId).taskType(entry.taskTypeId)?.unit ?? null,
+      lookupsOf(entry.farmId).varietyName,
+      t,
+    );
+  const rows = (lines ?? []).filter(
     (entry) =>
       !query ||
       [
         entry.docNo,
-        lookups.taskName(entry.taskTypeId),
-        lookups.parcelName(entry.parcelId, entry.parcelNo),
-        lookups.crewText(entry),
+        lookupsOf(entry.farmId).taskName(entry.taskTypeId),
+        lookupsOf(entry.farmId).parcelName(entry.parcelId, entry.parcelNo),
+        lookupsOf(entry.farmId).crewText(entry),
         entry.planText,
         factSearchText(entry, factOf(entry)),
       ]
@@ -134,9 +174,9 @@ export function JournalCard({ farmId, lookups, onOpen, onComplete, onCancel }: J
             className={cn(filterControl, 'max-w-[190px] rounded-[8px] px-2 text-label')}
           >
             <option value="">{t('fieldWork.journal.allParcels')}</option>
-            {lookups.parcels.map((parcel) => (
-              <option key={parcel.id} value={parcel.id}>
-                {lookups.parcelName(parcel.id)}
+            {parcelOptions.map((name) => (
+              <option key={name} value={name}>
+                {name}
               </option>
             ))}
           </select>
@@ -200,11 +240,15 @@ export function JournalCard({ farmId, lookups, onOpen, onComplete, onCancel }: J
         </div>
       </div>
 
-      {journal.isPending ? (
+      {isNameHeld && everyLine.isError ? (
+        <div className="p-5">
+          <ErrorState error={everyLine.error} onRetry={() => void everyLine.refetch()} />
+        </div>
+      ) : isNameHeld || (!isNameAbsent && journal.isPending) ? (
         <div className="p-5">
           <ListSkeleton rows={5} />
         </div>
-      ) : journal.isError ? (
+      ) : !isNameAbsent && journal.isError ? (
         <div className="p-5">
           <ErrorState error={journal.error} onRetry={() => void journal.refetch()} />
         </div>
@@ -245,6 +289,7 @@ export function JournalCard({ farmId, lookups, onOpen, onComplete, onCancel }: J
               </thead>
               <tbody>
                 {rows.map((entry) => {
+                  const lookups = lookupsOf(entry.farmId);
                   const isPending = entry.status === 'PENDING';
                   const isCancelled = entry.status === 'CANCELLED';
                   const rowsText = formatRows(entry.rowRanges);
