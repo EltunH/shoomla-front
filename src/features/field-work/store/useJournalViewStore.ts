@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { useSessionStore } from '@/features/auth';
 import { defaultJournalView, type JournalView } from '../journalView';
 
 /**
@@ -14,3 +15,11 @@ export const useJournalViewStore = create<{
   setView: (patch) =>
     set((state) => ({ view: { ...(state.view ?? defaultJournalView()), ...patch } })),
 }));
+
+// A session that ends (sign-out or expiry) clears the view, so the next user of the device starts from the defaults
+// (owner Q66 b, 2026-11-08; the prototype keeps it, P:16719-16735).
+useSessionStore.subscribe((state, previous) => {
+  if (previous.accessToken !== null && state.accessToken === null) {
+    useJournalViewStore.setState({ view: null });
+  }
+});

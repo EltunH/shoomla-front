@@ -9,8 +9,10 @@ import { MATERIALS } from '@/mocks/materials';
 import { env } from '@/shared/config/env';
 import { formatWeight } from '@/shared/lib/format';
 import { MODULE_PATHS } from '@/shared/config/routes';
-import { createSessionBridge } from '@/features/auth';
+import { createSessionBridge, useSessionStore } from '@/features/auth';
 import { fieldWorkApi } from '@/features/field-work/api/fieldWorkApi';
+import { defaultJournalView } from '@/features/field-work/journalView';
+import { useJournalViewStore } from '@/features/field-work/store/useJournalViewStore';
 import { addDaysIso, todayIso } from '@/features/field-work/format';
 import { TASK_TYPES } from '@/mocks/fieldWork';
 import { configureApiAuth, isApiError } from '@/shared/api';
@@ -142,7 +144,8 @@ test('completing a harvest shows the backend total and closes the line', async (
   );
 });
 
-// The longest flow of the file (two pickers, batches, dose rows): ~5 s under the parallel suite, so 10 s here.
+// The longest flow of the file (two pickers, batches, dose rows): ~5 s under the parallel suite; it runs on the
+// global 15 s test timeout (a 10 s override here was lower than the global one and failed on a busy machine).
 test('a spray spends from a batch: stock sum and dose deviation come from the backend', async () => {
   const { user } = await openJournal('sahib@shoomla.az');
   await user.click(
@@ -199,7 +202,7 @@ test('a spray spends from a batch: stock sum and dose deviation come from the ba
     expect(within(rowOf('Sİ-014')).getByText(t('fieldWork.status.COMPLETED'))).toBeInTheDocument(),
   );
   expect(within(rowOf('Sİ-014')).getByText(t('fieldWork.flags.dose'))).toBeInTheDocument();
-}, 10_000);
+});
 
 test('piece pay: the plan keeps a rate per task, completion pays trees × rate from the backend', async () => {
   const { user } = await openJournal('sahib@shoomla.az');
@@ -2657,6 +2660,48 @@ test('journal range closeout: the tab and the attendance month survive leaving t
   await waitFor(() =>
     expect(screen.getByLabelText(t('fieldWork.attendance.month'))).toHaveValue('2026-10'),
   );
+});
+
+test('Q66 b: a sign-out clears the journal and attendance view for the next user (owner 2026-11-08)', async () => {
+  signInAs('sahib@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  const { user } = renderApp(MODULE_PATHS.fieldWork);
+  await findJournal();
+  fireEvent.change(screen.getByLabelText(t('fieldWork.journal.from')), {
+    target: { value: addDaysIso(todayIso(), -20) },
+  });
+  fireEvent.change(screen.getByRole('combobox', { name: t('fieldWork.journal.allStatuses') }), {
+    target: { value: 'PENDING' },
+  });
+  await user.click(screen.getByRole('button', { name: t('fieldWork.tabs.attendance') }));
+  fireEvent.change(await screen.findByLabelText(t('fieldWork.attendance.month')), {
+    target: { value: '2026-09' },
+  });
+  await user.click(screen.getByRole('button', { name: t('auth.logout') }));
+  await screen.findByRole('heading', { name: t('auth.loginTitle') });
+  cleanup();
+
+  signInAs('menecer@shoomla.az');
+  const next = renderApp(MODULE_PATHS.fieldWork);
+  await findJournal();
+  expect(screen.getByLabelText(t('fieldWork.journal.from'))).toHaveValue(
+    defaultJournalView().filters.from,
+  );
+  expect(screen.getByRole('combobox', { name: t('fieldWork.journal.allStatuses') })).toHaveValue(
+    '',
+  );
+  await next.user.click(screen.getByRole('button', { name: t('fieldWork.tabs.attendance') }));
+  expect(await screen.findByLabelText(t('fieldWork.attendance.month'))).toHaveValue(
+    todayIso().slice(0, 7),
+  );
+});
+
+test('Q66 b: the session ending on its own (refresh refused) clears the view too', () => {
+  useSessionStore.getState().startSession('token-before-expiry');
+  useJournalViewStore.getState().setView({ search: 'Sİ-01', tab: 'attendance' });
+  // What `createSessionBridge` does when the refresh is refused.
+  useSessionStore.getState().endSession();
+  expect(useJournalViewStore.getState().view).toBeNull();
 });
 
 test('journal range closeout: an emptied date, a future pending line, a range with a status (gate G-2, P:11004)', async () => {
