@@ -60,6 +60,30 @@ party balance (AN-2), related records (AN-3), delete usage count (AN-4), all-orc
 
 Ids are stable; code comments cite Q1 and Q3.
 
+## Owner answers 2026-11-08
+
+The owner answered Q27 b, Q30 b, Q37 b and «the rest as recommended» (chat 2026-11-08). Letters refer to each
+question's default (a) and alternative (b).
+
+- Code changes from these answers (each a slice with its table and red/green test):
+  - Q27 b: the Operator / Aqronom see the driver pay amount (not the rate).
+  - Q30 b: only Sahib and Menecer write / correct the water fact from the detail.
+  - Q37 b: Sahib and Menecer resolve a PHI harvest.
+  - Q38 b: the no-material reason also covers the recommendation diff (one reason).
+  - Q55 b: a variety click scrolls to Xərc-izahat.
+  - Q66 b: a sign-out clears the journal and attendance view.
+  - Q67 b: the wage record party names the monthly part «Daimi işçilər».
+  - Q54 follow-up a: the «Canlı maya» note uses the per-fruit average (backend figure; AN if missing).
+  - Q63 b: prefill the payment persons once the backend sends AN-149 (no change before).
+- Q59: no recommendation was given (owner's call), so the default a (whole heads) stays until the owner says otherwise.
+- New group B questions (A4 scan, `docs/inventory/drafts/A4-group-b-status.md`), answered as recommended:
+  - N1 a: the AR-01 licence / farm-limit part waits for Super Admin (Phase SA).
+  - N2 a: registry İmport / İxrac is built against the mock now (OQ-1 a overrides Q11).
+  - N3 a: the bell is hidden for Operator / Aqronom (to confirm against the prototype role matrix first).
+  - N4 a: land screens show live trees next to the capacity.
+  - N5 a: the term (Seksiya / Blok) is set per farm.
+  - N6 b: old-record imports (M-04 opening stock, FW-14 İmport) wait for the backend format.
+
 ### Q2 - Backend repo, `openapi.json`, dev API URL
 
 - **Answered 2026-10-27:** not available yet; continue on the Zod + MSW contract (ADR 0003 stays).
@@ -306,21 +330,21 @@ Ids are stable; code comments cite Q1 and Q3.
 - Alternative: the Operator picks «İşə görə» and the backend uses the rate remembered for the task (no rate shown).
 - Files: `src/features/field-work/components/PlanDrawer.tsx`, `src/mocks/handlers/fieldWork.ts` (`planViolation`).
 
-### Q25 - Field work 15e: build driver pay now against the mock? - OPEN (default applied)
+### Q25 - Field work 15e: build driver pay now against the mock? - ANSWERED 2026-11-08 (a)
 
 - Why it matters: the backend moved R-39 driver pay to a later, unplanned wave (OQ2:169), but the prototype shows and writes it.
 - Default chosen: yes, behind AN-63 / AN-64 (owner rule 2026-10-27: prototype features against a mocked endpoint).
 - Alternative: wait for the backend wave and hide the driver pay boxes.
 - Source: `docs/design/FIELD_WORK_SPEC.md` 11.8.
 
-### Q26 - Field work 15e: water volume in m³? - OPEN (default applied)
+### Q26 - Field work 15e: water volume in m³? - ANSWERED 2026-11-08 (a)
 
 - Why it matters: the complete modal dropped m³ (P:4827, owner N5) but the journal and the detail edit still show / ask m³.
 - Default chosen: hours only everywhere: «Su: {göl} · {h} saat», no m³ input.
 - Alternative: keep the m³ tail in the journal for lakes with a pump.
 - Source: `docs/design/FIELD_WORK_SPEC.md` 11.8.
 
-### Q27 - Field work 15e: may the Operator see driver rates? - OPEN (default applied)
+### Q27 - Field work 15e: may the Operator see driver rates? - ANSWERED 2026-11-08 (b)
 
 - Why it matters: the prototype shows the rate in the driver select and the pay box; OQ2:66 hides employee rates from the Operator.
 - Default chosen (revised 2026-10-28 while building 15e-2): roles without money read (Operator, Aqronom) see the driver
@@ -329,77 +353,77 @@ Ids are stable; code comments cite Q1 and Q3.
 - Alternative: show the amount (not the rate) to the Operator, as first proposed (OQ2:66).
 - Source: `docs/design/FIELD_WORK_SPEC.md` 11.8.
 
-### Q28 - Field work 15e: machine busy check scope? - OPEN (default applied)
+### Q28 - Field work 15e: machine busy check scope? - ANSWERED 2026-11-08 (a)
 
 - Why it matters: the prototype checks pending entries of every farm and every date (P:13979).
 - Default chosen: same farm (machines are farm-bound, S12:174), any date.
 - Alternative: every farm like the prototype.
 - Source: `docs/design/FIELD_WORK_SPEC.md` 11.8.
 
-### Q29 - Field work 15e: fuel over the tank balance? - OPEN (default applied)
+### Q29 - Field work 15e: fuel over the tank balance? - ANSWERED 2026-11-08 (a)
 
 - Why it matters: the prototype greys the button but still saves a negative issue (P:15047-15060, prototype bug).
 - Default chosen: block submit from the preview; the backend refuses anyway (409 R-47).
 - Alternative: -
 - Source: `docs/design/FIELD_WORK_SPEC.md` 11.8.
 
-### Q30 - Field work 15e: who may write / correct the water fact from the detail? - OPEN (default applied)
+### Q30 - Field work 15e: who may write / correct the water fact from the detail? - ANSWERED 2026-11-08 (b)
 
 - Why it matters: prototype `_canWriteView` (P:15133).
 - Default chosen: field-work writers S M O; a correction needs a reason of at least 3 characters.
 - Alternative: Sahib / Menecer only.
 - Source: `docs/design/FIELD_WORK_SPEC.md` 11.8.
 
-### Q31 - Field work 15e: motor-hours above 24 on one line? - OPEN (default applied)
+### Q31 - Field work 15e: motor-hours above 24 on one line? - ANSWERED 2026-11-08 (a)
 
 - Why it matters: the backend caps at 24 000 milli (S12:264), the prototype has no limit.
 - Default chosen: keep the backend cap; show its 422 under the field.
 - Alternative: -
 - Source: `docs/design/FIELD_WORK_SPEC.md` 11.8.
 
-### Q32 - Field work 15f: PHI at harvest - warning with a reason, or a block? - OPEN (default applied)
+### Q32 - Field work 15f: PHI at harvest - warning with a reason, or a block? - ANSWERED 2026-11-08 (a)
 
 - Why it matters: prototype = amber + required reason (P:14922); backend spec = amber only, or 423 with no override in block mode (S6:81, S6:107).
 - Default chosen: amber + required reason (owner 18.10 «blokdansa xəbərdarlıq»); show the 423 when a farm runs block mode.
 - Alternative: amber only, no reason.
 - Source: `docs/design/FIELD_WORK_SPEC.md` 12.8.
 
-### Q33 - Field work 15f: re-entry / wash warnings stored as PHI? - OPEN (default applied)
+### Q33 - Field work 15f: re-entry / wash warnings stored as PHI? - ANSWERED 2026-11-08 (a)
 
 - Why it matters: the prototype saves them into the same PHI flag, so a pruning line gets the «PHI» chip, filter and «Partiya həll edildi» (P:14856, P:15060, P:15124).
 - Default chosen: a separate «Sahəyə çıxış» flag, no chip; PHI chip, filter and resolve only for harvest.
 - Alternative: follow the prototype as is.
 - Source: `docs/design/FIELD_WORK_SPEC.md` 12.8.
 
-### Q34 - Field work 15f: «tövsiyəsiz dərmanlama» gate now? - OPEN (default applied)
+### Q34 - Field work 15f: «tövsiyəsiz dərmanlama» gate now? - ANSWERED 2026-11-08 (a)
 
 - Why it matters: with no agronomy module in the frontend nothing can link a recommendation, so every spray would demand a reason (P:14917).
 - Default chosen: build only the «differs from the recommendation» case now; turn on the no-recommendation case with the agronomy module.
 - Alternative: build both now.
 - Source: `docs/design/FIELD_WORK_SPEC.md` 12.8.
 
-### Q35 - Field work 15f: where does the late-season reason go? - OPEN (default applied)
+### Q35 - Field work 15f: where does the late-season reason go? - ANSWERED 2026-11-08 (a)
 
 - Why it matters: the prototype takes it from «Qeyd» (P:4877, P:15044); the backend has a separate `lateReason` (PM:243).
 - Default chosen: keep the prototype UI and text; the note text is also sent as `lateReason` (built in 15f-1).
 - Alternative: a separate reason input.
 - Source: `docs/design/FIELD_WORK_SPEC.md` 12.8.
 
-### Q36 - Field work 15f: re-entry units? - OPEN (default applied)
+### Q36 - Field work 15f: re-entry units? - ANSWERED 2026-11-08 (a)
 
 - Why it matters: prototype hand / machine in days, wash in hours (P:16184-16186); backend one `rei_hours` (PMt:33).
 - Default chosen: follow the prototype (three fields) and ask the backend for them (AN-74).
 - Alternative: one hours field.
 - Source: `docs/design/FIELD_WORK_SPEC.md` 12.8.
 
-### Q37 - Field work 15f: who resolves a PHI harvest? - OPEN (default applied)
+### Q37 - Field work 15f: who resolves a PHI harvest? - ANSWERED 2026-11-08 (b)
 
 - Why it matters: prototype Sahib only, reason ≥ 5, undo without a reason (P:15124, P:15131, P:15130).
 - Default chosen: as the prototype; undo also writes an audit line.
 - Alternative: Sahib and Menecer.
 - Source: `docs/design/FIELD_WORK_SPEC.md` 12.8.
 
-### Q38 - Field work 15f: a spray with no material on a recommendation-linked line - two reasons? - OPEN (default applied)
+### Q38 - Field work 15f: a spray with no material on a recommendation-linked line - two reasons? - ANSWERED 2026-11-08 (b)
 
 - Why it matters: the prototype asks the no-material reason and, because the recommended preparation was not used, the
   recommendation-diff reason too (P:14756, P:14913-14916) - two reasons for one fact.
@@ -495,7 +519,7 @@ Ids are stable; code comments cite Q1 and Q3.
 - Alternative: backend designs tara first, then the frontend builds it.
 - Source: `docs/design/MATERIALS_SPEC.md` 11.
 
-### Q50 - Finance: Gəlir «Satış xülasəsi» totals strip - DEFAULT APPLIED
+### Q50 - Finance: Gəlir «Satış xülasəsi» totals strip - ANSWERED 2026-11-08 (a)
 
 - Continuous mode (owner 2026-10-30): built with the default; answer to change it.
 
@@ -503,7 +527,7 @@ Ids are stable; code comments cite Q1 and Q3.
 - Alternative: drop the totals and show margin only per variety (strict reading of Q12 a, OQ2:151).
 - Source: `docs/design/FINANCE_SPEC.md` 11.
 
-### Q51 - Finance: Transfer «Borc münasibəti» toggle - DEFAULT APPLIED
+### Q51 - Finance: Transfer «Borc münasibəti» toggle - ANSWERED 2026-11-08 (a)
 
 - Continuous mode (owner 2026-10-30): built with the default; answer to change it.
 
@@ -511,7 +535,7 @@ Ids are stable; code comments cite Q1 and Q3.
 - Alternative: always debt (SRS, backend №49 ⏳), hide the toggle.
 - Source: `docs/design/FINANCE_SPEC.md` 11.
 
-### Q52 - Finance: Kassa opening balance in the Kassa drawer - DEFAULT APPLIED
+### Q52 - Finance: Kassa opening balance in the Kassa drawer - ANSWERED 2026-11-08 (a)
 
 - Continuous mode (owner 2026-10-30): built with the default; answer to change it.
 
@@ -519,7 +543,7 @@ Ids are stable; code comments cite Q1 and Q3.
 - Alternative: prototype only: four operations, opening written as «Mədaxil (digər)».
 - Source: `docs/design/FINANCE_SPEC.md` 11.
 
-### Q53 - Finance: Void of a kassa operation - DEFAULT APPLIED
+### Q53 - Finance: Void of a kassa operation - ANSWERED 2026-11-08 (a)
 
 - Continuous mode (owner 2026-10-30): built with the default; answer to change it.
 
@@ -540,14 +564,14 @@ Ids are stable; code comments cite Q1 and Q3.
 - Recommended: restore the note as in the prototype. Alternative: keep it removed.
 - Source: `sources/wiki/Decisions.md:26`, `sources/wiki/Backlog.md:85`, P:12101, P:12535.
 
-### Q55 - Finance: scroll to Xərc-izahat after a variety click - DEFAULT APPLIED
+### Q55 - Finance: scroll to Xərc-izahat after a variety click - ANSWERED 2026-11-08 (b)
 
 - A variety row in the Maya tables filters Xərc-izahat, which sits below the tables. The prototype does not scroll to
   it (P:12008), so the click can look dead.
 - Default: as in the prototype, no scroll. Recommendation: add the scroll; it changes no layout.
 - Choice for the owner: a) keep it as the prototype, b) scroll to the card.
 
-### Q56 (OQ-35) - Plantings: sort modal window dates for a role that cannot write - DEFAULT APPLIED
+### Q56 (OQ-35) - Plantings: sort modal window dates for a role that cannot write - ANSWERED 2026-11-08 (a)
 
 - Added 2026-11-07 (A3-SZ S3, map `wiki/prototype/Season Dialogs Logic.md` §2).
 - Prototype (live, `scripts/parity/a3-sz/sort.mjs proto 1280 qa-baxis@qa.az`): a viewer opens the sort modal, the two
@@ -557,7 +581,7 @@ Ids are stable; code comments cite Q1 and Q3.
 - Default applied: the inputs are shown read-only (disabled, same values) for everyone except the Sahib, so a typed
   date never looks saved. Alternative: as the prototype, enabled inputs that save nothing.
 
-### Q57 (OQ-36) - Plantings: replant and loss void in the land row detail (audit PL-24) - DEFAULT APPLIED
+### Q57 (OQ-36) - Plantings: replant and loss void in the land row detail (audit PL-24) - ANSWERED 2026-11-08 (a)
 
 - Added 2026-11-07 (next Əkmələr slices, map `wiki/prototype/Plantings Loss Replant Logic.md` §1).
 - Prototype: «Yenidən əkin» and the trash icon (loss void) sit on the loss lines of «İTKİ TARİXÇƏSİ» in Bağlar &
@@ -567,7 +591,7 @@ Ids are stable; code comments cite Q1 and Q3.
   Tarixçə keeps them after the row detail exists is this question.
 - Alternative: only where the prototype has them (land row detail), removing the Tarixçə button.
 
-### Q58 (OQ-37) - Plantings: void / replant on a move line and on a loss without a row - DEFAULT APPLIED
+### Q58 (OQ-37) - Plantings: void / replant on a move line and on a loss without a row - ANSWERED 2026-11-08 (a)
 
 - Added 2026-11-07 (A3-PR V gate G-3, map `wiki/prototype/Plantings Loss Replant Logic.md` §1).
 - Prototype (live, gate-v/proto-move.mjs): a move («Başqa yerə köçürmə») that has a source row is listed in the row
@@ -579,7 +603,7 @@ Ids are stable; code comments cite Q1 and Q3.
 - Default applied: a) keep the buttons hidden on a move; keep the void on a rowless loss (the Tarixçə lists it).
   Alternative: b) as the prototype (void and replant on a move with a source row; no void on a rowless loss).
 
-### Q59 (OQ-38) - Field work attendance: a decimal day-wage head count («2,5») - DEFAULT APPLIED
+### Q59 (OQ-38) - Field work attendance: a decimal day-wage head count («2,5») - ANSWERED 2026-11-08 (a)
 
 - Added 2026-11-08 (FW-08 gate G-7, map `wiki/prototype/Field Work Attendance Dialog Logic.md` §7).
 - Prototype (live, gate-att scripts): a day-wage count «2,5» or «2.5» is saved as 2.5 people and shows in the summary
@@ -589,7 +613,7 @@ Ids are stable; code comments cite Q1 and Q3.
 - Default applied: a) whole heads only until the backend takes a decimal count (half a day = a separate row?).
   Alternative: b) as the prototype, a decimal head count (backend `count` becomes decimal, AN-146).
 
-### Q60 (OQ-39) - Registry: one sort shared by Təchizatçılar and Torpaq sahibləri - DEFAULT APPLIED
+### Q60 (OQ-39) - Registry: one sort shared by Təchizatçılar and Torpaq sahibləri - ANSWERED 2026-11-08 (a)
 
 - Added 2026-11-08 (R1 gate G-5, map `wiki/prototype/Registry Logic.md` «Sort»).
 - Prototype: landowners are a switch inside the Təchizatçılar tab, so both share one sort key (`regSort.tab` =
@@ -598,7 +622,7 @@ Ids are stable; code comments cite Q1 and Q3.
 - Default applied: a) a sort per party tab (the column index coupling is a side effect of the switch). Alternative: b)
   copy the prototype (the two tabs share the sort by column position).
 
-### Q61 (OQ-40) - Finance: cancelled payments in a supplier's advance make-up - DEFAULT APPLIED
+### Q61 (OQ-40) - Finance: cancelled payments in a supplier's advance make-up - ANSWERED 2026-11-08 (a)
 
 - Added 2026-11-08 (F3 gate G-3, map `wiki/prototype/Finance Kassa Logic.md` §6).
 - Prototype: the supplier-advance detail counts every receipt of the party, cancelled ones too (`finPaysAll`, P:12806),
@@ -607,7 +631,7 @@ Ids are stable; code comments cite Q1 and Q3.
 - App: live receipts only (AN-147).
 - Default applied: a) live receipts only, the lines add up to the advance. Alternative: b) copy the prototype.
 
-### Q62 (OQ-41) - Sign-in refused for a role without modules: where the toast shows, the role name - DEFAULT APPLIED
+### Q62 (OQ-41) - Sign-in refused for a role without modules: where the toast shows, the role name - ANSWERED 2026-11-08 (a)
 
 - Added 2026-11-08 (AR-28 gate G-2, G-3, map `wiki/prototype/Auth Logic.md` «Sign-in» 4).
 - Prototype: the toast stack lives inside the app shell (P:163, P:4014), so the login screen shows no toast: the refusal
@@ -617,7 +641,7 @@ Ids are stable; code comments cite Q1 and Q3.
 - Default applied: a) show it on the login screen, app role labels. Alternative: b) as the prototype (no toast on the
   login screen; the prototype role names in the text).
 
-### Q63 (OQ-42) - Payment dialog: prefilled persons (the Sahib as payer) - DEFAULT APPLIED
+### Q63 (OQ-42) - Payment dialog: prefilled persons (the Sahib as payer) - ANSWERED 2026-11-08 (b)
 
 - Added 2026-11-08 (audit M-7, map `wiki/prototype/Finance Payment Logic.md` §1.5).
 - Prototype: «Ödənişi tapşıran» opens with the record's tapşıran (a targeted payment) or the current user when he is
@@ -628,7 +652,7 @@ Ids are stable; code comments cite Q1 and Q3.
 - Default applied: a) empty pickers until the backend accepts the current system user as a payment person and sends
   `assignedById` on the rows (AN-149). Alternative: b) as the prototype (prefill the record's tapşıran and the Sahib).
 
-### Q64 (OQ-43) - Wage record detail: the rate of a piece-pay crew - DEFAULT APPLIED
+### Q64 (OQ-43) - Wage record detail: the rate of a piece-pay crew - ANSWERED 2026-11-08 (a)
 
 - Added 2026-11-08 (wage record detail gate G-4, map `wiki/prototype/Finance Record Detail Logic.md` §4).
 - Prototype: the labour box of a piece-pay crew prints the day rate it does not have: «Həmyəlidən gələnlər — 3 nəfər ×
@@ -637,7 +661,7 @@ Ids are stable; code comments cite Q1 and Q3.
 - Default applied: a) no rate for a piece-pay crew. Alternatives: b) copy the prototype «× 0 ₼/gün»; c) the piece rate
   «× {rate} ₼/{unit}».
 
-### Q65 (OQ-44) - Kvartal detail under a tenant term: the «Seksiya» label and the no-sections word - DEFAULT APPLIED
+### Q65 (OQ-44) - Kvartal detail under a tenant term: the «Seksiya» label and the no-sections word - ANSWERED 2026-11-08 (a)
 
 - Added 2026-11-08 (land row groups gate G-1, map `wiki/prototype/Land Kvartal Detail Logic.md`).
 - Prototype: the attribute label stays «Seksiya» (P:548) and the caption says «seksiya sayı» (P:603) whatever the orchard's
@@ -648,7 +672,7 @@ Ids are stable; code comments cite Q1 and Q3.
 - Default applied: a) keep the app (term label, «Bölgüsüz»). Alternatives: b) copy the prototype («Seksiya» label,
   «Bloksız»); c) term label with «{Term}sız» built by vowel harmony.
 
-### Q66 (OQ-45) - Field work: does a sign-out clear the journal and attendance view? - DEFAULT APPLIED
+### Q66 (OQ-45) - Field work: does a sign-out clear the journal and attendance view? - ANSWERED 2026-11-08 (b)
 
 - Added 2026-11-08 (journal range gate G-8).
 - Prototype: the journal dates, filters, search, tab, the attendance month and the dialog orchard / day are page state;
@@ -657,7 +681,7 @@ Ids are stable; code comments cite Q1 and Q3.
 - Default applied: a) as the prototype (kept). Alternative: b) a sign-out clears the view (privacy of the search text and
   filters between users of one device).
 
-### Q67 (OQ-46) - Wage record party: name the monthly staff group? - DEFAULT APPLIED
+### Q67 (OQ-46) - Wage record party: name the monthly staff group? - ANSWERED 2026-11-08 (b)
 
 - Added 2026-11-08 (driver-pay record gate G-7).
 - Prototype: the party of a wage record lists every worker group by its `who`, monthly ones too: «Həmyəlidən gələnlər +
@@ -667,7 +691,7 @@ Ids are stable; code comments cite Q1 and Q3.
 - Default applied: a) count without a name. Alternatives: b) add «Daimi işçilər» as the name of the monthly part; c) list
   the monthly staff by name.
 
-### Q68 (OQ-47) - Void of an automatic wage / driver record from the Məsrəf list - DEFAULT APPLIED
+### Q68 (OQ-47) - Void of an automatic wage / driver record from the Məsrəf list - ANSWERED 2026-11-08 (a)
 
 - Added 2026-11-08 (wage detail gate G-7, driver-pay gate G-6).
 - Prototype: «Ləğv et» on an automatic wage or driver record voids it directly (P:16267-16319), the work line stays
@@ -676,7 +700,7 @@ Ids are stable; code comments cite Q1 and Q3.
 - Default applied: a) as the app (no direct void). Alternative: b) as the prototype (void the record, the line keeps its
   fact).
 
-### Q69 (OQ-48) - Journal search: «si-01» finds «Sİ-01»? - DEFAULT APPLIED
+### Q69 (OQ-48) - Journal search: «si-01» finds «Sİ-01»? - ANSWERED 2026-11-08 (a)
 
 - Added 2026-11-08 (FW-01a gate G-9).
 - Prototype: the search lower-cases with JS `toLowerCase()`, which turns «İ» into «i̇» (with a dot), so «si-01» or «SI-01»
