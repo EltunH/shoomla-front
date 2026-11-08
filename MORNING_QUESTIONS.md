@@ -627,3 +627,12 @@ Ids are stable; code comments cite Q1 and Q3.
   the backend.
 - Default applied: a) empty pickers until the backend accepts the current system user as a payment person and sends
   `assignedById` on the rows (AN-149). Alternative: b) as the prototype (prefill the record's tapşıran and the Sahib).
+
+### Q64 (OQ-43) - Wage record detail: the rate of a piece-pay crew - DEFAULT APPLIED
+
+- Added 2026-11-08 (wage record detail gate G-4, map `wiki/prototype/Finance Record Detail Logic.md` §4).
+- Prototype: the labour box of a piece-pay crew prints the day rate it does not have: «Həmyəlidən gələnlər — 3 nəfər ×
+  0 ₼/gün · Kişi» (P:14192, P:16076; seen on MS-079, MS-082).
+- App: the crew line without a rate «Həmyəlidən gələnlər — 3 nəfər · Kişi» (the piece part is in the «Qeyd» line).
+- Default applied: a) no rate for a piece-pay crew. Alternatives: b) copy the prototype «× 0 ₼/gün»; c) the piece rate
+  «× {rate} ₼/{unit}».

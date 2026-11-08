@@ -2932,6 +2932,7 @@
       "workersTitle": "PARTY BREAKDOWN — which crew · how many · rate",
       "workerCount": "{{name}} — {{count}} people",
       "workerRate": "× {{rate}}/day",
+      "workerMonthly": "· monthly salary",
       "gender": {
         "MALE": "· men",
         "FEMALE": "· women"

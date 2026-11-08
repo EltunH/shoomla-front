@@ -2932,9 +2932,10 @@
       "workersTitle": "TƏRƏFİN AÇILIŞI — hansı briqada · neçə nəfər · qiymət",
       "workerCount": "{{name}} — {{count}} nəfər",
       "workerRate": "× {{rate}}/gün",
+      "workerMonthly": "· aylıq maaşlı",
       "gender": {
-        "MALE": "· kişi",
-        "FEMALE": "· qadın"
+        "MALE": "· Kişi",
+        "FEMALE": "· Qadın"
       },
       "workSource": "Mənbə iş qeydi: {{source}} — hər sətir bir mənbədir",
       "paymentsTitle": "BU QEYDİN ÖDƏNİŞLƏRİ",

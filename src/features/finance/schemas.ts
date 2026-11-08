@@ -1107,6 +1107,8 @@ export const expenseDetailSchema = z.object({
       headcount: z.number().int(),
       rate: z.number().int().nullable(),
       gender: z.enum(['MALE', 'FEMALE']).nullable(),
+      /** Monthly staff of the line: «· aylıq maaşlı» instead of a rate (P:16076). */
+      monthly: z.boolean().default(false),
     }),
   ),
   workSource: z

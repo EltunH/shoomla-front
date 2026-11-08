@@ -1,0 +1,10 @@
+== muhasib
+MS-021 detail:  {"lines":[{"k":"Tərəf","v":"Həmyəlidən gələnlər"},{"k":"Yaranma tarixi","v":"01.10.2026"},{"k":"Qeydin məbləği","v":"50 ₼"},{"k":"Status","v":"veriləcək"},{"k":"Qeyd","v":"Avto — Sİ-001 Budama (Şaftalı bağı · 1-ci kvartal)"},{"k":"Tapşırıq verən","v":"Elşən Quliyev"},{"k":"Ödənilib","v":"0 ₼"},{"k":"QALIQ","v":"50 ₼"}],"edit":{"fontSize":"11px","fontWeight":"700","color":"rgb(148, 163, 184)","input":{"value":"2026-10-01","disabled":true}},"noEdit":null,"labour":["Həmyəlidən gələnlər — 2 nəfər × 25 ₼/gün · kişi","Mənbə iş qeydi: Sİ-001 · Budama · Şaftalı bağı · 1-ci kvartal — hər sətir bir mənbədir"]}
+== menecer
+MS-021 row: "not found"
+== aqronom
+MS-021 row: "not found"
+== operator
+MS-021 row: "not found"
+== baxis
+MS-021 row: "not found"

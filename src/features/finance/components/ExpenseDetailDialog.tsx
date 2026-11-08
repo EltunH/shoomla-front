@@ -9,7 +9,8 @@ import type { ExpenseDetail, ExpenseRow } from '../types';
 import { ShipmentActions, ShipmentCard } from './ShipmentCard';
 
 const BLOCK = 'mt-3 rounded-callout border border-divider bg-canvas px-[13px] py-[11px]';
-const BLOCK_TITLE = 'mb-[7px] text-[11px] font-bold tracking-[0.03em] text-subtle uppercase';
+// The titles keep the prototype's own case («TƏRƏFİN AÇILIŞI — hansı briqada …», P:3470; wage detail gate G-2).
+const BLOCK_TITLE = 'mb-[7px] text-[11px] font-bold tracking-[0.03em] text-subtle';
 
 /**
  * F6 «{№} · {kateqoriya}» (FINANCE_SPEC 3.10, P:3355-3443, logic P:15830-15877): what the record booked, its state,
@@ -68,7 +69,11 @@ function DetailBody({ data }: { data: ExpenseDetail }) {
   const isPaid = data.state === 'PAID';
   const lines: [string, ReactNode][] = [
     [t('finance.expenseDetail.party'), data.partyName ?? '—'],
-    [t('finance.expenseDetail.date'), formatDate(data.businessDate)],
+    // «{dmy}[ · {who}]» (P:16054, audit M-11).
+    [
+      t('finance.expenseDetail.date'),
+      [formatDate(data.businessDate), data.createdByName].filter(Boolean).join(' · '),
+    ],
     [t('finance.expenseDetail.amount'), formatMoney(data.amount)],
     [t('finance.expenseDetail.state'), stateText(data, t)],
   ];
@@ -143,9 +148,11 @@ function DetailBody({ data }: { data: ExpenseDetail }) {
                   name: worker.name,
                   count: worker.headcount,
                 }),
-                worker.rate === null
-                  ? null
-                  : t('finance.expenseDetail.workerRate', { rate: formatMoney(worker.rate) }),
+                worker.monthly
+                  ? t('finance.expenseDetail.workerMonthly')
+                  : worker.rate === null
+                    ? null
+                    : t('finance.expenseDetail.workerRate', { rate: formatMoney(worker.rate) }),
                 worker.gender ? t(`finance.expenseDetail.gender.${worker.gender}`) : null,
               ]
                 .filter(Boolean)

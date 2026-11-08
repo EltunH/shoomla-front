@@ -2845,7 +2845,8 @@ export const financeHandlers = [
           ? purchase.payMethod
           : null,
       machineName: machine,
-      note: event?.note ?? null,
+      // A wage record keeps the work line's note «Avto — Sİ-n …» (P:15192, P:16061).
+      note: entry ? wageNote(entry) : (event?.note ?? null),
       assignedByName: row.assignedByName,
       paidByName: row.paidByName,
       dueDate,
@@ -2878,25 +2879,49 @@ export const financeHandlers = [
       destination: event?.isExport && event.dest ? event.dest : null,
       // A sale taking stock from a lot is not mocked (AN-111).
       lotTakes: [],
-      createdByName: USERS.find((user) => user.id === event?.createdById)?.name ?? null,
+      // A wage record is written by the user who completed the line (P:15187); the seed's lines by the Sahib, like the
+      // finance seed (wage detail gate G-1).
+      createdByName: entry
+        ? (db.wageAuthors.get(entry.id) ??
+          USERS.find((user) => user.id === 'u-owner')?.name ??
+          null)
+        : (USERS.find((user) => user.id === event?.createdById)?.name ?? null),
       createdAt: event?.createdAt ?? purchase?.createdAt ?? row.businessDate,
-      workers: (entry?.crew ?? []).map((line) => ({
-        name: WORKER_CATEGORIES.find((item) => item.id === line.categoryId)?.name ?? '',
-        headcount: line.headcount,
-        rate: line.rate,
-        gender: line.gender,
-      })),
+      workers: [
+        ...(entry?.crew ?? []).map((line) => ({
+          name: WORKER_CATEGORIES.find((item) => item.id === line.categoryId)?.name ?? '',
+          headcount: line.headcount,
+          rate: line.rate,
+          gender: line.gender,
+          monthly: false,
+        })),
+        // The line's monthly staff, one group «İşçi — {n} nəfər · aylıq maaşlı» (P:16076).
+        ...(entry?.staffIds.length
+          ? [
+              {
+                name: 'İşçi',
+                headcount: entry.staffIds.length,
+                rate: null,
+                gender: null,
+                monthly: true,
+              },
+            ]
+          : []),
+      ],
       workSource: entry
         ? {
             docNo: entry.docNo,
             taskName: TASK_TYPES.find((item) => item.id === entry.taskTypeId)?.name ?? '',
-            parcelLabel: entry.parcelNo === null ? null : `Kvartal ${String(entry.parcelNo)}`,
+            // The line's block «Alma bağı · 1-ci kvartal» (`w.block`, P:16078).
+            parcelLabel: blockText(entry.parcelId),
           }
         : null,
       // A live sale with a weight is a load: its card is `/finance/shipments/{id}` (AN-112).
       isShipment: row.kind === 'INCOME' && row.state !== 'VOID' && (event?.quantityGram ?? 0) > 0,
-      // A typed-in record that is not void takes a date fix (D-19); the endpoint is AN-108.
-      editable: (row.source === 'MANUAL' || row.source === 'SALARY') && row.state !== 'VOID',
+      // Every finance record that is not void takes a date fix, auto wage rows and sales too (`fdCanEdit` P:16090,
+      // D-19); a purchase is not a finance record (P:3465-3467). The endpoint is AN-108.
+      editable:
+        ['MANUAL', 'SALARY', 'FIELD_WORK', 'SALE'].includes(row.source) && row.state !== 'VOID',
     });
   }),
   // AN-96 (inferred path): the line Σ, the kassa and overdraft, the late-season gate and the line row checks.

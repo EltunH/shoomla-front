@@ -38,6 +38,7 @@ function ToastCard({ item }: { item: ToastItem }) {
   const kind = KIND[item.kind];
   return (
     <div
+      data-toast
       role={item.kind === 'error' ? 'alert' : 'status'}
       className={cn(
         'pointer-events-auto relative flex animate-toast-in items-start gap-[10px] overflow-hidden rounded-[10px] border-s-4 bg-surface py-3 pe-[34px] pb-[14px] ps-3 shadow-toast',

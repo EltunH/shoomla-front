@@ -2314,3 +2314,124 @@ test('FW-01a round 2: one orchard catalogue failing shows its retry; a new line 
     (await screen.findAllByRole('button', { name: t('common.actions.retry') })).length,
   ).toBeGreaterThan(0);
 });
+
+// Field-work check order (FW-12 gate G-13): the prototype checks the lock (P:14159), then the implement (P:14160), then
+// the harvest date (P:14161-14166).
+test('plan order: a locked day answers the lock before the implement and the R-17 harvest checks (P:14159-14166)', async () => {
+  const lock = FARM_SETTINGS.f1!.lockDate;
+  FARM_SETTINGS.f1!.lockDate = '2026-10-31';
+  try {
+    signInAs('sahib@shoomla.az');
+    configureApiAuth(createSessionBridge(() => undefined));
+    const taskOf = (name: string) =>
+      TASK_TYPES.find((item) => item.farmId === 'f1' && item.name === name)!.id;
+    const statusOf = async (businessDate: string, taskTypeId: string, implementId?: string) => {
+      try {
+        await fieldWorkApi.createPlan({
+          clientUuid: crypto.randomUUID(),
+          farmId: 'f1',
+          businessDate,
+          responsibleId: 'u-owner',
+          workers: [],
+          staffIds: ['emp-f1-1'],
+          entries: [
+            {
+              parcelId: 'f1k1',
+              taskTypeId,
+              varietyIds: [],
+              rowRanges: null,
+              planText: 'x',
+              fertigation: false,
+              ...(implementId ? { implementId } : {}),
+            },
+          ],
+        });
+        return 201;
+      } catch (error) {
+        return isApiError(error) ? error.status : 0;
+      }
+    };
+    expect(await statusOf('2026-10-20', taskOf('Ot biçini'), 'mc-f1-sprayer')).toBe(423);
+    expect(await statusOf('1990-01-01', taskOf('Məhsul yığımı'))).toBe(423);
+    // Lock before N2 (check-order gate G-8): 25.10 has a record with Elşən only; Rauf in the staff is an N2 case.
+    const staffOn = async (businessDate: string) => {
+      try {
+        await fieldWorkApi.createPlan({
+          clientUuid: crypto.randomUUID(),
+          farmId: 'f1',
+          businessDate,
+          responsibleId: 'u-owner',
+          workers: [],
+          staffIds: ['emp-f1-2'],
+          entries: [
+            {
+              parcelId: 'f1k1',
+              taskTypeId: taskOf('Ot biçini'),
+              varietyIds: [],
+              rowRanges: null,
+              planText: 'x',
+              fertigation: false,
+            },
+          ],
+        });
+        return 201;
+      } catch (error) {
+        return isApiError(error) ? error.status : 0;
+      }
+    };
+    expect(await staffOn('2026-10-25')).toBe(423);
+  } finally {
+    FARM_SETTINGS.f1!.lockDate = lock;
+  }
+});
+
+test('plan drawer: on a locked day «Saxla» says the lock before the implement banner (P:14159-14160)', async () => {
+  const lock = FARM_SETTINGS.f1!.lockDate;
+  FARM_SETTINGS.f1!.lockDate = todayIso();
+  try {
+    const { user } = await openJournal('sahib@shoomla.az');
+    await user.click(screen.getByRole('button', { name: t('fieldWork.add') }));
+    const drawer = await screen.findByRole('dialog', { name: t('fieldWork.plan.title') });
+    await pick(
+      user,
+      within(drawer).getByRole('combobox', { name: t('fieldWork.plan.task') }),
+      'Ot biçini',
+    );
+    await user.selectOptions(
+      within(drawer).getByLabelText(t('fieldWork.machine.implement'), { exact: false }),
+      'mc-f1-sprayer',
+    );
+    await user.click(within(drawer).getByRole('button', { name: t('common.actions.save') }));
+    expect(
+      await screen.findByText(
+        t('common.errors.periodLocked', { farm: 'Quba Bağı', date: formatDate(todayIso()) }),
+      ),
+    ).toBeInTheDocument();
+    expect(within(drawer).getByRole('alert')).not.toHaveFocus();
+  } finally {
+    FARM_SETTINGS.f1!.lockDate = lock;
+  }
+});
+
+test('plan drawer: a missing piece rate answers before the lock (check-order gate G-2, P:14158-14159)', async () => {
+  const lock = FARM_SETTINGS.f1!.lockDate;
+  FARM_SETTINGS.f1!.lockDate = todayIso();
+  try {
+    const { user } = await openJournal('sahib@shoomla.az');
+    await user.click(screen.getByRole('button', { name: t('fieldWork.add') }));
+    const drawer = await screen.findByRole('dialog', { name: t('fieldWork.plan.title') });
+    await user.click(within(drawer).getByRole('button', { name: t('fieldWork.plan.payPiece') }));
+    await pick(
+      user,
+      within(drawer).getByRole('combobox', { name: t('fieldWork.plan.task') }),
+      'Ot biçini',
+    );
+    await user.click(within(drawer).getByRole('button', { name: t('common.actions.save') }));
+    expect(
+      await within(drawer).findByText(t('fieldWork.plan.errors.pieceRate')),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/^Dövr bağlıdır/)).toBeNull();
+  } finally {
+    FARM_SETTINGS.f1!.lockDate = lock;
+  }
+});

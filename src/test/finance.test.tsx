@@ -5,6 +5,7 @@ import { todayIso } from '@/features/plantings';
 import { createSessionBridge } from '@/features/auth';
 import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
+import { fieldWorkApi } from '@/features/field-work/api/fieldWorkApi';
 import { financeApi } from '@/features/finance/api/financeApi';
 import { materialsApi } from '@/features/materials/api/materialsApi';
 import { db } from '@/mocks/db';
@@ -1497,7 +1498,63 @@ test('Məsrəf detail: state, remaining and payments from the backend; labour sh
   );
   const labour = within(await screen.findByRole('dialog', { name: /^MS-021 · / }));
   expect(await labour.findByText(t('finance.expenseDetail.workersTitle'))).toBeVisible();
-  expect(labour.getByText(t('finance.expenseDetail.noEdit'))).toBeVisible();
+  // Wage record detail (F3 gate G-10): every record that is not void takes the date block (`fdCanEdit` P:16090), the
+  // note line «Qeyd» (P:16061), the source names the work line's block (P:16078).
+  expect(labour.getByLabelText(t('finance.expenseDetail.editTitle'))).toBeDisabled();
+  expect(labour.queryByText(t('finance.expenseDetail.noEdit'))).toBeNull();
+  expect(labour.getByText('Avto — Sİ-001 Budama (Şaftalı bağı · 1-ci kvartal)')).toBeVisible();
+  expect(labour.getByText(/Sİ-001 · Budama · Şaftalı bağı · 1-ci kvartal/)).toBeVisible();
+});
+
+test('wage record detail round 1: author, labour title case, gender, monthly staff (G-1, G-2, G-3, G-5; P:15187, P:3470, P:16076)', async () => {
+  // G-5: monthly staff on the line → «İşçi — {n} nəfər · aylıq maaşlı» (P:16076).
+  db.workEntries.find((entry) => entry.docNo === 'Sİ-001')!.staffIds = ['emp-f1-1', 'emp-f1-2'];
+  const { user } = await openExpenses();
+  await user.click(
+    screen.getByRole('button', { name: t('finance.expenses.viewOf', { docNo: 'MS-021' }) }),
+  );
+  const labour = within(await screen.findByRole('dialog', { name: /^MS-021 · / }));
+  // G-1: the user who completed the line; the seed's lines were completed by the Sahib (like the finance seed).
+  const created = (await labour.findByText(t('finance.expenseDetail.date'))).nextElementSibling;
+  expect(created?.textContent).toMatch(/^\d{2}\.\d{2}\.\d{4} · Elçin Şəfa$/);
+  // G-2: the labour title is not forced to capitals (P:3470).
+  expect(labour.getByText(t('finance.expenseDetail.workersTitle'))).not.toHaveClass('uppercase');
+  // G-3: the stored gender «Kişi» (P:16076, P:14024).
+  expect(labour.getByText('Həmyəlidən gələnlər — 2 nəfər × 25 ₼/gün · Kişi')).toBeVisible();
+  expect(labour.getByText('İşçi — 2 nəfər · aylıq maaşlı')).toBeVisible();
+});
+
+test('wage record detail round 1: a line completed now names its author (G-1, R2-1, P:15187)', async () => {
+  // Through the real completion request as the Menecer: the wage record names who completed the line.
+  signInAs('menecer@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  const entry = db.workEntries.find((item) => item.docNo === 'Sİ-011')!;
+  await fieldWorkApi.complete(entry.id, {
+    farmId: 'f1',
+    actualMilli: 5_000,
+    belowNormReason: 'yağış düşdü',
+    attendeeIds: [],
+    wageStatus: 'PAYABLE',
+    assignedById: 'emp-f1-1',
+  } as never);
+  const detail = await financeApi.expenseDetail(entry.id);
+  expect(detail.createdByName).toBe('Tural Quliyev');
+});
+
+test('record detail: «Yaranma tarixi» names who wrote the record «{date} · {who}» (audit M-11, P:16054)', async () => {
+  const { user } = await openExpenses();
+  await user.click(
+    rowOf('Box Pak MMC · MS-002').getByRole('button', {
+      name: t('finance.expenses.viewOf', { docNo: 'MS-002' }),
+    }),
+  );
+  const dialog = within(
+    await screen.findByRole('dialog', {
+      name: t('finance.expenseDetail.title', { docNo: 'MS-002', name: 'Qablaşdırma' }),
+    }),
+  );
+  const created = (await dialog.findByText(t('finance.expenseDetail.date'))).nextElementSibling;
+  expect(created?.textContent).toMatch(/^\d{2}\.\d{2}\.\d{4} · Elçin Şəfa$/);
 });
 
 test('Məsrəf void: reason required, the record stays struck; a paid-on debt is blocked', async () => {

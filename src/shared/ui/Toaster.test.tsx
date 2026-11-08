@@ -2,7 +2,7 @@ import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Drawer } from './Drawer';
 import { Toaster } from './Toaster';
-import { toast } from './toast';
+import { keepOpenOnToast, toast } from './toast';
 
 const show = (fire: () => void) => {
   act(fire);
@@ -77,4 +77,20 @@ test('closing a toast keeps the drawer under it open', async () => {
   await user.click(within(screen.getByRole('alert')).getByRole('button'));
   expect(screen.queryByText('failed')).toBeNull();
   expect(onOpenChange).not.toHaveBeenCalled();
+});
+
+test('a toast closed by its own click is still not a click outside the drawer (check-order gate G-1)', () => {
+  // Radix defers a modal's pointer-down-outside to the `click`; by then React has removed the toast card, so the
+  // target is detached from `[data-toaster]` (seen live: the plan drawer closed with the lock toast).
+  const toaster = document.createElement('div');
+  toaster.setAttribute('data-toaster', '');
+  const card = document.createElement('div');
+  card.setAttribute('data-toast', '');
+  const button = document.createElement('button');
+  card.append(button);
+  toaster.append(card);
+  card.remove();
+  const preventDefault = vi.fn();
+  keepOpenOnToast({ target: button, preventDefault });
+  expect(preventDefault).toHaveBeenCalled();
 });

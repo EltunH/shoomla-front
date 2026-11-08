@@ -1,0 +1,6 @@
+lock set: null
+attendance seeded: 2
+open: {"date":"2026-11-08","n":["4"]}
+N1 harvest before planting alone (no lock): {"posts":[422],"open":true,"toasts":[],"callout":null,"banner":["«Yığım bu kvartalın ilk əkinindən əvvəlki tarixə yazıla bilməz.» focused=false top=242 bottom=287"],"focus":"BODY  «Quba Bağı\nEN\n–\nEŞ\nElçin Şəfa, Sahib\nSahə işləri\n\nİşçi + briqadir plan→»","invalid":["_r_d_"],"msgs":["*","Yığım bu kvartalın ilk əkinindən əvvəlki tarixə yazıla bilməz.","*"],"date":"1990-01-01"}
+N2 implement + harvest before planting: {"posts":[],"open":true,"toasts":[],"callout":null,"banner":["«Aqreqat seçilib — onu çəkən traktoru (özügedən) da seçin.» focused=true top=485 bottom=533"],"focus":"P alert «Aqreqat seçilib — onu çəkən traktoru (özügedən) da seçin.»","invalid":[],"msgs":["*","*"],"date":"1990-01-01"}
+N3 harvest on 2026-10-20 + N2 record 3, plan 4 (no lock): {"posts":[422],"open":true,"toasts":["alert rgb(220, 38, 38) «! «Həmyəlidən gələnlər» — bu işdə 4 nəfər yazılıb, amma 20.10.2026 davamiyyətində 3 nəfər gəlib. Gəlməyən işə təyin olunmur — əvvəl davamiyyəti düzəlt (Davamiyyət tabeli).»"],"callout":null,"banner":[],"focus":"BODY  «Quba Bağı\nEN\n–\nEŞ\nElçin Şəfa, Sahib\nSahə işləri\n\nİşçi + briqadir plan→»","invalid":[],"msgs":["*","*"],"date":"2026-10-20"}

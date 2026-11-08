@@ -1,0 +1,2 @@
+row after complete: "26.10.2026\nSİ-011\n\t\nBudama\n\t\nŞaftalı bağı · 1-ci kvartal\n\tHəmyəlidən gələnlər 2 nəfər\t10 cərgə\t10 cərgə\t\ntamamlandı\n\t"
+rows of Sİ-011: ["26.10.2026 Sİ-011 Budama Şaftalı bağı · 1-ci kvartal Həmyəlidən gələnlər 2 nəfər 10 cərgə 10 cərgə tamamlandı "]

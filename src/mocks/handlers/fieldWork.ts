@@ -442,13 +442,6 @@ function planViolation(body: z.infer<typeof planBody>, role: Role | undefined) {
     if (!parcel || !taskType) {
       return apiError(422, 'VALIDATION', 'Unknown parcel or task type', { rule: '3.10.5-fk' });
     }
-    // An implement is towed by a self-propelled machine; both live on this farm (S12:263, S12:304).
-    if (line.implementId && !line.machineId) {
-      return apiError(422, 'VALIDATION', 'An implement needs a machine', {
-        rule: '3.12.5-implement',
-        details: { field: `entries.${String(index)}.implementId` },
-      });
-    }
     if (
       (line.machineId && machineOf(line.machineId, body.farmId)?.class !== 'SELF_PROPELLED') ||
       (line.implementId && machineOf(line.implementId, body.farmId)?.class !== 'IMPLEMENT')
@@ -490,11 +483,34 @@ function planViolation(body: z.infer<typeof planBody>, role: Role | undefined) {
         details: { field: `entries.${String(index)}.varietyIds` },
       });
     }
+  }
+  return null;
+}
+
+/**
+ * The checks the prototype runs after the period lock (P:14159-14166): an implement without its tractor, then a harvest
+ * dated before the kvartal's first planting (R-17). Field-work check order, FW-12 gate G-13.
+ */
+function afterLockViolation(body: z.infer<typeof planBody>) {
+  for (const [index, line] of body.entries.entries()) {
+    // An implement is towed by a self-propelled machine; both live on this farm (S12:263, S12:304).
+    if (line.implementId && !line.machineId) {
+      return apiError(422, 'VALIDATION', 'An implement needs a machine', {
+        rule: '3.12.5-implement',
+        details: { field: `entries.${String(index)}.implementId` },
+      });
+    }
+  }
+  for (const line of body.entries) {
     const earliest = db.plantings
       .filter((item) => item.parcelId === line.parcelId)
       .map((item) => item.plantDate)
       .sort()[0];
-    if (taskType.systemKey === 'HARVEST' && earliest && body.businessDate < earliest) {
+    if (
+      taskOf(line.taskTypeId, body.farmId)?.systemKey === 'HARVEST' &&
+      earliest &&
+      body.businessDate < earliest
+    ) {
       return apiError(422, 'VALIDATION', 'Harvest before the first planting', {
         rule: 'R-17',
         details: { field: 'date' },
@@ -854,6 +870,8 @@ export const fieldWorkHandlers = [
     if (isLocked(body.data.farmId, body.data.businessDate)) {
       return locked([body.data.farmId], body.data.businessDate);
     }
+    const afterLock = afterLockViolation(body.data);
+    if (afterLock) return afterLock;
     // N2 after the lock, like the prototype's gate order (P:14174-14184, FW-12).
     const gate = attendanceGate(body.data, body.data.dayOverReason);
     const n2 = gate.violation;
@@ -1172,6 +1190,7 @@ export const fieldWorkHandlers = [
     const wageDocNo = wageStatus
       ? nextFinanceDocNo(body.data.isCapex === true ? 'SR' : 'MS')
       : null;
+    if (wageDocNo) db.wageAuthors.set(found.id, userFromRequest(request)?.name ?? '');
     const driver = driverPayOf(found, machineHoursMilli);
     const financeDocNo = driver && (driver.pay.amount ?? 0) > 0 ? nextFinanceDocNo('MS') : null;
     for (const take of figures.takes) {

@@ -16,7 +16,8 @@ import type { ParseKeys } from 'i18next';
 import { useId, useMemo, useState } from 'react';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { useWriteErrorText } from '@/features/farm-scope';
+import { useCurrentUser } from '@/features/auth';
+import { useFarmLockDates, useWriteErrorText } from '@/features/farm-scope';
 import { isApiError } from '@/shared/api';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { useFieldError } from '@/shared/i18n';
@@ -205,6 +206,8 @@ function toRequest(
 export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerProps) {
   const { t } = useTranslation();
   const writeErrorText = useWriteErrorText();
+  const { farms } = useCurrentUser();
+  const lockDate = useFarmLockDates([farmId])?.[0] ?? null;
   const fieldError = useFieldError();
   const create = useCreatePlanMutation(farmId);
   // One idempotency key per drawer: a retried POST after a lost response does not plan the day twice (PF F-g).
@@ -458,6 +461,17 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
             ? 'fieldWork.plan.errors.pieceObservation'
             : 'fieldWork.plan.errors.pieceRate',
         ),
+      );
+      return;
+    }
+    // The period lock comes before the implement check, like the prototype (P:14159-14160; FW-12 gate G-13); the
+    // backend answers 423 R-52 anyway.
+    if (lockDate !== null && formValues.date <= lockDate) {
+      toast.error(
+        t('common.errors.periodLocked', {
+          farm: farms.find((farm) => farm.id === farmId)?.name ?? '',
+          date: formatDate(lockDate),
+        }),
       );
       return;
     }

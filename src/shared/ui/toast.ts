@@ -35,9 +35,11 @@ function show(kind: ToastKind, message: string) {
 
 /**
  * For a dialog's `onInteractOutside`: closing a toast is not a click outside the open form, which would lose its input.
+ * A modal hears the outside pointer at the `click`, after the toast's own click removed its card from the toaster: the
+ * card's `data-toast` still marks the detached target (check-order gate G-1).
  */
 export function keepOpenOnToast(event: { target: EventTarget | null; preventDefault: () => void }) {
-  if (event.target instanceof Element && event.target.closest('[data-toaster]')) {
+  if (event.target instanceof Element && event.target.closest('[data-toaster], [data-toast]')) {
     event.preventDefault();
   }
 }
