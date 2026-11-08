@@ -1,0 +1,5 @@
+H1 after picking Şamaxı: "Bu gün: 2 daimi · 80 günəmuzd — Elşən Quliyev"
+H2 tab still attendance on Quba?: "true"
+H3 tab pressed: "true"
+H3b today line back on Bütün bağlar: "Bu gün: 2 daimi · 80 günəmuzd — Elşən Quliyev"
+H4 dialog farm: "Şamaxı Bağı"

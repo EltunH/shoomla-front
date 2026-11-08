@@ -2,7 +2,10 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http } from 'msw';
 import { addDaysIso, todayIso } from '@/features/field-work/format';
+import { ALL_FARMS } from '@/features/farm-scope';
+import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { db } from '@/mocks/db';
+import { EMPLOYEES } from '@/mocks/fieldWork';
 import { FARM_SETTINGS } from '@/mocks/fixtures';
 import { ok } from '@/mocks/respond';
 import { env } from '@/shared/config/env';
@@ -77,7 +80,7 @@ test('the brigade records today; the record shows on the today card', async () =
   // f1 staff: Elşən, Rauf and the two drivers (15e-2, AN-63) - drivers are employees too.
   expect(
     await screen.findByText(
-      t('fieldWork.attendance.todayFilled', { staff: 4, crews: '—', who: 'Elçin Şəfa' }),
+      t('fieldWork.attendance.todayFilled', { staff: 4, crews: 0, who: 'Elçin Şəfa' }),
     ),
   ).toBeInTheDocument();
 });
@@ -366,4 +369,188 @@ test('FW-08 R2-2: a slow per-day read does not overwrite edits made meanwhile', 
   await new Promise((resolve) => setTimeout(resolve, 300));
   expect(within(dialog).getByText(/^\d+ daimi işçi · /).textContent).toBe(ticked);
   expect(ticked).not.toMatch(/^1 daimi/);
+});
+
+// FW-01b (audit FW-01; maps wiki/prototype/Field Work Attendance Logic.md §2-§5, Attendance Dialog Logic.md §1, §3):
+// «Bütün bağlar» shows the attendance of every orchard in scope instead of the notice.
+async function openAllFarmsAttendance() {
+  useFarmScopeStore.setState({ selection: ALL_FARMS });
+  return openAttendance('sahib@shoomla.az');
+}
+
+test('FW-01b: «Bütün bağlar» today card of the dialog farm, pending over every orchard, a «Bağ» select that keeps the note (P:1211-1215, P:1228-1232, P:14605)', async () => {
+  // A pending past day on Şamaxı Bağı next to Quba's 26.10 one.
+  db.attendanceDays.push({
+    ...db.attendanceDays.find((item) => item.farmId === 'f2')!,
+    id: 'att-f2-pending',
+    day: yesterday(),
+    status: 'PENDING',
+    approvedByName: null,
+    approvedAt: null,
+  });
+  const { user } = await openAllFarmsAttendance();
+  expect(await screen.findByText(t('fieldWork.attendance.todayTitle'))).toBeInTheDocument();
+  expect(
+    await screen.findByText(t('fieldWork.attendance.pendingBadge', { count: 2 })),
+  ).toBeInTheDocument();
+  // The today line is the record of the dialog farm, Quba Bağı first (P:14554).
+  const qubaStaff = EMPLOYEES.filter((person) => person.farmId === 'f1').length;
+  expect(
+    await screen.findByText(new RegExp(`^Bu gün: ${String(qubaStaff)} daimi`)),
+  ).toBeInTheDocument();
+
+  await user.click(screen.getByRole('button', { name: t('fieldWork.attendance.write') }));
+  const dialog = within(
+    await screen.findByRole('dialog', { name: t('fieldWork.attendance.dialogTitle') }),
+  );
+  const farm = dialog.getByRole('combobox', { name: t('fieldWork.attendance.farm') });
+  expect(farm).toHaveValue('f1');
+  expect(
+    within(farm)
+      .getAllByRole('option')
+      .map((option) => option.textContent),
+  ).toEqual(['Quba Bağı', 'Şamaxı Bağı']);
+  await user.type(dialog.getByPlaceholderText(t('fieldWork.attendance.note')), 'səhər');
+  await user.selectOptions(farm, 'f2');
+  // Şamaxı's own staff and record; the note stays (P:14615 onFarm).
+  await user.click(dialog.getByLabelText(t('fieldWork.attendance.staffSearch')));
+  expect(await dialog.findByText('Vasif Məmmədov')).toBeInTheDocument();
+  expect(dialog.queryByText('Elşən Quliyev')).toBeNull();
+  expect(dialog.getByPlaceholderText(t('fieldWork.attendance.note'))).toHaveValue('səhər');
+  // I-6: the next open keeps the farm (P:14614).
+  await user.click(dialog.getByRole('button', { name: t('common.actions.cancel') }));
+  await user.click(screen.getByRole('button', { name: t('fieldWork.attendance.write') }));
+  const again = within(
+    await screen.findByRole('dialog', { name: t('fieldWork.attendance.dialogTitle') }),
+  );
+  expect(again.getByRole('combobox', { name: t('fieldWork.attendance.farm') })).toHaveValue('f2');
+});
+
+test('FW-01b: a save under «Bütün bağlar» writes the picked orchard (P:14595)', async () => {
+  const { user } = await openAllFarmsAttendance();
+  await user.click(await screen.findByRole('button', { name: t('fieldWork.attendance.write') }));
+  const dialog = within(
+    await screen.findByRole('dialog', { name: t('fieldWork.attendance.dialogTitle') }),
+  );
+  await user.selectOptions(
+    dialog.getByRole('combobox', { name: t('fieldWork.attendance.farm') }),
+    'f2',
+  );
+  await user.type(dialog.getByPlaceholderText(t('fieldWork.attendance.note')), 'düzəliş');
+  await user.click(dialog.getByRole('button', { name: t('fieldWork.attendance.save') }));
+  await waitFor(() =>
+    expect(db.attendanceDays.find((item) => item.id === 'att-f2-today')?.note).toBe('düzəliş'),
+  );
+  expect(db.attendanceDays.find((item) => item.id === 'att-f1-today')?.note).toBeNull();
+});
+
+test('FW-01b: the monthly sheet of every orchard: one staff card, one row per day, crews merged by name (P:14617-14623, P:1318-1334)', async () => {
+  await openAllFarmsAttendance();
+  const staffCard = (
+    await screen.findByRole('heading', { name: t('fieldWork.attendance.staffTitle') })
+  ).closest('section')!;
+  expect(
+    await within(staffCard).findByRole('button', { name: /Elşən Quliyev/ }),
+  ).toBeInTheDocument();
+  expect(within(staffCard).getByRole('button', { name: /Vasif Məmmədov/ })).toBeInTheDocument();
+  const dayCard = screen
+    .getByRole('heading', { name: t('fieldWork.attendance.dayTitle') })
+    .closest('section')!;
+  // Today was written on both orchards: one row, 20 + 20 of each day-wage category.
+  expect(within(dayCard).getAllByText(formatDate(todayIso()))).toHaveLength(1);
+  expect(
+    within(dayCard).getByText(
+      new RegExp(
+        t('fieldWork.attendance.crewCount', { name: 'Həmyəlidən gələnlər — kişi', count: 40 }),
+      ),
+    ),
+  ).toBeInTheDocument();
+});
+
+test('FW-01b round 1: the dialog orchard and day survive a tab and a header change; the today line counts heads (G-1, G-2, P:14614, P:16889-16890)', async () => {
+  const { user } = await openAllFarmsAttendance();
+  // G-2: «Bu gün: {n} daimi · {g} günəmuzd — {who}», g = the heads of the day-wage rows (4 × 20 on Quba).
+  const qubaStaff = EMPLOYEES.filter((person) => person.farmId === 'f1').length;
+  expect(
+    await screen.findByText(
+      t('fieldWork.attendance.todayFilled', { staff: qubaStaff, crews: 80, who: 'Elşən Quliyev' }),
+    ),
+  ).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: t('fieldWork.attendance.write') }));
+  const dialog = within(
+    await screen.findByRole('dialog', { name: t('fieldWork.attendance.dialogTitle') }),
+  );
+  await user.selectOptions(
+    dialog.getByRole('combobox', { name: t('fieldWork.attendance.farm') }),
+    'f2',
+  );
+  fireEvent.change(dialog.getByLabelText(t('fieldWork.attendance.day')), {
+    target: { value: yesterday() },
+  });
+  await user.click(dialog.getByRole('button', { name: t('common.actions.cancel') }));
+  // G-1: to «Jurnal» and back, then to Quba Bağı and back to «Bütün bağlar».
+  await user.click(screen.getByRole('button', { name: t('fieldWork.tabs.journal') }));
+  await user.click(screen.getByRole('button', { name: t('fieldWork.tabs.attendance') }));
+  useFarmScopeStore.setState({ selection: 'f1' });
+  await screen.findByRole('button', { name: t('fieldWork.attendance.write') });
+  useFarmScopeStore.setState({ selection: ALL_FARMS });
+  await waitFor(() =>
+    expect(screen.getByRole('button', { name: t('fieldWork.attendance.write') })).toBeEnabled(),
+  );
+  await user.click(screen.getByRole('button', { name: t('fieldWork.attendance.write') }));
+  const again = within(
+    await screen.findByRole('dialog', { name: t('fieldWork.attendance.dialogTitle') }),
+  );
+  expect(again.getByRole('combobox', { name: t('fieldWork.attendance.farm') })).toHaveValue('f2');
+  expect(again.getByLabelText(t('fieldWork.attendance.day'))).toHaveValue(yesterday());
+});
+
+test('FW-01b round 1: the merged day row and the day-wage card are sorted by their text (G-3, P:14630-14634, P:14543)', async () => {
+  await openAllFarmsAttendance();
+  const dayCard = (
+    await screen.findByRole('heading', { name: t('fieldWork.attendance.dayTitle') })
+  ).closest('section')!;
+  const staff = EMPLOYEES.filter((person) => ['f1', 'f2'].includes(person.farmId))
+    .map((person) => person.name)
+    .sort();
+  const crews = ['Alətli işçi', 'Göylərdən', 'Həmyəlidən gələnlər', 'Qonaqkənddən']
+    .map((name) => t('fieldWork.attendance.crewCount', { name: `${name} — kişi`, count: 40 }))
+    .sort();
+  expect(
+    await within(dayCard).findByText(`${staff.join(', ')} · ${crews.join(' · ')}`, {
+      exact: false,
+    }),
+  ).toBeInTheDocument();
+});
+
+test('FW-01b round 1: a pending day of the picked orchard shows its banner and «Təsdiqlə» (G-4, P:14556, P:14598-14601)', async () => {
+  db.attendanceDays.push({
+    ...db.attendanceDays.find((item) => item.farmId === 'f2')!,
+    id: 'att-f2-pending',
+    day: yesterday(),
+    status: 'PENDING',
+    updatedByName: 'Rəşad Hüseynov',
+    approvedByName: null,
+    approvedAt: null,
+  });
+  const { user } = await openAllFarmsAttendance();
+  await user.click(await screen.findByRole('button', { name: t('fieldWork.attendance.write') }));
+  const dialog = within(
+    await screen.findByRole('dialog', { name: t('fieldWork.attendance.dialogTitle') }),
+  );
+  fireEvent.change(dialog.getByLabelText(t('fieldWork.attendance.day')), {
+    target: { value: yesterday() },
+  });
+  // Quba has no pending record that day: no approve.
+  expect(dialog.queryByRole('button', { name: t('fieldWork.attendance.approve') })).toBeNull();
+  await user.selectOptions(
+    dialog.getByRole('combobox', { name: t('fieldWork.attendance.farm') }),
+    'f2',
+  );
+  await user.click(await dialog.findByRole('button', { name: t('fieldWork.attendance.approve') }));
+  await waitFor(() =>
+    expect(db.attendanceDays.find((item) => item.id === 'att-f2-pending')?.status).toBe(
+      'CONFIRMED',
+    ),
+  );
 });

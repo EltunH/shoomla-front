@@ -114,8 +114,11 @@ function useInvalidateAttendance(farmId: string) {
   const queryClient = useQueryClient();
   return () =>
     Promise.all(
-      (['attendance-days', 'attendance-report', 'plan-preview'] as const).map((name) =>
-        queryClient.invalidateQueries({ queryKey: [...fieldWorkKeys.farm(farmId), name] }),
+      // The «Bütün bağlar» tab reads this orchard's days too (FW-01b).
+      [farmId, ALL_FARMS_KEY].flatMap((key) =>
+        (['attendance-days', 'attendance-report', 'plan-preview'] as const).map((name) =>
+          queryClient.invalidateQueries({ queryKey: [...fieldWorkKeys.farm(key), name] }),
+        ),
       ),
     );
 }

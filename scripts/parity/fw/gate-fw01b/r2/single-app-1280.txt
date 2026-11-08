@@ -1,0 +1,9 @@
+S1 app today line (Quba): "Bu gün: 2 daimi · 3 günəmuzd — Elşən Quliyev"
+S2 app today row: ["08.11.2026","Gəldi (davamiyyət): Elnur Məmmədov, Elşən Quliyev · Alətli işçi — qadın × 1 · Qonaqkənddən — kişi × 2","İşdə — daimi (fakt): —","İşdə — günəmuzd (fakt): —","gəlib, iş faktında yoxdur — daimi: Elnur Məmmədov, Elşən Quliyev · günəmuzd — Alətli işçi: gəlib 1, işə yazılıb 0 — 1 nəfər işsiz · Qonaqkənddən: gəlib 2, işə yazılıb 0 — 2 nəfər işsiz"]
+S2b app Oct day-wage card (Quba): ["Alətli işçi","Kişi","2 adam-gün","70 ₼","Göylərdən","Kişi","2 adam-gün","60 ₼","Həmyəlidən gələnlər","Kişi","21 adam-gün","525 ₼","Həmyəlidən gələnlər","Qadın","4 adam-gün","80 ₼","Qonaqkənddən","Kişi","4 adam-gün","100 ₼"]
+S2c app Oct day rows (Quba): ["26.10.2026","Gəldi (davamiyyət): Həmyəlidən gələnlər — kişi × 3","İşdə — daimi (fakt): —","İşdə — günəmuzd (fakt): —","gəlib, iş faktında yoxdur — günəmuzd — Həmyəlidən gələnlər: gəlib 3, işə yazılıb 0 — 3 nəfər işsiz","25.10.2026","Gəldi (davamiyyət): Elşən Quliyev · Göylərdən — kişi × 2 · Həmyəlidən gələnlər — kişi × 3","İşdə — daimi (fakt): —","İşdə — günəmuzd (fakt): Göylərdən — kişi × 2 · Həmyəlidən gələnlər — kişi × 3","gəlib, iş faktında yoxdur — daimi: Elşən Quliyev","23.10.2026","İşdə — daimi (fakt): —","İşdə — günəmuzd (fakt): Həmyəlidən gələnlər — qadın × 4","22.10.2026","Gəldi (davamiyyət): Elşən Quliyev, Rauf Hüseynov"]
+S4 app staff modal Elşən (Oct): ["Elşən Quliyev","Bu ay iştirak etdiyi iş qeydləri — sətrə klik qeydi ətraflı açır","yaşıl — gəlib · işdə; sarı — gəlib, işə təyin olunmayıb; bənövşəyi — işdə (davamiyyət yazılmayıb); boş — qeyd yox","22.10.2026","Sİ-008","İplə bağlama — Alma bağı · 1-ci kvartal","Bağla"]
+S3 app dialog day after Jurnal round trip: "2026-11-07"
+S5 app dialog day after a save: "2026-11-07"
+S5b banner: ["Bu tarixin qeydi göstərilir — Elçin Şəfa · 08.11.2026 10:12 · təsdiq: Elçin Şəfa. Dəyişməsən heç nə yazılmır."]
+S6 scrollWidth: 1280

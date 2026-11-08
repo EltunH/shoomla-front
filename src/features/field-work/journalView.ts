@@ -1,8 +1,15 @@
 import { monthAgoIso, todayIso } from './format';
 import type { JournalFilters } from './types';
 
-/** The journal filters and search, kept by the page across a header farm change (P:8652, FW-01 G-3). */
-export type JournalView = { filters: JournalFilters; search: string };
+/**
+ * What the page keeps across a tab or header farm change (P:8652, P:14554-14555, P:14614): the journal filters and
+ * search (FW-01 G-3), and the attendance dialog's last orchard and day (null: the first orchard, today; FW-01b G-1).
+ */
+export type JournalView = {
+  filters: JournalFilters;
+  search: string;
+  attendance: { farm: string | null; day: string | null };
+};
 
 /** The default view: the last month and nothing else (P:10999-11000). */
 export function defaultJournalView(): JournalView {
@@ -10,5 +17,6 @@ export function defaultJournalView(): JournalView {
   return {
     filters: { from: monthAgoIso(today), to: today, parcelId: '', status: '', group: '' },
     search: '',
+    attendance: { farm: null, day: null },
   };
 }

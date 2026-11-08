@@ -61,10 +61,10 @@ export const fieldWorkKeys = {
   machines: (farmId: string) => [...fieldWorkKeys.farm(farmId), 'machine-options'] as const,
   fuelTanks: (farmId: string) => [...fieldWorkKeys.farm(farmId), 'fuel-tank-options'] as const,
   lakes: (farmId: string) => [...fieldWorkKeys.farm(farmId), 'lake-options'] as const,
-  attendanceDays: (farmId: string, from: string, to: string) =>
-    [...fieldWorkKeys.farm(farmId), 'attendance-days', from, to] as const,
-  attendanceReport: (farmId: string, month: string) =>
-    [...fieldWorkKeys.farm(farmId), 'attendance-report', month] as const,
+  attendanceDays: (farmId: string | null, from: string, to: string) =>
+    [...fieldWorkKeys.farm(farmId ?? ALL_FARMS_KEY), 'attendance-days', from, to] as const,
+  attendanceReport: (farmId: string | null, month: string) =>
+    [...fieldWorkKeys.farm(farmId ?? ALL_FARMS_KEY), 'attendance-report', month] as const,
 };
 
 export const fieldWorkApi = {
@@ -137,9 +137,12 @@ export const fieldWorkApi = {
       method: 'DELETE',
       query: { farmId },
     }),
-  /** `status=PENDING` without a range: every day still waiting for the Sahib (AN-60, inferred param). */
+  /**
+   * `status=PENDING` without a range: every day still waiting for the Sahib (AN-60, inferred param). No `farmId`: the
+   * days of every orchard in scope («Bütün bağlar», AN-151, inferred).
+   */
   attendanceDays: (
-    farmId: string,
+    farmId: string | null,
     from: string,
     to: string,
     status: 'PENDING' | undefined,
@@ -148,7 +151,12 @@ export const fieldWorkApi = {
     apiAllPages(
       '/attendance-days',
       attendanceDaySchema,
-      { farmId, ...(from ? { from } : {}), ...(to ? { to } : {}), ...(status ? { status } : {}) },
+      {
+        ...(farmId ? { farmId } : {}),
+        ...(from ? { from } : {}),
+        ...(to ? { to } : {}),
+        ...(status ? { status } : {}),
+      },
       signal,
     ),
   saveAttendanceDay: (day: string, body: AttendanceRequest) =>
@@ -158,9 +166,10 @@ export const fieldWorkApi = {
       method: 'POST',
       body: { farmId },
     }),
-  attendanceReport: (farmId: string, month: string, signal?: AbortSignal) =>
+  /** No `farmId`: one sheet over every orchard in scope, a day of several orchards one row (AN-151, inferred). */
+  attendanceReport: (farmId: string | null, month: string, signal?: AbortSignal) =>
     apiRequest('/work-entries/attendance', attendanceReportSchema, {
-      query: { farmId, month },
+      query: farmId ? { farmId, month } : { month },
       ...signalOption(signal),
     }),
   cancel: (entryId: string, farmId: string, reason: string) =>

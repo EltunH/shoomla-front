@@ -1,0 +1,9 @@
+K1 app today line after picking Şamaxı: "Bu gün: 2 daimi · günəmuzd: Həmyəlidən gələnlər — kişi × 20 · Qonaqkənddən — kişi × 20 · Göylərdən — kişi × 20 · Alətli işçi — kişi × 20 — Elşən Quliyev"
+K2 app after Jurnal round trip: today line: "Bu gün: 4 daimi · günəmuzd: Həmyəlidən gələnlər — kişi × 20 · Qonaqkənddən — kişi × 20 · Göylərdən — kişi × 20 · Alətli işçi — kişi × 20 — Elşən Quliyev"
+K2b app dialog farm / date: ["Quba Bağı","2026-11-08"]
+K3 app on Quba Bağı: today line: "Bu gün: 4 daimi · günəmuzd: Həmyəlidən gələnlər — kişi × 20 · Qonaqkənddən — kişi × 20 · Göylərdən — kişi × 20 · Alətli işçi — kişi × 20 — Elşən Quliyev"
+K4 app back on Bütün bağlar: today line: "Bu gün: 4 daimi · günəmuzd: Həmyəlidən gələnlər — kişi × 20 · Qonaqkənddən — kişi × 20 · Göylərdən — kişi × 20 · Alətli işçi — kişi × 20 — Elşən Quliyev"
+K5 badge before approve: ["2 təsdiq gözləyir"]
+K6 after approve: dialog banner: ["Bu tarixin qeydi göstərilir — Rəşad Hüseynov · 08.11.2026 11:30 · təsdiq: Elçin Şəfa. Dəyişməsən heç nə yazılmır."]
+K6b toast: []
+K7 badge after approve: ["1 təsdiq gözləyir"]

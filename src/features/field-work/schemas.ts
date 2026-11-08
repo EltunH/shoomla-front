@@ -759,6 +759,8 @@ export const attendanceReportSchema = z.object({
       entries: z.array(
         z.object({
           id: z.string(),
+          /** The line's orchard: under «Bütün bağlar» it names its task and kvartal (AN-151). */
+          farmId: z.string(),
           docNo: z.string(),
           businessDate: z.string(),
           taskTypeId: z.string(),

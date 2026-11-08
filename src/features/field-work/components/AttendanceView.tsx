@@ -1,12 +1,14 @@
 import { ChevronRight, ClipboardPen, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useCurrentUser } from '@/features/auth';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import { Button, ErrorState, ListSkeleton, Modal } from '@/shared/ui';
 import { useAttendanceDaysQuery, useAttendanceReportQuery } from '../api/useFieldWorkQueries';
 import { addDaysIso, todayIso } from '../format';
 import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
+import type { JournalView } from '../journalView';
 import type { fieldWorkPermissions } from '../permissions';
 import type { AttendanceDay, AttendanceReport } from '../types';
 import { AttendanceDialog } from './AttendanceDialog';
@@ -15,10 +17,15 @@ type Permissions = ReturnType<typeof fieldWorkPermissions>;
 type StaffRow = AttendanceReport['staff'][number];
 
 type AttendanceViewProps = {
-  farmId: string;
-  lookups: FieldWorkLookups;
+  /** The dialog's last orchard and day, kept by the page (P:14554-14555, P:14614; FW-01b G-1). */
+  view: JournalView['attendance'];
+  onView: (patch: Partial<JournalView['attendance']>) => void;
+  /** null: «Bütün bağlar», the tab over every orchard of `farmIds` (FW-01b, AN-151). */
+  farmId: string | null;
+  farmIds: string[];
+  lookupsOf: (farmId: string) => FieldWorkLookups;
   permissions: Permissions;
-  onOpenEntry: (entryId: string) => void;
+  onOpenEntry: (entryId: string, farmId: string) => void;
 };
 
 const WINDOW_DAYS = 3;
@@ -34,23 +41,43 @@ const cardTitle = 'text-input font-bold text-ink';
 const cardNote = 'mb-[10px] text-[11.5px] text-subtle';
 
 /** Attendance tab V2 (FIELD_WORK_SPEC 2.3, P:1164-1316): today card, F5 dialog, month sheet, F6 staff month. */
-export function AttendanceView({ farmId, lookups, permissions, onOpenEntry }: AttendanceViewProps) {
+export function AttendanceView({
+  view,
+  onView,
+  farmId,
+  farmIds,
+  lookupsOf,
+  permissions,
+  onOpenEntry,
+}: AttendanceViewProps) {
   const { t } = useTranslation();
+  const { farms } = useCurrentUser();
+  // The dialog farm `attFarm` (P:14554): the header farm, or under «Bütün bağlar» the one last picked in the dialog
+  // (kept after a save, a cancel, a tab or header change, P:14595, P:14614), else the first in scope.
+  const attFarm =
+    farmId ?? (view.farm && farmIds.includes(view.farm) ? view.farm : (farmIds[0] ?? ''));
+  const lookups = lookupsOf(attFarm);
+  // Under «Bütün bağlar» the sheet names categories and staff of every orchard.
+  const scopeLookups = (farmId ? [farmId] : farmIds).map(lookupsOf);
+  const firstKnown = (names: string[]) => names.find((name) => name !== '—') ?? '—';
   const today = todayIso();
   // Input bound only; the backend owns the window (PF F-t).
   const windowStart = addDaysIso(today, -WINDOW_DAYS);
   const [month, setMonth] = useState(today.slice(0, 7));
   const [isDialogOpen, setDialogOpen] = useState(false);
   // The dialog reopens on the last day picked (P:14595, P:14614).
-  const [lastDay, setLastDay] = useState(today);
+  const lastDay = view.day ?? today;
   const [staffOf, setStaffOf] = useState<{ row: StaffRow; month: string } | null>(null);
   const days = useAttendanceDaysQuery(farmId, windowStart, today, permissions.canReadAttendance);
   // A pending day stays approvable after it leaves the 4-day window (PF F-u has no window).
   const pending = useAttendanceDaysQuery(farmId, '', '', permissions.canReadAttendance, 'PENDING');
   const report = useAttendanceReportQuery(farmId, month, permissions.canReadAttendanceReport);
-  const label = (categoryId: string) => lookups.categoryName(categoryId);
+  const label = (categoryId: string) =>
+    firstKnown(scopeLookups.map((item) => item.categoryName(categoryId)));
+  const personName = (id: string) => firstKnown(scopeLookups.map((item) => item.personName(id)));
   const genderLabel = (gender: 'MALE' | 'FEMALE' | null) =>
     gender ? t(`fieldWork.gender.${gender}`) : t('fieldWork.attendance.noGender');
+  // Sorted by the text like the prototype's `.sort()` of its keys (P:14630-14634; FW-01b G-3).
   const crewList = (
     crews: { categoryId: string; gender: 'MALE' | 'FEMALE' | null; count: number }[],
   ) =>
@@ -63,9 +90,10 @@ export function AttendanceView({ farmId, lookups, permissions, onOpenEntry }: At
           count: crew.count,
         }),
       )
+      .sort()
       .join(' · ');
 
-  const todayRecord = days.data?.find((item) => item.day === today);
+  const todayRecord = days.data?.find((item) => item.day === today && item.farmId === attFarm);
   const pendingCount = pending.data?.length ?? 0;
   const records = days.data && pending.data ? mergeDays(days.data, pending.data) : undefined;
 
@@ -94,7 +122,7 @@ export function AttendanceView({ farmId, lookups, permissions, onOpenEntry }: At
                     ? t('fieldWork.attendance.todayNobody', { who: todayRecord.updatedByName })
                     : t('fieldWork.attendance.todayFilled', {
                         staff: todayRecord.staffIds.length,
-                        crews: crewList(todayRecord.crews) || '—',
+                        crews: todayRecord.crews.reduce((sum, crew) => sum + crew.count, 0),
                         who: todayRecord.updatedByName,
                       })}
             </p>
@@ -143,7 +171,7 @@ export function AttendanceView({ farmId, lookups, permissions, onOpenEntry }: At
               label={label}
               genderLabel={genderLabel}
               crewList={crewList}
-              personName={lookups.personName}
+              personName={personName}
               onStaff={(row) => setStaffOf({ row, month: report.data.month })}
             />
           )}
@@ -152,14 +180,16 @@ export function AttendanceView({ farmId, lookups, permissions, onOpenEntry }: At
 
       {isDialogOpen && records && (
         <AttendanceDialog
-          farmId={farmId}
+          farmId={attFarm}
+          farmOptions={farmId ? [] : farms.filter((farm) => farmIds.includes(farm.id))}
+          onFarmChange={(farm) => onView({ farm })}
           lookups={lookups}
           records={records}
           today={today}
           windowStart={windowStart}
           canApprove={permissions.canApproveAttendance}
           initialDay={lastDay}
-          onDayChange={setLastDay}
+          onDayChange={(day) => onView({ day })}
           onClose={() => setDialogOpen(false)}
         />
       )}
@@ -167,11 +197,11 @@ export function AttendanceView({ farmId, lookups, permissions, onOpenEntry }: At
         <StaffMonthDialog
           staff={staffOf.row}
           month={staffOf.month}
-          lookups={lookups}
+          lookupsOf={lookupsOf}
           onClose={() => setStaffOf(null)}
-          onOpenEntry={(id) => {
+          onOpenEntry={(id, entryFarm) => {
             setStaffOf(null);
-            onOpenEntry(id);
+            onOpenEntry(id, entryFarm);
           }}
         />
       )}
@@ -195,7 +225,14 @@ function ReportCards({
   onStaff: (row: StaffRow) => void;
 }) {
   const { t } = useTranslation();
-  const names = (ids: string[]) => ids.map(personName).join(', ');
+  // Names sorted like the prototype's `.sort()` (P:14630-14634; FW-01b G-3).
+  const names = (ids: string[]) => ids.map(personName).sort().join(', ');
+  // Day-wage rows by the prototype key «{who}|{gender}» (P:14543).
+  const crewRows = report.crews.toSorted((a, b) => {
+    const key = (row: (typeof report.crews)[number]) =>
+      `${label(row.categoryId)}|${row.gender ? genderLabel(row.gender) : '—'}`;
+    return key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0;
+  });
   return (
     <>
       <section className={card}>
@@ -251,7 +288,7 @@ function ReportCards({
         {report.crews.length === 0 && (
           <p className="text-compact text-muted">{t('fieldWork.attendance.crewEmpty')}</p>
         )}
-        {report.crews.map((row) => (
+        {crewRows.map((row) => (
           <div
             key={`${row.categoryId}-${row.gender ?? ''}`}
             className="flex flex-wrap items-center gap-[10px] border-t border-canvas px-1 py-[9px]"
@@ -358,15 +395,15 @@ function ReportCards({
 function StaffMonthDialog({
   staff,
   month,
-  lookups,
+  lookupsOf,
   onClose,
   onOpenEntry,
 }: {
   staff: StaffRow;
   month: string;
-  lookups: FieldWorkLookups;
+  lookupsOf: (farmId: string) => FieldWorkLookups;
   onClose: () => void;
-  onOpenEntry: (entryId: string) => void;
+  onOpenEntry: (entryId: string, farmId: string) => void;
 }) {
   const { t } = useTranslation();
   const [year, monthNo] = month.split('-').map(Number);
@@ -432,7 +469,7 @@ function StaffMonthDialog({
         <button
           key={entry.id}
           type="button"
-          onClick={() => onOpenEntry(entry.id)}
+          onClick={() => onOpenEntry(entry.id, entry.farmId)}
           className="flex min-h-11 w-full items-center gap-[10px] border-t border-divider px-1 py-[10px] text-start hover:bg-canvas"
         >
           <span className="flex-none text-compact text-muted tnum">
@@ -440,8 +477,8 @@ function StaffMonthDialog({
           </span>
           <span className="flex-none text-compact font-semibold text-ink">{entry.docNo}</span>
           <span className="min-w-0 flex-1 text-compact text-ink-2">
-            {lookups.taskName(entry.taskTypeId)} —{' '}
-            {lookups.parcelName(entry.parcelId, entry.parcelNo)}
+            {lookupsOf(entry.farmId).taskName(entry.taskTypeId)} —{' '}
+            {lookupsOf(entry.farmId).parcelName(entry.parcelId, entry.parcelNo)}
           </span>
           <ChevronRight aria-hidden className="size-[14px] flex-none text-disabled" />
         </button>

@@ -1,0 +1,6 @@
+K1 proto today line after picking QA-SEZON: "Bu gün: 1 daimi · 3 günəmuzd — Gate QAS"
+K2 proto after Jurnal round trip: today line: "Bu gün: 1 daimi · 3 günəmuzd — Gate QAS"
+K2b proto dialog farm / date: ["QA-SEZON","2026-11-07"]
+K3 proto on Quba Bağı: today line: "Bu gün hələ yazılmayıb — «Davamiyyət yaz» ilə başla"
+K4 proto back on Bütün bağlar: today line: "Bu gün: 1 daimi · 3 günəmuzd — Gate QAS"
+K4b proto dialog farm: "QA-SEZON"

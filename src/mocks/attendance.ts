@@ -101,18 +101,33 @@ function splitByWeight(total: number, weights: number[]): number[] {
   return base;
 }
 
-/** The monthly sheet as the backend derives it; money is masked for roles without finance read. */
+/**
+ * The monthly sheet as the backend derives it; money is masked for roles without finance read. Several orchards
+ * («Bütün bağlar», AN-151): their staff in one list, a day one row, a day-wage category one bucket by its name (the
+ * prototype keys them by name, P:14541-14543, P:14617).
+ */
 export function attendanceReport(
-  farmId: string,
+  farmIds: string[],
   month: string,
   entries: WorkEntry[],
   days: AttendanceDay[],
   seesMoney: boolean,
 ): AttendanceReport {
   const done = entries.filter(
-    (entry) => entry.farmId === farmId && isDone(entry) && entry.businessDate.startsWith(month),
+    (entry) =>
+      farmIds.includes(entry.farmId) && isDone(entry) && entry.businessDate.startsWith(month),
   );
-  const records = days.filter((item) => item.farmId === farmId && item.day.startsWith(month));
+  const records = days.filter(
+    (item) => farmIds.includes(item.farmId) && item.day.startsWith(month),
+  );
+  // The first orchard's category of that name stands for every orchard's one.
+  const canon = (categoryId: string) => {
+    const name = WORKER_CATEGORIES.find((item) => item.id === categoryId)?.name;
+    return (
+      WORKER_CATEGORIES.find((item) => item.name === name && farmIds.includes(item.farmId))?.id ??
+      categoryId
+    );
+  };
 
   // Daily crews count once per plan and day (PF F-11: a fan-out over N parcels is one person-day).
   const plans = new Map<string, WorkEntry[]>();
@@ -130,22 +145,23 @@ export function attendanceReport(
       first.crew.map((line) => line.total ?? 0),
     );
     first.crew.forEach((line, index) => {
+      const categoryId = canon(line.categoryId);
       const row = crewRows.find(
-        (item) => item.categoryId === line.categoryId && item.gender === line.gender,
+        (item) => item.categoryId === categoryId && item.gender === line.gender,
       );
       if (row) {
         row.personDays += line.headcount;
         row.earned = (row.earned ?? 0) + (parts[index] ?? 0);
       } else {
         crewRows.push({
-          categoryId: line.categoryId,
+          categoryId,
           gender: line.gender,
           personDays: line.headcount,
           earned: parts[index] ?? 0,
         });
       }
       const dayList = workedCrewsByDay.get(first.businessDate) ?? [];
-      addCrew(dayList, { categoryId: line.categoryId, gender: line.gender, count: line.headcount });
+      addCrew(dayList, { categoryId, gender: line.gender, count: line.headcount });
       workedCrewsByDay.set(first.businessDate, dayList);
     });
   }
@@ -155,48 +171,60 @@ export function attendanceReport(
       done.filter((entry) => entry.businessDate === date).flatMap((entry) => entry.attendeeIds),
     );
 
-  const staff = EMPLOYEES.filter((item) => item.farmId === farmId && item.active).map((person) => {
-    const mine = done.filter((entry) => entry.attendeeIds.includes(person.id));
-    const workedDays = new Set(mine.map((entry) => entry.businessDate));
-    const cameDays = new Set(
-      records.filter((item) => item.staffIds.includes(person.id)).map((item) => item.day),
-    );
-    const allDays = [...new Set([...workedDays, ...cameDays])].sort();
-    return {
-      staffId: person.id,
-      name: person.name,
-      position: person.position,
-      workDays: workedDays.size,
-      workCount: mine.length,
-      cameDays: cameDays.size,
-      unassignedDays: [...cameDays].filter((date) => !workedDays.has(date)).length,
-      days: allDays.map((date) => ({
-        day: date,
-        came: cameDays.has(date),
-        worked: workedDays.has(date),
-      })),
-      entries: mine
-        .sort((a, b) => b.businessDate.localeCompare(a.businessDate))
-        .map((entry) => ({
-          id: entry.id,
-          docNo: entry.docNo,
-          businessDate: entry.businessDate,
-          taskTypeId: entry.taskTypeId,
-          parcelId: entry.parcelId,
-          parcelNo: entry.parcelNo,
+  const staff = EMPLOYEES.filter((item) => farmIds.includes(item.farmId) && item.active).map(
+    (person) => {
+      const mine = done.filter((entry) => entry.attendeeIds.includes(person.id));
+      const workedDays = new Set(mine.map((entry) => entry.businessDate));
+      const cameDays = new Set(
+        records.filter((item) => item.staffIds.includes(person.id)).map((item) => item.day),
+      );
+      const allDays = [...new Set([...workedDays, ...cameDays])].sort();
+      return {
+        staffId: person.id,
+        name: person.name,
+        position: person.position,
+        workDays: workedDays.size,
+        workCount: mine.length,
+        cameDays: cameDays.size,
+        unassignedDays: [...cameDays].filter((date) => !workedDays.has(date)).length,
+        days: allDays.map((date) => ({
+          day: date,
+          came: cameDays.has(date),
+          worked: workedDays.has(date),
         })),
-    };
-  });
+        entries: mine
+          .sort((a, b) => b.businessDate.localeCompare(a.businessDate))
+          .map((entry) => ({
+            id: entry.id,
+            farmId: entry.farmId,
+            docNo: entry.docNo,
+            businessDate: entry.businessDate,
+            taskTypeId: entry.taskTypeId,
+            parcelId: entry.parcelId,
+            parcelNo: entry.parcelNo,
+          })),
+      };
+    },
+  );
 
   const dates = [
     ...new Set([...done.map((entry) => entry.businessDate), ...records.map((item) => item.day)]),
   ].sort((a, b) => b.localeCompare(a));
   const reportDays = dates.map((date) => {
-    const record = records.find((item) => item.day === date) ?? null;
+    // One row per day: the records of every orchard of that day merged (P:14617).
+    const dayRecords = records.filter((item) => item.day === date);
+    const record = dayRecords.length
+      ? {
+          staffIds: dayRecords.flatMap((item) => item.staffIds),
+          crews: dayRecords.flatMap((item) => item.crews),
+        }
+      : null;
     const workedCrews = workedCrewsByDay.get(date) ?? [];
     const worked = workedStaff(date);
     const cameCrews: CrewCount[] = [];
-    for (const crew of record?.crews ?? []) addCrew(cameCrews, crew);
+    for (const crew of record?.crews ?? []) {
+      addCrew(cameCrews, { ...crew, categoryId: canon(crew.categoryId) });
+    }
     const idle: Gap[] = [];
     const over: Gap[] = [];
     if (record) {

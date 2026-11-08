@@ -2277,7 +2277,7 @@ test('FW-01a round 2: equal kvartal names of two orchards are one option filteri
   }
 });
 
-test('FW-01a round 2: the search and the dates stay on a farm switch; the attendance tab names its notice (I-8, I-11)', async () => {
+test('FW-01a round 2: the search and the dates stay on a farm switch; the attendance tab opens there (I-8, I-11)', async () => {
   useFarmScopeStore.setState({ selection: ALL_FARMS });
   signInAs('sahib@shoomla.az');
   const { user } = renderApp(MODULE_PATHS.fieldWork);
@@ -2292,7 +2292,8 @@ test('FW-01a round 2: the search and the dates stay on a farm switch; the attend
   expect(screen.getByLabelText(t('fieldWork.journal.from'))).toHaveValue('2026-10-01');
   useFarmScopeStore.setState({ selection: ALL_FARMS });
   await user.click(await screen.findByRole('button', { name: t('fieldWork.tabs.attendance') }));
-  expect(await screen.findByText(t('fieldWork.attendanceAllFarms'))).toBeInTheDocument();
+  // FW-01b: the attendance of every orchard, no notice.
+  expect(await screen.findByText(t('fieldWork.attendance.todayTitle'))).toBeInTheDocument();
 });
 
 test('FW-01a round 2: one orchard catalogue failing shows its retry; a new line number follows the seed (I-10, I-12)', async () => {

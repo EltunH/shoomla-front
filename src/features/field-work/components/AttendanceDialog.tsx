@@ -22,8 +22,11 @@ import type { AttendanceDay, AttendanceFormValues } from '../types';
 
 type AttendanceDialogProps = {
   farmId: string;
+  /** «Bütün bağlar»: the orchards of the «Bağ» select (P:1228-1232); empty on one orchard. */
+  farmOptions: { id: string; name: string }[];
+  onFarmChange: (farmId: string) => void;
   lookups: FieldWorkLookups;
-  /** Records of the writable window (today − 3 … today). */
+  /** Records of the writable window (today − 3 … today), of every orchard in the dialog's scope. */
   records: AttendanceDay[];
   today: string;
   windowStart: string;
@@ -56,8 +59,10 @@ const toValues = (day: string, record: AttendanceDay | undefined): AttendanceFor
  */
 export function AttendanceDialog({
   farmId,
+  farmOptions,
+  onFarmChange,
   lookups,
-  records,
+  records: scopeRecords,
   today,
   windowStart,
   canApprove,
@@ -66,6 +71,7 @@ export function AttendanceDialog({
   onClose,
 }: AttendanceDialogProps) {
   const { t } = useTranslation();
+  const records = scopeRecords.filter((item) => item.farmId === farmId);
   const writeErrorText = useWriteErrorText();
   const fieldError = useFieldError();
   const save = useSaveAttendanceMutation(farmId);
@@ -289,6 +295,34 @@ export function AttendanceDialog({
             aria-invalid={Boolean(form.formState.errors.day)}
             className={cn(control, 'w-auto tnum')}
           />
+          {farmOptions.length > 1 && (
+            <Select
+              value={farmId}
+              aria-label={t('fieldWork.attendance.farm')}
+              // Another orchard shows its record of the day; the staff and day-wage edits go, the note stays
+              // (P:14615 `onFarm`).
+              onChange={(event) => {
+                const value = event.target.value;
+                const next = scopeRecords.find(
+                  (item) => item.farmId === value && item.day === form.getValues('day'),
+                );
+                setBaseVersion(next?.updatedAt);
+                setTouched(false);
+                onFarmChange(value);
+                form.reset({
+                  ...toValues(form.getValues('day'), next),
+                  note: form.getValues('note'),
+                });
+              }}
+              className={cn(control, 'w-auto')}
+            >
+              {farmOptions.map((farm) => (
+                <option key={farm.id} value={farm.id}>
+                  {farm.name}
+                </option>
+              ))}
+            </Select>
+          )}
           <span className="text-[11px] text-subtle">
             {t('fieldWork.attendance.window', {
               from: formatDate(windowStart),

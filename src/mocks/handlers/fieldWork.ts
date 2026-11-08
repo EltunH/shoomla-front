@@ -17,6 +17,7 @@ import { LAKES, USERS } from '../fixtures';
 import { apiError, ok, page } from '../respond';
 import { isLocked, locked } from './finance';
 import { guard, seesMoney, userFromRequest } from '../session';
+import { nextFinanceDocNo } from '../financeDocNo';
 
 // Mock of /v1/work-entries and the field-work catalogues following backend 3.06 / PLAN-field-work, plus the prototype
 // features the backend does not have yet (FIELD_WORK_SPEC section 5, AN-49..AN-57).
@@ -250,6 +251,11 @@ function localDay(offset = 0) {
 
 const params = (request: Request) => new URL(request.url).searchParams;
 const farmIdOf = (request: Request) => params(request).get('farmId');
+/** No `farmId`: every orchard in the user's scope («Bütün bağlar», AN-150 / AN-151, inferred). */
+const scopeOf = (request: Request) => {
+  const farmId = farmIdOf(request);
+  return farmId ? [farmId] : (userFromRequest(request)?.farms.map((farm) => farm.id) ?? []);
+};
 
 function paged(rows: unknown[], request: Request) {
   const pageNumber = Math.max(1, Number(params(request).get('page') ?? 1));
@@ -311,16 +317,6 @@ function maskDriverPay<T extends { rate: number | null; amount: number | null }>
   money: boolean,
 ): T | null {
   return pay && (money ? pay : { ...pay, rate: null, amount: null });
-}
-
-/** Next number of a finance series: the seed's finance records, then the wage and driver docs field work issued. */
-function nextFinanceDocNo(series: 'MS' | 'SR') {
-  const taken = [
-    ...db.financeEvents.map((event) => event.docNo),
-    ...db.workEntries.flatMap((entry) => [entry.wageDocNo, entry.driverPay?.financeDocNo ?? null]),
-  ].filter((docNo): docNo is string => docNo?.startsWith(`${series}-`) ?? false);
-  const last = Math.max(0, ...taken.map((docNo) => Number(docNo.slice(series.length + 1)) || 0));
-  return `${series}-${String(last + 1).padStart(3, '0')}`;
 }
 
 /** The entry as the backend sends it: figures read from the parcel, money masked per role (PF F-12). */
@@ -732,11 +728,7 @@ export const fieldWorkHandlers = [
     const denied = guard(request, READERS);
     if (denied) return denied;
     const query = params(request);
-    // No `farmId`: every orchard in the user's scope («Bütün bağlar», AN-150, inferred).
-    const farmId = query.get('farmId');
-    const scope = farmId
-      ? [farmId]
-      : (userFromRequest(request)?.farms.map((farm) => farm.id) ?? []);
+    const scope = scopeOf(request);
     const [from, to] = [query.get('from') ?? '', query.get('to') ?? ''];
     const group = query.get('group');
     const parcelIds = (query.get('parcelIds') ?? query.get('parcelId') ?? '')
@@ -773,13 +765,18 @@ export const fieldWorkHandlers = [
   http.get(`${v1}/work-entries/attendance`, ({ request }) => {
     const denied = guard(request, REPORT_READERS);
     if (denied) return denied;
-    const farmId = farmIdOf(request);
     const month = params(request).get('month') ?? '';
-    if (!farmId || !/^\d{4}-\d{2}$/.test(month)) {
-      return apiError(422, 'VALIDATION', 'farmId and month (YYYY-MM) are required');
+    if (!/^\d{4}-\d{2}$/.test(month)) {
+      return apiError(422, 'VALIDATION', 'month (YYYY-MM) is required');
     }
     return ok(
-      attendanceReport(farmId, month, db.workEntries, db.attendanceDays, seesMoney(request)),
+      attendanceReport(
+        scopeOf(request),
+        month,
+        db.workEntries,
+        db.attendanceDays,
+        seesMoney(request),
+      ),
     );
   }),
 
@@ -1317,7 +1314,7 @@ export const fieldWorkHandlers = [
     const [from, to] = [query.get('from') ?? '', query.get('to') ?? ''];
     return paged(
       db.attendanceDays
-        .filter((item) => item.farmId === farmIdOf(request))
+        .filter((item) => scopeOf(request).includes(item.farmId))
         .filter((item) => (!from || item.day >= from) && (!to || item.day <= to))
         .filter((item) => !query.get('status') || item.status === query.get('status'))
         .sort((a, b) => b.day.localeCompare(a.day)),

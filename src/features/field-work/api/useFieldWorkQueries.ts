@@ -105,9 +105,9 @@ export function useCompletePreviewQuery(entryId: string, body: CompletePreviewRe
   });
 }
 
-/** N2 attendance days of the farm in [from, to] (PF F-t). */
+/** N2 attendance days of the farm (null: every orchard in scope) in [from, to] (PF F-t). */
 export function useAttendanceDaysQuery(
-  farmId: string,
+  farmId: string | null,
   from: string,
   to: string,
   enabled = true,
@@ -121,7 +121,7 @@ export function useAttendanceDaysQuery(
 }
 
 /** Monthly attendance sheet, 3 cards (PF F-11); disabled for roles without the report read. */
-export function useAttendanceReportQuery(farmId: string, month: string, enabled: boolean) {
+export function useAttendanceReportQuery(farmId: string | null, month: string, enabled: boolean) {
   return useQuery({
     queryKey: fieldWorkKeys.attendanceReport(farmId, month),
     queryFn: ({ signal }) => fieldWorkApi.attendanceReport(farmId, month, signal),

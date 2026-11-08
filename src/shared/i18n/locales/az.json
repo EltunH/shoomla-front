@@ -1426,7 +1426,8 @@
       "todayTitle": "Günlük davamiyyət — «bu gün gələnlər»",
       "todayEmpty": "Bu gün hələ yazılmayıb — «Davamiyyət yaz» ilə başla",
       "todayNobody": "Bu gün: heç kim gəlməyib (boş gün) — {{who}}",
-      "todayFilled": "Bu gün: {{staff}} daimi · günəmuzd: {{crews}} — {{who}}",
+      "todayFilled": "Bu gün: {{staff}} daimi · {{crews}} günəmuzd — {{who}}",
+      "farm": "Bağ",
       "pendingBadge": "{{count}} təsdiq gözləyir",
       "write": "Davamiyyət yaz",
       "dialogTitle": "Günlük davamiyyət",
@@ -1562,8 +1563,7 @@
       "byPiece": "İşə görə",
       "splitEach": "{{count}} işçiyə ayrıca",
       "rateShort": "{{rate}} ₼/{{unit}}"
-    },
-    "attendanceAllFarms": "Davamiyyət tabelini görmək üçün bağ seçin."
+    }
   },
   "materials": {
     "subtitle": "3 vəziyyətli material inventarı: sahədə / anbarda / yararsız",

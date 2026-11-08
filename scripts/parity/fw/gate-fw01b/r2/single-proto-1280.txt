@@ -1,0 +1,3 @@
+S1 proto today line (Quba): "Bu gün: 2 daimi · 3.5 günəmuzd — Gate"
+S2 proto today row: ["08.11.2026","Gəldi (davamiyyət): Elnur Məmmədov, Mirzə Hüseynli · Alətli işçi — qadın × 1.5 · Qonaqkənddən — kişi × 2","İşdə — daimi (fakt): —","İşdə — günəmuzd (fakt): —","⚠ gəlib, iş faktında yoxdur — daimi: Elnur Məmmədov, Mirzə Hüseynli · günəmuzd — Alətli işçi: gəlib 1.5, işə yazılıb 0 — 1.5 nəfər işsiz · Qonaqkənddən: gəlib 2, işə yazılıb 0 — 2 nəfər işsiz"]
+S3 proto dialog day after Jurnal round trip: "2026-11-07"

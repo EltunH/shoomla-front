@@ -236,11 +236,10 @@ function FieldWorkBody({
   view: JournalView;
   onView: (patch: Partial<JournalView>) => void;
 }) {
-  const { t } = useTranslation();
   const [detailOf, setDetailOf] = useState<WorkEntry | null>(null);
   const [completeOf, setCompleteOf] = useState<WorkEntry | null>(null);
   const [cancelOf, setCancelOf] = useState<WorkEntry | null>(null);
-  const [detailId, setDetailId] = useState<string | null>(null);
+  const [detailOfId, setDetailId] = useState<{ id: string; farmId: string } | null>(null);
   // «Yeni iş qeydi» under «Bütün bağlar» plans for a concrete orchard: the first in scope (P:16653-16655).
   const planFarmId = farmId ?? farmIds[0] ?? '';
 
@@ -256,22 +255,22 @@ function FieldWorkBody({
           onComplete={permissions.canComplete ? setCompleteOf : undefined}
           onCancel={permissions.canCancel ? setCancelOf : undefined}
         />
-      ) : farmId === null ? (
-        // The attendance of every orchard is FW-01b.
-        <Callout tone="info">{t('fieldWork.attendanceAllFarms')}</Callout>
       ) : (
         <AttendanceView
+          view={view.attendance}
+          onView={(attendance) => onView({ attendance: { ...view.attendance, ...attendance } })}
           farmId={farmId}
-          lookups={lookupsOf(farmId)}
+          farmIds={farmIds}
+          lookupsOf={lookupsOf}
           permissions={permissions}
-          onOpenEntry={setDetailId}
+          onOpenEntry={(id, entryFarm) => setDetailId({ id, farmId: entryFarm })}
         />
       )}
-      {detailId && farmId && (
+      {detailOfId && (
         <EntryDetailById
-          farmId={farmId}
-          entryId={detailId}
-          lookups={lookupsOf(farmId)}
+          farmId={detailOfId.farmId}
+          entryId={detailOfId.id}
+          lookups={lookupsOf(detailOfId.farmId)}
           canWriteWater={permissions.canWriteWater}
           canResolvePhi={permissions.canResolvePhi}
           onClose={() => setDetailId(null)}
