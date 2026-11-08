@@ -529,7 +529,8 @@ function ParcelRow({
 }) {
   const { t } = useTranslation();
   const unassigned = parcel.unassignedHarvestGram > 0;
-  const hasNoHarvest = parcel.harvestGram === 0 && !unassigned;
+  // `poolOnly` (P:12180, P:12210, audit Y-4): no sort rows and a cost, sortless harvest or not; it wins the chip.
+  const hasNoHarvest = parcel.varieties.length === 0 && parcel.cost > 0;
   const range =
     parcel.costMinE4 === null || parcel.costMaxE4 === null
       ? '—'

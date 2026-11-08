@@ -429,7 +429,7 @@ the owner reviews the report.
      all-orchards journal (needs an AN first); FW-12 attendance checks in the mock (new field-work row from its gate G-13: the implement and R-17 harvest checks run
      before the lock, the prototype order is lock, implement, harvest P:14159-14166; complete 2026-11-08, 2 rounds +
      closeout; also from its gate O-1: the plan-created toast names the doc «İş qeydi yaradıldı — Sİ-n», P:14212); M-7 payment persons prefill (deferred: owner Q63, AN-149); Y-4
-     Maya chip from «no variety rows» (new finance row from the Y-4 gate G-4: the Maya kvartal cost and sort cells in whole
+     Maya chip from «no variety rows» (complete 2026-11-08, gate round 2 pass; new finance row from the Y-4 gate G-4: the Maya kvartal cost and sort cells in whole
      manat, `fmt(Math.round)`, P:12178, P:12207; the app prints qəpik).
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)

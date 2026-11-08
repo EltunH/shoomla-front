@@ -4241,3 +4241,49 @@ test('F3 G-2: under our advance every owed record reads «avansdan örtülüb �
   expect(await dialog.findByText(`${money(20_000)} avans qalığı`)).toBeVisible();
   expect(dialog.getByText(/ · avansdan örtülüb ✓$/)).toBeVisible();
 });
+
+// Y-4 (audit; map wiki/prototype/Finance Maya Logic.md §2, §6): the «yığım yoxdur» chip and note mark a kvartal with no
+// sort rows and a cost (`poolOnly`, P:12180, P:12210), not any kvartal without harvest.
+test('Y-4: «yığım yoxdur» only for a kvartal without sort rows that has a cost (P:12180, P:12186, P:12210)', async () => {
+  const poolOnly = mayaAnswer.parcels.at(-1)!;
+  const parcels = [
+    { ...poolOnly, parcelId: 'y4-a', name: 'Kvartal A' },
+    // A sort row with a targeted cost but no harvest yet: no chip.
+    {
+      ...poolOnly,
+      parcelId: 'y4-b',
+      name: 'Kvartal B',
+      varieties: [
+        {
+          id: 'v-b',
+          name: 'Golden',
+          harvestGram: 0,
+          direct: 3_000,
+          share: 0,
+          total: 3_000,
+          costPerKgE4: null,
+        },
+      ],
+    },
+    // No sort rows and no cost: no chip.
+    { ...poolOnly, parcelId: 'y4-c', name: 'Kvartal C', cost: 0 },
+    // Gate Y-4 G-1: sortless harvest, no sort rows, a cost: `poolOnly` wins the chip, both notes show (P:12180, P:12210).
+    { ...poolOnly, parcelId: 'y4-d', name: 'Kvartal D', unassignedHarvestGram: 25_000 },
+  ];
+  server.use(
+    http.get(`${env.apiBaseUrl}/v1/finance/maya/overview`, () => ok({ ...mayaAnswer, parcels })),
+  );
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(`${MODULE_PATHS.finance}?tab=cost-price`);
+  await screen.findByText(t('finance.maya.title'));
+  // The row button is an overlay; the chip sits in its row.
+  const rowOfKv = (name: string) => screen.getByRole('button', { name }).parentElement!;
+  await screen.findByRole('button', { name: 'Kvartal A' });
+  expect(within(rowOfKv('Kvartal A')).getByText(t('finance.maya.chipNoHarvest'))).toBeVisible();
+  expect(within(rowOfKv('Kvartal B')).queryByText(t('finance.maya.chipNoHarvest'))).toBeNull();
+  expect(within(rowOfKv('Kvartal C')).queryByText(t('finance.maya.chipNoHarvest'))).toBeNull();
+  expect(within(rowOfKv('Kvartal D')).getByText(t('finance.maya.chipNoHarvest'))).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Kvartal D' }));
+  expect(screen.getByText(t('finance.maya.noHarvestNote'))).toBeVisible();
+  expect(screen.getByText(new RegExp(`^Diqqət: `))).toBeVisible();
+});
