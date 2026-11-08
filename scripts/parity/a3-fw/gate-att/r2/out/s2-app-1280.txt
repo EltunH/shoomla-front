@@ -1,0 +1,8 @@
+B0 no record: {"card":{"w":880,"h":381},"box":null,"windowToStaff":33}
+B0 save rest: "72x36 bg rgb(203, 213, 225) 13.5px/700 lh 16px pad 10px 18px r 9px pointer op 1"
+B0 save hover grey: "72x36 bg rgb(203, 213, 225) 13.5px/700 lh 16px pad 10px 18px r 9px pointer op 1"
+B1 save green rest: "72x36 bg rgb(22, 163, 74) 13.5px/700 lh 16px pad 10px 18px r 9px pointer op 1"
+B1 save green hover: "72x36 bg rgb(22, 163, 74) 13.5px/700 lh 16px pad 10px 18px r 9px pointer op 1"
+B2 record banner: {"card":{"w":880,"h":421},"box":{"tag":"P","w":812,"h":28,"gapAboveFromWindow":22,"gapBelowToStaff":23,"color":"rgb(100, 116, 139)","bg":"rgb(248, 250, 252)","border":"1px solid rgb(226, 232, 240)","pad":"6px 10px 6px 10px","radius":"8px","font":"11.5px/400 lh normal"},"windowToStaff":null}
+B3 correction banner: {"card":{"w":880,"h":421},"box":{"tag":"P","w":812,"h":28,"gapAboveFromWindow":22,"gapBelowToStaff":23,"color":"rgb(180, 83, 9)","bg":"rgb(255, 251, 235)","border":"1px solid rgb(253, 230, 138)","pad":"6px 10px 6px 10px","radius":"8px","font":"11.5px/400 lh normal"},"windowToStaff":null}
+B4 outside banner: {"card":{"w":880,"h":423},"box":{"tag":"DIV","w":812,"h":30,"gapAboveFromWindow":22,"gapBelowToStaff":23,"color":"rgb(185, 28, 28)","bg":"rgb(254, 242, 242)","border":"1px solid rgb(254, 202, 202)","pad":"7px 10px 7px 10px","radius":"8px","font":"11.5px/600 lh normal"},"windowToStaff":null}

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { VALIDATION_KEYS } from '@/shared/i18n';
+import { headsOf } from './format';
 
 // Contract for /v1/work-entries and the registry catalogues it reads (backend 3.06 + PLAN-field-work;
 // docs/design/FIELD_WORK_SPEC.md section 4). Request names come from PLAN-field-work; response names marked (inferred)
@@ -783,7 +784,9 @@ export const attendanceFormSchema = z.object({
       count: z
         .string()
         .trim()
-        .refine((value) => value === '' || /^\d+$/.test(value), {
+        // Rows of 0, negative or text are dropped silently on save (P:14584); a positive decimal head count has no
+        // API field yet (owner Q59 / AN-146): it stays an error.
+        .refine((value) => Number.isInteger(headsOf(value)), {
           error: VALIDATION_KEYS.nonNegativeWhole,
         }),
     }),

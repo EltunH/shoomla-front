@@ -41,6 +41,8 @@ export function AttendanceView({ farmId, lookups, permissions, onOpenEntry }: At
   const windowStart = addDaysIso(today, -WINDOW_DAYS);
   const [month, setMonth] = useState(today.slice(0, 7));
   const [isDialogOpen, setDialogOpen] = useState(false);
+  // The dialog reopens on the last day picked (P:14595, P:14614).
+  const [lastDay, setLastDay] = useState(today);
   const [staffOf, setStaffOf] = useState<{ row: StaffRow; month: string } | null>(null);
   const days = useAttendanceDaysQuery(farmId, windowStart, today, permissions.canReadAttendance);
   // A pending day stays approvable after it leaves the 4-day window (PF F-u has no window).
@@ -156,6 +158,8 @@ export function AttendanceView({ farmId, lookups, permissions, onOpenEntry }: At
           today={today}
           windowStart={windowStart}
           canApprove={permissions.canApproveAttendance}
+          initialDay={lastDay}
+          onDayChange={setLastDay}
           onClose={() => setDialogOpen(false)}
         />
       )}

@@ -1418,11 +1418,11 @@
       "dialogTitle": "Daily attendance",
       "dialogSubtitle": "the digital sign-in sheet — the foreman records it every morning",
       "day": "Day",
-      "window": "writable window: {{from}} — {{to}} · a past day needs the Owner's approval",
+      "window": "writable window: {{from}} — {{to}} · a past day needs the Sahib's approval — every correction goes to the audit",
       "outside": "Attendance can be recorded for today and up to 3 days back only.",
-      "outsideRange": "This date is outside the writable window ({{from}} — {{to}}) — it cannot be saved.",
-      "pending": "AWAITING OWNER APPROVAL — recorded for a past day: {{who}} · {{when}}",
-      "pendingOther": "AWAITING OWNER APPROVAL — recorded for a past day: {{who}} · {{when}} (only the Owner approves)",
+      "outsideRange": "This date is outside the writable window ({{from}} — {{to}}) — view only, not saved.",
+      "pending": "⚠ AWAITING OWNER APPROVAL — recorded for a past day: {{who}} · {{when}}",
+      "pendingOther": "⚠ AWAITING OWNER APPROVAL — recorded for a past day: {{who}} · {{when}} (only the Owner approves)",
       "approve": "Approve",
       "approved": "Attendance approved.",
       "staff": "Staff — present",
@@ -1436,7 +1436,7 @@
       "removeCrew": "Remove line",
       "addCrew": "+ Add category",
       "note": "note (optional)",
-      "summary": "{{count}} staff · {{crews}} day-worker lines",
+      "summary": "{{count}} staff · day wage {{heads}} people",
       "save": "Save",
       "saved": "Attendance saved — {{date}}",
       "savedPending": "Recorded for a past day — awaiting the Owner's approval ({{date}})",
@@ -1474,7 +1474,13 @@
         "none": "no record"
       },
       "legend": "green — came · at work; amber — came, not assigned; purple — at work (no attendance record); blank — no record",
-      "staffEmpty": "No attendance this month — it is marked with the «Monthly staff present» chips at completion."
+      "staffEmpty": "No attendance this month — it is marked with the «Monthly staff present» chips at completion.",
+      "outsideToast": "Attendance is written only for today and 3 days back ({{from}} — {{to}}).",
+      "noChange": "No change — nothing to save.",
+      "savedEmpty": "Empty day saved — nobody came on {{date}}",
+      "correction": "Changed — saving writes a CORRECTION of the {{date}} record (goes to the audit).",
+      "shown": "This date's record is shown — {{who}} · {{when}}{{approved}}. Nothing is written unless you change it.",
+      "shownApproved": " · approved: {{who}}"
     },
     "dose": {
       "title": "DOSE CHECK",
@@ -2157,7 +2163,8 @@
       "current": "CURRENT debt — open balance",
       "openSales": "OPEN SALES — UNPAID",
       "openRecords": "OPEN RECORDS — UNPAID",
-      "info": "The open balance is the UNPAID part of recent sales. An earlier (opening) balance shows separately above — «fully paid ✓» once settled. Click an open sale for its full detail; no need to search the book."
+      "info": "The open balance is the UNPAID part of recent sales. An earlier (opening) balance shows separately above — «fully paid ✓» once settled. Click an open sale for its full detail; no need to search the book.",
+      "itemHint": "Click the row — the full sale detail"
     },
     "payment": {
       "titleOut": "Pay — {{party}}",
@@ -2165,7 +2172,8 @@
       "intro": {
         "out": "You still owe: {{amount}} — part payment is fine; the payment closes the party's oldest debt first.",
         "inCustomer": "Still owed: {{amount}} — part payment is fine. A customer payment closes the oldest credit sale first; the rest goes to the balance.",
-        "inRefund": "The party owes you (advance / overpayment): {{amount}} — you take this amount BACK into the cash box."
+        "inRefund": "The party owes you (advance / overpayment): {{amount}} — you take this amount BACK into the cash box.",
+        "record": "Left on the record: {{amount}} — this payment closes exactly {{docNo}}; a partial payment is possible."
       },
       "breakdown": {
         "title": "Which records make up this debt — open remainders",
@@ -3154,6 +3162,37 @@
       "cancel": "Cancel",
       "save": "Create lot",
       "saved": "{{docNo}} created"
+    },
+    "nisye": {
+      "title": "{{docNo}} · open credit sale",
+      "sale": "Credit sale",
+      "sub": "Credit sale — tracked record by record, «Collect payment» closes exactly this record",
+      "amount": "{{amount}} left",
+      "lines": {
+        "customer": "Customer",
+        "kassa": "Farm / cash box",
+        "date": "Sale date",
+        "product": "Product",
+        "destination": "Destination — export",
+        "lot": "Taken from lot",
+        "total": "Total amount",
+        "advance": "Deposit (at the sale)",
+        "targeted": "Later targeted payments",
+        "general": "Share of general payments",
+        "remaining": "LEFT — to be paid",
+        "due": "Expected payment",
+        "createdBy": "Created by",
+        "note": "Sale note"
+      },
+      "product": "{{product}} — {{qty}} × {{price}}/kg",
+      "general": "{{amount}} — party payments oldest first",
+      "late": "{{count}} days late",
+      "dueToday": "payment due TODAY",
+      "receipts": "PAYMENT RECEIPTS OF THIS RECORD",
+      "beh": "DEPOSIT",
+      "receivedBy": "received by: {{name}}",
+      "info": "«Collect payment» closes EXACTLY this record (targeted receipt). A deposit is paid in advance at the sale: the sale is booked as a FULL debt, the deposit goes into the cash box at once and reduces this record's debt; its receipts are above and in the book.",
+      "pay": "Collect payment"
     }
   }
 }

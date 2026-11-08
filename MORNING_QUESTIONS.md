@@ -578,3 +578,13 @@ Ids are stable; code comments cite Q1 and Q3.
   parcel?) is not documented in 3.05.
 - Default applied: a) keep the buttons hidden on a move; keep the void on a rowless loss (the Tarixçə lists it).
   Alternative: b) as the prototype (void and replant on a move with a source row; no void on a rowless loss).
+
+### Q59 (OQ-38) - Field work attendance: a decimal day-wage head count («2,5») - DEFAULT APPLIED
+
+- Added 2026-11-08 (FW-08 gate G-7, map `wiki/prototype/Field Work Attendance Dialog Logic.md` §7).
+- Prototype (live, gate-att scripts): a day-wage count «2,5» or «2.5» is saved as 2.5 people and shows in the summary
+  «günəmuzd 2.5 nəfər»; rows of 0, negative or text are dropped silently (P:14576, P:14584).
+- App: the API count is an integer (AN-146). Rows of 0, negative or text are now dropped silently like the prototype;
+  a positive decimal stays a field error «0 və ya daha böyük tam ədəd yazın».
+- Default applied: a) whole heads only until the backend takes a decimal count (half a day = a separate row?).
+  Alternative: b) as the prototype, a decimal head count (backend `count` becomes decimal, AN-146).

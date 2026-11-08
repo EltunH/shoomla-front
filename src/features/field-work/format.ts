@@ -24,6 +24,32 @@ export function monthAgoIso(iso: string): string {
 }
 
 /** The ISO date `offset` days away, in local calendar days (no UTC shift). */
+/**
+ * A typed count read like the prototype's `nn` (`_pnum`, P:8379-8382): thousands spaces dropped, the leading number of
+ * the text («3abc» → 3, «+3» → 3), the last of «,» / «.» as the decimal mark when both occur, repeated marks as
+ * thousands («2.5.1» → 251); not a number, 0 or negative → 0.
+ */
+export function headsOf(value: string): number {
+  const text = value.replace(/(\d)[\s\u00a0\u202f]+(?=\d{3}(?!\d))/g, '$1').trim();
+  const match = /^[-+]?[\d.,]+/.exec(text);
+  if (!match) return 0;
+  const isNegative = match[0].startsWith('-');
+  let digits = match[0].replace(/^[-+]/, '');
+  const comma = digits.lastIndexOf(',');
+  const dot = digits.lastIndexOf('.');
+  if (comma >= 0 && dot >= 0) {
+    const mark = Math.max(comma, dot);
+    digits = `${digits.slice(0, mark).replace(/[.,]/g, '')}.${digits.slice(mark + 1).replace(/[.,]/g, '')}`;
+  } else if (comma >= 0) {
+    digits =
+      (digits.match(/,/g) ?? []).length > 1 ? digits.replace(/,/g, '') : digits.replace(',', '.');
+  } else if (dot >= 0 && (digits.match(/\./g) ?? []).length > 1) {
+    digits = digits.replace(/\./g, '');
+  }
+  const number = Number.parseFloat(digits);
+  return Number.isFinite(number) && !isNegative && number > 0 ? number : 0;
+}
+
 export function addDaysIso(iso: string, offset: number): string {
   const date = new Date(`${iso}T00:00:00`);
   date.setDate(date.getDate() + offset);

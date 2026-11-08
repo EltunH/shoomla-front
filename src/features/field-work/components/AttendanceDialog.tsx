@@ -1,19 +1,22 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Check, X } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { useWriteErrorText } from '@/features/farm-scope';
+import { useCurrentUser } from '@/features/auth';
+import { useFarmLockDates, useWriteErrorText } from '@/features/farm-scope';
 import { isApiError } from '@/shared/api';
 import { useFieldError } from '@/shared/i18n';
 import { cn } from '@/shared/lib/cn';
-import { formatDate } from '@/shared/lib/format';
+import { formatDate, formatDateTime } from '@/shared/lib/format';
 import { Button, Input, Modal, Select, toast } from '@/shared/ui';
 import {
   useApproveAttendanceMutation,
   useSaveAttendanceMutation,
 } from '../api/useFieldWorkMutations';
+import { useAttendanceDaysQuery } from '../api/useFieldWorkQueries';
 import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
+import { headsOf } from '../format';
 import { attendanceFormSchema } from '../schemas';
 import type { AttendanceDay, AttendanceFormValues } from '../types';
 
@@ -25,6 +28,9 @@ type AttendanceDialogProps = {
   today: string;
   windowStart: string;
   canApprove: boolean;
+  /** The day the dialog opens on: the last one picked, kept after a save or a cancel (P:14595, P:14614). */
+  initialDay: string;
+  onDayChange: (day: string) => void;
   onClose: () => void;
 };
 
@@ -40,7 +46,8 @@ const toValues = (day: string, record: AttendanceDay | undefined): AttendanceFor
   day,
   staffIds: record?.staffIds ?? [],
   crews: (record?.crews ?? []).map((crew) => ({ ...crew, count: String(crew.count) })),
-  note: record?.note ?? '',
+  // Not prefilled from the record (P:16885): a correction without retyping it stores no note (P:14591).
+  note: '',
 });
 
 /**
@@ -54,6 +61,8 @@ export function AttendanceDialog({
   today,
   windowStart,
   canApprove,
+  initialDay,
+  onDayChange,
   onClose,
 }: AttendanceDialogProps) {
   const { t } = useTranslation();
@@ -66,26 +75,39 @@ export function AttendanceDialog({
   const form = useForm<AttendanceFormValues>({
     resolver: zodResolver(attendanceFormSchema),
     defaultValues: toValues(
-      today,
-      records.find((item) => item.day === today),
+      initialDay,
+      records.find((item) => item.day === initialDay),
     ),
   });
   // The version the form was loaded from: a 409 must not be overwritten by a silent retry with a newer lock.
   const [baseVersion, setBaseVersion] = useState(
-    () => records.find((item) => item.day === today)?.updatedAt,
+    () => records.find((item) => item.day === initialDay)?.updatedAt,
   );
   const crews = useFieldArray({ control: form.control, name: 'crews' });
-  const [day, staffIds, crewValues] = useWatch({
+  const [day, staffIds, crewValues, note] = useWatch({
     control: form.control,
-    name: ['day', 'staffIds', 'crews'],
+    name: ['day', 'staffIds', 'crews', 'note'],
   });
-  const record = records.find((item) => item.day === day);
+  // «Dəyişiklik var» = the staff or the day-wage rows were touched, or a note was typed; no comparison with the record
+  // (P:14580: ticking the same set again is a change).
+  const [isTouched, setTouched] = useState(false);
+  const touch = () => setTouched(true);
+  const isDirty = isTouched || note.trim() !== '';
+  const known = records.find((item) => item.day === day);
+  // Any other day shows its own record too (P:14556): read on demand.
+  const other = useAttendanceDaysQuery(farmId, day, day, Boolean(day) && !known);
+  const record = known ?? other.data?.find((item) => item.day === day);
+  // The fetched record fills an untouched form once it arrives (the staff and day-wage rows, P:14557-14558).
+  const fetched = known ? undefined : record;
+  useEffect(() => {
+    // Edits made while it loads win (gate R2-2).
+    if (!fetched || isTouched || form.getValues('day') !== fetched.day) return;
+    form.reset({ ...toValues(fetched.day, fetched), note: form.getValues('note') });
+  }, [fetched, form, isTouched]);
   const isOutside = Boolean(day) && (day > today || day < windowStart);
-  const pendingFrom =
-    records
-      .filter((item) => item.status === 'PENDING')
-      .map((item) => item.day)
-      .sort()[0] ?? windowStart;
+  const canSave = isDirty && !isOutside;
+  const { farms } = useCurrentUser();
+  const lockDate = useFarmLockDates([farmId])?.[0] ?? null;
 
   const staff = lookups.employees;
   const needle = query.trim().toLocaleLowerCase('az');
@@ -96,16 +118,46 @@ export function AttendanceDialog({
         Number(staffIds.includes(b.id)) - Number(staffIds.includes(a.id)) ||
         a.name.localeCompare(b.name, 'az'),
     );
-  // Lines the save sends: empty or zero lines are left out, like the prototype's save (P:14402).
-  const sentCrews = crewValues.filter(
-    (crew) => crew.categoryId && crew.count !== '' && Number(crew.count) > 0,
-  );
-  const toggle = (id: string) =>
+  const toggle = (id: string) => {
+    touch();
     form.setValue(
       'staffIds',
       staffIds.includes(id) ? staffIds.filter((item) => item !== id) : [...staffIds, id],
       { shouldDirty: true },
     );
+  };
+
+  // Heads typed in the day-wage rows, read like the prototype's `nn` (P:14576, P:8379-8382).
+  const crewHeads = crewValues.reduce((sum, crew) => sum + headsOf(crew.count), 0);
+
+  // «Saxla» is always clickable; a grey click says why, the period lock first (P:14582-14583, P:7757-7758).
+  const onSave = (event: { preventDefault: () => void }) => {
+    event.preventDefault();
+    if (lockDate !== null && day <= lockDate) {
+      toast.error(
+        t('common.errors.periodLocked', {
+          farm: farms.find((farm) => farm.id === farmId)?.name ?? '',
+          date: formatDate(lockDate),
+        }),
+      );
+      return;
+    }
+    if (isOutside) {
+      toast.error(
+        t('fieldWork.attendance.outsideToast', {
+          from: formatDate(windowStart),
+          to: formatDate(today),
+        }),
+      );
+      return;
+    }
+    if (!isDirty) {
+      // Red, like every prototype toast with «yoxdur —» (`_toastKind`, P:7538).
+      toast.error(t('fieldWork.attendance.noChange'));
+      return;
+    }
+    void submit(event as never);
+  };
 
   const submit = form.handleSubmit((values) => {
     save.mutate(
@@ -114,18 +166,24 @@ export function AttendanceDialog({
         body: {
           staffIds: values.staffIds,
           crews: values.crews
-            .filter((crew) => crew.categoryId && crew.count !== '' && Number(crew.count) > 0)
-            .map((crew) => ({ ...crew, count: Number(crew.count) })),
+            // Rows of 0, negative or text are dropped silently (P:14584).
+            .filter((crew) => crew.categoryId && headsOf(crew.count) > 0)
+            .map((crew) => ({ ...crew, count: headsOf(crew.count) })),
           note: values.note.trim() || null,
-          ...(baseVersion ? { updatedAt: baseVersion } : {}),
+          ...((baseVersion ?? fetched?.updatedAt)
+            ? { updatedAt: baseVersion ?? fetched?.updatedAt }
+            : {}),
         },
       },
       {
         onSuccess: (saved) => {
+          const isEmpty = saved.staffIds.length === 0 && saved.crews.length === 0;
           toast.success(
             saved.status === 'PENDING'
               ? t('fieldWork.attendance.savedPending', { date: formatDate(saved.day) })
-              : t('fieldWork.attendance.saved', { date: formatDate(saved.day) }),
+              : isEmpty
+                ? t('fieldWork.attendance.savedEmpty', { date: formatDate(saved.day) })
+                : t('fieldWork.attendance.saved', { date: formatDate(saved.day) }),
           );
           onClose();
         },
@@ -141,6 +199,23 @@ export function AttendanceDialog({
       },
     );
   });
+
+  // «Təsdiqlə» inside the banner, whatever its state: #16a34a, radius 8, 7px 14px, 12px / 700 (P:1238-1240).
+  const approveButton = (approveDay: string) => (
+    <Button
+      size="sm"
+      className="flex-none rounded-[8px] px-[14px] py-[7px] text-[12px] font-bold"
+      disabled={approve.isPending}
+      onClick={() =>
+        approve.mutate(approveDay, {
+          onSuccess: () => toast.success(t('fieldWork.attendance.approved')),
+          onError: (error) => toast.error(writeErrorText(error)),
+        })
+      }
+    >
+      {t('fieldWork.attendance.approve')}
+    </Button>
+  );
 
   return (
     <Modal
@@ -163,43 +238,53 @@ export function AttendanceDialog({
           <span className="flex-none self-center text-label text-muted tnum">
             {t('fieldWork.attendance.summary', {
               count: staffIds.length,
-              crews: sentCrews.length,
+              // The typed sum as the prototype prints it («2.5», P:16891).
+              heads: String(crewHeads),
             })}
           </span>
-          <Button variant="secondary" size="lg" onClick={onClose}>
+          <Button
+            variant="secondary"
+            size="lg"
+            onClick={onClose}
+            // «Ləğv et» 10px 15px, 13px / 600 (P:1279).
+            className="self-center px-[15px] text-[13px] leading-4 font-semibold"
+          >
             {t('common.actions.cancel')}
           </Button>
           <Button
             type="submit"
             form="attendance-day"
             size="lg"
-            disabled={save.isPending || isOutside}
+            disabled={save.isPending}
             aria-busy={save.isPending}
+            // 13.5px / 700, the hover only dims (P:1280, P:34); grey until something changed in the window, still
+            // clickable (P:16892).
+            className={cn(
+              'self-center text-[13.5px] leading-4 font-bold hover:bg-brand-600 hover:brightness-[.955]',
+              !canSave && 'bg-disabled hover:bg-disabled',
+            )}
           >
             {t('fieldWork.attendance.save')}
           </Button>
         </>
       }
     >
-      <form
-        id="attendance-day"
-        onSubmit={(event) => void submit(event)}
-        noValidate
-        className="flex flex-col gap-3"
-      >
+      <form id="attendance-day" onSubmit={onSave} noValidate className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-[10px]">
           <Input
             {...form.register('day', {
               // Another day shows its own record (a re-write is a correction, PF F-t).
+              // The staff and day-wage edits go, the note stays; an emptied date is today (P:14606, P:14555).
               onChange: (event: { target: { value: string } }) => {
-                const next = records.find((item) => item.day === event.target.value);
+                const value = event.target.value || today;
+                const next = records.find((item) => item.day === value);
                 setBaseVersion(next?.updatedAt);
-                form.reset(toValues(event.target.value, next));
+                setTouched(false);
+                onDayChange(value);
+                form.reset({ ...toValues(value, next), note: form.getValues('note') });
               },
             })}
             type="date"
-            min={pendingFrom < windowStart ? pendingFrom : windowStart}
-            max={today}
             aria-label={t('fieldWork.attendance.day')}
             aria-invalid={Boolean(form.formState.errors.day)}
             className={cn(control, 'w-auto tnum')}
@@ -212,42 +297,53 @@ export function AttendanceDialog({
           </span>
         </div>
         {(isOutside || form.formState.errors.day) && (
-          <p
+          <div
             role="alert"
-            className="rounded-[8px] border border-danger-border bg-danger-tint px-[10px] py-[7px] text-[11.5px] font-semibold text-danger-strong"
+            className="flex flex-wrap items-center gap-[10px] rounded-[8px] border border-danger-border bg-danger-tint px-[10px] py-[7px] text-[11.5px] font-semibold text-danger-strong"
           >
-            {fieldError(form.formState.errors.day) ??
-              t('fieldWork.attendance.outsideRange', {
-                from: formatDate(windowStart),
-                to: formatDate(today),
-              })}
+            <span className="min-w-0 flex-1">
+              {fieldError(form.formState.errors.day) ??
+                t('fieldWork.attendance.outsideRange', {
+                  from: formatDate(windowStart),
+                  to: formatDate(today),
+                })}
+            </span>
+            {canApprove && record?.status === 'PENDING' && approveButton(record.day)}
+          </div>
+        )}
+        {/* Banners in the prototype's order (P:14602-14604): outside › pending › correction › the record shown. */}
+        {!isOutside && record && record.status !== 'PENDING' && (
+          <p
+            className={cn(
+              'rounded-[8px] border px-[10px] py-1.5 text-[11.5px]',
+              isDirty
+                ? 'border-warning-border bg-warning-tint text-warning'
+                : 'border-border bg-canvas text-muted',
+            )}
+          >
+            {isDirty
+              ? t('fieldWork.attendance.correction', { date: formatDate(record.day) })
+              : t('fieldWork.attendance.shown', {
+                  who: record.updatedByName,
+                  when: formatDateTime(record.updatedAt),
+                  approved: record.approvedByName
+                    ? t('fieldWork.attendance.shownApproved', { who: record.approvedByName })
+                    : '',
+                })}
           </p>
         )}
-        {record?.status === 'PENDING' && (
-          <div className="flex flex-wrap items-center gap-[10px] rounded-[8px] border border-warning-accent bg-warning-tint px-[10px] py-[7px] text-[11.5px] font-semibold text-warning">
+        {!isOutside && record?.status === 'PENDING' && (
+          <div className="flex flex-wrap items-center gap-[10px] rounded-[8px] border border-aging-mid bg-warning-tint px-[10px] py-[7px] text-[11.5px] font-semibold text-warning">
             <span className="min-w-0 flex-1">
               {t(
                 canApprove ? 'fieldWork.attendance.pending' : 'fieldWork.attendance.pendingOther',
                 {
                   who: record.updatedByName,
-                  when: formatDate(record.updatedAt),
+                  when: formatDateTime(record.updatedAt),
                 },
               )}
             </span>
-            {canApprove && (
-              <Button
-                size="sm"
-                disabled={approve.isPending}
-                onClick={() =>
-                  approve.mutate(record.day, {
-                    onSuccess: () => toast.success(t('fieldWork.attendance.approved')),
-                    onError: (error) => toast.error(writeErrorText(error)),
-                  })
-                }
-              >
-                {t('fieldWork.attendance.approve')}
-              </Button>
-            )}
+            {canApprove && approveButton(record.day)}
           </div>
         )}
 
@@ -263,20 +359,24 @@ export function AttendanceDialog({
           </span>
           <button
             type="button"
-            onClick={() =>
+            onClick={() => {
+              touch();
               form.setValue(
                 'staffIds',
                 staff.map((person) => person.id),
                 { shouldDirty: true },
-              )
-            }
+              );
+            }}
             className="rounded-[8px] border border-border bg-surface px-[11px] py-1.5 text-[11.5px] font-semibold text-brand-700"
           >
             {t('fieldWork.attendance.selectAll')}
           </button>
           <button
             type="button"
-            onClick={() => form.setValue('staffIds', [], { shouldDirty: true })}
+            onClick={() => {
+              touch();
+              form.setValue('staffIds', [], { shouldDirty: true });
+            }}
             className="rounded-[8px] border border-border bg-surface px-[11px] py-1.5 text-[11.5px] font-semibold text-muted"
           >
             {t('common.actions.clear')}
@@ -352,7 +452,7 @@ export function AttendanceDialog({
             return (
               <div key={field.id} className="flex flex-wrap items-center gap-2">
                 <Select
-                  {...form.register(`crews.${index}.categoryId`)}
+                  {...form.register(`crews.${index}.categoryId`, { onChange: touch })}
                   aria-label={t('fieldWork.plan.category')}
                   className={cn(control, 'w-auto min-w-[180px]')}
                 >
@@ -368,14 +468,17 @@ export function AttendanceDialog({
                     key={value}
                     type="button"
                     aria-pressed={gender === value}
-                    onClick={() => form.setValue(`crews.${index}.gender`, value)}
+                    onClick={() => {
+                      touch();
+                      form.setValue(`crews.${index}.gender`, value);
+                    }}
                     className={genderButton(gender === value)}
                   >
                     {t(`fieldWork.gender.${value}`)}
                   </button>
                 ))}
                 <Input
-                  {...form.register(`crews.${index}.count`)}
+                  {...form.register(`crews.${index}.count`, { onChange: touch })}
                   inputMode="numeric"
                   aria-label={t('fieldWork.attendance.count')}
                   aria-invalid={Boolean(form.formState.errors.crews?.[index]?.count)}
@@ -384,7 +487,10 @@ export function AttendanceDialog({
                 />
                 <button
                   type="button"
-                  onClick={() => crews.remove(index)}
+                  onClick={() => {
+                    touch();
+                    crews.remove(index);
+                  }}
                   aria-label={t('fieldWork.attendance.removeCrew')}
                   className="flex size-[30px] items-center justify-center rounded-chip text-muted pointer-coarse:size-11"
                 >
@@ -400,13 +506,14 @@ export function AttendanceDialog({
           })}
           <button
             type="button"
-            onClick={() =>
+            onClick={() => {
+              touch();
               crews.append({
                 categoryId: lookups.categories[0]?.id ?? '',
                 gender: 'MALE',
                 count: '',
-              })
-            }
+              });
+            }}
             className="self-start rounded-control border border-dashed border-disabled bg-surface px-[13px] py-2 text-label font-semibold text-ink-3"
           >
             {t('fieldWork.attendance.addCrew')}

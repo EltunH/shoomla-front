@@ -1,0 +1,3 @@
+D1 date after a save on today-2: "2026-11-06"
+D2 pending box: {"text":"⚠ SAHİB TƏSDİQİ GÖZLƏYİR — keçmiş günə yazılıb: Rəşad Hüseynov · 07.11.2026 10:00 | Təsdiqlə","w":306,"h":59,"border":"rgb(245, 158, 11)","pad":"7px 10px","font":"11.5px/600","display":"flex gap 10px","approve":"79x29 rgb(22, 163, 74) 12px/700 pad 7px 14px r 8px"}
+D3 date after Ləğv et on today-1: "2026-11-07"

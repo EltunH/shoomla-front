@@ -1,0 +1,6 @@
+E1 Escape with a note: {"open":false}
+E2 click outside with a note: {"open":false}
+E3 double click: {"open":false,"toasts":["Davamiyyət yadda saxlandı — 08.11.2026 [rgb(22, 163, 74) status]"],"puts":["attendance-days/2026-11-08"]}
+E4 500: {"open":true,"toasts":["Xəta baş verdi. Yenidən cəhd edin. [rgb(220, 38, 38) alert]"],"save":{"w":72,"h":36,"backgroundColor":"rgb(22, 163, 74)","color":"rgb(255, 255, 255)","cursor":"pointer","fontSize":"13.5px","fontWeight":"700","paddingTop":"10px","paddingLeft":"18px","borderRadius":"9px","disabled":false},"note":"fail 500"}
+E5 423 lock: {"open":true,"toasts":["Dövr bağlıdır (Quba Bağı): 07.11.2026 və əvvəli kilidlidir. Yalnız Sahib Maliyyədəki kilid çipindən aça bilər. [rgb(220, 38, 38) alert]"],"save":{"w":72,"h":36,"backgroundColor":"rgb(22, 163, 74)","color":"rgb(255, 255, 255)","cursor":"pointer","fontSize":"13.5px","fontWeight":"700","paddingTop":"10px","paddingLeft":"18px","borderRadius":"9px","disabled":false},"note":"fail 423"}
+E6 network: {"open":true,"toasts":["Serverə qoşulmaq olmadı. İnternet bağlantısını yoxlayın. [rgb(220, 38, 38) alert]"],"save":{"w":72,"h":36,"backgroundColor":"rgb(22, 163, 74)","color":"rgb(255, 255, 255)","cursor":"pointer","fontSize":"13.5px","fontWeight":"700","paddingTop":"10px","paddingLeft":"18px","borderRadius":"9px","disabled":false},"note":"fail 0"}

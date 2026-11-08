@@ -1,0 +1,18 @@
+K «+3»: {"summary":"0 daimi işçi · günəmuzd 3 nəfər","save":"rgb(22, 163, 74)","toasts":["Davamiyyət yadda saxlandı — 08.11.2026 [rgb(22, 163, 74) status]"],"open":false,"errs":null}
+K «+3» reopened: {"counts":["3"],"summary":"0 daimi işçi · günəmuzd 3 nəfər"}
+K «3abc»: {"summary":"0 daimi işçi · günəmuzd 6 nəfər","save":"rgb(22, 163, 74)","toasts":["Davamiyyət yadda saxlandı — 08.11.2026 [rgb(22, 163, 74) status]"],"open":false,"errs":null}
+K «3abc» reopened: {"counts":["3","3"],"summary":"0 daimi işçi · günəmuzd 6 nəfər"}
+K «1 000»: {"summary":"0 daimi işçi · günəmuzd 1006 nəfər","save":"rgb(22, 163, 74)","toasts":["Davamiyyət yadda saxlandı — 08.11.2026 [rgb(22, 163, 74) status]"],"open":false,"errs":null}
+K «1 000» reopened: {"counts":["3","3","1000"],"summary":"0 daimi işçi · günəmuzd 1006 nəfər"}
+K «2.5.1»: {"summary":"0 daimi işçi · günəmuzd 1257 nəfər","save":"rgb(22, 163, 74)","toasts":["Davamiyyət yadda saxlandı — 08.11.2026 [rgb(22, 163, 74) status]"],"open":false,"errs":null}
+K «2.5.1» reopened: {"counts":["3","3","1000","251"],"summary":"0 daimi işçi · günəmuzd 1257 nəfər"}
+K «0,0»: {"summary":"0 daimi işçi · günəmuzd 1257 nəfər","save":"rgb(22, 163, 74)","toasts":["Davamiyyət yadda saxlandı — 08.11.2026 [rgb(22, 163, 74) status]"],"open":false,"errs":null}
+K «0,0» reopened: {"counts":["3","3","1000","251"],"summary":"0 daimi işçi · günəmuzd 1257 nəfər"}
+K «0.5»: {"summary":"0 daimi işçi · günəmuzd 1257.5 nəfər","save":"rgb(22, 163, 74)","toasts":["Davamiyyət yadda saxlandı — 08.11.2026 [rgb(22, 163, 74) status]"],"open":false,"errs":null}
+K «0.5» reopened: {"counts":["3","3","1000","251","0.5"],"summary":"0 daimi işçi · günəmuzd 1257.5 nəfər"}
+K «,5»: {"summary":"0 daimi işçi · günəmuzd 1258 nəfər","save":"rgb(22, 163, 74)","toasts":["Davamiyyət yadda saxlandı — 08.11.2026 [rgb(22, 163, 74) status]"],"open":false,"errs":null}
+K «,5» reopened: {"counts":["3","3","1000","251","0.5","0.5"],"summary":"0 daimi işçi · günəmuzd 1258 nəfər"}
+K «2,5»: {"summary":"0 daimi işçi · günəmuzd 1260.5 nəfər","save":"rgb(22, 163, 74)","toasts":["Davamiyyət yadda saxlandı — 08.11.2026 [rgb(22, 163, 74) status]"],"open":false,"errs":null}
+K «2,5» reopened: {"counts":["3","3","1000","251","0.5","0.5","2.5"],"summary":"0 daimi işçi · günəmuzd 1260.5 nəfər"}
+K «3»: {"summary":"0 daimi işçi · günəmuzd 1263.5 nəfər","save":"rgb(22, 163, 74)","toasts":["Davamiyyət yadda saxlandı — 08.11.2026 [rgb(22, 163, 74) status]"],"open":false,"errs":null}
+K «3» reopened: {"counts":["3","3","1000","251","0.5","0.5","2.5","3"],"summary":"0 daimi işçi · günəmuzd 1263.5 nəfər"}

@@ -1418,11 +1418,11 @@
       "dialogTitle": "Günlük davamiyyət",
       "dialogSubtitle": "qol çəkmənin rəqəmsalı — briqadir hər səhər yazır",
       "day": "Gün",
-      "window": "yazıla bilən pəncərə: {{from}} — {{to}} · keçmiş günə yazı Sahib təsdiqi ilə",
+      "window": "yazıla bilən pəncərə: {{from}} — {{to}} · keçmiş günə yazı Sahib təsdiqi ilə — hər düzəliş auditə düşür",
       "outside": "Davamiyyət yalnız bu gün və 3 gün geriyə yazılır.",
-      "outsideRange": "Bu tarix yazı pəncərəsindən kənardır ({{from}} — {{to}}) — saxlanmır.",
-      "pending": "SAHİB TƏSDİQİ GÖZLƏYİR — keçmiş günə yazılıb: {{who}} · {{when}}",
-      "pendingOther": "SAHİB TƏSDİQİ GÖZLƏYİR — keçmiş günə yazılıb: {{who}} · {{when}} (təsdiqi yalnız Sahib verir)",
+      "outsideRange": "Bu tarix yazı pəncərəsindən kənardır ({{from}} — {{to}}) — yalnız baxmaq olar, saxlanmır.",
+      "pending": "⚠ SAHİB TƏSDİQİ GÖZLƏYİR — keçmiş günə yazılıb: {{who}} · {{when}}",
+      "pendingOther": "⚠ SAHİB TƏSDİQİ GÖZLƏYİR — keçmiş günə yazılıb: {{who}} · {{when}} (təsdiqi yalnız Sahib verir)",
       "approve": "Təsdiqlə",
       "approved": "Davamiyyət təsdiqləndi.",
       "staff": "Daimi işçilər — gələnlər",
@@ -1436,10 +1436,10 @@
       "removeCrew": "Sətri sil",
       "addCrew": "+ Kateqoriya əlavə et",
       "note": "qeyd (istəyə bağlı)",
-      "summary": "{{count}} daimi işçi · {{crews}} günəmuzd sətri",
+      "summary": "{{count}} daimi işçi · günəmuzd {{heads}} nəfər",
       "save": "Saxla",
       "saved": "Davamiyyət yadda saxlandı — {{date}}",
-      "savedPending": "Keçmiş günə yazıldı — Sahib təsdiqi gözləyir ({{date}})",
+      "savedPending": "Keçmiş günə yazıldı — SAHİB təsdiqi gözləyir ({{date}})",
       "month": "Ay:",
       "monthNote": "Fakt tamamlanmış iş qeydlərindən — aylıqlar adbaad (Tamamlada işarələnir), günəmuzd kateqoriya-cins cəmi ilə",
       "staffTitle": "Daimi işçilər — adbaad iştirak",
@@ -1474,7 +1474,13 @@
         "none": "qeyd yox"
       },
       "legend": "yaşıl — gəlib · işdə; sarı — gəlib, işə təyin olunmayıb; bənövşəyi — işdə (davamiyyət yazılmayıb); boş — qeyd yox",
-      "staffEmpty": "Bu ay iştirak qeydi yoxdur — Tamamlada «İştirak edən aylıq işçilər» çipi ilə işarələnir."
+      "staffEmpty": "Bu ay iştirak qeydi yoxdur — Tamamlada «İştirak edən aylıq işçilər» çipi ilə işarələnir.",
+      "outsideToast": "Davamiyyət yalnız bu gün + 3 gün geriyə yazılır ({{from}} — {{to}}).",
+      "noChange": "Dəyişiklik yoxdur — saxlamağa ehtiyac qalmadı.",
+      "savedEmpty": "Boş gün yazıldı — {{date}} heç kim gəlməyib",
+      "correction": "Dəyişiklik var — saxlasan {{date}} qeydinə DÜZƏLİŞ kimi yazılacaq (auditə düşür).",
+      "shown": "Bu tarixin qeydi göstərilir — {{who}} · {{when}}{{approved}}. Dəyişməsən heç nə yazılmır.",
+      "shownApproved": " · təsdiq: {{who}}"
     },
     "dose": {
       "title": "DOZA YOXLAMASI",
@@ -2157,7 +2163,8 @@
       "current": "CARİ borc — açıq qalıq",
       "openSales": "AÇIQ SATIŞLAR — ÖDƏNİLMƏMİŞ",
       "openRecords": "AÇIQ QEYDLƏR — ÖDƏNİLMƏMİŞ",
-      "info": "Açıq qalıq — son satışların ÖDƏNİLMƏMİŞ hissəsidir. Əvvəlki (açılış) qalıq varsa yuxarıda ayrıca göstərilir — çoxdan ödənibsə «tam ödənilib ✓». Hər açıq satışa klik → tam detal; jurnalda axtarmağa ehtiyac yoxdur."
+      "info": "Açıq qalıq — son satışların ÖDƏNİLMƏMİŞ hissəsidir. Əvvəlki (açılış) qalıq varsa yuxarıda ayrıca göstərilir — çoxdan ödənibsə «tam ödənilib ✓». Hər açıq satışa klik → tam detal; jurnalda axtarmağa ehtiyac yoxdur.",
+      "itemHint": "Sətrə klik — satışın tam detalı"
     },
     "payment": {
       "titleOut": "Ödə — {{party}}",
@@ -2165,7 +2172,8 @@
       "intro": {
         "out": "Qalıq borcunuz: {{amount}} — qismən ödəniş mümkündür; ödəniş tərəfin köhnə borcundan başlayaraq bağlanır.",
         "inCustomer": "Qalıq borc: {{amount}} — qismən ödəniş mümkündür. Müştəri ödənişi əvvəlcə ən köhnə nisyəni bağlayır, artığı balansa gedir.",
-        "inRefund": "Tərəfin sizə borcu (avans / artıq ödəniş): {{amount}} — bu məbləği kassaya GERİ alırsınız."
+        "inRefund": "Tərəfin sizə borcu (avans / artıq ödəniş): {{amount}} — bu məbləği kassaya GERİ alırsınız.",
+        "record": "Qeydin qalığı: {{amount}} — bu ödəniş məhz {{docNo}} qeydinə bağlanır; qismən ödəniş mümkündür."
       },
       "breakdown": {
         "title": "Bu borc hansı qeydlərdən ibarətdir — açıq qalıqlar",
@@ -3154,6 +3162,37 @@
       "cancel": "İmtina",
       "save": "Lotu yarat",
       "saved": "{{docNo}} yaradıldı"
+    },
+    "nisye": {
+      "title": "{{docNo}} · açıq nisyə",
+      "sale": "Nisyə satış",
+      "sub": "Nisyə satış — qeyd-qeyd izlənir, «Ödəniş al» məhz bu qeydi bağlayır",
+      "amount": "{{amount}} qalıq",
+      "lines": {
+        "customer": "Müştəri",
+        "kassa": "Bağ / kassa",
+        "date": "Satış tarixi",
+        "product": "Məhsul",
+        "destination": "Təyinat — ixrac",
+        "lot": "Lotdan götürülüb",
+        "total": "Ümumi məbləğ",
+        "advance": "Beh (satış anında)",
+        "targeted": "Sonrakı hədəfli ödənişlər",
+        "general": "Ümumi ödənişlərdən düşən pay",
+        "remaining": "QALIQ — ödənilməli",
+        "due": "Gözlənilən ödəniş",
+        "createdBy": "Yaradan",
+        "note": "Satış qeydi"
+      },
+      "product": "{{product}} — {{qty}} × {{price}}/kq",
+      "general": "{{amount}} — tərəf ödənişləri köhnədən-yeniyə",
+      "late": "gecikib {{count}} gün",
+      "dueToday": "BU GÜN ödəniş günü",
+      "receipts": "BU QEYDİN ÖDƏNİŞ QƏBZLƏRİ",
+      "beh": "BEH",
+      "receivedBy": "qəbul edən: {{name}}",
+      "info": "«Ödəniş al» düyməsi MƏHZ bu qeydi bağlayır (hədəfli ÖD). Beh — satış anında alınan qabaqcadan ödənişdir: satış TAM borc yazılır, beh dərhal kassaya girir və bu qeydin borcunu azaldır; qəbzləri yuxarıdadır, kitabda da görünür.",
+      "pay": "Ödəniş al"
     }
   }
 }
