@@ -853,3 +853,10 @@ Back to [[index]].
   system user picked as assigner lost its name. Owner Q67, Q68.
 - Lesson: a mock's lookup tables must cover every id a picker can send (employees and system users).
 - Verify green (641 tests).
+
+## [2026-11-08] build | A3-rest closing nits; group A complete
+- Maya salary rows «Əmək (maaş)» (`b9c353b`), Məsrəf row «Ödə» hover title «Borcu ödə» (`78a8e70`), focus after a refused
+  plan save (`7bcfee0`); R-07g carry-out stays an api-need (AN-135, the frontend shows `deferred`); search case owner Q69.
+- Audit group A and every gate-originated row are done or filed. Next: phase A4 (audit group B, 80 rows), starting with a
+  status scan.
+- Verify green (643 tests).

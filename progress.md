@@ -53,13 +53,12 @@
 
 ## RESUME HERE (next session)
 
-Latest (2026-11-08, A3-rest): committed and pushed FW-01a (`4410880`), Maya whole manat + crew pay names (`2134f3e`),
-FW-01b (`6885041`), each with its wiki ingest. Group A of the audit is done except M-7 (owner Q63). Gate-originated rows
-in flight (built, verify green, not committed): wage record detail (`docs/inventory/drafts/finance-wage-record-detail.md`),
-field-work check order (`drafts/fieldwork-check-order.md`), land material note box (`drafts/land-material-note.md`), each
-with its gate round 1 running or done (`docs/inventory/gates/`). Then the left rows of `task_plan.md` A3-rest: the plan
-toast doc number, the Maya Xərc-izahat wage records, the mock R-07g carry-out, FW-01 nits. Owner questions: Q56-Q63 in
-`MORNING_QUESTIONS.md`.
+Latest (2026-11-08, A3-rest, later): every A3-rest row and gate row is done or filed. Committed and pushed in this
+session: FW-01a `4410880`, Maya whole manat + crew pay `2134f3e`, FW-01b `6885041` (+ nits `f05debd`), land note `f062946`,
+check order + toast click + wage record detail `bd16e3b`, plan toast `6a98c3c`, Maya wage records `60b7783` (+ salary
+`b9c353b`), land row groups `c45af06`, journal range `a63afb2`, driver-pay record `901649f` (+ title `78a8e70`), focus after
+a refused save `7bcfee0`. Left: owner questions Q56-Q69 in `MORNING_QUESTIONS.md` (defaults applied), api-needs (driver as a
+balance party AN-152, R-07g carry-out AN-135), en plural nits. Next phase per `task_plan.md`.
 
 Latest (2026-11-05, session 2): prototype logic map `wiki/prototype/Planting Drawer Logic.md` committed (5a1225f,
 live-checked). A3-PD D3 built (ranges, «sort/tarix fərqləndir», save groups AN-137, strip; AN-26 grows), inventory

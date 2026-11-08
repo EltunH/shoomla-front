@@ -675,3 +675,11 @@ Ids are stable; code comments cite Q1 and Q3.
 - App: an automatic record cannot be voided from the list; the source line is the place to change it.
 - Default applied: a) as the app (no direct void). Alternative: b) as the prototype (void the record, the line keeps its
   fact).
+
+### Q69 (OQ-48) - Journal search: «si-01» finds «Sİ-01»? - DEFAULT APPLIED
+
+- Added 2026-11-08 (FW-01a gate G-9).
+- Prototype: the search lower-cases with JS `toLowerCase()`, which turns «İ» into «i̇» (with a dot), so «si-01» or «SI-01»
+  find no «Sİ-01» line (P:10855; measured «si-08» → 0).
+- App: Azerbaijani lower-casing (`toLocaleLowerCase('az')`), so «si-01» finds «Sİ-01».
+- Default applied: a) keep the app (finds it). Alternative: b) copy the prototype exactly.
