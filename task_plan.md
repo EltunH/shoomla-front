@@ -442,7 +442,9 @@ Status: in_progress (owner 2026-11-08 answered Q25-Q69 and N1-N6, `MORNING_QUEST
    `scripts/parity/` scripts; each difference fixed with a red/green test. Status: in_progress (e2e: 3 stale specs ×
    2 viewports fixed 2026-11-08, app behaviour unchanged; flaky unit tests under load: three full runs gave 4, 2 and
    0 failures, each set different, all green alone: plantingDrawer, attendance, plantingDrawerRanges, registry R1;
-   find the waits that race and fix them, S1b)
+   cause found: the first lazy-route heading passed the 3 s `asyncUtilTimeout` on a busy machine (3.5 s, 5.3 s);
+   raised to 6 s, measured with e2e running at the same time: 30 failures at 3 s, 4 at 6 s (artificial load); idle
+   runs 643/643 three times; S1b done)
 2. S2 answer changes, one slice each with its table and red/green test: Q27 b driver amount for Operator / Aqronom;
    Q30 b water fact writers S M; Q37 b PHI resolve S M; Q38 b one reason; Q55 b scroll to Xərc-izahat; Q66 b sign-out
    clears the field-work view; Q67 c monthly staff by name in the wage party; Q54 per-fruit «Canlı maya» (AN if the
