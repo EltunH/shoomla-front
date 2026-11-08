@@ -1,0 +1,80 @@
+A 390 short, no notice, 1 group (f1k1) url=/orchards/f1k1: {
+ "box": "33,510 324x38 (card inner 326) bg rgb(255, 251, 235) border 1px solid rgb(254, 243, 199) r 9px pad 9px 12px display flex gap 8px align flex-start ws normal",
+ "text": "12px/400 rgb(120, 53, 15) lh 18px family \"Inter Variable\", Inter, syste ws normal wrap normal 189.3x18 lines 1 textTop box+10 textLeft box+35",
+ "innerText": "Damcı xətti 2-ci cərgədə dəyişilib",
+ "icons": [
+  "lucide lucide-sticky-note mt-px size-[14px] flex-none text-warning 14x14 color rgb(180, 83, 9) stroke rgb(180, 83, 9) sw 2 left+13 top text+1 box+11 flex 0 0 auto"
+ ],
+ "role": null,
+ "above": "DL «Sortlar | Golden, Fuji, Rozblov | Ölçü | 3,9 ha · tutum » top 318 bottom 498 borderTop 0px rgb(15, 23, 42) padTop 0px",
+ "gapAbove": 12,
+ "below": "DETAILS «Tarixçə | 1 hadisə» top 561 bottom 589 borderTop 1px rgb(241, 245, 249) padTop 12px",
+ "gapBelow": 13,
+ "textBelow": "«1 hadisə» +26.5",
+ "boxOverflow": 0,
+ "overflow": false
+}
+A 390 short, expiring notice, 1 group (f1k3) url=/orchards/f1k3: {
+ "box": "33,659 324x38 (card inner 326) bg rgb(255, 251, 235) border 1px solid rgb(254, 243, 199) r 9px pad 9px 12px display flex gap 8px align flex-start ws normal",
+ "text": "12px/400 rgb(120, 53, 15) lh 18px family \"Inter Variable\", Inter, syste ws normal wrap normal 189.3x18 lines 1 textTop box+10 textLeft box+35",
+ "innerText": "Damcı xətti 2-ci cərgədə dəyişilib",
+ "icons": [
+  "lucide lucide-sticky-note mt-px size-[14px] flex-none text-warning 14x14 color rgb(180, 83, 9) stroke rgb(180, 83, 9) sw 2 left+13 top text+1 box+11 flex 0 0 auto"
+ ],
+ "role": null,
+ "above": "DIV «İcarə müqaviləsi 7 günə bitir (15 Noyabr 2026) — y» top 591 bottom 647 borderTop 1px rgb(254, 215, 170) padTop 9px",
+ "gapAbove": 12,
+ "below": "DETAILS «Tarixçə | 1 hadisə» top 710 bottom 738 borderTop 1px rgb(241, 245, 249) padTop 12px",
+ "gapBelow": 13,
+ "textBelow": "«1 hadisə» +26.5",
+ "boxOverflow": 0,
+ "overflow": false
+}
+A 390 long multi-line, no notice, 2 groups (f2k4) url=/orchards/f2k4: {
+ "box": "33,510 324x110 (card inner 326) bg rgb(255, 251, 235) border 1px solid rgb(254, 243, 199) r 9px pad 9px 12px display flex gap 8px align flex-start ws normal",
+ "text": "12px/400 rgb(120, 53, 15) lh 18px family \"Inter Variable\", Inter, syste ws normal wrap normal 276x90 lines 5 textTop box+10 textLeft box+35",
+ "innerText": "Parsinkalar yerin 3 m dərinliyinə basdırılıb; məftil hazırda 2 sıra, payızda 3-cü çəkiləcək. İkinci sətir: dirəklər köhnədir, növbəti mövsüm dəyişdiriləcək, tros 1 ədəd, gərginlik yoxlanmalıdır.",
+ "icons": [
+  "lucide lucide-sticky-note mt-px size-[14px] flex-none text-warning 14x14 color rgb(180, 83, 9) stroke rgb(180, 83, 9) sw 2 left+13 top text+1 box+11 flex 0 0 auto"
+ ],
+ "role": null,
+ "above": "DL «Sortlar | — hələ əkmə yoxdur | Ölçü | 0,6 ha · tutum 800» top 318 bottom 498 borderTop 0px rgb(15, 23, 42) padTop 0px",
+ "gapAbove": 12,
+ "below": "DIV «Cərgə qrupları |  | 10 cərgə × 100 m | 10 cərgə × 60 m» top 634 bottom 681 borderTop 0px rgb(15, 23, 42) padTop 0px",
+ "gapBelow": 14,
+ "textBelow": "«Cərgə qrupları» +14",
+ "boxOverflow": 0,
+ "overflow": false
+}
+A 390 long token, no notice, 1 group (f2k3) url=/orchards/f2k3: {
+ "box": "33,510 324x56 (card inner 326) bg rgb(255, 251, 235) border 1px solid rgb(254, 243, 199) r 9px pad 9px 12px display flex gap 8px align flex-start ws normal",
+ "text": "12px/400 rgb(120, 53, 15) lh 18px family \"Inter Variable\", Inter, syste ws normal wrap normal 276x36 lines 2 textTop box+10 textLeft box+35",
+ "innerText": "https://example.az/sened/kvartal-materiallari-uzun-bir-kecid-ünvanı-bosluqsuz-0123456789",
+ "icons": [
+  "lucide lucide-sticky-note mt-px size-[14px] flex-none text-warning 14x14 color rgb(180, 83, 9) stroke rgb(180, 83, 9) sw 2 left+13 top text+1 box+11 flex 0 0 auto"
+ ],
+ "role": null,
+ "above": "DL «Sortlar | Golden | Ölçü | 1,4 ha · tutum 1 800 ağac · 30» top 318 bottom 498 borderTop 0px rgb(15, 23, 42) padTop 0px",
+ "gapAbove": 12,
+ "below": "DETAILS «Tarixçə | 1 hadisə» top 579 bottom 607 borderTop 1px rgb(241, 245, 249) padTop 12px",
+ "gapBelow": 13,
+ "textBelow": "«1 hadisə» +26.5",
+ "boxOverflow": 0,
+ "overflow": false
+}
+A 390 long multi-line, expired notice, 2 groups (f2k4 + tenure) url=/orchards/f2k4: {
+ "box": "33,627 324x110 (card inner 326) bg rgb(255, 251, 235) border 1px solid rgb(254, 243, 199) r 9px pad 9px 12px display flex gap 8px align flex-start ws normal",
+ "text": "12px/400 rgb(120, 53, 15) lh 18px family \"Inter Variable\", Inter, syste ws normal wrap normal 276x90 lines 5 textTop box+10 textLeft box+35",
+ "innerText": "Parsinkalar yerin 3 m dərinliyinə basdırılıb; məftil hazırda 2 sıra, payızda 3-cü çəkiləcək. İkinci sətir: dirəklər köhnədir, növbəti mövsüm dəyişdiriləcək, tros 1 ədəd, gərginlik yoxlanmalıdır.",
+ "icons": [
+  "lucide lucide-sticky-note mt-px size-[14px] flex-none text-warning 14x14 color rgb(180, 83, 9) stroke rgb(180, 83, 9) sw 2 left+13 top text+1 box+11 flex 0 0 auto"
+ ],
+ "role": null,
+ "above": "DIV «İcarə müqaviləsinin vaxtı keçib (6 İyul 2026) — ye» top 559 bottom 615 borderTop 1px rgb(254, 215, 170) padTop 9px",
+ "gapAbove": 12,
+ "below": "DIV «Cərgə qrupları |  | 10 cərgə × 100 m | 10 cərgə × 60 m» top 751 bottom 798 borderTop 0px rgb(15, 23, 42) padTop 0px",
+ "gapBelow": 14,
+ "textBelow": "«Cərgə qrupları» +14",
+ "boxOverflow": 0,
+ "overflow": false
+}

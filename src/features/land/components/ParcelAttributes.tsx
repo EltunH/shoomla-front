@@ -1,4 +1,4 @@
-import { CalendarClock } from 'lucide-react';
+import { CalendarClock, StickyNote } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useTerm } from '@/features/farm-scope';
@@ -10,7 +10,6 @@ import {
   formatMoney,
   formatNumber,
 } from '@/shared/lib/format';
-import { Callout } from '@/shared/ui';
 import { useLakesQuery, useLeaseScheduleQuery } from '../api/useLandQueries';
 import type { Parcel, ParcelTenure } from '../types';
 
@@ -152,9 +151,19 @@ export function ParcelAttributes({ parcel, tenure, varieties }: ParcelAttributes
         {lakeName && <Attribute label={t('land.detail.waterSource')}>{lakeName}</Attribute>}
       </dl>
       {tenure && <LeaseExpiry tenure={tenure} />}
-      {parcel.materialNote && <Callout tone="warning">{parcel.materialNote}</Callout>}
+      {parcel.materialNote && (
+        // The prototype sticky-note box (P:578-583, LAND_SPEC 185); 12px from the block above (LND-04 gate G-7).
+        <div
+          data-material-note
+          className="-mt-0.5 flex items-start gap-2 rounded-[9px] border border-warning-soft bg-warning-tint px-3 py-[9px]"
+        >
+          <StickyNote aria-hidden className="mt-px size-[14px] flex-none text-warning" />
+          <span className="text-[12px] leading-[1.5] text-warning-ink">{parcel.materialNote}</span>
+        </div>
+      )}
       {parcel.rowGroups.length > 1 && (
-        <div>
+        // 13px under the block above, a 1px rule and 12px inside (P:602; land note gate G-1).
+        <div data-row-groups className="-mt-px border-t border-divider pt-3">
           <p className="mb-2 text-[11px] text-subtle">{t('land.detail.rowGroups')}</p>
           <ul className="flex flex-wrap gap-2">
             {parcel.rowGroups.map((group, index) => (

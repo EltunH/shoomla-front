@@ -50,6 +50,8 @@
   --color-warning-tint: #fffbeb;
   --color-warning-border: #fde68a;
   --color-warning-soft: #fef3c7;
+  /* Sticky-note text (land material note, P:581). */
+  --color-warning-ink: #78350f;
 
   /* Orange caution box (archive dialog, prototype L13060-13081). */
   --color-caution-tint: #fff7ed;

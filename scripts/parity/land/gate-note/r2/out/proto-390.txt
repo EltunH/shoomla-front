@@ -1,0 +1,54 @@
+P 390 note + groups: {
+ "overflow": false,
+ "note": {
+  "self": "33,602 324x110 borderTop 1px solid rgb(254, 243, 199) padTop 9px",
+  "above": "DIV «Sortlar | Golden, Fuji, Gala | Ölçü | 5,3 ha · 12 6» 324x272 borderTop 0px rgb(15, 23, 42) padTop 0px text+0",
+  "gapAbove": 12,
+  "below": "DIV «Cərgə qrupları — hər qrupun öz uzunluğu və se» 324x60 borderTop 1px rgb(241, 245, 249) padTop 12px text+13",
+  "gapBelow": 13
+ },
+ "rowGroups": {
+  "self": "33,725 324x60 borderTop 1px solid rgb(241, 245, 249) padTop 12px caption+13 «Cərgə qrupları — hər qrupun öz»",
+  "above": "DIV «Parsinkalar yerin 3 m dərinliyinə basdırılıb;» 324x110 borderTop 1px rgb(254, 243, 199) padTop 9px text+11",
+  "gapAbove": 13,
+  "below": "DIV «Tarixçə | 13 hadisə · struktur, əkmə, itki, sah» 324x28 borderTop 1px rgb(241, 245, 249) padTop 12px text+13",
+  "gapBelow": 13
+ }
+}
+P 390 no note + groups: {
+ "overflow": false,
+ "rowGroups": {
+  "self": "33,-384 324x60 borderTop 1px solid rgb(241, 245, 249) padTop 12px caption+13 «Cərgə qrupları — hər qrupun öz»",
+  "above": "DIV «Sortlar | — hələ əkmə yoxdur | Ölçü | 2,5 ha · 0 ağ» 324x273 borderTop 0px rgb(15, 23, 42) padTop 0px text+0",
+  "gapAbove": 13,
+  "below": "DIV «Tarixçə | 1 hadisə · struktur, əkmə, itki, sahə» 324x28 borderTop 1px rgb(241, 245, 249) padTop 12px text+13",
+  "gapBelow": 13
+ }
+}
+P 390 notice + no note + groups: {
+ "overflow": false,
+ "rowGroups": {
+  "self": "33,8 324x60 borderTop 1px solid rgb(241, 245, 249) padTop 12px caption+13 «Cərgə qrupları — hər qrupun öz»",
+  "above": "DIV «İcarə müqaviləsi 23 günə bitir (1 Dekabr 2026» 324x56 borderTop 1px rgb(254, 215, 170) padTop 9px text+11",
+  "gapAbove": 13,
+  "below": "DIV «Tarixçə | 1 hadisə · struktur, əkmə, itki, sahə» 324x28 borderTop 1px rgb(241, 245, 249) padTop 12px text+13",
+  "gapBelow": 13
+ }
+}
+P 390 notice + note + groups: {
+ "overflow": false,
+ "note": {
+  "self": "33,-507 324x110 borderTop 1px solid rgb(254, 243, 199) padTop 9px",
+  "above": "DIV «İcarə müqaviləsi 23 günə bitir (1 Dekabr 2026» 324x56 borderTop 1px rgb(254, 215, 170) padTop 9px text+11",
+  "gapAbove": 12,
+  "below": "DIV «Cərgə qrupları — hər qrupun öz uzunluğu və se» 324x60 borderTop 1px rgb(241, 245, 249) padTop 12px text+13",
+  "gapBelow": 13
+ },
+ "rowGroups": {
+  "self": "33,-384 324x60 borderTop 1px solid rgb(241, 245, 249) padTop 12px caption+13 «Cərgə qrupları — hər qrupun öz»",
+  "above": "DIV «Parsinkalar yerin 3 m dərinliyinə basdırılıb;» 324x110 borderTop 1px rgb(254, 243, 199) padTop 9px text+11",
+  "gapAbove": 13,
+  "below": "DIV «Tarixçə | 1 hadisə · struktur, əkmə, itki, sahə» 324x28 borderTop 1px rgb(241, 245, 249) padTop 12px text+13",
+  "gapBelow": 13
+ }
+}

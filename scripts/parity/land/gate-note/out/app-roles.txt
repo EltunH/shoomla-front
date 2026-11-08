@@ -1,0 +1,6 @@
+sahib: {"url":"/orchards/f1k1","box":"445x38 «Damcı xətti 2-ci cərgədə dəyişilib»"}
+muhasib: {"url":"/orchards/f1k1","box":"445x38 «Damcı xətti 2-ci cərgədə dəyişilib»"}
+menecer: {"url":"/orchards/f1k1","box":"445x38 «Damcı xətti 2-ci cərgədə dəyişilib»"}
+aqronom: {"url":"/orchards","box":null}
+operator: {"url":"/field-work","box":null}
+baxis: {"url":"/orchards/f1k1","box":"445x38 «Damcı xətti 2-ci cərgədə dəyişilib»"}

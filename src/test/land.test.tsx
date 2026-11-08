@@ -718,3 +718,36 @@ test('a double click on «Razıyam» sends the edit once', async () => {
     server.events.removeListener('request:start', onRequest);
   }
 });
+
+test('land detail: the material note is the prototype sticky-note box, not the warning callout (LND-04 gate G-7, P:578-583)', async () => {
+  db.parcels.find((parcel) => parcel.id === 'f1k1')!.materialNote =
+    'Damcı xətti 2-ci cərgədə dəyişilib';
+  signInAs('sahib@shoomla.az');
+  renderApp(ROUTES.parcel('f1k1'));
+  const note = await screen.findByText('Damcı xətti 2-ci cərgədə dəyişilib');
+  const box = note.closest('[data-material-note]');
+  expect(box).not.toBeNull();
+  expect(box?.querySelector('svg.lucide-sticky-note')).not.toBeNull();
+  expect(box).not.toHaveAttribute('role', 'alert');
+});
+
+test('land detail: the row groups block starts 13px under the note with a rule (land note gate G-1, P:602)', async () => {
+  const parcel = db.parcels.find((item) => item.id === 'f1k1')!;
+  parcel.materialNote = 'Qeyd';
+  parcel.rowGroups = [
+    { rowCount: 40, lengthCm: 21_000 },
+    { rowCount: 44, lengthCm: 19_000 },
+  ];
+  signInAs('sahib@shoomla.az');
+  renderApp(ROUTES.parcel('f1k1'));
+  const groups = (await screen.findByText(i18n.t('land.detail.rowGroups'))).parentElement!;
+  expect(groups).toHaveAttribute('data-row-groups');
+  expect(groups).toHaveClass('-mt-px', 'border-t', 'border-divider', 'pt-3');
+});
+
+test('land detail: a parcel without a material note shows no note box (land note gate G-3, P:578)', async () => {
+  signInAs('sahib@shoomla.az');
+  renderApp(ROUTES.parcel('f1k1'));
+  await screen.findByText(i18n.t('land.detail.startPoint'));
+  expect(document.querySelector('[data-material-note]')).toBeNull();
+});

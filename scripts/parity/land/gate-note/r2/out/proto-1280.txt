@@ -1,0 +1,54 @@
+P 1280 note + groups: {
+ "overflow": false,
+ "note": {
+  "self": "285,501 445x74 borderTop 1px solid rgb(254, 243, 199) padTop 9px",
+  "above": "DIV «Sortlar | Golden, Fuji, Gala | Ölçü | 5,3 ha · 12 6» 445x208 borderTop 0px rgb(15, 23, 42) padTop 0px text+0",
+  "gapAbove": 12,
+  "below": "DIV «Cərgə qrupları — hər qrupun öz uzunluğu və se» 445x60 borderTop 1px rgb(241, 245, 249) padTop 12px text+13",
+  "gapBelow": 13
+ },
+ "rowGroups": {
+  "self": "285,588 445x60 borderTop 1px solid rgb(241, 245, 249) padTop 12px caption+13 «Cərgə qrupları — hər qrupun öz»",
+  "above": "DIV «Parsinkalar yerin 3 m dərinliyinə basdırılıb;» 445x74 borderTop 1px rgb(254, 243, 199) padTop 9px text+11",
+  "gapAbove": 13,
+  "below": "DIV «Tarixçə | 13 hadisə · struktur, əkmə, itki, sah» 445x28 borderTop 1px rgb(241, 245, 249) padTop 12px text+13",
+  "gapBelow": 13
+ }
+}
+P 1280 no note + groups: {
+ "overflow": false,
+ "rowGroups": {
+  "self": "285,535 445x60 borderTop 1px solid rgb(241, 245, 249) padTop 12px caption+13 «Cərgə qrupları — hər qrupun öz»",
+  "above": "DIV «Sortlar | — hələ əkmə yoxdur | Ölçü | 2,5 ha · 0 ağ» 445x241 borderTop 0px rgb(15, 23, 42) padTop 0px text+0",
+  "gapAbove": 13,
+  "below": "DIV «Tarixçə | 1 hadisə · struktur, əkmə, itki, sahə» 445x28 borderTop 1px rgb(241, 245, 249) padTop 12px text+13",
+  "gapBelow": 13
+ }
+}
+P 1280 notice + no note + groups: {
+ "overflow": false,
+ "rowGroups": {
+  "self": "285,636 445x60 borderTop 1px solid rgb(241, 245, 249) padTop 12px caption+13 «Cərgə qrupları — hər qrupun öz»",
+  "above": "DIV «İcarə müqaviləsi 23 günə bitir (1 Dekabr 2026» 445x56 borderTop 1px rgb(254, 215, 170) padTop 9px text+11",
+  "gapAbove": 13,
+  "below": "DIV «Tarixçə | 1 hadisə · struktur, əkmə, itki, sahə» 445x28 borderTop 1px rgb(241, 245, 249) padTop 12px text+13",
+  "gapBelow": 13
+ }
+}
+P 1280 notice + note + groups: {
+ "overflow": false,
+ "note": {
+  "self": "285,635 445x74 borderTop 1px solid rgb(254, 243, 199) padTop 9px",
+  "above": "DIV «İcarə müqaviləsi 23 günə bitir (1 Dekabr 2026» 445x56 borderTop 1px rgb(254, 215, 170) padTop 9px text+11",
+  "gapAbove": 12,
+  "below": "DIV «Cərgə qrupları — hər qrupun öz uzunluğu və se» 445x60 borderTop 1px rgb(241, 245, 249) padTop 12px text+13",
+  "gapBelow": 13
+ },
+ "rowGroups": {
+  "self": "285,722 445x60 borderTop 1px solid rgb(241, 245, 249) padTop 12px caption+13 «Cərgə qrupları — hər qrupun öz»",
+  "above": "DIV «Parsinkalar yerin 3 m dərinliyinə basdırılıb;» 445x74 borderTop 1px rgb(254, 243, 199) padTop 9px text+11",
+  "gapAbove": 13,
+  "below": "DIV «Tarixçə | 1 hadisə · struktur, əkmə, itki, sahə» 445x28 borderTop 1px rgb(241, 245, 249) padTop 12px text+13",
+  "gapBelow": 13
+ }
+}

@@ -1,0 +1,96 @@
+P 390 short, no notice, 1 group (f1k1): {
+ "box": "33,643 324x38 (card inner 326) bg rgb(255, 251, 235) border 1px solid rgb(254, 243, 199) r 9px pad 9px 12px display flex gap 8px align flex-start ws normal",
+ "text": "12px/400 rgb(120, 53, 15) lh 18px family Inter, system-ui, sans-serif ws normal wrap normal 189.3x18 lines 1 textTop box+10 textLeft box+35",
+ "innerText": "Damcı xətti 2-ci cərgədə dəyişilib",
+ "icons": [
+  "lucide lucide-sticky-note 14x14 color rgb(180, 83, 9) stroke rgb(180, 83, 9) sw 2 left+13 top text+1 box+11 flex 0 0 auto"
+ ],
+ "role": null,
+ "above": "DIV «Sortlar | Fuji, Rozblov, Golden | Ölçü | 3,9 ha · 5 925 » top 318 bottom 631 borderTop 0px rgb(15, 23, 42) padTop 0px",
+ "gapAbove": 12,
+ "below": "DIV «Tarixçə | 22 hadisə · struktur, əkmə, itki, sahə işl» top 694 bottom 722 borderTop 1px rgb(241, 245, 249) padTop 12px",
+ "gapBelow": 13,
+ "textBelow": "«Tarixçə» +26",
+ "boxOverflow": 0,
+ "overflow": false
+}
+P 390 short, expiring notice, 1 group (f1k2): {
+ "box": "33,732 324x38 (card inner 326) bg rgb(255, 251, 235) border 1px solid rgb(254, 243, 199) r 9px pad 9px 12px display flex gap 8px align flex-start ws normal",
+ "text": "12px/400 rgb(120, 53, 15) lh 18px family Inter, system-ui, sans-serif ws normal wrap normal 189.3x18 lines 1 textTop box+10 textLeft box+35",
+ "innerText": "Damcı xətti 2-ci cərgədə dəyişilib",
+ "icons": [
+  "lucide lucide-sticky-note 14x14 color rgb(180, 83, 9) stroke rgb(180, 83, 9) sw 2 left+13 top text+1 box+11 flex 0 0 auto"
+ ],
+ "role": null,
+ "above": "DIV «İcarə müqaviləsi 23 günə bitir (1 Dekabr 2026) — y» top 664 bottom 720 borderTop 1px rgb(254, 215, 170) padTop 9px",
+ "gapAbove": 12,
+ "below": "DIV «Tarixçə | 10 hadisə · struktur, əkmə, itki, sahə işl» top 783 bottom 811 borderTop 1px rgb(241, 245, 249) padTop 12px",
+ "gapBelow": 13,
+ "textBelow": "«Tarixçə» +26",
+ "boxOverflow": 0,
+ "overflow": false
+}
+P 390 long multi-line, no notice, 3 groups: {
+ "box": "33,-71 324x110 (card inner 326) bg rgb(255, 251, 235) border 1px solid rgb(254, 243, 199) r 9px pad 9px 12px display flex gap 8px align flex-start ws normal",
+ "text": "12px/400 rgb(120, 53, 15) lh 18px family Inter, system-ui, sans-serif ws normal wrap normal 276x90 lines 5 textTop box+10 textLeft box+35",
+ "innerText": "Parsinkalar yerin 3 m dərinliyinə basdırılıb; məftil hazırda 2 sıra, payızda 3-cü çəkiləcək. İkinci sətir: dirəklər köhnədir, növbəti mövsüm dəyişdiriləcək, tros 1 ədəd, gərginlik yoxlanmalıdır.",
+ "icons": [
+  "lucide lucide-sticky-note 14x14 color rgb(180, 83, 9) stroke rgb(180, 83, 9) sw 2 left+13 top text+1 box+11 flex 0 0 auto"
+ ],
+ "role": null,
+ "above": "DIV «2-ci seksiya boşdur | — əkmə qeyd et | 3-cü seksiya bo» top -241 bottom -83 borderTop 0px rgb(15, 23, 42) padTop 0px",
+ "gapAbove": 12,
+ "below": "DIV «Sahədəki materiallar · 7 qeyd» top 52 bottom 105 borderTop 1px rgb(241, 245, 249) padTop 12px",
+ "gapBelow": 13,
+ "textBelow": "«Sahədəki materiallar · 7 qeyd» +38",
+ "boxOverflow": 0,
+ "overflow": false
+}
+P 390 long multi-line, expired notice, 3 groups + materials: {
+ "box": "33,141 324x110 (card inner 326) bg rgb(255, 251, 235) border 1px solid rgb(254, 243, 199) r 9px pad 9px 12px display flex gap 8px align flex-start ws normal",
+ "text": "12px/400 rgb(120, 53, 15) lh 18px family Inter, system-ui, sans-serif ws normal wrap normal 276x90 lines 5 textTop box+10 textLeft box+35",
+ "innerText": "Parsinkalar yerin 3 m dərinliyinə basdırılıb; məftil hazırda 2 sıra, payızda 3-cü çəkiləcək. İkinci sətir: dirəklər köhnədir, növbəti mövsüm dəyişdiriləcək, tros 1 ədəd, gərginlik yoxlanmalıdır.",
+ "icons": [
+  "lucide lucide-sticky-note 14x14 color rgb(180, 83, 9) stroke rgb(180, 83, 9) sw 2 left+13 top text+1 box+11 flex 0 0 auto"
+ ],
+ "role": null,
+ "above": "DIV «İcarə müqaviləsinin vaxtı keçib (6 İyul 2026) — ye» top 73 bottom 129 borderTop 1px rgb(254, 215, 170) padTop 9px",
+ "gapAbove": 12,
+ "below": "DIV «Sahədəki materiallar · 9 qeyd» top 264 bottom 317 borderTop 1px rgb(241, 245, 249) padTop 12px",
+ "gapBelow": 13,
+ "textBelow": "«Sahədəki materiallar · 9 qeyd» +38",
+ "boxOverflow": 0,
+ "overflow": false
+}
+P 390 long token, no notice, 1 group: {
+ "box": "33,53 324x56 (card inner 326) bg rgb(255, 251, 235) border 1px solid rgb(254, 243, 199) r 9px pad 9px 12px display flex gap 8px align flex-start ws normal",
+ "text": "12px/400 rgb(120, 53, 15) lh 18px family Inter, system-ui, sans-serif ws normal wrap normal 276x36 lines 2 textTop box+10 textLeft box+35",
+ "innerText": "https://example.az/sened/kvartal-materiallari-uzun-bir-kecid-ünvanı-bosluqsuz-0123456789",
+ "icons": [
+  "lucide lucide-sticky-note 14x14 color rgb(180, 83, 9) stroke rgb(180, 83, 9) sw 2 left+13 top text+1 box+11 flex 0 0 auto"
+ ],
+ "role": null,
+ "above": "DIV «Sortlar | Cresthaven, Elegant Lady | Ölçü | 0,7 ha · 1 8» top -215 bottom 41 borderTop 0px rgb(15, 23, 42) padTop 0px",
+ "gapAbove": 12,
+ "below": "DIV «Sahədəki materiallar · 6 qeyd» top 122 bottom 175 borderTop 1px rgb(241, 245, 249) padTop 12px",
+ "gapBelow": 13,
+ "textBelow": "«Sahədəki materiallar · 6 qeyd» +38",
+ "boxOverflow": 0,
+ "overflow": false
+}
+P 390 long multi-line, no notice, 2 groups, no materials (QA-SEZON): {
+ "box": "33,602 324x110 (card inner 326) bg rgb(255, 251, 235) border 1px solid rgb(254, 243, 199) r 9px pad 9px 12px display flex gap 8px align flex-start ws normal",
+ "text": "12px/400 rgb(120, 53, 15) lh 18px family Inter, system-ui, sans-serif ws normal wrap normal 276x90 lines 5 textTop box+10 textLeft box+35",
+ "innerText": "Parsinkalar yerin 3 m dərinliyinə basdırılıb; məftil hazırda 2 sıra, payızda 3-cü çəkiləcək. İkinci sətir: dirəklər köhnədir, növbəti mövsüm dəyişdiriləcək, tros 1 ədəd, gərginlik yoxlanmalıdır.",
+ "icons": [
+  "lucide lucide-sticky-note 14x14 color rgb(180, 83, 9) stroke rgb(180, 83, 9) sw 2 left+13 top text+1 box+11 flex 0 0 auto"
+ ],
+ "role": null,
+ "above": "DIV «Sortlar | Golden, Fuji, Gala | Ölçü | 5,3 ha · 12 600 ağ» top 318 bottom 590 borderTop 0px rgb(15, 23, 42) padTop 0px",
+ "gapAbove": 12,
+ "below": "DIV «Cərgə qrupları — hər qrupun öz uzunluğu və seksiya» top 725 bottom 785 borderTop 1px rgb(241, 245, 249) padTop 12px",
+ "gapBelow": 13,
+ "textBelow": "«Cərgə qrupları — hər qrupun öz uzunluğu » +26",
+ "boxOverflow": 0,
+ "overflow": false
+}
