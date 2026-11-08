@@ -257,7 +257,7 @@ const cashOp = (seed: CashOpSeed, sequence: number): CashOperation => ({
   ...seed,
 });
 
-const event = (
+export const event = (
   seed: Pick<FinanceEvent, 'farmId' | 'docNo' | 'kind' | 'categoryId' | 'amount' | 'payment'> &
     Partial<FinanceEvent>,
 ): FinanceEvent => ({

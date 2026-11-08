@@ -3382,7 +3382,7 @@ test('Göndərmələr: stats, tab counts and rows are the backend figures; filte
     const { user } = renderApp(`${MODULE_PATHS.finance}?tab=shipments`);
     expect(await screen.findByText(money(567_000))).toBeVisible();
     // Net over the complete loads only, with how many are incomplete (P:12369).
-    expect(screen.getByText(`+${money(108_560)}`)).toBeVisible();
+    expect(screen.getByText(`+${money(63_344)}`)).toBeVisible();
     expect(
       screen.getByText(t('finance.shipments.statNetSub', { complete: 2, incomplete: 2 })),
     ).toBeVisible();
@@ -3395,9 +3395,9 @@ test('Göndərmələr: stats, tab counts and rows are the backend figures; filte
 
     // GS-002: production at the variety cost price + its weight share of MS-007; net and margin.
     const load = rowOf('Aaf Meyvə MMC');
-    expect(load.getByText(money(85_900))).toBeVisible();
-    expect(load.getByText(`+${money(64_100)}`)).toBeVisible();
-    expect(load.getByText(t('finance.shipments.margin', { percent: '42,7' }))).toBeVisible();
+    expect(load.getByText(money(114_160))).toBeVisible();
+    expect(load.getByText(`+${money(35_840)}`)).toBeVisible();
+    expect(load.getByText(t('finance.shipments.margin', { percent: '23,9' }))).toBeVisible();
     expect(load.getByText(t('finance.shipments.overdue', { age: 35, days: 30 }))).toBeVisible();
     // No cost price for Mədrəsə yet: no net, «maya natamam».
     const incomplete = rowOf('Gənclik Şərab MMC');
@@ -3460,7 +3460,7 @@ test('load card: production at the variety cost, the weight share of a linked ex
     dialog.getByText(
       t('finance.shipments.card.productionDetail', {
         kg: formatKg(2_000_000),
-        rate: formatPerKg(3_295),
+        rate: formatPerKg(4_708),
       }).replaceAll(String.fromCharCode(160), ' '),
     ),
   ).toBeVisible();
@@ -3473,8 +3473,8 @@ test('load card: production at the variety cost, the weight share of a linked ex
     ),
   ).toBeVisible();
   expect(within(share).getByText(money(20_000))).toBeVisible();
-  expect(dialog.getByText(money(85_900))).toBeVisible();
-  expect(dialog.getByText(`+${money(64_100)}`)).toBeVisible();
+  expect(dialog.getByText(money(114_160))).toBeVisible();
+  expect(dialog.getByText(`+${money(35_840)}`)).toBeVisible();
   expect(
     dialog.getByRole('spinbutton', { name: t('finance.shipments.card.reminderLabel') }),
   ).toHaveValue(30);
@@ -3508,7 +3508,7 @@ test('load card: the Sahib closes a load (frozen) and reopens it with a reason',
   expect(
     await screen.findByText(t('finance.shipments.card.closedToast', { docNo: 'GS-002' })),
   ).toBeVisible();
-  expect(db.shipmentClosures.get('ev-gs-002')?.figures.net).toBe(64_100);
+  expect(db.shipmentClosures.get('ev-gs-002')?.figures.net).toBe(35_840);
   // The title carries the local closing time; the frozen prefix is enough here.
   const closedPrefix = t('finance.shipments.card.titleClosed', { when: '|' }).split('|')[0] ?? '';
   expect(await dialog.findByText((text) => text.startsWith(closedPrefix))).toBeVisible();
@@ -3659,8 +3659,8 @@ test('Saxlama lotları: rows and counts are the backend figures; chips and searc
     expect(await screen.findByText(t('finance.lots.count', { count: 2, open: 2 }))).toBeVisible();
     // LT-001: 300 kq of Golden at the live variety cost price; past its 90 days.
     const old = rowOf('Quba Soyuducu MMC — kənar');
-    expect(old.getByText(money(9_885))).toBeVisible();
-    expect(old.getByText(formatPerKg(3_295, { unit: false }))).toBeVisible();
+    expect(old.getByText(money(14_124))).toBeVisible();
+    expect(old.getByText(formatPerKg(4_708, { unit: false }))).toBeVisible();
     expect(old.getByText(t('finance.lots.age', { count: 102 }))).toHaveClass('text-warning');
     expect(rowOf('Quba Bağı — öz').getByText(t('finance.lots.age', { count: 25 }))).toHaveClass(
       'text-muted',
@@ -3683,7 +3683,7 @@ test('Saxlama lotları: rows and counts are the backend figures; chips and searc
       card.getByText(t('finance.lots.age', { count: 102 }) + t('finance.lots.ageOver')),
     ).toBeVisible();
     expect(card.getByText(t('finance.lots.lineOwn', { variety: 'Golden' }))).toBeVisible();
-    expect(card.getAllByText(money(9_885)).length).toBeGreaterThan(0);
+    expect(card.getAllByText(money(14_124)).length).toBeGreaterThan(0);
     expect(
       card.getByText(
         t('finance.lots.leftDetail', { sold: formatKg(0), all: formatKg(300_000) }).replaceAll(
@@ -3864,7 +3864,7 @@ test('lot close: the remainder becomes a valued Ziyan row; reopen with a reason 
   const ask = within(await screen.findByRole('dialog', { name: t('finance.lots.closeTitle') }));
   expect(
     ask.getByText(
-      (text) => text.includes('Golden 300') && text.includes(money(9_885).replace(' ₼', '')),
+      (text) => text.includes('Golden 300') && text.includes(money(14_124).replace(' ₼', '')),
     ),
   ).toBeVisible();
   await user.click(ask.getByRole('button', { name: t('finance.lots.close') }));
@@ -3873,7 +3873,7 @@ test('lot close: the remainder becomes a valued Ziyan row; reopen with a reason 
   expect(db.writeOffs[0]).toMatchObject({
     category: 'PRODUCE',
     lotId: 'lot-001',
-    value: 9_885,
+    value: 14_124,
     quantityMilli: 300_000,
     reason: 'Lot yekunlaşdı — satılmamış qalıq',
   });
@@ -4499,4 +4499,105 @@ test('a manual Məsrəf number never repeats a wage record number (P:8213, P:151
   expect(wageDocs).toContain('MS-021');
   expect(wageDocs).not.toContain(nextFinanceDocNo('MS'));
   expect(db.financeEvents.map((event) => event.docNo)).not.toContain(nextFinanceDocNo('MS'));
+});
+
+test('Maya Xərc-izahat: the automatic wage records are in the cost price «Əmək (avto — iş haqqı)» (crew-pay gate R2-6, P:12563-12575)', async () => {
+  signInAs('sahib@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  const none = { parcelId: '', varietyId: '', type: '', q: '', categoryId: '' } as const;
+  const explain = await financeApi.mayaExplain('f1', none, 200);
+  // Their share falls only on kvartals with a harvest, like every record (P:12563-12575).
+  const wages = explain.records.filter((record) => record.description === 'Əmək (avto — iş haqqı)');
+  expect(wages.length).toBeGreaterThan(0);
+  const docs = db.workEntries.flatMap((entry) => [entry.wageDocNo, entry.driverPay?.financeDocNo]);
+  expect(wages.every((record) => docs.includes(record.docNo))).toBe(true);
+});
+
+test('Maya wage rows round 1: party, persons, crew lines, search, a yarımçıq line, the sort split by trees (gate G-1..G-6)', async () => {
+  signInAs('sahib@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  const none = { parcelId: '', varietyId: '', type: '', q: '', categoryId: '' } as const;
+  const wageOf = (records: Awaited<ReturnType<typeof financeApi.mayaExplain>>['records']) =>
+    records.filter((record) => record.description === 'Əmək (avto — iş haqqı)');
+  // G-5: a yarımçıq (PARTIAL) line books its wage too (P:15238, P:8209).
+  // A line with a wage row in the explain that is not itself a harvest (its kvartal keeps its harvest weight).
+  const before = wageOf((await financeApi.mayaExplain('f1', none, 200)).records);
+  const partial = db.workEntries.find(
+    (entry) =>
+      entry.harvest.length === 0 &&
+      entry.crew.length > 0 &&
+      before.some((record) => record.docNo === entry.wageDocNo),
+  )!;
+  partial.status = 'PARTIAL';
+  const explain = await financeApi.mayaExplain('f1', none, 200);
+  const rows = wageOf(explain.records);
+  const row = rows.find((record) => record.docNo === partial.wageDocNo)!;
+  expect(row).toBeDefined();
+  // G-1, R2-3: the crew as the party «{A}[ + {B} · ]{n} nəfər» (P:14185, P:15190).
+  const names = [
+    ...new Set(
+      partial.crew.map(
+        (line) => WORKER_CATEGORIES.find((item) => item.id === line.categoryId)!.name,
+      ),
+    ),
+  ];
+  const total =
+    partial.crew.reduce((sum, line) => sum + line.headcount, 0) + partial.staffIds.length;
+  const crewText =
+    names.length <= 1
+      ? `${names[0] ?? 'İşçi'} ${String(total)} nəfər`
+      : `${names.join(' + ')} · ${String(total)} nəfər`;
+  expect(row.partyName).toBe(crewText);
+  // G-2: «verən / ödəyən» from the line (P:15189).
+  expect(row.assignedByName).not.toBeNull();
+  // G-3: the crew lines «{who} — {n} nəfər × {rate} ₼/gün = {sum} ₼» (P:12547).
+  const first = partial.crew[0]!;
+  expect(row.lines[0]?.crew[0]).toBe(
+    `${WORKER_CATEGORIES.find((item) => item.id === first.categoryId)!.name} — ${String(first.headcount)} nəfər × ${String((first.rate ?? 0) / 100)} ₼/gün = ${String((first.headcount * (first.rate ?? 0)) / 100)} ₼`,
+  );
+  // G-4: the search reads the description and the party too (P:12614).
+  const found = await financeApi.mayaExplain('f1', { ...none, q: 'avto' }, 200);
+  expect(wageOf(found.records).length).toBe(rows.length);
+});
+
+test('Maya wage rows round 1: several sorts split by the kvartal trees, each targeted (gate G-6, P:15191, P:7624)', async () => {
+  signInAs('sahib@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  const entry = db.workEntries.find(
+    (item) => item.status === 'COMPLETED' && item.wageDocNo && item.harvest.length > 0,
+  )!;
+  const sorts = [
+    ...new Set(
+      db.plantings.filter((item) => item.parcelId === entry.parcelId).map((item) => item.varietyId),
+    ),
+  ];
+  expect(sorts.length).toBeGreaterThan(1);
+  entry.varietyIds = sorts.slice(0, 2);
+  const none = { parcelId: '', varietyId: '', type: '', q: '', categoryId: '' } as const;
+  const explain = await financeApi.mayaExplain('f1', none, 200);
+  const row = explain.records.find((record) => record.docNo === entry.wageDocNo)!;
+  expect(row.lines.length).toBe(2);
+  expect(row.lines.every((line) => line.type === 'TARGETED')).toBe(true);
+});
+
+test('Maya wage rows closeout: the driver record of a Sərmayə line, its row fields, a crew of several categories (gate R2-1..R2-4)', async () => {
+  signInAs('sahib@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  const none = { parcelId: '', varietyId: '', type: '', q: '', categoryId: '' } as const;
+  const driven = db.workEntries.find((entry) => (entry.driverPay?.amount ?? 0) > 0)!;
+  // R2-1: «Sərmayə» changes only the crew record; the driver's pay stays a Məsrəf in the maya (P:15196-15200).
+  driven.isCapex = true;
+  const explain = await financeApi.mayaExplain('f1', none, 200);
+  const driver = explain.records.find((record) => record.docNo === driven.driverPay!.financeDocNo)!;
+  expect(driver).toBeDefined();
+  // R2-2: no record detail behind it in the app yet (driver-pay record row in task_plan): no «Tam qeydə bax».
+  expect(driver.eventId).toBeNull();
+  // R2-4: «verən» and the line's crew (P:15198, P:12565).
+  expect(driver.lines[0]?.crew.length).toBe(driven.crew.length + (driven.staffIds.length ? 1 : 0));
+  // R2-3: a crew of several categories «{A} + {B} · {n} nəfər» (P:14185).
+  const mixed = db.workEntries.find((entry) => entry.docNo === 'Sİ-009')!;
+  const row = explain.records.find((record) => record.docNo === mixed.wageDocNo);
+  if (row) expect(row.partyName).toBe('Həmyəlidən gələnlər + Göylərdən · 5 nəfər');
+  const party = await financeApi.mayaExplain('f1', { ...none, q: 'Göylərdən · 5' }, 200);
+  expect(party.records.some((record) => record.docNo === mixed.wageDocNo)).toBe(true);
 });

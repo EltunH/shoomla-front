@@ -22,6 +22,7 @@ import { EMPLOYEES, TASK_TYPES, WORKER_CATEGORIES } from '../fieldWork';
 import { toRowRanges } from '@/features/field-work';
 import { todayIso } from '@/features/plantings';
 import {
+  event as financeEvent,
   allocate,
   cashBalance,
   type CashOperation,
@@ -36,7 +37,7 @@ import { FARM_SETTINGS, FARMS, PRODUCTS, STAMP, USERS } from '../fixtures';
 import { parcelFigures } from '../land';
 import { MACHINES } from '../machinery';
 import { lineValue, materialOf } from '../materials';
-import { VARIETIES } from '../plantings';
+import { VARIETIES, withCounts } from '../plantings';
 import { apiError, noContent, ok, page } from '../respond';
 import { guard, userFromRequest } from '../session';
 
@@ -367,7 +368,8 @@ function wageRows(farmIds: string[], today: string) {
   const payable = db.workEntries.filter(
     (entry) =>
       farmIds.includes(entry.farmId) &&
-      entry.status === 'COMPLETED' &&
+      // A yarımçıq close books the wage too (P:15238, P:8209; Maya wage gate G-5).
+      (entry.status === 'COMPLETED' || entry.status === 'PARTIAL') &&
       entry.wageStatus === 'PAYABLE' &&
       (entry.wageShare ?? 0) > 0,
   );
@@ -1422,7 +1424,7 @@ function expenseRows(farmIds: string[]): ExpenseMockRow[] {
     .filter(
       (entry) =>
         farmIds.includes(entry.farmId) &&
-        entry.status === 'COMPLETED' &&
+        (entry.status === 'COMPLETED' || entry.status === 'PARTIAL') &&
         entry.wageStatus !== null &&
         (entry.wageShare ?? 0) > 0,
     )
@@ -1959,9 +1961,141 @@ function ensureEmployeeParty(person: (typeof EMPLOYEES)[number]) {
 
 const mayaParcels = (farmIds: string[]) =>
   db.parcels.filter((item) => farmIds.includes(item.farmId) && item.status === 'ACTIVE');
+/**
+ * The crew of a line as the prototype's `w.crew` (P:14185, party P:15190): one category «{name} {n} nəfər», several
+ * «{A} + {B} · {n} nəfər» (each name once), none «İşçi {n} nəfər»; n counts the monthly staff too (Maya wage gate R2-3).
+ */
+const crewText = (entry: WorkEntry) => {
+  const names = [
+    ...new Set(
+      entry.crew.map(
+        (line) => WORKER_CATEGORIES.find((item) => item.id === line.categoryId)?.name ?? 'İşçi',
+      ),
+    ),
+  ];
+  const total = entry.crew.reduce((sum, line) => sum + line.headcount, 0) + entry.staffIds.length;
+  return names.length <= 1
+    ? `${names[0] ?? 'İşçi'} ${String(total)} nəfər`
+    : `${names.join(' + ')} · ${String(total)} nəfər`;
+};
+/** Live trees of a sort in a kvartal (`sortTreesIn` P:7618-7622): the plantings' trees less their losses. */
+const sortTrees = (parcelId: string, varietyId: string) => {
+  const parcel = db.parcels.find((item) => item.id === parcelId);
+  if (!parcel) return 0;
+  return db.plantings
+    .filter((item) => item.parcelId === parcelId && item.varietyId === varietyId)
+    .reduce((sum, item) => sum + withCounts(item, parcel, db.losses).liveCount, 0);
+};
+/** `splitBySorts` (P:7624): by the trees of each sort, two-decimal manat, the last sort takes the rest. */
+const splitBySorts = (parcelId: string, varietyIds: string[], amount: number) => {
+  const weights = varietyIds.map((id) => sortTrees(parcelId, id));
+  const total = weights.reduce((a, b) => a + b, 0);
+  let left = amount;
+  return varietyIds.map((varietyId, index) => {
+    const part =
+      index === varietyIds.length - 1
+        ? left
+        : Math.round(
+            total > 0 ? (amount * (weights[index] ?? 0)) / total : amount / varietyIds.length,
+          );
+    left -= part;
+    return { varietyId, amount: part };
+  });
+};
+/** The lines of a wage record: one target sort (with the rows), several split by trees, none shared (P:15191). */
+const wageLines = (entry: WorkEntry, amount: number) =>
+  entry.varietyIds.length > 1
+    ? splitBySorts(entry.parcelId, entry.varietyIds, amount).map((part) => ({
+        parcelId: entry.parcelId,
+        varietyId: part.varietyId,
+        rowRanges: null,
+        amount: part.amount,
+      }))
+    : [
+        {
+          parcelId: entry.parcelId,
+          varietyId: entry.varietyIds[0] ?? null,
+          rowRanges: rangesText(entry.rowRanges),
+          amount,
+        },
+      ];
+
+/**
+ * The automatic wage records of completed (and yarımçıq) lines as the Məsrəf records the prototype books (P:15187-15200):
+ * the crew wage with the crew as party, and the driver's pay with the driver; their cost is in the maya like any record
+ * (crew-pay gate R2-6, Maya wage gate G-1..G-7, AN-152). The crew lines go to the explain modal.
+ */
+const WAGE_EVENTS = new WeakMap<
+  FinanceEvent,
+  { party: string; crew: string[]; noDetail?: boolean }
+>();
+const crewLinesOf = (entry: WorkEntry) => [
+  ...entry.crew.map((line) => {
+    const name = WORKER_CATEGORIES.find((item) => item.id === line.categoryId)?.name ?? 'İşçi';
+    const rate = line.rate ?? 0;
+    return `${name} — ${String(line.headcount)} nəfər × ${comma(rate / 100)} ₼/gün = ${comma((line.headcount * rate) / 100)} ₼`;
+  }),
+  ...(entry.staffIds.length
+    ? [`İşçi — ${String(entry.staffIds.length)} nəfər · aylıq maaşlı`]
+    : []),
+];
+const wageEvents = (farmIds: string[]) =>
+  db.workEntries
+    .filter(
+      (entry) =>
+        farmIds.includes(entry.farmId) &&
+        (entry.status === 'COMPLETED' || entry.status === 'PARTIAL'),
+    )
+    .flatMap((entry) => {
+      const records: FinanceEvent[] = [];
+      // «Sərmayə» capitalises only the crew record; the driver's pay stays a Məsrəf (P:15188-15200; gate R2-1).
+      const amount = entry.wageStatus !== null && !entry.isCapex ? (entry.wageShare ?? 0) : 0;
+      if (amount > 0) {
+        const record = financeEvent({
+          id: entry.id,
+          farmId: entry.farmId,
+          docNo: entry.wageDocNo ?? entry.docNo,
+          kind: 'EXPENSE',
+          categoryId: `fc-${entry.farmId}-labour`,
+          amount,
+          payment: entry.wageStatus === 'PAID' ? 'PAID' : 'OWED',
+          businessDate: entry.businessDate,
+          note: wageNote(entry),
+          assignedById: entry.assignedById,
+          paidById: entry.paidById,
+          lines: wageLines(entry, amount),
+        });
+        WAGE_EVENTS.set(record, { party: crewText(entry), crew: crewLinesOf(entry) });
+        records.push(record);
+      }
+      const driver = entry.driverPay;
+      if (driver?.financeDocNo && (driver.amount ?? 0) > 0) {
+        const record = financeEvent({
+          id: `${entry.id}-driver`,
+          farmId: entry.farmId,
+          docNo: driver.financeDocNo,
+          kind: 'EXPENSE',
+          categoryId: `fc-${entry.farmId}-labour`,
+          amount: driver.amount ?? 0,
+          payment: 'OWED',
+          businessDate: entry.businessDate,
+          assignedById: entry.assignedById,
+          lines: wageLines(entry, driver.amount ?? 0),
+        });
+        // Its «verən» and the line's crew (P:15198, P:12565); no record detail behind it in the app yet (gate R2-2,
+        // the driver-pay record row in `task_plan.md`).
+        WAGE_EVENTS.set(record, {
+          party: entry.driverName ?? '',
+          crew: crewLinesOf(entry),
+          noDetail: true,
+        });
+        records.push(record);
+      }
+      return records;
+    });
 // A shipment cost goes on its loads, not into the cost price: it would count twice (N5, P:11968).
-const mayaCosts = (farmIds: string[]) =>
-  db.financeEvents.filter(
+const mayaCosts = (farmIds: string[]) => [
+  ...db.financeEvents.filter(
     (item) =>
       item.kind === 'EXPENSE' &&
       item.status === 'CONFIRMED' &&
@@ -1969,7 +2103,9 @@ const mayaCosts = (farmIds: string[]) =>
       !item.lotIds?.length &&
       !item.purchaseLotId &&
       farmIds.includes(item.farmId),
-  );
+  ),
+  ...wageEvents(farmIds),
+];
 const parcelHarvest = (parcelId: string) => {
   const byVariety = new Map<string, number>();
   for (const entry of db.workEntries) {
@@ -2259,11 +2395,18 @@ function mayaFiltered(farmIds: string[], query: URLSearchParams) {
       (!varietyId || row.varietyId === varietyId) &&
       (!type || row.type === type) &&
       (!q ||
-        `${partyName(row.event.partyId) ?? ''} ${row.event.docNo} ${categoryName(row.event.categoryId)}`
+        // The search reads the party, the doc and the description (P:12614; Maya wage gate G-4).
+        `${WAGE_EVENTS.get(row.event)?.party ?? partyName(row.event.partyId) ?? ''} ${row.event.docNo} ${mayaDescription(row.event)}`
           .toLowerCase()
           .includes(q)),
   );
 }
+
+/** «{cat} (avto — iş haqqı)» for a wage record (P:12563-12565). */
+const mayaDescription = (event: FinanceEvent) =>
+  WAGE_EVENTS.has(event)
+    ? `${categoryName(event.categoryId)} (avto — iş haqqı)`
+    : categoryName(event.categoryId);
 
 /** One row per record, newest first (P:12440, P:12445). */
 function mayaRecords(lines: MayaLineRow[]) {
@@ -2279,11 +2422,11 @@ function mayaRecords(lines: MayaLineRow[]) {
       return [
         {
           key: event.id,
-          eventId: event.id,
+          eventId: WAGE_EVENTS.get(event)?.noDetail ? null : event.id,
           businessDate: event.businessDate,
           docNo: event.docNo,
-          description: categoryName(event.categoryId),
-          partyName: partyName(event.partyId),
+          description: mayaDescription(event),
+          partyName: WAGE_EVENTS.get(event)?.party ?? partyName(event.partyId),
           assignedByName: personName(event.assignedById),
           paidByName: personName(event.paidById),
           fullAmount: event.amount,
@@ -2297,7 +2440,7 @@ function mayaRecords(lines: MayaLineRow[]) {
             sharePercent:
               event.amount > 0 ? Math.round((row.exact / event.amount) * 1000) / 10 : 100,
             amount: parts[index] ?? 0,
-            crew: [],
+            crew: WAGE_EVENTS.get(event)?.crew ?? [],
             materialText: null,
           })),
         },

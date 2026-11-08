@@ -342,7 +342,8 @@ export function seedWorkEntries(): WorkEntry[] {
         rate: 800,
         hoursMilli: 6_500,
         amount: 5_200,
-        financeDocNo: 'MS-001',
+        // Clear of the finance seed's MS-001 and the seed wage records MS-021…MS-051 (Maya wage gate G-11).
+        financeDocNo: 'MS-060',
       },
     }),
     entry({
