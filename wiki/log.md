@@ -803,3 +803,11 @@ Back to [[index]].
 - Lesson: a mock text the prototype builds from one helper (`finScopeStr`) must be built from one helper in the mock
   too; two numbering paths drift.
 - Verify green (608 tests). Commit `2134f3e`.
+
+## [2026-11-08] build | A3-rest FW-01b attendance under «Bütün bağlar»
+- Inventory `docs/inventory/fieldwork-all-farms-attendance.md` (7 rows); tests FW-01b (3) + round 1 (3). Round 1: the
+  dialog orchard and day were lost on a tab or header change (component state), the today line format, the sheet order;
+  round 2 pass with two nits filed.
+- Lesson: «kept after a cancel» in the prototype means kept in the page state; a component that unmounts on a tab
+  switch loses it.
+- Verify green (612 tests). Commit `6885041`.

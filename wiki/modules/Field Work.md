@@ -5,6 +5,12 @@ tags: [module, field-work, attendance]
 ---
 # Field Work
 
+> **A3-rest FW-01b (2026-11-08): attendance under «Bütün bağlar».** Inventory
+> `docs/inventory/fieldwork-all-farms-attendance.md` (2 rounds, pass, `6885041`, AN-151): today line of the dialog
+> orchard («Bu gün: {n} daimi · {g} günəmuzd — {who}», g = heads, also on one orchard), pending badge over every
+> orchard, a «Bağ» select in the dialog (note kept), one sheet (staff of every orchard, one row per day, categories by
+> name), names and crews sorted; the dialog orchard and day are page state. Nits filed: sort by key, idle / over order.
+>
 > **A3-rest FW-01a (2026-11-08): one journal under «Bütün bağlar».** Inventory
 > `docs/inventory/fieldwork-all-farms-journal.md` (2 rounds + closeout, `4410880`, AN-150): every orchard's lines in one
 > card, each row in its orchard's term, kvartal options from the row names (equal names one option), filters kept as page

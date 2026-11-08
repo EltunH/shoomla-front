@@ -32,7 +32,6 @@ try {
   await p.waitForTimeout(300);
   show('A7 day card', (await p.locator('section').allInnerTexts()).filter((t) => /^Günlük tabel/.test(t)).map((t) => t.slice(0, 900)));
   show('A8 staff card', (await p.locator('section').allInnerTexts()).filter((t) => /^Daimi işçilər/.test(t)).map((t) => t.slice(0, 900)));
-  await p.screenshot({ path: `scripts/parity/fw/out-att-${String(width)}.png`, fullPage: true });
-} finally {
+  } finally {
   await browser.close();
 }
