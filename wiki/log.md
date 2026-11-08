@@ -811,3 +811,16 @@ Back to [[index]].
 - Lesson: «kept after a cancel» in the prototype means kept in the page state; a component that unmounts on a tab
   switch loses it.
 - Verify green (612 tests). Commit `6885041`.
+
+## [2026-11-08] build | A3-rest gate rows: wage record detail, plan check order, land material note
+- Wage record detail (`docs/inventory/finance-wage-record-detail.md`, 2 rounds + closeout): author on every record,
+  wage record author / note / date block / labour box; round 1 author, title case, gender, monthly staff; round 2 the
+  author test through the real completion.
+- Plan check order (`docs/inventory/fieldwork-check-order.md`, 2 rounds, pass): its gate found that a toast click closed
+  the drawer under it (Radix modal defers the outside pointer to the click, the toast card is already removed); fixed
+  in the shared toast for every drawer and modal.
+- Land material note (`docs/inventory/land-material-note.md`, 2 rounds, pass, `f062946`): the sticky-note box and the
+  row groups rule.
+- Lesson: a jsdom test of an outside click can pass while the browser fails; Radix's deferred `click` path needs a test
+  on the detached target.
+- Verify green (621 tests). Commits `f062946`, `bd16e3b`.

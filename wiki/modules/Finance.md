@@ -5,6 +5,12 @@ tags: [module, finance, kassa]
 ---
 # Finance
 
+> **A3-rest wage record detail (2026-11-08, `bd16e3b`).** Inventory `docs/inventory/finance-wage-record-detail.md` (2
+> rounds + closeout): «Yaranma tarixi {dmy} · {who}» on every record (audit M-11), a wage record's author = who completed
+> the line, its «Qeyd», the date block on every non-void record, the labour box in its own case, «· Kişi / Qadın», the
+> monthly staff «İşçi — n nəfər · aylıq maaşlı», the source block. Owner Q64 (a piece crew's rate). Filed: the driver-pay
+> record and the void of an auto wage record.
+
 > **A3-rest gate rows (2026-11-08, `2134f3e`): Maya whole manat and crew pay names.** Inventories
 > `docs/inventory/finance-maya-whole-manat.md` and `docs/inventory/finance-crew-pay-names.md` (2 rounds + closeout
 > each): the Maya kvartal / sort / fruit cells in whole manat, «Cəmi» bold, every Maya figure net of the carry-out

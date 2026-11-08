@@ -5,6 +5,10 @@ tags: [module, land, tenure, parcels]
 ---
 # Orchards and Land (Bağlar & Torpaq)
 
+> **A3-rest land material note (2026-11-08, `f062946`).** Inventory `docs/inventory/land-material-note.md` (2 rounds, pass):
+> the sticky-note box 12px under the block above, the row groups block 13px under it with a #f1f5f9 rule. Filed with
+> LND-28: the row groups chips and caption.
+
 > **A3-rest LND-04 (2026-11-08): lease term and expiry notice.** Inventory `docs/inventory/land-lease-term.md` (gate
 > round 2 pass, `3730797`): «müqavilə: {start} → {end}» always printed, «—» for a missing date, long dates («1 Mart
 > 2031»), the pay part «—» when none; the expiry notice is the prototype's orange box with one calendar-clock. Next land

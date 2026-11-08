@@ -5,6 +5,11 @@ tags: [module, field-work, attendance]
 ---
 # Field Work
 
+> **A3-rest check order (2026-11-08, `bd16e3b`).** Inventory `docs/inventory/fieldwork-check-order.md` (2 rounds,
+> pass): the plan «Saxla» answers lock → implement → R-17 → N2, client and mock. Shared fix from its gate: closing a
+> toast by a click no longer closes the drawer / modal under it (`data-toast`, Radix hears the outside pointer at the
+> click).
+>
 > **A3-rest FW-01b (2026-11-08): attendance under «Bütün bağlar».** Inventory
 > `docs/inventory/fieldwork-all-farms-attendance.md` (2 rounds, pass, `6885041`, AN-151): today line of the dialog
 > orchard («Bu gün: {n} daimi · {g} günəmuzd — {who}», g = heads, also on one orchard), pending badge over every
