@@ -5,6 +5,14 @@ tags: [module, finance, kassa]
 ---
 # Finance
 
+> **A3-rest gate rows (2026-11-08, `2134f3e`): Maya whole manat and crew pay names.** Inventories
+> `docs/inventory/finance-maya-whole-manat.md` and `docs/inventory/finance-crew-pay-names.md` (2 rounds + closeout
+> each): the Maya kvartal / sort / fruit cells in whole manat, «Cəmi» bold, every Maya figure net of the carry-out
+> (AN-135); a wage is named by its MS / SR record and the note «Avto — Sİ-n task (kvartal)» with its piece part (cut at
+> 64 in the breakdown), the list lines in the prototype form «1-ci kvartal: {fmt} · hədəf · cərgə · qeyd» (AN-152); MS /
+> SR numbers in one series over manual and wage records. Open: the Maya Xərc-izahat has no wage records (gate R2-6,
+> `task_plan.md`), the per-sort split and the approximate tree text are the backend's (AN-152).
+
 > **A3-rest Y-4 (2026-11-08): Maya «yığım yoxdur».** Inventory `docs/inventory/finance-maya-pool-only.md` (round 2
 > pass, `54c5fa0`): chip and note only for `poolOnly` (no sort rows and a cost). Open row: whole-manat kvartal cells.
 >

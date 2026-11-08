@@ -794,3 +794,12 @@ Back to [[index]].
   `parcelIds=-`; closeout with tests (G-15 / G-16 red first), 4 more behaviour tests.
 - Lesson: a filter derived from another query must wait for that query, and «no match» must not become a made-up id.
 - Verify green (602 tests). Commit `4410880`.
+
+## [2026-11-08] build | A3-rest Maya whole manat and crew pay names (gate rows)
+- Maya: inventory `docs/inventory/finance-maya-whole-manat.md`; round 2 risks were the net figures (contract note and
+  fixture), closeout. Crew pay: inventory `docs/inventory/finance-crew-pay-names.md`; round 1 the record number, piece
+  part, 64 cut and list rows; round 2 the list kvartal / `fmt`, target sort and rows, tree rows counted once, and a
+  manual MS repeating a wage number (one shared `nextFinanceDocNo`); closeout with tests (red with the round 1 code).
+- Lesson: a mock text the prototype builds from one helper (`finScopeStr`) must be built from one helper in the mock
+  too; two numbering paths drift.
+- Verify green (608 tests). Commit `2134f3e`.
