@@ -1,0 +1,18 @@
+M0 default: {"url":"/field-work","search":"","dates":["2026-10-08","2026-11-08"],"selects":[" [Bütün kvartallar]"," [Bütün statuslar]"," [Bütün iş qrupları]"],"chip":"20 / 25 qeyd","empty":false,"n":20,"old":["Sİ-025"],"rows":["Sİ-015","Sİ-014","Sİ-012","Sİ-031","Sİ-026","Sİ-016"]}
+ set: from + status + kvartal (1st option) + search «a»: {"url":"/field-work","search":"a","dates":["2026-10-19","2026-11-08"],"selects":["Alma bağı · 1-ci kvartal [Alma bağı · 1-ci kvartal]","PENDING [Gözləyir]"," [Bütün iş qrupları]"],"chip":"3 / 25 qeyd","empty":false,"n":3,"old":[],"rows":["Sİ-015","Sİ-016","Sİ-024"]}
+   away at: "/plantings"
+M1 back after a module round trip: {"url":"/field-work","search":"a","dates":["2026-10-19","2026-11-08"],"selects":["Alma bağı · 1-ci kvartal [Alma bağı · 1-ci kvartal]","PENDING [Gözləyir]"," [Bütün iş qrupları]"],"chip":"3 / 25 qeyd","empty":false,"n":3,"old":[],"rows":["Sİ-015","Sİ-016","Sİ-024"]}
+M2 then «Bütün bağlar»: {"url":"/field-work","search":"a","dates":["2026-10-19","2026-11-08"],"selects":["Alma bağı · 1-ci kvartal [Alma bağı · 1-ci kvartal]","PENDING [Gözləyir]"," [Bütün iş qrupları]"],"chip":"3 / 27 qeyd","empty":false,"n":3,"old":[],"rows":["Sİ-015","Sİ-016","Sİ-024"]}
+   away at: "/plantings"
+M3 module round trip on «Bütün bağlar»: {"url":"/field-work","search":"a","dates":["2026-10-19","2026-11-08"],"selects":["Alma bağı · 1-ci kvartal [Alma bağı · 1-ci kvartal]","PENDING [Gözləyir]"," [Bütün iş qrupları]"],"chip":"3 / 27 qeyd","empty":false,"n":3,"old":[],"rows":["Sİ-015","Sİ-016","Sİ-024"]}
+M4 «Təmizlə»: {"url":"/field-work","search":"","dates":["",""],"selects":[" [Bütün kvartallar]"," [Bütün statuslar]"," [Bütün iş qrupları]"],"chip":null,"empty":false,"n":27,"old":["Sİ-025"],"rows":["Sİ-015","Sİ-014","Sİ-013","Sİ-012","Sİ-031","Sİ-026"]}
+   away at: "/plantings"
+M5 module round trip after «Təmizlə» (must stay cleared, not default): {"url":"/field-work","search":"","dates":["",""],"selects":[" [Bütün kvartallar]"," [Bütün statuslar]"," [Bütün iş qrupları]"],"chip":null,"empty":false,"n":27,"old":["Sİ-025"],"rows":["Sİ-015","Sİ-014","Sİ-013","Sİ-012","Sİ-031","Sİ-026"]}
+M6 back to Quba: {"url":"/field-work","search":"","dates":["",""],"selects":[" [Bütün kvartallar]"," [Bütün statuslar]"," [Bütün iş qrupları]"],"chip":null,"empty":false,"n":25,"old":["Sİ-025"],"rows":["Sİ-015","Sİ-014","Sİ-012","Sİ-031","Sİ-026","Sİ-016"]}
+AT0 dialog default: {"farm":"Quba Bağı","farmOpts":["Quba Bağı","Şamaxı Bağı"],"day":"2026-11-08"}
+AT1 dialog picked: {"farm":"Şamaxı Bağı","farmOpts":["Quba Bağı","Şamaxı Bağı"],"day":"2026-11-07"}
+   away at: "/plantings"
+AT2 tab after module round trip: ["Jurnal:true","Davamiyyət tabeli:false"]
+AT3 dialog after module round trip: {"farm":"Şamaxı Bağı","farmOpts":["Quba Bağı","Şamaxı Bağı"],"day":"2026-11-07"}
+ set: from + status + kvartal (1st option) + search «a»: {"url":"/field-work","search":"a","dates":["2026-10-19","2026-11-08"],"selects":["Alma bağı · 1-ci kvartal [Alma bağı · 1-ci kvartal]","PENDING [Gözləyir]"," [Bütün iş qrupları]"],"chip":"3 / 25 qeyd","empty":false,"n":3,"old":[],"rows":["Sİ-015","Sİ-016","Sİ-024"]}
+RL after reload: {"url":"/field-work","search":"","dates":["2026-10-08","2026-11-08"],"selects":[" [Bütün kvartallar]"," [Bütün statuslar]"," [Bütün iş qrupları]"],"chip":"20 / 25 qeyd","empty":false,"n":20,"old":["Sİ-025"],"rows":["Sİ-015","Sİ-014","Sİ-012","Sİ-031","Sİ-026","Sİ-016"]}

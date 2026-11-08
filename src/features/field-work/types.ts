@@ -61,6 +61,8 @@ export type JournalFilters = {
   parcelId: string;
   status: '' | WorkStatus | 'BELOW_NORM' | 'DOSE_DEVIATION' | 'PHI';
   group: '' | TaskType['group'];
+  /** Untouched default range: old pending lines stay listed (`fwIsDefault0`, P:10998-11004; FW-01 gate G-7, AN-50). */
+  keepPending?: boolean;
 };
 
 /** Plan body as the API takes it (PF F-a..F-g); without `clientUuid` it is also the preview body (AN-52). */

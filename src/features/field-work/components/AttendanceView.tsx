@@ -63,7 +63,9 @@ export function AttendanceView({
   const today = todayIso();
   // Input bound only; the backend owns the window (PF F-t).
   const windowStart = addDaysIso(today, -WINDOW_DAYS);
-  const [month, setMonth] = useState(today.slice(0, 7));
+  // The sheet month is page state, kept across a module visit and a farm switch (`davAy` P:14521-14522; gate G-6).
+  const month = view.month ?? today.slice(0, 7);
+  const setMonth = (next: string) => onView({ month: next });
   const [isDialogOpen, setDialogOpen] = useState(false);
   // The dialog reopens on the last day picked (P:14595, P:14614).
   const lastDay = view.day ?? today;

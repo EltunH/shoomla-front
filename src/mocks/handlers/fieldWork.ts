@@ -752,10 +752,10 @@ export const fieldWorkHandlers = [
       .filter(Boolean);
     const rows = db.workEntries
       .filter((item) => scope.includes(item.farmId))
-      // The prototype keeps old pending lines visible in the default range (P:10849); the mock keeps every pending.
+      // Old pending lines stay only in the untouched default range (`keepPending`, P:10998-11004; FW-01 gate G-7).
       .filter(
         (item) =>
-          item.status === 'PENDING' ||
+          (query.get('keepPending') === 'true' && item.status === 'PENDING') ||
           ((!from || item.businessDate >= from) && (!to || item.businessDate <= to)),
       )
       .filter((item) => parcelIds.length === 0 || parcelIds.includes(item.parcelId))

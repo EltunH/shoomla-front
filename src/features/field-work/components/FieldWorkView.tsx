@@ -23,6 +23,7 @@ import { CancelDialog } from './CancelDialog';
 import { CompleteDialog } from './CompleteDialog';
 import { EntryDetailDialog } from './EntryDetailDialog';
 import { defaultJournalView, type JournalView } from '../journalView';
+import { useJournalViewStore } from '../store/useJournalViewStore';
 import { JournalCard } from './JournalCard';
 import { PlanDrawer } from './PlanDrawer';
 
@@ -336,9 +337,12 @@ export function FieldWorkView() {
   const { farmId, farms } = useSelectedFarm();
   const permissions = fieldWorkPermissions(role);
   const [isPlanOpen, setPlanOpen] = useState(false);
-  const [tab, setTab] = useState<Tab>('journal');
-  // Kept across a header farm change, like the prototype's `fwFrom` / `fwKvFilter` … (P:8652, FW-01 G-3).
-  const [journalView, setJournalView] = useState(defaultJournalView);
+  // Kept across a header farm change and a visit to another module, like the prototype's `fwFrom` / `fwKvFilter` …
+  // (P:8652, FW-01 G-3; journal range gate G-1).
+  const { view, setView: setJournalView } = useJournalViewStore();
+  const journalView = view ?? defaultJournalView();
+  const tab: Tab = journalView.tab;
+  const setTab = (next: Tab) => setJournalView({ tab: next });
   // The sheet and the day records have their own backend roles (PF F-o, F-w); Baxış has neither yet.
   const seesAttendance = permissions.canReadAttendance || permissions.canReadAttendanceReport;
   // «Bütün bağlar» plans for the first orchard in scope (P:16653-16655, FW-01).
@@ -408,7 +412,7 @@ export function FieldWorkView() {
           farmId={farmId}
           farmIds={farmId ? [farmId] : farms.map((farm) => farm.id)}
           view={journalView}
-          onView={(patch) => setJournalView((current) => ({ ...current, ...patch }))}
+          onView={setJournalView}
           permissions={permissions}
           tab={tab}
           isPlanOpen={isPlanOpen}

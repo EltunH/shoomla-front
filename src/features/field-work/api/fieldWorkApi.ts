@@ -37,6 +37,7 @@ function journalQuery(farmId: string | null, filters: JournalFilters): Record<st
   // One kvartal name may stand for a kvartal on several orchards (P:11009): its ids, comma-separated (AN-150).
   if (filters.parcelId) query.parcelIds = filters.parcelId;
   if (filters.group) query.group = filters.group;
+  if (filters.keepPending) query.keepPending = 'true';
   if (filters.status === 'BELOW_NORM') query.belowNorm = 'true';
   else if (filters.status === 'DOSE_DEVIATION') query.doseDeviation = 'true';
   else if (filters.status === 'PHI') query.phi = 'true';

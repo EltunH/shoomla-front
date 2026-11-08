@@ -1,0 +1,15 @@
+ set: from + status + kvartal (1st option) + search «a»: {"url":"/field-work","search":"a","dates":["2026-10-19","2026-11-08"],"selects":["Alma bağı · 1-ci kvartal [Alma bağı · 1-ci kvartal]","PENDING [Gözləyir]"," [Bütün iş qrupları]"],"chip":"3 / 25 qeyd","empty":false,"n":3,"old":[],"rows":["Sİ-015","Sİ-016","Sİ-024"]}
+   after logout at: "/login"
+LO menecer@shoomla.az: journal after sign-in: {"url":"/field-work","search":"a","dates":["2026-10-19","2026-11-08"],"selects":["Alma bağı · 1-ci kvartal [Alma bağı · 1-ci kvartal]","PENDING [Gözləyir]"," [Bütün iş qrupları]"],"chip":"3 / 27 qeyd","empty":false,"n":3,"old":[],"rows":["Sİ-015","Sİ-016","Sİ-024"]}
+   tabs: ["Jurnal:true","Davamiyyət tabeli:false"]
+LO menecer@shoomla.az: attendance dialog: {"farm":"Şamaxı Bağı","farmOpts":["Quba Bağı","Şamaxı Bağı"],"day":"2026-11-07"}
+ set: from + status + kvartal (1st option) + search «a»: {"url":"/field-work","search":"a","dates":["2026-10-19","2026-11-08"],"selects":["Alma bağı · 1-ci kvartal [Alma bağı · 1-ci kvartal]","PENDING [Gözləyir]"," [Bütün iş qrupları]"],"chip":"3 / 25 qeyd","empty":false,"n":3,"old":[],"rows":["Sİ-015","Sİ-016","Sİ-024"]}
+   after logout at: "/login"
+LO operator@shoomla.az: journal after sign-in: {"url":"/field-work","search":"a","dates":["2026-10-19","2026-11-08"],"selects":["Alma bağı · 1-ci kvartal [Alma bağı · 1-ci kvartal]","PENDING [Gözləyir]"," [Bütün iş qrupları]"],"chip":"3 / 25 qeyd","empty":false,"n":3,"old":[],"rows":["Sİ-015","Sİ-016","Sİ-024"]}
+   tabs: ["Jurnal:true","Davamiyyət tabeli:false"]
+LO operator@shoomla.az: attendance dialog: "no dialog"
+ set: from + status + kvartal (1st option) + search «a»: {"url":"/field-work","search":"a","dates":["2026-10-19","2026-11-08"],"selects":["Alma bağı · 1-ci kvartal [Alma bağı · 1-ci kvartal]","PENDING [Gözləyir]"," [Bütün iş qrupları]"],"chip":"3 / 25 qeyd","empty":false,"n":3,"old":[],"rows":["Sİ-015","Sİ-016","Sİ-024"]}
+   after logout at: "/login"
+LO yeni@shoomla.az: journal after sign-in: {"url":"/field-work","search":"a","dates":["2026-10-19","2026-11-08"],"selects":[" [Bütün kvartallar]","PENDING [Gözləyir]"," [Bütün iş qrupları]"],"chip":"0 / 0 qeyd","empty":true,"n":0,"old":[],"rows":[]}
+   tabs: ["Jurnal:true","Davamiyyət tabeli:false"]
+LO yeni@shoomla.az: attendance dialog: "no dialog"

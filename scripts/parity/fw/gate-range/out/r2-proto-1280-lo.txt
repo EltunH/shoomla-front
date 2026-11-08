@@ -1,0 +1,8 @@
+ set: from + status + kvartal (1st option) + search «a»: {"search":"","dates":["2026-10-19","2026-11-08"],"selects":["Alma bağı · 1-ci kvartal [Alma bağı · 1-ci kvartal]","gözləyir [Gözləyir]"," [Bütün iş qrupları]"],"chip":"1 / 31 qeyd","empty":false,"n":1,"old":[],"rows":["Sİ-997"]}
+LO aqronom@agroshefa.az: journal after sign-in: {"search":"","dates":["2026-10-19","2026-11-08"],"selects":["Alma bağı · 1-ci kvartal [Alma bağı · 1-ci kvartal]","gözləyir [Gözləyir]"," [Bütün iş qrupları]"],"chip":"1 / 58 qeyd","empty":false,"n":1,"old":[],"rows":["Sİ-997"]}
+   tabs: ["Jurnal:rgb(22, 163, 74)","Davamiyyət tabeli:rgb(255, 255, 255)"]
+LO aqronom@agroshefa.az: attendance dialog: {"farm":"QA-SEZON","farmOpts":["Quba Bağı","Şamaxı Bağı","Test","QA-Bağ","qa-bağ","QA-SEZON","QA-SEZON-2"],"day":"2026-11-07"}
+ set: from + status + kvartal (1st option) + search «a»: {"search":"","dates":["2026-10-19","2026-11-08"],"selects":["Alma bağı · 1-ci kvartal [Alma bağı · 1-ci kvartal]","gözləyir [Gözləyir]"," [Bütün iş qrupları]"],"chip":"1 / 31 qeyd","empty":false,"n":1,"old":[],"rows":["Sİ-997"]}
+LO resad@agroshefa.az: journal after sign-in: {"search":"","dates":["2026-10-19","2026-11-08"],"selects":["Alma bağı · 1-ci kvartal [Alma bağı · 1-ci kvartal]","gözləyir [Gözləyir]"," [Bütün iş qrupları]"],"chip":"1 / 31 qeyd","empty":false,"n":1,"old":[],"rows":["Sİ-997"]}
+   tabs: ["Jurnal:rgb(22, 163, 74)","Davamiyyət tabeli:rgb(255, 255, 255)"]
+LO resad@agroshefa.az: attendance dialog: {"farmOpts":[],"day":"2026-11-07"}

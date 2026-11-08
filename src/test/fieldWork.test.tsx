@@ -46,7 +46,9 @@ async function openJournal(email: string) {
   signInAs(email);
   const app = renderApp(MODULE_PATHS.fieldWork);
   await findJournal();
-  await app.user.click(screen.getByRole('button', { name: t('common.actions.clear') }));
+  // The page view lives for the session (journal range gate G-1): a second open in one test is already cleared.
+  const clear = screen.queryByRole('button', { name: t('common.actions.clear') });
+  if (clear) await app.user.click(clear);
   await screen.findByText('Sİ-001');
   return app;
 }
@@ -2491,4 +2493,111 @@ test('journal order: lines saved together list the higher number first (plan toa
   });
   const docs = journal.map((entry) => entry.docNo);
   expect(docs.indexOf(second!)).toBeLessThan(docs.indexOf(first!));
+});
+
+test('journal range: an old pending line stays only while the dates are untouched (FW-01 gate G-7, P:10998-11004)', async () => {
+  const old = db.workEntries.find((entry) => entry.docNo === 'Sİ-025')!;
+  expect(old.status).toBe('PENDING');
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(MODULE_PATHS.fieldWork);
+  await findJournal();
+  // The default range keeps the old pending line (`fwIsDefault0`).
+  expect(await screen.findByText('Sİ-025')).toBeInTheDocument();
+  // A date the user set is a plain range: the line dated 20.12.2025 drops out.
+  fireEvent.change(screen.getByLabelText(t('fieldWork.journal.from')), {
+    target: { value: addDaysIso(todayIso(), -20) },
+  });
+  await waitFor(() => expect(screen.queryByText('Sİ-025')).toBeNull());
+  // «Təmizlə» shows every line again.
+  await user.click(screen.getByRole('button', { name: t('common.actions.clear') }));
+  expect(await screen.findByText('Sİ-025')).toBeInTheDocument();
+});
+
+test('journal range: the dates and filters survive leaving the module (journal range gate G-1, P:6973, P:11019-11022)', async () => {
+  signInAs('sahib@shoomla.az');
+  renderApp(MODULE_PATHS.fieldWork);
+  await findJournal();
+  const from = addDaysIso(todayIso(), -20);
+  fireEvent.change(screen.getByLabelText(t('fieldWork.journal.from')), { target: { value: from } });
+  fireEvent.change(screen.getByRole('combobox', { name: t('fieldWork.journal.allStatuses') }), {
+    target: { value: 'PENDING' },
+  });
+  await waitFor(() => expect(screen.queryByText('Sİ-025')).toBeNull());
+  // Leave the module and come back (a new mount).
+  cleanup();
+  renderApp(MODULE_PATHS.fieldWork);
+  await findJournal();
+  expect(screen.getByLabelText(t('fieldWork.journal.from'))).toHaveValue(from);
+  expect(screen.getByRole('combobox', { name: t('fieldWork.journal.allStatuses') })).toHaveValue(
+    'PENDING',
+  );
+  await waitFor(() => expect(screen.getAllByRole('row').length).toBeGreaterThan(1));
+  expect(screen.queryByText('Sİ-025')).toBeNull();
+});
+
+test('journal range: the to date, a reversed range and «Bütün bağlar» are plain ranges too (journal range gate G-2, P:11004)', async () => {
+  signInAs('sahib@shoomla.az');
+  renderApp(MODULE_PATHS.fieldWork);
+  await findJournal();
+  expect(await screen.findByText('Sİ-025')).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText(t('fieldWork.journal.to')), {
+    target: { value: addDaysIso(todayIso(), -1) },
+  });
+  await waitFor(() => expect(screen.queryByText('Sİ-025')).toBeNull());
+  // Reversed: the warning, no lines.
+  fireEvent.change(screen.getByLabelText(t('fieldWork.journal.from')), {
+    target: { value: addDaysIso(todayIso(), 5) },
+  });
+  expect(await screen.findByText(t('fieldWork.journal.rangeReversed'))).toBeInTheDocument();
+  // «Bütün bağlar» keeps the changed range: still no old pending line.
+  useFarmScopeStore.setState({ selection: ALL_FARMS });
+  await waitFor(() => expect(screen.queryByText('Sİ-025')).toBeNull());
+});
+
+test('journal range closeout: the tab and the attendance month survive leaving the module (gate G-5, G-6, P:14521-14522, P:14546)', async () => {
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(MODULE_PATHS.fieldWork);
+  await findJournal();
+  await user.click(screen.getByRole('button', { name: t('fieldWork.tabs.attendance') }));
+  fireEvent.change(await screen.findByLabelText(t('fieldWork.attendance.month')), {
+    target: { value: '2026-10' },
+  });
+  cleanup();
+  renderApp(MODULE_PATHS.fieldWork);
+  expect(await screen.findByLabelText(t('fieldWork.attendance.month'))).toHaveValue('2026-10');
+  // A header farm switch keeps the month too.
+  useFarmScopeStore.setState({ selection: 'f2' });
+  await waitFor(() =>
+    expect(screen.getByLabelText(t('fieldWork.attendance.month'))).toHaveValue('2026-10'),
+  );
+});
+
+test('journal range closeout: an emptied date, a future pending line, a range with a status (gate G-2, P:11004)', async () => {
+  const future = db.workEntries.find((entry) => entry.docNo === 'Sİ-011')!;
+  db.workEntries.push({
+    ...future,
+    id: 'we-future',
+    docNo: 'Sİ-098',
+    businessDate: addDaysIso(todayIso(), 5),
+  });
+  signInAs('sahib@shoomla.az');
+  renderApp(MODULE_PATHS.fieldWork);
+  await findJournal();
+  // The default range keeps a future pending line too (`fwIsDefault0`).
+  expect(await screen.findByText('Sİ-098')).toBeInTheDocument();
+  // An emptied «to» means no upper limit: the future line stays, the old one is out of the from date.
+  fireEvent.change(screen.getByLabelText(t('fieldWork.journal.to')), { target: { value: '' } });
+  await waitFor(() => expect(screen.queryByText('Sİ-025')).toBeNull());
+  expect(screen.getByText('Sİ-098')).toBeInTheDocument();
+  // A status with the range: only pending lines of the range.
+  fireEvent.change(screen.getByRole('combobox', { name: t('fieldWork.journal.allStatuses') }), {
+    target: { value: 'COMPLETED' },
+  });
+  await waitFor(() => expect(screen.queryByText('Sİ-098')).toBeNull());
+  // A reversed range lists nothing.
+  fireEvent.change(screen.getByLabelText(t('fieldWork.journal.to')), {
+    target: { value: addDaysIso(todayIso(), -40) },
+  });
+  expect(await screen.findByText(t('fieldWork.journal.rangeReversed'))).toBeInTheDocument();
+  await waitFor(() => expect(screen.getAllByRole('row')).toHaveLength(1));
 });

@@ -155,7 +155,7 @@ export function JournalCard({
           <input
             type="date"
             value={filters.from}
-            onChange={(event) => setFilter({ from: event.target.value })}
+            onChange={(event) => setFilter({ from: event.target.value, keepPending: false })}
             aria-label={t('fieldWork.journal.from')}
             className={cn(filterControl, 'rounded-[8px] tnum')}
           />
@@ -163,7 +163,7 @@ export function JournalCard({
           <input
             type="date"
             value={filters.to}
-            onChange={(event) => setFilter({ to: event.target.value })}
+            onChange={(event) => setFilter({ to: event.target.value, keepPending: false })}
             aria-label={t('fieldWork.journal.to')}
             className={cn(filterControl, 'rounded-[8px] tnum')}
           />

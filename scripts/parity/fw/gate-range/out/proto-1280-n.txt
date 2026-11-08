@@ -1,0 +1,3 @@
+dates: {"TODAY":"2026-11-08","MONTH_AGO":"2026-10-08","FROM20":"2026-10-19","TO10":"2026-11-18"}
+N1 from changed + status gözləyir: {"dates":["2026-10-19","2026-11-08"],"sel":["","gözləyir",""],"chip":"1 / 32 qeyd","rev":false,"clear":true,"empty":false,"n":1,"pending":["Sİ-997 08.11.2026 gözləyir"],"docW":1280,"chipBox":[426,292,86,26]}
+N2 back after another module: {"dates":["2026-10-19","2026-11-08"],"sel":["","gözləyir",""],"chip":"1 / 32 qeyd","rev":false,"clear":true,"empty":false,"n":1,"pending":["Sİ-997 08.11.2026 gözləyir"],"docW":1280,"chipBox":[426,292,86,26]}

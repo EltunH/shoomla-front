@@ -1,0 +1,25 @@
+M0 default: {"search":"","dates":["2026-10-08","2026-11-08"],"selects":[" [Bütün kvartallar]"," [Bütün statuslar]"," [Bütün iş qrupları]"],"chip":"7 / 31 qeyd","empty":false,"n":7,"old":["Sİ-998"],"rows":["Sİ-997","Sİ-998","Sİ-074","Sİ-073","Sİ-072","Sİ-071"]}
+ set: from + status + kvartal (1st option) + search «a»: {"search":"","dates":["2026-10-19","2026-11-08"],"selects":["Alma bağı · 1-ci kvartal [Alma bağı · 1-ci kvartal]","gözləyir [Gözləyir]"," [Bütün iş qrupları]"],"chip":"1 / 31 qeyd","empty":false,"n":1,"old":[],"rows":["Sİ-997"]}
+   away at: "agri\nQuba Bağı\nEN\n26\nEŞ\nElçin Şəfa\nSahib"
+M1 back after a module round trip: {"search":"","dates":["2026-10-19","2026-11-08"],"selects":["Alma bağı · 1-ci kvartal [Alma bağı · 1-ci kvartal]","gözləyir [Gözləyir]"," [Bütün iş qrupları]"],"chip":"1 / 31 qeyd","empty":false,"n":1,"old":[],"rows":["Sİ-997"]}
+M2 then «Bütün bağlar»: {"search":"","dates":["2026-10-19","2026-11-08"],"selects":["Alma bağı · 1-ci kvartal [Alma bağı · 1-ci kvartal]","gözləyir [Gözləyir]"," [Bütün iş qrupları]"],"chip":"1 / 58 qeyd","empty":false,"n":1,"old":[],"rows":["Sİ-997"]}
+   away at: "agri\nBütün bağlar\nEN\n105\nEŞ\nElçin Şəfa\nS"
+M3 module round trip on «Bütün bağlar»: {"search":"","dates":["2026-10-19","2026-11-08"],"selects":["Alma bağı · 1-ci kvartal [Alma bağı · 1-ci kvartal]","gözləyir [Gözləyir]"," [Bütün iş qrupları]"],"chip":"1 / 58 qeyd","empty":false,"n":1,"old":[],"rows":["Sİ-997"]}
+M4 «Təmizlə»: {"search":"","dates":["",""],"selects":[" [Bütün kvartallar]"," [Bütün statuslar]"," [Bütün iş qrupları]"],"chip":null,"empty":false,"n":58,"old":["Sİ-998"],"rows":["Sİ-997","Sİ-998","Sİ-088","Sİ-087","Sİ-086","Sİ-074"]}
+   away at: "agri\nBütün bağlar\nEN\n105\nEŞ\nElçin Şəfa\nS"
+M5 module round trip after «Təmizlə» (must stay cleared, not default): {"search":"","dates":["",""],"selects":[" [Bütün kvartallar]"," [Bütün statuslar]"," [Bütün iş qrupları]"],"chip":null,"empty":false,"n":58,"old":["Sİ-998"],"rows":["Sİ-997","Sİ-998","Sİ-088","Sİ-087","Sİ-086","Sİ-074"]}
+M6 back to Quba: {"search":"","dates":["",""],"selects":[" [Bütün kvartallar]"," [Bütün statuslar]"," [Bütün iş qrupları]"],"chip":null,"empty":false,"n":31,"old":["Sİ-998"],"rows":["Sİ-997","Sİ-998","Sİ-074","Sİ-073","Sİ-072","Sİ-071"]}
+AT0 dialog default: {"farm":"Quba Bağı","farmOpts":["Quba Bağı","Şamaxı Bağı","Test","QA-Bağ","qa-bağ","QA-SEZON","QA-SEZON-2"],"day":"2026-11-08"}
+AT1 dialog picked: {"farm":"QA-SEZON","farmOpts":["Quba Bağı","Şamaxı Bağı","Test","QA-Bağ","qa-bağ","QA-SEZON","QA-SEZON-2"],"day":"2026-11-07"}
+   away at: "agri\nBütün bağlar\nEN\n105\nEŞ\nElçin Şəfa\nS"
+AT2 tab after module round trip: ["Jurnal:rgb(255, 255, 255)","Davamiyyət tabeli:rgb(22, 163, 74)"]
+AT3 dialog after module round trip: {"farm":"QA-SEZON","farmOpts":["Quba Bağı","Şamaxı Bağı","Test","QA-Bağ","qa-bağ","QA-SEZON","QA-SEZON-2"],"day":"2026-11-07"}
+ set: from + status + kvartal (1st option) + search «a»: {"search":"","dates":["2026-10-19","2026-11-08"],"selects":["Alma bağı · 1-ci kvartal [Alma bağı · 1-ci kvartal]","gözləyir [Gözləyir]"," [Bütün iş qrupları]"],"chip":"1 / 31 qeyd","empty":false,"n":1,"old":[],"rows":["Sİ-997"]}
+LO aqronom@agroshefa.az: journal after sign-in: {"search":"","dates":["2026-10-19","2026-11-08"],"selects":["Alma bağı · 1-ci kvartal [Alma bağı · 1-ci kvartal]","gözləyir [Gözləyir]"," [Bütün iş qrupları]"],"chip":"1 / 58 qeyd","empty":false,"n":1,"old":[],"rows":["Sİ-997"]}
+   tabs: ["Jurnal:rgb(22, 163, 74)","Davamiyyət tabeli:rgb(255, 255, 255)"]
+LO aqronom@agroshefa.az: attendance dialog: {"farm":"QA-SEZON","farmOpts":["Quba Bağı","Şamaxı Bağı","Test","QA-Bağ","qa-bağ","QA-SEZON","QA-SEZON-2"],"day":"2026-11-07"}
+ set: from + status + kvartal (1st option) + search «a»: {"search":"","dates":["2026-10-19","2026-11-08"],"selects":["Alma bağı · 1-ci kvartal [Alma bağı · 1-ci kvartal]","gözləyir [Gözləyir]"," [Bütün iş qrupları]"],"chip":"1 / 31 qeyd","empty":false,"n":1,"old":[],"rows":["Sİ-997"]}
+LO resad@agroshefa.az: journal after sign-in: {"search":"","dates":["2026-10-19","2026-11-08"],"selects":["Alma bağı · 1-ci kvartal [Alma bağı · 1-ci kvartal]","gözləyir [Gözləyir]"," [Bütün iş qrupları]"],"chip":"1 / 31 qeyd","empty":false,"n":1,"old":[],"rows":["Sİ-997"]}
+   tabs: ["Jurnal:rgb(22, 163, 74)","Davamiyyət tabeli:rgb(255, 255, 255)"]
+ set: from + status + kvartal (1st option) + search «a»: {"search":"","dates":["2026-10-19","2026-11-08"],"selects":["Alma bağı · 1-ci kvartal [Alma bağı · 1-ci kvartal]","gözləyir [Gözləyir]"," [Bütün iş qrupları]"],"chip":"1 / 31 qeyd","empty":false,"n":1,"old":[],"rows":["Sİ-997"]}
+RL after reload: {"search":"","dates":["2026-10-08","2026-11-08"],"selects":[" [Bütün kvartallar]"," [Bütün statuslar]"," [Bütün iş qrupları]"],"chip":"7 / 31 qeyd","empty":false,"n":7,"old":["Sİ-998"],"rows":["Sİ-997","Sİ-998","Sİ-074","Sİ-073","Sİ-072","Sİ-071"]}

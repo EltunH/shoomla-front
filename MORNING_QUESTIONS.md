@@ -636,3 +636,23 @@ Ids are stable; code comments cite Q1 and Q3.
 - App: the crew line without a rate «Həmyəlidən gələnlər — 3 nəfər · Kişi» (the piece part is in the «Qeyd» line).
 - Default applied: a) no rate for a piece-pay crew. Alternatives: b) copy the prototype «× 0 ₼/gün»; c) the piece rate
   «× {rate} ₼/{unit}».
+
+### Q65 (OQ-44) - Kvartal detail under a tenant term: the «Seksiya» label and the no-sections word - DEFAULT APPLIED
+
+- Added 2026-11-08 (land row groups gate G-1, map `wiki/prototype/Land Kvartal Detail Logic.md`).
+- Prototype: the attribute label stays «Seksiya» (P:548) and the caption says «seksiya sayı» (P:603) whatever the orchard's
+  term; only the text and chips use the term («qruplar üzrə 2 / 4 blok»); with no sections it writes «Bloksız» (the term
+  - «sız», P:8829-8840), which breaks vowel harmony.
+- App: the label is the orchard's term («Blok»), the no-sections word for a tenant term is «Bölgüsüz» (an earlier app
+  choice); the text and chips match the prototype.
+- Default applied: a) keep the app (term label, «Bölgüsüz»). Alternatives: b) copy the prototype («Seksiya» label,
+  «Bloksız»); c) term label with «{Term}sız» built by vowel harmony.
+
+### Q66 (OQ-45) - Field work: does a sign-out clear the journal and attendance view? - DEFAULT APPLIED
+
+- Added 2026-11-08 (journal range gate G-8).
+- Prototype: the journal dates, filters, search, tab, the attendance month and the dialog orchard / day are page state;
+  `logout` / `login` (P:16719-16735) leave them, so the next user in the same tab sees the previous user's view.
+- App: the same (session store `useJournalViewStore`); a reload resets it on both sides.
+- Default applied: a) as the prototype (kept). Alternative: b) a sign-out clears the view (privacy of the search text and
+  filters between users of one device).
