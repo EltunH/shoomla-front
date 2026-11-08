@@ -5,6 +5,11 @@ tags: [module, land, tenure, parcels]
 ---
 # Orchards and Land (Bağlar & Torpaq)
 
+> **A3-rest LND-04 (2026-11-08): lease term and expiry notice.** Inventory `docs/inventory/land-lease-term.md` (gate
+> round 2 pass, `3730797`): «müqavilə: {start} → {end}» always printed, «—» for a missing date, long dates («1 Mart
+> 2031»), the pay part «—» when none; the expiry notice is the prototype's orange box with one calendar-clock. Next land
+> row (no audit row yet): the material note box (prototype sticky-note, P:578-583).
+
 «Bağlar & Torpaq» (orchards and land): the land hierarchy every later module hangs on. Iteration 1 (phase 10, repo
 f9d4d6d) = list, kvartal detail, wizard, archive / restore; iteration 2 (phase 11, ac03677) = tenure; phase 12 aligned
 it with the rendered prototype. Status in [[Module Status]].

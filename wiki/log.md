@@ -746,3 +746,12 @@ Back to [[index]].
 - Lesson: a P:line taken from a hidden block (`kbNisye=false`) is not the rule of the visible one; check the route.
 - Gate cost about 320k + 257k tokens. Verify green (569 tests).
 
+## [2026-11-08] build | A3-rest LND-04 lease term and expiry notice
+- Inventory `docs/inventory/land-lease-term.md` (5 rows); live `scripts/parity/land/lease-term.mjs` (states seeded in the
+  page through the app's own MSW db module, then SPA navigation); tests LND-04 (4) and the expiry tests, red first.
+- Gate round 1 fail: the pay part «—» missing, the notice used the amber callout with a second icon, the icon shrank.
+  Round 2 pass (nits: icon 1px low, fixed; the column gap to the material note).
+- Lesson: an inventory row that cites a P:line range owns every element in that range (the gate checked the pay part
+  and the box the rows had left out).
+- Gate cost about 162k + 131k tokens. Verify green (570 tests).
+
