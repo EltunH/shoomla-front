@@ -1,0 +1,6 @@
+0 seed: ["att-gate [{\"categoryId\":\"wc-f1-hemyeli\",\"gender\":\"MALE\",\"count\":3}]"]
+L1 lock today, plan 2: box: {"text":"«Həmyəlidən gələnlər»: bu gün artıq 2 adam-gün yazılıb + bu iş 2 = 4, davamiyyətdə isə 3 nəfər gəlib. Gündəlik haqq artıq yazıla bilər. Məs. eyni adamlar günorta başqa işə keçib. Səbəb iş qeydində qalır.","reason":""}
+L1 save: ["alert Dövr bağlıdır (Quba Bağı): 08.11.2026 və əvvəli kilidlidir. Yalnız Sahib Maliyyədəki kilid çipindən aça bilər. [rgb(220, 38, 38), top 16]"]
+L1 box after the lock answer: {"text":"«Həmyəlidən gələnlər»: bu gün artıq 2 adam-gün yazılıb + bu iş 2 = 4, davamiyyətdə isə 3 nəfər gəlib. Gündəlik haqq artıq yazıla bilər. Məs. eyni adamlar günorta başqa işə keçib. Səbəb iş qeydində qalır.","reason":""}
+L2 save with reason: ["alert Dövr bağlıdır (Quba Bağı): 08.11.2026 və əvvəli kilidlidir. Yalnız Sahib Maliyyədəki kilid çipindən aça bilər. [rgb(220, 38, 38), top 16]"]
+L2 box: {"text":"«Həmyəlidən gələnlər»: bu gün artıq 2 adam-gün yazılıb + bu iş 2 = 4, davamiyyətdə isə 3 nəfər gəlib. Gündəlik haqq artıq yazıla bilər. Məs. eyni adamlar günorta başqa işə keçib. Səbəb iş qeydində qalır.","reason":"günorta keçdi"}

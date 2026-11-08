@@ -1,0 +1,28 @@
+P1 open (4 heads, came 3, used 2): box: null
+P2 save 4 > 3: ["«Həmyəlidən gələnlər» — bu işdə 4 nəfər yazılıb, amma 08.11.2026 davamiyyətində 3 nəfər gəlib. Gəlməyən işə təyin olunmur — əvvəl davamiyyəti düzəlt (Davamiyyət tabeli)."]
+P2 toast colour: ["alert rgb(220, 38, 38)"]
+P3 2 heads: box: {"rect":"928x134","box":"rgb(255, 251, 235) rgb(252, 211, 77) 1px r9px 10px 12px gap 6px","title":"Günün adam-günü davamiyyətdən çoxdur — səbəb yazın * 12px/700 rgb(146, 64, 14)","text":"«Həmyəlidən gələnlər»: bu gün artıq 2 adam-gün yazılıb + bu iş 2 = 4, davamiyyətdə isə 3 nəfər gəlib. Gündəlik haqq artıq yazıla bilər. Məs. eyni adamlar günorta başqa işə keçib. Səbəb iş qeydində qalır. 11.5px 16.675px rgb(146, 64, 14)","textarea":"səbəb (ən azı 5 hərf) rows 2 rgb(252, 211, 77) r8px 9px 11px 13px h52 w902 resize vertical bg rgb(255, 255, 255) color rgb(15, 23, 42) value «»","prev":"Məsul şəxs * — işin üstündə duran (briqa","next":"İşçilər\n— hər işçinin öz gündəlik qiymət"}
+P4 save, no reason: ["«Həmyəlidən gələnlər» — 08.11.2026 günü cəmi 4 adam-gün olur, davamiyyətdə 3 nəfər gəlib. Eyni adam iki işdə idisə — formada səbəb yazın."]
+P4 toast colour: ["status rgb(22, 163, 74)"]
+P5 save, «abcd »: ["«Həmyəlidən gələnlər» — 08.11.2026 günü cəmi 4 adam-gün olur, davamiyyətdə 3 nəfər gəlib. Eyni adam iki işdə idisə — formada səbəb yazın."]
+P6 monthly line + box: {"box":"«Həmyəlidən gələnlər»: bu gün artıq 2 adam-gün yazılıb + bu iş 2 = 4, davamiyyətdə isə 3 nəfər gəlib. Gündəlik haqq artıq yazıla bilər. Məs. eyni adamlar günorta başqa işə keçib. Səbəb iş qeydində qalır. 11.5px 16.675px rgb(146, 64, 14)"}
+P6 save: day-over w/o reason + absent monthly: ["«Həmyəlidən gələnlər» — 08.11.2026 günü cəmi 4 adam-gün olur, davamiyyətdə 3 nəfər gəlib. Eyni adam iki işdə idisə — formada səbəb yazın."]
+P7 save: reason ok + absent monthly: ["Elnur Məmmədov — 08.11.2026 davamiyyətində yoxdur; gəlməyən işə təyin olunmur. Əvvəl davamiyyət qeydini düzəlt."]
+P7 toast colour: ["alert rgb(220, 38, 38)"]
+X buttons: 3
+P8 lines after remove: ["2"]
+P9 1 Kişi + 1 Qadın: box: "«Həmyəlidən gələnlər»: bu gün artıq 2 adam-gün yazılıb + bu iş 2 = 4, davamiyyətdə isə 3 nəfər gəlib. Gündəlik haqq artıq yazıla bilər. Məs. eyni adamlar günorta başqa işə keçib. Səbəb iş qeydində qalır. 11.5px 16.675px rgb(146, 64, 14)"
+P10 2 + 2 same category: box: null
+P10 save: ["«Həmyəlidən gələnlər» — bu işdə 4 nəfər yazılıb, amma 08.11.2026 davamiyyətində 3 nəfər gəlib. Gəlməyən işə təyin olunmur — əvvəl davamiyyəti düzəlt (Davamiyyət tabeli)."]
+P11 0 + 1: box: null
+P11b empty + 1: box: null
+P12 1 + 1 back: box: "«Həmyəlidən gələnlər»: bu gün artıq 2 adam-gün yazılıb + bu iş 2 = 4, davamiyyətdə isə 3 nəfər gəlib. Gündəlik haqq artıq yazıla bilər. Məs. eyni adamlar günorta başqa işə keçib. Səbəb iş qeydində qalır. 11.5px 16.675px rgb(146, 64, 14)"
+P13 date 2026-11-07: box: null
+P13 save 2026-11-07: ["07.11.2026 üçün davamiyyət yazılmayıb — əvvəl Sahə işləri → Davamiyyət tabelində «bu gün gələnlər»i yaz (iş qeydi gələnlərə bağlıdır)."]
+P13 toast colour: ["alert rgb(220, 38, 38)"]
+P13 date 2026-11-05: box: null
+P13 save 2026-11-05: ["05.11.2026 üçün davamiyyət yazılmayıb — əvvəl Sahə işləri → Davamiyyət tabelində «bu gün gələnlər»i yaz (iş qeydi gələnlərə bağlıdır)."]
+P13 toast colour: ["alert rgb(220, 38, 38)"]
+P14 today again: box: "«Həmyəlidən gələnlər»: bu gün artıq 2 adam-gün yazılıb + bu iş 2 = 4, davamiyyətdə isə 3 nəfər gəlib. Gündəlik haqq artıq yazıla bilər. Məs. eyni adamlar günorta başqa işə keçib. Səbəb iş qeydində qalır. 11.5px 16.675px rgb(146, 64, 14)"
+P14 save «  ab cd  » : ["İş qeydi yaradıldı — Sİ-991"]
+P14 stored: ["Sİ-991 08.11.2026 [{\"who\":\"Həmyəlidən gələnlər\",\"count\":1,\"rate\":25,\"monthly\":false,\"gender\":\"Kişi\"},{\"who\":\"Həmyəlidən gələnlər\",\"count\":1,\"rate\":20,\"monthly\":false,\"gender\":\"Qadın\"}] reason=ab cd","Sİ-990 08.11.2026 [{\"who\":\"Həmyəlidən gələnlər\",\"count\":2,\"rate\":25,\"monthly\":false,\"gender\":\"Kişi\"}] reason=(none)"]

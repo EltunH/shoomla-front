@@ -1,5 +1,6 @@
 import type { AttendanceDay, AttendanceReport, WorkEntry } from '@/features/field-work';
-import { EMPLOYEES } from './fieldWork';
+import { todayIso } from '@/features/plantings';
+import { EMPLOYEES, WORKER_CATEGORIES } from './fieldWork';
 
 // N2 attendance days and the monthly sheet, reproduced for the mock only (PF F-11, F-s..F-u; prototype joins
 // P:14340-14458, AN-60). App code never computes these figures.
@@ -51,6 +52,20 @@ export function seedAttendanceDays(): AttendanceDay[] {
       'PENDING',
       'Rəşad Hüseynov',
     ),
+    // Today on both farms: everyone came, 20 of each day-wage category (the plan's N2 gate, FW-12).
+    ...['f1', 'f2'].map((farmId) => ({
+      ...day(
+        todayIso(),
+        EMPLOYEES.filter((person) => person.farmId === farmId).map((person) => person.id),
+        WORKER_CATEGORIES.filter((item) => item.farmId === farmId).map((item) => ({
+          categoryId: item.id,
+          gender: 'MALE' as const,
+          count: 20,
+        })),
+      ),
+      id: `att-${farmId}-today`,
+      farmId,
+    })),
   ];
 }
 

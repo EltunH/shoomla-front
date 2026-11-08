@@ -88,7 +88,11 @@ export type PlanRequest = {
   }[];
 };
 
-export type CreatePlanRequest = PlanRequest & { clientUuid: string };
+export type CreatePlanRequest = PlanRequest & {
+  clientUuid: string;
+  /** The day-over reason (P:14185, FW-12). */
+  dayOverReason?: string;
+};
 
 /** POST /v1/work-entries/{id}/complete (PF F-h..F-m). */
 export type CompleteRequest = {
@@ -161,3 +165,4 @@ export type CompletePreviewRequest = Pick<
   | 'fuel'
   | 'machineHoursMilli'
 > & { tankCount?: number };
+export type PlanDayOver = NonNullable<z.infer<typeof planPreviewSchema>['dayOver']>;

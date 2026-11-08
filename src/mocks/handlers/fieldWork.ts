@@ -2,6 +2,7 @@ import { http } from 'msw';
 import { z } from 'zod';
 import type { Role } from '@/features/auth';
 import { needsWaterFact, type WorkEntry } from '@/features/field-work';
+import { todayIso } from '@/features/plantings';
 import { env } from '@/shared/config/env';
 import { db } from '../db';
 import { attendanceReport } from '../attendance';
@@ -70,7 +71,96 @@ const planBody = z.object({
     )
     .min(1),
 });
-const createBody = planBody.extend({ clientUuid: z.string() });
+const createBody = planBody.extend({
+  clientUuid: z.string(),
+  /** Why the day's person-days pass the attendance (P:14185, FW-12). */
+  dayOverReason: z.string().optional(),
+});
+
+/**
+ * The plan's attendance gate N2 (P:7523-7529, P:14174-14184): per day-wage category the heads planned against those
+ * who came on the day's record, the person-days already planned that day (one per plan group, cancelled ones out),
+ * the monthly staff against the record, and a missing record inside the window. `dayOver` is the first category with
+ * need ≤ came but need + used > came.
+ */
+const threeDaysBefore = (iso: string) => {
+  const date = new Date(`${iso}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() - 3);
+  return date.toISOString().slice(0, 10);
+};
+
+function attendanceGate(body: z.infer<typeof planBody>, dayOverReason?: string) {
+  const record = db.attendanceDays.find(
+    (item) => item.farmId === body.farmId && item.day === body.businessDate,
+  );
+  const nameOf = (id: string) => WORKER_CATEGORIES.find((item) => item.id === id)?.name ?? 'İşçi';
+  const need = new Map<string, number>();
+  for (const line of body.workers)
+    need.set(line.categoryId, (need.get(line.categoryId) ?? 0) + line.headcount);
+  if (!record) {
+    const today = todayIso();
+    const inWindow = body.businessDate <= today && body.businessDate >= threeDaysBefore(today);
+    return {
+      violation:
+        inWindow && db.attendanceDays.length > 0
+          ? { kind: 'NO_RECORD' as const, day: body.businessDate }
+          : null,
+      dayOver: null,
+    };
+  }
+  const came = (id: string) =>
+    record.crews
+      .filter((crew) => crew.categoryId === id)
+      .reduce((sum, crew) => sum + crew.count, 0);
+  const groups = new Set<string>();
+  const used = new Map<string, number>();
+  for (const entry of db.workEntries) {
+    if (
+      entry.farmId !== body.farmId ||
+      entry.businessDate !== body.businessDate ||
+      entry.status === 'CANCELLED' ||
+      groups.has(entry.planId)
+    )
+      continue;
+    groups.add(entry.planId);
+    for (const line of entry.crew)
+      used.set(line.categoryId, (used.get(line.categoryId) ?? 0) + line.headcount);
+  }
+  // The first category with need ≤ came and need + used > came (P:7528): an over category is not a day-over case.
+  const overId = [...need.keys()].find(
+    (id) => (need.get(id) ?? 0) <= came(id) && (need.get(id) ?? 0) + (used.get(id) ?? 0) > came(id),
+  );
+  const dayOver = overId
+    ? {
+        categoryName: nameOf(overId),
+        used: used.get(overId) ?? 0,
+        need: need.get(overId) ?? 0,
+        sum: (used.get(overId) ?? 0) + (need.get(overId) ?? 0),
+        came: came(overId),
+      }
+    : null;
+  // Cases in the prototype's order (P:14176-14182): over, day-over without a 5-letter reason, a missing monthly name.
+  const over = [...need].find(([id, count]) => count > came(id));
+  const missing = body.staffIds.find((id) => !record.staffIds.includes(id));
+  const violation = over
+    ? {
+        kind: 'OVER' as const,
+        categoryName: nameOf(over[0]),
+        need: over[1],
+        came: came(over[0]),
+        day: body.businessDate,
+      }
+    : dayOver && (dayOverReason ?? '').trim().length < 5
+      ? { kind: 'DAY_OVER' as const, ...dayOver, day: body.businessDate }
+      : missing
+        ? {
+            kind: 'STAFF' as const,
+            staffName: EMPLOYEES.find((person) => person.id === missing)?.name ?? '',
+            day: body.businessDate,
+          }
+        : null;
+  return { violation, dayOver };
+}
 const harvestBody = z.array(z.object({ varietyId: z.string(), quantityGram: z.number().int() }));
 const completeBody = z.object({
   farmId: z.string(),
@@ -719,6 +809,8 @@ export const fieldWorkHandlers = [
         db.workEntries,
         (id) => TASK_TYPES.find((item) => item.id === id)?.name ?? '',
       ),
+      // FW-12 (AN-52 extension): the day-over of the plan's day (P:7523-7529).
+      dayOver: attendanceGate(body.data).dayOver,
       // AN-74: hand / machine re-entry per parcel line on the plan day (P:13937-13949).
       reEntry: body.data.entries.flatMap((line, lineIndex) => {
         const wait = reEntryOf(
@@ -759,6 +851,10 @@ export const fieldWorkHandlers = [
     if (isLocked(body.data.farmId, body.data.businessDate)) {
       return locked([body.data.farmId], body.data.businessDate);
     }
+    // N2 after the lock, like the prototype's gate order (P:14174-14184, FW-12).
+    const gate = attendanceGate(body.data, body.data.dayOverReason);
+    const n2 = gate.violation;
+    if (n2) return apiError(422, 'VALIDATION', 'Attendance gate', { rule: 'N2', details: n2 });
     const { total, lineTotals, shares } = wageOf(body.data);
     const planId = `wp-${crypto.randomUUID()}`;
     const now = new Date().toISOString();
@@ -798,6 +894,8 @@ export const fieldWorkHandlers = [
           total: isPiece ? null : (lineTotals[workerIndex] ?? 0),
         })),
         staffIds: body.data.staffIds,
+        // Stored only with a day-over (P:14207).
+        dayOverReason: gate.dayOver ? body.data.dayOverReason?.trim() || null : null,
         planLineCount: body.data.entries.length,
         wageTotal: hasDaily ? total : null,
         wageShare: hasDaily ? (shares[index] ?? 0) : null,

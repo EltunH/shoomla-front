@@ -1,0 +1,19 @@
+0 seed: ["att-gate [{\"categoryId\":\"wc-f1-hemyeli\",\"gender\":\"MALE\",\"count\":3}]"]
+   net preview: "- 4 dayOver=null"
+   net preview: "tt-f1-mow 4 dayOver=null"
+D1 plan 4 (came 3, used 2): box: null
+D1 save: ["alert «Həmyəlidən gələnlər» — bu işdə 4 nəfər yazılıb, amma 08.11.2026 davamiyyətində 3 nəfər gəlib. Gəlməyən işə təyin olunmur — əvvəl davamiyyəti düzəlt (Davamiyyət tabeli). [rgb(220, 38, 38), top 16]"]
+D2 today card before: ["Bu gün: 1 daimi · günəmuzd: Həmyəlidən gələnlər — kişi × 3 — Elçin Şəfa"]
+D2 dialog counts: ["3"]
+D2 attendance save toasts: ["alert «Həmyəlidən gələnlər» — bu işdə 4 nəfər yazılıb, amma 08.11.2026 davamiyyətində 3 nəfər gəlib. Gəlməyən işə təyin olunmur — əvvəl davamiyyəti düzəlt (Davamiyyət tabeli). [rgb(220, 38, 38), top 16]","status Davamiyyət yadda saxlandı — 08.11.2026 [rgb(22, 163, 74), top 146]"]
+D2 db record: ["[{\"categoryId\":\"wc-f1-hemyeli\",\"gender\":\"MALE\",\"count\":5}]"]
+D2 today card after: ["Bu gün: 1 daimi · günəmuzd: Həmyəlidən gələnlər — kişi × 5 — Elçin Şəfa"]
+   net preview: "- 4 dayOver={\"categoryName\":\"Həmyəlidən gələnlər\",\"used\":2,\"need\":4,\"sum\":6,\"came\":5}"
+D3 reopen, default (4, no task): box: null
+   net preview: "tt-f1-mow 4 dayOver={\"categoryName\":\"Həmyəlidən gələnlər\",\"used\":2,\"need\":4,\"sum\":6,\"came\":5}"
+D3 same task, 4 heads (prototype «2 + 4 = 6, 5»): box: null
+D3 save: ["status «Həmyəlidən gələnlər» — 08.11.2026 günü cəmi 6 adam-gün olur, davamiyyətdə 5 nəfər gəlib. Eyni adam iki işdə idisə — formada səbəb yazın. [rgb(22, 163, 74), top 16]"]
+   net preview: "tt-f1-mow 3 dayOver=null"
+D4 3 heads (prototype «2 + 3 = 5, 5» → none): box: null
+D5 4 again: box: {"text":"«Həmyəlidən gələnlər»: bu gün artıq 2 adam-gün yazılıb + bu iş 4 = 6, davamiyyətdə isə 5 nəfər gəlib. Gündəlik haqq artıq yazıla bilər. Məs. eyni adamlar günorta başqa işə keçib. Səbəb iş qeydində qalır.","reason":""}
+D5 4 again, 3 s later: box: {"text":"«Həmyəlidən gələnlər»: bu gün artıq 2 adam-gün yazılıb + bu iş 4 = 6, davamiyyətdə isə 5 nəfər gəlib. Gündəlik haqq artıq yazıla bilər. Məs. eyni adamlar günorta başqa işə keçib. Səbəb iş qeydində qalır.","reason":""}

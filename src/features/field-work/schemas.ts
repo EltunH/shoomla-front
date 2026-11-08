@@ -172,6 +172,8 @@ export const workEntrySchema = z.object({
     .nullable(),
   crew: z.array(crewLineSchema),
   staffIds: z.array(z.string()),
+  /** The day-over reason of the plan (P:14185, FW-12); null without a day-over. */
+  dayOverReason: z.string().nullable().optional(),
   /** Parcels the same brigade worked that day (the wage is split between them). */
   planLineCount: z.number().int(),
   /** Day wage of the whole brigade and this line's share, qepik; null when masked. */
@@ -275,6 +277,20 @@ export const workEntrySchema = z.object({
 /** POST /v1/work-entries/preview (AN-52): the figures the prototype drawer shows live, computed by the backend. */
 export const planPreviewSchema = z.object({
   headcount: z.number().int(),
+  /**
+   * The first day-wage category whose person-days that day pass those who came (P:7523-7529, AN-52 extension, FW-12):
+   * already planned `used` + this plan's `need` = `sum` against `came`; null otherwise.
+   */
+  dayOver: z
+    .object({
+      categoryName: z.string(),
+      used: z.number(),
+      need: z.number(),
+      sum: z.number(),
+      came: z.number(),
+    })
+    .nullable()
+    .optional(),
   wageTotal: z.number().int().nullable(),
   /** Per parcel line, in request order (largest remainder, S6:73). */
   shares: z.array(z.number().int()).nullable(),

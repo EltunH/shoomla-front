@@ -1,0 +1,3 @@
+Q1 plan 2: box: "«Həmyəlidən gələnlər»: bu gün artıq 2 adam-gün yazılıb + bu iş 2 = 4, davamiyyətdə isə 3 nəfər gəlib. Gündəlik haqq artıq yazıla bilər. Məs. eyni adamlar günorta başqa işə keçib. Səbəb iş qeydində qalır."
+Q2 2 → 3 and save at once: ["İş qeydi yaradıldı — Sİ-991"]
+Q2 stored: ["Sİ-991 [3] reason=günorta keçdi","Sİ-990 [2] reason=(none)"]

@@ -63,6 +63,8 @@ test('the October sheet shows the backend joins of attendance and work facts', a
 });
 
 test('the brigade records today; the record shows on the today card', async () => {
+  // The seed writes today's attendance (FW-12); this test starts from an unwritten day.
+  db.attendanceDays = db.attendanceDays.filter((item) => item.day !== todayIso());
   const { user } = await openAttendance('sahib@shoomla.az');
   expect(screen.getByText(t('fieldWork.attendance.todayEmpty'))).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: t('fieldWork.attendance.write') }));

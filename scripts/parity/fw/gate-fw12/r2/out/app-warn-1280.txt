@@ -1,0 +1,7 @@
+0 seed: ["att-gate [{\"categoryId\":\"wc-f1-hemyeli\",\"gender\":\"MALE\",\"count\":3}]"]
+W1 plan 2: box / wage: {"box":{"text":"«Həmyəlidən gələnlər»: bu gün artıq 2 adam-gün yazılıb + bu iş 2 = 4, davamiyyətdə isə 3 nəfər gəlib. Gündəlik haqq artıq yazıla bilər. Məs. eyni adamlar günorta başqa işə keçib. Səbəb iş qeydində qalır.","reason":""},"wage":["50 ₼","Günəmuzd haqqı · 2 nəfər","50 ₼"]}
+W2 + MTZ-82: box / busy / wage: {"box":{"text":"«Həmyəlidən gələnlər»: bu gün artıq 2 adam-gün yazılıb + bu iş 2 = 4, davamiyyətdə isə 3 nəfər gəlib. Gündəlik haqq artıq yazıla bilər. Məs. eyni adamlar günorta başqa işə keçib. Səbəb iş qeydində qalır.","reason":""},"wage":["Belarus MTZ-82 bitməmiş işdədir: Sİ-011 · Budama · 26.10.2026; Sİ-014 · Dərmanlama · 27.10.2026.","50 ₼","Günəmuzd haqqı · 2 nəfər","50 ₼"]}
+W3 heads emptied, machine kept: box / busy: {"box":null,"wage":["Belarus MTZ-82 bitməmiş işdədir: Sİ-011 · Budama · 26.10.2026; Sİ-014 · Dərmanlama · 27.10.2026.","Günəmuzd haqqı · 0 nəfər"]}
+W4 24.10, 3-cü kvartal, Budama: re-entry / box: {"box":null,"warn":["100 ₼","Günəmuzd haqqı · 4 nəfər","100 ₼","SAHƏYƏ ÇIXIŞ XƏBƏRDARLIĞI — Alma bağı · 3-cü kvartal · Budama: «Topaz 100 EC» 21.10.2026-də vurulub, əl işləri üçün çıxış 7 gün — 28.10.2026-dən təhlükəsizdir. Plan yazıla bilər; işçilər qoruyucu geyimsiz girməməlidir. Tamamlamada səbəb soruşulacaq."]}
+W4 save: ["alert Məlumat yüklənmədi  Xəta baş verdi. Yenidən cəhd edin.  Yenidən cəhd et [rgb(254, 202, 202), top 357]","status İş qeydi yaradıldı (1 sətir) [rgb(22, 163, 74), top 16]"]
+W4 drawer open: 0

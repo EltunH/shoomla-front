@@ -103,12 +103,12 @@ export function usePhiResolutionMutation(farmId: string) {
   });
 }
 
-/** An attendance write changes only the day records and the monthly sheet. */
+/** An attendance write changes the day records, the monthly sheet and the plan's day-over check (gate FW-12 G-2). */
 function useInvalidateAttendance(farmId: string) {
   const queryClient = useQueryClient();
   return () =>
     Promise.all(
-      (['attendance-days', 'attendance-report'] as const).map((name) =>
+      (['attendance-days', 'attendance-report', 'plan-preview'] as const).map((name) =>
         queryClient.invalidateQueries({ queryKey: [...fieldWorkKeys.farm(farmId), name] }),
       ),
     );

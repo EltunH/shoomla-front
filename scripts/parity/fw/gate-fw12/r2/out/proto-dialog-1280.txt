@@ -1,0 +1,9 @@
+D1 plan 4: box: null
+D1 save: ["«Həmyəlidən gələnlər» — bu işdə 4 nəfər yazılıb, amma 08.11.2026 davamiyyətində 3 nəfər gəlib. Gəlməyən işə təyin olunmur — əvvəl davamiyyəti düzəlt (Davamiyyət tabeli)."]
+D2 dialog counts: ["3"]
+D2 attendance save: ["Gəldi (davamiyyət): Bəxtiyar Vahabzadə · Həmyəlidən gələnlər — kişi × 5","Davamiyyət yadda saxlandı — 08.11.2026"]
+D2 record: ["[{\"cat\":\"Həmyəlidən gələnlər\",\"gender\":\"Kişi\",\"count\":5}]"]
+D3 reopen (4 heads, no task): box: "«Həmyəlidən gələnlər»: bu gün artıq 2 adam-gün yazılıb + bu iş 4 = 6, davamiyyətdə isə 5 nəfər gəlib. Gündəlik haqq artıq yazıla bilər. Məs. eyni adamlar günorta başqa işə keçib. Səbəb iş qeydində qalır."
+D3 task, 4 heads: box: "«Həmyəlidən gələnlər»: bu gün artıq 2 adam-gün yazılıb + bu iş 4 = 6, davamiyyətdə isə 5 nəfər gəlib. Gündəlik haqq artıq yazıla bilər. Məs. eyni adamlar günorta başqa işə keçib. Səbəb iş qeydində qalır."
+D4 3 heads: box: null
+D5 4 again: box: "«Həmyəlidən gələnlər»: bu gün artıq 2 adam-gün yazılıb + bu iş 4 = 6, davamiyyətdə isə 5 nəfər gəlib. Gündəlik haqq artıq yazıla bilər. Məs. eyni adamlar günorta başqa işə keçib. Səbəb iş qeydində qalır."

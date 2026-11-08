@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   Check,
@@ -43,7 +44,7 @@ import {
 } from '../format';
 import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
 import { isDecimal, planFormSchema } from '../schemas';
-import type { PlanFormValues, PlanRequest, TaskType } from '../types';
+import type { PlanDayOver, PlanFormValues, PlanRequest, TaskType } from '../types';
 import { MachineFields } from './MachineFields';
 
 type PlanDrawerProps = {
@@ -66,6 +67,26 @@ const emptyLine = (parcelId: string): LineValues => ({
   planText: '',
   fertigation: false,
 });
+
+// The attendance gate's answer (N2, FW-12, inferred): which case and its figures.
+const n2DetailsSchema = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('OVER'),
+    categoryName: z.string(),
+    need: z.number(),
+    came: z.number(),
+    day: z.string(),
+  }),
+  z.object({
+    kind: z.literal('DAY_OVER'),
+    categoryName: z.string(),
+    sum: z.number(),
+    came: z.number(),
+    day: z.string(),
+  }),
+  z.object({ kind: z.literal('STAFF'), staffName: z.string(), day: z.string() }),
+  z.object({ kind: z.literal('NO_RECORD'), day: z.string() }),
+]);
 
 // Plan rules the backend answers for the whole form (S6:75, PF F-v, 3.10.5).
 const RULE_ERRORS: Record<string, ParseKeys> = {
@@ -188,6 +209,8 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
   const create = useCreatePlanMutation(farmId);
   // One idempotency key per drawer: a retried POST after a lost response does not plan the day twice (PF F-g).
   const [clientUuid] = useState(() => crypto.randomUUID());
+  // The day-over reason (P:5237): outside the form values, so it never goes to the preview.
+  const [dayOverReason, setDayOverReason] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
   // Save with an implement but no tractor moves the focus to the banner that says why (P:13990).
   const noTractorId = useId();
@@ -292,6 +315,68 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
   };
 
   const farmName = lookups.me.farms.find((farm) => farm.id === farmId)?.name ?? '';
+  // The day-over follows the date and the brigade only (P:7523-7529): kept while the task or plan text refetches,
+  // gone at once on another date, farm or brigade, or without a request.
+  const dayOverKey = (body: PlanRequest | null) =>
+    body &&
+    JSON.stringify([
+      body.farmId,
+      body.businessDate,
+      body.workers.map((line) => [line.categoryId, line.headcount]),
+    ]);
+  const [answered, setAnswered] = useState<{
+    at: number;
+    key: string | null;
+    dayOver: PlanDayOver | null;
+  }>();
+  // Every new answer counts, also a refetch of the same body after an attendance write (gate FW-12 R2-1).
+  if (!preview.isPlaceholderData && preview.data && answered?.at !== preview.dataUpdatedAt) {
+    setAnswered({
+      at: preview.dataUpdatedAt,
+      key: dayOverKey(JSON.parse(debouncedJson) as PlanRequest | null),
+      dayOver: preview.data.dayOver ?? null,
+    });
+  }
+  const dayOver =
+    previewRequest && answered && answered.key === dayOverKey(previewRequest)
+      ? answered.dayOver
+      : null;
+  const n2Text = (details: unknown): { text: string; isSuccess: boolean } | null => {
+    const parsed = n2DetailsSchema.safeParse(details);
+    if (!parsed.success) return null;
+    const value = parsed.data;
+    const day = formatDate(value.day);
+    switch (value.kind) {
+      case 'OVER':
+        return {
+          text: t('fieldWork.plan.n2.over', {
+            category: value.categoryName,
+            need: value.need,
+            came: value.came,
+            day,
+          }),
+          isSuccess: false,
+        };
+      case 'DAY_OVER':
+        return {
+          text: t('fieldWork.plan.n2.dayOver', {
+            category: value.categoryName,
+            sum: value.sum,
+            came: value.came,
+            day,
+          }),
+          isSuccess: true,
+        };
+      case 'STAFF':
+        return {
+          text: t('fieldWork.plan.n2.staff', { name: value.staffName, day }),
+          isSuccess: false,
+        };
+      case 'NO_RECORD':
+        return { text: t('fieldWork.plan.n2.noRecord', { day }), isSuccess: false };
+    }
+  };
+
   const handleError = (error: unknown) => {
     if (isApiError(error) && error.code === 'VALIDATION') {
       if (error.rule === 'R-17' || error.field === 'date') {
@@ -307,6 +392,15 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
               : 'fieldWork.plan.errors.varieties',
           ),
         });
+        return;
+      }
+      // N2 names the case (P:14174-14184, FW-12); an answer without details keeps the general text.
+      // A toast, always in sight; its kind from the text like the prototype's `_toastKind` (P:7538-7545): the
+      // day-over text carries no error word and shows green.
+      const n2 = error.rule === 'N2' ? n2Text(error.details) : null;
+      if (n2) {
+        if (n2.isSuccess) toast.success(n2.text);
+        else toast.error(n2.text);
         return;
       }
       const key =
@@ -373,7 +467,14 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
       return;
     }
     create.mutate(
-      { ...toRequest(farmId, formValues, seesMoney, lookups.taskType), clientUuid },
+      {
+        ...toRequest(farmId, formValues, seesMoney, lookups.taskType),
+        clientUuid,
+        // Sent only at the save: typing the reason does not refetch the preview.
+        // A typed reason always goes: the backend keeps it only with a day-over (P:14207); the box may be waiting for
+        // the answer to a brigade change (gate FW-12 R2-2).
+        ...(dayOverReason.trim() ? { dayOverReason: dayOverReason.trim() } : {}),
+      },
       {
         onSuccess: (created) => {
           toast.success(t('fieldWork.plan.created', { count: created.length }));
@@ -516,6 +617,30 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
             </Select>
           )}
         </Field>
+
+        {/* Day-over box (P:5237): #fffbeb, border #fcd34d, radius 9, 10px 12px, gap 6. */}
+        {dayOver && (
+          <div className="flex flex-col gap-1.5 rounded-[9px] border border-warning-ring bg-warning-tint px-3 py-[10px] text-warning-strong">
+            <p className="text-[12px] font-bold">{t('fieldWork.plan.dayOver.title')}</p>
+            <p className="text-[11.5px] leading-[1.45]">
+              {t('fieldWork.plan.dayOver.text', {
+                category: dayOver.categoryName,
+                used: dayOver.used,
+                need: dayOver.need,
+                sum: dayOver.sum,
+                came: dayOver.came,
+              })}
+            </p>
+            <textarea
+              rows={2}
+              value={dayOverReason}
+              onChange={(event) => setDayOverReason(event.target.value)}
+              aria-label={t('fieldWork.plan.dayOver.title')}
+              placeholder={t('fieldWork.plan.dayOver.placeholder')}
+              className="min-h-11 rounded-[8px] border border-warning-ring bg-surface px-[11px] py-[9px] text-[13px] text-ink"
+            />
+          </div>
+        )}
 
         <div className="grid items-stretch gap-[14px] lg:grid-cols-2 lg:gap-x-5 lg:gap-y-4">
           {/* Brigade card (P:5154-5229). */}

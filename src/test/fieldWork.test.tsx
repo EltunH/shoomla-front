@@ -1,4 +1,4 @@
-import { cleanup, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
@@ -7,6 +7,12 @@ import { MATERIALS } from '@/mocks/materials';
 import { env } from '@/shared/config/env';
 import { formatWeight } from '@/shared/lib/format';
 import { MODULE_PATHS } from '@/shared/config/routes';
+import { createSessionBridge } from '@/features/auth';
+import { fieldWorkApi } from '@/features/field-work/api/fieldWorkApi';
+import { addDaysIso, todayIso } from '@/features/field-work/format';
+import { TASK_TYPES } from '@/mocks/fieldWork';
+import { configureApiAuth, isApiError } from '@/shared/api';
+import { formatDate } from '@/shared/lib/format';
 import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
 
@@ -1828,4 +1834,317 @@ test('FW-04 G-15: the wage doc number is a new Məsrəf number, the one the expe
   expect(done.wageDocNo).toMatch(/^MS-\d{3}$/);
   // Not a number the finance seed already holds.
   expect(db.financeEvents.map((event) => event.docNo)).not.toContain(done.wageDocNo);
+});
+
+// FW-12 (audit; map wiki/prototype/Field Work Drawer Logic.md §6, §8 gate 8): the plan's attendance gate (N2).
+const HEMYELI = 'wc-f1-hemyeli';
+const attendanceOf = (
+  day: string,
+  crews: { categoryId: string; count: number }[],
+  staffIds: string[] = [],
+) => ({
+  id: `att-f1-${day}`,
+  farmId: 'f1',
+  day,
+  staffIds,
+  crews: crews.map((crew) => ({ ...crew, gender: 'MALE' as const })),
+  note: null,
+  status: 'CONFIRMED' as const,
+  updatedByName: 'Elçin Şəfa',
+  updatedAt: `${day}T08:00:00.000Z`,
+  approvedByName: null,
+  approvedAt: null,
+});
+async function savePlanToday(user: ReturnType<typeof renderApp>['user'], drawer: HTMLElement) {
+  await pick(
+    user,
+    within(drawer).getByRole('combobox', { name: t('fieldWork.plan.task') }),
+    'Ot biçini',
+  );
+  await user.type(within(drawer).getByLabelText(t('fieldWork.plan.planText')), 'Tam sahə');
+  await user.click(within(drawer).getByRole('button', { name: t('common.actions.save') }));
+}
+
+test('FW-12 I-1: more heads than came that day blocks the plan (P:14176-14178)', async () => {
+  db.attendanceDays = [attendanceOf(todayIso(), [{ categoryId: HEMYELI, count: 2 }])];
+  const { user } = await openJournal('sahib@shoomla.az');
+  await user.click(screen.getByRole('button', { name: t('fieldWork.add') }));
+  const drawer = await screen.findByRole('dialog', { name: t('fieldWork.plan.title') });
+  await savePlanToday(user, drawer);
+  // Gate FW-12 G-4: a toast, always in sight (P:7539-7545); red by its text (`_toastKind`, P:7538).
+  const text = await screen.findByText(
+    `«Həmyəlidən gələnlər» — bu işdə 4 nəfər yazılıb, amma ${formatDate(todayIso())} davamiyyətində 2 nəfər gəlib. Gəlməyən işə təyin olunmur — əvvəl davamiyyəti düzəlt (Davamiyyət tabeli).`,
+  );
+  expect(text.closest('[role="alert"]')).not.toBeNull();
+});
+
+test('FW-12 I-2, I-3: a day-over shows the box and needs a reason of 5 letters (P:5237, P:7523-7529, P:14179)', async () => {
+  db.attendanceDays = [attendanceOf(todayIso(), [{ categoryId: HEMYELI, count: 5 }])];
+  const seed = db.workEntries.find((entry) => entry.farmId === 'f1' && entry.crew.length > 0)!;
+  db.workEntries.push({
+    ...seed,
+    id: 'we-day-over',
+    planId: 'wp-day-over',
+    docNo: 'Sİ-990',
+    businessDate: todayIso(),
+    status: 'PENDING',
+    crew: [{ categoryId: HEMYELI, headcount: 2, gender: 'MALE', rate: 2500, total: 5000 }],
+    staffIds: [],
+  });
+  const { user } = await openJournal('sahib@shoomla.az');
+  await user.click(screen.getByRole('button', { name: t('fieldWork.add') }));
+  const drawer = await screen.findByRole('dialog', { name: t('fieldWork.plan.title') });
+  expect(
+    await within(drawer).findByText('Günün adam-günü davamiyyətdən çoxdur — səbəb yazın *'),
+  ).toBeInTheDocument();
+  expect(
+    within(drawer).getByText(
+      '«Həmyəlidən gələnlər»: bu gün artıq 2 adam-gün yazılıb + bu iş 4 = 6, davamiyyətdə isə 5 nəfər gəlib. Gündəlik haqq artıq yazıla bilər. Məs. eyni adamlar günorta başqa işə keçib. Səbəb iş qeydində qalır.',
+    ),
+  ).toBeInTheDocument();
+  await savePlanToday(user, drawer);
+  // Gate FW-12 G-7: this text has no error word, so the prototype shows it green (`_toastKind`, P:7538).
+  const text = await screen.findByText(
+    `«Həmyəlidən gələnlər» — ${formatDate(todayIso())} günü cəmi 6 adam-gün olur, davamiyyətdə 5 nəfər gəlib. Eyni adam iki işdə idisə — formada səbəb yazın.`,
+  );
+  expect(text.closest('[role="status"]')).not.toBeNull();
+  await user.type(within(drawer).getByPlaceholderText('səbəb (ən azı 5 hərf)'), 'günorta keçdi');
+  await user.click(within(drawer).getByRole('button', { name: t('common.actions.save') }));
+  await waitFor(() =>
+    expect(
+      screen.queryByRole('dialog', { name: t('fieldWork.plan.title') }),
+    ).not.toBeInTheDocument(),
+  );
+  expect(db.workEntries.at(-1)).toMatchObject({ dayOverReason: 'günorta keçdi' });
+});
+
+test('FW-12 I-4, I-5: monthly staff missing from the record, no record in the window (P:14181-14184)', async () => {
+  signInAs('sahib@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  const taskTypeId = TASK_TYPES.find(
+    (item) => item.farmId === 'f1' && item.name === 'Ot biçini',
+  )!.id;
+  const plan = (businessDate: string, staffIds: string[]) =>
+    fieldWorkApi.createPlan({
+      clientUuid: crypto.randomUUID(),
+      farmId: 'f1',
+      businessDate,
+      responsibleId: 'u-owner',
+      workers: [],
+      staffIds,
+      entries: [
+        {
+          parcelId: 'f1k1',
+          taskTypeId,
+          varietyIds: [],
+          rowRanges: null,
+          planText: 'x',
+          fertigation: false,
+        },
+      ],
+    });
+  const reason = async (call: Promise<unknown>) => {
+    try {
+      await call;
+      return null;
+    } catch (error) {
+      return isApiError(error) ? { rule: error.rule, details: error.details } : 'other';
+    }
+  };
+  db.attendanceDays = [attendanceOf(todayIso(), [], ['emp-f1-1'])];
+  expect(await reason(plan(todayIso(), ['emp-f1-2']))).toMatchObject({
+    rule: 'N2',
+    details: { kind: 'STAFF', day: todayIso() },
+  });
+  const yesterday = addDaysIso(todayIso(), -1);
+  expect(await reason(plan(yesterday, ['emp-f1-1']))).toMatchObject({
+    rule: 'N2',
+    details: { kind: 'NO_RECORD', day: yesterday },
+  });
+  // Older than the window, or no attendance at all: the plan passes.
+  expect(await reason(plan(addDaysIso(todayIso(), -10), ['emp-f1-1']))).toBeNull();
+  db.attendanceDays = [];
+  expect(await reason(plan(yesterday, ['emp-f1-1']))).toBeNull();
+});
+
+test('FW-12 round 1: case order, the box follows the date and brigade, the reason only with a day-over (P:7523-7529, P:14179-14182, P:14207)', async () => {
+  signInAs('sahib@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  const taskTypeId = TASK_TYPES.find(
+    (item) => item.farmId === 'f1' && item.name === 'Ot biçini',
+  )!.id;
+  const base = {
+    farmId: 'f1',
+    businessDate: todayIso(),
+    responsibleId: 'u-owner',
+    entries: [
+      {
+        parcelId: 'f1k1',
+        taskTypeId,
+        varietyIds: [],
+        rowRanges: null,
+        planText: 'x',
+        fertigation: false,
+      },
+    ],
+  };
+  const seed = db.workEntries.find((entry) => entry.farmId === 'f1' && entry.crew.length > 0)!;
+  db.workEntries.push({
+    ...seed,
+    id: 'we-day-over',
+    planId: 'wp-day-over',
+    docNo: 'Sİ-990',
+    businessDate: todayIso(),
+    status: 'PENDING',
+    crew: [{ categoryId: HEMYELI, headcount: 2, gender: 'MALE', rate: 2500, total: 5000 }],
+    staffIds: [],
+  });
+  // Gate G-1: a day-over without a reason comes before a missing monthly name (P:14179-14182).
+  db.attendanceDays = [attendanceOf(todayIso(), [{ categoryId: HEMYELI, count: 3 }], ['emp-f1-1'])];
+  const answer = async (body: Record<string, unknown>) => {
+    try {
+      await fieldWorkApi.createPlan({
+        clientUuid: crypto.randomUUID(),
+        workers: [],
+        staffIds: [],
+        ...base,
+        ...body,
+      });
+      return null;
+    } catch (error) {
+      return isApiError(error) ? error.details : 'other';
+    }
+  };
+  expect(
+    await answer({
+      workers: [{ categoryId: HEMYELI, headcount: 2, gender: 'MALE' }],
+      staffIds: ['emp-f1-2'],
+    }),
+  ).toMatchObject({ kind: 'DAY_OVER' });
+  // Gate G-9: one category over and another a day-over: the box names the second (P:7528).
+  db.attendanceDays = [
+    attendanceOf(todayIso(), [
+      { categoryId: HEMYELI, count: 3 },
+      { categoryId: 'wc-f1-goyler', count: 1 },
+    ]),
+  ];
+  const preview = await fieldWorkApi.previewPlan({
+    ...base,
+    workers: [
+      { categoryId: 'wc-f1-goyler', headcount: 2, gender: 'MALE' },
+      { categoryId: HEMYELI, headcount: 2, gender: 'MALE' },
+    ],
+    staffIds: [],
+  });
+  expect(preview.dayOver).toMatchObject({ categoryName: 'Həmyəlidən gələnlər', used: 2, need: 2 });
+  // Gate G-5: no day-over, no reason stored (P:14207).
+  db.attendanceDays = [attendanceOf(todayIso(), [{ categoryId: HEMYELI, count: 20 }])];
+  expect(
+    await answer({
+      workers: [{ categoryId: HEMYELI, headcount: 2, gender: 'MALE' }],
+      dayOverReason: 'ab cd',
+    }),
+  ).toBeNull();
+  expect(db.workEntries.at(-1)?.dayOverReason ?? null).toBeNull();
+});
+
+test('FW-12 G-3, G-8: the box leaves at once on another date or an empty brigade (P:7523)', async () => {
+  db.attendanceDays = [attendanceOf(todayIso(), [{ categoryId: HEMYELI, count: 5 }])];
+  const seed = db.workEntries.find((entry) => entry.farmId === 'f1' && entry.crew.length > 0)!;
+  db.workEntries.push({
+    ...seed,
+    id: 'we-day-over',
+    planId: 'wp-day-over',
+    docNo: 'Sİ-990',
+    businessDate: todayIso(),
+    status: 'PENDING',
+    crew: [{ categoryId: HEMYELI, headcount: 2, gender: 'MALE', rate: 2500, total: 5000 }],
+    staffIds: [],
+  });
+  const { user } = await openJournal('sahib@shoomla.az');
+  await user.click(screen.getByRole('button', { name: t('fieldWork.add') }));
+  const drawer = await screen.findByRole('dialog', { name: t('fieldWork.plan.title') });
+  const title = 'Günün adam-günü davamiyyətdən çoxdur — səbəb yazın *';
+  expect(await within(drawer).findByText(title)).toBeInTheDocument();
+  const date = within(drawer).getByLabelText(t('fieldWork.plan.date'), { exact: false });
+  fireEvent.change(date, { target: { value: addDaysIso(todayIso(), -10) } });
+  expect(within(drawer).queryByText(title)).toBeNull();
+  fireEvent.change(date, { target: { value: todayIso() } });
+  expect(await within(drawer).findByText(title)).toBeInTheDocument();
+  await user.clear(within(drawer).getAllByLabelText(t('fieldWork.plan.headcount'))[0]!);
+  expect(within(drawer).queryByText(title)).toBeNull();
+});
+
+test('FW-12 R2-1, R2-2: the box follows an attendance write; a typed reason goes with the save (P:7523, P:14207)', async () => {
+  db.attendanceDays = [attendanceOf(todayIso(), [{ categoryId: HEMYELI, count: 5 }])];
+  const seed = db.workEntries.find((entry) => entry.farmId === 'f1' && entry.crew.length > 0)!;
+  db.workEntries.push({
+    ...seed,
+    id: 'we-day-over',
+    planId: 'wp-day-over',
+    docNo: 'Sİ-990',
+    businessDate: todayIso(),
+    status: 'PENDING',
+    crew: [{ categoryId: HEMYELI, headcount: 2, gender: 'MALE', rate: 2500, total: 5000 }],
+    staffIds: [],
+  });
+  const { user } = await openJournal('sahib@shoomla.az');
+  await user.click(screen.getByRole('button', { name: t('fieldWork.add') }));
+  let drawer = await screen.findByRole('dialog', { name: t('fieldWork.plan.title') });
+  const title = 'Günün adam-günü davamiyyətdən çoxdur — səbəb yazın *';
+  expect(await within(drawer).findByText(title)).toBeInTheDocument();
+  await user.click(within(drawer).getByRole('button', { name: t('common.actions.cancel') }));
+  // 20 more came: written through the attendance dialog, which refreshes the plan preview.
+  await user.click(screen.getByRole('button', { name: t('fieldWork.tabs.attendance') }));
+  await user.click(await screen.findByRole('button', { name: t('fieldWork.attendance.write') }));
+  const dialog = await screen.findByRole('dialog', { name: t('fieldWork.attendance.dialogTitle') });
+  await user.click(within(dialog).getByRole('button', { name: t('fieldWork.attendance.addCrew') }));
+  const counts = within(dialog).getAllByLabelText(t('fieldWork.attendance.count'));
+  await user.type(counts.at(-1)!, '20');
+  await user.click(within(dialog).getByRole('button', { name: t('fieldWork.attendance.save') }));
+  await waitFor(() =>
+    expect(
+      screen.queryByRole('dialog', { name: t('fieldWork.attendance.dialogTitle') }),
+    ).toBeNull(),
+  );
+  await user.click(screen.getByRole('button', { name: t('fieldWork.tabs.journal') }));
+  await user.click(await screen.findByRole('button', { name: t('fieldWork.add') }));
+  drawer = await screen.findByRole('dialog', { name: t('fieldWork.plan.title') });
+  await waitFor(() => expect(within(drawer).queryByText(title)).toBeNull());
+});
+
+test('FW-12 R2-2: a reason typed before a brigade change still goes with an immediate save (P:14179, P:14207)', async () => {
+  db.attendanceDays = [attendanceOf(todayIso(), [{ categoryId: HEMYELI, count: 4 }])];
+  const seed = db.workEntries.find((entry) => entry.farmId === 'f1' && entry.crew.length > 0)!;
+  db.workEntries.push({
+    ...seed,
+    id: 'we-day-over',
+    planId: 'wp-day-over',
+    docNo: 'Sİ-990',
+    businessDate: todayIso(),
+    status: 'PENDING',
+    crew: [{ categoryId: HEMYELI, headcount: 2, gender: 'MALE', rate: 2500, total: 5000 }],
+    staffIds: [],
+  });
+  const { user } = await openJournal('sahib@shoomla.az');
+  await user.click(screen.getByRole('button', { name: t('fieldWork.add') }));
+  const drawer = await screen.findByRole('dialog', { name: t('fieldWork.plan.title') });
+  await within(drawer).findByText('Günün adam-günü davamiyyətdən çoxdur — səbəb yazın *');
+  await pick(
+    user,
+    within(drawer).getByRole('combobox', { name: t('fieldWork.plan.task') }),
+    'Ot biçini',
+  );
+  await user.type(within(drawer).getByLabelText(t('fieldWork.plan.planText')), 'Tam sahə');
+  await user.type(within(drawer).getByPlaceholderText('səbəb (ən azı 5 hərf)'), 'günorta keçdi');
+  const heads = within(drawer).getAllByLabelText(t('fieldWork.plan.headcount'))[0]!;
+  await user.clear(heads);
+  await user.type(heads, '3');
+  await user.click(within(drawer).getByRole('button', { name: t('common.actions.save') }));
+  await waitFor(() =>
+    expect(
+      screen.queryByRole('dialog', { name: t('fieldWork.plan.title') }),
+    ).not.toBeInTheDocument(),
+  );
+  expect(db.workEntries.at(-1)).toMatchObject({ dayOverReason: 'günorta keçdi' });
 });
