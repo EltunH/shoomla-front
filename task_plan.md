@@ -459,7 +459,12 @@ Status: in_progress (owner 2026-11-08 answered Q25-Q69 and N1-N6, `MORNING_QUEST
    re-enables after the answer (success or error); never two requests from one button. Plan: list every request
    button of the app first (inventory), then one shared `Button` loading mode (spinner, `disabled`, `aria-busy`) and
    a synchronous in-flight guard, then move every button onto it, each with a red/green test (double click on a slow
-   clock) and a live check; gate. Done before S3. Status: pending
+   clock) and a live check; gate. Done before S3. Status: in_progress. Done: base `dce4afb` (`Button loading`, `src/shared/lib/useInFlight.ts`, ConfirmDialog
+   uses both; tests `src/shared/ui/requestButton.test.tsx`). Inventory `docs/inventory/drafts/request-buttons.md` (61
+   rows RB-1..RB-61, guard and gap per row). Next: move every row onto `useInFlight` + `loading`, module by module
+   (registry → auth → land → materials → plantings → field-work → finance), each with a slow-clock double-click test seen
+   red first, then e2e and one gate. Note: ConfirmDialog callers must pass `mutateAsync` (a promise) to `onConfirm`, else
+   the guard reopens at once; four rows mint a new `clientUuid` per call (RB-6, RB-18, RB-31, RB-32).
 4. S3 group B (`docs/inventory/drafts/A4-group-b-status.md`): B0 AN rows, then B1.., with N2 a (registry import /
    export on the mock), N3 a (bell hidden, check the prototype matrix first), N4 a (live trees next to capacity), N5 a
    (term per farm), N6 a (M-04 / FW-14 imports on the mock); N1 a waits for Phase SA. Status: pending

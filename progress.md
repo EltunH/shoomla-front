@@ -53,6 +53,11 @@
 
 ## RESUME HERE (next session)
 
+Latest (2026-11-09 evening): Phase S1 and S2 complete (all 8 S2 slices gated, 45 complete inventories, verify 666,
+e2e 42). S4 (owner rule: every request button disabled + spinner + one-request guard) is in progress: base committed
+(`dce4afb`), inventory `docs/inventory/drafts/request-buttons.md` (61 rows). NEXT: migrate the rows module by module as
+`task_plan.md` Phase S item S4 says, then gate, then S3 audit group B. Owner answers up to Q72 in `MORNING_QUESTIONS.md`.
+
 Latest (2026-11-08 evening, Phase S in `task_plan.md`): owner answered every open question (Q25-Q69, N1-N6;
 `MORNING_QUESTIONS.md` «Owner answers 2026-11-08»). Done and pushed: e2e fixed and now in the DoD (`ecfb301`), async test
 timeout 6 s (`6355b10`), S2 tables (`a02c278`), Q30 b + Q37 b (`f529cc3`), Q66 b (`0a514b4`), Q67 c (`3a5a5e7`), live
