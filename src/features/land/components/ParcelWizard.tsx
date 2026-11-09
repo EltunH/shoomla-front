@@ -185,11 +185,21 @@ export function ParcelWizard({ farmId, parcel, tenure, onClose, onSaved }: Parce
     if (result.isPartial) setStepError('land.wizard.tenurePartial');
   };
   const submit = form.handleSubmit((formValues) => runSave(formValues));
+  // One save at a time (the save and «Razıyam»): the 400 ms click lock alone let a second PATCH through on a busy
+  // machine, where the validation before the request outlasts it (2026-11-09).
+  const saveInFlight = useRef(false);
+  const saveOnce = (run: () => Promise<unknown>) => {
+    if (saveInFlight.current) return;
+    saveInFlight.current = true;
+    void run().finally(() => {
+      saveInFlight.current = false;
+    });
+  };
 
   const handlePrimary = () => {
     if (!canGoOn || !takeClick()) return;
     if (step < LAST_STEP) goTo(step + 1);
-    else void submit();
+    else saveOnce(submit);
   };
 
   const stepNames = WIZARD_STEPS.map((name) => {
@@ -310,7 +320,7 @@ export function ParcelWizard({ farmId, parcel, tenure, onClose, onSaved }: Parce
           impact={impact.details}
           isSaving={saving.isPending}
           onCancel={() => setImpact(null)}
-          onApply={(answers) => void runSave(impact.values, answers)}
+          onApply={(answers) => saveOnce(() => runSave(impact.values, answers))}
         />
       )}
     </Drawer>

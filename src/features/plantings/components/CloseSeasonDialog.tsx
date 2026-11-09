@@ -128,8 +128,9 @@ export function CloseSeasonDialog({
   const errorId = useId();
   // The work entry «İlk qeydi aç» opens over this screen (P:14494, gate G-6).
   const [entryId, setEntryId] = useState<string | null>(null);
-  // A second click within 400 ms does nothing; after that the pending close greys the save (gate G-2).
-  const lockedUntil = useRef(0);
+  // One save at a time (gate G-2): a second submit while the first is validated or sent does nothing. A time window
+  // (400 ms) let a second POST through on a busy machine (pre-commit run 2026-11-09).
+  const inFlight = useRef(false);
   const queryClient = useQueryClient();
   const close = useCloseSeasonMutation(farmId);
   const form = useForm<CloseSeasonFormValues>({
@@ -161,7 +162,7 @@ export function CloseSeasonDialog({
     const trimmed = values.reason.trim();
     // The promise, not mutate's callbacks: those are dropped once «Ləğv» / Escape unmounts the dialog while the close
     // is pending (reopen gate G-1).
-    close
+    return close
       .mutateAsync({
         season,
         body: { endOn: values.endOn, ...(needReason && trimmed ? { reason: trimmed } : {}) },
@@ -219,9 +220,11 @@ export function CloseSeasonDialog({
         id="close-season"
         onSubmit={(event) => {
           event.preventDefault();
-          if (Date.now() < lockedUntil.current) return;
-          lockedUntil.current = Date.now() + 400;
-          void submit(event);
+          if (inFlight.current) return;
+          inFlight.current = true;
+          void submit(event).finally(() => {
+            inFlight.current = false;
+          });
         }}
         noValidate
         className="flex flex-col gap-[14px]"

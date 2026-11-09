@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { delay, http, HttpResponse } from 'msw';
 import { db } from '@/mocks/db';
@@ -236,6 +236,31 @@ test('G-2: a double click on a valid save closes the season once and says «Sezo
     await user.dblClick(save(dialog));
     expect(await screen.findByText(c('done'))).toBeInTheDocument();
   } finally {
+    server.events.removeListener('request:start', onRequest);
+  }
+  expect(posts).toHaveLength(1);
+});
+
+test('G-2 on a slow machine: a second submit while the first is still in flight sends nothing (hook run 2026-11-09 sent two)', async () => {
+  const posts: string[] = [];
+  const onRequest = ({ request }: { request: Request }) => {
+    if (request.method === 'POST' && request.url.includes('/close')) posts.push(request.url);
+  };
+  server.events.on('request:start', onRequest);
+  // Every clock read is 500 ms later: a busy machine, where the two clicks are further apart than any time window.
+  let now = Date.now();
+  const clock = vi.spyOn(Date, 'now').mockImplementation(() => (now += 500));
+  try {
+    const { user, dialog } = await openClose();
+    await waitFor(() => expect(checks(dialog)).toHaveLength(6));
+    await user.type(within(dialog).getByLabelText(c('reason')), 'abc');
+    await waitFor(() => expect(save(dialog)).toBeEnabled());
+    const form = save(dialog).closest('dialog, [role="dialog"]')!.querySelector('form')!;
+    fireEvent.submit(form);
+    fireEvent.submit(form);
+    expect(await screen.findByText(c('done'))).toBeInTheDocument();
+  } finally {
+    clock.mockRestore();
     server.events.removeListener('request:start', onRequest);
   }
   expect(posts).toHaveLength(1);

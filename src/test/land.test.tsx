@@ -719,6 +719,47 @@ test('a double click on «Razıyam» sends the edit once', async () => {
   }
 });
 
+test('wizard on a slow machine: a second save or «Razıyam» while one is in flight sends nothing (2026-11-09)', async () => {
+  const patches: string[] = [];
+  const onRequest = ({ request }: { request: Request }) => {
+    if (request.method === 'PATCH' && new URL(request.url).pathname.endsWith('/parcels/f1k1')) {
+      patches.push(request.url);
+    }
+  };
+  server.events.on('request:start', onRequest);
+  try {
+    signInAs('sahib@shoomla.az');
+    const { user } = renderApp(ROUTES.parcel('f1k1'));
+    await user.click(await screen.findByRole('button', { name: t('land.detail.edit') }));
+    const drawer = await screen.findByRole('dialog');
+    await next(user, drawer);
+    const rows = field(drawer, 'land.wizard.rowCount');
+    await user.clear(rows);
+    await user.type(rows, '50');
+    await next(user, drawer);
+    await next(user, drawer);
+    // Every clock read is 500 ms later: the clicks are further apart than the 400 ms prototype lock.
+    let now = Date.now();
+    const clock = vi.spyOn(Date, 'now').mockImplementation(() => (now += 500));
+    try {
+      const save = within(drawer).getByRole('button', { name: t('common.actions.save') });
+      fireEvent.click(save);
+      fireEvent.click(save);
+      const modal = await screen.findByRole('dialog', { name: t('land.impact.title') });
+      const apply = within(modal).getByRole('button', { name: t('land.impact.apply') });
+      fireEvent.click(apply);
+      fireEvent.click(apply);
+    } finally {
+      clock.mockRestore();
+    }
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    // One PATCH answers 423 with the impact, one «Razıyam» PATCH saves.
+    expect(patches).toHaveLength(2);
+  } finally {
+    server.events.removeListener('request:start', onRequest);
+  }
+});
+
 test('land detail: the material note is the prototype sticky-note box, not the warning callout (LND-04 gate G-7, P:578-583)', async () => {
   db.parcels.find((parcel) => parcel.id === 'f1k1')!.materialNote =
     'Damcı xətti 2-ci cərgədə dəyişilib';

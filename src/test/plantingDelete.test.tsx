@@ -135,6 +135,31 @@ test('G-1: a double click on a plain «Sil» deletes once, one toast (P:13891)',
   expect(deletes).toHaveLength(1);
 });
 
+test('G-1 on a slow machine: a second «Sil» while the delete is in flight sends nothing (2026-11-09)', async () => {
+  const deletes: string[] = [];
+  const on = ({ request }: { request: Request }) => {
+    if (request.method === 'DELETE' && request.url.includes('/plantings/'))
+      deletes.push(request.url);
+  };
+  server.events.on('request:start', on);
+  try {
+    const { dialog } = await plainDelete();
+    // Every clock read is 500 ms later: the clicks are further apart than any time window.
+    let now = Date.now();
+    const clock = vi.spyOn(Date, 'now').mockImplementation(() => (now += 500));
+    try {
+      fireEvent.click(confirm(dialog));
+      fireEvent.click(confirm(dialog));
+    } finally {
+      clock.mockRestore();
+    }
+    expect(await screen.findByText(d('done'))).toBeInTheDocument();
+  } finally {
+    server.events.removeListener('request:start', on);
+  }
+  expect(deletes).toHaveLength(1);
+});
+
 test('G-3: a planting with seasons and no work entries shows the seasons note (P:6935-6937)', async () => {
   signInAs('sahib@shoomla.az');
   useFarmScopeStore.setState({ selection: 'f2' });

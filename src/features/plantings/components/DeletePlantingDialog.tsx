@@ -43,6 +43,8 @@ export function DeletePlantingDialog({
   const check = useDeleteCheckQuery(farmId, planting.id);
   const remove = useDeletePlantingMutation(farmId);
   const lockedUntil = useRef(0);
+  // One delete at a time: the 400 ms window alone let a second DELETE through on a busy machine (2026-11-09).
+  const inFlight = useRef(false);
   const entries = check.data?.workEntries ?? [];
   const isBlocked = !check.isSuccess || entries.length > 0;
   const hasSeasons = entries.length === 0 && (check.data?.seasonCount ?? 0) > 0;
@@ -61,14 +63,21 @@ export function DeletePlantingDialog({
       if (entries.length > 0) toast.error(blockText);
       return;
     }
+    if (inFlight.current) return;
+    inFlight.current = true;
     // The promise, not mutate's callbacks: the toast still shows when the dialog closes first (reopen gate G-1).
-    remove.mutateAsync(planting.id).then(
-      () => {
-        toast.success(t('plantings.deleteDialog.done'));
-        onClose();
-      },
-      (error: unknown) => toast.error(t(errorMessageKey(error))),
-    );
+    remove
+      .mutateAsync(planting.id)
+      .then(
+        () => {
+          toast.success(t('plantings.deleteDialog.done'));
+          onClose();
+        },
+        (error: unknown) => toast.error(t(errorMessageKey(error))),
+      )
+      .finally(() => {
+        inFlight.current = false;
+      });
   };
 
   return (
