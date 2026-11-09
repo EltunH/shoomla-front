@@ -53,6 +53,13 @@
 
 ## RESUME HERE (next session)
 
+Latest (2026-11-08 evening, Phase S in `task_plan.md`): owner answered every open question (Q25-Q69, N1-N6;
+`MORNING_QUESTIONS.md` «Owner answers 2026-11-08»). Done and pushed: e2e fixed and now in the DoD (`ecfb301`), async test
+timeout 6 s (`6355b10`), S2 tables (`a02c278`), Q30 b + Q37 b (`f529cc3`), Q66 b (`0a514b4`), Q67 c (`3a5a5e7`), live
+regression pass + focus fix (`90741a3`), verify 650/650. NEXT, in order: (1) S2 Q27 b, Q38 b, Q55 b, Q54 a from their
+drafts in `docs/inventory/drafts/`; (2) one fresh-agent gate over the 8 S2 drafts; (3) refresh the 4 stale parity
+scripts (S1); (4) S3 audit group B from `docs/inventory/drafts/A4-group-b-status.md`, starting with B0 (AN rows).
+
 Latest (2026-11-08, A3-rest, later): every A3-rest row and gate row is done or filed. Committed and pushed in this
 session: FW-01a `4410880`, Maya whole manat + crew pay `2134f3e`, FW-01b `6885041` (+ nits `f05debd`), land note `f062946`,
 check order + toast click + wage record detail `bd16e3b`, plan toast `6a98c3c`, Maya wage records `60b7783` (+ salary

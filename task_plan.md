@@ -444,11 +444,20 @@ Status: in_progress (owner 2026-11-08 answered Q25-Q69 and N1-N6, `MORNING_QUEST
    0 failures, each set different, all green alone: plantingDrawer, attendance, plantingDrawerRanges, registry R1;
    cause found: the first lazy-route heading passed the 3 s `asyncUtilTimeout` on a busy machine (3.5 s, 5.3 s);
    raised to 6 s, measured with e2e running at the same time: 30 failures at 3 s, 4 at 6 s (artificial load); idle
-   runs 643/643 three times; S1b done)
+   runs 643/643 three times; S1b done). Live regression pass done 2026-11-08 (`docs/inventory/drafts/regression-2026-11-08.md`,
+   380 rows: 333 ok, 1 regression, 4 script-broken, 20 not-verified, 22 skipped). The regression (check-order I-4, focus
+   after a backend refusal; 7bcfee0 never worked live) fixed in `90741a3`, re-measured live. Left in S1: refresh the 4
+   stale scripts (`a3-fw/gate-att/s7-pending-box.mjs`, `a3-sz/dialogs.mjs`, `a3-pr/delete.mjs` at 390,
+   `a3-pr/gate-v/r2.mjs` R3) and the stale ones listed in that file; parcel-panel I-7 now «0,64 ha» (seed `88080f9`).
+   Status: S1 done except the script refresh.
 2. S2 answer changes, one slice each with its table and red/green test: Q27 b driver amount for Operator / Aqronom;
    Q30 b water fact writers S M; Q37 b PHI resolve S M; Q38 b one reason; Q55 b scroll to Xərc-izahat; Q66 b sign-out
    clears the field-work view; Q67 c monthly staff by name in the wage party; Q54 per-fruit «Canlı maya» (AN if the
-   figure is missing). Q63 b waits for AN-149. Status: pending
+   figure is missing). Q63 b waits for AN-149. Status: in_progress. Built (red/green, verify green, pushed): Q30 b +
+   Q37 b `f529cc3`, Q66 b `0a514b4`, Q67 c `3a5a5e7` (AN-154). Next: Q27 b, Q38 b, Q55 b, Q54 a (tables in
+   `docs/inventory/drafts/`), then ONE fresh-agent gate over all 8 S2 drafts, then move them to `docs/inventory/` as
+   complete. Note: a git worktree with a junctioned node_modules must have the junction removed before
+   `git worktree remove` (2026-11-08 it deleted node_modules contents; restored with `npm ci`).
 3. S3 group B (`docs/inventory/drafts/A4-group-b-status.md`): B0 AN rows, then B1.., with N2 a (registry import /
    export on the mock), N3 a (bell hidden, check the prototype matrix first), N4 a (live trees next to capacity), N5 a
    (term per farm), N6 a (M-04 / FW-14 imports on the mock); N1 a waits for Phase SA. Status: pending
