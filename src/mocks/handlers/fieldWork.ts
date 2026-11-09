@@ -311,12 +311,12 @@ function rowsCheck(entry: WorkEntry, actualMilli: number | undefined) {
 /** Motor-hours of one line are at most 24 h (S12:264, 3.12.5-hours). */
 const MAX_HOURS_MILLI = 24_000;
 
-/** Driver pay rate and amount are money: null for roles without finance read (Q27). */
+/** Roles without finance read get the driver's pay amount but not the rate (owner Q27 b, 2026-11-08; AN-64). */
 function maskDriverPay<T extends { rate: number | null; amount: number | null }>(
   pay: T | null,
   money: boolean,
 ): T | null {
-  return pay && (money ? pay : { ...pay, rate: null, amount: null });
+  return pay && (money ? pay : { ...pay, rate: null });
 }
 
 /** The entry as the backend sends it: figures read from the parcel, money masked per role (PF F-12). */

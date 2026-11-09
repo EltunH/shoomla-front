@@ -1096,6 +1096,7 @@
       "driverRow": "Sürücü",
       "driverHours": "{{name}} · {{hours}} m-saat × {{rate}} = {{amount}} (işçi borcu)",
       "driverHoursMasked": "{{name}} · {{hours}} m-saat (işçi borcu)",
+      "driverHoursAmount": "{{name}} · {{hours}} m-saat = {{amount}} (işçi borcu)",
       "piece": {
         "title": "İŞƏ GÖRƏ ÖDƏNİŞ",
         "tree": "ağac",
@@ -1241,6 +1242,7 @@
       "driverDailyMasked": "{{name}} · günəmuzd",
       "driverMonthly": "{{name}} · aylıq maaşlı",
       "driverPay": "<b>Sürücü haqqı: {{amount}}</b> — {{name}} · {{rate}}. İşçiyə borc (veriləcək) yazılır, dövr sonu ödəniş qrafiki ilə verilir.",
+      "driverPayAmount": "<b>Sürücü haqqı: {{amount}}</b> — {{name}}. İşçiyə borc (veriləcək) yazılır, dövr sonu ödəniş qrafiki ilə verilir.",
       "driverRateHourly": "{{rate}} ₼/motor-saat",
       "driverRateDaily": "{{rate}} ₼/gün (günəmuzd)",
       "driverDayDone": "{{name}} — bu günün günəmuzdu başqa işdə artıq yazılıb; ikinci dəfə yazılmır."

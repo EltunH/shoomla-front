@@ -48,18 +48,22 @@ export function CompleteMachineBlock({
 }: CompleteMachineBlockProps) {
   const { t } = useTranslation();
   const driverName = entry.driverName ?? '—';
-  // Shown only with an amount above 0 (P:15001): a monthly driver, no hours, or a masked role (Q27) get no box.
+  // Shown only with an amount above 0 (P:4920, P:15183): a monthly driver or no hours get no box. A role without
+  // money read gets the amount without the rate (owner Q27 b, 2026-11-08).
   const payBox =
-    driverPay && driverPay.amount !== null && driverPay.amount > 0 && driverPay.rate !== null
+    driverPay && driverPay.amount !== null && driverPay.amount > 0
       ? {
           amount: formatMoney(driverPay.amount),
           name: driverName,
-          rate: t(
-            driverPay.mode === 'DAILY'
-              ? 'fieldWork.machine.driverRateDaily'
-              : 'fieldWork.machine.driverRateHourly',
-            { rate: formatRate(driverPay.rate) },
-          ),
+          rate:
+            driverPay.rate === null
+              ? null
+              : t(
+                  driverPay.mode === 'DAILY'
+                    ? 'fieldWork.machine.driverRateDaily'
+                    : 'fieldWork.machine.driverRateHourly',
+                  { rate: formatRate(driverPay.rate) },
+                ),
         }
       : null;
   const fieldError = useFieldError();
@@ -95,7 +99,11 @@ export function CompleteMachineBlock({
             <Truck aria-hidden className="mt-px size-[14px] flex-none text-view" />
             <span>
               <Trans
-                i18nKey="fieldWork.machine.driverPay"
+                i18nKey={
+                  payBox.rate === null
+                    ? 'fieldWork.machine.driverPayAmount'
+                    : 'fieldWork.machine.driverPay'
+                }
                 values={payBox}
                 components={{ b: <b /> }}
               />

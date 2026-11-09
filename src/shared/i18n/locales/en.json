@@ -1096,6 +1096,7 @@
       "driverRow": "Driver",
       "driverHours": "{{name}} · {{hours}} motor-hours × {{rate}} = {{amount}} (employee debt)",
       "driverHoursMasked": "{{name}} · {{hours}} motor-hours (employee debt)",
+      "driverHoursAmount": "{{name}} · {{hours}} motor-hours = {{amount}} (employee debt)",
       "piece": {
         "title": "PIECE PAY",
         "tree": "tree",
@@ -1241,6 +1242,7 @@
       "driverDailyMasked": "{{name}} · day wage",
       "driverMonthly": "{{name}} · monthly salary",
       "driverPay": "<b>Driver pay: {{amount}}</b> — {{name}} · {{rate}}. Recorded as a debt to the employee (payable), paid on the period-end payment schedule.",
+      "driverPayAmount": "<b>Driver pay: {{amount}}</b> — {{name}}. Recorded as a debt to the employee (payable), paid on the period-end payment schedule.",
       "driverRateHourly": "{{rate}} ₼/motor-hour",
       "driverRateDaily": "{{rate}} ₼/day (day wage)",
       "driverDayDone": "{{name}} — today’s day wage is already recorded on another work; it is not recorded twice."

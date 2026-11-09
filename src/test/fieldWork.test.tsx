@@ -16,7 +16,7 @@ import { useJournalViewStore } from '@/features/field-work/store/useJournalViewS
 import { addDaysIso, todayIso } from '@/features/field-work/format';
 import { TASK_TYPES } from '@/mocks/fieldWork';
 import { configureApiAuth, isApiError } from '@/shared/api';
-import { formatDate } from '@/shared/lib/format';
+import { formatDate, formatMoney } from '@/shared/lib/format';
 import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
 
@@ -713,7 +713,7 @@ test('complete: a day-wage driver already charged that day gets the day-done box
   expect(within(dialog).queryByText(/^Sürücü haqqı/)).not.toBeInTheDocument();
 });
 
-test('a role without money sees the driver pay mode but no rate and no amount', async () => {
+test('Q27 b: a role without money sees the driver pay amount but no rate (owner 2026-11-08)', async () => {
   type PreviewAnswer = {
     data: { driverPay: { hoursMilli: number | null; amount: number | null } | null };
   };
@@ -745,7 +745,7 @@ test('a role without money sees the driver pay mode but no rate and no amount', 
     ).toBeInTheDocument();
     await user.click(within(drawer).getByRole('button', { name: t('common.actions.cancel') }));
 
-    // Sİ-007: the seeded hourly pay, without the rate and the amount.
+    // Sİ-007: the seeded hourly pay, the amount without the rate.
     await user.click(
       within(rowOf('Sİ-007')).getByRole('button', {
         name: t('fieldWork.journal.viewEntry', { docNo: 'Sİ-007' }),
@@ -753,10 +753,15 @@ test('a role without money sees the driver pay mode but no rate and no amount', 
     );
     const detail = await screen.findByRole('dialog', { name: /Sİ-007/ });
     expect(
-      within(detail).getByText(
-        t('fieldWork.detail.driverHoursMasked', { name: 'Elnur Məmmədov', hours: '6,50' }),
+      await within(detail).findByText(
+        t('fieldWork.detail.driverHoursAmount', {
+          name: 'Elnur Məmmədov',
+          hours: '6,50',
+          amount: formatMoney(5_200),
+        }).replaceAll(String.fromCharCode(160), ' '),
       ),
     ).toBeInTheDocument();
+    expect(within(detail).queryByText(/× 8/)).not.toBeInTheDocument();
     await user.click(within(detail).getByRole('button', { name: t('common.actions.close') }));
 
     await user.click(
@@ -772,8 +777,15 @@ test('a role without money sees the driver pay mode but no rate and no amount', 
     await waitFor(() =>
       expect(answers.some((answer) => answer.data.driverPay?.hoursMilli === 6500)).toBe(true),
     );
-    expect(answers.at(-1)?.data.driverPay?.amount).toBeNull();
-    expect(within(dialog).queryByText(/^Sürücü haqqı/)).not.toBeInTheDocument();
+    expect(answers.at(-1)?.data.driverPay?.amount).toBe(5_200);
+    const box = await within(dialog).findByText(/^Sürücü haqqı/);
+    expect(box.closest('p')).toHaveTextContent(
+      `Sürücü haqqı: ${formatMoney(5_200)} — Elnur Məmmədov. İşçiyə borc (veriləcək) yazılır`.replaceAll(
+        String.fromCharCode(160),
+        ' ',
+      ),
+    );
+    expect(box.closest('p')).not.toHaveTextContent('motor-saat');
   } finally {
     server.events.removeListener('response:mocked', onResponse);
   }

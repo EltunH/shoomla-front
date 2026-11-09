@@ -290,26 +290,28 @@ function MachineBox({ entry }: { entry: WorkEntry }) {
       lines: fuel.length ? fuel : [t('fieldWork.detail.fuelNone')],
     },
   ];
-  // «Sürücü» (P:15186-15188): the name, plus the backend's figures for an hourly driver with hours (AN-64); the rate
-  // and the amount are left out when masked.
+  // «Sürücü» (P:15183-15184): the name, plus the backend's figures for an hourly driver with hours (AN-64); a role
+  // without money read gets the amount without the rate (owner Q27 b, 2026-11-08).
   const pay = entry.driverPay;
   if (entry.driverName) {
     const hours = pay?.mode === 'HOURLY' && pay.hoursMilli ? pay.hoursMilli : null;
     const options = { name: entry.driverName, hours: formatQuantity(hours ?? 0, null) };
-    rows.push({
-      key: t('fieldWork.detail.driverRow'),
-      lines: [
-        hours === null
-          ? entry.driverName
-          : pay?.rate == null || pay.amount === null
-            ? t('fieldWork.detail.driverHoursMasked', options)
-            : t('fieldWork.detail.driverHours', {
-                ...options,
-                rate: formatMoney(pay.rate),
-                amount: formatMoney(pay.amount),
-              }),
-      ],
-    });
+    const line = () => {
+      if (hours === null) return entry.driverName ?? '';
+      if (pay?.amount == null) return t('fieldWork.detail.driverHoursMasked', options);
+      if (pay.rate === null) {
+        return t('fieldWork.detail.driverHoursAmount', {
+          ...options,
+          amount: formatMoney(pay.amount),
+        });
+      }
+      return t('fieldWork.detail.driverHours', {
+        ...options,
+        rate: formatMoney(pay.rate),
+        amount: formatMoney(pay.amount),
+      });
+    };
+    rows.push({ key: t('fieldWork.detail.driverRow'), lines: [line()] });
   }
   return (
     <div className="mt-3 rounded-[10px] border border-divider bg-canvas px-3 py-[10px]">
