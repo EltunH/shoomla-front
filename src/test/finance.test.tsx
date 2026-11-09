@@ -2772,6 +2772,59 @@ test('Xərc-izahat: a variety row filters it, a record opens its split and its l
   await screen.findByText(t('finance.maya.explain.pickVariety'));
 });
 
+test('Q55 b: a variety or kvartal explain click brings Xərc-izahat into view; a fruit row click does not (owner 2026-11-08)', async () => {
+  const scrolled: { node: Element; options: ScrollIntoViewOptions | boolean | undefined }[] = [];
+  const original = Element.prototype.scrollIntoView;
+  Element.prototype.scrollIntoView = function (
+    this: Element,
+    options?: ScrollIntoViewOptions | boolean,
+  ) {
+    scrolled.push({ node: this, options });
+  };
+  try {
+    signInAs('sahib@shoomla.az');
+    const { user } = renderApp(`${MODULE_PATHS.finance}?tab=cost-price`);
+    const fruit = await screen.findByRole('button', { name: /^Alma.*sort/ });
+    await user.click(fruit);
+    expect(scrolled).toHaveLength(0);
+    await user.click(screen.getAllByTitle(t('finance.maya.explainVariety'))[0]!);
+    await waitFor(() => expect(scrolled).toHaveLength(1));
+    const card = scrolled[0]!.node;
+    expect(within(card as HTMLElement).getByText(/Xərc-izahat/)).toBeInTheDocument();
+    expect(scrolled[0]!.options).toEqual({ behavior: 'smooth', block: 'start' });
+    // The same sort again scrolls again.
+    await user.click(screen.getAllByTitle(t('finance.maya.explainVariety'))[0]!);
+    await waitFor(() => expect(scrolled).toHaveLength(2));
+    // The kvartal table click too (its sort rows open under the kvartal).
+    await user.click(screen.getByRole('button', { name: 'Alma bağı · Kvartal 1' }));
+    await user.click(screen.getAllByTitle(t('finance.maya.explainRow'))[0]!);
+    await waitFor(() => expect(scrolled).toHaveLength(3));
+  } finally {
+    Element.prototype.scrollIntoView = original;
+  }
+});
+
+test('Q55 b: with reduced motion the jump is instant', async () => {
+  const calls: (ScrollIntoViewOptions | boolean | undefined)[] = [];
+  const original = Element.prototype.scrollIntoView;
+  const media = window.matchMedia;
+  Element.prototype.scrollIntoView = (options?: ScrollIntoViewOptions | boolean) => {
+    calls.push(options);
+  };
+  window.matchMedia = (query: string) =>
+    ({ matches: query.includes('prefers-reduced-motion'), media: query }) as MediaQueryList;
+  try {
+    signInAs('sahib@shoomla.az');
+    const { user } = renderApp(`${MODULE_PATHS.finance}?tab=cost-price`);
+    await user.click(await screen.findByRole('button', { name: /^Alma.*sort/ }));
+    await user.click(screen.getAllByTitle(t('finance.maya.explainVariety'))[0]!);
+    await waitFor(() => expect(calls).toEqual([{ behavior: 'auto', block: 'start' }]));
+  } finally {
+    Element.prototype.scrollIntoView = original;
+    window.matchMedia = media;
+  }
+});
+
 test('Maya mock: Xərc-izahat foots to the qəpik, and a variety average equals the table', async () => {
   signInAs('sahib@shoomla.az');
   configureApiAuth(createSessionBridge(() => undefined));

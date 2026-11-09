@@ -17,6 +17,17 @@ initI18n('az');
 // default 1 s of findBy*, so async queries wait up to 6 s (3 s still failed with the machine busy: 3.5 s and 5.3 s
 // first headings measured on 2026-11-08).
 configure({ asyncUtilTimeout: 6000 });
+// jsdom has no scrollIntoView or matchMedia (every browser has them); tests that check a scroll or a media query
+// replace them themselves.
+// (jsdom declares matchMedia but leaves it undefined, so the check reads the value, not the key.)
+if (!(Element.prototype as Partial<Element>).scrollIntoView) {
+  Object.assign(Element.prototype, { scrollIntoView: () => undefined });
+}
+if (!(window as Partial<Window>).matchMedia) {
+  Object.assign(window, {
+    matchMedia: (media: string) => ({ matches: false, media }) as MediaQueryList,
+  });
+}
 
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => {

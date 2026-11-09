@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next';
 import { CalendarRange, Calculator, ChevronRight, TrendingUp } from 'lucide-react';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import { canSee, useCurrentUser } from '@/features/auth';
@@ -72,9 +72,18 @@ export function CostPriceView({ farmId }: { farmId: string | null }) {
     setFilters(next);
     setLimit(MAYA_PAGE);
   };
-  // The category stays, as in the prototype (P:12008): only kvartal, variety, type and search are set.
-  const explain = (parcelId: string, varietyId: string) =>
+  // The category stays, as in the prototype (P:12008): only kvartal, variety, type and search are set. The card is then
+  // brought into view, which the prototype does not do (owner Q55 b, 2026-11-08).
+  const explainId = useId();
+  const explain = (parcelId: string, varietyId: string) => {
     changeFilters({ ...filters, parcelId, varietyId, type: '', q: '' });
+    requestAnimationFrame(() => {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document
+        .getElementById(explainId)
+        ?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    });
+  };
   if (maya.isError) return <ErrorState error={maya.error} onRetry={() => void maya.refetch()} />;
   if (!data) return <ListSkeleton rows={6} />;
   const isEmpty = data.fruits.length === 0 && data.parcels.length === 0;
@@ -138,6 +147,7 @@ export function CostPriceView({ farmId }: { farmId: string | null }) {
         )}
       </section>
       <MayaExplain
+        id={explainId}
         farmId={farmId}
         parcels={data.parcels}
         filters={filters}

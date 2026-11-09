@@ -60,6 +60,7 @@ function useLineChip() {
  * average come from the backend; a category narrows the rows, never the average (P:12509).
  */
 export function MayaExplain({
+  id,
   farmId,
   parcels,
   filters,
@@ -67,6 +68,8 @@ export function MayaExplain({
   onFilters,
   onMore,
 }: {
+  /** The card's id: a variety or kvartal click scrolls to it (owner Q55 b). */
+  id: string;
   farmId: string | null;
   parcels: MayaParcel[];
   filters: MayaFilters;
@@ -96,7 +99,11 @@ export function MayaExplain({
   const isFiltered = Object.values(filters).some((value) => value.trim());
 
   return (
-    <section className="rounded-card border border-border bg-surface p-[18px]">
+    // scroll-mt: the sticky 60 px top bar must not cover the card's title after the scroll.
+    <section
+      id={id}
+      className="scroll-mt-[72px] rounded-card border border-border bg-surface p-[18px]"
+    >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-[10px]">
         <h2 className="flex items-center gap-2 text-input font-semibold text-ink">
           <ListTree aria-hidden className="size-4 text-brand-600" />
