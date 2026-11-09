@@ -9,7 +9,7 @@ import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Field, Input, Modal, Select, toast } from '@/shared/ui';
+import { Button, ErrorState, Field, Input, Modal, Select, toast } from '@/shared/ui';
 import {
   useCancelOpeningBalanceMutation,
   useCreateOpeningBalanceMutation,
@@ -27,16 +27,31 @@ const TOGGLE =
   'min-h-10 flex-1 cursor-pointer rounded-[8px] border text-[13px] font-semibold transition-colors';
 
 /**
- * A typed manat amount as the prototype reads it (`_pnum`, live B1-7): spaces dropped, comma or point, any decimals;
- * qepik rounded half up on the decimal digits («12,345» → 1 235). null when it is no positive number.
+ * A typed manat amount as the prototype reads it (`_pnum`, P:8379-8381; gate G-2): spaces between thousands dropped;
+ * with both «,» and «.» the last one is the decimal point; several of one kind are thousands («1.234.567»), a single
+ * one is the decimal point. Qepik rounded half up («12,345» → 1 235). App decision (gate G-3): anything else in the
+ * text («12abc», «+5», «1e3») is refused where the prototype keeps the leading number. null when it is no positive amount.
  */
 function parseManat(text: string): number | null {
-  const plain = text.replace(/[\s\u00a0]/g, '').replace(',', '.');
-  const match = /^(\d+)(?:\.(\d+))?$/.exec(plain);
+  const plain = text.replace(/(\d)[\s\u00a0\u202f]+(?=\d{3}(?!\d))/g, '$1').trim();
+  if (!/^[\d.,]+$/.test(plain) || !/\d/.test(plain)) return null;
+  const comma = plain.lastIndexOf(',');
+  const point = plain.lastIndexOf('.');
+  const count = (mark: string) => plain.split(mark).length - 1;
+  let normal = plain;
+  if (comma >= 0 && point >= 0) {
+    const at = Math.max(comma, point);
+    normal = `${plain.slice(0, at).replace(/[.,]/g, '')}.${plain.slice(at + 1).replace(/[.,]/g, '')}`;
+  } else if (comma >= 0) {
+    normal = count(',') > 1 ? plain.replace(/,/g, '') : plain.replace(',', '.');
+  } else if (count('.') > 1) {
+    normal = plain.replace(/\./g, '');
+  }
+  const match = /^(\d*)(?:\.(\d*))?$/.exec(normal);
   if (!match) return null;
   const digits = (match[2] ?? '').padEnd(3, '0');
   const qepik =
-    Number(match[1]) * 100 + Number(digits.slice(0, 2)) + (Number(digits[2]) >= 5 ? 1 : 0);
+    Number(match[1] || 0) * 100 + Number(digits.slice(0, 2)) + (Number(digits[2]) >= 5 ? 1 : 0);
   return qepik > 0 ? qepik : null;
 }
 
@@ -87,19 +102,21 @@ export function OpeningBalanceDialog({
     (row) => row.status === 'ACTIVE' && row.partyId === partyId && row.direction === direction,
   );
   // The first unmet rule, shown live from the open like the prototype (P:15896-15903, live B1-4).
-  const error = !partyId
-    ? t('finance.opening.errors.party')
-    : amount === null
-      ? t('finance.opening.errors.amount')
-      : !date
-        ? t('finance.opening.errors.dateEmpty')
-        : date > todayIso()
-          ? t('finance.opening.errors.dateFuture')
-          : twin
-            ? t('finance.opening.errors.duplicate', { amount: formatMoney(twin.amount) })
-            : lockDate !== null && date <= lockDate
-              ? t('finance.opening.errors.locked')
-              : null;
+  const error = !list.data
+    ? ''
+    : !partyId
+      ? t('finance.opening.errors.party')
+      : amount === null
+        ? t('finance.opening.errors.amount')
+        : !date
+          ? t('finance.opening.errors.dateEmpty')
+          : date > todayIso()
+            ? t('finance.opening.errors.dateFuture')
+            : twin
+              ? t('finance.opening.errors.duplicate', { amount: formatMoney(twin.amount) })
+              : lockDate !== null && date <= lockDate
+                ? t('finance.opening.errors.locked')
+                : null;
 
   const switchDirection = (next: Direction) => {
     setDirection(next);
@@ -107,7 +124,7 @@ export function OpeningBalanceDialog({
   };
 
   const save = () => {
-    if (error || amount === null) return;
+    if (error !== null || amount === null) return;
     return create.mutateAsync(
       {
         farmId,
@@ -176,7 +193,7 @@ export function OpeningBalanceDialog({
       description={<span className="block leading-[18px]">{t('finance.opening.text')}</span>}
       headerAction={closeButton}
     >
-      {/* 16px under the header (P:3333 margin-top), 18px card padding at the bottom (P:3328). */}
+      {/* 16px under the header (P:3334 margin-top), 18px card padding at the bottom (P:3328). */}
       <div className="mt-0.5 -mb-0.5">
         {cancelling ? (
           <div className="flex flex-col gap-3">
@@ -213,8 +230,10 @@ export function OpeningBalanceDialog({
                 {t('finance.opening.back')}
               </Button>
               <Button
+                variant="danger"
                 size="lg"
-                className="min-h-11"
+                // P:17123: red, no hover change.
+                className="min-h-11 hover:bg-danger"
                 onClick={() => inFlight.run(confirmCancel)}
                 disabled={reason.trim().length < REASON_MIN}
                 loading={inFlight.pending}
@@ -306,8 +325,12 @@ export function OpeningBalanceDialog({
                 />
               )}
             </Field>
+            {list.isError && (
+              // Gate G-4: without the list the duplicate check cannot run, so «Yaz» stays off.
+              <ErrorState error={list.error} onRetry={() => void list.refetch()} />
+            )}
             {error && (
-              // The amber box of P:3352.
+              // The amber box of P:3342.
               <p
                 role="status"
                 className="rounded-control border border-warning-border bg-warning-tint px-[11px] py-2 text-label text-warning"
@@ -327,7 +350,8 @@ export function OpeningBalanceDialog({
               </Button>
               <Button
                 size="lg"
-                className="min-h-11"
+                // P:17120: no hover change.
+                className="min-h-11 hover:bg-brand-600"
                 onClick={() => inFlight.run(save)}
                 disabled={error !== null}
                 loading={inFlight.pending}
@@ -416,7 +440,7 @@ export function OpeningBalanceButton({ direction }: { direction: Direction }) {
         type="button"
         title={t('finance.opening.buttonTitle')}
         onClick={() => setOpen(true)}
-        className="min-h-8 cursor-pointer rounded-[8px] border border-border bg-surface px-[10px] py-1.5 text-label font-semibold text-ink-2 hover:bg-canvas"
+        className="min-h-8 cursor-pointer rounded-[8px] border border-border bg-surface px-[10px] py-1.5 text-label font-semibold text-ink-2 hover:brightness-[0.955]"
       >
         {t('finance.opening.button')}
       </button>

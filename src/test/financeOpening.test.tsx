@@ -1,5 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
+import { http, HttpResponse } from 'msw';
 import { todayIso } from '@/features/plantings';
 import { FARM_SETTINGS } from '@/mocks/fixtures';
 import { MODULE_PATHS } from '@/shared/config/routes';
@@ -119,6 +120,51 @@ test('I-9, I-10, I-12: each error in order, live, and «Yaz» green only without
   fireEvent.change(date(dialog), { target: { value: '2099-01-01' } });
   expect(within(dialog).getByText(o('errors.dateFuture'))).toBeVisible();
   expect(save(dialog)).toBeDisabled();
+});
+
+test('I-9 (gate G-2, G-3): the amount reads like `_pnum` (P:8379-8381); a junk tail is refused (app decision)', async () => {
+  const { user, dialog } = await openModal();
+  await user.selectOptions(party(dialog), 'Bakı Marketləri ASC');
+  for (const good of ['1,250.50', '1.250,50', '1.234.567', '5.', '.5', '1 250,50', '12,345']) {
+    fireEvent.change(amount(dialog), { target: { value: good } });
+    expect(within(dialog).queryByText(o('errors.amount'))).toBeNull();
+    expect(save(dialog)).toBeEnabled();
+  }
+  for (const junk of ['12abc', '+5', '1e3', '0,001']) {
+    fireEvent.change(amount(dialog), { target: { value: junk } });
+    expect(within(dialog).getByText(o('errors.amount'))).toBeVisible();
+  }
+  fireEvent.change(amount(dialog), { target: { value: '1.234.567' } });
+  await user.click(save(dialog));
+  await screen.findByText(o('saved'));
+  const list = within(within(dialog).getByRole('list', { name: o('listTitle') }));
+  expect(list.getByText(money(123_456_700))).toBeVisible();
+});
+
+test('I-24 (gate G-4): a failed list read shows the error and keeps «Yaz» off', async () => {
+  server.use(
+    http.get('*/v1/parties/opening-balances', () =>
+      HttpResponse.json({ error: { code: 'INTERNAL', message: 'x' } }, { status: 500 }),
+    ),
+  );
+  const { user, dialog } = await openModal();
+  await user.selectOptions(party(dialog), 'Bakı Marketləri ASC');
+  fireEvent.change(amount(dialog), { target: { value: '10' } });
+  expect(
+    await within(dialog).findByRole('button', { name: t('common.actions.retry') }),
+  ).toBeVisible();
+  expect(save(dialog)).toBeDisabled();
+});
+
+test('I-18 (gate G-1): «Ləğv et» is the red action once the reason has 3 letters (P:17123)', async () => {
+  const { user, dialog } = await openModal();
+  await user.selectOptions(party(dialog), 'Aaf Meyvə MMC');
+  fireEvent.change(amount(dialog), { target: { value: '50' } });
+  await user.click(save(dialog));
+  await screen.findByText(o('saved'));
+  await user.click(within(dialog).getByRole('button', { name: o('cancel') }));
+  await user.type(within(dialog).getByLabelText(o('reason')), 'Səhv');
+  expect(within(dialog).getByRole('button', { name: o('cancelConfirm') })).toHaveClass('bg-danger');
 });
 
 test('I-12: a date in the closed period says so (P:15903)', async () => {
