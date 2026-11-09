@@ -458,7 +458,13 @@ Status: in_progress (owner 2026-11-08 answered Q25-Q69 and N1-N6, `MORNING_QUEST
    `docs/inventory/drafts/`), then ONE fresh-agent gate over all 8 S2 drafts, then move them to `docs/inventory/` as
    complete. Note: a git worktree with a junctioned node_modules must have the junction removed before
    `git worktree remove` (2026-11-08 it deleted node_modules contents; restored with `npm ci`).
-3. S3 group B (`docs/inventory/drafts/A4-group-b-status.md`): B0 AN rows, then B1.., with N2 a (registry import /
+3. S4 request buttons (owner 2026-11-09, «yaddan çıxmasın»): every button that sends a request (add, save, edit,
+   delete, pay, void, approve, complete …) disables at the click, shows a spinner inside (same size, label kept), and
+   re-enables after the answer (success or error); never two requests from one button. Plan: list every request
+   button of the app first (inventory), then one shared `Button` loading mode (spinner, `disabled`, `aria-busy`) and
+   a synchronous in-flight guard, then move every button onto it, each with a red/green test (double click on a slow
+   clock) and a live check; gate. Done before S3. Status: pending
+4. S3 group B (`docs/inventory/drafts/A4-group-b-status.md`): B0 AN rows, then B1.., with N2 a (registry import /
    export on the mock), N3 a (bell hidden, check the prototype matrix first), N4 a (live trees next to capacity), N5 a
    (term per farm), N6 a (M-04 / FW-14 imports on the mock); N1 a waits for Phase SA. Status: pending
 

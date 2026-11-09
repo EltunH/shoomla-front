@@ -709,3 +709,22 @@ Letters refer to each question's default (a) and alternatives (b, c).
   find no «Sİ-01» line (P:10855; measured «si-08» → 0).
 - App: Azerbaijani lower-casing (`toLocaleLowerCase('az')`), so «si-01» finds «Sİ-01».
 - Default applied: a) keep the app (finds it). Alternative: b) copy the prototype exactly.
+
+### Q70 - Gəlir: a sold fruit without a maya (S2 gate finance-income-maya-per-fruit G-1) - ANSWERED 2026-11-09 (a)
+
+- After Q54 a the maya is per fruit; a sold fruit with no harvest fact (f1: 0,3 t «Armud»; «Bütün bağlar»: 5,3 t of
+  8,5 t) had no cost, so its whole sale went into the margin, and the card did not say so. The prototype put one
+  blended maya on every sold kq (P:12701-12705).
+- Owner answer a: the maya of sold and the margin cover only the sales with a maya; the card names the rest, «{t}
+  satışın ({fruits}) mayası yoxdur — marjaya daxil deyil». Alternatives were b) the blended maya on them (prototype),
+  c) «—» for maya and margin when any sale has no maya.
+
+### Q71 - Gəlir under «Bütün bağlar»: the live maya per orchard × fruit (S2 gate G-2) - ANSWERED 2026-11-09 (a)
+
+- Owner answer a: one clause per orchard × fruit («Quba Bağı · Alma …»), as `sources/wiki/Decisions.md:32` says; a
+  single orchard keeps the fruit name only. Alternative was b) one clause per fruit over all orchards.
+
+### Owner rule 2026-11-09 - request buttons
+
+- Every button that sends a request disables at the click, shows a spinner inside and re-enables after the answer;
+  no button sends twice. `task_plan.md` Phase S item S4.
