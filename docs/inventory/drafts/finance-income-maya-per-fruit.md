@@ -43,8 +43,29 @@ Tests: `src/test/finance.test.tsx` «Q54 a: …» (three) red before the code 20
 blended), green after. Seed effect, on purpose: f1 sells 3,2 t of apple (GS-001, GS-002) and 300 kq «Armud» (GS-004),
 which has no harvest fact; the old blend put the apple maya on the pear too («Maya (satılan)» 1 536,78 ₼), now only the
 apple weight counts (1 405,06 ₼) and the note says «satılan 3,2 t» (was 3,5 t). A sale belongs to a fruit by its variety
-name, as the Maya tab's sale price. I-5: under «Bütün bağlar» one clause per fruit over the orchards (the Maya tab lists
-orchard × fruit); if the owner wants orchard × fruit here too, that is a new question. Live 2026-11-09
+name, as the Maya tab's sale price. I-5 was one clause per fruit over the orchards; replaced by I-7 (owner Q71 a). Live 2026-11-09
 (`scripts/parity/s2/income-maya-fruit.mjs`): 1280 seed «Canlı maya 0,4391 ₼/kq … satılan 3,2 t-a tətbiq olunub …»;
 1280 and 390 with a peach harvest and sale injected «Canlı maya: Alma 0,4391 ₼/kq · satılan 3,2 t; Şaftalı 0,2998 ₼/kq ·
 satılan 1 t (…)», no horizontal scroll at 390. Backend: AN-100 gets `costPerKgByFruit`.
+
+## Gate round 1 fixes (owner Q70 a, Q71 a, 2026-11-09)
+
+Round 1 (`docs/inventory/gates/finance-income-maya-per-fruit.md`) G-1: a sold fruit with no maya went into the margin at
+no cost, unsaid; G-2: «Bütün bağlar» merged a fruit over the orchards. The owner answered Q70 a and Q71 a.
+
+| id  | element                                                                                                                                                        | prototype                         | status | ref                                                 | gap                                                  |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ------ | --------------------------------------------------- | ---------------------------------------------------- |
+| I-6 | The sales with no maya are out of the maya of sold and the margin; the card says «{t} satışın ({fruits}) mayası yoxdur — maya dəyərinə və marjaya daxil deyil» | P:12701-12705 (blend on every kq) | built  | src/features/finance/components/IncomeCards.tsx:113 | owner Q70 a; mock src/mocks/handlers/finance.ts:3520 |
+| I-7 | «Bütün bağlar»: one clause per orchard × fruit («Quba Bağı · Alma …»), also when there is one, and the orchard in the no-maya list                             | P:12705 (no orchard)              | built  | src/features/finance/components/IncomeCards.tsx:49  | owner Q71 a; mock src/mocks/handlers/finance.ts:3503 |
+| I-8 | The margin = the sales with a maya less their maya                                                                                                             | P:12701-12705                     | built  | src/mocks/handlers/finance.ts:3542                  | owner Q70 a                                          |
+
+| row     | input / action                       | expected result                                                                                                           | source | test                                               |
+| ------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | ------ | -------------------------------------------------- |
+| for I-6 | f1 seed (apple 3,2 t, pear 0,3 t)    | maya 1 405,06 ₼, margin 2 460 − 1 405,06 = 1 054,94 ₼; «0,3 t satışın (Armud) mayası yoxdur …»                            | Q70 a  | Q54 a + Q70 a: the live maya per fruit; …          |
+| for I-6 | a peach sale without a peach harvest | no peach clause; the list «Armud, Şaftalı», 1,3 t                                                                         | Q70 a  | Q70 a: a fruit sold without a harvest fact …       |
+| for I-7 | «Bütün bağlar»                       | «Canlı maya: Quba Bağı · Alma 0,4391 ₼/kq · satılan 3,2 t (…)»; «5,3 t satışın (Quba Bağı · Armud, Şamaxı Bağı · Alma) …» | Q71 a  | Q71 a: under «Bütün bağlar» …; the Gəlir note test |
+| for I-8 | same                                 | the margin card 1 054,94 ₼                                                                                                | Q70 a  | live                                               |
+
+Tests red on the round 1 code 2026-11-09 (no `uncosted`, no `farmName`), green after. Live 2026-11-09
+(`scripts/parity/s2/income-maya-fruit.mjs` 1280 seed, 1280 all, 390 all): the texts above, the cards «Maya dəyəri
+1 405,06 ₼», «Xalis marja 1 054,94 ₼», no horizontal scroll at 390.

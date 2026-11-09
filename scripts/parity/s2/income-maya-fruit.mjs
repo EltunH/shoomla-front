@@ -1,15 +1,24 @@
 // S2 Q54 a live check: the Gəlir «Canlı maya» note per fruit. Seed (one fruit with harvest: Alma) and, with «peach»,
 // a Redhaven harvest on f1k4 and a sale injected into the page's own MSW db before the sign-in.
-// Usage: node scripts/parity/s2/income-maya-fruit.mjs [width] [seed|peach]
+// «all» selects «Bütün bağlar» (Q71 a); the sales without a maya get their own line (Q70 a).
+// Usage: node scripts/parity/s2/income-maya-fruit.mjs [width] [seed|peach|all]
 import { chromium } from '@playwright/test';
 
 const width = Number(process.argv[2] ?? 1280);
 const withPeach = process.argv[3] === 'peach';
+const allFarms = process.argv[3] === 'all';
 const browser = await chromium.launch();
 try {
   const page = await (await browser.newContext({ viewport: { width, height: 900 } })).newPage();
   await page.goto('http://localhost:5173/finance?tab=income');
   await page.getByLabel('E-poçt').waitFor();
+  if (allFarms) {
+    await page.evaluate(() =>
+      localStorage.setItem('shoomla.farm-scope', JSON.stringify({ state: { selection: 'all' }, version: 1 })),
+    );
+    await page.reload();
+    await page.getByLabel('E-poçt').waitFor();
+  }
   if (withPeach) {
     const added = await page.evaluate(async () => {
       const url = performance.getEntriesByType('resource').map((e) => e.name).find((n) => n.includes('/src/mocks/db.ts'));
@@ -34,6 +43,10 @@ try {
   const note = page.getByText(/^Canlı maya/).first();
   await note.waitFor();
   console.log('note:', (await note.innerText()).replace(/\s+/g, ' '));
+  const rest = page.getByText(/mayası yoxdur/).first();
+  console.log('uncosted:', (await rest.count()) ? (await rest.innerText()).replace(/\s+/g, ' ') : 'none');
+  const card = async (label) => (await page.getByText(label, { exact: true }).first().locator('xpath=..').innerText()).replace(/\s+/g, ' ');
+  console.log('cost card:', await card('Maya dəyəri').catch(() => 'n/a'), '| margin card:', await card('Xalis marja').catch(() => 'n/a'));
   const box = await note.boundingBox();
   console.log('note box width:', Math.round(box?.width ?? 0), 'page scroll width:', await page.evaluate(() => document.documentElement.scrollWidth));
 } finally {

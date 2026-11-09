@@ -3482,34 +3482,56 @@ export const financeHandlers = [
     const balance = productBalance(farmIds);
     const harvestedGram = balance.reduce((sum, row) => sum + row.harvestedGram, 0);
     const soldGram = balance.reduce((sum, row) => sum + row.soldGram, 0);
-    // The live maya per fruit (owner Q54 a, 2026-11-08; Decisions.md:32 «bağ×meyvə çəkili orta»; the prototype blends
-    // every fruit, P:12700-12705): the Maya tab's orchard × fruit rows, merged by fruit, each on its own sold weight (a
-    // sale belongs to a fruit by its variety name, as the Maya tab's sale price, P:12531). A sold fruit without harvest
-    // facts has no maya and no cost.
-    const byFruit = new Map<string, { cost: number; harvestGram: number; soldGram: number }>();
-    for (const fruit of mayaOverview(farmIds).fruits) {
-      const farmId = fruit.key.split('|')[0];
-      const names = fruit.varieties.map((variety) => variety.name);
-      const soldGram = sales
-        .filter((row) => row.farmId === farmId && names.some((name) => row.product?.endsWith(name)))
-        .reduce((sum, row) => sum + (row.quantityGram ?? 0), 0);
-      const found = byFruit.get(fruit.productName) ?? { cost: 0, harvestGram: 0, soldGram: 0 };
-      byFruit.set(fruit.productName, {
-        cost: found.cost + fruit.cost,
-        harvestGram: found.harvestGram + fruit.harvestGram,
-        soldGram: found.soldGram + soldGram,
-      });
-    }
-    const fruitRows = [...byFruit.entries()]
-      .filter(([, row]) => row.harvestGram > 0 && row.soldGram > 0)
-      .map(([productName, row]) => ({
-        productName,
-        costPerKgE4: perKgE4(row.cost, row.harvestGram) ?? 0,
-        quantityGram: row.soldGram,
-        cost: Math.round((row.cost * row.soldGram) / row.harvestGram),
-      }))
-      .toSorted((a, b) => a.productName.localeCompare(b.productName, 'az'));
+    // The live maya per orchard × fruit (owner Q54 a 2026-11-08, Q71 a 2026-11-09; Decisions.md:32 «bağ×meyvə çəkili
+    // orta»; the prototype blends every fruit, P:12700-12705): the Maya tab's orchard × fruit rows, each on its own sold
+    // weight (a sale belongs to a fruit by its variety name, as the Maya tab's sale price, P:12531). The sales of a
+    // fruit with no harvest fact have no maya: out of the maya of sold and the margin, named apart (owner Q70 a).
+    const costed = new Set<(typeof sales)[number]>();
+    const fruitRows = mayaOverview(farmIds)
+      .fruits.filter((fruit) => fruit.harvestGram > 0)
+      .flatMap((fruit) => {
+        const farmId = fruit.key.split('|')[0];
+        const names = fruit.varieties.map((variety) => variety.name);
+        const sold = sales.filter(
+          (row) => row.farmId === farmId && names.some((name) => row.product?.endsWith(name)),
+        );
+        const soldGram = sold.reduce((sum, row) => sum + (row.quantityGram ?? 0), 0);
+        if (soldGram === 0) return [];
+        for (const row of sold) costed.add(row);
+        return [
+          {
+            farmName: farmIds.length > 1 ? fruit.farmName : null,
+            productName: fruit.productName,
+            costPerKgE4: perKgE4(fruit.cost, fruit.harvestGram) ?? 0,
+            quantityGram: soldGram,
+            cost: Math.round((fruit.cost * soldGram) / fruit.harvestGram),
+            amount: sold.reduce((sum, row) => sum + row.amount, 0),
+          },
+        ];
+      })
+      .toSorted(
+        (a, b) =>
+          (a.farmName ?? '').localeCompare(b.farmName ?? '', 'az') ||
+          a.productName.localeCompare(b.productName, 'az'),
+      );
     const cost = fruitRows.length ? fruitRows.reduce((sum, row) => sum + row.cost, 0) : null;
+    const costedAmount = fruitRows.reduce((sum, row) => sum + row.amount, 0);
+    const rest = sales.filter((row) => !costed.has(row));
+    const uncosted = rest.length
+      ? {
+          // «Bütün bağlar» names the orchard too, as the clauses (owner Q71 a).
+          products: [
+            ...new Set(
+              rest.map((row) => {
+                const fruit = (row.product ?? '').split(' — ')[0] ?? '';
+                return farmIds.length > 1 ? `${farmName(row.farmId)} · ${fruit}` : fruit;
+              }),
+            ),
+          ].toSorted((a, b) => a.localeCompare(b, 'az')),
+          quantityGram: rest.reduce((sum, row) => sum + (row.quantityGram ?? 0), 0),
+          amount: rest.reduce((sum, row) => sum + row.amount, 0),
+        }
+      : null;
     const local = sales.filter((row) => !row.isExport);
     const exported = sales.filter((row) => row.isExport);
     return ok({
@@ -3517,13 +3539,15 @@ export const financeHandlers = [
       quantityGram,
       averagePrice: quantityGram > 0 ? Math.round((salesTotal * 1000) / quantityGram) : null,
       cost,
-      margin: cost === null ? null : salesTotal - cost,
+      margin: cost === null ? null : costedAmount - cost,
       costPerKgE4: fruitRows.length === 1 ? (fruitRows[0]?.costPerKgE4 ?? null) : null,
-      costPerKgByFruit: fruitRows.map(({ productName, costPerKgE4, quantityGram: gram }) => ({
-        productName,
-        costPerKgE4,
-        quantityGram: gram,
+      costPerKgByFruit: fruitRows.map((row) => ({
+        farmName: row.farmName,
+        productName: row.productName,
+        costPerKgE4: row.costPerKgE4,
+        quantityGram: row.quantityGram,
       })),
+      uncosted,
       channels: [
         ...(local.length ? [channelCard('LOCAL', local, salesTotal)] : []),
         ...(exported.length ? [channelCard('EXPORT', exported, salesTotal)] : []),

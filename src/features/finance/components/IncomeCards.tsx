@@ -39,12 +39,14 @@ export function SalesSummaryCard({
   const { t } = useTranslation();
   const money = (value: number | null | undefined) =>
     value === null || value === undefined ? '—' : formatMoney(value);
-  // «Canlı maya» per fruit (owner Q54 a, 2026-11-08): one fruit keeps the prototype sentence (P:12705) with that
-  // fruit's figure and sold weight; several list each; none (no harvest fact) the empty note (P:10197).
+  // «Canlı maya» per orchard × fruit (owner Q54 a 2026-11-08, Q71 a 2026-11-09): one keeps the prototype sentence
+  // (P:12705) with its figure and sold weight; several list each («Quba Bağı · Alma» under «Bütün bağlar»); none (no
+  // harvest fact) the empty note (P:10197).
   const costNote = ({ costPerKgByFruit: fruits }: IncomeSummary) => {
     const [only] = fruits;
     if (!only) return t('finance.income.costNoteEmpty');
-    if (fruits.length === 1) {
+    // Under «Bütün bağlar» even one clause names its orchard (Q71 a): the list form.
+    if (fruits.length === 1 && only.farmName === null) {
       return t('finance.income.costNote', {
         perKg: formatPerKg(only.costPerKgE4),
         tons: formatTons(only.quantityGram),
@@ -54,7 +56,7 @@ export function SalesSummaryCard({
       list: fruits
         .map((row) =>
           t('finance.income.costNoteFruit', {
-            fruit: row.productName,
+            fruit: row.farmName ? `${row.farmName} · ${row.productName}` : row.productName,
             perKg: formatPerKg(row.costPerKgE4),
             tons: formatTons(row.quantityGram),
           }),
@@ -107,6 +109,15 @@ export function SalesSummaryCard({
         </div>
       )}
       {summary && <p className="mt-[11px] text-[11px] text-subtle">{costNote(summary)}</p>}
+      {/* The sales with no maya are out of the maya of sold and the margin (owner Q70 a): say so. */}
+      {summary?.uncosted && (
+        <p className="mt-1 text-[11px] text-warning-strong">
+          {t('finance.income.uncostedNote', {
+            tons: formatTons(summary.uncosted.quantityGram),
+            products: summary.uncosted.products.join(', '),
+          })}
+        </p>
+      )}
       {denominator && (
         <div className="mt-[10px] flex items-start gap-2 rounded-[10px] border border-warning-border bg-warning-tint px-3 py-[9px]">
           <TriangleAlert aria-hidden className="mt-0.5 size-[15px] flex-none text-warning" />
