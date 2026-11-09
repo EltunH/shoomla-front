@@ -463,11 +463,15 @@ Status: in_progress (owner 2026-11-08 answered Q25-Q69 and N1-N6, `MORNING_QUEST
    uses both; tests `src/shared/ui/requestButton.test.tsx`). Inventory `docs/inventory/drafts/request-buttons.md` (61
    rows RB-1..RB-61, guard and gap per row). Next: move every row onto `useInFlight` + `loading`, module by module
    (registry → auth → land → materials → plantings → field-work → finance), each with a slow-clock double-click test seen
-   red first, then e2e and one gate. Note: ConfirmDialog callers must pass `mutateAsync` (a promise) to `onConfirm`, else
+   red first, then e2e and one gate. Progress 2026-11-09: registry `6736d11`, auth `50c79ac`, land `44d76c0`, materials `1719f2f`,
+   plantings `4b4c068`, field-work `1f07319` done (per-row table in the inventory «Migration»); finance next. Q73 (fields
+   that save on blur, default a: unchanged) and Q74 (close locked while a request runs, default a) filed. Status: complete
+   2026-11-09: finance `7a6cf79`, accessible name `eda4746`, gate fixes `3c362d0`; gate round 1 fail (G-1..G-11), round 2
+   pass (`docs/inventory/gates/request-buttons.md`); verify 725, e2e 42/42. Note: ConfirmDialog callers must pass `mutateAsync` (a promise) to `onConfirm`, else
    the guard reopens at once; four rows mint a new `clientUuid` per call (RB-6, RB-18, RB-31, RB-32).
 4. S3 group B (`docs/inventory/drafts/A4-group-b-status.md`): B0 AN rows, then B1.., with N2 a (registry import /
    export on the mock), N3 a (bell hidden, check the prototype matrix first), N4 a (live trees next to capacity), N5 a
-   (term per farm), N6 a (M-04 / FW-14 imports on the mock); N1 a waits for Phase SA. Status: pending
+   (term per farm), N6 a (M-04 / FW-14 imports on the mock); N1 a waits for Phase SA. Status: in_progress (started 2026-11-09)
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 

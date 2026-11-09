@@ -733,3 +733,19 @@ Letters refer to each question's default (a) and alternatives (b, c).
 
 - Every button that sends a request disables at the click, shows a spinner inside and re-enables after the answer;
   no button sends twice. `task_plan.md` Phase S item S4.
+
+### Q73 - S4: fields that save on change / blur (not buttons) - OPEN (default applied)
+
+- Three controls send a request without a button: the harvest window dates in «Alma · {sort}» (RB-27, every changed
+  date saves), «məhsuldar:» year on blur in the seasons panel (RB-28) and «Xatırlatma (gün)» on blur in the shipment
+  card (RB-44). Each already skips a value equal to the last one sent; RB-44 greys while saving.
+- Default applied: a) leave them as they are (the rule names buttons; no spinner in a field). Alternatives: b) grey
+  the field while it saves (RB-27, RB-28 like RB-44); c) b plus a small spinner at the field end.
+
+### Q74 - S4: «Ləğv» / close while a request runs - OPEN (default applied)
+
+- The rule says the button greys and spins; it does not say whether the dialog may be closed meanwhile. 17 dialogs
+  could be closed mid-request (their result toast was then lost or shown after the close).
+- Default applied: a) while the request runs, «Ləğv» / «Bağla» are greyed and Escape / outside click do nothing, like
+  ConfirmDialog already did; the dialog closes on success as before. Alternative: b) allow the close and keep the
+  result toast (the old season close / reopen behaviour, gate G-1).

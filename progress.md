@@ -53,6 +53,12 @@
 
 ## RESUME HERE (next session)
 
+Latest (2026-11-09 night): Phase S4 complete. Every request button (RB-1..RB-63) runs through `useInFlight` with a
+spinner and a locked dialog while it runs: registry `6736d11`, auth `50c79ac`, land `44d76c0`, materials `1719f2f`,
+plantings `4b4c068`, field-work `1f07319`, finance `7a6cf79`, accessible name `eda4746`, gate fixes `3c362d0`. Gate
+`docs/inventory/gates/request-buttons.md`: round 1 fail (G-1..G-11), round 2 pass. Verify 725, e2e 42/42. Q73, Q74 filed
+(defaults applied). NEXT: S3 audit group B from `docs/inventory/drafts/A4-group-b-status.md`, starting with B0.
+
 Latest (2026-11-09 evening): Phase S1 and S2 complete (all 8 S2 slices gated, 45 complete inventories, verify 666,
 e2e 42). S4 (owner rule: every request button disabled + spinner + one-request guard) is in progress: base committed
 (`dce4afb`), inventory `docs/inventory/drafts/request-buttons.md` (61 rows). NEXT: migrate the rows module by module as
