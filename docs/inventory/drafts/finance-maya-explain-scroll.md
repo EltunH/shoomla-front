@@ -34,9 +34,3 @@ before the code 2026-11-08 (no scroll call), green after; the earlier Xərc-izah
 `scrollIntoView`: `src/test/setup.ts` adds an empty one for the other tests. Live 2026-11-09
 (`scripts/parity/s2/maya-scroll.mjs`): 1280 and 390, fruit row click scrollY 0; sort click and kvartal row click put the
 «Xərc-izahat» title at 91 px, under the 60 px sticky bar.
-
-Tests: `src/test/finance.test.tsx` «Q55 b: a variety or kvartal explain click …» and «Q55 b: with reduced motion …» red
-before the code 2026-11-08 (no scroll call), green after; the earlier Xərc-izahat tests stay green. jsdom has no
-`scrollIntoView`: `src/test/setup.ts` adds an empty one for the other tests. Live 2026-11-09
-(`scripts/parity/s2/maya-scroll.mjs`): 1280 and 390, fruit row click scrollY 0; sort click and kvartal row click put the
-«Xərc-izahat» title at 91 px, under the 60 px sticky bar.
