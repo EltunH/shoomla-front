@@ -16,7 +16,14 @@ import { ok } from '@/mocks/respond';
 import { configureApiAuth } from '@/shared/api';
 import { env } from '@/shared/config/env';
 import { MODULE_PATHS, ROUTES } from '@/shared/config/routes';
-import { formatDate, formatKg, formatMoney, formatNumber, formatPerKg } from '@/shared/lib/format';
+import {
+  formatDate,
+  formatKg,
+  formatMoney,
+  formatNumber,
+  formatPerKg,
+  formatTons,
+} from '@/shared/lib/format';
 import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
 
@@ -2221,6 +2228,8 @@ const incomeSummary = {
   cost: 22_200,
   margin: 33_300,
   costPerKgE4: 1_500,
+  // One fruit: the note reads its figure and its sold weight (owner Q54 a).
+  costPerKgByFruit: [{ productName: 'Alma', costPerKgE4: 1_500, quantityGram: 2_500_000 }],
   channels: [{ key: 'EXPORT', amount: 44_400, count: 7, averagePrice: 90, sharePercent: 38 }],
   denominator: { harvestedGram: 1_000_000, soldGram: 2_300_000, ratio: 2.3 },
   writeOffs: { amount: 5_500, count: 2 },
@@ -2770,6 +2779,128 @@ test('Xərc-izahat: a variety row filters it, a record opens its split and its l
   await user.click(clear);
   // Back on the first key: the cached answer shows, no new request.
   await screen.findByText(t('finance.maya.explain.pickVariety'));
+});
+
+/** A peach harvest on f1k4 (Redhaven 2 t) and its sale, so the orchard has two fruits with harvest and sales. */
+function seedPeachHarvestAndSale({ harvest }: { harvest: boolean }) {
+  const apple = db.workEntries.find((entry) => entry.docNo === 'Sİ-007')!;
+  if (harvest) {
+    db.workEntries.push({
+      ...apple,
+      id: 'we-peach',
+      planId: 'wp-peach',
+      docNo: 'Sİ-990',
+      parcelId: 'f1k4',
+      harvest: [{ varietyId: 'var-f1-redhaven', quantityGram: 2_000_000 }],
+      machineId: null,
+      machineHoursMilli: null,
+      driverPay: null,
+      wageStatus: null,
+      wageShare: null,
+      wageTotal: null,
+      wageDocNo: null,
+    });
+  }
+  db.financeEvents.push({
+    ...db.financeEvents.find((item) => item.docNo === 'GS-002')!,
+    id: 'ev-gs-990',
+    docNo: 'GS-990',
+    product: 'Şaftalı — Redhaven',
+    quantityGram: 1_000_000,
+    amount: 120_000,
+  });
+}
+
+test('Q54 a: the income summary has the live maya per fruit, and the cost of sold adds them up (owner 2026-11-08, Decisions.md:32)', async () => {
+  signInAs('sahib@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  // One fruit (the seed): the apple figure on the apple sales only (GS-001, GS-002: 3,2 t); the 300 kq «Armud» sale
+  // has no harvest fact, so no maya (the old blend put the apple maya on it: 153 678).
+  const one = await financeApi.incomeSummary('f1');
+  expect(one.costPerKgByFruit).toEqual([
+    { productName: 'Alma', costPerKgE4: 4_391, quantityGram: 3_200_000 },
+  ]);
+  expect(one.cost).toBe(Math.round((3_200_000 * 197_586) / 4_500_000));
+
+  seedPeachHarvestAndSale({ harvest: true });
+  const two = await financeApi.incomeSummary('f1');
+  const fruits = (await financeApi.mayaOverview('f1')).fruits;
+  const peach = fruits.find((fruit) => fruit.productName === 'Şaftalı')!;
+  const apple = fruits.find((fruit) => fruit.productName === 'Alma')!;
+  expect(peach.harvestGram).toBe(2_000_000);
+  expect(two.costPerKgByFruit).toEqual([
+    { productName: 'Alma', costPerKgE4: apple.costPerKgE4, quantityGram: 3_200_000 },
+    { productName: 'Şaftalı', costPerKgE4: peach.costPerKgE4, quantityGram: 1_000_000 },
+  ]);
+  expect(two.cost).toBe(
+    Math.round((3_200_000 * apple.cost) / apple.harvestGram) +
+      Math.round((1_000_000 * peach.cost) / peach.harvestGram),
+  );
+  expect(two.margin).toBe(two.salesTotal - two.cost!);
+});
+
+test('Q54 a: a fruit sold without a harvest fact has no clause and no cost', async () => {
+  signInAs('sahib@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  seedPeachHarvestAndSale({ harvest: false });
+  const summary = await financeApi.incomeSummary('f1');
+  expect(summary.costPerKgByFruit.map((row) => row.productName)).toEqual(['Alma']);
+  expect(summary.cost).toBe(Math.round((3_200_000 * 197_586) / 4_500_000));
+});
+
+test('Q54 a: the Gəlir note names each fruit; one fruit keeps the prototype sentence (P:12705)', async () => {
+  const summary = (byFruit: { productName: string; costPerKgE4: number; quantityGram: number }[]) =>
+    http.get(`${env.apiBaseUrl}/v1/finance/income-summary`, () =>
+      ok({
+        salesTotal: 600_000,
+        quantityGram: 4_500_000,
+        averagePrice: 133,
+        cost: 200_000,
+        margin: 400_000,
+        costPerKgE4: byFruit.length === 1 ? byFruit[0]!.costPerKgE4 : null,
+        costPerKgByFruit: byFruit,
+        channels: [],
+        denominator: null,
+        writeOffs: null,
+      }),
+    );
+  server.use(
+    summary([
+      { productName: 'Alma', costPerKgE4: 4_391, quantityGram: 3_500_000 },
+      { productName: 'Şaftalı', costPerKgE4: 6_250, quantityGram: 1_000_000 },
+    ]),
+  );
+  signInAs('sahib@shoomla.az');
+  renderApp(`${MODULE_PATHS.finance}?tab=income`);
+  expect(
+    await screen.findByText(
+      t('finance.income.costNoteFruits', {
+        list: [
+          t('finance.income.costNoteFruit', {
+            fruit: 'Alma',
+            perKg: formatPerKg(4_391),
+            tons: formatTons(3_500_000),
+          }),
+          t('finance.income.costNoteFruit', {
+            fruit: 'Şaftalı',
+            perKg: formatPerKg(6_250),
+            tons: formatTons(1_000_000),
+          }),
+        ].join('; '),
+      }).replaceAll(String.fromCharCode(160), ' '),
+    ),
+  ).toBeInTheDocument();
+  cleanup();
+  server.use(summary([{ productName: 'Alma', costPerKgE4: 4_391, quantityGram: 3_500_000 }]));
+  renderApp(`${MODULE_PATHS.finance}?tab=income`);
+  expect(
+    await screen.findByText(
+      t('finance.income.costNote', {
+        perKg: formatPerKg(4_391),
+        tons: formatTons(3_500_000),
+      }).replaceAll(String.fromCharCode(160), ' '),
+    ),
+  ).toBeInTheDocument();
 });
 
 test('Q55 b: a variety or kvartal explain click brings Xərc-izahat into view; a fruit row click does not (owner 2026-11-08)', async () => {

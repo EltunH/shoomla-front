@@ -2507,6 +2507,8 @@
       "perKg": "{{price}}/kg",
       "costNote": "Live cost {{perKg}} (season costs ÷ harvest weight — your records) applied to the {{tons}} sold. Exact per-variety split: Expenses → Cost panel.",
       "costNoteEmpty": "No harvest or cost records for a live cost yet — cost comes from season costs ÷ harvest weight (Expenses → Cost panel).",
+      "costNoteFruits": "Live cost: {{list}} (season costs ÷ harvest weight — your records). Exact per-variety split: Expenses → Cost panel.",
+      "costNoteFruit": "{{fruit}} {{perKg}} · {{tons}} sold",
       "denominatorNone": "No denominator: {{sold}} sold but no completed harvest fact — the cost per kg cannot be calculated. Complete the harvest records in «Field work».",
       "denominatorHigh": "Doubtful denominator: sales are {{ratio}}× the harvest — harvested {{harvested}}, sold {{sold}}. The cost per kg comes out artificially high; add the missing harvest facts.",
       "writeOffs": "Losses — this year: {{amount}} · {{count}} records",

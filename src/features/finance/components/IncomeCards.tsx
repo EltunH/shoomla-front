@@ -39,6 +39,29 @@ export function SalesSummaryCard({
   const { t } = useTranslation();
   const money = (value: number | null | undefined) =>
     value === null || value === undefined ? '—' : formatMoney(value);
+  // «Canlı maya» per fruit (owner Q54 a, 2026-11-08): one fruit keeps the prototype sentence (P:12705) with that
+  // fruit's figure and sold weight; several list each; none (no harvest fact) the empty note (P:10197).
+  const costNote = ({ costPerKgByFruit: fruits }: IncomeSummary) => {
+    const [only] = fruits;
+    if (!only) return t('finance.income.costNoteEmpty');
+    if (fruits.length === 1) {
+      return t('finance.income.costNote', {
+        perKg: formatPerKg(only.costPerKgE4),
+        tons: formatTons(only.quantityGram),
+      });
+    }
+    return t('finance.income.costNoteFruits', {
+      list: fruits
+        .map((row) =>
+          t('finance.income.costNoteFruit', {
+            fruit: row.productName,
+            perKg: formatPerKg(row.costPerKgE4),
+            tons: formatTons(row.quantityGram),
+          }),
+        )
+        .join('; '),
+    });
+  };
   const denominator = summary?.denominator;
   const writeOffs = summary?.writeOffs;
   return (
@@ -83,16 +106,7 @@ export function SalesSummaryCard({
           </div>
         </div>
       )}
-      {summary && (
-        <p className="mt-[11px] text-[11px] text-subtle">
-          {summary.costPerKgE4 === null
-            ? t('finance.income.costNoteEmpty')
-            : t('finance.income.costNote', {
-                perKg: formatPerKg(summary.costPerKgE4),
-                tons: formatTons(summary.quantityGram),
-              })}
-        </p>
-      )}
+      {summary && <p className="mt-[11px] text-[11px] text-subtle">{costNote(summary)}</p>}
       {denominator && (
         <div className="mt-[10px] flex items-start gap-2 rounded-[10px] border border-warning-border bg-warning-tint px-3 py-[9px]">
           <TriangleAlert aria-hidden className="mt-0.5 size-[15px] flex-none text-warning" />

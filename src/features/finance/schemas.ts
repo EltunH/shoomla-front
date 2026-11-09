@@ -707,6 +707,19 @@ export const incomeSummarySchema = z.object({
   margin: z.number().int().nullable(),
   /** «Canlı maya» of the note (P:12535), ₼/kq × 10⁴; null while no harvest fact exists. */
   costPerKgE4: z.number().int().nullable(),
+  /**
+   * NOT IN BACKEND YET (docs/API_NEEDS.md AN-100): the live maya per fruit (owner Q54 a, 2026-11-08; Decisions.md:32):
+   * each sold fruit with harvest facts, its maya ₼/kq × 10⁴ and its sold weight; `cost` is their sum.
+   */
+  costPerKgByFruit: z
+    .array(
+      z.object({
+        productName: z.string(),
+        costPerKgE4: z.number().int(),
+        quantityGram: z.number().int(),
+      }),
+    )
+    .default([]),
   channels: z.array(
     z.object({
       key: z.enum(['LOCAL', 'EXPORT']),
