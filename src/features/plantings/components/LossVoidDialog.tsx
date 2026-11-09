@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { formatDateLong, formatNumber } from '@/shared/lib/format';
+import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Input, Modal, toast } from '@/shared/ui';
 import { useVoidLossMutation } from '../api/usePlantingMutations';
 import type { PlantingLoss } from '../types';
@@ -26,9 +27,11 @@ export function LossVoidDialog({
   const voidLoss = useVoidLossMutation(farmId);
   const [reason, setReason] = useState('');
   const lockedUntil = useRef(0);
+  // One void at a time (owner rule 2026-11-09): the 400 ms window alone is not enough on a busy machine.
+  const inFlight = useInFlight();
 
   const submit = () => {
-    if (Date.now() < lockedUntil.current || voidLoss.isPending) return;
+    if (Date.now() < lockedUntil.current) return;
     lockedUntil.current = Date.now() + 400;
     const trimmed = reason.trim();
     if (trimmed.length < 5) {
@@ -36,7 +39,7 @@ export function LossVoidDialog({
       return;
     }
     // The promise, not mutate's callbacks: the toast still shows when the dialog closes first.
-    voidLoss.mutateAsync({ loss, reason: trimmed }).then(
+    return voidLoss.mutateAsync({ loss, reason: trimmed }).then(
       () => {
         toast.success(t('plantings.lossVoid.done'));
         onClose();
@@ -56,7 +59,7 @@ export function LossVoidDialog({
     <Modal
       open
       // Not dismissible while the void runs (Working Rules §5, gate G-9).
-      onOpenChange={(open) => !open && !voidLoss.isPending && onClose()}
+      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
       width="narrow"
       // Five children (P:6699-6709): 880 from 960px up.
       grows
@@ -65,14 +68,14 @@ export function LossVoidDialog({
       title={t('plantings.lossVoid.title')}
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={voidLoss.isPending}>
+          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
             {t('plantings.lossVoid.cancel')}
           </Button>
           <Button
             variant="danger"
             size="lg"
-            onClick={submit}
-            aria-busy={voidLoss.isPending}
+            onClick={() => inFlight.run(submit)}
+            loading={inFlight.pending}
             className="hover:bg-danger"
           >
             {t('plantings.lossVoid.submit')}

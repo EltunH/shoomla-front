@@ -4,6 +4,7 @@ import { http, HttpResponse } from 'msw';
 import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
+import { recordRequests, slowDoubleClick } from './requests';
 import { server } from './server';
 
 // A3-PR slice R behaviour table (docs/inventory/drafts/plantings-replant.md, map wiki/prototype/Plantings Loss Replant
@@ -198,4 +199,29 @@ test('R-8: free places at least the loss: the count is the loss and the error na
   expect(await within(dialog).findByText(r('max', { max: '150' }))).toBeInTheDocument();
   fireEvent.change(qty(dialog), { target: { value: '151' } });
   expect(await within(dialog).findByText(r('qtyOverLoss', { max: '150' }))).toBeInTheDocument();
+});
+
+// S4 (owner rule 2026-11-09): one request per click on a busy machine, a spinner while it runs.
+
+test('S4 RB-24: «Əkildi qeyd et» is busy and the dialog cannot be cancelled while it runs; one POST', async () => {
+  const posts = recordRequests('POST', /\/replant$/);
+  const { dialog } = await openReplant(0, 'Fuji');
+  await within(dialog).findByText(r('maxFree', { max: '140' }));
+  await slowDoubleClick(save(dialog));
+  expect(save(dialog)).toHaveAttribute('aria-busy', 'true');
+  expect(within(dialog).getByRole('button', { name: r('cancel') })).toBeDisabled();
+  expect(
+    await screen.findByText('Yenidən əkin yazıldı — cərgə xəritəsi yeniləndi'),
+  ).toBeInTheDocument();
+  expect(posts).toHaveLength(1);
+});
+
+test('S4 RB-25: «Yeri doldurulub — işarələ» is busy while it runs; one POST', async () => {
+  const posts = recordRequests('POST', /\/fill$/);
+  const { dialog } = await openReplant(1, 'Rozblov');
+  const fill = await within(dialog).findByRole('button', { name: r('fill') });
+  await slowDoubleClick(fill);
+  expect(fill).toHaveAttribute('aria-busy', 'true');
+  expect(await screen.findByText('Yadda saxlanıldı')).toBeInTheDocument();
+  expect(posts).toHaveLength(1);
 });

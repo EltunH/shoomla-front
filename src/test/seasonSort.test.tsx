@@ -4,6 +4,7 @@ import { env } from '@/shared/config/env';
 import i18n from 'i18next';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
+import { recordRequests, slowDoubleClick } from './requests';
 import { server } from './server';
 
 // A3-SZ slice S3 behaviour table (docs/inventory/drafts/plantings-season-sort.md, map wiki/prototype/Season Dialogs
@@ -324,4 +325,20 @@ test('G-17: a window set in the sort modal reaches the field-work harvest gate (
   expect(
     await within(complete).findByText(/yığım pəncərəsindən kənardır: Golden/),
   ).toBeInTheDocument();
+});
+
+// S4 (owner rule 2026-11-09): one request per click on a busy machine, a spinner while it runs.
+
+test('S4 RB-26: «Yığım bitdi» is busy while it runs, one PUT, usable again after', async () => {
+  const puts = recordRequests('PUT', /\/done$/);
+  const rendered = await openPanel();
+  const dialog = await openSort(rendered, 'Fuji');
+  const done = within(dialog).getByRole('button', { name: s('done') });
+  await slowDoubleClick(done);
+  expect(done).toHaveAttribute('aria-busy', 'true');
+  expect(await screen.findByText(s('saved'))).toBeInTheDocument();
+  expect(puts).toHaveLength(1);
+  await waitFor(() =>
+    expect(within(dialog).getByRole('button', { name: s('undo') })).toBeEnabled(),
+  );
 });

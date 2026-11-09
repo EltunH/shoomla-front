@@ -1,10 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useRef } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatDate } from '@/shared/lib/format';
+import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Modal, Textarea, toast } from '@/shared/ui';
 import { useReopenSeasonMutation } from '../api/usePlantingMutations';
 import { reopenSeasonFormSchema } from '../schemas';
@@ -34,8 +34,8 @@ export function ReopenSeasonDialog({
 }) {
   const { t } = useTranslation();
   const reopen = useReopenSeasonMutation(farmId);
-  // A second click within 400 ms does nothing; after that the pending reopen greys the save (as the close dialog G-2).
-  const lockedUntil = useRef(0);
+  // One reopen at a time (owner rule 2026-11-09): held from the submit to the answer, before the async validation.
+  const inFlight = useInFlight();
   const form = useForm<ReopenSeasonFormValues>({
     resolver: zodResolver(reopenSeasonFormSchema),
     defaultValues: { reason: '' },
@@ -47,7 +47,7 @@ export function ReopenSeasonDialog({
     if (!canSave) return;
     // The promise, not mutate's callbacks: those are dropped once «Ləğv» / Escape unmounts the dialog while the
     // reopen is pending, and the result would go unsaid (gate G-1).
-    reopen.mutateAsync({ season, reason: values.reason.trim() }).then(
+    return reopen.mutateAsync({ season, reason: values.reason.trim() }).then(
       () => {
         toast.success(t('plantings.reopenDialog.done'));
         onClose();
@@ -63,13 +63,19 @@ export function ReopenSeasonDialog({
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && onClose()}
+      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
       width="medium"
       variant="card"
       title={t('plantings.reopenDialog.title', { name })}
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} className={BUTTON}>
+          <Button
+            variant="secondary"
+            size="lg"
+            onClick={onClose}
+            disabled={inFlight.pending}
+            className={BUTTON}
+          >
             {t('plantings.reopenDialog.cancel')}
           </Button>
           <Button
@@ -77,7 +83,7 @@ export function ReopenSeasonDialog({
             form="reopen-season"
             size="lg"
             disabled={!canSave}
-            aria-busy={reopen.isPending}
+            loading={inFlight.pending}
             className={cn(BUTTON, 'bg-warning px-[18px] font-bold hover:bg-warning')}
           >
             {t('plantings.reopenDialog.submit')}
@@ -89,9 +95,7 @@ export function ReopenSeasonDialog({
         id="reopen-season"
         onSubmit={(event) => {
           event.preventDefault();
-          if (Date.now() < lockedUntil.current) return;
-          lockedUntil.current = Date.now() + 400;
-          void submit(event);
+          inFlight.run(submit);
         }}
         noValidate
         className="flex flex-col gap-[14px]"

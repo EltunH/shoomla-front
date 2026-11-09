@@ -7,6 +7,7 @@ import { useParcelLabel, useProductName, type Parcel } from '@/features/land';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatNumber, formatOrdinalAz } from '@/shared/lib/format';
+import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Field, Input, Modal, Select, toast } from '@/shared/ui';
 import { useLossReasonsQuery, useRowTreesQuery } from '../api/usePlantingQueries';
 import { useAddLossMutation, useMovePlantingMutation } from '../api/usePlantingMutations';
@@ -120,7 +121,8 @@ export function LossDialog({
     (!isOnPlanting || rowTrees.isSuccess) &&
     !isDateBad &&
     (isMove ? target !== undefined && targetSpan !== null && !isTargetRowsBad : reason.length >= 3);
-  const isPending = addLoss.isPending || move.isPending;
+  // One request at a time (owner rule 2026-11-09): taken at the submit, before the async validation.
+  const inFlight = useInFlight();
 
   const onError = (error: Error) => {
     // The backend owns the live count and the date rule (S5:37, S5:91); show its answer on the field.
@@ -150,7 +152,7 @@ export function LossDialog({
       toRow: rows?.toRow ?? null,
     };
     if (data.mode === 'MOVE' && targetSpan) {
-      move.mutate(
+      return move.mutateAsync(
         {
           plantingId: planting.id,
           body: {
@@ -169,9 +171,8 @@ export function LossDialog({
           onError,
         },
       );
-      return;
     }
-    addLoss.mutate(
+    return addLoss.mutateAsync(
       {
         plantingId: planting.id,
         body: { ...common, reason, lossDate: data.lossDate, saveReason: isCustom },
@@ -224,7 +225,7 @@ export function LossDialog({
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && onClose()}
+      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
       width="wide"
       variant="confirm"
       title={t('plantings.lossDialog.title')}
@@ -235,7 +236,7 @@ export function LossDialog({
       }
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose}>
+          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
             {t('plantings.lossDialog.cancel')}
           </Button>
           <Button
@@ -245,8 +246,8 @@ export function LossDialog({
             size="lg"
             // The prototype save keeps its red on hover (P:13653).
             className="hover:bg-danger"
-            disabled={!isOk || isPending}
-            aria-busy={isPending}
+            disabled={!isOk}
+            loading={inFlight.pending}
           >
             {t(isMove ? 'plantings.lossDialog.submitMove' : 'plantings.lossDialog.submit')}
           </Button>
@@ -258,7 +259,8 @@ export function LossDialog({
         onSubmit={(event) => {
           // The picker shows the catalogue's first reason before any change; the form value follows it.
           if (!isMove && !isCustom) form.setValue('reason', choice);
-          void submit(event);
+          event.preventDefault();
+          inFlight.run(submit);
         }}
         noValidate
         className="flex flex-col gap-3"

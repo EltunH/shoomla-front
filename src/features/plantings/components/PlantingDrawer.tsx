@@ -10,6 +10,7 @@ import { errorMessageKey, isApiError } from '@/shared/api';
 import { useFieldError, VALIDATION_KEYS } from '@/shared/i18n';
 import { cn } from '@/shared/lib/cn';
 import { formatMetres, formatNumber, formatOrdinalAz } from '@/shared/lib/format';
+import { useInFlight } from '@/shared/lib/useInFlight';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import {
   Button,
@@ -403,7 +404,6 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
   });
   useEffect(() => () => keepDraft(), []);
 
-  const isPending = create.isPending || update.isPending || createVariety.isPending;
   const errors = form.formState.errors;
 
   const handleError = (error: unknown) => {
@@ -521,13 +521,15 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
     return { base, perRange };
   };
 
+  // One save at a time (owner rule 2026-11-09): held from the submit, through the new sorts, to the answer.
+  const inFlight = useInFlight();
   const submit = form.handleSubmit(async (values) => {
     setFormError(null);
     const resolved = await resolveVarieties(values);
     if (!resolved) return;
     const fields = toFields(values, resolved.base, resolved.perRange);
     if (current) {
-      update.mutate(
+      return update.mutateAsync(
         { planting: current, body: fields },
         {
           onSuccess: (saved) => {
@@ -538,9 +540,8 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
           onError: handleError,
         },
       );
-      return;
     }
-    create.mutate(
+    return create.mutateAsync(
       { ...fields, clientUuid, parcelId: values.parcelId, mode: values.mode },
       {
         onSuccess: (saved) => {
@@ -631,21 +632,21 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
   return (
     <Drawer
       open
-      onOpenChange={(open) => !open && onClose()}
+      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
       width="ml"
       title={t(isEdit ? 'plantings.drawer.editTitle' : 'plantings.drawer.newTitle')}
       description={t(isEdit ? 'plantings.drawer.editSubtitle' : 'plantings.drawer.newSubtitle')}
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose}>
+          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
             {t('common.actions.cancel')}
           </Button>
           <Button
             type="submit"
             form="planting-drawer"
             size="lg"
-            disabled={isPending || !canSave}
-            aria-busy={isPending}
+            disabled={!canSave}
+            loading={inFlight.pending}
           >
             {t(isEdit ? 'plantings.drawer.save' : 'plantings.drawer.create')}
           </Button>
@@ -659,7 +660,7 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
           // A grey save does nothing (P:14787); a second click within 400 ms neither (P:14786).
           if (!canSave || Date.now() < lockedUntil.current) return;
           lockedUntil.current = Date.now() + CLICK_LOCK_MS;
-          void submit(event);
+          inFlight.run(submit);
         }}
         noValidate
         // From 960px the prototype adds 4px under each row block of the drawer body (`.agri-drawer-body > * > div`,

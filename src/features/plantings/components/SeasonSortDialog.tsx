@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { errorMessageKey } from '@/shared/api';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
+import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Input, Modal, toast } from '@/shared/ui';
 import {
   useSetHarvestDoneMutation,
@@ -90,8 +91,10 @@ export function SeasonSortDialog({
       );
   };
 
+  // One request at a time (owner rule 2026-11-09).
+  const inFlight = useInFlight();
   const toggleDone = () =>
-    setDone.mutate(
+    setDone.mutateAsync(
       { seasonId: season.id, varietyId: mark.varietyId, done: mark.doneOn === null },
       {
         onSuccess: () => toast.success(t('plantings.sortDialog.saved')),
@@ -148,8 +151,8 @@ export function SeasonSortDialog({
           {canManage && (
             <Button
               size="lg"
-              onClick={toggleDone}
-              disabled={setDone.isPending}
+              onClick={() => inFlight.run(toggleDone)}
+              loading={inFlight.pending}
               className={cn(BUTTON, 'font-bold hover:bg-brand-600')}
             >
               {t(mark.doneOn ? 'plantings.sortDialog.undo' : 'plantings.sortDialog.done')}

@@ -3,6 +3,7 @@ import i18n from 'i18next';
 import { db } from '@/mocks/db';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
+import { recordRequests, slowDoubleClick } from './requests';
 import { http, HttpResponse } from 'msw';
 import { env } from '@/shared/config/env';
 import { server } from './server';
@@ -388,4 +389,16 @@ test('G-10: on edit a cleared own lifespan stays on the edited record only, a sp
   );
   expect(split?.treeAge).toBe(3);
   expect(split?.lifespanYears).toBeNull();
+});
+
+// S4 (owner rule 2026-11-09): one request per click on a busy machine, a spinner while it runs.
+
+test('S4 RB-23: «Əkməni yarat» is busy and the drawer cannot be cancelled while it runs; one POST', async () => {
+  const posts = recordRequests('POST', /\/v1\/plantings$/);
+  const { drawer } = await openSaveable();
+  await slowDoubleClick(saveButton(drawer));
+  expect(saveButton(drawer)).toHaveAttribute('aria-busy', 'true');
+  expect(within(drawer).getByRole('button', { name: t('common.actions.cancel') })).toBeDisabled();
+  expect(await screen.findByText(d('saved'))).toBeInTheDocument();
+  expect(posts).toHaveLength(1);
 });

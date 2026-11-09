@@ -3,6 +3,7 @@ import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessageKey } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
+import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Modal, Skeleton, toast } from '@/shared/ui';
 import { useDeleteCheckQuery } from '../api/usePlantingQueries';
 import { useDeletePlantingMutation } from '../api/usePlantingMutations';
@@ -44,7 +45,7 @@ export function DeletePlantingDialog({
   const remove = useDeletePlantingMutation(farmId);
   const lockedUntil = useRef(0);
   // One delete at a time: the 400 ms window alone let a second DELETE through on a busy machine (2026-11-09).
-  const inFlight = useRef(false);
+  const inFlight = useInFlight();
   const entries = check.data?.workEntries ?? [];
   const isBlocked = !check.isSuccess || entries.length > 0;
   const hasSeasons = entries.length === 0 && (check.data?.seasonCount ?? 0) > 0;
@@ -63,27 +64,22 @@ export function DeletePlantingDialog({
       if (entries.length > 0) toast.error(blockText);
       return;
     }
-    if (inFlight.current) return;
-    inFlight.current = true;
     // The promise, not mutate's callbacks: the toast still shows when the dialog closes first (reopen gate G-1).
-    remove
-      .mutateAsync(planting.id)
-      .then(
+    inFlight.run(() =>
+      remove.mutateAsync(planting.id).then(
         () => {
           toast.success(t('plantings.deleteDialog.done'));
           onClose();
         },
         (error: unknown) => toast.error(t(errorMessageKey(error))),
-      )
-      .finally(() => {
-        inFlight.current = false;
-      });
+      ),
+    );
   };
 
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !remove.isPending && onClose()}
+      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
       width="narrow"
       grows={entries.length > 0 || hasSeasons}
       variant="confirm"
@@ -100,7 +96,7 @@ export function DeletePlantingDialog({
             variant="secondary"
             size="lg"
             onClick={onClose}
-            disabled={remove.isPending}
+            disabled={inFlight.pending}
             className={BUTTON}
           >
             {t('plantings.deleteDialog.cancel')}
@@ -110,9 +106,8 @@ export function DeletePlantingDialog({
             size="lg"
             onClick={confirm}
             // Grey but still clickable while blocked, so the click can say why (P:13565).
-            aria-disabled={isBlocked || remove.isPending}
-            aria-busy={remove.isPending}
-            disabled={remove.isPending}
+            aria-disabled={isBlocked || inFlight.pending}
+            loading={inFlight.pending}
             // No darker hover (P:13565), grey while blocked.
             className={cn(
               BUTTON,

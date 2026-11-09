@@ -1,12 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
-import { useId, useRef, useState } from 'react';
+import { useId, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { FieldWorkEntryDetail } from '@/features/field-work';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatManat, formatWeight } from '@/shared/lib/format';
+import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Input, Modal, Textarea, toast } from '@/shared/ui';
 import { plantingKeys } from '../api/plantingsApi';
 import { useCloseSeasonMutation } from '../api/usePlantingMutations';
@@ -129,8 +130,8 @@ export function CloseSeasonDialog({
   // The work entry «İlk qeydi aç» opens over this screen (P:14494, gate G-6).
   const [entryId, setEntryId] = useState<string | null>(null);
   // One save at a time (gate G-2): a second submit while the first is validated or sent does nothing. A time window
-  // (400 ms) let a second POST through on a busy machine (pre-commit run 2026-11-09).
-  const inFlight = useRef(false);
+  // (400 ms) let a second POST through on a busy machine (pre-commit run 2026-11-09). Spinner and no close meanwhile.
+  const inFlight = useInFlight();
   const queryClient = useQueryClient();
   const close = useCloseSeasonMutation(farmId);
   const form = useForm<CloseSeasonFormValues>({
@@ -194,13 +195,19 @@ export function CloseSeasonDialog({
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && onClose()}
+      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
       width="large"
       variant="card"
       title={t('plantings.closeDialog.title', { name })}
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} className={BUTTON}>
+          <Button
+            variant="secondary"
+            size="lg"
+            onClick={onClose}
+            disabled={inFlight.pending}
+            className={BUTTON}
+          >
             {t('plantings.closeDialog.cancel')}
           </Button>
           <Button
@@ -209,7 +216,7 @@ export function CloseSeasonDialog({
             size="lg"
             disabled={!canSave}
             className={cn(BUTTON, 'px-[18px] font-bold hover:bg-brand-600')}
-            aria-busy={close.isPending}
+            loading={inFlight.pending}
           >
             {t('plantings.closeDialog.submit')}
           </Button>
@@ -220,11 +227,7 @@ export function CloseSeasonDialog({
         id="close-season"
         onSubmit={(event) => {
           event.preventDefault();
-          if (inFlight.current) return;
-          inFlight.current = true;
-          void submit(event).finally(() => {
-            inFlight.current = false;
-          });
+          inFlight.run(submit);
         }}
         noValidate
         className="flex flex-col gap-[14px]"

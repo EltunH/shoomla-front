@@ -6,6 +6,7 @@ import { db } from '@/mocks/db';
 import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
+import { holdRequests, slowDoubleClick } from './requests';
 import { server } from './server';
 
 // A3-PR slice D behaviour table (docs/inventory/drafts/plantings-delete.md, map wiki/prototype/Plantings Loss Replant
@@ -200,4 +201,16 @@ test('G-2 (round 2): the overlay is the `.agri-modal-card` one, rgba(15,23,42,.4
   const rendered = await openPanel('f1k4', 'Şaftalı · 1-ci kvartal');
   const dialog = await askDelete(rendered, /Cresthaven/);
   expect(dialog.parentElement).toHaveClass('bg-overlay-agri');
+});
+
+// S4 (owner rule 2026-11-09): one request per click on a busy machine, a spinner while it runs.
+
+test('S4 RB-20: «Sil» shows the spinner while the delete runs', async () => {
+  const { dialog } = await plainDelete();
+  const release = holdRequests('delete', '/v1/plantings/:id');
+  await slowDoubleClick(confirm(dialog));
+  expect(confirm(dialog)).toHaveAttribute('aria-busy', 'true');
+  expect(confirm(dialog).querySelector('[data-spinner]')).not.toBeNull();
+  release();
+  expect(await screen.findByText(d('done'))).toBeInTheDocument();
 });

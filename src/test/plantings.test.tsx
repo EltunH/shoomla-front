@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { MODULE_PATHS, ROUTES } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
+import { recordRequests, slowDoubleClick } from './requests';
 
 const t = i18n.t.bind(i18n);
 const findList = () => screen.findByRole('heading', { name: t('plantings.list.title') });
@@ -200,4 +201,30 @@ test('replants a loss from the history; full rows offer the «yeri doldurulub» 
   await waitFor(() => expect(replantButtons()).toHaveLength(0));
   // Both losses now carry the «yeri doldurulub» stamp from the backend.
   expect(within(panel).getAllByText(/→ yeri doldurulub/)).toHaveLength(2);
+});
+
+// S4 (owner rule 2026-11-09): one request per click on a busy machine, a spinner while it runs.
+
+test('S4 RB-21: «İtkini qeyd et» is busy and the dialog cannot be cancelled while it runs; one POST', async () => {
+  const posts = recordRequests('POST', /\/losses$/);
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(`${MODULE_PATHS.plantings}?parcel=f1k1`);
+  const panel = await screen.findByRole('region', { name: 'Alma · 1-ci kvartal' });
+  await user.click(within(panel).getByRole('button', { name: /Fuji/ }));
+  await user.click(within(panel).getByRole('button', { name: t('plantings.card.loss') }));
+  const dialog = await screen.findByRole('dialog', { name: t('plantings.lossDialog.title') });
+  await user.type(
+    within(dialog).getByLabelText(t('plantings.lossDialog.qty'), { exact: false }),
+    '10',
+  );
+  const submit = within(dialog).getByRole('button', { name: t('plantings.lossDialog.submit') });
+  await slowDoubleClick(submit);
+  expect(submit).toHaveAttribute('aria-busy', 'true');
+  expect(
+    within(dialog).getByRole('button', { name: t('plantings.lossDialog.cancel') }),
+  ).toBeDisabled();
+  expect(
+    await within(panel).findByText(t('plantings.card.lossBadge', { count: 160 })),
+  ).toBeInTheDocument();
+  expect(posts).toHaveLength(1);
 });

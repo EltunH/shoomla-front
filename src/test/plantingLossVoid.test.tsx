@@ -4,6 +4,7 @@ import { delay, http, HttpResponse } from 'msw';
 import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
+import { recordRequests, slowDoubleClick } from './requests';
 import { server } from './server';
 
 // A3-PR slice V behaviour table (docs/inventory/drafts/plantings-loss-void.md, map wiki/prototype/Plantings Loss Replant
@@ -177,4 +178,18 @@ test('G-9: while the void runs the dialog cannot be dismissed (Working Rules §5
   expect(screen.getByRole('dialog', { name: 'İtki qeydi ləğv edilsin?' })).toBeInTheDocument();
   expect(within(dialog).getByRole('button', { name: 'İmtina' })).toBeDisabled();
   expect(await screen.findByText('Yadda saxlanıldı')).toBeInTheDocument();
+});
+
+// S4 (owner rule 2026-11-09): one request per click on a busy machine, a spinner while it runs.
+
+test('S4 RB-22: the void «Ləğv et» greys with a spinner while it runs; one DELETE', async () => {
+  const deletes = recordRequests('DELETE', '/losses/');
+  const rendered = await openHistory();
+  const dialog = await openVoid(rendered);
+  await rendered.user.type(reason(dialog), 'say səhv yazılıb');
+  await slowDoubleClick(submit(dialog));
+  expect(submit(dialog)).toHaveAttribute('aria-busy', 'true');
+  expect(submit(dialog)).toBeDisabled();
+  expect(await screen.findByText(v('done'))).toBeInTheDocument();
+  expect(deletes).toHaveLength(1);
 });

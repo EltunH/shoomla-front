@@ -4,6 +4,7 @@ import { delay, http, HttpResponse } from 'msw';
 import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
+import { recordRequests, slowDoubleClick } from './requests';
 import { server } from './server';
 
 // A3-SZ slice S2 behaviour table (docs/inventory/plantings-season-reopen.md, map wiki/prototype/Season Dialogs Logic.md
@@ -151,7 +152,8 @@ test('I-12: a refused reopen (409) says why and closes the dialog', async () => 
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 });
 
-test('G-1: «Ləğv» while the reopen is pending still says how it ended (gate round 1)', async () => {
+// S4 (owner rule 2026-11-09): «Ləğv» is now locked while the reopen runs, so the outcome is always said.
+test('G-1: «Ləğv» is locked while the reopen is pending; it still says how it ended (gate round 1)', async () => {
   server.use(
     http.post(`${env.apiBaseUrl}/v1/seasons/:id/reopen`, async () => {
       await delay(400);
@@ -161,9 +163,9 @@ test('G-1: «Ləğv» while the reopen is pending still says how it ended (gate 
   const { user, dialog } = await openReopen();
   await user.type(reason(dialog), 'abc');
   await user.click(save(dialog));
-  await user.click(within(dialog).getByRole('button', { name: r('cancel') }));
-  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(within(dialog).getByRole('button', { name: r('cancel') })).toBeDisabled();
   expect(await screen.findByText(r('done'))).toBeInTheDocument();
+  expect(screen.queryByRole('dialog')).toBeNull();
 });
 
 test('I-12: a 423 (the next season has a sale) says why and closes the dialog (3.08 §3.8.4)', async () => {
@@ -195,4 +197,17 @@ test('I-15: a 500 keeps the dialog open with the reason and the save live', asyn
   expect(screen.getByRole('dialog', { name: r('title', { name: NAME }) })).toBeInTheDocument();
   expect(reason(dialog)).toHaveValue('abc');
   await waitFor(() => expect(save(dialog)).toBeEnabled());
+});
+
+// S4 (owner rule 2026-11-09): one request per click on a busy machine, a spinner while it runs.
+
+test('S4 RB-29: «Yenidən aç» is busy and the dialog cannot be cancelled while it runs; one POST', async () => {
+  const posts = recordRequests('POST', /\/reopen$/);
+  const { user, dialog } = await openReopen();
+  await user.type(reason(dialog), 'Səhv bağlanıb');
+  await slowDoubleClick(save(dialog));
+  expect(save(dialog)).toHaveAttribute('aria-busy', 'true');
+  expect(within(dialog).getByRole('button', { name: r('cancel') })).toBeDisabled();
+  expect(await screen.findByText(r('done'))).toBeInTheDocument();
+  expect(posts).toHaveLength(1);
 });

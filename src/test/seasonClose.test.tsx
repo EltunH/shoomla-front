@@ -6,6 +6,7 @@ import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { formatMoney, formatWeight } from '@/shared/lib/format';
 import { renderApp, signInAs } from './renderApp';
+import { recordRequests, slowDoubleClick } from './requests';
 import { server } from './server';
 
 // A3-SZ slice S1 behaviour table (docs/inventory/drafts/plantings-season-close.md, map wiki/prototype/Season Dialogs
@@ -351,7 +352,8 @@ test('G-1b: the card scrolls as a whole, title and buttons with it (P:1030 overf
   expect(dialog.querySelector('.overflow-y-auto')).toBeNull();
 });
 
-test('G-1 (reopen gate): «Ləğv» while the close is pending still says «Sezon bağlandı»', async () => {
+// S4 (owner rule 2026-11-09): «Ləğv» is now locked while the close runs, so the outcome is always said in the dialog's flow.
+test('G-1 (reopen gate): «Ləğv» is locked while the close is pending; it still says «Sezon bağlandı»', async () => {
   server.use(
     http.post(`${env.apiBaseUrl}/v1/seasons/:id/close`, async () => {
       await delay(400);
@@ -363,7 +365,22 @@ test('G-1 (reopen gate): «Ləğv» while the close is pending still says «Sezo
   await user.type(within(dialog).getByLabelText(c('reason')), 'abc');
   await waitFor(() => expect(save(dialog)).toBeEnabled());
   await user.click(save(dialog));
-  await user.click(within(dialog).getByRole('button', { name: c('cancel') }));
-  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(within(dialog).getByRole('button', { name: c('cancel') })).toBeDisabled();
   expect(await screen.findByText(c('done'))).toBeInTheDocument();
+  expect(screen.queryByRole('dialog')).toBeNull();
+});
+
+// S4 (owner rule 2026-11-09): one request per click on a busy machine, a spinner while it runs.
+
+test('S4 RB-19: «Sezonu bağla» is busy and the dialog cannot be cancelled while it runs; one POST', async () => {
+  const posts = recordRequests('POST', /\/close$/);
+  const { user, dialog } = await openClose();
+  await waitFor(() => expect(checks(dialog)).toHaveLength(6));
+  await user.type(within(dialog).getByLabelText(c('reason')), 'abc');
+  await waitFor(() => expect(save(dialog)).toBeEnabled());
+  await slowDoubleClick(save(dialog));
+  expect(save(dialog)).toHaveAttribute('aria-busy', 'true');
+  expect(within(dialog).getByRole('button', { name: c('cancel') })).toBeDisabled();
+  expect(await screen.findByText(c('done'))).toBeInTheDocument();
+  expect(posts).toHaveLength(1);
 });

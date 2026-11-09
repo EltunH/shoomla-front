@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { formatDateLong, formatNumber } from '@/shared/lib/format';
+import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Input, Modal, Skeleton, toast } from '@/shared/ui';
 import { useFillLossMutation, useReplantMutation } from '../api/usePlantingMutations';
 import { useReplantCheckQuery } from '../api/usePlantingQueries';
@@ -51,6 +52,8 @@ export function ReplantDialog({
   const [qty, setQty] = useState<string | null>(null);
   const [plantDate, setPlantDate] = useState(todayIso());
   const lockedUntil = useRef(0);
+  // One request at a time for the save and the mark (owner rule 2026-11-09); the dialog stays until the answer.
+  const inFlight = useInFlight();
   // The default is the maximum, once it is known (P:10759).
   const qtyValue = qty ?? (check.data ? String(max) : '');
   // As the prototype's number read (P:8379-8382): the leading digits only, so «1e1» is 1, «1.5» is 2.
@@ -72,7 +75,7 @@ export function ReplantDialog({
     if (!canSave || Date.now() < lockedUntil.current) return;
     lockedUntil.current = Date.now() + 400;
     // The promise, not mutate's callbacks: the toast still shows when the dialog closes first.
-    replant.mutateAsync({ loss, body: { qty: qtyNumber, plantDate } }).then(
+    return replant.mutateAsync({ loss, body: { qty: qtyNumber, plantDate } }).then(
       () => {
         toast.success(t('plantings.replantDialog.done'));
         onClose();
@@ -107,7 +110,7 @@ export function ReplantDialog({
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && onClose()}
+      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
       width="narrow"
       // The form makes five children (P:6641-6669): 880 from 960px up; the blocked card has four and stays 430.
       grows={!isBlocked}
@@ -121,15 +124,14 @@ export function ReplantDialog({
       }
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose}>
+          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
             {t('plantings.replantDialog.cancel')}
           </Button>
           {isBlocked ? (
             <Button
               size="lg"
-              onClick={() => void markFilled()}
-              disabled={fill.isPending}
-              aria-busy={fill.isPending}
+              onClick={() => inFlight.run(markFilled)}
+              loading={inFlight.pending}
               className="bg-warning hover:bg-warning"
             >
               {t('plantings.replantDialog.fill')}
@@ -137,9 +139,9 @@ export function ReplantDialog({
           ) : (
             <Button
               size="lg"
-              onClick={save}
+              onClick={() => inFlight.run(save)}
               disabled={!canSave}
-              aria-busy={replant.isPending}
+              loading={inFlight.pending}
               className="hover:bg-brand-600"
             >
               {t('plantings.replantDialog.submit')}
