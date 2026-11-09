@@ -40,7 +40,7 @@ export type ButtonProps = ComponentProps<'button'> &
     asChild?: boolean;
     /**
      * A request is running (owner rule 2026-11-09): disabled, `aria-busy`, a spinner over the label. The label stays
-     * (invisible) so the width does not jump and the accessible name is kept. Pair it with `useInFlight`.
+     * (transparent) so the width does not jump and the accessible name is kept. Pair it with `useInFlight`.
      */
     loading?: boolean;
   };
@@ -78,15 +78,15 @@ export function Button({
 }
 
 /**
- * The inside of a busy request control: the label kept (invisible, so the width and the accessible name stay) under a
- * spinner. For a plain `<button>` that cannot be a `Button`; the button itself needs `relative`, `disabled` and
- * `aria-busy`.
+ * The inside of a busy request control: the label kept under a spinner, transparent but not hidden, so the width and
+ * the accessible name stay. For a plain `<button>` that cannot be a `Button`; the button itself needs `relative`,
+ * `disabled` and `aria-busy`.
  */
 export function LoadingLabel({ loading, children }: { loading: boolean; children: ReactNode }) {
   if (!loading) return children;
   return (
     <>
-      <span data-label className="invisible inline-flex items-center gap-[inherit]">
+      <span data-label className="inline-flex opacity-0 items-center gap-[inherit]">
         {children}
       </span>
       <LoaderCircle

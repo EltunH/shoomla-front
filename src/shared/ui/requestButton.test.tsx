@@ -18,7 +18,10 @@ test('Button loading: disabled, busy, a spinner, the same name and no width jump
   // The label stays for screen readers and keeps the width; the spinner sits on top of it.
   expect(screen.getByRole('button', { name: 'Yadda saxla' })).toBe(button);
   expect(button.querySelector('[data-spinner]')).not.toBeNull();
-  expect(button.querySelector('[data-label]')).toHaveClass('invisible');
+  // Hidden by opacity, not `visibility: hidden`: a hidden label leaves the accessibility tree and the busy button would
+  // have no name (live check 2026-11-09, Playwright found no «Əlavə et» while it saved).
+  expect(button.querySelector('[data-label]')).toHaveClass('opacity-0');
+  expect(button.querySelector('[data-label]')).not.toHaveClass('invisible');
 
   rerender(<Button>Yadda saxla</Button>);
   expect(button).toBeEnabled();
