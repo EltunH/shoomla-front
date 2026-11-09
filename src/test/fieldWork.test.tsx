@@ -1449,23 +1449,21 @@ test('a spray that differs from its recommendation asks a reason; matching it as
   expect(within(dialog).queryByLabelText(t('fieldWork.agronomy.reason'))).not.toBeInTheDocument();
 });
 
-test('the agronomy reason is stored and shown in the detail', async () => {
+test('Q38 b: a spray without material asks only the no-material reason; the diff keeps that reason (owner 2026-11-08)', async () => {
   const { user } = await openJournal('sahib@shoomla.az');
   await user.click(
     within(rowOf('Sİ-031')).getByRole('button', { name: t('fieldWork.journal.complete') }),
   );
   const dialog = await screen.findByRole('dialog', { name: t('fieldWork.complete.title') });
   await user.type(within(dialog).getByLabelText(t('fieldWork.complete.actual')), '44');
-  // Nothing spent: the recommended Topaz is missing.
+  // Nothing spent: the recommended Topaz is missing, but the no-material reason covers it (prototype asked both,
+  // P:14940 + P:15094-15103).
   await user.click(within(dialog).getByLabelText(t('fieldWork.complete.noMaterial')));
   await user.type(
     within(dialog).getByLabelText(t('fieldWork.complete.noMaterialPlaceholder')),
-    'Yağış başladı',
-  );
-  await user.type(
-    await within(dialog).findByLabelText(t('fieldWork.agronomy.reason')),
     'Hava imkan vermədi',
   );
+  expect(within(dialog).queryByLabelText(t('fieldWork.agronomy.reason'))).not.toBeInTheDocument();
   await pickWagePersons(user, dialog);
   await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
   await waitFor(() =>
@@ -1484,6 +1482,31 @@ test('the agronomy reason is stored and shown in the detail', async () => {
   ).toBeInTheDocument();
 });
 
+test('Q38 b: the API takes a no-material spray with one reason; without it the no-material field is refused', async () => {
+  signInAs('sahib@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  const entry = db.workEntries.find((item) => item.docNo === 'Sİ-031')!;
+  const base = {
+    farmId: 'f1',
+    actualMilli: 44_000,
+    attendeeIds: [],
+    wageStatus: 'PAYABLE' as const,
+    assignedById: 'emp-f1-1',
+  };
+  const done = await fieldWorkApi.complete(entry.id, {
+    ...base,
+    materials: [],
+    noMaterialReason: 'Hava imkan vermədi',
+  });
+  expect(done.agronomy?.reason).toBe('Hava imkan vermədi');
+  // Unticking: a no-material spray without its reason is refused on that field only.
+  db.workEntries = db.workEntries.map((item) => (item.id === entry.id ? entry : item));
+  const refused = await fieldWorkApi
+    .complete(entry.id, { ...base, materials: [] })
+    .catch((error: unknown) => (isApiError(error) ? error.field : 'other'));
+  expect(refused).toBe('noMaterialReason');
+});
+
 test('a 422 on the agronomy reason before the preview answered opens the box', async () => {
   server.use(
     http.post(`${env.apiBaseUrl}/v1/work-entries/:id/complete-preview`, () =>
@@ -1496,11 +1519,12 @@ test('a 422 on the agronomy reason before the preview answered opens the box', a
   );
   const dialog = await screen.findByRole('dialog', { name: t('fieldWork.complete.title') });
   await user.type(within(dialog).getByLabelText(t('fieldWork.complete.actual')), '44');
-  await user.click(within(dialog).getByLabelText(t('fieldWork.complete.noMaterial')));
-  await user.type(
-    within(dialog).getByLabelText(t('fieldWork.complete.noMaterialPlaceholder')),
-    'Yağış başladı',
-  );
+  // Bordo instead of the recommended Topaz (with no material the no-material reason covers the diff, Q38 b).
+  const batch = await within(dialog).findByRole('combobox', {
+    name: t('fieldWork.complete.materialPick'),
+  });
+  await pick(user, batch, /^Bordo qarışığı/);
+  await user.type(within(dialog).getAllByLabelText(t('fieldWork.complete.quantity'))[0]!, '1');
   await pickWagePersons(user, dialog);
   await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
   expect(await within(dialog).findByText(t('fieldWork.agronomy.diffServer'))).toBeInTheDocument();

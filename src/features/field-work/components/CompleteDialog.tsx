@@ -406,8 +406,12 @@ export function CompleteDialog({
   const [agronomyGatedFor, setAgronomyGatedFor] = useState<string | null>(null);
   const agronomy = shown?.agronomy ?? null;
   const isAgronomyGated = agronomyGatedFor === materialsKey;
-  const showsAgronomy = agronomy !== null || isAgronomyGated;
-  const needsAgronomyReason = (isCurrent && agronomy !== null) || isAgronomyGated;
+  // «Materialsız tamamla» with no line: its reason covers the diff, so the box and its reason are not asked (owner Q38
+  // b, 2026-11-08; the prototype asks both, P:14940 + P:15094-15103). Unticking brings them back.
+  const isNoMaterialFact = noMaterial && validMaterials.length === 0;
+  const showsAgronomy = !isNoMaterialFact && (agronomy !== null || isAgronomyGated);
+  const needsAgronomyReason =
+    !isNoMaterialFact && ((isCurrent && agronomy !== null) || isAgronomyGated);
   const sprayWhere = (wait: { materialName: string; sprayedOn: string; safeFrom: string }) => ({
     name: wait.materialName,
     sprayed: formatDate(wait.sprayedOn),

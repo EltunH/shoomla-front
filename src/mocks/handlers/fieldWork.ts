@@ -1096,9 +1096,12 @@ export const fieldWorkHandlers = [
     if (needsMaterial && materials.length === 0 && !reasonOk(body.data.noMaterialReason)) {
       return field('noMaterialReason', 'Material use or a no-material reason is required');
     }
-    // A3 / A7: use against the linked recommendation needs a reason, never a block (AN-75).
+    // A3 / A7: use against the linked recommendation needs a reason, never a block (AN-75). With no material at all
+    // the no-material reason (checked above) covers the diff (owner Q38 b, 2026-11-08; the prototype asks both).
     const agronomy = agronomyOf(found, materials);
-    if (agronomy && !reasonOk(body.data.agronomyReason)) {
+    const agronomyReason =
+      materials.length === 0 ? body.data.noMaterialReason : body.data.agronomyReason;
+    if (agronomy && !reasonOk(agronomyReason)) {
       return field(
         'agronomyReason',
         'Material use differs from the recommendation: a reason is required',
@@ -1232,7 +1235,7 @@ export const fieldWorkHandlers = [
         resolved: null,
       },
       reEntry: reEntry && { kind: reEntry.kind, reason: body.data.reEntryReason?.trim() ?? '' },
-      agronomy: agronomy && { ...agronomy, reason: body.data.agronomyReason?.trim() ?? '' },
+      agronomy: agronomy && { ...agronomy, reason: agronomyReason?.trim() ?? '' },
       attendeeIds: body.data.attendeeIds,
       wageStatus,
       isCapex: !operator && hasWage ? (body.data.isCapex ?? false) : false,
