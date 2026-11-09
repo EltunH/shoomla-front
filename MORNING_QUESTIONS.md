@@ -724,6 +724,11 @@ Letters refer to each question's default (a) and alternatives (b, c).
 - Owner answer a: one clause per orchard × fruit («Quba Bağı · Alma …»), as `sources/wiki/Decisions.md:32` says; a
   single orchard keeps the fruit name only. Alternative was b) one clause per fruit over all orchards.
 
+### Q72 - Gəlir: a harvested fruit with no cost shows its maya as «0,0000» or «—»? - ANSWERED 2026-11-09 (default)
+
+- From the Q54 gate round 2 «not verified» list: no seed state has a harvest with no cost. Owner: keep the default, the
+  backend's figure «0,0000 ₼/kq».
+
 ### Owner rule 2026-11-09 - request buttons
 
 - Every button that sends a request disables at the click, shows a spinner inside and re-enables after the answer;

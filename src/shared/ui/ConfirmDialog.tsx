@@ -2,6 +2,7 @@ import { Check, Trash2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
+import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button } from './Button';
 import { Modal } from './Modal';
 
@@ -11,7 +12,8 @@ type ConfirmDialogProps = {
   title: string;
   children: ReactNode;
   confirmLabel: string;
-  onConfirm: () => void;
+  /** Return the request's promise (`mutateAsync`) so the button stays busy until it settles. */
+  onConfirm: () => unknown;
   isPending?: boolean;
   /** Blocked confirms keep the dialog open for reading but disable the action (e.g. open balance). */
   isBlocked?: boolean;
@@ -24,7 +26,8 @@ type ConfirmDialogProps = {
 /**
  * Confirmation of a cancel, delete, undo, deactivate or restore (owner rule 2026-10-29: never one click; PATTERNS.md
  * section 12): icon tile, ghost cancel, red (or green) confirm. While the request runs it cannot be dismissed, so its
- * outcome is always seen in the dialog's own flow.
+ * outcome is always seen in the dialog's own flow. One request at a time: a second click while it runs sends nothing
+ * (owner rule 2026-11-09).
  */
 export function ConfirmDialog({
   open,
@@ -40,10 +43,12 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   const { t } = useTranslation();
   const TileIcon = tone === 'danger' ? Trash2 : Check;
+  const inFlight = useInFlight();
+  const busy = isPending || inFlight.pending;
   return (
     <Modal
       open={open}
-      onOpenChange={(next) => !isPending && onOpenChange(next)}
+      onOpenChange={(next) => !busy && onOpenChange(next)}
       width="wide"
       variant="confirm"
       title={title}
@@ -59,20 +64,15 @@ export function ConfirmDialog({
       }
       footer={
         <>
-          <Button
-            variant="secondary"
-            size="lg"
-            onClick={() => onOpenChange(false)}
-            disabled={isPending}
-          >
+          <Button variant="secondary" size="lg" onClick={() => onOpenChange(false)} disabled={busy}>
             {t('common.actions.cancel')}
           </Button>
           <Button
             variant={tone}
             size="lg"
-            onClick={onConfirm}
-            disabled={isPending || isBlocked}
-            aria-busy={isPending}
+            onClick={() => inFlight.run(onConfirm)}
+            disabled={isBlocked}
+            loading={busy}
           >
             {confirmLabel}
           </Button>

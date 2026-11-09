@@ -1,4 +1,5 @@
 import { cva, type VariantProps } from 'class-variance-authority';
+import { LoaderCircle } from 'lucide-react';
 import { Slot } from 'radix-ui';
 import type { ComponentProps } from 'react';
 import { cn } from '@/shared/lib/cn';
@@ -37,10 +38,54 @@ export type ButtonProps = ComponentProps<'button'> &
   VariantProps<typeof buttonVariants> & {
     /** Render the child element (e.g. a router Link) with button styles. */
     asChild?: boolean;
+    /**
+     * A request is running (owner rule 2026-11-09): disabled, `aria-busy`, a spinner over the label. The label stays
+     * (invisible) so the width does not jump and the accessible name is kept. Pair it with `useInFlight`.
+     */
+    loading?: boolean;
   };
 
-export function Button({ className, variant, size, asChild = false, type, ...props }: ButtonProps) {
-  const classes = cn(buttonVariants({ variant, size }), className);
-  if (asChild) return <Slot.Root className={classes} {...props} />;
-  return <button type={type ?? 'button'} className={classes} {...props} />;
+export function Button({
+  className,
+  variant,
+  size,
+  asChild = false,
+  type,
+  loading = false,
+  disabled,
+  children,
+  ...props
+}: ButtonProps) {
+  const classes = cn(buttonVariants({ variant, size }), loading && 'relative', className);
+  if (asChild) {
+    return (
+      <Slot.Root className={classes} {...props}>
+        {children}
+      </Slot.Root>
+    );
+  }
+  return (
+    <button
+      type={type ?? 'button'}
+      className={classes}
+      disabled={disabled === true || loading}
+      aria-busy={loading || undefined}
+      {...props}
+    >
+      {loading ? (
+        <>
+          <span data-label className="invisible inline-flex items-center gap-[inherit]">
+            {children}
+          </span>
+          <LoaderCircle
+            data-spinner
+            aria-hidden
+            className="absolute inset-0 m-auto size-4 animate-spin text-current motion-reduce:animate-[spin_1.6s_linear_infinite]"
+          />
+        </>
+      ) : (
+        children
+      )}
+    </button>
+  );
 }
