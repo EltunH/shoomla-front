@@ -1,9 +1,15 @@
 ---
 type: module
-updated: 2026-11-02
+updated: 2026-11-09
 tags: [module, finance, kassa]
 ---
 # Finance
+
+> **Phase S2 (2026-11-09, owner answers).** Gəlir «Canlı maya» per orchard × fruit; the maya of sold and the margin
+> cover only the sales with a maya, the rest is named on the card (Q54 a, Q70 a, Q71 a; `c4a39d1`, `11251cb`; AN-100).
+> A Maya variety / kvartal click scrolls to Xərc-izahat (Q55 b, `8a18715`). The automatic wage record party names the
+> monthly staff (Q67 c, `3a5a5e7`, AN-154). Inventories `docs/inventory/finance-maya-explain-scroll.md`,
+> `finance-wage-party-staff-names.md`, `drafts/finance-income-maya-per-fruit.md` (gate round 2).
 
 > **A3-rest driver-pay record (2026-11-08, `901649f`, mock).** Inventory `docs/inventory/finance-driver-pay-record.md` (2
 > rounds + closeout): the driver's pay is its own owed Məsrəf record in the list, detail and Maya; crew rows name the

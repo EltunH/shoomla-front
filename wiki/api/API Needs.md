@@ -285,3 +285,17 @@ Source: repo `docs/API_NEEDS.md` rows AN-78..AN-92, `docs/design/MATERIALS_SPEC.
 This grouping is a reading aid derived from the «Mocked as» column; the per-row text above is authoritative.
 
 Open owner questions linked to these needs: [[Open Questions]]. Back to [[index]].
+
+### Changes 2026-11-08 / 2026-11-09 (owner answers, Phase S2)
+
+| AN | change | source |
+| --- | --- | --- |
+| AN-64 | roles without money read get the driver pay `amount`, `rate` null | owner Q27 b |
+| AN-68 | the water fact `PUT` from the detail: Sahib and Menecer only | owner Q30 b |
+| AN-73 | PHI resolve / undo: Sahib and Menecer | owner Q37 b |
+| AN-75 | a completion with no material: the no-material reason covers the recommendation diff and is stored as its reason | owner Q38 b |
+| AN-100 | income summary: `costPerKgByFruit[{farmName, productName, costPerKgE4, quantityGram}]`, maya of sold and margin over the costed sales only, `uncosted{products, quantityGram, amount}` | owner Q54 a, Q70 a, Q71 a |
+| AN-154 | new: the automatic wage record party text names the monthly staff after the categories | owner Q67 c |
+
+Full rows: repo `docs/API_NEEDS.md`.
+

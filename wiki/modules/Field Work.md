@@ -440,6 +440,11 @@ All decisions: [[Decision Log]]. Source: per row, plus `task_plan.md` phases 14-
 | attendance staff note mentions drivers | not mentioned | machinery is 15e |
 | journal status option «PHI pozulmuş» | not offered | PHI not built in the backend |
 | journal phone card list (S6:145) | same table with horizontal scroll | prototype markup for a card list not found (F-23) |
+| water fact from the detail: S M O (P:8588, P:15315) | Sahib and Menecer | owner Q30 b (2026-11-08) |
+| PHI lot resolve / undo: Sahib (P:15306) | Sahib and Menecer | owner Q37 b |
+| a spray with no material on a recommendation line asks two reasons (P:4794, P:15094-15103) | the no-material reason only, stored as the diff reason | owner Q38 b |
+| driver pay box and detail with the rate for every role (P:4920) | the amount without the rate for roles without money read | owner Q27 b |
+| the view (dates, filters, tab, month) survives a sign-out (P:16719-16735) | cleared when the session ends | owner Q66 b |
 
 Note: `docs/design/VISUAL_DIFF.md` «tezliklə» table still lists the «Davamiyyət tabeli» tab and the «İşə görə» pay
 mode as waiting; both are stale (built in 15a / 15c; the tab is «tezliklə» only for roles without attendance read).

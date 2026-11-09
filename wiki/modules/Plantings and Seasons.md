@@ -472,6 +472,7 @@ All decisions across modules: [[Decision Log]]. Source: per row, plus `task_plan
 
 | Prototype | App | Why |
 |---|---|---|
+| a second «Sezonu bağla» / «Sil» click after the 400 ms input lock saves again | one request at a time (in-flight guard) | double submit found 2026-11-09 (`5977856`) |
 | list «3,88 ha» + «5 880 ağac» | area only | no per-parcel live-tree rollup (AN-13, AN-29) |
 | colour squares, stage chip, life bar, «Sahə» per planting | not shown | AN-40, AN-28, AN-27 |
 | drawer live calc, strip, R-15 banners, «sort/tarix fərqləndir» | server answer after submit, one variety per save | AN-26, AN-19, P-11 |

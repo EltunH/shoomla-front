@@ -308,6 +308,7 @@ Source: `docs/design/LAND_SPEC.md` sections 3.6, 5, 7, `MORNING_QUESTIONS.md` Q1
 
 | Prototype | App | Reason |
 |---|---|---|
+| the 400 ms click lock is the only guard of the wizard save and «Razıyam» | plus an in-flight guard (one PATCH at a time) | double submit found 2026-11-09 (`5977856`) |
 | «Ağac» = planted live trees | «Ağac (tutum)» capacity | AN-13, Q13 |
 | «Meyvə · Sort» with a variety band, fruit-group totals | fruit only, no group totals | AN-19, AN-22 |
 | «Bütün bağlar» ledger across orchards | notice | AN-22 / L-40 |

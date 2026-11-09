@@ -223,3 +223,12 @@ Sources: `C:\Users\user\Desktop\Shoomla Front\MORNING_QUESTIONS.md` Q1-Q24; prev
 Answered 2026-10-30, owner: «prototip necədirsə proqram elə olmalıdır». 17j removed the figure citing a ban; product
 `Decisions.md:26` (2026-10-19) had already changed that decision. The note is back as in the prototype. Source: repo
 `MORNING_QUESTIONS.md` Q54.
+
+### Q25-Q71 - answered 2026-11-08 / 2026-11-09
+
+All open questions are answered. Owner choices that differ from the recommendation or the default: Q27 b (the Operator
+sees the driver pay amount, not the rate), Q30 b (water fact from the detail: Sahib and Menecer), Q37 b (PHI resolve:
+Sahib and Menecer), Q59 a (whole heads), Q67 c (monthly staff by name), N6 a (old-record imports on the mock now).
+Added after the S2 gate: Q70 a (sales without a maya stay out of the margin and are named), Q71 a (Gəlir maya per
+orchard × fruit). The rest as recommended. Source: repo `MORNING_QUESTIONS.md` «Owner answers 2026-11-08», Q70, Q71.
+

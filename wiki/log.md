@@ -1,6 +1,6 @@
 ---
 type: log
-updated: 2026-11-04
+updated: 2026-11-09
 tags: [log]
 ---
 # Log
@@ -860,3 +860,36 @@ Back to [[index]].
 - Audit group A and every gate-originated row are done or filed. Next: phase A4 (audit group B, 80 rows), starting with a
   status scan.
 - Verify green (643 tests).
+
+## [2026-11-08] decision | Owner answered every open question (Q25-Q71)
+- Owner 2026-11-08 / 11-09 in chat: Q27 b, Q30 b, Q37 b, Q59 a, Q67 c, N6 a, Q70 a, Q71 a, the rest as recommended
+  (repo `MORNING_QUESTIONS.md` «Owner answers 2026-11-08», Q70, Q71). Phase S opened in `task_plan.md`: stabilise,
+  then the answer changes (S2), then request buttons (S4), then audit group B (S3).
+
+## [2026-11-08] verify | Phase S1: e2e, flaky tests, live regression pass
+- Three e2e specs had gone stale for a day (seed and text changes); fixed (`ecfb301`); a green `npm run e2e` is now part
+  of the DoD before every gate (repo `CLAUDE.md` DoD 0).
+- Flaky unit tests: the first lazy-route heading passed the 3 s async timeout on a busy machine; 6 s (`6355b10`).
+- Live regression pass over the 30 slices of 2026-11-07/08 (`docs/inventory/drafts/regression-2026-11-08.md`): 333 ok,
+  1 regression (focus after a backend refusal; `7bcfee0` never worked in a browser because Chrome drops a disabled
+  button's focus a few ms later), fixed `90741a3` with a test that blurs like the browser.
+- Lesson: a jsdom test of focus or timing can pass while the browser fails; measure live.
+
+## [2026-11-09] build | Phase S2: the owner's answers, 8 slices
+- Q30 b + Q37 b water fact and PHI resolve by Sahib and Menecer (`f529cc3`); Q66 b sign-out clears the field-work view
+  (`0a514b4`); Q67 c monthly staff named in the wage party, AN-154 (`3a5a5e7`); Q55 b Maya explain click scrolls to
+  Xərc-izahat (`8a18715`); Q38 b one reason for a spray with no material (`ed5da12`); Q27 b the Operator sees the driver
+  pay amount without the rate (`1d35e73`); Q54 a Gəlir live maya per fruit (`c4a39d1`), then per orchard × fruit with
+  the sales without a maya out of the margin and named (Q70 a, Q71 a, `11251cb`).
+- Gate round 1: 7 pass, 1 fail (Q54: margin took unpriced sales at no cost); nits were wrong prototype lines in the
+  questions (P:15124, P:15133, P:14913, P:15001, P:12008 point at other code), re-read from the source (`e4b9e5b`).
+- Found on the way: a double submit in season close, planting delete and the parcel wizard (a 400 ms click window let
+  a second request through on a busy machine; `5977856`), a React `controlSize` warning in «Tamamla» (`e4b9e5b`).
+- Lesson: a time window is not a request guard; an in-flight flag is. Owner rule S4 follows.
+- Verify green (661 tests), e2e 42/42.
+
+## [2026-11-09] decision | Request buttons (owner rule)
+- Every button that sends a request disables at the click, shows a spinner inside and re-enables after the answer; no
+  button sends twice. One shared `Button` loading mode plus an in-flight guard, every request button moved onto it
+  (`task_plan.md` Phase S item S4). See [[Working Rules]] «Request buttons».
+

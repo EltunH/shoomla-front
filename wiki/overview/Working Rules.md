@@ -212,6 +212,12 @@ now enforced, not only written:
   `scripts/check-coming-soon.mjs`). The husky pre-commit runs `npm run verify` for any commit that stages code.
 - **Claims**: never state what the prototype has or lacks without opening it in that state; cite P:line and the
   measurement, or write «not verified».
+- **E2E before the gate** (2026-11-08): `npm run verify` does not run Playwright; three specs went stale unseen for a
+  day. A green `npm run e2e` comes before every gate round.
+- **Request buttons** (owner 2026-11-09): every button that sends a request (add, save, edit, delete, pay, void,
+  approve, complete …) disables at the click, shows a spinner inside (same size, label kept) and re-enables after the
+  answer, success or error. The disabled look alone is not a guard (React renders after a fast second click): a
+  synchronous in-flight flag is. A time window (400 ms) is not a guard either (double submit found 2026-11-09).
 
 Sources: owner chat 2026-11-03 (options 1 + 2 + 3 + 4 + 5 and the commit hook approved); repo `CLAUDE.md` «Definition
 of done for a phase»; memory `verify-prototype-live.md`.
