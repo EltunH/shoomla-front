@@ -2,6 +2,7 @@ import { Ban } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessageKey } from '@/shared/api';
+import { useInFlight } from '@/shared/lib/useInFlight';
 import { ConfirmDialog, Switch, toast } from '@/shared/ui';
 import { useUpdatePartyMutation } from '../api/usePartyMutations';
 import type { Party } from '../types';
@@ -15,8 +16,11 @@ export function PartyActiveSwitch({ party }: { party: Party }) {
   const update = useUpdatePartyMutation(party.farmId);
   const [isAsking, setAsking] = useState(false);
 
-  const save = (active: boolean) => {
-    update.mutate(
+  // Activation is one click, so the switch itself holds the one-request guard (owner rule 2026-11-09).
+  const activate = useInFlight();
+
+  const save = (active: boolean) =>
+    update.mutateAsync(
       { id: party.id, body: { farmId: party.farmId, updatedAt: party.updatedAt, active } },
       {
         onSuccess: () => {
@@ -30,14 +34,15 @@ export function PartyActiveSwitch({ party }: { party: Party }) {
         onError: (error) => toast.error(t(errorMessageKey(error))),
       },
     );
-  };
 
   return (
     <>
       <Switch
         checked={party.active}
-        onCheckedChange={(active) => (active ? save(true) : setAsking(true))}
-        disabled={update.isPending}
+        onCheckedChange={(active) =>
+          active ? activate.run(() => save(true)) : !activate.pending && setAsking(true)
+        }
+        loading={activate.pending || update.isPending}
         label={t('registry.toggleActive', { name: party.name })}
         title={t(party.active ? 'registry.activeHint' : 'registry.inactiveHint')}
       />

@@ -23,8 +23,8 @@ export function DeletePartyDialog({ party, onOpenChange, onDeleted }: DeletePart
 
   const isBlocked = Boolean(party.balance) || isBalanceBlock(remove.error);
 
-  const handleConfirm = () => {
-    remove.mutate(party.id, {
+  const handleConfirm = () =>
+    remove.mutateAsync(party.id, {
       onSuccess: () => {
         toast.success(t('registry.toast.deleted', { name: party.name }));
         onDeleted();
@@ -33,7 +33,6 @@ export function DeletePartyDialog({ party, onOpenChange, onDeleted }: DeletePart
         if (!isBalanceBlock(error)) toast.error(t(errorMessageKey(error)));
       },
     });
-  };
 
   return (
     <ConfirmDialog

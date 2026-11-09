@@ -3,6 +3,7 @@ import { useForm, useWatch, type UseFormSetError } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { useFieldError } from '@/shared/i18n';
+import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Callout, Field, Input, Modal, Select, Textarea, toast } from '@/shared/ui';
 import { useCreatePartyMutation, useUpdatePartyMutation } from '../api/usePartyMutations';
 import { toFormValues, toPartyFields } from '../partyFields';
@@ -59,7 +60,7 @@ export function PartyFormDialog({
   const fieldError = useFieldError();
   const create = useCreatePartyMutation(farmId);
   const update = useUpdatePartyMutation(farmId);
-  const mutation = party ? update : create;
+  const inFlight = useInFlight();
   const form = useForm<PartyFormValues>({
     resolver: zodResolver(partyFormSchema),
     values: toFormValues(party),
@@ -81,17 +82,21 @@ export function PartyFormDialog({
     }
   };
 
+  // One request at a time (owner rule 2026-11-09): the guard is taken at the submit, before the async validation,
+  // and held until the request settles.
   const submit = form.handleSubmit((values) => {
     const fields = toPartyFields(values, type);
     const callbacks = { onSuccess: handleSuccess, onError: handleError };
     if (party) {
-      update.mutate(
+      return update.mutateAsync(
         { id: party.id, body: { ...fields, farmId, updatedAt: party.updatedAt } },
         callbacks,
       );
-      return;
     }
-    create.mutate({ ...fields, clientUuid: crypto.randomUUID(), farmId, type }, callbacks);
+    return create.mutateAsync(
+      { ...fields, clientUuid: crypto.randomUUID(), farmId, type },
+      callbacks,
+    );
   });
 
   const title = party ? t(`registry.form.editTitle.${type}`) : t(`registry.form.newTitle.${type}`);
@@ -99,7 +104,7 @@ export function PartyFormDialog({
   return (
     <Modal
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={(next) => !inFlight.pending && onOpenChange(next)}
       width="wide"
       title={title}
       footer={
@@ -109,12 +114,17 @@ export function PartyFormDialog({
             form="party-form"
             size="lg"
             // Grey and inert until the name is filled in, like the prototype's save button.
-            disabled={mutation.isPending || !hasName}
-            aria-busy={mutation.isPending}
+            disabled={!hasName}
+            loading={inFlight.pending}
           >
             {t(party ? 'common.actions.save' : 'common.actions.add')}
           </Button>
-          <Button variant="secondary" size="lg" onClick={() => onOpenChange(false)}>
+          <Button
+            variant="secondary"
+            size="lg"
+            onClick={() => onOpenChange(false)}
+            disabled={inFlight.pending}
+          >
             {t('common.actions.cancel')}
           </Button>
           {party && canDelete && (
@@ -131,7 +141,10 @@ export function PartyFormDialog({
     >
       <form
         id="party-form"
-        onSubmit={(event) => void submit(event)}
+        onSubmit={(event) => {
+          event.preventDefault();
+          inFlight.run(submit);
+        }}
         noValidate
         className="flex flex-col gap-[14px]"
       >

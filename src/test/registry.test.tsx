@@ -9,6 +9,7 @@ import i18n from 'i18next';
 import { ROUTES } from '@/shared/config/routes';
 import { cardLine, truncate } from '@/features/registry/partyFields';
 import { renderApp, signInAs } from './renderApp';
+import { recordRequests, slowDoubleClick } from './requests';
 import { server } from './server';
 
 const t = i18n.t.bind(i18n);
@@ -285,4 +286,99 @@ test('R1 R2-1: the landowner picker lists by name, the Registry by creation (P:7
 
 test('R1 R2-5: the name sort compares the shown (cut) text (P:10055-10059)', () => {
   expect(truncate(`${'Q'.repeat(45)}b`)).toBe(truncate(`${'Q'.repeat(45)}a`));
+});
+
+// S4 (owner rule 2026-11-09): a request button sends once on a double click on a busy machine and shows its spinner.
+describe('S4 request buttons', () => {
+  const openDetail = async (name: string) => {
+    signInAs('sahib@shoomla.az');
+    const rendered = renderApp(customersPath);
+    await rendered.user.click(within(await findTable()).getByRole('button', { name }));
+    return { ...rendered, detail: await screen.findByRole('dialog') };
+  };
+
+  test('RB-6 create: «Əlavə et» sends one POST, busy while it runs', async () => {
+    const posts = recordRequests('POST', '/v1/parties');
+    signInAs('sahib@shoomla.az');
+    const { user } = renderApp(customersPath);
+    await findTable();
+    await user.click(screen.getByRole('button', { name: t('registry.form.newTitle.CUSTOMER') }));
+    const dialog = await screen.findByRole('dialog');
+    await user.type(
+      within(dialog).getByLabelText(t('registry.form.name'), { exact: false }),
+      'İkiqat MMC',
+    );
+    const add = within(dialog).getByRole('button', { name: t('common.actions.add') });
+    await slowDoubleClick(add);
+    expect(add).toHaveAttribute('aria-busy', 'true');
+    expect(
+      await screen.findByText(t('registry.toast.created', { name: 'İkiqat MMC' })),
+    ).toBeInTheDocument();
+    expect(posts).toHaveLength(1);
+    expect(db.parties.filter((party) => party.name === 'İkiqat MMC')).toHaveLength(1);
+  });
+
+  test('RB-6 edit: «Yadda saxla» sends one PATCH; the dialog cannot close while it runs', async () => {
+    const patches = recordRequests('PATCH', '/v1/parties/');
+    const { user, detail } = await openDetail('Fermer Kooperativi');
+    await user.click(within(detail).getByRole('button', { name: t('common.actions.edit') }));
+    const form = await screen.findByRole('dialog', { name: t('registry.form.editTitle.CUSTOMER') });
+    const save = within(form).getByRole('button', { name: t('common.actions.save') });
+    await slowDoubleClick(save);
+    expect(save).toHaveAttribute('aria-busy', 'true');
+    expect(within(form).getByRole('button', { name: t('common.actions.cancel') })).toBeDisabled();
+    expect(
+      await screen.findByText(t('registry.toast.updated', { name: 'Fermer Kooperativi' })),
+    ).toBeInTheDocument();
+    expect(patches).toHaveLength(1);
+  });
+
+  test('RB-7: the delete confirm sends one DELETE', async () => {
+    const deletes = recordRequests('DELETE', '/v1/parties/');
+    const { user, detail } = await openDetail('Fermer Kooperativi');
+    await user.click(within(detail).getByRole('button', { name: t('common.actions.delete') }));
+    const confirm = await screen.findByRole('dialog', { name: t('registry.delete.title') });
+    const button = within(confirm).getByRole('button', { name: t('common.actions.delete') });
+    await slowDoubleClick(button);
+    expect(button).toHaveAttribute('aria-busy', 'true');
+    expect(
+      await screen.findByText(t('registry.toast.deleted', { name: 'Fermer Kooperativi' })),
+    ).toBeInTheDocument();
+    expect(deletes).toHaveLength(1);
+  });
+
+  test('RB-8: turning a party on sends one PATCH, busy meanwhile, usable again after', async () => {
+    const patches = recordRequests('PATCH', '/v1/parties/');
+    signInAs('sahib@shoomla.az');
+    renderApp(customersPath);
+    const name = 'Fermer Kooperativi';
+    const toggle = within(await findTable()).getByRole('switch', {
+      name: t('registry.toggleActive', { name }),
+    });
+    expect(toggle).not.toBeChecked();
+    await slowDoubleClick(toggle);
+    expect(toggle).toHaveAttribute('aria-busy', 'true');
+    expect(await screen.findByText(t('registry.toast.activated', { name }))).toBeInTheDocument();
+    expect(patches).toHaveLength(1);
+    await waitFor(() => expect(toggle).toBeEnabled());
+    expect(toggle).not.toHaveAttribute('aria-busy');
+  });
+
+  test('RB-9: the deactivate confirm sends one PATCH', async () => {
+    const patches = recordRequests('PATCH', '/v1/parties/');
+    signInAs('sahib@shoomla.az');
+    const { user } = renderApp(customersPath);
+    const name = 'Bakı Marketləri ASC';
+    await user.click(
+      within(await findTable()).getByRole('switch', { name: t('registry.toggleActive', { name }) }),
+    );
+    const confirm = await screen.findByRole('dialog', {
+      name: t('registry.deactivate.title', { name }),
+    });
+    const button = within(confirm).getByRole('button', { name: t('registry.deactivate.confirm') });
+    await slowDoubleClick(button);
+    expect(button).toHaveAttribute('aria-busy', 'true');
+    expect(await screen.findByText(t('registry.toast.deactivated', { name }))).toBeInTheDocument();
+    expect(patches).toHaveLength(1);
+  });
 });
