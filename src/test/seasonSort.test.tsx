@@ -4,7 +4,7 @@ import { env } from '@/shared/config/env';
 import i18n from 'i18next';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
-import { recordRequests, slowDoubleClick } from './requests';
+import { holdRequests, recordRequests, slowDoubleClick } from './requests';
 import { server } from './server';
 
 // A3-SZ slice S3 behaviour table (docs/inventory/drafts/plantings-season-sort.md, map wiki/prototype/Season Dialogs
@@ -334,8 +334,15 @@ test('S4 RB-26: «Yığım bitdi» is busy while it runs, one PUT, usable again 
   const rendered = await openPanel();
   const dialog = await openSort(rendered, 'Fuji');
   const done = within(dialog).getByRole('button', { name: s('done') });
+  const release = holdRequests('put', '/v1/seasons/:id/varieties/:varietyId/done');
   await slowDoubleClick(done);
   expect(done).toHaveAttribute('aria-busy', 'true');
+  // Gate G-1: «Bağla», the maya link and Escape wait for the answer (Q74 a).
+  expect(within(dialog).getByRole('button', { name: s('close') })).toBeDisabled();
+  expect(within(dialog).getByRole('button', { name: s('mayaLink') })).toBeDisabled();
+  fireEvent.keyDown(dialog, { key: 'Escape' });
+  expect(screen.getByRole('dialog', { name: 'Alma · Fuji' })).toBeInTheDocument();
+  release();
   expect(await screen.findByText(s('saved'))).toBeInTheDocument();
   expect(puts).toHaveLength(1);
   await waitFor(() =>

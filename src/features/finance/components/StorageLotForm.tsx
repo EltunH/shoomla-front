@@ -147,6 +147,9 @@ export function StorageLotForm({
 
   // One request at a time (owner rule 2026-11-09): held from the click to the answer.
   const inFlight = useInFlight();
+  // The seller quick add lives here, so a close cannot drop its pick (gate G-4).
+  const quickSeller = useQuickParty(farmId, 'SUPPLIER', setSellerId);
+  const isBusy = inFlight.pending || quickSeller.isPending;
   const submit = () => {
     if (!canSave) return;
     const body: StorageLotRequest = {
@@ -184,7 +187,7 @@ export function StorageLotForm({
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
+      onOpenChange={(open) => !open && !isBusy && onClose()}
       width="lot"
       grows
       variant="list"
@@ -197,7 +200,7 @@ export function StorageLotForm({
       description={t('finance.lotForm.subtitle')}
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
+          <Button variant="secondary" size="lg" onClick={onClose} disabled={isBusy}>
             {t('finance.lotForm.cancel')}
           </Button>
           <Button
@@ -352,6 +355,7 @@ export function StorageLotForm({
             farmId={farmId}
             sellerId={sellerId}
             onSeller={setSellerId}
+            quick={quickSeller}
             payment={payment}
             onPayment={setPayment}
             dueDate={dueDate}
@@ -556,6 +560,7 @@ function PurchaseBlock(props: {
   farmId: string;
   sellerId: string;
   onSeller: (id: string) => void;
+  quick: ReturnType<typeof useQuickParty>;
   payment: 'PAID' | 'OWED';
   onPayment: (payment: 'PAID' | 'OWED') => void;
   dueDate: string;
@@ -569,7 +574,8 @@ function PurchaseBlock(props: {
   const { t } = useTranslation();
   const suppliers = usePartyPickerQuery(props.farmId, 'SUPPLIER');
   const employees = useEmployeesQuery(props.farmId);
-  const quick = useQuickParty(props.farmId, 'SUPPLIER', props.onSeller);
+  const { quick } = props;
+
   const people = (employees.data ?? []).filter((person) => person.active);
   const personOptions = people.map((person) => ({ value: person.id, label: person.name }));
   // «Ödəyən»: only people allowed to pay out of the kassa (R-53).

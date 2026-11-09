@@ -348,13 +348,18 @@ export function IncomeDrawer({
     <Drawer
       open
       // A pending save keeps the drawer: its answer (toast, field errors) needs it mounted.
-      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
+      onOpenChange={(open) => !open && !inFlight.pending && !quickCustomer.isPending && onClose()}
       width="wide"
       title={t('finance.incomeForm.title')}
       description={t('finance.incomeForm.subtitle')}
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
+          <Button
+            variant="secondary"
+            size="lg"
+            onClick={onClose}
+            disabled={inFlight.pending || quickCustomer.isPending}
+          >
             {t('common.actions.cancel')}
           </Button>
           <Button

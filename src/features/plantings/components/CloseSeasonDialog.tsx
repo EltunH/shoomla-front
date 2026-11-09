@@ -262,7 +262,8 @@ export function CloseSeasonDialog({
                       <button
                         type="button"
                         onClick={() => setEntryId(entryId)}
-                        className="cursor-pointer text-compact font-bold text-warning-strong underline"
+                        disabled={inFlight.pending}
+                        className="cursor-pointer text-compact font-bold text-warning-strong underline disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         {t('plantings.closeDialog.checks.workLink')}
                       </button>

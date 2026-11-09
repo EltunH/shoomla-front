@@ -132,6 +132,7 @@ export function PartyFormDialog({
               variant="dangerOutline"
               className="ms-auto px-[14px] py-[10px]"
               onClick={() => onDelete(party)}
+              disabled={inFlight.pending}
             >
               {t('common.actions.delete')}
             </Button>

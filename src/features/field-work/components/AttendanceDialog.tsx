@@ -140,6 +140,8 @@ export function AttendanceDialog({
   // One save and one approve at a time (owner rule 2026-11-09): held from the click to the answer.
   const saveOnce = useInFlight();
   const approveOnce = useInFlight();
+  // Either request keeps the dialog open: its answer is said in its flow (Q74 a, gate G-3).
+  const isBusy = saveOnce.pending || approveOnce.pending;
   // «Saxla» is always clickable; a grey click says why, the period lock first (P:14582-14583, P:7757-7758).
   const onSave = (event: { preventDefault: () => void }) => {
     event.preventDefault();
@@ -232,7 +234,7 @@ export function AttendanceDialog({
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !saveOnce.pending && onClose()}
+      onOpenChange={(open) => !open && !isBusy && onClose()}
       // A content-rich card: 880px from 960px up, like the prototype's :has(> *:nth-child(5)) rule.
       width="wide"
       title={t('fieldWork.attendance.dialogTitle')}
@@ -258,7 +260,7 @@ export function AttendanceDialog({
             variant="secondary"
             size="lg"
             onClick={onClose}
-            disabled={saveOnce.pending}
+            disabled={isBusy}
             // «Ləğv et» 10px 15px, 13px / 600 (P:1279).
             className="self-center px-[15px] text-[13px] leading-4 font-semibold"
           >

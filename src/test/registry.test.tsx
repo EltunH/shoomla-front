@@ -6,6 +6,8 @@ import { usePartyPickerQuery } from '@/features/registry';
 import { db } from '@/mocks/db';
 import { configureApiAuth } from '@/shared/api';
 import i18n from 'i18next';
+import { http, HttpResponse } from 'msw';
+import { env } from '@/shared/config/env';
 import { ROUTES } from '@/shared/config/routes';
 import { cardLine, truncate } from '@/features/registry/partyFields';
 import { renderApp, signInAs } from './renderApp';
@@ -327,10 +329,35 @@ describe('S4 request buttons', () => {
     await slowDoubleClick(save);
     expect(save).toHaveAttribute('aria-busy', 'true');
     expect(within(form).getByRole('button', { name: t('common.actions.cancel') })).toBeDisabled();
+    // Gate G-5: «Sil» would close the form mid-save.
+    expect(within(form).getByRole('button', { name: t('common.actions.delete') })).toBeDisabled();
     expect(
       await screen.findByText(t('registry.toast.updated', { name: 'Fermer Kooperativi' })),
     ).toBeInTheDocument();
     expect(patches).toHaveLength(1);
+  });
+
+  test('G-10: a refused create sends once and leaves «Əlavə et» usable again', async () => {
+    server.use(
+      http.post(`${env.apiBaseUrl}/v1/parties`, () =>
+        HttpResponse.json({ error: { code: 'INTERNAL', message: 'down' } }, { status: 500 }),
+      ),
+    );
+    const posts = recordRequests('POST', '/v1/parties');
+    signInAs('sahib@shoomla.az');
+    const { user } = renderApp(customersPath);
+    await findTable();
+    await user.click(screen.getByRole('button', { name: t('registry.form.newTitle.CUSTOMER') }));
+    const dialog = await screen.findByRole('dialog');
+    await user.type(
+      within(dialog).getByLabelText(t('registry.form.name'), { exact: false }),
+      'Xəta MMC',
+    );
+    const add = within(dialog).getByRole('button', { name: t('common.actions.add') });
+    await slowDoubleClick(add);
+    await waitFor(() => expect(add).toBeEnabled());
+    expect(add).not.toHaveAttribute('aria-busy');
+    expect(posts).toHaveLength(1);
   });
 
   test('RB-7: the delete confirm sends one DELETE', async () => {

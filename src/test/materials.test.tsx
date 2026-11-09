@@ -1255,6 +1255,8 @@ describe('S4 request buttons', () => {
     await slowDoubleClick(add);
     expect(supplier).toHaveAttribute('aria-busy', 'true');
     expect(supplier).toBeDisabled();
+    // Gate G-4: a close would drop the pick of the new supplier.
+    expect(drawer.getByRole('button', { name: t('common.actions.cancel') })).toBeDisabled();
     release();
     await waitFor(() => expect(supplier).toHaveValue('Kənd Təchizat'));
     expect(supplier).toBeEnabled();

@@ -7,7 +7,7 @@ import { restoreSession, useSessionStore } from '@/features/auth';
 import { MOCK_PASSWORD } from '@/mocks/fixtures';
 import { MODULE_PATHS, ROUTES } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
-import { recordRequests, slowDoubleClick } from './requests';
+import { holdRequests, recordRequests, slowDoubleClick } from './requests';
 
 const t = i18n.t.bind(i18n);
 
@@ -128,8 +128,10 @@ describe('S4 request buttons', () => {
     await user.type(await screen.findByLabelText(t('auth.email')), 'sahib@shoomla.az');
     await user.type(screen.getByLabelText(t('auth.password')), MOCK_PASSWORD);
     const submit = screen.getByRole('button', { name: t('auth.submit') });
+    const release = holdRequests('post', '/v1/auth/login');
     await slowDoubleClick(submit);
     expect(submit).toHaveAttribute('aria-busy', 'true');
+    release();
     await screen.findByRole('heading', { name: t('shell.nav.dashboard') });
     expect(logins).toHaveLength(1);
   });
@@ -179,8 +181,10 @@ describe('S4 request buttons', () => {
     renderApp(MODULE_PATHS.dashboard);
     await screen.findByRole('heading', { name: t('shell.nav.dashboard') });
     const logout = screen.getAllByRole('button', { name: t('auth.logout') })[0]!;
+    const release = holdRequests('post', '/v1/auth/logout');
     await slowDoubleClick(logout);
     expect(logout).toHaveAttribute('aria-busy', 'true');
+    release();
     await screen.findByRole('heading', { name: t('auth.loginTitle') });
     expect(logouts).toHaveLength(1);
   });

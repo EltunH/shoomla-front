@@ -381,6 +381,10 @@ test('S4 RB-19: «Sezonu bağla» is busy and the dialog cannot be cancelled whi
   await slowDoubleClick(save(dialog));
   expect(save(dialog)).toHaveAttribute('aria-busy', 'true');
   expect(within(dialog).getByRole('button', { name: c('cancel') })).toBeDisabled();
+  // Gate G-6: the work link would leave the dialog mid-close.
+  for (const link of within(dialog).getAllByRole('button', { name: c('checks.workLink') })) {
+    expect(link).toBeDisabled();
+  }
   expect(await screen.findByText(c('done'))).toBeInTheDocument();
   expect(posts).toHaveLength(1);
 });

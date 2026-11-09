@@ -1,4 +1,5 @@
 import { Check, Droplets, Leaf, ShieldAlert, Split, Tractor, TrendingDown } from 'lucide-react';
+import { useIsMutating } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
@@ -35,6 +36,13 @@ export function EntryDetailDialog({
   canResolvePhi,
 }: EntryDetailDialogProps) {
   const { t } = useTranslation();
+  // A water or PHI write of this line keeps the detail open, so its answer is said (Q74 a, gate G-2).
+  const isWriting =
+    useIsMutating({
+      predicate: (mutation) =>
+        (mutation.state.variables as { entry?: { id: string } } | undefined)?.entry?.id ===
+        entry.id,
+    }) > 0;
   const taskType = lookups.taskType(entry.taskTypeId);
   const unit = taskType?.unit ?? null;
   const rows = formatRows(entry.rowRanges);
@@ -80,7 +88,7 @@ export function EntryDetailDialog({
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && onClose()}
+      onOpenChange={(open) => !open && !isWriting && onClose()}
       width="detail"
       // Always five or more children: 880 from 960px up (P:4501, map Field Work Detail Logic.md card row).
       grows
@@ -97,7 +105,7 @@ export function EntryDetailDialog({
       description={place}
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose}>
+          <Button variant="secondary" size="lg" onClick={onClose} disabled={isWriting}>
             {t('common.actions.close')}
           </Button>
           {isPending && onComplete && (

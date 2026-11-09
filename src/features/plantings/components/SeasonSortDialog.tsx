@@ -121,7 +121,7 @@ export function SeasonSortDialog({
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && onClose()}
+      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
       width="movement"
       variant="card"
       title={title}
@@ -134,6 +134,7 @@ export function SeasonSortDialog({
         <>
           <button
             type="button"
+            disabled={inFlight.pending}
             onClick={() => {
               onClose();
               void navigate(
@@ -141,11 +142,17 @@ export function SeasonSortDialog({
               );
             }}
             // `.agri-ghost:hover` (P:34).
-            className="me-auto min-h-11 cursor-pointer text-compact font-semibold text-brand-600 hover:brightness-[0.955]"
+            className="me-auto min-h-11 cursor-pointer text-compact font-semibold text-brand-600 hover:brightness-[0.955] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {t('plantings.sortDialog.mayaLink')}
           </button>
-          <Button variant="secondary" size="lg" onClick={onClose} className={BUTTON}>
+          <Button
+            variant="secondary"
+            size="lg"
+            onClick={onClose}
+            disabled={inFlight.pending}
+            className={BUTTON}
+          >
             {t('plantings.sortDialog.close')}
           </Button>
           {canManage && (

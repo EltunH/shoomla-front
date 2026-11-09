@@ -221,6 +221,8 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
   // One save and one quick supplier at a time (owner rule 2026-11-09): taken at the click, before the validation.
   const inFlight = useInFlight();
   const quickAdd = useInFlight();
+  // A close mid quick add would drop the pick of the new supplier (gate G-4).
+  const isBusy = inFlight.pending || quickAdd.pending;
   const submit = form.handleSubmit((formValues) => {
     setFormError(null);
     if (isDuePast) return;
@@ -293,13 +295,13 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
     <Drawer
       open
       // A pending save keeps the drawer: its answer (toast, field errors) needs it mounted.
-      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
+      onOpenChange={(open) => !open && !isBusy && onClose()}
       width="wide"
       title={t('materials.purchaseForm.title')}
       description={t('materials.purchaseForm.subtitle')}
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
+          <Button variant="secondary" size="lg" onClick={onClose} disabled={isBusy}>
             {t('common.actions.cancel')}
           </Button>
           <Button

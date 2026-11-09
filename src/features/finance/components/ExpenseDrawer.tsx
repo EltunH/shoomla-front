@@ -411,13 +411,18 @@ export function ExpenseDrawer({
     <Drawer
       open
       // A pending save keeps the drawer: its answer (toast, field errors) needs it mounted.
-      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
+      onOpenChange={(open) => !open && !inFlight.pending && !quickSupplier.isPending && onClose()}
       width="wide"
       title={t('finance.expenseForm.title')}
       description={t('finance.expenseForm.subtitle')}
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
+          <Button
+            variant="secondary"
+            size="lg"
+            onClick={onClose}
+            disabled={inFlight.pending || quickSupplier.isPending}
+          >
             {t('common.actions.cancel')}
           </Button>
           <Button

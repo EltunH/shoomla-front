@@ -941,6 +941,8 @@ describe('S4 request buttons', () => {
     await slowDoubleClick(save);
     expect(save).toHaveAttribute('aria-busy', 'true');
     expect(within(drawer).getByRole('button', { name: t('common.actions.cancel') })).toBeDisabled();
+    // Gate G-7: «Geri» would leave the last step mid-save.
+    expect(within(drawer).getByRole('button', { name: t('land.wizard.back') })).toBeDisabled();
     const modal = await screen.findByRole('dialog', { name: t('land.impact.title') });
     const apply = within(modal).getByRole('button', { name: t('land.impact.apply') });
     await slowDoubleClick(apply);

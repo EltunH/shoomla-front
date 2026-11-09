@@ -2920,6 +2920,14 @@ describe('S4 request buttons', () => {
     await slowDoubleClick(save);
     expect(save).toHaveAttribute('aria-busy', 'true');
     expect(save.querySelector('[data-spinner]')).not.toBeNull();
+    // Gate G-2: «Bağla» waits for the answer.
+    await waitFor(() =>
+      expect(
+        within(detail)
+          .getAllByRole('button', { name: t('common.actions.close') })
+          .at(-1),
+      ).toBeDisabled(),
+    );
     release();
     expect(await screen.findByText(t('fieldWork.water.saved'))).toBeInTheDocument();
     expect(puts).toHaveLength(1);
@@ -2951,6 +2959,13 @@ describe('S4 request buttons', () => {
     expect(
       within(detail).getByRole('button', { name: t('fieldWork.phi.resolveCancel') }),
     ).toBeDisabled();
+    await waitFor(() =>
+      expect(
+        within(detail)
+          .getAllByRole('button', { name: t('common.actions.close') })
+          .at(-1),
+      ).toBeDisabled(),
+    );
     release();
     expect(await screen.findByText(t('fieldWork.phi.resolved'))).toBeInTheDocument();
     expect(puts).toHaveLength(1);

@@ -239,6 +239,7 @@ export function ParcelWizard({ farmId, parcel, tenure, onClose, onSaved }: Parce
               // Prototype «Geri» pads 10px 16px (P:6133).
               className="me-auto gap-1.5 px-4"
               onClick={() => goTo(step - 1)}
+              disabled={saveOnce.pending}
             >
               <ArrowLeft aria-hidden className="size-[15px]" />
               {t('land.wizard.back')}

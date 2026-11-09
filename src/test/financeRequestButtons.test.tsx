@@ -105,7 +105,13 @@ const openLotForm = () =>
   );
 
 /** A quick add on a party picker (`useQuickParty`): one POST /v1/parties, the picker busy and read-only meanwhile. */
-async function quickAdd(user: User, combobox: HTMLElement, row: string, name: string) {
+async function quickAdd(
+  user: User,
+  combobox: HTMLElement,
+  row: string,
+  name: string,
+  cancel = t('common.actions.cancel'),
+) {
   const posts = recordRequests('POST', /\/v1\/parties$/);
   await user.click(combobox);
   await user.type(combobox, name);
@@ -114,6 +120,8 @@ async function quickAdd(user: User, combobox: HTMLElement, row: string, name: st
   await slowDoubleClick(add);
   expect(combobox).toHaveAttribute('aria-busy', 'true');
   expect(combobox).toBeDisabled();
+  // Gate G-4: the drawer's «Ləğv et» waits for the add, so the new party is picked.
+  expect(screen.getAllByRole('button', { name: cancel }).at(-1)).toBeDisabled();
   release();
   await waitFor(() => expect(combobox).toHaveValue(name));
   expect(posts).toHaveLength(1);
@@ -182,6 +190,7 @@ describe('S4 request buttons (finance)', () => {
       await drawer.findByRole('combobox', { name: new RegExp(`^${t('finance.lotForm.seller')}`) }),
       t('finance.expenseForm.quickParty', { name: 'Kənd Təchizat' }),
       'Kənd Təchizat',
+      t('finance.lotForm.cancel'),
     );
   }, 20_000);
 

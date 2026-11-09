@@ -12,7 +12,7 @@ import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { formatDate, formatDateTime } from '@/shared/lib/format';
 import { renderApp, signInAs } from './renderApp';
-import { recordRequests, slowDoubleClick } from './requests';
+import { holdRequests, recordRequests, slowDoubleClick } from './requests';
 import { server } from './server';
 
 const t = i18n.t.bind(i18n);
@@ -627,8 +627,12 @@ describe('S4 request buttons', () => {
       target: { value: day },
     });
     const approve = within(dialog).getByRole('button', { name: t('fieldWork.attendance.approve') });
+    const release = holdRequests('post', '/v1/attendance-days/:day/approve');
     await slowDoubleClick(approve);
     expect(approve).toHaveAttribute('aria-busy', 'true');
+    // Gate G-3: «Ləğv et» waits for the approve too.
+    expect(within(dialog).getByRole('button', { name: t('common.actions.cancel') })).toBeDisabled();
+    release();
     await waitFor(() => expect(db.attendanceDays[0]?.status).toBe('CONFIRMED'));
     expect(posts).toHaveLength(1);
   });
