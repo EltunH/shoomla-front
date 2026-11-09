@@ -297,5 +297,32 @@ Open owner questions linked to these needs: [[Open Questions]]. Back to [[index]
 | AN-100 | income summary: `costPerKgByFruit[{farmName, productName, costPerKgE4, quantityGram}]`, maya of sold and margin over the costed sales only, `uncosted{products, quantityGram, amount}` | owner Q54 a, Q70 a, Q71 a |
 | AN-154 | new: the automatic wage record party text names the monthly staff after the categories | owner Q67 c |
 
+
+## 2026-11-09 S3 B0: needs recorded for audit group B
+
+The audit group B rows that had no API need got one (records only, nothing mocked yet; each is mocked when its slice
+is built):
+
+| AN | need | audit |
+| --- | --- | --- |
+| AN-155 | new orchard from the switcher, farm count / limit | AR-01 (form part) |
+| AN-156 | kvartal export (14 columns) | LND-01 |
+| AN-157 | parcel list paged per fruit group | LND-08 |
+| AN-158 | land KPI «Bağ» and tenure split | LND-12 |
+| AN-159 | lease annual basis and > 2 % area mismatch | LND-05 |
+| AN-160 | kvartal season water and lake link | LND-16 |
+| AN-161 | kvartal merged timeline | LND-17 |
+| AN-162 | work entry creator / completer and linked records | FW-05 |
+| AN-163 | below-norm and dose figures | FW-06 |
+| AN-164 | field-work exports `fw`, `tabel` | FW-14 |
+| AN-165 | opening stock import | M-04 |
+| AN-166 | disposal line origin and unit price | M-08 |
+| AN-167 | party opening balance «+ İlkin qalıq» | F-1 |
+| AN-168 | income drawer journal harvest check | D-4 |
+| AN-169 | ÖD receipt linked record | M-5 |
+| AN-170 | Məsrəf split over kvartal groups (extends AN-120) | D-5 |
+| AN-171 | shipment lot lines (extends AN-112) | F2-01 |
+| AN-172 | second unpriced count (extends AN-78) | M-07 |
+| AN-173 | archived season Maya | Y-3 |
 Full rows: repo `docs/API_NEEDS.md`.
 

@@ -139,7 +139,7 @@ These are not built until the owner answers; each states the conflict found, not
 Each slice: behaviour table from its logic map (`wiki/prototype/*Logic.md`), red tests, own live run, gate (max 2
 rounds + closeout). Row counts per slice are estimates, not measured.
 
-1. **B0 - record the missing needs** (docs only, no behaviour rows): new AN rows for AR-01 (form part), LND-01, LND-08,
+1. **B0 - record the missing needs** (done 2026-11-09: AN-155 .. AN-173 in `docs/API_NEEDS.md`, in the order of the list below) (docs only, no behaviour rows): new AN rows for AR-01 (form part), LND-01, LND-08,
    LND-12, LND-05 mismatch flag, LND-16 season water and lake link, LND-17 merged timeline, FW-05, FW-06, FW-14 tabel,
    M-04, M-08 unit price and origin, F-1, D-4, M-5, D-5 for Məsrəf, F2-01 lot lines, M-07 in-field count, Y-3 archive
    view shape. Why: audit §7 item 3 says record first; 11 rows have no AN.
