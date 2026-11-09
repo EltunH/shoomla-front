@@ -144,6 +144,14 @@ export function useBalancesQuery(farmId: string | null, filters: BalanceFilters)
   });
 }
 
+/** «+ İlkin qalıq» list of the farm (AN-167). */
+export function useOpeningBalancesQuery(farmId: string) {
+  return useQuery({
+    queryKey: financeKeys.openingBalances(farmId),
+    queryFn: ({ signal }) => financeApi.openingBalances(farmId, signal),
+  });
+}
+
 export function usePartyBalanceQuery(
   farmId: string,
   partyId: string,

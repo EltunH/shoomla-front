@@ -7,6 +7,7 @@ import { ErrorState, ListSkeleton } from '@/shared/ui';
 import { useBalancesQuery } from '../api/useFinanceQueries';
 import type { AgeBucket, BalanceRow, BalanceSummary } from '../types';
 import { LateChip, PayButton, SECTION_CARD } from './BalanceBits';
+import { OpeningBalanceButton } from './OpeningBalanceDialog';
 import { PartyBalanceDialog } from './PartyBalanceDialog';
 
 /** Aging chip colours (P:9165): 0-30 green, 31-60 amber, 61-90 orange, 90+ red; picked = stronger wash + border. */
@@ -59,10 +60,13 @@ export function ReceivablesSection({ farmId, aging }: ReceivablesSectionProps) {
               {t('finance.balances.receivableSub')}
             </span>
           </h3>
-          {/* The backend total of the shown parties: with an age chip picked, of that age (P:9136). */}
-          <span className="text-input font-bold text-brand-700 tnum">
-            {list.data ? formatMoney(list.data.total) : ''}
-          </span>
+          <div className="flex items-center gap-[10px]">
+            <OpeningBalanceButton direction="IN" />
+            {/* The backend total of the shown parties: with an age chip picked, of that age (P:9136). */}
+            <span className="text-input font-bold text-brand-700 tnum">
+              {list.data ? formatMoney(list.data.total) : ''}
+            </span>
+          </div>
         </div>
         {shown.length > 0 && (
           <div className="mt-[9px] flex flex-wrap gap-[6px]">

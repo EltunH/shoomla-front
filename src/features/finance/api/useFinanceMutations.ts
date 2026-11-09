@@ -8,6 +8,7 @@ import type {
   WriteOffRequest,
   CashCountRequest,
   CashOperationRequest,
+  OpeningBalanceRequest,
   ExpenseRequest,
   ExpenseRow,
   IncomeRequest,
@@ -202,6 +203,24 @@ export function useSaveMayaForecastMutation() {
   return useMutation({
     mutationFn: financeApi.saveMayaForecast,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: financeKeys.all }),
+  });
+}
+
+/** «+ İlkin qalıq» (AN-167): the party balances, the list and the Registry re-read after it. */
+export function useCreateOpeningBalanceMutation() {
+  const refresh = useFinanceRefresh();
+  return useMutation({
+    mutationFn: (body: OpeningBalanceRequest) => financeApi.createOpeningBalance(body),
+    onSettled: (_data, error) => refresh(error),
+  });
+}
+
+export function useCancelOpeningBalanceMutation() {
+  const refresh = useFinanceRefresh();
+  return useMutation({
+    mutationFn: ({ id, reason }: { id: string; reason: string }) =>
+      financeApi.cancelOpeningBalance(id, reason),
+    onSettled: (_data, error) => refresh(error),
   });
 }
 

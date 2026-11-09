@@ -23,12 +23,14 @@ import { toRowRanges } from '@/features/field-work';
 import { todayIso } from '@/features/plantings';
 import {
   event as financeEvent,
+  activeOpenings,
   allocate,
   cashBalance,
   type CashOperation,
   type ExpenseLine,
   FINANCE_CATEGORIES,
   type FinanceEvent,
+  type OpeningBalance,
   partyItems,
   type PartyItem,
   type Payment,
@@ -313,7 +315,11 @@ const overdueDays = (item: PartyItem, today: string) =>
  */
 function balanceRows(farmIds: string[]) {
   const today = todayIso();
-  const ledger = { events: db.financeEvents, purchases: db.purchases, openings: db.partyOpenings };
+  const ledger = {
+    events: db.financeEvents,
+    purchases: db.purchases,
+    openings: [...db.partyOpenings, ...activeOpenings(db.openingBalances)],
+  };
   const partyRows = db.parties
     .filter((party) => farmIds.includes(party.farmId))
     .flatMap((party) => {
@@ -3008,7 +3014,96 @@ const shipReopenBody = z.object({ reason: z.string() });
 const paymentBlock = (covered: number) =>
   apiError(423, 'LOCKED', 'Record has payments', { rule: '3.9.5-named', details: { covered } });
 
+const OPENING_REASON = 3;
+const openingBody = z.object({
+  farmId: z.string(),
+  partyId: z.string(),
+  direction: z.enum(['IN', 'OUT']),
+  amount: z.number().int().positive(),
+  businessDate: z.iso.date(),
+  note: z.string().max(200).nullish(),
+  clientUuid: z.string(),
+});
+/** Customers owe us (IN); suppliers and landowners are owed (OUT), as the prototype's party list (P:15893). */
+const OPENING_TYPES = { IN: ['CUSTOMER'], OUT: ['SUPPLIER', 'LANDOWNER'] } as const;
+const openingRow = (row: OpeningBalance) => ({ ...row, partyName: partyName(row.partyId) ?? '' });
+
 export const financeHandlers = [
+  // AN-167 (inferred paths): «+ İlkin qalıq» list of one farm, newest first.
+  http.get(`${v1}/parties/opening-balances`, ({ request }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const farmId = params(request).get('farmId') ?? '';
+    if (!inUserScope(request, farmId)) return outOfScope();
+    const rows = db.openingBalances
+      .filter((row) => row.farmId === farmId)
+      .toSorted((a, b) => b.createdAt.localeCompare(a.createdAt));
+    return ok(rows.map(openingRow));
+  }),
+
+  http.post(`${v1}/parties/opening-balances`, async ({ request }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const body = openingBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const { data } = body;
+    const retry = db.openingBalances.find(
+      (row) => row.id === db.createdByClient.get(data.clientUuid),
+    );
+    if (retry) return ok(openingRow(retry), 201);
+    if (!inUserScope(request, data.farmId)) return outOfScope();
+    const party = db.parties.find(
+      (item) => item.id === data.partyId && item.farmId === data.farmId,
+    );
+    const types: readonly string[] = OPENING_TYPES[data.direction];
+    if (!party || !types.includes(party.type)) return fieldError('partyId', '3.10.5-fk');
+    if (data.businessDate > todayIso()) return fieldError('businessDate', '3.0.9-3');
+    const twin = db.openingBalances.find(
+      (row) =>
+        row.status === 'ACTIVE' &&
+        row.farmId === data.farmId &&
+        row.partyId === data.partyId &&
+        row.direction === data.direction,
+    );
+    if (twin) {
+      return apiError(422, 'VALIDATION', 'An active opening exists', {
+        rule: 'opening-duplicate',
+        details: { field: 'partyId', amount: twin.amount },
+      });
+    }
+    if (isLocked(data.farmId, data.businessDate)) return locked([data.farmId], data.businessDate);
+    const row: OpeningBalance = {
+      id: `ob-${String(db.openingBalances.length + 1)}`,
+      farmId: data.farmId,
+      partyId: data.partyId,
+      direction: data.direction,
+      amount: data.amount,
+      businessDate: data.businessDate,
+      note: data.note?.trim() || null,
+      status: 'ACTIVE',
+      voidReason: null,
+      createdAt: new Date().toISOString(),
+    };
+    db.openingBalances = [...db.openingBalances, row];
+    db.createdByClient.set(data.clientUuid, row.id);
+    return ok(openingRow(row), 201);
+  }),
+
+  http.post(`${v1}/parties/opening-balances/:id/cancel`, async ({ request, params: path }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const body = cancelBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const row = db.openingBalances.find((item) => item.id === path.id);
+    if (!row || !inUserScope(request, row.farmId)) return apiError(404, 'NOT_FOUND', 'No opening');
+    if (row.status === 'VOID') return apiError(409, 'STALE_UPDATE', 'Already void');
+    const reason = body.data.reason.trim();
+    if (reason.length < OPENING_REASON) return fieldError('reason');
+    const voided: OpeningBalance = { ...row, status: 'VOID', voidReason: reason };
+    db.openingBalances = db.openingBalances.map((item) => (item.id === row.id ? voided : item));
+    return ok(openingRow(voided));
+  }),
+
   // FN-4 `GET /v1/finance/events/{id}` (S8:55) for any Məsrəf row, auto rows included; field names AN-95 (inferred).
   http.get(`${v1}/finance/events/:id`, ({ request, params: path }) => {
     const denied = guard(request, READERS);

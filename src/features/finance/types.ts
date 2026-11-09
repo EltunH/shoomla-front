@@ -12,6 +12,7 @@ import type {
   cashOperationPreviewSchema,
   expensePreviewSchema,
   cashOperationSchema,
+  openingBalanceSchema,
   cashCountPreviewSchema,
   cashCountSchema,
   interFarmSchema,
@@ -127,6 +128,11 @@ export type PaymentRequest = {
 export type CashOperationKind = z.infer<typeof cashOperationKindSchema>;
 export type CashOperationPreview = z.infer<typeof cashOperationPreviewSchema>;
 export type CashOperation = z.infer<typeof cashOperationSchema>;
+export type OpeningBalance = z.infer<typeof openingBalanceSchema>;
+export type OpeningBalanceRequest = Pick<
+  OpeningBalance,
+  'farmId' | 'partyId' | 'direction' | 'amount' | 'businessDate' | 'note'
+> & { clientUuid: string };
 export type CashCountPreview = z.infer<typeof cashCountPreviewSchema>;
 export type CashCount = z.infer<typeof cashCountSchema>;
 export type WriteOffCategory = z.infer<typeof writeOffCategorySchema>;

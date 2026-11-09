@@ -581,6 +581,34 @@ export type PartyOpening = {
 };
 
 /**
+ * «+ İlkin qalıq» (audit F-1, AN-167 inferred): a party debt from before the system, written from the Kassa. `IN` = the
+ * party owes us, `OUT` = we owe it; one active per farm + direction + party; a void keeps the row with its reason.
+ */
+export type OpeningBalance = {
+  id: string;
+  farmId: string;
+  partyId: string;
+  direction: 'IN' | 'OUT';
+  amount: number;
+  businessDate: string;
+  note: string | null;
+  status: 'ACTIVE' | 'VOID';
+  voidReason: string | null;
+  createdAt: string;
+};
+
+/** The ledger openings of the active user-written opening balances, signed like the balance. */
+export const activeOpenings = (rows: readonly OpeningBalance[]): PartyOpening[] =>
+  rows
+    .filter((row) => row.status === 'ACTIVE')
+    .map((row) => ({
+      partyId: row.partyId,
+      farmId: row.farmId,
+      amount: row.direction === 'IN' ? row.amount : -row.amount,
+      businessDate: row.businessDate,
+    }));
+
+/**
  * One item of a (party, farm), signed like the balance. `amount` is what the record booked, `remaining` what payments
  * left open (`allocate`); an `ADVANCE` is a payment's part beyond every open item.
  */
@@ -604,22 +632,19 @@ export function partyItems(
   farmId: string,
   { events, purchases, openings }: PartyLedger,
 ): PartyItem[] {
-  const opening = openings.find((item) => item.partyId === partyId && item.farmId === farmId);
+  // The seed opening and any «+ İlkin qalıq» of the party each open one item.
+  const own = openings.filter((item) => item.partyId === partyId && item.farmId === farmId);
   return [
-    ...(opening
-      ? [
-          {
-            id: `op-${partyId}-${farmId}`,
-            kind: 'OPENING' as const,
-            docNo: null,
-            businessDate: opening.businessDate,
-            dueDate: null,
-            description: 'Açılış qalığı',
-            quantityGram: null,
-            amount: opening.amount,
-          },
-        ]
-      : []),
+    ...own.map((opening, index) => ({
+      id: index === 0 ? `op-${partyId}-${farmId}` : `op-${partyId}-${farmId}-${String(index)}`,
+      kind: 'OPENING' as const,
+      docNo: null,
+      businessDate: opening.businessDate,
+      dueDate: null,
+      description: 'Açılış qalığı',
+      quantityGram: null,
+      amount: opening.amount,
+    })),
     ...events
       .filter(
         (item) =>

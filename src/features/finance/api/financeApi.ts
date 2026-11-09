@@ -31,6 +31,7 @@ import {
   expensePreviewSchema,
   financeEventSchema,
   cashOperationSchema,
+  openingBalanceSchema,
   expenseDetailSchema,
   expenseListSchema,
   expenseSummarySchema,
@@ -60,6 +61,7 @@ import type {
   CashbookFilters,
   CashOperationPreviewRequest,
   CashOperationRequest,
+  OpeningBalanceRequest,
   ExpenseFilters,
   ExpenseGroup,
   ExpensePreviewRequest,
@@ -99,6 +101,7 @@ export const financeKeys = {
     [...financeKeys.farm(farmId), 'cashbook', filters] as const,
   balanceSummary: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'balance-summary'] as const,
   interFarm: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'inter-farm'] as const,
+  openingBalances: (farmId: string) => [...financeKeys.farm(farmId), 'opening-balances'] as const,
   writeOffPreview: (body: WriteOffPreviewRequest) =>
     [...financeKeys.farm(body.farmId), 'write-off-preview', body] as const,
   writeOffs: (farmId: FarmScope, filters: WriteOffFilters) =>
@@ -395,6 +398,19 @@ export const financeApi = {
   /** AN-101 (inferred path). */
   createCashCount: (body: CashCountRequest) =>
     apiRequest('/cash-counts', cashCountSchema, { method: 'POST', body }),
+  /** AN-167 (inferred paths): «+ İlkin qalıq» of one farm, newest first; write; void with a reason. */
+  openingBalances: (farmId: string, signal?: AbortSignal) =>
+    apiRequest('/parties/opening-balances', z.array(openingBalanceSchema), {
+      query: { farmId },
+      ...signalOption(signal),
+    }),
+  createOpeningBalance: (body: OpeningBalanceRequest) =>
+    apiRequest('/parties/opening-balances', openingBalanceSchema, { method: 'POST', body }),
+  cancelOpeningBalance: (id: string, reason: string) =>
+    apiRequest(`/parties/opening-balances/${encodeURIComponent(id)}/cancel`, openingBalanceSchema, {
+      method: 'POST',
+      body: { reason },
+    }),
   createCashOperation: (body: CashOperationRequest) =>
     apiRequest('/cash-operations', cashOperationSchema, { method: 'POST', body }),
   cancelCashOperation: (id: string, reason: string) =>

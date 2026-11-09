@@ -18,6 +18,7 @@ import {
   seedCashOperations,
   seedFinanceEvents,
   seedPartyOpenings,
+  type OpeningBalance,
   seedStorageLots,
   type Payment,
 } from './finance';
@@ -72,6 +73,8 @@ export const db = {
   financeEvents: seedFinanceEvents(),
   /** Party opening balances (S9:156), sized to the registry fixture balances. */
   partyOpenings: seedPartyOpenings(seedParties()),
+  /** «+ İlkin qalıq» rows written from the Kassa (AN-167); the seed has none, like the prototype. */
+  openingBalances: [] as OpeningBalance[],
   /** «İlkin sərmayə» per farm (AN-113); none is written in the seed, like the prototype. */
   initialCapital: new Map<string, number>(),
   /** Payment receipts `ÖD-` (AC-4); the seed has none, every party balance is its opening and records. */
@@ -146,6 +149,7 @@ export function resetMockDb() {
   db.cashOperations = seedCashOperations();
   db.financeEvents = seedFinanceEvents();
   db.partyOpenings = seedPartyOpenings(seedParties());
+  db.openingBalances = [];
   db.initialCapital.clear();
   db.payments = [];
   db.paymentSequence = 0;

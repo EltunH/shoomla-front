@@ -8,6 +8,7 @@ import { ComingSoon, ErrorState, ListSkeleton } from '@/shared/ui';
 import { useBalancesQuery } from '../api/useFinanceQueries';
 import type { BalancePartyType } from '../types';
 import { LateChip, PayButton, SECTION_CARD, TypeChip } from './BalanceBits';
+import { OpeningBalanceButton } from './OpeningBalanceDialog';
 
 const FILTER_CHIP = 'rounded-lg border px-[10px] py-[5px] text-badge font-semibold';
 const DATE_INPUT =
@@ -47,9 +48,12 @@ export function PayablesSection({ farmId }: { farmId: string | null }) {
             {t('finance.balances.payableSub')}
           </span>
         </h3>
-        <span className="text-input font-bold text-danger tnum">
-          {data ? formatMoney(data.total) : ''}
-        </span>
+        <div className="flex items-center gap-[10px]">
+          <OpeningBalanceButton direction="OUT" />
+          <span className="text-input font-bold text-danger tnum">
+            {data ? formatMoney(data.total) : ''}
+          </span>
+        </div>
       </header>
       <div className="flex flex-wrap items-center gap-[6px] border-b border-divider px-[18px] py-[10px]">
         {[null, ...(data?.types ?? [])].map((item) => (

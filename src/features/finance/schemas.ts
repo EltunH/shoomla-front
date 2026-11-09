@@ -596,6 +596,23 @@ export const financeEventSchema = z.object({
 });
 
 /** `KS-` operation as `POST /v1/cash-operations` / `/{id}/cancel` answer it (FN-3, FN-5); names (inferred). */
+/**
+ * «+ İlkin qalıq» (audit F-1): a party debt from before the system, `IN` they owe us, `OUT` we owe them. NOT IN BACKEND
+ * YET (AN-167): paths and names inferred.
+ */
+export const openingBalanceSchema = z.object({
+  id: z.string(),
+  farmId: z.string(),
+  partyId: z.string(),
+  partyName: z.string(),
+  direction: z.enum(['IN', 'OUT']),
+  amount: z.number().int(),
+  businessDate: z.string(),
+  note: z.string().nullable(),
+  status: z.enum(['ACTIVE', 'VOID']),
+  voidReason: z.string().nullable(),
+});
+
 export const cashOperationSchema = z.object({
   id: z.string(),
   docNo: z.string(),
