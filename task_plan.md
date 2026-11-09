@@ -453,11 +453,7 @@ Status: in_progress (owner 2026-11-08 answered Q25-Q69 and N1-N6, `MORNING_QUEST
 2. S2 answer changes, one slice each with its table and red/green test: Q27 b driver amount for Operator / Aqronom;
    Q30 b water fact writers S M; Q37 b PHI resolve S M; Q38 b one reason; Q55 b scroll to Xərc-izahat; Q66 b sign-out
    clears the field-work view; Q67 c monthly staff by name in the wage party; Q54 per-fruit «Canlı maya» (AN if the
-   figure is missing). Q63 b waits for AN-149. Status: in_progress. Built (red/green, verify green, pushed): Q30 b +
-   Q37 b `f529cc3`, Q66 b `0a514b4`, Q67 c `3a5a5e7` (AN-154). Next: Q27 b, Q38 b, Q55 b, Q54 a (tables in
-   `docs/inventory/drafts/`), then ONE fresh-agent gate over all 8 S2 drafts, then move them to `docs/inventory/` as
-   complete. Note: a git worktree with a junctioned node_modules must have the junction removed before
-   `git worktree remove` (2026-11-08 it deleted node_modules contents; restored with `npm ci`).
+   figure is missing). Q63 b waits for AN-149. Status: complete 2026-11-09. All 8 built red/green and live-checked (Q30 b + Q37 b `f529cc3`, Q66 b `0a514b4`, Q67 c `3a5a5e7`, Q55 b `8a18715`, Q38 b `ed5da12`, Q27 b `1d35e73`, Q54 a `c4a39d1` + Q70 a / Q71 a `11251cb` + R2-1 `16277cb`); gate round 1: 7 pass; Q54 round 2 + closeout (`docs/inventory/gates/finance-income-maya-per-fruit.closeout.md`). Also found: double submit (`5977856`), `controlSize` warning (`e4b9e5b`). Verify 662, e2e 42.
 3. S4 request buttons (owner 2026-11-09, «yaddan çıxmasın»): every button that sends a request (add, save, edit,
    delete, pay, void, approve, complete …) disables at the click, shows a spinner inside (same size, label kept), and
    re-enables after the answer (success or error); never two requests from one button. Plan: list every request

@@ -893,3 +893,9 @@ Back to [[index]].
   button sends twice. One shared `Button` loading mode plus an in-flight guard, every request button moved onto it
   (`task_plan.md` Phase S item S4). See [[Working Rules]] «Request buttons».
 
+## [2026-11-09] verify | Phase S2 gate closed
+- Q54 round 2 (`docs/inventory/gates/finance-income-maya-per-fruit.md`): G-1 / G-2 fixed; R2-1 a sale of a sort without
+  harvest («Alma — Gala») was listed as without a maya: a sale now belongs to its fruit by the product name; the seed
+  sale GS-003 «Alma — Mədrəsə» on the grape orchard f2 is «Üzüm — Mədrəsə» (`16277cb`, closeout).
+- All 8 S2 inventories complete (45 complete in all). Verify 662, e2e 42/42. Next: S4 request buttons.
+
