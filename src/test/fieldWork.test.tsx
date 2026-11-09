@@ -443,6 +443,20 @@ async function openComplete(user: ReturnType<typeof renderApp>['user'], docNo: s
   return dialog;
 }
 
+test('the «Tamamla» dialog opens without a React prop warning (S2 gate no-material G-1, `controlSize`)', async () => {
+  const errors = vi.spyOn(console, 'error');
+  try {
+    const { user } = await openJournal('sahib@shoomla.az');
+    await openComplete(user, 'Sİ-011');
+    const props = errors.mock.calls.filter((call) =>
+      String(call[0]).includes('React does not recognize'),
+    );
+    expect(props).toEqual([]);
+  } finally {
+    errors.mockRestore();
+  }
+});
+
 test('completing a machine line writes motor-hours and fuel; the detail shows the TEXNİKA rows', async () => {
   const { user } = await openJournal('sahib@shoomla.az');
   const dialog = await openComplete(user, 'Sİ-011');

@@ -995,7 +995,9 @@ export function CompleteDialog({
             size="compact"
             error={fieldError(errors.actual) ?? rowsIssue ?? undefined}
           >
-            {(control) => (
+            {/* A native input: `controlSize` is for the shared Input only (gate S2 no-material G-1). */}
+            {/* eslint-disable-next-line @typescript-eslint/no-unused-vars -- dropped, not passed to the DOM */}
+            {({ controlSize, ...control }) => (
               <div className="flex flex-wrap items-stretch gap-1.5">
                 <div className="flex min-h-11 min-w-40 flex-[1_1_180px] overflow-hidden rounded-control border border-border bg-surface has-[input:focus-visible]:border-brand-400 has-aria-invalid:border-danger-input">
                   <input

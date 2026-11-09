@@ -13,7 +13,7 @@ export function fieldWorkPermissions(role: Role) {
     canComplete: PLANNERS.includes(role),
     /** Cancel of a pending line: Sahib and Menecer only. */
     canCancel: MANAGERS.includes(role),
-    /** Water fact written or corrected from the detail: Sahib and Menecer (owner Q30 b; prototype S M O, P:8587). */
+    /** Water fact written or corrected from the detail: Sahib and Menecer (owner Q30 b; prototype S M O, P:8588 + P:15315). */
     canWriteWater: MANAGERS.includes(role),
     /** PHI harvest lot «Partiya həll edildi» / «Geri al»: Sahib and Menecer (owner Q37 b; prototype Sahib, P:15306). */
     canResolvePhi: MANAGERS.includes(role),

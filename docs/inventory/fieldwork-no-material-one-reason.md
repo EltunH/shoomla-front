@@ -1,6 +1,7 @@
 # Inventory: field work - a spray without material on a recommendation-linked line asks one reason (owner Q38 b)
 
-Status: in_progress
+Status: complete
+Gate: docs/inventory/gates/fieldwork-no-material-one-reason.md
 Prototype: P:4794 / P:14940 («Materialsız tamamla», `cMatGateOk`) and P:4857-4862 / P:15094-15103 (recommendation diff,
 `agDiff`): two reasons. `MORNING_QUESTIONS.md` Q38 cites P:14756 / P:14913-14916; P:14913 is the batch picker text
 (map §2), so the lines here come from `wiki/prototype/Field Work Complete Materials Logic.md` §2 and §6.
@@ -19,13 +20,13 @@ mock `src/mocks/handlers/fieldWork.ts` (complete rule, agronomy gate). AN-75 get
 Decision on form (owner answered «one reason», the form is the builder's): with «Materialsız tamamla» ticked the
 recommendation-diff box and its reason are not shown; the box returns when the tick is cleared.
 
-| id  | element                                                                         | prototype                | status | ref                                                       | gap         |
-| --- | ------------------------------------------------------------------------------- | ------------------------ | ------ | --------------------------------------------------------- | ----------- |
-| I-1 | «Materialsız tamamla» + reason on a linked spray: no diff box, saves            | P:14940, P:15094 (two)   | built  | src/features/field-work/components/CompleteDialog.tsx:411 | owner Q38 b |
-| I-2 | Mock complete: no material + no-material reason ≥ 3 → no `agronomyReason` asked | P:15094-15103            | built  | src/mocks/handlers/fieldWork.ts:1102                      | AN-75       |
-| I-3 | Stored entry: the diff kept with the no-material reason (detail shows it)       | P:15094-15103 (`agDiff`) | built  | src/mocks/handlers/fieldWork.ts:1238                      | audit kept  |
-| I-4 | Material that differs from the recommendation: the diff reason still asked      | P:15094-15103            | built  | src/mocks/handlers/fieldWork.ts:1104                      | must stay   |
-| I-5 | Tick cleared again: the diff box returns while no material line is given        | -                        | built  | src/features/field-work/components/CompleteDialog.tsx:412 | form state  |
+| id  | element                                                                         | prototype                                 | status | ref                                                       | gap         |
+| --- | ------------------------------------------------------------------------------- | ----------------------------------------- | ------ | --------------------------------------------------------- | ----------- |
+| I-1 | «Materialsız tamamla» + reason on a linked spray: no diff box, saves            | P:14940, P:15094 (two)                    | built  | src/features/field-work/components/CompleteDialog.tsx:411 | owner Q38 b |
+| I-2 | Mock complete: no material + no-material reason ≥ 3 → no `agronomyReason` asked | P:15094-15103                             | built  | src/mocks/handlers/fieldWork.ts:1102                      | AN-75       |
+| I-3 | Stored entry: the diff kept with the no-material reason (detail shows it)       | P:15094-15103 (`agDiff`)                  | built  | src/mocks/handlers/fieldWork.ts:1238                      | audit kept  |
+| I-4 | Material that differs from the recommendation: the diff reason still asked      | P:15094-15103                             | built  | src/mocks/handlers/fieldWork.ts:1104                      | must stay   |
+| I-5 | Tick cleared again: the diff box returns while no material line is given        | P:4794 (the «Materialsız tamamla» toggle) | built  | src/features/field-work/components/CompleteDialog.tsx:412 | form state  |
 
 ## Behaviour table
 
@@ -46,3 +47,5 @@ spray …» red before the code 2026-11-09 (the diff reason field shown; the moc
 no-material path no longer gives that 422). Live 2026-11-09 (`scripts/parity/s2/no-material.mjs` 1280, 390): ticked →
 no diff box, 0 reason inputs (only the «Aqronom tövsiyəsi AQ-001: Topaz» header stays); unticked → the box back; saved;
 detail «Tövsiyə AQ-001 ilə fərq — səbəb: Hava imkan vermədi». Backend: AN-75 gets the rule.
+
+Gate round 1 (2026-11-09): Result: pass; its nits (prototype line citations) fixed in the rows above.

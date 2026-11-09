@@ -1308,7 +1308,7 @@ export const fieldWorkHandlers = [
     return ok(served(updated, request));
   }),
 
-  // Write or correct the water fact after completion (AN-68, P:15313-15330); Sahib and Menecer (owner Q30 b); a
+  // Write or correct the water fact after completion (AN-68, P:15315); Sahib and Menecer (owner Q30 b); a
   // correction needs a reason.
   http.put(`${v1}/work-entries/:id/water`, async ({ request, params: route }) => {
     const denied = guard(request, MANAGERS);

@@ -1,6 +1,7 @@
 # Inventory: field work - Operator and Aqronom see the driver's pay amount, not the rate (owner Q27 b)
 
-Status: in_progress
+Status: complete
+Gate: docs/inventory/gates/fieldwork-driver-amount-masked-rate.md
 Prototype: P:4920 (pay box markup: amount, name and rate to every role), P:15183-15184 (`cDriverDebt`, `_cDrvCalc`);
 OQ2:66 hides employee rates from the
 Operator
@@ -17,13 +18,13 @@ Logic source: `wiki/prototype/Field Work Complete Pay Logic.md`, `wiki/prototype
 Code: `CompleteMachineBlock.tsx` (pay box), `EntryDetailDialog.tsx` (driver row), mock `maskDriverPay`
 (`src/mocks/handlers/fieldWork.ts`). AN-64 gets the masking rule (rate masked, amount sent).
 
-| id  | element                                                                           | prototype          | status | ref                                                             | gap                             |
-| --- | --------------------------------------------------------------------------------- | ------------------ | ------ | --------------------------------------------------------------- | ------------------------------- |
-| I-1 | «Tamamla» pay box for the Operator: «Sürücü haqqı: {amount} — {name}. …»          | P:4920 (with rate) | built  | src/features/field-work/components/CompleteMachineBlock.tsx:53  | Q27 b: rate left out (new text) |
-| I-2 | Detail driver row for the Operator: «{name} · {h} m-saat = {amount} (işçi borcu)» | P:15183-15184      | built  | src/features/field-work/components/EntryDetailDialog.tsx:303    | Q27 b                           |
-| I-3 | Mock / API for Operator, Aqronom: `rate` null, `amount` sent                      | -                  | built  | src/mocks/handlers/fieldWork.ts:315                             | AN-64                           |
-| I-4 | Sahib, Menecer, Mühasib: box and row with the rate, unchanged                     | P:4920             | built  | src/features/field-work/components/CompleteMachineBlock.tsx:104 | must stay                       |
-| I-5 | Day-rate driver already charged that day: the «day done» note only                | P:4920             | built  | src/features/field-work/components/CompleteMachineBlock.tsx:113 | must stay                       |
+| id  | element                                                                           | prototype                                           | status | ref                                                             | gap                             |
+| --- | --------------------------------------------------------------------------------- | --------------------------------------------------- | ------ | --------------------------------------------------------------- | ------------------------------- |
+| I-1 | «Tamamla» pay box for the Operator: «Sürücü haqqı: {amount} — {name}. …»          | P:4920 (with rate)                                  | built  | src/features/field-work/components/CompleteMachineBlock.tsx:53  | Q27 b: rate left out (new text) |
+| I-2 | Detail driver row for the Operator: «{name} · {h} m-saat = {amount} (işçi borcu)» | P:15183-15184                                       | built  | src/features/field-work/components/EntryDetailDialog.tsx:303    | Q27 b                           |
+| I-3 | Mock / API for Operator, Aqronom: `rate` null, `amount` sent                      | P:4920 (the prototype shows rate and amount to all) | built  | src/mocks/handlers/fieldWork.ts:315                             | AN-64                           |
+| I-4 | Sahib, Menecer, Mühasib: box and row with the rate, unchanged                     | P:4920                                              | built  | src/features/field-work/components/CompleteMachineBlock.tsx:104 | must stay                       |
+| I-5 | Day-rate driver already charged that day: the «day done» note only                | P:4920                                              | built  | src/features/field-work/components/CompleteMachineBlock.tsx:113 | must stay                       |
 
 ## Behaviour table
 
@@ -42,3 +43,5 @@ files stashed, the new keys kept), green with it. Live 2026-11-09 (`scripts/pari
 1280 and 390, detail «Elnur Məmmədov · 6,50 m-saat = 52 ₼ (işçi borcu)», box «Sürücü haqqı: 52 ₼ — Elnur Məmmədov. İşçiyə
 borc …» with no rate; Sahib 1280 «… × 8 ₼ = 52 ₼» and «… · 8 ₼/motor-saat». The old comment citing P:15001 (the
 harvest-done line) now cites P:4920, P:15183. Backend: AN-64 gets the masking rule.
+
+Gate round 1 (2026-11-09): Result: pass; its nits (prototype line citations) fixed in the rows above.

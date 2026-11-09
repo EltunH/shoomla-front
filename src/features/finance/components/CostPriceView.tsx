@@ -54,7 +54,7 @@ const signedPerKg = (value: number) => `${value >= 0 ? '+' : '−'}${formatPerKg
  * «Maya» (FINANCE_SPEC 2.4, P:1521-1704): the season line, the farm × fruit maya with its varieties (owner 2026-10-19,
  * product `Decisions.md:26`: the fruit average is the main figure, a variety ±20% off is amber) and the kvartal table.
  * Every figure comes from `GET /v1/finance/maya/overview` (AN-123). A variety row opens Xərc-izahat on that variety, as
- * in the prototype without scrolling to it (P:12008).
+ * in the prototype without scrolling to it (P:12178, P:12264).
  */
 export function CostPriceView({ farmId }: { farmId: string | null }) {
   const { t } = useTranslation();
@@ -72,7 +72,7 @@ export function CostPriceView({ farmId }: { farmId: string | null }) {
     setFilters(next);
     setLimit(MAYA_PAGE);
   };
-  // The category stays, as in the prototype (P:12008): only kvartal, variety, type and search are set. The card is then
+  // The category stays, as in the prototype (P:12178, P:12264): only kvartal, variety, type and search are set. The card is then
   // brought into view, which the prototype does not do (owner Q55 b, 2026-11-08).
   const explainId = useId();
   const explain = (parcelId: string, varietyId: string) => {
