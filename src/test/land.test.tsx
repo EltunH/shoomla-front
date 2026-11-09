@@ -6,6 +6,7 @@ import i18n, { type ParseKeys } from 'i18next';
 import { MODULE_PATHS, ROUTES } from '@/shared/config/routes';
 import { db } from '@/mocks/db';
 import { renderApp, signInAs } from './renderApp';
+import { recordRequests, slowDoubleClick } from './requests';
 
 const t = i18n.t.bind(i18n);
 // jsdom renders both the desktop table and the phone cards; assertions target the table.
@@ -886,5 +887,66 @@ describe('LND-28 round 1 (land row groups gate G-1..G-4)', () => {
     } finally {
       FARM_SETTINGS.f1!.terminologyL3 = term;
     }
+  });
+});
+
+// S4 (owner rule 2026-11-09): one request per click on a busy machine, a spinner while it runs.
+describe('S4 request buttons', () => {
+  test('RB-10: «Arxivə göndər» sends one PATCH, busy, the dialog cannot be cancelled meanwhile', async () => {
+    const patches = recordRequests('PATCH', '/parcels/f1k2');
+    signInAs('sahib@shoomla.az');
+    const { user } = renderApp(ROUTES.parcel('f1k2'));
+    await user.click(await screen.findByRole('button', { name: t('land.detail.delete') }));
+    const dialog = await screen.findByRole('dialog');
+    const confirm = within(dialog).getByRole('button', { name: t('land.archive.confirm') });
+    await slowDoubleClick(confirm);
+    expect(confirm).toHaveAttribute('aria-busy', 'true');
+    expect(within(dialog).getByRole('button', { name: t('land.archive.cancel') })).toBeDisabled();
+    expect(await screen.findByText(t('land.archived.title', { count: 1 }))).toBeInTheDocument();
+    expect(patches).toHaveLength(1);
+  });
+
+  test('RB-11: the restore confirm sends one PATCH', async () => {
+    db.parcels.find((parcel) => parcel.id === 'f1k2')!.status = 'ARCHIVED';
+    const patches = recordRequests('PATCH', '/parcels/f1k2');
+    signInAs('sahib@shoomla.az');
+    const { user } = renderApp(MODULE_PATHS.orchards);
+    await user.click(await screen.findByText(t('land.archived.title', { count: 1 })));
+    await user.click(screen.getByRole('button', { name: t('land.archived.restore') }));
+    const dialog = await screen.findByRole('dialog', {
+      name: t('land.archived.restoreTitle', { label: '2-ci kvartal' }),
+    });
+    const confirm = within(dialog).getByRole('button', { name: t('land.archived.restore') });
+    await slowDoubleClick(confirm);
+    expect(confirm).toHaveAttribute('aria-busy', 'true');
+    expect(
+      await screen.findByText(t('land.archived.restored', { label: '2-ci kvartal' })),
+    ).toBeInTheDocument();
+    expect(patches).toHaveLength(1);
+  });
+
+  test('RB-12, RB-13: the wizard save and «Razıyam» show the spinner and lock cancel while they run', async () => {
+    const patches = recordRequests('PATCH', '/parcels/f1k1');
+    signInAs('sahib@shoomla.az');
+    const { user } = renderApp(ROUTES.parcel('f1k1'));
+    await user.click(await screen.findByRole('button', { name: t('land.detail.edit') }));
+    const drawer = await screen.findByRole('dialog');
+    await next(user, drawer);
+    const rows = field(drawer, 'land.wizard.rowCount');
+    await user.clear(rows);
+    await user.type(rows, '50');
+    await next(user, drawer);
+    await next(user, drawer);
+    const save = within(drawer).getByRole('button', { name: t('common.actions.save') });
+    await slowDoubleClick(save);
+    expect(save).toHaveAttribute('aria-busy', 'true');
+    expect(within(drawer).getByRole('button', { name: t('common.actions.cancel') })).toBeDisabled();
+    const modal = await screen.findByRole('dialog', { name: t('land.impact.title') });
+    const apply = within(modal).getByRole('button', { name: t('land.impact.apply') });
+    await slowDoubleClick(apply);
+    expect(apply).toHaveAttribute('aria-busy', 'true');
+    expect(within(modal).getByRole('button', { name: t('land.impact.cancel') })).toBeDisabled();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(patches).toHaveLength(2);
   });
 });

@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { useFarmSettingsQuery, useSelectedFarm, useTerm } from '@/features/farm-scope';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
+import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Callout, Drawer, toast } from '@/shared/ui';
 import { useParcelPreviewQuery, useProductsQuery } from '../api/useLandQueries';
 import { useParcelLabel } from '../hooks/useParcelLabel';
@@ -186,21 +187,15 @@ export function ParcelWizard({ farmId, parcel, tenure, onClose, onSaved }: Parce
   };
   const submit = form.handleSubmit((formValues) => runSave(formValues));
   // One save at a time (the save and «Razıyam»): the 400 ms click lock alone let a second PATCH through on a busy
-  // machine, where the validation before the request outlasts it (2026-11-09).
-  const saveInFlight = useRef(false);
-  const saveOnce = (run: () => Promise<unknown>) => {
-    if (saveInFlight.current) return;
-    saveInFlight.current = true;
-    void run().finally(() => {
-      saveInFlight.current = false;
-    });
-  };
+  // machine, where the validation before the request outlasts it (2026-11-09). Spinner and locked close meanwhile.
+  const saveOnce = useInFlight();
 
   const handlePrimary = () => {
     if (!canGoOn || !takeClick()) return;
     if (step < LAST_STEP) goTo(step + 1);
-    else saveOnce(submit);
+    else saveOnce.run(submit);
   };
+  const close = () => !saveOnce.pending && onClose();
 
   const stepNames = WIZARD_STEPS.map((name) => {
     if (name === 'sections') return level3;
@@ -220,7 +215,7 @@ export function ParcelWizard({ farmId, parcel, tenure, onClose, onSaved }: Parce
   return (
     <Drawer
       open
-      onOpenChange={(open) => !open && onClose()}
+      onOpenChange={(open) => !open && close()}
       closeOnEscape={false}
       // Prototype kvartal drawer min(80vw, 1150px) (P:8572).
       width="xl"
@@ -249,15 +244,15 @@ export function ParcelWizard({ farmId, parcel, tenure, onClose, onSaved }: Parce
               {t('land.wizard.back')}
             </Button>
           )}
-          <Button variant="secondary" size="lg" onClick={onClose}>
+          <Button variant="secondary" size="lg" onClick={close} disabled={saveOnce.pending}>
             {t('common.actions.cancel')}
           </Button>
           {/* One handler for every step, behind the 400 ms lock, so a double click on «Növbəti» never saves (LND-02). */}
           <Button
             key={isLast ? 'submit' : 'next'}
             size="lg"
-            disabled={!canGoOn || saving.isPending}
-            aria-busy={saving.isPending}
+            disabled={!canGoOn}
+            loading={saveOnce.pending}
             onClick={handlePrimary}
           >
             {!isLast
@@ -318,9 +313,9 @@ export function ParcelWizard({ farmId, parcel, tenure, onClose, onSaved }: Parce
       {impact && (
         <ImpactDialog
           impact={impact.details}
-          isSaving={saving.isPending}
+          isSaving={saveOnce.pending}
           onCancel={() => setImpact(null)}
-          onApply={(answers) => saveOnce(() => runSave(impact.values, answers))}
+          onApply={(answers) => saveOnce.run(() => runSave(impact.values, answers))}
         />
       )}
     </Drawer>

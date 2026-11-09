@@ -13,8 +13,8 @@ function RestoreButton({ parcel, label }: { parcel: Parcel; label: string }) {
   const { t } = useTranslation();
   const update = useUpdateParcelMutation(parcel.farmId);
   const [isAsking, setAsking] = useState(false);
-  const handleRestore = () => {
-    update.mutate(
+  const handleRestore = () =>
+    update.mutateAsync(
       { parcel, body: { status: 'ACTIVE' } },
       {
         // The restored parcel leaves the archive list, which unmounts this button and its dialog.
@@ -22,7 +22,6 @@ function RestoreButton({ parcel, label }: { parcel: Parcel; label: string }) {
         onError: (error) => toast.error(t(errorMessageKey(error))),
       },
     );
-  };
   return (
     <>
       <Button

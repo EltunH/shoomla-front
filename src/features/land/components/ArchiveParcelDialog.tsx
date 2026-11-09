@@ -2,6 +2,7 @@ import { Archive } from 'lucide-react';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessageKey } from '@/shared/api';
+import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, ComingSoon, Modal, Textarea, toast } from '@/shared/ui';
 import { useUpdateParcelMutation } from '../api/useParcelMutations';
 import type { Parcel } from '../types';
@@ -26,9 +27,11 @@ export function ArchiveParcelDialog({
   const { t } = useTranslation();
   const update = useUpdateParcelMutation(parcel.farmId);
   const reasonId = useId();
+  // One request at a time (owner rule 2026-11-09); the dialog stays until the answer.
+  const inFlight = useInFlight();
 
-  const handleConfirm = () => {
-    update.mutate(
+  const handleConfirm = () =>
+    update.mutateAsync(
       { parcel, body: { status: 'ARCHIVED' } },
       {
         onSuccess: () => {
@@ -38,12 +41,11 @@ export function ArchiveParcelDialog({
         onError: (error) => toast.error(t(errorMessageKey(error))),
       },
     );
-  };
 
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && onClose()}
+      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
       width="wide"
       variant="confirm"
       title={t('land.archive.title')}
@@ -54,15 +56,20 @@ export function ArchiveParcelDialog({
       }
       footer={
         <>
-          <Button variant="secondary" size="lg" className="min-h-11" onClick={onClose}>
+          <Button
+            variant="secondary"
+            size="lg"
+            className="min-h-11"
+            onClick={onClose}
+            disabled={inFlight.pending}
+          >
             {t('land.archive.cancel')}
           </Button>
           <Button
             size="lg"
             className="min-h-11"
-            onClick={handleConfirm}
-            disabled={update.isPending}
-            aria-busy={update.isPending}
+            onClick={() => inFlight.run(handleConfirm)}
+            loading={inFlight.pending}
           >
             {t('land.archive.confirm')}
           </Button>

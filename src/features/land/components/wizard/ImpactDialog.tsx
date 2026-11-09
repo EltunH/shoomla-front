@@ -66,7 +66,7 @@ export function ImpactDialog({ impact, isSaving, onCancel, onApply }: ImpactDial
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && onCancel()}
+      onOpenChange={(open) => !open && !isSaving && onCancel()}
       variant="confirm"
       // Prototype card max-width 520px (P:6870).
       width="large"
@@ -80,14 +80,19 @@ export function ImpactDialog({ impact, isSaving, onCancel, onApply }: ImpactDial
       footer={
         // One row, the long labels wrap inside the buttons (P:6889-6893).
         <div className="flex min-w-0 flex-1 justify-end gap-[10px]">
-          <Button variant="secondary" size="lg" className="whitespace-normal" onClick={onCancel}>
+          <Button
+            variant="secondary"
+            size="lg"
+            className="whitespace-normal"
+            onClick={onCancel}
+            disabled={isSaving}
+          >
             {t('land.impact.cancel')}
           </Button>
           <Button
             size="lg"
             className="whitespace-normal"
-            disabled={isSaving}
-            aria-busy={isSaving}
+            loading={isSaving}
             onClick={() => {
               if (Date.now() < lockedUntil.current) return;
               lockedUntil.current = Date.now() + CLICK_LOCK_MS;
