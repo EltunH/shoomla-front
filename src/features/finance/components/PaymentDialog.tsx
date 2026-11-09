@@ -8,6 +8,7 @@ import { todayIso } from '@/features/plantings';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
+import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Callout, Field, Input, Modal, SearchSelect, toast } from '@/shared/ui';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { useCreatePaymentMutation } from '../api/useFinanceMutations';
@@ -157,6 +158,8 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
     toast.error(writeErrorText(error));
   };
 
+  // One request at a time (owner rule 2026-11-09): held from the click to the answer.
+  const inFlight = useInFlight();
   const submit = () => {
     if (!isComplete || !figures || overdraft || isDateEarly) return;
     setOverdraftFor(null);
@@ -173,7 +176,7 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
     const body: PaymentRequest = isWage
       ? { ...common, categoryId: payee.partyId }
       : { ...common, partyId: payee.partyId, direction: payee.direction };
-    save.mutate(body, {
+    return save.mutateAsync(body, {
       onSuccess: (payment) => {
         toast.success(t('finance.payment.saved', { docNo: payment.docNo }));
         onClose();
@@ -209,7 +212,7 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
     <Modal
       open
       // A pending save keeps the modal: its answer (toast, field errors) needs it mounted.
-      onOpenChange={(isOpen) => !isOpen && !save.isPending && onClose()}
+      onOpenChange={(isOpen) => !isOpen && !inFlight.pending && onClose()}
       width="movement"
       grows
       variant="confirm"
@@ -225,7 +228,7 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
       }
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={save.isPending}>
+          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
             {t('finance.payment.dismiss')}
           </Button>
           <Button
@@ -236,7 +239,7 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
             disabled={
               !isComplete || !figures || overdraft !== null || isDateEarly || save.isPending
             }
-            aria-busy={save.isPending}
+            loading={inFlight.pending}
           >
             {t('finance.payment.save')}
           </Button>
@@ -247,7 +250,7 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
         id="finance-payment"
         onSubmit={(event) => {
           event.preventDefault();
-          submit();
+          inFlight.run(submit);
         }}
         noValidate
         className="flex flex-col gap-3"

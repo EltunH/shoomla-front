@@ -429,33 +429,36 @@ function LotCloseDialog({
     .map((item) => `${item.varietyName} ${formatKg(item.remainingGram)}`)
     .join(' + ');
   const confirm = () =>
-    action.mutate(isReopen ? { mode, id: lot.id, reason: reason.trim() } : { mode, id: lot.id }, {
-      onSuccess: (answer) => {
-        const removed = answer !== undefined && answer.writeOffRemoved;
-        toast.success(
-          t(
-            isReopen
-              ? removed
-                ? 'finance.lots.reopened'
-                : 'finance.lots.reopenedPlain'
-              : left.length
-                ? 'finance.lots.closedLeft'
-                : 'finance.lots.closedDone',
-            { docNo: lot.docNo },
-          ),
-        );
-        onClose();
-      },
-      onError: (error) => {
-        // Another tab closed or reopened it meanwhile: the card has reloaded, this ask is void.
-        if (isApiError(error) && (error.rule === 'lot-closed' || error.rule === 'lot-open')) {
-          toast.error(t('finance.lots.stale'));
+    action.mutateAsync(
+      isReopen ? { mode, id: lot.id, reason: reason.trim() } : { mode, id: lot.id },
+      {
+        onSuccess: (answer) => {
+          const removed = answer !== undefined && answer.writeOffRemoved;
+          toast.success(
+            t(
+              isReopen
+                ? removed
+                  ? 'finance.lots.reopened'
+                  : 'finance.lots.reopenedPlain'
+                : left.length
+                  ? 'finance.lots.closedLeft'
+                  : 'finance.lots.closedDone',
+              { docNo: lot.docNo },
+            ),
+          );
           onClose();
-          return;
-        }
-        toast.error(writeErrorText(error));
+        },
+        onError: (error) => {
+          // Another tab closed or reopened it meanwhile: the card has reloaded, this ask is void.
+          if (isApiError(error) && (error.rule === 'lot-closed' || error.rule === 'lot-open')) {
+            toast.error(t('finance.lots.stale'));
+            onClose();
+            return;
+          }
+          toast.error(writeErrorText(error));
+        },
       },
-    });
+    );
   return (
     <ConfirmDialog
       open

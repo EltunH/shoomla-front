@@ -5,6 +5,7 @@ import { useCurrentUser } from '@/features/auth';
 import { useWriteErrorText } from '@/features/farm-scope';
 import { isApiError } from '@/shared/api';
 import { formatMoney } from '@/shared/lib/format';
+import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Callout, Modal, Textarea, toast } from '@/shared/ui';
 import {
   useCancelCashOperationMutation,
@@ -40,9 +41,11 @@ export function VoidMovementDialog({ row, onClose }: { row: CashbookRow; onClose
   const isComplete = reason.trim().length >= MIN_REASON;
   const id = row.paymentId ?? row.cashOperationId;
 
+  // One request at a time (owner rule 2026-11-09): held from the click to the answer.
+  const inFlight = useInFlight();
   const confirm = () => {
     if (!isComplete || !id) return;
-    cancel.mutate(
+    return cancel.mutateAsync(
       { id, reason: reason.trim() },
       {
         onSuccess: () => {
@@ -74,7 +77,7 @@ export function VoidMovementDialog({ row, onClose }: { row: CashbookRow; onClose
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !cancel.isPending && onClose()}
+      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
       width="narrow"
       // Five children in the prototype card: 880px from 960px up.
       grows
@@ -87,15 +90,15 @@ export function VoidMovementDialog({ row, onClose }: { row: CashbookRow; onClose
       }
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={cancel.isPending}>
+          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
             {t('finance.payment.dismiss')}
           </Button>
           <Button
             variant="danger"
             size="lg"
-            onClick={confirm}
-            disabled={!isComplete || spent !== null || isOutOfScope || cancel.isPending}
-            aria-busy={cancel.isPending}
+            onClick={() => inFlight.run(confirm)}
+            disabled={!isComplete || spent !== null || isOutOfScope}
+            loading={inFlight.pending}
           >
             {t('finance.voidPayment.confirm')}
           </Button>

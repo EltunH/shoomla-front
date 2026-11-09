@@ -17,6 +17,7 @@ import { isApiError } from '@/shared/api';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney, formatQuantity } from '@/shared/lib/format';
+import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Callout, Field, Input, Modal, SearchSelect, Select, toast } from '@/shared/ui';
 import { useCreateWriteOffMutation } from '../api/useFinanceMutations';
 import { useWriteOffPreviewQuery } from '../api/useFinanceQueries';
@@ -121,9 +122,11 @@ export function WriteOffRecordDialog({
     (!isMachinery || machine !== undefined) &&
     !save.isPending;
 
+  // One request at a time (owner rule 2026-11-09): held from the click to the answer.
+  const inFlight = useInFlight();
   const submit = () => {
     if (!canSave) return;
-    save.mutate(
+    return save.mutateAsync(
       {
         farmId,
         businessDate: date,
@@ -159,7 +162,7 @@ export function WriteOffRecordDialog({
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !save.isPending && onClose()}
+      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
       width="detail"
       // Many children: the prototype card widens to 880px from 960px up (P:59).
       grows
@@ -172,10 +175,15 @@ export function WriteOffRecordDialog({
       }
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={save.isPending}>
+          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
             {t('finance.writeOffForm.dismiss')}
           </Button>
-          <Button size="lg" onClick={submit} disabled={!canSave} aria-busy={save.isPending}>
+          <Button
+            size="lg"
+            onClick={() => inFlight.run(submit)}
+            disabled={!canSave}
+            loading={inFlight.pending}
+          >
             {t('finance.writeOffForm.save')}
           </Button>
         </>

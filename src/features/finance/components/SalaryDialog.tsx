@@ -7,6 +7,7 @@ import { errorMessageKey, isApiError } from '@/shared/api';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
+import { useInFlight } from '@/shared/lib/useInFlight';
 import {
   Button,
   Callout,
@@ -144,9 +145,11 @@ export function SalaryDialog({
     (!hasPayout || executedById !== '') &&
     (!isEarly || earlyReason.trim() !== '');
 
+  // One request at a time (owner rule 2026-11-09): held from the click to the answer.
+  const inFlight = useInFlight();
   const submit = () => {
-    if (!isOk || save.isPending) return;
-    save.mutate(
+    if (!isOk) return;
+    return save.mutateAsync(
       {
         month,
         clientUuid,
@@ -201,7 +204,7 @@ export function SalaryDialog({
     <Modal
       open
       // A pending save keeps the modal: its answer (toast, row error) needs it mounted.
-      onOpenChange={(open) => !open && !save.isPending && onClose()}
+      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
       width="list"
       title={title || t('finance.salary.titleFallback')}
       headerAction={
@@ -246,10 +249,15 @@ export function SalaryDialog({
                 .join(' · ')}
             </div>
           </div>
-          <Button variant="secondary" size="lg" disabled={save.isPending} onClick={onClose}>
+          <Button variant="secondary" size="lg" disabled={inFlight.pending} onClick={onClose}>
             {t('finance.salary.cancel')}
           </Button>
-          <Button size="lg" disabled={!isOk || save.isPending} onClick={submit}>
+          <Button
+            size="lg"
+            disabled={!isOk}
+            loading={inFlight.pending}
+            onClick={() => inFlight.run(submit)}
+          >
             {t('finance.salary.confirm')}
           </Button>
         </div>

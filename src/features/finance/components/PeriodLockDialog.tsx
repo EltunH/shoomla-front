@@ -11,6 +11,7 @@ import { todayIso } from '@/features/plantings';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatDate } from '@/shared/lib/format';
+import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Callout, Input, Modal, Skeleton, toast } from '@/shared/ui';
 import { financePermissions } from '../permissions';
 
@@ -119,6 +120,8 @@ export function PeriodLockDialog({ farmId, onClose }: PeriodLockDialogProps) {
         ? t('finance.lockDialog.infoOn', { date: formatDate(shownLock) })
         : t('finance.lockDialog.infoOff');
 
+  // One request at a time (owner rule 2026-11-09): held from the click to the answer.
+  const inFlight = useInFlight();
   const save = () => {
     if (!canSave) return;
     const tokenOf = (id: string) =>
@@ -128,7 +131,7 @@ export function PeriodLockDialog({ farmId, onClose }: PeriodLockDialogProps) {
       targets.length > 1
         ? t('finance.lockDialog.scopeToast', { n: targets.length })
         : farmName(first);
-    setLock.mutate(
+    return setLock.mutateAsync(
       {
         farmId: first,
         lockDate: value || null,
@@ -163,7 +166,7 @@ export function PeriodLockDialog({ farmId, onClose }: PeriodLockDialogProps) {
   return (
     <Modal
       open
-      onOpenChange={(isOpen) => !isOpen && !setLock.isPending && onClose()}
+      onOpenChange={(isOpen) => !isOpen && !inFlight.pending && onClose()}
       width="lock"
       // Its many children widen the prototype card to 880px from 960px up (P:59), over its own 540px.
       grows
@@ -179,15 +182,15 @@ export function PeriodLockDialog({ farmId, onClose }: PeriodLockDialogProps) {
           <Button
             variant="secondary"
             onClick={onClose}
-            disabled={setLock.isPending}
+            disabled={inFlight.pending}
             className={cn(FOOTER_BUTTON, 'text-ink-3')}
           >
             {t('finance.lockDialog.close')}
           </Button>
           <Button
-            onClick={save}
+            onClick={() => inFlight.run(save)}
             disabled={!canSave}
-            aria-busy={setLock.isPending}
+            loading={inFlight.pending}
             className={cn(FOOTER_BUTTON, 'bg-warning font-bold hover:bg-warning-strong')}
           >
             {t('finance.lockDialog.save')}

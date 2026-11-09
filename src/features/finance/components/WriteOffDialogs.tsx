@@ -6,6 +6,7 @@ import { useWriteErrorText } from '@/features/farm-scope';
 import { fromScaled, QEPIK_PER_MANAT, toScaled } from '@/features/field-work';
 import { ROUTES } from '@/shared/config/routes';
 import { formatDate, formatMoney } from '@/shared/lib/format';
+import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Callout, ConfirmDialog, Input, Modal, toast } from '@/shared/ui';
 import { useDeleteWriteOffMutation, useSetWriteOffValueMutation } from '../api/useFinanceMutations';
 import { FORM_INPUT } from '../formInput';
@@ -31,9 +32,11 @@ export function WriteOffValueDialog({ row, onClose }: { row: WriteOffRow; onClos
   const next = amount !== null && amount > 0 ? amount : null;
   const canSave = isValid && next !== row.value;
 
+  // One request at a time (owner rule 2026-11-09): held from the click to the answer.
+  const inFlight = useInFlight();
   const submit = () => {
     if (!canSave) return;
-    save.mutate(
+    return save.mutateAsync(
       { id: row.id, value: next },
       {
         onSuccess: () => {
@@ -50,19 +53,19 @@ export function WriteOffValueDialog({ row, onClose }: { row: WriteOffRow; onClos
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !save.isPending && onClose()}
+      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
       variant="confirm"
       title={t('finance.writeOffs.valueTitle')}
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={save.isPending}>
+          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
             {t('finance.writeOffs.dismiss')}
           </Button>
           <Button
             size="lg"
-            onClick={submit}
-            disabled={!canSave || save.isPending}
-            aria-busy={save.isPending}
+            onClick={() => inFlight.run(submit)}
+            disabled={!canSave}
+            loading={inFlight.pending}
           >
             {t('finance.writeOffs.save')}
           </Button>
@@ -190,7 +193,7 @@ export function WriteOffDeleteDialog({ row, onClose }: { row: WriteOffRow; onClo
       confirmLabel={t('finance.writeOffs.delete')}
       isPending={remove.isPending}
       onConfirm={() =>
-        remove.mutate(row.id, {
+        remove.mutateAsync(row.id, {
           onSuccess: () => {
             toast.success(t('finance.writeOffs.deleted'));
             onClose();

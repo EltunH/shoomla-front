@@ -4,8 +4,9 @@ import { fromScaled, toScaled, QEPIK_PER_MANAT } from '@/features/field-work';
 import { errorMessageKey } from '@/shared/api';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { cn } from '@/shared/lib/cn';
+import { useInFlight } from '@/shared/lib/useInFlight';
 import { formatMoney, formatPerKg } from '@/shared/lib/format';
-import { ConfirmDialog, toast } from '@/shared/ui';
+import { ConfirmDialog, LoadingLabel, toast } from '@/shared/ui';
 import { useSaveMayaForecastMutation } from '../api/useFinanceMutations';
 import { useMayaForecastPreviewQuery } from '../api/useFinanceQueries';
 import { isMoney } from '../schemas';
@@ -65,8 +66,11 @@ export function ForecastCells({
     onDraft(NO_DRAFT);
     setIsClearing(false);
   };
+  // One save at a time (owner rule 2026-11-09); the clear runs through ConfirmDialog's own guard.
+  const inFlight = useInFlight();
+  const busy = inFlight.pending || save.isPending;
   const write = () =>
-    save.mutate(
+    save.mutateAsync(
       expectedGram > 0
         ? { parcelId: parcel.parcelId, expectedGram, price: priceQepik }
         : { parcelId: parcel.parcelId, expectedGram: null, price: null },
@@ -79,8 +83,8 @@ export function ForecastCells({
       },
     );
   const submit = () => {
-    if (isTonsBad || isPriceBad || save.isPending) return;
-    if (expectedGram > 0) write();
+    if (isTonsBad || isPriceBad) return;
+    if (expectedGram > 0) return write();
     else if (saved) setIsClearing(true);
     else reset();
   };
@@ -93,7 +97,7 @@ export function ForecastCells({
           type="text"
           inputMode="decimal"
           value={draft.tons ?? savedTons}
-          disabled={!canWrite || save.isPending}
+          disabled={!canWrite || busy}
           aria-invalid={isTonsBad}
           aria-label={t('finance.maya.fc.tons', { parcel: parcel.name })}
           placeholder="—"
@@ -105,7 +109,7 @@ export function ForecastCells({
           type="text"
           inputMode="decimal"
           value={draft.price ?? savedPrice}
-          disabled={!canWrite || save.isPending}
+          disabled={!canWrite || busy}
           aria-invalid={isPriceBad}
           aria-label={t('finance.maya.fc.price', { parcel: parcel.name })}
           title={t('finance.maya.fc.priceHint')}
@@ -117,11 +121,12 @@ export function ForecastCells({
         {isDirty && canWrite && (
           <button
             type="button"
-            disabled={save.isPending}
-            onClick={submit}
-            className="min-h-8 flex-none rounded-[7px] bg-variety px-[10px] text-[11px] font-bold text-white"
+            disabled={busy}
+            aria-busy={busy || undefined}
+            onClick={() => inFlight.run(submit)}
+            className="relative min-h-8 flex-none rounded-[7px] bg-variety px-[10px] text-[11px] font-bold text-white disabled:cursor-not-allowed"
           >
-            {t('finance.maya.fc.save')}
+            <LoadingLabel loading={busy}>{t('finance.maya.fc.save')}</LoadingLabel>
           </button>
         )}
       </span>

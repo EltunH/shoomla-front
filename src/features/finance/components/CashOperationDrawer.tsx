@@ -7,6 +7,7 @@ import { todayIso } from '@/features/plantings';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney } from '@/shared/lib/format';
+import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Callout, Drawer, Field, Input, SearchSelect, Select, toast } from '@/shared/ui';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { useCreateCashOperationMutation } from '../api/useFinanceMutations';
@@ -213,6 +214,8 @@ export function CashOperationDrawer({
     toast.error(writeErrorText(error));
   };
 
+  // One request at a time (owner rule 2026-11-09): held from the click to the answer.
+  const inFlight = useInFlight();
   const submit = () => {
     if (!isComplete || !figures || overdraft || !farmId) return;
     setOverdraftFor(null);
@@ -230,7 +233,7 @@ export function CashOperationDrawer({
       ...(isIn ? { executedById } : {}),
       ...(note.trim() ? { note: note.trim() } : {}),
     };
-    save.mutate(body, {
+    return save.mutateAsync(body, {
       onSuccess: (operation) => {
         toast.success(t('finance.cashOp.saved', { docNo: operation.docNo }));
         onClose();
@@ -290,13 +293,13 @@ export function CashOperationDrawer({
     <Drawer
       open
       // A pending save keeps the drawer: its answer (toast, field errors) needs it mounted.
-      onOpenChange={(open) => !open && !save.isPending && onClose()}
+      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
       width="kassa"
       title={t('finance.cashOp.title')}
       description={t('finance.cashOp.subtitle')}
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={save.isPending}>
+          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
             {t('common.actions.cancel')}
           </Button>
           <Button
@@ -304,8 +307,8 @@ export function CashOperationDrawer({
             form="finance-cash-operation"
             size="lg"
             // R-01 is the backend's answer for this amount: the save waits for it.
-            disabled={!isComplete || !figures || overdraft !== null || save.isPending}
-            aria-busy={save.isPending}
+            disabled={!isComplete || !figures || overdraft !== null}
+            loading={inFlight.pending}
           >
             {t('finance.cashOp.save')}
           </Button>
@@ -316,7 +319,7 @@ export function CashOperationDrawer({
         id="finance-cash-operation"
         onSubmit={(event) => {
           event.preventDefault();
-          submit();
+          inFlight.run(submit);
         }}
         noValidate
         // The prototype's blocks sit 15px apart on a phone and 19px from 768px up (measured), the checkbox 15px.

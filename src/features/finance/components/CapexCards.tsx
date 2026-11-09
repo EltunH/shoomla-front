@@ -6,8 +6,9 @@ import { useCurrentUser } from '@/features/auth';
 import { fromScaled, QEPIK_PER_MANAT, toScaled } from '@/features/field-work';
 import { errorMessageKey } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
+import { useInFlight } from '@/shared/lib/useInFlight';
 import { formatMoney } from '@/shared/lib/format';
-import { ConfirmDialog, ErrorState, toast } from '@/shared/ui';
+import { ConfirmDialog, ErrorState, LoadingLabel, toast } from '@/shared/ui';
 import { useSetInitialCapitalMutation } from '../api/useFinanceMutations';
 import { financePermissions } from '../permissions';
 import { isMoney } from '../schemas';
@@ -73,9 +74,12 @@ function InitialCapital({ farmId, amount }: { farmId: string | null; amount: num
     setIsInvalid(false);
     setIsClearing(false);
   };
+  // One save at a time for the button and Enter (owner rule 2026-11-09); the clear runs through ConfirmDialog.
+  const inFlight = useInFlight();
+  const busy = inFlight.pending || save.isPending;
   const write = (next: number) => {
     if (farmId === null) return;
-    save.mutate(
+    return save.mutateAsync(
       { farmId, amount: next },
       {
         onSuccess: () => {
@@ -87,7 +91,7 @@ function InitialCapital({ farmId, amount }: { farmId: string | null; amount: num
     );
   };
   const submit = () => {
-    if (draft === null || save.isPending) return;
+    if (draft === null) return;
     const text = draft.trim();
     if (text !== '' && !isMoney(text)) {
       setIsInvalid(true);
@@ -104,12 +108,12 @@ function InitialCapital({ farmId, amount }: { farmId: string | null; amount: num
       setIsClearing(true);
       return;
     }
-    write(next);
+    return write(next);
   };
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === 'Enter') submit();
+    if (event.key === 'Enter') inFlight.run(submit);
     // A running save cannot be taken back: closing here would look like a cancel.
-    if (event.key === 'Escape' && !save.isPending) stop();
+    if (event.key === 'Escape' && !busy) stop();
   };
 
   return (
@@ -147,17 +151,17 @@ function InitialCapital({ farmId, amount }: { farmId: string | null; amount: num
           />
           <button
             type="button"
-            onClick={submit}
-            disabled={save.isPending}
-            aria-busy={save.isPending}
-            className="min-h-11 rounded-lg bg-brand-600 px-[14px] text-[13px] font-semibold text-white"
+            onClick={() => inFlight.run(submit)}
+            disabled={busy}
+            aria-busy={busy || undefined}
+            className="relative min-h-11 rounded-lg bg-brand-600 px-[14px] text-[13px] font-semibold text-white disabled:cursor-not-allowed"
           >
-            {t('finance.capex.initialSave')}
+            <LoadingLabel loading={busy}>{t('finance.capex.initialSave')}</LoadingLabel>
           </button>
           <button
             type="button"
             onClick={stop}
-            disabled={save.isPending}
+            disabled={busy}
             className="min-h-11 rounded-lg border border-border bg-surface px-3 text-[13px] font-semibold text-ink-2"
           >
             {t('finance.capex.initialCancel')}

@@ -11,6 +11,7 @@ import { errorMessageKey, isApiError } from '@/shared/api';
 import { useDebouncedBody, isFreshAnswer } from '@/shared/hooks/useDebouncedBody';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney } from '@/shared/lib/format';
+import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Callout, Drawer, Field, Input, SearchSelect, Select, toast } from '@/shared/ui';
 import { useCreateExpenseMutation } from '../api/useFinanceMutations';
 import { useExpensePreviewQuery, useFinanceCategoriesQuery } from '../api/useFinanceQueries';
@@ -195,6 +196,8 @@ export function CapexDrawer({
     return { lines: [{ parcelId: object, amount: qepik }] };
   };
 
+  // One request at a time (owner rule 2026-11-09): held from the click to the answer.
+  const inFlight = useInFlight();
   const submit = () => {
     if (!canSave) return;
     setOverdraftFor(null);
@@ -212,7 +215,7 @@ export function CapexDrawer({
       ...(needsPayer ? { paidById } : {}),
       ...(note.trim() ? { note: note.trim() } : {}),
     };
-    save.mutate(body, {
+    return save.mutateAsync(body, {
       onSuccess: (record) => {
         toast.success(t('finance.capexForm.saved', { docNo: record.docNo }));
         onClose();
@@ -246,13 +249,13 @@ export function CapexDrawer({
     <Drawer
       open
       // A pending save keeps the drawer: its answer (toast, field errors) needs it mounted.
-      onOpenChange={(open) => !open && !save.isPending && onClose()}
+      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
       width="wide"
       title={t('finance.capexForm.title')}
       description={t('finance.capexForm.subtitle')}
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={save.isPending}>
+          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
             {t('common.actions.cancel')}
           </Button>
           <Button
@@ -261,7 +264,7 @@ export function CapexDrawer({
             size="lg"
             // The kassa check is the backend's answer for this form: the save waits for it.
             disabled={!canSave}
-            aria-busy={save.isPending}
+            loading={inFlight.pending}
           >
             {t('finance.capexForm.save')}
           </Button>
@@ -272,7 +275,7 @@ export function CapexDrawer({
         id="finance-capex"
         onSubmit={(event) => {
           event.preventDefault();
-          submit();
+          inFlight.run(submit);
         }}
         noValidate
         className="flex flex-col gap-[15px] md:gap-[19px]"
@@ -401,6 +404,7 @@ export function CapexDrawer({
                   quickLabel: (name) => t('finance.expenseForm.quickParty', { name }),
                   onQuick: quickSupplier.add,
                 }}
+                loading={quickSupplier.isPending}
                 inputClassName="px-3 py-[10px]"
               />
             )}

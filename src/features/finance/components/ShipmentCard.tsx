@@ -315,17 +315,20 @@ function ShipmentCloseDialog({
   const [reason, setReason] = useState('');
   const isReopen = mode === 'reopen';
   const confirm = () =>
-    action.mutate(isReopen ? { mode, id: card.id, reason: reason.trim() } : { mode, id: card.id }, {
-      onSuccess: () => {
-        toast.success(
-          t(isReopen ? 'finance.shipments.card.reopened' : 'finance.shipments.card.closedToast', {
-            docNo: card.docNo,
-          }),
-        );
-        onClose();
+    action.mutateAsync(
+      isReopen ? { mode, id: card.id, reason: reason.trim() } : { mode, id: card.id },
+      {
+        onSuccess: () => {
+          toast.success(
+            t(isReopen ? 'finance.shipments.card.reopened' : 'finance.shipments.card.closedToast', {
+              docNo: card.docNo,
+            }),
+          );
+          onClose();
+        },
+        onError: (error) => toast.error(errorText(error)),
       },
-      onError: (error) => toast.error(errorText(error)),
-    });
+    );
   return (
     <ConfirmDialog
       open

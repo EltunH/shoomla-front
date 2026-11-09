@@ -17,6 +17,7 @@ import { errorMessageKey, isApiError } from '@/shared/api';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatKg, formatMoney } from '@/shared/lib/format';
+import { useInFlight } from '@/shared/lib/useInFlight';
 import {
   Button,
   Callout,
@@ -299,6 +300,8 @@ export function IncomeDrawer({
     toast.error(writeErrorText(error));
   };
 
+  // One request at a time (owner rule 2026-11-09): held from the click to the answer.
+  const inFlight = useInFlight();
   const submit = () => {
     if (!canSave || !previewBody) return;
     const late = figures.dueLateDays !== null;
@@ -328,7 +331,7 @@ export function IncomeDrawer({
       ...(needsReceiver ? { receivedById } : {}),
       ...(note.trim() ? { note: note.trim() } : {}),
     };
-    save.mutate(body, {
+    return save.mutateAsync(body, {
       onSuccess: (record) => {
         toast.success(t('finance.incomeForm.saved', { docNo: record.docNo }));
         onClose();
@@ -345,13 +348,13 @@ export function IncomeDrawer({
     <Drawer
       open
       // A pending save keeps the drawer: its answer (toast, field errors) needs it mounted.
-      onOpenChange={(open) => !open && !save.isPending && onClose()}
+      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
       width="wide"
       title={t('finance.incomeForm.title')}
       description={t('finance.incomeForm.subtitle')}
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={save.isPending}>
+          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
             {t('common.actions.cancel')}
           </Button>
           <Button
@@ -360,7 +363,7 @@ export function IncomeDrawer({
             size="lg"
             // The amount and the checks are the backend's answer for this form: the save waits for it.
             disabled={!canSave}
-            aria-busy={save.isPending}
+            loading={inFlight.pending}
           >
             {t('finance.incomeForm.save')}
           </Button>
@@ -371,7 +374,7 @@ export function IncomeDrawer({
         id="finance-income"
         onSubmit={(event) => {
           event.preventDefault();
-          submit();
+          inFlight.run(submit);
         }}
         noValidate
         className="flex flex-col gap-[15px] md:gap-[19px]"
@@ -677,6 +680,7 @@ export function IncomeDrawer({
                   quickLabel: (name) => t('finance.incomeForm.quickCustomer', { name }),
                   onQuick: quickCustomer.add,
                 }}
+                loading={quickCustomer.isPending}
                 inputClassName="px-3 py-[10px]"
               />
             )}

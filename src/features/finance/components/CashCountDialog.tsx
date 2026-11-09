@@ -6,6 +6,7 @@ import { todayIso } from '@/features/plantings';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
+import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Callout, Input, Modal, toast } from '@/shared/ui';
 import { useCreateCashCountMutation } from '../api/useFinanceMutations';
 import { useCashCountPreviewQuery } from '../api/useFinanceQueries';
@@ -66,9 +67,11 @@ export function CashCountDialog({
           ? t('finance.count.over', { amount: formatMoney(shownDifference) })
           : t('finance.count.short', { amount: formatMoney(-shownDifference) });
 
+  // One request at a time (owner rule 2026-11-09): held from the click to the answer.
+  const inFlight = useInFlight();
   const submit = () => {
     if (!canSave || counted === undefined) return;
-    save.mutate(
+    return save.mutateAsync(
       {
         farmId,
         countedAmount: counted,
@@ -92,7 +95,7 @@ export function CashCountDialog({
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !save.isPending && onClose()}
+      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
       width="narrow"
       // Seven children: the prototype card widens to 880px from 960px up (P:59).
       grows
@@ -105,16 +108,16 @@ export function CashCountDialog({
             size="lg"
             className="min-h-11"
             onClick={onClose}
-            disabled={save.isPending}
+            disabled={inFlight.pending}
           >
             {t('finance.count.dismiss')}
           </Button>
           <Button
             size="lg"
             className="min-h-11"
-            onClick={submit}
+            onClick={() => inFlight.run(submit)}
             disabled={!canSave}
-            aria-busy={save.isPending}
+            loading={inFlight.pending}
           >
             {t('finance.count.confirm')}
           </Button>

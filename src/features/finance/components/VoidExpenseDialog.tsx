@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useWriteErrorText } from '@/features/farm-scope';
 import { isApiError } from '@/shared/api';
 import { formatMoney } from '@/shared/lib/format';
+import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Callout, Modal, Textarea, toast } from '@/shared/ui';
 import { spentKassa } from '../records';
 import { useVoidExpenseMutation } from '../api/useFinanceMutations';
@@ -52,9 +53,11 @@ export function VoidExpenseDialog({
   const isComplete = reason.trim().length >= MIN_REASON;
   const isPurchase = row.source === 'PURCHASE';
 
+  // One request at a time (owner rule 2026-11-09): held from the click to the answer.
+  const inFlight = useInFlight();
   const confirm = () => {
     if (!isComplete || block) return;
-    cancel.mutate(
+    return cancel.mutateAsync(
       { row, reason: reason.trim() },
       {
         onSuccess: () => {
@@ -83,7 +86,7 @@ export function VoidExpenseDialog({
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !cancel.isPending && onClose()}
+      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
       width="narrow"
       grows
       variant="confirm"
@@ -95,15 +98,15 @@ export function VoidExpenseDialog({
       }
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={cancel.isPending}>
+          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
             {t('finance.payment.dismiss')}
           </Button>
           <Button
             variant="danger"
             size="lg"
-            onClick={confirm}
-            disabled={!isComplete || block !== null || spent !== null || cancel.isPending}
-            aria-busy={cancel.isPending}
+            onClick={() => inFlight.run(confirm)}
+            disabled={!isComplete || block !== null || spent !== null}
+            loading={inFlight.pending}
           >
             {t('finance.voidPayment.confirm')}
           </Button>

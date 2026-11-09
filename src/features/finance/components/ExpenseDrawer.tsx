@@ -20,6 +20,7 @@ import { PartyFormDialog, usePartyPickerQuery } from '@/features/registry';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
+import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Callout, Drawer, Field, Input, SearchSelect, Select, toast } from '@/shared/ui';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { useCreateExpenseMutation } from '../api/useFinanceMutations';
@@ -352,6 +353,8 @@ export function ExpenseDrawer({
     toast.error(writeErrorText(error));
   };
 
+  // One request at a time (owner rule 2026-11-09): held from the click to the answer.
+  const inFlight = useInFlight();
   const submit = () => {
     if (!canSave) return;
     setOverdraftFor(null);
@@ -374,7 +377,7 @@ export function ExpenseDrawer({
       ...(isShipment ? { shipmentIds } : {}),
       ...(isLot ? { lotIds } : {}),
     };
-    save.mutate(body, {
+    return save.mutateAsync(body, {
       onSuccess: (record) => {
         toast.success(t('finance.expenseForm.saved', { docNo: record.docNo }));
         onClose();
@@ -408,13 +411,13 @@ export function ExpenseDrawer({
     <Drawer
       open
       // A pending save keeps the drawer: its answer (toast, field errors) needs it mounted.
-      onOpenChange={(open) => !open && !save.isPending && onClose()}
+      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
       width="wide"
       title={t('finance.expenseForm.title')}
       description={t('finance.expenseForm.subtitle')}
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={save.isPending}>
+          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
             {t('common.actions.cancel')}
           </Button>
           <Button
@@ -423,7 +426,7 @@ export function ExpenseDrawer({
             size="lg"
             // The Σ, the row checks and R-01 are the backend's answer for this form: the save waits for it.
             disabled={!canSave}
-            aria-busy={save.isPending}
+            loading={inFlight.pending}
           >
             {t('finance.expenseForm.save')}
           </Button>
@@ -434,7 +437,7 @@ export function ExpenseDrawer({
         id="finance-expense"
         onSubmit={(event) => {
           event.preventDefault();
-          submit();
+          inFlight.run(submit);
         }}
         noValidate
         // The prototype's blocks sit 15px apart on a phone and 19px from 768px up (measured, as the kassa drawer).
@@ -540,6 +543,7 @@ export function ExpenseDrawer({
                   quickLabel: (name) => t('finance.expenseForm.quickParty', { name }),
                   onQuick: quickSupplier.add,
                 }}
+                loading={quickSupplier.isPending}
                 inputClassName="px-3 py-[10px]"
               />
             )}

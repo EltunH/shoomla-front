@@ -16,6 +16,7 @@ import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatKg, formatMoney } from '@/shared/lib/format';
+import { useInFlight } from '@/shared/lib/useInFlight';
 import {
   Button,
   Callout,
@@ -144,6 +145,8 @@ export function StorageLotForm({
     setPaidById('');
   };
 
+  // One request at a time (owner rule 2026-11-09): held from the click to the answer.
+  const inFlight = useInFlight();
   const submit = () => {
     if (!canSave) return;
     const body: StorageLotRequest = {
@@ -169,7 +172,7 @@ export function StorageLotForm({
           }
         : {}),
     };
-    save.mutate(body, {
+    return save.mutateAsync(body, {
       onSuccess: (lot) => {
         toast.success(t('finance.lotForm.saved', { docNo: lot.docNo }));
         onCreated({ ...lot, product });
@@ -181,7 +184,7 @@ export function StorageLotForm({
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !save.isPending && onClose()}
+      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
       width="lot"
       grows
       variant="list"
@@ -194,10 +197,15 @@ export function StorageLotForm({
       description={t('finance.lotForm.subtitle')}
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={save.isPending}>
+          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
             {t('finance.lotForm.cancel')}
           </Button>
-          <Button size="lg" onClick={submit} disabled={!canSave} aria-busy={save.isPending}>
+          <Button
+            size="lg"
+            onClick={() => inFlight.run(submit)}
+            disabled={!canSave}
+            loading={inFlight.pending}
+          >
             {t('finance.lotForm.save')}
           </Button>
         </>
@@ -593,6 +601,7 @@ function PurchaseBlock(props: {
                 quickLabel: (name) => t('finance.expenseForm.quickParty', { name }),
                 onQuick: quick.add,
               }}
+              loading={quick.isPending}
               inputClassName="px-3 py-[10px]"
             />
           )}
