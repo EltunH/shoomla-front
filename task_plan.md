@@ -449,7 +449,7 @@ Status: in_progress (owner 2026-11-08 answered Q25-Q69 and N1-N6, `MORNING_QUEST
    after a backend refusal; 7bcfee0 never worked live) fixed in `90741a3`, re-measured live. Left in S1: refresh the 4
    stale scripts (`a3-fw/gate-att/s7-pending-box.mjs`, `a3-sz/dialogs.mjs`, `a3-pr/delete.mjs` at 390,
    `a3-pr/gate-v/r2.mjs` R3) and the stale ones listed in that file; parcel-panel I-7 now «0,64 ha» (seed `88080f9`).
-   Status: S1 done except the script refresh.
+   Status: complete 2026-11-09 (the 4 broken scripts repaired and re-run; the stale gate records kept as records).
 2. S2 answer changes, one slice each with its table and red/green test: Q27 b driver amount for Operator / Aqronom;
    Q30 b water fact writers S M; Q37 b PHI resolve S M; Q38 b one reason; Q55 b scroll to Xərc-izahat; Q66 b sign-out
    clears the field-work view; Q67 c monthly staff by name in the wage party; Q54 per-fruit «Canlı maya» (AN if the

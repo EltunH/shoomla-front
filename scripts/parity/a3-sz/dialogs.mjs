@@ -49,7 +49,8 @@ try {
     await p.waitForTimeout(300);
     show('S3 after outside click open', Boolean(await dialog(p)));
     const close = p.getByRole('button', { name: /^Bağla$/ });
-    if (await close.count()) await close.last().click();
+    // Only inside a dialog: since 63a03f4 the Sezonlar strip toggle is a «Bağla» too (regression pass 2026-11-08).
+    if ((await dialog(p)) && (await close.count())) await close.last().click();
     await p.waitForTimeout(300);
   }
   // Close dialog.

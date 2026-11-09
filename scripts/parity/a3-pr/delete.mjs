@@ -67,6 +67,12 @@ async function askDelete(p, parcelRe, n) {
     await p.waitForTimeout(500);
     return txt;
   }
+  // At phone width the list hides while a panel is open: go back to it first (regression pass 2026-11-08).
+  const back = p.getByRole('button', { name: '‹ Kvartallar' });
+  if (await back.count()) {
+    await back.first().click();
+    await p.waitForTimeout(500);
+  }
   await p.getByRole('button', { name: parcelRe }).first().click();
   await p.waitForTimeout(700);
   const panel = p.getByRole('region').filter({ has: p.getByRole('button', { name: /^Sil$/ }) }).first();

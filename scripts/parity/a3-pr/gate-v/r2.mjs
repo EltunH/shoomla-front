@@ -67,12 +67,16 @@ try {
     await setVal(p.locator(REASON), 'say səhv yazılıb');
     await p.getByRole('button', { name: /^Ləğv et$/ }).click();
     await p.waitForTimeout(300);
+    // Since the closeout G-9 fix «İmtina» is disabled while the void runs: report that instead of clicking it
+    // (regression pass 2026-11-08: the click timed out on the disabled button).
+    let cancelDisabled = null;
     if (how === 'Escape') await p.keyboard.press('Escape');
-    else await p.getByRole('button', { name: /^İmtina$/ }).click();
+    else cancelDisabled = await p.getByRole('button', { name: /^İmtina$/ }).isDisabled();
     await p.waitForTimeout(300);
     const mid = Boolean(await measure(p));
     await p.waitForTimeout(3000);
     show(`R3 slow + ${how} while pending`, {
+      cancelDisabled,
       openRightAfter: mid,
       openEnd: Boolean(await measure(p)),
       toasts: await toasts(p),

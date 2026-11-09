@@ -45,6 +45,12 @@ async function relogin(p, email) {
     window.dispatchEvent(new PopStateEvent('popstate'));
   });
   await p.waitForTimeout(900);
+  // A sign-in after a sign-out lands on the start page (no «from» left): reach Sahə işləri through its link
+  // (regression pass 2026-11-08).
+  if (!(await p.getByRole('button', { name: /Davamiyyət tabeli/ }).count())) {
+    await p.getByRole('link', { name: /Sahə işləri/ }).first().click();
+    await p.waitForTimeout(1200);
+  }
   await p.getByRole('button', { name: /Davamiyyət tabeli/ }).first().click();
   await p.waitForTimeout(600);
 }

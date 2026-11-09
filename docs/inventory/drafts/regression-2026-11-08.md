@@ -421,3 +421,17 @@ after 60b7783; parcel-panel I-7 f2k4 «0,64 ha» (seed 88080f9, 2026-11-05); lea
 | land-row-groups                | skipped                                            | I-8 deferred (Q65)                                                                                                        | -                                                                                                                                                                                           | -                                                                               | skipped                                                                                                           | -                                                                                                                                                  |
 | auth-no-module                 | skipped                                            | I-3 api-need AN-148, I-4 api-need AN-12, I-7 deferred Q62                                                                 | -                                                                                                                                                                                           | -                                                                               | skipped                                                                                                           | -                                                                                                                                                  |
 | registry-party-r1              | skipped                                            | I-11 deferred Q60                                                                                                         | -                                                                                                                                                                                           | -                                                                               | skipped                                                                                                           | -                                                                                                                                                  |
+
+## Follow-up 2026-11-09 (builder)
+
+- REGRESSION check-order I-4: fixed `90741a3`, re-measured live; S2 gate round 1 `docs/inventory/gates/fieldwork-check-order-regression.md` pass.
+- script-broken, repaired in place and re-run app side: `a3-fw/gate-att/s7-pending-box.mjs` (sign-in after sign-out
+  lands on the start page; it now follows the «Sahə işləri» link; 390 and 1280 run clean twice),
+  `a3-sz/dialogs.mjs` (closes only inside a dialog; 1280 clean), `a3-pr/delete.mjs` (goes back to the list at phone
+  width first; 390 clean), `a3-pr/gate-v/r2.mjs` R3 (reports «İmtina» disabled while the void runs instead of clicking
+  it; 1280: `cancelDisabled: true`).
+- Stale but running (`fin-m/nisye.mjs` N4, `fin-m/gate-crewpay/app.mjs` B2, `fw/attendance-gate.mjs` G2,
+  `a3-fw/gate/g1.mjs save`): measurement records of their gate rounds, no assertions; their output shows the state of that
+  day. Left as records; a new check of those rows uses the gate's own scripts named in the table above.
+- parcel-panel I-7 «0,64 ha» for f2k4: the seed change `88080f9` (2026-11-05) on purpose; the inventory value is
+  historical.
