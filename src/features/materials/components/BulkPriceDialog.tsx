@@ -3,6 +3,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { QEPIK_PER_MANAT, toScaled } from '@/features/field-work';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { formatDate } from '@/shared/lib/format';
+import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, ErrorState, ListSkeleton, Modal, toast } from '@/shared/ui';
 import { usePriceOverridesMutation } from '../api/useMaterialsMutations';
 import { rawQuantity } from '../format';
@@ -42,13 +43,15 @@ export function BulkPriceDialog({ farmId, farmName, onClose }: BulkPriceDialogPr
       }),
     );
 
+  // One request at a time (owner rule 2026-11-09).
+  const inFlight = useInFlight();
   const submit = () => {
     const locked = priced.filter((batch) => batch.lockedBy);
     if (locked.length > 0) {
       lockedToast(locked);
       return;
     }
-    save.mutate(
+    return save.mutateAsync(
       priced.map((batch) => ({
         batchId: batch.id,
         unitPrice: toScaled(prices[batch.id] ?? '', QEPIK_PER_MANAT),
@@ -73,21 +76,21 @@ export function BulkPriceDialog({ farmId, farmName, onClose }: BulkPriceDialogPr
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !save.isPending && onClose()}
+      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
       width="large"
       variant="list"
       title={t('materials.bulkPrice.title')}
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={save.isPending}>
+          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
             {t('common.actions.close')}
           </Button>
           <Button
             size="lg"
-            onClick={submit}
+            onClick={() => inFlight.run(submit)}
             // Grey until one price is typed (`priceFixSaveN`, P:16811).
-            disabled={priced.length === 0 || save.isPending}
-            aria-busy={save.isPending}
+            disabled={priced.length === 0}
+            loading={inFlight.pending}
           >
             {t('materials.bulkPrice.save')}
           </Button>

@@ -12,6 +12,7 @@ import { errorMessageKey, isApiError } from '@/shared/api';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { useFieldError } from '@/shared/i18n';
 import { formatDate, formatMoney } from '@/shared/lib/format';
+import { useInFlight } from '@/shared/lib/useInFlight';
 import {
   Button,
   Callout,
@@ -217,6 +218,9 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
     toast.error(writeErrorText(error));
   };
 
+  // One save and one quick supplier at a time (owner rule 2026-11-09): taken at the click, before the validation.
+  const inFlight = useInFlight();
+  const quickAdd = useInFlight();
   const submit = form.handleSubmit((formValues) => {
     setFormError(null);
     if (isDuePast) return;
@@ -226,7 +230,7 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
     const json = JSON.stringify(body);
     const clientUuid = idempotencyKeys.get(json) ?? crypto.randomUUID();
     idempotencyKeys.set(json, clientUuid);
-    create.mutate(
+    return create.mutateAsync(
       { ...body, clientUuid },
       {
         onSuccess: (purchase) => {
@@ -264,36 +268,38 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
   const personAdd = { fullLabel: t('materials.purchaseForm.addPerson') };
   // Prototype `_addParty` (P:15307): a typed name becomes a supplier of the farm with only its name.
   const quickSupplier = (name: string) =>
-    createParty.mutate(
-      {
-        name,
-        legalForm: null,
-        category: null,
-        phone: null,
-        address: null,
-        taxId: null,
-        note: null,
-        clientUuid: crypto.randomUUID(),
-        farmId,
-        type: 'SUPPLIER',
-      },
-      {
-        onSuccess: (party) => pickSupplier(party.id),
-        onError: (error) => toast.error(t(errorMessageKey(error))),
-      },
+    quickAdd.run(() =>
+      createParty.mutateAsync(
+        {
+          name,
+          legalForm: null,
+          category: null,
+          phone: null,
+          address: null,
+          taxId: null,
+          note: null,
+          clientUuid: crypto.randomUUID(),
+          farmId,
+          type: 'SUPPLIER',
+        },
+        {
+          onSuccess: (party) => pickSupplier(party.id),
+          onError: (error) => toast.error(t(errorMessageKey(error))),
+        },
+      ),
     );
 
   return (
     <Drawer
       open
       // A pending save keeps the drawer: its answer (toast, field errors) needs it mounted.
-      onOpenChange={(open) => !open && !create.isPending && onClose()}
+      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
       width="wide"
       title={t('materials.purchaseForm.title')}
       description={t('materials.purchaseForm.subtitle')}
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={create.isPending}>
+          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
             {t('common.actions.cancel')}
           </Button>
           <Button
@@ -302,14 +308,8 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
             size="lg"
             // The backend's overdraft answer blocks the save like the prototype (P:13764), so the save waits for a
             // fresh answer; 409 OVERDRAFT anyway.
-            disabled={
-              create.isPending ||
-              !isComplete ||
-              !isFresh ||
-              overdraft !== null ||
-              advanceIssue !== null
-            }
-            aria-busy={create.isPending}
+            disabled={!isComplete || !isFresh || overdraft !== null || advanceIssue !== null}
+            loading={inFlight.pending}
           >
             {t('common.actions.save')}
           </Button>
@@ -318,7 +318,10 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
     >
       <form
         id="material-purchase"
-        onSubmit={(event) => void submit(event)}
+        onSubmit={(event) => {
+          event.preventDefault();
+          inFlight.run(submit);
+        }}
         noValidate
         className="flex flex-col gap-[14px]"
       >
@@ -527,6 +530,7 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
                   options={supplierOptions}
                   placeholder={t('materials.purchaseForm.supplierPlaceholder')}
                   emptyText={t('materials.purchaseForm.noSupplier')}
+                  loading={quickAdd.pending}
                   add={{
                     fullLabel: t('materials.purchaseForm.addSupplier'),
                     onFull: () => setIsAddingSupplier(true),

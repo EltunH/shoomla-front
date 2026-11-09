@@ -5,6 +5,7 @@ import { isDecimal, MILLI, toScaled } from '@/features/field-work';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { cn } from '@/shared/lib/cn';
+import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Callout, Field, Input, Modal, toast } from '@/shared/ui';
 import { useStocktakeMutation } from '../api/useMaterialsMutations';
 import { useStocktakePreviewQuery } from '../api/useMaterialsQueries';
@@ -103,11 +104,13 @@ export function StocktakeDialog({ farmId, row, onClose }: StocktakeDialogProps) 
     toast.error(t(errorMessageKey(error)));
   };
 
+  // One request at a time (owner rule 2026-11-09).
+  const inFlight = useInFlight();
   const submit = () => {
     if (!isComplete || !line) return;
     const { direction } = line;
     setStaleFor(null);
-    save.mutate(
+    return save.mutateAsync(
       [
         {
           materialId: row.materialId,
@@ -130,7 +133,7 @@ export function StocktakeDialog({ farmId, row, onClose }: StocktakeDialogProps) 
     <Modal
       open
       // A pending save keeps the modal: its answer (toast, field errors) needs it mounted.
-      onOpenChange={(open) => !open && !save.isPending && onClose()}
+      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
       width="narrow"
       grows
       variant="confirm"
@@ -142,7 +145,7 @@ export function StocktakeDialog({ farmId, row, onClose }: StocktakeDialogProps) 
       }
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={save.isPending}>
+          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
             {t('materials.stocktake.cancel')}
           </Button>
           <Button
@@ -150,8 +153,8 @@ export function StocktakeDialog({ farmId, row, onClose }: StocktakeDialogProps) 
             form="material-stocktake"
             size="lg"
             // The difference the user saves is the one shown: the save waits for a fresh preview answer.
-            disabled={!isComplete || !line || save.isPending}
-            aria-busy={save.isPending}
+            disabled={!isComplete || !line}
+            loading={inFlight.pending}
           >
             {t('common.actions.save')}
           </Button>
@@ -162,7 +165,7 @@ export function StocktakeDialog({ farmId, row, onClose }: StocktakeDialogProps) 
         id="material-stocktake"
         onSubmit={(event) => {
           event.preventDefault();
-          submit();
+          inFlight.run(submit);
         }}
         noValidate
         className="flex flex-col gap-3"

@@ -1,3 +1,4 @@
+import { LoaderCircle } from 'lucide-react';
 import { useId, useState, type KeyboardEvent, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
@@ -29,6 +30,8 @@ type SearchSelectProps = Partial<FieldControlProps> & {
   ref?: Ref<HTMLInputElement>;
   /** Read-only: the chosen label stays, no list and no «×». */
   disabled?: boolean;
+  /** A quick add is being saved (owner rule 2026-11-09): read-only, `aria-busy`, a spinner where the «×» sits. */
+  loading?: boolean;
   /** false = no «×» (the kvartal wizard fruit picker, P:5389). */
   clearable?: boolean;
   /** A pick of the option already chosen; the prototype `mkSel` runs its pick again (P:7772), e.g. to reset a field. */
@@ -58,7 +61,8 @@ export function SearchSelect({
   emptyText,
   add,
   inputClassName,
-  disabled = false,
+  disabled: isReadOnly = false,
+  loading = false,
   clearable = true,
   compact = false,
   onRepick,
@@ -68,6 +72,7 @@ export function SearchSelect({
 }: SearchSelectProps) {
   const { t } = useTranslation();
   const listId = useId();
+  const disabled = isReadOnly || loading;
   const [query, setQuery] = useState<string | null>(null);
   // -1 = no row marked: the prototype marks none; arrows start the marking.
   const [active, setActive] = useState(-1);
@@ -129,6 +134,7 @@ export function SearchSelect({
         aria-activedescendant={isOpen && items[active] ? `${listId}-${String(active)}` : undefined}
         autoComplete="off"
         disabled={disabled}
+        aria-busy={loading || undefined}
         value={isOpen ? query : (current?.label ?? '')}
         placeholder={placeholder}
         onFocus={() => {
@@ -150,6 +156,13 @@ export function SearchSelect({
         onKeyDown={onKeyDown}
         className={cn(inputClassName, clearable && 'pe-[34px]')}
       />
+      {loading && (
+        <LoaderCircle
+          data-spinner
+          aria-hidden
+          className="absolute top-1/2 end-3 size-4 -translate-y-1/2 animate-spin text-muted motion-reduce:animate-[spin_1.6s_linear_infinite]"
+        />
+      )}
       {value && !disabled && clearable && (
         <button
           type="button"

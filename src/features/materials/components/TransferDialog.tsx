@@ -11,6 +11,7 @@ import { errorMessageKey, isApiError } from '@/shared/api';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { useFieldError } from '@/shared/i18n';
 import { formatMoney } from '@/shared/lib/format';
+import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Field, FormSearchSelect, Input, Modal, Select, toast } from '@/shared/ui';
 import { useTransferMutation } from '../api/useMaterialsMutations';
 import { useTransferPreviewQuery } from '../api/useMaterialsQueries';
@@ -106,6 +107,8 @@ export function TransferDialog({ farmId, material, onClose }: TransferDialogProp
     !figures.insufficient &&
     !save.isPending;
 
+  // One request at a time (owner rule 2026-11-09): taken at the submit, before the async validation.
+  const inFlight = useInFlight();
   const submit = form.handleSubmit((formValues) => {
     if (!canSave) return;
     const body = {
@@ -120,7 +123,7 @@ export function TransferDialog({ farmId, material, onClose }: TransferDialogProp
     const json = JSON.stringify(body);
     const clientUuid = idempotencyKeys.get(json) ?? crypto.randomUUID();
     idempotencyKeys.set(json, clientUuid);
-    save.mutate(
+    return save.mutateAsync(
       { ...body, clientUuid },
       {
         onSuccess: (transfer) => {
@@ -161,7 +164,7 @@ export function TransferDialog({ farmId, material, onClose }: TransferDialogProp
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !save.isPending && onClose()}
+      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
       // The prototype card has ≥ 5 children, so its `:has(> *:nth-child(5))` rule widens it to 880px (P:59).
       width="wide"
       variant="confirm"
@@ -173,7 +176,7 @@ export function TransferDialog({ farmId, material, onClose }: TransferDialogProp
       }
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={save.isPending}>
+          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
             {t('materials.stocktake.cancel')}
           </Button>
           <Button
@@ -183,14 +186,21 @@ export function TransferDialog({ farmId, material, onClose }: TransferDialogProp
             // The prototype greys this button lighter than other saves (P:15280).
             className="disabled:bg-border disabled:text-subtle disabled:hover:bg-border"
             disabled={!canSave}
-            aria-busy={save.isPending}
+            loading={inFlight.pending}
           >
             {t('materials.transfer.submit')}
           </Button>
         </>
       }
     >
-      <form id="stock-transfer" onSubmit={(event) => void submit(event)} noValidate>
+      <form
+        id="stock-transfer"
+        onSubmit={(event) => {
+          event.preventDefault();
+          inFlight.run(submit);
+        }}
+        noValidate
+      >
         <p className="-mt-2 mb-[14px] text-compact text-muted">
           {t('materials.transfer.subtitle')}
         </p>

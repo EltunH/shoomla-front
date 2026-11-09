@@ -23,6 +23,7 @@ import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { formatMoney } from '@/shared/lib/format';
 import { renderApp, signInAs } from './renderApp';
+import { holdRequests, recordRequests, slowDoubleClick } from './requests';
 import { server } from './server';
 
 const t = i18n.t.bind(i18n);
@@ -1222,4 +1223,78 @@ test('R-52: a purchase with a beh and a transfer into a locked day answer 423, n
     FARM_SETTINGS.f2 = { ...settings, lockDate };
     FARM_SETTINGS.f1 = { ...FARM_SETTINGS.f1, lockDate: null };
   }
+});
+
+// S4 (owner rule 2026-11-09): one request per click on a busy machine, a spinner while it runs.
+describe('S4 request buttons', () => {
+  test('RB-17: the purchase save sends one POST, busy, the drawer cannot be cancelled meanwhile', async () => {
+    const posts = recordRequests('POST', /\/v1\/purchases$/);
+    const form = await openPurchase();
+    await fillCashTopaz(form);
+    const save = form.drawer.getByRole('button', { name: t('common.actions.save') });
+    await waitFor(() => expect(save).toBeEnabled());
+    await slowDoubleClick(save);
+    expect(save).toHaveAttribute('aria-busy', 'true');
+    expect(form.drawer.getByRole('button', { name: t('common.actions.cancel') })).toBeDisabled();
+    expect(
+      await screen.findByText(t('materials.purchaseForm.created', { docNo: 'MA-010' })),
+    ).toBeVisible();
+    expect(posts).toHaveLength(1);
+  });
+
+  test('RB-18: a double click on the quick supplier row adds one supplier; the picker is busy meanwhile', async () => {
+    const posts = recordRequests('POST', /\/v1\/parties$/);
+    const { user, drawer, field } = await openPurchase();
+    const supplier = field('materials.purchaseForm.supplier');
+    await user.click(supplier);
+    await user.type(supplier, 'Kənd Təchizat');
+    const add = drawer.getByRole('button', {
+      name: t('materials.purchaseForm.quickSupplier', { name: 'Kənd Təchizat' }),
+    });
+    const release = holdRequests('post', '/v1/parties');
+    await slowDoubleClick(add);
+    expect(supplier).toHaveAttribute('aria-busy', 'true');
+    expect(supplier).toBeDisabled();
+    release();
+    await waitFor(() => expect(supplier).toHaveValue('Kənd Təchizat'));
+    expect(supplier).toBeEnabled();
+    expect(posts).toHaveLength(1);
+    expect(db.parties.filter((party) => party.name === 'Kənd Təchizat')).toHaveLength(1);
+  });
+
+  test('RB-16: «Qiymətləri yadda saxla» sends one request', async () => {
+    const posts = recordRequests('POST', '/v1/price-overrides');
+    const { user, dialog, unpriced } = await openBulkPrice();
+    const urea = unpriced.find((batch) => batch.materialName === 'Karbamid')!;
+    await user.type(priceInput(dialog, 'Karbamid', urea.docNo), '1,2');
+    const save = dialog.getByRole('button', { name: t('materials.bulkPrice.save') });
+    await slowDoubleClick(save);
+    expect(save).toHaveAttribute('aria-busy', 'true');
+    expect(await screen.findByText(t('materials.bulkPrice.saved', { count: 1 }))).toBeVisible();
+    expect(posts).toHaveLength(1);
+  });
+
+  test('RB-15: the stocktake save sends one request', async () => {
+    const posts = recordRequests('POST', /\/v1\/stocktakes$/);
+    const { user, dialog, counted, save } = await openStocktake();
+    await user.type(counted, '7,5');
+    await dialog.findByText(t('materials.stocktake.diff.EQUAL'));
+    await waitFor(() => expect(save).toBeEnabled());
+    await slowDoubleClick(save);
+    expect(save).toHaveAttribute('aria-busy', 'true');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(posts).toHaveLength(1);
+  });
+
+  test('RB-14: «Transfer et» sends one request', async () => {
+    const posts = recordRequests('POST', /\/v1\/stock-transfers$/);
+    const { user, quantity, submit, pickPersons } = await openTransfer('Topaz 100 EC');
+    await user.type(quantity, '3');
+    await pickPersons();
+    await waitFor(() => expect(submit).toBeEnabled());
+    await slowDoubleClick(submit);
+    expect(submit).toHaveAttribute('aria-busy', 'true');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(posts).toHaveLength(1);
+  });
 });

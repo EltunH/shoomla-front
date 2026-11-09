@@ -1,5 +1,7 @@
 import { act, fireEvent } from '@testing-library/react';
+import { http } from 'msw';
 import { onTestFinished } from 'vitest';
+import { env } from '@/shared/config/env';
 import { server } from './server';
 
 /** Every request of this method whose path matches, from now to the end of the test. */
@@ -34,4 +36,21 @@ export async function slowDoubleClick(element: Element) {
   } finally {
     clock.mockRestore();
   }
+}
+
+/**
+ * Holds every answer to this request until `release()`, so a busy state can be seen; the real mock handler answers
+ * after it (a resolver that returns nothing falls through to the next handler).
+ */
+export function holdRequests(method: 'post' | 'put' | 'patch' | 'delete', path: string) {
+  let release: () => void = () => undefined;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  server.use(
+    http[method](`${env.apiBaseUrl}${path}`, async () => {
+      await held;
+    }),
+  );
+  return () => release();
 }
