@@ -53,6 +53,11 @@
 
 ## RESUME HERE (next session)
 
+Latest (2026-11-09, end of session): S3 started. B0 done (AN-155..AN-173, `a067e7b`). B1 «+ İlkin qalıq» built
+(`6af81b3`, 13 tests red first, own live run equal at 1280 / 390, inventory `docs/inventory/drafts/finance-opening-balance.md`).
+NEXT: B1 gate round 1 (fresh agent, PARITY_GATE.md; scripts `scripts/parity/s3-b1/`), then move the inventory to
+`docs/inventory/` with its gate report, wiki ingest, then B2 (Kassa tab rest: F-2, F-5, M-5).
+
 Latest (2026-11-09 night): Phase S4 complete. Every request button (RB-1..RB-63) runs through `useInFlight` with a
 spinner and a locked dialog while it runs: registry `6736d11`, auth `50c79ac`, land `44d76c0`, materials `1719f2f`,
 plantings `4b4c068`, field-work `1f07319`, finance `7a6cf79`, accessible name `eda4746`, gate fixes `3c362d0`. Gate
