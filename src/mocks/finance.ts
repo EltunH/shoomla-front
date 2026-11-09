@@ -455,7 +455,8 @@ export const seedFinanceEvents = (): FinanceEvent[] => [
     amount: 300_000,
     payment: 'OWED',
     partyId: 'pty-c-04',
-    product: 'Alma — Mədrəsə',
+    // Mədrəsə is a grape sort of f2 (plantings seed); «Alma — Mədrəsə» put an apple on an orchard with no apple (S2 gate R2-1).
+    product: 'Üzüm — Mədrəsə',
     quantityGram: 5_000_000,
     businessDate: '2026-09-28',
     dueDate: '2026-10-15',

@@ -2273,13 +2273,13 @@ test('Gəlir filters and sort go to the backend', async () => {
   useFarmScopeStore.setState({ selection: ALL_FARMS });
   const { user } = await openIncome();
   const table = await screen.findByRole('table');
-  await within(table).findByText('Alma — Mədrəsə');
+  await within(table).findByText('Üzüm — Mədrəsə');
   await user.selectOptions(
     screen.getByRole('combobox', { name: t('finance.income.channelLabel') }),
     'EXPORT',
   );
   await waitFor(() => expect(within(table).queryByText('Armud')).toBeNull());
-  expect(within(table).getByText('Alma — Mədrəsə')).toBeVisible();
+  expect(within(table).getByText('Üzüm — Mədrəsə')).toBeVisible();
   expect(screen.getByText(/^1 \/ \d+ qeyd$/)).toBeVisible();
   await user.click(screen.getByRole('button', { name: t('finance.expenses.clear') }));
   await within(table).findByText('Armud');
@@ -2288,7 +2288,7 @@ test('Gəlir filters and sort go to the backend', async () => {
   await user.click(within(table).getByRole('button', { name: t('finance.expenses.colAmount') }));
   await waitFor(() => expect(rows()[0]).toHaveTextContent('Armud'));
   await user.click(within(table).getByRole('button', { name: /Məbləğ/ }));
-  await waitFor(() => expect(rows()[0]).toHaveTextContent('Alma — Mədrəsə'));
+  await waitFor(() => expect(rows()[0]).toHaveTextContent('Üzüm — Mədrəsə'));
 }, 20_000);
 
 test('a sale opens its detail and voids through the shared modal; roles without write see no ×', async () => {
@@ -2856,6 +2856,28 @@ test('Q54 a + Q70 a: the live maya per fruit; the maya of sold and the margin co
   expect(two.uncosted?.products).toEqual(['Armud']);
 });
 
+test('Q54 a closeout R2-1: a sale of a sort without harvest belongs to its fruit, which has a maya', async () => {
+  signInAs('sahib@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  // «Alma — Gala» 0,5 t: Gala has no harvest fact, apple has (Golden, Fuji): the apple maya applies to it.
+  db.financeEvents.push({
+    ...db.financeEvents.find((item) => item.docNo === 'GS-002')!,
+    id: 'ev-gs-991',
+    docNo: 'GS-991',
+    product: 'Alma — Gala',
+    quantityGram: 500_000,
+    amount: 40_000,
+  });
+  const summary = await financeApi.incomeSummary('f1');
+  expect(summary.costPerKgByFruit).toEqual([
+    { farmName: null, productName: 'Alma', costPerKgE4: 4_391, quantityGram: 3_700_000 },
+  ]);
+  const cost = Math.round((3_700_000 * 197_586) / 4_500_000);
+  expect(summary.cost).toBe(cost);
+  expect(summary.margin).toBe(96_000 + 150_000 + 40_000 - cost);
+  expect(summary.uncosted).toEqual({ products: ['Armud'], quantityGram: 300_000, amount: 21_000 });
+});
+
 test('Q70 a: a fruit sold without a harvest fact has no clause; its sale is named apart', async () => {
   signInAs('sahib@shoomla.az');
   configureApiAuth(createSessionBridge(() => undefined));
@@ -2882,11 +2904,11 @@ test('Q71 a: under «Bütün bağlar» one clause per orchard × fruit', async (
     costPerKgE4: quba.costPerKgE4,
     quantityGram: 3_200_000,
   });
-  // f2's 5 t «Alma — Mədrəsə» has no harvest on f2: named apart with the pear, not costed with the f1 apple; each
+  // f2's 5 t «Üzüm — Mədrəsə» has no harvest on f2: named apart with the pear, not costed; each
   // with its orchard.
   expect(all.uncosted?.quantityGram).toBe(5_300_000);
   expect(all.uncosted?.products).toEqual(
-    [`${quba.farmName} · Armud`, 'Şamaxı Bağı · Alma'].toSorted((a, b) => a.localeCompare(b, 'az')),
+    [`${quba.farmName} · Armud`, 'Şamaxı Bağı · Üzüm'].toSorted((a, b) => a.localeCompare(b, 'az')),
   );
 });
 

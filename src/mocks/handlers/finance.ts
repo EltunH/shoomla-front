@@ -3484,16 +3484,21 @@ export const financeHandlers = [
     const soldGram = balance.reduce((sum, row) => sum + row.soldGram, 0);
     // The live maya per orchard × fruit (owner Q54 a 2026-11-08, Q71 a 2026-11-09; Decisions.md:32 «bağ×meyvə çəkili
     // orta»; the prototype blends every fruit, P:12700-12705): the Maya tab's orchard × fruit rows, each on its own sold
-    // weight (a sale belongs to a fruit by its variety name, as the Maya tab's sale price, P:12531). The sales of a
+    // weight (a sale belongs to its fruit by the product name «Alma — Gala»). The sales of a
     // fruit with no harvest fact have no maya: out of the maya of sold and the margin, named apart (owner Q70 a).
     const costed = new Set<(typeof sales)[number]>();
     const fruitRows = mayaOverview(farmIds)
       .fruits.filter((fruit) => fruit.harvestGram > 0)
       .flatMap((fruit) => {
         const farmId = fruit.key.split('|')[0];
+        // A sale belongs to its fruit («Alma — Gala» is apple even if Gala has no harvest; gate round 2 R2-1); a sale
+        // written as a bare variety name falls back to the fruit's harvested varieties.
         const names = fruit.varieties.map((variety) => variety.name);
         const sold = sales.filter(
-          (row) => row.farmId === farmId && names.some((name) => row.product?.endsWith(name)),
+          (row) =>
+            row.farmId === farmId &&
+            (row.product?.split(' — ')[0] === fruit.productName ||
+              names.some((name) => row.product === name)),
         );
         const soldGram = sold.reduce((sum, row) => sum + (row.quantityGram ?? 0), 0);
         if (soldGram === 0) return [];
