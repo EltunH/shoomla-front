@@ -1,4 +1,4 @@
-import { cleanup, screen, within } from '@testing-library/react';
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
 import { env } from '@/shared/config/env';
@@ -7,6 +7,7 @@ import { restoreSession, useSessionStore } from '@/features/auth';
 import { MOCK_PASSWORD } from '@/mocks/fixtures';
 import { MODULE_PATHS, ROUTES } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
+import { recordRequests, slowDoubleClick } from './requests';
 
 const t = i18n.t.bind(i18n);
 
@@ -117,4 +118,70 @@ test('a failed logout request still prevents the session from coming back on rel
 
   simulateReload();
   expect(await restoreSession()).toBe(false);
+});
+
+// S4 (owner rule 2026-11-09): one request per click on a busy machine, a spinner while it runs.
+describe('S4 request buttons', () => {
+  test('RB-1: «Daxil ol» sends one login, busy while it runs', async () => {
+    const logins = recordRequests('POST', '/login');
+    const { user } = renderApp(ROUTES.login);
+    await user.type(await screen.findByLabelText(t('auth.email')), 'sahib@shoomla.az');
+    await user.type(screen.getByLabelText(t('auth.password')), MOCK_PASSWORD);
+    const submit = screen.getByRole('button', { name: t('auth.submit') });
+    await slowDoubleClick(submit);
+    expect(submit).toHaveAttribute('aria-busy', 'true');
+    await screen.findByRole('heading', { name: t('shell.nav.dashboard') });
+    expect(logins).toHaveLength(1);
+  });
+
+  test('RB-1: after a refused login the button is usable again', async () => {
+    const { user } = renderApp(ROUTES.login);
+    await fillLogin(user, 'sahib@shoomla.az', 'wrong-password');
+    await screen.findByText(t('auth.invalidCredentials'));
+    const submit = screen.getByRole('button', { name: t('auth.submit') });
+    expect(submit).toBeEnabled();
+    expect(submit).not.toHaveAttribute('aria-busy');
+  });
+
+  test('RB-2, RB-3: «Bərpa linki göndər» and «Yenidən göndər» each send once', async () => {
+    const sends = recordRequests('POST', '/forgot-password');
+    const { user } = renderApp(ROUTES.forgotPassword);
+    await user.type(await screen.findByLabelText(t('auth.email')), 'sahib@shoomla.az');
+    const send = screen.getByRole('button', { name: t('auth.sendLink') });
+    await slowDoubleClick(send);
+    expect(send).toHaveAttribute('aria-busy', 'true');
+    await screen.findByRole('heading', { name: t('auth.sentTitle') });
+    expect(sends).toHaveLength(1);
+
+    // The mock answers 204 at once; hold it so the busy state can be seen.
+    let release: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    server.use(
+      http.post(`${env.apiBaseUrl}/v1/auth/forgot-password`, async () => {
+        await held;
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    const resend = screen.getByRole('button', { name: t('auth.resend') });
+    await slowDoubleClick(resend);
+    expect(resend).toHaveAttribute('aria-busy', 'true');
+    expect(resend).toBeDisabled();
+    release();
+    await waitFor(() => expect(resend).toBeEnabled());
+    expect(sends).toHaveLength(2);
+  });
+
+  test('RB-4: «Çıxış» sends one logout, busy while it runs', async () => {
+    const logouts = recordRequests('POST', '/logout');
+    signInAs('sahib@shoomla.az');
+    renderApp(MODULE_PATHS.dashboard);
+    await screen.findByRole('heading', { name: t('shell.nav.dashboard') });
+    const logout = screen.getAllByRole('button', { name: t('auth.logout') })[0]!;
+    await slowDoubleClick(logout);
+    expect(logout).toHaveAttribute('aria-busy', 'true');
+    await screen.findByRole('heading', { name: t('auth.loginTitle') });
+    expect(logouts).toHaveLength(1);
+  });
 });

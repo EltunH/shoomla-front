@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { ROUTES } from '@/shared/config/routes';
 import { useFieldError } from '@/shared/i18n';
+import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Callout, Field, Input } from '@/shared/ui';
 import { useLoginMutation } from '../api/useLoginMutation';
 import { loginFormSchema } from '../schemas';
@@ -31,15 +32,24 @@ export function LoginForm({ onSuccess, isBusy = false }: LoginFormProps) {
     defaultValues: { email: '', password: '', rememberMe: true },
   });
   const { errors } = form.formState;
+  // One request at a time (owner rule 2026-11-09): taken at the submit, before the async validation.
+  const inFlight = useInFlight();
 
   const handleSubmit = form.handleSubmit((values) => {
     if (isBusy) return;
-    login.mutate(values, { onSuccess });
+    return login.mutateAsync(values, { onSuccess });
   });
 
   return (
     // Spacing measured on the prototype login (L105-121): fields 28 / 16, link row 14, button 22.
-    <form onSubmit={(event) => void handleSubmit(event)} noValidate className="flex flex-col">
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        inFlight.run(handleSubmit);
+      }}
+      noValidate
+      className="flex flex-col"
+    >
       <div className="mb-7">
         <h1 className="text-auth-title font-bold tracking-[-0.02em] text-ink">
           {t('auth.loginTitle')}
@@ -87,8 +97,7 @@ export function LoginForm({ onSuccess, isBusy = false }: LoginFormProps) {
         type="submit"
         size="block"
         className="mt-[22px] text-[15px]"
-        disabled={login.isPending || isBusy}
-        aria-busy={login.isPending || isBusy}
+        loading={inFlight.pending || isBusy}
       >
         {t('auth.submit')}
       </Button>

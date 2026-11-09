@@ -1,7 +1,7 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 import { LoaderCircle } from 'lucide-react';
 import { Slot } from 'radix-ui';
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { cn } from '@/shared/lib/cn';
 
 // Prototype buttons (docs/design/PATTERNS.md section 1): primary green, secondary outline, danger red.
@@ -72,20 +72,28 @@ export function Button({
       aria-busy={loading || undefined}
       {...props}
     >
-      {loading ? (
-        <>
-          <span data-label className="invisible inline-flex items-center gap-[inherit]">
-            {children}
-          </span>
-          <LoaderCircle
-            data-spinner
-            aria-hidden
-            className="absolute inset-0 m-auto size-4 animate-spin text-current motion-reduce:animate-[spin_1.6s_linear_infinite]"
-          />
-        </>
-      ) : (
-        children
-      )}
+      <LoadingLabel loading={loading}>{children}</LoadingLabel>
     </button>
+  );
+}
+
+/**
+ * The inside of a busy request control: the label kept (invisible, so the width and the accessible name stay) under a
+ * spinner. For a plain `<button>` that cannot be a `Button`; the button itself needs `relative`, `disabled` and
+ * `aria-busy`.
+ */
+export function LoadingLabel({ loading, children }: { loading: boolean; children: ReactNode }) {
+  if (!loading) return children;
+  return (
+    <>
+      <span data-label className="invisible inline-flex items-center gap-[inherit]">
+        {children}
+      </span>
+      <LoaderCircle
+        data-spinner
+        aria-hidden
+        className="absolute inset-0 m-auto size-4 animate-spin text-current motion-reduce:animate-[spin_1.6s_linear_infinite]"
+      />
+    </>
   );
 }

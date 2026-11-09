@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { NavLink, useMatch, useNavigate } from 'react-router';
 import { canSee, useCurrentUser, useLogoutMutation } from '@/features/auth';
 import { cn } from '@/shared/lib/cn';
+import { useInFlight } from '@/shared/lib/useInFlight';
+import { LoadingLabel } from '@/shared/ui';
 import { MODULE_PATHS, MODULES, PARTY_TABS, ROUTES } from '@/shared/config/routes';
 import { NAV_ICONS } from './navItems';
 
@@ -58,9 +60,14 @@ export function SidebarNav({ onNavigate, isCollapsed = false }: SidebarNavProps)
   const [registryToggle, setRegistryToggle] = useState<boolean | null>(null);
   const isRegistryOpen = registryToggle ?? isOnRegistry;
 
-  const handleLogout = () => {
-    logout.mutate(undefined, { onSettled: () => void navigate(ROUTES.login, { replace: true }) });
-  };
+  // One logout at a time (owner rule 2026-11-09); the spinner stays until the navigate on settle.
+  const inFlight = useInFlight();
+  const handleLogout = () =>
+    inFlight.run(() =>
+      logout.mutateAsync(undefined, {
+        onSettled: () => void navigate(ROUTES.login, { replace: true }),
+      }),
+    );
 
   return (
     <nav aria-label={t('shell.mainNav')} className="flex flex-col">
@@ -112,14 +119,18 @@ export function SidebarNav({ onNavigate, isCollapsed = false }: SidebarNavProps)
       <button
         type="button"
         onClick={handleLogout}
+        disabled={inFlight.pending}
+        aria-busy={inFlight.pending || undefined}
         {...(isCollapsed ? { 'aria-label': t('auth.logout'), title: t('auth.logout') } : {})}
         className={cn(
-          'flex items-center gap-3 rounded-control px-3 py-[10px] text-control font-medium text-muted hover:bg-canvas',
+          'relative flex items-center gap-3 rounded-control px-3 py-[10px] text-control font-medium text-muted hover:bg-canvas disabled:cursor-not-allowed',
           isCollapsed && 'justify-center px-0',
         )}
       >
-        <LogOut aria-hidden className="size-[19px]" />
-        {!isCollapsed && t('auth.logout')}
+        <LoadingLabel loading={inFlight.pending}>
+          <LogOut aria-hidden className="size-[19px]" />
+          {!isCollapsed && t('auth.logout')}
+        </LoadingLabel>
       </button>
     </nav>
   );

@@ -1,5 +1,5 @@
 export { Badge } from './Badge';
-export { Button, type ButtonProps } from './Button';
+export { Button, LoadingLabel, type ButtonProps } from './Button';
 export { Callout } from './Callout';
 export { Card } from './Card';
 export { Checkbox } from './Checkbox';
