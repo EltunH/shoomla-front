@@ -18,6 +18,7 @@ import { TASK_TYPES } from '@/mocks/fieldWork';
 import { configureApiAuth, isApiError } from '@/shared/api';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import { renderApp, signInAs } from './renderApp';
+import { holdRequests, recordRequests, slowDoubleClick } from './requests';
 import { server } from './server';
 
 const t = i18n.t.bind(i18n);
@@ -2826,4 +2827,142 @@ test('plan drawer: after a backend refusal the focus is on the field or back on 
   await waitFor(() => expect(save).not.toBeDisabled());
   await waitFor(() => expect(document.activeElement).toBe(save));
   observer.disconnect();
+});
+
+// S4 (owner rule 2026-11-09): one request per click on a busy machine, a spinner while it runs.
+
+describe('S4 request buttons', () => {
+  test('RB-61: the plan save sends one POST, busy, the drawer cannot be cancelled meanwhile', async () => {
+    const posts = recordRequests('POST', /\/v1\/work-entries$/);
+    const { user } = await openJournal('sahib@shoomla.az');
+    await user.click(screen.getByRole('button', { name: t('fieldWork.add') }));
+    const drawer = await screen.findByRole('dialog', { name: t('fieldWork.plan.title') });
+    await waitFor(() => expect(within(drawer).getAllByText('100 ₼')).toHaveLength(2));
+    await pick(
+      user,
+      within(drawer).getByRole('combobox', { name: t('fieldWork.plan.task') }),
+      'Ot biçini',
+    );
+    await user.type(within(drawer).getByLabelText(t('fieldWork.plan.planText')), 'Tam sahə');
+    const save = within(drawer).getByRole('button', { name: t('common.actions.save') });
+    await slowDoubleClick(save);
+    expect(save).toHaveAttribute('aria-busy', 'true');
+    expect(within(drawer).getByRole('button', { name: t('common.actions.cancel') })).toBeDisabled();
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: t('fieldWork.plan.title') })).toBeNull(),
+    );
+    expect(posts).toHaveLength(1);
+  });
+
+  test('RB-56: «Ləğv et» sends one cancel, busy, the dialog cannot be left meanwhile', async () => {
+    const posts = recordRequests('POST', /\/cancel$/);
+    const { user } = await openJournal('sahib@shoomla.az');
+    await user.click(
+      within(rowOf('Sİ-011')).getByRole('button', {
+        name: t('fieldWork.journal.cancelEntry', { docNo: 'Sİ-011' }),
+      }),
+    );
+    const dialog = await screen.findByRole('dialog', { name: t('fieldWork.cancel.title') });
+    await user.type(
+      within(dialog).getByLabelText(t('fieldWork.cancel.reason'), { exact: false }),
+      'Yağış yağdı',
+    );
+    const submit = within(dialog).getByRole('button', { name: t('fieldWork.cancel.submit') });
+    await slowDoubleClick(submit);
+    expect(submit).toHaveAttribute('aria-busy', 'true');
+    expect(within(dialog).getByRole('button', { name: t('fieldWork.cancel.back') })).toBeDisabled();
+    await waitFor(() =>
+      expect(
+        within(rowOf('Sİ-011')).getByText(t('fieldWork.status.CANCELLED')),
+      ).toBeInTheDocument(),
+    );
+    expect(posts).toHaveLength(1);
+  });
+
+  test('RB-57: «İşi tamamla» sends one complete, busy, the dialog cannot be closed meanwhile', async () => {
+    const posts = recordRequests('POST', /\/complete$/);
+    const { user } = await openJournal('sahib@shoomla.az');
+    await user.click(
+      within(rowOf('Sİ-012')).getByRole('button', { name: t('fieldWork.journal.complete') }),
+    );
+    const dialog = await screen.findByRole('dialog', { name: t('fieldWork.complete.title') });
+    await user.type(within(dialog).getByLabelText(t('fieldWork.complete.kg')), '1500');
+    const [assignedBy, paidBy] = within(dialog).getAllByRole('combobox').slice(1);
+    await pick(user, assignedBy!, 'Elşən Quliyev');
+    await pick(user, paidBy!, t('fieldWork.me', { name: 'Elçin Şəfa' }));
+    const submit = within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') });
+    await slowDoubleClick(submit);
+    expect(submit).toHaveAttribute('aria-busy', 'true');
+    expect(within(dialog).getByRole('button', { name: t('common.actions.close') })).toBeDisabled();
+    await waitFor(() =>
+      expect(
+        within(rowOf('Sİ-012')).getByText(t('fieldWork.status.COMPLETED')),
+      ).toBeInTheDocument(),
+    );
+    expect(posts).toHaveLength(1);
+  }, 20_000);
+
+  test('RB-58: the water «Yadda saxla» sends one PUT with the spinner', async () => {
+    const puts = recordRequests('PUT', /\/water$/);
+    const { user } = await openJournal('sahib@shoomla.az');
+    await user.click(
+      within(rowOf('Sİ-018')).getByRole('button', {
+        name: t('fieldWork.journal.viewEntry', { docNo: 'Sİ-018' }),
+      }),
+    );
+    const detail = await screen.findByRole('dialog', { name: /Sİ-018/ });
+    await user.click(within(detail).getByRole('button', { name: t('fieldWork.water.write') }));
+    const lake = within(detail).getByRole('combobox', { name: t('fieldWork.water.lake') });
+    await waitFor(() => expect(lake).toHaveValue('lake-f1-1'));
+    await user.type(within(detail).getByLabelText(t('fieldWork.water.hours')), '3');
+    const release = holdRequests('put', '/v1/work-entries/:id/water');
+    const save = within(detail).getByRole('button', { name: t('common.actions.save') });
+    await slowDoubleClick(save);
+    expect(save).toHaveAttribute('aria-busy', 'true');
+    expect(save.querySelector('[data-spinner]')).not.toBeNull();
+    release();
+    expect(await screen.findByText(t('fieldWork.water.saved'))).toBeInTheDocument();
+    expect(puts).toHaveLength(1);
+  });
+
+  test('RB-59, RB-60: the PHI resolve and its undo each send one request with the spinner', async () => {
+    const puts = recordRequests('PUT', /\/phi-resolution$/);
+    const deletes = recordRequests('DELETE', /\/phi-resolution$/);
+    const { user } = await openJournal('sahib@shoomla.az');
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: t('fieldWork.journal.allStatuses') }),
+      'PHI',
+    );
+    await waitFor(() => expect(screen.queryByText('Sİ-001')).not.toBeInTheDocument());
+    await user.click(
+      within(rowOf('Sİ-027')).getByRole('button', { name: t('fieldWork.flags.phi') }),
+    );
+    const detail = await screen.findByRole('dialog', { name: /Sİ-027/ });
+    await user.click(within(detail).getByRole('button', { name: t('fieldWork.phi.resolve') }));
+    await user.type(
+      within(detail).getByLabelText(t('fieldWork.phi.resolveReason')),
+      'Partiya ayrıca satıldı',
+    );
+    const release = holdRequests('put', '/v1/work-entries/:id/phi-resolution');
+    const confirm = within(detail).getByRole('button', { name: t('fieldWork.phi.resolveConfirm') });
+    await slowDoubleClick(confirm);
+    expect(confirm).toHaveAttribute('aria-busy', 'true');
+    expect(confirm.querySelector('[data-spinner]')).not.toBeNull();
+    expect(
+      within(detail).getByRole('button', { name: t('fieldWork.phi.resolveCancel') }),
+    ).toBeDisabled();
+    release();
+    expect(await screen.findByText(t('fieldWork.phi.resolved'))).toBeInTheDocument();
+    expect(puts).toHaveLength(1);
+
+    await user.click(within(detail).getByRole('button', { name: t('fieldWork.phi.undo') }));
+    const ask = await screen.findByRole('dialog', {
+      name: t('fieldWork.phi.undoTitle', { docNo: 'Sİ-027' }),
+    });
+    const undo = within(ask).getByRole('button', { name: t('fieldWork.phi.undo') });
+    await slowDoubleClick(undo);
+    expect(undo).toHaveAttribute('aria-busy', 'true');
+    expect(await screen.findByText(t('fieldWork.phi.undone'))).toBeInTheDocument();
+    expect(deletes).toHaveLength(1);
+  });
 });

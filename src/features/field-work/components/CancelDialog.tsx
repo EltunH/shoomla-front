@@ -6,6 +6,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { useFieldError } from '@/shared/i18n';
+import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Field, Input, Modal, toast } from '@/shared/ui';
 import { useCancelMutation } from '../api/useFieldWorkMutations';
 import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
@@ -53,8 +54,10 @@ export function CancelDialog({ farmId, entry, lookups, onClose }: CancelDialogPr
     reason: useWatch({ control: form.control, name: 'reason' }),
   }).success;
 
-  const submit = form.handleSubmit(({ reason }) => {
-    cancel.mutate(
+  // One request at a time (owner rule 2026-11-09): taken at the submit, before the async validation.
+  const inFlight = useInFlight();
+  const submit = form.handleSubmit(({ reason }) =>
+    cancel.mutateAsync(
       { entry, reason: reason.trim() },
       {
         onSuccess: () => {
@@ -79,8 +82,8 @@ export function CancelDialog({ farmId, entry, lookups, onClose }: CancelDialogPr
           if (isApiError(error) && error.status === 409) onClose();
         },
       },
-    );
-  });
+    ),
+  );
 
   const meta = [
     entry.docNo,
@@ -94,7 +97,7 @@ export function CancelDialog({ farmId, entry, lookups, onClose }: CancelDialogPr
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && onClose()}
+      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
       width="narrow"
       grows
       variant="confirm"
@@ -106,7 +109,7 @@ export function CancelDialog({ farmId, entry, lookups, onClose }: CancelDialogPr
       }
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose}>
+          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
             {t('fieldWork.cancel.back')}
           </Button>
           <Button
@@ -114,8 +117,8 @@ export function CancelDialog({ farmId, entry, lookups, onClose }: CancelDialogPr
             form="work-cancel"
             variant="danger"
             size="lg"
-            disabled={!isComplete || cancel.isPending}
-            aria-busy={cancel.isPending}
+            disabled={!isComplete}
+            loading={inFlight.pending}
           >
             {t('fieldWork.cancel.submit')}
           </Button>
@@ -124,7 +127,10 @@ export function CancelDialog({ farmId, entry, lookups, onClose }: CancelDialogPr
     >
       <form
         id="work-cancel"
-        onSubmit={(event) => void submit(event)}
+        onSubmit={(event) => {
+          event.preventDefault();
+          inFlight.run(submit);
+        }}
         noValidate
         className="flex flex-col gap-2"
       >

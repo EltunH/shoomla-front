@@ -23,6 +23,7 @@ import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { useFieldError } from '@/shared/i18n';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
+import { useInFlight } from '@/shared/lib/useInFlight';
 import {
   Button,
   Callout,
@@ -471,6 +472,8 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
       { shouldDirty: true },
     );
 
+  // One save at a time (owner rule 2026-11-09): taken at the submit, before the async validation.
+  const inFlight = useInFlight();
   const submit = form.handleSubmit((formValues) => {
     setFormError(null);
     if (isPiece && hasMonthly) {
@@ -504,7 +507,7 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
       document.getElementById(noTractorId)?.focus();
       return;
     }
-    create.mutate(
+    return create.mutateAsync(
       {
         ...toRequest(farmId, formValues, seesMoney, lookups.taskType),
         clientUuid,
@@ -562,23 +565,16 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
   return (
     <Drawer
       open
-      onOpenChange={(open) => !open && onClose()}
+      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
       width="xl"
       title={t('fieldWork.plan.title')}
       description={t('fieldWork.plan.subtitle')}
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose}>
+          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
             {t('common.actions.cancel')}
           </Button>
-          <Button
-            id={saveId}
-            type="submit"
-            form="work-plan"
-            size="lg"
-            disabled={create.isPending}
-            aria-busy={create.isPending}
-          >
+          <Button id={saveId} type="submit" form="work-plan" size="lg" loading={inFlight.pending}>
             {t('common.actions.save')}
           </Button>
         </>
@@ -586,7 +582,10 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
     >
       <form
         id="work-plan"
-        onSubmit={(event) => void submit(event)}
+        onSubmit={(event) => {
+          event.preventDefault();
+          inFlight.run(submit);
+        }}
         noValidate
         // 14px gap + the prototype's 4px bottom margin on each drawer block from 960px up (L50-55).
         className="flex flex-col gap-[14px] min-[960px]:gap-[18px]"

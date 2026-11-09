@@ -12,6 +12,7 @@ import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { formatDate, formatDateTime } from '@/shared/lib/format';
 import { renderApp, signInAs } from './renderApp';
+import { recordRequests, slowDoubleClick } from './requests';
 import { server } from './server';
 
 const t = i18n.t.bind(i18n);
@@ -584,4 +585,51 @@ test('FW-01b nits: crews sort by the key «{cat}|{gender}», idle lists by categ
   } finally {
     for (const item of WORKER_CATEGORIES) item.name = names.get(item.id)!;
   }
+});
+
+// S4 (owner rule 2026-11-09): one request per click on a busy machine, a spinner while it runs.
+
+describe('S4 request buttons', () => {
+  test('RB-54: «Saxla» sends one PUT, busy, the dialog cannot be cancelled meanwhile', async () => {
+    db.attendanceDays = [];
+    const puts = recordRequests('PUT', '/v1/attendance-days/');
+    const { user, dialog } = await openDialog();
+    await user.click(
+      within(dialog).getByRole('button', { name: t('fieldWork.attendance.selectAll') }),
+    );
+    await slowDoubleClick(saveButton(dialog));
+    expect(saveButton(dialog)).toHaveAttribute('aria-busy', 'true');
+    expect(within(dialog).getByRole('button', { name: t('common.actions.cancel') })).toBeDisabled();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(puts).toHaveLength(1);
+  });
+
+  test('RB-55: «Təsdiqlə» sends one approve with the spinner', async () => {
+    const day = yesterday();
+    db.attendanceDays = [
+      {
+        id: 'att-f1-test',
+        farmId: 'f1',
+        day,
+        staffIds: ['emp-f1-1'],
+        crews: [],
+        note: null,
+        status: 'PENDING',
+        updatedByName: 'Rəşad Hüseynov',
+        updatedAt: `${day}T08:00:00.000Z`,
+        approvedByName: null,
+        approvedAt: null,
+      },
+    ];
+    const posts = recordRequests('POST', /\/approve$/);
+    const { dialog } = await openDialog();
+    fireEvent.change(within(dialog).getByLabelText(t('fieldWork.attendance.day')), {
+      target: { value: day },
+    });
+    const approve = within(dialog).getByRole('button', { name: t('fieldWork.attendance.approve') });
+    await slowDoubleClick(approve);
+    expect(approve).toHaveAttribute('aria-busy', 'true');
+    await waitFor(() => expect(db.attendanceDays[0]?.status).toBe('CONFIRMED'));
+    expect(posts).toHaveLength(1);
+  });
 });

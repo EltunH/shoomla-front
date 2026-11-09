@@ -21,6 +21,7 @@ import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { useFieldError } from '@/shared/i18n';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatKg, formatMoney, formatQuantity } from '@/shared/lib/format';
+import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Field, FormSearchSelect, Input, Modal, toast } from '@/shared/ui';
 import { useCompleteMutation } from '../api/useFieldWorkMutations';
 import {
@@ -625,6 +626,8 @@ export function CompleteDialog({
     })[name as string] ?? true;
   const waterLakeId = lakeChoice.resolve(pickedLakeId);
 
+  // One request at a time (owner rule 2026-11-09): taken at the submit, before the async validation.
+  const inFlight = useInFlight();
   const submit = form.handleSubmit((values) => {
     // Gates the prototype checks before submit (P:16855); the backend repeats each one (422).
     const issues: [Path<CompleteFormValues>, string][] = [];
@@ -773,7 +776,7 @@ export function CompleteDialog({
           }
         : {}),
     };
-    complete.mutate(
+    return complete.mutateAsync(
       { entry, body },
       {
         onSuccess: () => {
@@ -879,7 +882,7 @@ export function CompleteDialog({
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && onClose()}
+      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
       width="wide"
       variant="confirm"
       title={t('fieldWork.complete.title')}
@@ -891,7 +894,7 @@ export function CompleteDialog({
       }
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose}>
+          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
             {t('common.actions.close')}
           </Button>
           <Button
@@ -899,8 +902,8 @@ export function CompleteDialog({
             form="work-complete"
             size="lg"
             // Irrigation waits for the lake options: the default lake is part of the fact.
-            disabled={complete.isPending || (isIrrigation && !lakeChoice.isReady)}
-            aria-busy={complete.isPending}
+            disabled={isIrrigation && !lakeChoice.isReady}
+            loading={inFlight.pending}
           >
             {t('fieldWork.complete.submit')}
           </Button>
@@ -909,7 +912,10 @@ export function CompleteDialog({
     >
       <form
         id="work-complete"
-        onSubmit={(event) => void submit(event)}
+        onSubmit={(event) => {
+          event.preventDefault();
+          inFlight.run(submit);
+        }}
         noValidate
         className="flex flex-col gap-[14px]"
       >

@@ -6,7 +6,8 @@ import { useTranslation } from 'react-i18next';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { useFieldError } from '@/shared/i18n';
 import { cn } from '@/shared/lib/cn';
-import { ErrorState, Input, Select, toast } from '@/shared/ui';
+import { useInFlight } from '@/shared/lib/useInFlight';
+import { ErrorState, Input, LoadingLabel, Select, toast } from '@/shared/ui';
 import { useSaveWaterMutation } from '../api/useFieldWorkMutations';
 import { fromScaled, MILLI, toScaled } from '../format';
 import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
@@ -45,6 +46,8 @@ export function EntryWaterBlock({ entry, lookups, canWrite }: EntryWaterBlockPro
   });
   const pickedLakeId = useWatch({ control: form.control, name: 'lakeId' });
   const errors = form.formState.errors;
+  // One request at a time (owner rule 2026-11-09): taken at the submit, before the async validation.
+  const inFlight = useInFlight();
   if (!water && !needsWater) return null;
 
   const isCorrection = water !== null;
@@ -83,7 +86,7 @@ export function EntryWaterBlock({ entry, lookups, canWrite }: EntryWaterBlockPro
     // Save is disabled until the options are there (the default lake needs them).
     if (!lakeChoice.isReady) return;
     const lakeId = lakeChoice.resolve(values.lakeId);
-    save.mutate(
+    return save.mutateAsync(
       {
         entry,
         body: {
@@ -156,6 +159,7 @@ export function EntryWaterBlock({ entry, lookups, canWrite }: EntryWaterBlockPro
             type="button"
             aria-expanded={isOpen}
             onClick={toggle}
+            disabled={inFlight.pending}
             className="min-h-10 rounded-control border border-info-border bg-surface px-3 text-label font-bold text-info"
           >
             {t(buttonKey)}
@@ -164,7 +168,10 @@ export function EntryWaterBlock({ entry, lookups, canWrite }: EntryWaterBlockPro
       </div>
       {isOpen && (
         <form
-          onSubmit={(event) => void submit(event)}
+          onSubmit={(event) => {
+            event.preventDefault();
+            inFlight.run(submit);
+          }}
           noValidate
           className="flex flex-col gap-[9px]"
         >
@@ -227,11 +234,11 @@ export function EntryWaterBlock({ entry, lookups, canWrite }: EntryWaterBlockPro
           <div className="flex justify-end">
             <button
               type="submit"
-              disabled={save.isPending || !lakeChoice.isReady}
-              aria-busy={save.isPending || lakeChoice.query.isLoading}
-              className="min-h-11 rounded-control bg-info px-4 text-body font-bold text-white disabled:bg-disabled"
+              disabled={inFlight.pending || !lakeChoice.isReady}
+              aria-busy={inFlight.pending || lakeChoice.query.isLoading}
+              className="relative min-h-11 rounded-control bg-info px-4 text-body font-bold text-white disabled:cursor-not-allowed disabled:bg-disabled"
             >
-              {t('common.actions.save')}
+              <LoadingLabel loading={inFlight.pending}>{t('common.actions.save')}</LoadingLabel>
             </button>
           </div>
         </form>

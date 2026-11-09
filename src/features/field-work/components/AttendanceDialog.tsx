@@ -9,6 +9,7 @@ import { isApiError } from '@/shared/api';
 import { useFieldError } from '@/shared/i18n';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatDateTime } from '@/shared/lib/format';
+import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Input, Modal, Select, toast } from '@/shared/ui';
 import {
   useApproveAttendanceMutation,
@@ -136,6 +137,9 @@ export function AttendanceDialog({
   // Heads typed in the day-wage rows, read like the prototype's `nn` (P:14576, P:8379-8382).
   const crewHeads = crewValues.reduce((sum, crew) => sum + headsOf(crew.count), 0);
 
+  // One save and one approve at a time (owner rule 2026-11-09): held from the click to the answer.
+  const saveOnce = useInFlight();
+  const approveOnce = useInFlight();
   // «Saxla» is always clickable; a grey click says why, the period lock first (P:14582-14583, P:7757-7758).
   const onSave = (event: { preventDefault: () => void }) => {
     event.preventDefault();
@@ -162,11 +166,11 @@ export function AttendanceDialog({
       toast.error(t('fieldWork.attendance.noChange'));
       return;
     }
-    void submit(event as never);
+    saveOnce.run(submit);
   };
 
-  const submit = form.handleSubmit((values) => {
-    save.mutate(
+  const submit = form.handleSubmit((values) =>
+    save.mutateAsync(
       {
         day: values.day,
         body: {
@@ -203,20 +207,22 @@ export function AttendanceDialog({
           if (isApiError(error) && error.status === 409) onClose();
         },
       },
-    );
-  });
+    ),
+  );
 
   // «Təsdiqlə» inside the banner, whatever its state: #16a34a, radius 8, 7px 14px, 12px / 700 (P:1238-1240).
   const approveButton = (approveDay: string) => (
     <Button
       size="sm"
       className="flex-none rounded-[8px] px-[14px] py-[7px] text-[12px] font-bold"
-      disabled={approve.isPending}
+      loading={approveOnce.pending}
       onClick={() =>
-        approve.mutate(approveDay, {
-          onSuccess: () => toast.success(t('fieldWork.attendance.approved')),
-          onError: (error) => toast.error(writeErrorText(error)),
-        })
+        approveOnce.run(() =>
+          approve.mutateAsync(approveDay, {
+            onSuccess: () => toast.success(t('fieldWork.attendance.approved')),
+            onError: (error) => toast.error(writeErrorText(error)),
+          }),
+        )
       }
     >
       {t('fieldWork.attendance.approve')}
@@ -226,7 +232,7 @@ export function AttendanceDialog({
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && onClose()}
+      onOpenChange={(open) => !open && !saveOnce.pending && onClose()}
       // A content-rich card: 880px from 960px up, like the prototype's :has(> *:nth-child(5)) rule.
       width="wide"
       title={t('fieldWork.attendance.dialogTitle')}
@@ -252,6 +258,7 @@ export function AttendanceDialog({
             variant="secondary"
             size="lg"
             onClick={onClose}
+            disabled={saveOnce.pending}
             // «Ləğv et» 10px 15px, 13px / 600 (P:1279).
             className="self-center px-[15px] text-[13px] leading-4 font-semibold"
           >
@@ -261,8 +268,7 @@ export function AttendanceDialog({
             type="submit"
             form="attendance-day"
             size="lg"
-            disabled={save.isPending}
-            aria-busy={save.isPending}
+            loading={saveOnce.pending}
             // 13.5px / 700, the hover only dims (P:1280, P:34); grey until something changed in the window, still
             // clickable (P:16892).
             className={cn(

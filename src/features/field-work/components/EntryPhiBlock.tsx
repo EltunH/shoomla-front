@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { formatDate } from '@/shared/lib/format';
-import { ConfirmDialog, Input, toast } from '@/shared/ui';
+import { useInFlight } from '@/shared/lib/useInFlight';
+import { ConfirmDialog, Input, LoadingLabel, toast } from '@/shared/ui';
 import { usePhiResolutionMutation } from '../api/useFieldWorkMutations';
 import type { WorkEntry } from '../types';
 
@@ -33,8 +34,10 @@ export function EntryPhiBlock({ entry, canResolve }: EntryPhiBlockProps) {
   const [saved, setSaved] = useState<WorkEntry['phi'] | undefined>(undefined);
   const phi = saved === undefined ? entry.phi : saved;
 
+  // One request at a time for the resolve (owner rule 2026-11-09); the undo runs through ConfirmDialog's own guard.
+  const inFlight = useInFlight();
   const send = (body: { reason: string } | null) =>
-    resolution.mutate(
+    resolution.mutateAsync(
       { entry, body },
       {
         onSuccess: (updated) => {
@@ -58,7 +61,7 @@ export function EntryPhiBlock({ entry, canResolve }: EntryPhiBlockProps) {
       setError(t('fieldWork.phi.reasonShort'));
       return;
     }
-    send({ reason: reason.trim() });
+    return send({ reason: reason.trim() });
   };
 
   if (!phi) return null;
@@ -123,18 +126,21 @@ export function EntryPhiBlock({ entry, canResolve }: EntryPhiBlockProps) {
             <button
               type="button"
               onClick={() => setAsking(false)}
+              disabled={inFlight.pending}
               className={`${actionButton} border border-border bg-surface font-semibold text-ink-3`}
             >
               {t('fieldWork.phi.resolveCancel')}
             </button>
             <button
               type="button"
-              onClick={confirm}
-              disabled={resolution.isPending}
-              aria-busy={resolution.isPending}
-              className={`${actionButton} bg-warning font-bold text-white`}
+              onClick={() => inFlight.run(confirm)}
+              disabled={inFlight.pending}
+              aria-busy={inFlight.pending || undefined}
+              className={`${actionButton} relative bg-warning font-bold text-white disabled:cursor-not-allowed`}
             >
-              {t('fieldWork.phi.resolveConfirm')}
+              <LoadingLabel loading={inFlight.pending}>
+                {t('fieldWork.phi.resolveConfirm')}
+              </LoadingLabel>
             </button>
           </div>
         </div>
