@@ -121,8 +121,9 @@ export function Modal({
           >
             <div
               className={cn(
-                'flex items-center justify-between gap-[10px]',
-                !isCard && 'border-b border-hairline pb-[10px]',
+                'flex justify-between gap-[10px]',
+                // A card's side button stays at the top of a long text (P:3329 `align-items:flex-start`).
+                isCard ? 'items-start' : 'items-center border-b border-hairline pb-[10px]',
               )}
             >
               {icon}
@@ -163,7 +164,9 @@ export function Modal({
                 '-mx-1 flex-1 px-1',
                 !isCard && 'overflow-y-auto',
                 isCard
-                  ? 'py-[14px]'
+                  ? footer
+                    ? 'py-[14px]'
+                    : 'pt-[14px]'
                   : isConfirm
                     ? 'pt-3 pb-5'
                     : isList

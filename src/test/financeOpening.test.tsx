@@ -230,6 +230,21 @@ test('I-17, I-18, I-19: «Ləğv» asks a reason of 3 letters, then voids the ro
   expect(party(dialog)).toBeVisible();
 });
 
+test('I-14, I-16, I-18: «Bağla» / «Yaz» sit above the list, the reason is one line (P:3352-3356, P:3367)', async () => {
+  const { user, dialog } = await openModal();
+  await user.selectOptions(party(dialog), 'Aaf Meyvə MMC');
+  fireEvent.change(amount(dialog), { target: { value: '50' } });
+  await user.click(save(dialog));
+  await screen.findByText(o('saved'));
+  const list = within(dialog).getByRole('list', { name: o('listTitle') });
+  const before = (node: Node) =>
+    Boolean(node.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING);
+  expect(before(save(dialog))).toBe(true);
+  await user.click(within(dialog).getByRole('button', { name: o('cancel') }));
+  expect(before(within(dialog).getByRole('button', { name: o('cancelConfirm') }))).toBe(true);
+  expect(within(dialog).getByLabelText(o('reason')).tagName).toBe('INPUT');
+});
+
 test('I-18: «Geri» leaves the cancel view without a request', async () => {
   const posts = recordRequests('POST', /\/cancel$/);
   const { user, dialog } = await openModal();
