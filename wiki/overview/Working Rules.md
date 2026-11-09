@@ -218,6 +218,7 @@ now enforced, not only written:
   approve, complete …) disables at the click, shows a spinner inside (same size, label kept) and re-enables after the
   answer, success or error. The disabled look alone is not a guard (React renders after a fast second click): a
   synchronous in-flight flag is. A time window (400 ms) is not a guard either (double submit found 2026-11-09).
+  How: [[useInFlight]] (built 2026-11-09, S4); while the request runs nothing leaves the dialog (Q74 a).
 
 Sources: owner chat 2026-11-03 (options 1 + 2 + 3 + 4 + 5 and the commit hook approved); repo `CLAUDE.md` «Definition
 of done for a phase»; memory `verify-prototype-live.md`.

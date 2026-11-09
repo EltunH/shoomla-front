@@ -1,6 +1,6 @@
 ---
 type: component
-updated: 2026-10-28
+updated: 2026-11-09
 tags: [component, form, a11y]
 ---
 # Switch
@@ -40,3 +40,6 @@ the mutation runs.
 
 Source: `src/shared/ui/Switch.tsx`, `src/features/registry/components/PartyActiveSwitch.tsx`,
 `src/test/registry.test.tsx`.
+
+## Busy state
+`loading` (2026-11-09): disabled, `aria-busy`, a 12px spinner in the knob, for a switch that saves at once ([[useInFlight]]).

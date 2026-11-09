@@ -899,3 +899,15 @@ Back to [[index]].
   sale GS-003 «Alma — Mədrəsə» on the grape orchard f2 is «Üzüm — Mədrəsə» (`16277cb`, closeout).
 - All 8 S2 inventories complete (45 complete in all). Verify 662, e2e 42/42. Next: S4 request buttons.
 
+## [2026-11-09] build | Phase S4: request buttons
+- Every request control (63 rows, repo `docs/inventory/drafts/request-buttons.md`) runs through [[useInFlight]]: the
+  guard is taken at the click, before any async validation, and held until the answer; [[Button]] `loading` /
+  `LoadingLabel`, [[Switch]] and [[SearchSelect]] `loading` show the spinner; nothing leaves the dialog while it runs
+  (owner default Q74 a). Commits per module: `6736d11`, `50c79ac`, `44d76c0`, `1719f2f`, `4b4c068`, `1f07319`, `7a6cf79`.
+- Found on the way: double creates (a fresh `clientUuid` per call: party form, quick supplier / customer / seller);
+  a busy label hidden with `visibility:hidden` left the button nameless (live check, `eda4746`); two quick adds the
+  inventory had missed (RB-62, RB-63).
+- Gate (repo `docs/inventory/gates/request-buttons.md`): round 1 fail, five ways out of a busy dialog (G-1..G-5) plus
+  two nits, fixed red / green in `3c362d0`; round 2 pass. Q73 (fields that save on blur stay as they are) and Q74 filed.
+- Lesson: a jsdom test does not see CSS; a busy state needs one live run with the answer held.
+- Verify 725, e2e 42/42. Next: S3 audit group B.

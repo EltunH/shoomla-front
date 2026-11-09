@@ -1,6 +1,6 @@
 ---
 type: component
-updated: 2026-10-29
+updated: 2026-11-09
 tags: [component, dialog]
 ---
 # ConfirmDialog
@@ -58,3 +58,6 @@ Restore (green): `<ConfirmDialog tone="primary" icon={<ArchiveRestore aria-hidde
 restore), [[Field Work]] (`EntryPhiBlock` «Geri al»).
 
 Source: `src/shared/ui/ConfirmDialog.tsx`, `src/features/registry/components/DeletePartyDialog.tsx`.
+
+## Busy state
+Request guard (2026-11-09): the confirm runs `onConfirm` through [[useInFlight]] and shows the spinner until its promise settles; pass the `mutateAsync` promise, not a `mutate` call. Cancel, Escape and outside click wait too.

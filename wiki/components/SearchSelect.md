@@ -1,6 +1,6 @@
 ---
 type: component
-updated: 2026-11-05
+updated: 2026-11-09
 tags: [component, form, picker]
 ---
 # SearchSelect
@@ -56,3 +56,6 @@ drawer (category, parcel, task) and complete modal (sort, material, persons).
 - `compact`: the plain `mkSel` markup (list 4px below, «Tapılmadı.» 9px 11px), used by the planting drawer; other
   pickers keep 6px / 10px 12px (the prototype has 35 pickers at 4px and 21 at 6px, not re-checked one by one).
 - Escape in an open list closes only the list inside a [[Drawer]] or [[Modal]] (owner OQ-32 a).
+
+## Busy state
+`loading` (2026-11-09): read-only, `aria-busy` and a spinner where the «×» sits while a quick add saves ([[useInFlight]]).

@@ -58,6 +58,7 @@ ConfirmDialog, ComingSoon).
 | Export | One line | Page |
 |---|---|---|
 | `useDebouncedValue(value, delayMs)` (`@/shared/hooks/useDebouncedValue`) | debounced copy of a value; search and preview bodies (300 ms) | [[useDebouncedValue]] |
+| `useInFlight()` (`@/shared/lib/useInFlight`) | one request at a time for a button or form: `{ pending, run }`, the guard of every request button | [[useInFlight]] |
 
 ## `@/shared/i18n` (barrel)
 

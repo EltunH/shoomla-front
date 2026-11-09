@@ -10,10 +10,10 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
-**Latest (2026-11-09): Phase S in the repo `task_plan.md`.** The owner answered every open question (Q25-Q71). S1
-(e2e, flaky tests, live regression pass) and S2 (the 8 answer slices) are built and pushed; S2 gate round 1 passed 7,
-the Q54 slice is in round 2. Next: S4 request buttons (owner rule: disabled + spinner + in-flight guard on every request
-button), then S3 audit group B. The repo `progress.md` «RESUME HERE» has the commit list.
+**Latest (2026-11-09 night): Phase S in the repo `task_plan.md`.** S1, S2 and S4 are done and pushed. S4: every
+request button runs through [[useInFlight]] (spinner, one request, the dialog locked while it runs), gate round 2
+pass. Next: S3 audit group B (repo `docs/inventory/drafts/A4-group-b-status.md`, B0 first). The repo `progress.md`
+«RESUME HERE» has the commit list; open owner questions Q73, Q74 in `MORNING_QUESTIONS.md` (defaults applied).
 
 Next session: read [[Start Here]] first (reading order, rules), then continue from this section. **Owner
 2026-11-05, never forget: at most two gate rounds and every bug found and fixed inside them; prototype, code, design
@@ -122,7 +122,7 @@ Open owner questions: Q56 / OQ-35 (sort modal dates for a role that cannot write
 - Controls: [[Button]], [[IconButton]], [[Form Controls]], [[SearchSelect]], [[Field]], [[Checkbox]], [[Switch]], [[SearchInput]].
 - Display: [[Badge]], [[Callout]], [[Card]], [[KpiCard]], [[PageHeader]], [[Table and CardList]], [[Data States]], [[ComingSoon]], [[Logo]], [[LanguageToggle]].
 - Overlays: [[Modal]] (centred card on every width), [[ConfirmDialog]], [[Drawer]], [[Toast]].
-- Helpers: [[Format Helpers]], [[useDebouncedValue]], [[useFieldError]].
+- Helpers: [[Format Helpers]], [[useDebouncedValue]], [[useFieldError]], [[useInFlight]].
 
 ## Decisions
 - [[ADR Index]] - repo ADRs 0001-0006 in full.

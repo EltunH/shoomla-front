@@ -1,6 +1,6 @@
 ---
 type: component
-updated: 2026-10-28
+updated: 2026-11-09
 tags: [component, button]
 ---
 # Button
@@ -16,6 +16,12 @@ section 1), built with `cva`. Icon-only buttons use [[IconButton]] instead. Cata
 
 Base: `inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap`,
 `disabled:cursor-not-allowed`, `pointer-coarse:min-h-11` (44px touch target).
+
+## Loading (owner rule 2026-11-09)
+`loading` makes the button disabled with `aria-busy`, and puts a 16px `LoaderCircle` spinner over the label; the label
+stays, transparent (`opacity-0`, not `invisible`: a hidden label leaves the accessibility tree and the busy button
+would have no name), so the width does not jump. Pair it with [[useInFlight]]. `LoadingLabel` (also exported) is the
+same inside for a plain `<button>`.
 
 ## Variants
 
