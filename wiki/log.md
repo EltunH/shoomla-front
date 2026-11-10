@@ -938,3 +938,11 @@ Back to [[index]].
   read error) closed in the closeout.
 - Lesson: a fix that adds a control to existing rows (the kvartal link) puts those rows in scope; check all of them.
 - Verify 758, e2e 42/42. Next: F2-10 Ziyan CSV (shared export drawer, AN-115).
+
+## [2026-11-10] build | S3 B3 part 2: Ziyan CSV, shared export drawer (audit F2-10)
+- [[Finance]] «Hesabat ixracı» drawer (`features/exports`), Ziyan file through AN-115 (mocked), header «İxrac» live.
+- Gate round 1 fail (header still coming-soon, stale row count, file quantity format); fixes `f138cef`. Round 2: Maya
+  type and phone width closed in the closeout (`fc53ea2`).
+- Lesson: a held-request test helper path without `/v1` held nothing and the test still passed; check that a hold
+  really holds (busy state visible) before trusting the test.
+- Verify 766, e2e 42/42. Next: S3 B4 Anbar figures (M-07, M-08).

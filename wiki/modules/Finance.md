@@ -5,6 +5,13 @@ tags: [module, finance, kassa]
 ---
 # Finance
 
+> **S3 B3 part 2 (2026-11-10): Ziyan CSV and the shared export drawer (F2-10).** New `features/exports`
+> (`ExportDrawer`): «Hesabat ixracı» with the 10 report types, the row count and the CSV file from the backend
+> (`GET /v1/exports/preview`, `GET /v1/exports`, AN-115; mocked for `ziyan`: BOM, `;`, CRLF, quoted, quantities as the
+> prototype). Opened from Ziyan «CSV» and the Maliyyə header «İxrac» (Ziyan tab with the journal filters, Maya on
+> `maya`, the rest on `fin`); the types not built name their need (AN-89, AN-115, AN-144, AN-156, AN-164, AN-174,
+> AN-175). Inventory `docs/inventory/finance-ziyan-export.md`, gate 2 rounds + closeout.
+
 > **S3 B3 part 1 (2026-11-10): Ziyan from the field (F2-02).** With a kvartal picked, Ziyan «Material» lists that
 > kvartal's field material (`GET /parcels/{id}/field-materials`, AN-87, mock seed on f1k1), takes the loss from it FIFO
 > with its value and names «sahədən (kvartal)» in the row, detail and delete warning. The «qalıqdan çox» text and the

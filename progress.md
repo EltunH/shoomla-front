@@ -53,6 +53,11 @@
 
 ## RESUME HERE (next session)
 
+Latest (2026-11-10, end): S3 B1, B2, B3 complete and pushed. B3 part 2 F2-10 (`04024ce`, gate fixes `f138cef`,
+closeout `fc53ea2`; shared `src/features/exports/`, inventory `docs/inventory/finance-ziyan-export.md`); 49 complete
+inventories, verify 766. Open owner questions Q75, Q76, Q77 (defaults applied). NEXT: S3 B4 Anbar figures (M-07 two
+unpriced counts, M-08 Yararsız line origin / place and unit price) from `docs/inventory/drafts/A4-group-b-status.md`.
+
 Latest (2026-11-10, night): S3 B3 part 1 F2-02 complete (`8d2a488`, gate fixes `cd8c62f`, closeout `dd9ca5a`;
 inventory `docs/inventory/finance-ziyan-field-material.md`, 48 complete, verify 758, e2e 42/42). Q77 filed. NEXT: F2-10
 Ziyan CSV: the shared «Hesabat ixracı» drawer (P:5732-5737, P:14226-14284, map `Field Work Journal Logic.md` §7),
