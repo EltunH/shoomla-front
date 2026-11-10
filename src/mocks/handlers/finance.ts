@@ -1204,35 +1204,46 @@ function lateSeasons(farmId: string, date: string, lines: ExpenseLineData[] | un
     }));
 }
 
-/** The active kvartals of a split-line group (AN-170): `ALL` or one product's; the Maya splits by hectare over them. */
+/**
+ * The kvartals of a split-line group (AN-170): `ALL` or one product's, archived ones too (`_groupOptsFor`,
+ * P:15495-15500): its sorts and its closed seasons read them all.
+ */
 function groupParcels(farmId: string, group: string) {
   return db.parcels.filter(
-    (item) =>
-      item.farmId === farmId &&
-      item.status === 'ACTIVE' &&
-      (group === 'ALL' || item.productId === group),
+    (item) => item.farmId === farmId && (group === 'ALL' || item.productId === group),
   );
 }
 
 /**
- * A stored line as kvartal lines: a group line shares its amount over the members by area, the last one takes the rest
- * (P:12127-12139, R-05); a group line with a sort goes only to the members that grow it.
+ * A stored line as kvartal lines for the Maya (P:12111, P:12135-12137): a group line goes to its kvartals not archived
+ * and with a season of their product on the record date, by area (equal when no area is known), the last one takes the
+ * rest (R-05); a sort on it goes to every member, also one that does not grow it (owner Q79 default a). The mock has no
+ * archive date, so an archived kvartal is out for every date (AN-170).
  */
-function expandLine(farmId: string, line: ExpenseLine): ExpenseLine[] {
+function expandLine(farmId: string, date: string, line: ExpenseLine): ExpenseLine[] {
   if (!line.objectGroup) return [line];
   const members = groupParcels(farmId, line.objectGroup).filter(
     (parcel) =>
-      !line.varietyId ||
-      db.plantings.some((item) => item.parcelId === parcel.id && item.varietyId === line.varietyId),
+      parcel.status === 'ACTIVE' &&
+      db.seasons.some(
+        (season) =>
+          season.farmId === farmId &&
+          season.productId === parcel.productId &&
+          season.startOn <= date &&
+          (season.endOn === null || date <= season.endOn),
+      ),
   );
+  const weightOf = (parcel: (typeof members)[number]) =>
+    area > 0 ? parcelFigures(parcel).areaM2 : 1;
   const area = members.reduce((sum, parcel) => sum + parcelFigures(parcel).areaM2, 0);
-  if (area === 0) return [];
+  const total = members.reduce((sum, parcel) => sum + weightOf(parcel), 0);
+  if (total === 0) return [];
   let given = 0;
   return members.map((parcel, index) => {
     const amount =
       index === members.length - 1
         ? line.amount - given
-        : Math.round((line.amount * parcelFigures(parcel).areaM2) / area);
+        : Math.round((line.amount * weightOf(parcel)) / total);
     given += amount;
     return {
       parcelId: parcel.id,
@@ -1485,19 +1496,15 @@ const blockText = (id: string) => {
   const product = PRODUCTS.find((item) => item.id === parcel?.productId)?.name ?? '';
   return `${product} bağı · ${formatOrdinalAz(parcel?.position ?? 0)} kvartal`;
 };
-/** «Obyekt» of a Sərmayə naming a group of kvartals (AN-120; `_groupOptsFor`, P:15314). */
-const objectGroupText = (item: FinanceEvent) => {
-  if (!item.objectGroup) return null;
-  if (item.objectGroup === 'ALL') return `${farmName(item.farmId)} — bütün kvartallar`;
-  const product = PRODUCTS.find((entry) => entry.id === item.objectGroup)?.name ?? '';
-  return `${product} bağı — bütün kvartallar`;
-};
-/** `finScopeStr` lines (P:8114): «Alma bağı · Kvartal 1: 300 ₼ · hədəf: Gala · cərgə 1-15». */
-/** A split-line group «Alma bağı — bütün kvartallar» / «Quba Bağı — bütün kvartallar» (live S1, AN-170). */
+/** A group of kvartals «Alma bağı — bütün kvartallar» / «Quba Bağı — bütün kvartallar» (`_groupOptsFor`, P:15314). */
 const groupText = (farmId: string, group: string) =>
   group === 'ALL'
     ? `${farmName(farmId)} — bütün kvartallar`
     : `${PRODUCTS.find((entry) => entry.id === group)?.name ?? ''} bağı — bütün kvartallar`;
+/** «Obyekt» of a Sərmayə naming a group of kvartals (AN-120). */
+const objectGroupText = (item: FinanceEvent) =>
+  item.objectGroup ? groupText(item.farmId, item.objectGroup) : null;
+/** `finScopeStr` lines (P:8114): «Alma bağı · Kvartal 1: 300 ₼ · hədəf: Gala · cərgə 1-15»; a group line names it. */
 const linesText = (farmId: string, lines: ExpenseLine[]) =>
   lines
     .map((line) =>
@@ -2521,7 +2528,9 @@ function mayaOverview(farmIds: string[]) {
     const harvest = parcelHarvest(parcel.id);
     const total = [...harvest.values()].reduce((a, b) => a + b, 0);
     const lines = costs
-      .flatMap((item) => (item.lines ?? []).flatMap((line) => expandLine(item.farmId, line)))
+      .flatMap((item) =>
+        (item.lines ?? []).flatMap((line) => expandLine(item.farmId, item.businessDate, line)),
+      )
       .filter((line) => line.parcelId === parcel.id);
     const direct = new Map<string, number>();
     let pool = 0;
@@ -2733,7 +2742,7 @@ function mayaLines(farmIds: string[]) {
       );
     }
     return lines
-      .flatMap((stored) => expandLine(event.farmId, stored))
+      .flatMap((stored) => expandLine(event.farmId, event.businessDate, stored))
       .flatMap((line) => {
         const parcel = parcels.find((item) => item.id === line.parcelId);
         if (!parcel) return [];

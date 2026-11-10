@@ -14,6 +14,7 @@ import {
   distinctVarietyIds,
   todayIso,
   useActiveParcels,
+  useArchivedParcels,
   usePlantingsByParcel,
 } from '@/features/plantings';
 import { PartyFormDialog, usePartyPickerQuery } from '@/features/registry';
@@ -178,6 +179,7 @@ export function ExpenseDrawer({
   const employees = useEmployeesQuery(farmId);
   const machines = useMachineOptionsQuery(farmId);
   const parcels = useActiveParcels(farmId);
+  const archivedParcels = useArchivedParcels(farmId);
   const plantings = usePlantingsByParcel(farmId);
   const parcelLabel = useParcelLabel();
   const productName = useProductName(farmId);
@@ -297,22 +299,24 @@ export function ExpenseDrawer({
     value: category.id,
     label: category.name,
   }));
-  // The farm-wide and per-product groups (P:15488-15499, AN-170) and every kvartal, sorted together (P:7765).
-  const productIds = [...new Set(parcels.parcels.map((parcel) => parcel.productId))];
+  // The farm-wide and per-product groups (P:15488-15499, AN-170) and every active kvartal, sorted together (P:7765).
+  // A group counts and reads its archived kvartals too (`_groupOptsFor`, P:15495-15500, as owner OQ-27 b).
+  const everyParcel = [...parcels.parcels, ...archivedParcels.parcels];
+  const productIds = [...new Set(everyParcel.map((parcel) => parcel.productId))];
   const membersOf = (value: string) =>
     value === GROUP_ALL
-      ? parcels.parcels
+      ? everyParcel
       : isGroup(value)
-        ? parcels.parcels.filter((parcel) => `${GROUP_PREFIX}${parcel.productId}` === value)
+        ? everyParcel.filter((parcel) => `${GROUP_PREFIX}${parcel.productId}` === value)
         : parcels.parcels.filter((parcel) => parcel.id === value);
   const parcelOptions = [
-    ...(parcels.parcels.length > 0
+    ...(everyParcel.length > 0
       ? [
           {
             value: GROUP_ALL,
             label: t('finance.capexForm.objectAll', {
               farm: farmName(farmId),
-              count: parcels.parcels.length,
+              count: everyParcel.length,
             }),
           },
         ]

@@ -792,3 +792,11 @@ Letters refer to each question's default (a) and alternatives (b, c).
 - App: in that kind none of them shows; only the «Digər məhsul…» free-name warning stays (as the prototype).
 - Default applied: b) none of the sale stock hints in «Xidmət / Digər gəlir» (income without a product has no stock).
   Alternative: a) as the prototype (keep all three while the sale fields hold a sort).
+
+### Q79 - S3 B6: Məsrəf group line with a sort - OPEN (default applied)
+
+- Added 2026-11-10 (S3 B6 gate round 1 G-1, map `wiki/prototype/Finance Maya Logic.md` «expense lines»).
+- Prototype (P:12135-12137): a split line «Alma bağı — bütün kvartallar» with the sort Gala spreads its amount by
+  hectare over every Alma kvartal with a season, also those without Gala; there the Maya shows a «Gala» part on a
+  kvartal that does not grow it (live: kvartal 3 «Fuji» gains Gala 856 → 926 ₼).
+- Default applied: a) as the prototype. Alternative: b) only the kvartals that grow the sort get a share.

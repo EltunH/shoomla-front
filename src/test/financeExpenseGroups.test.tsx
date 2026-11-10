@@ -202,3 +202,50 @@ test('I-10: the Maya shares a group line over its kvartals by area; the parts fo
   const others = activeParcels('f1').filter((item) => item.productId !== 'prd-f1-alma');
   for (const item of others) expect(costOf(after, item.id)).toBe(costOf(before, item.id));
 });
+
+// ---- gate round 1 ----
+
+test('G-1: a group line goes to every member with a season on the record date by area; a sort goes to all of them', async () => {
+  asSahib();
+  // Şaftalı has no season on the date: its kvartals stay out of the farm-wide group.
+  db.seasons = db.seasons.filter((item) => item.id !== 'sz-f1-saftali');
+  const before = await financeApi.mayaOverview('f1');
+  await financeApi.createExpense({
+    kind: 'EXPENSE',
+    farmId: 'f1',
+    businessDate: todayIso(),
+    categoryId: 'fc-f1-utilities',
+    amount: 10_000,
+    payment: 'RETRO',
+    lines: [{ objectGroup: 'ALL', amount: 10_000, varietyId: 'var-f1-gala' }],
+    clientUuid: crypto.randomUUID(),
+  });
+  const after = await financeApi.mayaOverview('f1');
+  const costOf = (overview: typeof before, id: string) =>
+    overview.parcels.find((item) => item.parcelId === id)?.cost ?? 0;
+  const alma = activeParcels('f1').filter((item) => item.productId === 'prd-f1-alma');
+  const added = alma.map((item) => costOf(after, item.id) - costOf(before, item.id));
+  // Every Alma kvartal gets its part, also those without Gala (P:12135-12137).
+  expect(added.every((value) => value > 0)).toBe(true);
+  expect(added.reduce((sum, value) => sum + value, 0)).toBe(10_000);
+});
+
+test('G-2: the group count and sorts read the archived kvartals too; the list offers only active ones', async () => {
+  const archived = activeParcels('f1').find((item) => item.productId === 'prd-f1-alma')!;
+  const almaCount = activeParcels('f1').filter((item) => item.productId === 'prd-f1-alma').length;
+  const allCount = activeParcels('f1').length;
+  archived.status = 'ARCHIVED';
+  const { user, drawer } = await openSplit();
+  const box = drawer.getByRole('combobox', { name: line('lineParcel', 1) });
+  await user.click(box);
+  const names = within(box.parentElement!)
+    .getAllByRole('option')
+    .map((item) => plain(item.textContent));
+  expect(names).toContain(
+    t('finance.capexForm.objectProduct', { product: 'Alma', count: almaCount }),
+  );
+  expect(names).toContain(t('finance.capexForm.objectAll', { farm: 'Quba Bağı', count: allCount }));
+  expect(names).toHaveLength(
+    allCount - 1 + 1 + new Set(activeParcels('f1').map((item) => item.productId)).size,
+  );
+});
