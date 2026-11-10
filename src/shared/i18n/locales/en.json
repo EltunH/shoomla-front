@@ -2181,7 +2181,8 @@
       },
       "editValueTitle": "Change or clear the value",
       "fromField": "moved from the field ({{parcel}}) to unusable",
-      "fromFieldShort": "from the field ({{parcel}})"
+      "fromFieldShort": "from the field ({{parcel}})",
+      "csvTitle": "Download the loss journal as CSV — follows the filters"
     },
     "writeOffForm": {
       "new": "New record",
@@ -3311,5 +3312,32 @@
       "info": "«Collect payment» closes EXACTLY this record (targeted receipt). A deposit is paid in advance at the sale: the sale is booked as a FULL debt, the deposit goes into the cash box at once and reduces this record's debt; its receipts are above and in the book.",
       "pay": "Collect payment"
     }
+  },
+  "exports": {
+    "title": "Report export",
+    "subtitle": "The system builds the report from the data it has",
+    "type": "Report type",
+    "types": {
+      "ziyan": "Loss journal (follows the filters)",
+      "fin": "Finance records (Income/Expense/Investment/Cash)",
+      "fw": "Field work journal",
+      "maya": "Cost price table",
+      "mayaiz": "Cost price explanation (record by record)",
+      "audit": "Audit log",
+      "anbar": "Stock balance (materials + reference flag)",
+      "cilame": "Spraying journal (chemical/fertiliser works — certification)",
+      "kvartal": "Blocks (area, trees, variety, landowner, lease)",
+      "tabel": "Attendance sheet (selected month)"
+    },
+    "hint_one": "{{type}} — {{scope}} · {{count}} row. «Export» downloads the file.",
+    "hint_other": "{{type}} — {{scope}} · {{count}} rows. «Export» downloads the file.",
+    "farmScope": "{{farm}} (orchard selected above)",
+    "allFarms": "all orchards",
+    "note": "The file is CSV UTF-8 (BOM) — Excel opens it directly. Native .xlsx generation is a backend stage.",
+    "notBuilt": "This report type is not built yet — waiting for the backend export ({{need}}).",
+    "cancel": "Cancel",
+    "download": "Export",
+    "done": "CSV downloaded — opens in Excel",
+    "failed": "The file was not prepared — try again."
   }
 }

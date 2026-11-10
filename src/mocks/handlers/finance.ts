@@ -901,6 +901,28 @@ function fromFieldOf(id: string) {
   return item?.fieldMaterial && item.parcelId ? blockText(item.parcelId) : null;
 }
 
+/** The Ziyan journal filters (chip, search, dates; P:13743-13759), shared by the journal and its export. */
+export function filterWriteOffs(
+  rows: ReturnType<typeof writeOffRows>,
+  query: URLSearchParams,
+): ReturnType<typeof writeOffRows> {
+  const category = query.get('category');
+  const q = (query.get('q') ?? '').trim().toLocaleLowerCase('az');
+  const from = query.get('from') ?? '';
+  const to = query.get('to') ?? '';
+  return rows.filter(
+    (row) =>
+      (!category || row.category === category) &&
+      (!q ||
+        `${row.object} ${row.reason ?? ''} ${row.createdByName ?? ''}`
+          .toLocaleLowerCase('az')
+          .includes(q)) &&
+      (!from || row.businessDate >= from) &&
+      (!to || row.businessDate <= to),
+  );
+}
+export { farmsOf, outOfScope, params, READERS, writeOffRows };
+
 const writeOffPreviewBody = z.object({
   farmId: z.string(),
   businessDate: z.string(),
@@ -4440,22 +4462,8 @@ export const financeHandlers = [
     if (denied) return denied;
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
-    const query = params(request);
-    const category = query.get('category');
-    const q = (query.get('q') ?? '').trim().toLocaleLowerCase('az');
-    const from = query.get('from') ?? '';
-    const to = query.get('to') ?? '';
     const all = writeOffRows(scoped.map((farm) => farm.id));
-    const rows = all.filter(
-      (row) =>
-        (!category || row.category === category) &&
-        (!q ||
-          `${row.object} ${row.reason ?? ''} ${row.createdByName ?? ''}`
-            .toLocaleLowerCase('az')
-            .includes(q)) &&
-        (!from || row.businessDate >= from) &&
-        (!to || row.businessDate <= to),
-    );
+    const rows = filterWriteOffs(all, params(request));
     const sum = (items: typeof rows, pick: (row: (typeof rows)[number]) => number | null) =>
       items.reduce((total, row) => total + (pick(row) ?? 0), 0);
     const treeRows = rows.filter((row) => row.source === 'TREE_LOSS');

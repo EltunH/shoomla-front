@@ -4,7 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney, formatNumber } from '@/shared/lib/format';
-import { ComingSoon, ErrorState, Input, ListSkeleton } from '@/shared/ui';
+import { useCurrentUser } from '@/features/auth';
+import { ExportDrawer } from '@/features/exports';
+import { ErrorState, Input, ListSkeleton } from '@/shared/ui';
 import { useWriteOffsQuery } from '../api/useFinanceQueries';
 import { FILTER_CONTROL } from '../records';
 import type { WriteOffCategory, WriteOffFilters, WriteOffRow } from '../types';
@@ -35,6 +37,8 @@ export function WriteOffsView({ farmId, canWrite }: { farmId: string | null; can
     row: WriteOffRow;
   } | null>(null);
   const [category, setCategory] = useState<WriteOffCategory | null>(null);
+  const [isExportOpen, setIsExportOpen] = useState(false);
+  const { farms } = useCurrentUser();
   const [search, setSearch] = useState('');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
@@ -210,17 +214,16 @@ export function WriteOffsView({ farmId, canWrite }: { farmId: string | null; can
               {t('finance.writeOffs.clear')}
             </button>
           )}
-          {/* CSV goes through the finance export (AN-115). */}
-          <ComingSoon>
-            <button
-              type="button"
-              disabled
-              className="inline-flex flex-none items-center gap-1.5 rounded-control border border-border bg-surface px-[13px] py-[7px] text-label font-semibold text-ink-2"
-            >
-              <Download aria-hidden className="size-[13px]" />
-              CSV
-            </button>
-          </ComingSoon>
+          {/* P:2017: the export drawer on the Ziyan journal, with the filters in force (P:13759, audit F2-10). */}
+          <button
+            type="button"
+            title={t('finance.writeOffs.csvTitle')}
+            onClick={() => setIsExportOpen(true)}
+            className="inline-flex flex-none cursor-pointer items-center gap-1.5 rounded-control border border-border bg-surface px-[13px] py-[7px] text-label font-semibold text-ink-2 hover:brightness-[0.955]"
+          >
+            <Download aria-hidden className="size-[13px]" />
+            CSV
+          </button>
         </div>
       </div>
       {data?.months.length === 0 && (
@@ -274,6 +277,22 @@ export function WriteOffsView({ farmId, canWrite }: { farmId: string | null; can
       )}
       {open?.kind === 'delete' && (
         <WriteOffDeleteDialog row={open.row} onClose={() => setOpen(null)} />
+      )}
+      {isExportOpen && (
+        <ExportDrawer
+          initialType="ziyan"
+          farmName={farmId ? (farms.find((farm) => farm.id === farmId)?.name ?? null) : null}
+          query={{
+            ...(farmId ? { farmId } : {}),
+            ...(filters.category ? { category: filters.category } : {}),
+            ...(filters.q ? { q: filters.q } : {}),
+            ...(filters.from ? { from: filters.from } : {}),
+            ...(filters.to ? { to: filters.to } : {}),
+          }}
+          // Every role that sees Maliyyə sees money (financePermissions).
+          seesMoney
+          onClose={() => setIsExportOpen(false)}
+        />
       )}
     </div>
   );

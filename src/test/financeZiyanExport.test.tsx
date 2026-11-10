@@ -1,0 +1,121 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import i18n from 'i18next';
+import { todayIso } from '@/features/plantings';
+import { MODULE_PATHS } from '@/shared/config/routes';
+import { renderApp, signInAs } from './renderApp';
+import { holdRequests, recordRequests, slowDoubleClick } from './requests';
+
+// S3 B3 part 2 (audit F2-10): Ziyan «CSV» and the shared export drawer (inventory
+// docs/inventory/drafts/finance-ziyan-export.md, P:2017, P:5732-5737, P:14226-14284).
+const t = i18n.t.bind(i18n);
+
+async function openJournal() {
+  signInAs('sahib@shoomla.az');
+  const view = renderApp(`${MODULE_PATHS.finance}?tab=write-offs`);
+  await screen.findByText(t('finance.writeOffs.note'));
+  await screen.findAllByText('Quruma');
+  return view;
+}
+const csvButton = () => screen.getByTitle('Ziyan jurnalını CSV kimi yüklə — filtrə tabedir');
+const saved: { name: string; text: string }[] = [];
+beforeEach(() => {
+  saved.length = 0;
+  URL.createObjectURL = vi.fn((blob: Blob) => {
+    // Blob.text() drops a BOM: read the bytes and keep it.
+    void blob
+      .arrayBuffer()
+      .then((bytes) =>
+        saved.push({ name: '', text: new TextDecoder('utf-8', { ignoreBOM: true }).decode(bytes) }),
+      );
+    return 'blob:mock';
+  });
+  URL.revokeObjectURL = vi.fn();
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+    this: HTMLAnchorElement,
+  ) {
+    saved.push({ name: this.download, text: '' });
+  });
+});
+
+test('I-1 .. I-7: «CSV» opens the drawer on the Ziyan journal; «İxrac et» downloads the backend file', async () => {
+  const { user } = await openJournal();
+  await user.click(csvButton());
+  const drawer = within(await screen.findByRole('dialog', { name: 'Hesabat ixracı' }));
+  expect(drawer.getByText('Sistem mövcud datadan hesabatı özü çıxarır')).toBeVisible();
+  const type = drawer.getByRole('combobox', { name: 'Hesabat tipi' });
+  expect(type).toHaveValue('ziyan');
+  expect(
+    within(type)
+      .getAllByRole('option')
+      .map((item) => item.textContent),
+  ).toEqual([
+    'Ziyan jurnalı (filtrə tabe)',
+    'Maliyyə qeydləri (Gəlir/Məsrəf/Sərmayə/Kassa)',
+    'Sahə işləri jurnalı',
+    'Maya dəyəri cədvəli',
+    'Maya izahatı (qeyd-qeyd)',
+    'Audit jurnalı',
+    'Anbar balansı (materiallar + istinad bayrağı)',
+    'Çiləmə jurnalı (dərman/gübrə işləri — sertifikasiya)',
+    'Kvartallar (sahə, ağac, sort, torpaq sahibi, icarə)',
+    'Davamiyyət tabeli (seçilmiş ay)',
+  ]);
+  expect(
+    await drawer.findByText(
+      /^Ziyan jurnalı \(filtrə tabe\) — Quba Bağı \(yuxarıda seçilmiş bağ\) · \d+ sətir\. «İxrac et» faylı yükləyir\.$/,
+    ),
+  ).toBeVisible();
+  expect(
+    drawer.getByText(
+      'Fayl CSV UTF-8 (BOM) formatındadır — Excel birbaşa açır. Native .xlsx generasiyası backend mərhələsindədir.',
+    ),
+  ).toBeVisible();
+  await user.keyboard('{Escape}');
+  expect(screen.getByRole('dialog', { name: 'Hesabat ixracı' })).toBeVisible();
+  await user.click(drawer.getByRole('button', { name: 'İxrac et' }));
+  expect(await screen.findByText('CSV yükləndi — Excel-də açılır')).toBeVisible();
+  await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Hesabat ixracı' })).toBeNull());
+  await waitFor(() => expect(saved.find((item) => item.text)).toBeDefined());
+  expect(saved.find((item) => item.name)?.name).toBe(`agri-ziyan-${todayIso()}.csv`);
+  const file = saved.find((item) => item.text)!.text;
+  expect(file.startsWith('﻿')).toBe(true);
+  expect(file.slice(1).split('\r\n')[0]).toBe(
+    '"Tarix";"Kateqoriya";"Nə itib";"Təsvir";"Miqdar";"Dəyər (₼)";"Səbəb";"Yazan";"Mənbə"',
+  );
+});
+
+test('I-4: the row count follows the journal chip', async () => {
+  const previews = recordRequests('GET', /\/exports\/preview$/);
+  const { user } = await openJournal();
+  await user.click(screen.getByRole('button', { name: /^Material · / }));
+  await user.click(csvButton());
+  const drawer = within(await screen.findByRole('dialog', { name: 'Hesabat ixracı' }));
+  expect(await drawer.findByText(/ · \d+ sətir\./)).toBeVisible();
+  await waitFor(() => expect(previews.at(-1)).toContain('category=MATERIAL'));
+});
+
+test('I-9: another type is not built yet: its note and a disabled «İxrac et»', async () => {
+  const { user } = await openJournal();
+  await user.click(csvButton());
+  const drawer = within(await screen.findByRole('dialog', { name: 'Hesabat ixracı' }));
+  await user.selectOptions(drawer.getByRole('combobox', { name: 'Hesabat tipi' }), 'fin');
+  expect(drawer.getByRole('button', { name: 'İxrac et' })).toBeDisabled();
+  expect(
+    drawer.getByText('Bu hesabat tipi hələ qurulmayıb — backend ixracı gözlənilir (AN-115).'),
+  ).toBeVisible();
+});
+
+test('I-10: «İxrac et» sends one request on a slow double click and keeps the drawer while it runs', async () => {
+  const files = recordRequests('GET', /\/exports$/);
+  const { user } = await openJournal();
+  await user.click(csvButton());
+  const drawer = within(await screen.findByRole('dialog', { name: 'Hesabat ixracı' }));
+  await drawer.findByText(/ · \d+ sətir\./);
+  const release = holdRequests('get' as never, '/exports');
+  await slowDoubleClick(drawer.getByRole('button', { name: 'İxrac et' }));
+  expect(drawer.getByRole('button', { name: 'İxrac et' })).toBeDisabled();
+  expect(drawer.getByRole('button', { name: 'Ləğv et' })).toBeDisabled();
+  release();
+  expect(await screen.findByText('CSV yükləndi — Excel-də açılır')).toBeVisible();
+  expect(files).toHaveLength(1);
+});

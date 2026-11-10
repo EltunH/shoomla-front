@@ -2181,7 +2181,8 @@
       },
       "editValueTitle": "Dəyəri dəyiş və ya sil",
       "fromField": "sahədən ({{parcel}}) yararsıza köçürülüb",
-      "fromFieldShort": "sahədən ({{parcel}})"
+      "fromFieldShort": "sahədən ({{parcel}})",
+      "csvTitle": "Ziyan jurnalını CSV kimi yüklə — filtrə tabedir"
     },
     "writeOffForm": {
       "new": "Yeni qeyd",
@@ -3311,5 +3312,32 @@
       "info": "«Ödəniş al» düyməsi MƏHZ bu qeydi bağlayır (hədəfli ÖD). Beh — satış anında alınan qabaqcadan ödənişdir: satış TAM borc yazılır, beh dərhal kassaya girir və bu qeydin borcunu azaldır; qəbzləri yuxarıdadır, kitabda da görünür.",
       "pay": "Ödəniş al"
     }
+  },
+  "exports": {
+    "title": "Hesabat ixracı",
+    "subtitle": "Sistem mövcud datadan hesabatı özü çıxarır",
+    "type": "Hesabat tipi",
+    "types": {
+      "ziyan": "Ziyan jurnalı (filtrə tabe)",
+      "fin": "Maliyyə qeydləri (Gəlir/Məsrəf/Sərmayə/Kassa)",
+      "fw": "Sahə işləri jurnalı",
+      "maya": "Maya dəyəri cədvəli",
+      "mayaiz": "Maya izahatı (qeyd-qeyd)",
+      "audit": "Audit jurnalı",
+      "anbar": "Anbar balansı (materiallar + istinad bayrağı)",
+      "cilame": "Çiləmə jurnalı (dərman/gübrə işləri — sertifikasiya)",
+      "kvartal": "Kvartallar (sahə, ağac, sort, torpaq sahibi, icarə)",
+      "tabel": "Davamiyyət tabeli (seçilmiş ay)"
+    },
+    "hint_one": "{{type}} — {{scope}} · {{count}} sətir. «İxrac et» faylı yükləyir.",
+    "hint_other": "{{type}} — {{scope}} · {{count}} sətir. «İxrac et» faylı yükləyir.",
+    "farmScope": "{{farm}} (yuxarıda seçilmiş bağ)",
+    "allFarms": "bütün bağlar",
+    "note": "Fayl CSV UTF-8 (BOM) formatındadır — Excel birbaşa açır. Native .xlsx generasiyası backend mərhələsindədir.",
+    "notBuilt": "Bu hesabat tipi hələ qurulmayıb — backend ixracı gözlənilir ({{need}}).",
+    "cancel": "Ləğv et",
+    "download": "İxrac et",
+    "done": "CSV yükləndi — Excel-də açılır",
+    "failed": "Fayl hazırlanmadı — yenidən cəhd edin."
   }
 }
