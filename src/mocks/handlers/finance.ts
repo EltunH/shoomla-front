@@ -39,7 +39,7 @@ import { FARM_SETTINGS, FARMS, PRODUCTS, STAMP, USERS } from '../fixtures';
 import { parcelFigures } from '../land';
 import { MACHINES } from '../machinery';
 import { lineValue, materialOf } from '../materials';
-import { VARIETIES, withCounts } from '../plantings';
+import { harvestDoneOn, VARIETIES, withCounts } from '../plantings';
 import { apiError, noContent, ok, page } from '../respond';
 import { guard, userFromRequest } from '../session';
 
@@ -1215,16 +1215,50 @@ function groupParcels(farmId: string, group: string) {
 }
 
 /** A product has a season on the date; one with no season row at all is in a virtual open season (P:7262-7266). */
-function inSeasonOn(farmId: string, productId: string, date: string) {
-  const seasons = db.seasons.filter(
-    (season) => season.farmId === farmId && season.productId === productId,
-  );
+const seasonsOf = (farmId: string, productId: string) =>
+  db.seasons.filter((season) => season.farmId === farmId && season.productId === productId);
+/** A product with no season row is in one virtual open season (`seasonAt`, P:7262-7266). */
+const VIRTUAL_SEASON = 'virtual';
+/** The season a date falls in for an orchard · product (`seasonAt`), null when none (P:7262-7266). */
+function seasonIdOn(farmId: string, productId: string, date: string) {
+  const seasons = seasonsOf(farmId, productId);
+  if (seasons.length === 0) return VIRTUAL_SEASON;
   return (
-    seasons.length === 0 ||
-    seasons.some(
+    seasons.find(
       (season) => season.startOn <= date && (season.endOn === null || date <= season.endOn),
-    )
+    )?.id ?? null
   );
+}
+function inSeasonOn(farmId: string, productId: string, date: string) {
+  return seasonIdOn(farmId, productId, date) !== null;
+}
+
+/** Archive views of the Maya (AN-173): `{farmId}|{productId}` → a closed season id (`mayaSzView`, P:7277). */
+type MayaViews = Map<string, string>;
+const viewKey = (farmId: string, productId: string) => `${farmId}|${productId}`;
+/** `season` = closed season ids, comma separated; only closed ones in scope count, one per orchard · product. */
+function mayaViews(farmIds: string[], query: URLSearchParams | null): MayaViews {
+  const views: MayaViews = new Map();
+  for (const id of (query?.get('season') ?? '').split(',')) {
+    const season = db.seasons.find(
+      (item) => item.id === id && item.status === 'CLOSED' && farmIds.includes(item.farmId),
+    );
+    if (season) views.set(viewKey(season.farmId, season.productId), season.id);
+  }
+  return views;
+}
+/** The season a Maya row shows (`szViewId`, P:7278): its archive view, else the open one. */
+function viewedSeason(views: MayaViews, farmId: string, productId: string) {
+  const viewed = views.get(viewKey(farmId, productId));
+  if (viewed) return viewed;
+  const seasons = seasonsOf(farmId, productId);
+  if (seasons.length === 0) return VIRTUAL_SEASON;
+  return seasons.find((season) => season.status === 'OPEN')?.id ?? null;
+}
+/** A fact counts for a kvartal only when its date is in the season the row shows (`inSzView`, P:7279). */
+function inView(views: MayaViews, farmId: string, productId: string, date: string) {
+  const id = seasonIdOn(farmId, productId, date);
+  return id !== null && id === viewedSeason(views, farmId, productId);
 }
 
 /**
@@ -2424,8 +2458,10 @@ const wageLines = (entry: WorkEntry, amount: number) =>
  */
 const WAGE_EVENTS = new WeakMap<
   FinanceEvent,
-  { party: string; crew: string[]; noDetail?: boolean }
+  { party: string; crew: string[]; noDetail?: boolean; harvest?: boolean }
 >();
+const isHarvestWork = (entry: WorkEntry) =>
+  TASK_TYPES.find((item) => item.id === entry.taskTypeId)?.systemKey === 'HARVEST';
 const crewLinesOf = (entry: WorkEntry) => [
   ...entry.crew.map((line) => {
     const name = WORKER_CATEGORIES.find((item) => item.id === line.categoryId)?.name ?? 'İşçi';
@@ -2462,7 +2498,11 @@ const wageEvents = (farmIds: string[]) =>
           paidById: entry.paidById,
           lines: wageLines(entry, amount),
         });
-        WAGE_EVENTS.set(record, { party: crewText(entry), crew: crewLinesOf(entry) });
+        WAGE_EVENTS.set(record, {
+          party: crewText(entry),
+          crew: crewLinesOf(entry),
+          harvest: isHarvestWork(entry),
+        });
         records.push(record);
       }
       const driver = entry.driverPay;
@@ -2484,6 +2524,7 @@ const wageEvents = (farmIds: string[]) =>
         WAGE_EVENTS.set(record, {
           party: entry.driverName ?? '',
           crew: crewLinesOf(entry),
+          harvest: isHarvestWork(entry),
         });
         records.push(record);
       }
@@ -2502,10 +2543,21 @@ const mayaCosts = (farmIds: string[]) => [
   ),
   ...wageEvents(farmIds),
 ];
-const parcelHarvest = (parcelId: string) => {
+/**
+ * R-07g field cost (`_fldR`, P:12120): not «Qablaşdırma», «Logistika» or the wage of harvest work (the mock has no tara
+ * depreciation and no carry-in).
+ */
+const isFieldCost = (item: FinanceEvent) =>
+  !WAGE_EVENTS.get(item)?.harvest &&
+  !['Qablaşdırma', 'Logistika'].includes(categoryName(item.categoryId));
+/** Harvest per variety of a kvartal, the facts dated in the season its row shows (P:12094-12100). */
+const parcelHarvest = (parcelId: string, views: MayaViews) => {
   const byVariety = new Map<string, number>();
+  const parcel = db.parcels.find((item) => item.id === parcelId);
+  if (!parcel) return byVariety;
   for (const entry of db.workEntries) {
     if (entry.status !== 'COMPLETED' || entry.parcelId !== parcelId) continue;
+    if (!inView(views, parcel.farmId, parcel.productId, entry.businessDate)) continue;
     for (const fact of entry.harvest) {
       byVariety.set(fact.varietyId, (byVariety.get(fact.varietyId) ?? 0) + fact.quantityGram);
     }
@@ -2517,7 +2569,7 @@ const parcelHarvest = (parcelId: string) => {
  * AN-123 (inferred): the cost model of `CreateMayaFunctions` (S8:206) in small: a line on a variety is direct cost, a
  * kvartal line is shared over its varieties by harvest weight, a whole-farm record over the kvartals by area.
  */
-function mayaOverview(farmIds: string[]) {
+function mayaOverview(farmIds: string[], views: MayaViews = new Map()) {
   const parcels = mayaParcels(farmIds);
   const costs = mayaCosts(farmIds);
   const areaOf = (farmId: string) =>
@@ -2530,43 +2582,87 @@ function mayaOverview(farmIds: string[]) {
       .reduce((sum, item) => sum + item.amount, 0);
 
   const parcelRows = parcels.flatMap((parcel) => {
-    const harvest = parcelHarvest(parcel.id);
+    const counts = (date: string) => inView(views, parcel.farmId, parcel.productId, date);
+    const harvest = parcelHarvest(parcel.id, views);
     const total = [...harvest.values()].reduce((a, b) => a + b, 0);
-    const lines = costs
-      .flatMap((item) =>
-        (item.lines ?? []).flatMap((line) => expandLine(item.farmId, item.businessDate, line)),
-      )
-      .filter((line) => line.parcelId === parcel.id);
+    const lines = costs.flatMap((item) =>
+      (item.lines ?? [])
+        .flatMap((line) => expandLine(item.farmId, item.businessDate, line))
+        .filter((line) => line.parcelId === parcel.id && counts(item.businessDate))
+        .map((line) => ({ line, item })),
+    );
     const direct = new Map<string, number>();
     let pool = 0;
-    for (const line of lines) {
+    for (const { line } of lines) {
       if (line.varietyId)
         direct.set(line.varietyId, (direct.get(line.varietyId) ?? 0) + line.amount);
       else pool += line.amount;
     }
+    // The orchard pool by hectare over the kvartals whose product has a season on the record date (P:12121-12124).
     const area = areaOf(parcel.farmId);
-    if (area > 0) {
-      pool += Math.round((farmPool(parcel.farmId) * parcelFigures(parcel).areaM2) / area);
-    }
+    const pooled = costs.filter(
+      (item) => item.farmId === parcel.farmId && !item.lines && counts(item.businessDate),
+    );
+    const poolShare = (item: FinanceEvent) => {
+      const inSeason = parcels
+        .filter(
+          (other) =>
+            other.farmId === parcel.farmId &&
+            inSeasonOn(other.farmId, other.productId, item.businessDate),
+        )
+        .reduce((sum, other) => sum + parcelFigures(other).areaM2, 0);
+      return inSeason > 0 ? (item.amount * parcelFigures(parcel).areaM2) / inSeason : 0;
+    };
+    if (area > 0) pool += Math.round(pooled.reduce((sum, item) => sum + poolShare(item), 0));
+    // R-07g carry-out (P:12173-12178): with «yığım bitdi» on D in the viewed season, the field cost dated after D.
+    const season = viewedSeason(views, parcel.farmId, parcel.productId);
+    const doneOn = (varietyId: string) =>
+      season ? harvestDoneOn(db.seasonMarks, season, varietyId) : null;
+    const fieldAfter = (day: string) => {
+      const after = lines.filter(({ item }) => item.businessDate > day && isFieldCost(item));
+      return {
+        direct: (varietyId: string) =>
+          after
+            .filter(({ line }) => line.varietyId === varietyId)
+            .reduce((sum, { line }) => sum + line.amount, 0),
+        pool:
+          after
+            .filter(({ line }) => !line.varietyId)
+            .reduce((sum, { line }) => sum + line.amount, 0) +
+          (area > 0
+            ? pooled
+                .filter((item) => item.businessDate > day && isFieldCost(item))
+                .reduce((sum, item) => sum + poolShare(item), 0)
+            : 0),
+      };
+    };
     const ids = [...new Set([...harvest.keys(), ...direct.keys()])];
     const varieties = ids.map((id) => {
       const gram = harvest.get(id) ?? 0;
       const share = total > 0 ? Math.round((pool * gram) / total) : 0;
       const own = direct.get(id) ?? 0;
+      const day = doneOn(id);
+      const field = day ? fieldAfter(day) : null;
+      const deferred = field
+        ? Math.min(
+            own + share,
+            Math.round(field.direct(id) + (total > 0 ? (field.pool * gram) / total : 0)),
+          )
+        : 0;
       return {
         id,
         name: VARIETIES.find((item) => item.id === id)?.name ?? '',
         harvestGram: gram,
         direct: own,
         share,
-        total: own + share,
-        // R-07g per kvartal · sort is not mocked yet (plan row): the production maya of lots and shipments reads it.
-        deferred: 0,
-        costPerKgE4: perKgE4(own + share, gram),
+        total: own + share - deferred,
+        deferred,
+        costPerKgE4: perKgE4(own + share - deferred, gram),
       };
     });
-    const cost = pool + [...direct.values()].reduce((a, b) => a + b, 0);
-    if (cost === 0 && total === 0) return [];
+    const gross = pool + [...direct.values()].reduce((a, b) => a + b, 0);
+    if (gross === 0 && total === 0) return [];
+    const cost = gross - varieties.reduce((sum, row) => sum + row.deferred, 0);
     const rates = varieties.flatMap((row) => row.costPerKgE4 ?? []);
     const saved = db.mayaForecasts.get(parcel.id);
     return [
@@ -2664,9 +2760,29 @@ function mayaOverview(farmIds: string[]) {
   }
   const balance = productBalance(farmIds);
   return {
+    // The rows still current (P:12092): «qalan {n} sezon cari» once a row shows its archive.
     seasonCount: db.seasons.filter(
-      (item) => item.status === 'OPEN' && farmIds.includes(item.farmId),
+      (item) =>
+        item.status === 'OPEN' &&
+        farmIds.includes(item.farmId) &&
+        !views.has(viewKey(item.farmId, item.productId)),
     ).length,
+    // The archive chips in row order (P:12086-12088).
+    archive: farmIds.flatMap((farmId) =>
+      db.seasons
+        .filter(
+          (item) =>
+            item.farmId === farmId && views.get(viewKey(farmId, item.productId)) === item.id,
+        )
+        .map((item) => ({
+          seasonId: item.id,
+          farmName: farmName(farmId),
+          productName: PRODUCTS.find((product) => product.id === item.productId)?.name ?? '',
+          startOn: item.startOn,
+          endOn: item.endOn,
+        }))
+        .toSorted((a, b) => a.productName.localeCompare(b.productName, 'az')),
+    ),
     attention: {
       denominator: denominatorOf(
         balance.reduce((sum, row) => sum + row.harvestedGram, 0),
@@ -2717,15 +2833,18 @@ function mayaOverview(farmIds: string[]) {
 type MayaSplitType = 'TARGETED' | 'SHARED' | 'FARM';
 
 /** Every cost record split down to kvartal × variety by the rule of `mayaOverview`; amounts are exact, not rounded. */
-function mayaLines(farmIds: string[]) {
+function mayaLines(farmIds: string[], views: MayaViews) {
   const parcels = mayaParcels(farmIds);
+  const counts = (event: FinanceEvent, parcel: (typeof parcels)[number]) =>
+    inView(views, parcel.farmId, parcel.productId, event.businessDate);
   const overWeight = (
     event: FinanceEvent,
     parcel: (typeof parcels)[number],
     amount: number,
     type: MayaSplitType,
   ) => {
-    const harvest = parcelHarvest(parcel.id);
+    if (!counts(event, parcel)) return [];
+    const harvest = parcelHarvest(parcel.id, views);
     const total = [...harvest.values()].reduce((a, b) => a + b, 0);
     return [...harvest].map(([varietyId, gram]) => ({
       event,
@@ -2750,7 +2869,7 @@ function mayaLines(farmIds: string[]) {
       .flatMap((stored) => expandLine(event.farmId, event.businessDate, stored))
       .flatMap((line) => {
         const parcel = parcels.find((item) => item.id === line.parcelId);
-        if (!parcel) return [];
+        if (!parcel || !counts(event, parcel)) return [];
         return line.varietyId
           ? [
               {
@@ -2789,7 +2908,7 @@ function mayaFiltered(farmIds: string[], query: URLSearchParams) {
   const varietyId = query.get('varietyId');
   const type = query.get('type');
   const q = query.get('q')?.trim().toLowerCase();
-  return mayaLines(farmIds).filter(
+  return mayaLines(farmIds, mayaViews(farmIds, query)).filter(
     (row) =>
       (!parcelId || row.parcel.id === parcelId) &&
       (!varietyId || row.varietyId === varietyId) &&
@@ -2859,7 +2978,7 @@ function mayaRecords(lines: MayaLineRow[]) {
 function mayaYield(farmIds: string[], query: URLSearchParams) {
   const parcelId = query.get('parcelId');
   const varietyId = query.get('varietyId');
-  const parcels = mayaOverview(farmIds).parcels.filter(
+  const parcels = mayaOverview(farmIds, mayaViews(farmIds, query)).parcels.filter(
     (item) => !parcelId || item.parcelId === parcelId,
   );
   if (!varietyId) {
@@ -3799,7 +3918,8 @@ export const financeHandlers = [
     if (denied) return denied;
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
-    return ok(mayaOverview(scoped.map((farm) => farm.id)));
+    const farmIds = scoped.map((farm) => farm.id);
+    return ok(mayaOverview(farmIds, mayaViews(farmIds, new URL(request.url).searchParams)));
   }),
   // AN-125 (inferred path): the figures of unsaved tons and price.
   http.post(`${v1}/finance/maya/forecast/preview`, async ({ request }) => {

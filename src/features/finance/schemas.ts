@@ -903,7 +903,20 @@ export const mayaForecastSavedSchema = z.object({ parcelId: z.string() });
  * is set only past ±20% of the fruit average (owner 2026-10-19).
  */
 export const mayaOverviewSchema = z.object({
+  /** The orchard · product rows still on their open season (P:12092). */
   seasonCount: z.number().int(),
+  /** The rows shown on a closed season, in row order (AN-173, P:12086-12088). */
+  archive: z
+    .array(
+      z.object({
+        seasonId: z.string(),
+        farmName: z.string(),
+        productName: z.string(),
+        startOn: z.string(),
+        endOn: z.string().nullable(),
+      }),
+    )
+    .default([]),
   /** The block over the tables (P:1539-1555), AN-125. `denominator` is the one of the income summary (P:14231). */
   attention: z.object({
     denominator: z

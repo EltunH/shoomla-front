@@ -1,5 +1,6 @@
 import { keepPreviousData, skipToken, useQuery } from '@tanstack/react-query';
 import { EMPTY_SALE_FILTERS } from '../records';
+import { useMayaSeasons } from '../store/useMayaSeasonViewStore';
 import type {
   SalaryPreviewRequest,
   ShipmentFilters,
@@ -269,18 +270,20 @@ export function useExpenseSummaryQuery(farmId: string | null, year: string) {
 }
 
 export function useMayaOverviewQuery(farmId: string | null) {
+  const seasons = useMayaSeasons();
   return useQuery({
-    queryKey: financeKeys.mayaOverview(farmId),
-    queryFn: ({ signal }) => financeApi.mayaOverview(farmId, signal),
+    queryKey: financeKeys.mayaOverview(farmId, seasons),
+    queryFn: ({ signal }) => financeApi.mayaOverview(farmId, seasons, signal),
   });
 }
 
 export function useMayaExplainQuery(farmId: string | null, filters: MayaFilters, limit: number) {
+  const seasons = useMayaSeasons();
   return useQuery({
-    queryKey: financeKeys.mayaExplain(farmId, filters, limit),
+    queryKey: financeKeys.mayaExplain(farmId, filters, limit, seasons),
     // The answer carries its filters: a previous answer on screen must not read under the new ones.
     queryFn: async ({ signal }) => ({
-      ...(await financeApi.mayaExplain(farmId, filters, limit, signal)),
+      ...(await financeApi.mayaExplain(farmId, filters, limit, seasons, signal)),
       filters,
     }),
     placeholderData: keepPreviousData,
@@ -299,9 +302,10 @@ export function useMayaCategoriesQuery(
   farmId: string | null,
   filters: Omit<MayaFilters, 'categoryId'>,
 ) {
+  const seasons = useMayaSeasons();
   return useQuery({
-    queryKey: financeKeys.mayaCategories(farmId, filters),
-    queryFn: ({ signal }) => financeApi.mayaCategories(farmId, filters, signal),
+    queryKey: financeKeys.mayaCategories(farmId, filters, seasons),
+    queryFn: ({ signal }) => financeApi.mayaCategories(farmId, filters, seasons, signal),
     placeholderData: keepPreviousData,
   });
 }

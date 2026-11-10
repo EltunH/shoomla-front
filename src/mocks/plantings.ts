@@ -949,6 +949,10 @@ export function seedSeasonMarks(): SeasonMarks {
   return { done, windows };
 }
 
+/** The «yığım bitdi» date of a variety in a season, or null (the Maya R-07g carry-out reads it, P:12173). */
+export const harvestDoneOn = (marks: SeasonMarks, seasonId: string, varietyId: string) =>
+  marks.done.get(doneKey(seasonId, varietyId)) ?? null;
+
 export function setHarvestDone(
   marks: SeasonMarks,
   seasonId: string,

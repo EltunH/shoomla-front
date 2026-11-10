@@ -3,6 +3,7 @@ import { CalendarRange } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { useMayaSeasonViewStore } from '@/features/finance';
 import { useParcelLabel, useProductName, type Parcel } from '@/features/land';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
@@ -509,9 +510,14 @@ function SeasonBlock({
                         when: item.closedAt ? formatDateTime(item.closedAt) : '',
                       })}
                     </span>
-                    {/* The archived-season view of the Maya tab is Y-3; the season id rides along for it. */}
+                    {/* The Maya tab then shows this orchard · product on its closed season (P:14455, AN-173). */}
                     <Link
-                      to={`${MODULE_PATHS.finance}?tab=cost-price&season=${encodeURIComponent(item.id)}`}
+                      to={`${MODULE_PATHS.finance}?tab=cost-price`}
+                      onClick={() =>
+                        useMayaSeasonViewStore
+                          .getState()
+                          .view(`${item.farmId}|${item.productId}`, item.id)
+                      }
                       className={cn(
                         SMALL_BUTTON,
                         'inline-flex items-center border-border font-semibold text-ink-2 hover:bg-canvas',

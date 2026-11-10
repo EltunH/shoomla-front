@@ -7,11 +7,12 @@ import { canSee, useCurrentUser } from '@/features/auth';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { useToggleSet } from '@/shared/hooks/useToggleSet';
 import { cn } from '@/shared/lib/cn';
-import { formatKg, formatManat, formatMoney, formatPerKg } from '@/shared/lib/format';
+import { formatDate, formatKg, formatManat, formatMoney, formatPerKg } from '@/shared/lib/format';
 import { Callout, ErrorState, ListSkeleton, Select } from '@/shared/ui';
 import { useMayaOverviewQuery } from '../api/useFinanceQueries';
 import { financePermissions } from '../permissions';
 import { EMPTY_MAYA_FILTERS, MAYA_PAGE } from '../records';
+import { useMayaSeasonViewStore } from '../store/useMayaSeasonViewStore';
 import type { MayaFilters, MayaFruit, MayaOverview, MayaParcel } from '../types';
 import { MayaAttention } from './MayaAttention';
 import { MayaExplain } from './MayaExplain';
@@ -60,6 +61,7 @@ export function CostPriceView({ farmId }: { farmId: string | null }) {
   const { t } = useTranslation();
   const { role } = useCurrentUser();
   const maya = useMayaOverviewQuery(farmId);
+  const clearSeason = useMayaSeasonViewStore((state) => state.clearSeason);
   // «Maya izahatına bax ›» of the Əkmələr sort modal opens Xərc-izahat on that sort (P:14486 `mySort`).
   const [params] = useSearchParams();
   const [filters, setFilters] = useState(() => ({
@@ -97,9 +99,40 @@ export function CostPriceView({ farmId }: { farmId: string | null }) {
             {t('finance.maya.title')}
           </h2>
           <div className="flex flex-wrap items-center gap-[10px]">
-            <span className="rounded-control border border-hairline bg-canvas px-[10px] py-[7px] text-badge font-semibold text-muted">
-              {t('finance.maya.seasonsCurrent', { count: data.seasonCount })}
-            </span>
+            {/* No view: every row current; some rows on a closed season: «qalan n»; every row viewed: none (P:12092). */}
+            {(data.archive.length === 0 || data.seasonCount > 0) && (
+              <span className="rounded-control border border-hairline bg-canvas px-[10px] py-[7px] text-badge font-semibold text-muted">
+                {data.archive.length === 0
+                  ? t('finance.maya.seasonsCurrent', { count: data.seasonCount })
+                  : t('finance.maya.seasonsLeft', { count: data.seasonCount })}
+              </span>
+            )}
+            {data.archive.map((item) => {
+              const name = `${item.farmName} · ${item.productName}`;
+              return (
+                <div
+                  key={item.seasonId}
+                  role="group"
+                  aria-label={name}
+                  className="flex flex-wrap items-center gap-2 rounded-control border border-warning-border bg-warning-tint px-[9px] py-1.5 text-badge font-semibold text-warning-strong"
+                >
+                  <span className="text-ink">{name}</span>
+                  <span className="tnum">
+                    {formatDate(item.startOn)} → {item.endOn ? formatDate(item.endOn) : '…'}
+                  </span>
+                  <span className="rounded-[5px] bg-warning-soft px-1.5 py-px text-[10px] font-bold">
+                    {t('finance.maya.archiveBadge')}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => clearSeason(item.seasonId)}
+                    className="rounded-chip border border-warning-border bg-surface px-[9px] py-1 text-[11px] font-bold text-warning-strong hover:bg-warning-tint"
+                  >
+                    {t('finance.maya.backToCurrent')}
+                  </button>
+                </div>
+              );
+            })}
             {/* Mühasib has no Əkmələr module: the link would end on a blocked page. */}
             {canSee(role, 'plantings') && (
               <Link

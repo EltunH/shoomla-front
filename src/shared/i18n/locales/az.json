@@ -2774,6 +2774,9 @@
     "maya": {
       "title": "Maya dəyəri — canlı, sezon üzrə",
       "seasonsCurrent": "Bütün sezonlar cari · {{count}} (bağ · məhsul)",
+      "seasonsLeft": "qalan {{count}} sezon cari",
+      "archiveBadge": "ARXİV",
+      "backToCurrent": "Cari sezona qayıt",
       "manageSeasons": "Sezonları idarə et",
       "empty": "Hələ sezon daxilində kvartala bağlı xərc və ya yığım faktı yoxdur. Axın: Məsrəf qeydində kvartal bölgüsü → Sahə işlərində «Məhsul yığımı» tamamlananda sort bölgüsü → maya burada avtomatik çıxır.",
       "fruitTitle": "Bağ üzrə meyvə mayası — sortlar üçün meyvəyə klikləyin",

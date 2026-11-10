@@ -800,3 +800,13 @@ Letters refer to each question's default (a) and alternatives (b, c).
   hectare over every Alma kvartal with a season, also those without Gala; there the Maya shows a «Gala» part on a
   kvartal that does not grow it (live: kvartal 3 «Fuji» gains Gala 856 → 926 ₼).
 - Default applied: a) as the prototype. Alternative: b) only the kvartals that grow the sort get a share.
+
+### Q80 - S3 B7: lot / load / Gəlir maya while a Maya archive view is open - OPEN (default applied)
+
+- Added 2026-11-11 (S3 B7, inventory `docs/inventory/drafts/finance-maya-carry-archive.md` I-25, map
+  `wiki/prototype/Finance Maya Logic.md` §2 `_farmSort`).
+- Prototype (P:12693-12700): the production maya that lots, loads and the Gəlir summary read is filled by the Maya
+  computation, so after «Mayaya bax» on a closed season those screens show that closed season's maya until «Cari sezona
+  qayıt».
+- Default applied: a) lots, loads and Gəlir always read the open seasons (the archive view changes only the Maya tab).
+  Alternative: b) as the prototype, they follow the open archive view.

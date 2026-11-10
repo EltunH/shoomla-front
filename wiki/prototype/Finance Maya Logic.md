@@ -1,6 +1,6 @@
 ---
 type: prototype
-updated: 2026-11-07
+updated: 2026-11-11
 tags: [prototype, finance, maya, seasons, logic-map]
 ---
 # Finance Maya - prototype logic map
@@ -183,8 +183,12 @@ Operator could not export maya (P:14231), moot.
   Baxış the read-only toast; «Sezonları idarə et» → Mühasib «İdarə paneli», Baxış «Əkmələr & Mövsümlər».
 - 390: same texts; header elements wrap (summary and «Sezonları idarə et» on their own lines), attention header 322
   wide; tables scroll inside their boxes.
-- Not verified live: the R-07g «· −N ₼ növbəti sezona» suffix (no sort marked done after its last cost in the viewed
-  owner data), «sortsuz yığım», the empty state, the unsplit-pool and unpriced notes (none in Quba Bağı), forecast
+- 2026-11-11 (`scripts/parity/s3-b7/proto.mjs`): the R-07g suffix IS in the owner data (the earlier «not verified» was
+  wrong): Alma 1-ci kvartal «Golden | 5 kq | 0 ₼ | 846 ₼ | 431 ₼ · −415 ₼ növbəti sezona | 86,1494 ₼/kq», Rozblov «432 ₼ ·
+  −415 ₼»; a sort without harvest carries its direct cost too («Fuji | 0 kq | 121 ₼ | 0 ₼ | 0 ₼ · −121 ₼», Fuji marked
+  done 09.07 in the browser session). Several archive views live together, one per orchard · product, chips in row
+  order; the orchard scope stays; a view outside the scope shows no chip.
+- Not verified live: «sortsuz yığım», the empty state, the unsplit-pool and unpriced notes (none in Quba Bağı), forecast
   sales lines, the pool-only / nosort detail notes.
 
 ## What the app gets from the backend (not frontend formulas)

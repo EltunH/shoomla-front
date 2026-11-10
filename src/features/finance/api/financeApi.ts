@@ -135,13 +135,21 @@ export const financeKeys = {
   ) => [...financeKeys.farm(farmId), 'expenses', kind, group, filters, limit] as const,
   expenseSummary: (farmId: FarmScope, year: string) =>
     [...financeKeys.farm(farmId), 'expense-summary', year] as const,
-  mayaOverview: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'maya-overview'] as const,
-  mayaExplain: (farmId: FarmScope, filters: MayaFilters, limit: number) =>
-    [...financeKeys.farm(farmId), 'maya-explain', filters, limit] as const,
+  mayaOverview: (farmId: FarmScope, seasons: readonly string[]) =>
+    [...financeKeys.farm(farmId), 'maya-overview', seasons] as const,
+  mayaExplain: (
+    farmId: FarmScope,
+    filters: MayaFilters,
+    limit: number,
+    seasons: readonly string[],
+  ) => [...financeKeys.farm(farmId), 'maya-explain', filters, limit, seasons] as const,
   mayaForecastPreview: (body: MayaForecastRequest) =>
     [...financeKeys.all, 'maya-forecast-preview', body] as const,
-  mayaCategories: (farmId: FarmScope, filters: Omit<MayaFilters, 'categoryId'>) =>
-    [...financeKeys.farm(farmId), 'maya-categories', filters] as const,
+  mayaCategories: (
+    farmId: FarmScope,
+    filters: Omit<MayaFilters, 'categoryId'>,
+    seasons: readonly string[],
+  ) => [...financeKeys.farm(farmId), 'maya-categories', filters, seasons] as const,
   incomePreview: (body: IncomePreviewRequest) =>
     [...financeKeys.farm(body.farmId), 'income-preview', body] as const,
   incomeSummary: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'income-summary'] as const,
@@ -216,9 +224,15 @@ function expenseQuery(
 }
 
 /** Only the filters that are set: an empty one is «all». */
-const mayaQuery = (farmId: FarmScope, filters: Record<string, string>) => ({
+// `season`: the closed seasons the Maya rows show instead of the open ones (AN-173, inferred, comma separated).
+const mayaQuery = (
+  farmId: FarmScope,
+  filters: Record<string, string>,
+  seasons: readonly string[],
+) => ({
   ...farmQuery(farmId),
   ...Object.fromEntries(Object.entries(filters).filter(([, value]) => value)),
+  ...(seasons.length ? { season: seasons.join(',') } : {}),
 });
 
 export const financeApi = {
@@ -469,16 +483,22 @@ export const financeApi = {
       query: { ...farmQuery(farmId), kind: 'EXPENSE', year },
       ...signalOption(signal),
     }),
-  /** AN-123 (inferred path). */
-  mayaOverview: (farmId: FarmScope, signal?: AbortSignal) =>
+  /** AN-123 (inferred path); `seasons` AN-173. */
+  mayaOverview: (farmId: FarmScope, seasons: readonly string[] = [], signal?: AbortSignal) =>
     apiRequest('/finance/maya/overview', mayaOverviewSchema, {
-      query: farmQuery(farmId),
+      query: mayaQuery(farmId, {}, seasons),
       ...signalOption(signal),
     }),
   /** S8:64; record grouping, summary and three filters AN-124. */
-  mayaExplain: (farmId: FarmScope, filters: MayaFilters, limit: number, signal?: AbortSignal) =>
+  mayaExplain: (
+    farmId: FarmScope,
+    filters: MayaFilters,
+    limit: number,
+    seasons: readonly string[] = [],
+    signal?: AbortSignal,
+  ) =>
     apiRequest('/finance/maya/explain', mayaExplainSchema, {
-      query: { ...mayaQuery(farmId, filters), limit: String(limit) },
+      query: { ...mayaQuery(farmId, filters, seasons), limit: String(limit) },
       ...signalOption(signal),
     }),
   /** AN-125 (inferred path). */
@@ -502,10 +522,11 @@ export const financeApi = {
   mayaCategories: (
     farmId: FarmScope,
     filters: Omit<MayaFilters, 'categoryId'>,
+    seasons: readonly string[] = [],
     signal?: AbortSignal,
   ) =>
     apiRequest('/finance/maya/categories', mayaCategoriesSchema, {
-      query: mayaQuery(farmId, filters),
+      query: mayaQuery(farmId, filters, seasons),
       ...signalOption(signal),
     }),
   /** AN-96 (inferred path). */

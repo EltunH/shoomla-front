@@ -6,6 +6,7 @@ export {
   writeOffCategorySchema,
 } from './schemas';
 export { financePermissions } from './permissions';
+export { useMayaSeasonViewStore } from './store/useMayaSeasonViewStore';
 export type {
   CashAccounts,
   CashbookKind,

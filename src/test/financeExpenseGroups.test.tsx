@@ -6,6 +6,7 @@ import { todayIso } from '@/features/plantings';
 import { configureApiAuth } from '@/shared/api';
 import { db } from '@/mocks/db';
 import { PRODUCTS } from '@/mocks/fixtures';
+import { setHarvestDone } from '@/mocks/plantings';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { formatMoney } from '@/shared/lib/format';
 import { renderApp, signInAs } from './renderApp';
@@ -181,6 +182,8 @@ test('I-13: a group line refuses rows and a sort none of its kvartals grows', as
 
 test('I-10: the Maya shares a group line over its kvartals by area; the parts foot to the line', async () => {
   asSahib();
+  // Golden «yığım bitdi» 25.09 would carry part of a line dated today out to the next season (R-07g, S3 B7).
+  setHarvestDone(db.seasonMarks, 'sz-f1-alma', 'var-f1-golden', null);
   const before = await financeApi.mayaOverview('f1');
   await financeApi.createExpense({
     kind: 'EXPENSE',

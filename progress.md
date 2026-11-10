@@ -53,6 +53,14 @@
 
 ## RESUME HERE (next session)
 
+Latest (2026-11-11, session 4): owner «dayan deyənə qədər dayanma»: no approval wait between slices, every other rule
+stays. S3 B7 Maya carry and archive (Y-1, Y-3) BUILT: mock R-07g carry-out per kvartal · sort (net sort / kvartal /
+fruit / production maya; Golden 0,4708 → 0,4064 ₼/kq moved lot, load and Gəlir tests), archive views per orchard ·
+product in `useMayaSeasonViewStore` (set by «Mayaya bax», cleared by «Cari sezona qayıt», close, reopen, sign-out),
+`season` on the three Maya reads (AN-173), chips + «qalan n sezon cari». Seed MS-008 (2025 RETRO 600 ₼). 9 tests (red
+first), own live run 1280 / 390, T9 clean (2 of 3). Inventory docs/inventory/drafts/finance-maya-carry-archive.md;
+new owner question Q80 (default a). NEXT: verify + e2e, commit, push, gate round 1 (fresh worker-deep).
+
 Latest (2026-11-10, session 3, later): S3 B6 Məsrəf split line groups (D-5) BUILT dab7630: split-line options «{farm} —
 bütün kvartallar (n)» / «{product} bağı — bütün kvartallar (n)» sorted with the kvartals, group line hint instead of rows,
 sorts of the group, saved as {objectGroup, amount, varietyId?} (AN-170); mock keeps the group on the line, Maya splits it

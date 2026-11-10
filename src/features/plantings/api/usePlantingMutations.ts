@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { financeKeys } from '@/features/finance';
+import { financeKeys, useMayaSeasonViewStore } from '@/features/finance';
 import { materialKeys } from '@/features/materials';
 import { isApiError } from '@/shared/api';
 import type {
@@ -187,6 +187,9 @@ export function useCloseSeasonMutation(farmId: string) {
   return useMutation({
     mutationFn: ({ season, body }: { season: Season; body: Omit<CloseSeasonRequest, 'farmId'> }) =>
       plantingsApi.closeSeason(season.id, { ...body, farmId }),
+    // The Maya of that orchard · product goes back to its open season (P:7313).
+    onSuccess: (_data, { season }) =>
+      useMayaSeasonViewStore.getState().clearKey(`${season.farmId}|${season.productId}`),
     onSettled: refreshAfter(invalidate),
   });
 }
@@ -196,6 +199,8 @@ export function useReopenSeasonMutation(farmId: string) {
   return useMutation({
     mutationFn: ({ season, reason }: { season: Season; reason: string }) =>
       plantingsApi.reopenSeason(season.id, { farmId, reason } satisfies ReopenSeasonRequest),
+    // A reopen clears every Maya archive view (P:7327).
+    onSuccess: () => useMayaSeasonViewStore.getState().clearAll(),
     onSettled: refreshAfter(invalidate),
   });
 }

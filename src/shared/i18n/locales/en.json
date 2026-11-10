@@ -2774,6 +2774,9 @@
     "maya": {
       "title": "Cost price — live, by season",
       "seasonsCurrent": "All seasons current · {{count}} (farm · product)",
+      "seasonsLeft": "{{count}} seasons still current",
+      "archiveBadge": "ARCHIVE",
+      "backToCurrent": "Back to the current season",
       "manageSeasons": "Manage seasons",
       "empty": "No cost tied to a kvartal or harvest fact in the season yet. Flow: a kvartal split on an expense → the variety split when «Harvest» is completed in Field work → the cost appears here on its own.",
       "fruitTitle": "Fruit cost by farm — click a fruit for its varieties",

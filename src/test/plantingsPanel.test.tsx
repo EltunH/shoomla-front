@@ -249,7 +249,7 @@ test('the season archive shows who closed it, the reason and the suspect chip', 
   expect(within(panel).getByText(/səbəb: Gala yığılmadı/)).toBeInTheDocument();
   expect(within(panel).getByRole('link', { name: t('plantings.season.viewMaya') })).toHaveAttribute(
     'href',
-    `${MODULE_PATHS.finance}?tab=cost-price&season=sz-f1-alma-2025`,
+    `${MODULE_PATHS.finance}?tab=cost-price`,
   );
 });
 

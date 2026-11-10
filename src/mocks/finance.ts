@@ -492,6 +492,17 @@ export const seedFinanceEvents = (): FinanceEvent[] => [
     status: 'VOID',
     voidReason: 'səhv müştəri',
   }),
+  // A 2025 Golden cost of the closed Alma season (its archive Maya view, S3 B7); RETRO, so no kassa move.
+  event({
+    farmId: 'f1',
+    docNo: 'MS-008',
+    kind: 'EXPENSE',
+    categoryId: 'fc-f1-operations',
+    amount: 60_000,
+    payment: 'RETRO',
+    businessDate: '2025-08-15',
+    lines: [{ parcelId: 'f1k1', varietyId: 'var-f1-golden', rowRanges: null, amount: 60_000 }],
+  }),
   // A shipment cost over two loads (P:12309: shared by weight), out of the cost price (N5).
   event({
     farmId: 'f1',
