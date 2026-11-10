@@ -319,7 +319,7 @@ is built):
 | AN-166 | disposal line origin and unit price | M-08 |
 | AN-167 | party opening balance «+ İlkin qalıq»: list / create / cancel, audit lines; mocked and built 2026-11-10 (S3 B1) | F-1 |
 | AN-168 | income drawer journal harvest check | D-4 |
-| AN-169 | ÖD receipt linked record | M-5 |
+| AN-169 | ÖD receipt linked record; mocked and built 2026-11-10 (S3 B2, `link`, `isDeposit` on the cashbook row) | M-5 |
 | AN-170 | Məsrəf split over kvartal groups (extends AN-120) | D-5 |
 | AN-171 | shipment lot lines (extends AN-112) | F2-01 |
 | AN-172 | second unpriced count (extends AN-78) | M-07 |

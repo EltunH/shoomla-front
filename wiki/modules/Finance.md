@@ -5,6 +5,14 @@ tags: [module, finance, kassa]
 ---
 # Finance
 
+> **S3 B2 (2026-11-10): Kassa tab rest.** «Verəcəyik — bu gün» lists the pending salary months first (amber row,
+> «Maaş · təsdiq gözləyir», outside the card total, AN-109); «Təsdiqlə» (finance write only) opens the salary modal on
+> that farm and month, which now keeps Escape / outside click (`Modal dismissible`, P:4050). The ÖD chips show the
+> backend sum strip «Cəmi alınan / verilən» (AN-105, `GET /accounts/cashbook/summary`). A targeted receipt's detail
+> shows «Bağlı qeyd», «Qeydin məzmunu», «Qeydin cəmi», «Qeydin CARİ qalığı» (nisyə) and «Növ: Beh» (AN-169). The
+> browser mock seeds four demo `ÖD-` receipts (dev only). Prefill of the salary persons waits for AN-149 (Q63 b).
+> Inventory `docs/inventory/finance-kassa-rest.md`, gate round 2 pass.
+
 > **S3 B1 (2026-11-10): «+ İlkin qalıq».** Alacaq / Verəcək — kənar headers open «İlkin borc qalığı»: a party
 > debt from before the system, to the party balance only (no kassa, cost or maya). Form, the farm's list and the
 > cancel with a reason in one card (`OpeningBalanceDialog.tsx`); the amount reads like the prototype `_pnum`, text

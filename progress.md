@@ -53,6 +53,11 @@
 
 ## RESUME HERE (next session)
 
+Latest (2026-11-10, later): S3 B2 Kassa tab rest complete (`7b8bd69`, gate fixes `bae1c11`, completion `1647b02`;
+inventory `docs/inventory/finance-kassa-rest.md`, 47 complete, verify 751, e2e 42/42). NEXT: S3 B3 Ziyan: F2-02 (field
+material source, AN-87) and F2-10 (CSV; needs the shared export drawer from the map `Field Work Journal Logic.md` §7 /
+P:14232-14284, AN-115).
+
 Latest (2026-11-10): S3 B1 «+ İlkin qalıq» complete: pre-gate layout fix `e2f9681`, gate round 1 fixes `6586b38`,
 round 2 closeout `3274a59` (inventory `docs/inventory/finance-opening-balance.md`, 46 complete, verify 743). Q75, Q76
 filed. NEXT: B2 Kassa tab rest (F-2, F-5, M-5): live prototype read done (`scripts/parity/s3-b2/proto.mjs`), draft

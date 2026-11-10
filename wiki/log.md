@@ -920,3 +920,12 @@ Back to [[index]].
   fixed `6586b38`. Round 2: R2-1 (stale list after a failed re-read) closed in the closeout (`3274a59`). Q75, Q76 filed.
 - Lesson: measure every state of a dialog (empty, filled, list, cancel view), not only the open one.
 - Verify 743, e2e 42/42 (before the round 1 fixes). Next: S3 B2 (Kassa tab rest: F-2, F-5, M-5).
+
+## [2026-11-10] build | S3 B2: Kassa tab rest (audit F-2, F-5, M-5)
+- [[Finance]] «Bu gün» pending salary months with «Təsdiqlə», the ÖD sum strip, the receipt detail link lines.
+- Own live run found the salary modal closing on Escape (P:4050 keeps it): fixed with `Modal dismissible`.
+- Gate round 1 fail (G-1 readers opened an empty salary modal, G-3 a stale sum under the new chip, G-4 silent failure,
+  G-2 person prefill = AN-149 / Q63 b), fixed `bae1c11`; round 2 pass, nits fixed in the completion commit.
+- Lesson: when a fix removes a placeholder (keepPreviousData), check the layout of the loading frame too.
+- Verify 751, e2e 42/42 (e2e receipt number moved to ÖD-005 by the dev demo receipts). Next: S3 B3 (Ziyan F2-02,
+  F2-10; F2-10 needs the shared export drawer, which no screen has yet).
