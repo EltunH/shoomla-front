@@ -53,6 +53,11 @@
 
 ## RESUME HERE (next session)
 
+Latest (2026-11-10, night): S3 B3 part 1 F2-02 complete (`8d2a488`, gate fixes `cd8c62f`, closeout `dd9ca5a`;
+inventory `docs/inventory/finance-ziyan-field-material.md`, 48 complete, verify 758, e2e 42/42). Q77 filed. NEXT: F2-10
+Ziyan CSV: the shared «Hesabat ixracı» drawer (P:5732-5737, P:14226-14284, map `Field Work Journal Logic.md` §7),
+the ziyan type first (AN-115); the other types stay with their audit rows (FW-14 B20, LND-01 B18, M-03 B10).
+
 Latest (2026-11-10, later): S3 B2 Kassa tab rest complete (`7b8bd69`, gate fixes `bae1c11`, completion `1647b02`;
 inventory `docs/inventory/finance-kassa-rest.md`, 47 complete, verify 751, e2e 42/42). NEXT: S3 B3 Ziyan: F2-02 (field
 material source, AN-87) and F2-10 (CSV; needs the shared export drawer from the map `Field Work Journal Logic.md` §7 /

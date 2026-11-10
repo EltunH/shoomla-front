@@ -929,3 +929,12 @@ Back to [[index]].
 - Lesson: when a fix removes a placeholder (keepPreviousData), check the layout of the loading frame too.
 - Verify 751, e2e 42/42 (e2e receipt number moved to ÖD-005 by the dev demo receipts). Next: S3 B3 (Ziyan F2-02,
   F2-10; F2-10 needs the shared export drawer, which no screen has yet).
+
+## [2026-11-10] build | S3 B3 part 1: Ziyan from a kvartal's field material (audit F2-02)
+- [[Finance]] Ziyan «Material» with a kvartal: field material source (AN-87 mocked), FIFO value, row / detail /
+  delete source text; over text and tolerance as P:13855 for both sources.
+- Gate round 1 fail (G-1 Materials «Yararsız», G-2 kvartal link, G-3 delete text, G-4 / G-5 errors, G-10 Escape);
+  fixes `cd8c62f`, G-1 / G-6 api-need AN-87. Round 2: R2-1 (three kvartal name styles in the journal), R2-2 (stock
+  read error) closed in the closeout.
+- Lesson: a fix that adds a control to existing rows (the kvartal link) puts those rows in scope; check all of them.
+- Verify 758, e2e 42/42. Next: F2-10 Ziyan CSV (shared export drawer, AN-115).
