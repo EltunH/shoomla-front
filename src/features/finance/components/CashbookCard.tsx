@@ -97,9 +97,12 @@ export function CashbookCard({ farmId }: { farmId: string | null }) {
           <span>{t(`finance.cashbook.hints.${kind === 'SALE' ? 'SALE' : 'PURCHASE'}`)}</span>
         </p>
       )}
-      {isPayment && sum.data && (
-        // P:2217: the ÖD chips' sum strip, from the backend (AN-105).
-        <p className="flex items-center gap-2 border-b border-divider bg-canvas px-5 py-[9px]">
+      {isPayment && !sum.isError && (
+        // P:2217: the ÖD chips' sum strip, from the backend (AN-105); it keeps its place while the sum loads (gate R2-1).
+        <p
+          aria-busy={!sum.data}
+          className="flex items-center gap-2 border-b border-divider bg-canvas px-5 py-[9px]"
+        >
           <Wallet aria-hidden className="size-[14px] flex-none text-muted" />
           <span
             className={cn(
@@ -107,10 +110,12 @@ export function CashbookCard({ farmId }: { farmId: string | null }) {
               kind === 'PAYMENT_IN' ? 'text-brand-700' : 'text-danger-strong',
             )}
           >
-            {t(kind === 'PAYMENT_IN' ? 'finance.cashbook.sumIn' : 'finance.cashbook.sumOut', {
-              amount: formatMoney(sum.data.amount),
-              count: sum.data.count,
-            })}
+            {sum.data
+              ? t(kind === 'PAYMENT_IN' ? 'finance.cashbook.sumIn' : 'finance.cashbook.sumOut', {
+                  amount: formatMoney(sum.data.amount),
+                  count: sum.data.count,
+                })
+              : ' '}
           </span>
         </p>
       )}
