@@ -5,6 +5,7 @@ Checked: prototype P:2957-2963, P:2973-2998, P:10206-10212, P:10255-10259, P:102
 P:14221, P:16998, P:17024; app /materials (Anbar), /finance?tab=write-offs (Ziyan «Material» from stock and from a
 kvartal), widths 1280 / 390, roles sahib, muhasib, menecer, aqronom, operator, baxis, yeni; farms Quba Bağı, Şamaxı
 Bağı, «Bütün bağlar»; owner data agri-data-2026-11-03.json
+Round 2 (2026-11-10): re-check of the round 1 fix `b46ace3` and every control that reads the changed data; see «Round 2»
 Result: fail
 
 Round 1 (full pass). Inventory checked as if in `docs/inventory/`: `docs/inventory/drafts/materials-stock-figures.md`.
@@ -52,3 +53,73 @@ stock twice + description only + from a kvartal, search, category, operator answ
 ## Owner questions
 
 None new: G-1 follows the prototype rule plus Q46 a; G-2 maps onto Q40 (a); G-6 (e) Q41 a, (f) Q47 b.
+
+## Round 2
+
+Date: 2026-11-10. Re-check of fix commit `b46ace3` (round 1 report kept above). Inventory checked as if in
+`docs/inventory/`: `docs/inventory/drafts/materials-stock-figures.md` (I-1 .. I-15). Widths 1280 / 390, roles sahib,
+muhasib, menecer, aqronom, operator, baxis, yeni; farms Quba Bağı, Şamaxı Bağı, «Bütün bağlar»; owner data
+agri-data-2026-11-03.json. Scripts re-run: `gate-proto.mjs` 1280 / 390 / 1280 «Bütün bağlar», `gate-app-roles.mjs`
+1280 / 390, `gate-app-flows.mjs` 1280 all, `gate-app-count.mjs` 1280. New: `scripts/parity/s3-b4/gate-r2.mjs`
+(`empty`: price every dialog row, then reopen the dialog; `order`: back-dated Ziyan against the seed move; `lines`: two
+same-day Ziyan + Operator lines; run at 1280 `all` and 390 `lines`). `vitest` `materialsStockFigures.test.tsx` +
+`materials.test.tsx`: 53 passed.
+
+| id   | severity (bug / risk / nit / q) | finding                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | prototype                                 | app                                                                                                                                                       |
+| ---- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| G-8  | risk                            | The G-4 fix has no test that can fail for its unit-price half. The G-4 test reads Operator's disposals of `db.disposals[0].farmId` (f1); after `resetMockDb` (setup `afterEach`) f1 holds only the seed `dsp-1`, whose batch `bt-7` is unpriced, so its `unitPrice` is null for every role (live Sahib body `stock-disposals?farmId=f1` → `dsp-1 unitPrice null`). `lines.every((item) => item.unitPrice === null)` is true with or without the mask at `materials.ts:403`, so it cannot have been seen red; the inventory Status says «G-4 … fixed red / green». The mask itself is right (read at `materials.ts:403`); live it cannot be shown either (the only priced MOVE line is `dsp-2` in Şamaxı, outside Operator's farm, and a Ziyan writes `unitPrice: null`, `finance.ts:5051`). Fix: in the test push a priced disposal (e.g. `{ ...seed, id: 'dsp-p', unitPrice: 700 }`, as the I-4 test does) into Operator's farm before the read; see it red with the mask removed, green with it | P:2997 (no money → ''), P:17024           | `src/test/materialsStockFigures.test.tsx:108-116`; `src/mocks/materials.ts:321`, `:343`; `src/mocks/handlers/materials.ts:403`; `src/test/setup.ts:33-36` |
+| G-9  | risk                            | I-15 «{n} yer» is `n-a` with the reference «audit M-09 (its own row in A4-group-b-status)», but `docs/inventory/drafts/A4-group-b-status.md` has no M-09 row (grep: only M-07 :95 and M-08 :96), and the feature is not «not applicable»: the prototype shows «{n} yer» on every material row (live «Parsinka (stolba) · 2 yer · 85 ədəd»), the app shows none (live «Parsinka (stolba) · 43 ədəd»). The backend count it needs is already filed: AN-80 «per stock row the number of live batches and of disposal rows for the prototype «{N} yer» (P:2943; not shown until then, frontend counting is not allowed)», and `docs/design/VISUAL_DIFF.md:202` lists the missing «{N} yer» under AN-80. A status resting on a reference that does not exist breaks CLAUDE.md rules 2 and 4. Fix: I-15 `api-need`, reference AN-80                                                                                                                                                                     | P:2984, P:10300; live `gate-proto.mjs` G4 | `docs/inventory/drafts/materials-stock-figures.md:32`; `docs/API_NEEDS.md:94` (AN-80); live `gate-r2.mjs lines` L1                                        |
+| G-10 | nit                             | The G-5 fix orders by business date; the prototype orders by origin, then insert order: `materials` = base rows (moves) sorted by date, THEN every Ziyan row in the order it was written (`[...baseS, ...ex…]`, P:7514; the Ziyan write appends, P:13866; the grouping keeps that order, P:10285). A back-dated Ziyan lands above the seed move in the app and below it in the prototype. Live app: Ziyan «Erkən» dated 15.01.2026, then «Bugün» (today), then «Mart» dated 01.03.2026 → «Ziyan — Erkən · 15.01.2026 · anbar», «Ziyan — Mart · 01.03.2026 · anbar», «Yolda qırıldı» (seed 20.04.2026), «Ziyan — Bugün · 10.11.2026 · anbar»; the prototype rule gives «Yolda qırıldı», «Erkən», «Bugün», «Mart». I-8 says «oldest first» and cites P:7506-7516, which is not the prototype rule. The order is the backend's (AN-166 «oldest first»): either record the difference on I-8 / VISUAL_DIFF or let the mock follow the prototype                                                       | P:7513-7514, P:10285, P:13866             | `src/mocks/handlers/materials.ts:397-401`; `docs/inventory/drafts/materials-stock-figures.md:25`; live `gate-r2.mjs order` O1 / O3                        |
+| G-11 | nit                             | G-1 kept as api-need (I-9, AN-172) leaves a visible dead end with no text: after every dialog row is priced the banner still says «3 material qeydinin alış qiyməti yoxdur …» with «Toplu qiymət ver», and the dialog opens with only its title, intro, «Bağla» and a disabled «Qiymətləri yadda saxla»: no row and no line saying why. The prototype never reaches this (its list is the banner's set, P:11941-11953). I-9 also does not record the reverse case of round 1 G-1 (a spent unpriced batch stays in the dialog, Q46 a, but leaves the banner count)                                                                                                                                                                                                                                                                                                                                                                                                                                 | P:11941, P:11947                          | `src/features/materials/components/BulkPriceDialog.tsx:107` (list, no empty state); `StockView.tsx:429-443`; live `gate-r2.mjs empty` E2 / E3             |
+| G-12 | nit                             | Doc refs: I-1 `StockView.tsx:382`, I-2 `:443`, I-3 `:439` point 10 lines past the code after the fix commit removed 10 lines (strip unpriced part now `:371-372`, banner `:429-433`, its button `:435-442`); I-14 cites Q47, whose write part was re-asked and answered as OQ-2 c («Bütün bağlar stays view-only», `docs/OWNER_QUESTIONS_2026-11-03.md:11`); the test comment «Two moves with the same place and price merge (P:10281-10308)» now contradicts the test it sits in (no merge, Q40 a)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | -                                         | `docs/inventory/drafts/materials-stock-figures.md:18-20`, `:31`; `src/test/materialsStockFigures.test.tsx:47`                                             |
+
+### Verdict per round 1 finding
+
+- G-1: status accepted. I-9 `api-need` AN-172; `docs/API_NEEDS.md:185` now names «the bulk price list and write for the
+  unpriced field rows, so «Toplu qiymət ver» can clear what the banner counts». Live (E0-E3) unchanged: banner 5 /
+  dialog 2 rows; after both are priced the strip says «6 qiymətli partiya», the banner 3, the dialog is empty. The
+  empty dialog is G-11 (nit).
+- G-2: fixed. `StockView.tsx:205-222` maps one line per disposal, no key, no sum; the material total is the backend's
+  `unusableMilli` (`:242-245`). Live 1280 and 390: two Ziyan «Sınıb» 5 + 3 → two lines «… · 5 ədəd», «… · 3 ədəd»; row
+  total «43 ədəd» from the backend.
+- G-3: status accepted. I-6 `api-need` AN-87; `docs/API_NEEDS.md:101` names «field material tied to a catalogue material
+  so the stock read lists its «Yararsız» line». Live Z4: a Ziyan «Material» from «Alma bağı · 1-ci kvartal» (Tros 5)
+  saves without error and adds no line, as the row says.
+- G-4: fixed in code, test incomplete (G-8, still open). `materials.ts:356` `pricelessCount: null`, `:403` `unitPrice:
+null` for a role without money; live Operator `stock-summary?farmId=f1` → `{valueInStock:null, priced:null,
+unpriced:null, priceless:null}`, disposals `dsp-1 {value:null, unitPrice:null}`; UI no strip, no banner, price cell ''
+  (w70) at 1280 and 390. AN-166 / AN-172 now state the masking.
+- G-5: fixed to «oldest first by business date» (`materials.ts:397-401`); the seed order now matches the prototype
+  («Yolda qırıldı» above today's Ziyan, live L1 at 1280 and 390). Back-dated Ziyan differ: G-10 (nit).
+- G-6: rows I-9 .. I-15 added. I-9 / I-12 / I-13 / I-14 cite existing ANs / answers (I-14 better OQ-2 c, G-12); I-10 and
+  I-11 built and seen live; I-15 wrong status and reference: G-9 (risk, still open).
+- G-7: stays a nit (listed in the inventory Status); not re-checked live.
+
+### Checked and equal (round 2)
+
+- Strip / banner after the fix, Sahib Quba 1280 / 390: «4 qiymətli partiya · 2 qiymətsiz partiya cəmə girmir …», banner
+  «5 …» with «Toplu qiymət ver» (984 × 57 / 362 × 97); stocktake Karbamid → 0: strip 2 → 1, banner 5 → 4. Şamaxı «2
+  qiymətli partiya», no banner; `yeni@` «0 qiymətli partiya», no banner. Category İnventar / Gübrə-dərman / Ting: strip
+  and banner unchanged (P:10206, P:11941 ignore the category).
+- «Bütün bağlar» 1280 / 390: banner «5 …» without its button (984 × 42 / 362 × 56; OQ-2 c); Yararsız «Parsinka (stolba) ·
+  Quba Bağı · Yolda qırıldı · — · 35 ədəd», «Məftil · Şamaxı Bağı · Korlandı · 0,85 ₼/metr · 80 metr».
+- Roles 1280 / 390: Sahib and Menecer banner + button; Mühasib and Baxış banner without button, line prices shown;
+  Operator no strip, no banner, price cell '', placeholder «material və ya yerə görə axtar…» (map §10, P:16998); Aqronom
+  redirected to /orchards.
+- Ziyan from stock in /finance?tab=write-offs, then back to Anbar (in-app navigation, no reload): «Ziyan — Sınıb ·
+  10.11.2026 · anbar · — · 5 ədəd»; description only → «Ziyan — Yalnız təsvir · …» (P:13866 `rec.reason || rec.desc`);
+  strip / banner unchanged by a Ziyan of an unpriced batch.
+- Yararsız line cells: 1280 label 700 / price 70 / qty 120 px, 390 78 / 70 / 120, 12.5px/400, 11.5px/400, 13px/600 on
+  both sides (prototype `gate-proto.mjs` G3, app `gate-r2.mjs` L1); scrollWidth 1280 / 390, no horizontal scroll.
+- Search on the new line text: «ziyan», «sınıb», «yolda» keep the material with its lines; that the app keeps all lines
+  of a matching material and the backend total (the prototype keeps only the matching lines and re-sums, live «yolda» →
+  «Parsinka (stolba) · 1 yer · 35 ədəd») is the recorded difference `docs/design/VISUAL_DIFF.md:203`.
+
+### Not verified (round 2)
+
+- The `unitPrice` mask live for a role without money (no priced disposal in Operator's farm; G-8).
+- G-7 (a new kvartal's field material reaching the banner) live.
+- The bulk price dialog still listing a stocktaken-to-0 unpriced batch (round 1 claim; the dialog was not reopened after
+  K1 in this round).
+- The disposals read failing: the `gate-app-flows.mjs` fail rule is wiped by its own reload (the init script resets
+  `window.__gate`), as in round 1.

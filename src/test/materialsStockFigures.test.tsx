@@ -44,7 +44,7 @@ test('I-1 .. I-3: the strip counts unpriced batches in stock, the banner adds th
 test('I-4, I-5, I-7: Yararsız lines name their place and show the unit price; a Ziyan line «Ziyan — … · anbar», price «—»; no merge (Q40 a)', async () => {
   const seed = db.disposals.find((item) => item.id === 'dsp-1')!;
   db.disposals.push(
-    // Two moves with the same place and price merge (P:10281-10308).
+    // Two moves with the same place and price: the prototype merges them (P:10281-10308), the app does not (Q40 a).
     {
       ...seed,
       id: 'dsp-m1',
@@ -108,11 +108,14 @@ test('I-6: a Ziyan line from a kvartal names «sahə: {kvartal}»', async () => 
 test('G-4: a role without money gets neither the banner count nor the line unit price', async () => {
   signInAs('operator@shoomla.az');
   configureApiAuth(createSessionBridge(() => undefined));
-  const farmId = db.disposals[0]!.farmId;
+  const seed = db.disposals.find((item) => item.id === 'dsp-1')!;
+  const farmId = seed.farmId;
+  // A priced line in the operator's farm (gate round 2 G-8: the seed line is unpriced for every role).
+  db.disposals.push({ ...seed, id: 'dsp-priced', unitPrice: 700 });
   const summary = await materialsApi.summary(farmId);
   expect(summary.pricelessCount ?? null).toBeNull();
   const lines = await materialsApi.disposals(farmId);
-  expect(lines.every((item) => item.unitPrice === null)).toBe(true);
+  expect(lines.find((item) => item.id === 'dsp-priced')?.unitPrice).toBeNull();
 });
 
 test('G-5: Yararsız lines run oldest first (P:7506-7516)', async () => {
