@@ -22,7 +22,9 @@
     "e2e": "playwright test",
     "i18n:check": "node scripts/check-i18n.mjs",
     "guards": "node scripts/check-inventory.mjs && node scripts/check-coming-soon.mjs && node scripts/check-rtl.mjs",
-    "verify": "npm run typecheck && npm run lint && npm run toolchain:check && npm run i18n:check && npm run guards && npm run test && npm run build",
+    "bundle:check": "node scripts/check-bundle.mjs",
+    "verify:fast": "npm run typecheck && npm run lint && npm run toolchain:check && npm run i18n:check && npm run guards && npm run build && npm run bundle:check",
+    "verify": "npm run verify:fast && npm run test",
     "prepare": "husky"
   },
   "msw": {

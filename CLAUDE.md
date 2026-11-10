@@ -5,17 +5,18 @@ conflicts). Team rules: `CONTRIBUTING.md`. Architecture: `docs/ARCHITECTURE.md`.
 
 ## Commands
 
-| Task                   | Command              | Notes                                                                        |
-| ---------------------- | -------------------- | ---------------------------------------------------------------------------- |
-| Install                | `npm install`        | Node >= 22.12                                                                |
-| Dev server             | `npm run dev`        | http://localhost:5173, MSW mock backend on (`.env.development`)              |
-| Typecheck              | `npm run typecheck`  | tsrs, app + node tsconfigs; `typecheck:tsc` = TypeScript 6 cross-check       |
-| Lint                   | `npm run lint`       | Oxlint + tsrs-lint, zero warnings, boundaries; `lint:eslint` = shadow        |
-| Unit/integration tests | `npm run test`       | Vitest + RTL + MSW (node)                                                    |
-| i18n key parity        | `npm run i18n:check` | az is the source locale                                                      |
-| Build                  | `npm run build`      | output `dist/`                                                               |
-| Full gate              | `npm run verify`     | typecheck + lint + toolchain:check + i18n + guards + test + build (ADR 0007) |
-| E2E                    | `npm run e2e`        | Playwright on the dev server; first run: `npx playwright install chromium`   |
+| Task                   | Command               | Notes                                                                                  |
+| ---------------------- | --------------------- | -------------------------------------------------------------------------------------- |
+| Install                | `npm install`         | Node >= 22.12                                                                          |
+| Dev server             | `npm run dev`         | http://localhost:5173, MSW mock backend on (`.env.development`)                        |
+| Typecheck              | `npm run typecheck`   | tsrs, app + node tsconfigs; `typecheck:tsc` = TypeScript 6 cross-check                 |
+| Lint                   | `npm run lint`        | Oxlint + tsrs-lint, zero warnings, boundaries; `lint:eslint` = shadow                  |
+| Unit/integration tests | `npm run test`        | Vitest + RTL + MSW (node)                                                              |
+| i18n key parity        | `npm run i18n:check`  | az is the source locale                                                                |
+| Build                  | `npm run build`       | output `dist/`                                                                         |
+| Fast gate              | `npm run verify:fast` | typecheck + lint + toolchain:check + i18n + guards + build + bundle:check (pre-commit) |
+| Full gate              | `npm run verify`      | verify:fast + all tests (CI on every push, ADR 0008)                                   |
+| E2E                    | `npm run e2e`         | Playwright on the dev server; first run: `npx playwright install chromium`             |
 
 Demo logins (mock only): `sahib@` (Owner), `muhasib@`, `menecer@`, `aqronom@`, `operator@`, `baxis@`, `yeni@` (Owner of the
 empty orchard «Test Bağı») + `shoomla.az`,
@@ -49,8 +50,10 @@ machine only). Serve the prototype for parity checks from `sources/` (`python -I
 - RTL-ready (owner 2026-11-04, Arabic market later): logical Tailwind utilities only (`ms/me`, `ps/pe`, `start-/end-`,
   `border-s/e`, `rounded-s/e`, `text-start/end`); a physical one only behind `rtl:` / `ltr:`. `npm run guards`
   (`scripts/check-rtl.mjs`) fails otherwise. `<html dir>` follows `i18n.dir()`; details in `src/app/styles.css` (`--flip`).
-- Commit only with a green `npm run verify`. Conventional Commits. The husky pre-commit hook runs it on every commit
-  that stages code (owner 2026-11-03); never bypass it (`--no-verify`).
+- Conventional Commits. The husky pre-commit hook runs `verify:fast` and the staged test files on every commit that
+  stages code; the full `npm run verify` and `npm run e2e` run in GitHub Actions on every push (owner 2026-11-10, ADR
+  0008; was the full verify in the hook, 2026-11-03). Never bypass the hook (`--no-verify`). A phase is done only
+  after a full local `npm run verify` and `npm run e2e`. `bundle-budget.json` limits are raised only in their own commit.
 
 ## Definition of done for a phase (owner 2026-11-03, after `docs/AUDIT_2026-11-03.md`)
 
