@@ -3344,8 +3344,8 @@ const SHIP_REMINDER_DAYS = 30;
  * AN-112 (inferred): one load per live sale with a weight (P:12302). Full cost = weight × the farm-variety cost price
  * (live, N5) + its linked expenses, an expense over several loads shared by weight (P:12309). No variety cost price =
  * incomplete: the known part stays, no net. A closed load keeps the figures of its closing (P:12339, P:16031); age and
- * reminder stay live. A lot sale costs its lots at their sort maya (F2-01). Not modelled: unreturned tara (AN-90); the
- * season is the sale's year (the prototype takes the crop's season).
+ * reminder stay live. A lot sale costs its lots at their sort maya (F2-01); the season is the crop season of the earliest
+ * live lot or the sale (P:12511). Not modelled: unreturned tara (AN-90).
  */
 function shipmentCards(farmIds: string[]) {
   const today = todayIso();
@@ -3392,24 +3392,24 @@ function shipmentCards(farmIds: string[]) {
         };
       });
       const restGram = gram - takes.reduce((sum, take) => sum + take.quantityGram, 0);
-      // The load's season (`_sz`, P:12511): the start year of the crop season that holds its earliest lot's date, else
-      // the sale's year.
+      // The load's season (`_sz`, P:12511, P:7265): the start year of the crop season that holds its earliest live lot's
+      // date, or else its sale date; the sale's year when no season holds that date.
       const firstLot = takes
         .flatMap((take) => db.storageLots.find((lot) => lot.id === take.lotId)?.businessDate ?? [])
         .toSorted()[0];
+      const seasonOn = firstLot ?? sale.businessDate;
       const productId = PRODUCTS.find(
         (item) => item.farmId === sale.farmId && !!sale.product?.startsWith(`${item.name} — `),
       )?.id;
-      const cropSeason =
-        firstLot && productId
-          ? db.seasons.find(
-              (item) =>
-                item.farmId === sale.farmId &&
-                item.productId === productId &&
-                item.startOn <= firstLot &&
-                (item.endOn === null || firstLot <= item.endOn),
-            )
-          : undefined;
+      const cropSeason = productId
+        ? db.seasons.find(
+            (item) =>
+              item.farmId === sale.farmId &&
+              item.productId === productId &&
+              item.startOn <= seasonOn &&
+              (item.endOn === null || seasonOn <= item.endOn),
+          )
+        : undefined;
       const seasonDate = cropSeason?.startOn ?? sale.businessDate;
       const stockLines =
         takes.length === 0

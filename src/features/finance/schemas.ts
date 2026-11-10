@@ -339,7 +339,7 @@ const shipmentLineSchema = z.discriminatedUnion('kind', [
     quantityGram: z.number().int().optional(),
     isRest: z.boolean().default(false),
   }),
-  /** One take of a lot sale at its lot's sort maya (production + lot costs, P:12483-12504, AN-112). */
+  /** One take of a lot sale at its lot's sort maya (production + lot costs, P:12483-12504, AN-171). */
   z.object({
     kind: z.literal('LOT'),
     /** null = the lot is gone («silinmiş lot»). */

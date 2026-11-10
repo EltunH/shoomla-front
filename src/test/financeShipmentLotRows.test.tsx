@@ -195,3 +195,19 @@ test('G-5: a lot row is valued at the unrounded lot maya (P:12487)', async () =>
   expect(Math.round((499_000 * golden.costPerKgE4!) / 100_000)).not.toBe(exact);
   expect(card.lines[0]).toMatchObject({ amount: exact });
 });
+
+// ---- gate round 2 ----
+
+test('R2-1: a load without a live lot takes the crop season holding its sale date (P:12511, P:7265)', async () => {
+  signInAs('sahib@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  // Quba Alma: the open season starts on 01.12.2025, so GS-002 (25.09.2026) is the 2025 season's load.
+  db.seasons.find((item) => item.id === 'sz-f1-alma-2025')!.endOn = '2025-11-30';
+  db.seasons.find((item) => item.id === 'sz-f1-alma')!.startOn = '2025-12-01';
+  const of = async (season: string) =>
+    (await financeApi.shipments('f1', { status: 'ALL', season, q: '' }, 50)).rows.some(
+      (row) => row.docNo === 'GS-002',
+    );
+  expect(await of('2025')).toBe(true);
+  expect(await of('2026')).toBe(false);
+});

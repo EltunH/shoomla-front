@@ -56,8 +56,11 @@
 Latest (2026-11-11, session 4, B8b): S3 B8a complete (closeout 07f0dbe, wiki cef5028). S3 B8b load card lot rows
 (F2-01) BUILT: AN-112 card lines `LOT {lotDocNo, quantityGram, rateE4, amount}` at the lot's sort maya + `PRODUCTION
 {isRest, quantityGram}` «İstehsal — anbardan»; production null with any missing maya; load season = earliest lot date.
-6 tests, own live run (app-card.mjs). T9 clean: 1 of 3. Inventory docs/inventory/drafts/finance-shipment-lot-rows.md.
-NEXT: verify + e2e, commit, push, gate round 1; then B9 (Materials «Sahədə işlək» and orphans, M-01 / M-06).
+Gate round 1 fail (PAY 100%, crop-season rule, unrounded lot maya, AN-171; fixed 9f53606), round 2 fail (R2-1 season
+of a load without a live lot = crop season of its sale date), closeout; inventory docs/inventory/finance-shipment-lot-rows.md
+(55 complete), 10 tests. T9 clean: 1 of 3. NEXT: S3 B9 Materials «Sahədə işlək» group and orphan rows (M-01, M-06;
+AN-87, Q42 a); map wiki/prototype/Materials Stock Logic.md §8-§10, Materials Stock Dialogs Logic.md (orphan dialogs);
+live owner data: Quba «Sahədə işlək» 52 qeyd, Şamaxı 3, Test 0 (scripts/parity/mat/stock.mjs).
 
 Latest (2026-11-11, session 4, later): S3 B7 complete (closeout ae04801, wiki 4e35c09, pushed). S3 B8a sale «Lotdan
 götür» (D-1, 17r-4) BUILT: preview `lots` (OPTIONAL / CHOICE / FORCED, options with rest, line / sum / short / split
