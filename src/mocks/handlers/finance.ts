@@ -5045,6 +5045,10 @@ export const financeHandlers = [
           businessDate: data.businessDate,
           value,
           createdAt: new Date().toISOString(),
+          // AN-166: a Ziyan line, its place «anbar», no unit price («—», P:13866).
+          origin: 'WRITE_OFF' as const,
+          parcelName: null,
+          unitPrice: null,
         },
       ];
     }

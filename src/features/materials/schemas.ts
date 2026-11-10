@@ -93,7 +93,10 @@ export const stockSummarySchema = z.object({
   ),
   valueInStock: money,
   pricedBatchCount: z.number().int().nullish(),
+  /** The strip: unpriced batches in stock (P:10206-10212). */
   unpricedBatchCount: z.number().int().nullish(),
+  /** The banner: unpriced rows in stock and in the field (P:11941-11943, AN-172, inferred). */
+  pricelessCount: z.number().int().nullish(),
 });
 
 /**
@@ -140,6 +143,15 @@ export const disposalSchema = z.object({
   /** FIFO value at batch price or `valueOverride`; null for unpriced stock. */
   value: money,
   createdAt: z.string(),
+  /**
+   * Where the line came from (AN-166, inferred): MOVE a stock move to unusable (its place is the reason), WRITE_OFF a
+   * Ziyan record («Ziyan — {reason} · {date} · anbar | sahə: {kvartal}», P:13866).
+   */
+  origin: z.enum(['MOVE', 'WRITE_OFF']).default('MOVE'),
+  /** The kvartal of a Ziyan from the field (AN-87, AN-166); null from stock. */
+  parcelName: z.string().nullable().default(null),
+  /** The batch unit price a MOVE line shows («7 ₼/ədəd», P:2997); null for a Ziyan line («—»). AN-166. */
+  unitPrice: money.default(null),
 });
 
 /** `POST /v1/purchases` answer and `GET /v1/purchases` row (PMt:40-41; names (inferred) from S7:29, AN-80). */

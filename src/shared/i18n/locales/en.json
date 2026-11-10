@@ -1636,7 +1636,10 @@
       "transfer": "Transfer",
       "count": "Count",
       "countHint": "Stocktake — compare the physical stock with the system",
-      "transferTip": "Transfer between stores — move the stock to another orchard’s store"
+      "transferTip": "Transfer between stores — move the stock to another orchard’s store",
+      "writeOffLine": "Loss — {{reason}} · {{date}} · {{place}}",
+      "placeStock": "stock",
+      "placeField": "field: {{parcel}}"
     },
     "purchaseForm": {
       "title": "New stock item",

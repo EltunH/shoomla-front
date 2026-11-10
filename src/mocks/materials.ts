@@ -338,6 +338,9 @@ export function seedDisposals(): Disposal[] {
         value:
           batch.effectivePrice === null ? null : lineValue(quantityMilli, batch.effectivePrice),
         createdAt: STAMP,
+        origin: 'MOVE' as const,
+        parcelName: null,
+        unitPrice: batch.effectivePrice,
       },
     ];
   });

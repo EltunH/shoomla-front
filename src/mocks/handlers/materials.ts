@@ -336,6 +336,14 @@ export const materialsHandlers = [
       db.stockBatches,
       db.disposals,
     );
+    // AN-172: the banner also counts the unpriced field material of the farms' kvartals (P:11941-11943).
+    const fieldPriceless = db.fieldMaterials.filter(
+      (item) =>
+        item.quantityMilli > 0 &&
+        !item.unitPrice &&
+        farmIds.includes(db.parcels.find((parcel) => parcel.id === item.parcelId)?.farmId ?? ''),
+    ).length;
+    summary.pricelessCount = (summary.unpricedBatchCount ?? 0) + fieldPriceless;
     if (seesMoney(request)) return ok(summary);
     return ok({
       ...summary,

@@ -1636,7 +1636,10 @@
       "transfer": "Transfer",
       "count": "Sayım",
       "countHint": "Sayım — fiziki qalığı sistemlə tutuşdur",
-      "transferTip": "Anbarlararası transfer — qalığı başqa bağın anbarına daşı"
+      "transferTip": "Anbarlararası transfer — qalığı başqa bağın anbarına daşı",
+      "writeOffLine": "Ziyan — {{reason}} · {{date}} · {{place}}",
+      "placeStock": "anbar",
+      "placeField": "sahə: {{parcel}}"
     },
     "purchaseForm": {
       "title": "Yeni anbar elementi",

@@ -200,18 +200,36 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
         price: priceText(batch.effectivePrice, batch.unit),
         qty: formatQuantity(batch.inStockMilli, batch.unit),
       }));
-  const disposalLines = (material: StockRow): StockLine[] =>
-    disposals.data
-      .filter((item) => item.materialId === material.materialId)
-      .map((item) => ({
-        id: item.id,
-        label: t('materials.stock.line', {
-          name: item.reason,
-          date: formatDate(item.businessDate),
-        }),
-        price: priceText(item.value),
-        qty: formatQuantity(item.quantityMilli, item.unit),
-      }));
+  // P:2996-2998, P:13866: a move's place is its reason and its price the unit price; a Ziyan line names its source
+  // and has no price; lines with the same place and price merge, quantities summed (P:10281-10308, AN-166).
+  const disposalLines = (material: StockRow): StockLine[] => {
+    const merged = new Map<string, StockLine & { quantityMilli: number; unit: string }>();
+    for (const item of disposals.data.filter((row) => row.materialId === material.materialId)) {
+      const label =
+        item.origin === 'WRITE_OFF'
+          ? t('materials.stock.writeOffLine', {
+              reason: item.reason,
+              date: formatDate(item.businessDate),
+              place: item.parcelName
+                ? t('materials.stock.placeField', { parcel: item.parcelName })
+                : t('materials.stock.placeStock'),
+            })
+          : item.reason;
+      const price = priceText(item.origin === 'WRITE_OFF' ? null : item.unitPrice, item.unit);
+      const key = `${label}|${price}`;
+      const seen = merged.get(key);
+      const quantityMilli = (seen?.quantityMilli ?? 0) + item.quantityMilli;
+      merged.set(key, {
+        id: seen?.id ?? item.id,
+        label,
+        price,
+        quantityMilli,
+        unit: item.unit,
+        qty: formatQuantity(quantityMilli, item.unit),
+      });
+    }
+    return [...merged.values()].map(({ id, label, price, qty }) => ({ id, label, price, qty }));
+  };
 
   // Search is the prototype's client filter (P:10127): the stock read has no text parameter (PMt:42, AN-80). A
   // material stays with all its lines when its name, farm or any line matches.
@@ -243,6 +261,8 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
   // Like the prototype, a search hides the groups it leaves empty (P:10153).
   const shownGroups = query ? groups.filter((group) => group.rows.length > 0) : groups;
   const unpricedCount = figures.unpricedBatchCount ?? 0;
+  // The banner counts the field too (P:11941-11943, AN-172); a backend without it falls back to the strip's count.
+  const pricelessCount = figures.pricelessCount ?? unpricedCount;
   const stockById = new Map(stock.data.map((row) => [row.materialId, row]));
   const counting = countOpenedOn
     ? (stockById.get(countOpenedOn.materialId) ?? countOpenedOn)
@@ -416,11 +436,11 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
         })}
       </div>
 
-      {seesMoney && unpricedCount > 0 && (
+      {seesMoney && pricelessCount > 0 && (
         <div className="mb-4 flex flex-wrap items-center gap-[10px] rounded-card-sm border border-warning-border bg-warning-tint px-4 py-3">
           <Tag aria-hidden className="size-4 shrink-0 text-warning-accent" />
           <span className="min-w-[200px] flex-1 text-compact font-semibold text-warning-strong">
-            {t('materials.stock.unpricedBanner', { count: unpricedCount })}
+            {t('materials.stock.unpricedBanner', { count: pricelessCount })}
           </span>
           {canWrite && farmId && (
             <button

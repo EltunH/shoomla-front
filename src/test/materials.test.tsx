@@ -333,7 +333,8 @@ test('material rows show the backend totals and open to batch and disposal lines
 
   const unusable = groupOf('UNUSABLE');
   await user.click(unusable.getByRole('button', { name: /Parsinka \(stolba\)/ }));
-  expect(unusable.getByText('Yolda qırıldı · 20.04.2026')).toBeVisible();
+  // A move's place is its reason (P:2996, S3 B4).
+  expect(unusable.getByText('Yolda qırıldı')).toBeVisible();
 
   await user.click(stateCard('UNUSABLE'));
   expect(stateCard('UNUSABLE')).toHaveAttribute('aria-pressed', 'true');
@@ -660,7 +661,8 @@ test('bulk price: the backend list, a typed price saved, the banner count from t
   expect(after.unpricedBatchCount).toBe((before.unpricedBatchCount ?? 0) - 1);
   expect(
     await screen.findByText(
-      t('materials.stock.unpricedBanner', { count: after.unpricedBatchCount ?? 0 }),
+      // The banner counts the field rows too (AN-172, S3 B4).
+      t('materials.stock.unpricedBanner', { count: after.pricelessCount ?? 0 }),
     ),
   ).toBeVisible();
 });
