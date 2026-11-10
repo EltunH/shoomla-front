@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 // Finance on the mock backend: Sahib pays part of a supplier debt from the Kassa tab; the balance and the kassa drop
-// and the receipt is in the cashbook.
+// and the receipt is in the cashbook (ÖD-005: the browser mock seeds ÖD-001..004, src/mocks/browser.ts).
 test('owner pays Box Pak MMC 500 ₼ and the payable drops to 700 ₼', async ({ page }) => {
   await page.goto('/finance?tab=cash');
   await page.getByLabel('E-poçt').fill('sahib@shoomla.az');
@@ -23,9 +23,9 @@ test('owner pays Box Pak MMC 500 ₼ and the payable drops to 700 ₼', async ({
   await dialog.getByRole('button', { name: 'Ödənişi qeyd et' }).click();
 
   await expect(dialog).toBeHidden();
-  await expect(page.getByText('ÖD-001 — ödəniş qeyd olundu')).toBeVisible();
+  await expect(page.getByText('ÖD-005 — ödəniş qeyd olundu')).toBeVisible();
   await expect(page.getByText('700 ₼', { exact: true })).toBeVisible();
-  await expect(page.getByText(/^Borc ödənildi — Box Pak MMC · ÖD-001/)).toBeVisible();
+  await expect(page.getByText(/^Borc ödənildi — Box Pak MMC · ÖD-005/)).toBeVisible();
 });
 
 // Məsrəf drawer F2 (17h): Sahib splits a 500 ₼ expense over two apple kvartals, the first aimed at Gala rows 45-60;
