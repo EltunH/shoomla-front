@@ -993,3 +993,13 @@ Back to [[index]].
 - Verify 788, e2e 42/42; T9 shadow clean (1 of 3).
 - Lesson: a mock rule copied from one map row missed the helper it calls (`seasonAt` and its virtual season); read the
   helpers a prototype rule calls before writing the mock.
+
+## [2026-11-11] build | S3 B7 Maya R-07g carry-out and archived-season view (Y-1, Y-3)
+- Built `d0264f2` (9 tests red first; live 1280 / 390). Gate round 1 fail: G-1 bug (the Sezonlar block shows
+  «Maya tabında arxiv sezonu seçilib» during a view), G-4 «Məxrəc» per viewed season, G-5 archived kvartals stay; fixed
+  `e8f3fa3`; G-2 → Q81, G-3 mock-only (AN-135). Round 2 fail: G-8 → Q82 (deferred), G-9 fixed; closeout `ae04801`.
+- Verify 802, e2e 42/42; T9 shadow clean (2 of 3).
+- Lesson: the map said the R-07g suffix was not in the owner data; it was (Golden «431 ₼ · −415 ₼»). A «not verified»
+  line in a map is a task, not a fact: run it before planning seed work.
+- Lesson: a seed fact in another season moves every reader of that fact (journal counts, Gəlir «Bu sezon»), not only
+  the screen built; push such facts in the slice tests unless the other readers are season-scoped.

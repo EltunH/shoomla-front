@@ -5,6 +5,19 @@ tags: [module, finance, kassa]
 ---
 # Finance
 
+> **S3 B7 (2026-11-11): Maya R-07g carry-out and archived-season view (Y-1, Y-3).** The mock Maya now carries a
+> kvartal · sort's field cost dated after its «yığım bitdi» to the next season (min(direct + share, field direct after D
+> + field pool after D × kg ÷ kvartal harvest); field = not Qablaşdırma / Logistika / harvest-work wage, P:12120,
+> P:12173-12178); sort, kvartal, fruit and production maya are net (Golden 0,4708 → 0,4064 ₼/kq moved lot, load and Gəlir
+> figures). «Mayaya bax» on a closed season sets a session view per orchard · product (`useMayaSeasonViewStore`); the
+> three Maya reads send `season` (AN-173); amber chip «{farm} · {product} {start} → {end} ARXİV Cari sezona qayıt»,
+> summary «qalan n sezon cari» / hidden; the viewed rows count only facts of that season (also «Məxrəc»); archived
+> kvartals stay; the Sezonlar block shows «Maya tabında arxiv sezonu seçilib» and «—». Close clears its key, reopen
+> and sign-out clear all. Build `d0264f2`, gate 2 rounds (`e8f3fa3`, closeout `ae04801`), inventory
+> `docs/inventory/finance-maya-carry-archive.md`. Owner questions Q80 (lot / load maya during a view), Q81 (close
+> checks during a view), Q82 (Sezonlar window / young lines during a view), defaults applied. Mock-only gap: Sezonlar
+> reads a seeded season maya, the Maya computes (AN-135).
+
 > **S3 B6 (2026-11-10): Məsrəf split lines over kvartal groups (D-5).** The split line kvartal list gains «{farm} —
 > bütün kvartallar (n)» and «{product} bağı — bütün kvartallar (n)» (n counts archived kvartals too, OQ-27 b), sorted with
 > the kvartals; a group line shows «Bütün kvartallara aiddir — …» instead of rows, offers the group's sorts and saves as
