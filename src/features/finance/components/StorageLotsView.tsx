@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { cn } from '@/shared/lib/cn';
-import { formatDate, formatKg, formatMoney } from '@/shared/lib/format';
+import { formatDate, formatKg, formatKgExact, formatMoney } from '@/shared/lib/format';
 import { ErrorState, Input, ListSkeleton } from '@/shared/ui';
 import { useStorageLotsQuery } from '../api/useFinanceQueries';
 import { lotLocationText, perKgText } from '../records';
@@ -144,7 +144,8 @@ function LotLine({ row, onOpen }: { row: StorageLotRow; onOpen: () => void }) {
         {formatKg(row.quantityGram)}
       </td>
       <td className={cn(TD, 'text-end font-bold whitespace-nowrap text-ink')}>
-        {formatKg(Math.max(0, row.remainingGram))}
+        {/* A sale may take any kq: the rest keeps its decimals (`qtyKgStr`, P:12396). */}
+        {formatKgExact(Math.max(0, row.remainingGram))}
       </td>
       <td className={cn(TD, 'text-end font-bold whitespace-nowrap text-warning')}>
         {row.isComplete

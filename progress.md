@@ -59,8 +59,11 @@ checks), stock amber with lots (`nonLotOverGram`, `withLotsOverGram`), `lotTake`
 sale, R-43 422 in the mock, lot rows `soldGram` from the takes; UI `IncomeLotBlock.tsx` + `lotTake.ts`, Switch `sm`,
 lot-only sorts in the sort list (from the open purchase lots), `formatKgExact`. 10 tests (red first), own live run 1280
 / 390. T9: B8a had two differences (NBSP regex again, ESLint wider `no-meaningless-void-operator`), resolved; counter
-0 of 3. Inventory docs/inventory/drafts/finance-income-lot-take.md. NEXT: verify + e2e, commit, push, gate round 1;
-then B8b load card lot rows (F2-01).
+0 of 3. Gate round 1 fail (5 bugs, 5 risks: prefill / off keeps lines, exact rests, lot-only line back, styles,
+newest lot first, detail lot takes, AN-111 contract; fixed e235279; G-8 → owner Q83), round 2 fail (G-18 lot list /
+card rounded a decimal rest: fixed; AN-111 row pipes fixed), closeout; inventory docs/inventory/finance-income-lot-take.md
+(54 complete). 16 tests. NEXT: S3 B8b load card lot rows (F2-01), draft docs/inventory/drafts/finance-shipment-lot-rows.md,
+tests drafted in the scratchpad (financeShipmentLotRows.test.tsx, NBSP placeholder to write with chr(92)).
 
 Latest (2026-11-11, session 4): owner «dayan deyənə qədər dayanma»: no approval wait between slices, every other rule
 stays. S3 B7 Maya carry and archive (Y-1, Y-3) BUILT: mock R-07g carry-out per kvartal · sort (net sort / kvartal /

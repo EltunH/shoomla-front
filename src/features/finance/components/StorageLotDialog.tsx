@@ -8,6 +8,7 @@ import {
   formatDate,
   formatDateTime,
   formatKg,
+  formatKgExact,
   formatMoney,
   formatPerKg,
 } from '@/shared/lib/format';
@@ -192,10 +193,11 @@ function LotBody({ lot }: { lot: StorageLotCard }) {
       key: 'left',
       label: t('finance.lots.left'),
       detail: t('finance.lots.leftDetail', {
-        sold: formatKg(Math.max(0, lot.soldGram)),
+        // Sold and left keep their decimals (P:12426, P:12435).
+        sold: formatKgExact(Math.max(0, lot.soldGram)),
         all: kg,
       }),
-      value: formatKg(Math.max(0, lot.remainingGram)),
+      value: formatKgExact(Math.max(0, lot.remainingGram)),
       perKg: '',
       tone: 'text-ink',
     },

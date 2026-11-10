@@ -431,3 +431,35 @@ test('G-11: the record detail names the lots the sale took', async () => {
   const detail = await financeApi.expenseDetail(sale.id);
   expect(detail.lotTakes).toEqual([{ docNo: 'LT-001', sortName: 'Golden', quantityGram: 20_000 }]);
 });
+
+// ---- gate round 2 ----
+
+test('G-18: the lot list and the lot card keep a decimal remainder (P:12396, P:12426, P:12435)', async () => {
+  signInAs('sahib@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  const party = db.parties.find((item) => item.name === 'Bakı Marketləri ASC')!;
+  await financeApi.createIncome({
+    clientUuid: crypto.randomUUID(),
+    farmId: 'f1',
+    businessDate: todayIso(),
+    payment: 'RETRO',
+    varietyId: 'var-f1-golden',
+    quantityGram: 2_500,
+    price: 100,
+    isExport: false,
+    partyId: party.id,
+    phiReason: 'Yalnız şirəyə gedir',
+    lotTake: [{ lotId: 'lot-002', quantityGram: 2_500 }],
+  });
+  const view = renderApp(`${MODULE_PATHS.finance}?tab=storage-lots`);
+  const row = (await screen.findByText('LT-002')).closest('tr')!;
+  expect(plain(row.textContent)).toContain('497,5 kq');
+  await view.user.click(
+    within(row).getByRole('button', { name: t('finance.lots.openOf', { docNo: 'LT-002' }) }),
+  );
+  const card = await screen.findByRole('dialog', { name: /^LT-002 · / });
+  expect(plain(card.textContent)).toContain('497,5 kq');
+  expect(plain(card.textContent)).toContain(
+    plain(t('finance.lots.leftDetail', { sold: '2,5 kq', all: formatKg(500_000) })),
+  );
+});
