@@ -32,7 +32,7 @@ Layout: column gap 15. Labels 12px / 600 `#334155` mb 6, star `#dc2626`, grey su
 
 | element | P:line | markup | value / rule |
 |---|---|---|---|
-| «Bağ» | P:5754, P:15395 | select, grid `1fr 1fr` gap 12 with Tarix | options = the user's scope farms (`formFarms`); change → `farm`, `kassa` = it and clears `sortKey`, `lotOn`, `lotTake`, `srcPick` (customer kept) |
+| «Bağ» | P:5754, P:15395 (options), P:15674 (change) | select, grid `1fr 1fr` gap 12 with Tarix | options = the user's scope farms (`formFarms`); change → `farm`, `kassa` = it and clears `sortKey`, `lotOn`, `lotTake`, `srcPick` (customer and «Qəbul edən» kept) |
 | «Tarix *» | P:5755 | `type=date` | past date → amber chip under it: `#fffbeb`, border `#fde68a`, radius 7, padding 5px 9px, icon `triangle-alert` 12px, 11px / 600 `#b45309` «Keçmiş tarixə yazırsınız: {dmy} (dünən \| {n} gün əvvəl)»; future allowed (no check) |
 | «Gəlir növü» | P:5757-5762, P:15517-15521 | two buttons, gap 8, style `_giSeg` = `finSeg` | «Məhsul satışı» (`giKind 'sale'`) / «Xidmət / Digər gəlir» (`'other'`); switching keeps the other kind's values |
 | other: «Kateqoriya *» | P:5765, P:15522-15525 | select «— seçin» + income categories (registry `tip 'Gəlir'`, not «Məhsul satışı») + «+ Yeni gəlir kateqoriyası…» | the last opens the category form (`catAdd {kind:'fincat', tgt:'gi', tip:'Gəlir'}`) |

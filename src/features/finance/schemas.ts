@@ -843,7 +843,7 @@ export const incomePreviewSchema = z.object({
       soldGram: z.number().int(),
       remainingGram: z.number().int(),
       overGram: z.number().int(),
-      /** Kg of the sort in the farm's open own lots (P:15526-15535, AN-122, inferred); 0 = no lot part. */
+      /** Kg of the sort left in the farm's open own lots: line kg less lot sales (P:15577-15578, P:15621, AN-122). */
       inLotsGram: z.number().int(),
       /** The remainder outside those lots, never below 0. */
       freeGram: z.number().int(),

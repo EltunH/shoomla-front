@@ -90,7 +90,11 @@ Evidence: `docs/adr/0007-oxlint-tsrs-toolchain.md`; CLAUDE.md commands, CONTRIBU
 ADR 0005-style record in `docs/adr/`, `CLAUDE.md` commands table, `CONTRIBUTING.md`, `docs/ARCHITECTURE.md`, wiki
 (Code Conventions, Working Rules, log, index «Resume here»), `progress.md`, `findings.md`.
 
-### T9 - shadow period and ESLint removal - Status: pending (after 3 Shoomla slices)
+### T9 - shadow period and ESLint removal - Status: in_progress (0 of 3 clean slices, 2026-11-10)
+
+Log: S3 B4 clean. S3 B5 one difference: ESLint `no-irregular-whitespace` flags an irregular space inside a regex
+literal, Oxlint does not (probe 2026-11-10: Oxlint 1.93 flags it in code, not in a regex; an option for it was not
+verified). Resolved by writing escapes (`\u00a0`) in `src/test/financeIncomeStock.test.tsx`; the counter restarts.
 
 At each slice end run `npm run lint:eslint` beside `npm run lint`; any finding in one and not the other stops and
 is resolved. After 3 slices with no difference: remove ESLint, its plugins and `eslint.config.js`.

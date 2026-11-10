@@ -53,6 +53,18 @@
 
 ## RESUME HERE (next session)
 
+Latest (2026-11-10, session 3): S3 B4 Anbar figures COMPLETE: gate round 2 fail on two risks (G-8 test, G-9 I-15
+status), closed in `docs/inventory/gates/materials-stock-figures.closeout.md` (`f195108`), wiki ingest `e8920b9`, pushed.
+S3 B5 Gəlir drawer (D-3 lot part, D-4 journal warning, D-6 receivers by kassa-in permission) BUILT `3e784c1` (8 tests,
+6 red first; own live run 1280 / 390; verify 779, e2e 42/42); inventory `docs/inventory/drafts/finance-income-drawer-stock.md`.
+Gate round 1 for B5 started (report `docs/inventory/gates/finance-income-drawer-stock.md`).
+T9 ESLint shadow: B4 clean (lint / lint:eslint / typecheck:tsc all 0). B5: ONE DIFFERENCE, resolved: ESLint
+`no-irregular-whitespace` flagged literal NBSP / U+202F inside a regex in `src/test/financeIncomeStock.test.tsx:15`,
+Oxlint did not (its rule seems to skip regex literals; whether it can be configured is not verified). Fixed by writing
+the escapes `\u00a0\u202f`. Counter restarts: 0 of 3 clean slices after B5.
+NEXT: B5 gate (max 2 rounds + closeout), B5 wiki ingest (Finance module page, log, index, API Needs AN-116 / AN-122 /
+AN-168), then S3 B6 (Məsrəf split line, D-5).
+
 Latest (2026-11-10, toolchain session): owner answered Q73-Q77 «a» (= the defaults, no code change). Toolchain
 switched (ADR 0007, plan `docs/plans/toolchain-oxlint-tsrs.md` T1-T8 complete): `npm run lint` = Oxlint with type-aware
 rules on tsrs-lint, `npm run typecheck` = tsrs, `npm run toolchain:check` in verify (26 expected errors must fire).

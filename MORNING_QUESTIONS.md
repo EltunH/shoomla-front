@@ -782,3 +782,13 @@ Letters refer to each question's default (a) and alternatives (b, c).
   nothing from stock or field (map `wiki/prototype/Finance Ziyan Dialogs Logic.md` §2.1 «Edge»).
 - Default applied: a) the pick (and the description and unit it filled) is cleared when the kvartal changes, so the
   user picks again from the new source. Alternative: b) as the prototype.
+
+### Q78 - S3 B5: Gəlir drawer, «Xidmət / Digər gəlir» after a sort was picked - OPEN (default applied)
+
+- Added 2026-11-10 (S3 B5 gate round 1 G-1, map `wiki/prototype/Finance Income Drawer Logic.md` §2, §3).
+- Prototype (P:5781-5787 outside the sale block P:5769-5780; P:15533, P:15622, P:15667): after a real sort and a
+  quantity were typed, a switch to «Xidmət / Digər gəlir» keeps the stock line with its lot part, the «… ÇOXDUR» line and
+  the «Jurnaldakı …» warning of the hidden sale fields.
+- App: in that kind none of them shows; only the «Digər məhsul…» free-name warning stays (as the prototype).
+- Default applied: b) none of the sale stock hints in «Xidmət / Digər gəlir» (income without a product has no stock).
+  Alternative: a) as the prototype (keep all three while the sale fields hold a sort).
