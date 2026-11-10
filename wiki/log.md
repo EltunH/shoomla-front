@@ -1003,3 +1003,14 @@ Back to [[index]].
   line in a map is a task, not a fact: run it before planning seed work.
 - Lesson: a seed fact in another season moves every reader of that fact (journal counts, Gəlir «Bu sezon»), not only
   the screen built; push such facts in the slice tests unless the other readers are season-scoped.
+
+## [2026-11-11] build | S3 B8a sale «Lotdan götür» lot block (D-1, 17r-4)
+- Built `6b8ca98` (10 tests red first; live 1280 / 390; the choice and lot-only cases need a purchase lot pushed into
+  the page's own mock DB). Gate round 1 fail: 5 bugs (switch prefill and off keeping the lines, exact rests, the
+  lot-only line coming back, two style sets), 5 risks (newest lot first, sort change Q83, AN-111 contract, detail lot
+  takes); fixed `e235279`. Round 2 fail: G-18 the lot list and card rounded a decimal rest; closeout `07f0dbe`.
+- Verify 818, e2e 42/42. T9: two differences (an NBSP regex written through the Write tool again; typescript-eslint's
+  wider `no-meaningless-void-operator`), resolved; counter 0 of 3.
+- Lesson: a live probe that toggles a control before typing hides the prefill rule (the off state keeps the line); run
+  each input order separately before writing a «prototype result» into the table.
+- Lesson: an inline code span with «|» inside a markdown table row breaks the row; write «/» there.

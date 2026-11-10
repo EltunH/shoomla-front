@@ -5,6 +5,16 @@ tags: [module, finance, kassa]
 ---
 # Finance
 
+> **S3 B8a (2026-11-11): sale «Lotdan götür» lot block (D-1, plan 17r-4).** «Yeni gəlir» takes a sale from storage lots
+> (R-43): amber hint and a 34 × 20 switch for a sort with open lots, «Öz yığımı» / «Lotdan» when a grown sort also has an
+> open purchase lot, a lot-only sort (offered «{sort} — {product} · alış lotu (bağda əkilmir)») forced into its purchase
+> lot; lines «{LT} · {date} · {place} · {sort} qalıq {rest}» newest created first, kq prefilled min(sale, rest), the
+> backend checks (line over, sum over, lot-only short, blue split); the stock warning names the part outside the lots;
+> the sale sends `lotTake` / `lotSource` / `lotVariety` (AN-111); lot rows, the record detail and the stock line read the
+> takes; rests keep their decimals. Build `6b8ca98`, gate 2 rounds (`e235279`, closeout `07f0dbe`), inventory
+> `docs/inventory/finance-income-lot-take.md`. Owner question Q83 (keep or clear the lines on a sort change, default
+> clear). NEXT B8b: the load card lot rows (F2-01).
+
 > **S3 B7 (2026-11-11): Maya R-07g carry-out and archived-season view (Y-1, Y-3).** The mock Maya now carries a
 > kvartal · sort's field cost dated after its «yığım bitdi» to the next season (min(direct + share, field direct after D
 > + field pool after D × kg ÷ kvartal harvest); field = not Qablaşdırma / Logistika / harvest-work wage, P:12120,
