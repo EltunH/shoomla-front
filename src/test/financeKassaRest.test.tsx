@@ -1,0 +1,212 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import i18n from 'i18next';
+import { todayIso } from '@/features/plantings';
+import { ALL_FARMS } from '@/features/farm-scope';
+import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
+import { db } from '@/mocks/db';
+import { EMPLOYEES } from '@/mocks/fieldWork';
+import { MODULE_PATHS } from '@/shared/config/routes';
+import { formatMoney } from '@/shared/lib/format';
+import { renderApp, signInAs } from './renderApp';
+import { recordRequests } from './requests';
+
+// S3 B2 (audit F-2, F-5, M-5): the Kassa tab rest (inventory docs/inventory/drafts/finance-kassa-rest.md).
+const t = i18n.t.bind(i18n);
+const money = (qepik: number) => formatMoney(qepik).replace(/\u00a0/g, ' ');
+
+async function openCash(email = 'sahib@shoomla.az') {
+  signInAs(email);
+  const view = renderApp(`${MODULE_PATHS.finance}?tab=cash`);
+  await screen.findByText(t('finance.cash.balanceOf', { farm: 'Quba Bağı' }));
+  return view;
+}
+
+// The mock's salary start month for Quba Bağı is 2026-10 and the pay day the 1st of the month after (AN-109).
+const monthsPending = () => {
+  const out: string[] = [];
+  const last = todayIso().slice(0, 7);
+  for (let month = '2026-10'; month < last;) {
+    out.push(month);
+    const [y, m] = month.split('-').map(Number) as [number, number];
+    month = m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`;
+  }
+  return out;
+};
+const monthly = EMPLOYEES.filter(
+  (person) =>
+    person.active &&
+    person.farmId === 'f1' &&
+    (person.payMode === null || person.payMode === 'MONTHLY'),
+);
+const daysSince = (iso: string) =>
+  Math.round((Date.parse(todayIso()) - Date.parse(iso)) / 86_400_000);
+
+// ---- F-2 ----
+
+test('S-1, S-2, S-5: a pending salary month sits first in «Verəcəyik — bu gün», amber, outside the total', async () => {
+  await openCash();
+  const card = (await screen.findByRole('heading', { name: 'Verəcəyik — bu gün' })).closest(
+    'section',
+  )!;
+  const scope = within(card);
+  const row = (await scope.findByText(`Oktyabr 2026 maaşları · ${monthly.length} işçi`)).closest(
+    'div[data-salary-group]',
+  ) as HTMLElement;
+  expect(row).not.toBeNull();
+  const inRow = within(row);
+  expect(inRow.getByText('Maaş · təsdiq gözləyir')).toBeVisible();
+  const late = daysSince('2026-11-01');
+  expect(inRow.getByText(late > 0 ? `gecikib ${late} gün` : 'bu gün')).toBeVisible();
+  expect(inRow.getByText('hesaba düşməyib — əvvəl təsdiq')).toBeVisible();
+  expect(inRow.getByText(money(monthly.length * 80_000))).toBeVisible();
+  expect(inRow.getByRole('button', { name: 'Təsdiqlə' })).toBeVisible();
+  // Before the debt rows (P:2074 before P:2082).
+  const debt = scope.getByText('Həmyəlidən gələnlər');
+  expect(row.compareDocumentPosition(debt) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  // One row per pending month.
+  expect(card.querySelectorAll('[data-salary-group]')).toHaveLength(monthsPending().length);
+});
+
+test('S-4: «Təsdiqlə» opens the salary modal on that farm and month', async () => {
+  const { user } = await openCash();
+  const card = (await screen.findByRole('heading', { name: 'Verəcəyik — bu gün' })).closest(
+    'section',
+  )!;
+  const first = (await within(card).findAllByRole('button', { name: 'Təsdiqlə' }))[0]!;
+  await user.click(first);
+  const dialog = await screen.findByRole('dialog', { name: 'Oktyabr 2026 maaşları' });
+  expect(dialog).toBeVisible();
+  // P:4050: the salary modal has no Escape and no outside click; × closes it.
+  await user.keyboard('{Escape}');
+  expect(screen.getByRole('dialog', { name: 'Oktyabr 2026 maaşları' })).toBeVisible();
+  await user.click(within(dialog).getAllByRole('button', { name: t('common.actions.close') })[0]!);
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+});
+
+test('S-7: under «Bütün bağlar» the sub starts with the farm name', async () => {
+  signInAs('sahib@shoomla.az');
+  useFarmScopeStore.setState({ selection: ALL_FARMS });
+  renderApp(`${MODULE_PATHS.finance}?tab=cash`);
+  expect(
+    (await screen.findAllByText('Quba Bağı · hesaba düşməyib — əvvəl təsdiq')).length,
+  ).toBeGreaterThan(0);
+});
+
+test('S-1, S-3: a reader of finance sees the group and «Təsdiqlə» too (prototype canSeeMoney, no write check)', async () => {
+  await openCash('menecer@shoomla.az');
+  expect(await screen.findByText(/^Oktyabr 2026 maaşları · /)).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Təsdiqlə' })).toBeVisible();
+});
+
+// ---- F-5 ----
+
+const receipt = (seed: Partial<(typeof db.payments)[number]>) => ({
+  id: `pay-${seed.docNo ?? ''}`,
+  farmId: 'f1',
+  docNo: 'ÖD-001',
+  partyId: 'pty-c-02',
+  partyKind: 'PARTY' as const,
+  direction: 'IN' as const,
+  amount: 0,
+  businessDate: '2026-09-26',
+  targets: [] as string[],
+  assignedById: null,
+  executedById: 'emp-f1-1',
+  note: null,
+  status: 'CONFIRMED' as const,
+  voidReason: null,
+  createdAt: '2026-09-26T10:00:00Z',
+  ...seed,
+});
+
+test('C-1 .. C-4: the ÖD chips show the backend sum of the shown receipts, voided ones out', async () => {
+  db.payments.push(
+    receipt({ docNo: 'ÖD-001', amount: 20_000 }),
+    receipt({ docNo: 'ÖD-002', amount: 5_050 }),
+    receipt({ docNo: 'ÖD-003', amount: 9_900, status: 'VOID', voidReason: 'Səhv' }),
+    receipt({ docNo: 'ÖD-004', amount: 3_000, direction: 'OUT', partyId: 'pty-s-01' }),
+  );
+  const sums = recordRequests('GET', /\/accounts\/cashbook\/summary/);
+  const { user } = await openCash();
+  expect(screen.queryByText(/^Cəmi (alınan|verilən):/)).toBeNull();
+  await user.click(screen.getByRole('button', { name: 'ÖD — alınan' }));
+  expect(await screen.findByText(`Cəmi alınan: +${money(25_050)} · 2 qəbz`)).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'ÖD — verilən' }));
+  expect(await screen.findByText(`Cəmi verilən: −${money(3_000)} · 1 qəbz`)).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Satış' }));
+  await waitFor(() => expect(screen.queryByText(/^Cəmi (alınan|verilən):/)).toBeNull());
+  // The search narrows the sum like the rows (P:9360 sums the filtered rows).
+  await user.click(screen.getByRole('button', { name: 'ÖD — alınan' }));
+  await user.type(
+    screen.getByRole('textbox', { name: t('finance.cashbook.searchLabel') }),
+    'ÖD-002',
+  );
+  expect(await screen.findByText(`Cəmi alınan: +${money(5_050)} · 1 qəbz`)).toBeVisible();
+  await waitFor(() => expect(sums.at(-1)).toContain('q=%C3%96D-002'));
+});
+
+// ---- M-5 ----
+
+const line = (dialog: HTMLElement, label: string) =>
+  within(dialog)
+    .getByText(label, { selector: 'dt' })
+    .nextElementSibling?.textContent.replace(/\u00a0/g, ' ');
+const labels = (dialog: HTMLElement) =>
+  [...dialog.querySelectorAll('dt')].map((item) => item.textContent);
+
+test('D-1 .. D-6: a targeted beh receipt shows its record, content, total, current remainder and «Növ: Beh»', async () => {
+  db.payments.push(
+    receipt({ docNo: 'ÖD-001', amount: 20_000, targets: ['ev-gs-002'], note: 'Beh — GS-002' }),
+  );
+  const { user } = await openCash();
+  await user.click((await screen.findAllByRole('button', { name: /ÖD-001/ }))[0]!);
+  const dialog = await screen.findByRole('dialog', { name: 'Borc ödənişi (ÖD)' });
+  expect(line(dialog, 'Bağlı qeyd')).toBe('GS-002 — hədəfli ödəniş');
+  expect(line(dialog, 'Qeydin məzmunu')).toBe('Nisyə satış · Alma — Golden — 2 t × 0,75 ₼/kq');
+  expect(line(dialog, 'Qeydin cəmi')).toBe(`${money(150_000)} · 25.09.2026`);
+  expect(line(dialog, 'Qeydin CARİ qalığı')).toBe(money(130_000));
+  expect(line(dialog, 'Növ')).toBe('Beh');
+  expect(labels(dialog)).toEqual([
+    'Tarix',
+    'Kassa',
+    'Tərəf',
+    'Sənəd №',
+    'Bağlı qeyd',
+    'Qeydin məzmunu',
+    'Qeydin cəmi',
+    'Qeydin CARİ qalığı',
+    'Növ',
+    'İcra / qəbul edən',
+    'Qeyd',
+  ]);
+});
+
+test('D-2, D-4, D-7: a purchase target has no remainder line; an untargeted receipt no link lines', async () => {
+  const purchase = db.purchases.find((item) => item.docNo === 'MA-002')!;
+  db.payments.push(
+    receipt({
+      docNo: 'ÖD-005',
+      amount: 1_000,
+      direction: 'OUT',
+      partyId: 'pty-s-01',
+      targets: [purchase.id],
+    }),
+    receipt({ docNo: 'ÖD-006', amount: 700 }),
+  );
+  const { user } = await openCash();
+  await user.click((await screen.findAllByRole('button', { name: /ÖD-005/ }))[0]!);
+  let dialog = await screen.findByRole('dialog', { name: 'Borc ödənişi (ÖD)' });
+  expect(line(dialog, 'Bağlı qeyd')).toBe('MA-002 — hədəfli ödəniş');
+  expect(line(dialog, 'Qeydin məzmunu')).toBe('Anbar alışı (nisyə) · Topaz 100 EC — 5 L × 52 ₼');
+  expect(labels(dialog)).not.toContain('Qeydin CARİ qalığı');
+  expect(labels(dialog)).not.toContain('Növ');
+  await user.click(
+    within(dialog)
+      .getAllByRole('button', { name: t('common.actions.close') })
+      .at(-1)!,
+  );
+  await user.click((await screen.findAllByRole('button', { name: /ÖD-006/ }))[0]!);
+  dialog = await screen.findByRole('dialog', { name: 'Borc ödənişi (ÖD)' });
+  expect(labels(dialog)).not.toContain('Bağlı qeyd');
+  expect(labels(dialog)).not.toContain('Qeydin məzmunu');
+});

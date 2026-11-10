@@ -1900,7 +1900,9 @@
       "out": "Out",
       "voidNote": "VOID · {{reason}} · {{amount}}",
       "older": "+{{count}} older movements not shown — the card balances above include them all",
-      "olderMany": "Older movements not shown — the card balances above include them all"
+      "olderMany": "Older movements not shown — the card balances above include them all",
+      "sumIn": "Total received: +{{amount}} · {{count}} receipts",
+      "sumOut": "Total paid: −{{amount}} · {{count}} receipts"
     },
     "movement": {
       "date": "Date",
@@ -1946,6 +1948,19 @@
           "title": "Debt payment (receipt)",
           "explain": "Debt payment receipt. With a «linked record» the payment covers THAT record; without one it closes the party's debts OLDEST FIRST (FIFO). A voided receipt stays struck in the book — history is kept."
         }
+      },
+      "link": "Linked record",
+      "linkValue": "{{doc}} — targeted payment",
+      "content": "Record content",
+      "linkTotal": "Record total",
+      "linkRemaining": "Record CURRENT balance",
+      "receiptKind": "Type",
+      "deposit": "Advance",
+      "linkKinds": {
+        "SALE": "Credit sale",
+        "EXPENSE": "Expense record",
+        "CAPEX": "Investment record",
+        "PURCHASE": "Stock purchase (credit)"
       }
     },
     "balances": {
@@ -2011,7 +2026,11 @@
       "payableEmpty": "No open payables on the selected farm.",
       "payLate": "payment {{count}} days late",
       "scheduleChip": "{{period}} · next {{date}}",
-      "lastPayment": "last payment {{date}}"
+      "lastPayment": "last payment {{date}}",
+      "salaryGroup": "{{month}} {{year}} salaries · {{count}} staff",
+      "salaryChip": "Salary · awaiting approval",
+      "salarySub": "not booked yet — approve first",
+      "approve": "Approve"
     },
     "opening": {
       "button": "+ Opening balance",

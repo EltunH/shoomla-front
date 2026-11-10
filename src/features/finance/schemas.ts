@@ -66,6 +66,39 @@ export const cashbookRowSchema = z.object({
   paymentId: z.string().nullable().default(null),
   /** The `KS-` operation behind the row (both rows of a transfer), for its void (FN-5, Q53); (inferred, AN-119). */
   cashOperationId: z.string().nullable().default(null),
+  /**
+   * The record a targeted payment receipt covers (P:9383-9388, audit M-5): its number, kind and content, total and
+   * date; `remaining` for a nisyə sale only. AN-169 (inferred).
+   */
+  link: z
+    .object({
+      docNo: z.string(),
+      kind: z.enum(['SALE', 'EXPENSE', 'CAPEX', 'PURCHASE']),
+      /** Product (sale), category (expense / capex) or material (purchase). */
+      title: z.string(),
+      note: z.string().nullable(),
+      quantityGram: z.number().int().nullable(),
+      quantityMilli: z.number().int().nullable(),
+      unit: z.string().nullable(),
+      /** Qepik per kq (sale) or per unit (purchase). */
+      unitPrice: z.number().int().nullable(),
+      total: z.number().int(),
+      businessDate: z.string(),
+      remaining: z.number().int().nullable(),
+    })
+    .nullable()
+    .default(null),
+  /** A beh (advance) receipt: «Növ: Beh» (P:9389). AN-169 (inferred). */
+  isDeposit: z.boolean().default(false),
+});
+
+/**
+ * `GET /v1/accounts/cashbook/summary?farmId&kind&q` (AN-105 «sum for payment kinds», inferred): the live (not void)
+ * payment receipts the same filters show, summed, for the ÖD strip (P:2217, P:9360).
+ */
+export const cashbookSummarySchema = z.object({
+  amount: z.number().int(),
+  count: z.number().int(),
 });
 
 /** Balance party kinds: registry party types plus wage debts per worker category (`/balances/wages`, W2). */
@@ -399,6 +432,23 @@ const dueRowSchema = balancePartySchema.extend({
 export const balancesTodaySchema = z.object({
   payables: z.array(dueRowSchema),
   receivables: z.array(dueRowSchema),
+  /**
+   * Monthly salaries not yet calculated whose pay day is today or earlier, one per farm × month (P:7906-7922, P:9261);
+   * `amount` is the sum of the card salaries. AN-109 (inferred).
+   */
+  salaryGroups: z
+    .array(
+      z.object({
+        farmId: z.string(),
+        farmName: z.string(),
+        month: z.string(),
+        count: z.number().int(),
+        amount: z.number().int(),
+        dueDate: z.string(),
+        overdueDays: z.number().int(),
+      }),
+    )
+    .default([]),
 });
 
 /**

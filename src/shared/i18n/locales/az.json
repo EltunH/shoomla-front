@@ -1900,7 +1900,9 @@
       "out": "Məxaric",
       "voidNote": "LƏĞV · {{reason}} · {{amount}}",
       "older": "+{{count}} daha köhnə hərəkət göstərilmir — yuxarıdakı kart qalıqları hamısını ehtiva edir",
-      "olderMany": "Daha köhnə hərəkətlər göstərilmir — yuxarıdakı kart qalıqları hamısını ehtiva edir"
+      "olderMany": "Daha köhnə hərəkətlər göstərilmir — yuxarıdakı kart qalıqları hamısını ehtiva edir",
+      "sumIn": "Cəmi alınan: +{{amount}} · {{count}} qəbz",
+      "sumOut": "Cəmi verilən: −{{amount}} · {{count}} qəbz"
     },
     "movement": {
       "date": "Tarix",
@@ -1946,6 +1948,19 @@
           "title": "Borc ödənişi (ÖD)",
           "explain": "Borc ödənişi qəbzi. «Bağlı qeyd» yazılıbsa ödəniş MƏHZ o qeydi örtür; yazılmayıbsa tərəfin borclarını KÖHNƏDƏN YENİYƏ (FIFO) bağlayır. Ləğv edilmiş qəbz kitabda üstüxətli qalır — tarixçə itmir."
         }
+      },
+      "link": "Bağlı qeyd",
+      "linkValue": "{{doc}} — hədəfli ödəniş",
+      "content": "Qeydin məzmunu",
+      "linkTotal": "Qeydin cəmi",
+      "linkRemaining": "Qeydin CARİ qalığı",
+      "receiptKind": "Növ",
+      "deposit": "Beh",
+      "linkKinds": {
+        "SALE": "Nisyə satış",
+        "EXPENSE": "Məsrəf qeydi",
+        "CAPEX": "Sərmayə qeydi",
+        "PURCHASE": "Anbar alışı (nisyə)"
       }
     },
     "balances": {
@@ -2011,7 +2026,11 @@
       "payableEmpty": "Seçilmiş bağda açıq verəcək yoxdur.",
       "payLate": "ödəniş gecikib {{count}} gün",
       "scheduleChip": "{{period}} · növbəti {{date}}",
-      "lastPayment": "son ödəniş {{date}}"
+      "lastPayment": "son ödəniş {{date}}",
+      "salaryGroup": "{{month}} {{year}} maaşları · {{count}} işçi",
+      "salaryChip": "Maaş · təsdiq gözləyir",
+      "salarySub": "hesaba düşməyib — əvvəl təsdiq",
+      "approve": "Təsdiqlə"
     },
     "opening": {
       "button": "+ İlkin qalıq",

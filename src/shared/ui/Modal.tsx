@@ -58,6 +58,8 @@ type ModalProps = {
   maxHeight?: '85vh';
   /** `agri`: the .44 overlay of the Əkmələr loss, replant and delete cards (P:6640, P:6698, P:6928). */
   overlay?: 'agri';
+  /** false: Escape and an outside click keep it open; the close button and the footer still close it (P:4050). */
+  dismissible?: boolean;
   children?: ReactNode;
 };
 
@@ -78,6 +80,7 @@ export function Modal({
   variant = 'form',
   overlay,
   maxHeight,
+  dismissible = true,
   children,
 }: ModalProps) {
   const isConfirm = variant === 'confirm';
@@ -98,11 +101,14 @@ export function Modal({
           )}
         >
           <Dialog.Content
-            onInteractOutside={keepOpenOnToast}
+            onInteractOutside={(event) => {
+              if (!dismissible) event.preventDefault();
+              else keepOpenOnToast(event);
+            }}
             // An open search list takes the first Escape and closes itself; the dialog stays (owner OQ-32 a).
             onEscapeKeyDown={(event: KeyboardEvent) => {
               const target = event.target instanceof Element ? event.target : null;
-              if (target?.closest('[role="combobox"][aria-expanded="true"]'))
+              if (!dismissible || target?.closest('[role="combobox"][aria-expanded="true"]'))
                 event.preventDefault();
             }}
             // Radix links a Description automatically; without one it expects an explicit opt-out.

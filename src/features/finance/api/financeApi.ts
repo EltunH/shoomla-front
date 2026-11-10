@@ -25,6 +25,7 @@ import {
   saleListSchema,
   cashAccountsSchema,
   cashbookRowSchema,
+  cashbookSummarySchema,
   cashOperationPreviewSchema,
   cashCountPreviewSchema,
   cashCountSchema,
@@ -99,6 +100,8 @@ export const financeKeys = {
   cash: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'cash'] as const,
   cashbook: (farmId: FarmScope, filters: CashbookFilters) =>
     [...financeKeys.farm(farmId), 'cashbook', filters] as const,
+  cashbookSummary: (farmId: FarmScope, filters: CashbookFilters) =>
+    [...financeKeys.farm(farmId), 'cashbook-summary', filters] as const,
   balanceSummary: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'balance-summary'] as const,
   interFarm: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'inter-farm'] as const,
   openingBalances: (farmId: string) => [...financeKeys.farm(farmId), 'opening-balances'] as const,
@@ -229,6 +232,16 @@ export const financeApi = {
         ...(filters.q ? { q: filters.q } : {}),
         ...(filters.kind ? { kind: filters.kind } : {}),
         limit: String(CASHBOOK_LIMIT),
+      },
+      ...signalOption(signal),
+    }),
+  /** ÖD strip sum (AN-105, inferred path): the same filters as the cashbook. */
+  cashbookSummary: (farmId: FarmScope, filters: CashbookFilters, signal?: AbortSignal) =>
+    apiRequest('/accounts/cashbook/summary', cashbookSummarySchema, {
+      query: {
+        ...farmQuery(farmId),
+        ...(filters.q ? { q: filters.q } : {}),
+        ...(filters.kind ? { kind: filters.kind } : {}),
       },
       ...signalOption(signal),
     }),

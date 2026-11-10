@@ -92,7 +92,8 @@ const kassaOf = (farmId: string) =>
     payments: db.payments,
   });
 
-type RowDefaults = 'farmName' | 'status' | 'voidReason' | 'paymentId' | 'cashOperationId';
+type RowDefaults =
+  'farmName' | 'status' | 'voidReason' | 'paymentId' | 'cashOperationId' | 'link' | 'isDeposit';
 type RowSeed = Omit<CashbookRow, RowDefaults> & {
   createdAt: string;
 } & Partial<Pick<CashbookRow, Exclude<RowDefaults, 'farmName'>>>;
@@ -101,9 +102,78 @@ const row = (seed: RowSeed): CashbookRow & { createdAt: string } => ({
   voidReason: null,
   paymentId: null,
   cashOperationId: null,
+  link: null,
+  isDeposit: false,
   ...seed,
   farmName: farmName(seed.farmId),
 });
+
+/**
+ * AN-169: the record a targeted receipt names first (P:9383-9388): a sale with its current remainder from the party
+ * ledger, an expense / capex record, or a credit purchase.
+ */
+function receiptLink(payment: Payment): CashbookRow['link'] {
+  const target = payment.targets[0];
+  if (!target) return null;
+  const event = db.financeEvents.find((item) => item.id === target);
+  if (event) {
+    const isSale = event.kind === 'INCOME';
+    const item = isSale
+      ? balanceRows([event.farmId])
+          .flatMap((row) => row.items)
+          .find((entry) => entry.id === target)
+      : undefined;
+    return {
+      docNo: event.docNo,
+      kind: isSale ? 'SALE' : event.kind === 'CAPEX' ? 'CAPEX' : 'EXPENSE',
+      title: isSale
+        ? (event.product ?? '')
+        : (FINANCE_CATEGORIES.find((entry) => entry.id === event.categoryId)?.name ?? ''),
+      note: isSale ? null : event.note,
+      quantityGram: isSale ? event.quantityGram : null,
+      quantityMilli: null,
+      unit: null,
+      unitPrice:
+        isSale && event.quantityGram
+          ? Math.round((event.amount * 1000) / event.quantityGram)
+          : null,
+      total: event.amount,
+      businessDate: event.businessDate,
+      remaining: isSale ? Math.max(0, item?.remaining ?? 0) : null,
+    };
+  }
+  const purchase = db.purchases.find((item) => item.id === target);
+  if (!purchase) return null;
+  const material = materialOf(purchase.materialId);
+  return {
+    docNo: purchase.docNo,
+    kind: 'PURCHASE',
+    title: material?.name ?? '',
+    note: null,
+    quantityGram: null,
+    quantityMilli: purchase.quantityMilli,
+    unit: material?.unit ?? null,
+    unitPrice: purchase.unitPrice ?? null,
+    total: purchase.amount ?? 0,
+    businessDate: purchase.businessDate,
+    remaining: null,
+  };
+}
+
+/** The cashbook rows a farm scope, kind and search show (FN-8, AN-105). */
+function cashbookFiltered(farmIds: string[], kind: string | null, search: string) {
+  const q = search.trim().toLocaleLowerCase('az');
+  return cashbook().filter(
+    (item) =>
+      farmIds.includes(item.farmId) &&
+      (!kind || item.kind === kind) &&
+      (!q ||
+        [item.description, item.docNo ?? '', item.partyName ?? '', item.note ?? '']
+          .join(' ')
+          .toLocaleLowerCase('az')
+          .includes(q)),
+  );
+}
 
 /**
  * The cashbook like `GET /v1/accounts/cashbook` (FN-8, D-22): every live cash movement of the farm, a transfer as two
@@ -282,6 +352,9 @@ function cashbook() {
         status: item.status,
         voidReason: item.voidReason,
         paymentId: item.id,
+        link: receiptLink(item),
+        // The beh of a nisyə sale is its automatic receipt «Beh — GS-n» (R-37), as the prototype reads it (P:9389).
+        isDeposit: /beh/i.test(item.note ?? ''),
         createdAt: item.createdAt,
       }),
     );
@@ -1911,6 +1984,44 @@ const salaryStaff = (farmIds: string[]) =>
   );
 const isSalaryOf = (item: FinanceEvent, personId: string) =>
   item.docNo.startsWith('MW-') && item.status !== 'VOID' && item.partyId === personId;
+
+/** (mock) The salary start month per farm (`userSalStart`, set once in Tənzimləmələr; AN-109). Şamaxı has none. */
+const SALARY_START: Record<string, string> = { f1: '2026-10' };
+const nextMonth = (month: string) => {
+  const [year, number] = month.split('-').map(Number) as [number, number];
+  return number === 12 ? `${year + 1}-01` : `${year}-${String(number + 1).padStart(2, '0')}`;
+};
+
+/**
+ * «Bu gün» pending salary groups (`_salPending`, P:7906-7922): from the farm's start month up to the previous month,
+ * the monthly staff without the month's record; due on the first pay day number of the month after (the mock's pay
+ * day is «1-5», so the 1st); only groups due today or earlier (P:9261). Oldest month first.
+ */
+function salaryGroups(farmIds: string[]) {
+  const today = todayIso();
+  return farmIds.flatMap((farmId) => {
+    const out = [];
+    for (
+      let month = SALARY_START[farmId];
+      month && month < today.slice(0, 7);
+      month = nextMonth(month)
+    ) {
+      const open = salaryRows([farmId], month).filter((row) => !row.record);
+      const dueDate = `${nextMonth(month)}-01`;
+      if (open.length === 0 || dueDate > today) continue;
+      out.push({
+        farmId,
+        farmName: farmName(farmId),
+        month,
+        count: open.length,
+        amount: open.reduce((sum, row) => sum + row.cardSalary, 0),
+        dueDate,
+        overdueDays: Math.round((Date.parse(today) - Date.parse(dueDate)) / 86_400_000),
+      });
+    }
+    return out;
+  });
+}
 
 /** The salary rows of F10 (S8:215); the employee is a party of the ledger from the first salary on. */
 function salaryRows(farmIds: string[], month: string) {
@@ -3923,6 +4034,28 @@ export const financeHandlers = [
     });
   }),
 
+  // AN-105 (inferred path): the ÖD strip sum, the cashbook's filters, live receipts only (P:9360).
+  http.get(`${v1}/accounts/cashbook/summary`, ({ request }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const query = params(request);
+    const kind = query.get('kind');
+    const scoped = farmsOf(request);
+    if (!scoped) return outOfScope();
+    const rows = cashbookFiltered(
+      scoped.map((farm) => farm.id),
+      kind,
+      query.get('q') ?? '',
+    ).filter(
+      (item) =>
+        item.status !== 'VOID' && (item.kind === 'PAYMENT_IN' || item.kind === 'PAYMENT_OUT'),
+    );
+    return ok({
+      amount: rows.reduce((sum, item) => sum + item.amountIn + item.amountOut, 0),
+      count: rows.length,
+    });
+  }),
+
   // FN-8 + M0.4b `q` (S9:177); `kind` filter is AN-105.
   http.get(`${v1}/accounts/cashbook`, ({ request }) => {
     const denied = guard(request, READERS);
@@ -3932,19 +4065,12 @@ export const financeHandlers = [
     if (kind && !cashbookKindSchema.safeParse(kind).success) {
       return apiError(422, 'VALIDATION', 'Unknown kind');
     }
-    const q = (query.get('q') ?? '').trim().toLocaleLowerCase('az');
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
-    const farmIds = scoped.map((farm) => farm.id);
-    const rows = cashbook().filter(
-      (item) =>
-        farmIds.includes(item.farmId) &&
-        (!kind || item.kind === kind) &&
-        (!q ||
-          [item.description, item.docNo ?? '', item.partyName ?? '', item.note ?? '']
-            .join(' ')
-            .toLocaleLowerCase('az')
-            .includes(q)),
+    const rows = cashbookFiltered(
+      scoped.map((farm) => farm.id),
+      kind,
+      query.get('q') ?? '',
     );
     const pageNumber = Math.max(1, Number(query.get('page') ?? 1));
     const limit = Math.min(100, Math.max(1, Number(query.get('limit') ?? 20)));
@@ -3997,7 +4123,11 @@ export const financeHandlers = [
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
     const rows = balanceRows(scoped.map((farm) => farm.id));
-    return ok({ payables: dueRows(rows, -1), receivables: dueRows(rows, 1) });
+    return ok({
+      payables: dueRows(rows, -1),
+      receivables: dueRows(rows, 1),
+      salaryGroups: salaryGroups(scoped.map((farm) => farm.id)),
+    });
   }),
 
   // AC-9 `GET /v1/balances?farmId&side` (S9:176): one row per (party, farm). `bucket`, `type`, `sort`, `from` / `to`

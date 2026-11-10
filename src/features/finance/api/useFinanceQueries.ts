@@ -41,6 +41,16 @@ export function useCashbookQuery(farmId: string | null, filters: CashbookFilters
   });
 }
 
+/** The ÖD strip (P:9358-9362): asked only for the two payment chips. */
+export function useCashbookSummaryQuery(farmId: string | null, filters: CashbookFilters) {
+  return useQuery({
+    queryKey: financeKeys.cashbookSummary(farmId, filters),
+    queryFn: ({ signal }) => financeApi.cashbookSummary(farmId, filters, signal),
+    enabled: filters.kind === 'PAYMENT_IN' || filters.kind === 'PAYMENT_OUT',
+    placeholderData: keepPreviousData,
+  });
+}
+
 export function useBalanceSummaryQuery(farmId: string | null) {
   return useQuery({
     queryKey: financeKeys.balanceSummary(farmId),

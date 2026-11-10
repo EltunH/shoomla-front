@@ -1,9 +1,34 @@
 import { BookOpen, Info } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { formatDate, formatMoney } from '@/shared/lib/format';
+import type { TFunction } from 'i18next';
+import { formatDate, formatMoney, formatQuantity, formatWeight } from '@/shared/lib/format';
 import { cn } from '@/shared/lib/cn';
 import { Button, Modal } from '@/shared/ui';
 import type { CashbookRow } from '../types';
+
+type Link = NonNullable<CashbookRow['link']>;
+
+/** «Qeydin məzmunu» (P:9384-9388): «{kind} · {what}». */
+function linkContent(link: Link, t: TFunction): string {
+  const what =
+    link.kind === 'SALE'
+      ? link.quantityGram !== null && link.unitPrice !== null
+        ? t('finance.nisye.product', {
+            product: link.title,
+            qty: formatWeight(link.quantityGram),
+            price: formatMoney(link.unitPrice),
+          })
+        : link.title
+      : link.kind === 'PURCHASE'
+        ? [
+            `${link.title} — ${formatQuantity(link.quantityMilli ?? 0, link.unit ?? 'ədəd')}`,
+            link.unitPrice !== null ? formatMoney(link.unitPrice) : null,
+          ]
+            .filter(Boolean)
+            .join(' × ')
+        : [link.title, link.note?.slice(0, 60)].filter(Boolean).join(' · ');
+  return `${t(`finance.movement.linkKinds.${link.kind}`)} · ${what}`;
+}
 
 /** «+1 200 ₼» / «−50 ₼» like the cashbook columns (P:9214). */
 const signedAmount = (row: CashbookRow) =>
@@ -16,11 +41,24 @@ const signedAmount = (row: CashbookRow) =>
 export function MovementDialog({ row, onClose }: { row: CashbookRow; onClose: () => void }) {
   const { t } = useTranslation();
   const isVoid = row.status === 'VOID';
+  const { link } = row;
   const lines: [label: string, value: string | null][] = [
     [t('finance.movement.date'), formatDate(row.businessDate)],
     [t('finance.movement.kassa'), t('finance.movement.kassaOf', { farm: row.farmName })],
     [t('finance.movement.party'), row.partyName],
     [t('finance.movement.docNo'), row.docNo],
+    // A targeted receipt's record (P:9383-9388, AN-169).
+    [t('finance.movement.link'), link && t('finance.movement.linkValue', { doc: link.docNo })],
+    [t('finance.movement.content'), link && linkContent(link, t)],
+    [
+      t('finance.movement.linkTotal'),
+      link && `${formatMoney(link.total)} · ${formatDate(link.businessDate)}`,
+    ],
+    [
+      t('finance.movement.linkRemaining'),
+      link?.remaining != null ? formatMoney(link.remaining) : null,
+    ],
+    [t('finance.movement.receiptKind'), row.isDeposit ? t('finance.movement.deposit') : null],
     [t('finance.movement.assignedBy'), row.assignedByName],
     [t('finance.movement.executedBy'), row.executedByName],
     [t('finance.movement.note'), row.note],

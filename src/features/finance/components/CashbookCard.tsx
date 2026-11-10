@@ -1,4 +1,4 @@
-import { BookOpen, Info, X } from 'lucide-react';
+import { BookOpen, Info, Wallet, X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
@@ -6,7 +6,7 @@ import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import { Card, ErrorState, ListSkeleton } from '@/shared/ui';
-import { useCashbookQuery } from '../api/useFinanceQueries';
+import { useCashbookQuery, useCashbookSummaryQuery } from '../api/useFinanceQueries';
 import { financePermissions } from '../permissions';
 import type { CashbookKind, CashbookRow } from '../types';
 import { MovementDialog } from './MovementDialog';
@@ -44,6 +44,8 @@ export function CashbookCard({ farmId }: { farmId: string | null }) {
   const { canWrite } = financePermissions(useCurrentUser().role);
   const q = useDebouncedValue(search.trim(), 300);
   const book = useCashbookQuery(farmId, { q, kind });
+  const sum = useCashbookSummaryQuery(farmId, { q, kind });
+  const isPayment = kind === 'PAYMENT_IN' || kind === 'PAYMENT_OUT';
   const rows = book.data?.items ?? [];
   const total = book.data?.meta.total ?? 0;
 
@@ -93,6 +95,23 @@ export function CashbookCard({ farmId }: { farmId: string | null }) {
         <p className="flex items-start gap-[7px] border-b border-divider bg-canvas px-5 py-2 text-badge leading-normal text-muted">
           <Info aria-hidden className="mt-px size-[13px] flex-none text-subtle" />
           <span>{t(`finance.cashbook.hints.${kind === 'SALE' ? 'SALE' : 'PURCHASE'}`)}</span>
+        </p>
+      )}
+      {isPayment && sum.data && (
+        // P:2217: the ÖD chips' sum strip, from the backend (AN-105).
+        <p className="flex items-center gap-2 border-b border-divider bg-canvas px-5 py-[9px]">
+          <Wallet aria-hidden className="size-[14px] flex-none text-muted" />
+          <span
+            className={cn(
+              'text-[12.5px] font-bold tnum',
+              kind === 'PAYMENT_IN' ? 'text-brand-700' : 'text-danger-strong',
+            )}
+          >
+            {t(kind === 'PAYMENT_IN' ? 'finance.cashbook.sumIn' : 'finance.cashbook.sumOut', {
+              amount: formatMoney(sum.data.amount),
+              count: sum.data.count,
+            })}
+          </span>
         </p>
       )}
       {book.isError && <ErrorState error={book.error} onRetry={() => void book.refetch()} />}

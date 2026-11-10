@@ -205,6 +205,8 @@ export function SalaryDialog({
       open
       // A pending save keeps the modal: its answer (toast, row error) needs it mounted.
       onOpenChange={(open) => !open && !inFlight.pending && onClose()}
+      // P:4050: no outside click, no Escape.
+      dismissible={false}
       width="list"
       title={title || t('finance.salary.titleFallback')}
       headerAction={
