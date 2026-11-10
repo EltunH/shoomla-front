@@ -1,0 +1,21 @@
+# Owner 2026-11-10 (ADR 0008): the full gate runs here, free, before code leaves this machine. Commits stay fast
+# (pre-commit: verify:fast); a push that carries code runs the full `npm run verify` and `npm run e2e`.
+# A push of docs only (wiki/, docs/, sources/, *.md) skips it. The gate checks the working tree: push with it clean.
+zero=0000000000000000000000000000000000000000
+code=""
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ "$local_sha" = "$zero" ] && continue # branch deletion
+  if [ "$remote_sha" = "$zero" ]; then
+    range=$(git merge-base "$local_sha" origin/main 2>/dev/null || echo "")
+    files=$( [ -n "$range" ] && git diff --name-only "$range" "$local_sha" || git ls-tree -r --name-only "$local_sha" )
+  else
+    files=$(git diff --name-only "$remote_sha" "$local_sha")
+  fi
+  code="$code$(printf '%s\n' "$files" | grep -vE '^(wiki/|docs/|sources/)|\.md$' || true)"
+done
+if [ -z "$code" ]; then
+  echo "pre-push: docs only, full gate skipped"
+  exit 0
+fi
+echo "pre-push: code in this push, running npm run verify and npm run e2e"
+npm run verify && npm run e2e

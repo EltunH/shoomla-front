@@ -15,7 +15,7 @@ conflicts). Team rules: `CONTRIBUTING.md`. Architecture: `docs/ARCHITECTURE.md`.
 | i18n key parity        | `npm run i18n:check`  | az is the source locale                                                                |
 | Build                  | `npm run build`       | output `dist/`                                                                         |
 | Fast gate              | `npm run verify:fast` | typecheck + lint + toolchain:check + i18n + guards + build + bundle:check (pre-commit) |
-| Full gate              | `npm run verify`      | verify:fast + all tests (CI on every push, ADR 0008)                                   |
+| Full gate              | `npm run verify`      | verify:fast + all tests (pre-push hook with e2e, ADR 0008)                             |
 | E2E                    | `npm run e2e`         | Playwright on the dev server; first run: `npx playwright install chromium`             |
 
 Demo logins (mock only): `sahib@` (Owner), `muhasib@`, `menecer@`, `aqronom@`, `operator@`, `baxis@`, `yeni@` (Owner of the
@@ -51,8 +51,8 @@ machine only). Serve the prototype for parity checks from `sources/` (`python -I
   `border-s/e`, `rounded-s/e`, `text-start/end`); a physical one only behind `rtl:` / `ltr:`. `npm run guards`
   (`scripts/check-rtl.mjs`) fails otherwise. `<html dir>` follows `i18n.dir()`; details in `src/app/styles.css` (`--flip`).
 - Conventional Commits. The husky pre-commit hook runs `verify:fast` and the staged test files on every commit that
-  stages code; the full `npm run verify` and `npm run e2e` run in GitHub Actions on every push (owner 2026-11-10, ADR
-  0008; was the full verify in the hook, 2026-11-03). Never bypass the hook (`--no-verify`). A phase is done only
+  stages code; the pre-push hook runs the full `npm run verify` and `npm run e2e` when a push carries code (owner
+  2026-11-10, ADR 0008; was the full verify in the pre-commit hook, 2026-11-03). Never bypass a hook (`--no-verify`). A phase is done only
   after a full local `npm run verify` and `npm run e2e`. `bundle-budget.json` limits are raised only in their own commit.
 
 ## Definition of done for a phase (owner 2026-11-03, after `docs/AUDIT_2026-11-03.md`)

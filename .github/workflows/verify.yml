@@ -1,10 +1,10 @@
-# Full gate on every push and pull request (owner 2026-11-10): the pre-commit hook runs the fast part
-# (verify:fast + tests related to the staged files), this runs everything, e2e included.
+# Full gate in a clean Linux runner, started by hand only (Actions tab, «Run workflow»). Owner 2026-11-10: the full
+# gate runs free in the local pre-push hook (ADR 0008); automatic runs on a private repo would use paid minutes.
+# To run on every push again (e.g. a second developer), add `push:` and `pull_request:` under `on:`.
 name: verify
 
 on:
-  push:
-  pull_request:
+  workflow_dispatch:
 
 concurrency:
   group: verify-${{ github.ref }}

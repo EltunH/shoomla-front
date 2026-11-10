@@ -2,7 +2,7 @@ npx lint-staged
 
 # Owner rule 2026-11-03, changed 2026-11-10: a code commit needs a green `npm run verify:fast` (typecheck, lint,
 # toolchain and bundle checks, i18n, guards, build) plus the tests related to the staged files (lint-staged above);
-# the full `npm run verify` and e2e run in CI on every push (.github/workflows/verify.yml).
+# the full `npm run verify` and e2e run in the pre-push hook when a push carries code.
 # A commit that stages only docs (wiki/, docs/, sources/, *.md) skips the gate: nothing it changes is built.
 code=$(git diff --cached --name-only --diff-filter=ACMRD | grep -vE '^(wiki/|docs/|sources/)|\.md$' || true)
 if [ -n "$code" ]; then

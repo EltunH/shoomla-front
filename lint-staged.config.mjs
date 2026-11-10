@@ -8,7 +8,7 @@ export default {
   // under an ignored folder (scripts/parity gate helpers in .ts) is skipped, not an error.
   '*.{ts,tsx}': ['node scripts/lint.mjs --no-error-on-unmatched-pattern', 'prettier --write'],
   // A staged test file runs itself. Not `vitest related`: nearly every test renders the whole App, so «related» is the
-  // full suite (~2 min); the full suite runs in CI on every push (.github/workflows/verify.yml).
+  // full suite (~2 min); the full suite runs in the pre-push hook (ADR 0008).
   '*.test.{ts,tsx}': ['vitest run --passWithNoTests'],
   '*.{json,md,css,mjs,js}': (files) => {
     const formatted = own(files);
