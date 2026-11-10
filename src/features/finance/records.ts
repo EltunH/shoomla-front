@@ -116,7 +116,8 @@ export function costLineRow(line: ShipmentLine, kg: string, t: TFunction) {
                   rate: formatPerKg(line.rateE4),
                 },
               ),
-        share: line.amount === null ? '—' : '100%',
+        // A lot sale's rows always show «100%» (P:16214); only the plain production row has «—» without a maya.
+        share: line.amount === null && !line.isRest ? '—' : '100%',
         amount: line.amount === null ? '—' : formatMoney(line.amount),
         perKg: perKgText(line.rateE4),
       };
@@ -133,7 +134,7 @@ export function costLineRow(line: ShipmentLine, kg: string, t: TFunction) {
                 kg: formatKg(line.quantityGram),
                 rate: formatPerKg(line.rateE4),
               }),
-        share: line.amount === null ? '—' : '100%',
+        share: '100%',
         amount: line.amount === null ? '—' : formatMoney(line.amount),
         perKg: perKgText(line.rateE4),
       };

@@ -6,6 +6,7 @@ import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore
 import { financeApi } from '@/features/finance/api/financeApi';
 import { todayIso } from '@/features/plantings';
 import { db } from '@/mocks/db';
+import { event } from '@/mocks/finance';
 import { configureApiAuth } from '@/shared/api';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { formatKg, formatPerKg } from '@/shared/lib/format';
@@ -153,4 +154,44 @@ test('I-8: the season of a lot sale is the year of its earliest lot (P:12511)', 
     );
   expect(await of('2025')).toBe(true);
   expect(await of('2026')).toBe(false);
+});
+
+// ---- gate round 1 ----
+
+test('G-1: a lot row or the rest row without a maya still shows PAY «100%» (P:16214)', async () => {
+  const sale = await sell([{ lotId: 'lot-002', quantityGram: 50_000 }]);
+  db.storageLots = db.storageLots.filter((lot) => lot.id !== 'lot-002');
+  const { box } = await openLoad(sale.docNo);
+  const row = within(box).getByText(c('lotDeleted')).parentElement!;
+  expect(within(row).getByText('100%')).toBeVisible();
+});
+
+test('G-2: a lot dated outside every season leaves the load in the sale year (P:12511)', async () => {
+  db.storageLots.find((lot) => lot.id === 'lot-002')!.businessDate = '2024-09-01';
+  const sale = await sell([{ lotId: 'lot-002', quantityGram: 20_000 }]);
+  const list = await financeApi.shipments('f1', { status: 'ALL', season: '2026', q: '' }, 50);
+  expect(list.rows.some((row) => row.id === sale.id)).toBe(true);
+  expect(list.seasons).not.toContain('2024');
+});
+
+test('G-5: a lot row is valued at the unrounded lot maya (P:12487)', async () => {
+  // A lot cost of 10,01 ₼ over 500 kq makes the lot maya a fraction.
+  db.financeEvents.push(
+    event({
+      farmId: 'f1',
+      docNo: 'MS-T90',
+      kind: 'EXPENSE',
+      categoryId: 'fc-f1-logistics',
+      amount: 1_001,
+      payment: 'RETRO',
+      lotIds: ['lot-002'],
+    }),
+  );
+  const sale = await sell([{ lotId: 'lot-002', quantityGram: 499_000 }], 499_000);
+  const card = await financeApi.shipmentCard(sale.id);
+  const lots = await financeApi.storageLot('lot-002');
+  const golden = lots.varietyRows.find((row) => row.varietyName === 'Golden')!;
+  const exact = Math.round((499_000 * golden.amount!) / golden.quantityGram);
+  expect(Math.round((499_000 * golden.costPerKgE4!) / 100_000)).not.toBe(exact);
+  expect(card.lines[0]).toMatchObject({ amount: exact });
 });

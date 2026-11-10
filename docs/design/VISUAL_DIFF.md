@@ -493,6 +493,12 @@ checked by screenshot at 1280 and 390.
 | Reminder days editable by writers only              | Baxış is read-only; the prototype has no role check there                |
 | No «+ Xərc əlavə et» yet                            | comes with 17q-3 (expense links)                                         |
 
+## Finance S3 B8b (load card lot rows, 2026-11-11)
+
+| Difference                                            | Why                                                                                        |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Card row kq grouped («1 500 kq»), prototype «1500 kq» | `formatKg` groups thousands app-wide (OQ-15); the card keeps kq, not tons, as its rows did |
+
 ## Finance 17q-3 (shipment cost links)
 
 Prototype demo has no sales, so the drawer cannot be opened with a link there: built from its markup (P:5890-5903),

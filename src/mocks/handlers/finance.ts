@@ -3377,24 +3377,40 @@ function shipmentCards(farmIds: string[]) {
       const lotCards = takes.length ? storageLotCards([sale.farmId]) : [];
       const lotLines = takes.map((take) => {
         const lot = lotCards.find((item) => item.id === take.lotId);
-        const lotRate =
-          lot?.varietyRows.find((row) => row.varietyName === take.varietyName)?.costPerKgE4 ?? null;
+        const row = lot?.varietyRows.find((item) => item.varietyName === take.varietyName);
+        const lotRate = row?.costPerKgE4 ?? null;
         return {
           kind: 'LOT' as const,
           lotDocNo: lot?.docNo ?? null,
           quantityGram: take.quantityGram,
           rateE4: lotRate,
-          amount: valueOf(take.quantityGram, lotRate),
+          // At the unrounded lot maya (amount ÷ kg, P:12487), not the shown 4-decimal rate.
+          amount:
+            row?.amount != null && row.quantityGram > 0
+              ? Math.round((take.quantityGram * row.amount) / row.quantityGram)
+              : null,
         };
       });
       const restGram = gram - takes.reduce((sum, take) => sum + take.quantityGram, 0);
-      // The load's season: its earliest lot's date, else the sale's (`_sz`, P:12511).
-      const seasonDate =
-        takes
-          .flatMap(
-            (take) => db.storageLots.find((lot) => lot.id === take.lotId)?.businessDate ?? [],
-          )
-          .toSorted()[0] ?? sale.businessDate;
+      // The load's season (`_sz`, P:12511): the start year of the crop season that holds its earliest lot's date, else
+      // the sale's year.
+      const firstLot = takes
+        .flatMap((take) => db.storageLots.find((lot) => lot.id === take.lotId)?.businessDate ?? [])
+        .toSorted()[0];
+      const productId = PRODUCTS.find(
+        (item) => item.farmId === sale.farmId && !!sale.product?.startsWith(`${item.name} — `),
+      )?.id;
+      const cropSeason =
+        firstLot && productId
+          ? db.seasons.find(
+              (item) =>
+                item.farmId === sale.farmId &&
+                item.productId === productId &&
+                item.startOn <= firstLot &&
+                (item.endOn === null || firstLot <= item.endOn),
+            )
+          : undefined;
+      const seasonDate = cropSeason?.startOn ?? sale.businessDate;
       const stockLines =
         takes.length === 0
           ? [
