@@ -76,7 +76,8 @@ const notDriver = { isDriver: false, payMode: null, hourRate: null, dayRate: nul
 
 // Monthly staff (prototype seed names P:8001-8002) and the drivers (registry form P:16165-16174, FIELD_WORK_SPEC
 // 11.6): f1 «Elnur Məmmədov» 8 ₼ per motor-hour drives the MTZ-82; (mock) a day-wage driver on f1 and a monthly one
-// on f2. Driver fields are AN-63. (mock) The drivers on f1 may not pay out of the kassa (R-53, AN-91).
+// on f2. Driver fields are AN-63. (mock) The drivers on f1 may not pay out of the kassa (R-53, AN-91); only the two
+// brigadiers may take money in (R-53 «in», AN-116; the prototype lists one receiver per orchard, P:15428).
 export const EMPLOYEES: Employee[] = [
   {
     id: 'emp-f1-1',
@@ -86,6 +87,7 @@ export const EMPLOYEES: Employee[] = [
     active: true,
     ...notDriver,
     canPayOut: true,
+    canReceive: true,
   },
   {
     id: 'emp-f1-2',
@@ -95,6 +97,7 @@ export const EMPLOYEES: Employee[] = [
     active: true,
     ...notDriver,
     canPayOut: true,
+    canReceive: false,
   },
   {
     id: 'emp-f1-3',
@@ -107,6 +110,7 @@ export const EMPLOYEES: Employee[] = [
     hourRate: 800,
     dayRate: null,
     canPayOut: false,
+    canReceive: false,
   },
   {
     id: 'emp-f1-4',
@@ -119,6 +123,7 @@ export const EMPLOYEES: Employee[] = [
     hourRate: null,
     dayRate: 4000,
     canPayOut: false,
+    canReceive: false,
   },
   {
     id: 'emp-f2-1',
@@ -128,6 +133,7 @@ export const EMPLOYEES: Employee[] = [
     active: true,
     ...notDriver,
     canPayOut: true,
+    canReceive: true,
   },
   {
     id: 'emp-f2-2',
@@ -140,6 +146,7 @@ export const EMPLOYEES: Employee[] = [
     hourRate: null,
     dayRate: null,
     canPayOut: true,
+    canReceive: false,
   },
 ];
 

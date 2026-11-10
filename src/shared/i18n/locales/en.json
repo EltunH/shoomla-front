@@ -2651,6 +2651,7 @@
       "price": "Price (₼/kg)",
       "amount": "Amount",
       "stock": "This season: harvested {{harvested}} · sold {{sold}} · left {{left}}",
+      "stockLots": " — {{inLots}} of it is in open lots (free {{free}})",
       "stockOver": "The {{quantity}} you entered is {{over}} MORE than this season's balance — check the harvest fact. It does not stop the record.",
       "phiExport": "EXPORT — PHI-BREACHING HARVEST: ",
       "phiLocal": "PHI-BREACHING HARVEST: ",
@@ -2693,13 +2694,15 @@
       "receivedByNote": "Takes the sale's money in cash, the ADVANCE on credit; closing the credit is written on the «collect payment» receipt.",
       "warnNoPlanting": "This farm has no planting records — the product list is empty. You can still record the sale with «Other product…» (a retro entry of an old sale or non-product income), but check first that the right farm is picked.",
       "warnOtherProduct": "A free-text product is NOT linked to the farm's planting or harvest records: this sale shows only in the income total and the kassa, not in the cost price or variety profit. If you are selling harvested produce, pick it from the list above; this path is for retro entries of old sales and non-product income (wood, material sales etc.).",
+      "warnJournal": "The harvest facts in the journal total {{harvested}}, while your sales come to {{sold}} — sales look higher than the harvest. It does not stop the record; it is a check warning.",
       "tara": "Returnable packaging went with the load (bins, crates, pallets…) — an automatic TA receipt is written and linked to the sale",
       "notePlaceholder": "e.g. LOT number, delivery terms",
       "save": "Record income",
       "saved": "{{docNo}} — income recorded",
       "errors": {
         "category": "This category is not for income.",
-        "party": "The customer was deleted or is inactive."
+        "party": "The customer was deleted or is inactive.",
+        "noCashPermission": "This person may not take money into the cash box — choose a permitted person."
       },
       "advanceInvalid": "The advance amount is not valid."
     },

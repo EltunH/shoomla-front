@@ -1,0 +1,53 @@
+# Inventory: finance - «Yeni gəlir» drawer: stock line lot part, journal harvest warning, «Qəbul edən» (S3 B5, audit D-3, D-4, D-6)
+
+Status: draft (moves to `docs/inventory/` with its gate)
+Prototype: P:5781-5790 and P:15526-15535 (stock line), P:5880-5882 and P:15664-15668 (warning box), P:5877-5879,
+P:15428 and P:16176 («Qəbul edən»). Map: `wiki/prototype/Finance Income Drawer Logic.md` §2 (warning, «Qəbul edən»),
+§3 (stock line). Live: `scripts/parity/s3-b5/proto.mjs` (owner data `agri-data-2026-11-03.json`, 1280, 2026-11-10).
+API: AN-100 / AN-122 (stock line lot part), AN-122 (journal check, new field), AN-116 (receiver with the kassa-in
+permission); mocked here.
+
+Live owner data (Quba Bağı, sale, price 1):
+
+- Fuji, no qty: «Bu sezon: yığılıb 5 kq · satılıb 3200 kq · qalıq −3195 kq — bunun 800 kq-ı açıq lotlardadır (sərbəst
+  0 kq)»; Golden «… qalıq −1511 kq — bunun 500 kq-ı açıq lotlardadır (sərbəst 0 kq)»; Cresthaven, Elegant Lady, Gala,
+  Redhaven, Rozblov: no lot part. Stock line 12px / 600 `#475569`.
+- Journal warning: Cresthaven qty 1 → «Jurnaldakı yığım faktı cəmi 105 kq göstərir, sizin satışların cəmi isə 1,5 t olur
+  — satış yığımdan artıq görünür. Qeydə mane olmur, yoxlama xəbərdarlığıdır.» (Şaftalı: H 105 kq); Fuji qty 1 → «… cəmi
+  15 kq … 4,91 t …» (Alma); qty 99999 → «… 104,91 t …». With no qty the warning is NOT shown although the sales already
+  pass the harvest (Cresthaven: 1499 kq sold, H 105). It shows beside the amber over-stock line (two separate
+  elements). «Digər məhsul…» → the free-name warning instead; it stays after a switch to «Xidmət / Digər gəlir».
+- «Qəbul edən» (cash, and nisyə with beh 5; none for nisyə without beh): Quba, Şamaxı, Test «Elçin Şəfa»; QA-SEZON «Elçin
+  Şəfa, QA-S Mühasib Aysel, QA-S Vəli Quliyev, QA-S Nərgiz Əliyeva»; last item «+ Yeni işçi əlavə et… (tam forma)».
+
+## Behaviour table and status
+
+| id   | element (input → prototype result)                                                                                                                                        | prototype                         | status   | reference                                            | note                                                                                                       |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | -------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| I-1  | real sort with own open lots (Golden f1) → stock line + « — bunun {n} kq-ı açıq lotlardadır (sərbəst {m} kq)», n = open own lot kg of the sort, m = max(0, remainder − n) | P:15526-15535                     | built    | src/features/finance/components/IncomeDrawer.tsx:627 | AN-122; backend `stock.inLotsGram`, `stock.freeGram`                                                       |
+| I-2  | sort without open own lots → no lot part                                                                                                                                  | P:15526-15535                     | built    | src/features/finance/components/IncomeDrawer.tsx:626 | AN-122; `inLotsGram` 0                                                                                     |
+| I-3  | negative remainder (more sold than harvested) → «sərbəst 0 kq»                                                                                                            | P:15531                           | built    | src/mocks/handlers/finance.ts:1940                   | AN-122; backend clamps                                                                                     |
+| I-4  | lot part shown with no qty typed                                                                                                                                          | P:15526, live S1 «Fuji no qty»    | built    | src/features/finance/components/IncomeDrawer.tsx:627 | AN-122; the stock line does not read qty                                                                   |
+| I-5  | purchase lots and closed lots not counted in n                                                                                                                            | P:15528                           | built    | src/mocks/handlers/finance.ts:1874                   | AN-122; mock filter `!isPurchase`, `OPEN`                                                                  |
+| I-6  | farm change → the new farm's lots                                                                                                                                         | P:15395                           | built    | src/mocks/handlers/finance.ts:1874                   | AN-122; preview body carries `farmId`                                                                      |
+| I-7  | journal check: qty > 0, product harvest H > 0, sales of the product incl. this one > H → warning «Jurnaldakı yığım faktı cəmi {H} göstərir, … {sold} olur — …»            | P:15664-15668                     | built    | src/features/finance/components/IncomeDrawer.tsx:281 | AN-168; backend `journal{harvestedGram, soldGram}` or null; weights `formatWeight` (kq below 1 t, «1,5 t») |
+| I-8  | qty empty or 0 → no journal warning                                                                                                                                       | P:15667, live S1 «no qty»         | built    | src/mocks/handlers/finance.ts:1892                   | AN-168; backend null when `quantityGram` 0                                                                 |
+| I-9  | sold ≤ H → no journal warning                                                                                                                                             | P:15667                           | built    | src/mocks/handlers/finance.ts:1892                   | AN-122                                                                                                     |
+| I-10 | product-level, not sort-level: H and sold sum every sort of the product on the farm                                                                                       | P:15665                           | built    | src/mocks/handlers/finance.ts:1892                   | AN-122; live Cresthaven and Elegant Lady both «105 kq»                                                     |
+| I-11 | one warning box, first match: no planting, then «Digər məhsul…», then journal                                                                                             | P:15664                           | built    | src/features/finance/components/IncomeDrawer.tsx:276 | the over-stock amber line is separate and stays                                                            |
+| I-12 | «Digər məhsul…» then «Xidmət / Digər gəlir» → the free-name warning stays                                                                                                 | P:15664, live W2                  | built    | src/features/finance/components/IncomeDrawer.tsx:276 | the app showed it only for a sale (`isSale && isOtherProduct`)                                             |
+| I-13 | «Qəbul edən» lists only the farm's persons with the kassa-in permission                                                                                                   | P:15428, P:16176                  | built    | src/features/finance/components/IncomeDrawer.tsx:236 | AN-116; employee option `canReceive` (mock: Rauf Hüseynov and the f1 drivers off, Tural Həsənov off)       |
+| I-14 | a person without it sent anyway → refused R-53 on the receiver field                                                                                                      | R-53                              | built    | src/mocks/handlers/finance.ts:1997                   | AN-116; mock write check                                                                                   |
+| I-15 | cash, and nisyə with beh > 0: field shown; nisyə without beh: hidden                                                                                                      | P:5877                            | built    |                                                      | unchanged (`needsReceiver`)                                                                                |
+| I-16 | farm change → the receiver list of the new farm, pick cleared                                                                                                             | P:15395                           | built    |                                                      | unchanged (`setReceivedById('')`)                                                                          |
+| I-17 | «Elçin Şəfa» (the Sahib, a user, not a registry person) in the list                                                                                                       | P:15428, live R                   | api-need | AN-149                                               | the system user as a payment person (Q63 b); the app lists registry employees only until then              |
+| I-18 | role without money: no stock figures                                                                                                                                      | P:17024                           | n-a      |                                                      | the drawer is for writers (Sahib, Menecer, Mühasib); checked live in the own run                           |
+| I-19 | purchase-lot-only sort (QA-Aport): no stock line; journal shown                                                                                                           | P:15502-15515, live S1 «QA-Aport» | deferred | AN-111                                               | lot rows in the drawer wait for 17r (header comment of `IncomeDrawer.tsx`); the sort is not in the list    |
+
+## Status
+
+Built 2026-11-10. Tests `src/test/financeIncomeStock.test.tsx` (8; 6 seen red first, I-8 / I-9 are no-warning cases
+that pass before and after). Own live run `scripts/parity/s3-b5/app.mjs` at 1280 and 390: Golden «… qalıq 300 kq — bunun
+800 kq-ı açıq lotlardadır (sərbəst 0 kq)», Fuji no lot part; qty 99999 → «Jurnaldakı yığım faktı cəmi 4,5 t göstərir,
+sizin satışların cəmi isə 103,2 t olur — …», qty 1 none; «Digər məhsul…» warning kept in «Xidmət / Digər gəlir»; «Qəbul
+edən» Quba «Elşən Quliyev», Şamaxı «Vasif Məmmədov». Prototype `proto.mjs` 1280: the same rules on the owner data.

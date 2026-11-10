@@ -2651,6 +2651,7 @@
       "price": "Qiymət (₼/kq)",
       "amount": "Məbləğ",
       "stock": "Bu sezon: yığılıb {{harvested}} · satılıb {{sold}} · qalıq {{left}}",
+      "stockLots": " — bunun {{inLots}}-ı açıq lotlardadır (sərbəst {{free}})",
       "stockOver": "Yazdığın {{quantity}} bu sezonun qalığından {{over}} ÇOXDUR — yığım faktını yoxla. Qeydə mane olmur.",
       "phiExport": "İXRAC — PHI POZULMUŞ YIĞIM: ",
       "phiLocal": "PHI POZULMUŞ YIĞIM: ",
@@ -2693,13 +2694,15 @@
       "receivedByNote": "Nağdda satışın pulunu, nisyə+behdə BEHİ qəbul edəndir; nisyə bağlananda «ödəniş al» qəbzində yazılır.",
       "warnNoPlanting": "Bu bağda heç bir əkmə qeydi yoxdur — məhsul siyahısı boşdur. Satışı «Digər məhsul…» ilə yenə yaza bilərsiniz (köhnə satışın retro qeydi və ya qeyri-məhsul gəliri üçün), amma əvvəlcə bağı düzgün seçdiyinizi yoxlayın.",
       "warnOtherProduct": "Sərbəst yazılan məhsul adı bağın əkmə/yığım qeydlərinə BAĞLANMIR: bu satış yalnız gəlir cəmində və kassada görünəcək — maya dəyəri və sort-mənfəət hesabına düşməyəcək. Yığılmış məhsul satırsınızsa, adı yuxarıdakı siyahıdan seçin; bu yol köhnə satışın retro qeydi və qeyri-məhsul gəliri (odun, material satışı və s.) üçündür.",
+      "warnJournal": "Jurnaldakı yığım faktı cəmi {{harvested}} göstərir, sizin satışların cəmi isə {{sold}} olur — satış yığımdan artıq görünür. Qeydə mane olmur, yoxlama xəbərdarlığıdır.",
       "tara": "Yüklə qayıdan tara getdi (bim, yeşik, palet…) — avto TA-qəbz yazılır, satış sənədinə bağlanır",
       "notePlaceholder": "məs. LOT nömrəsi, çatdırılma şərti",
       "save": "Gəliri qeyd et",
       "saved": "{{docNo}} — gəlir qeyd olundu",
       "errors": {
         "category": "Bu kateqoriya gəlir üçün deyil.",
-        "party": "Müştəri silinib və ya aktiv deyil."
+        "party": "Müştəri silinib və ya aktiv deyil.",
+        "noCashPermission": "Bu şəxsin kassaya pul qəbul etmə icazəsi yoxdur — icazəli şəxsi seçin."
       },
       "advanceInvalid": "Beh məbləği düzgün deyil."
     },

@@ -1870,20 +1870,74 @@ function phiOfSale(farmId: string, varietyId: string, quantityGram: number) {
   };
 }
 
+/** Kg of a sort in the farm's open own (not purchase) lots of the product (P:15528, P:12144-12148). */
+function openOwnLotGram(farmId: string, product: string, varietyName: string) {
+  return db.storageLots
+    .filter(
+      (lot) =>
+        lot.farmId === farmId &&
+        lot.status === 'OPEN' &&
+        !lot.isPurchase &&
+        lot.product === product,
+    )
+    .flatMap((lot) => lot.lines)
+    .filter((line) => line.varietyName === varietyName)
+    .reduce((sum, line) => sum + line.quantityGram, 0);
+}
+
+/**
+ * The journal check of a sale (P:15664-15668, AN-168, inferred): the completed harvest of every sort of the product on
+ * the farm against its sales so far plus this one; null unless the harvest is known and the sales pass it.
+ */
+function journalCheck(farmId: string, product: string, quantityGram: number) {
+  const varietyIds = new Set(
+    VARIETIES.filter(
+      (item) =>
+        item.farmId === farmId &&
+        PRODUCTS.find((entry) => entry.id === item.productId)?.name === product,
+    ).map((item) => item.id),
+  );
+  const harvestedGram = db.workEntries
+    .filter((entry) => entry.farmId === farmId && entry.status === 'COMPLETED')
+    .flatMap((entry) => entry.harvest)
+    .filter((fact) => varietyIds.has(fact.varietyId))
+    .reduce((sum, fact) => sum + fact.quantityGram, 0);
+  const word = product.toLocaleLowerCase('az');
+  const soldGram =
+    quantityGram +
+    db.financeEvents
+      .filter(
+        (item) =>
+          item.kind === 'INCOME' &&
+          item.status !== 'VOID' &&
+          item.farmId === farmId &&
+          !!item.product?.toLocaleLowerCase('az').includes(word),
+      )
+      .reduce((sum, item) => sum + (item.quantityGram ?? 0), 0);
+  return harvestedGram > 0 && soldGram > harvestedGram ? { harvestedGram, soldGram } : null;
+}
+
 /** AN-96 for F1: the amount in SQL (PSl:25), the stock line, PHI, the due date and beh checks. */
 function incomePreview(data: IncomePreviewData) {
   const { farmId, varietyId, quantityGram = 0, price = 0 } = data;
   const isSale = data.amount === undefined;
   const amount = isSale ? Math.floor((quantityGram * price + 500) / 1000) : (data.amount ?? 0);
   const today = todayIso();
-  const name = VARIETIES.find((item) => item.id === varietyId)?.name;
+  const variety = VARIETIES.find((item) => item.id === varietyId);
+  const name = variety?.name;
+  const product = PRODUCTS.find((item) => item.id === variety?.productId)?.name ?? '';
   const line = productBalance([farmId]).find((row) => row.varietyName === name);
+  const remainingGram = line?.remainingGram ?? 0;
+  // The own open lots of the sort (P:15526-15535, AN-122): purchase and closed lots stay out.
+  const inLotsGram = varietyId ? openOwnLotGram(farmId, product, name ?? '') : 0;
   const stock = varietyId
     ? {
         harvestedGram: line?.harvestedGram ?? 0,
         soldGram: line?.soldGram ?? 0,
-        remainingGram: line?.remainingGram ?? 0,
-        overGram: Math.max(0, quantityGram - (line?.remainingGram ?? 0)),
+        remainingGram,
+        overGram: Math.max(0, quantityGram - remainingGram),
+        inLotsGram,
+        freeGram: Math.max(0, remainingGram - inLotsGram),
       }
     : null;
   const isOwed = data.payment === 'OWED';
@@ -1894,6 +1948,7 @@ function incomePreview(data: IncomePreviewData) {
     cashBalance: kassaOf(farmId),
     stock,
     phi: varietyId && quantityGram > 0 ? phiOfSale(farmId, varietyId, quantityGram) : null,
+    journal: varietyId && quantityGram > 0 ? journalCheck(farmId, product, quantityGram) : null,
     dueBeforeSale: isBeforeSale,
     dueLateDays: isLate && data.dueDate ? Math.max(1, daysSince(data.dueDate, today)) : null,
     advanceOver: isOwed && (data.advance ?? 0) > 0 && amount > 0 && (data.advance ?? 0) >= amount,
@@ -1935,8 +1990,11 @@ function incomeViolation(request: Request, data: IncomeData, isSale: boolean) {
   }
   if (preview.phi && textOf(data.phiReason).length < 5) return fieldError('phiReason', 'AN-98');
   const takesCash = data.payment === 'PAID' || (data.advance ?? 0) > 0;
-  if (data.payment !== 'RETRO' && takesCash && !isEmployee(data.receivedById, [data.farmId])) {
-    return fieldError('receivedById', 'R-26');
+  if (data.payment !== 'RETRO' && takesCash) {
+    if (!isEmployee(data.receivedById, [data.farmId])) return fieldError('receivedById', 'R-26');
+    // R-53 «in» (AN-116, inferred): only a person with the kassa-in permission takes the money.
+    const receiver = EMPLOYEES.find((item) => item.id === data.receivedById);
+    if (receiver?.canReceive === false) return fieldError('receivedById', 'R-53');
   }
   return isLocked(data.farmId, data.businessDate) ? locked([data.farmId], data.businessDate) : null;
 }
@@ -3134,17 +3192,7 @@ function lotFreeOf(farmId: string, product: string) {
   const balance = productBalance([farmId]);
   return (varietyName: string) => {
     const row = balance.find((item) => item.varietyName === varietyName);
-    const inLots = db.storageLots
-      .filter(
-        (lot) =>
-          lot.farmId === farmId &&
-          lot.status === 'OPEN' &&
-          !lot.isPurchase &&
-          lot.product === product,
-      )
-      .flatMap((lot) => lot.lines)
-      .filter((line) => line.varietyName === varietyName)
-      .reduce((sum, line) => sum + line.quantityGram, 0);
+    const inLots = openOwnLotGram(farmId, product, varietyName);
     const harvested = row?.harvestedGram ?? 0;
     return { harvestedGram: harvested, freeGram: harvested - (row?.soldGram ?? 0) - inLots };
   };

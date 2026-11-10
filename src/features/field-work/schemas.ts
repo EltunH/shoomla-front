@@ -80,6 +80,11 @@ export const employeeSchema = z.object({
    * BACKEND YET (docs/API_NEEDS.md AN-91), name (inferred); absent = not known, the person stays a payer option.
    */
   canPayOut: z.boolean().optional(),
+  /**
+   * May take money into the farm kassa (R-53 «in», prototype `kassaCan(n,'in',farm)`, P:15428): only these receive a
+   * sale's cash or beh. NOT IN BACKEND YET (AN-116), name (inferred); absent = not known, the person stays an option.
+   */
+  canReceive: z.boolean().optional(),
 });
 
 /**

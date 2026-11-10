@@ -16,7 +16,7 @@ import { PartyFormDialog, usePartyPickerQuery } from '@/features/registry';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { cn } from '@/shared/lib/cn';
-import { formatDate, formatKg, formatMoney } from '@/shared/lib/format';
+import { formatDate, formatKg, formatMoney, formatWeight } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import {
   Button,
@@ -231,7 +231,10 @@ export function IncomeDrawer({
 
   const toOptions = (people: { id: string; name: string }[]) =>
     people.map((person) => ({ value: person.id, label: person.name }));
-  const receiverOptions = toOptions((employees.data ?? []).filter((person) => person.active));
+  // R-53 «in» (P:15428, AN-116): only the persons who may take money into the kassa.
+  const receiverOptions = toOptions(
+    (employees.data ?? []).filter((person) => person.active && person.canReceive !== false),
+  );
   const customerOptions = toOptions(customers.data ?? []);
   const varieties = [
     ...new Map(
@@ -268,11 +271,18 @@ export function IncomeDrawer({
     !parcels.isError &&
     plantings.error === null &&
     varieties.length === 0;
+  // First match (P:15664-15668): the free name stays after a switch to «Xidmət / Digər gəlir», as its product is kept.
+  const journal = isSale ? (shown?.journal ?? null) : null;
   const warning = hasNoPlanting
     ? t('finance.incomeForm.warnNoPlanting')
-    : isSale && isOtherProduct
+    : isOtherProduct
       ? t('finance.incomeForm.warnOtherProduct')
-      : null;
+      : journal
+        ? t('finance.incomeForm.warnJournal', {
+            harvested: formatWeight(journal.harvestedGram),
+            sold: formatWeight(journal.soldGram),
+          })
+        : null;
 
   const handleError = (error: Error) => {
     if (isApiError(error) && error.field && PREVIEW_FIELDS.has(error.field)) {
@@ -285,15 +295,17 @@ export function IncomeDrawer({
       const message =
         error.rule === '3.0.9-3'
           ? t('finance.payment.errors.futureDate')
-          : field === 'category'
-            ? t('finance.incomeForm.errors.category')
-            : field === 'party'
-              ? t('finance.incomeForm.errors.party')
-              : field === 'dest'
-                ? t('finance.incomeForm.destNeeded')
-                : field === 'due'
-                  ? t('finance.incomeForm.dueBeforeSale')
-                  : t('validation.required');
+          : error.rule === 'R-53'
+            ? t('finance.incomeForm.errors.noCashPermission')
+            : field === 'category'
+              ? t('finance.incomeForm.errors.category')
+              : field === 'party'
+                ? t('finance.incomeForm.errors.party')
+                : field === 'dest'
+                  ? t('finance.incomeForm.destNeeded')
+                  : field === 'due'
+                    ? t('finance.incomeForm.dueBeforeSale')
+                    : t('validation.required');
       setErrors({ [field]: message });
       return;
     }
@@ -611,6 +623,11 @@ export function IncomeDrawer({
                   sold: formatKg(stock.soldGram),
                   left: signed(stock.remainingGram),
                 })}
+                {stock.inLotsGram > 0 &&
+                  t('finance.incomeForm.stockLots', {
+                    inLots: formatKg(stock.inLotsGram),
+                    free: formatKg(stock.freeGram),
+                  })}
               </div>
               {stock.overGram > 0 && (
                 <div className="mt-1 text-label leading-[1.45] font-semibold text-warning">
