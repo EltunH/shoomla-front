@@ -53,6 +53,19 @@
 
 ## RESUME HERE (next session)
 
+Latest (2026-11-10, session 3, later): S3 B6 Məsrəf split line groups (D-5) BUILT dab7630: split-line options «{farm} —
+bütün kvartallar (n)» / «{product} bağı — bütün kvartallar (n)» sorted with the kvartals, group line hint instead of rows,
+sorts of the group, saved as {objectGroup, amount, varietyId?} (AN-170); mock keeps the group on the line, Maya splits it
+by area over the active members, closed seasons per group, rows / foreign sort refused. 6 tests (red first), own live
+run 1280 / 390, verify 785, e2e 42/42. Inventory docs/inventory/drafts/finance-expense-split-groups.md. T9: B6 clean
+(1 of 3). B6 gate: round 1 fail (2 risks: Maya member rule, archived kvartals; fixes efbd732, owner question Q79 default a), round 2
+fail (1 risk: virtual season for a product without seasons), closeout 5d56d42; inventory
+docs/inventory/finance-expense-split-groups.md (52 complete). Verify 788, e2e 42/42, T9 clean. Wiki ingest done.
+NOTHING HALF DONE. NEXT: S3 B7 (Maya carry and archive: Y-1 mock R-07g carry-out, Y-3 archived-season Maya view; maps
+wiki/prototype/Finance Maya Logic.md, AN-135, AN-173), same rule. Owner: Q78, Q79 open (defaults applied). Open nits
+from the B6 gate: Sərmayə group count active-only (G-9), the Maya drops an archived kvartal (G-10), explain «Kvartal N»
+naming (G-7).
+
 Latest (2026-11-10, session 3): S3 B4 Anbar figures COMPLETE: gate round 2 fail on two risks (G-8 test, G-9 I-15
 status), closed in `docs/inventory/gates/materials-stock-figures.closeout.md` (`f195108`), wiki ingest `e8920b9`, pushed.
 S3 B5 Gəlir drawer (D-3 lot part, D-4 journal warning, D-6 receivers by kassa-in permission) BUILT `3e784c1` (8 tests,

@@ -984,3 +984,12 @@ Back to [[index]].
   counter restarts (0 of 3).
 - Lesson: run the inventory guard on a draft (`scripts/parity/s3-b5/gate-r2-refs.mjs`) before the gate; round 2 was
   spent on three empty cells. And the Write tool turns a typed `\u00a0` into the character.
+
+## [2026-11-10] build | S3 B6 Məsrəf split lines over kvartal groups (D-5)
+- Built `dab7630` (6 tests red first; live 1280 / 390). Gate round 1 fail on two risks (no bug): the Maya member rule
+  (prototype: not archived and in season on the record date, a sort to every member; owner Q79) and archived kvartals in
+  the group count / sorts / closed seasons (OQ-27 b); fixed `efbd732`. Round 2 fail on one risk: a product with no season
+  row must be in a virtual open season (P:7262-7266); closeout `5d56d42`.
+- Verify 788, e2e 42/42; T9 shadow clean (1 of 3).
+- Lesson: a mock rule copied from one map row missed the helper it calls (`seasonAt` and its virtual season); read the
+  helpers a prototype rule calls before writing the mock.

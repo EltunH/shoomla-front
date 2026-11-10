@@ -5,6 +5,15 @@ tags: [module, finance, kassa]
 ---
 # Finance
 
+> **S3 B6 (2026-11-10): Məsrəf split lines over kvartal groups (D-5).** The split line kvartal list gains «{farm} —
+> bütün kvartallar (n)» and «{product} bağı — bütün kvartallar (n)» (n counts archived kvartals too, OQ-27 b), sorted with
+> the kvartals; a group line shows «Bütün kvartallara aiddir — …» instead of rows, offers the group's sorts and saves as
+> `{objectGroup, amount, varietyId?}` (AN-170). Mock: the list text names the group; the Maya shares it over the members
+> not archived and in season on the record date (no season row = virtual open season), by area, a sort to every member
+> (owner Q79 default a). Build `dab7630`, gate 2 rounds (fixes `efbd732`, closeout `5d56d42`), inventory
+> `docs/inventory/finance-expense-split-groups.md`. Open nits: Sərmayə group count active-only (G-9), the Maya drops an
+> archived kvartal (G-10), explain «Kvartal 2» naming (G-7).
+
 > **S3 B5 (2026-11-10): Gəlir drawer stock line, journal warning, receivers (D-3, D-4, D-6).** The stock line adds
 > « — bunun {n} kq-ı açıq lotlardadır (sərbəst {m} kq)» from the sale preview (`stock.inLotsGram`, `freeGram`, AN-122;
 > n is the lot remainder, equal to the line kg until 17r-4 sales take from lots); the warning box gains the product-wide
