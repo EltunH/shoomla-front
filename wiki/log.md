@@ -1,6 +1,6 @@
 ---
 type: log
-updated: 2026-11-09
+updated: 2026-11-10
 tags: [log]
 ---
 # Log
@@ -911,3 +911,12 @@ Back to [[index]].
   two nits, fixed red / green in `3c362d0`; round 2 pass. Q73 (fields that save on blur stay as they are) and Q74 filed.
 - Lesson: a jsdom test does not see CSS; a busy state needs one live run with the answer held.
 - Verify 725, e2e 42/42. Next: S3 audit group B.
+
+## [2026-11-10] build | S3 B1: «+ İlkin qalıq» (audit F-1)
+- [[Finance]] Kassa: party opening debt from before the system (modal, list, cancel with reason; AN-167 mocked).
+- Own pre-gate run with a layout script on both sides found six layout differences the first «equal» claim had
+  missed (saved / cancel / voided states were never measured); fixed red / green (`e2f9681`).
+- Gate round 1 fail (G-1 cancel colour, G-2 amount separators of `_pnum`, G-4 list read failure, missing rows);
+  fixed `6586b38`. Round 2: R2-1 (stale list after a failed re-read) closed in the closeout (`3274a59`). Q75, Q76 filed.
+- Lesson: measure every state of a dialog (empty, filled, list, cancel view), not only the open one.
+- Verify 743, e2e 42/42 (before the round 1 fixes). Next: S3 B2 (Kassa tab rest: F-2, F-5, M-5).

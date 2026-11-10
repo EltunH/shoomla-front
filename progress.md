@@ -53,6 +53,11 @@
 
 ## RESUME HERE (next session)
 
+Latest (2026-11-10): S3 B1 «+ İlkin qalıq» complete: pre-gate layout fix `e2f9681`, gate round 1 fixes `6586b38`,
+round 2 closeout `3274a59` (inventory `docs/inventory/finance-opening-balance.md`, 46 complete, verify 743). Q75, Q76
+filed. NEXT: B2 Kassa tab rest (F-2, F-5, M-5): live prototype read done (`scripts/parity/s3-b2/proto.mjs`), draft
+`docs/inventory/drafts/finance-kassa-rest.md`, 7 red tests `src/test/financeKassaRest.test.tsx`; then code, own run, gate.
+
 Latest (2026-11-09, end of session): S3 started. B0 done (AN-155..AN-173, `a067e7b`). B1 «+ İlkin qalıq» built
 (`6af81b3`, 13 tests red first, own live run equal at 1280 / 390, inventory `docs/inventory/drafts/finance-opening-balance.md`).
 NEXT: B1 gate round 1 (fresh agent, PARITY_GATE.md; scripts `scripts/parity/s3-b1/`), then move the inventory to

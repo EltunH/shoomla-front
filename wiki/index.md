@@ -12,8 +12,9 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 ## Resume here
 **Latest (2026-11-09 night): Phase S in the repo `task_plan.md`.** S1, S2 and S4 are done and pushed. S4: every
 request button runs through [[useInFlight]] (spinner, one request, the dialog locked while it runs), gate round 2
-pass. S3 audit group B: B0 done (AN-155..AN-173), B1 «+ İlkin qalıq» built, its gate is next (repo `progress.md`). The repo `progress.md`
-«RESUME HERE» has the commit list; open owner questions Q73, Q74 in `MORNING_QUESTIONS.md` (defaults applied).
+pass. S3 audit group B: B0 done (AN-155..AN-173), B1 «+ İlkin qalıq» complete 2026-11-10 (gate 2 rounds + closeout,
+`3274a59`); next B2 Kassa tab rest (F-2, F-5, M-5; draft `docs/inventory/drafts/finance-kassa-rest.md`). The repo `progress.md`
+«RESUME HERE» has the commit list; open owner questions Q73-Q76 in `MORNING_QUESTIONS.md` (defaults applied).
 
 Next session: read [[Start Here]] first (reading order, rules), then continue from this section. **Owner
 2026-11-05, never forget: at most two gate rounds and every bug found and fixed inside them; prototype, code, design

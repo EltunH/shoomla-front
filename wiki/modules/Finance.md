@@ -1,9 +1,16 @@
 ---
 type: module
-updated: 2026-11-09
+updated: 2026-11-10
 tags: [module, finance, kassa]
 ---
 # Finance
+
+> **S3 B1 (2026-11-10): «+ İlkin qalıq».** Alacaq / Verəcək — kənar headers open «İlkin borc qalığı»: a party
+> debt from before the system, to the party balance only (no kassa, cost or maya). Form, the farm's list and the
+> cancel with a reason in one card (`OpeningBalanceDialog.tsx`); the amount reads like the prototype `_pnum`, text
+> after the number refused (Q75 a); a failed list read keeps «Yaz» off. Backend AN-167 (mocked, ledger
+> `activeOpenings`). Inventory `docs/inventory/finance-opening-balance.md`, gate 2 rounds + closeout
+> (`3274a59`). Q76 (row age: last movement vs oldest open item) filed.
 
 > **Phase S2 (2026-11-09, owner answers).** Gəlir «Canlı maya» per orchard × fruit; the maya of sold and the margin
 > cover only the sales with a maya, the rest is named on the card (Q54 a, Q70 a, Q71 a; `c4a39d1`, `11251cb`; AN-100).

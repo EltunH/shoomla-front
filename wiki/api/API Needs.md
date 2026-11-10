@@ -317,7 +317,7 @@ is built):
 | AN-164 | field-work exports `fw`, `tabel` | FW-14 |
 | AN-165 | opening stock import | M-04 |
 | AN-166 | disposal line origin and unit price | M-08 |
-| AN-167 | party opening balance «+ İlkin qalıq» | F-1 |
+| AN-167 | party opening balance «+ İlkin qalıq»: list / create / cancel, audit lines; mocked and built 2026-11-10 (S3 B1) | F-1 |
 | AN-168 | income drawer journal harvest check | D-4 |
 | AN-169 | ÖD receipt linked record | M-5 |
 | AN-170 | Məsrəf split over kvartal groups (extends AN-120) | D-5 |
