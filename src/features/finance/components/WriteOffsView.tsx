@@ -30,7 +30,16 @@ const CHIP: Record<WriteOffCategory, string> = {
  * the server's sums. A row opens its detail; writers set a value and delete (17p-2); the new record is 17p-3, CSV the
  * export (AN-115).
  */
-export function WriteOffsView({ farmId, canWrite }: { farmId: string | null; canWrite: boolean }) {
+export function WriteOffsView({
+  farmId,
+  canWrite,
+  exportRequest = 0,
+}: {
+  farmId: string | null;
+  canWrite: boolean;
+  /** Counts the header «İxrac» clicks on this tab: each one opens the export drawer (P:17129, gate G-1). */
+  exportRequest?: number;
+}) {
   const { t } = useTranslation();
   const [open, setOpen] = useState<{
     kind: 'detail' | 'value' | 'delete';
@@ -38,6 +47,12 @@ export function WriteOffsView({ farmId, canWrite }: { farmId: string | null; can
   } | null>(null);
   const [category, setCategory] = useState<WriteOffCategory | null>(null);
   const [isExportOpen, setIsExportOpen] = useState(false);
+  // React's «adjust state on change»: a new header click opens the drawer.
+  const [seenRequest, setSeenRequest] = useState(exportRequest);
+  if (seenRequest !== exportRequest) {
+    setSeenRequest(exportRequest);
+    setIsExportOpen(true);
+  }
   const { farms } = useCurrentUser();
   const [search, setSearch] = useState('');
   const [from, setFrom] = useState('');

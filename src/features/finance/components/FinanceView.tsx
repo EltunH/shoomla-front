@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { useFarmLockDates, useSelectedFarm } from '@/features/farm-scope';
 import { formatDate } from '@/shared/lib/format';
+import { ExportDrawer } from '@/features/exports';
 import { Button, ComingSoon, PageHeader } from '@/shared/ui';
 import { financePermissions } from '../permissions';
 import { toFinanceTab, type FinanceTab } from '../tabs';
@@ -107,6 +108,9 @@ export function FinanceView() {
     | null
   >(null);
   const [isLockOpen, setIsLockOpen] = useState(false);
+  const [isExportOpen, setIsExportOpen] = useState(false);
+  // The Ziyan tab opens its own drawer, with the journal filters it holds (gate G-1).
+  const [exportRequest, setExportRequest] = useState(0);
   // A lot just created opens its card, like the prototype (P:12216).
   const [createdLot, setCreatedLot] = useState<{
     id: string;
@@ -180,7 +184,14 @@ export function FinanceView() {
       body = <StorageLotsView key={view} farmId={farmId} />;
       break;
     case 'write-offs':
-      body = <WriteOffsView key={view} farmId={farmId} canWrite={permissions.canWrite} />;
+      body = (
+        <WriteOffsView
+          key={view}
+          farmId={farmId}
+          canWrite={permissions.canWrite}
+          exportRequest={exportRequest}
+        />
+      );
       break;
     default:
       // Every tab has its body: a new one fails the typecheck here until it gets one.
@@ -194,13 +205,19 @@ export function FinanceView() {
         {...(subtitle ? { subtitle: t(subtitle) } : {})}
         actions={
           <>
-            {/* Finance export is not built in the backend (AN-115). */}
-            <ComingSoon className="*:flex-1">
-              <Button variant="secondary" disabled>
-                <FileOutput aria-hidden className="size-[15px]" />
-                {t('finance.export')}
-              </Button>
-            </ComingSoon>
+            {/* P:274-276, P:17127-17129: the export drawer, on the Ziyan journal with its filters on that tab and on
+                «Maliyyə qeydləri» elsewhere (its file is AN-115). */}
+            <Button
+              variant="secondary"
+              onClick={() =>
+                tab === 'write-offs'
+                  ? setExportRequest((count) => count + 1)
+                  : setIsExportOpen(true)
+              }
+            >
+              <FileOutput aria-hidden className="size-[15px]" />
+              {t('finance.export')}
+            </Button>
             {permissions.canWrite && primary && LIVE.has(tab) && (
               <Button size="page" onClick={() => setDrawer({ kind: DRAWER_OF[tab] ?? 'expense' })}>
                 <Plus aria-hidden className="size-[15px]" />
@@ -227,6 +244,15 @@ export function FinanceView() {
         isLocked={differ || first !== null}
         onLockOpen={() => setIsLockOpen(true)}
       />
+      {isExportOpen && (
+        <ExportDrawer
+          initialType="fin"
+          farmName={farms.find((farm) => farm.id === farmId)?.name ?? null}
+          query={farmId ? { farmId } : {}}
+          seesMoney
+          onClose={() => setIsExportOpen(false)}
+        />
+      )}
       {isLockOpen && <PeriodLockDialog farmId={farmId} onClose={() => setIsLockOpen(false)} />}
       {body}
       {drawer?.kind === 'cash' && (

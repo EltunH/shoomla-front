@@ -58,6 +58,9 @@ export function ExportDrawer({
     queryKey: exportKeys.preview(type, query),
     queryFn: ({ signal }) => exportsApi.preview(type, query, signal),
     enabled: isBuilt,
+    // Gate G-2: the count is read again on every open, never an older answer (P:14279 counts live).
+    staleTime: 0,
+    gcTime: 0,
   });
   const inFlight = useInFlight();
 
@@ -119,6 +122,12 @@ export function ExportDrawer({
         )}
         {isBuilt && preview.isError && (
           <ErrorState error={preview.error} onRetry={() => void preview.refetch()} />
+        )}
+        {isBuilt && preview.isPending && (
+          // Gate G-7: the hint box says it is counting while the backend answers.
+          <p className="rounded-[10px] border border-border bg-canvas px-[13px] py-[10px] text-[12px] leading-[1.55] text-subtle">
+            {t('exports.counting')}
+          </p>
         )}
         {isBuilt && preview.data && (
           // P:5735: the hint box.

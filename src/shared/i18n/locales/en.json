@@ -3338,6 +3338,7 @@
     "cancel": "Cancel",
     "download": "Export",
     "done": "CSV downloaded — opens in Excel",
-    "failed": "The file was not prepared — try again."
+    "failed": "The file was not prepared — try again.",
+    "counting": "Counting rows…"
   }
 }

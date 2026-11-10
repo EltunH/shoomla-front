@@ -1,5 +1,6 @@
 import { http } from 'msw';
-import { formatDate, formatQuantity } from '@/shared/lib/format';
+import { todayIso } from '@/features/plantings';
+import { formatDate } from '@/shared/lib/format';
 import { env } from '@/shared/config/env';
 import { apiError, ok } from '../respond';
 import { guard, seesMoney } from '../session';
@@ -40,10 +41,11 @@ function ziyanRows(request: Request, farmIds: string[]) {
     CATEGORY[row.category],
     row.object,
     row.description ?? '',
+    // P:13736, P:14248: trees grouped by `thou` (plain space), other quantities the raw number with a dot.
     row.treeCount !== null
-      ? `${String(row.treeCount)} ağac`
+      ? `${String(row.treeCount).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} ağac`
       : row.quantityMilli !== null
-        ? formatQuantity(row.quantityMilli, row.unit)
+        ? [String(row.quantityMilli / 1000), row.unit].filter(Boolean).join(' ')
         : '',
     row.value !== null && row.value > 0 ? String(row.value / 100) : '',
     row.reason ?? '',
@@ -96,7 +98,8 @@ export const exportHandlers = [
     if (denied) return denied;
     const result = rowsOf(request);
     if (result.error) return result.error;
-    const today = new Date().toISOString().slice(0, 10);
+    // The local day like `_todayIso()` (P:7977, gate G-9).
+    const today = todayIso();
     return ok({
       fileName: `agri-${NAMES[result.type] ?? result.type}-${today}.csv`,
       content: `\uFEFF${result.rows.map((line) => line.map(quote).join(';')).join('\r\n')}`,

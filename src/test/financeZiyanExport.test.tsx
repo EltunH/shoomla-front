@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { todayIso } from '@/features/plantings';
+import { db } from '@/mocks/db';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
 import { holdRequests, recordRequests, slowDoubleClick } from './requests';
@@ -111,11 +112,77 @@ test('I-10: «İxrac et» sends one request on a slow double click and keeps the
   await user.click(csvButton());
   const drawer = within(await screen.findByRole('dialog', { name: 'Hesabat ixracı' }));
   await drawer.findByText(/ · \d+ sətir\./);
-  const release = holdRequests('get' as never, '/exports');
+  const release = holdRequests('get' as never, '/v1/exports');
   await slowDoubleClick(drawer.getByRole('button', { name: 'İxrac et' }));
   expect(drawer.getByRole('button', { name: 'İxrac et' })).toBeDisabled();
   expect(drawer.getByRole('button', { name: 'Ləğv et' })).toBeDisabled();
   release();
   expect(await screen.findByText('CSV yükləndi — Excel-də açılır')).toBeVisible();
   expect(files).toHaveLength(1);
+});
+
+// Gate round 1 (docs/inventory/gates/finance-ziyan-export.md).
+test('G-1: the header «İxrac» on the Ziyan tab opens the drawer on the journal with its filters', async () => {
+  const previews = recordRequests('GET', /\/exports\/preview$/);
+  const { user } = await openJournal();
+  await user.click(screen.getByRole('button', { name: /^Material · / }));
+  await user.click(screen.getByRole('button', { name: t('finance.export') }));
+  const drawer = within(await screen.findByRole('dialog', { name: 'Hesabat ixracı' }));
+  expect(drawer.getByRole('combobox', { name: 'Hesabat tipi' })).toHaveValue('ziyan');
+  await waitFor(() => expect(previews.at(-1)).toContain('category=MATERIAL'));
+});
+
+test('G-2, G-7: the count is read again on every open, «sayılır…» meanwhile; G-3, G-4: file quantities as the prototype', async () => {
+  db.writeOffs.push(
+    {
+      id: 'wo-x1',
+      farmId: 'f1',
+      businessDate: '2026-10-01',
+      category: 'OTHER',
+      parcelId: null,
+      description: 'Yağ',
+      quantityMilli: 500,
+      unit: 'litr',
+      value: null,
+      reason: null,
+      materialId: null,
+      machineId: null,
+      createdByName: 'Elçin Şəfa',
+      createdAt: '2026-10-01T10:00:00Z',
+    },
+    {
+      id: 'wo-x2',
+      farmId: 'f1',
+      businessDate: '2026-10-02',
+      category: 'OTHER',
+      parcelId: null,
+      description: 'Yeşik',
+      quantityMilli: 1_500_000,
+      unit: 'ədəd',
+      value: null,
+      reason: null,
+      materialId: null,
+      machineId: null,
+      createdByName: 'Elçin Şəfa',
+      createdAt: '2026-10-02T10:00:00Z',
+    },
+  );
+  const { user } = await openJournal();
+  await user.click(csvButton());
+  let drawer = within(await screen.findByRole('dialog', { name: 'Hesabat ixracı' }));
+  const first = await drawer.findByText(/ · (\d+) sətir\./);
+  const count = Number(/ · (\d+) sətir/.exec(first.textContent)?.[1]);
+  await user.click(drawer.getByRole('button', { name: 'Ləğv et' }));
+  db.writeOffs.push({ ...db.writeOffs.at(-1)!, id: 'wo-x3', createdAt: '2026-10-03T10:00:00Z' });
+  const release = holdRequests('get' as never, '/v1/exports/preview');
+  await user.click(csvButton());
+  drawer = within(await screen.findByRole('dialog', { name: 'Hesabat ixracı' }));
+  expect(await drawer.findByText(t('exports.counting'))).toBeVisible();
+  release();
+  expect(await drawer.findByText(new RegExp(` · ${count + 1} sətir\\.`))).toBeVisible();
+  await user.click(drawer.getByRole('button', { name: 'İxrac et' }));
+  await waitFor(() => expect(saved.find((item) => item.text)).toBeDefined());
+  const file = saved.find((item) => item.text)!.text;
+  expect(file).toContain('"Yağ";"";"0.5 litr"');
+  expect(file).toContain('"Yeşik";"";"1500 ədəd"');
 });

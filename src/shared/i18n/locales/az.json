@@ -3338,6 +3338,7 @@
     "cancel": "Ləğv et",
     "download": "İxrac et",
     "done": "CSV yükləndi — Excel-də açılır",
-    "failed": "Fayl hazırlanmadı — yenidən cəhd edin."
+    "failed": "Fayl hazırlanmadı — yenidən cəhd edin.",
+    "counting": "Sətirlər sayılır…"
   }
 }
