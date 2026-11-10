@@ -125,7 +125,8 @@ export function ExportDrawer({
         )}
         {isBuilt && preview.isPending && (
           // Gate G-7: the hint box says it is counting while the backend answers.
-          <p className="rounded-[10px] border border-border bg-canvas px-[13px] py-[10px] text-[12px] leading-[1.55] text-subtle">
+          // Gate R2-4: muted, not subtle, for AA contrast on the canvas.
+          <p className="rounded-[10px] border border-border bg-canvas px-[13px] py-[10px] text-[12px] leading-[1.55] text-muted">
             {t('exports.counting')}
           </p>
         )}

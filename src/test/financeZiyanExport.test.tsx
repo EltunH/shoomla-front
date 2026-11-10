@@ -186,3 +186,22 @@ test('G-2, G-7: the count is read again on every open, «sayılır…» meanwhil
   expect(file).toContain('"Yağ";"";"0.5 litr"');
   expect(file).toContain('"Yeşik";"";"1500 ədəd"');
 });
+
+// Gate round 2 closeout.
+test('R2-1, R2-3: the header «İxrac» opens «Maya dəyəri cədvəli» on the Maya tab and carries its title (P:17128-17129)', async () => {
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(`${MODULE_PATHS.finance}?tab=cost-price`);
+  const header = await screen.findByRole('button', { name: t('finance.export') });
+  expect(header).toHaveAttribute('title', 'Bu tabın hesabatını CSV kimi çıxar');
+  await user.click(header);
+  const drawer = within(await screen.findByRole('dialog', { name: 'Hesabat ixracı' }));
+  expect(drawer.getByRole('combobox', { name: 'Hesabat tipi' })).toHaveValue('maya');
+});
+
+test('R2-2: the header «İxrac» does not stretch on a phone when it is the last action', async () => {
+  signInAs('baxis@shoomla.az');
+  renderApp(`${MODULE_PATHS.finance}?tab=write-offs`);
+  expect(await screen.findByRole('button', { name: t('finance.export') })).toHaveClass(
+    'max-md:grow-0!',
+  );
+});

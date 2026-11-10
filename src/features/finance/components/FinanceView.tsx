@@ -205,10 +205,13 @@ export function FinanceView() {
         {...(subtitle ? { subtitle: t(subtitle) } : {})}
         actions={
           <>
-            {/* P:274-276, P:17127-17129: the export drawer, on the Ziyan journal with its filters on that tab and on
-                «Maliyyə qeydləri» elsewhere (its file is AN-115). */}
+            {/* P:274-276, P:17127-17129: the export drawer, on the Ziyan journal with its filters on that tab, on
+                «Maya dəyəri cədvəli» on Maya and on «Maliyyə qeydləri» elsewhere (their files are AN-115). Alone in the
+                header on a phone it keeps its width (P:275, gate R2-2). */}
             <Button
               variant="secondary"
+              title={t('finance.exportTitle')}
+              className="max-md:grow-0! max-md:basis-auto!"
               onClick={() =>
                 tab === 'write-offs'
                   ? setExportRequest((count) => count + 1)
@@ -246,7 +249,7 @@ export function FinanceView() {
       />
       {isExportOpen && (
         <ExportDrawer
-          initialType="fin"
+          initialType={tab === 'cost-price' ? 'maya' : 'fin'}
           farmName={farms.find((farm) => farm.id === farmId)?.name ?? null}
           query={farmId ? { farmId } : {}}
           seesMoney

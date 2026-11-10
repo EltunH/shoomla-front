@@ -3311,7 +3311,8 @@
       "receivedBy": "received by: {{name}}",
       "info": "«Collect payment» closes EXACTLY this record (targeted receipt). A deposit is paid in advance at the sale: the sale is booked as a FULL debt, the deposit goes into the cash box at once and reduces this record's debt; its receipts are above and in the book.",
       "pay": "Collect payment"
-    }
+    },
+    "exportTitle": "Export this tab's report as CSV"
   },
   "exports": {
     "title": "Report export",

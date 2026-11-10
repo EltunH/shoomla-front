@@ -3311,7 +3311,8 @@
       "receivedBy": "qəbul edən: {{name}}",
       "info": "«Ödəniş al» düyməsi MƏHZ bu qeydi bağlayır (hədəfli ÖD). Beh — satış anında alınan qabaqcadan ödənişdir: satış TAM borc yazılır, beh dərhal kassaya girir və bu qeydin borcunu azaldır; qəbzləri yuxarıdadır, kitabda da görünür.",
       "pay": "Ödəniş al"
-    }
+    },
+    "exportTitle": "Bu tabın hesabatını CSV kimi çıxar"
   },
   "exports": {
     "title": "Hesabat ixracı",
