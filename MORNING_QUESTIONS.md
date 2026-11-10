@@ -734,7 +734,9 @@ Letters refer to each question's default (a) and alternatives (b, c).
 - Every button that sends a request disables at the click, shows a spinner inside and re-enables after the answer;
   no button sends twice. `task_plan.md` Phase S item S4.
 
-### Q73 - S4: fields that save on change / blur (not buttons) - OPEN (default applied)
+### Q73 - S4: fields that save on change / blur (not buttons) - ANSWERED 2026-11-10 (a)
+
+- Owner answer 2026-11-10: a (the default already applied; no code change).
 
 - Three controls send a request without a button: the harvest window dates in «Alma · {sort}» (RB-27, every changed
   date saves), «məhsuldar:» year on blur in the seasons panel (RB-28) and «Xatırlatma (gün)» on blur in the shipment
@@ -742,7 +744,9 @@ Letters refer to each question's default (a) and alternatives (b, c).
 - Default applied: a) leave them as they are (the rule names buttons; no spinner in a field). Alternatives: b) grey
   the field while it saves (RB-27, RB-28 like RB-44); c) b plus a small spinner at the field end.
 
-### Q74 - S4: «Ləğv» / close while a request runs - OPEN (default applied)
+### Q74 - S4: «Ləğv» / close while a request runs - ANSWERED 2026-11-10 (a)
+
+- Owner answer 2026-11-10: a (the default already applied; no code change).
 
 - The rule says the button greys and spins; it does not say whether the dialog may be closed meanwhile. 17 dialogs
   could be closed mid-request (their result toast was then lost or shown after the close).
@@ -750,7 +754,9 @@ Letters refer to each question's default (a) and alternatives (b, c).
   ConfirmDialog already did; the dialog closes on success as before. Alternative: b) allow the close and keep the
   result toast (the old season close / reopen behaviour, gate G-1).
 
-### Q75 - S3 B1: «+ İlkin qalıq» amount with text after the number - OPEN (default applied)
+### Q75 - S3 B1: «+ İlkin qalıq» amount with text after the number - ANSWERED 2026-11-10 (a)
+
+- Owner answer 2026-11-10: a (the default already applied; no code change).
 
 - The prototype reads the amount like every money field (`_pnum`, P:8379-8381): it keeps the leading number and drops
   the rest, so «12abc» saves 12 ₼, «+5» 5 ₼, «1e3» 1 ₼, and «0,001» saves an opening of 0 ₼ (gate G-3).
@@ -758,14 +764,18 @@ Letters refer to each question's default (a) and alternatives (b, c).
   every separator rule of `_pnum` is kept: «1.234.567», «1,250.50», «5.», «.5»). Alternative: b) take the leading
   number like the prototype.
 
-### Q76 - Alacaq / Verəcək age: last movement or oldest open item? - OPEN (default applied)
+### Q76 - Alacaq / Verəcək age: last movement or oldest open item? - ANSWERED 2026-11-10 (a)
+
+- Owner answer 2026-11-10: a (the default already applied; no code change).
 
 - The prototype ages a party row by its last movement (P:8331); the backend spec ages it by the oldest open item
   (S9:176, mocked so). After an opening dated today the app shows «son hərəkət 10.11.2026 · 90+ gün» (gate G-7).
 - Default applied: a) keep the backend spec (oldest open item; the bucket says how old the debt is). Alternative:
   b) the prototype's last movement. Goes to the backend team either way.
 
-### Q77 - S3 B3: Ziyan «Material», the kvartal changed after a material was picked - OPEN (default applied)
+### Q77 - S3 B3: Ziyan «Material», the kvartal changed after a material was picked - ANSWERED 2026-11-10 (a)
+
+- Owner answer 2026-11-10: a (the default already applied; no code change).
 
 - Prototype (P:13853): the picked material name stays; the new source (stock or the kvartal's field material) has no
   such row, so «Qalıqdan çox …» and the FIFO hint vanish, the save turns green and writes a «yararsız» row that takes

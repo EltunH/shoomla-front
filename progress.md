@@ -53,6 +53,13 @@
 
 ## RESUME HERE (next session)
 
+Latest (2026-11-10, toolchain session): owner answered Q73-Q77 «a» (= the defaults, no code change). Toolchain
+switched (ADR 0007, plan `docs/plans/toolchain-oxlint-tsrs.md` T1-T8 complete): `npm run lint` = Oxlint with type-aware
+rules on tsrs-lint, `npm run typecheck` = tsrs, `npm run toolchain:check` in verify (26 expected errors must fire).
+Verify 124 s (was 306-416 s), 771 tests, e2e 42/42. Open: T9 = at each Shoomla slice end also run
+`npm run lint:eslint` (shadow) and `npm run typecheck:tsc`; after 3 slices with no difference remove ESLint. Shoomla
+work is unchanged: NEXT is still S3 B4 gate round 2 (the «OPEN WORK» note below), then S3 B5.
+
 Latest (2026-11-10, session end, OPEN WORK): S3 B4 Anbar figures (M-07, M-08) is HALF WAY through its gate.
 Built `686b687`; gate round 1 FAIL (`docs/inventory/gates/materials-stock-figures.md`, G-1 .. G-7); round 1 fixes
 `b46ace3` (G-2 no frontend merge per Q40 a, G-4 money masking, G-5 oldest first red / green; G-1 api-need AN-172 row

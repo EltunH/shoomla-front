@@ -946,3 +946,12 @@ Back to [[index]].
 - Lesson: a held-request test helper path without `/v1` held nothing and the test still passed; check that a hold
   really holds (busy state visible) before trusting the test.
 - Verify 766, e2e 42/42. Next: S3 B4 Anbar figures (M-07, M-08).
+
+## [2026-11-10] decision | Toolchain: Oxlint + tsrs-lint, tsrs (ADR 0007)
+- Measured first (clone, Job Object peaks): ESLint 97-149 s and out of memory at 8x; tsc 26-37 s; vitest default 6.5-6.8
+  GB peak. Owner chose «Variant 2»: Oxlint with type-aware rules on tsrs-lint, typecheck on tsrs.
+- `npm run toolchain:check` (in verify) writes broken files and fails unless 26 expected errors fire; seen red three
+  ways (rule removed, engine missing, strict option off) and once more by itself (a git-ignored probe folder).
+- Oxlint found 9 things ESLint did not: 8 async MSW listeners in tests, 1 clock call in a render; fixed.
+- Verify 124 s (was 306-416 s), 771 tests, e2e 42/42. ESLint shadow (`lint:eslint`) for three slices, then removal (T9).
+- Lesson: Oxlint picks its type-aware engine silently (it switched to tsrs-lint once tsrs was installed); name it.

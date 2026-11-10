@@ -17,6 +17,7 @@ text: `C:\Users\user\Desktop\Shoomla Front\docs\adr\`. All other decisions: [[De
 | 0004 | Access token in memory, refresh token in an httpOnly cookie | accepted 2026-10-26, revised 2026-10-27 |
 | 0005 | Registry form is a modal, not a drawer | accepted 2026-10-26, confirmed 2026-10-27 |
 | 0006 | Mobile breakpoint 820px, CSS only | accepted 2026-10-26 |
+| 0007 | Lint on Oxlint + tsrs-lint, type check on tsrs; gate self-check | accepted 2026-11-10 |
 
 ## 0001 - Vite SPA and one tool per job
 
@@ -117,3 +118,15 @@ Source: `docs\adr\0005-registry-form-modal.md`; `MORNING_QUESTIONS.md` Q4.
 Source: `docs\adr\0006-breakpoint-820.md`; `findings.md`.
 
 Question ids: [[Open Questions]].
+
+## 0007 - Lint on Oxlint + tsrs-lint, type check on tsrs
+
+- **Status:** accepted (2026-11-10, owner choice «Variant 2» after measurements).
+- **Context:** verify took 306-416 s with a 6.6-6.8 GB peak on this machine; ESLint (97-149 s) ran out of memory on a
+  synthetic 8x code base, and typescript-eslint caps TypeScript below 6.1.
+- **Decision:** `npm run lint` = Oxlint with type-aware rules on tsrs-lint (`scripts/lint.mjs` names the engine);
+  `npm run typecheck` = tsrs (`scripts/typecheck.mjs`); `npm run toolchain:check` in verify proves 26 expected errors
+  are still caught. TypeScript 6.0.3 stays for the editor and `typecheck:tsc`; ESLint stays as a shadow
+  (`lint:eslint`) for three slices.
+- **Result:** verify 124 s on the same machine; ESLint and Oxlint both 0 findings after 9 fixes Oxlint found first.
+- Source: `docs/adr/0007-oxlint-tsrs-toolchain.md`, `docs/plans/toolchain-oxlint-tsrs.md`.

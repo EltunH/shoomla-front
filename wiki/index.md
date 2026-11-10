@@ -10,6 +10,10 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
+**Toolchain (2026-11-10, ADR 0007):** `npm run lint` is Oxlint + tsrs-lint, `npm run typecheck` is tsrs,
+`npm run toolchain:check` runs in verify; at each slice end also run `npm run lint:eslint` (shadow, task T9 in
+`docs/plans/toolchain-oxlint-tsrs.md`).
+
 **Latest (2026-11-09 night): Phase S in the repo `task_plan.md`.** S1, S2 and S4 are done and pushed. S4: every
 request button runs through [[useInFlight]] (spinner, one request, the dialog locked while it runs), gate round 2
 pass. S3 audit group B: B0 done (AN-155..AN-173), B1 «+ İlkin qalıq» complete 2026-11-10 (gate 2 rounds + closeout,

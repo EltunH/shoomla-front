@@ -16,13 +16,13 @@ Follow this page and new code will fit. Neighbours: [[Frontend Overview]] (stack
 |---|---|---|
 | Install | `npm install` | Node >= 22.12 (`engines`) |
 | Dev server | `npm run dev` | `vite --open`, http://localhost:5173, MSW mock backend on (`.env.development`: `VITE_API_MOCKING=true`, `VITE_API_BASE_URL=http://localhost:3000`) |
-| Typecheck | `npm run typecheck` | `tsc --noEmit` on `tsconfig.json` and `tsconfig.node.json` |
-| Lint | `npm run lint` | `eslint . --max-warnings 0` (import boundaries included) |
+| Typecheck | `npm run typecheck` | tsrs `--noEmit` on `tsconfig.json` and `tsconfig.node.json` (ADR 0007); `typecheck:tsc` = TypeScript 6 cross-check |
+| Lint | `npm run lint` | Oxlint, type-aware rules on tsrs-lint, `--deny-warnings` (import boundaries included, ADR 0007); `lint:eslint` = shadow |
 | Format | `npm run format` / `format:check` | Prettier: single quotes, semicolons, trailing commas, `printWidth: 100` |
 | Tests | `npm run test` / `test:watch` | Vitest + RTL + MSW (node) |
 | i18n parity | `npm run i18n:check` | `scripts/check-i18n.mjs`: every locale has exactly the keys of `az.json` (today: `en: ok (880 keys)`) |
 | Build | `npm run build` | output `dist/` |
-| Full gate | `npm run verify` | typecheck + lint + i18n:check + test + build; required before every commit |
+| Full gate | `npm run verify` | typecheck + lint + toolchain:check + i18n:check + guards + test + build; required before every commit |
 | E2E | `npm run e2e` | Playwright; first run `npx playwright install chromium` |
 
 Demo logins (mock only): `sahib@`, `muhasib@`, `menecer@`, `aqronom@`, `operator@`, `baxis@` + `shoomla.az`, password
@@ -447,8 +447,8 @@ Source: `CONTRIBUTING.md` «Naming», «Code rules»; observed across `src/featu
 
 - Conventional Commits with a scope where useful: `feat(field-work): ...`, `fix(ui): ...`, `docs: ...`,
   `chore: ...` (see `git log`). Commit only with a green `npm run verify`.
-- Husky `pre-commit`: `npx lint-staged` (eslint `--max-warnings 0` + prettier on `*.ts,tsx`; prettier on
-  `json,md,css,mjs,js`) then `npm run typecheck`.
+- Husky `pre-commit`: `npx lint-staged` (Oxlint via `scripts/lint.mjs` + prettier on `*.ts,tsx`; prettier on
+  `json,md,css,mjs,js`) then `npm run verify` when code is staged (ADR 0007).
 - Branches `feat/...`, `fix/...`, `chore/...`; review tags `bug / risk / nit / q`; architecture decisions as ADRs in
   `docs/adr/` ([[ADR Index]], [[Decision Log]]).
 - A phase is done only when the wiki is updated (see vault `CLAUDE.md` «Ingest»).

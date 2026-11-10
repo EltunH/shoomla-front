@@ -44,12 +44,12 @@ Sources: `C:\Users\user\Desktop\Shoomla Front\CLAUDE.md`; `docs\adr\0001-vite-sp
 |---|---|---|
 | Install | `npm install` | Node >= 22.12 |
 | Dev server | `npm run dev` | http://localhost:5173, MSW mock backend on (`.env.development`: `VITE_API_MOCKING=true`); opens the browser (`vite --open`, owner choice 2026-10-28) |
-| Typecheck | `npm run typecheck` | app + node tsconfigs |
-| Lint | `npm run lint` | ESLint, zero warnings, import boundaries |
+| Typecheck | `npm run typecheck` | tsrs, app + node tsconfigs (ADR 0007) |
+| Lint | `npm run lint` | Oxlint + tsrs-lint, zero warnings, import boundaries |
 | Tests | `npm run test` | Vitest + RTL + MSW (node) |
 | i18n parity | `npm run i18n:check` | az is the source locale |
 | Build | `npm run build` | output `dist/` |
-| Full gate | `npm run verify` | typecheck + lint + i18n + test + build |
+| Full gate | `npm run verify` | typecheck + lint + toolchain:check + i18n + guards + test + build |
 | E2E | `npm run e2e` | Playwright on the dev server (starts `npx vite`, so tests open no browser window); first run `npx playwright install chromium` |
 
 Sources: `C:\Users\user\Desktop\Shoomla Front\CLAUDE.md` «Commands»; `package.json` scripts; `.env.development`;

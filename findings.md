@@ -123,3 +123,15 @@ says two).
 - S3 gate G-9 (mock gap): Fuji shows 371 ₼ / 0,3711 ₼/kq in the sort modal (plantings `SEASON_MAYA`) and 235,57 ₼ /
   0,2356 ₼/kq in Maliyyə › Xərc-izahat (finance maya seed). Two seeds, one backend figure in production; the app only
   formats what each read returns.
+
+## 2026-11-10 - Toolchain measured, Oxlint + tsrs-lint + tsrs chosen (ADR 0007)
+
+- Measured in a clone (Job Object peak of the process tree): verify 306-416 s, 6.6-6.8 GB peak; the peak is vitest
+  (default ~15 workers, 6.5 GB; 8 workers 4.0 GB, +13..59 s), not TypeScript. ESLint 97-149 s, out of memory at a
+  synthetic 8x code base. TS 7.0.2 used more memory than TS 6 (4 parallel checkers). App runtime is unaffected by any
+  of these tools: Vite builds without type checking; browser heap 36-40 MB (dev), bundle 2.4 MB JS, largest chunk 723 KB.
+- Owner chose «Variant 2». Oxlint found 9 real issues ESLint missed (async MSW listeners, a clock call in render).
+- Oxlint picks its type-aware engine silently (switched to tsrs-lint once tsrs was installed): `scripts/lint.mjs`
+  names it. Oxlint skips git-ignored paths. Oxlint and tsrs-lint share a versioned protocol: bump together.
+- Not done (owner to decide): vitest `maxWorkers` (RAM -2.5 GB; one test failed once under load with 8 workers,
+  not identified), a bundle-size budget, moving the full verify from pre-commit to CI.

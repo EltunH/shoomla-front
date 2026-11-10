@@ -14,7 +14,7 @@ Radix primitives wrapped in `shared/ui`, Zustand (client state), TanStack Query 
 React Hook Form + Zod, react-i18next, lucide-react, Vitest + RTL + MSW, Playwright. Why: [[ADR Index]].
 
 ## Architecture in one paragraph
-`app -> pages -> features -> shared`, enforced by ESLint boundaries. Each product module is one feature folder with a
+`app -> pages -> features -> shared`, enforced by the boundaries rule (Oxlint, ADR 0007). Each product module is one feature folder with a
 public `index.ts`. All HTTP goes through `shared/api/apiClient.ts` (envelope, ApiError, token refresh). The backend
 calculates; the frontend formats. Until `openapi.json` exists the contract is Zod schemas + MSW handlers
 ([[API Needs]] AN-0).
