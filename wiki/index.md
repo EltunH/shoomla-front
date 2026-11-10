@@ -13,7 +13,7 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 **Latest (2026-11-09 night): Phase S in the repo `task_plan.md`.** S1, S2 and S4 are done and pushed. S4: every
 request button runs through [[useInFlight]] (spinner, one request, the dialog locked while it runs), gate round 2
 pass. S3 audit group B: B0 done (AN-155..AN-173), B1 «+ İlkin qalıq» complete 2026-11-10 (gate 2 rounds + closeout,
-`3274a59`); B2 Kassa tab rest complete 2026-11-10 (gate round 2 pass); B3 complete 2026-11-10 (F2-02 field material, F2-10 export drawer; each gate 2 rounds + closeout); next B4 Anbar figures (M-07, M-08). The repo `progress.md`
+`3274a59`); B2 Kassa tab rest complete 2026-11-10 (gate round 2 pass); B3 complete 2026-11-10 (F2-02 field material, F2-10 export drawer; each gate 2 rounds + closeout); B4 Anbar figures (M-07, M-08) built, gate round 1 fixed (`b46ace3`), gate round 2 still to run (repo `progress.md` «RESUME HERE»). The repo `progress.md`
 «RESUME HERE» has the commit list; open owner questions Q73-Q76 in `MORNING_QUESTIONS.md` (defaults applied).
 
 Next session: read [[Start Here]] first (reading order, rules), then continue from this section. **Owner

@@ -53,6 +53,18 @@
 
 ## RESUME HERE (next session)
 
+Latest (2026-11-10, session end, OPEN WORK): S3 B4 Anbar figures (M-07, M-08) is HALF WAY through its gate.
+Built `686b687`; gate round 1 FAIL (`docs/inventory/gates/materials-stock-figures.md`, G-1 .. G-7); round 1 fixes
+`b46ace3` (G-2 no frontend merge per Q40 a, G-4 money masking, G-5 oldest first red / green; G-1 api-need AN-172 row
+I-9, G-3 api-need AN-87 row I-6, G-6 rows I-11 .. I-15; G-7 nit). Verify 771, e2e 42/42 (before the fixes).
+NEXT, in order: (1) run `npm run e2e`; (2) gate ROUND 2 for B4 (fresh worker-deep agent, PARITY_GATE.md «Round limit»,
+re-check G-1 .. G-7 + every control that reads the changed data; scripts `scripts/parity/s3-b4/gate-*.mjs`); (3) close
+what round 2 leaves with fix + red / green test in `docs/inventory/gates/materials-stock-figures.closeout.md`, or on
+pass move the inventory `docs/inventory/drafts/materials-stock-figures.md` to `docs/inventory/` (Status: complete,
+Gate: line), `npm run guards`; (4) wiki ingest (Finance / Materials module page, log, index «Resume here», API Needs
+AN-166 / AN-172); (5) owner questions Q75, Q76, Q77 (MORNING_QUESTIONS.md, defaults applied) — apply any answer
+that differs from the default with its own red / green test; (6) then S3 B5 (Gəlir drawer: D-3, D-4, D-6).
+
 Latest (2026-11-10, end): S3 B1, B2, B3 complete and pushed. B3 part 2 F2-10 (`04024ce`, gate fixes `f138cef`,
 closeout `fc53ea2`; shared `src/features/exports/`, inventory `docs/inventory/finance-ziyan-export.md`); 49 complete
 inventories, verify 766. Open owner questions Q75, Q76, Q77 (defaults applied). NEXT: S3 B4 Anbar figures (M-07 two
