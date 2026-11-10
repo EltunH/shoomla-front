@@ -87,7 +87,10 @@ export type CashOperation = {
 };
 
 export type ExpenseLine = {
-  parcelId: string;
+  /** Null on a group line (AN-170). */
+  parcelId: string | null;
+  /** A split-line group: `ALL` or a product id (AN-170); absent / null = one kvartal. */
+  objectGroup?: string | null;
   varietyId: string | null;
   rowRanges: string | null;
   amount: number;

@@ -2511,6 +2511,7 @@
       "allVarieties": "— bütün sortlar",
       "noVariety": "Uyğun sort tapılmadı.",
       "rowsPlaceholder": "cərgə — məs. 1-15 (istəyə görə)",
+      "groupHint": "Bütün kvartallara aiddir — sonradan sortlara yığım çəkisi ilə bölünəcək",
       "lineParcel": "Kvartal — sətir {{n}}",
       "lineAmount": "Məbləğ — sətir {{n}}",
       "lineVariety": "Sort — sətir {{n}}",

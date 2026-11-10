@@ -1044,7 +1044,9 @@ const hasOpening = (farmId: string) =>
 type CashOpData = z.infer<typeof cashOpBody>;
 
 const expenseLineBody = z.object({
-  parcelId: z.string(),
+  /** One kvartal, or instead `objectGroup` (AN-170): `ALL` or a product id of the farm. */
+  parcelId: z.string().nullish(),
+  objectGroup: z.string().nullish(),
   varietyId: z.string().nullish(),
   rowRanges: z.string().nullish(),
   amount: z.number().int(),
@@ -1141,7 +1143,16 @@ type ExpenseData = z.infer<typeof expenseBody>;
  * R-05 per line (S8:108, P:15549-15556): a picked variety is planted on the parcel; rows are «5» or «1-15» inside the
  * parcel, and the variety is on every row of the range. An empty row text means the whole parcel.
  */
-function lineError(line: ExpenseLineData, index: number) {
+function lineError(line: ExpenseLineData, index: number, farmId: string) {
+  if (line.objectGroup) {
+    // A group line has no rows (P:5970); its sort is one of the group's kvartals (P:5966).
+    const members = new Set(groupParcels(farmId, line.objectGroup).map((item) => item.id));
+    const planted = db.plantings.some(
+      (item) => members.has(item.parcelId) && item.varietyId === line.varietyId,
+    );
+    if (line.rowRanges?.trim()) return { index, rowsInvalid: true, missingRows: [] };
+    return line.varietyId && !planted ? { index, rowsInvalid: false, missingRows: [] } : null;
+  }
   const planted = db.plantings.filter(
     (item) => item.parcelId === line.parcelId && item.varietyId === line.varietyId,
   );
@@ -1170,7 +1181,11 @@ function lineError(line: ExpenseLineData, index: number) {
 /** R-07f (S8:210): the closed seasons of the products the record lands on (the lines' parcels, or the whole farm). */
 function lateSeasons(farmId: string, date: string, lines: ExpenseLineData[] | undefined) {
   const products = lines?.length
-    ? lines.map((line) => db.parcels.find((item) => item.id === line.parcelId)?.productId)
+    ? lines.flatMap((line) =>
+        line.objectGroup
+          ? groupParcels(farmId, line.objectGroup).map((item) => item.productId)
+          : [db.parcels.find((item) => item.id === line.parcelId)?.productId],
+      )
     : PRODUCTS.filter((product) => product.farmId === farmId).map((product) => product.id);
   return db.seasons
     .filter(
@@ -1187,6 +1202,46 @@ function lateSeasons(farmId: string, date: string, lines: ExpenseLineData[] | un
       startOn: season.startOn,
       endOn: season.endOn ?? '',
     }));
+}
+
+/** The active kvartals of a split-line group (AN-170): `ALL` or one product's; the Maya splits by hectare over them. */
+function groupParcels(farmId: string, group: string) {
+  return db.parcels.filter(
+    (item) =>
+      item.farmId === farmId &&
+      item.status === 'ACTIVE' &&
+      (group === 'ALL' || item.productId === group),
+  );
+}
+
+/**
+ * A stored line as kvartal lines: a group line shares its amount over the members by area, the last one takes the rest
+ * (P:12127-12139, R-05); a group line with a sort goes only to the members that grow it.
+ */
+function expandLine(farmId: string, line: ExpenseLine): ExpenseLine[] {
+  if (!line.objectGroup) return [line];
+  const members = groupParcels(farmId, line.objectGroup).filter(
+    (parcel) =>
+      !line.varietyId ||
+      db.plantings.some((item) => item.parcelId === parcel.id && item.varietyId === line.varietyId),
+  );
+  const area = members.reduce((sum, parcel) => sum + parcelFigures(parcel).areaM2, 0);
+  if (area === 0) return [];
+  let given = 0;
+  return members.map((parcel, index) => {
+    const amount =
+      index === members.length - 1
+        ? line.amount - given
+        : Math.round((line.amount * parcelFigures(parcel).areaM2) / area);
+    given += amount;
+    return {
+      parcelId: parcel.id,
+      objectGroup: null,
+      varietyId: line.varietyId,
+      rowRanges: null,
+      amount,
+    };
+  });
 }
 
 const lineTotal = (lines: ExpenseLineData[] | undefined) =>
@@ -1208,11 +1263,13 @@ function expenseViolation(request: Request, data: ExpenseData) {
   if (data.payment === 'OWED' && !data.partyId) return fieldError('partyId');
   if (data.lines?.length) {
     const ownParcel = (line: ExpenseLineData) =>
-      db.parcels.some((item) => item.id === line.parcelId && item.farmId === data.farmId);
+      line.objectGroup
+        ? !line.parcelId && groupParcels(data.farmId, line.objectGroup).length > 0
+        : db.parcels.some((item) => item.id === line.parcelId && item.farmId === data.farmId);
     if (
       !data.lines.every((line) => ownParcel(line) && line.amount > 0) ||
       lineTotal(data.lines) !== data.amount ||
-      data.lines.some((line, index) => lineError(line, index))
+      data.lines.some((line, index) => lineError(line, index, data.farmId))
     ) {
       return fieldError('lines', 'R-05');
     }
@@ -1436,11 +1493,16 @@ const objectGroupText = (item: FinanceEvent) => {
   return `${product} bağı — bütün kvartallar`;
 };
 /** `finScopeStr` lines (P:8114): «Alma bağı · Kvartal 1: 300 ₼ · hədəf: Gala · cərgə 1-15». */
-const linesText = (lines: ExpenseLine[]) =>
+/** A split-line group «Alma bağı — bütün kvartallar» / «Quba Bağı — bütün kvartallar» (live S1, AN-170). */
+const groupText = (farmId: string, group: string) =>
+  group === 'ALL'
+    ? `${farmName(farmId)} — bütün kvartallar`
+    : `${PRODUCTS.find((entry) => entry.id === group)?.name ?? ''} bağı — bütün kvartallar`;
+const linesText = (farmId: string, lines: ExpenseLine[]) =>
   lines
     .map((line) =>
       [
-        `${blockText(line.parcelId)}: ${formatMoney(line.amount)}`,
+        `${line.parcelId ? blockText(line.parcelId) : groupText(farmId, line.objectGroup ?? '')}: ${formatMoney(line.amount)}`,
         line.varietyId
           ? `hədəf: ${VARIETIES.find((item) => item.id === line.varietyId)?.name ?? ''}`
           : null,
@@ -1512,7 +1574,9 @@ function expenseRows(farmIds: string[]): ExpenseMockRow[] {
               [
                 party,
                 item.note,
-                item.lines?.[0] ? blockText(item.lines[0].parcelId) : objectGroupText(item),
+                item.lines?.[0]?.parcelId
+                  ? blockText(item.lines[0].parcelId)
+                  : objectGroupText(item),
                 item.docNo,
                 item.voidReason ? `ləğv: ${item.voidReason}` : null,
               ]
@@ -1520,7 +1584,9 @@ function expenseRows(farmIds: string[]): ExpenseMockRow[] {
                 .join(' · ')
             : // The scope first, like `finScopeStr` (P:8112): the whole farm, or each kvartal line with its target.
               [
-                item.lines ? linesText(item.lines) : `Ümumi bağ xərci — ${farmName(item.farmId)}`,
+                item.lines
+                  ? linesText(item.farmId, item.lines)
+                  : `Ümumi bağ xərci — ${farmName(item.farmId)}`,
                 machine ? `texnika: ${machine}` : null,
                 item.note ? `qeyd: ${item.note}` : null,
               ]
@@ -1628,7 +1694,7 @@ function expenseRows(farmIds: string[]): ExpenseMockRow[] {
           ? [category?.name, wageNote(entry), blockText(entry.parcelId), entry.wageDocNo]
               .filter(Boolean)
               .join(' · ')
-          : `${linesText([
+          : `${linesText(entry.farmId, [
               {
                 parcelId: entry.parcelId,
                 varietyId: entry.varietyIds.length === 1 ? (entry.varietyIds[0] ?? null) : null,
@@ -1674,7 +1740,7 @@ function expenseRows(farmIds: string[]): ExpenseMockRow[] {
         partyName: entry.driverName,
         partyType: 'WORKER',
         // The line's sort and rows like the crew record (P:15198; driver gate G-4).
-        description: `${linesText(wageLines(entry, amount))} · qeyd: ${driverNote(entry)}`,
+        description: `${linesText(entry.farmId, wageLines(entry, amount))} · qeyd: ${driverNote(entry)}`,
         // «Tapşırıq verən» is the one picked at completion (`confirmTapsiran`, P:15198; gate G-3).
         assignedByName: entry.assignedById ? personName(entry.assignedById) : null,
         paidByName: null,
@@ -2455,7 +2521,7 @@ function mayaOverview(farmIds: string[]) {
     const harvest = parcelHarvest(parcel.id);
     const total = [...harvest.values()].reduce((a, b) => a + b, 0);
     const lines = costs
-      .flatMap((item) => item.lines ?? [])
+      .flatMap((item) => (item.lines ?? []).flatMap((line) => expandLine(item.farmId, line)))
       .filter((line) => line.parcelId === parcel.id);
     const direct = new Map<string, number>();
     let pool = 0;
@@ -2666,21 +2732,23 @@ function mayaLines(farmIds: string[]) {
         overWeight(event, parcel, (event.amount * parcelFigures(parcel).areaM2) / area, 'FARM'),
       );
     }
-    return lines.flatMap((line) => {
-      const parcel = parcels.find((item) => item.id === line.parcelId);
-      if (!parcel) return [];
-      return line.varietyId
-        ? [
-            {
-              event,
-              parcel,
-              varietyId: line.varietyId,
-              type: 'TARGETED',
-              exact: line.amount,
-            },
-          ]
-        : overWeight(event, parcel, line.amount, 'SHARED');
-    });
+    return lines
+      .flatMap((stored) => expandLine(event.farmId, stored))
+      .flatMap((line) => {
+        const parcel = parcels.find((item) => item.id === line.parcelId);
+        if (!parcel) return [];
+        return line.varietyId
+          ? [
+              {
+                event,
+                parcel,
+                varietyId: line.varietyId,
+                type: 'TARGETED',
+                exact: line.amount,
+              },
+            ]
+          : overWeight(event, parcel, line.amount, 'SHARED');
+      });
   });
 }
 
@@ -3490,7 +3558,7 @@ export const financeHandlers = [
         body.data.shipmentIds?.length || body.data.lotIds?.length
           ? []
           : lateSeasons(farmId, businessDate, lines),
-      lineErrors: (lines ?? []).flatMap((line, index) => lineError(line, index) ?? []),
+      lineErrors: (lines ?? []).flatMap((line, index) => lineError(line, index, farmId) ?? []),
       shipments: shipmentShares(farmId, body.data.shipmentIds ?? [], total),
       lots: lotShares(farmId, body.data.lotIds ?? [], total),
     });
@@ -3525,7 +3593,8 @@ export const financeHandlers = [
       machineId: data.machineId ?? null,
       lines: data.lines?.length
         ? data.lines.map((line) => ({
-            parcelId: line.parcelId,
+            parcelId: line.objectGroup ? null : (line.parcelId ?? null),
+            objectGroup: line.objectGroup ?? null,
             varietyId: line.varietyId ?? null,
             rowRanges: line.rowRanges?.trim() || null,
             amount: line.amount,

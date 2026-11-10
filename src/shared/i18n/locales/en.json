@@ -2511,6 +2511,7 @@
       "allVarieties": "— all varieties",
       "noVariety": "No matching variety.",
       "rowsPlaceholder": "rows — e.g. 1-15 (optional)",
+      "groupHint": "Applies to every kvartal — later shared over the varieties by harvest weight",
       "lineParcel": "Kvartal — line {{n}}",
       "lineAmount": "Amount — line {{n}}",
       "lineVariety": "Variety — line {{n}}",

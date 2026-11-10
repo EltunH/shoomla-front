@@ -252,7 +252,10 @@ export type FinanceKind = 'EXPENSE' | 'CAPEX';
 
 /** One parcel line of a split expense (PFn:78): variety and rows narrow the target; amounts are qəpik. */
 export type ExpenseLineRequest = {
-  parcelId: string;
+  /** One kvartal, or instead `objectGroup`. */
+  parcelId?: string;
+  /** A group of kvartals (AN-170, extends AN-120): `ALL` or a product id; no rows on such a line. */
+  objectGroup?: string;
   varietyId?: string;
   rowRanges?: string;
   amount: number;

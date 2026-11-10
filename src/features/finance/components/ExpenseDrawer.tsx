@@ -54,7 +54,11 @@ const LINE_INPUT =
 const OPEN_LOTS = { status: 'OPEN', q: '' } as const;
 
 type LateSeason = ExpensePreview['lateSeasons'][number];
+/** `parcelId` holds one kvartal or a group value: `group:ALL` or `group:{productId}` (AN-170). */
 type Line = { key: string; parcelId: string; amount: string; varietyId: string; rows: string };
+const GROUP_PREFIX = 'group:';
+const GROUP_ALL = `${GROUP_PREFIX}ALL`;
+const isGroup = (value: string) => value.startsWith(GROUP_PREFIX);
 type Errors = Partial<
   Record<
     | 'amount'
@@ -186,10 +190,12 @@ export function ExpenseDrawer({
   const farmName = (id: string) => user.farms.find((farm) => farm.id === id)?.name ?? '';
 
   const toRequest = (line: Line): ExpenseLineRequest => ({
-    parcelId: line.parcelId,
+    ...(isGroup(line.parcelId)
+      ? { objectGroup: line.parcelId.slice(GROUP_PREFIX.length) }
+      : { parcelId: line.parcelId }),
     amount: isMoney(line.amount) ? toScaled(line.amount, QEPIK_PER_MANAT) : 0,
     ...(line.varietyId ? { varietyId: line.varietyId } : {}),
-    ...(line.rows.trim() ? { rowRanges: line.rows.trim() } : {}),
+    ...(line.rows.trim() && !isGroup(line.parcelId) ? { rowRanges: line.rows.trim() } : {}),
   });
   // A line without its kvartal is not a backend line yet: the preview gets the picked ones, in order.
   const pickedLines = lines.filter((line) => line.parcelId !== '');
@@ -291,18 +297,46 @@ export function ExpenseDrawer({
     value: category.id,
     label: category.name,
   }));
-  const parcelOptions = parcels.parcels.map((parcel) => ({
-    value: parcel.id,
-    label: t('fieldWork.parcelName', {
-      product: productName(parcel.productId),
-      label: parcelLabel(parcel),
-    }),
-  }));
-  const varietyOptions = (parcelId: string) =>
-    distinctVarietyIds(plantings.plantingsOf(parcelId)).map((id) => ({
-      value: id,
-      label: plantings.varietyName(id),
-    }));
+  // The farm-wide and per-product groups (P:15488-15499, AN-170) and every kvartal, sorted together (P:7765).
+  const productIds = [...new Set(parcels.parcels.map((parcel) => parcel.productId))];
+  const membersOf = (value: string) =>
+    value === GROUP_ALL
+      ? parcels.parcels
+      : isGroup(value)
+        ? parcels.parcels.filter((parcel) => `${GROUP_PREFIX}${parcel.productId}` === value)
+        : parcels.parcels.filter((parcel) => parcel.id === value);
+  const parcelOptions = [
+    ...(parcels.parcels.length > 0
+      ? [
+          {
+            value: GROUP_ALL,
+            label: t('finance.capexForm.objectAll', {
+              farm: farmName(farmId),
+              count: parcels.parcels.length,
+            }),
+          },
+        ]
+      : []),
+    ...productIds.map((id) => ({
+      value: `${GROUP_PREFIX}${id}`,
+      label: t('finance.capexForm.objectProduct', {
+        product: productName(id),
+        count: membersOf(`${GROUP_PREFIX}${id}`).length,
+      }),
+    })),
+    ...parcels.parcels.map((parcel) => ({
+      value: parcel.id,
+      label: t('fieldWork.parcelName', {
+        product: productName(parcel.productId),
+        label: parcelLabel(parcel),
+      }),
+    })),
+  ].toSorted((a, b) => a.label.localeCompare(b.label, 'az', { numeric: true }));
+  // A group lists the sorts of its kvartals (P:5966).
+  const varietyOptions = (value: string) =>
+    distinctVarietyIds(membersOf(value).flatMap((parcel) => plantings.plantingsOf(parcel.id))).map(
+      (id) => ({ value: id, label: plantings.varietyName(id) }),
+    );
   const personAdd = { fullLabel: t('finance.payment.addPerson') };
 
   function pickParty(id: string) {
@@ -668,13 +702,19 @@ export function ExpenseDrawer({
                         />
                       </div>
                     )}
-                    <Input
-                      aria-label={t('finance.expenseForm.lineRows', { n })}
-                      value={line.rows}
-                      onChange={(event) => updateLine(line.key, { rows: event.target.value })}
-                      placeholder={t('finance.expenseForm.rowsPlaceholder')}
-                      className={cn(LINE_INPUT, 'min-w-0 flex-1')}
-                    />
+                    {isGroup(line.parcelId) ? (
+                      <p className="min-w-0 flex-1 text-badge text-subtle">
+                        {t('finance.expenseForm.groupHint')}
+                      </p>
+                    ) : (
+                      <Input
+                        aria-label={t('finance.expenseForm.lineRows', { n })}
+                        value={line.rows}
+                        onChange={(event) => updateLine(line.key, { rows: event.target.value })}
+                        placeholder={t('finance.expenseForm.rowsPlaceholder')}
+                        className={cn(LINE_INPUT, 'min-w-0 flex-1')}
+                      />
+                    )}
                   </div>
                   {problem?.rowsInvalid && (
                     <p className="text-badge font-semibold text-danger">
