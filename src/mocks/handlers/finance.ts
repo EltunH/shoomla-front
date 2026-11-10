@@ -1870,7 +1870,10 @@ function phiOfSale(farmId: string, varietyId: string, quantityGram: number) {
   };
 }
 
-/** Kg of a sort in the farm's open own (not purchase) lots of the product (P:15528, P:12144-12148). */
+/**
+ * Kg of a sort in the farm's open own (not purchase) lots of the product (P:15528, P:12144-12148). The prototype counts the
+ * lot remainder (line kg less lot sales, P:15577-15578): subtract the sales' `lotTake` here when 17r-4 brings it.
+ */
 function openOwnLotGram(farmId: string, product: string, varietyName: string) {
   return db.storageLots
     .filter(

@@ -88,3 +88,78 @@ and beh), `gate-lib.mjs` (login, fetch gate: delay / fail / rewrite, drawer help
   «… ÇOXDUR» and «Jurnaldakı yığım faktı …» (and, already built, the «Digər məhsul…» warning), although that record
   saves no product or quantity. a) show them like the prototype while the sale fields keep a value; b) show none of
   them in «Xidmət / Digər gəlir» (I-12 removed too). Blocks only G-1 / I-12.
+
+## Round 2 (re-check of the round 1 fixes, 2026-11-10)
+
+Result of this round: fail (G-11 risk open; doc-only). Checked: fix commit `97b3898` (inventory rows, schema comment
+`src/features/finance/schemas.ts:846`, `docs/API_NEEDS.md` AN-116 :129 / AN-122 :135 / AN-168 :181, Q78
+`MORNING_QUESTIONS.md:786`, map row «Bağ» `wiki/prototype/Finance Income Drawer Logic.md:35`). `src/` since `3e784c1`:
+only the schema comment (`git diff 3e784c1 --stat -- src`); the working-tree marks on `src/mocks/fieldWork.ts` and
+`src/test/financeIncomeStock.test.tsx` are line endings only (`git diff --ignore-cr-at-eol` empty). Live reruns:
+`gate-app.mjs` all parts at 1280 and 390, `gate-proto.mjs kind` and `farm` at 1280; `npx vitest run
+src/test/financeIncomeStock.test.tsx` 8 / 8 passed; new `scripts/parity/s3-b5/gate-r2-refs.mjs` (inventory guard on the
+draft as if in `docs/inventory/`, cited line of every built row, every `src/` path named in a row).
+
+| id   | severity (bug / risk / nit / q) | finding                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | prototype                    | app                                                                                                                                                                      |
+| ---- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| G-11 | risk                            | The inventory fails the inventory guard once it moves to `docs/inventory/` (`gate-r2-refs.mjs`: «I-14: no prototype P:line», «I-15: built needs a reference … got «»», «I-18: n-a needs a reference … got «»»), and the G-6 fix put a path that does not exist into I-18: `src/shared/config/permissions.ts:9` (the file is `src/features/finance/permissions.ts`, `:9` `canWrite: WRITERS.includes(role)`). I-15 is `built` with no file:line, so its claim has no cited evidence. Fix (doc): I-14 prototype `P:7888-7889, P:15414` (`kassaCan`, refused persons not listed); I-15 reference `src/features/finance/components/IncomeDrawer.tsx:209` (`needsReceiver`); I-18 reference `src/features/finance/permissions.ts:9` and the note path the same | P:7888-7889, P:15414, P:5877 | `docs/inventory/drafts/finance-income-drawer-stock.md:40`, `:41`, `:44`; `src/features/finance/components/IncomeDrawer.tsx:209`; `src/features/finance/permissions.ts:9` |
+| G-12 | nit                             | G-2 rest: the mock `openOwnLotGram` still sums the lot line kg; «the mock subtracts lot sales when 17r-4 lands» lives only in the I-1 note, the 17r-4 plan line does not carry it. Equal today (no sale takes from a lot). Fix: add it to `task_plan.md:304` (17r-4) or a comment at the function                                                                                                                                                                                                                                                                                                                                                                                                                                                         | P:12286-12288, P:15577-15578 | `src/mocks/handlers/finance.ts:1874-1885`; `task_plan.md:304`                                                                                                            |
+| G-13 | nit                             | Prototype lines: I-21 cites P:15614 (`_giAnbarQ`); the text «Yazdığın … ÇOXDUR» is built at P:15620 (`giStockOverStr2`), markup P:5786. I-6 cites P:15395 (`finFarmOpts`, the options); the farm change is P:15674                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | P:15620, P:15674             | inventory I-6, I-21                                                                                                                                                      |
+
+### Verdicts on round 1
+
+- G-1: status accepted. I-20 `deferred` Q78; Q78 exists (`MORNING_QUESTIONS.md:786-794`) with the default (b: none of
+  the sale hints in «Xidmət / Digər gəlir») and the alternative (a: as the prototype); no earlier answer covers it
+  (`docs/OWNER_QUESTIONS_2026-11-03.md` has no «Xidmət» / «Digər gəlir» row). Prototype re-run (`gate-proto.mjs kind`):
+  K2 Golden 99999 → other kind keeps «Bu sezon … — bunun 500 kq-ı açıq lotlardadır (sərbəst 0 kq)», «Yazdığın 99999 kq …
+  101510 kq ÇOXDUR …», «Jurnaldakı … 15 kq … 104,91 t …»; K4 Rozblov the same pattern, as I-20 says. App K2 `[]` at
+  1280 and 390, K3 back to sale all three again: the app does the default. I-12 still `built` (`IncomeDrawer.tsx:276`).
+- G-2: fixed (contract). I-1 states n = lot remainder (line kg less lot sales); schema comment `schemas.ts:846`
+  «line kg less lot sales (P:15577-15578, P:15621, AN-122)»; AN-122 `inLotsGram (the remainder of the open own lots of
+the sort: line kg less lot sales), freeGram (max 0, remainder less inLotsGram)`. Matches P:15577-15578 (`_giLotRemOf`)
+  and P:15621 (`_giLotRemAll`, `src!=='alis'`). Rest is G-12 (nit).
+- G-3: fixed. I-19 `api-need` AN-111 (AN-111 names the sale `lotTake`); `OWNER_QUESTIONS_2026-11-03.md:450-451` D-1 /
+  D-2 say «already planned as 17r-4. Not an owner choice», as the note cites.
+- G-4: fixed. I-21 `built` `IncomeDrawer.tsx:634` (`stockOver`); live app 1280 / 390 «Yazdığın 99 999 kq bu sezonun
+  qalığından 99 699 kq ÇOXDUR — yığım faktını yoxla. Qeydə mane olmur.», «1300» → «… 1 000 kq ÇOXDUR …», none for «»,
+  «0», «2.5», «abc», «-5»; prototype the same text (K1). I-22 (P:15614-15620, QS-056 variants) and I-23 (lot hint box
+  P:5790-5792, P:15624-15625) `api-need` AN-111: both need the lot rows of 17r-4. P:line nit in G-13.
+- G-5: fixed. I-16 cites P:15674 and says the prototype keeps `odeyen` / `party` and why the app clears (R-26
+  `docs/design/VISUAL_DIFF.md:324`, R-53). Prototype live (`gate-proto.mjs farm`): Quba → Şamaxı receiver «Elçin Şəfa»
+  kept; QA-SEZON → Quba Bağı «QA-S Vəli Quliyev» kept. App live 1280 / 390 F1: receiver «», list «Vasif Məmmədov»,
+  product «», qty «99999» kept (`IncomeDrawer.tsx:417-418`). Map row «Bağ» now «P:15674 (change) … customer and «Qəbul
+  edən» kept» (P:15674 checked: `setGI({ farm, kassa, sortKey:'', lotOn:false, lotTake:[], srcPick:'' })`).
+- G-6: wording fixed (I-18: writers Sahib and Mühasib, Menecer none, owner Q3; live roles 1280 / 390: muhasib, yeni,
+  sahib button 1; menecer, aqronom, operator, baxis 0), but the cited path is wrong: G-11.
+- G-7: status accepted. AN-116 now says `canReceive` is always sent (the prototype refuses everyone but the Sahib by
+  default, P:7888-7889). The app keeps `!== false` (`IncomeDrawer.tsx:236`), safe under that contract.
+- G-8: fixed. AN-116 names `canReceive` and the 422 `R-53`; AN-122 names `inLotsGram`, `freeGram` with the G-2
+  definition; AN-168 names `journal{harvestedGram, soldGram}` and when it is null (P:15664-15668).
+- G-9: still open (nit, not touched by `97b3898`): weights below 1 t keep up to two decimals in the prototype
+  (`qtyKgStr` P:8212, raw lot sum P:15622), whole kg in the app (`formatKg`). Not reachable with the mock.
+- G-10: fixed. I-8 → `src/mocks/handlers/finance.ts:1951` (`journal: varietyId && quantityGram > 0 ? … : null`).
+
+### Checked and equal (round 2, live; src unchanged since `3e784c1` except the comment)
+
+Every control that reads the changed docs or data, rerun at 1280 and 390 (`gate-app.mjs`), results identical to round 1:
+
+- Stock line (I-1 .. I-4): Golden «Bu sezon: yığılıb 3 500 kq · satılıb 3 200 kq · qalıq 300 kq — bunun 800 kq-ı açıq
+  lotlardadır (sərbəst 0 kq)» with no qty and after Tab without typing; «Bütün bağlar» the same on Quba Bağı.
+- Journal warning (I-7 .. I-11): none for «», «0», «2.5», «2,5», «1300» (twice), «abc», «-5»; «1301» → «… 4,5 t … 4,5 t
+  …»; «99999» → «… 4,5 t … 103,2 t …»; «99999999» → «… 100 003,2 t …»; yeni@ Test Bağı → the no-planting text.
+- Failed preview (500): no stock line or warning, danger callout, save disabled; next answer restores all three.
+- «Qəbul edən» (I-13 .. I-15): Quba «Elşən Quliyev», Şamaxı «Vasif Məmmədov», yeni@ none; cash shown, nisyə hidden,
+  beh «5» / «0.01» shown, «0» / «0,004» / «abc» hidden, «Köhnə qeyd» hidden. R-53 rewrite → «Bu şəxsin kassaya pul
+  qəbul etmə icazəsi yoxdur — icazəli şəxsi seçin.», drawer open.
+- Double click save: one POST, `disabled` + `aria-busy="true"` during, toast «GS-007 — gəlir qeyd olundu», closed.
+- Measured: stock line 12px / 600 `rgb(71,85,105)`, box `rgb(248,250,252)` / `rgb(226,232,240)`, radius 9, padding
+  9px 12px, 744 × 56 (1280), 342 wide (390, 121 high with the over line); journal box `rgb(255,251,235)` /
+  `rgb(253,230,138)`, radius 10, padding 11px 13px, text 12px `rgb(146,64,14)` lh 18px, icon 15px `rgb(217,119,6)`,
+  744 × 60 / 342 × 96; page scroll none (1280 / 1280, 390 / 390). Order stock line → over line → warning.
+- Escape closes at both widths; outside click closes at 1280. At 390 the scripted click (x 10) lands inside the
+  full-width drawer, so it is not an outside click (not a finding).
+
+### Not verified (round 2)
+
+- The 390 prototype side was not rerun; at 1280 only `kind` and `farm` (src unchanged; round 1 measurements stand).
+- Everything in round 1 «Not verified» stays not verified (second-farm lots, decimals of G-9, QA-Aport app side).
