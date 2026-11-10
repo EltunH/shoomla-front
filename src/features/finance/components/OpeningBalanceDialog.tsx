@@ -58,7 +58,7 @@ function parseManat(text: string): number | null {
 type OpeningBalanceDialogProps = {
   farmId: string;
   farmName: string;
-  /** Alacaq opens on «Bizə borcludur», Verəcək on «Biz borcluyuq» (P:15892). */
+  /** Alacaq opens on «Bizə borcludur», Verəcək on «Biz borcluyuq» (P:15913). */
   initialDirection: Direction;
   onClose: () => void;
 };
@@ -101,22 +101,24 @@ export function OpeningBalanceDialog({
   const twin = rows.find(
     (row) => row.status === 'ACTIVE' && row.partyId === partyId && row.direction === direction,
   );
-  // The first unmet rule, shown live from the open like the prototype (P:15896-15903, live B1-4).
-  const error = !list.data
-    ? ''
-    : !partyId
-      ? t('finance.opening.errors.party')
-      : amount === null
-        ? t('finance.opening.errors.amount')
-        : !date
-          ? t('finance.opening.errors.dateEmpty')
-          : date > todayIso()
-            ? t('finance.opening.errors.dateFuture')
-            : twin
-              ? t('finance.opening.errors.duplicate', { amount: formatMoney(twin.amount) })
-              : lockDate !== null && date <= lockDate
-                ? t('finance.opening.errors.locked')
-                : null;
+  // The first unmet rule, shown live from the open like the prototype (P:15896, live B1-4).
+  // No list, or a list whose re-read failed: the duplicate check cannot run (gate G-4, R2-1).
+  const error =
+    !list.data || list.isError
+      ? ''
+      : !partyId
+        ? t('finance.opening.errors.party')
+        : amount === null
+          ? t('finance.opening.errors.amount')
+          : !date
+            ? t('finance.opening.errors.dateEmpty')
+            : date > todayIso()
+              ? t('finance.opening.errors.dateFuture')
+              : twin
+                ? t('finance.opening.errors.duplicate', { amount: formatMoney(twin.amount) })
+                : lockDate !== null && date <= lockDate
+                  ? t('finance.opening.errors.locked')
+                  : null;
 
   const switchDirection = (next: Direction) => {
     setDirection(next);
@@ -138,7 +140,7 @@ export function OpeningBalanceDialog({
       {
         onSuccess: () => {
           toast.success(t('finance.opening.saved'));
-          // The direction and date stay for the next one (P:15908).
+          // The direction and date stay for the next one (P:15909).
           setPartyId('');
           setAmountText('');
           setNote('');
@@ -220,7 +222,8 @@ export function OpeningBalanceDialog({
               <Button
                 variant="secondary"
                 size="lg"
-                className="min-h-11"
+                // P:3343, P:3351: no hover change.
+                className="min-h-11 hover:brightness-100"
                 onClick={() => {
                   setCancelling(null);
                   setReason('');
@@ -342,7 +345,8 @@ export function OpeningBalanceDialog({
               <Button
                 variant="secondary"
                 size="lg"
-                className="min-h-11"
+                // P:3343, P:3351: no hover change.
+                className="min-h-11 hover:brightness-100"
                 onClick={onClose}
                 disabled={inFlight.pending}
               >

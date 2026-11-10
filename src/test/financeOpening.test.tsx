@@ -156,6 +156,25 @@ test('I-24 (gate G-4): a failed list read shows the error and keeps «Yaz» off'
   expect(save(dialog)).toBeDisabled();
 });
 
+test('I-24 (gate R2-1): a failed re-read after a save keeps «Yaz» off (no stale duplicate check)', async () => {
+  const { user, dialog } = await openModal();
+  await user.selectOptions(party(dialog), 'Aaf Meyvə MMC');
+  fireEvent.change(amount(dialog), { target: { value: '50' } });
+  server.use(
+    http.get('*/v1/parties/opening-balances', () =>
+      HttpResponse.json({ error: { code: 'INTERNAL', message: 'x' } }, { status: 500 }),
+    ),
+  );
+  await user.click(save(dialog));
+  await screen.findByText(o('saved'));
+  expect(
+    await within(dialog).findByRole('button', { name: t('common.actions.retry') }),
+  ).toBeVisible();
+  await user.selectOptions(party(dialog), 'Aaf Meyvə MMC');
+  fireEvent.change(amount(dialog), { target: { value: '10' } });
+  expect(save(dialog)).toBeDisabled();
+});
+
 test('I-18 (gate G-1): «Ləğv et» is the red action once the reason has 3 letters (P:17123)', async () => {
   const { user, dialog } = await openModal();
   await user.selectOptions(party(dialog), 'Aaf Meyvə MMC');
