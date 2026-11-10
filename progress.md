@@ -61,7 +61,9 @@ product in `useMayaSeasonViewStore` (set by «Mayaya bax», cleared by «Cari se
 first), own live run 1280 / 390, T9 clean (2 of 3). Inventory docs/inventory/drafts/finance-maya-carry-archive.md;
 new owner question Q80 (default a). Gate round 1 fail (G-1 bug Sezonlar block during a view, G-4 Məxrəc, G-5 archived
 kvartal: fixed e8f3fa3; G-2 → Q81; G-3 mock-only → I-27), round 2 fail (G-8 → Q82 deferred I-30, G-9 fixed), closeout;
-inventory docs/inventory/finance-maya-carry-archive.md (53 complete). 14 tests. T9 clean: 3 of 3 → ESLint removal next.
+inventory docs/inventory/finance-maya-carry-archive.md (53 complete). 14 tests. T9 clean: 2 of 3 (B6, B7). NEXT: B8a Gəlir sale «Lotdan götür» (D-1, 17r-4; draft
+docs/inventory/drafts/finance-income-lot-take.md, live proto data scripts/parity/s3-b8/proto.mjs), then B8b load card lot
+rows (F2-01). At T9 removal keep eslint-plugin-boundaries (Oxlint jsPlugin) and its eslint peer.
 
 Latest (2026-11-10, session 3, later): S3 B6 Məsrəf split line groups (D-5) BUILT dab7630: split-line options «{farm} —
 bütün kvartallar (n)» / «{product} bağı — bütün kvartallar (n)» sorted with the kvartals, group line hint instead of rows,
