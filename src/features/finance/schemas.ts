@@ -180,6 +180,10 @@ const writeOffRowSchema = z.object({
   parcelId: z.string().nullable(),
   /** A material loss taken from a kvartal's field material: that kvartal's name (P:13870 `matSrcStr`, AN-87). */
   fromParcelName: z.string().nullable().default(null),
+  /** A manual record's typed description, the delete label «{category} · {title}» (P:13883). AN-110 (inferred). */
+  title: z.string().nullable().default(null),
+  /** The material a disposal moved, for the delete warning (P:13885 `matName`). AN-110 (inferred). */
+  materialName: z.string().nullable().default(null),
 });
 
 /**

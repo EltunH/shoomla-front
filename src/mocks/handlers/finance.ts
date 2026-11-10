@@ -843,6 +843,7 @@ function writeOffRows(farmIds: string[]): (WriteOffRow & { createdAt: string })[
       createdByName: null,
       canDelete: true,
       parcelId: null,
+      materialName: item.materialName,
       createdAt: item.createdAt,
     }));
   const parcelLabel = (parcelId: string | null) => {
@@ -876,13 +877,18 @@ function writeOffRows(farmIds: string[]): (WriteOffRow & { createdAt: string })[
         value: item.value,
         createdByName: item.createdByName,
         canDelete: true,
-        parcelId: null,
+        // Every manual row with a kvartal opens it from the detail (P:6631, P:13733, gate G-2).
+        parcelId: item.parcelId,
+        title: item.description,
+        materialName: item.category === 'MATERIAL' ? named : null,
         createdAt: item.createdAt,
       };
     });
   // A value written later wins; a deleted row leaves the journal (its copy stays in the audit map).
   return [...trees, ...disposals, ...manual]
     .map((row) => ({
+      title: null,
+      materialName: null,
       ...row,
       fromParcelName: row.source === 'DISPOSAL' ? fromFieldOf(row.id) : null,
     }))
@@ -944,7 +950,8 @@ function fieldTake(parcelId: string, name: string, quantityMilli: number) {
   return {
     availableMilli,
     value: quantityMilli > 0 && value > 0 ? value : null,
-    isOver: quantityMilli > availableMilli,
+    // P:13855: over only beyond 0.004 of a unit.
+    isOver: quantityMilli > availableMilli + 4,
     takes,
     unit: batches[0]?.unit ?? null,
   };
@@ -975,7 +982,8 @@ function stockTake(farmId: string, materialId: string, quantityMilli: number) {
   return {
     availableMilli,
     value: quantityMilli > 0 && isPriced && value > 0 ? value : null,
-    isOver: quantityMilli > availableMilli,
+    // P:13855: over only beyond 0.004 of a unit.
+    isOver: quantityMilli > availableMilli + 4,
     takes,
   };
 }

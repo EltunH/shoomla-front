@@ -2180,7 +2180,8 @@
         "close": "Bağla"
       },
       "editValueTitle": "Dəyəri dəyiş və ya sil",
-      "fromField": "sahədən ({{parcel}}) yararsıza köçürülüb"
+      "fromField": "sahədən ({{parcel}}) yararsıza köçürülüb",
+      "fromFieldShort": "sahədən ({{parcel}})"
     },
     "writeOffForm": {
       "new": "Yeni qeyd",
@@ -2235,7 +2236,8 @@
       "fieldEmpty": "Bu kvartalda qeydli sahə materialı yoxdur. Anbar materialı üçün Kvartal xanasını «— bütün bağ» edin; sahə materialı kvartala iş qeydi sərfi və ya kvartal quruluşu ilə düşür.",
       "fieldFlow": "Yadda saxlayanda yazdığınız miqdar SEÇİLƏN KVARTALDAKI sahə materialından çıxır və «Yararsız» sətrinə köçür — sahə qalığı real azalır. Pul hərəkəti yaranmır: alış xərci onsuz da yazılıb.",
       "stockSource": "anbardan",
-      "fieldSource": "sahədən — {{parcel}}"
+      "fieldSource": "sahədən — {{parcel}}",
+      "fieldShort": "Kvartalda bu qədər sahə materialı yoxdur — siyahı yeniləndi, miqdarı yoxlayın."
     },
     "partyBalance": {
       "loading": "Yüklənir…",

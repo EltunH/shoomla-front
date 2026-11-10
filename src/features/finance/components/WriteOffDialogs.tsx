@@ -211,7 +211,8 @@ export function WriteOffDeleteDialog({ row, onClose }: { row: WriteOffRow; onClo
         <Trans
           i18nKey="finance.writeOffs.deleteText"
           values={{
-            label: `${t(`finance.writeOffs.categories.${row.category}`)} · ${row.object}`,
+            // P:13883: «{category} · {typed description}» (gate G-3).
+            label: `${t(`finance.writeOffs.categories.${row.category}`)} · ${row.title ?? row.object}`,
           }}
           components={{ b: <b /> }}
         />
@@ -220,7 +221,16 @@ export function WriteOffDeleteDialog({ row, onClose }: { row: WriteOffRow; onClo
       {row.source === 'DISPOSAL' && (
         <Callout tone="warning" className="mb-2 text-label">
           {t('finance.writeOffs.deleteStockWarn', {
-            what: [quantity, row.object].filter(Boolean).join(' '),
+            // P:13885: «{qty} {unit} {material} {anbardan | sahədən (kvartal)}» (gate G-3).
+            what: [
+              quantity,
+              row.materialName ?? row.object,
+              row.fromParcelName
+                ? t('finance.writeOffs.fromFieldShort', { parcel: row.fromParcelName })
+                : t('finance.writeOffForm.stockSource'),
+            ]
+              .filter(Boolean)
+              .join(' '),
           })}
         </Callout>
       )}

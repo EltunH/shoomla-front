@@ -2180,7 +2180,8 @@
         "close": "Close"
       },
       "editValueTitle": "Change or clear the value",
-      "fromField": "moved from the field ({{parcel}}) to unusable"
+      "fromField": "moved from the field ({{parcel}}) to unusable",
+      "fromFieldShort": "from the field ({{parcel}})"
     },
     "writeOffForm": {
       "new": "New record",
@@ -2235,7 +2236,8 @@
       "fieldEmpty": "No field material is recorded in this block. For stock material set Block to «— whole orchard»; field material reaches a block through a work entry's use or the block's structure.",
       "fieldFlow": "On save the quantity you enter leaves the field material of the CHOSEN BLOCK and moves to «Unusable» — the field balance really drops. No money moves: the purchase cost is already booked.",
       "stockSource": "from stock",
-      "fieldSource": "from the field — {{parcel}}"
+      "fieldSource": "from the field — {{parcel}}",
+      "fieldShort": "The block has less field material than that — the list was refreshed, check the quantity."
     },
     "partyBalance": {
       "loading": "Loading…",

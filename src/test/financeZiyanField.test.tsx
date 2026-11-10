@@ -1,8 +1,10 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
+import { http, HttpResponse } from 'msw';
 import { db } from '@/mocks/db';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
+import { server } from './server';
 
 // S3 B3 (audit F2-02): Ziyan «Material» with a kvartal takes that kvartal's field material (inventory
 // docs/inventory/drafts/finance-ziyan-field-material.md, map wiki/prototype/Finance Ziyan Dialogs Logic.md §2.1).
@@ -107,4 +109,79 @@ test('I-11: a stock pick is dropped when a kvartal is chosen (app decision Q77)'
   await choose(user, dialog.getByRole('combobox', { name: /^Kvartal/ }), /^Alma bağı · 1-ci/);
   expect(dialog.getByRole('textbox', { name: /^Nə zərər gördü/ })).toHaveValue('');
   expect(dialog.getByRole('button', { name: 'Qeyd et' })).toBeDisabled();
+});
+
+// Gate round 1 (docs/inventory/gates/finance-ziyan-field-material.md).
+async function saveTros(reason = '') {
+  const view = await openRecord();
+  const { user, dialog } = view;
+  await choose(user, dialog.getByRole('combobox', { name: /^Kvartal/ }), /^Alma bağı · 1-ci/);
+  await choose(user, dialog.getByRole('combobox', { name: /^Material/ }), /^Tros/);
+  await user.type(dialog.getByRole('textbox', { name: /^Miqdar/ }), '5');
+  if (reason) await user.type(dialog.getByRole('textbox', { name: /^Səbəb/ }), reason);
+  const save = dialog.getByRole('button', { name: 'Qeyd et' });
+  await waitFor(() => expect(save).toBeEnabled());
+  await user.click(save);
+  await screen.findByText('Ziyan yazıldı — anbar qalığı azaldı (yararsız)');
+  return view;
+}
+
+test('G-2, G-3: the field loss detail goes to its kvartal; the delete names «Material · Tros» and the field source', async () => {
+  const { user } = await saveTros();
+  await user.click(
+    await screen.findByRole('button', {
+      name: t('finance.writeOffs.openDetailOf', { object: 'Tros — Alma bağı · 1-ci kvartal' }),
+    }),
+  );
+  const detail = within(
+    await screen.findByRole('dialog', { name: t('finance.writeOffs.detail.title') }),
+  );
+  expect(
+    detail.getByRole('button', { name: t('finance.writeOffs.detail.goToParcel') }),
+  ).toBeVisible();
+  await user.click(detail.getAllByRole('button', { name: t('common.actions.close') }).at(-1)!);
+  await user.click(
+    (
+      await screen.findAllByRole('button', {
+        name: t('finance.writeOffs.deleteOf', { object: 'Tros — Alma bağı · 1-ci kvartal' }),
+      })
+    )[0]!,
+  );
+  const confirm = within(await screen.findByRole('dialog'));
+  expect(plain(confirm.getByText(/ziyan jurnalından silinəcək/).textContent)).toBe(
+    'Material · Tros — ziyan jurnalından silinəcək.',
+  );
+  expect(plain(confirm.getByText(/stoku REAL azaldıb/).textContent)).toContain(
+    '(5 metr Tros sahədən (Alma bağı · 1-ci kvartal) → yararsız)',
+  );
+});
+
+test('G-4, G-5, G-7, G-10: field read error with retry; a field 409 says field; +0.004 is not over; Escape keeps it', async () => {
+  server.use(
+    http.get('*/v1/parcels/:id/field-materials', () =>
+      HttpResponse.json({ error: { code: 'INTERNAL', message: 'x' } }, { status: 500 }),
+    ),
+  );
+  const { user, dialog } = await openRecord();
+  await user.keyboard('{Escape}');
+  expect(screen.getByRole('dialog', { name: 'Ziyan qeydi' })).toBeVisible();
+  await choose(user, dialog.getByRole('combobox', { name: /^Kvartal/ }), /^Alma bağı · 1-ci/);
+  expect(await dialog.findByRole('button', { name: t('common.actions.retry') })).toBeVisible();
+  server.resetHandlers();
+  await user.click(dialog.getByRole('button', { name: t('common.actions.retry') }));
+  await choose(user, dialog.getByRole('combobox', { name: /^Material/ }), /^Tros/);
+  await user.type(dialog.getByRole('textbox', { name: /^Miqdar/ }), '1200,004');
+  const save = dialog.getByRole('button', { name: 'Qeyd et' });
+  await waitFor(() => expect(save).toBeEnabled());
+  expect(dialog.queryByText(/^Qalıqdan çox/)).toBeNull();
+  server.use(
+    http.post('*/v1/finance/write-offs', () =>
+      HttpResponse.json(
+        { error: { code: 'STOCK_INSUFFICIENT', message: 'x', details: { availableMilli: 1 } } },
+        { status: 409 },
+      ),
+    ),
+  );
+  await user.click(save);
+  expect(await screen.findByText(t('finance.writeOffForm.fieldShort'))).toBeVisible();
 });

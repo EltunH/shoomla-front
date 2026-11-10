@@ -18,7 +18,17 @@ import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney, formatQuantity } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Callout, Field, Input, Modal, SearchSelect, Select, toast } from '@/shared/ui';
+import {
+  Button,
+  Callout,
+  ErrorState,
+  Field,
+  Input,
+  Modal,
+  SearchSelect,
+  Select,
+  toast,
+} from '@/shared/ui';
 import { useCreateWriteOffMutation } from '../api/useFinanceMutations';
 import { useFieldMaterialsQuery, useWriteOffPreviewQuery } from '../api/useFinanceQueries';
 import { FORM_INPUT } from '../formInput';
@@ -171,7 +181,9 @@ export function WriteOffRecordDialog({
         },
         onError: (error) => {
           if (isApiError(error) && error.code === 'STOCK_INSUFFICIENT') {
-            toast.error(t('finance.writeOffForm.stockShort'));
+            toast.error(
+              t(isField ? 'finance.writeOffForm.fieldShort' : 'finance.writeOffForm.stockShort'),
+            );
             return;
           }
           toast.error(writeErrorText(error));
@@ -184,6 +196,8 @@ export function WriteOffRecordDialog({
     <Modal
       open
       onOpenChange={(open) => !open && !inFlight.pending && onClose()}
+      // P:6715: Escape and an outside click keep the typed form (gate G-10).
+      dismissible={false}
       width="detail"
       // Many children: the prototype card widens to 880px from 960px up (P:59).
       grows
@@ -356,6 +370,10 @@ export function WriteOffRecordDialog({
               />
             )}
           </Field>
+          {isField && field.isError && (
+            // Gate G-4: a failed field read says so and offers a retry.
+            <ErrorState error={field.error} onRetry={() => void field.refetch()} />
+          )}
           {isSourceLoaded && sourceRows.length === 0 && (
             <p
               className={cn(NOTE, 'mt-2 border-warning-border bg-warning-tint text-warning-strong')}
