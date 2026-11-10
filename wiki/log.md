@@ -975,3 +975,12 @@ Back to [[index]].
   «{n} yer» api-need AN-80); closeout `f195108`, inventory `docs/inventory/materials-stock-figures.md` (50 complete).
 - Verify 771, e2e 42/42; T9 shadow: `lint`, `lint:eslint`, `typecheck:tsc` all clean (slice 1 of 3).
 - Lesson: a masking test needs data the mask changes; an all-null answer passes with or without the mask.
+
+## [2026-11-10] build | S3 B5 Gəlir drawer: lot part, journal warning, receivers (D-3, D-4, D-6)
+- Built `3e784c1` (8 tests, 6 red first; live 1280 / 390 equal to the prototype rules). Gate round 1 fail on five doc /
+  inventory risks (no bug): kind switch carry-over → Q78 (default b), lot remainder definition, statuses, missing rows,
+  a wrong P:line; fixed `97b3898`. Round 2 fail on one doc risk (three rows the guard would refuse); closeout `88c64c1`.
+- Verify 779, e2e 42/42. T9: ESLint caught a literal NBSP in a regex that Oxlint skips; fixed with escapes, the shadow
+  counter restarts (0 of 3).
+- Lesson: run the inventory guard on a draft (`scripts/parity/s3-b5/gate-r2-refs.mjs`) before the gate; round 2 was
+  spent on three empty cells. And the Write tool turns a typed `\u00a0` into the character.

@@ -5,6 +5,15 @@ tags: [module, finance, kassa]
 ---
 # Finance
 
+> **S3 B5 (2026-11-10): Gəlir drawer stock line, journal warning, receivers (D-3, D-4, D-6).** The stock line adds
+> « — bunun {n} kq-ı açıq lotlardadır (sərbəst {m} kq)» from the sale preview (`stock.inLotsGram`, `freeGram`, AN-122;
+> n is the lot remainder, equal to the line kg until 17r-4 sales take from lots); the warning box gains the product-wide
+> journal check «Jurnaldakı yığım faktı cəmi … — satış yığımdan artıq görünür …» (`journal`, AN-168, only with a
+> quantity); the «Digər məhsul…» warning stays after a switch to «Xidmət / Digər gəlir»; «Qəbul edən» lists only
+> persons with the kassa-in permission (`canReceive`, AN-116; R-53 on the write). Q78 (the other sale hints in that kind)
+> default b. Build `3e784c1`, gate 2 rounds (doc risks only) + closeout `88c64c1`, inventory
+> `docs/inventory/finance-income-drawer-stock.md`.
+
 > **S3 B3 part 2 (2026-11-10): Ziyan CSV and the shared export drawer (F2-10).** New `features/exports`
 > (`ExportDrawer`): «Hesabat ixracı» with the 10 report types, the row count and the CSV file from the backend
 > (`GET /v1/exports/preview`, `GET /v1/exports`, AN-115; mocked for `ziyan`: BOM, `;`, CRLF, quoted, quantities as the

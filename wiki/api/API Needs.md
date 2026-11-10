@@ -248,13 +248,13 @@ Source: repo `docs/API_NEEDS.md` rows AN-71..AN-77.
 | AN-113 | Sərmayə: «İlkin sərmayə» per farm (Sahib, audit), org sum for «Bütün bağlar» | 2.5 |
 | AN-114 | Maya extras: forecast per parcel (ton, price) and its figures, attention list, explain `q` / tip filters, product filter | D-28, C18 |
 | AN-115 | Finance exports `fin · ziyan · maya · mayaiz` (R-63 role rules) | D-29 |
-| AN-116 | Person options for finance forms with the cash permission flag (R-53) per direction (extends AN-91) | D-30 |
+| AN-116 | Person options for finance forms with the cash permission flag (R-53) per direction (extends AN-91); income receiver `canReceive` mocked and built 2026-11-10 (S3 B5) | D-30 |
 | AN-117 | «Bütün bağlar» finance aggregates: kassa total, cross-farm balances with farm label, totals; netting rule №46 | D-27, C2 |
 | AN-118 | Payments: cashbook `paymentId`, `/payments/wages` body and answer, preview `open` / `targetsRemaining` / `overpay` / `overdraft` / `minDate`, no collect endpoint for an overpaid crew | 3.5, 3.6 (17e) |
 | AN-119 | Cash operations: cashbook `cashOperationId`, `counterparty` text, `/cash-operations/preview`, spent-cash void `details.farmId`, payer of the kassa's farm | 3.4, Q51-Q53 (17f) |
 | AN-120 | Sərmayə: `objectGroup` on events, `GET /v1/finance/capex-summary`, `PUT /v1/finance/initial-capital`, list `scopeTotal`, row `kind` and description; all (inferred), mocked | |
 | AN-121 | Gəlir read: `kind=INCOME` list with `group`, `channel`, `payment`, `status`, `sort` + `order`; sale row fields, `covered`; detail `kind`; `seasonId` not sent yet; all (inferred), mocked | |
-| AN-122 | Gəlir drawer: `/finance/sales/preview`, sale extras (`isExport`, `dest`, `dueLateReason`, `phiReason`, `advance`, `shipReminderDays`), `/finance/other-income`, categories `kind=OTHER_INCOME`; all (inferred), mocked | |
+| AN-122 | Gəlir drawer: `/finance/sales/preview` (S3 B5: `stock.inLotsGram`, `freeGram`), sale extras (`isExport`, `dest`, `dueLateReason`, `phiReason`, `advance`, `shipReminderDays`), `/finance/other-income`, categories `kind=OTHER_INCOME`; all (inferred), mocked | |
 | AN-123 | Maya tab: `/finance/maya/overview` with the farm × fruit average, varieties, kvartal rows, unallocated; all (inferred), mocked | |
 | AN-124 | Xərc-izahat: record grouping, `summary`, `q` / `type` / `categoryId`, crew on the line, a source for lines without a record, all-farms read; (inferred), mocked | |
 | AN-125 | Maya attention, `unpriced`, forecast on the overview, forecast preview and save; writers assumed Sahib and Mühasib; (inferred), mocked | |
@@ -318,7 +318,7 @@ is built):
 | AN-165 | opening stock import | M-04 |
 | AN-166 | disposal line origin and unit price; mocked and built 2026-11-10 (S3 B4: `origin`, `parcelName`, `unitPrice`, oldest first, rows as stored per Q40 a) | M-08 |
 | AN-167 | party opening balance «+ İlkin qalıq»: list / create / cancel, audit lines; mocked and built 2026-11-10 (S3 B1) | F-1 |
-| AN-168 | income drawer journal harvest check | D-4 |
+| AN-168 | income drawer journal harvest check; mocked and built 2026-11-10 (S3 B5, `journal` on the sale preview) | D-4 |
 | AN-169 | ÖD receipt linked record; mocked and built 2026-11-10 (S3 B2, `link`, `isDeposit` on the cashbook row) | M-5 |
 | AN-170 | Məsrəf split over kvartal groups (extends AN-120) | D-5 |
 | AN-171 | shipment lot lines (extends AN-112) | F2-01 |
