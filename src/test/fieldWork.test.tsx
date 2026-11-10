@@ -733,9 +733,13 @@ test('Q27 b: a role without money sees the driver pay amount but no rate (owner 
     data: { driverPay: { hoursMilli: number | null; amount: number | null } | null };
   };
   const answers: PreviewAnswer[] = [];
-  const onResponse = async ({ request, response }: { request: Request; response: Response }) => {
+  // MSW listeners return void: the body is read in a promise the listener does not hand back.
+  const onResponse = ({ request, response }: { request: Request; response: Response }) => {
     if (request.url.endsWith('/complete-preview')) {
-      answers.push((await response.clone().json()) as PreviewAnswer);
+      void response
+        .clone()
+        .json()
+        .then((body) => answers.push(body as PreviewAnswer));
     }
   };
   server.events.on('response:mocked', onResponse);
@@ -882,9 +886,12 @@ test('detail: a correction keeps the untouched hours and a lake no longer offere
       : item,
   );
   const bodies: { lakeId: string | null; hoursMilli: number }[] = [];
-  const onRequest = async ({ request }: { request: Request }) => {
+  const onRequest = ({ request }: { request: Request }) => {
     if (request.method === 'PUT' && request.url.endsWith('/water')) {
-      bodies.push((await request.clone().json()) as { lakeId: string | null; hoursMilli: number });
+      void request
+        .clone()
+        .json()
+        .then((body) => bodies.push(body as { lakeId: string | null; hoursMilli: number }));
     }
   };
   server.events.on('request:start', onRequest);
@@ -1007,9 +1014,12 @@ async function pickWagePersons(
 
 test('a line dated in a closed season asks the reason in the note (R-07f)', async () => {
   const bodies: { lateReason?: string }[] = [];
-  const onRequest = async ({ request }: { request: Request }) => {
+  const onRequest = ({ request }: { request: Request }) => {
     if (request.url.endsWith('/complete')) {
-      bodies.push((await request.clone().json()) as { lateReason?: string });
+      void request
+        .clone()
+        .json()
+        .then((body) => bodies.push(body as { lateReason?: string }));
     }
   };
   server.events.on('request:start', onRequest);

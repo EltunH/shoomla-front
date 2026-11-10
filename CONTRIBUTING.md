@@ -15,7 +15,7 @@ module.
 
 - Feature folders: `api/` (query/mutation hooks + key factory), `components/`, `hooks/`, `store/` (only if needed),
   `schemas.ts`, `types.ts`, `index.ts` (public API, the only file others import).
-- Import direction `app -> pages -> features -> shared`. Path alias `@/`, no `../../`. ESLint enforces both.
+- Import direction `app -> pages -> features -> shared`. Path alias `@/`, no `../../`. The linter (Oxlint, ADR 0007) enforces both.
 - No empty folders, no "for later" code. `shared/` only for things two or more features use.
 
 ## Naming

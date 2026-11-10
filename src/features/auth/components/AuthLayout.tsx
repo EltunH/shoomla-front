@@ -2,6 +2,10 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LanguageToggle, Logo } from '@/shared/ui';
 
+// Read once at load: a render must not call the clock (react purity rule); the footer year cannot go stale in a session
+// that matters.
+const YEAR = new Date().getFullYear();
+
 /**
  * Split auth layout (prototype L77-145, backend 3.1.8): green brand panel left on desktop, a slim brand bar on
  * phones; the form column on the right with the language toggle above it.
@@ -37,7 +41,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
           </div>
           {children}
           <p className="mt-[22px] text-center text-label text-muted">
-            {t('auth.footer', { year: new Date().getFullYear() })}
+            {t('auth.footer', { year: YEAR })}
           </p>
         </div>
       </main>

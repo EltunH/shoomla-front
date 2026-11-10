@@ -333,9 +333,13 @@ test('G-2: the remove button is the 32px bordered white button of the prototype 
 
 test('G-5: a kvartal or product change clears a range sort of the old product (P:13309, P:13451)', async () => {
   const bodies: { parcelId: string; rowRanges: { varietyId: string | null }[] }[] = [];
-  const onRequest = async ({ request }: { request: Request }) => {
+  // MSW listeners return void: the body is read in a promise the listener does not hand back.
+  const onRequest = ({ request }: { request: Request }) => {
     if (request.url.endsWith('/plantings/preview'))
-      bodies.push((await request.clone().json()) as (typeof bodies)[number]);
+      void request
+        .clone()
+        .json()
+        .then((body) => bodies.push(body as (typeof bodies)[number]));
   };
   server.events.on('request:start', onRequest);
   try {

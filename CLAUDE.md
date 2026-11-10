@@ -5,17 +5,17 @@ conflicts). Team rules: `CONTRIBUTING.md`. Architecture: `docs/ARCHITECTURE.md`.
 
 ## Commands
 
-| Task                   | Command              | Notes                                                                      |
-| ---------------------- | -------------------- | -------------------------------------------------------------------------- |
-| Install                | `npm install`        | Node >= 22.12                                                              |
-| Dev server             | `npm run dev`        | http://localhost:5173, MSW mock backend on (`.env.development`)            |
-| Typecheck              | `npm run typecheck`  | app + node tsconfigs                                                       |
-| Lint                   | `npm run lint`       | ESLint, zero warnings, import boundaries                                   |
-| Unit/integration tests | `npm run test`       | Vitest + RTL + MSW (node)                                                  |
-| i18n key parity        | `npm run i18n:check` | az is the source locale                                                    |
-| Build                  | `npm run build`      | output `dist/`                                                             |
-| Full gate              | `npm run verify`     | typecheck + lint + i18n + test + build                                     |
-| E2E                    | `npm run e2e`        | Playwright on the dev server; first run: `npx playwright install chromium` |
+| Task                   | Command              | Notes                                                                        |
+| ---------------------- | -------------------- | ---------------------------------------------------------------------------- |
+| Install                | `npm install`        | Node >= 22.12                                                                |
+| Dev server             | `npm run dev`        | http://localhost:5173, MSW mock backend on (`.env.development`)              |
+| Typecheck              | `npm run typecheck`  | tsrs, app + node tsconfigs; `typecheck:tsc` = TypeScript 6 cross-check       |
+| Lint                   | `npm run lint`       | Oxlint + tsrs-lint, zero warnings, boundaries; `lint:eslint` = shadow        |
+| Unit/integration tests | `npm run test`       | Vitest + RTL + MSW (node)                                                    |
+| i18n key parity        | `npm run i18n:check` | az is the source locale                                                      |
+| Build                  | `npm run build`      | output `dist/`                                                               |
+| Full gate              | `npm run verify`     | typecheck + lint + toolchain:check + i18n + guards + test + build (ADR 0007) |
+| E2E                    | `npm run e2e`        | Playwright on the dev server; first run: `npx playwright install chromium`   |
 
 Demo logins (mock only): `sahib@` (Owner), `muhasib@`, `menecer@`, `aqronom@`, `operator@`, `baxis@`, `yeni@` (Owner of the
 empty orchard «Test Bağı») + `shoomla.az`,

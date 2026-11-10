@@ -13,7 +13,7 @@ router    -> /login, /forgot-password (lazy) | AppLayout (RequireAuth) -> module
 
 ## Layers and import direction
 
-`app -> pages -> features -> shared`, enforced by `eslint-plugin-boundaries`. A feature is imported only through its
+`app -> pages -> features -> shared`, enforced by `eslint-plugin-boundaries` (run inside Oxlint, ADR 0007). A feature is imported only through its
 `index.ts`. `mocks/` (MSW) may import feature entries and `shared`; `test/` may import anything.
 
 | Folder                | Holds                                                                                                                | Example                     |
