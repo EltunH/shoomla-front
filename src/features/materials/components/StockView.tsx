@@ -201,35 +201,25 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
         qty: formatQuantity(batch.inStockMilli, batch.unit),
       }));
   // P:2996-2998, P:13866: a move's place is its reason and its price the unit price; a Ziyan line names its source
-  // and has no price; lines with the same place and price merge, quantities summed (P:10281-10308, AN-166).
-  const disposalLines = (material: StockRow): StockLine[] => {
-    const merged = new Map<string, StockLine & { quantityMilli: number; unit: string }>();
-    for (const item of disposals.data.filter((row) => row.materialId === material.materialId)) {
-      const label =
-        item.origin === 'WRITE_OFF'
-          ? t('materials.stock.writeOffLine', {
-              reason: item.reason,
-              date: formatDate(item.businessDate),
-              place: item.parcelName
-                ? t('materials.stock.placeField', { parcel: item.parcelName })
-                : t('materials.stock.placeStock'),
-            })
-          : item.reason;
-      const price = priceText(item.origin === 'WRITE_OFF' ? null : item.unitPrice, item.unit);
-      const key = `${label}|${price}`;
-      const seen = merged.get(key);
-      const quantityMilli = (seen?.quantityMilli ?? 0) + item.quantityMilli;
-      merged.set(key, {
-        id: seen?.id ?? item.id,
-        label,
-        price,
-        quantityMilli,
-        unit: item.unit,
-        qty: formatQuantity(quantityMilli, item.unit),
-      });
-    }
-    return [...merged.values()].map(({ id, label, price, qty }) => ({ id, label, price, qty }));
-  };
+  // and has no price (AN-166). One row per line as the backend returns it (owner Q40 a, gate G-2).
+  const disposalLines = (material: StockRow): StockLine[] =>
+    disposals.data
+      .filter((item) => item.materialId === material.materialId)
+      .map((item) => ({
+        id: item.id,
+        label:
+          item.origin === 'WRITE_OFF'
+            ? t('materials.stock.writeOffLine', {
+                reason: item.reason,
+                date: formatDate(item.businessDate),
+                place: item.parcelName
+                  ? t('materials.stock.placeField', { parcel: item.parcelName })
+                  : t('materials.stock.placeStock'),
+              })
+            : item.reason,
+        price: priceText(item.origin === 'WRITE_OFF' ? null : item.unitPrice, item.unit),
+        qty: formatQuantity(item.quantityMilli, item.unit),
+      }));
 
   // Search is the prototype's client filter (P:10127): the stock read has no text parameter (PMt:42, AN-80). A
   // material stays with all its lines when its name, farm or any line matches.

@@ -352,6 +352,8 @@ export const materialsHandlers = [
       valueInStock: null,
       pricedBatchCount: null,
       unpricedBatchCount: null,
+      // Which records lack a price is money too (P:17024, gate G-4).
+      pricelessCount: null,
     });
   }),
 
@@ -392,8 +394,13 @@ export const materialsHandlers = [
     return paged(
       db.disposals
         .filter((item) => farmIds.includes(item.farmId))
-        .toSorted((a, b) => b.businessDate.localeCompare(a.businessDate))
-        .map((item) => (money ? item : { ...item, value: null })),
+        // Oldest first, like the prototype's location rows (P:7506-7516, gate G-5).
+        .toSorted(
+          (a, b) =>
+            a.businessDate.localeCompare(b.businessDate) || a.createdAt.localeCompare(b.createdAt),
+        )
+        // The unit price is money like the value (R-63, gate G-4).
+        .map((item) => (money ? item : { ...item, value: null, unitPrice: null })),
       request,
     );
   }),

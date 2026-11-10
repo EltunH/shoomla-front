@@ -41,7 +41,7 @@ test('I-1 .. I-3: the strip counts unpriced batches in stock, the banner adds th
   ).toBeVisible();
 });
 
-test('I-4, I-5, I-7: Yararsız lines name their place and show the unit price; a Ziyan line «Ziyan — … · anbar», price «—»', async () => {
+test('I-4, I-5, I-7: Yararsız lines name their place and show the unit price; a Ziyan line «Ziyan — … · anbar», price «—»; no merge (Q40 a)', async () => {
   const seed = db.disposals.find((item) => item.id === 'dsp-1')!;
   db.disposals.push(
     // Two moves with the same place and price merge (P:10281-10308).
@@ -76,8 +76,11 @@ test('I-4, I-5, I-7: Yararsız lines name their place and show the unit price; a
   const unusable = groupOf('UNUSABLE');
   await user.click(unusable.getByRole('button', { name: /Parsinka \(stolba\)/ }));
   const line = (label: string) => plain(unusable.getByText(label).parentElement?.textContent);
-  expect(unusable.getAllByText('Sınıb')).toHaveLength(1);
-  expect(line('Sınıb')).toBe(`Sınıb${plain(formatMoney(700))}/ədəd5 ədəd`);
+  // Gate G-2: one row per line as the backend returns it (owner Q40 a): no frontend merge or sum.
+  expect(unusable.getAllByText('Sınıb')).toHaveLength(2);
+  expect(plain(unusable.getAllByText('Sınıb')[0]!.parentElement?.textContent)).toBe(
+    `Sınıb${plain(formatMoney(700))}/ədəd2 ədəd`,
+  );
   expect(line('Yolda qırıldı')).toContain('—');
   expect(line('Ziyan — Avtokar dasiyarken qirildi · 04.08.2026 · anbar')).toContain('—');
 });
@@ -100,4 +103,25 @@ test('I-6: a Ziyan line from a kvartal names «sahə: {kvartal}»', async () => 
   expect(
     unusable.getByText('Ziyan — Desildi turba · 03.08.2026 · sahə: Alma bağı · 1-ci kvartal'),
   ).toBeVisible();
+});
+
+test('G-4: a role without money gets neither the banner count nor the line unit price', async () => {
+  signInAs('operator@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  const farmId = db.disposals[0]!.farmId;
+  const summary = await materialsApi.summary(farmId);
+  expect(summary.pricelessCount ?? null).toBeNull();
+  const lines = await materialsApi.disposals(farmId);
+  expect(lines.every((item) => item.unitPrice === null)).toBe(true);
+});
+
+test('G-5: Yararsız lines run oldest first (P:7506-7516)', async () => {
+  const seed = db.disposals.find((item) => item.id === 'dsp-1')!;
+  db.disposals.push({ ...seed, id: 'dsp-late', reason: 'Gec', businessDate: '2026-09-01' });
+  const { user } = await openStock();
+  const unusable = groupOf('UNUSABLE');
+  await user.click(unusable.getByRole('button', { name: /Parsinka \(stolba\)/ }));
+  const first = unusable.getByText('Yolda qırıldı');
+  const late = unusable.getByText('Gec');
+  expect(first.compareDocumentPosition(late) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });
