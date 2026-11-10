@@ -2,9 +2,11 @@ import { ArrowDownLeft, ArrowUpRight, Check, type LucideIcon } from 'lucide-reac
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatMoney } from '@/shared/lib/format';
+import { useCurrentUser } from '@/features/auth';
 import { todayIso } from '@/features/plantings';
 import { ErrorState, ListSkeleton } from '@/shared/ui';
 import { useBalancesTodayQuery } from '../api/useFinanceQueries';
+import { financePermissions } from '../permissions';
 import type { BalancesToday, DueRow, PaymentPayee } from '../types';
 import { DueChip, PayButton, TypeChip } from './BalanceBits';
 import { PaymentDialog } from './PaymentDialog';
@@ -87,6 +89,9 @@ function DueCard({
   side,
 }: DueCardProps) {
   const { t } = useTranslation();
+  // Gate G-1: the salary rows are SALARIES READ (Sahib, Mühasib; AN-126), so «Təsdiqlə» needs finance write, like the
+  // Məsrəf banner (OQ-25 a).
+  const { canWrite } = financePermissions(useCurrentUser().role);
   const [salary, setSalary] = useState<{ farmId: string; month: string } | null>(null);
   const [payee, setPayee] = useState<PaymentPayee | null>(null);
   return (
@@ -138,14 +143,16 @@ function DueCard({
           <span className="flex-none text-control font-bold text-warning-strong tnum">
             {formatMoney(group.amount)}
           </span>
-          <button
-            type="button"
-            onClick={() => setSalary({ farmId: group.farmId, month: group.month })}
-            className="inline-flex min-h-11 flex-none cursor-pointer items-center gap-[5px] rounded-[8px] border border-warning-border bg-surface px-3 text-label font-semibold whitespace-nowrap text-warning-strong hover:brightness-[0.955]"
-          >
-            <Check aria-hidden className="size-3" />
-            {t('finance.balances.approve')}
-          </button>
+          {canWrite && (
+            <button
+              type="button"
+              onClick={() => setSalary({ farmId: group.farmId, month: group.month })}
+              className="inline-flex min-h-11 flex-none cursor-pointer items-center gap-[5px] rounded-[8px] border border-warning-border bg-surface px-3 text-label font-semibold whitespace-nowrap text-warning-strong hover:brightness-[0.955]"
+            >
+              <Check aria-hidden className="size-3" />
+              {t('finance.balances.approve')}
+            </button>
+          )}
         </div>
       ))}
       {rows.map((row) => {

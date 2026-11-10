@@ -1999,28 +1999,31 @@ const nextMonth = (month: string) => {
  */
 function salaryGroups(farmIds: string[]) {
   const today = todayIso();
-  return farmIds.flatMap((farmId) => {
-    const out = [];
-    for (
-      let month = SALARY_START[farmId];
-      month && month < today.slice(0, 7);
-      month = nextMonth(month)
-    ) {
-      const open = salaryRows([farmId], month).filter((row) => !row.record);
-      const dueDate = `${nextMonth(month)}-01`;
-      if (open.length === 0 || dueDate > today) continue;
-      out.push({
-        farmId,
-        farmName: farmName(farmId),
-        month,
-        count: open.length,
-        amount: open.reduce((sum, row) => sum + row.cardSalary, 0),
-        dueDate,
-        overdueDays: Math.round((Date.parse(today) - Date.parse(dueDate)) / 86_400_000),
-      });
-    }
-    return out;
-  });
+  // Oldest month first across farms (P:7921, gate G-8).
+  return farmIds
+    .flatMap((farmId) => {
+      const out = [];
+      for (
+        let month = SALARY_START[farmId];
+        month && month < today.slice(0, 7);
+        month = nextMonth(month)
+      ) {
+        const open = salaryRows([farmId], month).filter((row) => !row.record);
+        const dueDate = `${nextMonth(month)}-01`;
+        if (open.length === 0 || dueDate > today) continue;
+        out.push({
+          farmId,
+          farmName: farmName(farmId),
+          month,
+          count: open.length,
+          amount: open.reduce((sum, row) => sum + row.cardSalary, 0),
+          dueDate,
+          overdueDays: Math.round((Date.parse(today) - Date.parse(dueDate)) / 86_400_000),
+        });
+      }
+      return out;
+    })
+    .toSorted((a, b) => a.month.localeCompare(b.month));
 }
 
 /** The salary rows of F10 (S8:215); the employee is a party of the ledger from the first salary on. */

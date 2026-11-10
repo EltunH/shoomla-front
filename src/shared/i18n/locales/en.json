@@ -1901,8 +1901,10 @@
       "voidNote": "VOID · {{reason}} · {{amount}}",
       "older": "+{{count}} older movements not shown — the card balances above include them all",
       "olderMany": "Older movements not shown — the card balances above include them all",
-      "sumIn": "Total received: +{{amount}} · {{count}} receipts",
-      "sumOut": "Total paid: −{{amount}} · {{count}} receipts"
+      "sumIn_one": "Total received: +{{amount}} · {{count}} receipt",
+      "sumIn_other": "Total received: +{{amount}} · {{count}} receipts",
+      "sumOut_one": "Total paid: −{{amount}} · {{count}} receipt",
+      "sumOut_other": "Total paid: −{{amount}} · {{count}} receipts"
     },
     "movement": {
       "date": "Date",
@@ -2027,10 +2029,11 @@
       "payLate": "payment {{count}} days late",
       "scheduleChip": "{{period}} · next {{date}}",
       "lastPayment": "last payment {{date}}",
-      "salaryGroup": "{{month}} {{year}} salaries · {{count}} staff",
       "salaryChip": "Salary · awaiting approval",
       "salarySub": "not booked yet — approve first",
-      "approve": "Approve"
+      "approve": "Approve",
+      "salaryGroup_one": "{{month}} {{year}} salaries · {{count}} staff",
+      "salaryGroup_other": "{{month}} {{year}} salaries · {{count}} staff"
     },
     "opening": {
       "button": "+ Opening balance",

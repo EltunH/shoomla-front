@@ -1,4 +1,5 @@
 import { screen, waitFor, within } from '@testing-library/react';
+import { delay, http, HttpResponse } from 'msw';
 import i18n from 'i18next';
 import { todayIso } from '@/features/plantings';
 import { ALL_FARMS } from '@/features/farm-scope';
@@ -9,6 +10,7 @@ import { MODULE_PATHS } from '@/shared/config/routes';
 import { formatMoney } from '@/shared/lib/format';
 import { renderApp, signInAs } from './renderApp';
 import { recordRequests } from './requests';
+import { server } from './server';
 
 // S3 B2 (audit F-2, F-5, M-5): the Kassa tab rest (inventory docs/inventory/drafts/finance-kassa-rest.md).
 const t = i18n.t.bind(i18n);
@@ -92,10 +94,10 @@ test('S-7: under «Bütün bağlar» the sub starts with the farm name', async (
   ).toBeGreaterThan(0);
 });
 
-test('S-1, S-3: a reader of finance sees the group and «Təsdiqlə» too (prototype canSeeMoney, no write check)', async () => {
+test('S-1, S-3 (gate G-1): a reader sees the group, «Təsdiqlə» only with finance write (the salary rows are SALARIES READ, AN-126)', async () => {
   await openCash('menecer@shoomla.az');
   expect(await screen.findByText(/^Oktyabr 2026 maaşları · /)).toBeVisible();
-  expect(screen.getByRole('button', { name: 'Təsdiqlə' })).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Təsdiqlə' })).toBeNull();
 });
 
 // ---- F-5 ----
@@ -117,6 +119,25 @@ const receipt = (seed: Partial<(typeof db.payments)[number]>) => ({
   voidReason: null,
   createdAt: '2026-09-26T10:00:00Z',
   ...seed,
+});
+
+test('C-1 (gate G-3, G-4): the strip never shows the last chip sum under the new label; a failed sum offers a retry', async () => {
+  db.payments.push(
+    receipt({ docNo: 'ÖD-001', amount: 20_000 }),
+    receipt({ docNo: 'ÖD-004', amount: 3_000, direction: 'OUT', partyId: 'pty-s-01' }),
+  );
+  const { user } = await openCash();
+  await user.click(screen.getByRole('button', { name: 'ÖD — alınan' }));
+  expect(await screen.findByText(`Cəmi alınan: +${money(20_000)} · 1 qəbz`)).toBeVisible();
+  server.use(
+    http.get('*/v1/accounts/cashbook/summary', async () => {
+      await delay(400);
+      return HttpResponse.json({ error: { code: 'INTERNAL', message: 'x' } }, { status: 500 });
+    }),
+  );
+  await user.click(screen.getByRole('button', { name: 'ÖD — verilən' }));
+  expect(screen.queryByText(/^Cəmi verilən: /)).toBeNull();
+  expect(await screen.findByRole('button', { name: t('common.actions.retry') })).toBeVisible();
 });
 
 test('C-1 .. C-4: the ÖD chips show the backend sum of the shown receipts, voided ones out', async () => {
@@ -190,6 +211,8 @@ test('D-2, D-4, D-7: a purchase target has no remainder line; an untargeted rece
       direction: 'OUT',
       partyId: 'pty-s-01',
       targets: [purchase.id],
+      status: 'VOID',
+      voidReason: 'Səhv',
     }),
     receipt({ docNo: 'ÖD-006', amount: 700 }),
   );
@@ -200,6 +223,8 @@ test('D-2, D-4, D-7: a purchase target has no remainder line; an untargeted rece
   expect(line(dialog, 'Qeydin məzmunu')).toBe('Anbar alışı (nisyə) · Topaz 100 EC — 5 L × 52 ₼');
   expect(labels(dialog)).not.toContain('Qeydin CARİ qalığı');
   expect(labels(dialog)).not.toContain('Növ');
+  // Gate G-6: a voided receipt shows its amount without a sign (P:9338 `fmt(a)`).
+  expect(within(dialog).queryByText(/^[+−]/)).toBeNull();
   await user.click(
     within(dialog)
       .getAllByRole('button', { name: t('common.actions.close') })

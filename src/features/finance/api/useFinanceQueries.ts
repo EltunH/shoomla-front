@@ -47,7 +47,7 @@ export function useCashbookSummaryQuery(farmId: string | null, filters: Cashbook
     queryKey: financeKeys.cashbookSummary(farmId, filters),
     queryFn: ({ signal }) => financeApi.cashbookSummary(farmId, filters, signal),
     enabled: filters.kind === 'PAYMENT_IN' || filters.kind === 'PAYMENT_OUT',
-    placeholderData: keepPreviousData,
+    // No previous answer: the label and the sum belong to one chip and one search (P:9358-9362, gate G-3).
   });
 }
 

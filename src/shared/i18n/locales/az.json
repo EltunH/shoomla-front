@@ -1901,8 +1901,10 @@
       "voidNote": "LƏĞV · {{reason}} · {{amount}}",
       "older": "+{{count}} daha köhnə hərəkət göstərilmir — yuxarıdakı kart qalıqları hamısını ehtiva edir",
       "olderMany": "Daha köhnə hərəkətlər göstərilmir — yuxarıdakı kart qalıqları hamısını ehtiva edir",
-      "sumIn": "Cəmi alınan: +{{amount}} · {{count}} qəbz",
-      "sumOut": "Cəmi verilən: −{{amount}} · {{count}} qəbz"
+      "sumIn_one": "Cəmi alınan: +{{amount}} · {{count}} qəbz",
+      "sumIn_other": "Cəmi alınan: +{{amount}} · {{count}} qəbz",
+      "sumOut_one": "Cəmi verilən: −{{amount}} · {{count}} qəbz",
+      "sumOut_other": "Cəmi verilən: −{{amount}} · {{count}} qəbz"
     },
     "movement": {
       "date": "Tarix",
@@ -2027,10 +2029,11 @@
       "payLate": "ödəniş gecikib {{count}} gün",
       "scheduleChip": "{{period}} · növbəti {{date}}",
       "lastPayment": "son ödəniş {{date}}",
-      "salaryGroup": "{{month}} {{year}} maaşları · {{count}} işçi",
       "salaryChip": "Maaş · təsdiq gözləyir",
       "salarySub": "hesaba düşməyib — əvvəl təsdiq",
-      "approve": "Təsdiqlə"
+      "approve": "Təsdiqlə",
+      "salaryGroup_one": "{{month}} {{year}} maaşları · {{count}} işçi",
+      "salaryGroup_other": "{{month}} {{year}} maaşları · {{count}} işçi"
     },
     "opening": {
       "button": "+ İlkin qalıq",

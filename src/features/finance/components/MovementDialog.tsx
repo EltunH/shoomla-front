@@ -32,7 +32,12 @@ function linkContent(link: Link, t: TFunction): string {
 
 /** «+1 200 ₼» / «−50 ₼» like the cashbook columns (P:9214). */
 const signedAmount = (row: CashbookRow) =>
-  row.amountIn > 0 ? `+${formatMoney(row.amountIn)}` : `−${formatMoney(row.amountOut)}`;
+  // A voided receipt shows its amount without a sign (P:9338 `fmt(a)`, gate G-6).
+  row.status === 'VOID'
+    ? formatMoney(row.amountIn + row.amountOut)
+    : row.amountIn > 0
+      ? `+${formatMoney(row.amountIn)}`
+      : `−${formatMoney(row.amountOut)}`;
 
 /**
  * Cashbook row detail (F-N3, P:3309-3326, logic P:9227-9256): kind title and explanation, the backend description and

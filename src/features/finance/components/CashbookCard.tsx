@@ -114,6 +114,10 @@ export function CashbookCard({ farmId }: { farmId: string | null }) {
           </span>
         </p>
       )}
+      {isPayment && sum.isError && (
+        // Gate G-4: a failed sum says so instead of dropping the strip.
+        <ErrorState error={sum.error} onRetry={() => void sum.refetch()} />
+      )}
       {book.isError && <ErrorState error={book.error} onRetry={() => void book.refetch()} />}
       {book.isPending && <ListSkeleton rows={6} />}
       {book.data && rows.length === 0 && (
