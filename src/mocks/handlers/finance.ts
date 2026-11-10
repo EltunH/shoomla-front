@@ -3344,8 +3344,8 @@ const SHIP_REMINDER_DAYS = 30;
  * AN-112 (inferred): one load per live sale with a weight (P:12302). Full cost = weight × the farm-variety cost price
  * (live, N5) + its linked expenses, an expense over several loads shared by weight (P:12309). No variety cost price =
  * incomplete: the known part stays, no net. A closed load keeps the figures of its closing (P:12339, P:16031); age and
- * reminder stay live. Not modelled: unreturned tara (AN-90) and lots (AN-111); the season is the sale's year (the
- * prototype takes the crop's season).
+ * reminder stay live. A lot sale costs its lots at their sort maya (F2-01). Not modelled: unreturned tara (AN-90); the
+ * season is the sale's year (the prototype takes the crop's season).
  */
 function shipmentCards(farmIds: string[]) {
   const today = todayIso();
@@ -3362,14 +3362,64 @@ function shipmentCards(farmIds: string[]) {
       (a, b) =>
         b.businessDate.localeCompare(a.businessDate) || b.createdAt.localeCompare(a.createdAt),
     )
-    .map((sale): ShipmentCard & { businessDate: string; product: string } => {
+    .map((sale): ShipmentCard & { businessDate: string; product: string; seasonDate: string } => {
       const gram = sale.quantityGram ?? 0;
       const event = db.financeEvents.find((item) => item.id === sale.id);
       const closure = db.shipmentClosures.get(sale.id);
       const rate =
         rates.find((item) => item.farmId === sale.farmId && item.product === sale.product)?.rate ??
         null;
-      const production = rate === null ? null : Math.round((gram * rate) / 100_000);
+      const valueOf = (kq: number, perKg: number | null) =>
+        perKg === null ? null : Math.round((kq * perKg) / 100_000);
+      // A lot sale (P:12483-12504, F2-01): a row per take at its lot's sort maya (production + lot costs), the kg outside
+      // the lots at the live sort maya; any row without a maya leaves the production unknown.
+      const takes = event?.lotTake ?? [];
+      const lotCards = takes.length ? storageLotCards([sale.farmId]) : [];
+      const lotLines = takes.map((take) => {
+        const lot = lotCards.find((item) => item.id === take.lotId);
+        const lotRate =
+          lot?.varietyRows.find((row) => row.varietyName === take.varietyName)?.costPerKgE4 ?? null;
+        return {
+          kind: 'LOT' as const,
+          lotDocNo: lot?.docNo ?? null,
+          quantityGram: take.quantityGram,
+          rateE4: lotRate,
+          amount: valueOf(take.quantityGram, lotRate),
+        };
+      });
+      const restGram = gram - takes.reduce((sum, take) => sum + take.quantityGram, 0);
+      // The load's season: its earliest lot's date, else the sale's (`_sz`, P:12511).
+      const seasonDate =
+        takes
+          .flatMap(
+            (take) => db.storageLots.find((lot) => lot.id === take.lotId)?.businessDate ?? [],
+          )
+          .toSorted()[0] ?? sale.businessDate;
+      const stockLines =
+        takes.length === 0
+          ? [
+              {
+                kind: 'PRODUCTION' as const,
+                rateE4: rate,
+                amount: valueOf(gram, rate),
+                isRest: false,
+              },
+            ]
+          : restGram > 4
+            ? [
+                {
+                  kind: 'PRODUCTION' as const,
+                  rateE4: rate,
+                  amount: valueOf(restGram, rate),
+                  quantityGram: restGram,
+                  isRest: true,
+                },
+              ]
+            : [];
+      const productionLines = [...lotLines, ...stockLines];
+      const production = productionLines.some((line) => line.amount === null)
+        ? null
+        : productionLines.reduce((sum, line) => sum + (line.amount ?? 0), 0);
       const expenses = (linked.get(sale.id) ?? []).toSorted((a, b) =>
         a.event.businessDate.localeCompare(b.event.businessDate),
       );
@@ -3377,7 +3427,7 @@ function shipmentCards(farmIds: string[]) {
       const net = production === null ? null : sale.amount - fullCost;
       const live: ShipmentFigures = {
         lines: [
-          { kind: 'PRODUCTION', rateE4: rate, amount: production },
+          ...productionLines,
           ...expenses.map((line) => ({
             kind: 'EXPENSE' as const,
             eventId: line.event.id,
@@ -3410,6 +3460,7 @@ function shipmentCards(farmIds: string[]) {
           FINANCE_CATEGORIES.find((item) => item.id === `fc-${sale.farmId}-logistics`)?.id ?? null,
         docNo: sale.docNo ?? '',
         businessDate: sale.businessDate,
+        seasonDate,
         partyName: sale.partyName,
         product: sale.product ?? '',
         quantityGram: gram,
@@ -4904,7 +4955,7 @@ export const financeHandlers = [
       ...card,
       closedAt: card.closed?.closedAt ?? null,
     }));
-    const inSeason = all.filter((row) => !season || row.businessDate.startsWith(season));
+    const inSeason = all.filter((row) => !season || row.seasonDate.startsWith(season));
     const rows = inSeason.filter(
       (row) =>
         (status === 'ALL' || (status === 'CLOSED') === (row.closedAt !== null)) &&
@@ -4922,7 +4973,7 @@ export const financeHandlers = [
         incompleteCount: rows.length - complete.length,
       },
       counts: { open: inSeason.length - closed, closed, all: inSeason.length },
-      seasons: [...new Set(all.map((row) => row.businessDate.slice(0, 4)))].toSorted().toReversed(),
+      seasons: [...new Set(all.map((row) => row.seasonDate.slice(0, 4)))].toSorted().toReversed(),
       rows: rows.slice(0, limit),
     });
   }),

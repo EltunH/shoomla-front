@@ -53,6 +53,12 @@
 
 ## RESUME HERE (next session)
 
+Latest (2026-11-11, session 4, B8b): S3 B8a complete (closeout 07f0dbe, wiki cef5028). S3 B8b load card lot rows
+(F2-01) BUILT: AN-112 card lines `LOT {lotDocNo, quantityGram, rateE4, amount}` at the lot's sort maya + `PRODUCTION
+{isRest, quantityGram}` «İstehsal — anbardan»; production null with any missing maya; load season = earliest lot date.
+6 tests, own live run (app-card.mjs). T9 clean: 1 of 3. Inventory docs/inventory/drafts/finance-shipment-lot-rows.md.
+NEXT: verify + e2e, commit, push, gate round 1; then B9 (Materials «Sahədə işlək» and orphans, M-01 / M-06).
+
 Latest (2026-11-11, session 4, later): S3 B7 complete (closeout ae04801, wiki 4e35c09, pushed). S3 B8a sale «Lotdan
 götür» (D-1, 17r-4) BUILT: preview `lots` (OPTIONAL / CHOICE / FORCED, options with rest, line / sum / short / split
 checks), stock amber with lots (`nonLotOverGram`, `withLotsOverGram`), `lotTake` + `lotSource` + `lotVariety` on the

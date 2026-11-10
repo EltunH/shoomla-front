@@ -2,6 +2,7 @@ import type { TFunction } from 'i18next';
 import { isApiError } from '@/shared/api';
 import {
   formatDate,
+  formatKg,
   formatMoney,
   formatNumber,
   formatPerKg,
@@ -96,12 +97,42 @@ export const perKgText = (value: number | null) =>
 export function costLineRow(line: ShipmentLine, kg: string, t: TFunction) {
   switch (line.kind) {
     case 'PRODUCTION':
+      // A lot sale's kg outside its lots is «İstehsal — anbardan» with its own kg (P:16214).
       return {
-        name: t('finance.shipments.card.production'),
+        name: t(
+          line.isRest
+            ? 'finance.shipments.card.productionRest'
+            : 'finance.shipments.card.production',
+        ),
         detail:
           line.rateE4 === null
             ? t('finance.shipments.card.productionMissing')
-            : t('finance.shipments.card.productionDetail', { kg, rate: formatPerKg(line.rateE4) }),
+            : t(
+                line.isRest
+                  ? 'finance.shipments.card.productionRestDetail'
+                  : 'finance.shipments.card.productionDetail',
+                {
+                  kg: line.quantityGram === undefined ? kg : formatKg(line.quantityGram),
+                  rate: formatPerKg(line.rateE4),
+                },
+              ),
+        share: line.amount === null ? '—' : '100%',
+        amount: line.amount === null ? '—' : formatMoney(line.amount),
+        perKg: perKgText(line.rateE4),
+      };
+    case 'LOT':
+      return {
+        name:
+          line.lotDocNo === null
+            ? t('finance.shipments.card.lotDeleted')
+            : t('finance.shipments.card.lotName', { docNo: line.lotDocNo }),
+        detail:
+          line.rateE4 === null
+            ? t('finance.shipments.card.lotMissing')
+            : t('finance.shipments.card.lotDetail', {
+                kg: formatKg(line.quantityGram),
+                rate: formatPerKg(line.rateE4),
+              }),
         share: line.amount === null ? '—' : '100%',
         amount: line.amount === null ? '—' : formatMoney(line.amount),
         perKg: perKgText(line.rateE4),

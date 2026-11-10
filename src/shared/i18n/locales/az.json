@@ -3163,7 +3163,13 @@
         "reopened": "{{docNo}} yenidən açıldı",
         "stale": "Göndərmənin vəziyyəti dəyişib — kart yeniləndi.",
         "addCost": "+ Xərc əlavə et",
-        "addCostHint": "Logistika, soyuducu, çeşidləmə… — bu göndərməyə bağlı xərc"
+        "addCostHint": "Logistika, soyuducu, çeşidləmə… — bu göndərməyə bağlı xərc",
+        "productionRest": "İstehsal — anbardan",
+        "productionRestDetail": "{{kg}} × {{rate}} — canlı sort-maya (lotsuz hissə)",
+        "lotName": "Lotdan — {{docNo}}",
+        "lotDeleted": "Lotdan — silinmiş lot",
+        "lotDetail": "{{kg}} × {{rate}} — LOT mayası (istehsal + lot xərcləri, canlı)",
+        "lotMissing": "lot mayası natamamdır — lotda istehsal mayası hələ yoxdur"
       }
     },
     "lots": {

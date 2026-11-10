@@ -3163,7 +3163,13 @@
         "reopened": "{{docNo}} reopened",
         "stale": "The shipment changed meanwhile — the card was reloaded.",
         "addCost": "+ Add cost",
-        "addCostHint": "Logistics, cold store, sorting… — a cost linked to this shipment"
+        "addCostHint": "Logistics, cold store, sorting… — a cost linked to this shipment",
+        "productionRest": "Production — from stock",
+        "productionRestDetail": "{{kg}} × {{rate}} — live sort cost (the part outside lots)",
+        "lotName": "From a lot — {{docNo}}",
+        "lotDeleted": "From a lot — deleted lot",
+        "lotDetail": "{{kg}} × {{rate}} — LOT cost (production + lot costs, live)",
+        "lotMissing": "lot cost incomplete — the lot has no production cost yet"
       }
     },
     "lots": {

@@ -335,6 +335,18 @@ const shipmentLineSchema = z.discriminatedUnion('kind', [
     /** The live variety cost price, ₼/kq × 10⁴; null = no harvest fact / season cost yet. */
     rateE4: z.number().int().nullable(),
     amount: z.number().int().nullable(),
+    /** Of a lot sale (F2-01, P:16214): the kg outside its lots, «İstehsal — anbardan». */
+    quantityGram: z.number().int().optional(),
+    isRest: z.boolean().default(false),
+  }),
+  /** One take of a lot sale at its lot's sort maya (production + lot costs, P:12483-12504, AN-112). */
+  z.object({
+    kind: z.literal('LOT'),
+    /** null = the lot is gone («silinmiş lot»). */
+    lotDocNo: z.string().nullable(),
+    quantityGram: z.number().int(),
+    rateE4: z.number().int().nullable(),
+    amount: z.number().int().nullable(),
   }),
   costExpenseLineSchema,
   z.object({
