@@ -34,11 +34,14 @@ import {
   useFinanceCategoriesQuery,
   useIncomePreviewQuery,
   useProductBalanceQuery,
+  useStorageLotsQuery,
 } from '../api/useFinanceQueries';
 import { FORM_INPUT, FORM_LABEL, SEG, SEG_OFF, SEG_ON } from '../formInput';
 import { useQuickParty } from '../hooks/useQuickParty';
 import { isMoney } from '../schemas';
 import type { IncomePayment, IncomePreview, IncomePreviewRequest, IncomeRequest } from '../types';
+import { isLotOk, lotStateFor, NO_LOTS, type LotState } from '../lotTake';
+import { IncomeLotBlock } from './IncomeLotBlock';
 import { RetroDateNote } from './MoneyFormNotes';
 
 const PAYMENTS: IncomePayment[] = ['PAID', 'OWED', 'RETRO'];
@@ -50,7 +53,15 @@ const MIN_DEST = 2;
 /** Reminder days when the field is empty or unreadable (P:15520). */
 const DEFAULT_SHIP_DAYS = 30;
 /** Fields only the preview can explain: on their 422 the form asks it again. */
-const PREVIEW_FIELDS = new Set(['phiReason', 'dueLateReason', 'advance']);
+const PREVIEW_FIELDS = new Set(['phiReason', 'dueLateReason', 'advance', 'lotTake']);
+const OPEN_LOTS = { status: 'OPEN', q: '' } as const;
+/** A sort only in the farm's open purchase lots (P:15502-15515): `lot:{product}|{sort}`. */
+const LOT_ONLY = 'lot:';
+const lotVarietyOf = (key: string) => {
+  if (!key.startsWith(LOT_ONLY)) return null;
+  const [product = '', name = ''] = key.slice(LOT_ONLY.length).split('|');
+  return { product, name };
+};
 /** The `sortKey` of «Digər məhsul…» (P:15336): a free name, out of the cost price. */
 const OTHER_PRODUCT = 'other';
 
@@ -115,7 +126,8 @@ function phiText(phi: NonNullable<IncomePreview['phi']>, isExport: boolean, t: T
 /**
  * F1 «Yeni gəlir» (FINANCE_SPEC 3.1, P:5664-5832, logic P:15340-15500): a product sale or income without a product, paid,
  * on credit (due date, beh) or an old record. The amount, the stock line, the PHI gate and the due and beh checks are
- * the backend's preview (AN-96, AN-122). Lots wait for 17r; the tara toggle is «tezliklə» (AN-90).
+ * the backend's preview (AN-96, AN-122); the lot block «Lotdan götür» is R-43 (AN-111); the tara toggle is «tezliklə»
+ * (AN-90).
  */
 export function IncomeDrawer({
   activeFarmId,
@@ -153,6 +165,7 @@ export function IncomeDrawer({
   const [note, setNote] = useState('');
   const [errors, setErrors] = useState<Errors>({});
   const [isAddingParty, setIsAddingParty] = useState(false);
+  const [lots, setLots] = useState<LotState>(NO_LOTS);
 
   const categories = useFinanceCategoriesQuery(farmId, 'OTHER_INCOME');
   const customers = usePartyPickerQuery(farmId, 'CUSTOMER');
@@ -160,6 +173,7 @@ export function IncomeDrawer({
   const parcels = useActiveParcels(farmId);
   const plantings = usePlantingsByParcel(farmId);
   const balance = useProductBalanceQuery(farmId);
+  const openLots = useStorageLotsQuery(farmId, OPEN_LOTS);
   const productNameOf = useProductName(farmId);
   const touch = () => setErrors({});
   const pickParty = (id: string) => {
@@ -169,6 +183,7 @@ export function IncomeDrawer({
   const quickCustomer = useQuickParty(farmId, 'CUSTOMER', pickParty);
 
   const isOtherProduct = productKey === OTHER_PRODUCT;
+  const lotVariety = lotVarietyOf(productKey);
   const isOwed = payment === 'OWED';
   const gram = isMoney(quantity) ? toScaled(quantity, GRAM_PER_KG) : 0;
   const pricePerKg = isMoney(price) ? toScaled(price, QEPIK_PER_MANAT) : 0;
@@ -176,13 +191,27 @@ export function IncomeDrawer({
   const advanceAmount = isOwed && isMoney(advance) ? toScaled(advance, QEPIK_PER_MANAT) : 0;
   // An unreadable beh must not pass as no beh: the sale would book the whole debt while the customer has paid part.
   const isAdvanceInvalid = isOwed && advance.trim() !== '' && !isMoney(advance);
+  const lineGram = (qty: string) => (isMoney(qty) ? toScaled(qty, GRAM_PER_KG) : 0);
+  // The last lot block the backend answered for this sort (its own query state is below; this one decides the body).
+  const [lastLots, setLastLots] = useState<IncomePreview['lots']>(null);
+  const lotState = lotStateFor(lastLots, lots, gram);
   const saleFields: Partial<IncomePreviewRequest> = isSale
     ? {
-        ...(productKey && !isOtherProduct ? { varietyId: productKey } : {}),
+        ...(productKey && !isOtherProduct && !lotVariety ? { varietyId: productKey } : {}),
+        ...(lotVariety ? { lotVariety } : {}),
         ...(isOtherProduct && productName.trim() ? { productName: productName.trim() } : {}),
         quantityGram: gram,
         price: pricePerKg,
         isExport,
+        // The lines with a lot, in order: the backend answers each (R-43).
+        ...(lotState.isOn
+          ? {
+              lotTake: lotState.lines
+                .filter((line) => line.lotId)
+                .map((line) => ({ lotId: line.lotId, quantityGram: lineGram(line.qty) })),
+            }
+          : {}),
+        ...(lotState.source ? { lotSource: lotState.source } : {}),
       }
     : { amount: otherAmount };
   const previewBody: IncomePreviewRequest | null =
@@ -202,6 +231,9 @@ export function IncomeDrawer({
   const figures = isFresh ? preview.data : undefined;
   // The last answer stays while a figure is retyped, but another farm's balance never shows under this name.
   const shown = debounced?.farmId === farmId ? preview.data : undefined;
+  // Kept for the next render's body (React's «information from previous renders»): a lot-only sort's first line.
+  const answeredLots = shown?.lots ?? null;
+  if (answeredLots !== lastLots) setLastLots(answeredLots);
   const stock = shown?.stock ?? null;
   const phi = shown?.phi ?? null;
   const dueLateDays = shown?.dueLateDays ?? null;
@@ -227,6 +259,7 @@ export function IncomeDrawer({
     !figures.advanceOver &&
     (figures.dueLateDays === null || dueReason.trim().length >= MIN_REASON) &&
     (figures.phi === null || phiReason.trim().length >= MIN_REASON) &&
+    (!isSale || isLotOk(figures.lots, lotState, lineGram)) &&
     !save.isPending;
 
   const toOptions = (people: { id: string; name: string }[]) =>
@@ -246,7 +279,7 @@ export function IncomeDrawer({
       ),
     ).values(),
   ].toSorted((a, b) => a.name.localeCompare(b.name, 'az'));
-  const productOptions = [
+  const productOptions: { value: string; label: string }[] = [
     ...varieties.map(({ id, name, product }) => {
       const line = balance.data?.find((row) => row.farmId === farmId && row.varietyName === name);
       return {
@@ -262,8 +295,32 @@ export function IncomeDrawer({
         ].join(''),
       };
     }),
-    { value: OTHER_PRODUCT, label: t('finance.incomeForm.productOther') },
-  ];
+    // Sorts of the farm's open purchase lots not grown there (P:15502-15515), sorted with the rest by label.
+    ...[
+      ...new Map(
+        (openLots.data?.rows ?? [])
+          .filter((row) => row.isPurchase && row.farmId === farmId)
+          .flatMap((row) =>
+            row.varieties
+              .filter(
+                (name) =>
+                  !varieties.some((item) => item.name === name && item.product === row.product),
+              )
+              .map((name) => [
+                `${LOT_ONLY}${row.product}|${name}`,
+                {
+                  value: `${LOT_ONLY}${row.product}|${name}`,
+                  label: t('finance.incomeForm.productLotOnly', {
+                    variety: name,
+                    product: row.product,
+                  }),
+                },
+              ]),
+          ),
+      ).values(),
+    ],
+  ].toSorted((a, b) => a.label.localeCompare(b.label, 'az'));
+  productOptions.push({ value: OTHER_PRODUCT, label: t('finance.incomeForm.productOther') });
   // A failed read says nothing about the plantings: an «empty farm» warning would be a wrong claim.
   const hasNoPlanting =
     !parcels.isPending &&
@@ -414,6 +471,7 @@ export function IncomeDrawer({
                   setProductKey('');
                   setProductName('');
                   setPhiReason('');
+                  setLots(NO_LOTS);
                   setPartyId('');
                   setReceivedById('');
                   touch();
@@ -536,8 +594,9 @@ export function IncomeDrawer({
                     value={productKey}
                     onChange={(id) => {
                       setProductKey(id);
-                      // The reason is for that batch, not for the next product's.
+                      // The reason is for that batch, not for the next product's; the lots are the sort's (P:15674-15675).
                       setPhiReason('');
+                      setLots(NO_LOTS);
                       touch();
                     }}
                     placeholder={t('finance.incomeForm.productPlaceholder')}
@@ -629,16 +688,39 @@ export function IncomeDrawer({
                     free: formatKg(stock.freeGram),
                   })}
               </div>
-              {stock.overGram > 0 && (
+              {(stock.overGram > 0 || stock.nonLotOverGram > 0 || stock.withLotsOverGram > 0) && (
                 <div className="mt-1 text-label leading-[1.45] font-semibold text-warning">
-                  {t('finance.incomeForm.stockOver', {
-                    quantity: formatKg(gram),
-                    over: formatKg(stock.overGram),
-                  })}
+                  {stock.overGram > 0
+                    ? t('finance.incomeForm.stockOver', {
+                        quantity: formatKg(gram),
+                        over: formatKg(stock.overGram),
+                      })
+                    : stock.nonLotOverGram > 0
+                      ? t('finance.incomeForm.stockOverNonLot', {
+                          quantity: formatKg(stock.nonLotGram),
+                          over: formatKg(stock.nonLotOverGram),
+                        })
+                      : t('finance.incomeForm.stockOverWithLots', {
+                          over: formatKg(stock.withLotsOverGram),
+                          left: signed(stock.remainingGram),
+                        })}
                 </div>
               )}
             </div>
           </div>
+        )}
+
+        {isSale && shown?.lots && (
+          <IncomeLotBlock
+            lots={shown.lots}
+            varietyName={
+              lotVariety?.name ?? varieties.find((item) => item.id === productKey)?.name ?? ''
+            }
+            saleGram={gram}
+            lineGram={lineGram}
+            state={lotState}
+            onChange={setLots}
+          />
         )}
 
         {isSale && phi && (

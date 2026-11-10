@@ -10,6 +10,8 @@ type SwitchProps = {
   disabled?: boolean;
   /** A request is running (owner rule 2026-11-09): disabled, `aria-busy`, a spinner in the knob. */
   loading?: boolean;
+  /** `sm` = the form switch 34x20, knob 16 (sale lot block, P:5790-5838). */
+  size?: 'md' | 'sm';
 };
 
 /** 40x22 table switch (registry status, PATTERNS.md 2.6) with role="switch" for assistive tech. */
@@ -20,7 +22,9 @@ export function Switch({
   title,
   disabled = false,
   loading = false,
+  size = 'md',
 }: SwitchProps) {
+  const isSmall = size === 'sm';
   return (
     <RadixSwitch.Root
       checked={checked}
@@ -30,11 +34,19 @@ export function Switch({
       aria-label={label}
       title={title}
       className={cn(
-        'relative inline-flex h-[22px] w-10 shrink-0 cursor-pointer rounded-[11px] transition-colors disabled:cursor-not-allowed disabled:opacity-60',
+        'relative inline-flex shrink-0 cursor-pointer transition-colors disabled:cursor-not-allowed disabled:opacity-60',
+        isSmall ? 'h-5 w-[34px] rounded-[10px]' : 'h-[22px] w-10 rounded-[11px]',
         'bg-disabled data-[state=checked]:bg-brand-600',
       )}
     >
-      <RadixSwitch.Thumb className="absolute top-0.5 start-0.5 flex size-[18px] items-center justify-center rounded-full bg-white shadow-knob transition-transform data-[state=checked]:translate-x-[18px] rtl:data-[state=checked]:-translate-x-[18px]">
+      <RadixSwitch.Thumb
+        className={cn(
+          'absolute top-0.5 start-0.5 flex items-center justify-center rounded-full bg-white shadow-knob transition-transform',
+          isSmall
+            ? 'size-4 data-[state=checked]:translate-x-[14px] rtl:data-[state=checked]:-translate-x-[14px]'
+            : 'size-[18px] data-[state=checked]:translate-x-[18px] rtl:data-[state=checked]:-translate-x-[18px]',
+        )}
+      >
         {loading && (
           <LoaderCircle
             data-spinner

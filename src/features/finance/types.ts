@@ -354,6 +354,12 @@ export type IncomePreviewRequest = {
   isExport?: boolean;
   dueDate?: string;
   advance?: number;
+  /** R-43 (AN-111): sent while the lot block is on, one line per lot. */
+  lotTake?: { lotId: string; quantityGram: number }[];
+  /** The answer to «Öz yığımı» / «Lotdan» when the sort is grown and an open purchase lot exists. */
+  lotSource?: 'OWN' | 'LOT';
+  /** A sort not grown on the farm, sold only from its open purchase lots (instead of `varietyId`). */
+  lotVariety?: { product: string; name: string };
 };
 /**
  * `POST /v1/finance/sales` (SL-3, PSl:16-31), or `/finance/other-income` (`categoryId`, AN-97). `isExport`, `dest`,

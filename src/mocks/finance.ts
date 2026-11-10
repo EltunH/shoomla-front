@@ -128,6 +128,8 @@ export type FinanceEvent = {
   shipmentIds: string[] | null;
   /** Storage lots this expense is a lot cost of (`lotLinks`, P:12120, AN-111): exclusive with `shipmentIds` (R-41a). */
   lotIds: string[] | null;
+  /** A sale taken from storage lots (`lotTake`, R-43, AN-111): per lot the sort and its kg. */
+  lotTake?: { lotId: string; varietyName: string; quantityGram: number }[] | null;
   /** The lot a purchase of trade goods bought (`lotBuy`, P:12213): stock, out of the cost price. */
   purchaseLotId: string | null;
   /** R-26: who ordered it; who paid it (PAID only). */

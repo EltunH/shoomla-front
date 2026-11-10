@@ -2706,7 +2706,33 @@
         "party": "The customer was deleted or is inactive.",
         "noCashPermission": "This person may not take money into the cash box — choose a permitted person."
       },
-      "advanceInvalid": "The advance amount is not valid."
+      "advanceInvalid": "The advance amount is not valid.",
+      "lots": {
+        "hint": "This sort has {{count}} OPEN storage lot(s) ({{ids}}). If the produce is in a lot, turn on «Take from a lot»: the cost comes from the lot and the lot rest goes down. If you do not, the sale does NOT touch the lot (sold straight from the orchard).",
+        "switch": "Take from a lot (storage lot): the cost comes from the lot, the rest leaves the lot (R-43)",
+        "choice": "This sort grows on the orchard, but an open PURCHASE lot exists too ({{ids}}). Where does the sold produce come from? A choice is required: the cost and the rest follow it.",
+        "sourceOwn": "Own harvest",
+        "sourceLot": "From a lot",
+        "forced": "«{{variety}}» does not grow on this orchard: the sale comes only from a purchase lot. Cost = purchase price + lot costs.",
+        "pick": "— pick a lot",
+        "option": "{{docNo}} · {{date}} · {{place}} · {{variety}} rest {{left}}",
+        "placeOwn": "{{name}} — own",
+        "placeExternal": "{{name}} — external",
+        "lineLot": "Lot — line {{n}}",
+        "lineQty": "Kg from the lot — line {{n}}",
+        "qtyPlaceholder": "kg",
+        "left": "rest: {{left}}",
+        "remove": "Remove the line — line {{n}}",
+        "add": "Lot line",
+        "lineOver": "This lot does not hold that much of this sort (R-43: no negative rest).",
+        "sumOver": "The kg taken from lots, {{sum}}, is MORE than the sale quantity ({{qty}}): the lot part must fit in the quantity (R-43).",
+        "short": "This sort does not grow on the orchard: the whole quantity must come from lots: {{sum}} in lots, sale {{qty}}. Add another lot line for the missing part or lower the quantity.",
+        "split": "Split: {{sum}} from lots + {{rest}} from the stock (straight from the orchard): one record with a mixed sale; the stock part is costed at the sort cost.",
+        "help": "A sale can take from several lots, one lot per line; the sum CANNOT be more than the sale quantity, a smaller sum leaves the rest to the stock (straight from the orchard). Each lot is costed at its own ₼/kg and shows as a «From a lot» line on the load card."
+      },
+      "stockOverNonLot": "The part outside the lots, {{quantity}}, is {{over}} MORE than this season's rest: check the harvest records. It does not block the record.",
+      "stockOverWithLots": "With the lots, this sale takes the season's sales {{over}} past the harvest (harvest rest {{left}}): check the lot source and the harvest records. It does not block the record.",
+      "productLotOnly": "{{variety}} — {{product}} · purchase lot (not grown here)"
     },
     "salary": {
       "title": "{{month}} {{year}} salaries",

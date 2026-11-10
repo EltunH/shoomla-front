@@ -29,6 +29,17 @@ if (!(window as Partial<Window>).matchMedia) {
   });
 }
 
+// jsdom has no ResizeObserver either (the Radix switch measures its thumb with it).
+if (!('ResizeObserver' in window)) {
+  Object.assign(window, {
+    ResizeObserver: class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  });
+}
+
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => {
   cleanup();

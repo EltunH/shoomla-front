@@ -847,10 +847,43 @@ export const incomePreviewSchema = z.object({
       inLotsGram: z.number().int(),
       /** The remainder outside those lots, never below 0. */
       freeGram: z.number().int(),
+      /** With the lot block on (P:15526-15535): the kg outside the lots, and how far it passes the remainder. */
+      nonLotGram: z.number().int().default(0),
+      nonLotOverGram: z.number().int().default(0),
+      /** Else, with own-lot kg: how far the part outside plus the own lots pass the remainder. */
+      withLotsOverGram: z.number().int().default(0),
     })
     .nullable(),
   /** The product's journal harvest against its sales with this one (P:15664-15668, AN-168); null = no warning. */
   journal: z.object({ harvestedGram: z.number().int(), soldGram: z.number().int() }).nullable(),
+  /**
+   * The lot block of the sort (R-43, P:15566-15625, AN-111, inferred): `CHOICE` = grown with an open purchase lot,
+   * `OPTIONAL` = other open lots; the open lots with their rest of this sort; the checks of the sent `lotTake`.
+   */
+  lots: z
+    .object({
+      mode: z.enum(['OPTIONAL', 'CHOICE', 'FORCED']),
+      options: z.array(
+        z.object({
+          lotId: z.string(),
+          docNo: z.string(),
+          businessDate: z.string(),
+          place: z.object({ kind: z.enum(['OWN', 'EXTERNAL']), name: z.string() }),
+          isPurchase: z.boolean(),
+          remainingGram: z.number().int(),
+        }),
+      ),
+      /** One per sent line, in order. */
+      lines: z.array(z.object({ isOver: z.boolean() })),
+      sumGram: z.number().int(),
+      isSumOver: z.boolean(),
+      /** Kg the farm's stock gives besides the lots (0 = none). */
+      restGram: z.number().int(),
+      /** Kg a lot-only sort still misses (0 = none). */
+      shortGram: z.number().int(),
+    })
+    .nullable()
+    .default(null),
   phi: z
     .object({
       fromGram: z.number().int(),

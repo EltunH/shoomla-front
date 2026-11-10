@@ -53,6 +53,15 @@
 
 ## RESUME HERE (next session)
 
+Latest (2026-11-11, session 4, later): S3 B7 complete (closeout ae04801, wiki 4e35c09, pushed). S3 B8a sale «Lotdan
+götür» (D-1, 17r-4) BUILT: preview `lots` (OPTIONAL / CHOICE / FORCED, options with rest, line / sum / short / split
+checks), stock amber with lots (`nonLotOverGram`, `withLotsOverGram`), `lotTake` + `lotSource` + `lotVariety` on the
+sale, R-43 422 in the mock, lot rows `soldGram` from the takes; UI `IncomeLotBlock.tsx` + `lotTake.ts`, Switch `sm`,
+lot-only sorts in the sort list (from the open purchase lots), `formatKgExact`. 10 tests (red first), own live run 1280
+/ 390. T9: B8a had two differences (NBSP regex again, ESLint wider `no-meaningless-void-operator`), resolved; counter
+0 of 3. Inventory docs/inventory/drafts/finance-income-lot-take.md. NEXT: verify + e2e, commit, push, gate round 1;
+then B8b load card lot rows (F2-01).
+
 Latest (2026-11-11, session 4): owner «dayan deyənə qədər dayanma»: no approval wait between slices, every other rule
 stays. S3 B7 Maya carry and archive (Y-1, Y-3) BUILT: mock R-07g carry-out per kvartal · sort (net sort / kvartal /
 fruit / production maya; Golden 0,4708 → 0,4064 ₼/kq moved lot, load and Gəlir tests), archive views per orchard ·

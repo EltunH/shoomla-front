@@ -2706,7 +2706,33 @@
         "party": "Müştəri silinib və ya aktiv deyil.",
         "noCashPermission": "Bu şəxsin kassaya pul qəbul etmə icazəsi yoxdur — icazəli şəxsi seçin."
       },
-      "advanceInvalid": "Beh məbləği düzgün deyil."
+      "advanceInvalid": "Beh məbləği düzgün deyil.",
+      "lots": {
+        "hint": "Bu sortdan {{count}} AÇIQ saxlama lotu var ({{ids}}). Məhsul lotdadırsa «Lotdan götür»ü açın — maya lotdan gəlsin, qalıq lotdan düşsün. Açmasanız satış lota TOXUNMUR (bağdan birbaşa satış).",
+        "switch": "Lotdan götür (saxlama lotu) — maya lotdan gəlir, qalıq lotdan düşür (R-43)",
+        "choice": "Bu sort bağda əkilir, amma açıq ALIŞ lotu da var ({{ids}}). Satılan məhsul haradandır? Seçim məcburidir: maya və qalıq buna görə hesablanır.",
+        "sourceOwn": "Öz yığımı",
+        "sourceLot": "Lotdan",
+        "forced": "«{{variety}}» bu bağda əkilmir — satış yalnız alış lotundan götürülür. Maya = alış qiyməti + lot xərcləri.",
+        "pick": "— lot seç",
+        "option": "{{docNo}} · {{date}} · {{place}} · {{variety}} qalıq {{left}}",
+        "placeOwn": "{{name}} — öz",
+        "placeExternal": "{{name}} — kənar",
+        "lineLot": "Lot — sətir {{n}}",
+        "lineQty": "Lotdan kq — sətir {{n}}",
+        "qtyPlaceholder": "kq",
+        "left": "qalıq: {{left}}",
+        "remove": "Sətri sil — sətir {{n}}",
+        "add": "Lot sətri",
+        "lineOver": "Bu lotda bu sortdan bu qədər qalıq yoxdur (R-43 — mənfi qalıq yaranmır).",
+        "sumOver": "Lotlardan götürülən cəm {{sum}} satış miqdarından ({{qty}}) ÇOXDUR — lot hissəsi miqdara sığmalıdır (R-43).",
+        "short": "Bu sort bağda əkilmir — bütün miqdar lotdan götürülməlidir: lotlarda {{sum}}, satış {{qty}}. Çatışmayan hissəni başqa lot sətri ilə əlavə edin və ya miqdarı azaldın.",
+        "split": "Bölgü: lotdan {{sum}} + anbardan (bağdan birbaşa) {{rest}} — bir qeyddə qarışıq satış olar; anbar hissəsinin mayası sort-mayadan gəlir.",
+        "help": "Satış bir neçə lotdan götürə bilər — hər sətir bir lotdur; cəm satış miqdarından ÇOX OLA BİLMƏZ, az olsa qalan hissə avtomatik anbardan (bağdan birbaşa) sayılır. Maya hər lotun öz ₼/kq-ı ilə hesablanır və partiya kartında «Lotdan» sətri kimi görünür."
+      },
+      "stockOverNonLot": "Anbar (lotsuz) hissəsi {{quantity}} bu sezonun qalığından {{over}} ÇOXDUR — yığım faktını yoxla. Qeydə mane olmur.",
+      "stockOverWithLots": "Lot daxil bu satışla sezonda satılan cəmi yığımdan {{over}} ÇOXDUR (yığım qalığı {{left}}) — lotun mənbəyini və yığım faktını yoxla. Qeydə mane olmur.",
+      "productLotOnly": "{{variety}} — {{product}} · alış lotu (bağda əkilmir)"
     },
     "salary": {
       "title": "{{month}} {{year}} maaşları",

@@ -66,6 +66,12 @@ export function formatKg(gram: number, { unit = true }: { unit?: boolean } = {})
   return unit ? `${kg}${NBSP}kq` : kg;
 }
 
+const upToThreeDecimalsFormat = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 3 });
+/** Grams as kilograms with the typed decimals kept, e.g. 2500 -> «2,5 kq» (the sale lot lines take any kg, R-43). */
+export function formatKgExact(gram: number): string {
+  return `${toPrototypeStyle(upToThreeDecimalsFormat, gram / GRAM_PER_KG)}${NBSP}kq`;
+}
+
 /** Integer grams from the API as tons with up to two decimals, e.g. 3500000 -> "3,5 t" (prototype `qty`, P:10040). */
 export function formatTons(gram: number): string {
   return `${toPrototypeStyle(upToTwoDecimalsFormat, gram / 1_000_000)}${NBSP}t`;

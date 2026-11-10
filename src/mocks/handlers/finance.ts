@@ -1087,6 +1087,11 @@ const incomePreviewBody = z.object({
   isExport: z.boolean().optional(),
   dueDate: z.string().nullish(),
   advance: z.number().int().optional(),
+  // R-43 (AN-111): present while the lot block is on; `lotSource` answers the own-or-lot choice.
+  lotTake: z.array(z.object({ lotId: z.string(), quantityGram: z.number().int() })).nullish(),
+  lotSource: z.enum(['OWN', 'LOT']).nullish(),
+  // A sort not grown on the farm, sold only from its open purchase lots (P:15502-15515, R-43).
+  lotVariety: z.object({ product: z.string(), name: z.string() }).nullish(),
 });
 const incomeBody = incomePreviewBody.extend({
   categoryId: z.string().nullish(),
@@ -1996,17 +2001,79 @@ function phiOfSale(farmId: string, varietyId: string, quantityGram: number) {
  * lot remainder (line kg less lot sales, P:15577-15578): subtract the sales' `lotTake` here when 17r-4 brings it.
  */
 function openOwnLotGram(farmId: string, product: string, varietyName: string) {
+  return saleLots(farmId, product, varietyName)
+    .filter((item) => !item.lot.isPurchase)
+    .reduce((sum, item) => sum + item.remainingGram, 0);
+}
+
+/** Kg of a lot's sort taken by live sales (`_lotTaken`, P:12285-12287). */
+function lotTakenGram(lotId: string, varietyName: string) {
+  return db.financeEvents
+    .filter((item) => item.kind === 'INCOME' && item.status !== 'VOID')
+    .flatMap((item) => item.lotTake ?? [])
+    .filter((take) => take.lotId === lotId && take.varietyName === varietyName)
+    .reduce((sum, take) => sum + take.quantityGram, 0);
+}
+
+/** Open lots of the farm with a line of this sort, oldest first, with what is left of it (P:15566-15625). */
+function saleLots(farmId: string, product: string, varietyName: string) {
   return db.storageLots
-    .filter(
-      (lot) =>
-        lot.farmId === farmId &&
-        lot.status === 'OPEN' &&
-        !lot.isPurchase &&
-        lot.product === product,
-    )
-    .flatMap((lot) => lot.lines)
-    .filter((line) => line.varietyName === varietyName)
-    .reduce((sum, line) => sum + line.quantityGram, 0);
+    .filter((lot) => lot.farmId === farmId && lot.status === 'OPEN' && lot.product === product)
+    .flatMap((lot) => {
+      const gram = lot.lines
+        .filter((line) => line.varietyName === varietyName)
+        .reduce((sum, line) => sum + line.quantityGram, 0);
+      return lot.lines.some((line) => line.varietyName === varietyName)
+        ? [{ lot, remainingGram: gram - lotTakenGram(lot.id, varietyName) }]
+        : [];
+    })
+    .toSorted(
+      (a, b) =>
+        a.lot.businessDate.localeCompare(b.lot.businessDate) ||
+        a.lot.docNo.localeCompare(b.lot.docNo),
+    );
+}
+
+/**
+ * The lot block of a sale (R-43, AN-111, P:15566-15625): the case, the lots to pick, and the checks of the given lines.
+ * A grown sort with an open purchase lot asks own-or-lot; else any open lot is optional.
+ */
+function saleLotBlock(data: IncomePreviewData, product: string, varietyName: string) {
+  const lots = saleLots(data.farmId, product, varietyName);
+  if (lots.length === 0) return null;
+  const isForced = !!data.lotVariety;
+  if (isForced && !lots.some((item) => item.lot.isPurchase)) return null;
+  const mode: 'OPTIONAL' | 'CHOICE' | 'FORCED' = isForced
+    ? 'FORCED'
+    : lots.some((item) => item.lot.isPurchase)
+      ? 'CHOICE'
+      : 'OPTIONAL';
+  const takes = data.lotTake ?? [];
+  const sumGram = takes.reduce((sum, take) => sum + take.quantityGram, 0);
+  const quantityGram = data.quantityGram ?? 0;
+  return {
+    mode,
+    options: lots.map(({ lot, remainingGram }) => ({
+      lotId: lot.id,
+      docNo: lot.docNo,
+      businessDate: lot.businessDate,
+      place:
+        lot.location.kind === 'OWN'
+          ? { kind: 'OWN' as const, name: farmName(lot.farmId) }
+          : { kind: 'EXTERNAL' as const, name: lot.location.partyName },
+      isPurchase: lot.isPurchase,
+      remainingGram,
+    })),
+    lines: takes.map((take) => ({
+      isOver:
+        take.quantityGram > (lots.find((item) => item.lot.id === take.lotId)?.remainingGram ?? 0),
+    })),
+    sumGram,
+    isSumOver: sumGram > quantityGram,
+    // The rest comes from the farm's stock (blue «Bölgü», optional case); a lot-only sort has none to give.
+    restGram: !isForced && sumGram > 0 && sumGram < quantityGram ? quantityGram - sumGram : 0,
+    shortGram: isForced && sumGram < quantityGram ? quantityGram - sumGram : 0,
+  };
 }
 
 /**
@@ -2054,12 +2121,30 @@ function incomePreview(data: IncomePreviewData) {
   const remainingGram = line?.remainingGram ?? 0;
   // The own open lots of the sort (P:15526-15535, AN-122): purchase and closed lots stay out.
   const inLotsGram = varietyId ? openOwnLotGram(farmId, product, name ?? '') : 0;
+  const lots = varietyId
+    ? saleLotBlock(data, product, name ?? '')
+    : data.lotVariety
+      ? saleLotBlock(data, data.lotVariety.product, data.lotVariety.name)
+      : null;
+  // With the lot block on (P:15526-15535): the part outside the lots against the remainder, else the own-lot part too.
+  const isLotOn = lots !== null && !!data.lotTake;
+  const nonLotGram = isLotOn ? Math.max(0, quantityGram - lots.sumGram) : quantityGram;
+  const ownLotGram = (data.lotTake ?? [])
+    .filter((take) => db.storageLots.find((lot) => lot.id === take.lotId)?.isPurchase === false)
+    .reduce((sum, take) => sum + take.quantityGram, 0);
+  const isNonLotOver = nonLotGram > 0 && nonLotGram > remainingGram;
   const stock = varietyId
     ? {
         harvestedGram: line?.harvestedGram ?? 0,
         soldGram: line?.soldGram ?? 0,
         remainingGram,
-        overGram: Math.max(0, quantityGram - remainingGram),
+        overGram: !isLotOn && isNonLotOver ? quantityGram - remainingGram : 0,
+        nonLotGram,
+        nonLotOverGram: isLotOn && isNonLotOver ? nonLotGram - remainingGram : 0,
+        withLotsOverGram:
+          isLotOn && !isNonLotOver && ownLotGram > 0 && nonLotGram + ownLotGram > remainingGram
+            ? nonLotGram + ownLotGram - remainingGram
+            : 0,
         inLotsGram,
         freeGram: Math.max(0, remainingGram - inLotsGram),
       }
@@ -2073,6 +2158,7 @@ function incomePreview(data: IncomePreviewData) {
     stock,
     phi: varietyId && quantityGram > 0 ? phiOfSale(farmId, varietyId, quantityGram) : null,
     journal: varietyId && quantityGram > 0 ? journalCheck(farmId, product, quantityGram) : null,
+    lots,
     dueBeforeSale: isBeforeSale,
     dueLateDays: isLate && data.dueDate ? Math.max(1, daysSince(data.dueDate, today)) : null,
     advanceOver: isOwed && (data.advance ?? 0) > 0 && amount > 0 && (data.advance ?? 0) >= amount,
@@ -2091,7 +2177,7 @@ function incomeViolation(request: Request, data: IncomeData, isSale: boolean) {
   }
   if (data.payment === 'OWED' && !data.partyId) return fieldError('partyId');
   if (isSale) {
-    if (Boolean(data.varietyId) === Boolean(textOf(data.productName))) {
+    if ([data.varietyId, textOf(data.productName), data.lotVariety].filter(Boolean).length !== 1) {
       return fieldError('varietyId', 'PSl:25');
     }
     if ((data.quantityGram ?? 0) <= 0) return fieldError('quantityGram');
@@ -2113,6 +2199,7 @@ function incomeViolation(request: Request, data: IncomeData, isSale: boolean) {
     if (preview.advanceOver) return fieldError('advance', 'R-37');
   }
   if (preview.phi && textOf(data.phiReason).length < 5) return fieldError('phiReason', 'AN-98');
+  if (lotViolation(data, preview.lots)) return fieldError('lotTake', 'R-43');
   const takesCash = data.payment === 'PAID' || (data.advance ?? 0) > 0;
   if (data.payment !== 'RETRO' && takesCash) {
     if (!isEmployee(data.receivedById, [data.farmId])) return fieldError('receivedById', 'R-26');
@@ -2121,6 +2208,26 @@ function incomeViolation(request: Request, data: IncomeData, isSale: boolean) {
     if (receiver?.canReceive === false) return fieldError('receivedById', 'R-53');
   }
   return isLocked(data.farmId, data.businessDate) ? locked([data.farmId], data.businessDate) : null;
+}
+
+/** R-43 (P:15566-15625): every line an open lot of the sort, once, 0 < kq ≤ its rest, Σ ≤ the sale; the choice answered. */
+function lotViolation(data: IncomeData, lots: ReturnType<typeof saleLotBlock>) {
+  const takes = data.lotTake ?? [];
+  if (!lots) return takes.length > 0 || !!data.lotVariety;
+  if (lots.mode === 'FORCED' && lots.shortGram > 0) return true;
+  if (lots.mode === 'CHOICE' && !data.lotSource) return true;
+  if (data.lotSource === 'LOT' && takes.length === 0) return true;
+  if (data.lotSource === 'OWN' && takes.length > 0) return true;
+  const ids = takes.map((take) => take.lotId);
+  return (
+    new Set(ids).size !== ids.length ||
+    takes.some(
+      (take) =>
+        take.quantityGram <= 0 || !lots.options.some((option) => option.lotId === take.lotId),
+    ) ||
+    lots.lines.some((line) => line.isOver) ||
+    lots.isSumOver
+  );
 }
 
 /** Records the income; a beh is an automatic `ÖD-` naming this sale (R-37, AN-99). */
@@ -2156,7 +2263,20 @@ function recordIncome(request: Request, data: IncomeData, isSale: boolean) {
     shipmentIds: null,
     lotIds: null,
     purchaseLotId: null,
-    product: data.varietyId ? productNameOf(data.varietyId) : textOf(data.productName) || null,
+    lotTake: data.lotTake?.length
+      ? data.lotTake.map((take) => ({
+          ...take,
+          varietyName:
+            data.lotVariety?.name ??
+            VARIETIES.find((item) => item.id === data.varietyId)?.name ??
+            '',
+        }))
+      : null,
+    product: data.varietyId
+      ? productNameOf(data.varietyId)
+      : data.lotVariety
+        ? `${data.lotVariety.product} — ${data.lotVariety.name}`
+        : textOf(data.productName) || null,
     quantityGram: data.quantityGram ?? null,
     dueDate: data.dueDate ?? null,
     assignedById: null,
@@ -3126,7 +3246,7 @@ function storageLotCards(farmIds: string[], onlyId?: string) {
               ? Math.round((linkedCost * line.quantityGram) / gram)
               : 0;
         given += share;
-        const soldGram = 0;
+        const soldGram = lotTakenGram(lot.id, line.varietyName);
         return {
           varietyName: line.varietyName,
           quantityGram: line.quantityGram,
