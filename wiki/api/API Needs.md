@@ -1,6 +1,6 @@
 ---
 type: api
-updated: 2026-11-05
+updated: 2026-11-10
 tags: [api, backend, api-needs]
 ---
 # API Needs
@@ -316,13 +316,13 @@ is built):
 | AN-163 | below-norm and dose figures | FW-06 |
 | AN-164 | field-work exports `fw`, `tabel` | FW-14 |
 | AN-165 | opening stock import | M-04 |
-| AN-166 | disposal line origin and unit price | M-08 |
+| AN-166 | disposal line origin and unit price; mocked and built 2026-11-10 (S3 B4: `origin`, `parcelName`, `unitPrice`, oldest first, rows as stored per Q40 a) | M-08 |
 | AN-167 | party opening balance «+ İlkin qalıq»: list / create / cancel, audit lines; mocked and built 2026-11-10 (S3 B1) | F-1 |
 | AN-168 | income drawer journal harvest check | D-4 |
 | AN-169 | ÖD receipt linked record; mocked and built 2026-11-10 (S3 B2, `link`, `isDeposit` on the cashbook row) | M-5 |
 | AN-170 | Məsrəf split over kvartal groups (extends AN-120) | D-5 |
 | AN-171 | shipment lot lines (extends AN-112) | F2-01 |
-| AN-172 | second unpriced count (extends AN-78) | M-07 |
+| AN-172 | second unpriced count (extends AN-78); count mocked and built 2026-11-10 (S3 B4 `pricelessCount`); still needed: the bulk price list and write for unpriced field rows | M-07 |
 | AN-173 | archived season Maya | Y-3 |
 Full rows: repo `docs/API_NEEDS.md`.
 

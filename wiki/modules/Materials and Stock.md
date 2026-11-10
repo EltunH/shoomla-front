@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-10-30
+updated: 2026-11-10
 tags: [module, materials, stock]
 ---
 # Materials and Stock
@@ -97,6 +97,13 @@ Finance (maya from FIFO values). Status row in [[Module Status]].
   and the supplier debt follow (`db.payments`). «Ödəyən» lists only employees with `canPayOut` (AN-91, 422 `R-53`).
 - 16h / 16i came from the cloud branches `claude/materials-16h` / `-16i`, ported onto Finance on 2026-10-30; that
   line's older 16g was dropped for main's. Preview helpers: `shared/hooks/useDebouncedBody.ts` (`isFreshAnswer`).
+- **S3 B4 Anbar figures done (2026-11-10, audit M-07, M-08; repo `686b687`, fixes `b46ace3`, closeout `f195108`)**:
+  two unpriced counts like the prototype: the value strip counts unpriced batches in stock, the banner reads the
+  backend `pricelessCount` (stock + field, AN-172); Yararsız lines name their origin («Yolda qırıldı», «Ziyan — … ·
+  anbar», «sahə: {kvartal}» when sent) with the unit price, not the line total (AN-166); lines as the backend returns them
+  (no frontend merge, Q40 a), oldest first; a role without money gets neither count nor unit price. Open: «Toplu qiymət
+  ver» cannot list field rows yet (AN-172), a Ziyan from a kvartal writes no line (AN-87), «{n} yer» (AN-80). Inventory
+  `docs/inventory/materials-stock-figures.md`, gate 2 rounds + closeout.
 
 ## Backend state (spec framing)
 

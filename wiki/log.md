@@ -968,3 +968,10 @@ Back to [[index]].
 - Seen: pre-push blocked a failing test, skipped a docs-only range and a branch deletion.
 - Lesson: state the cost side (private-repo Actions minutes) before proposing CI; I had called the default spending
   limit «$0» without checking it.
+
+## [2026-11-10] build | S3 B4 Anbar figures complete (M-07, M-08)
+- Built `686b687`; gate round 1 fail (G-1 .. G-7), fixes `b46ace3`; round 2 fail on two risks, no bug: G-8 (the money
+  mask test could not fail for the unit price half; now holds a priced line, seen red without the mask) and G-9 (I-15
+  «{n} yer» api-need AN-80); closeout `f195108`, inventory `docs/inventory/materials-stock-figures.md` (50 complete).
+- Verify 771, e2e 42/42; T9 shadow: `lint`, `lint:eslint`, `typecheck:tsc` all clean (slice 1 of 3).
+- Lesson: a masking test needs data the mask changes; an all-null answer passes with or without the mask.

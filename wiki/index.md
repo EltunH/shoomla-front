@@ -18,8 +18,8 @@ phase with a full local `npm run verify` + `npm run e2e`; at each slice end also
 **Latest (2026-11-09 night): Phase S in the repo `task_plan.md`.** S1, S2 and S4 are done and pushed. S4: every
 request button runs through [[useInFlight]] (spinner, one request, the dialog locked while it runs), gate round 2
 pass. S3 audit group B: B0 done (AN-155..AN-173), B1 «+ İlkin qalıq» complete 2026-11-10 (gate 2 rounds + closeout,
-`3274a59`); B2 Kassa tab rest complete 2026-11-10 (gate round 2 pass); B3 complete 2026-11-10 (F2-02 field material, F2-10 export drawer; each gate 2 rounds + closeout); B4 Anbar figures (M-07, M-08) built, gate round 1 fixed (`b46ace3`), gate round 2 still to run (repo `progress.md` «RESUME HERE»). The repo `progress.md`
-«RESUME HERE» has the commit list; open owner questions Q73-Q76 in `MORNING_QUESTIONS.md` (defaults applied).
+`3274a59`); B2 Kassa tab rest complete 2026-11-10 (gate round 2 pass); B3 complete 2026-11-10 (F2-02 field material, F2-10 export drawer; each gate 2 rounds + closeout); B4 Anbar figures (M-07, M-08) complete 2026-11-10 (gate 2 rounds + closeout, `f195108`); NEXT B5 Gəlir drawer (D-3, D-4, D-6), draft `docs/inventory/drafts/finance-income-drawer-stock.md`; T9 ESLint shadow 1 of 3 slices clean. The repo `progress.md`
+«RESUME HERE» has the commit list; owner questions up to Q77 answered (no open question).
 
 Next session: read [[Start Here]] first (reading order, rules), then continue from this section. **Owner
 2026-11-05, never forget: at most two gate rounds and every bug found and fixed inside them; prototype, code, design
