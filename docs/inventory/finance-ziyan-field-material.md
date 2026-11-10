@@ -1,6 +1,7 @@
 # Inventory: finance - Ziyan «Material» from a kvartal's field material (S3 B3, audit F2-02)
 
-Status: draft (moves to `docs/inventory/` with its gate)
+Status: complete
+Gate: docs/inventory/gates/finance-ziyan-field-material.md
 Prototype: P:6734-6741 (markup), P:13821-13858 (source, options, over, FIFO), P:13860-13873 (save), P:7533-7535
 (`_matInKv`). Map: `wiki/prototype/Finance Ziyan Dialogs Logic.md` §2.1, §2.3. Live: `scripts/parity/s3-b3/proto.mjs`
 (owner data `agri-data-2026-11-03.json`, 1280, 2026-11-10). API: AN-87 (field material read, loss-from-field write),
@@ -42,5 +43,6 @@ stok azalıb»; the field option then «Tros — sahədə 1195 metr».
 Built 2026-11-10. Tests `src/test/financeZiyanField.test.tsx` (3, seen red first) and the stock «over» text in
 `src/test/finance.test.tsx` (seen red first). Own live run `scripts/parity/s3-b3/proto.mjs` / `app.mjs` at 1280: the
 label, options, notes, over, FIFO hint, toast, row, detail source and the field quantity after the save are equal.
-Gate round 1 (2026-11-10, fail): G-2 .. G-5, G-7, G-10 fixed red / green (tests «G-2, G-3», «G-4, G-5, G-7, G-10»);
+Gate round 2 (2026-11-10, fail: R2-1 kvartal names, R2-2 stock read error) closed in
+`docs/inventory/gates/finance-ziyan-field-material.closeout.md`. Gate round 1 (2026-11-10, fail): G-2 .. G-5, G-7, G-10 fixed red / green (tests «G-2, G-3», «G-4, G-5, G-7, G-10»);
 G-1, G-6 api-need AN-87 (I-13, I-14); G-8 note fixed; G-9 nit (the `Field` star order) stays. App decision: a pick of the other source is dropped when the kvartal changes (Q77 a).

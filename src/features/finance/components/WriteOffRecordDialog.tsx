@@ -370,6 +370,10 @@ export function WriteOffRecordDialog({
               />
             )}
           </Field>
+          {!isField && stock.isError && (
+            // Gate R2-2: a failed stock read says so and offers a retry, like the field source.
+            <ErrorState error={stock.error} onRetry={() => void stock.refetch()} />
+          )}
           {isField && field.isError && (
             // Gate G-4: a failed field read says so and offers a retry.
             <ErrorState error={field.error} onRetry={() => void field.refetch()} />

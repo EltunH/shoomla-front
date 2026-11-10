@@ -792,13 +792,11 @@ function interFarmPairs() {
  * disposals (materials); manual records come with 17p-2. Mock only: the figures below are the backend's job.
  */
 function writeOffRows(farmIds: string[]): (WriteOffRow & { createdAt: string })[] {
-  const level2 = (farmId: string) => FARM_SETTINGS[farmId]?.terminologyL2 ?? 'Kvartal';
   const trees = db.losses.flatMap((loss) => {
     const planting = db.plantings.find((item) => item.id === loss.plantingId);
     const parcel = db.parcels.find((item) => item.id === planting?.parcelId);
     if (!planting || !parcel || !farmIds.includes(parcel.farmId)) return [];
     const variety = VARIETIES.find((item) => item.id === planting.varietyId)?.name ?? '';
-    const product = PRODUCTS.find((item) => item.id === parcel.productId)?.name ?? '';
     const rows =
       loss.fromRow === null
         ? ''
@@ -810,7 +808,8 @@ function writeOffRows(farmIds: string[]): (WriteOffRow & { createdAt: string })[
         category: 'TREE_LOSS' as const,
         businessDate: loss.lossDate,
         time: null,
-        object: `${variety} — ${product} bağı · ${level2(parcel.farmId)} ${String(parcel.position ?? '')}${rows}`,
+        // The kvartal named like the picker and the prototype (P:13726, gate R2-1).
+        object: `${variety} — ${blockText(parcel.id)}${rows}`,
         description: null,
         reason: loss.reason || null,
         treeCount: loss.qty,
@@ -846,10 +845,6 @@ function writeOffRows(farmIds: string[]): (WriteOffRow & { createdAt: string })[
       materialName: item.materialName,
       createdAt: item.createdAt,
     }));
-  const parcelLabel = (parcelId: string | null) => {
-    const parcel = db.parcels.find((item) => item.id === parcelId);
-    return parcel ? ` — ${level2(parcel.farmId)} ${String(parcel.position ?? '')}` : '';
-  };
   const manual = db.writeOffs
     .filter((item) => farmIds.includes(item.farmId))
     .map((item) => {
@@ -868,7 +863,7 @@ function writeOffRows(farmIds: string[]): (WriteOffRow & { createdAt: string })[
         object:
           item.fieldMaterial && item.parcelId
             ? `${item.fieldMaterial} — ${blockText(item.parcelId)}`
-            : `${named ?? item.description}${parcelLabel(item.parcelId)}`,
+            : `${named ?? item.description}${item.parcelId ? ` — ${blockText(item.parcelId)}` : ''}`,
         description: named && item.description !== named ? item.description : null,
         reason: item.reason,
         treeCount: null,

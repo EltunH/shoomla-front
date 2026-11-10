@@ -185,3 +185,29 @@ test('G-4, G-5, G-7, G-10: field read error with retry; a field 409 says field; 
   await user.click(save);
   expect(await screen.findByText(t('finance.writeOffForm.fieldShort'))).toBeVisible();
 });
+
+// Gate round 2 closeout.
+test('R2-1: every journal row names its kvartal like the picker («Alma bağı · 1-ci kvartal», P:13726, P:13732-13736)', async () => {
+  const { user, dialog } = await openRecord();
+  fireEvent.change(dialog.getByRole('combobox', { name: 'Kateqoriya' }), {
+    target: { value: 'PRODUCE' },
+  });
+  await choose(user, dialog.getByRole('combobox', { name: /^Kvartal/ }), /^Alma bağı · 1-ci/);
+  await user.type(dialog.getByRole('textbox', { name: /^Nə zərər gördü/ }), 'Dolu vurdu');
+  const save = dialog.getByRole('button', { name: 'Qeyd et' });
+  await waitFor(() => expect(save).toBeEnabled());
+  await user.click(save);
+  expect(await screen.findByText('Dolu vurdu — Alma bağı · 1-ci kvartal')).toBeVisible();
+  expect(screen.queryByText(/ · Kvartal \d/)).toBeNull();
+  expect(screen.queryByText(/— Kvartal \d/)).toBeNull();
+});
+
+test('R2-2: a failed stock read offers a retry in «Material» without a kvartal', async () => {
+  server.use(
+    http.get('*/v1/materials/stock', () =>
+      HttpResponse.json({ error: { code: 'INTERNAL', message: 'x' } }, { status: 500 }),
+    ),
+  );
+  const { dialog } = await openRecord();
+  expect(await dialog.findByRole('button', { name: t('common.actions.retry') })).toBeVisible();
+});
