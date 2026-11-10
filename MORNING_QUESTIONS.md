@@ -819,3 +819,12 @@ Letters refer to each question's default (a) and alternatives (b, c).
   yoxdur» on a season with 12 600 kq, the R-07g line gone, and the save drops the carry-out and the Ziyan value.
 - Default applied: a) the close checks always read the season being closed (the prototype behaviour looks like a
   defect). Alternative: b) as the prototype.
+
+### Q82 - S3 B7: Sezonlar block lines while the Maya shows an archive - OPEN (default applied)
+
+- Added 2026-11-11 (S3 B7 gate round 2 G-8, inventory `docs/inventory/finance-maya-carry-archive.md` I-30).
+- Prototype (P:14430-14431, P:14443, P:14461-14466, P:14483): after «Mayaya bax» on an older season, the open
+  season's block in Əkmələr › Sezonlar also counts «yığım pəncərədən kənar» and the young-capital summary on the viewed
+  season (live: Fuji «1 yığım pəncərədən kənar · pəncərə bitib» → «pəncərə bitib», «1 cavan — 41 ₼ sərmayə» → «0 ₼»).
+- Default applied: a) these lines keep the open season (they tell whether it can be closed); only the figures show «—»
+  with «Maya tabında arxiv sezonu seçilib». Alternative: b) as the prototype.

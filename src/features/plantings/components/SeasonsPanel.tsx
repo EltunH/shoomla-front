@@ -373,9 +373,11 @@ function SeasonBlock({
         }
       : undefined);
   const totals = maya.data?.totals;
-  const isArchiveViewed = useMayaSeasonViewStore((state) =>
-    Boolean(state.views[`${season.farmId}|${season.productId}`]),
+  // Only a closed season of this block is an archive view (`szViewId`, P:7277-7278): a view reopened meanwhile is not.
+  const viewedId = useMayaSeasonViewStore(
+    (state) => state.views[`${season.farmId}|${season.productId}`],
   );
+  const isArchiveViewed = closed.some((item) => item.id === viewedId);
   const isReady = status.data?.readyToClose ?? false;
   const failed = maya.isError ? maya : status.isError ? status : null;
 

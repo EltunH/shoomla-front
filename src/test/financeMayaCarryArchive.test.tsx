@@ -331,3 +331,15 @@ test('G-5: an archived kvartal stays in the Maya with its facts (P:7884, P:12106
   expect(after.harvestGram).toBe(before.harvestGram);
   expect(after.cost).toBe(before.cost);
 });
+
+// ---- gate round 2 ----
+
+test('G-9: a view that is not a closed season of the block (reopened meanwhile) keeps its figures (P:7277-7278, P:14422)', async () => {
+  useMayaSeasonViewStore.getState().view('f1|prd-f1-alma', OPEN);
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(MODULE_PATHS.plantings);
+  await user.click(await screen.findByRole('button', { name: t('plantings.season.manage') }));
+  const panel = await screen.findByRole('region', { name: t('plantings.season.panelTitle') });
+  expect(await within(panel).findAllByText(/^mayaya: /)).toHaveLength(2);
+  expect(within(panel).queryByText(t('plantings.season.archiveViewed'))).toBeNull();
+});
