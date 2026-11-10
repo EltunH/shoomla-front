@@ -67,6 +67,25 @@ try {
   show('A2 chip', await chip(p));
   show('A2 fruits', await fruits(p));
   show('A2 kvartal rows', await kvRows(p));
+  // Gate G-1: back on Əkmələr › Sezonlar with the view on.
+  await p.getByRole('link', { name: 'Sezonları idarə et' }).click();
+  await p.waitForTimeout(800);
+  await p.getByRole('button', { name: 'İdarə et ›' }).first().click();
+  await p.waitForTimeout(800);
+  show('G1 Sezonlar with the view', await p.evaluate(() => {
+    const r = [...document.querySelectorAll('section')].find((e) => /Sezonlar/.test(e.innerText) && /mayaya|arxiv sezonu/.test(e.innerText));
+    return r ? r.innerText.split(/\n/).map((x) => x.trim()).filter((x) => /mayaya|arxiv sezonu|^Golden|^Fuji|kq|—/.test(x)).slice(0, 14) : null;
+  }));
+  await p.getByRole('button', { name: /^Golden/ }).first().click();
+  await p.waitForTimeout(500);
+  show('G1 sort modal', await p.evaluate(() => document.querySelector('[role="dialog"]')?.innerText.split(/\n/).slice(0, 4)));
+  await p.keyboard.press('Escape');
+  await p.waitForTimeout(300);
+  // Back to the Maya tab inside the app (a reload would reset the mock DB and the view).
+  await p.getByRole('link', { name: 'Maliyyə' }).first().click();
+  await p.waitForTimeout(800);
+  await p.getByRole('link', { name: 'Maya', exact: true }).first().click().catch(() => p.getByRole('button', { name: 'Maya', exact: true }).first().click());
+  await p.waitForTimeout(1200);
   await pickFarm(p, 'Şamaxı');
   show('A3 other farm', { head: await head(p), chip: await chip(p) });
   await pickFarm(p, 'Bütün bağlar');

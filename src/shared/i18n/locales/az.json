@@ -573,6 +573,7 @@
       "rangeOpen": "{{start}} → açıq",
       "rangeClosed": "{{start}} → {{end}}",
       "totals": "mayaya: {{kg}} · {{cost}}",
+      "archiveViewed": "Maya tabında arxiv sezonu seçilib",
       "totalsYoung": " · cavan kvartallarda +{{kg}} (sərmayə)",
       "harvestYoung": "{{kg}} (+{{young}} cavan)",
       "close": "Sezonu bağla",

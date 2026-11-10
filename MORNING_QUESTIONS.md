@@ -810,3 +810,12 @@ Letters refer to each question's default (a) and alternatives (b, c).
   qayıt».
 - Default applied: a) lots, loads and Gəlir always read the open seasons (the archive view changes only the Maya tab).
   Alternative: b) as the prototype, they follow the open archive view.
+
+### Q81 - S3 B7: season close while the Maya shows an archive - OPEN (default applied)
+
+- Added 2026-11-11 (S3 B7 gate round 1 G-2, inventory `docs/inventory/drafts/finance-maya-carry-archive.md` I-28).
+- Prototype (P:14434-14436, P:14477, P:14490, P:14510): with «Mayaya bax» on an older season of the same orchard ·
+  product, the close dialog of the open season counts its checks on the viewed season: «yığım faktı və sezon xərci
+  yoxdur» on a season with 12 600 kq, the R-07g line gone, and the save drops the carry-out and the Ziyan value.
+- Default applied: a) the close checks always read the season being closed (the prototype behaviour looks like a
+  defect). Alternative: b) as the prototype.

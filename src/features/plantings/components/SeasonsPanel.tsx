@@ -81,13 +81,18 @@ function figuresOf(row: MayaRow | undefined, t: TFunction) {
   };
 }
 
+const ARCHIVE_FIGURES = { harvest: '—', cost: '—', maya: '—' };
+
 function VarietyRows({
   maya,
   status,
   varietyName,
   onOpen,
+  isArchiveViewed,
 }: {
   maya: SeasonMaya;
+  /** The Maya tab shows a closed season of this orchard · product: no figures here (P:14445). */
+  isArchiveViewed: boolean;
   status: SeasonStatusDetail;
   varietyName: (varietyId: string) => string;
   /** A row click opens its sort modal (P:14445). */
@@ -105,7 +110,7 @@ function VarietyRows({
   return ids.map((varietyId) => {
     const row = maya.varieties.find((item) => item.varietyId === varietyId);
     const mark = status.varieties.find((item) => item.varietyId === varietyId);
-    const figures = figuresOf(row, t);
+    const figures = isArchiveViewed ? ARCHIVE_FIGURES : figuresOf(row, t);
     // One status per row, by priority: done › window ended › harvest outside the window › ongoing (P:14443).
     const state = mark?.doneOn
       ? {
@@ -368,6 +373,9 @@ function SeasonBlock({
         }
       : undefined);
   const totals = maya.data?.totals;
+  const isArchiveViewed = useMayaSeasonViewStore((state) =>
+    Boolean(state.views[`${season.farmId}|${season.productId}`]),
+  );
   const isReady = status.data?.readyToClose ?? false;
   const failed = maya.isError ? maya : status.isError ? status : null;
 
@@ -398,15 +406,21 @@ function SeasonBlock({
             {seasonStatusText(status.data, t)}
           </span>
         )}
-        {totals && (
-          <span className="text-compact font-semibold text-ink tnum">
-            {t('plantings.season.totals', {
-              kg: formatWeight(totals.harvestGram),
-              cost: formatManat(totals.costQepik),
-            })}
-            {totals.youngHarvestGram > 0 &&
-              t('plantings.season.totalsYoung', { kg: formatWeight(totals.youngHarvestGram) })}
+        {isArchiveViewed ? (
+          <span className="text-compact font-semibold text-ink">
+            {t('plantings.season.archiveViewed')}
           </span>
+        ) : (
+          totals && (
+            <span className="text-compact font-semibold text-ink tnum">
+              {t('plantings.season.totals', {
+                kg: formatWeight(totals.harvestGram),
+                cost: formatManat(totals.costQepik),
+              })}
+              {totals.youngHarvestGram > 0 &&
+                t('plantings.season.totalsYoung', { kg: formatWeight(totals.youngHarvestGram) })}
+            </span>
+          )
         )}
         {canManage && (
           <button
@@ -452,6 +466,7 @@ function SeasonBlock({
                 status={status.data}
                 varietyName={varietyName}
                 onOpen={setSortId}
+                isArchiveViewed={isArchiveViewed}
               />
               {sortMark && (
                 <SeasonSortDialog
@@ -461,10 +476,15 @@ function SeasonBlock({
                     product,
                     variety: varietyName(sortMark.varietyId),
                   })}
-                  figures={figuresOf(
-                    maya.data.varieties.find((item) => item.varietyId === sortMark.varietyId),
-                    t,
-                  )}
+                  // The row's own strings: «—» while the Maya shows an archive (P:14445, P:14482).
+                  figures={
+                    isArchiveViewed
+                      ? ARCHIVE_FIGURES
+                      : figuresOf(
+                          maya.data.varieties.find((item) => item.varietyId === sortMark.varietyId),
+                          t,
+                        )
+                  }
                   mark={sortMark}
                   canManage={canManage}
                   onClose={() => setSortId(null)}

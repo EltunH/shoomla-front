@@ -573,6 +573,7 @@
       "rangeOpen": "{{start}} → open",
       "rangeClosed": "{{start}} → {{end}}",
       "totals": "into unit cost: {{kg}} · {{cost}}",
+      "archiveViewed": "An archived season is picked on the Maya tab",
       "totalsYoung": " · young quarters +{{kg}} (investment)",
       "harvestYoung": "{{kg}} (+{{young}} young)",
       "close": "Close season",

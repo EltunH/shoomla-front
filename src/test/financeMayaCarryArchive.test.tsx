@@ -271,3 +271,63 @@ test('I-21: closing a season clears the view of its orchard · product only (P:7
   await user.click(save);
   await waitFor(() => expect(store.getState().views).toEqual({ 'f1|prd-f1-saftali': 'sz-other' }));
 });
+
+// ---- gate round 1 ----
+
+test('G-1: while the Maya shows its archive, the Sezonlar block says so and its sort rows show «—» (P:14445, P:14472)', async () => {
+  useMayaSeasonViewStore.getState().view('f1|prd-f1-alma', CLOSED);
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(MODULE_PATHS.plantings);
+  await user.click(await screen.findByRole('button', { name: t('plantings.season.manage') }));
+  const panel = await screen.findByRole('region', { name: t('plantings.season.panelTitle') });
+  expect(await within(panel).findByText(t('plantings.season.archiveViewed'))).toBeVisible();
+  const golden = await within(panel).findByRole('button', { name: /^Golden/ });
+  expect(golden).not.toHaveTextContent(/kq|₼/);
+  // The peach block of the same orchard stays on its open season.
+  expect(within(panel).getAllByText(/^mayaya: /)).toHaveLength(1);
+});
+
+test('G-1: the sort modal of such a row shows «—» too (P:14482)', async () => {
+  useMayaSeasonViewStore.getState().view('f1|prd-f1-alma', CLOSED);
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(MODULE_PATHS.plantings);
+  await user.click(await screen.findByRole('button', { name: t('plantings.season.manage') }));
+  const panel = await screen.findByRole('region', { name: t('plantings.season.panelTitle') });
+  await user.click(await within(panel).findByRole('button', { name: /^Golden/ }));
+  const dialog = await screen.findByRole('dialog', { name: /Golden/ });
+  expect(dialog).not.toHaveTextContent(/\d\s?kq|\d\s?₼/);
+});
+
+test('G-4: «Məxrəc» compares the harvest and the sales of the season each row shows (P:14392-14398)', async () => {
+  asSahib();
+  const before = (await financeApi.mayaOverview('f1')).attention.denominator;
+  harvest2025();
+  const sale = db.financeEvents.find((item) => item.docNo === 'GS-002');
+  if (!sale) throw new Error('no GS-002');
+  db.financeEvents.push({
+    ...structuredClone(sale),
+    id: 'ev-gs-2025',
+    docNo: 'GS-990',
+    businessDate: '2025-10-01',
+    quantityGram: 10_000_000,
+  });
+  // The open season: the 2025 sale and harvest are out.
+  expect((await financeApi.mayaOverview('f1')).attention.denominator).toEqual(before);
+  // The 2025 view: 10 t sold over 2 t harvested.
+  expect((await financeApi.mayaOverview('f1', [CLOSED])).attention.denominator).toEqual({
+    harvestedGram: 2_000_000,
+    soldGram: 10_000_000,
+    ratio: 5,
+  });
+});
+
+test('G-5: an archived kvartal stays in the Maya with its facts (P:7884, P:12106)', async () => {
+  asSahib();
+  const before = await parcel('f1k3');
+  const archived = db.parcels.find((item) => item.id === 'f1k3');
+  if (!archived) throw new Error('no f1k3');
+  archived.status = 'ARCHIVED';
+  const after = await parcel('f1k3');
+  expect(after.harvestGram).toBe(before.harvestGram);
+  expect(after.cost).toBe(before.cost);
+});

@@ -114,7 +114,7 @@ export function CostPriceView({ farmId }: { farmId: string | null }) {
                   key={item.seasonId}
                   role="group"
                   aria-label={name}
-                  className="flex flex-wrap items-center gap-2 rounded-control border border-warning-border bg-warning-tint px-[9px] py-1.5 text-badge font-semibold text-warning-strong"
+                  className="flex flex-wrap items-center gap-[7px] rounded-control border border-warning-border bg-warning-tint px-[9px] py-1.5 text-badge font-semibold text-warning-strong"
                 >
                   <span className="text-ink">{name}</span>
                   <span className="tnum">

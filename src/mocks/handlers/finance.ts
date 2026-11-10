@@ -1899,7 +1899,13 @@ const incomeRows = (farmIds: string[]) =>
 const salesOf = (farmIds: string[]) => incomeRows(farmIds).filter((row) => row.product !== null);
 
 /** Harvest facts minus sales per farm and variety, like `stockRows` (P:14218); void sales stay out. */
-function productBalance(farmIds: string[]) {
+/** Per orchard · variety; with `views` (the Maya) only the facts dated in the season each row shows (P:14392-14398). */
+function productBalance(farmIds: string[], views?: MayaViews) {
+  const counts = (farmId: string, varietyId: string, date: string) => {
+    if (!views) return true;
+    const productId = VARIETIES.find((item) => item.id === varietyId)?.productId;
+    return productId !== undefined && inView(views, farmId, productId, date);
+  };
   const rows = new Map<
     string,
     { farmId: string; varietyId: string; harvested: number; sold: number }
@@ -1913,6 +1919,7 @@ function productBalance(farmIds: string[]) {
   for (const entry of db.workEntries) {
     if (!farmIds.includes(entry.farmId) || entry.status !== 'COMPLETED') continue;
     for (const fact of entry.harvest) {
+      if (!counts(entry.farmId, fact.varietyId, entry.businessDate)) continue;
       line(entry.farmId, fact.varietyId).harvested += fact.quantityGram;
     }
   }
@@ -1922,7 +1929,9 @@ function productBalance(farmIds: string[]) {
     const variety = VARIETIES.find(
       (entry) => entry.farmId === item.farmId && item.product?.endsWith(entry.name),
     );
-    if (variety) line(item.farmId, variety.id).sold += item.quantityGram ?? 0;
+    if (variety && counts(item.farmId, variety.id, item.businessDate)) {
+      line(item.farmId, variety.id).sold += item.quantityGram ?? 0;
+    }
   }
   return [...rows.values()]
     .map((row) => ({
@@ -2388,8 +2397,9 @@ function ensureEmployeeParty(person: (typeof EMPLOYEES)[number]) {
   ];
 }
 
+/** Every kvartal of the orchards, archived ones too: an archived kvartal stays in the reports (P:7884, P:12106). */
 const mayaParcels = (farmIds: string[]) =>
-  db.parcels.filter((item) => farmIds.includes(item.farmId) && item.status === 'ACTIVE');
+  db.parcels.filter((item) => farmIds.includes(item.farmId));
 /**
  * The crew of a line as the prototype's `w.crew` (P:14185, party P:15190): one category «{name} {n} nəfər», several
  * «{A} + {B} · {n} nəfər» (each name once), none «İşçi {n} nəfər»; n counts the monthly staff too (Maya wage gate R2-3).
@@ -2758,7 +2768,7 @@ function mayaOverview(farmIds: string[], views: MayaViews = new Map()) {
     const key = `${row.farmId}|${row.productId}`;
     forecastGroups.set(key, [...(forecastGroups.get(key) ?? []), row]);
   }
-  const balance = productBalance(farmIds);
+  const balance = productBalance(farmIds, views);
   return {
     // The rows still current (P:12092): «qalan {n} sezon cari» once a row shows its archive.
     seasonCount: db.seasons.filter(
