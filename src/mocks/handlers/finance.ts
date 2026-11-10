@@ -1214,6 +1214,19 @@ function groupParcels(farmId: string, group: string) {
   );
 }
 
+/** A product has a season on the date; one with no season row at all is in a virtual open season (P:7262-7266). */
+function inSeasonOn(farmId: string, productId: string, date: string) {
+  const seasons = db.seasons.filter(
+    (season) => season.farmId === farmId && season.productId === productId,
+  );
+  return (
+    seasons.length === 0 ||
+    seasons.some(
+      (season) => season.startOn <= date && (season.endOn === null || date <= season.endOn),
+    )
+  );
+}
+
 /**
  * A stored line as kvartal lines for the Maya (P:12111, P:12135-12137): a group line goes to its kvartals not archived
  * and with a season of their product on the record date, by area (equal when no area is known), the last one takes the
@@ -1223,15 +1236,7 @@ function groupParcels(farmId: string, group: string) {
 function expandLine(farmId: string, date: string, line: ExpenseLine): ExpenseLine[] {
   if (!line.objectGroup) return [line];
   const members = groupParcels(farmId, line.objectGroup).filter(
-    (parcel) =>
-      parcel.status === 'ACTIVE' &&
-      db.seasons.some(
-        (season) =>
-          season.farmId === farmId &&
-          season.productId === parcel.productId &&
-          season.startOn <= date &&
-          (season.endOn === null || date <= season.endOn),
-      ),
+    (parcel) => parcel.status === 'ACTIVE' && inSeasonOn(farmId, parcel.productId, date),
   );
   const weightOf = (parcel: (typeof members)[number]) =>
     area > 0 ? parcelFigures(parcel).areaM2 : 1;

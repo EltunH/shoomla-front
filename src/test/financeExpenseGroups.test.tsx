@@ -207,8 +207,9 @@ test('I-10: the Maya shares a group line over its kvartals by area; the parts fo
 
 test('G-1: a group line goes to every member with a season on the record date by area; a sort goes to all of them', async () => {
   asSahib();
-  // Şaftalı has no season on the date: its kvartals stay out of the farm-wide group.
-  db.seasons = db.seasons.filter((item) => item.id !== 'sz-f1-saftali');
+  // Şaftalı has a season, but not on the date: its kvartals stay out of the farm-wide group.
+  const saftali = db.seasons.find((item) => item.id === 'sz-f1-saftali')!;
+  saftali.startOn = '2099-01-01';
   const before = await financeApi.mayaOverview('f1');
   await financeApi.createExpense({
     kind: 'EXPENSE',
@@ -248,4 +249,29 @@ test('G-2: the group count and sorts read the archived kvartals too; the list of
   expect(names).toHaveLength(
     allCount - 1 + 1 + new Set(activeParcels('f1').map((item) => item.productId)).size,
   );
+});
+
+test('G-8: a product with no season at all counts as in season (virtual season, P:7262-7266)', async () => {
+  asSahib();
+  // Şaftalı has no season row on the farm: its kvartal is still a member of the farm-wide group.
+  db.seasons = db.seasons.filter(
+    (item) => !(item.farmId === 'f1' && item.productId === 'prd-f1-saftali'),
+  );
+  const before = await financeApi.mayaOverview('f1');
+  await financeApi.createExpense({
+    kind: 'EXPENSE',
+    farmId: 'f1',
+    businessDate: todayIso(),
+    categoryId: 'fc-f1-utilities',
+    amount: 10_000,
+    payment: 'RETRO',
+    lines: [{ objectGroup: 'prd-f1-saftali', amount: 10_000 }],
+    clientUuid: crypto.randomUUID(),
+  });
+  const after = await financeApi.mayaOverview('f1');
+  const costOf = (overview: typeof before, id: string) =>
+    overview.parcels.find((item) => item.parcelId === id)?.cost ?? 0;
+  const saftali = activeParcels('f1').filter((item) => item.productId === 'prd-f1-saftali');
+  const added = saftali.map((item) => costOf(after, item.id) - costOf(before, item.id));
+  expect(added.reduce((sum, value) => sum + value, 0)).toBe(10_000);
 });
