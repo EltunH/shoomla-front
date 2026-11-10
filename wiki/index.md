@@ -11,7 +11,8 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 
 ## Resume here
 **Toolchain (2026-11-10, ADR 0007):** `npm run lint` is Oxlint + tsrs-lint, `npm run typecheck` is tsrs,
-`npm run toolchain:check` runs in verify; at each slice end also run `npm run lint:eslint` (shadow, task T9 in
+`npm run toolchain:check` runs in verify; the hook runs `verify:fast`, CI the full verify + e2e (ADR 0008), end every
+phase with a full local `npm run verify` + `npm run e2e`; at each slice end also run `npm run lint:eslint` (shadow, task T9 in
 `docs/plans/toolchain-oxlint-tsrs.md`).
 
 **Latest (2026-11-09 night): Phase S in the repo `task_plan.md`.** S1, S2 and S4 are done and pushed. S4: every

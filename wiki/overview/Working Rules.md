@@ -177,7 +177,7 @@ Sources: `progress.md` «RESUME HERE» (opening paragraph, items 2 and 5); memor
 
 - **Verify before claiming success**: run the actual build / test / command and show its output; report failures
   faithfully. Turn each task into a checkable criterion first ("fix bug" -> a test reproduces it, then passes).
-- **Commit only with a green `npm run verify`** (typecheck + lint + i18n + test + build); run `npm run e2e` for UI
+- **Commit only through the hook** (`verify:fast` + staged tests; the full `npm run verify` + e2e run in CI on every push, ADR 0008; a phase ends with a full local `npm run verify`); run `npm run e2e` for UI
   flows. Conventional Commits. Keep the harness `Co-Authored-By: Claude ...` trailer on commits.
 - **No fabrication**: never invent function names, paths, APIs, config keys, flags, versions, numbers or sources;
   confirm each in code, docs or a tool result, otherwise say "not verified". Check package versions with
@@ -209,7 +209,7 @@ now enforced, not only written:
   answer in `docs/OWNER_QUESTIONS_2026-11-03.md` covers. Drafts of later phases in `docs/inventory/drafts/`.
 - **Enforced**: `npm run guards` (in `verify`) fails on a draft inventory, a missing / failing gate, a row without a
   valid reference, or a new `<ComingSoon` without an AN-n / Q-n comment (16 older uses are in a shrinking baseline in
-  `scripts/check-coming-soon.mjs`). The husky pre-commit runs `npm run verify` for any commit that stages code.
+  `scripts/check-coming-soon.mjs`). The husky pre-commit runs `npm run verify:fast` (guards included) for any commit that stages code.
 - **Claims**: never state what the prototype has or lacks without opening it in that state; cite P:line and the
   measurement, or write «not verified».
 - **E2E before the gate** (2026-11-08): `npm run verify` does not run Playwright; three specs went stale unseen for a

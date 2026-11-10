@@ -955,3 +955,9 @@ Back to [[index]].
 - Oxlint found 9 things ESLint did not: 8 async MSW listeners in tests, 1 clock call in a render; fixed.
 - Verify 124 s (was 306-416 s), 771 tests, e2e 42/42. ESLint shadow (`lint:eslint`) for three slices, then removal (T9).
 - Lesson: Oxlint picks its type-aware engine silently (it switched to tsrs-lint once tsrs was installed); name it.
+
+## [2026-11-10] decision | Fast pre-commit, CI, bundle budget (ADR 0008)
+- Owner: bundle budget yes, CI yes, vitest worker limit no. Pre-commit is now `verify:fast` (14 s) + staged tests;
+  `.github/workflows/verify.yml` runs the full verify and e2e on every push. Phases still end with a full local verify.
+- Lesson: `vitest related` = the full suite here (every test renders the App); measured before choosing.
+- Bundle check red at a lowered limit, green at 211 / 215 / 728 KB gzip (entry / largest / total).
