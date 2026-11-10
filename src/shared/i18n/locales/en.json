@@ -2159,7 +2159,8 @@
         "TREE_LOSS": "Tree loss record (D-11) — history and replant in the row detail",
         "DISPOSAL": "moved from stock to unusable — the stock went down",
         "COUNT": "Auto from a count difference (stock corrected by the count)",
-        "MANUAL": "Manual record — stock untouched"
+        "MANUAL": "Manual record — stock untouched",
+        "FIELD": "moved from the field ({{parcel}}) to unusable — stock reduced"
       },
       "detail": {
         "title": "Loss record — detail",
@@ -2178,7 +2179,8 @@
         "goToParcel": "Go to the kvartal / row",
         "close": "Close"
       },
-      "editValueTitle": "Change or clear the value"
+      "editValueTitle": "Change or clear the value",
+      "fromField": "moved from the field ({{parcel}}) to unusable"
     },
     "writeOffForm": {
       "new": "New record",
@@ -2218,7 +2220,7 @@
       "valuePlaceholder": "optional",
       "fifoValue": "Value from the batch price (FIFO): ≈ {{amount}} — written if «Value» stays empty.",
       "unpriced": "The batch is unpriced — write the value by hand (optional).",
-      "over": "Only {{available}} in stock — lower the quantity.",
+      "over": "Do not write more than there is — {{available}} left ({{source}}).",
       "numberInvalid": "The quantity or value is not valid.",
       "reason": "Reason",
       "reasonPlaceholder": "e.g. flood / hail / theft / fire",
@@ -2227,7 +2229,13 @@
       "save": "Record",
       "done": "Loss record written",
       "doneStock": "Loss written — the stock went down (unusable)",
-      "stockShort": "Not that much in stock — the list was refreshed, check the quantity."
+      "stockShort": "Not that much in stock — the list was refreshed, check the quantity.",
+      "fromField": "(from the field — {{parcel}})",
+      "fieldOption": "{{name}} — in the field {{quantity}}",
+      "fieldEmpty": "No field material is recorded in this block. For stock material set Block to «— whole orchard»; field material reaches a block through a work entry's use or the block's structure.",
+      "fieldFlow": "On save the quantity you enter leaves the field material of the CHOSEN BLOCK and moves to «Unusable» — the field balance really drops. No money moves: the purchase cost is already booked.",
+      "stockSource": "from stock",
+      "fieldSource": "from the field — {{parcel}}"
     },
     "partyBalance": {
       "loading": "Loading…",

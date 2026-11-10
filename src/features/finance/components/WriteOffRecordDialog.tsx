@@ -20,7 +20,7 @@ import { formatDate, formatMoney, formatQuantity } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Callout, Field, Input, Modal, SearchSelect, Select, toast } from '@/shared/ui';
 import { useCreateWriteOffMutation } from '../api/useFinanceMutations';
-import { useWriteOffPreviewQuery } from '../api/useFinanceQueries';
+import { useFieldMaterialsQuery, useWriteOffPreviewQuery } from '../api/useFinanceQueries';
 import { FORM_INPUT } from '../formInput';
 import { isMoney, manualWriteOffCategorySchema } from '../schemas';
 import type { ManualWriteOffCategory } from '../types';
@@ -35,7 +35,8 @@ const NOTE = 'mb-3 rounded-[8px] border px-[11px] py-2 text-badge leading-normal
  * «Ziyan qeydi» (F12, P:6627-6700, logic P:13633-13690): a loss written by hand. Material takes the stock to unusable
  * (FIFO, its value from the batch price unless typed), machinery names a machine of the registry, the rest only goes
  * into the journal; no money moves. Stock, FIFO value and the kvartal's recent works come from the backend preview
- * (AN-110, mocked). A kvartal's field material is not modelled: the material always comes from the farm's stock.
+ * (AN-110, mocked). With a kvartal picked the material comes from that kvartal's field material instead (audit F2-02,
+ * P:13821-13858, AN-87).
  */
 export function WriteOffRecordDialog({
   activeFarmId,
@@ -85,10 +86,30 @@ export function WriteOffRecordDialog({
         })
       : '';
   };
-  const stock = useStockQuery(farmId, isMaterial);
+  // A kvartal picked: the loss is taken from its field material, keyed by name (P:13824-13830).
+  const isField = isMaterial && parcelId !== '';
+  const stock = useStockQuery(farmId, isMaterial && !isField);
+  const field = useFieldMaterialsQuery(parcelId, isField);
   const machines = useMachineOptionsQuery(farmId);
   const stockRows = (stock.data ?? []).filter((row) => row.inStockMilli > 0);
-  const picked = stockRows.find((row) => row.materialId === materialId);
+  const sourceRows = isField
+    ? (field.data ?? []).map((row) => ({
+        key: row.name,
+        name: row.name,
+        unit: t(`land.wizard.units.${row.unit}`),
+        quantityMilli: row.quantityMilli,
+      }))
+    : stockRows.map((row) => ({
+        key: row.materialId,
+        name: row.materialName,
+        unit: row.unit,
+        quantityMilli: row.inStockMilli,
+      }));
+  const isSourceLoaded = isField ? field.data !== undefined : stock.data !== undefined;
+  const picked = sourceRows.find((row) => row.key === materialId);
+  const sourceLabel = isField
+    ? t('finance.writeOffForm.fieldSource', { parcel: parcelName(parcelId) })
+    : t('finance.writeOffForm.stockSource');
   const machine = machines.data?.find((item) => item.id === machineId);
 
   const quantityText = quantity.trim();
@@ -104,7 +125,7 @@ export function WriteOffRecordDialog({
     farmId,
     businessDate: date,
     ...(parcelId ? { parcelId } : {}),
-    ...(isMaterial && materialId ? { materialId } : {}),
+    ...(isMaterial && materialId ? (isField ? { fieldMaterial: materialId } : { materialId }) : {}),
     ...(isMaterial && quantityMilli !== undefined ? { quantityMilli } : {}),
   });
   const preview = useWriteOffPreviewQuery(debounced);
@@ -138,7 +159,7 @@ export function WriteOffRecordDialog({
         ...(unit.trim() ? { unit: unit.trim() } : {}),
         ...(typedValue !== undefined && typedValue > 0 ? { value: typedValue } : {}),
         ...(reason.trim() ? { reason: reason.trim() } : {}),
-        ...(isMaterial ? { materialId } : {}),
+        ...(isMaterial ? (isField ? { fieldMaterial: materialId } : { materialId }) : {}),
         ...(isMachinery ? { machineId } : {}),
       },
       {
@@ -252,7 +273,12 @@ export function WriteOffRecordDialog({
                 label: parcelName(parcel.id),
               }))}
               value={parcelId}
-              onChange={setParcelId}
+              onChange={(id) => {
+                // The material source changes with the kvartal: a pick of the other source is dropped (app
+                // decision Q77; the prototype keeps the name and would save a row that takes nothing, P:13853).
+                if (isMaterial && id !== parcelId) clearPicked();
+                setParcelId(id);
+              }}
               placeholder={t('finance.writeOffForm.parcelSearch')}
               emptyText={t('finance.writeOffForm.noMatch')}
             />
@@ -298,25 +324,31 @@ export function WriteOffRecordDialog({
             label={t('finance.writeOffForm.material')}
             size="compact"
             required
-            labelNote={t('finance.writeOffForm.fromStock')}
+            labelNote={
+              isField
+                ? t('finance.writeOffForm.fromField', { parcel: parcelName(parcelId) })
+                : t('finance.writeOffForm.fromStock')
+            }
           >
             {(control) => (
               <SearchSelect
                 {...control}
-                options={stockRows.map((row) => ({
-                  value: row.materialId,
-                  label: t('finance.writeOffForm.materialOption', {
-                    name: row.materialName,
-                    quantity: formatQuantity(row.inStockMilli, row.unit),
-                  }),
+                options={sourceRows.map((row) => ({
+                  value: row.key,
+                  label: t(
+                    isField
+                      ? 'finance.writeOffForm.fieldOption'
+                      : 'finance.writeOffForm.materialOption',
+                    { name: row.name, quantity: formatQuantity(row.quantityMilli, row.unit) },
+                  ),
                 }))}
                 value={materialId}
                 onChange={(id) => {
-                  const row = stockRows.find((item) => item.materialId === id);
+                  const row = sourceRows.find((item) => item.key === id);
                   setMaterialId(id);
                   if (row) {
                     setUnit(row.unit);
-                    setDescription(row.materialName);
+                    setDescription(row.name);
                   }
                 }}
                 placeholder={t('finance.writeOffForm.materialSearch')}
@@ -324,15 +356,15 @@ export function WriteOffRecordDialog({
               />
             )}
           </Field>
-          {stock.data && stockRows.length === 0 && (
+          {isSourceLoaded && sourceRows.length === 0 && (
             <p
               className={cn(NOTE, 'mt-2 border-warning-border bg-warning-tint text-warning-strong')}
             >
-              {t('finance.writeOffForm.stockEmpty')}
+              {t(isField ? 'finance.writeOffForm.fieldEmpty' : 'finance.writeOffForm.stockEmpty')}
             </p>
           )}
           <p className={cn(NOTE, 'mt-2 border-info-border bg-info-tint text-info')}>
-            {t('finance.writeOffForm.stockFlow')}
+            {t(isField ? 'finance.writeOffForm.fieldFlow' : 'finance.writeOffForm.stockFlow')}
           </p>
         </>
       )}
@@ -443,6 +475,7 @@ export function WriteOffRecordDialog({
         <p className="mb-2 text-badge font-semibold text-danger">
           {t('finance.writeOffForm.over', {
             available: formatQuantity(material.availableMilli, picked.unit),
+            source: sourceLabel,
           })}
         </p>
       )}

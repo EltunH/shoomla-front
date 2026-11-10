@@ -115,7 +115,7 @@ export const db = {
   /** Idempotency: POST clientUuid -> created record id. */
   createdByClient: new Map<string, string>(),
   /** Trellis stock «sahədə» records written by the kvartal wizard (AN-128); the seed has none. */
-  fieldMaterials: [] as FieldMaterial[],
+  fieldMaterials: seedFieldMaterials(),
 };
 
 export type FieldMaterial = {
@@ -127,7 +127,59 @@ export type FieldMaterial = {
   fromRow: number;
   toRow: number;
   note: string | null;
+  /** Qepik per unit; null / absent = unpriced (the wizard's trellis lines). */
+  unitPrice?: number | null;
 };
+
+/**
+ * (mock) Field material already in the seed kvartal «Alma bağı · 1-ci kvartal» (the prototype seed P:8028-8033 and the
+ * owner data have the same kind of rows), so a Ziyan from the field can be seen (S3 B3, DoD 5).
+ */
+function seedFieldMaterials(): FieldMaterial[] {
+  return [
+    {
+      id: 'fm-1',
+      parcelId: 'f1k1',
+      name: 'Məftil',
+      unit: 'METRE',
+      quantityMilli: 8_400_000,
+      fromRow: 1,
+      toRow: 84,
+      note: null,
+    },
+    {
+      id: 'fm-2',
+      parcelId: 'f1k1',
+      name: 'Tros',
+      unit: 'METRE',
+      quantityMilli: 1_200_000,
+      fromRow: 1,
+      toRow: 84,
+      note: null,
+      unitPrice: 200,
+    },
+    {
+      id: 'fm-3',
+      parcelId: 'f1k1',
+      name: 'Gripler',
+      unit: 'PIECE',
+      quantityMilli: 2_400_000,
+      fromRow: 1,
+      toRow: 84,
+      note: null,
+    },
+    {
+      id: 'fm-4',
+      parcelId: 'f1k1',
+      name: 'Anker',
+      unit: 'PIECE',
+      quantityMilli: 120_000,
+      fromRow: 1,
+      toRow: 84,
+      note: null,
+    },
+  ];
+}
 
 export function resetMockDb() {
   db.parties = seedParties();
@@ -169,7 +221,7 @@ export function resetMockDb() {
   db.writeOffDeleted.clear();
   db.tokens.clear();
   db.createdByClient.clear();
-  db.fieldMaterials = [];
+  db.fieldMaterials = seedFieldMaterials();
   Object.assign(FARM_SETTINGS, seedFarmSettings());
 }
 

@@ -321,8 +321,8 @@ test('step 4 shows the trellis norms from the backend and saves them as field st
 
   await clickPrimary(user, drawer, t('land.wizard.create'));
   expect(await screen.findByRole('heading', { name: /4-cü kvartal · Alma/ })).toBeInTheDocument();
-  // Six norm lines, one stock «sahədə» record each (AN-128).
-  expect(db.fieldMaterials).toHaveLength(6);
+  // Six norm lines, one stock «sahədə» record each (AN-128); the seed's f1k1 field material is not the new parcel's.
+  expect(db.fieldMaterials.filter((item) => item.parcelId !== 'f1k1')).toHaveLength(6);
 });
 
 test('«Materialsız keç» turns every norm off and «Normaları geri qaytar» brings them back', async () => {

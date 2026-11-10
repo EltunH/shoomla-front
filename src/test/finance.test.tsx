@@ -3639,7 +3639,7 @@ test('Ziyan record: material leaves the stock to unusable with its FIFO value; m
   );
   const quantity = dialog.getByRole('textbox', { name: /^Miqdar/ });
   await user.type(quantity, '999999');
-  expect(await dialog.findByText(/^Anbarda yalnız/)).toBeVisible();
+  expect(await dialog.findByText(/^Qalıqdan çox yazmayın — .* var \(anbardan\)\.$/)).toBeVisible();
   const save = dialog.getByRole('button', { name: t('finance.writeOffForm.save') });
   expect(save).toBeDisabled();
   await user.clear(quantity);

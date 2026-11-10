@@ -59,6 +59,15 @@ export function useBalanceSummaryQuery(farmId: string | null) {
 }
 
 /** Ziyan record figures (AN-110): material stock / FIFO value and the kvartal's recent works. */
+/** The kvartal's field material for a Ziyan «Material» (AN-87); asked only with a kvartal picked. */
+export function useFieldMaterialsQuery(parcelId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: financeKeys.fieldMaterials(parcelId),
+    queryFn: ({ signal }) => financeApi.fieldMaterials(parcelId, signal),
+    enabled: enabled && parcelId !== '',
+  });
+}
+
 export function useWriteOffPreviewQuery(body: WriteOffPreviewRequest) {
   return useQuery({
     queryKey: financeKeys.writeOffPreview(body),

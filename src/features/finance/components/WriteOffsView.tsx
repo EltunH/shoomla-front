@@ -298,7 +298,11 @@ function WriteOffLine({
   const rest = [
     row.description !== null && row.description !== main ? row.description : null,
     row.createdByName,
-    row.source === 'DISPOSAL' ? t('finance.writeOffs.fromStock') : null,
+    row.source === 'DISPOSAL'
+      ? row.fromParcelName
+        ? t('finance.writeOffs.fromField', { parcel: row.fromParcelName })
+        : t('finance.writeOffs.fromStock')
+      : null,
     row.source === 'COUNT' ? t('finance.writeOffs.fromCount') : null,
   ].filter((item): item is string => item !== null);
   return (

@@ -144,6 +144,8 @@ export type WriteOffPreviewRequest = {
   businessDate: string;
   parcelId?: string;
   materialId?: string;
+  /** A kvartal's field material by name (with `parcelId`, AN-87). */
+  fieldMaterial?: string;
   quantityMilli?: number;
 };
 export type ManualWriteOffCategory = z.infer<typeof manualWriteOffCategorySchema>;
@@ -158,6 +160,7 @@ export type WriteOffRequest = {
   value?: number;
   reason?: string;
   materialId?: string;
+  fieldMaterial?: string;
   machineId?: string;
   clientUuid: string;
 };

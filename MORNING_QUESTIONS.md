@@ -764,3 +764,11 @@ Letters refer to each question's default (a) and alternatives (b, c).
   (S9:176, mocked so). After an opening dated today the app shows «son hərəkət 10.11.2026 · 90+ gün» (gate G-7).
 - Default applied: a) keep the backend spec (oldest open item; the bucket says how old the debt is). Alternative:
   b) the prototype's last movement. Goes to the backend team either way.
+
+### Q77 - S3 B3: Ziyan «Material», the kvartal changed after a material was picked - OPEN (default applied)
+
+- Prototype (P:13853): the picked material name stays; the new source (stock or the kvartal's field material) has no
+  such row, so «Qalıqdan çox …» and the FIFO hint vanish, the save turns green and writes a «yararsız» row that takes
+  nothing from stock or field (map `wiki/prototype/Finance Ziyan Dialogs Logic.md` §2.1 «Edge»).
+- Default applied: a) the pick (and the description and unit it filled) is cleared when the kvartal changes, so the
+  user picks again from the new source. Alternative: b) as the prototype.

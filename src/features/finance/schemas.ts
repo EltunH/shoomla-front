@@ -178,6 +178,18 @@ const writeOffRowSchema = z.object({
   canDelete: z.boolean(),
   /** The kvartal of a tree loss, for «Kvartal/cərgə detalına keç» (P:13627). */
   parcelId: z.string().nullable(),
+  /** A material loss taken from a kvartal's field material: that kvartal's name (P:13870 `matSrcStr`, AN-87). */
+  fromParcelName: z.string().nullable().default(null),
+});
+
+/**
+ * `GET /v1/parcels/{id}/field-materials` (AN-87 field state read, inferred): the kvartal's material «sahədə», one row per
+ * name with the quantity left (P:13824-13828, P:13852).
+ */
+export const fieldMaterialSchema = z.object({
+  name: z.string(),
+  unit: z.enum(['PIECE', 'METRE', 'KG', 'LITRE', 'SET']),
+  quantityMilli: z.number().int(),
 });
 
 /**

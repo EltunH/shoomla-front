@@ -129,7 +129,12 @@ export function WriteOffDetailDialog({ row, onClose }: { row: WriteOffRow; onClo
     ],
     [t('finance.writeOffs.detail.reason'), row.reason ?? t('finance.writeOffs.detail.notWritten')],
     [t('finance.writeOffs.detail.who'), row.createdByName ?? '—'],
-    [t('finance.writeOffs.detail.source'), t(`finance.writeOffs.sources.${row.source}`)],
+    [
+      t('finance.writeOffs.detail.source'),
+      row.fromParcelName
+        ? t('finance.writeOffs.sources.FIELD', { parcel: row.fromParcelName })
+        : t(`finance.writeOffs.sources.${row.source}`),
+    ],
   ];
   return (
     <Modal

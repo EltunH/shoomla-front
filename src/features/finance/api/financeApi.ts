@@ -26,6 +26,7 @@ import {
   cashAccountsSchema,
   cashbookRowSchema,
   cashbookSummarySchema,
+  fieldMaterialSchema,
   cashOperationPreviewSchema,
   cashCountPreviewSchema,
   cashCountSchema,
@@ -105,6 +106,7 @@ export const financeKeys = {
   balanceSummary: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'balance-summary'] as const,
   interFarm: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'inter-farm'] as const,
   openingBalances: (farmId: string) => [...financeKeys.farm(farmId), 'opening-balances'] as const,
+  fieldMaterials: (parcelId: string) => [...financeKeys.all, 'field-materials', parcelId] as const,
   writeOffPreview: (body: WriteOffPreviewRequest) =>
     [...financeKeys.farm(body.farmId), 'write-off-preview', body] as const,
   writeOffs: (farmId: FarmScope, filters: WriteOffFilters) =>
@@ -334,6 +336,13 @@ export const financeApi = {
       method: 'POST',
       body: { reason },
     }),
+  /** AN-87 (inferred path): the kvartal's field material. */
+  fieldMaterials: (parcelId: string, signal?: AbortSignal) =>
+    apiRequest(
+      `/parcels/${encodeURIComponent(parcelId)}/field-materials`,
+      z.array(fieldMaterialSchema),
+      signalOption(signal),
+    ),
   /** AN-110 (inferred path). */
   writeOffPreview: (body: WriteOffPreviewRequest, signal?: AbortSignal) =>
     apiRequest('/finance/write-offs/preview', writeOffPreviewSchema, {

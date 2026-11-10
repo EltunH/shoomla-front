@@ -52,6 +52,8 @@ export type ManualWriteOff = {
   value: number | null;
   reason: string | null;
   materialId: string | null;
+  /** A loss from a kvartal's field material, by name (AN-87). */
+  fieldMaterial?: string | null;
   machineId: string | null;
   /** The lot whose closing wrote this remainder row (R-42, P:12278); its reopening removes it. */
   lotId?: string;

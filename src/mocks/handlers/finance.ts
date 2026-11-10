@@ -16,7 +16,7 @@ import {
 import { env } from '@/shared/config/env';
 import { formatMoney, formatOrdinalAz } from '@/shared/lib/format';
 import { nextFinanceDocNo } from '../financeDocNo';
-import { db } from '../db';
+import { db, type FieldMaterial } from '../db';
 import type { StorageLot } from '../finance';
 import { EMPLOYEES, TASK_TYPES, WORKER_CATEGORIES } from '../fieldWork';
 import { toRowRanges } from '@/features/field-work';
@@ -853,6 +853,7 @@ function writeOffRows(farmIds: string[]): (WriteOffRow & { createdAt: string })[
     .filter((item) => farmIds.includes(item.farmId))
     .map((item) => {
       const named =
+        item.fieldMaterial ??
         materialOf(item.materialId ?? '')?.name ??
         MACHINES.find((machine) => machine.id === item.machineId)?.name ??
         null;
@@ -862,7 +863,11 @@ function writeOffRows(farmIds: string[]): (WriteOffRow & { createdAt: string })[
         category: item.category,
         businessDate: item.businessDate,
         time: new Date(item.createdAt).toTimeString().slice(0, 5),
-        object: `${named ?? item.description}${parcelLabel(item.parcelId)}`,
+        // A loss from the field names the kvartal block like the prototype (P:13870 «Tros — Alma bağı · 1-ci kvartal»).
+        object:
+          item.fieldMaterial && item.parcelId
+            ? `${item.fieldMaterial} — ${blockText(item.parcelId)}`
+            : `${named ?? item.description}${parcelLabel(item.parcelId)}`,
         description: named && item.description !== named ? item.description : null,
         reason: item.reason,
         treeCount: null,
@@ -877,6 +882,10 @@ function writeOffRows(farmIds: string[]): (WriteOffRow & { createdAt: string })[
     });
   // A value written later wins; a deleted row leaves the journal (its copy stays in the audit map).
   return [...trees, ...disposals, ...manual]
+    .map((row) => ({
+      ...row,
+      fromParcelName: row.source === 'DISPOSAL' ? fromFieldOf(row.id) : null,
+    }))
     .filter((row) => !db.writeOffDeleted.has(row.id))
     .map((row) => ({ ...row, value: db.writeOffValues.get(row.id) ?? row.value }))
     .sort(
@@ -885,11 +894,18 @@ function writeOffRows(farmIds: string[]): (WriteOffRow & { createdAt: string })[
     );
 }
 
+/** The kvartal block a manual material loss took from its field material (AN-87), else null. */
+function fromFieldOf(id: string) {
+  const item = db.writeOffs.find((entry) => entry.id === id);
+  return item?.fieldMaterial && item.parcelId ? blockText(item.parcelId) : null;
+}
+
 const writeOffPreviewBody = z.object({
   farmId: z.string(),
   businessDate: z.string(),
   parcelId: z.string().optional(),
   materialId: z.string().optional(),
+  fieldMaterial: z.string().optional(),
   quantityMilli: z.number().int().optional(),
 });
 const writeOffBody = z.object({
@@ -903,9 +919,37 @@ const writeOffBody = z.object({
   value: z.number().int().min(1).optional(),
   reason: z.string().optional(),
   materialId: z.string().optional(),
+  fieldMaterial: z.string().optional(),
   machineId: z.string().optional(),
   clientUuid: z.string(),
 });
+
+/** A kvartal's field material of one name and the FIFO take of `quantityMilli` with its value (P:13855-13857). */
+function fieldTake(parcelId: string, name: string, quantityMilli: number) {
+  const batches = db.fieldMaterials.filter(
+    (item) => item.parcelId === parcelId && item.name === name && item.quantityMilli > 0,
+  );
+  const availableMilli = batches.reduce((sum, item) => sum + item.quantityMilli, 0);
+  const takes: { id: string; quantityMilli: number }[] = [];
+  let rest = Math.min(quantityMilli, availableMilli);
+  let value = 0;
+  for (const batch of batches) {
+    if (rest <= 0) break;
+    const take = Math.min(rest, batch.quantityMilli);
+    takes.push({ id: batch.id, quantityMilli: take });
+    // Unpriced batches add nothing (P:13857 `b2.p>0`).
+    if (batch.unitPrice) value += lineValue(take, batch.unitPrice);
+    rest -= take;
+  }
+  return {
+    availableMilli,
+    value: quantityMilli > 0 && value > 0 ? value : null,
+    isOver: quantityMilli > availableMilli,
+    takes,
+    unit: batches[0]?.unit ?? null,
+  };
+}
+const FIELD_UNITS = { PIECE: 'ədəd', METRE: 'metr', KG: 'kq', LITRE: 'litr', SET: 'dəst' } as const;
 
 /** A material's stock at the farm and the FIFO take of `quantityMilli` with its value (P:13668-13671). */
 function stockTake(farmId: string, materialId: string, quantityMilli: number) {
@@ -4852,7 +4896,7 @@ export const financeHandlers = [
     if (denied) return denied;
     const body = writeOffPreviewBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
-    const { farmId, businessDate, parcelId, materialId, quantityMilli } = body.data;
+    const { farmId, businessDate, parcelId, materialId, fieldMaterial, quantityMilli } = body.data;
     if (!inUserScope(request, farmId)) return outOfScope();
     const from = new Date(`${businessDate}T12:00:00Z`);
     from.setUTCDate(from.getUTCDate() - 14);
@@ -4880,9 +4924,34 @@ export const financeHandlers = [
           }))
       : null;
     return ok({
-      material: materialId ? stockTake(farmId, materialId, quantityMilli ?? 0) : null,
+      material:
+        parcelId && fieldMaterial
+          ? fieldTake(parcelId, fieldMaterial, quantityMilli ?? 0)
+          : materialId
+            ? stockTake(farmId, materialId, quantityMilli ?? 0)
+            : null,
       recentWorks,
     });
+  }),
+
+  // AN-87 (inferred path): the kvartal's field material «sahədə», one row per name (P:13824-13828).
+  http.get(`${v1}/parcels/:id/field-materials`, ({ request, params: path }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const parcel = db.parcels.find((item) => item.id === path.id);
+    if (!parcel || !inUserScope(request, parcel.farmId))
+      return apiError(404, 'NOT_FOUND', 'No parcel');
+    const byName = new Map<
+      string,
+      { name: string; unit: FieldMaterial['unit']; quantityMilli: number }
+    >();
+    for (const item of db.fieldMaterials) {
+      if (item.parcelId !== parcel.id || item.quantityMilli <= 0) continue;
+      const row = byName.get(item.name) ?? { name: item.name, unit: item.unit, quantityMilli: 0 };
+      row.quantityMilli += item.quantityMilli;
+      byName.set(item.name, row);
+    }
+    return ok([...byName.values()]);
   }),
 
   // AN-110 (inferred path): «+ Yeni qeyd» (P:13675-13690). MATERIAL moves stock to unusable (FIFO) and takes the
@@ -4898,7 +4967,8 @@ export const financeHandlers = [
     if (!inUserScope(request, data.farmId)) return outOfScope();
     if (data.description.trim().length < 3) return fieldError('description');
     if (data.businessDate > todayIso()) return fieldError('businessDate', '3.0.9-3');
-    if (data.category === 'MATERIAL' && (!data.materialId || !data.quantityMilli)) {
+    const fromField = data.category === 'MATERIAL' && data.parcelId && data.fieldMaterial;
+    if (data.category === 'MATERIAL' && ((!data.materialId && !fromField) || !data.quantityMilli)) {
       return fieldError('materialId');
     }
     if (
@@ -4910,7 +4980,24 @@ export const financeHandlers = [
     if (isLocked(data.farmId, data.businessDate)) return locked([data.farmId], data.businessDate);
     let value = data.value ?? null;
     let unit = data.unit?.trim() || null;
-    if (data.category === 'MATERIAL' && data.materialId && data.quantityMilli) {
+    // AN-87 loss from the field: the kvartal's field material goes down (FIFO), nothing moves in the stock.
+    if (fromField && data.parcelId && data.fieldMaterial && data.quantityMilli) {
+      const take = fieldTake(data.parcelId, data.fieldMaterial, data.quantityMilli);
+      if (take.isOver) {
+        return apiError(409, 'STOCK_INSUFFICIENT', 'Not enough in the field', {
+          details: { availableMilli: take.availableMilli },
+        });
+      }
+      for (const { id: batchId, quantityMilli } of take.takes) {
+        db.fieldMaterials = db.fieldMaterials.map((item) =>
+          item.id === batchId
+            ? { ...item, quantityMilli: item.quantityMilli - quantityMilli }
+            : item,
+        );
+      }
+      value ??= take.value;
+      unit = take.unit ? FIELD_UNITS[take.unit] : unit;
+    } else if (data.category === 'MATERIAL' && data.materialId && data.quantityMilli) {
       const take = stockTake(data.farmId, data.materialId, data.quantityMilli);
       if (take.isOver) {
         return apiError(409, 'STOCK_INSUFFICIENT', 'Not enough in stock', {
@@ -4963,7 +5050,8 @@ export const financeHandlers = [
         unit,
         value,
         reason: data.reason?.trim() || null,
-        materialId: data.category === 'MATERIAL' ? (data.materialId ?? null) : null,
+        materialId: data.category === 'MATERIAL' && !fromField ? (data.materialId ?? null) : null,
+        fieldMaterial: fromField ? (data.fieldMaterial ?? null) : null,
         machineId: data.category === 'MACHINERY' ? (data.machineId ?? null) : null,
         createdByName: userFromRequest(request)?.name ?? null,
         createdAt: new Date().toISOString(),

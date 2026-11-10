@@ -2159,7 +2159,8 @@
         "TREE_LOSS": "Ağac itkisi qeydi (D-11) — cərgə detalında tarixçə + replant",
         "DISPOSAL": "anbardan yararsıza köçürmə — stok azalıb",
         "COUNT": "Sayım fərqindən avto (stok sayımla düzəlib)",
-        "MANUAL": "Əl qeydi — stok toxunulmayıb"
+        "MANUAL": "Əl qeydi — stok toxunulmayıb",
+        "FIELD": "sahədən ({{parcel}}) yararsıza köçürmə — stok azalıb"
       },
       "detail": {
         "title": "Ziyan qeydi — detal",
@@ -2178,7 +2179,8 @@
         "goToParcel": "Kvartal/cərgə detalına keç",
         "close": "Bağla"
       },
-      "editValueTitle": "Dəyəri dəyiş və ya sil"
+      "editValueTitle": "Dəyəri dəyiş və ya sil",
+      "fromField": "sahədən ({{parcel}}) yararsıza köçürülüb"
     },
     "writeOffForm": {
       "new": "Yeni qeyd",
@@ -2218,7 +2220,7 @@
       "valuePlaceholder": "opsional",
       "fifoValue": "Dəyər partiya qiymətindən (FIFO): ≈ {{amount}} — «Dəyər» xanası boş qalsa bu yazılacaq.",
       "unpriced": "Partiya qiymətsizdir — dəyəri əl ilə yazın (istəyə bağlı).",
-      "over": "Anbarda yalnız {{available}} var — miqdarı azaldın.",
+      "over": "Qalıqdan çox yazmayın — {{available}} var ({{source}}).",
       "numberInvalid": "Miqdar və ya dəyər düzgün deyil.",
       "reason": "Səbəb",
       "reasonPlaceholder": "məs. Sel / dolu / oğurluq / yanğın",
@@ -2227,7 +2229,13 @@
       "save": "Qeyd et",
       "done": "Ziyan qeydi yazıldı",
       "doneStock": "Ziyan yazıldı — anbar qalığı azaldı (yararsız)",
-      "stockShort": "Anbarda bu qədər yoxdur — siyahı yeniləndi, miqdarı yoxlayın."
+      "stockShort": "Anbarda bu qədər yoxdur — siyahı yeniləndi, miqdarı yoxlayın.",
+      "fromField": "(sahədən — {{parcel}})",
+      "fieldOption": "{{name}} — sahədə {{quantity}}",
+      "fieldEmpty": "Bu kvartalda qeydli sahə materialı yoxdur. Anbar materialı üçün Kvartal xanasını «— bütün bağ» edin; sahə materialı kvartala iş qeydi sərfi və ya kvartal quruluşu ilə düşür.",
+      "fieldFlow": "Yadda saxlayanda yazdığınız miqdar SEÇİLƏN KVARTALDAKI sahə materialından çıxır və «Yararsız» sətrinə köçür — sahə qalığı real azalır. Pul hərəkəti yaranmır: alış xərci onsuz da yazılıb.",
+      "stockSource": "anbardan",
+      "fieldSource": "sahədən — {{parcel}}"
     },
     "partyBalance": {
       "loading": "Yüklənir…",
