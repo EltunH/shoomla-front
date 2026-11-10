@@ -961,3 +961,10 @@ Back to [[index]].
   `.github/workflows/verify.yml` runs the full verify and e2e on every push. Phases still end with a full local verify.
 - Lesson: `vitest related` = the full suite here (every test renders the App); measured before choosing.
 - Bundle check red at a lowered limit, green at 211 / 215 / 728 KB gzip (entry / largest / total).
+
+## [2026-11-10] decision | Full gate on pre-push, not GitHub Actions (ADR 0008 revised)
+- Owner asked why pay for CI when the gate is free locally; option 1 chosen: `.husky/pre-push` runs `npm run verify` +
+  `npm run e2e` for a push with code, docs-only pushes skip it; `.github/workflows/verify.yml` runs by hand only.
+- Seen: pre-push blocked a failing test, skipped a docs-only range and a branch deletion.
+- Lesson: state the cost side (private-repo Actions minutes) before proposing CI; I had called the default spending
+  limit «$0» without checking it.

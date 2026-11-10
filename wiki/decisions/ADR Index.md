@@ -18,7 +18,7 @@ text: `C:\Users\user\Desktop\Shoomla Front\docs\adr\`. All other decisions: [[De
 | 0005 | Registry form is a modal, not a drawer | accepted 2026-10-26, confirmed 2026-10-27 |
 | 0006 | Mobile breakpoint 820px, CSS only | accepted 2026-10-26 |
 | 0007 | Lint on Oxlint + tsrs-lint, type check on tsrs; gate self-check | accepted 2026-11-10 |
-| 0008 | Fast pre-commit, full gate in CI, bundle budget | accepted 2026-11-10 |
+| 0008 | Fast pre-commit, full gate on pre-push, bundle budget | accepted 2026-11-10 |
 
 ## 0001 - Vite SPA and one tool per job
 
@@ -132,11 +132,12 @@ Question ids: [[Open Questions]].
 - **Result:** verify 124 s on the same machine; ESLint and Oxlint both 0 findings after 9 fixes Oxlint found first.
 - Source: `docs/adr/0007-oxlint-tsrs-toolchain.md`, `docs/plans/toolchain-oxlint-tsrs.md`.
 
-## 0008 - Fast pre-commit, full gate in CI, bundle budget
+## 0008 - Fast pre-commit, full gate on pre-push, bundle budget
 
 - **Status:** accepted (2026-11-10, owner).
 - **Decision:** pre-commit = lint-staged (Oxlint, Prettier, staged test files) + `npm run verify:fast` (14 s, includes
-  `bundle:check`); GitHub Actions runs `npm run verify` + `npm run e2e` on every push and pull request; a phase still
+  `bundle:check`); the pre-push hook runs `npm run verify` + `npm run e2e` when a push carries code (GitHub Actions only by hand: private-repo
+  minutes cost money); a phase still
   ends with a full local verify + e2e. `vitest related` was rejected: nearly every test renders the whole App, so it
   always ran the full suite.
 - **Bundle budget** (`bundle-budget.json`, gzip): entry 230 KB, any chunk 230 KB, all JS 800 KB (2026-11-10 size +

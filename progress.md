@@ -58,8 +58,8 @@ switched (ADR 0007, plan `docs/plans/toolchain-oxlint-tsrs.md` T1-T8 complete): 
 rules on tsrs-lint, `npm run typecheck` = tsrs, `npm run toolchain:check` in verify (26 expected errors must fire).
 Verify 124 s (was 306-416 s), 771 tests, e2e 42/42. Open: T9 = at each Shoomla slice end also run
 `npm run lint:eslint` (shadow) and `npm run typecheck:tsc`; after 3 slices with no difference remove ESLint. Shoomla
-work is unchanged. Also 2026-11-10 (ADR 0008): pre-commit = `verify:fast` + staged tests, CI (GitHub Actions) runs
-the full verify + e2e on every push, `bundle-budget.json` checked in verify; first CI run not seen from here (no `gh`).
+work is unchanged. Also 2026-11-10 (ADR 0008): pre-commit = `verify:fast` + staged tests, pre-push hook runs
+the full verify + e2e for a push with code (GitHub Actions only by hand), `bundle-budget.json` checked in verify.
 NEXT is still S3 B4 gate round 2 (the «OPEN WORK» note below), then S3 B5.
 
 Latest (2026-11-10, session end, OPEN WORK): S3 B4 Anbar figures (M-07, M-08) is HALF WAY through its gate.

@@ -23,7 +23,7 @@ Follow this page and new code will fit. Neighbours: [[Frontend Overview]] (stack
 | i18n parity | `npm run i18n:check` | `scripts/check-i18n.mjs`: every locale has exactly the keys of `az.json` (today: `en: ok (880 keys)`) |
 | Build | `npm run build` | output `dist/` |
 | Fast gate | `npm run verify:fast` | typecheck + lint + toolchain:check + i18n:check + guards + build + bundle:check; the pre-commit hook (ADR 0008) |
-| Full gate | `npm run verify` | verify:fast + all tests; CI on every push, and locally at every phase end |
+| Full gate | `npm run verify` | verify:fast + all tests; the pre-push hook (with e2e), and at every phase end |
 | E2E | `npm run e2e` | Playwright; first run `npx playwright install chromium` |
 
 Demo logins (mock only): `sahib@`, `muhasib@`, `menecer@`, `aqronom@`, `operator@`, `baxis@` + `shoomla.az`, password

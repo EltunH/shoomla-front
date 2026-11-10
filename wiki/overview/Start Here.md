@@ -50,7 +50,7 @@ Sources: `C:\Users\user\Desktop\Shoomla Front\CLAUDE.md`; `docs\adr\0001-vite-sp
 | i18n parity | `npm run i18n:check` | az is the source locale |
 | Build | `npm run build` | output `dist/` |
 | Fast gate | `npm run verify:fast` | typecheck + lint + toolchain:check + i18n + guards + build + bundle:check (pre-commit) |
-| Full gate | `npm run verify` | verify:fast + all tests (CI on every push, ADR 0008) |
+| Full gate | `npm run verify` | verify:fast + all tests (pre-push hook with e2e, ADR 0008) |
 | E2E | `npm run e2e` | Playwright on the dev server (starts `npx vite`, so tests open no browser window); first run `npx playwright install chromium` |
 
 Sources: `C:\Users\user\Desktop\Shoomla Front\CLAUDE.md` «Commands»; `package.json` scripts; `.env.development`;

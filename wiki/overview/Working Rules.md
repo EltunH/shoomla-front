@@ -177,7 +177,7 @@ Sources: `progress.md` «RESUME HERE» (opening paragraph, items 2 and 5); memor
 
 - **Verify before claiming success**: run the actual build / test / command and show its output; report failures
   faithfully. Turn each task into a checkable criterion first ("fix bug" -> a test reproduces it, then passes).
-- **Commit only through the hook** (`verify:fast` + staged tests; the full `npm run verify` + e2e run in CI on every push, ADR 0008; a phase ends with a full local `npm run verify`); run `npm run e2e` for UI
+- **Commit only through the hook** (`verify:fast` + staged tests; the pre-push hook runs the full `npm run verify` + e2e for a push with code, ADR 0008; a phase ends with a full local `npm run verify`); run `npm run e2e` for UI
   flows. Conventional Commits. Keep the harness `Co-Authored-By: Claude ...` trailer on commits.
 - **No fabrication**: never invent function names, paths, APIs, config keys, flags, versions, numbers or sources;
   confirm each in code, docs or a tool result, otherwise say "not verified". Check package versions with
