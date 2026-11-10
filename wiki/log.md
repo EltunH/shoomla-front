@@ -1014,3 +1014,11 @@ Back to [[index]].
 - Lesson: a live probe that toggles a control before typing hides the prefill rule (the off state keeps the line); run
   each input order separately before writing a «prototype result» into the table.
 - Lesson: an inline code span with «|» inside a markdown table row breaks the row; write «/» there.
+
+## [2026-11-11] build | S3 B8b load card lot rows (F2-01)
+- Built `40ebaf6` (6 tests, 4 red first). Gate round 1 fail: PAY «100%» on lot rows without maya, the load season from
+  the crop season (not the lot year), the unrounded lot maya, the AN-171 contract; fixed `9f53606`. Round 2 fail: R2-1 a
+  load without a live lot takes the crop season of its sale date; closeout `369f8d5`.
+- Verify 828, e2e 42/42; T9 clean (1 of 3).
+- Lesson: «else the sale year» in a map line hid a second lookup (`seasonAt` on the sale date); read the helper a rule
+  calls (`_sIso`, `seasonAt`) before writing the fallback.

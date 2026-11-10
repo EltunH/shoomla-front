@@ -5,6 +5,13 @@ tags: [module, finance, kassa]
 ---
 # Finance
 
+> **S3 B8b (2026-11-11): load card lot rows (F2-01).** The partiya kartı of a lot sale shows one «Lotdan — LT-n · {kq} ×
+> {maya} — LOT mayası (istehsal + lot xərcləri, canlı)» row per take, valued at the unrounded lot sort maya, and «İstehsal
+> — anbardan … (lotsuz hissə)» for the kg outside the lots (over 4 g); a lot without maya or a deleted lot leaves the card
+> half; PAY reads 100% on these rows; the load season is the crop season of its earliest live lot or of its sale date.
+> Build `40ebaf6`, gate 2 rounds (`9f53606`, closeout `369f8d5`), inventory `docs/inventory/finance-shipment-lot-rows.md`
+> (AN-171).
+
 > **S3 B8a (2026-11-11): sale «Lotdan götür» lot block (D-1, plan 17r-4).** «Yeni gəlir» takes a sale from storage lots
 > (R-43): amber hint and a 34 × 20 switch for a sort with open lots, «Öz yığımı» / «Lotdan» when a grown sort also has an
 > open purchase lot, a lot-only sort (offered «{sort} — {product} · alış lotu (bağda əkilmir)») forced into its purchase

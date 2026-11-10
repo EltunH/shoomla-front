@@ -321,7 +321,7 @@ is built):
 | AN-168 | income drawer journal harvest check; mocked and built 2026-11-10 (S3 B5, `journal` on the sale preview) | D-4 |
 | AN-169 | ÖD receipt linked record; mocked and built 2026-11-10 (S3 B2, `link`, `isDeposit` on the cashbook row) | M-5 |
 | AN-170 | Məsrəf split over kvartal groups (extends AN-120); mocked and built 2026-11-10 (S3 B6, `lines[].objectGroup`); still needed: the kvartal archive date | D-5 |
-| AN-171 | shipment lot lines (extends AN-112) | F2-01 |
+| AN-171 | shipment lot lines (extends AN-112); mocked and built 2026-11-11 (S3 B8b, card `LOT` / `PRODUCTION isRest` lines) | F2-01 |
 | AN-172 | second unpriced count (extends AN-78); count mocked and built 2026-11-10 (S3 B4 `pricelessCount`); still needed: the bulk price list and write for unpriced field rows | M-07 |
 | AN-173 | archived season Maya; mocked and built 2026-11-11 (S3 B7, `season` on the Maya reads, `archive` chips) | Y-3 |
 Full rows: repo `docs/API_NEEDS.md`.
