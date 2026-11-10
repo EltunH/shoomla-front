@@ -15,7 +15,8 @@ export const kgText = (gram: number) => String(gram / GRAM_PER_KG);
  */
 export function lotStateFor(lots: Lots | null | undefined, state: LotState, saleGram: number) {
   const first = lots?.options.find((option) => option.isPurchase);
-  if (lots?.mode !== 'FORCED' || state.isOn || !first) return state;
+  // Also after the last line is removed: the prototype puts the first purchase lot back (P:15574, P:15579).
+  if (lots?.mode !== 'FORCED' || (state.isOn && state.lines.length > 0) || !first) return state;
   const gram = Math.min(saleGram, first.remainingGram);
   return {
     isOn: true,

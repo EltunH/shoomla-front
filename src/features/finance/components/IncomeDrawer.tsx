@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { useWriteErrorText } from '@/features/farm-scope';
-import { QEPIK_PER_MANAT, toScaled, useEmployeesQuery } from '@/features/field-work';
+import { isDecimal, QEPIK_PER_MANAT, toScaled, useEmployeesQuery } from '@/features/field-work';
 import { useProductName } from '@/features/land';
 import {
   distinctVarietyIds,
@@ -16,7 +16,13 @@ import { PartyFormDialog, usePartyPickerQuery } from '@/features/registry';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { cn } from '@/shared/lib/cn';
-import { formatDate, formatKg, formatMoney, formatWeight } from '@/shared/lib/format';
+import {
+  formatDate,
+  formatKg,
+  formatKgExact,
+  formatMoney,
+  formatWeight,
+} from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import {
   Button,
@@ -191,7 +197,8 @@ export function IncomeDrawer({
   const advanceAmount = isOwed && isMoney(advance) ? toScaled(advance, QEPIK_PER_MANAT) : 0;
   // An unreadable beh must not pass as no beh: the sale would book the whole debt while the customer has paid part.
   const isAdvanceInvalid = isOwed && advance.trim() !== '' && !isMoney(advance);
-  const lineGram = (qty: string) => (isMoney(qty) ? toScaled(qty, GRAM_PER_KG) : 0);
+  // Any decimals: the lot lines take kq as typed (P:5826, a plain number input).
+  const lineGram = (qty: string) => (isDecimal(qty) ? toScaled(qty, GRAM_PER_KG) : 0);
   // The last lot block the backend answered for this sort (its own query state is below; this one decides the body).
   const [lastLots, setLastLots] = useState<IncomePreview['lots']>(null);
   const lotState = lotStateFor(lastLots, lots, gram);
@@ -412,6 +419,22 @@ export function IncomeDrawer({
   const money = (value: number | undefined) =>
     value === undefined || value <= 0 ? '—' : formatMoney(value);
   const signed = (value: number) => `${value < 0 ? '−' : ''}${formatKg(Math.abs(value))}`;
+
+  const phiBox = phi && (
+    <div className="flex flex-col gap-[9px] rounded-[10px] border border-warning-ring bg-warning-tint px-[14px] py-3">
+      <div className="flex items-start gap-2">
+        <ShieldAlert aria-hidden className="mt-px size-4 flex-none text-warning" />
+        <p className="text-label leading-[1.55] text-warning-strong">{phiText(phi, isExport, t)}</p>
+      </div>
+      <Input
+        aria-label={t('finance.incomeForm.phiReason')}
+        value={phiReason}
+        onChange={(event) => setPhiReason(event.target.value)}
+        placeholder={t('finance.incomeForm.phiReason')}
+        className={FORM_INPUT}
+      />
+    </div>
+  );
 
   return (
     <Drawer
@@ -684,7 +707,8 @@ export function IncomeDrawer({
                 })}
                 {stock.inLotsGram > 0 &&
                   t('finance.incomeForm.stockLots', {
-                    inLots: formatKg(stock.inLotsGram),
+                    // The lot rest as it is (797,5): the free part is rounded (P:15578, P:15621).
+                    inLots: formatKgExact(stock.inLotsGram),
                     free: formatKg(stock.freeGram),
                   })}
               </div>
@@ -710,7 +734,8 @@ export function IncomeDrawer({
           </div>
         )}
 
-        {isSale && shown?.lots && (
+        {/* The PHI box sits between the lot hint and the choice / lot box (P:5790-5809). */}
+        {isSale && shown?.lots ? (
           <IncomeLotBlock
             lots={shown.lots}
             varietyName={
@@ -720,25 +745,11 @@ export function IncomeDrawer({
             lineGram={lineGram}
             state={lotState}
             onChange={setLots}
-          />
-        )}
-
-        {isSale && phi && (
-          <div className="flex flex-col gap-[9px] rounded-[10px] border border-warning-ring bg-warning-tint px-[14px] py-3">
-            <div className="flex items-start gap-2">
-              <ShieldAlert aria-hidden className="mt-px size-4 flex-none text-warning" />
-              <p className="text-label leading-[1.55] text-warning-strong">
-                {phiText(phi, isExport, t)}
-              </p>
-            </div>
-            <Input
-              aria-label={t('finance.incomeForm.phiReason')}
-              value={phiReason}
-              onChange={(event) => setPhiReason(event.target.value)}
-              placeholder={t('finance.incomeForm.phiReason')}
-              className={FORM_INPUT}
-            />
-          </div>
+          >
+            {phi && phiBox}
+          </IncomeLotBlock>
+        ) : (
+          isSale && phi && phiBox
         )}
 
         <div className={cn('grid gap-3', isSale && 'grid-cols-2')}>

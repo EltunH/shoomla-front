@@ -2728,7 +2728,8 @@
         "sumOver": "The kg taken from lots, {{sum}}, is MORE than the sale quantity ({{qty}}): the lot part must fit in the quantity (R-43).",
         "short": "This sort does not grow on the orchard: the whole quantity must come from lots: {{sum}} in lots, sale {{qty}}. Add another lot line for the missing part or lower the quantity.",
         "split": "Split: {{sum}} from lots + {{rest}} from the stock (straight from the orchard): one record with a mixed sale; the stock part is costed at the sort cost.",
-        "help": "A sale can take from several lots, one lot per line; the sum CANNOT be more than the sale quantity, a smaller sum leaves the rest to the stock (straight from the orchard). Each lot is costed at its own ₼/kg and shows as a «From a lot» line on the load card."
+        "help": "A sale can take from several lots, one lot per line; the sum CANNOT be more than the sale quantity, a smaller sum leaves the rest to the stock (straight from the orchard). Each lot is costed at its own ₼/kg and shows as a «From a lot» line on the load card.",
+        "removeTitle": "Remove the line"
       },
       "stockOverNonLot": "The part outside the lots, {{quantity}}, is {{over}} MORE than this season's rest: check the harvest records. It does not block the record.",
       "stockOverWithLots": "With the lots, this sale takes the season's sales {{over}} past the harvest (harvest rest {{left}}): check the lot source and the harvest records. It does not block the record.",

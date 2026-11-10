@@ -24,6 +24,17 @@ const measure = (p) =>
       box: box && `${st(box).backgroundColor} ${st(box).borderTopColor} r${st(box).borderRadius} ${st(box).padding}`,
       selects: [...d.querySelectorAll('select')].filter((s) => /lot/i.test(s.getAttribute('aria-label') ?? '')).map((s) => ({ value: s.value, options: [...s.options].map((o) => o.text) })),
       qty: [...d.querySelectorAll('input[placeholder="kq"]')].map((i) => `${i.value}|${Math.round(r(i).width)}`),
+      line: (() => {
+        const sel = [...d.querySelectorAll('select')].find((x) => /Lot/.test(x.getAttribute('aria-label') ?? ''));
+        if (!sel) return null;
+        const row = sel.parentElement;
+        const inp = row.querySelector('input');
+        const span = row.querySelector('span');
+        const x = row.querySelector('button');
+        const add = [...d.querySelectorAll('button')].find((b) => /Lot sətri/.test(b.innerText));
+        const f = (e) => e && `${Math.round(r(e).width)}x${Math.round(r(e).height)} ${st(e).fontSize}/${st(e).fontWeight} ${st(e).color} p${st(e).padding} r${st(e).borderRadius}`;
+        return { row: `${Math.round(r(row).width)}x${Math.round(r(row).height)}`, select: f(sel), input: f(inp), left: f(span), x: f(x), add: f(add) };
+      })(),
       save: (() => { const b = [...d.querySelectorAll('button')].find((x) => /Gəliri qeyd et/.test(x.innerText)); return b ? `${b.disabled ? 'disabled' : 'enabled'}` : null; })(),
     };
   });

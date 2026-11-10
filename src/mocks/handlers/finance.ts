@@ -2015,7 +2015,7 @@ function lotTakenGram(lotId: string, varietyName: string) {
     .reduce((sum, take) => sum + take.quantityGram, 0);
 }
 
-/** Open lots of the farm with a line of this sort, oldest first, with what is left of it (P:15566-15625). */
+/** Open lots of the farm with a line of this sort, newest created first (`userLots` order, P:12283), with its rest. */
 function saleLots(farmId: string, product: string, varietyName: string) {
   return db.storageLots
     .filter((lot) => lot.farmId === farmId && lot.status === 'OPEN' && lot.product === product)
@@ -2029,8 +2029,7 @@ function saleLots(farmId: string, product: string, varietyName: string) {
     })
     .toSorted(
       (a, b) =>
-        a.lot.businessDate.localeCompare(b.lot.businessDate) ||
-        a.lot.docNo.localeCompare(b.lot.docNo),
+        b.lot.createdAt.localeCompare(a.lot.createdAt) || b.lot.docNo.localeCompare(a.lot.docNo),
     );
 }
 
@@ -3754,8 +3753,12 @@ export const financeHandlers = [
           ? Math.round((event.amount * 1000) / event.quantityGram)
           : null,
       destination: event?.isExport && event.dest ? event.dest : null,
-      // A sale taking stock from a lot is not mocked (AN-111).
-      lotTakes: [],
+      // «Lotdan götürülüb» (P:12782, AN-111): the lots the sale took.
+      lotTakes: (event?.lotTake ?? []).map((take) => ({
+        docNo: db.storageLots.find((lot) => lot.id === take.lotId)?.docNo ?? '',
+        sortName: take.varietyName,
+        quantityGram: take.quantityGram,
+      })),
       // A wage record is written by the user who completed the line (P:15187); the seed's lines by the Sahib, like the
       // finance seed (wage detail gate G-1).
       createdByName: entry

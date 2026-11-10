@@ -828,3 +828,11 @@ Letters refer to each question's default (a) and alternatives (b, c).
   season (live: Fuji «1 yığım pəncərədən kənar · pəncərə bitib» → «pəncərə bitib», «1 cavan — 41 ₼ sərmayə» → «0 ₼»).
 - Default applied: a) these lines keep the open season (they tell whether it can be closed); only the figures show «—»
   with «Maya tabında arxiv sezonu seçilib». Alternative: b) as the prototype.
+
+### Q83 - S3 B8a: sale lot lines after a sort change - OPEN (default applied)
+
+- Added 2026-11-11 (S3 B8a gate round 1 G-8 / G-9, inventory `docs/inventory/drafts/finance-income-lot-take.md` I-18).
+- Prototype (P:16196): «Yeni gəlir» keeps the «Lotdan götür» lines when the sort is changed (Fuji → Golden keeps the
+  Fuji lot line); the handler that would clear them (P:15675) is not wired.
+- Default applied: a) another sort clears the lot block (a lot line of the old sort cannot be right for the new one).
+  Alternative: b) as the prototype, keep the lines.

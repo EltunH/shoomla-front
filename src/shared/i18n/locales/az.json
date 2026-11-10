@@ -2728,7 +2728,8 @@
         "sumOver": "Lotlardan götürülən cəm {{sum}} satış miqdarından ({{qty}}) ÇOXDUR — lot hissəsi miqdara sığmalıdır (R-43).",
         "short": "Bu sort bağda əkilmir — bütün miqdar lotdan götürülməlidir: lotlarda {{sum}}, satış {{qty}}. Çatışmayan hissəni başqa lot sətri ilə əlavə edin və ya miqdarı azaldın.",
         "split": "Bölgü: lotdan {{sum}} + anbardan (bağdan birbaşa) {{rest}} — bir qeyddə qarışıq satış olar; anbar hissəsinin mayası sort-mayadan gəlir.",
-        "help": "Satış bir neçə lotdan götürə bilər — hər sətir bir lotdur; cəm satış miqdarından ÇOX OLA BİLMƏZ, az olsa qalan hissə avtomatik anbardan (bağdan birbaşa) sayılır. Maya hər lotun öz ₼/kq-ı ilə hesablanır və partiya kartında «Lotdan» sətri kimi görünür."
+        "help": "Satış bir neçə lotdan götürə bilər — hər sətir bir lotdur; cəm satış miqdarından ÇOX OLA BİLMƏZ, az olsa qalan hissə avtomatik anbardan (bağdan birbaşa) sayılır. Maya hər lotun öz ₼/kq-ı ilə hesablanır və partiya kartında «Lotdan» sətri kimi görünür.",
+        "removeTitle": "Sətri sil"
       },
       "stockOverNonLot": "Anbar (lotsuz) hissəsi {{quantity}} bu sezonun qalığından {{over}} ÇOXDUR — yığım faktını yoxla. Qeydə mane olmur.",
       "stockOverWithLots": "Lot daxil bu satışla sezonda satılan cəmi yığımdan {{over}} ÇOXDUR (yığım qalığı {{left}}) — lotun mənbəyini və yığım faktını yoxla. Qeydə mane olmur.",

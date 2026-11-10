@@ -63,14 +63,14 @@ test('I-1, I-2, I-4, I-6, I-11: an open lot of the sort → the hint; the switch
   const { user, drawer, pick, text } = await openDrawer();
   await pick(/^Məhsul & sort/, 'Golden', /^Golden — Alma/);
   expect(
-    await drawer.findByText(plain(f('hint', { count: 2, ids: 'LT-001, LT-002' }))),
+    await drawer.findByText(plain(f('hint', { count: 2, ids: 'LT-002, LT-001' }))),
   ).toBeVisible();
   expect(await lotSwitch(drawer)).not.toBeChecked();
   expect(drawer.queryByRole('combobox', { name: f('lineLot', { n: 1 }) })).toBeNull();
 
   await user.click(await lotSwitch(drawer));
   expect(await lotSwitch(drawer)).toBeChecked();
-  expect(drawer.queryByText(plain(f('hint', { count: 2, ids: 'LT-001, LT-002' })))).toBeNull();
+  expect(drawer.queryByText(plain(f('hint', { count: 2, ids: 'LT-002, LT-001' })))).toBeNull();
   const select = lotSelect(drawer, 1);
   expect(
     within(select)
@@ -78,13 +78,13 @@ test('I-1, I-2, I-4, I-6, I-11: an open lot of the sort → the hint; the switch
       .map((item) => plain(item.textContent)),
   ).toEqual([
     f('pick'),
-    `LT-001 · 20.07.2026 · Quba Soyuducu MMC — kənar · Golden qalıq ${kg(300_000)}`,
     `LT-002 · 05.10.2026 · Quba Bağı — öz · Golden qalıq ${kg(500_000)}`,
+    `LT-001 · 20.07.2026 · Quba Soyuducu MMC — kənar · Golden qalıq ${kg(300_000)}`,
   ]);
-  expect(select).toHaveValue('lot-001');
+  expect(select).toHaveValue('lot-002');
   // No sale quantity yet: the line kq stays empty (live B1).
   expect(lotQty(drawer, 1)).toHaveValue('');
-  expect(text()).toContain(plain(f('left', { left: formatKg(300_000) })));
+  expect(text()).toContain(plain(f('left', { left: formatKg(500_000) })));
   expect(text()).toContain(plain(f('help')));
 });
 
@@ -109,7 +109,7 @@ test('I-8, I-9, I-10: the backend checks the lines: over the lot, over the sale,
     expect(text()).toContain(plain(f('sumOver', { sum: formatKg(60_000), qty: formatKg(50_000) }))),
   );
   expect(text()).not.toContain(plain(f('lineOver')));
-  await type(new RegExp(`^${f('lineQty', { n: 1 })}`), '400');
+  await type(new RegExp(`^${f('lineQty', { n: 1 })}`), '600');
   await waitFor(() => expect(text()).toContain(plain(f('lineOver'))));
   expect(drawer.getByRole('button', { name: t('finance.incomeForm.save') })).toBeDisabled();
 });
@@ -143,7 +143,7 @@ test('I-15, I-16, I-19: a valid sale sends `lotTake`; the lot remainder drops by
   await user.click(await lotSwitch(drawer));
   await type(new RegExp(`^${f('lineQty', { n: 1 })}`), '20');
   await user.click(drawer.getByRole('button', { name: f('add') }));
-  await user.selectOptions(lotSelect(drawer, 2), 'lot-001');
+  await user.selectOptions(lotSelect(drawer, 2), 'lot-002');
   const save = drawer.getByRole('button', { name: t('finance.incomeForm.save') });
   await waitFor(() => expect(save).toBeDisabled());
   await user.click(drawer.getByRole('button', { name: f('remove', { n: 2 }) }));
@@ -154,9 +154,9 @@ test('I-15, I-16, I-19: a valid sale sends `lotTake`; the lot remainder drops by
 
   configureApiAuth(createSessionBridge(() => undefined));
   const lots = await financeApi.storageLots('f1', { status: 'OPEN', q: '' });
-  expect(lots.rows.find((row) => row.docNo === 'LT-001')).toMatchObject({
+  expect(lots.rows.find((row) => row.docNo === 'LT-002')).toMatchObject({
     soldGram: 20_000,
-    remainingGram: 280_000,
+    remainingGram: 480_000,
   });
 });
 
@@ -334,4 +334,100 @@ test('I-14, I-20: the backend refuses a lot-only sale whose lots do not cover it
     })
     .catch((caught: unknown) => caught);
   expect(isApiError(error) && [error.field, error.rule]).toEqual(['lotTake', 'R-43']);
+});
+
+// ---- gate round 1 ----
+
+test('G-1, G-7: the switch prefills the newest lot with min(sale, rest); off keeps the lines, on shows them again', async () => {
+  const { user, drawer, pick, type } = await openDrawer();
+  await pick(/^Məhsul & sort/, 'Golden', /^Golden — Alma/);
+  // The newest-created lot first (userLots order, P:12283): LT-002, then LT-001.
+  expect(
+    await drawer.findByText(plain(f('hint', { count: 2, ids: 'LT-002, LT-001' }))),
+  ).toBeVisible();
+  await type(/^Miqdar/, '50');
+  const toggle = await lotSwitch(drawer);
+  await user.click(toggle);
+  expect(lotSelect(drawer, 1)).toHaveValue('lot-002');
+  expect(lotQty(drawer, 1)).toHaveValue('50');
+  await type(new RegExp(`^${f('lineQty', { n: 1 })}`), '20');
+  await user.click(toggle);
+  await user.click(toggle);
+  expect(lotQty(drawer, 1)).toHaveValue('20');
+});
+
+test('G-2: a lot rest with decimals stays exact in the options, «qalıq:» and the stock line', async () => {
+  signInAs('sahib@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  const party = db.parties.find((item) => item.name === 'Bakı Marketləri ASC')!;
+  await financeApi.createIncome({
+    clientUuid: crypto.randomUUID(),
+    farmId: 'f1',
+    businessDate: todayIso(),
+    payment: 'RETRO',
+    varietyId: 'var-f1-golden',
+    quantityGram: 2_500,
+    price: 100,
+    isExport: false,
+    partyId: party.id,
+    phiReason: 'Yalnız şirəyə gedir',
+    lotTake: [{ lotId: 'lot-002', quantityGram: 2_500 }],
+  });
+  const { user, drawer, pick, text } = await openDrawer();
+  await pick(/^Məhsul & sort/, 'Golden', /^Golden — Alma/);
+  await user.click(await lotSwitch(drawer));
+  expect(text()).toContain('qalıq: 497,5 kq');
+  expect(text()).toContain('bunun 797,5 kq-ı');
+});
+
+test('G-3: a lot-only sort puts the first purchase lot back when its last line is removed', async () => {
+  purchaseLot('Aport', 50_000);
+  const { user, drawer, pick, type } = await openDrawer();
+  await pick(/^Məhsul & sort/, 'Aport', /^Aport — Alma · alış lotu \(bağda əkilmir\)$/);
+  await type(/^Miqdar/, '30');
+  await waitFor(() => expect(lotQty(drawer, 1)).toHaveValue('30'));
+  await type(new RegExp(`^${f('lineQty', { n: 1 })}`), '10');
+  await user.click(drawer.getByRole('button', { name: f('remove', { n: 1 }) }));
+  expect(lotSelect(drawer, 1)).toHaveValue('lot-buy');
+  expect(lotQty(drawer, 1)).toHaveValue('30');
+});
+
+test('G-12, G-13, G-14: a line without a lot but with kq is over; kq 0 refills on a pick; three decimals count', async () => {
+  const { user, drawer, pick, type, text } = await openDrawer();
+  await pick(/^Məhsul & sort/, 'Golden', /^Golden — Alma/);
+  await type(/^Miqdar/, '50');
+  await user.click(await lotSwitch(drawer));
+  await type(new RegExp(`^${f('lineQty', { n: 1 })}`), '20');
+  await user.click(drawer.getByRole('button', { name: f('add') }));
+  await type(new RegExp(`^${f('lineQty', { n: 2 })}`), '5');
+  expect(text()).toContain(plain(f('lineOver')));
+  await type(new RegExp(`^${f('lineQty', { n: 2 })}`), '0');
+  await user.selectOptions(lotSelect(drawer, 2), 'lot-001');
+  expect(lotQty(drawer, 2)).toHaveValue('30');
+  await user.click(drawer.getByRole('button', { name: f('remove', { n: 2 }) }));
+  await type(new RegExp(`^${f('lineQty', { n: 1 })}`), '2.555');
+  await waitFor(() =>
+    expect(text()).toContain(plain(f('split', { sum: '2,555 kq', rest: '47,445 kq' }))),
+  );
+});
+
+test('G-11: the record detail names the lots the sale took', async () => {
+  signInAs('sahib@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  const party = db.parties.find((item) => item.name === 'Bakı Marketləri ASC')!;
+  const sale = await financeApi.createIncome({
+    clientUuid: crypto.randomUUID(),
+    farmId: 'f1',
+    businessDate: todayIso(),
+    payment: 'RETRO',
+    varietyId: 'var-f1-golden',
+    quantityGram: 50_000,
+    price: 100,
+    isExport: false,
+    partyId: party.id,
+    phiReason: 'Yalnız şirəyə gedir',
+    lotTake: [{ lotId: 'lot-001', quantityGram: 20_000 }],
+  });
+  const detail = await financeApi.expenseDetail(sale.id);
+  expect(detail.lotTakes).toEqual([{ docNo: 'LT-001', sortName: 'Golden', quantityGram: 20_000 }]);
 });
