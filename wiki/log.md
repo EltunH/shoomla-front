@@ -1064,3 +1064,11 @@ Back to [[index]].
 - Verify 887, e2e 42/42.
 - Lesson: a coming-soon row needs a visible «Tezliklə» on screen; a code comment is not a placeholder.
 
+## [2026-11-11] build | S3 B11b Tara balance block and its two modals (M-02)
+- Built `c8e79d2` (9 tests; seed reaches «bu gün gedib», an age under 30 days, five batches). Gate round 1 fail: two-line
+  party row, type filter order, detail total under the name, filters reset on a farm switch; fixed `09ed840`. Round 2
+  fail: the G-1 fix cut the party sub on a phone (`truncate`); closeout with tests seen red.
+- Verify 904, e2e 42/42.
+- Lesson: a layout fix measured at 1280 must be re-measured at 390 before the commit; and a closeout row uses the gate
+  report's own id («G-17», not «R2 G-17»).
+

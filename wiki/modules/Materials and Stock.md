@@ -5,6 +5,13 @@ tags: [module, materials, stock]
 ---
 # Materials and Stock
 
+> **S3 B11b (2026-11-11): Tara «Balans — kimdə nə var» and its modals (M-02, AN-90).** The backend balance answer
+> (`GET /tara/balances`) gives the sums, places in order, party ages against `cfgTaraDays`, the warning, the deposit
+> (no money: none) and the FIFO batches; the type filter and place search filter the loaded rows and live in
+> `useStockViewStore`. A place opens its detail (types, batches, «Qaytar» waits for B11d); a type row opens «harada nə
+> qədər» (`GET /tara/types/{id}/places`). Build `c8e79d2`, gate round 1 fail (`09ed840`), round 2 fail, closeout;
+> inventory `docs/inventory/materials-tara-balance.md`.
+
 > **S3 B11a (2026-11-11): Tara tab frame and «Tara növləri» (M-02, AN-90, owner Q49 a).** The «Tara» segment opens the
 > tab (kept in `useStockViewStore`); the mock (`src/mocks/tara.ts`) holds types per farm, `TA-` receipts and the
 > prototype's `taraCalc` balances. Built: intro, the empty card, the types table with the backend «bağda / kənarda»
