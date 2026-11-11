@@ -169,6 +169,8 @@ function seedFieldMaterials(): FieldMaterial[] {
       fromRow: 1,
       toRow: 84,
       note: null,
+      // A custom wizard line with typed rows: the place names them (P:13167-13168, DoD 5).
+      rowsExplicit: true,
     },
     {
       id: 'fm-4',

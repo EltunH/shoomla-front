@@ -34,18 +34,12 @@ function useInvalidateFarmPlantings(farmId: string) {
 }
 
 export function useCreatePlantingMutation(farmId: string) {
-  const queryClient = useQueryClient();
   const invalidate = useInvalidateFarmPlantings(farmId);
   return useMutation({
     mutationFn: (body: Omit<CreatePlantingRequest, 'farmId'>) =>
       plantingsApi.create({ ...body, farmId }),
-    onSuccess: async (_planting, body) => {
-      await invalidate();
-      // NEW took the saplings out of the orchard's stock (P:13538-13540, AN-32); «Bütün bağlar» shows it too.
-      if (body.mode === 'NEW') {
-        await queryClient.invalidateQueries({ queryKey: materialKeys.all });
-      }
-    },
+    // The materials reads are in it: NEW also took the saplings out of the orchard's stock (P:13538-13540, AN-32).
+    onSuccess: invalidate,
   });
 }
 

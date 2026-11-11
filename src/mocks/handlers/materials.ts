@@ -356,8 +356,8 @@ function fieldRows(farmIds: string[]) {
 }
 
 /**
- * The «Sahədə işlək» rows as the group lists them (AN-87, P:10283-10287, owner Q40): one per farm and name, one place
- * per location and price with the kg summed, and the record count of the card.
+ * The «Sahədə işlək» rows as the group lists them (AN-87): one per farm and name with its backend total and record count,
+ * one place line per stored record (owner Q40 a «one row per batch»; the prototype merges by place and price, P:10283).
  */
 function fieldGroups(farmIds: string[]) {
   const groups = new Map<
@@ -385,16 +385,12 @@ function fieldGroups(farmIds: string[]) {
     };
     group.quantityMilli += row.quantityMilli;
     group.records += 1;
-    const place = group.places.find(
-      (item) => item.location === row.location && item.unitPrice === row.unitPrice,
-    );
-    if (place) place.quantityMilli += row.quantityMilli;
-    else
-      group.places.push({
-        location: row.location,
-        unitPrice: row.unitPrice,
-        quantityMilli: row.quantityMilli,
-      });
+    // One place line per stored record, not merged by place and price (owner Q40 a, MATERIALS_SPEC D-7).
+    group.places.push({
+      location: row.location,
+      unitPrice: row.unitPrice,
+      quantityMilli: row.quantityMilli,
+    });
     groups.set(key, group);
   }
   return [...groups.values()];

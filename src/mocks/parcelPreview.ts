@@ -307,6 +307,8 @@ export function trellisPreview(
         fromRow: range?.[0] ?? 1,
         toRow: range?.[1] ?? totalRows,
         note: null,
+        // Typed rows always name them, even «1-30» of 30 (P:13167-13168).
+        ...(range ? { rowsExplicit: true } : {}),
       });
     }
     return {
@@ -332,7 +334,26 @@ export function trellisPreview(
     })),
   ].filter((total) => total.name !== '' && total.quantityMilli > 0);
 
-  return { groups: previewGroups, custom, totals, isValid, records };
+  // A plain norm line is one record at the kvartal place, summed over its row groups (P:13152-13160, AN-128).
+  const merged: TrellisLineRecord[] = [];
+  for (const record of records) {
+    const same = record.rowsExplicit
+      ? undefined
+      : merged.find(
+          (item) =>
+            !item.rowsExplicit &&
+            item.name === record.name &&
+            item.unit === record.unit &&
+            item.note === record.note,
+        );
+    if (same) {
+      same.quantityMilli += record.quantityMilli;
+      same.fromRow = Math.min(same.fromRow, record.fromRow);
+      same.toRow = Math.max(same.toRow, record.toRow);
+    } else merged.push({ ...record });
+  }
+
+  return { groups: previewGroups, custom, totals, isValid, records: merged };
 }
 
 export function parcelPreview(

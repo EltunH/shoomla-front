@@ -56,8 +56,11 @@
 Latest (2026-11-11, session 4, B9a): S3 B8b complete (closeout 369f8d5, wiki 0fadcd7). S3 B9a Materials «Sahədə işlək»
 group (M-01) BUILT: AN-87 `GET /materials/field` (field material + one tree row per planting), summary IN_FIELD and
 inventory count, state card enabled, group first with rows merged by name and place, «{n} yer» on every group row. 4
-tests, own live run. Inventory docs/inventory/drafts/materials-field-group.md. NEXT: verify + e2e, commit, push, gate;
-then B9b orphan rows and dialogs (M-06).
+tests, own live run. Gate round 1 fail (sections, rows at 0, merge in the backend, explicit rows, refresh; fixed
+9e337f6), round 2 fail (G-6 trellis records, G-11 owner Q40 a = one place line per record), closeout; inventory
+docs/inventory/materials-field-group.md (56 complete), 12 tests. T9 clean: 2 of 3. NEXT: S3 B9b orphan rows and the
+«anbara qaytar» / «ziyan yaz» dialogs (M-06; map Materials Stock Logic §10, Materials Stock Dialogs Logic §4; AN-87
+orphan flag and writes; no orphan in the owner data: cut a kvartal's rows in the browser session to reach it).
 
 Latest (2026-11-11, session 4, B8b): S3 B8a complete (closeout 07f0dbe, wiki cef5028). S3 B8b load card lot rows
 (F2-01) BUILT: AN-112 card lines `LOT {lotDocNo, quantityGram, rateE4, amount}` at the lot's sort maya + `PRODUCTION

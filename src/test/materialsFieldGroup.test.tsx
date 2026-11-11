@@ -163,3 +163,50 @@ test('G-7: a planting write refreshes the field rows (P:7508-7511)', async () =>
     ).toBe(true),
   );
 });
+
+// ---- gate round 2 ----
+
+test('R2 G-11: each field record is its own place line (owner Q40 a «one row per batch»), the backend sums the row', async () => {
+  asSahib();
+  db.fieldMaterials.push({
+    ...structuredClone(db.fieldMaterials.find((item) => item.id === 'fm-1')!),
+    id: 'fm-x',
+    quantityMilli: 100_000,
+  });
+  const row = (await materialsApi.field('f1')).find((item) => item.name === 'Məftil')!;
+  expect(row.places.map((place) => place.quantityMilli)).toEqual([8_400_000, 100_000]);
+  expect(row.quantityMilli).toBe(8_500_000);
+});
+
+test('R2 G-6: a norm line over two row groups is one record without rows; typed custom rows always name them', async () => {
+  const { trellisPreview } = await import('@/mocks/parcelPreview');
+  const groups = [
+    { rowCount: 20, lengthCm: 10_000, treesPerRow: null },
+    { rowCount: 10, lengthCm: 10_000, treesPerRow: null },
+  ];
+  const { records } = trellisPreview(
+    {
+      wireRows: 2,
+      cablesPerRow: 1,
+      lines: [],
+      custom: [{ name: 'GateB', unit: 'PIECE', perRowMilli: 1_000, rows: '1-30', intervals: null }],
+    } as never,
+    groups,
+    null,
+  );
+  const plain = records.filter((record) => !record.rowsExplicit);
+  const names = plain.map((record) => record.name);
+  expect(new Set(names).size).toBe(names.length);
+  expect(plain.every((record) => record.fromRow === 1 && record.toRow === 30)).toBe(true);
+  expect(records.find((record) => record.name === 'GateB')).toMatchObject({
+    rowsExplicit: true,
+    fromRow: 1,
+    toRow: 30,
+  });
+});
+
+test('R2 G-6: the seed has a record that names its rows (DoD 5)', async () => {
+  asSahib();
+  const gripler = (await materialsApi.field('f1')).find((item) => item.name === 'Gripler')!;
+  expect(gripler.places[0]!.location).toBe('Alma · 1-ci kvartal · cərgə 1–84');
+});
