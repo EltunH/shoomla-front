@@ -477,7 +477,11 @@ Logic.md`, `Materials Tara Modals Logic.md`), one inventory + gate per slice:
    - B11a model, mock seed, segment «Tara», intro / empty, «Tara növləri» table (Logic §1-§6, §9). Status: pending
    - B11b «Balans — kimdə nə var» + type distribution and location detail modals (Logic §8, Modals §1-§2). Status: pending
    - B11c «Qəbz jurnalı» + receipt detail (Logic §10, Modals §3). Status: pending
-   - B11d «Tara qəbzi» form (Modals §4). Status: pending
+   - B11d «Tara qəbzi» form (Modals §4), in two slices (owner rule «small slices», 2026-11-11):
+     - B11d1 the form, its seven kinds with every money toggle off, the header button and the location detail «Qaytar»
+       (inventory draft `docs/inventory/drafts/materials-tara-receipt-form.md`). Status: in_progress (gate)
+     - B11d2 the alış money block (Sərmayə), the satış maya toggle (Məsrəf drawer), the qaldı income toggle (Gəlir
+       drawer, pending receipt). Status: pending
    - B11e «Tara sayımı», type form, delete, stale balance, «Bağlararası köçürmə» (Logic §7, Modals §5-§8). Status: pending
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)

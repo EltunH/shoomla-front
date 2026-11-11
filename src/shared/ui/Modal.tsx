@@ -58,8 +58,8 @@ type ModalProps = {
    * buttons on the right, no close button.
    */
   variant?: 'form' | 'confirm' | 'list' | 'card';
-  /** `85vh`: the cap of the field-work detail card (P:4501 `max-height:85vh`) instead of the screen less 40. */
-  maxHeight?: '85vh';
+  /** `85vh`: the cap of the field-work detail card (P:4501 `max-height:85vh`); `90vh` the Tara receipt form (P:6200). */
+  maxHeight?: '85vh' | '90vh';
   /** `agri`: the .44 overlay of the Əkmələr loss, replant and delete cards (P:6640, P:6698, P:6928). */
   overlay?: 'agri';
   /** false: Escape and an outside click keep it open; the close button and the footer still close it (P:4050). */
@@ -128,7 +128,11 @@ export function Modal({
               isCard
                 ? 'max-h-[calc(100vh-32px)] overflow-y-auto p-5'
                 : cn(
-                    maxHeight === '85vh' ? 'max-h-[85vh]' : 'max-h-[calc(100vh-40px)]',
+                    maxHeight === '85vh'
+                      ? 'max-h-[85vh]'
+                      : maxHeight === '90vh'
+                        ? 'max-h-[90vh]'
+                        : 'max-h-[calc(100vh-40px)]',
                     // The sectioned card keeps the card frame: 16px top / bottom, from 960 px 26px 34px (P:37-39, P:56).
                     sections
                       ? 'overflow-hidden py-4 lg:px-[34px] lg:py-[26px]'

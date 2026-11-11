@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
+import { financeKeys } from '@/features/finance';
 import { apiAllPages, apiRequest } from '@/shared/api';
 import { materialKeys } from './materialsApi';
 
@@ -145,6 +146,85 @@ const receiptDetailSchema = receiptRowSchema.extend({
 });
 export type TaraReceiptDetail = z.infer<typeof receiptDetailSchema>;
 
+/** The seven kinds of the «Tara qəbzi» form, in its select order (P:11618); a count has its own form. */
+export const TARA_MOVE_KINDS = [
+  'gonder',
+  'qayit',
+  'satis',
+  'alis',
+  'qaldi',
+  'itki',
+  'kocur',
+] as const;
+export type TaraMoveKind = (typeof TARA_MOVE_KINDS)[number];
+
+export type TaraMoveDraft = {
+  /** The active farm; null = «Bütün bağlar». */
+  farmId: string | null;
+  kind: TaraMoveKind;
+  typeId: string;
+  /** 0 when the typed figure is not a positive number (`nn`, P:11630). */
+  qtyMilli: number;
+  from: string | null;
+  to: string | null;
+  depositQepik: number | null;
+};
+
+const optionSchema = z.object({ value: z.string(), label: z.string() });
+const moveTypeSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  unit: z.string(),
+  /** Qepik; null without a price. */
+  price: z.number().int().nullable(),
+});
+
+/**
+ * `POST /v1/tara/receipts/preview` (AN-90, inferred): what the form shows for a draft (P:11624-11658) — the active types of
+ * the draft's farm, the «Haradan» / «Hara» options of the kind (empty = the field is hidden), the balance line, the value
+ * at the type price, the open deposit of the «Haradan» party and whether the quantity or the returned deposit is over.
+ */
+const movePreviewSchema = z.object({
+  types: z.array(moveTypeSchema),
+  /** The draft's type, also when it is not in `types` (`_ttOfF`, P:11446); null when unknown. */
+  type: moveTypeSchema.nullable(),
+  fromOptions: z.array(optionSchema),
+  toOptions: z.array(optionSchema),
+  balance: z
+    .discriminatedUnion('mode', [
+      z.object({
+        mode: z.literal('ALIS'),
+        label: z.string(),
+        haveMilli: z.number().int(),
+        /** After this receipt; null without a quantity. */
+        afterMilli: z.number().int().nullable(),
+      }),
+      z.object({ mode: z.literal('NO_FROM') }),
+      z.object({
+        mode: z.literal('FROM'),
+        label: z.string(),
+        side: z.enum(['FARM', 'PARTY']),
+        haveMilli: z.number().int(),
+        isOver: z.boolean(),
+      }),
+    ])
+    .nullable(),
+  /** Quantity × price in qepik; null at 0 or without a price. */
+  value: z.number().int().nullable(),
+  /** The open deposit of the «Haradan» party (qepik); null when «Haradan» is no party. */
+  openDeposit: z.number().int().nullable(),
+  depositOver: z.boolean(),
+});
+export type TaraMovePreview = z.infer<typeof movePreviewSchema>;
+
+export type CreateTaraMoveRequest = Omit<TaraMoveDraft, 'farmId'> & {
+  farmId: string | null;
+  date: string;
+  note: string;
+};
+/** `POST /v1/tara/receipts` (AN-90, inferred): the `TA-NNN` number and whether an itki wrote its Ziyan row. */
+const createdMoveSchema = z.object({ id: z.string(), lossRecorded: z.boolean() });
+
 export type TaraReceiptFilters = {
   q: string;
   kind: string;
@@ -200,6 +280,14 @@ export const taraApi = {
     apiRequest(`/tara/receipts/${encodeURIComponent(id)}`, receiptDetailSchema, {
       ...(signal ? { signal } : {}),
     }),
+  previewMove: (body: TaraMoveDraft, signal?: AbortSignal) =>
+    apiRequest('/tara/receipts/preview', movePreviewSchema, {
+      method: 'POST',
+      body,
+      ...(signal ? { signal } : {}),
+    }),
+  createMove: (body: CreateTaraMoveRequest) =>
+    apiRequest('/tara/receipts', createdMoveSchema, { method: 'POST', body }),
   setActive: (id: string, active: boolean) =>
     apiRequest(`/tara/types/${encodeURIComponent(id)}`, taraTypeSchema, {
       method: 'PATCH',
@@ -207,10 +295,12 @@ export const taraApi = {
     }),
 };
 
-export function useTaraTypesQuery(farmId: FarmScope) {
+/** `enabled` false: the materials header reads the list only on the Tara tab. */
+export function useTaraTypesQuery(farmId: FarmScope, enabled = true) {
   return useQuery({
     queryKey: taraKeys.types(farmId),
     queryFn: ({ signal }) => taraApi.types(farmId, signal),
+    enabled,
   });
 }
 
@@ -248,6 +338,27 @@ export function useTaraReceiptQuery(id: string) {
   return useQuery({
     queryKey: taraKeys.receipt(id),
     queryFn: ({ signal }) => taraApi.receipt(id, signal),
+  });
+}
+
+/** The form figures for a draft (AN-90); the last answer stays while the next one loads. */
+export function useTaraMovePreviewQuery(body: TaraMoveDraft) {
+  return useQuery({
+    queryKey: [...materialKeys.farm(body.farmId), 'tara', 'move-preview', body],
+    queryFn: ({ signal }) => taraApi.previewMove(body, signal),
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** «Qəbzi yaz» (P:11665-11692): every tara list re-reads; an itki also writes a Ziyan row (finance write-offs). */
+export function useCreateTaraMove() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: CreateTaraMoveRequest) => taraApi.createMove(body),
+    onSuccess: (created) => {
+      void queryClient.invalidateQueries({ queryKey: materialKeys.all });
+      if (created.lossRecorded) void queryClient.invalidateQueries({ queryKey: financeKeys.all });
+    },
   });
 }
 

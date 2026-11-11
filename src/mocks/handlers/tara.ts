@@ -6,6 +6,7 @@ import { db } from '../db';
 import { FARMS } from '../fixtures';
 import { apiError, ok } from '../respond';
 import { guard, seesMoney, userFromRequest } from '../session';
+import { isLocked, locked } from './finance';
 import { taraCalc, type TaraLocation, type TaraMove, type TaraType } from '../tara';
 import { farmsOf, paged, READERS, WRITERS } from './materials';
 
@@ -306,6 +307,150 @@ function receiptDetail(move: TaraMove, money: boolean) {
 
 const toggleBody = z.object({ active: z.boolean() });
 
+const MOVE_KINDS = ['gonder', 'qayit', 'satis', 'alis', 'qaldi', 'itki', 'kocur'] as const;
+const draftBody = z.object({
+  farmId: z.string().nullable(),
+  kind: z.enum(MOVE_KINDS),
+  typeId: z.string(),
+  qtyMilli: z.number().int(),
+  from: z.string().nullable(),
+  to: z.string().nullable(),
+  depositQepik: z.number().int().nullable(),
+});
+type Draft = z.infer<typeof draftBody>;
+const moveBody = draftBody.extend({ date: z.string(), note: z.string() });
+
+const farmOf = (loc: string | null) => (loc?.startsWith('f:') ? loc.slice(2) : null);
+const asLoc = (loc: string | null) => (loc as TaraLocation | null) ?? null;
+
+/**
+ * The «Tara qəbzi» form figures for a draft (P:11624-11658): the active types of the draft's farm, the «Haradan» /
+ * «Hara» options of the kind, the balance line, the value at the type price, the open deposit of a «Haradan» party and
+ * the over checks. Farms are the user's farms; parties the registry customers and suppliers of the farm.
+ */
+function movePreview(draft: Draft, request: Request) {
+  const calc = taraCalc(db.taraMoves, db.taraTypes);
+  const scope = scopeOf(request);
+  // `_actFarmLoc` (P:11463): the active farm, in «Bütün bağlar» the first farm.
+  const homeFarm = draft.farmId ?? scope[0] ?? 'f1';
+  const farms = FARMS.filter((farm) => scope.includes(farm.id)).map((farm) => ({
+    value: `f:${farm.id}`,
+    label: farm.name,
+  }));
+  // `_taraParties` (P:11457-11461): the registry customers and suppliers of the farm, not off, by name.
+  const parties = [
+    ...new Set(
+      db.parties
+        .filter(
+          (party) =>
+            (party.type === 'CUSTOMER' || party.type === 'SUPPLIER') &&
+            party.active &&
+            (draft.farmId ? party.farmId === draft.farmId : scope.includes(party.farmId)),
+        )
+        .map((party) => party.name),
+    ),
+  ]
+    .toSorted((a, b) => a.localeCompare(b, 'az'))
+    .map((name) => ({ value: `p:${name}`, label: name }));
+  // Parties holding any tara (P:11622), by label.
+  const holders = calc.parties
+    .filter((party) => db.taraTypes.some((type) => calc.balanceOf(party, type.id) > 4))
+    .toSorted((a, b) => labelOf(a).localeCompare(labelOf(b), 'az'))
+    .map((party) => ({ value: party, label: labelOf(party) }));
+  const stockOf = (loc: string) => calc.balanceOf(loc as TaraLocation, draft.typeId);
+  const fromOptions =
+    draft.kind === 'alis'
+      ? []
+      : draft.kind === 'qayit' || draft.kind === 'qaldi'
+        ? holders.filter((option) => stockOf(option.value) > 4)
+        : draft.kind === 'itki'
+          ? [...farms, ...holders].filter((option) => stockOf(option.value) > 4)
+          : farms;
+  const toOptions =
+    draft.kind === 'alis' || draft.kind === 'qayit' || draft.kind === 'kocur'
+      ? farms
+      : draft.kind === 'satis' || draft.kind === 'gonder'
+        ? parties
+        : [];
+  // `_locFarm(from, to)` (P:11448): the farm of a side, else the active farm; «Bütün bağlar» lists every farm's types.
+  const typeFarm = farmOf(draft.from) ?? farmOf(draft.to) ?? draft.farmId;
+  const shape = (type: TaraType) => ({
+    id: type.id,
+    name: type.name,
+    unit: type.unit,
+    price: type.price,
+  });
+  const types = db.taraTypes
+    .filter(
+      (type) => type.active && (typeFarm ? type.farmId === typeFarm : scope.includes(type.farmId)),
+    )
+    .map(shape);
+  const found = db.taraTypes.find((type) => type.id === draft.typeId);
+  const qty = Math.max(0, draft.qtyMilli);
+  const balance = (() => {
+    if (!found) return null;
+    if (draft.kind === 'alis') {
+      const loc = asLoc(draft.to) ?? (`f:${homeFarm}` as TaraLocation);
+      const have = calc.balanceOf(loc, found.id);
+      return {
+        mode: 'ALIS' as const,
+        label: labelOf(loc),
+        haveMilli: have,
+        afterMilli: qty > 0 ? have + qty : null,
+      };
+    }
+    if (!draft.from) return { mode: 'NO_FROM' as const };
+    const have = calc.balanceOf(draft.from as TaraLocation, found.id);
+    return {
+      mode: 'FROM' as const,
+      label: labelOf(draft.from as TaraLocation),
+      side: draft.from.startsWith('p:') ? ('PARTY' as const) : ('FARM' as const),
+      haveMilli: have,
+      isOver: qty > have + 4,
+    };
+  })();
+  const value = found?.price ? Math.round((qty * found.price) / 1000) : 0;
+  // `TC.dep[party]` (P:11628): the party's open deposit over every farm.
+  const openDeposit = draft.from?.startsWith('p:')
+    ? calc.depositAt(
+        draft.from,
+        FARMS.map((farm) => farm.id),
+      )
+    : null;
+  return {
+    types,
+    type: found ? shape(found) : null,
+    fromOptions,
+    toOptions,
+    balance,
+    value: value > 0 ? value : null,
+    openDeposit,
+    depositOver:
+      (draft.kind === 'qayit' || draft.kind === 'qaldi') &&
+      (draft.depositQepik ?? 0) > 0 &&
+      (draft.depositQepik ?? 0) > (openDeposit ?? 0),
+  };
+}
+
+/** The first failing save rule (P:11645-11658), the money rules 10-11 aside (S3 B11d2); null when the draft may be written. */
+function moveError(body: z.infer<typeof moveBody>, preview: ReturnType<typeof movePreview>) {
+  const kind = body.kind;
+  if (!preview.type) return 'Tara növü seçin';
+  if ((kind === 'qayit' || kind === 'qaldi' || kind === 'itki') && !preview.fromOptions.length)
+    return 'Bu tara növündə seçiləcək balans yoxdur';
+  if (body.qtyMilli <= 0) return 'Say yazın';
+  if (!body.date) return 'Tarix seçin';
+  if (preview.fromOptions.length && !preview.fromOptions.some((o) => o.value === body.from))
+    return '«Haradan» seçin';
+  if (preview.toOptions.length && !preview.toOptions.some((o) => o.value === body.to))
+    return '«Hara» seçin';
+  if (body.from && body.to && body.from === body.to) return 'Haradan və hara eyni ola bilməz';
+  if (kind === 'itki' && body.note.trim().length < 3) return 'İtki səbəbini qeyd xanasına yazın';
+  if (preview.balance?.mode === 'FROM' && preview.balance.isOver) return 'Balans çatmır';
+  if (preview.depositOver) return 'Depozit açıq depozitdən çoxdur';
+  return null;
+}
+
 export const taraHandlers = [
   http.get(`${v1}/tara/types`, ({ request }) => {
     const denied = guard(request, READERS);
@@ -380,6 +525,104 @@ export const taraHandlers = [
       return apiError(403, 'FORBIDDEN_SCOPE', 'Farm outside the user scope');
     }
     return ok(receiptDetail(move, seesMoney(request)));
+  }),
+
+  http.post(`${v1}/tara/receipts/preview`, async ({ request }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const body = draftBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', 'Invalid draft');
+    return ok(movePreview(body.data, request));
+  }),
+
+  // «Qəbzi yaz» (P:11665-11692): the receipt, a kocur's receiving-farm type, an itki's Ziyan row; audit «tara qəbzi».
+  http.post(`${v1}/tara/receipts`, async ({ request }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const parsed = moveBody.safeParse(await request.json());
+    if (!parsed.success) return apiError(422, 'VALIDATION', 'Invalid receipt');
+    const body = parsed.data;
+    const preview = movePreview(body, request);
+    const error = moveError(body, preview);
+    if (error) return apiError(422, 'VALIDATION', error, { rule: 'R-54' });
+    const type = db.taraTypes.find((item) => item.id === body.typeId);
+    if (!type) return apiError(404, 'NOT_FOUND', 'Tara type not found');
+    const from = body.kind === 'alis' ? null : asLoc(body.from);
+    const to = preview.toOptions.length ? asLoc(body.to) : null;
+    const sides = [farmOf(from), farmOf(to)].filter((farm): farm is string => !!farm);
+    const scope = scopeOf(request);
+    if (sides.some((farm) => !scope.includes(farm))) {
+      return apiError(403, 'FORBIDDEN_SCOPE', 'Farm outside the user scope');
+    }
+    // A period lock on a farm side, else on the type's farm (P:11673).
+    const lockFarms = sides.length ? sides : [type.farmId];
+    if (lockFarms.some((farm) => isLocked(farm, body.date))) return locked(lockFarms, body.date);
+    const seq = Math.max(0, ...db.taraMoves.map((move) => Number(move.id.slice(3)))) + 1;
+    const id = `TA-${String(seq).padStart(3, '0')}`;
+    // A transfer into another farm lands on its same-name type, else on a new type with the sender's price
+    // (P:11674-11680); the prototype's default life is 5 years (P:7479).
+    const toFarm = farmOf(to);
+    let typeIdTo: string | undefined;
+    if (body.kind === 'kocur' && toFarm && type.farmId !== toFarm) {
+      const same = db.taraTypes.find(
+        (item) => item.farmId === toFarm && fold(item.name.trim()) === fold(type.name.trim()),
+      );
+      if (same) typeIdTo = same.id;
+      else {
+        const created: TaraType = {
+          ...type,
+          id: `tt-${toFarm}-${String(seq)}`,
+          farmId: toFarm,
+          note: '',
+          lifeYears: 5,
+          active: true,
+        };
+        db.taraTypes = [...db.taraTypes, created];
+        typeIdTo = created.id;
+      }
+    }
+    const user = userFromRequest(request);
+    db.taraMoves = [
+      ...db.taraMoves,
+      {
+        id,
+        kind: body.kind,
+        typeId: type.id,
+        ...(typeIdTo ? { typeIdTo } : {}),
+        qtyMilli: body.qtyMilli,
+        date: body.date,
+        from,
+        to,
+        depozit: body.depositQepik && body.depositQepik > 0 ? body.depositQepik : null,
+        note: body.note.trim(),
+        who: user?.name ?? '',
+        createdAt: new Date().toISOString(),
+      },
+    ];
+    // An itki writes a Ziyan row «Tara itkisi — …» (P:11688).
+    if (body.kind === 'itki') {
+      const qtyText = `${String(body.qtyMilli / 1000)} ${type.unit}`;
+      db.writeOffs = [
+        ...db.writeOffs,
+        {
+          id: `zy-${id}`,
+          farmId: farmOf(from) ?? type.farmId,
+          businessDate: body.date,
+          category: 'OTHER',
+          parcelId: null,
+          description: `Tara itkisi — ${qtyText} ${type.name}${from ? ` (${labelOf(from)})` : ''}: ${body.note.trim()}`,
+          quantityMilli: body.qtyMilli,
+          unit: type.unit,
+          value: preview.value,
+          reason: body.note.trim(),
+          materialId: null,
+          machineId: null,
+          createdByName: user?.name ?? null,
+          createdAt: new Date().toISOString(),
+        },
+      ];
+    }
+    return ok({ id, lossRecorded: body.kind === 'itki' });
   }),
 
   // «Aktiv» / «Deaktiv» (P:11489-11491); the backend writes the audit «aktivləşdirildi / deaktiv edildi».

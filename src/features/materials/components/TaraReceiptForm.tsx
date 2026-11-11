@@ -1,0 +1,498 @@
+import { AlertCircle, Receipt } from 'lucide-react';
+import { useId, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useWriteErrorText } from '@/features/farm-scope';
+import { MILLI, QEPIK_PER_MANAT, toScaled } from '@/features/field-work';
+import { todayIso } from '@/features/plantings';
+import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
+import { cn } from '@/shared/lib/cn';
+import { formatMoney } from '@/shared/lib/format';
+import { useInFlight } from '@/shared/lib/useInFlight';
+import {
+  Button,
+  ComingSoon,
+  ErrorState,
+  Field,
+  Input,
+  ListSkeleton,
+  Modal,
+  SearchSelect,
+  Select,
+  Switch,
+  toast,
+} from '@/shared/ui';
+import {
+  TARA_MOVE_KINDS,
+  useCreateTaraMove,
+  useTaraMovePreviewQuery,
+  type TaraMoveDraft,
+  type TaraMoveKind,
+  type TaraMovePreview,
+} from '../api/taraApi';
+
+/** What an opener fills in (P:11613 «Yeni tara qəbzi», P:11561 the location detail «Qaytar»). */
+export type TaraMovePrefill = {
+  kind: TaraMoveKind;
+  typeId: string;
+  qty: string;
+  /** A location `f:{farmId}` / `p:{party}`, or ''. */
+  from: string;
+  to: string;
+};
+
+type FormState = TaraMovePrefill & { date: string; deposit: string; note: string };
+
+/** The kinds whose «Haradan» lists only the places holding the type (P:11624-11626). */
+const HOLDER_KINDS: readonly TaraMoveKind[] = ['qayit', 'qaldi', 'itki'];
+/** The prototype prints tara figures raw with a dot (`String(n)`, P:11638): «21.5». */
+const raw = (milli: number) => String(milli / MILLI);
+const rawQty = (milli: number, unit: string) => `${raw(milli)} ${unit}`;
+/** The kinds with a «Haradan» / «Hara» field (P:11624-11629); the backend fills their lists. */
+const FROM_KINDS: readonly TaraMoveKind[] = ['gonder', 'qayit', 'satis', 'qaldi', 'itki', 'kocur'];
+const TO_KINDS: readonly TaraMoveKind[] = ['gonder', 'qayit', 'satis', 'alis', 'kocur'];
+/** A typed figure as a positive integer of `scale`, else 0 (`nn`, P:11630). */
+const positive = (text: string, scale: number) => Math.max(0, toScaled(text, scale)) || 0;
+const CONTROL = 'px-[11px] py-[9px] text-[13.5px]';
+
+type Props = {
+  /** The active farm; null = «Bütün bağlar». */
+  farmId: string | null;
+  /** `_actFarmLoc` (P:11463): the active farm, in «Bütün bağlar» the first farm. */
+  homeLoc: string;
+  prefill: TaraMovePrefill;
+  onClose: () => void;
+};
+
+/**
+ * «Tara qəbzi» (P:6199-6294, map `Materials Tara Modals Logic.md` §4, AN-90): the seven kinds with their options, the
+ * balance line, the value and the checks of the backend preview; S3 B11d2 adds the money toggles.
+ */
+export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
+  const { t } = useTranslation();
+  const writeErrorText = useWriteErrorText();
+  const [form, setForm] = useState<FormState>(() => ({
+    ...prefill,
+    date: todayIso(),
+    deposit: '',
+    note: '',
+  }));
+  const set = (patch: Partial<FormState>) => setForm((current) => ({ ...current, ...patch }));
+  const qtyMilli = positive(form.qty, MILLI);
+  const depositQepik = positive(form.deposit, QEPIK_PER_MANAT);
+  // Only the typed figures wait for the typing to stop; a kind, type or place change asks at once.
+  const typed = useDebouncedBody({ qtyMilli, depositQepik: depositQepik || null });
+  const draft: TaraMoveDraft = {
+    farmId,
+    kind: form.kind,
+    typeId: form.typeId,
+    from: form.from || null,
+    to: form.to || null,
+    ...typed.debounced,
+  };
+  const preview = useTaraMovePreviewQuery(draft);
+  const data = preview.data;
+  const isFresh = isFreshAnswer(preview, typed.isCurrent);
+  const save = useCreateTaraMove();
+  const inFlight = useInFlight();
+
+  const failed = data ? firstError(form, qtyMilli, data) : null;
+  const error = failed && t(`materials.tara.move.errors.${failed.key}`, failed.values);
+  const canSave = !!data && isFresh && error === null;
+  // A holder list without a place hides «Haradan» (P:6230); the kind decides at once, the lists come with the answer.
+  const fromShown = FROM_KINDS.includes(form.kind) && (isFresh ? !!data?.fromOptions.length : true);
+  const toShown = TO_KINDS.includes(form.kind);
+
+  const submit = () => {
+    if (!canSave) return;
+    inFlight.run(() =>
+      save
+        .mutateAsync({
+          farmId,
+          kind: form.kind,
+          typeId: form.typeId,
+          qtyMilli,
+          date: form.date,
+          from: form.kind === 'alis' ? null : form.from || null,
+          to: toShown ? form.to || null : null,
+          depositQepik: depositQepik || null,
+          note: form.note.trim(),
+        })
+        .then(
+          (created) => {
+            toast.success(
+              t(
+                created.lossRecorded
+                  ? 'materials.tara.move.savedLoss'
+                  : 'materials.tara.move.saved',
+                {
+                  id: created.id,
+                },
+              ),
+            );
+            onClose();
+          },
+          (failure: unknown) => toast.error(writeErrorText(failure)),
+        ),
+    );
+  };
+
+  return (
+    <Modal
+      open
+      // Escape and an outside click keep it (Modals map §0); «İmtina» closes it.
+      onOpenChange={() => undefined}
+      dismissible={false}
+      width="list"
+      maxHeight="90vh"
+      variant="confirm"
+      overlay="agri"
+      sections
+      icon={
+        <span className="flex size-[38px] flex-none items-center justify-center rounded-control bg-brand-100">
+          <Receipt aria-hidden className="size-[18px] text-brand-600" />
+        </span>
+      }
+      title={t('materials.tara.move.title')}
+      description={
+        <span className="text-badge font-normal text-subtle">
+          {t('materials.tara.move.subtitle')}
+        </span>
+      }
+      footer={
+        <>
+          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
+            {t('materials.tara.move.cancel')}
+          </Button>
+          <Button size="lg" disabled={!canSave} loading={inFlight.pending} onClick={submit}>
+            {t('materials.tara.move.submit')}
+          </Button>
+        </>
+      }
+    >
+      {/* A failed read keeps what was typed: the form comes back with it after the retry. */}
+      {preview.isError ? (
+        <ErrorState error={preview.error} onRetry={() => void preview.refetch()} />
+      ) : !data ? (
+        <ListSkeleton rows={5} />
+      ) : (
+        // The body pads 14px 22px (P:6206): 8px of the sectioned card + 6.
+        <div className="pt-[6px]">
+          <div className="mb-3">
+            <Field label={t('materials.tara.move.kind')} size="compact">
+              {(control) => (
+                <Select
+                  {...control}
+                  className={CONTROL}
+                  value={form.kind}
+                  onChange={(event) => {
+                    const kind = event.target.value as TaraMoveKind;
+                    // P:11620: «Haradan» empty for alış / qayıt / qaldı, else the home farm; «Hara» the home farm for
+                    // alış / qayıt, else empty; every other field stays.
+                    set({
+                      kind,
+                      from: kind === 'alis' || kind === 'qayit' || kind === 'qaldi' ? '' : homeLoc,
+                      to: kind === 'alis' || kind === 'qayit' ? homeLoc : '',
+                    });
+                  }}
+                >
+                  {TARA_MOVE_KINDS.map((kind) => (
+                    <option key={kind} value={kind}>
+                      {t(`materials.tara.move.kinds.${kind}`)}
+                    </option>
+                  ))}
+                </Select>
+              )}
+            </Field>
+          </div>
+          <div className="mb-3 grid grid-cols-2 gap-3">
+            <Field label={t('materials.tara.move.type')} required size="compact">
+              {(control) => (
+                <Select
+                  {...control}
+                  className={CONTROL}
+                  value={form.typeId}
+                  // A type change clears «Haradan» where it lists holders of the type (P:11774).
+                  onChange={(event) =>
+                    set({
+                      typeId: event.target.value,
+                      ...(HOLDER_KINDS.includes(form.kind) ? { from: '' } : {}),
+                    })
+                  }
+                >
+                  {data.types.map((type) => (
+                    <option key={type.id} value={type.id}>
+                      {type.price ? `${type.name} · ${formatMoney(type.price)}` : type.name}
+                    </option>
+                  ))}
+                </Select>
+              )}
+            </Field>
+            <Field label={t('materials.tara.move.qty')} required size="compact">
+              {(control) => (
+                <Input
+                  {...control}
+                  type="number"
+                  min={0}
+                  className={cn(CONTROL, 'tnum')}
+                  placeholder={t('materials.tara.move.qtyPlaceholder')}
+                  value={form.qty}
+                  onChange={(event) => set({ qty: event.target.value })}
+                />
+              )}
+            </Field>
+          </div>
+          {data.balance && <BalanceLine data={data} />}
+          <div className="mb-3 grid grid-cols-2 items-end gap-3">
+            <Field label={t('materials.tara.move.date')} required size="compact">
+              {(control) => (
+                <Input
+                  {...control}
+                  type="date"
+                  className={cn(CONTROL, 'tnum')}
+                  value={form.date}
+                  onChange={(event) => set({ date: event.target.value })}
+                />
+              )}
+            </Field>
+            {data.value !== null && data.type?.price ? (
+              <div
+                data-testid="tara-value"
+                className="rounded-control border border-border bg-canvas px-[11px] py-[9px] text-compact font-bold text-info tnum"
+              >
+                {t('materials.tara.move.value', {
+                  value: formatMoney(data.value),
+                  qty: raw(qtyMilli),
+                  price: formatMoney(data.type.price),
+                })}
+              </div>
+            ) : (
+              <span />
+            )}
+          </div>
+          {(fromShown || toShown) && (
+            <div className="mb-3 grid grid-cols-2 gap-3">
+              {fromShown && (
+                <Field label={t('materials.tara.move.from')} required size="compact">
+                  {(control) => (
+                    <SearchSelect
+                      {...control}
+                      compact
+                      inputClassName={CONTROL}
+                      options={data.fromOptions}
+                      value={form.from}
+                      onChange={(from) => set({ from })}
+                      placeholder={t('materials.tara.move.placePlaceholder')}
+                      emptyText={t('materials.tara.move.noPlace')}
+                    />
+                  )}
+                </Field>
+              )}
+              {toShown && (
+                <Field label={t('materials.tara.move.to')} required size="compact">
+                  {(control) => (
+                    <SearchSelect
+                      {...control}
+                      compact
+                      inputClassName={CONTROL}
+                      options={data.toOptions}
+                      value={form.to}
+                      onChange={(to) => set({ to })}
+                      placeholder={t('materials.tara.move.placePlaceholder')}
+                      emptyText={t('materials.tara.move.noPlace')}
+                    />
+                  )}
+                </Field>
+              )}
+            </div>
+          )}
+          <DepositField form={form} data={data} onChange={(deposit) => set({ deposit })} />
+          <MoneyToggle kind={form.kind} data={data} />
+          <Field
+            label={t(
+              form.kind === 'itki' ? 'materials.tara.move.lossNote' : 'materials.tara.move.note',
+            )}
+            required={form.kind === 'itki'}
+            size="compact"
+          >
+            {(control) => (
+              <Input
+                {...control}
+                className={CONTROL}
+                placeholder={t('materials.tara.move.notePlaceholder')}
+                value={form.note}
+                onChange={(event) => set({ note: event.target.value })}
+              />
+            )}
+          </Field>
+          {/* Shown only with a type (P:6284). */}
+          {error && data.type && (
+            <div
+              role="alert"
+              className="mt-3 flex items-center gap-[7px] rounded-control border border-danger-border bg-danger-tint px-3 py-[9px]"
+            >
+              <AlertCircle aria-hidden className="size-[14px] flex-none text-danger" />
+              <span className="text-label font-semibold text-danger">{error}</span>
+            </div>
+          )}
+        </div>
+      )}
+    </Modal>
+  );
+}
+
+/** The balance under «Tara növü» / «Say» (P:6219-6221, P:11636-11644): the backend figures, red when over. */
+function BalanceLine({ data }: { data: TaraMovePreview }) {
+  const { t } = useTranslation();
+  const balance = data.balance;
+  const unit = data.type?.unit ?? '';
+  if (!balance) return null;
+  const isOver = balance.mode === 'FROM' && balance.isOver;
+  const text =
+    balance.mode === 'NO_FROM'
+      ? t('materials.tara.move.balanceNoFrom')
+      : balance.mode === 'ALIS'
+        ? `${t('materials.tara.move.balanceNow', { place: balance.label, qty: rawQty(balance.haveMilli, unit) })}${
+            balance.afterMilli === null
+              ? ''
+              : t('materials.tara.move.balanceAfter', { qty: raw(balance.afterMilli) })
+          }`
+        : `${t(
+            balance.side === 'PARTY'
+              ? 'materials.tara.move.balanceParty'
+              : 'materials.tara.move.balanceFarm',
+            {
+              place: balance.label,
+              qty: rawQty(balance.haveMilli, unit),
+            },
+          )}${isOver ? t('materials.tara.move.balanceOver') : ''}`;
+  return (
+    <div
+      data-testid="tara-balance"
+      className={cn(
+        '-mt-1 mb-3 rounded-lg border px-[11px] py-2 text-badge font-bold tnum',
+        isOver
+          ? 'border-danger-border bg-danger-tint text-danger-strong'
+          : 'border-brand-100 bg-brand-50 text-brand-700',
+      )}
+    >
+      {text}
+    </div>
+  );
+}
+
+/** «Depozit alındı / qaytarıldı» (P:6239-6243, P:11777-11779) with its hint. */
+function DepositField({
+  form,
+  data,
+  onChange,
+}: {
+  form: FormState;
+  data: TaraMovePreview;
+  onChange: (deposit: string) => void;
+}) {
+  const { t } = useTranslation();
+  const hintId = useId();
+  const isReceived = form.kind === 'gonder' || form.kind === 'satis';
+  const isReturned =
+    (form.kind === 'qayit' || form.kind === 'qaldi') && (data.openDeposit ?? 0) > 0;
+  if (!isReceived && !isReturned) return null;
+  return (
+    <div className="mb-3">
+      <Field
+        label={
+          isReceived
+            ? t('materials.tara.move.depositIn')
+            : t('materials.tara.move.depositBack', { amount: formatMoney(data.openDeposit ?? 0) })
+        }
+        size="compact"
+      >
+        {(control) => (
+          <Input
+            {...control}
+            aria-describedby={hintId}
+            type="number"
+            min={0}
+            className={cn(CONTROL, 'tnum')}
+            placeholder="0"
+            value={form.deposit}
+            onChange={(event) => onChange(event.target.value)}
+          />
+        )}
+      </Field>
+      {/* 10.5px, 4px under the input (P:6242). */}
+      <p id={hintId} className="mt-1 text-[10.5px] text-subtle">
+        {t('materials.tara.move.depositHint')}
+      </p>
+    </div>
+  );
+}
+
+/**
+ * The satış maya, qaldı income and alış money toggles (P:6244-6281): S3 B11d2 (AN-90). Until then each is shown off and
+ * disabled, so a save takes the prototype's path with the toggle off: the receipt alone.
+ */
+function MoneyToggle({ kind, data }: { kind: TaraMoveKind; data: TaraMovePreview }) {
+  const { t } = useTranslation();
+  const value = data.value;
+  const key =
+    kind === 'alis'
+      ? 'materials.tara.move.moneyToggle'
+      : kind === 'satis' && value
+        ? 'materials.tara.move.mayaToggle'
+        : kind === 'qaldi' && value
+          ? 'materials.tara.move.incomeToggle'
+          : null;
+  if (!key) return null;
+  const text = t(key, { amount: formatMoney(value ?? 0) });
+  return (
+    // S3 B11d2: the money record, the Məsrəf and the Gəlir drawer (AN-90).
+    <ComingSoon className="mb-3 flex w-full">
+      <span className="flex w-full items-start gap-[10px] rounded-control border border-border bg-canvas px-3 py-[10px]">
+        <Switch checked={false} onCheckedChange={() => undefined} label={text} size="sm" disabled />
+        <span className="text-label leading-[1.45] text-ink-2">{text}</span>
+      </span>
+    </ComingSoon>
+  );
+}
+
+/** The first failing rule (P:11645-11658); rules 10-11 (alış money) come with S3 B11d2. */
+type ErrorKey =
+  | 'type'
+  | 'noHolder'
+  | 'qty'
+  | 'date'
+  | 'from'
+  | 'to'
+  | 'same'
+  | 'lossNote'
+  | 'over'
+  | 'depositOver'
+  | 'depositNone';
+function firstError(
+  form: FormState,
+  qtyMilli: number,
+  data: TaraMovePreview,
+): { key: ErrorKey; values?: Record<string, string> } | null {
+  const key = (name: ErrorKey, values?: Record<string, string>) => ({
+    key: name,
+    ...(values ? { values } : {}),
+  });
+  if (!data.type) return key('type');
+  if (HOLDER_KINDS.includes(form.kind) && data.fromOptions.length === 0) return key('noHolder');
+  if (qtyMilli <= 0) return key('qty');
+  if (!form.date) return key('date');
+  if (data.fromOptions.length && !form.from) return key('from');
+  if (data.toOptions.length && !form.to) return key('to');
+  if (form.from && form.to && form.from === form.to) return key('same');
+  if (form.kind === 'itki' && form.note.trim().length < 3) return key('lossNote');
+  if (data.balance?.mode === 'FROM' && data.balance.isOver)
+    return key('over', {
+      place: data.balance.label,
+      qty: rawQty(data.balance.haveMilli, data.type.unit),
+    });
+  if (data.depositOver)
+    return data.openDeposit
+      ? key('depositOver', { amount: formatMoney(data.openDeposit) })
+      : key('depositNone');
+  return null;
+}

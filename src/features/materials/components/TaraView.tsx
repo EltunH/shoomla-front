@@ -21,6 +21,8 @@ type TaraViewProps = {
   farmName: string | null;
   /** «Aktiv» toggle, edit, delete (`matCanWrite`, P:3095-3099). */
   canWrite: boolean;
+  /** Writers: the location detail «Qaytar» opens the return receipt (P:11561). */
+  onReturn: (location: string, typeId: string, qtyMilli: number) => void;
 };
 
 /** The card head shared by the Tara blocks (P:3050-3052, P:3074-3077). */
@@ -119,7 +121,7 @@ function ActiveToggle({ type, farmId }: { type: TaraTypeRow; farmId: string | nu
  * Tab «Tara» (map `Materials Tara Logic.md` §5-§10, AN-90, owner Q49 a): intro, the empty card, and the «Tara növləri»
  * table with the backend totals. The balance block, the receipt journal and the inter-farm block are later slices.
  */
-export function TaraView({ farmId, farmName, canWrite }: TaraViewProps) {
+export function TaraView({ farmId, farmName, canWrite, onReturn }: TaraViewProps) {
   const { t } = useTranslation();
   const typesTitle = useId();
   const types = useTaraTypesQuery(farmId);
@@ -156,7 +158,9 @@ export function TaraView({ farmId, farmName, canWrite }: TaraViewProps) {
         </div>
       )}
       {/* «Balans — kimdə nə var» (P:3048-3072, map §8). */}
-      {(summary.data?.locationCount ?? 0) > 0 && <TaraBalanceBlock farmId={farmId} />}
+      {(summary.data?.locationCount ?? 0) > 0 && (
+        <TaraBalanceBlock farmId={farmId} onReturn={canWrite ? onReturn : undefined} />
+      )}
 
       <section
         aria-labelledby={typesTitle}

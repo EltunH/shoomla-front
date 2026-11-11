@@ -4,7 +4,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney, formatQuantity } from '@/shared/lib/format';
-import { Button, ComingSoon, ErrorState, ListSkeleton, Modal } from '@/shared/ui';
+import { Button, ErrorState, ListSkeleton, Modal } from '@/shared/ui';
 import {
   useTaraBalancesQuery,
   useTaraPlacesQuery,
@@ -78,10 +78,13 @@ function LocationDialog({
   place,
   typeId,
   onClose,
+  onReturn,
 }: {
   place: TaraPlace;
   typeId: string;
   onClose: () => void;
+  /** Writers: «Qaytar» opens the return receipt of that type and quantity (P:11561). */
+  onReturn: ((typeId: string, qtyMilli: number) => void) | undefined;
 }) {
   const { t } = useTranslation();
   const ageText = useAgeText();
@@ -161,18 +164,16 @@ function LocationDialog({
               <span className="text-body font-bold text-ink tnum">
                 {formatQuantity(item.qtyMilli, item.unit)}
               </span>
-              {place.kind === 'PARTY' && item.qtyMilli > 4 && (
-                // «Qaytar» opens the return receipt of S3 B11d (P:6402-6404, AN-90).
-                <ComingSoon>
-                  <button
-                    type="button"
-                    disabled
-                    title={t('materials.tara.balance.returnTitle')}
-                    className="flex-none rounded-[7px] border border-brand-200 bg-brand-50 px-[11px] py-1 text-[11px] font-bold text-brand-700"
-                  >
-                    {t('materials.tara.balance.return')}
-                  </button>
-                </ComingSoon>
+              {onReturn && place.kind === 'PARTY' && item.qtyMilli > 4 && (
+                // «Qaytar» closes this detail and opens the return receipt (P:6402-6404, P:11561).
+                <button
+                  type="button"
+                  title={t('materials.tara.balance.returnTitle')}
+                  onClick={() => onReturn(item.typeId, item.qtyMilli)}
+                  className="flex-none rounded-[7px] border border-brand-200 bg-brand-50 px-[11px] py-1 text-[11px] font-bold text-brand-700 hover:brightness-[0.955]"
+                >
+                  {t('materials.tara.balance.return')}
+                </button>
               )}
             </span>
             {item.batches.length > 1 && (
@@ -206,7 +207,14 @@ function LocationDialog({
 }
 
 /** «Balans — kimdə nə var» (P:3048-3072, map §8): the backend's places, a type filter and a place search. */
-export function TaraBalanceBlock({ farmId }: { farmId: string | null }) {
+export function TaraBalanceBlock({
+  farmId,
+  onReturn,
+}: {
+  farmId: string | null;
+  /** Writers: the location detail «Qaytar» (P:11561). */
+  onReturn: ((location: string, typeId: string, qtyMilli: number) => void) | undefined;
+}) {
   const { t } = useTranslation();
   const titleId = useId();
   const balances = useTaraBalancesQuery(farmId);
@@ -347,7 +355,18 @@ export function TaraBalanceBlock({ farmId }: { farmId: string | null }) {
         </ul>
       )}
       {openedPlace && (
-        <LocationDialog place={openedPlace} typeId={typeId} onClose={() => setOpened(null)} />
+        <LocationDialog
+          place={openedPlace}
+          typeId={typeId}
+          onClose={() => setOpened(null)}
+          onReturn={
+            onReturn &&
+            ((returnType, qtyMilli) => {
+              setOpened(null);
+              onReturn(openedPlace.location, returnType, qtyMilli);
+            })
+          }
+        />
       )}
     </section>
   );

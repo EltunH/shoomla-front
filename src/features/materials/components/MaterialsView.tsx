@@ -5,10 +5,13 @@ import { useCurrentUser } from '@/features/auth';
 import { ExportDrawer } from '@/features/exports';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
-import { Button, Callout, ComingSoon, PageHeader } from '@/shared/ui';
+import { MILLI } from '@/features/field-work';
+import { Button, Callout, ComingSoon, PageHeader, toast } from '@/shared/ui';
+import { useTaraTypesQuery } from '../api/taraApi';
 import { materialPermissions } from '../permissions';
 import { PurchaseDrawer } from './PurchaseDrawer';
 import { StockView } from './StockView';
+import { TaraReceiptForm, type TaraMovePrefill } from './TaraReceiptForm';
 import { TaraView } from './TaraView';
 import { useStockViewStore } from '../store/useStockViewStore';
 
@@ -28,6 +31,7 @@ export function MaterialsView() {
   const { t } = useTranslation();
   const { role } = useCurrentUser();
   const { farm, farmId } = useSelectedFarm();
+  const { farms } = useCurrentUser();
   const permissions = materialPermissions(role);
   // «Bütün bağlar» shows the total of every farm (owner Q47 b, AN-92) and is view only, like the prototype's catalogues
   // (P:9374): a purchase is written to one farm.
@@ -38,6 +42,19 @@ export function MaterialsView() {
   const tab = useStockViewStore((state) => state.tab);
   const setView = useStockViewStore((state) => state.set);
   const isTara = tab === 'tara';
+  const taraTypes = useTaraTypesQuery(farmId, isTara && permissions.canWrite);
+  const [receipt, setReceipt] = useState<TaraMovePrefill | null>(null);
+  // `_actFarmLoc` (P:11463): the active farm, in «Bütün bağlar» the first farm.
+  const homeLoc = `f:${farmId ?? farms[0]?.id ?? ''}`;
+  // «Yeni tara qəbzi» (P:11612-11613): the first active type of the list, else the toast and nothing opens.
+  const openReceipt = () => {
+    const first = taraTypes.data?.find((type) => type.active);
+    if (!first) {
+      toast.error(t('materials.tara.move.noType'));
+      return;
+    }
+    setReceipt({ kind: 'gonder', typeId: first.id, qty: '', from: homeLoc, to: '' });
+  };
 
   return (
     <>
@@ -57,14 +74,12 @@ export function MaterialsView() {
               <FileOutput aria-hidden className="size-[15px]" />
               {t('materials.export')}
             </Button>
-            {/* On Tara the primary is «Yeni tara qəbzi» for writers (P:8686, P:16758); its form is S3 B11d (AN-90). */}
+            {/* On Tara the primary is «Yeni tara qəbzi» for writers (P:8686, P:16758). */}
             {isTara && permissions.canWrite && (
-              <ComingSoon className="*:flex-1">
-                <Button size="page" disabled>
-                  <Plus aria-hidden className="size-[15px]" />
-                  {t('materials.tara.newReceipt')}
-                </Button>
-              </ComingSoon>
+              <Button size="page" disabled={!taraTypes.data} onClick={openReceipt}>
+                <Plus aria-hidden className="size-[15px]" />
+                {t('materials.tara.newReceipt')}
+              </Button>
             )}
             {!isTara && canPurchase && (
               <Button size="page" onClick={() => setIsBuying(true)}>
@@ -130,6 +145,16 @@ export function MaterialsView() {
           farmId={farmId}
           farmName={farm?.name ?? null}
           canWrite={permissions.canWrite}
+          onReturn={(location, typeId, qtyMilli) =>
+            setReceipt({
+              kind: 'qayit',
+              typeId,
+              // The prototype fills the raw figure (`String(q)`, P:11561).
+              qty: String(qtyMilli / MILLI),
+              from: location,
+              to: homeLoc,
+            })
+          }
         />
       ) : (
         <StockView
@@ -147,6 +172,16 @@ export function MaterialsView() {
           query={farmId ? { farmId } : {}}
           seesMoney={permissions.seesMoney}
           onClose={() => setIsExportOpen(false)}
+        />
+      )}
+      {receipt && (
+        <TaraReceiptForm
+          // A new opener starts a fresh form.
+          key={JSON.stringify(receipt)}
+          farmId={farmId}
+          homeLoc={homeLoc}
+          prefill={receipt}
+          onClose={() => setReceipt(null)}
         />
       )}
       {isBuying && canPurchase && (

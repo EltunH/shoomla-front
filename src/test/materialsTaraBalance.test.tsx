@@ -87,7 +87,7 @@ test('I-4 .. I-6: the type filter and the place search narrow the rows, not the 
   expect(card.getByText('Axtarışa/filtrə uyğun yer tapılmadı.')).toBeVisible();
 });
 
-test('I-10, I-11, I-13, I-12: a party row opens its detail with the batches; «Qaytar» waits for the receipt form', async () => {
+test('I-10, I-11, I-13, I-12: a party row opens its detail with the batches and «Qaytar»', async () => {
   const { user } = await openTara();
   const card = await balance();
   await user.click(await card.findByRole('button', { name: /^Bakı Marketləri ASC/ }));
@@ -100,7 +100,8 @@ test('I-10, I-11, I-13, I-12: a party row opens its detail with the batches; «Q
     dialog.getByText(`05.08.2026 — ${String(daysSince('2026-08-05'))} gündür kənarda`),
   ).toBeVisible();
   expect(dialog.getByText(`${formatDate(todayIso())} — bu gün gedib`)).toBeVisible();
-  expect(dialog.getByRole('button', { name: 'Qaytar' })).toBeDisabled();
+  // S3 B11d1: «Qaytar» opens the return receipt (materialsTaraReceiptForm.test.tsx I-3).
+  expect(dialog.getByRole('button', { name: 'Qaytar' })).toBeEnabled();
   await user.keyboard('{Escape}');
   expect(screen.getByRole('dialog', { name: /Bakı Marketləri ASC/ })).toBeVisible();
   await user.click(dialog.getByRole('button', { name: 'Bağla' }));
