@@ -48,7 +48,7 @@ function CardHead({
   );
 }
 
-/** A block of a later slice: its head and «Tezliklə» (AN-90; gate B11a G-1). */
+/** The inter-farm block until S3 B11e: its head and «Tezliklə» (AN-90; gate B11a G-1). */
 function LaterBlock({
   icon,
   title,
@@ -67,7 +67,7 @@ function LaterBlock({
     >
       <CardHead id={id} icon={icon} title={title} subtitle={subtitle} />
       <p className="p-5 text-center text-compact text-muted">
-        {/* S3 B11b (balance), B11c (journal), B11e (inter-farm), AN-90. */}
+        {/* S3 B11e (inter-farm), AN-90. */}
         <ComingSoon>
           <span>{t('common.soon')}</span>
         </ComingSoon>

@@ -96,6 +96,7 @@ function LocationDialog({
       width="large"
       variant="confirm"
       overlay="agri"
+      sections
       icon={
         <span className="flex size-[38px] flex-none items-center justify-center rounded-control bg-brand-50">
           <Warehouse aria-hidden className="size-[18px] text-brand-700" />
@@ -229,10 +230,12 @@ export function TaraBalanceBlock({ farmId }: { farmId: string | null }) {
   const types = data?.types ?? [];
   // A client filter on the loaded places (P:11534, P:11538): the label holds the text; the type filter keeps the places
   // holding that type.
-  const query = search.trim().toLocaleLowerCase('az');
+  // I / İ / ı / i read as one letter (gate B11c G-2).
+  const fold = (text: string) => text.toLocaleLowerCase('az').replace(/ı/g, 'i');
+  const query = fold(search.trim());
   const rows = (data?.rows ?? []).filter(
     (row) =>
-      (!query || row.label.toLocaleLowerCase('az').includes(query)) &&
+      (!query || fold(row.label).includes(query)) &&
       (!typeId || row.items.some((item) => item.typeId === typeId)),
   );
   const openedPlace = data?.rows.find((row) => row.location === opened) ?? null;

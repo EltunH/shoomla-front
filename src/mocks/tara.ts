@@ -138,6 +138,13 @@ export function seedTaraMoves(): TaraMove[] {
         note: 'Sınıq',
       }),
     ]),
+    // Two yeşik lent to Şamaxı and taken back: the journal's «Qaytarma» (gate B11c G-8); no balance moves.
+    move(33, 'kocur', 'tt-f1-box', 2, '2026-09-25', 'f:f1', 'f:f2', { typeIdTo: 'tt-f2-box' }),
+    move(34, 'kocur', 'tt-f2-box', 2, '2026-09-26', 'f:f2', 'f:f1', {
+      typeIdTo: 'tt-f1-box',
+      ret: true,
+      note: 'Qaytarma — Quba Bağı-dan köçürülmüş tara',
+    }),
   ];
 }
 

@@ -33,7 +33,9 @@ function useQtyText() {
   return (row: TaraReceiptRow) => {
     if (row.kind !== 'sayim') return formatQuantity(row.qtyMilli, row.unit);
     const delta = formatQuantity(row.qtyMilli, null);
-    return `${formatQuantity(row.totalMilli ?? 0, null)} (${row.qtyMilli > 0 ? '+' : ''}${delta})`;
+    // No counted figure reads «—» (P:11587, gate B11c G-13).
+    const total = row.totalMilli === null ? '—' : formatQuantity(row.totalMilli, null);
+    return `${total} (${row.qtyMilli > 0 ? '+' : ''}${delta})`;
   };
 }
 
@@ -57,7 +59,9 @@ function ReceiptDialog({ id, onClose }: { id: string; onClose: () => void }) {
           ? ([
               [
                 t('materials.tara.receipt.counted'),
-                formatQuantity(data.totalMilli ?? 0, data.unit),
+                data.totalMilli === null
+                  ? `— ${data.unit}`
+                  : formatQuantity(data.totalMilli, data.unit),
               ],
               [t('materials.tara.receipt.difference'), signed(data.qtyMilli, data.unit)],
             ] as [string, string][])
@@ -111,6 +115,8 @@ function ReceiptDialog({ id, onClose }: { id: string; onClose: () => void }) {
       width="taraReceipt"
       variant="confirm"
       overlay="agri"
+      // The sectioned Tara detail card (P:6427-6447, gate B11c G-5).
+      sections
       icon={
         <span className="flex size-[38px] flex-none items-center justify-center rounded-control bg-brand-100">
           <Receipt aria-hidden className="size-[18px] text-brand-600" />
@@ -132,9 +138,10 @@ function ReceiptDialog({ id, onClose }: { id: string; onClose: () => void }) {
           {rows.map(([key, value]) => (
             <li
               key={key}
-              className="flex items-baseline justify-between gap-3 border-b border-canvas py-2"
+              className="flex items-baseline justify-between gap-[14px] border-b border-canvas py-2"
             >
-              <span className="text-badge font-bold text-subtle">{key}</span>
+              {/* The key never shrinks (P:6435-6436, gate B11c G-6). */}
+              <span className="flex-none text-badge font-bold text-subtle">{key}</span>
               <span className="text-end text-body font-semibold text-ink">{value}</span>
             </li>
           ))}
@@ -152,7 +159,8 @@ export function TaraJournal({ farmId }: { farmId: string | null }) {
     useShallow((state) => ({ filters: state.journal, set: state.set })),
   );
   const setFilters = (patch: Partial<typeof filters>) =>
-    set({ journal: { ...filters, ...patch, limit: 'limit' in patch ? (patch.limit ?? 30) : 30 } });
+    // A filter change keeps the page size; «Filtri təmizlə» resets it (P:11758-11765, gate B11c G-4).
+    set({ journal: { ...filters, ...patch } });
   const receipts = useTaraReceiptsQuery(farmId, filters);
   const types = useTaraTypesQuery(farmId);
   const qtyText = useQtyText();
@@ -161,7 +169,14 @@ export function TaraJournal({ farmId }: { farmId: string | null }) {
   useEffect(() => {
     if (opened === null) opener.current?.focus();
   }, [opened]);
-  const isFiltered = !!(filters.q || filters.kind || filters.typeId || filters.from || filters.to);
+  // A search of spaces only is no filter (P:11576, gate B11c G-3).
+  const isFiltered = !!(
+    filters.q.trim() ||
+    filters.kind ||
+    filters.typeId ||
+    filters.from ||
+    filters.to
+  );
   const data = receipts.data;
 
   return (
@@ -190,7 +205,10 @@ export function TaraJournal({ farmId }: { farmId: string | null }) {
           placeholder={t('materials.tara.journal.search')}
           value={filters.q}
           onChange={(event) => setFilters({ q: event.target.value })}
-          className={cn(FIELD, 'max-w-[320px] min-w-[170px] flex-1 px-[11px] py-2 text-compact')}
+          className={cn(
+            FIELD,
+            'max-w-[320px] min-w-[170px] flex-1 px-[11px] py-2 text-compact text-ink',
+          )}
         />
         <select
           aria-label={t('materials.tara.journal.allKinds')}
@@ -238,8 +256,8 @@ export function TaraJournal({ farmId }: { farmId: string | null }) {
         {isFiltered && (
           <button
             type="button"
-            onClick={() => setFilters({ q: '', kind: '', typeId: '', from: '', to: '' })}
-            className="inline-flex items-center gap-1 rounded-lg border border-warning-border bg-warning-tint px-[11px] py-[7px] text-badge font-bold text-warning"
+            onClick={() => setFilters({ q: '', kind: '', typeId: '', from: '', to: '', limit: 30 })}
+            className="inline-flex items-center gap-[5px] rounded-lg border border-warning-border bg-warning-tint px-[11px] py-[7px] text-badge font-bold text-warning hover:brightness-[0.955]"
           >
             <X aria-hidden className="size-3" />
             {t('materials.tara.journal.clear')}
@@ -303,14 +321,16 @@ export function TaraJournal({ farmId }: { farmId: string | null }) {
                     }}
                     className="cursor-pointer border-t border-canvas hover:bg-canvas focus-visible:-outline-offset-2"
                   >
-                    <td className="px-2 py-[9px] ps-[18px] text-badge font-bold whitespace-nowrap text-muted tnum">
+                    <td className="px-2 py-[10px] ps-[18px] text-badge font-bold whitespace-nowrap text-muted tnum">
                       {row.id}
                     </td>
-                    <td className="px-2 text-badge text-subtle tnum">{formatDate(row.date)}</td>
-                    <td className="px-2">
+                    <td className="px-2 py-[10px] text-badge text-subtle tnum">
+                      {formatDate(row.date)}
+                    </td>
+                    <td className="px-2 py-[10px] leading-none">
                       <span
                         className={cn(
-                          'inline-block rounded-full border border-border bg-canvas px-[10px] py-[3px] text-caption font-bold',
+                          'inline-block rounded-full border border-border bg-canvas px-[10px] py-[3px] text-caption leading-[normal] font-bold align-middle',
                           KIND_TONE[row.kind],
                         )}
                       >
@@ -319,20 +339,20 @@ export function TaraJournal({ farmId }: { farmId: string | null }) {
                           : t(`materials.tara.kinds.${row.kind}`)}
                       </span>
                     </td>
-                    <td className="truncate px-2 text-compact font-semibold text-ink">
+                    <td className="truncate px-2 py-[10px] text-compact font-semibold text-ink">
                       {row.typeName ?? '—'}
                     </td>
-                    <td className="px-2 text-end text-compact font-bold whitespace-nowrap text-ink tnum">
+                    <td className="px-2 py-[10px] text-end text-compact font-bold whitespace-nowrap text-ink tnum">
                       {qtyText(row)}
                     </td>
-                    <td className="truncate px-2 text-badge text-muted">
+                    <td className="truncate px-2 py-[10px] text-badge text-muted">
                       {`${row.fromLabel ?? '—'} → ${row.toLabel ?? '—'}`}
                     </td>
-                    <td className="px-2 text-end text-badge font-bold text-machinery tnum">
+                    <td className="px-2 py-[10px] text-end text-badge font-bold text-machinery tnum">
                       {row.deposit ? formatMoney(row.deposit) : '—'}
                     </td>
                     <td
-                      className="truncate px-2 pe-[18px] text-[11px] text-subtle"
+                      className="truncate px-2 py-[10px] pe-[18px] text-[11px] text-subtle"
                       title={row.note}
                     >
                       {row.note}
@@ -348,7 +368,8 @@ export function TaraJournal({ farmId }: { farmId: string | null }) {
                 variant="secondary"
                 loading={receipts.isFetching}
                 onClick={() => setFilters({ limit: filters.limit + 30 })}
-                className="text-brand-700"
+                // P:3155: 9px 18px, 12.5px / 700 (gate B11c G-7).
+                className="px-[18px] py-[9px] text-compact font-bold text-brand-700"
               >
                 {t('materials.tara.journal.more', { count: data.matched - data.rows.length })}
               </Button>

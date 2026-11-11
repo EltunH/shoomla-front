@@ -5,7 +5,7 @@ import { env } from '@/shared/config/env';
 import { db } from '../db';
 import { FARMS } from '../fixtures';
 import { apiError, ok } from '../respond';
-import { guard, seesMoney } from '../session';
+import { guard, seesMoney, userFromRequest } from '../session';
 import { taraCalc, type TaraLocation, type TaraMove, type TaraType } from '../tara';
 import { farmsOf, paged, READERS, WRITERS } from './materials';
 
@@ -185,9 +185,26 @@ const KIND_LABELS = {
   kocur: 'Köçürmə',
   sayim: 'Sayım',
 } as const;
-const fold = (text: string) => text.toLocaleLowerCase('az');
+// I / İ / ı / i read as one letter, so «BIM», «Bim» and «bim» all match (gate B11c G-2).
+const fold = (text: string) => text.toLocaleLowerCase('az').replace(/ı/g, 'i');
 const farmSides = (move: TaraMove) =>
   [move.from, move.to].filter((loc): loc is TaraLocation => !!loc && loc.startsWith('f:'));
+/**
+ * The farms a receipt belongs to: its orchard sides, else (a party count / loss) its type's farm. The prototype shows a
+ * receipt without an orchard side in every farm; the backend keeps it to its farm so no user reads another farm's tara
+ * (gate B11c G-10).
+ */
+const receiptFarms = (move: TaraMove) => {
+  const sides = farmSides(move).map((loc) => loc.slice(2));
+  return sides.length
+    ? sides
+    : [db.taraTypes.find((type) => type.id === move.typeId)?.farmId ?? ''];
+};
+/** Every farm the user may read (an empty scope = the whole organisation). */
+const scopeOf = (request: Request) => {
+  const scope = userFromRequest(request)?.farmIds ?? [];
+  return scope.length ? scope : FARMS.map((farm) => farm.id);
+};
 
 /** A journal row (P:11585-11588); money only for a role with money (R-63, owner Q88 a). */
 function receiptRow(move: TaraMove, money: boolean) {
@@ -201,6 +218,7 @@ function receiptRow(move: TaraMove, money: boolean) {
     typeName: type?.name ?? null,
     unit: type?.unit ?? 'ədəd',
     qtyMilli: move.qtyMilli,
+    // A count without its figure reads «—» (P:11587, gate B11c G-13).
     totalMilli: move.kind === 'sayim' ? (move.totalMilli ?? null) : null,
     fromLabel: move.from ? labelOf(move.from) : null,
     toLabel: move.to ? labelOf(move.to) : null,
@@ -213,7 +231,7 @@ function receiptRow(move: TaraMove, money: boolean) {
  * «Qəbz jurnalı» (P:11575-11589): newest first; an active farm keeps the receipts with it on a side and those with no
  * farm side; kind, type (`typeId` or `typeIdTo`), date range (inclusive) and text filters; the first `limit` rows.
  */
-function receiptRows(request: Request, farmIds: string[], isAllFarms: boolean, money: boolean) {
+function receiptRows(request: Request, farmIds: string[], money: boolean) {
   const query = new URL(request.url).searchParams;
   const kind = query.get('kind') ?? '';
   const typeId = query.get('typeId') ?? '';
@@ -225,12 +243,7 @@ function receiptRows(request: Request, farmIds: string[], isAllFarms: boolean, m
     .toSorted(
       (a, b) => b.date.localeCompare(a.date) || Number(b.id.slice(3)) - Number(a.id.slice(3)),
     )
-    .filter((move) => {
-      const sides = farmSides(move);
-      return (
-        isAllFarms || sides.length === 0 || sides.some((loc) => farmIds.includes(loc.slice(2)))
-      );
-    })
+    .filter((move) => receiptFarms(move).some((farm) => farmIds.includes(farm)))
     .filter((move) => !kind || move.kind === kind)
     .filter((move) => !typeId || move.typeId === typeId || move.typeIdTo === typeId)
     .filter((move) => (!from || move.date >= from) && (!to || move.date <= to))
@@ -247,8 +260,11 @@ function receiptRows(request: Request, farmIds: string[], isAllFarms: boolean, m
       ].join(' ');
       return fold(hay).includes(text);
     });
+  const scope = scopeOf(request);
   return {
-    total: db.taraMoves.length,
+    // Every receipt the user may read, of every farm in scope (P:11757).
+    total: db.taraMoves.filter((move) => receiptFarms(move).some((farm) => scope.includes(farm)))
+      .length,
     matched: matched.length,
     rows: matched.slice(0, limit).map((move) => receiptRow(move, money)),
   };
@@ -261,10 +277,18 @@ function receiptDetail(move: TaraMove, money: boolean) {
   return {
     ...receiptRow(move, money),
     value: money && value > 0 ? value : null,
-    // `qaldi` / `satis` with a value want a money record; the mock links none yet (the receipt form writes them, B11d).
+    // The money record whose note names the receipt «({id})» (P:11600-11606): income for qaldi, expense for satis.
     moneyRecord:
       money && value > 0 && (move.kind === 'qaldi' || move.kind === 'satis')
-        ? { kind: move.kind === 'qaldi' ? ('INCOME' as const) : ('EXPENSE' as const), docNo: null }
+        ? {
+            kind: move.kind === 'qaldi' ? ('INCOME' as const) : ('EXPENSE' as const),
+            docNo:
+              db.financeEvents.find(
+                (event) =>
+                  event.kind === (move.kind === 'qaldi' ? 'INCOME' : 'EXPENSE') &&
+                  (event.note ?? '').includes(`(${move.id})`),
+              )?.docNo ?? null,
+          }
         : null,
     who: move.who,
     createdAt: move.createdAt,
@@ -323,12 +347,10 @@ export const taraHandlers = [
   http.get(`${v1}/tara/receipts`, ({ request }) => {
     const denied = guard(request, READERS);
     if (denied) return denied;
-    const isAllFarms = !new URL(request.url).searchParams.get('farmId');
     return ok(
       receiptRows(
         request,
         farmsOf(request).map((farm) => farm.id),
-        isAllFarms,
         seesMoney(request),
       ),
     );
@@ -339,6 +361,10 @@ export const taraHandlers = [
     if (denied) return denied;
     const move = db.taraMoves.find((item) => item.id === params.id);
     if (!move) return apiError(404, 'NOT_FOUND', 'Receipt not found');
+    const scope = scopeOf(request);
+    if (!receiptFarms(move).some((farm) => scope.includes(farm))) {
+      return apiError(403, 'FORBIDDEN_SCOPE', 'Farm outside the user scope');
+    }
     return ok(receiptDetail(move, seesMoney(request)));
   }),
 

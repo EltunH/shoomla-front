@@ -64,6 +64,11 @@ type ModalProps = {
   overlay?: 'agri';
   /** false: Escape and an outside click keep it open; the close button and the footer still close it (P:4050). */
   dismissible?: boolean;
+  /**
+   * The Tara detail cards (P:6383-6447): no card padding; header 18px 22px 12px, body 8px 22px 14px, footer 12px 22px
+   * 16px, each strip with its own divider (gate B11c G-5).
+   */
+  sections?: boolean;
   children?: ReactNode;
 };
 
@@ -85,6 +90,7 @@ export function Modal({
   overlay,
   maxHeight,
   dismissible = true,
+  sections = false,
   children,
 }: ModalProps) {
   const isConfirm = variant === 'confirm';
@@ -123,7 +129,9 @@ export function Modal({
                 ? 'max-h-[calc(100vh-32px)] overflow-y-auto p-5'
                 : cn(
                     maxHeight === '85vh' ? 'max-h-[85vh]' : 'max-h-[calc(100vh-40px)]',
-                    'overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px]',
+                    sections
+                      ? 'overflow-hidden p-0'
+                      : 'overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px]',
                   ),
               WIDTHS[width],
               grows && GROWS,
@@ -134,6 +142,7 @@ export function Modal({
                 'flex justify-between gap-[10px]',
                 // A card's side button stays at the top of a long text (P:3329 `align-items:flex-start`).
                 isCard ? 'items-start' : 'items-center border-b border-hairline pb-[10px]',
+                sections && 'px-[22px] pt-[18px] pb-3',
               )}
             >
               {icon}
@@ -182,6 +191,7 @@ export function Modal({
                     : isList
                       ? 'pt-[6px] pb-4'
                       : 'pt-4 pb-4',
+                sections && 'mx-0 px-[22px] pt-2 pb-[14px]',
               )}
             >
               {children}
@@ -193,6 +203,7 @@ export function Modal({
                   'flex flex-wrap gap-[10px]',
                   !isCard && 'border-t border-hairline pt-[10px]',
                   (isConfirm || isList || isCard) && 'justify-end',
+                  sections && 'px-[22px] pt-3 pb-4',
                 )}
               >
                 {footer}

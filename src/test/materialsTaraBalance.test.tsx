@@ -274,3 +274,11 @@ test('R2 G-18: the detail header keeps the tag beside the name (P:6389)', async 
   const tag = within(dialog).getAllByText('tərəf')[0]!;
   expect(tag.parentElement).not.toHaveClass('flex-wrap');
 });
+
+test('B11c G-2: the place search folds I / İ / ı / i to one letter («MARKETLƏRI» finds «Bakı Marketləri ASC»)', async () => {
+  const { user } = await openTara();
+  const card = await balance();
+  await card.findAllByRole('listitem');
+  await user.type(card.getByRole('textbox', { name: 'yer axtar…' }), 'MARKETLƏRI');
+  expect((await placeRows()).map(text)).toEqual([expect.stringMatching(/^Bakı Marketləri ASC/)]);
+});
