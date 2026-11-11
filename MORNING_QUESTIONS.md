@@ -906,7 +906,9 @@ Letters refer to each question's default (a) and alternatives (b, c).
   writers and 97px for readers, gate B11a R2 G-13). Alternatives: a2) show tara prices to every reader; b2) copy the
   clipped row; c2) copy the misaligned columns.
 
-### Q89 - S3 B11d1: «Tara növü» after «Haradan» / «Hara» moves to another farm - OPEN (default applied)
+### Q89 - S3 B11d1: «Tara növü» after «Haradan» / «Hara» moves to another farm - ANSWERED 2026-11-11 (a)
+
+- Owner answer (owner 2026-11-11, «verdiyin 3 sualı da qəbul edirəm tövsiyə etdiyin kimi»): a.
 
 - Added 2026-11-11 (S3 B11d1 gate round 1 G-6, inventory `docs/inventory/drafts/materials-tara-receipt-form.md` I-6).
 - Prototype (P:11774, P:11446 `_ttOfF`): the type list switches to the new farm's types, but the form keeps the old
@@ -915,7 +917,9 @@ Letters refer to each question's default (a) and alternatives (b, c).
 - Default applied: a) take the new farm's type of the same name, else its first type, so the select and the save agree.
   Alternative: b) keep the prototype (the select and the save may differ).
 
-### Q90 - S3 B11d1: a deposit typed for one kind, then the kind changes - OPEN (default applied)
+### Q90 - S3 B11d1: a deposit typed for one kind, then the kind changes - ANSWERED 2026-11-11 (a)
+
+- Owner answer (owner 2026-11-11, «verdiyin 3 sualı da qəbul edirəm tövsiyə etdiyin kimi»): a.
 
 - Added 2026-11-11 (S3 B11d1 gate round 1 G-7, inventory I-13).
 - Prototype (P:11620, P:11653-11655, P:11776): a deposit typed on «göndərmə» stays when the kind becomes «qayıt»; at a
@@ -924,7 +928,9 @@ Letters refer to each question's default (a) and alternatives (b, c).
 - Default applied: a) a hidden deposit counts as empty: it is neither checked nor sent. Alternative: b) keep the
   prototype.
 
-### Q91 - S3 B11d1: a party returns tara into another farm - OPEN
+### Q91 - S3 B11d1: a party returns tara into another farm - ANSWERED 2026-11-11 (a), build in S3 B11d2
+
+- Owner answer (owner 2026-11-11, «verdiyin 3 sualı da qəbul edirəm tövsiyə etdiyin kimi»): a.
 
 - Added 2026-11-11 (S3 B11d1 gate round 2 G-20, inventory `docs/inventory/drafts/materials-tara-receipt-form.md` I-29;
   extends Q89).
