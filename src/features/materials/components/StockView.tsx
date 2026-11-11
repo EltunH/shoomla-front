@@ -24,6 +24,7 @@ import { ComingSoon, EmptyState, ErrorState, ListSkeleton } from '@/shared/ui';
 import {
   useBatchesQuery,
   useDisposalsQuery,
+  useFieldQuery,
   useStockQuery,
   useStockSummaryQuery,
 } from '../api/useMaterialsQueries';
@@ -34,7 +35,6 @@ import { StocktakeDialog } from './StocktakeDialog';
 import { TransferDialog } from './TransferDialog';
 
 type State = keyof StockSummary['states'];
-type GroupState = Exclude<State, 'IN_FIELD'>;
 
 /**
  * Colour classes of a card (P:10966, P:10064): 5px left accent, the colour on every side and a `12` alpha wash when
@@ -99,7 +99,7 @@ const STATES: Record<State, { icon: LucideIcon; accent: Accent }> = {
   UNUSABLE: { icon: CircleX, accent: ACCENTS.red },
 };
 const STATE_CARDS: State[] = ['IN_FIELD', 'IN_STOCK', 'UNUSABLE'];
-const GROUPS: GroupState[] = ['IN_STOCK', 'UNUSABLE'];
+const GROUPS: State[] = ['IN_FIELD', 'IN_STOCK', 'UNUSABLE'];
 /** Spent materials: they have no «Sahədə işlək» state (P:10058-10060). */
 const NO_FIELD_STATE: readonly MaterialCategory[] = ['AGROCHEMICAL', 'SEEDLING'];
 
@@ -160,11 +160,12 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
   const stock = useStockQuery(farmId);
   const batches = useBatchesQuery(farmId, { state: 'IN_STOCK' });
   const disposals = useDisposalsQuery(farmId);
+  const field = useFieldQuery(farmId);
   const [category, setCategory] = useState<MaterialCategory | null>(null);
-  const [stateFilter, setStateFilter] = useState<GroupState | null>(null);
+  const [stateFilter, setStateFilter] = useState<State | null>(null);
   const [search, setSearch] = useState('');
 
-  const queries = [summary, stock, batches, disposals];
+  const queries = [summary, stock, batches, disposals, field];
   const failed = queries.find((query) => query.isError);
   if (failed) {
     return (
@@ -174,7 +175,7 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
       />
     );
   }
-  if (!summary.data || !stock.data || !batches.data || !disposals.data) {
+  if (!summary.data || !stock.data || !batches.data || !disposals.data || !field.data) {
     return <ListSkeleton rows={6} />;
   }
 
@@ -231,23 +232,67 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
         ' ',
       ),
     ).includes(query);
-  const groups = GROUPS.filter((state) => !stateFilter || state === stateFilter).map((state) => {
-    const rows = stock.data
-      .filter((row) => (state === 'IN_STOCK' ? row.inStockMilli : row.unusableMilli) > 0)
-      .filter((row) => !category || row.category === category)
-      .map((row): StockMaterialRow => ({
-        id: row.materialId,
-        name: row.materialName,
-        farmName: row.farmName ?? null,
-        total: formatQuantity(
-          state === 'IN_STOCK' ? row.inStockMilli : row.unusableMilli,
-          row.unit,
-        ),
-        lines: state === 'IN_STOCK' ? batchLines(row) : disposalLines(row),
-      }))
-      .filter(matches);
-    return { state, rows };
-  });
+  // «Sahədə işlək» (AN-87, P:2981-2998): rows merged by name (and farm), one line per place and price with the qty summed.
+  // Field material and trees are inventar (P:11117), and the group is left out for Gübrə-dərman / Ting.
+  const fieldGroupRows = (): StockMaterialRow[] => {
+    if (category && category !== 'INVENTORY') return [];
+    const byName = new Map<string, NonNullable<typeof field.data>>();
+    for (const row of field.data) {
+      const key = `${row.farmName ?? ''}|${row.name}`;
+      byName.set(key, [...(byName.get(key) ?? []), row]);
+    }
+    return [...byName.values()].flatMap((rows) => {
+      const first = rows[0];
+      if (!first) return [];
+      const places = new Map<string, { location: string; price: number | null; milli: number }>();
+      for (const row of rows) {
+        const key = `${row.location}|${String(row.unitPrice)}`;
+        const found = places.get(key);
+        places.set(key, {
+          location: row.location,
+          price: row.unitPrice ?? null,
+          milli: (found?.milli ?? 0) + row.quantityMilli,
+        });
+      }
+      return [
+        {
+          id: `${first.farmId}|${first.name}`,
+          name: first.name,
+          farmName: first.farmName ?? null,
+          total: formatQuantity(
+            rows.reduce((sum, row) => sum + row.quantityMilli, 0),
+            first.unit,
+          ),
+          lines: [...places.values()].map((place, index) => ({
+            id: `${first.name}|${String(index)}`,
+            label: place.location,
+            price: priceText(place.price, first.unit),
+            qty: formatQuantity(place.milli, first.unit),
+          })),
+        },
+      ];
+    });
+  };
+  const groups = GROUPS.filter((state) => state !== 'IN_FIELD' || showsFieldState)
+    .filter((state) => !stateFilter || state === stateFilter)
+    .map((state) => {
+      if (state === 'IN_FIELD') return { state, rows: fieldGroupRows().filter(matches) };
+      const rows = stock.data
+        .filter((row) => (state === 'IN_STOCK' ? row.inStockMilli : row.unusableMilli) > 0)
+        .filter((row) => !category || row.category === category)
+        .map((row): StockMaterialRow => ({
+          id: row.materialId,
+          name: row.materialName,
+          farmName: row.farmName ?? null,
+          total: formatQuantity(
+            state === 'IN_STOCK' ? row.inStockMilli : row.unusableMilli,
+            row.unit,
+          ),
+          lines: state === 'IN_STOCK' ? batchLines(row) : disposalLines(row),
+        }))
+        .filter(matches);
+      return { state, rows };
+    });
   // Like the prototype, a search hides the groups it leaves empty (P:10153).
   const shownGroups = query ? groups.filter((group) => group.rows.length > 0) : groups;
   const unpricedCount = figures.unpricedBatchCount ?? 0;
@@ -388,29 +433,11 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
                   {t(`materials.stock.states.${id}.description`)}
                 </span>
               </span>
-              {id === 'IN_FIELD' ? (
-                // «Sahədə işlək» waits for the backend field state (AN-87, owner Q42).
-                <span className="text-compact font-semibold text-subtle">{t('common.soon')}</span>
-              ) : (
-                <span className={cn('text-[20px] font-bold tnum', accent.text)}>
-                  {stateCounts?.[id] ?? '—'}
-                </span>
-              )}
+              <span className={cn('text-[20px] font-bold tnum', accent.text)}>
+                {stateCounts?.[id] ?? '—'}
+              </span>
             </span>
           );
-          if (id === 'IN_FIELD') {
-            return (
-              <ComingSoon key={id} className="*:flex-1">
-                <button
-                  type="button"
-                  disabled
-                  className={cn(cardClasses(accent, false), 'px-4 py-[14px]')}
-                >
-                  {body}
-                </button>
-              </ComingSoon>
-            );
-          }
           const isActive = stateFilter === id;
           return (
             <button

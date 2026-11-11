@@ -388,6 +388,8 @@ export function stockSummary(
   farmIds: readonly string[],
   batches: BatchRow[],
   disposals: Disposal[],
+  /** Field records of the farms (material and tree rows, AN-87): all inventar (P:11117). */
+  fieldCount = 0,
 ): StockSummary {
   const live = batches.filter((batch) => farmIds.includes(batch.farmId) && batch.inStockMilli > 0);
   const disposed = disposals.filter((item) => farmIds.includes(item.farmId));
@@ -404,15 +406,16 @@ export function stockSummary(
   const machines = MACHINES.filter((machine) => farmIds.includes(machine.farmId));
   return {
     farmId,
-    states: { IN_FIELD: null, IN_STOCK: live.length, UNUSABLE: disposed.length },
+    states: { IN_FIELD: fieldCount, IN_STOCK: live.length, UNUSABLE: disposed.length },
     categories: categories.map((category) => {
       const rows = live.filter((batch) => categoryOf(batch.materialId) === category);
       const gone = disposed.filter((item) => categoryOf(item.materialId) === category);
+      const field = category === 'INVENTORY' ? fieldCount : 0;
       return {
         category,
-        count: rows.length + gone.length,
+        count: rows.length + gone.length + field,
         valueInStock: value(rows),
-        states: { IN_FIELD: null, IN_STOCK: rows.length, UNUSABLE: gone.length },
+        states: { IN_FIELD: field, IN_STOCK: rows.length, UNUSABLE: gone.length },
       };
     }),
     machines: (['SELF_PROPELLED', 'IMPLEMENT'] as const).map((machineClass) => {

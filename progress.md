@@ -53,6 +53,12 @@
 
 ## RESUME HERE (next session)
 
+Latest (2026-11-11, session 4, B9a): S3 B8b complete (closeout 369f8d5, wiki 0fadcd7). S3 B9a Materials «Sahədə işlək»
+group (M-01) BUILT: AN-87 `GET /materials/field` (field material + one tree row per planting), summary IN_FIELD and
+inventory count, state card enabled, group first with rows merged by name and place, «{n} yer» on every group row. 4
+tests, own live run. Inventory docs/inventory/drafts/materials-field-group.md. NEXT: verify + e2e, commit, push, gate;
+then B9b orphan rows and dialogs (M-06).
+
 Latest (2026-11-11, session 4, B8b): S3 B8a complete (closeout 07f0dbe, wiki cef5028). S3 B8b load card lot rows
 (F2-01) BUILT: AN-112 card lines `LOT {lotDocNo, quantityGram, rateE4, amount}` at the lot's sort maya + `PRODUCTION
 {isRest, quantityGram}` «İstehsal — anbardan»; production null with any missing maya; load season = earliest lot date.

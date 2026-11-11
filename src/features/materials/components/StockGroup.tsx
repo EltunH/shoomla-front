@@ -90,6 +90,7 @@ type MaterialRowProps = {
  * row buttons sit above it, so no button nests in another.
  */
 function MaterialRow({ row, isOpen, onToggle, actions }: MaterialRowProps) {
+  const { t } = useTranslation();
   const id = useId();
   return (
     <div>
@@ -118,6 +119,10 @@ function MaterialRow({ row, isOpen, onToggle, actions }: MaterialRowProps) {
             {row.farmName}
           </span>
         )}
+        {/* «{n} yer»: the place rows under it (P:2984). */}
+        <span className="text-badge text-subtle">
+          {t('materials.stock.places', { count: row.lines.length })}
+        </span>
         {actions && <span className="relative flex shrink-0 gap-3">{actions}</span>}
         <span id={`${id}-total`} className="w-[120px] text-end text-input font-bold text-ink tnum">
           {row.total}

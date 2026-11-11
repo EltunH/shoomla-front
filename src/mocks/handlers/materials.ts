@@ -4,6 +4,7 @@ import type { Role } from '@/features/auth';
 import type { Purchase, Transfer } from '@/features/materials';
 import { todayIso } from '@/features/plantings';
 import { env } from '@/shared/config/env';
+import { formatOrdinalAz } from '@/shared/lib/format';
 import { db } from '../db';
 import { cashBalance } from '../finance';
 import { EMPLOYEES } from '../fieldWork';
@@ -19,7 +20,9 @@ import {
 } from '../materials';
 import { apiError, ok, page } from '../respond';
 import { isLocked, locked } from './finance';
-import { FARMS } from '../fixtures';
+import { FARMS, PRODUCTS } from '../fixtures';
+import { parcelFigures } from '../land';
+import { VARIETIES, withCounts } from '../plantings';
 import { guard, seesMoney, userFromRequest } from '../session';
 
 // Mock of /v1/materials, /v1/purchases and /v1/stock-disposals following backend 3.07 / PLAN-materials
@@ -289,6 +292,63 @@ function applyStocktake(farmId: string, materialId: string, countedMilli: number
   ];
 }
 
+const FIELD_UNITS = { PIECE: 'ədəd', METRE: 'metr', KG: 'kq', LITRE: 'litr', SET: 'dəst' } as const;
+/** «{product} · {n}-ci kvartal» (P:7509-7511): the prototype's kvartal place. */
+const kvartalPlace = (parcelId: string) => {
+  const parcel = db.parcels.find((item) => item.id === parcelId);
+  const product = PRODUCTS.find((item) => item.id === parcel?.productId)?.name ?? '';
+  return {
+    parcel,
+    text: `${product} · ${formatOrdinalAz(parcel?.position ?? 0)} kvartal`,
+    product,
+  };
+};
+
+/**
+ * «Sahədə işlək» (AN-87, P:7506-7516): the field material of the farms' kvartals («{place}[ · cərgə a–b]» when not the
+ * whole kvartal), then one tree row per planting with live trees «Ağac ({product}) — {sort}» (P:7509-7511).
+ */
+function fieldRows(farmIds: string[]) {
+  const materials = db.fieldMaterials.flatMap((item) => {
+    const { parcel, text } = kvartalPlace(item.parcelId);
+    if (!parcel || !farmIds.includes(parcel.farmId) || item.quantityMilli <= 0) return [];
+    const rows = parcelFigures(parcel).rowCount;
+    const isWhole = item.fromRow === 1 && item.toRow >= rows;
+    return [
+      {
+        id: item.id,
+        farmId: parcel.farmId,
+        kind: 'MATERIAL' as const,
+        name: item.name,
+        unit: FIELD_UNITS[item.unit],
+        location: isWhole ? text : `${text} · cərgə ${item.fromRow}–${item.toRow}`,
+        quantityMilli: item.quantityMilli,
+        unitPrice: item.unitPrice ?? null,
+      },
+    ];
+  });
+  const trees = db.plantings.flatMap((planting) => {
+    const { parcel, text, product } = kvartalPlace(planting.parcelId);
+    if (!parcel || !farmIds.includes(parcel.farmId)) return [];
+    const live = withCounts(planting, parcel, db.losses).liveCount;
+    if (live <= 0) return [];
+    const sort = VARIETIES.find((item) => item.id === planting.varietyId)?.name ?? '';
+    return [
+      {
+        id: `tree-${planting.id}`,
+        farmId: parcel.farmId,
+        kind: 'TREE' as const,
+        name: `${product === 'Üzüm' ? 'Tənək' : 'Ağac'} (${product}) — ${sort}`,
+        unit: 'ədəd',
+        location: text,
+        quantityMilli: live * 1000,
+        unitPrice: null,
+      },
+    ];
+  });
+  return [...materials, ...trees];
+}
+
 export const materialsHandlers = [
   // Catalogue read (PMt:47: Operator and Aqronom are a FORM_SELECT_GAP); every seeded material is active.
   http.get(`${v1}/materials/catalog`, ({ request }) => {
@@ -325,6 +385,22 @@ export const materialsHandlers = [
     );
   }),
 
+  // NOT IN BACKEND YET (AN-87, inferred): the «Sahədə işlək» records (owner Q42 a).
+  http.get(`${v1}/materials/field`, ({ request }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const isAllFarms = !params(request).get('farmId');
+    const money = seesMoney(request);
+    return paged(
+      fieldRows(farmsOf(request).map((farm) => farm.id)).map((row) => ({
+        ...row,
+        ...(isAllFarms ? { farmName: FARMS.find((farm) => farm.id === row.farmId)?.name } : {}),
+        ...(money ? {} : { unitPrice: null }),
+      })),
+      request,
+    );
+  }),
+
   // NOT IN BACKEND YET (AN-78, AN-92): path and names (inferred).
   http.get(`${v1}/materials/stock-summary`, ({ request }) => {
     const denied = guard(request, READERS);
@@ -335,6 +411,7 @@ export const materialsHandlers = [
       farmIds,
       db.stockBatches,
       db.disposals,
+      fieldRows(farmIds).length,
     );
     // AN-172: the banner also counts the unpriced field material of the farms' kvartals (P:11941-11943).
     const fieldPriceless = db.fieldMaterials.filter(

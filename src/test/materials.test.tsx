@@ -92,7 +92,9 @@ test('stock, summary, batches, disposals and purchases answer in the schema shap
   });
 
   const summary = await materialsApi.summary('f1');
-  expect(summary.states).toEqual({ IN_FIELD: null, IN_STOCK: 6, UNUSABLE: 1 });
+  // «Sahədə işlək» counts the field records (S3 B9a, AN-87).
+  const field = await materialsApi.field('f1');
+  expect(summary.states).toEqual({ IN_FIELD: field.length, IN_STOCK: 6, UNUSABLE: 1 });
 
   const unpriced = await materialsApi.batches('f1', { unpriced: true });
   expect(unpriced.map((batch) => [batch.id, batch.docNo])).toEqual([
@@ -277,9 +279,9 @@ test('cards, value strip, state cards and banner show the summary as the backend
   expect(screen.getByText(startsWith(t('materials.stock.priced', { count: 21 })))).toBeVisible();
   expect(screen.getByText(t('materials.stock.unpricedBanner', { count: 7 }))).toBeVisible();
 
-  // «Sahədə işlək» waits for AN-87 (owner Q42): shown, disabled, «tezliklə».
-  expect(stateCard('IN_FIELD')).toBeDisabled();
-  expect(within(stateCard('IN_FIELD')).getByText(t('common.soon'))).toBeVisible();
+  // «Sahədə işlək» (S3 B9a, AN-87): a filter card; this backend answer has no field count, so «—».
+  expect(stateCard('IN_FIELD')).toBeEnabled();
+  expect(within(stateCard('IN_FIELD')).getByText('—')).toBeVisible();
   expect(within(stateCard('IN_STOCK')).getByText('41')).toBeVisible();
   expect(within(stateCard('UNUSABLE')).getByText('3')).toBeVisible();
   expect(groupOf('IN_STOCK').getByText(t('materials.stock.records', { count: 41 }))).toBeVisible();

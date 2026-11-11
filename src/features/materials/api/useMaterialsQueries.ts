@@ -41,6 +41,13 @@ export function useBatchesQuery(farmId: string | null, filters: BatchFilters) {
   });
 }
 
+export function useFieldQuery(farmId: string | null) {
+  return useQuery({
+    queryKey: materialKeys.field(farmId),
+    queryFn: ({ signal }) => materialsApi.field(farmId, signal),
+  });
+}
+
 export function useDisposalsQuery(farmId: string | null) {
   return useQuery({
     queryKey: materialKeys.disposals(farmId),

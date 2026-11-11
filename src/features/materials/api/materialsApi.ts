@@ -2,6 +2,7 @@ import { apiAllPages, apiRequest, signalOption } from '@/shared/api';
 import {
   catalogMaterialSchema,
   disposalSchema,
+  fieldRowSchema,
   materialBatchSchema,
   priceOverrideResultSchema,
   purchasePreviewSchema,
@@ -43,6 +44,7 @@ export const materialKeys = {
   catalog: (farmId: string) => [...materialKeys.farm(farmId), 'catalog'] as const,
   stock: (farmId: FarmScope) => [...materialKeys.farm(farmId), 'stock'] as const,
   summary: (farmId: FarmScope) => [...materialKeys.farm(farmId), 'summary'] as const,
+  field: (farmId: FarmScope) => [...materialKeys.farm(farmId), 'field'] as const,
   batches: (farmId: FarmScope, filters: BatchFilters) =>
     [...materialKeys.farm(farmId), 'batches', filters] as const,
   disposals: (farmId: FarmScope) => [...materialKeys.farm(farmId), 'disposals'] as const,
@@ -53,6 +55,9 @@ export const materialsApi = {
     apiAllPages('/materials/catalog', catalogMaterialSchema, { farmId }, signal),
   stock: (farmId: FarmScope, signal?: AbortSignal) =>
     apiAllPages('/materials/stock', stockRowSchema, farmQuery(farmId), signal),
+  /** «Sahədə işlək» records (AN-87, inferred path). */
+  field: (farmId: FarmScope, signal?: AbortSignal) =>
+    apiAllPages('/materials/field', fieldRowSchema, farmQuery(farmId), signal),
   /** Card and strip figures (AN-78, inferred path). */
   summary: (farmId: FarmScope, signal?: AbortSignal) =>
     apiRequest('/materials/stock-summary', stockSummarySchema, {

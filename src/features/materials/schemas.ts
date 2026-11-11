@@ -60,10 +60,28 @@ export const stockRowSchema = z.object({
 
 /** Records per stock state as the groups list them: batches with stock left (IN_STOCK), disposal rows (UNUSABLE). */
 const stateCountsSchema = z.object({
-  /** «Sahədə işlək» is not built in the backend (AN-87): null until then. */
+  /** «Sahədə işlək» records (AN-87); null from a backend without the field state. */
   IN_FIELD: z.number().int().nullable(),
   IN_STOCK: z.number().int(),
   UNUSABLE: z.number().int(),
+});
+
+/**
+ * `GET /v1/materials/field?farmId` (AN-87, inferred, owner Q42 a): the «Sahədə işlək» records, field material of the
+ * kvartals and one tree row per planting (P:7506-7516); `unitPrice` null = unpriced or no money role.
+ */
+export const fieldRowSchema = z.object({
+  id: z.string(),
+  farmId: z.string(),
+  /** «Bütün bağlar» only (AN-92). */
+  farmName: z.string().optional(),
+  kind: z.enum(['MATERIAL', 'TREE']),
+  name: z.string(),
+  unit: z.string(),
+  /** «{product} · {n}-ci kvartal[ · cərgə a–b]». */
+  location: z.string(),
+  quantityMilli: z.number().int(),
+  unitPrice: money,
 });
 
 /**
