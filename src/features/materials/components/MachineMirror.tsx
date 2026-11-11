@@ -55,7 +55,8 @@ export function MachineMirror({
           <Link
             key={machine.id}
             to={MODULE_PATHS.machinery}
-            className="flex items-center gap-3 border-t border-divider px-[18px] py-[13px] hover:bg-canvas"
+            // The card clips overflow: the focus ring goes inside the row (gate B10b G-4).
+            className="flex items-center gap-3 border-t border-divider px-[18px] py-[13px] hover:bg-canvas focus-visible:-outline-offset-2"
           >
             <span className="flex size-[34px] flex-none items-center justify-center rounded-control bg-brand-50">
               <Tractor aria-hidden className="size-[17px] text-brand-600" />
@@ -80,7 +81,7 @@ export function MachineMirror({
             </span>
             <span className="inline-flex flex-none items-center gap-[5px] text-badge font-semibold text-info">
               {t('materials.stock.mirror.open')}
-              <ChevronRight aria-hidden className="size-[14px] rtl:-scale-x-100" />
+              <ChevronRight aria-hidden className="size-[14px]" />
             </span>
           </Link>
         ))

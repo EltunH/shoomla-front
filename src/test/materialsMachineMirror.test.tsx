@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
@@ -140,4 +140,41 @@ test('I-15: the list read fails → an error with retry', async () => {
   await user.click(card('Texnika'));
   const box = within(await mirror());
   expect(await box.findByRole('button', { name: t('common.actions.retry') })).toBeVisible();
+});
+
+// ---- gate round 1 ----
+
+test('G-1: a farm switch keeps the mirror and shows the new farm (P:8652: no filter reset)', async () => {
+  const { user } = await openStock();
+  await user.click(card('Texnika'));
+  await mirror();
+  act(() => useFarmScopeStore.getState().select('f2'));
+  const box = within(await mirror());
+  expect(await box.findByText('Traktor · Şamaxı Bağı')).toBeVisible();
+  expect(card('Texnika')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('G-2: leaving the module and coming back keeps the mirror, the search too', async () => {
+  const { user, router } = await openStock();
+  await user.type(screen.getByRole('textbox', { name: t('materials.stock.searchLabel') }), 'Anker');
+  act(() => useFarmScopeStore.getState().select('f2'));
+  expect(
+    await screen.findByRole('textbox', { name: t('materials.stock.searchLabel') }),
+  ).toHaveValue('Anker');
+  await user.click(card('Texnika'));
+  await mirror();
+  await act(() => router.navigate(MODULE_PATHS.finance));
+  await act(() => router.navigate(MODULE_PATHS.materials));
+  expect(await mirror()).toBeVisible();
+  await user.click(card('Texnika'));
+  expect(
+    await screen.findByRole('textbox', { name: t('materials.stock.searchLabel') }),
+  ).toHaveValue('Anker');
+});
+
+test('G-4: a row draws its focus ring inside the card (overflow hidden)', async () => {
+  const { user } = await openStock();
+  await user.click(card('Texnika'));
+  const row = within(await mirror()).getByRole('link', { name: /^Belarus MTZ-82/ });
+  expect(row).toHaveClass('focus-visible:-outline-offset-2');
 });

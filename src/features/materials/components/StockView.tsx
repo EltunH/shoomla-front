@@ -32,6 +32,7 @@ import type { MachineClass, MaterialCategory, StockRow, StockSummary } from '../
 import { BulkPriceDialog } from './BulkPriceDialog';
 import { FieldOrphanDialog, type FieldOrphan } from './FieldOrphanDialog';
 import { MachineMirror } from './MachineMirror';
+import { useStockViewStore } from '../store/useStockViewStore';
 import { StockGroup, type StockLine, type StockMaterialRow } from './StockGroup';
 import { StocktakeDialog } from './StocktakeDialog';
 import { TransferDialog } from './TransferDialog';
@@ -167,11 +168,13 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
   const batches = useBatchesQuery(farmId, { state: 'IN_STOCK' });
   const disposals = useDisposalsQuery(farmId);
   const field = useFieldQuery(farmId);
-  const [category, setCategory] = useState<MaterialCategory | null>(null);
+  // The cards and the search survive a farm switch and a round trip to another module (map §2, gate B10b G-1, G-2).
+  const { category, machine, stateFilter, search, set: setView } = useStockViewStore();
+  const setCategory = (next: MaterialCategory | null) => setView({ category: next });
   // Texnika / Aqreqat open the register mirror instead of the stock blocks (`matCatMachine`, P:2921, P:11125).
-  const [machine, setMachine] = useState<MachineClass | null>(null);
-  const [stateFilter, setStateFilter] = useState<State | null>(null);
-  const [search, setSearch] = useState('');
+  const setMachine = (next: MachineClass | null) => setView({ machine: next });
+  const setStateFilter = (next: State | null) => setView({ stateFilter: next });
+  const setSearch = (next: string) => setView({ search: next });
 
   const queries = [summary, stock, batches, disposals, field];
   const failed = queries.find((query) => query.isError);
