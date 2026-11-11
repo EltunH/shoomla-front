@@ -967,7 +967,9 @@ Letters refer to each question's default (a) and alternatives (b, c).
 - Default applied: a) keep the prototype text. Alternative: b) for a receipt written without the toggle, a shorter text
   «YAZILMAYIB — yuxarıdakı dəyər yalnız məlumatdır».
 
-### Q95 - S3 B11e2: a new unit that differs from a listed one only by case
+### Q95 - S3 B11e2: a new unit that differs from a listed one only by case - ANSWERED 2026-11-11 (a)
+
+- Owner answer (owner 2026-11-11, «default seçimin qalsın»): a.
 
 - Added 2026-11-11 (S3 B11e2 inventory draft `docs/inventory/drafts/materials-tara-b11e2.md`).
 - Prototype (P:11727-11728): the type form's «+ Yeni vahid əlavə et…» check is case-sensitive, so «TEST» beside «test» is
