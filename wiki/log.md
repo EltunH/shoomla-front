@@ -1022,3 +1022,11 @@ Back to [[index]].
 - Verify 828, e2e 42/42; T9 clean (1 of 3).
 - Lesson: «else the sale year» in a map line hid a second lookup (`seasonAt` on the sale date); read the helper a rule
   calls (`_sIso`, `seasonAt`) before writing the fallback.
+
+## [2026-11-11] build | S3 B9a Anbar «Sahədə işlək» group (M-01)
+- Built `5fb48e3` (4 tests red first). Gate round 1 fail: planting sections, rows at 0, the place merge in the frontend,
+  explicit row ranges, refresh after planting / kvartal writes; fixed `9e337f6`. Round 2 fail: trellis records per row
+  group, and the backend merge contradicted owner Q40 (a) «one row per batch»; closeout.
+- Verify 840, e2e 42/42; T9 clean (2 of 3).
+- Lesson: an owner answer is quoted from MORNING_QUESTIONS, never from a gate report; round 1 quoted the declined
+  alternative of Q40 and the fix followed it.

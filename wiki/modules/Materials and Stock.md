@@ -5,6 +5,13 @@ tags: [module, materials, stock]
 ---
 # Materials and Stock
 
+> **S3 B9a (2026-11-11): Anbar «Sahədə işlək» group (M-01, AN-87, owner Q42 a).** The state card counts the field
+> records and filters; the group comes first with one row per farm and name (backend total and record count) and one
+> place line per stored record (owner Q40 a): field material «{product} · {n}-ci kvartal[ · cərgə a–b]» (kept at 0) and
+> one tree row «Ağac ({product}) — {sort}» per planting («… · {n}-ci seksiya» on a section); field rows count as
+> inventar; «{n} yer» on every group row; planting and kvartal writes refresh it. Build `5fb48e3`, gate 2 rounds
+> (`9e337f6`, closeout), inventory `docs/inventory/materials-field-group.md`. NEXT B9b: orphan rows and their dialogs.
+
 «Materiallar & Anbar» (materials and stock): per-orchard stock in three states (Anbarda, Sahədə işlək, Yararsız),
 batches with FIFO value, purchases (`MA-`), stocktakes, disposals, bulk retro price, transfer (`TR-`) and tara.
 Fifth module, after [[Field Work]], which already reads its batches (`GET /v1/materials/batches`, AN-61). Feeds
