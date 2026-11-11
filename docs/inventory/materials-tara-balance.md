@@ -1,7 +1,7 @@
 # Inventory: materials - Tara «Balans — kimdə nə var» and its two modals (S3 B11b, audit M-02)
 
-Status: draft
-Gate: not yet
+Status: complete
+Gate: docs/inventory/gates/materials-tara-balance.md (round 1 fail, round 2 fail), closeout docs/inventory/gates/materials-tara-balance.closeout.md (Result: closed)
 Prototype: P:3048-3072 (balance block), P:11513-11574 (rows, sums), P:3534-3557 + P:11494-11510 («harada nə qədər»),
 P:6383-6426 + P:11540-11570, P:11752-11754 (location detail). Maps: `wiki/prototype/Materials Tara Logic.md` §8,
 `Materials Tara Modals Logic.md` §0-§2. Live: `scripts/parity/mat/tara-tab.mjs proto 1280` and `scripts/parity/mat/
@@ -45,6 +45,11 @@ both modals open.
 | I-21 | «Bağla» gives the focus back to the row that opened the modal                                                                                                                                                                                | P:6422 (no focus handling)                   | built       | src/features/materials/components/TaraBalance.tsx:221 | gate G-16; app-only accessibility                                                                                                                                                                                                                                                                                                                                                                                                                    |
 
 ## Status
+
+Gate round 2 (2026-11-11, fail): G-2 .. G-16 confirmed; R2 G-17 (the phone party sub cut by the G-1 fix) fixed with a
+test seen red, R2 G-18 (the detail tag on its own line) fixed with a test seen red, R2 G-19 (AN-90 «Mocked as») and
+R2 G-20 (the «harada» sum 8px low: now +75 as the prototype) fixed. Closeout
+`docs/inventory/gates/materials-tara-balance.closeout.md`.
 
 Gate round 1 (2026-11-11, fail): bugs G-1 (two-line party row), G-2 (type filter order), G-3 (detail total under the name),
 G-4 (filters reset) fixed with tests seen red; risks G-5 (AN-90 fields) and G-6 (row cells / P:lines) fixed; nits G-9,

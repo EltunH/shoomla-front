@@ -258,3 +258,19 @@ test('G-14: an orchard store with no receipt is not a «harada» row: «0 yer» 
   );
   expect(dialog.getByText('Bu növdə balans yoxdur — hamısı sıfırdadır.')).toBeVisible();
 });
+
+// ---- gate round 2 ----
+
+test('R2 G-17: the party sub wraps instead of being cut, so it reads in full on a phone (P:3066)', async () => {
+  await openTara();
+  const row = await (await balance()).findByRole('button', { name: /^Bakı Marketləri ASC/ });
+  expect(within(row).getByText(/gündür kənarda/)).not.toHaveClass('truncate');
+});
+
+test('R2 G-18: the detail header keeps the tag beside the name (P:6389)', async () => {
+  const { user } = await openTara();
+  await user.click(await (await balance()).findByRole('button', { name: /^Bakı Marketləri ASC/ }));
+  const dialog = await screen.findByRole('dialog', { name: /Bakı Marketləri ASC/ });
+  const tag = within(dialog).getAllByText('tərəf')[0]!;
+  expect(tag.parentElement).not.toHaveClass('flex-wrap');
+});

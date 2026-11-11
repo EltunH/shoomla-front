@@ -102,8 +102,9 @@ function LocationDialog({
         </span>
       }
       title={
-        <span className="flex flex-wrap items-center gap-2">
-          <span className="truncate">{place.label}</span>
+        // The tag stays beside a cut name on a phone (P:6389, gate B11b R2 G-18).
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="min-w-0 truncate">{place.label}</span>
           <PlaceTag kind={place.kind} />
         </span>
       }
@@ -324,7 +325,8 @@ export function TaraBalanceBlock({ farmId }: { farmId: string | null }) {
                     {rowSub && (
                       <span
                         className={cn(
-                          'min-w-0 truncate text-[10px] font-bold',
+                          // It wraps beside the cut name, never cut (P:3066, gate B11b R2 G-17).
+                          'min-w-0 text-[10px] font-bold',
                           row.isWarn ? 'text-warning' : 'text-subtle',
                         )}
                       >
@@ -385,7 +387,7 @@ export function TaraTypePlacesDialog({
     >
       {/* The sum line sits below the header divider (P:3538, gate B11b G-9). */}
       {places.data && (
-        <p className="mb-1 text-label text-muted tnum">
+        <p className="-mt-2 text-label text-muted tnum">
           {t('materials.tara.places.sum', {
             total: formatQuantity(places.data.totalMilli, type.unit),
             count: places.data.rows.length,
