@@ -135,6 +135,8 @@ function balanceRows(farmIds: string[], money: boolean, isAllFarms: boolean) {
     .map(build)
     .toSorted((a, b) => b.totalMilli - a.totalMilli);
   return {
+    // The type filter lists the types in the types table order (P:11531, P:11571, gate B11b G-2).
+    types: listed.map((type) => ({ typeId: type.id, name: type.name })),
     inFarmMilli: farmRows.reduce((sum, row) => sum + row.totalMilli, 0),
     outsideMilli: partyRows.reduce((sum, row) => sum + row.totalMilli, 0),
     partyCount: partyRows.length,
@@ -145,7 +147,10 @@ function balanceRows(farmIds: string[], money: boolean, isAllFarms: boolean) {
 /** «{type} — harada nə qədər» (P:11494-11507): every in-scope store and party with that type; the own store at 0 stays. */
 function typePlaces(typeId: string, farmIds: string[], isAllFarms: boolean) {
   const calc = taraCalc(db.taraMoves, db.taraTypes);
-  const farms = farmIds.map((farm): TaraLocation => `f:${farm}`);
+  // A store with no receipt at all is not a balance location (P:11497, gate B11b G-14).
+  const farms = farmIds
+    .map((farm): TaraLocation => `f:${farm}`)
+    .filter((loc) => calc.locations.has(loc));
   const rows = [...farms, ...calc.parties]
     .map((loc) => {
       const isParty = loc.startsWith('p:');

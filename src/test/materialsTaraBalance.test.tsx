@@ -1,9 +1,10 @@
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
 import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { todayIso } from '@/features/plantings';
+import { db } from '@/mocks/db';
 import { env } from '@/shared/config/env';
 import { formatDate } from '@/shared/lib/format';
 import { MODULE_PATHS } from '@/shared/config/routes';
@@ -181,4 +182,79 @@ test('I-19: a failed balance read shows an error with retry', async () => {
   await openTara();
   const card = await balance();
   expect(await card.findByRole('button', { name: t('common.actions.retry') })).toBeVisible();
+});
+
+// ---- gate round 1 ----
+
+test('G-1: a party row keeps its sub on the name line (P:3063-3069)', async () => {
+  await openTara();
+  const row = await (await balance()).findByRole('button', { name: /^Bakı Marketləri ASC/ });
+  const sub = within(row).getByText(/gündür kənarda/);
+  expect(sub.parentElement).toBe(within(row).getByText('Bakı Marketləri ASC').parentElement);
+});
+
+test('G-2: the type filter lists the types in the types table order (P:11531, P:11571)', async () => {
+  await openTara();
+  const card = await balance();
+  await card.findAllByRole('listitem');
+  expect(
+    within(card.getByRole('combobox', { name: 'Növ — hamısı' }))
+      .getAllByRole('option')
+      .map((option) => option.textContent),
+  ).toEqual(['Növ — hamısı', 'Plastik yeşik', 'Taxta palet', 'Bim']);
+});
+
+test('G-3, G-9, G-10: the detail total sits on the header line; the «harada» sum below it; the .44 overlay', async () => {
+  const { user } = await openTara();
+  await user.click(await (await balance()).findByRole('button', { name: /^Bakı Marketləri ASC/ }));
+  const box = await screen.findByRole('dialog', { name: /Bakı Marketləri ASC/ });
+  const described = document.getElementById(box.getAttribute('aria-describedby') ?? '');
+  expect(described?.textContent ?? '').not.toMatch(/35 ədəd · 1 növ/);
+  expect(document.querySelector('.bg-overlay-agri')).not.toBeNull();
+  await user.click(within(box).getByRole('button', { name: 'Bağla' }));
+  const types = within(screen.getByRole('heading', { name: /^Tara növləri/ }).closest('section')!);
+  await user.click(await types.findByRole('button', { name: /^Plastik yeşik/ }));
+  const places = await screen.findByRole('dialog', { name: 'Plastik yeşik — harada nə qədər' });
+  const placesDescribed = document.getElementById(places.getAttribute('aria-describedby') ?? '');
+  expect(placesDescribed?.textContent ?? '').not.toMatch(/^cəmi/);
+});
+
+test('G-4: the place search and the type filter survive a farm switch and a tab change', async () => {
+  const { user } = await openTara();
+  const card = await balance();
+  await card.findAllByRole('listitem');
+  await user.type(card.getByRole('textbox', { name: 'yer axtar…' }), 'bakı');
+  await user.selectOptions(card.getByRole('combobox', { name: 'Növ — hamısı' }), 'Plastik yeşik');
+  act(() => useFarmScopeStore.getState().select('f2'));
+  act(() => useFarmScopeStore.getState().select('f1'));
+  await user.click(screen.getByRole('button', { name: 'Anbar' }));
+  await user.click(screen.getByRole('button', { name: 'Tara' }));
+  const again = await balance();
+  expect(await again.findByRole('textbox', { name: 'yer axtar…' })).toHaveValue('bakı');
+  expect(again.getByRole('combobox', { name: 'Növ — hamısı' })).toHaveValue('tt-f1-box');
+});
+
+test('G-11, G-16: no hover background on a place row; «Bağla» gives the focus back to the row', async () => {
+  const { user } = await openTara();
+  const row = await (await balance()).findByRole('button', { name: /^Bakı Marketləri ASC/ });
+  expect(row.className).not.toMatch(/hover:bg-/);
+  await user.click(row);
+  const box = await screen.findByRole('dialog', { name: /Bakı Marketləri ASC/ });
+  await user.click(within(box).getByRole('button', { name: 'Bağla' }));
+  expect(row).toHaveFocus();
+});
+
+test('G-14: an orchard store with no receipt is not a «harada» row: «0 yer» and the empty text', async () => {
+  db.taraMoves = db.taraMoves.filter((move) => move.from !== 'f:f2' && move.to !== 'f:f2');
+  useFarmScopeStore.setState({ selection: 'f2' });
+  const { user } = await openTara();
+  const types = within(
+    (await screen.findByRole('heading', { name: /^Tara növləri/ })).closest('section')!,
+  );
+  await user.click(await types.findByRole('button', { name: /^Bim/ }));
+  const dialog = within(await screen.findByRole('dialog', { name: 'Bim — harada nə qədər' }));
+  expect(plain(dialog.getByText(/^cəmi /).textContent)).toBe(
+    'cəmi 0 ədəd · 0 yer — Şamaxı Bağı-nın tarası',
+  );
+  expect(dialog.getByText('Bu növdə balans yoxdur — hamısı sıfırdadır.')).toBeVisible();
 });

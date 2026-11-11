@@ -15,6 +15,9 @@ type StockView = {
   stateFilter: StockState | null;
   /** Search text (`matQ`, P:10226). */
   search: string;
+  /** Tara balance place search and type filter (`taraMatQ`, `taraMatT`, P:11534-11535). */
+  taraSearch: string;
+  taraTypeId: string;
 };
 
 const EMPTY: StockView = {
@@ -23,6 +26,8 @@ const EMPTY: StockView = {
   machine: null,
   stateFilter: null,
   search: '',
+  taraSearch: '',
+  taraTypeId: '',
 };
 
 /**

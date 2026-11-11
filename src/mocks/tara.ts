@@ -228,6 +228,8 @@ export function taraCalc(moves: TaraMove[], types: TaraType[]) {
         .toSorted((a, b) => a.date.localeCompare(b.date)),
     lastOutAt: (party: string, typeId?: string) =>
       lastOut.get(typeId ? `${party}|${typeId}` : party) ?? null,
+    /** Every location with a balance record, at any figure (the prototype's `bal` keys, P:11497). */
+    locations: new Set([...bal.keys()].map((key) => key.slice(0, key.indexOf('|')))),
     /** Every party location that ever held tara. */
     parties: [
       ...new Set(

@@ -39,6 +39,8 @@ const batchSchema = z.object({
  * the sums, the places in order and per place the types with ages, the warning flag (`cfgTaraDays`) and the batches.
  */
 const balanceSchema = z.object({
+  /** The types with a figure, in the types table order: the type filter (P:11571). */
+  types: z.array(z.object({ typeId: z.string(), name: z.string() })),
   inFarmMilli: z.number().int(),
   outsideMilli: z.number().int(),
   partyCount: z.number().int(),

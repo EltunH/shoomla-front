@@ -1,5 +1,6 @@
 import { Package, Warehouse } from 'lucide-react';
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney, formatQuantity } from '@/shared/lib/format';
@@ -10,6 +11,7 @@ import {
   type TaraPlace,
   type TaraTypeRow,
 } from '../api/taraApi';
+import { useStockViewStore } from '../store/useStockViewStore';
 
 const TAG = 'inline-block flex-none rounded-full px-2 py-px text-[9.5px] font-bold';
 
@@ -93,6 +95,7 @@ function LocationDialog({
       dismissible={false}
       width="large"
       variant="confirm"
+      overlay="agri"
       icon={
         <span className="flex size-[38px] flex-none items-center justify-center rounded-control bg-brand-50">
           <Warehouse aria-hidden className="size-[18px] text-brand-700" />
@@ -104,18 +107,24 @@ function LocationDialog({
           <PlaceTag kind={place.kind} />
         </span>
       }
-      description={
-        <span className="flex flex-wrap items-center justify-between gap-2">
-          {sub && (
-            <span
-              className={cn('text-[10px] font-bold', place.isWarn ? 'text-warning' : 'text-subtle')}
-            >
-              {sub}
-            </span>
-          )}
-          <span className="text-body font-bold text-brand-700 tnum">{right}</span>
-        </span>
+      // The total sits at the header's right end, on the name line (P:6386-6392, gate B11b G-3).
+      headerAction={
+        <span className="flex-none text-body font-bold text-brand-700 tnum">{right}</span>
       }
+      {...(sub
+        ? {
+            description: (
+              <span
+                className={cn(
+                  'text-[10px] font-bold',
+                  place.isWarn ? 'text-warning' : 'text-subtle',
+                )}
+              >
+                {sub}
+              </span>
+            ),
+          }
+        : {})}
       footer={
         <Button variant="secondary" size="lg" onClick={onClose}>
           {t('materials.tara.close')}
@@ -199,20 +208,24 @@ export function TaraBalanceBlock({ farmId }: { farmId: string | null }) {
   const { t } = useTranslation();
   const titleId = useId();
   const balances = useTaraBalancesQuery(farmId);
-  const [typeId, setTypeId] = useState('');
-  const [search, setSearch] = useState('');
+  // The filters survive a farm switch and a tab change (map Tara §3, gate B11b G-4). A kept type the new farm lacks
+  // still filters while the select shows «Növ — hamısı», as the prototype (P:11535).
+  const { typeId, search, set } = useStockViewStore(
+    useShallow((state) => ({ typeId: state.taraTypeId, search: state.taraSearch, set: state.set })),
+  );
+  const setTypeId = (next: string) => set({ taraTypeId: next });
+  const setSearch = (next: string) => set({ taraSearch: next });
   const [opened, setOpened] = useState<string | null>(null);
+  // «Bağla» gives the focus back to the row that opened the detail (gate B11b G-16).
+  const opener = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    if (opened === null) opener.current?.focus();
+  }, [opened]);
   const sub = usePlaceSub();
   const right = useRightText();
 
   const data = balances.data;
-  const types = data
-    ? [
-        ...new Map(
-          data.rows.flatMap((row) => row.items).map((item) => [item.typeId, item.name]),
-        ).entries(),
-      ]
-    : [];
+  const types = data?.types ?? [];
   // A client filter on the loaded places (P:11534, P:11538): the label holds the text; the type filter keeps the places
   // holding that type.
   const query = search.trim().toLocaleLowerCase('az');
@@ -257,9 +270,9 @@ export function TaraBalanceBlock({ farmId }: { farmId: string | null }) {
               className="max-w-[170px] rounded-lg border border-border bg-surface px-[9px] py-[7px] text-label text-ink-2"
             >
               <option value="">{t('materials.tara.balance.allTypes')}</option>
-              {types.map(([id, name]) => (
-                <option key={id} value={id}>
-                  {name}
+              {types.map((type) => (
+                <option key={type.typeId} value={type.typeId}>
+                  {type.name}
                 </option>
               ))}
             </select>
@@ -295,21 +308,23 @@ export function TaraBalanceBlock({ farmId }: { farmId: string | null }) {
                 <button
                   type="button"
                   title={t('materials.tara.balance.rowTitle')}
-                  onClick={() => setOpened(row.location)}
+                  onClick={(event) => {
+                    opener.current = event.currentTarget;
+                    setOpened(row.location);
+                  }}
                   className={cn(
-                    'flex w-full items-center gap-[10px] border-t border-divider px-[18px] py-[11px] text-start hover:bg-canvas',
+                    // One line: name, tag and sub (P:3063-3069, gate B11b G-1); no hover background (G-11).
+                    'flex w-full items-center gap-[10px] border-t border-divider px-[18px] py-[11px] text-start',
                     row.isWarn && 'bg-warning-faint',
                   )}
                 >
-                  <span className="min-w-0 flex-1">
-                    <span className="flex min-w-0 items-center gap-2">
-                      <span className="truncate text-body font-bold text-ink">{row.label}</span>
-                      <PlaceTag kind={row.kind} />
-                    </span>
+                  <span className="flex min-w-0 flex-1 items-center gap-2">
+                    <span className="truncate text-body font-bold text-ink">{row.label}</span>
+                    <PlaceTag kind={row.kind} />
                     {rowSub && (
                       <span
                         className={cn(
-                          'block text-[10px] font-bold',
+                          'min-w-0 truncate text-[10px] font-bold',
                           row.isWarn ? 'text-warning' : 'text-subtle',
                         )}
                       >
@@ -355,31 +370,31 @@ export function TaraTypePlacesDialog({
       dismissible={false}
       width="taraPlaces"
       variant="confirm"
+      overlay="agri"
       icon={
         <span className="flex size-[34px] flex-none items-center justify-center rounded-control bg-brand-50">
           <Package aria-hidden className="size-[17px] text-brand-600" />
         </span>
       }
       title={t('materials.tara.places.title', { name: type.name })}
-      description={
-        places.data && (
-          <span className="text-label text-muted tnum">
-            {t('materials.tara.places.sum', {
-              total: formatQuantity(places.data.totalMilli, type.unit),
-              count: places.data.rows.length,
-              scope: farmName
-                ? t('materials.tara.places.farmScope', { farm: farmName })
-                : t('materials.tara.places.allFarms'),
-            })}
-          </span>
-        )
-      }
       footer={
         <Button variant="secondary" size="lg" onClick={onClose}>
           {t('materials.tara.close')}
         </Button>
       }
     >
+      {/* The sum line sits below the header divider (P:3538, gate B11b G-9). */}
+      {places.data && (
+        <p className="mb-1 text-label text-muted tnum">
+          {t('materials.tara.places.sum', {
+            total: formatQuantity(places.data.totalMilli, type.unit),
+            count: places.data.rows.length,
+            scope: farmName
+              ? t('materials.tara.places.farmScope', { farm: farmName })
+              : t('materials.tara.places.allFarms'),
+          })}
+        </p>
+      )}
       {places.isError ? (
         <ErrorState error={places.error} onRetry={() => void places.refetch()} />
       ) : !places.data ? (

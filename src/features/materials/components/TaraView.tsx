@@ -1,5 +1,5 @@
 import { ArrowLeftRight, Box, Pencil, Receipt, Trash2 } from 'lucide-react';
-import { useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessageKey } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
@@ -124,6 +124,11 @@ export function TaraView({ farmId, farmName, canWrite }: TaraViewProps) {
   const types = useTaraTypesQuery(farmId);
   const summary = useTaraSummaryQuery(farmId);
   const [placesOf, setPlacesOf] = useState<TaraTypeRow | null>(null);
+  // «Bağla» gives the focus back to the type row (gate B11b G-16).
+  const placesOpener = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    if (placesOf === null) placesOpener.current?.focus();
+  }, [placesOf]);
 
   return (
     <>
@@ -211,7 +216,10 @@ export function TaraView({ farmId, farmName, canWrite }: TaraViewProps) {
                     type="button"
                     title={t('materials.tara.types.rowTitle')}
                     aria-label={farmId ? type.name : `${type.name} · ${type.farmName}`}
-                    onClick={() => setPlacesOf(type)}
+                    onClick={(event) => {
+                      placesOpener.current = event.currentTarget;
+                      setPlacesOf(type);
+                    }}
                     className="absolute inset-0 cursor-pointer focus-visible:-outline-offset-2"
                   />
                   <span className="min-w-[140px] flex-1 truncate text-control font-semibold text-ink">

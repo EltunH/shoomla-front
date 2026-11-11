@@ -52,7 +52,14 @@ afterEach(() => {
   usePlantSearchStore.setState({ search: '' });
   useRegistrySortStore.setState({ sort: null });
   useJournalViewStore.setState({ view: null });
-  useStockViewStore.setState({ category: null, machine: null, stateFilter: null, search: '' });
+  useStockViewStore.setState({
+    category: null,
+    machine: null,
+    stateFilter: null,
+    search: '',
+    taraSearch: '',
+    taraTypeId: '',
+  });
   usePlantingDraftStore.setState({ draft: null });
   localStorage.clear();
   sessionStorage.clear();
