@@ -1,4 +1,4 @@
-// S3 B11d2 gate G-4 (owner Q93 a): Menecer writes tara receipts without finance write: no money toggle in alış /
+// S3 B11d2 gate G-4 (owner Q3): Menecer writes tara receipts without finance write: no money toggle in alış /
 // satış / qaldı, a satış or qaldı save writes the receipt alone. Usage: node scripts/parity/s3-b11/money-app-manager.mjs [width]
 import { chromium, openApp } from '../proto.mjs';
 

@@ -12,7 +12,7 @@ import { renderApp, signInAs } from './renderApp';
 
 // S3 B11d2 (audit M-02, AN-90): the money toggles of «Tara qəbzi» — the alış Sərmayə block, the satış maya toggle into a
 // prefilled Məsrəf drawer, the qaldı income toggle into a prefilled Gəlir drawer with the pending receipt — and owner
-// Q91 a (inventory docs/inventory/drafts/materials-tara-receipt-money.md, map wiki/prototype/Materials Tara Modals Logic.md
+// Q91 a (inventory docs/inventory/materials-tara-receipt-money.md, map wiki/prototype/Materials Tara Modals Logic.md
 // §4). Mock seed on Quba Bağı: Plastik yeşik 3 ₼, 43 in the store, 35 at «Bakı Marketləri ASC»; 34 receipts.
 const t = i18n.t.bind(i18n);
 const plain = (text: string | null | undefined) => (text ?? '').replace(/\s+/g, ' ').trim();

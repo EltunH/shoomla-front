@@ -943,8 +943,26 @@ Letters refer to each question's default (a) and alternatives (b, c).
 
 ### Q92 - S3 B11d2: the date of the Gəlir drawer opened by a «qaldı» tara receipt
 
-- Added 2026-11-11 (S3 B11d2, inventory `docs/inventory/drafts/materials-tara-receipt-money.md` I-22).
+- Added 2026-11-11 (S3 B11d2, inventory `docs/inventory/materials-tara-receipt-money.md` I-22).
 - Prototype (P:11667, live 2026-11-11): «Onlarda qaldı / satıldı» with the income toggle on opens the Gəlir drawer with
   «Tarix» EMPTY, although the receipt has its own date (the satış Məsrəf drawer gets the receipt date, P:11691). The user
   must type a date; the receipt is then written with the receipt date and the income with the typed one.
 - Default applied: a) as the prototype: the date stays empty. Alternative: b) prefill the receipt date (as Məsrəf).
+
+### Q93 - S3 B11d2: the alış money pickers when «Hara» moves to another farm
+
+- Added 2026-11-11 (S3 B11d2 gate round 1 G-7, inventory `docs/inventory/materials-tara-receipt-money.md` I-23).
+- Prototype (P:16206, P:15418-15427, P:11458): the supplier, «Tapşırıq verən» and «Ödəyən» lists are not farm-bound,
+  so a «Hara» change keeps the picks. In the app the lists are the receiving farm's registry parties and persons (the
+  record is written on that farm), so a pick from the old farm would not belong to it.
+- Default applied: a) the app as built: a «Hara» change clears the three picks and lists the new farm's. Alternative:
+  b) the prototype: keep the picks and list every farm's parties and persons.
+
+### Q94 - S3 B11d2: «Pul qeydi» text of a qaldı receipt written by a role without finance write
+
+- Added 2026-11-11 (S3 B11d2 gate round 2 G-14, inventory I-24).
+- Prototype (P:11606): a qaldı receipt with a value and no income reads «YAZILMAYIB — yuxarıdakı dəyər yalnız
+  məlumatdır (açılan formda imtina edilib; istəsəniz Gəlir → Xidmət/Digər ilə yazın)». For Menecer (owner Q3: no finance
+  write) no form was opened and Menecer cannot write a Gəlir; the prototype has no such role.
+- Default applied: a) keep the prototype text. Alternative: b) for a receipt written without the toggle, a shorter text
+  «YAZILMAYIB — yuxarıdakı dəyər yalnız məlumatdır».

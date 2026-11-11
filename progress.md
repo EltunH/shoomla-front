@@ -53,6 +53,17 @@
 
 ## RESUME HERE (next session)
 
+Latest (2026-11-11, session 4, B11d2): S3 B11d2 «Tara qəbzi» money toggles built (`a0347ea`, ids `4b522ed`): alış
+Sərmayə block (`TaraMoneyBlock.tsx`), satış maya toggle → Məsrəf drawer (router state `taraExpense`), qaldı income toggle
+→ Gəlir drawer with the pending receipt (`taraIncome`, written with the income as `taraMove`), owner Q91 a (qayıt keeps
+the active farm's type, lands on the receiving farm's same-name type), Switch `toggle` 36 × 20. Inventory
+docs/inventory/materials-tara-receipt-money.md (I-1 .. I-24), tests src/test/materialsTaraReceiptMoney.test.tsx.
+Gate round 1 fail (stale tara cache after the Gəlir save, Q91 balance, Menecer toggles, 12 px segment gap) fixed
+`18d0118`; owner questions Q92 (Gəlir date empty, default a), Q93 (alış pickers on a «Hara» change, default a); G-5 mapped
+onto Q3. Round 2 fail (only G-7: Q93 cited but not filed; nits G-11 .. G-14), closeout with Q93 and Q94 (default a) filed;
+every round 1 bug confirmed fixed. NEXT: B11e (draft docs/inventory/drafts/materials-tara-b11e.md, split B11e1 count /
+stale balance / delete, B11e2 type form / inter-farm block).
+
 Latest (2026-11-11, session 4, B11d1): owner «hər sessiya bitəndə təsdiq gözlə»: one whole slice per session, then
 report and wait. S3 B11d split: B11d1 «Tara qəbzi» form core complete (build `e2ded70`, gate round 1 fail fixed
 `7b37a4c`, round 2 fail closed `2d1d9c5`; inventory docs/inventory/materials-tara-receipt-form.md, 16 tests in

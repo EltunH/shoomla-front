@@ -482,7 +482,7 @@ Logic.md`, `Materials Tara Modals Logic.md`), one inventory + gate per slice:
        (inventory `docs/inventory/materials-tara-receipt-form.md`, gate 2 rounds + closeout; owner Q89-Q91). Status: complete
      - B11d2 the alış money block (Sərmayə), the satış maya toggle (Məsrəf drawer), the qaldı income toggle (Gəlir
        drawer, pending receipt), owner Q91 a (a party returns tara into another farm). Inventory
-       `docs/inventory/drafts/materials-tara-receipt-money.md`. Status: in_progress (2026-11-11)
+       `docs/inventory/materials-tara-receipt-money.md`, gate 2 rounds + closeout; owner Q92-Q94). Status: complete (2026-11-11)
    - B11e «Tara sayımı», type form, delete, stale balance, «Bağlararası köçürmə» (Logic §7, Modals §5-§8). Status: pending
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
