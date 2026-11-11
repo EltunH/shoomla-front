@@ -5,6 +5,13 @@ tags: [module, materials, stock]
 ---
 # Materials and Stock
 
+> **S3 B11a (2026-11-11): Tara tab frame and «Tara növləri» (M-02, AN-90, owner Q49 a).** The «Tara» segment opens the
+> tab (kept in `useStockViewStore`); the mock (`src/mocks/tara.ts`) holds types per farm, `TA-` receipts and the
+> prototype's `taraCalc` balances. Built: intro, the empty card, the types table with the backend «bağda / kənarda»
+> totals and the «Aktiv» toggle. Balance, inter-farm and journal blocks, the receipt, count, type form and delete show
+> «Tezliklə» until B11b..B11e. Owner Q88 (prices for a role without money, the phone row, column alignment). Build
+> `17ad693`, gate round 1 fail (`2fbb857`), round 2 pass (`105335f`), inventory `docs/inventory/materials-tara-types.md`.
+
 > **S3 B10b (2026-11-11): Texnika / Aqreqat «Reyestrə güzgü» (M-05, AN-176).** The machine cards pick the mirror: the
 > stock blocks hide and the machines of that kind in the farm scope list (badge «Özügedən» / «Aqreqat», «{type}[ ·
 > {model}] · {farm}», «Reyestrdə bax» → `/machinery`; the Operator is sent on to Sahə işləri as in the prototype). The

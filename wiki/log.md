@@ -1057,3 +1057,10 @@ Back to [[index]].
 - Lesson: a `key={farmId}` remount resets every piece of view state, not only the one a slice adds; the prototype's
   state list (map §2) says which ones must survive.
 
+## [2026-11-11] build | S3 B11a Tara tab frame and types table (M-02)
+- Built `17ad693` (8 tests): mock tara types / receipts / `taraCalc`, segment, intro, empty card, types table, toggle.
+  Gate round 1 fail: the later blocks showed no «Tezliklə» (only a code comment), row cells off the header columns, a
+  failed summary read showed nothing; fixed `2fbb857` (5 tests seen red). Round 2 pass; nits `105335f`; owner Q88.
+- Verify 887, e2e 42/42.
+- Lesson: a coming-soon row needs a visible «Tezliklə» on screen; a code comment is not a placeholder.
+
