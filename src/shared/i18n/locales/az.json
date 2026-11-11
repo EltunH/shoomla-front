@@ -1806,6 +1806,20 @@
         "deactivated": "{{name}} deaktiv edildi",
         "edit": "Redaktə",
         "delete": "Sil (yalnız qəbzsiz növ)"
+      },
+      "blocks": {
+        "transfer": {
+          "title": "Bağlararası köçürmə",
+          "subtitle": "netto: geri köçürmə avtomatik qaytarma sayılır"
+        },
+        "balance": {
+          "title": "Balans — kimdə nə var",
+          "subtitle": "yer sətrinə klik → ətraflı + qaytarma"
+        },
+        "journal": {
+          "title": "Qəbz jurnalı",
+          "subtitle": "Silinmir — düzəliş əks qəbzlə (kağız-dəftər prinsipi)"
+        }
       }
     },
     "transfer": {

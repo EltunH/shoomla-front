@@ -3,6 +3,7 @@ import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
 import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
+import { db } from '@/mocks/db';
 import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
@@ -144,4 +145,55 @@ test('I-22: a failed types read shows an error with retry', async () => {
   );
   await openTara();
   expect(await screen.findByRole('button', { name: t('common.actions.retry') })).toBeVisible();
+});
+
+// ---- gate round 1 ----
+
+test('G-1: the later blocks show «Tezliklə» with their heads (AN-90)', async () => {
+  await openTara();
+  for (const name of ['Bağlararası köçürmə', 'Balans — kimdə nə var', 'Qəbz jurnalı']) {
+    const block = within(screen.getByRole('heading', { name }).closest('section')!);
+    expect(block.getByText(t('common.soon'), { selector: 'span:not(.sr-only)' })).toBeVisible();
+  }
+  const card = await typesCard();
+  const bim = (await card.findAllByRole('listitem')).find((row) => rowText(row).startsWith('Bim'))!;
+  expect(within(bim).getByText('Bim').closest('[title]')).toHaveAttribute(
+    'title',
+    t('common.soon'),
+  );
+});
+
+test('G-2: a type row keeps the 20px spacer of the column header (P:3093)', async () => {
+  await openTara();
+  const card = await typesCard();
+  const row = (await card.findAllByRole('listitem'))[0]!;
+  expect(row.querySelector(':scope > .w-5')).not.toBeNull();
+});
+
+test('G-3: a failed summary read shows an error with retry', async () => {
+  server.use(
+    http.get(`${env.apiBaseUrl}/v1/tara/summary`, () =>
+      HttpResponse.json({ error: { code: 'INTERNAL', message: 'boom' } }, { status: 500 }),
+    ),
+  );
+  await openTara();
+  expect(await screen.findByRole('button', { name: t('common.actions.retry') })).toBeVisible();
+});
+
+test('G-6: «Bütün bağlar» on Tara shows no «Alış» notice', async () => {
+  useFarmScopeStore.setState({ selection: ALL_FARMS });
+  await openTara();
+  await typesCard();
+  expect(screen.queryByText(t('materials.allFarmsNotice'))).toBeNull();
+});
+
+test('G-8: a price of 0 reads «—» (P:11487)', async () => {
+  db.taraTypes = db.taraTypes.map((type) =>
+    type.id === 'tt-f1-bim' ? { ...type, price: 0 } : type,
+  );
+  await openTara();
+  const card = await typesCard();
+  const bim = (await card.findAllByRole('listitem')).find((row) => rowText(row).startsWith('Bim'))!;
+  expect(rowText(bim)).toMatch(/—/);
+  expect(rowText(bim)).not.toMatch(/₼/);
 });

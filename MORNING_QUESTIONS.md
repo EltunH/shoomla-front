@@ -879,5 +879,6 @@ Letters refer to each question's default (a) and alternatives (b, c).
   (R-63; the Anbar tab already does). On a phone the prototype's type row is 584 wide inside a 360 card: the
   «Aktiv» toggle and the edit / delete icons are cut off and cannot be reached.
 - Default applied: a) the backend sends no tara price / value / deposit to a role without money (R-63), the cell reads
-  empty; b) on a phone the row wraps so its buttons stay visible. Alternatives: a2) show tara prices to every reader;
+  «—» like a type without a price; b) on a phone the row wraps so its buttons stay visible (the price then sits on the
+  second line under «AD» and the counts end under «QİYMƏT», gate B11a G-9). Alternatives: a2) show tara prices to every reader;
   b2) copy the clipped row.

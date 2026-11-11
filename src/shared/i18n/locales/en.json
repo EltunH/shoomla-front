@@ -1806,6 +1806,20 @@
         "deactivated": "{{name}} deactivated",
         "edit": "Edit",
         "delete": "Delete (only a type without receipts)"
+      },
+      "blocks": {
+        "transfer": {
+          "title": "Between orchards",
+          "subtitle": "net: a transfer back counts as a return"
+        },
+        "balance": {
+          "title": "Balance — who holds what",
+          "subtitle": "click a place → details + return"
+        },
+        "journal": {
+          "title": "Receipt journal",
+          "subtitle": "Never deleted — a correction is a reverse receipt (the paper-ledger rule)"
+        }
       }
     },
     "transfer": {

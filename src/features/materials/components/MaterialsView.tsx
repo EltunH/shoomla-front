@@ -59,7 +59,7 @@ export function MaterialsView() {
             </Button>
             {/* On Tara the primary is «Yeni tara qəbzi» for writers (P:8686, P:16758); its form is S3 B11d (AN-90). */}
             {isTara && permissions.canWrite && (
-              <ComingSoon>
+              <ComingSoon className="*:flex-1">
                 <Button size="page" disabled>
                   <Plus aria-hidden className="size-[15px]" />
                   {t('materials.tara.newReceipt')}
@@ -116,7 +116,8 @@ export function MaterialsView() {
           </>
         )}
       </div>
-      {farmId === null && permissions.canWrite && (
+      {/* The «Alış» notice is the Anbar tab's (gate B11a G-6). */}
+      {farmId === null && permissions.canWrite && !isTara && (
         <Callout tone="info" className="mb-[14px]">
           {t('materials.allFarmsNotice')}
         </Callout>
