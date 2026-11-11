@@ -4,7 +4,8 @@ import type { FuelTankOption, MachineOption, WorkEntry } from '@/features/field-
 // and the backend's balance and FIFO value, reproduced for the mock only. App code renders the API figures.
 // Names marked (mock) are from no source; the prototype has no seed for any of these (P:8336).
 
-export const MACHINES: (MachineOption & { farmId: string })[] = [
+/** `model`: the register's model text, shown in the Materiallar mirror (AN-176); null when not given. */
+export const MACHINES: (MachineOption & { farmId: string; model: string | null })[] = [
   // P:3637 «Belarus MTZ-82» Traktor; card driver «Elnur Məmmədov» (FIELD_WORK_SPEC 11.6, AN-63).
   {
     id: 'mc-f1-mtz82',
@@ -13,6 +14,8 @@ export const MACHINES: (MachineOption & { farmId: string })[] = [
     class: 'SELF_PROPELLED',
     typeName: 'Traktor',
     driverId: 'emp-f1-3',
+    // (mock) the owner's live register text for this tractor (Materials Stock Logic §6).
+    model: 'Trl-45',
   },
   {
     id: 'mc-f1-sprayer',
@@ -21,6 +24,7 @@ export const MACHINES: (MachineOption & { farmId: string })[] = [
     class: 'IMPLEMENT',
     typeName: 'Çiləyici',
     driverId: null,
+    model: null,
   },
   // (mock) one tractor on the second orchard (golden M1, PM:374), driven by a monthly-paid driver.
   {
@@ -30,6 +34,7 @@ export const MACHINES: (MachineOption & { farmId: string })[] = [
     class: 'SELF_PROPELLED',
     typeName: 'Traktor',
     driverId: 'emp-f2-2',
+    model: null,
   },
 ];
 

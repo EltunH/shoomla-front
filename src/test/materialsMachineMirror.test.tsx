@@ -1,0 +1,143 @@
+import { screen, within } from '@testing-library/react';
+import i18n from 'i18next';
+import { http, HttpResponse } from 'msw';
+import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
+import { ALL_FARMS } from '@/features/farm-scope';
+import { env } from '@/shared/config/env';
+import { MODULE_PATHS } from '@/shared/config/routes';
+import { renderApp, signInAs } from './renderApp';
+import { server } from './server';
+
+// S3 B10b (audit M-05, AN-176): the Texnika / Aqreqat cards open the «Reyestrə güzgü» machine list (inventory
+// docs/inventory/drafts/materials-machine-mirror.md, map wiki/prototype/Materials Stock Logic.md §5, §6, P:2921-2938,
+// P:11125-11133). Mock: Quba Bağı «Belarus MTZ-82» (Traktor, model Trl-45) and «Çiləyici» (implement, no model);
+// Şamaxı Bağı «Belarus MTZ-892» only.
+const t = i18n.t.bind(i18n);
+const MIRROR_SUB =
+  'Reyestrə güzgü — fiziki maşınlar anbar stoku kimi sayılmır (ikili uçotdan qaçış)';
+const EMPTY = 'Bu bağda texnika/aqreqat qeydi yoxdur — Texnika bölməsindən əlavə edin.';
+
+async function openStock(email = 'sahib@shoomla.az') {
+  signInAs(email);
+  const view = renderApp(MODULE_PATHS.materials);
+  await screen.findByText(t('materials.stock.footNote'));
+  return view;
+}
+const card = (label: string) => screen.getByRole('button', { name: new RegExp(`^${label}`) });
+const mirror = () => screen.findByRole('region', { name: /^(Texnika|Aqreqat)$/ });
+
+test('I-1, I-4, I-5: Texnika on: the card is active, the stock blocks go, the mirror shows its header', async () => {
+  const { user } = await openStock();
+  await user.click(card('Texnika'));
+  expect(card('Texnika')).toHaveAttribute('aria-pressed', 'true');
+  const box = within(await mirror());
+  expect(box.getByRole('heading', { name: 'Texnika' })).toBeVisible();
+  expect(box.getByText(MIRROR_SUB)).toBeVisible();
+  expect(screen.queryByText(t('materials.stock.value'))).toBeNull();
+  expect(screen.queryByRole('textbox', { name: t('materials.stock.searchLabel') })).toBeNull();
+  expect(screen.queryByText(t('materials.stock.footNote'))).toBeNull();
+  expect(
+    screen.queryByRole('button', {
+      name: new RegExp(`^${t('materials.stock.states.IN_STOCK.label')}`),
+    }),
+  ).toBeNull();
+});
+
+test('I-6 .. I-9: a row per machine of the kind: name, badge, «{type}[ · {model}] · {farm}», «Reyestrdə bax»', async () => {
+  const { user } = await openStock();
+  await user.click(card('Texnika'));
+  const box = within(await mirror());
+  const rows = box.getAllByRole('link');
+  expect(rows).toHaveLength(1);
+  expect(within(rows[0]!).getByText('Belarus MTZ-82')).toBeVisible();
+  expect(within(rows[0]!).getByText('Özügedən')).toBeVisible();
+  expect(within(rows[0]!).getByText('Traktor · Trl-45 · Quba Bağı')).toBeVisible();
+  expect(within(rows[0]!).getByText('Reyestrdə bax')).toBeVisible();
+  await user.click(card('Aqreqat'));
+  const implement = within(await screen.findByRole('region', { name: 'Aqreqat' }));
+  expect(implement.getByText('Çiləyici · Quba Bağı')).toBeVisible();
+  expect(implement.getByText('Aqreqat', { selector: 'span' })).toBeVisible();
+});
+
+test('I-2, I-3: the active card again → the stock back; Texnika then İnventar → İnventar', async () => {
+  const { user } = await openStock();
+  await user.click(card('Texnika'));
+  await mirror();
+  await user.click(card('Texnika'));
+  expect(await screen.findByText(t('materials.stock.footNote'))).toBeVisible();
+  expect(screen.queryByRole('region', { name: 'Texnika' })).toBeNull();
+  await user.click(card('Texnika'));
+  await mirror();
+  await user.click(card(t('materials.stock.categories.INVENTORY.label')));
+  expect(card(t('materials.stock.categories.INVENTORY.label'))).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  expect(card('Texnika')).toHaveAttribute('aria-pressed', 'false');
+  expect(screen.queryByRole('region', { name: 'Texnika' })).toBeNull();
+});
+
+test('I-1: a machine card clears the state card filter', async () => {
+  const { user } = await openStock();
+  const unusable = screen.getByRole('button', {
+    name: new RegExp(`^${t('materials.stock.states.UNUSABLE.label')}`),
+  });
+  await user.click(unusable);
+  expect(unusable).toHaveAttribute('aria-pressed', 'true');
+  await user.click(card('Texnika'));
+  await mirror();
+  await user.click(card('Texnika'));
+  await screen.findByText(t('materials.stock.footNote'));
+  expect(
+    screen.getByRole('button', {
+      name: new RegExp(`^${t('materials.stock.states.UNUSABLE.label')}`),
+    }),
+  ).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('I-10: a row opens the Texnika view', async () => {
+  const { user } = await openStock();
+  await user.click(card('Texnika'));
+  const box = within(await mirror());
+  await user.click(box.getByRole('link', { name: /^Belarus MTZ-82/ }));
+  expect(
+    await screen.findByRole('heading', { name: t('shell.nav.machinery'), level: 1 }),
+  ).toBeVisible();
+});
+
+test('I-11: no machine of the kind → the empty text', async () => {
+  useFarmScopeStore.setState({ selection: 'f2' });
+  const { user } = await openStock();
+  await user.click(card('Aqreqat'));
+  const box = within(await screen.findByRole('region', { name: 'Aqreqat' }));
+  expect(await box.findByText(EMPTY)).toBeVisible();
+  expect(box.queryAllByRole('link')).toHaveLength(0);
+});
+
+test('I-12: «Bütün bağlar» lists the machines of every farm with their farm', async () => {
+  useFarmScopeStore.setState({ selection: ALL_FARMS });
+  const { user } = await openStock();
+  await user.click(card('Texnika'));
+  const box = within(await mirror());
+  expect(await box.findByText('Traktor · Trl-45 · Quba Bağı')).toBeVisible();
+  expect(box.getByText('Traktor · Şamaxı Bağı')).toBeVisible();
+});
+
+test('I-13: a role without money sees the same rows', async () => {
+  const { user } = await openStock('operator@shoomla.az');
+  await user.click(card('Texnika'));
+  const box = within(await mirror());
+  expect(await box.findByText('Traktor · Trl-45 · Quba Bağı')).toBeVisible();
+});
+
+test('I-15: the list read fails → an error with retry', async () => {
+  server.use(
+    http.get(`${env.apiBaseUrl}/v1/machines`, () =>
+      HttpResponse.json({ error: { code: 'INTERNAL', message: 'boom' } }, { status: 500 }),
+    ),
+  );
+  const { user } = await openStock();
+  await user.click(card('Texnika'));
+  const box = within(await mirror());
+  expect(await box.findByRole('button', { name: t('common.actions.retry') })).toBeVisible();
+});

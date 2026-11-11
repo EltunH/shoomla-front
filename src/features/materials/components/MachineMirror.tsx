@@ -1,0 +1,90 @@
+import { ChevronRight, Tractor } from 'lucide-react';
+import { useId } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
+import { cn } from '@/shared/lib/cn';
+import { MODULE_PATHS } from '@/shared/config/routes';
+import { ErrorState, ListSkeleton } from '@/shared/ui';
+import { useMachinesQuery } from '../api/useMaterialsQueries';
+import type { MachineClass } from '../types';
+
+/**
+ * «Reyestrə güzgü» (P:2921-2938, P:11125-11133, map `Materials Stock Logic.md` §6): the machines of one kind in the farm
+ * scope, read from the machinery register (AN-176). Not stock: a row opens the machinery view, no machine picked.
+ */
+export function MachineMirror({
+  farmId,
+  machineClass,
+}: {
+  farmId: string | null;
+  machineClass: MachineClass;
+}) {
+  const { t } = useTranslation();
+  const titleId = useId();
+  const machines = useMachinesQuery(farmId);
+  const rows = machines.data?.filter((machine) => machine.class === machineClass) ?? [];
+
+  return (
+    <section
+      aria-labelledby={titleId}
+      className="mb-4 overflow-hidden rounded-card border border-border bg-surface"
+    >
+      <div className="flex items-center gap-[10px] border-b border-divider bg-warning-tint px-[18px] py-[13px]">
+        <Tractor aria-hidden className="size-[17px] flex-none text-warning" />
+        <div className="min-w-0 flex-1">
+          <h2 id={titleId} className="text-input font-bold text-ink">
+            {t(`materials.stock.categories.${machineClass}.label`)}
+          </h2>
+          <p className="text-[11px] text-subtle">{t('materials.stock.mirror.subtitle')}</p>
+        </div>
+      </div>
+      {machines.isError ? (
+        <div className="p-4">
+          <ErrorState error={machines.error} onRetry={() => void machines.refetch()} />
+        </div>
+      ) : !machines.data ? (
+        <div className="p-4">
+          <ListSkeleton rows={2} />
+        </div>
+      ) : rows.length === 0 ? (
+        <p className="p-[22px] text-center text-compact text-muted">
+          {t('materials.stock.mirror.empty')}
+        </p>
+      ) : (
+        rows.map((machine) => (
+          <Link
+            key={machine.id}
+            to={MODULE_PATHS.machinery}
+            className="flex items-center gap-3 border-t border-divider px-[18px] py-[13px] hover:bg-canvas"
+          >
+            <span className="flex size-[34px] flex-none items-center justify-center rounded-control bg-brand-50">
+              <Tractor aria-hidden className="size-[17px] text-brand-600" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="flex flex-wrap items-center gap-[7px]">
+                <span className="text-control font-semibold text-ink">{machine.name}</span>
+                <span
+                  className={cn(
+                    'inline-flex flex-none items-center gap-1 rounded-full px-[9px] py-0.5 text-caption font-bold',
+                    machine.class === 'IMPLEMENT'
+                      ? 'bg-warning-soft text-warning-strong'
+                      : 'bg-brand-100 text-brand-700',
+                  )}
+                >
+                  {t(`materials.stock.mirror.kinds.${machine.class}`)}
+                </span>
+              </span>
+              <span className="block text-[11px] text-subtle">
+                {[machine.typeName, machine.model, machine.farmName].filter(Boolean).join(' · ')}
+              </span>
+            </span>
+            <span className="inline-flex flex-none items-center gap-[5px] text-badge font-semibold text-info">
+              {t('materials.stock.mirror.open')}
+              <ChevronRight aria-hidden className="size-[14px] rtl:-scale-x-100" />
+            </span>
+          </Link>
+        ))
+      )}
+    </section>
+  );
+}

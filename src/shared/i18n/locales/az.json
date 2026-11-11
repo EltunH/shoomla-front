@@ -1634,6 +1634,15 @@
       "line": "{{name}} · {{date}}",
       "perUnit": "{{price}}/{{unit}}",
       "footNote": "Yararsız kimi işarələnməyən material sistemdə mövcud görünür — anbar yoxlamasında uyğunsuzluq yaranar. Anbara baxılarkən kvartal səviyyəsi yetərlidir; konkret cərgədə onun tam material siyahısı görünür.",
+      "mirror": {
+        "subtitle": "Reyestrə güzgü — fiziki maşınlar anbar stoku kimi sayılmır (ikili uçotdan qaçış)",
+        "empty": "Bu bağda texnika/aqreqat qeydi yoxdur — Texnika bölməsindən əlavə edin.",
+        "open": "Reyestrdə bax",
+        "kinds": {
+          "SELF_PROPELLED": "Özügedən",
+          "IMPLEMENT": "Aqreqat"
+        }
+      },
       "bulkPriceButton": "Toplu qiymət ver",
       "transfer": "Transfer",
       "count": "Sayım",

@@ -1634,6 +1634,15 @@
       "line": "{{name}} · {{date}}",
       "perUnit": "{{price}}/{{unit}}",
       "footNote": "Material not marked as unusable still shows as available — the stock check will not match. Looking at the stock, the section level is enough; a specific row shows its full material list.",
+      "mirror": {
+        "subtitle": "Register mirror — physical machines are not counted as stock (no double accounting)",
+        "empty": "No machinery or implement in this orchard — add it in the Machinery section.",
+        "open": "Open in the register",
+        "kinds": {
+          "SELF_PROPELLED": "Self-propelled",
+          "IMPLEMENT": "Implement"
+        }
+      },
       "bulkPriceButton": "Set bulk prices",
       "transfer": "Transfer",
       "count": "Count",

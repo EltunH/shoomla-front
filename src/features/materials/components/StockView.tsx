@@ -20,7 +20,7 @@ import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney, formatQuantity } from '@/shared/lib/format';
-import { ComingSoon, EmptyState, ErrorState, ListSkeleton } from '@/shared/ui';
+import { EmptyState, ErrorState, ListSkeleton } from '@/shared/ui';
 import {
   useBatchesQuery,
   useDisposalsQuery,
@@ -31,6 +31,7 @@ import {
 import type { MachineClass, MaterialCategory, StockRow, StockSummary } from '../types';
 import { BulkPriceDialog } from './BulkPriceDialog';
 import { FieldOrphanDialog, type FieldOrphan } from './FieldOrphanDialog';
+import { MachineMirror } from './MachineMirror';
 import { StockGroup, type StockLine, type StockMaterialRow } from './StockGroup';
 import { StocktakeDialog } from './StocktakeDialog';
 import { TransferDialog } from './TransferDialog';
@@ -167,6 +168,8 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
   const disposals = useDisposalsQuery(farmId);
   const field = useFieldQuery(farmId);
   const [category, setCategory] = useState<MaterialCategory | null>(null);
+  // Texnika / Aqreqat open the register mirror instead of the stock blocks (`matCatMachine`, P:2921, P:11125).
+  const [machine, setMachine] = useState<MachineClass | null>(null);
   const [stateFilter, setStateFilter] = useState<State | null>(null);
   const [search, setSearch] = useState('');
 
@@ -340,6 +343,7 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
               aria-pressed={isActive}
               onClick={() => {
                 setCategory(isActive ? null : id);
+                setMachine(null);
                 setStateFilter(null);
               }}
               className={cn(cardClasses(accent, isActive), 'px-[14px] py-3')}
@@ -367,190 +371,209 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
         {MACHINE_CARDS.map(({ id, icon, accent }) => {
           const item = figures.machines.find((entry) => entry.class === id);
           const total = item?.purchaseTotal;
+          const isActive = machine === id;
           return (
-            // The machinery mirror V2 (P:2880-2897) is not built yet: the card shows its figures only.
-            <ComingSoon key={id} className="*:flex-1">
-              <button
-                type="button"
-                disabled
-                className={cn(cardClasses(accent, false), 'px-[14px] py-3')}
-              >
-                <span className="flex items-center gap-[10px]">
-                  <CardTile icon={icon} accent={accent} size="sm" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-body font-bold text-ink">
-                      {t(`materials.stock.categories.${id}.label`)}
-                    </span>
-                    <span className="block text-caption text-subtle">
-                      {t('materials.stock.machinesOf', {
-                        count: item?.count ?? 0,
-                        description: t(`materials.stock.categories.${id}.description`),
-                      })}
-                    </span>
-                  </span>
-                </span>
-                <span className="mt-[9px] block text-card-title font-bold text-ink tnum">
-                  {total === null || total === undefined ? '' : formatMoney(total)}
-                </span>
-              </button>
-            </ComingSoon>
-          );
-        })}
-      </div>
-
-      {figures.valueInStock !== null && figures.valueInStock !== undefined && (
-        <div className="mb-[14px] flex flex-wrap items-center gap-[10px] rounded-card-sm border border-border bg-surface px-4 py-3">
-          <Banknote aria-hidden className="size-4 shrink-0 text-brand-600" />
-          <span className="text-body font-bold text-ink">{t('materials.stock.value')}</span>
-          <span className="text-input font-bold text-brand-700 tnum">
-            {formatMoney(figures.valueInStock)}
-          </span>
-          <span className="text-badge text-subtle">
-            {t('materials.stock.priced', { count: figures.pricedBatchCount ?? 0 })}
-            {unpricedCount > 0 &&
-              ` · ${t('materials.stock.unpricedOut', { count: unpricedCount })}`}
-          </span>
-        </div>
-      )}
-
-      <div className="mb-[18px] grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-[14px]">
-        {STATE_CARDS.filter((id) => id !== 'IN_FIELD' || showsFieldState).map((id) => {
-          const { icon, accent } = STATES[id];
-          const body = (
-            <span className="flex items-center gap-[11px]">
-              <CardTile icon={icon} accent={accent} size="md" />
-              <span className="min-w-0 flex-1">
-                <span className="block text-control font-semibold text-ink">
-                  {t(`materials.stock.states.${id}.label`)}
-                </span>
-                <span className="block text-badge text-subtle">
-                  {t(`materials.stock.states.${id}.description`)}
-                </span>
-              </span>
-              <span className={cn('text-[20px] font-bold tnum', accent.text)}>
-                {stateCounts?.[id] ?? '—'}
-              </span>
-            </span>
-          );
-          const isActive = stateFilter === id;
-          return (
+            // P:11121: the card picks the mirror (again: off) and clears the state card filter.
             <button
               key={id}
               type="button"
               aria-pressed={isActive}
-              onClick={() => setStateFilter(isActive ? null : id)}
-              className={cn(cardClasses(accent, isActive), 'px-4 py-[14px]')}
+              onClick={() => {
+                setMachine(isActive ? null : id);
+                setCategory(null);
+                setStateFilter(null);
+              }}
+              className={cn(cardClasses(accent, isActive), 'px-[14px] py-3')}
             >
-              {body}
+              <span className="flex items-center gap-[10px]">
+                <CardTile icon={icon} accent={accent} size="sm" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-body font-bold text-ink">
+                    {t(`materials.stock.categories.${id}.label`)}
+                  </span>
+                  <span className="block text-caption text-subtle">
+                    {t('materials.stock.machinesOf', {
+                      count: item?.count ?? 0,
+                      description: t(`materials.stock.categories.${id}.description`),
+                    })}
+                  </span>
+                </span>
+              </span>
+              <span className="mt-[9px] block text-card-title font-bold text-ink tnum">
+                {total === null || total === undefined ? '' : formatMoney(total)}
+              </span>
             </button>
           );
         })}
       </div>
 
-      {seesMoney && pricelessCount > 0 && (
-        <div className="mb-4 flex flex-wrap items-center gap-[10px] rounded-card-sm border border-warning-border bg-warning-tint px-4 py-3">
-          <Tag aria-hidden className="size-4 shrink-0 text-warning-accent" />
-          <span className="min-w-[200px] flex-1 text-compact font-semibold text-warning-strong">
-            {t('materials.stock.unpricedBanner', { count: pricelessCount })}
-          </span>
-          {canWrite && farmId && (
-            <button
-              type="button"
-              onClick={() => setIsPricing(true)}
-              className="flex-none rounded-control bg-warning-accent px-[14px] py-2 text-compact font-semibold text-white hover:brightness-95 pointer-coarse:min-h-11"
-            >
-              {t('materials.stock.bulkPriceButton')}
-            </button>
-          )}
-        </div>
-      )}
-      {transferring && farmId && (
-        <TransferDialog
-          farmId={farmId}
-          material={
-            stock.data.find((row) => row.materialId === transferring.materialId) ?? transferring
-          }
-          onClose={() => setTransferring(null)}
-        />
-      )}
-      {isPricing && farmId && (
-        <BulkPriceDialog
-          farmId={farmId}
-          farmName={farms.find((farm) => farm.id === farmId)?.name ?? ''}
-          onClose={() => setIsPricing(false)}
-        />
-      )}
-
-      <div className="mb-4 flex flex-wrap items-center gap-[10px] rounded-card-sm border border-border bg-surface px-[14px] py-[10px] focus-within:border-brand-400">
-        <Search aria-hidden className="size-[15px] shrink-0 text-subtle" />
-        <input
-          type="text"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          aria-label={t('materials.stock.searchLabel')}
-          placeholder={t(seesMoney ? 'materials.stock.search' : 'materials.stock.searchNoMoney')}
-          className="min-w-[180px] flex-1 bg-transparent text-body text-ink outline-none placeholder:text-subtle"
-        />
-        {search && (
-          <button
-            type="button"
-            onClick={() => setSearch('')}
-            className="inline-flex shrink-0 items-center gap-[5px] rounded-lg border border-border bg-surface px-[11px] py-[6px] text-label font-semibold text-ink-3"
-          >
-            <X aria-hidden className="size-3" />
-            {t('common.actions.clear')}
-          </button>
-        )}
-      </div>
-
-      {shownGroups.length === 0 ? (
-        <div className="mb-4">
-          <EmptyState title={t('materials.stock.noMatch')} />
-        </div>
+      {machine ? (
+        <MachineMirror farmId={farmId} machineClass={machine} />
       ) : (
-        shownGroups.map(({ state, rows }) => {
-          const { icon: Icon, accent } = STATES[state];
-          return (
-            <StockGroup
-              key={state}
-              icon={<Icon aria-hidden className="size-[18px]" />}
-              tileClassName={accent.tile}
-              label={t(`materials.stock.states.${state}.label`)}
-              description={t(`materials.stock.states.${state}.description`)}
-              count={query ? null : (stateCounts?.[state] ?? null)}
-              rows={rows}
-              renderActions={state === 'IN_STOCK' && canWrite && farmId ? stockActions : undefined}
-              // The orphan pills: writers with one farm (P:2996, P:10146).
-              onOrphan={
-                state === 'IN_FIELD' && canWrite && farmId
-                  ? (orphan, action) => setMoving({ orphan, action })
-                  : undefined
+        <>
+          {figures.valueInStock !== null && figures.valueInStock !== undefined && (
+            <div className="mb-[14px] flex flex-wrap items-center gap-[10px] rounded-card-sm border border-border bg-surface px-4 py-3">
+              <Banknote aria-hidden className="size-4 shrink-0 text-brand-600" />
+              <span className="text-body font-bold text-ink">{t('materials.stock.value')}</span>
+              <span className="text-input font-bold text-brand-700 tnum">
+                {formatMoney(figures.valueInStock)}
+              </span>
+              <span className="text-badge text-subtle">
+                {t('materials.stock.priced', { count: figures.pricedBatchCount ?? 0 })}
+                {unpricedCount > 0 &&
+                  ` · ${t('materials.stock.unpricedOut', { count: unpricedCount })}`}
+              </span>
+            </div>
+          )}
+
+          <div className="mb-[18px] grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-[14px]">
+            {STATE_CARDS.filter((id) => id !== 'IN_FIELD' || showsFieldState).map((id) => {
+              const { icon, accent } = STATES[id];
+              const body = (
+                <span className="flex items-center gap-[11px]">
+                  <CardTile icon={icon} accent={accent} size="md" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-control font-semibold text-ink">
+                      {t(`materials.stock.states.${id}.label`)}
+                    </span>
+                    <span className="block text-badge text-subtle">
+                      {t(`materials.stock.states.${id}.description`)}
+                    </span>
+                  </span>
+                  <span className={cn('text-[20px] font-bold tnum', accent.text)}>
+                    {stateCounts?.[id] ?? '—'}
+                  </span>
+                </span>
+              );
+              const isActive = stateFilter === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={isActive}
+                  onClick={() => setStateFilter(isActive ? null : id)}
+                  className={cn(cardClasses(accent, isActive), 'px-4 py-[14px]')}
+                >
+                  {body}
+                </button>
+              );
+            })}
+          </div>
+
+          {seesMoney && pricelessCount > 0 && (
+            <div className="mb-4 flex flex-wrap items-center gap-[10px] rounded-card-sm border border-warning-border bg-warning-tint px-4 py-3">
+              <Tag aria-hidden className="size-4 shrink-0 text-warning-accent" />
+              <span className="min-w-[200px] flex-1 text-compact font-semibold text-warning-strong">
+                {t('materials.stock.unpricedBanner', { count: pricelessCount })}
+              </span>
+              {canWrite && farmId && (
+                <button
+                  type="button"
+                  onClick={() => setIsPricing(true)}
+                  className="flex-none rounded-control bg-warning-accent px-[14px] py-2 text-compact font-semibold text-white hover:brightness-95 pointer-coarse:min-h-11"
+                >
+                  {t('materials.stock.bulkPriceButton')}
+                </button>
+              )}
+            </div>
+          )}
+          {transferring && farmId && (
+            <TransferDialog
+              farmId={farmId}
+              material={
+                stock.data.find((row) => row.materialId === transferring.materialId) ?? transferring
               }
+              onClose={() => setTransferring(null)}
             />
-          );
-        })
-      )}
+          )}
+          {isPricing && farmId && (
+            <BulkPriceDialog
+              farmId={farmId}
+              farmName={farms.find((farm) => farm.id === farmId)?.name ?? ''}
+              onClose={() => setIsPricing(false)}
+            />
+          )}
 
-      {moving && farmId && (
-        <FieldOrphanDialog
-          farmId={farmId}
-          farmName={farms.find((farm) => farm.id === farmId)?.name ?? ''}
-          action={moving.action}
-          orphan={moving.orphan}
-          onClose={() => setMoving(null)}
-        />
-      )}
+          <div className="mb-4 flex flex-wrap items-center gap-[10px] rounded-card-sm border border-border bg-surface px-[14px] py-[10px] focus-within:border-brand-400">
+            <Search aria-hidden className="size-[15px] shrink-0 text-subtle" />
+            <input
+              type="text"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              aria-label={t('materials.stock.searchLabel')}
+              placeholder={t(
+                seesMoney ? 'materials.stock.search' : 'materials.stock.searchNoMoney',
+              )}
+              className="min-w-[180px] flex-1 bg-transparent text-body text-ink outline-none placeholder:text-subtle"
+            />
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch('')}
+                className="inline-flex shrink-0 items-center gap-[5px] rounded-lg border border-border bg-surface px-[11px] py-[6px] text-label font-semibold text-ink-3"
+              >
+                <X aria-hidden className="size-3" />
+                {t('common.actions.clear')}
+              </button>
+            )}
+          </div>
 
-      {counting && farmId && (
-        <StocktakeDialog farmId={farmId} row={counting} onClose={() => setCountOpenedOn(null)} />
-      )}
+          {shownGroups.length === 0 ? (
+            <div className="mb-4">
+              <EmptyState title={t('materials.stock.noMatch')} />
+            </div>
+          ) : (
+            shownGroups.map(({ state, rows }) => {
+              const { icon: Icon, accent } = STATES[state];
+              return (
+                <StockGroup
+                  key={state}
+                  icon={<Icon aria-hidden className="size-[18px]" />}
+                  tileClassName={accent.tile}
+                  label={t(`materials.stock.states.${state}.label`)}
+                  description={t(`materials.stock.states.${state}.description`)}
+                  count={query ? null : (stateCounts?.[state] ?? null)}
+                  rows={rows}
+                  renderActions={
+                    state === 'IN_STOCK' && canWrite && farmId ? stockActions : undefined
+                  }
+                  // The orphan pills: writers with one farm (P:2996, P:10146).
+                  onOrphan={
+                    state === 'IN_FIELD' && canWrite && farmId
+                      ? (orphan, action) => setMoving({ orphan, action })
+                      : undefined
+                  }
+                />
+              );
+            })
+          )}
 
-      <div className="flex items-start gap-[10px] rounded-card-sm border border-warning-border bg-warning-tint px-[18px] py-[14px]">
-        <Info aria-hidden className="mt-px size-[17px] shrink-0 text-warning-accent" />
-        <p className="text-compact leading-normal text-warning-strong">
-          {t('materials.stock.footNote')}
-        </p>
-      </div>
+          {moving && farmId && (
+            <FieldOrphanDialog
+              farmId={farmId}
+              farmName={farms.find((farm) => farm.id === farmId)?.name ?? ''}
+              action={moving.action}
+              orphan={moving.orphan}
+              onClose={() => setMoving(null)}
+            />
+          )}
+
+          {counting && farmId && (
+            <StocktakeDialog
+              farmId={farmId}
+              row={counting}
+              onClose={() => setCountOpenedOn(null)}
+            />
+          )}
+
+          <div className="flex items-start gap-[10px] rounded-card-sm border border-warning-border bg-warning-tint px-[18px] py-[14px]">
+            <Info aria-hidden className="mt-px size-[17px] shrink-0 text-warning-accent" />
+            <p className="text-compact leading-normal text-warning-strong">
+              {t('materials.stock.footNote')}
+            </p>
+          </div>
+        </>
+      )}
     </>
   );
 }
