@@ -152,8 +152,8 @@ test('I-22: a failed types read shows an error with retry', async () => {
 
 test('G-1: the later blocks show «Tezliklə» with their heads (AN-90)', async () => {
   await openTara();
-  // The balance block is built in S3 B11b (materialsTaraBalance.test.tsx).
-  for (const name of ['Bağlararası köçürmə', 'Qəbz jurnalı']) {
+  // The balance block is built in S3 B11b, the journal in S3 B11c.
+  for (const name of ['Bağlararası köçürmə']) {
     const block = within(screen.getByRole('heading', { name }).closest('section')!);
     expect(block.getByText(t('common.soon'), { selector: 'span:not(.sr-only)' })).toBeVisible();
   }

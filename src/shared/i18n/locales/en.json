@@ -1857,6 +1857,63 @@
         "farmScope": "{{farm}}'s tara",
         "allFarms": "all orchards",
         "empty": "No balance for this type — all at zero."
+      },
+      "kinds": {
+        "alis": "Purchase",
+        "satis": "Out with a sale",
+        "gonder": "Sent",
+        "qayit": "Returned",
+        "qaldi": "Kept by them",
+        "itki": "Loss",
+        "kocur": "Transfer",
+        "sayim": "Count"
+      },
+      "journal": {
+        "counter": "{{shown}} / {{total}} receipts",
+        "search": "search: №, type, party, note…",
+        "allKinds": "Kind — all",
+        "allTypes": "Tara — all",
+        "from": "From date",
+        "to": "To date",
+        "clear": "Clear the filter",
+        "none": "No receipts.",
+        "noMatch": "No receipt matches the filter.",
+        "return": "Return",
+        "columns": {
+          "doc": "DOC",
+          "date": "DATE",
+          "kind": "KIND",
+          "type": "TARA",
+          "qty": "QTY",
+          "route": "FROM → TO",
+          "deposit": "DEPOSIT",
+          "note": "NOTE"
+        },
+        "more_one": "Show more ({{count}} left)",
+        "more_other": "Show more ({{count}} left)"
+      },
+      "receipt": {
+        "title": "Tara receipt — {{id}}",
+        "doc": "Document №",
+        "date": "Date",
+        "kind": "Receipt kind",
+        "return": "Return (between orchards)",
+        "type": "Tara type",
+        "counted": "Count — counted",
+        "difference": "Count — difference",
+        "qty": "Quantity",
+        "from": "From",
+        "to": "To",
+        "deposit": "Deposit",
+        "value": "Value (at the catalogue price)",
+        "money": "Money record",
+        "moneyIncome": "Income written — {{docNo}}",
+        "moneyExpense": "Written to the cost price — {{docNo}}",
+        "moneyNone": "NOT WRITTEN — the value above is information only (declined in the form)",
+        "moneyNoneLeft": "NOT WRITTEN — the value above is information only (declined in the form; write it with Income → Service/Other if needed)",
+        "note": "Note / reason",
+        "who": "Written by",
+        "when": "When"
       }
     },
     "transfer": {

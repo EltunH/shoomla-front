@@ -29,6 +29,8 @@ const WIDTHS = {
   lock: 'max-w-[540px]',
   // Tara «{type} — harada nə qədər» (P:3535).
   taraPlaces: 'max-w-[500px]',
+  // Tara «Tara qəbzi — {id}» (P:6428).
+  taraReceipt: 'max-w-[580px]',
   wide: 'max-w-[420px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]',
 } as const;
 

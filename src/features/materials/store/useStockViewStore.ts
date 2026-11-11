@@ -18,6 +18,8 @@ type StockView = {
   /** Tara balance place search and type filter (`taraMatQ`, `taraMatT`, P:11534-11535). */
   taraSearch: string;
   taraTypeId: string;
+  /** Tara journal filters and page size (`taraQ`, `taraFK`, `taraFT`, `taraD1`, `taraD2`, `taraLim`, P:11575-11584). */
+  journal: { q: string; kind: string; typeId: string; from: string; to: string; limit: number };
 };
 
 const EMPTY: StockView = {
@@ -28,6 +30,7 @@ const EMPTY: StockView = {
   search: '',
   taraSearch: '',
   taraTypeId: '',
+  journal: { q: '', kind: '', typeId: '', from: '', to: '', limit: 30 },
 };
 
 /**

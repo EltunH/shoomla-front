@@ -59,6 +59,7 @@ afterEach(() => {
     search: '',
     taraSearch: '',
     taraTypeId: '',
+    journal: { q: '', kind: '', typeId: '', from: '', to: '', limit: 30 },
   });
   usePlantingDraftStore.setState({ draft: null });
   localStorage.clear();

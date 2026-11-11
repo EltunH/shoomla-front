@@ -1857,6 +1857,63 @@
         "farmScope": "{{farm}}-nın tarası",
         "allFarms": "bütün bağlar",
         "empty": "Bu növdə balans yoxdur — hamısı sıfırdadır."
+      },
+      "kinds": {
+        "alis": "Alış",
+        "satis": "Satışla çıxış",
+        "gonder": "Göndərmə",
+        "qayit": "Qayıtma",
+        "qaldi": "Onlarda qaldı",
+        "itki": "İtki",
+        "kocur": "Köçürmə",
+        "sayim": "Sayım"
+      },
+      "journal": {
+        "counter": "{{shown}} / {{total}} qəbz",
+        "search": "axtar: №, növ, tərəf, qeyd…",
+        "allKinds": "Növ — hamısı",
+        "allTypes": "Tara — hamısı",
+        "from": "Tarixdən",
+        "to": "Tarixədək",
+        "clear": "Filtri təmizlə",
+        "none": "Qəbz yoxdur.",
+        "noMatch": "Filtrə uyğun qəbz tapılmadı.",
+        "return": "Qaytarma",
+        "columns": {
+          "doc": "SƏNƏD",
+          "date": "TARİX",
+          "kind": "QƏBZ NÖVÜ",
+          "type": "TARA",
+          "qty": "SAY",
+          "route": "HARADAN → HARA",
+          "deposit": "DEPOZİT",
+          "note": "QEYD"
+        },
+        "more_one": "Daha çox göstər ({{count}} qalır)",
+        "more_other": "Daha çox göstər ({{count}} qalır)"
+      },
+      "receipt": {
+        "title": "Tara qəbzi — {{id}}",
+        "doc": "Sənəd №",
+        "date": "Tarix",
+        "kind": "Qəbz növü",
+        "return": "Qaytarma (bağlararası)",
+        "type": "Tara növü",
+        "counted": "Sayım — fakt",
+        "difference": "Sayım — fərq",
+        "qty": "Say",
+        "from": "Haradan",
+        "to": "Hara",
+        "deposit": "Depozit",
+        "value": "Dəyər (kataloq qiyməti ilə)",
+        "money": "Pul qeydi",
+        "moneyIncome": "Gəlir yazılıb — {{docNo}}",
+        "moneyExpense": "Mayaya yazılıb — {{docNo}}",
+        "moneyNone": "YAZILMAYIB — yuxarıdakı dəyər yalnız məlumatdır (açılan formda imtina edilib)",
+        "moneyNoneLeft": "YAZILMAYIB — yuxarıdakı dəyər yalnız məlumatdır (açılan formda imtina edilib; istəsəniz Gəlir → Xidmət/Digər ilə yazın)",
+        "note": "Qeyd / səbəb",
+        "who": "Yazan",
+        "when": "Nə vaxt"
       }
     },
     "transfer": {

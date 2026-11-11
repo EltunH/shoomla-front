@@ -1,0 +1,195 @@
+import { act, screen, within } from '@testing-library/react';
+import i18n from 'i18next';
+import { http, HttpResponse } from 'msw';
+import { ALL_FARMS } from '@/features/farm-scope';
+import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
+import { db } from '@/mocks/db';
+import { env } from '@/shared/config/env';
+import { MODULE_PATHS } from '@/shared/config/routes';
+import { renderApp, signInAs } from './renderApp';
+import { server } from './server';
+
+// S3 B11c (audit M-02, AN-90): «Qəbz jurnalı» and «Tara qəbzi — {id}» (inventory
+// docs/inventory/drafts/materials-tara-journal.md, maps wiki/prototype/Materials Tara Logic.md §10, Materials Tara Modals
+// Logic.md §3). Mock seed: 32 receipts; Quba Bağı is on a side of 18 (TA-001..007, 009, 011..020); Şamaxı Bağı has
+// TA-008, 010, 012, 013 and twelve «Bim» receipts that cancel out (TA-021..032).
+const t = i18n.t.bind(i18n);
+const plain = (text: string | null | undefined) => (text ?? '').replace(/[  ]/g, ' ');
+const INTRO =
+  'Hərəkət yalnız qəbzlə («Yeni tara qəbzi» — yuxarı sağda) — düzəliş əks qəbzdir; sayımda cəmi yazırsınız, fərqi sistem tapır.';
+
+async function openTara(email = 'sahib@shoomla.az') {
+  signInAs(email);
+  const view = renderApp(MODULE_PATHS.materials);
+  await screen.findByText(t('materials.stock.footNote'));
+  await view.user.click(screen.getByRole('button', { name: 'Tara' }));
+  await screen.findByText(INTRO);
+  return view;
+}
+const journal = async () =>
+  within((await screen.findByRole('heading', { name: 'Qəbz jurnalı' })).closest('section')!);
+const ids = async () => {
+  const card = await journal();
+  return card
+    .queryAllByRole('row')
+    .slice(1)
+    .map((row) => within(row).getAllByRole('cell')[0]!.textContent);
+};
+const counter = async () => plain((await (await journal()).findByText(/ qəbz$/)).textContent);
+
+test("I-1, I-2, I-9 .. I-12: the farm's receipts newest first with the counter and the cells", async () => {
+  await openTara();
+  expect(await counter()).toBe('18 / 32 qəbz');
+  const list = await ids();
+  expect(list.slice(0, 2)).toEqual(['TA-015', 'TA-020']);
+  expect(list.slice(-3)).toEqual(['TA-003', 'TA-002', 'TA-001']);
+  const card = await journal();
+  const first = within(card.getAllByRole('row')[1]!)
+    .getAllByRole('cell')
+    .map((cell) => plain(cell.textContent));
+  expect(first.slice(2)).toEqual([
+    'Göndərmə',
+    'Plastik yeşik',
+    '5 ədəd',
+    'Quba Bağı → Bakı Marketləri ASC',
+    '—',
+    '',
+  ]);
+  const count = card.getAllByRole('row').find((row) => row.textContent.startsWith('TA-011'))!;
+  expect(plain(within(count).getAllByRole('cell')[4]!.textContent)).toBe('580 (−20)');
+  const deposit = card.getAllByRole('row').find((row) => row.textContent.startsWith('TA-004'))!;
+  expect(plain(within(deposit).getAllByRole('cell')[6]!.textContent)).toBe('150 ₼');
+  expect(card.getByRole('table')).toHaveClass('min-w-[880px]');
+});
+
+test('I-3 .. I-8: search, kind, type and date filters; «Filtri təmizlə»; the empty texts', async () => {
+  const { user } = await openTara();
+  const card = await journal();
+  await card.findAllByRole('row');
+  const search = card.getByRole('textbox', { name: 'axtar: №, növ, tərəf, qeyd…' });
+  await user.type(search, 'TA-01');
+  expect(await counter()).toBe('9 / 32 qəbz');
+  await user.clear(search);
+  await user.type(search, 'BAKI');
+  expect(await ids()).toEqual(['TA-015', 'TA-007', 'TA-004']);
+  await user.click(card.getByRole('button', { name: 'Filtri təmizlə' }));
+  expect(search).toHaveValue('');
+  await user.selectOptions(card.getByRole('combobox', { name: 'Növ — hamısı' }), 'sayim');
+  expect(await ids()).toEqual(['TA-011']);
+  await user.selectOptions(card.getByRole('combobox', { name: 'Növ — hamısı' }), '');
+  await user.selectOptions(card.getByRole('combobox', { name: 'Tara — hamısı' }), 'tt-f1-pallet');
+  expect(await ids()).toEqual(['TA-014', 'TA-005', 'TA-002']);
+  await user.click(card.getByRole('button', { name: 'Filtri təmizlə' }));
+  expect(card.queryByRole('button', { name: 'Filtri təmizlə' })).toBeNull();
+  await user.type(card.getByLabelText('Tarixdən'), '2026-09-01');
+  await user.type(card.getByLabelText('Tarixədək'), '2026-09-30');
+  expect(await ids()).toEqual(['TA-013', 'TA-012', 'TA-011', 'TA-009']);
+  await user.clear(card.getByLabelText('Tarixədək'));
+  await user.type(card.getByLabelText('Tarixədək'), '2026-08-01');
+  expect(await card.findByText('Filtrə uyğun qəbz tapılmadı.')).toBeVisible();
+  expect(await counter()).toBe('0 / 32 qəbz');
+});
+
+test('I-8: no receipt at all → «Qəbz yoxdur.»', async () => {
+  db.taraMoves = [];
+  await openTara();
+  expect(await (await journal()).findByText('Qəbz yoxdur.')).toBeVisible();
+});
+
+test('I-13: «Bütün bağlar» shows 30 of 32 and «Daha çox göstər (2 qalır)» adds the rest', async () => {
+  useFarmScopeStore.setState({ selection: ALL_FARMS });
+  const { user } = await openTara();
+  expect(await counter()).toBe('30 / 32 qəbz');
+  const card = await journal();
+  await user.click(card.getByRole('button', { name: 'Daha çox göstər (2 qalır)' }));
+  expect(await counter()).toBe('32 / 32 qəbz');
+  expect(card.queryByRole('button', { name: /Daha çox göstər/ })).toBeNull();
+});
+
+test('I-10: a transfer back shows the «Qaytarma» chip', async () => {
+  db.taraMoves = db.taraMoves.map((move) => (move.id === 'TA-013' ? { ...move, ret: true } : move));
+  await openTara();
+  const card = await journal();
+  const row = (await card.findAllByRole('row')).find((item) =>
+    item.textContent.startsWith('TA-013'),
+  )!;
+  expect(within(row).getByText('Qaytarma')).toBeVisible();
+});
+
+test('I-14 .. I-17: a row opens «Tara qəbzi — {id}» with the backend value; Escape keeps it', async () => {
+  const { user } = await openTara();
+  const card = await journal();
+  const rowOf = async (id: string) =>
+    (await card.findAllByRole('row')).find((item) => item.textContent.startsWith(id))!;
+  await user.click(await rowOf('TA-011'));
+  let dialog = within(await screen.findByRole('dialog', { name: 'Tara qəbzi — TA-011' }));
+  const pairs = () => dialog.getAllByRole('listitem').map((item) => plain(item.textContent));
+  expect(pairs()).toEqual(
+    expect.arrayContaining([
+      'Qəbz növüSayım',
+      'Tara növüBim (ədəd)',
+      'Sayım — fakt580 ədəd',
+      'Sayım — fərq−20 ədəd',
+      'HaradanQuba Bağı',
+      'Hara—',
+      'Dəyər (kataloq qiyməti ilə)20 ₼',
+      'YazanElçin Şəfa',
+    ]),
+  );
+  await user.keyboard('{Escape}');
+  expect(screen.getByRole('dialog', { name: 'Tara qəbzi — TA-011' })).toBeVisible();
+  await user.click(dialog.getByRole('button', { name: 'Bağla' }));
+  await user.click(await rowOf('TA-004'));
+  dialog = within(await screen.findByRole('dialog', { name: 'Tara qəbzi — TA-004' }));
+  expect(pairs()).toEqual(
+    expect.arrayContaining(['Depozit150 ₼', 'Dəyər (kataloq qiyməti ilə)150 ₼', 'Say50 ədəd']),
+  );
+  await user.click(dialog.getByRole('button', { name: 'Bağla' }));
+  await user.click(await rowOf('TA-006'));
+  dialog = within(await screen.findByRole('dialog', { name: 'Tara qəbzi — TA-006' }));
+  expect(pairs()).toContain(
+    'Pul qeydiYAZILMAYIB — yuxarıdakı dəyər yalnız məlumatdır (açılan formda imtina edilib)',
+  );
+  await user.click(dialog.getByRole('button', { name: 'Bağla' }));
+  await user.click(await rowOf('TA-014'));
+  dialog = within(await screen.findByRole('dialog', { name: 'Tara qəbzi — TA-014' }));
+  expect(pairs()).toContain(
+    'Pul qeydiYAZILMAYIB — yuxarıdakı dəyər yalnız məlumatdır (açılan formda imtina edilib; istəsəniz Gəlir → Xidmət/Digər ilə yazın)',
+  );
+  expect(pairs()).toContain('Qeyd / səbəbOnlarda qaldı — sındırılıb');
+});
+
+test('I-18, I-12: a role without money: no deposit and no value', async () => {
+  const { user } = await openTara('operator@shoomla.az');
+  const card = await journal();
+  const row = (await card.findAllByRole('row')).find((item) =>
+    item.textContent.startsWith('TA-004'),
+  )!;
+  expect(plain(within(row).getAllByRole('cell')[6]!.textContent)).toBe('—');
+  await user.click(row);
+  const dialog = within(await screen.findByRole('dialog', { name: 'Tara qəbzi — TA-004' }));
+  expect(dialog.queryByText('Depozit')).toBeNull();
+  expect(dialog.queryByText('Dəyər (kataloq qiyməti ilə)')).toBeNull();
+});
+
+test('I-19: the journal filters survive a farm switch', async () => {
+  const { user } = await openTara();
+  const card = await journal();
+  await card.findAllByRole('row');
+  await user.selectOptions(card.getByRole('combobox', { name: 'Növ — hamısı' }), 'sayim');
+  act(() => useFarmScopeStore.getState().select('f2'));
+  act(() => useFarmScopeStore.getState().select('f1'));
+  expect((await journal()).getByRole('combobox', { name: 'Növ — hamısı' })).toHaveValue('sayim');
+});
+
+test('I-20: a failed journal read shows an error with retry', async () => {
+  server.use(
+    http.get(`${env.apiBaseUrl}/v1/tara/receipts`, () =>
+      HttpResponse.json({ error: { code: 'INTERNAL', message: 'boom' } }, { status: 500 }),
+    ),
+  );
+  await openTara();
+  expect(
+    await (await journal()).findByRole('button', { name: t('common.actions.retry') }),
+  ).toBeVisible();
+});

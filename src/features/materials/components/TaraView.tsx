@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Box, Pencil, Receipt, Trash2 } from 'lucide-react';
+import { ArrowLeftRight, Box, Pencil, Trash2 } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessageKey } from '@/shared/api';
@@ -13,6 +13,7 @@ import {
   type TaraTypeRow,
 } from '../api/taraApi';
 import { TaraBalanceBlock, TaraTypePlacesDialog } from './TaraBalance';
+import { TaraJournal } from './TaraJournal';
 
 type TaraViewProps = {
   /** null = «Bütün bağlar»: view only, types belong to one farm (P:11449). */
@@ -289,12 +290,8 @@ export function TaraView({ farmId, farmName, canWrite }: TaraViewProps) {
           onClose={() => setPlacesOf(null)}
         />
       )}
-      {/* «Qəbz jurnalı» (P:3103-3158): S3 B11c (AN-90). */}
-      <LaterBlock
-        icon={<Receipt aria-hidden className="size-4 flex-none text-brand-600" />}
-        title={t('materials.tara.blocks.journal.title')}
-        subtitle={t('materials.tara.blocks.journal.subtitle')}
-      />
+      {/* «Qəbz jurnalı» (P:3103-3158, map §10). */}
+      <TaraJournal farmId={farmId} />
     </>
   );
 }

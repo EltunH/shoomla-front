@@ -6,7 +6,7 @@ import { db } from '../db';
 import { FARMS } from '../fixtures';
 import { apiError, ok } from '../respond';
 import { guard, seesMoney } from '../session';
-import { taraCalc, type TaraLocation, type TaraType } from '../tara';
+import { taraCalc, type TaraLocation, type TaraMove, type TaraType } from '../tara';
 import { farmsOf, paged, READERS, WRITERS } from './materials';
 
 // NOT IN BACKEND YET (AN-90, inferred paths and names): the Tara tab (S3 B11, owner Q49 a). Every figure comes from
@@ -175,6 +175,102 @@ function typePlaces(typeId: string, farmIds: string[], isAllFarms: boolean) {
   return { totalMilli: rows.reduce((sum, row) => sum + row.qtyMilli, 0), rows };
 }
 
+const KIND_LABELS = {
+  alis: 'Alış',
+  satis: 'Satışla çıxış',
+  gonder: 'Göndərmə',
+  qayit: 'Qayıtma',
+  qaldi: 'Onlarda qaldı',
+  itki: 'İtki',
+  kocur: 'Köçürmə',
+  sayim: 'Sayım',
+} as const;
+const fold = (text: string) => text.toLocaleLowerCase('az');
+const farmSides = (move: TaraMove) =>
+  [move.from, move.to].filter((loc): loc is TaraLocation => !!loc && loc.startsWith('f:'));
+
+/** A journal row (P:11585-11588); money only for a role with money (R-63, owner Q88 a). */
+function receiptRow(move: TaraMove, money: boolean) {
+  const type = db.taraTypes.find((item) => item.id === move.typeId);
+  return {
+    id: move.id,
+    date: move.date,
+    kind: move.kind,
+    ret: !!move.ret,
+    typeId: move.typeId,
+    typeName: type?.name ?? null,
+    unit: type?.unit ?? 'ədəd',
+    qtyMilli: move.qtyMilli,
+    totalMilli: move.kind === 'sayim' ? (move.totalMilli ?? null) : null,
+    fromLabel: move.from ? labelOf(move.from) : null,
+    toLabel: move.to ? labelOf(move.to) : null,
+    deposit: money && move.depozit ? move.depozit : null,
+    note: move.note,
+  };
+}
+
+/**
+ * «Qəbz jurnalı» (P:11575-11589): newest first; an active farm keeps the receipts with it on a side and those with no
+ * farm side; kind, type (`typeId` or `typeIdTo`), date range (inclusive) and text filters; the first `limit` rows.
+ */
+function receiptRows(request: Request, farmIds: string[], isAllFarms: boolean, money: boolean) {
+  const query = new URL(request.url).searchParams;
+  const kind = query.get('kind') ?? '';
+  const typeId = query.get('typeId') ?? '';
+  const from = query.get('from') ?? '';
+  const to = query.get('to') ?? '';
+  const text = fold((query.get('q') ?? '').trim());
+  const limit = Math.max(1, Number(query.get('limit') ?? 30));
+  const matched = db.taraMoves
+    .toSorted(
+      (a, b) => b.date.localeCompare(a.date) || Number(b.id.slice(3)) - Number(a.id.slice(3)),
+    )
+    .filter((move) => {
+      const sides = farmSides(move);
+      return (
+        isAllFarms || sides.length === 0 || sides.some((loc) => farmIds.includes(loc.slice(2)))
+      );
+    })
+    .filter((move) => !kind || move.kind === kind)
+    .filter((move) => !typeId || move.typeId === typeId || move.typeIdTo === typeId)
+    .filter((move) => (!from || move.date >= from) && (!to || move.date <= to))
+    .filter((move) => {
+      if (!text) return true;
+      const type = db.taraTypes.find((item) => item.id === move.typeId)?.name ?? '';
+      const hay = [
+        move.id,
+        type,
+        KIND_LABELS[move.kind],
+        move.note,
+        move.from ? labelOf(move.from) : '',
+        move.to ? labelOf(move.to) : '',
+      ].join(' ');
+      return fold(hay).includes(text);
+    });
+  return {
+    total: db.taraMoves.length,
+    matched: matched.length,
+    rows: matched.slice(0, limit).map((move) => receiptRow(move, money)),
+  };
+}
+
+/** «Tara qəbzi — {id}» (P:11590-11609): the row, its value at the type's price and the money record it needs. */
+function receiptDetail(move: TaraMove, money: boolean) {
+  const type = db.taraTypes.find((item) => item.id === move.typeId);
+  const value = type?.price ? Math.round((Math.abs(move.qtyMilli) * type.price) / 1000) : 0;
+  return {
+    ...receiptRow(move, money),
+    value: money && value > 0 ? value : null,
+    // `qaldi` / `satis` with a value want a money record; the mock links none yet (the receipt form writes them, B11d).
+    moneyRecord:
+      money && value > 0 && (move.kind === 'qaldi' || move.kind === 'satis')
+        ? { kind: move.kind === 'qaldi' ? ('INCOME' as const) : ('EXPENSE' as const), docNo: null }
+        : null,
+    who: move.who,
+    createdAt: move.createdAt,
+  };
+}
+
 const toggleBody = z.object({ active: z.boolean() });
 
 export const taraHandlers = [
@@ -222,6 +318,28 @@ export const taraHandlers = [
         isAllFarms,
       ),
     );
+  }),
+
+  http.get(`${v1}/tara/receipts`, ({ request }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const isAllFarms = !new URL(request.url).searchParams.get('farmId');
+    return ok(
+      receiptRows(
+        request,
+        farmsOf(request).map((farm) => farm.id),
+        isAllFarms,
+        seesMoney(request),
+      ),
+    );
+  }),
+
+  http.get(`${v1}/tara/receipts/:id`, ({ request, params }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const move = db.taraMoves.find((item) => item.id === params.id);
+    if (!move) return apiError(404, 'NOT_FOUND', 'Receipt not found');
+    return ok(receiptDetail(move, seesMoney(request)));
   }),
 
   // «Aktiv» / «Deaktiv» (P:11489-11491); the backend writes the audit «aktivləşdirildi / deaktiv edildi».

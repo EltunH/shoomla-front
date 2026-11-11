@@ -41,6 +41,8 @@ export type TaraMove = {
   /** A transfer back (journal «Qaytarma»). */
   ret?: boolean;
   who: string;
+  /** When it was written (ISO date-time). */
+  createdAt: string;
 };
 
 /** (mock) the seed types; the prototype has none (owner data only). */
@@ -100,6 +102,7 @@ export function seedTaraMoves(): TaraMove[] {
     depozit: null,
     note: '',
     who,
+    createdAt: `${date}T09:00:00`,
     ...extra,
   });
   return [
@@ -127,6 +130,14 @@ export function seedTaraMoves(): TaraMove[] {
     ...[20, 16, 12, 8, 4].map((days, index) =>
       move(16 + index, 'gonder', 'tt-f1-bim', 1, daysAgo(days), 'f:f1', AAF),
     ),
+    // Six purchases each lost the same day on Şamaxı: 32 receipts in all, so «Bütün bağlar» pages at 30 (P:11584)
+    // while no balance moves.
+    ...[3, 4, 5, 6, 7, 8].flatMap((day, index) => [
+      move(21 + index * 2, 'alis', 'tt-f2-bim', 1, `2026-09-0${String(day)}`, null, 'f:f2'),
+      move(22 + index * 2, 'itki', 'tt-f2-bim', 1, `2026-09-0${String(day)}`, 'f:f2', null, {
+        note: 'Sınıq',
+      }),
+    ]),
   ];
 }
 

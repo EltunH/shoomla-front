@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import { apiAllPages, apiRequest } from '@/shared/api';
 import { materialKeys } from './materialsApi';
@@ -92,6 +92,68 @@ const placesSchema = z.object({
   ),
 });
 
+export const TARA_KINDS = [
+  'alis',
+  'satis',
+  'gonder',
+  'qayit',
+  'qaldi',
+  'itki',
+  'kocur',
+  'sayim',
+] as const;
+export type TaraKind = (typeof TARA_KINDS)[number];
+
+const receiptRowSchema = z.object({
+  id: z.string(),
+  date: z.string(),
+  kind: z.enum(TARA_KINDS),
+  /** A transfer back: the chip reads «Qaytarma» (P:11586). */
+  ret: z.boolean(),
+  typeId: z.string(),
+  typeName: z.string().nullable(),
+  unit: z.string(),
+  /** A count holds the signed difference. */
+  qtyMilli: z.number().int(),
+  /** A count: the counted figure. */
+  totalMilli: z.number().int().nullable(),
+  fromLabel: z.string().nullable(),
+  toLabel: z.string().nullable(),
+  /** Qepik; null without one or for a role without money (R-63). */
+  deposit: z.number().int().nullable(),
+  note: z.string(),
+});
+export type TaraReceiptRow = z.infer<typeof receiptRowSchema>;
+
+/** `GET /v1/tara/receipts` (AN-90, inferred): the journal page, the matching count and every farm's receipt count. */
+const receiptsSchema = z.object({
+  total: z.number().int(),
+  matched: z.number().int(),
+  rows: z.array(receiptRowSchema),
+});
+
+/** `GET /v1/tara/receipts/{id}` (AN-90, inferred): «Tara qəbzi — {id}» (P:11590-11609). */
+const receiptDetailSchema = receiptRowSchema.extend({
+  /** |qty| × the type's price, qepik; null without a price or money (a count: the difference). */
+  value: z.number().int().nullable(),
+  /** `qaldi` / `satis` with a value: the money record it needs, `docNo` null when none was written. */
+  moneyRecord: z
+    .object({ kind: z.enum(['INCOME', 'EXPENSE']), docNo: z.string().nullable() })
+    .nullable(),
+  who: z.string().nullable(),
+  createdAt: z.string().nullable(),
+});
+export type TaraReceiptDetail = z.infer<typeof receiptDetailSchema>;
+
+export type TaraReceiptFilters = {
+  q: string;
+  kind: string;
+  typeId: string;
+  from: string;
+  to: string;
+  limit: number;
+};
+
 const farmQuery = (farmId: FarmScope): Record<string, string> => (farmId ? { farmId } : {});
 
 export const taraKeys = {
@@ -100,6 +162,9 @@ export const taraKeys = {
   balances: (farmId: FarmScope) => [...materialKeys.farm(farmId), 'tara', 'balances'] as const,
   places: (farmId: FarmScope, typeId: string) =>
     [...materialKeys.farm(farmId), 'tara', 'places', typeId] as const,
+  receipts: (farmId: FarmScope, filters: TaraReceiptFilters) =>
+    [...materialKeys.farm(farmId), 'tara', 'receipts', filters] as const,
+  receipt: (id: string) => [...materialKeys.all, 'tara', 'receipt', id] as const,
 };
 
 export const taraApi = {
@@ -118,6 +183,21 @@ export const taraApi = {
   places: (farmId: FarmScope, typeId: string, signal?: AbortSignal) =>
     apiRequest(`/tara/types/${encodeURIComponent(typeId)}/places`, placesSchema, {
       query: farmQuery(farmId),
+      ...(signal ? { signal } : {}),
+    }),
+  receipts: (farmId: FarmScope, filters: TaraReceiptFilters, signal?: AbortSignal) =>
+    apiRequest('/tara/receipts', receiptsSchema, {
+      query: {
+        ...farmQuery(farmId),
+        ...Object.fromEntries(
+          Object.entries({ ...filters, q: filters.q.trim() }).filter(([, value]) => value !== ''),
+        ),
+        limit: String(filters.limit),
+      },
+      ...(signal ? { signal } : {}),
+    }),
+  receipt: (id: string, signal?: AbortSignal) =>
+    apiRequest(`/tara/receipts/${encodeURIComponent(id)}`, receiptDetailSchema, {
       ...(signal ? { signal } : {}),
     }),
   setActive: (id: string, active: boolean) =>
@@ -152,6 +232,22 @@ export function useTaraPlacesQuery(farmId: FarmScope, typeId: string) {
   return useQuery({
     queryKey: taraKeys.places(farmId, typeId),
     queryFn: ({ signal }) => taraApi.places(farmId, typeId, signal),
+  });
+}
+
+export function useTaraReceiptsQuery(farmId: FarmScope, filters: TaraReceiptFilters) {
+  return useQuery({
+    queryKey: taraKeys.receipts(farmId, filters),
+    queryFn: ({ signal }) => taraApi.receipts(farmId, filters, signal),
+    // A filter or «Daha çox göstər» keeps the shown rows until the next page answers.
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useTaraReceiptQuery(id: string) {
+  return useQuery({
+    queryKey: taraKeys.receipt(id),
+    queryFn: ({ signal }) => taraApi.receipt(id, signal),
   });
 }
 
