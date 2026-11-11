@@ -54,6 +54,8 @@ export type ManualWriteOff = {
   materialId: string | null;
   /** A loss from a kvartal's field material, by name (AN-87). */
   fieldMaterial?: string | null;
+  /** A material row written by hand (an orphan field loss): the journal shows it as a manual record. */
+  isManual?: boolean;
   machineId: string | null;
   /** The lot whose closing wrote this remainder row (R-42, P:12278); its reopening removes it. */
   lotId?: string;

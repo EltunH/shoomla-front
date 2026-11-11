@@ -855,7 +855,10 @@ function writeOffRows(farmIds: string[]): (WriteOffRow & { createdAt: string })[
         null;
       return {
         id: item.id,
-        source: item.category === 'MATERIAL' ? ('DISPOSAL' as const) : ('MANUAL' as const),
+        source:
+          item.category === 'MATERIAL' && !item.isManual
+            ? ('DISPOSAL' as const)
+            : ('MANUAL' as const),
         category: item.category,
         businessDate: item.businessDate,
         time: new Date(item.createdAt).toTimeString().slice(0, 5),

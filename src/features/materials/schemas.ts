@@ -154,8 +154,8 @@ export const materialBatchSchema = z.object({
   /** NOT IN BACKEND YET (docs/API_NEEDS.md AN-80): source document (`MA-`, `TR-`), purchase price, origin, UNUSABLE share. */
   docNo: z.string(),
   unitPrice: money,
-  /** `FIELD_RETURN`: an orphan field record put back in stock (AN-87, S3 B9b). */
-  source: z.enum(['PURCHASE', 'STOCKTAKE', 'TRANSFER', 'FIELD_RETURN']),
+  /** `FIELD`: an orphan field record put back in stock or into «Yararsız» (AN-87, S3 B9b). */
+  source: z.enum(['PURCHASE', 'STOCKTAKE', 'TRANSFER', 'FIELD']),
   unusableMilli: z.number().int(),
   /**
    * NOT IN BACKEND YET (docs/API_NEEDS.md AN-88): the work entry that spent this unpriced batch in a locked period

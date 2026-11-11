@@ -501,9 +501,14 @@ export const materialsHandlers = [
         details: { field: 'materialId' },
       });
     }
-    db.fieldMaterials = db.fieldMaterials.map((item) =>
-      item.id === record.id ? { ...item, quantityMilli: item.quantityMilli - want } : item,
-    );
+    // The moved qty changes state (P:10255-10259): a whole record leaves the field, a cut one keeps the rest.
+    db.fieldMaterials =
+      want === record.quantityMilli
+        ? db.fieldMaterials.filter((item) => item.id !== record.id)
+        : db.fieldMaterials.map((item) =>
+            item.id === record.id ? { ...item, quantityMilli: item.quantityMilli - want } : item,
+          );
+    const farmText = FARMS.find((farm) => farm.id === parcel.farmId)?.name ?? '';
     const price = record.unitPrice ?? null;
     if (action === 'return') {
       db.stockBatches = [
@@ -519,10 +524,10 @@ export const materialsHandlers = [
           effectivePrice: price,
           unpriced: price === null,
           isSeedling: false,
-          // (mock) no document: the batch names where it came from (P:10270 note «silinmiş cərgədən qaytarılıb»).
-          docNo: `qaytarılıb — ${row.location}`,
+          // (mock) no document: the batch names its place «{farm} anbarı» like the prototype's returned row (P:10274).
+          docNo: `${farmText} anbarı`,
           unitPrice: price,
-          source: 'FIELD_RETURN',
+          source: 'FIELD',
           unusableMilli: 0,
         },
       ];
@@ -530,16 +535,37 @@ export const materialsHandlers = [
     }
     const value = price === null ? null : Math.round((want * price) / 1000);
     const id = `zy-or-${crypto.randomUUID()}`;
+    // «Yararsız» counts the batches' unusable kg (stock rows) and lists the disposal lines at their place (P:10257); the
+    // `dsp-wo-` disposal is not a second Ziyan row: the record row stands for both.
+    db.stockBatches = [
+      ...db.stockBatches,
+      {
+        id: `bt-${id}`,
+        farmId: parcel.farmId,
+        materialId: material.id,
+        materialName: material.name,
+        unit: material.unit,
+        receivedOn: todayIso(),
+        inStockMilli: 0,
+        effectivePrice: price,
+        unpriced: price === null,
+        isSeedling: false,
+        docNo: row.location,
+        unitPrice: price,
+        source: 'FIELD',
+        unusableMilli: want,
+      },
+    ];
     db.disposals = [
       ...db.disposals,
       {
-        id: `dsp-${id}`,
+        id: `dsp-wo-${id}`,
         farmId: parcel.farmId,
         materialId: material.id,
         materialName: material.name,
         unit: material.unit,
         quantityMilli: want,
-        reason: 'silinmiş cərgə istinadı → ziyan',
+        reason: row.location,
         businessDate: todayIso(),
         value,
         createdAt: new Date().toISOString(),
@@ -562,7 +588,9 @@ export const materialsHandlers = [
         value,
         reason: 'cərgə azaldılması',
         materialId: null,
-        fieldMaterial: record.name,
+        fieldMaterial: null,
+        // A hand-written record, not a stock move: «Əl qeydi — stok toxunulmayıb» (P:13729-13736, P:13797).
+        isManual: true,
         machineId: null,
         createdByName: userFromRequest(request)?.name ?? null,
         createdAt: new Date().toISOString(),

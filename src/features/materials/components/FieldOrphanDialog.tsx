@@ -42,8 +42,14 @@ export function FieldOrphanDialog({
   const isReturn = action === 'RETURN';
   const [qty, setQty] = useState(String(orphan.quantityMilli / MILLI));
   const max = formatQuantity(orphan.quantityMilli, orphan.unit);
-  const typedMilli = isDecimal(qty) ? toScaled(qty, MILLI) : 0;
-  const isOver = typedMilli > orphan.quantityMilli;
+  const typed = qty.trim();
+  const typedMilli = isDecimal(typed) ? toScaled(typed, MILLI) : 0;
+  // A number field takes no text, and a kq below a unit's thousandth moves nothing (P:3928, P:10247-10249).
+  const isUnreadable =
+    typed !== '' &&
+    (!isDecimal(typed) || (Number(typed.replace(',', '.')) > 0 && typedMilli === 0));
+  // Up to 0.004 over still passes (P:10249).
+  const isOver = typedMilli > orphan.quantityMilli + 4;
   const text = t(
     isReturn ? 'materials.stock.orphan.returnText' : 'materials.stock.orphan.lossText',
     {
@@ -58,9 +64,12 @@ export function FieldOrphanDialog({
     },
   );
   const submit = () => {
-    if (isOver) return;
+    if (isOver || isUnreadable) return;
     return move.mutateAsync(
-      { id: orphan.recordId, quantityMilli: typedMilli > 0 ? typedMilli : null },
+      {
+        id: orphan.recordId,
+        quantityMilli: typedMilli > 0 ? Math.min(typedMilli, orphan.quantityMilli) : null,
+      },
       {
         onSuccess: (moved) => {
           toast.success(
@@ -81,8 +90,8 @@ export function FieldOrphanDialog({
   return (
     <Modal
       open
-      // A pending move keeps the dialog: its answer needs it mounted.
-      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
+      // Escape and an outside click keep it, as the prototype (P:3924, map §0): only «İmtina» closes it.
+      onOpenChange={() => undefined}
       width={isReturn ? 'narrow' : 'wide'}
       variant="confirm"
       title={t(

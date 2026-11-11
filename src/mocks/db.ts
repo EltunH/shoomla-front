@@ -183,6 +183,8 @@ function seedFieldMaterials(): FieldMaterial[] {
       note: null,
       // Its own rows past the kvartal's 84 (a kvartal edit cut them): an orphan (P:7972, DoD 5).
       rowsExplicit: true,
+      // Priced, so the loss names its value (P:10295-10296, DoD 5).
+      unitPrice: 300,
     },
   ];
 }

@@ -99,9 +99,11 @@ type MaterialRowProps = {
   onOrphan: StockGroupProps['onOrphan'];
 };
 
+// `flex:none`, one line (P:2996): they never shrink on a phone.
 const ORPHAN_CHIP =
-  'inline-flex cursor-help items-center gap-1 rounded-full border border-warning-border bg-warning-tint font-bold text-warning';
-const PILL = 'relative rounded-full border px-2.5 py-0.5 text-[10.5px] font-bold';
+  'inline-flex flex-none cursor-help items-center gap-1 whitespace-nowrap rounded-full border border-warning-border bg-warning-tint font-bold text-warning';
+const PILL =
+  'relative flex-none whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[10.5px] font-bold hover:brightness-[0.955]';
 
 /**
  * The whole row opens its lines, like the prototype's clickable row (P:2938): the toggle button covers the row and the
@@ -172,6 +174,7 @@ function MaterialRow({ row, isOpen, onToggle, actions, onOrphan }: MaterialRowPr
                     title={t('materials.stock.orphan.placeTip')}
                     className={cn(ORPHAN_CHIP, 'px-[9px] py-0.5 text-[10.5px]')}
                   >
+                    <AlertTriangle aria-hidden className="size-[11px]" />
                     {t('materials.stock.orphan.placeChip')}
                   </span>
                   {onOrphan && (
