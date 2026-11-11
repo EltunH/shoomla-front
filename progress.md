@@ -58,11 +58,15 @@ Gate round 1 fixes `364d392` (G-1 error toast kind, G-2 no «—» in «Yer», G
 render, G-5 trash fill); round 2 fail (R2-1 my G-4 effect repeated the toast on a language switch, R2-2 stale
 «Sistemdə» on a place / type change, nits R2-3, R2-4), closeout `9657a78` (`docs/inventory/gates/materials-tara-count.closeout.md`,
 Result: closed). Inventory docs/inventory/materials-tara-count.md (65 complete), tests 15. Pushed with the pre-push verify
-
-- e2e; wiki ingest (module page, Module Status, log, index). Lesson: read a parity script's usage line before passing
-  arguments (`count-geo.mjs proto|app width which`, `gate2-count-geo-reason.mjs proto|app width`). NEXT: B11e2 (type
-  form, «Bağlararası köçürmə»), draft docs/inventory/drafts/materials-tara-b11e2.md (20 rows, pending); owner wants a
-  report and approval before it starts.
+(974 tests) and e2e (42/42); wiki ingest `8c94ca9` (module page, Module Status, log, index). Lesson: read a parity
+script's usage line before passing arguments (`count-geo.mjs proto|app width which`, `gate2-count-geo-reason.mjs
+proto|app width`). NEXT: B11e2 (type form, «Bağlararası köçürmə»), draft docs/inventory/drafts/materials-tara-b11e2.md
+(20 rows: I-1 .. I-14 type form, K-1 .. K-6 inter-farm block, all pending; live scripts
+scripts/parity/s3-b11/b11e2-proto-{type,kocur}.mjs; owner Q95 a = a new unit equal to a listed one except for case takes
+the listed unit). SESSION 5 ENDED (owner: continue tomorrow in a new session). Branch feat/finance-17i fully pushed;
+nothing uncommitted on purpose (the `M` files in git status are CRLF-only with no content diff; `.claude/` is local
+settings, never committed). B11e2 start: re-check the draft's live rows on the app, write the seed needs (draft «Seed
+needs»), split if it grows past ~20 rows.
 
 Latest (2026-11-11, session 4, B11e1 — HANDOFF, context full): S3 B11e1 «Tara sayımı», type delete, «Say balansı
 köhnə qaldı» BUILT `8aa7600` (not pushed): `TaraCountForm.tsx`, `DeleteType` in `TaraView.tsx`, `TaraStaleDialog` in
