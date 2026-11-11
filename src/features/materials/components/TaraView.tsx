@@ -119,8 +119,8 @@ function ActiveToggle({ type, farmId }: { type: TaraTypeRow; farmId: string | nu
 }
 
 /**
- * The row trash (P:3097, P:11493): «Bütün bağlar» asks for a farm (`_ttNeedF`), a type a receipt names is refused with a
- * warning, any other asks ««{name}» silinsin?» (Modals map §7, P:6463-6474) first.
+ * The row trash (P:3097, P:11493): «Bütün bağlar» asks for a farm (`_ttNeedF`), a type a receipt names is refused with an
+ * error toast, any other asks ««{name}» silinsin?» (Modals map §7, P:6463-6474) first.
  */
 function DeleteType({ type, farmId }: { type: TaraTypeRow; farmId: string | null }) {
   const { t } = useTranslation();

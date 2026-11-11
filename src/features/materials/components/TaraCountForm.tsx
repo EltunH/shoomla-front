@@ -19,6 +19,7 @@ const CONTROL = 'px-3 py-[10px] text-[13.5px]';
 /** The prototype prints tara figures raw with a dot (`String(n)`): «-533.5». */
 const raw = (milli: number) => String(milli / MILLI);
 const fold = (name: string) => name.trim().toLocaleLowerCase('az');
+const WAIT = '…';
 
 type Props = {
   farmId: string;
@@ -72,6 +73,10 @@ export function TaraCountForm({ farmId, homeLoc, typeId: firstType, onClose }: P
           : null;
   const unit = data?.type?.unit ?? '';
   const hasDiff = diff !== null && diff !== 0;
+  // A new place or type waits for its own answer: no stale figure, and the card keeps its reason field (gate R2-2).
+  const isOtherPlace = heldDiff !== null && heldDiff.key !== key;
+  const isWaiting = isOtherPlace && totalMilli !== null;
+  const showsReason = hasDiff || (isWaiting && !!heldDiff.diff);
   const canSave =
     !!data &&
     isFresh &&
@@ -105,8 +110,9 @@ export function TaraCountForm({ farmId, homeLoc, typeId: firstType, onClose }: P
     );
   };
 
-  const diffBox =
-    diff === null
+  const diffBox = isWaiting
+    ? { text: WAIT, tone: 'bg-canvas text-muted' }
+    : diff === null
       ? { text: t('materials.tara.count.diffNone'), tone: 'bg-canvas text-muted' }
       : diff === 0
         ? { text: t('materials.tara.count.diffZero'), tone: 'bg-brand-50 text-brand-700' }
@@ -212,7 +218,7 @@ export function TaraCountForm({ farmId, homeLoc, typeId: firstType, onClose }: P
                 data-testid="tara-count-system"
                 className="rounded-control border border-border bg-canvas px-3 py-[10px] text-[14px] font-bold text-ink tnum"
               >
-                {`${raw(data.systemMilli)} ${unit}`}
+                {isOtherPlace ? WAIT : `${raw(data.systemMilli)} ${unit}`}
               </div>
             </div>
             <Field label={t('materials.tara.count.total')} required size="compact">
@@ -238,18 +244,21 @@ export function TaraCountForm({ farmId, homeLoc, typeId: firstType, onClose }: P
           >
             {diffBox.text}
           </div>
-          {hasDiff && (
-            <Field label={t('materials.tara.count.reason')} required size="compact">
-              {(control) => (
-                <Input
-                  {...control}
-                  className={CONTROL}
-                  placeholder={t('materials.tara.count.reasonPlaceholder')}
-                  value={reason}
-                  onChange={(event) => setReason(event.target.value)}
-                />
-              )}
-            </Field>
+          {showsReason && (
+            // 8px under the reason input (P:6322, gate R2-3).
+            <div className="-mb-1">
+              <Field label={t('materials.tara.count.reason')} required size="compact">
+                {(control) => (
+                  <Input
+                    {...control}
+                    className={CONTROL}
+                    placeholder={t('materials.tara.count.reasonPlaceholder')}
+                    value={reason}
+                    onChange={(event) => setReason(event.target.value)}
+                  />
+                )}
+              </Field>
+            </div>
           )}
           {/* 16px above the buttons (P:6324). */}
           <p className="-mb-1 text-badge leading-[1.5] text-subtle">

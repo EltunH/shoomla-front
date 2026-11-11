@@ -10,7 +10,7 @@ import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
 
 // S3 B11e1 (audit M-02, AN-90): «Tara sayımı», the type delete and «Say balansı köhnə qaldı» (inventory
-// docs/inventory/drafts/materials-tara-count.md, map wiki/prototype/Materials Tara Modals Logic.md §5, §7, §8). Mock seed
+// docs/inventory/materials-tara-count.md, map wiki/prototype/Materials Tara Modals Logic.md §5, §7, §8). Mock seed
 // on Quba Bağı: Plastik yeşik first active type; MS-002 names its receipt «(TA-006)».
 const t = i18n.t.bind(i18n);
 const plain = (text: string | null | undefined) => (text ?? '').replace(/\s+/g, ' ').trim();
@@ -300,4 +300,40 @@ test('I-18: «Sayıma keç» in «Bütün bağlar» asks for a farm outside the 
   expect(errors.filter((line) => line.includes('while rendering a different component'))).toEqual(
     [],
   );
+});
+
+test('I-1: the «no type» toast shows once; a language switch does not repeat it (gate R2-1)', async () => {
+  const { user } = await openTara('yeni@shoomla.az');
+  await user.click(await screen.findByRole('button', { name: 'Sayım' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent(t('materials.tara.move.noType'));
+  const english = i18n.t('materials.tara.move.noType', { lng: 'en' });
+  try {
+    await act(async () => {
+      await i18n.changeLanguage('en');
+    });
+    expect(screen.queryByText(english)).toBeNull();
+  } finally {
+    await act(async () => {
+      await i18n.changeLanguage('az');
+    });
+  }
+});
+
+test('I-3, I-5, I-7: a «Yer» change with a figure typed shows no stale system figure and keeps the reason (gate R2-2)', async () => {
+  const { user } = await openTara();
+  const form = await openCount(user);
+  const box = have('f:f1', 'tt-f1-box');
+  await setTotal(user, form, String(box - 3));
+  await waitFor(() => expect(diff(form)).toBe('Fərq: -3 ədəd — ƏSKİK ziyan jurnalına düşəcək'));
+  await user.type(form.getByRole('textbox', { name: /^Fərqin səbəbi/ }), 'sınıb');
+  fireEvent.change(form.getByRole('combobox', { name: 'Yer' }), {
+    target: { value: 'p:Bakı Marketləri ASC' },
+  });
+  expect(system(form)).toBe('…');
+  expect(diff(form)).toBe('…');
+  expect(form.getByRole('textbox', { name: /^Fərqin səbəbi/ })).toHaveValue('sınıb');
+  expect(save(form)).toBeDisabled();
+  const party = have('p:Bakı Marketləri ASC', 'tt-f1-box');
+  await waitFor(() => expect(system(form)).toBe(`${String(party)} ədəd`));
+  expect(diff(form)).not.toBe('…');
 });

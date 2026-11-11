@@ -58,17 +58,16 @@ export function MaterialsView() {
   };
   // «Sayım» (P:11614): the first active type, else the same toast.
   const [countType, setCountType] = useState<string | null>(null);
-  // An error toast asked for while rendering is shown by the effect (a new object each time; gate G-4).
-  const [notice, setNotice] = useState<{
-    key: 'materials.tara.needFarm' | 'materials.tara.move.noType';
-  } | null>(null);
+  // An error toast asked for while rendering is shown by the effect: a new object each time, its text fixed when asked, so
+  // a language switch never repeats it (gate G-4, R2-1).
+  const [notice, setNotice] = useState<{ text: string } | null>(null);
   useEffect(() => {
-    if (notice) toast.error(t(notice.key));
-  }, [notice, t]);
+    if (notice) toast.error(notice.text);
+  }, [notice]);
   const openCount = () => {
     const first = taraTypes.data?.find((type) => type.active);
     if (!first) {
-      setNotice({ key: 'materials.tara.move.noType' });
+      setNotice({ text: t('materials.tara.move.noType') });
       return;
     }
     setCountType(first.id);
@@ -88,7 +87,7 @@ export function MaterialsView() {
   if (countAsked && isTara) {
     if (!canPurchase) {
       setCountAsked(false);
-      if (permissions.canWrite) setNotice({ key: 'materials.tara.needFarm' });
+      if (permissions.canWrite) setNotice({ text: t('materials.tara.needFarm') });
     } else if (taraTypes.data) {
       setCountAsked(false);
       openCount();
