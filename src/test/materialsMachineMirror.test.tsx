@@ -1,7 +1,9 @@
 import { act, screen, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
+import { useSessionStore } from '@/features/auth';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
+import { useStockViewStore } from '@/features/materials/store/useStockViewStore';
 import { ALL_FARMS } from '@/features/farm-scope';
 import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
@@ -177,4 +179,12 @@ test('G-4: a row draws its focus ring inside the card (overflow hidden)', async 
   await user.click(card('Texnika'));
   const row = within(await mirror()).getByRole('link', { name: /^Belarus MTZ-82/ });
   expect(row).toHaveClass('focus-visible:-outline-offset-2');
+});
+
+test('gate R2 G-12: a sign-out clears the view for the next user (owner Q66 b reason, Q87)', async () => {
+  const { user } = await openStock();
+  await user.click(card('Texnika'));
+  await mirror();
+  act(() => useSessionStore.getState().endSession());
+  expect(useStockViewStore.getState()).toMatchObject({ machine: null, category: null, search: '' });
 });

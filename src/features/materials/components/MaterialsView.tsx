@@ -73,7 +73,8 @@ export function MaterialsView() {
           {t('materials.allFarmsNotice')}
         </Callout>
       )}
-      {/* key: another farm (or «Bütün bağlar») starts with fresh filters. */}
+      {/* key: another farm (or «Bütün bağlar») starts with fresh dialogs; the cards and the search live in
+          `useStockViewStore` and survive it (map §2, gate B10b G-1). */}
       <StockView
         key={farmId ?? 'all'}
         farmId={farmId}

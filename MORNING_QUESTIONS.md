@@ -862,3 +862,11 @@ Letters refer to each question's default (a) and alternatives (b, c).
   later shows on the screen («9 ₼/ədəd») but the CSV cell stays empty.
 - Default applied: a) the CSV writes the price the screen shows (the batch's effective price, bulk price included).
   Alternative: b) only the purchase price, as the prototype.
+
+### Q87 - S3 B10b: the Anbar cards and search after a sign-out - OPEN (default applied)
+
+- Added 2026-11-11 (S3 B10b gate round 2, inventory `docs/inventory/materials-machine-mirror.md` I-18).
+- Prototype (P:16719-16735): the Anbar category, state card and search stay for the next user of the device (live:
+  Baxış sees Sahib's filters). A farm switch and a module round trip keep them in both (P:8652).
+- Default applied: a) a sign-out clears them, for the reason the owner gave in Q66 b for the field-work journal (one
+  user's filters and search are not shown to the next). Alternative: b) keep them, as the prototype.

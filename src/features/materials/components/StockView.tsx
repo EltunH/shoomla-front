@@ -16,6 +16,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { cn } from '@/shared/lib/cn';
@@ -169,7 +170,13 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
   const disposals = useDisposalsQuery(farmId);
   const field = useFieldQuery(farmId);
   // The cards and the search survive a farm switch and a round trip to another module (map §2, gate B10b G-1, G-2).
-  const { category, machine, stateFilter, search, set: setView } = useStockViewStore();
+  const {
+    category,
+    machine,
+    stateFilter,
+    search,
+    set: setView,
+  } = useStockViewStore(useShallow((state) => state));
   const setCategory = (next: MaterialCategory | null) => setView({ category: next });
   // Texnika / Aqreqat open the register mirror instead of the stock blocks (`matCatMachine`, P:2921, P:11125).
   const setMachine = (next: MachineClass | null) => setView({ machine: next });
