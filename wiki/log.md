@@ -1072,6 +1072,18 @@ Back to [[index]].
 - Lesson: a layout fix measured at 1280 must be re-measured at 390 before the commit; and a closeout row uses the gate
   report's own id («G-17», not «R2 G-17»).
 
+## [2026-11-11] build | S3 B11d1 Tara receipt form core (M-02)
+- Built `e2ded70` (12 tests seen red first). B11d split in two (small slices): B11d1 the form, its seven kinds with the
+  money toggles off and «Tezliklə», the header «Yeni tara qəbzi» and the location detail «Qaytar»; B11d2 the money parts.
+- Gate round 1 fail: «Bütün bağlar» wrote to the first farm (owner OQ-2 c: view only), «Haradan» flashed while typing,
+  AN-90 lacked the endpoints, missing rows; owner questions Q89 (type of a place in another farm) and Q90 (hidden
+  deposit) with defaults applied; fixed `7b37a4c`. Round 2 fail: two side effects of my own fixes (a hidden deposit still
+  checked for one answer, the automatic type switch kept a holder «Haradan») and a stale «Haradan» list on a kind
+  change; closeout `2d1d9c5` with tests seen red. Owner question Q91 (a return into another farm).
+- Verify 948, e2e 42/42.
+- Lesson: a form whose options come from a debounced preview keeps each list by the fields it depends on; never show the
+  previous answer's list for new structural input.
+
 ## [2026-11-11] build | S3 B11c Tara receipt journal and receipt detail (M-02)
 - Built `e4191b0` (9 tests). Gate round 1 fail: cell padding, the I / ı search fold, spaces as a filter, page size reset,
   detail card strips, farm scope leak (a one-farm user read another farm's receipts); fixed `bb3c284`. Round 2 fail: the

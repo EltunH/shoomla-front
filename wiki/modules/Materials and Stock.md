@@ -5,6 +5,14 @@ tags: [module, materials, stock]
 ---
 # Materials and Stock
 
+> **S3 B11d1 (2026-11-11): Tara «Tara qəbzi» form core (M-02, AN-90).** `TaraReceiptForm`: seven kinds, the per-kind
+> «Haradan» / «Hara» lists, the balance line, the value and the over / deposit checks come from `POST
+> /tara/receipts/preview` (typed figures debounced, kind / type / place asked at once; lists kept by kind and type);
+> the save `POST /tara/receipts` returns `{id, lossRecorded}` (an itki writes a Ziyan row, a kocur lands on the
+> receiving farm's same-name type). Openers: header «Yeni tara qəbzi» and the location detail «Qaytar», writers in one
+> farm only (OQ-2 c). The satış maya, qaldı income and alış money toggles are «Tezliklə» until S3 B11d2. Owner Q89 a,
+> Q90 a applied, Q91 open. Inventory `docs/inventory/materials-tara-receipt-form.md`, gate 2 rounds + closeout.
+
 > **S3 B11c (2026-11-11): Tara «Qəbz jurnalı» and «Tara qəbzi — {id}» (M-02, AN-90).** The backend page (`GET
 > /tara/receipts`): newest first, the active farm's receipts plus every receipt without an orchard side the user may
 > read, search (I / İ / ı / i fold), kind / type / date filters, «Filtri təmizlə», «x / y qəbz», paging by 30; filters in

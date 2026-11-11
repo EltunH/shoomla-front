@@ -53,6 +53,15 @@
 
 ## RESUME HERE (next session)
 
+Latest (2026-11-11, session 4, B11d1): owner «hər sessiya bitəndə təsdiq gözlə»: one whole slice per session, then
+report and wait. S3 B11d split: B11d1 «Tara qəbzi» form core complete (build `e2ded70`, gate round 1 fail fixed
+`7b37a4c`, round 2 fail closed `2d1d9c5`; inventory docs/inventory/materials-tara-receipt-form.md, 16 tests in
+src/test/materialsTaraReceiptForm.test.tsx; verify 948, e2e 42/42). Owner Q89 a, Q90 a applied (defaults), Q91 open (a
+party returning tara into another farm, I-29 deferred). NEXT: B11d2 the alış money block (Sərmayə), the satış maya
+toggle (Məsrəf drawer prefill), the qaldı income toggle (Gəlir drawer, pending receipt) — map Modals §4 «Alış money»,
+P:6244-6281, P:11663-11691, P:15713-15725, P:8486-8490; the toggles are «Tezliklə» in `TaraReceiptForm.tsx`
+`MoneyToggle` (switch to 36 wide there, gate G-21 1 px). Then B11e.
+
 Latest (2026-11-11, session 4, B11): S3 B11 Tara (M-02, AN-90) in five slices (`task_plan.md`). B11a tab frame and
 types table complete (gate round 2 pass, 105335f); B11b balance block and its two modals complete (gate 2 rounds +
 closeout); B11c receipt journal and receipt detail complete (gate 2 rounds + closeout, inventory
