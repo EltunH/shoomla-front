@@ -5,6 +5,14 @@ tags: [module, materials, stock]
 ---
 # Materials and Stock
 
+> **S3 B11c (2026-11-11): Tara «Qəbz jurnalı» and «Tara qəbzi — {id}» (M-02, AN-90).** The backend page (`GET
+> /tara/receipts`): newest first, the active farm's receipts plus every receipt without an orchard side the user may
+> read, search (I / İ / ı / i fold), kind / type / date filters, «Filtri təmizlə», «x / y qəbz», paging by 30; filters in
+> `useStockViewStore`. The detail (`GET /tara/receipts/{id}`, 403 outside the scope) shows the value at the type price
+> and the active money record whose note names the receipt. Modal `sections` gives the Tara detail cards their prototype
+> strips. Build `e4191b0`, gate round 1 fail (`bb3c284`), round 2 fail, closeout; inventory
+> `docs/inventory/materials-tara-journal.md`.
+
 > **S3 B11b (2026-11-11): Tara «Balans — kimdə nə var» and its modals (M-02, AN-90).** The backend balance answer
 > (`GET /tara/balances`) gives the sums, places in order, party ages against `cfgTaraDays`, the warning, the deposit
 > (no money: none) and the FIFO batches; the type filter and place search filter the loaded rows and live in

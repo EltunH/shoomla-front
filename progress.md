@@ -55,10 +55,9 @@
 
 Latest (2026-11-11, session 4, B11): S3 B11 Tara (M-02, AN-90) in five slices (`task_plan.md`). B11a tab frame and
 types table complete (gate round 2 pass, 105335f); B11b balance block and its two modals complete (gate 2 rounds +
-closeout); B11c receipt journal and receipt detail BUILT and pushed e4191b0 (9 tests, own live run 1280 / 390, verify
-913, e2e 42/42); its parity gate has NOT been run yet (inventory docs/inventory/drafts/materials-tara-journal.md). NEXT:
-B11c gate round 1, then B11d receipt form, B11e count / type form / delete / inter-farm block. Owner questions Q85-Q88
-open (defaults applied).
+closeout); B11c receipt journal and receipt detail complete (gate 2 rounds + closeout, inventory
+docs/inventory/materials-tara-journal.md; verify 929, e2e 42/42). NEXT: B11d receipt form, B11e count / type form /
+delete / inter-farm block. Owner questions Q78-Q88 answered 2026-11-11 (every default).
 
 Latest (2026-11-11, session 4, B10): S3 B9b complete (closeout db69c4d, wiki 5c2e082); T9 closed (ESLint removed
 ca22523). S3 B10a stock CSV «Anbar balansı» (M-03, AN-89) complete: header «İxrac» for every reader, mock file per

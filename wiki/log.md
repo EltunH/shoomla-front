@@ -1072,3 +1072,13 @@ Back to [[index]].
 - Lesson: a layout fix measured at 1280 must be re-measured at 390 before the commit; and a closeout row uses the gate
   report's own id («G-17», not «R2 G-17»).
 
+## [2026-11-11] build | S3 B11c Tara receipt journal and receipt detail (M-02)
+- Built `e4191b0` (9 tests). Gate round 1 fail: cell padding, the I / ı search fold, spaces as a filter, page size reset,
+  detail card strips, farm scope leak (a one-farm user read another farm's receipts); fixed `bb3c284`. Round 2 fail: the
+  new `sections` card dropped the card frame (and moved the B11b location detail), a voided money record linked, the
+  scope fix hid party receipts from a user who may read every farm; closeout with tests seen red. Owner answered Q78-Q88
+  with every default.
+- Verify 929, e2e 42/42.
+- Lesson: a fix to a gate finding is re-measured on every screen that shares the changed component, and a scope rule
+  limits who reads, never what the prototype shows to those who may.
+
