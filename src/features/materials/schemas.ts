@@ -81,9 +81,16 @@ export const fieldRowSchema = z.object({
   quantityMilli: z.number().int(),
   /** Field records behind the row. */
   records: z.number().int(),
-  /** One per place and price, merged by the backend (P:10283-10287, owner Q40). */
+  /** A place points to rows the kvartal no longer has (P:7972). */
+  isOrphan: z.boolean().default(false),
+  /** One line per stored record (owner Q40 a). */
   places: z.array(
     z.object({
+      recordId: z.string(),
+      /** The record's rows are past the kvartal's row count (P:7972): return / loss are offered. */
+      isOrphan: z.boolean().default(false),
+      /** The full qty × the stored price, for the loss text (P:10295-10296); null without a price or money. */
+      lossValue: money,
       /** «{product} · {n}-ci kvartal[ · cərgə a–b][ · {n}-ci seksiya]». */
       location: z.string(),
       unitPrice: money,
@@ -91,6 +98,9 @@ export const fieldRowSchema = z.object({
     }),
   ),
 });
+
+/** `POST /v1/materials/field/{id}/return|write-off` (AN-87, inferred): what moved. */
+export const fieldMoveSchema = z.object({ quantityMilli: z.number().int(), unit: z.string() });
 
 /**
  * Figures of the cards and the value strip (V1, V3, V4). NOT IN BACKEND YET (docs/API_NEEDS.md AN-78): path
@@ -144,7 +154,8 @@ export const materialBatchSchema = z.object({
   /** NOT IN BACKEND YET (docs/API_NEEDS.md AN-80): source document (`MA-`, `TR-`), purchase price, origin, UNUSABLE share. */
   docNo: z.string(),
   unitPrice: money,
-  source: z.enum(['PURCHASE', 'STOCKTAKE', 'TRANSFER']),
+  /** `FIELD_RETURN`: an orphan field record put back in stock (AN-87, S3 B9b). */
+  source: z.enum(['PURCHASE', 'STOCKTAKE', 'TRANSFER', 'FIELD_RETURN']),
   unusableMilli: z.number().int(),
   /**
    * NOT IN BACKEND YET (docs/API_NEEDS.md AN-88): the work entry that spent this unpriced batch in a locked period

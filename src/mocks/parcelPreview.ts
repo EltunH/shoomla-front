@@ -353,6 +353,13 @@ export function trellisPreview(
     } else merged.push({ ...record });
   }
 
+  // A plain line that leaves out a row group keeps its range (P:13152-13160).
+  for (const record of merged) {
+    if (!record.rowsExplicit && (record.fromRow !== 1 || record.toRow !== totalRows)) {
+      record.rowsExplicit = true;
+    }
+  }
+
   return { groups: previewGroups, custom, totals, isValid, records: merged };
 }
 

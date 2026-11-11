@@ -1,12 +1,19 @@
-import { ChevronRight } from 'lucide-react';
+import { AlertTriangle, ChevronRight } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useToggleSet } from '@/shared/hooks/useToggleSet';
 import { cn } from '@/shared/lib/cn';
 import { Card } from '@/shared/ui';
+import type { FieldOrphan } from './FieldOrphanDialog';
 
-/** A batch or disposal line under a material, already formatted. */
-export type StockLine = { id: string; label: string; price: string; qty: string };
+/** A batch or disposal line under a material, already formatted; `orphan` = a field record past the kvartal's rows. */
+export type StockLine = {
+  id: string;
+  label: string;
+  price: string;
+  qty: string;
+  orphan?: FieldOrphan;
+};
 
 /** A material row of a state group: the backend total and the backend lines under it. */
 export type StockMaterialRow = {
@@ -16,6 +23,8 @@ export type StockMaterialRow = {
   farmName: string | null;
   total: string;
   lines: StockLine[];
+  /** A place points to rows the kvartal no longer has: chip «diqqət» (P:2983). */
+  isOrphan?: boolean;
 };
 
 type StockGroupProps = {
@@ -29,6 +38,8 @@ type StockGroupProps = {
   rows: StockMaterialRow[];
   /** Row buttons «Transfer» / «Sayım» (Anbarda group, writers, P:2944-2947). */
   renderActions?: ((row: StockMaterialRow) => ReactNode) | undefined;
+  /** «anbara qaytar» / «ziyan yaz» on an orphan place (writers, P:2996); absent = the pills are not shown. */
+  onOrphan?: ((orphan: FieldOrphan, action: 'RETURN' | 'WRITE_OFF') => void) | undefined;
 };
 
 /** One state group «Anbarda» / «Yararsız» (P:2931-2964): material rows that open to their batch or disposal lines. */
@@ -40,6 +51,7 @@ export function StockGroup({
   count,
   rows,
   renderActions,
+  onOrphan,
 }: StockGroupProps) {
   const { t } = useTranslation();
   const [open, toggle] = useToggleSet();
@@ -72,6 +84,7 @@ export function StockGroup({
           isOpen={open.has(row.id)}
           onToggle={() => toggle(row.id)}
           actions={renderActions?.(row)}
+          onOrphan={onOrphan}
         />
       ))}
     </Card>
@@ -83,13 +96,18 @@ type MaterialRowProps = {
   isOpen: boolean;
   onToggle: () => void;
   actions: ReactNode;
+  onOrphan: StockGroupProps['onOrphan'];
 };
+
+const ORPHAN_CHIP =
+  'inline-flex cursor-help items-center gap-1 rounded-full border border-warning-border bg-warning-tint font-bold text-warning';
+const PILL = 'relative rounded-full border px-2.5 py-0.5 text-[10.5px] font-bold';
 
 /**
  * The whole row opens its lines, like the prototype's clickable row (P:2938): the toggle button covers the row and the
  * row buttons sit above it, so no button nests in another.
  */
-function MaterialRow({ row, isOpen, onToggle, actions }: MaterialRowProps) {
+function MaterialRow({ row, isOpen, onToggle, actions, onOrphan }: MaterialRowProps) {
   const { t } = useTranslation();
   const id = useId();
   return (
@@ -111,8 +129,20 @@ function MaterialRow({ row, isOpen, onToggle, actions }: MaterialRowProps) {
             isOpen && 'rotate-90 rtl:-rotate-90',
           )}
         />
-        <span id={`${id}-name`} className="min-w-0 flex-1 text-control font-semibold text-ink">
+        <span
+          id={`${id}-name`}
+          className="flex min-w-0 flex-1 flex-wrap items-center gap-[7px] text-control font-semibold text-ink"
+        >
           {row.name}
+          {row.isOrphan && (
+            <span
+              title={t('materials.stock.orphan.chipTitle')}
+              className={cn(ORPHAN_CHIP, 'relative px-2 py-0.5 text-[10px]')}
+            >
+              <AlertTriangle aria-hidden className="size-[11px]" />
+              {t('materials.stock.orphan.chip')}
+            </span>
+          )}
         </span>
         {row.farmName && (
           <span id={`${id}-farm`} className="text-badge text-subtle">
@@ -134,7 +164,39 @@ function MaterialRow({ row, isOpen, onToggle, actions }: MaterialRowProps) {
             key={line.id}
             className="flex items-center gap-3 border-t border-canvas bg-canvas py-[9px] pe-5 ps-12"
           >
-            <span className="min-w-0 flex-1 text-compact text-ink-3">{line.label}</span>
+            <span className="flex min-w-0 flex-1 flex-wrap items-center gap-[7px] text-compact text-ink-3">
+              {line.label}
+              {line.orphan && (
+                <>
+                  <span
+                    title={t('materials.stock.orphan.placeTip')}
+                    className={cn(ORPHAN_CHIP, 'px-[9px] py-0.5 text-[10.5px]')}
+                  >
+                    {t('materials.stock.orphan.placeChip')}
+                  </span>
+                  {onOrphan && (
+                    <>
+                      <button
+                        type="button"
+                        title={t('materials.stock.orphan.returnPillTitle')}
+                        onClick={() => line.orphan && onOrphan(line.orphan, 'RETURN')}
+                        className={cn(PILL, 'border-brand-200 bg-brand-50 text-brand-700')}
+                      >
+                        {t('materials.stock.orphan.returnPill')}
+                      </button>
+                      <button
+                        type="button"
+                        title={t('materials.stock.orphan.lossPillTitle')}
+                        onClick={() => line.orphan && onOrphan(line.orphan, 'WRITE_OFF')}
+                        className={cn(PILL, 'border-warning-border bg-surface text-warning')}
+                      >
+                        {t('materials.stock.orphan.lossPill')}
+                      </button>
+                    </>
+                  )}
+                </>
+              )}
+            </span>
             <span className="w-[70px] shrink-0 text-end text-badge text-subtle tnum">
               {line.price}
             </span>

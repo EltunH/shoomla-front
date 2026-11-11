@@ -2,6 +2,7 @@ import { apiAllPages, apiRequest, signalOption } from '@/shared/api';
 import {
   catalogMaterialSchema,
   disposalSchema,
+  fieldMoveSchema,
   fieldRowSchema,
   materialBatchSchema,
   priceOverrideResultSchema,
@@ -58,6 +59,18 @@ export const materialsApi = {
   /** «Sahədə işlək» records (AN-87, inferred path). */
   field: (farmId: FarmScope, signal?: AbortSignal) =>
     apiAllPages('/materials/field', fieldRowSchema, farmQuery(farmId), signal),
+  /** An orphan field record back to stock (AN-87, inferred path); null = all of it. */
+  fieldReturn: (id: string, quantityMilli: number | null) =>
+    apiRequest(`/materials/field/${encodeURIComponent(id)}/return`, fieldMoveSchema, {
+      method: 'POST',
+      body: { quantityMilli },
+    }),
+  /** An orphan field record into «Yararsız» with a Ziyan row (AN-87, inferred path). */
+  fieldWriteOff: (id: string, quantityMilli: number | null) =>
+    apiRequest(`/materials/field/${encodeURIComponent(id)}/write-off`, fieldMoveSchema, {
+      method: 'POST',
+      body: { quantityMilli },
+    }),
   /** Card and strip figures (AN-78, inferred path). */
   summary: (farmId: FarmScope, signal?: AbortSignal) =>
     apiRequest('/materials/stock-summary', stockSummarySchema, {

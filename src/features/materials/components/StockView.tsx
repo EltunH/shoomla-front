@@ -30,6 +30,7 @@ import {
 } from '../api/useMaterialsQueries';
 import type { MachineClass, MaterialCategory, StockRow, StockSummary } from '../types';
 import { BulkPriceDialog } from './BulkPriceDialog';
+import { FieldOrphanDialog, type FieldOrphan } from './FieldOrphanDialog';
 import { StockGroup, type StockLine, type StockMaterialRow } from './StockGroup';
 import { StocktakeDialog } from './StocktakeDialog';
 import { TransferDialog } from './TransferDialog';
@@ -156,6 +157,10 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
   // The row the count was opened on; the live row replaces it while the stock read still has it.
   const [countOpenedOn, setCountOpenedOn] = useState<StockRow | null>(null);
   const [transferring, setTransferring] = useState<StockRow | null>(null);
+  const [moving, setMoving] = useState<{
+    orphan: FieldOrphan;
+    action: 'RETURN' | 'WRITE_OFF';
+  } | null>(null);
   const summary = useStockSummaryQuery(farmId);
   const stock = useStockQuery(farmId);
   const batches = useBatchesQuery(farmId, { state: 'IN_STOCK' });
@@ -242,11 +247,24 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
           name: row.name,
           farmName: row.farmName ?? null,
           total: formatQuantity(row.quantityMilli, row.unit),
+          isOrphan: row.isOrphan,
           lines: row.places.map((place, index) => ({
             id: `${row.id}|${String(index)}`,
             label: place.location,
             price: priceText(place.unitPrice ?? null, row.unit),
             qty: formatQuantity(place.quantityMilli, row.unit),
+            ...(place.isOrphan
+              ? {
+                  orphan: {
+                    recordId: place.recordId,
+                    name: row.name,
+                    unit: row.unit,
+                    location: place.location,
+                    quantityMilli: place.quantityMilli,
+                    lossValue: place.lossValue ?? null,
+                  },
+                }
+              : {}),
           })),
         }));
   const groups = GROUPS.filter((state) => state !== 'IN_FIELD' || showsFieldState)
@@ -502,9 +520,25 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
               count={query ? null : (stateCounts?.[state] ?? null)}
               rows={rows}
               renderActions={state === 'IN_STOCK' && canWrite && farmId ? stockActions : undefined}
+              // The orphan pills: writers with one farm (P:2996, P:10146).
+              onOrphan={
+                state === 'IN_FIELD' && canWrite && farmId
+                  ? (orphan, action) => setMoving({ orphan, action })
+                  : undefined
+              }
             />
           );
         })
+      )}
+
+      {moving && farmId && (
+        <FieldOrphanDialog
+          farmId={farmId}
+          farmName={farms.find((farm) => farm.id === farmId)?.name ?? ''}
+          action={moving.action}
+          orphan={moving.orphan}
+          onClose={() => setMoving(null)}
+        />
       )}
 
       {counting && farmId && (

@@ -35,6 +35,7 @@ const READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'OPERATOR', 
 const FINANCE_READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'VIEWER'];
 const WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
 
+const fieldMoveBody = z.object({ quantityMilli: z.number().int().nonnegative().nullish() });
 const purchaseBody = z.object({
   farmId: z.string(),
   materialId: z.string(),
@@ -316,6 +317,8 @@ function fieldRows(farmIds: string[]) {
     const rows = parcelFigures(parcel).rowCount;
     // A split or a custom wizard line keeps its own range, even over every row (P:13156-13168).
     const isWhole = !item.rowsExplicit && item.fromRow === 1 && item.toRow >= rows;
+    // Its rows run past the kvartal's row count (`_rowRefOrphan`, P:7972).
+    const isOrphan = !isWhole && item.toRow > rows;
     return [
       {
         id: item.id,
@@ -326,6 +329,7 @@ function fieldRows(farmIds: string[]) {
         location: isWhole ? text : `${text} · cərgə ${item.fromRow}–${item.toRow}`,
         quantityMilli: item.quantityMilli,
         unitPrice: item.unitPrice ?? null,
+        isOrphan,
       },
     ];
   });
@@ -349,6 +353,7 @@ function fieldRows(farmIds: string[]) {
             : `${text} · ${formatOrdinalAz(planting.sectionIndex)} seksiya`,
         quantityMilli: live * 1000,
         unitPrice: null,
+        isOrphan: false,
       },
     ];
   });
@@ -369,7 +374,15 @@ function fieldGroups(farmIds: string[]) {
       unit: string;
       quantityMilli: number;
       records: number;
-      places: { location: string; unitPrice: number | null; quantityMilli: number }[];
+      isOrphan: boolean;
+      places: {
+        recordId: string;
+        isOrphan: boolean;
+        lossValue: number | null;
+        location: string;
+        unitPrice: number | null;
+        quantityMilli: number;
+      }[];
     }
   >();
   for (const row of fieldRows(farmIds)) {
@@ -381,12 +394,18 @@ function fieldGroups(farmIds: string[]) {
       unit: row.unit,
       quantityMilli: 0,
       records: 0,
+      isOrphan: false,
       places: [],
     };
     group.quantityMilli += row.quantityMilli;
     group.records += 1;
     // One place line per stored record, not merged by place and price (owner Q40 a, MATERIALS_SPEC D-7).
+    group.isOrphan ||= row.isOrphan;
     group.places.push({
+      recordId: row.id,
+      isOrphan: row.isOrphan,
+      lossValue:
+        row.unitPrice === null ? null : Math.round((row.quantityMilli * row.unitPrice) / 1000),
       location: row.location,
       unitPrice: row.unitPrice,
       quantityMilli: row.quantityMilli,
@@ -442,10 +461,114 @@ export const materialsHandlers = [
       fieldGroups(farmsOf(request).map((farm) => farm.id)).map((row) => ({
         ...row,
         ...(isAllFarms ? { farmName: FARMS.find((farm) => farm.id === row.farmId)?.name } : {}),
-        places: money ? row.places : row.places.map((place) => ({ ...place, unitPrice: null })),
+        places: money
+          ? row.places
+          : row.places.map((place) => ({ ...place, unitPrice: null, lossValue: null })),
       })),
       request,
     );
+  }),
+
+  // NOT IN BACKEND YET (AN-87, inferred): an orphan field record back to the farm's stock, or into «Yararsız» with a
+  // Ziyan row (P:10247-10280). Empty or 0 kq = all of it; the cut record keeps the rest.
+  http.post(`${v1}/materials/field/:id/:action`, async ({ request, params: path }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const action = String(path.action);
+    if (action !== 'return' && action !== 'write-off')
+      return apiError(404, 'NOT_FOUND', 'No such action');
+    const body = fieldMoveBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const record = db.fieldMaterials.find((item) => item.id === path.id);
+    const parcel = db.parcels.find((item) => item.id === record?.parcelId);
+    if (!record || !parcel || !farmsOf(request).some((farm) => farm.id === parcel.farmId)) {
+      return apiError(404, 'NOT_FOUND', 'No such field record');
+    }
+    const row = fieldRows([parcel.farmId]).find((item) => item.id === record.id);
+    if (!row?.isOrphan)
+      return apiError(409, 'STALE_UPDATE', 'The record still points to existing rows');
+    const want = body.data.quantityMilli || record.quantityMilli;
+    if (want > record.quantityMilli) {
+      return apiError(422, 'VALIDATION', 'Over the record', {
+        details: { field: 'quantityMilli' },
+      });
+    }
+    const material = MATERIALS.find(
+      (item) => item.farmId === parcel.farmId && item.name === record.name,
+    );
+    if (!material) {
+      return apiError(422, 'VALIDATION', 'No catalogue material of that name', {
+        details: { field: 'materialId' },
+      });
+    }
+    db.fieldMaterials = db.fieldMaterials.map((item) =>
+      item.id === record.id ? { ...item, quantityMilli: item.quantityMilli - want } : item,
+    );
+    const price = record.unitPrice ?? null;
+    if (action === 'return') {
+      db.stockBatches = [
+        ...db.stockBatches,
+        {
+          id: `bt-fr-${crypto.randomUUID()}`,
+          farmId: parcel.farmId,
+          materialId: material.id,
+          materialName: material.name,
+          unit: material.unit,
+          receivedOn: todayIso(),
+          inStockMilli: want,
+          effectivePrice: price,
+          unpriced: price === null,
+          isSeedling: false,
+          // (mock) no document: the batch names where it came from (P:10270 note «silinmiş cərgədən qaytarılıb»).
+          docNo: `qaytarılıb — ${row.location}`,
+          unitPrice: price,
+          source: 'FIELD_RETURN',
+          unusableMilli: 0,
+        },
+      ];
+      return ok({ quantityMilli: want, unit: row.unit });
+    }
+    const value = price === null ? null : Math.round((want * price) / 1000);
+    const id = `zy-or-${crypto.randomUUID()}`;
+    db.disposals = [
+      ...db.disposals,
+      {
+        id: `dsp-${id}`,
+        farmId: parcel.farmId,
+        materialId: material.id,
+        materialName: material.name,
+        unit: material.unit,
+        quantityMilli: want,
+        reason: 'silinmiş cərgə istinadı → ziyan',
+        businessDate: todayIso(),
+        value,
+        createdAt: new Date().toISOString(),
+        origin: 'MOVE' as const,
+        parcelName: null,
+        unitPrice: price,
+      },
+    ];
+    db.writeOffs = [
+      ...db.writeOffs,
+      {
+        id,
+        farmId: parcel.farmId,
+        businessDate: todayIso(),
+        category: 'MATERIAL',
+        parcelId: null,
+        description: `Silinmiş cərgəyə istinad — ${record.name} («${row.location}»)`,
+        quantityMilli: want,
+        unit: row.unit,
+        value,
+        reason: 'cərgə azaldılması',
+        materialId: null,
+        fieldMaterial: record.name,
+        machineId: null,
+        createdByName: userFromRequest(request)?.name ?? null,
+        createdAt: new Date().toISOString(),
+      },
+    ];
+    return ok({ quantityMilli: want, unit: row.unit });
   }),
 
   // NOT IN BACKEND YET (AN-78, AN-92): path and names (inferred).

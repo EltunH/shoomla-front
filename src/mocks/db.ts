@@ -179,8 +179,10 @@ function seedFieldMaterials(): FieldMaterial[] {
       unit: 'PIECE',
       quantityMilli: 120_000,
       fromRow: 1,
-      toRow: 84,
+      toRow: 90,
       note: null,
+      // Its own rows past the kvartal's 84 (a kvartal edit cut them): an orphan (P:7972, DoD 5).
+      rowsExplicit: true,
     },
   ];
 }

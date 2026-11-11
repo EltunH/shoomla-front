@@ -87,3 +87,23 @@ export function useTransferMutation(fromFarmId: string) {
     },
   });
 }
+
+/**
+ * «anbara qaytar» / «ziyan yaz» of an orphan field record (AN-87, P:10247-10280): the stock, the field group and the
+ * Ziyan journal re-read.
+ */
+export function useFieldMoveMutation(farmId: string, action: 'RETURN' | 'WRITE_OFF') {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, quantityMilli }: { id: string; quantityMilli: number | null }) =>
+      action === 'RETURN'
+        ? materialsApi.fieldReturn(id, quantityMilli)
+        : materialsApi.fieldWriteOff(id, quantityMilli),
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: materialKeys.farm(farmId) }),
+        queryClient.invalidateQueries({ queryKey: materialKeys.farm(null) }),
+        queryClient.invalidateQueries({ queryKey: financeKeys.all }),
+      ]),
+  });
+}
