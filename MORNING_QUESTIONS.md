@@ -880,5 +880,6 @@ Letters refer to each question's default (a) and alternatives (b, c).
   «Aktiv» toggle and the edit / delete icons are cut off and cannot be reached.
 - Default applied: a) the backend sends no tara price / value / deposit to a role without money (R-63), the cell reads
   «—» like a type without a price; b) on a phone the row wraps so its buttons stay visible (the price then sits on the
-  second line under «AD» and the counts end under «QİYMƏT», gate B11a G-9). Alternatives: a2) show tara prices to every reader;
-  b2) copy the clipped row.
+  second line under «AD» and the counts end under «QİYMƏT», gate B11a G-9). c) the type row cells line up with the column header (the prototype's own rows sit 10px right for
+  writers and 97px for readers, gate B11a R2 G-13). Alternatives: a2) show tara prices to every reader; b2) copy the
+  clipped row; c2) copy the misaligned columns.
