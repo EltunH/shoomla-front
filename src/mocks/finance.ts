@@ -361,6 +361,8 @@ export const seedFinanceEvents = (): FinanceEvent[] => [
     amount: 120_000,
     payment: 'OWED',
     partyId: 'pty-s-03',
+    // The export tara of a sale names its Tara receipt (P:15713-15725): the receipt detail links it (Tara gate B11c G-9).
+    note: 'Export tarası — 10 Plastik yeşik (TA-006)',
   }),
   event({
     farmId: 'f1',

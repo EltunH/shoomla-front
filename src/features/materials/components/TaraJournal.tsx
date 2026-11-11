@@ -327,10 +327,11 @@ export function TaraJournal({ farmId }: { farmId: string | null }) {
                     <td className="px-2 py-[10px] text-badge text-subtle tnum">
                       {formatDate(row.date)}
                     </td>
-                    <td className="px-2 py-[10px] leading-none">
+                    <td className="px-2 py-[10px]">
                       <span
                         className={cn(
-                          'inline-block rounded-full border border-border bg-canvas px-[10px] py-[3px] text-caption leading-[normal] font-bold align-middle',
+                          // Inline on the baseline like the prototype's span (P:3143, gate B11c G-18).
+                          'rounded-full border border-border bg-canvas px-[10px] py-[3px] text-caption leading-[normal] font-bold',
                           KIND_TONE[row.kind],
                         )}
                       >

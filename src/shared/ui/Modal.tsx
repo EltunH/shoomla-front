@@ -129,8 +129,9 @@ export function Modal({
                 ? 'max-h-[calc(100vh-32px)] overflow-y-auto p-5'
                 : cn(
                     maxHeight === '85vh' ? 'max-h-[85vh]' : 'max-h-[calc(100vh-40px)]',
+                    // The sectioned card keeps the card frame: 16px top / bottom, from 960 px 26px 34px (P:37-39, P:56).
                     sections
-                      ? 'overflow-hidden p-0'
+                      ? 'overflow-hidden py-4 lg:px-[34px] lg:py-[26px]'
                       : 'overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px]',
                   ),
               WIDTHS[width],
@@ -142,7 +143,7 @@ export function Modal({
                 'flex justify-between gap-[10px]',
                 // A card's side button stays at the top of a long text (P:3329 `align-items:flex-start`).
                 isCard ? 'items-start' : 'items-center border-b border-hairline pb-[10px]',
-                sections && 'px-[22px] pt-[18px] pb-3',
+                sections && 'px-[22px] pt-[18px] pb-[10px]',
               )}
             >
               {icon}
@@ -203,7 +204,7 @@ export function Modal({
                   'flex flex-wrap gap-[10px]',
                   !isCard && 'border-t border-hairline pt-[10px]',
                   (isConfirm || isList || isCard) && 'justify-end',
-                  sections && 'px-[22px] pt-3 pb-4',
+                  sections && 'px-[22px] pt-[10px] pb-4',
                 )}
               >
                 {footer}

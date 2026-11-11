@@ -239,11 +239,19 @@ function receiptRows(request: Request, farmIds: string[], money: boolean) {
   const to = query.get('to') ?? '';
   const text = fold((query.get('q') ?? '').trim());
   const limit = Math.max(1, Number(query.get('limit') ?? 30));
+  const scope = scopeOf(request);
   const matched = db.taraMoves
     .toSorted(
       (a, b) => b.date.localeCompare(a.date) || Number(b.id.slice(3)) - Number(a.id.slice(3)),
     )
-    .filter((move) => receiptFarms(move).some((farm) => farmIds.includes(farm)))
+    // An active farm keeps the receipts with it on a side; a receipt without an orchard side shows in every farm
+    // (P:11578-11579), but only to a user who may read its type's farm (gate B11c G-10, G-19).
+    .filter((move) => {
+      const sides = farmSides(move).map((loc) => loc.slice(2));
+      return sides.length
+        ? sides.some((farm) => farmIds.includes(farm))
+        : receiptFarms(move).some((farm) => scope.includes(farm));
+    })
     .filter((move) => !kind || move.kind === kind)
     .filter((move) => !typeId || move.typeId === typeId || move.typeIdTo === typeId)
     .filter((move) => (!from || move.date >= from) && (!to || move.date <= to))
@@ -260,7 +268,6 @@ function receiptRows(request: Request, farmIds: string[], money: boolean) {
       ].join(' ');
       return fold(hay).includes(text);
     });
-  const scope = scopeOf(request);
   return {
     // Every receipt the user may read, of every farm in scope (P:11757).
     total: db.taraMoves.filter((move) => receiptFarms(move).some((farm) => scope.includes(farm)))
@@ -285,6 +292,8 @@ function receiptDetail(move: TaraMove, money: boolean) {
             docNo:
               db.financeEvents.find(
                 (event) =>
+                  // A voided record is no link (`finAct`, P:8209, gate B11c G-17).
+                  event.status !== 'VOID' &&
                   event.kind === (move.kind === 'qaldi' ? 'INCOME' : 'EXPENSE') &&
                   (event.note ?? '').includes(`(${move.id})`),
               )?.docNo ?? null,
@@ -347,6 +356,11 @@ export const taraHandlers = [
   http.get(`${v1}/tara/receipts`, ({ request }) => {
     const denied = guard(request, READERS);
     if (denied) return denied;
+    // A farm outside the user scope is refused (gate B11c G-20).
+    const asked = new URL(request.url).searchParams.get('farmId');
+    if (asked && !scopeOf(request).includes(asked)) {
+      return apiError(403, 'FORBIDDEN_SCOPE', 'Farm outside the user scope');
+    }
     return ok(
       receiptRows(
         request,

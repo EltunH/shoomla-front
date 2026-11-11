@@ -150,9 +150,7 @@ test('I-14 .. I-17: a row opens «Tara qəbzi — {id}» with the backend value;
   await user.click(dialog.getByRole('button', { name: 'Bağla' }));
   await user.click(await rowOf('TA-006'));
   dialog = within(await screen.findByRole('dialog', { name: 'Tara qəbzi — TA-006' }));
-  expect(pairs()).toContain(
-    'Pul qeydiYAZILMAYIB — yuxarıdakı dəyər yalnız məlumatdır (açılan formda imtina edilib)',
-  );
+  expect(pairs()).toContain('Pul qeydiMayaya yazılıb — MS-002');
   await user.click(dialog.getByRole('button', { name: 'Bağla' }));
   await user.click(await rowOf('TA-014'));
   dialog = within(await screen.findByRole('dialog', { name: 'Tara qəbzi — TA-014' }));
@@ -249,7 +247,8 @@ test('G-5, G-6: the receipt detail uses the sectioned card; the key never shrink
   )!;
   await user.click(row);
   const box = await screen.findByRole('dialog', { name: 'Tara qəbzi — TA-006' });
-  expect(box).toHaveClass('p-0');
+  // The header strip has its own 22px sides (P:6430); the card frame is checked by the round 2 test.
+  expect(box.firstElementChild).toHaveClass('px-[22px]');
   expect(within(box).getByText('Pul qeydi')).toHaveClass('flex-none');
 });
 
@@ -265,25 +264,25 @@ test('G-8: the seed has a transfer back: the «Qaytarma» chip and «Qaytarma (b
   expect(dialog.getByText('Qaytarma (bağlararası)')).toBeVisible();
 });
 
-test('G-9: a money record whose note names the receipt is linked: «Mayaya yazılıb — {MS}»', async () => {
-  const template = db.financeEvents.find((event) => event.kind === 'EXPENSE')!;
+test('G-9: an income record whose note names a «qaldı» receipt is linked: «Gəlir yazılıb — {GS}»', async () => {
+  const template = db.financeEvents.find((event) => event.kind === 'INCOME')!;
   db.financeEvents = [
     ...db.financeEvents,
     {
       ...template,
       id: 'fe-tara',
-      docNo: 'MS-777',
+      docNo: 'GS-777',
       farmId: 'f1',
-      note: 'Export tarası — 10 Plastik yeşik (TA-006)',
+      note: 'Tara onlarda qaldı — 1 Taxta palet (TA-014)',
     },
   ];
   const { user } = await openTara();
   const card = await journal();
   await user.click(
-    (await card.findAllByRole('row')).find((item) => item.textContent.startsWith('TA-006'))!,
+    (await card.findAllByRole('row')).find((item) => item.textContent.startsWith('TA-014'))!,
   );
-  const dialog = within(await screen.findByRole('dialog', { name: 'Tara qəbzi — TA-006' }));
-  expect(dialog.getByText('Mayaya yazılıb — MS-777')).toBeVisible();
+  const dialog = within(await screen.findByRole('dialog', { name: 'Tara qəbzi — TA-014' }));
+  expect(dialog.getByText('Gəlir yazılıb — GS-777')).toBeVisible();
 });
 
 test('G-10: a user sees only the receipts of the farms in their scope', async () => {
@@ -310,4 +309,60 @@ test('G-13: a count without its total reads «— (−20)» (P:11587)', async ()
   expect(plain(within(row).getAllByRole('cell')[4]!.textContent)).toBe(
     `— (${String.fromCharCode(0x2212)}20)`,
   );
+});
+
+// ---- gate round 2 (closeout) ----
+
+test('G-5, G-21: the sectioned card keeps the card rules: 26px 34px from 960 px, header bottom and footer top 10px (P:37-39, P:56)', async () => {
+  const { user } = await openTara();
+  const card = await journal();
+  await user.click(
+    (await card.findAllByRole('row')).find((item) => item.textContent.startsWith('TA-006'))!,
+  );
+  const box = await screen.findByRole('dialog', { name: 'Tara qəbzi — TA-006' });
+  expect(box).toHaveClass('lg:px-[34px]', 'lg:py-[26px]');
+  expect(box.firstElementChild).toHaveClass('pb-[10px]');
+});
+
+test('G-9: the seed links TA-006 to its packaging expense MS-002', async () => {
+  const { user } = await openTara();
+  const card = await journal();
+  await user.click(
+    (await card.findAllByRole('row')).find((item) => item.textContent.startsWith('TA-006'))!,
+  );
+  const dialog = within(await screen.findByRole('dialog', { name: 'Tara qəbzi — TA-006' }));
+  expect(await dialog.findByText('Mayaya yazılıb — MS-002')).toBeVisible();
+});
+
+test('G-17: a voided money record is no link (P:8209 `finAct`)', async () => {
+  db.financeEvents = db.financeEvents.map((event) =>
+    event.docNo === 'MS-002' ? { ...event, status: 'VOID' as const } : event,
+  );
+  const { user } = await openTara();
+  const card = await journal();
+  await user.click(
+    (await card.findAllByRole('row')).find((item) => item.textContent.startsWith('TA-006'))!,
+  );
+  const dialog = within(await screen.findByRole('dialog', { name: 'Tara qəbzi — TA-006' }));
+  expect(
+    await dialog.findByText(
+      'YAZILMAYIB — yuxarıdakı dəyər yalnız məlumatdır (açılan formda imtina edilib)',
+    ),
+  ).toBeVisible();
+});
+
+test('G-19: a receipt without an orchard side shows in every farm the user may read (P:11578-11579)', async () => {
+  useFarmScopeStore.setState({ selection: 'f2' });
+  await openTara();
+  const card = await journal();
+  const rows = await card.findAllByRole('row');
+  expect(rows.some((item) => item.textContent.startsWith('TA-014'))).toBe(true);
+});
+
+test('G-20: the journal refuses a farm outside the user scope', async () => {
+  signInAs('operator@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  await expect(
+    taraApi.receipts('f2', { q: '', kind: '', typeId: '', from: '', to: '', limit: 30 }),
+  ).rejects.toMatchObject({ status: 403 });
 });
