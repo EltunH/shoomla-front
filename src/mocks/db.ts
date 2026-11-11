@@ -167,9 +167,10 @@ function seedFieldMaterials(): FieldMaterial[] {
       unit: 'PIECE',
       quantityMilli: 2_400_000,
       fromRow: 1,
-      toRow: 84,
+      toRow: 85,
       note: null,
-      // A custom wizard line with typed rows: the place names them (P:13167-13168, DoD 5).
+      // A custom wizard line with typed rows: the place names them (P:13167-13168), one row past the kvartal's 84:
+      // the unpriced orphan (DoD 5).
       rowsExplicit: true,
     },
     {

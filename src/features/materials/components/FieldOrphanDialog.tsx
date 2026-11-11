@@ -1,7 +1,7 @@
 import { AlertTriangle, Warehouse } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { isDecimal, MILLI, toScaled } from '@/features/field-work';
+import { MILLI } from '@/features/field-work';
 import { errorMessageKey } from '@/shared/api';
 import { formatMoney, formatQuantity } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
@@ -42,14 +42,15 @@ export function FieldOrphanDialog({
   const isReturn = action === 'RETURN';
   const [qty, setQty] = useState(String(orphan.quantityMilli / MILLI));
   const max = formatQuantity(orphan.quantityMilli, orphan.unit);
-  const typed = qty.trim();
-  const typedMilli = isDecimal(typed) ? toScaled(typed, MILLI) : 0;
-  // A number field takes no text, and a kq below a unit's thousandth moves nothing (P:3928, P:10247-10249).
-  const isUnreadable =
-    typed !== '' &&
-    (!isDecimal(typed) || (Number(typed.replace(',', '.')) > 0 && typedMilli === 0));
-  // Up to 0.004 over still passes (P:10249).
-  const isOver = typedMilli > orphan.quantityMilli + 4;
+  // Read as a number field reads it («.5», «5.», «1e2», a decimal comma); text reads as nothing (P:3928).
+  const typed = qty.trim().replace(',', '.');
+  const number = typed === '' ? 0 : Number(typed);
+  const isUnreadable = typed !== '' && !Number.isFinite(number);
+  const typedMilli = isUnreadable ? 0 : Math.round(number * MILLI);
+  const maxUnits = orphan.quantityMilli / MILLI;
+  // Up to 0.004 over still passes (P:10249); 0.004 or less moves nothing (P:10254).
+  const isOver = number > maxUnits + 0.004;
+  const isTooSmall = number > 0 && number <= 0.004;
   const text = t(
     isReturn ? 'materials.stock.orphan.returnText' : 'materials.stock.orphan.lossText',
     {
@@ -64,7 +65,7 @@ export function FieldOrphanDialog({
     },
   );
   const submit = () => {
-    if (isOver || isUnreadable) return;
+    if (isOver || isUnreadable || isTooSmall) return;
     return move.mutateAsync(
       {
         id: orphan.recordId,

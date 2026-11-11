@@ -836,3 +836,12 @@ Letters refer to each question's default (a) and alternatives (b, c).
   Fuji lot line); the handler that would clear them (P:15675) is not wired.
 - Default applied: a) another sort clears the lot block (a lot line of the old sort cannot be right for the new one).
   Alternative: b) as the prototype, keep the lines.
+
+### Q84 - S3 B9b: a field record whose material has no catalogue entry - OPEN (default applied)
+
+- Added 2026-11-11 (S3 B9b gate G-16, inventory `docs/inventory/materials-field-orphans.md`, AN-87).
+- Prototype (P:10255, P:10273): «anbara qaytar» / «ziyan yaz» move any field row, whatever its name. The app keeps
+  stock by catalogue material, so a field record must name one; a wizard custom line («GateB») has none today.
+- Default applied: a) the backend gives every field record a catalogue material id (the trellis norms are catalogue
+  materials already); a record without one is refused (422). Alternative: b) the backend creates a catalogue entry
+  from the record's name at the move.

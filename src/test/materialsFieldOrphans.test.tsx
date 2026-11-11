@@ -193,3 +193,51 @@ test('G-6, G-7, G-8: text or a qty below a unit sends nothing; 0.004 over is all
   await user.keyboard('{Escape}');
   expect(box).toBeInTheDocument();
 });
+
+// ---- gate round 2 ----
+
+test('R2 G-1: a move within 0.004 of the whole takes the whole record (P:10255, P:10273)', async () => {
+  asSahib();
+  await materialsApi.fieldReturn('fm-4', 119_997);
+  expect(db.fieldMaterials.some((item) => item.id === 'fm-4')).toBe(false);
+  expect(
+    db.stockBatches.find((batch) => batch.source === 'FIELD' && batch.inStockMilli > 0)
+      ?.inStockMilli,
+  ).toBe(120_000);
+});
+
+test('R2 G-18: an unpriced orphan stays reachable: Gripler names no value', async () => {
+  signInAs('sahib@shoomla.az');
+  const view = renderApp(MODULE_PATHS.materials);
+  await screen.findByText(t('materials.stock.footNote'));
+  const group = within(
+    screen
+      .getByRole('heading', { name: t('materials.stock.states.IN_FIELD.label') })
+      .closest('section')!,
+  );
+  await view.user.click(group.getByRole('button', { name: /^Gripler/ }));
+  await view.user.click(group.getByRole('button', { name: o('lossPill') }));
+  const dialog = within(await screen.findByRole('dialog', { name: o('lossTitle') }));
+  expect(dialog.getByText(new RegExp(o('valueNone').slice(0, 30)))).toBeVisible();
+});
+
+test('R2 G-17: «.5» and «5.» read as numbers; 0.004 or less moves nothing; «120.0041» is over', async () => {
+  const sent = recordRequests('POST', '/materials/field/');
+  const { user, group, row } = await openAnker();
+  await user.click(row);
+  await user.click(group.getByRole('button', { name: o('returnPill') }));
+  const dialog = within(await screen.findByRole('dialog', { name: o('returnTitle') }));
+  const qty = dialog.getByRole('textbox', { name: /Qaytarılan miqdar/ });
+  const confirm = dialog.getByRole('button', { name: o('returnConfirm') });
+  await user.clear(qty);
+  await user.type(qty, '0.004');
+  await user.click(confirm);
+  expect(sent).toHaveLength(0);
+  await user.clear(qty);
+  await user.type(qty, '120.0041');
+  expect(dialog.getByText(plain(o('returnOver', { max: '120 ədəd' })))).toBeVisible();
+  await user.clear(qty);
+  await user.type(qty, '.5');
+  await user.click(confirm);
+  await waitFor(() => expect(sent).toHaveLength(1));
+});

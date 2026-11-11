@@ -212,5 +212,5 @@ test('R2 G-6: a norm line over two row groups is one record without rows; typed 
 test('R2 G-6: the seed has a record that names its rows (DoD 5)', async () => {
   asSahib();
   const gripler = (await materialsApi.field('f1')).find((item) => item.name === 'Gripler')!;
-  expect(gripler.places[0]!.location).toBe('Alma · 1-ci kvartal · cərgə 1–84');
+  expect(gripler.places[0]!.location).toBe('Alma · 1-ci kvartal · cərgə 1–85');
 });

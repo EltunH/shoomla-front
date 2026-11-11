@@ -56,8 +56,11 @@
 Latest (2026-11-11, session 4, B9b): S3 B9a complete (wiki bfc92c6). S3 B9b orphan field rows (M-06) BUILT: AN-87
 `isOrphan` / `lossValue` / `recordId`, `POST /materials/field/{id}/return|write-off`, chips «diqqət» / «silinmiş
 cərgəyə istinad», pills for writers, `FieldOrphanDialog` (return 430, loss 880). Seed Anker rows 1–90 of 84 is an
-orphan. 6 tests, own live run. Inventory docs/inventory/drafts/materials-field-orphans.md. NEXT: verify + e2e, commit,
-push, gate; then B10 (Materials export M-03, machine list M-05).
+orphan. Gate round 1 fail (whole move, Yararsız, one Ziyan row, phone chips, qty reading, priced seed; fixed c7d6323),
+round 2 fail (0.004 tolerance, AN-87 row, no unpriced orphan), closeout; inventory docs/inventory/materials-field-orphans.md
+(57 complete), 13 tests; owner question Q84 (field record without a catalogue material, default a). T9 clean: 3 of 3
+(B8b, B9a, B9b) → ESLint removal (keep eslint-plugin-boundaries + its eslint peer: Oxlint jsPlugin). NEXT: B10
+(Materials export M-03, machine list M-05).
 
 Latest (2026-11-11, session 4, B9a): S3 B8b complete (closeout 369f8d5, wiki 0fadcd7). S3 B9a Materials «Sahədə işlək»
 group (M-01) BUILT: AN-87 `GET /materials/field` (field material + one tree row per planting), summary IN_FIELD and

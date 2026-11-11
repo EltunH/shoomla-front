@@ -487,8 +487,10 @@ export const materialsHandlers = [
     const row = fieldRows([parcel.farmId]).find((item) => item.id === record.id);
     if (!row?.isOrphan)
       return apiError(409, 'STALE_UPDATE', 'The record still points to existing rows');
-    const want = body.data.quantityMilli || record.quantityMilli;
-    if (want > record.quantityMilli) {
+    // Within 0.004 of the whole moves the whole record (`q <= rem + 0.004`, P:10255, P:10273).
+    const asked = body.data.quantityMilli || record.quantityMilli;
+    const want = asked + 4 >= record.quantityMilli ? record.quantityMilli : asked;
+    if (asked > record.quantityMilli + 4) {
       return apiError(422, 'VALIDATION', 'Over the record', {
         details: { field: 'quantityMilli' },
       });
