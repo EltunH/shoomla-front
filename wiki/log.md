@@ -1039,3 +1039,13 @@ Back to [[index]].
 - T9: B8b, B9a, B9b clean → ESLint removed `ca22523`; `eslint-plugin-boundaries` stays (Oxlint jsPlugin).
 - Verify 853, e2e 42/42.
 - Lesson: a doc cell counter must count «|» inside code spans too; markdown splits there.
+
+## [2026-11-11] build | S3 B10a Materials stock CSV export (M-03)
+- Built `c5b685e` (7 tests). Gate round 1 fail: the Operator got 403 on «Ziyan jurnalı» from the Materiallar drawer,
+  «İxrac» stretched on a phone; the bulk price in the CSV became owner Q86; cancelled purchases were wrongly asked in
+  Q85 (the prototype drops them, P:7507). Fixed `553ad1a` (2 tests seen red). Round 2 pass; four doc nits fixed
+  `ae37444`.
+- Verify 862, e2e 42/42.
+- Lesson: widening who reads one export type widens every drawer that offers it; check every role on every screen that
+  opens the drawer.
+

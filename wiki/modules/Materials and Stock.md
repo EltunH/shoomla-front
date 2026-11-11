@@ -5,6 +5,13 @@ tags: [module, materials, stock]
 ---
 # Materials and Stock
 
+> **S3 B10a (2026-11-11): header «İxrac» and the stock CSV «Anbar balansı» (M-03, AN-89).** Every reader of the view
+> (Operator and Baxış too) opens the shared export drawer preset to `anbar`; the backend file has one row per record the
+> screen lists (field records and trees, live batches «{doc} · {date}», Yararsız lines), qty and price raw with a decimal
+> comma, «BƏLİ» for an orphan, no price column without money. A type without money downloads for every reader of a view
+> that opens the drawer (gate G-1). Build `c5b685e`, gate round 1 fail (`553ad1a`), round 2 pass (`ae37444`), inventory
+> `docs/inventory/materials-export.md`. Owner questions Q85 (spent batches at 0), Q86 (bulk price in the CSV).
+
 > **S3 B9b (2026-11-11): orphan field rows (M-06, AN-87).** A field record whose own rows run past the kvartal's row
 > count is an orphan: the row chip «diqqət», the place chip «silinmiş cərgəyə istinad» and, for writers with one farm,
 > the pills «anbara qaytar» / «ziyan yaz». The dialogs prefill the full qty, read it as a number field (0.004 tolerance),
