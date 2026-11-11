@@ -5,6 +5,14 @@ tags: [module, materials, stock]
 ---
 # Materials and Stock
 
+> **S3 B9b (2026-11-11): orphan field rows (M-06, AN-87).** A field record whose own rows run past the kvartal's row
+> count is an orphan: the row chip «diqqət», the place chip «silinmiş cərgəyə istinad» and, for writers with one farm,
+> the pills «anbara qaytar» / «ziyan yaz». The dialogs prefill the full qty, read it as a number field (0.004 tolerance),
+> and move it back to stock («{farm} anbarı») or into «Yararsız» with one manual Ziyan row «Silinmiş cərgəyə istinad —
+> …»; a whole move takes the record out of the field. Seed orphans: Anker (priced) and Gripler (unpriced). Build
+> `e590367`, gate 2 rounds (`c7d6323`, closeout `db69c4d`), inventory `docs/inventory/materials-field-orphans.md`. Owner
+> question Q84 (a field record with no catalogue material).
+
 > **S3 B9a (2026-11-11): Anbar «Sahədə işlək» group (M-01, AN-87, owner Q42 a).** The state card counts the field
 > records and filters; the group comes first with one row per farm and name (backend total and record count) and one
 > place line per stored record (owner Q40 a): field material «{product} · {n}-ci kvartal[ · cərgə a–b]» (kept at 0) and

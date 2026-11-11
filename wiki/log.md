@@ -1030,3 +1030,12 @@ Back to [[index]].
 - Verify 840, e2e 42/42; T9 clean (2 of 3).
 - Lesson: an owner answer is quoted from MORNING_QUESTIONS, never from a gate report; round 1 quoted the declined
   alternative of Q40 and the fix followed it.
+
+## [2026-11-11] build | S3 B9b orphan field rows (M-06) and T9 close
+- Built `e590367` (6 tests). Gate round 1 fail: a whole move left a 0 record, the loss missed «Yararsız» and wrote two
+  Ziyan rows read as a stock move, phone chips wrapped, text in the qty moved everything; fixed `c7d6323`. Round 2 fail:
+  the 0.004 tolerance, the AN-87 row still split (a «|» inside a code span), no unpriced orphan in the seed; closeout
+  `db69c4d`. Owner question Q84.
+- T9: B8b, B9a, B9b clean → ESLint removed `ca22523`; `eslint-plugin-boundaries` stays (Oxlint jsPlugin).
+- Verify 853, e2e 42/42.
+- Lesson: a doc cell counter must count «|» inside code spans too; markdown splits there.
