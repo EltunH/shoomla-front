@@ -783,7 +783,9 @@ Letters refer to each question's default (a) and alternatives (b, c).
 - Default applied: a) the pick (and the description and unit it filled) is cleared when the kvartal changes, so the
   user picks again from the new source. Alternative: b) as the prototype.
 
-### Q78 - S3 B5: Gəlir drawer, «Xidmət / Digər gəlir» after a sort was picked - OPEN (default applied)
+### Q78 - S3 B5: Gəlir drawer, «Xidmət / Digər gəlir» after a sort was picked - ANSWERED 2026-11-11 (default)
+
+- Owner answer (owner 2026-11-11, «sen yazdigin defaultu secirem»): the default applied below.
 
 - Added 2026-11-10 (S3 B5 gate round 1 G-1, map `wiki/prototype/Finance Income Drawer Logic.md` §2, §3).
 - Prototype (P:5781-5787 outside the sale block P:5769-5780; P:15533, P:15622, P:15667): after a real sort and a
@@ -793,7 +795,9 @@ Letters refer to each question's default (a) and alternatives (b, c).
 - Default applied: b) none of the sale stock hints in «Xidmət / Digər gəlir» (income without a product has no stock).
   Alternative: a) as the prototype (keep all three while the sale fields hold a sort).
 
-### Q79 - S3 B6: Məsrəf group line with a sort - OPEN (default applied)
+### Q79 - S3 B6: Məsrəf group line with a sort - ANSWERED 2026-11-11 (default)
+
+- Owner answer (owner 2026-11-11, «sen yazdigin defaultu secirem»): the default applied below.
 
 - Added 2026-11-10 (S3 B6 gate round 1 G-1, map `wiki/prototype/Finance Maya Logic.md` «expense lines»).
 - Prototype (P:12135-12137): a split line «Alma bağı — bütün kvartallar» with the sort Gala spreads its amount by
@@ -801,7 +805,9 @@ Letters refer to each question's default (a) and alternatives (b, c).
   kvartal that does not grow it (live: kvartal 3 «Fuji» gains Gala 856 → 926 ₼).
 - Default applied: a) as the prototype. Alternative: b) only the kvartals that grow the sort get a share.
 
-### Q80 - S3 B7: lot / load / Gəlir maya while a Maya archive view is open - OPEN (default applied)
+### Q80 - S3 B7: lot / load / Gəlir maya while a Maya archive view is open - ANSWERED 2026-11-11 (default)
+
+- Owner answer (owner 2026-11-11, «sen yazdigin defaultu secirem»): the default applied below.
 
 - Added 2026-11-11 (S3 B7, inventory `docs/inventory/drafts/finance-maya-carry-archive.md` I-25, map
   `wiki/prototype/Finance Maya Logic.md` §2 `_farmSort`).
@@ -811,7 +817,9 @@ Letters refer to each question's default (a) and alternatives (b, c).
 - Default applied: a) lots, loads and Gəlir always read the open seasons (the archive view changes only the Maya tab).
   Alternative: b) as the prototype, they follow the open archive view.
 
-### Q81 - S3 B7: season close while the Maya shows an archive - OPEN (default applied)
+### Q81 - S3 B7: season close while the Maya shows an archive - ANSWERED 2026-11-11 (default)
+
+- Owner answer (owner 2026-11-11, «sen yazdigin defaultu secirem»): the default applied below.
 
 - Added 2026-11-11 (S3 B7 gate round 1 G-2, inventory `docs/inventory/drafts/finance-maya-carry-archive.md` I-28).
 - Prototype (P:14434-14436, P:14477, P:14490, P:14510): with «Mayaya bax» on an older season of the same orchard ·
@@ -820,7 +828,9 @@ Letters refer to each question's default (a) and alternatives (b, c).
 - Default applied: a) the close checks always read the season being closed (the prototype behaviour looks like a
   defect). Alternative: b) as the prototype.
 
-### Q82 - S3 B7: Sezonlar block lines while the Maya shows an archive - OPEN (default applied)
+### Q82 - S3 B7: Sezonlar block lines while the Maya shows an archive - ANSWERED 2026-11-11 (default)
+
+- Owner answer (owner 2026-11-11, «sen yazdigin defaultu secirem»): the default applied below.
 
 - Added 2026-11-11 (S3 B7 gate round 2 G-8, inventory `docs/inventory/finance-maya-carry-archive.md` I-30).
 - Prototype (P:14430-14431, P:14443, P:14461-14466, P:14483): after «Mayaya bax» on an older season, the open
@@ -829,7 +839,9 @@ Letters refer to each question's default (a) and alternatives (b, c).
 - Default applied: a) these lines keep the open season (they tell whether it can be closed); only the figures show «—»
   with «Maya tabında arxiv sezonu seçilib». Alternative: b) as the prototype.
 
-### Q83 - S3 B8a: sale lot lines after a sort change - OPEN (default applied)
+### Q83 - S3 B8a: sale lot lines after a sort change - ANSWERED 2026-11-11 (default)
+
+- Owner answer (owner 2026-11-11, «sen yazdigin defaultu secirem»): the default applied below.
 
 - Added 2026-11-11 (S3 B8a gate round 1 G-8 / G-9, inventory `docs/inventory/drafts/finance-income-lot-take.md` I-18).
 - Prototype (P:16196): «Yeni gəlir» keeps the «Lotdan götür» lines when the sort is changed (Fuji → Golden keeps the
@@ -837,7 +849,9 @@ Letters refer to each question's default (a) and alternatives (b, c).
 - Default applied: a) another sort clears the lot block (a lot line of the old sort cannot be right for the new one).
   Alternative: b) as the prototype, keep the lines.
 
-### Q84 - S3 B9b: a field record whose material has no catalogue entry - OPEN (default applied)
+### Q84 - S3 B9b: a field record whose material has no catalogue entry - ANSWERED 2026-11-11 (default)
+
+- Owner answer (owner 2026-11-11, «sen yazdigin defaultu secirem»): the default applied below.
 
 - Added 2026-11-11 (S3 B9b gate G-16, inventory `docs/inventory/materials-field-orphans.md`, AN-87).
 - Prototype (P:10255, P:10273): «anbara qaytar» / «ziyan yaz» move any field row, whatever its name. The app keeps
@@ -846,7 +860,9 @@ Letters refer to each question's default (a) and alternatives (b, c).
   materials already); a record without one is refused (422). Alternative: b) the backend creates a catalogue entry
   from the record's name at the move.
 
-### Q85 - S3 B10a: the stock CSV rows at 0 - OPEN (default applied)
+### Q85 - S3 B10a: the stock CSV rows at 0 - ANSWERED 2026-11-11 (default)
+
+- Owner answer (owner 2026-11-11, «sen yazdigin defaultu secirem»): the default applied below.
 
 - Added 2026-11-11 (S3 B10a, inventory `docs/inventory/drafts/materials-export.md`, AN-89).
 - Prototype (P:14266): the «Anbar balansı» CSV lists every live material record of the farm, a record at 0 included;
@@ -855,7 +871,9 @@ Letters refer to each question's default (a) and alternatives (b, c).
 - Default applied: a) the CSV lists the records the screen lists (live batches, field records and trees, Yararsız
   lines), no spent batch. Alternative: a2) spent batches as «0» rows in the CSV only.
 
-### Q86 - S3 B10a: the stock CSV price after «Toplu qiymət ver» - OPEN (default applied)
+### Q86 - S3 B10a: the stock CSV price after «Toplu qiymət ver» - ANSWERED 2026-11-11 (default)
+
+- Owner answer (owner 2026-11-11, «sen yazdigin defaultu secirem»): the default applied below.
 
 - Added 2026-11-11 (S3 B10a gate G-3, inventory `docs/inventory/drafts/materials-export.md` I-21, AN-89).
 - Prototype (P:14267): the CSV price cell is the record's own purchase price (`_pnum(m.price)`); a bulk price given
@@ -863,7 +881,9 @@ Letters refer to each question's default (a) and alternatives (b, c).
 - Default applied: a) the CSV writes the price the screen shows (the batch's effective price, bulk price included).
   Alternative: b) only the purchase price, as the prototype.
 
-### Q87 - S3 B10b: the Anbar cards and search after a sign-out - OPEN (default applied)
+### Q87 - S3 B10b: the Anbar cards and search after a sign-out - ANSWERED 2026-11-11 (default)
+
+- Owner answer (owner 2026-11-11, «sen yazdigin defaultu secirem»): the default applied below.
 
 - Added 2026-11-11 (S3 B10b gate round 2, inventory `docs/inventory/materials-machine-mirror.md` I-18).
 - Prototype (P:16719-16735): the Anbar category, state card and search stay for the next user of the device (live:
@@ -871,7 +891,9 @@ Letters refer to each question's default (a) and alternatives (b, c).
 - Default applied: a) a sign-out clears them, for the reason the owner gave in Q66 b for the field-work journal (one
   user's filters and search are not shown to the next). Alternative: b) keep them, as the prototype.
 
-### Q88 - S3 B11a: Tara prices for a role without money; the phone type row - OPEN (default applied)
+### Q88 - S3 B11a: Tara prices for a role without money; the phone type row - ANSWERED 2026-11-11 (default)
+
+- Owner answer (owner 2026-11-11, «sen yazdigin defaultu secirem»): the default applied below.
 
 - Added 2026-11-11 (S3 B11a, inventory `docs/inventory/drafts/materials-tara-types.md` I-20, I-21, AN-90).
 - Prototype: the Tara tab shows type prices, values and deposits to every role that sees it, the Operator too
