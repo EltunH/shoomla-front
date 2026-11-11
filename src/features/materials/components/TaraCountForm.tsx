@@ -47,8 +47,13 @@ export function TaraCountForm({ farmId, homeLoc, typeId: firstType, onClose }: P
   const isFresh = isFreshAnswer(preview, typed.isCurrent);
   // A place in another farm takes its same-name type, else its first (owner Q89 a, as the receipt form).
   const [lastAnswer, setLastAnswer] = useState<TaraCountPreview | undefined>();
+  // The last difference of this place and type, held while a new figure waits for its answer (the prototype works it
+  // out at once, P:11697-11699; gate G-3).
+  const key = `${location}|${typeId}`;
+  const [heldDiff, setHeldDiff] = useState<{ key: string; diff: number | null } | null>(null);
   if (data && !preview.isPlaceholderData && lastAnswer !== data) {
     setLastAnswer(data);
+    setHeldDiff({ key, diff: data.diffMilli });
     if (data.types.length && !data.types.some((type) => type.id === typeId)) {
       const name = data.type ? fold(data.type.name) : null;
       const next = data.types.find((type) => fold(type.name) === name) ?? data.types[0];
@@ -57,7 +62,14 @@ export function TaraCountForm({ farmId, homeLoc, typeId: firstType, onClose }: P
   }
   const save = useCreateTaraCount();
   const inFlight = useInFlight();
-  const diff = isFresh && totalMilli !== null ? (data?.diffMilli ?? null) : null;
+  const diff =
+    totalMilli === null
+      ? null
+      : isFresh
+        ? (data?.diffMilli ?? null)
+        : heldDiff?.key === key
+          ? heldDiff.diff
+          : null;
   const unit = data?.type?.unit ?? '';
   const hasDiff = diff !== null && diff !== 0;
   const canSave =
@@ -71,7 +83,8 @@ export function TaraCountForm({ farmId, homeLoc, typeId: firstType, onClose }: P
     if (!canSave || totalMilli === null) return;
     // No difference: nothing is written (P:11701).
     if (!hasDiff) {
-      toast.warning(t('materials.tara.count.noDiff'));
+      // The prototype's «!» toast is its error kind (P:7538 `_toastKind`, gate G-1).
+      toast.error(t('materials.tara.count.noDiff'));
       onClose();
       return;
     }
@@ -161,24 +174,15 @@ export function TaraCountForm({ farmId, homeLoc, typeId: firstType, onClose }: P
                   value={location}
                   onChange={(event) => setLocation(event.target.value)}
                 >
-                  {data.places
-                    .filter((place) => place.kind === 'FARM')
-                    .map((place) => (
-                      <option key={place.value} value={place.value}>
-                        {place.label}
-                      </option>
-                    ))}
-                  {/* The farms, a separator, then the parties (P:11804). */}
-                  <option disabled value="">
-                    —
-                  </option>
-                  {data.places
-                    .filter((place) => place.kind === 'PARTY')
-                    .map((place) => (
-                      <option key={place.value} value={place.value}>
-                        {place.label}
-                      </option>
-                    ))}
+                  {/* The farms, then the parties, no separator (`_locAllOpts`, P:11465-11467; gate G-2). */}
+                  {[
+                    ...data.places.filter((place) => place.kind === 'FARM'),
+                    ...data.places.filter((place) => place.kind === 'PARTY'),
+                  ].map((place) => (
+                    <option key={place.value} value={place.value}>
+                      {place.label}
+                    </option>
+                  ))}
                 </Select>
               )}
             </Field>

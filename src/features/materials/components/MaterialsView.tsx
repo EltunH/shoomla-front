@@ -58,10 +58,17 @@ export function MaterialsView() {
   };
   // «Sayım» (P:11614): the first active type, else the same toast.
   const [countType, setCountType] = useState<string | null>(null);
+  // An error toast asked for while rendering is shown by the effect (a new object each time; gate G-4).
+  const [notice, setNotice] = useState<{
+    key: 'materials.tara.needFarm' | 'materials.tara.move.noType';
+  } | null>(null);
+  useEffect(() => {
+    if (notice) toast.error(t(notice.key));
+  }, [notice, t]);
   const openCount = () => {
     const first = taraTypes.data?.find((type) => type.active);
     if (!first) {
-      toast.error(t('materials.tara.move.noType'));
+      setNotice({ key: 'materials.tara.move.noType' });
       return;
     }
     setCountType(first.id);
@@ -78,16 +85,19 @@ export function MaterialsView() {
     setSeenKey(location.key);
     if ((location.state as { taraCount?: boolean } | null)?.taraCount === true) setCountAsked(true);
   }
-  if (countAsked) {
-    if (!isTara) setView({ tab: 'tara' });
-    else if (!canPurchase) {
+  if (countAsked && isTara) {
+    if (!canPurchase) {
       setCountAsked(false);
-      if (permissions.canWrite) toast.error(t('materials.tara.needFarm'));
+      if (permissions.canWrite) setNotice({ key: 'materials.tara.needFarm' });
     } else if (taraTypes.data) {
       setCountAsked(false);
       openCount();
     }
   }
+  // The store switch and the toasts are side effects: they run after the render (gate G-4).
+  useEffect(() => {
+    if (countAsked && !isTara) setView({ tab: 'tara' });
+  }, [countAsked, isTara, setView]);
   const hasCountState = (location.state as { taraCount?: boolean } | null)?.taraCount === true;
   useEffect(() => {
     if (hasCountState) void navigate({ search: location.search }, { replace: true, state: null });

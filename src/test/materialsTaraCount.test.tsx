@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import i18n from 'i18next';
 import { ALL_FARMS } from '@/features/farm-scope';
@@ -50,10 +50,10 @@ test('I-1, I-2, I-3, I-5 .. I-10: the count opens on the active farm; figures, d
   expect(form.getByText('Cari cəmi yazın — fərqi sistem tapır («cəm yaz» prinsipi)')).toBeVisible();
   const place = form.getByRole('combobox', { name: 'Yer' });
   const options = within(place).getAllByRole('option');
-  const farmCount = options.findIndex((o) => o.textContent === '—');
   expect(options.slice(0, 2).map((o) => o.textContent)).toEqual(['Quba Bağı', 'Şamaxı Bağı']);
-  expect(options[farmCount]).toBeDisabled();
-  expect(options.slice(farmCount + 1).map((o) => o.textContent)).toContain('Bakı Marketləri ASC');
+  // The farms, then the parties: no separator (P:11465-11467, gate G-2).
+  expect(options.filter((o) => (o as HTMLOptionElement).disabled)).toHaveLength(0);
+  expect(options.slice(2).map((o) => o.textContent)).toContain('Bakı Marketləri ASC');
   expect(place).toHaveValue('f:f1');
   expect(form.getByRole('combobox', { name: 'Tara növü' })).toHaveValue('tt-f1-box');
   const box = have('f:f1', 'tt-f1-box');
@@ -108,13 +108,29 @@ test('I-3, I-4: a party counts the active farm types; another farm takes its sam
   await waitFor(() => expect(system(form)).toBe(`${String(have('f:f2', 'tt-f2-bim'))} ədəd`));
 });
 
-test('I-11: no difference: warning «Fərq yoxdur — qəbz yazılmadı.», closed, nothing written', async () => {
+test('I-7, I-8: a new figure keeps the last difference and the reason while its preview loads (gate G-3)', async () => {
+  const { user } = await openTara();
+  const form = await openCount(user);
+  const box = have('f:f1', 'tt-f1-box');
+  await setTotal(user, form, String(box - 3));
+  await waitFor(() => expect(diff(form)).toBe('Fərq: -3 ədəd — ƏSKİK ziyan jurnalına düşəcək'));
+  await user.type(form.getByRole('textbox', { name: /^Fərqin səbəbi/ }), 'sınıb');
+  fireEvent.change(total(form), { target: { value: String(box - 2) } });
+  expect(diff(form)).toBe('Fərq: -3 ədəd — ƏSKİK ziyan jurnalına düşəcək');
+  expect(form.getByRole('textbox', { name: /^Fərqin səbəbi/ })).toHaveValue('sınıb');
+  expect(save(form)).toBeDisabled();
+  await waitFor(() => expect(diff(form)).toBe('Fərq: -2 ədəd — ƏSKİK ziyan jurnalına düşəcək'));
+  expect(save(form)).toBeEnabled();
+});
+
+test('I-11: no difference: error toast «Fərq yoxdur — qəbz yazılmadı.», closed, nothing written', async () => {
   const { user } = await openTara();
   const form = await openCount(user);
   await setTotal(user, form, String(have('f:f1', 'tt-f1-box')));
   await waitFor(() => expect(save(form)).toBeEnabled());
   await user.click(save(form));
-  expect(await screen.findByText('Fərq yoxdur — qəbz yazılmadı.')).toBeVisible();
+  // The prototype's «!» toast is its error kind (P:7538 `_toastKind`, gate G-1).
+  expect(await screen.findByRole('alert')).toHaveTextContent('Fərq yoxdur — qəbz yazılmadı.');
   expect(screen.queryByRole('dialog', { name: COUNT })).toBeNull();
   expect(db.taraMoves).toHaveLength(34);
 });
@@ -174,7 +190,9 @@ test('I-14, I-15, I-16: delete — a type with receipts is refused, one without 
   await user.click(
     await screen.findByRole('button', { name: 'Sil (yalnız qəbzsiz növ) · Plastik yeşik' }),
   );
-  expect(await screen.findByText('Bu növdə qəbzlər var — silinmir; deaktiv edin.')).toBeVisible();
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Bu növdə qəbzlər var — silinmir; deaktiv edin.',
+  );
   expect(screen.queryByRole('dialog')).toBeNull();
   await user.click(screen.getByRole('button', { name: 'Sil (yalnız qəbzsiz növ) · Köhnə səbət' }));
   const card = within(await screen.findByRole('dialog', { name: '«Köhnə səbət» silinsin?' }));
@@ -253,4 +271,33 @@ test('I-14: in «Bütün bağlar» the trash asks for one farm first', async () 
   await user.click(trash[0]!);
   expect(await screen.findByText(t('materials.tara.needFarm'))).toBeVisible();
   expect(screen.queryByRole('dialog')).toBeNull();
+});
+
+test('I-18: «Sayıma keç» in «Bütün bağlar» asks for a farm outside the render (gate G-4)', async () => {
+  const errors: string[] = [];
+  const spy = vi.spyOn(console, 'error').mockImplementation((...args: unknown[]) => {
+    errors.push(args.map(String).join(' '));
+  });
+  signInAs('sahib@shoomla.az');
+  useFarmScopeStore.getState().select(ALL_FARMS);
+  const { user } = renderApp(`${MODULE_PATHS.finance}?tab=opex`);
+  await user.click(
+    await screen.findByRole('button', { name: t('finance.expenses.voidOf', { docNo: 'MS-002' }) }),
+  );
+  const dialog = within(
+    await screen.findByRole('dialog', { name: t('finance.voidPayment.title') }),
+  );
+  await user.type(
+    dialog.getByRole('textbox', { name: t('finance.voidPayment.reasonLabel') }),
+    'səhv',
+  );
+  await user.click(dialog.getByRole('button', { name: t('finance.voidPayment.confirm') }));
+  const stale = within(await screen.findByRole('dialog', { name: 'Say balansı köhnə qaldı' }));
+  await user.click(stale.getByRole('button', { name: 'Sayıma keç' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent(t('materials.tara.needFarm'));
+  expect(screen.queryByRole('dialog', { name: COUNT })).toBeNull();
+  spy.mockRestore();
+  expect(errors.filter((line) => line.includes('while rendering a different component'))).toEqual(
+    [],
+  );
 });

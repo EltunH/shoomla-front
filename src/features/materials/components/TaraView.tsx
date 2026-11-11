@@ -133,7 +133,8 @@ function DeleteType({ type, farmId }: { type: TaraTypeRow; farmId: string | null
       return;
     }
     if (type.hasReceipts) {
-      toast.warning(t('materials.tara.types.hasReceipts'));
+      // The prototype's «!» toast is its error kind (P:7538 `_toastKind`, gate G-1).
+      toast.error(t('materials.tara.types.hasReceipts'));
       return;
     }
     setIsAsking(true);
@@ -153,7 +154,8 @@ function DeleteType({ type, farmId }: { type: TaraTypeRow; farmId: string | null
         onClick={ask}
         title={t('materials.tara.types.delete')}
         aria-label={`${t('materials.tara.types.delete')} · ${type.name}`}
-        className="cursor-pointer rounded-lg border border-danger-border px-2 py-[5px]"
+        // A white fill on any row background (P:3097, gate G-5).
+        className="cursor-pointer rounded-lg border border-danger-border bg-surface px-2 py-[5px]"
       >
         <Trash2 aria-hidden className="size-[13px] text-danger" />
       </button>
