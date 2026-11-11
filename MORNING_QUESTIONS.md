@@ -846,13 +846,19 @@ Letters refer to each question's default (a) and alternatives (b, c).
   materials already); a record without one is refused (422). Alternative: b) the backend creates a catalogue entry
   from the record's name at the move.
 
-### Q85 - S3 B10a: the stock CSV rows at 0, the Operator toast, cancelled purchases - OPEN (default applied)
+### Q85 - S3 B10a: the stock CSV rows at 0 - OPEN (default applied)
 
 - Added 2026-11-11 (S3 B10a, inventory `docs/inventory/drafts/materials-export.md`, AN-89).
-- Prototype (P:14266): the «Anbar balansı» CSV lists every material record of the farm, a record at 0 and a cancelled
-  purchase included; live owner data «Ting (nar);Anbarda;…;0». The app's stock screen lists no spent batch (one line
-  per live batch, owner Q40 a). Live Operator: the file downloads but the toast is «Rolunuz bu modulda YALNIZ BAXIR —
-  dəyişiklik yazılmadı.» (the audit row is refused by the prototype's write gate, P:7580-7585).
+- Prototype (P:14266): the «Anbar balansı» CSV lists every live material record of the farm, a record at 0 included;
+  live owner data «Ting (nar);Anbarda;…;0». The app's stock screen lists no spent batch (one line per live batch, owner
+  Q40 a). A cancelled purchase is in neither (P:7507, gate G-4).
 - Default applied: a) the CSV lists the records the screen lists (live batches, field records and trees, Yararsız
-  lines), no spent batch and no cancelled purchase; b) every reader gets «CSV yükləndi — Excel-də açılır» and the
-  backend writes the audit row. Alternatives: a2) spent batches as «0» rows in the CSV only; b2) copy the refusal toast.
+  lines), no spent batch. Alternative: a2) spent batches as «0» rows in the CSV only.
+
+### Q86 - S3 B10a: the stock CSV price after «Toplu qiymət ver» - OPEN (default applied)
+
+- Added 2026-11-11 (S3 B10a gate G-3, inventory `docs/inventory/drafts/materials-export.md` I-21, AN-89).
+- Prototype (P:14267): the CSV price cell is the record's own purchase price (`_pnum(m.price)`); a bulk price given
+  later shows on the screen («9 ₼/ədəd») but the CSV cell stays empty.
+- Default applied: a) the CSV writes the price the screen shows (the batch's effective price, bulk price included).
+  Alternative: b) only the purchase price, as the prototype.

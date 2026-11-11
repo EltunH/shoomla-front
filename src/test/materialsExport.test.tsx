@@ -187,3 +187,21 @@ test('I-1: Baxış reads the view and exports too', async () => {
   expect(drawer.getByRole('combobox', { name: 'Hesabat tipi' })).toHaveValue('anbar');
   expect(await drawer.findByText(/ · \d+ sətir\./)).toBeVisible();
 });
+
+// ---- gate round 1 ----
+
+test('G-1: the Operator downloads the Ziyan journal from this drawer too (P:14231-14232)', async () => {
+  const { user, drawer } = await openExport('operator@shoomla.az');
+  await user.selectOptions(drawer.getByRole('combobox', { name: 'Hesabat tipi' }), 'ziyan');
+  const lines = await download(drawer, user);
+  expect(lines[0]).toBe('"Tarix";"Kateqoriya";"Nə itib";"Təsvir";"Miqdar";"Səbəb";"Yazan";"Mənbə"');
+  expect(saved.find((item) => item.name)?.name).toBe(`agri-ziyan-${todayIso()}.csv`);
+});
+
+test('G-2: the header «İxrac» keeps its width on a phone (P:275)', async () => {
+  signInAs('operator@shoomla.az');
+  renderApp(MODULE_PATHS.materials);
+  const button = await screen.findByRole('button', { name: 'İxrac' });
+  expect(button).toHaveClass('max-md:grow-0!');
+  expect(button).not.toHaveClass('flex-1');
+});

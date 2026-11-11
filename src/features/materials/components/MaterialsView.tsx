@@ -36,10 +36,11 @@ export function MaterialsView() {
         subtitle={t('materials.subtitle')}
         actions={
           <>
-            {/* Every reader of the view exports the stock CSV (P:274-276, P:17127-17129; AN-89). */}
+            {/* Every reader of the view exports the stock CSV (P:274-276, P:17127-17129; AN-89). Alone in the header on
+                a phone it keeps its width (P:275, gate B10a G-2). */}
             <Button
               variant="secondary"
-              className="flex-1"
+              className="max-md:grow-0! max-md:basis-auto!"
               title={t('materials.exportTitle')}
               onClick={() => setIsExportOpen(true)}
             >

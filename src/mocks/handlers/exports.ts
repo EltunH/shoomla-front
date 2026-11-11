@@ -5,6 +5,7 @@ import { env } from '@/shared/config/env';
 import { apiError, ok } from '../respond';
 import { guard, seesMoney } from '../session';
 import type { Role } from '@/features/auth';
+import { EXPORT_TYPES } from '@/features/exports';
 import { farmsOf, filterWriteOffs, outOfScope, params, READERS, writeOffRows } from './finance';
 import { stockCsvRows } from './materials';
 
@@ -13,10 +14,15 @@ const v1 = `${env.apiBaseUrl}/v1`;
 // AN-115 (inferred paths): the export drawer's files, built by the backend from its own data. `ziyan` (S3 B3, audit
 // F2-10) and `anbar` (S3 B10a, AN-89) are mocked; the other types answer 501 until their slices (AN-115, AN-144, AN-156,
 // AN-164, AN-174, AN-175).
-/** Who reads each file: the stock CSV is for every reader of Materiallar, the Operator too (P:274-276, map §3). */
+/**
+ * Who reads each file: a type without money is for every reader of a view that opens the drawer, the Operator too
+ * (Materiallar, P:274-276, P:14231-14232, gate B10a G-1); the money types stay with the finance readers.
+ */
 const STOCK_READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'OPERATOR', 'VIEWER'];
 const readersOf = (request: Request) =>
-  params(request).get('type') === 'anbar' ? STOCK_READERS : READERS;
+  EXPORT_TYPES.find((item) => item.type === params(request).get('type'))?.money === false
+    ? STOCK_READERS
+    : READERS;
 const CATEGORY = {
   TREE_LOSS: 'Ağac itkisi',
   PRODUCE: 'Məhsul',
