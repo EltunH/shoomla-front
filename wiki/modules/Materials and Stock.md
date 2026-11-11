@@ -5,6 +5,18 @@ tags: [module, materials, stock]
 ---
 # Materials and Stock
 
+> **S3 B11e1 (2026-11-11): Tara count, type delete, stale balance (M-02, AN-90).** `TaraCountForm.tsx`: «Sayım» (one farm
+> only, OQ-2 c) opens the count on the active farm's first active type; places, types, the system figure and the
+> difference come from `POST /tara/counts/preview` (the typed total debounced; another farm takes its same-name type,
+> owner Q89 a; a new figure keeps the last difference of the same place and type until its answer lands, gate G-3); no
+> difference → error toast and nothing written, else `POST /tara/counts` (a shortfall also a Ziyan
+> row). The row trash (`DeleteType` in `TaraView.tsx`): «Bütün bağlar» → the «Əvvəl bağ seçin» toast, a type with
+> receipts → error toast (every «!» toast is the prototype's error kind, P:7538), else ««{name}» silinsin?» (380, Escape kept) → `DELETE /tara/types/{id}`. Finance:
+> `VoidExpenseDialog` reads `taraReceiptId` from the void answer and swaps to «Say balansı köhnə qaldı»; «Sayıma keç»
+> (tara writers) navigates to Materiallar with router state `{taraCount}`, which `MaterialsView` turns into the Tara tab
+> and the open count (the toasts of that path run in an effect, gate G-4). `Modal` takes an extra `className` (these cards pad 22 under 960 px). Inventory
+> `docs/inventory/materials-tara-count.md`.
+
 > **S3 B11d2 (2026-11-11): Tara «Tara qəbzi» money toggles (M-02, AN-90).** `TaraMoneyBlock.tsx`: `MoneyToggleRow` (the
 > whole row is a `<label>` around a 36 × 20 `Switch size="toggle"`) and `AlisMoneyBlock` («Cəm məbləğ» shows the receipt
 > value until a figure is typed and falls back to it when the field is left empty, the supplier list = registry

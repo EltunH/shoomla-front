@@ -53,10 +53,21 @@
 
 ## RESUME HERE (next session)
 
+Latest (2026-11-11, session 5, B11e1 complete): S3 B11e1 «Tara sayımı», type delete, «Say balansı köhnə qaldı» complete.
+Gate round 1 fixes `364d392` (G-1 error toast kind, G-2 no «—» in «Yer», G-3 held difference, G-4 no side effect in
+render, G-5 trash fill); round 2 fail (R2-1 my G-4 effect repeated the toast on a language switch, R2-2 stale
+«Sistemdə» on a place / type change, nits R2-3, R2-4), closeout `9657a78` (`docs/inventory/gates/materials-tara-count.closeout.md`,
+Result: closed). Inventory docs/inventory/materials-tara-count.md (65 complete), tests 15. Pushed with the pre-push verify
+
+- e2e; wiki ingest (module page, Module Status, log, index). Lesson: read a parity script's usage line before passing
+  arguments (`count-geo.mjs proto|app width which`, `gate2-count-geo-reason.mjs proto|app width`). NEXT: B11e2 (type
+  form, «Bağlararası köçürmə»), draft docs/inventory/drafts/materials-tara-b11e2.md (20 rows, pending); owner wants a
+  report and approval before it starts.
+
 Latest (2026-11-11, session 4, B11e1 — HANDOFF, context full): S3 B11e1 «Tara sayımı», type delete, «Say balansı
 köhnə qaldı» BUILT `8aa7600` (not pushed): `TaraCountForm.tsx`, `DeleteType` in `TaraView.tsx`, `TaraStaleDialog` in
 `VoidExpenseDialog.tsx`, mock `POST /tara/counts[/preview]`, `DELETE /tara/types/{id}`, void answer `taraReceiptId`;
-inventory docs/inventory/drafts/materials-tara-count.md (I-1 .. I-18 built), tests src/test/materialsTaraCount.test.tsx
+inventory docs/inventory/materials-tara-count.md (I-1 .. I-18 built), tests src/test/materialsTaraCount.test.tsx
 (11), live scripts scripts/parity/s3-b11/count-{proto,app,geo}.mjs; e2e 42/42 before the gate. Gate round 1 was started
 2026-11-11: FAIL, report docs/inventory/gates/materials-tara-count.md (scripts gate-count-*.mjs): G-1 bug the two
 «!» toasts are the prototype's ERROR kind (P:7538 `_toastKind`), not warning («Fərq yoxdur …» TaraCountForm.tsx:74,

@@ -1,6 +1,6 @@
 ---
 type: log
-updated: 2026-11-10
+updated: 2026-11-11
 tags: [log]
 ---
 # Log
@@ -1106,4 +1106,17 @@ Back to [[index]].
 - Verify 929, e2e 42/42.
 - Lesson: a fix to a gate finding is re-measured on every screen that shares the changed component, and a scope rule
   limits who reads, never what the prototype shows to those who may.
+
+## [2026-11-11] build | S3 B11e1 Tara count, type delete, stale balance (M-02)
+- Built `8aa7600` (11 tests): «Tara sayımı» (`TaraCountForm.tsx`, preview and save from the backend), the row trash with
+  ««{name}» silinsin?», and «Say balansı köhnə qaldı» after a finance void with «Sayıma keç».
+- Gate round 1 fail: two «!» toasts were the warning kind instead of the prototype's error kind; a «—» separator in
+  «Yer» was a misread of an owner-data party name; the card dropped to the empty state while a new figure loaded; and
+  `toast.error` ran during the render. Fixed `364d392`, every fix with a test seen red first.
+- Round 2 fail: R2-1, a bug my G-4 fix caused (the effect toast repeated on a language switch); R2-2, a stale «Sistemdə»
+  figure while a new place or type loads; nits. Closeout `9657a78`. Inventory docs/inventory/materials-tara-count.md
+  (65 complete), 15 tests.
+- Lesson: a side effect moved into an effect must depend only on the event that asks for it, never on a value that
+  changes for other reasons (here `t`); store the finished text, not a key. And read a parity script's usage line before
+  passing it arguments: two of my live runs measured the wrong side or width.
 
