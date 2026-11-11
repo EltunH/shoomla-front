@@ -1049,3 +1049,11 @@ Back to [[index]].
 - Lesson: widening who reads one export type widens every drawer that offers it; check every role on every screen that
   opens the drawer.
 
+## [2026-11-11] build | S3 B10b Texnika / Aqreqat machine mirror (M-05)
+- Built `9b30fbb` (9 tests). Gate round 1 fail: a farm switch and a module round trip dropped the mirror (and the
+  category, state filter and search, keyed by the farm since 16c); the row focus ring was clipped by the card. Fixed
+  `1f21c96` with a session store `useStockViewStore` (tests seen red). Round 2 pass; nits fixed `14636a3`; owner Q87.
+- Verify 875, e2e 42/42.
+- Lesson: a `key={farmId}` remount resets every piece of view state, not only the one a slice adds; the prototype's
+  state list (map §2) says which ones must survive.
+

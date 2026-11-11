@@ -5,6 +5,13 @@ tags: [module, materials, stock]
 ---
 # Materials and Stock
 
+> **S3 B10b (2026-11-11): Texnika / Aqreqat «Reyestrə güzgü» (M-05, AN-176).** The machine cards pick the mirror: the
+> stock blocks hide and the machines of that kind in the farm scope list (badge «Özügedən» / «Aqreqat», «{type}[ ·
+> {model}] · {farm}», «Reyestrdə bax» → `/machinery`; the Operator is sent on to Sahə işləri as in the prototype). The
+> cards, state filter and search live in `useStockViewStore` (session): a farm switch and a module round trip keep them,
+> a sign-out clears them (owner Q87). Build `9b30fbb`, gate round 1 fail (`1f21c96`), round 2 pass (`14636a3`), inventory
+> `docs/inventory/materials-machine-mirror.md`.
+
 > **S3 B10a (2026-11-11): header «İxrac» and the stock CSV «Anbar balansı» (M-03, AN-89).** Every reader of the view
 > (Operator and Baxış too) opens the shared export drawer preset to `anbar`; the backend file has one row per record the
 > screen lists (field records and trees, live batches «{doc} · {date}», Yararsız lines), qty and price raw with a decimal
