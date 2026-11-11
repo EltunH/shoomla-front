@@ -90,7 +90,7 @@ Evidence: `docs/adr/0007-oxlint-tsrs-toolchain.md`; CLAUDE.md commands, CONTRIBU
 ADR 0005-style record in `docs/adr/`, `CLAUDE.md` commands table, `CONTRIBUTING.md`, `docs/ARCHITECTURE.md`, wiki
 (Code Conventions, Working Rules, log, index «Resume here»), `progress.md`, `findings.md`.
 
-### T9 - shadow period and ESLint removal - Status: in_progress (0 of 3 clean slices, 2026-11-11)
+### T9 - shadow period and ESLint removal - Status: complete (2026-11-11)
 
 Log: S3 B4 clean. S3 B5 one difference: ESLint `no-irregular-whitespace` flags an irregular space inside a regex
 literal, Oxlint does not (probe 2026-11-10: Oxlint 1.93 flags it in code, not in a regex; an option for it was not
@@ -100,7 +100,10 @@ written through a tool that turned the escape into the character); (2) typescrip
 only discard a call's return value»), Oxlint 1.93 with tsrs-lint only on a `void` / `undefined` operand (probe
 2026-11-11: `void n` with `n: number` passes Oxlint, fails ESLint). Fixed by removing the two statements in
 `src/test/financeIncomeLotTake.test.tsx`; no Oxlint option for the wider check found (not verified beyond the rule
-list). The counter restarts: 0 of 3 after B8a. Note for the removal: `.oxlintrc.json` loads
+list). The counter restarts: 0 of 3 after B8a. S3 B8b, B9a, B9b clean (3 of 3). Removed 2026-11-11: `eslint.config.js`, the
+`lint:eslint` script and `@eslint/js`, `eslint-config-prettier`, `eslint-plugin-jsx-a11y`, `eslint-plugin-react-hooks`,
+`eslint-plugin-react-refresh`, `typescript-eslint`; kept `eslint-plugin-boundaries` (an Oxlint jsPlugin), its peer
+`eslint` and `eslint-import-resolver-typescript` (`.oxlintrc.json` `import/resolver`). Note for the removal: `.oxlintrc.json` loads
 `eslint-plugin-boundaries` as a jsPlugin (its peer is `eslint`) and reads `import/resolver`; keep what it needs.
 
 At each slice end run `npm run lint:eslint` beside `npm run lint`; any finding in one and not the other stops and

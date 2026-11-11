@@ -10,7 +10,7 @@ conflicts). Team rules: `CONTRIBUTING.md`. Architecture: `docs/ARCHITECTURE.md`.
 | Install                | `npm install`         | Node >= 22.12                                                                          |
 | Dev server             | `npm run dev`         | http://localhost:5173, MSW mock backend on (`.env.development`)                        |
 | Typecheck              | `npm run typecheck`   | tsrs, app + node tsconfigs; `typecheck:tsc` = TypeScript 6 cross-check                 |
-| Lint                   | `npm run lint`        | Oxlint + tsrs-lint, zero warnings, boundaries; `lint:eslint` = shadow                  |
+| Lint                   | `npm run lint`        | Oxlint + tsrs-lint, zero warnings, boundaries (ESLint removed, T9 2026-11-11)          |
 | Unit/integration tests | `npm run test`        | Vitest + RTL + MSW (node)                                                              |
 | i18n key parity        | `npm run i18n:check`  | az is the source locale                                                                |
 | Build                  | `npm run build`       | output `dist/`                                                                         |
