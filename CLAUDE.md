@@ -53,7 +53,9 @@ machine only). Serve the prototype for parity checks from `sources/` (`python -I
 - Conventional Commits. The husky pre-commit hook runs `verify:fast` and the staged test files on every commit that
   stages code; the pre-push hook runs the full `npm run verify` and `npm run e2e` when a push carries code (owner
   2026-11-10, ADR 0008; was the full verify in the pre-commit hook, 2026-11-03). Never bypass a hook (`--no-verify`). A phase is done only
-  after a full local `npm run verify` and `npm run e2e`. `bundle-budget.json` limits are raised only in their own commit.
+  after a full local `npm run verify` and `npm run e2e` (the pre-push hook of the slice's push). `bundle-budget.json`
+  limits are raised only in their own commit.
+- **Slice run order** (owner 2026-11-11, after B11d1 took 3 h 17 min; replaces «e2e before every gate round» of 2026-11-08): (1) no manual `npm run verify` before a commit: the hooks run it (pre-commit `verify:fast` + staged tests, pre-push the full `verify` + `e2e`); run only the slice's own test files by hand; (2) one push per slice: build, round 1 fixes and closeout are commits, pushed once at the end (the pre-push hook is the full verify + e2e of the slice), then the wiki ingest as a docs-only push; `npm run e2e` by hand once, before gate round 1; (3) while a gate agent runs, do the work that does not touch `src/`: wiki ingest draft, `progress.md`, the next slice's inventory draft and prototype live run; (4) the round 2 brief names only the round 1 fixes and the controls that read the changed data or helper (PARITY_GATE «Round limit» 2).
 
 ## Definition of done for a phase (owner 2026-11-03, after `docs/AUDIT_2026-11-03.md`)
 
@@ -64,7 +66,7 @@ had not stopped it, so a phase is done only when all of this holds:
 0. **Behaviour table and tests first** (owner 2026-11-04, `docs/process/INVENTORY.md` «Behaviour table»): small
    slices (one screen section, ~15-20 rows); every interactive row gets an input → prototype result table from the
    prototype source line, confirmed live; tests from that table seen red before the code; the builder's own live run
-   of the table with `scripts/parity/` before the gate, and a green `npm run e2e` (`verify` does not run it; on
+   of the table with `scripts/parity/` before the gate, and a green `npm run e2e` before round 1 (`verify` does not run it; on
    2026-11-08 three e2e specs had gone stale unseen for a day after seed and text changes). Never fix a gate finding without its red/green test and a
    re-run of that control's table.
    0b. **Logic maps first** (owner 2026-11-05 / 2026-11-06): a screen is built only from its map

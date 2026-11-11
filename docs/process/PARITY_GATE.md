@@ -65,6 +65,9 @@ The LND-02 wizard took 10 rounds (110k-400k tokens and 3-28 min each). So:
 1. Before round 1 the builder runs the point 5 edge set itself, live on both sides, and fixes what it finds. The gate
    should find little.
 2. At most two rounds: round 1 is the full pass, round 2 re-checks only the round 1 fixes. There is no round 3.
+   The round 2 brief lists each round 1 finding id with its fix commit and the controls that read the changed data or
+   helper; the agent re-runs those controls' tables and the round 1 scripts for them, not the whole inventory (owner
+   2026-11-11: round 2 of B11d1 took 16 min; while any round runs the builder does the docs-only work in parallel).
 3. If round 2 still has a bug or risk, the builder fixes each one with a test (red before, green after) and writes
    `docs/inventory/gates/<name>.closeout.md` with `Result: closed` and one row per open finding:
    `| G-n | fix file:line | test name |`. `npm run guards` accepts that instead of `Result: pass`. Doc-only findings

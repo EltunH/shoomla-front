@@ -213,7 +213,8 @@ now enforced, not only written:
 - **Claims**: never state what the prototype has or lacks without opening it in that state; cite P:line and the
   measurement, or write «not verified».
 - **E2E before the gate** (2026-11-08): `npm run verify` does not run Playwright; three specs went stale unseen for a
-  day. A green `npm run e2e` comes before every gate round.
+  day. A green `npm run e2e` comes before gate round 1; round 2 relies on the slice's pre-push e2e (owner 2026-11-11).
+- **Slice run order** (owner 2026-11-11, after B11d1 took 3 h 17 min; replaces «e2e before every gate round» of 2026-11-08): (1) no manual `npm run verify` before a commit: the hooks run it (pre-commit `verify:fast` + staged tests, pre-push the full `verify` + `e2e`); run only the slice's own test files by hand; (2) one push per slice: build, round 1 fixes and closeout are commits, pushed once at the end (the pre-push hook is the full verify + e2e of the slice), then the wiki ingest as a docs-only push; `npm run e2e` by hand once, before gate round 1; (3) while a gate agent runs, do the work that does not touch `src/`: wiki ingest draft, `progress.md`, the next slice's inventory draft and prototype live run; (4) the round 2 brief names only the round 1 fixes and the controls that read the changed data or helper (PARITY_GATE «Round limit» 2).
 - **Request buttons** (owner 2026-11-09): every button that sends a request (add, save, edit, delete, pay, void,
   approve, complete …) disables at the click, shows a spinner inside (same size, label kept) and re-enables after the
   answer, success or error. The disabled look alone is not a guard (React renders after a fast second click): a
