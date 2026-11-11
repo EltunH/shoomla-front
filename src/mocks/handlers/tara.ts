@@ -1,11 +1,12 @@
 import { http } from 'msw';
 import { z } from 'zod';
+import { todayIso } from '@/features/plantings';
 import { env } from '@/shared/config/env';
 import { db } from '../db';
 import { FARMS } from '../fixtures';
 import { apiError, ok } from '../respond';
 import { guard, seesMoney } from '../session';
-import { taraCalc, type TaraType } from '../tara';
+import { taraCalc, type TaraLocation, type TaraType } from '../tara';
 import { farmsOf, paged, READERS, WRITERS } from './materials';
 
 // NOT IN BACKEND YET (AN-90, inferred paths and names): the Tara tab (S3 B11, owner Q49 a). Every figure comes from
@@ -50,6 +51,125 @@ function locationCount(farmIds: string[]) {
   return farms.length + parties.length;
 }
 
+/** `cfgTaraDays` (P:6963, P:11462): a party holding tara longer than this is flagged; the setting is AN-90 too. */
+const TARA_DAYS = 30;
+/** Whole days from `iso` to today (local midnight); negative → none (P:11542). */
+const ageOf = (iso: string | null) => {
+  if (!iso) return null;
+  const days = Math.round(
+    (Date.parse(`${todayIso()}T00:00:00`) - Date.parse(`${iso}T00:00:00`)) / 86_400_000,
+  );
+  return days >= 0 ? days : null;
+};
+const labelOf = (loc: TaraLocation) =>
+  loc.startsWith('f:') ? farmName(loc.slice(2)) : loc.slice(2);
+
+/**
+ * The balance places of the farms in scope (P:11513-11574): farm stores, then parties by their own share; per type the
+ * quantity, the party age (oldest in-scope batch, else the last send) and the FIFO batches.
+ */
+function balanceRows(farmIds: string[], money: boolean, isAllFarms: boolean) {
+  const calc = taraCalc(db.taraMoves, db.taraTypes);
+  const types = db.taraTypes.filter((type) => farmIds.includes(type.farmId));
+  const qtyAt = (loc: TaraLocation, typeId: string) =>
+    loc.startsWith('f:') ? calc.balanceOf(loc, typeId) : calc.ownAt(loc, typeId, farmIds);
+  const farms = farmIds
+    .map((farm): TaraLocation => `f:${farm}`)
+    .filter((loc) => types.some((type) => Math.abs(qtyAt(loc, type.id)) > 4));
+  const parties = calc.parties.filter((loc) =>
+    types.some((type) => Math.abs(qtyAt(loc, type.id)) > 4),
+  );
+  const listed = types.filter((type) =>
+    [...farms, ...parties].some((loc) => Math.abs(qtyAt(loc, type.id)) > 4),
+  );
+  const build = (loc: TaraLocation) => {
+    const isParty = loc.startsWith('p:');
+    const items = listed
+      .map((type) => {
+        const qtyMilli = qtyAt(loc, type.id);
+        const batches = isParty ? calc.batchesAt(loc, type.id, farmIds) : [];
+        const age =
+          isParty && qtyMilli > 4
+            ? ageOf(batches[0]?.date ?? calc.lastOutAt(loc, type.id) ?? calc.lastOutAt(loc))
+            : null;
+        return {
+          typeId: type.id,
+          name: type.name,
+          unit: type.unit,
+          qtyMilli,
+          ageDays: age,
+          isWarn: (age ?? 0) > TARA_DAYS,
+          batchCount: batches.length,
+          batches: batches.map((batch) => ({ ...batch, ageDays: ageOf(batch.date) })),
+        };
+      })
+      .filter((item) => Math.abs(item.qtyMilli) > 4)
+      .toSorted((a, b) => b.qtyMilli - a.qtyMilli);
+    const ages = items.map((item) => item.ageDays).filter((age): age is number => age !== null);
+    const oldest = ages.length ? Math.max(...ages) : null;
+    const deposit = isParty ? calc.depositAt(loc, farmIds) : 0;
+    return {
+      location: loc,
+      label: labelOf(loc),
+      kind: isParty ? ('PARTY' as const) : ('FARM' as const),
+      // «Bütün bağlar»: the farms owning tara at a party (`_tSrc`, P:11455).
+      sourceFarms:
+        isAllFarms && isParty
+          ? farmIds
+              .filter((farm) => listed.some((type) => calc.ownAt(loc, type.id, [farm]) > 4))
+              .map(farmName)
+          : [],
+      ageDays: oldest,
+      ageTypeCount: ages.length,
+      isWarn: (oldest ?? 0) > TARA_DAYS,
+      // R-63: no money for a role without finance read (owner Q88 a).
+      deposit: money && deposit > 0 ? deposit : null,
+      totalMilli: items.reduce((sum, item) => sum + item.qtyMilli, 0),
+      items,
+    };
+  };
+  const byLabel = (a: TaraLocation, b: TaraLocation) => labelOf(a).localeCompare(labelOf(b), 'az');
+  const farmRows = farms.toSorted(byLabel).map(build);
+  const partyRows = parties
+    .toSorted(byLabel)
+    .map(build)
+    .toSorted((a, b) => b.totalMilli - a.totalMilli);
+  return {
+    inFarmMilli: farmRows.reduce((sum, row) => sum + row.totalMilli, 0),
+    outsideMilli: partyRows.reduce((sum, row) => sum + row.totalMilli, 0),
+    partyCount: partyRows.length,
+    rows: [...farmRows, ...partyRows],
+  };
+}
+
+/** «{type} — harada nə qədər» (P:11494-11507): every in-scope store and party with that type; the own store at 0 stays. */
+function typePlaces(typeId: string, farmIds: string[], isAllFarms: boolean) {
+  const calc = taraCalc(db.taraMoves, db.taraTypes);
+  const farms = farmIds.map((farm): TaraLocation => `f:${farm}`);
+  const rows = [...farms, ...calc.parties]
+    .map((loc) => {
+      const isParty = loc.startsWith('p:');
+      const qtyMilli = isParty ? calc.ownAt(loc, typeId, farmIds) : calc.balanceOf(loc, typeId);
+      const batches = isParty ? calc.batchesAt(loc, typeId, farmIds) : [];
+      const age = isParty && qtyMilli > 4 ? ageOf(batches[0]?.date ?? null) : null;
+      return {
+        location: loc,
+        label: labelOf(loc),
+        kind: isParty ? ('PARTY' as const) : ('FARM' as const),
+        sourceFarms:
+          isAllFarms && isParty
+            ? farmIds.filter((farm) => calc.ownAt(loc, typeId, [farm]) > 4).map(farmName)
+            : [],
+        ageDays: age,
+        isWarn: (age ?? 0) > TARA_DAYS,
+        qtyMilli,
+      };
+    })
+    .filter((row) => Math.abs(row.qtyMilli) > 4 || (!isAllFarms && row.kind === 'FARM'))
+    .toSorted((a, b) => (a.kind === b.kind ? b.qtyMilli - a.qtyMilli : a.kind === 'FARM' ? -1 : 1));
+  return { totalMilli: rows.reduce((sum, row) => sum + row.qtyMilli, 0), rows };
+}
+
 const toggleBody = z.object({ active: z.boolean() });
 
 export const taraHandlers = [
@@ -69,6 +189,34 @@ export const taraHandlers = [
     const denied = guard(request, READERS);
     if (denied) return denied;
     return ok({ locationCount: locationCount(farmsOf(request).map((farm) => farm.id)) });
+  }),
+
+  http.get(`${v1}/tara/balances`, ({ request }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const isAllFarms = !new URL(request.url).searchParams.get('farmId');
+    return ok(
+      balanceRows(
+        farmsOf(request).map((farm) => farm.id),
+        seesMoney(request),
+        isAllFarms,
+      ),
+    );
+  }),
+
+  http.get(`${v1}/tara/types/:id/places`, ({ request, params }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const type = db.taraTypes.find((item) => item.id === params.id);
+    if (!type) return apiError(404, 'NOT_FOUND', 'Tara type not found');
+    const isAllFarms = !new URL(request.url).searchParams.get('farmId');
+    return ok(
+      typePlaces(
+        type.id,
+        farmsOf(request).map((farm) => farm.id),
+        isAllFarms,
+      ),
+    );
   }),
 
   // «Aktiv» / «Deaktiv» (P:11489-11491); the backend writes the audit «aktivləşdirildi / deaktiv edildi».

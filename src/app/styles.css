@@ -48,6 +48,8 @@
   --color-warning-strong: #92400e;
   --color-warning-accent: #d97706;
   --color-warning-tint: #fffbeb;
+  /* A Tara party row held longer than `cfgTaraDays` (P:11567). */
+  --color-warning-faint: #fffdf5;
   --color-warning-border: #fde68a;
   --color-warning-soft: #fef3c7;
   /* Sticky-note text (land material note, P:581). */

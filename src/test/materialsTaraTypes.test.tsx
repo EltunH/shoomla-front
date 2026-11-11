@@ -12,7 +12,7 @@ import { server } from './server';
 
 // S3 B11a (audit M-02, AN-90, owner Q49 a): the Tara tab frame and the «Tara növləri» table (inventory
 // docs/inventory/drafts/materials-tara-types.md, map wiki/prototype/Materials Tara Logic.md §1-§6, §9). Mock seed (Quba
-// Bağı): «Plastik yeşik» 48 in the orchard + 30 at «Bakı Marketləri ASC», 3 ₼; «Taxta palet» 11 + 8, 15 ₼; «Bim» 635,
+// Bağı): «Plastik yeşik» 43 in the orchard + 35 at «Bakı Marketləri ASC», 3 ₼; «Taxta palet» 11 + 8, 15 ₼; «Bim» 630 + 5,
 // 1 ₼; «Köhnə səbət» off, no price, no receipts. Şamaxı Bağı: «Plastik yeşik», «Bim». Test Bağı (yeni@): no type.
 const t = i18n.t.bind(i18n);
 const plain = (text: string | null | undefined) => (text ?? '').replace(/[  ]/g, ' ');
@@ -48,9 +48,9 @@ test('I-1, I-6, I-11, I-13, I-14: the Tara tab and its types with the backend co
   expect(card.getByText('AD')).toBeVisible();
   const rows = await card.findAllByRole('listitem');
   expect(rows.map(rowText)).toEqual([
-    expect.stringMatching(/^Plastik yeşik.*78 ədəd.*bağda 48 · kənarda 30.*3 ₼/),
+    expect.stringMatching(/^Plastik yeşik.*78 ədəd.*bağda 43 · kənarda 35.*3 ₼/),
     expect.stringMatching(/^Taxta palet.*19 ədəd.*bağda 11 · kənarda 8.*15 ₼/),
-    expect.stringMatching(/^Bim.*635 ədəd.*bağda 635 · kənarda 0.*1 ₼/),
+    expect.stringMatching(/^Bim.*635 ədəd.*bağda 630 · kənarda 5.*1 ₼/),
     expect.stringMatching(/^Köhnə səbət.*0 ədəd.*bağda 0 · kənarda 0.*—/),
   ]);
   expect(rows[3]).toHaveClass('opacity-55');
@@ -121,7 +121,8 @@ test('I-19, I-20, I-3, I-5: a reader sees no write control and, without money, n
   const box = (await card.findAllByRole('listitem')).find((row) =>
     rowText(row).startsWith('Plastik'),
   )!;
-  expect(within(box).queryByRole('button')).toBeNull();
+  // No write control; the row itself still opens «harada nə qədər» for every reader (P:3089).
+  expect(within(box).queryByRole('button', { name: /^(Aktiv|Deaktiv|Redaktə|Sil)/ })).toBeNull();
   expect(within(box).getByText('Aktiv')).toBeVisible();
   expect(rowText(box)).not.toMatch(/₼/);
   expect(screen.queryByRole('button', { name: 'Yeni tara qəbzi' })).toBeNull();
@@ -151,16 +152,11 @@ test('I-22: a failed types read shows an error with retry', async () => {
 
 test('G-1: the later blocks show «Tezliklə» with their heads (AN-90)', async () => {
   await openTara();
-  for (const name of ['Bağlararası köçürmə', 'Balans — kimdə nə var', 'Qəbz jurnalı']) {
+  // The balance block is built in S3 B11b (materialsTaraBalance.test.tsx).
+  for (const name of ['Bağlararası köçürmə', 'Qəbz jurnalı']) {
     const block = within(screen.getByRole('heading', { name }).closest('section')!);
     expect(block.getByText(t('common.soon'), { selector: 'span:not(.sr-only)' })).toBeVisible();
   }
-  const card = await typesCard();
-  const bim = (await card.findAllByRole('listitem')).find((row) => rowText(row).startsWith('Bim'))!;
-  expect(within(bim).getByText('Bim').closest('[title]')).toHaveAttribute(
-    'title',
-    t('common.soon'),
-  );
 });
 
 test('G-2: a type row keeps the 20px spacer of the column header (P:3093)', async () => {

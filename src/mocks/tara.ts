@@ -1,6 +1,7 @@
 // Tara (N1, R-54, AN-90): returnable packaging types per farm, `TA-` receipts and the balances derived from them, the way
 // the prototype's `taraCalc` does it (P:7413-7462, map `wiki/prototype/Materials Tara Logic.md` §1). Mock only: the
 // backend owns every figure; the app renders what the API answers (owner rule «the backend calculates everything»).
+import { todayIso } from '@/features/plantings';
 
 /** A location: `f:{farmId}` (an orchard store) or `p:{party name}` (a customer / supplier holding our tara). */
 export type TaraLocation = `f:${string}` | `p:${string}`;
@@ -66,6 +67,14 @@ export function seedTaraTypes(): TaraType[] {
 }
 
 const BAKI = 'p:Bakı Marketləri ASC' as const;
+const AAF = 'p:Aaf Meyvə MMC' as const;
+/** The ISO day `days` before today (local), so the ages «bu gün gedib» and «N gündür kənarda» stay reachable. */
+const daysAgo = (days: number) => {
+  const date = new Date(`${todayIso()}T00:00:00`);
+  date.setDate(date.getDate() - days);
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${String(date.getFullYear())}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+};
 const FERMER = 'p:Fermer Kooperativi' as const;
 
 /** (mock) one receipt of every kind on Quba Bağı, a stock on Şamaxı Bağı and a transfer each way between them. */
@@ -112,6 +121,12 @@ export function seedTaraMoves(): TaraMove[] {
     move(14, 'qaldi', 'tt-f1-pallet', 1, '2026-10-01', FERMER, null, {
       note: 'Onlarda qaldı — sındırılıb',
     }),
+    // A second batch at Bakı sent today: «bu gün gedib», two batches (P:6406-6417).
+    move(15, 'gonder', 'tt-f1-box', 5, daysAgo(0), 'f:f1', BAKI),
+    // Five small batches at a party under 30 days: no warning, «+ daha 1 partiya» (P:11558-11560).
+    ...[20, 16, 12, 8, 4].map((days, index) =>
+      move(16 + index, 'gonder', 'tt-f1-bim', 1, daysAgo(days), 'f:f1', AAF),
+    ),
   ];
 }
 

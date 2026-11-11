@@ -1,5 +1,5 @@
-import { ArrowLeftRight, Box, Pencil, Receipt, Trash2, Warehouse } from 'lucide-react';
-import { useId, type ReactNode } from 'react';
+import { ArrowLeftRight, Box, Pencil, Receipt, Trash2 } from 'lucide-react';
+import { useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessageKey } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
@@ -12,6 +12,7 @@ import {
   useTaraTypesQuery,
   type TaraTypeRow,
 } from '../api/taraApi';
+import { TaraBalanceBlock, TaraTypePlacesDialog } from './TaraBalance';
 
 type TaraViewProps = {
   /** null = «Bütün bağlar»: view only, types belong to one farm (P:11449). */
@@ -122,6 +123,7 @@ export function TaraView({ farmId, farmName, canWrite }: TaraViewProps) {
   const typesTitle = useId();
   const types = useTaraTypesQuery(farmId);
   const summary = useTaraSummaryQuery(farmId);
+  const [placesOf, setPlacesOf] = useState<TaraTypeRow | null>(null);
 
   return (
     <>
@@ -147,14 +149,8 @@ export function TaraView({ farmId, farmName, canWrite }: TaraViewProps) {
           </p>
         </div>
       )}
-      {/* «Balans — kimdə nə var» (P:3048-3072): S3 B11b (AN-90). */}
-      {(summary.data?.locationCount ?? 0) > 0 && (
-        <LaterBlock
-          icon={<Warehouse aria-hidden className="size-4 flex-none text-brand-700" />}
-          title={t('materials.tara.blocks.balance.title')}
-          subtitle={t('materials.tara.blocks.balance.subtitle')}
-        />
-      )}
+      {/* «Balans — kimdə nə var» (P:3048-3072, map §8). */}
+      {(summary.data?.locationCount ?? 0) > 0 && <TaraBalanceBlock farmId={farmId} />}
 
       <section
         aria-labelledby={typesTitle}
@@ -206,16 +202,21 @@ export function TaraView({ farmId, farmName, canWrite }: TaraViewProps) {
                   key={type.id}
                   className={cn(
                     // A phone wraps the row so its buttons stay inside the card (owner Q88 b; the prototype clips).
-                    'flex flex-wrap items-center gap-3 border-t border-divider px-[18px] py-3',
+                    'relative flex flex-wrap items-center gap-3 border-t border-divider px-[18px] py-3 hover:bg-canvas',
                     !type.active && 'opacity-55',
                   )}
                 >
-                  {/* The row opens «{type} — harada nə qədər»: S3 B11b (AN-90). */}
-                  <ComingSoon className="min-w-[140px] flex-1">
-                    <span className="truncate text-control font-semibold text-ink">
-                      {farmId ? type.name : `${type.name} · ${type.farmName}`}
-                    </span>
-                  </ComingSoon>
+                  {/* The row opens «{type} — harada nə qədər» (P:3089, P:11488); the row buttons sit above it. */}
+                  <button
+                    type="button"
+                    title={t('materials.tara.types.rowTitle')}
+                    aria-label={farmId ? type.name : `${type.name} · ${type.farmName}`}
+                    onClick={() => setPlacesOf(type)}
+                    className="absolute inset-0 cursor-pointer focus-visible:-outline-offset-2"
+                  />
+                  <span className="min-w-[140px] flex-1 truncate text-control font-semibold text-ink">
+                    {farmId ? type.name : `${type.name} · ${type.farmName}`}
+                  </span>
                   <span className="w-[120px] text-end">
                     <span className="block text-body font-bold text-ink tnum">
                       {formatQuantity(type.inFarmMilli + type.outMilli, type.unit)}
@@ -234,7 +235,7 @@ export function TaraView({ farmId, farmName, canWrite }: TaraViewProps) {
                   {/* The 20px spacer and the 148px button column of the header (P:3093, gate B11a G-2). */}
                   <span aria-hidden className="w-5 max-md:hidden" />
                   {canWrite ? (
-                    <span className="flex w-[148px] flex-none items-center gap-3">
+                    <span className="relative flex w-[148px] flex-none items-center gap-3">
                       <ActiveToggle type={type} farmId={farmId} />
                       {/* The type form and the delete are S3 B11e (AN-90). */}
                       <ComingSoon>
@@ -272,6 +273,14 @@ export function TaraView({ farmId, farmName, canWrite }: TaraViewProps) {
           </>
         )}
       </section>
+      {placesOf && (
+        <TaraTypePlacesDialog
+          type={placesOf}
+          farmId={farmId}
+          farmName={farmName}
+          onClose={() => setPlacesOf(null)}
+        />
+      )}
       {/* «Qəbz jurnalı» (P:3103-3158): S3 B11c (AN-90). */}
       <LaterBlock
         icon={<Receipt aria-hidden className="size-4 flex-none text-brand-600" />}

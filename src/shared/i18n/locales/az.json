@@ -1805,7 +1805,8 @@
         "activated": "{{name}} aktivləşdi",
         "deactivated": "{{name}} deaktiv edildi",
         "edit": "Redaktə",
-        "delete": "Sil (yalnız qəbzsiz növ)"
+        "delete": "Sil (yalnız qəbzsiz növ)",
+        "rowTitle": "Harada nə qədər — klik"
       },
       "blocks": {
         "transfer": {
@@ -1820,6 +1821,42 @@
           "title": "Qəbz jurnalı",
           "subtitle": "Silinmir — düzəliş əks qəbzlə (kağız-dəftər prinsipi)"
         }
+      },
+      "close": "Bağla",
+      "balance": {
+        "farmTag": "bağ",
+        "partyTag": "tərəf",
+        "today": "bu gün gedib",
+        "days_one": "{{count}} gündür kənarda",
+        "days_other": "{{count}} gündür kənarda",
+        "todayShort": "bu gün",
+        "daysShort_one": "{{count}} gün",
+        "daysShort_other": "{{count}} gün",
+        "oldest": " (ən köhnəsi)",
+        "from": "{{farms}}-dan",
+        "deposit": "açıq depozit {{amount}}",
+        "total_one": "{{total}} ədəd · {{count}} növ",
+        "total_other": "{{total}} ədəd · {{count}} növ",
+        "sum": "Bizdə {{inFarm}} · Kənarda {{out}}",
+        "sumParties_one": "Bizdə {{inFarm}} · Kənarda {{out}} — {{count}} tərəfdə",
+        "sumParties_other": "Bizdə {{inFarm}} · Kənarda {{out}} — {{count}} tərəfdə",
+        "allTypes": "Növ — hamısı",
+        "search": "yer axtar…",
+        "noMatch": "Axtarışa/filtrə uyğun yer tapılmadı.",
+        "rowTitle": "Klik — ətraflı",
+        "batches_one": "ən köhnəsi {{age}} · {{count}} partiya",
+        "batches_other": "ən köhnəsi {{age}} · {{count}} partiya",
+        "moreBatches_one": "+ daha {{count}} partiya (qəbz jurnalında)",
+        "moreBatches_other": "+ daha {{count}} partiya (qəbz jurnalında)",
+        "return": "Qaytar",
+        "returnTitle": "Qaytarma qəbzi"
+      },
+      "places": {
+        "title": "{{name}} — harada nə qədər",
+        "sum": "cəmi {{total}} · {{count}} yer — {{scope}}",
+        "farmScope": "{{farm}}-nın tarası",
+        "allFarms": "bütün bağlar",
+        "empty": "Bu növdə balans yoxdur — hamısı sıfırdadır."
       }
     },
     "transfer": {

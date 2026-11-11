@@ -1,0 +1,424 @@
+import { Package, Warehouse } from 'lucide-react';
+import { useId, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { cn } from '@/shared/lib/cn';
+import { formatDate, formatMoney, formatQuantity } from '@/shared/lib/format';
+import { Button, ComingSoon, ErrorState, ListSkeleton, Modal } from '@/shared/ui';
+import {
+  useTaraBalancesQuery,
+  useTaraPlacesQuery,
+  type TaraPlace,
+  type TaraTypeRow,
+} from '../api/taraApi';
+
+const TAG = 'inline-block flex-none rounded-full px-2 py-px text-[9.5px] font-bold';
+
+/** «bağ» / «tərəf» (P:3065, P:11564). */
+function PlaceTag({ kind }: { kind: 'FARM' | 'PARTY' }) {
+  const { t } = useTranslation();
+  return (
+    <span
+      className={cn(
+        TAG,
+        kind === 'FARM' ? 'bg-brand-100 text-brand-700' : 'bg-warning-soft text-warning',
+      )}
+    >
+      {t(kind === 'FARM' ? 'materials.tara.balance.farmTag' : 'materials.tara.balance.partyTag')}
+    </span>
+  );
+}
+
+/** «bu gün gedib» / «{N} gündür kənarda» (P:11545). */
+function useAgeText() {
+  const { t } = useTranslation();
+  return (days: number) =>
+    days === 0
+      ? t('materials.tara.balance.today')
+      : t('materials.tara.balance.days', { count: days });
+}
+
+/** The party sub «[{farms}-dan · ]{age}[ (ən köhnəsi)][ · açıq depozit {money}]» (P:11546-11549). */
+function usePlaceSub() {
+  const { t } = useTranslation();
+  const ageText = useAgeText();
+  return (place: TaraPlace) =>
+    [
+      place.sourceFarms.length
+        ? t('materials.tara.balance.from', { farms: place.sourceFarms.join(', ') })
+        : null,
+      place.ageDays === null
+        ? null
+        : `${ageText(place.ageDays)}${place.ageTypeCount > 1 ? t('materials.tara.balance.oldest') : ''}`,
+      place.deposit === null
+        ? null
+        : t('materials.tara.balance.deposit', { amount: formatMoney(place.deposit) }),
+    ]
+      .filter(Boolean)
+      .join(' · ');
+}
+
+/** The place's right text: one type's quantity while the type filter is set, else «{total} ədəd · {n} növ» (P:11562). */
+function useRightText() {
+  const { t } = useTranslation();
+  return (place: TaraPlace, typeId: string) => {
+    const item = place.items.find((entry) => entry.typeId === typeId);
+    return item
+      ? formatQuantity(item.qtyMilli, item.unit)
+      : t('materials.tara.balance.total', {
+          total: formatQuantity(place.totalMilli, null),
+          count: place.items.length,
+        });
+  };
+}
+
+/** Location detail (P:6383-6426, Modals map §2): the types of one place with ages, batches and «Qaytar». */
+function LocationDialog({
+  place,
+  typeId,
+  onClose,
+}: {
+  place: TaraPlace;
+  typeId: string;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const ageText = useAgeText();
+  const sub = usePlaceSub()(place);
+  const right = useRightText()(place, typeId);
+  return (
+    <Modal
+      open
+      // Escape and an outside click keep it (Modals map §0); «Bağla» closes it.
+      onOpenChange={() => undefined}
+      dismissible={false}
+      width="large"
+      variant="confirm"
+      icon={
+        <span className="flex size-[38px] flex-none items-center justify-center rounded-control bg-brand-50">
+          <Warehouse aria-hidden className="size-[18px] text-brand-700" />
+        </span>
+      }
+      title={
+        <span className="flex flex-wrap items-center gap-2">
+          <span className="truncate">{place.label}</span>
+          <PlaceTag kind={place.kind} />
+        </span>
+      }
+      description={
+        <span className="flex flex-wrap items-center justify-between gap-2">
+          {sub && (
+            <span
+              className={cn('text-[10px] font-bold', place.isWarn ? 'text-warning' : 'text-subtle')}
+            >
+              {sub}
+            </span>
+          )}
+          <span className="text-body font-bold text-brand-700 tnum">{right}</span>
+        </span>
+      }
+      footer={
+        <Button variant="secondary" size="lg" onClick={onClose}>
+          {t('materials.tara.close')}
+        </Button>
+      }
+    >
+      <ul>
+        {place.items.map((item) => (
+          <li key={item.typeId} className="border-b border-canvas py-[9px]">
+            <span className="flex items-center gap-[10px]">
+              <span className="max-w-[42%] truncate text-body font-semibold text-ink">
+                {item.name}
+              </span>
+              <span
+                className={cn(
+                  'min-w-0 flex-1 truncate text-end text-caption font-bold',
+                  item.isWarn ? 'text-warning' : 'text-subtle',
+                )}
+              >
+                {item.ageDays === null
+                  ? ''
+                  : item.batchCount > 1
+                    ? t('materials.tara.balance.batches', {
+                        age:
+                          item.ageDays === 0
+                            ? t('materials.tara.balance.todayShort')
+                            : t('materials.tara.balance.daysShort', { count: item.ageDays }),
+                        count: item.batchCount,
+                      })
+                    : ageText(item.ageDays)}
+              </span>
+              <span className="text-body font-bold text-ink tnum">
+                {formatQuantity(item.qtyMilli, item.unit)}
+              </span>
+              {place.kind === 'PARTY' && item.qtyMilli > 4 && (
+                // «Qaytar» opens the return receipt of S3 B11d (P:6402-6404, AN-90).
+                <ComingSoon>
+                  <button
+                    type="button"
+                    disabled
+                    title={t('materials.tara.balance.returnTitle')}
+                    className="flex-none rounded-[7px] border border-brand-200 bg-brand-50 px-[11px] py-1 text-[11px] font-bold text-brand-700"
+                  >
+                    {t('materials.tara.balance.return')}
+                  </button>
+                </ComingSoon>
+              )}
+            </span>
+            {item.batches.length > 1 && (
+              <span className="mt-[6px] block rounded-[9px] border border-dashed border-divider bg-canvas px-3 py-[7px]">
+                {item.batches.slice(0, 4).map((batch) => (
+                  <span
+                    key={batch.date + String(batch.qtyMilli)}
+                    className="flex items-center gap-2 py-px"
+                  >
+                    <span aria-hidden className="size-[5px] flex-none rounded-full bg-disabled" />
+                    <span className="w-[74px] text-badge font-bold text-ink tnum">
+                      {formatQuantity(batch.qtyMilli, item.unit)}
+                    </span>
+                    <span className="text-[11px] text-muted">
+                      {`${formatDate(batch.date)} — ${batch.ageDays === null ? '' : ageText(batch.ageDays)}`}
+                    </span>
+                  </span>
+                ))}
+                {item.batches.length > 4 && (
+                  <span className="block text-caption font-semibold text-subtle">
+                    {t('materials.tara.balance.moreBatches', { count: item.batches.length - 4 })}
+                  </span>
+                )}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </Modal>
+  );
+}
+
+/** «Balans — kimdə nə var» (P:3048-3072, map §8): the backend's places, a type filter and a place search. */
+export function TaraBalanceBlock({ farmId }: { farmId: string | null }) {
+  const { t } = useTranslation();
+  const titleId = useId();
+  const balances = useTaraBalancesQuery(farmId);
+  const [typeId, setTypeId] = useState('');
+  const [search, setSearch] = useState('');
+  const [opened, setOpened] = useState<string | null>(null);
+  const sub = usePlaceSub();
+  const right = useRightText();
+
+  const data = balances.data;
+  const types = data
+    ? [
+        ...new Map(
+          data.rows.flatMap((row) => row.items).map((item) => [item.typeId, item.name]),
+        ).entries(),
+      ]
+    : [];
+  // A client filter on the loaded places (P:11534, P:11538): the label holds the text; the type filter keeps the places
+  // holding that type.
+  const query = search.trim().toLocaleLowerCase('az');
+  const rows = (data?.rows ?? []).filter(
+    (row) =>
+      (!query || row.label.toLocaleLowerCase('az').includes(query)) &&
+      (!typeId || row.items.some((item) => item.typeId === typeId)),
+  );
+  const openedPlace = data?.rows.find((row) => row.location === opened) ?? null;
+
+  return (
+    <section
+      aria-labelledby={titleId}
+      className="mb-4 overflow-hidden rounded-card border border-border bg-surface"
+    >
+      <div className="flex flex-wrap items-center gap-[10px] border-b border-divider px-[18px] py-[13px]">
+        <Warehouse aria-hidden className="size-4 flex-none text-brand-700" />
+        <div className="min-w-[190px] flex-[1_1_190px]">
+          <h2 id={titleId} className="text-input font-bold whitespace-nowrap text-ink">
+            {t('materials.tara.blocks.balance.title')}
+          </h2>
+          <p className="text-[11px] text-subtle">{t('materials.tara.blocks.balance.subtitle')}</p>
+        </div>
+        {data && (
+          <>
+            <span className="rounded-full border border-brand-200 bg-brand-50 px-[11px] py-1 text-[11px] font-bold text-brand-700 tnum">
+              {t(
+                data.partyCount
+                  ? 'materials.tara.balance.sumParties'
+                  : 'materials.tara.balance.sum',
+                {
+                  inFarm: formatQuantity(data.inFarmMilli, null),
+                  out: formatQuantity(data.outsideMilli, null),
+                  count: data.partyCount,
+                },
+              )}
+            </span>
+            <select
+              aria-label={t('materials.tara.balance.allTypes')}
+              value={typeId}
+              onChange={(event) => setTypeId(event.target.value)}
+              className="max-w-[170px] rounded-lg border border-border bg-surface px-[9px] py-[7px] text-label text-ink-2"
+            >
+              <option value="">{t('materials.tara.balance.allTypes')}</option>
+              {types.map(([id, name]) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
+            </select>
+            <input
+              type="text"
+              aria-label={t('materials.tara.balance.search')}
+              placeholder={t('materials.tara.balance.search')}
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              className="w-[140px] rounded-lg border border-border bg-surface px-[10px] py-[7px] text-label"
+            />
+          </>
+        )}
+      </div>
+      {balances.isError ? (
+        <div className="p-4">
+          <ErrorState error={balances.error} onRetry={() => void balances.refetch()} />
+        </div>
+      ) : !data ? (
+        <div className="p-4">
+          <ListSkeleton rows={3} />
+        </div>
+      ) : rows.length === 0 ? (
+        <p className="p-5 text-center text-compact text-muted">
+          {t('materials.tara.balance.noMatch')}
+        </p>
+      ) : (
+        <ul>
+          {rows.map((row) => {
+            const rowSub = sub(row);
+            return (
+              <li key={row.location}>
+                <button
+                  type="button"
+                  title={t('materials.tara.balance.rowTitle')}
+                  onClick={() => setOpened(row.location)}
+                  className={cn(
+                    'flex w-full items-center gap-[10px] border-t border-divider px-[18px] py-[11px] text-start hover:bg-canvas',
+                    row.isWarn && 'bg-warning-faint',
+                  )}
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="flex min-w-0 items-center gap-2">
+                      <span className="truncate text-body font-bold text-ink">{row.label}</span>
+                      <PlaceTag kind={row.kind} />
+                    </span>
+                    {rowSub && (
+                      <span
+                        className={cn(
+                          'block text-[10px] font-bold',
+                          row.isWarn ? 'text-warning' : 'text-subtle',
+                        )}
+                      >
+                        {rowSub}
+                      </span>
+                    )}
+                  </span>
+                  <span className="flex-none text-body font-bold text-ink tnum">
+                    {right(row, typeId)}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {openedPlace && (
+        <LocationDialog place={openedPlace} typeId={typeId} onClose={() => setOpened(null)} />
+      )}
+    </section>
+  );
+}
+
+/** «{type} — harada nə qədər» (P:3534-3557, Modals map §1). */
+export function TaraTypePlacesDialog({
+  type,
+  farmId,
+  farmName,
+  onClose,
+}: {
+  type: TaraTypeRow;
+  farmId: string | null;
+  farmName: string | null;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const ageText = useAgeText();
+  const places = useTaraPlacesQuery(farmId, type.id);
+  return (
+    <Modal
+      open
+      onOpenChange={() => undefined}
+      dismissible={false}
+      width="taraPlaces"
+      variant="confirm"
+      icon={
+        <span className="flex size-[34px] flex-none items-center justify-center rounded-control bg-brand-50">
+          <Package aria-hidden className="size-[17px] text-brand-600" />
+        </span>
+      }
+      title={t('materials.tara.places.title', { name: type.name })}
+      description={
+        places.data && (
+          <span className="text-label text-muted tnum">
+            {t('materials.tara.places.sum', {
+              total: formatQuantity(places.data.totalMilli, type.unit),
+              count: places.data.rows.length,
+              scope: farmName
+                ? t('materials.tara.places.farmScope', { farm: farmName })
+                : t('materials.tara.places.allFarms'),
+            })}
+          </span>
+        )
+      }
+      footer={
+        <Button variant="secondary" size="lg" onClick={onClose}>
+          {t('materials.tara.close')}
+        </Button>
+      }
+    >
+      {places.isError ? (
+        <ErrorState error={places.error} onRetry={() => void places.refetch()} />
+      ) : !places.data ? (
+        <ListSkeleton rows={2} />
+      ) : places.data.rows.length === 0 ? (
+        <p className="py-2 text-compact text-muted">{t('materials.tara.places.empty')}</p>
+      ) : (
+        <ul>
+          {places.data.rows.map((row) => (
+            <li
+              key={row.location}
+              className="flex items-center gap-[10px] border-b border-canvas py-[9px]"
+            >
+              <span className="min-w-0 flex-1 truncate text-body font-semibold text-ink">
+                {row.label}
+              </span>
+              <PlaceTag kind={row.kind} />
+              {row.sourceFarms.length > 0 && (
+                <span className="text-caption font-semibold text-muted">
+                  {t('materials.tara.balance.from', { farms: row.sourceFarms.join(', ') })}
+                </span>
+              )}
+              {row.ageDays !== null && (
+                <span
+                  className={cn(
+                    'text-caption font-bold',
+                    row.isWarn ? 'text-warning' : 'text-subtle',
+                  )}
+                >
+                  {ageText(row.ageDays)}
+                </span>
+              )}
+              <span className="text-body font-bold text-ink tnum">
+                {formatQuantity(row.qtyMilli, type.unit)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Modal>
+  );
+}

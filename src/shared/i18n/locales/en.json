@@ -1805,7 +1805,8 @@
         "activated": "{{name}} activated",
         "deactivated": "{{name}} deactivated",
         "edit": "Edit",
-        "delete": "Delete (only a type without receipts)"
+        "delete": "Delete (only a type without receipts)",
+        "rowTitle": "Where and how many — click"
       },
       "blocks": {
         "transfer": {
@@ -1820,6 +1821,42 @@
           "title": "Receipt journal",
           "subtitle": "Never deleted — a correction is a reverse receipt (the paper-ledger rule)"
         }
+      },
+      "close": "Close",
+      "balance": {
+        "farmTag": "orchard",
+        "partyTag": "party",
+        "today": "left today",
+        "days_one": "{{count}} day outside",
+        "days_other": "{{count}} days outside",
+        "todayShort": "today",
+        "daysShort_one": "{{count}} day",
+        "daysShort_other": "{{count}} days",
+        "oldest": " (the oldest)",
+        "from": "from {{farms}}",
+        "deposit": "open deposit {{amount}}",
+        "total_one": "{{total}} pcs · {{count}} type",
+        "total_other": "{{total}} pcs · {{count}} types",
+        "sum": "With us {{inFarm}} · Outside {{out}}",
+        "sumParties_one": "With us {{inFarm}} · Outside {{out}} — at {{count}} party",
+        "sumParties_other": "With us {{inFarm}} · Outside {{out}} — at {{count}} parties",
+        "allTypes": "Type — all",
+        "search": "find a place…",
+        "noMatch": "No place matches the search or filter.",
+        "rowTitle": "Click — details",
+        "batches_one": "oldest {{age}} · {{count}} batch",
+        "batches_other": "oldest {{age}} · {{count}} batches",
+        "moreBatches_one": "+ {{count}} more batch (in the receipt journal)",
+        "moreBatches_other": "+ {{count}} more batches (in the receipt journal)",
+        "return": "Return",
+        "returnTitle": "Return receipt"
+      },
+      "places": {
+        "title": "{{name}} — where and how many",
+        "sum": "total {{total}} · {{count}} places — {{scope}}",
+        "farmScope": "{{farm}}'s tara",
+        "allFarms": "all orchards",
+        "empty": "No balance for this type — all at zero."
       }
     },
     "transfer": {

@@ -1,0 +1,184 @@
+import { screen, within } from '@testing-library/react';
+import i18n from 'i18next';
+import { http, HttpResponse } from 'msw';
+import { ALL_FARMS } from '@/features/farm-scope';
+import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
+import { todayIso } from '@/features/plantings';
+import { env } from '@/shared/config/env';
+import { formatDate } from '@/shared/lib/format';
+import { MODULE_PATHS } from '@/shared/config/routes';
+import { renderApp, signInAs } from './renderApp';
+import { server } from './server';
+
+// S3 B11b (audit M-02, AN-90): «Balans — kimdə nə var», the location detail and «{type} — harada nə qədər» (inventory
+// docs/inventory/drafts/materials-tara-balance.md, maps wiki/prototype/Materials Tara Logic.md §8, Materials Tara Modals
+// Logic.md §1-§2). Mock seed (Quba Bağı): the orchard 43 yeşik + 11 palet + 630 bim; «Bakı Marketləri ASC» 35 yeşik in two
+// batches (05.08.2026 and today), open deposit 90 ₼; «Fermer Kooperativi» 8 palet (12.08.2026); «Aaf Meyvə MMC» 5 bim in
+// five batches 20, 16, 12, 8 and 4 days ago.
+const t = i18n.t.bind(i18n);
+const plain = (text: string | null | undefined) => (text ?? '').replace(/[  ]/g, ' ');
+const INTRO =
+  'Hərəkət yalnız qəbzlə («Yeni tara qəbzi» — yuxarı sağda) — düzəliş əks qəbzdir; sayımda cəmi yazırsınız, fərqi sistem tapır.';
+const daysSince = (iso: string) =>
+  Math.round((Date.parse(`${todayIso()}T00:00:00`) - Date.parse(`${iso}T00:00:00`)) / 86_400_000);
+
+async function openTara(email = 'sahib@shoomla.az') {
+  signInAs(email);
+  const view = renderApp(MODULE_PATHS.materials);
+  await screen.findByText(t('materials.stock.footNote'));
+  await view.user.click(screen.getByRole('button', { name: 'Tara' }));
+  await screen.findByText(INTRO);
+  return view;
+}
+const balance = async () =>
+  within(
+    (await screen.findByRole('heading', { name: 'Balans — kimdə nə var' })).closest('section')!,
+  );
+const placeRows = async () => {
+  const card = await balance();
+  return card.getAllByRole('listitem');
+};
+const text = (element: HTMLElement) => plain(element.textContent);
+
+test('I-1 .. I-3, I-7 .. I-9: the block, its sums, rows in order with tags, ages and the deposit', async () => {
+  await openTara();
+  const card = await balance();
+  expect(card.getByText('yer sətrinə klik → ətraflı + qaytarma')).toBeVisible();
+  expect(plain(card.getByText(/^Bizdə /).textContent)).toBe('Bizdə 684 · Kənarda 48 — 3 tərəfdə');
+  await card.findAllByRole('listitem');
+  const list = await placeRows();
+  expect(list.map(text)).toEqual([
+    expect.stringMatching(/^Quba Bağıbağ.*684 ədəd · 3 növ$/),
+    expect.stringMatching(
+      new RegExp(
+        `^Bakı Marketləri ASCtərəf${daysSince('2026-08-05')} gündür kənarda · açıq depozit 90 ₼35 ədəd · 1 növ$`,
+      ),
+    ),
+    expect.stringMatching(
+      new RegExp(
+        `^Fermer Kooperativitərəf${daysSince('2026-08-12')} gündür kənarda8 ədəd · 1 növ$`,
+      ),
+    ),
+    expect.stringMatching(/^Aaf Meyvə MMCtərəf20 gündür kənarda5 ədəd · 1 növ$/),
+  ]);
+  // Over 30 days: the warn background; 20 days: none (P:11567).
+  expect(within(list[1]!).getByRole('button')).toHaveClass('bg-warning-faint');
+  expect(within(list[3]!).getByRole('button')).not.toHaveClass('bg-warning-faint');
+});
+
+test('I-4 .. I-6: the type filter and the place search narrow the rows, not the sums', async () => {
+  const { user } = await openTara();
+  const card = await balance();
+  await card.findAllByRole('listitem');
+  await user.selectOptions(card.getByRole('combobox', { name: 'Növ — hamısı' }), 'Plastik yeşik');
+  const list = await placeRows();
+  expect(list.map(text)).toEqual([
+    expect.stringMatching(/^Quba Bağıbağ43 ədəd$/),
+    expect.stringMatching(/^Bakı Marketləri ASCtərəf.*35 ədəd$/),
+  ]);
+  expect(plain(card.getByText(/^Bizdə /).textContent)).toBe('Bizdə 684 · Kənarda 48 — 3 tərəfdə');
+  await user.selectOptions(card.getByRole('combobox', { name: 'Növ — hamısı' }), '');
+  const search = card.getByRole('textbox', { name: 'yer axtar…' });
+  await user.type(search, 'AAF');
+  expect((await placeRows()).map(text)).toEqual([expect.stringMatching(/^Aaf Meyvə MMC/)]);
+  await user.clear(search);
+  await user.type(search, 'zzz');
+  expect(card.getByText('Axtarışa/filtrə uyğun yer tapılmadı.')).toBeVisible();
+});
+
+test('I-10, I-11, I-13, I-12: a party row opens its detail with the batches; «Qaytar» waits for the receipt form', async () => {
+  const { user } = await openTara();
+  const card = await balance();
+  await user.click(await card.findByRole('button', { name: /^Bakı Marketləri ASC/ }));
+  const dialog = within(await screen.findByRole('dialog', { name: /Bakı Marketləri ASC/ }));
+  expect(dialog.getByText('35 ədəd · 1 növ')).toBeVisible();
+  expect(
+    dialog.getByText(`ən köhnəsi ${String(daysSince('2026-08-05'))} gün · 2 partiya`),
+  ).toBeVisible();
+  expect(
+    dialog.getByText(`05.08.2026 — ${String(daysSince('2026-08-05'))} gündür kənarda`),
+  ).toBeVisible();
+  expect(dialog.getByText(`${formatDate(todayIso())} — bu gün gedib`)).toBeVisible();
+  expect(dialog.getByRole('button', { name: 'Qaytar' })).toBeDisabled();
+  await user.keyboard('{Escape}');
+  expect(screen.getByRole('dialog', { name: /Bakı Marketləri ASC/ })).toBeVisible();
+  await user.click(dialog.getByRole('button', { name: 'Bağla' }));
+  expect(screen.queryByRole('dialog')).toBeNull();
+});
+
+test('I-13: more than four batches → the first four and «+ daha n partiya»', async () => {
+  const { user } = await openTara();
+  await user.click(await (await balance()).findByRole('button', { name: /^Aaf Meyvə MMC/ }));
+  const dialog = within(await screen.findByRole('dialog', { name: /Aaf Meyvə MMC/ }));
+  expect(dialog.getByText('ən köhnəsi 20 gün · 5 partiya')).toBeVisible();
+  expect(dialog.getAllByText(/^\d\d\.\d\d\.\d{4} — \d+ gündür kənarda$/)).toHaveLength(4);
+  expect(dialog.getByText('+ daha 1 partiya (qəbz jurnalında)')).toBeVisible();
+});
+
+test('I-11: the orchard row lists its types by quantity, no «Qaytar»', async () => {
+  const { user } = await openTara();
+  await user.click(await (await balance()).findByRole('button', { name: /^Quba Bağı/ }));
+  const dialog = within(await screen.findByRole('dialog', { name: /Quba Bağı/ }));
+  expect(dialog.getAllByRole('listitem').map(text)).toEqual([
+    'Bim630 ədəd',
+    'Plastik yeşik43 ədəd',
+    'Taxta palet11 ədəd',
+  ]);
+  expect(dialog.queryByRole('button', { name: 'Qaytar' })).toBeNull();
+});
+
+test('I-14: a type row opens «harada nə qədər»; a type at zero shows the own store at 0', async () => {
+  const { user } = await openTara();
+  const types = within(screen.getByRole('heading', { name: /^Tara növləri/ }).closest('section')!);
+  await user.click(await types.findByRole('button', { name: /^Plastik yeşik/ }));
+  const dialog = within(
+    await screen.findByRole('dialog', { name: 'Plastik yeşik — harada nə qədər' }),
+  );
+  expect(plain(dialog.getByText(/^cəmi /).textContent)).toBe(
+    'cəmi 78 ədəd · 2 yer — Quba Bağı-nın tarası',
+  );
+  expect(dialog.getAllByRole('listitem').map(text)).toEqual([
+    'Quba Bağıbağ43 ədəd',
+    `Bakı Marketləri ASCtərəf${String(daysSince('2026-08-05'))} gündür kənarda35 ədəd`,
+  ]);
+  await user.click(dialog.getByRole('button', { name: 'Bağla' }));
+  await user.click(await types.findByRole('button', { name: /^Köhnə səbət/ }));
+  const zero = within(await screen.findByRole('dialog', { name: 'Köhnə səbət — harada nə qədər' }));
+  expect(plain(zero.getByText(/^cəmi /).textContent)).toBe(
+    'cəmi 0 ədəd · 1 yer — Quba Bağı-nın tarası',
+  );
+  expect(zero.getAllByRole('listitem').map(text)).toEqual(['Quba Bağıbağ0 ədəd']);
+});
+
+test('I-16: «Bütün bağlar» names the owning farms and the «harada» sum reads «bütün bağlar»', async () => {
+  useFarmScopeStore.setState({ selection: ALL_FARMS });
+  const { user } = await openTara();
+  const card = await balance();
+  expect(
+    await card.findByText(/^Quba Bağı-dan · \d+ gündür kənarda · açıq depozit 90 ₼$/),
+  ).toBeVisible();
+  const types = within(screen.getByRole('heading', { name: /^Tara növləri/ }).closest('section')!);
+  await user.click(await types.findByRole('button', { name: /^Plastik yeşik · Quba Bağı/ }));
+  const dialog = within(
+    await screen.findByRole('dialog', { name: 'Plastik yeşik — harada nə qədər' }),
+  );
+  expect(plain(dialog.getByText(/^cəmi /).textContent)).toMatch(/— bütün bağlar$/);
+});
+
+test('I-17: a role without money sees the rows without the deposit', async () => {
+  await openTara('operator@shoomla.az');
+  const card = await balance();
+  const bakı = await card.findByRole('button', { name: /^Bakı Marketləri ASC/ });
+  expect(text(bakı)).not.toMatch(/depozit/);
+});
+
+test('I-19: a failed balance read shows an error with retry', async () => {
+  server.use(
+    http.get(`${env.apiBaseUrl}/v1/tara/balances`, () =>
+      HttpResponse.json({ error: { code: 'INTERNAL', message: 'boom' } }, { status: 500 }),
+    ),
+  );
+  await openTara();
+  const card = await balance();
+  expect(await card.findByRole('button', { name: t('common.actions.retry') })).toBeVisible();
+});
