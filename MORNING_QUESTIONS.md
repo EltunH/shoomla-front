@@ -966,3 +966,10 @@ Letters refer to each question's default (a) and alternatives (b, c).
   write) no form was opened and Menecer cannot write a Gəlir; the prototype has no such role.
 - Default applied: a) keep the prototype text. Alternative: b) for a receipt written without the toggle, a shorter text
   «YAZILMAYIB — yuxarıdakı dəyər yalnız məlumatdır».
+
+### Q95 - S3 B11e2: a new unit that differs from a listed one only by case
+
+- Added 2026-11-11 (S3 B11e2 inventory draft `docs/inventory/drafts/materials-tara-b11e2.md`).
+- Prototype (P:11727-11728): the type form's «+ Yeni vahid əlavə et…» check is case-sensitive, so «TEST» beside «test» is
+  saved as a second unit in the registry.
+- Default proposed: a) use the listed unit (the backend folds the case). Alternative: b) as the prototype.

@@ -53,6 +53,28 @@
 
 ## RESUME HERE (next session)
 
+Latest (2026-11-11, session 4, B11e1 — HANDOFF, context full): S3 B11e1 «Tara sayımı», type delete, «Say balansı
+köhnə qaldı» BUILT `8aa7600` (not pushed): `TaraCountForm.tsx`, `DeleteType` in `TaraView.tsx`, `TaraStaleDialog` in
+`VoidExpenseDialog.tsx`, mock `POST /tara/counts[/preview]`, `DELETE /tara/types/{id}`, void answer `taraReceiptId`;
+inventory docs/inventory/drafts/materials-tara-count.md (I-1 .. I-18 built), tests src/test/materialsTaraCount.test.tsx
+(11), live scripts scripts/parity/s3-b11/count-{proto,app,geo}.mjs; e2e 42/42 before the gate. Gate round 1 was started
+2026-11-11: FAIL, report docs/inventory/gates/materials-tara-count.md (scripts gate-count-*.mjs): G-1 bug the two
+«!» toasts are the prototype's ERROR kind (P:7538 `_toastKind`), not warning («Fərq yoxdur …» TaraCountForm.tsx:74,
+«Bu növdə qəbzlər var …» TaraView.tsx:136; fix the inventory claims too); G-2 bug no disabled «—» in «Yer» (the
+prototype's «—» is an owner-data party `p:—`); G-3 bug the diff line / reason field drop to the empty state while a new
+total waits for its preview (card 478 → 407 → 478; keep the last answer's diff by its own key, like B11d1 G-18);
+G-4 risk toast.error during the MaterialsView render («Sayıma keç» in «Bütün bağlar», and openCount with no active type)
+— move the `taraCount` handling into an effect / event; nits G-5 trash background #fff, G-6 cite Q56 a in I-18, G-7
+escape `|Δ|` in I-7. NEXT SESSION:
+(1) read that report; fix every bug / risk with a red-then-green test and a re-run of the control's table (count-app,
+count-geo); commit; (2) round 2 with a narrow brief (PARITY_GATE «Round limit» 2), closeout if needed; (3) move the
+inventory to docs/inventory/, Status complete, re-point `file:line` refs (they drift after prettier); (4) push (pre-push
+verify + e2e); (5) wiki ingest: the Materials module block and Module Status line are already written in the working
+tree (uncommitted), add log.md and index.md «Resume here», commit, push. Then B11e2 (type form, «Bağlararası
+köçürmə»); its inventory draft docs/inventory/drafts/materials-tara-b11e2.md is written (20 rows: I-1 .. I-14 type form, K-1 .. K-6
+inter-farm block, all pending; live scripts scripts/parity/s3-b11/b11e2-proto-{type,kocur}.mjs; not verified at 390: the
+loss / return writes; owner question Q95 filed with default a).
+
 Latest (2026-11-11, session 4, B11d2): S3 B11d2 «Tara qəbzi» money toggles built (`a0347ea`, ids `4b522ed`): alış
 Sərmayə block (`TaraMoneyBlock.tsx`), satış maya toggle → Məsrəf drawer (router state `taraExpense`), qaldı income toggle
 → Gəlir drawer with the pending receipt (`taraIncome`, written with the income as `taraMove`), owner Q91 a (qayıt keeps
