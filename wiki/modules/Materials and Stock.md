@@ -1,9 +1,24 @@
 ---
 type: module
-updated: 2026-11-10
+updated: 2026-11-11
 tags: [module, materials, stock]
 ---
 # Materials and Stock
+
+> **S3 B11d2 (2026-11-11): Tara «Tara qəbzi» money toggles (M-02, AN-90).** `TaraMoneyBlock.tsx`: `MoneyToggleRow` (the
+> whole row is a `<label>` around a 36 × 20 `Switch size="toggle"`) and `AlisMoneyBlock` («Cəm məbləğ» shows the receipt
+> value until a figure is typed and falls back to it when the field is left empty, the supplier list = registry
+> customers + suppliers of the receipt farm one per name, «Nağd / Nisyə», the due date, «Tapşırıq verən» / «Ödəyən» with
+> R-53; the worker add row stays «Tezliklə», F-15 / AR-02). The form keeps `finOn` (alış) and one `maya` flag for satış and
+> qaldı over a kind change. Rules 10-11 are form input checks and the backend's. Save paths: alış with money sends
+> `money`, the answer's `capexDocNo` makes the toast «{id} yazıldı · {SR} sərmayəyə düşdü[ (nisyə → verəcək)]»; satış with
+> the toggle writes the receipt, then navigates to `/finance?tab=opex` with router state `{taraExpense}` (the Məsrəf drawer
+> prefilled: «Qablaşdırma», the buyer, value, receipt date, note «Export tarası — …»); qaldı with the toggle writes
+> nothing, navigates to `/finance?tab=income` with `{taraIncome}` (the receipt request travels along; the Gəlir save sends it
+> as `taraMove` and the backend writes both; closing the drawer toasts «Tara qəbzi YAZILMADI …»). The preview's `moneyLink`
+> gives the next `TA-` number, the registry party and the category. Owner Q91 a: qayıt keeps the active farm's types and
+> lands on the receiving farm's same-name type (`typeIdTo`). Owner Q92 (Gəlir date empty, as the prototype) default a.
+> Inventory `docs/inventory/materials-tara-receipt-money.md`.
 
 > **S3 B11d1 (2026-11-11): Tara «Tara qəbzi» form core (M-02, AN-90).** `TaraReceiptForm`: seven kinds, the per-kind
 > «Haradan» / «Hara» lists, the balance line, the value and the over / deposit checks come from `POST

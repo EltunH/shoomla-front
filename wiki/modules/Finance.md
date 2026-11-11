@@ -1,9 +1,17 @@
 ---
 type: module
-updated: 2026-11-10
+updated: 2026-11-11
 tags: [module, finance, kassa]
 ---
 # Finance
+
+> **S3 B11d2 (2026-11-11): drawers opened by a «Tara qəbzi» (AN-90).** `FinanceView` reads two more router states (also
+> on its first render, since they come from the Materials module, then drops them from the history entry):
+> `{taraExpense}` opens `ExpenseDrawer` with `tara` (farm, receipt date, «Qablaşdırma», the buyer kept in the party
+> options even when it is a customer, amount, note) and `{taraIncome}` opens `IncomeDrawer` with `tara` («Xidmət / Digər
+> gəlir», amount, the party, note, date empty per owner Q92 a); its save adds `taraMove` (the pending receipt, written with
+> the income, toast «Gəlir + tara qəbzi birgə yazıldı»), its cancel / Escape toasts «Tara qəbzi YAZILMADI — gəlir
+> formundan imtina edildi.». Schemas `taraExpenseStateSchema` / `taraIncomeStateSchema` in `schemas.ts`.
 
 > **S3 B8b (2026-11-11): load card lot rows (F2-01).** The partiya kartı of a lot sale shows one «Lotdan — LT-n · {kq} ×
 > {maya} — LOT mayası (istehsal + lot xərcləri, canlı)» row per take, valued at the unrounded lot sort maya, and «İstehsal

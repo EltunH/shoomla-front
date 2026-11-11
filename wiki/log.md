@@ -1072,6 +1072,19 @@ Back to [[index]].
 - Lesson: a layout fix measured at 1280 must be re-measured at 390 before the commit; and a closeout row uses the gate
   report's own id («G-17», not «R2 G-17»).
 
+## [2026-11-11] build | S3 B11d2 Tara receipt money toggles (M-02)
+- Built `a0347ea` (10 tests seen red first): the alış Sərmayə block, the satış maya toggle into a prefilled Məsrəf drawer,
+  the qaldı income toggle into a prefilled Gəlir drawer with the receipt pending (written with the income, dropped on
+  cancel), owner Q91 a (a return into another farm lands on its same-name type), Switch `toggle` 36 × 20. Owner question
+  Q92 (Gəlir date empty, default a as the prototype).
+- Gate round 1 fail: the Gəlir save left the tara cache stale (journal, and the next pending receipt reused the number),
+  the mock balance ignored `typeIdTo` on a qayıt, Menecer got toggles into finance drawers it may not open (owner Q3:
+  finance writes Sahib and Mühasib), 12 px extra above «Nağd / Nisyə»; fixed `18d0118`, tests seen red. Round 2 fail on
+  one doc risk (Q93 cited but not filed: my docs script stopped half way); closeout `0e22a77` files Q93 and Q94.
+- Verify 959, e2e 42/42.
+- Lesson: a multi-file docs script must not stop half way unseen — check each file it was meant to change; and a
+  navigation into another module's drawer needs the target page to read router state on its first render.
+
 ## [2026-11-11] build | S3 B11d1 Tara receipt form core (M-02)
 - Built `e2ded70` (12 tests seen red first). B11d split in two (small slices): B11d1 the form, its seven kinds with the
   money toggles off and «Tezliklə», the header «Yeni tara qəbzi» and the location detail «Qaytar»; B11d2 the money parts.
