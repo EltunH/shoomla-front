@@ -53,6 +53,15 @@
 
 ## RESUME HERE (next session)
 
+Latest (2026-11-11, session 4, B10): S3 B9b complete (closeout db69c4d, wiki 5c2e082); T9 closed (ESLint removed
+ca22523). S3 B10a stock CSV «Anbar balansı» (M-03, AN-89) complete: header «İxrac» for every reader, mock file per
+record of the screen; gate round 1 fail (Operator 403 on «Ziyan jurnalı», button stretched on a phone; fixed 553ad1a),
+round 2 pass (ae37444), wiki 1e91084; owner Q85, Q86. S3 B10b Texnika / Aqreqat «Reyestrə güzgü» (M-05, AN-176)
+complete: `MachineMirror`, mock `GET /v1/machines`; gate round 1 fail (farm switch and module round trip dropped the
+view: cards / state filter / search moved to `useStockViewStore`; clipped focus ring; fixed 1f21c96), round 2 pass
+(14636a3), wiki a58ee33; owner Q87. Inventories 59 complete; verify 875, e2e 42/42. NEXT: B11 Tara (M-02, AN-90; owner
+Q49 a): maps wiki/prototype/Materials Tara Logic.md and Materials Tara Modals Logic.md, inventory first, then slices.
+
 Latest (2026-11-11, session 4, B9b): S3 B9a complete (wiki bfc92c6). S3 B9b orphan field rows (M-06) BUILT: AN-87
 `isOrphan` / `lossValue` / `recordId`, `POST /materials/field/{id}/return|write-off`, chips «diqqət» / «silinmiş
 cərgəyə istinad», pills for writers, `FieldOrphanDialog` (return 430, loss 880). Seed Anker rows 1–90 of 84 is an
