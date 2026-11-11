@@ -31,6 +31,10 @@ const WIDTHS = {
   taraPlaces: 'max-w-[500px]',
   // Tara «Tara qəbzi — {id}» (P:6428).
   taraReceipt: 'max-w-[580px]',
+  // Tara «Tara sayımı» (P:6296; with `grows` 880 from 960px up).
+  taraCount: 'max-w-[440px]',
+  // Tara ««{name}» silinsin?» (P:6464).
+  taraDelete: 'max-w-[380px]',
   wide: 'max-w-[420px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]',
 } as const;
 
@@ -60,6 +64,8 @@ type ModalProps = {
   variant?: 'form' | 'confirm' | 'list' | 'card';
   /** `85vh`: the cap of the field-work detail card (P:4501 `max-height:85vh`); `90vh` the Tara receipt form (P:6200). */
   maxHeight?: '85vh' | '90vh';
+  /** Extra card classes, e.g. a card whose own side padding differs from the frame's 24px (Tara cards: 22px). */
+  className?: string;
   /** `agri`: the .44 overlay of the Əkmələr loss, replant and delete cards (P:6640, P:6698, P:6928). */
   overlay?: 'agri';
   /** false: Escape and an outside click keep it open; the close button and the footer still close it (P:4050). */
@@ -91,6 +97,7 @@ export function Modal({
   maxHeight,
   dismissible = true,
   sections = false,
+  className,
   children,
 }: ModalProps) {
   const isConfirm = variant === 'confirm';
@@ -140,6 +147,7 @@ export function Modal({
                   ),
               WIDTHS[width],
               grows && GROWS,
+              className,
             )}
           >
             <div

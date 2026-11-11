@@ -1780,7 +1780,27 @@
     },
     "tara": {
       "newReceipt": "New tara receipt",
-      "count": "Count",
+      "count": {
+        "button": "Count",
+        "title": "Tara count",
+        "subtitle": "Type the current total — the system finds the difference («write the total»)",
+        "place": "Place",
+        "type": "Tara type",
+        "system": "In the system",
+        "total": "How many are there now?",
+        "totalPlaceholder": "current total",
+        "diffNone": "Type the actual figure — the system will find the difference",
+        "diffZero": "No difference ✓",
+        "diffShort": "Difference: {{diff}} {{unit}} — the SHORTFALL goes to the write-off journal",
+        "diffOver": "Difference: +{{diff}} {{unit}} — the SURPLUS is added to the balance",
+        "reason": "Reason for the difference",
+        "reasonPlaceholder": "e.g. broken, left in Quba and not counted…",
+        "note": "A count does not touch money — it only corrects the balance (a count receipt is written). A SHORTFALL goes to the write-off journal automatically (valued at the catalogue price).",
+        "save": "Save",
+        "noDiff": "No difference — no receipt written.",
+        "saved": "Count written — difference {{diff}}",
+        "savedLoss": "Count written — difference {{diff}} · booked as a loss"
+      },
       "newType": "Tara type",
       "intro": "Every move is a receipt («New tara receipt», top right) — a correction is a reverse receipt; in a count you write the total, the system finds the difference.",
       "needFarm": "Pick an orchard first — tara types belong to an orchard («All orchards» is view only).",
@@ -1806,7 +1826,12 @@
         "deactivated": "{{name}} deactivated",
         "edit": "Edit",
         "delete": "Delete (only a type without receipts)",
-        "rowTitle": "Where and how many — click"
+        "rowTitle": "Where and how many — click",
+        "hasReceipts": "This type has receipts — it cannot be deleted; deactivate it.",
+        "deleteTitle": "Delete «{{name}}»?",
+        "deleteText": "This type has no receipts — it can be deleted. Types with receipts are not deleted but deactivated.",
+        "deleteConfirm": "Delete",
+        "deleted": "{{name}} deleted"
       },
       "blocks": {
         "transfer": {
@@ -3344,7 +3369,13 @@
       },
       "coveredWarn": "Payments (advance / targeted / general) put {{amount}} on this record — voiding turns that amount into an advance for {{party}} (the money is not lost, it shows as an excess on the balance).",
       "partyFallback": "the party",
-      "spent": "This income's cash is already spent: the {{farm}} cash box holds {{balance}}, the income is {{amount}} — voiding would take the cash box below zero. Bring money with an inter-farm transfer first, then void."
+      "spent": "This income's cash is already spent: the {{farm}} cash box holds {{balance}}, the income is {{amount}} — voiding would take the cash box below zero. Bring money with an inter-farm transfer first, then void.",
+      "taraStale": {
+        "title": "The count balance is out of date",
+        "ok": "Understood",
+        "count": "Go to the count",
+        "text": "Money record {{docNo}} was tied to tara receipt {{receiptId}}. The void took back only the MONEY — the count balance did not change (two separate documents). If the purchase itself was wrong, correct the balance with a count too."
+      }
     },
     "shipments": {
       "title": "Shipments — load cost",

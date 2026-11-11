@@ -1,4 +1,4 @@
-import { http } from 'msw';
+import { http, HttpResponse } from 'msw';
 import { z } from 'zod';
 import { todayIso } from '@/features/plantings';
 import { env } from '@/shared/config/env';
@@ -670,6 +670,65 @@ export function writeTaraMove(request: Request, body: TaraMoveBody) {
   return { id, lossRecorded: body.kind === 'itki', capexDocNo };
 }
 
+const countDraft = z.object({
+  farmId: z.string().nullable(),
+  location: z.string(),
+  typeId: z.string(),
+  totalMilli: z.number().int().nullable(),
+});
+const countBody = countDraft.extend({ totalMilli: z.number().int(), reason: z.string() });
+
+/**
+ * «Tara sayımı» figures (P:11804-11808): the places (the user's farms, then the registry parties of the farm), the active
+ * types of the place's farm (a party → the active farm's), the physical balance and the difference rounded to 0.01 of a
+ * unit, 0 within 0.004 (P:11807).
+ */
+function countPreview(draft: z.infer<typeof countDraft>, request: Request) {
+  const calc = taraCalc(db.taraMoves, db.taraTypes);
+  const scope = scopeOf(request);
+  const homeFarm = draft.farmId ?? scope[0] ?? 'f1';
+  const farms = FARMS.filter((farm) => scope.includes(farm.id)).map((farm) => ({
+    value: `f:${farm.id}`,
+    label: farm.name,
+    kind: 'FARM' as const,
+  }));
+  const parties = [
+    ...new Set(
+      db.parties
+        .filter(
+          (party) =>
+            (party.type === 'CUSTOMER' || party.type === 'SUPPLIER') &&
+            party.active &&
+            party.farmId === homeFarm,
+        )
+        .map((party) => party.name),
+    ),
+  ]
+    .toSorted((a, b) => a.localeCompare(b, 'az'))
+    .map((name) => ({ value: `p:${name}`, label: name, kind: 'PARTY' as const }));
+  const typeFarm = farmOf(draft.location) ?? homeFarm;
+  const shape = (type: TaraType) => ({
+    id: type.id,
+    name: type.name,
+    unit: type.unit,
+    price: type.price,
+  });
+  const types = db.taraTypes.filter((type) => type.active && type.farmId === typeFarm).map(shape);
+  const found = db.taraTypes.find((type) => type.id === draft.typeId);
+  const systemMilli = found ? calc.balanceOf(draft.location as TaraLocation, found.id) : 0;
+  const total = draft.totalMilli === null ? null : Math.max(0, draft.totalMilli);
+  // Δ rounded to 0.01 of a unit (10 milli); within 0.004 there is no difference.
+  const raw = total === null ? null : total - systemMilli;
+  const diffMilli = raw === null ? null : Math.abs(raw) <= 4 ? 0 : Math.round(raw / 10) * 10;
+  return {
+    places: [...farms, ...parties],
+    types,
+    type: found ? shape(found) : null,
+    systemMilli,
+    diffMilli,
+  };
+}
+
 export const taraHandlers = [
   http.get(`${v1}/tara/types`, ({ request }) => {
     const denied = guard(request, READERS);
@@ -769,6 +828,97 @@ export const taraHandlers = [
     const refusal = taraMoveRefusal(request, parsed.data);
     if (refusal) return refusal;
     return ok(writeTaraMove(request, parsed.data));
+  }),
+
+  http.post(`${v1}/tara/counts/preview`, async ({ request }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const body = countDraft.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', 'Invalid count draft');
+    return ok(countPreview(body.data, request));
+  }),
+
+  // «Tara sayımı» save (P:11701-11708): a `sayim` receipt dated today; a shortfall writes a Ziyan row; audit «tara sayımı».
+  http.post(`${v1}/tara/counts`, async ({ request }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const parsed = countBody.safeParse(await request.json());
+    if (!parsed.success) return apiError(422, 'VALIDATION', 'Invalid count');
+    const body = parsed.data;
+    const preview = countPreview(body, request);
+    const type = db.taraTypes.find((item) => item.id === body.typeId);
+    if (!type || !preview.types.some((item) => item.id === type.id)) {
+      return apiError(422, 'VALIDATION', 'Tara növü seçin');
+    }
+    if (!preview.places.some((place) => place.value === body.location)) {
+      return apiError(422, 'VALIDATION', 'Yer seçin');
+    }
+    const diff = preview.diffMilli ?? 0;
+    if (diff === 0) return apiError(422, 'VALIDATION', 'Fərq yoxdur — qəbz yazılmadı.');
+    if (body.reason.trim().length < 3) return apiError(422, 'VALIDATION', 'Fərqin səbəbini yazın');
+    const lockFarm = farmOf(body.location) ?? type.farmId;
+    const date = todayIso();
+    if (isLocked(lockFarm, date)) return locked([lockFarm], date);
+    const id = nextMoveId();
+    const user = userFromRequest(request);
+    const loc = body.location as TaraLocation;
+    db.taraMoves = [
+      ...db.taraMoves,
+      {
+        id,
+        kind: 'sayim',
+        typeId: type.id,
+        qtyMilli: diff,
+        totalMilli: Math.max(0, body.totalMilli),
+        date,
+        from: loc,
+        to: null,
+        depozit: null,
+        note: body.reason.trim(),
+        who: user?.name ?? '',
+        createdAt: new Date().toISOString(),
+      },
+    ];
+    // A shortfall goes to the Ziyan journal at the catalogue price (P:11706).
+    if (diff < 0) {
+      const qty = Math.abs(diff);
+      db.writeOffs = [
+        ...db.writeOffs,
+        {
+          id: `zy-${id}`,
+          farmId: lockFarm,
+          businessDate: date,
+          category: 'OTHER',
+          parcelId: null,
+          description: `Tara sayım əskiyi — ${String(qty / 1000)} ${type.unit} ${type.name} (${labelOf(loc)}): ${body.reason.trim()}`,
+          quantityMilli: qty,
+          unit: type.unit,
+          value: type.price ? Math.round((qty * type.price) / 1000) : null,
+          reason: body.reason.trim(),
+          materialId: null,
+          machineId: null,
+          createdByName: user?.name ?? null,
+          createdAt: new Date().toISOString(),
+        },
+      ];
+    }
+    return ok({ id, diffMilli: diff, lossRecorded: diff < 0 });
+  }),
+
+  // «Sil» (P:11739-11740): only a type no receipt names; the backend writes the audit «silindi».
+  http.delete(`${v1}/tara/types/:id`, ({ request, params }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const type = db.taraTypes.find((item) => item.id === params.id);
+    if (!type) return apiError(404, 'NOT_FOUND', 'Tara type not found');
+    if (!farmsOf(request).some((farm) => farm.id === type.farmId)) {
+      return apiError(403, 'FORBIDDEN_SCOPE', 'Farm outside the user scope');
+    }
+    if (db.taraMoves.some((move) => move.typeId === type.id || move.typeIdTo === type.id)) {
+      return apiError(409, 'STALE_UPDATE', 'Bu növdə qəbzlər var — silinmir; deaktiv edin.');
+    }
+    db.taraTypes = db.taraTypes.filter((item) => item.id !== type.id);
+    return new HttpResponse(null, { status: 204 });
   }),
 
   // «Aktiv» / «Deaktiv» (P:11489-11491); the backend writes the audit «aktivləşdirildi / deaktiv edildi».

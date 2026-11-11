@@ -1,7 +1,11 @@
-import { XCircle } from 'lucide-react';
+import { TriangleAlert, XCircle } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
+import { useCurrentUser } from '@/features/auth';
 import { useWriteErrorText } from '@/features/farm-scope';
+import { materialPermissions } from '@/features/materials';
+import { MODULE_PATHS } from '@/shared/config/routes';
 import { isApiError } from '@/shared/api';
 import { formatMoney } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
@@ -51,6 +55,8 @@ export function VoidExpenseDialog({
     answered ??
     (row.kind !== 'INCOME' && (row.state === 'PARTIAL' || row.state === 'SETTLED') ? 'PAID' : null);
   const isComplete = reason.trim().length >= MIN_REASON;
+  // A record tied to a tara receipt: «Say balansı köhnə qaldı» follows the void (P:16312-16315).
+  const [staleOf, setStaleOf] = useState<string | null>(null);
   const isPurchase = row.source === 'PURCHASE';
 
   // One request at a time (owner rule 2026-11-09): held from the click to the answer.
@@ -60,9 +66,10 @@ export function VoidExpenseDialog({
     return cancel.mutateAsync(
       { row, reason: reason.trim() },
       {
-        onSuccess: () => {
+        onSuccess: (record) => {
           toast.success(t('finance.voidExpense.done', { docNo: row.docNo ?? '' }));
-          onClose();
+          if (record.taraReceiptId) setStaleOf(record.taraReceiptId);
+          else onClose();
         },
         onError: (error) => {
           const found = blockOf(error);
@@ -82,6 +89,10 @@ export function VoidExpenseDialog({
       },
     );
   };
+
+  if (staleOf) {
+    return <TaraStaleDialog docNo={row.docNo ?? ''} receiptId={staleOf} onClose={onClose} />;
+  }
 
   return (
     <Modal
@@ -162,6 +173,67 @@ export function VoidExpenseDialog({
           </Callout>
         )}
       </div>
+    </Modal>
+  );
+}
+
+/**
+ * «Say balansı köhnə qaldı» (P:6448-6462, Modals map §8): the void took back the money only, the tara receipt still
+ * stands. «Sayıma keç» opens the Tara count (P:11770), for a role that writes tara.
+ */
+function TaraStaleDialog({
+  docNo,
+  receiptId,
+  onClose,
+}: {
+  docNo: string;
+  receiptId: string;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const canCount = materialPermissions(useCurrentUser().role).canWrite;
+  return (
+    <Modal
+      open
+      // Escape and an outside click keep it (Modals map §0).
+      onOpenChange={() => undefined}
+      dismissible={false}
+      width="movement"
+      // Card padding 22 (P:6450) under 960 px.
+      className="max-lg:px-[22px]"
+      variant="confirm"
+      overlay="agri"
+      title={t('finance.voidExpense.taraStale.title')}
+      icon={
+        // 11px to the title (P:6451).
+        <span className="me-px flex size-[38px] shrink-0 items-center justify-center rounded-[10px] bg-warning-soft">
+          <TriangleAlert aria-hidden className="size-[18px] text-warning" />
+        </span>
+      }
+      footer={
+        <>
+          <Button variant="secondary" size="lg" onClick={onClose}>
+            {t('finance.voidExpense.taraStale.ok')}
+          </Button>
+          {canCount && (
+            <Button
+              size="lg"
+              onClick={() => {
+                onClose();
+                void navigate(MODULE_PATHS.materials, { state: { taraCount: true } });
+              }}
+            >
+              {t('finance.voidExpense.taraStale.count')}
+            </Button>
+          )}
+        </>
+      }
+    >
+      {/* 16px above the buttons (P:6455). */}
+      <p className="-mb-[6px] text-body leading-[1.6] text-ink-3">
+        {t('finance.voidExpense.taraStale.text', { docNo, receiptId })}
+      </p>
     </Modal>
   );
 }

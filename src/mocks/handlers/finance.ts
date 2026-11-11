@@ -3999,7 +3999,14 @@ export const financeHandlers = [
         ? { ...item, status: 'VOID' as const, voidReason: body.data.reason.trim() }
         : item,
     );
-    return ok({ id: event.id, docNo: event.docNo, status: 'VOID' });
+    // A record tied to a tara receipt (its note names «(TA-NNN)», P:16312-16315): the count balance did not move.
+    const taraId = /\((TA-\d+)\)/.exec(event.note ?? '')?.[1];
+    return ok({
+      id: event.id,
+      docNo: event.docNo,
+      status: 'VOID',
+      taraReceiptId: taraId && db.taraMoves.some((move) => move.id === taraId) ? taraId : null,
+    });
   }),
   // MS §4.1 `POST /v1/purchases/{id}/void` (PMt:41), offered from the Məsrəf rows (Q45 a); mocked here for its
   // finance guard. Sahib and Menecer (materials write).

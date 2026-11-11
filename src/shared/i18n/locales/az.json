@@ -1780,7 +1780,27 @@
     },
     "tara": {
       "newReceipt": "Yeni tara qəbzi",
-      "count": "Sayım",
+      "count": {
+        "button": "Sayım",
+        "title": "Tara sayımı",
+        "subtitle": "Cari cəmi yazın — fərqi sistem tapır («cəm yaz» prinsipi)",
+        "place": "Yer",
+        "type": "Tara növü",
+        "system": "Sistemdə",
+        "total": "İndi neçə var?",
+        "totalPlaceholder": "cari cəm",
+        "diffNone": "Faktı yazın — fərqi sistem tapacaq",
+        "diffZero": "Fərq yoxdur ✓",
+        "diffShort": "Fərq: {{diff}} {{unit}} — ƏSKİK ziyan jurnalına düşəcək",
+        "diffOver": "Fərq: +{{diff}} {{unit}} — ARTIQ balansa əlavə olunacaq",
+        "reason": "Fərqin səbəbi",
+        "reasonPlaceholder": "məs. sınıb, Qubada qalıb sayılmamışdı…",
+        "note": "Sayım pula toxunmur — yalnız balansı düzəldir (sayım qəbzi yaranır). ƏSKİK avtomatik Ziyan jurnalına düşür (dəyəri kataloq qiymətindən).",
+        "save": "Yadda saxla",
+        "noDiff": "Fərq yoxdur — qəbz yazılmadı.",
+        "saved": "Sayım yazıldı — fərq {{diff}}",
+        "savedLoss": "Sayım yazıldı — fərq {{diff}} · ziyana düşdü"
+      },
       "newType": "Tara növü",
       "intro": "Hərəkət yalnız qəbzlə («Yeni tara qəbzi» — yuxarı sağda) — düzəliş əks qəbzdir; sayımda cəmi yazırsınız, fərqi sistem tapır.",
       "needFarm": "Əvvəl bağ seçin — tara növləri bağa məxsusdur («Bütün bağlar» yalnız baxışdır).",
@@ -1806,7 +1826,12 @@
         "deactivated": "{{name}} deaktiv edildi",
         "edit": "Redaktə",
         "delete": "Sil (yalnız qəbzsiz növ)",
-        "rowTitle": "Harada nə qədər — klik"
+        "rowTitle": "Harada nə qədər — klik",
+        "hasReceipts": "Bu növdə qəbzlər var — silinmir; deaktiv edin.",
+        "deleteTitle": "«{{name}}» silinsin?",
+        "deleteText": "Bu növdə heç bir qəbz yoxdur — silinə bilər. Qəbzli növlər silinmir, deaktiv edilir.",
+        "deleteConfirm": "Sil",
+        "deleted": "{{name}} silindi"
       },
       "blocks": {
         "transfer": {
@@ -3344,7 +3369,13 @@
       },
       "coveredWarn": "Bu qeydə ödənişlərdən (beh / hədəfli / ümumi) {{amount}} pay düşüb — ləğv etsən həmin məbləğ {{party}} üçün avansa çevriləcək (pul itmir, balansda artıq kimi görünəcək).",
       "partyFallback": "tərəf",
-      "spent": "Bu gəlirin pulu artıq xərclənib: {{farm}} kassasında qalıq {{balance}}, gəlir isə {{amount}} — ləğv kassanı mənfiyə salar. Əvvəl bağlararası köçürmə ilə pul gətirin, sonra ləğv edin."
+      "spent": "Bu gəlirin pulu artıq xərclənib: {{farm}} kassasında qalıq {{balance}}, gəlir isə {{amount}} — ləğv kassanı mənfiyə salar. Əvvəl bağlararası köçürmə ilə pul gətirin, sonra ləğv edin.",
+      "taraStale": {
+        "title": "Say balansı köhnə qaldı",
+        "ok": "Aydındır",
+        "count": "Sayıma keç",
+        "text": "{{docNo}} pul qeydi {{receiptId}} tara qəbzinə bağlı idi. Ləğv yalnız PULU geri götürdü — say balansı dəyişmədi (iki ayrı sənəd). Alış özü səhv idisə, sayımla balansı da düzəldin."
+      }
     },
     "shipments": {
       "title": "Göndərmələr — partiya mayası",

@@ -1326,6 +1326,8 @@ export const voidedRecordSchema = z.object({
   id: z.string(),
   docNo: z.string(),
   status: z.literal('VOID'),
+  /** The tara receipt the record was tied to (AN-90, P:16312-16315): its count balance did not move. */
+  taraReceiptId: z.string().nullish(),
 });
 
 /** Lot status (P:12229): open, or closed «YEKUN» by the Sahib (R-42). */

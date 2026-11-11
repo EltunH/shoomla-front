@@ -1,0 +1,256 @@
+import { act, screen, waitFor, within } from '@testing-library/react';
+import type { UserEvent } from '@testing-library/user-event';
+import i18n from 'i18next';
+import { ALL_FARMS } from '@/features/farm-scope';
+import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
+import { db } from '@/mocks/db';
+import { taraCalc } from '@/mocks/tara';
+import { MODULE_PATHS } from '@/shared/config/routes';
+import { renderApp, signInAs } from './renderApp';
+import { server } from './server';
+
+// S3 B11e1 (audit M-02, AN-90): «Tara sayımı», the type delete and «Say balansı köhnə qaldı» (inventory
+// docs/inventory/drafts/materials-tara-count.md, map wiki/prototype/Materials Tara Modals Logic.md §5, §7, §8). Mock seed
+// on Quba Bağı: Plastik yeşik first active type; MS-002 names its receipt «(TA-006)».
+const t = i18n.t.bind(i18n);
+const plain = (text: string | null | undefined) => (text ?? '').replace(/\s+/g, ' ').trim();
+const INTRO =
+  'Hərəkət yalnız qəbzlə («Yeni tara qəbzi» — yuxarı sağda) — düzəliş əks qəbzdir; sayımda cəmi yazırsınız, fərqi sistem tapır.';
+const COUNT = 'Tara sayımı';
+const have = (loc: string, typeId: string) =>
+  taraCalc(db.taraMoves, db.taraTypes).balanceOf(loc as never, typeId) / 1000;
+
+async function openTara(email = 'sahib@shoomla.az') {
+  signInAs(email);
+  const view = renderApp(MODULE_PATHS.materials);
+  await screen.findByText(t('materials.stock.footNote'));
+  await view.user.click(screen.getByRole('button', { name: 'Tara' }));
+  await screen.findByText(INTRO);
+  return view;
+}
+async function openCount(user: UserEvent) {
+  await user.click(await screen.findByRole('button', { name: 'Sayım' }));
+  const dialog = within(await screen.findByRole('dialog', { name: COUNT }));
+  await dialog.findByTestId('tara-count-system');
+  return dialog;
+}
+type Form = Awaited<ReturnType<typeof openCount>>;
+const total = (form: Form) => form.getByRole('spinbutton', { name: /^İndi neçə var/ });
+const diff = (form: Form) => plain(form.getByTestId('tara-count-diff').textContent);
+const system = (form: Form) => plain(form.getByTestId('tara-count-system').textContent);
+const save = (form: Form) => form.getByRole('button', { name: 'Yadda saxla' });
+async function setTotal(user: UserEvent, form: Form, value: string) {
+  await user.clear(total(form));
+  if (value) await user.type(total(form), value);
+}
+
+test('I-1, I-2, I-3, I-5 .. I-10: the count opens on the active farm; figures, difference states, reason, save gate', async () => {
+  const { user } = await openTara();
+  const form = await openCount(user);
+  expect(form.getByText('Cari cəmi yazın — fərqi sistem tapır («cəm yaz» prinsipi)')).toBeVisible();
+  const place = form.getByRole('combobox', { name: 'Yer' });
+  const options = within(place).getAllByRole('option');
+  const farmCount = options.findIndex((o) => o.textContent === '—');
+  expect(options.slice(0, 2).map((o) => o.textContent)).toEqual(['Quba Bağı', 'Şamaxı Bağı']);
+  expect(options[farmCount]).toBeDisabled();
+  expect(options.slice(farmCount + 1).map((o) => o.textContent)).toContain('Bakı Marketləri ASC');
+  expect(place).toHaveValue('f:f1');
+  expect(form.getByRole('combobox', { name: 'Tara növü' })).toHaveValue('tt-f1-box');
+  const box = have('f:f1', 'tt-f1-box');
+  expect(system(form)).toBe(`${String(box)} ədəd`);
+  expect(total(form)).toHaveAttribute('placeholder', 'cari cəm');
+  expect(diff(form)).toBe('Faktı yazın — fərqi sistem tapacaq');
+  expect(save(form)).toBeDisabled();
+  await setTotal(user, form, String(box));
+  await waitFor(() => expect(diff(form)).toBe('Fərq yoxdur ✓'));
+  expect(form.queryByRole('textbox', { name: /^Fərqin səbəbi/ })).toBeNull();
+  expect(save(form)).toBeEnabled();
+  await setTotal(user, form, String(box - 3));
+  await waitFor(() => expect(diff(form)).toBe('Fərq: -3 ədəd — ƏSKİK ziyan jurnalına düşəcək'));
+  const reason = form.getByRole('textbox', { name: /^Fərqin səbəbi/ });
+  expect(reason).toHaveAttribute('placeholder', 'məs. sınıb, Qubada qalıb sayılmamışdı…');
+  expect(save(form)).toBeDisabled();
+  await user.type(reason, 'ab');
+  expect(save(form)).toBeDisabled();
+  await user.type(reason, 'c');
+  expect(save(form)).toBeEnabled();
+  await setTotal(user, form, String(box + 2));
+  await waitFor(() => expect(diff(form)).toBe('Fərq: +2 ədəd — ARTIQ balansa əlavə olunacaq'));
+  await setTotal(user, form, '-1');
+  await waitFor(() =>
+    expect(diff(form)).toBe(`Fərq: -${String(box)} ədəd — ƏSKİK ziyan jurnalına düşəcək`),
+  );
+  await setTotal(user, form, '1.5');
+  await waitFor(() =>
+    expect(diff(form)).toBe(`Fərq: -${String(box - 1.5)} ədəd — ƏSKİK ziyan jurnalına düşəcək`),
+  );
+  expect(
+    form.getByText(
+      'Sayım pula toxunmur — yalnız balansı düzəldir (sayım qəbzi yaranır). ƏSKİK avtomatik Ziyan jurnalına düşür (dəyəri kataloq qiymətindən).',
+    ),
+  ).toBeVisible();
+});
+
+test('I-3, I-4: a party counts the active farm types; another farm takes its same-name type (owner Q89 a)', async () => {
+  const { user } = await openTara();
+  const form = await openCount(user);
+  const place = form.getByRole('combobox', { name: 'Yer' });
+  await user.selectOptions(place, 'p:Bakı Marketləri ASC');
+  await waitFor(() =>
+    expect(system(form)).toBe(`${String(have('p:Bakı Marketləri ASC', 'tt-f1-box'))} ədəd`),
+  );
+  expect(form.getByRole('combobox', { name: 'Tara növü' })).toHaveValue('tt-f1-box');
+  await user.selectOptions(form.getByRole('combobox', { name: 'Tara növü' }), 'tt-f1-bim');
+  await user.selectOptions(place, 'f:f2');
+  await waitFor(() =>
+    expect(form.getByRole('combobox', { name: 'Tara növü' })).toHaveValue('tt-f2-bim'),
+  );
+  await waitFor(() => expect(system(form)).toBe(`${String(have('f:f2', 'tt-f2-bim'))} ədəd`));
+});
+
+test('I-11: no difference: warning «Fərq yoxdur — qəbz yazılmadı.», closed, nothing written', async () => {
+  const { user } = await openTara();
+  const form = await openCount(user);
+  await setTotal(user, form, String(have('f:f1', 'tt-f1-box')));
+  await waitFor(() => expect(save(form)).toBeEnabled());
+  await user.click(save(form));
+  expect(await screen.findByText('Fərq yoxdur — qəbz yazılmadı.')).toBeVisible();
+  expect(screen.queryByRole('dialog', { name: COUNT })).toBeNull();
+  expect(db.taraMoves).toHaveLength(34);
+});
+
+test('I-12, I-13: a shortfall writes the count receipt and a Ziyan row in one request; a surplus no Ziyan row', async () => {
+  const { user } = await openTara();
+  let posts = 0;
+  server.events.on('request:start', ({ request }) => {
+    if (request.method === 'POST' && new URL(request.url).pathname.endsWith('/tara/counts'))
+      posts += 1;
+  });
+  let form = await openCount(user);
+  const box = have('f:f1', 'tt-f1-box');
+  await setTotal(user, form, String(box - 2));
+  await user.type(await form.findByRole('textbox', { name: /^Fərqin səbəbi/ }), 'sınıb');
+  await waitFor(() => expect(save(form)).toBeEnabled());
+  await user.dblClick(save(form));
+  expect(await screen.findByText('Sayım yazıldı — fərq -2 · ziyana düşdü')).toBeVisible();
+  expect(posts).toBe(1);
+  expect(db.taraMoves.find((move) => move.id === 'TA-035')).toMatchObject({
+    kind: 'sayim',
+    typeId: 'tt-f1-box',
+    qtyMilli: -2000,
+    from: 'f:f1',
+    note: 'sınıb',
+  });
+  expect(db.writeOffs.some((row) => row.id === 'zy-TA-035')).toBe(true);
+  expect(await screen.findByText('TA-035')).toBeVisible();
+  form = await openCount(user);
+  await setTotal(user, form, String(box + 1));
+  await user.type(await form.findByRole('textbox', { name: /^Fərqin səbəbi/ }), 'tapıldı');
+  await waitFor(() => expect(save(form)).toBeEnabled());
+  await user.click(save(form));
+  expect(await screen.findByText('Sayım yazıldı — fərq +3')).toBeVisible();
+  expect(db.writeOffs.some((row) => row.id === 'zy-TA-036')).toBe(false);
+});
+
+test('I-1: «Sayım» for Menecer, not for Mühasib (no tara write)', async () => {
+  await openTara('menecer@shoomla.az');
+  expect(await screen.findByRole('button', { name: 'Sayım' })).toBeVisible();
+});
+
+test('I-1: no «Sayım» for Mühasib', async () => {
+  await openTara('muhasib@shoomla.az');
+  expect(screen.queryByRole('button', { name: 'Sayım' })).toBeNull();
+});
+
+test('I-1: no «Sayım» in «Bütün bağlar» (OQ-2 c)', async () => {
+  await openTara();
+  expect(await screen.findByRole('button', { name: 'Sayım' })).toBeVisible();
+  act(() => useFarmScopeStore.getState().select(ALL_FARMS));
+  await waitFor(() => expect(screen.queryByRole('button', { name: 'Sayım' })).toBeNull());
+});
+
+test('I-14, I-15, I-16: delete — a type with receipts is refused, one without asks, «Sil» removes it', async () => {
+  const { user } = await openTara();
+  await user.click(
+    await screen.findByRole('button', { name: 'Sil (yalnız qəbzsiz növ) · Plastik yeşik' }),
+  );
+  expect(await screen.findByText('Bu növdə qəbzlər var — silinmir; deaktiv edin.')).toBeVisible();
+  expect(screen.queryByRole('dialog')).toBeNull();
+  await user.click(screen.getByRole('button', { name: 'Sil (yalnız qəbzsiz növ) · Köhnə səbət' }));
+  const card = within(await screen.findByRole('dialog', { name: '«Köhnə səbət» silinsin?' }));
+  expect(
+    card.getByText(
+      'Bu növdə heç bir qəbz yoxdur — silinə bilər. Qəbzli növlər silinmir, deaktiv edilir.',
+    ),
+  ).toBeVisible();
+  await user.keyboard('{Escape}');
+  expect(screen.getByRole('dialog', { name: '«Köhnə səbət» silinsin?' })).toBeVisible();
+  await user.dblClick(card.getByRole('button', { name: 'Sil' }));
+  expect(await screen.findByText('Köhnə səbət silindi')).toBeVisible();
+  expect(db.taraTypes.some((type) => type.id === 'tt-f1-basket')).toBe(false);
+  await waitFor(() =>
+    expect(
+      screen.queryByRole('button', { name: 'Sil (yalnız qəbzsiz növ) · Köhnə səbət' }),
+    ).toBeNull(),
+  );
+});
+
+test('I-17, I-18: voiding MS-002 (tied to TA-006) shows «Say balansı köhnə qaldı»; «Sayıma keç» opens the count', async () => {
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(`${MODULE_PATHS.finance}?tab=opex`);
+  await user.click(
+    await screen.findByRole('button', { name: t('finance.expenses.voidOf', { docNo: 'MS-002' }) }),
+  );
+  const dialog = within(
+    await screen.findByRole('dialog', { name: t('finance.voidPayment.title') }),
+  );
+  await user.type(
+    dialog.getByRole('textbox', { name: t('finance.voidPayment.reasonLabel') }),
+    'səhv',
+  );
+  await user.click(dialog.getByRole('button', { name: t('finance.voidPayment.confirm') }));
+  const stale = within(await screen.findByRole('dialog', { name: 'Say balansı köhnə qaldı' }));
+  expect(
+    stale.getByText(
+      'MS-002 pul qeydi TA-006 tara qəbzinə bağlı idi. Ləğv yalnız PULU geri götürdü — say balansı dəyişmədi (iki ayrı sənəd). Alış özü səhv idisə, sayımla balansı da düzəldin.',
+    ),
+  ).toBeVisible();
+  await user.click(stale.getByRole('button', { name: 'Sayıma keç' }));
+  expect(await screen.findByRole('dialog', { name: COUNT })).toBeVisible();
+  expect(await screen.findByText(INTRO)).toBeVisible();
+});
+
+test('I-17: «Aydındır» closes it; a void of a record without a receipt shows nothing', async () => {
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(`${MODULE_PATHS.finance}?tab=opex`);
+  for (const docNo of ['MS-001', 'MS-002']) {
+    await user.click(
+      await screen.findByRole('button', { name: t('finance.expenses.voidOf', { docNo }) }),
+    );
+    const dialog = within(
+      await screen.findByRole('dialog', { name: t('finance.voidPayment.title') }),
+    );
+    await user.type(
+      dialog.getByRole('textbox', { name: t('finance.voidPayment.reasonLabel') }),
+      'səhv',
+    );
+    await user.click(dialog.getByRole('button', { name: t('finance.voidPayment.confirm') }));
+    expect(await screen.findByText(t('finance.voidExpense.done', { docNo }))).toBeVisible();
+    if (docNo === 'MS-001') {
+      expect(screen.queryByRole('dialog', { name: 'Say balansı köhnə qaldı' })).toBeNull();
+    }
+  }
+  const stale = within(await screen.findByRole('dialog', { name: 'Say balansı köhnə qaldı' }));
+  await user.click(stale.getByRole('button', { name: 'Aydındır' }));
+  expect(screen.queryByRole('dialog', { name: 'Say balansı köhnə qaldı' })).toBeNull();
+});
+
+test('I-14: in «Bütün bağlar» the trash asks for one farm first', async () => {
+  const { user } = await openTara();
+  act(() => useFarmScopeStore.getState().select(ALL_FARMS));
+  await waitFor(() => expect(screen.queryByRole('button', { name: 'Sayım' })).toBeNull());
+  const trash = await screen.findAllByRole('button', { name: /^Sil \(yalnız qəbzsiz növ\)/ });
+  await user.click(trash[0]!);
+  expect(await screen.findByText(t('materials.tara.needFarm'))).toBeVisible();
+  expect(screen.queryByRole('dialog')).toBeNull();
+});

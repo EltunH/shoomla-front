@@ -5,8 +5,9 @@ import { errorMessageKey } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney, formatQuantity } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, ComingSoon, ErrorState, ListSkeleton, toast } from '@/shared/ui';
+import { Button, ComingSoon, ErrorState, ListSkeleton, Modal, toast } from '@/shared/ui';
 import {
+  useDeleteTaraType,
   useSetTaraTypeActive,
   useTaraSummaryQuery,
   useTaraTypesQuery,
@@ -114,6 +115,92 @@ function ActiveToggle({ type, farmId }: { type: TaraTypeRow; farmId: string | nu
     >
       {t(type.active ? 'materials.tara.types.on' : 'materials.tara.types.off')}
     </Button>
+  );
+}
+
+/**
+ * The row trash (P:3097, P:11493): «Bütün bağlar» asks for a farm (`_ttNeedF`), a type a receipt names is refused with a
+ * warning, any other asks ««{name}» silinsin?» (Modals map §7, P:6463-6474) first.
+ */
+function DeleteType({ type, farmId }: { type: TaraTypeRow; farmId: string | null }) {
+  const { t } = useTranslation();
+  const [isAsking, setIsAsking] = useState(false);
+  const remove = useDeleteTaraType();
+  const inFlight = useInFlight();
+  const ask = () => {
+    if (!farmId) {
+      toast.error(t('materials.tara.needFarm'));
+      return;
+    }
+    if (type.hasReceipts) {
+      toast.warning(t('materials.tara.types.hasReceipts'));
+      return;
+    }
+    setIsAsking(true);
+  };
+  const confirm = () =>
+    remove.mutateAsync(type.id).then(
+      () => {
+        toast.success(t('materials.tara.types.deleted', { name: type.name }));
+        setIsAsking(false);
+      },
+      (error: unknown) => toast.error(t(errorMessageKey(error))),
+    );
+  return (
+    <>
+      <button
+        type="button"
+        onClick={ask}
+        title={t('materials.tara.types.delete')}
+        aria-label={`${t('materials.tara.types.delete')} · ${type.name}`}
+        className="cursor-pointer rounded-lg border border-danger-border px-2 py-[5px]"
+      >
+        <Trash2 aria-hidden className="size-[13px] text-danger" />
+      </button>
+      {isAsking && (
+        <Modal
+          open
+          // Escape and an outside click keep it (Modals map §0).
+          onOpenChange={() => undefined}
+          dismissible={false}
+          width="taraDelete"
+          // Card padding 22 (P:6464) under 960 px.
+          className="max-lg:px-[22px]"
+          variant="confirm"
+          overlay="agri"
+          // 15px / 700, 8px above the text (P:6465).
+          title={
+            <span className="block text-[15px]">
+              {t('materials.tara.types.deleteTitle', { name: type.name })}
+            </span>
+          }
+          footer={
+            <>
+              <Button
+                variant="secondary"
+                size="lg"
+                onClick={() => setIsAsking(false)}
+                disabled={inFlight.pending}
+              >
+                {t('materials.tara.move.cancel')}
+              </Button>
+              <Button
+                variant="danger"
+                size="lg"
+                loading={inFlight.pending}
+                onClick={() => inFlight.run(confirm)}
+              >
+                {t('materials.tara.types.deleteConfirm')}
+              </Button>
+            </>
+          }
+        >
+          <p className="-mt-1 -mb-1 text-compact leading-[1.5] text-muted">
+            {t('materials.tara.types.deleteText')}
+          </p>
+        </Modal>
+      )}
+    </>
   );
 }
 
@@ -265,18 +352,7 @@ export function TaraView({ farmId, farmName, canWrite, onReturn }: TaraViewProps
                           <Pencil aria-hidden className="size-[13px] text-ink-3" />
                         </button>
                       </ComingSoon>
-                      {/* The delete «Sil (yalnız qəbzsiz növ)» is S3 B11e (AN-90). */}
-                      <ComingSoon>
-                        <button
-                          type="button"
-                          disabled
-                          title={t('materials.tara.types.delete')}
-                          aria-label={t('materials.tara.types.delete')}
-                          className="rounded-lg border border-danger-border px-2 py-[5px]"
-                        >
-                          <Trash2 aria-hidden className="size-[13px] text-danger" />
-                        </button>
-                      </ComingSoon>
+                      <DeleteType type={type} farmId={farmId} />
                     </span>
                   ) : (
                     <span className="w-[148px] flex-none px-[11px] py-1 text-badge font-semibold text-muted">

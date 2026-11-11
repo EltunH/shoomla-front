@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import { financeKeys } from '@/features/finance';
-import { apiAllPages, apiRequest } from '@/shared/api';
+import { apiAllPages, apiCommand, apiRequest } from '@/shared/api';
 import { materialKeys } from './materialsApi';
 
 type FarmScope = string | null;
@@ -254,6 +254,33 @@ const createdMoveSchema = z.object({
   capexDocNo: z.string().nullable(),
 });
 
+/**
+ * `POST /v1/tara/counts/preview` (AN-90, inferred): «Tara sayımı» for a draft (P:11804-11808) — the places (the user's
+ * farms, then the registry parties), the active types of the place's farm (a party → the active farm's), the physical
+ * balance and the difference to the typed total (null without one; 0 within 0.004).
+ */
+const countPreviewSchema = z.object({
+  places: z.array(z.object({ value: z.string(), label: z.string(), kind: placeKind })),
+  types: z.array(moveTypeSchema),
+  type: moveTypeSchema.nullable(),
+  systemMilli: z.number().int(),
+  diffMilli: z.number().int().nullable(),
+});
+export type TaraCountPreview = z.infer<typeof countPreviewSchema>;
+export type TaraCountDraft = {
+  farmId: string | null;
+  location: string;
+  typeId: string;
+  /** null while «İndi neçə var?» is empty; a negative figure is sent as 0 (`nn`, P:11806). */
+  totalMilli: number | null;
+};
+/** `POST /v1/tara/counts` (AN-90, inferred): the `sayim` receipt and whether a shortfall wrote its Ziyan row. */
+const createdCountSchema = z.object({
+  id: z.string(),
+  diffMilli: z.number().int(),
+  lossRecorded: z.boolean(),
+});
+
 export type TaraReceiptFilters = {
   q: string;
   kind: string;
@@ -317,6 +344,17 @@ export const taraApi = {
     }),
   createMove: (body: CreateTaraMoveRequest) =>
     apiRequest('/tara/receipts', createdMoveSchema, { method: 'POST', body }),
+  previewCount: (body: TaraCountDraft, signal?: AbortSignal) =>
+    apiRequest('/tara/counts/preview', countPreviewSchema, {
+      method: 'POST',
+      body,
+      ...(signal ? { signal } : {}),
+    }),
+  createCount: (body: TaraCountDraft & { totalMilli: number; reason: string }) =>
+    apiRequest('/tara/counts', createdCountSchema, { method: 'POST', body }),
+  /** Only a type without receipts (P:11493); the backend refuses one with receipts (409). */
+  deleteType: (id: string) =>
+    apiCommand(`/tara/types/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   setActive: (id: string, active: boolean) =>
     apiRequest(`/tara/types/${encodeURIComponent(id)}`, taraTypeSchema, {
       method: 'PATCH',
@@ -392,6 +430,37 @@ export function useCreateTaraMove() {
       if (created.lossRecorded || created.capexDocNo)
         void queryClient.invalidateQueries({ queryKey: financeKeys.all });
     },
+  });
+}
+
+/** The count figures for a draft (AN-90); the last answer stays while the next one loads. */
+export function useTaraCountPreviewQuery(body: TaraCountDraft) {
+  return useQuery({
+    queryKey: [...materialKeys.farm(body.farmId), 'tara', 'count-preview', body],
+    queryFn: ({ signal }) => taraApi.previewCount(body, signal),
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** «Tara sayımı» save (P:11701-11708): every tara list re-reads; a shortfall also writes a Ziyan row (finance). */
+export function useCreateTaraCount() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: TaraCountDraft & { totalMilli: number; reason: string }) =>
+      taraApi.createCount(body),
+    onSuccess: (created) => {
+      void queryClient.invalidateQueries({ queryKey: materialKeys.all });
+      if (created.lossRecorded) void queryClient.invalidateQueries({ queryKey: financeKeys.all });
+    },
+  });
+}
+
+/** «Sil» (P:11739-11740); re-reads every tara list. */
+export function useDeleteTaraType() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => taraApi.deleteType(id),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: materialKeys.all }),
   });
 }
 

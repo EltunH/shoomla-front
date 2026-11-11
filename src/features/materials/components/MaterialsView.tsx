@@ -1,5 +1,6 @@
 import { ClipboardCheck, FileOutput, Plus } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { ExportDrawer } from '@/features/exports';
@@ -11,6 +12,7 @@ import { useTaraTypesQuery } from '../api/taraApi';
 import { materialPermissions } from '../permissions';
 import { PurchaseDrawer } from './PurchaseDrawer';
 import { StockView } from './StockView';
+import { TaraCountForm } from './TaraCountForm';
 import { TaraReceiptForm, type TaraMovePrefill } from './TaraReceiptForm';
 import { TaraView } from './TaraView';
 import { useStockViewStore } from '../store/useStockViewStore';
@@ -54,6 +56,42 @@ export function MaterialsView() {
     }
     setReceipt({ kind: 'gonder', typeId: first.id, qty: '', from: homeLoc, to: '' });
   };
+  // «Sayım» (P:11614): the first active type, else the same toast.
+  const [countType, setCountType] = useState<string | null>(null);
+  const openCount = () => {
+    const first = taraTypes.data?.find((type) => type.active);
+    if (!first) {
+      toast.error(t('materials.tara.move.noType'));
+      return;
+    }
+    setCountType(first.id);
+  };
+  // The finance «Sayıma keç» (P:11770) lands here with `{ taraCount }`: the Tara tab, then the count once the types
+  // are read; «Bütün bağlar» asks for a farm (OQ-2 c). The history entry drops it so Back never reopens it.
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [countAsked, setCountAsked] = useState(
+    () => (location.state as { taraCount?: boolean } | null)?.taraCount === true,
+  );
+  const [seenKey, setSeenKey] = useState(location.key);
+  if (seenKey !== location.key) {
+    setSeenKey(location.key);
+    if ((location.state as { taraCount?: boolean } | null)?.taraCount === true) setCountAsked(true);
+  }
+  if (countAsked) {
+    if (!isTara) setView({ tab: 'tara' });
+    else if (!canPurchase) {
+      setCountAsked(false);
+      if (permissions.canWrite) toast.error(t('materials.tara.needFarm'));
+    } else if (taraTypes.data) {
+      setCountAsked(false);
+      openCount();
+    }
+  }
+  const hasCountState = (location.state as { taraCount?: boolean } | null)?.taraCount === true;
+  useEffect(() => {
+    if (hasCountState) void navigate({ search: location.search }, { replace: true, state: null });
+  }, [hasCountState, location.search, navigate]);
 
   return (
     <>
@@ -114,13 +152,18 @@ export function MaterialsView() {
         {isTara && permissions.canWrite && (
           <>
             <span className="flex-1" />
-            {/* «Sayım» and «Tara növü» (P:2904-2905) open the count and the type form of S3 B11e (AN-90). */}
-            <ComingSoon>
-              <button type="button" disabled className={SEGMENT_ACTION}>
+            {/* «Sayım» (P:2904): one farm only, «Bütün bağlar» is view only (owner OQ-2 c, as «Yeni tara qəbzi»). */}
+            {canPurchase && (
+              <button
+                type="button"
+                disabled={!taraTypes.data}
+                onClick={openCount}
+                className={cn(SEGMENT_ACTION, 'cursor-pointer disabled:cursor-not-allowed')}
+              >
                 <ClipboardCheck aria-hidden className="size-[14px] text-brand-700" />
-                <span className="text-brand-700">{t('materials.tara.count')}</span>
+                <span className="text-brand-700">{t('materials.tara.count.button')}</span>
               </button>
-            </ComingSoon>
+            )}
             {/* The type form is S3 B11e (AN-90). */}
             <ComingSoon>
               <button type="button" disabled className={SEGMENT_ACTION}>
@@ -182,6 +225,14 @@ export function MaterialsView() {
           homeLoc={homeLoc}
           prefill={receipt}
           onClose={() => setReceipt(null)}
+        />
+      )}
+      {countType && farmId && (
+        <TaraCountForm
+          farmId={farmId}
+          homeLoc={homeLoc}
+          typeId={countType}
+          onClose={() => setCountType(null)}
         />
       )}
       {isBuying && canPurchase && (
