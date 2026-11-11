@@ -212,7 +212,8 @@ export function taraCalc(moves: TaraMove[], types: TaraType[]) {
     }
     if (move.kind === 'qayit' && move.from && move.to) {
       add(move.from, t, -q);
-      add(move.to, t, q);
+      // A return into another farm lands on its own same-name type (owner Q91 a, gate B11d2 G-3; P:7448).
+      add(move.to, move.typeIdTo ?? t, q);
       const farm = farmOfLoc(move.to);
       takeFromParty(move.from, t, q, farm);
       if (move.depozit && farm)

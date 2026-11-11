@@ -4,7 +4,12 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useWriteErrorText } from '@/features/farm-scope';
 import { MILLI, QEPIK_PER_MANAT, toScaled } from '@/features/field-work';
-import type { TaraExpenseState, TaraIncomeState } from '@/features/finance';
+import { useCurrentUser } from '@/features/auth';
+import {
+  financePermissions,
+  type TaraExpenseState,
+  type TaraIncomeState,
+} from '@/features/finance';
 import { todayIso } from '@/features/plantings';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
@@ -145,15 +150,18 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
   const save = useCreateTaraMove();
   const inFlight = useInFlight();
   const navigate = useNavigate();
+  // The money toggles write finance records: a role without finance write gets the receipt alone (gate G-4; owner Q3:
+  // write rules follow the backend RBAC, finance writes are Sahib and Mühasib, AC-7).
+  const canMoney = financePermissions(useCurrentUser().role).canWrite;
   // The alış money record (P:11632-11634): the typed amount, else the receipt value; 0 writes none.
   const moneyQepik =
-    form.kind === 'alis' && form.finOn
+    canMoney && form.kind === 'alis' && form.finOn
       ? form.amount.trim()
         ? positive(form.amount, QEPIK_PER_MANAT)
         : (data?.value ?? 0)
       : 0;
   // satış / qaldı with a value and the toggle on open the Məsrəf / Gəlir drawer (P:11663, P:11691).
-  const link = form.maya && data?.value ? data.moneyLink : null;
+  const link = canMoney && form.maya && data?.value ? data.moneyLink : null;
 
   const failed = data ? firstError(form, qtyMilli, moneyQepik, data, fromList, toList) : null;
   const error = failed && t(`materials.tara.move.errors.${failed.key}`, failed.values);
@@ -429,7 +437,7 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
             </div>
           )}
           <DepositField form={form} data={data} onChange={(deposit) => set({ deposit })} />
-          {form.kind === 'alis' && (
+          {canMoney && form.kind === 'alis' && (
             <>
               <MoneyToggleRow
                 text={t('materials.tara.move.moneyToggle')}
@@ -446,7 +454,7 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
               )}
             </>
           )}
-          {(form.kind === 'satis' || form.kind === 'qaldi') && data.value ? (
+          {canMoney && (form.kind === 'satis' || form.kind === 'qaldi') && data.value ? (
             <MoneyToggleRow
               text={t(
                 form.kind === 'satis'

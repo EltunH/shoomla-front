@@ -6,6 +6,7 @@ import { todayIso } from '@/features/plantings';
 import { db } from '@/mocks/db';
 import { EMPLOYEES } from '@/mocks/fieldWork';
 import { nextFinanceDocNo } from '@/mocks/financeDocNo';
+import { taraCalc } from '@/mocks/tara';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
 
@@ -362,6 +363,8 @@ test('I-19 (owner Q91 a): qayıt into another farm keeps the sender type and lan
   await pick(user, form, /^Haradan/, 'Bakı Marketləri ASC');
   await pick(user, form, /^Hara\b/, 'Şamaxı Bağı');
   await setQty(user, form, '2');
+  const store = () => taraCalc(db.taraMoves, db.taraTypes).balanceOf('f:f2', 'tt-f2-box');
+  const before = store();
   // the active farm's type stays, its holders stay offered
   expect(form.getByRole('combobox', { name: /^Tara növü/ })).toHaveValue('tt-f1-box');
   expect(form.getByRole('combobox', { name: /^Haradan/ })).toHaveValue('Bakı Marketləri ASC');
@@ -375,4 +378,93 @@ test('I-19 (owner Q91 a): qayıt into another farm keeps the sender type and lan
     from: 'p:Bakı Marketləri ASC',
     to: 'f:f2',
   });
+  // gate G-3: the receiving farm's own type goes up (P:7448)
+  expect(store()).toBe(before + 2000);
+});
+
+test('G-1, G-2: after the Gəlir save the tara lists re-read, so the next pending receipt names the next number', async () => {
+  const { user } = await openTara();
+  let form = await openForm(user, 'qaldi');
+  await pick(user, form, /^Haradan/, 'Bakı Marketləri ASC');
+  await setQty(user, form, '1');
+  await waitFor(() => expect(save(form)).toBeEnabled());
+  await user.click(save(form));
+  const drawer = within(await screen.findByRole('dialog', { name: 'Yeni gəlir' }));
+  await user.type(drawer.getByLabelText(/^Tarix/), todayIso());
+  await user.selectOptions(
+    drawer.getByRole('combobox', { name: /^Kateqoriya/ }),
+    'Xidmət / Digər gəlir',
+  );
+  await pick(user, drawer, /^Qəbul edən/, 'Elşən Quliyev');
+  const incomeSave = drawer.getByRole('button', { name: t('finance.incomeForm.save') });
+  await waitFor(() => expect(incomeSave).toBeEnabled());
+  await user.click(incomeSave);
+  expect(await screen.findByText('Gəlir + tara qəbzi birgə yazıldı')).toBeVisible();
+  // back to Materiallar › Tara: the journal has the receipt, the same draft asks for the next number
+  await user.click(screen.getAllByRole('link', { name: /Materiallar/ })[0]!);
+  await screen.findByText(INTRO);
+  expect(await screen.findByText('TA-035')).toBeVisible();
+  form = await openForm(user, 'qaldi');
+  await pick(user, form, /^Haradan/, 'Bakı Marketləri ASC');
+  await setQty(user, form, '1');
+  await waitFor(() => expect(save(form)).toBeEnabled());
+  await user.click(save(form));
+  const next = within(await screen.findByRole('dialog', { name: 'Yeni gəlir' }));
+  expect(next.getByRole('textbox', { name: /^Qeyd/ })).toHaveValue(
+    'Tara satışı — 1 Plastik yeşik (TA-036)',
+  );
+});
+
+test('G-4 (owner Q3): Menecer writes tara without finance: no money toggle, the receipt alone', async () => {
+  const { user } = await openTara('menecer@shoomla.az');
+  let form = await openForm(user, 'alis');
+  await setQty(user, form, '1');
+  expect(form.queryByRole('switch')).toBeNull();
+  expect(amount(form)).toBeNull();
+  form = within(screen.getByRole('dialog', { name: 'Tara qəbzi' }));
+  await user.selectOptions(form.getByRole('combobox', { name: 'Qəbz növü' }), 'satis');
+  await pick(user, form, /^Hara\b/, 'Bakı Marketləri ASC');
+  await waitFor(() => expect(form.getByTestId('tara-value')).toBeVisible());
+  expect(form.queryByRole('switch')).toBeNull();
+  await waitFor(() => expect(save(form)).toBeEnabled());
+  await user.click(save(form));
+  expect(await screen.findByText('TA-035 yazıldı')).toBeVisible();
+  expect(screen.queryByText(/Məsrəf formu açıldı/)).toBeNull();
+  expect(screen.queryByRole('dialog')).toBeNull();
+  form = await openForm(user, 'qaldi');
+  await pick(user, form, /^Haradan/, 'Bakı Marketləri ASC');
+  await setQty(user, form, '1');
+  await waitFor(() => expect(form.getByTestId('tara-value')).toBeVisible());
+  expect(form.queryByRole('switch')).toBeNull();
+  await waitFor(() => expect(save(form)).toBeEnabled());
+  await user.click(save(form));
+  expect(await screen.findByText('TA-036 yazıldı')).toBeVisible();
+  // the backend refuses a money record from a role without finance write
+  await expect(
+    taraApi.createMove({
+      farmId: 'f1',
+      kind: 'alis',
+      typeId: 'tt-f1-box',
+      qtyMilli: 1000,
+      from: null,
+      to: 'f:f1',
+      depositQepik: null,
+      date: todayIso(),
+      note: '',
+      money: {
+        amountQepik: 300,
+        partyId: null,
+        payment: 'OWED',
+        dueDate: null,
+        assignedById: 'emp-f1-1',
+        paidById: null,
+      },
+    }),
+  ).rejects.toMatchObject({ status: 403 });
+});
+
+test('G-6: the Nağd / Nisyə segment has no extra top margin (P:6257)', async () => {
+  const { user } = await openTara();
+  const form = await openForm(user, 'alis');
+  expect(form.getByRole('button', { name: 'Nağd' }).parentElement).not.toHaveClass('mt-3');
 });

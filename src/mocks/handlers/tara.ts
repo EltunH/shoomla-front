@@ -9,7 +9,7 @@ import { EMPLOYEES } from '../fieldWork';
 import { FARMS } from '../fixtures';
 import { apiError, ok } from '../respond';
 import { guard, seesMoney, userFromRequest } from '../session';
-import { isLocked, locked } from './finance';
+import { isLocked, locked, WRITERS as FINANCE_WRITERS } from './finance';
 import { taraCalc, type TaraLocation, type TaraMove, type TaraType } from '../tara';
 import { farmsOf, paged, READERS, WRITERS } from './materials';
 
@@ -761,6 +761,11 @@ export const taraHandlers = [
     if (denied) return denied;
     const parsed = moveBody.safeParse(await request.json());
     if (!parsed.success) return apiError(422, 'VALIDATION', 'Invalid receipt');
+    // A money record is a finance write (owner Q3, gate B11d2 G-4): Sahib and Mühasib only.
+    if (parsed.data.money) {
+      const noFinance = guard(request, FINANCE_WRITERS);
+      if (noFinance) return noFinance;
+    }
     const refusal = taraMoveRefusal(request, parsed.data);
     if (refusal) return refusal;
     return ok(writeTaraMove(request, parsed.data));

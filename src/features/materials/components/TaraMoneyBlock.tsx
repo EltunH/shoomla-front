@@ -38,7 +38,10 @@ export function MoneyToggleRow({
 }) {
   return (
     <label className="mb-3 flex w-full cursor-pointer items-start gap-[10px] rounded-control border border-border bg-canvas px-3 py-[10px]">
-      <Switch checked={checked} onCheckedChange={onChange} label={text} size="toggle" />
+      {/* 1px down, like the prototype's switch (P:11781, gate G-8). */}
+      <span className="mt-px flex flex-none">
+        <Switch checked={checked} onCheckedChange={onChange} label={text} size="toggle" />
+      </span>
       <span className="text-label leading-[1.45] text-ink-2">{text}</span>
     </label>
   );
@@ -155,7 +158,7 @@ export function AlisMoneyBlock({
           )}
         </Field>
       </div>
-      <div className="mb-3 mt-3 inline-flex overflow-hidden rounded-control border border-border bg-surface">
+      <div className="mb-3 inline-flex overflow-hidden rounded-control border border-border bg-surface">
         {(['PAID', 'OWED'] as const).map((payment) => (
           <button
             key={payment}
@@ -169,7 +172,8 @@ export function AlisMoneyBlock({
         ))}
       </div>
       {money.payment === 'OWED' && (
-        <div className="-mt-1 mb-3">
+        // margin -4px 0 12px (P:6263) + the 1px line box under the prototype's inline date input.
+        <div className="-mt-1 mb-[13px]">
           <Field
             label={t('materials.tara.money.due')}
             labelNote={t('materials.tara.money.dueNote')}

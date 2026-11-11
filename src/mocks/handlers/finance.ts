@@ -51,7 +51,7 @@ const v1 = `${env.apiBaseUrl}/v1`;
 /** FINANCE READ (S8:52-68): Aqronom and Operator see no finance. */
 const READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'VIEWER'];
 /** Payments and their voids (AC-4, AC-7): Sahib, Mühasib; Menecer only wage debts (owner Q3). */
-const WRITERS: readonly Role[] = ['OWNER', 'ACCOUNTANT'];
+export const WRITERS: readonly Role[] = ['OWNER', 'ACCOUNTANT'];
 const WAGE_PAYERS: readonly Role[] = [...WRITERS, 'MANAGER'];
 
 const params = (request: Request) => new URL(request.url).searchParams;
