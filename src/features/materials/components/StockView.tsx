@@ -232,47 +232,23 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
         ' ',
       ),
     ).includes(query);
-  // «Sahədə işlək» (AN-87, P:2981-2998): rows merged by name (and farm), one line per place and price with the qty summed.
+  // «Sahədə işlək» (AN-87, P:2981-2998): the backend merges the places and sums them (owner Q40); the page formats.
   // Field material and trees are inventar (P:11117), and the group is left out for Gübrə-dərman / Ting.
-  const fieldGroupRows = (): StockMaterialRow[] => {
-    if (category && category !== 'INVENTORY') return [];
-    const byName = new Map<string, NonNullable<typeof field.data>>();
-    for (const row of field.data) {
-      const key = `${row.farmName ?? ''}|${row.name}`;
-      byName.set(key, [...(byName.get(key) ?? []), row]);
-    }
-    return [...byName.values()].flatMap((rows) => {
-      const first = rows[0];
-      if (!first) return [];
-      const places = new Map<string, { location: string; price: number | null; milli: number }>();
-      for (const row of rows) {
-        const key = `${row.location}|${String(row.unitPrice)}`;
-        const found = places.get(key);
-        places.set(key, {
-          location: row.location,
-          price: row.unitPrice ?? null,
-          milli: (found?.milli ?? 0) + row.quantityMilli,
-        });
-      }
-      return [
-        {
-          id: `${first.farmId}|${first.name}`,
-          name: first.name,
-          farmName: first.farmName ?? null,
-          total: formatQuantity(
-            rows.reduce((sum, row) => sum + row.quantityMilli, 0),
-            first.unit,
-          ),
-          lines: [...places.values()].map((place, index) => ({
-            id: `${first.name}|${String(index)}`,
+  const fieldGroupRows = (): StockMaterialRow[] =>
+    category && category !== 'INVENTORY'
+      ? []
+      : field.data.map((row) => ({
+          id: row.id,
+          name: row.name,
+          farmName: row.farmName ?? null,
+          total: formatQuantity(row.quantityMilli, row.unit),
+          lines: row.places.map((place, index) => ({
+            id: `${row.id}|${String(index)}`,
             label: place.location,
-            price: priceText(place.price, first.unit),
-            qty: formatQuantity(place.milli, first.unit),
+            price: priceText(place.unitPrice ?? null, row.unit),
+            qty: formatQuantity(place.quantityMilli, row.unit),
           })),
-        },
-      ];
-    });
-  };
+        }));
   const groups = GROUPS.filter((state) => state !== 'IN_FIELD' || showsFieldState)
     .filter((state) => !stateFilter || state === stateFilter)
     .map((state) => {

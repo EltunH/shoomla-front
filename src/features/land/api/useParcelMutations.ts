@@ -6,12 +6,18 @@ import type {
   TenureFields,
   UpdateParcelRequest,
 } from '../types';
+import { materialKeys } from '@/features/materials';
 import { landApi, landKeys } from './landApi';
 
 // Any parcel write changes the list, the detail and the orchard rollup: refresh everything of this farm.
 function useInvalidateFarmLand(farmId: string) {
   const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: landKeys.farm(farmId) });
+  return () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: landKeys.farm(farmId) }),
+      // A kvartal write adds or moves field material and its places («Sahədə işlək», AN-128, AN-87).
+      queryClient.invalidateQueries({ queryKey: materialKeys.all }),
+    ]);
 }
 
 export function useCreateParcelMutation(farmId: string) {

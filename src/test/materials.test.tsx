@@ -94,7 +94,11 @@ test('stock, summary, batches, disposals and purchases answer in the schema shap
   const summary = await materialsApi.summary('f1');
   // «Sahədə işlək» counts the field records (S3 B9a, AN-87).
   const field = await materialsApi.field('f1');
-  expect(summary.states).toEqual({ IN_FIELD: field.length, IN_STOCK: 6, UNUSABLE: 1 });
+  expect(summary.states).toEqual({
+    IN_FIELD: field.reduce((sum, row) => sum + row.records, 0),
+    IN_STOCK: 6,
+    UNUSABLE: 1,
+  });
 
   const unpriced = await materialsApi.batches('f1', { unpriced: true });
   expect(unpriced.map((batch) => [batch.id, batch.docNo])).toEqual([

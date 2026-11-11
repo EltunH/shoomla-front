@@ -1641,7 +1641,8 @@
       "writeOffLine": "Ziyan — {{reason}} · {{date}} · {{place}}",
       "placeStock": "anbar",
       "placeField": "sahə: {{parcel}}",
-      "places": "{{count}} yer"
+      "places_one": "{{count}} yer",
+      "places_other": "{{count}} yer"
     },
     "purchaseForm": {
       "title": "Yeni anbar elementi",

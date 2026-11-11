@@ -129,6 +129,8 @@ export type FieldMaterial = {
   note: string | null;
   /** Qepik per unit; null / absent = unpriced (the wizard's trellis lines). */
   unitPrice?: number | null;
+  /** A split or custom wizard line: the place names its rows even over the whole kvartal (P:13156-13168). */
+  rowsExplicit?: boolean;
 };
 
 /**

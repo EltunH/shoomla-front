@@ -27,6 +27,8 @@ function useInvalidateFarmPlantings(farmId: string) {
       queryClient.invalidateQueries({ queryKey: plantingKeys.kpis(null) }),
       // The Maya tab reads the seasons.
       queryClient.invalidateQueries({ queryKey: financeKeys.all }),
+      // «Sahədə işlək» lists a tree row per planting (P:7508-7511).
+      queryClient.invalidateQueries({ queryKey: materialKeys.all }),
     ]);
   };
 }

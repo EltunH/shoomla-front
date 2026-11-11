@@ -67,21 +67,29 @@ const stateCountsSchema = z.object({
 });
 
 /**
- * `GET /v1/materials/field?farmId` (AN-87, inferred, owner Q42 a): the «Sahədə işlək» records, field material of the
+ * `GET /v1/materials/field?farmId` (AN-87, inferred, owner Q42 a): the «Sahədə işlək» rows, field material of the
  * kvartals and one tree row per planting (P:7506-7516); `unitPrice` null = unpriced or no money role.
  */
 export const fieldRowSchema = z.object({
   id: z.string(),
   farmId: z.string(),
-  /** «Bütün bağlar» only (AN-92). */
+  /** «Bütün bağlar» only (AN-92): rows stay per farm. */
   farmName: z.string().optional(),
-  kind: z.enum(['MATERIAL', 'TREE']),
   name: z.string(),
   unit: z.string(),
-  /** «{product} · {n}-ci kvartal[ · cərgə a–b]». */
-  location: z.string(),
+  /** The row total of its places (backend sum). */
   quantityMilli: z.number().int(),
-  unitPrice: money,
+  /** Field records behind the row. */
+  records: z.number().int(),
+  /** One per place and price, merged by the backend (P:10283-10287, owner Q40). */
+  places: z.array(
+    z.object({
+      /** «{product} · {n}-ci kvartal[ · cərgə a–b][ · {n}-ci seksiya]». */
+      location: z.string(),
+      unitPrice: money,
+      quantityMilli: z.number().int(),
+    }),
+  ),
 });
 
 /**

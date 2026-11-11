@@ -172,6 +172,8 @@ type TrellisLineRecord = {
   fromRow: number;
   toRow: number;
   note: string | null;
+  /** Written from a split or custom range (P:13156-13168), not a whole group. */
+  rowsExplicit?: boolean;
 };
 
 export function trellisPreview(
@@ -222,6 +224,7 @@ export function trellisPreview(
                 fromRow: interval.fromRow,
                 toRow: interval.toRow,
                 note,
+                rowsExplicit: true,
               });
             }
           });
@@ -280,6 +283,7 @@ export function trellisPreview(
               fromRow: interval.fromRow,
               toRow: interval.toRow,
               note: null,
+              rowsExplicit: true,
             });
           }
         });

@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { createSessionBridge } from '@/features/auth';
 import { materialsApi } from '@/features/materials/api/materialsApi';
@@ -34,18 +34,15 @@ const fieldGroup = () =>
 test('I-1, I-11: the field records count on the card and in the inventory category', async () => {
   asSahib();
   const field = await materialsApi.field('f1');
-  const own = db.fieldMaterials.filter(
-    (item) => item.quantityMilli > 0 && item.parcelId.startsWith('f1'),
-  ).length;
-  expect(field.filter((row) => row.kind === 'MATERIAL')).toHaveLength(own);
-  expect(field.some((row) => row.kind === 'TREE')).toBe(true);
+  const records = field.reduce((sum, row) => sum + row.records, 0);
+  const own = db.fieldMaterials.filter((item) => item.parcelId.startsWith('f1')).length;
+  expect(records).toBeGreaterThan(own);
+  expect(field.some((row) => row.name.startsWith('Ağac'))).toBe(true);
   const summary = await materialsApi.summary('f1');
-  expect(summary.states.IN_FIELD).toBe(field.length);
+  expect(summary.states.IN_FIELD).toBe(records);
   const inventory = summary.categories.find((item) => item.category === 'INVENTORY')!;
-  expect(inventory.states.IN_FIELD).toBe(field.length);
-  expect(inventory.count).toBe(
-    inventory.states.IN_STOCK + inventory.states.UNUSABLE + field.length,
-  );
+  expect(inventory.states.IN_FIELD).toBe(records);
+  expect(inventory.count).toBe(inventory.states.IN_STOCK + inventory.states.UNUSABLE + records);
   expect(summary.categories.find((item) => item.category === 'AGROCHEMICAL')!.states.IN_FIELD).toBe(
     0,
   );
@@ -55,20 +52,18 @@ test('I-6, I-7: a field row names its place «{product} · {n}-ci kvartal[ · c�
   asSahib();
   db.fieldMaterials.find((item) => item.id === 'fm-2')!.toRow = 40;
   const field = await materialsApi.field('f1');
-  expect(field.find((row) => row.id === 'fm-1')).toMatchObject({
-    name: 'Məftil',
+  expect(field.find((row) => row.name === 'Məftil')).toMatchObject({
     unit: 'metr',
-    location: 'Alma · 1-ci kvartal',
     quantityMilli: 8_400_000,
-    unitPrice: null,
+    places: [{ location: 'Alma · 1-ci kvartal', unitPrice: null, quantityMilli: 8_400_000 }],
   });
-  expect(field.find((row) => row.id === 'fm-2')).toMatchObject({
-    location: 'Alma · 1-ci kvartal · cərgə 1–40',
-    unitPrice: 200,
-  });
-  const tree = field.find((row) => row.kind === 'TREE' && row.name === 'Ağac (Alma) — Golden');
-  expect(tree).toMatchObject({ unit: 'ədəd', unitPrice: null });
+  expect(field.find((row) => row.name === 'Tros')!.places).toEqual([
+    { location: 'Alma · 1-ci kvartal · cərgə 1–40', unitPrice: 200, quantityMilli: 1_200_000 },
+  ]);
+  const tree = field.find((row) => row.name === 'Ağac (Alma) — Golden');
+  expect(tree).toMatchObject({ unit: 'ədəd' });
   expect(tree!.quantityMilli).toBeGreaterThan(0);
+  expect(tree!.places.every((place) => place.unitPrice === null)).toBe(true);
 });
 
 test('I-4, I-5, I-8, I-9: the group comes first; rows merge by name; no Transfer / Sayım on field rows', async () => {
@@ -104,4 +99,67 @@ test('I-2, I-3, I-10: the card filters to the group; Gübrə-dərman hides it; t
   );
   await user.type(screen.getByRole('searchbox'), 'Məftil');
   expect(fieldGroup().getByRole('button', { name: /^Məftil/ })).toBeVisible();
+});
+
+// ---- gate round 1 ----
+
+test('G-1: a planting on a section is its own place «… · {n}-ci seksiya» (P:7510)', async () => {
+  asSahib();
+  const golden = (await materialsApi.field('f2')).find(
+    (row) => row.name === 'Ağac (Alma) — Golden',
+  )!;
+  expect(golden.places.map((place) => place.location)).toEqual([
+    'Alma · 1-ci kvartal · 1-ci seksiya',
+    'Alma · 1-ci kvartal · 2-ci seksiya',
+  ]);
+});
+
+test('G-2, G-3: a field record at 0 stays and counts; the backend merges places and sums them', async () => {
+  asSahib();
+  db.fieldMaterials.find((item) => item.id === 'fm-4')!.quantityMilli = 0;
+  const anker = (await materialsApi.field('f1')).find((row) => row.name === 'Anker')!;
+  expect(anker.places).toEqual([
+    { location: 'Alma · 1-ci kvartal', unitPrice: null, quantityMilli: 0 },
+  ]);
+  expect(anker.quantityMilli).toBe(0);
+  const summary = await materialsApi.summary('f1');
+  expect(summary.states.IN_FIELD).toBe(
+    db.fieldMaterials.filter((item) => item.parcelId.startsWith('f1')).length +
+      (await materialsApi.field('f1'))
+        .filter((row) => row.name.startsWith('Ağac'))
+        .reduce((sum, row) => sum + row.records, 0),
+  );
+});
+
+test('G-6: a record with its own row range names it even over the whole kvartal (P:13156-13168)', async () => {
+  asSahib();
+  const tros = db.fieldMaterials.find((item) => item.id === 'fm-2')!;
+  tros.rowsExplicit = true;
+  const row = (await materialsApi.field('f1')).find((item) => item.name === 'Tros')!;
+  expect(row.places[0]!.location).toBe('Alma · 1-ci kvartal · cərgə 1–84');
+});
+
+test('G-8: the English place count is singular for one', () => {
+  expect(i18n.t('materials.stock.places', { count: 1, lng: 'en' })).toBe('1 place');
+  expect(i18n.t('materials.stock.places', { count: 3, lng: 'en' })).toBe('3 places');
+});
+
+test('G-7: a planting write refreshes the field rows (P:7508-7511)', async () => {
+  const { QueryClient } = await import('@tanstack/react-query');
+  const spy = vi.spyOn(QueryClient.prototype, 'invalidateQueries');
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(MODULE_PATHS.plantings);
+  await user.click(await screen.findByRole('button', { name: t('plantings.season.manage') }));
+  const panel = await screen.findByRole('region', { name: t('plantings.season.panelTitle') });
+  await user.click(await within(panel).findByRole('button', { name: /Kvartallar \(3\)/ }));
+  await user.click(
+    within(panel).getByRole('button', { name: t('plantings.season.parcels.reset') }),
+  );
+  await waitFor(() =>
+    expect(
+      spy.mock.calls.some(
+        (call) => JSON.stringify(call[0]?.queryKey) === JSON.stringify(['materials']),
+      ),
+    ).toBe(true),
+  );
 });

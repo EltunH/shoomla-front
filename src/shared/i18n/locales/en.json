@@ -1641,7 +1641,8 @@
       "writeOffLine": "Loss — {{reason}} · {{date}} · {{place}}",
       "placeStock": "stock",
       "placeField": "field: {{parcel}}",
-      "places": "{{count}} places"
+      "places_one": "{{count}} place",
+      "places_other": "{{count}} places"
     },
     "purchaseForm": {
       "title": "New stock item",

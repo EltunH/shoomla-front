@@ -311,9 +311,11 @@ const kvartalPlace = (parcelId: string) => {
 function fieldRows(farmIds: string[]) {
   const materials = db.fieldMaterials.flatMap((item) => {
     const { parcel, text } = kvartalPlace(item.parcelId);
-    if (!parcel || !farmIds.includes(parcel.farmId) || item.quantityMilli <= 0) return [];
+    // A record at 0 stays listed and counted (P:7507, P:7514: only extra rows and trees drop at 0).
+    if (!parcel || !farmIds.includes(parcel.farmId)) return [];
     const rows = parcelFigures(parcel).rowCount;
-    const isWhole = item.fromRow === 1 && item.toRow >= rows;
+    // A split or a custom wizard line keeps its own range, even over every row (P:13156-13168).
+    const isWhole = !item.rowsExplicit && item.fromRow === 1 && item.toRow >= rows;
     return [
       {
         id: item.id,
@@ -340,13 +342,62 @@ function fieldRows(farmIds: string[]) {
         kind: 'TREE' as const,
         name: `${product === 'Üzüm' ? 'Tənək' : 'Ağac'} (${product}) — ${sort}`,
         unit: 'ədəd',
-        location: text,
+        // «… · {n}-ci seksiya» for a planting on a section (P:7510).
+        location:
+          planting.sectionIndex === null
+            ? text
+            : `${text} · ${formatOrdinalAz(planting.sectionIndex)} seksiya`,
         quantityMilli: live * 1000,
         unitPrice: null,
       },
     ];
   });
   return [...materials, ...trees];
+}
+
+/**
+ * The «Sahədə işlək» rows as the group lists them (AN-87, P:10283-10287, owner Q40): one per farm and name, one place
+ * per location and price with the kg summed, and the record count of the card.
+ */
+function fieldGroups(farmIds: string[]) {
+  const groups = new Map<
+    string,
+    {
+      id: string;
+      farmId: string;
+      name: string;
+      unit: string;
+      quantityMilli: number;
+      records: number;
+      places: { location: string; unitPrice: number | null; quantityMilli: number }[];
+    }
+  >();
+  for (const row of fieldRows(farmIds)) {
+    const key = `${row.farmId}|${row.name}`;
+    const group = groups.get(key) ?? {
+      id: key,
+      farmId: row.farmId,
+      name: row.name,
+      unit: row.unit,
+      quantityMilli: 0,
+      records: 0,
+      places: [],
+    };
+    group.quantityMilli += row.quantityMilli;
+    group.records += 1;
+    const place = group.places.find(
+      (item) => item.location === row.location && item.unitPrice === row.unitPrice,
+    );
+    if (place) place.quantityMilli += row.quantityMilli;
+    else
+      group.places.push({
+        location: row.location,
+        unitPrice: row.unitPrice,
+        quantityMilli: row.quantityMilli,
+      });
+    groups.set(key, group);
+  }
+  return [...groups.values()];
 }
 
 export const materialsHandlers = [
@@ -392,10 +443,10 @@ export const materialsHandlers = [
     const isAllFarms = !params(request).get('farmId');
     const money = seesMoney(request);
     return paged(
-      fieldRows(farmsOf(request).map((farm) => farm.id)).map((row) => ({
+      fieldGroups(farmsOf(request).map((farm) => farm.id)).map((row) => ({
         ...row,
         ...(isAllFarms ? { farmName: FARMS.find((farm) => farm.id === row.farmId)?.name } : {}),
-        ...(money ? {} : { unitPrice: null }),
+        places: money ? row.places : row.places.map((place) => ({ ...place, unitPrice: null })),
       })),
       request,
     );
