@@ -905,3 +905,21 @@ Letters refer to each question's default (a) and alternatives (b, c).
   second line under «AD» and the counts end under «QİYMƏT», gate B11a G-9). c) the type row cells line up with the column header (the prototype's own rows sit 10px right for
   writers and 97px for readers, gate B11a R2 G-13). Alternatives: a2) show tara prices to every reader; b2) copy the
   clipped row; c2) copy the misaligned columns.
+
+### Q89 - S3 B11d1: «Tara növü» after «Haradan» / «Hara» moves to another farm - OPEN (default applied)
+
+- Added 2026-11-11 (S3 B11d1 gate round 1 G-6, inventory `docs/inventory/drafts/materials-tara-receipt-form.md` I-6).
+- Prototype (P:11774, P:11446 `_ttOfF`): the type list switches to the new farm's types, but the form keeps the old
+  type id; the select then shows another type than the one the save writes (live: alış to Şamaxı shows Şamaxı's
+  «Plastik yeşik», the save sends Quba's).
+- Default applied: a) take the new farm's type of the same name, else its first type, so the select and the save agree.
+  Alternative: b) keep the prototype (the select and the save may differ).
+
+### Q90 - S3 B11d1: a deposit typed for one kind, then the kind changes - OPEN (default applied)
+
+- Added 2026-11-11 (S3 B11d1 gate round 1 G-7, inventory I-13).
+- Prototype (P:11620, P:11653-11655, P:11776): a deposit typed on «göndərmə» stays when the kind becomes «qayıt»; at a
+  party without an open deposit the field is hidden, yet the error «Bu tərəfdə açıq depozit yoxdur — qaytarma yazıla
+  bilməz» blocks the save, and the user cannot see or clear the figure.
+- Default applied: a) a hidden deposit counts as empty: it is neither checked nor sent. Alternative: b) keep the
+  prototype.

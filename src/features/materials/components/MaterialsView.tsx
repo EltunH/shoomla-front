@@ -31,7 +31,6 @@ export function MaterialsView() {
   const { t } = useTranslation();
   const { role } = useCurrentUser();
   const { farm, farmId } = useSelectedFarm();
-  const { farms } = useCurrentUser();
   const permissions = materialPermissions(role);
   // «Bütün bağlar» shows the total of every farm (owner Q47 b, AN-92) and is view only, like the prototype's catalogues
   // (P:9374): a purchase is written to one farm.
@@ -42,10 +41,10 @@ export function MaterialsView() {
   const tab = useStockViewStore((state) => state.tab);
   const setView = useStockViewStore((state) => state.set);
   const isTara = tab === 'tara';
-  const taraTypes = useTaraTypesQuery(farmId, isTara && permissions.canWrite);
+  const taraTypes = useTaraTypesQuery(farmId, isTara && canPurchase);
   const [receipt, setReceipt] = useState<TaraMovePrefill | null>(null);
-  // `_actFarmLoc` (P:11463): the active farm, in «Bütün bağlar» the first farm.
-  const homeLoc = `f:${farmId ?? farms[0]?.id ?? ''}`;
+  // `_actFarmLoc` (P:11463): the active farm (a receipt is written in one farm only, OQ-2 c).
+  const homeLoc = `f:${farmId ?? ''}`;
   // «Yeni tara qəbzi» (P:11612-11613): the first active type of the list, else the toast and nothing opens.
   const openReceipt = () => {
     const first = taraTypes.data?.find((type) => type.active);
@@ -75,7 +74,8 @@ export function MaterialsView() {
               {t('materials.export')}
             </Button>
             {/* On Tara the primary is «Yeni tara qəbzi» for writers (P:8686, P:16758). */}
-            {isTara && permissions.canWrite && (
+            {/* «Bütün bağlar» is view only (owner OQ-2 c, gate B11d1 G-1): a receipt needs one farm. */}
+            {isTara && canPurchase && (
               <Button size="page" disabled={!taraTypes.data} onClick={openReceipt}>
                 <Plus aria-hidden className="size-[15px]" />
                 {t('materials.tara.newReceipt')}

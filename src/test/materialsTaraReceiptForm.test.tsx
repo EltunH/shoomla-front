@@ -240,12 +240,16 @@ test('I-3: the location detail «Qaytar» opens the return receipt prefilled', a
   await waitFor(() => expect(save(form)).toBeEnabled());
 });
 
-test('I-2: «Bütün bağlar» opens with the first farm in «Haradan»', async () => {
+test('I-2, G-1: «Bütün bağlar» is view only (OQ-2 c): no «Yeni tara qəbzi», no «Qaytar»', async () => {
   const { user } = await openTara();
   act(() => useFarmScopeStore.getState().select(ALL_FARMS));
-  const form = await openForm(user);
-  expect(form.getByRole('combobox', { name: /^Haradan/ })).toHaveValue('Quba Bağı');
-  expect(balanceText(form)).toBe('Quba Bağı — anbarda: 43 ədəd');
+  await waitFor(() => expect(screen.queryByRole('button', { name: 'Yeni tara qəbzi' })).toBeNull());
+  const block = within(
+    (await screen.findByRole('heading', { name: /Balans/ })).closest('section')!,
+  );
+  await user.click(await block.findByRole('button', { name: /^Bakı Marketləri ASC/ }));
+  const detail = within(await screen.findByRole('dialog', { name: /Bakı Marketləri ASC/ }));
+  expect(detail.queryByRole('button', { name: 'Qaytar' })).toBeNull();
 });
 
 test('I-4: Escape and an outside click keep the form; «İmtina» closes it without a write', async () => {
@@ -325,4 +329,54 @@ test('I-26: a failed preview shows the error with «Yenidən cəhd et»; a retry
   fail = false;
   await user.click(retry);
   expect(await dialog.findByTestId('tara-balance')).toBeVisible();
+});
+
+test('G-2: typing «Say» never shows a hidden «Haradan» while the answer loads', async () => {
+  db.taraMoves = db.taraMoves.filter((move) => !(move.to === 'p:Aaf Meyvə MMC'));
+  const { user } = await openTara();
+  const form = await openForm(user);
+  await user.selectOptions(form.getByRole('combobox', { name: 'Qəbz növü' }), 'qaldi');
+  await user.selectOptions(form.getByRole('combobox', { name: /^Tara növü/ }), 'tt-f1-bim');
+  await waitFor(() => expect(errorText(form)).toBe('Bu tara növündə seçiləcək balans yoxdur'));
+  server.use(
+    http.post(`${env.apiBaseUrl}/v1/tara/receipts/preview`, async () => {
+      await delay(400);
+    }),
+  );
+  await user.type(qty(form), '2');
+  await new Promise((resolve) => setTimeout(resolve, 350));
+  expect(form.queryByRole('combobox', { name: /^Haradan/ })).toBeNull();
+});
+
+test('G-6 (owner Q89 a): a place in another farm switches the type to its same-name type', async () => {
+  const { user } = await openTara();
+  const form = await openForm(user);
+  await user.selectOptions(form.getByRole('combobox', { name: 'Qəbz növü' }), 'alis');
+  await setQty(user, form, '1');
+  await pick(user, form, /^Hara\b/, 'Şamaxı Bağı');
+  await waitFor(() =>
+    expect(form.getByRole('combobox', { name: /^Tara növü/ })).toHaveValue('tt-f2-box'),
+  );
+  await waitFor(() => expect(save(form)).toBeEnabled());
+  await user.click(save(form));
+  expect(await screen.findByText('TA-035 yazıldı')).toBeVisible();
+  expect(db.taraMoves.find((item) => item.id === 'TA-035')).toMatchObject({
+    typeId: 'tt-f2-box',
+    to: 'f:f2',
+  });
+});
+
+test('G-7 (owner Q90 a): a hidden deposit counts as empty', async () => {
+  const { user } = await openTara();
+  const form = await openForm(user);
+  await user.type(form.getByRole('spinbutton', { name: /^Depozit/ }), '5');
+  await user.selectOptions(form.getByRole('combobox', { name: 'Qəbz növü' }), 'qayit');
+  await user.selectOptions(form.getByRole('combobox', { name: /^Tara növü/ }), 'tt-f1-bim');
+  await setQty(user, form, '1');
+  await pick(user, form, /^Haradan/, 'Aaf Meyvə MMC');
+  await waitFor(() => expect(save(form)).toBeEnabled());
+  expect(form.queryByRole('spinbutton', { name: /^Depozit/ })).toBeNull();
+  await user.click(save(form));
+  expect(await screen.findByText('TA-035 yazıldı')).toBeVisible();
+  expect(db.taraMoves.find((item) => item.id === 'TA-035')?.depozit).toBeNull();
 });

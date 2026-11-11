@@ -159,7 +159,10 @@ export function TaraView({ farmId, farmName, canWrite, onReturn }: TaraViewProps
       )}
       {/* «Balans — kimdə nə var» (P:3048-3072, map §8). */}
       {(summary.data?.locationCount ?? 0) > 0 && (
-        <TaraBalanceBlock farmId={farmId} onReturn={canWrite ? onReturn : undefined} />
+        <TaraBalanceBlock
+          farmId={farmId} // «Bütün bağlar» is view only (owner OQ-2 c, gate B11d1 G-1).
+          onReturn={canWrite && farmId ? onReturn : undefined}
+        />
       )}
 
       <section

@@ -148,11 +148,11 @@ try {
   await p.getByRole('button', { name: /Quba Bağı/ }).first().click();
   await p.getByText('Bütün bağlar', { exact: true }).last().click();
   await wait(p, 800);
-  await open(p);
-  show('B1 all farms open', await modal(p));
-  show('B1 types', await dialog(p).getByRole('combobox', { name: /^Tara növü/ }).evaluate((s) => [...s.options].map((o) => o.text)));
-  show('B1 gonder from options', await pick(p, /^Haradan/, ''));
-  await cancel(p);
+  // «Bütün bağlar» is view only (owner OQ-2 c): no «Yeni tara qəbzi», no «Qaytar».
+  show('B1 all farms header button', await p.getByRole('button', { name: 'Yeni tara qəbzi' }).count());
+  await balance.getByRole('button', { name: /^Bakı Marketləri ASC/ }).click();
+  await wait(p);
+  show('B1 all farms Qaytar', await p.getByRole('dialog').getByRole('button', { name: 'Qaytar' }).count());
 } finally {
   await browser.close();
 }

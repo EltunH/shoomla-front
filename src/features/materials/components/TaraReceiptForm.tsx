@@ -78,9 +78,13 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
   }));
   const set = (patch: Partial<FormState>) => setForm((current) => ({ ...current, ...patch }));
   const qtyMilli = positive(form.qty, MILLI);
-  const depositQepik = positive(form.deposit, QEPIK_PER_MANAT);
+  const [lastAnswer, setLastAnswer] = useState<TaraMovePreview | undefined>();
+  // A hidden deposit counts as empty (owner Q90 a, gate B11d1 G-7): only a shown field sends or checks it.
+  const depositSent = depositShownFor(form.kind, lastAnswer)
+    ? positive(form.deposit, QEPIK_PER_MANAT) || null
+    : null;
   // Only the typed figures wait for the typing to stop; a kind, type or place change asks at once.
-  const typed = useDebouncedBody({ qtyMilli, depositQepik: depositQepik || null });
+  const typed = useDebouncedBody({ qtyMilli, depositQepik: depositSent });
   const draft: TaraMoveDraft = {
     farmId,
     kind: form.kind,
@@ -92,14 +96,37 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
   const preview = useTaraMovePreviewQuery(draft);
   const data = preview.data;
   const isFresh = isFreshAnswer(preview, typed.isCurrent);
+  const isOwnAnswer = !!data && !preview.isPlaceholderData;
+  // The answer to this kind / type / place: what a typed figure does not change (gate B11d1 G-2).
+  const placeKey = `${form.kind}|${form.typeId}|${form.from}|${form.to}`;
+  const [listedFor, setListedFor] = useState<Record<string, boolean>>({});
+  // Derived while rendering (React «adjusting state on a prop change»): each own answer is kept for the deposit rule,
+  // marks whether this place lists a «Haradan», and, for a place in another farm, takes that farm's same-name type, else
+  // its first (owner Q89 a, gate B11d1 G-6).
+  if (isOwnAnswer && lastAnswer !== data) {
+    setLastAnswer(data);
+    const listed = data.fromOptions.length > 0;
+    if (listedFor[placeKey] !== listed) setListedFor({ ...listedFor, [placeKey]: listed });
+    if (data.types.length && !data.types.some((type) => type.id === form.typeId)) {
+      const name = data.type?.name.trim().toLocaleLowerCase('az');
+      const next =
+        data.types.find((type) => type.name.trim().toLocaleLowerCase('az') === name) ??
+        data.types[0];
+      if (next) setForm({ ...form, typeId: next.id });
+    }
+  }
   const save = useCreateTaraMove();
   const inFlight = useInFlight();
 
   const failed = data ? firstError(form, qtyMilli, data) : null;
   const error = failed && t(`materials.tara.move.errors.${failed.key}`, failed.values);
-  const canSave = !!data && isFresh && error === null;
-  // A holder list without a place hides «Haradan» (P:6230); the kind decides at once, the lists come with the answer.
-  const fromShown = FROM_KINDS.includes(form.kind) && (isFresh ? !!data?.fromOptions.length : true);
+  const canSave =
+    !!data && isFresh && error === null && data.types.some((type) => type.id === form.typeId);
+  // A holder list without a place hides «Haradan» (P:6230); the kind decides at once, the list comes with the answer and
+  // stays while a typed figure is asked again.
+  const fromShown =
+    FROM_KINDS.includes(form.kind) &&
+    (isOwnAnswer ? data.fromOptions.length > 0 : (listedFor[placeKey] ?? true));
   const toShown = TO_KINDS.includes(form.kind);
 
   const submit = () => {
@@ -114,7 +141,7 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
           date: form.date,
           from: form.kind === 'alis' ? null : form.from || null,
           to: toShown ? form.to || null : null,
-          depositQepik: depositQepik || null,
+          depositQepik: depositSent,
           note: form.note.trim(),
         })
         .then(
@@ -148,7 +175,7 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
       overlay="agri"
       sections
       icon={
-        <span className="flex size-[38px] flex-none items-center justify-center rounded-control bg-brand-100">
+        <span className="flex size-[38px] flex-none items-center justify-center rounded-[10px] bg-brand-100">
           <Receipt aria-hidden className="size-[18px] text-brand-600" />
         </span>
       }
@@ -393,9 +420,7 @@ function DepositField({
   const { t } = useTranslation();
   const hintId = useId();
   const isReceived = form.kind === 'gonder' || form.kind === 'satis';
-  const isReturned =
-    (form.kind === 'qayit' || form.kind === 'qaldi') && (data.openDeposit ?? 0) > 0;
-  if (!isReceived && !isReturned) return null;
+  if (!depositShownFor(form.kind, data)) return null;
   return (
     <div className="mb-3">
       <Field
@@ -425,6 +450,12 @@ function DepositField({
       </p>
     </div>
   );
+}
+
+/** Sent with gonder / satış; with qayıt / qaldı only when the «Haradan» party has an open deposit (P:11777-11779). */
+function depositShownFor(kind: TaraMoveKind, data: TaraMovePreview | undefined) {
+  if (kind === 'gonder' || kind === 'satis') return true;
+  return (kind === 'qayit' || kind === 'qaldi') && (data?.openDeposit ?? 0) > 0;
 }
 
 /**
