@@ -943,7 +943,7 @@ Letters refer to each question's default (a) and alternatives (b, c).
 
 ### Q92 - S3 B11d2: the date of the Gəlir drawer opened by a «qaldı» tara receipt
 
-- Added 2026-11-11 (S3 B11d2, inventory `docs/inventory/drafts/materials-tara-receipt-money.md` TM-22).
+- Added 2026-11-11 (S3 B11d2, inventory `docs/inventory/drafts/materials-tara-receipt-money.md` I-22).
 - Prototype (P:11667, live 2026-11-11): «Onlarda qaldı / satıldı» with the income toggle on opens the Gəlir drawer with
   «Tarix» EMPTY, although the receipt has its own date (the satış Məsrəf drawer gets the receipt date, P:11691). The user
   must type a date; the receipt is then written with the receipt date and the income with the typed one.

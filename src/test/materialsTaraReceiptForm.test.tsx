@@ -432,4 +432,4 @@ test('G-18: while a new kind is asked, «Haradan» never offers the previous kin
 });
 
 // G-19 (a qayıt «Hara» in another farm switched the type) is replaced by owner Q91 a: qayıt keeps the active farm's
-// type, src/test/materialsTaraReceiptMoney.test.tsx TM-19.
+// type, src/test/materialsTaraReceiptMoney.test.tsx I-19.

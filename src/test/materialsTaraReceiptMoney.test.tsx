@@ -72,7 +72,7 @@ const named = (text: string) => (name: string) => plain(name) === text;
 const sw = (form: Form, name: string) => form.getByRole('switch', { name: named(name) });
 const findSw = (form: Form, name: string) => form.findByRole('switch', { name: named(name) });
 
-test('TM-1, TM-2, TM-3, TM-5, TM-6, TM-9: alış money block — amount auto, Nağd / Nisyə, rules 10-11, toggle off', async () => {
+test('I-1, I-2, I-3, I-5, I-6, I-9: alış money block — amount auto, Nağd / Nisyə, rules 10-11, toggle off', async () => {
   const { user } = await openTara();
   const form = await openForm(user, 'alis');
   expect(sw(form, MONEY)).toBeChecked();
@@ -125,7 +125,7 @@ test('TM-1, TM-2, TM-3, TM-5, TM-6, TM-9: alış money block — amount auto, Na
   expect(errorText(form)).toBe('Ödəyəni seçin (nağd çıxış)');
 });
 
-test('TM-4, TM-7, TM-8: supplier, «Tapşırıq verən» and «Ödəyən» lists with their add rows', async () => {
+test('I-4, I-7, I-8: supplier, «Tapşırıq verən» and «Ödəyən» lists with their add rows', async () => {
   const { user } = await openTara();
   const form = await openForm(user, 'alis');
   const parties = [
@@ -166,7 +166,7 @@ test('TM-4, TM-7, TM-8: supplier, «Tapşırıq verən» and «Ödəyən» lists
   expect(await screen.findByRole('dialog', { name: /təchizatçı/i })).toBeVisible();
 });
 
-test('TM-10: alış with money: the receipt and a Sərmayə record, «TA-035 yazıldı · SR-… sərmayəyə düşdü»', async () => {
+test('I-10: alış with money: the receipt and a Sərmayə record, «TA-035 yazıldı · SR-… sərmayəyə düşdü»', async () => {
   const { user } = await openTara();
   const form = await openForm(user, 'alis');
   await setQty(user, form, '2');
@@ -196,7 +196,7 @@ test('TM-10: alış with money: the receipt and a Sərmayə record, «TA-035 yaz
   });
 });
 
-test('TM-10: alış on Nisyə with a due date: «(nisyə → verəcək)»; amount 0 writes the receipt alone', async () => {
+test('I-10: alış on Nisyə with a due date: «(nisyə → verəcək)»; amount 0 writes the receipt alone', async () => {
   const { user } = await openTara();
   let form = await openForm(user, 'alis');
   await setQty(user, form, '1');
@@ -226,7 +226,7 @@ test('TM-10: alış on Nisyə with a due date: «(nisyə → verəcək)»; amoun
   expect(db.financeEvents).toHaveLength(events);
 });
 
-test('TM-11, TM-12: satış with the maya toggle: the receipt, then the Məsrəf drawer prefilled', async () => {
+test('I-11, I-12: satış with the maya toggle: the receipt, then the Məsrəf drawer prefilled', async () => {
   const { user } = await openTara();
   const form = await openForm(user, 'satis');
   // no value without a quantity: no toggle
@@ -258,7 +258,7 @@ test('TM-11, TM-12: satış with the maya toggle: the receipt, then the Məsrəf
   expect(screen.queryByText(/YAZILMADI/)).toBeNull();
 });
 
-test('TM-12, TM-18: satış with the toggle off writes the receipt only; the flag is kept over a kind change', async () => {
+test('I-12, I-18: satış with the toggle off writes the receipt only; the flag is kept over a kind change', async () => {
   const { user } = await openTara();
   const form = await openForm(user, 'satis');
   await setQty(user, form, '1');
@@ -276,7 +276,7 @@ test('TM-12, TM-18: satış with the toggle off writes the receipt only; the fla
   expect(screen.queryByText(/Məsrəf formu açıldı/)).toBeNull();
 });
 
-test('TM-13, TM-14, TM-15: qaldı with the income toggle: nothing written, the Gəlir drawer; closing it writes nothing', async () => {
+test('I-13, I-14, I-15: qaldı with the income toggle: nothing written, the Gəlir drawer; closing it writes nothing', async () => {
   const { user } = await openTara();
   const form = await openForm(user, 'qaldi');
   await pick(user, form, /^Haradan/, 'Bakı Marketləri ASC');
@@ -309,7 +309,7 @@ test('TM-13, TM-14, TM-15: qaldı with the income toggle: nothing written, the G
   expect(db.taraMoves).toHaveLength(34);
 });
 
-test('TM-16: the Gəlir drawer saved writes the receipt and the income together', async () => {
+test('I-16: the Gəlir drawer saved writes the receipt and the income together', async () => {
   const { user } = await openTara();
   const form = await openForm(user, 'qaldi');
   await pick(user, form, /^Haradan/, 'Bakı Marketləri ASC');
@@ -344,7 +344,7 @@ test('TM-16: the Gəlir drawer saved writes the receipt and the income together'
   expect(screen.queryByText(/YAZILMADI/)).toBeNull();
 });
 
-test('TM-17: qaldı with the toggle off writes the receipt alone', async () => {
+test('I-17: qaldı with the toggle off writes the receipt alone', async () => {
   const { user } = await openTara();
   const form = await openForm(user, 'qaldi');
   await pick(user, form, /^Haradan/, 'Bakı Marketləri ASC');
@@ -356,7 +356,7 @@ test('TM-17: qaldı with the toggle off writes the receipt alone', async () => {
   expect(screen.queryByRole('dialog')).toBeNull();
 });
 
-test('TM-19 (owner Q91 a): qayıt into another farm keeps the sender type and lands on that farm’s same-name type', async () => {
+test('I-19 (owner Q91 a): qayıt into another farm keeps the sender type and lands on that farm’s same-name type', async () => {
   const { user } = await openTara();
   const form = await openForm(user, 'qayit');
   await pick(user, form, /^Haradan/, 'Bakı Marketləri ASC');
