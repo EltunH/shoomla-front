@@ -57,7 +57,7 @@ const CONTROL = 'px-[11px] py-[9px] text-[13.5px]';
 type Props = {
   /** The active farm; null = «Bütün bağlar». */
   farmId: string | null;
-  /** `_actFarmLoc` (P:11463): the active farm, in «Bütün bağlar» the first farm. */
+  /** `_actFarmLoc` (P:11463): the active farm (a receipt needs one farm, owner OQ-2 c). */
   homeLoc: string;
   prefill: TaraMovePrefill;
   onClose: () => void;
@@ -97,36 +97,45 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
   const data = preview.data;
   const isFresh = isFreshAnswer(preview, typed.isCurrent);
   const isOwnAnswer = !!data && !preview.isPlaceholderData;
-  // The answer to this kind / type / place: what a typed figure does not change (gate B11d1 G-2).
-  const placeKey = `${form.kind}|${form.typeId}|${form.from}|${form.to}`;
-  const [listedFor, setListedFor] = useState<Record<string, boolean>>({});
-  // Derived while rendering (React «adjusting state on a prop change»): each own answer is kept for the deposit rule,
-  // marks whether this place lists a «Haradan», and, for a place in another farm, takes that farm's same-name type, else
-  // its first (owner Q89 a, gate B11d1 G-6).
+  // «Haradan» lists depend on the kind and the type only, «Hara» lists on the kind (P:11622-11629): each answer is kept
+  // by that key, so a typed figure or a place pick keeps the list, and a new kind or type never offers the previous one's
+  // (gate B11d1 G-2, G-18).
+  const fromKey = `${form.kind}|${form.typeId}`;
+  const [fromFor, setFromFor] = useState<Record<string, TaraMovePreview['fromOptions']>>({});
+  const [toFor, setToFor] = useState<Record<string, TaraMovePreview['toOptions']>>({});
+  // Derived while rendering (React «adjusting state on a prop change»): each own answer is kept for the deposit rule and
+  // the lists; a place in another farm takes that farm's same-name type, else its first (owner Q89 a, gate B11d1 G-6),
+  // and that type change clears a holder «Haradan» like a picked one (P:11774, gate B11d1 G-19).
   if (isOwnAnswer && lastAnswer !== data) {
     setLastAnswer(data);
-    const listed = data.fromOptions.length > 0;
-    if (listedFor[placeKey] !== listed) setListedFor({ ...listedFor, [placeKey]: listed });
+    setFromFor({ ...fromFor, [fromKey]: data.fromOptions });
+    setToFor({ ...toFor, [form.kind]: data.toOptions });
     if (data.types.length && !data.types.some((type) => type.id === form.typeId)) {
       const name = data.type?.name.trim().toLocaleLowerCase('az');
       const next =
         data.types.find((type) => type.name.trim().toLocaleLowerCase('az') === name) ??
         data.types[0];
-      if (next) setForm({ ...form, typeId: next.id });
+      if (next)
+        setForm({
+          ...form,
+          typeId: next.id,
+          ...(HOLDER_KINDS.includes(form.kind) ? { from: '' } : {}),
+        });
     }
   }
+  const fromList = isOwnAnswer ? data.fromOptions : fromFor[fromKey];
+  const toList = (isOwnAnswer ? data.toOptions : toFor[form.kind]) ?? [];
   const save = useCreateTaraMove();
   const inFlight = useInFlight();
 
-  const failed = data ? firstError(form, qtyMilli, data) : null;
+  const failed = data ? firstError(form, qtyMilli, data, fromList, toList) : null;
   const error = failed && t(`materials.tara.move.errors.${failed.key}`, failed.values);
   const canSave =
     !!data && isFresh && error === null && data.types.some((type) => type.id === form.typeId);
   // A holder list without a place hides «Haradan» (P:6230); the kind decides at once, the list comes with the answer and
   // stays while a typed figure is asked again.
   const fromShown =
-    FROM_KINDS.includes(form.kind) &&
-    (isOwnAnswer ? data.fromOptions.length > 0 : (listedFor[placeKey] ?? true));
+    FROM_KINDS.includes(form.kind) && (fromList === undefined || fromList.length > 0);
   const toShown = TO_KINDS.includes(form.kind);
 
   const submit = () => {
@@ -305,7 +314,7 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
                       {...control}
                       compact
                       inputClassName={CONTROL}
-                      options={data.fromOptions}
+                      options={fromList ?? []}
                       value={form.from}
                       onChange={(from) => set({ from })}
                       placeholder={t('materials.tara.move.placePlaceholder')}
@@ -321,7 +330,7 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
                       {...control}
                       compact
                       inputClassName={CONTROL}
-                      options={data.toOptions}
+                      options={toList}
                       value={form.to}
                       onChange={(to) => set({ to })}
                       placeholder={t('materials.tara.move.placePlaceholder')}
@@ -503,17 +512,20 @@ function firstError(
   form: FormState,
   qtyMilli: number,
   data: TaraMovePreview,
+  /** undefined while the kind / type is first asked. */
+  fromList: TaraMovePreview['fromOptions'] | undefined,
+  toList: TaraMovePreview['toOptions'],
 ): { key: ErrorKey; values?: Record<string, string> } | null {
   const key = (name: ErrorKey, values?: Record<string, string>) => ({
     key: name,
     ...(values ? { values } : {}),
   });
   if (!data.type) return key('type');
-  if (HOLDER_KINDS.includes(form.kind) && data.fromOptions.length === 0) return key('noHolder');
+  if (HOLDER_KINDS.includes(form.kind) && fromList?.length === 0) return key('noHolder');
   if (qtyMilli <= 0) return key('qty');
   if (!form.date) return key('date');
-  if (data.fromOptions.length && !form.from) return key('from');
-  if (data.toOptions.length && !form.to) return key('to');
+  if (fromList?.length && !form.from) return key('from');
+  if (toList.length && !form.to) return key('to');
   if (form.from && form.to && form.from === form.to) return key('same');
   if (form.kind === 'itki' && form.note.trim().length < 3) return key('lossNote');
   if (data.balance?.mode === 'FROM' && data.balance.isOver)
@@ -521,7 +533,8 @@ function firstError(
       place: data.balance.label,
       qty: rawQty(data.balance.haveMilli, data.type.unit),
     });
-  if (data.depositOver)
+  // Only a shown deposit is checked (owner Q90 a, gate B11d1 G-17).
+  if (data.depositOver && depositShownFor(form.kind, data))
     return data.openDeposit
       ? key('depositOver', { amount: formatMoney(data.openDeposit) })
       : key('depositNone');

@@ -331,7 +331,7 @@ const asLoc = (loc: string | null) => (loc as TaraLocation | null) ?? null;
 function movePreview(draft: Draft, request: Request) {
   const calc = taraCalc(db.taraMoves, db.taraTypes);
   const scope = scopeOf(request);
-  // `_actFarmLoc` (P:11463): the active farm, in «Bütün bağlar» the first farm.
+  // `_actFarmLoc` (P:11463): the active farm; the app writes a receipt in one farm only (owner OQ-2 c).
   const homeFarm = draft.farmId ?? scope[0] ?? 'f1';
   const farms = FARMS.filter((farm) => scope.includes(farm.id)).map((farm) => ({
     value: `f:${farm.id}`,

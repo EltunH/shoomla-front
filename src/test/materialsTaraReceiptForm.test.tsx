@@ -380,3 +380,73 @@ test('G-7 (owner Q90 a): a hidden deposit counts as empty', async () => {
   expect(await screen.findByText('TA-035 yazıldı')).toBeVisible();
   expect(db.taraMoves.find((item) => item.id === 'TA-035')?.depozit).toBeNull();
 });
+
+test('G-17: a «Haradan» party without an open deposit never shows the hidden deposit error', async () => {
+  // Bim at Bakı Marketləri ASC too (it has an open deposit of 90 ₼); Aaf Meyvə MMC holds Bim without a deposit.
+  db.taraMoves = [
+    ...db.taraMoves,
+    {
+      ...db.taraMoves[0]!,
+      id: 'TA-099',
+      kind: 'gonder',
+      typeId: 'tt-f1-bim',
+      qtyMilli: 3000,
+      from: 'f:f1',
+      to: 'p:Bakı Marketləri ASC',
+      date: '2026-09-15',
+    },
+  ];
+  const { user } = await openTara();
+  const form = await openForm(user);
+  await user.selectOptions(form.getByRole('combobox', { name: 'Qəbz növü' }), 'qayit');
+  await user.selectOptions(form.getByRole('combobox', { name: /^Tara növü/ }), 'tt-f1-bim');
+  await setQty(user, form, '1');
+  await pick(user, form, /^Haradan/, 'Bakı Marketləri ASC');
+  const deposit = await form.findByRole('spinbutton', { name: /^Depozit qaytarıldı/ });
+  await user.type(deposit, '50');
+  await waitFor(() => expect(save(form)).toBeEnabled());
+  await pick(user, form, /^Haradan/, 'Aaf Meyvə MMC');
+  const seen: string[] = [];
+  for (let i = 0; i < 12; i += 1) {
+    seen.push(errorText(form));
+    await new Promise((resolve) => setTimeout(resolve, 40));
+  }
+  expect(seen).not.toContain('Bu tərəfdə açıq depozit yoxdur — qaytarma yazıla bilməz');
+  await waitFor(() => expect(save(form)).toBeEnabled());
+});
+
+test('G-18: while a new kind is asked, «Haradan» never offers the previous kind’s list', async () => {
+  const { user } = await openTara();
+  const form = await openForm(user);
+  server.use(
+    http.post(`${env.apiBaseUrl}/v1/tara/receipts/preview`, async () => {
+      await delay(500);
+    }),
+  );
+  await user.selectOptions(form.getByRole('combobox', { name: 'Qəbz növü' }), 'qayit');
+  const box = form.getByRole('combobox', { name: /^Haradan/ });
+  await user.click(box);
+  expect(within(box.parentElement!).queryByRole('option', { name: 'Quba Bağı' })).toBeNull();
+  expect(
+    await within(box.parentElement!).findByRole(
+      'option',
+      { name: 'Bakı Marketləri ASC' },
+      { timeout: 2000 },
+    ),
+  ).toBeVisible();
+});
+
+test('G-19: the automatic type switch also clears «Haradan» for qayıt (I-6)', async () => {
+  const { user } = await openTara();
+  const form = await openForm(user);
+  await user.selectOptions(form.getByRole('combobox', { name: 'Qəbz növü' }), 'qayit');
+  await setQty(user, form, '1');
+  await pick(user, form, /^Haradan/, 'Bakı Marketləri ASC');
+  await waitFor(() => expect(balanceText(form)).toBe('Bakı Marketləri ASC — tərəfdə: 35 ədəd'));
+  await pick(user, form, /^Hara\b/, 'Şamaxı Bağı');
+  await waitFor(() =>
+    expect(form.getByRole('combobox', { name: /^Tara növü/ })).toHaveValue('tt-f2-box'),
+  );
+  await waitFor(() => expect(balanceText(form)).toBe('Balansı görmək üçün «Haradan» seçin'));
+  expect(form.queryByRole('spinbutton', { name: /^Depozit/ })).toBeNull();
+});

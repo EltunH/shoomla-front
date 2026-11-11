@@ -479,7 +479,7 @@ Logic.md`, `Materials Tara Modals Logic.md`), one inventory + gate per slice:
    - B11c «Qəbz jurnalı» + receipt detail (Logic §10, Modals §3). Status: pending
    - B11d «Tara qəbzi» form (Modals §4), in two slices (owner rule «small slices», 2026-11-11):
      - B11d1 the form, its seven kinds with every money toggle off, the header button and the location detail «Qaytar»
-       (inventory draft `docs/inventory/drafts/materials-tara-receipt-form.md`). Status: in_progress (gate)
+       (inventory `docs/inventory/materials-tara-receipt-form.md`, gate 2 rounds + closeout; owner Q89-Q91). Status: complete
      - B11d2 the alış money block (Sərmayə), the satış maya toggle (Məsrəf drawer), the qaldı income toggle (Gəlir
        drawer, pending receipt). Status: pending
    - B11e «Tara sayımı», type form, delete, stale balance, «Bağlararası köçürmə» (Logic §7, Modals §5-§8). Status: pending

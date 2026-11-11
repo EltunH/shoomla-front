@@ -923,3 +923,14 @@ Letters refer to each question's default (a) and alternatives (b, c).
   bilməz» blocks the save, and the user cannot see or clear the figure.
 - Default applied: a) a hidden deposit counts as empty: it is neither checked nor sent. Alternative: b) keep the
   prototype.
+
+### Q91 - S3 B11d1: a party returns tara into another farm - OPEN
+
+- Added 2026-11-11 (S3 B11d1 gate round 2 G-20, inventory `docs/inventory/drafts/materials-tara-receipt-form.md` I-29;
+  extends Q89).
+- Prototype (P:11666, P:11774): «Geri qayıtma» from a party holding Quba Bağı's tara with «Hara» = Şamaxı Bağı saves,
+  and writes Quba's type into Şamaxı's store. Under Q89 a the form switches to Şamaxı's type, which no party holds, so
+  the return cannot be written.
+- Default proposed: a) the receipt keeps the sender's type and lands on the receiving farm's same-name type, as a
+  transfer does (`typeIdTo`, backend AN-90). Alternatives: b) refuse it with a clear message; c) the prototype as is.
+  Not applied yet: it needs a backend rule, the app today offers no holder for that case.
