@@ -1576,6 +1576,7 @@
   "materials": {
     "subtitle": "3 vəziyyətli material inventarı: sahədə / anbarda / yararsız",
     "export": "İxrac",
+    "exportTitle": "Bu tabın hesabatını CSV kimi çıxar",
     "purchase": "Alış",
     "allFarmsNotice": "Bütün bağlar seçilib — bütün bağların cəmi, yalnız baxış. Alış yazmaq üçün yuxarıdan bir bağ seçin.",
     "tabs": {

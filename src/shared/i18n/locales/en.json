@@ -1576,6 +1576,7 @@
   "materials": {
     "subtitle": "Three-state material inventory: in the field / in stock / unusable",
     "export": "Export",
+    "exportTitle": "Export this tab as CSV",
     "purchase": "Purchase",
     "allFarmsNotice": "All orchards are selected — the total of every orchard, view only. To record a purchase, choose one orchard at the top.",
     "tabs": {

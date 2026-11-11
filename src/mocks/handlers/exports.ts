@@ -4,13 +4,19 @@ import { formatDate } from '@/shared/lib/format';
 import { env } from '@/shared/config/env';
 import { apiError, ok } from '../respond';
 import { guard, seesMoney } from '../session';
+import type { Role } from '@/features/auth';
 import { farmsOf, filterWriteOffs, outOfScope, params, READERS, writeOffRows } from './finance';
+import { stockCsvRows } from './materials';
 
 const v1 = `${env.apiBaseUrl}/v1`;
 
-// AN-115 (inferred paths): the export drawer's files, built by the backend from its own data. Only `ziyan` is mocked
-// (S3 B3, audit F2-10); the other types answer 501 until their slices (AN-89, AN-115, AN-144, AN-156, AN-164,
-// AN-174, AN-175).
+// AN-115 (inferred paths): the export drawer's files, built by the backend from its own data. `ziyan` (S3 B3, audit
+// F2-10) and `anbar` (S3 B10a, AN-89) are mocked; the other types answer 501 until their slices (AN-115, AN-144, AN-156,
+// AN-164, AN-174, AN-175).
+/** Who reads each file: the stock CSV is for every reader of Materiallar, the Operator too (P:274-276, map §3). */
+const STOCK_READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'OPERATOR', 'VIEWER'];
+const readersOf = (request: Request) =>
+  params(request).get('type') === 'anbar' ? STOCK_READERS : READERS;
 const CATEGORY = {
   TREE_LOSS: 'Ağac itkisi',
   PRODUCE: 'Məhsul',
@@ -65,28 +71,27 @@ function ziyanRows(request: Request, farmIds: string[]) {
   return all.map((line) => line.filter((_, index) => index !== drop));
 }
 
-const NAMES: Record<string, string> = { ziyan: 'ziyan' };
+const NAMES: Record<string, string> = { ziyan: 'ziyan', anbar: 'anbar' };
 const quote = (value: string) => `"${value.replace(/"/g, '""')}"`;
 
 function rowsOf(request: Request) {
   const scoped = farmsOf(request);
   if (!scoped) return { error: outOfScope() };
   const type = params(request).get('type') ?? '';
+  const farmIds = scoped.map((farm) => farm.id);
+  if (type === 'anbar') return { type, rows: stockCsvRows(farmIds, seesMoney(request)) };
   if (type !== 'ziyan') {
     return { error: apiError(501, 'UNKNOWN', `Export ${type} is not built yet`) };
   }
   return {
     type,
-    rows: ziyanRows(
-      request,
-      scoped.map((farm) => farm.id),
-    ),
+    rows: ziyanRows(request, farmIds),
   };
 }
 
 export const exportHandlers = [
   http.get(`${v1}/exports/preview`, ({ request }) => {
-    const denied = guard(request, READERS);
+    const denied = guard(request, readersOf(request));
     if (denied) return denied;
     const result = rowsOf(request);
     if (result.error) return result.error;
@@ -94,7 +99,7 @@ export const exportHandlers = [
   }),
   // The file: CSV UTF-8 with a BOM, `;`, CRLF, every value quoted (P:14280-14281); the audit line is the backend's.
   http.get(`${v1}/exports`, ({ request }) => {
-    const denied = guard(request, READERS);
+    const denied = guard(request, readersOf(request));
     if (denied) return denied;
     const result = rowsOf(request);
     if (result.error) return result.error;

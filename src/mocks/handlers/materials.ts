@@ -4,7 +4,7 @@ import type { Role } from '@/features/auth';
 import type { Purchase, Transfer } from '@/features/materials';
 import { todayIso } from '@/features/plantings';
 import { env } from '@/shared/config/env';
-import { formatOrdinalAz } from '@/shared/lib/format';
+import { formatDate, formatOrdinalAz } from '@/shared/lib/format';
 import { db } from '../db';
 import { cashBalance } from '../finance';
 import { EMPLOYEES } from '../fieldWork';
@@ -413,6 +413,75 @@ function fieldGroups(farmIds: string[]) {
     groups.set(key, group);
   }
   return [...groups.values()];
+}
+
+const STATE_LABELS = {
+  IN_FIELD: 'Sahədə işlək',
+  IN_STOCK: 'Anbarda',
+  UNUSABLE: 'Yararsız',
+} as const;
+/** The raw number with a decimal comma, no grouping (`String(qty).replace('.', ',')`, P:14267). */
+const csvNumber = (value: number) => String(value).replace('.', ',');
+/** A price as a plain number, empty when there is none or it is 0 (P:14267). */
+const csvPrice = (price: number | null | undefined) => (price ? csvNumber(price / 100) : '');
+
+/**
+ * NOT IN BACKEND YET (AN-89): the «Anbar balansı» CSV rows (P:14265-14268): one per record the stock screen lists, in
+ * its group order: «Sahədə işlək» records and trees, «Anbarda» live batches (Yer = the line «{doc} · {date}»: a batch
+ * has no place), «Yararsız» lines. Spent batches and void purchases are not listed (owner Q85 a). Without money the
+ * price column goes (P:14236).
+ */
+export function stockCsvRows(farmIds: string[], money: boolean) {
+  const farmName = (farmId: string) => FARMS.find((farm) => farm.id === farmId)?.name ?? '';
+  const field = fieldRows(farmIds).map((row) => [
+    row.name,
+    STATE_LABELS.IN_FIELD,
+    farmName(row.farmId),
+    row.location,
+    csvNumber(row.quantityMilli / 1000),
+    row.unit,
+    csvPrice(row.unitPrice),
+    row.isOrphan ? 'BƏLİ' : '',
+  ]);
+  const stock = db.stockBatches
+    .filter((batch) => farmIds.includes(batch.farmId) && batch.inStockMilli > 0)
+    .map((batch) => [
+      batch.materialName,
+      STATE_LABELS.IN_STOCK,
+      farmName(batch.farmId),
+      `${batch.docNo} · ${formatDate(batch.receivedOn)}`,
+      csvNumber(batch.inStockMilli / 1000),
+      batch.unit,
+      csvPrice(batch.effectivePrice),
+      '',
+    ]);
+  const unusable = db.disposals
+    .filter((item) => farmIds.includes(item.farmId))
+    .map((item) => [
+      item.materialName,
+      STATE_LABELS.UNUSABLE,
+      farmName(item.farmId),
+      // The screen's line (P:2996-2998, P:13866): a move names its place, a Ziyan line its source.
+      item.origin === 'WRITE_OFF'
+        ? `Ziyan — ${item.reason} · ${formatDate(item.businessDate)} · ${item.parcelName ? `sahə: ${item.parcelName}` : 'anbar'}`
+        : item.reason,
+      csvNumber(item.quantityMilli / 1000),
+      item.unit,
+      item.origin === 'WRITE_OFF' ? '' : csvPrice(item.unitPrice),
+      '',
+    ]);
+  const head = [
+    'Material',
+    'Vəziyyət',
+    'Bağ',
+    'Yer',
+    'Miqdar',
+    'Vahid',
+    'Qiymət (₼/vahid)',
+    'Silinmiş cərgəyə istinad',
+  ];
+  const all = [head, ...field, ...stock, ...unusable];
+  return money ? all : all.map((line) => line.filter((_, index) => index !== 6));
 }
 
 export const materialsHandlers = [

@@ -2,6 +2,7 @@ import { FileOutput, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
+import { ExportDrawer } from '@/features/exports';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
 import { Button, Callout, ComingSoon, PageHeader } from '@/shared/ui';
@@ -20,12 +21,13 @@ const segmentClasses = (isOn: boolean) =>
 export function MaterialsView() {
   const { t } = useTranslation();
   const { role } = useCurrentUser();
-  const { farmId } = useSelectedFarm();
+  const { farm, farmId } = useSelectedFarm();
   const permissions = materialPermissions(role);
   // «Bütün bağlar» shows the total of every farm (owner Q47 b, AN-92) and is view only, like the prototype's catalogues
   // (P:9374): a purchase is written to one farm.
   const canPurchase = permissions.canWrite && farmId !== null;
   const [isBuying, setIsBuying] = useState(false);
+  const [isExportOpen, setIsExportOpen] = useState(false);
 
   return (
     <>
@@ -34,13 +36,16 @@ export function MaterialsView() {
         subtitle={t('materials.subtitle')}
         actions={
           <>
-            {/* Stock CSV export is not built in the backend (AN-89, D-29; Q17). */}
-            <ComingSoon className="*:flex-1">
-              <Button variant="secondary" disabled>
-                <FileOutput aria-hidden className="size-[15px]" />
-                {t('materials.export')}
-              </Button>
-            </ComingSoon>
+            {/* Every reader of the view exports the stock CSV (P:274-276, P:17127-17129; AN-89). */}
+            <Button
+              variant="secondary"
+              className="flex-1"
+              title={t('materials.exportTitle')}
+              onClick={() => setIsExportOpen(true)}
+            >
+              <FileOutput aria-hidden className="size-[15px]" />
+              {t('materials.export')}
+            </Button>
             {canPurchase && (
               <Button size="page" onClick={() => setIsBuying(true)}>
                 <Plus aria-hidden className="size-[15px]" />
@@ -74,6 +79,16 @@ export function MaterialsView() {
         seesMoney={permissions.seesMoney}
         canWrite={canPurchase}
       />
+      {isExportOpen && (
+        <ExportDrawer
+          initialType="anbar"
+          farmName={farm?.name ?? null}
+          // The file lists every record of the scope: no category, state or search filter (P:7521, P:14266).
+          query={farmId ? { farmId } : {}}
+          seesMoney={permissions.seesMoney}
+          onClose={() => setIsExportOpen(false)}
+        />
+      )}
       {isBuying && canPurchase && (
         <PurchaseDrawer farmId={farmId} onClose={() => setIsBuying(false)} />
       )}
