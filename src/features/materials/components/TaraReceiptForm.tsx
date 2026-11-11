@@ -1,16 +1,18 @@
 import { AlertCircle, Receipt } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
 import { useWriteErrorText } from '@/features/farm-scope';
 import { MILLI, QEPIK_PER_MANAT, toScaled } from '@/features/field-work';
+import type { TaraExpenseState, TaraIncomeState } from '@/features/finance';
 import { todayIso } from '@/features/plantings';
+import { MODULE_PATHS } from '@/shared/config/routes';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import {
   Button,
-  ComingSoon,
   ErrorState,
   Field,
   Input,
@@ -18,17 +20,18 @@ import {
   Modal,
   SearchSelect,
   Select,
-  Switch,
   toast,
 } from '@/shared/ui';
 import {
   TARA_MOVE_KINDS,
   useCreateTaraMove,
   useTaraMovePreviewQuery,
+  type CreateTaraMoveRequest,
   type TaraMoveDraft,
   type TaraMoveKind,
   type TaraMovePreview,
 } from '../api/taraApi';
+import { AlisMoneyBlock, MoneyToggleRow, type TaraMoneyState } from './TaraMoneyBlock';
 
 /** What an opener fills in (P:11613 «Yeni tara qəbzi», P:11561 the location detail «Qaytar»). */
 export type TaraMovePrefill = {
@@ -40,7 +43,12 @@ export type TaraMovePrefill = {
   to: string;
 };
 
-type FormState = TaraMovePrefill & { date: string; deposit: string; note: string };
+/**
+ * `finOn`: the alış money toggle (P:11632, default on); `maya`: the one flag of the satış maya and the qaldı income
+ * toggles (`maya !== false`, P:11663, P:11691), kept over a kind change like every other field (P:11620).
+ */
+type FormState = TaraMovePrefill &
+  TaraMoneyState & { date: string; deposit: string; note: string; finOn: boolean; maya: boolean };
 
 /** The kinds whose «Haradan» lists only the places holding the type (P:11624-11626). */
 const HOLDER_KINDS: readonly TaraMoveKind[] = ['qayit', 'qaldi', 'itki'];
@@ -65,7 +73,8 @@ type Props = {
 
 /**
  * «Tara qəbzi» (P:6199-6294, map `Materials Tara Modals Logic.md` §4, AN-90): the seven kinds with their options, the
- * balance line, the value and the checks of the backend preview; S3 B11d2 adds the money toggles.
+ * balance line, the value and the checks of the backend preview, the alış Sərmayə block and the satış / qaldı toggles
+ * into the Məsrəf / Gəlir drawer (S3 B11d2).
  */
 export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
   const { t } = useTranslation();
@@ -75,6 +84,14 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
     date: todayIso(),
     deposit: '',
     note: '',
+    finOn: true,
+    maya: true,
+    amount: '',
+    partyId: '',
+    payment: 'PAID',
+    dueDate: '',
+    assignedById: '',
+    paidById: '',
   }));
   const set = (patch: Partial<FormState>) => setForm((current) => ({ ...current, ...patch }));
   const qtyMilli = positive(form.qty, MILLI);
@@ -127,8 +144,18 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
   const toList = (isOwnAnswer ? data.toOptions : toFor[form.kind]) ?? [];
   const save = useCreateTaraMove();
   const inFlight = useInFlight();
+  const navigate = useNavigate();
+  // The alış money record (P:11632-11634): the typed amount, else the receipt value; 0 writes none.
+  const moneyQepik =
+    form.kind === 'alis' && form.finOn
+      ? form.amount.trim()
+        ? positive(form.amount, QEPIK_PER_MANAT)
+        : (data?.value ?? 0)
+      : 0;
+  // satış / qaldı with a value and the toggle on open the Məsrəf / Gəlir drawer (P:11663, P:11691).
+  const link = form.maya && data?.value ? data.moneyLink : null;
 
-  const failed = data ? firstError(form, qtyMilli, data, fromList, toList) : null;
+  const failed = data ? firstError(form, qtyMilli, moneyQepik, data, fromList, toList) : null;
   const error = failed && t(`materials.tara.move.errors.${failed.key}`, failed.values);
   const canSave =
     !!data && isFresh && error === null && data.types.some((type) => type.id === form.typeId);
@@ -140,35 +167,87 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
 
   const submit = () => {
     if (!canSave) return;
-    inFlight.run(() =>
-      save
-        .mutateAsync({
-          farmId,
-          kind: form.kind,
-          typeId: form.typeId,
-          qtyMilli,
-          date: form.date,
-          from: form.kind === 'alis' ? null : form.from || null,
-          to: toShown ? form.to || null : null,
-          depositQepik: depositSent,
-          note: form.note.trim(),
-        })
-        .then(
-          (created) => {
-            toast.success(
-              t(
-                created.lossRecorded
-                  ? 'materials.tara.move.savedLoss'
-                  : 'materials.tara.move.saved',
-                {
-                  id: created.id,
-                },
-              ),
-            );
-            onClose();
+    const body: CreateTaraMoveRequest = {
+      farmId,
+      kind: form.kind,
+      typeId: form.typeId,
+      qtyMilli,
+      date: form.date,
+      from: form.kind === 'alis' ? null : form.from || null,
+      to: toShown ? form.to || null : null,
+      depositQepik: depositSent,
+      note: form.note.trim(),
+      ...(moneyQepik > 0
+        ? {
+            money: {
+              amountQepik: moneyQepik,
+              partyId: form.partyId || null,
+              payment: form.payment,
+              dueDate: form.payment === 'OWED' && form.dueDate ? form.dueDate : null,
+              assignedById: form.assignedById,
+              paidById: form.payment === 'PAID' ? form.paidById : null,
+            },
+          }
+        : {}),
+    };
+    const homeFarm = homeLoc.slice(2);
+    const noteValues = { qty: raw(qtyMilli), name: data.type?.name ?? '' };
+    // qaldı with the income toggle: nothing is written here; the Gəlir drawer writes the receipt with the income
+    // (P:11663-11670, P:15713-15725).
+    if (form.kind === 'qaldi' && link) {
+      toast.success(t('materials.tara.money.incomeOpened'));
+      onClose();
+      void navigate(`${MODULE_PATHS.finance}?tab=income`, {
+        state: {
+          taraIncome: {
+            farmId: homeFarm,
+            party: link.party,
+            amount: data.value ?? 0,
+            note: t('materials.tara.money.incomeNote', { ...noteValues, id: link.nextId }),
+            move: body,
           },
-          (failure: unknown) => toast.error(writeErrorText(failure)),
-        ),
+        } satisfies TaraIncomeState,
+      });
+      return;
+    }
+    inFlight.run(() =>
+      save.mutateAsync(body).then(
+        (created) => {
+          toast.success(
+            created.capexDocNo
+              ? t(
+                  body.money?.payment === 'OWED'
+                    ? 'materials.tara.money.savedCapexOwed'
+                    : 'materials.tara.money.savedCapex',
+                  { id: created.id, docNo: created.capexDocNo },
+                )
+              : t(
+                  created.lossRecorded
+                    ? 'materials.tara.move.savedLoss'
+                    : 'materials.tara.move.saved',
+                  { id: created.id },
+                ),
+          );
+          onClose();
+          // satış with the maya toggle: the receipt is written, then the Məsrəf drawer opens prefilled (P:11691).
+          if (form.kind === 'satis' && link) {
+            toast.success(t('materials.tara.money.expenseOpened'));
+            void navigate(`${MODULE_PATHS.finance}?tab=opex`, {
+              state: {
+                taraExpense: {
+                  farmId: homeFarm,
+                  date: form.date,
+                  categoryId: link.categoryId,
+                  party: link.party,
+                  amount: data.value ?? 0,
+                  note: t('materials.tara.money.expenseNote', { ...noteValues, id: created.id }),
+                },
+              } satisfies TaraExpenseState,
+            });
+          }
+        },
+        (failure: unknown) => toast.error(writeErrorText(failure)),
+      ),
     );
   };
 
@@ -332,7 +411,15 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
                       inputClassName={CONTROL}
                       options={toList}
                       value={form.to}
-                      onChange={(to) => set({ to })}
+                      // An alış farm has its own suppliers and persons: the picks start over (P:16187).
+                      onChange={(to) =>
+                        set({
+                          to,
+                          ...(form.kind === 'alis'
+                            ? { partyId: '', assignedById: '', paidById: '' }
+                            : {}),
+                        })
+                      }
                       placeholder={t('materials.tara.move.placePlaceholder')}
                       emptyText={t('materials.tara.move.noPlace')}
                     />
@@ -342,7 +429,35 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
             </div>
           )}
           <DepositField form={form} data={data} onChange={(deposit) => set({ deposit })} />
-          <MoneyToggle kind={form.kind} data={data} />
+          {form.kind === 'alis' && (
+            <>
+              <MoneyToggleRow
+                text={t('materials.tara.move.moneyToggle')}
+                checked={form.finOn}
+                onChange={(finOn) => set({ finOn })}
+              />
+              {form.finOn && (
+                <AlisMoneyBlock
+                  farmId={(form.to || homeLoc).slice(2)}
+                  value={data.value}
+                  money={form}
+                  onChange={set}
+                />
+              )}
+            </>
+          )}
+          {(form.kind === 'satis' || form.kind === 'qaldi') && data.value ? (
+            <MoneyToggleRow
+              text={t(
+                form.kind === 'satis'
+                  ? 'materials.tara.move.mayaToggle'
+                  : 'materials.tara.move.incomeToggle',
+                { amount: formatMoney(data.value) },
+              )}
+              checked={form.maya}
+              onChange={(maya) => set({ maya })}
+            />
+          ) : null}
           <Field
             label={t(
               form.kind === 'itki' ? 'materials.tara.move.lossNote' : 'materials.tara.move.note',
@@ -467,35 +582,7 @@ function depositShownFor(kind: TaraMoveKind, data: TaraMovePreview | undefined) 
   return (kind === 'qayit' || kind === 'qaldi') && (data?.openDeposit ?? 0) > 0;
 }
 
-/**
- * The satış maya, qaldı income and alış money toggles (P:6244-6281): S3 B11d2 (AN-90). Until then each is shown off and
- * disabled, so a save takes the prototype's path with the toggle off: the receipt alone.
- */
-function MoneyToggle({ kind, data }: { kind: TaraMoveKind; data: TaraMovePreview }) {
-  const { t } = useTranslation();
-  const value = data.value;
-  const key =
-    kind === 'alis'
-      ? 'materials.tara.move.moneyToggle'
-      : kind === 'satis' && value
-        ? 'materials.tara.move.mayaToggle'
-        : kind === 'qaldi' && value
-          ? 'materials.tara.move.incomeToggle'
-          : null;
-  if (!key) return null;
-  const text = t(key, { amount: formatMoney(value ?? 0) });
-  return (
-    // S3 B11d2: the money record, the Məsrəf and the Gəlir drawer (AN-90).
-    <ComingSoon className="mb-3 flex w-full">
-      <span className="flex w-full items-start gap-[10px] rounded-control border border-border bg-canvas px-3 py-[10px]">
-        <Switch checked={false} onCheckedChange={() => undefined} label={text} size="sm" disabled />
-        <span className="text-label leading-[1.45] text-ink-2">{text}</span>
-      </span>
-    </ComingSoon>
-  );
-}
-
-/** The first failing rule (P:11645-11658); rules 10-11 (alış money) come with S3 B11d2. */
+/** The first failing rule (P:11645-11658). */
 type ErrorKey =
   | 'type'
   | 'noHolder'
@@ -507,10 +594,14 @@ type ErrorKey =
   | 'lossNote'
   | 'over'
   | 'depositOver'
-  | 'depositNone';
+  | 'depositNone'
+  | 'assigned'
+  | 'payer';
 function firstError(
   form: FormState,
   qtyMilli: number,
+  /** The alış money record amount; 0 = none, so no person is needed. */
+  moneyQepik: number,
   data: TaraMovePreview,
   /** undefined while the kind / type is first asked. */
   fromList: TaraMovePreview['fromOptions'] | undefined,
@@ -538,5 +629,8 @@ function firstError(
     return data.openDeposit
       ? key('depositOver', { amount: formatMoney(data.openDeposit) })
       : key('depositNone');
+  // Rules 10-11 (P:11656-11658): the persons of an alış money record.
+  if (moneyQepik > 0 && !form.assignedById) return key('assigned');
+  if (moneyQepik > 0 && form.payment === 'PAID' && !form.paidById) return key('payer');
   return null;
 }

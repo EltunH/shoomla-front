@@ -304,14 +304,7 @@ test('I-20, I-25: one request while saving; a period lock answer shows its messa
   expect(db.taraMoves).toHaveLength(34);
 });
 
-test('I-21: satış with a value: the maya toggle is «Tezliklə» (S3 B11d2) and the save writes the receipt only', async () => {
-  const { user } = await openTara();
-  const form = await openForm(user);
-  await user.selectOptions(form.getByRole('combobox', { name: 'Qəbz növü' }), 'satis');
-  await setQty(user, form, '2');
-  expect(await form.findByText(/^Yeşiyin dəyəri məhsul MAYASINA yazılsın \(6 ₼\)/)).toBeVisible();
-  expect(form.getByRole('switch')).toBeDisabled();
-});
+// I-21, I-22, I-23 (the money toggles) are built in S3 B11d2: src/test/materialsTaraReceiptMoney.test.tsx.
 
 test('I-26: a failed preview shows the error with «Yenidən cəhd et»; a retry fills the form', async () => {
   let fail = true;
@@ -357,6 +350,8 @@ test('G-6 (owner Q89 a): a place in another farm switches the type to its same-n
   await waitFor(() =>
     expect(form.getByRole('combobox', { name: /^Tara növü/ })).toHaveValue('tt-f2-box'),
   );
+  // the receipt alone: the money block (S3 B11d2) would ask for its persons
+  await user.click(form.getByRole('switch'));
   await waitFor(() => expect(save(form)).toBeEnabled());
   await user.click(save(form));
   expect(await screen.findByText('TA-035 yazıldı')).toBeVisible();
@@ -436,17 +431,5 @@ test('G-18: while a new kind is asked, «Haradan» never offers the previous kin
   ).toBeVisible();
 });
 
-test('G-19: the automatic type switch also clears «Haradan» for qayıt (I-6)', async () => {
-  const { user } = await openTara();
-  const form = await openForm(user);
-  await user.selectOptions(form.getByRole('combobox', { name: 'Qəbz növü' }), 'qayit');
-  await setQty(user, form, '1');
-  await pick(user, form, /^Haradan/, 'Bakı Marketləri ASC');
-  await waitFor(() => expect(balanceText(form)).toBe('Bakı Marketləri ASC — tərəfdə: 35 ədəd'));
-  await pick(user, form, /^Hara\b/, 'Şamaxı Bağı');
-  await waitFor(() =>
-    expect(form.getByRole('combobox', { name: /^Tara növü/ })).toHaveValue('tt-f2-box'),
-  );
-  await waitFor(() => expect(balanceText(form)).toBe('Balansı görmək üçün «Haradan» seçin'));
-  expect(form.queryByRole('spinbutton', { name: /^Depozit/ })).toBeNull();
-});
+// G-19 (a qayıt «Hara» in another farm switched the type) is replaced by owner Q91 a: qayıt keeps the active farm's
+// type, src/test/materialsTaraReceiptMoney.test.tsx TM-19.

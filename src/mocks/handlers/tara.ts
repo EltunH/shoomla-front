@@ -3,6 +3,9 @@ import { z } from 'zod';
 import { todayIso } from '@/features/plantings';
 import { env } from '@/shared/config/env';
 import { db } from '../db';
+import { FINANCE_CATEGORIES, type FinanceEvent } from '../finance';
+import { nextFinanceDocNo } from '../financeDocNo';
+import { EMPLOYEES } from '../fieldWork';
 import { FARMS } from '../fixtures';
 import { apiError, ok } from '../respond';
 import { guard, seesMoney, userFromRequest } from '../session';
@@ -318,7 +321,34 @@ const draftBody = z.object({
   depositQepik: z.number().int().nullable(),
 });
 type Draft = z.infer<typeof draftBody>;
-const moveBody = draftBody.extend({ date: z.string(), note: z.string() });
+/** The alış «Pul qeydi — SƏRMAYƏ» block (P:6244-6275, S3 B11d2). */
+const moneyBody = z.object({
+  amountQepik: z.number().int().positive(),
+  partyId: z.string().nullable(),
+  payment: z.enum(['PAID', 'OWED']),
+  dueDate: z.string().nullable(),
+  assignedById: z.string(),
+  paidById: z.string().nullable(),
+});
+/** A receipt write; the finance «other-income» handler takes the same body for a pending «qaldı» (S3 B11d2). */
+export const taraMoveBody = draftBody.extend({
+  date: z.string(),
+  note: z.string(),
+  money: moneyBody.nullish(),
+});
+const moveBody = taraMoveBody;
+export type TaraMoveBody = z.infer<typeof taraMoveBody>;
+const nextMoveId = () =>
+  `TA-${String(Math.max(0, ...db.taraMoves.map((move) => Number(move.id.slice(3)))) + 1).padStart(3, '0')}`;
+
+/** A registry party of the farm by its tara label, the wanted types first (P:11667, P:11691). */
+function partyByName(name: string, farmId: string, types: readonly string[]) {
+  const named = db.parties.filter(
+    (party) => party.farmId === farmId && party.active && party.name === name,
+  );
+  const party = named.find((item) => types.includes(item.type)) ?? named[0];
+  return party ? { id: party.id, name: party.name } : null;
+}
 
 const farmOf = (loc: string | null) => (loc?.startsWith('f:') ? loc.slice(2) : null);
 const asLoc = (loc: string | null) => (loc as TaraLocation | null) ?? null;
@@ -373,7 +403,12 @@ function movePreview(draft: Draft, request: Request) {
         ? parties
         : [];
   // `_locFarm(from, to)` (P:11448): the farm of a side, else the active farm; «Bütün bağlar» lists every farm's types.
-  const typeFarm = farmOf(draft.from) ?? farmOf(draft.to) ?? draft.farmId;
+  // Owner Q91 a: a party gives back the active farm's tara, also into another farm, so qayıt keeps the active farm's
+  // types (the receiving farm's same-name type is the backend's, on the write).
+  const typeFarm =
+    draft.kind === 'qayit'
+      ? (draft.farmId ?? farmOf(draft.to))
+      : (farmOf(draft.from) ?? farmOf(draft.to) ?? draft.farmId);
   const shape = (type: TaraType) => ({
     id: type.id,
     name: type.name,
@@ -417,6 +452,26 @@ function movePreview(draft: Draft, request: Request) {
         FARMS.map((farm) => farm.id),
       )
     : null;
+  // satış / qaldı with a value (S3 B11d2): the Məsrəf / Gəlir drawer prefill — the next number, the party, «Qablaşdırma».
+  const isLinked = value > 0 && (draft.kind === 'satis' || draft.kind === 'qaldi');
+  const partyLoc = draft.kind === 'satis' ? draft.to : draft.from;
+  const moneyLink = isLinked
+    ? {
+        nextId: nextMoveId(),
+        party: partyLoc?.startsWith('p:')
+          ? partyByName(
+              partyLoc.slice(2),
+              homeFarm,
+              draft.kind === 'satis' ? ['SUPPLIER', 'LANDOWNER'] : ['CUSTOMER'],
+            )
+          : null,
+        categoryId:
+          draft.kind === 'satis'
+            ? (FINANCE_CATEGORIES.find((item) => item.id === `fc-${homeFarm}-packaging`)?.id ??
+              null)
+            : null,
+      }
+    : null;
   return {
     types,
     type: found ? shape(found) : null,
@@ -429,6 +484,7 @@ function movePreview(draft: Draft, request: Request) {
       (draft.kind === 'qayit' || draft.kind === 'qaldi') &&
       (draft.depositQepik ?? 0) > 0 &&
       (draft.depositQepik ?? 0) > (openDeposit ?? 0),
+    moneyLink,
   };
 }
 
@@ -448,7 +504,170 @@ function moveError(body: z.infer<typeof moveBody>, preview: ReturnType<typeof mo
   if (kind === 'itki' && body.note.trim().length < 3) return 'İtki səbəbini qeyd xanasına yazın';
   if (preview.balance?.mode === 'FROM' && preview.balance.isOver) return 'Balans çatmır';
   if (preview.depositOver) return 'Depozit açıq depozitdən çoxdur';
+  // Rules 10-11 (P:11656-11658): an alış money record needs its persons; the payer may pay out of the kassa (R-53).
+  if (body.money && kind === 'alis') {
+    if (!body.money.assignedById) return 'Tapşırıq verəni seçin (pul qeydi üçün)';
+    if (body.money.payment === 'PAID') {
+      const payer = EMPLOYEES.find((item) => item.id === body.money?.paidById);
+      if (!payer) return 'Ödəyəni seçin (nağd çıxış)';
+      if (payer.canPayOut === false) return 'Ödəyənin kassadan ödəmə icazəsi yoxdur';
+    }
+  }
   return null;
+}
+
+/**
+ * The checks of a receipt write (P:11645-11673): the rules, the user's farms, the period lock; null when it may be
+ * written. The finance «other-income» handler runs them for a pending «qaldı» before the income (S3 B11d2).
+ */
+export function taraMoveRefusal(request: Request, body: TaraMoveBody) {
+  const preview = movePreview(body, request);
+  const error = moveError(body, preview);
+  if (error) return apiError(422, 'VALIDATION', error, { rule: 'R-54' });
+  const type = db.taraTypes.find((item) => item.id === body.typeId);
+  if (!type) return apiError(404, 'NOT_FOUND', 'Tara type not found');
+  const sides = moveSides(body, preview);
+  const scope = scopeOf(request);
+  if (sides.some((farm) => !scope.includes(farm))) {
+    return apiError(403, 'FORBIDDEN_SCOPE', 'Farm outside the user scope');
+  }
+  // A period lock on a farm side, else on the type's farm (P:11673).
+  const lockFarms = sides.length ? sides : [type.farmId];
+  if (lockFarms.some((farm) => isLocked(farm, body.date))) return locked(lockFarms, body.date);
+  return null;
+}
+
+function moveSides(body: TaraMoveBody, preview: ReturnType<typeof movePreview>) {
+  const from = body.kind === 'alis' ? null : asLoc(body.from);
+  const to = preview.toOptions.length ? asLoc(body.to) : null;
+  return [farmOf(from), farmOf(to)].filter((farm): farm is string => !!farm);
+}
+
+/**
+ * Writes a receipt `taraMoveRefusal` let through (P:11665-11692): a transfer or a return into another farm lands on
+ * its same-name type, else on a new type with the sender's price (P:11674-11680, owner Q91 a); an itki writes its Ziyan
+ * row (P:11688); an alış with money its «sərmayə» record `SR-NNN` (P:11682-11687).
+ */
+export function writeTaraMove(request: Request, body: TaraMoveBody) {
+  const preview = movePreview(body, request);
+  const type = db.taraTypes.find((item) => item.id === body.typeId);
+  if (!type) throw new Error('writeTaraMove without its checks');
+  const from = body.kind === 'alis' ? null : asLoc(body.from);
+  const to = preview.toOptions.length ? asLoc(body.to) : null;
+  const id = nextMoveId();
+  const seq = Number(id.slice(3));
+  // The prototype's default life of a new type is 5 years (P:7479).
+  const toFarm = farmOf(to);
+  let typeIdTo: string | undefined;
+  if ((body.kind === 'kocur' || body.kind === 'qayit') && toFarm && type.farmId !== toFarm) {
+    const same = db.taraTypes.find(
+      (item) => item.farmId === toFarm && fold(item.name.trim()) === fold(type.name.trim()),
+    );
+    if (same) typeIdTo = same.id;
+    else {
+      const created: TaraType = {
+        ...type,
+        id: `tt-${toFarm}-${String(seq)}`,
+        farmId: toFarm,
+        note: '',
+        lifeYears: 5,
+        active: true,
+      };
+      db.taraTypes = [...db.taraTypes, created];
+      typeIdTo = created.id;
+    }
+  }
+  const user = userFromRequest(request);
+  db.taraMoves = [
+    ...db.taraMoves,
+    {
+      id,
+      kind: body.kind,
+      typeId: type.id,
+      ...(typeIdTo ? { typeIdTo } : {}),
+      qtyMilli: body.qtyMilli,
+      date: body.date,
+      from,
+      to,
+      depozit: body.depositQepik && body.depositQepik > 0 ? body.depositQepik : null,
+      note: body.note.trim(),
+      who: user?.name ?? '',
+      createdAt: new Date().toISOString(),
+    },
+  ];
+  const qtyText = `${String(body.qtyMilli / 1000)} ${type.unit}`;
+  // An itki writes a Ziyan row «Tara itkisi — …» (P:11688).
+  if (body.kind === 'itki') {
+    db.writeOffs = [
+      ...db.writeOffs,
+      {
+        id: `zy-${id}`,
+        farmId: farmOf(from) ?? type.farmId,
+        businessDate: body.date,
+        category: 'OTHER',
+        parcelId: null,
+        description: `Tara itkisi — ${qtyText} ${type.name}${from ? ` (${labelOf(from)})` : ''}: ${body.note.trim()}`,
+        quantityMilli: body.qtyMilli,
+        unit: type.unit,
+        value: preview.value,
+        reason: body.note.trim(),
+        materialId: null,
+        machineId: null,
+        createdByName: user?.name ?? null,
+        createdAt: new Date().toISOString(),
+      },
+    ];
+  }
+  // An alış with money: a «sərmayə» record on the receiving farm, category «Tara — {name}» (P:11682-11687); the
+  // category is a system one, so no picker lists it.
+  let capexDocNo: string | null = null;
+  if (body.kind === 'alis' && body.money) {
+    const farmId = toFarm ?? type.farmId;
+    const categoryId = `fc-${farmId}-tara-${type.id}`;
+    if (!FINANCE_CATEGORIES.some((item) => item.id === categoryId)) {
+      FINANCE_CATEGORIES.push({
+        id: categoryId,
+        farmId,
+        name: `Tara — ${type.name}`,
+        kind: 'SYSTEM',
+      });
+    }
+    capexDocNo = nextFinanceDocNo('SR');
+    const record: FinanceEvent = {
+      id: `ev-sr-${capexDocNo.slice(3)}`,
+      farmId,
+      docNo: capexDocNo,
+      kind: 'CAPEX',
+      categoryId,
+      partyId: body.money.partyId,
+      amount: body.money.amountQepik,
+      payment: body.money.payment,
+      businessDate: body.date,
+      machineId: null,
+      lines: null,
+      note: `Tara alışı — ${qtyText} (${id})`,
+      lateReason: null,
+      objectGroup: null,
+      isExport: false,
+      dest: null,
+      phiReason: null,
+      shipReminderDays: null,
+      shipmentIds: null,
+      lotIds: null,
+      purchaseLotId: null,
+      product: null,
+      quantityGram: null,
+      dueDate: body.money.payment === 'OWED' ? body.money.dueDate : null,
+      assignedById: body.money.assignedById,
+      paidById: body.money.payment === 'PAID' ? body.money.paidById : null,
+      status: 'CONFIRMED',
+      voidReason: null,
+      createdAt: new Date().toISOString(),
+      createdById: user?.id ?? null,
+    };
+    db.financeEvents = [record, ...db.financeEvents];
+  }
+  return { id, lossRecorded: body.kind === 'itki', capexDocNo };
 }
 
 export const taraHandlers = [
@@ -535,94 +754,16 @@ export const taraHandlers = [
     return ok(movePreview(body.data, request));
   }),
 
-  // «Qəbzi yaz» (P:11665-11692): the receipt, a kocur's receiving-farm type, an itki's Ziyan row; audit «tara qəbzi».
+  // «Qəbzi yaz» (P:11665-11692): the receipt, a kocur's or qayıt's receiving-farm type, an itki's Ziyan row, an alış's
+  // Sərmayə record; audit «tara qəbzi».
   http.post(`${v1}/tara/receipts`, async ({ request }) => {
     const denied = guard(request, WRITERS);
     if (denied) return denied;
     const parsed = moveBody.safeParse(await request.json());
     if (!parsed.success) return apiError(422, 'VALIDATION', 'Invalid receipt');
-    const body = parsed.data;
-    const preview = movePreview(body, request);
-    const error = moveError(body, preview);
-    if (error) return apiError(422, 'VALIDATION', error, { rule: 'R-54' });
-    const type = db.taraTypes.find((item) => item.id === body.typeId);
-    if (!type) return apiError(404, 'NOT_FOUND', 'Tara type not found');
-    const from = body.kind === 'alis' ? null : asLoc(body.from);
-    const to = preview.toOptions.length ? asLoc(body.to) : null;
-    const sides = [farmOf(from), farmOf(to)].filter((farm): farm is string => !!farm);
-    const scope = scopeOf(request);
-    if (sides.some((farm) => !scope.includes(farm))) {
-      return apiError(403, 'FORBIDDEN_SCOPE', 'Farm outside the user scope');
-    }
-    // A period lock on a farm side, else on the type's farm (P:11673).
-    const lockFarms = sides.length ? sides : [type.farmId];
-    if (lockFarms.some((farm) => isLocked(farm, body.date))) return locked(lockFarms, body.date);
-    const seq = Math.max(0, ...db.taraMoves.map((move) => Number(move.id.slice(3)))) + 1;
-    const id = `TA-${String(seq).padStart(3, '0')}`;
-    // A transfer into another farm lands on its same-name type, else on a new type with the sender's price
-    // (P:11674-11680); the prototype's default life is 5 years (P:7479).
-    const toFarm = farmOf(to);
-    let typeIdTo: string | undefined;
-    if (body.kind === 'kocur' && toFarm && type.farmId !== toFarm) {
-      const same = db.taraTypes.find(
-        (item) => item.farmId === toFarm && fold(item.name.trim()) === fold(type.name.trim()),
-      );
-      if (same) typeIdTo = same.id;
-      else {
-        const created: TaraType = {
-          ...type,
-          id: `tt-${toFarm}-${String(seq)}`,
-          farmId: toFarm,
-          note: '',
-          lifeYears: 5,
-          active: true,
-        };
-        db.taraTypes = [...db.taraTypes, created];
-        typeIdTo = created.id;
-      }
-    }
-    const user = userFromRequest(request);
-    db.taraMoves = [
-      ...db.taraMoves,
-      {
-        id,
-        kind: body.kind,
-        typeId: type.id,
-        ...(typeIdTo ? { typeIdTo } : {}),
-        qtyMilli: body.qtyMilli,
-        date: body.date,
-        from,
-        to,
-        depozit: body.depositQepik && body.depositQepik > 0 ? body.depositQepik : null,
-        note: body.note.trim(),
-        who: user?.name ?? '',
-        createdAt: new Date().toISOString(),
-      },
-    ];
-    // An itki writes a Ziyan row «Tara itkisi — …» (P:11688).
-    if (body.kind === 'itki') {
-      const qtyText = `${String(body.qtyMilli / 1000)} ${type.unit}`;
-      db.writeOffs = [
-        ...db.writeOffs,
-        {
-          id: `zy-${id}`,
-          farmId: farmOf(from) ?? type.farmId,
-          businessDate: body.date,
-          category: 'OTHER',
-          parcelId: null,
-          description: `Tara itkisi — ${qtyText} ${type.name}${from ? ` (${labelOf(from)})` : ''}: ${body.note.trim()}`,
-          quantityMilli: body.qtyMilli,
-          unit: type.unit,
-          value: preview.value,
-          reason: body.note.trim(),
-          materialId: null,
-          machineId: null,
-          createdByName: user?.name ?? null,
-          createdAt: new Date().toISOString(),
-        },
-      ];
-    }
-    return ok({ id, lossRecorded: body.kind === 'itki' });
+    const refusal = taraMoveRefusal(request, parsed.data);
+    if (refusal) return refusal;
+    return ok(writeTaraMove(request, parsed.data));
   }),
 
   // «Aktiv» / «Deaktiv» (P:11489-11491); the backend writes the audit «aktivləşdirildi / deaktiv edildi».

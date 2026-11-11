@@ -45,7 +45,13 @@ import {
 import { FORM_INPUT, FORM_LABEL, SEG, SEG_OFF, SEG_ON } from '../formInput';
 import { useQuickParty } from '../hooks/useQuickParty';
 import { isMoney } from '../schemas';
-import type { IncomePayment, IncomePreview, IncomePreviewRequest, IncomeRequest } from '../types';
+import type {
+  IncomePayment,
+  IncomePreview,
+  IncomePreviewRequest,
+  IncomeRequest,
+  TaraIncomePending,
+} from '../types';
 import { isLotOk, lotStateFor, NO_LOTS, type LotState } from '../lotTake';
 import { IncomeLotBlock } from './IncomeLotBlock';
 import { RetroDateNote } from './MoneyFormNotes';
@@ -137,10 +143,16 @@ function phiText(phi: NonNullable<IncomePreview['phi']>, isExport: boolean, t: T
  */
 export function IncomeDrawer({
   activeFarmId,
+  tara,
   onClose,
 }: {
   /** null = «Bütün bağlar»: the user's first farm. */
   activeFarmId: string | null;
+  /**
+   * A pending «qaldı» tara receipt (P:11663-11670): «Xidmət / Digər gəlir» with the value, the party and the note; the
+   * save writes the receipt with the income (P:15713-15725), closing without a save writes neither (P:8486-8490).
+   */
+  tara?: TaraIncomePending | undefined;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
@@ -148,17 +160,18 @@ export function IncomeDrawer({
   const user = useCurrentUser();
   const save = useCreateIncomeMutation();
   const [clientUuid] = useState(() => crypto.randomUUID());
-  const [isSale, setIsSale] = useState(true);
-  const [farmId, setFarmId] = useState(activeFarmId ?? user.farms[0]?.id ?? '');
-  const [date, setDate] = useState(todayIso());
+  const [isSale, setIsSale] = useState(!tara);
+  const [farmId, setFarmId] = useState(tara?.farmId ?? activeFarmId ?? user.farms[0]?.id ?? '');
+  // The tara income opens without a date, like the prototype (owner Q92 a).
+  const [date, setDate] = useState(tara ? '' : todayIso());
   const [categoryId, setCategoryId] = useState('');
-  const [amount, setAmount] = useState('');
+  const [amount, setAmount] = useState(tara ? String(tara.amount / QEPIK_PER_MANAT) : '');
   const [productKey, setProductKey] = useState('');
   const [productName, setProductName] = useState('');
   const [quantity, setQuantity] = useState('');
   const [price, setPrice] = useState('');
   const [isExport, setIsExport] = useState(false);
-  const [partyId, setPartyId] = useState('');
+  const [partyId, setPartyId] = useState(tara?.party?.id ?? '');
   const [destCountry, setDestCountry] = useState('');
   const [destMarket, setDestMarket] = useState('');
   const [payment, setPayment] = useState<IncomePayment>('PAID');
@@ -168,7 +181,7 @@ export function IncomeDrawer({
   const [advance, setAdvance] = useState('');
   const [receivedById, setReceivedById] = useState('');
   const [phiReason, setPhiReason] = useState('');
-  const [note, setNote] = useState('');
+  const [note, setNote] = useState(tara?.note ?? '');
   const [errors, setErrors] = useState<Errors>({});
   const [isAddingParty, setIsAddingParty] = useState(false);
   const [lots, setLots] = useState<LotState>(NO_LOTS);
@@ -276,6 +289,15 @@ export function IncomeDrawer({
     (employees.data ?? []).filter((person) => person.active && person.canReceive !== false),
   );
   const customerOptions = toOptions(customers.data ?? []);
+  // The tara party stays offered on its farm, also when it is no customer (P:11667).
+  const taraParty = tara?.party;
+  if (
+    taraParty &&
+    farmId === tara.farmId &&
+    !customerOptions.some((o) => o.value === taraParty.id)
+  ) {
+    customerOptions.push({ value: taraParty.id, label: taraParty.name });
+  }
   const varieties = [
     ...new Map(
       parcels.parcels.flatMap((parcel) =>
@@ -378,6 +400,11 @@ export function IncomeDrawer({
 
   // One request at a time (owner rule 2026-11-09): held from the click to the answer.
   const inFlight = useInFlight();
+  // Closed without a save: a pending tara receipt is dropped with its notice (P:8486-8490).
+  const cancel = () => {
+    if (tara) toast.success(t('finance.incomeForm.taraDropped'));
+    onClose();
+  };
   const submit = () => {
     if (!canSave || !previewBody) return;
     const late = figures.dueLateDays !== null;
@@ -406,10 +433,15 @@ export function IncomeDrawer({
       ...(figures.phi ? { phiReason: phiReason.trim() } : {}),
       ...(needsReceiver ? { receivedById } : {}),
       ...(note.trim() ? { note: note.trim() } : {}),
+      ...(tara ? { taraMove: tara.move } : {}),
     };
     return save.mutateAsync(body, {
       onSuccess: (record) => {
-        toast.success(t('finance.incomeForm.saved', { docNo: record.docNo }));
+        toast.success(
+          tara
+            ? t('finance.incomeForm.taraSaved')
+            : t('finance.incomeForm.saved', { docNo: record.docNo }),
+        );
         onClose();
       },
       onError: handleError,
@@ -440,7 +472,7 @@ export function IncomeDrawer({
     <Drawer
       open
       // A pending save keeps the drawer: its answer (toast, field errors) needs it mounted.
-      onOpenChange={(open) => !open && !inFlight.pending && !quickCustomer.isPending && onClose()}
+      onOpenChange={(open) => !open && !inFlight.pending && !quickCustomer.isPending && cancel()}
       width="wide"
       title={t('finance.incomeForm.title')}
       description={t('finance.incomeForm.subtitle')}
@@ -449,7 +481,7 @@ export function IncomeDrawer({
           <Button
             variant="secondary"
             size="lg"
-            onClick={onClose}
+            onClick={cancel}
             disabled={inFlight.pending || quickCustomer.isPending}
           >
             {t('common.actions.cancel')}

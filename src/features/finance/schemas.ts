@@ -265,6 +265,38 @@ export const expenseLinkStateSchema = z.object({
   }),
 });
 
+const taraPartySchema = z.object({ id: z.string(), name: z.string() }).nullable();
+
+/**
+ * A «Tara qəbzi» satış with the maya toggle (P:11691, S3 B11d2): the receipt is written, then the Məsrəf drawer opens
+ * prefilled, as router state `{ taraExpense }`; amounts in qepik.
+ */
+export const taraExpenseStateSchema = z.object({
+  taraExpense: z.object({
+    farmId: z.string(),
+    date: z.string(),
+    categoryId: z.string().nullable(),
+    party: taraPartySchema,
+    amount: z.number().int(),
+    note: z.string(),
+  }),
+});
+
+/**
+ * A «Tara qəbzi» qaldı with the income toggle (P:11663-11670, P:15713-15725, S3 B11d2): nothing is written yet; the Gəlir
+ * drawer opens prefilled with the receipt pending, as router state `{ taraIncome }`. `move` is the receipt request the
+ * backend writes together with the income (AN-90); finance passes it on unread.
+ */
+export const taraIncomeStateSchema = z.object({
+  taraIncome: z.object({
+    farmId: z.string(),
+    party: taraPartySchema,
+    amount: z.number().int(),
+    note: z.string(),
+    move: z.record(z.string(), z.unknown()),
+  }),
+});
+
 /** Göndərmələr tabs (P:12359): open, closed («Sonlandırılmış»), all. */
 export const shipmentStatusSchema = z.enum(['OPEN', 'CLOSED', 'ALL']);
 

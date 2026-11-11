@@ -42,6 +42,7 @@ import { lineValue, materialOf } from '../materials';
 import { harvestDoneOn, VARIETIES, withCounts } from '../plantings';
 import { apiError, noContent, ok, page } from '../respond';
 import { guard, userFromRequest } from '../session';
+import { taraMoveBody, taraMoveRefusal, writeTaraMove } from './tara';
 
 // Mock of the finance reads (PLAN-finance FN-8, 3.09 S9:170-177; FINANCE_SPEC section 4). Names beyond the quoted
 // `description` / `what` of the cashbook are (inferred, AN-105); the all-farms total and the last kassa count are
@@ -1106,6 +1107,8 @@ const incomeBody = incomePreviewBody.extend({
   receivedById: z.string().nullish(),
   note: z.string().nullish(),
   clientUuid: z.string(),
+  /** A pending «qaldı» tara receipt written with this income (P:15713-15725, S3 B11d2). */
+  taraMove: z.unknown().optional(),
 });
 type IncomeData = z.infer<typeof incomeBody>;
 type IncomePreviewData = z.infer<typeof incomePreviewBody>;
@@ -4113,7 +4116,19 @@ export const financeHandlers = [
     if (denied) return denied;
     const body = incomeBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
-    return recordIncome(request, body.data, false);
+    if (body.data.taraMove === undefined || db.createdByClient.has(body.data.clientUuid)) {
+      return recordIncome(request, body.data, false);
+    }
+    // The receipt and the income are one write: both checks first, then both records (P:15713-15725).
+    const move = taraMoveBody.safeParse(body.data.taraMove);
+    if (!move.success || move.data.kind !== 'qaldi') {
+      return apiError(422, 'VALIDATION', 'Invalid tara receipt');
+    }
+    const refusal = taraMoveRefusal(request, move.data);
+    if (refusal) return refusal;
+    const answer = recordIncome(request, body.data, false);
+    if (answer.status === 201) writeTaraMove(request, move.data);
+    return answer;
   }),
   // AN-123 (inferred path): the Maya tab.
   http.get(`${v1}/finance/maya/overview`, ({ request }) => {

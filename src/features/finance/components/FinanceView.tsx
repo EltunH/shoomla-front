@@ -1,5 +1,5 @@
 import { FileOutput, Plus } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
@@ -26,9 +26,9 @@ import { ShipmentsView } from './ShipmentsView';
 import { StorageLotDialog } from './StorageLotDialog';
 import { StorageLotForm } from './StorageLotForm';
 import { StorageLotsView } from './StorageLotsView';
-import { expenseLinkStateSchema } from '../schemas';
+import { expenseLinkStateSchema, taraExpenseStateSchema, taraIncomeStateSchema } from '../schemas';
 import type { TopUp } from './MoneyFormNotes';
-import type { ExpenseLink, InterFarmPair } from '../types';
+import type { ExpenseLink, InterFarmPair, TaraExpensePrefill, TaraIncomePending } from '../types';
 import { fromScaled, QEPIK_PER_MANAT } from '@/features/field-work';
 import { todayIso } from '@/features/plantings';
 
@@ -100,9 +100,9 @@ export function FinanceView() {
   // One drawer at a time: «Sahibkar qoyuluşu yaz» swaps the money drawer for a prefilled kassa one (P:15606).
   const [drawer, setDrawer] = useState<
     | { kind: 'cash'; topUp?: TopUp; returnOf?: InterFarmPair }
-    | { kind: 'expense'; link?: ExpenseLink }
+    | { kind: 'expense'; link?: ExpenseLink; tara?: TaraExpensePrefill }
     | { kind: 'capex' }
-    | { kind: 'income' }
+    | { kind: 'income'; tara?: TaraIncomePending }
     | { kind: 'writeOff' }
     | { kind: 'lot' }
     | null
@@ -121,17 +121,37 @@ export function FinanceView() {
   // (React's «adjust state on change»), not again on a reload.
   const location = useLocation();
   const navigate = useNavigate();
-  const [seenKey, setSeenKey] = useState(location.key);
+  // A «Tara qəbzi» arrives from another module: its prefill is read on the first render too (S3 B11d2).
+  const [seenKey, setSeenKey] = useState<string | null>(() =>
+    taraExpenseStateSchema.safeParse(location.state).success ||
+    taraIncomeStateSchema.safeParse(location.state).success
+      ? null
+      : location.key,
+  );
   if (location.key !== seenKey) {
     setSeenKey(location.key);
     const link = expenseLinkStateSchema.safeParse(location.state);
+    // A «Tara qəbzi» satış or qaldı hands its prefill here (P:11667, P:11691; S3 B11d2).
+    const taraExpense = taraExpenseStateSchema.safeParse(location.state);
+    const taraIncome = taraIncomeStateSchema.safeParse(location.state);
     if (link.success && permissions.canWrite) {
       setDrawer({ kind: 'expense', link: link.data.expenseFor });
       // A just-created lot's card lives here, not in the tab: it closes with the move to Məsrəf.
       setCreatedLot(null);
+    } else if (taraExpense.success && permissions.canWrite) {
+      setDrawer({ kind: 'expense', tara: taraExpense.data.taraExpense });
+    } else if (taraIncome.success && permissions.canWrite) {
+      setDrawer({ kind: 'income', tara: taraIncome.data.taraIncome });
     }
   }
   const subtitle = SUBTITLE[tab];
+  // A tara prefill is used once: the history entry drops it, so a reload or Back / Forward never opens it again.
+  const hasTaraState = drawer !== null && 'tara' in drawer && drawer.tara !== undefined;
+  useEffect(() => {
+    if (hasTaraState && location.state !== null) {
+      void navigate({ search: location.search }, { replace: true, state: null });
+    }
+  }, [hasTaraState, location.state, location.search, navigate]);
 
   // «Bütün bağlar»: one date when every farm has the same lock, else «Kilid: bağ-bağ» (P:15937).
   const lockDates = useFarmLockDates(farmId ? [farmId] : farms.map((farm) => farm.id));
@@ -291,10 +311,11 @@ export function FinanceView() {
         <ExpenseDrawer
           activeFarmId={farmId}
           link={drawer.link}
+          tara={drawer.tara}
           onClose={() => {
             setDrawer(null);
             // The target stays in the history entry: Back / Forward must not open it again.
-            if (drawer.link) {
+            if (drawer.link || drawer.tara) {
               void navigate({ search: location.search }, { replace: true, state: null });
             }
           }}
@@ -321,7 +342,17 @@ export function FinanceView() {
         <WriteOffRecordDialog activeFarmId={farmId} onClose={() => setDrawer(null)} />
       )}
       {drawer?.kind === 'income' && (
-        <IncomeDrawer activeFarmId={farmId} onClose={() => setDrawer(null)} />
+        <IncomeDrawer
+          activeFarmId={farmId}
+          tara={drawer.tara}
+          onClose={() => {
+            setDrawer(null);
+            // A pending tara receipt must not come back with Back / Forward (P:8486-8490).
+            if (drawer.tara) {
+              void navigate({ search: location.search }, { replace: true, state: null });
+            }
+          }}
+        />
       )}
       {drawer?.kind === 'capex' && (
         <CapexDrawer

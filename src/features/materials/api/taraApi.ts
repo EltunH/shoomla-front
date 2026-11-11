@@ -214,16 +214,45 @@ const movePreviewSchema = z.object({
   /** The open deposit of the «Haradan» party (qepik); null when «Haradan» is no party. */
   openDeposit: z.number().int().nullable(),
   depositOver: z.boolean(),
+  /**
+   * satış / qaldı with a value (S3 B11d2): what the Məsrəf or Gəlir drawer is prefilled with (P:11667, P:11691) — the
+   * number the next receipt gets (the pending «qaldı» note names it), the «Hara» (satış) or «Haradan» (qaldı) party as a
+   * registry party (null when none matches) and, for satış, the farm's «Qablaşdırma» expense category.
+   */
+  moneyLink: z
+    .object({
+      nextId: z.string(),
+      party: z.object({ id: z.string(), name: z.string() }).nullable(),
+      categoryId: z.string().nullable(),
+    })
+    .nullable(),
 });
 export type TaraMovePreview = z.infer<typeof movePreviewSchema>;
 
+/** The alış «Pul qeydi — SƏRMAYƏ» block (P:6244-6275): the backend writes the `SR-NNN` record with the receipt. */
+export type TaraMoveMoney = {
+  amountQepik: number;
+  partyId: string | null;
+  payment: 'PAID' | 'OWED';
+  dueDate: string | null;
+  assignedById: string;
+  paidById: string | null;
+};
 export type CreateTaraMoveRequest = Omit<TaraMoveDraft, 'farmId'> & {
   farmId: string | null;
   date: string;
   note: string;
+  money?: TaraMoveMoney;
 };
-/** `POST /v1/tara/receipts` (AN-90, inferred): the `TA-NNN` number and whether an itki wrote its Ziyan row. */
-const createdMoveSchema = z.object({ id: z.string(), lossRecorded: z.boolean() });
+/**
+ * `POST /v1/tara/receipts` (AN-90, inferred): the `TA-NNN` number, whether an itki wrote its Ziyan row and the `SR-NNN`
+ * of an alış money record.
+ */
+const createdMoveSchema = z.object({
+  id: z.string(),
+  lossRecorded: z.boolean(),
+  capexDocNo: z.string().nullable(),
+});
 
 export type TaraReceiptFilters = {
   q: string;
@@ -350,14 +379,18 @@ export function useTaraMovePreviewQuery(body: TaraMoveDraft) {
   });
 }
 
-/** «Qəbzi yaz» (P:11665-11692): every tara list re-reads; an itki also writes a Ziyan row (finance write-offs). */
+/**
+ * «Qəbzi yaz» (P:11665-11692): every tara list re-reads; an itki also writes a Ziyan row, an alış a Sərmayə record
+ * (finance lists).
+ */
 export function useCreateTaraMove() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (body: CreateTaraMoveRequest) => taraApi.createMove(body),
     onSuccess: (created) => {
       void queryClient.invalidateQueries({ queryKey: materialKeys.all });
-      if (created.lossRecorded) void queryClient.invalidateQueries({ queryKey: financeKeys.all });
+      if (created.lossRecorded || created.capexDocNo)
+        void queryClient.invalidateQueries({ queryKey: financeKeys.all });
     },
   });
 }

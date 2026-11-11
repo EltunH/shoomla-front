@@ -19,6 +19,8 @@ import type {
   shipmentCardSchema,
   shipmentFiguresSchema,
   expenseLinkStateSchema,
+  taraExpenseStateSchema,
+  taraIncomeStateSchema,
   storageLotCardSchema,
   storageLotOptionsSchema,
   storageLotPreviewSchema,
@@ -209,6 +211,10 @@ export type StorageLotRequest = Omit<StorageLotPreviewRequest, 'payment'> & {
 export type StorageLotFilters = { status: StorageLotStatus | null; q: string };
 export type ExpenseLinkState = z.infer<typeof expenseLinkStateSchema>;
 export type ExpenseLink = ExpenseLinkState['expenseFor'];
+export type TaraExpenseState = z.infer<typeof taraExpenseStateSchema>;
+export type TaraExpensePrefill = TaraExpenseState['taraExpense'];
+export type TaraIncomeState = z.infer<typeof taraIncomeStateSchema>;
+export type TaraIncomePending = TaraIncomeState['taraIncome'];
 export type ShipmentStatus = z.infer<typeof shipmentStatusSchema>;
 export type ShipmentList = z.infer<typeof shipmentListSchema>;
 export type ShipmentRow = ShipmentList['rows'][number];
@@ -375,6 +381,8 @@ export type IncomeRequest = IncomePreviewRequest & {
   receivedById?: string;
   note?: string;
   clientUuid: string;
+  /** A pending «qaldı» tara receipt (S3 B11d2, AN-90): the backend writes it together with this income. */
+  taraMove?: Record<string, unknown>;
 };
 export type SaleList = z.infer<typeof saleListSchema>;
 /** Table columns the backend sorts by (P:8937). */

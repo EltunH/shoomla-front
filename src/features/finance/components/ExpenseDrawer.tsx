@@ -40,6 +40,7 @@ import type {
   ExpensePayment,
   ExpensePreviewRequest,
   ExpenseRequest,
+  TaraExpensePrefill,
 } from '../types';
 import { LotLinks, LotOptions } from './LotLinks';
 import { OverdraftBox, RetroDateNote, type TopUp } from './MoneyFormNotes';
@@ -111,6 +112,7 @@ const newLine = (): Line => ({
 export function ExpenseDrawer({
   activeFarmId,
   link,
+  tara,
   onClose,
   onTopUp,
 }: {
@@ -118,6 +120,8 @@ export function ExpenseDrawer({
   activeFarmId: string | null;
   /** «+ Xərc əlavə et» of a load or lot card: its farm, the Logistika category and the target linked (P:16015, P:12267). */
   link?: ExpenseLink | undefined;
+  /** A «Tara qəbzi» satış with the maya toggle (P:11691): «Qablaşdırma», the buyer, the value, the date and the note. */
+  tara?: TaraExpensePrefill | undefined;
   onClose: () => void;
   onTopUp: (topUp: TopUp) => void;
 }) {
@@ -126,13 +130,17 @@ export function ExpenseDrawer({
   const user = useCurrentUser();
   const save = useCreateExpenseMutation();
   const [clientUuid] = useState(() => crypto.randomUUID());
-  const [farmId, setFarmId] = useState(link?.farmId ?? activeFarmId ?? user.farms[0]?.id ?? '');
-  const [date, setDate] = useState(todayIso());
+  const [farmId, setFarmId] = useState(
+    link?.farmId ?? tara?.farmId ?? activeFarmId ?? user.farms[0]?.id ?? '',
+  );
+  const [date, setDate] = useState(tara?.date ?? todayIso());
   // null = the backend's first category, like the prototype's «Əməliyyat» default (P:16436).
-  const [categoryId, setCategoryId] = useState<string | null>(link?.categoryId ?? null);
-  const [partyId, setPartyId] = useState('');
+  const [categoryId, setCategoryId] = useState<string | null>(
+    link?.categoryId ?? tara?.categoryId ?? null,
+  );
+  const [partyId, setPartyId] = useState(tara?.party?.id ?? '');
   const [isSplit, setIsSplit] = useState(false);
-  const [amount, setAmount] = useState('');
+  const [amount, setAmount] = useState(tara ? String(tara.amount / QEPIK_PER_MANAT) : '');
   const [lines, setLines] = useState<Line[]>(() => [newLine()]);
   const [payment, setPayment] = useState<ExpensePayment>('PAID');
   const [assignedById, setAssignedById] = useState('');
@@ -143,7 +151,7 @@ export function ExpenseDrawer({
         docNo: link.docNo,
       })
     : '';
-  const [note, setNote] = useState(linkNote);
+  const [note, setNote] = useState(tara?.note ?? linkNote);
   const [shipmentIds, setShipmentIds] = useState<string[]>(
     link?.kind === 'SHIPMENT' ? [link.id] : [],
   );
@@ -295,6 +303,11 @@ export function ExpenseDrawer({
     value: party.id,
     label: party.name,
   }));
+  // The tara buyer is a customer (P:11691): it stays offered while the drawer is on its farm.
+  const taraParty = tara?.party;
+  if (taraParty && farmId === tara.farmId && !partyOptions.some((o) => o.value === taraParty.id)) {
+    partyOptions.push({ value: taraParty.id, label: taraParty.name });
+  }
   const categoryOptions = (categories.data ?? []).map((category) => ({
     value: category.id,
     label: category.name,
