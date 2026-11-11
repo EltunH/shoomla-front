@@ -1778,6 +1778,36 @@
         "SURPLUS": "Artıq yazıldı — anbar artırıldı"
       }
     },
+    "tara": {
+      "newReceipt": "Yeni tara qəbzi",
+      "count": "Sayım",
+      "newType": "Tara növü",
+      "intro": "Hərəkət yalnız qəbzlə («Yeni tara qəbzi» — yuxarı sağda) — düzəliş əks qəbzdir; sayımda cəmi yazırsınız, fərqi sistem tapır.",
+      "needFarm": "Əvvəl bağ seçin — tara növləri bağa məxsusdur («Bütün bağlar» yalnız baxışdır).",
+      "empty": {
+        "title": "Hələ tara balansı yoxdur",
+        "text": "Əvvəl «+ Tara növü» ilə növləri reyestrdən əlavə edin (bim, yeşik, palet…), sonra «Yeni qəbz» → Alış ilə başlanğıc sayı yazın."
+      },
+      "types": {
+        "title": "Tara növləri",
+        "farm": "· {{farm}}",
+        "allFarms": "· bütün bağlar",
+        "subtitle": "Hər bağın öz növü və qiyməti — qiymət itki/maya hesabına gedir",
+        "none": "Növ yoxdur — «+ Tara növü» ilə əlavə edin (məs. bim, yeşik, palet).",
+        "columns": {
+          "name": "AD",
+          "count": "SAYI",
+          "price": "QİYMƏT"
+        },
+        "split": "bağda {{inFarm}} · kənarda {{out}}",
+        "on": "Aktiv",
+        "off": "Deaktiv",
+        "activated": "{{name}} aktivləşdi",
+        "deactivated": "{{name}} deaktiv edildi",
+        "edit": "Redaktə",
+        "delete": "Sil (yalnız qəbzsiz növ)"
+      }
+    },
     "transfer": {
       "title": "Anbarlararası transfer — {{name}}",
       "subtitle": "Yalnız «anbarda» qalıq daşınır; partiya öz alış qiymətini aparır — maya düz qalır.",

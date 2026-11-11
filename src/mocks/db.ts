@@ -23,6 +23,7 @@ import {
   type Payment,
 } from './finance';
 import { seedDisposals, seedPurchases, seedStockBatches } from './materials';
+import { seedTaraMoves, seedTaraTypes } from './tara';
 import type { ManualWriteOff, ShipmentClosure } from './finance';
 import {
   seedLossReasons,
@@ -116,6 +117,9 @@ export const db = {
   createdByClient: new Map<string, string>(),
   /** Trellis stock «sahədə» records written by the kvartal wizard (AN-128); the seed has none. */
   fieldMaterials: seedFieldMaterials(),
+  /** Tara types and `TA-` receipts (AN-90, S3 B11). */
+  taraTypes: seedTaraTypes(),
+  taraMoves: seedTaraMoves(),
 };
 
 export type FieldMaterial = {
@@ -231,6 +235,8 @@ export function resetMockDb() {
   db.tokens.clear();
   db.createdByClient.clear();
   db.fieldMaterials = seedFieldMaterials();
+  db.taraTypes = seedTaraTypes();
+  db.taraMoves = seedTaraMoves();
   Object.assign(FARM_SETTINGS, seedFarmSettings());
 }
 

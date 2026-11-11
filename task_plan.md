@@ -472,6 +472,13 @@ Status: in_progress (owner 2026-11-08 answered Q25-Q69 and N1-N6, `MORNING_QUEST
 4. S3 group B (`docs/inventory/drafts/A4-group-b-status.md`): B0 AN rows, then B1.., with N2 a (registry import /
    export on the mock), N3 a (bell hidden, check the prototype matrix first), N4 a (live trees next to capacity), N5 a
    (term per farm), N6 a (M-04 / FW-14 imports on the mock); N1 a waits for Phase SA. Status: in_progress (started 2026-11-09)
+   Done through B10 (2026-11-11, `a58ee33`). B11 Tara (M-02, AN-90; owner Q49 a, maps `wiki/prototype/Materials Tara
+Logic.md`, `Materials Tara Modals Logic.md`), one inventory + gate per slice:
+   - B11a model, mock seed, segment «Tara», intro / empty, «Tara növləri» table (Logic §1-§6, §9). Status: pending
+   - B11b «Balans — kimdə nə var» + type distribution and location detail modals (Logic §8, Modals §1-§2). Status: pending
+   - B11c «Qəbz jurnalı» + receipt detail (Logic §10, Modals §3). Status: pending
+   - B11d «Tara qəbzi» form (Modals §4). Status: pending
+   - B11e «Tara sayımı», type form, delete, stale balance, «Bağlararası köçürmə» (Logic §7, Modals §5-§8). Status: pending
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 

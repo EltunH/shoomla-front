@@ -1778,6 +1778,36 @@
         "SURPLUS": "Surplus recorded — stock increased"
       }
     },
+    "tara": {
+      "newReceipt": "New tara receipt",
+      "count": "Count",
+      "newType": "Tara type",
+      "intro": "Every move is a receipt («New tara receipt», top right) — a correction is a reverse receipt; in a count you write the total, the system finds the difference.",
+      "needFarm": "Pick an orchard first — tara types belong to an orchard («All orchards» is view only).",
+      "empty": {
+        "title": "No tara balance yet",
+        "text": "First add the types with «+ Tara type» (bin, crate, pallet…), then write the opening count with «New receipt» → Purchase."
+      },
+      "types": {
+        "title": "Tara types",
+        "farm": "· {{farm}}",
+        "allFarms": "· all orchards",
+        "subtitle": "Each orchard has its own types and prices — the price goes into loss / cost price",
+        "none": "No type — add one with «+ Tara type» (e.g. bin, crate, pallet).",
+        "columns": {
+          "name": "NAME",
+          "count": "COUNT",
+          "price": "PRICE"
+        },
+        "split": "in orchard {{inFarm}} · outside {{out}}",
+        "on": "Active",
+        "off": "Inactive",
+        "activated": "{{name}} activated",
+        "deactivated": "{{name}} deactivated",
+        "edit": "Edit",
+        "delete": "Delete (only a type without receipts)"
+      }
+    },
     "transfer": {
       "title": "Transfer between stores — {{name}}",
       "subtitle": "Only «in stock» quantity moves; each batch keeps its purchase price — cost stays right.",

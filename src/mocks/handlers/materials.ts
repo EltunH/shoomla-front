@@ -31,10 +31,10 @@ import { guard, seesMoney, userFromRequest } from '../session';
 // AN-81). The batches read is also the field-work complete modal's (`state=IN_STOCK`, AN-61).
 const v1 = `${env.apiBaseUrl}/v1`;
 /** MATERIALS read: Operator is READ_ONLY and gets no money (PMt:13, PMt:47); disposals read (inferred). */
-const READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'OPERATOR', 'VIEWER'];
+export const READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'OPERATOR', 'VIEWER'];
 /** Purchases (and the catalogue, PMt:47) are read with FINANCE READ. */
 const FINANCE_READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'VIEWER'];
-const WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
+export const WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
 
 const fieldMoveBody = z.object({ quantityMilli: z.number().int().nonnegative().nullish() });
 const purchaseBody = z.object({
@@ -103,14 +103,14 @@ const kassaOf = (farmId: string) =>
  * The farms a read covers: the `farmId` asked for, or without one («Bütün bağlar», owner Q47 b) every farm of the
  * user's scope (an empty scope = the whole organisation). NOT IN BACKEND YET (AN-92): `farmId` is required there.
  */
-function farmsOf(request: Request) {
+export function farmsOf(request: Request) {
   const farmId = params(request).get('farmId');
   if (farmId) return FARMS.filter((farm) => farm.id === farmId);
   const scope = userFromRequest(request)?.farmIds ?? [];
   return FARMS.filter((farm) => scope.length === 0 || scope.includes(farm.id));
 }
 
-function paged(rows: unknown[], request: Request) {
+export function paged(rows: unknown[], request: Request) {
   const pageNumber = Math.max(1, Number(params(request).get('page') ?? 1));
   const limit = Math.min(100, Math.max(1, Number(params(request).get('limit') ?? 20)));
   const start = (pageNumber - 1) * limit;

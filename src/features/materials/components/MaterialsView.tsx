@@ -1,4 +1,4 @@
-import { FileOutput, Plus } from 'lucide-react';
+import { ClipboardCheck, FileOutput, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
@@ -9,6 +9,8 @@ import { Button, Callout, ComingSoon, PageHeader } from '@/shared/ui';
 import { materialPermissions } from '../permissions';
 import { PurchaseDrawer } from './PurchaseDrawer';
 import { StockView } from './StockView';
+import { TaraView } from './TaraView';
+import { useStockViewStore } from '../store/useStockViewStore';
 
 /** Segment button of «Anbar» / «Tara» (P:2855-2865, style P:11288). */
 const segmentClasses = (isOn: boolean) =>
@@ -16,6 +18,10 @@ const segmentClasses = (isOn: boolean) =>
     'px-4 py-2 text-compact font-bold',
     isOn ? 'bg-brand-600 text-white' : 'bg-surface text-muted',
   );
+
+/** «Sayım» / «Tara növü» on the segment row (P:2904-2905). */
+const SEGMENT_ACTION =
+  'inline-flex items-center gap-[6px] rounded-[9px] border border-border bg-surface px-[14px] py-[9px] text-compact font-semibold text-ink-2';
 
 /** «Materiallar & Anbar» screen (MATERIALS_SPEC section 8.1): header, segment, the one-farm rule and tab «Anbar». */
 export function MaterialsView() {
@@ -28,6 +34,10 @@ export function MaterialsView() {
   const canPurchase = permissions.canWrite && farmId !== null;
   const [isBuying, setIsBuying] = useState(false);
   const [isExportOpen, setIsExportOpen] = useState(false);
+  // The segment survives a farm switch and a module round trip (`matTab`, P:6971, gate B10b G-2).
+  const tab = useStockViewStore((state) => state.tab);
+  const setView = useStockViewStore((state) => state.set);
+  const isTara = tab === 'tara';
 
   return (
     <>
@@ -47,7 +57,16 @@ export function MaterialsView() {
               <FileOutput aria-hidden className="size-[15px]" />
               {t('materials.export')}
             </Button>
-            {canPurchase && (
+            {/* On Tara the primary is «Yeni tara qəbzi» for writers (P:8686, P:16758); its form is S3 B11d (AN-90). */}
+            {isTara && permissions.canWrite && (
+              <ComingSoon>
+                <Button size="page" disabled>
+                  <Plus aria-hidden className="size-[15px]" />
+                  {t('materials.tara.newReceipt')}
+                </Button>
+              </ComingSoon>
+            )}
+            {!isTara && canPurchase && (
               <Button size="page" onClick={() => setIsBuying(true)}>
                 <Plus aria-hidden className="size-[15px]" />
                 {t('materials.purchase')}
@@ -57,16 +76,45 @@ export function MaterialsView() {
         }
       />
       {!permissions.canWrite && <Callout className="mb-[14px]">{t('common.readOnlyRole')}</Callout>}
-      <div className="mb-[14px] inline-flex overflow-hidden rounded-[10px] border border-border bg-surface">
-        <button type="button" aria-pressed className={segmentClasses(true)}>
-          {t('materials.tabs.stock')}
-        </button>
-        {/* Tara (N1) has no backend design yet (S7:243, AN-90; Q49 a). */}
-        <ComingSoon>
-          <button type="button" disabled aria-pressed={false} className={segmentClasses(false)}>
+      <div className="mb-[14px] flex flex-wrap items-center gap-[10px]">
+        <div className="inline-flex overflow-hidden rounded-[10px] border border-border bg-surface">
+          <button
+            type="button"
+            aria-pressed={!isTara}
+            onClick={() => setView({ tab: 'stock' })}
+            className={segmentClasses(!isTara)}
+          >
+            {t('materials.tabs.stock')}
+          </button>
+          {/* Tara (N1, AN-90) against the mock first (owner Q49 a). */}
+          <button
+            type="button"
+            aria-pressed={isTara}
+            onClick={() => setView({ tab: 'tara' })}
+            className={segmentClasses(isTara)}
+          >
             {t('materials.tabs.tara')}
           </button>
-        </ComingSoon>
+        </div>
+        {isTara && permissions.canWrite && (
+          <>
+            <span className="flex-1" />
+            {/* «Sayım» and «Tara növü» (P:2904-2905) open the count and the type form of S3 B11e (AN-90). */}
+            <ComingSoon>
+              <button type="button" disabled className={SEGMENT_ACTION}>
+                <ClipboardCheck aria-hidden className="size-[14px] text-brand-700" />
+                <span className="text-brand-700">{t('materials.tara.count')}</span>
+              </button>
+            </ComingSoon>
+            {/* The type form is S3 B11e (AN-90). */}
+            <ComingSoon>
+              <button type="button" disabled className={SEGMENT_ACTION}>
+                <Plus aria-hidden className="size-[14px]" />
+                {t('materials.tara.newType')}
+              </button>
+            </ComingSoon>
+          </>
+        )}
       </div>
       {farmId === null && permissions.canWrite && (
         <Callout tone="info" className="mb-[14px]">
@@ -75,12 +123,21 @@ export function MaterialsView() {
       )}
       {/* key: another farm (or «Bütün bağlar») starts with fresh dialogs; the cards and the search live in
           `useStockViewStore` and survive it (map §2, gate B10b G-1). */}
-      <StockView
-        key={farmId ?? 'all'}
-        farmId={farmId}
-        seesMoney={permissions.seesMoney}
-        canWrite={canPurchase}
-      />
+      {isTara ? (
+        <TaraView
+          key={farmId ?? 'all'}
+          farmId={farmId}
+          farmName={farm?.name ?? null}
+          canWrite={permissions.canWrite}
+        />
+      ) : (
+        <StockView
+          key={farmId ?? 'all'}
+          farmId={farmId}
+          seesMoney={permissions.seesMoney}
+          canWrite={canPurchase}
+        />
+      )}
       {isExportOpen && (
         <ExportDrawer
           initialType="anbar"

@@ -5,6 +5,8 @@ import type { MachineClass, MaterialCategory, StockSummary } from '../types';
 type StockState = keyof StockSummary['states'];
 
 type StockView = {
+  /** Segment «Anbar» / «Tara» (`matTab`, P:6971, P:11746). */
+  tab: 'stock' | 'tara';
   /** Store category card (`matCat`, P:11121). */
   category: MaterialCategory | null;
   /** Texnika / Aqreqat card: the register mirror (`matCat` texnika / aqreqat, P:11125). */
@@ -15,7 +17,13 @@ type StockView = {
   search: string;
 };
 
-const EMPTY: StockView = { category: null, machine: null, stateFilter: null, search: '' };
+const EMPTY: StockView = {
+  tab: 'stock',
+  category: null,
+  machine: null,
+  stateFilter: null,
+  search: '',
+};
 
 /**
  * The Anbar view kept for the session like the prototype's state: a farm switch (P:8652 writes only `activeFarm`) and

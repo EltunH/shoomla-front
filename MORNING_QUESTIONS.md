@@ -870,3 +870,14 @@ Letters refer to each question's default (a) and alternatives (b, c).
   Baxış sees Sahib's filters). A farm switch and a module round trip keep them in both (P:8652).
 - Default applied: a) a sign-out clears them, for the reason the owner gave in Q66 b for the field-work journal (one
   user's filters and search are not shown to the next). Alternative: b) keep them, as the prototype.
+
+### Q88 - S3 B11a: Tara prices for a role without money; the phone type row - OPEN (default applied)
+
+- Added 2026-11-11 (S3 B11a, inventory `docs/inventory/drafts/materials-tara-types.md` I-20, I-21, AN-90).
+- Prototype: the Tara tab shows type prices, values and deposits to every role that sees it, the Operator too
+  (`canSeeMoney` gates only the header «İmport», map §4). The app hides money from roles without finance read
+  (R-63; the Anbar tab already does). On a phone the prototype's type row is 584 wide inside a 360 card: the
+  «Aktiv» toggle and the edit / delete icons are cut off and cannot be reached.
+- Default applied: a) the backend sends no tara price / value / deposit to a role without money (R-63), the cell reads
+  empty; b) on a phone the row wraps so its buttons stay visible. Alternatives: a2) show tara prices to every reader;
+  b2) copy the clipped row.

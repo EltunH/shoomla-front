@@ -48,16 +48,7 @@ test('page shows the header with «Alış» and the Anbar / Tara segment', async
   expect(screen.queryByText(t('common.readOnlyRole'))).not.toBeInTheDocument();
 });
 
-test('Tara segment is shown disabled with the «tezliklə» hint', async () => {
-  signInAs('sahib@shoomla.az');
-  renderApp(MODULE_PATHS.materials);
-  await findHeading();
-  const tara = screen.getByRole('button', { name: t('materials.tabs.tara') });
-  expect(tara).toBeDisabled();
-  const hint = tara.parentElement!;
-  expect(hint).toHaveAttribute('title', t('common.soon'));
-  expect(within(hint).getByText(t('common.soon'))).toBeInTheDocument();
-});
+// The Tara segment is built in S3 B11a: `materialsTaraTypes.test.tsx`.
 
 test('«Bütün bağlar» is view only and offers no purchase', async () => {
   signInAs('sahib@shoomla.az');
