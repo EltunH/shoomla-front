@@ -1,9 +1,10 @@
 # Inventory: land - «Bağlar & Torpaq» list: «Meyvə · Sort», variety band, per-group paging (S3 B12b)
 
-Status: draft (2026-11-12, built; own live run done, gate pending)
+Status: complete
 Split 2026-11-12 from the B12 draft (docs/inventory/drafts/land-list-b12.md, renamed to this file); B12a (I-1 .. I-9)
 is docs/inventory/land-list-b12a.md.
-Gate: docs/inventory/gates/land-list-b12b.md
+Gate: docs/inventory/gates/land-list-b12b.md (round 1 fail: G-1, G-2, G-5 fixed `5f81d9b`, G-3, G-4, G-8 fixed, G-6 / G-7 kept;
+round 2 pass)
 Scope: audit `docs/AUDIT_2026-11-03.md` LND-08 (per-group paging), LND-10 («Meyvə · Sort» column and variety band);
 status draft `docs/inventory/drafts/A4-group-b-status.md` item 13.
 Prototype: P:777-817 (desktop ledger), P:819-851 (phone cards), P:10595 (`kvSortsL`), P:10866-10878 (rows),

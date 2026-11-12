@@ -1,0 +1,2 @@
+closed: ["ALMA BAĞI x:16 w:358 m:2px 2px 9px gap:11 above:DIV Böyük Bağ","ARMUD BAĞI x:16 w:358 m:20px 2px 9px gap:20 above:SECTION ALMA BAĞI"]
+first button clicked: ["ALMA BAĞI x:16 w:358 m:2px 2px 9px gap:11 above:DIV Böyük Bağ","ARMUD BAĞI x:16 w:358 m:20px 2px 9px gap:20 above:SECTION ALMA BAĞI"]
