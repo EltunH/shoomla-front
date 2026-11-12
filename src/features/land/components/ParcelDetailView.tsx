@@ -5,7 +5,8 @@ import { Link, Navigate, useNavigate } from 'react-router';
 import { useCurrentUser } from '@/features/auth';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { MODULE_PATHS } from '@/shared/config/routes';
-import { Badge, Button, Callout, Card, ErrorState, ListSkeleton } from '@/shared/ui';
+import { isApiError } from '@/shared/api';
+import { Button, Callout, Card, ErrorState, ListSkeleton } from '@/shared/ui';
 import { useParcelQuery, useParcelTenureQuery } from '../api/useLandQueries';
 import { useParcelLabel } from '../hooks/useParcelLabel';
 import { useProductName } from '../hooks/useProductName';
@@ -15,6 +16,7 @@ import { ArchiveParcelDialog } from './ArchiveParcelDialog';
 import { LakesCard } from './LakesCard';
 import { useCreateParcelWizard } from '../hooks/useCreateParcelWizard';
 import { LandHeader } from './LandHeader';
+import { LandView } from './LandView';
 import { ParcelAttributes } from './ParcelAttributes';
 import { ParcelHistory } from './ParcelHistory';
 import { ParcelRowGroups } from './ParcelRowGroups';
@@ -86,7 +88,6 @@ function ParcelDetail({ parcel, farmName, canWrite, plantings }: ParcelDetailPro
   const product = useProductName(parcel.farmId)(parcel.productId);
   const tenure = useParcelTenureQuery(parcel.farmId, parcel.id);
   const [dialog, setDialog] = useState<Dialog>('none');
-  const isArchived = parcel.status === 'ARCHIVED';
 
   return (
     <>
@@ -98,9 +99,8 @@ function ParcelDetail({ parcel, farmName, canWrite, plantings }: ParcelDetailPro
             <h2 className="flex items-center gap-2 text-card-title font-bold text-ink">
               <Sprout aria-hidden className="size-[17px] text-brand-600" />
               {label} · {product}
-              {isArchived && <Badge>{t('land.archived.badge')}</Badge>}
             </h2>
-            {canWrite && !isArchived && (
+            {canWrite && (
               <div className="ms-auto flex flex-wrap gap-2">
                 {plantings.onAddPlanting && (
                   <Button
@@ -178,17 +178,33 @@ type LoaderProps = {
   plantings: ParcelPlantingSlots;
 };
 
+/**
+ * A parcel the active orchard does not hold (another orchard's, deleted, typed) shows the orchard list with the URL
+ * kept, so a switch back reopens the detail; an archived one goes to the list (prototype `selKvL` P:10599-10600,
+ * archive clears `landSel` P:13244; F-B12-3).
+ */
 function ParcelDetailLoader({ farmId, farmName, parcelId, canWrite, plantings }: LoaderProps) {
   const query = useParcelQuery(farmId, parcelId);
-  if (query.isPending) return <ListSkeleton rows={6} />;
-  if (query.isError) return <ErrorState error={query.error} onRetry={() => void query.refetch()} />;
+  const create = useCreateParcelWizard(farmId);
+  if (query.data?.status === 'ARCHIVED') return <Navigate to={MODULE_PATHS.orchards} replace />;
+  if (isApiError(query.error) && query.error.code === 'NOT_FOUND') return <LandView />;
   return (
-    <ParcelDetail
-      parcel={query.data}
-      farmName={farmName}
-      canWrite={canWrite}
-      plantings={plantings}
-    />
+    <>
+      <LandHeader onCreate={canWrite ? create.open : undefined} />
+      {query.isPending ? (
+        <ListSkeleton rows={6} />
+      ) : query.isError ? (
+        <ErrorState error={query.error} onRetry={() => void query.refetch()} />
+      ) : (
+        <ParcelDetail
+          parcel={query.data}
+          farmName={farmName}
+          canWrite={canWrite}
+          plantings={plantings}
+        />
+      )}
+      {create.wizard}
+    </>
   );
 }
 
@@ -204,24 +220,22 @@ export function ParcelDetailView({
   const { role } = useCurrentUser();
   const { farm } = useSelectedFarm();
   const { canWrite, canOpenDetail } = landPermissions(role);
-  const create = useCreateParcelWizard(farm?.id ?? null);
 
   if (!canOpenDetail) return <Navigate to={MODULE_PATHS.orchards} replace />;
-  return (
-    <>
-      <LandHeader onCreate={canWrite && farm ? create.open : undefined} />
-      {farm ? (
-        <ParcelDetailLoader
-          farmId={farm.id}
-          farmName={farm.name}
-          parcelId={parcelId}
-          canWrite={canWrite}
-          plantings={plantings}
-        />
-      ) : (
+  if (!farm)
+    return (
+      <>
+        <LandHeader onCreate={undefined} />
         <Callout tone="info">{t('land.allFarmsNotice')}</Callout>
-      )}
-      {create.wizard}
-    </>
+      </>
+    );
+  return (
+    <ParcelDetailLoader
+      farmId={farm.id}
+      farmName={farm.name}
+      parcelId={parcelId}
+      canWrite={canWrite}
+      plantings={plantings}
+    />
   );
 }

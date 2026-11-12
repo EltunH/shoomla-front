@@ -1,15 +1,18 @@
 # Inventory: land - parcel detail URL and an orchard switch (follow-up F-B12-3)
 
-Status: draft (2026-11-12, both sides measured live while the F-B12-2 gate ran; no code yet)
+Status: built (2026-11-12, session 12; gate round 1 next)
 Gate: docs/inventory/gates/land-detail-switch.md
+Tests: src/test/landDetailSwitch.test.tsx (6: B-1 / B-3, B-2, B-4, B-9 seen red before the build; B-5 and B-10 guard
+the kept behaviour, green before and after).
 Scope: follow-up F-B12-3 (`task_plan.md`, gate B12b round 2 note O-1): on a parcel detail URL an orchard switch shows
 «Məlumat yüklənmədi · Qeyd tapılmadı». Prototype: `selKvL` P:10599-10601 (map `wiki/prototype/Land Kvartal Detail
-Logic.md` row `selKvL`). App: src/features/land/components/ParcelDetailView.tsx, src/pages/ParcelPage.tsx.
+Logic.md` row `selKvL`), archive confirm P:13238-13244. App: src/features/land/components/ParcelDetailView.tsx,
+src/pages/ParcelPage.tsx.
 
 ## Live runs
 
 Prototype `scripts/parity/s3-b12/detail-switch-proto.mjs [width] [farm] [other farm]` (owner data, QA-SEZON first
-kvartal open), 1280 and 390 alike:
+kvartal open), 1280 and 390 alike (re-run session 12):
 
 | step                              | prototype                                                      |
 | --------------------------------- | -------------------------------------------------------------- |
@@ -19,7 +22,8 @@ kvartal open), 1280 and 390 alike:
 | back to QA-SEZON                  | the same kvartal detail again (`landSel` is kept)              |
 | «Bütün bağlar»                    | the same kvartal detail stays (orchard in scope)               |
 
-App `scripts/parity/s3-b12/detail-switch-app.mjs [width] [login] [parcel id] [farm] [other farm]`, 1280 and 390 alike:
+App before the build (session 11), `scripts/parity/s3-b12/detail-switch-app.mjs [width] [login] [parcel id] [farm]
+[other farm]`, 1280 and 390 alike:
 
 | step                                    | app                                                          |
 | --------------------------------------- | ------------------------------------------------------------ |
@@ -28,31 +32,53 @@ App `scripts/parity/s3-b12/detail-switch-app.mjs [width] [login] [parcel id] [fa
 | back to Sezon Bağı                      | the same detail again                                        |
 | sahib@ /orchards/f1k1 → «Bütün bağlar»  | `land.allFarmsNotice` callout (OQ-2 c, AN-22)                |
 
+App after the build (session 12), 1280 and 390 alike:
+
+| step                                                               | app                                                                        | script                                               |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------- | ---------------------------------------------------- |
+| sezon@ /orchards/f4k1 → Böyük Bağ                                  | Böyük Bağ list «Bağ 1 · Parsel 43 · 34,4 ha», URL stays /orchards/f4k1     | detail-switch-app.mjs                                |
+| → back to Sezon Bağı                                               | the same detail again                                                      | detail-switch-app.mjs                                |
+| sahib@ /orchards/f1k1 → Şamaxı Bağı → back → «Bütün bağlar»        | Şamaxı list «Parsel 4 · 9,6 ha», detail again, all-orchards notice         | detail-switch-app.mjs 1280 sahib@shoomla.az f1k1 ... |
+| sahib@, every Şamaxı parcel archived, /orchards/f1k1 → Şamaxı Bağı | empty card «Bu bağda hələ parsel yoxdur» (1280: 984 × 246, 390: 362 × 265) | detail-switch-empty.mjs [width]                      |
+| then the URL of archived f2k1                                      | redirected to /orchards, Şamaxı list (empty card)                          | detail-switch-empty.mjs                              |
+| sezon@ /orchards/nope                                              | Sezon Bağı list, URL stays /orchards/nope                                  | detail-switch-app.mjs [width] sezon@shoomla.az nope  |
+| list after the switch against the same list opened at /orchards    | 0 differences in every visible element of main (430 at 1280, 388 at 390)   | detail-switch-geo.mjs [width]                        |
+
 ## Behaviour table
 
-| id  | input / state                                                   | expected                                                                                                    | source                   |
-| --- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------ |
-| B-1 | detail URL open, switch to another orchard with parcels         | that orchard's list (KPI row, ledger / cards), no error; URL stays                                          | P:10600, live            |
-| B-2 | detail URL open, switch to an orchard without parcels           | that orchard's empty card (F-B12-1 body)                                                                    | P:10600, live            |
-| B-3 | then back to the parcel's orchard                               | the same parcel detail again                                                                                | P:10599 (`landSel` kept) |
-| B-4 | detail URL of a parcel id that does not exist (typed / deleted) | the orchard's list (`selKvL` null), not an error                                                            | P:10600                  |
-| B-5 | detail read fails with another error (500, network)             | error state with «Yenidən cəhd et» stays (app rule, no prototype state)                                     | n-a                      |
-| B-6 | «Bütün bağlar» on a detail URL                                  | prototype keeps the detail; app keeps its all-orchards notice (owner OQ-2 c, AN-22)                         | P:10598, OQ-2            |
-| B-7 | list-only role (aqronom@, operator@) on a detail URL            | redirected to the list (unchanged)                                                                          | ParcelDetailView.tsx:209 |
-| B-8 | phone 390                                                       | same as B-1 .. B-4                                                                                          | live                     |
-| B-9 | archived parcel id on a detail URL                              | not verified yet: prototype refuses archived (`kvArch`, P:10600); read the app's archived-detail rule first | P:10600                  |
+| id   | input / state                                                   | expected                                                                              | source                   |
+| ---- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------ |
+| B-1  | detail URL open, switch to another orchard with parcels         | that orchard's list (KPI row, ledger / cards), no error; URL stays                    | P:10600, live            |
+| B-2  | detail URL open, switch to an orchard without parcels           | that orchard's empty card (F-B12-1 body)                                              | P:10600, live            |
+| B-3  | then back to the parcel's orchard                               | the same parcel detail again                                                          | P:10599 (`landSel` kept) |
+| B-4  | detail URL of a parcel id that does not exist (typed / deleted) | the orchard's list (`selKvL` null), not an error                                      | P:10600                  |
+| B-5  | detail read fails with another error (503, network)             | error state with «Yenidən cəhd et» stays (app rule, no prototype state)               | n-a                      |
+| B-6  | «Bütün bağlar» on a detail URL                                  | prototype keeps the detail; app keeps its all-orchards notice (owner OQ-2 c, AN-22)   | P:10598, OQ-2            |
+| B-7  | list-only role (aqronom@, operator@) on a detail URL            | redirected to the list (unchanged)                                                    | ParcelDetailView.tsx:224 |
+| B-8  | phone 390                                                       | same as B-1 .. B-4                                                                    | live                     |
+| B-9  | archived parcel id on a detail URL                              | the list, at /orchards (prototype `kvArch` → `selKvL` null; archive clears `landSel`) | P:10600, P:13244         |
+| B-10 | «Sil» → «Arxivə göndər» on the detail                           | toast «… arxivə göndərildi», the list at /orchards, no second history entry           | P:13244                  |
+
+App rule read for B-9 (session 12): since iteration 1 (`f9d4d6d`, no prototype source) an archived parcel opened as a
+read-only detail with an «Arxivdə» badge, reachable only by a typed URL, browser history or a finance write-off row
+link (`ArchivedParcels` has no detail link). The prototype never opens it, so the badge and its key
+`land.archived.badge` are gone with this build.
 
 ## Elements
 
-| id  | element                                                  | prototype     | status  | where / why (app)                                  |
-| --- | -------------------------------------------------------- | ------------- | ------- | -------------------------------------------------- |
-| I-1 | a parcel the active orchard does not hold shows the list | P:10599-10600 | pending | ParcelDetailView.tsx:184 renders ErrorState on 404 |
-| I-2 | the URL keeps the parcel, so a switch back reopens it    | P:10599       | pending | already so (live)                                  |
-| I-3 | «Bütün bağlar» on a detail URL                           | P:10598       | pending | api-need AN-22 (org-wide parcel reads), OQ-2 c     |
+| id  | element                                                  | prototype        | status   | where / why (app)                                                                            |
+| --- | -------------------------------------------------------- | ---------------- | -------- | -------------------------------------------------------------------------------------------- |
+| I-1 | a parcel the active orchard does not hold shows the list | P:10599-10600    | built    | src/features/land/components/ParcelDetailView.tsx:190 (`NOT_FOUND` → `LandView`, URL kept)   |
+| I-2 | the URL keeps the parcel, so a switch back reopens it    | P:10599          | built    | src/features/land/components/ParcelDetailView.tsx:190 (no navigation on the 404; live B-3)   |
+| I-3 | «Bütün bağlar» on a detail URL                           | P:10598          | api-need | AN-22 (org-wide parcel reads), OQ-2 c; src/features/land/components/ParcelDetailView.tsx:225 |
+| I-4 | an archived parcel URL shows the list                    | P:10600, P:13244 | built    | src/features/land/components/ParcelDetailView.tsx:189 (`Navigate` replace to the list)       |
 
 ## Notes for the build
 
-- 404 (`NOT_FOUND`) from the farm-scoped detail read is the only signal that the parcel is outside the active orchard;
-  other errors keep the ErrorState. Check `shouldRetry` in src/shared/api/queryClient.ts does not retry the 404.
-- Count every way into a detail URL (ledger, card, finder, global search, alerts, plantings «Bağlar & Torpaq»
-  link) and run B-1 from each before the gate.
+- `shouldRetry` (src/shared/api/queryClient.ts:8) retries only `NETWORK` / `UNAVAILABLE`, so the 404 answers at once.
+- Every way into a detail URL uses `ROUTES.parcel` into the one route `/orchards/:parcelId` (src/app/router.tsx:87):
+  ledger link (ParcelTable.tsx:44), phone card (ParcelCardList.tsx:110), wizard create (useCreateParcelWizard.tsx:23),
+  plantings panel link (ParcelPlantingPanel.tsx:314), finance write-off row (WriteOffDialogs.tsx:159). No global search
+  or alert links to a parcel exist in the app. B-1 was run live from the ledger (1280) and the card (390).
+- The detail loader now owns the header and the create wizard, because the 404 branch renders the whole `LandView`
+  (its own header); `ParcelDetailView` keeps the role redirect and the all-orchards notice.

@@ -289,8 +289,7 @@
       "restore": "Restore",
       "restoreTitle": "Restore «{{label}}» from the archive?",
       "restoreText": "The parcel goes back to the active list and is offered again for work and planting.",
-      "restored": "«{{label}}» restored from the archive",
-      "badge": "Archived"
+      "restored": "«{{label}}» restored from the archive"
     },
     "detail": {
       "size": "Size",

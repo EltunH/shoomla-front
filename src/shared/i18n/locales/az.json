@@ -289,8 +289,7 @@
       "restore": "Geri qaytar",
       "restoreTitle": "«{{label}}» arxivdən qaytarılsın?",
       "restoreText": "Kvartal yenidən aktiv siyahıya qayıdacaq və iş, əkmə seçimlərində görünəcək.",
-      "restored": "«{{label}}» arxivdən qaytarıldı",
-      "badge": "Arxivdə"
+      "restored": "«{{label}}» arxivdən qaytarıldı"
     },
     "detail": {
       "size": "Ölçü",
