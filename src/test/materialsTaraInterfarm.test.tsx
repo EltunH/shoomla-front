@@ -278,3 +278,91 @@ test('R-1: tara figures print raw with a dot (P:11476-11587): the journal «1.5 
   // 5 Bim + 1.5 yeşik.
   expect(words(balance.getByRole('button', { name: /^Aaf Meyvə MMC/ }))).toContain('6.5 ədəd');
 });
+
+test('G-1 a: «Qaytar» of an off holder type keeps and saves that type (P:11446 `_ttOfF`, P:11674)', async () => {
+  db.taraTypes = db.taraTypes.map((type) =>
+    type.id === 'tt-f2-box' ? { ...type, active: false } : type,
+  );
+  const { user } = await openTara('sahib@shoomla.az', 'f2');
+  const form = await openReturn(user, 'Plastik yeşik');
+  const type = form.getByRole('combobox', { name: /^Tara növü/ });
+  await waitFor(() => expect(save(form)).toBeEnabled());
+  expect(type).toHaveValue('tt-f2-box');
+  expect(within(type).getByRole('option', { selected: true })).toHaveTextContent('Plastik yeşik');
+  expect(qty(form)).toHaveValue(10);
+  await user.click(save(form));
+  expect(await screen.findByText('TA-035 yazıldı')).toBeVisible();
+  expect(db.taraMoves.find((move) => move.id === 'TA-035')).toMatchObject({
+    typeId: 'tt-f2-box',
+    typeIdTo: 'tt-f1-box',
+    ret: true,
+  });
+  await waitFor(async () =>
+    expect(await rows()).not.toContain('Plastik yeşik Quba Bağı-dan köçürülüb 10 ədəd Qaytar'),
+  );
+});
+
+test('G-1 b: a derived type switch (another «Haradan» farm) clears the «Qaytar» link like a picked type (P:11774)', async () => {
+  const bodies: unknown[] = [];
+  server.events.on('request:start', ({ request }) => {
+    if (request.method === 'POST' && request.url.endsWith('/v1/tara/receipts'))
+      void request
+        .clone()
+        .json()
+        .then((body) => bodies.push(body));
+  });
+  const { user } = await openTara('sahib@shoomla.az', 'f2');
+  const form = await openReturn(user, 'Plastik yeşik');
+  await user.click(form.getByRole('combobox', { name: /^Haradan/ }));
+  await user.click(await screen.findByRole('option', { name: 'Quba Bağı' }));
+  await waitFor(() =>
+    expect(form.getByRole('combobox', { name: /^Tara növü/ })).toHaveValue('tt-f1-box'),
+  );
+  await user.click(form.getByRole('combobox', { name: /^Hara\b/ }));
+  await user.click(await screen.findByRole('option', { name: 'Şamaxı Bağı' }));
+  await waitFor(() => expect(save(form)).toBeEnabled());
+  await user.click(save(form));
+  expect(await screen.findByText('TA-035 yazıldı')).toBeVisible();
+  const move = db.taraMoves.find((item) => item.id === 'TA-035');
+  expect(move).toMatchObject({ typeId: 'tt-f1-box', from: 'f:f1', to: 'f:f2' });
+  expect(move?.ret).toBeFalsy();
+  expect(bodies[0]).not.toHaveProperty('typeIdTo');
+  expect(bodies[0]).not.toHaveProperty('ret');
+  server.events.removeAllListeners();
+});
+
+test('G-2: with a pair but no balance place the empty card comes before the block (P:3015 before P:3021)', async () => {
+  db.taraMoves = [
+    {
+      id: 'TA-001',
+      kind: 'kocur',
+      typeId: 'tt-f2-box',
+      typeIdTo: 'tt-f1-box',
+      qtyMilli: 3000,
+      date: '2026-10-01',
+      from: 'f:f2',
+      to: 'f:f1',
+      depozit: null,
+      note: '',
+      who: 'Elçin Şəfa',
+      createdAt: '2026-10-01T09:00:00',
+    },
+    {
+      id: 'TA-002',
+      kind: 'itki',
+      typeId: 'tt-f1-box',
+      qtyMilli: 3000,
+      date: '2026-10-02',
+      from: 'f:f1',
+      to: null,
+      depozit: null,
+      note: 'Sındı',
+      who: 'Elçin Şəfa',
+      createdAt: '2026-10-02T09:00:00',
+    },
+  ];
+  await openTara();
+  const card = await screen.findByText(t('materials.tara.empty.title'));
+  const heading = await screen.findByRole('heading', { name: TITLE });
+  expect(card.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+});

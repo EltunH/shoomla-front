@@ -984,3 +984,15 @@ Letters refer to each question's default (a) and alternatives (b, c).
   touch phone (not verified on a real device) Android Chrome may open the on-screen keyboard at that moment.
 - Default applied: a) the focus goes to «Ad» on every device. Alternative: b) «Ad» only with a mouse / trackpad; on a
   touch screen the focus stays on the dialog (no keyboard until the user taps «Ad»).
+
+### Q97 - S3 B11e2b: «Qaytar» of a tara type the holder farm switched off
+
+Context: Şamaxı holds 10 Plastik yeşik moved from Quba and turns its own «Plastik yeşik» type «Deaktiv»; «Qaytar» on
+the inter-farm row still returns that type (P:11446 `_ttOfF`, P:11478, gate B11e2b G-1). The prototype saves the off
+type, but its «Tara növü» select shows the first active type («Bim · 5 ₼», live `gate-kocur-proto.mjs off` O2) because
+the off type is not among the options (P:11630), while the balance and value lines are the yeşik's.
+
+- a (default, built): the select shows the off type under its own name «Plastik yeşik · 3 ₼» for this return only.
+- b: copy the prototype exactly (the select reads the first active type, the receipt is the off type).
+
+Status: default a applied in S3 B11e2b; answer to confirm or change.

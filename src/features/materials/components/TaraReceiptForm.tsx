@@ -138,12 +138,19 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
   const [toFor, setToFor] = useState<Record<string, TaraMovePreview['toOptions']>>({});
   // Derived while rendering (React «adjusting state on a prop change»): each own answer is kept for the deposit rule and
   // the lists; a place in another farm takes that farm's same-name type, else its first (owner Q89 a, gate B11d1 G-6),
-  // and that type change clears a holder «Haradan» like a picked one (P:11774, gate B11d1 G-19).
+  // and that type change clears a holder «Haradan» and the «Qaytar» link like a picked one (P:11774, gate B11d1 G-19,
+  // B11e2b G-1). The «Qaytar» of an off holder type keeps it (`_ttOfF`, P:11446, gate B11e2b G-1).
+  const keepsLinkedType =
+    !!form.link && form.from === prefill.from && data?.type?.id === form.typeId;
   if (isOwnAnswer && lastAnswer !== data) {
     setLastAnswer(data);
     setFromFor({ ...fromFor, [fromKey]: data.fromOptions });
     setToFor({ ...toFor, [form.kind]: data.toOptions });
-    if (data.types.length && !data.types.some((type) => type.id === form.typeId)) {
+    if (
+      data.types.length &&
+      !keepsLinkedType &&
+      !data.types.some((type) => type.id === form.typeId)
+    ) {
       const name = data.type?.name.trim().toLocaleLowerCase('az');
       const next =
         data.types.find((type) => type.name.trim().toLocaleLowerCase('az') === name) ??
@@ -152,6 +159,7 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
         setForm({
           ...form,
           typeId: next.id,
+          link: null,
           ...(HOLDER_KINDS.includes(form.kind) ? { from: '' } : {}),
         });
     }
@@ -177,7 +185,10 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
   const failed = data ? firstError(form, qtyMilli, moneyQepik, data, fromList, toList) : null;
   const error = failed && t(`materials.tara.move.errors.${failed.key}`, failed.values);
   const canSave =
-    !!data && isFresh && error === null && data.types.some((type) => type.id === form.typeId);
+    !!data &&
+    isFresh &&
+    error === null &&
+    (keepsLinkedType || data.types.some((type) => type.id === form.typeId));
   // A holder list without a place hides «Haradan» (P:6230); the kind decides at once, the list comes with the answer and
   // stays while a typed figure is asked again.
   const fromShown =
@@ -355,7 +366,16 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
                     })
                   }
                 >
-                  {data.types.map((type) => (
+                  {/* An off holder type of the «Qaytar» shows under its own name (owner Q97 a; the prototype's
+                      select falls back to its first option, P:11630). */}
+                  {[
+                    ...data.types,
+                    ...(keepsLinkedType &&
+                    data.type &&
+                    !data.types.some((type) => type.id === form.typeId)
+                      ? [data.type]
+                      : []),
+                  ].map((type) => (
                     <option key={type.id} value={type.id}>
                       {type.price ? `${type.name} · ${formatMoney(type.price)}` : type.name}
                     </option>

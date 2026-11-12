@@ -315,8 +315,6 @@ export function TaraView({
           <ErrorState error={summary.error} onRetry={() => void summary.refetch()} />
         </div>
       )}
-      {/* «Bağlararası köçürmə» (P:3021-3047): «Bütün bağlar» is view only (owner OQ-2 c). */}
-      <TransferBlock farmId={farmId} onReturn={canWrite && farmId ? onTransferReturn : undefined} />
       {summary.data?.locationCount === 0 && (
         <div className="mb-4 rounded-card border border-dashed border-disabled bg-surface p-[26px] text-center">
           <p className="text-control font-semibold text-ink-2">{t('materials.tara.empty.title')}</p>
@@ -325,6 +323,8 @@ export function TaraView({
           </p>
         </div>
       )}
+      {/* «Bağlararası köçürmə» (P:3021-3047) under the empty card (P:3015, gate G-2): «Bütün bağlar» is view only (owner OQ-2 c). */}
+      <TransferBlock farmId={farmId} onReturn={canWrite && farmId ? onTransferReturn : undefined} />
       {/* «Balans — kimdə nə var» (P:3048-3072, map §8). */}
       {(summary.data?.locationCount ?? 0) > 0 && (
         <TaraBalanceBlock
