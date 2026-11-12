@@ -494,6 +494,15 @@ Logic.md`, `Materials Tara Modals Logic.md`), one inventory + gate per slice:
        - B11e2b «Bağlararası köçürmə» block (inventory `docs/inventory/materials-tara-interfarm.md`, I-1 .. I-6,
          B-1 .. B-19, R-1 raw tara figures; gate 2 rounds + closeout; owner Q97 default a). Status: complete (2026-11-12)
    - B11 Tara complete. Next: B12 Land list (draft `docs/inventory/drafts/land-list-b12.md`, proposed B12a / B12b).
+   - B12 Land list (LND-08, LND-09, LND-10, LND-12):
+     - B12a KPI «Bağ», tenure split, group totals (inventory `docs/inventory/land-list-b12a.md`, I-1 .. I-9; gate
+       round 1 fail fixed `5a488cb`, round 2 pass; owner Q98 open default a, Q99 filed default a).
+       Status: complete (2026-11-12)
+     - B12b «Meyvə · Sort» column, variety band, per-group paging (draft `docs/inventory/drafts/land-list-b12.md`
+       I-10 .. I-20, B-12 .. B-25; seed S-2 .. S-6). Status: pending
+     - F-B12-1 follow-up (gate B12a R2-1): the land empty card body against P:496-501: description line height 1.55,
+       button «İlk kvartalı yarat» padding 11px 20px 13.5px / 700 margin-top 4, text (audit LND-29). Shared
+       `EmptyState` / Button, older than B12a; do it with LND-29. Status: pending
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 

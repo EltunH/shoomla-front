@@ -53,14 +53,20 @@
 
 ## RESUME HERE (next session)
 
-Latest (2026-11-12, session 8, B12a in gate): S3 B12a (LND-12 KPI «Bağ» + tenure split, LND-09 group totals). Build
+Latest (2026-11-12, session 8, B12a complete): S3 B12a (LND-12 KPI «Bağ» + tenure split, LND-09 group totals). Build
 `8cd16e9`: rollup fields `orchardCount` / `ownedPercent` / `leasedPercent` (AN-158) in `LandKpis.tsx` (split bar,
 token `--color-info-bar` #38bdf8), group totals `GET /v1/parcels/groups` (AN-22, list RBAC, so Aqronom sees them, owner
-Q98 a) in the group headers of `ParcelTable.tsx` / `ParcelCardList.tsx` through `OrchardSummary`; mock rollup answers
+Q98 open, default a) in the group headers of `ParcelTable.tsx` / `ParcelCardList.tsx` through `OrchardSummary`; mock rollup answers
 f3 (seed S-1, was 404). Inventory docs/inventory/drafts/land-list-b12a.md (I-1 .. I-9, B-1 .. B-12, B-26, B-27), tests
 src/test/landListTotals.test.tsx (8; 7 seen red, B-26 proven by mutation), live script
 scripts/parity/s3-b12/kpi-geo.mjs `proto|app width [login] [farm]` + geo-sum.py; own live run 1280 / 390, all roles:
-equal to the prototype geometry. e2e 42/42 before round 1. Gate round 1 running.
+equal to the prototype geometry. e2e 42/42 before round 1. Gate round 1 fail: G-1 bug (empty card goes above the
+KPI row, P:496 before P:759), G-2 risk (Q98 cited as answered), nits G-3, G-4 (kept), q G-5 → owner Q99 (default a);
+fixed `5a488cb` (G-1 test seen red). Round 2 pass (nits R2-1 → follow-up F-B12-1 in task_plan, R2-2 stale wording,
+both fixed in the closeout commit). Inventory moved to docs/inventory/land-list-b12a.md (complete, 68 inventories).
+Lesson: when a slice adds a block to a screen with an empty state, check every block's order in that state. NEXT:
+B12b («Meyvə · Sort», band, per-group paging; draft docs/inventory/drafts/land-list-b12.md I-10 .. I-20, seed S-2 ..
+S-6, S-2 orchard all owned so B-4 of B12a runs live).
 
 Latest (2026-11-12, session 7, B11e2b complete): S3 B11e2b «Bağlararası köçürmə» complete. Build `6e2ea3b`
 (`TransferBlock` in `TaraView.tsx` from mock `GET /tara/transfers`, «Qaytar» → kocur receipt with `typeIdTo` / `ret` /
