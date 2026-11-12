@@ -53,6 +53,20 @@
 
 ## RESUME HERE (next session)
 
+Latest (2026-11-12, session 7, B11e2b complete): S3 B11e2b «Bağlararası köçürmə» complete. Build `6e2ea3b`
+(`TransferBlock` in `TaraView.tsx` from mock `GET /tara/transfers`, «Qaytar» → kocur receipt with `typeIdTo` / `ret` /
+note, R-1 raw tara figures `taraQty` / `taraRaw`), gate round 1 fail (G-1 off holder type, G-2 block order; nits G-3 ..
+G-8) fixed `1f9c525` with owner Q97 (default a), round 2 fail on G-9 (my G-1 keep rule broke on a kind change that
+empties «Haradan») closed in `b2528b5` (`docs/inventory/gates/materials-tara-interfarm.closeout.md`, Result: closed).
+Inventory docs/inventory/materials-tara-interfarm.md (complete, I-1 .. I-6, B-1 .. B-19, R-1; 67 complete inventories),
+tests src/test/materialsTaraInterfarm.test.tsx (15, each seen red), live scripts kocur-app.mjs, gate-kocur-_.mjs,
+gate2-kocur-_.mjs, r1-kocur-allfarms-y.mjs. Pushed `1839223` with the pre-push verify and e2e 42/42; wiki ingest
+follows as its own docs push. B11 Tara complete. B12 Land list draft `1839223`
+(docs/inventory/drafts/land-list-b12.md: I-1 .. I-20, B-1 .. B-27, split B12a KPI «Bağ» + tenure split + group totals /
+B12b variety column + band + per-group paging; seed needs S-1 .. S-7, incl. a real mock bug: the land rollup answers 404
+for Test Bağı f3, `src/mocks/handlers/land.ts:185`; owner question OQ-B12-1 default a, to file in MORNING_QUESTIONS at
+B12a start). NEXT: owner approval, then B12a. Kept nit G-7: B10a header «İxrac» is 34 high against the prototype's 36.
+
 Latest (2026-11-12, session 6, B11e2a complete): B11e2 split into B11e2a type form (I-1 .. I-14) and B11e2b
 «Bağlararası köçürmə» (K-1 .. K-6, draft docs/inventory/drafts/materials-tara-interfarm.md). B11e2a: build `0fdecf8`
 (`TaraTypeForm.tsx`, header «Tara növü», row pencil «Redaktə · {type}», mock `POST /tara/types/preview`,

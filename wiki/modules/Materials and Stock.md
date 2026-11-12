@@ -5,6 +5,18 @@ tags: [module, materials, stock]
 ---
 # Materials and Stock
 
+> **S3 B11e2b (2026-11-12): «Bağlararası köçürmə» (M-02, AN-90).** `TransferBlock` in `TaraView.tsx` (P:3021-3047,
+> P:11469-11479) reads `GET /v1/tara/transfers`: the backend nets every farm-to-farm `kocur` per pair and type (a
+> transfer back is a return) and answers the in rows held by the scope's farms, the out rows the active farm owns (none
+> in «Bütün bağlar») and qR = min(net, the holder's balance) as `returnMilli`. «Qaytar» (writers, one farm, OQ-25 a)
+> opens «Tara qəbzi» as kocur with `typeIdTo`, `ret` and the note «Qaytarma — {owner}-dan köçürülmüş tara» (P:11478); a
+> picked or derived type change clears the link (P:11774); an off holder type stays returnable and shows its own name
+> (owner Q97 default a); the block sits under the empty card (P:3015). Every tara figure now prints raw with a dot
+> (`taraQty` / `taraRaw`, P:11476-11587; the journal count difference keeps «−»). Inventory
+> `docs/inventory/materials-tara-interfarm.md` (gate 2 rounds + closeout), tests
+> `src/test/materialsTaraInterfarm.test.tsx` (15), live `scripts/parity/s3-b11/kocur-app.mjs width [write]`. B11 Tara is
+> complete; next B12 Land list (draft `docs/inventory/drafts/land-list-b12.md`).
+>
 > **S3 B11e2a (2026-11-12): Tara type form (M-02, AN-90).** `TaraTypeForm.tsx`: the header «Tara növü» (writers) opens
 > «Yeni tara növü · {farm}», the row pencil «Redaktə · {type}» opens «Tara növü — redaktə · {farm}» (P:6332-6382,
 > P:11709-11738); «Bütün bağlar» answers both with the error toast «Əvvəl bağ seçin …» (OQ-2 c). The backend answers the

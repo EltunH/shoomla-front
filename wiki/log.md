@@ -1,6 +1,6 @@
 ---
 type: log
-updated: 2026-11-11
+updated: 2026-11-12
 tags: [log]
 ---
 # Log
@@ -1119,6 +1119,19 @@ Back to [[index]].
 - Lesson: a side effect moved into an effect must depend only on the event that asks for it, never on a value that
   changes for other reasons (here `t`); store the finished text, not a key. And read a parity script's usage line before
   passing it arguments: two of my live runs measured the wrong side or width.
+
+## [2026-11-12] build | S3 B11e2b Tara inter-farm block (M-02)
+- Built `6e2ea3b` (11 tests seen red first): «Bağlararası köçürmə» from `GET /v1/tara/transfers` (AN-90), «Qaytar» opens
+  the kocur return with `typeIdTo` / `ret` / the return note; the stale B11a «Tezliklə» test removed; B11d1 I-27 built.
+  R-1: the live run found tara figures printed «1,50 ədəd» in the journal / balance while the prototype prints «1.5»
+  (`x.q + ' ' + unit`); one helper `taraQty` now covers all tara screens (test seen red on the old code).
+- Seed unchanged: the decimal net, qR < net and full return are reached by writes in `kocur-app.mjs 1280 write`.
+- Gate round 1 fail: G-1 bug (an off holder type: the form's derived type switch kept the return link and wrote Bim as
+  a «Qaytarma» landing on Quba's yeşik), G-2 bug (block above the empty card), nits G-3 .. G-8; fixed `1f9c525`, owner
+  Q97 filed (default a: the select names the off type). Round 2 fail on G-9 (a bug of my G-1 fix: a kind change through
+  alış / qayıt / qaldı dropped the off type); closeout `b2528b5` with a test seen red. Lesson: a rule keyed on «the
+  prefilled place» breaks when another rule empties that place; list every handler that writes the key before using it.
+- Pushed with the pre-push verify and e2e 42/42. B12 Land list draft written in parallel (`1839223`, split B12a / B12b).
 
 ## [2026-11-12] build | S3 B11e2a Tara type form (M-02)
 - B11e2 split (20 dense rows): B11e2a type form I-1 .. I-14, B11e2b «Bağlararası köçürmə» K-1 .. K-6 (draft
