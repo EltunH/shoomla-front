@@ -69,7 +69,7 @@ Consumer: [[Registry]].
 | AN-19 | Per-row (or per-range) plantings overlay on `/rows`: varieties, live count, losses | row list «Cərgələr → sort», row detail, sort finder | LAND_SPEC L-28, L-29, L-35 | group-level rows only | open |
 | AN-20 | Confirm whether the parcel DTO returns a display label («4-cü kvartal») or only `position` | label after delete gaps and renumbering | LAND_SPEC L-21 | label formatted from `position` | open |
 | AN-21 | Accept a row group without `lengthCm` when `treesPerRow` is given and derive the length server-side | prototype: empty length = auto | LAND_SPEC L-56 | built against the mock: `lengthCm: null` accepted on POST / PATCH and derived as trees per row × tree spacing (`src/mocks/handlers/land.ts`); the auto length shows from the preview (AN-15) | open, built against the mock |
-| AN-22 | Organisation-wide parcel list and fruit-group / org rollups | «Bütün bağlar» ledger and group header totals | LAND_SPEC L-40 (cf. AN-5) | notice instead of list; group headers without totals | open |
+| AN-22 | Organisation-wide parcel list and fruit-group / org rollups; one orchard's group totals as `GET /v1/parcels/groups?farmId=` `[{productId, parcelCount, areaM2, treeCount}]` with the list RBAC (owner Q98 open, default a) (inferred) | «Bütün bağlar» ledger and group header totals | LAND_SPEC L-40 (cf. AN-5) | S3 B12a: group header totals mocked; «Bütün bağlar» still a notice (B13) | open |
 | AN-23 | `cfg_start_point` and `cfg_row_space` defaults in `/v1/farm-settings` (mocked as `defaultStartPoint`, `defaultRowSpacingCm`, inferred) | wizard defaults («Kənd tərəfi», 2,2 m) | LAND_SPEC L-46 | built against the mock: the wizard reads them from `/v1/farm-settings`, prototype base values when null | open, built against the mock |
 | AN-24 | Tenure type on the parcel list and card (`tenure`) | Mülkiyyət column and badge without one request per parcel | LAND_SPEC 2.1 | `Parcel.tenure` in the mock | open |
 
@@ -325,4 +325,12 @@ is built):
 | AN-172 | second unpriced count (extends AN-78); count mocked and built 2026-11-10 (S3 B4 `pricelessCount`); still needed: the bulk price list and write for unpriced field rows | M-07 |
 | AN-173 | archived season Maya; mocked and built 2026-11-11 (S3 B7, `season` on the Maya reads, `archive` chips) | Y-3 |
 Full rows: repo `docs/API_NEEDS.md`.
+
+## 2026-11-12 S3 B12a: land KPI and group totals mocked
+
+- AN-158: the farm rollup `GET /v1/farms/{id}` gains `orchardCount` (orchards with an active parcel), `ownedPercent`
+  (owned area over all active area, whole percent, 0 when the area is 0) and `leasedPercent` (every other tenure);
+  the app prints both percentages as given (`farmRollupSchema`, `LandKpis.tsx`).
+- AN-22 (one-orchard part): `GET /v1/parcels/groups?farmId=` answers the totals of each fruit group over every active
+  parcel (`parcelGroupTotalsSchema`), with the parcel list RBAC so Aqronom reads it (owner Q98 open, default a).
 

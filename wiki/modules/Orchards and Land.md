@@ -1,9 +1,21 @@
 ---
 type: module
-updated: 2026-10-28
+updated: 2026-11-12
 tags: [module, land, tenure, parcels]
 ---
 # Orchards and Land (Bağlar & Torpaq)
+
+> **S3 B12a (2026-11-12): KPI «Bağ», tenure split, group totals (LND-12, LND-09).** Build `8cd16e9`, gate round 1
+> fixes `5a488cb`, round 2 pass, closeout `5774464`. The KPI row reads `orchardCount`, `ownedPercent`, `leasedPercent` from the farm rollup (AN-158) and
+> prints both percentages as given (bar #16a34a / token `info-bar` #38bdf8, P:770-774); each fruit group header carries
+> «{n} kvartal · {ha} ha · {ağac} ağac» from `GET /v1/parcels/groups` (AN-22), read with the parcel list RBAC, so
+> Aqronom sees the group totals but no KPI row or orchard summary (owner Q98 open, default a). The mock rollup answers
+> the empty orchard f3 (was 404). On an orchard with no kvartal the empty card comes first, the KPI row under it
+> (P:496 before P:759, gate G-1); the card body itself (text, button) is audit LND-29. Inventory
+> `docs/inventory/land-list-b12a.md`, tests `src/test/landListTotals.test.tsx`, live scripts
+> `scripts/parity/s3-b12/kpi-geo.mjs proto|app width [login] [farm]`, `empty-card-geo.mjs proto|app [width]`. Owner
+> question Q99 («ağac» or «ağac (tutum)» in the summaries, default a). Next: B12b («Meyvə · Sort», band, per-group
+> paging).
 
 > **A3-rest land material note (2026-11-08, `f062946`).** Inventory `docs/inventory/land-material-note.md` (2 rounds, pass):
 > the sticky-note box 12px under the block above, the row groups block 13px under it with a #f1f5f9 rule. Filed with

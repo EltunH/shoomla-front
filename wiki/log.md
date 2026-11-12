@@ -1147,3 +1147,17 @@ Back to [[index]].
   Inventory `docs/inventory/materials-tara-type-form.md` (66 complete), 16 tests; push verify 990 tests, e2e 42/42.
 - Lesson: never put a bare `|` inside a markdown table cell, even in code; count the cells after the commit.
 
+## [2026-11-12] build | S3 B12a land KPI «Bağ», tenure split, group totals (LND-12, LND-09)
+- Built `8cd16e9` (8 tests; 7 seen red first, the failed-read test proven by mutation): KPI «Bağ» and the
+  «Mülkiyyət / İcarə» bar from new rollup fields (AN-158), fruit group totals from `GET /v1/parcels/groups` (AN-22,
+  list RBAC, Aqronom sees them, owner Q98 open, default a); mock rollup answers the empty orchard f3 (was 404, seed
+  S-1). Own live run 1280 / 390, every role (`kpi-geo.mjs`): KPI cards, split card insides and group summary styles
+  equal the prototype geometry. e2e 42/42 before round 1.
+- Gate round 1 fail: G-1 bug (the empty-orchard card sits above the KPI row in the prototype, P:496 before P:759),
+  G-2 risk (Q98 cited as answered), nits G-3 (token name in the inventory), G-4 (hairline #eef2f7, older), q G-5 → owner
+  Q99 (default a: keep «ağac»). Fixed `5a488cb` (G-1 with a red-then-green test). The KPI row still sits 18 px higher
+  on the empty orchard because the card body is shorter (text, line height, button): audit LND-29, not B12a.
+- Lesson: when a slice adds content to a screen that has an empty state, check the order of every block in that empty
+  state against the prototype, not only the new block.
+- Round 2 pass (nits R2-1 → follow-up F-B12-1, R2-2 stale wording; closeout `5774464`). Pushed with the pre-push
+  verify (1013 tests) and e2e 42/42.
