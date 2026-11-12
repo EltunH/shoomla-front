@@ -66,7 +66,9 @@ fixed `5a488cb` (G-1 test seen red). Round 2 pass (nits R2-1 → follow-up F-B12
 both fixed in the closeout commit). Inventory moved to docs/inventory/land-list-b12a.md (complete, 68 inventories).
 Lesson: when a slice adds a block to a screen with an empty state, check every block's order in that state. NEXT:
 B12b («Meyvə · Sort», band, per-group paging; draft docs/inventory/drafts/land-list-b12.md I-10 .. I-20, seed S-2 ..
-S-6, S-2 orchard all owned so B-4 of B12a runs live).
+S-6, S-2 orchard all owned so B-4 of B12a runs live). Wiki ingest `bfb1f5a` pushed. SESSION 8 ENDED (owner: continue in a new
+session). Branch fully pushed; the `M` files in git status are CRLF-only, `.claude/` is local settings. Owner
+2026-11-12: every reply in Azerbaijani, also status lines (global ~/.claude/CLAUDE.md «Language»).
 
 Latest (2026-11-12, session 7, B11e2b complete): S3 B11e2b «Bağlararası köçürmə» complete. Build `6e2ea3b`
 (`TransferBlock` in `TaraView.tsx` from mock `GET /tara/transfers`, «Qaytar» → kocur receipt with `typeIdTo` / `ret` /
