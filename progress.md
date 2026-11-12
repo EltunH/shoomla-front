@@ -69,7 +69,9 @@ B-24 doc, sort order wording → owner Q101 default a, view role not reachable �
 kept, G-8 English strings) fixed `5f81d9b` (G-1, G-2, G-5 tests seen red). Round 2 pass (no new finding; note O-1 → follow-up
 F-B12-3), closeout `fbf261c`, inventory docs/inventory/land-list-b12b.md (complete, 69 inventories). Lesson: a list that
 shows another module's data needs that module's writes to invalidate it. NEXT: owner approval, then F-B12-1 (draft
-docs/inventory/drafts/land-empty-card.md, confirm its rows live first), F-B12-2, F-B12-3.
+docs/inventory/drafts/land-empty-card.md, confirm its rows live first), F-B12-2, F-B12-3. Wiki ingest `66e9667` pushed.
+SESSION 9 ENDED (owner 2026-11-12: open questions Q100, Q101 wait for later, defaults stay applied; continue in a new
+session). Branch fully pushed; `.claude/` is local settings, never committed.
 
 Latest (2026-11-12, session 8, B12a complete): S3 B12a (LND-12 KPI «Bağ» + tenure split, LND-09 group totals). Build
 `8cd16e9`: rollup fields `orchardCount` / `ownedPercent` / `leasedPercent` (AN-158) in `LandKpis.tsx` (split bar,
