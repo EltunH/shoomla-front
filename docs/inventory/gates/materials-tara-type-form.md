@@ -93,3 +93,75 @@ rerun): `scripts/parity/s3-b11/gate-type-proto.mjs <w> geo|edge|save`, `gate-typ
   gate covered the Tara tab per role.
 - Exponent input («1e2») parses differently on the two sides: the prototype's `_pnum` reads 1, the app's `Number`
   reads 100. Typed input only; not listed as a finding.
+
+## Round 2
+
+Date: 2026-11-12
+Scope: the round 1 handling of 94496ff (G-1 .. G-5) and the controls the G-3 fix touches: open (new, edit, slow
+preview, failed preview + retry), Escape / outside click, «İmtina» and reopen, typing into «Ad» by keyboard (duplicate
+and similar lines), Tab / Shift+Tab from «Ad», the short phone viewport, the save edges of round 1. Widths 1280 / 390
+(390 × 640 and 390 × 560). Sahib, Quba Bağı, both sides.
+Unit tests: `npx vitest run src/test/materialsTaraTypeForm.test.tsx` 16 passed.
+
+Scripts (round 2, `scripts/parity/s3-b11/`): `gate2-type-focus.mjs app|proto <w> <h>` (focus over time, Tab, Escape,
+outside click, typing, reopen, slow / failed preview), `gate2-type-taborder.mjs app|proto <w>`; round 1 re-run:
+`gate-type-app-fail.mjs 1280 900` and `390 560`.
+
+| id   | severity (bug / risk / nit / q) | finding                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | prototype   | app                                                        |
+| ---- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- | ---------------------------------------------------------- |
+| R2-1 | nit (doc)                       | The AN-90 row is whole again, but the B11e2a sentence lost the spaces around its code spans in the table re-format of 0fdecf8, and 94496ff kept them lost. It renders as «(folded name_nrmNmin the farm list», «registry units);POST /v1/tara/types {…}andPUT /v1/tara/types/{id}(same body» and «writes the openingsayim receipt», and the code spans also touch «->» and «(folded». The words and the code spans are intact; the backticks pair correctly (12 backticks, 6 spans). | n-a         | docs/API_NEEDS.md:104 (column «Need», last sentence)       |
+| R2-2 | nit (doc)                       | The «built in» column of AN-90 still ends «B11e1 (count, delete, stale balance); B11e2 next». It is the same as the parent of 0fdecf8, so B11e2a (type form preview and save) is not listed. Earlier slices each added themselves here.                                                                                                                                                                                                                                              | n-a         | docs/API_NEEDS.md:104 (column 5)                           |
+| R2-3 | q                               | At 390 the autofocus would, on a touch phone, likely open the on-screen keyboard as soon as the form loads. Android Chrome usually does this; iOS Safari usually does not for a focus outside a user gesture. The prototype moves no focus. Not measured on a device: Playwright desktop Chromium has no virtual keyboard. Owner taste, not a parity bug.                                                                                                                            | P:6333-6334 | src/features/materials/components/TaraTypeForm.tsx:145-148 |
+
+Round 1 findings re-checked:
+
+- G-1 fixed. Cell count, unescaped pipes only: header 6, AN-89 6, AN-90 6, AN-91 6. `git diff -w 0fdecf8^ 94496ff --
+docs/API_NEEDS.md` changes only the separator row and AN-90, so no other row was altered by the re-format. AN-90's
+  module, source, «built in» and «open» cells are byte-equal to the parent of 0fdecf8. The B11e2a text now reads
+  `typeId or null`, `similarMaterial or null`, `price or null`, `lifeYears or null` and `similarReason or null`. See
+  R2-1 and R2-2 for what is still left. The file has 11 other rows whose cell count differs from the first row of their
+  table: lines 66, 123, 133-139 and 187-188. The same 11 appear in the parent of 0fdecf8, so they are older than this
+  phase and outside its scope.
+- G-3 fixed, at 1280 × 900 and 390 × 640:
+  - On open, the focus is on «İmtina» for under 50 ms, then in «Ad» (new «» and edit «Plastik yeşik», caret at the
+    end, sel 13-13). A reopen after «İmtina» is empty with the focus in «Ad».
+  - With the preview slowed to 1.5 s, the focus sits on «İmtina» during the skeleton and moves to «Ad» when the fields
+    mount (+1250 ms). A Tab during the skeleton stays on «İmtina», the only focusable control, and the field takes the
+    focus at load.
+  - A failed preview leaves the focus on «İmtina». After «Yenidən cəhd et», the focus goes to «Ad» within 50 ms.
+  - A window refocus while typing in «Qiymət» keeps the focus in «Qiymət»: the field does not steal it back.
+  - Escape keeps the form and the focus in «Ad». An outside click keeps the form and the focus goes to body. The
+    prototype is equal on both points (proto N3 / N4).
+  - Typing «Bim» gives the duplicate line, grey, with the focus kept and caret 3. Typing «Anker qutusu» opens the
+    similar box with the focus kept in «Ad». Tab goes to the reason field, and «abc» turns it green. In the edit,
+    typing «Bim» gives the duplicate line. All of this is equal to the prototype.
+  - Tab order from «Ad» is equal on both sides at 1280 and 390, with the same boxes (relative to the card): Ad @34,110
+    → Vahid @34,181 → Qiymət @446,181 → Ömür @34,254 → İlkin qalıq @446,254 → Qeyd @34,325 → İmtina @639,446 → Yadda
+    saxla @729,446. The edit order is the same without İlkin qalıq. At 390 it is @22,100 … @211,485. After the last
+    button the app wraps to «Ad» (dialog focus trap) and the prototype leaves to body (app-wide dialog behaviour, as in
+    round 1).
+  - Round 1 `gate-type-app-fail.mjs` re-run: F0 / F1 are now «Ad» (were «İmtina»), F2 Tab → Vahid. At 390 × 560 the
+    card and «Yadda saxla» are where round 1 measured them (card y 20, h 520, save 485-524). Enter in «Ad» does not
+    save. A double click with a slow save sends one POST and the busy button. A failed save keeps the name «Gate
+    fail» with the error toast. The failed preview and retry restore the fields. All equal to round 1.
+  - The test «I-3 (gate G-3): the form opens with the focus in «Ad», new and edit» exists and passes.
+- G-2 kept, and the reason holds. docs/ARCHITECTURE.md:45 reads «Money arrives as integer qepik and is formatted by
+  `shared/lib/format.ts`», and the backend conventions say the same for requests: «Pul API-də tam ədəd qəpikdir»
+  (sources/uploads/agri/CONVENTIONS.md:121). Every tara quantity in `src/features/materials/api/taraApi.ts` is
+  `…Milli` `z.number().int()` (lines 21-22, 34, 45-46, 61, 67, 82, 91, 118, 120). The form rounds the input with
+  `toScaled` (src/features/field-work/format.ts:76-77, `Math.round(Number(v) * scale)`). In node: 0.001 → 0 qepik,
+  0.0001 → 0 milli, 2.555 → 256 qepik. So the inventory's 0.001, 0.0001 and «2.555 ₼ saves as 2.56 ₼» are right.
+- G-4 kept. The reason is supported by the B11c and B11d1 gates, which list the same shared-Button hover rgb(21, 128, 61) (materials-tara-journal.md, materials-tara-receipt-form.md G-13 «nit - open»). «Every earlier Tara slice» is
+  wider than those two gates record. That is wording only, not a finding.
+- G-5 fixed. P:7642-7643 `_catRows(key, farm)` keeps `r.farm === F` or no farm for the active farm (read). P:8147
+  `regMaterials` = the registry rows plus `_catRows('userRegMats')`. Inventory «Decisions» (lines 47-49) now cite
+  this. «Not verified live» (line 65) records the 390 write runs as done by round 1. The Status and Gate header lines
+  (3-5) match the handling.
+
+Not verified:
+
+- That the G-3 test was seen red without the fix (not re-run against the pre-fix code; read-only gate).
+- R2-3 on a real touch device.
+- Prototype roles other than Sahib, and the locked-period opening receipt (as round 1; untouched by 94496ff).
+
+Result: pass

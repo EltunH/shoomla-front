@@ -975,3 +975,12 @@ Letters refer to each question's default (a) and alternatives (b, c).
 - Prototype (P:11727-11728): the type form's «+ Yeni vahid əlavə et…» check is case-sensitive, so «TEST» beside «test» is
   saved as a second unit in the registry.
 - Default proposed: a) use the listed unit (the backend folds the case). Alternative: b) as the prototype.
+
+### Q96 - S3 B11e2a: the focus when the tara type form opens on a phone
+
+- Added 2026-11-12 (S3 B11e2a gate round 1 G-3, round 2 R2-3; inventory `docs/inventory/materials-tara-type-form.md` I-3).
+- Prototype (P:6332-6340): opening «Yeni tara növü» moves no focus. The app dialog first focused «İmtina» (its first
+  control while the checks load); the fix puts the focus in «Ad» once the form loads, so the user can type at once. On a
+  touch phone (not verified on a real device) Android Chrome may open the on-screen keyboard at that moment.
+- Default applied: a) the focus goes to «Ad» on every device. Alternative: b) «Ad» only with a mouse / trackpad; on a
+  touch screen the focus stays on the dialog (no keyboard until the user taps «Ad»).

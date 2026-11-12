@@ -53,14 +53,17 @@
 
 ## RESUME HERE (next session)
 
-Latest (2026-11-12, session 6, B11e2a in progress): B11e2 split into B11e2a type form (I-1 .. I-14, draft
-docs/inventory/drafts/materials-tara-type-form.md) and B11e2b «Bağlararası köçürmə» (K-1 .. K-6, draft
-docs/inventory/drafts/materials-tara-interfarm.md). B11e2a BUILT `0fdecf8` (not pushed): `TaraTypeForm.tsx`, header
-«Tara növü» (MaterialsView), row pencil (TaraView), mock `POST /tara/types/preview`, `POST /tara/types`,
-`PUT /tara/types/{id}`, `db.regUnits` seed «cüt»; tests src/test/materialsTaraTypeForm.test.tsx (15, seen red first);
-live scripts scripts/parity/s3-b11/type-geo.mjs (proto|app width state) and type-app.mjs (width [write]) — the
-1280 / 390 geometry and the whole table equal the prototype. NEXT: e2e by hand, gate round 1 (fresh worker-deep,
-docs/process/PARITY_GATE.md), fixes / round 2 / closeout, move the inventory to docs/inventory/, push, wiki ingest.
+Latest (2026-11-12, session 6, B11e2a complete): B11e2 split into B11e2a type form (I-1 .. I-14) and B11e2b
+«Bağlararası köçürmə» (K-1 .. K-6, draft docs/inventory/drafts/materials-tara-interfarm.md). B11e2a: build `0fdecf8`
+(`TaraTypeForm.tsx`, header «Tara növü», row pencil «Redaktə · {type}», mock `POST /tara/types/preview`,
+`POST /tara/types`, `PUT /tara/types/{id}`, `db.regUnits` seed «cüt»); gate round 1 fail (G-1 bug: bare pipes split the
+AN-90 row of API_NEEDS into 11 cells; G-3 nit focus on «İmtina»; G-2 / G-4 kept with reason; G-5 doc) fixed `94496ff`;
+round 2 pass (doc nits R2-1 / R2-2 fixed in the closeout commit, R2-3 → owner Q96 default a). Inventory
+docs/inventory/materials-tara-type-form.md (complete, 66 inventories), tests src/test/materialsTaraTypeForm.test.tsx
+(16, seen red first), live scripts scripts/parity/s3-b11/type-geo.mjs (proto|app width state), type-app.mjs (width
+[write]). e2e 42/42 before round 1. Lesson: the pre-commit prettier re-aligns a markdown table, so a bare `|` inside a
+cell splits the row; write «or null» or `\|`, and count the cells after the commit. NEXT: B11e2b inter-farm block (seed
+needs in its draft: qR < net pair, fully returned pair, decimal net, farm without a pair).
 
 Latest (2026-11-11, session 5, B11e1 complete): S3 B11e1 «Tara sayımı», type delete, «Say balansı köhnə qaldı» complete.
 Gate round 1 fixes `364d392` (G-1 error toast kind, G-2 no «—» in «Yer», G-3 held difference, G-4 no side effect in
