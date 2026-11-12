@@ -1194,3 +1194,21 @@ Back to [[index]].
   (panel scrolled the grid, the prototype clips it), nits G-3 .. G-7; fixed `d64c646` (3 tests seen red). Round 2 pass
   (G-5 cites fixed in the closeout `2355ec8`, G-7 kept, G-8 → F-B12-5). Pushed with verify 1040/1040 and e2e 42/42.
 - Lesson: an `sr-only` (absolute) label needs a positioned ancestor inside the clipping box, or it widens the page.
+
+## [2026-11-12] build | F-B12-3 parcel detail URL and an orchard switch
+- Build `4bf6ba1`: a detail URL the active orchard does not hold (404) shows that orchard's list with the URL kept, a
+  switch back reopens the detail (P:10599-10600); archived parcel URL → /orchards (P:10600, P:13244), the iteration-1
+  archived detail badge removed; other errors keep the ErrorState. Live 1280 / 390: the list after the switch has 0
+  element differences against /orchards (430 / 388). Tests 6 (4 seen red). e2e 42/42 before round 1.
+- Gate round 1 fail: G-1 bug (archive toast and navigation skipped: the refetched ARCHIVED parcel unmounted the dialog
+  before success; TanStack drops per-call callbacks of an unmounted observer; the jsdom test was green in another
+  order), nits G-2 (`selRowL` row, AN-19), G-3 (B-7 wording), G-4 (AN-22 text); fixed `952e80e`. Round 2: G-5 risk
+  (the promise navigated after a Back, replacing that page) fixed in the closeout `794f0c0` (no navigation in the
+  dialog; the loader redirects). Pushed with verify 1048/1048 and e2e 42/42.
+- F-B12-4 drafted: the KPI row differs only at 970-1020 px, cause the Q13 label; owner Q105 filed (default a, no code).
+  F-B12-5 drafted: G-8 was a parity helper artifact (`protoNav` clicks the desktop sidebar toggle below 960, the
+  prototype is a phone only below 820, P:8519); the real shell at 820-959 equals the app.
+- Lessons: a mutation whose own refetch unmounts its caller needs the promise, not per-call callbacks, and must not
+  navigate after the answer; test that order by holding the request and unmounting explicitly. Parity helpers that
+  branch on width must use the prototype's own breakpoint (820, not 960).
+

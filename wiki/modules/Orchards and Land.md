@@ -5,6 +5,20 @@ tags: [module, land, tenure, parcels]
 ---
 # Orchards and Land (Bağlar & Torpaq)
 
+> **F-B12-3 (2026-11-12): parcel detail URL and an orchard switch.** Build `4bf6ba1`, gate round 1 fail fixed `952e80e`,
+> round 2 risk G-5 closed in the closeout `794f0c0`. A detail URL the active orchard does not hold (the farm-scoped
+> read answers 404 `NOT_FOUND`: another orchard's parcel, deleted, typed) renders that orchard's whole `LandView`
+> with the URL kept, so switching back reopens the detail (prototype `selKvL` P:10599-10600); other errors keep the
+> ErrorState with «Yenidən cəhd et» (`shouldRetry` does not retry a 404). An archived parcel URL goes to /orchards
+> (`Navigate` replace; prototype `kvArch`, archive clears `landSel` P:13244); the iteration-1 read-only archived
+> detail and its «Arxivdə» badge are gone. The detail loader owns the module header and the create wizard.
+> `ArchiveParcelDialog` toasts from the `mutateAsync` promise: the refetched ARCHIVED parcel unmounts the dialog
+> before success and TanStack drops per-call callbacks of an unmounted observer (gate G-1); it does not navigate,
+> so a Back while the request runs keeps the page the user went to (G-5). «Bütün bağlar» keeps the notice (OQ-2 c,
+> AN-22 single parcel read); an open row card across the switch is AN-19. Inventory
+> `docs/inventory/land-detail-switch.md`, tests `src/test/landDetailSwitch.test.tsx` (8), live scripts
+> `scripts/parity/s3-b12/detail-switch-*.mjs`, `gate-archive-toasts.mjs`, `gate2-switch-back.mjs`.
+
 > **F-B12-2 (2026-11-12): ledger and phone card geometry.** Build `7eaa848`, gate round 1 fail fixed `d64c646`,
 > round 2 pass, closeout `2355ec8`. The desktop ledger (`ParcelTable`) is the prototype CSS grid
 > `minmax(150px,1.5fr) minmax(150px,1.6fr) 104px 60px 66px 84px 110px 20px`, gap 10, padding 11px 16px (P:10865,
