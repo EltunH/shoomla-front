@@ -53,6 +53,24 @@
 
 ## RESUME HERE (next session)
 
+Latest (2026-11-12, session 12, F-B12-3 complete): parcel detail URL and an orchard switch. Build `4bf6ba1` (404 →
+that orchard's `LandView`, URL kept; archived parcel URL → `Navigate` replace to /orchards; iteration-1 archived detail
+badge and `land.archived.badge` removed). Tests src/test/landDetailSwitch.test.tsx (8, each new case seen red). Live:
+detail-switch-app / -empty / -geo.mjs at 1280 and 390, 0 element differences against /orchards. e2e 42/42 before round
+
+1. Gate round 1 fail: G-1 bug (archive toast and onArchived skipped: the refetched ARCHIVED parcel unmounts the dialog
+   before success, TanStack drops per-call callbacks of an unmounted observer; the jsdom test had been green in another
+   order), nits G-2 .. G-4; fixed `952e80e`. Round 2: G-5 risk (the promise navigated after a Back) fixed in the closeout
+   `794f0c0` (dialog only toasts, the loader redirects). Pushed with verify 1048/1048 and e2e 42/42; wiki ingest `6c2b75e`.
+   Inventory docs/inventory/land-detail-switch.md (complete, 72 inventories). NEXT: owner approval, then F-B12-4 (draft
+   docs/inventory/drafts/land-kpi-narrow.md: only the Q13 label wraps at 970-1020 px; owner Q105 filed, default a, no
+   code; needs its gate) and F-B12-5 (draft docs/inventory/drafts/shell-narrow.md: G-8 was a parity helper artifact,
+   `protoNav` in scripts/parity/a3-pl/gate/h.mjs clicks the desktop sidebar toggle below 960 while the prototype is a
+   phone only below 820, P:8519; the real shell at 820-959 equals the app; fix the helper to `w < 820`, then re-measure
+   820-959 findings: F-B12-2 G-8, Q104 text, any inventory citing 820-959). Lessons: a mutation whose own refetch
+   unmounts its caller needs the `mutateAsync` promise and no navigation after the answer; test that order by holding
+   the request and unmounting explicitly.
+
 SESSION 11 ENDED (owner 2026-11-12: open questions Q97-Q104 wait for later answers, defaults stay applied; continue
 F-B12-3 in a new session). New owner questions this session: Q103 (en capacity header «Trees (cap.)», default a), Q104
 (ledger clips at 820-1127 px like the prototype, default a). Branch fully pushed; the `M` files in git status are

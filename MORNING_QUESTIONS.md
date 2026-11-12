@@ -1069,3 +1069,14 @@ sezon@shoomla.az en`).
 - Default (applied): a) as the prototype, the panel clips. Alternatives: b) the panel scrolls sideways inside itself
   (all columns reachable, a scrollbar under the ledger); c) below that width show the phone cards instead of the
   ledger.
+
+### Q105 - F-B12-4: the land KPI card «Ümumi ağac (tutum)» between about 970 and 1020 px (inventory land-kpi-narrow I-1)
+
+- Added 2026-11-12 (`docs/inventory/drafts/land-kpi-narrow.md`; script `scripts/parity/s3-b12/kpi-row-1024.mjs
+proto|app [width]`).
+- The KPI cards are 136 px wide at 1024. The prototype label «Ümumi ağac» (P:10861) wraps to 2 lines; the app label
+  «Ümumi ağac (tutum)» (owner Q13) wraps to 3, so the whole KPI row is 102 high against the prototype's 94 and the
+  ledger starts 8 px lower. Measured differing at 970-1020 px; equal at 960 (both 108) and from 1030 (both 94).
+- No OQ in `docs/OWNER_QUESTIONS_2026-11-03.md` covers the label length; Q13 chose the words, not the wrap.
+- Default (applied): a) keep the Q13 label, the row is 8 px higher in that 60 px band only. Alternatives: b) «Ümumi
+  ağac» on the card with «tutum» in a hint (as the prototype word); c) a shorter label you prefer.
