@@ -63,7 +63,8 @@ docs/inventory/materials-tara-type-form.md (complete, 66 inventories), tests src
 (16, seen red first), live scripts scripts/parity/s3-b11/type-geo.mjs (proto|app width state), type-app.mjs (width
 [write]). e2e 42/42 before round 1. Lesson: the pre-commit prettier re-aligns a markdown table, so a bare `|` inside a
 cell splits the row; write «or null» or `\|`, and count the cells after the commit. NEXT: B11e2b inter-farm block (seed
-needs in its draft: qR < net pair, fully returned pair, decimal net, farm without a pair).
+needs in its draft: qR < net pair, fully returned pair, decimal net, farm without a pair). SESSION 6 ENDED (owner: continue in a new
+session). Branch fully pushed; the `M` files in git status are CRLF-only, `.claude/` is local settings, never committed.
 
 Latest (2026-11-11, session 5, B11e1 complete): S3 B11e1 «Tara sayımı», type delete, «Say balansı köhnə qaldı» complete.
 Gate round 1 fixes `364d392` (G-1 error toast kind, G-2 no «—» in «Yer», G-3 held difference, G-4 no side effect in
