@@ -1183,3 +1183,14 @@ Back to [[index]].
   (tenant term in nominative places, app rule). Closeout `7737cb7`; pushed with verify 1032/1032 and e2e 42/42.
 - Gate note for F-B12-2: the empty ledger columns are further off than the filled ones (widths from the header text
   alone); measure both.
+
+## [2026-11-12] build | F-B12-2 land ledger and phone card geometry
+- Build `7eaa848`: ledger as the prototype CSS grid (P:10865) with ARIA table roles; a `<table>` cannot hold the fr
+  tracks (Chromium: `calc(% - px)` table cell width = auto) and `border-collapse` split the 1px / 9px lines. Rows 36 /
+  42 / 33 / 41 / 53 / 61 equal to the prototype, tracks equal at 1024 / 1280 / 1440. Tenure badge ledger size, `fill`
+  on desktop (104 × 18); phone chips row 18, card 107. Raw area `areaHaRaw` (dot) in rows and cards. Tests 5 (seen red).
+  e2e 42/42 before round 1.
+- Gate round 1 fail: G-1 bug (sr-only «Aç» without a positioned ancestor widened the page at 820-1127 px), G-2 risk
+  (panel scrolled the grid, the prototype clips it), nits G-3 .. G-7; fixed `d64c646` (3 tests seen red). Round 2 pass
+  (G-5 cites fixed in the closeout `2355ec8`, G-7 kept, G-8 → F-B12-5). Pushed with verify 1040/1040 and e2e 42/42.
+- Lesson: an `sr-only` (absolute) label needs a positioned ancestor inside the clipping box, or it widens the page.

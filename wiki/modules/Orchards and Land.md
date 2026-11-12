@@ -5,6 +5,24 @@ tags: [module, land, tenure, parcels]
 ---
 # Orchards and Land (Bağlar & Torpaq)
 
+> **F-B12-2 (2026-11-12): ledger and phone card geometry.** Build `7eaa848`, gate round 1 fail fixed `d64c646`,
+> round 2 pass, closeout `2355ec8`. The desktop ledger (`ParcelTable`) is the prototype CSS grid
+> `minmax(150px,1.5fr) minmax(150px,1.6fr) 104px 60px 66px 84px 110px 20px`, gap 10, padding 11px 16px (P:10865,
+> P:779, P:10876) with ARIA table roles (`table`, `rowgroup`, `row`, `columnheader`, `rowheader`, `cell`), not a
+> `<table>`: Chromium treats `calc(% - px)` cell widths as auto, so a table cannot hold the fr tracks, and
+> `border-collapse` split the 1px / 9px group lines. Borders sit on the rows: header 36, orchard row 42, first group
+> header 33, later group header 41 (9px white top), parcel row 53, paging row 61; tracks equal at 1024 / 1280 / 1440.
+> The panel clips the grid below ~1128 px like the prototype box (P:778 `overflow:hidden`); the caret header is
+> `relative` so its sr-only «Aç» cannot widen the page (gate G-1) and is empty for list-only roles; the caret track
+> stays for every role; rows have no hover paint. `TenureBadge` has the ledger size (2px 9px, radius 6, 11px / 600,
+> P:10853) and `fill` stretches it over the 104px track on desktop like the prototype grid item; the phone chips row
+> is 18, the card 107. Row and card area print raw `toFixed(1)` with a dot via `areaHaRaw`
+> (`src/features/land/format.ts`, P:10874); KPI and summaries keep `formatHectares` (comma). Right-aligned headers
+> stay on one line (`TH_END`); en capacity header «Trees (cap.)». Inventory `docs/inventory/land-ledger-geo.md`,
+> tests `src/test/landLedgerGeo.test.tsx`, live scripts `scripts/parity/s3-b12/ledger-geo.mjs`, `ledger-head.mjs`,
+> `ledger-row.mjs`. Follow-ups: F-B12-4 (KPI cards 102 / 94 at 1024, Q13 label wraps), F-B12-5 (app shell at
+> 820-959). Next F-B12-3 (draft `docs/inventory/drafts/land-detail-switch.md`).
+
 > **F-B12-1 (2026-11-12): empty orchard card body (audit LND-29 copy).** Build `1a50e8d`, gate round 1 pass, closeout
 > `7737cb7`. The card reads the prototype description «Başlamaq üçün ilk kvartalı yaradın: … → seksiya → materiallar …»
 > at line height 1.55 (shared `EmptyState`) and the button «İlk kvartalı yarat» (radius 10, padding 11px 20px, 13.5px /
