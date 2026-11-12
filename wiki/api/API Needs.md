@@ -334,3 +334,10 @@ Full rows: repo `docs/API_NEEDS.md`.
 - AN-22 (one-orchard part): `GET /v1/parcels/groups?farmId=` answers the totals of each fruit group over every active
   parcel (`parcelGroupTotalsSchema`), with the parcel list RBAC so Aqronom reads it (owner Q98 open, default a).
 
+## 2026-11-12 S3 B12b: land list sorts, band and paging mocked
+
+- AN-41: each `GET /v1/parcels` item gains `liveVarieties` (sort names with live trees, planting record order: creation
+  order, owner Q101 open, default a).
+- AN-19 / AN-40: each item gains `varietyBand`, runs `{fromRow, toRow, color or null}` (null = no planting), colours from
+  the variety `color`.
+- AN-157 stays open: the app reads every page (`landApi.allParcels`) and pages per fruit group itself.

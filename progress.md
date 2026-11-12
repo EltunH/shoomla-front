@@ -53,7 +53,7 @@
 
 ## RESUME HERE (next session)
 
-Latest (2026-11-12, session 9, B12b in progress): S3 B12b («Meyvə · Sort», variety band, per-group paging; LND-10,
+Latest (2026-11-12, session 9, B12b complete): S3 B12b («Meyvə · Sort», variety band, per-group paging; LND-10,
 LND-08). Build `894b5ce`: list items carry `liveVarieties` / `varietyBand` (AN-41, AN-19, AN-40; mock
 `parcelVarietyOverlay` in src/mocks/plantings.ts), `ParcelList.tsx` reads every page (`useAllParcelsQuery`) and pages
 per fruit group with the prototype budget (`pageGroups` in parcelGroups.ts, `GroupMoreButton.tsx`, overrides in
@@ -66,8 +66,10 @@ src/test/landListSorts.test.tsx (12; 11 seen red, B-16 a guard), live scripts `s
 F-B12-1 draft docs/inventory/drafts/land-empty-card.md. e2e 42/42 before round 1. Gate round 1 fail (G-1 bug: planting
 writes did not refresh the land list, 30 s staleTime; G-2 bug: phone later fruit heading 20px top; G-3 / G-4 / G-5 risks:
 B-24 doc, sort order wording → owner Q101 default a, view role not reachable → login `sezonbaxis@`; nits G-6 / G-7
-kept, G-8 English strings) fixed `5f81d9b` (G-1, G-2, G-5 tests seen red). NEXT: gate round 2 result, then closeout,
-inventory to docs/inventory/, push, wiki ingest.
+kept, G-8 English strings) fixed `5f81d9b` (G-1, G-2, G-5 tests seen red). Round 2 pass (no new finding; note O-1 → follow-up
+F-B12-3), closeout `fbf261c`, inventory docs/inventory/land-list-b12b.md (complete, 69 inventories). Lesson: a list that
+shows another module's data needs that module's writes to invalidate it. NEXT: owner approval, then F-B12-1 (draft
+docs/inventory/drafts/land-empty-card.md, confirm its rows live first), F-B12-2, F-B12-3.
 
 Latest (2026-11-12, session 8, B12a complete): S3 B12a (LND-12 KPI «Bağ» + tenure split, LND-09 group totals). Build
 `8cd16e9`: rollup fields `orchardCount` / `ownedPercent` / `leasedPercent` (AN-158) in `LandKpis.tsx` (split bar,

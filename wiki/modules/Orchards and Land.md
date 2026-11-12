@@ -5,6 +5,21 @@ tags: [module, land, tenure, parcels]
 ---
 # Orchards and Land (Bağlar & Torpaq)
 
+> **S3 B12b (2026-11-12): «Meyvə · Sort», variety band, per-group paging (LND-10, LND-08).** Build `894b5ce`, gate
+> round 1 fixes `5f81d9b`, round 2 pass, closeout `fbf261c`. Each list item carries `liveVarieties` (sort names with live
+> trees in planting record order, owner Q101 open, default a) and `varietyBand` (runs `{fromRow, toRow, color or null}`;
+> AN-41, AN-19, AN-40); the desktop cell reads «{fruit} ·» grey + sorts (225 px at 1280, columns 1-2 sized to the
+> prototype grid), the phone card «{fruit} · {sorts}», each with its band (7 / 8 px). The list reads every page
+> (`useAllParcelsQuery`) and pages per fruit group with the prototype budget `_pgBudget(…, 10, 25)` (`pageGroups`,
+> `GroupMoreButton`: «Göstər — n kvartal», «Daha 25 kvartal göstər (n qalıb)», word from the terminology); an opened
+> group stays open for the session (owner Q100 open, default a); the list-wide «Daha çox göstər» is gone. Planting writes
+> refresh the land list (gate G-1). Seed logins `sezon@` (Owner) and `sezonbaxis@` (Viewer) with «Sezon Bağı» (QA-SEZON
+> groups) and «Böyük Bağ» (a group of 40). Inventory `docs/inventory/land-list-b12b.md`, tests
+> `src/test/landListSorts.test.tsx`, live scripts `scripts/parity/s3-b12/sort-geo.mjs proto|app width [login] [farm ...]
+> [--click=a,b]`, `sezon-smoke.mjs [width]`. Follow-ups F-B12-1 (empty card body, draft
+> `docs/inventory/drafts/land-empty-card.md`), F-B12-2 (group boundary 1 px, phone chips row), F-B12-3 (detail URL after
+> an orchard switch).
+
 > **S3 B12a (2026-11-12): KPI «Bağ», tenure split, group totals (LND-12, LND-09).** Build `8cd16e9`, gate round 1
 > fixes `5a488cb`, round 2 pass, closeout `5774464`. The KPI row reads `orchardCount`, `ownedPercent`, `leasedPercent` from the farm rollup (AN-158) and
 > prints both percentages as given (bar #16a34a / token `info-bar` #38bdf8, P:770-774); each fruit group header carries

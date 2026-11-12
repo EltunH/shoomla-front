@@ -1161,3 +1161,15 @@ Back to [[index]].
   state against the prototype, not only the new block.
 - Round 2 pass (nits R2-1 → follow-up F-B12-1, R2-2 stale wording; closeout `5774464`). Pushed with the pre-push
   verify (1013 tests) and e2e 42/42.
+
+## [2026-11-12] build | S3 B12b land «Meyvə · Sort», variety band, per-group paging
+- Build `894b5ce`: list items carry live sorts and band runs (AN-41, AN-19, AN-40); the list reads every page and pages
+  per fruit group with the prototype budget (10 of 25); opened groups for the session (owner Q100 open, default a);
+  ledger columns 1-2 sized to the prototype grid. Seed logins sezon@ / sezonbaxis@. Tests 12 (11 seen red). e2e 42/42
+  before round 1.
+- Gate round 1 fail: G-1 bug (planting writes did not refresh the list), G-2 bug (phone later fruit heading 20px top),
+  risks G-3 (B-24 doc), G-4 (sort order wording → owner Q101, default a), G-5 (view role not reachable → sezonbaxis@),
+  nits G-6 / G-7 kept, G-8 English strings. Fixed `5f81d9b` (G-1, G-2, G-5 red then green). Round 2 pass, closeout
+  `fbf261c`.
+- Lesson: a list that shows data owned by another module (sorts from plantings) needs that module's writes to
+  invalidate it; check every write path of the source data, not only the list's own writes.
