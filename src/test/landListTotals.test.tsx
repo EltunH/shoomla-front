@@ -11,7 +11,9 @@ import { server } from './server';
 const t = i18n.t.bind(i18n);
 const findTable = () => screen.findByRole('table');
 const kpiValue = async (label: string) => {
-  const card = (await screen.findByText(label, { selector: 'span' })).closest('div')?.parentElement;
+  const card = (
+    await screen.findByText(label, { selector: 'span:not([role="columnheader"])' })
+  ).closest('div')?.parentElement;
   if (!card) throw new Error(`no KPI card ${label}`);
   return within(card).getByText(/./, { selector: 'p' }).textContent;
 };

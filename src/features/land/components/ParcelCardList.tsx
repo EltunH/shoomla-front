@@ -2,7 +2,8 @@ import { ChevronRight, Sprout, Trees } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { ROUTES } from '@/shared/config/routes';
-import { formatHectares, formatNumber } from '@/shared/lib/format';
+import { formatNumber } from '@/shared/lib/format';
+import { areaHaRaw } from '../format';
 import { useParcelLabel } from '../hooks/useParcelLabel';
 import type { PagedGroup } from '../parcelGroups';
 import type { FarmRollup, Parcel, ParcelGroupTotals } from '../types';
@@ -52,7 +53,7 @@ function CardBody({
       <span className="mt-[9px] flex flex-wrap items-center gap-2 text-badge font-semibold text-muted tnum">
         <TenureBadge tenure={parcel.tenure} />
         <span>{t('land.rowsCount', { value: formatNumber(parcel.rowCount) })}</span>
-        <span>{t('land.kpi.hectares', { value: formatHectares(parcel.areaM2) })}</span>
+        <span>{t('land.kpi.hectares', { value: areaHaRaw(parcel.areaM2) })}</span>
         <span className="font-bold text-brand-700">
           {t('land.capacityCount', { value: formatNumber(parcel.treeCount) })}
         </span>

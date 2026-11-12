@@ -20,27 +20,29 @@ const t = i18n.t.bind(i18n);
 const findTable = () => screen.findByRole('table');
 
 const rowOf = (table: HTMLElement, label: string, nth = 0) => {
-  const row = within(table).getAllByText(label)[nth]?.closest('tr');
-  if (!(row instanceof HTMLTableRowElement)) throw new Error(`no row ${label}`);
+  const row = within(table).getAllByText(label)[nth]?.closest('[role="row"]');
+  if (!(row instanceof HTMLElement)) throw new Error(`no row ${label}`);
   return row;
 };
-const sortCell = (row: HTMLTableRowElement) => row.cells[1];
+const sortCell = (row: HTMLElement) => within(row).getAllByRole('cell')[1];
 const runs = (root: HTMLElement) =>
   [...within(root).getByTestId('variety-band').children].map((segment) => {
     const style = (segment as HTMLElement).style;
     return `${style.flexGrow}|${style.backgroundColor || 'none'}`;
   });
-/** The desktop tbody of a fruit group, found by its header «{fruit} bağı». */
+/** The desktop row group of a fruit group, found by its header «{fruit} bağı». */
 const groupBody = (table: HTMLElement, fruit: string) => {
   const body = within(table)
     .getByRole('columnheader', { name: new RegExp(`^${fruit} bağı`) })
-    .closest('tbody');
+    .closest<HTMLElement>('[role="rowgroup"]');
   if (!body) throw new Error(`no group ${fruit}`);
   return body;
 };
-/** Parcel rows a group shows (its header row and paging row hold a th or a button). */
+/** Parcel rows a group shows (its header row holds a columnheader, its paging row a button). */
 const shown = (body: HTMLElement) =>
-  [...body.querySelectorAll('tr')].filter((row) => !row.querySelector('th, button')).length;
+  within(body)
+    .getAllByRole('row')
+    .filter((row) => !row.querySelector('[role="columnheader"], button')).length;
 const pagingButton = (body: HTMLElement) =>
   within(body).queryByRole('button', { name: /^(Göstər — |Daha \d+ )/ });
 

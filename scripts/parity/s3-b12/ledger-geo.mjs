@@ -41,8 +41,8 @@ try {
       let box = head;
       while (box && getComputedStyle(box).borderTopWidth === '0px') box = box.parentElement;
       const rows =
-        box.tagName === 'TABLE' || box.querySelector('table')
-          ? [...box.querySelectorAll('tr')]
+        box.tagName === 'TABLE' || box.querySelector('table, [role="table"]')
+          ? [...box.querySelectorAll('tr, [role="row"]')]
           : [...box.querySelectorAll(':scope > *, :scope > * > *')].filter(
               (e) => getComputedStyle(e).display !== 'contents' && e.parentElement && (e.parentElement === box || getComputedStyle(e.parentElement).display === 'contents'),
             );

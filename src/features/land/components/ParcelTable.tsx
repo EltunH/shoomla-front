@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useTerm } from '@/features/farm-scope';
 import { ROUTES } from '@/shared/config/routes';
-import { formatHectares, formatNumber } from '@/shared/lib/format';
+import { formatNumber } from '@/shared/lib/format';
+import { areaHaRaw } from '../format';
 import { useParcelLabel } from '../hooks/useParcelLabel';
 import type { PagedGroup } from '../parcelGroups';
 import type { FarmRollup, Parcel, ParcelGroupTotals } from '../types';
@@ -24,14 +25,20 @@ type ParcelTableProps = {
   canOpenDetail: boolean;
 };
 
-// Measured on the prototype ledger (P:736-776): header 10.5px/700 caps, rows 11px 16px, numbers 13px/600.
-const TH =
-  'px-2 py-[11px] text-caption font-bold tracking-[0.04em] text-subtle uppercase first:ps-4';
-const TD = 'px-2 py-[11px] first:ps-4';
+// Prototype ledger grid (P:10865): two `fr` tracks, six fixed ones, gap 10, padding 11px 16px (P:778, P:10875). A
+// `<table>` cannot hold `fr` tracks or keep 1px / 9px lines whole in `border-collapse`, so the ledger is this grid with
+// ARIA table roles.
+const GRID =
+  'grid grid-cols-[minmax(150px,1.5fr)_minmax(150px,1.6fr)_104px_60px_66px_84px_110px_20px] items-center gap-[10px] px-4 py-[11px]';
+const TH = 'min-w-0 text-caption font-bold tracking-[0.04em] text-subtle uppercase';
+// Right-aligned labels stay on one line; «Ağac (tutum)» (owner Q13) is a few px wider than its 84px track, so it runs
+// into the gap on the start side and keeps its end edge on the numbers, as the prototype's «Ağac» does.
+const TH_END = `${TH} flex justify-end whitespace-nowrap`;
+const NUM = 'text-end text-body tnum';
 
 function ParcelName({ parcel, canOpenDetail }: { parcel: Parcel; canOpenDetail: boolean }) {
   const label = useParcelLabel()(parcel);
-  const className = 'text-control font-bold text-ink';
+  const className = 'truncate text-control font-bold text-ink';
   if (!canOpenDetail) return <span className={className}>{label}</span>;
   return (
     <Link to={ROUTES.parcel(parcel.id)} className={`${className} hover:underline`}>
@@ -52,129 +59,126 @@ export function ParcelTable({
 }: ParcelTableProps) {
   const { t } = useTranslation();
   const { level2 } = useTerm();
-  const columnCount = canOpenDetail ? 8 : 7;
   return (
-    <table className="w-full border-collapse">
-      <thead>
-        <tr className="border-b border-hairline bg-canvas">
-          {/* Prototype grid `minmax(150px,1.5fr) minmax(150px,1.6fr)` at 1280: 211 and 225 px of text, so the sort
-              text and its band are 225 wide (P:778, P:801-803). */}
-          <th scope="col" className={`${TH} w-[229px] text-start`}>
+    <div role="table">
+      <div role="rowgroup">
+        <div role="row" className={`${GRID} border-b border-hairline bg-canvas`}>
+          <span role="columnheader" className={TH}>
             {level2}
-          </th>
-          <th scope="col" className={`${TH} w-[241px] text-start`}>
+          </span>
+          <span role="columnheader" className={TH}>
             {t('land.columns.product')}
-          </th>
-          <th scope="col" className={`${TH} text-start`}>
+          </span>
+          <span role="columnheader" className={TH}>
             {t('land.columns.tenure')}
-          </th>
-          <th scope="col" className={`${TH} text-end`}>
+          </span>
+          <span role="columnheader" className={TH_END}>
             {t('land.columns.rows')}
-          </th>
-          <th scope="col" className={`${TH} text-end`}>
+          </span>
+          <span role="columnheader" className={TH_END}>
             {t('land.columns.area')}
-          </th>
-          <th scope="col" className={`${TH} text-end`} title={t('land.capacityHint')}>
+          </span>
+          <span role="columnheader" className={TH_END} title={t('land.capacityHint')}>
             {t('land.columns.capacity')}
-          </th>
-          <th scope="col" className={`${TH} text-start`}>
+          </span>
+          <span role="columnheader" className={TH}>
             {t('land.columns.irrigation')}
-          </th>
-          {canOpenDetail && (
-            <th scope="col" className={TH}>
-              <span className="sr-only">{t('common.actions.open')}</span>
-            </th>
-          )}
-        </tr>
-      </thead>
+          </span>
+          <span role="columnheader" className={TH}>
+            <span className="sr-only">{t('common.actions.open')}</span>
+          </span>
+        </div>
+      </div>
       {/* An orchard with no parcel has no section, only the header row (P:777-781, `scopedBagIds`). */}
       {groups.length > 0 && (
-        <tbody>
-          <tr className="bg-brand-50">
-            <th
-              scope="rowgroup"
-              colSpan={columnCount}
-              className="px-4 py-[13px] text-start font-normal"
+        <div role="rowgroup">
+          <div role="row" className="bg-brand-50">
+            <span
+              role="rowheader"
+              aria-colspan={8}
+              className="flex items-center gap-[10px] px-4 py-[13px]"
             >
-              <span className="flex items-center gap-[10px]">
-                <Trees aria-hidden className="size-4 text-brand-600" />
-                <span className="text-control font-extrabold text-brand-700">{farmName}</span>
-                <span className="text-badge text-subtle">
-                  {groups.map((group) => productName(group.productId)).join(' · ')}
-                </span>
-                <OrchardSummary rollup={rollup} />
+              <Trees aria-hidden className="size-4 shrink-0 text-brand-600" />
+              <span className="text-control font-extrabold text-brand-700">{farmName}</span>
+              <span className="text-badge text-subtle">
+                {groups.map((group) => productName(group.productId)).join(' · ')}
               </span>
-            </th>
-          </tr>
-        </tbody>
+              <OrchardSummary rollup={rollup} />
+            </span>
+          </div>
+        </div>
       )}
       {groups.map((group, index) => (
-        <tbody key={group.productId}>
-          {/* Later fruit groups sit under a 9px white gap (prototype ledger). */}
-          <tr
-            className={`border-y border-group-line bg-divider ${index > 0 ? 'border-t-[9px] border-t-surface' : ''}`}
+        <div role="rowgroup" key={group.productId}>
+          {/* Later fruit groups sit under a 9px white top border (P:10892). */}
+          <div
+            role="row"
+            className={`border-y border-group-line bg-divider px-4 py-2 ${index > 0 ? 'border-t-[9px] border-t-surface' : ''}`}
           >
-            <th scope="colgroup" colSpan={columnCount} className="px-4 py-2 text-start">
-              <span className="flex items-center gap-[9px] text-badge font-bold tracking-[0.05em] text-ink-2 uppercase">
-                <Sprout aria-hidden className="size-[15px] text-muted" />
-                {t('land.group', { product: productName(group.productId) })}
-                <OrchardSummary rollup={groupTotals(group.productId)} className="text-[11px]" />
-              </span>
-            </th>
-          </tr>
+            <span
+              role="columnheader"
+              aria-colspan={8}
+              className="flex items-center gap-[9px] text-badge font-bold tracking-[0.05em] text-ink-2 uppercase"
+            >
+              <Sprout aria-hidden className="size-[15px] shrink-0 text-muted" />
+              {t('land.group', { product: productName(group.productId) })}
+              <OrchardSummary rollup={groupTotals(group.productId)} className="text-[11px]" />
+            </span>
+          </div>
           {group.shown.map((parcel) => (
-            <tr key={parcel.id} className="border-t border-divider hover:bg-canvas">
-              <td className={TD}>
-                <span className="flex items-center gap-[10px]">
-                  <span className="flex size-[30px] shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
-                    <Sprout aria-hidden className="size-4" />
-                  </span>
-                  <ParcelName parcel={parcel} canOpenDetail={canOpenDetail} />
+            <div
+              role="row"
+              key={parcel.id}
+              className={`${GRID} border-t border-divider hover:bg-canvas`}
+            >
+              <span role="cell" className="flex min-w-0 items-center gap-[9px]">
+                <span className="flex size-[30px] shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+                  <Sprout aria-hidden className="size-4" />
                 </span>
-              </td>
+                <ParcelName parcel={parcel} canOpenDetail={canOpenDetail} />
+              </span>
               {/* «{fruit} ·» grey, then the live sorts (AN-41), one line; the variety band under it (P:801-803). */}
-              <td className={`${TD} max-w-0`}>
+              <span role="cell" className="min-w-0">
                 <span className="block truncate text-label text-ink-3">
                   <span className="text-subtle">{productName(parcel.productId)} ·</span>{' '}
                   {parcel.liveVarieties?.length ? parcel.liveVarieties.join(', ') : '—'}
                 </span>
                 <VarietyBand runs={parcel.varietyBand} className="mt-[5px] h-[7px]" />
-              </td>
-              <td className={TD}>
-                <TenureBadge tenure={parcel.tenure} />
-              </td>
-              <td className={`${TD} text-end text-body font-semibold text-ink tnum`}>
+              </span>
+              <span role="cell" className="min-w-0">
+                <TenureBadge tenure={parcel.tenure} fill />
+              </span>
+              <span role="cell" className={`${NUM} font-semibold text-ink`}>
                 {formatNumber(parcel.rowCount)}
-              </td>
-              <td className={`${TD} text-end text-body font-semibold text-ink tnum`}>
-                {formatHectares(parcel.areaM2)}
-              </td>
-              <td className={`${TD} text-end text-body font-bold text-brand-700 tnum`}>
+              </span>
+              <span role="cell" className={`${NUM} font-semibold text-ink`}>
+                {areaHaRaw(parcel.areaM2)}
+              </span>
+              <span role="cell" className={`${NUM} font-bold text-brand-700`}>
                 {formatNumber(parcel.treeCount)}
-              </td>
-              <td className={`${TD} text-label text-muted`}>
+              </span>
+              <span role="cell" className="truncate text-label text-muted">
                 {t(`land.irrigation.${parcel.irrigation ?? 'none'}`)}
-              </td>
-              {canOpenDetail && (
-                <td className={`${TD} w-5 pe-4 text-subtle`}>
-                  <ChevronRight aria-hidden className="size-4" />
-                </td>
-              )}
-            </tr>
+              </span>
+              {/* The caret track stays for every role; the caret only where the detail opens. */}
+              <span role="cell" className="text-subtle">
+                {canOpenDetail && <ChevronRight aria-hidden className="size-4" />}
+              </span>
+            </div>
           ))}
           {group.more > 0 && (
-            <tr className="border-b border-divider">
-              <td colSpan={columnCount} className="px-4 py-2 text-center">
+            <div role="row" className="border-b border-divider px-4 py-2 text-center">
+              <span role="cell" aria-colspan={8} className="flex justify-center">
                 <GroupMoreButton
                   group={group}
                   onMore={() => onMore(group.productId, group.shown.length)}
                   className="min-h-11 px-4 py-0 text-compact"
                 />
-              </td>
-            </tr>
+              </span>
+            </div>
           )}
-        </tbody>
+        </div>
       ))}
-    </table>
+    </div>
   );
 }

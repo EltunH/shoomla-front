@@ -437,10 +437,10 @@ test('the list shows the tenure of each parcel', async () => {
   const table = await findTable();
   // f1k2 and f1k3 are leased, f1k1 and the peach parcel are owned.
   expect(
-    within(table).getAllByText(t('land.tenure.types.LEASE'), { selector: 'span' }),
+    within(table).getAllByText(t('land.tenure.types.LEASE'), { selector: '[role="cell"] > span' }),
   ).toHaveLength(2);
   expect(
-    within(table).getAllByText(t('land.tenure.types.OWNED'), { selector: 'span' }),
+    within(table).getAllByText(t('land.tenure.types.OWNED'), { selector: '[role="cell"] > span' }),
   ).toHaveLength(2);
 });
 
