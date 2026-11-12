@@ -1,10 +1,24 @@
 ---
 type: module
-updated: 2026-11-11
+updated: 2026-11-12
 tags: [module, materials, stock]
 ---
 # Materials and Stock
 
+> **S3 B11e2a (2026-11-12): Tara type form (M-02, AN-90).** `TaraTypeForm.tsx`: the header «Tara növü» (writers) opens
+> «Yeni tara növü · {farm}», the row pencil «Redaktə · {type}» opens «Tara növü — redaktə · {farm}» (P:6332-6382,
+> P:11709-11738); «Bütün bağlar» answers both with the error toast «Əvvəl bağ seçin …» (OQ-2 c). The backend answers the
+> checks (`POST /v1/tara/types/preview` → `duplicate` by the folded name `_nrmNm` in the farm list incl. off types,
+> `similarMaterial` by a shared 5-letter root against the farm catalogue minus chemicals and seedlings, `units` = base
+> five + «Reyestr → Vahidlər»); the form keeps the pure checks (name ≥ 2, new unit, price for an opening stock, opening
+> stock ≥ 0) and waits for the answer to the typed name before «Yadda saxla». Save `POST /v1/tara/types` /
+> `PUT /v1/tara/types/{id}`: the backend trims, defaults life to 5, adds a new unit to the registry (owner Q95 a: a case
+> twin takes the listed unit) and writes the opening `sayim` receipt «İlkin qalıq». Price and opening stock go as integer
+> qepik / milli (gate G-2 kept, docs/ARCHITECTURE.md:45). Mock seed: registry unit «cüt» (`seedRegUnits`). Inventory
+> `docs/inventory/materials-tara-type-form.md`, tests `src/test/materialsTaraTypeForm.test.tsx` (16), live scripts
+> `scripts/parity/s3-b11/type-geo.mjs proto|app width state`, `type-app.mjs width [write]`. B11e2b («Bağlararası
+> köçürmə», draft `docs/inventory/drafts/materials-tara-interfarm.md`) is next.
+>
 > **S3 B11e1 (2026-11-11): Tara count, type delete, stale balance (M-02, AN-90).** `TaraCountForm.tsx`: «Sayım» (one farm
 > only, OQ-2 c) opens the count on the active farm's first active type; places, types, the system figure and the
 > difference come from `POST /tara/counts/preview` (the typed total debounced; another farm takes its same-name type,

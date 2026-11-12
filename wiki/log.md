@@ -1120,3 +1120,17 @@ Back to [[index]].
   changes for other reasons (here `t`); store the finished text, not a key. And read a parity script's usage line before
   passing it arguments: two of my live runs measured the wrong side or width.
 
+## [2026-11-12] build | S3 B11e2a Tara type form (M-02)
+- B11e2 split (20 dense rows): B11e2a type form I-1 .. I-14, B11e2b «Bağlararası köçürmə» K-1 .. K-6 (draft
+  `docs/inventory/drafts/materials-tara-interfarm.md`).
+- Built `0fdecf8` (15 tests seen red first): `TaraTypeForm.tsx` from the header «Tara növü» and the row pencil, the
+  backend checks `POST /v1/tara/types/preview` (duplicate, similar material, units), saves `POST /v1/tara/types` /
+  `PUT /v1/tara/types/{id}` with the opening count receipt and a new registry unit (owner Q95 a). Live: the geometry of
+  six states and the whole behaviour table equal the prototype at 1280 and 390 (`type-geo.mjs`, `type-app.mjs`).
+- Gate round 1 fail: G-1 bug, bare pipes in my AN-90 text split the API_NEEDS row into 11 cells once the pre-commit
+  prettier re-aligned the table; G-3 the first focus sat on «İmtina». Fixed `94496ff` (G-3 with a red-then-green test);
+  G-2 (integer qepik / milli rounding) and G-4 (shared Button hover) kept with their source reason.
+- Round 2 pass; its doc nits fixed in the closeout `5c4a704`, R2-3 (keyboard on a phone) filed as owner Q96, default a.
+  Inventory `docs/inventory/materials-tara-type-form.md` (66 complete), 16 tests; push verify 990 tests, e2e 42/42.
+- Lesson: never put a bare `|` inside a markdown table cell, even in code; count the cells after the commit.
+
