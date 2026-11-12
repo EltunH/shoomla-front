@@ -11,7 +11,7 @@ import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
 
 // S3 B11e2b (audit M-02, AN-90): the «Bağlararası köçürmə» block of the Tara tab and its «Qaytar» receipt (inventory
-// docs/inventory/drafts/materials-tara-interfarm.md B-1 .. B-17, map wiki/prototype/Materials Tara Logic.md §7,
+// docs/inventory/materials-tara-interfarm.md B-1 .. B-17, map wiki/prototype/Materials Tara Logic.md §7,
 // P:3021-3047, P:11469-11479, P:11674-11680, P:11774). Mock seed: TA-012 Plastik yeşik Quba → Şamaxı 10, TA-013 Bim
 // Şamaxı → Quba 55, TA-033 / TA-034 yeşik 2 out and back.
 const t = i18n.t.bind(i18n);
@@ -365,4 +365,30 @@ test('G-2: with a pair but no balance place the empty card comes before the bloc
   const card = await screen.findByText(t('materials.tara.empty.title'));
   const heading = await screen.findByRole('heading', { name: TITLE });
   expect(card.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+});
+
+test('G-9: an off holder type keeps the return over a kind change through alış and back (P:11620)', async () => {
+  db.taraTypes = db.taraTypes.map((type) =>
+    type.id === 'tt-f2-box' ? { ...type, active: false } : type,
+  );
+  const { user } = await openTara('sahib@shoomla.az', 'f2');
+  const form = await openReturn(user, 'Plastik yeşik');
+  const kind = form.getByRole('combobox', { name: 'Qəbz növü' });
+  await user.selectOptions(kind, 'alis');
+  await waitFor(() =>
+    expect(form.getByRole('combobox', { name: /^Tara növü/ })).toHaveValue('tt-f2-box'),
+  );
+  await user.selectOptions(kind, 'kocur');
+  // The kind change empties «Hara» (P:11620): pick the owner farm again.
+  await user.click(form.getByRole('combobox', { name: /^Hara\b/ }));
+  await user.click(await screen.findByRole('option', { name: 'Quba Bağı' }));
+  await waitFor(() => expect(save(form)).toBeEnabled());
+  expect(form.getByRole('combobox', { name: /^Tara növü/ })).toHaveValue('tt-f2-box');
+  await user.click(save(form));
+  expect(await screen.findByText('TA-035 yazıldı')).toBeVisible();
+  expect(db.taraMoves.find((move) => move.id === 'TA-035')).toMatchObject({
+    typeId: 'tt-f2-box',
+    typeIdTo: 'tt-f1-box',
+    ret: true,
+  });
 });

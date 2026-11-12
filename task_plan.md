@@ -491,8 +491,9 @@ Logic.md`, `Materials Tara Modals Logic.md`), one inventory + gate per slice:
        - B11e2a type form «Yeni tara növü» / «Tara növü — redaktə» (inventory
          `docs/inventory/materials-tara-type-form.md`, I-1 .. I-14; gate round 1 fail fixed, round 2 pass).
          Status: complete (2026-11-12)
-       - B11e2b «Bağlararası köçürmə» block (draft `docs/inventory/drafts/materials-tara-interfarm.md`, K-1 .. K-6).
-         Status: pending
+       - B11e2b «Bağlararası köçürmə» block (inventory `docs/inventory/materials-tara-interfarm.md`, I-1 .. I-6,
+         B-1 .. B-19, R-1 raw tara figures; gate 2 rounds + closeout; owner Q97 default a). Status: complete (2026-11-12)
+   - B11 Tara complete. Next: B12 Land list (draft `docs/inventory/drafts/land-list-b12.md`, proposed B12a / B12b).
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 

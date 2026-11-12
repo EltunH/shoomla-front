@@ -141,7 +141,10 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
   // and that type change clears a holder «Haradan» and the «Qaytar» link like a picked one (P:11774, gate B11d1 G-19,
   // B11e2b G-1). The «Qaytar» of an off holder type keeps it (`_ttOfF`, P:11446, gate B11e2b G-1).
   const keepsLinkedType =
-    !!form.link && form.from === prefill.from && data?.type?.id === form.typeId;
+    !!form.link &&
+    // A kind change that empties «Haradan» picks no other farm (P:11620, gate G-9).
+    (form.from === prefill.from || form.from === '') &&
+    data?.type?.id === form.typeId;
   if (isOwnAnswer && lastAnswer !== data) {
     setLastAnswer(data);
     setFromFor({ ...fromFor, [fromKey]: data.fromOptions });

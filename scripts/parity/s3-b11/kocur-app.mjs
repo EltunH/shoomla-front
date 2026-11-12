@@ -1,4 +1,4 @@
-// S3 B11e2b on the app: the «Bağlararası köçürmə» block (inventory docs/inventory/drafts/materials-tara-interfarm.md
+// S3 B11e2b on the app: the «Bağlararası köçürmə» block (inventory docs/inventory/materials-tara-interfarm.md
 // B-1 .. B-17) live on the dev server with the MSW seed, Sahib. Counterpart of b11e2-proto-kocur.mjs (same block
 // measure: box, head, every heading / row with its leaf parts). `write` adds Quba → Şamaxı «Taxta palet» 3.5, a Şamaxı
 // loss of 2 and the returns (the mock lives in this page only).

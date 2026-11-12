@@ -5,7 +5,7 @@ Gate: docs/inventory/gates/materials-tara-type-form.md (round 1 fail: G-1 bug an
 kept with a reason, G-5 fixed; round 2 pass, its doc nits R2-1 / R2-2 fixed, R2-3 → owner Q96 default a)
 Prototype: P:2905 (header «Tara növü»), P:3096 + P:11492 (row pencil), P:6332-6382 + P:11709-11738 + P:11811-11815
 (type form), P:7747 `_nrmNm`, P:7749 `_simNm`, P:11449 `_ttNeedF`, P:11611 (open new). Map: `wiki/prototype/Materials
-Tara Modals Logic.md` §6, §0. Split from the B11e2 draft (now docs/inventory/drafts/materials-tara-interfarm.md, rows
+Tara Modals Logic.md` §6, §0. Split from the B11e2 draft (now docs/inventory/materials-tara-interfarm.md, rows
 K-1 .. K-6 = S3 B11e2b). API: AN-90 (new needs inside it: `POST /v1/tara/types/preview`, `POST /v1/tara/types`,
 `PUT /v1/tara/types/{id}`), registry units AN-136; owner Q95 a.
 
