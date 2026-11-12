@@ -68,6 +68,9 @@ export function seedTaraTypes(): TaraType[] {
   ];
 }
 
+/** (mock) one user unit of «Reyestr → Vahidlər» beside the base five (P:11714). */
+export const seedRegUnits = (): string[] => ['cüt'];
+
 const BAKI = 'p:Bakı Marketləri ASC' as const;
 const AAF = 'p:Aaf Meyvə MMC' as const;
 /** The ISO day `days` before today (local), so the ages «bu gün gedib» and «N gündür kənarda» stay reachable. */

@@ -487,7 +487,11 @@ Logic.md`, `Materials Tara Modals Logic.md`), one inventory + gate per slice:
      (owner rule «small slices», draft `docs/inventory/drafts/materials-tara-b11e.md`):
      - B11e1 count, type delete, «Say balansı köhnə qaldı» (inventory `docs/inventory/materials-tara-count.md`).
        Status: complete (2026-11-11)
-     - B11e2 type form, «Bağlararası köçürmə» block. Status: pending
+     - B11e2 split 2026-11-12 (20 dense rows, owner rule «small slices»):
+       - B11e2a type form «Yeni tara növü» / «Tara növü — redaktə» (inventory draft
+         `docs/inventory/drafts/materials-tara-type-form.md`, I-1 .. I-14). Status: in_progress (built, gate pending)
+       - B11e2b «Bağlararası köçürmə» block (draft `docs/inventory/drafts/materials-tara-interfarm.md`, K-1 .. K-6).
+         Status: pending
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 

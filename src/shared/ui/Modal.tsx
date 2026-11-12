@@ -33,6 +33,8 @@ const WIDTHS = {
   taraReceipt: 'max-w-[580px]',
   // Tara «Tara sayımı» (P:6296; with `grows` 880 from 960px up).
   taraCount: 'max-w-[440px]',
+  // Tara type form (P:6334; with `grows` 880 from 960px up).
+  taraType: 'max-w-[430px]',
   // Tara ««{name}» silinsin?» (P:6464).
   taraDelete: 'max-w-[380px]',
   wide: 'max-w-[420px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]',

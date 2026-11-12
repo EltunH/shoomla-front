@@ -15,6 +15,7 @@ import {
 } from '../api/taraApi';
 import { TaraBalanceBlock, TaraTypePlacesDialog } from './TaraBalance';
 import { TaraJournal } from './TaraJournal';
+import { TaraTypeForm } from './TaraTypeForm';
 
 type TaraViewProps = {
   /** null = «Bütün bağlar»: view only, types belong to one farm (P:11449). */
@@ -216,6 +217,7 @@ export function TaraView({ farmId, farmName, canWrite, onReturn }: TaraViewProps
   const types = useTaraTypesQuery(farmId);
   const summary = useTaraSummaryQuery(farmId);
   const [placesOf, setPlacesOf] = useState<TaraTypeRow | null>(null);
+  const [editing, setEditing] = useState<TaraTypeRow | null>(null);
   // «Bağla» gives the focus back to the type row (gate B11b G-16).
   const placesOpener = useRef<HTMLButtonElement | null>(null);
   useEffect(() => {
@@ -342,18 +344,18 @@ export function TaraView({ farmId, farmName, canWrite, onReturn }: TaraViewProps
                   {canWrite ? (
                     <span className="relative flex w-[148px] flex-none items-center gap-3">
                       <ActiveToggle type={type} farmId={farmId} />
-                      {/* The type form and the delete are S3 B11e (AN-90). */}
-                      <ComingSoon>
-                        <button
-                          type="button"
-                          disabled
-                          title={t('materials.tara.types.edit')}
-                          aria-label={t('materials.tara.types.edit')}
-                          className="rounded-lg border border-border px-2 py-[5px]"
-                        >
-                          <Pencil aria-hidden className="size-[13px] text-ink-3" />
-                        </button>
-                      </ComingSoon>
+                      {/* The edit (P:3096, P:11492): «Bütün bağlar» asks for one farm (`_ttNeedF`). */}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          farmId ? setEditing(type) : toast.error(t('materials.tara.needFarm'))
+                        }
+                        title={t('materials.tara.types.edit')}
+                        aria-label={`${t('materials.tara.types.edit')} · ${type.name}`}
+                        className="cursor-pointer rounded-lg border border-border bg-surface px-2 py-[5px]"
+                      >
+                        <Pencil aria-hidden className="size-[13px] text-ink-3" />
+                      </button>
                       <DeleteType type={type} farmId={farmId} />
                     </span>
                   ) : (
@@ -367,6 +369,14 @@ export function TaraView({ farmId, farmName, canWrite, onReturn }: TaraViewProps
           </>
         )}
       </section>
+      {editing && farmId && farmName && (
+        <TaraTypeForm
+          farmId={farmId}
+          farmName={farmName}
+          type={editing}
+          onClose={() => setEditing(null)}
+        />
+      )}
       {placesOf && (
         <TaraTypePlacesDialog
           type={placesOf}

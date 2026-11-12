@@ -281,6 +281,32 @@ const createdCountSchema = z.object({
   lossRecorded: z.boolean(),
 });
 
+/**
+ * `POST /v1/tara/types/preview` (AN-90, new need): the type form checks (P:11712-11721) — a folded duplicate in the
+ * farm's list, the first similar catalogue material of a new type, and the unit options (base units + «Reyestr →
+ * Vahidlər», AN-136).
+ */
+const typePreviewSchema = z.object({
+  duplicate: z.boolean(),
+  similarMaterial: z.string().nullable(),
+  units: z.array(z.string()),
+});
+export type TaraTypeDraft = { farmId: string; typeId: string | null; name: string };
+/** The type form save (P:11724-11738); the backend trims, defaults and writes the opening count receipt. */
+export type TaraTypeBody = {
+  name: string;
+  /** A listed unit or a new one for the registry (owner Q95 a: one equal except for case takes the listed unit). */
+  unit: string;
+  /** Qepik; null without a positive price. */
+  price: number | null;
+  note: string;
+  /** null = the default 5 years. */
+  lifeYears: number | null;
+  /** The opening stock; 0 = none. */
+  initMilli: number;
+  similarReason: string | null;
+};
+
 export type TaraReceiptFilters = {
   q: string;
   kind: string;
@@ -352,6 +378,16 @@ export const taraApi = {
     }),
   createCount: (body: TaraCountDraft & { totalMilli: number; reason: string }) =>
     apiRequest('/tara/counts', createdCountSchema, { method: 'POST', body }),
+  previewType: (body: TaraTypeDraft, signal?: AbortSignal) =>
+    apiRequest('/tara/types/preview', typePreviewSchema, {
+      method: 'POST',
+      body,
+      ...(signal ? { signal } : {}),
+    }),
+  createType: (body: TaraTypeBody & { farmId: string }) =>
+    apiRequest('/tara/types', taraTypeSchema, { method: 'POST', body }),
+  updateType: (id: string, body: TaraTypeBody) =>
+    apiRequest(`/tara/types/${encodeURIComponent(id)}`, taraTypeSchema, { method: 'PUT', body }),
   /** Only a type without receipts (P:11493); the backend refuses one with receipts (409). */
   deleteType: (id: string) =>
     apiCommand(`/tara/types/${encodeURIComponent(id)}`, { method: 'DELETE' }),
@@ -452,6 +488,32 @@ export function useCreateTaraCount() {
       void queryClient.invalidateQueries({ queryKey: materialKeys.all });
       if (created.lossRecorded) void queryClient.invalidateQueries({ queryKey: financeKeys.all });
     },
+  });
+}
+
+/** The type form checks for a draft (AN-90); the last answer stays while the next one loads. */
+export function useTaraTypePreviewQuery(body: TaraTypeDraft) {
+  return useQuery({
+    queryKey: [...materialKeys.farm(body.farmId), 'tara', 'type-preview', body],
+    queryFn: ({ signal }) => taraApi.previewType(body, signal),
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** «Yadda saxla» of the type form (P:11724-11738): a new type (no id) or an edit; every tara list re-reads. */
+export function useSaveTaraType() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      farmId,
+      body,
+    }: {
+      id: string | null;
+      farmId: string;
+      body: TaraTypeBody;
+    }) => (id ? taraApi.updateType(id, body) : taraApi.createType({ ...body, farmId })),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: materialKeys.all }),
   });
 }
 

@@ -10,6 +10,7 @@ import { FARMS } from '../fixtures';
 import { apiError, ok } from '../respond';
 import { guard, seesMoney, userFromRequest } from '../session';
 import { isLocked, locked, WRITERS as FINANCE_WRITERS } from './finance';
+import { MATERIALS } from '../materials';
 import { taraCalc, type TaraLocation, type TaraMove, type TaraType } from '../tara';
 import { farmsOf, paged, READERS, WRITERS } from './materials';
 
@@ -729,6 +730,154 @@ function countPreview(draft: z.infer<typeof countDraft>, request: Request) {
   };
 }
 
+// Type form «Yeni tara növü» / «Tara növü — redaktə» (P:11709-11738, map Modals §6).
+
+/** `_nrmNm` (P:7747) without the final squeeze: lower case, no diacritics, ə→e, ı→i. */
+const plainName = (name: string) =>
+  name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replaceAll('ə', 'e').replaceAll('ı', 'i');
+/** `_nrmNm` (P:7747): letters and digits only. */
+const foldName = (name: string) => plainName(name).replace(/[^a-z0-9]+/g, '');
+const SIM_STOP = new Set([
+  'tara',
+  'plastik',
+  'metal',
+  'taxta',
+  'beton',
+  'boyuk',
+  'kicik',
+  'yeni',
+  'kohne',
+]);
+/** `_simNm` (P:7749): words of ≥ 4 letters (common adjectives out), root = the first 5 letters. */
+const simRoots = (name: string) =>
+  plainName(name)
+    .split(/[^a-z0-9]+/)
+    .filter((word) => word.length >= 4 && !SIM_STOP.has(word))
+    .map((word) => word.slice(0, 5));
+const isSimilar = (a: string, b: string) => {
+  const roots = new Set(simRoots(b));
+  return simRoots(a).some((root) => roots.has(root));
+};
+const BASE_UNITS = ['ədəd', 'dəst', 'kq', 'litr', 'metr'];
+
+const typeDraft = z.object({
+  farmId: z.string(),
+  /** null = a new type. */
+  typeId: z.string().nullable(),
+  name: z.string(),
+});
+const typeBody = z.object({
+  name: z.string(),
+  unit: z.string(),
+  /** Qepik; null or ≤ 0 = no price. */
+  price: z.number().int().nullable(),
+  note: z.string(),
+  /** null or ≤ 0 = 5 years (P:11720). */
+  lifeYears: z.number().nullable(),
+  /** The opening stock; 0 = none. */
+  initMilli: z.number().int(),
+  /** The reason for a similar catalogue material (a new type only). */
+  similarReason: z.string().nullable(),
+});
+type TypeBody = z.infer<typeof typeBody>;
+
+/**
+ * The checks of a type draft (P:11712-11721): a duplicate in the farm's list (off types too, the edited one out), the
+ * first similar catalogue material of a new type (not the chemicals and seedlings), and the unit options (P:11714).
+ */
+function typePreview(draft: z.infer<typeof typeDraft>) {
+  const name = draft.name.trim();
+  const folded = foldName(name);
+  const duplicate =
+    !!name &&
+    db.taraTypes.some(
+      (type) =>
+        type.farmId === draft.farmId && type.id !== draft.typeId && foldName(type.name) === folded,
+    );
+  const similar =
+    !draft.typeId && name.length >= 2 && !duplicate
+      ? MATERIALS.find(
+          (material) =>
+            material.farmId === draft.farmId &&
+            material.category !== 'AGROCHEMICAL' &&
+            material.category !== 'SEEDLING' &&
+            isSimilar(name, material.name),
+        )
+      : undefined;
+  const own = db.taraTypes.find((type) => type.id === draft.typeId)?.unit;
+  return {
+    duplicate,
+    similarMaterial: similar?.name ?? null,
+    units: [...new Set([...BASE_UNITS, ...db.regUnits, ...(own ? [own] : [])])],
+  };
+}
+
+/**
+ * Writes a new or an edited type (P:11724-11738): a unit not yet listed goes to the registry, one equal except for case
+ * takes the listed spelling (owner Q95 a); an opening stock writes a `sayim` receipt «İlkin qalıq» dated today. The
+ * backend writes the audit «yaradıldı» / «dəyişdirildi».
+ */
+function writeType(request: Request, farmId: string, body: TypeBody, edited: TaraType | null) {
+  const name = body.name.trim();
+  const preview = typePreview({ farmId, typeId: edited?.id ?? null, name });
+  if (name.length < 2) return apiError(422, 'VALIDATION', 'Ad yazın');
+  if (preview.duplicate) return apiError(409, 'VALIDATION', 'Bu adda növ artıq var.');
+  if (preview.similarMaterial && (body.similarReason ?? '').trim().length < 3) {
+    return apiError(422, 'VALIDATION', 'Səbəb yazın');
+  }
+  const typed = body.unit.trim();
+  if (!typed) return apiError(422, 'VALIDATION', 'Vahid seçin');
+  const listed = preview.units.find((unit) => unit.toLowerCase() === typed.toLowerCase());
+  const unit = listed ?? typed;
+  const price = body.price && body.price > 0 ? body.price : null;
+  const hasReceipts =
+    !!edited &&
+    db.taraMoves.some((move) => move.typeId === edited.id || move.typeIdTo === edited.id);
+  const initMilli = hasReceipts ? 0 : body.initMilli;
+  if (initMilli < 0) return apiError(422, 'VALIDATION', 'İlkin qalıq mənfi ola bilməz');
+  if (initMilli > 0 && !price) {
+    return apiError(
+      422,
+      'VALIDATION',
+      'İlkin qalıq üçün qiymət yazın — amortizasiya bu qiymətdən hesablanır.',
+    );
+  }
+  const date = todayIso();
+  if (initMilli > 0 && isLocked(farmId, date)) return locked([farmId], date);
+  if (!listed) db.regUnits = [...db.regUnits, unit];
+  const fields = {
+    name,
+    unit,
+    price,
+    note: body.note.trim(),
+    lifeYears: body.lifeYears && body.lifeYears > 0 ? body.lifeYears : 5,
+  };
+  const id = edited?.id ?? `tt-${farmId}-${String(Date.now())}`;
+  db.taraTypes = edited
+    ? db.taraTypes.map((type): TaraType => (type.id === id ? { ...type, ...fields } : type))
+    : [...db.taraTypes, { id, farmId, active: true, ...fields }];
+  if (initMilli > 0) {
+    db.taraMoves = [
+      ...db.taraMoves,
+      {
+        id: nextMoveId(),
+        kind: 'sayim',
+        typeId: id,
+        qtyMilli: initMilli,
+        totalMilli: initMilli,
+        date,
+        from: `f:${farmId}`,
+        to: null,
+        depozit: null,
+        note: 'İlkin qalıq',
+        who: userFromRequest(request)?.name ?? '',
+        createdAt: new Date().toISOString(),
+      },
+    ];
+  }
+  return ok(typeRows([farmId], seesMoney(request)).find((type) => type.id === id));
+}
+
 export const taraHandlers = [
   http.get(`${v1}/tara/types`, ({ request }) => {
     const denied = guard(request, READERS);
@@ -903,6 +1052,41 @@ export const taraHandlers = [
       ];
     }
     return ok({ id, diffMilli: diff, lossRecorded: diff < 0 });
+  }),
+
+  // The type form checks (P:11712-11721): duplicate, similar material, unit options (AN-90, new need).
+  http.post(`${v1}/tara/types/preview`, async ({ request }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const body = typeDraft.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', 'Invalid type draft');
+    return ok(typePreview(body.data));
+  }),
+
+  // «Yadda saxla» on a new type (P:11724-11738).
+  http.post(`${v1}/tara/types`, async ({ request }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const body = typeBody.extend({ farmId: z.string() }).safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', 'Invalid type');
+    if (!farmsOf(request).some((farm) => farm.id === body.data.farmId)) {
+      return apiError(403, 'FORBIDDEN_SCOPE', 'Farm outside the user scope');
+    }
+    return writeType(request, body.data.farmId, body.data, null);
+  }),
+
+  // «Yadda saxla» on an edit (P:11735): name, unit, price, note, life; the farm and «Aktiv» stay.
+  http.put(`${v1}/tara/types/:id`, async ({ request, params }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const body = typeBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', 'Invalid type');
+    const type = db.taraTypes.find((item) => item.id === params.id);
+    if (!type) return apiError(404, 'NOT_FOUND', 'Tara type not found');
+    if (!farmsOf(request).some((farm) => farm.id === type.farmId)) {
+      return apiError(403, 'FORBIDDEN_SCOPE', 'Farm outside the user scope');
+    }
+    return writeType(request, type.farmId, body.data, type);
   }),
 
   // «Sil» (P:11739-11740): only a type no receipt names; the backend writes the audit «silindi».

@@ -7,13 +7,14 @@ import { ExportDrawer } from '@/features/exports';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
 import { MILLI } from '@/features/field-work';
-import { Button, Callout, ComingSoon, PageHeader, toast } from '@/shared/ui';
+import { Button, Callout, PageHeader, toast } from '@/shared/ui';
 import { useTaraTypesQuery } from '../api/taraApi';
 import { materialPermissions } from '../permissions';
 import { PurchaseDrawer } from './PurchaseDrawer';
 import { StockView } from './StockView';
 import { TaraCountForm } from './TaraCountForm';
 import { TaraReceiptForm, type TaraMovePrefill } from './TaraReceiptForm';
+import { TaraTypeForm } from './TaraTypeForm';
 import { TaraView } from './TaraView';
 import { useStockViewStore } from '../store/useStockViewStore';
 
@@ -45,6 +46,7 @@ export function MaterialsView() {
   const isTara = tab === 'tara';
   const taraTypes = useTaraTypesQuery(farmId, isTara && canPurchase);
   const [receipt, setReceipt] = useState<TaraMovePrefill | null>(null);
+  const [isTypeOpen, setIsTypeOpen] = useState(false);
   // `_actFarmLoc` (P:11463): the active farm (a receipt is written in one farm only, OQ-2 c).
   const homeLoc = `f:${farmId ?? ''}`;
   // «Yeni tara qəbzi» (P:11612-11613): the first active type of the list, else the toast and nothing opens.
@@ -173,13 +175,17 @@ export function MaterialsView() {
                 <span className="text-brand-700">{t('materials.tara.count.button')}</span>
               </button>
             )}
-            {/* The type form is S3 B11e (AN-90). */}
-            <ComingSoon>
-              <button type="button" disabled className={SEGMENT_ACTION}>
-                <Plus aria-hidden className="size-[14px]" />
-                {t('materials.tara.newType')}
-              </button>
-            </ComingSoon>
+            {/* «Tara növü» (P:2905, P:11611): «Bütün bağlar» asks for one farm (`_ttNeedF`, P:11449; OQ-2 c). */}
+            <button
+              type="button"
+              onClick={() =>
+                farmId ? setIsTypeOpen(true) : toast.error(t('materials.tara.needFarm'))
+              }
+              className={cn(SEGMENT_ACTION, 'cursor-pointer')}
+            >
+              <Plus aria-hidden className="size-[14px]" />
+              {t('materials.tara.newType')}
+            </button>
           </>
         )}
       </div>
@@ -242,6 +248,14 @@ export function MaterialsView() {
           homeLoc={homeLoc}
           typeId={countType}
           onClose={() => setCountType(null)}
+        />
+      )}
+      {isTypeOpen && farmId && farm && (
+        <TaraTypeForm
+          farmId={farmId}
+          farmName={farm.name}
+          type={null}
+          onClose={() => setIsTypeOpen(false)}
         />
       )}
       {isBuying && canPurchase && (

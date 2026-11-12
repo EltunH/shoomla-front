@@ -23,7 +23,7 @@ import {
   type Payment,
 } from './finance';
 import { seedDisposals, seedPurchases, seedStockBatches } from './materials';
-import { seedTaraMoves, seedTaraTypes } from './tara';
+import { seedRegUnits, seedTaraMoves, seedTaraTypes } from './tara';
 import type { ManualWriteOff, ShipmentClosure } from './finance';
 import {
   seedLossReasons,
@@ -120,6 +120,8 @@ export const db = {
   /** Tara types and `TA-` receipts (AN-90, S3 B11). */
   taraTypes: seedTaraTypes(),
   taraMoves: seedTaraMoves(),
+  /** «Reyestr → Vahidlər» user units (AN-136); the tara type form adds to it (P:11727-11728). */
+  regUnits: seedRegUnits(),
 };
 
 export type FieldMaterial = {
@@ -237,6 +239,7 @@ export function resetMockDb() {
   db.fieldMaterials = seedFieldMaterials();
   db.taraTypes = seedTaraTypes();
   db.taraMoves = seedTaraMoves();
+  db.regUnits = seedRegUnits();
   Object.assign(FARM_SETTINGS, seedFarmSettings());
 }
 
