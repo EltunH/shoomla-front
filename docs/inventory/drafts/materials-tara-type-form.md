@@ -1,7 +1,8 @@
 # Inventory: materials - Tara type form «Yeni tara növü» / «Tara növü — redaktə» (S3 B11e2a, audit M-02)
 
-Status: draft (2026-11-12, built; gate pending)
-Gate: docs/inventory/gates/materials-tara-type-form.md (pending)
+Status: draft (2026-11-12, built; gate round 1 fail fixed, round 2 pending)
+Gate: docs/inventory/gates/materials-tara-type-form.md (round 1 fail: G-1 bug fixed, G-3 fixed, G-2 / G-4 kept
+with a reason, G-5 fixed)
 Prototype: P:2905 (header «Tara növü»), P:3096 + P:11492 (row pencil), P:6332-6382 + P:11709-11738 + P:11811-11815
 (type form), P:7747 `_nrmNm`, P:7749 `_simNm`, P:11449 `_ttNeedF`, P:11611 (open new). Map: `wiki/prototype/Materials
 Tara Modals Logic.md` §6, §0. Split from the B11e2 draft (now docs/inventory/drafts/materials-tara-interfarm.md, rows
@@ -44,12 +45,21 @@ Seed (rule 5): «Anker» is a catalogue material of every farm (system material,
 ## Decisions
 
 - The duplicate and the similar-material checks and the unit list come from the backend (`POST /v1/tara/types/preview`,
-  map «What the app gets»); the form keeps only the pure input checks. Mock: the similar check reads the active farm's
-  catalogue (the prototype's `regMaterials`); not verified whether the backend catalogue is per farm (AN-90 note).
+  map «What the app gets»); the form keeps only the pure input checks. The similar check reads the active farm's
+  catalogue: the prototype's catalogue rows are per farm (`_catRows`, P:7642-7643; gate G-5).
 - The opening receipt of a type in a locked period: the prototype writes it without a lock check (P:11732); the mock
   refuses it with the period-lock answer like every dated receipt (backend rule, not verified live).
 - The audit lines are the backend's (AN-90); the app has no tara audit screen in this slice.
+- Gate G-2 (kept): the price goes to the API as integer qepik and the opening stock as integer milli-units
+  (docs/ARCHITECTURE.md:45, «Money arrives as integer qepik»; tara figures are milli like every tara schema in
+  `taraApi.ts`). The form checks those same integers, so what the form shows is what the backend gets: a price under
+  half a qepik (0.001) counts as no price, an opening stock under half a milli-unit (0.0001) as none, 2.555 ₼ saves as
+  2.56 ₼. The prototype keeps raw floats; no real tara price or count has that precision.
+- Gate G-4 (kept): «Yadda saxla» darkens on hover through the shared `Button` (every app dialog, accepted in every
+  earlier Tara slice); the prototype save has no hover colour.
+- Gate G-3 (fixed): the focus lands in «Ad» when the form opens (the dialog would put it on «İmtina» while the checks
+  load); the prototype moves no focus.
 
 ## Not verified live
 
-- The 390 write runs (the read-only table ran at 390); a view role on the form (it has no button or pencil).
+- A view role on the form (it has no button or pencil). The 390 write runs were run by gate round 1 (equal to 1280).

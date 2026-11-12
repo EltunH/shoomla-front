@@ -53,6 +53,15 @@
 
 ## RESUME HERE (next session)
 
+Latest (2026-11-12, session 6, B11e2a in progress): B11e2 split into B11e2a type form (I-1 .. I-14, draft
+docs/inventory/drafts/materials-tara-type-form.md) and B11e2b «Bağlararası köçürmə» (K-1 .. K-6, draft
+docs/inventory/drafts/materials-tara-interfarm.md). B11e2a BUILT `0fdecf8` (not pushed): `TaraTypeForm.tsx`, header
+«Tara növü» (MaterialsView), row pencil (TaraView), mock `POST /tara/types/preview`, `POST /tara/types`,
+`PUT /tara/types/{id}`, `db.regUnits` seed «cüt»; tests src/test/materialsTaraTypeForm.test.tsx (15, seen red first);
+live scripts scripts/parity/s3-b11/type-geo.mjs (proto|app width state) and type-app.mjs (width [write]) — the
+1280 / 390 geometry and the whole table equal the prototype. NEXT: e2e by hand, gate round 1 (fresh worker-deep,
+docs/process/PARITY_GATE.md), fixes / round 2 / closeout, move the inventory to docs/inventory/, push, wiki ingest.
+
 Latest (2026-11-11, session 5, B11e1 complete): S3 B11e1 «Tara sayımı», type delete, «Say balansı köhnə qaldı» complete.
 Gate round 1 fixes `364d392` (G-1 error toast kind, G-2 no «—» in «Yer», G-3 held difference, G-4 no side effect in
 render, G-5 trash fill); round 2 fail (R2-1 my G-4 effect repeated the toast on a language switch, R2-2 stale

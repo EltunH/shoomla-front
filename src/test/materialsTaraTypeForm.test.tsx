@@ -358,3 +358,12 @@ test('I-3: the farm name in the title follows the active farm', async () => {
   await settles(form, true);
   expect(plain(form.queryByText(DUP)?.textContent)).toBe('');
 });
+
+test('I-3 (gate G-3): the form opens with the focus in «Ad», new and edit', async () => {
+  const { user } = await openTara();
+  const form = await openNew(user);
+  await waitFor(() => expect(nameBox(form)).toHaveFocus());
+  await user.click(form.getByRole('button', { name: 'İmtina' }));
+  const edit = await openEdit(user, 'Bim');
+  await waitFor(() => expect(nameBox(edit)).toHaveFocus());
+});

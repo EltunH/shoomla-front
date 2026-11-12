@@ -142,6 +142,10 @@ export function TaraTypeForm({ farmId, farmName, type, onClose }: Props) {
               {(control) => (
                 <Input
                   {...control}
+                  // The skeleton has no field, so the dialog's first focus lands on «İmtina»; the name takes it once
+                  // the checks answer (gate G-3).
+                  // oxlint-disable-next-line jsx-a11y/no-autofocus
+                  autoFocus
                   className={CONTROL}
                   placeholder={t('materials.tara.typeForm.namePlaceholder')}
                   value={name}
