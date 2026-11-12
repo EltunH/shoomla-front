@@ -64,8 +64,8 @@ gate2-kocur-_.mjs, r1-kocur-allfarms-y.mjs. Pushed `1839223` with the pre-push v
 follows as its own docs push. B11 Tara complete. B12 Land list draft `1839223`
 (docs/inventory/drafts/land-list-b12.md: I-1 .. I-20, B-1 .. B-27, split B12a KPI «Bağ» + tenure split + group totals /
 B12b variety column + band + per-group paging; seed needs S-1 .. S-7, incl. a real mock bug: the land rollup answers 404
-for Test Bağı f3, `src/mocks/handlers/land.ts:185`; owner question OQ-B12-1 default a, to file in MORNING_QUESTIONS at
-B12a start). NEXT: owner approval, then B12a. Kept nit G-7: B10a header «İxrac» is 34 high against the prototype's 36.
+for Test Bağı f3, `src/mocks/handlers/land.ts:185`; owner question OQ-B12-1 filed as Q98, default a). Owner 2026-11-12: Q97 and Q98 stay open for now (answers
+later); work goes on with the defaults. NEXT: B12a in a new session. Kept nit G-7: B10a header «İxrac» is 34 high against the prototype's 36.
 
 Latest (2026-11-12, session 6, B11e2a complete): B11e2 split into B11e2a type form (I-1 .. I-14) and B11e2b
 «Bağlararası köçürmə» (K-1 .. K-6, draft docs/inventory/drafts/materials-tara-interfarm.md). B11e2a: build `0fdecf8`

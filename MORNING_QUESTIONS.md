@@ -996,3 +996,13 @@ the off type is not among the options (P:11630), while the balance and value lin
 - b: copy the prototype exactly (the select reads the first active type, the receipt is the off type).
 
 Status: default a applied in S3 B11e2b; answer to confirm or change.
+
+### Q98 - S3 B12a: what Aqronom sees on the land list (draft OQ-B12-1)
+
+- Added 2026-11-12 (draft `docs/inventory/drafts/land-list-b12.md` I-5, B-7).
+- Prototype (P:759-851, live qa-aqronom): Aqronom sees the KPI row «Bağ · Kvartal · ha · ağac · Mülkiyyət / İcarə», the
+  orchard summary and every group total. The backend gives Aqronom the parcel list only; the farm read is 403
+  (`docs/design/LAND_SPEC.md:95-96`), so the app hides the KPI row today.
+- Default (to apply in B12a): a) the group totals come with the list read, so Aqronom sees them; the KPI row and the
+  orchard summary stay hidden. Alternatives: b) the backend opens the farm rollup to Aqronom and the app shows all as
+  the prototype; c) Aqronom sees no totals at all.
