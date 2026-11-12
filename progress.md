@@ -53,6 +53,12 @@
 
 ## RESUME HERE (next session)
 
+SESSION 11 ENDED (owner 2026-11-12: open questions Q97-Q104 wait for later answers, defaults stay applied; continue
+F-B12-3 in a new session). New owner questions this session: Q103 (en capacity header «Trees (cap.)», default a), Q104
+(ledger clips at 820-1127 px like the prototype, default a). Branch fully pushed; the `M` files in git status are
+CRLF-only, `.claude/` is local settings. Lessons: an `sr-only` (absolute) label needs a positioned ancestor inside the
+clipping box or it widens the page; a table cannot hold CSS grid `fr` tracks (Chromium: `calc(% - px)` cell width = auto).
+
 Latest (2026-11-12, session 11, F-B12-2 complete): land ledger and phone card geometry. Round 2 pass, closeout
 `2355ec8` (inventory docs/inventory/land-ledger-geo.md complete, 71 inventories), pushed with verify 1040/1040 and e2e
 42/42, wiki ingest `4a55428`. NEXT: owner approval, then F-B12-3 (draft below, live runs done), F-B12-4, F-B12-5 (shell

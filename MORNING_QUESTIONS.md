@@ -1046,3 +1046,26 @@ Status: default a applied in S3 B11e2b; answer to confirm or change.
 - Default (applied): a) the button only for roles that may create a kvartal (the header button rule); a view role sees
   the card without it. Alternative: b) as the prototype, every role sees it and the wizard opens (the save is still
   refused by the backend).
+
+### Q103 - F-B12-2: English header of the ledger capacity column (inventory land-ledger-geo I-9)
+
+- Added 2026-11-12 (`docs/inventory/land-ledger-geo.md` I-9; script `scripts/parity/s3-b12/ledger-head.mjs app 1280
+sezon@shoomla.az en`).
+- The prototype is Azerbaijani only; its column is «Ağac» in an 84px track (P:10865). Owner Q13 keeps «Ağac (tutum)»
+  (85.7 wide, fits on one line). The English «Trees (capacity)» is 115 wide and ran over the «Area (ha)» column.
+- No OQ in `docs/OWNER_QUESTIONS_2026-11-03.md` covers English labels of this column.
+- Default (applied): a) «Trees (cap.)» (74 wide), the full explanation stays in the header tooltip
+  (`land.capacityHint`). Alternatives: b) «Trees» (like the prototype word, capacity only in the tooltip); c) another
+  wording you prefer.
+
+### Q104 - F-B12-2: the land ledger between 820 and ~1127 px wide (inventory land-ledger-geo I-12)
+
+- Added 2026-11-12 (`docs/inventory/land-ledger-geo.md` I-12; gate land-ledger-geo G-2; script
+  `scripts/parity/s3-b12/gate-ledger-panel.mjs`).
+- The ledger grid needs at least 830 px. Below about 1128 px window width the panel is narrower. The prototype box
+  clips it (P:778 `overflow:hidden`): the right columns (Suvarma, the arrow, part of Ağac) are cut off and cannot be
+  reached. Before F-B12-2 the app table shrank its columns instead.
+- No OQ covers it.
+- Default (applied): a) as the prototype, the panel clips. Alternatives: b) the panel scrolls sideways inside itself
+  (all columns reachable, a scrollbar under the ledger); c) below that width show the phone cards instead of the
+  ledger.
