@@ -1,0 +1,71 @@
+# Gate: land-list-b12a
+
+Date: 2026-11-12
+Checked: prototype P:490-504, P:759-831, P:10590-10600, P:10850-10896, P:16968-16981, P:7864-7869, P:8826-8840; app
+/orchards (Quba Bağı, Şamaxı Bağı, «Bütün bağlar»; yeni@ Test Bağı), widths 1280 / 390, roles sahib, menecer, muhasib,
+baxis, aqronom, operator, yeni (prototype: owner + qa-aqronom, qa-muhasib, qa-baxis, qa-operator), owner data
+agri-data-2026-11-03.json; code at `8cd16e9` (working tree differs only in line endings under src/)
+Result: fail
+
+| id  | severity (bug / risk / nit / q) | finding                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | prototype                                                                                                                                                                                  | app                                                                                                                                                                                                                                                  |
+| --- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| G-1 | bug                             | Orchard with no kvartal: the order of the empty-orchard card and the KPI row is reversed, and the inventory says the prototype has the card under the KPI row (I-4 «with the empty-orchard card under it», B-3 «the empty-orchard card under it»). B12a made the KPI row appear for f3 (seed S-1), so it is new in this slice. Fix: the empty card above the KPI row (as P:496 before P:759) and correct I-4 / B-3.                                                                                                             | P:496-504 (`landEmptyNewBag` card) comes before P:759-775 (KPI grid). Live «Test» orchard, `gate-empty.mjs proto`: 1280 card 190-436, KPI grid top 450; 390 card 227-492, KPI grid top 506 | `LandView.tsx:35` renders `LandKpis` before `ParcelList` (`:36`), whose `EmptyState` is at `ParcelList.tsx:45-60`. Live yeni@ Test Bağı, `gate-empty.mjs app`: 1280 KPI grid top 190, empty title top 383; 390 KPI grid top 227, empty title top 626 |
+| G-2 | risk                            | Q98 is cited as an owner answer («owner Q98 a») but it is still open. The Aqronom rows apply the default; they must read `deferred (Q98, default a applied)`, not settled behaviour. Places: inventory header lines 8-9, I-5, B-7, Decisions line 68; `docs/API_NEEDS.md:35` AN-22 «(owner Q98 a)». The app behaviour itself matches default a (live below).                                                                                                                                                                    | P:759-851, live qa-aqronom (`roles-proto.mjs 1280`): KPI row «Bağ 1 · Kvartal 38 · … · Mülkiyyət 83% · İcarə 17%», orchard summary and every group summary                                 | `MORNING_QUESTIONS.md:1000-1008` lists Q98 with «Default (to apply in B12a): a)» and no answer; `progress.md:76` «Owner 2026-11-12: Q97 and Q98 stay open for now (answers later); work goes on with the defaults»                                   |
+| G-3 | nit                             | Inventory Decisions say the lease colour is a new token `--color-lease`; the code adds `--color-info-bar`                                                                                                                                                                                                                                                                                                                                                                                                                       | P:10863 `#38bdf8`                                                                                                                                                                          | `src/app/styles.css:71-72` `--color-info-bar: #38bdf8`, used as `bg-info-bar` in `LandKpis.tsx`; measured lease segment rgb(56, 189, 248)                                                                                                            |
+| G-4 | nit                             | I-7 says the phone fruit heading is #eef2f6; the app heading is #eef2f7 (one unit off, pre-existing `bg-hairline`, not changed in B12a)                                                                                                                                                                                                                                                                                                                                                                                         | P:10893 `background:#eef2f6`, measured rgb(238, 242, 246) at 390                                                                                                                           | `ParcelCardList.tsx` h3 `bg-hairline`, `styles.css:121` `--color-hairline: #eef2f7`; measured rgb(238, 242, 247) at 390                                                                                                                              |
+| G-5 | q                               | The group summaries print capacity as «… ağac» («ALMA BAĞI 3 kvartal · 9,7 ha · 14 696 ağac»), where the prototype prints planted trees (P:10594 `kvGeomL` trees = planted, P:10891). The Q13 answer keeps «Ağac (tutum)» for the column and KPI because capacity shown as «Ağac» would overstate the orchard (`MORNING_QUESTIONS.md:212-218`). The orchard summary already uses the same string (`az.json:507`, pre-existing). Mapped onto Q13: should the summaries say «ağac (tutum)»? Blocks only the wording of I-6 / I-7. | P:10891 `thou(ft)+' ağac'`, ft from `kvGeomL(id).trees` (planted, P:10594)                                                                                                                 | `OrchardSummary.tsx` with `land.orchardSummary` «{{count}} {{term}} · {{area}} ha · {{trees}} ağac», `treeCount` = capacity (`schemas.ts` farm rollup / group totals)                                                                                |
+
+## Rows checked and found as the inventory says
+
+Scripts (saved under `scripts/parity/s3-b12/`): `kpi-geo.mjs` (builder's, re-run by the gate: proto 1280 / 390, app
+1280 / 390 sahib, app 1280 muhasib / baxis / menecer / aqronom / yeni, app 390 aqronom), `roles-proto.mjs 1280`
+(re-run), and the gate's own `gate-empty.mjs`, `gate-states.mjs`, `gate-term-proto.mjs`, `gate-refresh.mjs`,
+`gate-scope.mjs`.
+
+- I-1 «Bağ»: prototype value is `scopedBagIds.length` over orchards with a non-archived kvartal (P:10596-10598,
+  P:10858); live proto Quba / Şamaxı «1», Test «0». App Quba / Şamaxı «1», Test Bağı «0». Card geometry equal at 1280
+  and 390: label (52, 21) 11.5px / 500 rgb(100, 116, 139), value (16, 50) 20px / 700 rgb(15, 23, 42) tabular-nums.
+- I-2 split card: label (16, 14) 11.5px / 500; bar (16, 36) 155 × 9 (143 × 9 at 390), radius 5px, rgb(241, 245, 249),
+  flex, overflow hidden, mb 7px; segments rgb(22, 163, 74) / rgb(56, 189, 248) with `width: n%`; caption (16, 52)
+  11px / 600 rgb(148, 163, 184) tabular-nums, two lines (h 28) and card 94 high at 390: equal on both sides.
+- I-3 split rule: P:10855-10856 (own = tenure contains «Mülk», everything else lease, 0 when the area is 0) matches the
+  mock `src/mocks/handlers/land.ts:190-196` (`tenure === 'OWNED'`, round, 0 at area 0, lease = 100 − own); the app
+  prints both numbers from the rollup (`LandKpis.tsx`).
+- B-1 app Quba «Bağ 1 · Kvartal 4 · 11,1 ha · 15 616 · Mülkiyyət 48% · İcarə 52%», bars 74 / 81 px of 155; B-2 app
+  Şamaxı «Bağ 1 · Parsel 4 · 9,6 ha · 27 672 · 22% / 78%», bars 34 / 121; prototype values as the inventory states
+  (72 / 28, bars 112 / 43; 0 / 100, bars 0 / 155).
+- B-3 / I-4 zeros: proto Test and app Test Bağı both «0 · 0 · 0,0 ha · 0 · Mülkiyyət 0% · İcarə 100%», bars 0 / 155, no
+  ErrorState (order: G-1).
+- B-5 390: grid 175px 175px gap 12, split card alone on row 3 at (14, 427) 175 × 94 on both; app bars 69 / 74 of 143.
+- I-5 / B-6 roles: app muhasib, baxis, menecer show «Bağ 1» and «Mülkiyyət 48% · İcarə 52%» and every summary as sahib;
+  prototype qa-muhasib / qa-baxis show the KPI row (roles-proto). B-7 aqronom (1280 and 390): no KPI row, no orchard
+  summary, group summaries «3 kvartal · 9,7 ha · 14 696 ağac», «1 kvartal · 1,4 ha · 920 ağac» (status: G-2). B-8
+  operator: prototype nav has no land (roles-proto); app no nav link, `/orchards` lands on `/field-work`
+  (gate-scope). B-9 «Bütün bağlar»: app shows the notice only, no KPI row, no group totals request target.
+- I-6 desktop group summary: 11px / 600 rgb(148, 163, 184) tabular-nums, ls normal, tt none, 16 px from the header's
+  end edge, both sides. Orchard summary 11.5px at 1280, 11px at 390, both sides.
+- I-7 phone group summary: same text style, 12 px from the end edge, both sides (colour of the heading: G-4).
+- I-8: the mock sums every active parcel of the product (`land.ts:227-246`), not a page.
+- I-9 / B-11: verified live on the prototype now (`gate-term-proto.mjs`): toggling TERMİNOLOGİYA to «Parsel» turns
+  every group summary to «4 parsel · 9,8 ha · 15 322 ağac» etc. App Şamaxı (term Parsel): «2 parsel · 7,5 ha ·
+  25 072 ağac», «2 parsel · 2,1 ha · 2 600 ağac».
+- B-10 app Quba «ALMA BAĞI 3 kvartal · 9,7 ha · 14 696 ağac», «ŞAFTALI BAĞI 1 kvartal · 1,4 ha · 920 ağac»; prototype
+  values as the inventory states.
+- B-12 (gate-refresh, live): archiving Quba «1-ci kvartal» from its detail turns the KPI row into «Kvartal 3 · 7,2 ha ·
+  9 736 · 20% / 80%» and «ALMA BAĞI 2 kvartal · 5,8 ha · 8 816 ağac» on return; restoring it from the archive section
+  brings back 4 / 11,1 / 48% / 3 kvartal. Code: `landKeys.groupTotals` sits under `landKeys.farm`, invalidated by
+  every parcel and tenure write (`useParcelMutations.ts:13-20`).
+- B-26 (gate-states, live): group totals 500 → headers bare, list and KPI row stay, no error UI; rollup 500 → KPI
+  ErrorState «Məlumat yüklənmədi … Yenidən cəhd et», orchard summary bare, group summaries stay; retry after recovery
+  restores the row. B-27: group totals slowed 4 s → headers bare at 1.8 s, summaries at 5.8 s (sahib 1280, aqronom 390).
+- `src/test/land.test.tsx`: 52 tests pass (`npx vitest run src/test/land.test.tsx`); `npm run i18n:check`: parity ok.
+- Edge set: the slice adds no input or button (KPI cards, bar and summaries are read-only text), so empty / 0 /
+  invalid / hover / disabled / double click / Escape apply only as the zero and failure states above.
+
+## Not verified
+
+- B-4 live (no all-owned orchard in either data set); covered by the B-4 test only.
+- B-27 KPI skeleton while the rollup loads (not timed).
+- Widths other than 1280 / 390, and the English locale live.
+- A long fruit name in the phone group heading (no such product in the mock), so wrapping of the summary next to a
+  long label is not compared.

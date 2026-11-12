@@ -5,8 +5,8 @@ Gate: docs/inventory/gates/land-list-b12a.md
 Scope: audit `docs/AUDIT_2026-11-03.md` LND-09 (group totals), LND-12 (KPI «Bağ», tenure split).
 Prototype: P:759-775 (KPI grid + split card), P:789-794 + P:827-831 (group headers), P:10596-10598 (`bagIdsL`,
 `scopedBagIds`), P:10853-10864 (KPIs, split), P:10888-10896 (group summaries), P:16981 (terminology). Map:
-`wiki/prototype/Land Orchards Logic.md` §5, §6. API: AN-158 (KPI «Bağ», split), AN-22 (group totals), owner Q98 a
-(Aqronom sees the group totals with the list read; KPI row and orchard summary stay hidden).
+`wiki/prototype/Land Orchards Logic.md` §5, §6. API: AN-158 (KPI «Bağ», split), AN-22 (group totals), owner Q98 (open,
+default a applied: Aqronom sees the group totals with the list read; KPI row and orchard summary stay hidden).
 
 ## Live runs (2026-11-12)
 
@@ -27,17 +27,17 @@ high). KPI value card «Bağ»: label at (52, 21), value at (16, 50) 20px / 700 
 
 ## Elements
 
-| id  | element                                                                                                                                                                                                                                      | prototype                         | status  | where / why                                                                       |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ------- | --------------------------------------------------------------------------------- |
-| I-1 | KPI «Bağ» (`trees` 15): value = orchards in scope with at least one non-archived kvartal; one orchard «1», an orchard with no kvartal «0»; value 20px / 700 #0f172a                                                                          | P:10858, P:10596-10598, P:764-767 | pending | LandKpis.tsx «Bağ» card from the rollup `orchardCount` (AN-158)                   |
-| I-2 | split card «Mülkiyyət / İcarə»: label 11.5px / 500 #64748b mb 8; bar 9px radius 5 #f1f5f9 flex, overflow hidden; own #16a34a width own %, lease #38bdf8 width lease %; caption `tnum` 11px / 600 #94a3b8 «Mülkiyyət {own}% · İcarə {lease}%» | P:770-774, P:10863                | pending | LandKpis.tsx split card from the rollup `ownedPercent` / `leasedPercent` (AN-158) |
-| I-3 | split rule: own = area of owned kvartals; every other kind (İcarə, İcarə (pai), «—») is lease; own % = round(own / area × 100), 0 when the area is 0; lease = 100 − own                                                                      | P:10855-10856                     | pending | backend (mock `GET /v1/farms/{id}`); the app prints the two numbers it gets       |
-| I-4 | KPI row on an orchard with no kvartal: «Bağ 0 · Kvartal 0 · 0,0 ha · 0 · Mülkiyyət 0% · İcarə 100%», with the empty-orchard card under it                                                                                                    | P:10855-10863, P:16973            | pending | mock rollup answers f3 (seed S-1, was 404)                                        |
-| I-5 | KPI row per role: Sahib, Mühasib, Baxış (and Menecer, not a prototype role) see the five cards; Aqronom: hidden (backend farms 403, owner Q98 a); Operator: no module                                                                        | P:759-775, P:7864-7869            | pending | LandView.tsx `canSeeRollup` unchanged                                             |
-| I-6 | fruit group header summary (desktop) «{n} kvartal · {area} ha · {trees} ağac», `tnum` 11px / 600 #94a3b8, end of the header, no uppercase, letter-spacing normal                                                                             | P:793, P:10888, P:10891, P:10896  | pending | ParcelTable.tsx group header from `GET /v1/parcels/groups` (AN-22)                |
-| I-7 | fruit group header summary (phone): the same text and style inside the #eef2f6 heading, 12 px from its end edge                                                                                                                              | P:827-831, P:10893                | pending | ParcelCardList.tsx group heading, same read                                       |
-| I-8 | group summaries count every active kvartal of the group, not only the shown ones                                                                                                                                                             | P:10888, P:10904, P:10906-10908   | pending | backend per-group totals (the app never sums rows)                                |
-| I-9 | the word in the group summary follows the terminology: «4 parsel · …» with «Parsel»                                                                                                                                                          | P:16981, P:8829-8840              | pending | `useTerm().level2` as the orchard summary                                         |
+| id  | element                                                                                                                                                                                                                                      | prototype                         | status   | where / why                                                                                                                      |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| I-1 | KPI «Bağ» (`trees` 15): value = orchards in scope with at least one non-archived kvartal; one orchard «1», an orchard with no kvartal «0»; value 20px / 700 #0f172a                                                                          | P:10858, P:10596-10598, P:764-767 | pending  | LandKpis.tsx «Bağ» card from the rollup `orchardCount` (AN-158)                                                                  |
+| I-2 | split card «Mülkiyyət / İcarə»: label 11.5px / 500 #64748b mb 8; bar 9px radius 5 #f1f5f9 flex, overflow hidden; own #16a34a width own %, lease #38bdf8 width lease %; caption `tnum` 11px / 600 #94a3b8 «Mülkiyyət {own}% · İcarə {lease}%» | P:770-774, P:10863                | pending  | LandKpis.tsx split card from the rollup `ownedPercent` / `leasedPercent` (AN-158)                                                |
+| I-3 | split rule: own = area of owned kvartals; every other kind (İcarə, İcarə (pai), «—») is lease; own % = round(own / area × 100), 0 when the area is 0; lease = 100 − own                                                                      | P:10855-10856                     | pending  | backend (mock `GET /v1/farms/{id}`); the app prints the two numbers it gets                                                      |
+| I-4 | KPI row on an orchard with no kvartal: «Bağ 0 · Kvartal 0 · 0,0 ha · 0 · Mülkiyyət 0% · İcarə 100%», under the empty-orchard card (P:496 before P:759, gate G-1)                                                                             | P:10855-10863, P:16973            | pending  | mock rollup answers f3 (seed S-1, was 404)                                                                                       |
+| I-5 | KPI row per role: Sahib, Mühasib, Baxış (and Menecer, not a prototype role) see the five cards; Aqronom: hidden (backend farms 403, owner Q98 open, default a applied); Operator: no module                                                  | P:759-775, P:7864-7869            | deferred | Q98 open, default a applied: LandView.tsx `canSeeRollup` unchanged (Aqronom: no KPI row, no orchard summary; group totals shown) |
+| I-6 | fruit group header summary (desktop) «{n} kvartal · {area} ha · {trees} ağac», `tnum` 11px / 600 #94a3b8, end of the header, no uppercase, letter-spacing normal                                                                             | P:793, P:10888, P:10891, P:10896  | pending  | ParcelTable.tsx group header from `GET /v1/parcels/groups` (AN-22)                                                               |
+| I-7 | fruit group header summary (phone): the same text and style inside the heading (prototype #eef2f6; the app's `hairline` #eef2f7 predates B12a, gate G-4 nit), 12 px from its end edge                                                        | P:827-831, P:10893                | pending  | ParcelCardList.tsx group heading, same read                                                                                      |
+| I-8 | group summaries count every active kvartal of the group, not only the shown ones                                                                                                                                                             | P:10888, P:10904, P:10906-10908   | pending  | backend per-group totals (the app never sums rows)                                                                               |
+| I-9 | the word in the group summary follows the terminology: «4 parsel · …» with «Parsel»                                                                                                                                                          | P:16981, P:8829-8840              | pending  | `useTerm().level2` as the orchard summary                                                                                        |
 
 ## Behaviour table
 
@@ -47,11 +47,11 @@ Expected app values are the backend's answer through the mock (the frontend form
 | ---- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | B-1  | Sahib, Quba Bağı, 1280                    | «Bağ 1 · Kvartal 8 · 21,3 ha · 18 262 · Mülkiyyət 72% · İcarə 28%»; bars 112 / 43 px                  | P:10855-10864    | «Bağ 1 · Kvartal 4 · 11,1 ha · 15 616 · Mülkiyyət 48% · İcarə 52%» (own f1k1 + f1k4 = 53 208 of 111 200 m²); bars 48 % / 52 % (74 / 81 px of 155) |
 | B-2  | Sahib, Şamaxı Bağı                        | «… Mülkiyyət 0% · İcarə 100%»; own bar 0 px                                                           | P:10855-10856    | «Bağ 1 · Parsel 4 · 9,6 ha · 27 672 · Mülkiyyət 22% · İcarə 78%» (own 20 800 of 96 180 m²; İcarə (pai) is lease)                                  |
-| B-3  | orchard with no kvartal (yeni@ Test Bağı) | «Bağ 0 · Kvartal 0 · 0,0 ha · 0 · Mülkiyyət 0% · İcarə 100%», bars 0 / 155 px, empty card             | P:10856, P:16973 | the same zeros and split, the empty-orchard card under it; no ErrorState                                                                          |
+| B-3  | orchard with no kvartal (yeni@ Test Bağı) | «Bağ 0 · Kvartal 0 · 0,0 ha · 0 · Mülkiyyət 0% · İcarə 100%», bars 0 / 155 px, empty card             | P:10856, P:16973 | the empty-orchard card first, then the same zeros and split (gate G-1); no ErrorState                                                             |
 | B-4  | orchard with only owned kvartals          | code: «Mülkiyyət 100% · İcarə 0%», lease bar 0                                                        | P:10856, P:10863 | «Mülkiyyət 100% · İcarə 0%» (test with a rollup answer 100 / 0; live in B12b on the S-2 orchard, all owned, seed S-6)                             |
 | B-5  | 390                                       | grid 2 × 175 gap 12; split card alone on row 3, 175 × 94 (caption on two lines); bars 103 / 40 px     | P:10864          | the same grid; Quba bars 48 % / 52 % of 143 px                                                                                                    |
 | B-6  | roles Mühasib, Baxış, Menecer             | as Sahib, no write                                                                                    | P:759-851        | as Sahib                                                                                                                                          |
-| B-7  | role Aqronom                              | KPI row, orchard and group summaries                                                                  | P:759-851        | Q98 a: no KPI row, no orchard summary; group summaries «3 kvartal · 9,7 ha · 14 696 ağac», «1 kvartal · 1,4 ha · 920 ağac»                        |
+| B-7  | role Aqronom                              | KPI row, orchard and group summaries                                                                  | P:759-851        | Q98 open, default a applied: no KPI row, no orchard summary; group summaries «3 kvartal · 9,7 ha · 14 696 ağac», «1 kvartal · 1,4 ha · 920 ağac»  |
 | B-8  | role Operator                             | no module                                                                                             | P:7864-7869      | no module (unchanged)                                                                                                                             |
 | B-9  | «Bütün bağlar»                            | four orchards, KPIs over all                                                                          | P:10598          | unchanged in B12a: the notice, no KPI row (B13, LND-07)                                                                                           |
 | B-10 | group summaries, Quba                     | «4 kvartal · 9,8 ha · 15 322 ağac», «3 kvartal · 11,4 ha · 2 940 ağac», «1 kvartal · 0,0 ha · 0 ağac» | P:10888, P:10891 | «ALMA BAĞI 3 kvartal · 9,7 ha · 14 696 ağac», «ŞAFTALI BAĞI 1 kvartal · 1,4 ha · 920 ağac» (capacity, Q13)                                        |
@@ -65,10 +65,10 @@ Expected app values are the backend's answer through the mock (the frontend form
 - Tree basis: capacity, as the orchard summary and the «Ağac (tutum)» column (owner Q13); LND-11 switches every land
   figure at once.
 - Group totals: a separate list-side read `GET /v1/parcels/groups?farmId=` with the parcel list's RBAC (every land role),
-  so Aqronom gets them (Q98 a); fields `productId`, `parcelCount`, `areaM2`, `treeCount` (inferred, AN-22).
+  so Aqronom gets them (Q98 open, default a applied); fields `productId`, `parcelCount`, `areaM2`, `treeCount` (inferred, AN-22).
 - KPI «Bağ» and split: three new rollup fields `orchardCount`, `ownedPercent`, `leasedPercent` (inferred, AN-158); the
   app prints both percentages as given and never computes 100 − own.
-- The lease colour #38bdf8 is a new theme token (`--color-lease`); own uses `brand-600` (#16a34a).
+- The lease colour #38bdf8 is a new theme token (`--color-info-bar`); own uses `brand-600` (#16a34a).
 
 ## Seed (MSW)
 
@@ -80,3 +80,17 @@ Expected app values are the backend's answer through the mock (the frontend form
 ## Not verified live
 
 - B-4 (no all-owned orchard in either data set; prototype code read).
+
+## Gate round 1 fixes (docs/inventory/gates/land-list-b12a.md)
+
+- G-1: `ParcelList.tsx` takes the KPI row (`kpis`) and puts it under the empty-orchard card, 14 px below it
+  (prototype `margin-bottom:14`); test «B-3 (gate G-1) …» seen red first. Live (`gate-empty.mjs`,
+  `empty-card-geo.mjs`): order and title position equal at 1280 / 390 (title top 281 / 318 on both sides). The KPI
+  row still starts 18 px higher at 1280 (432 against 450; 390: 485 against 506) because the card itself is shorter:
+  description line height normal against 1.55 (31 against 39 px), button «Kvartal əlavə et» 32 px 13/600 against «İlk
+  kvartalı yarat» 38 px 13.5/700, and a different description text (map §4). That card body is audit LND-29
+  (`docs/AUDIT_2026-11-03.md:400`, empty state copy), not B12a.
+- G-2: Q98 is open: every «Q98 a» now reads «Q98 open, default a applied»; I-5 is `deferred` on Q98 (code comments
+  and AN-22 too).
+- G-3: token name fixed above. G-4: kept (the `hairline` token predates B12a). G-5: owner question Q99 (default a,
+  keep «ağac» as the prototype and the orchard summary).

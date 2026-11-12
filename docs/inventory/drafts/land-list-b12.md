@@ -1,6 +1,11 @@
 # Inventory: land - «Bağlar & Torpaq» list: KPI «Bağ», tenure split, group totals, «Meyvə · Sort», group paging (S3 B12)
 
 Status: draft (2026-11-12, prototype rows live, app state live; nothing built)
+Split 2026-11-12: I-1 .. I-9 (B12a) moved to docs/inventory/drafts/land-list-b12a.md and were built in `8cd16e9`;
+this file keeps I-10 .. I-20 and B-12 .. B-25 for B12b. Observed while building B12a (for the B12b ledger work): the
+app group header rows measure 32 px (first) and 36 px (later) against the prototype's 33 and 41 (border-collapse
+halves the 9 px top gap); not B12a, measured with `scripts/parity/s3-b12/kpi-geo.mjs` (`out/geo-app-1280.txt`,
+`out/geo-proto-1280.txt`).
 Gate: docs/inventory/gates/land-list-b12a.md and docs/inventory/gates/land-list-b12b.md (after the split below)
 Scope: audit `docs/AUDIT_2026-11-03.md` LND-08 (per-group paging), LND-09 (group totals), LND-10 («Meyvə · Sort» column
 and variety band), LND-12 (KPI «Bağ», tenure split); status draft `docs/inventory/drafts/A4-group-b-status.md` item 13.

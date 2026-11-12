@@ -53,6 +53,15 @@
 
 ## RESUME HERE (next session)
 
+Latest (2026-11-12, session 8, B12a in gate): S3 B12a (LND-12 KPI «Bağ» + tenure split, LND-09 group totals). Build
+`8cd16e9`: rollup fields `orchardCount` / `ownedPercent` / `leasedPercent` (AN-158) in `LandKpis.tsx` (split bar,
+token `--color-info-bar` #38bdf8), group totals `GET /v1/parcels/groups` (AN-22, list RBAC, so Aqronom sees them, owner
+Q98 a) in the group headers of `ParcelTable.tsx` / `ParcelCardList.tsx` through `OrchardSummary`; mock rollup answers
+f3 (seed S-1, was 404). Inventory docs/inventory/drafts/land-list-b12a.md (I-1 .. I-9, B-1 .. B-12, B-26, B-27), tests
+src/test/landListTotals.test.tsx (8; 7 seen red, B-26 proven by mutation), live script
+scripts/parity/s3-b12/kpi-geo.mjs `proto|app width [login] [farm]` + geo-sum.py; own live run 1280 / 390, all roles:
+equal to the prototype geometry. e2e 42/42 before round 1. Gate round 1 running.
+
 Latest (2026-11-12, session 7, B11e2b complete): S3 B11e2b «Bağlararası köçürmə» complete. Build `6e2ea3b`
 (`TransferBlock` in `TaraView.tsx` from mock `GET /tara/transfers`, «Qaytar» → kocur receipt with `typeIdTo` / `ret` /
 note, R-1 raw tara figures `taraQty` / `taraRaw`), gate round 1 fail (G-1 off holder type, G-2 block order; nits G-3 ..

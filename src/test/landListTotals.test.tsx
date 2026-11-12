@@ -51,6 +51,14 @@ test('B-3: an orchard with no parcel shows a zero KPI row and 0 / 100, not an er
   expect(screen.queryByText(t('common.errors.notFound'))).not.toBeInTheDocument();
 });
 
+test('B-3 (gate G-1): on an orchard with no parcel the empty card comes before the KPI row (P:496, P:759)', async () => {
+  signInAs('yeni@shoomla.az');
+  renderApp(MODULE_PATHS.orchards);
+  const split = await screen.findByText('Mülkiyyət 0% · İcarə 100%');
+  const empty = await screen.findByText(t('land.empty.title', { term: 'kvartal' }));
+  expect(empty.compareDocumentPosition(split) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+});
+
 test('B-4: an all-owned orchard prints the backend 100 / 0 as given', async () => {
   server.use(
     http.get(`${env.apiBaseUrl}/v1/farms/:id`, () =>
@@ -84,7 +92,7 @@ test('B-10: Quba fruit group headers carry the backend group totals', async () =
   expect(within(table).getByText('4 kvartal · 11,1 ha · 15 616 ağac')).toBeInTheDocument();
 });
 
-test('B-7: Aqronom sees the group totals but no KPI row and no orchard summary (Q98 a)', async () => {
+test('B-7: Aqronom sees the group totals but no KPI row and no orchard summary (Q98 open, default a)', async () => {
   signInAs('aqronom@shoomla.az');
   renderApp(MODULE_PATHS.orchards);
   const table = await findTable();

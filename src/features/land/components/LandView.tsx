@@ -32,8 +32,8 @@ export function LandView() {
       ) : (
         <>
           <TermToggle />
-          {canSeeRollup && <LandKpis farmId={farm.id} />}
           <ParcelList
+            kpis={canSeeRollup && <LandKpis farmId={farm.id} />}
             farmId={farm.id}
             farmName={farm.name}
             canSeeRollup={canSeeRollup}

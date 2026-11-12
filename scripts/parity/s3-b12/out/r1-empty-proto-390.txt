@@ -1,0 +1,1 @@
+proto 390: {"title":"Bu bağda hələ kvartal yoxdur","titleBox":{"top":318,"bottom":337,"h":19},"emptyCard":{"top":227,"bottom":492,"h":265},"kpiGrid":{"top":506,"bottom":800,"h":294},"order":"empty card above KPI"}

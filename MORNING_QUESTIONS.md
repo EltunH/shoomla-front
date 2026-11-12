@@ -1006,3 +1006,13 @@ Status: default a applied in S3 B11e2b; answer to confirm or change.
 - Default (to apply in B12a): a) the group totals come with the list read, so Aqronom sees them; the KPI row and the
   orchard summary stay hidden. Alternatives: b) the backend opens the farm rollup to Aqronom and the app shows all as
   the prototype; c) Aqronom sees no totals at all.
+
+### Q99 - S3 B12a: «ağac» or «ağac (tutum)» in the land summaries (gate land-list-b12a G-5)
+
+- Added 2026-11-12 (gate `docs/inventory/gates/land-list-b12a.md` G-5; inventory I-6, I-7).
+- Prototype (P:10888, P:10891): the orchard and fruit group summaries read «{n} kvartal · {area} ha · {trees} ağac» with
+  live planted trees. The app has only the backend capacity (`treeCount`, AN-13), and Q13 keeps the column and KPI
+  label «Ağac (tutum)» so capacity is not read as planted trees.
+- Default (applied): a) keep the prototype text «… ağac» in both summaries (the orchard summary has read so since
+  A3; the KPI card beside it says «Ümumi ağac (tutum)»). Alternative: b) «… ağac (tutum)» in both summaries until
+  planted counts arrive (AN-13).
