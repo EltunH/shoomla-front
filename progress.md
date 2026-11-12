@@ -53,6 +53,19 @@
 
 ## RESUME HERE (next session)
 
+Latest (2026-11-12, session 10, F-B12-1 complete): land empty orchard card body (audit LND-29 copy). Build `1a50e8d`
+(`ParcelList.tsx` empty branch: prototype text `land.empty.text`, button `land.empty.create` «İlk kvartalı yarat» with
+the P:501 size, both static under every term; `EmptyState.tsx` description line height 1.55; desktop ledger header
+row under the KPI row, `ParcelTable` renders no orchard row without groups). Prototype live facts
+(`scripts/parity/s3-b12/empty-proto.mjs`): the card text does not follow the «Parsel» / «Blok» toggles; test@
+(Mühasib view only) sees the button and the wizard opens → owner Q102 filed, default a (button only for creators),
+maps onto OQ-25. Tests src/test/landEmptyCard.test.tsx (5, seen red). e2e 42/42 before round 1. Gate round 1 pass
+(q G-1 mapped, nits G-2 en «quarter», G-3 cite fixed, G-4 kept), closeout `7737cb7`, inventory
+docs/inventory/land-empty-card.md (complete, 70 inventories). Pushed: verify 1032/1032, e2e 42/42. NEXT: owner
+approval, then F-B12-2 (draft docs/inventory/drafts/land-ledger-geo.md I-1 .. I-7, script
+`scripts/parity/s3-b12/ledger-geo.mjs proto|app [width] [farm|login] [farm]`; I-7 row area dot decimal is new, from
+land-list-b12b.md:58), then F-B12-3.
+
 Latest (2026-11-12, session 9, B12b complete): S3 B12b («Meyvə · Sort», variety band, per-group paging; LND-10,
 LND-08). Build `894b5ce`: list items carry `liveVarieties` / `varietyBand` (AN-41, AN-19, AN-40; mock
 `parcelVarietyOverlay` in src/mocks/plantings.ts), `ParcelList.tsx` reads every page (`useAllParcelsQuery`) and pages

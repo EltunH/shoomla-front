@@ -5,6 +5,16 @@ tags: [module, land, tenure, parcels]
 ---
 # Orchards and Land (Bağlar & Torpaq)
 
+> **F-B12-1 (2026-11-12): empty orchard card body (audit LND-29 copy).** Build `1a50e8d`, gate round 1 pass, closeout
+> `7737cb7`. The card reads the prototype description «Başlamaq üçün ilk kvartalı yaradın: … → seksiya → materiallar …»
+> at line height 1.55 (shared `EmptyState`) and the button «İlk kvartalı yarat» (radius 10, padding 11px 20px, 13.5px /
+> 700, margin-top 4), both static under every term like the prototype (only the title follows the term). The button stays
+> for roles that may create (owner Q102 open, maps onto OQ-25, default a). Desktop keeps the ledger header row under the
+> KPI row on an empty orchard (`ParcelTable` renders no orchard row without groups); phone shows nothing. Inventory
+> `docs/inventory/land-empty-card.md`, tests `src/test/landEmptyCard.test.tsx`, live scripts
+> `scripts/parity/s3-b12/empty-proto.mjs [width]`, `empty-order-geo.mjs proto|app [width] [farm|login]`. Next F-B12-2
+> (draft `docs/inventory/drafts/land-ledger-geo.md`, ledger rows, header columns, phone chips, row area dot decimal).
+
 > **S3 B12b (2026-11-12): «Meyvə · Sort», variety band, per-group paging (LND-10, LND-08).** Build `894b5ce`, gate
 > round 1 fixes `5f81d9b`, round 2 pass, closeout `fbf261c`. Each list item carries `liveVarieties` (sort names with live
 > trees in planting record order, owner Q101 open, default a) and `varietyBand` (runs `{fromRow, toRow, color or null}`;

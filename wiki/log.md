@@ -1173,3 +1173,13 @@ Back to [[index]].
   `fbf261c`.
 - Lesson: a list that shows data owned by another module (sorts from plantings) needs that module's writes to
   invalidate it; check every write path of the source data, not only the list's own writes.
+
+## [2026-11-12] build | F-B12-1 land empty orchard card body
+- Build `1a50e8d`: prototype description and «İlk kvartalı yarat» (static under every term, P:8833-8836 runs `tt()` on
+  data only), line height 1.55 in the shared EmptyState, button size on the land card; desktop ledger header row under
+  the KPI row on an empty orchard. Owner Q102 filed (prototype shows the button to a view role; default a hides it,
+  maps onto OQ-25). Tests 5 (seen red). e2e 42/42 before round 1.
+- Gate round 1 pass: q G-1 (Q102 → OQ-25 mapping, done), nits G-2 (en «quarter»), G-3 (P:777 cite) fixed, G-4 kept
+  (tenant term in nominative places, app rule). Closeout `7737cb7`; pushed with verify 1032/1032 and e2e 42/42.
+- Gate note for F-B12-2: the empty ledger columns are further off than the filled ones (widths from the header text
+  alone); measure both.
