@@ -35,7 +35,9 @@ import {
   type TaraMoveDraft,
   type TaraMoveKind,
   type TaraMovePreview,
+  type TaraReturnLink,
 } from '../api/taraApi';
+import { taraQty, taraRaw } from '../format';
 import { AlisMoneyBlock, MoneyToggleRow, type TaraMoneyState } from './TaraMoneyBlock';
 
 /** What an opener fills in (P:11613 «Yeni tara qəbzi», P:11561 the location detail «Qaytar»). */
@@ -46,6 +48,10 @@ export type TaraMovePrefill = {
   /** A location `f:{farmId}` / `p:{party}`, or ''. */
   from: string;
   to: string;
+  /** The inter-farm «Qaytar» (P:11478): its note «Qaytarma — {owner}-dan köçürülmüş tara». */
+  note?: string;
+  /** The inter-farm «Qaytar»: the owner farm's type and the return flag (P:11478). */
+  link?: TaraReturnLink | null;
 };
 
 /**
@@ -53,13 +59,17 @@ export type TaraMovePrefill = {
  * toggles (`maya !== false`, P:11663, P:11691), kept over a kind change like every other field (P:11620).
  */
 type FormState = TaraMovePrefill &
-  TaraMoneyState & { date: string; deposit: string; note: string; finOn: boolean; maya: boolean };
+  TaraMoneyState & {
+    date: string;
+    deposit: string;
+    note: string;
+    finOn: boolean;
+    maya: boolean;
+    link: TaraReturnLink | null;
+  };
 
 /** The kinds whose «Haradan» lists only the places holding the type (P:11624-11626). */
 const HOLDER_KINDS: readonly TaraMoveKind[] = ['qayit', 'qaldi', 'itki'];
-/** The prototype prints tara figures raw with a dot (`String(n)`, P:11638): «21.5». */
-const raw = (milli: number) => String(milli / MILLI);
-const rawQty = (milli: number, unit: string) => `${raw(milli)} ${unit}`;
 /** The kinds with a «Haradan» / «Hara» field (P:11624-11629); the backend fills their lists. */
 const FROM_KINDS: readonly TaraMoveKind[] = ['gonder', 'qayit', 'satis', 'qaldi', 'itki', 'kocur'];
 const TO_KINDS: readonly TaraMoveKind[] = ['gonder', 'qayit', 'satis', 'alis', 'kocur'];
@@ -88,7 +98,8 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
     ...prefill,
     date: todayIso(),
     deposit: '',
-    note: '',
+    note: prefill.note ?? '',
+    link: prefill.link ?? null,
     finOn: true,
     maya: true,
     amount: '',
@@ -185,6 +196,7 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
       to: toShown ? form.to || null : null,
       depositQepik: depositSent,
       note: form.note.trim(),
+      ...form.link,
       ...(moneyQepik > 0
         ? {
             money: {
@@ -199,7 +211,7 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
         : {}),
     };
     const homeFarm = homeLoc.slice(2);
-    const noteValues = { qty: raw(qtyMilli), name: data.type?.name ?? '' };
+    const noteValues = { qty: taraRaw(qtyMilli), name: data.type?.name ?? '' };
     // qaldı with the income toggle: nothing is written here; the Gəlir drawer writes the receipt with the income
     // (P:11663-11670, P:15713-15725).
     if (form.kind === 'qaldi' && link) {
@@ -334,10 +346,11 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
                   {...control}
                   className={CONTROL}
                   value={form.typeId}
-                  // A type change clears «Haradan» where it lists holders of the type (P:11774).
+                  // A type change clears the «Qaytar» link and «Haradan» where it lists holders of the type (P:11774).
                   onChange={(event) =>
                     set({
                       typeId: event.target.value,
+                      link: null,
                       ...(HOLDER_KINDS.includes(form.kind) ? { from: '' } : {}),
                     })
                   }
@@ -384,7 +397,7 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
               >
                 {t('materials.tara.move.value', {
                   value: formatMoney(data.value),
-                  qty: raw(qtyMilli),
+                  qty: taraRaw(qtyMilli),
                   price: formatMoney(data.type.price),
                 })}
               </div>
@@ -510,10 +523,10 @@ function BalanceLine({ data }: { data: TaraMovePreview }) {
     balance.mode === 'NO_FROM'
       ? t('materials.tara.move.balanceNoFrom')
       : balance.mode === 'ALIS'
-        ? `${t('materials.tara.move.balanceNow', { place: balance.label, qty: rawQty(balance.haveMilli, unit) })}${
+        ? `${t('materials.tara.move.balanceNow', { place: balance.label, qty: taraQty(balance.haveMilli, unit) })}${
             balance.afterMilli === null
               ? ''
-              : t('materials.tara.move.balanceAfter', { qty: raw(balance.afterMilli) })
+              : t('materials.tara.move.balanceAfter', { qty: taraRaw(balance.afterMilli) })
           }`
         : `${t(
             balance.side === 'PARTY'
@@ -521,7 +534,7 @@ function BalanceLine({ data }: { data: TaraMovePreview }) {
               : 'materials.tara.move.balanceFarm',
             {
               place: balance.label,
-              qty: rawQty(balance.haveMilli, unit),
+              qty: taraQty(balance.haveMilli, unit),
             },
           )}${isOver ? t('materials.tara.move.balanceOver') : ''}`;
   return (
@@ -630,7 +643,7 @@ function firstError(
   if (data.balance?.mode === 'FROM' && data.balance.isOver)
     return key('over', {
       place: data.balance.label,
-      qty: rawQty(data.balance.haveMilli, data.type.unit),
+      qty: taraQty(data.balance.haveMilli, data.type.unit),
     });
   // Only a shown deposit is checked (owner Q90 a, gate B11d1 G-17).
   if (data.depositOver && depositShownFor(form.kind, data))

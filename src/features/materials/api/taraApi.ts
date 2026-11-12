@@ -93,6 +93,38 @@ const placesSchema = z.object({
   ),
 });
 
+/**
+ * `GET /v1/tara/transfers?farmId` (AN-90, inferred): «Bağlararası köçürmə» (P:11469-11479) — the net per farm pair and
+ * type; `inRows` held by the scope's farms (holder's type, owner's type), `outRows` of the active farm held elsewhere
+ * (none in «Bütün bağlar»). `returnMilli` is qR = min(net, the holder's balance), null when there is no «Qaytar».
+ */
+const transfersSchema = z.object({
+  inRows: z.array(
+    z.object({
+      key: z.string(),
+      typeId: z.string(),
+      typeIdTo: z.string(),
+      name: z.string(),
+      unit: z.string(),
+      qtyMilli: z.number().int(),
+      ownerFarmId: z.string(),
+      ownerLabel: z.string(),
+      holderFarmId: z.string(),
+      returnMilli: z.number().int().nullable(),
+    }),
+  ),
+  outRows: z.array(
+    z.object({
+      key: z.string(),
+      name: z.string(),
+      unit: z.string(),
+      qtyMilli: z.number().int(),
+      holderLabel: z.string(),
+    }),
+  ),
+});
+export type TaraTransfers = z.infer<typeof transfersSchema>;
+
 export const TARA_KINDS = [
   'alis',
   'satis',
@@ -169,6 +201,8 @@ export type TaraMoveDraft = {
   to: string | null;
   depositQepik: number | null;
 };
+/** The inter-farm «Qaytar» (P:11478): the owner farm's type and the return flag; a type change clears both (P:11774). */
+export type TaraReturnLink = { typeIdTo: string; ret: true };
 
 const optionSchema = z.object({ value: z.string(), label: z.string() });
 const moveTypeSchema = z.object({
@@ -243,7 +277,7 @@ export type CreateTaraMoveRequest = Omit<TaraMoveDraft, 'farmId'> & {
   date: string;
   note: string;
   money?: TaraMoveMoney;
-};
+} & Partial<TaraReturnLink>;
 /**
  * `POST /v1/tara/receipts` (AN-90, inferred): the `TA-NNN` number, whether an itki wrote its Ziyan row and the `SR-NNN`
  * of an alış money record.
@@ -324,6 +358,7 @@ export const taraKeys = {
   balances: (farmId: FarmScope) => [...materialKeys.farm(farmId), 'tara', 'balances'] as const,
   places: (farmId: FarmScope, typeId: string) =>
     [...materialKeys.farm(farmId), 'tara', 'places', typeId] as const,
+  transfers: (farmId: FarmScope) => [...materialKeys.farm(farmId), 'tara', 'transfers'] as const,
   receipts: (farmId: FarmScope, filters: TaraReceiptFilters) =>
     [...materialKeys.farm(farmId), 'tara', 'receipts', filters] as const,
   receipt: (id: string) => [...materialKeys.all, 'tara', 'receipt', id] as const,
@@ -344,6 +379,11 @@ export const taraApi = {
     }),
   places: (farmId: FarmScope, typeId: string, signal?: AbortSignal) =>
     apiRequest(`/tara/types/${encodeURIComponent(typeId)}/places`, placesSchema, {
+      query: farmQuery(farmId),
+      ...(signal ? { signal } : {}),
+    }),
+  transfers: (farmId: FarmScope, signal?: AbortSignal) =>
+    apiRequest('/tara/transfers', transfersSchema, {
       query: farmQuery(farmId),
       ...(signal ? { signal } : {}),
     }),
@@ -425,6 +465,13 @@ export function useTaraPlacesQuery(farmId: FarmScope, typeId: string) {
   return useQuery({
     queryKey: taraKeys.places(farmId, typeId),
     queryFn: ({ signal }) => taraApi.places(farmId, typeId, signal),
+  });
+}
+
+export function useTaraTransfersQuery(farmId: FarmScope) {
+  return useQuery({
+    queryKey: taraKeys.transfers(farmId),
+    queryFn: ({ signal }) => taraApi.transfers(farmId, signal),
   });
 }
 

@@ -213,6 +213,7 @@ export function MaterialsView() {
               to: homeLoc,
             })
           }
+          onTransferReturn={setReceipt}
         />
       ) : (
         <StockView

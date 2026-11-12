@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
-import { formatDate, formatMoney, formatQuantity } from '@/shared/lib/format';
+import { formatDate, formatMoney } from '@/shared/lib/format';
 import { Button, ErrorState, ListSkeleton, Modal } from '@/shared/ui';
 import {
   useTaraBalancesQuery,
@@ -11,6 +11,7 @@ import {
   type TaraPlace,
   type TaraTypeRow,
 } from '../api/taraApi';
+import { taraQty, taraRaw } from '../format';
 import { useStockViewStore } from '../store/useStockViewStore';
 
 const TAG = 'inline-block flex-none rounded-full px-2 py-px text-[9.5px] font-bold';
@@ -65,9 +66,9 @@ function useRightText() {
   return (place: TaraPlace, typeId: string) => {
     const item = place.items.find((entry) => entry.typeId === typeId);
     return item
-      ? formatQuantity(item.qtyMilli, item.unit)
+      ? taraQty(item.qtyMilli, item.unit)
       : t('materials.tara.balance.total', {
-          total: formatQuantity(place.totalMilli, null),
+          total: taraRaw(place.totalMilli),
           count: place.items.length,
         });
   };
@@ -162,7 +163,7 @@ function LocationDialog({
                     : ageText(item.ageDays)}
               </span>
               <span className="text-body font-bold text-ink tnum">
-                {formatQuantity(item.qtyMilli, item.unit)}
+                {taraQty(item.qtyMilli, item.unit)}
               </span>
               {onReturn && place.kind === 'PARTY' && item.qtyMilli > 4 && (
                 // «Qaytar» closes this detail and opens the return receipt (P:6402-6404, P:11561).
@@ -185,7 +186,7 @@ function LocationDialog({
                   >
                     <span aria-hidden className="size-[5px] flex-none rounded-full bg-disabled" />
                     <span className="w-[74px] text-badge font-bold text-ink tnum">
-                      {formatQuantity(batch.qtyMilli, item.unit)}
+                      {taraQty(batch.qtyMilli, item.unit)}
                     </span>
                     <span className="text-[11px] text-muted">
                       {`${formatDate(batch.date)} — ${batch.ageDays === null ? '' : ageText(batch.ageDays)}`}
@@ -269,8 +270,8 @@ export function TaraBalanceBlock({
                   ? 'materials.tara.balance.sumParties'
                   : 'materials.tara.balance.sum',
                 {
-                  inFarm: formatQuantity(data.inFarmMilli, null),
-                  out: formatQuantity(data.outsideMilli, null),
+                  inFarm: taraRaw(data.inFarmMilli),
+                  out: taraRaw(data.outsideMilli),
                   count: data.partyCount,
                 },
               )}
@@ -411,7 +412,7 @@ export function TaraTypePlacesDialog({
       {places.data && (
         <p className="-mt-2 text-label text-muted tnum">
           {t('materials.tara.places.sum', {
-            total: formatQuantity(places.data.totalMilli, type.unit),
+            total: taraQty(places.data.totalMilli, type.unit),
             count: places.data.rows.length,
             scope: farmName
               ? t('materials.tara.places.farmScope', { farm: farmName })
@@ -452,7 +453,7 @@ export function TaraTypePlacesDialog({
                 </span>
               )}
               <span className="text-body font-bold text-ink tnum">
-                {formatQuantity(row.qtyMilli, type.unit)}
+                {taraQty(row.qtyMilli, type.unit)}
               </span>
             </li>
           ))}

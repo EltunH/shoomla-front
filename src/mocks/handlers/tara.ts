@@ -180,6 +180,70 @@ function typePlaces(typeId: string, farmIds: string[], isAllFarms: boolean) {
   return { totalMilli: rows.reduce((sum, row) => sum + row.qtyMilli, 0), rows };
 }
 
+/**
+ * «Bağlararası köçürmə» (P:11469-11479): every farm-to-farm `kocur` adds its qty to the pair (lower farm id, its type,
+ * higher farm id, its type) when it goes lower → higher and takes it off the other way, so a transfer back is a return;
+ * |net| ≤ 0.004 drops. The in list holds the pairs held by the scope's farms, the out list those the active farm owns
+ * (none in «Bütün bağlar»); qR = min(net, the holder's balance of its type) gives «Qaytar» in one farm only.
+ */
+function transfers(farmIds: readonly string[], activeFarm: string | null) {
+  const calc = taraCalc(db.taraMoves, db.taraTypes);
+  const net = new Map<string, number>();
+  const sorted = db.taraMoves.toSorted(
+    (a, b) => a.date.localeCompare(b.date) || Number(a.id.slice(3)) - Number(b.id.slice(3)),
+  );
+  for (const move of sorted) {
+    const from = farmOf(move.from);
+    const to = farmOf(move.to);
+    if (move.kind !== 'kocur' || !from || !to || from === to) continue;
+    const typeTo = move.typeIdTo ?? move.typeId;
+    const forward = from < to;
+    const key = forward
+      ? `${from}|${move.typeId}|${to}|${typeTo}`
+      : `${to}|${typeTo}|${from}|${move.typeId}`;
+    net.set(key, (net.get(key) ?? 0) + (forward ? move.qtyMilli : -move.qtyMilli));
+  }
+  const typeOf = (id: string) => db.taraTypes.find((type) => type.id === id);
+  const pairs = [...net].flatMap(([key, qty]) => {
+    if (Math.abs(qty) <= 4) return [];
+    const [a = '', ta = '', b = '', tb = ''] = key.split('|');
+    return qty > 0
+      ? [{ key, owner: a, tOwn: ta, holder: b, tHold: tb, qtyMilli: qty }]
+      : [{ key, owner: b, tOwn: tb, holder: a, tHold: ta, qtyMilli: -qty }];
+  });
+  return {
+    inRows: pairs
+      .filter((pair) => farmIds.includes(pair.holder))
+      .map((pair) => {
+        const returnMilli = Math.max(
+          0,
+          Math.min(pair.qtyMilli, calc.balanceOf(`f:${pair.holder}`, pair.tHold)),
+        );
+        return {
+          key: pair.key,
+          typeId: pair.tHold,
+          typeIdTo: pair.tOwn,
+          name: typeOf(pair.tHold)?.name ?? '—',
+          unit: typeOf(pair.tHold)?.unit ?? 'ədəd',
+          qtyMilli: pair.qtyMilli,
+          ownerFarmId: pair.owner,
+          ownerLabel: farmName(pair.owner),
+          holderFarmId: pair.holder,
+          returnMilli: activeFarm && returnMilli > 4 ? returnMilli : null,
+        };
+      }),
+    outRows: pairs
+      .filter((pair) => activeFarm !== null && pair.owner === activeFarm)
+      .map((pair) => ({
+        key: pair.key,
+        name: typeOf(pair.tOwn)?.name ?? '—',
+        unit: typeOf(pair.tOwn)?.unit ?? 'ədəd',
+        qtyMilli: pair.qtyMilli,
+        holderLabel: farmName(pair.holder),
+      })),
+  };
+}
+
 const KIND_LABELS = {
   alis: 'Alış',
   satis: 'Satışla çıxış',
@@ -336,6 +400,9 @@ export const taraMoveBody = draftBody.extend({
   date: z.string(),
   note: z.string(),
   money: moneyBody.nullish(),
+  /** The inter-farm «Qaytar» (P:11478): the owner farm's type and the return flag. */
+  typeIdTo: z.string().nullish(),
+  ret: z.boolean().nullish(),
 });
 const moveBody = taraMoveBody;
 export type TaraMoveBody = z.infer<typeof taraMoveBody>;
@@ -560,10 +627,16 @@ export function writeTaraMove(request: Request, body: TaraMoveBody) {
   // The prototype's default life of a new type is 5 years (P:7479).
   const toFarm = farmOf(to);
   let typeIdTo: string | undefined;
+  let ret = false;
   if ((body.kind === 'kocur' || body.kind === 'qayit') && toFarm && type.farmId !== toFarm) {
-    const same = db.taraTypes.find(
-      (item) => item.farmId === toFarm && fold(item.name.trim()) === fold(type.name.trim()),
-    );
+    // The «Qaytar» owner type when it is the receiving farm's, else the same-name type there (P:11674-11676); a return
+    // only when the prefilled owner type is the one used.
+    const same =
+      db.taraTypes.find((item) => item.id === body.typeIdTo && item.farmId === toFarm) ??
+      db.taraTypes.find(
+        (item) => item.farmId === toFarm && fold(item.name.trim()) === fold(type.name.trim()),
+      );
+    ret = !!body.ret && !!same && same.id === body.typeIdTo;
     if (same) typeIdTo = same.id;
     else {
       const created: TaraType = {
@@ -586,6 +659,7 @@ export function writeTaraMove(request: Request, body: TaraMoveBody) {
       kind: body.kind,
       typeId: type.id,
       ...(typeIdTo ? { typeIdTo } : {}),
+      ...(ret ? { ret } : {}),
       qtyMilli: body.qtyMilli,
       date: body.date,
       from,
@@ -895,6 +969,17 @@ export const taraHandlers = [
     const denied = guard(request, READERS);
     if (denied) return denied;
     return ok({ locationCount: locationCount(farmsOf(request).map((farm) => farm.id)) });
+  }),
+
+  http.get(`${v1}/tara/transfers`, ({ request }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    return ok(
+      transfers(
+        farmsOf(request).map((farm) => farm.id),
+        new URL(request.url).searchParams.get('farmId'),
+      ),
+    );
   }),
 
   http.get(`${v1}/tara/balances`, ({ request }) => {

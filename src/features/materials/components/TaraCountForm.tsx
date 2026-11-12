@@ -12,12 +12,11 @@ import {
   useTaraCountPreviewQuery,
   type TaraCountPreview,
 } from '../api/taraApi';
+import { taraRaw } from '../format';
 
 /** Selects 9px 11px, the inputs 10px 12px (P:6305-6322). */
 const SELECT = 'px-[11px] py-[9px] text-[13.5px]';
 const CONTROL = 'px-3 py-[10px] text-[13.5px]';
-/** The prototype prints tara figures raw with a dot (`String(n)`): «-533.5». */
-const raw = (milli: number) => String(milli / MILLI);
 const fold = (name: string) => name.trim().toLocaleLowerCase('az');
 const WAIT = '…';
 
@@ -95,7 +94,7 @@ export function TaraCountForm({ farmId, homeLoc, typeId: firstType, onClose }: P
     }
     return save.mutateAsync({ farmId, location, typeId, totalMilli, reason: reason.trim() }).then(
       (created) => {
-        const signed = `${created.diffMilli > 0 ? '+' : ''}${raw(created.diffMilli)}`;
+        const signed = `${created.diffMilli > 0 ? '+' : ''}${taraRaw(created.diffMilli)}`;
         toast.success(
           t(
             created.lossRecorded ? 'materials.tara.count.savedLoss' : 'materials.tara.count.saved',
@@ -118,11 +117,11 @@ export function TaraCountForm({ farmId, homeLoc, typeId: firstType, onClose }: P
         ? { text: t('materials.tara.count.diffZero'), tone: 'bg-brand-50 text-brand-700' }
         : diff < 0
           ? {
-              text: t('materials.tara.count.diffShort', { diff: raw(diff), unit }),
+              text: t('materials.tara.count.diffShort', { diff: taraRaw(diff), unit }),
               tone: 'bg-danger-tint text-danger',
             }
           : {
-              text: t('materials.tara.count.diffOver', { diff: raw(diff), unit }),
+              text: t('materials.tara.count.diffOver', { diff: taraRaw(diff), unit }),
               tone: 'bg-warning-tint text-warning',
             };
 
@@ -218,7 +217,7 @@ export function TaraCountForm({ farmId, homeLoc, typeId: firstType, onClose }: P
                 data-testid="tara-count-system"
                 className="rounded-control border border-border bg-canvas px-3 py-[10px] text-[14px] font-bold text-ink tnum"
               >
-                {isOtherPlace ? WAIT : `${raw(data.systemMilli)} ${unit}`}
+                {isOtherPlace ? WAIT : `${taraRaw(data.systemMilli)} ${unit}`}
               </div>
             </div>
             <Field label={t('materials.tara.count.total')} required size="compact">

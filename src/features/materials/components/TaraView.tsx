@@ -1,20 +1,24 @@
 import { ArrowLeftRight, Box, Pencil, Trash2 } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { MILLI } from '@/features/field-work';
 import { errorMessageKey } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
-import { formatMoney, formatQuantity } from '@/shared/lib/format';
+import { formatMoney } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, ComingSoon, ErrorState, ListSkeleton, Modal, toast } from '@/shared/ui';
+import { Button, ErrorState, ListSkeleton, Modal, toast } from '@/shared/ui';
 import {
   useDeleteTaraType,
   useSetTaraTypeActive,
   useTaraSummaryQuery,
+  useTaraTransfersQuery,
   useTaraTypesQuery,
   type TaraTypeRow,
 } from '../api/taraApi';
+import { taraQty, taraRaw } from '../format';
 import { TaraBalanceBlock, TaraTypePlacesDialog } from './TaraBalance';
 import { TaraJournal } from './TaraJournal';
+import type { TaraMovePrefill } from './TaraReceiptForm';
 import { TaraTypeForm } from './TaraTypeForm';
 
 type TaraViewProps = {
@@ -25,6 +29,8 @@ type TaraViewProps = {
   canWrite: boolean;
   /** Writers: the location detail «Qaytar» opens the return receipt (P:11561). */
   onReturn: (location: string, typeId: string, qtyMilli: number) => void;
+  /** Writers: the inter-farm «Qaytar» opens the kocur return receipt (P:11478). */
+  onTransferReturn: (prefill: TaraMovePrefill) => void;
 };
 
 /** The card head shared by the Tara blocks (P:3050-3052, P:3074-3077). */
@@ -52,30 +58,101 @@ function CardHead({
   );
 }
 
-/** The inter-farm block until S3 B11e: its head and «Tezliklə» (AN-90; gate B11a G-1). */
-function LaterBlock({
-  icon,
-  title,
-  subtitle,
+const SUBHEAD = 'px-[18px] pt-[10px] pb-1 text-[10.5px] font-bold tracking-[.06em] text-muted';
+const ROW = 'flex items-center gap-[10px] border-t border-canvas px-[18px] py-[10px]';
+
+/**
+ * «Bağlararası köçürmə» (P:3021-3047, map `Materials Tara Logic.md` §7, AN-90): the nets per farm pair from the backend,
+ * shown only with a row; «Qaytar» (writers, one farm, qR from the backend) opens the kocur return receipt (P:11478).
+ */
+function TransferBlock({
+  farmId,
+  onReturn,
 }: {
-  icon: ReactNode;
-  title: string;
-  subtitle: string;
+  farmId: string | null;
+  onReturn: ((prefill: TaraMovePrefill) => void) | undefined;
 }) {
   const id = useId();
   const { t } = useTranslation();
+  const transfers = useTaraTransfersQuery(farmId);
+  const data = transfers.data;
+  if (!transfers.isError && !data?.inRows.length && !data?.outRows.length) return null;
   return (
     <section
       aria-labelledby={id}
       className="mb-4 overflow-hidden rounded-card border border-border bg-surface"
     >
-      <CardHead id={id} icon={icon} title={title} subtitle={subtitle} />
-      <p className="p-5 text-center text-compact text-muted">
-        {/* S3 B11e (inter-farm), AN-90. */}
-        <ComingSoon>
-          <span>{t('common.soon')}</span>
-        </ComingSoon>
-      </p>
+      <CardHead
+        id={id}
+        icon={<ArrowLeftRight aria-hidden className="size-4 flex-none text-info" />}
+        title={t('materials.tara.blocks.transfer.title')}
+        subtitle={t('materials.tara.blocks.transfer.subtitle')}
+      />
+      {transfers.isError && (
+        <div className="p-4">
+          <ErrorState error={transfers.error} onRetry={() => void transfers.refetch()} />
+        </div>
+      )}
+      {!!data?.inRows.length && (
+        <>
+          <h3 className={SUBHEAD}>{t('materials.tara.transfer.inTitle')}</h3>
+          <ul>
+            {data.inRows.map(({ returnMilli, ...row }) => (
+              <li key={row.key} className={cn(ROW, 'flex-wrap')}>
+                <span className="min-w-0 flex-[1_1_200px]">
+                  <span className="block text-[13px] font-semibold text-ink">{row.name}</span>
+                  <span className="block text-[11.5px] text-muted">
+                    {t('materials.tara.transfer.from', { farm: row.ownerLabel })}
+                  </span>
+                </span>
+                <span className="flex-none text-[13px] font-bold text-info tnum">
+                  {taraQty(row.qtyMilli, row.unit)}
+                </span>
+                {onReturn && returnMilli !== null && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onReturn({
+                        kind: 'kocur',
+                        typeId: row.typeId,
+                        // The prototype fills the raw figure (`String(qR)`, P:11478).
+                        qty: String(returnMilli / MILLI),
+                        from: `f:${row.holderFarmId}`,
+                        to: `f:${row.ownerFarmId}`,
+                        note: t('materials.tara.transfer.returnNote', { farm: row.ownerLabel }),
+                        link: { typeIdTo: row.typeIdTo, ret: true },
+                      })
+                    }
+                    className="min-h-11 flex-none cursor-pointer rounded-[9px] border border-info-border bg-info-tint px-[14px] py-2 text-[12.5px] font-bold text-info"
+                  >
+                    {t('materials.tara.transfer.return')}
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {!!data?.outRows.length && (
+        <>
+          <h3 className={SUBHEAD}>{t('materials.tara.transfer.outTitle')}</h3>
+          <ul>
+            {data.outRows.map((row) => (
+              <li key={row.key} className={ROW}>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[13px] font-semibold text-ink">{row.name}</span>
+                  <span className="block text-[11.5px] text-muted">
+                    {t('materials.tara.transfer.to', { farm: row.holderLabel })}
+                  </span>
+                </span>
+                <span className="flex-none text-[13px] font-bold text-warning tnum">
+                  {taraQty(row.qtyMilli, row.unit)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </section>
   );
 }
@@ -211,7 +288,13 @@ function DeleteType({ type, farmId }: { type: TaraTypeRow; farmId: string | null
  * Tab «Tara» (map `Materials Tara Logic.md` §5-§10, AN-90, owner Q49 a): intro, the empty card, and the «Tara növləri»
  * table with the backend totals. The balance block, the receipt journal and the inter-farm block are later slices.
  */
-export function TaraView({ farmId, farmName, canWrite, onReturn }: TaraViewProps) {
+export function TaraView({
+  farmId,
+  farmName,
+  canWrite,
+  onReturn,
+  onTransferReturn,
+}: TaraViewProps) {
   const { t } = useTranslation();
   const typesTitle = useId();
   const types = useTaraTypesQuery(farmId);
@@ -232,14 +315,8 @@ export function TaraView({ farmId, farmName, canWrite, onReturn }: TaraViewProps
           <ErrorState error={summary.error} onRetry={() => void summary.refetch()} />
         </div>
       )}
-      {/* Inter-farm block (P:3021-3047): S3 B11e (AN-90). */}
-      {(summary.data?.locationCount ?? 0) > 0 && (
-        <LaterBlock
-          icon={<ArrowLeftRight aria-hidden className="size-4 flex-none text-info" />}
-          title={t('materials.tara.blocks.transfer.title')}
-          subtitle={t('materials.tara.blocks.transfer.subtitle')}
-        />
-      )}
+      {/* «Bağlararası köçürmə» (P:3021-3047): «Bütün bağlar» is view only (owner OQ-2 c). */}
+      <TransferBlock farmId={farmId} onReturn={canWrite && farmId ? onTransferReturn : undefined} />
       {summary.data?.locationCount === 0 && (
         <div className="mb-4 rounded-card border border-dashed border-disabled bg-surface p-[26px] text-center">
           <p className="text-control font-semibold text-ink-2">{t('materials.tara.empty.title')}</p>
@@ -326,12 +403,12 @@ export function TaraView({ farmId, farmName, canWrite, onReturn }: TaraViewProps
                   </span>
                   <span className="w-[120px] text-end">
                     <span className="block text-body font-bold text-ink tnum">
-                      {formatQuantity(type.inFarmMilli + type.outMilli, type.unit)}
+                      {taraQty(type.inFarmMilli + type.outMilli, type.unit)}
                     </span>
                     <span className="mt-px block whitespace-nowrap text-caption font-semibold text-muted">
                       {t('materials.tara.types.split', {
-                        inFarm: formatQuantity(type.inFarmMilli, null),
-                        out: formatQuantity(type.outMilli, null),
+                        inFarm: taraRaw(type.inFarmMilli),
+                        out: taraRaw(type.outMilli),
                       })}
                     </span>
                   </span>

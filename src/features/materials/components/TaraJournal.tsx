@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useShallow } from 'zustand/react/shallow';
 import { cn } from '@/shared/lib/cn';
-import { formatDate, formatDateTime, formatMoney, formatQuantity } from '@/shared/lib/format';
+import { formatDate, formatDateTime, formatMoney } from '@/shared/lib/format';
 import { Button, ErrorState, ListSkeleton, Modal } from '@/shared/ui';
 import {
   TARA_KINDS,
@@ -13,6 +13,7 @@ import {
   type TaraKind,
   type TaraReceiptRow,
 } from '../api/taraApi';
+import { taraQty, taraRaw } from '../format';
 import { useStockViewStore } from '../store/useStockViewStore';
 
 /** Kind chip colours (`_tkCol`, P:11485). */
@@ -28,14 +29,17 @@ const KIND_TONE: Record<TaraKind, string> = {
 };
 const FIELD = 'rounded-lg border border-border bg-surface text-label text-ink-2';
 
+/** A count difference: raw with a dot (P:11587) and the app's minus sign «−» (inventory I-11, gate B11c G-13). */
+const signedRaw = (milli: number) =>
+  `${milli > 0 ? '+' : ''}${taraRaw(milli).replace('-', String.fromCharCode(0x2212))}`;
+
 /** «{total} ({+delta / delta})» for a count, else «{qty} {unit}» (P:11587). */
 function useQtyText() {
   return (row: TaraReceiptRow) => {
-    if (row.kind !== 'sayim') return formatQuantity(row.qtyMilli, row.unit);
-    const delta = formatQuantity(row.qtyMilli, null);
+    if (row.kind !== 'sayim') return taraQty(row.qtyMilli, row.unit);
     // No counted figure reads «—» (P:11587, gate B11c G-13).
-    const total = row.totalMilli === null ? '—' : formatQuantity(row.totalMilli, null);
-    return `${total} (${row.qtyMilli > 0 ? '+' : ''}${delta})`;
+    const total = row.totalMilli === null ? '—' : taraRaw(row.totalMilli);
+    return `${total} (${signedRaw(row.qtyMilli)})`;
   };
 }
 
@@ -44,8 +48,7 @@ function ReceiptDialog({ id, onClose }: { id: string; onClose: () => void }) {
   const { t } = useTranslation();
   const receipt = useTaraReceiptQuery(id);
   const data = receipt.data;
-  const signed = (milli: number, unit: string) =>
-    `${milli > 0 ? '+' : ''}${formatQuantity(milli, unit)}`;
+  const signed = (milli: number, unit: string) => `${signedRaw(milli)} ${unit}`;
   const rows: [string, string][] = data
     ? [
         [t('materials.tara.receipt.doc'), data.id],
@@ -59,13 +62,11 @@ function ReceiptDialog({ id, onClose }: { id: string; onClose: () => void }) {
           ? ([
               [
                 t('materials.tara.receipt.counted'),
-                data.totalMilli === null
-                  ? `— ${data.unit}`
-                  : formatQuantity(data.totalMilli, data.unit),
+                data.totalMilli === null ? `— ${data.unit}` : taraQty(data.totalMilli, data.unit),
               ],
               [t('materials.tara.receipt.difference'), signed(data.qtyMilli, data.unit)],
             ] as [string, string][])
-          : ([[t('materials.tara.receipt.qty'), formatQuantity(data.qtyMilli, data.unit)]] as [
+          : ([[t('materials.tara.receipt.qty'), taraQty(data.qtyMilli, data.unit)]] as [
               string,
               string,
             ][])),

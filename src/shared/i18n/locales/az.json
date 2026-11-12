@@ -1872,6 +1872,14 @@
           "subtitle": "Silinmir — düzəliş əks qəbzlə (kağız-dəftər prinsipi)"
         }
       },
+      "transfer": {
+        "inTitle": "BAŞQA BAĞDAN KÖÇÜRÜLÜB — BİZDƏDİR",
+        "outTitle": "BİZİM TARA BAŞQA BAĞDADIR",
+        "from": "{{farm}}-dan köçürülüb",
+        "to": "{{farm}}-a köçürülüb",
+        "return": "Qaytar",
+        "returnNote": "Qaytarma — {{farm}}-dan köçürülmüş tara"
+      },
       "close": "Bağla",
       "balance": {
         "farmTag": "bağ",

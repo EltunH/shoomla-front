@@ -1872,6 +1872,14 @@
           "subtitle": "Never deleted — a correction is a reverse receipt (the paper-ledger rule)"
         }
       },
+      "transfer": {
+        "inTitle": "MOVED FROM ANOTHER ORCHARD — HELD HERE",
+        "outTitle": "OUR TARA IS AT ANOTHER ORCHARD",
+        "from": "Moved from {{farm}}",
+        "to": "Moved to {{farm}}",
+        "return": "Return",
+        "returnNote": "Return — tara moved from {{farm}}"
+      },
       "close": "Close",
       "balance": {
         "farmTag": "orchard",
