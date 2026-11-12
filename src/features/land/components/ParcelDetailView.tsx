@@ -1,7 +1,7 @@
 import { Pencil, Sprout, Trash2 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, Navigate, useNavigate } from 'react-router';
+import { Link, Navigate } from 'react-router';
 import { useCurrentUser } from '@/features/auth';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { MODULE_PATHS } from '@/shared/config/routes';
@@ -83,7 +83,6 @@ type ParcelDetailProps = {
 
 function ParcelDetail({ parcel, farmName, canWrite, plantings }: ParcelDetailProps) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const label = useParcelLabel()(parcel);
   const product = useProductName(parcel.farmId)(parcel.productId);
   const tenure = useParcelTenureQuery(parcel.farmId, parcel.id);
@@ -159,12 +158,7 @@ function ParcelDetail({ parcel, farmName, canWrite, plantings }: ParcelDetailPro
         />
       )}
       {dialog === 'archive' && (
-        <ArchiveParcelDialog
-          parcel={parcel}
-          label={label}
-          onClose={() => setDialog('none')}
-          onArchived={() => void navigate(MODULE_PATHS.orchards, { replace: true })}
-        />
+        <ArchiveParcelDialog parcel={parcel} label={label} onClose={() => setDialog('none')} />
       )}
     </>
   );

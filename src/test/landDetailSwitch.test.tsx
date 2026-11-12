@@ -85,7 +85,7 @@ test('B-10: archiving from the detail still shows the done toast and lands on th
   expect(view.router.state.historyAction).toBe('REPLACE');
 });
 
-test('gate G-1: the archive answer after the detail unmounted still shows the toast and goes to the list', async () => {
+test('gate G-1: the archive answer after the detail unmounted still shows the toast', async () => {
   // In the browser the refetched ARCHIVED parcel unmounts the detail (and the dialog) before the mutation succeeds;
   // here the PATCH is held while a switch to another orchard unmounts it, then released.
   let release = () => {};
@@ -108,5 +108,31 @@ test('gate G-1: the archive answer after the detail unmounted still shows the to
   expect(
     await screen.findByText(t('land.archive.done', { label: '1-ci kvartal' })),
   ).toBeInTheDocument();
+  // The switch keeps the detail URL (B-1); back on the parcel's orchard the ARCHIVED parcel goes to the list (B-9).
+  expect(view.router.state.location.pathname).toBe(ROUTES.parcel('f4k1'));
+  switchTo('f4');
   await waitFor(() => expect(view.router.state.location.pathname).toBe(MODULE_PATHS.orchards));
+});
+
+test('gate G-5: leaving the detail while the archive runs keeps the page the user went to', async () => {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  server.use(
+    http.patch(`${env.apiBaseUrl}/v1/parcels/:id`, async () => {
+      await held; // then no answer: the seeded PATCH handler answers
+    }),
+  );
+  const view = renderApp(ROUTES.parcel('f4k1'));
+  await view.user.click(await screen.findByRole('button', { name: t('land.detail.delete') }));
+  const dialog = await screen.findByRole('dialog');
+  await view.user.click(within(dialog).getByRole('button', { name: t('land.archive.confirm') }));
+  await act(() => view.router.navigate(MODULE_PATHS.finance));
+  release();
+
+  expect(
+    await screen.findByText(t('land.archive.done', { label: '1-ci kvartal' })),
+  ).toBeInTheDocument();
+  expect(view.router.state.location.pathname).toBe(MODULE_PATHS.finance);
 });

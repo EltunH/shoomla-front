@@ -11,19 +11,13 @@ type ArchiveParcelDialogProps = {
   parcel: Parcel;
   label: string;
   onClose: () => void;
-  onArchived: () => void;
 };
 
 /**
  * Archive instead of delete (LAND_SPEC 3.3, iteration 1): the backend does not yet refuse deleting a parcel with
  * linked records (#15, L-24), so a hard delete could orphan plantings. Archive reason waits for the API too.
  */
-export function ArchiveParcelDialog({
-  parcel,
-  label,
-  onClose,
-  onArchived,
-}: ArchiveParcelDialogProps) {
+export function ArchiveParcelDialog({ parcel, label, onClose }: ArchiveParcelDialogProps) {
   const { t } = useTranslation();
   const update = useUpdateParcelMutation(parcel.farmId);
   const reasonId = useId();
@@ -31,13 +25,11 @@ export function ArchiveParcelDialog({
   const inFlight = useInFlight();
 
   // The promise, not per-call callbacks: the refetched ARCHIVED parcel unmounts the detail and this dialog before the
-  // success is dispatched, and TanStack skips per-call callbacks of an unmounted observer (gate F-B12-3 G-1).
+  // success is dispatched, and TanStack skips per-call callbacks of an unmounted observer (gate F-B12-3 G-1). No
+  // navigation here: the detail's loader sends an ARCHIVED parcel to the list only while the user is still on it (G-5).
   const handleConfirm = () =>
     update.mutateAsync({ parcel, body: { status: 'ARCHIVED' } }).then(
-      () => {
-        toast.success(t('land.archive.done', { label }));
-        onArchived();
-      },
+      () => toast.success(t('land.archive.done', { label })),
       (error: unknown) => toast.error(t(errorMessageKey(error))),
     );
 
