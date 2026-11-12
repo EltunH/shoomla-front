@@ -30,16 +30,15 @@ export function ArchiveParcelDialog({
   // One request at a time (owner rule 2026-11-09); the dialog stays until the answer.
   const inFlight = useInFlight();
 
+  // The promise, not per-call callbacks: the refetched ARCHIVED parcel unmounts the detail and this dialog before the
+  // success is dispatched, and TanStack skips per-call callbacks of an unmounted observer (gate F-B12-3 G-1).
   const handleConfirm = () =>
-    update.mutateAsync(
-      { parcel, body: { status: 'ARCHIVED' } },
-      {
-        onSuccess: () => {
-          toast.success(t('land.archive.done', { label }));
-          onArchived();
-        },
-        onError: (error) => toast.error(t(errorMessageKey(error))),
+    update.mutateAsync({ parcel, body: { status: 'ARCHIVED' } }).then(
+      () => {
+        toast.success(t('land.archive.done', { label }));
+        onArchived();
       },
+      (error: unknown) => toast.error(t(errorMessageKey(error))),
     );
 
   return (

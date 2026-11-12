@@ -163,7 +163,7 @@ function ParcelDetail({ parcel, farmName, canWrite, plantings }: ParcelDetailPro
           parcel={parcel}
           label={label}
           onClose={() => setDialog('none')}
-          onArchived={() => void navigate(MODULE_PATHS.orchards)}
+          onArchived={() => void navigate(MODULE_PATHS.orchards, { replace: true })}
         />
       )}
     </>

@@ -1,4 +1,4 @@
-import { act, screen, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { http } from 'msw';
 import i18n from 'i18next';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
@@ -83,4 +83,30 @@ test('B-10: archiving from the detail still shows the done toast and lands on th
   ).toBeInTheDocument();
   expect(view.router.state.location.pathname).toBe(MODULE_PATHS.orchards);
   expect(view.router.state.historyAction).toBe('REPLACE');
+});
+
+test('gate G-1: the archive answer after the detail unmounted still shows the toast and goes to the list', async () => {
+  // In the browser the refetched ARCHIVED parcel unmounts the detail (and the dialog) before the mutation succeeds;
+  // here the PATCH is held while a switch to another orchard unmounts it, then released.
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  server.use(
+    http.patch(`${env.apiBaseUrl}/v1/parcels/:id`, async () => {
+      await held; // then no answer: the seeded PATCH handler answers
+    }),
+  );
+  const view = renderApp(ROUTES.parcel('f4k1'));
+  await view.user.click(await screen.findByRole('button', { name: t('land.detail.delete') }));
+  const dialog = await screen.findByRole('dialog');
+  await view.user.click(within(dialog).getByRole('button', { name: t('land.archive.confirm') }));
+  switchTo('f5');
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  release();
+
+  expect(
+    await screen.findByText(t('land.archive.done', { label: '1-ci kvartal' })),
+  ).toBeInTheDocument();
+  await waitFor(() => expect(view.router.state.location.pathname).toBe(MODULE_PATHS.orchards));
 });
