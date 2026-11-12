@@ -1,0 +1,13 @@
+qa-aqronom@qa.az nav has land: true
+qa-aqronom@qa.az list: ["Bağ","1","Kvartal","38","Ümumi sahə","156,3 ha","Ümumi ağac","74 640","Mülkiyyət / İcarə","Mülkiyyət 83% · İcarə 17%","38 kvartal · 156,3 ha · 74 640 ağac","ALMA BAĞI","10 kvartal · 50,3 ha · 25 730 ağac","ARMUD BAĞI","6 kvartal · 21,1 ha · 21 060 ağac","GILAS BAĞI","8 kvartal · 30,7 ha · 14 350 ağac","ŞAFTALI BAĞI","5 kvartal · 18,9 ha · 9 900 ağac","Göstər — 5 kvartal","QOZ-FINDIQ BAĞI","5 kvartal · 25,1 ha · 3 600 ağac","Göstər — 5 kvartal","ALBALI BAĞI","4 kvartal · 10,2 ha · 0 ağac","Göstər — 4 kvartal"]
+qa-aqronom@qa.az after first more click: ["ALMA BAĞI","ARMUD BAĞI","GILAS BAĞI","ŞAFTALI BAĞI","QOZ-FINDIQ BAĞI","Göstər — 5 kvartal","ALBALI BAĞI","Göstər — 4 kvartal"]
+qa-aqronom@qa.az toasts: ["Bağ əhatəniz «QA-SEZON» ilə məhdudlaşır."]
+qa-muhasib@qa.az nav has land: true
+qa-muhasib@qa.az list: ["Bağ","1","Kvartal","38","Ümumi sahə","156,3 ha","Ümumi ağac","74 640","Mülkiyyət / İcarə","Mülkiyyət 83% · İcarə 17%","38 kvartal · 156,3 ha · 74 640 ağac","ALMA BAĞI","10 kvartal · 50,3 ha · 25 730 ağac","ARMUD BAĞI","6 kvartal · 21,1 ha · 21 060 ağac","GILAS BAĞI","8 kvartal · 30,7 ha · 14 350 ağac","ŞAFTALI BAĞI","5 kvartal · 18,9 ha · 9 900 ağac","Göstər — 5 kvartal","QOZ-FINDIQ BAĞI","5 kvartal · 25,1 ha · 3 600 ağac","Göstər — 5 kvartal","ALBALI BAĞI","4 kvartal · 10,2 ha · 0 ağac","Göstər — 4 kvartal"]
+qa-muhasib@qa.az after first more click: ["ALMA BAĞI","ARMUD BAĞI","GILAS BAĞI","ŞAFTALI BAĞI","QOZ-FINDIQ BAĞI","Göstər — 5 kvartal","ALBALI BAĞI","Göstər — 4 kvartal"]
+qa-muhasib@qa.az toasts: ["Bağ əhatəniz «QA-SEZON» ilə məhdudlaşır."]
+qa-baxis@qa.az nav has land: true
+qa-baxis@qa.az list: ["Bağ","1","Kvartal","38","Ümumi sahə","156,3 ha","Ümumi ağac","74 640","Mülkiyyət / İcarə","Mülkiyyət 83% · İcarə 17%","38 kvartal · 156,3 ha · 74 640 ağac","ALMA BAĞI","10 kvartal · 50,3 ha · 25 730 ağac","ARMUD BAĞI","6 kvartal · 21,1 ha · 21 060 ağac","GILAS BAĞI","8 kvartal · 30,7 ha · 14 350 ağac","ŞAFTALI BAĞI","5 kvartal · 18,9 ha · 9 900 ağac","Göstər — 5 kvartal","QOZ-FINDIQ BAĞI","5 kvartal · 25,1 ha · 3 600 ağac","Göstər — 5 kvartal","ALBALI BAĞI","4 kvartal · 10,2 ha · 0 ağac","Göstər — 4 kvartal"]
+qa-baxis@qa.az after first more click: ["ALMA BAĞI","ARMUD BAĞI","GILAS BAĞI","ŞAFTALI BAĞI","QOZ-FINDIQ BAĞI","Göstər — 5 kvartal","ALBALI BAĞI","Göstər — 4 kvartal"]
+qa-baxis@qa.az toasts: ["Bağ əhatəniz «QA-SEZON» ilə məhdudlaşır."]
+qa-operator@qa.az nav has land: false
