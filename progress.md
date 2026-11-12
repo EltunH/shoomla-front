@@ -53,6 +53,10 @@
 
 ## RESUME HERE (next session)
 
+SESSION 12 ENDED (owner 2026-11-12: sync everything, continue tomorrow). Branch fully pushed; the `M` files in git
+status are CRLF-only, `.claude/` is local settings. Open owner questions Q97-Q105 (defaults applied). Start with the
+`protoNav` helper fix (`w < 820`), re-measure the 820-959 findings, then F-B12-4 + F-B12-5.
+
 Latest (2026-11-12, session 12, F-B12-3 complete): parcel detail URL and an orchard switch. Build `4bf6ba1` (404 →
 that orchard's `LandView`, URL kept; archived parcel URL → `Navigate` replace to /orchards; iteration-1 archived detail
 badge and `land.archived.badge` removed). Tests src/test/landDetailSwitch.test.tsx (8, each new case seen red). Live:
