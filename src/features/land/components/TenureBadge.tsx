@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import type { TenureType } from '../types';
 
 /**
- * «Mülkiyyət» green, every lease kind blue; the ledger's own badge size, 2px 9px, radius 6, 11px (P:10861). `fill`:
+ * «Mülkiyyət» green, every lease kind blue; the ledger's own badge size, 2px 9px, radius 6, 11px (P:10853). `fill`:
  * the desktop ledger, where the prototype badge is a grid item and stretches over its 104px track (P:805).
  */
 export function TenureBadge({

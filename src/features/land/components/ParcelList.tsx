@@ -112,7 +112,8 @@ export function ParcelList({
       {kpis}
       {/* The phone list has no outer panel in the prototype; only the desktop ledger is framed. */}
       <Card className="max-md:overflow-visible max-md:rounded-none max-md:border-0 max-md:bg-transparent">
-        <div className="hidden overflow-x-auto md:block">
+        {/* Below ~1128px the grid's minimum (830) is wider than the panel; the prototype box clips it (P:778). */}
+        <div className="hidden overflow-hidden md:block">
           <ParcelTable {...listProps} />
         </div>
         <div className="md:hidden">

@@ -25,7 +25,7 @@ type ParcelTableProps = {
   canOpenDetail: boolean;
 };
 
-// Prototype ledger grid (P:10865): two `fr` tracks, six fixed ones, gap 10, padding 11px 16px (P:778, P:10875). A
+// Prototype ledger grid (P:10865): two `fr` tracks, six fixed ones, gap 10, padding 11px 16px (P:779, P:10876). A
 // `<table>` cannot hold `fr` tracks or keep 1px / 9px lines whole in `border-collapse`, so the ledger is this grid with
 // ARIA table roles.
 const GRID =
@@ -84,8 +84,9 @@ export function ParcelTable({
           <span role="columnheader" className={TH}>
             {t('land.columns.irrigation')}
           </span>
-          <span role="columnheader" className={TH}>
-            <span className="sr-only">{t('common.actions.open')}</span>
+          {/* `relative` keeps the absolute sr-only label inside the panel (gate G-1: it widened the page). */}
+          <span role="columnheader" className={`${TH} relative`}>
+            {canOpenDetail && <span className="sr-only">{t('common.actions.open')}</span>}
           </span>
         </div>
       </div>
@@ -126,11 +127,7 @@ export function ParcelTable({
             </span>
           </div>
           {group.shown.map((parcel) => (
-            <div
-              role="row"
-              key={parcel.id}
-              className={`${GRID} border-t border-divider hover:bg-canvas`}
-            >
+            <div role="row" key={parcel.id} className={`${GRID} border-t border-divider`}>
               <span role="cell" className="flex min-w-0 items-center gap-[9px]">
                 <span className="flex size-[30px] shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
                   <Sprout aria-hidden className="size-4" />

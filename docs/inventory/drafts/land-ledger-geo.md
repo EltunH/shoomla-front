@@ -12,42 +12,45 @@ App: src/features/land/components/ParcelTable.tsx, ParcelCardList.tsx, GroupMore
 Script: `scripts/parity/s3-b12/ledger-geo.mjs proto|app [width] [farm|login] [farm]`; header text boxes:
 `empty-order-geo.mjs proto QA-SEZON` / `app sezon@shoomla.az`.
 
-Desktop 1280, ledger rows (y, height):
+Desktop 1280, ledger rows (y, height); app column re-measured after the build (before it: header 35.5, orchard 43,
+group header 32, last row 57, later header 36, paging 65):
 
-| row                      | prototype        | app       |
-| ------------------------ | ---------------- | --------- |
-| header                   | 293, 36          | 293, 35.5 |
-| orchard row              | 329, 42          | 328.5, 43 |
-| first fruit group header | 371, 33          | 371.5, 32 |
-| kvartal row              | 53               | 53        |
-| last row of a group      | 53               | 57        |
-| later fruit group header | 41 (9 white top) | 36        |
-| group header + row above | 94               | 93        |
-| paging row (not last)    | 61               | 65        |
-| paging row (last)        | 61               | 61        |
+| row                      | prototype        | app     |
+| ------------------------ | ---------------- | ------- |
+| header                   | 293, 36          | 293, 36 |
+| orchard row              | 329, 42          | 329, 42 |
+| first fruit group header | 371, 33          | 371, 33 |
+| kvartal row              | 53               | 53      |
+| last row of a group      | 53               | 53      |
+| later fruit group header | 41 (9 white top) | 41      |
+| group header + row above | 94               | 94      |
+| paging row (not last)    | 61               | 61      |
+| paging row (last)        | 61               | 61      |
 
-Header text x (left, or right for right-aligned): KVARTAL 283 / 283, MEYVƏ · SORT 504 / 504, MÜLKİYYƏT 739 / 745,
-CƏRGƏ right 913 / 903.4, SAHƏ right 989 / 993.9 («SAHƏ (HA)»), AĞAC right 1083 / 1114.5 («AĞAC (TUTUM)»), SUVARMA
-1093 / 1130.5.
+Header text x after the build (`ledger-head.mjs`): KVARTAL 283 / 283, MEYVƏ · SORT 504 / 504, MÜLKİYYƏT 739 / 739,
+CƏRGƏ right 913 / 913, SAHƏ right 989 / 989 («SAHƏ (HA)»), AĞAC right 1083 / 1083 («AĞAC (TUTUM)» 85.7 wide), SUVARMA
+1093 / 1093; the same tracks at 1024 and 1440. Before: MÜLKİYYƏT 745, CƏRGƏ 903.4, SAHƏ 993.9, AĞAC 1114.5, SUVARMA 1130.5.
 
-Phone 390, first card: prototype 362 × 107, app 362 × 109; chips row prototype y 75 h 18, app y 75 h 20 (tenure badge
-20 against 18; the texts at 78 against 77).
+Phone 390, first card after the build: prototype 362 × 107, app 362 × 107; chips row y 75 h 18 on both, texts at 77
+(before: card 109, chips row 20, texts 78).
 
 ## Elements (to confirm and build)
 
-| id   | element                                                                                                    | prototype             | status | where / why (app)                                                                                                          |
-| ---- | ---------------------------------------------------------------------------------------------------------- | --------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------- |
-| I-1  | ledger header row 36 high (padding 11px 16px, 10.5px text, bottom border 1px)                              | P:779                 | built  | src/features/land/components/ParcelTable.tsx:65 (grid row, border on the row); live 36 / 36                                |
-| I-2  | header and rows on the grid `minmax(150px,1.5fr) minmax(150px,1.6fr) 104px 60px 66px 84px 110px 20px`      | P:10865               | built  | src/features/land/components/ParcelTable.tsx:31; tracks 283 / 504 / 739 / 853 / 923 / 999 / 1093 / 1213 both               |
-| I-3  | orchard row 42 high, first fruit group header 33                                                           | P:783-794             | built  | src/features/land/components/ParcelTable.tsx:97, :116; live 42 / 33                                                        |
-| I-4  | later fruit group header 41 (9px white top + 32), the row above it 53                                      | P:10892-10896         | built  | src/features/land/components/ParcelTable.tsx:116; live 41 / 53                                                             |
-| I-5  | paging row 61 under a group that a later group follows                                                     | P:813, P:10910        | built  | src/features/land/components/ParcelTable.tsx:170; live 61                                                                  |
-| I-6  | phone chips row 18 high (tenure badge 18, padding 2px 9px, radius 6, 11px)                                 | P:840-845, P:10853    | built  | src/features/land/components/TenureBadge.tsx:14; card 107, chips row 18, texts y 77 both                                   |
-| I-7  | row and card area with a dot decimal («4.7», «5.3 ha»), raw `toFixed(1)`; KPI and summaries keep the comma | P:807, P:843, P:10874 | built  | src/features/land/components/ParcelTable.tsx:155, ParcelCardList.tsx:56 (`areaHaRaw`, src/features/land/format.ts)         |
-| I-8  | desktop tenure badge is a grid item: stretched over the 104px track, 18 high at y 18 of the row            | P:805, P:10853        | built  | src/features/land/components/ParcelTable.tsx:149 (`fill`); live 104 × 18 at x 472 y 18 both                                |
-| I-9  | right-aligned header labels on one line, end edge on the numbers                                           | P:779                 | built  | src/features/land/components/ParcelTable.tsx:36; «AĞAC (TUTUM)» (Q13) 85.7 wide runs 1.7px into the gap; en «Trees (cap.)» |
-| I-10 | 8 tracks for every role; the caret track empty where the detail does not open (aqronom@, operator@)        | P:779, P:810          | built  | src/features/land/components/ParcelTable.tsx:163                                                                           |
-| I-11 | long parcel name and irrigation text: one line, ellipsis inside the track                                  | P:799, P:809          | built  | src/features/land/components/ParcelTable.tsx:41, :160                                                                      |
+| id   | element                                                                                                                | prototype             | status | where / why (app)                                                                                                          |
+| ---- | ---------------------------------------------------------------------------------------------------------------------- | --------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------- |
+| I-1  | ledger header row 36 high (padding 11px 16px, 10.5px text, bottom border 1px)                                          | P:779                 | built  | src/features/land/components/ParcelTable.tsx:65 (grid row, border on the row); live 36 / 36                                |
+| I-2  | header and rows on the grid `minmax(150px,1.5fr) minmax(150px,1.6fr) 104px 60px 66px 84px 110px 20px`                  | P:10865               | built  | src/features/land/components/ParcelTable.tsx:31; tracks 283 / 504 / 739 / 853 / 923 / 999 / 1093 / 1213 both               |
+| I-3  | orchard row 42 high, first fruit group header 33                                                                       | P:783-794             | built  | src/features/land/components/ParcelTable.tsx:98, :117; live 42 / 33                                                        |
+| I-4  | later fruit group header 41 (9px white top + 32), the row above it 53                                                  | P:10892-10896         | built  | src/features/land/components/ParcelTable.tsx:117; live 41 / 53                                                             |
+| I-5  | paging row 61 under a group that a later group follows                                                                 | P:813, P:10910        | built  | src/features/land/components/ParcelTable.tsx:171; live 61                                                                  |
+| I-6  | phone chips row 18 high (tenure badge 18, padding 2px 9px, radius 6, 11px)                                             | P:840-845, P:10853    | built  | src/features/land/components/TenureBadge.tsx:14; card 107, chips row 18, texts y 77 both                                   |
+| I-7  | row and card area with a dot decimal («4.7», «5.3 ha»), raw `toFixed(1)`; KPI and summaries keep the comma             | P:807, P:843, P:10874 | built  | src/features/land/components/ParcelTable.tsx:156, ParcelCardList.tsx:56 (`areaHaRaw`, src/features/land/format.ts)         |
+| I-8  | desktop tenure badge is a grid item: stretched over the 104px track, 18 high at y 18 of the row                        | P:805, P:10853        | built  | src/features/land/components/ParcelTable.tsx:150 (`fill`); live 104 × 18 at x 472 y 18 both                                |
+| I-9  | right-aligned header labels on one line, end edge on the numbers                                                       | P:779                 | built  | src/features/land/components/ParcelTable.tsx:36; «AĞAC (TUTUM)» (Q13) 85.7 wide runs 1.7px into the gap; en «Trees (cap.)» |
+| I-10 | 8 tracks for every role; the caret track empty where the detail does not open (aqronom@; operator@ has no land module) | P:779, P:810          | built  | src/features/land/components/ParcelTable.tsx:164                                                                           |
+| I-11 | long parcel name and irrigation text: one line, ellipsis inside the track                                              | P:799, P:809          | built  | src/features/land/components/ParcelTable.tsx:41, :161                                                                      |
+| I-12 | 820 .. ~1127 px: the grid minimum (830) is wider than the panel; the panel clips it, no scrollbar, no page scroll      | P:778                 | built  | src/features/land/components/ParcelList.tsx:116 (`overflow-hidden`, gate G-2); panel 1773 high, bar 0 both at 1024         |
+| I-13 | caret header: sr-only «Aç» stays inside the panel; empty for list-only roles                                           | P:779                 | built  | src/features/land/components/ParcelTable.tsx:88 (`relative`, gate G-1, G-3); page scrollWidth = width at 900 / 1024 / 1280 |
 
 ## Behaviour table (session 11, from P:777-851, P:10853-10910; confirmed live with `ledger-geo.mjs` above)
 
@@ -75,8 +78,7 @@ prototype's grid with ARIA table roles (`table`, `rowgroup`, `row`, `columnheade
 
 ## Notes for the build
 
-- `border-separate border-spacing-0` with the borders on the cells (not on `tr`) keeps every border whole; check
-  every row type after the change on both orchards (sezon@ Sezon Bağı, Böyük Bağ; sahib@ Quba, Şamaxı) and the empty
-  orchard header (F-B12-1).
+- Built as the prototype grid with ARIA table roles and the borders on the rows (see «Build decision»); every row type
+  re-measured on sezon@ Sezon Bağı, Böyük Bağ; sahib@ Quba, Şamaxı and the empty orchard header (F-B12-1).
 - I-7 needs a raw helper (CLAUDE.md slice rule: raw `String(n)` places use a raw helper, not the app formatter); test a
   1000+ and a decimal area by a write if the seed lacks one.

@@ -119,3 +119,26 @@ test('B-10, B-11: row and card area are raw with a dot; KPI and summaries keep t
   expect(await screen.findByText(formatted, { selector: 'p' })).toBeInTheDocument();
   expect(within(table).getByText(new RegExp(`· ${formatted} ·`))).toBeInTheDocument();
 });
+
+test('gate G-1, G-3: the caret header holds its sr-only label in place; list-only roles get an empty one', async () => {
+  signInAs('sahib@shoomla.az');
+  renderApp(MODULE_PATHS.orchards);
+  const caret = (await findTable()).querySelectorAll('[role="columnheader"]')[7];
+  expect(caret).toHaveClass('relative');
+  expect(caret).toHaveTextContent('Aç');
+});
+
+test('gate G-3: a list-only role gets an empty caret header', async () => {
+  signInAs('aqronom@shoomla.az');
+  renderApp(MODULE_PATHS.orchards);
+  expect((await findTable()).querySelectorAll('[role="columnheader"]')[7]).toBeEmptyDOMElement();
+});
+
+test('gate G-2, G-4: the ledger panel clips the grid like the prototype box; rows have no hover paint', async () => {
+  signInAs('sahib@shoomla.az');
+  renderApp(MODULE_PATHS.orchards);
+  const table = await findTable();
+  expect(table.parentElement).toHaveClass('overflow-hidden');
+  expect(table.parentElement).not.toHaveClass('overflow-x-auto');
+  expect(rowOf(table, '1-ci kvartal')).not.toHaveClass('hover:bg-canvas');
+});
