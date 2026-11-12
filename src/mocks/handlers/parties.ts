@@ -4,7 +4,7 @@ import type { Role } from '@/features/auth';
 import { partyTypeSchema, type Party } from '@/features/registry';
 import { env } from '@/shared/config/env';
 import { db, replaceParty } from '../db';
-import { FARMS } from '../fixtures';
+import { USERS } from '../fixtures';
 import { apiError, noContent, ok, page } from '../respond';
 import { guard } from '../session';
 
@@ -81,7 +81,8 @@ export const partiesHandlers = [
     const farmId = params.get('farmId');
     if (!farmId)
       return apiError(422, 'VALIDATION', 'farmId is required', { details: { field: 'farmId' } });
-    if (!FARMS.some((farm) => farm.id === farmId))
+    // Every demo farm, also the ones outside FARMS (yeni@ Test Bağı, sezon@ orchards): an empty registry, not a 404.
+    if (!USERS.some((user) => user.farms.some((farm) => farm.id === farmId)))
       return apiError(404, 'NOT_FOUND', 'Farm not found');
 
     const type = params.get('type');

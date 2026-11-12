@@ -498,11 +498,16 @@ Logic.md`, `Materials Tara Modals Logic.md`), one inventory + gate per slice:
      - B12a KPI «Bağ», tenure split, group totals (inventory `docs/inventory/land-list-b12a.md`, I-1 .. I-9; gate
        round 1 fail fixed `5a488cb`, round 2 pass; owner Q98 open default a, Q99 filed default a).
        Status: complete (2026-11-12)
-     - B12b «Meyvə · Sort» column, variety band, per-group paging (draft `docs/inventory/drafts/land-list-b12.md`
-       I-10 .. I-20, B-12 .. B-25; seed S-2 .. S-6). Status: pending
+     - B12b «Meyvə · Sort» column, variety band, per-group paging (draft `docs/inventory/drafts/land-list-b12b.md`
+       I-10 .. I-20, B-12 .. B-27; seed login sezon@ «Sezon Bağı» / «Böyük Bağ»; owner Q100 filed default a).
+       Status: in_progress (built, own live run done; gate next)
      - F-B12-1 follow-up (gate B12a R2-1): the land empty card body against P:496-501: description line height 1.55,
        button «İlk kvartalı yarat» padding 11px 20px 13.5px / 700 margin-top 4, text (audit LND-29). Shared
        `EmptyState` / Button, older than B12a; do it with LND-29. Status: pending
+     - F-B12-2 follow-up (B12b own live run): ledger group boundary 1 px short in `border-collapse` (the group header
+       bottom line and the first row's top line merge: later header 36 + row above 57 = 93 against the prototype's 94;
+       paging row 65 against 61) and the phone card chips row 20 against 18 px (card 109 against 107). Older than
+       B12b, measured with `scripts/parity/s3-b12/sort-geo.mjs`. Status: pending
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 

@@ -1016,3 +1016,11 @@ Status: default a applied in S3 B11e2b; answer to confirm or change.
 - Default (applied): a) keep the prototype text «… ağac» in both summaries (the orchard summary has read so since
   A3; the KPI card beside it says «Ümumi ağac (tutum)»). Alternative: b) «… ağac (tutum)» in both summaries until
   planted counts arrive (AN-13).
+
+### Q100 - S3 B12b: how long an opened land group stays open (OQ-B12-2)
+
+- Added 2026-11-12 (inventory `docs/inventory/drafts/land-list-b12b.md` B-22).
+- Prototype (P:10910, live): a click on «Göstər — 5 kvartal» keeps that group open across orchard switches
+  (QA-SEZON → «Bütün bağlar» → Quba → QA-SEZON); a page reload was not checked (the prototype keeps its state in memory).
+- Default (applied): a) open for the session per orchard + fruit, closed again after a page reload or a sign-out.
+  Alternative: b) remember it on the device (survives a reload); c) close every group on each orchard switch.

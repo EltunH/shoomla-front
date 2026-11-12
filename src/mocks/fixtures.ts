@@ -23,6 +23,16 @@ const EMPTY_FARM = {
   status: 'ACTIVE',
 } satisfies CurrentUser['farms'][number];
 
+/**
+ * Land list paging states (S3 B12b, seed S-2 .. S-6), outside FARMS like EMPTY_FARM; only sezon@ sees them. «Sezon
+ * Bağı» repeats the owner data's QA-SEZON groups (10, 6, 8, 5, 5, 4 kvartals), every parcel owned (B12a B-4); «Böyük
+ * Bağ» has a group of 40 (more than one «Daha 25» step) and a small group after it, with the «Parsel» term.
+ */
+const SEASON_FARMS = [
+  { id: 'f4', name: 'Sezon Bağı', status: 'ACTIVE' },
+  { id: 'f5', name: 'Böyük Bağ', status: 'ACTIVE' },
+] satisfies CurrentUser['farms'];
+
 export const USERS: CurrentUser[] = [
   { id: 'u-owner', name: 'Elçin Şəfa', email: 'sahib@shoomla.az', role: 'OWNER', ...allFarms },
   {
@@ -32,6 +42,14 @@ export const USERS: CurrentUser[] = [
     role: 'OWNER',
     farmIds: [EMPTY_FARM.id],
     farms: [EMPTY_FARM],
+  },
+  {
+    id: 'u-season',
+    name: 'Səbinə Rzayeva',
+    email: 'sezon@shoomla.az',
+    role: 'OWNER',
+    farmIds: SEASON_FARMS.map((farm) => farm.id),
+    farms: SEASON_FARMS,
   },
   {
     id: 'u-acc',
@@ -99,6 +117,22 @@ export const seedFarmSettings = (): Record<string, FarmSettingsSeed> => ({
     updatedAt: STAMP,
     defaultRowSpacingCm: 220,
     defaultStartPoint: 'Kənd tərəfi',
+  },
+  f4: {
+    terminologyL2: null,
+    terminologyL3: null,
+    lockDate: null,
+    updatedAt: STAMP,
+    defaultRowSpacingCm: 400,
+    defaultStartPoint: 'Kənd tərəfi',
+  },
+  f5: {
+    terminologyL2: 'Parsel',
+    terminologyL3: 'Blok',
+    lockDate: null,
+    updatedAt: STAMP,
+    defaultRowSpacingCm: 400,
+    defaultStartPoint: 'Yol tərəfi',
   },
 });
 
@@ -233,6 +267,27 @@ export const PRODUCTS: Product[] = [
   { id: 'prd-f2-uzum', farmId: 'f2', name: 'Üzüm', lifespanYears: 30 },
   // Same name as on f1, so a «Bağ» change in the wizard can keep the fruit (P:13067, I-143).
   { id: 'prd-f2-alma', farmId: 'f2', name: 'Alma', lifespanYears: 25 },
+  // sezon@ orchards (S3 B12b): QA-SEZON's six fruit groups in its order, and «Böyük Bağ».
+  { id: 'prd-f4-alma', farmId: 'f4', name: 'Alma', lifespanYears: 25 },
+  { id: 'prd-f4-armud', farmId: 'f4', name: 'Armud', lifespanYears: 25 },
+  { id: 'prd-f4-gilas', farmId: 'f4', name: 'Gilas', lifespanYears: 20 },
+  { id: 'prd-f4-saftali', farmId: 'f4', name: 'Şaftalı', lifespanYears: 18 },
+  { id: 'prd-f4-qoz', farmId: 'f4', name: 'Qoz-fındıq', lifespanYears: 40 },
+  { id: 'prd-f4-albali', farmId: 'f4', name: 'Albalı', lifespanYears: 20 },
+  { id: 'prd-f5-alma', farmId: 'f5', name: 'Alma', lifespanYears: 25 },
+  { id: 'prd-f5-armud', farmId: 'f5', name: 'Armud', lifespanYears: 25 },
+];
+
+/** sezon@ group sizes per product (S3 B12b seed S-2 .. S-4), in list order. */
+const SEASON_GROUPS: [farmId: string, productId: string, count: number][] = [
+  ['f4', 'prd-f4-alma', 10],
+  ['f4', 'prd-f4-armud', 6],
+  ['f4', 'prd-f4-gilas', 8],
+  ['f4', 'prd-f4-saftali', 5],
+  ['f4', 'prd-f4-qoz', 5],
+  ['f4', 'prd-f4-albali', 4],
+  ['f5', 'prd-f5-alma', 40],
+  ['f5', 'prd-f5-armud', 3],
 ];
 
 /**
@@ -347,6 +402,22 @@ export function seedParcels(): ParcelSeed[] {
       ],
       sectionLengthsCm: [6_000, 4_000],
     }),
+    // sezon@ (S3 B12b): 20 rows of 100 m each, ids f4k1.. / f5k1.. in list order; no tenure row, so all owned (S-6).
+    ...SEASON_GROUPS.flatMap(([farmId, productId, count], groupIndex) =>
+      Array.from({ length: count }, (_, index) =>
+        parcelSeed({
+          farmId,
+          productId,
+          id: `${farmId}k${SEASON_GROUPS.slice(0, groupIndex)
+            .filter(([farm]) => farm === farmId)
+            .reduce((sum, [, , size]) => sum + size, index + 1)}`,
+          position: index + 1,
+          rowSpacingCm: 400,
+          treeSpacingCm: 300,
+          rowGroups: [{ rowCount: 20, lengthCm: 10_000 }],
+        }),
+      ),
+    ),
   ];
 }
 

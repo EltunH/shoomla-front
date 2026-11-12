@@ -15,6 +15,7 @@ import { groupSectionCounts, parcelRows, parcelRuleViolation } from '../land';
 import { applyImpact, parcelImpact } from '../parcelImpact';
 import { createdNote, editNote, renumberNote } from '../parcelNotes';
 import { parcelPreview, trellisPreview, validGroups } from '../parcelPreview';
+import { parcelVarietyOverlay } from '../plantings';
 import { apiError, ok, page } from '../respond';
 import { guard, userFromRequest } from '../session';
 import { tenureBodySchema, tenureCard, tenureViolation } from '../tenure';
@@ -220,7 +221,14 @@ export const landHandlers = [
           productOrder.indexOf(a.productId) - productOrder.indexOf(b.productId) ||
           (a.position ?? 0) - (b.position ?? 0),
       );
-    return paged(rows.map(withTenure), request);
+    // The list item also carries its live sorts and variety band (AN-41, AN-19, AN-40); the card read does not.
+    return paged(
+      rows.map((parcel) => ({
+        ...withTenure(parcel),
+        ...parcelVarietyOverlay(parcel, db.plantings, db.losses),
+      })),
+      request,
+    );
   }),
 
   // Before `/parcels/:id`, so «groups» is not read as a parcel id. Totals over every active parcel of each fruit group.

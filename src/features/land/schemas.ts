@@ -46,6 +46,24 @@ export const parcelSchema = z.object({
   groupSectionCounts: z.array(z.number().int()).nullable().default(null),
   /** NOT IN BACKEND YET (docs/API_NEEDS.md AN-24): tenure type for the list's Mülkiyyət column. */
   tenure: tenureTypeSchema.optional(),
+  /**
+   * NOT IN BACKEND YET (docs/API_NEEDS.md AN-41): list only, names of the sorts that still have live trees, first planted
+   * first, each once (prototype `kvSortsL`, P:10595). (inferred)
+   */
+  liveVarieties: z.array(z.string()).optional(),
+  /**
+   * NOT IN BACKEND YET (docs/API_NEEDS.md AN-19, AN-40): list only, the variety band: runs of rows of one sort colour in
+   * row order, `color` null = no planting (P:10869-10871). (inferred)
+   */
+  varietyBand: z
+    .array(
+      z.object({
+        fromRow: z.number().int(),
+        toRow: z.number().int(),
+        color: z.string().nullable(),
+      }),
+    )
+    .optional(),
   /** NOT IN BACKEND YET (docs/API_NEEDS.md AN-132): who created the parcel; null for old records. (inferred) */
   createdBy: z.object({ name: z.string(), at: z.string() }).nullish(),
   createdAt: z.string(),

@@ -263,7 +263,7 @@
     },
     "capacityHint": "Tutum — cərgə uzunluğu və ağac arasına görə. Əkilmiş ağac sayı Əkmələr modulu ilə gələcək.",
     "columns": {
-      "product": "Meyvə",
+      "product": "Meyvə · Sort",
       "rows": "Cərgə",
       "area": "Sahə (ha)",
       "capacity": "Ağac (tutum)",
@@ -547,6 +547,10 @@
       "section": "{{variety}} — {{section}} hədəfli əkmə: seksiya quruluşu dəyişir — yeni hədəf seçin",
       "sectionOption": "{{section}} ({{length}} m)",
       "deletePlanting": "Əkməni sil"
+    },
+    "paging": {
+      "show": "Göstər — {{count}} {{term}}",
+      "more": "Daha {{step}} {{term}} göstər ({{count}} qalıb)"
     }
   },
   "plantings": {

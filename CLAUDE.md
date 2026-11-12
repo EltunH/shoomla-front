@@ -19,7 +19,7 @@ conflicts). Team rules: `CONTRIBUTING.md`. Architecture: `docs/ARCHITECTURE.md`.
 | E2E                    | `npm run e2e`         | Playwright on the dev server; first run: `npx playwright install chromium`             |
 
 Demo logins (mock only): `sahib@` (Owner), `muhasib@`, `menecer@`, `aqronom@`, `operator@`, `baxis@`, `yeni@` (Owner of the
-empty orchard «Test Bağı») + `shoomla.az`,
+empty orchard «Test Bağı»), `sezon@` (Owner of «Sezon Bağı» 38 kvartals and «Böyük Bağ» 43 parsels, land list paging) + `shoomla.az`,
 password `demo1234`. The session survives a reload through the (mock) httpOnly refresh cookie (ADR 0004).
 
 ## Sources of truth (read-only, never edit)

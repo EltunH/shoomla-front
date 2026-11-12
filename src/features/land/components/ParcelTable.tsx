@@ -5,15 +5,19 @@ import { useTerm } from '@/features/farm-scope';
 import { ROUTES } from '@/shared/config/routes';
 import { formatHectares, formatNumber } from '@/shared/lib/format';
 import { useParcelLabel } from '../hooks/useParcelLabel';
-import type { ParcelGroup } from '../parcelGroups';
+import type { PagedGroup } from '../parcelGroups';
 import type { FarmRollup, Parcel, ParcelGroupTotals } from '../types';
+import { GroupMoreButton } from './GroupMoreButton';
 import { OrchardSummary } from './OrchardSummary';
 import { TenureBadge } from './TenureBadge';
+import { VarietyBand } from './VarietyBand';
 
 type ParcelTableProps = {
   farmName: string;
   rollup: FarmRollup | undefined;
-  groups: ParcelGroup[];
+  /** Fruit groups with the parcels the paging budget shows (P:7531). */
+  groups: PagedGroup[];
+  onMore: (productId: string, shown: number) => void;
   /** Backend totals of a fruit group (AN-22); undefined while loading or after a failed read. */
   groupTotals: (productId: string) => ParcelGroupTotals | undefined;
   productName: (productId: string) => string;
@@ -41,6 +45,7 @@ export function ParcelTable({
   farmName,
   rollup,
   groups,
+  onMore,
   groupTotals,
   productName,
   canOpenDetail,
@@ -52,10 +57,12 @@ export function ParcelTable({
     <table className="w-full border-collapse">
       <thead>
         <tr className="border-b border-hairline bg-canvas">
-          <th scope="col" className={`${TH} text-start`}>
+          {/* Prototype grid `minmax(150px,1.5fr) minmax(150px,1.6fr)` at 1280: 211 and 225 px of text, so the sort
+              text and its band are 225 wide (P:778, P:801-803). */}
+          <th scope="col" className={`${TH} w-[229px] text-start`}>
             {level2}
           </th>
-          <th scope="col" className={`${TH} text-start`}>
+          <th scope="col" className={`${TH} w-[241px] text-start`}>
             {t('land.columns.product')}
           </th>
           <th scope="col" className={`${TH} text-start`}>
@@ -112,7 +119,7 @@ export function ParcelTable({
               </span>
             </th>
           </tr>
-          {group.parcels.map((parcel) => (
+          {group.shown.map((parcel) => (
             <tr key={parcel.id} className="border-t border-divider hover:bg-canvas">
               <td className={TD}>
                 <span className="flex items-center gap-[10px]">
@@ -122,7 +129,14 @@ export function ParcelTable({
                   <ParcelName parcel={parcel} canOpenDetail={canOpenDetail} />
                 </span>
               </td>
-              <td className={`${TD} text-badge text-subtle`}>{productName(parcel.productId)}</td>
+              {/* «{fruit} ·» grey, then the live sorts (AN-41), one line; the variety band under it (P:801-803). */}
+              <td className={`${TD} max-w-0`}>
+                <span className="block truncate text-label text-ink-3">
+                  <span className="text-subtle">{productName(parcel.productId)} ·</span>{' '}
+                  {parcel.liveVarieties?.length ? parcel.liveVarieties.join(', ') : '—'}
+                </span>
+                <VarietyBand runs={parcel.varietyBand} className="mt-[5px] h-[7px]" />
+              </td>
               <td className={TD}>
                 <TenureBadge tenure={parcel.tenure} />
               </td>
@@ -145,6 +159,17 @@ export function ParcelTable({
               )}
             </tr>
           ))}
+          {group.more > 0 && (
+            <tr className="border-b border-divider">
+              <td colSpan={columnCount} className="px-4 py-2 text-center">
+                <GroupMoreButton
+                  group={group}
+                  onMore={() => onMore(group.productId, group.shown.length)}
+                  className="min-h-11 px-4 py-0 text-compact"
+                />
+              </td>
+            </tr>
+          )}
         </tbody>
       ))}
     </table>

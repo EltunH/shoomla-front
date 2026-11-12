@@ -4,12 +4,13 @@ import { useTranslation } from 'react-i18next';
 import { useTerm } from '@/features/farm-scope';
 import { Button, Card, EmptyState, ErrorState, ListSkeleton } from '@/shared/ui';
 import {
+  useAllParcelsQuery,
   useFarmRollupQuery,
   useParcelGroupTotalsQuery,
-  useParcelsQuery,
 } from '../api/useLandQueries';
 import { useProductName } from '../hooks/useProductName';
-import { groupByProduct } from '../parcelGroups';
+import { groupByProduct, pageGroups, PAGE_STEP } from '../parcelGroups';
+import { useLandPagingStore } from '../store/useLandPagingStore';
 import { ParcelCardList } from './ParcelCardList';
 import { ParcelTable } from './ParcelTable';
 
@@ -36,11 +37,14 @@ export function ParcelList({
 }: ParcelListProps) {
   const { t } = useTranslation();
   const { level2 } = useTerm();
-  const query = useParcelsQuery(farmId, 'ACTIVE');
+  // Every page: the list pages per fruit group itself (P:10904-10911), never cut by a backend page (LND-08).
+  const query = useAllParcelsQuery(farmId, 'ACTIVE');
   const productName = useProductName(farmId);
   const rollup = useFarmRollupQuery(farmId, canSeeRollup).data;
   // Every role that reads the list reads its group totals (owner Q98 open, default a); a failed read leaves the headers bare.
   const groupTotals = useParcelGroupTotalsQuery(farmId).data;
+  const overrides = useLandPagingStore((state) => state.overrides);
+  const setOverride = useLandPagingStore((state) => state.setOverride);
 
   if (query.isPending) {
     return (
@@ -59,7 +63,7 @@ export function ParcelList({
     );
   }
 
-  const parcels = query.data.pages.flatMap((page) => page.items);
+  const parcels = query.data;
   if (parcels.length === 0) {
     return (
       <>
@@ -86,7 +90,9 @@ export function ParcelList({
   const listProps = {
     farmName,
     rollup,
-    groups: groupByProduct(parcels),
+    groups: pageGroups(groupByProduct(parcels), (productId) => overrides[`${farmId}|${productId}`]),
+    onMore: (productId: string, shown: number) =>
+      setOverride(`${farmId}|${productId}`, shown + PAGE_STEP),
     groupTotals: (productId: string) =>
       groupTotals?.find((totals) => totals.productId === productId),
     productName,
@@ -103,18 +109,6 @@ export function ParcelList({
         <div className="md:hidden">
           <ParcelCardList {...listProps} />
         </div>
-        {query.hasNextPage && (
-          <div className="flex justify-center border-t border-divider p-3">
-            <Button
-              variant="secondary"
-              className="min-h-11"
-              onClick={() => void query.fetchNextPage()}
-              disabled={query.isFetchingNextPage}
-            >
-              {t('common.actions.loadMore')}
-            </Button>
-          </div>
-        )}
       </Card>
     </>
   );

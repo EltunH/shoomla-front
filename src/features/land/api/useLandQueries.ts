@@ -43,6 +43,11 @@ export const allParcelsQueryOptions = (farmId: string, status: ParcelStatus) => 
   queryFn: ({ signal }: { signal: AbortSignal }) => landApi.allParcels(farmId, status, signal),
 });
 
+/** Every active parcel of one orchard: the land list pages per fruit group itself (P:10904-10911, AN-157 open). */
+export function useAllParcelsQuery(farmId: string, status: ParcelStatus) {
+  return useQuery(allParcelsQueryOptions(farmId, status));
+}
+
 export function useParcelQuery(farmId: string, parcelId: string) {
   return useQuery({
     queryKey: landKeys.parcel(farmId, parcelId),

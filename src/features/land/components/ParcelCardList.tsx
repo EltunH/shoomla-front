@@ -4,15 +4,18 @@ import { Link } from 'react-router';
 import { ROUTES } from '@/shared/config/routes';
 import { formatHectares, formatNumber } from '@/shared/lib/format';
 import { useParcelLabel } from '../hooks/useParcelLabel';
-import type { ParcelGroup } from '../parcelGroups';
+import type { PagedGroup } from '../parcelGroups';
 import type { FarmRollup, Parcel, ParcelGroupTotals } from '../types';
+import { GroupMoreButton } from './GroupMoreButton';
 import { OrchardSummary } from './OrchardSummary';
 import { TenureBadge } from './TenureBadge';
+import { VarietyBand } from './VarietyBand';
 
 type ParcelCardListProps = {
   farmName: string;
   rollup: FarmRollup | undefined;
-  groups: ParcelGroup[];
+  groups: PagedGroup[];
+  onMore: (productId: string, shown: number) => void;
   groupTotals: (productId: string) => ParcelGroupTotals | undefined;
   productName: (productId: string) => string;
   canOpenDetail: boolean;
@@ -37,12 +40,16 @@ function CardBody({
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-input font-bold text-ink">{label}</span>
-          <span className="block truncate text-badge text-muted">{productName}</span>
+          {/* «{fruit} · {live sorts}» (P:836, AN-41). */}
+          <span className="block truncate text-badge text-muted">
+            {productName} · {parcel.liveVarieties?.length ? parcel.liveVarieties.join(', ') : '—'}
+          </span>
         </span>
         {canOpenDetail && <ChevronRight aria-hidden className="size-[18px] shrink-0 text-subtle" />}
       </span>
-      {/* The prototype's variety band sits here; it needs the plantings overlay (AN-19). */}
-      <span className="mt-[10px] flex flex-wrap items-center gap-2 text-badge font-semibold text-muted tnum">
+      {/* Variety band, margin 10px 0 9px (P:839); the chips keep 9px under the line when it is missing. */}
+      <VarietyBand runs={parcel.varietyBand} className="mt-[10px] h-2" />
+      <span className="mt-[9px] flex flex-wrap items-center gap-2 text-badge font-semibold text-muted tnum">
         <TenureBadge tenure={parcel.tenure} />
         <span>{t('land.rowsCount', { value: formatNumber(parcel.rowCount) })}</span>
         <span>{t('land.kpi.hectares', { value: formatHectares(parcel.areaM2) })}</span>
@@ -64,6 +71,7 @@ export function ParcelCardList({
   farmName,
   rollup,
   groups,
+  onMore,
   groupTotals,
   productName,
   canOpenDetail,
@@ -84,7 +92,7 @@ export function ParcelCardList({
             <OrchardSummary rollup={groupTotals(group.productId)} className="text-[11px]" />
           </h3>
           <ul>
-            {group.parcels.map((parcel) => {
+            {group.shown.map((parcel) => {
               const body = (
                 <CardBody
                   parcel={parcel}
@@ -105,6 +113,13 @@ export function ParcelCardList({
               );
             })}
           </ul>
+          {group.more > 0 && (
+            <GroupMoreButton
+              group={group}
+              onMore={() => onMore(group.productId, group.shown.length)}
+              className="mb-[9px] min-h-11 w-full rounded-[10px] px-[14px] py-0 text-body"
+            />
+          )}
         </section>
       ))}
     </div>

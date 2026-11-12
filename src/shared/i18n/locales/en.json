@@ -263,7 +263,7 @@
     },
     "capacityHint": "Capacity is based on row length and tree spacing. Planted tree counts will come with the Plantings module.",
     "columns": {
-      "product": "Fruit",
+      "product": "Fruit · Variety",
       "rows": "Rows",
       "area": "Area (ha)",
       "capacity": "Trees (capacity)",
@@ -547,6 +547,10 @@
       "section": "{{variety}} — planting targeting the {{section}}: the section layout changes — pick a new target",
       "sectionOption": "{{section}} ({{length}} m)",
       "deletePlanting": "Delete the planting"
+    },
+    "paging": {
+      "show": "Show — {{count}} {{term}}",
+      "more": "Show {{step}} more {{term}} ({{count}} left)"
     }
   },
   "plantings": {

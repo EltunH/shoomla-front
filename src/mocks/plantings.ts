@@ -85,6 +85,9 @@ export const VARIETIES: Variety[] = [
   // Switched off in the registry: new pickers leave it out, its planting on f2k2 keeps it (A3-PD gate G-6).
   { ...variety('var-f2-bayansire', 'f2', 'prd-f2-uzum', 'Bayanşirə'), active: false },
   variety('var-f2-golden', 'f2', 'prd-f2-alma', 'Golden'),
+  // sezon@ «Sezon Bağı» (S3 B12b): f4k1 carries a live sort and a sort whose trees are all lost (seed S-5).
+  variety('var-f4-golden', 'f4', 'prd-f4-alma', 'Golden'),
+  variety('var-f4-fuji', 'f4', 'prd-f4-alma', 'Fuji'),
 ];
 
 const SEED_VARIETY_COUNT = VARIETIES.length;
@@ -163,6 +166,15 @@ export function seedPlantings(): PlantingRecord[] {
     // f2k3: a young parcel with one variety twice, each on its own section (panel states, CLAUDE.md DoD 5).
     seed('e12', 'f2k3', 'var-f2-golden', ranges([1, 30]), '2025-03-15', 20, 1),
     seed('e13', 'f2k3', 'var-f2-golden', ranges([1, 15]), '2025-04-10', null, 2),
+    // f4k1 (S3 B12b): Golden on rows 1-12; Fuji on rows 13-16, every tree lost (ls-s2-1); rows 17-20 unplanted.
+    seed('e-s1', 'f4k1', 'var-f4-golden', ranges([1, 12]), '2020-03-15'),
+    seed(
+      'e-s2',
+      'f4k1',
+      'var-f4-fuji',
+      [{ fromRow: 13, toRow: 16, treesPerRow: 30 }],
+      '2021-03-15',
+    ),
   ];
 }
 
@@ -195,6 +207,20 @@ export function seedLosses(): PlantingLoss[] {
       filledOn: null,
       movedToParcelId: null,
       createdAt: '2026-04-02T09:00:00.000Z',
+    },
+    // Every tree of e-s2 (4 rows × 30): its sort leaves the land list text, its colour stays on the band (B12b B-14).
+    {
+      id: 'ls-s2-1',
+      plantingId: 'e-s2',
+      qty: 120,
+      reason: 'Quruma',
+      lossDate: '2026-06-10',
+      fromRow: 13,
+      toRow: 16,
+      filledByPlantingId: null,
+      filledOn: null,
+      movedToParcelId: null,
+      createdAt: '2026-06-10T09:00:00.000Z',
     },
   ];
 }
@@ -764,6 +790,36 @@ export function withCounts(
     areaM2: Math.round(areaCm2 / 10_000),
     rowsCount: rows.length,
   };
+}
+
+/**
+ * The land list's «Meyvə · Sort» cell and variety band (AN-41, AN-40, AN-19; P:10595, P:10869-10871): sort names of
+ * the plantings that still have live trees, first planted first, each name once; and the band, where each planting in
+ * planting order paints its rows in its sort colour (later ones over earlier ones, dead plantings too), rows without a
+ * planting have no colour, and equal neighbours merge into one run.
+ */
+export function parcelVarietyOverlay(
+  parcel: Parcel,
+  records: PlantingRecord[],
+  losses: PlantingLoss[],
+): Pick<Parcel, 'liveVarieties' | 'varietyBand'> {
+  const rowColors: (string | null)[] = Array.from({ length: parcel.rowCount }, () => null);
+  const names: string[] = [];
+  for (const record of records.filter((item) => item.parcelId === parcel.id)) {
+    const sort = VARIETIES.find((item) => item.id === record.varietyId);
+    for (const row of rowsOf(record.rowRanges)) {
+      if (row >= 1 && row <= parcel.rowCount) rowColors[row - 1] = sort?.color ?? null;
+    }
+    const live = withCounts(record, parcel, losses).liveCount > 0;
+    if (sort && live && !names.includes(sort.name)) names.push(sort.name);
+  }
+  const band: NonNullable<Parcel['varietyBand']> = [];
+  rowColors.forEach((color, index) => {
+    const last = band.at(-1);
+    if (last && last.color === color) last.toRow = index + 1;
+    else band.push({ fromRow: index + 1, toRow: index + 1, color });
+  });
+  return { liveVarieties: names, varietyBand: band };
 }
 
 /**
