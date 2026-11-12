@@ -503,11 +503,16 @@ Logic.md`, `Materials Tara Modals Logic.md`), one inventory + gate per slice:
        Gate round 1 fail fixed `5f81d9b`, round 2 pass; owner Q100, Q101 open with default a. Status: complete (2026-11-12)
      - F-B12-1 follow-up (gate B12a R2-1): the land empty card body against P:496-501: description line height 1.55,
        button «İlk kvartalı yarat» padding 11px 20px 13.5px / 700 margin-top 4, text (audit LND-29). Shared
-       `EmptyState` / Button, older than B12a; do it with LND-29. Status: pending
+       `EmptyState` / Button, older than B12a; do it with LND-29. Plus the desktop ledger header row on an empty
+       orchard (I-6). Inventory `docs/inventory/drafts/land-empty-card.md`; owner Q102 filed default a. Status: in_progress
      - F-B12-2 follow-up (B12b own live run): ledger group boundary 1 px short in `border-collapse` (the group header
        bottom line and the first row's top line merge: later header 36 + row above 57 = 93 against the prototype's 94;
        paging row 65 against 61) and the phone card chips row 20 against 18 px (card 109 against 107). Older than
-       B12b, measured with `scripts/parity/s3-b12/sort-geo.mjs`. Status: pending
+       B12b, measured with `scripts/parity/s3-b12/sort-geo.mjs`. Also (F-B12-1 live run, filled and empty ledger
+       alike): header row 35.5 high against 36, and the header text of columns 3-7 off the prototype grid
+       (`104px 60px 66px 84px 110px 20px`, P:10865): MÜLKİYYƏT x 745 / 739, CƏRGƏ right 903 / 913, SAHƏ, AĞAC, SUVARMA
+       x 1130 / 1093 (labels «(ha)» / «(tutum)» are Q13); `empty-order-geo.mjs proto QA-SEZON` / `app sezon@`.
+       Status: pending
      - F-B12-3 (gate B12b round 2 note O-1, outside B12b): on a parcel detail URL (`/orchards/f4k25`) an orchard switch
        shows «Məlumat yüklənmədi · Qeyd tapılmadı» in the detail; the prototype side of that state is not checked yet.
        Status: pending

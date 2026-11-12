@@ -64,29 +64,6 @@ export function ParcelList({
   }
 
   const parcels = query.data;
-  if (parcels.length === 0) {
-    return (
-      <>
-        <div className="mb-[14px]">
-          <EmptyState
-            icon={<Sprout aria-hidden className="size-[22px]" />}
-            title={t('land.empty.title', { term: level2.toLocaleLowerCase('az') })}
-            description={t('land.empty.text')}
-            action={
-              onCreate && (
-                <Button onClick={onCreate}>
-                  <Plus aria-hidden className="size-[15px]" />
-                  {t('land.add', { term: level2 })}
-                </Button>
-              )
-            }
-          />
-        </div>
-        {kpis}
-      </>
-    );
-  }
-
   const listProps = {
     farmName,
     rollup,
@@ -98,6 +75,38 @@ export function ParcelList({
     productName,
     canOpenDetail,
   };
+  if (parcels.length === 0) {
+    // The description and button are static «kvartal» in the prototype under every term (P:500-501); only the title
+    // follows it. Desktop keeps the ledger's header row under the KPI row (P:777-781); phone shows nothing.
+    return (
+      <>
+        <div className="mb-[14px]">
+          <EmptyState
+            icon={<Sprout aria-hidden className="size-[22px]" />}
+            title={t('land.empty.title', { term: level2.toLocaleLowerCase('az') })}
+            description={t('land.empty.text')}
+            action={
+              // Owner Q102 open, default a: only roles that may create see it (the prototype shows it to every role).
+              onCreate && (
+                <Button
+                  onClick={onCreate}
+                  className="mt-1 rounded-input px-5 py-[11px] text-control font-bold"
+                >
+                  <Plus aria-hidden className="size-[15px]" />
+                  {t('land.empty.create')}
+                </Button>
+              )
+            }
+          />
+        </div>
+        {kpis}
+        <Card className="hidden md:block">
+          <ParcelTable {...listProps} />
+        </Card>
+      </>
+    );
+  }
+
   return (
     <>
       {kpis}

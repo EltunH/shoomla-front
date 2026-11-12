@@ -1033,3 +1033,14 @@ Status: default a applied in S3 B11e2b; answer to confirm or change.
   was planted first; the edited Golden also paints last on the band).
 - Default (applied): a) creation order: an edit keeps a planting in its place (the mock; «Golden, Fuji, Rozblov»).
   Alternatives: b) as the prototype, an edited planting moves last; c) by planting date.
+
+### Q102 - F-B12-1: who sees «İlk kvartalı yarat» on an empty orchard (inventory land-empty-card I-5)
+
+- Added 2026-11-12 (inventory `docs/inventory/drafts/land-empty-card.md` I-5; script
+  `scripts/parity/s3-b12/empty-proto.mjs`).
+- Prototype (P:501, P:10603, live 1280 and 390): the empty card shows the button to every role that sees the orchard;
+  `kvOpen` has no permission check. Owner data user test@ (Mühasib, «Bağlar» view only, «Bütün bağlar») sees it on
+  «Test» under the banner «Bu modulda rolunuz yalnız baxışdır», and a click opens «Yeni kvartal · Addım 1 / 4».
+- Default (applied): a) the button only for roles that may create a kvartal (the header button rule); a view role sees
+  the card without it. Alternative: b) as the prototype, every role sees it and the wizard opens (the save is still
+  refused by the backend).

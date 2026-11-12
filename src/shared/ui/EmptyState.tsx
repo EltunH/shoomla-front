@@ -17,7 +17,9 @@ export function EmptyState({ title, description, icon, action }: EmptyStateProps
         </span>
       )}
       <p className="text-card-title font-bold text-ink">{title}</p>
-      {description && <p className="max-w-[420px] text-compact text-muted">{description}</p>}
+      {description && (
+        <p className="max-w-[420px] text-compact leading-[1.55] text-muted">{description}</p>
+      )}
       {action}
     </div>
   );

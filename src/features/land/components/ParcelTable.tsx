@@ -87,24 +87,27 @@ export function ParcelTable({
           )}
         </tr>
       </thead>
-      <tbody>
-        <tr className="bg-brand-50">
-          <th
-            scope="rowgroup"
-            colSpan={columnCount}
-            className="px-4 py-[13px] text-start font-normal"
-          >
-            <span className="flex items-center gap-[10px]">
-              <Trees aria-hidden className="size-4 text-brand-600" />
-              <span className="text-control font-extrabold text-brand-700">{farmName}</span>
-              <span className="text-badge text-subtle">
-                {groups.map((group) => productName(group.productId)).join(' · ')}
+      {/* An orchard with no parcel has no section, only the header row (P:777-781, `scopedBagIds`). */}
+      {groups.length > 0 && (
+        <tbody>
+          <tr className="bg-brand-50">
+            <th
+              scope="rowgroup"
+              colSpan={columnCount}
+              className="px-4 py-[13px] text-start font-normal"
+            >
+              <span className="flex items-center gap-[10px]">
+                <Trees aria-hidden className="size-4 text-brand-600" />
+                <span className="text-control font-extrabold text-brand-700">{farmName}</span>
+                <span className="text-badge text-subtle">
+                  {groups.map((group) => productName(group.productId)).join(' · ')}
+                </span>
+                <OrchardSummary rollup={rollup} />
               </span>
-              <OrchardSummary rollup={rollup} />
-            </span>
-          </th>
-        </tr>
-      </tbody>
+            </th>
+          </tr>
+        </tbody>
+      )}
       {groups.map((group, index) => (
         <tbody key={group.productId}>
           {/* Later fruit groups sit under a 9px white gap (prototype ledger). */}

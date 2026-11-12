@@ -280,7 +280,8 @@
     },
     "empty": {
       "title": "Bu bağda hələ {{term}} yoxdur",
-      "text": "Başlamaq üçün ilkini yaradın: yer və meyvə → cərgələr → bölgü. Sonra əkmələri qeyd edib sahə işlərinə keçə bilərsiniz."
+      "text": "Başlamaq üçün ilk kvartalı yaradın: yer və meyvə → cərgələr → seksiya → materiallar. Sonra əkmələri qeyd edib sahə işlərinə keçə bilərsiniz.",
+      "create": "İlk kvartalı yarat"
     },
     "archived": {
       "title": "Arxiv · {{count}}",
