@@ -51,6 +51,15 @@ export const USERS: CurrentUser[] = [
     farmIds: SEASON_FARMS.map((farm) => farm.id),
     farms: SEASON_FARMS,
   },
+  // A view role on the same orchards, so «Göstər» is reachable live for a role that cannot write (gate B12b G-5).
+  {
+    id: 'u-season-view',
+    name: 'Kamran Əsgərov',
+    email: 'sezonbaxis@shoomla.az',
+    role: 'VIEWER',
+    farmIds: SEASON_FARMS.map((farm) => farm.id),
+    farms: SEASON_FARMS,
+  },
   {
     id: 'u-acc',
     name: 'Leyla Məmmədova',

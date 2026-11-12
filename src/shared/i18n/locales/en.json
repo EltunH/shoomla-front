@@ -549,8 +549,8 @@
       "deletePlanting": "Delete the planting"
     },
     "paging": {
-      "show": "Show — {{count}} {{term}}",
-      "more": "Show {{step}} more {{term}} ({{count}} left)"
+      "show": "Show — {{term}}: {{count}}",
+      "more": "Show {{step}} more ({{count}} left)"
     }
   },
   "plantings": {

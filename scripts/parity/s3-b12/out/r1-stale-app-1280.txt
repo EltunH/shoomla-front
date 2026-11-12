@@ -1,0 +1,5 @@
+before: {"text":"Alma · Golden","band":["12:rgb(22, 163, 74)","4:rgb(245, 158, 11)","4:rgb(226, 232, 240)"]}
+dialog: "Əkməni sil?\n\nGolden əkməsi — Sezon Bağı · Alma bağı · 1-ci kvartal silinəcək; cərgə→sort bölgüsü strukturdan çıxacaq.\n\nSilinmə Audit jurnalına yazılır.\n\nİmtina\nSil"
+toasts: ["✓\nYadda saxlanıldı\n×"]
+after (7 s after the first read): {"text":"Alma · —","band":["12:rgb(226, 232, 240)","4:rgb(245, 158, 11)","4:rgb(226, 232, 240)"]}
+after 31 s away: {"text":"Alma · —","band":["12:rgb(226, 232, 240)","4:rgb(245, 158, 11)","4:rgb(226, 232, 240)"]}

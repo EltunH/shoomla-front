@@ -1,10 +1,15 @@
-import { act, screen, within } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { act, renderHook, screen, waitFor, within } from '@testing-library/react';
 import { http } from 'msw';
 import i18n from 'i18next';
-import { useSessionStore } from '@/features/auth';
+import { createSessionBridge, useSessionStore } from '@/features/auth';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
+import { allParcelsQueryOptions } from '@/features/land';
+import { useDeletePlantingMutation } from '@/features/plantings/api/usePlantingMutations';
 import { db } from '@/mocks/db';
 import { page } from '@/mocks/respond';
+import { configureApiAuth, createQueryClient } from '@/shared/api';
 import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
@@ -216,27 +221,14 @@ test('B-22: an opened group stays open across an orchard switch and closes on si
   expect(shown(groupBody(fresh, 'Şaftalı'))).toBe(0);
 });
 
-test('B-23: a view role pages a group (UI state, no write)', async () => {
-  const base = db.parcels.find((parcel) => parcel.id === 'f1k1');
-  if (!base) throw new Error('no f1k1');
-  const twelve = Array.from({ length: 12 }, (_, index) => ({
-    ...base,
-    id: `x${index + 1}`,
-    position: index + 1,
-  }));
-  server.use(
-    http.get(`${env.apiBaseUrl}/v1/parcels`, () =>
-      page(twelve, { page: 1, limit: 100, total: twelve.length }),
-    ),
-  );
-  signInAs('baxis@shoomla.az');
+test('B-23 (gate G-5): a view role pages a group (UI state, no write)', async () => {
+  useFarmScopeStore.setState({ selection: 'f4' });
+  signInAs('sezonbaxis@shoomla.az');
   const { user } = renderApp(MODULE_PATHS.orchards);
   const table = await findTable();
-  expect(shown(groupBody(table, 'Alma'))).toBe(10);
-  const more = pagingButton(groupBody(table, 'Alma'));
-  expect(more).toHaveTextContent('Daha 2 kvartal göstər (2 qalıb)');
-  await user.click(more as HTMLElement);
-  expect(shown(groupBody(table, 'Alma'))).toBe(12);
+  await user.click(pagingButton(groupBody(table, 'Şaftalı')) as HTMLElement);
+  expect(shown(groupBody(table, 'Şaftalı'))).toBe(5);
+  expect(screen.queryByRole('alert')).toBeNull();
 });
 
 test('B-24: a double click opens the group once', async () => {
@@ -276,4 +268,29 @@ test('B-25: the list reads every backend page, so the budget runs over the whole
   expect(
     screen.queryByRole('button', { name: t('common.actions.loadMore') }),
   ).not.toBeInTheDocument();
+});
+
+test('gate G-1: a planting write marks the land list stale, so its sorts and band refresh', async () => {
+  signInAs('sezon@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  const client = createQueryClient();
+  const list = allParcelsQueryOptions('f4', 'ACTIVE');
+  await client.query(list);
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  );
+  const { result } = renderHook(() => useDeletePlantingMutation('f4'), { wrapper });
+  await act(async () => {
+    await result.current.mutateAsync('e-s1').catch(() => undefined);
+  });
+  await waitFor(() => expect(client.getQueryState(list.queryKey)?.isInvalidated).toBe(true));
+});
+
+test('gate G-2: on the phone a later fruit heading keeps 20px above it, the first 2px (P:10886)', async () => {
+  signInAs('sahib@shoomla.az');
+  renderApp(MODULE_PATHS.orchards);
+  const first = await screen.findByText('Alma bağı', { selector: 'h3' });
+  const later = screen.getByText('Şaftalı bağı', { selector: 'h3' });
+  expect(first).not.toHaveClass('mt-5');
+  expect(later).toHaveClass('mt-5');
 });

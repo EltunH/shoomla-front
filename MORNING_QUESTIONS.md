@@ -1024,3 +1024,12 @@ Status: default a applied in S3 B11e2b; answer to confirm or change.
   (QA-SEZON → «Bütün bağlar» → Quba → QA-SEZON); a page reload was not checked (the prototype keeps its state in memory).
 - Default (applied): a) open for the session per orchard + fruit, closed again after a page reload or a sign-out.
   Alternative: b) remember it on the device (survives a reload); c) close every group on each orchard switch.
+
+### Q101 - S3 B12b: sort order on the land list after a planting is edited (gate land-list-b12b G-4)
+
+- Added 2026-11-12 (gate `docs/inventory/gates/land-list-b12b.md` G-4; inventory I-11, I-12).
+- Prototype (P:7395-7396, P:10595, P:10869): the «Meyvə · Sort» names and the band follow the planting record order,
+  and an edited planting moves to the end of that order (owner data Quba 1-ci «Fuji, Rozblov, Golden» although Golden
+  was planted first; the edited Golden also paints last on the band).
+- Default (applied): a) creation order: an edit keeps a planting in its place (the mock; «Golden, Fuji, Rozblov»).
+  Alternatives: b) as the prototype, an edited planting moves last; c) by planting date.

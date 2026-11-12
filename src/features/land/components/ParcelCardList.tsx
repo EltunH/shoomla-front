@@ -84,9 +84,12 @@ export function ParcelCardList({
         <span className="text-input font-extrabold text-brand-700">{farmName}</span>
         <OrchardSummary rollup={rollup} />
       </div>
-      {groups.map((group) => (
+      {groups.map((group, index) => (
         <section key={group.productId}>
-          <h3 className="m-0.5 mb-[9px] flex items-center gap-2 rounded-lg bg-hairline px-3 py-2 text-badge font-bold tracking-[0.05em] text-ink-2 uppercase">
+          {/* Margin 2px 2px 9px, later groups 20px on top (P:10886, gate B12b G-2). */}
+          <h3
+            className={`m-0.5 mb-[9px] ${index > 0 ? 'mt-5' : ''} flex items-center gap-2 rounded-lg bg-hairline px-3 py-2 text-badge font-bold tracking-[0.05em] text-ink-2 uppercase`}
+          >
             <Sprout aria-hidden className="size-[15px] shrink-0 text-muted" />
             {t('land.group', { product: productName(group.productId) })}
             <OrchardSummary rollup={groupTotals(group.productId)} className="text-[11px]" />

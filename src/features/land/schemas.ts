@@ -47,8 +47,8 @@ export const parcelSchema = z.object({
   /** NOT IN BACKEND YET (docs/API_NEEDS.md AN-24): tenure type for the list's Mülkiyyət column. */
   tenure: tenureTypeSchema.optional(),
   /**
-   * NOT IN BACKEND YET (docs/API_NEEDS.md AN-41): list only, names of the sorts that still have live trees, first planted
-   * first, each once (prototype `kvSortsL`, P:10595). (inferred)
+   * NOT IN BACKEND YET (docs/API_NEEDS.md AN-41): list only, names of the sorts that still have live trees, in planting
+   * record order (creation order; owner Q101 open, default a), each once (prototype `kvSortsL`, P:10595). (inferred)
    */
   liveVarieties: z.array(z.string()).optional(),
   /**

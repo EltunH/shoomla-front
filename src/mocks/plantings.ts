@@ -794,8 +794,8 @@ export function withCounts(
 
 /**
  * The land list's «Meyvə · Sort» cell and variety band (AN-41, AN-40, AN-19; P:10595, P:10869-10871): sort names of
- * the plantings that still have live trees, first planted first, each name once; and the band, where each planting in
- * planting order paints its rows in its sort colour (later ones over earlier ones, dead plantings too), rows without a
+ * the plantings that still have live trees, in record order (creation order; owner Q101 open, default a), each name once;
+ * and the band, where each planting in record order paints its rows in its sort colour (later ones over earlier ones, dead plantings too), rows without a
  * planting have no colour, and equal neighbours merge into one run.
  */
 export function parcelVarietyOverlay(

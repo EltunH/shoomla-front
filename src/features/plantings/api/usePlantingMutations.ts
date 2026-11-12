@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { financeKeys, useMayaSeasonViewStore } from '@/features/finance';
+import { landKeys } from '@/features/land';
 import { materialKeys } from '@/features/materials';
 import { isApiError } from '@/shared/api';
 import type {
@@ -29,6 +30,8 @@ function useInvalidateFarmPlantings(farmId: string) {
       queryClient.invalidateQueries({ queryKey: financeKeys.all }),
       // «Sahədə işlək» lists a tree row per planting (P:7508-7511).
       queryClient.invalidateQueries({ queryKey: materialKeys.all }),
+      // The land list shows each parcel's live sorts and variety band (P:10595, P:10869; gate B12b G-1).
+      queryClient.invalidateQueries({ queryKey: landKeys.parcels(farmId) }),
     ]);
   };
 }

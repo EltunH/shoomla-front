@@ -118,7 +118,7 @@ try {
   } else {
     p = await openApp(browser, '/orchards', width, 900, `${login}@shoomla.az`);
     await p.waitForTimeout(1500);
-    farms = given.length ? given : login === 'sezon' ? ['Sezon Bağı'] : ['Quba Bağı', 'Şamaxı Bağı'];
+    farms = given.length ? given : login.startsWith('sezon') ? ['Sezon Bağı'] : ['Quba Bağı', 'Şamaxı Bağı'];
   }
   for (const [i, farm] of farms.entries()) {
     if (side === 'proto') await pickProto(p, farm);
