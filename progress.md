@@ -53,6 +53,17 @@
 
 ## RESUME HERE (next session)
 
+Latest (2026-11-12, session 11, F-B12-2 in gate round 2): land ledger and phone card geometry. Build `7eaa848`: the
+ledger is the prototype CSS grid (P:10865) with ARIA table roles (Chromium treats `calc(% - px)` table cell widths as
+auto, so a `<table>` cannot hold the fr tracks; `border-collapse` split the 1px / 9px lines); rows 36 / 42 / 33 / 53 /
+41 / 61 equal, tracks equal at 1024 / 1280 / 1440; `TenureBadge` ledger size, `fill` on desktop (104 × 18); raw area
+`areaHaRaw` (src/features/land/format.ts) in rows and cards; en «Trees (cap.)». Tests src/test/landLedgerGeo.test.tsx
+(seen red). e2e 42/42 before round 1. Gate round 1 fail: G-1 bug (sr-only «Aç» widened the page at 820-1127), G-2 risk
+(panel scroll vs prototype clip), nits G-3 .. G-7; fixed `d64c646` (G-1 .. G-6, tests seen red; G-7 phone badge 0.5 px
+kept, cause not verified). Follow-up F-B12-4 filed (KPI cards 102 / 94 at 1024, Q13 label wraps). F-B12-3 draft
+docs/inventory/drafts/land-detail-switch.md with prototype and app live runs (`detail-switch-proto.mjs`,
+`detail-switch-app.mjs`): prototype shows the other orchard's list, app shows a 404 error state. Not pushed yet.
+
 Latest (2026-11-12, session 10, F-B12-1 complete): land empty orchard card body (audit LND-29 copy). Build `1a50e8d`
 (`ParcelList.tsx` empty branch: prototype text `land.empty.text`, button `land.empty.create` «İlk kvartalı yarat» with
 the P:501 size, both static under every term; `EmptyState.tsx` description line height 1.55; desktop ledger header

@@ -514,13 +514,18 @@ Logic.md`, `Materials Tara Modals Logic.md`), one inventory + gate per slice:
        land-empty-card): header row 35.5 high against 36, and the header text of columns 3-7 off the prototype grid
        (`104px 60px 66px 84px 110px 20px`, P:10865): MÜLKİYYƏT x 745 / 739, CƏRGƏ right 903 / 913, SAHƏ, AĞAC, SUVARMA
        x 1130 / 1093 (labels «(ha)» / «(tutum)» are Q13); `empty-order-geo.mjs proto QA-SEZON` / `app sezon@`.
-       Build `7eaa848` (ledger as the prototype grid with ARIA table roles, I-1 .. I-11). Status: in_progress (gate round 1)
+       Build `7eaa848` (ledger as the prototype grid with ARIA table roles, I-1 .. I-13), gate round 1 fail (G-1 bug page
+       scroll, G-2 risk panel clip) fixed `d64c646`, round 2 pass (nits G-5 fixed in the closeout, G-7 kept, G-8 →
+       F-B12-5); inventory `docs/inventory/land-ledger-geo.md`. Status: complete (2026-11-12)
      - F-B12-3 (gate B12b round 2 note O-1, outside B12b): on a parcel detail URL (`/orchards/f4k25`) an orchard switch
        shows «Məlumat yüklənmədi · Qeyd tapılmadı» in the detail; the prototype side of that state is not checked yet.
        Status: pending
      - F-B12-4 (F-B12-2 own live run at 1024, outside its scope): the land KPI cards are 102 high against the
        prototype's 94 at 1024 (`scripts/parity/s3-b12/kpi-row-1024.mjs`), the ledger starts 8 px lower; the Q13 label
        «Ümumi ağac (tutum)» wraps one line more than «Ümumi ağac» in the 136 px card. 1280 is equal (B12a). Status: pending
+     - F-B12-5 (gate F-B12-2 round 2 G-8, app shell, outside the land module): at 820-959 px the app sidebar leaves the
+       content 524 wide against the prototype's 696 (narrow rail, content x 95 against 267), so the orchard row wraps
+       to 58 against 42. Check the prototype shell rule at those widths before building. Status: pending
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 
