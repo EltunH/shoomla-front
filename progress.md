@@ -53,7 +53,10 @@
 
 ## RESUME HERE (next session)
 
-Latest (2026-11-12, session 11, F-B12-2 in gate round 2): land ledger and phone card geometry. Build `7eaa848`: the
+Latest (2026-11-12, session 11, F-B12-2 complete): land ledger and phone card geometry. Round 2 pass, closeout
+`2355ec8` (inventory docs/inventory/land-ledger-geo.md complete, 71 inventories), pushed with verify 1040/1040 and e2e
+42/42, wiki ingest `4a55428`. NEXT: owner approval, then F-B12-3 (draft below, live runs done), F-B12-4, F-B12-5 (shell
+820-959, gate G-8). Build `7eaa848`: the
 ledger is the prototype CSS grid (P:10865) with ARIA table roles (Chromium treats `calc(% - px)` table cell widths as
 auto, so a `<table>` cannot hold the fr tracks; `border-collapse` split the 1px / 9px lines); rows 36 / 42 / 33 / 53 /
 41 / 61 equal, tracks equal at 1024 / 1280 / 1440; `TenureBadge` ledger size, `fill` on desktop (104 × 18); raw area
@@ -62,7 +65,7 @@ auto, so a `<table>` cannot hold the fr tracks; `border-collapse` split the 1px 
 (panel scroll vs prototype clip), nits G-3 .. G-7; fixed `d64c646` (G-1 .. G-6, tests seen red; G-7 phone badge 0.5 px
 kept, cause not verified). Follow-up F-B12-4 filed (KPI cards 102 / 94 at 1024, Q13 label wraps). F-B12-3 draft
 docs/inventory/drafts/land-detail-switch.md with prototype and app live runs (`detail-switch-proto.mjs`,
-`detail-switch-app.mjs`): prototype shows the other orchard's list, app shows a 404 error state. Not pushed yet.
+`detail-switch-app.mjs`): prototype shows the other orchard's list, app shows a 404 error state.
 
 Latest (2026-11-12, session 10, F-B12-1 complete): land empty orchard card body (audit LND-29 copy). Build `1a50e8d`
 (`ParcelList.tsx` empty branch: prototype text `land.empty.text`, button `land.empty.create` «İlk kvartalı yarat» with
