@@ -65,6 +65,9 @@ docs/inventory/land-empty-card.md (complete, 70 inventories). Pushed: verify 103
 approval, then F-B12-2 (draft docs/inventory/drafts/land-ledger-geo.md I-1 .. I-7, script
 `scripts/parity/s3-b12/ledger-geo.mjs proto|app [width] [farm|login] [farm]`; I-7 row area dot decimal is new, from
 land-list-b12b.md:58), then F-B12-3.
+SESSION 10 ENDED (owner 2026-11-12: open questions Q97-Q102 wait for later answers, defaults stay applied; continue
+F-B12-2 in a new session). Branch fully pushed; the `M` files in git status are CRLF-only, `.claude/` is local
+settings. Lesson: `git mv -f draft final` overwrites a final file already written by a script; move first, then edit.
 
 Latest (2026-11-12, session 9, B12b complete): S3 B12b («Meyvə · Sort», variety band, per-group paging; LND-10,
 LND-08). Build `894b5ce`: list items carry `liveVarieties` / `varietyBand` (AN-41, AN-19, AN-40; mock
