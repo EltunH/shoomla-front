@@ -2,14 +2,14 @@ import { Grid3x3, Ruler, Sprout, Trees } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useTerm } from '@/features/farm-scope';
 import { formatHectares, formatNumber } from '@/shared/lib/format';
-import { ComingSoon, ErrorState, KpiCard, kpiCardClasses, Skeleton } from '@/shared/ui';
+import { ErrorState, KpiCard, kpiCardClasses, Skeleton } from '@/shared/ui';
 import { useFarmRollupQuery } from '../api/useLandQueries';
 
 const ICON = 'size-[15px]';
 
 /**
- * KPI row from the backend orchard rollup (LAND_SPEC 2.1). «Bağ» and the tenure split are prototype cards without
- * a backend figure yet (L-31), shown as «tezliklə» (owner answer Q17); planted trees wait for L-5.
+ * KPI row from the backend orchard rollup (LAND_SPEC 2.1, P:759-775): «Bağ», kvartals, area, capacity and the tenure
+ * split (AN-158). Every figure is the backend's; planted trees wait for L-5.
  */
 export function LandKpis({ farmId }: { farmId: string }) {
   const { t } = useTranslation();
@@ -25,16 +25,14 @@ export function LandKpis({ farmId }: { farmId: string }) {
   }
   if (rollup.isPending) return <Skeleton className="mb-[14px] h-[62px]" />;
 
-  const { parcelCount, areaM2, treeCount } = rollup.data;
+  const { parcelCount, areaM2, treeCount, orchardCount, ownedPercent, leasedPercent } = rollup.data;
   return (
     <div className="mb-[14px] grid grid-cols-2 gap-3 md:grid-cols-5">
-      <ComingSoon className="*:flex-1">
-        <KpiCard
-          icon={<Trees aria-hidden className={ICON} />}
-          label={t('land.kpi.orchards')}
-          value="—"
-        />
-      </ComingSoon>
+      <KpiCard
+        icon={<Trees aria-hidden className={ICON} />}
+        label={t('land.kpi.orchards')}
+        value={formatNumber(orchardCount)}
+      />
       <KpiCard
         icon={<Grid3x3 aria-hidden className={ICON} />}
         label={level2}
@@ -51,16 +49,25 @@ export function LandKpis({ farmId }: { farmId: string }) {
         value={formatNumber(treeCount)}
         hint={t('land.capacityHint')}
       />
-      <ComingSoon className="*:flex-1">
-        <div className={kpiCardClasses}>
-          <p className="mb-2 text-badge font-medium text-muted">{t('land.kpi.tenure')}</p>
-          <div className="mb-[7px] h-[9px] rounded-[5px] bg-divider" />
-          {/* Visible caption; ComingSoon already gives screen readers the same word. */}
-          <p aria-hidden className="text-[11px] font-semibold text-subtle">
-            {t('common.soon')}
-          </p>
+      <div className={kpiCardClasses}>
+        <p className="mb-2 text-badge font-medium text-muted">{t('land.kpi.tenure')}</p>
+        {/* The caption below carries the same figures as text. */}
+        <div aria-hidden className="mb-[7px] flex h-[9px] overflow-hidden rounded-[5px] bg-divider">
+          <div
+            data-testid="tenure-own"
+            className="bg-brand-600"
+            style={{ width: `${ownedPercent}%` }}
+          />
+          <div
+            data-testid="tenure-lease"
+            className="bg-info-bar"
+            style={{ width: `${leasedPercent}%` }}
+          />
         </div>
-      </ComingSoon>
+        <p className="text-[11px] font-semibold text-subtle tnum">
+          {t('land.kpi.tenureSplit', { owned: ownedPercent, leased: leasedPercent })}
+        </p>
+      </div>
     </div>
   );
 }

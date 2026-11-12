@@ -258,7 +258,8 @@
       "capacity": "Total trees (capacity)",
       "hectares": "{{value}} ha",
       "orchards": "Orchards",
-      "tenure": "Owned / Leased"
+      "tenure": "Owned / Leased",
+      "tenureSplit": "Owned {{owned}}% · Leased {{leased}}%"
     },
     "capacityHint": "Capacity is based on row length and tree spacing. Planted tree counts will come with the Plantings module.",
     "columns": {

@@ -6,7 +6,7 @@ import { ROUTES } from '@/shared/config/routes';
 import { formatHectares, formatNumber } from '@/shared/lib/format';
 import { useParcelLabel } from '../hooks/useParcelLabel';
 import type { ParcelGroup } from '../parcelGroups';
-import type { FarmRollup, Parcel } from '../types';
+import type { FarmRollup, Parcel, ParcelGroupTotals } from '../types';
 import { OrchardSummary } from './OrchardSummary';
 import { TenureBadge } from './TenureBadge';
 
@@ -14,6 +14,8 @@ type ParcelTableProps = {
   farmName: string;
   rollup: FarmRollup | undefined;
   groups: ParcelGroup[];
+  /** Backend totals of a fruit group (AN-22); undefined while loading or after a failed read. */
+  groupTotals: (productId: string) => ParcelGroupTotals | undefined;
   productName: (productId: string) => string;
   canOpenDetail: boolean;
 };
@@ -39,6 +41,7 @@ export function ParcelTable({
   farmName,
   rollup,
   groups,
+  groupTotals,
   productName,
   canOpenDetail,
 }: ParcelTableProps) {
@@ -105,6 +108,7 @@ export function ParcelTable({
               <span className="flex items-center gap-[9px] text-badge font-bold tracking-[0.05em] text-ink-2 uppercase">
                 <Sprout aria-hidden className="size-[15px] text-muted" />
                 {t('land.group', { product: productName(group.productId) })}
+                <OrchardSummary rollup={groupTotals(group.productId)} className="text-[11px]" />
               </span>
             </th>
           </tr>

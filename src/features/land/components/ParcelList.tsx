@@ -2,7 +2,11 @@ import { Plus, Sprout } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useTerm } from '@/features/farm-scope';
 import { Button, Card, EmptyState, ErrorState, ListSkeleton } from '@/shared/ui';
-import { useFarmRollupQuery, useParcelsQuery } from '../api/useLandQueries';
+import {
+  useFarmRollupQuery,
+  useParcelGroupTotalsQuery,
+  useParcelsQuery,
+} from '../api/useLandQueries';
 import { useProductName } from '../hooks/useProductName';
 import { groupByProduct } from '../parcelGroups';
 import { ParcelCardList } from './ParcelCardList';
@@ -31,6 +35,8 @@ export function ParcelList({
   const query = useParcelsQuery(farmId, 'ACTIVE');
   const productName = useProductName(farmId);
   const rollup = useFarmRollupQuery(farmId, canSeeRollup).data;
+  // Every role that reads the list reads its group totals (owner Q98 a); a failed read leaves the headers bare.
+  const groupTotals = useParcelGroupTotalsQuery(farmId).data;
 
   if (query.isPending) return <ListSkeleton />;
   if (query.isError) return <ErrorState error={query.error} onRetry={() => void query.refetch()} />;
@@ -58,6 +64,8 @@ export function ParcelList({
     farmName,
     rollup,
     groups: groupByProduct(parcels),
+    groupTotals: (productId: string) =>
+      groupTotals?.find((totals) => totals.productId === productId),
     productName,
     canOpenDetail,
   };

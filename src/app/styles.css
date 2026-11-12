@@ -68,6 +68,8 @@
   --color-info-border: #bae6fd;
   --color-info-soft: #e0f2fe;
   --color-info-accent: #0ea5e9;
+  /* Leased share of the land tenure split bar (P:772). */
+  --color-info-bar: #38bdf8;
   /* Selected list row (plantings Kvartallar, P:16467). */
   --color-selected: #eff6ff;
   /* Field work: eye button / observation note (P:1366, P:5251), pending row (P:10903), row sub-line (P:1358). */

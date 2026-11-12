@@ -10,7 +10,7 @@ import {
 } from '@/features/land';
 import { env } from '@/shared/config/env';
 import { db, withFigures } from '../db';
-import { FARMS, LAKES, PRODUCTS } from '../fixtures';
+import { LAKES, PRODUCTS, USERS } from '../fixtures';
 import { groupSectionCounts, parcelRows, parcelRuleViolation } from '../land';
 import { applyImpact, parcelImpact } from '../parcelImpact';
 import { createdNote, editNote, renumberNote } from '../parcelNotes';
@@ -182,15 +182,27 @@ export const landHandlers = [
   http.get(`${v1}/farms/:id`, ({ request, params }) => {
     const denied = guard(request, READERS);
     if (denied) return denied;
-    const farm = FARMS.find((candidate) => candidate.id === params.id);
+    // Every demo farm, also the empty Test Bağı (f3) of yeni@ that stays outside FARMS (seed S-1, B12a).
+    const farm = USERS.flatMap((user) => user.farms).find(
+      (candidate) => candidate.id === params.id,
+    );
     if (!farm) return apiError(404, 'NOT_FOUND', 'Farm not found');
     const active = db.parcels.filter((p) => p.farmId === farm.id && p.status === 'ACTIVE');
+    const areaM2 = active.reduce((sum, parcel) => sum + parcel.areaM2, 0);
+    const ownedM2 = active
+      .filter((parcel) => tenureCard(parcel.id).tenure === 'OWNED')
+      .reduce((sum, parcel) => sum + parcel.areaM2, 0);
+    // Prototype split (P:10855-10856): owned area over all area, whole percent, 0 when there is no area.
+    const ownedPercent = areaM2 === 0 ? 0 : Math.round((ownedM2 / areaM2) * 100);
     return ok({
       id: farm.id,
       name: farm.name,
       parcelCount: active.length,
-      areaM2: active.reduce((sum, parcel) => sum + parcel.areaM2, 0),
+      areaM2,
       treeCount: active.reduce((sum, parcel) => sum + parcel.treeCount, 0),
+      orchardCount: active.length > 0 ? 1 : 0,
+      ownedPercent,
+      leasedPercent: 100 - ownedPercent,
     });
   }),
 
@@ -209,6 +221,28 @@ export const landHandlers = [
           (a.position ?? 0) - (b.position ?? 0),
       );
     return paged(rows.map(withTenure), request);
+  }),
+
+  // Before `/parcels/:id`, so «groups» is not read as a parcel id. Totals over every active parcel of each fruit group.
+  http.get(`${v1}/parcels/groups`, ({ request }) => {
+    const denied = guard(request, ALL_ROLES);
+    if (denied) return denied;
+    const farmId = farmIdOf(request);
+    if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
+    const active = db.parcels.filter((p) => p.farmId === farmId && p.status === 'ACTIVE');
+    return ok(
+      PRODUCTS.map((product) => ({
+        productId: product.id,
+        parcels: active.filter((parcel) => parcel.productId === product.id),
+      }))
+        .filter(({ parcels }) => parcels.length > 0)
+        .map(({ productId, parcels }) => ({
+          productId,
+          parcelCount: parcels.length,
+          areaM2: parcels.reduce((sum, parcel) => sum + parcel.areaM2, 0),
+          treeCount: parcels.reduce((sum, parcel) => sum + parcel.treeCount, 0),
+        })),
+    );
   }),
 
   http.get(`${v1}/parcels/:id`, ({ request, params }) => {

@@ -59,6 +59,23 @@ export const farmRollupSchema = z.object({
   parcelCount: z.number().int(),
   areaM2: z.number().int(),
   treeCount: z.number().int(),
+  /** NOT IN BACKEND YET (docs/API_NEEDS.md AN-158): orchards in scope with an active parcel, KPI «Bağ». (inferred) */
+  orchardCount: z.number().int(),
+  /** NOT IN BACKEND YET (AN-158): owned share of the active area, whole percent; 0 when the area is 0. (inferred) */
+  ownedPercent: z.number().int(),
+  /** NOT IN BACKEND YET (AN-158): every other tenure (lease, share lease, none), whole percent. (inferred) */
+  leasedPercent: z.number().int(),
+});
+
+/**
+ * NOT IN BACKEND YET (docs/API_NEEDS.md AN-22): GET /v1/parcels/groups?farmId= - totals of the active parcels per
+ * fruit group, over every parcel of the group (not one page); same RBAC as the parcel list (owner Q98 a). (inferred)
+ */
+export const parcelGroupTotalsSchema = z.object({
+  productId: z.string(),
+  parcelCount: z.number().int(),
+  areaM2: z.number().int(),
+  treeCount: z.number().int(),
 });
 
 /** GET /v1/parcels/{id}/rows: one item per row group (`fromRow…toRow`); field names (inferred) beyond those. */

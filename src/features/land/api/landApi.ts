@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { apiAllPages, apiPage, apiRequest, signalOption } from '@/shared/api';
 import {
   farmRollupSchema,
+  parcelGroupTotalsSchema,
   lakeSchema,
   leaseScheduleSchema,
   parcelHistoryEntrySchema,
@@ -30,6 +31,7 @@ export const landKeys = {
   farm: (farmId: string) => [...landKeys.all, farmId] as const,
   rollup: (farmId: string) => [...landKeys.farm(farmId), 'rollup'] as const,
   parcels: (farmId: string) => [...landKeys.farm(farmId), 'parcels'] as const,
+  groupTotals: (farmId: string) => [...landKeys.parcels(farmId), 'group-totals'] as const,
   parcelList: (farmId: string, status: ParcelStatus) =>
     [...landKeys.parcels(farmId), 'list', status] as const,
   parcel: (farmId: string, parcelId: string) =>
@@ -55,6 +57,11 @@ export const landApi = {
     apiPage('/parcels', parcelSchema, {
       // `status` filter: NOT IN BACKEND YET (docs/API_NEEDS.md AN-16).
       query: { farmId, status, page, limit: LIST_LIMIT },
+      ...signalOption(signal),
+    }),
+  groupTotals: (farmId: string, signal?: AbortSignal) =>
+    apiRequest('/parcels/groups', z.array(parcelGroupTotalsSchema), {
+      query: { farmId },
       ...signalOption(signal),
     }),
   /** Every page at once, for reads over several orchards («Bütün bağlar»). */

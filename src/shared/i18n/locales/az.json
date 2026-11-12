@@ -258,7 +258,8 @@
       "capacity": "Ümumi ağac (tutum)",
       "hectares": "{{value}} ha",
       "orchards": "Bağ",
-      "tenure": "Mülkiyyət / İcarə"
+      "tenure": "Mülkiyyət / İcarə",
+      "tenureSplit": "Mülkiyyət {{owned}}% · İcarə {{leased}}%"
     },
     "capacityHint": "Tutum — cərgə uzunluğu və ağac arasına görə. Əkilmiş ağac sayı Əkmələr modulu ilə gələcək.",
     "columns": {

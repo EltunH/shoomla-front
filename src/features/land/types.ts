@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 import type {
   farmRollupSchema,
+  parcelGroupTotalsSchema,
   irrigationSchema,
   leasePaySchema,
   leaseScheduleSchema,
@@ -25,6 +26,7 @@ export type ParcelStatus = z.infer<typeof parcelStatusSchema>;
 export type RowGroup = z.infer<typeof rowGroupSchema>;
 export type Parcel = z.infer<typeof parcelSchema>;
 export type FarmRollup = z.infer<typeof farmRollupSchema>;
+export type ParcelGroupTotals = z.infer<typeof parcelGroupTotalsSchema>;
 export type ParcelRowGroup = z.infer<typeof parcelRowGroupSchema>;
 export type ParcelHistoryEntry = z.infer<typeof parcelHistoryEntrySchema>;
 export type Product = z.infer<typeof productSchema>;

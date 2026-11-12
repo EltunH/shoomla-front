@@ -17,8 +17,9 @@ test('lists the parcels of the selected orchard grouped by fruit, with backend f
   renderApp(MODULE_PATHS.orchards);
   const table = await findTable();
 
-  expect(within(table).getByRole('columnheader', { name: 'Alma bağı' })).toBeInTheDocument();
-  expect(within(table).getByRole('columnheader', { name: 'Şaftalı bağı' })).toBeInTheDocument();
+  // The group header name also carries its totals once they arrive (S3 B12a).
+  expect(within(table).getByRole('columnheader', { name: /^Alma bağı/ })).toBeInTheDocument();
+  expect(within(table).getByRole('columnheader', { name: /^Şaftalı bağı/ })).toBeInTheDocument();
   expect(within(table).getByRole('link', { name: '3-cü kvartal' })).toBeInTheDocument();
   // Şamaxı Bağı (f2) grows grapes; nothing of it belongs to the first orchard's list.
   expect(within(table).queryByText('Üzüm bağı')).not.toBeInTheDocument();

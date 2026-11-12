@@ -16,6 +16,14 @@ export function useFarmRollupQuery(farmId: string, enabled = true) {
   });
 }
 
+/** Fruit group totals of the active list (AN-22); every role that reads the list reads them (owner Q98 a). */
+export function useParcelGroupTotalsQuery(farmId: string) {
+  return useQuery({
+    queryKey: landKeys.groupTotals(farmId),
+    queryFn: ({ signal }) => landApi.groupTotals(farmId, signal),
+  });
+}
+
 /** Parcels of one orchard, sorted by the backend (product, position); "load more" past 100. */
 export function useParcelsQuery(farmId: string, status: ParcelStatus) {
   return useInfiniteQuery({
