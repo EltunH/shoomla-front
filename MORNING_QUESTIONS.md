@@ -1041,6 +1041,8 @@ Status: default a applied in S3 B11e2b; answer to confirm or change.
 - Prototype (P:501, P:10603, live 1280 and 390): the empty card shows the button to every role that sees the orchard;
   `kvOpen` has no permission check. Owner data user test@ (Mühasib, «Bağlar» view only, «Bütün bağlar») sees it on
   «Test» under the banner «Bu modulda rolunuz yalnız baxışdır», and a click opens «Yeni kvartal · Addım 1 / 4».
+- Maps onto OQ-25 (Əkmələr view role write buttons, owner 2026-11-04 a: hide them; gate land-empty-card G-1): same
+  default here; the owner can close Q102 as covered by OQ-25 or answer it apart.
 - Default (applied): a) the button only for roles that may create a kvartal (the header button rule); a view role sees
   the card without it. Alternative: b) as the prototype, every role sees it and the wizard opens (the save is still
   refused by the backend).

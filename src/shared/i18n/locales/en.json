@@ -280,8 +280,8 @@
     },
     "empty": {
       "title": "No {{term}} in this orchard yet",
-      "text": "To start, create the first kvartal: place and fruit → rows → section → materials. Then record plantings and move on to field work.",
-      "create": "Create the first kvartal"
+      "text": "To start, create the first quarter: place and fruit → rows → section → materials. Then record plantings and move on to field work.",
+      "create": "Create the first quarter"
     },
     "archived": {
       "title": "Archive · {{count}}",
