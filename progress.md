@@ -53,6 +53,27 @@
 
 ## RESUME HERE (next session)
 
+Latest (2026-11-13, session 13, F-B12-4 and F-B12-5 complete): narrow desktop widths. `protoNav`
+(scripts/parity/a3-pl/gate/h.mjs) clicks the menu only below 820 (P:8519); the same click in 47 lines of other saved
+scripts moved too. Re-measured 820-959: gate land-ledger-geo G-8 withdrawn (panel 524 x 1789 on both at 820), G-2
+prototype client 522 / 602; the 900 orchard row 58 / 42 is the text length of the two data sets (swap test,
+`narrow-stack.mjs --text=`); corrections appended to gates land-ledger-geo and land-empty-card. F-B12-5 build
+`0a69932`: avatar group 6px start padding (P:230), phone logo tile 30 / gap 10 (P:171, P:8538); shell at 820-959
+equal, toggle included. F-B12-4: no code at build. e2e 42/42 before round 1 (a first run gave 30/42: doc files were
+edited while it ran and the pages reloaded; the re-run without edits was clean). Gate round 1 fail on both: kpi G-1
+(bands compared two data sets), G-2 (tree value with NBSP ran out of a narrow card); shell G-1 (the 960 click in
+other scripts), nits G-2 .. G-8; fixed `c1688b1` (`treesBreakable` in src/features/land/format.ts, collapsed row
+padding, sidebar `transition-[width]` .18s). Round 2: land-kpi-narrow pass; shell-narrow fail (G-9 bug: labels
+wrapped while the new transition ran; G-10, G-11 «Çıxış» padding and hover; G-1 three more scripts; G-12 top bar
+does not fit at 820-887), closed in docs/inventory/gates/shell-narrow.closeout.md. Tests
+src/test/shellTopBar.test.tsx (6) and src/test/landKpiNarrow.test.tsx (1), each seen red. Inventories
+docs/inventory/land-kpi-narrow.md, docs/inventory/shell-narrow.md (complete, 74 inventories). New owner questions
+Q106 (top bar at 820-887), Q107 (collapsed sidebar remembered), Q108 (builder corrections in old gate reports);
+Q105 restated (about 820-855 4 px, 961-1027 8 px). NEXT: owner approval, then S3 group B continues with B13
+(`docs/inventory/drafts/A4-group-b-status.md`). Lessons: compare heights only on equal texts (swap the texts of one
+side into the other before naming a band); an added width transition needs nowrap + overflow hidden on what sits
+inside; do not edit any repo file while e2e or a gate agent measures (the dev server reloads the page).
+
 SESSION 12 ENDED (owner 2026-11-12: sync everything, continue tomorrow). Branch fully pushed; the `M` files in git
 status are CRLF-only, `.claude/` is local settings. Open owner questions Q97-Q105 (defaults applied). Start with the
 `protoNav` helper fix (`w < 820`), re-measure the 820-959 findings, then F-B12-4 + F-B12-5.

@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
@@ -43,4 +43,30 @@ test('gate G-5: the sidebar width change is animated over 180ms', async () => {
     'duration-[180ms]',
     'ease-[ease]',
   );
+});
+
+test('gate G-9: nav labels never wrap while the sidebar width animates', async () => {
+  signInAs('sahib@shoomla.az');
+  renderApp(MODULE_PATHS.orchards);
+  const link = await screen.findByRole('link', { name: t('shell.nav.orchards') });
+  expect(within(link).getByText(t('shell.nav.orchards'))).toHaveClass(
+    'overflow-hidden',
+    'whitespace-nowrap',
+  );
+  expect(link.closest('aside')).toHaveClass('overflow-x-hidden');
+  const logout = screen.getByRole('button', { name: t('auth.logout') });
+  expect(within(logout).getByText(t('auth.logout'))).toHaveClass(
+    'overflow-hidden',
+    'whitespace-nowrap',
+  );
+});
+
+test('gate G-10, G-11: «Çıxış» keeps the 12px padding when collapsed and has the green nav hover', async () => {
+  signInAs('sahib@shoomla.az');
+  const view = renderApp(MODULE_PATHS.orchards);
+  await view.user.click(await screen.findByRole('button', { name: t('shell.collapseNav') }));
+  const logout = screen.getByRole('button', { name: t('auth.logout') });
+  expect(logout).toHaveClass('px-3', 'hover:bg-brand-50', 'hover:text-brand-700');
+  expect(logout).not.toHaveClass('px-0', 'justify-center', 'hover:bg-canvas');
+  await view.user.click(screen.getByRole('button', { name: t('shell.expandNav'), pressed: true }));
 });

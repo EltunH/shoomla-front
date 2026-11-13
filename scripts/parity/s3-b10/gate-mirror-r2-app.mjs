@@ -14,7 +14,7 @@ p.on('request', (r) => { if (/\/v1\/exports/.test(r.url())) requests.push(r.url(
 const ready = () => p.getByRole('button', { name: /^Texnika/ }).first().waitFor({ timeout: 10000 });
 await ready();
 
-const isPhone = width < 960;
+const isPhone = width < 820; // app `md` = 820: below it the button opens the menu, above it collapses the sidebar
 const openNav = async () => {
   if (!isPhone) return;
   await p.getByRole('button', { name: /menyu|Menu|naviq/i }).first().click().catch(() => {});

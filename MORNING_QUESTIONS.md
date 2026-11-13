@@ -1078,7 +1078,8 @@ proto|app [width]`).
   «Ümumi ağac (tutum)» (owner Q13) wraps to 3, so the whole KPI row is 102 high against the prototype's 94 and the
   ledger starts 8 px lower. Re-measured 2026-11-13 on the same texts on both sides (gate land-kpi-narrow G-1): the
   label makes the row 8 px higher at about 961-1027 px (102 / 94) and 4 px higher at about 820-855 px (126 / 122);
-  equal at 860-960 and from 1028.
+  equal at 860-960 and from 1028. These bands are for a 5-digit tree count; with 6 digits the 4 px band reaches
+  about 905 px (the number itself wraps there, on both sides).
 - No OQ in `docs/OWNER_QUESTIONS_2026-11-03.md` covers the label length; Q13 chose the words, not the wrap.
 - Default (applied): a) keep the Q13 label, the row is 4 or 8 px higher in those two bands only. Alternatives: b) «Ümumi
   ağac» on the card with «tutum» in a hint (as the prototype word); c) a shorter label you prefer.
@@ -1088,11 +1089,14 @@ proto|app [width]`).
 - Added 2026-11-13 (`docs/inventory/drafts/shell-narrow.md`; script `scripts/parity/s3-b12/topbar-items.mjs
 proto|app [width]`).
 - Between 820 and 863 px (a tablet held upright) the top bar row is too short for its controls. The bell button is
-  squeezed from 36 to 20 px wide and the row uses up its right margin. The prototype rule is the same (the bell may
+  squeezed from 36 to 20 px wide and the row uses up its right margin. With a longer orchard name the row runs out of
+  the window and the whole page can be dragged sideways: 3 px with «Sezon Bağı» at 820, up to 68 px with a long name
+  at 820 and 24 px at 864 (gate shell-narrow round 2 G-12); it fits from about 888 px. The prototype rule is the same (the bell may
   shrink, P:226); there the row is longer by the desktop / phone preview switch (not built, AR-27), so its bell is
   squeezed up to 907 px and the page scrolls sideways.
 - No OQ in `docs/OWNER_QUESTIONS_2026-11-03.md` covers it (AR-27 is only the preview switch).
-- Default (applied): a) as the prototype rule, the bell shrinks. Alternatives: b) the search box shrinks instead and
+- Default (applied): a) as the prototype rule, the bell shrinks and a long name can make the page scroll sideways
+  (the prototype page also scrolls there, 908 px wide). Alternatives: b) the search box shrinks instead and
   the bell stays 36 px; c) the search box is hidden below 864 px.
 
 ### Q107 - F-B12-5: the folded sidebar after a page reload (inventory shell-narrow I-11)

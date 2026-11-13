@@ -17,7 +17,7 @@ const dialog = (p) => p.getByRole('dialog', { name: 'Tara qəbzi' });
 const toasts = (p) => p.evaluate(() => [...document.querySelectorAll('[data-sonner-toast], li[role=status], [role=status]')].map((e) => e.innerText.replace(/\n+/g, ' ').trim()).filter(Boolean));
 const dismissToasts = async () => undefined; // toasts are React-owned: left alone
 async function toTara(p) {
-  if (width < 960) {
+  if (width < 820) {
     const menu = p.getByRole('button', { name: /menyu|Menu/i }).first();
     if (await menu.count()) { await menu.click(); await wait(p, 300); }
   }

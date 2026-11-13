@@ -8,7 +8,7 @@ const width = Number(process.argv[2] ?? 1280);
 const part = process.argv[3] ?? 'all';
 const on = (p) => part === 'all' || part === p;
 const browser = await chromium.launch();
-const PHONE = width < 960;
+const PHONE = width < 820; // the prototype is a phone only below 820 (P:8519)
 
 /** Page title, subtitle and header buttons (texts) of the current view. */
 const head = (p) =>

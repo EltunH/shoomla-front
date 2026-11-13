@@ -86,7 +86,8 @@ export function SidebarNav({ onNavigate, isCollapsed = false }: SidebarNavProps)
                 {...(isCollapsed ? { 'aria-label': label, title: label } : {})}
               >
                 <Icon aria-hidden className="size-[19px] shrink-0" />
-                {!isCollapsed && label}
+                {/* Never wraps: the aside is still narrow while its width animates (P:8607). */}
+                {!isCollapsed && <span className="overflow-hidden whitespace-nowrap">{label}</span>}
                 {/* The prototype's 24px chevron sits in the row's flow; a button cannot live inside a link, so
                     this slot reserves its space and the real button below is centred over it. */}
                 {module === 'registry' && !isCollapsed && (
@@ -122,14 +123,13 @@ export function SidebarNav({ onNavigate, isCollapsed = false }: SidebarNavProps)
         disabled={inFlight.pending}
         aria-busy={inFlight.pending || undefined}
         {...(isCollapsed ? { 'aria-label': t('auth.logout'), title: t('auth.logout') } : {})}
-        className={cn(
-          'relative flex items-center gap-3 rounded-control px-3 py-[10px] text-control font-medium text-muted hover:bg-canvas disabled:cursor-not-allowed',
-          isCollapsed && 'justify-center px-0',
-        )}
+        className="relative flex items-center gap-3 rounded-control px-3 py-[10px] text-control font-medium text-muted hover:bg-brand-50 hover:text-brand-700 disabled:cursor-not-allowed"
       >
         <LoadingLabel loading={inFlight.pending}>
           <LogOut aria-hidden className="size-[19px]" />
-          {!isCollapsed && t('auth.logout')}
+          {!isCollapsed && (
+            <span className="overflow-hidden whitespace-nowrap">{t('auth.logout')}</span>
+          )}
         </LoadingLabel>
       </button>
     </nav>
