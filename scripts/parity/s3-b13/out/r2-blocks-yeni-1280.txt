@@ -1,0 +1,12 @@
+yeni@shoomla.az 1280 scope - {
+ "blocks": [
+  "y86 h46 mt0px mb22px «Bağlar & Torpaq Bağlar, kvartallar və onların sahəsi Filtr T»",
+  "y154 h26 mt0px mb10px «TERMİNOLOGİYA Kvartal Tezliklə Seksiya Tezliklə»",
+  "y190 h246 mt0px mb14px «Bu bağda hələ kvartal yoxdur Başlamaq üçün ilk kvartalı yara»",
+  "y450 h88 mt0px mb14px «Bağ 0 Kvartal 0 Ümumi sahə 0,0 ha Ümumi ağac (tutum) 0 Mülki»",
+  "y552 h38 mt0px mb0px «KVARTAL MEYVƏ · SORT MÜLKİYYƏT CƏRGƏ SAHƏ (HA) AĞAC (TUTUM) »",
+  "y608 h132 mt18px mb0px «Göllər & Suvarma — hansı göl hansı ərazini suvarır Göllər bö»"
+ ],
+ "scrollW": 1280
+}
+archive: none

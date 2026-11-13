@@ -1,0 +1,35 @@
+archived f1k4: url /orchards
+archived f2k1: url /orchards
+sahib@shoomla.az 390 scope all {
+ "blocks": [
+  "y76 h97 mt0px mb18px «Bağlar & Torpaq Bağlar, kvartallar və onların sahəsi Filtr T»",
+  "y191 h78 mt0px mb14px «Bütün bağlar seçilib — bütün bağların cəmi, yalnız baxış. Kv»",
+  "y283 h26 mt0px mb10px «TERMİNOLOGİYA Kvartal Tezliklə Seksiya Tezliklə»",
+  "y319 h294 mt0px mb14px «Bağ 2 Kvartal 6 Ümumi sahə 14,0 ha Ümumi ağac (tutum) 24 688»",
+  "y627 h934 mt0px mb0px «Quba Bağı 3 kvartal · 9,7 ha · 14 696 ağac ALMA BAĞI 3 kvart»",
+  "y1575 h42 mt14px mb0px «Arxiv · 2 hesabatda qalır · siyahıda yox»",
+  "y1635 h126 mt18px mb0px «Göllər & Suvarma — hansı göl hansı ərazini suvarır Göllər bö»"
+ ],
+ "scrollW": 390
+}
+archive open {
+ "summary": "Arxiv · 2 hesabatda qalır · siyahıda yox 15,627 360x40",
+ "rows": [
+  {
+   "li": "15,668 360x57 «Şaftalı bağı · 1-ci kvartal / Quba Bağı»",
+   "lines": [
+    "31,680 150x16 13px/normal/600 rgb(51, 65, 85) «Şaftalı bağı · 1-ci kvartal» wraps:false",
+    "31,699 150x14 11.5px/normal/400 rgb(148, 163, 184) «Quba Bağı» wraps:false"
+   ],
+   "buttons": []
+  },
+  {
+   "li": "15,725 360x58 «Üzüm bağı · 1-ci parsel / Şamaxı Bağı»",
+   "lines": [
+    "31,738 143x16 13px/normal/600 rgb(51, 65, 85) «Üzüm bağı · 1-ci parsel» wraps:false",
+    "31,757 143x14 11.5px/normal/400 rgb(148, 163, 184) «Şamaxı Bağı» wraps:false"
+   ],
+   "buttons": []
+  }
+ ]
+}

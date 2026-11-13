@@ -1,0 +1,12 @@
+sahib@shoomla.az 390 scope all {
+ "blocks": [
+  "y76 h97 mt0px mb18px «Bağlar & Torpaq Bağlar, kvartallar və onların sahəsi Filtr T»",
+  "y191 h78 mt0px mb14px «Bütün bağlar seçilib — bütün bağların cəmi, yalnız baxış. Kv»",
+  "y283 h26 mt0px mb10px «TERMİNOLOGİYA Kvartal Tezliklə Seksiya Tezliklə»",
+  "y319 h294 mt0px mb14px «Bağ 2 Kvartal 8 Ümumi sahə 20,7 ha Ümumi ağac (tutum) 43 288»",
+  "y627 h1218 mt0px mb0px «Quba Bağı 4 kvartal · 11,1 ha · 15 616 ağac ALMA BAĞI 3 kvar»",
+  "y1863 h126 mt18px mb0px «Göllər & Suvarma — hansı göl hansı ərazini suvarır Göllər bö»"
+ ],
+ "scrollW": 390
+}
+archive: none

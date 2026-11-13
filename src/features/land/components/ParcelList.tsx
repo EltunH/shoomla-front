@@ -90,7 +90,8 @@ export function ParcelList({
       </>
     );
   }
-  if (lists.some((query) => query.isPending)) {
+  // Also the fruit names and rollups under «Bütün bağlar»: a section never shows «— bağı» while one is on its way (G-9).
+  if (guarded.some((query) => query.isPending)) {
     return (
       <>
         {kpis}

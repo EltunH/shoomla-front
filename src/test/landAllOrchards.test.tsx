@@ -294,3 +294,24 @@ test('B-19: one orchard, «Bütün bağlar» and back: the ledger follows the sc
   useFarmScopeStore.setState({ selection: 'f2' });
   expect(await heads(1)).toEqual(['Şamaxı Ba']);
 });
+
+test('G-9: while the fruit names of one orchard are still on their way the ledger waits, no «— bağı» heading', async () => {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  server.use(
+    http.get(`${v1}/products`, async ({ request }) => {
+      if (new URL(request.url).searchParams.get('farmId') === 'f2') await held;
+      return undefined;
+    }),
+  );
+  openAll('sahib@shoomla.az');
+  expect(await screen.findByText('Mülkiyyət 36% · İcarə 64%')).toBeInTheDocument();
+  await waitFor(() => expect(db.parcels.length).toBeGreaterThan(0));
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  expect(screen.queryByText('— bağı')).not.toBeInTheDocument();
+  expect(screen.queryByRole('table')).not.toBeInTheDocument();
+  release();
+  expect(await within(await findTable()).findByText('Üzüm bağı')).toBeInTheDocument();
+});

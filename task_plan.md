@@ -541,10 +541,13 @@ Logic.md`, `Materials Tara Modals Logic.md`), one inventory + gate per slice:
        open with default a; inventory `docs/inventory/shell-narrow.md`. Status: complete (2026-11-13)
    - B13 Land «Bütün bağlar» (LND-07, view only, owner OQ-2 c), split 2026-11-13 (owner rule «small slices»):
      - B13a the list: KPI over every orchard (AN-177), one ledger section per orchard, one paging budget, archive
-       and lakes of every orchard (inventory draft `docs/inventory/drafts/land-all-orchards.md`; owner Q109, Q110
-       open with default a). Build `cfbcbd0`, gate round 1 fail (G-1 bug, G-2, G-3 risks). Status: in_progress
+       and lakes of every orchard (inventory `docs/inventory/land-all-orchards.md`; owner Q109, Q110
+       open with default a). Build `cfbcbd0`, gate round 1 fail (G-1 bug, G-2, G-3 risks) fixed `7f4121b`, round 2
+       pass (nit G-9 fixed in the closeout commit); inventory `docs/inventory/land-all-orchards.md`.
+       Status: complete (2026-11-13)
      - B13b the kvartal detail under «Bütün bağlar», view only (inventory land-detail-switch I-3, AN-22: a parcel
-       read without `farmId`; every word and label from the parcel's own orchard). Status: pending
+       read without `farmId`; every word and label from the parcel's own orchard; an unknown or archived id falls
+       back to the list, gate land-all-orchards G-8). Status: pending
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 

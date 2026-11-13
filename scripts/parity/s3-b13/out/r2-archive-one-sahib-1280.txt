@@ -1,0 +1,27 @@
+archived f1k4: url /orchards
+archived f2k1: url /orchards
+sahib@shoomla.az 1280 scope Quba Bağı {
+ "blocks": [
+  "y86 h46 mt0px mb22px «Bağlar & Torpaq Bağlar, kvartallar və onların sahəsi Filtr T»",
+  "y154 h26 mt0px mb10px «TERMİNOLOGİYA Kvartal Tezliklə Seksiya Tezliklə»",
+  "y190 h88 mt0px mb14px «Bağ 1 Kvartal 3 Ümumi sahə 9,7 ha Ümumi ağac (tutum) 14 696 »",
+  "y292 h272 mt0px mb0px «KVARTAL MEYVƏ · SORT MÜLKİYYƏT CƏRGƏ SAHƏ (HA) AĞAC (TUTUM) »",
+  "y578 h42 mt14px mb0px «Arxiv · 1 hesabatda qalır · siyahıda yox»",
+  "y638 h124 mt18px mb0px «Göllər & Suvarma — hansı göl hansı ərazini suvarır Göllər bö»"
+ ],
+ "scrollW": 1280
+}
+archive open {
+ "summary": "Arxiv · 1 hesabatda qalır · siyahıda yox 267,579 982x40",
+ "rows": [
+  {
+   "li": "267,620 982x68 «Şaftalı bağı · 1-ci kvartal / Geri qaytar»",
+   "lines": [
+    "283,646 150x16 13px/normal/600 rgb(51, 65, 85) «Şaftalı bağı · 1-ci kvartal» wraps:false"
+   ],
+   "buttons": [
+    "Geri qaytar 1133,632 100x44"
+   ]
+  }
+ ]
+}

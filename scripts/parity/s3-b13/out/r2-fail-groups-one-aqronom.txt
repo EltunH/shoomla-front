@@ -1,0 +1,5 @@
+500 Şamaxı Bağı t+200ms {"callouts":0,"skeletons":[],"alerts":[],"rows":8,"cards":0,"heads":["ÜZÜM BAĞI","ALMA BAĞI"],"phoneHeads":[],"hasKpi":false,"lakes":false,"archive":false,"hits":1}
+500 Şamaxı Bağı t+1500ms {"callouts":0,"skeletons":[],"alerts":[],"rows":8,"cards":0,"heads":["ÜZÜM BAĞI","ALMA BAĞI"],"phoneHeads":[],"hasKpi":false,"lakes":false,"archive":false,"hits":1}
+500 Şamaxı Bağı t+4500ms {"callouts":0,"skeletons":[],"alerts":[],"rows":8,"cards":0,"heads":["ÜZÜM BAĞI","ALMA BAĞI"],"phoneHeads":[],"hasKpi":false,"lakes":false,"archive":false,"hits":1}
+500 Şamaxı Bağı t+9000ms {"callouts":0,"skeletons":[],"alerts":[],"rows":8,"cards":0,"heads":["ÜZÜM BAĞI","ALMA BAĞI"],"phoneHeads":[],"hasKpi":false,"lakes":false,"archive":false,"hits":1}
+retry buttons: 0

@@ -1,0 +1,5 @@
+500 Şamaxı Bağı t+200ms {"callouts":0,"skeletons":[],"alerts":[],"rows":8,"cards":4,"heads":["ÜZÜM BAĞI 2 kvartal · 7,5 ha · 25 072 ağac","ALMA BAĞI 2 kvartal · 2,1 ha · 2 600 ağac"],"phoneHeads":["Göllər & Suvarma"],"hasKpi":true,"lakes":true,"archive":false,"hits":2}
+500 Şamaxı Bağı t+1500ms {"callouts":0,"skeletons":[],"alerts":[],"rows":8,"cards":4,"heads":["ÜZÜM BAĞI 2 kvartal · 7,5 ha · 25 072 ağac","ALMA BAĞI 2 kvartal · 2,1 ha · 2 600 ağac"],"phoneHeads":["Göllər & Suvarma"],"hasKpi":true,"lakes":true,"archive":false,"hits":2}
+500 Şamaxı Bağı t+4500ms {"callouts":0,"skeletons":[],"alerts":[],"rows":8,"cards":4,"heads":["ÜZÜM BAĞI 2 kvartal · 7,5 ha · 25 072 ağac","ALMA BAĞI 2 kvartal · 2,1 ha · 2 600 ağac"],"phoneHeads":["Göllər & Suvarma"],"hasKpi":true,"lakes":true,"archive":false,"hits":2}
+500 Şamaxı Bağı t+9000ms {"callouts":0,"skeletons":[],"alerts":[],"rows":8,"cards":4,"heads":["ÜZÜM BAĞI 2 kvartal · 7,5 ha · 25 072 ağac","ALMA BAĞI 2 kvartal · 2,1 ha · 2 600 ağac"],"phoneHeads":["Göllər & Suvarma"],"hasKpi":true,"lakes":true,"archive":false,"hits":2}
+retry buttons: 0

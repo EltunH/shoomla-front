@@ -1,0 +1,5 @@
+500 Şamaxı Bağı t+200ms {"callouts":0,"skeletons":[],"alerts":[],"rows":8,"cards":0,"heads":["ÜZÜM BAĞI 2 parsel · 7,5 ha · 25 072 ağac","ALMA BAĞI 2 parsel · 2,1 ha · 2 600 ağac"],"phoneHeads":[],"hasKpi":false,"lakes":false,"archive":false,"hits":0}
+500 Şamaxı Bağı t+1500ms {"callouts":0,"skeletons":[],"alerts":[],"rows":8,"cards":0,"heads":["ÜZÜM BAĞI 2 parsel · 7,5 ha · 25 072 ağac","ALMA BAĞI 2 parsel · 2,1 ha · 2 600 ağac"],"phoneHeads":[],"hasKpi":false,"lakes":false,"archive":false,"hits":0}
+500 Şamaxı Bağı t+4500ms {"callouts":0,"skeletons":[],"alerts":[],"rows":8,"cards":0,"heads":["ÜZÜM BAĞI 2 parsel · 7,5 ha · 25 072 ağac","ALMA BAĞI 2 parsel · 2,1 ha · 2 600 ağac"],"phoneHeads":[],"hasKpi":false,"lakes":false,"archive":false,"hits":0}
+500 Şamaxı Bağı t+9000ms {"callouts":0,"skeletons":[],"alerts":[],"rows":8,"cards":0,"heads":["ÜZÜM BAĞI 2 parsel · 7,5 ha · 25 072 ağac","ALMA BAĞI 2 parsel · 2,1 ha · 2 600 ağac"],"phoneHeads":[],"hasKpi":false,"lakes":false,"archive":false,"hits":0}
+retry buttons: 0
