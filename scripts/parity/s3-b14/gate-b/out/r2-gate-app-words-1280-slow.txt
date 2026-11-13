@@ -1,0 +1,6 @@
+requests before the panel: ["759 /farm-settings?farmId=f1","760 /products?farmId=f1&limit=100","763 /farm-settings?farmId=f1"]
+hits at 300 ms: ["Quba Bağı · Alma bağı · 1-ci kvartal | cərgə 1–9, 11–19, 21–29, 31–39, 41–59, 76–84 · 64 cərgə","Quba Bağı · Alma bağı · 2-ci kvartal | cərgə 1–44 · 44 cərgə","Quba Bağı · Alma bağı · 3-cü kvartal | cərgə 1–29 · 29 cərgə","[skeleton]"]
+hits at 1000 ms: ["Quba Bağı · Alma bağı · 1-ci kvartal | cərgə 1–9, 11–19, 21–29, 31–39, 41–59, 76–84 · 64 cərgə","Quba Bağı · Alma bağı · 2-ci kvartal | cərgə 1–44 · 44 cərgə","Quba Bağı · Alma bağı · 3-cü kvartal | cərgə 1–29 · 29 cərgə","[skeleton]"]
+hits at 2500 ms: ["Quba Bağı · Alma bağı · 1-ci kvartal | cərgə 1–9, 11–19, 21–29, 31–39, 41–59, 76–84 · 64 cərgə","Quba Bağı · Alma bağı · 2-ci kvartal | cərgə 1–44 · 44 cərgə","Quba Bağı · Alma bağı · 3-cü kvartal | cərgə 1–29 · 29 cərgə","[skeleton]"]
+hits at 5000 ms: ["Quba Bağı · Alma bağı · 1-ci kvartal | cərgə 1–9, 11–19, 21–29, 31–39, 41–59, 76–84 · 64 cərgə","Quba Bağı · Alma bağı · 2-ci kvartal | cərgə 1–44 · 44 cərgə","Quba Bağı · Alma bağı · 3-cü kvartal | cərgə 1–29 · 29 cərgə","Şamaxı Bağı · Alma bağı · 1-ci parsel | cərgə 1–30 · 30 cərgə"]
+requests after: ["759 /farm-settings?farmId=f1","763 /farm-settings?farmId=f1","3156 /farm-settings?farmId=f2","3157 /farm-settings?farmId=f2"]

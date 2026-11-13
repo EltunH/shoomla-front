@@ -343,6 +343,40 @@ test('gate G-4: a hit does not take the focus from a chip the user works with', 
   expect(await chip(root, 'Fuji')).toHaveFocus();
 });
 
+test('gate G-7: the opening hit takes the focus once; drawn again with the focus on the page body, it leaves it', async () => {
+  picked('Fuji');
+  const { user } = open(MODULE_PATHS.orchards);
+  await user.click(await hitLink(await panel(), /Alma bağı · 3-cü kvartal/));
+  await heading(/3-cü kvartal · Alma/);
+  const root = await panel();
+  await waitFor(async () => expect(await hitLink(root, /Alma bağı · 3-cü kvartal/)).toHaveFocus());
+  // A browser that does not focus a button on click (Safari): the focus is on the body while the chips are used.
+  const active = document.activeElement;
+  if (active instanceof HTMLElement) active.blur();
+  act(() => useSortFinderStore.getState().pick('Gala'));
+  await within(root).findByRole('link', { name: /Alma bağı · 2-ci kvartal/ });
+  act(() => useSortFinderStore.getState().pick('Fuji'));
+  await hitLink(root, /Alma bağı · 3-cü kvartal/);
+  await act(() => new Promise((resolve) => setTimeout(resolve, 100)));
+  expect(document.body).toHaveFocus();
+});
+
+test('gate G-7: coming back in the history does not move the focus to the hit', async () => {
+  picked('Fuji');
+  const { user, router } = open(MODULE_PATHS.orchards);
+  await user.click(await hitLink(await panel(), /Alma bağı · 3-cü kvartal/));
+  await heading(/3-cü kvartal · Alma/);
+  await act(() => router.navigate(MODULE_PATHS.registry));
+  await waitFor(() =>
+    expect(screen.queryByRole('region', { name: 'Sort tapıcı' })).not.toBeInTheDocument(),
+  );
+  await act(() => router.navigate(-1));
+  await heading(/3-cü kvartal · Alma/);
+  await hitLink(await panel(), /Alma bağı · 3-cü kvartal/);
+  await act(() => new Promise((resolve) => setTimeout(resolve, 100)));
+  expect(document.body).toHaveFocus();
+});
+
 test('B-25: under «Bütün bağlar» a failed read is an error inside the panel; the retry brings the chips', async () => {
   server.use(http.get(FINDER, () => apiError(500, 'UNKNOWN', 'down'), { once: true }));
   const { user } = open(MODULE_PATHS.orchards, 'all');

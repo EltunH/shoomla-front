@@ -2,7 +2,7 @@ import { useQueries } from '@tanstack/react-query';
 import { Search } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation } from 'react-router';
+import { Link, NavigationType, useLocation, useNavigationType } from 'react-router';
 import { useCurrentUser } from '@/features/auth';
 import { useFarmSettingsQuery } from '@/features/farm-scope';
 import { MODULE_PATHS, ROUTES } from '@/shared/config/routes';
@@ -17,6 +17,10 @@ import type { VarietyFinderHit } from '../types';
 
 /** The header «Filtr» points at the panel with `aria-controls`. */
 export const SORT_FINDER_ID = 'land-sort-finder';
+
+// The navigation whose opening hit already took the focus (see `Hit`): once per navigation, also when the hits are
+// drawn again on that page.
+let focusedFor: string | null = null;
 
 // The whole box is the click target (P:513-514: `cursor: pointer`, no hover style).
 const HIT_BOX =
@@ -39,15 +43,19 @@ function Hit({ hit, product, farmName, canOpen }: HitProps) {
   const settings = useFarmSettingsQuery(hit.farmId);
   const isWaiting = settings.isPending && !settings.isFetchedAfterMount;
   // The hit that opened this page takes the focus back: the panel is drawn anew by the page it leads to, which would
-  // leave a keyboard user on the page body (gate G-4). Never from a control the user has moved to since.
+  // leave a keyboard user on the page body (gate G-4). Once per navigation and never on a step back in the history,
+  // so hits drawn again later leave the focus where it is, also in a browser that keeps it on the body after a
+  // click (gate G-7); and never from a control the user has moved to.
   const link = useRef<HTMLAnchorElement>(null);
   const location = useLocation();
-  const isOpener = (location.state as { finderHit?: string } | null)?.finderHit === hit.parcelId;
+  const isOpener =
+    useNavigationType() !== NavigationType.Pop &&
+    (location.state as { finderHit?: string } | null)?.finderHit === hit.parcelId;
   useEffect(() => {
-    if (isOpener && !isWaiting && document.activeElement === document.body) {
-      link.current?.focus({ preventScroll: true });
-    }
-  }, [isOpener, isWaiting]);
+    if (!isOpener || isWaiting || focusedFor === location.key) return;
+    focusedFor = location.key;
+    if (document.activeElement === document.body) link.current?.focus({ preventScroll: true });
+  }, [isOpener, isWaiting, location.key]);
   if (isWaiting) return <Skeleton className="h-[31px]" />;
   const text = (
     <>

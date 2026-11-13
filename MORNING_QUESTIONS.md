@@ -1177,3 +1177,18 @@ proto|app [width]`).
   both. No existing answer covers it (Q100 is about the paging and finder state only).
 - Default (applied): a) the menu link opens the list, as every other module of the app. Alternative: b) the menu link
   reopens the last open kvartal detail of the session.
+
+### Q115 - S3 B15: where «Bu sezon su» on the kvartal detail leads (draft land-detail-cells)
+
+- Added 2026-11-13. In the prototype the cell «Bu sezon su» opens «Suvarma & Göllər» on its «Jurnal» tab. The app has
+  no Göllər module yet (a placeholder page).
+- Default (to apply in B15a): a) the cell links to the irrigation page, as «Göllər bölməsi →» of the lakes card
+  already does. Alternative: b) plain text until the module exists.
+
+### Q116 - S3 B15: what the kvartal detail remembers between kvartals (draft land-detail-cells)
+
+- Added 2026-11-13. The prototype keeps for the whole session, across kvartals: whether «Sahədəki materiallar» and
+  «Tarixçə» are open, the «Tarixçə» filter, and how many pages of it were opened.
+- Default (to apply in B15b / B15d): a) keep the open flags and the filter for the session (as Q100 a), but every
+  kvartal starts at its first 15 events. Alternatives: b) also keep the page count; c) every kvartal opens closed,
+  on «Hamısı».

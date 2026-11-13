@@ -53,6 +53,32 @@
 
 ## RESUME HERE (next session)
 
+Latest (2026-11-13, session 17, S3 B14b complete): the sort finder hit links, the panel on the kvartal detail and
+«Bütün bağlar» (LND-13, AN-19, AN-22). Inventory docs/inventory/land-sort-finder-links.md (complete, 78 inventories).
+Build `3eb7136`: a hit is a link (`SortFinder.tsx` `Hit`: an active kvartal to its detail, an archived one to the
+list), the panel is mounted by the detail above the breadcrumb, «Filtr» is one live button on every land page (the
+«Tezliklə» branch of `LandHeader` is gone), under «Bütün bağlar» the finder asks `GET /v1/parcels/variety-finder`
+without `farmId` (mocked; key under `landKeys.org()`), hits read «{orchard} · {fruit} bağı · {label}» (Q111 default a)
+in their own orchard's word and wait for it, a planting write also invalidates `landKeys.org()`. Tests
+src/test/landSortFinderLinks.test.tsx (26: 18 of the build seen red, three pins, the planting-write test red with its
+line out, G-4 and G-7 tests red before their fixes). Own live run 1280 / 390 equal to the prototype
+(scripts/parity/s3-b14/finder-proto-b.mjs, finder-app-b.mjs). e2e before round 1: 42/42 (first run). Gate round 1
+fail: G-1 risk, no app bug: the Aqronom row cited Q98 while the owner answer LND-27
+(docs/OWNER_QUESTIONS_2026-11-03.md:438) gives Aqronom the whole land module to read; fixed in the documents with the
+new slice B14d «LND-27» in task_plan.md and AN-178; G-4 focus after Enter fixed `abfb11c`. Round 2 pass; its nits G-7
+(the focus fix also fired when the hit was drawn again with the focus on the body: now once per navigation, never on
+POP) and G-8 (leftover Q98 citations) closed in the closeout commit. Owner questions: Q111 default a applied, Q114
+new (the menu link opens the land list, the prototype reopens the last open detail; default a), Q115 and Q116 filed
+for B15. Also done: the B15 inventory draft docs/inventory/drafts/land-detail-cells.md (parallel agent; 39 elements,
+55 behaviour rows, slices B15a field cells and lease basis, B15b field materials, B15c «Yararsız», B15d timeline;
+API needs AN-179 .. AN-183; scripts scripts/parity/s3-b15/). NEXT: owner approval, then B14d «LND-27» (Aqronom reads
+the land module fully: its own inventory first; it rewrites land-list-b12a I-5 and land-all-orchards I-25 and makes
+the finder hit a link for Aqronom), then B15a from its draft; B14c stays with B16 (Q113). Lessons: before citing an
+owner question for a cut, open the question and the audit answer table (`docs/OWNER_QUESTIONS_2026-11-03.md`): a copied
+citation carried a wrong claim through three slices; a focus fix guarded by «the focus is on the body» is not a
+one-shot (Safari keeps the focus on the body after a button click): bind it to the navigation (`location.key`, not
+POP); a typed backslash-n in a generated script line lands as a real line break.
+
 Latest (2026-11-13, session 16, S3 B14a complete): the sort finder «Filtr» on the land list of one orchard (LND-13,
 AN-19). Inventory docs/inventory/land-sort-finder.md (complete, 77 inventories). Build `fb13628`: header button
 (`LandHeader` `hasFinder`, picked style and «Filtr: {sort}»), panel `SortFinder.tsx` in the `kpis` slot of ParcelList

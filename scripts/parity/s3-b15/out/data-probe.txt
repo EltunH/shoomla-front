@@ -1,0 +1,102 @@
+userKvartals type dict count 46
+KV u1783072692380 f1 Şaftalı 2-ci kvartal rows 65 createdBy {'who': 'Elçin Şəfa', 'when': '03.07.2026 13:58'} hist 3 ['yaradıldı', 'düzəliş', 'düzəliş'] waterSrc None matNote test test test
+KV f1k2 f1 Alma 2-ci kvartal rows 60 createdBy None hist 2 ['düzəliş', 'düzəliş'] waterSrc g1 matNote 
+KV f1k1 f1 Alma 1-ci kvartal rows 84 createdBy None hist 1 ['düzəliş'] waterSrc None matNote 
+KV u1783335924899 f1 Alma 4-cü kvartal rows 4 createdBy {'who': 'Elçin Şəfa', 'when': '06.07.2026 15:05'} hist 1 ['yaradıldı'] waterSrc g1 matNote 
+KV u1784120320989 f1 Şaftalı 3-cü kvartal rows 15 createdBy {'who': 'Elçin Şəfa', 'when': '15.07.2026 16:58'} hist 1 ['yaradıldı'] waterSrc g1 matNote 
+KV u1786881250345 uf1786880248260 Alma 1-ci kvartal rows 9 createdBy {'who': 'Elçin Şəfa', 'when': '16.08.2026 15:54'} hist 4 ['yaradıldı', 'düzəliş', 'düzəliş', 'düzəliş'] waterSrc None matNote 
+KV u1790852415449 f1 Nar 1-ci kvartal rows 1 createdBy {'who': 'Elçin Şəfa', 'when': '01.10.2026 15:00'} hist 1 ['yaradıldı'] waterSrc None matNote 
+KV u1792579484103 uf1792578915586 Alma 1-ci kvartal rows 90 createdBy {'who': 'Elçin Şəfa', 'when': '21.10.2026 14:44'} hist 1 ['yaradıldı'] waterSrc gol1792579444168 matNote 
+KV u1792579602340 uf1792578915586 Armud 1-ci kvartal rows 70 createdBy {'who': 'Elçin Şəfa', 'when': '21.10.2026 14:46'} hist 1 ['yaradıldı'] waterSrc None matNote 
+KV u1792579639442 uf1792578915586 Alma 2-ci kvartal rows 80 createdBy {'who': 'Elçin Şəfa', 'when': '21.10.2026 14:47'} hist 6 ['yaradıldı', 'düzəliş', 'düzəliş', 'düzəliş', 'düzəliş', 'düzəliş'] waterSrc gol1792579444168 matNote 
+KV u1792579647183 uf1792578915586 Gilas 1-ci kvartal rows 80 createdBy {'who': 'Elçin Şəfa', 'when': '21.10.2026 14:47'} hist 2 ['yaradıldı', 'düzəliş'] waterSrc gol1792579445248 matNote 
+KV u1792579651310 uf1792578915586 Şaftalı 1-ci kvartal rows 90 createdBy {'who': 'Elçin Şəfa', 'when': '21.10.2026 14:47'} hist 1 ['yaradıldı'] waterSrc gol1792579446348 matNote 
+KV u1792579655512 uf1792578915586 Albalı 1-ci kvartal rows 65 createdBy {'who': 'Elçin Şəfa', 'when': '21.10.2026 14:47'} hist 1 ['yaradıldı'] waterSrc gol1792579446348 matNote 
+KV u1792579662336 uf1792578915586 Qoz-fındıq 1-ci kvartal rows 60 createdBy {'who': 'Elçin Şəfa', 'when': '21.10.2026 14:47'} hist 2 ['yaradıldı', 'düzəliş'] waterSrc None matNote 
+KV u1792579666065 uf1792578915586 Alma 3-cü kvartal rows 100 createdBy {'who': 'Elçin Şəfa', 'when': '21.10.2026 14:47'} hist 1 ['yaradıldı'] waterSrc gol1792579444168 matNote 
+KV u1792579670558 uf1792578915586 Gilas 2-ci kvartal rows 75 createdBy {'who': 'Elçin Şəfa', 'when': '21.10.2026 14:47'} hist 1 ['yaradıldı'] waterSrc gol1792579445248 matNote 
+KV u1792579677888 uf1792578915586 Armud 2-ci kvartal rows 120 createdBy {'who': 'Elçin Şəfa', 'when': '21.10.2026 14:47'} hist 2 ['yaradıldı', 'düzəliş'] waterSrc gol1792579444168 matNote 
+KV u1792590064962 uf1792578915586 Alma 4-cü kvartal rows 70 createdBy {'who': 'Elçin Şəfa', 'when': '21.10.2026 17:41'} hist 1 ['yaradıldı'] waterSrc None matNote 
+KV u1792590076844 uf1792578915586 Armud 3-cü kvartal rows 60 createdBy {'who': 'Elçin Şəfa', 'when': '21.10.2026 17:41'} hist 1 ['yaradıldı'] waterSrc None matNote 
+KV u1792590078489 uf1792578915586 Gilas 3-cü kvartal rows 70 createdBy {'who': 'Elçin Şəfa', 'when': '21.10.2026 17:41'} hist 1 ['yaradıldı'] waterSrc None matNote 
+KV u1792590080592 uf1792578915586 Şaftalı 2-ci kvartal rows 80 createdBy {'who': 'Elçin Şəfa', 'when': '21.10.2026 17:41'} hist 1 ['yaradıldı'] waterSrc None matNote 
+KV u1792590082198 uf1792578915586 Albalı 2-ci kvartal rows 70 createdBy {'who': 'Elçin Şəfa', 'when': '21.10.2026 17:41'} hist 1 ['yaradıldı'] waterSrc None matNote 
+KV u1792590086999 uf1792578915586 Qoz-fındıq 2-ci kvartal rows 90 createdBy {'who': 'Elçin Şəfa', 'when': '21.10.2026 17:41'} hist 1 ['yaradıldı'] waterSrc None matNote 
+KV u1792590088622 uf1792578915586 Alma 5-ci kvartal rows 120 createdBy {'who': 'Elçin Şəfa', 'when': '21.10.2026 17:41'} hist 1 ['yaradıldı'] waterSrc None matNote 
+KV u1792590090889 uf1792578915586 Gilas 4-cü kvartal rows 85 createdBy {'who': 'Elçin Şəfa', 'when': '21.10.2026 17:41'} hist 1 ['yaradıldı'] waterSrc None matNote 
+KV u1792590092578 uf1792578915586 Armud 4-cü kvartal rows 65 createdBy {'who': 'Elçin Şəfa', 'when': '21.10.2026 17:41'} hist 1 ['yaradıldı'] waterSrc None matNote 
+KV u1792590094697 uf1792578915586 Şaftalı 3-cü kvartal rows 60 createdBy {'who': 'Elçin Şəfa', 'when': '21.10.2026 17:41'} hist 1 ['yaradıldı'] waterSrc None matNote 
+KV u1792590099601 uf1792578915586 Alma 6-cı kvartal rows 110 createdBy {'who': 'Elçin Şəfa', 'when': '21.10.2026 17:41'} hist 1 ['yaradıldı'] waterSrc None matNote 
+KV u1792590101640 uf1792578915586 Albalı 3-cü kvartal rows 75 createdBy {'who': 'Elçin Şəfa', 'when': '21.10.2026 17:41'} hist 1 ['yaradıldı'] waterSrc None matNote 
+KV u1792590104146 uf1792578915586 Gilas 5-ci kvartal rows 95 createdBy {'who': 'Elçin Şəfa', 'when': '21.10.2026 17:41'} hist 1 ['yaradıldı'] waterSrc None matNote 
+KV u1792590106610 uf1792578915586 Qoz-fındıq 3-cü kvartal rows 60 createdBy {'who': 'Elçin Şəfa', 'when': '21.10.2026 17:41'} hist 1 ['yaradıldı'] waterSrc None matNote 
+KV u1792590108919 uf1792578915586 Alma 7-ci kvartal rows 80 createdBy {'who': 'Elçin Şəfa', 'when': '21.10.2026 17:41'} hist 1 ['yaradıldı'] waterSrc None matNote 
+KV u1792590133362 uf1792578915586 Alma 8-ci kvartal rows 90 createdBy {'who': 'Elçin Şəfa', 'when': '21.10.2026 17:42'} hist 1 ['yaradıldı'] waterSrc None matNote 
+KV u1792590135296 uf1792578915586 Armud 5-ci kvartal rows 70 createdBy {'who': 'Elçin Şəfa', 'when': '21.10.2026 17:42'} hist 1 ['yaradıldı'] waterSrc None matNote 
+KV u1792590137736 uf1792578915586 Gilas 6-cı kvartal rows 60 createdBy {'who': 'Elçin Şəfa', 'when': '21.10.2026 17:42'} hist 1 ['yaradıldı'] waterSrc None matNote 
+KV u1792590139927 uf1792578915586 Şaftalı 4-cü kvartal rows 75 createdBy {'who': 'Elçin Şəfa', 'when': '21.10.2026 17:42'} hist 1 ['yaradıldı'] waterSrc None matNote 
+KV u1792590150228 uf1792578915586 Albalı 4-cü kvartal rows 65 createdBy {'who': 'Elçin Şəfa', 'when': '21.10.2026 17:42'} hist 1 ['yaradıldı'] waterSrc None matNote 
+KV u1792590151917 uf1792578915586 Qoz-fındıq 4-cü kvartal rows 80 createdBy {'who': 'Elçin Şəfa', 'when': '21.10.2026 17:42'} hist 1 ['yaradıldı'] waterSrc None matNote 
+KV u1792590154035 uf1792578915586 Alma 9-cu kvartal rows 100 createdBy {'who': 'Elçin Şəfa', 'when': '21.10.2026 17:42'} hist 1 ['yaradıldı'] waterSrc None matNote 
+KV u1792590156669 uf1792578915586 Gilas 7-ci kvartal rows 100 createdBy {'who': 'Elçin Şəfa', 'when': '21.10.2026 17:42'} hist 1 ['yaradıldı'] waterSrc None matNote 
+KV u1792590158996 uf1792578915586 Armud 6-cı kvartal rows 85 createdBy {'who': 'Elçin Şəfa', 'when': '21.10.2026 17:42'} hist 1 ['yaradıldı'] waterSrc None matNote 
+KV u1792590160954 uf1792578915586 Şaftalı 5-ci kvartal rows 90 createdBy {'who': 'Elçin Şəfa', 'when': '21.10.2026 17:42'} hist 1 ['yaradıldı'] waterSrc None matNote 
+KV u1792590164198 uf1792578915586 Alma 10-cu kvartal rows 60 createdBy {'who': 'Elçin Şəfa', 'when': '21.10.2026 17:42'} hist 1 ['yaradıldı'] waterSrc None matNote 
+KV u1792590166087 uf1792578915586 Albalı 5-ci kvartal rows 80 createdBy {'who': 'Elçin Şəfa', 'when': '21.10.2026 17:42'} hist 1 ['yaradıldı'] waterSrc None matNote 
+KV u1792590168062 uf1792578915586 Gilas 8-ci kvartal rows 110 createdBy {'who': 'Elçin Şəfa', 'when': '21.10.2026 17:42'} hist 1 ['yaradıldı'] waterSrc None matNote 
+KV u1792590170318 uf1792578915586 Qoz-fındıq 5-ci kvartal rows 70 createdBy {'who': 'Elçin Şəfa', 'when': '21.10.2026 17:42'} hist 1 ['yaradıldı'] waterSrc None matNote 
+
+userKvMature {'u1792579666065': '2021'}
+
+field materials by kvId: Counter({'u1783335924899': 9, 'u1783072692380': 7, 'u1784120320989': 6, 'u1792579484103': 6, 'u1790852415449': 5})
+  FM u1783072692380 um1783072692380-0 Parsinka (stolba) 100000 ədəd price — rowRange [1, 50] loc Şaftalı · 2-ci kvartal · cərgə 1–50 farm None
+  FM u1783072692380 um1783072692380-1 Parsinka (stolba) 100000 ədəd price — rowRange [1, 50] loc Şaftalı · 2-ci kvartal · cərgə 1–50 farm None
+  FM u1783072692380 um1783072692380-2 Anker 100 ədəd price — rowRange None loc Şaftalı · 2-ci kvartal farm None
+  FM u1783072692380 um1783072692380-3 Məftil 30500 metr price — rowRange None loc Şaftalı · 2-ci kvartal farm None
+  FM u1783072692380 um1783072692380-4 Tros 15250 metr price — rowRange None loc Şaftalı · 2-ci kvartal farm None
+  FM u1783072692380 um1783072692380-5 Suvarma şlanqı 15250 metr price — rowRange None loc Şaftalı · 2-ci kvartal farm None
+  FM u1783072692380 um1783072692380-6 Gripler 100 ədəd price — rowRange None loc Şaftalı · 2-ci kvartal farm None
+  FM u1783335924899 um1783335924900-0 Parsinka (stolba) 15 ədəd price — rowRange [1, 1] loc Alma · 4-cü kvartal · cərgə 1–1 farm None
+  FM u1783335924899 um1783335924900-1 Parsinka (stolba) 27 ədəd price — rowRange [2, 2] loc Alma · 4-cü kvartal · cərgə 2–2 farm None
+  FM u1783335924899 um1783335924900-2 Parsinka (stolba) 30 ədəd price — rowRange [1, 4] loc Alma · 4-cü kvartal farm None
+  FM u1783335924899 um1783335924900-3 Anker 8 ədəd price — rowRange [1, 4] loc Alma · 4-cü kvartal farm None
+  FM u1783335924899 um1783335924900-4 Məftil 1078 metr price — rowRange [1, 4] loc Alma · 4-cü kvartal farm None
+  FM u1783335924899 um1783335924900-5 Tros 539 metr price — rowRange [1, 4] loc Alma · 4-cü kvartal farm None
+  FM u1783335924899 um1783335924900-6 Suvarma şlanqı 539 metr price — rowRange [1, 4] loc Alma · 4-cü kvartal farm None
+  FM u1783335924899 um1783335924900-7 Gripler 8 ədəd price — rowRange [1, 4] loc Alma · 4-cü kvartal farm None
+  FM u1783335924899 um1783335924900-8 Klyonka 20 ədəd price — rowRange [1, 4] loc Alma · 4-cü kvartal · cərgə 1–4 farm None
+  FM u1784120320989 um1784120320989-0 Parsinka (stolba) 180 ədəd price — rowRange [1, 15] loc Şaftalı · 3-cü kvartal farm None
+  FM u1784120320989 um1784120320989-1 Anker 30 ədəd price — rowRange [1, 15] loc Şaftalı · 3-cü kvartal farm None
+  FM u1784120320989 um1784120320989-2 Məftil 3600 metr price — rowRange [1, 15] loc Şaftalı · 3-cü kvartal farm None
+  FM u1784120320989 um1784120320989-3 Tros 1800 metr price — rowRange [1, 15] loc Şaftalı · 3-cü kvartal farm None
+  FM u1784120320989 um1784120320989-4 Suvarma şlanqı 1800 metr price — rowRange [1, 15] loc Şaftalı · 3-cü kvartal farm None
+  FM u1784120320989 um1784120320989-5 Gripler 30 ədəd price — rowRange [1, 15] loc Şaftalı · 3-cü kvartal farm None
+  FM u1790852415449 um1790852415449-0 Anker 2 ədəd price — rowRange [1, 1] loc Nar · 1-ci kvartal farm None
+  FM u1790852415449 um1790852415449-1 Məftil 6 metr price — rowRange [1, 1] loc Nar · 1-ci kvartal farm None
+  FM u1790852415449 um1790852415449-2 Tros 3 metr price — rowRange [1, 1] loc Nar · 1-ci kvartal farm None
+  FM u1790852415449 um1790852415449-3 Suvarma şlanqı 3 metr price — rowRange [1, 1] loc Nar · 1-ci kvartal farm None
+  FM u1790852415449 um1790852415449-4 Gripler 2 ədəd price — rowRange [1, 1] loc Nar · 1-ci kvartal farm None
+  FM u1792579484103 um1792579484103-0 Parsinka (stolba) 1500 ədəd price — rowRange [1, 90] loc Alma · 1-ci kvartal farm None
+  FM u1792579484103 um1792579484103-1 Anker 180 ədəd price — rowRange [1, 90] loc Alma · 1-ci kvartal farm None
+  FM u1792579484103 um1792579484103-2 Məftil 30240 metr price — rowRange [1, 90] loc Alma · 1-ci kvartal farm None
+  FM u1792579484103 um1792579484103-3 Tros 15120 metr price — rowRange [1, 90] loc Alma · 1-ci kvartal farm None
+  FM u1792579484103 um1792579484103-4 Suvarma şlanqı 15120 metr price — rowRange [1, 90] loc Alma · 1-ci kvartal farm None
+  FM u1792579484103 um1792579484103-5 Gripler 180 ədəd price — rowRange [1, 90] loc Alma · 1-ci kvartal farm None
+
+LAKE gol1790936695462 None QA-Göl f1 kvIds ['f1k1'] archived None
+LAKE gol1790947387956 None Testtttt f1 kvIds ['f1k2', 'f1k3'] archived None
+LAKE gol1792579444168 None QA-S Göl Şimal uf1792578915586 kvIds [] archived None
+LAKE gol1792579445248 None QA-S Göl Cənub uf1792578915586 kvIds [] archived None
+LAKE gol1792579446348 None QA-S Göl Kiçik uf1792578915586 kvIds [] archived None
+
+irr moves by kvId: Counter({('f1k1', None): 2})
+  IRR f1k1 2026-10-02 2 80 None None
+  IRR f1k1 2026-10-02 4 160 None None
+
+userSeasonStart {'f1': '2026-07-08'}
+userKvArchive {'u1792579655512': {'who': 'Elçin Şəfa', 'when': '21.10.2026 18:04', 'iso': '2026-10-21', 'reason': 'QA-S arxiv sınağı'}}
+deletedKvartals []
+losses count 5 ekme count 28
+userFarms [('uf1783079223500', None), ('uf1786880248260', None), ('uf1792578860352', None), ('uf1792578915586', None), ('uf1792578918311', None)]
+terminology {'l2': 'Kvartal', 'l3': 'Seksiya'}
+users [('test@agroshefa.az', 'Mühasib', None), ('kamran@agroshefa.az', 'Operator (briqadir)', None), ('qa@agroshefa.az', 'Operator (briqadir)', None), ('qa-muhasib@qa.az', 'Mühasib', None), ('qa-aqronom@qa.az', 'Aqronom', None), ('qa-operator@qa.az', 'Operator (briqadir)', None), ('qa-baxis@qa.az', 'QA-S Baxış', None)]
