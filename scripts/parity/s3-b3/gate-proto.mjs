@@ -150,7 +150,7 @@ if (part === 'all' || part === 'save') {
   show('S5 Sahədəki materiallar', i >= 0 ? land2.slice(i, i + 16) : 'not found');
   show('S5 land lines with material', land2.filter((x) => /Tros|materia|1-ci kvartal/i.test(x)).slice(0, 15));
   // Materials «Yararsız».
-  if (width < 960) { await p.locator('button:visible').first().click(); await p.waitForTimeout(500); }
+  if (width < 820) { await p.locator('button:visible').first().click(); await p.waitForTimeout(500); }
   await p.locator('.agri-nav', { hasText: 'Materiallar' }).first().click();
   await p.waitForTimeout(900);
   await p.locator('.agri-view').getByText('Qırılıb / korlanıb', { exact: true }).first().click().catch((e) => show('S6 err', String(e).slice(0, 80)));

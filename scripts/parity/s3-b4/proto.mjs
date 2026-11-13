@@ -8,7 +8,7 @@ const farm = process.argv[3] ?? 'Quba Bağı';
 const browser = await chromium.launch();
 const p = await openFin(browser, width, { noNav: true });
 await finFarm(p, farm);
-if (width < 960) { await p.locator('button:visible').first().click(); await p.waitForTimeout(400); }
+if (width < 820) { await p.locator('button:visible').first().click(); await p.waitForTimeout(400); }
 await p.locator('.agri-nav', { hasText: 'Materiallar' }).first().click();
 await p.waitForTimeout(1200);
 

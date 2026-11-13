@@ -46,7 +46,7 @@ async function open(email = 'sahib@agroshefa.az') {
 const toasts = async (p) => { const live = await p.evaluate(() => [...document.querySelectorAll('span')].filter((x) => x.style.wordBreak === 'break-word' && x.offsetParent).map((x) => x.textContent.trim())); const t = await p.evaluate(() => { const x = window.__t || []; window.__t = []; return x; }); return [...new Set([...t, ...live])]; };
 
 async function goTab(p) {
-  if (width < 960) { await p.locator('button:visible').first().click(); await p.waitForTimeout(500); }
+  if (width < 820) { await p.locator('button:visible').first().click(); await p.waitForTimeout(500); }
   const nav = p.locator('.agri-nav', { hasText: 'Maliyyə' });
   if (!(await nav.count())) return false;
   await nav.click();

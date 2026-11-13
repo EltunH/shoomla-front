@@ -14,7 +14,7 @@ const out = process.env.GATE_OUT ?? '.';
 const browser = await chromium.launch();
 const p = await openFin(browser, width, { email: LOGINS[role], noNav: true });
 if (farm !== '-') await finFarm(p, farm);
-if (width < 960) { await p.locator('button:visible').first().click(); await p.waitForTimeout(500); }
+if (width < 820) { await p.locator('button:visible').first().click(); await p.waitForTimeout(500); }
 const nav = p.locator('.agri-nav', { hasText: 'Materiallar' });
 show('P0 nav items', await p.locator('.agri-nav').allInnerTexts().then((a) => a.map((t) => t.trim())));
 if (!(await nav.count())) { show('P0 no Materiallar nav', role); await browser.close(); process.exit(0); }

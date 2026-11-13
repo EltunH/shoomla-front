@@ -211,10 +211,10 @@ try {
       await protoNav(p, width, 'Əkmələr & Mövsümlər');
       await protoNav(p, width, 'Sahə işləri');
     } else {
-      if (width < 960) { await p.getByRole('button', { name: /menyu|Menyu|naviq/i }).first().click().catch(() => {}); await p.waitForTimeout(400); }
+      if (width < 820) { await p.getByRole('button', { name: /menyu|Menyu|naviq/i }).first().click().catch(() => {}); await p.waitForTimeout(400); }
       await p.getByRole('link', { name: 'Əkmələr' }).first().click();
       await p.waitForTimeout(800);
-      if (width < 960) { await p.getByRole('button', { name: /menyu|Menyu|naviq/i }).first().click().catch(() => {}); await p.waitForTimeout(400); }
+      if (width < 820) { await p.getByRole('button', { name: /menyu|Menyu|naviq/i }).first().click().catch(() => {}); await p.waitForTimeout(400); }
       await p.getByRole('link', { name: 'Sahə işləri' }).first().click();
     }
     await brief(p, 'N2 back after another module');

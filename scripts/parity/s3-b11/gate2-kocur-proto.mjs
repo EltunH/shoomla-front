@@ -30,7 +30,7 @@ const modal = (p) =>
 const toasts = (p) => p.evaluate(() => [...document.querySelectorAll('div')].filter((e) => getComputedStyle(e).zIndex === '130').map((e) => e.innerText.replace(/\n+/g, ' ').trim()).filter(Boolean));
 const journalTop = (p) => p.evaluate(() => [...document.querySelectorAll('tr.agri-row')].slice(0, 1).map((e) => [...e.children].map((t) => t.innerText).join(' / ')));
 async function protoFarm(p, name) {
-  if (width < 960) { await p.locator('button:visible').first().click(); await p.waitForTimeout(400); }
+  if (width < 820) { await p.locator('button:visible').first().click(); await p.waitForTimeout(400); }
   await p.locator('button').filter({ has: p.locator('span', { hasText: /^(Quba Bağı|Şamaxı Bağı|Test|Bütün bağlar)$/ }) }).first().click();
   await p.waitForTimeout(300);
   await p.locator('div.agri-row').filter({ has: p.locator('span', { hasText: new RegExp(`^${name}$`) }) }).first().dispatchEvent('click');

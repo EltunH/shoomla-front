@@ -4,6 +4,7 @@ import { useTerm } from '@/features/farm-scope';
 import { formatHectares, formatNumber } from '@/shared/lib/format';
 import { ErrorState, KpiCard, kpiCardClasses, Skeleton } from '@/shared/ui';
 import { useFarmRollupQuery } from '../api/useLandQueries';
+import { treesBreakable } from '../format';
 
 const ICON = 'size-[15px]';
 
@@ -46,7 +47,7 @@ export function LandKpis({ farmId }: { farmId: string }) {
       <KpiCard
         icon={<Sprout aria-hidden className={ICON} />}
         label={t('land.kpi.capacity')}
-        value={formatNumber(treeCount)}
+        value={treesBreakable(treeCount)}
         hint={t('land.capacityHint')}
       />
       <div className={kpiCardClasses}>

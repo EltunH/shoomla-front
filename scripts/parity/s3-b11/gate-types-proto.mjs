@@ -88,7 +88,7 @@ if (await tog.count()) {
 
 // Farm switch: Şamaxı, qa-bağ, Bütün bağlar (1280 only: the switcher sits in the sidebar).
 async function setFarm(name) {
-  if (width < 960) { await p.locator('button:visible').first().click(); await p.waitForTimeout(400); }
+  if (width < 820) { await p.locator('button:visible').first().click(); await p.waitForTimeout(400); }
   await p.locator('button').filter({ has: p.locator('span', { hasText: /^(Quba Bağı|Şamaxı Bağı|Test|QA-Bağ|qa-bağ|QA-SEZON|QA-SEZON-2|Bütün bağlar)$/ }) }).first().click();
   await p.waitForTimeout(300);
   await p.locator('div.agri-row').filter({ has: p.locator('span', { hasText: new RegExp(`^${name}$`) }) }).first().click();

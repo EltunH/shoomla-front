@@ -49,7 +49,7 @@ const summary = (p) =>
 const scopeLabel = (p) => p.locator('button').filter({ hasText: /Quba Bağı|Şamaxı Bağı|Bütün bağlar|QA-|Test|qa-bağ/ }).first().innerText();
 
 async function plantingsArchive(p, farmText) {
-  if (width < 960) { await p.locator('button:visible').first().click(); await p.waitForTimeout(500); }
+  if (width < 820) { await p.locator('button:visible').first().click(); await p.waitForTimeout(500); }
   await p.locator('.agri-nav', { hasText: 'Əkmələr' }).first().click();
   await p.waitForTimeout(900);
   const ready = p.getByRole('button', { name: /Mayaya bax/ });

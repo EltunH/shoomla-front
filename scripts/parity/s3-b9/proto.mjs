@@ -11,7 +11,7 @@ const orphan = process.argv[4] === 'orphan';
 const browser = await chromium.launch();
 try {
   const p = await openFin(browser, width, { farm, noNav: true, mutate: orphan ? (u) => { u.__b9 = true; } : undefined });
-  if (width < 960) { await p.locator('button:visible').first().click(); await p.waitForTimeout(500); }
+  if (width < 820) { await p.locator('button:visible').first().click(); await p.waitForTimeout(500); }
   await p.locator('.agri-nav', { hasText: 'Materiallar' }).first().click();
   await p.waitForTimeout(900);
   const group = p.locator('div').filter({ hasText: /^Sahədə işlək/ }).first();

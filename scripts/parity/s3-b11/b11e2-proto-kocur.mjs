@@ -56,7 +56,7 @@ const journalTop = (p, n = 2) => p.evaluate((n) => [...document.querySelectorAll
 const types = (p) => p.evaluate(() => [...document.querySelectorAll('[title="Harada nə qədər — klik"]')].map((e) => e.innerText.replace(/\n+/g, ' · ')));
 /** Farm switcher (as scripts/parity/mat/tara-tab.mjs): open it, click the option whose label is exactly `name`. */
 async function protoFarm(p, name) {
-  if (width < 960) { await p.locator('button:visible').first().click(); await p.waitForTimeout(400); }
+  if (width < 820) { await p.locator('button:visible').first().click(); await p.waitForTimeout(400); }
   await p.locator('button').filter({ has: p.locator('span', { hasText: /^(Quba Bağı|Şamaxı Bağı|Test|QA-Bağ|qa-bağ|QA-SEZON|QA-SEZON-2|Bütün bağlar)$/ }) }).first().click();
   await p.waitForTimeout(300);
   await p.locator('div.agri-row').filter({ has: p.locator("span", { hasText: new RegExp(`^${name}$`) }) }).first().dispatchEvent("click");

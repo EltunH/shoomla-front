@@ -71,7 +71,7 @@ try {
   let p;
   if (side === 'proto') {
     p = await openProto(browser, width);
-    if (width < 960) {
+    if (width < 820) {
       await p.locator('button:visible').first().click();
       await p.waitForTimeout(500);
     }

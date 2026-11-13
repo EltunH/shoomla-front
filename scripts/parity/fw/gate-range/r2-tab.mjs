@@ -16,7 +16,7 @@ const state = (p) =>
   }));
 async function nav(p, label) {
   if (P) return protoNav(p, width, label);
-  if (width < 960) { await p.getByRole('button', { name: /menyu|Menyu|naviq/i }).first().click().catch(() => {}); await pause(p, 400); }
+  if (width < 820) { await p.getByRole('button', { name: /menyu|Menyu|naviq/i }).first().click().catch(() => {}); await pause(p, 400); }
   await p.getByRole('link', { name: label }).first().click();
   await pause(p);
 }

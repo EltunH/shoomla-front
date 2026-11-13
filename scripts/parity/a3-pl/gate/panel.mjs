@@ -7,7 +7,7 @@ const flat = (s) => s.replace(/\n+/g, ' | ');
 const btnInfo = (els) => els.filter(e => e.offsetParent).map(e => { const r = e.getBoundingClientRect(); const c = getComputedStyle(e); return [e.innerText.trim() || e.title || e.getAttribute('aria-label'), Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height), c.backgroundColor, c.color, c.borderTopColor, c.fontSize, c.fontWeight]; });
 async function proto() {
   const p = await openProto(browser, W);
-  if (W < 960) { await p.locator('button:visible').first().click(); await p.waitForTimeout(500); }
+  if (W < 820) { await p.locator('button:visible').first().click(); await p.waitForTimeout(500); }
   await p.locator('.agri-nav', { hasText: 'Əkmələr & Mövsümlər' }).click();
   await p.waitForTimeout(800);
   const list = p.locator('[data-screen-label="Kvartallar"]');

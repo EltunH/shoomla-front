@@ -43,7 +43,7 @@ function Shell() {
       <div className="flex">
         <aside
           className={cn(
-            'sticky top-[60px] hidden h-[calc(100vh-60px)] shrink-0 overflow-y-auto border-e border-border bg-surface py-[14px] md:block',
+            'sticky top-[60px] hidden h-[calc(100vh-60px)] shrink-0 overflow-y-auto border-e border-border bg-surface py-[14px] transition-[width] duration-[180ms] ease-[ease] md:block',
             isCollapsed ? 'w-16 px-3' : 'w-[236px] px-3',
           )}
         >

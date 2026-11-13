@@ -134,9 +134,9 @@ if (mode === 'flows') {
   await click('Aqreqat');
   show('F6b Bütün bağlar Aqreqat', (await mirror()).mirror?.rows.map((r) => r.text.join(' · ')));
   // module round trip
-  if (width < 960) { await p.getByRole('button', { name: /menyu|Menu|naviq/i }).first().click().catch(() => {}); await p.waitForTimeout(300); }
+  if (width < 820) { await p.getByRole('button', { name: /menyu|Menu|naviq/i }).first().click().catch(() => {}); await p.waitForTimeout(300); }
   await p.getByRole('link', { name: 'Sahə işləri' }).first().click(); await p.waitForTimeout(600);
-  if (width < 960) { await p.getByRole('button', { name: /menyu|Menu|naviq/i }).first().click().catch(() => {}); await p.waitForTimeout(300); }
+  if (width < 820) { await p.getByRole('button', { name: /menyu|Menu|naviq/i }).first().click().catch(() => {}); await p.waitForTimeout(300); }
   await p.getByRole('link', { name: /Materiallar/ }).first().click(); await p.waitForTimeout(900);
   show('F8 after module round trip', [(await cardStyle('Aqreqat')).pressed, (await mirror()).mirror?.title ?? null]);
   await card('Texnika').dblclick(); await p.waitForTimeout(400);

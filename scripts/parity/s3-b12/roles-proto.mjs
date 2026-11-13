@@ -30,7 +30,7 @@ const pick = (l) => [
 for (const email of ['qa-aqronom@qa.az', 'qa-muhasib@qa.az', 'qa-baxis@qa.az', 'qa-operator@qa.az']) {
   try {
     const p = await protoAs(email);
-    if (width < 960) { await p.locator('button:visible').first().click(); await p.waitForTimeout(500); }
+    if (width < 820) { await p.locator('button:visible').first().click(); await p.waitForTimeout(500); }
     const navs = await p.locator('.agri-nav').allInnerTexts();
     const has = navs.some((n) => n.includes('Bağlar & Torpaq'));
     show(`${email} nav has land`, has);

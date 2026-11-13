@@ -20,7 +20,7 @@ const fieldCard = (p) =>
   });
 try {
   const p = await openFin(browser, width, { farm: 'Quba Bağı', noNav: true, mutate: cut });
-  if (width < 960) { await p.locator('button:visible').first().click(); await p.waitForTimeout(500); }
+  if (width < 820) { await p.locator('button:visible').first().click(); await p.waitForTimeout(500); }
   await p.locator('.agri-nav', { hasText: 'Materiallar' }).first().click();
   await p.waitForTimeout(900);
   const chips = await p.evaluate(() => [...document.querySelectorAll('span, div')].filter((e) => e.offsetParent && /^diqqət$/.test(e.innerText.trim())).map((e) => {

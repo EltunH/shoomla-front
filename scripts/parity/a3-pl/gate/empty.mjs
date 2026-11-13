@@ -3,7 +3,7 @@ const W = Number(process.argv[2] || 1280);
 const browser = await chromium.launch();
 const e = await openApp(browser, '/plantings', W);
 await e.waitForTimeout(800);
-if (W < 960) { await e.locator('header button').first().click(); await e.waitForTimeout(400); }
+if (W < 820) { await e.locator('header button').first().click(); await e.waitForTimeout(400); }
 await e.locator('button', { hasText: 'Quba Bağı' }).first().click(); await e.waitForTimeout(500);
 await e.getByText('Şamaxı Bağı', { exact: true }).last().click(); await e.waitForTimeout(1200);
 console.log('A list', flat(await e.locator('main').innerText()).slice(0, 900));

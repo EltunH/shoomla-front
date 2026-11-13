@@ -19,7 +19,7 @@ const block = (p, label) =>
     return b ? b.innerText.split('\n').map((t) => t.trim()).filter(Boolean) : null;
   }, label);
 async function toPlantings(p) {
-  if (width < 960) { await p.locator('button:visible').first().click(); await p.waitForTimeout(500); }
+  if (width < 820) { await p.locator('button:visible').first().click(); await p.waitForTimeout(500); }
   await p.locator('.agri-nav', { hasText: 'Əkmələr' }).first().click();
   await p.waitForTimeout(900);
   const idare = p.getByRole('button', { name: 'İdarə et ›' });

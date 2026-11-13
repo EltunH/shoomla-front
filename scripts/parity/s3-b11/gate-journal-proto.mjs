@@ -30,7 +30,7 @@ const setQ = async (p, v) => { await q(p).fill(v); await q(p).dispatchEvent('cha
 const jSel = (p, first) => (first === 'Tara — hamısı' ? p.locator('select').filter({ hasText: 'Tara — hamısı' }) : p.locator('select').filter({ has: p.locator('option[value="sayim"]') })).first();
 const clear = async (p) => { const b = p.getByRole('button', { name: 'Filtri təmizlə' }); if (await b.count()) { await b.click(); await p.waitForTimeout(300); } };
 async function setFarm(p, name) {
-  if (width < 960) { await p.locator('button:visible').first().click(); await p.waitForTimeout(400); }
+  if (width < 820) { await p.locator('button:visible').first().click(); await p.waitForTimeout(400); }
   await p.locator('button').filter({ has: p.locator('span', { hasText: /^(Quba Bağı|Şamaxı Bağı|Test|QA-Bağ|qa-bağ|QA-SEZON|QA-SEZON-2|Bütün bağlar)$/ }) }).first().click();
   await p.waitForTimeout(300);
   await p.locator('div.agri-row').filter({ has: p.locator('span', { hasText: new RegExp(`^${name}$`) }) }).first().click();

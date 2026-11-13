@@ -68,7 +68,7 @@ export async function openFin(browser, width = 1280, { email = LOGINS.sahib, mut
   await p.waitForTimeout(1500);
   if (noNav) return p;
   if (farm) await finFarm(p, farm);
-  if (width < 960) { await p.locator('button:visible').first().click(); await p.waitForTimeout(500); }
+  if (width < 820) { await p.locator('button:visible').first().click(); await p.waitForTimeout(500); }
   const nav = p.locator('.agri-nav', { hasText: 'Maliyyə' });
   if (!(await nav.count())) return p;
   await nav.click();

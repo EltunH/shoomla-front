@@ -20,7 +20,7 @@ async function open(opts = {}) {
   const p = await openFin(browser, width, { farm: opts.farm ?? 'Quba Bağı', noNav: true, mutate: cut(opts.price), email: opts.email });
   if (opts.farm !== undefined && opts.farm !== 'Quba Bağı') { /* farm picked by openFin only without noNav */ }
   if (opts.allFarms) await finFarm(p, 'Bütün bağlar');
-  if (width < 960) { await p.locator('button:visible').first().click(); await p.waitForTimeout(500); }
+  if (width < 820) { await p.locator('button:visible').first().click(); await p.waitForTimeout(500); }
   await p.locator('.agri-nav', { hasText: 'Materiallar' }).first().click();
   await p.waitForTimeout(900);
   return p;

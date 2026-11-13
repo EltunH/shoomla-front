@@ -78,7 +78,7 @@ try {
   }
   await protoNav(p, width, 'Materiallar & Anbar');
   if (farm) {
-    if (width < 960) { await p.locator('button:visible').first().click(); await wait(p, 400); }
+    if (width < 820) { await p.locator('button:visible').first().click(); await wait(p, 400); }
     await p.locator('button').filter({ has: p.locator('span', { hasText: /^(Quba Bağı|Şamaxı Bağı|Test|QA-Bağ|qa-bağ|QA-SEZON|QA-SEZON-2|Bütün bağlar)$/ }) }).first().click();
     await wait(p);
     await p.locator('div.agri-row').filter({ has: p.locator('span', { hasText: new RegExp(`^${farm}$`) }) }).first().click();

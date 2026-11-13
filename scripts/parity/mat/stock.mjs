@@ -42,7 +42,7 @@ const locRows = (p) =>
   p.evaluate(() => [...document.querySelectorAll('div')].filter((d) => d.offsetParent && getComputedStyle(d).paddingLeft === '48px').map((d) => { const s = getComputedStyle(d); return [d.innerText.replace(/\n+/g, ' | '), s.backgroundColor, s.padding]; }));
 
 async function setFarm(p, name) {
-  if (width < 960) { await p.locator('button:visible').first().click(); await p.waitForTimeout(400); }
+  if (width < 820) { await p.locator('button:visible').first().click(); await p.waitForTimeout(400); }
   await p.locator('button').filter({ has: p.locator('span', { hasText: /^(Quba Bağı|Şamaxı Bağı|Test|QA-Bağ|qa-bağ|QA-SEZON|QA-SEZON-2|Bütün bağlar)$/ }) }).first().click();
   await p.waitForTimeout(300);
   await p.locator('div.agri-row').filter({ has: p.locator('span', { hasText: new RegExp(`^${name}$`) }) }).first().click();

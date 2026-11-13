@@ -183,7 +183,7 @@ if (part === 'all' || part === 'save') {
   show('S5 field options after the save', await options(p, /^Material/));
   await dialog(p).getByRole('button', { name: 'İmtina' }).click();
   // Materials «Yararsız» — client-side navigation: a reload would reset the in-memory mock db.
-  if (width < 960) await p.getByRole('button', { name: /Menyu|menu/i }).first().click().catch(() => {});
+  if (width < 820) await p.getByRole('button', { name: /Menyu|menu/i }).first().click().catch(() => {});
   await p.locator('a[href="/materials"]').first().click();
   await p.waitForLoadState('networkidle');
   await p.waitForTimeout(1500);

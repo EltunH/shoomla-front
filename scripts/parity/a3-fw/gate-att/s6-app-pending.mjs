@@ -8,7 +8,7 @@ const width = Number(process.argv[2] ?? 1280);
 const browser = await chromium.launch();
 
 async function login(p, email) {
-  if (width < 960) {
+  if (width < 820) {
     await p.getByRole('button', { name: /menyu|Menyu|menu/i }).first().click().catch(() => {});
     await p.waitForTimeout(300);
   }

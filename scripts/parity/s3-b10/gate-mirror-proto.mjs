@@ -11,7 +11,7 @@ const mode = process.argv[5] ?? 'styles';
 const browser = await chromium.launch();
 const p = await openFin(browser, width, { email: LOGINS[role], noNav: true });
 if (farm !== '-') await finFarm(p, farm);
-const openNav = async () => { if (width < 960) { await p.locator('button:visible').first().click(); await p.waitForTimeout(500); } };
+const openNav = async () => { if (width < 820) { await p.locator('button:visible').first().click(); await p.waitForTimeout(500); } };
 await openNav();
 const nav = p.locator('.agri-nav', { hasText: 'Materiallar' });
 show('nav Materiallar', await nav.count());

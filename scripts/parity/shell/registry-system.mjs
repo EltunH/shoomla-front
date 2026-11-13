@@ -461,7 +461,7 @@ async function settingsMonth(p) {
 
 /** Read-only role: sign out, sign in as the owner's «Mühasib» test user (Reyestr = Baxır), dump the three tabs. */
 async function readOnly(p) {
-  if (width < 960) { await p.locator('button:visible').first().click(); await wait(p, 400); }
+  if (width < 820) { await p.locator('button:visible').first().click(); await wait(p, 400); }
   await p.locator('.agri-nav', { hasText: 'Çıxış' }).click();
   await wait(p, 600);
   await p.locator('input').first().fill('test@agroshefa.az');

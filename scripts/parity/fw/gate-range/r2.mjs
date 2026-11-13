@@ -65,7 +65,7 @@ async function farm(p, name) {
 }
 async function nav(p, label) {
   if (P) return protoNav(p, width, label);
-  if (width < 960) { await p.getByRole('button', { name: /menyu|Menyu|naviq/i }).first().click().catch(() => {}); await pause(p, 400); }
+  if (width < 820) { await p.getByRole('button', { name: /menyu|Menyu|naviq/i }).first().click().catch(() => {}); await pause(p, 400); }
   await p.getByRole('link', { name: label }).first().click();
   await pause(p, 900);
 }
@@ -107,7 +107,7 @@ const tabState = (p) => p.evaluate(() => [...document.querySelectorAll('button')
 
 async function logoutLogin(p, email) {
   if (P) {
-    if (width < 960) { await p.locator('button:visible').first().click(); await pause(p, 400); }
+    if (width < 820) { await p.locator('button:visible').first().click(); await pause(p, 400); }
     await p.locator('.agri-nav', { hasText: 'Çıxış' }).click();
     await pause(p, 800);
     await p.locator('input').first().fill(email);
@@ -116,7 +116,7 @@ async function logoutLogin(p, email) {
     await protoNav(p, width, 'Sahə işləri');
     return;
   }
-  if (width < 960) { await p.getByRole('button', { name: /menyu|Menyu|naviq/i }).first().click().catch(() => {}); await pause(p, 400); }
+  if (width < 820) { await p.getByRole('button', { name: /menyu|Menyu|naviq/i }).first().click().catch(() => {}); await pause(p, 400); }
   await p.getByRole('button', { name: 'Çıxış' }).first().click();
   await pause(p, 1200);
   show('   after logout at', new URL(p.url()).pathname);

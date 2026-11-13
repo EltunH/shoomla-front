@@ -27,7 +27,7 @@ const measure = (p) =>
 
 async function protoRun() {
   const p = await openFin(browser, width, { tab: 'Maya', farm: 'QA-SEZON' });
-  if (width < 960) { await p.locator('button:visible').first().click(); await p.waitForTimeout(500); }
+  if (width < 820) { await p.locator('button:visible').first().click(); await p.waitForTimeout(500); }
   await p.locator('.agri-nav', { hasText: 'Əkmələr' }).first().click();
   await p.waitForTimeout(900);
   await p.getByRole('button', { name: 'İdarə et ›' }).first().click();

@@ -22,3 +22,25 @@ test('B-4: the phone logo mark is 30px, 10px after the menu button', async () =>
   expect(markLink).toHaveClass('ms-1', 'md:hidden');
   expect(markLink?.querySelector('img')).toHaveClass('size-[30px]');
 });
+
+test('gate G-4: collapsed sidebar rows keep the 12px padding, so the icon stays at the prototype x', async () => {
+  signInAs('sahib@shoomla.az');
+  const view = renderApp(MODULE_PATHS.orchards);
+  await view.user.click(await screen.findByRole('button', { name: t('shell.collapseNav') }));
+  const link = await screen.findByRole('link', { name: t('shell.nav.orchards') });
+  expect(link).toHaveClass('px-3');
+  expect(link).not.toHaveClass('px-0', 'justify-center');
+  // Expand again (the state is persisted); the phone menu button has the same name, so pick by `aria-pressed`.
+  await view.user.click(screen.getByRole('button', { name: t('shell.expandNav'), pressed: true }));
+});
+
+test('gate G-5: the sidebar width change is animated over 180ms', async () => {
+  signInAs('sahib@shoomla.az');
+  renderApp(MODULE_PATHS.orchards);
+  const link = await screen.findByRole('link', { name: t('shell.nav.orchards') });
+  expect(link.closest('aside')).toHaveClass(
+    'transition-[width]',
+    'duration-[180ms]',
+    'ease-[ease]',
+  );
+});

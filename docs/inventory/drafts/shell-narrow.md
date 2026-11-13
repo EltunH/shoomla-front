@@ -1,6 +1,6 @@
 # Inventory: app shell at 820-959 px and the top bar boxes (follow-up F-B12-5)
 
-Status: draft (2026-11-13, session 13, built, awaiting gate round 1)
+Status: draft (2026-11-13, session 13, gate round 1 fixes applied, awaiting round 2)
 Gate: docs/inventory/gates/shell-narrow.md
 Scope: follow-up F-B12-5 (`task_plan.md`, gate F-B12-2 round 2 G-8): «at 820-959 px the app sidebar leaves the content
 524 wide against the prototype's 696 (narrow rail, content x 95 against 267)». Prototype: header P:163-236, `R.aside`
@@ -49,33 +49,46 @@ device toggle (74 wide, AR-27), which the app does not build, so the controls be
 
 ## Behaviour table
 
-| id  | input / state                            | expected                                                                   | source         |
-| --- | ---------------------------------------- | -------------------------------------------------------------------------- | -------------- |
-| B-1 | 820-959 px, sidebar not collapsed        | aside 236, main padding 26px 30px, content x 266                           | P:8519, P:8546 |
-| B-2 | sidebar toggle at 820-959, then again    | collapses to 64 (desktop rule, not the phone menu); second click 236       | P:16743        |
-| B-3 | any width, any role                      | avatar group has a 6px start padding: the bell ends 22px before the avatar | P:230          |
-| B-4 | below 820 px                             | logo tile 30 × 30, 10px after the menu button; farm button at x 92         | P:171, P:8538  |
-| B-5 | 820-907 px (prototype), 820-863 px (app) | the bell shrinks to 20 wide (no `flex:none` on it)                         | P:226          |
-| B-6 | Operator, Aqronom (no bell)              | the avatar group keeps the same padding                                    | P:230, P:16879 |
+| id  | input / state                                                                                         | expected                                                                   | source                             |
+| --- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ---------------------------------- |
+| B-1 | 820-959 px, sidebar not collapsed                                                                     | aside 236, main padding 26px 30px, content x 266                           | P:8519, P:8546                     |
+| B-2 | sidebar toggle at 820-959, then again                                                                 | collapses to 64 (desktop rule, not the phone menu); second click 236       | P:16743                            |
+| B-3 | any width, any role                                                                                   | avatar group has a 6px start padding: the bell ends 22px before the avatar | P:230                              |
+| B-4 | below 820 px                                                                                          | logo tile 30 × 30, 10px after the menu button; farm button at x 92         | P:171, P:8538                      |
+| B-5 | 820-907 px (prototype), 820-863 px (app)                                                              | the bell shrinks to 20 wide (no `flex:none` on it)                         | P:226                              |
+| B-6 | Operator, Aqronom (the app hides the bell, owner answer N3 a; the prototype shows it without a badge) | the avatar group keeps the same padding                                    | P:230; N3 a (MORNING_QUESTIONS.md) |
+| B-7 | collapsed sidebar                                                                                     | each row keeps `padding:10px 12px`: row 39 × 39 at x 12, icon at x 24      | P:8606                             |
+| B-8 | sidebar toggle                                                                                        | the width changes over .18s ease                                           | P:8546                             |
+| B-9 | reload or a phone-width round trip while collapsed                                                    | prototype: expanded again (not stored); app: stays collapsed (Q107 a)      | P:6955                             |
 
-Tests: `src/test/shellTopBar.test.tsx` (B-3, B-4; both seen red before the code, 2026-11-13). B-1, B-2, B-5: no code
-changed, measured live above.
+Tests: `src/test/shellTopBar.test.tsx` (B-3, B-4, and B-7, B-8 from gate G-4, G-5; each seen red before its code,
+2026-11-13). B-1, B-2, B-5: no code changed, measured live above. Live B-7 after the fix
+(`gate-narrow-collapse.mjs proto|app 820 959`): rows 39 × 39 at x 12, padding 10px 12px, icon x 24 on both.
 
 ## Elements
 
-| id  | element                                                | prototype     | status   | where / why (app)                                                                                                    |
-| --- | ------------------------------------------------------ | ------------- | -------- | -------------------------------------------------------------------------------------------------------------------- |
-| I-1 | sidebar width at 820-959 (not collapsed)               | P:8546        | built    | src/app/layout/AppLayout.tsx:47 (`w-[236px]`); 236 / 266 on both at 820, 900, 959                                    |
-| I-2 | sidebar toggle at 820-959 collapses to 64, again 236   | P:16743       | built    | src/app/layout/AppLayout.tsx:47 (`w-16`), src/app/layout/TopBar.tsx:40; 64 and content 696 / 835 on both             |
-| I-3 | avatar group start padding 6px                         | P:230         | built    | src/app/layout/TopBar.tsx:86 (`ps-1.5`); language and bell x equal at 1280, 1024, 959, 390                           |
-| I-4 | phone logo tile 30 × 30, 10px after the menu button    | P:171, P:8538 | built    | src/app/layout/TopBar.tsx:48 (`ms-1`, `size-[30px]`); farm button x 92 on both                                       |
-| I-5 | device toggle and the page it widens to 908 at 820-907 | P:221-224     | n-a      | owner answer AR-27 (`docs/OWNER_QUESTIONS_2026-11-03.md`): prototype tooling, not built; without it the app row fits |
-| I-6 | bell squeezed to 20 wide when the row is short         | P:226         | deferred | owner Q106 open, default a applied (as the prototype rule; app band 820-863); src/app/layout/TopBar.tsx:72           |
+| id   | element                                                          | prototype         | status   | where / why (app)                                                                                                                                                                               |
+| ---- | ---------------------------------------------------------------- | ----------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| I-1  | sidebar width at 820-959 (not collapsed)                         | P:8546            | built    | src/app/layout/AppLayout.tsx:47 (`w-[236px]`); 236 / 266 on both at 820, 900, 959                                                                                                               |
+| I-2  | sidebar toggle at 820-959 collapses to 64, again 236             | P:16743           | built    | src/app/layout/AppLayout.tsx:47 (`w-16`), src/app/layout/TopBar.tsx:40; 64 and content 696 / 835 on both                                                                                        |
+| I-3  | avatar group start padding 6px                                   | P:230             | built    | src/app/layout/TopBar.tsx:86 (`ps-1.5`); language and bell x equal at 1280, 1024, 959, 390                                                                                                      |
+| I-4  | phone logo tile 30 × 30, 10px after the menu button              | P:171, P:8538     | built    | src/app/layout/TopBar.tsx:48 (`ms-1`, `size-[30px]`); farm button x 92 on both                                                                                                                  |
+| I-5  | device toggle and the page it widens to 908 at 820-907           | P:221-224         | n-a      | owner answer AR-27 (`docs/OWNER_QUESTIONS_2026-11-03.md`): prototype tooling, not built; without it the app row fits                                                                            |
+| I-6  | bell squeezed to 20 wide when the row is short                   | P:226             | deferred | owner Q106 open, default a applied (as the prototype rule; app band 820-863); src/app/layout/TopBar.tsx:72                                                                                      |
+| I-7  | search box width above 1024 px (app 287.2 against 255.2 at 1280) | P:8539, P:221-224 | n-a      | owner answer AR-27: the room of the device toggle the app does not build is shared by the search box and the spacer; language, bell and avatar x equal (gate G-2); src/app/layout/TopBar.tsx:53 |
+| I-8  | collapsed sidebar row padding 10px 12px (icon x 24)              | P:8606            | built    | src/app/layout/SidebarNav.tsx:85 (`itemClasses`, `px-3` at :14); gate G-4                                                                                                                       |
+| I-9  | sidebar width transition .18s ease                               | P:8546            | built    | src/app/layout/AppLayout.tsx:46 (`transition-[width] duration-[180ms] ease-[ease]`); gate G-5                                                                                                   |
+| I-10 | sidebar toggle hover: brightness filter on a transparent button  | P:30-34, P:169    | n-a      | the app gives every button variant its own hover (`wiki/design/Design System.md:316`, IconButton `ghost` `hover:bg-divider`, src/shared/ui/IconButton.tsx:10); gate G-6 nit kept                |
+| I-11 | collapsed state not stored (a reload expands the sidebar)        | P:6955            | deferred | owner Q107 open, default a applied (the app keeps the state in `shoomla.nav`); src/app/layout/useNavStore.ts:18; gate G-7                                                                       |
 
 ## Notes
 
 - 820-959 prototype measurements filed earlier through the old helper were re-run on 2026-11-13; corrections are in
   docs/inventory/gates/land-ledger-geo.md («Correction 2026-11-13»), docs/inventory/gates/land-empty-card.md (same) and
   docs/inventory/drafts/land-kpi-narrow.md.
+- Gate G-1: the same «first visible button below 960» click sat in 44 lines of other saved prototype scripts
+  (`scripts/parity/**`, e.g. `fin-a/lib.mjs`, `mat/stock.mjs`, `s3-b12/roles-proto.mjs`); all moved to `< 820`
+  (2026-11-13). No filed result other than the land ones above cites a prototype width of 820-959 (grep of
+  `docs/inventory`, `wiki`, `MORNING_QUESTIONS.md`); results measured at other widths are not affected.
 - The land page header at 820 is 62 high in the prototype against 46 in the app: the prototype has a third button
   «İxrac» (audit LND-01, S3 B18, pending), which wraps the row. Not a shell difference.

@@ -35,7 +35,7 @@ async function openAs(browser, email = 'sahib@agroshefa.az') {
   await p.locator('input').first().fill(email);
   await p.getByRole('button', { name: 'Daxil ol' }).click();
   await p.waitForTimeout(1500);
-  if (width < 960) { await p.locator('button:visible').first().click(); await p.waitForTimeout(500); }
+  if (width < 820) { await p.locator('button:visible').first().click(); await p.waitForTimeout(500); }
   await p.locator('.agri-nav', { hasText: 'Reyestr' }).click();
   await p.waitForTimeout(800);
   return p;

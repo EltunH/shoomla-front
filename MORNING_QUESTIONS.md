@@ -1070,16 +1070,17 @@ sezon@shoomla.az en`).
   (all columns reachable, a scrollbar under the ledger); c) below that width show the phone cards instead of the
   ledger.
 
-### Q105 - F-B12-4: the land KPI card «Ümumi ağac (tutum)» at about 910-940 and 965-1025 px (inventory land-kpi-narrow I-1)
+### Q105 - F-B12-4: the land KPI card «Ümumi ağac (tutum)» at about 820-855 and 961-1027 px (inventory land-kpi-narrow I-1)
 
 - Added 2026-11-12 (`docs/inventory/drafts/land-kpi-narrow.md`; script `scripts/parity/s3-b12/kpi-row-1024.mjs
 proto|app [width]`).
 - The KPI cards are 136 px wide at 1024. The prototype label «Ümumi ağac» (P:10861) wraps to 2 lines; the app label
   «Ümumi ağac (tutum)» (owner Q13) wraps to 3, so the whole KPI row is 102 high against the prototype's 94 and the
-  ledger starts 8 px lower. Re-measured 2026-11-13 (fixed parity helper): differs at 965-1025 px (94 / 102) and at
-  910-940 px (112 or 108 / 122, 10-14 px higher); equal at 820-905 (both 122), 945-960 (both 108) and from 1030 (both 94).
+  ledger starts 8 px lower. Re-measured 2026-11-13 on the same texts on both sides (gate land-kpi-narrow G-1): the
+  label makes the row 8 px higher at about 961-1027 px (102 / 94) and 4 px higher at about 820-855 px (126 / 122);
+  equal at 860-960 and from 1028.
 - No OQ in `docs/OWNER_QUESTIONS_2026-11-03.md` covers the label length; Q13 chose the words, not the wrap.
-- Default (applied): a) keep the Q13 label, the row is 8-14 px higher in those two bands only. Alternatives: b) «Ümumi
+- Default (applied): a) keep the Q13 label, the row is 4 or 8 px higher in those two bands only. Alternatives: b) «Ümumi
   ağac» on the card with «tutum» in a hint (as the prototype word); c) a shorter label you prefer.
 
 ### Q106 - F-B12-5: the bell in the top bar on a narrow desktop window, 820-863 px (inventory shell-narrow I-6)
@@ -1093,3 +1094,21 @@ proto|app [width]`).
 - No OQ in `docs/OWNER_QUESTIONS_2026-11-03.md` covers it (AR-27 is only the preview switch).
 - Default (applied): a) as the prototype rule, the bell shrinks. Alternatives: b) the search box shrinks instead and
   the bell stays 36 px; c) the search box is hidden below 864 px.
+
+### Q107 - F-B12-5: the folded sidebar after a page reload (inventory shell-narrow I-11)
+
+- Added 2026-11-13 (gate shell-narrow G-7; script `scripts/parity/s3-b12/gate-narrow-collapse-reload.mjs`).
+- When the user folds the sidebar to the icon rail, the app remembers it: after a reload it is still folded (built in
+  the first shell phase as a personal setting). The prototype does not remember it: a reload opens the sidebar again
+  (P:6955).
+- No OQ in `docs/OWNER_QUESTIONS_2026-11-03.md` covers it.
+- Default (applied): a) the app keeps remembering it. Alternative: b) as the prototype, every reload opens the sidebar.
+
+### Q108 - process: builder corrections inside an old gate report (gate shell-narrow G-8)
+
+- Added 2026-11-13. A parity helper bug made two old gate reports carry wrong prototype numbers at 820-959 px
+  (`docs/inventory/gates/land-ledger-geo.md`, `land-empty-card.md`). The builder added a dated section «Correction
+  2026-11-13» at the end of each and left the gate's own text untouched; the new gate re-ran both corrections and found
+  them true.
+- Default (applied): a) allowed in this form (dated section at the end, original text untouched, re-checked by the
+  next gate). Alternative: b) the builder never writes in a gate report; corrections go only to the new inventory.

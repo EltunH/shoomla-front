@@ -9,7 +9,7 @@ const width = Number(process.argv[3] ?? 1280);
 const show = (tag, v) => console.log(`${tag}: ${JSON.stringify(v)}`);
 const browser = await chromium.launch();
 const toMat = async (p) => {
-  if (width < 960) { await p.locator('button:visible').first().click(); await p.waitForTimeout(500); }
+  if (width < 820) { await p.locator('button:visible').first().click(); await p.waitForTimeout(500); }
   const nav = p.locator('.agri-nav', { hasText: 'Materiallar & Anbar' });
   if (!(await nav.count())) return false;
   await nav.click();

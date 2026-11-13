@@ -82,7 +82,7 @@ export function SidebarNav({ onNavigate, isCollapsed = false }: SidebarNavProps)
                 to={MODULE_PATHS[module]}
                 end={module === 'dashboard'}
                 onClick={onNavigate}
-                className={(state) => cn(itemClasses(state), isCollapsed && 'justify-center px-0')}
+                className={itemClasses}
                 {...(isCollapsed ? { 'aria-label': label, title: label } : {})}
               >
                 <Icon aria-hidden className="size-[19px] shrink-0" />
