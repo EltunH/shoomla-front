@@ -1,0 +1,38 @@
+{
+ "orchards": [
+  [
+   "267,329 982x42 bg rgb(240, 253, 244) pad 13px 16px gap 10px bt 0px rgb(15, 23, 42) bb 0px rgb(15, 23, 42) r 0px m 0px",
+   "svg 16x16 rgb(22, 163, 74) x283",
+   "«Quba Bağı» 13.5px/800 rgb(21, 128, 61) ls normal tt none x309 r377",
+   "«Alma · Şaftalı · Nar» 11.5px/400 rgb(148, 163, 184) ls normal tt none x387 r486",
+   "«8 kvartal · 21,3 ha · 18 262 ağac» 11.5px/600 rgb(148, 163, 184) ls normal tt none x1052 r1233"
+  ],
+  [
+   "267,910 982x49 bg rgb(240, 253, 244) pad 13px 16px gap 10px bt 7px rgb(238, 242, 246) bb 0px rgb(15, 23, 42) r 0px m 0px",
+   "svg 16x16 rgb(22, 163, 74) x283",
+   "«Şamaxı Bağı» 13.5px/800 rgb(21, 128, 61) ls normal tt none x309 r389",
+   "«Üzüm» 11.5px/400 rgb(148, 163, 184) ls normal tt none x399 r431",
+   "«2 kvartal · 7,5 ha · 25 072 ağac» 11.5px/600 rgb(148, 163, 184) ls normal tt none x1059 r1233"
+  ]
+ ],
+ "groups": [
+  [
+   "267,371 982x33 bg rgb(241, 245, 249) pad 8px 16px gap 9px bt 1px rgb(229, 234, 240) bb 1px rgb(229, 234, 240) r 0px m 0px",
+   "svg 15x15 rgb(100, 116, 139) x283",
+   "«ALMA BAĞI» 11.5px/700 rgb(51, 65, 85) ls 0.575px tt uppercase x307 r377",
+   "«4 kvartal · 9,8 ha · 15 322 ağac» 11px/600 rgb(148, 163, 184) ls normal tt none x1067 r1233"
+  ],
+  [
+   "267,371 982x33 bg rgb(241, 245, 249) pad 8px 16px gap 9px bt 1px rgb(229, 234, 240) bb 1px rgb(229, 234, 240) r 0px m 0px",
+   "svg 15x15 rgb(100, 116, 139) x283",
+   "«ALMA BAĞI» 11.5px/700 rgb(51, 65, 85) ls 0.575px tt uppercase x307 r377",
+   "«4 kvartal · 9,8 ha · 15 322 ağac» 11px/600 rgb(148, 163, 184) ls normal tt none x1067 r1233"
+  ],
+  [
+   "267,616 982x41 bg rgb(241, 245, 249) pad 8px 16px gap 9px bt 9px rgb(255, 255, 255) bb 1px rgb(229, 234, 240) r 0px m 0px",
+   "svg 15x15 rgb(100, 116, 139) x283",
+   "«ŞAFTALI BAĞI» 11.5px/700 rgb(51, 65, 85) ls 0.575px tt uppercase x307 r393",
+   "«3 kvartal · 11,4 ha · 2 940 ağac» 11px/600 rgb(148, 163, 184) ls normal tt none x1067 r1233"
+  ]
+ ]
+}

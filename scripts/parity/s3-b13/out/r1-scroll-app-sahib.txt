@@ -1,0 +1,10 @@
+820: 834 / 820 | 39 past: SPAN@main right 1097 "AÇ" ; SPAN@main right 1097 ""
+850: 850 / 850 | 37 past: SPAN@main right 1097 "AÇ" ; SPAN@main right 1097 ""
+880: 880 / 880 | 28 past: SPAN@main right 1097 "AÇ" ; SPAN@main right 1097 ""
+900: 900 / 900 | 28 past: SPAN@main right 1097 "AÇ" ; SPAN@main right 1097 ""
+960: 960 / 960 | 19 past: SPAN@main right 1097 "AÇ" ; SPAN@main right 1097 ""
+1024: 1024 / 1024 | 19 past: SPAN@main right 1097 "AÇ" ; SPAN@main right 1097 ""
+1100: 1100 / 1100
+1128: 1128 / 1128
+1200: 1200 / 1200
+1280: 1280 / 1280

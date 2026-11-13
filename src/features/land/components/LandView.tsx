@@ -47,7 +47,9 @@ export function LandView() {
         canOpenDetail={canOpenDetail}
         onCreate={onCreate}
       />
-      {canOpenDetail && <ArchivedParcels farmIds={scopeIds} canWrite={canWrite} />}
+      {canOpenDetail && (
+        <ArchivedParcels farms={scope} isAllFarms={farm === null} canWrite={canWrite} />
+      )}
       {canOpenDetail && <LakesCard farmIds={scopeIds} />}
       {create.wizard}
     </>

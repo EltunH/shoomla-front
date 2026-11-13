@@ -1,0 +1,34 @@
+switcher before: Bağ seçimi: Quba Bağı
+switcher options: [
+ "Quba Bağı\nBağ"
+]
+NO OPTION: Bütün bağlar
+switcher after: Bağ seçimi: Quba Bağı
+url: /field-work
+title: [
+ "Sahə işləri"
+]
+callouts: []
+notices: []
+buttons: [
+ "İmport 925,100 93x34 disabled=true",
+ "İxrac 1028,100 83x34 disabled=true",
+ "Yeni iş qeydi 1121,100 129x34 disabled=false",
+ "Jurnal 267,157 71x31 disabled=false",
+ "Davamiyyət tabeli 338,157 142x31 disabled=false"
+]
+kpis: []
+bars: []
+tableVisible: false
+phoneHeads: []
+cards: 0
+firstCards: []
+more: []
+links: 0
+archive: []
+lakes: []
+skeletons: 0
+errors: []
+scroll: 1280 / 1280
+requests: []
+console: []

@@ -1,0 +1,49 @@
+switcher before: Bağ seçimi: Test Bağı
+switcher options: [
+ "Bütün bağlar\nTəşkilat",
+ "Test Bağı\nBağ"
+]
+switcher after: Bağ seçimi: Bütün bağlar
+url: /orchards
+title: [
+ "Bağlar & Torpaq"
+]
+callouts: []
+notices: [
+ "50,202 312x56 Bütün bağlar seçilib — bütün bağların cəmi, yalnız baxış. Kvartal əlavə etmək və dəyişmək üçün yuxarıdan bir bağ seçin."
+]
+buttons: [
+ "Filtr 14,135 362x38 disabled=true"
+]
+kpis: [
+ [
+  "14,319 362x294",
+  "175px 175px",
+  "14,319 175x88 Bağ 0",
+  "201,319 175x88 Kvartal 0",
+  "14,419 175x88 Ümumi sahə 0,0 ha",
+  "201,419 175x88 Ümumi ağac (tutum) 0",
+  "14,519 175x94 Mülkiyyət / İcarə Mülkiyyət 0% · İcarə 100%"
+ ]
+]
+bars: [
+ "tenure-own 0 of 143 rgb(22, 163, 74)",
+ "tenure-lease 143 of 143 rgb(56, 189, 248)"
+]
+tableVisible: false
+phoneHeads: []
+cards: 0
+firstCards: []
+more: []
+links: 0
+archive: []
+lakes: [
+ "14,631 362x119 Göllər & Suvarma — hansı göl hansı ərazini suvarır Göllər bölməsi → Hələ göl yoxdur — «Göllər bölməsi →» ilə əlavə edin."
+]
+skeletons: 0
+errors: []
+scroll: 390 / 390
+requests: [
+ "/farms/rollup"
+]
+console: []

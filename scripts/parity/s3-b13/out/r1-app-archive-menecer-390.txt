@@ -1,0 +1,51 @@
+archived f1k4: url /orchards
+archived f2k1: url /orchards
+all, closed {
+ "kpi": "Bağ 2 Kvartal 6 Ümumi sahə 14,0 ha Ümumi ağac (tutum) 24 688 Mülkiyyət / İcarə Mülkiyyət 43% · İcarə 57%",
+ "heads": [],
+ "archive": {
+  "summary": "Arxiv · 2 hesabatda qalır · siyahıda yox",
+  "summaryStyle": "15,1566 360x40 13.5px/600 rgb(51, 65, 85) bg rgba(0, 0, 0, 0) pad 12px 16px mt 0px",
+  "card": "14,1565 362x42 16px/400 rgb(15, 23, 42) bg rgb(255, 255, 255) pad 0px mt 14px",
+  "open": false,
+  "rows": [
+   " | 15,1607 360x40 16px/400 rgb(15, 23, 42) bg rgba(0, 0, 0, 0) pad 12px 16px mt 0px",
+   " | 15,1647 360x41 16px/400 rgb(15, 23, 42) bg rgba(0, 0, 0, 0) pad 12px 16px mt 0px"
+  ],
+  "restore": [],
+  "title": "31,1619 150x16 13px/600 rgb(51, 65, 85) bg rgba(0, 0, 0, 0) pad 0px mt 0px"
+ }
+}
+all, open {
+ "kpi": "Bağ 2 Kvartal 6 Ümumi sahə 14,0 ha Ümumi ağac (tutum) 24 688 Mülkiyyət / İcarə Mülkiyyət 43% · İcarə 57%",
+ "heads": [],
+ "archive": {
+  "summary": "Arxiv · 2 hesabatda qalır · siyahıda yox",
+  "summaryStyle": "15,627 360x40 13.5px/600 rgb(51, 65, 85) bg rgba(0, 0, 0, 0) pad 12px 16px mt 0px",
+  "card": "14,626 362x124 16px/400 rgb(15, 23, 42) bg rgb(255, 255, 255) pad 0px mt 14px",
+  "open": true,
+  "rows": [
+   "Şaftalı bağı · 1-ci kvartal | 15,668 360x40 16px/400 rgb(15, 23, 42) bg rgba(0, 0, 0, 0) pad 12px 16px mt 0px",
+   "Üzüm bağı · 1-ci parsel | 15,708 360x41 16px/400 rgb(15, 23, 42) bg rgba(0, 0, 0, 0) pad 12px 16px mt 0px"
+  ],
+  "restore": [],
+  "title": "31,680 150x16 13px/600 rgb(51, 65, 85) bg rgba(0, 0, 0, 0) pad 0px mt 0px"
+ }
+}
+one orchard {
+ "kpi": "Bağ 1 Kvartal 3 Ümumi sahə 9,7 ha Ümumi ağac (tutum) 14 696 Mülkiyyət / İcarə Mülkiyyət 40% · İcarə 60%",
+ "heads": [],
+ "archive": {
+  "summary": "Arxiv · 1 hesabatda qalır · siyahıda yox",
+  "summaryStyle": "15,558 360x40 13.5px/600 rgb(51, 65, 85) bg rgba(0, 0, 0, 0) pad 12px 16px mt 0px",
+  "card": "14,557 362x111 16px/400 rgb(15, 23, 42) bg rgb(255, 255, 255) pad 0px mt 14px",
+  "open": true,
+  "rows": [
+   "Şaftalı bağı · 1-ci kvartal Geri qaytar | 15,599 360x68 16px/400 rgb(15, 23, 42) bg rgba(0, 0, 0, 0) pad 12px 16px mt 0px"
+  ],
+  "restore": [
+   "Geri qaytar"
+  ],
+  "title": "31,625 150x16 13px/600 rgb(51, 65, 85) bg rgba(0, 0, 0, 0) pad 0px mt 0px"
+ }
+}

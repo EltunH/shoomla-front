@@ -1,0 +1,77 @@
+header buttons: [
+ "Filtr 362x38 disabled=true"
+]
+blocks: [
+ "14,76 362x97 mt0px mb18px Bağlar & Torpaq Bağlar, kvartallar və onların sahəsi Filtr Tezliklə",
+ "14,191 362x78 mt0px mb14px Bütün bağlar seçilib — bütün bağların cəmi, yalnız baxış. Kvartal əlav",
+ "14,283 362x26 mt0px mb10px TERMİNOLOGİYA Kvartal Tezliklə Seksiya Tezliklə",
+ "14,319 362x294 mt0px mb14px Bağ 2 Kvartal 8 Ümumi sahə 20,7 ha Ümumi ağac (tutum) 43 288 Mülkiyyət",
+ "  14,319 175x88 mt0px mb0px Bağ 2",
+ "  201,319 175x88 mt0px mb0px Kvartal 8",
+ "  14,419 175x88 mt0px mb0px Ümumi sahə 20,7 ha",
+ "  201,419 175x88 mt0px mb0px Ümumi ağac (tutum) 43 288",
+ "  14,519 175x94 mt0px mb0px Mülkiyyət / İcarə Mülkiyyət 36% · İcarə 64%",
+ "14,627 362x1218 mt0px mb0px Quba Bağı 4 kvartal · 11,1 ha · 15 616 ağac ALMA BAĞI 3 kvartal · 9,7 ",
+ "  14,627 362x1218 mt0px mb0px Quba Bağı 4 kvartal · 11,1 ha · 15 616 ağac ALMA BAĞI 3 kvartal · 9,7 ",
+ "14,1863 362x126 mt18px mb0px Göllər & Suvarma — hansı göl hansı ərazini suvarır Göllər bölməsi → Gö"
+]
+orchard heads: [
+ "16,627 358x39 bt 0px rgb(15, 23, 42) m 2px 2px 11px pad 11px 13px bg rgb(240, 253, 244) r 11px | name 14px | Quba Bağı 4 kvartal · 11,1 ha · 15 616 ağac",
+ "16,1247 358x39 bt 0px rgb(15, 23, 42) m 22px 2px 11px pad 11px 13px bg rgb(240, 253, 244) r 11px | name 14px | Şamaxı Bağı 4 parsel · 9,6 ha · 27 672 ağac"
+]
+archive closed: null
+lakes: {
+ "box": "14,1863 362x126",
+ "text": [
+  "Göllər & Suvarma",
+  "— hansı göl hansı ərazini suvarır",
+  "Göllər bölməsi →",
+  "Göl №1",
+  "Göl №2"
+ ]
+}
+scrollWidth: 390 / 390
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('main').getByText(/^1-ci (kvartal|parsel)$/).first()[22m
+[2m    - locator resolved to <a data-discover="true" href="/orchards/f1k1" class="truncate text-control font-bold text-ink hover:underline">1-ci kvartal</a>[22m
+[2m  - attempting click action[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not visible[22m
+[2m    - retrying click action[22m
+[2m    - waiting 20ms[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not visible[22m
+[2m    - retrying click action[22m
+[2m      - waiting 100ms[22m
+[2m    58 × waiting for element to be visible, enabled and stable[22m
+[2m       - element is not visible[22m
+[2m     - retrying click action[22m
+[2m       - waiting 500ms[22m
+
+    at C:\Users\user\Desktop\Shoomla Front\scripts\parity\s3-b13\all-page.mjs:106:15 {
+  log: [
+    "  - waiting for locator('main').getByText(/^1-ci (kvartal|parsel)$/).first()",
+    '    - locator resolved to <a data-discover="true" href="/orchards/f1k1" class="truncate text-control font-bold text-ink hover:underline">1-ci kvartal</a>',
+    '  - attempting click action',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is not visible',
+    '    - retrying click action',
+    '    - waiting 20ms',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is not visible',
+    '    - retrying click action',
+    '      - waiting 100ms',
+    '    58 × waiting for element to be visible, enabled and stable',
+    '       - element is not visible',
+    '     - retrying click action',
+    '       - waiting 500ms'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.0

@@ -1,0 +1,26 @@
+== 1 all | Bütün bağlar
+# Quba Bağı
+  ALMA BAĞI shown 4
+  ŞAFTALI BAĞI shown 3
+  NAR BAĞI shown 1
+# Şamaxı Bağı
+  ÜZÜM BAĞI shown 2
+# QA-Bağ
+  ALMA BAĞI shown 1
+# QA-SEZON
+  ALMA BAĞI shown 10
+  ARMUD BAĞI shown 4 [Daha 2 kvartal göstər (2 qalıb)]
+  GILAS BAĞI shown 0 [Göstər — 8 kvartal]
+  ŞAFTALI BAĞI shown 0 [Göstər — 5 kvartal]
+  QOZ-FINDIQ BAĞI shown 0 [Göstər — 5 kvartal]
+  ALBALI BAĞI shown 0 [Göstər — 4 kvartal]
+== 2 double click «Daha 2 kvartal göstər (2 qalıb)» at y 428 → Bağlar & Torpaq | Bağlar, kvartallar və onların sahəsi | Filtr | İxrac | Kvartal əlavə et | QA-SEZON | › | Armud bağı | › | 5-ci kvartal | 5-ci kvartal · Armud | Əkmə qeyd et | Redaktə | Sil
+
+== 3a QA-SEZON
+
+== 3b all again
+
+== 4 reload: login screen
+== 4 after reload | Quba Bağı | İdarə paneli | Təşkilat üzrə ümumi göstəricilər | İxrac | Əldə olan pul | 5 185 ₼ | indi kassada real | Olacaq pul | −76 859 ₼ | əldə + alacaq − verəcək · hamısı yığılandan sonra | Mənfəət — 2026 | −8 469,50 ₼ | gəlir − xərc · təsdiqlənmiş | İşçilərə borc | 4 856 ₼ · 6 nəfər/briqada
+
+== 5 «Kvartal əlavə et» under all → Yeni kvartal Addım 1 / 4 · Alma bağı · 5-ci kvartal — Quba Bağı 1 Yer 2 Cərgələr 3 Seksiya 4 Material Alma bağı · 5-ci kvartal — Quba Bağı. Nömrə meyvə qrupu daxilində avtomatik verilir (sonuna əlavə). Bağ Quba Bağı Şamaxı Bağı Test QA-Bağ qa-bağ QA-SEZON QA-SEZON-2 Meyvə Cərgə arası (m) Ağac arası 

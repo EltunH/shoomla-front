@@ -1,0 +1,19 @@
+{
+ "orchards": [
+  [
+   "267,384 982x42 bg rgb(240, 253, 244) pad 0px gap normal bt 0px rgb(15, 23, 42) bb 0px rgb(15, 23, 42) r 0px m 0px",
+   "svg 16x16 rgb(22, 163, 74) x283",
+   "«Quba Bağı» 13.5px/800 rgb(21, 128, 61) ls normal tt none x309 r377",
+   "«Alma · Şaftalı» 11.5px/400 rgb(148, 163, 184) ls normal tt none x387 r458",
+   "«4 kvartal · 11,1 ha · 15 616 ağac» 11.5px/600 rgb(148, 163, 184) ls normal tt none x1052 r1233"
+  ],
+  [
+   "267,712 982x49 bg rgb(240, 253, 244) pad 0px gap normal bt 7px rgb(238, 242, 247) bb 0px rgb(15, 23, 42) r 0px m 0px",
+   "svg 16x16 rgb(22, 163, 74) x283",
+   "«Şamaxı Bağı» 13.5px/800 rgb(21, 128, 61) ls normal tt none x309 r390",
+   "«Üzüm · Alma» 11.5px/400 rgb(148, 163, 184) ls normal tt none x400 r469",
+   "«4 parsel · 9,6 ha · 27 672 ağac» 11.5px/600 rgb(148, 163, 184) ls normal tt none x1063 r1233"
+  ]
+ ],
+ "groups": []
+}

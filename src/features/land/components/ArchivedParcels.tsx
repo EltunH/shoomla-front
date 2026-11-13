@@ -50,15 +50,25 @@ function RestoreButton({ parcel, label }: { parcel: Parcel; label: string }) {
   );
 }
 
+type ArchivedRowProps = {
+  parcel: Parcel;
+  /** Under «Bütün bağlar»: whose parcel it is (prototype sub-line «{orchard} · arxivə: …», P:864). */
+  farmName: string | undefined;
+  canWrite: boolean;
+};
+
 /** One archived parcel, in its own orchard's words (owner N5 a). */
-function ArchivedRow({ parcel, canWrite }: { parcel: Parcel; canWrite: boolean }) {
+function ArchivedRow({ parcel, farmName, canWrite }: ArchivedRowProps) {
   const { t } = useTranslation();
   const label = useParcelLabel(parcel.farmId)(parcel);
   const productName = useProductName(parcel.farmId);
   return (
     <li className="flex items-center justify-between gap-3 border-t border-divider px-4 py-3 first:border-t-0">
-      <span className="text-body font-semibold text-ink-2">
-        {t('land.group', { product: productName(parcel.productId) })} · {label}
+      <span className="flex flex-col gap-[3px]">
+        <span className="text-body font-semibold text-ink-2">
+          {t('land.group', { product: productName(parcel.productId) })} · {label}
+        </span>
+        {farmName && <span className="text-badge text-subtle">{farmName}</span>}
       </span>
       {canWrite && <RestoreButton parcel={parcel} label={label} />}
     </li>
@@ -70,10 +80,18 @@ function ArchivedRow({ parcel, canWrite }: { parcel: Parcel; canWrite: boolean }
  * collapsed by default. Reason and who/when are not in the API yet (L-24). Renders nothing while loading or when the
  * archive is empty: it is a secondary section below the list.
  */
-export function ArchivedParcels({ farmIds, canWrite }: { farmIds: string[]; canWrite: boolean }) {
+export function ArchivedParcels({
+  farms,
+  isAllFarms,
+  canWrite,
+}: {
+  farms: { id: string; name: string }[];
+  isAllFarms: boolean;
+  canWrite: boolean;
+}) {
   const { t } = useTranslation();
   const queries = useQueries({
-    queries: farmIds.map((farmId) => allParcelsQueryOptions(farmId, 'ARCHIVED')),
+    queries: farms.map((farm) => allParcelsQueryOptions(farm.id, 'ARCHIVED')),
   });
 
   const failed = queries.filter((query) => query.isError);
@@ -102,7 +120,14 @@ export function ArchivedParcels({ farmIds, canWrite }: { farmIds: string[]; canW
         </summary>
         <ul className="border-t border-divider">
           {parcels.map((parcel) => (
-            <ArchivedRow key={parcel.id} parcel={parcel} canWrite={canWrite} />
+            <ArchivedRow
+              key={parcel.id}
+              parcel={parcel}
+              farmName={
+                isAllFarms ? farms.find((farm) => farm.id === parcel.farmId)?.name : undefined
+              }
+              canWrite={canWrite}
+            />
           ))}
         </ul>
       </details>

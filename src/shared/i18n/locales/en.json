@@ -252,7 +252,7 @@
   "land": {
     "subtitle": "Orchards, quarters and their area",
     "add": "Add {{term}}",
-    "allFarmsNotice": "All orchards are selected. Land is kept per orchard — select one above to see or add to the list.",
+    "allFarmsDetailNotice": "All orchards are selected. To open a kvartal, choose its orchard at the top.",
     "allFarmsViewOnly": "All orchards are selected — the total of every orchard, view only. To add or change a kvartal, choose one orchard at the top.",
     "kpi": {
       "area": "Total area",

@@ -1,0 +1,63 @@
+archived f2k1: url /orchards
+archived f2k2: url /orchards
+archived f2k3: url /orchards
+archived f2k4: url /orchards
+all, closed {
+ "kpi": "Bağ 1 Kvartal 4 Ümumi sahə 11,1 ha Ümumi ağac (tutum) 15 616 Mülkiyyət / İcarə Mülkiyyət 48% · İcarə 52%",
+ "heads": [
+  "ALMA BAĞI 3 kvartal · 9,7 ha · 14 696 ağac",
+  "ŞAFTALI BAĞI 1 kvartal · 1,4 ha · 920 ağac"
+ ],
+ "archive": {
+  "summary": "Arxiv · 4 hesabatda qalır · siyahıda yox",
+  "summaryStyle": "267,728 982x40 13.5px/600 rgb(51, 65, 85) bg rgba(0, 0, 0, 0) pad 12px 16px mt 0px",
+  "card": "266,727 984x42 16px/400 rgb(15, 23, 42) bg rgb(255, 255, 255) pad 0px mt 14px",
+  "open": false,
+  "rows": [
+   " | 267,769 982x40 16px/400 rgb(15, 23, 42) bg rgba(0, 0, 0, 0) pad 12px 16px mt 0px",
+   " | 267,809 982x41 16px/400 rgb(15, 23, 42) bg rgba(0, 0, 0, 0) pad 12px 16px mt 0px",
+   " | 267,850 982x41 16px/400 rgb(15, 23, 42) bg rgba(0, 0, 0, 0) pad 12px 16px mt 0px",
+   " | 267,891 982x41 16px/400 rgb(15, 23, 42) bg rgba(0, 0, 0, 0) pad 12px 16px mt 0px"
+  ],
+  "restore": [],
+  "title": "283,781 143x16 13px/600 rgb(51, 65, 85) bg rgba(0, 0, 0, 0) pad 0px mt 0px"
+ }
+}
+all, open {
+ "kpi": "Bağ 1 Kvartal 4 Ümumi sahə 11,1 ha Ümumi ağac (tutum) 15 616 Mülkiyyət / İcarə Mülkiyyət 48% · İcarə 52%",
+ "heads": [
+  "ALMA BAĞI 3 kvartal · 9,7 ha · 14 696 ağac",
+  "ŞAFTALI BAĞI 1 kvartal · 1,4 ha · 920 ağac"
+ ],
+ "archive": {
+  "summary": "Arxiv · 4 hesabatda qalır · siyahıda yox",
+  "summaryStyle": "267,728 982x40 13.5px/600 rgb(51, 65, 85) bg rgba(0, 0, 0, 0) pad 12px 16px mt 0px",
+  "card": "266,727 984x206 16px/400 rgb(15, 23, 42) bg rgb(255, 255, 255) pad 0px mt 14px",
+  "open": true,
+  "rows": [
+   "Üzüm bağı · 1-ci parsel | 267,769 982x40 16px/400 rgb(15, 23, 42) bg rgba(0, 0, 0, 0) pad 12px 16px mt 0px",
+   "Üzüm bağı · 2-ci parsel | 267,809 982x41 16px/400 rgb(15, 23, 42) bg rgba(0, 0, 0, 0) pad 12px 16px mt 0px",
+   "Alma bağı · 1-ci parsel | 267,850 982x41 16px/400 rgb(15, 23, 42) bg rgba(0, 0, 0, 0) pad 12px 16px mt 0px",
+   "Alma bağı · 2-ci parsel | 267,891 982x41 16px/400 rgb(15, 23, 42) bg rgba(0, 0, 0, 0) pad 12px 16px mt 0px"
+  ],
+  "restore": [],
+  "title": "283,781 143x16 13px/600 rgb(51, 65, 85) bg rgba(0, 0, 0, 0) pad 0px mt 0px"
+ }
+}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('[role=menuitemradio]').filter({ hasText: 'Sezon Bağı' }).first()[22m
+
+    at pick (C:\Users\user\Desktop\Shoomla Front\scripts\parity\s3-b13\gate-app-archive.mjs:17:77)
+    at async file:///C:/Users/user/Desktop/Shoomla%20Front/scripts/parity/s3-b13/gate-app-archive.mjs:56:3 {
+  log: [
+    "  - waiting for locator('[role=menuitemradio]').filter({ hasText: 'Sezon Bağı' }).first()"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.0

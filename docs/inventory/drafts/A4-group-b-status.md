@@ -163,7 +163,8 @@ rounds + closeout). Row counts per slice are estimates, not measured.
 12. **B11 - Tara**: M-02 (AN-90; Q49 a). Large: its own phase split into slices after its inventory.
 13. **B12 - Land list**: LND-08 (per-group paging), LND-09 (group totals), LND-10 (variety column / band), LND-12
     (KPI «Bağ», tenure split). One list screen.
-14. **B13 - Land «Bütün bağlar» ledger**: LND-07 (view only, OQ-2 c).
+14. **B13 - Land «Bütün bağlar» ledger**: LND-07 (view only, OQ-2 c). Split 2026-11-13: B13a the list, B13b the
+    kvartal detail under «Bütün bağlar» (`task_plan.md` Phase S).
 15. **B14 - Land sort finder**: LND-13 sort finder part (AN-19).
 16. **B15 - Kvartal detail cells and timeline**: LND-05 (annual basis, mismatch), LND-16 (density, season water,
     Yaradan, lake link), LND-17 (merged timeline), LND-06 (field materials block, shares AN-87 with B3 / B9).

@@ -252,7 +252,7 @@
   "land": {
     "subtitle": "Bağlar, kvartallar və onların sahəsi",
     "add": "{{term}} əlavə et",
-    "allFarmsNotice": "Bütün bağlar seçilib. Torpaq bağ-bağ aparılır — siyahını görmək və əlavə etmək üçün yuxarıdan bir bağ seçin.",
+    "allFarmsDetailNotice": "Bütün bağlar seçilib. Kvartalın detalını açmaq üçün yuxarıdan onun bağını seçin.",
     "allFarmsViewOnly": "Bütün bağlar seçilib — bütün bağların cəmi, yalnız baxış. Kvartal əlavə etmək və dəyişmək üçün yuxarıdan bir bağ seçin.",
     "kpi": {
       "area": "Ümumi sahə",

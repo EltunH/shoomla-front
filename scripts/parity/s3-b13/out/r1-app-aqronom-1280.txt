@@ -1,0 +1,54 @@
+switcher before: Bağ seçimi: Quba Bağı
+switcher options: [
+ "Bütün bağlar\nTəşkilat",
+ "Quba Bağı\nBağ",
+ "Şamaxı Bağı\nBağ"
+]
+switcher after: Bağ seçimi: Bütün bağlar
+url: /orchards
+title: [
+ "Bağlar & Torpaq"
+]
+callouts: []
+notices: [
+ "302,165 625x19 Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişiklik lazımdırsa Sahibə müraciət edin."
+]
+buttons: [
+ "Filtr 1174,98 76x34 disabled=true",
+ "Kvartal 1082,209 78x26 disabled=true",
+ "Seksiya 1168,209 82x26 disabled=true"
+]
+kpis: []
+bars: []
+tableVisible: true
+rows: [
+ "246 h36 bt0px rgb(238, 242, 247) bb1px bg rgb(248, 250, 252) | KVARTAL MEYVƏ · SORT MÜLKİYYƏT CƏRGƏ SAHƏ (HA) AĞAC (TUTUM) SUVARMA",
+ "282 h42 bt0px rgb(15, 23, 42) bb0px bg rgb(240, 253, 244) | Quba Bağı Alma · Şaftalı",
+ "324 h33 bt1px rgb(229, 234, 240) bb1px bg rgb(241, 245, 249) | ALMA BAĞI 3 kvartal · 9,7 ha · 14 696 ağac",
+ "357 h53 bt1px rgb(241, 245, 249) bb0px bg rgba(0, 0, 0, 0) | 1-ci kvartal Alma · Golden, Fuji, Rozblov Mülkiyyət 84 3.9 5 880 Damla",
+ "410 h53 bt1px rgb(241, 245, 249) bb0px bg rgba(0, 0, 0, 0) | 2-ci kvartal Alma · Golden, Gala İcarə 60 4.0 6 000 Damla",
+ "463 h53 bt1px rgb(241, 245, 249) bb0px bg rgba(0, 0, 0, 0) | 3-cü kvartal Alma · Golden, Fuji İcarə 44 1.8 2 816 Su çəni (traktor)",
+ "516 h41 bt9px rgb(255, 255, 255) bb1px bg rgb(241, 245, 249) | ŞAFTALI BAĞI 1 kvartal · 1,4 ha · 920 ağac",
+ "557 h53 bt1px rgb(241, 245, 249) bb0px bg rgba(0, 0, 0, 0) | 1-ci kvartal Şaftalı · Cresthaven, Redhaven Mülkiyyət 40 1.4 920 Damla",
+ "610 h49 bt7px rgb(238, 242, 247) bb0px bg rgb(240, 253, 244) | Şamaxı Bağı Üzüm · Alma",
+ "659 h33 bt1px rgb(229, 234, 240) bb1px bg rgb(241, 245, 249) | ÜZÜM BAĞI 2 parsel · 7,5 ha · 25 072 ağac",
+ "692 h53 bt1px rgb(241, 245, 249) bb0px bg rgba(0, 0, 0, 0) | 1-ci parsel Üzüm · Mədrəsə İcarə 130 5.3 17 680 Damla",
+ "745 h53 bt1px rgb(241, 245, 249) bb0px bg rgba(0, 0, 0, 0) | 2-ci parsel Üzüm · Bayanşirə İcarə (pai) 96 2.2 7 392 Damla",
+ "798 h41 bt9px rgb(255, 255, 255) bb1px bg rgb(241, 245, 249) | ALMA BAĞI 2 parsel · 2,1 ha · 2 600 ağac",
+ "839 h53 bt1px rgb(241, 245, 249) bb0px bg rgba(0, 0, 0, 0) | 1-ci parsel Alma · Golden Mülkiyyət 30 1.4 1 800 Damla",
+ "892 h53 bt1px rgb(241, 245, 249) bb0px bg rgba(0, 0, 0, 0) | 2-ci parsel Alma · — Mülkiyyət 20 0.6 800 Damla"
+]
+more: []
+links: 0
+archive: []
+lakes: []
+skeletons: 0
+errors: []
+scroll: 1280 / 1280
+requests: [
+ "/parcels?farmId=f2&status=ACTIVE&page=1&limit=100",
+ "/parcels/groups?farmId=f2",
+ "/products?farmId=f2&limit=100",
+ "/farm-settings?farmId=f2"
+]
+console: []

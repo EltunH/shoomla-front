@@ -1,0 +1,72 @@
+== 1 all | /orchards | Bağ seçimi: Bütün bağlar
+  ALMA BAĞI shown 10
+  ARMUD BAĞI shown 6
+  GİLAS BAĞI shown 8
+  ŞAFTALI BAĞI shown 0 [Göstər — 5 kvartal]
+  QOZ-FINDIQ BAĞI shown 0 [Göstər — 5 kvartal]
+  ALBALI BAĞI shown 0 [Göstər — 4 kvartal]
+  ALMA BAĞI shown 0 [Göstər — 40 parsel]
+  ARMUD BAĞI shown 0 [Göstər — 3 parsel]
+== 2 after one click on the first paging button | /orchards | Bağ seçimi: Bütün bağlar
+  ALMA BAĞI shown 10
+  ARMUD BAĞI shown 6
+  GİLAS BAĞI shown 8
+  ŞAFTALI BAĞI shown 5
+  QOZ-FINDIQ BAĞI shown 0 [Göstər — 5 kvartal]
+  ALBALI BAĞI shown 0 [Göstər — 4 kvartal]
+  ALMA BAĞI shown 0 [Göstər — 40 parsel]
+  ARMUD BAĞI shown 0 [Göstər — 3 parsel]
+double click on «Göstər — 5 kvartal» at y 428
+== 3 after double click | /orchards/f4k30 | Bağ seçimi: Bütün bağlar
+
+== 3b back | /orchards | Bağ seçimi: Bütün bağlar
+  ALMA BAĞI shown 10
+  ARMUD BAĞI shown 6
+  GİLAS BAĞI shown 8
+  ŞAFTALI BAĞI shown 5
+  QOZ-FINDIQ BAĞI shown 5
+  ALBALI BAĞI shown 0 [Göstər — 4 kvartal]
+  ALMA BAĞI shown 0 [Göstər — 40 parsel]
+  ARMUD BAĞI shown 0 [Göstər — 3 parsel]
+== 4a one orchard Sezon Bağı | /orchards | Bağ seçimi: Sezon Bağı
+  ALMA BAĞI shown 10
+  ARMUD BAĞI shown 6
+  GİLAS BAĞI shown 8
+  ŞAFTALI BAĞI shown 5
+  QOZ-FINDIQ BAĞI shown 5
+  ALBALI BAĞI shown 0 [Göstər — 4 kvartal]
+open under Sezon Bağı: «Göstər — 4 kvartal»
+== 4b Sezon Bağı after opening | /orchards | Bağ seçimi: Sezon Bağı
+  ALMA BAĞI shown 10
+  ARMUD BAĞI shown 6
+  GİLAS BAĞI shown 8
+  ŞAFTALI BAĞI shown 5
+  QOZ-FINDIQ BAĞI shown 5
+  ALBALI BAĞI shown 4
+== 4c all after opening under one orchard | /orchards | Bağ seçimi: Bütün bağlar
+  ALMA BAĞI shown 10
+  ARMUD BAĞI shown 6
+  GİLAS BAĞI shown 8
+  ŞAFTALI BAĞI shown 5
+  QOZ-FINDIQ BAĞI shown 5
+  ALBALI BAĞI shown 4
+  ALMA BAĞI shown 0 [Göstər — 40 parsel]
+  ARMUD BAĞI shown 0 [Göstər — 3 parsel]
+== 5 all → one → all | /orchards | Bağ seçimi: Bütün bağlar
+  ALMA BAĞI shown 10
+  ARMUD BAĞI shown 6
+  GİLAS BAĞI shown 8
+  ŞAFTALI BAĞI shown 5
+  QOZ-FINDIQ BAĞI shown 5
+  ALBALI BAĞI shown 4
+  ALMA BAĞI shown 0 [Göstər — 40 parsel]
+  ARMUD BAĞI shown 0 [Göstər — 3 parsel]
+== 6 after reload | /orchards | Bağ seçimi: Bütün bağlar
+  ALMA BAĞI shown 10
+  ARMUD BAĞI shown 6
+  GİLAS BAĞI shown 8
+  ŞAFTALI BAĞI shown 0 [Göstər — 5 kvartal]
+  QOZ-FINDIQ BAĞI shown 0 [Göstər — 5 kvartal]
+  ALBALI BAĞI shown 0 [Göstər — 4 kvartal]
+  ALMA BAĞI shown 0 [Göstər — 40 parsel]
+  ARMUD BAĞI shown 0 [Göstər — 3 parsel]

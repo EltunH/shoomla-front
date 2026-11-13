@@ -71,11 +71,14 @@ export function ParcelList({
   // Every role that reads the list reads its group totals (owner Q98 open, default a); a failed read leaves the headers bare.
   const totals = useQueries({ queries: farms.map((farm) => groupTotalsQueryOptions(farm.id)) });
   // Fruit names load next to the lists, not after them: the sections read them from this cache.
-  useQueries({ queries: farms.map((farm) => productsQueryOptions(farm.id)) });
+  const products = useQueries({ queries: farms.map((farm) => productsQueryOptions(farm.id)) });
   const overrides = useLandPagingStore((state) => state.overrides);
   const setOverride = useLandPagingStore((state) => state.setOverride);
 
-  const failed = lists.filter((query) => query.isError);
+  // Under «Bütün bağlar» nothing else on the page reports a failed orchard rollup or fruit-name read (the KPI row
+  // is another read), so the ledger does (gate G-3); with one orchard the KPI row shows the rollup error.
+  const guarded = isAllFarms ? [...lists, ...products, ...(canSeeRollup ? rollups : [])] : lists;
+  const failed = guarded.filter((query) => query.isError);
   if (failed[0]) {
     return (
       <>

@@ -226,3 +226,71 @@ test('B-20: a kvartal archived under one orchard is gone from the organisation f
   useFarmScopeStore.setState({ selection: 'all' });
   await waitFor(async () => expect(await kpiValue('Kvartal')).toBe('7'));
 });
+
+test('G-1: a kvartal URL under «Bütün bağlar» says the detail needs its orchard, not that the list does', async () => {
+  useFarmScopeStore.setState({ selection: 'all' });
+  signInAs('sahib@shoomla.az');
+  renderApp(`${MODULE_PATHS.orchards}/f1k1`);
+  expect(await screen.findByText(t('land.allFarmsDetailNotice'))).toBeInTheDocument();
+  expect(screen.queryByText(/siyahını görmək/)).not.toBeInTheDocument();
+});
+
+test.each([
+  ['the orchard rollup', '/farms/f2'],
+  ['the fruit names', '/products'],
+])('G-3: %s of one orchard fails: the ledger shows the error and a retry', async (_, path) => {
+  let isDown = true;
+  server.use(
+    http.get(`${v1}${path}`, ({ request }) =>
+      isDown && (path !== '/products' || new URL(request.url).searchParams.get('farmId') === 'f2')
+        ? HttpResponse.json({ error: { code: 'INTERNAL', message: 'down' } }, { status: 500 })
+        : undefined,
+    ),
+  );
+  openAll('sahib@shoomla.az');
+  const retry = await screen.findByRole('button', { name: t('common.actions.retry') });
+  expect(screen.queryByRole('table')).not.toBeInTheDocument();
+  isDown = false;
+  await userEvent.click(retry);
+  const table = await findTable();
+  expect(await within(table).findByText('4 parsel · 9,6 ha · 27 672 ağac')).toBeInTheDocument();
+  expect(within(table).getByText('Üzüm bağı')).toBeInTheDocument();
+});
+
+test('G-6: under «Bütün bağlar» an archive row names its orchard', async () => {
+  db.parcels.find((parcel) => parcel.id === 'f1k2')!.status = 'ARCHIVED';
+  db.parcels.find((parcel) => parcel.id === 'f2k1')!.status = 'ARCHIVED';
+  openAll('sahib@shoomla.az');
+  await userEvent.click(await screen.findByText(t('land.archived.title', { count: 2 })));
+  const row = (text: string) => screen.getByText(text).closest('li');
+  expect(row('Alma bağı · 2-ci kvartal')).toHaveTextContent('Quba Bağı');
+  expect(row('Üzüm bağı · 1-ci parsel')).toHaveTextContent('Şamaxı Bağı');
+});
+
+test('G-6: with one orchard chosen the archive row carries no orchard name', async () => {
+  db.parcels.find((parcel) => parcel.id === 'f1k2')!.status = 'ARCHIVED';
+  signInAs('sahib@shoomla.az');
+  renderApp(MODULE_PATHS.orchards);
+  await userEvent.click(await screen.findByText(t('land.archived.title', { count: 1 })));
+  expect(screen.getByText('Alma bağı · 2-ci kvartal').closest('li')).not.toHaveTextContent(
+    'Quba Bağı',
+  );
+});
+
+test('B-19: one orchard, «Bütün bağlar» and back: the ledger follows the scope', async () => {
+  signInAs('sahib@shoomla.az');
+  renderApp(MODULE_PATHS.orchards);
+  const heads = async (count: number) => {
+    await waitFor(() =>
+      expect(within(screen.getByRole('table')).getAllByRole('rowheader')).toHaveLength(count),
+    );
+    return within(screen.getByRole('table'))
+      .getAllByRole('rowheader')
+      .map((head) => head.textContent.slice(0, 9));
+  };
+  expect(await heads(1)).toEqual(['Quba Bağı']);
+  useFarmScopeStore.setState({ selection: 'all' });
+  expect(await heads(2)).toEqual(['Quba Bağı', 'Şamaxı Ba']);
+  useFarmScopeStore.setState({ selection: 'f2' });
+  expect(await heads(1)).toEqual(['Şamaxı Ba']);
+});

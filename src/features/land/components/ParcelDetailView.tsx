@@ -220,7 +220,7 @@ export function ParcelDetailView({
     return (
       <>
         <LandHeader onCreate={undefined} />
-        <Callout tone="info">{t('land.allFarmsNotice')}</Callout>
+        <Callout tone="info">{t('land.allFarmsDetailNotice')}</Callout>
       </>
     );
   return (

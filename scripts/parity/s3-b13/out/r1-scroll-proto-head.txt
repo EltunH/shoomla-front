@@ -1,0 +1,3 @@
+820: 924 / 820 | 161 past: SPAN@main right 1097 "" ; SPAN@main right 1067 "SUVARMA" | header: DIV@header right 924 "EŞ" ; DIV@header right 924 "EŞ"
+900: 924 / 900 | 106 past: SPAN@main right 1097 "" ; SPAN@main right 1067 "SUVARMA" | header: DIV@header right 924 "EŞ" ; DIV@header right 924 "EŞ"
+940: 940 / 940 | 103 past: SPAN@main right 1097 "" ; SPAN@main right 1067 "SUVARMA"
