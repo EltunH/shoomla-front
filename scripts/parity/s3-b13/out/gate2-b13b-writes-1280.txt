@@ -1,0 +1,164 @@
+R0 KPI under all before /orchards crumb= title= start= kpi= Kvartal Tezliklə Seksiya Tezliklə Bağ 2 Kvartal 8 Ümumi sahə  pulse=0
+R1 f1k4 under all /orchards/f1k4 crumb=Quba Bağı › Şaftalı bağı › 1-ci kvartal title=1-ci kvartal · Şaftalı start=Kənd tərəfi kpi= pulse=0
+R2 after archive under Quba /orchards crumb= title= start= kpi= Kvartal Tezliklə Seksiya Tezliklə Bağ 1 Kvartal 3 Ümumi sahə  pulse=0
+R3 the «Bütün bağlar» list after the archive, org rollup slowed 1500 ms (states over time) [
+ {
+  "ms": 0,
+  "k": "/orchards crumb= title= start= kpi= Kvartal Tezliklə Seksiya Tezliklə Bağ 1 Kvartal 3 Ümumi sahə  pulse=0"
+ },
+ {
+  "ms": 684,
+  "k": "/orchards crumb= title= start= kpi= Kvartal Tezliklə Seksiya Tezliklə Bağ 2 Kvartal 8 Ümumi sahə  pulse=0"
+ },
+ {
+  "ms": 2180,
+  "k": "/orchards crumb= title= start= kpi= Kvartal Tezliklə Seksiya Tezliklə Bağ 2 Kvartal 7 Ümumi sahə  pulse=0"
+ }
+]
+R4 archived f1k4 under all (fresh read) /orchards crumb= title= start= kpi= Kvartal Tezliklə Seksiya Tezliklə Bağ 2 Kvartal 7 Ümumi sahə  pulse=0
+R5 archive summary Arxiv · 1
+hesabatda qalır · siyahıda yox
+R5 restore buttons 1
+R5 dialog «1-ci kvartal» arxivdən qaytarılsın? Kvartal yenidən aktiv siyahıya qayıdacaq və iş, əkmə seçimlərində görünəcək. Ləğv et Geri qaytar
+R6 after restore under Quba /orchards crumb= title= start= kpi= Kvartal Tezliklə Seksiya Tezliklə Bağ 1 Kvartal 4 Ümumi sahə  pulse=0
+R7 restored f1k4 reopened under all, parcel read slowed (states over time) [
+ {
+  "ms": 0,
+  "k": "/orchards crumb= title= start= kpi= Kvartal Tezliklə Seksiya Tezliklə Bağ 2 Kvartal 8 Ümumi sahə  pulse=0"
+ },
+ {
+  "ms": 13,
+  "k": "/orchards/f1k4 crumb= title= start= kpi= pulse=6"
+ },
+ {
+  "ms": 1538,
+  "k": "/orchards/f1k4 crumb=Quba Bağı › Şaftalı bağı › 1-ci kvartal title=1-ci kvartal · Şaftalı start=Kənd tərəfi kpi= pulse=0"
+ }
+]
+R8 KPI under all after restore /orchards crumb= title= start= kpi= Kvartal Tezliklə Seksiya Tezliklə Bağ 2 Kvartal 8 Ümumi sahə  pulse=0
+C1 f1k1 under all (cached) /orchards/f1k1 crumb=Quba Bağı › Alma bağı › 1-ci kvartal title=1-ci kvartal · Alma start=Kənd tərəfi kpi= pulse=0
+C1b KPI under all before create /orchards crumb= title= start= kpi= Kvartal Tezliklə Seksiya Tezliklə Bağ 2 Kvartal 8 Ümumi sahə  pulse=0
+C2 after create under Quba /orchards/prc-256a4cf9-f2d4-4b33-9861-faacabe9bb8e crumb=Quba Bağı › Alma bağı › 4-cü kvartal title=4-cü kvartal · Alma start=Kənd tərəfi kpi= pulse=0
+C3 f1k1 reopened under all after another kvartal was created, read slowed (states over time) [
+ {
+  "ms": 0,
+  "k": "/orchards/prc-256a4cf9-f2d4-4b33-9861-faacabe9bb8e crumb=Quba Bağı › Alma bağı › 4-cü kvartal title=4-cü kvartal · Alma start=Kənd tərəfi kpi= pulse=0"
+ },
+ {
+  "ms": 18,
+  "k": "/orchards/f1k1 crumb= title= start= kpi= pulse=6"
+ },
+ {
+  "ms": 1552,
+  "k": "/orchards/f1k1 crumb=Quba Bağı › Alma bağı › 1-ci kvartal title=1-ci kvartal · Alma start=Kənd tərəfi kpi= pulse=0"
+ }
+]
+C4 the new kvartal under all /orchards/prc-256a4cf9-f2d4-4b33-9861-faacabe9bb8e crumb=Quba Bağı › Alma bağı › 4-cü kvartal title=4-cü kvartal · Alma start=Kənd tərəfi kpi= pulse=0
+C5 KPI under all after create /orchards crumb= title= start= kpi= Kvartal Tezliklə Seksiya Tezliklə Bağ 2 Kvartal 9 Ümumi sahə  pulse=0
+O1 f2k1 under Şamaxı /orchards/f2k1 crumb=Şamaxı Bağı › Üzüm bağı › 1-ci parsel title=1-ci parsel · Üzüm start=Kənd tərəfi kpi= pulse=0
+O2 own-orchard detail after the edit (states over time) [
+ {
+  "ms": 0,
+  "k": "/orchards/f2k1 crumb=Şamaxı Bağı › Üzüm bağı › 1-ci parsel title=1-ci parsel · Üzüm start=Kənd tərəfi kpi= pulse=0"
+ },
+ {
+  "ms": 90,
+  "k": "/orchards/f2k1 crumb=Şamaxı Bağı › Üzüm bağı › 1-ci parsel title=1-ci parsel · Üzüm start=Gate iki kpi= pulse=0"
+ }
+]
+FF1 f2k1 under all, words failing, after 12 s /orchards/f2k1 crumb=Şamaxı Bağı › Üzüm bağı › 1-ci kvartal title=1-ci kvartal · Üzüm start=Kənd tərəfi kpi= pulse=0
+FF2 list /orchards crumb= title= start= kpi= Kvartal Tezliklə Seksiya Tezliklə Bağ 2 Kvartal 8 Ümumi sahə  pulse=0
+FF3 another Şamaxı parcel after the failure, words now slow-then-success (states over time) [
+ {
+  "ms": 0,
+  "k": "/orchards crumb= title= start= kpi= Kvartal Tezliklə Seksiya Tezliklə Bağ 2 Kvartal 8 Ümumi sahə  pulse=0"
+ },
+ {
+  "ms": 11,
+  "k": "/orchards/f2k2 crumb= title= start= kpi= pulse=6"
+ },
+ {
+  "ms": 29,
+  "k": "/orchards/f2k2 crumb=Şamaxı Bağı › Üzüm bağı › 2-ci kvartal title=2-ci kvartal · Üzüm start=Kənd tərəfi kpi= pulse=6"
+ },
+ {
+  "ms": 38,
+  "k": "/orchards/f2k2 crumb=Şamaxı Bağı › Üzüm bağı › 2-ci kvartal title=2-ci kvartal · Üzüm start=Kənd tərəfi kpi= pulse=3"
+ },
+ {
+  "ms": 40,
+  "k": "/orchards/f2k2 crumb=Şamaxı Bağı › Üzüm bağı › 2-ci kvartal title=2-ci kvartal · Üzüm start=Kənd tərəfi kpi= pulse=0"
+ },
+ {
+  "ms": 2042,
+  "k": "/orchards/f2k2 crumb=Şamaxı Bağı › Üzüm bağı › 2-ci parsel title=2-ci parsel · Üzüm start=Kənd tərəfi kpi= pulse=0"
+ }
+]
+FF3 requests [
+ "4755 /v1/farm-settings?farmId=f2",
+ "6758 /v1/farm-settings?farmId=f2",
+ "12195 /v1/farm-settings?farmId=f2",
+ "12196 /v1/farm-settings?farmId=f2",
+ "12715 /v1/farm-settings?farmId=f2",
+ "12718 /v1/farm-settings?farmId=f2"
+]
+SW Bütün bağlar -> Şamaxı Bağı while the words load (states over time from page load) [
+ {
+  "ms": 0,
+  "k": "/orchards/f2k1 crumb= title= start= kpi= pulse=0"
+ },
+ {
+  "ms": 804,
+  "k": "/orchards/f2k1 crumb= title= start= kpi= pulse=5"
+ },
+ {
+  "ms": 874,
+  "k": "/orchards/f2k1 crumb= title= start= kpi= pulse=6"
+ },
+ {
+  "ms": 4855,
+  "k": "/orchards/f2k1 crumb=Şamaxı Bağı › Üzüm bağı › 1-ci parsel title=1-ci parsel · Üzüm start=Kənd tərəfi kpi= pulse=7"
+ },
+ {
+  "ms": 4915,
+  "k": "/orchards/f2k1 crumb=Şamaxı Bağı › Üzüm bağı › 1-ci parsel title=1-ci parsel · Üzüm start=Kənd tərəfi kpi= pulse=6"
+ },
+ {
+  "ms": 4920,
+  "k": "/orchards/f2k1 crumb=Şamaxı Bağı › Üzüm bağı › 1-ci parsel title=1-ci parsel · Üzüm start=Kənd tərəfi kpi= pulse=3"
+ },
+ {
+  "ms": 4928,
+  "k": "/orchards/f2k1 crumb=Şamaxı Bağı › Üzüm bağı › 1-ci parsel title=1-ci parsel · Üzüm start=Kənd tərəfi kpi= pulse=0"
+ }
+]
+SW Şamaxı Bağı -> Bütün bağlar while the words load (states over time from page load) [
+ {
+  "ms": 0,
+  "k": "/orchards/f2k1 crumb= title= start= kpi= pulse=0"
+ },
+ {
+  "ms": 658,
+  "k": "/orchards/f2k1 crumb= title= start= kpi= pulse=5"
+ },
+ {
+  "ms": 714,
+  "k": "/orchards/f2k1 crumb= title= start= kpi= pulse=6"
+ },
+ {
+  "ms": 4844,
+  "k": "/orchards/f2k1 crumb=Şamaxı Bağı › Üzüm bağı › 1-ci parsel title=1-ci parsel · Üzüm start=Kənd tərəfi kpi= pulse=7"
+ },
+ {
+  "ms": 4896,
+  "k": "/orchards/f2k1 crumb=Şamaxı Bağı › Üzüm bağı › 1-ci parsel title=1-ci parsel · Üzüm start=Kənd tərəfi kpi= pulse=6"
+ },
+ {
+  "ms": 4900,
+  "k": "/orchards/f2k1 crumb=Şamaxı Bağı › Üzüm bağı › 1-ci parsel title=1-ci parsel · Üzüm start=Kənd tərəfi kpi= pulse=3"
+ },
+ {
+  "ms": 4908,
+  "k": "/orchards/f2k1 crumb=Şamaxı Bağı › Üzüm bağı › 1-ci parsel title=1-ci parsel · Üzüm start=Kənd tərəfi kpi= pulse=0"
+ }
+]

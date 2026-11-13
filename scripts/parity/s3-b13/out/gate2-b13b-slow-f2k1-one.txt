@@ -1,0 +1,31 @@
+slow 3000 ms words+names of f2, f2k1, sahib@shoomla.az, scope Şamaxı Bağı, width 1280
+states [
+ {
+  "ms": 74,
+  "k": "/orchards/f2k1 crumb= title= level3= pulse=0"
+ },
+ {
+  "ms": 758,
+  "k": "/orchards/f2k1 crumb= title= level3= pulse=5"
+ },
+ {
+  "ms": 818,
+  "k": "/orchards/f2k1 crumb= title= level3= pulse=6"
+ },
+ {
+  "ms": 3936,
+  "k": "/orchards/f2k1 crumb=Şamaxı Bağı › Üzüm bağı › 1-ci parsel title=1-ci parsel · Üzüm level3=Blok pulse=7"
+ },
+ {
+  "ms": 3994,
+  "k": "/orchards/f2k1 crumb=Şamaxı Bağı › Üzüm bağı › 1-ci parsel title=1-ci parsel · Üzüm level3=Blok pulse=6"
+ },
+ {
+  "ms": 3999,
+  "k": "/orchards/f2k1 crumb=Şamaxı Bağı › Üzüm bağı › 1-ci parsel title=1-ci parsel · Üzüm level3=Blok pulse=3"
+ },
+ {
+  "ms": 4008,
+  "k": "/orchards/f2k1 crumb=Şamaxı Bağı › Üzüm bağı › 1-ci parsel title=1-ci parsel · Üzüm level3=Blok pulse=0"
+ }
+]

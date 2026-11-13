@@ -547,7 +547,18 @@ Logic.md`, `Materials Tara Modals Logic.md`), one inventory + gate per slice:
        Status: complete (2026-11-13)
      - B13b the kvartal detail under «Bütün bağlar», view only (inventory land-detail-switch I-3, AN-22: a parcel
        read without `farmId`; every word and label from the parcel's own orchard; an unknown or archived id falls
-       back to the list, gate land-all-orchards G-8). Status: pending
+       back to the list, gate land-all-orchards G-8). Build `31df365`, gate round 1 fail (G-1 bug, G-2 risk)
+       fixed `a89777d`, round 2 fail (G-8 risk from the G-1 fix), closed in
+       `docs/inventory/gates/land-all-detail.closeout.md`; inventory `docs/inventory/land-all-detail.md`.
+       Status: complete (2026-11-13)
+   - B14 Land sort finder (LND-13 finder part, AN-19), split by its draft `docs/inventory/drafts/land-sort-finder.md`
+     (22 elements, 29 behaviour rows; owner Q111 .. Q113 open with defaults):
+     - B14a the list under one orchard: header button, panel, chips, hits, no-hit text, empty orchard, 390,
+       loading and failed read (19 rows). Status: pending
+     - B14b hit click and the detail, «Bütün bağlar», archived hit, terms, persistence, roles, keyboard (10
+       rows). Status: pending
+     - B14c ring / opacity on the detail rows card: needs the per-row list, built with or after B16.
+       Status: pending
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 

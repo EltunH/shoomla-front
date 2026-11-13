@@ -1,0 +1,32 @@
+pattern farm-settings\?.*farmId=f2 mode 503 scope all parcel f2k1
+requests ["618 /v1/farm-settings?farmId=f2","622 /v1/farm-settings?farmId=f2","1630 /v1/farm-settings?farmId=f2","3637 /v1/farm-settings?farmId=f2","3660 /v1/farm-settings?farmId=f2","4722 /v1/farm-settings?farmId=f2","6730 /v1/farm-settings?farmId=f2"]
+states [
+ {
+  "ms": 61,
+  "k": "/orchards/f2k1 crumb= title= sectionLabel= retryButtons=0 pulse=0"
+ },
+ {
+  "ms": 536,
+  "k": "/orchards/f2k1 crumb= title= sectionLabel= retryButtons=0 pulse=5"
+ },
+ {
+  "ms": 601,
+  "k": "/orchards/f2k1 crumb= title= sectionLabel= retryButtons=0 pulse=6"
+ },
+ {
+  "ms": 3705,
+  "k": "/orchards/f2k1 crumb=Şamaxı Bağı › Üzüm bağı › 1-ci kvartal title=1-ci kvartal · Üzüm sectionLabel=Seksiya retryButtons=0 pulse=7"
+ },
+ {
+  "ms": 3756,
+  "k": "/orchards/f2k1 crumb=Şamaxı Bağı › Üzüm bağı › 1-ci kvartal title=1-ci kvartal · Üzüm sectionLabel=Seksiya retryButtons=0 pulse=6"
+ },
+ {
+  "ms": 3760,
+  "k": "/orchards/f2k1 crumb=Şamaxı Bağı › Üzüm bağı › 1-ci kvartal title=1-ci kvartal · Üzüm sectionLabel=Seksiya retryButtons=0 pulse=3"
+ },
+ {
+  "ms": 3768,
+  "k": "/orchards/f2k1 crumb=Şamaxı Bağı › Üzüm bağı › 1-ci kvartal title=1-ci kvartal · Üzüm sectionLabel=Seksiya retryButtons=0 pulse=0"
+ }
+]

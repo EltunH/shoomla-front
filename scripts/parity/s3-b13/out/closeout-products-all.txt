@@ -1,0 +1,32 @@
+pattern products\?.*farmId=f2 mode 503 scope all parcel f2k1
+requests ["624 /v1/products?farmId=f2&limit=100","627 /v1/products?farmId=f2&limit=100","1637 /v1/products?farmId=f2&limit=100","3638 /v1/products?farmId=f2&limit=100"]
+states [
+ {
+  "ms": 62,
+  "k": "/orchards/f2k1 crumb= title= sectionLabel= retryButtons=0 pulse=0"
+ },
+ {
+  "ms": 547,
+  "k": "/orchards/f2k1 crumb= title= sectionLabel= retryButtons=0 pulse=5"
+ },
+ {
+  "ms": 604,
+  "k": "/orchards/f2k1 crumb= title= sectionLabel= retryButtons=0 pulse=6"
+ },
+ {
+  "ms": 3697,
+  "k": "/orchards/f2k1 crumb=Şamaxı Bağı › — bağı › 1-ci parsel title=1-ci parsel · — sectionLabel=Blok retryButtons=0 pulse=7"
+ },
+ {
+  "ms": 3747,
+  "k": "/orchards/f2k1 crumb=Şamaxı Bağı › — bağı › 1-ci parsel title=1-ci parsel · — sectionLabel=Blok retryButtons=0 pulse=6"
+ },
+ {
+  "ms": 3753,
+  "k": "/orchards/f2k1 crumb=Şamaxı Bağı › — bağı › 1-ci parsel title=1-ci parsel · — sectionLabel=Blok retryButtons=0 pulse=3"
+ },
+ {
+  "ms": 3760,
+  "k": "/orchards/f2k1 crumb=Şamaxı Bağı › — bağı › 1-ci parsel title=1-ci parsel · — sectionLabel=Blok retryButtons=0 pulse=0"
+ }
+]

@@ -1134,3 +1134,31 @@ proto|app [width]`).
 - Default (applied): a) every orchard section speaks its own word («4 kvartal · …», «1-ci parsel», «Göstər — 40
   parsel», also its archive rows); what belongs to no orchard (the column header, the KPI label «Kvartal») uses the
   base word «Kvartal». Alternative: b) the base word everywhere under «Bütün bağlar».
+
+### Q109 addition (2026-11-13, S3 B13b): the same note on the kvartal detail
+
+- The kvartal detail under «Bütün bağlar» is view only too (OQ-2 c): no «Əkmə qeyd et», «Redaktə», «Sil». The same
+  blue note as on the list is shown there to a role that may write (inventory land-all-detail I-20). It moves the
+  detail 55 px down against the prototype (phone 92). One answer covers both pages: a) keep the note on both
+  (applied), b) no note on either.
+
+### Q111 - S3 B14: the orchard name on a sort finder hit under «Bütün bağlar» (draft land-sort-finder)
+
+- Added 2026-11-13. Under «Bütün bağlar» the prototype lists the hits of every orchard without the orchard name, so
+  «Alma bağı · 1-ci kvartal» can stand twice (Quba and another orchard). No existing answer covers it (Q110 is about
+  the words only).
+- Default (will be applied in B14b): a) the orchard name in front of the hit, only under «Bütün bağlar».
+  Alternative: b) as the prototype, no name.
+
+### Q112 - S3 B14: rows whose trees of the sort are all lost (draft land-sort-finder)
+
+- Added 2026-11-13. The prototype counts every row ever planted with the sort: in the owner data rows 60-63 of «Alma
+  bağı · 1-ci kvartal» are still «Fuji» hits although the Fuji trees were lost and Golden was replanted there.
+- Default (will be applied in B14a): a) the backend counts only rows where the sort has live trees (hits and row
+  counts). Alternative: b) as the prototype, every row ever planted with it.
+
+### Q113 - S3 B14c: which rows get the ring on the kvartal detail (draft land-sort-finder)
+
+- Added 2026-11-13; can wait until the per-row list exists (B16). The prototype rings a row when its sort text
+  contains the picked name (so «Gala» would also ring «Galaxy»), using the label from before the losses.
+- Default: a) ring exactly the rows the hit lists for that kvartal. Alternative: b) the prototype's text match.

@@ -1,0 +1,32 @@
+pattern products\?.*farmId=f2 mode 503 scope Şamaxı Bağı parcel f2k1
+requests ["1975 /v1/products?farmId=f2&limit=100","1980 /v1/products?farmId=f2&limit=100","2994 /v1/products?farmId=f2&limit=100","5000 /v1/products?farmId=f2&limit=100"]
+states [
+ {
+  "ms": 257,
+  "k": "/orchards/f2k1 crumb= title= sectionLabel= retryButtons=0 pulse=0"
+ },
+ {
+  "ms": 1739,
+  "k": "/orchards/f2k1 crumb= title= sectionLabel= retryButtons=0 pulse=5"
+ },
+ {
+  "ms": 1900,
+  "k": "/orchards/f2k1 crumb= title= sectionLabel= retryButtons=0 pulse=6"
+ },
+ {
+  "ms": 5143,
+  "k": "/orchards/f2k1 crumb=Şamaxı Bağı › — bağı › 1-ci parsel title=1-ci parsel · — sectionLabel=Blok retryButtons=0 pulse=7"
+ },
+ {
+  "ms": 5267,
+  "k": "/orchards/f2k1 crumb=Şamaxı Bağı › — bağı › 1-ci parsel title=1-ci parsel · — sectionLabel=Blok retryButtons=0 pulse=6"
+ },
+ {
+  "ms": 5280,
+  "k": "/orchards/f2k1 crumb=Şamaxı Bağı › — bağı › 1-ci parsel title=1-ci parsel · — sectionLabel=Blok retryButtons=0 pulse=3"
+ },
+ {
+  "ms": 5302,
+  "k": "/orchards/f2k1 crumb=Şamaxı Bağı › — bağı › 1-ci parsel title=1-ci parsel · — sectionLabel=Blok retryButtons=0 pulse=0"
+ }
+]

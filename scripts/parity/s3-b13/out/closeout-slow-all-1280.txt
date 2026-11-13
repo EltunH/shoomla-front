@@ -1,0 +1,31 @@
+slow 3000 ms words+names of f2, f2k1, sahib@shoomla.az, scope all, width 1280
+states [
+ {
+  "ms": 67,
+  "k": "/orchards/f2k1 crumb= title= level3= pulse=0"
+ },
+ {
+  "ms": 600,
+  "k": "/orchards/f2k1 crumb= title= level3= pulse=5"
+ },
+ {
+  "ms": 682,
+  "k": "/orchards/f2k1 crumb= title= level3= pulse=6"
+ },
+ {
+  "ms": 3800,
+  "k": "/orchards/f2k1 crumb=Şamaxı Bağı › Üzüm bağı › 1-ci parsel title=1-ci parsel · Üzüm level3=Blok pulse=7"
+ },
+ {
+  "ms": 3859,
+  "k": "/orchards/f2k1 crumb=Şamaxı Bağı › Üzüm bağı › 1-ci parsel title=1-ci parsel · Üzüm level3=Blok pulse=6"
+ },
+ {
+  "ms": 3863,
+  "k": "/orchards/f2k1 crumb=Şamaxı Bağı › Üzüm bağı › 1-ci parsel title=1-ci parsel · Üzüm level3=Blok pulse=3"
+ },
+ {
+  "ms": 3870,
+  "k": "/orchards/f2k1 crumb=Şamaxı Bağı › Üzüm bağı › 1-ci parsel title=1-ci parsel · Üzüm level3=Blok pulse=0"
+ }
+]

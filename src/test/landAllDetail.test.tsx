@@ -248,3 +248,28 @@ test('gate G-2: an archived kvartal is not drawn from the «Bütün bağlar» ca
   ).not.toBeInTheDocument();
   await waitFor(() => expect(view.router.state.location.pathname).toBe(MODULE_PATHS.orchards));
 });
+
+test('gate G-8: after a failed words read the next detail of that orchard waits again', async () => {
+  let failing = true;
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  server.use(
+    http.get(`${v1}/farm-settings`, async ({ request }) => {
+      if (new URL(request.url).searchParams.get('farmId') !== 'f2') return undefined;
+      if (failing) return apiError(503, 'UNAVAILABLE', 'down');
+      await held; // then the seeded handler answers
+      return undefined;
+    }),
+  );
+  const view = openAll('f2k1');
+  await screen.findByRole('heading', { name: /1-ci kvartal · Üzüm/ }, { timeout: 9000 });
+
+  failing = false;
+  await act(() => view.router.navigate(ROUTES.parcel('f2k2')));
+  await delay(600);
+  expect(screen.queryByRole('heading', { name: /2-ci kvartal/ })).not.toBeInTheDocument();
+  release();
+  expect(await heading(/2-ci parsel · Üzüm/)).toBeInTheDocument();
+}, 20_000);

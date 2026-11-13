@@ -1,0 +1,9 @@
+=== words-f5-settings-503-all.txt: pattern farm-settings\?.*farmId=f5 mode 503 scope all parcel f5k1
+requests 7: 842, 846, 1857, 3860, 3883, 4953, 6964 ms
+      83 /orchards/f5k1 crumb= title= sectionLabel= retryButtons=0 pulse=0
+     740 /orchards/f5k1 crumb= title= sectionLabel= retryButtons=0 pulse=5
+     811 /orchards/f5k1 crumb= title= sectionLabel= retryButtons=0 pulse=6
+    3939 /orchards/f5k1 crumb=Böyük Bağ › Alma bağı › 1-ci kvartal title=1-ci kvartal · Alma sectionLabel=Seksiya retryButtons=0 pulse=7
+    3983 /orchards/f5k1 crumb=Böyük Bağ › Alma bağı › 1-ci kvartal title=1-ci kvartal · Alma sectionLabel=Seksiya retryButtons=0 pulse=6
+    3988 /orchards/f5k1 crumb=Böyük Bağ › Alma bağı › 1-ci kvartal title=1-ci kvartal · Alma sectionLabel=Seksiya retryButtons=0 pulse=3
+    3996 /orchards/f5k1 crumb=Böyük Bağ › Alma bağı › 1-ci kvartal title=1-ci kvartal · Alma sectionLabel=Seksiya retryButtons=0 pulse=0

@@ -1,0 +1,27 @@
+=== slow-f2k1-one.txt: slow 3000 ms words+names of f2, f2k1, sahib@shoomla.az, scope Şamaxı Bağı, width 1280
+requests 0:  ms
+      74 /orchards/f2k1 crumb= title= level3= pulse=0
+     758 /orchards/f2k1 crumb= title= level3= pulse=5
+     818 /orchards/f2k1 crumb= title= level3= pulse=6
+    3936 /orchards/f2k1 crumb=Şamaxı Bağı › Üzüm bağı › 1-ci parsel title=1-ci parsel · Üzüm level3=Blok pulse=7
+    3994 /orchards/f2k1 crumb=Şamaxı Bağı › Üzüm bağı › 1-ci parsel title=1-ci parsel · Üzüm level3=Blok pulse=6
+    3999 /orchards/f2k1 crumb=Şamaxı Bağı › Üzüm bağı › 1-ci parsel title=1-ci parsel · Üzüm level3=Blok pulse=3
+    4008 /orchards/f2k1 crumb=Şamaxı Bağı › Üzüm bağı › 1-ci parsel title=1-ci parsel · Üzüm level3=Blok pulse=0
+=== slow-f5k1-all.txt: slow 3000 ms words+names of f5, f5k1, teskilat@shoomla.az, scope all, width 1280
+requests 0:  ms
+      91 /orchards/f5k1 crumb= title= level3= pulse=0
+     971 /orchards/f5k1 crumb= title= level3= pulse=5
+    1084 /orchards/f5k1 crumb= title= level3= pulse=6
+    4201 /orchards/f5k1 crumb=Böyük Bağ › Alma bağı › 1-ci parsel title=1-ci parsel · Alma level3=Blok pulse=7
+    4253 /orchards/f5k1 crumb=Böyük Bağ › Alma bağı › 1-ci parsel title=1-ci parsel · Alma level3=Blok pulse=6
+    4259 /orchards/f5k1 crumb=Böyük Bağ › Alma bağı › 1-ci parsel title=1-ci parsel · Alma level3=Blok pulse=3
+    4267 /orchards/f5k1 crumb=Böyük Bağ › Alma bağı › 1-ci parsel title=1-ci parsel · Alma level3=Blok pulse=0
+=== slow-f5k1-one-390.txt: slow 3000 ms words+names of f5, f5k1, teskilat@shoomla.az, scope Böyük Bağ, width 390
+requests 0:  ms
+     107 /orchards/f5k1 crumb= title= level3= pulse=0
+     903 /orchards/f5k1 crumb= title= level3= pulse=5
+     970 /orchards/f5k1 crumb= title= level3= pulse=6
+    4092 /orchards/f5k1 crumb=Böyük Bağ › Alma bağı › 1-ci parsel title=1-ci parsel · Alma level3=Blok pulse=7
+    4150 /orchards/f5k1 crumb=Böyük Bağ › Alma bağı › 1-ci parsel title=1-ci parsel · Alma level3=Blok pulse=6
+    4156 /orchards/f5k1 crumb=Böyük Bağ › Alma bağı › 1-ci parsel title=1-ci parsel · Alma level3=Blok pulse=3
+    4164 /orchards/f5k1 crumb=Böyük Bağ › Alma bağı › 1-ci parsel title=1-ci parsel · Alma level3=Blok pulse=0

@@ -93,11 +93,12 @@ function ParcelDetail({ parcel, scope, canWrite, plantings }: ParcelDetailProps)
   const [dialog, setDialog] = useState<Dialog>('none');
   // The orchard's words and fruit names may still be on their way (a kvartal URL under «Bütün bağlar»): wait, so
   // the title never shows the base word or «—» first. A failed read falls back as everywhere else: only the first
-  // answer is waited for, because a failed read without data turns pending again each time it is retried (gate G-1).
+  // answer of this visit is waited for, because a failed read without data turns pending again each time it is
+  // retried (gate G-1); an older failure of the same orchard does not count (gate G-8).
   const settings = useFarmSettingsQuery(parcel.farmId);
   const products = useProductsQuery(parcel.farmId);
   const isFirstLoad = [settings, products].some(
-    (query) => query.isPending && query.errorUpdateCount === 0,
+    (query) => query.isPending && !query.isFetchedAfterMount,
   );
   if (isFirstLoad) return <ListSkeleton rows={6} />;
   const farmName = scope.find((farm) => farm.id === parcel.farmId)?.name ?? '—';

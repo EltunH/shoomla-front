@@ -1,0 +1,31 @@
+slow 3000 ms words+names of f5, f5k1, teskilat@shoomla.az, scope Böyük Bağ, width 390
+states [
+ {
+  "ms": 107,
+  "k": "/orchards/f5k1 crumb= title= level3= pulse=0"
+ },
+ {
+  "ms": 903,
+  "k": "/orchards/f5k1 crumb= title= level3= pulse=5"
+ },
+ {
+  "ms": 970,
+  "k": "/orchards/f5k1 crumb= title= level3= pulse=6"
+ },
+ {
+  "ms": 4092,
+  "k": "/orchards/f5k1 crumb=Böyük Bağ › Alma bağı › 1-ci parsel title=1-ci parsel · Alma level3=Blok pulse=7"
+ },
+ {
+  "ms": 4150,
+  "k": "/orchards/f5k1 crumb=Böyük Bağ › Alma bağı › 1-ci parsel title=1-ci parsel · Alma level3=Blok pulse=6"
+ },
+ {
+  "ms": 4156,
+  "k": "/orchards/f5k1 crumb=Böyük Bağ › Alma bağı › 1-ci parsel title=1-ci parsel · Alma level3=Blok pulse=3"
+ },
+ {
+  "ms": 4164,
+  "k": "/orchards/f5k1 crumb=Böyük Bağ › Alma bağı › 1-ci parsel title=1-ci parsel · Alma level3=Blok pulse=0"
+ }
+]
