@@ -272,9 +272,11 @@ export const landHandlers = [
     if (denied) return denied;
     const farmId = farmIdOf(request);
     if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
+    const parcels = db.parcels.filter((parcel) => parcel.farmId === farmId);
     return ok(
       varietyFinder(
-        db.parcels.filter((parcel) => parcel.farmId === farmId),
+        // An orchard with no active parcel is out of the scope, its archived sorts too (`bagIdsL`, P:10596; gate G-1).
+        parcels.some((parcel) => parcel.status === 'ACTIVE') ? parcels : [],
         db.plantings,
         db.losses,
         new URL(request.url).searchParams.get('variety'),

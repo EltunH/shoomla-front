@@ -5,6 +5,7 @@ import { useSessionStore } from '@/features/auth';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { landKeys } from '@/features/land';
 import { useSortFinderStore } from '@/features/land/store/useSortFinderStore';
+import { db } from '@/mocks/db';
 import { apiError } from '@/mocks/respond';
 import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
@@ -298,4 +299,15 @@ test('a parcel or planting write of the orchard marks the finder reads stale (th
   const parcels = landKeys.parcels('f1');
   expect(landKeys.varietyFinder('f1', null).slice(0, parcels.length)).toEqual([...parcels]);
   expect(landKeys.varietyFinder('f1', 'Fuji').slice(0, parcels.length)).toEqual([...parcels]);
+});
+
+test('gate G-1: an orchard whose kvartals are all archived is out of the finder scope: no chip, no hit', async () => {
+  // `bagIdsL` skips an orchard without an active kvartal (P:10596), so its archived sorts are no chips (P:10833).
+  for (const parcel of db.parcels) if (parcel.farmId === 'f1') parcel.status = 'ARCHIVED';
+  useSortFinderStore.setState({ open: true, variety: 'Fuji' });
+  open();
+  const root = await panel();
+  expect(await within(root).findByText('Bu sort seçilmiş bağda tapılmadı.')).toBeInTheDocument();
+  expect(chips(root)).toEqual([]);
+  expect(hits(root)).toEqual([]);
 });
