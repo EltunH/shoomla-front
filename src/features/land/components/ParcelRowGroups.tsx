@@ -6,9 +6,9 @@ import { Card, ErrorState, ListSkeleton } from '@/shared/ui';
 import { useParcelRowsQuery } from '../api/useLandQueries';
 import type { Parcel, ParcelRowGroup } from '../types';
 
-function GroupRow({ group }: { group: ParcelRowGroup }) {
+function GroupRow({ group, farmId }: { group: ParcelRowGroup; farmId: string }) {
   const { t } = useTranslation();
-  const { level3 } = useTerm();
+  const { level3 } = useTerm(farmId);
   const term = level3.toLocaleLowerCase('az');
   const range =
     group.fromRow === group.toRow
@@ -78,7 +78,7 @@ export function ParcelRowGroups({ parcel }: { parcel: Parcel }) {
           {rows.isSuccess && (
             <ul>
               {rows.data.map((group) => (
-                <GroupRow key={group.fromRow} group={group} />
+                <GroupRow key={group.fromRow} group={group} farmId={parcel.farmId} />
               ))}
             </ul>
           )}

@@ -2,12 +2,12 @@ import { Pencil, Sprout, Trash2 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate } from 'react-router';
-import { useCurrentUser } from '@/features/auth';
-import { useSelectedFarm } from '@/features/farm-scope';
+import { moduleAccess, useCurrentUser } from '@/features/auth';
+import { useFarmSettingsQuery, useSelectedFarm } from '@/features/farm-scope';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { isApiError } from '@/shared/api';
 import { Button, Callout, Card, ErrorState, ListSkeleton } from '@/shared/ui';
-import { useParcelQuery, useParcelTenureQuery } from '../api/useLandQueries';
+import { useParcelQuery, useParcelTenureQuery, useProductsQuery } from '../api/useLandQueries';
 import { useParcelLabel } from '../hooks/useParcelLabel';
 import { useProductName } from '../hooks/useProductName';
 import { landPermissions } from '../permissions';
@@ -74,19 +74,29 @@ export type ParcelPlantingSlots = {
   varieties?: ((parcel: Parcel) => ReactNode) | undefined;
 };
 
+type Scope = { id: string; name: string }[];
+
 type ParcelDetailProps = {
   parcel: Parcel;
-  farmName: string;
+  /** The orchards in scope: the chosen one, or every orchard of the user under «Bütün bağlar». */
+  scope: Scope;
   canWrite: boolean;
   plantings: ParcelPlantingSlots;
 };
 
-function ParcelDetail({ parcel, farmName, canWrite, plantings }: ParcelDetailProps) {
+/** Every word, name and read is the parcel's own orchard's, also under «Bütün bağlar» (P:10598-10600). */
+function ParcelDetail({ parcel, scope, canWrite, plantings }: ParcelDetailProps) {
   const { t } = useTranslation();
-  const label = useParcelLabel()(parcel);
+  const label = useParcelLabel(parcel.farmId)(parcel);
   const product = useProductName(parcel.farmId)(parcel.productId);
   const tenure = useParcelTenureQuery(parcel.farmId, parcel.id);
   const [dialog, setDialog] = useState<Dialog>('none');
+  // The orchard's words and fruit names may still be on their way (a kvartal URL under «Bütün bağlar»): wait, so
+  // the title never shows the base word or «—» first. A failed read falls back as everywhere else.
+  const settings = useFarmSettingsQuery(parcel.farmId);
+  const products = useProductsQuery(parcel.farmId);
+  if (settings.isPending || products.isPending) return <ListSkeleton rows={6} />;
+  const farmName = scope.find((farm) => farm.id === parcel.farmId)?.name ?? '—';
 
   return (
     <>
@@ -147,7 +157,7 @@ function ParcelDetail({ parcel, farmName, canWrite, plantings }: ParcelDetailPro
         </Card>
         <ParcelRowGroups parcel={parcel} />
       </div>
-      <LakesCard farmIds={[parcel.farmId]} />
+      <LakesCard farmIds={scope.map((farm) => farm.id)} />
       {dialog === 'edit' && tenure.isSuccess && (
         <ParcelWizard
           farmId={parcel.farmId}
@@ -165,19 +175,30 @@ function ParcelDetail({ parcel, farmName, canWrite, plantings }: ParcelDetailPro
 }
 
 type LoaderProps = {
-  farmId: string;
-  farmName: string;
+  /** null: «Bütün bağlar», view only (owner OQ-2 c). */
+  farmId: string | null;
+  scope: Scope;
   parcelId: string;
-  canWrite: boolean;
+  roleCanWrite: boolean;
+  isViewOnly: boolean;
   plantings: ParcelPlantingSlots;
 };
 
 /**
- * A parcel the active orchard does not hold (another orchard's, deleted, typed) shows the orchard list with the URL
+ * A parcel the scope does not hold (another orchard's, deleted, typed) shows the list of the scope with the URL
  * kept, so a switch back reopens the detail; an archived one goes to the list (prototype `selKvL` P:10599-10600,
- * archive clears `landSel` P:13244; F-B12-3).
+ * archive clears `landSel` P:13244; F-B12-3). Under «Bütün bağlar» the parcel is read without its orchard (AN-22).
  */
-function ParcelDetailLoader({ farmId, farmName, parcelId, canWrite, plantings }: LoaderProps) {
+function ParcelDetailLoader({
+  farmId,
+  scope,
+  parcelId,
+  roleCanWrite,
+  isViewOnly,
+  plantings,
+}: LoaderProps) {
+  const { t } = useTranslation();
+  const canWrite = roleCanWrite && farmId !== null;
   const query = useParcelQuery(farmId, parcelId);
   const create = useCreateParcelWizard(farmId);
   if (query.data?.status === 'ARCHIVED') return <Navigate to={MODULE_PATHS.orchards} replace />;
@@ -185,17 +206,20 @@ function ParcelDetailLoader({ farmId, farmName, parcelId, canWrite, plantings }:
   return (
     <>
       <LandHeader onCreate={canWrite ? create.open : undefined} />
+      {/* Under the page header on every view of the module (P:285-287), as on the list. */}
+      {isViewOnly && <Callout className="mb-[14px]">{t('common.readOnlyRole')}</Callout>}
+      {/* As on the list: why a writer finds no write button here (Q109 open, default a applied). */}
+      {farmId === null && roleCanWrite && (
+        <Callout tone="info" className="mb-[14px]">
+          {t('land.allFarmsViewOnly')}
+        </Callout>
+      )}
       {query.isPending ? (
         <ListSkeleton rows={6} />
       ) : query.isError ? (
         <ErrorState error={query.error} onRetry={() => void query.refetch()} />
       ) : (
-        <ParcelDetail
-          parcel={query.data}
-          farmName={farmName}
-          canWrite={canWrite}
-          plantings={plantings}
-        />
+        <ParcelDetail parcel={query.data} scope={scope} canWrite={canWrite} plantings={plantings} />
       )}
       {create.wizard}
     </>
@@ -210,25 +234,18 @@ export function ParcelDetailView({
   parcelId: string;
   plantings?: ParcelPlantingSlots;
 }) {
-  const { t } = useTranslation();
   const { role } = useCurrentUser();
-  const { farm } = useSelectedFarm();
+  const { farm, farms } = useSelectedFarm();
   const { canWrite, canOpenDetail } = landPermissions(role);
 
   if (!canOpenDetail) return <Navigate to={MODULE_PATHS.orchards} replace />;
-  if (!farm)
-    return (
-      <>
-        <LandHeader onCreate={undefined} />
-        <Callout tone="info">{t('land.allFarmsDetailNotice')}</Callout>
-      </>
-    );
   return (
     <ParcelDetailLoader
-      farmId={farm.id}
-      farmName={farm.name}
+      farmId={farm?.id ?? null}
+      scope={farm ? [farm] : farms}
       parcelId={parcelId}
-      canWrite={canWrite}
+      roleCanWrite={canWrite}
+      isViewOnly={moduleAccess(role, 'orchards') === 'view' || !canWrite}
       plantings={plantings}
     />
   );

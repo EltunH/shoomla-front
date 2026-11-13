@@ -25,7 +25,7 @@ function Attribute({ label, children }: { label: string; children: ReactNode }) 
 
 function useSectionText(parcel: Parcel) {
   const { t } = useTranslation();
-  const { level3 } = useTerm();
+  const { level3 } = useTerm(parcel.farmId);
   const sections = parcel.sectionLengthsCm;
   if (!sections) {
     // «Seksiyasız» only reads right for the default term; a tenant term gets the neutral word.
@@ -118,7 +118,7 @@ type ParcelAttributesProps = {
 /** Attribute grid of the kvartal card (LAND_SPEC 2.2): stored inputs and backend figures, formatted only. */
 export function ParcelAttributes({ parcel, tenure, varieties }: ParcelAttributesProps) {
   const { t } = useTranslation();
-  const { level3 } = useTerm();
+  const { level3 } = useTerm(parcel.farmId);
   const lakes = useLakesQuery(parcel.farmId);
   const landowners = usePartyPickerQuery(parcel.farmId, 'LANDOWNER');
   const sectionText = useSectionText(parcel);

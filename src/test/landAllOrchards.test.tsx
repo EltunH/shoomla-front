@@ -227,13 +227,7 @@ test('B-20: a kvartal archived under one orchard is gone from the organisation f
   await waitFor(async () => expect(await kpiValue('Kvartal')).toBe('7'));
 });
 
-test('G-1: a kvartal URL under «Bütün bağlar» says the detail needs its orchard, not that the list does', async () => {
-  useFarmScopeStore.setState({ selection: 'all' });
-  signInAs('sahib@shoomla.az');
-  renderApp(`${MODULE_PATHS.orchards}/f1k1`);
-  expect(await screen.findByText(t('land.allFarmsDetailNotice'))).toBeInTheDocument();
-  expect(screen.queryByText(/siyahını görmək/)).not.toBeInTheDocument();
-});
+// The kvartal URL under «Bütün bağlar» (gate G-1) is the detail itself since B13b: src/test/landAllDetail.test.tsx.
 
 test.each([
   ['the orchard rollup', '/farms/f2'],

@@ -31,8 +31,11 @@ export const landKeys = {
   // The farm is part of every key, so switching orchard refetches instead of showing another farm's land.
   farm: (farmId: string) => [...landKeys.all, farmId] as const,
   rollup: (farmId: string) => [...landKeys.farm(farmId), 'rollup'] as const,
-  /** Totals over every orchard («Bütün bağlar»); `*org` is no farm id. */
-  orgRollup: () => [...landKeys.all, '*org', 'rollup'] as const,
+  /** Reads over every orchard («Bütün bağlar»); `*org` is no farm id. A parcel write of any orchard refreshes them. */
+  org: () => [...landKeys.all, '*org'] as const,
+  orgRollup: () => [...landKeys.org(), 'rollup'] as const,
+  /** A parcel read without its orchard: the kvartal detail under «Bütün bağlar» (AN-22). */
+  orgParcel: (parcelId: string) => [...landKeys.org(), 'parcel', parcelId] as const,
   parcels: (farmId: string) => [...landKeys.farm(farmId), 'parcels'] as const,
   groupTotals: (farmId: string) => [...landKeys.parcels(farmId), 'group-totals'] as const,
   parcelList: (farmId: string, status: ParcelStatus) =>
@@ -73,9 +76,10 @@ export const landApi = {
   /** Every page at once, for reads over several orchards («Bütün bağlar»). */
   allParcels: (farmId: string, status: ParcelStatus, signal?: AbortSignal) =>
     apiAllPages('/parcels', parcelSchema, { farmId, status }, signal),
-  parcel: (farmId: string, parcelId: string, signal?: AbortSignal) =>
+  /** `farmId` null: any orchard of the user («Bütün bağlar», AN-22). NOT IN BACKEND YET, mocked in MSW. */
+  parcel: (farmId: string | null, parcelId: string, signal?: AbortSignal) =>
     apiRequest(`/parcels/${id(parcelId)}`, parcelSchema, {
-      query: { farmId },
+      query: farmId === null ? {} : { farmId },
       ...signalOption(signal),
     }),
   rows: (farmId: string, parcelId: string, signal?: AbortSignal) =>

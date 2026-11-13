@@ -268,7 +268,13 @@ export const landHandlers = [
   http.get(`${v1}/parcels/:id`, ({ request, params }) => {
     const denied = guard(request, READERS);
     if (denied) return denied;
-    const parcel = findParcel(params.id, farmIdOf(request));
+    const farmId = farmIdOf(request);
+    // Without `farmId`: the parcel of any orchard of the requester («Bütün bağlar» detail, AN-22).
+    const own = userFromRequest(request)?.farms.map((farm) => farm.id) ?? [];
+    const parcel =
+      farmId === null
+        ? db.parcels.find((item) => item.id === params.id && own.includes(item.farmId))
+        : findParcel(params.id, farmId);
     return parcel ? ok(withTenure(parcel)) : apiError(404, 'NOT_FOUND', 'Parcel not found');
   }),
 

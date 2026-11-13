@@ -15,8 +15,9 @@ export function ParcelPage() {
   if (!parcelId) return <Navigate to={MODULE_PATHS.orchards} replace />;
 
   // The page wires plantings into the land detail, so neither feature imports the other in a cycle.
-  const seesPlantings = canSee(role, 'plantings') && farmId !== null;
-  const canPlant = seesPlantings && plantingPermissions(role).canWrite;
+  // «Sortlar» is read from the parcel's own orchard, also under «Bütün bağlar»; a planting is written inside one.
+  const seesPlantings = canSee(role, 'plantings');
+  const canPlant = seesPlantings && farmId !== null && plantingPermissions(role).canWrite;
   return (
     <>
       {/* key: another parcel is another screen (resets open dialogs). */}
@@ -25,16 +26,15 @@ export function ParcelPage() {
         parcelId={parcelId}
         plantings={{
           onAddPlanting: canPlant ? (id) => plantingDrawer.openCreate(id) : undefined,
-          varieties:
-            seesPlantings && farmId
-              ? (parcel) => (
-                  <ParcelVarieties
-                    farmId={farmId}
-                    parcelId={parcel.id}
-                    emptyText={t('land.detail.noPlanting')}
-                  />
-                )
-              : undefined,
+          varieties: seesPlantings
+            ? (parcel) => (
+                <ParcelVarieties
+                  farmId={parcel.farmId}
+                  parcelId={parcel.id}
+                  emptyText={t('land.detail.noPlanting')}
+                />
+              )
+            : undefined,
         }}
       />
       {plantingDrawer.drawer}

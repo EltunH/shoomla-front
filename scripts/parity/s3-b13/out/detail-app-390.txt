@@ -1,0 +1,186 @@
+A header: Bütün bağlar | EN | – | EŞ | Elçin Şəfa, Sahib
+A detail under «Bütün bağlar»: {
+ "path": "/orchards/f1k1",
+ "crumb": "14,283 362x16 mb 18px",
+ "crumbItems": [
+  "«Quba Bağı» 13px/500 rgb(100, 116, 139) pointer A",
+  "«›» 13px/500 rgb(203, 213, 225) auto SPAN",
+  "«Alma bağı» 13px/500 rgb(100, 116, 139) pointer A",
+  "«›» 13px/600 rgb(203, 213, 225) auto SPAN"
+ ],
+ "notes": [
+  "«Bütün bağlar seçilib — bütün bağların cəmi, yalnız baxış. Kvartal əlavə etmək və dəyişmək üçün yuxarıdan bir bağ seçin.» 50,202 312x56"
+ ],
+ "cards": [
+  "14,317 362x292 | 1-ci kvartal · Alma",
+  "14,627 362x176 | Cərgələr",
+  "14,821 362x126 | Göllər & Suvarma"
+ ],
+ "buttons": [
+  "BUTTON «Filtr» 14,135 362x38 rgb(148, 163, 184) rgb(255, 255, 255) disabled=true",
+  "A «Quba Bağı» 14,283 64x16 rgb(100, 116, 139) rgba(0, 0, 0, 0) disabled=false",
+  "A «Alma bağı» 99,283 62x16 rgb(100, 116, 139) rgba(0, 0, 0, 0) disabled=false",
+  "A «Göllər bölməsi →» 269,838 86x36 rgb(3, 105, 161) rgb(240, 249, 255) disabled=false"
+ ],
+ "lines": [
+  "Bağlar & Torpaq",
+  "Bağlar, kvartallar və onların sahəsi",
+  "Filtr",
+  "Tezliklə",
+  "Bütün bağlar seçilib — bütün bağların cəmi, yalnız baxış. Kvartal əlavə etmək və dəyişmək üçün yuxarıdan bir bağ seçin.",
+  "Quba Bağı",
+  "›",
+  "Alma bağı",
+  "›",
+  "1-ci kvartal",
+  "1-ci kvartal · Alma",
+  "Sortlar",
+  "Golden, Fuji, Rozblov",
+  "Ölçü",
+  "3,9 ha · tutum 5 880 ağac · 84 cərgə",
+  "Seksiya",
+  "2 seksiya · 105 + 105 m",
+  "Aralıq",
+  "Cərgə 2,2 m · ağac 3 m",
+  "Mülkiyyət",
+  "Mülkiyyət",
+  "Başlanğıc nöqtəsi",
+  "Kənd tərəfi",
+  "Suvarma",
+  "Damla",
+  "Su mənbəyi",
+  "Göl №1",
+  "Tarixçə",
+  "1 hadisə",
+  "Cərgələr",
+  "Cərgə 1 · başlanğıc: Kənd tərəfi",
+  "Cərgə üzrə sort bölgüsü Əkmələr modulu ilə gələcək.",
+  "Cərgə 1–84",
+  "210 m",
+  "≈ 70 ağac",
+  "1-ci seksiya · 105 m · 35 ağac",
+  "2-ci seksiya · 105 m · 35 ağac",
+  "Göllər & Suvarma",
+  "— hansı göl hansı ərazini suvarır",
+  "Göllər bölməsi →",
+  "Göl №1",
+  "Göl №2"
+ ],
+ "scrollW": "390 / 390"
+}
+B header after the breadcrumb orchard click: Bütün bağlar | EN | – | EŞ | Elçin Şəfa, Sahib
+B page: {
+ "path": "/orchards",
+ "crumbItems": null,
+ "notes": [
+  "«Bütün bağlar seçilib — bütün bağların cəmi, yalnız baxış. Kvartal əlavə etmək və dəyişmək üçün yuxarıdan bir bağ seçin.» 50,202 312x56"
+ ],
+ "lines": [
+  "Bağlar & Torpaq",
+  "Bağlar, kvartallar və onların sahəsi",
+  "Filtr",
+  "Tezliklə",
+  "Bütün bağlar seçilib — bütün bağların cəmi, yalnız baxış. Kvartal əlavə etmək və dəyişmək üçün yuxarıdan bir bağ seçin.",
+  "TERMİNOLOGİYA",
+  "Kvartal",
+  "Tezliklə",
+  "Seksiya",
+  "Tezliklə",
+  "Bağ",
+  "2",
+  "Kvartal",
+  "8"
+ ]
+}
+C header: Quba Bağı | EN | – | EŞ | Elçin Şəfa, Sahib
+C detail under its own orchard: head: {
+ "path": "/orchards/f1k1",
+ "crumbItems": [
+  "«Quba Bağı» 13px/500 rgb(100, 116, 139) pointer A",
+  "«›» 13px/500 rgb(203, 213, 225) auto SPAN",
+  "«Alma bağı» 13px/500 rgb(100, 116, 139) pointer A",
+  "«›» 13px/600 rgb(203, 213, 225) auto SPAN"
+ ],
+ "notes": [],
+ "lines": [
+  "Bağlar & Torpaq",
+  "Bağlar, kvartallar və onların sahəsi",
+  "Filtr",
+  "Tezliklə",
+  "Kvartal əlavə et",
+  "Quba Bağı",
+  "›",
+  "Alma bağı"
+ ]
+}
+C against A: [
+ "notes[0] all: «Bütün bağlar seçilib — bütün bağların cəmi, yalnız baxış. Kvartal əlavə etmək və dəyişmək üçün yuxarıdan bir bağ seçin.» 50,202 312x56 || one: -",
+ "cards[0] all: 14,317 362x292 | 1-ci kvartal · Alma || one: 14,225 362x333 | 1-ci kvartal · Alma",
+ "cards[1] all: 14,627 362x176 | Cərgələr || one: 14,576 362x176 | Cərgələr",
+ "cards[2] all: 14,821 362x126 | Göllər & Suvarma || one: 14,770 362x126 | Göllər & Suvarma",
+ "buttons[0] all: BUTTON «Filtr» 14,135 362x38 rgb(148, 163, 184) rgb(255, 255, 255) disabled=true || one: BUTTON «Filtr» 14,135 127x38 rgb(148, 163, 184) rgb(255, 255, 255) disabled=true",
+ "buttons[1] all: A «Quba Bağı» 14,283 64x16 rgb(100, 116, 139) rgba(0, 0, 0, 0) disabled=false || one: BUTTON «Kvartal əlavə et» 151,135 225x38 rgb(255, 255, 255) rgb(21, 128, 61) disabled=false",
+ "buttons[2] all: A «Alma bağı» 99,283 62x16 rgb(100, 116, 139) rgba(0, 0, 0, 0) disabled=false || one: A «Quba Bağı» 14,191 64x16 rgb(100, 116, 139) rgba(0, 0, 0, 0) disabled=false",
+ "buttons[3] all: A «Göllər bölməsi →» 269,838 86x36 rgb(3, 105, 161) rgb(240, 249, 255) disabled=false || one: A «Alma bağı» 99,191 62x16 rgb(100, 116, 139) rgba(0, 0, 0, 0) disabled=false",
+ "buttons[4] all: - || one: BUTTON «Əkmə qeyd et» 59,271 127x33 rgb(21, 128, 61) rgb(240, 253, 244) disabled=false",
+ "buttons[5] all: - || one: BUTTON «Redaktə» 194,271 94x33 rgb(51, 65, 85) rgb(255, 255, 255) disabled=false",
+ "buttons[6] all: - || one: BUTTON «Sil» 296,271 61x33 rgb(220, 38, 38) rgb(255, 255, 255) disabled=false",
+ "buttons[7] all: - || one: A «Göllər bölməsi →» 269,787 86x36 rgb(3, 105, 161) rgb(240, 249, 255) disabled=false",
+ "lines[4] all: Bütün bağlar seçilib — bütün bağların cəmi, yalnız baxış. Kvartal əlavə etmək və dəyişmək üçün yuxarıdan bir bağ seçin. || one: Kvartal əlavə et",
+ "lines[11] all: Sortlar || one: Əkmə qeyd et",
+ "lines[12] all: Golden, Fuji, Rozblov || one: Redaktə",
+ "lines[13] all: Ölçü || one: Sil",
+ "lines[14] all: 3,9 ha · tutum 5 880 ağac · 84 cərgə || one: Sortlar",
+ "lines[15] all: Seksiya || one: Golden, Fuji, Rozblov",
+ "lines[16] all: 2 seksiya · 105 + 105 m || one: Ölçü",
+ "lines[17] all: Aralıq || one: 3,9 ha · tutum 5 880 ağac · 84 cərgə",
+ "lines[18] all: Cərgə 2,2 m · ağac 3 m || one: Seksiya",
+ "lines[19] all: Mülkiyyət || one: 2 seksiya · 105 + 105 m",
+ "lines[20] all: Mülkiyyət || one: Aralıq",
+ "lines[21] all: Başlanğıc nöqtəsi || one: Cərgə 2,2 m · ağac 3 m",
+ "lines[22] all: Kənd tərəfi || one: Mülkiyyət",
+ "lines[23] all: Suvarma || one: Mülkiyyət",
+ "lines[24] all: Damla || one: Başlanğıc nöqtəsi",
+ "lines[25] all: Su mənbəyi || one: Kənd tərəfi",
+ "lines[26] all: Göl №1 || one: Suvarma",
+ "lines[27] all: Tarixçə || one: Damla",
+ "lines[28] all: 1 hadisə || one: Su mənbəyi",
+ "lines[29] all: Cərgələr || one: Göl №1",
+ "lines[30] all: Cərgə 1 · başlanğıc: Kənd tərəfi || one: Tarixçə",
+ "lines[31] all: Cərgə üzrə sort bölgüsü Əkmələr modulu ilə gələcək. || one: 1 hadisə",
+ "lines[32] all: Cərgə 1–84 || one: Cərgələr",
+ "lines[33] all: 210 m || one: Cərgə 1 · başlanğıc: Kənd tərəfi",
+ "lines[34] all: ≈ 70 ağac || one: Cərgə üzrə sort bölgüsü Əkmələr modulu ilə gələcək.",
+ "lines[35] all: 1-ci seksiya · 105 m · 35 ağac || one: Cərgə 1–84",
+ "lines[36] all: 2-ci seksiya · 105 m · 35 ağac || one: 210 m",
+ "lines[37] all: Göllər & Suvarma || one: ≈ 70 ağac",
+ "lines[38] all: — hansı göl hansı ərazini suvarır || one: 1-ci seksiya · 105 m · 35 ağac",
+ "lines[39] all: Göllər bölməsi → || one: 2-ci seksiya · 105 m · 35 ağac",
+ "lines[40] all: Göl №1 || one: Göllər & Suvarma",
+ "lines[41] all: Göl №2 || one: — hansı göl hansı ərazini suvarır",
+ "lines[42] all: - || one: Göllər bölməsi →",
+ "lines[43] all: - || one: Göl №1",
+ "lines[44] all: - || one: Göl №2"
+]
+D back under «Bütün bağlar»: {
+ "path": "/orchards/f1k1",
+ "crumbItems": [
+  "«Quba Bağı» 13px/500 rgb(100, 116, 139) pointer A",
+  "«›» 13px/500 rgb(203, 213, 225) auto SPAN",
+  "«Alma bağı» 13px/500 rgb(100, 116, 139) pointer A",
+  "«›» 13px/600 rgb(203, 213, 225) auto SPAN"
+ ],
+ "notes": [
+  "«Bütün bağlar seçilib — bütün bağların cəmi, yalnız baxış. Kvartal əlavə etmək və dəyişmək üçün yuxarıdan bir bağ seçin.» 50,202 312x56"
+ ],
+ "lines": [
+  "Bağlar & Torpaq",
+  "Bağlar, kvartallar və onların sahəsi",
+  "Filtr",
+  "Tezliklə",
+  "Bütün bağlar seçilib — bütün bağların cəmi, yalnız baxış. Kvartal əlavə etmək və dəyişmək üçün yuxarıdan bir bağ seçin.",
+  "Quba Bağı",
+  "›",
+  "Alma bağı"
+ ]
+}

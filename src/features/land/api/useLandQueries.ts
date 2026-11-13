@@ -56,9 +56,10 @@ export function useAllParcelsQuery(farmId: string, status: ParcelStatus) {
   return useQuery(allParcelsQueryOptions(farmId, status));
 }
 
-export function useParcelQuery(farmId: string, parcelId: string) {
+/** `farmId` null: the parcel of any orchard of the user («Bütün bağlar»). */
+export function useParcelQuery(farmId: string | null, parcelId: string) {
   return useQuery({
-    queryKey: landKeys.parcel(farmId, parcelId),
+    queryKey: farmId === null ? landKeys.orgParcel(parcelId) : landKeys.parcel(farmId, parcelId),
     queryFn: ({ signal }) => landApi.parcel(farmId, parcelId, signal),
   });
 }
