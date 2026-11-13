@@ -1,0 +1,31 @@
+login bos@shoomla.az width 1280 landed /orchards
+== scope all (ok) header: Bütün bağlar | Tezliklə | EN
+{
+ "path": "/orchards/f1k1",
+ "crumb": null,
+ "callouts": [
+  "«Bütün bağlar seçilib — bütün bağların cəmi, yalnız baxış. Kv…» 266,154 984x41 12.5px/400 rgb(3, 105, 161) bg rgb(240, 249, 255) bd 1px rgb(186, 230, 253) r 10px pad 10px 13px mb 14px"
+ ],
+ "h2": [
+  "Bağlar & Torpaq",
+  "Göllər & Suvarma"
+ ],
+ "buttons": [
+  "BUTTON «Filtr» 1174,98 76x34 disabled=true",
+  "BUTTON «Kvartal» 1082,209 78x26 disabled=true",
+  "BUTTON «Seksiya» 1168,209 82x26 disabled=true",
+  "A «Göllər bölməsi →» 1106,419 123x36 disabled=false"
+ ],
+ "cards": [
+  "266,245 187x88 | Bağ",
+  "465,245 187x88 | Kvartal",
+  "664,245 187x88 | Ümumi sahə",
+  "864,245 187x88 | Ümumi ağac (tutum)",
+  "1063,245 187x88 | Mülkiyyət / İcarə",
+  "266,403 984x132 | Göllər & Suvarma"
+ ],
+ "detailNote": [],
+ "errors": [],
+ "head": "Bağlar & Torpaq | Bağlar, kvartallar və onların sahəsi | Filtr | Tezliklə | Bütün bağlar seçilib — bütün bağların cəmi, yalnız baxış. Kvartal əlavə etmək və dəyişmək üçün yuxarıdan bir bağ seçin. | TERMİNOLOGİYA | Kvartal | Tezliklə | Seksiya | Tezliklə | Bağ | 0 | Kvartal | 0 | Ümumi sahə | 0,0 ha | Ümumi ağac (tutum) | 0 | Mülkiyyət / İcarə | Mülkiyyət 0% · İcarə 100% | KVARTAL | MEYVƏ · SORT | MÜLKİYYƏT | CƏRGƏ | SAHƏ (HA) | AĞAC (TUTUM) | SUVARMA | AÇ | Göllər & Suvarma | — hansı göl hansı ərazini suvarır",
+ "scrollW": "1280 / 1280"
+}

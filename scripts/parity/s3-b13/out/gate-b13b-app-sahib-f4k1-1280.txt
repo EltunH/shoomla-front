@@ -1,0 +1,74 @@
+login sahib@shoomla.az width 1280 landed /orchards
+== scope all (ok) header: Bütün bağlar | Tezliklə | EN
+{
+ "path": "/orchards/f4k1",
+ "crumb": null,
+ "callouts": [
+  "«Bütün bağlar seçilib — bütün bağların cəmi, yalnız baxış. Kv…» 266,154 984x41 12.5px/400 rgb(3, 105, 161) bg rgb(240, 249, 255) bd 1px rgb(186, 230, 253) r 10px pad 10px 13px mb 14px"
+ ],
+ "h2": [
+  "Bağlar & Torpaq",
+  "Göllər & Suvarma"
+ ],
+ "buttons": [
+  "BUTTON «Filtr» 1174,98 76x34 disabled=true",
+  "BUTTON «Kvartal» 1082,209 78x26 disabled=true",
+  "BUTTON «Seksiya» 1168,209 82x26 disabled=true",
+  "A «1-ci kvartal» 322,478 73x16 disabled=false",
+  "A «2-ci kvartal» 322,531 76x16 disabled=false",
+  "A «3-cü kvartal» 322,584 81x16 disabled=false",
+  "A «1-ci kvartal» 322,678 73x16 disabled=false",
+  "A «1-ci parsel» 322,813 68x16 disabled=false",
+  "A «2-ci parsel» 322,866 71x16 disabled=false",
+  "A «1-ci parsel» 322,960 68x16 disabled=false",
+  "A «2-ci parsel» 322,1013 71x16 disabled=false",
+  "A «Göllər bölməsi →» 1106,1082 123x36 disabled=false"
+ ],
+ "cards": [
+  "266,245 187x88 | Bağ",
+  "465,245 187x88 | Kvartal",
+  "664,245 187x88 | Ümumi sahə",
+  "864,245 187x88 | Ümumi ağac (tutum)",
+  "1063,245 187x88 | Mülkiyyət / İcarə",
+  "266,347 984x701 | KVARTAL",
+  "266,1066 984x124 | Göllər & Suvarma"
+ ],
+ "detailNote": [],
+ "errors": [],
+ "head": "Bağlar & Torpaq | Bağlar, kvartallar və onların sahəsi | Filtr | Tezliklə | Bütün bağlar seçilib — bütün bağların cəmi, yalnız baxış. Kvartal əlavə etmək və dəyişmək üçün yuxarıdan bir bağ seçin. | TERMİNOLOGİYA | Kvartal | Tezliklə | Seksiya | Tezliklə | Bağ | 2 | Kvartal | 8 | Ümumi sahə | 20,7 ha | Ümumi ağac (tutum) | 43 288 | Mülkiyyət / İcarə | Mülkiyyət 36% · İcarə 64% | KVARTAL | MEYVƏ · SORT | MÜLKİYYƏT | CƏRGƏ | SAHƏ (HA) | AĞAC (TUTUM) | SUVARMA | AÇ | Quba Bağı | Alma · Şaftalı",
+ "scrollW": "1280 / 1280"
+}
+== scope Quba Bağı (ok) header: Quba Bağı | Tezliklə | EN
+{
+ "path": "/orchards/f4k1",
+ "crumb": null,
+ "callouts": [],
+ "h2": [
+  "Bağlar & Torpaq",
+  "Göllər & Suvarma"
+ ],
+ "buttons": [
+  "BUTTON «Filtr» 1017,98 76x34 disabled=true",
+  "BUTTON «Kvartal əlavə et» 1103,98 147x34 disabled=false",
+  "BUTTON «Kvartal» 1082,154 78x26 disabled=true",
+  "BUTTON «Seksiya» 1168,154 82x26 disabled=true",
+  "A «1-ci kvartal» 322,423 73x16 disabled=false",
+  "A «2-ci kvartal» 322,476 76x16 disabled=false",
+  "A «3-cü kvartal» 322,529 81x16 disabled=false",
+  "A «1-ci kvartal» 322,623 73x16 disabled=false",
+  "A «Göllər bölməsi →» 1106,692 123x36 disabled=false"
+ ],
+ "cards": [
+  "266,190 187x88 | Bağ",
+  "465,190 187x88 | Kvartal",
+  "664,190 187x88 | Ümumi sahə",
+  "864,190 187x88 | Ümumi ağac (tutum)",
+  "1063,190 187x88 | Mülkiyyət / İcarə",
+  "266,292 984x366 | KVARTAL",
+  "266,676 984x124 | Göllər & Suvarma"
+ ],
+ "detailNote": [],
+ "errors": [],
+ "head": "Bağlar & Torpaq | Bağlar, kvartallar və onların sahəsi | Filtr | Tezliklə | Kvartal əlavə et | TERMİNOLOGİYA | Kvartal | Tezliklə | Seksiya | Tezliklə | Bağ | 1 | Kvartal | 4 | Ümumi sahə | 11,1 ha | Ümumi ağac (tutum) | 15 616 | Mülkiyyət / İcarə | Mülkiyyət 48% · İcarə 52% | KVARTAL | MEYVƏ · SORT | MÜLKİYYƏT | CƏRGƏ | SAHƏ (HA) | AĞAC (TUTUM) | SUVARMA | AÇ | Quba Bağı | Alma · Şaftalı",
+ "scrollW": "1280 / 1280"
+}

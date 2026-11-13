@@ -1,0 +1,126 @@
+login teskilat@shoomla.az width 1280 landed /orchards
+== scope all (ok) header: Bütün bağlar | Tezliklə | EN
+{
+ "path": "/orchards/f5k1",
+ "crumb": [
+  "«Böyük Bağ» A href=/orchards 13px/500 rgb(100, 116, 139) cursor pointer",
+  "«Alma bağı» A href=/orchards 13px/500 rgb(100, 116, 139) cursor pointer",
+  "«1-ci parsel» LI page 13px/600 rgb(21, 128, 61) cursor auto"
+ ],
+ "callouts": [
+  "«Bütün bağlar seçilib — bütün bağların cəmi, yalnız baxış. Kv…» 266,154 984x41 12.5px/400 rgb(3, 105, 161) bg rgb(240, 249, 255) bd 1px rgb(186, 230, 253) r 10px pad 10px 13px mb 14px"
+ ],
+ "h2": [
+  "Bağlar & Torpaq",
+  "1-ci parsel · Alma",
+  "Cərgələr",
+  "Göllər & Suvarma"
+ ],
+ "buttons": [
+  "BUTTON «Filtr» 1174,98 76x34 disabled=true",
+  "A «Böyük Bağ» 266,209 66x16 disabled=false",
+  "A «Alma bağı» 353,209 62x16 disabled=false",
+  "A «Göllər bölməsi →» 1106,703 123x36 disabled=false"
+ ],
+ "cards": [
+  "266,243 483x292 | 1-ci parsel · Alma",
+  "767,243 483x426 | Cərgələr",
+  "266,687 984x132 | Göllər & Suvarma"
+ ],
+ "detailNote": [],
+ "errors": [],
+ "head": "Bağlar & Torpaq | Bağlar, kvartallar və onların sahəsi | Filtr | Tezliklə | Bütün bağlar seçilib — bütün bağların cəmi, yalnız baxış. Kvartal əlavə etmək və dəyişmək üçün yuxarıdan bir bağ seçin. | Böyük Bağ | › | Alma bağı | › | 1-ci parsel | 1-ci parsel · Alma | Sortlar | — hələ əkmə yoxdur | Ölçü | 0,8 ha · tutum 660 ağac · 20 cərgə | Blok | Bölgüsüz · 100 m | Aralıq | Cərgə 4 m · ağac 3 m | Mülkiyyət | Mülkiyyət | Başlanğıc nöqtəsi | Kənd tərəfi | Suvarma | Damla | Tarixçə | 1 hadisə | Cərgələr | Cərgə 1 · başlanğıc: Kənd tərəfi | Cərgə üzrə sort bölgüsü Əkmələr modulu ilə gələcək.",
+ "scrollW": "1280 / 1280"
+}
+== scope Böyük Bağ (ok) header: Böyük Bağ | Tezliklə | EN
+{
+ "path": "/orchards/f5k1",
+ "crumb": [
+  "«Böyük Bağ» A href=/orchards 13px/500 rgb(100, 116, 139) cursor pointer",
+  "«Alma bağı» A href=/orchards 13px/500 rgb(100, 116, 139) cursor pointer",
+  "«1-ci parsel» LI page 13px/600 rgb(21, 128, 61) cursor auto"
+ ],
+ "callouts": [],
+ "h2": [
+  "Bağlar & Torpaq",
+  "1-ci parsel · Alma",
+  "Cərgələr",
+  "Göllər & Suvarma"
+ ],
+ "buttons": [
+  "BUTTON «Filtr» 1022,98 76x34 disabled=true",
+  "BUTTON «Parsel əlavə et» 1108,98 142x34 disabled=false",
+  "A «Böyük Bağ» 266,154 66x16 disabled=false",
+  "A «Alma bağı» 353,154 62x16 disabled=false",
+  "BUTTON «Əkmə qeyd et» 432,234 127x33 disabled=false",
+  "BUTTON «Redaktə» 567,234 94x33 disabled=false",
+  "BUTTON «Sil» 669,234 61x33 disabled=false",
+  "A «Göllər bölməsi →» 1106,689 123x36 disabled=false"
+ ],
+ "cards": [
+  "266,188 483x333 | 1-ci parsel · Alma",
+  "767,188 483x467 | Cərgələr",
+  "266,673 984x132 | Göllər & Suvarma"
+ ],
+ "detailNote": [],
+ "errors": [],
+ "head": "Bağlar & Torpaq | Bağlar, kvartallar və onların sahəsi | Filtr | Tezliklə | Parsel əlavə et | Böyük Bağ | › | Alma bağı | › | 1-ci parsel | 1-ci parsel · Alma | Əkmə qeyd et | Redaktə | Sil | Sortlar | — hələ əkmə yoxdur | Ölçü | 0,8 ha · tutum 660 ağac · 20 cərgə | Blok | Bölgüsüz · 100 m | Aralıq | Cərgə 4 m · ağac 3 m | Mülkiyyət | Mülkiyyət | Başlanğıc nöqtəsi | Kənd tərəfi | Suvarma | Damla | Tarixçə | 1 hadisə",
+ "scrollW": "1280 / 1280"
+}
+== scope Sezon Bağı (ok) header: Sezon Bağı | Tezliklə | EN
+{
+ "path": "/orchards/f5k1",
+ "crumb": null,
+ "callouts": [],
+ "h2": [
+  "Bağlar & Torpaq",
+  "Göllər & Suvarma"
+ ],
+ "buttons": [
+  "BUTTON «Filtr» 1017,98 76x34 disabled=true",
+  "BUTTON «Kvartal əlavə et» 1103,98 147x34 disabled=false",
+  "BUTTON «Kvartal» 1082,154 78x26 disabled=true",
+  "BUTTON «Seksiya» 1168,154 82x26 disabled=true",
+  "A «1-ci kvartal» 322,423 73x16 disabled=false",
+  "A «2-ci kvartal» 322,476 76x16 disabled=false",
+  "A «3-cü kvartal» 322,529 81x16 disabled=false",
+  "A «4-cü kvartal» 322,582 81x16 disabled=false",
+  "A «5-ci kvartal» 322,635 76x16 disabled=false",
+  "A «6-cı kvartal» 322,688 76x16 disabled=false",
+  "A «7-ci kvartal» 322,741 75x16 disabled=false",
+  "A «8-ci kvartal» 322,794 76x16 disabled=false",
+  "A «9-cu kvartal» 322,847 81x16 disabled=false",
+  "A «10-cu kvartal» 322,900 87x16 disabled=false",
+  "A «1-ci kvartal» 322,994 73x16 disabled=false",
+  "A «2-ci kvartal» 322,1047 76x16 disabled=false",
+  "A «3-cü kvartal» 322,1100 81x16 disabled=false",
+  "A «4-cü kvartal» 322,1153 81x16 disabled=false",
+  "A «5-ci kvartal» 322,1206 76x16 disabled=false",
+  "A «6-cı kvartal» 322,1259 76x16 disabled=false",
+  "A «1-ci kvartal» 322,1353 73x16 disabled=false",
+  "A «2-ci kvartal» 322,1406 76x16 disabled=false",
+  "A «3-cü kvartal» 322,1459 81x16 disabled=false",
+  "A «4-cü kvartal» 322,1512 81x16 disabled=false",
+  "A «5-ci kvartal» 322,1565 76x16 disabled=false",
+  "A «6-cı kvartal» 322,1618 76x16 disabled=false",
+  "A «7-ci kvartal» 322,1671 75x16 disabled=false",
+  "A «8-ci kvartal» 322,1724 76x16 disabled=false",
+  "BUTTON «Göstər — 5 kvartal» 685,1807 146x44 disabled=false",
+  "BUTTON «Göstər — 5 kvartal» 685,1909 146x44 disabled=false",
+  "BUTTON «Göstər — 4 kvartal» 685,2011 147x44 disabled=false",
+  "A «Göllər bölməsi →» 1106,2099 123x36 disabled=false"
+ ],
+ "cards": [
+  "266,190 187x88 | Bağ",
+  "465,190 187x88 | Kvartal",
+  "664,190 187x88 | Ümumi sahə",
+  "864,190 187x88 | Ümumi ağac (tutum)",
+  "1063,190 187x88 | Mülkiyyət / İcarə",
+  "266,292 984x1773 | KVARTAL",
+  "266,2083 984x132 | Göllər & Suvarma"
+ ],
+ "detailNote": [],
+ "errors": [],
+ "head": "Bağlar & Torpaq | Bağlar, kvartallar və onların sahəsi | Filtr | Tezliklə | Kvartal əlavə et | TERMİNOLOGİYA | Kvartal | Tezliklə | Seksiya | Tezliklə | Bağ | 1 | Kvartal | 38 | Ümumi sahə | 30,4 ha | Ümumi ağac (tutum) | 25 080 | Mülkiyyət / İcarə | Mülkiyyət 100% · İcarə 0% | KVARTAL | MEYVƏ · SORT | MÜLKİYYƏT | CƏRGƏ | SAHƏ (HA) | AĞAC (TUTUM) | SUVARMA | AÇ | Sezon Bağı | Alma · Armud · Gilas · Şaftalı · Qoz-fındıq · Albalı",
+ "scrollW": "1280 / 1280"
+}

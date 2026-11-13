@@ -1,0 +1,16 @@
+pattern farm-settings\?.*farmId=f2 mode 503 scope Şamaxı Bağı parcel f2k1
+requests ["1238 /v1/farm-settings?farmId=f2","1241 /v1/farm-settings?farmId=f2","2253 /v1/farm-settings?farmId=f2","4264 /v1/farm-settings?farmId=f2","4299 /v1/farm-settings?farmId=f2","5334 /v1/farm-settings?farmId=f2","7336 /v1/farm-settings?farmId=f2","7353 /v1/farm-settings?farmId=f2","8371 /v1/farm-settings?farmId=f2","10378 /v1/farm-settings?farmId=f2","10407 /v1/farm-settings?farmId=f2","11440 /v1/farm-settings?farmId=f2","13442 /v1/farm-settings?farmId=f2","13464 /v1/farm-settings?farmId=f2","14491 /v1/farm-settings?farmId=f2","16502 /v1/farm-settings?farmId=f2","16518 /v1/farm-settings?farmId=f2","17533 /v1/farm-settings?farmId=f2","19535 /v1/farm-settings?farmId=f2","19547 /v1/farm-settings?farmId=f2","20560 /v1/farm-settings?farmId=f2","22565 /v1/farm-settings?farmId=f2","22587 /v1/farm-settings?farmId=f2","23619 /v1/farm-settings?farmId=f2"]
+states [
+ {
+  "ms": 121,
+  "k": "/orchards/f2k1 crumb= title= sectionLabel= retryButtons=0 pulse=0"
+ },
+ {
+  "ms": 1140,
+  "k": "/orchards/f2k1 crumb= title= sectionLabel= retryButtons=0 pulse=5"
+ },
+ {
+  "ms": 1236,
+  "k": "/orchards/f2k1 crumb= title= sectionLabel= retryButtons=0 pulse=6"
+ }
+]

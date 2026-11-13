@@ -35,7 +35,8 @@ export const landKeys = {
   org: () => [...landKeys.all, '*org'] as const,
   orgRollup: () => [...landKeys.org(), 'rollup'] as const,
   /** A parcel read without its orchard: the kvartal detail under «Bütün bağlar» (AN-22). */
-  orgParcel: (parcelId: string) => [...landKeys.org(), 'parcel', parcelId] as const,
+  orgParcels: () => [...landKeys.org(), 'parcel'] as const,
+  orgParcel: (parcelId: string) => [...landKeys.orgParcels(), parcelId] as const,
   parcels: (farmId: string) => [...landKeys.farm(farmId), 'parcels'] as const,
   groupTotals: (farmId: string) => [...landKeys.parcels(farmId), 'group-totals'] as const,
   parcelList: (farmId: string, status: ParcelStatus) =>

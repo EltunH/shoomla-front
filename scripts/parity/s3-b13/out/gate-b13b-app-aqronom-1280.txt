@@ -1,0 +1,47 @@
+login aqronom@shoomla.az width 1280 landed /orchards
+== scope all (ok) header: Bütün bağlar | Tezliklə | EN
+{
+ "path": "/orchards",
+ "crumb": null,
+ "callouts": [
+  "«Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədil…» 266,154 984x41 12.5px/400 rgb(100, 116, 139) bg rgb(248, 250, 252) bd 1px rgb(241, 245, 249) r 10px pad 10px 13px mb 14px"
+ ],
+ "h2": [
+  "Bağlar & Torpaq"
+ ],
+ "buttons": [
+  "BUTTON «Filtr» 1174,98 76x34 disabled=true",
+  "BUTTON «Kvartal» 1082,209 78x26 disabled=true",
+  "BUTTON «Seksiya» 1168,209 82x26 disabled=true"
+ ],
+ "cards": [
+  "266,245 984x701 | KVARTAL"
+ ],
+ "detailNote": [],
+ "errors": [],
+ "head": "Bağlar & Torpaq | Bağlar, kvartallar və onların sahəsi | Filtr | Tezliklə | Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişiklik lazımdırsa Sahibə müraciət edin. | TERMİNOLOGİYA | Kvartal | Tezliklə | Seksiya | Tezliklə | KVARTAL | MEYVƏ · SORT | MÜLKİYYƏT | CƏRGƏ | SAHƏ (HA) | AĞAC (TUTUM) | SUVARMA | Quba Bağı | Alma · Şaftalı | ALMA BAĞI | 3 kvartal · 9,7 ha · 14 696 ağac | 1-ci kvartal | Alma · Golden, Fuji, Rozblov | Mülkiyyət | 84 | 3.9 | 5 880 | Damla | 2-ci kvartal | Alma · Golden, Gala",
+ "scrollW": "1280 / 1280"
+}
+== scope Quba Bağı (ok) header: Quba Bağı | Tezliklə | EN
+{
+ "path": "/orchards",
+ "crumb": null,
+ "callouts": [
+  "«Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədil…» 266,154 984x41 12.5px/400 rgb(100, 116, 139) bg rgb(248, 250, 252) bd 1px rgb(241, 245, 249) r 10px pad 10px 13px mb 14px"
+ ],
+ "h2": [
+  "Bağlar & Torpaq"
+ ],
+ "buttons": [
+  "BUTTON «Filtr» 1174,98 76x34 disabled=true",
+  "BUTTON «Kvartal» 1082,209 78x26 disabled=true",
+  "BUTTON «Seksiya» 1168,209 82x26 disabled=true"
+ ],
+ "cards": [
+  "266,245 984x366 | KVARTAL"
+ ],
+ "detailNote": [],
+ "errors": [],
+ "head": "Bağlar & Torpaq | Bağlar, kvartallar və onların sahəsi | Filtr | Tezliklə | Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişiklik lazımdırsa Sahibə müraciət edin. | TERMİNOLOGİYA | Kvartal | Tezliklə | Seksiya | Tezliklə | KVARTAL | MEYVƏ · SORT | MÜLKİYYƏT | CƏRGƏ | SAHƏ (HA) | AĞAC (TUTUM) | SUVARMA | Quba Bağı | Alma · Şaftalı | ALMA BAĞI | 3 kvartal · 9,7 ha · 14 696 ağac | 1-ci kvartal | Alma · Golden, Fuji, Rozblov | Mülkiyyət | 84 | 3.9 | 5 880 | Damla | 2-ci kvartal | Alma · Golden, Gala",
+ "scrollW": "1280 / 1280"
+}

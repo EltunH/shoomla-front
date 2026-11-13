@@ -1,0 +1,103 @@
+login sahib@shoomla.az width 1280 landed /orchards
+== scope all (ok) header: Bütün bağlar | Tezliklə | EN
+{
+ "path": "/orchards/f2k1",
+ "crumb": [
+  "«Şamaxı Bağı» A href=/orchards 13px/500 rgb(100, 116, 139) cursor pointer",
+  "«Üzüm bağı» A href=/orchards 13px/500 rgb(100, 116, 139) cursor pointer",
+  "«1-ci parsel» LI page 13px/600 rgb(21, 128, 61) cursor auto"
+ ],
+ "callouts": [
+  "«Bütün bağlar seçilib — bütün bağların cəmi, yalnız baxış. Kv…» 266,154 984x41 12.5px/400 rgb(3, 105, 161) bg rgb(240, 249, 255) bd 1px rgb(186, 230, 253) r 10px pad 10px 13px mb 14px"
+ ],
+ "h2": [
+  "Bağlar & Torpaq",
+  "1-ci parsel · Üzüm",
+  "Cərgələr",
+  "Göllər & Suvarma"
+ ],
+ "buttons": [
+  "BUTTON «Filtr» 1174,98 76x34 disabled=true",
+  "A «Şamaxı Bağı» 266,209 76x16 disabled=false",
+  "A «Üzüm bağı» 363,209 67x16 disabled=false",
+  "A «Göllər bölməsi →» 1106,736 123x36 disabled=false"
+ ],
+ "cards": [
+  "266,243 483x325 | 1-ci parsel · Üzüm",
+  "767,243 483x459 | Cərgələr",
+  "266,720 984x124 | Göllər & Suvarma"
+ ],
+ "detailNote": [],
+ "errors": [],
+ "head": "Bağlar & Torpaq | Bağlar, kvartallar və onların sahəsi | Filtr | Tezliklə | Bütün bağlar seçilib — bütün bağların cəmi, yalnız baxış. Kvartal əlavə etmək və dəyişmək üçün yuxarıdan bir bağ seçin. | Şamaxı Bağı | › | Üzüm bağı | › | 1-ci parsel | 1-ci parsel · Üzüm | Sortlar | Mədrəsə | Ölçü | 5,3 ha · tutum 17 680 ağac · 130 cərgə | Blok | 2 blok · 110 + 95 m | Aralıq | Cərgə 2 m · ağac 1,5 m | Mülkiyyət | İcarə — Şamaxı Bələdiyyəsi | Başlanğıc nöqtəsi | Kənd tərəfi | İcarə şərtləri | 95 ₼/ha/il · illik 506,35 ₼ · İllik · müqavilə: 1 May 2019 → 1 May 2029 | Suvarma | Damla | Tarixçə | 1 hadisə | Cərgələr",
+ "scrollW": "1280 / 1280"
+}
+== scope Şamaxı Bağı (ok) header: Şamaxı Bağı | Tezliklə | EN
+{
+ "path": "/orchards/f2k1",
+ "crumb": [
+  "«Şamaxı Bağı» A href=/orchards 13px/500 rgb(100, 116, 139) cursor pointer",
+  "«Üzüm bağı» A href=/orchards 13px/500 rgb(100, 116, 139) cursor pointer",
+  "«1-ci parsel» LI page 13px/600 rgb(21, 128, 61) cursor auto"
+ ],
+ "callouts": [],
+ "h2": [
+  "Bağlar & Torpaq",
+  "1-ci parsel · Üzüm",
+  "Cərgələr",
+  "Göllər & Suvarma"
+ ],
+ "buttons": [
+  "BUTTON «Filtr» 1022,98 76x34 disabled=true",
+  "BUTTON «Parsel əlavə et» 1108,98 142x34 disabled=false",
+  "A «Şamaxı Bağı» 266,154 76x16 disabled=false",
+  "A «Üzüm bağı» 363,154 67x16 disabled=false",
+  "BUTTON «Əkmə qeyd et» 432,234 127x33 disabled=false",
+  "BUTTON «Redaktə» 567,234 94x33 disabled=false",
+  "BUTTON «Sil» 669,234 61x33 disabled=false",
+  "A «Göllər bölməsi →» 1106,722 123x36 disabled=false"
+ ],
+ "cards": [
+  "266,188 483x366 | 1-ci parsel · Üzüm",
+  "767,188 483x500 | Cərgələr",
+  "266,706 984x132 | Göllər & Suvarma"
+ ],
+ "detailNote": [],
+ "errors": [],
+ "head": "Bağlar & Torpaq | Bağlar, kvartallar və onların sahəsi | Filtr | Tezliklə | Parsel əlavə et | Şamaxı Bağı | › | Üzüm bağı | › | 1-ci parsel | 1-ci parsel · Üzüm | Əkmə qeyd et | Redaktə | Sil | Sortlar | Mədrəsə | Ölçü | 5,3 ha · tutum 17 680 ağac · 130 cərgə | Blok | 2 blok · 110 + 95 m | Aralıq | Cərgə 2 m · ağac 1,5 m | Mülkiyyət | İcarə — Şamaxı Bələdiyyəsi | Başlanğıc nöqtəsi | Kənd tərəfi | İcarə şərtləri | 95 ₼/ha/il · illik 506,35 ₼ · İllik · müqavilə: 1 May 2019 → 1 May 2029 | Suvarma | Damla",
+ "scrollW": "1280 / 1280"
+}
+== scope Quba Bağı (ok) header: Quba Bağı | Tezliklə | EN
+{
+ "path": "/orchards/f2k1",
+ "crumb": null,
+ "callouts": [],
+ "h2": [
+  "Bağlar & Torpaq",
+  "Göllər & Suvarma"
+ ],
+ "buttons": [
+  "BUTTON «Filtr» 1017,98 76x34 disabled=true",
+  "BUTTON «Kvartal əlavə et» 1103,98 147x34 disabled=false",
+  "BUTTON «Kvartal» 1082,154 78x26 disabled=true",
+  "BUTTON «Seksiya» 1168,154 82x26 disabled=true",
+  "A «1-ci kvartal» 322,423 73x16 disabled=false",
+  "A «2-ci kvartal» 322,476 76x16 disabled=false",
+  "A «3-cü kvartal» 322,529 81x16 disabled=false",
+  "A «1-ci kvartal» 322,623 73x16 disabled=false",
+  "A «Göllər bölməsi →» 1106,692 123x36 disabled=false"
+ ],
+ "cards": [
+  "266,190 187x88 | Bağ",
+  "465,190 187x88 | Kvartal",
+  "664,190 187x88 | Ümumi sahə",
+  "864,190 187x88 | Ümumi ağac (tutum)",
+  "1063,190 187x88 | Mülkiyyət / İcarə",
+  "266,292 984x366 | KVARTAL",
+  "266,676 984x124 | Göllər & Suvarma"
+ ],
+ "detailNote": [],
+ "errors": [],
+ "head": "Bağlar & Torpaq | Bağlar, kvartallar və onların sahəsi | Filtr | Tezliklə | Kvartal əlavə et | TERMİNOLOGİYA | Kvartal | Tezliklə | Seksiya | Tezliklə | Bağ | 1 | Kvartal | 4 | Ümumi sahə | 11,1 ha | Ümumi ağac (tutum) | 15 616 | Mülkiyyət / İcarə | Mülkiyyət 48% · İcarə 52% | KVARTAL | MEYVƏ · SORT | MÜLKİYYƏT | CƏRGƏ | SAHƏ (HA) | AĞAC (TUTUM) | SUVARMA | AÇ | Quba Bağı | Alma · Şaftalı",
+ "scrollW": "1280 / 1280"
+}

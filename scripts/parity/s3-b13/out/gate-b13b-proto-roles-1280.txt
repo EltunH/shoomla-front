@@ -1,0 +1,62 @@
+== qa-baxis@qa.az 1280: nav ["İdarə paneli","Bağlar & Torpaq","Əkmələr & Mövsümlər","Sahə işləri","Materiallar & Anbar","Maliyyə","Aqronomluq","Suvarma & Göllər","Texnika","Reyestr","Xəbərdarlıqlar","Audit jurnalı","Çıxış"]
+  farm menu ["QA-SEZON Bağ"]
+  detail {
+ "crumb": "QA-SEZON › Alma bağı › 1-ci kvartal 266,197 984x16",
+ "banner": [
+  "«Bu modulda rolunuz yalnız baxışdır — yazı düymələr…» 266,148 984x35 12.5px rgb(71, 85, 105) bg rgb(248, 250, 252) bd rgb(226, 232, 240) r 10px pad 9px 12px m -6px 0px 14px"
+ ],
+ "buttons": [
+  "«Filtr» 1083,98 74x34",
+  "«İxrac» 1167,98 83x34",
+  "«Əkmə qeyd et» 432,277 127x33",
+  "«Redaktə» 567,277 94x33",
+  "«Sil» 669,277 61x33",
+  "«Sahədəki materiallar · 6 qeyd» 285,558 445x40",
+  "«Göllər bölməsi →» 1106,783 123x36"
+ ],
+ "head": "Bağlar & Torpaq | Bağlar, kvartallar və onların sahəsi | Filtr | İxrac | Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişiklik lazımdırsa Sahibə müraciət edin. | QA-SEZON | › | Alma bağı | › | 1-ci kvartal | 1-ci kvartal · Alma | Əkmə qeyd et | Redaktə | Sil | Sortlar | Golden, Fuji, Gala | Ölçü | 5,3 ha · 12 600 ağac · 90 cərgə | Seksiya | Seksiyasız · 180 m (ən uzun) | Aralıq | Cərgə 3.5 m · ağac 1.2 m"
+}
+  after Escape crumb QA-SEZON › Alma bağı › 1-ci kvartal 266,197 984x16
+  after dblclick fruit item: crumb null | head Bağlar & Torpaq | Bağlar, kvartallar və onların sahəsi | Filtr | İxrac | Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişiklik lazımdırsa Sahibə müraciət edin. | TERMİNOLOGİYA | K
+== qa-muhasib@qa.az 1280: nav ["İdarə paneli","Bağlar & Torpaq","Maliyyə","Aqronomluq","Texnika","Reyestr","Çıxış"]
+  farm menu ["QA-SEZON Bağ"]
+  detail {
+ "crumb": "QA-SEZON › Alma bağı › 1-ci kvartal 266,197 984x16",
+ "banner": [
+  "«Bu modulda rolunuz yalnız baxışdır — yazı düymələr…» 266,148 984x35 12.5px rgb(71, 85, 105) bg rgb(248, 250, 252) bd rgb(226, 232, 240) r 10px pad 9px 12px m -6px 0px 14px"
+ ],
+ "buttons": [
+  "«Filtr» 1083,98 74x34",
+  "«İxrac» 1167,98 83x34",
+  "«Əkmə qeyd et» 432,277 127x33",
+  "«Redaktə» 567,277 94x33",
+  "«Sil» 669,277 61x33",
+  "«Sahədəki materiallar · 6 qeyd» 285,558 445x40",
+  "«Göllər bölməsi →» 1106,783 123x36"
+ ],
+ "head": "Bağlar & Torpaq | Bağlar, kvartallar və onların sahəsi | Filtr | İxrac | Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişiklik lazımdırsa Sahibə müraciət edin. | QA-SEZON | › | Alma bağı | › | 1-ci kvartal | 1-ci kvartal · Alma | Əkmə qeyd et | Redaktə | Sil | Sortlar | Golden, Fuji, Gala | Ölçü | 5,3 ha · 12 600 ağac · 90 cərgə | Seksiya | Seksiyasız · 180 m (ən uzun) | Aralıq | Cərgə 3.5 m · ağac 1.2 m"
+}
+  after Escape crumb QA-SEZON › Alma bağı › 1-ci kvartal 266,197 984x16
+  after dblclick fruit item: crumb null | head Bağlar & Torpaq | Bağlar, kvartallar və onların sahəsi | Filtr | İxrac | Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişiklik lazımdırsa Sahibə müraciət edin. | TERMİNOLOGİYA | K
+== qa-aqronom@qa.az 1280: nav ["Bağlar & Torpaq","Sahə işləri","Aqronomluq","Suvarma & Göllər","Xəbərdarlıqlar","Çıxış"]
+  farm menu ["QA-SEZON Bağ"]
+  detail {
+ "crumb": "QA-SEZON › Alma bağı › 1-ci kvartal 266,197 984x16",
+ "banner": [
+  "«Bu modulda rolunuz yalnız baxışdır — yazı düymələr…» 266,148 984x35 12.5px rgb(71, 85, 105) bg rgb(248, 250, 252) bd rgb(226, 232, 240) r 10px pad 9px 12px m -6px 0px 14px"
+ ],
+ "buttons": [
+  "«Filtr» 1083,98 74x34",
+  "«İxrac» 1167,98 83x34",
+  "«Əkmə qeyd et» 432,277 127x33",
+  "«Redaktə» 567,277 94x33",
+  "«Sil» 669,277 61x33",
+  "«Sahədəki materiallar · 6 qeyd» 285,558 445x40",
+  "«Göllər bölməsi →» 1106,783 123x36"
+ ],
+ "head": "Bağlar & Torpaq | Bağlar, kvartallar və onların sahəsi | Filtr | İxrac | Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişiklik lazımdırsa Sahibə müraciət edin. | QA-SEZON | › | Alma bağı | › | 1-ci kvartal | 1-ci kvartal · Alma | Əkmə qeyd et | Redaktə | Sil | Sortlar | Golden, Fuji, Gala | Ölçü | 5,3 ha · 12 600 ağac · 90 cərgə | Seksiya | Seksiyasız · 180 m (ən uzun) | Aralıq | Cərgə 3.5 m · ağac 1.2 m"
+}
+  after Escape crumb QA-SEZON › Alma bağı › 1-ci kvartal 266,197 984x16
+  after dblclick fruit item: crumb null | head Bağlar & Torpaq | Bağlar, kvartallar və onların sahəsi | Filtr | İxrac | Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişiklik lazımdırsa Sahibə müraciət edin. | TERMİNOLOGİYA | K
+== qa-operator@qa.az 1280: nav ["Sahə işləri","Materiallar & Anbar","Suvarma & Göllər","Çıxış"]
+  no «Bağlar & Torpaq»

@@ -1,0 +1,16 @@
+pattern farm-settings\?.*farmId=f2 mode 503 scope all parcel f2k1
+requests ["1340 /v1/farm-settings?farmId=f2","1346 /v1/farm-settings?farmId=f2","2367 /v1/farm-settings?farmId=f2","4370 /v1/farm-settings?farmId=f2","4402 /v1/farm-settings?farmId=f2","5437 /v1/farm-settings?farmId=f2","7446 /v1/farm-settings?farmId=f2","7466 /v1/farm-settings?farmId=f2","8501 /v1/farm-settings?farmId=f2","10503 /v1/farm-settings?farmId=f2","10527 /v1/farm-settings?farmId=f2","11567 /v1/farm-settings?farmId=f2","13570 /v1/farm-settings?farmId=f2","13590 /v1/farm-settings?farmId=f2","14620 /v1/farm-settings?farmId=f2","16633 /v1/farm-settings?farmId=f2","16644 /v1/farm-settings?farmId=f2","17662 /v1/farm-settings?farmId=f2","19669 /v1/farm-settings?farmId=f2","19679 /v1/farm-settings?farmId=f2","20702 /v1/farm-settings?farmId=f2","22703 /v1/farm-settings?farmId=f2","22720 /v1/farm-settings?farmId=f2","23748 /v1/farm-settings?farmId=f2"]
+states [
+ {
+  "ms": 112,
+  "k": "/orchards/f2k1 crumb= title= sectionLabel= retryButtons=0 pulse=0"
+ },
+ {
+  "ms": 1186,
+  "k": "/orchards/f2k1 crumb= title= sectionLabel= retryButtons=0 pulse=5"
+ },
+ {
+  "ms": 1304,
+  "k": "/orchards/f2k1 crumb= title= sectionLabel= retryButtons=0 pulse=6"
+ }
+]

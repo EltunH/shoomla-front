@@ -201,3 +201,50 @@ test('B-15: a parcel archived under its own orchard is not served from the «Bü
     screen.queryByRole('navigation', { name: t('land.detail.breadcrumb') }),
   ).not.toBeInTheDocument();
 });
+
+test.each([
+  ['«Bütün bağlar»', 'all'],
+  ['its own orchard', 'f2'],
+])(
+  'gate G-1: the words of the orchard fail under %s: the detail shows with the base word',
+  async (_, selection) => {
+    server.use(
+      http.get(`${v1}/farm-settings`, ({ request }) => {
+        if (new URL(request.url).searchParams.get('farmId') === 'f2')
+          return apiError(503, 'UNAVAILABLE', 'down');
+      }),
+    );
+    useFarmScopeStore.setState({ selection });
+    signInAs('sahib@shoomla.az');
+    renderApp(ROUTES.parcel('f2k1'));
+    expect(
+      await screen.findByRole('heading', { name: /1-ci kvartal · Üzüm/ }, { timeout: 9000 }),
+    ).toBeInTheDocument();
+    // It stays: no fall back into the skeleton when the failed read is tried again.
+    await delay(1500);
+    expect(screen.getByRole('heading', { name: /1-ci kvartal · Üzüm/ })).toBeInTheDocument();
+  },
+  15_000,
+);
+
+test('gate G-2: an archived kvartal is not drawn from the «Bütün bağlar» cache while the read runs', async () => {
+  const view = openAll('f1k4');
+  await screen.findByRole('navigation', { name: t('land.detail.breadcrumb') });
+  switchTo('f1');
+  await view.user.click(await screen.findByRole('button', { name: t('land.detail.delete') }));
+  const dialog = await screen.findByRole('dialog');
+  await view.user.click(within(dialog).getByRole('button', { name: t('land.archive.confirm') }));
+  await waitFor(() => expect(view.router.state.location.pathname).toBe(MODULE_PATHS.orchards));
+
+  server.use(
+    http.get(`${v1}/parcels/:id`, async () => {
+      await delay(400); // then the seeded handler answers
+    }),
+  );
+  switchTo('all');
+  await act(() => view.router.navigate(ROUTES.parcel('f1k4')));
+  expect(
+    screen.queryByRole('navigation', { name: t('land.detail.breadcrumb') }),
+  ).not.toBeInTheDocument();
+  await waitFor(() => expect(view.router.state.location.pathname).toBe(MODULE_PATHS.orchards));
+});

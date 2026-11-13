@@ -1,0 +1,63 @@
+login yeni@shoomla.az width 1280 landed /orchards
+== scope all (no item Bütün bağlar; items ["Test Bağı\nBağ"]) header: Test Bağı | Tezliklə | EN
+{
+ "path": "/orchards/f1k1",
+ "crumb": null,
+ "callouts": [],
+ "h2": [
+  "Bağlar & Torpaq",
+  "Göllər & Suvarma"
+ ],
+ "buttons": [
+  "BUTTON «Filtr» 1017,98 76x34 disabled=true",
+  "BUTTON «Kvartal əlavə et» 1103,98 147x34 disabled=false",
+  "BUTTON «Kvartal» 1082,154 78x26 disabled=true",
+  "BUTTON «Seksiya» 1168,154 82x26 disabled=true",
+  "BUTTON «İlk kvartalı yarat» 674,363 167x38 disabled=false",
+  "A «Göllər bölməsi →» 1106,624 123x36 disabled=false"
+ ],
+ "cards": [
+  "266,190 984x246 | Bu bağda hələ kvartal yoxdur",
+  "266,450 187x88 | Bağ",
+  "465,450 187x88 | Kvartal",
+  "664,450 187x88 | Ümumi sahə",
+  "864,450 187x88 | Ümumi ağac (tutum)",
+  "1063,450 187x88 | Mülkiyyət / İcarə",
+  "266,608 984x132 | Göllər & Suvarma"
+ ],
+ "detailNote": [],
+ "errors": [],
+ "head": "Bağlar & Torpaq | Bağlar, kvartallar və onların sahəsi | Filtr | Tezliklə | Kvartal əlavə et | TERMİNOLOGİYA | Kvartal | Tezliklə | Seksiya | Tezliklə | Bu bağda hələ kvartal yoxdur | Başlamaq üçün ilk kvartalı yaradın: yer və meyvə → cərgələr → seksiya → materiallar. Sonra əkmələri qeyd edib sahə işlərinə keçə bilərsiniz. | İlk kvartalı yarat | Bağ | 0 | Kvartal | 0 | Ümumi sahə | 0,0 ha | Ümumi ağac (tutum) | 0 | Mülkiyyət / İcarə | Mülkiyyət 0% · İcarə 100% | KVARTAL | MEYVƏ · SORT | MÜLKİYYƏT | CƏRGƏ | SAHƏ (HA) | AĞAC (TUTUM) | SUVARMA",
+ "scrollW": "1280 / 1280"
+}
+== scope none (not touched) header: Test Bağı | Tezliklə | EN
+{
+ "path": "/orchards/f1k1",
+ "crumb": null,
+ "callouts": [],
+ "h2": [
+  "Bağlar & Torpaq",
+  "Göllər & Suvarma"
+ ],
+ "buttons": [
+  "BUTTON «Filtr» 1017,98 76x34 disabled=true",
+  "BUTTON «Kvartal əlavə et» 1103,98 147x34 disabled=false",
+  "BUTTON «Kvartal» 1082,154 78x26 disabled=true",
+  "BUTTON «Seksiya» 1168,154 82x26 disabled=true",
+  "BUTTON «İlk kvartalı yarat» 674,363 167x38 disabled=false",
+  "A «Göllər bölməsi →» 1106,624 123x36 disabled=false"
+ ],
+ "cards": [
+  "266,190 984x246 | Bu bağda hələ kvartal yoxdur",
+  "266,450 187x88 | Bağ",
+  "465,450 187x88 | Kvartal",
+  "664,450 187x88 | Ümumi sahə",
+  "864,450 187x88 | Ümumi ağac (tutum)",
+  "1063,450 187x88 | Mülkiyyət / İcarə",
+  "266,608 984x132 | Göllər & Suvarma"
+ ],
+ "detailNote": [],
+ "errors": [],
+ "head": "Bağlar & Torpaq | Bağlar, kvartallar və onların sahəsi | Filtr | Tezliklə | Kvartal əlavə et | TERMİNOLOGİYA | Kvartal | Tezliklə | Seksiya | Tezliklə | Bu bağda hələ kvartal yoxdur | Başlamaq üçün ilk kvartalı yaradın: yer və meyvə → cərgələr → seksiya → materiallar. Sonra əkmələri qeyd edib sahə işlərinə keçə bilərsiniz. | İlk kvartalı yarat | Bağ | 0 | Kvartal | 0 | Ümumi sahə | 0,0 ha | Ümumi ağac (tutum) | 0 | Mülkiyyət / İcarə | Mülkiyyət 0% · İcarə 100% | KVARTAL | MEYVƏ · SORT | MÜLKİYYƏT | CƏRGƏ | SAHƏ (HA) | AĞAC (TUTUM) | SUVARMA",
+ "scrollW": "1280 / 1280"
+}

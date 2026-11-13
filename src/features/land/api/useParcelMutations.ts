@@ -12,13 +12,17 @@ import { landApi, landKeys } from './landApi';
 // Any parcel write changes the list, the detail and the orchard rollup: refresh everything of this farm.
 function useInvalidateFarmLand(farmId: string) {
   const queryClient = useQueryClient();
-  return () =>
-    Promise.all([
+  return () => {
+    // A parcel is written under its own orchard, so no «Bütün bağlar» detail is on screen: its cached answers are
+    // dropped, not refreshed, or the next visit would draw the old parcel while it reads (gate G-2).
+    queryClient.removeQueries({ queryKey: landKeys.orgParcels() });
+    return Promise.all([
       queryClient.invalidateQueries({ queryKey: landKeys.farm(farmId) }),
       queryClient.invalidateQueries({ queryKey: landKeys.org() }),
       // A kvartal write adds or moves field material and its places («Sahədə işlək», AN-128, AN-87).
       queryClient.invalidateQueries({ queryKey: materialKeys.all }),
     ]);
+  };
 }
 
 export function useCreateParcelMutation(farmId: string) {
