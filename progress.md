@@ -53,6 +53,12 @@
 
 ## RESUME HERE (next session)
 
+SESSION 13 ENDED (owner 2026-11-13: sync everything, continue in a new session). Branch fully pushed (code
+`5a45013`, wiki ingest `b7c2723`); the `M` files in git status are CRLF-only, `.claude/` is local settings. Open
+owner questions Q97-Q108 (defaults applied). Start with S3 B13 Land «Bütün bağlar» ledger (LND-07, view only, OQ-2
+c; `docs/inventory/drafts/A4-group-b-status.md` item 14): inventory draft first, from the map
+`wiki/prototype/` land pages and the live prototype.
+
 Latest (2026-11-13, session 13, F-B12-4 and F-B12-5 complete): narrow desktop widths. `protoNav`
 (scripts/parity/a3-pl/gate/h.mjs) clicks the menu only below 820 (P:8519); the same click in 47 lines of other saved
 scripts moved too. Re-measured 820-959: gate land-ledger-geo G-8 withdrawn (panel 524 x 1789 on both at 820), G-2
