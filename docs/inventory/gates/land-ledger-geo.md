@@ -43,3 +43,19 @@ Scripts under `scripts/parity/s3-b12/` (each has its «Usage» line): round 1 `g
   prototype panel is `overflow:hidden` too (P:778), so the behaviour would be the same on both.
 - The orchard row at 820 at an equal panel width on both sides (G-8): the prototype shell cannot be given the app's
   524 px panel without editing it.
+
+## Correction 2026-11-13 (builder, session 13)
+
+The prototype runs of this gate at 820 and 900 went through `protoNav` (scripts/parity/a3-pl/gate/h.mjs), which then
+clicked the desktop sidebar toggle below 960 and so measured a collapsed sidebar (64). The helper now clicks only
+below 820 (P:8519). Re-run with the sidebar at 236 on both sides:
+
+- G-2, prototype column: QA-SEZON at 820 / 900 the panel client is 522 / 602 (not 694 / 774), grid scroll 830,
+  `overflow:hidden`, bar 0; the clip itself (I-12, owner Q104) stands. The prototype page is 908 wide at 820-907
+  because of its top bar (device toggle, AR-27), not because of the ledger.
+- G-8 is withdrawn: at 820 the panel is 524 × 1789 on both sides, orchard row 58 on both
+  (`gate2-ledger-rows.mjs proto 820` / `app 820`). The shell at 820-959 is equal (docs/inventory/shell-narrow.md).
+- At 900 the prototype panel is 1789 (orchard row 58) against the app's 1773 (42). The cause is the text length of the
+  two data sets, not the layout: with the app's texts the prototype row is 42, with the prototype's texts the app row
+  is 58 (`narrow-stack.mjs proto 900 QA-SEZON "--text=Sezon Bağı;;38 kvartal · 30,4 ha · 25 080 ağac"` and
+  `app 900 sezon@shoomla.az "--text=QA-SEZON;;38 kvartal · 156,3 ha · 74 640 ağac"`). At 959 both are 1773.

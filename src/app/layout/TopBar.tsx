@@ -44,9 +44,9 @@ export function TopBar({ onOpenMenu }: { onOpenMenu: () => void }) {
           <Logo className="h-7" />
         </Link>
       </div>
-      {/* Phones show the square mark only, like the prototype's mobile header. */}
-      <Link to={MODULE_PATHS.dashboard} className="shrink-0 md:hidden">
-        <Logo variant="mark" className="size-8" />
+      {/* Phones show the square mark only, like the prototype's mobile header: 30px, 10px after the button (P:171, P:8538). */}
+      <Link to={MODULE_PATHS.dashboard} className="ms-1 shrink-0 md:hidden">
+        <Logo variant="mark" className="size-[30px]" />
       </Link>
       <FarmSwitcher />
       {/* Global search needs a search endpoint (AN-25); shown disabled per owner answer Q17. Hidden on phones (L8417). */}
@@ -82,7 +82,8 @@ export function TopBar({ onOpenMenu }: { onOpenMenu: () => void }) {
           </span>
         </Link>
       )}
-      <div className="flex items-center gap-2.5" title={`${user.name} · ${roleLabel}`}>
+      {/* The 6px start padding is the prototype's (P:230): the bell sits 22px before the avatar. */}
+      <div className="flex items-center gap-2.5 ps-1.5" title={`${user.name} · ${roleLabel}`}>
         <span
           aria-hidden
           className="flex size-9 items-center justify-center rounded-full bg-linear-135 from-brand-600 to-brand-700 text-body font-bold text-white"

@@ -1070,13 +1070,26 @@ sezon@shoomla.az en`).
   (all columns reachable, a scrollbar under the ledger); c) below that width show the phone cards instead of the
   ledger.
 
-### Q105 - F-B12-4: the land KPI card «Ümumi ağac (tutum)» between about 970 and 1020 px (inventory land-kpi-narrow I-1)
+### Q105 - F-B12-4: the land KPI card «Ümumi ağac (tutum)» at about 910-940 and 965-1025 px (inventory land-kpi-narrow I-1)
 
 - Added 2026-11-12 (`docs/inventory/drafts/land-kpi-narrow.md`; script `scripts/parity/s3-b12/kpi-row-1024.mjs
 proto|app [width]`).
 - The KPI cards are 136 px wide at 1024. The prototype label «Ümumi ağac» (P:10861) wraps to 2 lines; the app label
   «Ümumi ağac (tutum)» (owner Q13) wraps to 3, so the whole KPI row is 102 high against the prototype's 94 and the
-  ledger starts 8 px lower. Measured differing at 970-1020 px; equal at 960 (both 108) and from 1030 (both 94).
+  ledger starts 8 px lower. Re-measured 2026-11-13 (fixed parity helper): differs at 965-1025 px (94 / 102) and at
+  910-940 px (112 or 108 / 122, 10-14 px higher); equal at 820-905 (both 122), 945-960 (both 108) and from 1030 (both 94).
 - No OQ in `docs/OWNER_QUESTIONS_2026-11-03.md` covers the label length; Q13 chose the words, not the wrap.
-- Default (applied): a) keep the Q13 label, the row is 8 px higher in that 60 px band only. Alternatives: b) «Ümumi
+- Default (applied): a) keep the Q13 label, the row is 8-14 px higher in those two bands only. Alternatives: b) «Ümumi
   ağac» on the card with «tutum» in a hint (as the prototype word); c) a shorter label you prefer.
+
+### Q106 - F-B12-5: the bell in the top bar on a narrow desktop window, 820-863 px (inventory shell-narrow I-6)
+
+- Added 2026-11-13 (`docs/inventory/drafts/shell-narrow.md`; script `scripts/parity/s3-b12/topbar-items.mjs
+proto|app [width]`).
+- Between 820 and 863 px (a tablet held upright) the top bar row is too short for its controls. The bell button is
+  squeezed from 36 to 20 px wide and the row uses up its right margin. The prototype rule is the same (the bell may
+  shrink, P:226); there the row is longer by the desktop / phone preview switch (not built, AR-27), so its bell is
+  squeezed up to 907 px and the page scrolls sideways.
+- No OQ in `docs/OWNER_QUESTIONS_2026-11-03.md` covers it (AR-27 is only the preview switch).
+- Default (applied): a) as the prototype rule, the bell shrinks. Alternatives: b) the search box shrinks instead and
+  the bell stays 36 px; c) the search box is hidden below 864 px.

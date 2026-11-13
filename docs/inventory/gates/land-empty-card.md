@@ -79,3 +79,10 @@ Scripts (new): `scripts/parity/s3-b12/gate-empty-card.mjs proto|app [width] [log
 `gate-empty-states.mjs mode width login [farm]`, `gate-empty-ledger-width.mjs proto|app width [farm|login]`,
 `gate-empty-ledger-edge.mjs proto|app [width]`. Builder scripts re-run: `empty-card-geo.mjs`, `empty-order-geo.mjs`,
 `empty-proto.mjs` (1280, 390), `sort-geo.mjs app 1280`.
+
+## Correction 2026-11-13 (builder, session 13)
+
+«Ledger box between 820 and 1280»: the prototype run at 860 went through the old `protoNav`, which collapsed the
+sidebar, so its box read 736. With the sidebar at 236 the prototype box at 860 is 564 wide, like the app's
+(`gate-empty-ledger-width.mjs proto 860` / `app 860`: box x 266 w 564, content 831, `overflow:hidden` on both; the app
+clips since F-B12-2, owner Q104 open).

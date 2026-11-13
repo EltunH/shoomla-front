@@ -523,10 +523,18 @@ Logic.md`, `Materials Tara Modals Logic.md`), one inventory + gate per slice:
        `docs/inventory/land-detail-switch.md`. Status: complete (2026-11-12)
      - F-B12-4 (F-B12-2 own live run at 1024, outside its scope): the land KPI cards are 102 high against the
        prototype's 94 at 1024 (`scripts/parity/s3-b12/kpi-row-1024.mjs`), the ledger starts 8 px lower; the Q13 label
-       «Ümumi ağac (tutum)» wraps one line more than «Ümumi ağac» in the 136 px card. 1280 is equal (B12a). Status: pending
+       «Ümumi ağac (tutum)» wraps one line more than «Ümumi ağac» in the 136 px card. 1280 is equal (B12a).
+       Re-measured 2026-11-13 with the fixed `protoNav`: differs at about 910-940 and 965-1025 px only, equal at
+       820-905; no code, owner Q105 open with default a; inventory draft `docs/inventory/drafts/land-kpi-narrow.md`.
+       Status: in_progress (2026-11-13, awaiting gate)
      - F-B12-5 (gate F-B12-2 round 2 G-8, app shell, outside the land module): at 820-959 px the app sidebar leaves the
        content 524 wide against the prototype's 696 (narrow rail, content x 95 against 267), so the orchard row wraps
-       to 58 against 42. Check the prototype shell rule at those widths before building. Status: pending
+       to 58 against 42. Check the prototype shell rule at those widths before building. Result 2026-11-13: G-8 was a
+       parity helper artifact (`protoNav` clicked the desktop sidebar toggle below 960; fixed to `w < 820`); the shell
+       at 820-959 is equal, toggle included. Found on the way and built: avatar group 6px start padding (P:230) and
+       the phone logo tile 30 / gap 10 (P:171, P:8538), tests src/test/shellTopBar.test.tsx; owner Q106 (bell
+       squeezed at 820-863) open with default a; inventory draft `docs/inventory/drafts/shell-narrow.md`.
+       Status: in_progress (2026-11-13, awaiting gate)
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 
