@@ -67,7 +67,7 @@ fail: G-1 risk, no app bug: the Aqronom row cited Q98 while the owner answer LND
 (docs/OWNER_QUESTIONS_2026-11-03.md:438) gives Aqronom the whole land module to read; fixed in the documents with the
 new slice B14d «LND-27» in task_plan.md and AN-178; G-4 focus after Enter fixed `abfb11c`. Round 2 pass; its nits G-7
 (the focus fix also fired when the hit was drawn again with the focus on the body: now once per navigation, never on
-POP) and G-8 (leftover Q98 citations) closed in the closeout commit. Owner questions: Q111 default a applied, Q114
+POP) and G-8 (leftover Q98 citations) closed `9af8c94`. Pushed: verify 1142/1142 and e2e 42/42 in the pre-push hook (first run, machine idle). Owner questions: Q111 default a applied, Q114
 new (the menu link opens the land list, the prototype reopens the last open detail; default a), Q115 and Q116 filed
 for B15. Also done: the B15 inventory draft docs/inventory/drafts/land-detail-cells.md (parallel agent; 39 elements,
 55 behaviour rows, slices B15a field cells and lease basis, B15b field materials, B15c «Yararsız», B15d timeline;

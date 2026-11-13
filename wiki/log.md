@@ -1287,3 +1287,32 @@ Back to [[index]].
   of the scope), G-2 (seed S-3 dropped), G-3 (hover named) closed `b2ab628`. No round 2. Pushed: verify 1116/1116 and e2e 42/42 in the pre-push hook (first run, machine idle).
 - Lessons: key a slot that changes its place between render branches; seed values worked out by hand in a draft
   are guesses until the mock answers; a non-retried failure in a test uses the `UNKNOWN` code.
+
+## [2026-11-13] build | S3 B14b sort finder hit links, detail panel, «Bütün bağlar»
+
+- Inventory `docs/inventory/land-sort-finder-links.md` (22 elements, 27 behaviour rows; from the B14b rows of
+  `land-sort-finder.md`, whose I-11, I-12, I-14, I-23 now point at it; 78 complete inventories), prototype runs
+  `scripts/parity/s3-b14/finder-proto-b.mjs` at 1280 / 390 (the panel is the first block of the detail above the
+  breadcrumb; an archived hit clicked on a detail shows the list; hits are not reachable by Tab; a detail stays open
+  across modules). Tests `src/test/landSortFinderLinks.test.tsx` (26; 18 of the build seen red before the code, three
+  pins of state B14a already held, the planting-write test red with its line taken out, the G-4 and G-7 tests red
+  before their fixes). Build `3eb7136`: hit link, the panel on the detail, «Filtr» live on every land page, the finder
+  read without `farmId` (AN-22, mocked), orchard name on a «Bütün bağlar» hit (Q111 default a), a planting write
+  refreshes `landKeys.org()`.
+- Own live run at 1280 / 390 equal to the prototype (`finder-app-b.mjs`); e2e before round 1: 42/42 (first run).
+- Gate round 1 fail (`docs/inventory/gates/land-sort-finder-links.md`): no app bug; G-1 risk: the Aqronom row cited
+  the open Q98, while the owner answer LND-27 (`docs/OWNER_QUESTIONS_2026-11-03.md:438`) gives Aqronom the whole land
+  module to read. LND-27 was in no plan file; it is now slice B14d in `task_plan.md` with AN-178, and Q98 carries a
+  note that LND-27 answers it. G-4: focus fell to the body after Enter on a hit, fixed `abfb11c`; G-3, G-5, G-6
+  document fixes; G-2 (scroll place on a first open) listed. Round 2 pass; its nits G-7 (the focus fix fired again
+  when the hit was drawn anew with the focus on the body: now once per navigation, never on POP) and G-8 (leftover
+  Q98 citations) closed `9af8c94`, with the builder's rerun of the gate focus script at 1280 / 390.
+- Pushed: verify 1142/1142 and e2e 42/42 in the pre-push hook (first run, machine idle, CPU 9%).
+- Parallel to the gate: the B15 inventory draft `docs/inventory/drafts/land-detail-cells.md` (39 elements, 55
+  behaviour rows; slices B15a field cells and lease basis, B15b field materials, B15c «Yararsız», B15d timeline;
+  Q115, Q116 filed with defaults; AN-179 .. AN-183 drafted; scripts `scripts/parity/s3-b15/`).
+- Owner questions: Q111 default a applied; Q114 new (the menu link opens the land list, the prototype reopens the
+  last open detail; default a).
+- Lessons: open the owner question and the audit answer table before citing a question for a cut (a copied Q98
+  citation carried a wrong claim through three slices); a focus fix guarded only by «the focus is on the body» is not
+  a one-shot, bind it to the navigation; a typed backslash-n in a generated script line lands as a real line break.

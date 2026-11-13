@@ -325,6 +325,7 @@ is built):
 | AN-172 | second unpriced count (extends AN-78); count mocked and built 2026-11-10 (S3 B4 `pricelessCount`); still needed: the bulk price list and write for unpriced field rows | M-07 |
 | AN-173 | archived season Maya; mocked and built 2026-11-11 (S3 B7, `season` on the Maya reads, `archive` chips) | Y-3 |
 | AN-177 | organisation land rollup `GET /v1/farms/rollup` (orchard rollup fields without `id` / `name`); mocked and built 2026-11-13 (S3 B13a, `orgRollupSchema`) | LND-07 |
+| AN-178 | land reads for Aqronom: card, rows, history, tenure, lease schedule and farm rollups answer 403 today; the owner gave Aqronom the whole module to read (LND-27); not built, slice B14d | LND-27 |
 Full rows: repo `docs/API_NEEDS.md`.
 
 ## 2026-11-12 S3 B12a: land KPI and group totals mocked
@@ -342,3 +343,15 @@ Full rows: repo `docs/API_NEEDS.md`.
 - AN-19 / AN-40: each item gains `varietyBand`, runs `{fromRow, toRow, color or null}` (null = no planting), colours from
   the variety `color`.
 - AN-157 stays open: the app reads every page (`landApi.allParcels`) and pages per fruit group itself.
+
+## 2026-11-13 S3 B14b: the sort finder over every orchard
+
+- AN-19 / AN-22: `GET /v1/parcels/variety-finder?variety` without `farmId` answers the sorts and hits of every orchard
+  of the user that has an active kvartal (mocked): one `varieties` item per sort name, each hit with its `farmId`.
+  Chip order is the backend's: the prototype lists sorts first seen over the kvartals in creation order across
+  orchards (P:10833), the mock goes orchard by orchard.
+- AN-178 (new): the land reads Aqronom lacks (owner answer LND-27). The app keeps the role list-only until slice
+  B14d.
+- Drafted for B15 (`docs/inventory/drafts/land-detail-cells.md`), rows not yet in repo `docs/API_NEEDS.md`: AN-179
+  lease basis fields, AN-180 `waterSources`, AN-181 `seasonWater`, AN-182 field-material records and writes of a
+  kvartal (extends AN-87), AN-183 the merged kvartal timeline.

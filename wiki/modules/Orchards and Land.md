@@ -70,6 +70,30 @@ tags: [module, land, tenure, parcels]
 > against 96, because the header has no «İxrac» yet (B18). Next: B14b, then B14c (the ring on the detail rows, with
 > B16).
 
+> **S3 B14b (2026-11-13): sort finder hit links, the panel on the kvartal detail, «Bütün bağlar».** Build `3eb7136`,
+> gate round 1 fail (one risk in the documents, no app bug) fixed `abfb11c`, round 2 pass, its two nits closed
+> `9af8c94`; inventory `docs/inventory/land-sort-finder-links.md`. A hit is a link (`SortFinder.tsx` `Hit`): an active
+> kvartal to `/orchards/:id`, an archived one to the list (prototype `selKvL` refuses archived, P:10600: on the list
+> nothing changes, on a detail the list opens). The panel is mounted by the detail too, first block above the
+> breadcrumb and under the read-only banner (`ParcelDetailView.tsx`, P:504 before P:524); chip, «Filtr» and «Təmizlə ×»
+> act there as on the list and the detail stays. «Filtr» is one live button on every land page (the «Tezliklə» branch
+> of `LandHeader` is gone). Under «Bütün bağlar» the finder asks `GET /v1/parcels/variety-finder` without `farmId`
+> (AN-22, mocked: the requester's orchards in order, an orchard with no active kvartal out, one chip per sort name), key
+> under `landKeys.org()`; each hit reads «{orchard} · {fruit} bağı · {label}» (owner Q111 open, default a) in its own
+> orchard's word (Q110 a) and waits for that orchard's words (per visit) and for the fruit names. A hit of another
+> orchard opens its detail, view only, scope unchanged. Roles: Viewer link; Aqronom text for now (see below); Operator
+> no module. Keyboard beyond the prototype: hits are links (Tab, Enter), and the hit that opened a page takes the
+> focus back on it, once per navigation and never on a step back in the history (link `state`, `location.key`; a
+> guard on «the focus is on the body» alone is not a one-shot, Safari keeps the focus on the body after a button
+> click). A planting write now also invalidates `landKeys.org()`. Known differences: the menu link opens the list, the
+> prototype reopens the last open detail (owner Q114 open, default a); after the first open of a kvartal the scroll
+> falls to 0 while the detail loads (listed nit). Tests `src/test/landSortFinderLinks.test.tsx` (26).
+> **Aqronom (found by the gate):** the owner answer LND-27 (`docs/OWNER_QUESTIONS_2026-11-03.md:438`) gives Aqronom the
+> whole land module to read, list and detail, view only; the backend 403 is an API need (AN-178). The app still keeps
+> the role list-only (`permissions.ts`) and three earlier inventories cited the open Q98 for it. Slice B14d «LND-27»
+> (repo `task_plan.md`) builds it; Q98 is answered by LND-27. Left: B14c the ring on the detail rows card, with B16
+> (Q113).
+
 > **F-B12-4 (2026-11-13): KPI row at narrow desktop widths.** Build `0a69932` (no land code), gate round 1 fail fixed
 > `c1688b1`, round 2 pass. The tree KPI value prints through `treesBreakable` (`src/features/land/format.ts`): the
 > thousands are split by a plain, breaking space like the prototype `thou` (P:8847), so a value that does not fit a
