@@ -1154,7 +1154,7 @@ proto|app [width]`).
 
 - Added 2026-11-13. The prototype counts every row ever planted with the sort: in the owner data rows 60-63 of «Alma
   bağı · 1-ci kvartal» are still «Fuji» hits although the Fuji trees were lost and Golden was replanted there.
-- Default (will be applied in B14a): a) the backend counts only rows where the sort has live trees (hits and row
+- Default (applied in B14a, 2026-11-13, mock only): a) the backend counts only rows where the sort has live trees (hits and row
   counts). Alternative: b) as the prototype, every row ever planted with it.
 
 ### Q113 - S3 B14c: which rows get the ring on the kvartal detail (draft land-sort-finder)

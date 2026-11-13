@@ -53,6 +53,28 @@
 
 ## RESUME HERE (next session)
 
+Latest (2026-11-13, session 16, S3 B14a complete): the sort finder «Filtr» on the land list of one orchard (LND-13,
+AN-19). Inventory docs/inventory/land-sort-finder.md (complete, 77 inventories). Build `fb13628`: header button
+(`LandHeader` `hasFinder`, picked style and «Filtr: {sort}»), panel `SortFinder.tsx` in the `kpis` slot of ParcelList
+(keyed, so it does not remount when the list arrives), session store `useSortFinderStore` (pick by sort NAME, kept
+across an orchard switch, cleared by a sign-out), read `GET /v1/parcels/variety-finder?farmId&variety` (inferred,
+mocked: `varietyFinder` in src/mocks/plantings.ts; asked without `variety` for the chips and with it for the hits, one
+key per orchard and name under the parcels key), Q112 default a (a row counts while the sort has live trees), loading
+and failed reads inside the panel. Tests src/test/landSortFinder.test.tsx (22; 20 seen red before the code, the G-1
+test red before its fix, the key test written after). Own live run 1280 / 390 equal to the prototype (scripts
+scripts/parity/s3-b14/finder-app-a.mjs, finder-app-fail.mjs, finder-proto-wrap.mjs). e2e before round 1: a first run
+38/42 (four fieldWork specs, the spec alone 12/12, cause not verified), the second 42/42. Gate round 1 PASS with
+nits G-1 (an orchard with only archived kvartals is out of the finder scope: mock + AN-19 text), G-2 (seed S-3
+dropped with its reason), G-3 (hover named), closed `b2ab628`; no round 2. Pushed: verify 1116/1116 and e2e 42/42 in the pre-push hook (first run, machine idle). Left for B14b on
+purpose: a hit is text (no link), the kvartal detail and «Bütün bağlar» keep «Filtr» as «Tezliklə» (inventory I-11,
+I-12, I-14, I-23). Known difference: «Filtr» is 127 wide at 390 against 96, because the header has no «İxrac» (B18).
+Owner questions: Q112 default a applied; Q111 (B14b), Q113 (B14c) open. NEXT: owner approval, then B14b (hit link and
+the panel on the detail above the breadcrumb, «Bütün bağlar» with the read without `farmId` and the Q111 label,
+archived hit with seed S-2, words, persistence across modules, roles, keyboard): its own inventory first, tests red
+from rows B-12, B-13, B-16 .. B-23. Lessons: a block in a slot that moves between render branches needs a key, or
+an open panel remounts when the list arrives; hand-worked seed values in a draft are guesses until the mock answers
+(two of them were wrong); `apiError` codes are a closed union, a non-retried failure in a test is `UNKNOWN`.
+
 Latest (2026-11-13, session 15, S3 B13b complete): the kvartal detail under «Bütün bağlar», view only (OQ-2 c).
 Inventory docs/inventory/land-all-detail.md (complete, 76 inventories). Build `31df365` (parcel read without `farmId`
 AN-22 mocked, key `land / *org / parcel / id`; `ParcelDetailView` loader takes `farmId | null` and the scope; every

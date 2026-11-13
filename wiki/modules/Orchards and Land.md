@@ -46,8 +46,29 @@ tags: [module, land, tenure, parcels]
 > refreshes (an archived kvartal's detail, old values; gate G-2), and refreshes the rest under `landKeys.org()`.
 > Tests `src/test/landAllDetail.test.tsx` (19). Kept nits: the shared `Callout` is 41 px against the prototype's 35
 > (G-3), a double click on a breadcrumb item pushes the list twice (G-6), the «›» weight (G-7), the KPI row of the
-> «Bütün bağlar» list keeps the cached totals while the organisation rollup refreshes (G-9). Next: B14a the sort
-> finder (draft `docs/inventory/drafts/land-sort-finder.md`).
+> «Bütün bağlar» list keeps the cached totals while the organisation rollup refreshes (G-9). B14a followed (next paragraph).
+
+> **S3 B14a (2026-11-13): the sort finder «Filtr» on the list of one orchard (LND-13).** Build `fb13628`, gate round
+> 1 pass, nits closed `b2ab628`; inventory `docs/inventory/land-sort-finder.md`. Prototype (P:504-523, P:10831-10843,
+> live): «Filtr» opens an inline panel under the terminology row and the empty-orchard card, above the KPI row; chips
+> are the live sorts of the orchard in first-seen order, one sort at a time, the same chip again unpicks; a picked
+> sort turns the header button green «Filtr: {sort}» and lists «{fruit} bağı · {label} | cərgə {runs} · {n} cərgə»
+> per kvartal; Escape and a click outside do nothing, «Filtr» closes and keeps the sort, «Təmizlə ×» clears and
+> closes; the pick survives an orchard switch («Bu sort seçilmiş bağda tapılmadı.»); ledger rows never change.
+> App: `LandHeader` (`hasFinder`), `SortFinder.tsx`, the session store `useSortFinderStore` (pick by sort NAME;
+> cleared by a sign-out or a reload, Q100 a by analogy). Read `GET /v1/parcels/variety-finder?farmId&variety`
+> (AN-19, inferred, mocked): the panel asks it without `variety` for the chips and with the name for the hits, each
+> under its own key below `landKeys.parcels(farmId)`, so a pick never redraws the chips, an answer of another pick
+> or orchard is never drawn, and a parcel or planting write refreshes both. The backend decides the rows: a row
+> counts while the sort has live trees on it (owner Q112 open, default a; the prototype counts every row ever
+> planted), an orchard with no active kvartal answers nothing (P:10596). The app only formats the runs (`rowRuns`:
+> «10, 20, 30, 40», «62–75»). Loading and a failed read stay inside the panel (skeleton, ErrorState with retry; the
+> chips stay when only the hits fail). The panel sits in the `kpis` slot of `ParcelList`, keyed in every render
+> branch: without the key it remounted when the list arrived (an open panel lost its nodes and focus on an empty
+> orchard). Tests `src/test/landSortFinder.test.tsx` (22). Left for B14b on purpose: a hit is text, not a link;
+> the kvartal detail and «Bütün bağlar» keep «Filtr» as «Tezliklə». Known difference: at 390 «Filtr» is 127 wide
+> against 96, because the header has no «İxrac» yet (B18). Next: B14b, then B14c (the ring on the detail rows, with
+> B16).
 
 > **F-B12-4 (2026-11-13): KPI row at narrow desktop widths.** Build `0a69932` (no land code), gate round 1 fail fixed
 > `c1688b1`, round 2 pass. The tree KPI value prints through `treesBreakable` (`src/features/land/format.ts`): the

@@ -554,8 +554,10 @@ Logic.md`, `Materials Tara Modals Logic.md`), one inventory + gate per slice:
    - B14 Land sort finder (LND-13 finder part, AN-19), split by its draft `docs/inventory/drafts/land-sort-finder.md`
      (22 elements, 29 behaviour rows; owner Q111 .. Q113 open with defaults):
      - B14a the list under one orchard: header button, panel, chips, hits, no-hit text, empty orchard, 390,
-       loading and failed read (19 rows). Status: pending
-     - B14b hit click and the detail, «Bütün bağlar», archived hit, terms, persistence, roles, keyboard (10
+       loading and failed read (19 rows). Status: complete 2026-11-13 (build `fb13628`, gate round 1 pass, nits
+       closed `b2ab628`; inventory `docs/inventory/land-sort-finder.md`)
+     - B14b (its own inventory from rows I-11, I-12, I-14, I-23 and B-12, B-13, B-16 .. B-23 of
+       `docs/inventory/land-sort-finder.md`; seed need S-2) hit click and the detail, «Bütün bağlar», archived hit, terms, persistence, roles, keyboard (10
        rows). Status: pending
      - B14c ring / opacity on the detail rows card: needs the per-row list, built with or after B16.
        Status: pending

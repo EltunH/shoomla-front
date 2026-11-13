@@ -1272,3 +1272,18 @@ Back to [[index]].
   failed-then-recovered cases of the same control; invalidated data is still drawn while it refreshes, remove the
   cache entry when the old answer must never show; `taskkill /IM chrome-headless-shell.exe` also hits other
   projects' browsers: close own browsers in the scripts instead.
+
+## [2026-11-13] build | S3 B14a the sort finder on the land list of one orchard
+- LND-13 finder part, AN-19. Inventory `docs/inventory/land-sort-finder.md` (25 elements, 29 behaviour rows, 19 of
+  them in B14a; 77 complete inventories), tests `src/test/landSortFinder.test.tsx` (22). Build `fb13628`: header
+  button, panel, chips, hits, no-hit text, empty orchard, loading and failed reads; the finder read
+  `GET /v1/parcels/variety-finder` mocked (Q112 default a). Own live run at 1280 / 390 equal to the prototype
+  (`scripts/parity/s3-b14/finder-app-a.mjs`, `finder-app-fail.mjs`, `finder-proto-wrap.mjs`); found and fixed before
+  the gate: the head icon and «Təmizlə ×» must shrink at 390 (12×15, 45×28), the panel remounted when the list
+  arrived (keyed slot).
+- e2e before round 1: first run 38/42 (four fieldWork specs; the spec alone 12/12; cause not verified), second run
+  42/42.
+- Gate round 1 pass (`docs/inventory/gates/land-sort-finder.md`), nits G-1 (orchard with only archived kvartals out
+  of the scope), G-2 (seed S-3 dropped), G-3 (hover named) closed `b2ab628`. No round 2. Pushed: verify 1116/1116 and e2e 42/42 in the pre-push hook (first run, machine idle).
+- Lessons: key a slot that changes its place between render branches; seed values worked out by hand in a draft
+  are guesses until the mock answers; a non-retried failure in a test uses the `UNKNOWN` code.
