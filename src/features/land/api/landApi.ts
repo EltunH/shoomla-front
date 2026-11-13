@@ -12,6 +12,7 @@ import {
   parcelSchema,
   parcelTenureSchema,
   productSchema,
+  varietyFinderSchema,
 } from '../schemas';
 import type {
   CreateParcelRequest,
@@ -39,6 +40,9 @@ export const landKeys = {
   orgParcel: (parcelId: string) => [...landKeys.orgParcels(), parcelId] as const,
   parcels: (farmId: string) => [...landKeys.farm(farmId), 'parcels'] as const,
   groupTotals: (farmId: string) => [...landKeys.parcels(farmId), 'group-totals'] as const,
+  /** Under the parcels key: a parcel or planting write refreshes the finder too. */
+  varietyFinder: (farmId: string, variety: string | null) =>
+    [...landKeys.parcels(farmId), 'variety-finder', variety] as const,
   parcelList: (farmId: string, status: ParcelStatus) =>
     [...landKeys.parcels(farmId), 'list', status] as const,
   parcel: (farmId: string, parcelId: string) =>
@@ -72,6 +76,12 @@ export const landApi = {
   groupTotals: (farmId: string, signal?: AbortSignal) =>
     apiRequest('/parcels/groups', z.array(parcelGroupTotalsSchema), {
       query: { farmId },
+      ...signalOption(signal),
+    }),
+  /** Sort finder (AN-19): the orchard's sorts, and the hits of `variety` when one is picked. Mocked in MSW. */
+  varietyFinder: (farmId: string, variety: string | null, signal?: AbortSignal) =>
+    apiRequest('/parcels/variety-finder', varietyFinderSchema, {
+      query: variety === null ? { farmId } : { farmId, variety },
       ...signalOption(signal),
     }),
   /** Every page at once, for reads over several orchards («Bütün bağlar»). */

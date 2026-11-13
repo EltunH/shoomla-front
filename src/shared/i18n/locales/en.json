@@ -534,6 +534,15 @@
       "empty": "No lakes yet — add them in «Lakes section →»."
     },
     "filter": "Filter",
+    "filterPicked": "Filter: {{name}}",
+    "finder": {
+      "title": "Variety finder",
+      "subtitle": "— pick a variety: which kvartal, which rows",
+      "clear": "Clear ×",
+      "hit": "{{product}} orchard · {{label}}",
+      "rows": "rows {{runs}} · {{count}} rows",
+      "noHit": "This variety is not in the selected orchard."
+    },
     "terminology": "Terminology",
     "impact": {
       "title": "Warning: the rows being cut have planted trees",

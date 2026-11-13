@@ -534,6 +534,15 @@
       "empty": "Hələ göl yoxdur — «Göllər bölməsi →» ilə əlavə edin."
     },
     "filter": "Filtr",
+    "filterPicked": "Filtr: {{name}}",
+    "finder": {
+      "title": "Sort tapıcı",
+      "subtitle": "— sort seçin: hansı kvartalda, hansı cərgələrdə",
+      "clear": "Təmizlə ×",
+      "hit": "{{product}} bağı · {{label}}",
+      "rows": "cərgə {{runs}} · {{count}} cərgə",
+      "noHit": "Bu sort seçilmiş bağda tapılmadı."
+    },
     "terminology": "Terminologiya",
     "impact": {
       "title": "Diqqət: kəsilən cərgələrdə əkilmiş ağaclar var",

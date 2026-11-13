@@ -99,6 +99,27 @@ export const parcelGroupTotalsSchema = z.object({
   treeCount: z.number().int(),
 });
 
+/**
+ * NOT IN BACKEND YET (docs/API_NEEDS.md AN-19, AN-40): `GET /v1/parcels/variety-finder?farmId&variety`, the land sort
+ * finder. `varieties`: the live sorts of every parcel of the orchard (archived included), first-seen order, one per
+ * name; `hits` (`[]` without `variety`): one item per parcel whose rows hold the sort, `rows` merged runs ascending,
+ * `rowCount` the number of rows (never summed by the app). (inferred)
+ */
+export const varietyFinderSchema = z.object({
+  varieties: z.array(z.object({ name: z.string(), color: z.string().nullable() })),
+  hits: z.array(
+    z.object({
+      parcelId: z.string(),
+      farmId: z.string(),
+      productId: z.string(),
+      position: z.number().int().nullable(),
+      status: parcelStatusSchema,
+      rows: z.array(z.object({ fromRow: z.number().int(), toRow: z.number().int() })),
+      rowCount: z.number().int(),
+    }),
+  ),
+});
+
 /** GET /v1/parcels/{id}/rows: one item per row group (`fromRow…toRow`); field names (inferred) beyond those. */
 export const parcelRowGroupSchema = z.object({
   fromRow: z.number().int(),

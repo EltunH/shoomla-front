@@ -11,3 +11,9 @@ export const areaHaRaw = (areaM2: number) => (areaM2 / 10_000).toFixed(1);
  * breaking space, so the value wraps inside a narrow card (820-905 px) instead of running out of it.
  */
 export const treesBreakable = (count: number) => formatNumber(count).replace(/\s/g, ' ');
+
+/** Row runs of a sort finder hit as the prototype `rngS` prints them (P:10838-10839): «50, 60–75». */
+export const rowRuns = (rows: { fromRow: number; toRow: number }[]) =>
+  rows
+    .map(({ fromRow, toRow }) => (fromRow === toRow ? String(fromRow) : `${fromRow}–${toRow}`))
+    .join(', ');

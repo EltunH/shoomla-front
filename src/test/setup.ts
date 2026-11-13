@@ -3,6 +3,7 @@ import { cleanup, configure } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import { useSessionStore } from '@/features/auth';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
+import { useSortFinderStore } from '@/features/land/store/useSortFinderStore';
 import { usePlantingDraftStore } from '@/features/plantings/store/usePlantingDraftStore';
 import { usePlantSearchStore } from '@/features/plantings/store/usePlantSearchStore';
 import { useRegistrySortStore } from '@/features/registry/store/useRegistrySortStore';
@@ -62,6 +63,7 @@ afterEach(() => {
     journal: { q: '', kind: '', typeId: '', from: '', to: '', limit: 30 },
   });
   usePlantingDraftStore.setState({ draft: null });
+  useSortFinderStore.setState({ open: false, variety: null });
   localStorage.clear();
   sessionStorage.clear();
   vi.restoreAllMocks();

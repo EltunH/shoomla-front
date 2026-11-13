@@ -9,6 +9,7 @@ import { useCreateParcelWizard } from '../hooks/useCreateParcelWizard';
 import { LandHeader } from './LandHeader';
 import { LandKpis } from './LandKpis';
 import { ParcelList } from './ParcelList';
+import { SortFinder } from './SortFinder';
 import { TermToggle } from './TermToggle';
 
 /**
@@ -30,7 +31,7 @@ export function LandView() {
 
   return (
     <>
-      <LandHeader onCreate={onCreate} />
+      <LandHeader onCreate={onCreate} hasFinder={farmId !== null} />
       {isViewOnly && <Callout className="mb-[14px]">{t('common.readOnlyRole')}</Callout>}
       {/* Not in the prototype: why a writer finds no write button here (Q109 open, default a applied; as Materials). */}
       {farm === null && roleCanWrite && (
@@ -40,7 +41,13 @@ export function LandView() {
       )}
       <TermToggle />
       <ParcelList
-        kpis={canSeeRollup && <LandKpis farmId={farmId} />}
+        kpis={
+          <>
+            {/* The sort finder sits right above the KPI row, under the empty-orchard card (P:504 after P:496). */}
+            {farmId !== null && <SortFinder farmId={farmId} />}
+            {canSeeRollup && <LandKpis farmId={farmId} />}
+          </>
+        }
         farms={scope}
         isAllFarms={farm === null}
         canSeeRollup={canSeeRollup}

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { useQueries } from '@tanstack/react-query';
 import { Plus, Sprout } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -34,7 +34,7 @@ export type LedgerProps = {
 };
 
 type ParcelListProps = {
-  /** The KPI row: above the list, but under the empty-orchard card (prototype P:496 before P:759, gate G-1). */
+  /** The sort finder panel and the KPI row: above the list, but under the empty-orchard card (prototype P:496 before P:504 and P:759, gate G-1). */
   kpis?: ReactNode;
   /** The chosen orchard, or every orchard of the user under «Bütün bağlar» (`isAllFarms`). */
   farms: { id: string; name: string }[];
@@ -79,10 +79,12 @@ export function ParcelList({
   // is another read), so the ledger does (gate G-3); with one orchard the KPI row shows the rollup error.
   const guarded = isAllFarms ? [...lists, ...products, ...(canSeeRollup ? rollups : [])] : lists;
   const failed = guarded.filter((query) => query.isError);
+  // `kpis` is keyed in every branch below: it moves under the empty-orchard card without remounting, so an open sort
+  // finder keeps its nodes and focus when the list arrives.
   if (failed[0]) {
     return (
       <>
-        {kpis}
+        <Fragment key="kpis">{kpis}</Fragment>
         <ErrorState
           error={failed[0].error}
           onRetry={() => failed.forEach((query) => void query.refetch())}
@@ -94,7 +96,7 @@ export function ParcelList({
   if (guarded.some((query) => query.isPending)) {
     return (
       <>
-        {kpis}
+        <Fragment key="kpis">{kpis}</Fragment>
         <ListSkeleton />
       </>
     );
@@ -148,7 +150,7 @@ export function ParcelList({
             }
           />
         </div>
-        {kpis}
+        <Fragment key="kpis">{kpis}</Fragment>
         <Card className="hidden md:block">
           <ParcelTable {...listProps} />
         </Card>
@@ -158,7 +160,7 @@ export function ParcelList({
 
   return (
     <>
-      {kpis}
+      <Fragment key="kpis">{kpis}</Fragment>
       {/* The phone list has no outer panel in the prototype; only the desktop ledger is framed. */}
       <Card className="max-md:overflow-visible max-md:rounded-none max-md:border-0 max-md:bg-transparent">
         {/* Below ~1128px the grid's minimum (830) is wider than the panel; the prototype box clips it (P:778). */}

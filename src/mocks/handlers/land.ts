@@ -15,7 +15,7 @@ import { groupSectionCounts, parcelRows, parcelRuleViolation } from '../land';
 import { applyImpact, parcelImpact } from '../parcelImpact';
 import { createdNote, editNote, renumberNote } from '../parcelNotes';
 import { parcelPreview, trellisPreview, validGroups } from '../parcelPreview';
-import { parcelVarietyOverlay } from '../plantings';
+import { parcelVarietyOverlay, varietyFinder } from '../plantings';
 import { apiError, ok, page } from '../respond';
 import { guard, userFromRequest } from '../session';
 import { tenureBodySchema, tenureCard, tenureViolation } from '../tenure';
@@ -262,6 +262,23 @@ export const landHandlers = [
           areaM2: parcels.reduce((sum, parcel) => sum + parcel.areaM2, 0),
           treeCount: parcels.reduce((sum, parcel) => sum + parcel.treeCount, 0),
         })),
+    );
+  }),
+
+  // Before `/parcels/:id`. The land sort finder (AN-19, inferred): the orchard's live sorts and, with `variety`, the
+  // parcels and rows that hold it; archived parcels included (P:10833, P:10840). RBAC as the parcel list.
+  http.get(`${v1}/parcels/variety-finder`, ({ request }) => {
+    const denied = guard(request, ALL_ROLES);
+    if (denied) return denied;
+    const farmId = farmIdOf(request);
+    if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
+    return ok(
+      varietyFinder(
+        db.parcels.filter((parcel) => parcel.farmId === farmId),
+        db.plantings,
+        db.losses,
+        new URL(request.url).searchParams.get('variety'),
+      ),
     );
   }),
 

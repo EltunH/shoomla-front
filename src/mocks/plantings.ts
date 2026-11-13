@@ -849,6 +849,66 @@ export function liveOnRows(
   return Math.max(0, live);
 }
 
+/**
+ * The land sort finder (AN-19, P:10833-10843): `varieties` are the live sorts of the parcels in first-seen order, one
+ * per name, with the sort colour (AN-40); `hits`, for a picked sort NAME, one item per parcel whose rows hold it, with
+ * the rows merged into runs. A row counts only while the sort has live trees on it (owner Q112 open, default a; the
+ * prototype counts every row ever planted with it). Archived parcels are in, as in the prototype.
+ */
+export function varietyFinder(
+  parcels: Parcel[],
+  records: PlantingRecord[],
+  losses: PlantingLoss[],
+  variety: string | null,
+) {
+  const nameOf = (record: PlantingRecord) =>
+    VARIETIES.find((item) => item.id === record.varietyId)?.name;
+  const varieties: { name: string; color: string | null }[] = [];
+  for (const parcel of parcels) {
+    for (const name of parcelVarietyOverlay(parcel, records, losses).liveVarieties ?? []) {
+      if (varieties.some((item) => item.name === name)) continue;
+      const sort = VARIETIES.find((item) => item.farmId === parcel.farmId && item.name === name);
+      varieties.push({ name, color: sort?.color ?? null });
+    }
+  }
+  const hits = parcels.flatMap((parcel) => {
+    if (variety === null) return [];
+    const own = records.filter(
+      (record) =>
+        record.parcelId === parcel.id &&
+        nameOf(record) === variety &&
+        withCounts(record, parcel, losses).liveCount > 0,
+    );
+    const rows: RowRange[] = [];
+    let rowCount = 0;
+    for (let row = 1; row <= parcel.rowCount; row += 1) {
+      const isLive = own.some(
+        (record) =>
+          rowsOf(record.rowRanges).includes(row) &&
+          liveOnRows(record, parcel, losses, row, row) > 0,
+      );
+      if (!isLive) continue;
+      rowCount += 1;
+      const last = rows.at(-1);
+      if (last?.toRow === row - 1) last.toRow = row;
+      else rows.push({ fromRow: row, toRow: row });
+    }
+    if (rowCount === 0) return [];
+    return [
+      {
+        parcelId: parcel.id,
+        farmId: parcel.farmId,
+        productId: parcel.productId,
+        position: parcel.position,
+        status: parcel.status,
+        rows,
+        rowCount,
+      },
+    ];
+  });
+  return { varieties, hits };
+}
+
 /** Rows of the moved trees (P:13628-13631): one row takes all; a range fills rows up to their trees, in order. */
 export function moveRanges(parcel: Parcel, fromRow: number, toRow: number, qty: number) {
   const perRow: [number, number][] = [];
