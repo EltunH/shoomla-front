@@ -320,6 +320,29 @@ test('B-24: Tab after the last chip reaches the first hit, and Enter opens it', 
   expect(router.state.location.pathname).toBe(ROUTES.parcel('f1k1'));
 });
 
+test('gate G-4: after a hit opens the detail the focus is on that hit again, not lost to the page', async () => {
+  picked('Fuji');
+  const { user } = open(MODULE_PATHS.orchards);
+  (await hitLink(await panel(), /Alma bağı · 3-cü kvartal/)).focus();
+  await user.keyboard('{Enter}');
+  await heading(/3-cü kvartal · Alma/);
+  await waitFor(async () =>
+    expect(await hitLink(await panel(), /Alma bağı · 3-cü kvartal/)).toHaveFocus(),
+  );
+});
+
+test('gate G-4: a hit does not take the focus from a chip the user works with', async () => {
+  picked('Fuji');
+  const { user } = open(MODULE_PATHS.orchards);
+  await user.click(await hitLink(await panel(), /Alma bağı · 3-cü kvartal/));
+  await heading(/3-cü kvartal · Alma/);
+  const root = await panel();
+  await user.click(await chip(root, 'Gala'));
+  await user.click(await chip(root, 'Fuji'));
+  await hitLink(root, /Alma bağı · 3-cü kvartal/);
+  expect(await chip(root, 'Fuji')).toHaveFocus();
+});
+
 test('B-25: under «Bütün bağlar» a failed read is an error inside the panel; the retry brings the chips', async () => {
   server.use(http.get(FINDER, () => apiError(500, 'UNKNOWN', 'down'), { once: true }));
   const { user } = open(MODULE_PATHS.orchards, 'all');

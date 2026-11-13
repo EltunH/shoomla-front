@@ -53,6 +53,7 @@
 4 aqronom@shoomla.az toasts: []
 5 Tab after the last chip focuses: A «Alma bağı · 1-ci kvartal | cərgə 62–75 · 14 cərgə» outline solid 2px rgb(22, 163, 74) shadow none
 5 Enter on the hit: path: /orchards/f1k1
+5 focus after Enter: A «Alma bağı · 1-ci kvartal | cərgə 62–75 · 14 cərgə» scrollY 0
 5 Enter on «Filtr» closes panel?: true
 5 Space on «Filtr» opens panel?: true
 6 module and back: path: /orchards

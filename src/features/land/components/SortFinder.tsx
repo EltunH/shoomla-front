@@ -1,7 +1,8 @@
 import { useQueries } from '@tanstack/react-query';
 import { Search } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { useCurrentUser } from '@/features/auth';
 import { useFarmSettingsQuery } from '@/features/farm-scope';
 import { MODULE_PATHS, ROUTES } from '@/shared/config/routes';
@@ -36,7 +37,18 @@ function Hit({ hit, product, farmName, canOpen }: HitProps) {
   // Another orchard's words may still be on their way: wait for the first answer of this visit, so the base word is
   // never shown first; a failed read falls back to it, as everywhere else.
   const settings = useFarmSettingsQuery(hit.farmId);
-  if (settings.isPending && !settings.isFetchedAfterMount) return <Skeleton className="h-[31px]" />;
+  const isWaiting = settings.isPending && !settings.isFetchedAfterMount;
+  // The hit that opened this page takes the focus back: the panel is drawn anew by the page it leads to, which would
+  // leave a keyboard user on the page body (gate G-4). Never from a control the user has moved to since.
+  const link = useRef<HTMLAnchorElement>(null);
+  const location = useLocation();
+  const isOpener = (location.state as { finderHit?: string } | null)?.finderHit === hit.parcelId;
+  useEffect(() => {
+    if (isOpener && !isWaiting && document.activeElement === document.body) {
+      link.current?.focus({ preventScroll: true });
+    }
+  }, [isOpener, isWaiting]);
+  if (isWaiting) return <Skeleton className="h-[31px]" />;
   const text = (
     <>
       <span className="flex-none text-compact font-semibold text-ink">
@@ -54,7 +66,9 @@ function Hit({ hit, product, farmName, canOpen }: HitProps) {
   return (
     // An archived kvartal has no detail: its hit leads to the list (`selKvL`, P:10600).
     <Link
+      ref={link}
       to={hit.status === 'ARCHIVED' ? MODULE_PATHS.orchards : ROUTES.parcel(hit.parcelId)}
+      state={{ finderHit: hit.parcelId }}
       className={HIT_BOX}
     >
       {text}

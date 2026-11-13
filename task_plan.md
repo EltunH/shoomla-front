@@ -558,9 +558,15 @@ Logic.md`, `Materials Tara Modals Logic.md`), one inventory + gate per slice:
        closed `b2ab628`; inventory `docs/inventory/land-sort-finder.md`)
      - B14b (its own inventory from rows I-11, I-12, I-14, I-23 and B-12, B-13, B-16 .. B-23 of
        `docs/inventory/land-sort-finder.md`; seed need S-2) hit click and the detail, «Bütün bağlar», archived hit, terms, persistence, roles, keyboard (10
-       rows). Status: pending
+       rows). Build `3eb7136`, gate round 1 fail (G-1 risk: a wrong owner-question citation, no app bug; nits G-2 ..
+       G-6); inventory `docs/inventory/land-sort-finder-links.md`. Status: in_progress
      - B14c ring / opacity on the detail rows card: needs the per-row list, built with or after B16.
        Status: pending
+     - B14d «LND-27» Aqronom reads the land module fully, view only (owner answer
+       `docs/OWNER_QUESTIONS_2026-11-03.md:438`; found missing from the plan by gate land-sort-finder-links G-1):
+       ledger and card links, KPI row and summaries, archive, lakes, the kvartal detail and its reads, the sort finder
+       hit link; the mock opens those reads to AGRONOMIST (AN-178); removes the dead OPERATOR branch of
+       `src/features/land/permissions.ts`; Q98 falls away. Its own inventory first. Status: pending
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 

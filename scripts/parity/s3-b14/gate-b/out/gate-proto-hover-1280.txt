@@ -1,0 +1,2 @@
+rest: {"box":"283,282 950x31","bg":"rgb(248, 250, 252)","bd":"rgb(241, 245, 249)","r":"9px","pad":"7px 10px","filter":"none","cursor":"pointer","cls":"","kids":"12.5px/600 rgb(15, 23, 42) ;; 12px/600 rgb(21, 128, 61)"}
+hover: {"box":"283,282 950x31","bg":"rgb(248, 250, 252)","bd":"rgb(241, 245, 249)","r":"9px","pad":"7px 10px","filter":"none","cursor":"pointer","cls":"","kids":"12.5px/600 rgb(15, 23, 42) ;; 12px/600 rgb(21, 128, 61)"}

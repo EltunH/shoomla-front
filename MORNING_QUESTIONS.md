@@ -1006,6 +1006,11 @@ Status: default a applied in S3 B11e2b; answer to confirm or change.
 - Default (to apply in B12a): a) the group totals come with the list read, so Aqronom sees them; the KPI row and the
   orchard summary stay hidden. Alternatives: b) the backend opens the farm rollup to Aqronom and the app shows all as
   the prototype; c) Aqronom sees no totals at all.
+- Note 2026-11-13 (gate land-sort-finder-links G-1): the owner answer LND-27
+  (`docs/OWNER_QUESTIONS_2026-11-03.md:438`, 2026-11-03) already says Aqronom reads «Bağlar & Torpaq» fully, list
+  and detail, view only, and that the backend 403 is an API need (now AN-178). So this question is answered by
+  LND-27 (b in effect); default a stays in the app only until slice B14d builds LND-27 (task_plan.md Phase S). No
+  new answer is needed.
 
 ### Q99 - S3 B12a: «ağac» or «ağac (tutum)» in the land summaries (gate land-list-b12a G-5)
 

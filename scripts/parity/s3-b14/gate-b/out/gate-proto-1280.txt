@@ -1,0 +1,22 @@
+P1 before hit click: window 120 container none
+P1 after hit click: window 120 container none
+P1 crumb: «Quba Bağı › Alma bağı › 1-ci kvartal» y 260
+P2 Escape: panel open: true
+P2 outside click: panel open: true
+P6 double click on the third hit, crumb: «Quba Bağı › Alma bağı › 3-cü kvartal» y 260
+P7 «Təmizlə ×» rest: none pointer
+P7 «Təmizlə ×» hover: brightness(0.955)
+P3 chips: Fuji, Rozblov, Golden, Gala, Cresthaven, Redhaven, Mədrəsə, Bayanşirə, Elegant Lady, QA-Aport, Konfrans, Williams, QA-S Regina, QA-S Kordia, QA-S Şpanka, QA-S Ata-baba, QA-S Ağ Sinap, QA-S Napoleon, QA-S Nar armudu
+P3 Golden hits in order: ["Alma bağı · 1-ci kvartal | cərgə 1–9, 11–19, 21–29, 31–39, 41–63, 76–84 · 68 cərgə -> «Quba Bağı › Alma bağı › 1-ci kvartal» y 563","Alma bağı · 2-ci kvartal | cərgə 1–44 · 44 cərgə -> «Quba Bağı › Alma bağı › 2-ci kvartal» y 563","Alma bağı · 3-cü kvartal | cərgə 1–29 · 29 cərgə -> «Quba Bağı › Alma bağı › 3-cü kvartal» y 563","Alma bağı · 4-cü kvartal | cərgə 1–4 · 4 cərgə -> «Quba Bağı › Alma bağı › 4-cü kvartal» y 563","Alma bağı · 1-ci kvartal | cərgə 3–5 · 3 cərgə -> «QA-Bağ › Alma bağı › 1-ci kvartal» y 563","Alma bağı · 1-ci kvartal | cərgə 1–45 · 45 cərgə -> «QA-SEZON › Alma bağı › 1-ci kvartal» y 563"]
+P3 Fuji hits in order: ["Alma bağı · 1-ci kvartal | cərgə 50, 60–75 · 17 cərgə -> «Quba Bağı › Alma bağı › 1-ci kvartal» y 526","Alma bağı · 2-ci kvartal | cərgə 3 · 1 cərgə -> «Quba Bağı › Alma bağı › 2-ci kvartal» y 526","Alma bağı · 3-cü kvartal | cərgə 30–44 · 15 cərgə -> «Quba Bağı › Alma bağı › 3-cü kvartal» y 526","Alma bağı · 1-ci kvartal | cərgə 46–90 · 45 cərgə -> «QA-SEZON › Alma bağı › 1-ci kvartal» y 526","Alma bağı · 3-cü kvartal | cərgə 13 · 1 cərgə -> «QA-SEZON › Alma bağı › 3-cü kvartal» y 526"]
+P3 Gala hits in order: ["Alma bağı · 2-ci kvartal | cərgə 45–60 · 16 cərgə -> «Quba Bağı › Alma bağı › 2-ci kvartal» y 452","Alma bağı · 1-ci kvartal | cərgə 1–2 · 2 cərgə -> «QA-SEZON › Alma bağı › 1-ci kvartal» y 452","Alma bağı · 2-ci kvartal | cərgə 1–80 · 80 cərgə -> «QA-SEZON › Alma bağı › 2-ci kvartal» y 452"]
+P3 Redhaven hits in order: ["Şaftalı bağı · 1-ci kvartal | cərgə 25–40 · 16 cərgə -> «Quba Bağı › Şaftalı bağı › 1-ci kvartal» y 452","Şaftalı bağı · 2-ci kvartal | cərgə 51 · 1 cərgə -> «Quba Bağı › Şaftalı bağı › 2-ci kvartal» y 452","Şaftalı bağı · 1-ci kvartal | cərgə 1–90 · 90 cərgə -> «QA-SEZON › Şaftalı bağı › 1-ci kvartal» y 452"]
+P5 detail crumb: «Quba Bağı › Alma bağı › 1-ci kvartal» y 563
+P5 after crumb orchard: crumb: no crumb (list)
+P5 panel open: true
+P5 header farm: Bütün bağlar
+P4 detail of the last Golden hit: «QA-SEZON › Alma bağı › 1-ci kvartal» y 563
+P4 switch to Quba: crumb: no crumb (list)
+P4 switch to Quba: panel / hits: {"open":true,"hits":["Alma bağı · 1-ci kvartal | cərgə 1–9, 11–19, 21–29, 31–39, 41–63, 76–84 · 68 cərgə","Alma bağı · 2-ci kvartal | cərgə 1–44 · 44 cərgə","Alma bağı · 3-cü kvartal | cərgə 1–29 · 29 cərgə","Alma bağı · 4-cü kvartal | cərgə 1–4 · 4 cərgə"]}
+P4 back to Bütün bağlar: crumb: «QA-SEZON › Alma bağı › 1-ci kvartal» y 563
+P4 switch to its own orchard: crumb: «QA-SEZON › Alma bağı › 1-ci kvartal» y 342

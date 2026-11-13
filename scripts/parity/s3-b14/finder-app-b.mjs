@@ -148,6 +148,7 @@ try {
   show('5 Tab after the last chip focuses', await p.evaluate(() => { const e = document.activeElement; const c = getComputedStyle(e); return `${e.tagName} «${e.innerText?.trim().replace(/\n+/g, ' | ').slice(0, 50)}» outline ${c.outlineStyle} ${c.outlineWidth} ${c.outlineColor} shadow ${c.boxShadow}`; }));
   await p.keyboard.press('Enter'); await settle(p, 1200);
   show('5 Enter on the hit: path', path(p));
+  show('5 focus after Enter', await p.evaluate(() => { const e = document.activeElement; return e.tagName + ' «' + (e.innerText ?? '').trim().split(String.fromCharCode(10)).join(' | ').slice(0, 50) + '» scrollY ' + Math.round(scrollY); }));
   await p.locator('main button:visible').filter({ hasText: /^Filtr/ }).first().focus();
   await p.keyboard.press('Enter'); await settle(p, 300);
   show('5 Enter on «Filtr» closes panel?', (await panel(p)) === null);
