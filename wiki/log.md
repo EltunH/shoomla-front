@@ -1212,3 +1212,21 @@ Back to [[index]].
   navigate after the answer; test that order by holding the request and unmounting explicitly. Parity helpers that
   branch on width must use the prototype's own breakpoint (820, not 960).
 
+## [2026-11-13] build | F-B12-4 KPI row and F-B12-5 shell at narrow desktop widths
+- Helper fix: `protoNav` opens the phone menu only below 820 (P:8519); the same click in 47 lines of other saved
+  scripts moved from 960 to 820. Re-measured 820-959: land-ledger-geo G-8 withdrawn (panel 524 × 1789 on both at 820),
+  G-2 prototype client 522 / 602; corrections appended to gates land-ledger-geo and land-empty-card (owner Q108 on
+  that practice, default a).
+- Build `0a69932`: top bar avatar group `ps-1.5` (P:230), phone logo mark 30px + `ms-1` (P:171, P:8538); language,
+  bell and farm button x equal at 1280, 1024, 959 and 390. Shell at 820-959 equal, toggle included. e2e 42/42 before
+  round 1 (a first run gave 30/42 because doc files were edited while it ran).
+- Gate round 1 fail on both inventories: land-kpi-narrow G-1 (bands compared two data sets), G-2 (tree value with a
+  no-break space ran out of a narrow card); shell-narrow G-1 (the 960 click in other scripts), nits G-2 .. G-8. Fixed
+  `c1688b1`: `treesBreakable`, collapsed rail row padding, sidebar width transition .18s, Q105 restated on equal
+  texts (about 820-855 4 px, 961-1027 8 px), Q107 (collapsed state remembered) filed.
+- Round 2: land-kpi-narrow pass. shell-narrow fail: G-9 bug (labels wrapped while the new transition ran), G-10, G-11
+  («Çıxış» padding and hover), G-1 (three more scripts), G-12 (top bar does not fit at 820-887, Q106 restated). Closed
+  in `docs/inventory/gates/shell-narrow.closeout.md`, commit `5a45013`. Pushed with verify 1055/1055 and e2e 42/42.
+- Lessons: compare heights only on equal texts (swap one side's texts into the other before naming a band); an added
+  width transition needs nowrap + overflow hidden on what sits inside; do not edit repo files while e2e or a gate
+  agent measures (the dev server reloads the page).

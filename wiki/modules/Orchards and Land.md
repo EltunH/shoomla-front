@@ -1,9 +1,24 @@
 ---
 type: module
-updated: 2026-11-12
+updated: 2026-11-13
 tags: [module, land, tenure, parcels]
 ---
 # Orchards and Land (Bağlar & Torpaq)
+
+> **F-B12-4 (2026-11-13): KPI row at narrow desktop widths.** Build `0a69932` (no land code), gate round 1 fail fixed
+> `c1688b1`, round 2 pass. The tree KPI value prints through `treesBreakable` (`src/features/land/format.ts`): the
+> thousands are split by a plain, breaking space like the prototype `thou` (P:8847), so a value that does not fit a
+> narrow card wraps to 2 lines inside it instead of running out (5 digits: 820 to about 855 px; 6 digits: up to 905
+> and beyond). Every other number on the screen keeps the no-break space of `formatNumber` (gate land-row-groups
+> G-6). Compared on equal texts (the prototype values put into the app cards), the row height differs only by the
+> Q13 label «Ümumi ağac (tutum)»: 4 px at about 820-855 px (126 / 122) and 8 px at about 961-1027 px (102 / 94);
+> owner Q105 open, default a applied (keep the label). At 820-859 the row starts 16 px lower in the prototype
+> because of its header button «İxrac» (LND-01, S3 B18). Inventory `docs/inventory/land-kpi-narrow.md`, test
+> `src/test/landKpiNarrow.test.tsx`, live scripts `scripts/parity/s3-b12/kpi-row-1024.mjs`,
+> `gate-narrow-kpi-text.mjs` (swap texts), `gate-narrow-kpi-overflow.mjs`, `narrow-stack.mjs`. Corrections of
+> F-B12-2: gate G-8 withdrawn (it measured a prototype sidebar collapsed by the parity helper; the panel is
+> 524 × 1789 on both at 820); at 900 the orchard row is 58 in the prototype and 42 in the app only because the two
+> data sets have texts of different length. Next: S3 B13 «Bütün bağlar» ledger (LND-07).
 
 > **F-B12-3 (2026-11-12): parcel detail URL and an orchard switch.** Build `4bf6ba1`, gate round 1 fail fixed `952e80e`,
 > round 2 risk G-5 closed in the closeout `794f0c0`. A detail URL the active orchard does not hold (the farm-scoped

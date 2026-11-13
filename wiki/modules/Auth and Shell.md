@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-10-30
+updated: 2026-11-13
 tags: [module, auth, shell, farm-scope, routing]
 ---
 # Auth and Shell
@@ -101,7 +101,24 @@ Source: `src/mocks/fixtures.ts`, repo `CLAUDE.md`, `src/features/auth/permission
   Reyestr has a chevron button («Reyestr bölmələri») that folds a sub-list with the group heading «Tərəflər» and the
   three party tabs; the sub-list is open by default on `/registry/*`. Bottom: divider and «Çıxış» (logout).
 - Desktop collapse: the panel toggle («Menyunu yığ» / «Menyunu aç») shrinks the sidebar to an icon rail; labels move
-  to `title` / `aria-label`, Registry sub-items are hidden. Persisted in localStorage `shoomla.nav`.
+  to `title` / `aria-label`, Registry sub-items are hidden. Persisted in localStorage `shoomla.nav` (the prototype
+  does not store it, P:6955; owner Q107 open, default a applied: keep).
+- F-B12-5 (2026-11-13, inventory `docs/inventory/shell-narrow.md`, closeout
+  `docs/inventory/gates/shell-narrow.closeout.md`, tests `src/test/shellTopBar.test.tsx`): the shell is a phone only
+  below 820 (P:8519, Tailwind `md`); at 820-959 it is the desktop shell, sidebar 236 or 64, equal to the prototype.
+  Rail rows, «Çıxış» too, keep `px-3` when collapsed (row 39 × 39 at x 12, icon x 24, P:8606, P:254); «Çıxış» has the
+  green nav hover (P:31). The aside animates its width (`transition-[width] duration-[180ms] ease-[ease]`, P:8546)
+  and clips sideways (`overflow-x-hidden`); nav labels are `overflow-hidden whitespace-nowrap` (P:8607), so rows
+  stay 39 while it runs (gate G-9: without it the labels wrapped and the nav jumped).
+  Top bar: the avatar group has `ps-1.5` (P:230, the bell ends 22px before the avatar); the phone logo mark is
+  30px with `ms-1` (P:171, P:8538, farm button at x 92). The device toggle is not built (AR-27), so the search box
+  is wider than the prototype's above 1024 px. Below about 888 px the row can be too short: the bell shrinks to 20
+  and a long orchard name makes the page scroll sideways, as the prototype page does at 820-907 (owner Q106 open,
+  default a applied). Toggle hover keeps the app `IconButton` style ([[Design System]]).
+- Parity scripts: a helper that opens the phone menu must branch at 820, not 960; `protoNav`
+  (`scripts/parity/a3-pl/gate/h.mjs`) and every saved script do since 2026-11-13. Live scripts of the shell:
+  `scripts/parity/s3-b12/shell-narrow.mjs`, `topbar-items.mjs`, `gate2-narrow-sidebar.mjs`,
+  `gate2-narrow-expand-rows.mjs`, `gate2-narrow-header-fit.mjs`.
 - `MobileNav` (below 820px, ADR 0006): Radix Dialog, overlay and a 264px panel starting under the 60px header, no close
   row, closes on every navigation.
 - `RouteErrorBoundary`: «Gözlənilməz xəta» / «Səhifə açılarkən xəta baş verdi. Səhifəni yeniləyin; təkrarlansa,
