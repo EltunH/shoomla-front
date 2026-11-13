@@ -1249,3 +1249,26 @@ Back to [[index]].
   starts only when a child mounts flashes its fallback (start it next to the list read); the pre-commit lint also
   checks test files (an optional chain on `textContent`).
 
+## [2026-11-13] build | S3 B13b the kvartal detail under «Bütün bağlar»
+- View only (owner OQ-2 c). Prototype live at 1280 / 390 (`scripts/parity/s3-b13/all-detail.mjs`): the same detail
+  as with one orchard, only the lakes card covers the whole scope. Inventory `docs/inventory/land-all-detail.md`
+  (26 elements, 21 behaviour rows; 76 complete inventories), tests
+  `src/test/landAllDetail.test.tsx` (19, each fix case seen red). Build `31df365`: the parcel is read without its
+  orchard (AN-22, mocked), every word and sub-read from the parcel's orchard, no write button, the list's note for a
+  writer (Q109), unknown id → the list with the URL kept, archived id → `/orchards` (gate land-all-orchards G-8
+  closed); the read-only banner of a view role now also on the detail (P:285-287). e2e 42/42 before round 1.
+- Gate round 1 fail: G-1 bug (a failing words read left the detail a skeleton for ever, read in a loop; the
+  one-orchard detail too), G-2 risk (the cached «Bütün bağlar» parcel was drawn stale while it refreshed), nits
+  G-3 .. G-7. Fixed `a89777d`.
+- Round 2 fail: G-8 risk, caused by the G-1 fix (the wait hung on the cache's error counter, so one old failure
+  switched it off for the session). Closed in the closeout `79033ea` (`isFetchedAfterMount`, test red first, the
+  whole table of the control re-run live in both scopes). Nits G-3, G-6, G-7, G-9 kept.
+- Pushed: verify 1094/1094 and e2e 42/42 in the pre-push hook (third run: the first lost 5 e2e tests and the second 13 unit tests to timeouts while another project rendered video on the machine, CPU 73-76%; the same commit passed with the machine idle).
+- Owner questions: Q109 extended to the detail (default a). B14 draft `docs/inventory/drafts/land-sort-finder.md`
+  written by a parallel agent while the gate ran (22 elements, 29 behaviour rows; split B14a / B14b / B14c; Q111-Q113
+  open with defaults).
+- Lessons: a skeleton that waits on `isPending` must not unmount the observers that retry the read, and a wait
+  condition must be per visit, not per cache entry; after fixing a gate finding re-run the second-visit and the
+  failed-then-recovered cases of the same control; invalidated data is still drawn while it refreshes, remove the
+  cache entry when the old answer must never show; `taskkill /IM chrome-headless-shell.exe` also hits other
+  projects' browsers: close own browsers in the scripts instead.

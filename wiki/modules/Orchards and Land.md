@@ -20,10 +20,34 @@ tags: [module, land, tenure, parcels]
 > prototype; owner Q109 open, default a applied); no «Kvartal əlavə et», no «Geri qaytar». No kvartal in any orchard:
 > KPI zeros and the header row, no empty-orchard card. Archive and lakes list every orchard; an archive row names
 > its orchard there. Under «Bütün bağlar» a failed list, orchard rollup or fruit-name read turns the ledger into
-> ErrorState with retry, and the ledger waits as a skeleton until those reads settle. A kvartal URL under «Bütün
-> bağlar» still shows a note (`land.allFarmsDetailNotice`): the detail is B13b. Demo logins `teskilat@` (every
+> ErrorState with retry, and the ledger waits as a skeleton until those reads settle. A kvartal URL under «Bütün bağlar» opens the view-only detail (B13b, next paragraph). Demo logins `teskilat@` (every
 > orchard: Sezon Bağı + Böyük Bağ) and `bos@` (every orchard: only the empty Test Bağı). Tests
-> `src/test/landAllOrchards.test.tsx` (21). Next: B13b the kvartal detail under «Bütün bağlar».
+> `src/test/landAllOrchards.test.tsx` (21).
+
+> **S3 B13b (2026-11-13): the kvartal detail under «Bütün bağlar», view only (owner OQ-2 c).** Build `31df365`, gate
+> round 1 fail fixed `a89777d`, round 2 fail (G-8, caused by the G-1 fix) closed in the closeout `79033ea`; inventory
+> `docs/inventory/land-all-detail.md`. Prototype (live, P:10598-10600): the detail under «Bütün bağlar» equals the
+> one-orchard detail; only the lakes card lists the lakes of every orchard in scope, and the breadcrumb orchard goes
+> to the list without changing the scope. App: `ParcelDetailView` passes `farmId = null` and the scope list to its
+> loader; `useParcelQuery(null, id)` reads `GET /v1/parcels/{id}` without `farmId` (AN-22, mocked: the parcel of any
+> orchard of the user, else 404) under the key `land / *org / parcel / id`. Everything after it is read by the
+> parcel's own `farmId`, so every word and name is that orchard's (`useParcelLabel(parcel.farmId)`,
+> `useTerm(parcel.farmId)` in `ParcelAttributes` and `ParcelRowGroups`, «Sortlar» through the page slot with
+> `parcel.farmId`; owner Q110 default a). No «Əkmə qeyd et», «Redaktə», «Sil», no create button; a writer sees the
+> list's note `land.allFarmsViewOnly` (Q109 default a, one answer for both pages). An id no orchard of the user
+> holds shows the list of every orchard with the URL kept; an archived id goes to `/orchards`. The key
+> `land.allFarmsDetailNotice` is gone. Also fixed for both scopes: the read-only banner of a view role now shows on
+> the detail (P:285-287, it never did). Rules learned: (1) the detail waits as a skeleton for the first answer of
+> the orchard's words and fruit names OF THIS VISIT (`isPending && !isFetchedAfterMount`): plain `isPending` loops
+> for ever on a failing read (a failed read without data turns pending again on each retry and the skeleton
+> unmounts the blocks whose mount retries it, gate G-1), and `errorUpdateCount` lives as long as the cache, so one
+> old failure switched the wait off for the whole session (gate G-8); (2) a parcel write removes the cached
+> «Bütün bağlar» parcel answers (`landKeys.orgParcels()`), because an invalidated answer is still drawn while it
+> refreshes (an archived kvartal's detail, old values; gate G-2), and refreshes the rest under `landKeys.org()`.
+> Tests `src/test/landAllDetail.test.tsx` (19). Kept nits: the shared `Callout` is 41 px against the prototype's 35
+> (G-3), a double click on a breadcrumb item pushes the list twice (G-6), the «›» weight (G-7), the KPI row of the
+> «Bütün bağlar» list keeps the cached totals while the organisation rollup refreshes (G-9). Next: B14a the sort
+> finder (draft `docs/inventory/drafts/land-sort-finder.md`).
 
 > **F-B12-4 (2026-11-13): KPI row at narrow desktop widths.** Build `0a69932` (no land code), gate round 1 fail fixed
 > `c1688b1`, round 2 pass. The tree KPI value prints through `treesBreakable` (`src/features/land/format.ts`): the

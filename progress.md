@@ -53,6 +53,26 @@
 
 ## RESUME HERE (next session)
 
+Latest (2026-11-13, session 15, S3 B13b complete): the kvartal detail under «Bütün bağlar», view only (OQ-2 c).
+Inventory docs/inventory/land-all-detail.md (complete, 76 inventories). Build `31df365` (parcel read without `farmId`
+AN-22 mocked, key `land / *org / parcel / id`; `ParcelDetailView` loader takes `farmId | null` and the scope; every
+word and sub-read by `parcel.farmId`; lakes of the whole scope; no write buttons; note `land.allFarmsViewOnly` for a
+writer, Q109 extended; unknown id → list with the URL kept, archived id → /orchards; the read-only banner of a view
+role now on the detail in both scopes, P:285-287). Tests src/test/landAllDetail.test.tsx (19, each fix case seen
+red). e2e 42/42 before round 1. Gate round 1 fail (G-1 bug: a failing words read left the detail a skeleton for
+ever; G-2 risk: stale «Bütün bağlar» parcel cache drawn while refreshing) fixed `a89777d`; round 2 fail (G-8 risk
+caused by the G-1 fix: the wait hung on the cache's error counter), closed in
+docs/inventory/gates/land-all-detail.closeout.md, commit `79033ea`. Pushed: verify 1094/1094 and e2e 42/42 in the pre-push hook (third run: the first lost 5 e2e tests and the second 13 unit tests to timeouts while another project rendered video on the machine, CPU 73-76%; the same commit passed with the machine idle). B14 sort finder draft
+docs/inventory/drafts/land-sort-finder.md (22 elements, 29 behaviour rows, scripts scripts/parity/s3-b14/) with the
+split B14a (list under one orchard, 19 rows), B14b (hit click, «Bütün bağlar», archive, roles, 10 rows), B14c (detail
+ring, with or after B16); owner questions Q111-Q113 open with defaults, Q109 extended. NEXT: owner approval, then
+B14a: mock finder read first (`GET /v1/parcels/variety-finder?farmId&variety`, inferred, AN-19), tests red from the
+draft's behaviour table, own live run, gate. Lessons: a wait on `isPending` must be per visit
+(`!isFetchedAfterMount`) and must not unmount the observers that retry; after a gate fix re-run the second-visit
+and failed-then-recovered cases of the same control; remove (not invalidate) a cache entry whose old answer must
+never show; never `taskkill /IM chrome-headless-shell.exe` (other projects run it too): scripts close their own
+browsers.
+
 Latest (2026-11-13, session 14, S3 B13a complete): the land list under «Bütün bağlar» (LND-07, view only, OQ-2 c).
 Inventory docs/inventory/land-all-orchards.md (complete, 75 inventories). Build `cfbcbd0` (per-orchard reads with
 `useQueries`, organisation rollup `GET /v1/farms/rollup` AN-177 mocked, `OrchardSection` in ParcelTable /
