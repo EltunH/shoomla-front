@@ -5,6 +5,7 @@ import {
   parcelGroupTotalsSchema,
   lakeSchema,
   leaseScheduleSchema,
+  orgRollupSchema,
   parcelHistoryEntrySchema,
   parcelPreviewSchema,
   parcelRowGroupSchema,
@@ -30,6 +31,8 @@ export const landKeys = {
   // The farm is part of every key, so switching orchard refetches instead of showing another farm's land.
   farm: (farmId: string) => [...landKeys.all, farmId] as const,
   rollup: (farmId: string) => [...landKeys.farm(farmId), 'rollup'] as const,
+  /** Totals over every orchard («Bütün bağlar»); `*org` is no farm id. */
+  orgRollup: () => [...landKeys.all, '*org', 'rollup'] as const,
   parcels: (farmId: string) => [...landKeys.farm(farmId), 'parcels'] as const,
   groupTotals: (farmId: string) => [...landKeys.parcels(farmId), 'group-totals'] as const,
   parcelList: (farmId: string, status: ParcelStatus) =>
@@ -53,6 +56,9 @@ export const landKeys = {
 export const landApi = {
   rollup: (farmId: string, signal?: AbortSignal) =>
     apiRequest(`/farms/${id(farmId)}`, farmRollupSchema, signalOption(signal)),
+  /** KPI row of «Bütün bağlar» (AN-22). NOT IN BACKEND YET, mocked in MSW. */
+  orgRollup: (signal?: AbortSignal) =>
+    apiRequest('/farms/rollup', orgRollupSchema, signalOption(signal)),
   parcels: (farmId: string, status: ParcelStatus, page: number, signal?: AbortSignal) =>
     apiPage('/parcels', parcelSchema, {
       // `status` filter: NOT IN BACKEND YET (docs/API_NEEDS.md AN-16).

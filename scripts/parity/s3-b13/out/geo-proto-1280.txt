@@ -1,0 +1,47 @@
+proto 1280:
+293 h36 bt0px bb1px KVARTAL MEYVƏ · SORT MÜLKIYYƏT CƏRGƏ SAH
+329 h42 bt0px bb0px Quba Bağı Alma · Şaftalı · Nar 8 kvartal
+371 h33 bt1px bb1px ALMA BAĞI 4 kvartal · 9,8 ha · 15 322 ağ
+404 h53 bt1px bb0px 1-ci kvartal Alma · Fuji, Rozblov, Golde
+457 h53 bt1px bb0px 2-ci kvartal Alma · Golden, Gala, Fuji İ
+510 h53 bt1px bb0px 3-cü kvartal Alma · Golden, Fuji İcarə 4
+563 h53 bt1px bb0px 4-cü kvartal Alma · Golden İcarə 4 0.1 5
+616 h41 bt9px bb1px ŞAFTALI BAĞI 3 kvartal · 11,4 ha · 2 940
+657 h53 bt1px bb0px 1-ci kvartal Şaftalı · Cresthaven, Redha
+710 h53 bt1px bb0px 2-ci kvartal Şaftalı · Cresthaven, Redha
+763 h53 bt1px bb0px 3-cü kvartal Şaftalı · Cresthaven, Elega
+816 h41 bt9px bb1px NAR BAĞI 1 kvartal · 0,0 ha · 0 ağac
+857 h53 bt1px bb0px 1-ci kvartal Nar · — Mülkiyyət 1 0.0 0 D
+910 h49 bt7px bb0px Şamaxı Bağı Üzüm 2 kvartal · 7,5 ha · 25
+959 h33 bt1px bb1px ÜZÜM BAĞI 2 kvartal · 7,5 ha · 25 072 ağ
+992 h53 bt1px bb0px 1-ci kvartal Üzüm · Mədrəsə İcarə 130 5.
+1045 h53 bt1px bb0px 2-ci kvartal Üzüm · Bayanşirə İcarə (pai
+1098 h49 bt7px bb0px QA-Bağ Alma 1 kvartal · 1,0 ha · 1 440 a
+1147 h33 bt1px bb1px ALMA BAĞI 1 kvartal · 1,0 ha · 1 440 ağa
+1180 h53 bt1px bb0px 1-ci kvartal Alma · QA-Aport, Golden İca
+1233 h49 bt7px bb0px QA-SEZON Alma · Armud · Gilas · Şaftalı 
+1282 h33 bt1px bb1px ALMA BAĞI 10 kvartal · 50,3 ha · 25 730 
+1315 h53 bt1px bb0px 1-ci kvartal Alma · Golden, Fuji, Gala M
+1368 h53 bt1px bb0px 2-ci kvartal Alma · Gala İcarə 80 4.7 11
+1421 h53 bt1px bb0px 3-cü kvartal Alma · QA-S Ağ Sinap, Fuji 
+1474 h53 bt1px bb0px 4-cü kvartal Alma · — Mülkiyyət 70 3.7 0
+1527 h53 bt1px bb0px 5-ci kvartal Alma · — Mülkiyyət 120 6.6 
+1580 h53 bt1px bb0px 6-cı kvartal Alma · — Mülkiyyət 110 5.8 
+1633 h53 bt1px bb0px 7-ci kvartal Alma · — Mülkiyyət 80 4.0 0
+1686 h53 bt1px bb0px 8-ci kvartal Alma · — Mülkiyyət 90 4.8 0
+1739 h53 bt1px bb0px 9-cu kvartal Alma · — Mülkiyyət 100 5.7 
+1792 h53 bt1px bb0px 10-cu kvartal Alma · — Mülkiyyət 60 3.0 
+1845 h41 bt9px bb1px ARMUD BAĞI 6 kvartal · 21,1 ha · 21 060 
+1886 h53 bt1px bb0px 1-ci kvartal Armud · Konfrans, Williams 
+1939 h53 bt1px bb0px 2-ci kvartal Armud · QA-S Nar armudu İca
+1992 h53 bt1px bb0px 3-cü kvartal Armud · — Mülkiyyət 60 2.7 
+2045 h53 bt1px bb0px 4-cü kvartal Armud · — Mülkiyyət 65 2.7 
+2098 h61 bt0px bb1px Daha 2 kvartal göstər (2 qalıb)
+2159 h41 bt9px bb1px GILAS BAĞI 8 kvartal · 30,7 ha · 14 350 
+2200 h61 bt0px bb1px Göstər — 8 kvartal
+2261 h41 bt9px bb1px ŞAFTALI BAĞI 5 kvartal · 18,9 ha · 9 900
+2302 h61 bt0px bb1px Göstər — 5 kvartal
+2363 h41 bt9px bb1px QOZ-FINDIQ BAĞI 5 kvartal · 25,1 ha · 3 
+2404 h61 bt0px bb1px Göstər — 5 kvartal
+2465 h41 bt9px bb1px ALBALI BAĞI 4 kvartal · 10,2 ha · 0 ağac
+2506 h61 bt0px bb1px Göstər — 4 kvartal

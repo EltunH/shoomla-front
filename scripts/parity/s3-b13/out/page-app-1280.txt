@@ -1,0 +1,38 @@
+header buttons: [
+ "Filtr 76x34 disabled=true"
+]
+blocks: [
+ "266,86 984x46 mt0px mb22px Bağlar & Torpaq Bağlar, kvartallar və onların sahəsi Filtr Tezliklə",
+ "266,154 984x41 mt0px mb14px Bütün bağlar seçilib — bütün bağların cəmi, yalnız baxış. Kvartal əlav",
+ "266,209 984x26 mt0px mb10px TERMİNOLOGİYA Kvartal Tezliklə Seksiya Tezliklə",
+ "266,245 984x88 mt0px mb14px Bağ 2 Kvartal 8 Ümumi sahə 20,7 ha Ümumi ağac (tutum) 43 288 Mülkiyyət",
+ "266,347 984x701 mt0px mb0px KVARTAL MEYVƏ · SORT MÜLKİYYƏT CƏRGƏ SAHƏ (HA) AĞAC (TUTUM) SUVARMA AÇ",
+ "266,1066 984x124 mt18px mb0px Göllər & Suvarma — hansı göl hansı ərazini suvarır Göllər bölməsi → Gö"
+]
+orchard heads: [
+ "267,384 982x42 bt 0px rgb(15, 23, 42) m 0px pad 0px bg rgb(240, 253, 244) r 0px | name 13.5px | Quba Bağı Alma · Şaftalı 4 kvartal · 11,1 ha · 15 616 ağac",
+ "267,712 982x49 bt 7px rgb(238, 242, 247) m 0px pad 0px bg rgb(240, 253, 244) r 0px | name 13.5px | Şamaxı Bağı Üzüm · Alma 4 parsel · 9,6 ha · 27 672 ağac"
+]
+archive closed: null
+lakes: {
+ "box": "266,1066 984x124",
+ "text": [
+  "Göllər & Suvarma",
+  "— hansı göl hansı ərazini suvarır",
+  "Göllər bölməsi →",
+  "Göl №1",
+  "Göl №2"
+ ]
+}
+scrollWidth: 1280 / 1280
+after row click url: /orchards/f1k1
+after row click buttons: [
+ "Filtr 76x34 disabled=true"
+]
+after row click top: [
+ "Bağlar & Torpaq",
+ "Bağlar, kvartallar və onların sahəsi",
+ "Filtr",
+ "Tezliklə",
+ "Bütün bağlar seçilib. Torpaq bağ-bağ aparılır — siyahını görmək və əlavə etmək üçün yuxarıdan bir bağ seçin."
+]

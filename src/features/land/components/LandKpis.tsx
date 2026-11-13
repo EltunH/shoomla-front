@@ -3,19 +3,22 @@ import { useTranslation } from 'react-i18next';
 import { useTerm } from '@/features/farm-scope';
 import { formatHectares, formatNumber } from '@/shared/lib/format';
 import { ErrorState, KpiCard, kpiCardClasses, Skeleton } from '@/shared/ui';
-import { useFarmRollupQuery } from '../api/useLandQueries';
+import { useFarmRollupQuery, useOrgRollupQuery } from '../api/useLandQueries';
 import { treesBreakable } from '../format';
 
 const ICON = 'size-[15px]';
 
 /**
  * KPI row from the backend orchard rollup (LAND_SPEC 2.1, P:759-775): «Bağ», kvartals, area, capacity and the tenure
- * split (AN-158). Every figure is the backend's; planted trees wait for L-5.
+ * split (AN-158). Every figure is the backend's; planted trees wait for L-5. `farmId` null = «Bütün bağlar»: the same
+ * figures over every orchard, one backend read (AN-22).
  */
-export function LandKpis({ farmId }: { farmId: string }) {
+export function LandKpis({ farmId }: { farmId: string | null }) {
   const { t } = useTranslation();
   const { level2 } = useTerm();
-  const rollup = useFarmRollupQuery(farmId);
+  const farm = useFarmRollupQuery(farmId ?? '', farmId !== null);
+  const org = useOrgRollupQuery(farmId === null);
+  const rollup = farmId === null ? org : farm;
 
   if (rollup.isError) {
     return (

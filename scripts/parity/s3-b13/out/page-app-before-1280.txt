@@ -1,0 +1,27 @@
+header buttons: [
+ "Filtr 76x34 disabled=true"
+]
+blocks: [
+ "266,86 984x46 mt0px mb22px Bağlar & Torpaq Bağlar, kvartallar və onların sahəsi Filtr Tezliklə",
+ "266,154 984x41 mt0px mb0px Bütün bağlar seçilib. Torpaq bağ-bağ aparılır — siyahını görmək və əla"
+]
+orchard heads: []
+archive closed: null
+lakes: null
+scrollWidth: 1280 / 1280
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('main').getByText(/^1-ci (kvartal|parsel)$/).first()[22m
+
+    at C:\Users\user\Desktop\Shoomla Front\scripts\parity\s3-b13\all-page.mjs:106:15 {
+  log: [
+    "  - waiting for locator('main').getByText(/^1-ci (kvartal|parsel)$/).first()"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.0

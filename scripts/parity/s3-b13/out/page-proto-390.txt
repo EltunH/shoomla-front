@@ -1,0 +1,156 @@
+header buttons: [
+ "Filtr 96x38 disabled=false",
+ "İxrac 83x38 disabled=false",
+ "Kvartal əlavə et 163x38 disabled=false",
+ "Kvartal 78x26 disabled=false",
+ "Seksiya 82x26 disabled=false"
+]
+blocks: [
+ "14,76 362x97 mt0px mb18px Bağlar & Torpaq Bağlar, kvartallar və onların sahəsi Filtr İxrac Kvart",
+ "14,191 362x5267 mt0px mb0px TERMİNOLOGİYA Kvartal Seksiya Bağ 4 Kvartal 49 Ümumi sahə 186,1 ha Ümu",
+ "  14,191 362x26 mt0px mb10px TERMİNOLOGİYA Kvartal Seksiya",
+ "  14,227 362x294 mt0px mb14px Bağ 4 Kvartal 49 Ümumi sahə 186,1 ha Ümumi ağac 119 414 Mülkiyyət / İc",
+ "  16,535 358x39 mt2px mb11px Quba Bağı 8 kvartal · 21,3 ha · 18 262 ağac",
+ "  16,585 358x31 mt2px mb9px ALMA BAĞI 4 kvartal · 9,8 ha · 15 322 ağac",
+ "  14,625 362x107 mt0px mb10px 1-ci kvartal Alma · Fuji, Rozblov, Golden Mülkiyyət 84 cərgə 3.9 ha 5 ",
+ "  14,742 362x107 mt0px mb10px 2-ci kvartal Alma · Golden, Gala, Fuji İcarə 60 cərgə 4.0 ha 6 001 ağa",
+ "  14,859 362x107 mt0px mb10px 3-cü kvartal Alma · Golden, Fuji İcarə 44 cərgə 1.8 ha 2 816 ağac",
+ "  14,976 362x107 mt0px mb10px 4-cü kvartal Alma · Golden İcarə 4 cərgə 0.1 ha 580 ağac",
+ "  16,1103 358x31 mt20px mb9px ŞAFTALI BAĞI 3 kvartal · 11,4 ha · 2 940 ağac",
+ "  14,1143 362x107 mt0px mb10px 1-ci kvartal Şaftalı · Cresthaven, Redhaven Mülkiyyət 40 cərgə 1.4 ha ",
+ "  14,1260 362x107 mt0px mb10px 2-ci kvartal Şaftalı · Cresthaven, Redhaven, Elegant Lady Mülkiyyət 65",
+ "  14,1377 362x107 mt0px mb10px 3-cü kvartal Şaftalı · Cresthaven, Elegant Lady Mülkiyyət 15 cərgə 0.7",
+ "  16,1504 358x31 mt20px mb9px NAR BAĞI 1 kvartal · 0,0 ha · 0 ağac",
+ "  14,1544 362x107 mt0px mb10px 1-ci kvartal Nar · — Mülkiyyət 1 cərgə 0.0 ha 0 ağac",
+ "  16,1673 358x39 mt22px mb11px Şamaxı Bağı 2 kvartal · 7,5 ha · 25 072 ağac",
+ "  16,1723 358x31 mt2px mb9px ÜZÜM BAĞI 2 kvartal · 7,5 ha · 25 072 ağac",
+ "  14,1763 362x107 mt0px mb10px 1-ci kvartal Üzüm · Mədrəsə İcarə 130 cərgə 5.3 ha 17 680 ağac",
+ "  14,1880 362x107 mt0px mb10px 2-ci kvartal Üzüm · Bayanşirə İcarə (pai) 96 cərgə 2.2 ha 7 392 ağac",
+ "  16,2009 358x39 mt22px mb11px QA-Bağ 1 kvartal · 1,0 ha · 1 440 ağac",
+ "  16,2059 358x31 mt2px mb9px ALMA BAĞI 1 kvartal · 1,0 ha · 1 440 ağac",
+ "  14,2099 362x107 mt0px mb10px 1-ci kvartal Alma · QA-Aport, Golden İcarə 9 cərgə 1.0 ha 1 440 ağac",
+ "  16,2228 358x39 mt22px mb11px QA-SEZON 38 kvartal · 156,3 ha · 74 640 ağac",
+ "  16,2278 358x31 mt2px mb9px ALMA BAĞI 10 kvartal · 50,3 ha · 25 730 ağac",
+ "  14,2318 362x107 mt0px mb10px 1-ci kvartal Alma · Golden, Fuji, Gala Mülkiyyət 90 cərgə 5.3 ha 12 60",
+ "  14,2435 362x107 mt0px mb10px 2-ci kvartal Alma · Gala İcarə 80 cərgə 4.7 ha 11 200 ağac",
+ "  14,2552 362x107 mt0px mb10px 3-cü kvartal Alma · QA-S Ağ Sinap, Fuji Mülkiyyət 100 cərgə 6.7 ha 1 9",
+ "  14,2669 362x107 mt0px mb10px 4-cü kvartal Alma · — Mülkiyyət 70 cərgə 3.7 ha 0 ağac",
+ "  14,2786 362x107 mt0px mb10px 5-ci kvartal Alma · — Mülkiyyət 120 cərgə 6.6 ha 0 ağac",
+ "  14,2903 362x107 mt0px mb10px 6-cı kvartal Alma · — Mülkiyyət 110 cərgə 5.8 ha 0 ağac",
+ "  14,3020 362x107 mt0px mb10px 7-ci kvartal Alma · — Mülkiyyət 80 cərgə 4.0 ha 0 ağac",
+ "  14,3137 362x107 mt0px mb10px 8-ci kvartal Alma · — Mülkiyyət 90 cərgə 4.8 ha 0 ağac",
+ "  14,3254 362x107 mt0px mb10px 9-cu kvartal Alma · — Mülkiyyət 100 cərgə 5.7 ha 0 ağac",
+ "  14,3371 362x107 mt0px mb10px 10-cu kvartal Alma · — Mülkiyyət 60 cərgə 3.0 ha 0 ağac",
+ "  16,3498 358x31 mt20px mb9px ARMUD BAĞI 6 kvartal · 21,1 ha · 21 060 ağac",
+ "  14,3538 362x107 mt0px mb10px 1-ci kvartal Armud · Konfrans, Williams Mülkiyyət 70 cərgə 3.8 ha 9 06",
+ "  14,3655 362x107 mt0px mb10px 2-ci kvartal Armud · QA-S Nar armudu İcarə 120 cərgə 5.0 ha 12 000 ağa",
+ "  14,3772 362x107 mt0px mb10px 3-cü kvartal Armud · — Mülkiyyət 60 cərgə 2.7 ha 0 ağac",
+ "  14,3889 362x107 mt0px mb10px 4-cü kvartal Armud · — Mülkiyyət 65 cərgə 2.7 ha 0 ağac",
+ "  14,4006 362x44 mt0px mb9px Daha 2 kvartal göstər (2 qalıb)",
+ "  16,4079 358x31 mt20px mb9px GILAS BAĞI 8 kvartal · 30,7 ha · 14 350 ağac",
+ "  14,4119 362x44 mt0px mb9px Göstər — 8 kvartal",
+ "  16,4192 358x31 mt20px mb9px ŞAFTALI BAĞI 5 kvartal · 18,9 ha · 9 900 ağac",
+ "  14,4232 362x44 mt0px mb9px Göstər — 5 kvartal",
+ "  16,4305 358x31 mt20px mb9px QOZ-FINDIQ BAĞI 5 kvartal · 25,1 ha · 3 600 ağac",
+ "  14,4345 362x44 mt0px mb9px Göstər — 5 kvartal",
+ "  16,4418 358x31 mt20px mb9px ALBALI BAĞI 4 kvartal · 10,2 ha · 0 ağac",
+ "  14,4458 362x44 mt0px mb9px Göstər — 4 kvartal",
+ "  14,4525 362x56 mt14px mb0px ▸ Arxiv kvartallar (1) hesabatda qalır · siyahıda yox",
+ "  14,4599 362x859 mt18px mb0px Göllər & Suvarma — hansı göl hansı ərazini suvarır Göllər bölməsi → QA",
+ "14,5458 362x0 mt0px mb0px "
+]
+orchard heads: [
+ "16,535 358x39 bt 0px rgb(15, 23, 42) m 2px 2px 11px pad 11px 13px bg rgb(240, 253, 244) r 11px | name 14px | Quba Bağı 8 kvartal · 21,3 ha · 18 262 ağac",
+ "16,1673 358x39 bt 0px rgb(15, 23, 42) m 22px 2px 11px pad 11px 13px bg rgb(240, 253, 244) r 11px | name 14px | Şamaxı Bağı 2 kvartal · 7,5 ha · 25 072 ağac",
+ "16,2009 358x39 bt 0px rgb(15, 23, 42) m 22px 2px 11px pad 11px 13px bg rgb(240, 253, 244) r 11px | name 14px | QA-Bağ 1 kvartal · 1,0 ha · 1 440 ağac",
+ "16,2228 358x39 bt 0px rgb(15, 23, 42) m 22px 2px 11px pad 11px 13px bg rgb(240, 253, 244) r 11px | name 14px | QA-SEZON 38 kvartal · 156,3 ha · 74 640 ağac"
+]
+archive closed: {
+ "box": "14,4525 362x56",
+ "text": [
+  "▸",
+  "Arxiv kvartallar (1)",
+  "hesabatda qalır · siyahıda yox"
+ ]
+}
+archive open: {
+ "box": "14,422 362x186",
+ "text": [
+  "▾",
+  "Arxiv kvartallar (1)",
+  "hesabatda qalır · siyahıda yox",
+  "Albalı bağı · 1-ci kvartal",
+  "QA-SEZON · arxivə: 21.10.2026 18:04 · Elçin Şəfa",
+  "Səbəb: QA-S arxiv sınağı",
+  "Geri qaytar"
+ ]
+}
+lakes: {
+ "box": "14,626 362x859",
+ "text": [
+  "Göllər & Suvarma",
+  "— hansı göl hansı ərazini suvarır",
+  "Göllər bölməsi →",
+  "QA-Göl",
+  "Aktiv",
+  "Doluluq 56% · 12 000 m³",
+  "Mənbə: Kanal / çay",
+  "Suvarır: Alma bağı · 1-ci kvartal",
+  "Testtttt",
+  "Aktiv",
+  "Doluluq 19% · 16 500 m³",
+  "Mənbə: Başqa göldən (nasos)",
+  "Suvarır: Alma bağı · 2-ci kvartal · Alma bağı · 3-cü kvartal · Alma bağı · 1-ci kvartal",
+  "QA-S Göl Şimal",
+  "Aktiv",
+  "Doluluq ölçü yoxdur · 12 000 m³",
+  "Mənbə: Kanal / çay",
+  "Suvarır: Alma bağı · 1-ci kvartal · Alma bağı · 2-ci kvartal · Alma bağı · 3-cü kvartal · Armud bağı · 2-ci kvartal · Gilas bağı · 2-ci kvartal",
+  "QA-S Göl Cənub",
+  "Aktiv",
+  "Doluluq ölçü yoxdur · 8 501 m³",
+  "Mənbə: Quyu / artezian",
+  "Suvarır: Gilas bağı · 1-ci kvartal · Gilas bağı · 2-ci kvartal",
+  "QA-S Göl Kiçik",
+  "Aktiv",
+  "Doluluq ölçü yoxdur · 3 000 m³",
+  "Mənbə: Yağış / qar",
+  "Suvarır: Şaftalı bağı · 1-ci kvartal"
+ ]
+}
+scrollWidth: 390 / 390
+after row click url: /agri%20FMS.dc.html
+after row click buttons: [
+ "Filtr 96x38 disabled=false",
+ "İxrac 83x38 disabled=false",
+ "Kvartal əlavə et 163x38 disabled=false",
+ "Əkmə qeyd et 127x33 disabled=false",
+ "Redaktə 94x33 disabled=false",
+ "Sil 61x33 disabled=false"
+]
+after row click top: [
+ "Bağlar & Torpaq",
+ "Bağlar, kvartallar və onların sahəsi",
+ "Filtr",
+ "İxrac",
+ "Kvartal əlavə et",
+ "Quba Bağı",
+ "›",
+ "Alma bağı",
+ "›",
+ "1-ci kvartal",
+ "1-ci kvartal · Alma",
+ "Əkmə qeyd et",
+ "Redaktə",
+ "Sil",
+ "Sortlar",
+ "Fuji, Rozblov, Golden",
+ "Ölçü",
+ "3,9 ha · 5 925 ağac · 84 cərgə",
+ "Seksiya",
+ "2 seksiya · 105 + 105 m",
+ "Aralıq",
+ "Cərgə 2.2 m · ağac 3 m",
+ "Sıxlıq · bar ili",
+ "~1515 ağac/ha · bar ili: 2020"
+]

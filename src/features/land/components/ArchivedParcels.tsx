@@ -1,9 +1,10 @@
+import { useQueries } from '@tanstack/react-query';
 import { Archive, ArchiveRestore } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessageKey } from '@/shared/api';
 import { Button, Card, ConfirmDialog, ErrorState, toast } from '@/shared/ui';
-import { useParcelsQuery } from '../api/useLandQueries';
+import { allParcelsQueryOptions } from '../api/useLandQueries';
 import { useUpdateParcelMutation } from '../api/useParcelMutations';
 import { useParcelLabel } from '../hooks/useParcelLabel';
 import { useProductName } from '../hooks/useProductName';
@@ -49,52 +50,60 @@ function RestoreButton({ parcel, label }: { parcel: Parcel; label: string }) {
   );
 }
 
-/**
- * Archived parcels (LAND_SPEC V1d), collapsed by default. Reason and who/when are not in the API yet (L-24).
- * Renders nothing while loading or when the archive is empty: it is a secondary section below the list.
- */
-export function ArchivedParcels({ farmId, canWrite }: { farmId: string; canWrite: boolean }) {
+/** One archived parcel, in its own orchard's words (owner N5 a). */
+function ArchivedRow({ parcel, canWrite }: { parcel: Parcel; canWrite: boolean }) {
   const { t } = useTranslation();
-  const query = useParcelsQuery(farmId, 'ARCHIVED');
-  const productName = useProductName(farmId);
-  const parcelLabel = useParcelLabel();
+  const label = useParcelLabel(parcel.farmId)(parcel);
+  const productName = useProductName(parcel.farmId);
+  return (
+    <li className="flex items-center justify-between gap-3 border-t border-divider px-4 py-3 first:border-t-0">
+      <span className="text-body font-semibold text-ink-2">
+        {t('land.group', { product: productName(parcel.productId) })} · {label}
+      </span>
+      {canWrite && <RestoreButton parcel={parcel} label={label} />}
+    </li>
+  );
+}
 
-  if (query.isError) {
+/**
+ * Archived parcels (LAND_SPEC V1d) of one orchard, or of every orchard under «Bütün bağlar» (P:852, `farmMatch`),
+ * collapsed by default. Reason and who/when are not in the API yet (L-24). Renders nothing while loading or when the
+ * archive is empty: it is a secondary section below the list.
+ */
+export function ArchivedParcels({ farmIds, canWrite }: { farmIds: string[]; canWrite: boolean }) {
+  const { t } = useTranslation();
+  const queries = useQueries({
+    queries: farmIds.map((farmId) => allParcelsQueryOptions(farmId, 'ARCHIVED')),
+  });
+
+  const failed = queries.filter((query) => query.isError);
+  if (failed[0]) {
     return (
       <div className="mt-[14px]">
-        <ErrorState error={query.error} onRetry={() => void query.refetch()} />
+        <ErrorState
+          error={failed[0].error}
+          onRetry={() => failed.forEach((query) => void query.refetch())}
+        />
       </div>
     );
   }
-  const parcels = query.data?.pages.flatMap((page) => page.items) ?? [];
-  const total = query.data?.pages[0]?.meta.total ?? 0;
-  if (total === 0) return null;
+  const parcels = queries.flatMap((query) => query.data ?? []);
+  if (parcels.length === 0) return null;
 
   return (
     <Card className="mt-[14px]">
       <details>
         <summary className="flex cursor-pointer items-center gap-2 px-4 py-3 text-control font-semibold text-ink-2">
           <Archive aria-hidden className="size-4 text-muted" />
-          {t('land.archived.title', { count: total })}
+          {t('land.archived.title', { count: parcels.length })}
           <span className="ms-auto text-label font-normal text-subtle">
             {t('land.archived.note')}
           </span>
         </summary>
         <ul className="border-t border-divider">
-          {parcels.map((parcel) => {
-            const label = parcelLabel(parcel);
-            return (
-              <li
-                key={parcel.id}
-                className="flex items-center justify-between gap-3 border-t border-divider px-4 py-3 first:border-t-0"
-              >
-                <span className="text-body font-semibold text-ink-2">
-                  {t('land.group', { product: productName(parcel.productId) })} · {label}
-                </span>
-                {canWrite && <RestoreButton parcel={parcel} label={label} />}
-              </li>
-            );
-          })}
+          {parcels.map((parcel) => (
+            <ArchivedRow key={parcel.id} parcel={parcel} canWrite={canWrite} />
+          ))}
         </ul>
       </details>
     </Card>

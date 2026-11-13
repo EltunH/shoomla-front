@@ -147,7 +147,7 @@ function ParcelDetail({ parcel, farmName, canWrite, plantings }: ParcelDetailPro
         </Card>
         <ParcelRowGroups parcel={parcel} />
       </div>
-      <LakesCard farmId={parcel.farmId} />
+      <LakesCard farmIds={[parcel.farmId]} />
       {dialog === 'edit' && tenure.isSuccess && (
         <ParcelWizard
           farmId={parcel.farmId}

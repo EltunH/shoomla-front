@@ -1116,3 +1116,21 @@ proto|app [width]`).
   them true.
 - Default (applied): a) allowed in this form (dated section at the end, original text untouched, re-checked by the
   next gate). Alternative: b) the builder never writes in a gate report; corrections go only to the new inventory.
+
+### Q109 - S3 B13a: a note on the land list under «Bütün bağlar» (inventory land-all-orchards I-24)
+
+- Added 2026-11-13. Under «Bütün bağlar» the land list is view only (OQ-2 c): no «Kvartal əlavə et», no «Geri
+  qaytar». The prototype shows no text about it (there the buttons work). The app shows a blue note under the header
+  to a role that may write: «Bütün bağlar seçilib — bütün bağların cəmi, yalnız baxış. Kvartal əlavə etmək və dəyişmək
+  üçün yuxarıdan bir bağ seçin.», as Materiallar does. It moves the page 55 px down against the prototype (phone 92).
+- OQ-2 (`docs/OWNER_QUESTIONS_2026-11-03.md:140`) decides view only; it does not say whether a note is shown.
+- Default (applied): a) show the note to roles that may write. Alternative: b) no note, the buttons are simply
+  missing, the page sits as in the prototype.
+
+### Q110 - S3 B13a: the words «Kvartal» / «Parsel» under «Bütün bağlar» (inventory land-all-orchards I-16)
+
+- Added 2026-11-13. The prototype has one word for the whole organisation. The app has one per orchard (owner N5 a).
+  Under «Bütün bağlar» orchards with different words stand on one page (demo: Quba «Kvartal», Şamaxı «Parsel»).
+- Default (applied): a) every orchard section speaks its own word («4 kvartal · …», «1-ci parsel», «Göstər — 40
+  parsel», also its archive rows); what belongs to no orchard (the column header, the KPI label «Kvartal») uses the
+  base word «Kvartal». Alternative: b) the base word everywhere under «Bütün bağlar».

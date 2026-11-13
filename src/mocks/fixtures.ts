@@ -60,6 +60,24 @@ export const USERS: CurrentUser[] = [
     farmIds: SEASON_FARMS.map((farm) => farm.id),
     farms: SEASON_FARMS,
   },
+  // «Bütün bağlar» over many kvartals (one paging budget across orchards, mixed words) and over no kvartal at all
+  // (S3 B13a, seed S-2 / S-3). An empty `farmIds` = every orchard of the organisation, here the `farms` listed.
+  {
+    id: 'u-org',
+    name: 'Fidan Abbasova',
+    email: 'teskilat@shoomla.az',
+    role: 'OWNER',
+    farmIds: [],
+    farms: SEASON_FARMS,
+  },
+  {
+    id: 'u-org-empty',
+    name: 'Orxan Vəliyev',
+    email: 'bos@shoomla.az',
+    role: 'OWNER',
+    farmIds: [],
+    farms: [EMPTY_FARM],
+  },
   {
     id: 'u-acc',
     name: 'Leyla Məmmədova',

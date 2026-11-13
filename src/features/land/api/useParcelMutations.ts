@@ -15,6 +15,7 @@ function useInvalidateFarmLand(farmId: string) {
   return () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: landKeys.farm(farmId) }),
+      queryClient.invalidateQueries({ queryKey: landKeys.orgRollup() }),
       // A kvartal write adds or moves field material and its places («Sahədə işlək», AN-128, AN-87).
       queryClient.invalidateQueries({ queryKey: materialKeys.all }),
     ]);

@@ -5,22 +5,14 @@ import { ROUTES } from '@/shared/config/routes';
 import { formatNumber } from '@/shared/lib/format';
 import { areaHaRaw } from '../format';
 import { useParcelLabel } from '../hooks/useParcelLabel';
+import { useProductName } from '../hooks/useProductName';
 import type { PagedGroup } from '../parcelGroups';
-import type { FarmRollup, Parcel, ParcelGroupTotals } from '../types';
+import type { Parcel } from '../types';
 import { GroupMoreButton } from './GroupMoreButton';
 import { OrchardSummary } from './OrchardSummary';
+import type { LedgerProps, OrchardSection } from './ParcelList';
 import { TenureBadge } from './TenureBadge';
 import { VarietyBand } from './VarietyBand';
-
-type ParcelCardListProps = {
-  farmName: string;
-  rollup: FarmRollup | undefined;
-  groups: PagedGroup[];
-  onMore: (productId: string, shown: number) => void;
-  groupTotals: (productId: string) => ParcelGroupTotals | undefined;
-  productName: (productId: string) => string;
-  canOpenDetail: boolean;
-};
 
 function CardBody({
   parcel,
@@ -32,7 +24,7 @@ function CardBody({
   canOpenDetail: boolean;
 }) {
   const { t } = useTranslation();
-  const label = useParcelLabel()(parcel);
+  const label = useParcelLabel(parcel.farmId)(parcel);
   return (
     <>
       <span className="flex items-center gap-[10px]">
@@ -64,36 +56,40 @@ function CardBody({
 
 const CARD = 'mb-[10px] block rounded-card-sm border border-border bg-surface px-[15px] py-[13px]';
 
-/**
- * Phone layout (< 820px, LAND_SPEC 2.1 mobile): no outer panel, orchard header, fruit-group headings, then one
- * card per parcel. Margins as measured on the prototype (2px insets, 11 / 9 / 10px below).
- */
-export function ParcelCardList({
-  farmName,
-  rollup,
-  groups,
-  onMore,
-  groupTotals,
-  productName,
-  canOpenDetail,
-}: ParcelCardListProps) {
+type OrchardCardsProps = {
+  section: OrchardSection;
+  /** Later orchards start 22px lower (P:10900). */
+  isFirst: boolean;
+  onMore: (group: PagedGroup) => void;
+  canOpenDetail: boolean;
+};
+
+/** One orchard on a phone: its header, fruit-group headings and cards, in that orchard's own words (owner N5 a). */
+function OrchardCards({ section, isFirst, onMore, canOpenDetail }: OrchardCardsProps) {
   const { t } = useTranslation();
+  const productName = useProductName(section.farmId);
   return (
-    <div>
-      <div className="m-0.5 mb-[11px] flex items-center gap-[9px] rounded-[11px] bg-brand-50 px-[13px] py-[11px]">
+    <>
+      <div
+        className={`m-0.5 mb-[11px] ${isFirst ? '' : 'mt-[22px]'} flex items-center gap-[9px] rounded-[11px] bg-brand-50 px-[13px] py-[11px]`}
+      >
         <Trees aria-hidden className="size-[17px] shrink-0 text-brand-600" />
-        <span className="text-input font-extrabold text-brand-700">{farmName}</span>
-        <OrchardSummary rollup={rollup} />
+        <span className="text-input font-extrabold text-brand-700">{section.farmName}</span>
+        <OrchardSummary rollup={section.rollup} orchardId={section.farmId} />
       </div>
-      {groups.map((group, index) => (
+      {section.groups.map((group, index) => (
         <section key={group.productId}>
-          {/* Margin 2px 2px 9px, later groups 20px on top (P:10886, gate B12b G-2). */}
+          {/* Margin 2px 2px 9px, later groups of the orchard 20px on top (P:10886, gate B12b G-2). */}
           <h3
             className={`m-0.5 mb-[9px] ${index > 0 ? 'mt-5' : ''} flex items-center gap-2 rounded-lg bg-hairline px-3 py-2 text-badge font-bold tracking-[0.05em] text-ink-2 uppercase`}
           >
             <Sprout aria-hidden className="size-[15px] shrink-0 text-muted" />
             {t('land.group', { product: productName(group.productId) })}
-            <OrchardSummary rollup={groupTotals(group.productId)} className="text-[11px]" />
+            <OrchardSummary
+              rollup={section.groupTotals(group.productId)}
+              orchardId={section.farmId}
+              className="text-[11px]"
+            />
           </h3>
           <ul>
             {group.shown.map((parcel) => {
@@ -120,11 +116,31 @@ export function ParcelCardList({
           {group.more > 0 && (
             <GroupMoreButton
               group={group}
-              onMore={() => onMore(group.productId, group.shown.length)}
+              onMore={() => onMore(group)}
               className="mb-[9px] min-h-11 w-full rounded-[10px] px-[14px] py-0 text-body"
             />
           )}
         </section>
+      ))}
+    </>
+  );
+}
+
+/**
+ * Phone layout (< 820px, LAND_SPEC 2.1 mobile): no outer panel; per orchard its header, fruit-group headings, then
+ * one card per parcel. Margins as measured on the prototype (2px insets, 11 / 9 / 10px below).
+ */
+export function ParcelCardList({ sections, onMore, canOpenDetail }: LedgerProps) {
+  return (
+    <div>
+      {sections.map((section, index) => (
+        <OrchardCards
+          key={section.farmId}
+          section={section}
+          isFirst={index === 0}
+          onMore={onMore}
+          canOpenDetail={canOpenDetail}
+        />
       ))}
     </div>
   );

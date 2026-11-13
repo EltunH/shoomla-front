@@ -85,6 +85,9 @@ export const farmRollupSchema = z.object({
   leasedPercent: z.number().int(),
 });
 
+/** GET /v1/farms/rollup: the same figures over every orchard of the user. NOT IN BACKEND YET (AN-22). (inferred) */
+export const orgRollupSchema = farmRollupSchema.omit({ id: true, name: true });
+
 /**
  * NOT IN BACKEND YET (docs/API_NEEDS.md AN-22): GET /v1/parcels/groups?farmId= - totals of the active parcels per
  * fruit group, over every parcel of the group (not one page); same RBAC as the parcel list (owner Q98 open, default a). (inferred)

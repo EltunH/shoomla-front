@@ -6,24 +6,13 @@ import { ROUTES } from '@/shared/config/routes';
 import { formatNumber } from '@/shared/lib/format';
 import { areaHaRaw } from '../format';
 import { useParcelLabel } from '../hooks/useParcelLabel';
+import { useProductName } from '../hooks/useProductName';
 import type { PagedGroup } from '../parcelGroups';
-import type { FarmRollup, Parcel, ParcelGroupTotals } from '../types';
 import { GroupMoreButton } from './GroupMoreButton';
 import { OrchardSummary } from './OrchardSummary';
+import type { LedgerProps, OrchardSection } from './ParcelList';
 import { TenureBadge } from './TenureBadge';
 import { VarietyBand } from './VarietyBand';
-
-type ParcelTableProps = {
-  farmName: string;
-  rollup: FarmRollup | undefined;
-  /** Fruit groups with the parcels the paging budget shows (P:7531). */
-  groups: PagedGroup[];
-  onMore: (productId: string, shown: number) => void;
-  /** Backend totals of a fruit group (AN-22); undefined while loading or after a failed read. */
-  groupTotals: (productId: string) => ParcelGroupTotals | undefined;
-  productName: (productId: string) => string;
-  canOpenDetail: boolean;
-};
 
 // Prototype ledger grid (P:10865): two `fr` tracks, six fixed ones, gap 10, padding 11px 16px (P:779, P:10876). A
 // `<table>` cannot hold `fr` tracks or keep 1px / 9px lines whole in `border-collapse`, so the ledger is this grid with
@@ -35,83 +24,45 @@ const TH = 'min-w-0 text-caption font-bold tracking-[0.04em] text-subtle upperca
 // into the gap on the start side and keeps its end edge on the numbers, as the prototype's «Ağac» does.
 const TH_END = `${TH} flex justify-end whitespace-nowrap`;
 const NUM = 'text-end text-body tnum';
+const NAME = 'truncate text-control font-bold text-ink';
 
-function ParcelName({ parcel, canOpenDetail }: { parcel: Parcel; canOpenDetail: boolean }) {
-  const label = useParcelLabel()(parcel);
-  const className = 'truncate text-control font-bold text-ink';
-  if (!canOpenDetail) return <span className={className}>{label}</span>;
-  return (
-    <Link to={ROUTES.parcel(parcel.id)} className={`${className} hover:underline`}>
-      {label}
-    </Link>
-  );
-}
+type OrchardRowsProps = {
+  section: OrchardSection;
+  /** Later orchards sit under a 7px line (P:10900). */
+  isFirst: boolean;
+  onMore: (group: PagedGroup) => void;
+  canOpenDetail: boolean;
+};
 
-/** Desktop ledger (LAND_SPEC 2.1): orchard header, fruit-group headers, then parcels in backend order. */
-export function ParcelTable({
-  farmName,
-  rollup,
-  groups,
-  onMore,
-  groupTotals,
-  productName,
-  canOpenDetail,
-}: ParcelTableProps) {
+/** One orchard: its header, fruit-group headers and parcels, in that orchard's own words (owner N5 a). */
+function OrchardRows({ section, isFirst, onMore, canOpenDetail }: OrchardRowsProps) {
   const { t } = useTranslation();
-  const { level2 } = useTerm();
+  const productName = useProductName(section.farmId);
+  const parcelLabel = useParcelLabel(section.farmId);
   return (
-    <div role="table">
+    <>
       <div role="rowgroup">
-        <div role="row" className={`${GRID} border-b border-hairline bg-canvas`}>
-          <span role="columnheader" className={TH}>
-            {level2}
-          </span>
-          <span role="columnheader" className={TH}>
-            {t('land.columns.product')}
-          </span>
-          <span role="columnheader" className={TH}>
-            {t('land.columns.tenure')}
-          </span>
-          <span role="columnheader" className={TH_END}>
-            {t('land.columns.rows')}
-          </span>
-          <span role="columnheader" className={TH_END}>
-            {t('land.columns.area')}
-          </span>
-          <span role="columnheader" className={TH_END} title={t('land.capacityHint')}>
-            {t('land.columns.capacity')}
-          </span>
-          <span role="columnheader" className={TH}>
-            {t('land.columns.irrigation')}
-          </span>
-          {/* `relative` keeps the absolute sr-only label inside the panel (gate G-1: it widened the page). */}
-          <span role="columnheader" className={`${TH} relative`}>
-            {canOpenDetail && <span className="sr-only">{t('common.actions.open')}</span>}
+        <div
+          role="row"
+          className={`bg-brand-50 ${isFirst ? '' : 'border-t-[7px] border-t-hairline'}`}
+        >
+          <span
+            role="rowheader"
+            aria-colspan={8}
+            className="flex items-center gap-[10px] px-4 py-[13px]"
+          >
+            <Trees aria-hidden className="size-4 shrink-0 text-brand-600" />
+            <span className="text-control font-extrabold text-brand-700">{section.farmName}</span>
+            <span className="text-badge text-subtle">
+              {section.groups.map((group) => productName(group.productId)).join(' · ')}
+            </span>
+            <OrchardSummary rollup={section.rollup} orchardId={section.farmId} />
           </span>
         </div>
       </div>
-      {/* An orchard with no parcel has no section, only the header row (P:777-781, `scopedBagIds`). */}
-      {groups.length > 0 && (
-        <div role="rowgroup">
-          <div role="row" className="bg-brand-50">
-            <span
-              role="rowheader"
-              aria-colspan={8}
-              className="flex items-center gap-[10px] px-4 py-[13px]"
-            >
-              <Trees aria-hidden className="size-4 shrink-0 text-brand-600" />
-              <span className="text-control font-extrabold text-brand-700">{farmName}</span>
-              <span className="text-badge text-subtle">
-                {groups.map((group) => productName(group.productId)).join(' · ')}
-              </span>
-              <OrchardSummary rollup={rollup} />
-            </span>
-          </div>
-        </div>
-      )}
-      {groups.map((group, index) => (
+      {section.groups.map((group, index) => (
         <div role="rowgroup" key={group.productId}>
-          {/* Later fruit groups sit under a 9px white top border (P:10892). */}
+          {/* Later fruit groups of the orchard sit under a 9px white top border (P:10892). */}
           <div
             role="row"
             className={`border-y border-group-line bg-divider px-4 py-2 ${index > 0 ? 'border-t-[9px] border-t-surface' : ''}`}
@@ -123,7 +74,11 @@ export function ParcelTable({
             >
               <Sprout aria-hidden className="size-[15px] shrink-0 text-muted" />
               {t('land.group', { product: productName(group.productId) })}
-              <OrchardSummary rollup={groupTotals(group.productId)} className="text-[11px]" />
+              <OrchardSummary
+                rollup={section.groupTotals(group.productId)}
+                orchardId={section.farmId}
+                className="text-[11px]"
+              />
             </span>
           </div>
           {group.shown.map((parcel) => (
@@ -132,7 +87,13 @@ export function ParcelTable({
                 <span className="flex size-[30px] shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
                   <Sprout aria-hidden className="size-4" />
                 </span>
-                <ParcelName parcel={parcel} canOpenDetail={canOpenDetail} />
+                {canOpenDetail ? (
+                  <Link to={ROUTES.parcel(parcel.id)} className={`${NAME} hover:underline`}>
+                    {parcelLabel(parcel)}
+                  </Link>
+                ) : (
+                  <span className={NAME}>{parcelLabel(parcel)}</span>
+                )}
               </span>
               {/* «{fruit} ·» grey, then the live sorts (AN-41), one line; the variety band under it (P:801-803). */}
               <span role="cell" className="min-w-0">
@@ -168,13 +129,65 @@ export function ParcelTable({
               <span role="cell" aria-colspan={8} className="flex justify-center">
                 <GroupMoreButton
                   group={group}
-                  onMore={() => onMore(group.productId, group.shown.length)}
+                  onMore={() => onMore(group)}
                   className="min-h-11 px-4 py-0 text-compact"
                 />
               </span>
             </div>
           )}
         </div>
+      ))}
+    </>
+  );
+}
+
+/**
+ * Desktop ledger (LAND_SPEC 2.1): the column header once, then per orchard its header, fruit-group headers and
+ * parcels in backend order. One orchard, or every orchard of «Bütün bağlar» (P:10598).
+ */
+export function ParcelTable({ sections, onMore, canOpenDetail }: LedgerProps) {
+  const { t } = useTranslation();
+  const { level2 } = useTerm();
+  return (
+    <div role="table">
+      <div role="rowgroup">
+        <div role="row" className={`${GRID} border-b border-hairline bg-canvas`}>
+          <span role="columnheader" className={TH}>
+            {level2}
+          </span>
+          <span role="columnheader" className={TH}>
+            {t('land.columns.product')}
+          </span>
+          <span role="columnheader" className={TH}>
+            {t('land.columns.tenure')}
+          </span>
+          <span role="columnheader" className={TH_END}>
+            {t('land.columns.rows')}
+          </span>
+          <span role="columnheader" className={TH_END}>
+            {t('land.columns.area')}
+          </span>
+          <span role="columnheader" className={TH_END} title={t('land.capacityHint')}>
+            {t('land.columns.capacity')}
+          </span>
+          <span role="columnheader" className={TH}>
+            {t('land.columns.irrigation')}
+          </span>
+          {/* `relative` keeps the absolute sr-only label inside the panel (gate G-1: it widened the page). */}
+          <span role="columnheader" className={`${TH} relative`}>
+            {canOpenDetail && <span className="sr-only">{t('common.actions.open')}</span>}
+          </span>
+        </div>
+      </div>
+      {/* An orchard with no parcel has no section, only the header row (P:777-781, `scopedBagIds`). */}
+      {sections.map((section, index) => (
+        <OrchardRows
+          key={section.farmId}
+          section={section}
+          isFirst={index === 0}
+          onMore={onMore}
+          canOpenDetail={canOpenDetail}
+        />
       ))}
     </div>
   );

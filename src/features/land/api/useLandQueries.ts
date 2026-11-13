@@ -7,22 +7,30 @@ const nextPage = ({ meta }: Page<unknown>) =>
   meta.page * meta.limit < meta.total ? meta.page + 1 : undefined;
 
 /** Orchard rollups (kvartal count, area, capacity) computed by the backend. */
+export const farmRollupQueryOptions = (farmId: string) => ({
+  queryKey: landKeys.rollup(farmId),
+  queryFn: ({ signal }: { signal: AbortSignal }) => landApi.rollup(farmId, signal),
+});
+
 export function useFarmRollupQuery(farmId: string, enabled = true) {
+  // AGRONOMIST and OPERATOR get 403 on the farm card; they never ask for it.
+  return useQuery({ ...farmRollupQueryOptions(farmId), enabled });
+}
+
+/** The same figures over every orchard of the user: the KPI row of «Bütün bağlar» (AN-22). */
+export function useOrgRollupQuery(enabled: boolean) {
   return useQuery({
-    queryKey: landKeys.rollup(farmId),
-    queryFn: ({ signal }) => landApi.rollup(farmId, signal),
-    // AGRONOMIST and OPERATOR get 403 on the farm card; they never ask for it.
+    queryKey: landKeys.orgRollup(),
+    queryFn: ({ signal }) => landApi.orgRollup(signal),
     enabled,
   });
 }
 
 /** Fruit group totals of the active list (AN-22); every role that reads the list reads them (owner Q98 open, default a). */
-export function useParcelGroupTotalsQuery(farmId: string) {
-  return useQuery({
-    queryKey: landKeys.groupTotals(farmId),
-    queryFn: ({ signal }) => landApi.groupTotals(farmId, signal),
-  });
-}
+export const groupTotalsQueryOptions = (farmId: string) => ({
+  queryKey: landKeys.groupTotals(farmId),
+  queryFn: ({ signal }: { signal: AbortSignal }) => landApi.groupTotals(farmId, signal),
+});
 
 /** Parcels of one orchard, sorted by the backend (product, position); "load more" past 100. */
 export function useParcelsQuery(farmId: string, status: ParcelStatus) {
@@ -82,12 +90,13 @@ export function useProductsQuery(farmId: string) {
   return useQuery({ ...productsQueryOptions(farmId), select: (page) => page.items });
 }
 
+export const lakesQueryOptions = (farmId: string) => ({
+  queryKey: landKeys.lakes(farmId),
+  queryFn: ({ signal }: { signal: AbortSignal }) => landApi.lakes(farmId, signal),
+});
+
 export function useLakesQuery(farmId: string) {
-  return useQuery({
-    queryKey: landKeys.lakes(farmId),
-    queryFn: ({ signal }) => landApi.lakes(farmId, signal),
-    select: (page) => page.items,
-  });
+  return useQuery({ ...lakesQueryOptions(farmId), select: (page) => page.items });
 }
 
 /** Tenure card of a parcel (Mülkiyyət / İcarə). */

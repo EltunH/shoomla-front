@@ -11,13 +11,16 @@ type Totals = Pick<FarmRollup, 'parcelCount' | 'areaM2' | 'treeCount'>;
  */
 export function OrchardSummary({
   rollup,
+  orchardId,
   className = 'text-[11px] md:text-badge',
 }: {
   rollup: Totals | undefined;
+  /** The orchard whose level-2 word the line uses (each orchard has its own, owner N5 a). */
+  orchardId: string;
   className?: string;
 }) {
   const { t } = useTranslation();
-  const { level2 } = useTerm();
+  const { level2 } = useTerm(orchardId);
   if (!rollup) return null;
   return (
     <span

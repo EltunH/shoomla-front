@@ -11,39 +11,44 @@ import { LandKpis } from './LandKpis';
 import { ParcelList } from './ParcelList';
 import { TermToggle } from './TermToggle';
 
-/** Bağlar & Torpaq list screen (LAND_SPEC V1) for the selected orchard. */
+/**
+ * Bağlar & Torpaq list screen (LAND_SPEC V1) for the selected orchard, or every orchard of the user under «Bütün
+ * bağlar» (P:10598), which is view only (owner OQ-2 c).
+ */
 export function LandView() {
   const { t } = useTranslation();
   const { role } = useCurrentUser();
-  const { farm, farmId } = useSelectedFarm();
+  const { farm, farmId, farms } = useSelectedFarm();
   const { canWrite: roleCanWrite, canOpenDetail, canSeeRollup } = landPermissions(role);
-  // Parcels belong to one orchard; the all-orchards ledger needs a backend list (LAND_SPEC L-40).
+  // A parcel is written inside one orchard.
   const canWrite = roleCanWrite && farmId !== null;
   const isViewOnly = moduleAccess(role, 'orchards') === 'view' || !roleCanWrite;
   const create = useCreateParcelWizard(farmId);
   const onCreate = canWrite ? create.open : undefined;
+  const scope = farm ? [farm] : farms;
+  const scopeIds = scope.map((item) => item.id);
 
   return (
     <>
       <LandHeader onCreate={onCreate} />
       {isViewOnly && <Callout className="mb-[14px]">{t('common.readOnlyRole')}</Callout>}
-      {farm === null ? (
-        <Callout tone="info">{t('land.allFarmsNotice')}</Callout>
-      ) : (
-        <>
-          <TermToggle />
-          <ParcelList
-            kpis={canSeeRollup && <LandKpis farmId={farm.id} />}
-            farmId={farm.id}
-            farmName={farm.name}
-            canSeeRollup={canSeeRollup}
-            canOpenDetail={canOpenDetail}
-            onCreate={onCreate}
-          />
-          {canOpenDetail && <ArchivedParcels farmId={farm.id} canWrite={canWrite} />}
-          {canOpenDetail && <LakesCard farmId={farm.id} />}
-        </>
+      {/* Not in the prototype: why a writer finds no write button here (Q109 open, default a applied; as Materials). */}
+      {farm === null && roleCanWrite && (
+        <Callout tone="info" className="mb-[14px]">
+          {t('land.allFarmsViewOnly')}
+        </Callout>
       )}
+      <TermToggle />
+      <ParcelList
+        kpis={canSeeRollup && <LandKpis farmId={farmId} />}
+        farms={scope}
+        isAllFarms={farm === null}
+        canSeeRollup={canSeeRollup}
+        canOpenDetail={canOpenDetail}
+        onCreate={onCreate}
+      />
+      {canOpenDetail && <ArchivedParcels farmIds={scopeIds} canWrite={canWrite} />}
+      {canOpenDetail && <LakesCard farmIds={scopeIds} />}
       {create.wizard}
     </>
   );

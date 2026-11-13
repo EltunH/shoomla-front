@@ -1,24 +1,44 @@
 import type { ReactNode } from 'react';
+import { useQueries } from '@tanstack/react-query';
 import { Plus, Sprout } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useTerm } from '@/features/farm-scope';
 import { Button, Card, EmptyState, ErrorState, ListSkeleton } from '@/shared/ui';
 import {
-  useAllParcelsQuery,
-  useFarmRollupQuery,
-  useParcelGroupTotalsQuery,
+  allParcelsQueryOptions,
+  farmRollupQueryOptions,
+  groupTotalsQueryOptions,
+  productsQueryOptions,
 } from '../api/useLandQueries';
-import { useProductName } from '../hooks/useProductName';
-import { groupByProduct, pageGroups, PAGE_STEP } from '../parcelGroups';
+import { groupByProduct, pageGroups, PAGE_STEP, type PagedGroup } from '../parcelGroups';
 import { useLandPagingStore } from '../store/useLandPagingStore';
+import type { FarmRollup, ParcelGroupTotals } from '../types';
 import { ParcelCardList } from './ParcelCardList';
 import { ParcelTable } from './ParcelTable';
+
+/** One orchard of the ledger: its header figures and its fruit groups as the paging budget shows them. */
+export type OrchardSection = {
+  farmId: string;
+  farmName: string;
+  /** Backend rollup of the orchard; undefined while loading, after a failed read, or for a role without it. */
+  rollup: FarmRollup | undefined;
+  groups: PagedGroup[];
+  /** Backend totals of a fruit group (AN-22); undefined while loading or after a failed read. */
+  groupTotals: (productId: string) => ParcelGroupTotals | undefined;
+};
+
+export type LedgerProps = {
+  sections: OrchardSection[];
+  onMore: (group: PagedGroup) => void;
+  canOpenDetail: boolean;
+};
 
 type ParcelListProps = {
   /** The KPI row: above the list, but under the empty-orchard card (prototype P:496 before P:759, gate G-1). */
   kpis?: ReactNode;
-  farmId: string;
-  farmName: string;
+  /** The chosen orchard, or every orchard of the user under «Bütün bağlar» (`isAllFarms`). */
+  farms: { id: string; name: string }[];
+  isAllFarms: boolean;
   /** Only for roles that may read the farm rollup (LAND_SPEC 1.4). */
   canSeeRollup: boolean;
   canOpenDetail: boolean;
@@ -26,11 +46,15 @@ type ParcelListProps = {
   onCreate?: (() => void) | undefined;
 };
 
-/** Active parcels of one orchard: loading / error / onboarding empty state, then table (desktop) or cards (phone). */
+/**
+ * Active parcels of one orchard, or of every orchard under «Bütün bağlar» (one section each, P:10598): loading /
+ * error / onboarding empty state, then table (desktop) or cards (phone). Every read is the orchard's own, as in
+ * Əkmələr, so a parcel write refreshes it.
+ */
 export function ParcelList({
   kpis,
-  farmId,
-  farmName,
+  farms,
+  isAllFarms,
   canSeeRollup,
   canOpenDetail,
   onCreate,
@@ -38,15 +62,32 @@ export function ParcelList({
   const { t } = useTranslation();
   const { level2 } = useTerm();
   // Every page: the list pages per fruit group itself (P:10904-10911), never cut by a backend page (LND-08).
-  const query = useAllParcelsQuery(farmId, 'ACTIVE');
-  const productName = useProductName(farmId);
-  const rollup = useFarmRollupQuery(farmId, canSeeRollup).data;
+  const lists = useQueries({
+    queries: farms.map((farm) => allParcelsQueryOptions(farm.id, 'ACTIVE')),
+  });
+  const rollups = useQueries({
+    queries: farms.map((farm) => ({ ...farmRollupQueryOptions(farm.id), enabled: canSeeRollup })),
+  });
   // Every role that reads the list reads its group totals (owner Q98 open, default a); a failed read leaves the headers bare.
-  const groupTotals = useParcelGroupTotalsQuery(farmId).data;
+  const totals = useQueries({ queries: farms.map((farm) => groupTotalsQueryOptions(farm.id)) });
+  // Fruit names load next to the lists, not after them: the sections read them from this cache.
+  useQueries({ queries: farms.map((farm) => productsQueryOptions(farm.id)) });
   const overrides = useLandPagingStore((state) => state.overrides);
   const setOverride = useLandPagingStore((state) => state.setOverride);
 
-  if (query.isPending) {
+  const failed = lists.filter((query) => query.isError);
+  if (failed[0]) {
+    return (
+      <>
+        {kpis}
+        <ErrorState
+          error={failed[0].error}
+          onRetry={() => failed.forEach((query) => void query.refetch())}
+        />
+      </>
+    );
+  }
+  if (lists.some((query) => query.isPending)) {
     return (
       <>
         {kpis}
@@ -54,30 +95,34 @@ export function ParcelList({
       </>
     );
   }
-  if (query.isError) {
-    return (
-      <>
-        {kpis}
-        <ErrorState error={query.error} onRetry={() => void query.refetch()} />
-      </>
-    );
-  }
 
-  const parcels = query.data;
-  const listProps = {
-    farmName,
-    rollup,
-    groups: pageGroups(groupByProduct(parcels), (productId) => overrides[`${farmId}|${productId}`]),
-    onMore: (productId: string, shown: number) =>
-      setOverride(`${farmId}|${productId}`, shown + PAGE_STEP),
-    groupTotals: (productId: string) =>
-      groupTotals?.find((totals) => totals.productId === productId),
-    productName,
+  const keyOf = (group: { farmId: string; productId: string }) =>
+    `${group.farmId}|${group.productId}`;
+  // One budget over the groups of every orchard, in order (P:10904-10908).
+  const paged = pageGroups(
+    lists.flatMap((query) => groupByProduct(query.data ?? [])),
+    (group) => overrides[keyOf(group)],
+  );
+  const listProps: LedgerProps = {
+    // An orchard with no parcel has no section (`bagIdsL`, P:10596).
+    sections: farms
+      .map((farm, index) => ({
+        farmId: farm.id,
+        farmName: farm.name,
+        rollup: rollups[index]?.data,
+        groups: paged.filter((group) => group.farmId === farm.id),
+        groupTotals: (productId: string) =>
+          totals[index]?.data?.find((row) => row.productId === productId),
+      }))
+      .filter((section) => section.groups.length > 0),
+    onMore: (group) => setOverride(keyOf(group), group.shown.length + PAGE_STEP),
     canOpenDetail,
   };
-  if (parcels.length === 0) {
+  if (paged.length === 0 && !isAllFarms) {
     // The description and button are static «kvartal» in the prototype under every term (P:500-501); only the title
-    // follows it. Desktop keeps the ledger's header row under the KPI row (P:777-781); phone shows nothing.
+    // follows it. Desktop keeps the ledger's header row under the KPI row (P:777-781); phone shows nothing. The card
+    // needs one chosen orchard (`landEmptyNewBag`, P:16973): «Bütün bağlar» falls through to the KPI row and the
+    // ledger below, which then is the header row alone (no phone cards).
     return (
       <>
         <div className="mb-[14px]">

@@ -179,7 +179,35 @@ function paged(rows: unknown[], request: Request) {
   return page(rows.slice(start, start + limit), { page: pageNumber, limit, total: rows.length });
 }
 
+/** Rollup figures over the active parcels of the given orchards (AN-158, AN-22). */
+function rollupOf(farmIds: string[]) {
+  const active = db.parcels.filter((p) => farmIds.includes(p.farmId) && p.status === 'ACTIVE');
+  const areaM2 = active.reduce((sum, parcel) => sum + parcel.areaM2, 0);
+  const ownedM2 = active
+    .filter((parcel) => tenureCard(parcel.id).tenure === 'OWNED')
+    .reduce((sum, parcel) => sum + parcel.areaM2, 0);
+  // Prototype split (P:10855-10856): owned area over all area, whole percent, 0 when there is no area.
+  const ownedPercent = areaM2 === 0 ? 0 : Math.round((ownedM2 / areaM2) * 100);
+  return {
+    parcelCount: active.length,
+    areaM2,
+    treeCount: active.reduce((sum, parcel) => sum + parcel.treeCount, 0),
+    // Orchards with at least one active parcel (`bagIdsL`, P:10596).
+    orchardCount: new Set(active.map((parcel) => parcel.farmId)).size,
+    ownedPercent,
+    leasedPercent: 100 - ownedPercent,
+  };
+}
+
 export const landHandlers = [
+  // Before `/farms/:id`, so «rollup» is not read as a farm id. Totals over every orchard of the user («Bütün
+  // bağlar», AN-22).
+  http.get(`${v1}/farms/rollup`, ({ request }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    return ok(rollupOf(userFromRequest(request)?.farms.map((farm) => farm.id) ?? []));
+  }),
+
   http.get(`${v1}/farms/:id`, ({ request, params }) => {
     const denied = guard(request, READERS);
     if (denied) return denied;
@@ -188,23 +216,7 @@ export const landHandlers = [
       (candidate) => candidate.id === params.id,
     );
     if (!farm) return apiError(404, 'NOT_FOUND', 'Farm not found');
-    const active = db.parcels.filter((p) => p.farmId === farm.id && p.status === 'ACTIVE');
-    const areaM2 = active.reduce((sum, parcel) => sum + parcel.areaM2, 0);
-    const ownedM2 = active
-      .filter((parcel) => tenureCard(parcel.id).tenure === 'OWNED')
-      .reduce((sum, parcel) => sum + parcel.areaM2, 0);
-    // Prototype split (P:10855-10856): owned area over all area, whole percent, 0 when there is no area.
-    const ownedPercent = areaM2 === 0 ? 0 : Math.round((ownedM2 / areaM2) * 100);
-    return ok({
-      id: farm.id,
-      name: farm.name,
-      parcelCount: active.length,
-      areaM2,
-      treeCount: active.reduce((sum, parcel) => sum + parcel.treeCount, 0),
-      orchardCount: active.length > 0 ? 1 : 0,
-      ownedPercent,
-      leasedPercent: 100 - ownedPercent,
-    });
+    return ok({ id: farm.id, name: farm.name, ...rollupOf([farm.id]) });
   }),
 
   http.get(`${v1}/parcels`, ({ request }) => {

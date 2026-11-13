@@ -13,12 +13,13 @@ export function GroupMoreButton({
   onMore,
   className,
 }: {
+  /** Its orchard gives the word (owner N5 a). */
   group: PagedGroup;
   onMore: () => void;
   className: string;
 }) {
   const { t } = useTranslation();
-  const term = useTerm().level2.toLocaleLowerCase('az');
+  const term = useTerm(group.farmId).level2.toLocaleLowerCase('az');
   return (
     <Button variant="secondary" className={className} onClick={onMore}>
       {group.shown.length === 0

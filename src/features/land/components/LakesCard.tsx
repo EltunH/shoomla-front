@@ -1,17 +1,22 @@
+import { useQueries } from '@tanstack/react-query';
 import { Waves } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { Card, ErrorState, Skeleton } from '@/shared/ui';
-import { useLakesQuery } from '../api/useLandQueries';
+import { lakesQueryOptions } from '../api/useLandQueries';
 
 /**
  * «Göllər & Suvarma» card under the land screens (P:840-862): a read-only pointer to the irrigation module, where
- * lakes are managed. Lake tiles with fill and status need the irrigation data model (LAND_SPEC L-52).
+ * lakes are managed. Lake tiles with fill and status need the irrigation data model (LAND_SPEC L-52). One orchard,
+ * or every orchard of «Bütün bağlar» (lakes of the active scope, P:10582).
  */
-export function LakesCard({ farmId }: { farmId: string }) {
+export function LakesCard({ farmIds }: { farmIds: string[] }) {
   const { t } = useTranslation();
-  const lakes = useLakesQuery(farmId);
+  const queries = useQueries({ queries: farmIds.map(lakesQueryOptions) });
+  const failed = queries.filter((query) => query.isError);
+  const isPending = queries.some((query) => query.isPending);
+  const lakes = queries.flatMap((query) => query.data?.items ?? []);
 
   return (
     <Card className="mt-[18px]">
@@ -27,23 +32,27 @@ export function LakesCard({ farmId }: { farmId: string }) {
         </Link>
       </div>
       <div className="px-5 py-4 text-compact text-ink-3">
-        {lakes.isPending && <Skeleton className="h-5 w-1/2" />}
-        {lakes.isError && <ErrorState error={lakes.error} onRetry={() => void lakes.refetch()} />}
-        {lakes.isSuccess &&
-          (lakes.data.length === 0 ? (
-            // Prototype body is a 230px tile grid, so the empty note wraps at the first column's width.
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))]">
-              <p>{t('land.lakes.empty')}</p>
-            </div>
-          ) : (
-            <ul className="flex flex-wrap gap-2">
-              {lakes.data.map((lake) => (
-                <li key={lake.id} className="rounded-chip bg-canvas px-[10px] py-1 font-semibold">
-                  {lake.name}
-                </li>
-              ))}
-            </ul>
-          ))}
+        {failed[0] ? (
+          <ErrorState
+            error={failed[0].error}
+            onRetry={() => failed.forEach((query) => void query.refetch())}
+          />
+        ) : isPending ? (
+          <Skeleton className="h-5 w-1/2" />
+        ) : lakes.length === 0 ? (
+          // Prototype body is a 230px tile grid, so the empty note wraps at the first column's width.
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))]">
+            <p>{t('land.lakes.empty')}</p>
+          </div>
+        ) : (
+          <ul className="flex flex-wrap gap-2">
+            {lakes.map((lake) => (
+              <li key={lake.id} className="rounded-chip bg-canvas px-[10px] py-1 font-semibold">
+                {lake.name}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </Card>
   );
