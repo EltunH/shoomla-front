@@ -5,6 +5,26 @@ tags: [module, land, tenure, parcels]
 ---
 # Orchards and Land (Bağlar & Torpaq)
 
+> **S3 B13a (2026-11-13): the list under «Bütün bağlar» (LND-07), view only (owner OQ-2 c).** Build `cfbcbd0`,
+> gate round 1 fail fixed `7f4121b`, round 2 pass, closeout `a6a451f`; inventory `docs/inventory/land-all-orchards.md`.
+> `LandView` no longer stops at a notice: with no orchard chosen it passes every orchard of the user to the same
+> blocks. `ParcelList` reads each orchard's own lists, group totals, rollup and fruit names (`useQueries`, the
+> Əkmələr pattern), so every cache stays under its orchard key; nothing is summed in the app. The KPI row reads the
+> new organisation rollup `GET /v1/farms/rollup` (AN-177, mocked; `landKeys.orgRollup`, invalidated by every parcel
+> write). The ledger has one section per orchard that has an active kvartal (`OrchardSection`): desktop header with
+> a 7px `hairline` line from the second orchard, phone header 22px lower; the first fruit group of every orchard
+> keeps the 1px line. One paging budget of 25 runs over the groups of every orchard in order; the override key
+> «{orchard}|{fruit}» is shared with the one-orchard view. Each section speaks its own orchard's word («4 parsel»,
+> «1-ci parsel», «Göstər — 40 parsel»); the column header and the KPI label use the base word (owner Q110 open,
+> default a applied). A role that may write sees the note `land.allFarmsViewOnly` under the header (not in the
+> prototype; owner Q109 open, default a applied); no «Kvartal əlavə et», no «Geri qaytar». No kvartal in any orchard:
+> KPI zeros and the header row, no empty-orchard card. Archive and lakes list every orchard; an archive row names
+> its orchard there. Under «Bütün bağlar» a failed list, orchard rollup or fruit-name read turns the ledger into
+> ErrorState with retry, and the ledger waits as a skeleton until those reads settle. A kvartal URL under «Bütün
+> bağlar» still shows a note (`land.allFarmsDetailNotice`): the detail is B13b. Demo logins `teskilat@` (every
+> orchard: Sezon Bağı + Böyük Bağ) and `bos@` (every orchard: only the empty Test Bağı). Tests
+> `src/test/landAllOrchards.test.tsx` (21). Next: B13b the kvartal detail under «Bütün bağlar».
+
 > **F-B12-4 (2026-11-13): KPI row at narrow desktop widths.** Build `0a69932` (no land code), gate round 1 fail fixed
 > `c1688b1`, round 2 pass. The tree KPI value prints through `treesBreakable` (`src/features/land/format.ts`): the
 > thousands are split by a plain, breaking space like the prototype `thou` (P:8847), so a value that does not fit a
@@ -172,8 +192,9 @@ Order on the page:
    sahəsi»; «Filtr» (sort finder) disabled in [[ComingSoon]] (L-35); primary «{Kvartal} əlavə et» for writers with a
    single orchard (opens the wizard; after create the app navigates to the new parcel).
 2. Read-only banner (see Roles).
-3. «Bütün bağlar» selected: info Callout «Bütün bağlar seçilib. Torpaq bağ-bağ aparılır — siyahını görmək və əlavə
-   etmək üçün yuxarıdan bir bağ seçin.» and nothing else (AN-22).
+3. «Bütün bağlar» selected (S3 B13a): for a role that may write the info Callout «Bütün bağlar seçilib — bütün
+   bağların cəmi, yalnız baxış. Kvartal əlavə etmək və dəyişmək üçün yuxarıdan bir bağ seçin.» (Q109), then the same
+   blocks as below over every orchard (KPI from AN-177, one ledger section per orchard).
 4. `TermToggle`: caption «TERMINOLOGIYA» and two disabled buttons with the current level-2 / level-3 names (L-36,
    writes need the settings PATCH).
 5. `LandKpis` (rollup roles; [[KpiCard]]; 2 columns on phones, 5 on desktop): «Bağ» «—» in ComingSoon (L-31);
@@ -395,7 +416,7 @@ Source: `docs/design/LAND_SPEC.md` sections 3.6, 5, 7, `MORNING_QUESTIONS.md` Q1
 | the 400 ms click lock is the only guard of the wizard save and «Razıyam» | plus an in-flight guard (one PATCH at a time) | double submit found 2026-11-09 (`5977856`) |
 | «Ağac» = planted live trees | «Ağac (tutum)» capacity | AN-13, Q13 |
 | «Meyvə · Sort» with a variety band, fruit-group totals | fruit only, no group totals | AN-19, AN-22 |
-| «Bütün bağlar» ledger across orchards | notice | AN-22 / L-40 |
+| «Bütün bağlar»: «Kvartal əlavə et» (wizard on Quba), «Geri qaytar», one word for all orchards, no note | view only with a note; each orchard its own word; the kvartal detail is a note until B13b | OQ-2 c, Q109, Q110, AN-22 |
 | detail Sıxlıq, Yaradan, per-row sort list, row detail V3 | not shown | AN-13, AN-19, L-27, L-28 |
 | owner picker also for Mülkiyyət | hidden for owned land | backend rejects it (L-11) |
 | archive with reason, linked-record count, hard delete of free parcels | archive only, reason disabled | AN-17, L-24 |

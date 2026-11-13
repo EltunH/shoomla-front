@@ -53,6 +53,21 @@
 
 ## RESUME HERE (next session)
 
+Latest (2026-11-13, session 14, S3 B13a complete): the land list under «Bütün bağlar» (LND-07, view only, OQ-2 c).
+Inventory docs/inventory/land-all-orchards.md (complete, 75 inventories). Build `cfbcbd0` (per-orchard reads with
+`useQueries`, organisation rollup `GET /v1/farms/rollup` AN-177 mocked, `OrchardSection` in ParcelTable /
+ParcelCardList, one paging budget over orchards, archive and lakes of every orchard, note `land.allFarmsViewOnly`,
+logins teskilat@ and bos@). Tests src/test/landAllOrchards.test.tsx (21, each fix case seen red). e2e 42/42 before
+round 1. Gate round 1 fail (G-1 bug: the kvartal URL note; G-2 risk: B13b not in the plan; G-3 risk: silent failed
+rollup / fruit-name read) fixed `7f4121b`; round 2 pass, nit G-9 fixed in the closeout `a6a451f`. Pushed: verify 1076/1076 and e2e 42/42 in the pre-push hook (third run; two runs before it lost 10 and 7 unrelated tests to 15 s timeouts while four headless browsers of the gate scripts were still open).
+Owner questions Q109 (view-only note) and Q110 (each orchard its own word) open, default a applied. NEXT: owner
+approval, then B13b the kvartal detail under «Bütün bağlar» (task_plan.md Phase S «B13b»: a parcel read without
+`farmId` in the mock, AN-22; `ParcelDetailView.tsx` renders the detail view only with every word from the parcel's
+orchard; an unknown or archived id falls back to the list, gate G-8), then B14 sort finder. Lessons: keep a block at
+the same child index across render branches or it remounts; start a read next to the list read, not in a child; do
+not write script outputs into the repo while a browser run measures (the dev server reloads): write to the
+scratchpad, copy after.
+
 SESSION 13 ENDED (owner 2026-11-13: sync everything, continue in a new session). Branch fully pushed (code
 `5a45013`, wiki ingest `b7c2723`); the `M` files in git status are CRLF-only, `.claude/` is local settings. Open
 owner questions Q97-Q108 (defaults applied). Start with S3 B13 Land «Bütün bağlar» ledger (LND-07, view only, OQ-2

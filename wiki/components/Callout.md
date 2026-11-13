@@ -15,7 +15,7 @@ rounded-callout border px-[13px] py-[10px] text-compact leading-normal`, 14px lu
 | tone | Colours | Icon | Used for |
 |---|---|---|---|
 | `neutral` (default) | `border-divider bg-canvas text-muted` | `Eye` | read-only role notice (`common.readOnlyRole`) |
-| `info` | `border-info-border bg-info-tint text-info` | `Info` | «all orchards» notices (`registry.allFarmsNotice`, `land.allFarmsNotice`, ...) |
+| `info` | `border-info-border bg-info-tint text-info` | `Info` | «all orchards» notices (`registry.allFarmsNotice`, `land.allFarmsViewOnly`, `land.allFarmsDetailNotice`, ...) |
 | `success` | `border-brand-100 bg-brand-50 text-brand-800` | `CircleAlert` | - (not used yet) |
 | `warning` | `border-warning-border bg-warning-tint text-warning-strong` | `TriangleAlert` | edit caveats (`registry.form.editNote`) |
 | `danger` | `border-danger-border bg-danger-tint text-danger-strong` | `OctagonAlert` | blocked actions (`registry.delete.blocked`), form-level server errors (`PlanDrawer`: `{formError && <Callout tone="danger">{formError}</Callout>}`) |

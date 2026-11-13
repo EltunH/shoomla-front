@@ -1,6 +1,6 @@
 ---
 type: api
-updated: 2026-11-10
+updated: 2026-11-13
 tags: [api, backend, api-needs]
 ---
 # API Needs
@@ -324,6 +324,7 @@ is built):
 | AN-171 | shipment lot lines (extends AN-112); mocked and built 2026-11-11 (S3 B8b, card `LOT` / `PRODUCTION isRest` lines) | F2-01 |
 | AN-172 | second unpriced count (extends AN-78); count mocked and built 2026-11-10 (S3 B4 `pricelessCount`); still needed: the bulk price list and write for unpriced field rows | M-07 |
 | AN-173 | archived season Maya; mocked and built 2026-11-11 (S3 B7, `season` on the Maya reads, `archive` chips) | Y-3 |
+| AN-177 | organisation land rollup `GET /v1/farms/rollup` (orchard rollup fields without `id` / `name`); mocked and built 2026-11-13 (S3 B13a, `orgRollupSchema`) | LND-07 |
 Full rows: repo `docs/API_NEEDS.md`.
 
 ## 2026-11-12 S3 B12a: land KPI and group totals mocked

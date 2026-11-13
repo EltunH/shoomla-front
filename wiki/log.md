@@ -1,6 +1,6 @@
 ---
 type: log
-updated: 2026-11-12
+updated: 2026-11-13
 tags: [log]
 ---
 # Log
@@ -1230,3 +1230,22 @@ Back to [[index]].
 - Lessons: compare heights only on equal texts (swap one side's texts into the other before naming a band); an added
   width transition needs nowrap + overflow hidden on what sits inside; do not edit repo files while e2e or a gate
   agent measures (the dev server reloads the page).
+
+## [2026-11-13] build | S3 B13a land list under «Bütün bağlar» (LND-07)
+- Inventory first (`docs/inventory/land-all-orchards.md`, I-1 .. I-26, B-1 .. B-27) from the map [[Land Orchards Logic]]
+  and a live prototype run (`scripts/parity/s3-b13/all-page.mjs`); 14 tests seen red, then build `cfbcbd0`: per-orchard
+  reads with `useQueries`, organisation rollup AN-177, `OrchardSection` in the ledger and the phone cards, one paging
+  budget over orchards, archive and lakes of every orchard, logins `teskilat@` and `bos@`.
+- Own live run: every ledger row equal in height and borders at 1280 (36 / 42 / 49 with the 7px line / 33 / 41 with
+  the 9px line / 53), phone headers 2 / 22 px; the page sits 55 px lower by the view-only note (Q109). e2e 42/42
+  before round 1.
+- Gate round 1 fail: G-1 bug (the kvartal URL note said the list needs one orchard), G-2 risk (B13b not in the plan),
+  G-3 risk (a failed orchard rollup or fruit-name read was silent), nits G-4 .. G-7. Fixed `7f4121b`.
+- Round 2 pass; nits G-8 (the note for any id, goes with B13b), G-9 («— bağı» while a failing read is retried; fixed
+  in the closeout `a6a451f`: the ledger waits for those reads), G-10 (this wiki's Callout page named the removed key).
+- Pushed: verify 1076/1076 and e2e 42/42 in the pre-push hook (third run; two runs before it lost 10 and 7 unrelated tests to 15 s timeouts while four headless browsers of the gate scripts were still open).
+- Owner questions Q109 (view-only note), Q110 (words per orchard) open with default a. Next: B13b.
+- Lessons: a block that moves between render branches remounts (keep `kpis` at the same child index); a read that
+  starts only when a child mounts flashes its fallback (start it next to the list read); the pre-commit lint also
+  checks test files (an optional chain on `textContent`).
+
