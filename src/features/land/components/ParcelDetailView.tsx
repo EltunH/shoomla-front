@@ -21,6 +21,7 @@ import { ParcelAttributes } from './ParcelAttributes';
 import { ParcelHistory } from './ParcelHistory';
 import { ParcelRowGroups } from './ParcelRowGroups';
 import { ParcelWizard } from './ParcelWizard';
+import { SortFinder } from './SortFinder';
 
 type Dialog = 'none' | 'edit' | 'archive';
 
@@ -219,6 +220,8 @@ function ParcelDetailLoader({
           {t('land.allFarmsViewOnly')}
         </Callout>
       )}
+      {/* The sort finder stays open over the detail, above the breadcrumb (P:504 before P:524). */}
+      <SortFinder farmId={farmId} farms={scope} />
       {query.isPending ? (
         <ListSkeleton rows={6} />
       ) : query.isError ? (

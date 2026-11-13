@@ -40,9 +40,16 @@ export const landKeys = {
   orgParcel: (parcelId: string) => [...landKeys.orgParcels(), parcelId] as const,
   parcels: (farmId: string) => [...landKeys.farm(farmId), 'parcels'] as const,
   groupTotals: (farmId: string) => [...landKeys.parcels(farmId), 'group-totals'] as const,
-  /** Under the parcels key: a parcel or planting write refreshes the finder too. */
-  varietyFinder: (farmId: string, variety: string | null) =>
-    [...landKeys.parcels(farmId), 'variety-finder', variety] as const,
+  /**
+   * Under the parcels key: a parcel or planting write refreshes the finder too. `farmId` null: every orchard of the
+   * user («Bütün bağlar»), under the organisation key.
+   */
+  varietyFinder: (farmId: string | null, variety: string | null) =>
+    [
+      ...(farmId === null ? landKeys.org() : landKeys.parcels(farmId)),
+      'variety-finder',
+      variety,
+    ] as const,
   parcelList: (farmId: string, status: ParcelStatus) =>
     [...landKeys.parcels(farmId), 'list', status] as const,
   parcel: (farmId: string, parcelId: string) =>
@@ -78,10 +85,13 @@ export const landApi = {
       query: { farmId },
       ...signalOption(signal),
     }),
-  /** Sort finder (AN-19): the orchard's sorts, and the hits of `variety` when one is picked. Mocked in MSW. */
-  varietyFinder: (farmId: string, variety: string | null, signal?: AbortSignal) =>
+  /**
+   * Sort finder (AN-19): the orchard's sorts, and the hits of `variety` when one is picked; `farmId` null: over every
+   * orchard of the user («Bütün bağlar», AN-22). Mocked in MSW.
+   */
+  varietyFinder: (farmId: string | null, variety: string | null, signal?: AbortSignal) =>
     apiRequest('/parcels/variety-finder', varietyFinderSchema, {
-      query: variety === null ? { farmId } : { farmId, variety },
+      query: { ...(farmId !== null && { farmId }), ...(variety !== null && { variety }) },
       ...signalOption(signal),
     }),
   /** Every page at once, for reads over several orchards («Bütün bağlar»). */

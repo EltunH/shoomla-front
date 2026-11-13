@@ -34,9 +34,14 @@ export const groupTotalsQueryOptions = (farmId: string) => ({
 
 /**
  * Sort finder read (AN-19): with `variety` null the orchard's sorts (the chips), with a name the hits of that sort.
- * One key per orchard and name, so an answer for another pick or orchard is never drawn.
+ * One key per orchard and name, so an answer for another pick or orchard is never drawn. `farmId` null: every orchard
+ * of the user («Bütün bağlar»).
  */
-export function useVarietyFinderQuery(farmId: string, variety: string | null, enabled = true) {
+export function useVarietyFinderQuery(
+  farmId: string | null,
+  variety: string | null,
+  enabled = true,
+) {
   return useQuery({
     queryKey: landKeys.varietyFinder(farmId, variety),
     queryFn: ({ signal }) => landApi.varietyFinder(farmId, variety, signal),

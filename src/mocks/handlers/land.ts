@@ -266,17 +266,22 @@ export const landHandlers = [
   }),
 
   // Before `/parcels/:id`. The land sort finder (AN-19, inferred): the orchard's live sorts and, with `variety`, the
-  // parcels and rows that hold it; archived parcels included (P:10833, P:10840). RBAC as the parcel list.
+  // parcels and rows that hold it; archived parcels included (P:10833, P:10840). RBAC as the parcel list. Without
+  // `farmId`: every orchard of the requester, in its order («Bütün bağlar», AN-22, P:10598).
   http.get(`${v1}/parcels/variety-finder`, ({ request }) => {
     const denied = guard(request, ALL_ROLES);
     if (denied) return denied;
     const farmId = farmIdOf(request);
-    if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
-    const parcels = db.parcels.filter((parcel) => parcel.farmId === farmId);
+    const farmIds = farmId
+      ? [farmId]
+      : (userFromRequest(request)?.farms.map((farm) => farm.id) ?? []);
     return ok(
       varietyFinder(
         // An orchard with no active parcel is out of the scope, its archived sorts too (`bagIdsL`, P:10596; gate G-1).
-        parcels.some((parcel) => parcel.status === 'ACTIVE') ? parcels : [],
+        farmIds.flatMap((id) => {
+          const parcels = db.parcels.filter((parcel) => parcel.farmId === id);
+          return parcels.some((parcel) => parcel.status === 'ACTIVE') ? parcels : [];
+        }),
         db.plantings,
         db.losses,
         new URL(request.url).searchParams.get('variety'),

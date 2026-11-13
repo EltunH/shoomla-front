@@ -540,6 +540,7 @@
       "subtitle": "— pick a variety: which kvartal, which rows",
       "clear": "Clear ×",
       "hit": "{{product}} orchard · {{label}}",
+      "hitAll": "{{farm}} · {{product}} orchard · {{label}}",
       "rows": "rows {{runs}} · {{count}} rows",
       "noHit": "This variety is not in the selected orchard."
     },

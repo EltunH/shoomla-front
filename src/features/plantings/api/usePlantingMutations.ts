@@ -32,6 +32,8 @@ function useInvalidateFarmPlantings(farmId: string) {
       queryClient.invalidateQueries({ queryKey: materialKeys.all }),
       // The land list shows each parcel's live sorts and variety band (P:10595, P:10869; gate B12b G-1).
       queryClient.invalidateQueries({ queryKey: landKeys.parcels(farmId) }),
+      // The same reads over every orchard («Bütün bağlar»: the sort finder chips and hits).
+      queryClient.invalidateQueries({ queryKey: landKeys.org() }),
     ]);
   };
 }

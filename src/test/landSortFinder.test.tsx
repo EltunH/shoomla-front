@@ -37,7 +37,7 @@ const chip = (root: HTMLElement, name: string) => within(root).findByRole('butto
 const hits = (root: HTMLElement) =>
   within(root)
     .queryAllByRole('listitem')
-    .map((item) => [...item.children].map((part) => part.textContent).join(' | '));
+    .map((item) => [...item.querySelectorAll('span')].map((part) => part.textContent).join(' | '));
 /** Opens the list and the panel, and waits for the chips. */
 async function openPanel(login?: string, selection?: string) {
   const view = open(login, selection);

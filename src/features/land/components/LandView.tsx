@@ -31,7 +31,7 @@ export function LandView() {
 
   return (
     <>
-      <LandHeader onCreate={onCreate} hasFinder={farmId !== null} />
+      <LandHeader onCreate={onCreate} />
       {isViewOnly && <Callout className="mb-[14px]">{t('common.readOnlyRole')}</Callout>}
       {/* Not in the prototype: why a writer finds no write button here (Q109 open, default a applied; as Materials). */}
       {farm === null && roleCanWrite && (
@@ -44,7 +44,7 @@ export function LandView() {
         kpis={
           <>
             {/* The sort finder sits right above the KPI row, under the empty-orchard card (P:504 after P:496). */}
-            {farmId !== null && <SortFinder farmId={farmId} />}
+            <SortFinder farmId={farmId} farms={scope} />
             {canSeeRollup && <LandKpis farmId={farmId} />}
           </>
         }

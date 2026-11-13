@@ -540,6 +540,7 @@
       "subtitle": "— sort seçin: hansı kvartalda, hansı cərgələrdə",
       "clear": "Təmizlə ×",
       "hit": "{{product}} bağı · {{label}}",
+      "hitAll": "{{farm}} · {{product}} bağı · {{label}}",
       "rows": "cərgə {{runs}} · {{count}} cərgə",
       "noHit": "Bu sort seçilmiş bağda tapılmadı."
     },

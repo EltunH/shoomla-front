@@ -1147,7 +1147,8 @@ proto|app [width]`).
 - Added 2026-11-13. Under «Bütün bağlar» the prototype lists the hits of every orchard without the orchard name, so
   «Alma bağı · 1-ci kvartal» can stand twice (Quba and another orchard). No existing answer covers it (Q110 is about
   the words only).
-- Default (will be applied in B14b): a) the orchard name in front of the hit, only under «Bütün bağlar».
+- Default (applied in B14b, 2026-11-13): a) the orchard name in front of the hit, only under «Bütün bağlar»
+  («Quba Bağı · Alma bağı · 1-ci kvartal»).
   Alternative: b) as the prototype, no name.
 
 ### Q112 - S3 B14: rows whose trees of the sort are all lost (draft land-sort-finder)
@@ -1162,3 +1163,12 @@ proto|app [width]`).
 - Added 2026-11-13; can wait until the per-row list exists (B16). The prototype rings a row when its sort text
   contains the picked name (so «Gala» would also ring «Galaxy»), using the label from before the losses.
 - Default: a) ring exactly the rows the hit lists for that kvartal. Alternative: b) the prototype's text match.
+
+### Q114 - S3 B14b: the open kvartal detail after another module (inventory land-sort-finder-links I-14)
+
+- Added 2026-11-13. In the prototype a kvartal detail stays open while the user visits another module: «Bağlar &
+  Torpaq» in the menu shows that detail again. In the app the menu link always opens the land list (every page has its
+  own address; the browser Back button returns to the detail). The sort finder panel and the picked sort are kept in
+  both. No existing answer covers it (Q100 is about the paging and finder state only).
+- Default (applied): a) the menu link opens the list, as every other module of the app. Alternative: b) the menu link
+  reopens the last open kvartal detail of the session.
