@@ -1,0 +1,142 @@
+en 1 row without a variety — record the planting / 1 row without a variety || 4 rows without a variety — record the planting / 4 rows without a variety || 14 rows without a variety — record the planting / 14 rows without a variety
+az 1 cərgə sortsuz — əkməni qeyd edin / 1 cərgə sortsuz || 4 cərgə sortsuz — əkməni qeyd edin / 4 cərgə sortsuz || 14 cərgə sortsuz — əkməni qeyd edin / 14 cərgə sortsuz
+live sezon@shoomla.az /orchards/f4k1 [
+  'Rows → variety\n' +
+    'Row 1 · start: Kənd tərəfi\n' +
+    '4 rows without a variety — record the planting\n' +
+    'Record planting\n' +
+    '\n' +
+    'Click a row to open its variety split and materials.\n' +
+    '\n' +
+    'Row 1\n' +
+    'Golden\n' +
+    '100 m · × 33 trees\n' +
+    'Row 2\n' +
+    'Golden\n' +
+    '100 m · × 33 trees\n' +
+    'Row 3\n' +
+    'Golden\n' +
+    '100 m · × 33 trees\n' +
+    'Row 4\n' +
+    'Golden\n' +
+    '100 m · × 33 trees\n' +
+    'Row 5\n' +
+    'Golden\n' +
+    '100 m · × 33 trees\n' +
+    'Row 6\n' +
+    'Golden\n' +
+    '100 m · × 33 trees\n' +
+    'Row 7\n' +
+    'Golden\n' +
+    '100 m · × 33 trees\n' +
+    'Row 8\n' +
+    'Golden\n' +
+    '100 m · × 33 trees\n' +
+    'Row 9\n' +
+    'Golden\n' +
+    '100 m · × 33 trees\n' +
+    'Row 10\n' +
+    'Golden\n' +
+    '100 m · × 33 trees\n' +
+    'Row 11\n' +
+    'Golden\n' +
+    '100 m · × 33 trees\n' +
+    'Row 12\n' +
+    'Golden\n' +
+    '100 m · × 33 trees\n' +
+    'Row 13\n' +
+    'empty · was Fuji\n' +
+    '100 m · × 0 trees · −30 lost\n' +
+    'Row 14\n' +
+    'empty · was Fuji\n' +
+    '100 m · × 0 trees · −30 lost\n' +
+    'Row 15\n' +
+    'empty · was Fuji\n' +
+    '100 m · × 0 trees · −30 lost\n' +
+    'Row 16\n' +
+    'empty · was Fuji\n' +
+    '100 m · × 0 trees · −30 lost\n' +
+    'Row 17\n' +
+    'no variety\n' +
+    '100 m · capacity ≈33 trees\n' +
+    'Row 18\n' +
+    'no variety\n' +
+    '100 m · capacity ≈33 trees\n' +
+    'Row 19\n' +
+    'no variety\n' +
+    '100 m · capacity ≈33 trees\n' +
+    'Row 20\n' +
+    'no variety\n' +
+    '100 m · capacity ≈33 trees',
+  '4 rows without a variety — record the planting'
+]
+live sezonbaxis@shoomla.az /orchards/f4k3 [
+  'Rows → variety\n' +
+    'Row 1 · start: Kənd tərəfi\n' +
+    '14 rows without a variety\n' +
+    '\n' +
+    'Click a row to open its variety split and materials.\n' +
+    '\n' +
+    'Row 1\n' +
+    'Golden\n' +
+    '100 m · × 20 trees\n' +
+    'Row 2\n' +
+    'Golden\n' +
+    '100 m · × 20 trees\n' +
+    'Row 3\n' +
+    'Golden\n' +
+    '100 m · × 20 trees\n' +
+    'Row 4\n' +
+    'Golden\n' +
+    '100 m · × 20 trees\n' +
+    'Row 5\n' +
+    'Golden\n' +
+    '100 m · × 20 trees\n' +
+    'Row 6\n' +
+    'Golden\n' +
+    '100 m · × 20 trees\n' +
+    'Row 7\n' +
+    'no variety\n' +
+    '100 m · capacity ≈33 trees\n' +
+    'Row 8\n' +
+    'no variety\n' +
+    '100 m · capacity ≈33 trees\n' +
+    'Row 9\n' +
+    'no variety\n' +
+    '100 m · capacity ≈33 trees\n' +
+    'Row 10\n' +
+    'no variety\n' +
+    '100 m · capacity ≈33 trees\n' +
+    'Row 11\n' +
+    'no variety\n' +
+    '100 m · capacity ≈33 trees\n' +
+    'Row 12\n' +
+    'no variety\n' +
+    '100 m · capacity ≈33 trees\n' +
+    'Row 13\n' +
+    'no variety\n' +
+    '100 m · capacity ≈33 trees\n' +
+    'Row 14\n' +
+    'no variety\n' +
+    '100 m · capacity ≈33 trees\n' +
+    'Row 15\n' +
+    'no variety\n' +
+    '100 m · capacity ≈33 trees\n' +
+    'Row 16\n' +
+    'no variety\n' +
+    '100 m · capacity ≈33 trees\n' +
+    'Row 17\n' +
+    'no variety\n' +
+    '100 m · capacity ≈33 trees\n' +
+    'Row 18\n' +
+    'no variety\n' +
+    '100 m · capacity ≈33 trees\n' +
+    'Row 19\n' +
+    'no variety\n' +
+    '100 m · capacity ≈33 trees\n' +
+    'Row 20\n' +
+    'no variety\n' +
+    '100 m · capacity ≈33 trees',
+  '14 rows without a variety',
+  '14 rows without a variety'
+]

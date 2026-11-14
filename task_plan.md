@@ -605,7 +605,7 @@ Logic.md`, `Materials Tara Modals Logic.md`), one inventory + gate per slice:
      - Note: B14c (detail ring) waits for B16, and B16 has no entry of its own in this plan (report it to the owner).
    - Next group proposed (2026-11-14, owner to confirm): B16 kvartal rows and row detail (LND-14, LND-15, Q57 / OQ-36
      replant / void in the row detail; `docs/inventory/drafts/A4-group-b-status.md:171`) + B14c the detail ring (needs
-     B16) + B17 kvartal delete / archive (LND-18, LND-19), all on the kvartal detail. Status: in_progress (session 24,
+     B16) + B17 kvartal delete / archive (LND-18, LND-19), all on the kvartal detail. Status: complete 2026-11-15 (session 27: gate land-b16-b17 round 1 fail 24 min 36 s, fix `2d5d964`, round 2 pass 17 min 38 s; nits G-4, G-5, G-10, G-11 listed. Earlier: session 24,
      2026-11-14: «Group run order» steps 1-2 done; owner answers Q123 a, Q124 a, Q125 a, Q126 a, all defaults;
      `docs/questions/land-b16-b17.md`). Slices, one inventory each in `docs/inventory/drafts/`: (1) B16a rows list «Cərgələr → sort» per row
      - empty-section chips + «sortsuz» banner (LND-14 list, LND-15) `land-rows-list-b16a.md`; (2) B16b row detail
@@ -614,7 +614,7 @@ Logic.md`, `Materials Tara Modals Logic.md`), one inventory + gate per slice:
        `land-rows-ring-b14c.md`; (5) B17 delete or archive + archive section (LND-18, LND-19, Q15 / LND-03)
        `land-delete-archive-b17.md`. API: AN-19 and AN-17 extended, AN-188 (row detail), AN-189 (row material share).
        Prototype live runs `scripts/parity/s3-b16/out/` (390 not reached by the header-search scripts: re-run from the
-       list cards in the build's own live run). Step (c) progress: B16a built `cc65b27` (session 25; budget raise `1252ba3`). Steps left: (c) build 2..5 without stops, (d) one e2e, one gate
+       list cards in the build's own live run). Step (c) done: B16a `cc65b27` (session 25; budget raise `1252ba3`), B16b `c1bf0a0` (session 26), B16c `8d0908e`, B14c `81b3799`, B17 `104b948` (session 27). Step (d): e2e by hand 42/42; gate round 1 started 23:18:32. Steps left: (d) one gate
        `docs/inventory/gates/land-b16-b17.md` (2 rounds max) + closeout, one push, one wiki ingest, one report with the
        gate wall time
 

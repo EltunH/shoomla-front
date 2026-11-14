@@ -1,6 +1,6 @@
 # Inventory: land - row detail «Cərgə N»: figures, sections, sort split (S3 B16b)
 
-Status: draft
+Status: complete
 Scope: slice B16b of group B16 + B14c + B17 (question file `docs/questions/land-b16-b17.md`): the row card opened from
 the rows list (audit LND-14 card part): place, breadcrumb, stats, section tiles with «boş — əkmə qeyd et», sort split.
 The loss history and the materials of the same card are B16c (`land-row-detail-b16c.md`). Absent in the app today.

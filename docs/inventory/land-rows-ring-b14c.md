@@ -1,6 +1,6 @@
 # Inventory: land - sort finder ring on the kvartal rows list (S3 B14c)
 
-Status: draft
+Status: complete
 Scope: slice B14c of group B16 + B14c + B17 (question file `docs/questions/land-b16-b17.md`): with a sort picked in the
 «Sort tapıcı», the rows list of the kvartal detail rings the rows that hold it and dims the others (audit LND-13 ring
 part; `docs/inventory/land-sort-finder.md` I-17, B-28, B-29; `land-sort-finder-links.md` I-22, n-a until now). Needs

@@ -1,0 +1,24 @@
+A 1280 sahib /orchards/f1k1: rows 443px 0px | 266,188 483x443 ; 767,188 483x461 | list 445x374 scrollH 2770 rows fully visible 11 | overflowX false
+A 1280 sahib /orchards/f1k1?row=1: rows 443px 727.891px | 266,188 483x443 ; 767,188 483x1189 ; 266,649 483x728 | list 445x1102 scrollH 2770 rows fully visible 33 | overflowX false
+A 1280 /orchards/f1k1?row=1 card box: 266,649 483x728
+A 1280 sahib /orchards/f1k2: rows 470px 0px | 266,188 483x470 ; 767,188 483x488 | list 445x401 scrollH 1978 rows fully visible 12 | overflowX false
+A 1280 sahib /orchards/f1k2?row=3: rows 470px 381.562px | 266,188 483x470 ; 767,188 483x870 ; 266,676 483x382 | list 445x783 scrollH 1978 rows fully visible 23 | overflowX false
+A 1280 /orchards/f1k2?row=3 card box: 266,676 483x382
+A 1280 sezon /orchards/f4k1: rows 377px 0px | 266,188 483x377 ; 767,188 483x395 | list 445x262 scrollH 662 rows fully visible 8 | overflowX false
+A 1280 sezon /orchards/f4k1?row=17: rows 377px 359.562px | 266,188 483x377 ; 767,188 483x755 ; 266,583 483x360 | list 445x622 scrollH 662 rows fully visible 18 | overflowX false
+A 1280 /orchards/f4k1?row=17 card box: 266,583 483x360
+A 1280 sezonbaxis /orchards/f4k1: rows 336px 0px | 266,243 483x336 ; 767,243 483x354 | list 445x231 scrollH 662 rows fully visible 7 | overflowX false
+A 1280 sezonbaxis /orchards/f4k10: rows 352px 0px | 266,243 483x352 ; 767,243 483x370 | list 445x247 scrollH 678 rows fully visible 7 | overflowX false
+A 1280 sahib /orchards/f2k4: rows 621px 0px | 266,188 483x621 ; 767,188 483x639 | list 445x506 scrollH 678 rows fully visible 14 | overflowX false
+A 1280 sahib /orchards/f2k4?row=9: rows 621px 442.5px | 266,188 483x621 ; 767,188 483x1082 ; 266,827 483x443 | list 445x949 scrollH 949 rows fully visible 20 | overflowX false
+A 1280 /orchards/f2k4?row=9 card box: 266,827 483x443
+A 390 sahib /orchards/f1k1: rows 459px 417px | 14,225 362x459 ; 14,702 362x417 | list 324x330 scrollH 2770 rows fully visible 10 | overflowX false
+A 390 sahib /orchards/f1k1?row=1: rows 459px 417px 816.391px | 14,225 362x459 ; 14,702 362x417 ; 14,1137 362x816 | list 324x330 scrollH 2770 rows fully visible 10 | overflowX false
+A 390 sahib /orchards/f1k2: rows 516px 417px | 14,225 362x516 ; 14,759 362x417 | list 324x330 scrollH 1978 rows fully visible 10 | overflowX false
+A 390 sahib /orchards/f1k2?row=3: rows 516px 417px 400.75px | 14,225 362x516 ; 14,759 362x417 ; 14,1194 362x401 | list 324x330 scrollH 1978 rows fully visible 10 | overflowX false
+A 390 sezon /orchards/f4k1: rows 393px 463px | 14,225 362x393 ; 14,636 362x463 | list 324x330 scrollH 662 rows fully visible 10 | overflowX false
+A 390 sezon /orchards/f4k1?row=17: rows 393px 463px 393.75px | 14,225 362x393 ; 14,636 362x463 ; 14,1117 362x394 | list 324x330 scrollH 662 rows fully visible 10 | overflowX false
+A 390 sezonbaxis /orchards/f4k1: rows 352px 453px | 14,299 362x352 ; 14,669 362x453 | list 324x330 scrollH 662 rows fully visible 10 | overflowX false
+A 390 sezonbaxis /orchards/f4k10: rows 352px 453px | 14,299 362x352 ; 14,669 362x453 | list 324x330 scrollH 678 rows fully visible 9 | overflowX false
+A 390 sahib /orchards/f2k4: rows 655px 463px | 14,225 362x655 ; 14,898 362x463 | list 324x330 scrollH 678 rows fully visible 9 | overflowX false
+A 390 sahib /orchards/f2k4?row=9: rows 655px 463px 545px | 14,225 362x655 ; 14,898 362x463 ; 14,1379 362x545 | list 324x330 scrollH 678 rows fully visible 9 | overflowX false

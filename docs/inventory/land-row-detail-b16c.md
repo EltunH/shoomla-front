@@ -1,6 +1,6 @@
 # Inventory: land - row detail loss history (replant, void) and the row share of materials (S3 B16c)
 
-Status: draft
+Status: complete
 Scope: slice B16c of group B16 + B14c + B17 (question file `docs/questions/land-b16-b17.md`): the lower half of the row
 card built in B16b: «İTKİ TARİXÇƏSİ» with «Yenidən əkin» and the loss void (owner Q57 a / OQ-36: the row detail gets
 them and Əkmələr › Tarixçə keeps them; Q58 a: no buttons on a move), and «MATERİALLAR — cərgənin payı» with «Anbara

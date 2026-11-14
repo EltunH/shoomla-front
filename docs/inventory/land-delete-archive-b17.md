@@ -1,6 +1,6 @@
 # Inventory: land - kvartal «Sil»: delete or archive, the archive section (S3 B17)
 
-Status: draft
+Status: complete
 Scope: slice B17 of group B16 + B14c + B17 (question file `docs/questions/land-b16-b17.md`): the two outcomes of «Sil»
 (audit LND-18: hard delete when nothing is linked, archive with linked counts and a reason ≥ 3), and the archive section
 (audit LND-19: header «Arxiv kvartallar (n)», «{orchard} · arxivə: {when} · {who}», «Səbəb: …»). Restore roles and

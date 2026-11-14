@@ -1,0 +1,56 @@
+D 1280 sezon@shoomla.az header: Sezon Bağı | Tezliklə | EN | – | SR | Səbinə Rzayeva | Sahib | Səbinə Rzayeva, Sahib
+D 1280 sezon@shoomla.az sections: 1 | Böyük Bağ | Tezliklə | EN | – | SR | Səbinə Rzayeva | Sahib | Səbinə Rzayeva, Sahib
+D 1280 sezon@shoomla.az head closed: closed 982x46 ▸ | Arxiv kvartallar (1) | hesabatda qalır · siyahıda yox
+D 1280 sezon@shoomla.az open: ▾ | Arxiv kvartallar (1) | hesabatda qalır · siyahıda yox | Armud bağı · 4-cü parsel | Böyük Bağ · arxivə: 21.10.2026 18:04 · Səbinə Rzayeva | Səbəb: QA-S arxiv sınağı | Geri qaytar
+D 1280 sezon@shoomla.az buttons: ["Geri qaytar 100x44"]
+D 1280 sezon@shoomla.az overflowX: false
+D 1280 restore confirm: «4-cü parsel» arxivdən qaytarılsın? | Kvartal yenidən aktiv siyahıya qayıdacaq və iş, əkmə seçimlərində görünəcək. | Ləğv et | Geri qaytar
+D 1280 restore result: writes ["PATCH /v1/parcels/f5k44"] toasts ["✓\nArmud bağı · 4-cü parsel arxivdən qaytarıldı.\n×"] sections 0
+D 1280 restore list: Bağlar & Torpaq | Bağlar, kvartallar və onların sahəsi | Filtr | Parsel əlavə et | TERMİNOLOGİYA | Parsel | Tezliklə | Blok | Tezliklə | Bağ | 1 | Parsel | 44 | Ümumi sahə | 35,2 ha | Ağac (tutum) | 29 040 | Mülkiyyət / İcarə | Mülkiyyət 100% · İcarə 0% | PARSEL | MEYVƏ · SORT | MÜLKİYYƏT | CƏRGƏ | SAHƏ (HA) | AĞAC (TUTUM) | SUVARMA | AÇ | Böyük Bağ | Alma · Armud | 44 parsel · 35,2 ha · 29 040 ağac | ALMA BAĞI | 40 parsel · 32,0 ha · 26 400 ağac | 1-ci parsel | Alma · — | Mülkiyyət | 20 | 0.8 |
+D 1280 sezonbaxis@shoomla.az header: Sezon Bağı | Tezliklə | EN | – | KƏ | Kamran Əsgərov | Baxış | Kamran Əsgərov, Baxış
+D 1280 sezonbaxis@shoomla.az sections: 1 | Böyük Bağ | Tezliklə | EN | – | KƏ | Kamran Əsgərov | Baxış | Kamran Əsgərov, Baxış
+D 1280 sezonbaxis@shoomla.az head closed: closed 982x46 ▸ | Arxiv kvartallar (1) | hesabatda qalır · siyahıda yox
+D 1280 sezonbaxis@shoomla.az open: ▾ | Arxiv kvartallar (1) | hesabatda qalır · siyahıda yox | Armud bağı · 4-cü parsel | Böyük Bağ · arxivə: 21.10.2026 18:04 · Səbinə Rzayeva | Səbəb: QA-S arxiv sınağı | geri qaytarma — yalnız Sahib və Menecer
+D 1280 sezonbaxis@shoomla.az buttons: []
+D 1280 sezonbaxis@shoomla.az overflowX: false
+D 1280 teskilat@shoomla.az header: Sezon Bağı | Tezliklə | EN | – | FA | Fidan Abbasova | Sahib | Fidan Abbasova, Sahib
+D 1280 teskilat@shoomla.az sections: 1 | Bütün bağlar | Tezliklə | EN | – | FA | Fidan Abbasova | Sahib | Fidan Abbasova, Sahib
+D 1280 teskilat@shoomla.az head closed: closed 982x46 ▸ | Arxiv kvartallar (1) | hesabatda qalır · siyahıda yox
+D 1280 teskilat@shoomla.az open: ▾ | Arxiv kvartallar (1) | hesabatda qalır · siyahıda yox | Armud bağı · 4-cü parsel | Böyük Bağ · arxivə: 21.10.2026 18:04 · Səbinə Rzayeva | Səbəb: QA-S arxiv sınağı
+D 1280 teskilat@shoomla.az buttons: []
+D 1280 teskilat@shoomla.az overflowX: false
+D 390 sezon@shoomla.az header: Sezon Bağı | EN | – | SR | Səbinə Rzayeva, Sahib
+D 390 sezon@shoomla.az sections: 1 | Böyük Bağ | EN | – | SR | Səbinə Rzayeva, Sahib
+D 390 sezon@shoomla.az head closed: closed 360x56 ▸ | Arxiv kvartallar (1) | hesabatda qalır · siyahıda yox
+D 390 sezon@shoomla.az open: ▾ | Arxiv kvartallar (1) | hesabatda qalır · siyahıda yox | Armud bağı · 4-cü parsel | Böyük Bağ · arxivə: 21.10.2026 18:04 · Səbinə Rzayeva | Səbəb: QA-S arxiv sınağı | Geri qaytar
+D 390 sezon@shoomla.az buttons: ["Geri qaytar 100x44"]
+D 390 sezon@shoomla.az overflowX: false
+D 390 restore confirm: «4-cü parsel» arxivdən qaytarılsın? | Kvartal yenidən aktiv siyahıya qayıdacaq və iş, əkmə seçimlərində görünəcək. | Ləğv et | Geri qaytar
+D 390 restore result: writes ["PATCH /v1/parcels/f5k44"] toasts ["✓\nArmud bağı · 4-cü parsel arxivdən qaytarıldı.\n×"] sections 0
+D 390 restore list: Bağlar & Torpaq | Bağlar, kvartallar və onların sahəsi | Filtr | Parsel əlavə et | TERMİNOLOGİYA | Parsel | Tezliklə | Blok | Tezliklə | Bağ | 1 | Parsel | 44 | Ümumi sahə | 35,2 ha | Ağac (tutum) | 29 040 | Mülkiyyət / İcarə | Mülkiyyət 100% · İcarə 0% | Böyük Bağ | 44 parsel · 35,2 ha · 29 040 ağac | ALMA BAĞI | 40 parsel · 32,0 ha · 26 400 ağac | 1-ci parsel | Alma · — | Mülkiyyət | 20 cərgə | 0.8 ha | tutum 660 ağac | 2-ci parsel | Alma · — | Mülkiyyət | 20 cərgə | 0.8 ha | tutum 660 ağac | 
+D 390 sezonbaxis@shoomla.az header: Sezon Bağı | EN | – | KƏ | Kamran Əsgərov, Baxış
+D 390 sezonbaxis@shoomla.az sections: 1 | Böyük Bağ | EN | – | KƏ | Kamran Əsgərov, Baxış
+D 390 sezonbaxis@shoomla.az head closed: closed 360x56 ▸ | Arxiv kvartallar (1) | hesabatda qalır · siyahıda yox
+D 390 sezonbaxis@shoomla.az open: ▾ | Arxiv kvartallar (1) | hesabatda qalır · siyahıda yox | Armud bağı · 4-cü parsel | Böyük Bağ · arxivə: 21.10.2026 18:04 · Səbinə Rzayeva | Səbəb: QA-S arxiv sınağı | geri qaytarma — yalnız Sahib və Menecer
+D 390 sezonbaxis@shoomla.az buttons: []
+D 390 sezonbaxis@shoomla.az overflowX: false
+D 390 teskilat@shoomla.az header: Sezon Bağı | EN | – | FA | Fidan Abbasova, Sahib
+D 390 teskilat@shoomla.az sections: 1 | Bütün bağlar | EN | – | FA | Fidan Abbasova, Sahib
+D 390 teskilat@shoomla.az head closed: closed 360x56 ▸ | Arxiv kvartallar (1) | hesabatda qalır · siyahıda yox
+D 390 teskilat@shoomla.az open: ▾ | Arxiv kvartallar (1) | hesabatda qalır · siyahıda yox | Armud bağı · 4-cü parsel | Böyük Bağ · arxivə: 21.10.2026 18:04 · Səbinə Rzayeva | Səbəb: QA-S arxiv sınağı
+D 390 teskilat@shoomla.az buttons: []
+D 390 teskilat@shoomla.az overflowX: false
+E 1280 Sezon Bağı main: Bağlar & Torpaq | Bağlar, kvartallar və onların sahəsi | Filtr | Kvartal əlavə et | TERMİNOLOGİYA | Kvartal | Tezliklə | Seksiya | Tezliklə | Bağ | 1 | Kvartal | 38 | Ümumi sahə | 30,4 ha | Ağac (tutum) | 25 080 | Mülkiyyət / İcarə | Mülkiyyət 100% · İcarə 0% | KVARTAL | MEYVƏ · SORT | MÜLKİYYƏT | CƏRGƏ | SAHƏ (HA) | AĞAC (TUTUM) | SUVARMA | AÇ | Sezon Bağı | Alma · Armud · Gilas · Şaftalı · Qoz-fındıq · Albalı | 38 kvartal · 30,4 ha · 25 080 ağac | ALMA BAĞI | 10 kvartal · 8,0 ha · 6 600 ağac | 1-ci kvartal | Alma · Golden | Mülkiyyət | 20 | 0.8 | 660 | Damla | 2-ci kvartal | Alma · — | Mülkiyyət | 20 | 0.8 | 660 | Damla | 3-cü kvartal | Alma · Golden | Mülkiyyət | 20 | 0.8 | 660 | Damla | 
+E 1280 Sezon Bağı more: []
+E 1280 Böyük Bağ main: Bağlar & Torpaq | Bağlar, kvartallar və onların sahəsi | Filtr | Parsel əlavə et | TERMİNOLOGİYA | Parsel | Tezliklə | Blok | Tezliklə | Bağ | 1 | Parsel | 43 | Ümumi sahə | 34,4 ha | Ağac (tutum) | 28 380 | Mülkiyyət / İcarə | Mülkiyyət 100% · İcarə 0% | PARSEL | MEYVƏ · SORT | MÜLKİYYƏT | CƏRGƏ | SAHƏ (HA) | AĞAC (TUTUM) | SUVARMA | AÇ | Böyük Bağ | Alma · Armud | 43 parsel · 34,4 ha · 28 380 ağac | ALMA BAĞI | 40 parsel · 32,0 ha · 26 400 ağac | 1-ci parsel | Alma · — | Mülkiyyət | 20 | 0.8 | 660 | Damla | 2-ci parsel | Alma · — | Mülkiyyət | 20 | 0.8 | 660 | Damla | 3-cü parsel | Alma · — | Mülkiyyət | 20 | 0.8 | 660 | Damla | 4-cü parsel | Alma · — | Mülkiyyət | 20 | 0.8 | 660 | Damla |
+E 1280 Böyük Bağ more: ["Daha 25 parsel göstər (30 qalıb)","Daha 25 parsel göstər (30 qalıb)"]
+E 1280 Böyük Bağ after more: ["Daha 5 parsel göstər (5 qalıb)","Daha 5 parsel göstər (5 qalıb)"]
+E 1280 Böyük Bağ labels: 35
+E 1280 Böyük Bağ f5k44 present: false
+E 390 Sezon Bağı main: Bağlar & Torpaq | Bağlar, kvartallar və onların sahəsi | Filtr | Kvartal əlavə et | TERMİNOLOGİYA | Kvartal | Tezliklə | Seksiya | Tezliklə | Bağ | 1 | Kvartal | 38 | Ümumi sahə | 30,4 ha | Ağac (tutum) | 25 080 | Mülkiyyət / İcarə | Mülkiyyət 100% · İcarə 0% | Sezon Bağı | 38 kvartal · 30,4 ha · 25 080 ağac | ALMA BAĞI | 10 kvartal · 8,0 ha · 6 600 ağac | 1-ci kvartal | Alma · Golden | Mülkiyyət | 20 cərgə | 0.8 ha | tutum 660 ağac | 2-ci kvartal | Alma · — | Mülkiyyət | 20 cərgə | 0.8 ha | tutum 660 ağac | 3-cü kvartal | Alma · Golden | Mülkiyyət | 20 cərgə | 0.8 ha | tutum 660 ağac | 4-cü kvartal | Alma · — | Mülkiyyət | 20 cərgə | 0.8 ha | tutum 660 ağac | 5-ci kvartal | Alma · — | Mülki
+E 390 Sezon Bağı more: []
+E 390 Böyük Bağ main: Bağlar & Torpaq | Bağlar, kvartallar və onların sahəsi | Filtr | Parsel əlavə et | TERMİNOLOGİYA | Parsel | Tezliklə | Blok | Tezliklə | Bağ | 1 | Parsel | 43 | Ümumi sahə | 34,4 ha | Ağac (tutum) | 28 380 | Mülkiyyət / İcarə | Mülkiyyət 100% · İcarə 0% | Böyük Bağ | 43 parsel · 34,4 ha · 28 380 ağac | ALMA BAĞI | 40 parsel · 32,0 ha · 26 400 ağac | 1-ci parsel | Alma · — | Mülkiyyət | 20 cərgə | 0.8 ha | tutum 660 ağac | 2-ci parsel | Alma · — | Mülkiyyət | 20 cərgə | 0.8 ha | tutum 660 ağac | 3-cü parsel | Alma · — | Mülkiyyət | 20 cərgə | 0.8 ha | tutum 660 ağac | 4-cü parsel | Alma · — | Mülkiyyət | 20 cərgə | 0.8 ha | tutum 660 ağac | 5-ci parsel | Alma · — | Mülkiyyət | 20 cərgə | 0.8 
+E 390 Böyük Bağ more: ["Daha 25 parsel göstər (30 qalıb)","Daha 25 parsel göstər (30 qalıb)"]
+E 390 Böyük Bağ after more: ["Daha 5 parsel göstər (5 qalıb)","Daha 5 parsel göstər (5 qalıb)"]
+E 390 Böyük Bağ labels: 35
+E 390 Böyük Bağ f5k44 present: false

@@ -1,0 +1,5 @@
+[
+  'start 443px 116px card class «overflow-hidden rounded-card border border-border bg-surface md:relative md:row-span-2 md:min-h-72 md:self-stretch»',
+  'no min-h-72: 443px 0px',
+  'grid style: 577px next sibling SECTION overflow-hidden rounded-card border border-border bg-surface'
+]

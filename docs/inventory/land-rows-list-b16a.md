@@ -1,6 +1,6 @@
 # Inventory: land - kvartal rows list «Cərgələr → sort» and the planting prompts (S3 B16a)
 
-Status: draft
+Status: complete
 Scope: slice B16a of group B16 + B14c + B17 (`task_plan.md` Phase S, question file `docs/questions/land-b16-b17.md`):
 the per-row list of the rows card (audit LND-14 list part) and the two planting prompts (audit LND-15): the empty-row
 banner on the rows card and the empty-section chips on the attribute card. Today the app shows row groups only

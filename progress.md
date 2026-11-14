@@ -53,15 +53,22 @@
 
 ## RESUME HERE (next session)
 
-SESSION 27 (2026-11-14, in progress; owner: «do not stop until I say stop», tests never skipped). Group B16 + B14c + B17,
-step 3: B16c built `8d0908e` (AN-188 `losses` lines with «Yenidən əkin» / void through new land slots `onReplant` /
-`onVoid`, the page renders the built ReplantDialog / LossVoidDialog; AN-189 `GET /v1/parcels/{id}/rows/{n}/materials`
-in `src/features/materials/components/ParcelRowMaterials.tsx`, mock `rowShares` in `src/mocks/handlers/materials.ts`;
-found by the own live run: the materials mock 404'd the season orchards f4 / f5, also B15b `field-records`, fixed with
-`parcelInScope`; tests `src/test/landRowLosses.test.tsx` 22; new owner question Q127 (decimal comma, default a)).
-B14c built `81b3799` (ring from the finder hits in `ParcelRowList.tsx`, tests `src/test/landRowRing.test.tsx` 8). Not
-pushed yet (one push per group). NEXT: B17 (`docs/inventory/drafts/land-delete-archive-b17.md`), then one e2e, the
-group gate `docs/inventory/gates/land-b16-b17.md`, push, wiki ingest, report.
+SESSION 27 (2026-11-14 / 15): group B16 + B14c + B17 COMPLETE (owner: «do not stop until I say stop»). B16c `8d0908e`
+(AN-188 `losses` lines with «Yenidən əkin» / void via land slots `onReplant` / `onVoid`; AN-189 row material share in
+`src/features/materials/components/ParcelRowMaterials.tsx`; the materials mock 404'd the season orchards, fixed with
+`parcelInScope`; Q127 decimal comma, default a), B14c `81b3799` (finder ring from the hit runs), B17 `104b948`
+(`DeleteParcelDialog`: AN-17 links read, hard DELETE or archive with a reason; archive section with orchard · when · who,
+reason, note for non-restorers; 409 `LOCKED`; Q128 literal «kvartal», default a). Unit 1342/1342 after the fixes, e2e
+by hand 42/42. Group gate `docs/inventory/gates/land-b16-b17.md`: round 1 fail 23:18:53-23:43:29 (24 min 36 s): G-1 bug
+(rows card 116 px past the attribute card: `md:min-h-72`), G-2 risk (memo, two-length range, archived parcel not in the
+seed), nits G-3 .. G-11; fix `2d5d964` (tests `src/test/landB16Gate.test.tsx` 7, red first); round 2 pass
+23:57:57-00:15:35 (17 min 38 s); nits G-4 (archive section spacing, green «Geri qaytar»), G-5 (delete card 430 vs 440),
+G-10 (row card «seksiya» literal next to the term), G-11 («≈ 0» flag, backend) stay listed. Five inventories complete.
+Trial measure (third group): two rounds, 42 min 14 s for five slices. Lessons: a seed-only state (memo, archive) must be
+in the seed before the gate (DoD 5), not only reached by unit-test `db` edits; Playwright refuses to click an
+`aria-disabled` button (use `force` in live scripts); a `transition-colors` button must be read after the transition.
+NEXT: the next group from `docs/inventory/drafts/A4-group-b-status.md` / `task_plan.md` Phase S (propose to the owner
+by «Group run order»: inventories + prototype live runs, one question file).
 
 SESSION 26 ENDED (2026-11-14, stopped at the context rule at the slice boundary after B16b; all committed and
 pushed). Group B16 + B14c + B17, «Group run order» step 3: B16b built `c1bf0a0` (row card «Cərgə N» from AN-188
