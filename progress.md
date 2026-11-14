@@ -53,6 +53,17 @@
 
 ## RESUME HERE (next session)
 
+SESSION 22 (2026-11-14): group FW-19 + owner answers (Q104 b, Q105 c, Q96 b), «Group run order» step 2 done, WAITING
+for the owner's answers in `docs/questions/fw19-owner-answers.md` (Q119 .. Q122). Six inventory drafts in
+`docs/inventory/drafts/`: `fieldwork-aqronom-view.md`, `fieldwork-operator-cancel.md`, `fieldwork-attendance-viewers.md`,
+`land-ledger-scroll.md`, `land-kpi-label.md`, `materials-tara-focus-pointer.md`. Prototype and app live runs in
+`scripts/parity/s3-fw19/out/` (new app script `scripts/parity/s3-fw19/roles-app.mjs`). Nothing in `src/` changed. NEXT:
+read the answers, then build the slices 1..6 (plus 7 if Q121 a / b) without stops; new API needs AN-184 (field-work
+reads for AGRONOMIST), AN-185 (cancel for OPERATOR), AN-186 (attendance reads for VIEWER / AGRONOMIST) go into
+`docs/API_NEEDS.md` with the slices. Lesson: the attendance map ranges P:1160-1316 named in an earlier draft were wrong
+(segment P:1201-1204, today card P:1207-1217, sheet P:1285-1360); every P:line of a question file is opened before it is
+cited.
+
 SESSION 21 (2026-11-14): group B14d + B15a .. B15d COMPLETE. B15d built `6fce7c0` (merged «Tarixçə» from AN-183
 `GET /v1/parcels/{id}/timeline`, `src/features/land/components/ParcelTimeline.tsx`, store `useParcelTimelineStore`,
 mock `src/mocks/timeline.ts`; `ParcelHistory` and `/history` gone; tests `src/test/landTimeline.test.tsx` 28). e2e by

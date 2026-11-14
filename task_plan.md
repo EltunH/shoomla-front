@@ -587,6 +587,17 @@ Logic.md`, `Materials Tara Modals Logic.md`), one inventory + gate per slice:
    - Owner answers 2026-11-14 that change built code (outside the group, after it): Q104 b the land ledger scrolls
      sideways inside its panel below ~1127 px (was: clipped as the prototype, F-B12-2); Q105 c a shorter KPI tree label
      (proposal «Ağac (tutum)», confirm first); Q96 b the tara type form focuses «Ad» only on a fine pointer. Status: pending
+   - Group FW-19 + owner answers (session 22, 2026-11-14, «Group run order» again; question file
+     `docs/questions/fw19-owner-answers.md`, gate `docs/inventory/gates/fw19-owner-answers.md`). Slices, one inventory
+     each in `docs/inventory/drafts/`: (1) FW-19a Aqronom sees «Sahə işləri» view only (nav, journal, detail; mock opens
+     the reads to AGRONOMIST, new AN) `fieldwork-aqronom-view.md`; (2) FW-19b Operator cancels a pending plan
+     `fieldwork-operator-cancel.md`; (3) FW-19c the attendance tab for Baxış and Aqronom, view only
+     `fieldwork-attendance-viewers.md`; (4) Q104 b ledger scrolls inside its panel `land-ledger-scroll.md`; (5) Q105 c
+     KPI label `land-kpi-label.md`; (6) Q96 b focus «Ad» on a fine pointer only `materials-tara-focus-pointer.md`.
+     Steps: (a) inventories + prototype live runs, (b) question file, wait, (c) build 1..6 without stops, (d) one e2e,
+     one gate (2 rounds max) + closeout, one push, one wiki ingest, one report with the gate wall time. Status: in_progress
+     (step b: waiting for the owner, Q119 .. Q122)
+     - Note: B14c (detail ring) waits for B16, and B16 has no entry of its own in this plan (report it to the owner).
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 

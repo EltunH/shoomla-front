@@ -1,0 +1,18 @@
+role: "aqronom"
+journal rows (default range): 6
+P0 pending row buttons: ["Ətraflı bax"]
+D Sİ-990: {"overlay":"rgba(15, 23, 42, 0.42) z60","card":"880x529 pad 0px 34px radius 16px maxH 765px","text":["Sİ-990 · 05.11.2026 · Suvarma","Alma bağı · 3-cü kvartal","gözləyir","Səhər: plan","Aqronom tövsiyəsi AQ-006: Monilioz · Test derman 1 L/ha · fertiqasiya · Kuleksiz seher saatlarinda olmalidir","Axşam: fakt","—","KİM — tapşırıq · məsuliyyət · icra · ödəniş","Məsul şəxs","— yazılmayıb","işin üstündə duran","Səhər yazan","—","İcra edənlər","Bəxtiyar Vahabzadə","1 nəfər · aylıq maaşlı","Aylıq maaşlı — günəmuzd haqqı hesablanmır.","MATERİAL SƏRFİ","Test derman — 1.84 litr","Bağla"],"buttons":["Bağla | rgb(255, 255, 255) rgb(51, 65, 85) pointer"],"inputs":[]}
+D esc open: true
+D outside open: true
+D Sİ-074: {"overlay":"rgba(15, 23, 42, 0.42) z60","card":"880x723 pad 0px 34px radius 16px maxH 765px","text":["Sİ-074 · 19.10.2026 · Budama","Alma bağı · 1-ci kvartal","tamamlandı","İŞƏ GÖRƏ ÖDƏNİŞ","Ağac başı qiymət","0,30 ₼","hər ağac üçün","Görülən iş (fakt)","15 cərgə","axşam yazılan","Budanan / işlənən cərgələr","15 cərgə","cərgə 1-4, 9-15, 17-20","Ödənilən ağac","1 050 ağac","cərgələrin ağac sayından (dəqiq)","Ümumi iş haqqı","1 050 ağac × 0,30 ₼","315 ₼","MS-079 · verildi — kassadan çıxdı","Səhər: plan","Test","Axşam: fakt","15 cərgə · Ugurlu oldu","KİM — tapşırıq · məsuliyyət · icra · ödəniş","Məsul şəxs","Rəşad Hüseynov","işin üstündə duran","Səhər yazan","Elçin Şəfa","19.10.2026 18:58","Tamamlayan","Elçin Şəfa","20.10.2026 14:08","Tapşırıq verən","Rəşad Hüseynov","haqqı təsdiqləyən","İş haqqı · 315 ₼","Həmyəlidən gələnlər 4 nəfər","verildi — ödəyən: Elçin Şəfa · MS-079","İcra edənlər","Həmyəlidən gələnlər","4 nəfər · Kişi · işə görə","Bağla"],"buttons":["Bağla | rgb(255, 255, 255) rgb(51, 65, 85) pointer"],"inputs":[]}
+D Sİ-073: {"overlay":"rgba(15, 23, 42, 0.42) z60","card":"880x577 pad 0px 34px radius 16px maxH 765px","text":["Sİ-073 · 17.10.2026 · Suvarma","Alma bağı · 3-cü kvartal","tamamlandı","Səhər: plan","Aqronom tövsiyəsi AQ-006: Monilioz · Test derman 1 L/ha · fertiqasiya · Kuleksiz seher saatlarinda olmalidir","Axşam: fakt","44 cərgə · Is ugurla tamamlandi","KİM — tapşırıq · məsuliyyət · icra · ödəniş","Məsul şəxs","— yazılmayıb","işin üstündə duran","Səhər yazan","Elçin Şəfa","17.10.2026 13:11","Tamamlayan","Elçin Şəfa","17.10.2026 13:17","İcra edənlər","Bəxtiyar Vahabzadə","1 nəfər · aylıq maaşlı","Aylıq maaşlı — günəmuzd haqqı hesablanmır.","Su: Testtttt · 1 saat · 60 m³","MATERİAL SƏRFİ","Test derman — 1.84 litr","Bağla"],"buttons":["Bağla | rgb(255, 255, 255) rgb(51, 65, 85) pointer"],"inputs":[]}
+D Sİ-071: {"overlay":"rgba(15, 23, 42, 0.42) z60","card":"880x509 pad 0px 34px radius 16px maxH 765px","text":["Sİ-071 · 14.10.2026 · Ot biçini","Alma bağı · 1-ci kvartal","ləğv","Səhər: plan","Ot bicilecek","Axşam: fakt","Ləğv: 12edqwd","KİM — tapşırıq · məsuliyyət · icra · ödəniş","Məsul şəxs","— yazılmayıb","işin üstündə duran","Səhər yazan","Elçin Şəfa","14.10.2026 15:39","İcra edənlər","Həmyəlidən gələnlər","4 nəfər · Kişi · 25 ₼/gün","100 ₼","Günəmuzd haqqı","100 ₼","Bu iş həmin gün 2 kvartala bölünüb — bu kvartalın əmək payı: 50 ₼","Bağla"],"buttons":["Bağla | rgb(255, 255, 255) rgb(51, 65, 85) pointer"],"inputs":[]}
+D Sİ-064: "not reachable"
+D Sİ-079: "not reachable"
+D Sİ-076: "not reachable"
+D Sİ-087: "not reachable"
+D Sİ-093: "not reachable"
+D Sİ-085: "not reachable"
+D Sİ-058: "not reachable"
+D Sİ-083: "not reachable"
+C cancel button: 0

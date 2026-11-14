@@ -1219,3 +1219,11 @@ proto|app [width]`).
   Q103 a, Q106 a, Q107 a, Q108 a, Q109 a, Q110 a, Q111 a, Q112 a, Q113 a, Q114 a, Q116 a, Q117 a, Q20 a, Q23 a.
 - New work from the changed answers outside the group: Q104 b, Q105 c, Q96 b (task_plan.md Phase S «Owner answers
   2026-11-14»).
+
+### Q119 .. Q122 - group FW-19 + owner answers 2026-11-14 (question file docs/questions/fw19-owner-answers.md)
+
+- Added 2026-11-14 (session 22, «Group run order» step 2). Asked in Azerbaijani in the question file; the answers go
+  there. Defaults: Q119 a (KPI label «Ağac (tutum)» / «Trees (capacity)», confirms Q105 c), Q120 a (the Aqronom sees
+  field-work wages masked like the Operator, PF F-12 / Q27 b; the prototype shows them), Q121 a (the Operator gets the
+  monthly attendance sheet with the ₼ sums masked, a 7th slice; today it has the day card only, backend PF F-11),
+  Q122 a (a view role reads «Bu gün hələ yazılmayıb» without the hidden button's name; prototype P:1211, P:16889).
