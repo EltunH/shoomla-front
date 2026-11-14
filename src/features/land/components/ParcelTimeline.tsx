@@ -1,13 +1,16 @@
+import { useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import { ChevronRight } from 'lucide-react';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessageKey } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatNumber, formatQuantity } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { ErrorState, LoadingLabel, Skeleton, toast } from '@/shared/ui';
+import { landKeys } from '../api/landApi';
 import { useParcelTimelineQuery } from '../api/useLandQueries';
 import { useParcelTimelineStore } from '../store/useParcelTimelineStore';
-import type { Parcel, TimelineGroup, TimelineItem } from '../types';
+import type { Parcel, ParcelTimelinePage, TimelineGroup, TimelineItem } from '../types';
 
 // Dot colours by kind (P:10722, P:10731): structure, planting, loss, field work, harvest, cancelled line.
 const DOT = {
@@ -26,6 +29,12 @@ const GROUPS: { group: TimelineGroup; count: 'all' | 'fieldWork' | 'planting' | 
   { group: 'STRUCTURE', count: 'structure' },
 ];
 
+type TimelineData = InfiniteData<ParcelTimelinePage, number>;
+const firstPage = (data: TimelineData | undefined) =>
+  data && data.pages.length > 1
+    ? { pages: data.pages.slice(0, 1), pageParams: data.pageParams.slice(0, 1) }
+    : data;
+
 const range = (from: number, to: number) =>
   from === to ? String(from) : `${String(from)}–${String(to)}`;
 
@@ -39,6 +48,21 @@ export function ParcelTimeline({ parcel }: { parcel: Parcel }) {
   const { open, group, toggle, pick } = useParcelTimelineStore();
   const query = useParcelTimelineQuery(parcel.farmId, parcel.id, group);
   const more = useInFlight();
+  const queryClient = useQueryClient();
+  // Back to the first 15 (P:10737 `kvTlN: 15`): a chip pick, the active one too, and each new visit of the kvartal
+  // (owner Q116 a) drop the pages loaded with «Daha çox göstər» from the cache.
+  const { farmId, id: parcelId } = parcel;
+  const firstPageOnly = (key: readonly unknown[]) =>
+    queryClient.setQueriesData<TimelineData>({ queryKey: key }, firstPage);
+  useEffect(
+    () => () => {
+      queryClient.setQueriesData<TimelineData>(
+        { queryKey: landKeys.parcelTimeline(farmId, parcelId) },
+        firstPage,
+      );
+    },
+    [queryClient, farmId, parcelId],
+  );
 
   if (query.isPending) return <Skeleton className="h-[15px]" />;
   if (query.isError && !query.isFetchNextPageError) {
@@ -87,7 +111,10 @@ export function ParcelTimeline({ parcel }: { parcel: Parcel }) {
                 key={chip.group}
                 type="button"
                 aria-pressed={group === chip.group}
-                onClick={() => pick(chip.group)}
+                onClick={() => {
+                  firstPageOnly(landKeys.timeline(farmId, parcelId, chip.group));
+                  pick(chip.group);
+                }}
                 className={cn(
                   'min-h-9 cursor-pointer rounded-full border px-3 text-[11.5px] font-semibold',
                   group === chip.group
@@ -168,9 +195,18 @@ function TimelineRow({ item }: { item: TimelineItem }) {
         item.status === 'CANCELLED' ? DOT.cancelled : item.isHarvest ? DOT.harvest : DOT.fieldWork;
       title = [item.docNo, item.workType, t(`fieldWork.status.${item.status}`)].join(' · ');
       sub = join([
-        item.status === 'COMPLETED'
-          ? item.actualMilli !== null && formatQuantity(item.actualMilli, item.unit)
-          : item.planText !== null && t('land.history.plan', { text: item.planText }),
+        ...(item.status === 'COMPLETED'
+          ? [
+              item.actualMilli !== null &&
+                formatQuantity(item.actualMilli, item.unit) +
+                  (item.harvest.length > 0
+                    ? ` (${item.harvest.map((line) => `${line.varietyName} ${formatNumber(line.quantityGram / 1000)}`).join(', ')})`
+                    : ''),
+              item.note,
+              item.noMaterialReason !== null &&
+                t('land.history.noMaterial', { reason: item.noMaterialReason }),
+            ]
+          : [item.planText !== null && t('land.history.plan', { text: item.planText })]),
         item.crew
           .map((line) =>
             line.headcount === null

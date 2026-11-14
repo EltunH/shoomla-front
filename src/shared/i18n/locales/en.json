@@ -359,7 +359,8 @@
       "plan": "plan: {{text}}",
       "crew": "{{name}} {{n}} people",
       "more": "Show more ({{n}} left)",
-      "emptyFilter": "No events for this filter."
+      "emptyFilter": "No events for this filter.",
+      "noMaterial": "[no material: {{reason}}]"
     },
     "archive": {
       "title": "Archive it?",

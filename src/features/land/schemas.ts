@@ -212,6 +212,11 @@ export const timelineItemSchema = z.discriminatedUnion('kind', [
     actualMilli: z.number().int().nullable(),
     unit: z.string().nullable(),
     planText: z.string().nullable(),
+    /** Harvest split by sort of a completed harvest line (P:15238). */
+    harvest: z.array(z.object({ varietyName: z.string(), quantityGram: z.number().int() })),
+    /** Fact note and «Materialsız tamamla» reason of a completed line (P:15232-15233). */
+    note: z.string().nullable(),
+    noMaterialReason: z.string().nullable(),
     /** Day-wage lines with their headcount, staff by name (headcount null). */
     crew: z.array(z.object({ name: z.string(), headcount: z.number().int().nullable() })),
     materials: z.array(

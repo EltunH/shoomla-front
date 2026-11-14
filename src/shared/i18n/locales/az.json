@@ -359,7 +359,8 @@
       "plan": "plan: {{text}}",
       "crew": "{{name}} {{n}} nəfər",
       "more": "Daha çox göstər ({{n}} qalıb)",
-      "emptyFilter": "Bu süzgəcdə hadisə yoxdur."
+      "emptyFilter": "Bu süzgəcdə hadisə yoxdur.",
+      "noMaterial": "[materialsız: {{reason}}]"
     },
     "archive": {
       "title": "Arxivə göndərilsin?",

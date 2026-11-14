@@ -27,8 +27,10 @@ function useInvalidateFarm(farmId: string) {
       queryClient.invalidateQueries({ queryKey: materialKeys.farm(farmId) }),
       queryClient.invalidateQueries({ queryKey: materialKeys.farm(null) }),
       queryClient.invalidateQueries({ queryKey: financeKeys.all }),
-      // The kvartal «Tarixçə» lists the field work (AN-183).
-      queryClient.invalidateQueries({ queryKey: landKeys.timelines(farmId) }),
+      // The kvartal detail: «Tarixçə» lists the field work (AN-183), «Bu sezon su» sums the water (AN-181); the
+      // «Bütün bağlar» detail reads the parcel under the organisation key.
+      queryClient.invalidateQueries({ queryKey: landKeys.parcels(farmId) }),
+      queryClient.invalidateQueries({ queryKey: landKeys.org() }),
     ]);
 }
 

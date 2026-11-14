@@ -82,7 +82,7 @@ test('B-42: each kind of event has its title, sub-line, who, date and dot colour
     'Sİ-008 · İplə bağlama · tamamlandı | 420 metr · Elşən Quliyev, Rauf Hüseynov | 22.10.2026',
   );
   expect(texts).toContain(
-    'Sİ-007 · Məhsul yığımı · tamamlandı | 4 000 kq · Həmyəlidən gələnlər 8 nəfər | 20.10.2026',
+    'Sİ-007 · Məhsul yığımı · tamamlandı | 4 000 kq (Golden 3 000, Fuji 1 000) · Həmyəlidən gələnlər 8 nəfər | 20.10.2026',
   );
   expect(texts).toContain('Kvartal redaktə edildi | kiçik düzəliş | Elçin Şəfa | 05.10.2026');
   const f1k1 = db.parcels.find((parcel) => parcel.id === 'f1k1')!;
@@ -297,4 +297,111 @@ test('B-56: a field-material return adds no timeline event', async () => {
   await user.click(dialog.getByRole('button', { name: /Anbara qaytar/ }));
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   expect(await head(16)).toBeVisible();
+});
+
+// Gate land-b14d-b15 round 1.
+test('G-2: a completed line carries its fact note and the «materialsız» reason after the quantity (P:15232-15239)', async () => {
+  const entry = db.workEntries.find((item) => item.id === 'we-4')!;
+  entry.note = 'Ugurlu oldu';
+  entry.noMaterialReason = 'anbar boş';
+  await openTimeline();
+  expect(rowTexts()).toContain(
+    'Sİ-009 · Budama · tamamlandı | 5 cərgə · Ugurlu oldu · [materialsız: anbar boş] · Həmyəlidən gələnlər 3 nəfər, Göylərdən 2 nəfər | 25.10.2026',
+  );
+});
+
+test('G-1: the active chip again goes back to the first 15 (P:10737 kvTlN 15)', async () => {
+  const { user } = await openTimeline();
+  await user.click(more(1));
+  await waitFor(() => expect(rows()).toHaveLength(16));
+  await user.click(chip('Hamısı · 16'));
+  await waitFor(() => expect(rows()).toHaveLength(15));
+  expect(more(1)).toBeVisible();
+});
+
+test('G-1: another chip and back starts at the first 15', async () => {
+  const { user } = await openTimeline();
+  await user.click(more(1));
+  await waitFor(() => expect(rows()).toHaveLength(16));
+  await user.click(chip('Struktur · 3'));
+  await waitFor(() => expect(rows()).toHaveLength(3));
+  await user.click(chip('Hamısı · 16'));
+  await waitFor(() => expect(rows()).toHaveLength(15));
+  expect(more(1)).toBeVisible();
+});
+
+test('G-1: leaving the kvartal and coming back starts at the first 15 (Q116 a)', async () => {
+  const { user, router } = await openTimeline();
+  await user.click(more(1));
+  await waitFor(() => expect(rows()).toHaveLength(16));
+  await act(() => router.navigate(ROUTES.parcel('f1k3')));
+  await head(10);
+  await act(() => router.navigate(ROUTES.parcel('f1k1')));
+  await head(16);
+  await waitFor(() => expect(rows()).toHaveLength(15));
+  expect(more(1)).toBeVisible();
+});
+
+test('G-3: a field-work write refreshes the kvartal read («Bu sezon su») of one orchard and of «Bütün bağlar»', async () => {
+  const queryClient = createQueryClient();
+  const spy = vi.spyOn(queryClient, 'invalidateQueries');
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+  );
+  signInAs('sahib@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  const { result } = renderHook(() => useCancelMutation('f1'), { wrapper });
+  await act(() =>
+    result.current
+      .mutateAsync({ entry: db.workEntries.find((item) => item.id === 'we-10')!, reason: 'test' })
+      .catch(() => undefined),
+  );
+  const keys = spy.mock.calls.map(([filters]) => filters?.queryKey);
+  const covers = (key: readonly unknown[]) =>
+    keys.some(
+      (prefix) => prefix && key.slice(0, prefix.length).every((part, i) => part === prefix[i]),
+    );
+  expect(covers(landKeys.parcel('f1', 'f1k1'))).toBe(true);
+  expect(covers(landKeys.orgParcel('f1k1'))).toBe(true);
+});
+
+test('G-7: a planting and a loss with their creator show the who line (test-only answer; pin, not red first)', async () => {
+  server.use(
+    http.get(`${v1}/parcels/:id/timeline`, () =>
+      HttpResponse.json({
+        data: {
+          counts: { all: 2, fieldWork: 0, planting: 2, structure: 0 },
+          items: [
+            {
+              id: 'x1',
+              kind: 'LOSS',
+              date: '2026-07-22',
+              who: 'Elçin Şəfa',
+              varietyName: 'Fuji',
+              quantity: 280,
+              fromRow: 60,
+              toRow: 64,
+              reason: 'Quruma',
+              refilledOn: null,
+            },
+            {
+              id: 'x2',
+              kind: 'PLANTING',
+              date: '2026-03-15',
+              who: 'Elçin Şəfa',
+              varietyName: 'Golden',
+              rows: [{ fromRow: 60, toRow: 63 }],
+              typedTrees: 280,
+            },
+          ],
+          meta: { page: 1, limit: 15, total: 2, totalCapped: false },
+        },
+      }),
+    ),
+  );
+  await openTimeline('f1k1', 2);
+  expect(rowTexts()).toEqual([
+    'İtki · −280 Fuji | cərgə 60–64 · Quruma | Elçin Şəfa | 22.07.2026',
+    'Əkmə · Golden | cərgə 60–63 · 280 ağac | Elçin Şəfa | 15.03.2026',
+  ]);
 });

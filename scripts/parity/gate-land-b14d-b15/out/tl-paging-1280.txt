@@ -1,0 +1,16 @@
+P open: {"rows":15,"more":"Daha çox göstər (7 qalıb)"}
+P after more: {"rows":22,"more":null}
+P (a) active chip «Hamısı» again: {"rows":15,"more":"Daha çox göstər (7 qalıb)"}
+P more again: {"rows":22,"more":null}
+P chip Sahə işləri: {"rows":15,"more":"Daha çox göstər (1 qalıb)"}
+P (b) back to Hamısı: {"rows":15,"more":"Daha çox göstər (7 qalıb)"}
+P more once more: {"rows":22,"more":null}
+P other kvartal Alma 4-cü: {"rows":3,"more":null}
+P (c) back to Alma 1-ci: {"rows":22,"more":null}
+A open: {"rows":15,"more":"Daha çox göstər (1 qalıb)"}
+A after more: {"rows":16,"more":null}
+A (a) active chip «Hamısı» again: {"rows":16,"more":null}
+A chip Sahə işləri: {"rows":8,"more":null}
+A (b) back to Hamısı: {"rows":16,"more":null}
+A other kvartal f1k3: {"rows":10,"more":null}
+A (c) back to f1k1: {"rows":16,"more":null}

@@ -55,8 +55,10 @@ export const landKeys = {
     [...landKeys.parcels(farmId), 'list', status] as const,
   /** Under the parcels key, so a planting or parcel write refreshes it; field-work writes refresh `timelines`. */
   timelines: (farmId: string) => [...landKeys.parcels(farmId), 'timeline'] as const,
+  parcelTimeline: (farmId: string, parcelId: string) =>
+    [...landKeys.timelines(farmId), parcelId] as const,
   timeline: (farmId: string, parcelId: string, group: TimelineGroup) =>
-    [...landKeys.timelines(farmId), parcelId, group] as const,
+    [...landKeys.parcelTimeline(farmId, parcelId), group] as const,
   parcel: (farmId: string, parcelId: string) =>
     [...landKeys.parcels(farmId), 'detail', parcelId] as const,
   rows: (farmId: string, parcelId: string) =>

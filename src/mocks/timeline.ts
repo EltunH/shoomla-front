@@ -100,6 +100,12 @@ function events(parcel: Parcel): Event[] {
         actualMilli: entry.status === 'COMPLETED' ? entry.actualMilli : null,
         unit: task?.unit ?? null,
         planText: entry.planText && entry.planText !== '—' ? entry.planText : null,
+        harvest: entry.harvest.map(({ varietyId, quantityGram }) => ({
+          varietyName: varietyName(varietyId),
+          quantityGram,
+        })),
+        note: entry.note,
+        noMaterialReason: entry.noMaterialReason,
         crew,
         materials: entry.materials
           .filter((line) => line.quantityMilli > 0)
