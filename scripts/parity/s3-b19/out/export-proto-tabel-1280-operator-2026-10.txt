@@ -1,0 +1,13 @@
+farm: "Quba Bağı"
+month input: "2026-10"
+X0 header buttons: ["İmport 925,100 93x34 title=CSV faylından və ya Excel-dən yapışdırmaqla gətir","İxrac 1028,100 83x34 title=Bu tabın hesabatını CSV kimi çıxar","Yeni iş qeydi 1121,100 129x34 title="]
+X1 drawer: {"value":"tabel","options":["ziyan=Ziyan jurnalı (filtrə tabe)","fw=Sahə işləri jurnalı","anbar=Anbar balansı (materiallar + istinad bayrağı)","cilame=Çiləmə jurnalı (dərman/gübrə işləri — sertifikasiya)","kvartal=Kvartallar (sahə, ağac, sort, torpaq sahibi, icarə)","tabel=Davamiyyət tabeli (seçilmiş ay)"],"hint":"Davamiyyət tabeli (seçilmiş ay) — Quba Bağı (yuxarıda seçilmiş bağ) · 8 sətir. «İxrac et» faylı yükləyir.","box":"1280x900"}
+X2 Escape keeps drawer: true
+X3 hints per type: {"fw":"Sahə işləri jurnalı — Quba Bağı (yuxarıda seçilmiş bağ) · 29 sətir. «İxrac et» faylı yükləyir.","tabel":"Davamiyyət tabeli (seçilmiş ay) — Quba Bağı (yuxarıda seçilmiş bağ) · 8 sətir. «İxrac et» faylı yükləyir.","kvartal":"Kvartallar (sahə, ağac, sort, torpaq sahibi, icarə) — Quba Bağı (yuxarıda seçilmiş bağ) · 8 sətir. «İxrac et» faylı yükləyir."}
+X4 toasts / drawer open after a double click: [["✓\nCSV yükləndi — Excel-də açılır\n×"],false]
+X5 downloads from one double click: 1
+X6 file: {"name":"agri-davamiyyet-tabeli-2026-11-15.csv","bom":true,"crlf":true,"rows":8}
+X7 header: "\"Tarix\";\"Bağ\";\"Növ\";\"Ad / kateqoriya\";\"Cins\";\"Say\";\"Status\";\"Yazan\";\"Qeyd\""
+X8 first rows: ["\"01.10.2026\";\"Quba Bağı\";\"Aylıq işçi\";\"Bəxtiyar Vahabzadə\";\"\";\"1\";\"qüvvədə\";\"Elçin Şəfa\";\"\"","\"02.10.2026\";\"Quba Bağı\";\"Aylıq işçi\";\"Bəxtiyar Vahabzadə\";\"\";\"1\";\"qüvvədə\";\"Elçin Şəfa\";\"\"","\"06.10.2026\";\"Quba Bağı\";\"Aylıq işçi\";\"Bəxtiyar Vahabzadə\";\"\";\"1\";\"qüvvədə\";\"Elçin Şəfa\";\"\"","\"08.10.2026\";\"Quba Bağı\";\"Aylıq işçi\";\"Bəxtiyar Vahabzadə\";\"\";\"1\";\"qüvvədə\";\"Elçin Şəfa\";\"\""]
+X9 kinds: [["Aylıq işçi/qüvvədə",5],["Günəmuzd/qüvvədə",3]]
+X10 outside click keeps drawer: true

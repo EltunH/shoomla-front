@@ -1,0 +1,15 @@
+farm: "Bütün bağlar"
+X0 header buttons: ["İmport 925,100 93x34 title=CSV faylından və ya Excel-dən yapışdırmaqla gətir","İxrac 1028,100 83x34 title=Bu tabın hesabatını CSV kimi çıxar","Yeni iş qeydi 1121,100 129x34 title="]
+X1 drawer: {"value":"fw","options":["ziyan=Ziyan jurnalı (filtrə tabe)","fin=Maliyyə qeydləri (Gəlir/Məsrəf/Sərmayə/Kassa)","fw=Sahə işləri jurnalı","maya=Maya dəyəri cədvəli","mayaiz=Maya izahatı (qeyd-qeyd)","audit=Audit jurnalı","anbar=Anbar balansı (materiallar + istinad bayrağı)","cilame=Çiləmə jurnalı (dərman/gübrə işləri — sertifikasiya)","kvartal=Kvartallar (sahə, ağac, sort, torpaq sahibi, icarə)","tabel=Davamiyyət tabeli (seçilmiş ay)"],"hint":"Sahə işləri jurnalı — bütün bağlar · 56 sətir. «İxrac et» faylı yükləyir.","box":"1280x900"}
+X2 Escape keeps drawer: true
+X3 hints per type: {"fw":"Sahə işləri jurnalı — bütün bağlar · 56 sətir. «İxrac et» faylı yükləyir.","tabel":"Davamiyyət tabeli (seçilmiş ay) — bütün bağlar · 0 sətir. «İxrac et» faylı yükləyir.","kvartal":"Kvartallar (sahə, ağac, sort, torpaq sahibi, icarə) — bütün bağlar · 50 sətir. «İxrac et» faylı yükləyir."}
+X4 toasts / drawer open after a double click: [["✓\nCSV yükləndi — Excel-də açılır\n×"],false]
+X5 downloads from one double click: 1
+X6 file: {"name":"agri-sahe-isleri-2026-11-15.csv","bom":true,"crlf":true,"rows":56}
+X7 header: "\"Sənəd\";\"Tarix\";\"Bağ\";\"Kvartal\";\"İş\";\"Plan\";\"Fakt\";\"Status\";\"Briqada\""
+X8 first rows: ["\"Sİ-095\";\"28.08.2026\";\"QA-SEZON\";\"Alma bağı · 1-ci kvartal\";\"Məhsul yığımı\";\"QA-S yığım\";\"3600 kq (Fuji 3600)\";\"tamamlandı\";\"QA-S Yığımçılar 6 nəfər\"","\"Sİ-094\";\"20.06.2026\";\"QA-SEZON\";\"Gilas bağı · 1-ci kvartal\";\"Məhsul yığımı\";\"QA-S yığım\";\"3600 kq (QA-S Regina 2400, QA-S Kordia 1200)\";\"tamamlandı\";\"QA-S Yığımçılar 6 nəfər\"","\"Sİ-093\";\"25.08.2026\";\"QA-SEZON\";\"Alma bağı · 1-ci kvartal\";\"Məhsul yığımı\";\"QA-S yığım\";\"4000 kq (Golden 4000)\";\"tamamlandı\";\"QA-S Yığımçılar 10 nəfər\"","\"Sİ-092\";\"15.06.2026\";\"QA-SEZON\";\"Gilas bağı · 1-ci kvartal\";\"Məhsul yığımı\";\"QA-S yığım\";\"4000 kq (QA-S Regina 2500, QA-S Kordia 1500)\";\"tamamlandı\";\"QA-S Yığımçılar 6 nəfər\""]
+X9 statuses: [["tamamlandı",45],["ləğv",9],["yarımçıq",2]]
+X9 farms: [["QA-SEZON",21],["Quba Bağı",29],["QA-Bağ",6]]
+X9 cancelled / fact with split / empty plan: ["\"Sİ-085\";\"20.06.2026\";\"QA-SEZON\";\"Armud bağı · 2-ci kvartal\";\"Ot biçini\";\"QA-S\";\"Ləğv: QA-S yağış, iş təxirə salındı\";\"ləğv\";\"QA-S Qusar 3 nəfər\"","\"Sİ-095\";\"28.08.2026\";\"QA-SEZON\";\"Alma bağı · 1-ci kvartal\";\"Məhsul yığımı\";\"QA-S yığım\";\"3600 kq (Fuji 3600)\";\"tamamlandı\";\"QA-S Yığımçılar 6 nəfər\"",null]
+X9 order (first / last dates): ["28.08.2026","09.07.2026"]
+X10 outside click keeps drawer: true

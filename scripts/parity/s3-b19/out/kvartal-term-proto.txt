@@ -1,0 +1,3 @@
+page subtitle: "Bağlar, parsellar və onların sahəsi"
+drawer: {"option":"Kvartallar (sahə, ağac, sort, torpaq sahibi, icarə)","hint":"Kvartallar (sahə, ağac, sort, torpaq sahibi, icarə) — Quba Bağı (yuxarıda seçilmiş bağ) · 8 sətir. «İxrac et» faylı yükləyir."}
+file: {"name":"agri-kvartallar-2026-11-15.csv","header":"\"Bağ\";\"Kvartal\";\"Məhsul\";\"Sahə (ha)\";\"Cərgə\";\"Ağac (əkilmiş)\";\"Tutum (ağac)\";\"Sortlar\";\"Suvarma\";\"İstifadə\";\"Torpaq sahibi\";\"Müqavilə sahəsi (ha)\";\"İcarə haqqı (₼/ha)\";\"Status\"","first":"\"Quba Bağı\";\"1-ci kvartal\";\"Alma\";\"3,88\";\"84\";\"5925\";\"5880\";\"Fuji, Rozblov, Golden\";\"Damla\";\"Mülkiyyət\";\"AgroŞəfa MMC\";\"\";\"\";\"aktiv\""}

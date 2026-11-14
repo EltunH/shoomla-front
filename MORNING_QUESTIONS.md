@@ -1269,3 +1269,11 @@ proto|app [width]`).
   Azerbaijani case endings («Parseli», «Bloku», «Parsellər») cannot be built from the term alone. Choices: a) keep the
   literal word everywhere, as the prototype (built); b) per-term texts, which needs the inflected forms of each term
   from the orchard settings (backend AN). Default: a. Rows: inventory land-delete-archive-b17 I-2, I-15.
+
+### Q129 .. Q133 - group field work B19 + B20 2026-11-15 (question file docs/questions/fieldwork-b19-b20.md)
+
+- Added 2026-11-15 (session 27, «Group run order» step 2). Asked in Azerbaijani in the question file with Q127 and
+  Q128 again; the answers go there. Defaults: Q129 a (a cancelled wage record linked to a work entry is not shown in
+  «KİM»), Q130 a (the real completer of an observation), Q131 a (every role gets every non-money export type, as the
+  prototype and gate B10a G-1), Q132 a (literal «Kvartal» in the kvartal export), Q133 a (the kvartal export writes what
+  the detail shows, not the prototype's blanks).

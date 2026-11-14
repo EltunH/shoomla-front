@@ -1,0 +1,15 @@
+farm: "could not pick Quba Bağı"
+X0 header buttons: ["İmport 1064,100 93x34 title=CSV faylından və ya Excel-dən yapışdırmaqla gətir","İxrac 1167,100 83x34 title=Bu tabın hesabatını CSV kimi çıxar"]
+X1 drawer: {"value":"fw","options":["ziyan=Ziyan jurnalı (filtrə tabe)","fw=Sahə işləri jurnalı","anbar=Anbar balansı (materiallar + istinad bayrağı)","cilame=Çiləmə jurnalı (dərman/gübrə işləri — sertifikasiya)","kvartal=Kvartallar (sahə, ağac, sort, torpaq sahibi, icarə)","tabel=Davamiyyət tabeli (seçilmiş ay)"],"hint":"Sahə işləri jurnalı — Quba Bağı (yuxarıda seçilmiş bağ) · 29 sətir. «İxrac et» faylı yükləyir.","box":"1280x900"}
+X2 Escape keeps drawer: true
+X3 hints per type: {"fw":"Sahə işləri jurnalı — Quba Bağı (yuxarıda seçilmiş bağ) · 29 sətir. «İxrac et» faylı yükləyir.","tabel":"Davamiyyət tabeli (seçilmiş ay) — Quba Bağı (yuxarıda seçilmiş bağ) · 0 sətir. «İxrac et» faylı yükləyir.","kvartal":"Kvartallar (sahə, ağac, sort, torpaq sahibi, icarə) — Quba Bağı (yuxarıda seçilmiş bağ) · 8 sətir. «İxrac et» faylı yükləyir."}
+X4 toasts / drawer open after a double click: [["!\nRolunuz bu modulda YALNIZ BAXIR — dəyişiklik yazılmadı.\n×"],false]
+X5 downloads from one double click: 1
+X6 file: {"name":"agri-sahe-isleri-2026-11-15.csv","bom":true,"crlf":true,"rows":29}
+X7 header: "\"Sənəd\";\"Tarix\";\"Bağ\";\"Kvartal\";\"İş\";\"Plan\";\"Fakt\";\"Status\";\"Briqada\""
+X8 first rows: ["\"Sİ-074\";\"19.10.2026\";\"Quba Bağı\";\"Alma bağı · 1-ci kvartal\";\"Budama\";\"Test\";\"15 cərgə · Ugurlu oldu\";\"tamamlandı\";\"Həmyəlidən gələnlər 4 nəfər\"","\"Sİ-073\";\"17.10.2026\";\"Quba Bağı\";\"Alma bağı · 3-cü kvartal\";\"Suvarma\";\"Aqronom tövsiyəsi AQ-006: Monilioz · Test derman 1 L/ha · fertiqasiya · Kuleksiz seher saatlarinda olmalidir\";\"44 cərgə · Is ugurla tamamlandi\";\"tamamlandı\";\"Daimi briqada 1 nəfər\"","\"Sİ-071\";\"14.10.2026\";\"Quba Bağı\";\"Alma bağı · 1-ci kvartal\";\"Ot biçini\";\"Ot bicilecek\";\"Ləğv: 12edqwd\";\"ləğv\";\"Həmyəlidən gələnlər 4 nəfər\"","\"Sİ-072\";\"14.10.2026\";\"Quba Bağı\";\"Alma bağı · 2-ci kvartal\";\"Budama\";\"Ot bicilecek\";\"Ləğv: dwdqwd\";\"ləğv\";\"Həmyəlidən gələnlər 4 nəfər\""]
+X9 statuses: [["tamamlandı",19],["ləğv",8],["yarımçıq",2]]
+X9 farms: [["Quba Bağı",29]]
+X9 cancelled / fact with split / empty plan: ["\"Sİ-071\";\"14.10.2026\";\"Quba Bağı\";\"Alma bağı · 1-ci kvartal\";\"Ot biçini\";\"Ot bicilecek\";\"Ləğv: 12edqwd\";\"ləğv\";\"Həmyəlidən gələnlər 4 nəfər\"","\"Sİ-065\";\"23.09.2026\";\"Quba Bağı\";\"Şaftalı bağı · 2-ci kvartal\";\"Məhsul yığımı\";\"Test\";\"5 kq (Cresthaven 5)\";\"tamamlandı\";\"Daimi briqada 1 nəfər\"",null]
+X9 order (first / last dates): ["19.10.2026","09.07.2026"]
+X10 outside click keeps drawer: true

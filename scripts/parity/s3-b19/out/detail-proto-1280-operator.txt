@@ -1,0 +1,8 @@
+farm: "no «Bütün bağlar» option"
+Sİ-990: "row not in journal"
+Sİ-074 chips: ["Budama :: Budama","Alma bağı · 1-ci kvartal :: Alma bağı · 1-ci kvartal","cərgə 1-4 9-15 17-20 :: cərgə 1-4 9-15 17-20"]
+Sİ-074 detail: {"title":"Sİ-074 · 19.10.2026 · Budama | Alma bağı · 1-ci kvartal | tamamlandı","kim":["Məsul şəxs | Rəşad Hüseynov | işin üstündə duran","Səhər yazan | Elçin Şəfa | 19.10.2026 18:58","Tamamlayan | Elçin Şəfa | 20.10.2026 14:08","Tapşırıq verən | Rəşad Hüseynov | haqqı təsdiqləyən","İş haqqı · 315 ₼ | Həmyəlidən gələnlər 4 nəfər | verildi — ödəyən: Elçin Şəfa · MS-079","İcra edənlər | Həmyəlidən gələnlər\n4 nəfər · Kişi · işə görə"],"norm":null,"dose":null,"buttons":["Bağla"]}
+Sİ-049: "row not in journal"
+Sİ-093: "row not in journal"
+Sİ-087: "row not in journal"
+toasts: []

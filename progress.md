@@ -67,7 +67,7 @@ G-10 (row card «seksiya» literal next to the term), G-11 («≈ 0» flag, back
 Trial measure (third group): two rounds, 42 min 14 s for five slices. Lessons: a seed-only state (memo, archive) must be
 in the seed before the gate (DoD 5), not only reached by unit-test `db` edits; Playwright refuses to click an
 `aria-disabled` button (use `force` in live scripts); a `transition-colors` button must be read after the transition.
-NEXT: the next group from `docs/inventory/drafts/A4-group-b-status.md` / `task_plan.md` Phase S (propose to the owner
+After the group: audit status pass `docs/inventory/drafts/A4-group-b-open-2026-11-15.md` (80 rows: built 65, partly 3, open 12); next group field work B19 + B20 step 1 done (five drafts, live runs `scripts/parity/s3-b19/out/`; the mock export readers leave out AGRONOMIST, `src/mocks/handlers/exports.ts:21`; seed lacks below-norm / dose and author data), step 2 question file `docs/questions/fieldwork-b19-b20.md` (Q129 .. Q133 + Q127, Q128), WAITING for the owner's answers. Old NEXT note: the next group from `docs/inventory/drafts/A4-group-b-status.md` / `task_plan.md` Phase S (propose to the owner
 by «Group run order»: inventories + prototype live runs, one question file).
 
 SESSION 26 ENDED (2026-11-14, stopped at the context rule at the slice boundary after B16b; all committed and

@@ -1,0 +1,6 @@
+/field-work url: "/field-work"
+/field-work header: ["İmport 93x34 disabled","İxrac 83x34 disabled"]
+/field-work İxrac tooltip: []
+/orchards url: "/orchards"
+/orchards header: ["Filtr 74x34"]
+materials İxrac: "absent or disabled"

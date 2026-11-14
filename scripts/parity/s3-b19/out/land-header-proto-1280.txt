@@ -1,0 +1,4 @@
+list head: {"buttons":["Filtr","İxrac","Kvartal əlavə et"],"screens":["Bağ","1","Kvartal","8","Ümumi sahə","21,3 ha"]}
+kvartal detail head: {"buttons":["Filtr","İxrac","Kvartal əlavə et"],"screens":["›","1-ci kvartal","1-ci kvartal · Alma","Əkmə qeyd et","Redaktə","Sil"]}
+detail export hint: "Kvartallar (sahə, ağac, sort, torpaq sahibi, icarə) — Quba Bağı (yuxarıda seçilmiş bağ) · 8 sətir. «İxrac et» faylı yükləyir."
+row detail head: {"buttons":["Filtr","İxrac","Kvartal əlavə et"],"screens":["›","1-ci kvartal","›","Cərgə 1","1-ci kvartal · Alma","Əkmə qeyd et"]}

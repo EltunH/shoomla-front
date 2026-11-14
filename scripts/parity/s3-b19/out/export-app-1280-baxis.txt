@@ -1,0 +1,9 @@
+/field-work url: "/field-work"
+/field-work header: ["İmport 93x34 disabled","İxrac 83x34 disabled"]
+/field-work İxrac tooltip: []
+/orchards url: "/orchards"
+/orchards header: ["Filtr 74x34"]
+drawer options: ["ziyan=Ziyan jurnalı (filtrə tabe)","fin=Maliyyə qeydləri (Gəlir/Məsrəf/Sərmayə/Kassa)","fw=Sahə işləri jurnalı","maya=Maya dəyəri cədvəli","mayaiz=Maya izahatı (qeyd-qeyd)","audit=Audit jurnalı","anbar=Anbar balansı (materiallar + istinad bayrağı)","cilame=Çiləmə jurnalı (dərman/gübrə işləri — sertifikasiya)","kvartal=Kvartallar (sahə, ağac, sort, torpaq sahibi, icarə)","tabel=Davamiyyət tabeli (seçilmiş ay)"]
+type fw: {"text":["Hesabat ixracı","Sistem mövcud datadan hesabatı özü çıxarır","Hesabat tipi","Ziyan jurnalı (filtrə tabe)","Maliyyə qeydləri (Gəlir/Məsrəf/Sərmayə/Kassa)","Sahə işləri jurnalı","Maya dəyəri cədvəli","Maya izahatı (qeyd-qeyd)"],"download":["disabled"]}
+type tabel: {"text":["Hesabat ixracı","Sistem mövcud datadan hesabatı özü çıxarır","Hesabat tipi","Ziyan jurnalı (filtrə tabe)","Maliyyə qeydləri (Gəlir/Məsrəf/Sərmayə/Kassa)","Sahə işləri jurnalı","Maya dəyəri cədvəli","Maya izahatı (qeyd-qeyd)"],"download":["disabled"]}
+type kvartal: {"text":["Hesabat ixracı","Sistem mövcud datadan hesabatı özü çıxarır","Hesabat tipi","Ziyan jurnalı (filtrə tabe)","Maliyyə qeydləri (Gəlir/Məsrəf/Sərmayə/Kassa)","Sahə işləri jurnalı","Maya dəyəri cədvəli","Maya izahatı (qeyd-qeyd)"],"download":["disabled"]}
