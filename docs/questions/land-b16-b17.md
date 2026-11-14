@@ -2,6 +2,9 @@
 
 Yazılıb: 2026-11-14 («Group run order», repo `CLAUDE.md`). Cavabları yalnız bu faylda gözləyirəm.
 
+Cavablar (sahib 2026-11-14): bütün «Cavab:» sətirləri boş qaldı = default: Q123 a, Q124 a, Q125 a, Q126 a. Qeyd:
+`MORNING_QUESTIONS.md` «Owner answers 2026-11-14 (B16 group)».
+
 Necə cavablamalı: hər sualın altındakı «Cavab:» sətrinə hərf (a / b / c) və ya öz sözlərinizi yazın. Boş qalan sətir =
 default qəbul olunur.
 

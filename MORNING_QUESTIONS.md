@@ -1238,10 +1238,17 @@ proto|app [width]`).
   the Operator gets the monthly attendance sheet with the ₼ sums masked (7th slice of the group); a view role reads
   «Bu gün hələ yazılmayıb» on the attendance today card.
 
-### Q123 .. Q126 - group B16 + B14c + B17 2026-11-14 (question file docs/questions/land-b16-b17.md)
+### Q123 .. Q126 - group B16 + B14c + B17 2026-11-14 (question file docs/questions/land-b16-b17.md) - ANSWERED 2026-11-14 (a)
 
 - Added 2026-11-14 (session 24, «Group run order» step 2). Asked in Azerbaijani in the question file; the answers go
   there. Defaults: Q123 a (all five slices in one group, one gate), Q124 a (the row card's «boş — əkmə qeyd et» fills
   that section on this row only; the prototype fills rows 1 .. last, P:10775), Q125 a (view roles and «Bütün bağlar»
   keep the empty-section / «sortsuz» text without the write button), Q126 a (a hard delete toasts «{product} bağı ·
   {label} silindi.»; the prototype only «Yadda saxlanıldı», P:13245-13251).
+
+### Owner answers 2026-11-14 (B16 group, question file docs/questions/land-b16-b17.md)
+
+- Every answer line left empty = default: Q123 a (B16a, B16b, B16c, B14c, B17 in one group, one gate), Q124 a (the
+  row card chip «boş — əkmə qeyd et» fills that section on this row only), Q125 a (view roles and «Bütün bağlar»
+  keep the empty-section / «sortsuz» text without the write part), Q126 a (a hard delete toasts «{product} bağı ·
+  {label} silindi.»).

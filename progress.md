@@ -53,8 +53,9 @@
 
 ## RESUME HERE (next session)
 
-SESSION 24 (2026-11-14): group B16 + B14c + B17 (kvartal detail), «Group run order» steps 1-2 done, WAITING for the
-owner's answers in `docs/questions/land-b16-b17.md` (Q123 .. Q126, defaults a; no older question open). Five inventory
+SESSION 24 ENDED (2026-11-14, stopped at the context rule at a slice boundary, before any build; all committed and
+pushed). Owner answered `docs/questions/land-b16-b17.md`: every line empty = default, Q123 a, Q124 a, Q125 a, Q126 a.
+Group B16 + B14c + B17 (kvartal detail), «Group run order» steps 1-2 done. Five inventory
 drafts in `docs/inventory/drafts/`: `land-rows-list-b16a.md` (17 rows), `land-row-detail-b16b.md` (18),
 `land-row-detail-b16c.md` (15), `land-rows-ring-b14c.md` (6), `land-delete-archive-b17.md` (20); each passes
 `node scripts/check-inventory.mjs` except the expected draft / «to build» / no-gate items. Prototype live runs
@@ -62,7 +63,7 @@ drafts in `docs/inventory/drafts/`: `land-rows-list-b16a.md` (17 rows), `land-ro
 `s3-b16/proto-extra.mjs 1280`: view role qa-baxis sees every write button and gets a false «arxivə göndərildi» toast;
 the row card chip fills rows 1 .. 65). The 390 runs stopped (the header search is hidden at 390): re-run from the list
 cards in the build's own live run. API_NEEDS: AN-17 and AN-19 extended with inferred shapes, new AN-188 (row detail
-read), AN-189 (row material share). Nothing in `src/` changed. NEXT: read the answers, then build B16a, B16b, B16c,
+read), AN-189 (row material share). Nothing in `src/` changed. NEXT (step 3): build B16a, B16b, B16c,
 B14c, B17 in that order without stops (behaviour table, red-first tests, own live run 1280 / 390, commit each), one
 e2e, one group gate `docs/inventory/gates/land-b16-b17.md`, one push, one wiki ingest, one report.
 

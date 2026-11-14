@@ -10,6 +10,12 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
+**Latest (2026-11-14, session 24): group B16 + B14c + B17 prepared, build next.** Five inventory drafts (rows
+list B16a, row detail B16b / B16c, finder ring B14c, delete / archive B17) in repo `docs/inventory/drafts/`, owner
+answers Q123 .. Q126 all default a (`docs/questions/land-b16-b17.md`), API needs AN-17 / AN-19 extended, AN-188,
+AN-189 ([[Orchards and Land]]). NEXT: build the five slices without stops, then one e2e, one group gate, one push,
+one wiki ingest (repo `progress.md` «RESUME HERE»).
+
 **Latest (2026-11-14, session 23): group FW-19 + owner answers COMPLETE.** FW-19a Aqronom reads «Sahə işləri»
 (view, AN-184), FW-19b Operator cancels a pending plan (AN-185), FW-19c attendance tab for Baxış / Aqronom (AN-186),
 FW-19d Operator month sheet ₼ masked (AN-187), Q104 b ledger scrolls inside its panel below 1144 px, Q119 a KPI label
