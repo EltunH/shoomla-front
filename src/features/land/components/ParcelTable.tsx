@@ -143,7 +143,9 @@ export function ParcelTable({ sections, onMore }: LedgerProps) {
   const { t } = useTranslation();
   const { level2 } = useTerm();
   return (
-    <div role="table">
+    // The grid minimum (744 track + 70 gap + 32 padding): rows keep their lines and fills whole while the panel
+    // scrolls sideways (owner Q104 b).
+    <div role="table" className="min-w-[846px]">
       <div role="rowgroup">
         <div role="row" className={`${GRID} border-b border-hairline bg-canvas`}>
           <span role="columnheader" className={TH}>

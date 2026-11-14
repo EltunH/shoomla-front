@@ -140,7 +140,9 @@ export function ParcelList({ kpis, farms, isAllFarms, onCreate }: ParcelListProp
         </div>
         <Fragment key="kpis">{kpis}</Fragment>
         <Card className="hidden md:block">
-          <ParcelTable {...listProps} />
+          <div className="overflow-x-auto">
+            <ParcelTable {...listProps} />
+          </div>
         </Card>
       </>
     );
@@ -151,8 +153,9 @@ export function ParcelList({ kpis, farms, isAllFarms, onCreate }: ParcelListProp
       <Fragment key="kpis">{kpis}</Fragment>
       {/* The phone list has no outer panel in the prototype; only the desktop ledger is framed. */}
       <Card className="max-md:overflow-visible max-md:rounded-none max-md:border-0 max-md:bg-transparent">
-        {/* Below ~1128px the grid's minimum (830) is wider than the panel; the prototype box clips it (P:778). */}
-        <div className="hidden overflow-hidden md:block">
+        {/* Below ~1128px the grid's minimum is wider than the panel; the prototype box clips it (P:778), the app
+            scrolls sideways inside the panel so every column stays reachable (owner Q104 b). */}
+        <div className="hidden overflow-x-auto md:block">
           <ParcelTable {...listProps} />
         </div>
         <div className="md:hidden">

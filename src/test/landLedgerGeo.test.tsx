@@ -134,11 +134,22 @@ test('gate G-3 (owner LND-27): Aqronom gets the «Aç» caret header as every ro
   expect((await findTable()).querySelectorAll('[role="columnheader"]')[7]).toHaveTextContent('Aç');
 });
 
-test('gate G-2, G-4: the ledger panel clips the grid like the prototype box; rows have no hover paint', async () => {
+// Owner Q104 b (2026-11-14, docs/inventory/drafts/land-ledger-scroll.md): below ~1128 px the panel scrolls sideways
+// instead of clipping like the prototype box (P:778); the table keeps the grid minimum, 744 track + 70 gap + 32 padding.
+test('Q104 b B-1, B-2, gate G-4: the ledger box scrolls sideways at the grid minimum; rows have no hover paint', async () => {
   signInAs('sahib@shoomla.az');
   renderApp(MODULE_PATHS.orchards);
   const table = await findTable();
-  expect(table.parentElement).toHaveClass('overflow-hidden');
-  expect(table.parentElement).not.toHaveClass('overflow-x-auto');
+  expect(table.parentElement).toHaveClass('overflow-x-auto');
+  expect(table.parentElement).not.toHaveClass('overflow-hidden');
+  expect(table).toHaveClass('min-w-[846px]');
   expect(rowOf(table, '1-ci kvartal')).not.toHaveClass('hover:bg-canvas');
+});
+
+test('Q104 b B-4: the empty orchard header-only ledger sits in the same scroll box', async () => {
+  signInAs('yeni@shoomla.az');
+  renderApp(MODULE_PATHS.orchards);
+  const table = await findTable();
+  expect(table.parentElement).toHaveClass('overflow-x-auto');
+  expect(table).toHaveClass('min-w-[846px]');
 });

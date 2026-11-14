@@ -1,0 +1,31 @@
+sahib@shoomla.az 820: box auto client 522 scroll 846 bar 0 | table 846 header row 846
+    after scroll: left 324; «Suvarma» right 743 box right 789 visible true; header bg rgb(248, 250, 252) right 789
+    document 820 / 820
+sahib@shoomla.az 900: box auto client 602 scroll 846 bar 0 | table 846 header row 846
+    after scroll: left 244; «Suvarma» right 823 box right 869 visible true; header bg rgb(248, 250, 252) right 869
+    document 900 / 900
+sahib@shoomla.az 1024: box auto client 726 scroll 846 bar 0 | table 846 header row 846
+    after scroll: left 120; «Suvarma» right 947 box right 993 visible true; header bg rgb(248, 250, 252) right 993
+    document 1024 / 1024
+sahib@shoomla.az 1127: box auto client 829 scroll 846 bar 0 | table 846 header row 846
+    after scroll: left 17; «Suvarma» right 1050 box right 1096 visible true; header bg rgb(248, 250, 252) right 1096
+    document 1127 / 1127
+sahib@shoomla.az 1128: box auto client 830 scroll 846 bar 0 | table 846 header row 846
+    after scroll: left 16; «Suvarma» right 1051 box right 1097 visible true; header bg rgb(248, 250, 252) right 1097
+    document 1128 / 1128
+sahib@shoomla.az 1280: box auto client 982 scroll 982 bar 0 | table 982 header row 982
+    after scroll: left 0; «Suvarma» right 1203 box right 1249 visible true; header bg rgb(248, 250, 252) right 1249
+    document 1280 / 1280
+yeni@shoomla.az 900: box auto client 602 scroll 846 bar 0 | table 846 header row 846
+    after scroll: left 244; «Suvarma» right 823 box right 869 visible true; header bg rgb(248, 250, 252) right 869
+    document 900 / 900
+yeni@shoomla.az 1024: box auto client 726 scroll 846 bar 0 | table 846 header row 846
+    after scroll: left 120; «Suvarma» right 947 box right 993 visible true; header bg rgb(248, 250, 252) right 993
+    document 1024 / 1024
+yeni@shoomla.az 1280: box auto client 982 scroll 982 bar 0 | table 982 header row 982
+    after scroll: left 0; «Suvarma» right 1203 box right 1249 visible true; header bg rgb(248, 250, 252) right 1249
+    document 1280 / 1280
+teskilat@shoomla.az 1024: box auto client 726 scroll 846 bar 0 | table 846 header row 846
+    after scroll: left 120; «Suvarma» right 947 box right 993 visible true; header bg rgb(248, 250, 252) right 993
+    document 1024 / 1024
+sahib@shoomla.az 390: no visible ledger
