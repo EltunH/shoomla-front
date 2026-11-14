@@ -53,6 +53,16 @@
 
 ## RESUME HERE (next session)
 
+SESSION 21 (2026-11-14): group B14d + B15a .. B15d COMPLETE. B15d built `6fce7c0` (merged «Tarixçə» from AN-183
+`GET /v1/parcels/{id}/timeline`, `src/features/land/components/ParcelTimeline.tsx`, store `useParcelTimelineStore`,
+mock `src/mocks/timeline.ts`; `ParcelHistory` and `/history` gone; tests `src/test/landTimeline.test.tsx` 28). e2e by
+hand 42/42. Group gate `docs/inventory/gates/land-b14d-b15.md`: round 1 fail 11 min 28 s (G-1 paging, G-2 fact text,
+G-3 refresh; fixes `a263d64`), round 2 fail 19 min 8 s (G-9 caused by the G-1 fix, G-10 water fact; closeout
+`26ee40a`, `land-b14d-b15.closeout.md` Result: closed). Five inventories complete in `docs/inventory/`. New owner
+question Q118 (one toast after a field-material write, default a). Pushed with the pre-push verify + e2e. NEXT: the
+next S3 group from `task_plan.md` Phase S (B14c detail ring with B16, Q113; FW-19), group run order again (two rounds
+were enough).
+
 SESSION 20 ENDED (2026-11-14, stopped at the context rule after B15c; nothing half-built, all committed and pushed).
 Group B14d + B15a .. B15d step 3: B14d, B15a, B15b, B15c built; B15d left. NEXT: B15d from
 `docs/inventory/drafts/land-detail-cells-b15d.md` (merged «Tarixçə», AN-183 `GET /v1/parcels/{id}/timeline?group&page`

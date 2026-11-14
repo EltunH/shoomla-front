@@ -577,10 +577,10 @@ Logic.md`, `Materials Tara Modals Logic.md`), one inventory + gate per slice:
      prototype live runs of all five, (2) one question file `docs/questions/land-b14d-b15.md`, wait for the owner's
      answers there, (3) the five slices built one after another (per slice: behaviour table, red tests, own live run
      1280 / 390, commit), (4) one e2e by hand, one gate `docs/inventory/gates/land-b14d-b15.md` (two rounds at most),
-     one push, one wiki ingest, one report with the gate wall time. Answers in (2026-11-14: Q115 b, rest of the group default). Status: in_progress (step 3, building: B14d `5272c20` and B15a `dfbda8c` built 2026-11-14 session 19; B15b `36952f1` and B15c `1c18ba5` built 2026-11-14 session 20; B15d next)
+     one push, one wiki ingest, one report with the gate wall time. Answers in (2026-11-14: Q115 b, rest of the group default). Status: complete 2026-11-14 (B14d `5272c20`, B15a `dfbda8c`, B15b `36952f1`, B15c `1c18ba5`, B15d `6fce7c0`; one e2e 42/42; gate 2 rounds + closeout `26ee40a` (round 1 11 min 28 s, round 2 19 min 8 s); round 1 fixes `a263d64`; five inventories complete; trial: two rounds were enough, so the next group may keep the group gate)
    - B15 kvartal detail cells, field materials and the timeline (LND-05, LND-06, LND-16, LND-17; draft
      `docs/inventory/drafts/land-detail-cells.md`, split into B15a field cells and lease basis, B15b field materials
-     list and return, B15c «Yararsız» Ziyan / Maya, B15d merged «Tarixçə»; AN-179 .. AN-183). Status: pending
+     list and return, B15c «Yararsız» Ziyan / Maya, B15d merged «Tarixçə»; AN-179 .. AN-183). Status: complete 2026-11-14 (group gate above)
    - FW-19 Aqronom sees «Sahə işləri» (view); Operator may cancel a pending plan; Baxış sees the attendance tab (owner
      answer `docs/OWNER_QUESTIONS_2026-11-03.md:443`, replaces the Q21 default; found 2026-11-14 missing from every
      plan file, as LND-27 was). After the group B14d + B15; its own inventory first. Status: pending

@@ -1324,3 +1324,20 @@ Back to [[index]].
   test at the end, was rejected on the measured times and the audit history). Trial group: B14d + B15a .. B15d.
   At about 50 % context the builder reaches a clean point, syncs and hands over the next prompt.
   [[Working Rules]] 6b; repo `CLAUDE.md`, `docs/process/PARITY_GATE.md` point 8.
+
+## [2026-11-14] build | S3 group B14d + B15a .. B15d (first group gate)
+
+- Session 21: B15d built `6fce7c0` (merged «Tarixçə», AN-183 mocked, 20 tests red first; own live run 1280 / 390 found
+  the rows 1px short: the prototype's `margin-top:1px` on the sub and who lines, fixed). Five inventories moved to
+  `docs/inventory/`; e2e by hand 42/42.
+- One group gate `docs/inventory/gates/land-b14d-b15.md`: round 1 fail (11 min 28 s): G-1 bug paging kept after a chip
+  or a new visit, G-2 bug the completed line's fact text (harvest split, note, «materialsız», P:15232-15238), G-3 risk
+  «Bu sezon su» not refreshed after a field-work write, G-4 .. G-8 doc nits (Q118 filed for the toast). Fixed `a263d64`.
+  Round 2 fail (19 min 8 s): G-1 .. G-6 fixed; G-9 bug caused by the G-1 fix (a `setQueriesData` write marked the data
+  fresh and dropped the pending refresh), G-10 bug the water-fact write path, G-11, G-12 doc nits. Closed in the
+  closeout `26ee40a` (red-first tests, the gate's round 2 scripts re-run on the app).
+- Trial measure («Group run order»): one gate of two rounds (30 min 36 s) for five slices, against about 20 min per
+  round per slice before; two rounds were enough, so the group gate may stay.
+- Lessons: a cache trim with `setQueryData` clears an invalidation (reset instead); an inventory written before the
+  build keeps pre-build references until the builder rewrites them (B14d had eight stale rows); test helpers that
+  strip NBSP need real ` ` escapes (the Write tool turned them into plain spaces).

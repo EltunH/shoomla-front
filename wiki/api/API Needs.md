@@ -354,4 +354,5 @@ Full rows: repo `docs/API_NEEDS.md`.
   B14d.
 - Drafted for B15 (`docs/inventory/drafts/land-detail-cells.md`), rows not yet in repo `docs/API_NEEDS.md`: AN-179
   lease basis fields, AN-180 `waterSources`, AN-181 `seasonWater`, AN-182 field-material records and writes of a
-  kvartal (extends AN-87), AN-183 the merged kvartal timeline.
+  kvartal (extends AN-87), AN-183 the merged kvartal timeline. All five are mocked and read by the app since the
+  group B14d + B15 (2026-11-14); AN-183 FIELD_WORK items carry `harvest`, `note`, `noMaterialReason` (gate G-2).

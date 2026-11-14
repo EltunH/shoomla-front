@@ -341,6 +341,28 @@ buttons «İmtina» / «Arxivə göndər». Sends `PATCH status ARCHIVED`, toast
 Source: `src/features/land/components/ParcelDetailView.tsx`, `ParcelAttributes.tsx`, `ParcelHistory.tsx`,
 `ParcelRowGroups.tsx`, `ArchiveParcelDialog.tsx`, `src/pages/ParcelPage.tsx`, `docs/design/LAND_SPEC.md` 2.2-2.3, 3.3.
 
+### Group B14d + B15 (2026-11-14): Aqronom reads, detail cells, field materials, merged «Tarixçə»
+
+- B14d (LND-27, AN-178): Aqronom reads the whole land module like the Viewer (KPI row, summaries, ledger and card
+  links, archive, lakes, finder links, the detail); `LIST_ONLY`, `canOpenDetail`, `canSeeRollup` removed.
+- B15a: cells «Sıxlıq · bar ili», «Su mənbəyi», «Bu sezon su» (link only with the irrigation module, Q115 b),
+  «Yaradan», the lease fee and «illik ≈ …» with the contract-area warning (AN-179 .. AN-181).
+- B15b / B15c: «Sahədəki materiallar · N qeyd» through the page slot `fieldMaterials` (materials feature, AN-182):
+  «Anbara qaytar» and «Yararsız» with the Ziyan / Maya choice and the lock toast; one success toast (Q118 open,
+  default a).
+- B15d (LND-17, AN-183): `ParcelTimeline` replaces `ParcelHistory`: one timeline of structure rows (AN-133 note),
+  plantings, losses and field work (status label, actual with harvest split, fact note and «[materialsız: …]», plan,
+  crew, materials), chips «Hamısı / Sahə işləri / Əkmə & itki / Struktur · N» with backend counts, 15 per page with
+  «Daha çox göstər (N qalıb)», «Bu süzgəcdə hadisə yoxdur.», dot colours by kind. Open flag and filter in
+  `useParcelTimelineStore` for the session (Q116 a); a chip pick and a new visit reset a multi-page cache to the first
+  15 with `resetQueries` (a cache write would drop a pending refresh, gate G-9); every reader sees every kind (Q117 a).
+  Field-work writes (water fact included) refresh `landKeys.parcels(farmId)` and `landKeys.org()`.
+- Mock: `src/mocks/timeline.ts`, `GET /v1/parcels/:id/timeline` (the old `/history` read is gone); seed creation
+  notes on every parcel and two edits on f1k1 (16 events, two pages).
+- Tests: `landAqronomReads`, `landDetailCellsA`, `landFieldMaterials`, `landTimeline` (28). Inventories
+  `docs/inventory/land-aqronom-reads.md`, `land-detail-cells-b15a.md` .. `-b15d.md`; gate
+  `docs/inventory/gates/land-b14d-b15.md` + closeout.
+
 ## F1 - kvartal wizard (create and edit)
 
 Rebuilt in phase A3 (LND-02, 2026-11-04) from the screen inventory `docs/inventory/land-parcel-wizard.md` (156 rows,
