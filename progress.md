@@ -53,6 +53,16 @@
 
 ## RESUME HERE (next session)
 
+SESSION 18 ENDED (2026-11-14, stopped at the context rule before B14d; nothing half-built, `src/` untouched, all
+pushed). Owner answered the question file `docs/questions/land-b14d-b15.md` (on the «Default» lines): Q115 b, Q104 b,
+Q105 c, Q96 b changed, every other open question default a (`MORNING_QUESTIONS.md` «Owner answers 2026-11-14»). NEXT:
+step 3 of the group: build B14d from `docs/inventory/drafts/land-aqronom-reads.md` (behaviour table B-1 .. B-16, red
+tests first; mock AN-178 opens the land reads and `plantings/parcel-summary` to AGRONOMIST; remove `LIST_ONLY`,
+`canOpenDetail`, `canSeeRollup`; «Sortlar» on the detail for every role that reads it, `src/pages/ParcelPage.tsx:20`;
+rewrite `src/test/landListTotals.test.tsx:97` and the Q98 comments), then B15a (Q115 b) .. B15d from
+`docs/inventory/drafts/land-detail-cells-b15a.md` .. `-b15d.md` without stops, then one e2e, one gate, one push.
+Lesson: an owner question file is Azerbaijani and carries every open question (memory owner-question-file-format).
+
 Latest (2026-11-14, session 18, group B14d + B15 step 1 done, WAITING for the owner): inventories and prototype live
 runs of all five slices are written, nothing in `src/` changed. B14d `docs/inventory/drafts/land-aqronom-reads.md`
 (prototype qa-aqronom = qa-baxis line for line inside the land module at 1280 / 390, scripts
