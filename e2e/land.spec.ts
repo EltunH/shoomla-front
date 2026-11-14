@@ -15,7 +15,9 @@ test('owner opens a parcel from the land list', async ({ page, isMobile }) => {
   await list.getByRole('link', { name: /2-ci kvartal/ }).click();
 
   await expect(page.getByRole('heading', { name: /2-ci kvartal · Alma/ })).toBeVisible();
-  await expect(page.getByText('Cərgə 1–60')).toBeVisible();
+  // One line per row since S3 B16a (rows card «Cərgələr → sort», AN-19).
+  await expect(page.getByTestId('row-line').first()).toContainText('Cərgə 1');
+  await expect(page.getByTestId('row-line')).toHaveCount(60);
 });
 
 async function openWizard(page: Page) {
