@@ -2,6 +2,10 @@
 
 Yazılıb: 2026-11-14 («Group run order», repo `CLAUDE.md`). Cavabları yalnız bu faylda gözləyirəm.
 
+Cavablar (sahib 2026-11-14, «Default» sətrlərində): dəyişdirilən default-lar Q115 b, Q104 b, Q105 c, Q96 b; qalan
+hamısı default (a). Qeyd: `MORNING_QUESTIONS.md` «Owner answers 2026-11-14». Q105 c üçün etiket yazılmayıb: təklif
+«Ağac (tutum)», həmin slice qurulanda təsdiqlənəcək.
+
 Necə cavablamalı: hər sualın altındakı «Cavab:» sətrinə hərf (a / b / c) və ya öz sözlərinizi yazın. Boş qalan sətir =
 default qalır. Hər sualda «indi» yazılan default app-də artıq tətbiq olunub; cavabınız onu təsdiqləyir və ya dəyişir.
 
@@ -30,7 +34,7 @@ Bölmələr:
     səhifəsinə düşür, prototiplə eyni nəticə);
   - b) link yalnız suvarma modulu olan rollara, digərlərinə adi mətn;
   - c) modul yaranana qədər hamıya adi mətn.
-- Default: a.
+- Default: b.
 - Cavab:
 
 ### Q116 - kvartaldan kvartala keçəndə detal nəyi yadda saxlayır (B15b, B15d)
@@ -119,7 +123,7 @@ Bölmələr:
   əlçatmazdır.
 - Variantlar: a) prototip kimi kəsilir; b) panel öz içində yana sürüşür (bütün sütunlar əlçatan); c) bu enlikdən aşağı
   telefon kartları göstərilir.
-- Default (indi): a.
+- Default (indi): b.
 - Cavab:
 
 ### Q105 - «Ümumi ağac (tutum)» KPI kartı dar ekranda (~820-855 və 961-1027 px)
@@ -128,7 +132,7 @@ Bölmələr:
   KPI sırası bu iki aralıqda 4 və ya 8 px hündür olur.
 - Variantlar: a) Q13 etiketi qalır, bu aralıqlarda sıra 4-8 px hündür; b) kartda «Ümumi ağac», «tutum» ipucunda;
   c) sizin istədiyiniz qısa etiket.
-- Default (indi): a.
+- Default (indi): c.
 - Cavab:
 
 ---
@@ -200,7 +204,7 @@ Bölmələr:
   keçir. Toxunma telefonda (real cihazda yoxlanmayıb) Android Chrome bu anda klaviaturanı aça bilər.
 - Variantlar: a) hər cihazda fokus «Ad»-a keçir; b) yalnız siçan / trackpad ilə «Ad»-a, toxunma ekranında klaviatura
   istifadəçi «Ad»-a toxunana qədər açılmır.
-- Default (indi): a.
+- Default (indi): b.
 - Cavab:
 
 ### Q97 - təsərrüfat deaktiv etdiyi tara növünün «Qaytar»-ı (Materiallar, B11e2b)

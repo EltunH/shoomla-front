@@ -577,13 +577,16 @@ Logic.md`, `Materials Tara Modals Logic.md`), one inventory + gate per slice:
      prototype live runs of all five, (2) one question file `docs/questions/land-b14d-b15.md`, wait for the owner's
      answers there, (3) the five slices built one after another (per slice: behaviour table, red tests, own live run
      1280 / 390, commit), (4) one e2e by hand, one gate `docs/inventory/gates/land-b14d-b15.md` (two rounds at most),
-     one push, one wiki ingest, one report with the gate wall time. Status: in_progress (step 1)
+     one push, one wiki ingest, one report with the gate wall time. Answers in (2026-11-14: Q115 b, rest of the group default). Status: in_progress (step 3, building)
    - B15 kvartal detail cells, field materials and the timeline (LND-05, LND-06, LND-16, LND-17; draft
      `docs/inventory/drafts/land-detail-cells.md`, split into B15a field cells and lease basis, B15b field materials
      list and return, B15c «Yararsız» Ziyan / Maya, B15d merged «Tarixçə»; AN-179 .. AN-183). Status: pending
    - FW-19 Aqronom sees «Sahə işləri» (view); Operator may cancel a pending plan; Baxış sees the attendance tab (owner
      answer `docs/OWNER_QUESTIONS_2026-11-03.md:443`, replaces the Q21 default; found 2026-11-14 missing from every
      plan file, as LND-27 was). After the group B14d + B15; its own inventory first. Status: pending
+   - Owner answers 2026-11-14 that change built code (outside the group, after it): Q104 b the land ledger scrolls
+     sideways inside its panel below ~1127 px (was: clipped as the prototype, F-B12-2); Q105 c a shorter KPI tree label
+     (proposal «Ağac (tutum)», confirm first); Q96 b the tara type form focuses «Ad» only on a fine pointer. Status: pending
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 

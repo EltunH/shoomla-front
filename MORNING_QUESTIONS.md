@@ -278,7 +278,7 @@ Letters refer to each question's default (a) and alternatives (b, c).
 - Default chosen: hidden, like the prototype.
 - Files: `src/features/auth/permissions.ts` (plantings column).
 
-### Q20 - Plantings: «Sezonlar» sort table on a phone
+### Q20 - Plantings: «Sezonlar» sort table on a phone - ANSWERED 2026-11-14 (a)
 
 - Why it matters: the prototype keeps the six-column table (SORT · PƏNCƏRƏ · STATUS · YIĞIM · XƏRC · MAYA) at 390px.
   With the prototype's «0 kq» values it fits; with real figures («5 000 kq (+120 cavan)», «0,1601 ₼/kq») each cell is
@@ -308,7 +308,7 @@ Letters refer to each question's default (a) and alternatives (b, c).
   preview (AN-52).
 - Alternative: show the plain sum of the typed harvest kilograms only (no money), labelled as input total.
 
-### Q23 - Field work: the Operator's parcel and variety lookups
+### Q23 - Field work: the Operator's parcel and variety lookups - ANSWERED 2026-11-14 (a)
 
 - Why it matters: the Operator (briqadir) is the main user of the plan drawer, but the backend gives the Operator no
   land / plantings read (3.03:130 open, 3.05 Operator 403). 3.03:54 itself says the field-work forms need a parcel
@@ -976,7 +976,7 @@ Letters refer to each question's default (a) and alternatives (b, c).
   saved as a second unit in the registry.
 - Default proposed: a) use the listed unit (the backend folds the case). Alternative: b) as the prototype.
 
-### Q96 - S3 B11e2a: the focus when the tara type form opens on a phone
+### Q96 - S3 B11e2a: the focus when the tara type form opens on a phone - ANSWERED 2026-11-14 (b)
 
 - Added 2026-11-12 (S3 B11e2a gate round 1 G-3, round 2 R2-3; inventory `docs/inventory/materials-tara-type-form.md` I-3).
 - Prototype (P:6332-6340): opening «Yeni tara növü» moves no focus. The app dialog first focused «İmtina» (its first
@@ -985,7 +985,7 @@ Letters refer to each question's default (a) and alternatives (b, c).
 - Default applied: a) the focus goes to «Ad» on every device. Alternative: b) «Ad» only with a mouse / trackpad; on a
   touch screen the focus stays on the dialog (no keyboard until the user taps «Ad»).
 
-### Q97 - S3 B11e2b: «Qaytar» of a tara type the holder farm switched off
+### Q97 - S3 B11e2b: «Qaytar» of a tara type the holder farm switched off - ANSWERED 2026-11-14 (a)
 
 Context: Şamaxı holds 10 Plastik yeşik moved from Quba and turns its own «Plastik yeşik» type «Deaktiv»; «Qaytar» on
 the inter-farm row still returns that type (P:11446 `_ttOfF`, P:11478, gate B11e2b G-1). The prototype saves the off
@@ -1012,7 +1012,7 @@ Status: default a applied in S3 B11e2b; answer to confirm or change.
   LND-27 (b in effect); default a stays in the app only until slice B14d builds LND-27 (task_plan.md Phase S). No
   new answer is needed.
 
-### Q99 - S3 B12a: «ağac» or «ağac (tutum)» in the land summaries (gate land-list-b12a G-5)
+### Q99 - S3 B12a: «ağac» or «ağac (tutum)» in the land summaries (gate land-list-b12a G-5) - ANSWERED 2026-11-14 (a)
 
 - Added 2026-11-12 (gate `docs/inventory/gates/land-list-b12a.md` G-5; inventory I-6, I-7).
 - Prototype (P:10888, P:10891): the orchard and fruit group summaries read «{n} kvartal · {area} ha · {trees} ağac» with
@@ -1022,7 +1022,7 @@ Status: default a applied in S3 B11e2b; answer to confirm or change.
   A3; the KPI card beside it says «Ümumi ağac (tutum)»). Alternative: b) «… ağac (tutum)» in both summaries until
   planted counts arrive (AN-13).
 
-### Q100 - S3 B12b: how long an opened land group stays open (OQ-B12-2)
+### Q100 - S3 B12b: how long an opened land group stays open (OQ-B12-2) - ANSWERED 2026-11-14 (a)
 
 - Added 2026-11-12 (inventory `docs/inventory/drafts/land-list-b12b.md` B-22).
 - Prototype (P:10910, live): a click on «Göstər — 5 kvartal» keeps that group open across orchard switches
@@ -1030,7 +1030,7 @@ Status: default a applied in S3 B11e2b; answer to confirm or change.
 - Default (applied): a) open for the session per orchard + fruit, closed again after a page reload or a sign-out.
   Alternative: b) remember it on the device (survives a reload); c) close every group on each orchard switch.
 
-### Q101 - S3 B12b: sort order on the land list after a planting is edited (gate land-list-b12b G-4)
+### Q101 - S3 B12b: sort order on the land list after a planting is edited (gate land-list-b12b G-4) - ANSWERED 2026-11-14 (a)
 
 - Added 2026-11-12 (gate `docs/inventory/gates/land-list-b12b.md` G-4; inventory I-11, I-12).
 - Prototype (P:7395-7396, P:10595, P:10869): the «Meyvə · Sort» names and the band follow the planting record order,
@@ -1039,7 +1039,7 @@ Status: default a applied in S3 B11e2b; answer to confirm or change.
 - Default (applied): a) creation order: an edit keeps a planting in its place (the mock; «Golden, Fuji, Rozblov»).
   Alternatives: b) as the prototype, an edited planting moves last; c) by planting date.
 
-### Q102 - F-B12-1: who sees «İlk kvartalı yarat» on an empty orchard (inventory land-empty-card I-5)
+### Q102 - F-B12-1: who sees «İlk kvartalı yarat» on an empty orchard (inventory land-empty-card I-5) - ANSWERED 2026-11-14 (a)
 
 - Added 2026-11-12 (inventory `docs/inventory/drafts/land-empty-card.md` I-5; script
   `scripts/parity/s3-b12/empty-proto.mjs`).
@@ -1052,7 +1052,7 @@ Status: default a applied in S3 B11e2b; answer to confirm or change.
   the card without it. Alternative: b) as the prototype, every role sees it and the wizard opens (the save is still
   refused by the backend).
 
-### Q103 - F-B12-2: English header of the ledger capacity column (inventory land-ledger-geo I-9)
+### Q103 - F-B12-2: English header of the ledger capacity column (inventory land-ledger-geo I-9) - ANSWERED 2026-11-14 (a)
 
 - Added 2026-11-12 (`docs/inventory/land-ledger-geo.md` I-9; script `scripts/parity/s3-b12/ledger-head.mjs app 1280
 sezon@shoomla.az en`).
@@ -1063,7 +1063,7 @@ sezon@shoomla.az en`).
   (`land.capacityHint`). Alternatives: b) «Trees» (like the prototype word, capacity only in the tooltip); c) another
   wording you prefer.
 
-### Q104 - F-B12-2: the land ledger between 820 and ~1127 px wide (inventory land-ledger-geo I-12)
+### Q104 - F-B12-2: the land ledger between 820 and ~1127 px wide (inventory land-ledger-geo I-12) - ANSWERED 2026-11-14 (b)
 
 - Added 2026-11-12 (`docs/inventory/land-ledger-geo.md` I-12; gate land-ledger-geo G-2; script
   `scripts/parity/s3-b12/gate-ledger-panel.mjs`).
@@ -1075,7 +1075,7 @@ sezon@shoomla.az en`).
   (all columns reachable, a scrollbar under the ledger); c) below that width show the phone cards instead of the
   ledger.
 
-### Q105 - F-B12-4: the land KPI card «Ümumi ağac (tutum)» at about 820-855 and 961-1027 px (inventory land-kpi-narrow I-1)
+### Q105 - F-B12-4: the land KPI card «Ümumi ağac (tutum)» at about 820-855 and 961-1027 px (inventory land-kpi-narrow I-1) - ANSWERED 2026-11-14 (c)
 
 - Added 2026-11-12 (`docs/inventory/drafts/land-kpi-narrow.md`; script `scripts/parity/s3-b12/kpi-row-1024.mjs
 proto|app [width]`).
@@ -1089,7 +1089,7 @@ proto|app [width]`).
 - Default (applied): a) keep the Q13 label, the row is 4 or 8 px higher in those two bands only. Alternatives: b) «Ümumi
   ağac» on the card with «tutum» in a hint (as the prototype word); c) a shorter label you prefer.
 
-### Q106 - F-B12-5: the bell in the top bar on a narrow desktop window, 820-863 px (inventory shell-narrow I-6)
+### Q106 - F-B12-5: the bell in the top bar on a narrow desktop window, 820-863 px (inventory shell-narrow I-6) - ANSWERED 2026-11-14 (a)
 
 - Added 2026-11-13 (`docs/inventory/drafts/shell-narrow.md`; script `scripts/parity/s3-b12/topbar-items.mjs
 proto|app [width]`).
@@ -1104,7 +1104,7 @@ proto|app [width]`).
   (the prototype page also scrolls there, 908 px wide). Alternatives: b) the search box shrinks instead and
   the bell stays 36 px; c) the search box is hidden below 864 px.
 
-### Q107 - F-B12-5: the folded sidebar after a page reload (inventory shell-narrow I-11)
+### Q107 - F-B12-5: the folded sidebar after a page reload (inventory shell-narrow I-11) - ANSWERED 2026-11-14 (a)
 
 - Added 2026-11-13 (gate shell-narrow G-7; script `scripts/parity/s3-b12/gate-narrow-collapse-reload.mjs`).
 - When the user folds the sidebar to the icon rail, the app remembers it: after a reload it is still folded (built in
@@ -1113,7 +1113,7 @@ proto|app [width]`).
 - No OQ in `docs/OWNER_QUESTIONS_2026-11-03.md` covers it.
 - Default (applied): a) the app keeps remembering it. Alternative: b) as the prototype, every reload opens the sidebar.
 
-### Q108 - process: builder corrections inside an old gate report (gate shell-narrow G-8)
+### Q108 - process: builder corrections inside an old gate report (gate shell-narrow G-8) - ANSWERED 2026-11-14 (a)
 
 - Added 2026-11-13. A parity helper bug made two old gate reports carry wrong prototype numbers at 820-959 px
   (`docs/inventory/gates/land-ledger-geo.md`, `land-empty-card.md`). The builder added a dated section «Correction
@@ -1122,7 +1122,7 @@ proto|app [width]`).
 - Default (applied): a) allowed in this form (dated section at the end, original text untouched, re-checked by the
   next gate). Alternative: b) the builder never writes in a gate report; corrections go only to the new inventory.
 
-### Q109 - S3 B13a: a note on the land list under «Bütün bağlar» (inventory land-all-orchards I-24)
+### Q109 - S3 B13a: a note on the land list under «Bütün bağlar» (inventory land-all-orchards I-24) - ANSWERED 2026-11-14 (a)
 
 - Added 2026-11-13. Under «Bütün bağlar» the land list is view only (OQ-2 c): no «Kvartal əlavə et», no «Geri
   qaytar». The prototype shows no text about it (there the buttons work). The app shows a blue note under the header
@@ -1132,7 +1132,7 @@ proto|app [width]`).
 - Default (applied): a) show the note to roles that may write. Alternative: b) no note, the buttons are simply
   missing, the page sits as in the prototype.
 
-### Q110 - S3 B13a: the words «Kvartal» / «Parsel» under «Bütün bağlar» (inventory land-all-orchards I-16)
+### Q110 - S3 B13a: the words «Kvartal» / «Parsel» under «Bütün bağlar» (inventory land-all-orchards I-16) - ANSWERED 2026-11-14 (a)
 
 - Added 2026-11-13. The prototype has one word for the whole organisation. The app has one per orchard (owner N5 a).
   Under «Bütün bağlar» orchards with different words stand on one page (demo: Quba «Kvartal», Şamaxı «Parsel»).
@@ -1147,7 +1147,7 @@ proto|app [width]`).
   detail 55 px down against the prototype (phone 92). One answer covers both pages: a) keep the note on both
   (applied), b) no note on either.
 
-### Q111 - S3 B14: the orchard name on a sort finder hit under «Bütün bağlar» (draft land-sort-finder)
+### Q111 - S3 B14: the orchard name on a sort finder hit under «Bütün bağlar» (draft land-sort-finder) - ANSWERED 2026-11-14 (a)
 
 - Added 2026-11-13. Under «Bütün bağlar» the prototype lists the hits of every orchard without the orchard name, so
   «Alma bağı · 1-ci kvartal» can stand twice (Quba and another orchard). No existing answer covers it (Q110 is about
@@ -1156,20 +1156,20 @@ proto|app [width]`).
   («Quba Bağı · Alma bağı · 1-ci kvartal»).
   Alternative: b) as the prototype, no name.
 
-### Q112 - S3 B14: rows whose trees of the sort are all lost (draft land-sort-finder)
+### Q112 - S3 B14: rows whose trees of the sort are all lost (draft land-sort-finder) - ANSWERED 2026-11-14 (a)
 
 - Added 2026-11-13. The prototype counts every row ever planted with the sort: in the owner data rows 60-63 of «Alma
   bağı · 1-ci kvartal» are still «Fuji» hits although the Fuji trees were lost and Golden was replanted there.
 - Default (applied in B14a, 2026-11-13, mock only): a) the backend counts only rows where the sort has live trees (hits and row
   counts). Alternative: b) as the prototype, every row ever planted with it.
 
-### Q113 - S3 B14c: which rows get the ring on the kvartal detail (draft land-sort-finder)
+### Q113 - S3 B14c: which rows get the ring on the kvartal detail (draft land-sort-finder) - ANSWERED 2026-11-14 (a)
 
 - Added 2026-11-13; can wait until the per-row list exists (B16). The prototype rings a row when its sort text
   contains the picked name (so «Gala» would also ring «Galaxy»), using the label from before the losses.
 - Default: a) ring exactly the rows the hit lists for that kvartal. Alternative: b) the prototype's text match.
 
-### Q114 - S3 B14b: the open kvartal detail after another module (inventory land-sort-finder-links I-14)
+### Q114 - S3 B14b: the open kvartal detail after another module (inventory land-sort-finder-links I-14) - ANSWERED 2026-11-14 (a)
 
 - Added 2026-11-13. In the prototype a kvartal detail stays open while the user visits another module: «Bağlar &
   Torpaq» in the menu shows that detail again. In the app the menu link always opens the land list (every page has its
@@ -1178,14 +1178,14 @@ proto|app [width]`).
 - Default (applied): a) the menu link opens the list, as every other module of the app. Alternative: b) the menu link
   reopens the last open kvartal detail of the session.
 
-### Q115 - S3 B15: where «Bu sezon su» on the kvartal detail leads (draft land-detail-cells)
+### Q115 - S3 B15: where «Bu sezon su» on the kvartal detail leads (draft land-detail-cells) - ANSWERED 2026-11-14 (b)
 
 - Added 2026-11-13. In the prototype the cell «Bu sezon su» opens «Suvarma & Göllər» on its «Jurnal» tab. The app has
   no Göllər module yet (a placeholder page).
 - Default (to apply in B15a): a) the cell links to the irrigation page, as «Göllər bölməsi →» of the lakes card
   already does. Alternative: b) plain text until the module exists.
 
-### Q116 - S3 B15: what the kvartal detail remembers between kvartals (draft land-detail-cells)
+### Q116 - S3 B15: what the kvartal detail remembers between kvartals (draft land-detail-cells) - ANSWERED 2026-11-14 (a)
 
 - Added 2026-11-13. The prototype keeps for the whole session, across kvartals: whether «Sahədəki materiallar» and
   «Tarixçə» are open, the «Tarixçə» filter, and how many pages of it were opened.
@@ -1193,8 +1193,19 @@ proto|app [width]`).
   kvartal starts at its first 15 events. Alternatives: b) also keep the page count; c) every kvartal opens closed,
   on «Hamısı».
 
-### Q117 - S3 B15d: timeline events for a role without «Sahə işləri» or «Əkmələr» (question file land-b14d-b15)
+### Q117 - S3 B15d: timeline events for a role without «Sahə işləri» or «Əkmələr» (question file land-b14d-b15) - ANSWERED 2026-11-14 (a)
 
 - Added 2026-11-14. Full text, prototype fact and choices in `docs/questions/land-b14d-b15.md` (the group's one
   question file; Q109, Q113 .. Q116 are asked there again). Default: a) every role that reads the kvartal detail sees
   every event kind, as the prototype (P:10721-10733).
+
+### Owner answers 2026-11-14 (question file docs/questions/land-b14d-b15.md)
+
+- The owner changed four defaults: Q115 b («Bu sezon su» a link only for roles with the irrigation module, plain text
+  for the others), Q104 b (the land ledger scrolls sideways inside its panel below ~1127 px, every column reachable),
+  Q105 c (a shorter KPI label; the owner wrote no label: proposal «Ağac (tutum)», to confirm when that slice is built),
+  Q96 b (the tara type form focuses «Ad» only with a mouse / trackpad; on a touch screen the focus stays on the dialog).
+- Every other question of the file kept its default (empty «Cavab:» = default): Q97 a, Q99 a, Q100 a, Q101 a, Q102 a,
+  Q103 a, Q106 a, Q107 a, Q108 a, Q109 a, Q110 a, Q111 a, Q112 a, Q113 a, Q114 a, Q116 a, Q117 a, Q20 a, Q23 a.
+- New work from the changed answers outside the group: Q104 b, Q105 c, Q96 b (task_plan.md Phase S «Owner answers
+  2026-11-14»).
