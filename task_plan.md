@@ -474,9 +474,9 @@ Status: in_progress (owner 2026-11-08 answered Q25-Q69 and N1-N6, `MORNING_QUEST
    (term per farm), N6 a (M-04 / FW-14 imports on the mock); N1 a waits for Phase SA. Status: in_progress (started 2026-11-09)
    Done through B10 (2026-11-11, `a58ee33`). B11 Tara (M-02, AN-90; owner Q49 a, maps `wiki/prototype/Materials Tara
 Logic.md`, `Materials Tara Modals Logic.md`), one inventory + gate per slice:
-   - B11a model, mock seed, segment «Tara», intro / empty, «Tara növləri» table (Logic §1-§6, §9). Status: pending
-   - B11b «Balans — kimdə nə var» + type distribution and location detail modals (Logic §8, Modals §1-§2). Status: pending
-   - B11c «Qəbz jurnalı» + receipt detail (Logic §10, Modals §3). Status: pending
+   - B11a model, mock seed, segment «Tara», intro / empty, «Tara növləri» table (Logic §1-§6, §9). Status: complete (`docs/inventory/materials-tara-types.md`)
+   - B11b «Balans — kimdə nə var» + type distribution and location detail modals (Logic §8, Modals §1-§2). Status: complete (`docs/inventory/materials-tara-balance.md`)
+   - B11c «Qəbz jurnalı» + receipt detail (Logic §10, Modals §3). Status: complete (`docs/inventory/materials-tara-journal.md`)
    - B11d «Tara qəbzi» form (Modals §4), in two slices (owner rule «small slices», 2026-11-11):
      - B11d1 the form, its seven kinds with every money toggle off, the header button and the location detail «Qaytar»
        (inventory `docs/inventory/materials-tara-receipt-form.md`, gate 2 rounds + closeout; owner Q89-Q91). Status: complete
@@ -563,7 +563,7 @@ Logic.md`, `Materials Tara Modals Logic.md`), one inventory + gate per slice:
        inventory `docs/inventory/land-sort-finder-links.md`; owner Q111 default a applied, Q114 open with default a.
        Status: complete (2026-11-13)
      - B14c ring / opacity on the detail rows card: needs the per-row list, built with or after B16.
-       Status: pending
+       Status: complete 2026-11-14 (`81b3799`, group gate land-b16-b17)
      - B14d «LND-27» Aqronom reads the land module fully, view only (owner answer
        `docs/OWNER_QUESTIONS_2026-11-03.md:438`; found missing from the plan by gate land-sort-finder-links G-1):
        ledger and card links, KPI row and summaries, archive, lakes, the kvartal detail and its reads, the sort finder
@@ -572,7 +572,8 @@ Logic.md`, `Materials Tara Modals Logic.md`), one inventory + gate per slice:
        (`docs/inventory/land-list-b12a.md` I-5, `docs/inventory/land-all-orchards.md` I-25, gate
        land-sort-finder-links G-8). Its own inventory first. Inventory draft
        `docs/inventory/drafts/land-aqronom-reads.md` (2026-11-14: prototype qa-aqronom = qa-baxis line for line inside
-       the module; also «Sortlar» for Mühasib and Aqronom, hidden today by the Əkmələr permission). Status: pending
+       the module; also «Sortlar» for Mühasib and Aqronom, hidden today by the Əkmələr permission). Status: complete
+       2026-11-14 (`5272c20`, group gate land-b14d-b15)
    - Group B14d + B15a .. B15d (owner 2026-11-14, «Group run order» trial, repo `CLAUDE.md`): (1) inventories and
      prototype live runs of all five, (2) one question file `docs/questions/land-b14d-b15.md`, wait for the owner's
      answers there, (3) the five slices built one after another (per slice: behaviour table, red tests, own live run
