@@ -1,6 +1,8 @@
 # Inventory: field work - Aqronom sees «Sahə işləri», view only (S3 FW-19a)
 
 Status: draft
+Tests: `src/test/fieldWorkRoles.test.tsx` «FW-19a …» (8; 7 red first, B-11 a guard that passed before).
+Own live run: `node scripts/parity/s3-fw19/roles-app.mjs 1280|390 aqronom@shoomla.az baxis@shoomla.az` (`out/roles-app-a-{1280,390}.txt`): Aqronom nav «Bağlar & Torpaq, Sahə işləri, Aqronomluq, Suvarma & Göllər, Xəbərdarlıqlar» (= prototype qa-aqronom), banner 625×19 at 302,167 (390: 312×38), pending row eye only, detail 880×575 with «Bağla» only and the amounts masked (Baxış: shown), no failed request, scroll 1280 / 390.
 Scope: owner answer FW-19 (`docs/OWNER_QUESTIONS_2026-11-03.md:443`: «Aqronom sees Sahə işləri (view). … Backend gaps
 are API needs; this replaces the Q21 default»), first part. The journal, the entry detail and the module entry for the
 Aqronom. Not in range: the attendance tab (FW-19c, `fieldwork-attendance-viewers.md`), the Operator cancel (FW-19b),
@@ -38,24 +40,24 @@ API: AN-184 (new: field-work reads for AGRONOMIST), AN-12 (permissions from the 
 
 ## Elements
 
-| id   | element                                                                                          | prototype                | status      | ref                                                                |
-| ---- | ------------------------------------------------------------------------------------------------ | ------------------------ | ----------- | ------------------------------------------------------------------ |
-| I-1  | «Sahə işləri» in the Aqronom nav, after «Bağlar & Torpaq»                                        | P:7866, P:8583-8592      | api-need    | AN-184; src/features/auth/permissions.ts:21 (to build)             |
-| I-2  | Aqronom landing stays «Bağlar & Torpaq» (first visible module)                                   | P:16516                  | built       | src/features/auth/permissions.ts:35                                |
-| I-3  | read-only banner on the module                                                                   | P:285-287, P:16791       | built       | src/features/field-work/components/FieldWorkView.tsx:381           |
-| I-4  | head: no «Yeni iş qeydi»                                                                         | P:263-276, P:8587        | built       | src/features/field-work/components/FieldWorkView.tsx:372           |
-| I-5  | head «İmport» / «İxrac» shown (coming-soon for every role)                                       | P:271-276                | coming-soon | AN-164                                                             |
-| I-6  | journal rows, filters, chips, empty state as for Baxış                                           | P:11040-11060            | api-need    | AN-184                                                             |
-| I-7  | pending row: the eye only, no «Tamamla», no ✕                                                    | P:11049-11050            | built       | src/features/field-work/permissions.ts:13 (canPlan false)          |
-| I-8  | wage column and amounts not masked (journal and detail)                                          | P:11051, detail §8       | built       | src/features/field-work/components/JournalCard.tsx (no money mask) |
-| I-9  | row click and eye open the detail                                                                | P:11058, P:11049         | api-need    | AN-184 (`GET /v1/work-entries/{id}`)                               |
-| I-10 | detail: no «Tamamla», no water write, no PHI «Partiya həll edildi»                               | P:4636, P:15315, P:15306 | built       | src/features/field-work/permissions.ts:13-21                       |
-| I-11 | detail reads (task types, categories, staff, machines, lakes, fuel tanks) answer the Aqronom     | P:15254-15392            | built       | src/mocks/handlers/fieldWork.ts:28 (CATALOGUE_READERS)             |
-| I-12 | «Bütün bağlar» merged journal for the Aqronom (every orchard of the scope)                       | P:16650-16710            | api-need    | AN-184, AN-151                                                     |
-| I-13 | Mühasib still has no «Sahə işləri» (QS-065)                                                      | P:7867                   | built       | src/features/auth/permissions.ts:19                                |
-| I-14 | header global search: no hits for the Aqronom                                                    | P:14329                  | n-a         | the app has no global search yet (AN-25)                           |
-| I-15 | phone 390: banner, tabs, cards as for Baxış                                                      | P:285-287, P:1395-1412   | api-need    | AN-184                                                             |
-| I-16 | a write the Aqronom still reaches is refused by the backend (403), the app shows the error toast | P:7572-7596              | built       | src/shared/api errors (403 → `errors.forbidden`)                   |
+| id   | element                                                                                                      | prototype                | status      | ref                                                      |
+| ---- | ------------------------------------------------------------------------------------------------------------ | ------------------------ | ----------- | -------------------------------------------------------- |
+| I-1  | «Sahə işləri» in the Aqronom nav, after «Bağlar & Torpaq» (matrix `fieldWork` V)                             | P:7866, P:8583-8592      | built       | src/features/auth/permissions.ts:21                      |
+| I-2  | Aqronom landing stays «Bağlar & Torpaq» (first visible module)                                               | P:16516                  | built       | src/features/auth/permissions.ts:36                      |
+| I-3  | read-only banner on the module                                                                               | P:285-287, P:16791       | built       | src/features/field-work/components/FieldWorkView.tsx:381 |
+| I-4  | head: no «Yeni iş qeydi»                                                                                     | P:263-276, P:8587        | built       | src/features/field-work/components/FieldWorkView.tsx:372 |
+| I-5  | head «İmport» / «İxrac» shown (coming-soon for every role)                                                   | P:271-276                | coming-soon | AN-164                                                   |
+| I-6  | journal rows, filters, chips, empty state as for Baxış                                                       | P:11040-11060            | api-need    | AN-184                                                   |
+| I-7  | pending row: the eye only, no «Tamamla», no ✕                                                                | P:11049-11050            | built       | src/features/field-work/permissions.ts:12                |
+| I-8  | wages, rates and piece prices masked for the Aqronom as for the Operator (the prototype shows them, P:11051) | P:11051, detail §8       | deferred    | Q120 (owner 2026-11-14 a); mock src/mocks/session.ts:56  |
+| I-9  | row click and eye open the detail (the entry read answers AGRONOMIST)                                        | P:11058, P:11049         | api-need    | AN-184                                                   |
+| I-10 | detail: no «Tamamla», no water write, no PHI «Partiya həll edildi»                                           | P:4636, P:15315, P:15306 | built       | src/features/field-work/permissions.ts:12                |
+| I-11 | journal, entry and catalogue reads answer the Aqronom (one reader list)                                      | P:15254-15392            | api-need    | AN-184; mock src/mocks/handlers/fieldWork.ts:26          |
+| I-12 | «Bütün bağlar» merged journal for the Aqronom (every orchard of the scope)                                   | P:16650-16710            | api-need    | AN-184, AN-151                                           |
+| I-13 | Mühasib still has no «Sahə işləri» (QS-065)                                                                  | P:7867                   | built       | src/features/auth/permissions.ts:19                      |
+| I-14 | header global search: no hits for the Aqronom                                                                | P:14329                  | n-a         | the app has no global search yet (AN-25)                 |
+| I-15 | phone 390: banner, tabs, cards as for Baxış                                                                  | P:285-287, P:1395-1412   | api-need    | AN-184                                                   |
+| I-16 | a write the Aqronom still reaches is refused by the backend (403), the app shows the error toast             | P:7572-7596              | built       | src/shared/api/errorMessage.ts:7                         |
 
 ## Behaviour table
 

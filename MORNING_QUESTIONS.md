@@ -1227,3 +1227,13 @@ proto|app [width]`).
   field-work wages masked like the Operator, PF F-12 / Q27 b; the prototype shows them), Q121 a (the Operator gets the
   monthly attendance sheet with the ₼ sums masked, a 7th slice; today it has the day card only, backend PF F-11),
   Q122 a (a view role reads «Bu gün hələ yazılmayıb» without the hidden button's name; prototype P:1211, P:16889).
+
+### Owner answers 2026-11-14 (FW-19 group, question file docs/questions/fw19-owner-answers.md)
+
+- Q119 a: the land KPI card label is «Ağac (tutum)» (en «Trees (capacity)»). The owner asked for a few shortenings
+  first; measured in the app (`scripts/parity/s3-fw19/out/kpi-label-candidates.txt`): «Ağac (tutum)», «Ağac tutumu»,
+  «Ümumi ağac», «Ağac» give the prototype's KPI row height (122 at 850, 94 at 1000 / 1024); «Ağac sayı (tutum)» still
+  wraps to 3 lines at 840-850. Closes Q105 c.
+- Q120 a, Q121 a, Q122 a (empty answer lines = default): the Aqronom sees field-work wages masked like the Operator;
+  the Operator gets the monthly attendance sheet with the ₼ sums masked (7th slice of the group); a view role reads
+  «Bu gün hələ yazılmayıb» on the attendance today card.

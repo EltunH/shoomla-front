@@ -2,6 +2,10 @@
 
 Yazılıb: 2026-11-14 («Group run order», repo `CLAUDE.md`). Cavabları yalnız bu faylda gözləyirəm.
 
+Cavablar (sahib 2026-11-14): Q119 a «Ağac (tutum)» / «Trees (capacity)» (sahib bir neçə variant istədi; variantlar
+app-də ölçüldü, `scripts/parity/s3-fw19/out/kpi-label-candidates.txt`, sahib a-nı seçdi); Q120 a, Q121 a, Q122 a
+(boş sətir = default). Qeyd: `MORNING_QUESTIONS.md` «Owner answers 2026-11-14 (FW-19 group)».
+
 Necə cavablamalı: hər sualın altındakı «Cavab:» sətrinə hərf (a / b / c) və ya öz sözlərinizi yazın. Boş qalan sətir =
 default qəbul olunur.
 
@@ -40,7 +44,7 @@ Bölmələr:
     qalır;
   - b) öz mətniniz (Cavab sətrinə yazın).
 - Default: a.
-- Cavab:
+- Cavab: Sen mentiqli qisaltma eliye bilirsense mene bir nece variant gosder secim. Eger butov soz problem yaradirsa qisaldaq deirem -> seçim (2026-11-14, sual pəncərəsində): a «Ağac (tutum)».
 
 ### Q120 - Aqronom «Sahə işləri»ndə iş haqqı məbləğlərini görürmü
 
@@ -54,7 +58,7 @@ Bölmələr:
   - b) Aqronom prototip kimi bütün məbləğləri görür (backend-dən Aqronom üçün pul sahələrini açmaq tələb olunur, API
     ehtiyacı).
 - Default: a.
-- Cavab:
+- Cavab: (boş, default a)
 
 ### Q121 - Operator aylıq davamiyyət tabelini görürmü
 
@@ -69,7 +73,7 @@ Bölmələr:
   - b) Operator tabeli prototip kimi ₼ cəmləri ilə görür;
   - c) indiki kimi qalır: tabel yoxdur.
 - Default: a.
-- Cavab:
+- Cavab: (boş, default a)
 
 ### Q122 - baxış rolu üçün «Bu gün hələ yazılmayıb» sətri
 
@@ -82,7 +86,7 @@ Bölmələr:
   - a) baxış rolu üçün sətrin ilk hissəsi: «Bu gün hələ yazılmayıb»;
   - b) prototip mətni dəyişmədən (görünməyən düyməni adlandırsa da).
 - Default: a.
-- Cavab:
+- Cavab: (boş, default a)
 
 ---
 

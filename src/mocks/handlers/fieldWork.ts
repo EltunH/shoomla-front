@@ -22,10 +22,17 @@ import { nextFinanceDocNo } from '../financeDocNo';
 // Mock of /v1/work-entries and the field-work catalogues following backend 3.06 / PLAN-field-work, plus the prototype
 // features the backend does not have yet (FIELD_WORK_SPEC section 5, AN-49..AN-57).
 const v1 = `${env.apiBaseUrl}/v1`;
-const READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'OPERATOR', 'VIEWER'];
+// AGRONOMIST reads the journal and the entries (owner FW-19, AN-184; backend 3.06 gives it nothing, D26⑥).
+const READERS: readonly Role[] = [
+  'OWNER',
+  'MANAGER',
+  'ACCOUNTANT',
+  'OPERATOR',
+  'VIEWER',
+  'AGRONOMIST',
+];
 const PLANNERS: readonly Role[] = ['OWNER', 'MANAGER', 'OPERATOR'];
 const MANAGERS: readonly Role[] = ['OWNER', 'MANAGER'];
-const CATALOGUE_READERS: readonly Role[] = [...READERS, 'AGRONOMIST'];
 /** Attendance (PF F-o, F-w): sheet S Mü M; day records written by S M O, read by S Mü M O; approve S only. */
 const REPORT_READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT'];
 const DAY_READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'OPERATOR'];
@@ -665,7 +672,7 @@ const factOf = (
 
 export const fieldWorkHandlers = [
   http.get(`${v1}/task-types`, ({ request }) => {
-    const denied = guard(request, CATALOGUE_READERS);
+    const denied = guard(request, READERS);
     if (denied) return denied;
     return paged(
       TASK_TYPES.filter((item) => item.farmId === farmIdOf(request)).map((item) => {
@@ -681,7 +688,7 @@ export const fieldWorkHandlers = [
   }),
 
   http.get(`${v1}/worker-categories`, ({ request }) => {
-    const denied = guard(request, CATALOGUE_READERS);
+    const denied = guard(request, READERS);
     if (denied) return denied;
     const rows = WORKER_CATEGORIES.filter((item) => item.farmId === farmIdOf(request));
     return paged(
@@ -691,7 +698,7 @@ export const fieldWorkHandlers = [
   }),
 
   http.get(`${v1}/employees`, ({ request }) => {
-    const denied = guard(request, CATALOGUE_READERS);
+    const denied = guard(request, READERS);
     if (denied) return denied;
     const rows = EMPLOYEES.filter((item) => item.farmId === farmIdOf(request));
     // Driver rates are money (Q27): masked like the category rates.
@@ -703,7 +710,7 @@ export const fieldWorkHandlers = [
 
   // Machinery module option lists (W5a / W5b, S12:228): live units and tanks of the farm, no money.
   http.get(`${v1}/machines/options`, ({ request }) => {
-    const denied = guard(request, CATALOGUE_READERS);
+    const denied = guard(request, READERS);
     if (denied) return denied;
     const farmId = farmIdOf(request);
     if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
@@ -720,7 +727,7 @@ export const fieldWorkHandlers = [
 
   // Lake options for the water fact (AN-69): unlike `/v1/lakes`, readable by the Operator who completes irrigation.
   http.get(`${v1}/lakes/options`, ({ request }) => {
-    const denied = guard(request, CATALOGUE_READERS);
+    const denied = guard(request, READERS);
     if (denied) return denied;
     const farmId = farmIdOf(request);
     if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
@@ -733,7 +740,7 @@ export const fieldWorkHandlers = [
   }),
 
   http.get(`${v1}/fuel-tanks/options`, ({ request }) => {
-    const denied = guard(request, CATALOGUE_READERS);
+    const denied = guard(request, READERS);
     if (denied) return denied;
     const farmId = farmIdOf(request);
     if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
