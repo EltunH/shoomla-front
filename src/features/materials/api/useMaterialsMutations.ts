@@ -99,10 +99,18 @@ export function useFieldMoveMutation(
 ) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, quantityMilli }: { id: string; quantityMilli: number | null }) =>
+    mutationFn: ({
+      id,
+      quantityMilli,
+      mode,
+    }: {
+      id: string;
+      quantityMilli: number | null;
+      mode?: FieldMoveExtra['mode'];
+    }) =>
       action === 'RETURN'
         ? materialsApi.fieldReturn(id, quantityMilli, extra)
-        : materialsApi.fieldWriteOff(id, quantityMilli, extra),
+        : materialsApi.fieldWriteOff(id, quantityMilli, mode ? { ...extra, mode } : extra),
     onSettled: () =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: materialKeys.farm(farmId) }),

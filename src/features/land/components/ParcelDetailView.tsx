@@ -82,6 +82,8 @@ export type ParcelPlantingSlots = {
 export type ParcelFieldSlot = (args: {
   parcel: Parcel;
   farmName: string;
+  /** «{product} bağı · {label}», the prototype's `kvNameOf`. */
+  kvartalName: string;
   canWrite: boolean;
 }) => ReactNode;
 
@@ -169,7 +171,12 @@ function ParcelDetail({ parcel, scope, canWrite, plantings, fieldMaterials }: Pa
             parcel={parcel}
             tenure={tenure.data}
             varieties={plantings.varieties?.(parcel)}
-            fieldMaterials={fieldMaterials?.({ parcel, farmName, canWrite })}
+            fieldMaterials={fieldMaterials?.({
+              parcel,
+              farmName,
+              kvartalName: `${t('land.group', { product })} · ${label}`,
+              canWrite,
+            })}
           />
           <ParcelHistory parcel={parcel} />
         </Card>

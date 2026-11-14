@@ -2,7 +2,8 @@ import { AlertTriangle, Warehouse } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MILLI } from '@/features/field-work';
-import { errorMessageKey } from '@/shared/api';
+import { useWriteErrorText } from '@/features/farm-scope';
+import { cn } from '@/shared/lib/cn';
 import { formatMoney, formatQuantity } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Field, Input, Modal, toast } from '@/shared/ui';
@@ -29,6 +30,7 @@ export function FieldOrphanDialog({
   action,
   orphan,
   source,
+  kvartalName = '',
   onClose,
 }: {
   farmId: string;
@@ -37,12 +39,18 @@ export function FieldOrphanDialog({
   orphan: FieldOrphan;
   /** 'PARCEL': opened from the kvartal detail, any record moves (AN-182). */
   source?: 'PARCEL';
+  /** «{product} bağı · {label}» of the kvartal, for the Maya toast (P:10260-10262). */
+  kvartalName?: string;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
   const move = useFieldMoveMutation(farmId, action, source ? { source } : {});
   const inFlight = useInFlight();
   const isReturn = action === 'RETURN';
+  // The kvartal loss asks where the value goes, every time (P:3941-3947, P:16987-16991).
+  const isKvartalLoss = !isReturn && source === 'PARCEL';
+  const [mode, setMode] = useState<'ZIYAN' | 'MAYA' | null>(null);
+  const writeError = useWriteErrorText();
   const [qty, setQty] = useState(String(orphan.quantityMilli / MILLI));
   const max = formatQuantity(orphan.quantityMilli, orphan.unit);
   // Read as a number field reads it («.5», «5.», «1e2», a decimal comma); text reads as nothing (P:3928).
@@ -69,24 +77,34 @@ export function FieldOrphanDialog({
   );
   const submit = () => {
     if (isOver || isUnreadable || isTooSmall) return;
+    // The grey «Seçin» stays clickable and asks for the choice (P:10251).
+    if (isKvartalLoss && mode === null) {
+      toast.error(t('materials.parcelField.pickMode'));
+      return;
+    }
     return move.mutateAsync(
       {
         id: orphan.recordId,
         quantityMilli: typedMilli > 0 ? Math.min(typedMilli, orphan.quantityMilli) : null,
+        ...(isKvartalLoss && mode ? { mode } : {}),
       },
       {
         onSuccess: (moved) => {
+          const qty = formatQuantity(moved.quantityMilli, moved.unit);
           toast.success(
-            t(
-              isReturn ? 'materials.stock.orphan.returnSaved' : 'materials.stock.orphan.lossSaved',
-              {
-                qty: formatQuantity(moved.quantityMilli, moved.unit),
-              },
-            ),
+            mode === 'MAYA'
+              ? t('materials.parcelField.mayaSaved', { place: kvartalName })
+              : t(
+                  isReturn
+                    ? 'materials.stock.orphan.returnSaved'
+                    : 'materials.stock.orphan.lossSaved',
+                  { qty },
+                ),
           );
           onClose();
         },
-        onError: (error) => toast.error(t(errorMessageKey(error))),
+        // A 423 R-52 names the orchard and its lock date (P:10252, the prototype's `lockToast`).
+        onError: (error) => toast.error(writeError(error)),
       },
     );
   };
@@ -99,7 +117,11 @@ export function FieldOrphanDialog({
       width={isReturn ? 'narrow' : 'wide'}
       variant="confirm"
       title={t(
-        isReturn ? 'materials.stock.orphan.returnTitle' : 'materials.stock.orphan.lossTitle',
+        isReturn
+          ? 'materials.stock.orphan.returnTitle'
+          : isKvartalLoss
+            ? 'materials.parcelField.lossTitle'
+            : 'materials.stock.orphan.lossTitle',
       )}
       icon={
         <span
@@ -126,13 +148,24 @@ export function FieldOrphanDialog({
             form="field-orphan"
             size="lg"
             loading={inFlight.pending}
-            className={isReturn ? undefined : 'bg-warning hover:bg-warning'}
-          >
-            {t(
+            aria-disabled={isKvartalLoss && mode === null ? true : undefined}
+            className={
               isReturn
-                ? 'materials.stock.orphan.returnConfirm'
-                : 'materials.stock.orphan.lossConfirm',
-            )}
+                ? undefined
+                : isKvartalLoss && mode === null
+                  ? 'cursor-not-allowed bg-disabled hover:bg-disabled'
+                  : 'bg-warning hover:bg-warning'
+            }
+          >
+            {isKvartalLoss && mode === null
+              ? t('materials.parcelField.pick')
+              : t(
+                  isReturn
+                    ? 'materials.stock.orphan.returnConfirm'
+                    : mode === 'MAYA'
+                      ? 'materials.parcelField.mayaConfirm'
+                      : 'materials.stock.orphan.lossConfirm',
+                )}
           </Button>
         </>
       }
@@ -147,6 +180,36 @@ export function FieldOrphanDialog({
         className="flex flex-col gap-3"
       >
         <p className="text-compact leading-[1.7] text-ink-3 tnum">{text}</p>
+        {isKvartalLoss && (
+          // «Dəyər hara yazılsın? *» with two 48px segments (P:3941-3947).
+          <div className="mt-1">
+            <p className="mb-1.5 text-[12px] font-semibold text-ink-2">
+              {t('materials.parcelField.modeLabel')} <span className="text-danger">*</span>
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              {(['ZIYAN', 'MAYA'] as const).map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  aria-pressed={mode === option}
+                  onClick={() => setMode(option)}
+                  className={cn(
+                    'min-h-12 cursor-pointer rounded-[9px] border px-2.5 py-2 text-[13px] leading-[1.3] font-bold',
+                    mode === option
+                      ? 'border-warning bg-warning-tint text-warning-strong'
+                      : 'border-border bg-white text-ink-2',
+                  )}
+                >
+                  {t(`materials.parcelField.modes.${option}.label`)}
+                  <br />
+                  <span className="text-[11px] font-medium">
+                    {t(`materials.parcelField.modes.${option}.hint`)}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <Field
           label={t(
             isReturn ? 'materials.stock.orphan.returnQty' : 'materials.stock.orphan.lossQty',

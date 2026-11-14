@@ -40,6 +40,8 @@ const fieldMoveBody = z.object({
   quantityMilli: z.number().int().nonnegative().nullish(),
   /** From the kvartal detail (AN-182): any record of the kvartal moves, not only an orphan. */
   source: z.literal('PARCEL').optional(),
+  /** The kvartal loss writes its value to the Ziyan journal or to the kvartal's maya (AN-182, P:10250-10251). */
+  mode: z.enum(['ZIYAN', 'MAYA']).optional(),
 });
 /** Every role that reads the land detail reads its field records (AN-182, AN-178). */
 const PARCEL_READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'VIEWER', 'AGRONOMIST'];
@@ -602,6 +604,14 @@ export const materialsHandlers = [
     const row = fieldRows([parcel.farmId]).find((item) => item.id === record.id);
     if (!row || (!row.isOrphan && body.data.source !== 'PARCEL'))
       return apiError(409, 'STALE_UPDATE', 'The record still points to existing rows');
+    const fromParcel = body.data.source === 'PARCEL';
+    if (action === 'write-off' && fromParcel) {
+      if (!body.data.mode) {
+        return apiError(422, 'VALIDATION', 'Choose ZIYAN or MAYA', { details: { field: 'mode' } });
+      }
+      // The kvartal loss is refused in a locked period (P:10252, R-52).
+      if (isLocked(parcel.farmId, todayIso())) return locked([parcel.farmId], todayIso());
+    }
     // Within 0.004 of the whole moves the whole record (`q <= rem + 0.004`, P:10255, P:10273).
     const asked = body.data.quantityMilli || record.quantityMilli;
     const want = asked + 4 >= record.quantityMilli ? record.quantityMilli : asked;
@@ -691,6 +701,9 @@ export const materialsHandlers = [
         unitPrice: price,
       },
     ];
+    // MAYA: the value goes to the kvartal's maya, no Ziyan row (P:10257-10262; the maya figure is the backend's, not
+    // mocked into the Maya read).
+    if (body.data.mode === 'MAYA') return ok({ quantityMilli: want, unit: row.unit });
     db.writeOffs = [
       ...db.writeOffs,
       {
@@ -698,12 +711,12 @@ export const materialsHandlers = [
         farmId: parcel.farmId,
         businessDate: todayIso(),
         category: 'MATERIAL',
-        parcelId: null,
-        description: `Silinmiş cərgəyə istinad — ${record.name} («${row.location}»)`,
+        parcelId: fromParcel ? parcel.id : null,
+        description: `${fromParcel ? 'Kvartaldan yararsız' : 'Silinmiş cərgəyə istinad'} — ${record.name} («${row.location}»)`,
         quantityMilli: want,
         unit: row.unit,
         value,
-        reason: 'cərgə azaldılması',
+        reason: fromParcel ? 'yararsız' : 'cərgə azaldılması',
         materialId: null,
         fieldMaterial: null,
         // A hand-written record, not a stock move: «Əl qeydi — stok toxunulmayıb» (P:13729-13736, P:13797).

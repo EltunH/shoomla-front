@@ -32,7 +32,7 @@ import type {
 type FarmScope = string | null;
 
 /** The kvartal detail's move of any record (AN-182). */
-export type FieldMoveExtra = { source?: 'PARCEL' };
+export type FieldMoveExtra = { source?: 'PARCEL'; mode?: 'ZIYAN' | 'MAYA' };
 
 const farmQuery = (farmId: FarmScope): Record<string, string> => (farmId ? { farmId } : {});
 

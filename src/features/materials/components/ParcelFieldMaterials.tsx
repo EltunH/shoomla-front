@@ -22,16 +22,22 @@ export function ParcelFieldMaterials({
   farmId,
   parcelId,
   farmName,
+  kvartalName,
   canWrite,
 }: {
   farmId: string;
   parcelId: string;
   farmName: string;
+  /** «{product} bağı · {label}» (the Maya toast, P:10260-10262). */
+  kvartalName: string;
   canWrite: boolean;
 }) {
   const { t } = useTranslation();
   const { open, toggle } = useParcelFieldStore();
-  const [returning, setReturning] = useState<FieldOrphan | null>(null);
+  const [moving, setMoving] = useState<{
+    action: 'RETURN' | 'WRITE_OFF';
+    record: FieldOrphan;
+  } | null>(null);
   const query = useQuery({
     queryKey: materialKeys.parcelField(farmId, parcelId),
     queryFn: ({ signal }) => materialsApi.parcelField(parcelId, signal),
@@ -90,13 +96,14 @@ export function ParcelFieldMaterials({
                   <div className="flex gap-2">
                     <button
                       type="button"
-                      onClick={() => setReturning(record)}
+                      onClick={() => setMoving({ action: 'RETURN', record })}
                       className={cn(ROW_BUTTON, 'border-brand-200 bg-brand-50 text-brand-700')}
                     >
                       {t('materials.parcelField.return')}
                     </button>
                     <button
                       type="button"
+                      onClick={() => setMoving({ action: 'WRITE_OFF', record })}
                       className={cn(
                         ROW_BUTTON,
                         'border-warning-border bg-warning-tint text-warning-strong',
@@ -111,14 +118,15 @@ export function ParcelFieldMaterials({
           </ul>
         </>
       )}
-      {returning && (
+      {moving && (
         <FieldOrphanDialog
           farmId={farmId}
           farmName={farmName}
-          action="RETURN"
+          kvartalName={kvartalName}
+          action={moving.action}
           source="PARCEL"
-          orphan={returning}
-          onClose={() => setReturning(null)}
+          orphan={moving.record}
+          onClose={() => setMoving(null)}
         />
       )}
     </div>

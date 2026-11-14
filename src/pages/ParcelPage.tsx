@@ -39,11 +39,12 @@ export function ParcelPage() {
         }}
         // A land cell from the materials module: every role that reads the detail sees the list, also without the
         // Materiallar module (prototype P:584-600, qa-aqronom live; AN-182).
-        fieldMaterials={({ parcel, farmName, canWrite }) => (
+        fieldMaterials={({ parcel, farmName, kvartalName, canWrite }) => (
           <ParcelFieldMaterials
             farmId={parcel.farmId}
             parcelId={parcel.id}
             farmName={farmName}
+            kvartalName={kvartalName}
             canWrite={canWrite}
           />
         )}

@@ -1,9 +1,12 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import i18n from 'i18next';
+import { onTestFinished } from 'vitest';
 import { useSessionStore } from '@/features/auth';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
+import { todayIso } from '@/features/plantings';
 import { db } from '@/mocks/db';
+import { FARM_SETTINGS } from '@/mocks/fixtures';
 import { env } from '@/shared/config/env';
 import { ROUTES } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
@@ -232,4 +235,133 @@ test('B-31: «Bütün bağlar» reads the list without write buttons (OQ-2 c)', 
   await user.click(await head(4));
   expect(rowsText()).toHaveLength(4);
   expect(screen.queryByRole('button', { name: 'Anbara qaytar' })).not.toBeInTheDocument();
+});
+
+// S3 B15c (docs/inventory/drafts/land-detail-cells-b15c.md): «Yararsız» with the Ziyan / Maya choice (P:3936-3957,
+// P:10247-10268, P:16987-16994). AN-182 `POST /v1/materials/field/{id}/write-off {source PARCEL, mode}`.
+const LOSS_TITLE = 'Yararsız — ziyan, yoxsa maya?';
+async function openLoss(name: string) {
+  const view = open('f1k1');
+  await view.user.click(await head(4));
+  await view.user.click(rowOf(name).getByRole('button', { name: 'Yararsız' }));
+  const dialog = within(await screen.findByRole('dialog', { name: LOSS_TITLE }));
+  return { ...view, dialog };
+}
+const confirmOf = (dialog: Pick<typeof screen, 'getByRole'>) =>
+  dialog.getByRole('button', { name: /^(Seçin|Ziyan yaz|Mayaya yaz)$/ });
+
+test('B-33: «Yararsız» opens the kvartal loss dialog with no choice and a grey «Seçin»', async () => {
+  const { dialog } = await openLoss('Məftil');
+  expect(dialog.getByText('Dəyər hara yazılsın?', { exact: false })).toBeVisible();
+  const ziyan = dialog.getByRole('button', { name: /^Ziyan/ });
+  const maya = dialog.getByRole('button', { name: /^Maya/ });
+  expect(ziyan).toHaveTextContent('Ziyangözlənilməz itki — Ziyan jurnalı');
+  expect(maya).toHaveTextContent('Mayanormal köhnəlmə — kvartalın mayası');
+  expect(ziyan).toHaveAttribute('aria-pressed', 'false');
+  expect(maya).toHaveAttribute('aria-pressed', 'false');
+  expect(confirmOf(dialog)).toHaveTextContent('Seçin');
+  expect(confirmOf(dialog)).toHaveAttribute('aria-disabled', 'true');
+  expect(dialog.getByRole('textbox', { name: /Ziyan yazılan miqdar/ })).toHaveValue('8400');
+});
+
+test('B-34: the confirm without a choice asks for one and sends nothing', async () => {
+  const writes = recordRequests('POST', '/materials/field/');
+  const { user, dialog } = await openLoss('Məftil');
+  await user.click(confirmOf(dialog));
+  expect(await screen.findByText('Seçin: ziyan, yoxsa maya.')).toBeVisible();
+  expect(screen.getByRole('dialog', { name: LOSS_TITLE })).toBeVisible();
+  expect(writes).toHaveLength(0);
+});
+
+test('B-35: Ziyan, Ziyan again, Maya; over the record; «İmtina» and reopen resets the choice', async () => {
+  const { user, dialog } = await openLoss('Məftil');
+  const ziyan = dialog.getByRole('button', { name: /^Ziyan/ });
+  await user.click(ziyan);
+  expect(confirmOf(dialog)).toHaveTextContent('Ziyan yaz');
+  expect(confirmOf(dialog)).not.toHaveAttribute('aria-disabled', 'true');
+  await user.click(ziyan);
+  expect(ziyan).toHaveAttribute('aria-pressed', 'true');
+  await user.click(dialog.getByRole('button', { name: /^Maya/ }));
+  expect(confirmOf(dialog)).toHaveTextContent('Mayaya yaz');
+  expect(ziyan).toHaveAttribute('aria-pressed', 'false');
+  const qty = dialog.getByRole('textbox');
+  await user.clear(qty);
+  await user.type(qty, '99999');
+  expect(dialog.getByText(o('lossOver', { max: '8 400 metr' }))).toBeVisible();
+  await user.click(dialog.getByRole('button', { name: o('cancel') }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  await user.click(rowOf('Məftil').getByRole('button', { name: 'Yararsız' }));
+  const again = within(await screen.findByRole('dialog', { name: LOSS_TITLE }));
+  expect(confirmOf(again)).toHaveTextContent('Seçin');
+  expect(again.getByRole('textbox')).toHaveValue('8400');
+});
+
+test('B-36, B-36b: the value line of an unpriced and a priced record', async () => {
+  const { user, dialog } = await openLoss('Məftil');
+  expect(plain(dialog.getByText(/yerindən/).textContent)).toBe(
+    `8 400 metr «Məftil» — «Alma · 1-ci kvartal» yerindən «Yararsız» qrupuna köçürüləcək. ${o('valueNone')}`,
+  );
+  await user.click(dialog.getByRole('button', { name: o('cancel') }));
+  await user.click(rowOf('Tros').getByRole('button', { name: 'Yararsız' }));
+  const tros = within(await screen.findByRole('dialog', { name: LOSS_TITLE }));
+  expect(plain(tros.getByText(/yerindən/).textContent)).toContain(
+    'Tam miqdarın dəyəri (FIFO): 2 400 ₼ — qismən yazsan dəyər mütənasib hesablanır.',
+  );
+});
+
+test('B-37: Ziyan with a part writes one Ziyan row; the record keeps the rest, the count stays', async () => {
+  const bodies: unknown[] = [];
+  server.events.on('request:start', ({ request }) => {
+    if (request.method === 'POST' && request.url.includes('/write-off'))
+      void request
+        .clone()
+        .json()
+        .then((body) => bodies.push(body));
+  });
+  const { user, dialog } = await openLoss('Gripler');
+  await user.click(dialog.getByRole('button', { name: /^Ziyan/ }));
+  await user.clear(dialog.getByRole('textbox'));
+  await user.type(dialog.getByRole('textbox'), '2');
+  await user.click(confirmOf(dialog));
+  expect(await screen.findByText(o('lossSaved', { qty: '2 ədəd' }))).toBeVisible();
+  await waitFor(() =>
+    expect(plain(rowOf('Gripler').getByText(/ədəd ·/).textContent)).toBe('2 398 ədəd · cərgə 1–85'),
+  );
+  expect(await head(4)).toBeVisible();
+  expect(bodies[0]).toEqual({ quantityMilli: 2_000, source: 'PARCEL', mode: 'ZIYAN' });
+  expect(db.writeOffs.at(-1)).toMatchObject({
+    parcelId: 'f1k1',
+    description: 'Kvartaldan yararsız — Gripler («Alma · 1-ci kvartal · cərgə 1–85»)',
+    reason: 'yararsız',
+    quantityMilli: 2_000,
+  });
+});
+
+test('B-38: Maya with an empty qty moves the whole record; no Ziyan row', async () => {
+  const before = db.writeOffs.length;
+  const { user, dialog } = await openLoss('Məftil');
+  await user.click(dialog.getByRole('button', { name: /^Maya/ }));
+  await user.clear(dialog.getByRole('textbox'));
+  await user.click(confirmOf(dialog));
+  expect(
+    await screen.findByText('Yararsız yazıldı — dəyər Alma bağı · 1-ci kvartal mayasına düşdü.'),
+  ).toBeVisible();
+  expect(await head(3)).toBeVisible();
+  expect(db.writeOffs).toHaveLength(before);
+});
+
+test('B-39: a locked period refuses the loss with the lock toast; the dialog stays', async () => {
+  const settings = FARM_SETTINGS.f1!;
+  const lock = settings.lockDate;
+  settings.lockDate = todayIso();
+  onTestFinished(() => {
+    settings.lockDate = lock;
+  });
+  const { user, dialog } = await openLoss('Məftil');
+  await user.click(dialog.getByRole('button', { name: /^Ziyan/ }));
+  await user.click(confirmOf(dialog));
+  expect(await screen.findByText(/^Dövr bağlıdır \(Quba Bağı\)/)).toBeVisible();
+  await waitFor(() => expect(confirmOf(dialog)).toBeEnabled());
+  expect(screen.getByRole('dialog', { name: LOSS_TITLE })).toBeVisible();
+  expect(db.fieldMaterials.some((item) => item.id === 'fm-1')).toBe(true);
 });

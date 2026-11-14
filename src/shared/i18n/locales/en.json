@@ -2126,7 +2126,23 @@
       "whole": "whole block",
       "rows": "rows {{from}}–{{to}}",
       "return": "Return to stock",
-      "unusable": "Unusable"
+      "unusable": "Unusable",
+      "lossTitle": "Unusable: loss or cost?",
+      "modeLabel": "Where does the value go?",
+      "modes": {
+        "ZIYAN": {
+          "label": "Loss",
+          "hint": "unexpected loss: the Loss journal"
+        },
+        "MAYA": {
+          "label": "Cost",
+          "hint": "normal wear: the block's cost"
+        }
+      },
+      "pick": "Choose",
+      "pickMode": "Choose: loss or cost.",
+      "mayaConfirm": "Write to cost",
+      "mayaSaved": "Written off as unusable: the value went to the cost of {{place}}."
     }
   },
   "finance": {

@@ -2126,7 +2126,23 @@
       "whole": "bütün kvartal",
       "rows": "cərgə {{from}}–{{to}}",
       "return": "Anbara qaytar",
-      "unusable": "Yararsız"
+      "unusable": "Yararsız",
+      "lossTitle": "Yararsız — ziyan, yoxsa maya?",
+      "modeLabel": "Dəyər hara yazılsın?",
+      "modes": {
+        "ZIYAN": {
+          "label": "Ziyan",
+          "hint": "gözlənilməz itki — Ziyan jurnalı"
+        },
+        "MAYA": {
+          "label": "Maya",
+          "hint": "normal köhnəlmə — kvartalın mayası"
+        }
+      },
+      "pick": "Seçin",
+      "pickMode": "Seçin: ziyan, yoxsa maya.",
+      "mayaConfirm": "Mayaya yaz",
+      "mayaSaved": "Yararsız yazıldı — dəyər {{place}} mayasına düşdü."
     }
   },
   "finance": {
