@@ -1341,3 +1341,22 @@ Back to [[index]].
 - Lessons: a cache trim with `setQueryData` clears an invalidation (reset instead); an inventory written before the
   build keeps pre-build references until the builder rewrites them (B14d had eight stale rows); test helpers that
   strip NBSP need real ` ` escapes (the Write tool turned them into plain spaces).
+
+## [2026-11-14] build | S3 group FW-19 + owner answers complete
+
+- Slices (session 22): FW-19a `b3c950e` Aqronom reads «Sahə işləri» (AN-184), FW-19b `66804cd` Operator cancels
+  (AN-185), FW-19c `efeeeb4` attendance tab for Baxış / Aqronom (AN-186), FW-19d `92c515f` Operator month sheet, ₼
+  masked (AN-187), Q104 b `0ace1f6` ledger scroll, Q119 a `58ecd13` KPI label «Ağac (tutum)», Q96 b `dbbc1f6` tara
+  focus on a fine pointer only. Pages: [[Field Work]], [[Orchards and Land]], [[Materials and Stock]], [[Module
+  Status]], [[API Needs]].
+- Session 23: inventory references re-read against the built code (aqronom-view I-3 / I-4 shifted by FW-19d,
+  attendance-viewers I-10, KPI I-4); e2e by hand 42/42. Group gate `docs/inventory/gates/fw19-owner-answers.md`: round 1
+  fail (19 min 8 s): G-1 bug the tara form focused «Ad» on touch at a second open (cached checks, Radix first
+  tabbable), G-2 risk missing deferred rows for Escape / outside click on the detail and the staff month modal (OQ-24 /
+  OQ-18), G-3 risk «Bütün bağlar» for a view role (no app bug: aqronom@ / baxis@ have an empty farm scope; the gate
+  had tried only sezonbaxis@), 7 nits. Fix `2b192ee` (`Modal` `focusField`, red-first test «Q96 b B-5»). Round 2 pass
+  (5 min 23 s); inventories complete `2b5ec7e`. Nits G-5, G-6, G-8, G-9, G-10 listed (pre-existing or outside the
+  group).
+- Trial measure («Group run order», second group): two rounds, 24 min 31 s for seven slices; the group gate stays.
+- Lessons: a fix that changes what renders on a cached second open needs its own test (the first open hid the bug);
+  a gate claim about a role should be checked against the user fixtures before acting on it.

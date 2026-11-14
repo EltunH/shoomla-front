@@ -53,6 +53,20 @@
 
 ## RESUME HERE (next session)
 
+SESSION 23 (2026-11-14): group FW-19 + owner answers COMPLETE. Seven inventories moved to `docs/inventory/` (stale
+references re-read against the built code first), e2e by hand 42/42. Group gate `docs/inventory/gates/fw19-owner-answers.md`:
+round 1 fail 19:48:22-20:07:30 (19 min 8 s): G-1 bug (touch, second open of the tara type form focused «Ad»: cached
+checks render it at once and Radix focuses the first tabbable), G-2 risk (deferred rows for Escape / outside click on the
+entry detail and the staff month modal, OQ-24 / OQ-18), G-3 risk (no app bug: aqronom@ / baxis@ get «Bütün bağlar»
+through the empty farm scope, `src/mocks/fixtures.ts:14`; the gate tried only sezonbaxis@), nits G-4 .. G-10. Fix
+`2b192ee` (`Modal` prop `focusField`, `TaraTypeForm` passes the fine pointer; test «Q96 b B-5» red then green; live
+`scripts/parity/fw19-gate/tara-focus.mjs`). Round 2 pass 20:14:20-20:19:43 (5 min 23 s); `2b5ec7e` inventories
+complete, G-7 / G-11 nits fixed; G-5, G-6, G-8, G-9, G-10 stay listed. Wiki ingest done. NEXT: the next S3 group,
+proposed in `task_plan.md` Phase S: B16 kvartal rows and row detail (LND-14, LND-15, Q57 / OQ-36;
+`docs/inventory/drafts/A4-group-b-status.md:171`) + B14c the detail ring + B17 delete / archive (LND-18, LND-19), by
+«Group run order» (inventories and prototype live runs first, one question file). B16 had no entry in the plan before
+this session. Bundle: largest chunk 229.7 / 230 KB gzip (a budget raise needs its own commit).
+
 SESSION 22 ENDED (2026-11-14, stopped at the context rule after the last build slice; nothing half-built, all
 committed and pushed). Group FW-19 + owner answers, step 3 done: all seven slices built, each with its red-first tests,
 own live run at 1280 / 390 and commit. Owner answers (question file `docs/questions/fw19-owner-answers.md`): Q119 a

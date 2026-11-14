@@ -1,6 +1,6 @@
 ---
 type: api
-updated: 2026-11-13
+updated: 2026-11-14
 tags: [api, backend, api-needs]
 ---
 # API Needs
@@ -356,3 +356,17 @@ Full rows: repo `docs/API_NEEDS.md`.
   lease basis fields, AN-180 `waterSources`, AN-181 `seasonWater`, AN-182 field-material records and writes of a
   kvartal (extends AN-87), AN-183 the merged kvartal timeline. All five are mocked and read by the app since the
   group B14d + B15 (2026-11-14); AN-183 FIELD_WORK items carry `harvest`, `note`, `noMaterialReason` (gate G-2).
+
+## 2026-11-14 S3 group FW-19: field-work reads and writes for more roles
+
+Owner answer FW-19 (repo `docs/OWNER_QUESTIONS_2026-11-03.md:443`) and Q120 a / Q121 a (repo
+`docs/questions/fw19-owner-answers.md`). All four are mocked in `src/mocks/handlers/fieldWork.ts` and read by the app.
+
+- AN-184: field-work reads for Aqronom (AGRONOMIST): `GET /v1/work-entries`, `GET /v1/work-entries/{id}` and the
+  catalogues the journal and the detail read; backend 3.06 gives the role nothing (D26⑥). Money masked as for the
+  Operator (PF F-12, Q120 a).
+- AN-185: `POST /v1/work-entries/{id}/cancel` for OPERATOR, lines of its own orchard; backend 3.06 lists Sahib /
+  Menecer. Lock, fuel-issue and 409 rules as for Sahib.
+- AN-186: attendance reads for VIEWER and AGRONOMIST (`GET /v1/attendance-days`, `GET /v1/work-entries/attendance`);
+  backend PF F-11 / F-w list S Mü M (O for the day records), Baxış «RƏDD» in the product `Decisions.md:22` ⑦.
+- AN-187: `GET /v1/work-entries/attendance` for OPERATOR with `earned` omitted (Q121 a; PF F-11 lists S Mü M).

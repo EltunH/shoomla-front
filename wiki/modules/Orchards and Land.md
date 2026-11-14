@@ -1,10 +1,21 @@
 ---
 type: module
-updated: 2026-11-13
+updated: 2026-11-14
 tags: [module, land, tenure, parcels]
 ---
 # Orchards and Land (Bağlar & Torpaq)
 
+> **Group FW-19 owner answers (2026-11-14): ledger scroll and KPI label.** Q104 b (`0ace1f6`): the ledger box
+> (`ParcelList.tsx`, `overflow-x-auto` around `ParcelTable`, grid minimum 846 = 744 track + 70 gap + 32 padding) scrolls
+> sideways inside its panel from 820 to 1143 px instead of clipping like the prototype (P:778 `overflow:hidden`); the
+> page itself never scrolls sideways; the empty orchard and «Bütün bağlar» use the same box. Measured: the old clip hid
+> 16 px at 1128-1143 (F-B12-2 assumed 830). Q119 a = Q105 c (`58ecd13`): the KPI card label is «Ağac (tutum)» / «Trees
+> (capacity)» (the ledger column header has the same words); the KPI row height now equals the prototype at 840 / 850 /
+> 1000 / 1024 / 1280. Inventories `docs/inventory/land-ledger-scroll.md`, `land-kpi-label.md`; tests
+> `src/test/landLedgerGeo.test.tsx`, `landKpiNarrow.test.tsx`; live scripts `scripts/parity/s3-fw19/ledger-scroll-app.mjs`,
+> `scripts/parity/s3-b12/kpi-row-1024.mjs`. Group gate `docs/inventory/gates/fw19-owner-answers.md`: round 1 fail (19 min 8 s), fix `2b192ee`, round 2 pass (5 min
+> 23 s).
+>
 > **S3 B13a (2026-11-13): the list under «Bütün bağlar» (LND-07), view only (owner OQ-2 c).** Build `cfbcbd0`,
 > gate round 1 fail fixed `7f4121b`, round 2 pass, closeout `a6a451f`; inventory `docs/inventory/land-all-orchards.md`.
 > `LandView` no longer stops at a notice: with no orchard chosen it passes every orchard of the user to the same
@@ -101,7 +112,7 @@ tags: [module, land, tenure, parcels]
 > and beyond). Every other number on the screen keeps the no-break space of `formatNumber` (gate land-row-groups
 > G-6). Compared on equal texts (the prototype values put into the app cards), the row height differs only by the
 > Q13 label «Ümumi ağac (tutum)»: 4 px at about 820-855 px (126 / 122) and 8 px at about 961-1027 px (102 / 94);
-> owner Q105 open, default a applied (keep the label). At 820-859 the row starts 16 px lower in the prototype
+> owner Q105 answered c on 2026-11-14 (Q119 a: label «Ağac (tutum)», see the top note). At 820-859 the row starts 16 px lower in the prototype
 > because of its header button «İxrac» (LND-01, S3 B18). Inventory `docs/inventory/land-kpi-narrow.md`, test
 > `src/test/landKpiNarrow.test.tsx`, live scripts `scripts/parity/s3-b12/kpi-row-1024.mjs`,
 > `gate-narrow-kpi-text.mjs` (swap texts), `gate-narrow-kpi-overflow.mjs`, `narrow-stack.mjs`. Corrections of
@@ -130,7 +141,7 @@ tags: [module, land, tenure, parcels]
 > `<table>`: Chromium treats `calc(% - px)` cell widths as auto, so a table cannot hold the fr tracks, and
 > `border-collapse` split the 1px / 9px group lines. Borders sit on the rows: header 36, orchard row 42, first group
 > header 33, later group header 41 (9px white top), parcel row 53, paging row 61; tracks equal at 1024 / 1280 / 1440.
-> The panel clips the grid below ~1128 px like the prototype box (P:778 `overflow:hidden`); the caret header is
+> The panel clipped the grid below ~1128 px like the prototype box (P:778 `overflow:hidden`); since Q104 b (2026-11-14) it scrolls sideways below 1144 px; the caret header is
 > `relative` so its sr-only «Aç» cannot widen the page (gate G-1) and is empty for list-only roles; the caret track
 > stays for every role; rows have no hover paint. `TenureBadge` has the ledger size (2px 9px, radius 6, 11px / 600,
 > P:10853) and `fill` stretches it over the 104px track on desktop like the prototype grid item; the phone chips row
@@ -267,7 +278,7 @@ Order on the page:
 4. `TermToggle`: caption «TERMINOLOGIYA» and two disabled buttons with the current level-2 / level-3 names (L-36,
    writes need the settings PATCH).
 5. `LandKpis` (rollup roles; [[KpiCard]]; 2 columns on phones, 5 on desktop): «Bağ» «—» in ComingSoon (L-31);
-   «{Kvartal}» = `parcelCount`; «Ümumi sahə» «{x} ha»; «Ümumi ağac (tutum)» = `treeCount` with hint «Tutum — cərgə
+   «{Kvartal}» = `parcelCount`; «Ümumi sahə» «{x} ha»; «Ağac (tutum)» (Q119 a; was «Ümumi ağac (tutum)») = `treeCount` with hint «Tutum — cərgə
    uzunluğu və ağac arasına görə. Əkilmiş ağac sayı Əkmələr modulu ilə gələcək.»; «Mülkiyyət / İcarə» placeholder bar
    in ComingSoon (L-31). Skeleton 62px while loading, ErrorState on failure.
 6. `ParcelList` (ACTIVE parcels): `ListSkeleton` / `ErrorState` / onboarding `EmptyState` «Bu bağda hələ kvartal

@@ -1,10 +1,22 @@
 ---
 type: module
-updated: 2026-10-29
+updated: 2026-11-14
 tags: [module, field-work, attendance]
 ---
 # Field Work
 
+> **S3 group FW-19 (2026-11-14): more roles read and write.** Owner answer FW-19 (repo
+> `docs/OWNER_QUESTIONS_2026-11-03.md:443`) with Q120 a, Q121 a, Q122 a: FW-19a `b3c950e` the Aqronom reads the module
+> (journal, detail, eye only, wages masked; AN-184); FW-19b `66804cd` the Operator cancels a pending plan (AN-185);
+> FW-19c `efeeeb4` Baxış and Aqronom open «Davamiyyət tabeli» read only (AN-186); FW-19d `92c515f` the Operator reads
+> the month sheet with ₼ masked (AN-187). Roles table below. Inventories `docs/inventory/fieldwork-aqronom-view.md`,
+> `fieldwork-operator-cancel.md`, `fieldwork-attendance-viewers.md`, `fieldwork-attendance-operator-sheet.md`; tests
+> `src/test/fieldWorkRoles.test.tsx` (23); live script `scripts/parity/s3-fw19/roles-app.mjs`. Group gate `docs/inventory/gates/fw19-owner-answers.md`: round 1 fail (19 min 8 s), fix `2b192ee`, round 2 pass (5 min
+> 23 s). Owner rule
+> OQ-24 / OQ-18: the detail and the staff month modal close on Escape and an outside click (the prototype keeps them).
+> «Bütün bağlar» for a view role: aqronom@ / baxis@ have an empty farm scope, so the merged journal and tab are
+> reachable (gate G-3).
+>
 > **A3-rest check order (2026-11-08, `bd16e3b`).** Inventory `docs/inventory/fieldwork-check-order.md` (2 rounds,
 > pass): the plan «Saxla» answers lock → implement → R-17 → N2, client and mock. Shared fix from its gate: closing a
 > toast by a click no longer closes the drawer / modal under it (`data-toast`, Radix hears the outside pointer at the
@@ -101,23 +113,28 @@ Source: `src/features/field-work/`, `src/shared/hooks/useDebouncedValue.ts`.
 
 | Capability (`fieldWorkPermissions`) | Sahib | Menecer | Operator | Mühasib | Baxış | Aqronom |
 |---|---|---|---|---|---|---|
-| module in nav (`auth/permissions.ts`) | full | full | full | none (Q21) | view | none (Q21) |
-| `canPlan`, `canComplete` | yes | yes | yes | - | no | - |
-| `canCancel` | yes | yes | no | - | no | - |
-| `canSetWage` (wage step, rate override) | yes | yes | no (always PAYABLE, R-21) | - | no | - |
-| `seesMoney` (rates, wages, prices) | yes | yes | no (masked, PF F-12) | yes | yes | no |
-| `canReadAttendanceReport` (monthly sheet) | yes | yes | no | yes | no | - |
-| `canReadAttendance` (day records) | yes | yes | yes | yes | no | - |
-| `canWriteAttendance` | yes | yes | yes (briqadir) | - | no | - |
-| `canApproveAttendance` | yes | no | no | - | no | - |
+| module in nav (`auth/permissions.ts`) | full | full | full | none (Q21) | view | view (FW-19, AN-184) |
+| `canPlan`, `canComplete` | yes | yes | yes | - | no | no |
+| `canCancel` | yes | yes | yes (FW-19, AN-185) | - | no | no |
+| `canSetWage` (wage step, rate override) | yes | yes | no (always PAYABLE, R-21) | - | no | no |
+| `seesMoney` (rates, wages, prices) | yes | yes | no (masked, PF F-12) | - | yes | no (masked, Q120 a) |
+| attendance tab: day records and month sheet (no flag, every module role) | yes | yes | yes (sheet ₼ masked, Q121 a, AN-187) | - | yes (AN-186) | yes (₼ masked, AN-186) |
+| `canWriteAttendance` | yes | yes | yes (briqadir) | - | no | no |
+| `canApproveAttendance` | yes | no | no | - | no | no |
 
-- Baxış sees the attendance segment as [[ComingSoon]] (no backend read yet). View-only roles get the callout
-  `common.readOnlyRole`. "Bütün bağlar" shows «Sahə işləri bir bağın kvartallarına yazılır — jurnalı görmək üçün
-  yuxarıdan bağ seçin.» and no «Yeni iş qeydi».
-- Operator: plans and completes any pending line of its farm (D26⑤), never cancels, cannot pick «İşə görə» (hint
+- 2026-11-14 group FW-19 (owner answer FW-19, `docs/OWNER_QUESTIONS_2026-11-03.md:443`, replaces the Q21 default for
+  the Aqronom; owner answers Q120 a, Q121 a, Q122 a in repo `docs/questions/fw19-owner-answers.md`): the Aqronom reads
+  the journal and the detail (eye only, no «Tamamla», no water / PHI writes, wages masked); the Operator cancels a
+  pending plan with the same dialog as Sahib; Baxış and Aqronom open «Davamiyyət tabeli» (no «Davamiyyət yaz», no
+  «Təsdiqlə»; the empty today line «Bu gün hələ yazılmayıb», Q122 a); the Operator reads the month sheet with ₼ masked.
+  The read flags `canReadAttendance` / `canReadAttendanceReport` and the «Tezliklə» segment branch were removed (FW-19d).
+  Inventories `docs/inventory/fieldwork-aqronom-view.md`, `fieldwork-operator-cancel.md`,
+  `fieldwork-attendance-viewers.md`, `fieldwork-attendance-operator-sheet.md`; tests `src/test/fieldWorkRoles.test.tsx`.
+- View-only roles get the callout `common.readOnlyRole`. "Bütün bağlar" shows the merged journal (FW-01a) and no «Yeni
+  iş qeydi».
+- Operator: plans, completes and cancels any pending line of its farm (D26⑤, FW-19), cannot pick «İşə görə» (hint
   «İşə görə qiyməti Sahib / Menecer yazır», owner answer Q24), lands on Sahə işləri after login (first visible module).
-- Q21 (open, default chosen): Aqronom hidden (backend gives it nothing, a visible page would only show 403s); Mühasib
-  hidden like plantings (Q19).
+- Mühasib still hidden (prototype P:7867, QS-065).
 
 Detail on all roles: [[Roles and Permissions]]. Source: `src/features/field-work/permissions.ts`,
 `src/features/auth/permissions.ts`, `FIELD_WORK_SPEC.md` 1.3, `MORNING_QUESTIONS.md` Q21, Q24.

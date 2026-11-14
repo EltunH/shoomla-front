@@ -1,6 +1,6 @@
 ---
 type: index
-updated: 2026-11-13
+updated: 2026-11-14
 tags: [index]
 ---
 # Shoomla Frontend wiki
@@ -10,12 +10,14 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
-**Latest (2026-11-14, session 22): group FW-19 + owner answers, all seven slices built and pushed, gate not run
-yet.** FW-19a Aqronom reads «Sahə işləri» (view), FW-19b Operator cancels a pending plan, FW-19c the attendance tab for
-Baxış / Aqronom, FW-19d the Operator's month sheet (₼ masked), Q104 b ledger scrolls inside its panel, Q119 a KPI label
-«Ağac (tutum)», Q96 b tara focus on a fine pointer only. Next: move the seven drafts to `docs/inventory/`, one e2e, ONE
-group gate `docs/inventory/gates/fw19-owner-answers.md`, then the wiki ingest of the group (repo `progress.md` «RESUME
-HERE» SESSION 22).
+**Latest (2026-11-14, session 23): group FW-19 + owner answers COMPLETE.** FW-19a Aqronom reads «Sahə işləri»
+(view, AN-184), FW-19b Operator cancels a pending plan (AN-185), FW-19c attendance tab for Baxış / Aqronom (AN-186),
+FW-19d Operator month sheet ₼ masked (AN-187), Q104 b ledger scrolls inside its panel below 1144 px, Q119 a KPI label
+«Ağac (tutum)», Q96 b tara focus on a fine pointer only ([[Field Work]], [[Orchards and Land]], [[Materials and
+Stock]]). e2e by hand 42/42; one group gate `docs/inventory/gates/fw19-owner-answers.md`: round 1 fail 19 min 8 s
+(G-1 bug fixed `2b192ee`), round 2 pass 5 min 23 s; seven inventories complete `2b5ec7e`. NEXT: the next S3 group,
+proposed B16 kvartal rows and row detail + B14c detail ring + B17 kvartal delete / archive (repo `task_plan.md` Phase
+S, owner to confirm; B16 had no plan entry before), «Group run order» again (repo `progress.md` «RESUME HERE»).
 
 **Toolchain (2026-11-10, ADR 0007):** `npm run lint` is Oxlint + tsrs-lint, `npm run typecheck` is tsrs,
 `npm run toolchain:check` runs in verify; pre-commit runs `verify:fast`, pre-push the full verify + e2e (ADR 0008), end every

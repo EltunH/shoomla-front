@@ -17,6 +17,15 @@ tags: [module, materials, stock]
 > `src/test/materialsTaraInterfarm.test.tsx` (15), live `scripts/parity/s3-b11/kocur-app.mjs width [write]`. B11 Tara is
 > complete; next B12 Land list (draft `docs/inventory/drafts/land-list-b12.md`).
 >
+> **Owner Q96 b (2026-11-14, `dbbc1f6`): the tara type form focuses «Ad» only on a fine pointer.** `TaraTypeForm.tsx`
+> `autoFocus={window.matchMedia('(pointer: fine)').matches}`: with a mouse / trackpad the focus moves into «Ad» when the
+> checks answer (new and edit); on touch no field takes it (the dialog keeps it on «İmtina»), so no on-screen keyboard
+> opens by itself. The prototype moves no focus (P:6332-6340). Inventory `docs/inventory/materials-tara-focus-pointer.md`,
+> tests `src/test/materialsTaraTypeForm.test.tsx`, live script `scripts/parity/s3-fw19/tara-focus-app.mjs`. Gate fw19 G-1: a second open on touch
+> rendered «Ad» at once from the cached checks and Radix focused it; `Modal` gained `focusField` (false = the card takes
+> the focus), fix `2b192ee`, test «Q96 b B-5». Group gate `docs/inventory/gates/fw19-owner-answers.md`: round 1 fail (19 min 8 s), fix `2b192ee`, round 2 pass (5 min
+> 23 s).
+>
 > **S3 B11e2a (2026-11-12): Tara type form (M-02, AN-90).** `TaraTypeForm.tsx`: the header «Tara növü» (writers) opens
 > «Yeni tara növü · {farm}», the row pencil «Redaktə · {type}» opens «Tara növü — redaktə · {farm}» (P:6332-6382,
 > P:11709-11738); «Bütün bağlar» answers both with the error toast «Əvvəl bağ seçin …» (OQ-2 c). The backend answers the
