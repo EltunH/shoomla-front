@@ -1199,7 +1199,7 @@ proto|app [width]`).
   question file; Q109, Q113 .. Q116 are asked there again). Default: a) every role that reads the kvartal detail sees
   every event kind, as the prototype (P:10721-10733).
 
-### Q118 - S3 B15c / B9b: one success toast or the prototype's two after a field-material write - OPEN (default a)
+### Q118 - S3 B15c / B9b: one success toast or the prototype's two after a field-material write - ANSWERED 2026-11-14 (a)
 
 - Added 2026-11-14 (gate land-b14d-b15 G-6; was the kept nit materials-field-orphans G-11). The prototype shows
   «Yadda saxlanıldı» and then the write's own toast («Ziyan yazıldı — …», «Yararsız yazıldı — dəyər … mayasına
@@ -1207,7 +1207,7 @@ proto|app [width]`).
   `persistUser` and the specific one). The app shows the specific toast only
   (`src/features/materials/components/FieldOrphanDialog.tsx:93-104`). Choices: a) one toast, the specific one (the
   generic one says nothing the second does not); b) both, as the prototype. Default: a. Rows: inventory
-  land-detail-cells-b15c I-22 (deferred Q118).
+  land-detail-cells-b15c I-22. Owner answer 2026-11-14: a) one toast, the specific one (already built).
 
 ### Owner answers 2026-11-14 (question file docs/questions/land-b14d-b15.md)
 
