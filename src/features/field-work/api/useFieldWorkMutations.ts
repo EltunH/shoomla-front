@@ -65,7 +65,7 @@ export function useCancelMutation(farmId: string) {
   });
 }
 
-/** A write on one line (water fact, PHI resolution): the journal rows and the entry detail only. */
+/** A write on one line (water fact, PHI resolution): the journal rows, the entry detail and the kvartal read. */
 function useInvalidateLine(farmId: string) {
   const queryClient = useQueryClient();
   return () =>
@@ -77,12 +77,15 @@ function useInvalidateLine(farmId: string) {
       queryClient.invalidateQueries({
         queryKey: [...fieldWorkKeys.farm(ALL_FARMS_KEY), 'journal'],
       }),
+      // A water fact changes the kvartal's «Bu sezon su» (AN-181) of one orchard and of «Bütün bağlar».
+      queryClient.invalidateQueries({ queryKey: landKeys.parcels(farmId) }),
+      queryClient.invalidateQueries({ queryKey: landKeys.org() }),
     ]);
 }
 
 /**
- * Write or correct the water fact of a completed irrigation line (AN-68). It changes only that line: the journal rows
- * and the entry detail. Not the count (total), the catalogues or the plantings maya.
+ * Write or correct the water fact of a completed irrigation line (AN-68). It changes that line (the journal rows and
+ * the entry detail) and the kvartal's «Bu sezon su». Not the count (total), the catalogues or the plantings maya.
  */
 export function useSaveWaterMutation(farmId: string) {
   const invalidate = useInvalidateLine(farmId);

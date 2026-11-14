@@ -1,6 +1,6 @@
 # Inventory: land - kvartal detail «Yararsız» with Ziyan or Maya (S3 B15c)
 
-Status: draft
+Status: complete
 Scope: slice B15c of `docs/inventory/drafts/land-detail-cells.md` (S3 B15, split 2026-11-14): the «Yararsız» button of
 the «Sahədəki materiallar» rows (audit LND-06), the kvartal variant of the loss dialog with the Ziyan / Maya choice.
 Built right after B15b on the same list, read and dialog component (`land-detail-cells-b15b.md`).

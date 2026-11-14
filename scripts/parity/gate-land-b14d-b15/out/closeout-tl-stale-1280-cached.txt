@@ -1,0 +1,11 @@
+[  6.2 s] before, f1k1: Sİ-016 · Suvarma · gözləyir | plan: Damcı suvarma, bütün kvartal · Qonaqkənddən 2 nəfər | 26.10.2026
+[  6.2 s] go: /field-work
+[ 11.8 s]   POST complete: /v1/work-entries/we-11/complete
+[ 13.3 s] dialog open after submit: 0
+[ 13.3 s] journal row: 26.10.2026 Sİ-016 Suvarma Alma bağı · 1-ci kvartal Qonaqkənddən 2 nəfər 50 ₼ 2×25 ₼ Damcı suvarma, bütün kvartal 20 cərgə Su: Göl №1 · 2 saat tamamlandı 
+[ 13.3 s] go: /orchards/f1k1
+[ 13.4 s]   GET timeline: ?farmId=f1&group=ALL&page=1&limit=15
+[ 13.4 s]   GET timeline: ?farmId=f1&group=ALL&page=1&limit=15
+[ 15.8 s] after, f1k1 at once: Sİ-016 · Suvarma · tamamlandı | 20 cərgə · Qonaqkənddən 2 nəfər | 26.10.2026
+[ 18.8 s] after, f1k1 3 s later: Sİ-016 · Suvarma · tamamlandı | 20 cərgə · Qonaqkənddən 2 nəfər | 26.10.2026
+[ 18.8 s] page loads (must be 0): 0

@@ -34,5 +34,5 @@ export function renderApp(path: string) {
       <Toaster />
     </QueryClientProvider>,
   );
-  return { user, router };
+  return { user, router, queryClient };
 }

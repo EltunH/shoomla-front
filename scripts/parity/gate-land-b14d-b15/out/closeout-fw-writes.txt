@@ -1,0 +1,19 @@
+[  5 s] 1 f1k1: (no «Bu sezon su» cell)
+[  8 s] 1 f1k2: Bu sezon su | 4 saat | 1 suvarma · sezon 01.01.2026-dən
+[ 10 s] 1 f1k1 again (cached read): (no «Bu sezon su» cell)
+[ 16 s] 2 Sİ-016 still open: ["İşarələnsə material sərfi məcburidir — anbardan çıxır və kvartalın mayasına düşür.","Bu sahə məcburidir","Bu sahə məcburidir"]
+[ 19 s] 2 Sİ-016 open after retry: 0
+[ 22 s] 2 f1k1 right after completing Sİ-016 (2 h): Bu sezon su | 2 saat | 1 suvarma · sezon 01.01.2026-dən
+[ 27 s] 3 detail water line: ["Su: Göl №1 · 3 saat"]
+[ 30 s] 3 f1k1 right after the Sİ-018 water fact (3 h): Bu sezon su | 5 saat | 2 suvarma · sezon 01.01.2026-dən
+[ 70 s] 3 f1k1 after 35 s more: Bu sezon su | 5 saat | 2 suvarma · sezon 01.01.2026-dən
+[ 74 s] 4 note field: 1
+[ 76 s] 4 Sİ-015 still open: ["Məhsuldarlıq normadan aşağıdır: 1,67 cərgə vs 5 cərgə /nəfər. Səbəb yazılmalıdır — sahibkar jurnalda «norma altı» işarəsini və səbəbi görəcək.","Bu sahə məcburidir","Bu sahə məcburidir"]
+[ 78 s] 4 Sİ-015 open after retry: 1
+[ 82 s] 4 head: Tarixçə 16 hadisə · struktur, əkmə, itki, sahə işləri, yığım
+[ 82 s] 4 rows: 15
+[ 82 s] 4 row: Sİ-015 · Budama · gözləyir | plan: Budama, ağac başına · Həmyəlidən gələnlər 3 nəfər | 27.10.2026
+[ 82 s] 4 row: Sİ-016 · Suvarma · tamamlandı | 20 cərgə · Qonaqkənddən 2 nəfər | 26.10.2026
+[ 82 s] 4 row: Sİ-018 · Suvarma · tamamlandı | 84 cərgə · Qonaqkənddən 2 nəfər | 19.10.2026
+[ 84 s] 5 list: {"links":4,"error":false}
+[ 84 s] page loads (must be 0): 0

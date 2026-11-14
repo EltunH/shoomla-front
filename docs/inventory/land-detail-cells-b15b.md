@@ -1,6 +1,6 @@
 # Inventory: land - kvartal detail «Sahədəki materiallar» list and the return to stock (S3 B15b)
 
-Status: draft
+Status: complete
 Scope: slice B15b of `docs/inventory/drafts/land-detail-cells.md` (S3 B15, split 2026-11-14): audit LND-06 («Sahədəki
 materiallar · N qeyd» with «Anbara qaytar»), carried in from gate land-material-note:88. The «Yararsız» dialog is
 B15c (`land-detail-cells-b15c.md`), built right after this slice. Depends on B14d (Aqronom on the detail).

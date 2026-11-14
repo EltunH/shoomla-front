@@ -29,12 +29,6 @@ const GROUPS: { group: TimelineGroup; count: 'all' | 'fieldWork' | 'planting' | 
   { group: 'STRUCTURE', count: 'structure' },
 ];
 
-type TimelineData = InfiniteData<ParcelTimelinePage, number>;
-const firstPage = (data: TimelineData | undefined) =>
-  data && data.pages.length > 1
-    ? { pages: data.pages.slice(0, 1), pageParams: data.pageParams.slice(0, 1) }
-    : data;
-
 const range = (from: number, to: number) =>
   from === to ? String(from) : `${String(from)}–${String(to)}`;
 
@@ -50,18 +44,21 @@ export function ParcelTimeline({ parcel }: { parcel: Parcel }) {
   const more = useInFlight();
   const queryClient = useQueryClient();
   // Back to the first 15 (P:10737 `kvTlN: 15`): a chip pick, the active one too, and each new visit of the kvartal
-  // (owner Q116 a) drop the pages loaded with «Daha çox göstər» from the cache.
+  // (owner Q116 a) reset a cached timeline that holds pages loaded with «Daha çox göstər», so it reads its first page
+  // again. A reset, not a cache write: a write would mark the data fresh and drop a refresh a write asked for (G-9).
   const { farmId, id: parcelId } = parcel;
-  const firstPageOnly = (key: readonly unknown[]) =>
-    queryClient.setQueriesData<TimelineData>({ queryKey: key }, firstPage);
+  const firstPageOnly = (key: readonly unknown[]) => {
+    for (const cached of queryClient.getQueryCache().findAll({ queryKey: key })) {
+      const data = cached.state.data as InfiniteData<ParcelTimelinePage, number> | undefined;
+      if (data && data.pages.length > 1) {
+        void queryClient.resetQueries({ queryKey: cached.queryKey, exact: true });
+      }
+    }
+  };
   useEffect(
-    () => () => {
-      queryClient.setQueriesData<TimelineData>(
-        { queryKey: landKeys.parcelTimeline(farmId, parcelId) },
-        firstPage,
-      );
-    },
-    [queryClient, farmId, parcelId],
+    () => () => firstPageOnly(landKeys.parcelTimeline(farmId, parcelId)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs on leaving the kvartal only
+    [farmId, parcelId],
   );
 
   if (query.isPending) return <Skeleton className="h-[15px]" />;

@@ -5,7 +5,10 @@ import i18n from 'i18next';
 import type { ReactNode } from 'react';
 import { createSessionBridge, useSessionStore } from '@/features/auth';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
-import { useCancelMutation } from '@/features/field-work/api/useFieldWorkMutations';
+import {
+  useCancelMutation,
+  useSaveWaterMutation,
+} from '@/features/field-work/api/useFieldWorkMutations';
 import { landKeys } from '@/features/land';
 import { db } from '@/mocks/db';
 import { createdNote } from '@/mocks/parcelNotes';
@@ -404,4 +407,43 @@ test('G-7: a planting and a loss with their creator show the who line (test-only
     'İtki · −280 Fuji | cərgə 60–64 · Quruma | Elçin Şəfa | 22.07.2026',
     'Əkmə · Golden | cərgə 60–63 · 280 ağac | Elçin Şəfa | 15.03.2026',
   ]);
+});
+
+// Gate land-b14d-b15 round 2 (closeout).
+test('G-9: a chip pick keeps a refresh the field-work write asked for (B-52)', async () => {
+  const { user, queryClient } = await openTimeline();
+  await user.click(chip('Sahə işləri · 8'));
+  await waitFor(() => expect(rows()).toHaveLength(8));
+  await user.click(chip('Hamısı · 16'));
+  await waitFor(() => expect(rows()).toHaveLength(15));
+  db.workEntries.find((item) => item.id === 'we-11')!.status = 'CANCELLED';
+  await act(() => queryClient.invalidateQueries({ queryKey: landKeys.timelines('f1') }));
+  await user.click(chip('Sahə işləri · 8'));
+  await waitFor(() => expect(rowTexts()[1]).toMatch(/^Sİ-016 · Suvarma · ləğv/));
+});
+
+test('G-10: a water fact write refreshes the kvartal read («Bu sezon su») of one orchard and of «Bütün bağlar»', async () => {
+  const queryClient = createQueryClient();
+  const spy = vi.spyOn(queryClient, 'invalidateQueries');
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+  );
+  signInAs('sahib@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  const { result } = renderHook(() => useSaveWaterMutation('f1'), { wrapper });
+  await act(() =>
+    result.current
+      .mutateAsync({
+        entry: db.workEntries.find((item) => item.id === 'we-13')!,
+        body: { lakeId: null, hoursMilli: 3_000 },
+      })
+      .catch(() => undefined),
+  );
+  const keys = spy.mock.calls.map(([filters]) => filters?.queryKey);
+  const covers = (key: readonly unknown[]) =>
+    keys.some(
+      (prefix) => prefix && key.slice(0, prefix.length).every((part, i) => part === prefix[i]),
+    );
+  expect(covers(landKeys.parcel('f1', 'f1k1'))).toBe(true);
+  expect(covers(landKeys.orgParcel('f1k1'))).toBe(true);
 });

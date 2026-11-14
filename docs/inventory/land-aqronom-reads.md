@@ -1,6 +1,6 @@
 # Inventory: land - Aqronom reads the whole land module, view only (S3 B14d, LND-27)
 
-Status: draft
+Status: complete
 Scope: owner answer LND-27 (`docs/OWNER_QUESTIONS_2026-11-03.md:438`: «Aqronom reads Bağlar & Torpaq fully (list and
 detail), view only; the backend's list-only / 403 is an API need. OPERATOR in `LIST_ONLY`
 (`src/features/land/permissions.ts:7`) is dead code»), found missing from the plan by gate land-sort-finder-links G-1;
