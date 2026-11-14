@@ -143,9 +143,10 @@ export function TaraTypeForm({ farmId, farmName, type, onClose }: Props) {
                 <Input
                   {...control}
                   // The skeleton has no field, so the dialog's first focus lands on «İmtina»; the name takes it once
-                  // the checks answer (gate G-3).
+                  // the checks answer (gate G-3), with a mouse or trackpad only: on a touch screen the focus stays on
+                  // the dialog, so no on-screen keyboard opens before the user taps «Ad» (owner Q96 b).
                   // oxlint-disable-next-line jsx-a11y/no-autofocus
-                  autoFocus
+                  autoFocus={window.matchMedia('(pointer: fine)').matches}
                   className={CONTROL}
                   placeholder={t('materials.tara.typeForm.namePlaceholder')}
                   value={name}

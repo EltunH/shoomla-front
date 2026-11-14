@@ -1,6 +1,8 @@
 # Inventory: materials - the tara type form focuses «Ad» only on a fine pointer (owner Q96 b)
 
 Status: draft
+Tests: `src/test/materialsTaraTypeForm.test.tsx` «I-3 (gate G-3), Q96 b B-1, B-4 …» (mouse) and «Q96 b B-2, B-3 …» (touch, red first).
+Own live run: `node scripts/parity/s3-fw19/tara-focus-app.mjs` (`out/tara-focus-app.txt`): mouse 1280 `(pointer: fine)` → focus in «Ad» (input «məs. Bim (böyük yeşik)»); touch 390 (hasTouch + isMobile, `(pointer: coarse)`) → focus on the button «İmtina». Not verified on a real phone.
 Scope: owner answer Q96 b (`MORNING_QUESTIONS.md` «Owner answers 2026-11-14»): the «Yeni tara növü» / «Tara növü —
 redaktə» form moves the focus into «Ad» once its checks load only with a mouse / trackpad (`(pointer: fine)`); on a
 touch screen the focus stays where the dialog put it on open (no field focused, so no on-screen keyboard until the user
@@ -12,11 +14,11 @@ API: none.
 
 ## Elements
 
-| id  | element                                                                                  | prototype   | status | ref                                                               |
-| --- | ---------------------------------------------------------------------------------------- | ----------- | ------ | ----------------------------------------------------------------- |
-| I-1 | fine pointer: the focus moves into «Ad» when the form's checks answer (new and edit)     | P:6332-6340 | built  | src/features/materials/components/TaraTypeForm.tsx:148 (to build) |
-| I-2 | coarse pointer (touch): no field takes the focus; it stays on the dialog's first control | P:6332-6340 | built  | src/features/materials/components/TaraTypeForm.tsx:148 (to build) |
-| I-3 | Tab from there reaches «Ad» and the other fields in order                                | P:6333-6377 | built  | src/features/materials/components/TaraTypeForm.tsx                |
+| id  | element                                                                                                        | prototype   | status   | ref                                                                              |
+| --- | -------------------------------------------------------------------------------------------------------------- | ----------- | -------- | -------------------------------------------------------------------------------- |
+| I-1 | fine pointer: the focus moves into «Ad» when the form's checks answer (new and edit; the prototype moves none) | P:6332-6340 | deferred | Q96 (owner 2026-11-14 b); src/features/materials/components/TaraTypeForm.tsx:149 |
+| I-2 | coarse pointer (touch): no field takes the focus; it stays on the dialog's first control «İmtina»              | P:6332-6340 | built    | src/features/materials/components/TaraTypeForm.tsx:149                           |
+| I-3 | Tab from there reaches «Ad» and the other fields in order                                                      | P:6333-6377 | built    | src/features/materials/components/TaraTypeForm.tsx:143                           |
 
 ## Behaviour table
 

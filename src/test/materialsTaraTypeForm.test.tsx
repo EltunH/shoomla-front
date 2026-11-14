@@ -2,6 +2,7 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
+import { onTestFinished } from 'vitest';
 import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { db } from '@/mocks/db';
@@ -359,11 +360,37 @@ test('I-3: the farm name in the title follows the active farm', async () => {
   expect(plain(form.queryByText(DUP)?.textContent)).toBe('');
 });
 
-test('I-3 (gate G-3): the form opens with the focus in «Ad», new and edit', async () => {
+/** The pointer the page sees (owner Q96 b): `(pointer: fine)` is a mouse or trackpad, anything else touch. */
+function withPointer(fine: boolean) {
+  const media = window.matchMedia;
+  window.matchMedia = (query: string) =>
+    ({ matches: fine && query === '(pointer: fine)', media: query }) as MediaQueryList;
+  onTestFinished(() => {
+    window.matchMedia = media;
+  });
+}
+
+test('I-3 (gate G-3), Q96 b B-1, B-4: with a mouse the form opens with the focus in «Ad», new and edit', async () => {
+  withPointer(true);
   const { user } = await openTara();
   const form = await openNew(user);
   await waitFor(() => expect(nameBox(form)).toHaveFocus());
   await user.click(form.getByRole('button', { name: 'İmtina' }));
   const edit = await openEdit(user, 'Bim');
   await waitFor(() => expect(nameBox(edit)).toHaveFocus());
+});
+
+test('Q96 b B-2, B-3: on a touch screen no field takes the focus, new and edit', async () => {
+  withPointer(false);
+  const { user } = await openTara();
+  const form = await openNew(user);
+  // The field mounts once the checks answer; a mouse would focus it at that moment.
+  await waitFor(() => expect(nameBox(form)).toBeInTheDocument());
+  expect(nameBox(form)).not.toHaveFocus();
+  expect(document.activeElement?.tagName).not.toBe('INPUT');
+  await user.click(form.getByRole('button', { name: 'İmtina' }));
+  const edit = await openEdit(user, 'Bim');
+  await waitFor(() => expect(nameBox(edit)).toHaveValue('Bim'));
+  expect(nameBox(edit)).not.toHaveFocus();
+  expect(document.activeElement?.tagName).not.toBe('INPUT');
 });
