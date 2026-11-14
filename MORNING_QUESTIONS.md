@@ -1192,3 +1192,9 @@ proto|app [width]`).
 - Default (to apply in B15b / B15d): a) keep the open flags and the filter for the session (as Q100 a), but every
   kvartal starts at its first 15 events. Alternatives: b) also keep the page count; c) every kvartal opens closed,
   on «Hamısı».
+
+### Q117 - S3 B15d: timeline events for a role without «Sahə işləri» or «Əkmələr» (question file land-b14d-b15)
+
+- Added 2026-11-14. Full text, prototype fact and choices in `docs/questions/land-b14d-b15.md` (the group's one
+  question file; Q109, Q113 .. Q116 are asked there again). Default: a) every role that reads the kvartal detail sees
+  every event kind, as the prototype (P:10721-10733).

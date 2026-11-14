@@ -570,7 +570,20 @@ Logic.md`, `Materials Tara Modals Logic.md`), one inventory + gate per slice:
        hit link; the mock opens those reads to AGRONOMIST (AN-178); removes the dead OPERATOR branch of
        `src/features/land/permissions.ts`; Q98 falls away, and the rows that rest on it are rewritten
        (`docs/inventory/land-list-b12a.md` I-5, `docs/inventory/land-all-orchards.md` I-25, gate
-       land-sort-finder-links G-8). Its own inventory first. Status: pending
+       land-sort-finder-links G-8). Its own inventory first. Inventory draft
+       `docs/inventory/drafts/land-aqronom-reads.md` (2026-11-14: prototype qa-aqronom = qa-baxis line for line inside
+       the module; also «Sortlar» for Mühasib and Aqronom, hidden today by the Əkmələr permission). Status: pending
+   - Group B14d + B15a .. B15d (owner 2026-11-14, «Group run order» trial, repo `CLAUDE.md`): (1) inventories and
+     prototype live runs of all five, (2) one question file `docs/questions/land-b14d-b15.md`, wait for the owner's
+     answers there, (3) the five slices built one after another (per slice: behaviour table, red tests, own live run
+     1280 / 390, commit), (4) one e2e by hand, one gate `docs/inventory/gates/land-b14d-b15.md` (two rounds at most),
+     one push, one wiki ingest, one report with the gate wall time. Status: in_progress (step 1)
+   - B15 kvartal detail cells, field materials and the timeline (LND-05, LND-06, LND-16, LND-17; draft
+     `docs/inventory/drafts/land-detail-cells.md`, split into B15a field cells and lease basis, B15b field materials
+     list and return, B15c «Yararsız» Ziyan / Maya, B15d merged «Tarixçə»; AN-179 .. AN-183). Status: pending
+   - FW-19 Aqronom sees «Sahə işləri» (view); Operator may cancel a pending plan; Baxış sees the attendance tab (owner
+     answer `docs/OWNER_QUESTIONS_2026-11-03.md:443`, replaces the Q21 default; found 2026-11-14 missing from every
+     plan file, as LND-27 was). After the group B14d + B15; its own inventory first. Status: pending
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 

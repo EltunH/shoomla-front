@@ -1,5 +1,24 @@
 # Inventory: land - kvartal detail cells, field materials and the merged timeline (S3 B15)
 
+> Split 2026-11-14 into four slice inventories, which replace this file for building and for the group gate
+> `docs/inventory/gates/land-b14d-b15.md`: `land-detail-cells-b15a.md` (grid cells, lease basis; 11 elements, 18
+> rows), `land-detail-cells-b15b.md` (field-material list and return; 8 elements, 14 rows), `land-detail-cells-b15c.md`
+> («Yararsız» with Ziyan or Maya; 6 elements, 8 rows), `land-detail-cells-b15d.md` (merged «Tarixçə»; 15 elements, 17
+> rows). Every line of the live sections below was re-run on 2026-11-14 (outputs `scripts/parity/s3-b15/out/confirm-*.txt`)
+> and confirmed, except these corrections, made in the four files and NOT here: (1) B-20 / S-6: the mock's records fm-1
+> «Məftil» and fm-2 «Tros» cover the whole kvartal, so their rows read «bütün kvartal», not «cərgə 1–84»
+> (`GET /v1/materials/field` places, `out/confirm-mock-probe.txt`); (2) a head double click on «Tarixçə» is
+> timing-dependent in the prototype (1280 closed stayed closed, 390 open became closed), not «leaves it as it was»;
+> (3) «Not verified live» items now verified: the cells and the field list under «Bütün bağlar» (the header search
+> switches the scope, so the earlier M15 run was not under «Bütün bağlar»; from the list row it is, and the Sahib's
+> return writes there), qa-aqronom@qa.az on the detail (banner, every cell, the list with buttons, refused on confirm,
+> the whole timeline), the cross-kvartal timeline and list state at 390 without a reload, the empty-filter text at 390;
+> (4) every Aqronom row («sent to the list») is rewritten: B14d gives Aqronom the detail as a view role (LND-27);
+> (5) I-2 / I-8: the app formats numbers az-AZ («~5 682», «1 200 ₼/ha/il», wiki/overview/Code Conventions.md:249)
+> where the prototype prints raw numbers; (6) f1k4 is a Şaftalı kvartal; f1k1 «Bu sezon su» has no cell (its completed
+> irrigation has no water fact, guess); (7) AN-182 is a new per-record read, the AN-87 `field-materials` read stays
+> (one row per name for the finance picker). AN-179 .. AN-183 are in `docs/API_NEEDS.md`.
+
 > Builder note 2026-11-13 (when this draft was filed): written by a parallel agent during the B14b gate; its scripts
 > and outputs were moved to `scripts/parity/s3-b15/` (paths inside the draft that name the agent's scratch folder mean
 > that directory). Its API need numbers were shifted by one (AN-179 .. AN-183), because AN-178 was taken the same day

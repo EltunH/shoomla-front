@@ -53,6 +53,19 @@
 
 ## RESUME HERE (next session)
 
+Latest (2026-11-14, session 18, group B14d + B15 step 1 done, WAITING for the owner): inventories and prototype live
+runs of all five slices are written, nothing in `src/` changed. B14d `docs/inventory/drafts/land-aqronom-reads.md`
+(prototype qa-aqronom = qa-baxis line for line inside the land module at 1280 / 390, scripts
+`scripts/parity/s3-b14d/roles-proto.mjs`, `roles-app.mjs`; found: «Sortlar» is hidden for Mühasib and Aqronom by the
+Əkmələr permission, `src/pages/ParcelPage.tsx:20`, the prototype shows it). B15 draft confirmed live and split by a
+worker agent into `docs/inventory/drafts/land-detail-cells-b15a.md` .. `-b15d.md` (18 / 14 / 8 / 17 rows; corrections
+listed at the top of `land-detail-cells.md`; B15b reads a new per-record AN-182 in the materials feature through a page
+slot, not the finance AN-87 read); AN-179 .. AN-183 in `docs/API_NEEDS.md`. Question file
+`docs/questions/land-b14d-b15.md`: Q109, Q113, Q114, Q115 (extended: role without the irrigation module), Q116, new
+Q117 (timeline events for roles without those modules). NEXT: read the owner's «Cavab:» lines there, then build B14d,
+B15a, B15b, B15c, B15d without stops, then one gate. Also found: audit answer FW-19 (Aqronom sees Sahə işləri) was in
+no plan file: filed in `task_plan.md` Phase S after the group.
+
 Owner decision 2026-11-14 (after the B14b report): «Group run order» trial and the 50 % context rule (repo `CLAUDE.md`). The next group is B14d «LND-27» + B15a .. B15d: FIRST the inventories and prototype live runs of all five (B14d has none yet; B15 has the draft docs/inventory/drafts/land-detail-cells.md, to be confirmed live and split per slice), THEN one question file `docs/questions/land-b14d-b15.md` (Q114, Q115, Q116, Q109, Q113 and every new one: context, prototype fact with P:line, choices, default, «Cavab:»), wait for the owner's answers there, THEN build the five slices without stops (per slice: behaviour table, red tests, own live run 1280 / 390, commit), ONE gate for the group, one e2e, one push, one ingest, one report; measure the gate time. B14b itself is approved by the owner's choice to go on.
 
 Latest (2026-11-13, session 17, S3 B14b complete): the sort finder hit links, the panel on the kvartal detail and
