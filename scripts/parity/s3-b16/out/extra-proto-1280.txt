@@ -1,0 +1,153 @@
+X1 baxis kvartal write buttons: ["Əkmə qeyd et","Redaktə","Sil"]
+X1 baxis row 5 write buttons: ["Əkmə qeyd et","Redaktə","Sil","Yenidən əkin","Yanlış yazılmış itki qeydini sil — canlı"]
+X1 baxis replant dialog: ["Konfrans — yenidən əkin","Armud bağı · 1-ci kvartal · cərgə 5 · çıxarılan: 40 ağac (Quruma, 2 May 2026)","Əkilən ağac sayı"]
+X3 baxis delete dialog: ["Kvartalı arxivə göndər?","Bağlı qeydlər: 2 əkmə · 2 iş qeydi · 1 maliyyə qeydi. Kvartal silinmir, arxivə keçir: siyahılarda və yeni qeyd formalarında görünmür, köhnə hesabatlarda və mayada qalır. Geri qaytarmağı yalnız Sahib edə bilər."]
+X3 baxis archive toasts: ["Rolunuz bu modulda YALNIZ BAXIR — dəyişiklik yazılmadı.","Armud bağı · 1-ci kvartal arxivə göndərildi."]
+X3 baxis after: still on detail: false
+X2 saft2 row 1 boxes: {"rowCard":"266,1009 483x1055","rowsCard":"767,188 483x1876"}
+X2 row chips: 3
+X2 row chip drawer: {"selects":["Quba Bağı","2-ci seksiya (100 m)"],"inputs":["","1","65","","1",""]}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('main button').filter({ hasText: /^3-cü seksiya boşdur — əkmə qeyd et$/ }).first()[22m
+[2m    - locator resolved to <button data-dc-tpl="440" class="agri-ghost">…</button>[22m
+[2m  - attempting click action[22m
+[2m    - waiting for element to be visible, enabled and stable[22m
+[2m    - element is visible, enabled and stable[22m
+[2m    - scrolling into view if needed[22m
+[2m    - done scrolling[22m
+[2m    - <div data-dc-tpl="5749">…</div> from <div data-dc-tpl="5739">…</div> subtree intercepts pointer events[22m
+[2m  - retrying click action[22m
+[2m    - waiting for element to be visible, enabled and stable[22m
+[2m    - element is visible, enabled and stable[22m
+[2m    - scrolling into view if needed[22m
+[2m    - done scrolling[22m
+[2m    - <div data-dc-tpl="5845">…</div> from <div data-dc-tpl="5739">…</div> subtree intercepts pointer events[22m
+[2m  - retrying click action[22m
+[2m    - waiting 20ms[22m
+[2m    - waiting for element to be visible, enabled and stable[22m
+[2m    - element is visible, enabled and stable[22m
+[2m    - scrolling into view if needed[22m
+[2m    - done scrolling[22m
+[2m    - <div data-dc-tpl="5749">…</div> from <div data-dc-tpl="5739">…</div> subtree intercepts pointer events[22m
+[2m  2 × retrying click action[22m
+[2m      - waiting 100ms[22m
+[2m      - waiting for element to be visible, enabled and stable[22m
+[2m      - element is visible, enabled and stable[22m
+[2m      - scrolling into view if needed[22m
+[2m      - done scrolling[22m
+[2m      - <div data-dc-tpl="5741" class="agri-drawer-head">…</div> from <div data-dc-tpl="5739">…</div> subtree intercepts pointer events[22m
+[2m  14 × retrying click action[22m
+[2m       - waiting 500ms[22m
+[2m       - waiting for element to be visible, enabled and stable[22m
+[2m       - element is visible, enabled and stable[22m
+[2m       - scrolling into view if needed[22m
+[2m       - done scrolling[22m
+[2m       - <div data-dc-tpl="5845">…</div> from <div data-dc-tpl="5739">…</div> subtree intercepts pointer events[22m
+[2m     - retrying click action[22m
+[2m       - waiting 500ms[22m
+[2m       - waiting for element to be visible, enabled and stable[22m
+[2m       - element is visible, enabled and stable[22m
+[2m       - scrolling into view if needed[22m
+[2m       - done scrolling[22m
+[2m       - <div data-dc-tpl="5749">…</div> from <div data-dc-tpl="5739">…</div> subtree intercepts pointer events[22m
+[2m     - retrying click action[22m
+[2m       - waiting 500ms[22m
+[2m       - waiting for element to be visible, enabled and stable[22m
+[2m       - element is visible, enabled and stable[22m
+[2m       - scrolling into view if needed[22m
+[2m       - done scrolling[22m
+[2m       - <div data-dc-tpl="5741" class="agri-drawer-head">…</div> from <div data-dc-tpl="5739">…</div> subtree intercepts pointer events[22m
+[2m     - retrying click action[22m
+[2m       - waiting 500ms[22m
+[2m       - waiting for element to be visible, enabled and stable[22m
+[2m       - element is visible, enabled and stable[22m
+[2m       - scrolling into view if needed[22m
+[2m       - done scrolling[22m
+[2m       - <div data-dc-tpl="5741" class="agri-drawer-head">…</div> from <div data-dc-tpl="5739">…</div> subtree intercepts pointer events[22m
+[2m  - retrying click action[22m
+[2m    - waiting 500ms[22m
+[2m    - waiting for element to be visible, enabled and stable[22m
+[2m    - element is visible, enabled and stable[22m
+[2m    - scrolling into view if needed[22m
+[2m    - done scrolling[22m
+[2m    - <div data-dc-tpl="5845">…</div> from <div data-dc-tpl="5739">…</div> subtree intercepts pointer events[22m
+[2m  - retrying click action[22m
+[2m    - waiting 500ms[22m
+
+    at C:\Users\user\Desktop\Shoomla Front\scripts\parity\s3-b16\proto-extra.mjs:95:26 {
+  log: [
+    "  - waiting for locator('main button').filter({ hasText: /^3-cü seksiya boşdur — əkmə qeyd et$/ }).first()",
+    '    - locator resolved to <button data-dc-tpl="440" class="agri-ghost">…</button>',
+    '  - attempting click action',
+    '    - waiting for element to be visible, enabled and stable',
+    '    - element is visible, enabled and stable',
+    '    - scrolling into view if needed',
+    '    - done scrolling',
+    '    - <div data-dc-tpl="5749">…</div> from <div data-dc-tpl="5739">…</div> subtree intercepts pointer events',
+    '  - retrying click action',
+    '    - waiting for element to be visible, enabled and stable',
+    '    - element is visible, enabled and stable',
+    '    - scrolling into view if needed',
+    '    - done scrolling',
+    '    - <div data-dc-tpl="5845">…</div> from <div data-dc-tpl="5739">…</div> subtree intercepts pointer events',
+    '  - retrying click action',
+    '    - waiting 20ms',
+    '    - waiting for element to be visible, enabled and stable',
+    '    - element is visible, enabled and stable',
+    '    - scrolling into view if needed',
+    '    - done scrolling',
+    '    - <div data-dc-tpl="5749">…</div> from <div data-dc-tpl="5739">…</div> subtree intercepts pointer events',
+    '  2 × retrying click action',
+    '      - waiting 100ms',
+    '      - waiting for element to be visible, enabled and stable',
+    '      - element is visible, enabled and stable',
+    '      - scrolling into view if needed',
+    '      - done scrolling',
+    '      - <div data-dc-tpl="5741" class="agri-drawer-head">…</div> from <div data-dc-tpl="5739">…</div> subtree intercepts pointer events',
+    '  14 × retrying click action',
+    '       - waiting 500ms',
+    '       - waiting for element to be visible, enabled and stable',
+    '       - element is visible, enabled and stable',
+    '       - scrolling into view if needed',
+    '       - done scrolling',
+    '       - <div data-dc-tpl="5845">…</div> from <div data-dc-tpl="5739">…</div> subtree intercepts pointer events',
+    '     - retrying click action',
+    '       - waiting 500ms',
+    '       - waiting for element to be visible, enabled and stable',
+    '       - element is visible, enabled and stable',
+    '       - scrolling into view if needed',
+    '       - done scrolling',
+    '       - <div data-dc-tpl="5749">…</div> from <div data-dc-tpl="5739">…</div> subtree intercepts pointer events',
+    '     - retrying click action',
+    '       - waiting 500ms',
+    '       - waiting for element to be visible, enabled and stable',
+    '       - element is visible, enabled and stable',
+    '       - scrolling into view if needed',
+    '       - done scrolling',
+    '       - <div data-dc-tpl="5741" class="agri-drawer-head">…</div> from <div data-dc-tpl="5739">…</div> subtree intercepts pointer events',
+    '     - retrying click action',
+    '       - waiting 500ms',
+    '       - waiting for element to be visible, enabled and stable',
+    '       - element is visible, enabled and stable',
+    '       - scrolling into view if needed',
+    '       - done scrolling',
+    '       - <div data-dc-tpl="5741" class="agri-drawer-head">…</div> from <div data-dc-tpl="5739">…</div> subtree intercepts pointer events',
+    '  - retrying click action',
+    '    - waiting 500ms',
+    '    - waiting for element to be visible, enabled and stable',
+    '    - element is visible, enabled and stable',
+    '    - scrolling into view if needed',
+    '    - done scrolling',
+    '    - <div data-dc-tpl="5845">…</div> from <div data-dc-tpl="5739">…</div> subtree intercepts pointer events',
+    '  - retrying click action',
+    '    - waiting 500ms'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.0

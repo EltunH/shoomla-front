@@ -1,0 +1,47 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.fill: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('header input').first()[22m
+[2m    - locator resolved to <input value="" data-dc-tpl="108" placeholder="Axtarış: müştəri, kvartal, sənəd №…"/>[22m
+[2m    - fill("Alma bağı · 1-ci kvartal")[22m
+[2m  - attempting fill action[22m
+[2m    2 × waiting for element to be visible, enabled and editable[22m
+[2m      - element is not visible[22m
+[2m    - retrying fill action[22m
+[2m    - waiting 20ms[22m
+[2m    2 × waiting for element to be visible, enabled and editable[22m
+[2m      - element is not visible[22m
+[2m    - retrying fill action[22m
+[2m      - waiting 100ms[22m
+[2m    59 × waiting for element to be visible, enabled and editable[22m
+[2m       - element is not visible[22m
+[2m     - retrying fill action[22m
+[2m       - waiting 500ms[22m
+
+    at openKv (C:\Users\user\Desktop\Shoomla Front\scripts\parity\land\row.mjs:11:43)
+    at C:\Users\user\Desktop\Shoomla Front\scripts\parity\land\row.mjs:49:9 {
+  log: [
+    "  - waiting for locator('header input').first()",
+    '    - locator resolved to <input value="" data-dc-tpl="108" placeholder="Axtarış: müştəri, kvartal, sənəd №…"/>',
+    '    - fill("Alma bağı · 1-ci kvartal")',
+    '  - attempting fill action',
+    '    2 × waiting for element to be visible, enabled and editable',
+    '      - element is not visible',
+    '    - retrying fill action',
+    '    - waiting 20ms',
+    '    2 × waiting for element to be visible, enabled and editable',
+    '      - element is not visible',
+    '    - retrying fill action',
+    '      - waiting 100ms',
+    '    59 × waiting for element to be visible, enabled and editable',
+    '       - element is not visible',
+    '     - retrying fill action',
+    '       - waiting 500ms'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.0

@@ -1,0 +1,35 @@
+D1 crumb: ["Quba Bağı|500|rgb(100, 116, 139)|pointer","›|400|rgb(203, 213, 225)|auto","Alma bağı|500|rgb(100, 116, 139)|pointer","›|400|rgb(203, 213, 225)|auto","1-ci kvartal|600|rgb(21, 128, 61)|pointer","|400|rgb(203, 213, 225)|auto"]
+D1 layout: {"grid":"362px gap 18px","cards":["14,225 362x466 | 1-ci kvartal · Alma","14,709 362x417 | Cərgələr → sort"]}
+D1 title+buttons: [["1-ci kvartal · Alma","131x19","15px","700","rgb(15, 23, 42)","rgba(0, 0, 0, 0)","rgb(15, 23, 42)","0px"],["Əkmə qeyd et","127x33","12px","600","rgb(21, 128, 61)","rgb(240, 253, 244)","rgb(187, 247, 208)","8px 13px"],["Redaktə","94x33","12px","600","rgb(51, 65, 85)","rgb(255, 255, 255)","rgb(226, 232, 240)","8px 13px"]]
+D1 attributes: ["Sortlar | Fuji, Rozblov, Golden","Ölçü | 3,9 ha · 5 925 ağac · 84 cərgə","Seksiya | 2 seksiya · 105 + 105 m","Aralıq | Cərgə 2.2 m · ağac 3 m","Sıxlıq · bar ili | ~1515 ağac/ha · bar ili: 2020","Mülkiyyət | Mülkiyyət — AgroŞəfa MMC","Başlanğıc nöqtəsi | Kənd tərəfi","Su mənbəyi | QA-Göl","Bu sezon su | 7 saat | 3 suvarma · sezon 08.07.2026-dən","Suvarma | Damla","Yaradan | —"]
+D1 label style: [["Sortlar","154x14","11px","rgb(148, 163, 184)"],["Mülkiyyət","154x14","11px","rgb(148, 163, 184)"],["Mülkiyyət","62x16","13px","rgb(15, 23, 42)"]]
+D1 rows card head: ["Cərgələr → sort","Cərgə 1 · başlanğıc: Kənd tərəfi","Cərgəyə klikləyin — sort bölgüsü və materiallar açılır."]
+D1 first rows: ["Cərgə 1 | Golden | 210 m · × 75 ağac || dot rgb(22, 163, 74) sort rgb(71, 85, 105) normal pad 8px 10px","Cərgə 10 | Rozblov | 210 m · × 70 ağac || dot rgb(239, 68, 68) sort rgb(71, 85, 105) normal pad 8px 10px","Cərgə 50 | Golden, Fuji | 210 m · × 70 ağac || dot rgb(22, 163, 74) sort rgb(71, 85, 105) normal pad 8px 10px","Cərgə 60 | Golden | 210 m · × 70 ağac · −70 itki || dot rgb(22, 163, 74) sort rgb(71, 85, 105) normal pad 8px 10px","Cərgə 64 | Fuji | 210 m · × 70 ağac || dot rgb(245, 158, 11) sort rgb(71, 85, 105) normal pad 8px 10px","Cərgə 84 | Golden | 210 m · × 70 ağac || dot rgb(22, 163, 74) sort rgb(71, 85, 105) normal pad 8px 10px"]
+D1 rows scroll: "324x330 scrollH 2770 maxH 330px"
+D2 hist head: ["Tarixçə","22 hadisə · struktur, əkmə, itki, sahə işləri, yığım"]
+D2 chips: [["Hamısı · 22","88x36","rgb(15, 23, 42)","rgb(255, 255, 255)","rgb(15, 23, 42)","36px","999px","11.5px"],["Sahə işləri · 16","105x36","rgb(255, 255, 255)","rgb(71, 85, 105)","rgb(226, 232, 240)","36px","999px","11.5px"],["Əkmə & itki · 5","105x36","rgb(255, 255, 255)","rgb(71, 85, 105)","rgb(226, 232, 240)","36px","999px","11.5px"]]
+D2 rows: ["rgb(124, 58, 237) | Sİ-074 · Budama · tamamlandı | 15 cərgə · Ugurlu oldu · Həmyəlidən gələnlər 4 nəfər | 19.10.2026","rgb(203, 213, 225) | Sİ-071 · Ot biçini · ləğv | plan: Ot bicilecek · Həmyəlidən gələnlər 4 nəfər | 14.10.2026","rgb(124, 58, 237) | Sİ-068 · Suvarma · tamamlandı | 84 cərgə · Daimi briqada 1 nəfər | 02.10.2026","rgb(124, 58, 237) | Sİ-067 · Parsinka basdırma · tamamlandı | 0 ədəd · [materialsız: wadwa] · Daimi briqada 1 nəfər | 01.10.2026","rgb(124, 58, 237) | Sİ-064 · Scouting · yarımçıq | plan: test · Daimi briqada 1 nəfər | 23.09.2026","rgb(203, 213, 225) | Sİ-063 · Suvarma · ləğv | plan: Test · Daimi briqada 1 nəfər | 23.09.2026","rgb(203, 213, 225) | Sİ-062 · Suvarma · ləğv | plan: Test · Həmyəlidən gələnlər 4 nəfər | 29.08.2026","rgb(203, 213, 225) | Sİ-061 · Parsinka basdırma · ləğv | plan: Test ucundur · Daimi briqada 1 nəfər | 29.08.2026"]
+D2 more: [["Daha çox göstər (7 qalıb)","324x44","44px","dashed","rgb(203, 213, 225)","12.5px","rgb(71, 85, 105)"]]
+D3 chip Struktur: ["Kvartal əlavə et","Kvartal redaktə edildi"]
+D3 chip Əkmə & itki: ["Kvartal əlavə et","İtki · −280 Fuji","Əkmə · Golden","Əkmə · Fuji","Əkmə · Golden","Əkmə · Rozblov"]
+D3 chip Sahə işləri: ["Kvartal əlavə et","Sİ-074 · Budama · tamamlandı","Sİ-071 · Ot biçini · ləğv","Sİ-068 · Suvarma · tamamlandı","Sİ-067 · Parsinka basdırma · tamamlandı","Sİ-064 · Scouting · yarımçıq"]
+D3 after more: []
+D4 archive dialog: {"z":"60","card":"350x371","text":["Kvartalı arxivə göndər?","Bağlı qeydlər: 4 əkmə · 16 iş qeydi · 23 maliyyə qeydi. Kvartal silinmir, arxivə keçir: siyahılarda və yeni qeyd formalarında görünmür, köhnə hesabatlarda və mayada qalır. Geri qaytarmağı yalnız Sahib edə bilər.","Səbəb (məcburi)","İmtina","Arxivə göndər"],"inputs":["TEXTAREA=|məs. ağaclar çıxarıldı, sahə icarəyə qaytarıldı"],"buttons":["İmtina rgb(255, 255, 255) rgb(51, 65, 85) pointer mh44px","Arxivə göndər rgb(203, 213, 225) rgb(255, 255, 255) not-allowed mh44px"]}
+D4 reason «»: ["İmtina rgb(255, 255, 255) rgb(51, 65, 85) pointer mh44px","Arxivə göndər rgb(203, 213, 225) rgb(255, 255, 255) not-allowed mh44px"]
+D4 reason «ab»: ["İmtina rgb(255, 255, 255) rgb(51, 65, 85) pointer mh44px","Arxivə göndər rgb(203, 213, 225) rgb(255, 255, 255) not-allowed mh44px"]
+D4 reason « ab »: ["İmtina rgb(255, 255, 255) rgb(51, 65, 85) pointer mh44px","Arxivə göndər rgb(203, 213, 225) rgb(255, 255, 255) not-allowed mh44px"]
+D4 reason «abc»: ["İmtina rgb(255, 255, 255) rgb(51, 65, 85) pointer mh44px","Arxivə göndər rgb(217, 119, 6) rgb(255, 255, 255) pointer mh44px"]
+D4 click with «ab»: toasts: ["Arxivə göndərmə səbəbini yazın."]
+D4 still open: true
+D4 after Escape open: true
+D4 after outside click open: true
+D4 reopen keeps reason: ["TEXTAREA=|məs. ağaclar çıxarıldı, sahə icarəyə qaytarıldı"]
+file:///C:/Users/user/Desktop/Shoomla%20Front/scripts/parity/land/detail.mjs:21
+    await card.asElement().click();
+                          ^
+
+TypeError: Cannot read properties of null (reading 'click')
+    at openKv (file:///C:/Users/user/Desktop/Shoomla%20Front/scripts/parity/land/detail.mjs:21:27)
+    at async file:///C:/Users/user/Desktop/Shoomla%20Front/scripts/parity/land/detail.mjs:102:3
+
+Node.js v24.22.0

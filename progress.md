@@ -53,6 +53,19 @@
 
 ## RESUME HERE (next session)
 
+SESSION 24 (2026-11-14): group B16 + B14c + B17 (kvartal detail), «Group run order» steps 1-2 done, WAITING for the
+owner's answers in `docs/questions/land-b16-b17.md` (Q123 .. Q126, defaults a; no older question open). Five inventory
+drafts in `docs/inventory/drafts/`: `land-rows-list-b16a.md` (17 rows), `land-row-detail-b16b.md` (18),
+`land-row-detail-b16c.md` (15), `land-rows-ring-b14c.md` (6), `land-delete-archive-b17.md` (20); each passes
+`node scripts/check-inventory.mjs` except the expected draft / «to build» / no-gate items. Prototype live runs
+`scripts/parity/s3-b16/out/` (`land/detail.mjs proto 1280 delete`, `land/row.mjs proto 1280`, new
+`s3-b16/proto-extra.mjs 1280`: view role qa-baxis sees every write button and gets a false «arxivə göndərildi» toast;
+the row card chip fills rows 1 .. 65). The 390 runs stopped (the header search is hidden at 390): re-run from the list
+cards in the build's own live run. API_NEEDS: AN-17 and AN-19 extended with inferred shapes, new AN-188 (row detail
+read), AN-189 (row material share). Nothing in `src/` changed. NEXT: read the answers, then build B16a, B16b, B16c,
+B14c, B17 in that order without stops (behaviour table, red-first tests, own live run 1280 / 390, commit each), one
+e2e, one group gate `docs/inventory/gates/land-b16-b17.md`, one push, one wiki ingest, one report.
+
 SESSION 23 (2026-11-14): group FW-19 + owner answers COMPLETE. Seven inventories moved to `docs/inventory/` (stale
 references re-read against the built code first), e2e by hand 42/42. Group gate `docs/inventory/gates/fw19-owner-answers.md`:
 round 1 fail 19:48:22-20:07:30 (19 min 8 s): G-1 bug (touch, second open of the tara type form focused «Ad»: cached
