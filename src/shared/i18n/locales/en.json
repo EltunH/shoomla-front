@@ -343,8 +343,10 @@
       "metaLive": "{{length}} m · × {{trees}} trees",
       "metaCapacity": "{{length}} m · capacity ≈{{capacity}} trees",
       "metaLoss": "−{{loss}} lost",
-      "emptyRows": "{{count}} rows without a variety — record the planting",
-      "emptyRowsText": "{{count}} rows without a variety",
+      "emptyRows_one": "{{count}} row without a variety — record the planting",
+      "emptyRows_other": "{{count}} rows without a variety — record the planting",
+      "emptyRowsText_one": "{{count}} row without a variety",
+      "emptyRowsText_other": "{{count}} rows without a variety",
       "emptySection": "{{term}} {{n}}",
       "emptySectionAdd": "{{section}} is empty — record a planting",
       "emptySectionText": "{{section}} is empty"

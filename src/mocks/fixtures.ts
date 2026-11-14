@@ -466,6 +466,21 @@ export function seedParcels(): ParcelSeed[] {
         }),
       ),
     ),
+    // Gate land-b16-b17 G-2 (B17 S-11): one archived kvartal with who, when and why, so the archive section can be
+    // read live by sezon@ (restore), sezonbaxis@ (the note) and teskilat@ («Bütün bağlar») without archiving first.
+    parcelSeed({
+      farmId: 'f5',
+      productId: 'prd-f5-armud',
+      id: 'f5k44',
+      position: 4,
+      rowSpacingCm: 400,
+      treeSpacingCm: 300,
+      rowGroups: [{ rowCount: 20, lengthCm: 10_000 }],
+      status: 'ARCHIVED',
+      archivedAt: '2026-10-21T14:04:00.000Z',
+      archivedBy: 'Səbinə Rzayeva',
+      archiveReason: 'QA-S arxiv sınağı',
+    }),
   ];
 }
 

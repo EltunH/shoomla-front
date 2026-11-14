@@ -195,7 +195,8 @@ function seedFieldMaterials(): FieldMaterial[] {
       quantityMilli: 2_400_000,
       fromRow: 1,
       toRow: 85,
-      note: null,
+      // The row card memo line (gate land-b16-b17 G-2, B16c I-10; the prototype's «#metr derinliye»).
+      note: '#metr derinliye',
       // A custom wizard line with typed rows: the place names them (P:13167-13168), one row past the kvartal's 84:
       // the unpriced orphan (DoD 5).
       rowsExplicit: true,
@@ -213,6 +214,29 @@ function seedFieldMaterials(): FieldMaterial[] {
       rowsExplicit: true,
       // Priced, so the loss names its value (P:10295-10296, DoD 5).
       unitPrice: 300,
+    },
+    // Gate land-b16-b17 G-2 (B16c I-9): f2k4 rows 1-10 are 100 m, 11-20 60 m. A range over both lengths gets «≈», and
+    // the same-name whole-kvartal record leaves rows 8-12 (P:10799-10826). Unpriced wizard lines: no AN-17 link, so
+    // f2k4 stays the hard-delete kvartal.
+    {
+      id: 'fm-5',
+      parcelId: 'f2k4',
+      name: 'Məftil',
+      unit: 'METRE',
+      quantityMilli: 2_000_000,
+      fromRow: 1,
+      toRow: 20,
+      note: null,
+    },
+    {
+      id: 'fm-6',
+      parcelId: 'f2k4',
+      name: 'Məftil',
+      unit: 'METRE',
+      quantityMilli: 500_000,
+      fromRow: 8,
+      toRow: 12,
+      note: null,
     },
   ];
 }

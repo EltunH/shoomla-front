@@ -177,8 +177,8 @@ export function ParcelRowList({
   return (
     // Desktop: spans two grid rows and stretches to the left column; the list scrolls inside (prototype grid-area
     // 1/2/span 2 with an absolutely inset 18px body). Phone: the list is at most 330px high (P:646).
-    // min-h-72 keeps a usable list when the attribute card next to it is short.
-    <Card className="md:relative md:row-span-2 md:min-h-72 md:self-stretch">
+    // No own minimum height: the card ends with the attribute card, as the prototype's grid rows «420px 0px» (gate G-1).
+    <Card className="md:relative md:row-span-2 md:self-stretch">
       <div className="flex flex-col p-[18px] md:absolute md:inset-0">
         <div className="mb-1 flex items-center gap-2">
           <h2 className="flex items-center gap-2 text-input font-semibold text-ink">

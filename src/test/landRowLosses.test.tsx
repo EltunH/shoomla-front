@@ -254,7 +254,7 @@ describe('row share of materials (I-7 .. I-12)', () => {
     expect(materialLines(scope)).toEqual([
       'Məftil ≈ 100 metr kvartalda 8 400 metr Anbara qaytar Yararsız',
       'Tros ≈ 14,3 metr kvartalda 1 200 metr Anbara qaytar Yararsız',
-      'Gripler 29 ədəd cərgə 1–85: 2 400 ədəd Anbara qaytar Yararsız',
+      'Gripler 29 ədəd cərgə 1–85: 2 400 ədəd #metr derinliye Anbara qaytar Yararsız',
       'Anker 1 ədəd cərgə 1–90: 120 ədəd Anbara qaytar Yararsız',
     ]);
   });

@@ -343,8 +343,10 @@
       "metaLive": "{{length}} m · × {{trees}} ağac",
       "metaCapacity": "{{length}} m · tutum ≈{{capacity}} ağac",
       "metaLoss": "−{{loss}} itki",
-      "emptyRows": "{{count}} cərgə sortsuz — əkməni qeyd edin",
-      "emptyRowsText": "{{count}} cərgə sortsuz",
+      "emptyRows_one": "{{count}} cərgə sortsuz — əkməni qeyd edin",
+      "emptyRows_other": "{{count}} cərgə sortsuz — əkməni qeyd edin",
+      "emptyRowsText_one": "{{count}} cərgə sortsuz",
+      "emptyRowsText_other": "{{count}} cərgə sortsuz",
       "emptySection": "{{ordinal}} {{term}}",
       "emptySectionAdd": "{{section}} boşdur — əkmə qeyd et",
       "emptySectionText": "{{section}} boşdur"
