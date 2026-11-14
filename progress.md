@@ -53,6 +53,36 @@
 
 ## RESUME HERE (next session)
 
+SESSION 19 ENDED (2026-11-14, stopped at the context rule after B15a; nothing half-built, all committed and pushed).
+Group B14d + B15a .. B15d step 3: B14d and B15a built and committed, B15b, B15c, B15d left. NEXT: B15b from
+`docs/inventory/drafts/land-detail-cells-b15b.md` (field materials list and return, new per-record AN-182 in the
+materials feature through a page slot; Q116 default a), then B15c, B15d without stops, then one `npm run e2e` by hand,
+ONE gate `docs/inventory/gates/land-b14d-b15.md` over all five inventories (move them from `drafts/` to
+`docs/inventory/` before the gate), one push, one wiki ingest, one report with the gate wall time.
+
+Latest (2026-11-14, session 19, group B14d + B15, step 3 in progress):
+
+- B14d «LND-27» built `5272c20`: Aqronom reads the whole land module like the Viewer (list-only branch `LIST_ONLY`,
+  `canOpenDetail`, `canSeeRollup` removed; KPI row, orchard summary, ledger / card links, archive, lakes, finder hit
+  links, the detail); «Sortlar» for every role that reads the detail (`src/pages/ParcelPage.tsx`). Mock AN-178: land,
+  tenure, plantings list (`LIST_READERS`) and `GET /v1/parties?type=LANDOWNER` answer AGRONOMIST. Found while building:
+  the inventory named `parcel-summary` for «Sortlar», the cell reads `GET /v1/plantings` + `/v1/varieties` (corrected
+  in I-11); the own live run found `403 GET /v1/parties` (landowner name of the tenure cell, fixed, tests red first).
+  Tests `src/test/landAqronomReads.test.tsx` (13, 12 red first); seven old tests rewritten to LND-27; inventories
+  land-list-b12a I-5 / B-7 and land-all-orchards I-25 / B-15 rewritten; no `Q98` left in `src/`. Live
+  `scripts/parity/s3-b14d/out/roles-app-after-*.txt`: aqronom@ = baxis@ line for line at 1280 / 390.
+- B15a built `dfbda8c`: cells «Sıxlıq · bar ili», «Su mənbəyi» (every lake that waters it), «Bu sezon su» (link only for
+  a role with the irrigation module, Q115 b), «Yaradan», the lease fee with its own decimals and «illik ≈ {manat}
+  ({müqavilə|sistem} {ha} ha)» with the contract-area warning. Mock: `parcelDetail` on the single parcel read
+  (`src/mocks/handlers/land.ts`), `leaseSchedule` (`src/mocks/tenure.ts`), seed lake «Göl №2» serves f1k1 / f1k3, f2k1
+  contract 56 000 m². New helper `formatUpTo` (`src/shared/lib/format.ts`). Tests `src/test/landDetailCellsA.test.tsx`
+  (28, 25 red first). Own live run `scripts/parity/s3-b15/cells-app-b15a.mjs` (out `b15a-app-*.txt`): grid, link
+  188×31 / 154×45, warning 215×124 / 154×178, as the prototype; the first run found the link full-cell wide (fixed
+  `w-fit`, red first).
+- Lessons: an inventory's API claim («Sortlar» reads parcel-summary) is checked against the component's own query
+  before the mock is changed; a live run's first page needs a longer settle (a 1,5 s settle showed «—» cells that were
+  only loading).
+
 SESSION 18 ENDED (2026-11-14, stopped at the context rule before B14d; nothing half-built, `src/` untouched, all
 pushed). Owner answered the question file `docs/questions/land-b14d-b15.md` (on the «Default» lines): Q115 b, Q104 b,
 Q105 c, Q96 b changed, every other open question default a (`MORNING_QUESTIONS.md` «Owner answers 2026-11-14»). NEXT:

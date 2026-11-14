@@ -577,7 +577,7 @@ Logic.md`, `Materials Tara Modals Logic.md`), one inventory + gate per slice:
      prototype live runs of all five, (2) one question file `docs/questions/land-b14d-b15.md`, wait for the owner's
      answers there, (3) the five slices built one after another (per slice: behaviour table, red tests, own live run
      1280 / 390, commit), (4) one e2e by hand, one gate `docs/inventory/gates/land-b14d-b15.md` (two rounds at most),
-     one push, one wiki ingest, one report with the gate wall time. Answers in (2026-11-14: Q115 b, rest of the group default). Status: in_progress (step 3, building)
+     one push, one wiki ingest, one report with the gate wall time. Answers in (2026-11-14: Q115 b, rest of the group default). Status: in_progress (step 3, building: B14d `5272c20` and B15a `dfbda8c` built 2026-11-14, B15b .. B15d next)
    - B15 kvartal detail cells, field materials and the timeline (LND-05, LND-06, LND-16, LND-17; draft
      `docs/inventory/drafts/land-detail-cells.md`, split into B15a field cells and lease basis, B15b field materials
      list and return, B15c «Yararsız» Ziyan / Maya, B15d merged «Tarixçə»; AN-179 .. AN-183). Status: pending
