@@ -5,7 +5,7 @@ import { env } from '@/shared/config/env';
 import { db } from '../db';
 import { apiError, ok } from '../respond';
 import { guard } from '../session';
-import { leaseAnnualAmount, tenureBodySchema, tenureCard, tenureViolation } from '../tenure';
+import { leaseSchedule, tenureBodySchema, tenureCard, tenureViolation } from '../tenure';
 
 // Mock of /v1/parcels/{id}/tenure and /lease-schedule (backend 3.04, PM:149-163).
 const v1 = `${env.apiBaseUrl}/v1`;
@@ -34,7 +34,7 @@ export const tenureHandlers = [
     if (denied) return denied;
     const parcel = parcelOf(params.id, farmIdOf(request));
     if (!parcel) return apiError(404, 'NOT_FOUND', 'Parcel not found');
-    return ok({ annualAmount: leaseAnnualAmount(tenureCard(parcel.id), parcel.areaM2) });
+    return ok(leaseSchedule(tenureCard(parcel.id), parcel.areaM2));
   }),
 
   http.patch(`${v1}/parcels/:id/tenure`, async ({ request, params }) => {

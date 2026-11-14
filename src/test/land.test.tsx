@@ -450,7 +450,7 @@ test('the parcel card shows tenure, landowner and the backend lease amount', asy
   expect(await screen.findByText('İcarə — Quba Bələdiyyəsi')).toBeInTheDocument();
   expect(
     await screen.findByText(
-      '120 ₼/ha/il · illik 475,20 ₼ · İllik · müqavilə: 1 Mart 2021 → 1 Mart 2031',
+      '120 ₼/ha/il · illik ≈ 475 ₼ (sistem 3,96 ha) · İllik · müqavilə: 1 Mart 2021 → 1 Mart 2031',
     ),
   ).toBeInTheDocument();
 });

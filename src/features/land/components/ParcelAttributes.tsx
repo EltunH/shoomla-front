@@ -1,16 +1,22 @@
 import { CalendarClock, StickyNote } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
+import { canSee, useCurrentUser } from '@/features/auth';
 import { useTerm } from '@/features/farm-scope';
 import { usePartyPickerQuery } from '@/features/registry';
+import { MODULE_PATHS } from '@/shared/config/routes';
 import {
+  formatDate,
   formatDateLong,
+  formatDateTime,
   formatHectares,
+  formatManat,
   formatMetres,
-  formatMoney,
   formatNumber,
+  formatUpTo,
 } from '@/shared/lib/format';
-import { useLakesQuery, useLeaseScheduleQuery } from '../api/useLandQueries';
+import { useLeaseScheduleQuery } from '../api/useLandQueries';
 import type { Parcel, ParcelTenure } from '../types';
 
 // Measured on the prototype card (P:504-523): label 11px slate-400, value 13px/600 ink.
@@ -64,15 +70,24 @@ function useSectionText(parcel: Parcel) {
   return text + t('land.detail.gapValue', { gap: formatMetres(parcel.sectionGapCm) });
 }
 
+const haUpTo2 = (areaM2: number) => formatUpTo(areaM2 / 10_000, 2);
+
 function LeaseTerms({ parcel, tenure }: { parcel: Parcel; tenure: ParcelTenure }) {
   const { t } = useTranslation();
-  const schedule = useLeaseScheduleQuery(parcel.farmId, parcel.id);
-  const annual = schedule.data?.annualAmount;
+  const schedule = useLeaseScheduleQuery(parcel.farmId, parcel.id).data;
   const parts = [
+    // The fee with its own decimals (`String(leaseFee)`, P:10689), grouped in the app's number format.
     tenure.leaseFee === null
       ? t('land.tenure.noFee')
-      : t('land.tenure.fee', { fee: formatMoney(tenure.leaseFee) }),
-    annual == null ? null : t('land.tenure.annual', { amount: formatMoney(annual) }),
+      : t('land.tenure.fee', { fee: `${formatUpTo(tenure.leaseFee / 100, 2)}\u00a0₼` }),
+    // «illik ≈ {whole manat} ({müqavilə | sistem} {ha} ha)» from the backend (AN-179); out until the read answers.
+    tenure.leaseFee === null || schedule?.annualAmount == null
+      ? null
+      : t('land.tenure.annual', {
+          amount: formatManat(schedule.annualAmount),
+          basis: t(`land.tenure.basis.${schedule.basis}`),
+          area: haUpTo2(schedule.basisAreaM2),
+        }),
     // «—» without a pay schedule (`leasePay || '—'`, P:10693).
     tenure.leasePay ? t(`land.tenure.pay.${tenure.leasePay}`) : '—',
     tenure.contractNo ? t('land.tenure.contractNo', { no: tenure.contractNo }) : null,
@@ -82,7 +97,51 @@ function LeaseTerms({ parcel, tenure }: { parcel: Parcel; tenure: ParcelTenure }
       end: tenure.leaseEnd ? formatDateLong(tenure.leaseEnd) : '—',
     }),
   ];
-  return <>{parts.filter(Boolean).join(' · ')}</>;
+  return (
+    <>
+      {parts.filter(Boolean).join(' · ')}
+      {/* Amber box under the value (P:554): 6 above, 12px #92400e on #fffbeb, #fde68a border, radius 8, 7px 10px. */}
+      {schedule?.areaMismatch && (
+        <span className="mt-1.5 block rounded-lg border border-warning-border bg-warning-tint px-2.5 py-[7px] text-[12px] leading-[1.5] font-normal text-warning-strong">
+          {t('land.tenure.areaMismatch', {
+            contract: haUpTo2(schedule.basisAreaM2),
+            system: formatHectares(schedule.systemAreaM2, { digits: 2 }),
+          })}
+        </span>
+      )}
+    </>
+  );
+}
+
+/** «Bu sezon su» (P:559-561, P:10698-10701): hours over the count and season start, from the backend (AN-181). */
+function SeasonWater({ water }: { water: NonNullable<Parcel['seasonWater']> }) {
+  const { t } = useTranslation();
+  const { role } = useCurrentUser();
+  const body = (
+    <>
+      <span className="block text-body font-semibold text-info">
+        {t('land.detail.seasonWaterHours', { hours: formatUpTo(water.hoursMilli / 1000, 1) })}
+      </span>
+      <span className="mt-px block text-[11px] font-normal text-muted">
+        {t('land.detail.seasonWaterSub', {
+          count: water.count,
+          date: water.seasonStart ? formatDate(water.seasonStart) : '—',
+        })}
+      </span>
+    </>
+  );
+  // A link only for a role with the irrigation module; the others read it as text (owner Q115 b).
+  if (!canSee(role, 'irrigation')) return body;
+  return (
+    <Link
+      to={MODULE_PATHS.irrigation}
+      title={t('land.detail.seasonWaterTitle')}
+      // A block button is as wide as its text in the prototype (188 at 1280, the cell width 154 at 390).
+      className="block w-fit text-start"
+    >
+      {body}
+    </Link>
+  );
 }
 
 /** Lease expiry notice from the backend banner (PM:159); the threshold is the backend's, not a frontend clock. */
@@ -119,10 +178,9 @@ type ParcelAttributesProps = {
 export function ParcelAttributes({ parcel, tenure, varieties }: ParcelAttributesProps) {
   const { t } = useTranslation();
   const { level3 } = useTerm(parcel.farmId);
-  const lakes = useLakesQuery(parcel.farmId);
   const landowners = usePartyPickerQuery(parcel.farmId, 'LANDOWNER');
   const sectionText = useSectionText(parcel);
-  const lakeName = lakes.data?.find((lake) => lake.id === parcel.lakeId)?.name;
+  const waterSources = parcel.waterSources ?? [];
   const ownerName = landowners.data?.find((party) => party.id === tenure?.ownerPartyId)?.name;
   const isLeased = tenure !== undefined && tenure.tenure !== 'OWNED';
 
@@ -147,6 +205,16 @@ export function ParcelAttributes({ parcel, tenure, varieties }: ParcelAttributes
             tree: formatMetres(parcel.treeSpacingCm),
           })}
         </Attribute>
+        {/* «~{density} ağac/ha · bar ili: {year | əkmə yoxdur}» (P:10683); «—» without a density (P:7241). */}
+        <Attribute label={t('land.detail.density')}>
+          {`${
+            parcel.densityPerHa == null
+              ? '—'
+              : t('land.detail.densityValue', { density: formatNumber(parcel.densityPerHa) })
+          } · ${t('land.detail.bearingYear', {
+            year: parcel.matureFrom ?? t('land.detail.noPlantingYear'),
+          })}`}
+        </Attribute>
         {tenure && (
           <Attribute label={t('land.tenure.label')}>
             {ownerName
@@ -163,10 +231,26 @@ export function ParcelAttributes({ parcel, tenure, varieties }: ParcelAttributes
             <LeaseTerms parcel={parcel} tenure={tenure} />
           </Attribute>
         )}
+        {waterSources.length > 0 && (
+          <Attribute label={t('land.detail.waterSource')}>{waterSources.join(', ')}</Attribute>
+        )}
+        {parcel.seasonWater && (
+          <Attribute label={t('land.detail.seasonWater')}>
+            <SeasonWater water={parcel.seasonWater} />
+          </Attribute>
+        )}
         <Attribute label={t('land.detail.irrigation')}>
           {t(`land.irrigation.${parcel.irrigation ?? 'none'}`)}
         </Attribute>
-        {lakeName && <Attribute label={t('land.detail.waterSource')}>{lakeName}</Attribute>}
+        {/* «{who} · DD.MM.YYYY HH:MM», «—» for records without a creator (P:10705, AN-132). */}
+        <Attribute label={t('land.detail.createdBy')}>
+          {parcel.createdBy
+            ? t('land.detail.createdByValue', {
+                name: parcel.createdBy.name,
+                at: formatDateTime(parcel.createdBy.at),
+              })
+            : '—'}
+        </Attribute>
       </dl>
       {tenure && <LeaseExpiry tenure={tenure} />}
       {parcel.materialNote && (

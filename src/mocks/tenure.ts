@@ -75,5 +75,25 @@ export function tenureCard(parcelId: string, today = new Date()): ParcelTenure {
  */
 export function leaseAnnualAmount(tenure: TenureSeed, areaM2: number) {
   if (tenure.leaseFee === null || !tenure.leaseStart || !tenure.leasePay) return null;
-  return Math.floor((tenure.leaseFee * (tenure.leaseAreaM2 ?? areaM2) + 5000) / 10_000);
+  return Math.floor((tenure.leaseFee * leaseBasisArea(tenure, areaM2) + 5000) / 10_000);
+}
+
+/** The contract area when it is above 0, else the system area (P:10689). */
+const leaseBasisArea = (tenure: TenureSeed, areaM2: number) =>
+  (tenure.leaseAreaM2 ?? 0) > 0 ? (tenure.leaseAreaM2 ?? 0) : areaM2;
+
+/**
+ * `GET /v1/parcels/{id}/lease-schedule` (AN-130, AN-179): the annual amount, its basis and both areas; the mismatch
+ * flag when the contract area differs from the system area by more than 2 % (P:10690; exactly 2 % is no mismatch).
+ */
+export function leaseSchedule(tenure: TenureSeed, areaM2: number) {
+  const contract = (tenure.leaseAreaM2 ?? 0) > 0;
+  return {
+    annualAmount: leaseAnnualAmount(tenure, areaM2),
+    basis: contract ? ('CONTRACT' as const) : ('SYSTEM' as const),
+    basisAreaM2: leaseBasisArea(tenure, areaM2),
+    systemAreaM2: areaM2,
+    areaMismatch:
+      contract && areaM2 > 0 && Math.abs((tenure.leaseAreaM2 ?? 0) - areaM2) / areaM2 > 0.02,
+  };
 }

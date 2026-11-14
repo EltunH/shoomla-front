@@ -319,12 +319,26 @@ const SEASON_GROUPS: [farmId: string, productId: string, count: number][] = [
 
 /**
  * Lakes (FIELD_WORK_SPEC 11.6): f1 «Göl №1» (form placeholder P:3533) irrigates f1k1 and f1k2 (parcel `lakeId`); the
- * second f1 lake is (mock) and serves nothing; f2 has none, so its irrigation offers only «Göl yoxdur».
+ * second f1 lake (mock) lists f1k1 and f1k3 as the kvartals it serves (`kvIds`, P:10696; S3 B15a seed S-3); f2 has
+ * none, so its irrigation offers only «Göl yoxdur». `parcelIds` and `archived` stay inside the mock (AN-180).
  */
 // `source` (AN-131) uses the prototype's lake source names (P:10311).
-export const LAKES: { id: string; farmId: string; name: string; source: string | null }[] = [
+export const LAKES: {
+  id: string;
+  farmId: string;
+  name: string;
+  source: string | null;
+  parcelIds?: string[];
+  archived?: boolean;
+}[] = [
   { id: 'lake-f1-1', farmId: 'f1', name: 'Göl №1', source: 'Kanal / çay' },
-  { id: 'lake-f1-2', farmId: 'f1', name: 'Göl №2', source: 'Quyu / artezian' },
+  {
+    id: 'lake-f1-2',
+    farmId: 'f1',
+    name: 'Göl №2',
+    source: 'Quyu / artezian',
+    parcelIds: ['f1k1', 'f1k3'],
+  },
 ];
 
 export type ParcelSeed = Omit<
@@ -489,6 +503,8 @@ export function seedTenures(): Map<string, TenureSeed> {
       lease({
         ownerPartyId: 'pty-l-02',
         leaseFee: 9_500,
+        // About 5 % over the system area 53 300 m²: the contract basis and the mismatch warning (S3 B15a seed S-5).
+        leaseAreaM2: 56_000,
         leasePay: 'ANNUAL',
         leaseStart: '2019-05-01',
         leaseEnd: '2029-05-01',

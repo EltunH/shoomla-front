@@ -317,7 +317,17 @@
       "noSectionsLength": "{{none}} · {{length}} m",
       "addPlanting": "Record planting",
       "varieties": "Varieties",
-      "noPlanting": "— no planting yet"
+      "noPlanting": "— no planting yet",
+      "density": "Density · bearing year",
+      "densityValue": "~{{density}} trees/ha",
+      "bearingYear": "bearing year: {{year}}",
+      "noPlantingYear": "no planting",
+      "seasonWater": "Water this season",
+      "seasonWaterHours": "{{hours}} h",
+      "seasonWaterSub": "{{count}} irrigations · season from {{date}}",
+      "seasonWaterTitle": "Go to the lakes section",
+      "createdBy": "Created by",
+      "createdByValue": "{{name}} · {{at}}"
     },
     "rows": {
       "title": "Rows",
@@ -520,12 +530,17 @@
       "value": "{{type}} — {{owner}}",
       "leaseTerms": "Lease terms",
       "fee": "{{fee}}/ha/yr",
-      "annual": "per year {{amount}}",
+      "annual": "per year ≈ {{amount}} ({{basis}} {{area}} ha)",
       "contract": "contract: {{start}} → {{end}}",
       "contractNo": "No. {{no}}",
       "noFee": "— no fee recorded",
       "expired": "The lease contract expired ({{date}}) — it needs renewing.",
-      "expiring": "The lease contract ends in {{days}} days ({{date}}) — plan the renewal."
+      "expiring": "The lease contract ends in {{days}} days ({{date}}) — plan the renewal.",
+      "basis": {
+        "CONTRACT": "contract",
+        "SYSTEM": "system"
+      },
+      "areaMismatch": "The contract area ({{contract}} ha) differs from the area the system calculated ({{system}} ha) — the lease is charged on the contract; check the row / length data or the contract."
     },
     "lakes": {
       "title": "Lakes & Irrigation",

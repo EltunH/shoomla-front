@@ -64,6 +64,23 @@ export const parcelSchema = z.object({
       }),
     )
     .optional(),
+  /**
+   * NOT IN BACKEND YET, single parcel read only (S3 B15a, inferred names): trees per ha from the spacings, null when a
+   * spacing is 0 (AN-127); the first productive year, the Sahib's override or the earliest planting year + 2, null
+   * without a planting (AN-44); the names of the lakes that water the parcel, archived ones left out (AN-180); this
+   * season's completed irrigations with a water fact, null when none (AN-181).
+   */
+  densityPerHa: z.number().int().nullable().optional(),
+  matureFrom: z.number().int().nullable().optional(),
+  waterSources: z.array(z.string()).optional(),
+  seasonWater: z
+    .object({
+      hoursMilli: z.number().int(),
+      count: z.number().int(),
+      seasonStart: z.string().nullable(),
+    })
+    .nullable()
+    .optional(),
   /** NOT IN BACKEND YET (docs/API_NEEDS.md AN-132): who created the parcel; null for old records. (inferred) */
   createdBy: z.object({ name: z.string(), at: z.string() }).nullish(),
   createdAt: z.string(),
@@ -431,7 +448,15 @@ export const parcelTenureSchema = z.object({
   updatedAt: z.string().nullable(),
 });
 
-/** GET /v1/parcels/{id}/lease-schedule: the backend's annual amount (qəpik, half-up). (inferred) names. */
+/**
+ * GET /v1/parcels/{id}/lease-schedule: the backend's annual amount (qəpik, half-up), the area it is charged on
+ * (the contract area when set, else the system area) and the contract / system mismatch over 2 % (AN-130, AN-179,
+ * P:10689-10690). (inferred) names.
+ */
 export const leaseScheduleSchema = z.object({
   annualAmount: z.number().int().nullable(),
+  basis: z.enum(['CONTRACT', 'SYSTEM']),
+  basisAreaM2: z.number().int(),
+  systemAreaM2: z.number().int(),
+  areaMismatch: z.boolean(),
 });

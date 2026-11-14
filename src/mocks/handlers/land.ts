@@ -15,7 +15,7 @@ import { groupSectionCounts, parcelRows, parcelRuleViolation } from '../land';
 import { applyImpact, parcelImpact } from '../parcelImpact';
 import { createdNote, editNote, renumberNote } from '../parcelNotes';
 import { parcelPreview, trellisPreview, validGroups } from '../parcelPreview';
-import { parcelVarietyOverlay, varietyFinder } from '../plantings';
+import { maturityOf, parcelVarietyOverlay, varietyFinder } from '../plantings';
 import { apiError, ok, page } from '../respond';
 import { guard, userFromRequest } from '../session';
 import { tenureBodySchema, tenureCard, tenureViolation } from '../tenure';
@@ -143,6 +143,52 @@ const withTenure = (parcel: Parcel): Parcel => ({
   groupSectionCounts: groupSectionCounts(parcel),
   tenure: tenureCard(parcel.id).tenure,
 });
+
+const CM2_PER_HA = 100_000_000;
+
+/**
+ * What the backend adds to the single parcel read for the detail cells (S3 B15a): density (AN-127, the preview's
+ * formula), the bearing year (AN-44), the lakes that water it (AN-180: its own lake and every lake listing it, archived
+ * ones left out, each name once, P:10695-10697) and this season's irrigation (AN-181: completed irrigation entries with
+ * a water fact since the open season of its fruit, P:10698).
+ */
+function parcelDetail(parcel: Parcel) {
+  const season = db.seasons.find(
+    (item) => item.farmId === parcel.farmId && item.productId === parcel.productId && !item.endOn,
+  );
+  const seasonStart = season?.startOn ?? null;
+  const lakes = LAKES.filter(
+    (lake) => !lake.archived && (lake.id === parcel.lakeId || lake.parcelIds?.includes(parcel.id)),
+  ).sort((a, b) => Number(b.id === parcel.lakeId) - Number(a.id === parcel.lakeId));
+  const names = [...new Set(lakes.map((lake) => lake.name))];
+  const water = db.workEntries.filter(
+    (entry) =>
+      entry.parcelId === parcel.id &&
+      entry.status === 'COMPLETED' &&
+      entry.water !== null &&
+      (seasonStart === null || entry.businessDate >= seasonStart),
+  );
+  return {
+    densityPerHa:
+      parcel.rowSpacingCm > 0 && parcel.treeSpacingCm > 0
+        ? Math.round(CM2_PER_HA / (parcel.rowSpacingCm * parcel.treeSpacingCm))
+        : null,
+    matureFrom: maturityOf(
+      parcel.id,
+      db.plantings,
+      db.maturityOverrides,
+      Number(seasonStart?.slice(0, 4) ?? new Date().getFullYear()),
+    ).matureFrom,
+    waterSources: names,
+    seasonWater: water.length
+      ? {
+          hoursMilli: water.reduce((sum, entry) => sum + (entry.water?.hoursMilli ?? 0), 0),
+          count: water.length,
+          seasonStart,
+        }
+      : null,
+  };
+}
 
 function findParcel(id: unknown, farmId: string | null) {
   return db.parcels.find((parcel) => parcel.id === id && parcel.farmId === farmId);
@@ -300,7 +346,9 @@ export const landHandlers = [
       farmId === null
         ? db.parcels.find((item) => item.id === params.id && own.includes(item.farmId))
         : findParcel(params.id, farmId);
-    return parcel ? ok(withTenure(parcel)) : apiError(404, 'NOT_FOUND', 'Parcel not found');
+    return parcel
+      ? ok({ ...withTenure(parcel), ...parcelDetail(parcel) })
+      : apiError(404, 'NOT_FOUND', 'Parcel not found');
   }),
 
   http.get(`${v1}/parcels/:id/rows`, ({ request, params }) => {

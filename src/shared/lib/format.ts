@@ -152,6 +152,7 @@ const oneDecimalFormat = new Intl.NumberFormat(LOCALE, {
   maximumFractionDigits: 1,
 });
 const upToTwoDecimalsFormat = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 });
+const upToOneDecimalFormat = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
 
 /**
  * Area from the API (integer m²) as hectares, e.g. 38808 -> "3,9"; with `digits: 2` -> "3,88" (plantings list,
@@ -159,6 +160,11 @@ const upToTwoDecimalsFormat = new Intl.NumberFormat(LOCALE, { maximumFractionDig
  */
 export function formatHectares(areaM2: number, { digits = 1 }: { digits?: 1 | 2 } = {}): string {
   return toPrototypeStyle(digits === 2 ? decimalFormat : oneDecimalFormat, areaM2 / M2_PER_HECTARE);
+}
+
+/** A number with its own decimals up to `digits`, no trailing zeros, e.g. 120.5 -> «120,5», 4 -> «4», 1200 -> «1 200». */
+export function formatUpTo(value: number, digits: 1 | 2): string {
+  return toPrototypeStyle(digits === 1 ? upToOneDecimalFormat : upToTwoDecimalsFormat, value);
 }
 
 /** Length from the API (integer cm) as metres, e.g. 21000 -> "210", 220 -> "2,2". */

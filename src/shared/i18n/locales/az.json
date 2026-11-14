@@ -317,7 +317,17 @@
       "noSectionsLength": "{{none}} · {{length}} m",
       "addPlanting": "Əkmə qeyd et",
       "varieties": "Sortlar",
-      "noPlanting": "— hələ əkmə yoxdur"
+      "noPlanting": "— hələ əkmə yoxdur",
+      "density": "Sıxlıq · bar ili",
+      "densityValue": "~{{density}} ağac/ha",
+      "bearingYear": "bar ili: {{year}}",
+      "noPlantingYear": "əkmə yoxdur",
+      "seasonWater": "Bu sezon su",
+      "seasonWaterHours": "{{hours}} saat",
+      "seasonWaterSub": "{{count}} suvarma · sezon {{date}}-dən",
+      "seasonWaterTitle": "Göllər bölməsinə keç",
+      "createdBy": "Yaradan",
+      "createdByValue": "{{name}} · {{at}}"
     },
     "rows": {
       "title": "Cərgələr",
@@ -520,12 +530,17 @@
       "value": "{{type}} — {{owner}}",
       "leaseTerms": "İcarə şərtləri",
       "fee": "{{fee}}/ha/il",
-      "annual": "illik {{amount}}",
+      "annual": "illik ≈ {{amount}} ({{basis}} {{area}} ha)",
       "contract": "müqavilə: {{start}} → {{end}}",
       "contractNo": "№ {{no}}",
       "noFee": "— haqq qeyd olunmayıb",
       "expired": "İcarə müqaviləsinin vaxtı keçib ({{date}}) — yenilənməlidir.",
-      "expiring": "İcarə müqaviləsi {{days}} günə bitir ({{date}}) — yeniləməni planlaşdırın."
+      "expiring": "İcarə müqaviləsi {{days}} günə bitir ({{date}}) — yeniləməni planlaşdırın.",
+      "basis": {
+        "CONTRACT": "müqavilə",
+        "SYSTEM": "sistem"
+      },
+      "areaMismatch": "Müqavilədəki sahə ({{contract}} ha) sistemin hesabladığından ({{system}} ha) fərqlidir — icarə müqavilə ilə hesablanır; cərgə/uzunluq məlumatını və ya müqaviləni yoxlayın."
     },
     "lakes": {
       "title": "Göllər & Suvarma",

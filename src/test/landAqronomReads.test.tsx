@@ -73,7 +73,7 @@ test('B-5: a lease kvartal shows the lease terms with the fee and the annual amo
   open(ROUTES.parcel('f1k2'));
   expect(await heading(/2-ci kvartal/)).toBeInTheDocument();
   expect(await screen.findByText(/120 ₼\/ha\/il/)).toBeInTheDocument();
-  expect(await screen.findByText(/475,20 ₼/)).toBeInTheDocument();
+  expect(await screen.findByText(/illik ≈ 475 ₼/)).toBeInTheDocument();
   // The landowner's name, as the Viewer reads it (live: no failed request for Aqronom).
   expect(await screen.findByText('İcarə — Quba Bələdiyyəsi')).toBeInTheDocument();
 });
