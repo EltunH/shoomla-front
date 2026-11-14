@@ -33,10 +33,10 @@ const READERS: readonly Role[] = [
 ];
 const PLANNERS: readonly Role[] = ['OWNER', 'MANAGER', 'OPERATOR'];
 const MANAGERS: readonly Role[] = ['OWNER', 'MANAGER'];
-/** Attendance (PF F-o, F-w): sheet S Mü M; day records written by S M O, read by S Mü M O; approve S only. */
-// Baxış and Aqronom read both (owner FW-19, AN-186); money stays masked for the Aqronom (seesMoney, Q120 a).
-const REPORT_READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'VIEWER', 'AGRONOMIST'];
-const DAY_READERS: readonly Role[] = [...REPORT_READERS, 'OPERATOR'];
+/**
+ * Attendance (PF F-o, F-w): day records written by S M O, approved by S only; every reader of the module reads the
+ * records and the sheet (owner FW-19, Q121 a; AN-186, AN-187), money masked by `seesMoney` (Q120 a).
+ */
 const DAY_WINDOW = 3;
 
 const planBody = z.object({
@@ -789,7 +789,7 @@ export const fieldWorkHandlers = [
 
   // Before `/work-entries/:id`, which would otherwise take «attendance» as an id.
   http.get(`${v1}/work-entries/attendance`, ({ request }) => {
-    const denied = guard(request, REPORT_READERS);
+    const denied = guard(request, READERS);
     if (denied) return denied;
     const month = params(request).get('month') ?? '';
     if (!/^\d{4}-\d{2}$/.test(month)) {
@@ -1347,7 +1347,7 @@ export const fieldWorkHandlers = [
   }),
 
   http.get(`${v1}/attendance-days`, ({ request }) => {
-    const denied = guard(request, DAY_READERS);
+    const denied = guard(request, READERS);
     if (denied) return denied;
     const query = params(request);
     const [from, to] = [query.get('from') ?? '', query.get('to') ?? ''];

@@ -343,8 +343,6 @@ export function FieldWorkView() {
   const journalView = view ?? defaultJournalView();
   const tab: Tab = journalView.tab;
   const setTab = (next: Tab) => setJournalView({ tab: next });
-  // The sheet and the day records have their own backend roles (PF F-o, F-w; Baxış, Aqronom by owner FW-19).
-  const seesAttendance = permissions.canReadAttendance || permissions.canReadAttendanceReport;
   // «Bütün bağlar» plans for the first orchard in scope (P:16653-16655, FW-01).
   const canPlan = permissions.canPlan;
   const isViewOnly = moduleAccess(role, 'fieldWork') === 'view' || !permissions.canPlan;
@@ -388,22 +386,14 @@ export function FieldWorkView() {
         >
           {t('fieldWork.tabs.journal')}
         </button>
-        {seesAttendance ? (
-          <button
-            type="button"
-            aria-pressed={tab === 'attendance'}
-            onClick={() => setTab('attendance')}
-            className={segmentClasses(tab === 'attendance')}
-          >
-            {t('fieldWork.tabs.attendance')}
-          </button>
-        ) : (
-          <ComingSoon>
-            <button type="button" disabled aria-pressed={false} className={segmentClasses(false)}>
-              {t('fieldWork.tabs.attendance')}
-            </button>
-          </ComingSoon>
-        )}
+        <button
+          type="button"
+          aria-pressed={tab === 'attendance'}
+          onClick={() => setTab('attendance')}
+          className={segmentClasses(tab === 'attendance')}
+        >
+          {t('fieldWork.tabs.attendance')}
+        </button>
       </div>
       {
         // key: another orchard is another journal (dialogs start fresh; the journal filters live above, FW-01a I-8).

@@ -3,9 +3,8 @@ import type { Role } from '@/features/auth';
 // UX only, mirrors backend RBAC for field work (3.06 S6:50-62, PLAN-field-work F-o, F-12). The backend enforces it.
 const PLANNERS: readonly Role[] = ['OWNER', 'MANAGER', 'OPERATOR'];
 const MANAGERS: readonly Role[] = ['OWNER', 'MANAGER'];
-// Baxış and Aqronom read the attendance tab too (owner FW-19, AN-186; backend PF F-11 / F-w do not list them).
-const REPORT_READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'VIEWER', 'AGRONOMIST'];
-const DAY_READERS: readonly Role[] = [...REPORT_READERS, 'OPERATOR'];
+// Every role that sees «Sahə işləri» reads the whole attendance tab, day records and month sheet (owner FW-19,
+// Q121 a; prototype tab without a role check): AN-186, AN-187. Money stays masked by `seesMoney`.
 
 export function fieldWorkPermissions(role: Role) {
   return {
@@ -22,10 +21,7 @@ export function fieldWorkPermissions(role: Role) {
     canSetWage: MANAGERS.includes(role),
     /** Rates and wage figures: hidden from roles without finance read (PF F-12). */
     seesMoney: role !== 'OPERATOR' && role !== 'AGRONOMIST',
-    /** Monthly attendance sheet: S Mü M (PF F-11) and Baxış, Aqronom (owner FW-19, AN-186). */
-    canReadAttendanceReport: REPORT_READERS.includes(role),
-    /** Daily attendance record: written by S M O (briqadir), read by S Mü M O (PF F-w) and Baxış, Aqronom (FW-19). */
-    canReadAttendance: DAY_READERS.includes(role),
+    /** Daily attendance record: written by S M O (briqadir, PF F-w). */
     canWriteAttendance: PLANNERS.includes(role),
     /** PENDING -> CONFIRMED: Sahib only (PF F-u). */
     canApproveAttendance: role === 'OWNER',

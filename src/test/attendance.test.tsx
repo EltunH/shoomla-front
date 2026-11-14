@@ -91,8 +91,8 @@ test('a past day written by the Operator waits for the Sahib', async () => {
   // No seeded record may already sit on that day, whatever today is.
   db.attendanceDays = [];
   const operator = await openAttendance('operator@shoomla.az');
-  // The Operator writes the day records but has no monthly sheet (PF F-11).
-  expect(screen.queryByLabelText(t('fieldWork.attendance.month'))).not.toBeInTheDocument();
+  // The Operator writes the day records and reads the month sheet too (owner Q121 a, FW-19d).
+  expect(screen.getByLabelText(t('fieldWork.attendance.month'))).toBeInTheDocument();
   await operator.user.click(screen.getByRole('button', { name: t('fieldWork.attendance.write') }));
   const dialog = await screen.findByRole('dialog', { name: t('fieldWork.attendance.dialogTitle') });
   fireEvent.change(within(dialog).getByLabelText(t('fieldWork.attendance.day')), {

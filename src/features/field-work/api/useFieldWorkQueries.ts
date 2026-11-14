@@ -120,12 +120,11 @@ export function useAttendanceDaysQuery(
   });
 }
 
-/** Monthly attendance sheet, 3 cards (PF F-11); disabled for roles without the report read. */
-export function useAttendanceReportQuery(farmId: string | null, month: string, enabled: boolean) {
+/** Monthly attendance sheet, 3 cards (PF F-11; every role of the module, owner FW-19 / Q121 a). */
+export function useAttendanceReportQuery(farmId: string | null, month: string) {
   return useQuery({
     queryKey: fieldWorkKeys.attendanceReport(farmId, month),
     queryFn: ({ signal }) => fieldWorkApi.attendanceReport(farmId, month, signal),
-    enabled,
     placeholderData: keepPreviousData,
   });
 }

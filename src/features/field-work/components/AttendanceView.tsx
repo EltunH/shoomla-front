@@ -70,10 +70,10 @@ export function AttendanceView({
   // The dialog reopens on the last day picked (P:14595, P:14614).
   const lastDay = view.day ?? today;
   const [staffOf, setStaffOf] = useState<{ row: StaffRow; month: string } | null>(null);
-  const days = useAttendanceDaysQuery(farmId, windowStart, today, permissions.canReadAttendance);
+  const days = useAttendanceDaysQuery(farmId, windowStart, today);
   // A pending day stays approvable after it leaves the 4-day window (PF F-u has no window).
-  const pending = useAttendanceDaysQuery(farmId, '', '', permissions.canReadAttendance, 'PENDING');
-  const report = useAttendanceReportQuery(farmId, month, permissions.canReadAttendanceReport);
+  const pending = useAttendanceDaysQuery(farmId, '', '', true, 'PENDING');
+  const report = useAttendanceReportQuery(farmId, month);
   const label = (categoryId: string) =>
     firstKnown(scopeLookups.map((item) => item.categoryName(categoryId)));
   const personName = (id: string) => firstKnown(scopeLookups.map((item) => item.personName(id)));
@@ -104,7 +104,7 @@ export function AttendanceView({
 
   return (
     <div className="flex flex-col gap-[14px]">
-      {permissions.canReadAttendance && (days.isError || pending.isError) && (
+      {(days.isError || pending.isError) && (
         <ErrorState
           error={days.error ?? pending.error}
           onRetry={() => {
@@ -113,7 +113,7 @@ export function AttendanceView({
           }}
         />
       )}
-      {permissions.canReadAttendance && !days.isError && !pending.isError && (
+      {!days.isError && !pending.isError && (
         <div className={cn(card, 'flex flex-wrap items-center gap-3 py-[14px]')}>
           <ClipboardPen aria-hidden className="size-[18px] flex-none text-brand-600" />
           <div className="min-w-[200px] flex-1">
@@ -155,37 +155,33 @@ export function AttendanceView({
         </div>
       )}
 
-      {permissions.canReadAttendanceReport && (
-        <>
-          <div className="flex flex-wrap items-center gap-[10px]">
-            <label htmlFor="attendance-month" className="text-compact font-semibold text-ink-2">
-              {t('fieldWork.attendance.month')}
-            </label>
-            <input
-              id="attendance-month"
-              type="month"
-              value={month}
-              // Browsers without a month picker show a text field: only a whole YYYY-MM is sent.
-              onChange={(event) => MONTH.test(event.target.value) && setMonth(event.target.value)}
-              className="rounded-control border border-border bg-surface px-[10px] py-2 text-compact text-ink outline-none focus-visible:border-brand-400 pointer-coarse:min-h-11"
-            />
-            <span className="text-[11.5px] text-subtle">{t('fieldWork.attendance.monthNote')}</span>
-          </div>
-          {report.isPending ? (
-            <ListSkeleton rows={4} />
-          ) : report.isError ? (
-            <ErrorState error={report.error} onRetry={() => void report.refetch()} />
-          ) : (
-            <ReportCards
-              report={report.data}
-              label={label}
-              genderLabel={genderLabel}
-              crewList={crewList}
-              personName={personName}
-              onStaff={(row) => setStaffOf({ row, month: report.data.month })}
-            />
-          )}
-        </>
+      <div className="flex flex-wrap items-center gap-[10px]">
+        <label htmlFor="attendance-month" className="text-compact font-semibold text-ink-2">
+          {t('fieldWork.attendance.month')}
+        </label>
+        <input
+          id="attendance-month"
+          type="month"
+          value={month}
+          // Browsers without a month picker show a text field: only a whole YYYY-MM is sent.
+          onChange={(event) => MONTH.test(event.target.value) && setMonth(event.target.value)}
+          className="rounded-control border border-border bg-surface px-[10px] py-2 text-compact text-ink outline-none focus-visible:border-brand-400 pointer-coarse:min-h-11"
+        />
+        <span className="text-[11.5px] text-subtle">{t('fieldWork.attendance.monthNote')}</span>
+      </div>
+      {report.isPending ? (
+        <ListSkeleton rows={4} />
+      ) : report.isError ? (
+        <ErrorState error={report.error} onRetry={() => void report.refetch()} />
+      ) : (
+        <ReportCards
+          report={report.data}
+          label={label}
+          genderLabel={genderLabel}
+          crewList={crewList}
+          personName={personName}
+          onStaff={(row) => setStaffOf({ row, month: report.data.month })}
+        />
       )}
 
       {isDialogOpen && records && (

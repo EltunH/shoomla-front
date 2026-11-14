@@ -287,3 +287,36 @@ test('FW-19c B-7: a failed day read shows the error state', async () => {
     await screen.findByRole('button', { name: t('common.actions.retry') }),
   ).toBeInTheDocument();
 });
+
+// FW-19d (owner Q121 a): the Operator reads the month sheet with the ₼ sums masked
+// (docs/inventory/drafts/fieldwork-attendance-operator-sheet.md).
+test('FW-19d B-1, B-2: the Operator gets the month sheet without the ₼ sums', async () => {
+  await openAttendanceAs(OPERATOR);
+  expect(screen.getByRole('button', { name: t('fieldWork.attendance.write') })).toBeInTheDocument();
+  toOctober();
+  const card = await crewCard();
+  await within(card).findAllByText(/adam-gün/);
+  expect(card.textContent).not.toMatch(/₼/);
+});
+
+test('FW-19d B-3: the Operator opens a staff month', async () => {
+  const { user } = await openAttendanceAs(OPERATOR);
+  toOctober();
+  const staff = (
+    await screen.findByRole('heading', { name: t('fieldWork.attendance.staffTitle') })
+  ).closest('section')!;
+  await user.click(await within(staff).findByRole('button', { name: /Elşən Quliyev/ }));
+  expect(await screen.findByRole('dialog', { name: 'Elşən Quliyev' })).toBeInTheDocument();
+});
+
+test('FW-19d B-4: a failed sheet read shows the error state', async () => {
+  server.use(
+    http.get(`${v1}/work-entries/attendance`, () =>
+      HttpResponse.json({ error: { code: 'INTERNAL', message: 'down' } }, { status: 500 }),
+    ),
+  );
+  await openAttendanceAs(OPERATOR);
+  expect(
+    await screen.findByRole('button', { name: t('common.actions.retry') }),
+  ).toBeInTheDocument();
+});
