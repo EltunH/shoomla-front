@@ -10,6 +10,13 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
+**Latest (2026-11-15, session 27): group B16 + B14c + B17 COMPLETE.** Kvartal detail: rows list, row card «Cərgə N»
+with loss lines («Yenidən əkin», void) and the row material share, the sort finder ring, «Sil» that deletes an
+unlinked kvartal or archives a linked one with a reason, and the archive section with orchard · when · who · reason
+([[Orchards and Land]]). Gate land-b16-b17 pass in two rounds (42 min). NEXT: propose the next group from repo
+`task_plan.md` Phase S / `docs/inventory/drafts/A4-group-b-status.md` by «Group run order» (repo `progress.md` «RESUME
+HERE»). Open owner questions Q127, Q128 (default a).
+
 **Latest (2026-11-14, session 26): group B16 + B14c + B17, B16b built.** A row pick opens the row card «Cərgə N»
 under the attribute card (AN-188): tree total (≈ when estimated, capacity when unplanted), length, section tiles with
 their sorts and the «boş — əkmə qeyd et» prompt on that section and row (Q124 a; readers see «boş», Q125 a), the sort

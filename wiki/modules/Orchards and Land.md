@@ -285,9 +285,11 @@ Order on the page:
    yoxdur» + «Başlamaq üçün ilkini yaradın: yer və meyvə → cərgələr → bölgü. Sonra əkmələri qeyd edib sahə işlərinə
    keçə bilərsiniz.» (+ create button for writers); then desktop table or phone cards ([[Table and CardList]]);
    «Daha çox göstər» past 100 rows.
-7. `ArchivedParcels` (detail roles), only when the archive has rows: collapsed `<details>` «Arxiv · {N}» with note
-   «hesabatda qalır · siyahıda yox»; each row «{Meyvə} bağı · {label}» and, for writers, «Geri qaytar» (`PATCH status
-   ACTIVE`, toast ««{label}» arxivdən qaytarıldı»).
+7. `ArchivedParcels` (detail roles), only when the archive has rows: collapsed `<details>` «▸ Arxiv kvartallar ({N})»
+   (literal word, Q128 open default a) with note «hesabatda qalır · siyahıda yox»; each row «{Meyvə} bağı · {label}»,
+   «{orchard} · arxivə: {DD.MM.YYYY HH:MM} · {who}», «Səbəb: {reason or —}» (AN-17, P:864-866); writers in one orchard
+   «Geri qaytar» after a ConfirmDialog (`PATCH status ACTIVE`, toast «{Meyvə} bağı · {label} arxivdən qaytarıldı.»);
+   roles that never restore read «geri qaytarma — yalnız Sahib və Menecer» (Q15, LND-03). S3 B17.
 8. `LakesCard` (detail roles): «Göllər & Suvarma — hansı göl hansı ərazini suvarır», link «Göllər bölməsi →» to
    `/irrigation` (placeholder module), lake name chips or «Hələ göl yoxdur — «Göllər bölməsi →» ilə əlavə edin.»
    (L-52).
@@ -317,7 +319,7 @@ Source: `src/features/land/components/LandView.tsx`, `LandHeader.tsx`, `TermTogg
 - Breadcrumb «{Bağ} › {Meyvə} bağı › {N-ci kvartal}»; the first two crumbs go back to `/orchards`; last one green.
 - Two columns on desktop. Left card: title «{label} · {Meyvə}» (+ badge «Arxivdə» when archived). Actions for writers
   on a live parcel: «Əkmə qeyd et» (plantings slot), «Redaktə» (disabled until the tenure card has loaded, because
-  edit also writes tenure), «Sil» (opens the archive dialog; no hard delete).
+  edit also writes tenure), «Sil» (reads the linked records, then deletes or archives; S3 B17 below).
 - `ParcelAttributes` (prototype order P:504-523; label 11px grey, value 13px/600):
   - «Sortlar» - from the plantings slot, only for roles that see plantings.
   - «Ölçü» «{ha} ha · tutum {treeCount} ağac · {rowCount} cərgə».
@@ -343,14 +345,45 @@ Source: `src/features/land/components/LandView.tsx`, `LandHeader.tsx`, `TermTogg
   ağac». Spans two grid rows and scrolls inside on desktop.
 - `LakesCard` at the bottom.
 
-Archive dialog (`ArchiveParcelDialog`, [[Modal]] `wide`, variant confirm): amber archive icon, title «Arxivə
-göndərilsin?», caution box ««{label}» siyahılarda və yeni qeyd formalarında görünməyəcək, köhnə hesabatlarda qalır.
-İstədiyiniz vaxt geri qaytara bilərsiniz.», «Səbəb» textarea disabled in ComingSoon (no backend field, L-24 / AN-17),
-buttons «İmtina» / «Arxivə göndər». Sends `PATCH status ARCHIVED`, toast ««{label}» arxivə göndərildi», returns to
-`/orchards`.
+«Sil» dialog (`DeleteParcelDialog`, S3 B17, map [[Land Tenure Archive Logic]] §4, P:6897-6924, P:13219-13252): «Sil»
+reads `GET /v1/parcels/{id}/links` (AN-17; busy meanwhile, a failed read only toasts). No links: [[Modal]] `narrow`,
+red icon, «Kvartalı sil?», «{orchard} — {Meyvə} bağı · {label} silinəcək.», «Bu kvartala bağlı qeyd yoxdur, ona görə
+tam silinir.», red «Sil» → `DELETE`, toast «… silindi.» (Q126 a), to `/orchards`; a 409 `LOCKED` with counts turns
+the dialog into the archive form. Links: `wide`, amber icon, «Kvartalı arxivə göndər?», «Bağlı qeydlər: {n} əkmə · {n}
+iş qeydi · {n} material · {n} maliyyə qeydi. …» (zero kinds left out), «Səbəb (məcburi)» textarea; «Arxivə göndər»
+grey `aria-disabled` until the trimmed reason has 3 characters (a click toasts «Arxivə göndərmə səbəbini yazın.»),
+then #d97706; sends `PATCH status ARCHIVED, archiveReason`, one toast «{Meyvə} bağı · {label} arxivə göndərildi.»,
+the loader sends the archived parcel to the list. Words «kvartal» literal on every orchard (Q128 open, default a).
 
 Source: `src/features/land/components/ParcelDetailView.tsx`, `ParcelAttributes.tsx`, `ParcelHistory.tsx`,
-`ParcelRowGroups.tsx`, `ArchiveParcelDialog.tsx`, `src/pages/ParcelPage.tsx`, `docs/design/LAND_SPEC.md` 2.2-2.3, 3.3.
+`ParcelRowList.tsx`, `ParcelRowCard.tsx`, `DeleteParcelDialog.tsx`, `src/pages/ParcelPage.tsx`, `docs/design/LAND_SPEC.md` 2.2-2.3, 3.3.
+
+### Group B16 + B14c + B17 (2026-11-14): rows list, row card, ring, delete / archive
+
+- B16a (LND-14, LND-15, AN-19 `row-list`): the rows card «Cərgələr → sort», one line per row (sorts, live trees or
+  capacity, « · −n itki», «sortsuz», «boş · əvvəl …»), the empty-row banner and the empty-section chips (writers open
+  the planting drawer on that section, readers read text, Q125 a); a row pick is `?row=n` (`useSelectedRow`; a fast
+  double click pushes one entry, gate G-3). The card ends with the attribute card (no own minimum height, gate G-1).
+- B16b (AN-188 `GET /v1/parcels/{id}/rows/{n}`): the row card «Cərgə N» under the attribute card (after the rows card on
+  a phone): «Ağac sayı» (≈ when estimated, capacity note when unplanted), length, section count, section tiles with
+  their live sorts and «boş — əkmə qeyd et» on that section and row (Q124 a), the sort split; breadcrumb «› Cərgə N».
+- B16c: «İTKİ TARİXÇƏSİ» lines from AN-188 `losses` («−qty sort[ — cərgə a–b üzrə bölünüb] · reason · date[ · who][ →
+  yeri doldurulub (date)]»), «Yenidən əkin» and the void on an open loss that is not a move (Q58 a), through the land
+  slots `onReplant` / `onVoid` (the page renders the built `ReplantDialog` / `LossVoidDialog`); «MATERİALLAR — cərgənin
+  payı» from AN-189 `GET /v1/parcels/{id}/rows/{n}/materials` in the materials feature (`ParcelRowMaterials`, slot
+  `rowMaterials`): share with «≈», note «kvartalda …» / «cərgə a–b: …», memo, «Anbara qaytar» / «Yararsız» on the WHOLE
+  record, info line with the «Sahə işləri jurnalındadır» link (D-10 rule). Decimal comma («≈ 14,3 metr»; Q127 open,
+  default a).
+- B14c: with a sort picked in the «Sort tapıcı», the rows list rings the rows of this kvartal's hit runs (inset 1.5px
+  #16a34a) and dims the others to .4 (Q113 a); the ring stays when «Filtr» closes the panel.
+- B17: «Sil» delete or archive and the archive section (above, V1 item 7).
+- Mock: `parcelRowList`, `parcelRowDetail` (with `losses`) in `src/mocks/plantings.ts`; `rowShares` and
+  `parcelInScope` (the season orchards f4 / f5 were 404 in the materials reads) in `src/mocks/handlers/materials.ts`;
+  `links`, `DELETE`, archive reason and stamps in `src/mocks/handlers/land.ts`; seed: Gripler memo, f2k4 Məftil range
+  over two row lengths, archived f5k44 (gate G-2).
+- Tests: `landRowList`, `landRowDetail`, `landRowLosses` (22), `landRowRing` (8), `landDeleteArchive` (16),
+  `landB16Gate` (7). Inventories `land-rows-list-b16a.md`, `land-row-detail-b16b.md`, `land-row-detail-b16c.md`,
+  `land-rows-ring-b14c.md`, `land-delete-archive-b17.md`; gate `docs/inventory/gates/land-b16-b17.md`.
 
 ### Group B14d + B15 (2026-11-14): Aqronom reads, detail cells, field materials, merged «Tarixçə»
 
@@ -433,7 +466,12 @@ Source: `src/features/land/wizardErrors.ts`, `components/ParcelWizard.tsx`, `api
 | `GET /v1/lakes?farmId&limit=100` | «Su mənbəyi», lakes card | `Page<{id, farmId, name}>` |
 | `GET /v1/parties?farmId&type=LANDOWNER&limit=100` | landowner picker, owner name | via `useLandownersQuery` ([[Registry]]) |
 | `POST /v1/parcels` | create | `Parcel` (201) |
-| `PATCH /v1/parcels/{id}` | edit, archive, restore | `Parcel` |
+| `PATCH /v1/parcels/{id}` | edit, archive (`archiveReason`, AN-17), restore | `Parcel` |
+| `GET /v1/parcels/{id}/links?farmId` | «Sil»: delete or archive | `{plantings, workEntries, materials, financeRecords}` (AN-17, inferred) |
+| `DELETE /v1/parcels/{id}?farmId` | hard delete of an unlinked kvartal | 204; 409 `LOCKED` with the counts (AN-17, inferred) |
+| `GET /v1/parcels/{id}/row-list?farmId` | rows card | AN-19 (inferred) |
+| `GET /v1/parcels/{id}/rows/{n}?farmId` | row card, loss lines | AN-188 (inferred) |
+| `GET /v1/parcels/{id}/rows/{n}/materials` | row card material share | AN-189 (inferred, materials feature) |
 | `PATCH /v1/parcels/{id}/tenure` | edit tenure | tenure card |
 
 `Parcel` (`parcelSchema`): `id, farmId, productId, position (int|null, null after a delete gap), rowSpacingCm,
@@ -501,8 +539,9 @@ Source: `src/mocks/handlers/land.ts`, `src/mocks/handlers/tenure.ts`, `src/mocks
 - Number and date separators are fixed in `format.ts` (NBSP thousands, decimal comma, true minus) because Playwright's
   Chromium lacks full az-AZ data and printed «11.1 ha»; covered by `e2e/land.spec.ts`.
 - Tenant terms are used only in nominative positions («Kvartal əlavə et», «Yeni kvartal», «Kvartal yarat»), because
-  Azerbaijani case suffixes cannot be attached reliably to free tenant text; for the same reason the archive title is
-  «Arxivə göndərilsin?» instead of «Kvartalı arxivə göndər?».
+  Azerbaijani case suffixes cannot be attached reliably to free tenant text. The S3 B17 delete / archive texts keep
+  the prototype's literal «Kvartalı sil?», «Kvartalı arxivə göndər?», «Arxiv kvartallar» on every orchard (Q128 open,
+  default a).
 - Product read-only on edit (L-22). Spacing and start point required (L-47); their defaults («2,2», «3», «Kənd
   tərəfi») are the prototype's, hard-coded in `parcelFields.ts` until farm settings carry them (L-46, AN-23).
 - Land reads the landowner list through the registry barrel (`useLandownersQuery`); plantings plug in only through

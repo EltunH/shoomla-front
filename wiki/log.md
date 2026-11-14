@@ -1360,3 +1360,16 @@ Back to [[index]].
 - Trial measure («Group run order», second group): two rounds, 24 min 31 s for seven slices; the group gate stays.
 - Lessons: a fix that changes what renders on a cached second open needs its own test (the first open hid the bug);
   a gate claim about a role should be checked against the user fixtures before acting on it.
+
+## [2026-11-15] build | group B16 + B14c + B17 complete (kvartal rows, row card, ring, delete / archive)
+
+- Built: B16a rows list `cc65b27`, B16b row card `c1bf0a0`, B16c loss lines + row material share `8d0908e`, B14c finder
+  ring `81b3799`, B17 «Sil» delete or archive + archive section `104b948` ([[Orchards and Land]]). New API needs AN-188,
+  AN-189; AN-17, AN-19 extended ([[API Needs]]). Owner questions Q127 (decimal comma), Q128 (literal «kvartal»), both
+  default a, in repo `MORNING_QUESTIONS.md`.
+- Verify: unit 1342/1342, e2e by hand 42/42. Group gate `docs/inventory/gates/land-b16-b17.md`: round 1 fail 24 min
+  36 s (G-1 bug rows card height, G-2 risk seed states, nits), fix `2d5d964`, round 2 pass 17 min 38 s; nits G-4,
+  G-5, G-10, G-11 listed. Gate pass commit `f6119f8`.
+- Trial measure («Group run order», third group): two rounds, 42 min 14 s for five slices; the group gate stays.
+- Lessons: a state the gate must see live goes into the seed (DoD 5), not only into unit-test `db` edits; Playwright
+  will not click an `aria-disabled` button (live scripts use `force`); read a button colour after its transition.

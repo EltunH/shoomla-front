@@ -370,3 +370,10 @@ Owner answer FW-19 (repo `docs/OWNER_QUESTIONS_2026-11-03.md:443`) and Q120 a / 
 - AN-186: attendance reads for VIEWER and AGRONOMIST (`GET /v1/attendance-days`, `GET /v1/work-entries/attendance`);
   backend PF F-11 / F-w list S Mü M (O for the day records), Baxış «RƏDD» in the product `Decisions.md:22` ⑦.
 - AN-187: `GET /v1/work-entries/attendance` for OPERATOR with `earned` omitted (Q121 a; PF F-11 lists S Mü M).
+- AN-17 (S3 B17, mocked): `GET /v1/parcels/{id}/links` → `{plantings, workEntries, materials, financeRecords}`;
+  `DELETE /v1/parcels/{id}` 204 without links, else 409 `LOCKED` with the counts as `details`; `PATCH` archive needs
+  `archiveReason` (trim ≥ 3) and stamps `archivedAt`, `archivedBy`, `archiveReason` (repo `docs/API_NEEDS.md`).
+- AN-188 (S3 B16b / B16c, mocked): `GET /v1/parcels/{id}/rows/{n}` row card, with `losses` (the planting loss shape +
+  `varietyName`, `who`).
+- AN-189 (S3 B16c, mocked): `GET /v1/parcels/{id}/rows/{n}/materials` → the AN-182 field record + `shareMilli`
+  (rounded), `approximate`, `note`; split rules of P:10792-10826.
