@@ -89,6 +89,14 @@ export function useParcelRowListQuery(farmId: string, parcelId: string) {
   });
 }
 
+/** The row card «Cərgə N» (AN-188). */
+export function useParcelRowQuery(farmId: string, parcelId: string, row: number) {
+  return useQuery({
+    queryKey: landKeys.row(farmId, parcelId, row),
+    queryFn: ({ signal }) => landApi.row(farmId, parcelId, row, signal),
+  });
+}
+
 /** Merged kvartal timeline (AN-183), 15 events per page of the picked group; counts over every event. */
 export function useParcelTimelineQuery(farmId: string, parcelId: string, group: TimelineGroup) {
   return useInfiniteQuery({

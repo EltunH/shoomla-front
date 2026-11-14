@@ -174,6 +174,40 @@ export const parcelRowListSchema = z.object({
   ),
 });
 
+const rowVarietySchema = z.object({
+  name: z.string(),
+  color: z.string().nullable(),
+  trees: z.number().int(),
+});
+
+/**
+ * GET /v1/parcels/{id}/rows/{n} (AN-188, inferred, mocked): the row card «Cərgə N». Live trees after losses and
+ * whether the figure is a geometric estimate, the row's capacity, length, the sections the row reaches (null without
+ * sections) with their live sorts, and the sort split. Every figure is the backend's.
+ */
+export const parcelRowDetailSchema = z.object({
+  row: z.number().int(),
+  lengthCm: z.number().int(),
+  trees: z.number().int(),
+  approximate: z.boolean(),
+  /** false: no planting touches the row; the card shows the capacity instead. */
+  planted: z.boolean(),
+  capacity: z.number().int(),
+  sections: z
+    .array(
+      z.object({
+        index: z.number().int(),
+        lengthCm: z.number().int(),
+        trees: z.number().int(),
+        approximate: z.boolean(),
+        capacity: z.number().int(),
+        varieties: z.array(rowVarietySchema),
+      }),
+    )
+    .nullable(),
+  split: z.array(rowVarietySchema),
+});
+
 /** Land audit row (backend `parcel_history`, inferred names): the structure events of the AN-183 timeline. */
 export const parcelHistoryEntrySchema = z.object({
   id: z.string(),

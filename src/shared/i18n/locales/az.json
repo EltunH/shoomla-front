@@ -346,6 +346,27 @@
       "emptySectionAdd": "{{section}} boşdur — əkmə qeyd et",
       "emptySectionText": "{{section}} boşdur"
     },
+    "rowCard": {
+      "title": "Cərgə {{n}}",
+      "subtitle": "Sort hər {{term}} üzrə · material bütöv cərgəyə",
+      "trees": "Ağac sayı",
+      "length": "Cərgə uzunluğu",
+      "sectionCount": "{{term}} sayı",
+      "noSectionsValue": "Yox",
+      "approx": "≈ {{value}}",
+      "capacity": "tutum ≈{{capacity}} ağac",
+      "sectionsCaption": "{{term}} bölgüsü",
+      "sectionsTail": "— hər seksiyanın sortları və ağac sayı",
+      "noSections": "Seksiyasız — cərgə tam {{length}} m boyunca, texnika dönüşü üçün boşluq yoxdur",
+      "tileLive": "{{length}} m · {{prefix}}{{trees}} ağac",
+      "tileCapacity": "{{length}} m · tutum ≈{{capacity}} ağac",
+      "times": "× {{n}}",
+      "plant": "boş — əkmə qeyd et",
+      "empty": "boş",
+      "noSort": "Sort qeyd olunmayıb — yuxarıdakı <b>«Əkmə qeyd et»</b> ilə daxil edilir.",
+      "splitCaption": "Sort bölgüsü",
+      "splitTail": "— cərgə üzrə cəmi"
+    },
     "history": {
       "title": "Tarixçə",
       "count": "{{count}} hadisə · struktur, əkmə, itki, sahə işləri, yığım",

@@ -346,6 +346,27 @@
       "emptySectionAdd": "{{section}} is empty — record a planting",
       "emptySectionText": "{{section}} is empty"
     },
+    "rowCard": {
+      "title": "Row {{n}}",
+      "subtitle": "Variety per {{term}} · materials per whole row",
+      "trees": "Trees",
+      "length": "Row length",
+      "sectionCount": "{{term}} count",
+      "noSectionsValue": "None",
+      "approx": "≈ {{value}}",
+      "capacity": "capacity ≈{{capacity}} trees",
+      "sectionsCaption": "{{term}} breakdown",
+      "sectionsTail": "— varieties and trees of each section",
+      "noSections": "No sections — the row runs the full {{length}} m, no gap for machinery turns",
+      "tileLive": "{{length}} m · {{prefix}}{{trees}} trees",
+      "tileCapacity": "{{length}} m · capacity ≈{{capacity}} trees",
+      "times": "× {{n}}",
+      "plant": "empty — record planting",
+      "empty": "empty",
+      "noSort": "No variety recorded — add it with <b>«Record planting»</b> above.",
+      "splitCaption": "Variety breakdown",
+      "splitTail": "— row total"
+    },
     "history": {
       "title": "History",
       "count": "{{count}} events · structure, planting, loss, field work, harvest",

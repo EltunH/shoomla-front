@@ -4,12 +4,13 @@ import { useTranslation } from 'react-i18next';
 import { Link, Navigate } from 'react-router';
 import { moduleAccess, useCurrentUser } from '@/features/auth';
 import { useFarmSettingsQuery, useSelectedFarm } from '@/features/farm-scope';
-import { MODULE_PATHS } from '@/shared/config/routes';
+import { MODULE_PATHS, ROUTES } from '@/shared/config/routes';
 import { isApiError } from '@/shared/api';
 import { Button, Callout, Card, ErrorState, ListSkeleton } from '@/shared/ui';
 import { useParcelQuery, useParcelTenureQuery, useProductsQuery } from '../api/useLandQueries';
 import { useParcelLabel } from '../hooks/useParcelLabel';
 import { useProductName } from '../hooks/useProductName';
+import { useSelectedRow } from '../hooks/useSelectedRow';
 import { landPermissions } from '../permissions';
 import type { Parcel, PlantingPreset } from '../types';
 import { ArchiveParcelDialog } from './ArchiveParcelDialog';
@@ -17,6 +18,7 @@ import { LakesCard } from './LakesCard';
 import { useCreateParcelWizard } from '../hooks/useCreateParcelWizard';
 import { LandHeader } from './LandHeader';
 import { LandView } from './LandView';
+import { ParcelRowCard } from './ParcelRowCard';
 import { ParcelAttributes } from './ParcelAttributes';
 import { ParcelTimeline } from './ParcelTimeline';
 import { EmptySectionChips, ParcelRowList } from './ParcelRowList';
@@ -32,10 +34,15 @@ function Breadcrumb({
   farmName,
   group,
   label,
+  parcelId,
+  row,
 }: {
   farmName: string;
   group: string;
   label: string;
+  parcelId: string;
+  /** The picked row: the label links back to the kvartal and «› Cərgə n» ends the trail (P:524-531). */
+  row: number | null;
 }) {
   const { t } = useTranslation();
   const separator = (
@@ -57,10 +64,28 @@ function Breadcrumb({
             {group}
           </Link>
         </li>
-        <li className="flex items-center gap-2 font-semibold text-brand-700" aria-current="page">
-          {separator}
-          {label}
-        </li>
+        {row === null ? (
+          <li className="flex items-center gap-2 font-semibold text-brand-700" aria-current="page">
+            {separator}
+            {label}
+          </li>
+        ) : (
+          <>
+            <li className="flex items-center gap-2">
+              {separator}
+              <Link to={ROUTES.parcel(parcelId)} className="hover:underline">
+                {label}
+              </Link>
+            </li>
+            <li
+              className="flex items-center gap-2 font-semibold text-brand-700"
+              aria-current="page"
+            >
+              {separator}
+              {t('land.rowCard.title', { n: row })}
+            </li>
+          </>
+        )}
       </ol>
     </nav>
   );
@@ -106,6 +131,7 @@ function ParcelDetail({ parcel, scope, canWrite, plantings, fieldMaterials }: Pa
   const product = useProductName(parcel.farmId)(parcel.productId);
   const tenure = useParcelTenureQuery(parcel.farmId, parcel.id);
   const [dialog, setDialog] = useState<Dialog>('none');
+  const { row } = useSelectedRow(parcel.rowCount);
   // The orchard's words and fruit names may still be on their way (a kvartal URL under «Bütün bağlar»): wait, so
   // the title never shows the base word or «—» first. A failed read falls back as everywhere else: only the first
   // answer of this visit is waited for, because a failed read without data turns pending again each time it is
@@ -124,7 +150,13 @@ function ParcelDetail({ parcel, scope, canWrite, plantings, fieldMaterials }: Pa
 
   return (
     <>
-      <Breadcrumb farmName={farmName} group={t('land.group', { product })} label={label} />
+      <Breadcrumb
+        farmName={farmName}
+        group={t('land.group', { product })}
+        label={label}
+        parcelId={parcel.id}
+        row={row}
+      />
       <div className="grid gap-[18px] md:grid-cols-2 md:items-start">
         <Card className="flex flex-col gap-[14px] p-[18px]">
           {/* Title and actions share one wrapping row; the actions wrap under the title (prototype L495). */}
@@ -190,6 +222,8 @@ function ParcelDetail({ parcel, scope, canWrite, plantings, fieldMaterials }: Pa
           parcel={parcel}
           onAddPlanting={addPlanting ? () => addPlanting() : undefined}
         />
+        {/* Auto-placed into column 1 row 2 beside the two-row rows card; after it on a phone (P:8560-8566). */}
+        {row !== null && <ParcelRowCard parcel={parcel} row={row} onAddPlanting={addPlanting} />}
       </div>
       <LakesCard farmIds={scope.map((farm) => farm.id)} />
       {dialog === 'edit' && tenure.isSuccess && (

@@ -15,7 +15,13 @@ import { groupSectionCounts, parcelRows, parcelRuleViolation } from '../land';
 import { applyImpact, parcelImpact } from '../parcelImpact';
 import { createdNote, editNote, renumberNote } from '../parcelNotes';
 import { parcelPreview, trellisPreview, validGroups } from '../parcelPreview';
-import { maturityOf, parcelRowList, parcelVarietyOverlay, varietyFinder } from '../plantings';
+import {
+  maturityOf,
+  parcelRowDetail,
+  parcelRowList,
+  parcelVarietyOverlay,
+  varietyFinder,
+} from '../plantings';
 import { apiError, ok, page } from '../respond';
 import { guard, userFromRequest } from '../session';
 import { tenureBodySchema, tenureCard, tenureViolation } from '../tenure';
@@ -369,6 +375,17 @@ export const landHandlers = [
     return parcel
       ? ok(parcelRowList(parcel, db.plantings, db.losses))
       : apiError(404, 'NOT_FOUND', 'Parcel not found');
+  }),
+
+  // AN-188 row card «Cərgə N» (S3 B16b, inferred); a row the kvartal does not have is not found.
+  http.get(`${v1}/parcels/:id/rows/:n`, ({ request, params }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const parcel = findParcel(params.id, farmIdOf(request));
+    const row = Number(params.n);
+    if (!parcel || !Number.isInteger(row) || row < 1 || row > parcel.rowCount)
+      return apiError(404, 'NOT_FOUND', 'Row not found');
+    return ok(parcelRowDetail(parcel, db.plantings, db.losses, row));
   }),
 
   // AN-183 merged timeline (every reader sees every kind, owner Q117 a).

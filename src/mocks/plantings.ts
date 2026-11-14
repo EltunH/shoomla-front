@@ -963,6 +963,83 @@ export function parcelRowList(parcel: Parcel, records: PlantingRecord[], losses:
   };
 }
 
+/**
+ * The row card «Cərgə N» (AN-188, P:10748-10791). Sections: a section planting gives exact live trees; a whole-row
+ * planting gives each section its geometric trees, the row's loss of it taken off section 1 first (≈). Total: the
+ * row's live trees, ≈ while a whole-row planting has no typed count there. Split per sort in section order.
+ */
+export function parcelRowDetail(
+  parcel: Parcel,
+  records: PlantingRecord[],
+  losses: PlantingLoss[],
+  row: number,
+) {
+  const group = parcelRows(parcel).find((item) => row >= item.fromRow && row <= item.toRow);
+  const touching = records.filter(
+    (record) => record.parcelId === parcel.id && rowsOf(record.rowRanges).includes(row),
+  );
+  const sortOf = (record: PlantingRecord) =>
+    VARIETIES.find((item) => item.id === record.varietyId) ?? null;
+  const live = new Map(
+    touching.map((record) => [record.id, liveOnRows(record, parcel, losses, row, row)]),
+  );
+  const lossLeft = new Map(
+    touching.map((record) => [
+      record.id,
+      plantedIn(record, parcel, row) - (live.get(record.id) ?? 0),
+    ]),
+  );
+  const merge = (cells: { record: PlantingRecord; trees: number }[]) => {
+    const out: { name: string; color: string | null; trees: number }[] = [];
+    for (const { record, trees } of cells) {
+      const sort = sortOf(record);
+      if (!sort || trees <= 0) continue;
+      const same = out.find((item) => item.name === sort.name);
+      if (same) same.trees += trees;
+      else out.push({ name: sort.name, color: sort.color, trees });
+    }
+    return out;
+  };
+  const sections = parcel.sectionLengthsCm
+    ? (group?.sections ?? []).map((section) => {
+        const cells = touching.map((record) => {
+          if (record.sectionIndex === section.index)
+            return { record, trees: live.get(record.id) ?? 0, approximate: false };
+          if (record.sectionIndex !== null) return { record, trees: 0, approximate: false };
+          const take = Math.min(lossLeft.get(record.id) ?? 0, section.trees);
+          lossLeft.set(record.id, (lossLeft.get(record.id) ?? 0) - take);
+          return { record, trees: section.trees - take, approximate: true };
+        });
+        const varieties = merge(cells);
+        return {
+          index: section.index,
+          lengthCm: section.lengthCm,
+          trees: varieties.reduce((sum, item) => sum + item.trees, 0),
+          approximate: cells.some((cell) => cell.approximate && cell.trees > 0),
+          capacity: section.trees,
+          varieties,
+        };
+      })
+    : null;
+  const ordered = touching.toSorted((a, b) => (a.sectionIndex ?? 0) - (b.sectionIndex ?? 0));
+  return {
+    row,
+    lengthCm: group?.lengthCm ?? 0,
+    trees: [...live.values()].reduce((sum, trees) => sum + trees, 0),
+    approximate: touching.some(
+      (record) =>
+        record.sectionIndex === null &&
+        (live.get(record.id) ?? 0) > 0 &&
+        record.rowRanges.find((range) => row >= range.fromRow && row <= range.toRow)?.treesPerRow ==
+          null,
+    ),
+    planted: touching.length > 0,
+    capacity: group?.treesPerRow ?? 0,
+    sections,
+    split: merge(ordered.map((record) => ({ record, trees: live.get(record.id) ?? 0 }))),
+  };
+}
+
 /** Rows of the moved trees (P:13628-13631): one row takes all; a range fills rows up to their trees, in order. */
 export function moveRanges(parcel: Parcel, fromRow: number, toRow: number, qty: number) {
   const perRow: [number, number][] = [];

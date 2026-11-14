@@ -11,6 +11,7 @@ import type {
   parcelHistoryEntrySchema,
   parcelImpactSchema,
   parcelPreviewSchema,
+  parcelRowDetailSchema,
   parcelRowGroupSchema,
   parcelRowListSchema,
   parcelSchema,
@@ -35,6 +36,7 @@ export type ParcelGroupTotals = z.infer<typeof parcelGroupTotalsSchema>;
 export type ParcelRowGroup = z.infer<typeof parcelRowGroupSchema>;
 export type ParcelRowList = z.infer<typeof parcelRowListSchema>;
 export type ParcelRowLine = ParcelRowList['rows'][number];
+export type ParcelRowDetail = z.infer<typeof parcelRowDetailSchema>;
 /** The land empty-section prompts preset the planting drawer (P:10719): that section and one row range. */
 export type PlantingPreset = { sectionIndex: number; fromRow: number; toRow: number };
 export type ParcelHistoryEntry = z.infer<typeof parcelHistoryEntrySchema>;
