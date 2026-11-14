@@ -53,6 +53,26 @@
 
 ## RESUME HERE (next session)
 
+SESSION 25 ENDED (2026-11-14, stopped at the context rule at the slice boundary after B16a; all committed and
+pushed). Group B16 + B14c + B17, «Group run order» step 3: B16a built `cc65b27` (rows card «Cərgələr → sort» one line
+per row from AN-19 `GET /v1/parcels/{id}/row-list`, mock `parcelRowList` in `src/mocks/plantings.ts`; component
+`src/features/land/components/ParcelRowList.tsx` with `EmptySectionChips`; row pick `?row=n` in
+`src/features/land/hooks/useSelectedRow.ts` (B16b reads it for the row card); the planting drawer takes a `preset`
+{sectionIndex, fromRow, toRow}; `ParcelRowGroups.tsx` and `land.rows.sortNote` removed; seed f4k3 = two sections
+60 + 40 m (keeps 33 trees a row, so the sezon KPI 25 080 stays) with Golden on section 1 of rows 1-6, chip «2-ci
+seksiya boşdur», banner «14 cərgə sortsuz»; f4k1 rows 13-16 «boş · əvvəl Fuji», 17-20 «sortsuz»). Tests
+`src/test/landRowList.test.tsx` 13 (red first, then green); full unit suite before the seed move: 4 failures, all
+fixed (seed moved from f4k2, the «bare parcel» of `landListSorts`, to f4k3; `land.test.tsx` row-group test replaced).
+Own live run `scripts/parity/s3-b16/b16a-app.mjs 1280 | 390` → `out/b16a-app-*.txt` (390 list 324×330 as the map;
+picked row #f0fdf4; chip opens the drawer «2-ci seksiya (40 m)», rows 1 – 20, Golden; sezonbaxis@ text only). Bundle
+budget raised in its own commit `1252ba3` (largest chunk = MSW mock 230.1 KB; limit 245, total 820). Inventory
+`docs/inventory/drafts/land-rows-list-b16a.md` rows built with paths (still draft until the group gate). NEXT: B16b
+(row card from AN-188 `GET /v1/parcels/{id}/rows/{n}`; place: grid column 1 row 2 under the attribute card; read
+`useSelectedRow`; breadcrumb «› Cərgə n»; tile chip preset = that section, rows n – n, Q124 a), then B16c, B14c,
+B17, then one e2e, one group gate `docs/inventory/gates/land-b16-b17.md`, one push, one wiki ingest, one report.
+Lessons: a live script must wait for the re-render after a URL change before reading styles (first read showed no
+fill); a seed geometry change moves every capacity figure of that orchard (check the KPI tests first).
+
 SESSION 24 ENDED (2026-11-14, stopped at the context rule at a slice boundary, before any build; all committed and
 pushed). Owner answered `docs/questions/land-b16-b17.md`: every line empty = default, Q123 a, Q124 a, Q125 a, Q126 a.
 Group B16 + B14c + B17 (kvartal detail), «Group run order» steps 1-2 done. Five inventory

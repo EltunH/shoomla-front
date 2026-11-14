@@ -614,7 +614,7 @@ Logic.md`, `Materials Tara Modals Logic.md`), one inventory + gate per slice:
        `land-rows-ring-b14c.md`; (5) B17 delete or archive + archive section (LND-18, LND-19, Q15 / LND-03)
        `land-delete-archive-b17.md`. API: AN-19 and AN-17 extended, AN-188 (row detail), AN-189 (row material share).
        Prototype live runs `scripts/parity/s3-b16/out/` (390 not reached by the header-search scripts: re-run from the
-       list cards in the build's own live run). Steps left: (c) build 1..5 without stops, (d) one e2e, one gate
+       list cards in the build's own live run). Step (c) progress: B16a built `cc65b27` (session 25; budget raise `1252ba3`). Steps left: (c) build 2..5 without stops, (d) one e2e, one gate
        `docs/inventory/gates/land-b16-b17.md` (2 rounds max) + closeout, one push, one wiki ingest, one report with the
        gate wall time
 

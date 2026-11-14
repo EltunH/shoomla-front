@@ -10,6 +10,12 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
+**Latest (2026-11-14, session 25): group B16 + B14c + B17, B16a built.** The kvartal rows card lists every row
+(sort, live trees or capacity, loss, «sortsuz», «boş · əvvəl …») from AN-19 `row-list`, with the empty-row banner and
+the empty-section chips that open the planting drawer on a section (view roles read text only, Q125 a); a row pick is
+`?row=n` ([[Orchards and Land]]). NEXT: B16b row card, then B16c, B14c, B17, one e2e, one group gate, one push, one
+wiki ingest (repo `progress.md` «RESUME HERE»).
+
 **Latest (2026-11-14, session 24): group B16 + B14c + B17 prepared, build next.** Five inventory drafts (rows
 list B16a, row detail B16b / B16c, finder ring B14c, delete / archive B17) in repo `docs/inventory/drafts/`, owner
 answers Q123 .. Q126 all default a (`docs/questions/land-b16-b17.md`), API needs AN-17 / AN-19 extended, AN-188,
