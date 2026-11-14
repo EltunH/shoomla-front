@@ -1260,3 +1260,12 @@ proto|app [width]`).
   P:10826; map `wiki/prototype/Land Row Detail Logic.md` §5). Every other number in the app (and the prototype's own
   `thou` / money) uses the decimal comma. Choices: a) the comma, as the rest of the app («≈ 14,3 metr»); b) the dot, as
   the prototype on this line only. Default: a (built). Row: inventory land-row-detail-b16c I-9.
+
+### Q128 - S3 B17: the word «kvartal» in the delete / archive texts on an orchard with another term
+
+- Added 2026-11-14 (session 27, found while building B17). The prototype writes «Kvartalı sil?», «Kvartalı arxivə
+  göndər?», «Bu kvartala bağlı qeyd yoxdur …», «Kvartal silinmir …» and «Arxiv kvartallar (n)» (P:6904, P:6912,
+  P:6907, P:13232, P:13263) and has only the word kvartal. On an orchard whose term is «Parsel» or «Blok» the
+  Azerbaijani case endings («Parseli», «Bloku», «Parsellər») cannot be built from the term alone. Choices: a) keep the
+  literal word everywhere, as the prototype (built); b) per-term texts, which needs the inflected forms of each term
+  from the orchard settings (backend AN). Default: a. Rows: inventory land-delete-archive-b17 I-2, I-15.

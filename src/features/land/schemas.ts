@@ -72,6 +72,10 @@ export const parcelSchema = z.object({
    * season's completed irrigations with a water fact, null when none (AN-181).
    */
   densityPerHa: z.number().int().nullable().optional(),
+  /** NOT IN BACKEND YET (AN-17, inferred): when, by whom and why an archived parcel was archived (P:865-866). */
+  archivedAt: z.string().nullish(),
+  archivedBy: z.string().nullish(),
+  archiveReason: z.string().nullish(),
   matureFrom: z.number().int().nullable().optional(),
   waterSources: z.array(z.string()).optional(),
   seasonWater: z
@@ -228,6 +232,17 @@ export const parcelRowDetailSchema = z.object({
       createdAt: z.string(),
     }),
   ),
+});
+
+/**
+ * GET /v1/parcels/{id}/links (AN-17, inferred, mocked): the records that keep a kvartal from a hard delete (P:13225-13229).
+ * All zero: «Sil» deletes; else it archives with a reason. The same counts come back as the details of a 409 `LOCKED` on DELETE.
+ */
+export const parcelLinksSchema = z.object({
+  plantings: z.number().int(),
+  workEntries: z.number().int(),
+  materials: z.number().int(),
+  financeRecords: z.number().int(),
 });
 
 /** Land audit row (backend `parcel_history`, inferred names): the structure events of the AN-183 timeline. */

@@ -11,6 +11,7 @@ import type {
   parcelHistoryEntrySchema,
   parcelImpactSchema,
   parcelPreviewSchema,
+  parcelLinksSchema,
   parcelRowDetailSchema,
   parcelRowGroupSchema,
   parcelRowListSchema,
@@ -38,6 +39,7 @@ export type ParcelRowList = z.infer<typeof parcelRowListSchema>;
 export type ParcelRowLine = ParcelRowList['rows'][number];
 export type ParcelRowDetail = z.infer<typeof parcelRowDetailSchema>;
 export type ParcelRowLoss = ParcelRowDetail['losses'][number];
+export type ParcelLinks = z.infer<typeof parcelLinksSchema>;
 /** The land empty-section prompts preset the planting drawer (P:10719): that section and one row range. */
 export type PlantingPreset = { sectionIndex: number; fromRow: number; toRow: number };
 export type ParcelHistoryEntry = z.infer<typeof parcelHistoryEntrySchema>;
@@ -147,6 +149,8 @@ export type UpdateParcelRequest = Partial<ParcelFields> & {
   /** Optimistic lock: 409 STALE_UPDATE when the parcel changed since this value. */
   updatedAt: string;
   status?: ParcelStatus;
+  /** With status ARCHIVED: why (trimmed, at least 3 characters; AN-17, inferred). */
+  archiveReason?: string;
   /** Answers to a 423 impact list, sent with the same edit again (AN-18). */
   impactResolution?: ImpactAnswer[];
 };

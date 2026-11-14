@@ -2,15 +2,18 @@ import { useQueries } from '@tanstack/react-query';
 import { Archive, ArchiveRestore } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useCurrentUser } from '@/features/auth';
 import { errorMessageKey } from '@/shared/api';
+import { formatDateTime } from '@/shared/lib/format';
 import { Button, Card, ConfirmDialog, ErrorState, toast } from '@/shared/ui';
 import { allParcelsQueryOptions } from '../api/useLandQueries';
 import { useUpdateParcelMutation } from '../api/useParcelMutations';
 import { useParcelLabel } from '../hooks/useParcelLabel';
 import { useProductName } from '../hooks/useProductName';
+import { landPermissions } from '../permissions';
 import type { Parcel } from '../types';
 
-function RestoreButton({ parcel, label }: { parcel: Parcel; label: string }) {
+function RestoreButton({ parcel, label, name }: { parcel: Parcel; label: string; name: string }) {
   const { t } = useTranslation();
   const update = useUpdateParcelMutation(parcel.farmId);
   const [isAsking, setAsking] = useState(false);
@@ -19,7 +22,7 @@ function RestoreButton({ parcel, label }: { parcel: Parcel; label: string }) {
       { parcel, body: { status: 'ACTIVE' } },
       {
         // The restored parcel leaves the archive list, which unmounts this button and its dialog.
-        onSuccess: () => toast.success(t('land.archived.restored', { label })),
+        onSuccess: () => toast.success(t('land.archived.restored', { name })),
         onError: (error) => toast.error(t(errorMessageKey(error))),
       },
     );
@@ -52,44 +55,60 @@ function RestoreButton({ parcel, label }: { parcel: Parcel; label: string }) {
 
 type ArchivedRowProps = {
   parcel: Parcel;
-  /** Under «Bütün bağlar»: whose parcel it is (prototype sub-line «{orchard} · arxivə: …», P:864). */
-  farmName: string | undefined;
+  /** The parcel's orchard (prototype sub-line «{orchard} · arxivə: …», P:865). */
+  farmName: string;
+  /** A writer inside one orchard restores (owner Q15: Sahib and Menecer). */
   canWrite: boolean;
+  /** A role that may never restore reads why (P:871-873, audit LND-03). */
+  showNoRestore: boolean;
 };
 
-/** One archived parcel, in its own orchard's words (owner N5 a). */
-function ArchivedRow({ parcel, farmName, canWrite }: ArchivedRowProps) {
+/** One archived parcel, in its own orchard's words (owner N5 a), with when, who and why (P:864-873, AN-17). */
+function ArchivedRow({ parcel, farmName, canWrite, showNoRestore }: ArchivedRowProps) {
   const { t } = useTranslation();
   const label = useParcelLabel(parcel.farmId)(parcel);
   const productName = useProductName(parcel.farmId);
+  const name = `${t('land.group', { product: productName(parcel.productId) })} · ${label}`;
   return (
-    <li className="flex items-center justify-between gap-3 border-t border-divider px-4 py-3 first:border-t-0">
-      <span className="flex flex-col gap-[3px]">
-        <span className="text-body font-semibold text-ink-2">
-          {t('land.group', { product: productName(parcel.productId) })} · {label}
+    <li
+      data-testid="archived-row"
+      className="flex flex-wrap items-center justify-between gap-3 border-t border-divider px-4 py-3 first:border-t-0"
+    >
+      <span className="flex min-w-0 flex-col gap-[3px]">
+        <span className="text-[13.5px] font-semibold text-ink-2">{name}</span>
+        <span data-testid="archived-sub" className="text-[11.5px] text-subtle tnum">
+          {t('land.archived.sub', {
+            farm: farmName,
+            when: parcel.archivedAt ? formatDateTime(parcel.archivedAt) : '—',
+            who: parcel.archivedBy ?? '—',
+          })}
         </span>
-        {farmName && <span className="text-badge text-subtle">{farmName}</span>}
+        <span className="text-label text-muted">
+          {t('land.archived.reason', { reason: parcel.archiveReason || '—' })}
+        </span>
       </span>
-      {canWrite && <RestoreButton parcel={parcel} label={label} />}
+      {canWrite && <RestoreButton parcel={parcel} label={label} name={name} />}
+      {showNoRestore && (
+        <span className="text-[11.5px] text-subtle">{t('land.archived.noRestore')}</span>
+      )}
     </li>
   );
 }
 
 /**
  * Archived parcels (LAND_SPEC V1d) of one orchard, or of every orchard under «Bütün bağlar» (P:852, `farmMatch`),
- * collapsed by default. Reason and who/when are not in the API yet (L-24). Renders nothing while loading or when the
+ * collapsed by default, each row with its orchard, when, who and why (AN-17). Renders nothing while loading or when the
  * archive is empty: it is a secondary section below the list.
  */
 export function ArchivedParcels({
   farms,
-  isAllFarms,
   canWrite,
 }: {
   farms: { id: string; name: string }[];
-  isAllFarms: boolean;
   canWrite: boolean;
 }) {
   const { t } = useTranslation();
+  const { role } = useCurrentUser();
   const queries = useQueries({
     queries: farms.map((farm) => allParcelsQueryOptions(farm.id, 'ARCHIVED')),
   });
@@ -110,10 +129,16 @@ export function ArchivedParcels({
 
   return (
     <Card className="mt-[14px]">
-      <details>
-        <summary className="flex cursor-pointer items-center gap-2 px-4 py-3 text-control font-semibold text-ink-2">
-          <Archive aria-hidden className="size-4 text-muted" />
-          {t('land.archived.title', { count: parcels.length })}
+      <details className="group">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 bg-canvas px-4 py-3">
+          <span aria-hidden className="text-subtle">
+            <span className="group-open:hidden">▸</span>
+            <span className="hidden group-open:inline">▾</span>
+          </span>
+          <Archive aria-hidden className="size-4 text-subtle" />
+          <span className="text-[13.5px] font-bold text-ink-3">
+            {t('land.archived.title', { count: parcels.length })}
+          </span>
           <span className="ms-auto text-label font-normal text-subtle">
             {t('land.archived.note')}
           </span>
@@ -123,10 +148,9 @@ export function ArchivedParcels({
             <ArchivedRow
               key={parcel.id}
               parcel={parcel}
-              farmName={
-                isAllFarms ? farms.find((farm) => farm.id === parcel.farmId)?.name : undefined
-              }
+              farmName={farms.find((farm) => farm.id === parcel.farmId)?.name ?? '—'}
               canWrite={canWrite}
+              showNoRestore={!landPermissions(role).canWrite}
             />
           ))}
         </ul>

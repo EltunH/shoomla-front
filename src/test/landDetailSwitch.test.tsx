@@ -76,10 +76,11 @@ test('B-10: archiving from the detail still shows the done toast and lands on th
   const view = renderApp(ROUTES.parcel('f4k1'));
   await view.user.click(await screen.findByRole('button', { name: t('land.detail.delete') }));
   const dialog = await screen.findByRole('dialog');
+  await view.user.type(within(dialog).getByRole('textbox'), 'sınaq');
   await view.user.click(within(dialog).getByRole('button', { name: t('land.archive.confirm') }));
 
   expect(
-    await screen.findByText(t('land.archive.done', { label: '1-ci kvartal' })),
+    await screen.findByText(t('land.archive.done', { name: 'Alma bağı · 1-ci kvartal' })),
   ).toBeInTheDocument();
   expect(view.router.state.location.pathname).toBe(MODULE_PATHS.orchards);
   expect(view.router.state.historyAction).toBe('REPLACE');
@@ -100,13 +101,14 @@ test('gate G-1: the archive answer after the detail unmounted still shows the to
   const view = renderApp(ROUTES.parcel('f4k1'));
   await view.user.click(await screen.findByRole('button', { name: t('land.detail.delete') }));
   const dialog = await screen.findByRole('dialog');
+  await view.user.type(within(dialog).getByRole('textbox'), 'sınaq');
   await view.user.click(within(dialog).getByRole('button', { name: t('land.archive.confirm') }));
   switchTo('f5');
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   release();
 
   expect(
-    await screen.findByText(t('land.archive.done', { label: '1-ci kvartal' })),
+    await screen.findByText(t('land.archive.done', { name: 'Alma bağı · 1-ci kvartal' })),
   ).toBeInTheDocument();
   // The switch keeps the detail URL (B-1); back on the parcel's orchard the ARCHIVED parcel goes to the list (B-9).
   expect(view.router.state.location.pathname).toBe(ROUTES.parcel('f4k1'));
@@ -127,12 +129,13 @@ test('gate G-5: leaving the detail while the archive runs keeps the page the use
   const view = renderApp(ROUTES.parcel('f4k1'));
   await view.user.click(await screen.findByRole('button', { name: t('land.detail.delete') }));
   const dialog = await screen.findByRole('dialog');
+  await view.user.type(within(dialog).getByRole('textbox'), 'sınaq');
   await view.user.click(within(dialog).getByRole('button', { name: t('land.archive.confirm') }));
   await act(() => view.router.navigate(MODULE_PATHS.finance));
   release();
 
   expect(
-    await screen.findByText(t('land.archive.done', { label: '1-ci kvartal' })),
+    await screen.findByText(t('land.archive.done', { name: 'Alma bağı · 1-ci kvartal' })),
   ).toBeInTheDocument();
   expect(view.router.state.location.pathname).toBe(MODULE_PATHS.finance);
 });

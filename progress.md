@@ -53,6 +53,16 @@
 
 ## RESUME HERE (next session)
 
+SESSION 27 (2026-11-14, in progress; owner: «do not stop until I say stop», tests never skipped). Group B16 + B14c + B17,
+step 3: B16c built `8d0908e` (AN-188 `losses` lines with «Yenidən əkin» / void through new land slots `onReplant` /
+`onVoid`, the page renders the built ReplantDialog / LossVoidDialog; AN-189 `GET /v1/parcels/{id}/rows/{n}/materials`
+in `src/features/materials/components/ParcelRowMaterials.tsx`, mock `rowShares` in `src/mocks/handlers/materials.ts`;
+found by the own live run: the materials mock 404'd the season orchards f4 / f5, also B15b `field-records`, fixed with
+`parcelInScope`; tests `src/test/landRowLosses.test.tsx` 22; new owner question Q127 (decimal comma, default a)).
+B14c built `81b3799` (ring from the finder hits in `ParcelRowList.tsx`, tests `src/test/landRowRing.test.tsx` 8). Not
+pushed yet (one push per group). NEXT: B17 (`docs/inventory/drafts/land-delete-archive-b17.md`), then one e2e, the
+group gate `docs/inventory/gates/land-b16-b17.md`, push, wiki ingest, report.
+
 SESSION 26 ENDED (2026-11-14, stopped at the context rule at the slice boundary after B16b; all committed and
 pushed). Group B16 + B14c + B17, «Group run order» step 3: B16b built `c1bf0a0` (row card «Cərgə N» from AN-188
 `GET /v1/parcels/{id}/rows/{n}`, mock `parcelRowDetail` in `src/mocks/plantings.ts` (handler

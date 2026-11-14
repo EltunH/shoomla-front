@@ -52,7 +52,7 @@ export function LandView() {
         isAllFarms={farm === null}
         onCreate={onCreate}
       />
-      <ArchivedParcels farms={scope} isAllFarms={farm === null} canWrite={canWrite} />
+      <ArchivedParcels farms={scope} canWrite={canWrite} />
       <LakesCard farmIds={scopeIds} />
       {create.wizard}
     </>

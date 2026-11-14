@@ -381,6 +381,7 @@ test('archiving moves a parcel to the archive and it can be restored', async () 
   const { user } = renderApp(ROUTES.parcel('f1k2'));
   await user.click(await screen.findByRole('button', { name: t('land.detail.delete') }));
   const dialog = await screen.findByRole('dialog');
+  await user.type(within(dialog).getByRole('textbox'), 'sınaq');
   await user.click(within(dialog).getByRole('button', { name: t('land.archive.confirm') }));
 
   const archive = await screen.findByText(t('land.archived.title', { count: 1 }));
@@ -899,6 +900,7 @@ describe('S4 request buttons', () => {
     const { user } = renderApp(ROUTES.parcel('f1k2'));
     await user.click(await screen.findByRole('button', { name: t('land.detail.delete') }));
     const dialog = await screen.findByRole('dialog');
+    await user.type(within(dialog).getByRole('textbox'), 'sınaq');
     const confirm = within(dialog).getByRole('button', { name: t('land.archive.confirm') });
     await slowDoubleClick(confirm);
     expect(confirm).toHaveAttribute('aria-busy', 'true');
@@ -921,7 +923,7 @@ describe('S4 request buttons', () => {
     await slowDoubleClick(confirm);
     expect(confirm).toHaveAttribute('aria-busy', 'true');
     expect(
-      await screen.findByText(t('land.archived.restored', { label: '2-ci kvartal' })),
+      await screen.findByText(t('land.archived.restored', { name: 'Alma bağı · 2-ci kvartal' })),
     ).toBeInTheDocument();
     expect(patches).toHaveLength(1);
   });

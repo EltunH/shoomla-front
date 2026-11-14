@@ -223,6 +223,7 @@ test('B-20: a kvartal archived under one orchard is gone from the organisation f
   await userEvent.click(await screen.findByRole('link', { name: '2-ci kvartal' }));
   await userEvent.click(await screen.findByRole('button', { name: t('land.detail.delete') }));
   const dialog = await screen.findByRole('dialog');
+  await userEvent.type(within(dialog).getByRole('textbox'), 'sınaq');
   await userEvent.click(within(dialog).getByRole('button', { name: /arxiv|Sil/i }));
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   useFarmScopeStore.setState({ selection: 'all' });
@@ -263,13 +264,15 @@ test('G-6: under «Bütün bağlar» an archive row names its orchard', async ()
   expect(row('Üzüm bağı · 1-ci parsel')).toHaveTextContent('Şamaxı Bağı');
 });
 
-test('G-6: with one orchard chosen the archive row carries no orchard name', async () => {
+// Was gate G-6 («no orchard name with one orchard chosen»); S3 B17 I-17: the sub-line «{orchard} · arxivə: {when} · {who}»
+// names the orchard always, as the prototype (P:13255 `kv.bag+' · arxivə: '`).
+test('B17 I-17: with one orchard chosen the archive row still names its orchard in the sub-line', async () => {
   db.parcels.find((parcel) => parcel.id === 'f1k2')!.status = 'ARCHIVED';
   signInAs('sahib@shoomla.az');
   renderApp(MODULE_PATHS.orchards);
   await userEvent.click(await screen.findByText(t('land.archived.title', { count: 1 })));
-  expect(screen.getByText('Alma bağı · 2-ci kvartal').closest('li')).not.toHaveTextContent(
-    'Quba Bağı',
+  expect(screen.getByText('Alma bağı · 2-ci kvartal').closest('li')).toHaveTextContent(
+    /Quba Bağı · arxivə:/,
   );
 });
 

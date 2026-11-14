@@ -1,4 +1,4 @@
-import { http } from 'msw';
+import { http, HttpResponse } from 'msw';
 import { z } from 'zod';
 import type { Role } from '@/features/auth';
 import {
@@ -116,6 +116,8 @@ const updateBody = fieldsBody.partial().extend({
   farmId: z.string(),
   updatedAt: z.string(),
   status: parcelStatusSchema.optional(),
+  // AN-17: why a parcel is archived (inferred name).
+  archiveReason: z.string().optional(),
   // AN-18: the user's answers to a 423 impact list. (inferred)
   impactResolution: z
     .array(
@@ -196,6 +198,26 @@ function parcelDetail(parcel: Parcel) {
           seasonStart,
         }
       : null,
+  };
+}
+
+/**
+ * AN-17 (inferred): the records that keep a kvartal from a hard delete (P:13225-13229): its plantings, work entries,
+ * priced field material (the wizard's own unpriced structure lines belong to the kvartal and go with it) and finance
+ * records with a line on it.
+ */
+function parcelLinks(parcel: { id: string; farmId: string }) {
+  return {
+    plantings: db.plantings.filter((item) => item.parcelId === parcel.id).length,
+    workEntries: db.workEntries.filter(
+      (entry) => entry.parcelId === parcel.id && entry.farmId === parcel.farmId,
+    ).length,
+    materials: db.fieldMaterials.filter(
+      (item) => item.parcelId === parcel.id && item.unitPrice != null,
+    ).length,
+    financeRecords: db.financeEvents.filter((event) =>
+      (event.lines ?? []).some((line) => line.parcelId === parcel.id),
+    ).length,
   };
 }
 
@@ -498,6 +520,31 @@ export const landHandlers = [
     return ok(created, 201);
   }),
 
+  // AN-17 (inferred): the linked-record counts behind «Sil».
+  http.get(`${v1}/parcels/:id/links`, ({ request, params }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const parcel = findParcel(params.id, farmIdOf(request));
+    if (!parcel) return apiError(404, 'NOT_FOUND', 'Parcel not found');
+    return ok(parcelLinks(parcel));
+  }),
+
+  // AN-17 (inferred): a hard delete only without linked records (P:13245-13249); else 409 LOCKED with the counts.
+  http.delete(`${v1}/parcels/:id`, ({ request, params }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const parcel = findParcel(params.id, farmIdOf(request));
+    if (!parcel) return apiError(404, 'NOT_FOUND', 'Parcel not found');
+    const links = parcelLinks(parcel);
+    if (Object.values(links).some((count) => count > 0)) {
+      return apiError(409, 'LOCKED', 'The parcel has linked records', { details: links });
+    }
+    db.parcels = db.parcels.filter((item) => item.id !== parcel.id);
+    db.fieldMaterials = db.fieldMaterials.filter((item) => item.parcelId !== parcel.id);
+    db.tenures.delete(parcel.id);
+    return new HttpResponse(null, { status: 204 });
+  }),
+
   http.patch(`${v1}/parcels/:id`, async ({ request, params }) => {
     const denied = guard(request, WRITERS);
     if (denied) return denied;
@@ -510,7 +557,24 @@ export const landHandlers = [
     }
 
     // The stale updatedAt in `changes` is replaced by the new stamp below.
-    const { farmId, rowGroups: groups, impactResolution, ...changes } = body.data;
+    const { farmId, rowGroups: groups, impactResolution, archiveReason, ...changes } = body.data;
+    // AN-17: an archive needs a reason of at least 3 characters (P:13239); a restore clears the stamps.
+    const isArchiving = changes.status === 'ARCHIVED' && current.status !== 'ARCHIVED';
+    const reason = (archiveReason ?? '').trim();
+    if (isArchiving && reason.length < 3) {
+      return apiError(422, 'VALIDATION', 'An archive needs a reason', {
+        details: { field: 'archiveReason' },
+      });
+    }
+    const stamps = isArchiving
+      ? {
+          archivedAt: new Date().toISOString(),
+          archivedBy: userFromRequest(request)?.name ?? '—',
+          archiveReason: reason,
+        }
+      : changes.status === 'ACTIVE'
+        ? { archivedAt: null, archivedBy: null, archiveReason: null }
+        : {};
     const rowGroups = groups
       ? withLengths(groups, changes.treeSpacingCm ?? current.treeSpacingCm)
       : current.rowGroups;
@@ -524,7 +588,11 @@ export const landHandlers = [
     if (impact && !(impactResolution && applyImpact(impact, impactResolution))) {
       return apiError(423, 'LOCKED', 'The change touches planted rows', { details: impact });
     }
-    const next = withFigures({ ...merged, updatedAt: new Date(Date.now() + 1).toISOString() });
+    const next = withFigures({
+      ...merged,
+      ...stamps,
+      updatedAt: new Date(Date.now() + 1).toISOString(),
+    });
     db.parcels = db.parcels.map((parcel) => (parcel.id === next.id ? next : parcel));
     const action = changes.status && changes.status !== current.status ? changes.status : 'UPDATED';
     addHistory(

@@ -284,12 +284,15 @@
       "create": "Create the first quarter"
     },
     "archived": {
-      "title": "Archive · {{count}}",
+      "title": "Archived kvartals ({{count}})",
       "note": "kept in reports · hidden from lists",
       "restore": "Restore",
       "restoreTitle": "Restore «{{label}}» from the archive?",
       "restoreText": "The parcel goes back to the active list and is offered again for work and planting.",
-      "restored": "«{{label}}» restored from the archive"
+      "restored": "{{name}} restored from the archive.",
+      "sub": "{{farm}} · archived: {{when}} · {{who}}",
+      "reason": "Reason: {{reason}}",
+      "noRestore": "restore — Owner and Manager only"
     },
     "detail": {
       "size": "Size",
@@ -398,12 +401,20 @@
       "noMaterial": "[no material: {{reason}}]"
     },
     "archive": {
-      "title": "Archive it?",
-      "body": "«{{label}}» will be hidden from lists and new record forms and stays in past reports. You can restore it at any time.",
+      "title": "Archive the kvartal?",
       "confirm": "Archive",
-      "done": "«{{label}}» archived",
+      "done": "{{name}} archived.",
       "cancel": "Cancel",
-      "reason": "Reason"
+      "reason": "Reason (required)",
+      "placeholder": "e.g. trees removed, land returned to the lessor",
+      "reasonShort": "Write the reason for archiving.",
+      "links": "Linked records: {{parts}}. The kvartal is not deleted but archived: it leaves the lists and new record forms, and stays in old reports and costs. Only the Owner and the Manager can restore it.",
+      "parts": {
+        "plantings": "{{n}} plantings",
+        "workEntries": "{{n}} work entries",
+        "materials": "{{n}} materials",
+        "financeRecords": "{{n}} finance records"
+      }
     },
     "wizard": {
       "newTitle": "New {{term}}",
@@ -622,6 +633,13 @@
     "paging": {
       "show": "Show — {{term}}: {{count}}",
       "more": "Show {{step}} more ({{count}} left)"
+    },
+    "delete": {
+      "title": "Delete the kvartal?",
+      "body": "{{farm}} — {{name}} will be deleted.",
+      "note": "No record is linked to this kvartal, so it is deleted for good.",
+      "confirm": "Delete",
+      "done": "{{name}} deleted."
     }
   },
   "plantings": {

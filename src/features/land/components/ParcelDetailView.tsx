@@ -1,19 +1,21 @@
 import { Pencil, Sprout, Trash2 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, Navigate } from 'react-router';
+import { Link, Navigate, useNavigate } from 'react-router';
 import { moduleAccess, useCurrentUser } from '@/features/auth';
 import { useFarmSettingsQuery, useSelectedFarm } from '@/features/farm-scope';
 import { MODULE_PATHS, ROUTES } from '@/shared/config/routes';
-import { isApiError } from '@/shared/api';
-import { Button, Callout, Card, ErrorState, ListSkeleton } from '@/shared/ui';
+import { errorMessageKey, isApiError } from '@/shared/api';
+import { useInFlight } from '@/shared/lib/useInFlight';
+import { Button, Callout, Card, ErrorState, ListSkeleton, toast } from '@/shared/ui';
+import { landApi } from '../api/landApi';
 import { useParcelQuery, useParcelTenureQuery, useProductsQuery } from '../api/useLandQueries';
 import { useParcelLabel } from '../hooks/useParcelLabel';
 import { useProductName } from '../hooks/useProductName';
 import { useSelectedRow } from '../hooks/useSelectedRow';
 import { landPermissions } from '../permissions';
-import type { Parcel, ParcelRowLoss, PlantingPreset } from '../types';
-import { ArchiveParcelDialog } from './ArchiveParcelDialog';
+import type { Parcel, ParcelLinks, ParcelRowLoss, PlantingPreset } from '../types';
+import { DeleteParcelDialog } from './DeleteParcelDialog';
 import { LakesCard } from './LakesCard';
 import { useCreateParcelWizard } from '../hooks/useCreateParcelWizard';
 import { LandHeader } from './LandHeader';
@@ -25,7 +27,7 @@ import { EmptySectionChips, ParcelRowList } from './ParcelRowList';
 import { ParcelWizard } from './ParcelWizard';
 import { SortFinder } from './SortFinder';
 
-type Dialog = 'none' | 'edit' | 'archive';
+type Dialog = 'none' | 'edit' | { links: ParcelLinks };
 
 // Detail card actions (prototype L499-501): 12px, 8px 13px, 8px radius, 13px icons.
 const ACTION = 'gap-1.5 rounded-lg px-[13px] py-2';
@@ -155,6 +157,16 @@ function ParcelDetail({
   const tenure = useParcelTenureQuery(parcel.farmId, parcel.id);
   const [dialog, setDialog] = useState<Dialog>('none');
   const { row } = useSelectedRow(parcel.rowCount);
+  const navigate = useNavigate();
+  // «Sil» reads the linked records first (AN-17, P:13225-13231): busy meanwhile; a failed read only toasts.
+  const linksRead = useInFlight();
+  const openDelete = () =>
+    linksRead.run(() =>
+      landApi.links(parcel.farmId, parcel.id).then(
+        (links) => setDialog({ links }),
+        (error: unknown) => toast.error(t(errorMessageKey(error))),
+      ),
+    );
   // The orchard's words and fruit names may still be on their way (a kvartal URL under «Bütün bağlar»): wait, so
   // the title never shows the base word or «—» first. A failed read falls back as everywhere else: only the first
   // answer of this visit is waited for, because a failed read without data turns pending again each time it is
@@ -217,7 +229,8 @@ function ParcelDetail({
                   variant="dangerOutline"
                   size="sm"
                   className={`${ACTION} text-danger`}
-                  onClick={() => setDialog('archive')}
+                  onClick={openDelete}
+                  loading={linksRead.pending}
                 >
                   <Trash2 aria-hidden className="size-[13px]" />
                   {t('land.detail.delete')}
@@ -273,8 +286,15 @@ function ParcelDetail({
           onSaved={() => setDialog('none')}
         />
       )}
-      {dialog === 'archive' && (
-        <ArchiveParcelDialog parcel={parcel} label={label} onClose={() => setDialog('none')} />
+      {typeof dialog === 'object' && (
+        <DeleteParcelDialog
+          parcel={parcel}
+          name={kvartalName}
+          farmName={farmName}
+          links={dialog.links}
+          onClose={() => setDialog('none')}
+          onDeleted={() => void navigate(MODULE_PATHS.orchards, { replace: true })}
+        />
       )}
     </>
   );

@@ -284,12 +284,15 @@
       "create": "İlk kvartalı yarat"
     },
     "archived": {
-      "title": "Arxiv · {{count}}",
+      "title": "Arxiv kvartallar ({{count}})",
       "note": "hesabatda qalır · siyahıda yox",
       "restore": "Geri qaytar",
       "restoreTitle": "«{{label}}» arxivdən qaytarılsın?",
       "restoreText": "Kvartal yenidən aktiv siyahıya qayıdacaq və iş, əkmə seçimlərində görünəcək.",
-      "restored": "«{{label}}» arxivdən qaytarıldı"
+      "restored": "{{name}} arxivdən qaytarıldı.",
+      "sub": "{{farm}} · arxivə: {{when}} · {{who}}",
+      "reason": "Səbəb: {{reason}}",
+      "noRestore": "geri qaytarma — yalnız Sahib və Menecer"
     },
     "detail": {
       "size": "Ölçü",
@@ -398,12 +401,20 @@
       "noMaterial": "[materialsız: {{reason}}]"
     },
     "archive": {
-      "title": "Arxivə göndərilsin?",
-      "body": "«{{label}}» siyahılarda və yeni qeyd formalarında görünməyəcək, köhnə hesabatlarda qalır. İstədiyiniz vaxt geri qaytara bilərsiniz.",
+      "title": "Kvartalı arxivə göndər?",
       "confirm": "Arxivə göndər",
-      "done": "«{{label}}» arxivə göndərildi",
+      "done": "{{name}} arxivə göndərildi.",
       "cancel": "İmtina",
-      "reason": "Səbəb"
+      "reason": "Səbəb (məcburi)",
+      "placeholder": "məs. ağaclar çıxarıldı, sahə icarəyə qaytarıldı",
+      "reasonShort": "Arxivə göndərmə səbəbini yazın.",
+      "links": "Bağlı qeydlər: {{parts}}. Kvartal silinmir, arxivə keçir: siyahılarda və yeni qeyd formalarında görünmür, köhnə hesabatlarda və mayada qalır. Geri qaytarmağı yalnız Sahib və Menecer edə bilər.",
+      "parts": {
+        "plantings": "{{n}} əkmə",
+        "workEntries": "{{n}} iş qeydi",
+        "materials": "{{n}} material",
+        "financeRecords": "{{n}} maliyyə qeydi"
+      }
     },
     "wizard": {
       "newTitle": "Yeni {{term}}",
@@ -622,6 +633,13 @@
     "paging": {
       "show": "Göstər — {{count}} {{term}}",
       "more": "Daha {{step}} {{term}} göstər ({{count}} qalıb)"
+    },
+    "delete": {
+      "title": "Kvartalı sil?",
+      "body": "{{farm}} — {{name}} silinəcək.",
+      "note": "Bu kvartala bağlı qeyd yoxdur, ona görə tam silinir.",
+      "confirm": "Sil",
+      "done": "{{name}} silindi."
     }
   },
   "plantings": {

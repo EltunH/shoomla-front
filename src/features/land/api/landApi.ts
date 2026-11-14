@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { apiAllPages, apiPage, apiRequest, signalOption } from '@/shared/api';
+import { apiAllPages, apiCommand, apiPage, apiRequest, signalOption } from '@/shared/api';
 import {
   farmRollupSchema,
   parcelGroupTotalsSchema,
@@ -8,6 +8,7 @@ import {
   orgRollupSchema,
   parcelTimelineSchema,
   parcelPreviewSchema,
+  parcelLinksSchema,
   parcelRowDetailSchema,
   parcelRowListSchema,
   parcelSchema,
@@ -170,4 +171,10 @@ export const landApi = {
     apiRequest('/parcels', parcelSchema, { method: 'POST', body }),
   update: (parcelId: string, body: UpdateParcelRequest) =>
     apiRequest(`/parcels/${id(parcelId)}`, parcelSchema, { method: 'PATCH', body }),
+  /** The linked records that decide delete or archive (AN-17). NOT IN BACKEND YET, mocked in MSW. */
+  links: (farmId: string, parcelId: string) =>
+    apiRequest(`/parcels/${id(parcelId)}/links`, parcelLinksSchema, { query: { farmId } }),
+  /** Hard delete of an unlinked kvartal; 409 `LOCKED` with the counts otherwise (AN-17). */
+  remove: (farmId: string, parcelId: string) =>
+    apiCommand(`/parcels/${id(parcelId)}`, { method: 'DELETE', query: { farmId } }),
 };

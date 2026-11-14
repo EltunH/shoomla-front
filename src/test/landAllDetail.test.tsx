@@ -195,6 +195,7 @@ test('B-15: a parcel archived under its own orchard is not served from the «Bü
   switchTo('f1');
   await view.user.click(await screen.findByRole('button', { name: t('land.detail.delete') }));
   const dialog = await screen.findByRole('dialog');
+  await view.user.type(within(dialog).getByRole('textbox'), 'sınaq');
   await view.user.click(within(dialog).getByRole('button', { name: t('land.archive.confirm') }));
   await waitFor(() => expect(view.router.state.location.pathname).toBe(MODULE_PATHS.orchards));
 
@@ -237,6 +238,7 @@ test('gate G-2: an archived kvartal is not drawn from the «Bütün bağlar» ca
   switchTo('f1');
   await view.user.click(await screen.findByRole('button', { name: t('land.detail.delete') }));
   const dialog = await screen.findByRole('dialog');
+  await view.user.type(within(dialog).getByRole('textbox'), 'sınaq');
   await view.user.click(within(dialog).getByRole('button', { name: t('land.archive.confirm') }));
   await waitFor(() => expect(view.router.state.location.pathname).toBe(MODULE_PATHS.orchards));
 

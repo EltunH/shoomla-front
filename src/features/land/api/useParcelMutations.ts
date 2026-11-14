@@ -54,6 +54,14 @@ export function useUpdateParcelMutation(farmId: string) {
   });
 }
 
+export function useDeleteParcelMutation(farmId: string) {
+  const invalidate = useInvalidateFarmLand(farmId);
+  return useMutation({
+    mutationFn: (parcelId: string) => landApi.remove(farmId, parcelId),
+    onSuccess: invalidate,
+  });
+}
+
 export function useUpdateTenureMutation(farmId: string) {
   const invalidate = useInvalidateFarmLand(farmId);
   return useMutation({
