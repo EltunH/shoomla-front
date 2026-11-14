@@ -1440,8 +1440,9 @@ export const fieldWorkHandlers = [
     return ok(approved);
   }),
 
+  // The Operator cancels too (owner FW-19, AN-185; backend 3.06 lists Sahib / Menecer only).
   http.post(`${v1}/work-entries/:id/cancel`, async ({ request, params: route }) => {
-    const denied = guard(request, MANAGERS);
+    const denied = guard(request, PLANNERS);
     if (denied) return denied;
     const body = cancelBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));

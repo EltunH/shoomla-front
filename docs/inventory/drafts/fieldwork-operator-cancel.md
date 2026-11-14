@@ -1,6 +1,8 @@
 # Inventory: field work - the Operator cancels a pending plan (S3 FW-19b)
 
 Status: draft
+Tests: `src/test/fieldWorkRoles.test.tsx` «FW-19b …» (4, all red first); `src/test/fieldWork.test.tsx` «Operator plans and completes but sees no money» lost its «cannot cancel» part.
+Own live run: `node scripts/parity/s3-fw19/roles-app.mjs 1280|390 operator@shoomla.az` (`out/roles-app-b-{1280,390}.txt`): pending row «Tamamla», eye, ✕; dialog 880×286 (390: 350×316) as Sahib's, «İmtina» 80×39, «Ləğv et» 86×39 disabled while empty; no failed request.
 Scope: owner answer FW-19 (`docs/OWNER_QUESTIONS_2026-11-03.md:443`: «Operator may cancel a pending plan (write on
 `emeliyyatlar`; app limits it to Sahib / Menecer in `src/features/field-work/permissions.ts:14-15`, backend source for
 that limit not found)»), second part. The ✕ on a pending journal row and the cancel dialog for the Operator. The dialog
@@ -26,30 +28,31 @@ Sahib / Menecer, `docs/design/FIELD_WORK_SPEC.md:63` «no cancel»).
 
 ## Elements
 
-| id   | element                                                                                      | prototype             | status   | ref                                                          |
-| ---- | -------------------------------------------------------------------------------------------- | --------------------- | -------- | ------------------------------------------------------------ |
-| I-1  | ✕ «Səhər planını ləğv et (səbəblə, audit izi ilə)» on a pending row for the Operator (table) | P:1410, P:11049       | api-need | AN-185; src/features/field-work/permissions.ts:15 (to build) |
-| I-2  | the same ✕ on the phone card (390)                                                           | P:1410, P:11049       | api-need | AN-185                                                       |
-| I-3  | no ✕ on a completed / cancelled / partial row, for every role                                | P:11049               | built    | src/features/field-work/components/JournalCard.tsx:425       |
-| I-4  | dialog for the Operator: title, meta, materials note, reason, note, «İmtina», «Ləğv et»      | P:6142-6164           | built    | src/features/field-work/components/CancelDialog.tsx          |
-| I-5  | «Ləğv et» enabled at a trimmed reason of 3+ characters                                       | P:6159, P:14828       | built    | src/features/field-work/components/CancelDialog.tsx          |
-| I-6  | Escape and an outside click keep the dialog                                                  | P:6144 (measured)     | built    | src/features/field-work/components/CancelDialog.tsx          |
-| I-7  | save: one request in flight, busy button, toast, row «ləğv» .55 with «Ləğv: {reason}»        | P:14817-14828         | api-need | AN-185; mock src/mocks/handlers/fieldWork.ts:1437 (to build) |
-| I-8  | the Operator cancels only lines of its own orchard (its scope); another orchard's line → 403 | P:16650-16655 (scope) | api-need | AN-185                                                       |
-| I-9  | the period lock and the fuel issue refusals apply to the Operator as to Sahib                | P:14817-14824         | built    | src/mocks/handlers/fieldWork.ts (cancel rules, unchanged)    |
-| I-10 | the cancel is not offered in the detail (no cancel button there), for every role             | P:4634-4639           | built    | src/features/field-work/components/EntryDetailDialog.tsx     |
-| I-11 | Aqronom and Baxış still get no ✕                                                             | P:11049 (`_cwCur`)    | built    | src/features/field-work/permissions.ts:15                    |
+| id   | element                                                                                                             | prototype          | status   | ref                                                                                                           |
+| ---- | ------------------------------------------------------------------------------------------------------------------- | ------------------ | -------- | ------------------------------------------------------------------------------------------------------------- |
+| I-1  | ✕ «Səhər planını ləğv et (səbəblə, audit izi ilə)» on a pending row for the Operator (table)                        | P:1410, P:11049    | built    | src/features/field-work/permissions.ts:15                                                                     |
+| I-2  | the same ✕ on the phone card (390)                                                                                  | P:1410, P:11049    | built    | src/features/field-work/components/JournalCard.tsx:425                                                        |
+| I-3  | no ✕ on a completed / cancelled / partial row, for every role                                                       | P:11049            | built    | src/features/field-work/components/JournalCard.tsx:425                                                        |
+| I-4  | dialog for the Operator: title, meta, materials note, reason, note, «İmtina», «Ləğv et»                             | P:6142-6164        | built    | src/features/field-work/components/CancelDialog.tsx:98                                                        |
+| I-5  | «Ləğv et» enabled at a trimmed reason of 3+ characters                                                              | P:6159, P:14828    | built    | src/features/field-work/components/CancelDialog.tsx:53                                                        |
+| I-6  | Escape and an outside click close the dialog (the prototype keeps it; not while the request runs)                   | P:6144 (measured)  | deferred | OQ-18 (owner 2026-11-03, «qırağa basanda bağlansın»); src/features/field-work/components/CancelDialog.tsx:100 |
+| I-7  | save: one request in flight, busy button, toast, row «ləğv» .55 with «Ləğv: {reason}» (the cancel answers OPERATOR) | P:14817-14828      | api-need | AN-185; mock src/mocks/handlers/fieldWork.ts:1444                                                             |
+| I-8  | the Operator cancels only lines of its own orchard (one-orchard scope; the mock checks no scope on any write)       | P:16650-16655      | api-need | AN-185                                                                                                        |
+| I-9  | the period lock and the fuel issue refusals apply to the Operator as to Sahib                                       | P:14817-14824      | built    | src/features/field-work/components/CancelDialog.tsx:70                                                        |
+| I-10 | the cancel is not offered in the detail (no cancel button there), for every role                                    | P:4634-4639        | built    | src/features/field-work/components/EntryDetailDialog.tsx:114                                                  |
+| I-11 | Aqronom and Baxış still get no ✕                                                                                    | P:11049 (`_cwCur`) | built    | src/features/field-work/permissions.ts:15                                                                     |
 
 ## Behaviour table
 
-| id  | input / state                         | expected (prototype)                                                             | source                    |
-| --- | ------------------------------------- | -------------------------------------------------------------------------------- | ------------------------- |
-| B-1 | operator@, pending row                | «Tamamla», eye, ✕                                                                | P:11049, live P0          |
-| B-2 | operator@, completed or cancelled row | the eye only                                                                     | P:11049                   |
-| B-3 | ✕                                     | the dialog opens with the row's meta; the reason empty                           | P:11050, live C1          |
-| B-4 | reason «», « ab »                     | «Ləğv et» disabled                                                               | P:14828, live C2          |
-| B-5 | reason «abc» and «Ləğv et»            | one cancel request with the trimmed reason; toast; dialog closed; row «ləğv» .55 | P:14825-14828, live C3-C4 |
-| B-6 | double click «Ləğv et»                | one request (useInFlight), button busy until the answer                          | owner 2026-11-09          |
-| B-7 | the request fails (409 / 403 / 423)   | error toast, dialog stays, button enabled again                                  | app error rule            |
-| B-8 | Escape / outside click                | the dialog stays                                                                 | live C esc / outside      |
-| B-9 | 390 phone card of a pending line      | ✕ on the card                                                                    | P:1410                    |
+| id   | input / state                          | expected (prototype)                                                             | source                                                 |
+| ---- | -------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| B-1  | operator@, pending row                 | «Tamamla», eye, ✕                                                                | P:11049, live P0                                       |
+| B-2  | operator@, completed or cancelled row  | the eye only                                                                     | P:11049                                                |
+| B-3  | ✕                                      | the dialog opens with the row's meta; the reason empty                           | P:11050, live C1                                       |
+| B-4  | reason «», « ab »                      | «Ləğv et» disabled                                                               | P:14828, live C2                                       |
+| B-5  | reason «abc» and «Ləğv et»             | one cancel request with the trimmed reason; toast; dialog closed; row «ləğv» .55 | P:14825-14828, live C3-C4                              |
+| B-6  | double click «Ləğv et»                 | one request (useInFlight), button busy until the answer                          | owner 2026-11-09                                       |
+| B-7  | the request is refused (403 / 423)     | error toast, dialog stays, button enabled again                                  | app error rule                                         |
+| B-10 | the line was completed meanwhile (409) | error toast, the dialog closes (built for Sahib, unchanged)                      | src/features/field-work/components/CancelDialog.tsx:81 |
+| B-8  | Escape / outside click                 | the dialog closes, nothing sent (OQ-18; prototype keeps it)                      | OQ-18                                                  |
+| B-9  | 390 phone card of a pending line       | ✕ on the card                                                                    | P:1410                                                 |

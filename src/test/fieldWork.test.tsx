@@ -288,12 +288,10 @@ test('a pending plan is cancelled with a reason and stays in the journal', async
   );
 });
 
-test('Operator plans and completes but sees no money and cannot cancel', async () => {
+// The Operator's cancel (owner FW-19) is tested in fieldWorkRoles.test.tsx «FW-19b».
+test('Operator plans and completes but sees no money', async () => {
   const { user } = await openJournal('operator@shoomla.az');
   expect(screen.queryByText('67,50 ₼')).not.toBeInTheDocument();
-  expect(
-    screen.queryByRole('button', { name: t('fieldWork.journal.cancelEntry', { docNo: 'Sİ-011' }) }),
-  ).not.toBeInTheDocument();
   expect(
     within(rowOf('Sİ-011')).getByRole('button', { name: t('fieldWork.journal.complete') }),
   ).toBeInTheDocument();

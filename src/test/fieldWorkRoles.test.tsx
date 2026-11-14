@@ -6,6 +6,7 @@ import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore
 import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
+import { recordRequests, slowDoubleClick } from './requests';
 import { server } from './server';
 
 // S3 FW-19 (owner answer docs/OWNER_QUESTIONS_2026-11-03.md:443; group question file
@@ -123,4 +124,77 @@ test('FW-19a B-11: the Mühasib still has no «Sahə işləri»', async () => {
   expect(
     within(nav).queryByRole('link', { name: t('shell.nav.fieldWork') }),
   ).not.toBeInTheDocument();
+});
+
+// FW-19b: the Operator cancels a pending plan (docs/inventory/drafts/fieldwork-operator-cancel.md B-1 .. B-9).
+const OPERATOR = 'operator@shoomla.az';
+const cancelButton = (docNo: string) =>
+  within(rowOf(docNo)).queryByRole('button', {
+    name: t('fieldWork.journal.cancelEntry', { docNo }),
+  });
+const openCancel = async (user: ReturnType<typeof renderApp>['user'], docNo: string) => {
+  await user.click(cancelButton(docNo)!);
+  return screen.findByRole('dialog', { name: t('fieldWork.cancel.title') });
+};
+
+test('FW-19b B-1, B-2: the Operator gets the ✕ on a pending row only', async () => {
+  await openJournal(OPERATOR);
+  expect(cancelButton('Sİ-011')).toBeInTheDocument();
+  expect(cancelButton('Sİ-001')).not.toBeInTheDocument();
+});
+
+test('FW-19b B-3 .. B-5: the reason gate, one request with the trimmed reason, the row turns «ləğv»', async () => {
+  const seen = recordRequests('POST', '/cancel');
+  const { user } = await openJournal(OPERATOR);
+  const dialog = await openCancel(user, 'Sİ-011');
+  const submit = within(dialog).getByRole('button', { name: t('fieldWork.cancel.submit') });
+  const reason = within(dialog).getByLabelText(t('fieldWork.cancel.reason'), { exact: false });
+  expect(submit).toBeDisabled();
+  await user.type(reason, '  ab ');
+  expect(submit).toBeDisabled();
+  await user.clear(reason);
+  await user.type(reason, ' Yağış yağdı ');
+  await user.click(submit);
+  await waitFor(() =>
+    expect(within(rowOf('Sİ-011')).getByText(t('fieldWork.status.CANCELLED'))).toBeInTheDocument(),
+  );
+  expect(seen).toHaveLength(1);
+  expect(
+    screen.queryByRole('dialog', { name: t('fieldWork.cancel.title') }),
+  ).not.toBeInTheDocument();
+  expect(cancelButton('Sİ-011')).not.toBeInTheDocument();
+});
+
+test('FW-19b B-6: a double click sends one cancel', async () => {
+  const seen = recordRequests('POST', '/cancel');
+  const { user } = await openJournal(OPERATOR);
+  const dialog = await openCancel(user, 'Sİ-011');
+  await user.type(
+    within(dialog).getByLabelText(t('fieldWork.cancel.reason'), { exact: false }),
+    'Yağış',
+  );
+  await slowDoubleClick(within(dialog).getByRole('button', { name: t('fieldWork.cancel.submit') }));
+  await waitFor(() => expect(seen).toHaveLength(1));
+});
+
+test('FW-19b B-7: a refused cancel (403) shows the error and keeps the dialog', async () => {
+  server.use(
+    http.post(`${v1}/work-entries/:id/cancel`, () =>
+      HttpResponse.json({ error: { code: 'FORBIDDEN', message: 'no' } }, { status: 403 }),
+    ),
+  );
+  const { user } = await openJournal(OPERATOR);
+  const dialog = await openCancel(user, 'Sİ-011');
+  await user.type(
+    within(dialog).getByLabelText(t('fieldWork.cancel.reason'), { exact: false }),
+    'Yağış',
+  );
+  await user.click(within(dialog).getByRole('button', { name: t('fieldWork.cancel.submit') }));
+  expect(await screen.findByRole('alert')).toBeInTheDocument();
+  expect(screen.getByRole('dialog', { name: t('fieldWork.cancel.title') })).toBeInTheDocument();
+  await waitFor(() =>
+    expect(
+      within(dialog).getByRole('button', { name: t('fieldWork.cancel.submit') }),
+    ).toBeEnabled(),
+  );
 });

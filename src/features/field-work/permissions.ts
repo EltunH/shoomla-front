@@ -11,8 +11,8 @@ export function fieldWorkPermissions(role: Role) {
     /** Morning plan and evening «Tamamla»: Operator completes any pending line of its farm (D26⑤). */
     canPlan: PLANNERS.includes(role),
     canComplete: PLANNERS.includes(role),
-    /** Cancel of a pending line: Sahib and Menecer only. */
-    canCancel: MANAGERS.includes(role),
+    /** Cancel of a pending line: S M O (owner answer FW-19, prototype `_cwCur` P:11049; backend AN-185). */
+    canCancel: PLANNERS.includes(role),
     /** Water fact written or corrected from the detail: Sahib and Menecer (owner Q30 b; prototype S M O, P:8588 + P:15315). */
     canWriteWater: MANAGERS.includes(role),
     /** PHI harvest lot «Partiya həll edildi» / «Geri al»: Sahib and Menecer (owner Q37 b; prototype Sahib, P:15306). */
