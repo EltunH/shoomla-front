@@ -619,6 +619,12 @@ Logic.md`, `Materials Tara Modals Logic.md`), one inventory + gate per slice:
        `docs/inventory/gates/land-b16-b17.md` (2 rounds max) + closeout, one push, one wiki ingest, one report with the
        gate wall time
 
+   - Next group proposed (2026-11-15, session 27; status pass `docs/inventory/drafts/A4-group-b-open-2026-11-15.md`:
+     80 audit group B rows, built 65, partly 3, open 12): field work B19 + B20: FW-05 «Səhər yazan» / «Tamamlayan» and the
+     linked finance lines (AN-162), FW-06 under-norm and dose figures, FW-14a journal «İxrac» `fw`, FW-14b attendance
+     «İxrac» `tabel`, optional LND-01 kvartal export (same ExportDrawer). Import trio (AR-16, M-04, FW-14 import) a later
+     group (shared «S6» modal). Status: pending (step 1: inventories + prototype live runs, then one question file)
+
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 
 Status: complete 2026-11-07 (49 new map pages, 51 in all, audit P:line coverage check clean; wiki log 2026-11-07). Was: (owner 2026-11-06: «ümumiyyətlə hamısını elə edək, əkmələrdən sonrakı modullarda da xəritənin
