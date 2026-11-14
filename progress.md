@@ -53,6 +53,41 @@
 
 ## RESUME HERE (next session)
 
+SESSION 20 ENDED (2026-11-14, stopped at the context rule after B15c; nothing half-built, all committed and pushed).
+Group B14d + B15a .. B15d step 3: B14d, B15a, B15b, B15c built; B15d left. NEXT: B15d from
+`docs/inventory/drafts/land-detail-cells-b15d.md` (merged «Tarixçə», AN-183 `GET /v1/parcels/{id}/timeline?group&page`
+mocked in the land handler from `db.parcelHistory`, `db.plantings`, `db.losses` and the field-work entries of the
+parcel; replaces `src/features/land/components/ParcelHistory.tsx`; open flag and filter in a session store, Q116 a; every
+reader sees every kind, Q117 a), then move the five inventories from `drafts/` to `docs/inventory/`, one `npm run e2e` by
+hand, ONE gate `docs/inventory/gates/land-b14d-b15.md`, one push, one wiki ingest, one report with the gate wall time.
+
+Latest (2026-11-14, session 20, group B14d + B15 step 3):
+
+- B15b built `36952f1`: «Sahədəki materiallar · N qeyd» on the kvartal detail. The block lives in the materials feature
+  (`src/features/materials/components/ParcelFieldMaterials.tsx`, exported) and reaches the land detail through a new
+  page-layer slot `fieldMaterials` (`ParcelDetailView` prop `ParcelFieldSlot` → `ParcelAttributes`, under the material
+  note, above the row groups; wired in `src/pages/ParcelPage.tsx`). Read AN-182 mocked `GET /v1/parcels/{id}/field-records`
+  (src/mocks/handlers/materials.ts, readers = the land readers incl. AGRONOMIST; item gains `location`, AN-182 updated);
+  the return moves any record with `source 'PARCEL'` (`FieldOrphanDialog` `source` prop, `useFieldMoveMutation` extra).
+  Open flag `useParcelFieldStore` (session, cleared on sign-out). Buttons only for `canWrite` (land writer inside one
+  orchard); baxis@, muhasib@, aqronom@ and «Bütün bağlar» see the list. Tests `src/test/landFieldMaterials.test.tsx`
+  B-19 .. B-31 (15, all red first). Live `scripts/parity/s3-b15/cells-app-b15b.mjs` → `out/b15b-app-{1280,390}.txt`.
+- B15c built `1c18ba5`: «Yararsız» opens the kvartal loss dialog (`FieldOrphanDialog` kvartal variant: title
+  «Yararsız — ziyan, yoxsa maya?», «Dəyər hara yazılsın? *» segments with `aria-pressed`, confirm «Seçin» grey
+  `aria-disabled` that toasts «Seçin: ziyan, yoxsa maya.», «Ziyan yaz» / «Mayaya yaz»; errors through
+  `useWriteErrorText`, so a 423 R-52 shows the lock toast). Mock: write-off `mode ZIYAN | MAYA`, the lock check, ZIYAN
+  writes «Kvartaldan yararsız — {name} («{place}»)» reason «yararsız» with the parcel, MAYA writes no Ziyan row (the
+  maya figure is not fed into the mock Maya read: in the inventory «Not verified»). Kvartal name for the Maya toast
+  comes through the slot (`kvartalName`). Tests B-33 .. B-39 (7, all red first). Live `cells-app-b15c.mjs` →
+  `out/b15c-app-{1280,390}.txt`.
+- Measured, not fixed: dialog heights differ from the prototype by the text length (return 371 vs 377, loss 453 vs 430;
+  the B9b gate accepted the same dialog at 392 vs 377 and 364 vs 347); widths equal (430 / 880, 350 at 390).
+- Watch: the bundle check's largest chunk is 229 / 230 KB gzip after B15c; B15d may cross it (raise the limit only in
+  its own commit).
+- Lessons: Playwright refuses to click an `aria-disabled` button (`click({ force: true })` is the user's click); an error
+  toast is `role=alert`, a success toast `role=status` (a live script must read both); multi-line patches go to a
+  scratchpad Python file (a heredoc with apostrophes broke again).
+
 SESSION 19 ENDED (2026-11-14, stopped at the context rule after B15a; nothing half-built, all committed and pushed).
 Group B14d + B15a .. B15d step 3: B14d and B15a built and committed, B15b, B15c, B15d left. NEXT: B15b from
 `docs/inventory/drafts/land-detail-cells-b15b.md` (field materials list and return, new per-record AN-182 in the
