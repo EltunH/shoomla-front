@@ -1,6 +1,6 @@
 # Inventory: field work - the attendance tab for Baxış and Aqronom, view only (S3 FW-19c)
 
-Status: draft
+Status: complete
 Tests: `src/test/fieldWorkRoles.test.tsx` «FW-19c …» (8, all red first).
 Own live run: `node scripts/parity/s3-fw19/roles-app.mjs 1280|390 baxis@shoomla.az aqronom@shoomla.az` (`out/roles-app-c-{1280,390}.txt`): segment «Davamiyyət tabeli» 142×31 pressed, today card «Bu gün: 4 daimi · 80 günəmuzd — Elşən Quliyev» with «1 təsdiq gözləyir», no «Davamiyyət yaz», «Ay:», staff rows 946×44 (390: 324×60) as for Sahib; no failed request, scroll 1280 / 390.
 Scope: owner answer FW-19 (`docs/OWNER_QUESTIONS_2026-11-03.md:443`: «Baxış sees the attendance tab», citing
@@ -46,7 +46,7 @@ API: AN-186 (new: the attendance reads for VIEWER and AGRONOMIST: `GET /v1/atten
 | I-11 | failed day or sheet read: the error state with «Yenidən cəhd et»                                                                     | app rule (gate S1 G-14); tab P:1205 | built    | src/features/field-work/components/AttendanceView.tsx:107                                                                                 |
 | I-12 | Mühasib unchanged (no module); the Operator's sheet is slice FW-19d (Q121 a)                                                         | P:7867, P:7865                      | built    | src/features/auth/permissions.ts:19                                                                                                       |
 | I-13 | 390: the segment, the card and the sheet as for Sahib                                                                                | P:1201-1360                         | api-need | AN-186                                                                                                                                    |
-| I-14 | Escape and an outside click close the staff month modal (the prototype keeps it open)                                                | P:1338                              | deferred | OQ-24 / OQ-18 (owner 2026-11-04: dialogs close on Escape and an outside click); src/features/field-work/components/AttendanceView.tsx:183 |
+| I-14 | Escape and an outside click close the staff month modal (the prototype keeps it open)                                                | P:1338                              | deferred | OQ-24 / OQ-18 (owner 2026-11-04: dialogs close on Escape and an outside click); src/features/field-work/components/AttendanceView.tsx:448 |
 
 ## Behaviour table
 

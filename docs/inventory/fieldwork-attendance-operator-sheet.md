@@ -1,6 +1,6 @@
 # Inventory: field work - the Operator reads the monthly attendance sheet, ₼ masked (S3 FW-19d, owner Q121 a)
 
-Status: draft
+Status: complete
 Tests: `src/test/fieldWorkRoles.test.tsx` «FW-19d …» (3, all red first); `src/test/attendance.test.tsx` «a past day written by the Operator …» now expects the month input.
 Own live run: `node scripts/parity/s3-fw19/roles-app.mjs 1280|390 operator@shoomla.az` (`out/roles-app-d-{1280,390}.txt`): today card, «1 təsdiq gözləyir», «Davamiyyət yaz» 133×36, «Ay:», staff rows 946×44 (390: 324×60) as for Sahib; no failed request, scroll 1280 / 390.
 Scope: owner answer Q121 a (`docs/questions/fw19-owner-answers.md`, 2026-11-14): the Operator sees the month sheet of
@@ -30,7 +30,7 @@ API: AN-187 (new: `GET /v1/work-entries/attendance` for OPERATOR, money omitted)
 | I-4 | staff row opens the staff month modal                                                                 | P:1338-1360            | built    | src/features/field-work/components/AttendanceView.tsx:183                                   |
 | I-5 | today card, «Davamiyyət yaz», the pending badge unchanged                                             | P:1207-1217            | built    | src/features/field-work/components/AttendanceView.tsx:145                                   |
 | I-6 | a failed sheet read: the sheet error state                                                            | app rule; sheet P:1285 | built    | src/features/field-work/components/AttendanceView.tsx:174                                   |
-| I-7 | Escape and an outside click close the staff month modal (the prototype keeps it open)                 | P:1338                 | deferred | OQ-24 / OQ-18 (owner 2026-11-04); src/features/field-work/components/AttendanceView.tsx:183 |
+| I-7 | Escape and an outside click close the staff month modal (the prototype keeps it open)                 | P:1338                 | deferred | OQ-24 / OQ-18 (owner 2026-11-04); src/features/field-work/components/AttendanceView.tsx:448 |
 
 ## Behaviour table
 

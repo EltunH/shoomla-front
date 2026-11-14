@@ -1,0 +1,10 @@
+== mouse 1280 (pointer fine)
+  F1 cancel dialog: focus input «məs. yağış düşdü, iş təxirə sa» | first tabbable input «məs. yağış düşdü, iş təxirə sa» | same true
+  F2 entry detail: focus button «Bağla» | first tabbable button «Bağla» | same true
+  F3 tara receipt open 1: focus button «İmtina» | first tabbable select «Çeşidləməyə / kənara göndərmə » | same false
+  F3 tara receipt open 2: focus select «Çeşidləməyə / kənara göndərmə » | first tabbable select «Çeşidləməyə / kənara göndərmə » | same true
+== touch 390 (pointer coarse)
+  F1 cancel dialog: focus input «məs. yağış düşdü, iş təxirə sa» | first tabbable input «məs. yağış düşdü, iş təxirə sa» | same true
+  F2 entry detail: focus button «Bağla» | first tabbable button «Bağla» | same true
+  F3 tara receipt open 1: focus button «İmtina» | first tabbable select «Çeşidləməyə / kənara göndərmə » | same false
+  F3 tara receipt open 2: focus select «Çeşidləməyə / kənara göndərmə » | first tabbable select «Çeşidləməyə / kənara göndərmə » | same true

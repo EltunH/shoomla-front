@@ -583,10 +583,12 @@ Logic.md`, `Materials Tara Modals Logic.md`), one inventory + gate per slice:
      list and return, B15c «Yararsız» Ziyan / Maya, B15d merged «Tarixçə»; AN-179 .. AN-183). Status: complete 2026-11-14 (group gate above)
    - FW-19 Aqronom sees «Sahə işləri» (view); Operator may cancel a pending plan; Baxış sees the attendance tab (owner
      answer `docs/OWNER_QUESTIONS_2026-11-03.md:443`, replaces the Q21 default; found 2026-11-14 missing from every
-     plan file, as LND-27 was). After the group B14d + B15; its own inventory first. Status: pending
+     plan file, as LND-27 was). After the group B14d + B15; its own inventory first. Status: complete 2026-11-14 (group
+     FW-19 below)
    - Owner answers 2026-11-14 that change built code (outside the group, after it): Q104 b the land ledger scrolls
      sideways inside its panel below ~1127 px (was: clipped as the prototype, F-B12-2); Q105 c a shorter KPI tree label
-     (proposal «Ağac (tutum)», confirm first); Q96 b the tara type form focuses «Ad» only on a fine pointer. Status: pending
+     (proposal «Ağac (tutum)», confirm first); Q96 b the tara type form focuses «Ad» only on a fine pointer. Status: complete
+     2026-11-14 (group FW-19 below)
    - Group FW-19 + owner answers (session 22, 2026-11-14, «Group run order» again; question file
      `docs/questions/fw19-owner-answers.md`, gate `docs/inventory/gates/fw19-owner-answers.md`). Slices, one inventory
      each in `docs/inventory/drafts/`: (1) FW-19a Aqronom sees «Sahə işləri» view only (nav, journal, detail; mock opens
@@ -595,9 +597,15 @@ Logic.md`, `Materials Tara Modals Logic.md`), one inventory + gate per slice:
      `fieldwork-attendance-viewers.md`; (4) Q104 b ledger scrolls inside its panel `land-ledger-scroll.md`; (5) Q105 c
      KPI label `land-kpi-label.md`; (6) Q96 b focus «Ad» on a fine pointer only `materials-tara-focus-pointer.md`.
      Steps: (a) inventories + prototype live runs, (b) question file, wait, (c) build 1..6 without stops, (d) one e2e,
-     one gate (2 rounds max) + closeout, one push, one wiki ingest, one report with the gate wall time. Status: in_progress
-     (step c done 2026-11-14: seven slices built, FW-19d added by Q121 a; next: step d, the group gate)
+     one gate (2 rounds max) + closeout, one push, one wiki ingest, one report with the gate wall time. Status: complete
+     2026-11-14 (FW-19a `b3c950e`, FW-19b `66804cd`, FW-19c `efeeeb4`, FW-19d `92c515f`, Q104 b `0ace1f6`, Q119 a
+     `58ecd13`, Q96 b `dbbc1f6`; e2e by hand 42/42; gate round 1 fail 19 min 8 s (G-1 bug touch focus on a second open,
+     G-2 / G-3 risks, 7 nits), fix `2b192ee`, round 2 pass 5 min 23 s; seven inventories complete; nits G-5, G-6, G-8,
+     G-9, G-10 listed in the report)
      - Note: B14c (detail ring) waits for B16, and B16 has no entry of its own in this plan (report it to the owner).
+   - Next group proposed (2026-11-14, owner to confirm): B16 kvartal rows and row detail (LND-14, LND-15, Q57 / OQ-36
+     replant / void in the row detail; `docs/inventory/drafts/A4-group-b-status.md:171`) + B14c the detail ring (needs
+     B16) + B17 kvartal delete / archive (LND-18, LND-19), all on the kvartal detail. Status: pending
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 

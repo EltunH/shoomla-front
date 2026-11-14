@@ -1,10 +1,10 @@
 # Inventory: land - the ledger scrolls sideways inside its panel below ~1144 px (grid minimum 846) (owner Q104 b)
 
-Status: draft
+Status: complete
 Tests: `src/test/landLedgerGeo.test.tsx` «Q104 b …» (2, red first; the old «gate G-2, G-4 … clips» test rewritten).
 Own live run: `node scripts/parity/s3-fw19/ledger-scroll-app.mjs [login] [widths]` (`out/ledger-scroll-app.txt`): sahib@ 820 / 900 / 1024 / 1127 / 1128 box `auto`, client 522 / 602 / 726 / 829 / 830, scroll 846, after scrolling «Suvarma» right edge inside the box, header row 846 with its fill to the end, document = window; 1280 client = scroll 982; yeni@ (empty orchard) and teskilat@ («Bütün bağlar») the same. Found: the grid minimum is 846, not the 830 of F-B12-2, so the overflow lasts to 1143 px (the old clip hid 16 px at 1128-1143). Not verified: the scrollbar height on desktop Chrome (headless shows overlay scrollbars, bar 0).
 Scope: owner answer Q104 b (`MORNING_QUESTIONS.md` «Owner answers 2026-11-14», question file
-`docs/questions/land-b14d-b15.md`): below about 1128 px window width the ledger grid (asked as minimum 830 px; measured
+`docs/questions/land-b14d-b15.md`): below about 1128 px window width (asked; measured: below 1144 px) the ledger grid (asked as minimum 830 px; measured
 846, so up to 1143 px, gate fw19 G-7) is wider than its panel; the panel scrolls sideways inside itself, every column reachable, a scrollbar under the ledger. Was: clipped as
 the prototype (`docs/inventory/land-ledger-geo.md` I-12, F-B12-2). Replaces that row's behaviour.
 Prototype: P:778 (panel `overflow:hidden`), grid P:10865, P:779, P:10876.

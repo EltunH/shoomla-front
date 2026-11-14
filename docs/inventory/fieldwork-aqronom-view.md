@@ -1,6 +1,6 @@
 # Inventory: field work - Aqronom sees «Sahə işləri», view only (S3 FW-19a)
 
-Status: draft
+Status: complete
 Tests: `src/test/fieldWorkRoles.test.tsx` «FW-19a …» (8; 7 red first, B-11 a guard that passed before).
 Own live run: `node scripts/parity/s3-fw19/roles-app.mjs 1280|390 aqronom@shoomla.az baxis@shoomla.az` (`out/roles-app-a-{1280,390}.txt`): Aqronom nav «Bağlar & Torpaq, Sahə işləri, Aqronomluq, Suvarma & Göllər, Xəbərdarlıqlar» (= prototype qa-aqronom), banner 625×19 at 302,167 (390: 312×38), pending row eye only, detail 880×575 with «Bağla» only and the amounts masked (Baxış: shown), no failed request, scroll 1280 / 390.
 Scope: owner answer FW-19 (`docs/OWNER_QUESTIONS_2026-11-03.md:443`: «Aqronom sees Sahə işləri (view). … Backend gaps

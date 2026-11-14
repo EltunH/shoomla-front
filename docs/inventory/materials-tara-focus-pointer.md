@@ -1,6 +1,6 @@
 # Inventory: materials - the tara type form focuses «Ad» only on a fine pointer (owner Q96 b)
 
-Status: draft
+Status: complete
 Tests: `src/test/materialsTaraTypeForm.test.tsx` «I-3 (gate G-3), Q96 b B-1, B-4 …» (mouse) and «Q96 b B-2, B-3 …» (touch, red first); «Q96 b B-5 (gate fw19 G-1) …» (second open on touch, red first).
 Own live run (after gate fw19 G-1): `node scripts/parity/fw19-gate/tara-focus.mjs`: mouse 1st / 2nd open «Ad» (new and edit); touch 390 1st / 2nd open the dialog card, Tab → «Ad» → «Vahid» → … . Before: `node scripts/parity/s3-fw19/tara-focus-app.mjs` (`out/tara-focus-app.txt`): mouse 1280 `(pointer: fine)` → focus in «Ad» (input «məs. Bim (böyük yeşik)»); touch 390 (hasTouch + isMobile, `(pointer: coarse)`) → focus on the button «İmtina». Not verified on a real phone.
 Scope: owner answer Q96 b (`MORNING_QUESTIONS.md` «Owner answers 2026-11-14»): the «Yeni tara növü» / «Tara növü —

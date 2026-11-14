@@ -1,6 +1,6 @@
 # Inventory: field work - the Operator cancels a pending plan (S3 FW-19b)
 
-Status: draft
+Status: complete
 Tests: `src/test/fieldWorkRoles.test.tsx` «FW-19b …» (4, all red first); `src/test/fieldWork.test.tsx` «Operator plans and completes but sees no money» lost its «cannot cancel» part.
 Own live run: `node scripts/parity/s3-fw19/roles-app.mjs 1280|390 operator@shoomla.az` (`out/roles-app-b-{1280,390}.txt`): pending row «Tamamla», eye, ✕; dialog 880×286 (390: 350×316) as Sahib's, «İmtina» 80×39, «Ləğv et» 86×39 disabled while empty; no failed request.
 Scope: owner answer FW-19 (`docs/OWNER_QUESTIONS_2026-11-03.md:443`: «Operator may cancel a pending plan (write on

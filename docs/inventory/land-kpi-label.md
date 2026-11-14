@@ -1,6 +1,6 @@
 # Inventory: land - a shorter KPI tree label (owner Q105 c)
 
-Status: draft
+Status: complete
 Tests: `src/test/landKpiNarrow.test.tsx` «Q119 a …» (1, red first; «gate G-2» now picks the KPI label outside the table, the ledger header has the same words).
 Own live run: `node scripts/parity/s3-b12/kpi-row-1024.mjs app 840|850|1000|1024|1280` (`out/kpi-app-after-*.txt`) against `… proto` (`out/kpi-proto-*.txt`): grid h 122 / 122 / 94 / 94 / 88 on both sides; label «Ağac (tutum)» h28, at 1280 h14. Candidates measured before the owner chose: `scripts/parity/s3-fw19/kpi-label-candidates.mjs` (`out/kpi-label-candidates.txt`).
 Scope: owner answer Q105 c (`MORNING_QUESTIONS.md` «Owner answers 2026-11-14»): a shorter label for the KPI card «Ümumi

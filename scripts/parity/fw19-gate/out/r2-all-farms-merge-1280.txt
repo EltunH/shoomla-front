@@ -1,0 +1,18 @@
+== aqronom@shoomla.az 1280
+  Quba Bağı: label «Bağ seçimi: Quba Bağı», rows 20, rows naming Quba 0 / Şamaxı 0, rows with ₼ 0, count text «25 qeyd»
+  Şamaxı Bağı: label «Bağ seçimi: Şamaxı Bağı», rows 2, rows naming Quba 0 / Şamaxı 0, rows with ₼ 0, count text «2 qeyd»
+  Bütün bağlar: label «Bağ seçimi: Bütün bağlar», rows 22, rows naming Quba 0 / Şamaxı 0, rows with ₼ 0, count text «27 qeyd»
+  A1 write buttons: [] of 10
+  A2 ₼ in tab: 0
+== baxis@shoomla.az 1280
+  Quba Bağı: label «Bağ seçimi: Quba Bağı», rows 20, rows naming Quba 0 / Şamaxı 0, rows with ₼ 19, count text «25 qeyd»
+  Şamaxı Bağı: label «Bağ seçimi: Şamaxı Bağı», rows 2, rows naming Quba 0 / Şamaxı 0, rows with ₼ 2, count text «2 qeyd»
+  Bütün bağlar: label «Bağ seçimi: Bütün bağlar», rows 22, rows naming Quba 0 / Şamaxı 0, rows with ₼ 21, count text «27 qeyd»
+  A1 write buttons: [] of 10
+  A2 ₼ in tab: 0
+== sahib@shoomla.az 1280
+  Quba Bağı: label «Bağ seçimi: Quba Bağı», rows 20, rows naming Quba 0 / Şamaxı 0, rows with ₼ 19, count text «25 qeyd»
+  Şamaxı Bağı: label «Bağ seçimi: Şamaxı Bağı», rows 2, rows naming Quba 0 / Şamaxı 0, rows with ₼ 2, count text «2 qeyd»
+  Bütün bağlar: label «Bağ seçimi: Bütün bağlar», rows 22, rows naming Quba 0 / Şamaxı 0, rows with ₼ 21, count text «27 qeyd»
+  A1 write buttons: ["Davamiyyət yaz"] of 12
+  A2 ₼ in tab: 0
