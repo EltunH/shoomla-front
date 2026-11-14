@@ -456,6 +456,13 @@ export function seedParcels(): ParcelSeed[] {
           rowSpacingCm: 400,
           treeSpacingCm: 300,
           rowGroups: [{ rowCount: 20, lengthCm: 10_000 }],
+          // f4k3 (S3 B16a): two sections (60 + 40 m keep the 33 trees a row), Golden on section 1 of rows 1-6 only:
+          // the empty-section chip and the empty-row banner of the rows card (land-rows-list-b16a.md S-2).
+          ...(farmId === 'f4' &&
+            groupIndex === 0 &&
+            index === 2 && {
+              sectionLengthsCm: [6_000, 4_000],
+            }),
         }),
       ),
     ),

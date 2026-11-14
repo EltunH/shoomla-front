@@ -366,14 +366,14 @@ test('Escape does not close the wizard (owner OQ-18 b)', async () => {
   expect(screen.getByRole('dialog')).toBeInTheDocument();
 });
 
-test('the parcel detail shows attributes and row groups with the section split', async () => {
+// The rows card lists every row since S3 B16a (src/test/landRowList.test.tsx); the section split is the row card's.
+test('the parcel detail shows attributes and one line per row', async () => {
   signInAs('sahib@shoomla.az');
   renderApp(ROUTES.parcel('f1k1'));
 
   expect(await screen.findByRole('heading', { name: /1-ci kvartal · Alma/ })).toBeInTheDocument();
   expect(screen.getByText('3,9 ha · tutum 5 880 ağac · 84 cərgə')).toBeInTheDocument();
-  expect(await screen.findByText('Cərgə 1–84')).toBeInTheDocument();
-  expect(screen.getByText('2-ci seksiya · 105 m · 35 ağac')).toBeInTheDocument();
+  expect(await screen.findAllByTestId('row-line')).toHaveLength(84);
 });
 
 test('archiving moves a parcel to the archive and it can be restored', async () => {

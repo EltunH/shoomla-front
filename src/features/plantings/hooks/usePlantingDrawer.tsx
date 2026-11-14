@@ -1,5 +1,9 @@
 import { useState } from 'react';
-import { PlantingDrawer, type PlantingDrawerTarget } from '../components/PlantingDrawer';
+import {
+  PlantingDrawer,
+  type PlantingDrawerTarget,
+  type PlantingPreset,
+} from '../components/PlantingDrawer';
 import type { Planting } from '../types';
 
 /**
@@ -18,7 +22,8 @@ export function usePlantingDrawer(farmId: string | null, onSaved?: (planting: Pl
       />
     ) : null;
   return {
-    openCreate: (parcelId: string | null) => setTarget({ kind: 'create', parcelId }),
+    openCreate: (parcelId: string | null, preset?: PlantingPreset) =>
+      setTarget({ kind: 'create', parcelId, preset }),
     openEdit: (planting: Planting) => setTarget({ kind: 'edit', planting }),
     drawer,
   };

@@ -175,6 +175,8 @@ export function seedPlantings(): PlantingRecord[] {
       [{ fromRow: 13, toRow: 16, treesPerRow: 30 }],
       '2021-03-15',
     ),
+    // f4k3 (S3 B16a): section 1 of rows 1-6 only; section 2 and rows 7-20 stay empty.
+    seed('e-s3', 'f4k3', 'var-f4-golden', ranges([1, 6]), '2022-03-15', null, 1),
   ];
 }
 
@@ -907,6 +909,58 @@ export function varietyFinder(
     ];
   });
   return { varieties, hits };
+}
+
+/**
+ * The rows card «Cərgələr → sort» (AN-19, P:10636-10670, P:10717-10720, P:10743): per row the live sorts in record
+ * order, live trees, capacity, the trees lost or moved off it (a refilled loss still counts) and its state; the rows no
+ * planting touches (dead ones included); the sections no planting touches (one whole-row planting anywhere covers all).
+ */
+export function parcelRowList(parcel: Parcel, records: PlantingRecord[], losses: PlantingLoss[]) {
+  const own = records.filter((record) => record.parcelId === parcel.id);
+  const groups = parcelRows(parcel);
+  const rows = Array.from({ length: parcel.rowCount }, (_, index) => {
+    const row = index + 1;
+    const group = groups.find((item) => row >= item.fromRow && row <= item.toRow);
+    const touching = own.filter((record) => rowsOf(record.rowRanges).includes(row));
+    const varieties: { name: string; color: string | null }[] = [];
+    const previous: string[] = [];
+    let liveTrees = 0;
+    let lossTotal = 0;
+    for (const record of touching) {
+      const sort = VARIETIES.find((item) => item.id === record.varietyId);
+      const live = liveOnRows(record, parcel, losses, row, row);
+      liveTrees += live;
+      lossTotal += plantedIn(record, parcel, row) - live;
+      if (sort && !previous.includes(sort.name)) previous.push(sort.name);
+      if (sort && live > 0 && !varieties.some((item) => item.name === sort.name))
+        varieties.push({ name: sort.name, color: sort.color });
+    }
+    const state =
+      touching.length === 0 ? 'EMPTY' : liveTrees === 0 && lossTotal > 0 ? 'CLEARED' : 'PLANTED';
+    return {
+      row,
+      lengthCm: group?.lengthCm ?? 0,
+      state,
+      varieties,
+      previous: state === 'CLEARED' ? previous : [],
+      liveTrees,
+      capacity: group?.treesPerRow ?? 0,
+      lossTotal,
+    };
+  });
+  const sectionCount = Math.max(0, ...groups.map((group) => group.sections.length));
+  const wholeRow = own.some((record) => record.sectionIndex === null);
+  const emptySections = wholeRow
+    ? []
+    : Array.from({ length: sectionCount }, (_, index) => index + 1).filter(
+        (section) => !own.some((record) => record.sectionIndex === section),
+      );
+  return {
+    emptyRowCount: rows.filter((item) => item.state === 'EMPTY').length,
+    emptySections,
+    rows,
+  };
 }
 
 /** Rows of the moved trees (P:13628-13631): one row takes all; a range fills rows up to their trees, in order. */

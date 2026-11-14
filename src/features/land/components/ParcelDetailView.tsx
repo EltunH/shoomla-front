@@ -11,7 +11,7 @@ import { useParcelQuery, useParcelTenureQuery, useProductsQuery } from '../api/u
 import { useParcelLabel } from '../hooks/useParcelLabel';
 import { useProductName } from '../hooks/useProductName';
 import { landPermissions } from '../permissions';
-import type { Parcel } from '../types';
+import type { Parcel, PlantingPreset } from '../types';
 import { ArchiveParcelDialog } from './ArchiveParcelDialog';
 import { LakesCard } from './LakesCard';
 import { useCreateParcelWizard } from '../hooks/useCreateParcelWizard';
@@ -19,7 +19,7 @@ import { LandHeader } from './LandHeader';
 import { LandView } from './LandView';
 import { ParcelAttributes } from './ParcelAttributes';
 import { ParcelTimeline } from './ParcelTimeline';
-import { ParcelRowGroups } from './ParcelRowGroups';
+import { EmptySectionChips, ParcelRowList } from './ParcelRowList';
 import { ParcelWizard } from './ParcelWizard';
 import { SortFinder } from './SortFinder';
 
@@ -71,7 +71,8 @@ function Breadcrumb({
  * «Əkmə qeyd et» (P:10592) and the «Sortlar» attribute (PLANTINGS_SPEC section 6).
  */
 export type ParcelPlantingSlots = {
-  onAddPlanting?: ((parcelId: string) => void) | undefined;
+  /** `preset`: the empty-section prompts (P:10719, P:10775) open the drawer on a section and a row range. */
+  onAddPlanting?: ((parcelId: string, preset?: PlantingPreset) => void) | undefined;
   varieties?: ((parcel: Parcel) => ReactNode) | undefined;
 };
 
@@ -116,6 +117,10 @@ function ParcelDetail({ parcel, scope, canWrite, plantings, fieldMaterials }: Pa
   );
   if (isFirstLoad) return <ListSkeleton rows={6} />;
   const farmName = scope.find((farm) => farm.id === parcel.farmId)?.name ?? '—';
+  const addPlanting =
+    canWrite && plantings.onAddPlanting
+      ? (preset?: PlantingPreset) => plantings.onAddPlanting?.(parcel.id, preset)
+      : undefined;
 
   return (
     <>
@@ -130,12 +135,12 @@ function ParcelDetail({ parcel, scope, canWrite, plantings, fieldMaterials }: Pa
             </h2>
             {canWrite && (
               <div className="ms-auto flex flex-wrap gap-2">
-                {plantings.onAddPlanting && (
+                {addPlanting && (
                   <Button
                     variant="secondary"
                     size="sm"
                     className={`${ACTION} border-brand-200 bg-brand-50 text-brand-700 hover:bg-brand-100`}
-                    onClick={() => plantings.onAddPlanting?.(parcel.id)}
+                    onClick={() => addPlanting()}
                   >
                     <Sprout aria-hidden className="size-[13px]" />
                     {t('land.detail.addPlanting')}
@@ -171,6 +176,7 @@ function ParcelDetail({ parcel, scope, canWrite, plantings, fieldMaterials }: Pa
             parcel={parcel}
             tenure={tenure.data}
             varieties={plantings.varieties?.(parcel)}
+            emptySections={<EmptySectionChips parcel={parcel} onAddPlanting={addPlanting} />}
             fieldMaterials={fieldMaterials?.({
               parcel,
               farmName,
@@ -180,7 +186,10 @@ function ParcelDetail({ parcel, scope, canWrite, plantings, fieldMaterials }: Pa
           />
           <ParcelTimeline parcel={parcel} />
         </Card>
-        <ParcelRowGroups parcel={parcel} />
+        <ParcelRowList
+          parcel={parcel}
+          onAddPlanting={addPlanting ? () => addPlanting() : undefined}
+        />
       </div>
       <LakesCard farmIds={scope.map((farm) => farm.id)} />
       {dialog === 'edit' && tenure.isSuccess && (

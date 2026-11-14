@@ -8,7 +8,7 @@ import {
   orgRollupSchema,
   parcelTimelineSchema,
   parcelPreviewSchema,
-  parcelRowGroupSchema,
+  parcelRowListSchema,
   parcelSchema,
   parcelTenureSchema,
   productSchema,
@@ -61,8 +61,9 @@ export const landKeys = {
     [...landKeys.parcelTimeline(farmId, parcelId), group] as const,
   parcel: (farmId: string, parcelId: string) =>
     [...landKeys.parcels(farmId), 'detail', parcelId] as const,
-  rows: (farmId: string, parcelId: string) =>
-    [...landKeys.parcel(farmId, parcelId), 'rows'] as const,
+  /** Under the parcel key: a planting or loss write refreshes it with the parcel. */
+  rowList: (farmId: string, parcelId: string) =>
+    [...landKeys.parcel(farmId, parcelId), 'row-list'] as const,
   tenure: (farmId: string, parcelId: string) =>
     [...landKeys.parcel(farmId, parcelId), 'tenure'] as const,
   leaseSchedule: (farmId: string, parcelId: string) =>
@@ -108,8 +109,9 @@ export const landApi = {
       query: farmId === null ? {} : { farmId },
       ...signalOption(signal),
     }),
-  rows: (farmId: string, parcelId: string, signal?: AbortSignal) =>
-    apiRequest(`/parcels/${id(parcelId)}/rows`, z.array(parcelRowGroupSchema), {
+  /** Rows card, one line per row (AN-19). NOT IN BACKEND YET, mocked in MSW. */
+  rowList: (farmId: string, parcelId: string, signal?: AbortSignal) =>
+    apiRequest(`/parcels/${id(parcelId)}/row-list`, parcelRowListSchema, {
       query: { farmId },
       ...signalOption(signal),
     }),

@@ -151,6 +151,29 @@ export const parcelRowGroupSchema = z.object({
   ),
 });
 
+/**
+ * GET /v1/parcels/{id}/row-list (AN-19, inferred, mocked): the rows card «Cərgələr → sort» one line per row, the
+ * empty-row count of the banner and the sections no planting touches. Every figure and state is the backend's.
+ */
+export const parcelRowListSchema = z.object({
+  emptyRowCount: z.number().int(),
+  emptySections: z.array(z.number().int()),
+  rows: z.array(
+    z.object({
+      row: z.number().int(),
+      lengthCm: z.number().int(),
+      /** EMPTY: no planting touches the row; CLEARED: planted, every tree lost. */
+      state: z.enum(['PLANTED', 'EMPTY', 'CLEARED']),
+      varieties: z.array(z.object({ name: z.string(), color: z.string().nullable() })),
+      /** The sorts a CLEARED row had. */
+      previous: z.array(z.string()),
+      liveTrees: z.number().int(),
+      capacity: z.number().int(),
+      lossTotal: z.number().int(),
+    }),
+  ),
+});
+
 /** Land audit row (backend `parcel_history`, inferred names): the structure events of the AN-183 timeline. */
 export const parcelHistoryEntrySchema = z.object({
   id: z.string(),

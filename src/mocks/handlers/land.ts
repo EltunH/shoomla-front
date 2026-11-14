@@ -15,7 +15,7 @@ import { groupSectionCounts, parcelRows, parcelRuleViolation } from '../land';
 import { applyImpact, parcelImpact } from '../parcelImpact';
 import { createdNote, editNote, renumberNote } from '../parcelNotes';
 import { parcelPreview, trellisPreview, validGroups } from '../parcelPreview';
-import { maturityOf, parcelVarietyOverlay, varietyFinder } from '../plantings';
+import { maturityOf, parcelRowList, parcelVarietyOverlay, varietyFinder } from '../plantings';
 import { apiError, ok, page } from '../respond';
 import { guard, userFromRequest } from '../session';
 import { tenureBodySchema, tenureCard, tenureViolation } from '../tenure';
@@ -359,6 +359,16 @@ export const landHandlers = [
     if (denied) return denied;
     const parcel = findParcel(params.id, farmIdOf(request));
     return parcel ? ok(parcelRows(parcel)) : apiError(404, 'NOT_FOUND', 'Parcel not found');
+  }),
+
+  // AN-19 rows card, one line per row (S3 B16a, inferred).
+  http.get(`${v1}/parcels/:id/row-list`, ({ request, params }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const parcel = findParcel(params.id, farmIdOf(request));
+    return parcel
+      ? ok(parcelRowList(parcel, db.plantings, db.losses))
+      : apiError(404, 'NOT_FOUND', 'Parcel not found');
   }),
 
   // AN-183 merged timeline (every reader sees every kind, owner Q117 a).

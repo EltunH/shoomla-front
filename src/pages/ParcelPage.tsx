@@ -28,7 +28,9 @@ export function ParcelPage() {
         key={parcelId}
         parcelId={parcelId}
         plantings={{
-          onAddPlanting: canPlant ? (id) => plantingDrawer.openCreate(id) : undefined,
+          onAddPlanting: canPlant
+            ? (id, preset) => plantingDrawer.openCreate(id, preset)
+            : undefined,
           varieties: (parcel) => (
             <ParcelVarieties
               farmId={parcel.farmId}

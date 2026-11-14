@@ -51,7 +51,15 @@ import { PlantingStrip } from './PlantingStrip';
 
 export type PlantingDrawerTarget =
   /** `parcelId` null = the header «Yeni əkmə»; a parcel = the list, panel and land entries (P:16678, P:10747). */
-  { kind: 'create'; parcelId: string | null } | { kind: 'edit'; planting: Planting };
+  | {
+      kind: 'create';
+      parcelId: string | null;
+      /** The land empty-section prompts (P:10719, P:10775): that section and one row range. */
+      preset?: PlantingPreset | undefined;
+    }
+  | { kind: 'edit'; planting: Planting };
+
+export type PlantingPreset = { sectionIndex: number; fromRow: number; toRow: number };
 
 type PlantingDrawerProps = {
   farmId: string;
@@ -163,11 +171,19 @@ function toFormValues(
     mode: 'RETROSPECTIVE',
     farmId,
     parcelId: target.parcelId,
-    sectionIndex: '',
+    sectionIndex: target.preset ? String(target.preset.sectionIndex) : '',
     productId: parcel?.productId ?? '',
     varietyId: parcel ? firstVarietyOf(varieties, parcel.productId) : '',
     customVarietyName: '',
-    ranges: [EMPTY_RANGE],
+    ranges: [
+      target.preset
+        ? {
+            ...EMPTY_RANGE,
+            fromRow: String(target.preset.fromRow),
+            toRow: String(target.preset.toRow),
+          }
+        : EMPTY_RANGE,
+    ],
   };
 }
 

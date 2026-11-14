@@ -174,6 +174,8 @@ type ParcelAttributesProps = {
   varieties?: ReactNode;
   /** «Sahədəki materiallar» from the materials module (page slot, AN-182), under the material note (P:584). */
   fieldMaterials?: ReactNode;
+  /** The empty-section chips (P:571-577), between the lease warning and the material note. */
+  emptySections?: ReactNode;
 };
 
 /** Attribute grid of the kvartal card (LAND_SPEC 2.2): stored inputs and backend figures, formatted only. */
@@ -182,6 +184,7 @@ export function ParcelAttributes({
   tenure,
   varieties,
   fieldMaterials,
+  emptySections,
 }: ParcelAttributesProps) {
   const { t } = useTranslation();
   const { level3 } = useTerm(parcel.farmId);
@@ -260,6 +263,7 @@ export function ParcelAttributes({
         </Attribute>
       </dl>
       {tenure && <LeaseExpiry tenure={tenure} />}
+      {emptySections}
       {parcel.materialNote && (
         // The prototype sticky-note box (P:578-583, LAND_SPEC 185); 12px from the block above (LND-04 gate G-7).
         <div

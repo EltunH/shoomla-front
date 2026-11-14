@@ -81,10 +81,11 @@ export function useParcelQuery(farmId: string | null, parcelId: string) {
   });
 }
 
-export function useParcelRowsQuery(farmId: string, parcelId: string) {
+/** The rows card «Cərgələr → sort» (AN-19): one line per row, the empty-row count and the empty sections. */
+export function useParcelRowListQuery(farmId: string, parcelId: string) {
   return useQuery({
-    queryKey: landKeys.rows(farmId, parcelId),
-    queryFn: ({ signal }) => landApi.rows(farmId, parcelId, signal),
+    queryKey: landKeys.rowList(farmId, parcelId),
+    queryFn: ({ signal }) => landApi.rowList(farmId, parcelId, signal),
   });
 }
 

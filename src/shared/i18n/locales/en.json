@@ -330,15 +330,21 @@
       "createdByValue": "{{name}} · {{at}}"
     },
     "rows": {
-      "title": "Rows",
+      "title": "Rows → variety",
       "caption": "Row 1 · start: {{startPoint}}",
-      "range": "Rows {{from}}–{{to}}",
       "single": "Row {{from}}",
-      "length": "{{length}} m",
-      "trees": "× {{trees}} trees",
-      "estimated": "≈ {{trees}} trees",
-      "section": "{{term}} {{n}} · {{length}} m · {{trees}} trees",
-      "sortNote": "The variety split per row will come with the Plantings module."
+      "hint": "Click a row to open its variety split and materials.",
+      "unsorted": "no variety",
+      "cleared": "empty · was {{names}}{{more}}",
+      "clearedMore": " +{{count}}",
+      "metaLive": "{{length}} m · × {{trees}} trees",
+      "metaCapacity": "{{length}} m · capacity ≈{{capacity}} trees",
+      "metaLoss": "−{{loss}} lost",
+      "emptyRows": "{{count}} rows without a variety — record the planting",
+      "emptyRowsText": "{{count}} rows without a variety",
+      "emptySection": "{{term}} {{n}}",
+      "emptySectionAdd": "{{section}} is empty — record a planting",
+      "emptySectionText": "{{section}} is empty"
     },
     "history": {
       "title": "History",
