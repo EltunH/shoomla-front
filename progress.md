@@ -71,7 +71,9 @@ budget raised in its own commit `1252ba3` (largest chunk = MSW mock 230.1 KB; li
 `useSelectedRow`; breadcrumb «› Cərgə n»; tile chip preset = that section, rows n – n, Q124 a), then B16c, B14c,
 B17, then one e2e, one group gate `docs/inventory/gates/land-b16-b17.md`, one push, one wiki ingest, one report.
 Lessons: a live script must wait for the re-render after a URL change before reading styles (first read showed no
-fill); a seed geometry change moves every capacity figure of that orchard (check the KPI tests first).
+fill); a seed geometry change moves every capacity figure of that orchard (check the KPI tests first). The first push
+failed on `e2e/land.spec.ts` (old text «Cərgə 1–60»; grep e2e for a removed text too), fixed `cad21a9`, push ok:
+unit 1273/1273, e2e 42/42.
 
 SESSION 24 ENDED (2026-11-14, stopped at the context rule at a slice boundary, before any build; all committed and
 pushed). Owner answered `docs/questions/land-b16-b17.md`: every line empty = default, Q123 a, Q124 a, Q125 a, Q126 a.
