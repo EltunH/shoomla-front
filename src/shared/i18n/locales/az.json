@@ -342,14 +342,24 @@
     },
     "history": {
       "title": "Tarixçə",
-      "empty": "Hələ hadisə yoxdur.",
-      "actions": {
-        "CREATED": "Yaradıldı",
-        "UPDATED": "Redaktə edildi",
-        "ARCHIVED": "Arxivə göndərildi",
-        "RESTORED": "Arxivdən qaytarıldı"
+      "count": "{{count}} hadisə · struktur, əkmə, itki, sahə işləri, yığım",
+      "chips": {
+        "ALL": "Hamısı · {{n}}",
+        "FIELD_WORK": "Sahə işləri · {{n}}",
+        "PLANTING": "Əkmə & itki · {{n}}",
+        "STRUCTURE": "Struktur · {{n}}"
       },
-      "count": "{{count}} hadisə"
+      "created": "Kvartal yaradıldı",
+      "updated": "Kvartal redaktə edildi",
+      "planting": "Əkmə · {{sort}}",
+      "rows": "cərgə {{rows}}",
+      "trees": "{{n}} ağac",
+      "loss": "İtki · −{{qty}} {{sort}}",
+      "refilled": "yeri doldurulub {{date}}",
+      "plan": "plan: {{text}}",
+      "crew": "{{name}} {{n}} nəfər",
+      "more": "Daha çox göstər ({{n}} qalıb)",
+      "emptyFilter": "Bu süzgəcdə hadisə yoxdur."
     },
     "archive": {
       "title": "Arxivə göndərilsin?",

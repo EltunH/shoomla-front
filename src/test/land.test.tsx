@@ -73,7 +73,8 @@ test('creates a parcel through the wizard and opens it', async () => {
   // The new Alma parcel is appended after the three existing ones.
   expect(await screen.findByRole('heading', { name: /4-cü kvartal · Alma/ })).toBeInTheDocument();
   expect(router.state.location.pathname).toMatch(/^\/orchards\/prc-/);
-  // The backend's history note (AN-133, P:13113): 20 × 150 m × 2,2 m.
+  // The backend's history note (AN-133, P:13113) under the creation event of the timeline: 20 × 150 m × 2,2 m.
+  await user.click(await screen.findByRole('button', { name: /^Tarixçə 1 hadisə/ }));
   expect(await screen.findByText('20 cərgə · 0,66 ha · seksiyasız')).toBeInTheDocument();
 });
 

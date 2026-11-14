@@ -342,14 +342,24 @@
     },
     "history": {
       "title": "History",
-      "empty": "No events yet.",
-      "actions": {
-        "CREATED": "Created",
-        "UPDATED": "Edited",
-        "ARCHIVED": "Archived",
-        "RESTORED": "Restored from the archive"
+      "count": "{{count}} events · structure, planting, loss, field work, harvest",
+      "chips": {
+        "ALL": "All · {{n}}",
+        "FIELD_WORK": "Field work · {{n}}",
+        "PLANTING": "Planting & loss · {{n}}",
+        "STRUCTURE": "Structure · {{n}}"
       },
-      "count": "{{count}} events"
+      "created": "Kvartal created",
+      "updated": "Kvartal edited",
+      "planting": "Planting · {{sort}}",
+      "rows": "rows {{rows}}",
+      "trees": "{{n}} trees",
+      "loss": "Loss · −{{qty}} {{sort}}",
+      "refilled": "refilled {{date}}",
+      "plan": "plan: {{text}}",
+      "crew": "{{name}} {{n}} people",
+      "more": "Show more ({{n}} left)",
+      "emptyFilter": "No events for this filter."
     },
     "archive": {
       "title": "Archive it?",

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { pageMetaSchema } from '@/shared/api';
 import { VALIDATION_KEYS } from '@/shared/i18n';
 
 // Contract for /v1/farms, /v1/parcels, /v1/products, /v1/lakes (backend 3.03 + PLAN-land; docs/design/LAND_SPEC.md
@@ -150,7 +151,7 @@ export const parcelRowGroupSchema = z.object({
   ),
 });
 
-/** GET /v1/parcels/{id}/history: land audit rows, newest first. (inferred) names. */
+/** Land audit row (backend `parcel_history`, inferred names): the structure events of the AN-183 timeline. */
 export const parcelHistoryEntrySchema = z.object({
   id: z.string(),
   action: z.string(),
@@ -158,6 +159,77 @@ export const parcelHistoryEntrySchema = z.object({
   actorName: z.string(),
   /** NOT IN BACKEND YET (docs/API_NEEDS.md AN-133): the change summary («20 cərgə · 0,66 ha · seksiyasız»). */
   note: z.string().nullish(),
+});
+
+/** Filter of the kvartal timeline (AN-183): every event, field work, plantings with their losses, structure. */
+export const timelineGroupSchema = z.enum(['ALL', 'FIELD_WORK', 'PLANTING', 'STRUCTURE']);
+
+const timelineBase = {
+  id: z.string(),
+  /** ISO date, or a timestamp for land audit rows. */
+  date: z.string(),
+  who: z.string().nullable(),
+};
+const timelineRows = z.array(z.object({ fromRow: z.number().int(), toRow: z.number().int() }));
+
+/**
+ * One event of `GET /v1/parcels/{id}/timeline` (AN-183, NOT IN BACKEND YET, mocked in MSW; inferred names). The
+ * backend builds, orders and counts the events; the app formats them (P:10724-10732).
+ */
+export const timelineItemSchema = z.discriminatedUnion('kind', [
+  z.object({
+    ...timelineBase,
+    kind: z.enum(['STRUCTURE_CREATED', 'STRUCTURE_UPDATED']),
+    /** AN-133 change note. */
+    note: z.string().nullable(),
+  }),
+  z.object({
+    ...timelineBase,
+    kind: z.literal('PLANTING'),
+    varietyName: z.string(),
+    rows: timelineRows,
+    /** Trees of the ranges with a typed count; null = none typed. */
+    typedTrees: z.number().int().nullable(),
+  }),
+  z.object({
+    ...timelineBase,
+    kind: z.literal('LOSS'),
+    varietyName: z.string(),
+    quantity: z.number().int(),
+    fromRow: z.number().int().nullable(),
+    toRow: z.number().int().nullable(),
+    reason: z.string().nullable(),
+    refilledOn: z.string().nullable(),
+  }),
+  z.object({
+    ...timelineBase,
+    kind: z.literal('FIELD_WORK'),
+    docNo: z.string(),
+    workType: z.string(),
+    status: z.enum(['PENDING', 'COMPLETED', 'PARTIAL', 'CANCELLED']),
+    isHarvest: z.boolean(),
+    /** Actual of a completed line, unit × 1000 in `unit`. */
+    actualMilli: z.number().int().nullable(),
+    unit: z.string().nullable(),
+    planText: z.string().nullable(),
+    /** Day-wage lines with their headcount, staff by name (headcount null). */
+    crew: z.array(z.object({ name: z.string(), headcount: z.number().int().nullable() })),
+    materials: z.array(
+      z.object({ name: z.string(), quantityMilli: z.number().int(), unit: z.string() }),
+    ),
+  }),
+]);
+
+export const parcelTimelineSchema = z.object({
+  /** Over every event of the kvartal, whatever the filter. */
+  counts: z.object({
+    all: z.number().int(),
+    fieldWork: z.number().int(),
+    planting: z.number().int(),
+    structure: z.number().int(),
+  }),
+  items: z.array(timelineItemSchema),
+  meta: pageMetaSchema,
 });
 
 export const productSchema = z.object({

@@ -1,6 +1,6 @@
 import { keepPreviousData, skipToken, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import type { Page } from '@/shared/api';
-import type { ParcelPreviewRequest, ParcelStatus } from '../types';
+import type { ParcelPreviewRequest, ParcelStatus, TimelineGroup } from '../types';
 import { landApi, landKeys } from './landApi';
 
 const nextPage = ({ meta }: Page<unknown>) =>
@@ -88,12 +88,17 @@ export function useParcelRowsQuery(farmId: string, parcelId: string) {
   });
 }
 
-export function useParcelHistoryQuery(farmId: string, parcelId: string) {
+/** Merged kvartal timeline (AN-183), 15 events per page of the picked group; counts over every event. */
+export function useParcelTimelineQuery(farmId: string, parcelId: string, group: TimelineGroup) {
   return useInfiniteQuery({
-    queryKey: landKeys.history(farmId, parcelId),
-    queryFn: ({ pageParam, signal }) => landApi.history(farmId, parcelId, pageParam, signal),
+    queryKey: landKeys.timeline(farmId, parcelId, group),
+    queryFn: ({ pageParam, signal }) =>
+      landApi.timeline(farmId, parcelId, group, pageParam, signal),
     initialPageParam: 1,
     getNextPageParam: nextPage,
+    // Another filter of the same kvartal keeps the head and rows until its page arrives; never another kvartal's.
+    placeholderData: (previous, previousQuery) =>
+      previousQuery?.queryKey.includes(parcelId) ? previous : undefined,
   });
 }
 

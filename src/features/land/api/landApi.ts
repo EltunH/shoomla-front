@@ -6,7 +6,7 @@ import {
   lakeSchema,
   leaseScheduleSchema,
   orgRollupSchema,
-  parcelHistoryEntrySchema,
+  parcelTimelineSchema,
   parcelPreviewSchema,
   parcelRowGroupSchema,
   parcelSchema,
@@ -18,12 +18,13 @@ import type {
   CreateParcelRequest,
   ParcelPreviewRequest,
   ParcelStatus,
+  TimelineGroup,
   UpdateParcelRequest,
   UpdateTenureRequest,
 } from '../types';
 
 const LIST_LIMIT = 100; // backend maximum page size (CONVENTIONS K-10)
-export const HISTORY_PAGE_SIZE = 15; // prototype shows 15 history rows per page (P:10566)
+export const TIMELINE_PAGE_SIZE = 15; // prototype shows 15 timeline rows per step (P:10735)
 
 const id = (value: string) => encodeURIComponent(value);
 
@@ -52,12 +53,14 @@ export const landKeys = {
     ] as const,
   parcelList: (farmId: string, status: ParcelStatus) =>
     [...landKeys.parcels(farmId), 'list', status] as const,
+  /** Under the parcels key, so a planting or parcel write refreshes it; field-work writes refresh `timelines`. */
+  timelines: (farmId: string) => [...landKeys.parcels(farmId), 'timeline'] as const,
+  timeline: (farmId: string, parcelId: string, group: TimelineGroup) =>
+    [...landKeys.timelines(farmId), parcelId, group] as const,
   parcel: (farmId: string, parcelId: string) =>
     [...landKeys.parcels(farmId), 'detail', parcelId] as const,
   rows: (farmId: string, parcelId: string) =>
     [...landKeys.parcel(farmId, parcelId), 'rows'] as const,
-  history: (farmId: string, parcelId: string) =>
-    [...landKeys.parcel(farmId, parcelId), 'history'] as const,
   tenure: (farmId: string, parcelId: string) =>
     [...landKeys.parcel(farmId, parcelId), 'tenure'] as const,
   leaseSchedule: (farmId: string, parcelId: string) =>
@@ -108,9 +111,16 @@ export const landApi = {
       query: { farmId },
       ...signalOption(signal),
     }),
-  history: (farmId: string, parcelId: string, page: number, signal?: AbortSignal) =>
-    apiPage(`/parcels/${id(parcelId)}/history`, parcelHistoryEntrySchema, {
-      query: { farmId, page, limit: HISTORY_PAGE_SIZE },
+  /** Merged kvartal timeline (AN-183). NOT IN BACKEND YET, mocked in MSW. */
+  timeline: (
+    farmId: string,
+    parcelId: string,
+    group: TimelineGroup,
+    page: number,
+    signal?: AbortSignal,
+  ) =>
+    apiRequest(`/parcels/${id(parcelId)}/timeline`, parcelTimelineSchema, {
+      query: { farmId, group, page, limit: TIMELINE_PAGE_SIZE },
       ...signalOption(signal),
     }),
   products: (farmId: string, signal?: AbortSignal) =>

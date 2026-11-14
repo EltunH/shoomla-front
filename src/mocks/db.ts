@@ -11,6 +11,7 @@ import {
   type ParcelSeed,
 } from './fixtures';
 import { parcelFigures } from './land';
+import { createdNote } from './parcelNotes';
 import { seedAttendanceDays } from './attendance';
 import { seedWorkEntries } from './fieldWork';
 import { seedFuelIssues } from './machinery';
@@ -37,11 +38,31 @@ import {
 
 export const withFigures = (seed: ParcelSeed): Parcel => ({ ...seed, ...parcelFigures(seed) });
 
+// Two edits on f1k1 take its timeline past one page of 15 (S3 B15d, AN-183 paging live).
+const SEED_EDITS: Record<string, ParcelHistoryEntry[]> = {
+  f1k1: ['2026-10-05T10:30:00.000Z', '2026-10-01T09:15:00.000Z'].map((at, index) => ({
+    id: `h-f1k1-e${String(index + 1)}`,
+    action: 'UPDATED',
+    at,
+    actorName: 'Elçin Şəfa',
+    note: 'kiçik düzəliş',
+  })),
+};
+
 function seedHistory() {
   return new Map<string, ParcelHistoryEntry[]>(
     seedParcels().map((parcel) => [
       parcel.id,
-      [{ id: `h-${parcel.id}-1`, action: 'CREATED', at: STAMP, actorName: 'Elçin Şəfa' }],
+      [
+        ...(SEED_EDITS[parcel.id] ?? []),
+        {
+          id: `h-${parcel.id}-1`,
+          action: 'CREATED',
+          at: STAMP,
+          actorName: 'Elçin Şəfa',
+          note: createdNote(withFigures(parcel)),
+        },
+      ],
     ]),
   );
 }

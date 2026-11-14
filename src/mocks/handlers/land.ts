@@ -19,6 +19,9 @@ import { maturityOf, parcelVarietyOverlay, varietyFinder } from '../plantings';
 import { apiError, ok, page } from '../respond';
 import { guard, userFromRequest } from '../session';
 import { tenureBodySchema, tenureCard, tenureViolation } from '../tenure';
+import { parcelTimeline } from '../timeline';
+
+const timelineGroupSchema = z.enum(['ALL', 'FIELD_WORK', 'PLANTING', 'STRUCTURE']);
 
 // Mock of /v1/farms, /v1/parcels, /v1/products, /v1/lakes following backend 3.03 / PLAN-land (LAND_SPEC section 4).
 const v1 = `${env.apiBaseUrl}/v1`;
@@ -358,12 +361,18 @@ export const landHandlers = [
     return parcel ? ok(parcelRows(parcel)) : apiError(404, 'NOT_FOUND', 'Parcel not found');
   }),
 
-  http.get(`${v1}/parcels/:id/history`, ({ request, params }) => {
+  // AN-183 merged timeline (every reader sees every kind, owner Q117 a).
+  http.get(`${v1}/parcels/:id/timeline`, ({ request, params }) => {
     const denied = guard(request, READERS);
     if (denied) return denied;
     const parcel = findParcel(params.id, farmIdOf(request));
     if (!parcel) return apiError(404, 'NOT_FOUND', 'Parcel not found');
-    return paged(db.parcelHistory.get(parcel.id) ?? [], request);
+    const group = timelineGroupSchema.safeParse(
+      new URL(request.url).searchParams.get('group') ?? 'ALL',
+    );
+    if (!group.success) return apiError(422, 'VALIDATION', 'Unknown group');
+    const { page: pageNumber, limit } = pageParams(request);
+    return ok(parcelTimeline(parcel, group.data, pageNumber, limit));
   }),
 
   http.post(`${v1}/parcels/preview`, async ({ request }) => {

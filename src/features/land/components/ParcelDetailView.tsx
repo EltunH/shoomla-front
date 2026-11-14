@@ -18,7 +18,7 @@ import { useCreateParcelWizard } from '../hooks/useCreateParcelWizard';
 import { LandHeader } from './LandHeader';
 import { LandView } from './LandView';
 import { ParcelAttributes } from './ParcelAttributes';
-import { ParcelHistory } from './ParcelHistory';
+import { ParcelTimeline } from './ParcelTimeline';
 import { ParcelRowGroups } from './ParcelRowGroups';
 import { ParcelWizard } from './ParcelWizard';
 import { SortFinder } from './SortFinder';
@@ -178,7 +178,7 @@ function ParcelDetail({ parcel, scope, canWrite, plantings, fieldMaterials }: Pa
               canWrite,
             })}
           />
-          <ParcelHistory parcel={parcel} />
+          <ParcelTimeline parcel={parcel} />
         </Card>
         <ParcelRowGroups parcel={parcel} />
       </div>

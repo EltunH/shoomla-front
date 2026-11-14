@@ -16,6 +16,8 @@ import type {
   parcelStatusSchema,
   parcelTenureSchema,
   productSchema,
+  timelineGroupSchema,
+  timelineItemSchema,
   varietyFinderSchema,
   rowGroupSchema,
   tenureTypeSchema,
@@ -31,6 +33,8 @@ export type ParcelGroupTotals = z.infer<typeof parcelGroupTotalsSchema>;
 export type ParcelRowGroup = z.infer<typeof parcelRowGroupSchema>;
 export type ParcelHistoryEntry = z.infer<typeof parcelHistoryEntrySchema>;
 export type Product = z.infer<typeof productSchema>;
+export type TimelineGroup = z.infer<typeof timelineGroupSchema>;
+export type TimelineItem = z.infer<typeof timelineItemSchema>;
 export type Lake = z.infer<typeof lakeSchema>;
 export type VarietyFinderHit = z.infer<typeof varietyFinderSchema>['hits'][number];
 export type ParcelFormValues = z.infer<typeof parcelFormSchema>;

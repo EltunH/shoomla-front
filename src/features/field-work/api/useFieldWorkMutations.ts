@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { financeKeys } from '@/features/finance';
+import { landKeys } from '@/features/land';
 import { materialKeys } from '@/features/materials';
 import { plantingKeys } from '@/features/plantings';
 import { isApiError } from '@/shared/api';
@@ -26,6 +27,8 @@ function useInvalidateFarm(farmId: string) {
       queryClient.invalidateQueries({ queryKey: materialKeys.farm(farmId) }),
       queryClient.invalidateQueries({ queryKey: materialKeys.farm(null) }),
       queryClient.invalidateQueries({ queryKey: financeKeys.all }),
+      // The kvartal «Tarixçə» lists the field work (AN-183).
+      queryClient.invalidateQueries({ queryKey: landKeys.timelines(farmId) }),
     ]);
 }
 
