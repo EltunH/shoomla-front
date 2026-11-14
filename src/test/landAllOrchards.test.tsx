@@ -170,17 +170,19 @@ test('B-14: a view role gets the read-only banner, not the all-orchards notice',
   expect(screen.queryByText(t('land.allFarmsViewOnly'))).not.toBeInTheDocument();
 });
 
-test('B-15: Aqronom reads the sections and group totals, no KPI row, summary, archive, lakes or links', async () => {
+test('B-15 (owner LND-27): Aqronom reads the sections, totals, KPI row, summaries, archive, lakes and links', async () => {
   db.parcels.find((parcel) => parcel.id === 'f1k2')!.status = 'ARCHIVED';
   openAll('aqronom@shoomla.az');
   const table = await findTable();
   expect(await within(table).findByText('2 parsel · 7,5 ha · 25 072 ağac')).toBeInTheDocument();
   expect(within(table).getAllByRole('rowheader')).toHaveLength(2);
-  expect(within(table).queryByText(/4 parsel · 9,6 ha/)).not.toBeInTheDocument();
-  expect(screen.queryByText(t('land.kpi.tenure'))).not.toBeInTheDocument();
-  expect(screen.queryByText(t('land.archived.title', { count: 1 }))).not.toBeInTheDocument();
-  expect(screen.queryByText(t('land.lakes.title'))).not.toBeInTheDocument();
-  expect(within(table).queryByRole('link')).not.toBeInTheDocument();
+  expect(await screen.findByText(t('land.kpi.tenure'))).toBeInTheDocument();
+  expect(
+    await screen.findByText(t('land.archived.title', { count: 1 }), { exact: false }),
+  ).toBeInTheDocument();
+  expect(await screen.findByText(t('land.lakes.title'))).toBeInTheDocument();
+  expect(within(table).getAllByRole('link').length).toBeGreaterThan(0);
+  expect(screen.getByText(t('common.readOnlyRole'))).toBeInTheDocument();
 });
 
 test('B-16: one orchard list fails: the ledger shows the error and a retry reads again', async () => {

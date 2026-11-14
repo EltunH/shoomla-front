@@ -41,7 +41,7 @@ test('B-1, B-2, B-8: header and parcel rows share the prototype grid with 8 trac
   expect(within(row).getAllByRole('cell')).toHaveLength(8);
 });
 
-test('B-8: a role without the detail keeps the 20px caret track, empty', async () => {
+test('B-8 (owner LND-27): Aqronom reads the detail, so its row has the caret and the link', async () => {
   signInAs('aqronom@shoomla.az');
   renderApp(MODULE_PATHS.orchards);
   const table = await findTable();
@@ -49,8 +49,8 @@ test('B-8: a role without the detail keeps the 20px caret track, empty', async (
   expect(row).toHaveClass(GRID);
   const cells = within(row).getAllByRole('cell');
   expect(cells).toHaveLength(8);
-  expect(cells[7]).toBeEmptyDOMElement();
-  expect(within(row).queryByRole('link')).not.toBeInTheDocument();
+  expect(cells[7]?.querySelector('svg')).not.toBeNull();
+  expect(within(row).getByRole('link', { name: '1-ci kvartal' })).toBeInTheDocument();
 });
 
 test('B-4 .. B-7: borders sit on the rows: group header 1px / 9px white top, paging row 1px bottom', async () => {
@@ -128,10 +128,10 @@ test('gate G-1, G-3: the caret header holds its sr-only label in place; list-onl
   expect(caret).toHaveTextContent('Aç');
 });
 
-test('gate G-3: a list-only role gets an empty caret header', async () => {
+test('gate G-3 (owner LND-27): Aqronom gets the «Aç» caret header as every role', async () => {
   signInAs('aqronom@shoomla.az');
   renderApp(MODULE_PATHS.orchards);
-  expect((await findTable()).querySelectorAll('[role="columnheader"]')[7]).toBeEmptyDOMElement();
+  expect((await findTable()).querySelectorAll('[role="columnheader"]')[7]).toHaveTextContent('Aç');
 });
 
 test('gate G-2, G-4: the ledger panel clips the grid like the prototype box; rows have no hover paint', async () => {

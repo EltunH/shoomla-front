@@ -26,7 +26,7 @@ export function useOrgRollupQuery(enabled: boolean) {
   });
 }
 
-/** Fruit group totals of the active list (AN-22); every role that reads the list reads them (owner Q98 open, default a). */
+/** Fruit group totals of the active list (AN-22); every role that reads the list reads them (owner LND-27). */
 export const groupTotalsQueryOptions = (farmId: string) => ({
   queryKey: landKeys.groupTotals(farmId),
   queryFn: ({ signal }: { signal: AbortSignal }) => landApi.groupTotals(farmId, signal),

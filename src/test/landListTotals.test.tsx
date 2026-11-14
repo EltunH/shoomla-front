@@ -94,13 +94,13 @@ test('B-10: Quba fruit group headers carry the backend group totals', async () =
   expect(within(table).getByText('4 kvartal · 11,1 ha · 15 616 ağac')).toBeInTheDocument();
 });
 
-test('B-7: Aqronom sees the group totals but no KPI row and no orchard summary (Q98 open, default a)', async () => {
+test('B-7: Aqronom sees the group totals, the KPI row and the orchard summary (owner LND-27)', async () => {
   signInAs('aqronom@shoomla.az');
   renderApp(MODULE_PATHS.orchards);
   const table = await findTable();
   expect(await within(table).findByText('3 kvartal · 9,7 ha · 14 696 ağac')).toBeInTheDocument();
-  expect(within(table).queryByText('4 kvartal · 11,1 ha · 15 616 ağac')).not.toBeInTheDocument();
-  expect(screen.queryByText(t('land.kpi.tenure'))).not.toBeInTheDocument();
+  expect(await within(table).findByText('4 kvartal · 11,1 ha · 15 616 ağac')).toBeInTheDocument();
+  expect(await screen.findByText('Mülkiyyət 48% · İcarə 52%')).toBeInTheDocument();
 });
 
 test('B-6: Baxış sees the KPI «Bağ», the split and the group totals as Sahib', async () => {

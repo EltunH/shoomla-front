@@ -20,7 +20,7 @@ export function LandView() {
   const { t } = useTranslation();
   const { role } = useCurrentUser();
   const { farm, farmId, farms } = useSelectedFarm();
-  const { canWrite: roleCanWrite, canOpenDetail, canSeeRollup } = landPermissions(role);
+  const { canWrite: roleCanWrite } = landPermissions(role);
   // A parcel is written inside one orchard.
   const canWrite = roleCanWrite && farmId !== null;
   const isViewOnly = moduleAccess(role, 'orchards') === 'view' || !roleCanWrite;
@@ -45,19 +45,15 @@ export function LandView() {
           <>
             {/* The sort finder sits right above the KPI row, under the empty-orchard card (P:504 after P:496). */}
             <SortFinder farmId={farmId} farms={scope} />
-            {canSeeRollup && <LandKpis farmId={farmId} />}
+            <LandKpis farmId={farmId} />
           </>
         }
         farms={scope}
         isAllFarms={farm === null}
-        canSeeRollup={canSeeRollup}
-        canOpenDetail={canOpenDetail}
         onCreate={onCreate}
       />
-      {canOpenDetail && (
-        <ArchivedParcels farms={scope} isAllFarms={farm === null} canWrite={canWrite} />
-      )}
-      {canOpenDetail && <LakesCard farmIds={scopeIds} />}
+      <ArchivedParcels farms={scope} isAllFarms={farm === null} canWrite={canWrite} />
+      <LakesCard farmIds={scopeIds} />
       {create.wizard}
     </>
   );

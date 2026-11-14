@@ -30,7 +30,6 @@ export type OrchardSection = {
 export type LedgerProps = {
   sections: OrchardSection[];
   onMore: (group: PagedGroup) => void;
-  canOpenDetail: boolean;
 };
 
 type ParcelListProps = {
@@ -39,9 +38,6 @@ type ParcelListProps = {
   /** The chosen orchard, or every orchard of the user under «Bütün bağlar» (`isAllFarms`). */
   farms: { id: string; name: string }[];
   isAllFarms: boolean;
-  /** Only for roles that may read the farm rollup (LAND_SPEC 1.4). */
-  canSeeRollup: boolean;
-  canOpenDetail: boolean;
   /** Present when the user may create a parcel; the empty state then offers it. */
   onCreate?: (() => void) | undefined;
 };
@@ -51,14 +47,7 @@ type ParcelListProps = {
  * error / onboarding empty state, then table (desktop) or cards (phone). Every read is the orchard's own, as in
  * Əkmələr, so a parcel write refreshes it.
  */
-export function ParcelList({
-  kpis,
-  farms,
-  isAllFarms,
-  canSeeRollup,
-  canOpenDetail,
-  onCreate,
-}: ParcelListProps) {
+export function ParcelList({ kpis, farms, isAllFarms, onCreate }: ParcelListProps) {
   const { t } = useTranslation();
   const { level2 } = useTerm();
   // Every page: the list pages per fruit group itself (P:10904-10911), never cut by a backend page (LND-08).
@@ -66,9 +55,9 @@ export function ParcelList({
     queries: farms.map((farm) => allParcelsQueryOptions(farm.id, 'ACTIVE')),
   });
   const rollups = useQueries({
-    queries: farms.map((farm) => ({ ...farmRollupQueryOptions(farm.id), enabled: canSeeRollup })),
+    queries: farms.map((farm) => farmRollupQueryOptions(farm.id)),
   });
-  // Every role that reads the list reads its group totals (owner Q98 open, default a); a failed read leaves the headers bare.
+  // Every role that reads the list reads its group totals (owner LND-27); a failed read leaves the headers bare.
   const totals = useQueries({ queries: farms.map((farm) => groupTotalsQueryOptions(farm.id)) });
   // Fruit names load next to the lists, not after them: the sections read them from this cache.
   const products = useQueries({ queries: farms.map((farm) => productsQueryOptions(farm.id)) });
@@ -77,7 +66,7 @@ export function ParcelList({
 
   // Under «Bütün bağlar» nothing else on the page reports a failed orchard rollup or fruit-name read (the KPI row
   // is another read), so the ledger does (gate G-3); with one orchard the KPI row shows the rollup error.
-  const guarded = isAllFarms ? [...lists, ...products, ...(canSeeRollup ? rollups : [])] : lists;
+  const guarded = isAllFarms ? [...lists, ...products, ...rollups] : lists;
   const failed = guarded.filter((query) => query.isError);
   // `kpis` is keyed in every branch below: it moves under the empty-orchard card without remounting, so an open sort
   // finder keeps its nodes and focus when the list arrives.
@@ -122,7 +111,6 @@ export function ParcelList({
       }))
       .filter((section) => section.groups.length > 0),
     onMore: (group) => setOverride(keyOf(group), group.shown.length + PAGE_STEP),
-    canOpenDetail,
   };
   if (paged.length === 0 && !isAllFarms) {
     // The description and button are static «kvartal» in the prototype under every term (P:500-501); only the title

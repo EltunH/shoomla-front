@@ -295,7 +295,7 @@ test('B-21: a Viewer opens a hit; the read-only banner stays above the panel', a
   expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 });
 
-test('B-22: for an Aqronom the hits are text, as its ledger rows (the detail is not its to read)', async () => {
+test('B-22 (owner LND-27): for an Aqronom the hits are links, as its ledger rows', async () => {
   picked('Fuji');
   open(MODULE_PATHS.orchards, 'f1', 'aqronom@shoomla.az');
   const root = await panel();
@@ -304,7 +304,7 @@ test('B-22: for an Aqronom the hits are text, as its ledger rows (the detail is 
     'Alma bağı · 1-ci kvartal | cərgə 62–75 · 14 cərgə',
     'Alma bağı · 3-cü kvartal | cərgə 30–44 · 15 cərgə',
   ]);
-  expect(within(root).queryByRole('link')).not.toBeInTheDocument();
+  expect(within(root).getAllByRole('link')).toHaveLength(2);
 });
 
 test('B-24: Tab after the last chip reaches the first hit, and Enter opens it', async () => {

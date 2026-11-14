@@ -157,9 +157,13 @@ test('B-16: the read-only banner also shows on the detail of one orchard', async
   expect(screen.getByText(t('common.readOnlyRole'))).toBeInTheDocument();
 });
 
-test('B-13: Aqronom is sent to the list', async () => {
+test('B-13 (owner LND-27): Aqronom reads the detail, view only, with the read-only banner', async () => {
   const view = openAll('f1k1', 'aqronom@shoomla.az');
-  await waitFor(() => expect(view.router.state.location.pathname).toBe(MODULE_PATHS.orchards));
+  expect(await heading(/1-ci kvartal · Alma/)).toBeInTheDocument();
+  expect(view.router.state.location.pathname).toBe(ROUTES.parcel('f1k1'));
+  expect(screen.getByText(t('common.readOnlyRole'))).toBeInTheDocument();
+  for (const key of WRITE_BUTTONS)
+    expect(screen.queryByRole('button', { name: t(key) })).not.toBeInTheDocument();
 });
 
 test('B-14: while the orchard’s words and fruit names are on their way the detail waits, no base word, no «—»', async () => {

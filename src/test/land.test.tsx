@@ -410,17 +410,16 @@ test('archiving moves a parcel to the archive and it can be restored', async () 
   ).toBeInTheDocument();
 });
 
-test('an agronomist sees the list only: no detail links, no write buttons, no rollup', async () => {
+test('an agronomist reads the list, the detail links and the rollup, with no write button (owner LND-27)', async () => {
   signInAs('aqronom@shoomla.az');
   renderApp(MODULE_PATHS.orchards);
   const table = await findTable();
 
-  expect(within(table).getAllByText('1-ci kvartal')).toHaveLength(2);
-  expect(within(table).queryByRole('link')).not.toBeInTheDocument();
+  expect(within(table).getAllByRole('link', { name: '1-ci kvartal' })).toHaveLength(2);
   expect(
     screen.queryByRole('button', { name: t('land.add', { term: 'Kvartal' }) }),
   ).not.toBeInTheDocument();
-  expect(screen.queryByText(t('land.kpi.area'))).not.toBeInTheDocument();
+  expect(await screen.findByText(t('land.kpi.area'))).toBeInTheDocument();
 });
 
 const openWizardFromList = async () => {

@@ -75,9 +75,13 @@ function matches(party: Party, q: string) {
 
 export const partiesHandlers = [
   http.get(base, ({ request }) => {
-    const denied = guard(request, READERS);
-    if (denied) return denied;
     const params = new URL(request.url).searchParams;
+    // The Aqronom reads the landowner names of the land detail's tenure cell, not the registry (owner LND-27, AN-178).
+    const denied = guard(
+      request,
+      params.get('type') === 'LANDOWNER' ? [...READERS, 'AGRONOMIST'] : READERS,
+    );
+    if (denied) return denied;
     const farmId = params.get('farmId');
     if (!farmId)
       return apiError(422, 'VALIDATION', 'farmId is required', { details: { field: 'farmId' } });

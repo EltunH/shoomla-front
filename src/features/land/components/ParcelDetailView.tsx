@@ -234,7 +234,7 @@ function ParcelDetailLoader({
   );
 }
 
-/** Kvartal detail (LAND_SPEC V2) under the module header; list-only roles are sent back to the list. */
+/** Kvartal detail (LAND_SPEC V2) under the module header; every role of the land module reads it (owner LND-27). */
 export function ParcelDetailView({
   parcelId,
   plantings = {},
@@ -244,9 +244,7 @@ export function ParcelDetailView({
 }) {
   const { role } = useCurrentUser();
   const { farm, farms } = useSelectedFarm();
-  const { canWrite, canOpenDetail } = landPermissions(role);
-
-  if (!canOpenDetail) return <Navigate to={MODULE_PATHS.orchards} replace />;
+  const { canWrite } = landPermissions(role);
   return (
     <ParcelDetailLoader
       farmId={farm?.id ?? null}

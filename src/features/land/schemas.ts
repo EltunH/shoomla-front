@@ -90,7 +90,7 @@ export const orgRollupSchema = farmRollupSchema.omit({ id: true, name: true });
 
 /**
  * NOT IN BACKEND YET (docs/API_NEEDS.md AN-22): GET /v1/parcels/groups?farmId= - totals of the active parcels per
- * fruit group, over every parcel of the group (not one page); same RBAC as the parcel list (owner Q98 open, default a). (inferred)
+ * fruit group, over every parcel of the group (not one page); same RBAC as the parcel list (owner LND-27). (inferred)
  */
 export const parcelGroupTotalsSchema = z.object({
   productId: z.string(),

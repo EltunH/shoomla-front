@@ -30,7 +30,8 @@ const ALL_ROLES: readonly Role[] = [
   'AGRONOMIST',
   'OPERATOR',
 ];
-const READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'VIEWER'];
+// AGRONOMIST reads the whole land module (owner LND-27, AN-178); OPERATOR has none.
+const READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'VIEWER', 'AGRONOMIST'];
 const WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
 
 // AN-21: a group may come without `lengthCm` when it has trees per row; the length is derived below.

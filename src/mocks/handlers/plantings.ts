@@ -49,9 +49,10 @@ const READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'VIEWER'];
 const WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
 /**
  * The plantings list is also the field-work forms' reference read (planted varieties per parcel) for the Operator:
- * 3.03:54 says those forms need it, the Operator cell is still open (3.03:130, docs/API_NEEDS.md AN-59).
+ * 3.03:54 says those forms need it, the Operator cell is still open (3.03:130, docs/API_NEEDS.md AN-59). The Aqronom
+ * reads it for the land detail's «Sortlar» cell (owner LND-27, AN-178).
  */
-const LIST_READERS: readonly Role[] = [...READERS, 'OPERATOR'];
+const LIST_READERS: readonly Role[] = [...READERS, 'OPERATOR', 'AGRONOMIST'];
 /** Season close / reopen / dates: Sahib only (PM:233). */
 const SEASON_ADMINS: readonly Role[] = ['OWNER'];
 

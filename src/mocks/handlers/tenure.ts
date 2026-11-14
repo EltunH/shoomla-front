@@ -9,8 +9,8 @@ import { leaseAnnualAmount, tenureBodySchema, tenureCard, tenureViolation } from
 
 // Mock of /v1/parcels/{id}/tenure and /lease-schedule (backend 3.04, PM:149-163).
 const v1 = `${env.apiBaseUrl}/v1`;
-// AGRONOMIST and OPERATOR get 403 on tenure (PM:155-156).
-const READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'VIEWER'];
+// OPERATOR gets 403 on tenure (PM:155-156); AGRONOMIST reads it with the land detail (owner LND-27, AN-178).
+const READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'VIEWER', 'AGRONOMIST'];
 const WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
 
 const patchBody = tenureBodySchema.extend({ farmId: z.string(), updatedAt: z.string().nullable() });

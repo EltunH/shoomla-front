@@ -3,7 +3,6 @@ import { Search } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavigationType, useLocation, useNavigationType } from 'react-router';
-import { useCurrentUser } from '@/features/auth';
 import { useFarmSettingsQuery } from '@/features/farm-scope';
 import { MODULE_PATHS, ROUTES } from '@/shared/config/routes';
 import { ErrorState, Skeleton } from '@/shared/ui';
@@ -11,7 +10,6 @@ import { cn } from '@/shared/lib/cn';
 import { productsQueryOptions, useVarietyFinderQuery } from '../api/useLandQueries';
 import { rowRuns } from '../format';
 import { useParcelLabel } from '../hooks/useParcelLabel';
-import { landPermissions } from '../permissions';
 import { useSortFinderStore } from '../store/useSortFinderStore';
 import type { VarietyFinderHit } from '../types';
 
@@ -31,11 +29,10 @@ type HitProps = {
   product: string;
   /** The orchard name in front, only under «Bütün bağlar» (owner Q111 open, default a). */
   farmName: string | null;
-  canOpen: boolean;
 };
 
 /** One hit, in the words of its own orchard (owner Q110 a). */
-function Hit({ hit, product, farmName, canOpen }: HitProps) {
+function Hit({ hit, product, farmName }: HitProps) {
   const { t } = useTranslation();
   const label = useParcelLabel(hit.farmId)(hit);
   // Another orchard's words may still be on their way: wait for the first answer of this visit, so the base word is
@@ -69,8 +66,6 @@ function Hit({ hit, product, farmName, canOpen }: HitProps) {
       </span>
     </>
   );
-  // A role that reads the list only gets text, as its ledger rows.
-  if (!canOpen) return <div className={HIT_BOX}>{text}</div>;
   return (
     // An archived kvartal has no detail: its hit leads to the list (`selKvL`, P:10600).
     <Link
@@ -98,7 +93,6 @@ type SortFinderProps = {
  */
 export function SortFinder({ farmId, farms }: SortFinderProps) {
   const { t } = useTranslation();
-  const { role } = useCurrentUser();
   const isOpen = useSortFinderStore((state) => state.open);
   const variety = useSortFinderStore((state) => state.variety);
   const pick = useSortFinderStore((state) => state.pick);
@@ -196,7 +190,6 @@ export function SortFinder({ farmId, farms }: SortFinderProps) {
                         ? (farms.find((farm) => farm.id === hit.farmId)?.name ?? '—')
                         : null
                     }
-                    canOpen={landPermissions(role).canOpenDetail}
                   />
                 </li>
               ))}

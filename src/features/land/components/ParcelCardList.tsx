@@ -14,15 +14,7 @@ import type { LedgerProps, OrchardSection } from './ParcelList';
 import { TenureBadge } from './TenureBadge';
 import { VarietyBand } from './VarietyBand';
 
-function CardBody({
-  parcel,
-  productName,
-  canOpenDetail,
-}: {
-  parcel: Parcel;
-  productName: string;
-  canOpenDetail: boolean;
-}) {
+function CardBody({ parcel, productName }: { parcel: Parcel; productName: string }) {
   const { t } = useTranslation();
   const label = useParcelLabel(parcel.farmId)(parcel);
   return (
@@ -38,7 +30,7 @@ function CardBody({
             {productName} · {parcel.liveVarieties?.length ? parcel.liveVarieties.join(', ') : '—'}
           </span>
         </span>
-        {canOpenDetail && <ChevronRight aria-hidden className="size-[18px] shrink-0 text-subtle" />}
+        <ChevronRight aria-hidden className="size-[18px] shrink-0 text-subtle" />
       </span>
       {/* Variety band, margin 10px 0 9px (P:839); the chips keep 9px under the line when it is missing. */}
       <VarietyBand runs={parcel.varietyBand} className="mt-[10px] h-2" />
@@ -61,11 +53,10 @@ type OrchardCardsProps = {
   /** Later orchards start 22px lower (P:10900). */
   isFirst: boolean;
   onMore: (group: PagedGroup) => void;
-  canOpenDetail: boolean;
 };
 
 /** One orchard on a phone: its header, fruit-group headings and cards, in that orchard's own words (owner N5 a). */
-function OrchardCards({ section, isFirst, onMore, canOpenDetail }: OrchardCardsProps) {
+function OrchardCards({ section, isFirst, onMore }: OrchardCardsProps) {
   const { t } = useTranslation();
   const productName = useProductName(section.farmId);
   return (
@@ -92,26 +83,13 @@ function OrchardCards({ section, isFirst, onMore, canOpenDetail }: OrchardCardsP
             />
           </h3>
           <ul>
-            {group.shown.map((parcel) => {
-              const body = (
-                <CardBody
-                  parcel={parcel}
-                  productName={productName(parcel.productId)}
-                  canOpenDetail={canOpenDetail}
-                />
-              );
-              return (
-                <li key={parcel.id}>
-                  {canOpenDetail ? (
-                    <Link to={ROUTES.parcel(parcel.id)} className={CARD}>
-                      {body}
-                    </Link>
-                  ) : (
-                    <div className={CARD}>{body}</div>
-                  )}
-                </li>
-              );
-            })}
+            {group.shown.map((parcel) => (
+              <li key={parcel.id}>
+                <Link to={ROUTES.parcel(parcel.id)} className={CARD}>
+                  <CardBody parcel={parcel} productName={productName(parcel.productId)} />
+                </Link>
+              </li>
+            ))}
           </ul>
           {group.more > 0 && (
             <GroupMoreButton
@@ -130,7 +108,7 @@ function OrchardCards({ section, isFirst, onMore, canOpenDetail }: OrchardCardsP
  * Phone layout (< 820px, LAND_SPEC 2.1 mobile): no outer panel; per orchard its header, fruit-group headings, then
  * one card per parcel. Margins as measured on the prototype (2px insets, 11 / 9 / 10px below).
  */
-export function ParcelCardList({ sections, onMore, canOpenDetail }: LedgerProps) {
+export function ParcelCardList({ sections, onMore }: LedgerProps) {
   return (
     <div>
       {sections.map((section, index) => (
@@ -139,7 +117,6 @@ export function ParcelCardList({ sections, onMore, canOpenDetail }: LedgerProps)
           section={section}
           isFirst={index === 0}
           onMore={onMore}
-          canOpenDetail={canOpenDetail}
         />
       ))}
     </div>

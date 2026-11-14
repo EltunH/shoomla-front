@@ -31,11 +31,10 @@ type OrchardRowsProps = {
   /** Later orchards sit under a 7px line (P:10900). */
   isFirst: boolean;
   onMore: (group: PagedGroup) => void;
-  canOpenDetail: boolean;
 };
 
 /** One orchard: its header, fruit-group headers and parcels, in that orchard's own words (owner N5 a). */
-function OrchardRows({ section, isFirst, onMore, canOpenDetail }: OrchardRowsProps) {
+function OrchardRows({ section, isFirst, onMore }: OrchardRowsProps) {
   const { t } = useTranslation();
   const productName = useProductName(section.farmId);
   const parcelLabel = useParcelLabel(section.farmId);
@@ -87,13 +86,9 @@ function OrchardRows({ section, isFirst, onMore, canOpenDetail }: OrchardRowsPro
                 <span className="flex size-[30px] shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
                   <Sprout aria-hidden className="size-4" />
                 </span>
-                {canOpenDetail ? (
-                  <Link to={ROUTES.parcel(parcel.id)} className={`${NAME} hover:underline`}>
-                    {parcelLabel(parcel)}
-                  </Link>
-                ) : (
-                  <span className={NAME}>{parcelLabel(parcel)}</span>
-                )}
+                <Link to={ROUTES.parcel(parcel.id)} className={`${NAME} hover:underline`}>
+                  {parcelLabel(parcel)}
+                </Link>
               </span>
               {/* «{fruit} ·» grey, then the live sorts (AN-41), one line; the variety band under it (P:801-803). */}
               <span role="cell" className="min-w-0">
@@ -118,9 +113,8 @@ function OrchardRows({ section, isFirst, onMore, canOpenDetail }: OrchardRowsPro
               <span role="cell" className="truncate text-label text-muted">
                 {t(`land.irrigation.${parcel.irrigation ?? 'none'}`)}
               </span>
-              {/* The caret track stays for every role; the caret only where the detail opens. */}
               <span role="cell" className="text-subtle">
-                {canOpenDetail && <ChevronRight aria-hidden className="size-4" />}
+                <ChevronRight aria-hidden className="size-4" />
               </span>
             </div>
           ))}
@@ -145,7 +139,7 @@ function OrchardRows({ section, isFirst, onMore, canOpenDetail }: OrchardRowsPro
  * Desktop ledger (LAND_SPEC 2.1): the column header once, then per orchard its header, fruit-group headers and
  * parcels in backend order. One orchard, or every orchard of «Bütün bağlar» (P:10598).
  */
-export function ParcelTable({ sections, onMore, canOpenDetail }: LedgerProps) {
+export function ParcelTable({ sections, onMore }: LedgerProps) {
   const { t } = useTranslation();
   const { level2 } = useTerm();
   return (
@@ -175,19 +169,13 @@ export function ParcelTable({ sections, onMore, canOpenDetail }: LedgerProps) {
           </span>
           {/* `relative` keeps the absolute sr-only label inside the panel (gate G-1: it widened the page). */}
           <span role="columnheader" className={`${TH} relative`}>
-            {canOpenDetail && <span className="sr-only">{t('common.actions.open')}</span>}
+            <span className="sr-only">{t('common.actions.open')}</span>
           </span>
         </div>
       </div>
       {/* An orchard with no parcel has no section, only the header row (P:777-781, `scopedBagIds`). */}
       {sections.map((section, index) => (
-        <OrchardRows
-          key={section.farmId}
-          section={section}
-          isFirst={index === 0}
-          onMore={onMore}
-          canOpenDetail={canOpenDetail}
-        />
+        <OrchardRows key={section.farmId} section={section} isFirst={index === 0} onMore={onMore} />
       ))}
     </div>
   );
