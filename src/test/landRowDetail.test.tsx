@@ -163,6 +163,7 @@ test('D-5: a capacity in thousands is grouped', async () => {
           capacity: 43_750,
           sections: null,
           split: [],
+          losses: [],
         },
       }),
     ),
@@ -190,6 +191,7 @@ test('B-19: the section grid: two sections two columns, three or more auto-fit',
     capacity: 90,
     sections: Array.from({ length: count }, (_, index) => section(index + 1)),
     split: [],
+    losses: [],
   });
   server.use(http.get(`${v1}/parcels/:id/rows/:n`, () => HttpResponse.json({ data: body(3) })));
   open('f1k1', 1);

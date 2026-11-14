@@ -365,7 +365,15 @@
       "empty": "empty",
       "noSort": "No variety recorded — add it with <b>«Record planting»</b> above.",
       "splitCaption": "Variety breakdown",
-      "splitTail": "— row total"
+      "splitTail": "— row total",
+      "lossCaption": "Loss history",
+      "lossTail": "— records on this row",
+      "lossSplit": "— split over rows {{from}}–{{to}}",
+      "lossFilled": "→ place refilled",
+      "lossFilledOn": "→ place refilled ({{date}})",
+      "replant": "Replant",
+      "replantHint": "Replant this loss with the same variety — the old record stays in the history",
+      "voidHint": "Delete a wrongly entered loss — the live count comes back, the audit trail stays"
     },
     "history": {
       "title": "History",
@@ -2182,6 +2190,15 @@
       "pickMode": "Choose: loss or cost.",
       "mayaConfirm": "Write to cost",
       "mayaSaved": "Written off as unusable: the value went to the cost of {{place}}."
+    },
+    "rowShare": {
+      "caption": "Materials",
+      "captionTail": "— the row share, from the kvartal records",
+      "none": "No material records for this kvartal. Records are created in <b>Materials & Warehouse</b> — trellis materials are added automatically when a kvartal is created, and material taken in a work entry is tied to the kvartal too.",
+      "whole": "in kvartal {{qty}}",
+      "range": "rows {{from}}–{{to}}: {{qty}}",
+      "info": "The share is approximate (≈): a kvartal record is split over the rows by length, Anker/Gripler by row count. No separate per-row material record is kept — the fertiliser/spray history is in the",
+      "link": "Field work journal"
     }
   },
   "finance": {

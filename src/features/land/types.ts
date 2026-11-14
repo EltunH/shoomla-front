@@ -37,6 +37,7 @@ export type ParcelRowGroup = z.infer<typeof parcelRowGroupSchema>;
 export type ParcelRowList = z.infer<typeof parcelRowListSchema>;
 export type ParcelRowLine = ParcelRowList['rows'][number];
 export type ParcelRowDetail = z.infer<typeof parcelRowDetailSchema>;
+export type ParcelRowLoss = ParcelRowDetail['losses'][number];
 /** The land empty-section prompts preset the planting drawer (P:10719): that section and one row range. */
 export type PlantingPreset = { sectionIndex: number; fromRow: number; toRow: number };
 export type ParcelHistoryEntry = z.infer<typeof parcelHistoryEntrySchema>;

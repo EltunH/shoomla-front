@@ -21,7 +21,7 @@ import {
 import { apiError, ok, page } from '../respond';
 import { isLocked, locked } from './finance';
 import { FARMS, PRODUCTS } from '../fixtures';
-import { parcelFigures } from '../land';
+import { parcelFigures, parcelRows } from '../land';
 import { MACHINES } from '../machinery';
 import { VARIETIES, withCounts } from '../plantings';
 import { guard, seesMoney, userFromRequest } from '../session';
@@ -116,6 +116,13 @@ export function farmsOf(request: Request) {
   if (farmId) return FARMS.filter((farm) => farm.id === farmId);
   const scope = userFromRequest(request)?.farmIds ?? [];
   return FARMS.filter((farm) => scope.length === 0 || scope.includes(farm.id));
+}
+
+/** A kvartal of any orchard the user holds (the season orchards f4 / f5 too, which `FARMS` leaves out). */
+function parcelInScope(request: Request, parcelId: unknown) {
+  const parcel = db.parcels.find((item) => item.id === parcelId);
+  const scope = userFromRequest(request)?.farmIds ?? [];
+  return parcel && (scope.length === 0 || scope.includes(parcel.farmId)) ? parcel : null;
 }
 
 export function paged(rows: unknown[], request: Request) {
@@ -370,6 +377,77 @@ function fieldRows(farmIds: string[]) {
 }
 
 /**
+ * The backend's row share of each field record of the kvartal (AN-189, P:10792-10826). A record over its own rows is
+ * listed on those rows only and split inside them (Anker / Gripler per row, else by row length, «≈» only when the rows
+ * differ in length); a whole-kvartal record is split over the rows no same-name range covers (over all rows when they
+ * all are), always «≈». The share is rounded as the prototype prints it: whole for «ədəd» and from 100 up, else 0.1.
+ */
+function rowShares(parcel: (typeof db.parcels)[number], row: number, money: boolean) {
+  const rows = parcel.rowCount;
+  const groups = parcelRows(parcel);
+  const lengthOf = (n: number) =>
+    groups.find((group) => n >= group.fromRow && n <= group.toRow)?.lengthCm ?? 0;
+  const places = new Map(fieldRows([parcel.farmId]).map((place) => [place.id, place]));
+  const records = db.fieldMaterials.flatMap((item) => {
+    const place = places.get(item.id);
+    if (item.parcelId !== parcel.id || !place) return [];
+    return [{ item, place, isWhole: place.location === kvartalPlace(parcel.id).text }];
+  });
+  const covered = new Map<string, Set<number>>();
+  for (const { item, isWhole } of records) {
+    if (isWhole) continue;
+    const set = covered.get(item.name) ?? new Set<number>();
+    for (let n = item.fromRow; n <= item.toRow; n += 1) set.add(n);
+    covered.set(item.name, set);
+  }
+  const perRow = (name: string) => name === 'Anker' || name === 'Gripler';
+  const round = (share: number, unit: string) => {
+    const value = unit === 'ədəd' || share >= 100 ? Math.round(share) : Math.round(share * 10) / 10;
+    return Math.round(value * 1000);
+  };
+  return records.flatMap(({ item, place, isWhole }) => {
+    let base: number[];
+    let approximate: boolean;
+    if (!isWhole) {
+      if (row < item.fromRow || row > item.toRow) return [];
+      base = [];
+      for (let n = item.fromRow; n <= Math.min(item.toRow, rows); n += 1) base.push(n);
+      approximate = !perRow(item.name) && new Set(base.map(lengthOf)).size > 1;
+    } else {
+      const cover = covered.get(item.name);
+      const all = Array.from({ length: rows }, (_, index) => index + 1);
+      const uncovered = all.filter((n) => !cover?.has(n));
+      if (cover && uncovered.length > 0 && cover.has(row)) return [];
+      base = uncovered.length > 0 ? uncovered : all;
+      approximate = true;
+    }
+    const qty = item.quantityMilli / 1000;
+    const baseLength = base.reduce((sum, n) => sum + lengthOf(n), 0);
+    const share = perRow(item.name)
+      ? qty / Math.max(1, base.length)
+      : baseLength > 0
+        ? (qty * lengthOf(row)) / baseLength
+        : 0;
+    const price = item.unitPrice ?? null;
+    return [
+      {
+        recordId: item.id,
+        name: item.name,
+        unit: place.unit,
+        quantityMilli: item.quantityMilli,
+        fromRow: isWhole ? null : item.fromRow,
+        toRow: isWhole ? null : item.toRow,
+        location: place.location,
+        lossValue: money && price !== null ? Math.round((item.quantityMilli * price) / 1000) : null,
+        shareMilli: round(share, place.unit),
+        approximate,
+        note: item.note,
+      },
+    ];
+  });
+}
+
+/**
  * The «Sahədə işlək» rows as the group lists them (AN-87): one per farm and name with its backend total and record count,
  * one place line per stored record (owner Q40 a «one row per batch»; the prototype merges by place and price, P:10283).
  */
@@ -552,10 +630,8 @@ export const materialsHandlers = [
   http.get(`${v1}/parcels/:id/field-records`, ({ request, params: path }) => {
     const denied = guard(request, PARCEL_READERS);
     if (denied) return denied;
-    const parcel = db.parcels.find((item) => item.id === path.id);
-    if (!parcel || !farmsOf(request).some((farm) => farm.id === parcel.farmId)) {
-      return apiError(404, 'NOT_FOUND', 'No such parcel');
-    }
+    const parcel = parcelInScope(request, path.id);
+    if (!parcel) return apiError(404, 'NOT_FOUND', 'No such parcel');
     const money = seesMoney(request);
     const records = new Map(
       db.fieldMaterials
@@ -584,6 +660,18 @@ export const materialsHandlers = [
       }),
       request,
     );
+  }),
+
+  // NOT IN BACKEND YET (AN-189, inferred): the row card «MATERİALLAR — cərgənin payı» (P:10792-10826).
+  http.get(`${v1}/parcels/:id/rows/:n/materials`, ({ request, params: path }) => {
+    const denied = guard(request, PARCEL_READERS);
+    if (denied) return denied;
+    const parcel = parcelInScope(request, path.id);
+    const row = Number(path.n);
+    if (!parcel || !Number.isInteger(row) || row < 1 || row > parcel.rowCount) {
+      return apiError(404, 'NOT_FOUND', 'No such row');
+    }
+    return paged(rowShares(parcel, row, seesMoney(request)), request);
   }),
 
   // NOT IN BACKEND YET (AN-87, inferred): an orphan field record back to the farm's stock, or into «Yararsız» with a

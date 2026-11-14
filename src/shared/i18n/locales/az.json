@@ -365,7 +365,15 @@
       "empty": "boş",
       "noSort": "Sort qeyd olunmayıb — yuxarıdakı <b>«Əkmə qeyd et»</b> ilə daxil edilir.",
       "splitCaption": "Sort bölgüsü",
-      "splitTail": "— cərgə üzrə cəmi"
+      "splitTail": "— cərgə üzrə cəmi",
+      "lossCaption": "İtki tarixçəsi",
+      "lossTail": "— bu cərgəyə düşən qeydlər",
+      "lossSplit": "— cərgə {{from}}–{{to}} üzrə bölünüb",
+      "lossFilled": "→ yeri doldurulub",
+      "lossFilledOn": "→ yeri doldurulub ({{date}})",
+      "replant": "Yenidən əkin",
+      "replantHint": "Bu itkinin yerinə eyni sortla yenidən əkin — köhnə qeyd tarixçədə qalır",
+      "voidHint": "Yanlış yazılmış itki qeydini sil — canlı say geri qayıdır, audit izi qalır"
     },
     "history": {
       "title": "Tarixçə",
@@ -2182,6 +2190,15 @@
       "pickMode": "Seçin: ziyan, yoxsa maya.",
       "mayaConfirm": "Mayaya yaz",
       "mayaSaved": "Yararsız yazıldı — dəyər {{place}} mayasına düşdü."
+    },
+    "rowShare": {
+      "caption": "Materiallar",
+      "captionTail": "— cərgənin payı, kvartal qeydlərindən",
+      "none": "Bu kvartal üçün material qeydi yoxdur. Qeydlər <b>Materiallar & Anbar</b>-da yaranır — yeni kvartal yaradılanda trellis materialları avtomatik düşür, iş qeydində götürülən material da kvartala bağlanır.",
+      "whole": "kvartalda {{qty}}",
+      "range": "cərgə {{from}}–{{to}}: {{qty}}",
+      "info": "Pay təxminidir (≈): kvartal qeydi cərgələrə uzunluğa görə bölünür, Anker/Gripler cərgə sayına. Cərgə-cərgə ayrıca material qeydi aparılmır — gübrə/dərman sərfinin tarixi",
+      "link": "Sahə işləri jurnalındadır"
     }
   },
   "finance": {

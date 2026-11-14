@@ -1037,6 +1037,16 @@ export function parcelRowDetail(
     capacity: group?.treesPerRow ?? 0,
     sections,
     split: merge(ordered.map((record) => ({ record, trees: live.get(record.id) ?? 0 }))),
+    // P:10753-10756: losses of the kvartal's plantings whose rows a..b hold the row, in record order; no recorder
+    // name is stored by the mock (the timeline's `who` is null too).
+    losses: losses.flatMap((loss) => {
+      const record = records.find(
+        (item) => item.id === loss.plantingId && item.parcelId === parcel.id,
+      );
+      if (!record || loss.fromRow === null) return [];
+      if (row < loss.fromRow || row > (loss.toRow ?? loss.fromRow)) return [];
+      return [{ ...loss, varietyName: sortOf(record)?.name ?? '', who: null }];
+    }),
   };
 }
 

@@ -12,7 +12,7 @@ import { useParcelLabel } from '../hooks/useParcelLabel';
 import { useProductName } from '../hooks/useProductName';
 import { useSelectedRow } from '../hooks/useSelectedRow';
 import { landPermissions } from '../permissions';
-import type { Parcel, PlantingPreset } from '../types';
+import type { Parcel, ParcelRowLoss, PlantingPreset } from '../types';
 import { ArchiveParcelDialog } from './ArchiveParcelDialog';
 import { LakesCard } from './LakesCard';
 import { useCreateParcelWizard } from '../hooks/useCreateParcelWizard';
@@ -99,7 +99,22 @@ export type ParcelPlantingSlots = {
   /** `preset`: the empty-section prompts (P:10719, P:10775) open the drawer on a section and a row range. */
   onAddPlanting?: ((parcelId: string, preset?: PlantingPreset) => void) | undefined;
   varieties?: ((parcel: Parcel) => ReactNode) | undefined;
+  /**
+   * The row card loss buttons (P:722-723): «Yenidən əkin» and the void open the Əkmələr dialogs; `kvartalName` is
+   * «{product} bağı · {label}» for the replant text (P:13698).
+   */
+  onReplant?: ((loss: ParcelRowLoss, kvartalName: string) => void) | undefined;
+  onVoid?: ((loss: ParcelRowLoss) => void) | undefined;
 };
+
+/** The row card «MATERİALLAR — cərgənin payı» (P:728-753) from the materials module, like `ParcelFieldSlot`. */
+export type ParcelRowMaterialsSlot = (args: {
+  parcel: Parcel;
+  row: number;
+  farmName: string;
+  kvartalName: string;
+  canWrite: boolean;
+}) => ReactNode;
 
 /**
  * «Sahədəki materiallar» (P:584-600) from the materials module, supplied by the page layer like the plantings slots;
@@ -122,10 +137,18 @@ type ParcelDetailProps = {
   canWrite: boolean;
   plantings: ParcelPlantingSlots;
   fieldMaterials: ParcelFieldSlot | undefined;
+  rowMaterials: ParcelRowMaterialsSlot | undefined;
 };
 
 /** Every word, name and read is the parcel's own orchard's, also under «Bütün bağlar» (P:10598-10600). */
-function ParcelDetail({ parcel, scope, canWrite, plantings, fieldMaterials }: ParcelDetailProps) {
+function ParcelDetail({
+  parcel,
+  scope,
+  canWrite,
+  plantings,
+  fieldMaterials,
+  rowMaterials,
+}: ParcelDetailProps) {
   const { t } = useTranslation();
   const label = useParcelLabel(parcel.farmId)(parcel);
   const product = useProductName(parcel.farmId)(parcel.productId);
@@ -147,6 +170,7 @@ function ParcelDetail({ parcel, scope, canWrite, plantings, fieldMaterials }: Pa
     canWrite && plantings.onAddPlanting
       ? (preset?: PlantingPreset) => plantings.onAddPlanting?.(parcel.id, preset)
       : undefined;
+  const kvartalName = `${t('land.group', { product })} · ${label}`;
 
   return (
     <>
@@ -212,7 +236,7 @@ function ParcelDetail({ parcel, scope, canWrite, plantings, fieldMaterials }: Pa
             fieldMaterials={fieldMaterials?.({
               parcel,
               farmName,
-              kvartalName: `${t('land.group', { product })} · ${label}`,
+              kvartalName,
               canWrite,
             })}
           />
@@ -223,7 +247,21 @@ function ParcelDetail({ parcel, scope, canWrite, plantings, fieldMaterials }: Pa
           onAddPlanting={addPlanting ? () => addPlanting() : undefined}
         />
         {/* Auto-placed into column 1 row 2 beside the two-row rows card; after it on a phone (P:8560-8566). */}
-        {row !== null && <ParcelRowCard parcel={parcel} row={row} onAddPlanting={addPlanting} />}
+        {row !== null && (
+          <ParcelRowCard
+            parcel={parcel}
+            row={row}
+            onAddPlanting={addPlanting}
+            // Replant and void follow the land write rule and the Əkmələr one the page gives (P:722-723, I-13).
+            onReplant={
+              canWrite && plantings.onReplant
+                ? (loss) => plantings.onReplant?.(loss, kvartalName)
+                : undefined
+            }
+            onVoid={canWrite ? plantings.onVoid : undefined}
+            materials={rowMaterials?.({ parcel, row, farmName, kvartalName, canWrite })}
+          />
+        )}
       </div>
       <LakesCard farmIds={scope.map((farm) => farm.id)} />
       {dialog === 'edit' && tenure.isSuccess && (
@@ -251,6 +289,7 @@ type LoaderProps = {
   isViewOnly: boolean;
   plantings: ParcelPlantingSlots;
   fieldMaterials: ParcelFieldSlot | undefined;
+  rowMaterials: ParcelRowMaterialsSlot | undefined;
 };
 
 /**
@@ -266,6 +305,7 @@ function ParcelDetailLoader({
   isViewOnly,
   plantings,
   fieldMaterials,
+  rowMaterials,
 }: LoaderProps) {
   const { t } = useTranslation();
   const canWrite = roleCanWrite && farmId !== null;
@@ -297,6 +337,7 @@ function ParcelDetailLoader({
           canWrite={canWrite}
           plantings={plantings}
           fieldMaterials={fieldMaterials}
+          rowMaterials={rowMaterials}
         />
       )}
       {create.wizard}
@@ -309,10 +350,12 @@ export function ParcelDetailView({
   parcelId,
   plantings = {},
   fieldMaterials,
+  rowMaterials,
 }: {
   parcelId: string;
   plantings?: ParcelPlantingSlots;
   fieldMaterials?: ParcelFieldSlot;
+  rowMaterials?: ParcelRowMaterialsSlot;
 }) {
   const { role } = useCurrentUser();
   const { farm, farms } = useSelectedFarm();
@@ -326,6 +369,7 @@ export function ParcelDetailView({
       isViewOnly={moduleAccess(role, 'orchards') === 'view' || !canWrite}
       plantings={plantings}
       fieldMaterials={fieldMaterials}
+      rowMaterials={rowMaterials}
     />
   );
 }

@@ -1,12 +1,12 @@
-import { MoveHorizontal, Package, Sprout } from 'lucide-react';
-import type { CSSProperties } from 'react';
+import { MoveHorizontal, Package, Sprout, Trash2 } from 'lucide-react';
+import type { CSSProperties, ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useTerm } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
-import { formatMetres, formatNumber, formatOrdinalAz } from '@/shared/lib/format';
+import { formatDateLong, formatMetres, formatNumber, formatOrdinalAz } from '@/shared/lib/format';
 import { Card, ErrorState, ListSkeleton } from '@/shared/ui';
 import { useParcelRowQuery } from '../api/useLandQueries';
-import type { Parcel, ParcelRowDetail, PlantingPreset } from '../types';
+import type { Parcel, ParcelRowDetail, ParcelRowLoss, PlantingPreset } from '../types';
 
 type Variety = ParcelRowDetail['split'][number];
 
@@ -22,9 +22,9 @@ function Dot({ color }: { color: string | null }) {
   );
 }
 
-function Caption({ head, tail }: { head: string; tail: string }) {
+function Caption({ head, tail, className }: { head: string; tail: string; className?: string }) {
   return (
-    <p className={CAPTION}>
+    <p className={cn(CAPTION, className)}>
       <span>{head.toLocaleUpperCase('az')}</span>{' '}
       <span className="font-medium text-disabled">{tail}</span>
     </p>
@@ -67,14 +67,97 @@ function SortChip({ variety }: { variety: Variety }) {
   );
 }
 
+type LossHandler = ((loss: ParcelRowLoss) => void) | undefined;
+
+/** «İTKİ TARİXÇƏSİ» (P:716-727, P:10756-10758); the buttons as Əkmələr › Tarixçə (PlantingHistory, Q58 a). */
+function LossHistory({
+  losses,
+  onReplant,
+  onVoid,
+}: {
+  losses: ParcelRowLoss[];
+  onReplant: LossHandler;
+  onVoid: LossHandler;
+}) {
+  const { t } = useTranslation();
+  if (losses.length === 0) return null;
+  return (
+    <>
+      <Caption
+        head={t('land.rowCard.lossCaption')}
+        tail={t('land.rowCard.lossTail')}
+        className="mb-[5px]"
+      />
+      <ul className="mb-[15px] flex flex-col gap-1">
+        {losses.map((loss) => {
+          const split =
+            loss.fromRow !== null && loss.toRow !== null && loss.toRow > loss.fromRow
+              ? ` ${t('land.rowCard.lossSplit', { from: loss.fromRow, to: loss.toRow })}`
+              : '';
+          const isFilled = loss.filledByPlantingId !== null || loss.filledOn !== null;
+          const filled = !isFilled
+            ? ''
+            : ` ${
+                loss.filledOn === null
+                  ? t('land.rowCard.lossFilled')
+                  : t('land.rowCard.lossFilledOn', { date: formatDateLong(loss.filledOn) })
+              }`;
+          const text =
+            [
+              `−${formatNumber(loss.qty)} ${loss.varietyName}${split}`,
+              loss.reason,
+              formatDateLong(loss.lossDate),
+              ...(loss.who ? [loss.who] : []),
+            ].join(' · ') + filled;
+          // A filled loss has nothing to replant or void; a move is not a loss (Q58 a, AN-36).
+          const isOpen = !isFilled && loss.movedToParcelId === null;
+          return (
+            <li key={loss.id} data-testid="row-loss" className="flex flex-wrap items-center gap-2">
+              <span className="min-w-[180px] flex-1 text-[11.5px] leading-[1.5] text-danger-strong tnum">
+                {text}
+              </span>{' '}
+              {isOpen && onReplant && (
+                <button
+                  type="button"
+                  onClick={() => onReplant(loss)}
+                  title={t('land.rowCard.replantHint')}
+                  className="inline-flex flex-none items-center gap-[5px] rounded-[7px] border border-brand-200 bg-brand-50 px-[10px] py-[3px] text-[11px] font-bold text-brand-700 pointer-coarse:min-h-11"
+                >
+                  <Sprout aria-hidden className="size-3" />
+                  {t('land.rowCard.replant')}
+                </button>
+              )}
+              {isOpen && onVoid && (
+                <button
+                  type="button"
+                  onClick={() => onVoid(loss)}
+                  title={t('land.rowCard.voidHint')}
+                  aria-label={t('land.rowCard.voidHint')}
+                  className="inline-flex flex-none items-center rounded-[7px] border border-danger-border bg-surface px-2 py-[3px] text-danger pointer-coarse:min-h-11"
+                >
+                  <Trash2 aria-hidden className="size-3" />
+                </button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  );
+}
+
 function RowDetail({
   detail,
   term,
   onAddPlanting,
+  onReplant,
+  onVoid,
 }: {
   detail: ParcelRowDetail;
   term: string;
   onAddPlanting: ((preset: PlantingPreset) => void) | undefined;
+  onReplant: LossHandler;
+  onVoid: LossHandler;
 }) {
   const { t } = useTranslation();
   const lower = term.toLocaleLowerCase('az');
@@ -215,6 +298,7 @@ function RowDetail({
           </div>
         </>
       )}
+      <LossHistory losses={detail.losses} onReplant={onReplant} onVoid={onVoid} />
     </>
   );
 }
@@ -227,10 +311,17 @@ export function ParcelRowCard({
   parcel,
   row,
   onAddPlanting,
+  onReplant,
+  onVoid,
+  materials,
 }: {
   parcel: Parcel;
   row: number;
   onAddPlanting: ((preset: PlantingPreset) => void) | undefined;
+  onReplant: LossHandler;
+  onVoid: LossHandler;
+  /** «MATERİALLAR — cərgənin payı» from the materials module (page slot). */
+  materials: ReactNode;
 }) {
   const { t } = useTranslation();
   const { level3 } = useTerm(parcel.farmId);
@@ -247,7 +338,16 @@ export function ParcelRowCard({
       {query.isPending && <ListSkeleton rows={3} />}
       {query.isError && <ErrorState error={query.error} onRetry={() => void query.refetch()} />}
       {query.isSuccess && (
-        <RowDetail detail={query.data} term={level3} onAddPlanting={onAddPlanting} />
+        <>
+          <RowDetail
+            detail={query.data}
+            term={level3}
+            onAddPlanting={onAddPlanting}
+            onReplant={onReplant}
+            onVoid={onVoid}
+          />
+          {materials}
+        </>
       )}
     </Card>
   );

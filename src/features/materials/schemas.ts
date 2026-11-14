@@ -127,6 +127,18 @@ export const parcelFieldRecordSchema = z.object({
   lossValue: z.number().int().nullable(),
 });
 
+/**
+ * One line of the row card «MATERİALLAR — cərgənin payı» (AN-189, inferred `GET /v1/parcels/{id}/rows/{n}/materials`,
+ * P:10792-10826): the stored record (the dialogs move the WHOLE record, P:10807) with the backend's row share.
+ * `shareMilli` is already rounded (whole for «ədəd» and from 100 up, else to 0.1); `approximate` is the «≈»;
+ * rows null = a whole-kvartal record («kvartalda …»), else the record's own range («cərgə a–b: …»).
+ */
+export const parcelRowMaterialSchema = parcelFieldRecordSchema.extend({
+  shareMilli: z.number().int(),
+  approximate: z.boolean(),
+  note: z.string().nullable(),
+});
+
 /** `POST /v1/materials/field/{id}/return|write-off` (AN-87, inferred): what moved. */
 export const fieldMoveSchema = z.object({ quantityMilli: z.number().int(), unit: z.string() });
 

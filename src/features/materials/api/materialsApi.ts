@@ -7,6 +7,7 @@ import {
   machineMirrorSchema,
   materialBatchSchema,
   parcelFieldRecordSchema,
+  parcelRowMaterialSchema,
   priceOverrideResultSchema,
   purchasePreviewSchema,
   purchaseSchema,
@@ -54,6 +55,9 @@ export const materialKeys = {
   /** Under the farm key, so every field move of the farm re-reads it. */
   parcelField: (farmId: string, parcelId: string) =>
     [...materialKeys.farm(farmId), 'parcel-field', parcelId] as const,
+  /** Under the farm key too: a field move re-reads the row shares. */
+  parcelRow: (farmId: string, parcelId: string, row: number) =>
+    [...materialKeys.farm(farmId), 'parcel-row', parcelId, row] as const,
   batches: (farmId: FarmScope, filters: BatchFilters) =>
     [...materialKeys.farm(farmId), 'batches', filters] as const,
   disposals: (farmId: FarmScope) => [...materialKeys.farm(farmId), 'disposals'] as const,
@@ -73,6 +77,14 @@ export const materialsApi = {
     apiAllPages(
       `/parcels/${encodeURIComponent(parcelId)}/field-records`,
       parcelFieldRecordSchema,
+      {},
+      signal,
+    ),
+  /** The row share of the kvartal's field records (AN-189, inferred path). */
+  parcelRow: (parcelId: string, row: number, signal?: AbortSignal) =>
+    apiAllPages(
+      `/parcels/${encodeURIComponent(parcelId)}/rows/${String(row)}/materials`,
+      parcelRowMaterialSchema,
       {},
       signal,
     ),

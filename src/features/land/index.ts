@@ -8,7 +8,11 @@ export { landKeys } from './api/landApi';
 export { useParcelLabel } from './hooks/useParcelLabel';
 export { useProductName } from './hooks/useProductName';
 export { LandView } from './components/LandView';
-export { ParcelDetailView, type ParcelPlantingSlots } from './components/ParcelDetailView';
+export {
+  ParcelDetailView,
+  type ParcelPlantingSlots,
+  type ParcelRowMaterialsSlot,
+} from './components/ParcelDetailView';
 export {
   irrigationSchema,
   leasePaySchema,
@@ -25,6 +29,7 @@ export type {
   ParcelPreviewRequest,
   ParcelRowGroup,
   ParcelRowList,
+  ParcelRowLoss,
   ParcelStatus,
   ParcelTenure,
   Product,

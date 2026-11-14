@@ -1252,3 +1252,11 @@ proto|app [width]`).
   row card chip «boş — əkmə qeyd et» fills that section on this row only), Q125 a (view roles and «Bütün bağlar»
   keep the empty-section / «sortsuz» text without the write part), Q126 a (a hard delete toasts «{product} bağı ·
   {label} silindi.»).
+
+### Q127 - S3 B16c: the row material share with the decimal comma or the prototype's dot
+
+- Added 2026-11-14 (session 27, found while building B16c). The row card «MATERİALLAR — cərgənin payı» prints a share
+  under 100 with one decimal; the prototype writes it with `String(qn)`, so a dot: «Tros ≈ 14.3 metr» (P:10821,
+  P:10826; map `wiki/prototype/Land Row Detail Logic.md` §5). Every other number in the app (and the prototype's own
+  `thou` / money) uses the decimal comma. Choices: a) the comma, as the rest of the app («≈ 14,3 metr»); b) the dot, as
+  the prototype on this line only. Default: a (built). Row: inventory land-row-detail-b16c I-9.

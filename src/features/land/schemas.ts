@@ -206,6 +206,28 @@ export const parcelRowDetailSchema = z.object({
     )
     .nullable(),
   split: z.array(rowVarietySchema),
+  /**
+   * «İTKİ TARİXÇƏSİ» (P:716-727, P:10750-10758): the losses of this kvartal's plantings whose rows cover the row, in
+   * record order, moves included (AN-36). The planting loss shape (S5:37) plus the sort name and the recorder.
+   */
+  losses: z.array(
+    z.object({
+      id: z.string(),
+      plantingId: z.string(),
+      varietyName: z.string(),
+      qty: z.number().int(),
+      reason: z.string(),
+      lossDate: z.string(),
+      fromRow: z.number().int().nullable(),
+      toRow: z.number().int().nullable(),
+      filledByPlantingId: z.string().nullable(),
+      filledOn: z.string().nullable(),
+      movedToParcelId: z.string().nullable(),
+      /** The recorder's name; null when the backend has none. */
+      who: z.string().nullable(),
+      createdAt: z.string(),
+    }),
+  ),
 });
 
 /** Land audit row (backend `parcel_history`, inferred names): the structure events of the AN-183 timeline. */

@@ -1,10 +1,17 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useParams } from 'react-router';
 import { canSee, useCurrentUser } from '@/features/auth';
 import { useSelectedFarm } from '@/features/farm-scope';
-import { ParcelDetailView } from '@/features/land';
-import { ParcelFieldMaterials } from '@/features/materials';
-import { ParcelVarieties, plantingPermissions, usePlantingDrawer } from '@/features/plantings';
+import { ParcelDetailView, type ParcelRowLoss } from '@/features/land';
+import { ParcelFieldMaterials, ParcelRowMaterials } from '@/features/materials';
+import {
+  LossVoidDialog,
+  ParcelVarieties,
+  plantingPermissions,
+  ReplantDialog,
+  usePlantingDrawer,
+} from '@/features/plantings';
 import { MODULE_PATHS } from '@/shared/config/routes';
 
 export function ParcelPage() {
@@ -13,6 +20,9 @@ export function ParcelPage() {
   const { role } = useCurrentUser();
   const { farmId } = useSelectedFarm();
   const plantingDrawer = usePlantingDrawer(farmId);
+  // The row card's loss buttons open the Əkmələr dialogs (P:722-723, owner Q57 a / OQ-36).
+  const [replant, setReplant] = useState<{ loss: ParcelRowLoss; kvartalName: string } | null>(null);
+  const [voiding, setVoiding] = useState<ParcelRowLoss | null>(null);
   if (!parcelId) return <Navigate to={MODULE_PATHS.orchards} replace />;
 
   // The page wires plantings into the land detail, so neither feature imports the other in a cycle.
@@ -31,6 +41,10 @@ export function ParcelPage() {
           onAddPlanting: canPlant
             ? (id, preset) => plantingDrawer.openCreate(id, preset)
             : undefined,
+          onReplant: canPlant
+            ? (loss, kvartalName) => setReplant({ loss, kvartalName })
+            : undefined,
+          onVoid: canPlant ? setVoiding : undefined,
           varieties: (parcel) => (
             <ParcelVarieties
               farmId={parcel.farmId}
@@ -50,8 +64,35 @@ export function ParcelPage() {
             canWrite={canWrite}
           />
         )}
+        rowMaterials={({ parcel, row, farmName, kvartalName, canWrite }) => (
+          <ParcelRowMaterials
+            farmId={parcel.farmId}
+            parcelId={parcel.id}
+            row={row}
+            farmName={farmName}
+            kvartalName={kvartalName}
+            canWrite={canWrite}
+          />
+        )}
       />
       {plantingDrawer.drawer}
+      {replant && farmId !== null && (
+        <ReplantDialog
+          farmId={farmId}
+          loss={replant.loss}
+          varietyName={replant.loss.varietyName}
+          parcelName={replant.kvartalName}
+          onClose={() => setReplant(null)}
+        />
+      )}
+      {voiding && farmId !== null && (
+        <LossVoidDialog
+          farmId={farmId}
+          loss={voiding}
+          varietyName={voiding.varietyName}
+          onClose={() => setVoiding(null)}
+        />
+      )}
     </>
   );
 }
