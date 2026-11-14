@@ -75,6 +75,16 @@ export type ParcelPlantingSlots = {
   varieties?: ((parcel: Parcel) => ReactNode) | undefined;
 };
 
+/**
+ * «Sahədəki materiallar» (P:584-600) from the materials module, supplied by the page layer like the plantings slots;
+ * `canWrite` is the land write rule of this view (a writer inside one orchard).
+ */
+export type ParcelFieldSlot = (args: {
+  parcel: Parcel;
+  farmName: string;
+  canWrite: boolean;
+}) => ReactNode;
+
 type Scope = { id: string; name: string }[];
 
 type ParcelDetailProps = {
@@ -83,10 +93,11 @@ type ParcelDetailProps = {
   scope: Scope;
   canWrite: boolean;
   plantings: ParcelPlantingSlots;
+  fieldMaterials: ParcelFieldSlot | undefined;
 };
 
 /** Every word, name and read is the parcel's own orchard's, also under «Bütün bağlar» (P:10598-10600). */
-function ParcelDetail({ parcel, scope, canWrite, plantings }: ParcelDetailProps) {
+function ParcelDetail({ parcel, scope, canWrite, plantings, fieldMaterials }: ParcelDetailProps) {
   const { t } = useTranslation();
   const label = useParcelLabel(parcel.farmId)(parcel);
   const product = useProductName(parcel.farmId)(parcel.productId);
@@ -158,6 +169,7 @@ function ParcelDetail({ parcel, scope, canWrite, plantings }: ParcelDetailProps)
             parcel={parcel}
             tenure={tenure.data}
             varieties={plantings.varieties?.(parcel)}
+            fieldMaterials={fieldMaterials?.({ parcel, farmName, canWrite })}
           />
           <ParcelHistory parcel={parcel} />
         </Card>
@@ -188,6 +200,7 @@ type LoaderProps = {
   roleCanWrite: boolean;
   isViewOnly: boolean;
   plantings: ParcelPlantingSlots;
+  fieldMaterials: ParcelFieldSlot | undefined;
 };
 
 /**
@@ -202,6 +215,7 @@ function ParcelDetailLoader({
   roleCanWrite,
   isViewOnly,
   plantings,
+  fieldMaterials,
 }: LoaderProps) {
   const { t } = useTranslation();
   const canWrite = roleCanWrite && farmId !== null;
@@ -227,7 +241,13 @@ function ParcelDetailLoader({
       ) : query.isError ? (
         <ErrorState error={query.error} onRetry={() => void query.refetch()} />
       ) : (
-        <ParcelDetail parcel={query.data} scope={scope} canWrite={canWrite} plantings={plantings} />
+        <ParcelDetail
+          parcel={query.data}
+          scope={scope}
+          canWrite={canWrite}
+          plantings={plantings}
+          fieldMaterials={fieldMaterials}
+        />
       )}
       {create.wizard}
     </>
@@ -238,9 +258,11 @@ function ParcelDetailLoader({
 export function ParcelDetailView({
   parcelId,
   plantings = {},
+  fieldMaterials,
 }: {
   parcelId: string;
   plantings?: ParcelPlantingSlots;
+  fieldMaterials?: ParcelFieldSlot;
 }) {
   const { role } = useCurrentUser();
   const { farm, farms } = useSelectedFarm();
@@ -253,6 +275,7 @@ export function ParcelDetailView({
       roleCanWrite={canWrite}
       isViewOnly={moduleAccess(role, 'orchards') === 'view' || !canWrite}
       plantings={plantings}
+      fieldMaterials={fieldMaterials}
     />
   );
 }

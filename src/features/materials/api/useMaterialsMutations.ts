@@ -7,7 +7,7 @@ import type {
   PriceOverrideRequest,
   StocktakeRequest,
 } from '../types';
-import { materialKeys, materialsApi } from './materialsApi';
+import { materialKeys, materialsApi, type FieldMoveExtra } from './materialsApi';
 
 /**
  * Re-reads the farm's materials and the «Bütün bağlar» total after a write that succeeded, or failed with `status`
@@ -89,16 +89,20 @@ export function useTransferMutation(fromFarmId: string) {
 }
 
 /**
- * «anbara qaytar» / «ziyan yaz» of an orphan field record (AN-87, P:10247-10280): the stock, the field group and the
- * Ziyan journal re-read.
+ * «anbara qaytar» / «ziyan yaz» of a field record (AN-87 orphans, AN-182 from the kvartal, P:10247-10280): the stock,
+ * the field group, the kvartal's records and the Ziyan journal re-read.
  */
-export function useFieldMoveMutation(farmId: string, action: 'RETURN' | 'WRITE_OFF') {
+export function useFieldMoveMutation(
+  farmId: string,
+  action: 'RETURN' | 'WRITE_OFF',
+  extra: FieldMoveExtra = {},
+) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ id, quantityMilli }: { id: string; quantityMilli: number | null }) =>
       action === 'RETURN'
-        ? materialsApi.fieldReturn(id, quantityMilli)
-        : materialsApi.fieldWriteOff(id, quantityMilli),
+        ? materialsApi.fieldReturn(id, quantityMilli, extra)
+        : materialsApi.fieldWriteOff(id, quantityMilli, extra),
     onSettled: () =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: materialKeys.farm(farmId) }),

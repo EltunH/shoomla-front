@@ -172,10 +172,17 @@ type ParcelAttributesProps = {
   tenure: ParcelTenure | undefined;
   /** «Sortlar» value from the plantings module (page slot); omitted for roles without plantings. */
   varieties?: ReactNode;
+  /** «Sahədəki materiallar» from the materials module (page slot, AN-182), under the material note (P:584). */
+  fieldMaterials?: ReactNode;
 };
 
 /** Attribute grid of the kvartal card (LAND_SPEC 2.2): stored inputs and backend figures, formatted only. */
-export function ParcelAttributes({ parcel, tenure, varieties }: ParcelAttributesProps) {
+export function ParcelAttributes({
+  parcel,
+  tenure,
+  varieties,
+  fieldMaterials,
+}: ParcelAttributesProps) {
   const { t } = useTranslation();
   const { level3 } = useTerm(parcel.farmId);
   const landowners = usePartyPickerQuery(parcel.farmId, 'LANDOWNER');
@@ -263,6 +270,7 @@ export function ParcelAttributes({ parcel, tenure, varieties }: ParcelAttributes
           <span className="text-[12px] leading-[1.5] text-warning-ink">{parcel.materialNote}</span>
         </div>
       )}
+      {fieldMaterials}
       {parcel.rowGroups.length > 1 && (
         // 13px under the block above, a 1px rule and 12px inside (P:602; land note gate G-1).
         <div data-row-groups className="-mt-px border-t border-divider pt-3">

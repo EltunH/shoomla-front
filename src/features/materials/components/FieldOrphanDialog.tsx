@@ -28,16 +28,19 @@ export function FieldOrphanDialog({
   farmName,
   action,
   orphan,
+  source,
   onClose,
 }: {
   farmId: string;
   farmName: string;
   action: 'RETURN' | 'WRITE_OFF';
   orphan: FieldOrphan;
+  /** 'PARCEL': opened from the kvartal detail, any record moves (AN-182). */
+  source?: 'PARCEL';
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const move = useFieldMoveMutation(farmId, action);
+  const move = useFieldMoveMutation(farmId, action, source ? { source } : {});
   const inFlight = useInFlight();
   const isReturn = action === 'RETURN';
   const [qty, setQty] = useState(String(orphan.quantityMilli / MILLI));

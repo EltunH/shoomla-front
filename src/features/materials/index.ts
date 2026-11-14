@@ -1,6 +1,7 @@
 export { materialKeys } from './api/materialsApi';
 export { useCatalogQuery, useStockQuery } from './api/useMaterialsQueries';
 export { MaterialsView } from './components/MaterialsView';
+export { ParcelFieldMaterials } from './components/ParcelFieldMaterials';
 export { materialPermissions } from './permissions';
 export type {
   BatchFilters,

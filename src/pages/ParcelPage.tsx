@@ -3,6 +3,7 @@ import { Navigate, useParams } from 'react-router';
 import { canSee, useCurrentUser } from '@/features/auth';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { ParcelDetailView } from '@/features/land';
+import { ParcelFieldMaterials } from '@/features/materials';
 import { ParcelVarieties, plantingPermissions, usePlantingDrawer } from '@/features/plantings';
 import { MODULE_PATHS } from '@/shared/config/routes';
 
@@ -36,6 +37,16 @@ export function ParcelPage() {
             />
           ),
         }}
+        // A land cell from the materials module: every role that reads the detail sees the list, also without the
+        // Materiallar module (prototype P:584-600, qa-aqronom live; AN-182).
+        fieldMaterials={({ parcel, farmName, canWrite }) => (
+          <ParcelFieldMaterials
+            farmId={parcel.farmId}
+            parcelId={parcel.id}
+            farmName={farmName}
+            canWrite={canWrite}
+          />
+        )}
       />
       {plantingDrawer.drawer}
     </>

@@ -111,6 +111,22 @@ export const fieldRowSchema = z.object({
   ),
 });
 
+/**
+ * One stored «sahədə» record of a kvartal (AN-182, inferred `GET /v1/parcels/{id}/field-records`): rows null when it
+ * covers the whole kvartal; `location` is the backend's place text for the dialogs.
+ */
+export const parcelFieldRecordSchema = z.object({
+  recordId: z.string(),
+  name: z.string(),
+  unit: z.string(),
+  quantityMilli: z.number().int(),
+  fromRow: z.number().int().nullable(),
+  toRow: z.number().int().nullable(),
+  location: z.string(),
+  /** The full qty × the stored price; null without a price or money. */
+  lossValue: z.number().int().nullable(),
+});
+
 /** `POST /v1/materials/field/{id}/return|write-off` (AN-87, inferred): what moved. */
 export const fieldMoveSchema = z.object({ quantityMilli: z.number().int(), unit: z.string() });
 

@@ -6,6 +6,7 @@ import {
   fieldRowSchema,
   machineMirrorSchema,
   materialBatchSchema,
+  parcelFieldRecordSchema,
   priceOverrideResultSchema,
   purchasePreviewSchema,
   purchaseSchema,
@@ -30,6 +31,9 @@ import type {
 /** Farm of the request; null = «Bütün bağlar»: no `farmId`, the org total of the user's farms (AN-92). */
 type FarmScope = string | null;
 
+/** The kvartal detail's move of any record (AN-182). */
+export type FieldMoveExtra = { source?: 'PARCEL' };
+
 const farmQuery = (farmId: FarmScope): Record<string, string> => (farmId ? { farmId } : {});
 
 function batchQuery(farmId: FarmScope, filters: BatchFilters): Record<string, string> {
@@ -47,6 +51,9 @@ export const materialKeys = {
   stock: (farmId: FarmScope) => [...materialKeys.farm(farmId), 'stock'] as const,
   summary: (farmId: FarmScope) => [...materialKeys.farm(farmId), 'summary'] as const,
   field: (farmId: FarmScope) => [...materialKeys.farm(farmId), 'field'] as const,
+  /** Under the farm key, so every field move of the farm re-reads it. */
+  parcelField: (farmId: string, parcelId: string) =>
+    [...materialKeys.farm(farmId), 'parcel-field', parcelId] as const,
   batches: (farmId: FarmScope, filters: BatchFilters) =>
     [...materialKeys.farm(farmId), 'batches', filters] as const,
   disposals: (farmId: FarmScope) => [...materialKeys.farm(farmId), 'disposals'] as const,
@@ -61,17 +68,28 @@ export const materialsApi = {
   /** «Sahədə işlək» records (AN-87, inferred path). */
   field: (farmId: FarmScope, signal?: AbortSignal) =>
     apiAllPages('/materials/field', fieldRowSchema, farmQuery(farmId), signal),
-  /** An orphan field record back to stock (AN-87, inferred path); null = all of it. */
-  fieldReturn: (id: string, quantityMilli: number | null) =>
+  /** The field records of one kvartal (AN-182, inferred path). */
+  parcelField: (parcelId: string, signal?: AbortSignal) =>
+    apiAllPages(
+      `/parcels/${encodeURIComponent(parcelId)}/field-records`,
+      parcelFieldRecordSchema,
+      {},
+      signal,
+    ),
+  /**
+   * A field record back to stock; null = all of it. An orphan from Materiallar (AN-87), any record from the kvartal
+   * detail with `source` (AN-182, inferred).
+   */
+  fieldReturn: (id: string, quantityMilli: number | null, extra: FieldMoveExtra = {}) =>
     apiRequest(`/materials/field/${encodeURIComponent(id)}/return`, fieldMoveSchema, {
       method: 'POST',
-      body: { quantityMilli },
+      body: { quantityMilli, ...extra },
     }),
-  /** An orphan field record into «Yararsız» with a Ziyan row (AN-87, inferred path). */
-  fieldWriteOff: (id: string, quantityMilli: number | null) =>
+  /** A field record into «Yararsız» with a Ziyan row (AN-87; from the kvartal AN-182, inferred path). */
+  fieldWriteOff: (id: string, quantityMilli: number | null, extra: FieldMoveExtra = {}) =>
     apiRequest(`/materials/field/${encodeURIComponent(id)}/write-off`, fieldMoveSchema, {
       method: 'POST',
-      body: { quantityMilli },
+      body: { quantityMilli, ...extra },
     }),
   /** Card and strip figures (AN-78, inferred path). */
   summary: (farmId: FarmScope, signal?: AbortSignal) =>

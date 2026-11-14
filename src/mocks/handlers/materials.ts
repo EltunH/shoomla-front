@@ -36,7 +36,13 @@ export const READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'OPER
 const FINANCE_READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'VIEWER'];
 export const WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
 
-const fieldMoveBody = z.object({ quantityMilli: z.number().int().nonnegative().nullish() });
+const fieldMoveBody = z.object({
+  quantityMilli: z.number().int().nonnegative().nullish(),
+  /** From the kvartal detail (AN-182): any record of the kvartal moves, not only an orphan. */
+  source: z.literal('PARCEL').optional(),
+});
+/** Every role that reads the land detail reads its field records (AN-182, AN-178). */
+const PARCEL_READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'VIEWER', 'AGRONOMIST'];
 const purchaseBody = z.object({
   farmId: z.string(),
   materialId: z.string(),
@@ -539,6 +545,45 @@ export const materialsHandlers = [
     );
   }),
 
+  // NOT IN BACKEND YET (AN-182, inferred): the kvartal detail «Sahədəki materiallar» (P:10707-10713), one item per
+  // stored record of the parcel, its rows or null for the whole kvartal (the `fieldRows` place rule).
+  http.get(`${v1}/parcels/:id/field-records`, ({ request, params: path }) => {
+    const denied = guard(request, PARCEL_READERS);
+    if (denied) return denied;
+    const parcel = db.parcels.find((item) => item.id === path.id);
+    if (!parcel || !farmsOf(request).some((farm) => farm.id === parcel.farmId)) {
+      return apiError(404, 'NOT_FOUND', 'No such parcel');
+    }
+    const money = seesMoney(request);
+    const records = new Map(
+      db.fieldMaterials
+        .filter((item) => item.parcelId === parcel.id)
+        .map((item) => [item.id, item]),
+    );
+    return paged(
+      fieldRows([parcel.farmId]).flatMap((place) => {
+        const item = records.get(place.id);
+        if (!item) return [];
+        const isWhole = place.location === kvartalPlace(parcel.id).text;
+        const price = item.unitPrice ?? null;
+        return [
+          {
+            recordId: item.id,
+            name: item.name,
+            unit: place.unit,
+            quantityMilli: item.quantityMilli,
+            fromRow: isWhole ? null : item.fromRow,
+            toRow: isWhole ? null : item.toRow,
+            location: place.location,
+            lossValue:
+              money && price !== null ? Math.round((item.quantityMilli * price) / 1000) : null,
+          },
+        ];
+      }),
+      request,
+    );
+  }),
+
   // NOT IN BACKEND YET (AN-87, inferred): an orphan field record back to the farm's stock, or into «Yararsız» with a
   // Ziyan row (P:10247-10280). Empty or 0 kq = all of it; the cut record keeps the rest.
   http.post(`${v1}/materials/field/:id/:action`, async ({ request, params: path }) => {
@@ -555,7 +600,7 @@ export const materialsHandlers = [
       return apiError(404, 'NOT_FOUND', 'No such field record');
     }
     const row = fieldRows([parcel.farmId]).find((item) => item.id === record.id);
-    if (!row?.isOrphan)
+    if (!row || (!row.isOrphan && body.data.source !== 'PARCEL'))
       return apiError(409, 'STALE_UPDATE', 'The record still points to existing rows');
     // Within 0.004 of the whole moves the whole record (`q <= rem + 0.004`, P:10255, P:10273).
     const asked = body.data.quantityMilli || record.quantityMilli;

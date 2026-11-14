@@ -2119,6 +2119,14 @@
         "quantity": "Miqdar 0-dan böyük olmalı və mövcud qalıqdan çox olmamalıdır.",
         "noMaterial": "Qəbul edən bağın kataloqunda bu material yoxdur — əvvəl Reyestrdə əlavə edin."
       }
+    },
+    "parcelField": {
+      "head": "Sahədəki materiallar · {{n}} qeyd",
+      "hint": "Salamat material → «Anbara qaytar». Qırılıb/korlanıb → «Yararsız» (ziyan, yoxsa maya — hər dəfə soruşulur). Miqdarı qismən yazmaq olar.",
+      "whole": "bütün kvartal",
+      "rows": "cərgə {{from}}–{{to}}",
+      "return": "Anbara qaytar",
+      "unusable": "Yararsız"
     }
   },
   "finance": {

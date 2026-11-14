@@ -2119,6 +2119,14 @@
         "quantity": "The quantity must be above 0 and not more than the stock available.",
         "noMaterial": "The receiving orchard’s catalogue does not have this material — add it in the Registry first."
       }
+    },
+    "parcelField": {
+      "head": "Materials in the field · {{n}} records",
+      "hint": "Sound material → «Return to stock». Broken or spoiled → «Unusable» (loss or cost, asked every time). A part of the quantity can be written.",
+      "whole": "whole block",
+      "rows": "rows {{from}}–{{to}}",
+      "return": "Return to stock",
+      "unusable": "Unusable"
     }
   },
   "finance": {
