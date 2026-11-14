@@ -1,8 +1,10 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
 import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
+import { todayIso } from '@/features/field-work/format';
+import { db } from '@/mocks/db';
 import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
@@ -197,4 +199,91 @@ test('FW-19b B-7: a refused cancel (403) shows the error and keeps the dialog', 
       within(dialog).getByRole('button', { name: t('fieldWork.cancel.submit') }),
     ).toBeEnabled(),
   );
+});
+
+// FW-19c: the attendance tab for Baxış and Aqronom, view only (docs/inventory/drafts/fieldwork-attendance-viewers.md).
+async function openAttendanceAs(email: string) {
+  signInAs(email);
+  const app = renderApp(MODULE_PATHS.fieldWork);
+  await findJournal();
+  const tab = screen.getByRole('button', { name: t('fieldWork.tabs.attendance') });
+  await app.user.click(tab);
+  return { ...app, tab };
+}
+const crewCard = async () =>
+  (await screen.findByRole('heading', { name: t('fieldWork.attendance.crewTitle') })).closest(
+    'section',
+  )!;
+const toOctober = () =>
+  fireEvent.change(screen.getByLabelText(t('fieldWork.attendance.month')), {
+    target: { value: '2026-10' },
+  });
+
+test.each(['baxis@shoomla.az', AQRONOM])(
+  'FW-19c B-1, B-2: %s opens the tab: today card, month sheet, no write, no approve',
+  async (email) => {
+    const { tab } = await openAttendanceAs(email);
+    expect(tab).toBeEnabled();
+    expect(tab).toHaveAttribute('aria-pressed', 'true');
+    expect(await screen.findByText(t('fieldWork.attendance.todayTitle'))).toBeInTheDocument();
+    expect(screen.getByLabelText(t('fieldWork.attendance.month'))).toBeInTheDocument();
+    expect(await crewCard()).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: t('fieldWork.attendance.write') }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: t('fieldWork.attendance.approve') }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  },
+);
+
+test('FW-19c B-3 (Q122 a): a view role reads «Bu gün hələ yazılmayıb» without the button name', async () => {
+  db.attendanceDays = db.attendanceDays.filter((item) => item.day !== todayIso());
+  await openAttendanceAs('baxis@shoomla.az');
+  expect(await screen.findByText(t('fieldWork.attendance.todayEmptyView'))).toBeInTheDocument();
+  expect(screen.queryByText(t('fieldWork.attendance.todayEmpty'))).not.toBeInTheDocument();
+});
+
+test('FW-19c B-4: a pending day shows the badge to Baxış', async () => {
+  await openAttendanceAs('baxis@shoomla.az');
+  expect(
+    await screen.findByText(t('fieldWork.attendance.pendingBadge', { count: 1 })),
+  ).toBeInTheDocument();
+});
+
+test('FW-19c I-6: the sheet shows Baxış the ₼ sums', async () => {
+  await openAttendanceAs('baxis@shoomla.az');
+  toOctober();
+  await waitFor(async () => expect((await crewCard()).textContent).toMatch(/₼/));
+});
+
+test('FW-19c I-6 (Q120 a): the sheet hides the ₼ sums from the Aqronom', async () => {
+  await openAttendanceAs(AQRONOM);
+  toOctober();
+  const card = await crewCard();
+  await within(card).findAllByText(/adam-gün/);
+  expect(card.textContent).not.toMatch(/₼/);
+});
+
+test('FW-19c B-6: a staff row opens the staff month', async () => {
+  const { user } = await openAttendanceAs('baxis@shoomla.az');
+  toOctober();
+  const staff = (
+    await screen.findByRole('heading', { name: t('fieldWork.attendance.staffTitle') })
+  ).closest('section')!;
+  await user.click(await within(staff).findByRole('button', { name: /Elşən Quliyev/ }));
+  expect(await screen.findByRole('dialog', { name: 'Elşən Quliyev' })).toBeInTheDocument();
+});
+
+test('FW-19c B-7: a failed day read shows the error state', async () => {
+  server.use(
+    http.get(`${v1}/attendance-days`, () =>
+      HttpResponse.json({ error: { code: 'INTERNAL', message: 'down' } }, { status: 500 }),
+    ),
+  );
+  await openAttendanceAs('baxis@shoomla.az');
+  expect(
+    await screen.findByRole('button', { name: t('common.actions.retry') }),
+  ).toBeInTheDocument();
 });

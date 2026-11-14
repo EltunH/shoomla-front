@@ -343,7 +343,7 @@ export function FieldWorkView() {
   const journalView = view ?? defaultJournalView();
   const tab: Tab = journalView.tab;
   const setTab = (next: Tab) => setJournalView({ tab: next });
-  // The sheet and the day records have their own backend roles (PF F-o, F-w); Baxış has neither yet.
+  // The sheet and the day records have their own backend roles (PF F-o, F-w; Baxış, Aqronom by owner FW-19).
   const seesAttendance = permissions.canReadAttendance || permissions.canReadAttendanceReport;
   // «Bütün bağlar» plans for the first orchard in scope (P:16653-16655, FW-01).
   const canPlan = permissions.canPlan;

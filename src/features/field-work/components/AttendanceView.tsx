@@ -122,7 +122,12 @@ export function AttendanceView({
               {days.isPending
                 ? t('common.states.loading')
                 : !todayRecord
-                  ? t('fieldWork.attendance.todayEmpty')
+                  ? // A view role has no «Davamiyyət yaz», so the line does not name it (owner Q122 a).
+                    t(
+                      permissions.canWriteAttendance
+                        ? 'fieldWork.attendance.todayEmpty'
+                        : 'fieldWork.attendance.todayEmptyView',
+                    )
                   : todayRecord.staffIds.length === 0 && todayRecord.crews.length === 0
                     ? t('fieldWork.attendance.todayNobody', { who: todayRecord.updatedByName })
                     : t('fieldWork.attendance.todayFilled', {

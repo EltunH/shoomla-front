@@ -34,8 +34,9 @@ const READERS: readonly Role[] = [
 const PLANNERS: readonly Role[] = ['OWNER', 'MANAGER', 'OPERATOR'];
 const MANAGERS: readonly Role[] = ['OWNER', 'MANAGER'];
 /** Attendance (PF F-o, F-w): sheet S Mü M; day records written by S M O, read by S Mü M O; approve S only. */
-const REPORT_READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT'];
-const DAY_READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'OPERATOR'];
+// Baxış and Aqronom read both (owner FW-19, AN-186); money stays masked for the Aqronom (seesMoney, Q120 a).
+const REPORT_READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'VIEWER', 'AGRONOMIST'];
+const DAY_READERS: readonly Role[] = [...REPORT_READERS, 'OPERATOR'];
 const DAY_WINDOW = 3;
 
 const planBody = z.object({

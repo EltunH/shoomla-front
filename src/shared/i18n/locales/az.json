@@ -1474,6 +1474,7 @@
     "attendance": {
       "todayTitle": "Günlük davamiyyət — «bu gün gələnlər»",
       "todayEmpty": "Bu gün hələ yazılmayıb — «Davamiyyət yaz» ilə başla",
+      "todayEmptyView": "Bu gün hələ yazılmayıb",
       "todayNobody": "Bu gün: heç kim gəlməyib (boş gün) — {{who}}",
       "todayFilled": "Bu gün: {{staff}} daimi · {{crews}} günəmuzd — {{who}}",
       "farm": "Bağ",

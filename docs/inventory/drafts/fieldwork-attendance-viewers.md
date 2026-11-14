@@ -1,6 +1,8 @@
 # Inventory: field work - the attendance tab for Baxış and Aqronom, view only (S3 FW-19c)
 
 Status: draft
+Tests: `src/test/fieldWorkRoles.test.tsx` «FW-19c …» (8, all red first).
+Own live run: `node scripts/parity/s3-fw19/roles-app.mjs 1280|390 baxis@shoomla.az aqronom@shoomla.az` (`out/roles-app-c-{1280,390}.txt`): segment «Davamiyyət tabeli» 142×31 pressed, today card «Bu gün: 4 daimi · 80 günəmuzd — Elşən Quliyev» with «1 təsdiq gözləyir», no «Davamiyyət yaz», «Ay:», staff rows 946×44 (390: 324×60) as for Sahib; no failed request, scroll 1280 / 390.
 Scope: owner answer FW-19 (`docs/OWNER_QUESTIONS_2026-11-03.md:443`: «Baxış sees the attendance tab», citing
 `Decisions.md:22` ⑦ «Baxış rolu davamiyyət kartını görür (A25; backend RƏDD)»), third part; the Aqronom gets the same
 tab because FW-19 gives it the module as a view and the prototype tab has no role check (Attendance map §9). Today the
@@ -28,32 +30,32 @@ API: AN-186 (new: the attendance reads for VIEWER and AGRONOMIST: `GET /v1/atten
 
 ## Elements
 
-| id   | element                                                                                      | prototype               | status   | ref                                                                |
-| ---- | -------------------------------------------------------------------------------------------- | ----------------------- | -------- | ------------------------------------------------------------------ |
-| I-1  | «Davamiyyət tabeli» segment enabled for Baxış and Aqronom (no «Tezliklə»)                    | P:1201-1204             | api-need | AN-186; src/features/field-work/components/FieldWorkView.tsx:347   |
-| I-2  | today card: title, «Bu gün …» line, pending badge «N təsdiq gözləyir»                        | P:1207-1217             | api-need | AN-186                                                             |
-| I-3  | «Davamiyyət yaz» not shown to a view role (the prototype shows it and refuses the save)      | P:1216, P:7580          | built    | OQ-25 a; src/features/field-work/components/AttendanceView.tsx:140 |
-| I-4  | the today line text for a view role (it names the hidden button)                             | P:1211, P:16889         | api-need | question in docs/questions/fw19-owner-answers.md                   |
-| I-5  | month input «Ay:» and its note                                                               | P:1285-1289             | api-need | AN-186                                                             |
-| I-6  | month sheet: staff rows, günəmuzd sums (₼), day rows, idle / over warnings                   | P:1290-1336             | api-need | AN-186, AN-60                                                      |
-| I-7  | staff row opens the staff month modal; an entry line opens the work detail (read only)       | P:1338-1360             | api-need | AN-186                                                             |
-| I-8  | no «Təsdiqlə» for a view role                                                                | P:1239 (Sahib only)     | built    | src/features/field-work/permissions.ts:31                          |
-| I-9  | «Bütün bağlar»: the merged sheet as for Sahib                                                | P:14523, AN-151         | api-need | AN-151, AN-186                                                     |
-| I-10 | the tab kept across a farm switch and a module visit (session store), as for the other roles | P:8652                  | built    | src/features/field-work/store                                      |
-| I-11 | failed day or sheet read: the error state with «Yenidən cəhd et»                             | app rule (gate S1 G-14) | built    | src/features/field-work/components/AttendanceView.tsx:107          |
-| I-12 | Mühasib unchanged (no module); Operator unchanged in this slice                              | P:7867, P:7865          | built    | src/features/auth/permissions.ts:19                                |
-| I-13 | 390: the segment, the card and the sheet as for Sahib                                        | P:1201-1360             | api-need | AN-186                                                             |
+| id   | element                                                                                                                              | prototype               | status   | ref                                                                                  |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------- | -------- | ------------------------------------------------------------------------------------ |
+| I-1  | «Davamiyyət tabeli» segment enabled for Baxış and Aqronom (no «Tezliklə»)                                                            | P:1201-1204             | built    | src/features/field-work/components/FieldWorkView.tsx:391                             |
+| I-2  | today card: title, «Bu gün …» line, pending badge «N təsdiq gözləyir» (the day reads answer VIEWER / AGRONOMIST)                     | P:1207-1217             | api-need | AN-186; src/features/field-work/components/AttendanceView.tsx:140                    |
+| I-3  | «Davamiyyət yaz» not shown to a view role (the prototype shows it and refuses the save)                                              | P:1216, P:7580          | deferred | OQ-25 a; src/features/field-work/components/AttendanceView.tsx:145                   |
+| I-4  | the today line for a view role «Bu gün hələ yazılmayıb» (the prototype names the hidden button)                                      | P:1211, P:16889         | deferred | Q122 (owner 2026-11-14 a); src/features/field-work/components/AttendanceView.tsx:129 |
+| I-5  | month input «Ay:» and its note                                                                                                       | P:1285-1289             | built    | src/features/field-work/components/AttendanceView.tsx:165                            |
+| I-6  | month sheet: staff rows, günəmuzd person-days, day rows, idle / over warnings; the ₼ sums for Baxış, masked for the Aqronom (Q120 a) | P:1290-1336             | api-need | AN-186, AN-60                                                                        |
+| I-7  | staff row opens the staff month modal; an entry line opens the work detail (read only)                                               | P:1338-1360             | built    | src/features/field-work/components/AttendanceView.tsx:185                            |
+| I-8  | no «Təsdiqlə» for a view role                                                                                                        | P:1239 (Sahib only)     | built    | src/features/field-work/permissions.ts:31                                            |
+| I-9  | «Bütün bağlar»: the merged sheet as for Sahib                                                                                        | P:14523, AN-151         | api-need | AN-151, AN-186                                                                       |
+| I-10 | the tab kept across a farm switch and a module visit (session store), as for the other roles                                         | P:8652                  | built    | src/features/field-work/store/useJournalViewStore.ts:1                               |
+| I-11 | failed day or sheet read: the error state with «Yenidən cəhd et»                                                                     | app rule (gate S1 G-14) | built    | src/features/field-work/components/AttendanceView.tsx:107                            |
+| I-12 | Mühasib unchanged (no module); the Operator's sheet is slice FW-19d (Q121 a)                                                         | P:7867, P:7865          | built    | src/features/auth/permissions.ts:19                                                  |
+| I-13 | 390: the segment, the card and the sheet as for Sahib                                                                                | P:1201-1360             | api-need | AN-186                                                                               |
 
 ## Behaviour table
 
-| id  | input / state                     | expected                                                                   | source              |
-| --- | --------------------------------- | -------------------------------------------------------------------------- | ------------------- |
-| B-1 | baxis@ clicks «Davamiyyət tabeli» | the tab opens (pressed), today card and month sheet of the header orchard  | P:1201-1360, live R |
-| B-2 | aqronom@ the same                 | the same                                                                   | live R qa-aqronom   |
-| B-3 | today has no record               | «Bu gün hələ yazılmayıb …» (wording per the question), no «Davamiyyət yaz» | P:1211, OQ-25 a     |
-| B-4 | a pending day exists              | the badge «1 təsdiq gözləyir», no «Təsdiqlə» anywhere                      | P:1207-1217, live R |
-| B-5 | month changed                     | the sheet of that month                                                    | P:14521-14522       |
-| B-6 | staff row click                   | the staff month modal; Escape / outside click keep it                      | Attendance map live |
-| B-7 | the day read fails                | the error state, retry reads again                                         | app rule            |
-| B-8 | the sheet read fails              | the sheet error state                                                      | app rule            |
-| B-9 | «Bütün bağlar»                    | merged sheet, no write                                                     | AN-151              |
+| id  | input / state                     | expected                                                                  | source              |
+| --- | --------------------------------- | ------------------------------------------------------------------------- | ------------------- |
+| B-1 | baxis@ clicks «Davamiyyət tabeli» | the tab opens (pressed), today card and month sheet of the header orchard | P:1201-1360, live R |
+| B-2 | aqronom@ the same                 | the same                                                                  | live R qa-aqronom   |
+| B-3 | today has no record               | «Bu gün hələ yazılmayıb» (Q122 a), no «Davamiyyət yaz»                    | Q122, OQ-25 a       |
+| B-4 | a pending day exists              | the badge «1 təsdiq gözləyir», no «Təsdiqlə» anywhere                     | P:1207-1217, live R |
+| B-5 | month changed                     | the sheet of that month                                                   | P:14521-14522       |
+| B-6 | staff row click                   | the staff month modal; Escape / outside click keep it                     | Attendance map live |
+| B-7 | the day read fails                | the error state, retry reads again                                        | app rule            |
+| B-8 | the sheet read fails              | the sheet error state                                                     | app rule            |
+| B-9 | «Bütün bağlar»                    | merged sheet, no write                                                    | AN-151              |
