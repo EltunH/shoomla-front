@@ -53,6 +53,36 @@
 
 ## RESUME HERE (next session)
 
+SESSION 26 ENDED (2026-11-14, stopped at the context rule at the slice boundary after B16b; all committed and
+pushed). Group B16 + B14c + B17, «Group run order» step 3: B16b built `c1bf0a0` (row card «Cərgə N» from AN-188
+`GET /v1/parcels/{id}/rows/{n}`, mock `parcelRowDetail` in `src/mocks/plantings.ts` (handler
+`src/mocks/handlers/land.ts`, 404 out of range), schema `parcelRowDetailSchema`, query `useParcelRowQuery` under the
+parcel key (planting writes refresh it through `landKeys.parcels`); component
+`src/features/land/components/ParcelRowCard.tsx`: stats (≈, capacity note), section tiles (grid `--cols`, phone one
+column), «boş — əkmə qeyd et» = that section, rows n – n (Q124 a), readers «boş» text (Q125 a), split, no-sort text;
+breadcrumb label links back, «› Cərgə n» ends it (`ParcelDetailView.tsx`). Section words follow the orchard terms (f2 =
+«Blok»: «Blok sayı», «1-ci blok», «BLOK BÖLGÜSÜ»; the caption tail and «Seksiyasız» stay literal as the prototype).
+Tests `src/test/landRowDetail.test.tsx` 17 (16 red first; B-24 already held by `useSelectedRow`); land + planting
+files 509/509. Own live run `scripts/parity/s3-b16/b16b-app.mjs 1280 | 390` → `out/b16b-app-*.txt`: 1280 card
+266,649 483 wide, grid «218.5px 218.5px» = prototype; 390 one column after the rows card, no x-scroll; tile prompt
+on f4k3 row 7 opens the drawer «1-ci seksiya (60 m)» from row 7. Inventory `docs/inventory/drafts/land-row-detail-b16b.md`
+rows built (draft until the group gate). Seed unchanged (typed count, 3+ sections and two-sort tiles are reached in
+the unit tests by `db` edits and handler overrides).
+NEXT: B16c (`docs/inventory/drafts/land-row-detail-b16c.md`). Design decided, not built: (1) losses: extend AN-188
+with `losses: [{id, plantingId, qty, variety, reason, lossDate, fromRow, toRow, filledByPlantingId, filledOn,
+movedToParcelId, who, createdAt}]` from `db.losses`; land renders the lines (P:716-727, text «−{qty} {sort}[ — cərgə
+a–b üzrə bölünüb] · {reason} · {date long}[ · {who}][ → yeri doldurulub ({date})]»); buttons through new land slots
+`onReplant` / `onVoid` in `ParcelPlantingSlots`, the page (`src/pages/ParcelPage.tsx`) renders the existing
+`ReplantDialog` / `LossVoidDialog` (export them from `src/features/plantings/index.ts`); button rule as
+`PlantingHistory.tsx:104-122` (not filled, not a move; replant needs rows); refresh is already there
+(`useInvalidateFarmPlantings` → `landKeys.parcels`). (2) materials: AN-189 as its own read in the materials feature
+(`GET /v1/parcels/{id}/rows/{n}/materials`, key under `materialKeys.parcelField`), component next to
+`src/features/materials/components/ParcelFieldMaterials.tsx`, mounted by a new land slot like `fieldMaterials`;
+actions open the existing `FieldOrphanDialog` with the WHOLE record (P:10807); share math only in the mock from
+`db.fieldMaterials` (whole-kvartal vs range as the `field-records` handler decides, `src/mocks/handlers/materials.ts:552`;
+Anker / Gripler per row, else by row length); update the AN-189 text in `docs/API_NEEDS.md` to the separate path.
+Then B14c, B17, one e2e, one group gate `docs/inventory/gates/land-b16-b17.md`, one push, one wiki ingest, one report.
+
 SESSION 25 ENDED (2026-11-14, stopped at the context rule at the slice boundary after B16a; all committed and
 pushed). Group B16 + B14c + B17, «Group run order» step 3: B16a built `cc65b27` (rows card «Cərgələr → sort» one line
 per row from AN-19 `GET /v1/parcels/{id}/row-list`, mock `parcelRowList` in `src/mocks/plantings.ts`; component

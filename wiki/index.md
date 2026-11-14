@@ -10,6 +10,12 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
+**Latest (2026-11-14, session 26): group B16 + B14c + B17, B16b built.** A row pick opens the row card «Cərgə N»
+under the attribute card (AN-188): tree total (≈ when estimated, capacity when unplanted), length, section tiles with
+their sorts and the «boş — əkmə qeyd et» prompt on that section and row (Q124 a; readers see «boş», Q125 a), the sort
+split; the breadcrumb ends «› Cərgə N» ([[Orchards and Land]]). NEXT: B16c loss lines and row materials (design in
+repo `progress.md` «RESUME HERE»), then B14c, B17, one e2e, one group gate, one push, one wiki ingest.
+
 **Latest (2026-11-14, session 25): group B16 + B14c + B17, B16a built.** The kvartal rows card lists every row
 (sort, live trees or capacity, loss, «sortsuz», «boş · əvvəl …») from AN-19 `row-list`, with the empty-row banner and
 the empty-section chips that open the planting drawer on a section (view roles read text only, Q125 a); a row pick is
