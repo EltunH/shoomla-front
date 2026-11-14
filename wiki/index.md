@@ -10,6 +10,13 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
+**Latest (2026-11-14, session 22): group FW-19 + owner answers, all seven slices built and pushed, gate not run
+yet.** FW-19a Aqronom reads «Sahə işləri» (view), FW-19b Operator cancels a pending plan, FW-19c the attendance tab for
+Baxış / Aqronom, FW-19d the Operator's month sheet (₼ masked), Q104 b ledger scrolls inside its panel, Q119 a KPI label
+«Ağac (tutum)», Q96 b tara focus on a fine pointer only. Next: move the seven drafts to `docs/inventory/`, one e2e, ONE
+group gate `docs/inventory/gates/fw19-owner-answers.md`, then the wiki ingest of the group (repo `progress.md` «RESUME
+HERE» SESSION 22).
+
 **Toolchain (2026-11-10, ADR 0007):** `npm run lint` is Oxlint + tsrs-lint, `npm run typecheck` is tsrs,
 `npm run toolchain:check` runs in verify; pre-commit runs `verify:fast`, pre-push the full verify + e2e (ADR 0008), end every
 phase with a full local `npm run verify` + `npm run e2e`; at each slice end also run `npm run lint:eslint` (shadow, task T9 in

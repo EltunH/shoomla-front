@@ -53,6 +53,27 @@
 
 ## RESUME HERE (next session)
 
+SESSION 22 ENDED (2026-11-14, stopped at the context rule after the last build slice; nothing half-built, all
+committed and pushed). Group FW-19 + owner answers, step 3 done: all seven slices built, each with its red-first tests,
+own live run at 1280 / 390 and commit. Owner answers (question file `docs/questions/fw19-owner-answers.md`): Q119 a
+«Ağac (tutum)» (the owner asked for variants first; measured in `scripts/parity/s3-fw19/out/kpi-label-candidates.txt`),
+Q120 a, Q121 a (added slice FW-19d), Q122 a. Commits: FW-19a `b3c950e` (Aqronom reads «Sahə işləri», AN-184), FW-19b
+`66804cd` (Operator cancels, AN-185), FW-19c `efeeeb4` (attendance tab for Baxış / Aqronom, AN-186, Q122 text), FW-19d
+`92c515f` (Operator month sheet, AN-187; the two attendance read flags and the «Tezliklə» segment branch removed), Q104 b
+`0ace1f6` (ledger scrolls; found: the grid minimum is 846, not 830, so the overflow lasts to 1143 px), Q119 a `58ecd13`
+(KPI label; KPI row = prototype at 840 / 850 / 1000 / 1024 / 1280), Q96 b `dbbc1f6` (focus «Ad» on a fine pointer
+only). Tests: `src/test/fieldWorkRoles.test.tsx` (23), `landLedgerGeo`, `landKpiNarrow`, `materialsTaraTypeForm`
+updated. NEXT (step 4): move the seven inventories from `docs/inventory/drafts/` (`fieldwork-aqronom-view.md`,
+`fieldwork-operator-cancel.md`, `fieldwork-attendance-viewers.md`, `fieldwork-attendance-operator-sheet.md`,
+`land-ledger-scroll.md`, `land-kpi-label.md`, `materials-tara-focus-pointer.md`) to `docs/inventory/` WITHOUT a commit
+(a moved inventory without a passing gate blocks the commit), one `npm run e2e` by hand, ONE gate
+`docs/inventory/gates/fw19-owner-answers.md` with a fresh worker-deep agent (two rounds at most, then closeout), measure
+each round's wall time, then commit, one push, one wiki ingest (Field Work, Land, Materials module pages, Module
+Status, API Needs AN-184 .. AN-187, log, index «Resume here»), one report. Report also: B14c (detail ring) waits for B16
+and B16 has no entry of its own in the plan. Lessons: a behaviour row is read from the built code too (B-7 «409 keeps
+the dialog» was wrong: the gated CancelDialog closes on 409; Escape / outside click close by OQ-18, not «stays»); a test
+that finds text the page shows twice (KPI label = ledger header) must pick the element, not the text.
+
 SESSION 22 (2026-11-14): group FW-19 + owner answers (Q104 b, Q105 c, Q96 b), «Group run order» step 2 done, WAITING
 for the owner's answers in `docs/questions/fw19-owner-answers.md` (Q119 .. Q122). Six inventory drafts in
 `docs/inventory/drafts/`: `fieldwork-aqronom-view.md`, `fieldwork-operator-cancel.md`, `fieldwork-attendance-viewers.md`,

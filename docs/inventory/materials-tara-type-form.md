@@ -58,7 +58,7 @@ Seed (rule 5): «Anker» is a catalogue material of every farm (system material,
 - Gate G-4 (kept): «Yadda saxla» darkens on hover through the shared `Button` (every app dialog, accepted in every
   earlier Tara slice); the prototype save has no hover colour.
 - Gate G-3 (fixed): the focus lands in «Ad» when the form opens (the dialog would put it on «İmtina» while the checks
-  load); the prototype moves no focus.
+  load); the prototype moves no focus. Owner Q96 b (2026-11-14): «Ad» only with a mouse or trackpad, on a touch screen no field is focused (`docs/inventory/materials-tara-focus-pointer.md`).
 
 ## Not verified live
 

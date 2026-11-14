@@ -596,7 +596,7 @@ Logic.md`, `Materials Tara Modals Logic.md`), one inventory + gate per slice:
      KPI label `land-kpi-label.md`; (6) Q96 b focus «Ad» on a fine pointer only `materials-tara-focus-pointer.md`.
      Steps: (a) inventories + prototype live runs, (b) question file, wait, (c) build 1..6 without stops, (d) one e2e,
      one gate (2 rounds max) + closeout, one push, one wiki ingest, one report with the gate wall time. Status: in_progress
-     (step b: waiting for the owner, Q119 .. Q122)
+     (step c done 2026-11-14: seven slices built, FW-19d added by Q121 a; next: step d, the group gate)
      - Note: B14c (detail ring) waits for B16, and B16 has no entry of its own in this plan (report it to the owner).
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
