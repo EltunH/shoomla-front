@@ -12,7 +12,7 @@ Gate: docs/inventory/gates/land-b16-b17.md (one group gate)
 API: AN-19 (finder hits with `rows` runs per kvartal, already read by `SortFinder`, `useVarietyFinderQuery`). Owner Q113
 a (2026-11-14): ring exactly the rows the hit lists for that kvartal, not the prototype's text match.
 
-«to build» marks a row the slice builds; it becomes `built` with its `path:line` when built.
+Built 2026-11-14 (session 27): tests src/test/landRowRing.test.tsx (8; 7 red first, B-43 is a guard that held before the code). Own live run `scripts/parity/s3-b16/b14c-app.mjs 1280 | 390` → `out/b14c-app-*.txt`: «Fuji» on f1k1 rings rows 62..75 (14 = the hit «cərgə 62–75 · 14 cərgə»), `rgb(22, 163, 74) 0 0 0 1.5px inset`, the other 70 at opacity .4, row 70 keeps rgb(240, 253, 244) under the ring; «Filtr» closed: the same; unpick and «Təmizlə ×»: none; «Gala»: all 84 at .4. The ring reads the hits of the kvartal's own orchard (also under «Bütün bağlar»).
 
 ## Live runs
 
@@ -24,14 +24,14 @@ row count in both. Not re-run 2026-11-14 (no prototype change since: `sources/` 
 
 ## Elements
 
-| id  | element                                                                                | prototype        | status   | where / why                                                                                                                                  |
-| --- | -------------------------------------------------------------------------------------- | ---------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| I-1 | with a picked sort: a matching row gets `box-shadow: inset 0 0 0 1.5px #16a34a`        | P:10657          | to build | match = the row lies in a `rows` run of this kvartal's hit (Q113 a)                                                                          |
-| I-2 | a row that does not match: `opacity .4`                                                | P:10657          | to build |                                                                                                                                              |
-| I-3 | the selected row keeps #f0fdf4 under the ring or the .4                                | P:10657          | to build |                                                                                                                                              |
-| I-4 | nothing picked: no ring, no dimming                                                    | P:10657          | to build |                                                                                                                                              |
-| I-5 | the pick stays when the panel is closed by «Filtr»: the ring stays                     | P:10657, P:16965 | to build | the hits read must stay enabled while a sort is picked (today only while the panel is open, src/features/land/components/SortFinder.tsx:101) |
-| I-6 | the ring is not the only signal: a dimmed / ringed row is still a button with its text | P:648            | to build | accessibility: the row's accessible name gets no extra text; the ring is decoration (D-4)                                                    |
+| id  | element                                                                                | prototype        | status | where / why                                                                                                                                                  |
+| --- | -------------------------------------------------------------------------------------- | ---------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| I-1 | with a picked sort: a matching row gets `box-shadow: inset 0 0 0 1.5px #16a34a`        | P:10657          | built  | src/features/land/components/ParcelRowList.tsx:113 (match from the hit runs of this kvartal, src/features/land/components/ParcelRowList.tsx:165-175, Q113 a) |
+| I-2 | a row that does not match: `opacity .4`                                                | P:10657          | built  | src/features/land/components/ParcelRowList.tsx:114                                                                                                           |
+| I-3 | the selected row keeps #f0fdf4 under the ring or the .4                                | P:10657          | built  | src/features/land/components/ParcelRowList.tsx:112 (the fill and the ring / .4 sit on the same button)                                                       |
+| I-4 | nothing picked: no ring, no dimming                                                    | P:10657          | built  | src/features/land/components/ParcelRowList.tsx:172-175 (no pick: `match` null, neither class)                                                                |
+| I-5 | the pick stays when the panel is closed by «Filtr»: the ring stays                     | P:10657, P:16965 | built  | src/features/land/components/ParcelRowList.tsx:168: the row list reads the hits itself while a sort is picked, panel open or not                             |
+| I-6 | the ring is not the only signal: a dimmed / ringed row is still a button with its text | P:648            | built  | src/features/land/components/ParcelRowList.tsx:103-115: the row stays a button with its own text; the ring and the .4 add no text                            |
 
 ## Behaviour table
 

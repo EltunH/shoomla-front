@@ -4,8 +4,9 @@ import { useTerm } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
 import { formatMetres, formatNumber, formatOrdinalAz } from '@/shared/lib/format';
 import { Card, ErrorState, ListSkeleton } from '@/shared/ui';
-import { useParcelRowListQuery } from '../api/useLandQueries';
+import { useParcelRowListQuery, useVarietyFinderQuery } from '../api/useLandQueries';
 import { useSelectedRow } from '../hooks/useSelectedRow';
+import { useSortFinderStore } from '../store/useSortFinderStore';
 import type { Parcel, ParcelRowLine, PlantingPreset } from '../types';
 
 // Prompt chip of the attribute card and button of the banner (P:572-574, P:642): inset 1px #fcd34d, #b45309.
@@ -64,10 +65,13 @@ export function EmptySectionChips({
 function RowLine({
   line,
   selected,
+  match,
   onSelect,
 }: {
   line: ParcelRowLine;
   selected: boolean;
+  /** The sort finder pick (P:10657): true rings the row, false dims it, null (no pick or no answer yet) neither. */
+  match: boolean | null;
   onSelect: () => void;
 }) {
   const { t } = useTranslation();
@@ -99,12 +103,15 @@ function RowLine({
         type="button"
         data-testid="row-line"
         data-row={line.row}
+        data-match={match === null ? undefined : String(match)}
         aria-current={selected ? 'true' : undefined}
         onClick={onSelect}
         className={cn(
           // No hover tint: the prototype row has none (P:10657); the pick is the only fill.
           'flex w-full items-center gap-[9px] rounded-lg px-[10px] py-2 text-start',
           selected && 'bg-brand-50',
+          match === true && 'shadow-[inset_0_0_0_1.5px_var(--color-brand-600)]',
+          match === false && 'opacity-40',
         )}
       >
         <span
@@ -155,6 +162,17 @@ export function ParcelRowList({
   const list = useParcelRowListQuery(parcel.farmId, parcel.id);
   const selection = useSelectedRow(parcel.rowCount);
   const emptyRows = list.data?.emptyRowCount ?? 0;
+  // The finder's picked sort rings exactly the rows of this kvartal's hit runs (owner Q113 a; the prototype matches the
+  // row text, P:10657), also with the panel closed (I-5); nothing while the answer is on its way or failed.
+  const variety = useSortFinderStore((state) => state.variety);
+  const finder = useVarietyFinderQuery(parcel.farmId, variety, variety !== null);
+  const runs = finder.isSuccess
+    ? (finder.data.hits.find((hit) => hit.parcelId === parcel.id)?.rows ?? [])
+    : null;
+  const matchOf = (row: number) =>
+    variety === null || runs === null
+      ? null
+      : runs.some((run) => row >= run.fromRow && row <= run.toRow);
 
   return (
     // Desktop: spans two grid rows and stretches to the left column; the list scrolls inside (prototype grid-area
@@ -201,6 +219,7 @@ export function ParcelRowList({
                   key={line.row}
                   line={line}
                   selected={selection.row === line.row}
+                  match={matchOf(line.row)}
                   onSelect={() => selection.select(line.row)}
                 />
               ))}
