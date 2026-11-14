@@ -86,3 +86,8 @@ The LND-02 wizard took 10 rounds (110k-400k tokens and 3-28 min each). So:
    row, and after each fix re-runs the table of every control that reads the changed data or helper (A3-PLL round 2
    found two bugs a fix caused elsewhere). A closeout of bugs after round 2 is a builder failure to report, not a
    routine step.
+8. (Owner 2026-11-14, trial.) Group gate: when the owner runs a group of slices under «Group run order» (repo
+   `CLAUDE.md`), one gate covers every inventory of the group at the end. The brief lists all of them and their
+   routes; the round limit stays two for the group. The builder still runs each slice's own edge set and live run
+   before its commit, so the gate confirms. If a group gate needs more than two rounds, the next group returns to a
+   gate per slice.

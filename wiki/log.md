@@ -1316,3 +1316,11 @@ Back to [[index]].
 - Lessons: open the owner question and the audit answer table before citing a question for a cut (a copied Q98
   citation carried a wrong claim through three slices); a focus fix guarded only by «the focus is on the body» is not
   a one-shot, bind it to the navigation; a typed backslash-n in a generated script line lands as a real line break.
+
+## [2026-11-14] decision | Group run order (trial) and the 50 % context rule
+
+- Owner 2026-11-14: questions of a slice group in one file answered once, the slices built without stops, one parity
+  gate per group at the end; each slice keeps its red-first tests and own live run (the owner's first idea, every
+  test at the end, was rejected on the measured times and the audit history). Trial group: B14d + B15a .. B15d.
+  At about 50 % context the builder reaches a clean point, syncs and hands over the next prompt.
+  [[Working Rules]] 6b; repo `CLAUDE.md`, `docs/process/PARITY_GATE.md` point 8.

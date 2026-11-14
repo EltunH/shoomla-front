@@ -53,6 +53,8 @@
 
 ## RESUME HERE (next session)
 
+Owner decision 2026-11-14 (after the B14b report): «Group run order» trial and the 50 % context rule (repo `CLAUDE.md`). The next group is B14d «LND-27» + B15a .. B15d: FIRST the inventories and prototype live runs of all five (B14d has none yet; B15 has the draft docs/inventory/drafts/land-detail-cells.md, to be confirmed live and split per slice), THEN one question file `docs/questions/land-b14d-b15.md` (Q114, Q115, Q116, Q109, Q113 and every new one: context, prototype fact with P:line, choices, default, «Cavab:»), wait for the owner's answers there, THEN build the five slices without stops (per slice: behaviour table, red tests, own live run 1280 / 390, commit), ONE gate for the group, one e2e, one push, one ingest, one report; measure the gate time. B14b itself is approved by the owner's choice to go on.
+
 Latest (2026-11-13, session 17, S3 B14b complete): the sort finder hit links, the panel on the kvartal detail and
 «Bütün bağlar» (LND-13, AN-19, AN-22). Inventory docs/inventory/land-sort-finder-links.md (complete, 78 inventories).
 Build `3eb7136`: a hit is a link (`SortFinder.tsx` `Hit`: an active kvartal to its detail, an archived one to the

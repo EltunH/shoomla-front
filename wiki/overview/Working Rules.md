@@ -224,6 +224,23 @@ now enforced, not only written:
 Sources: owner chat 2026-11-03 (options 1 + 2 + 3 + 4 + 5 and the commit hook approved); repo `CLAUDE.md` «Definition
 of done for a phase»; memory `verify-prototype-live.md`.
 
+### 6b. Group run order and the 50 % context rule (owner 2026-11-14)
+
+Source: repo `CLAUDE.md` «Group run order», «Context at about 50 %»; `docs/process/PARITY_GATE.md` point 8.
+
+- Why: the owner asked to build without stops and test at the end. Measured in the B14b session: one gate round took
+  about 20 minutes (19 and 21), the slice's 22 tests 93 seconds, the e2e run 1.6 minutes. So the tests are not the
+  cost; the gate per slice and the wait for approval between slices are. Testing only at the end was rejected: the
+  audit of 2026-11-03 (241 differences) and the five gate rounds of A3-PL came from late checks.
+- The trial (group B14d + B15a .. B15d): inventories and prototype runs of the whole group first; one question file
+  `docs/questions/<group>.md` (context, prototype fact, choices, default, «Cavab:») that the owner answers once; then
+  the slices one after another with their own red-first tests, live run and commit, no approval in between; one gate
+  for the group (two rounds at most), one e2e, one push, one ingest, one report. The builder measures the gate time.
+  More than two rounds for a group gate: back to a gate per slice.
+- Context at about 50 %: never stop mid-step; reach the nearest clean point (nothing half-fixed, nothing
+  uncommitted, no gate running), sync (commits, push, `progress.md`, this vault's «Resume here») and hand over the
+  next session's prompt. There is no exact gauge: judged at each slice boundary, early when in doubt.
+
 ## 7. Planning and knowledge
 
 - **Plan long tasks on disk**: `task_plan.md` (phases with `Status: pending | in_progress | complete`), `findings.md`
