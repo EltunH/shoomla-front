@@ -255,7 +255,7 @@
     "allFarmsViewOnly": "All orchards are selected — the total of every orchard, view only. To add or change a kvartal, choose one orchard at the top.",
     "kpi": {
       "area": "Total area",
-      "capacity": "Total trees (capacity)",
+      "capacity": "Trees (capacity)",
       "hectares": "{{value}} ha",
       "orchards": "Orchards",
       "tenure": "Owned / Leased",

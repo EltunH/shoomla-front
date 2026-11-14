@@ -1,6 +1,8 @@
 # Inventory: land - a shorter KPI tree label (owner Q105 c)
 
 Status: draft
+Tests: `src/test/landKpiNarrow.test.tsx` «Q119 a …» (1, red first; «gate G-2» now picks the KPI label outside the table, the ledger header has the same words).
+Own live run: `node scripts/parity/s3-b12/kpi-row-1024.mjs app 840|850|1000|1024|1280` (`out/kpi-app-after-*.txt`) against `… proto` (`out/kpi-proto-*.txt`): grid h 122 / 122 / 94 / 94 / 88 on both sides; label «Ağac (tutum)» h28, at 1280 h14. Candidates measured before the owner chose: `scripts/parity/s3-fw19/kpi-label-candidates.mjs` (`out/kpi-label-candidates.txt`).
 Scope: owner answer Q105 c (`MORNING_QUESTIONS.md` «Owner answers 2026-11-14»): a shorter label for the KPI card «Ümumi
 ağac (tutum)», so the KPI row is not 4 / 8 px higher than the prototype at about 820-855 and 961-1027 px. The owner
 wrote no label: proposal «Ağac (tutum)» (az) and «Trees (capacity)» (en), to confirm in the question file
@@ -18,19 +20,19 @@ API: none.
 
 ## Elements
 
-| id  | element                                                                              | prototype | status | ref                                            |
-| --- | ------------------------------------------------------------------------------------ | --------- | ------ | ---------------------------------------------- |
-| I-1 | KPI label az «Ağac (tutum)» (proposal, owner to confirm)                             | P:10861   | built  | src/shared/i18n/locales/az.json:258 (to build) |
-| I-2 | KPI label en «Trees (capacity)» (proposal)                                           | P:10861   | built  | src/shared/i18n/locales/en.json:258 (to build) |
-| I-3 | the hint on the card stays («Tutum — cərgə uzunluğu …»)                              | -         | built  | src/features/land/components/LandKpis.tsx:54   |
-| I-4 | the KPI row height equals the prototype's at 840, 1000, 1280 (label at most 2 lines) | P:10855   | built  | src/features/land/components/LandKpis.tsx:50   |
-| I-5 | the ledger column header «Ağac (tutum)» unchanged                                    | -         | built  | src/shared/i18n/locales/az.json:269            |
+| id  | element                                                                                         | prototype | status   | ref                                                            |
+| --- | ----------------------------------------------------------------------------------------------- | --------- | -------- | -------------------------------------------------------------- |
+| I-1 | KPI label az «Ağac (tutum)» (owner Q119 a; the prototype word is «Ümumi ağac»)                  | P:10861   | deferred | Q119 (owner 2026-11-14 a); src/shared/i18n/locales/az.json:258 |
+| I-2 | KPI label en «Trees (capacity)»                                                                 | P:10861   | deferred | Q119 (owner 2026-11-14 a); src/shared/i18n/locales/en.json:258 |
+| I-3 | the hint on the card stays («Tutum — cərgə uzunluğu …»)                                         | -         | built    | src/features/land/components/LandKpis.tsx:54                   |
+| I-4 | the KPI row height equals the prototype's at 840, 850, 1000, 1024, 1280 (label at most 2 lines) | P:10855   | built    | src/features/land/components/LandKpis.tsx:50                   |
+| I-5 | the ledger column header «Ağac (tutum)» unchanged                                               | -         | built    | src/shared/i18n/locales/az.json:269                            |
 
 ## Behaviour table
 
-| id  | input / state | expected                                 | source |
-| --- | ------------- | ---------------------------------------- | ------ |
-| B-1 | az, any width | card label «Ağac (tutum)»                | Q105 c |
-| B-2 | en            | card label «Trees (capacity)»            | Q105 c |
-| B-3 | 1000 px       | KPI grid height 94 (prototype 94)        | live   |
-| B-4 | 840 px        | KPI grid height equal to the prototype's | live   |
+| id  | input / state  | expected                            | source |
+| --- | -------------- | ----------------------------------- | ------ |
+| B-1 | az, any width  | card label «Ağac (tutum)»           | Q105 c |
+| B-2 | en             | card label «Trees (capacity)»       | Q105 c |
+| B-3 | 1000 / 1024 px | KPI grid height 94 (prototype 94)   | live   |
+| B-4 | 840 / 850 px   | KPI grid height 122 (prototype 122) | live   |

@@ -255,7 +255,7 @@
     "allFarmsViewOnly": "Bütün bağlar seçilib — bütün bağların cəmi, yalnız baxış. Kvartal əlavə etmək və dəyişmək üçün yuxarıdan bir bağ seçin.",
     "kpi": {
       "area": "Ümumi sahə",
-      "capacity": "Ümumi ağac (tutum)",
+      "capacity": "Ağac (tutum)",
       "hectares": "{{value}} ha",
       "orchards": "Bağ",
       "tenure": "Mülkiyyət / İcarə",
