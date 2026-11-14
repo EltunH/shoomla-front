@@ -1,0 +1,6 @@
+teskilat@shoomla.az 820: document 823 / 820; sticking out: ["span.flex size-9 items-center justify-center rounded-full bg-line «FA» 787-823"]
+teskilat@shoomla.az 830: document 830 / 830; sticking out: []
+teskilat@shoomla.az 840: document 840 / 840; sticking out: []
+teskilat@shoomla.az 860: document 860 / 860; sticking out: []
+teskilat@shoomla.az 900: document 900 / 900; sticking out: []
+bos@shoomla.az 820: document 820 / 820; sticking out: []

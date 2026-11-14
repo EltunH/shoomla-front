@@ -1,0 +1,10 @@
+== sezonbaxis@shoomla.az 1280
+  L1 landing: /
+  L2 nav: ["İdarə paneli","Bağlar & Torpaq","Əkmələr & Mövsümlər","Sahə işləri","Materiallar & Anbar","Maliyyə","Aqronomluq","Suvarma & Göllər","Texnika","Reyestr","Xəbərdarlıqlar","Audit jurnalı"]
+  J1 banner: 302,167 625x19
+  J4 controls by status: []
+  A2 lines: Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişiklik lazımdırsa Sahibə müraciət edin. | Jurnal | Davamiyyət tabeli | Günlük davamiyyət — «bu gün gələnlər» | Bu gün hələ yazılmayıb | Ay: | Fakt tamamlanmış iş qeydlərindən — aylıqlar adbaad (Tamamlada işarələnir), günəmuzd kateqoriya-cins cəmi ilə | Daimi işçilər — adbaad iştirak | İşdə-günlər: aylıqlar Tamamladakı iştirak çipindən; «gəlib» günlər davamiyyət qeydindən | Bu bağda adbaad işçi yoxdur — Reyestr → İşçilər tabından ə
+  A3 buttons: ["İmport","İxrac","Jurnal","Davamiyyət tabeli"]
+  A4 sheet ₼: []
+  A5 month input: 2026-11 296,335 156x35
+  F1 failed requests: ["401 POST /v1/auth/refresh"]

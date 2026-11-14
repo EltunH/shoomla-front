@@ -1,0 +1,11 @@
+== sezonbaxis@shoomla.az 1280
+  S1 «Bütün bağlar» item: 0
+  F1 failed: []
+== teskilat@shoomla.az 1280
+  S1 «Bütün bağlar» item: 1
+  J1 row control sets: []
+  J2 head: ["İmport","İxrac","Yeni iş qeydi"]
+  A1 buttons: []
+  A2 sections: []
+  A3 today: []
+  F1 failed: []

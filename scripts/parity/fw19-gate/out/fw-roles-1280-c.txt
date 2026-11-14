@@ -1,0 +1,18 @@
+== sahib@shoomla.az 1280
+  J3 journal ₼: ["0,20 ₼","35 ₼","20 ₼","35 ₼","20 ₼","25 ₼","25 ₼","25 ₼"]
+  C1 dialog: 200,307 880x286
+  C10 dblclick: cancel posts: 1 (/v1/work-entries/we-10/cancel)
+  C11 after: dialog / toasts: closed / ["status:✓\nSəhər planı ləğv edildi\n×"]
+  C12a cancelled doc: Sİ-015
+  C12 row after: 27.10.2026 Sİ-015 Budama Alma bağı · 1-ci kvartal Həmyəlidən gələnlər 3 nəfər İşə görə 0,20 ₼/ağac Budama, ağac başına Ləğv: abc ləğv  | opacity 0.55 | buttons ["Ətraflı bax"]
+  A4 sheet ₼: []
+  A10 month 2026-10: 2026-10 | Fakt tamamlanmış iş qeydlərindən — aylıqlar adbaad (Tamamlada işarələnir), günəmuzd kateqoriya-cins cəmi ilə | Daimi işçilər — adbaad iştirak | İşdə-günlər: aylıqlar Tamamladakı iştirak çipindən; «gəlib» günlər davamiyyət qeydindən | Elşən Quliyev | Briqadir | 2 gün gəlib | 1 gün işdə | · 1 iş | 1 gün təyinatsız | Rauf Hüseynov | Bağban | 1 gün gəlib | 1 gün işdə | · 1 iş | Elnur Məmmədov | Sürücü | �
+== operator@shoomla.az 1280
+  J3 journal ₼: []
+  C1 dialog: 200,307 880x286
+  C10 dblclick: cancel posts: 1 (/v1/work-entries/we-10/cancel)
+  C11 after: dialog / toasts: closed / ["status:✓\nSəhər planı ləğv edildi\n×"]
+  C12a cancelled doc: Sİ-015
+  C12 row after: 27.10.2026 Sİ-015 Budama Alma bağı · 1-ci kvartal Həmyəlidən gələnlər 3 nəfər İşə görə Budama, ağac başına Ləğv: abc ləğv  | opacity 0.55 | buttons ["Ətraflı bax"]
+  A4 sheet ₼: []
+  A10 month 2026-10: 2026-10 | Fakt tamamlanmış iş qeydlərindən — aylıqlar adbaad (Tamamlada işarələnir), günəmuzd kateqoriya-cins cəmi ilə | Daimi işçilər — adbaad iştirak | İşdə-günlər: aylıqlar Tamamladakı iştirak çipindən; «gəlib» günlər davamiyyət qeydindən | Elşən Quliyev | Briqadir | 2 gün gəlib | 1 gün işdə | · 1 iş | 1 gün təyinatsız | Rauf Hüseynov | Bağban | 1 gün gəlib | 1 gün işdə | · 1 iş | Elnur Məmmədov | Sürücü | �

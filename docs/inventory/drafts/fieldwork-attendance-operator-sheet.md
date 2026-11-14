@@ -22,20 +22,21 @@ API: AN-187 (new: `GET /v1/work-entries/attendance` for OPERATOR, money omitted)
 
 ## Elements
 
-| id  | element                                                                                               | prototype   | status   | ref                                                       |
-| --- | ----------------------------------------------------------------------------------------------------- | ----------- | -------- | --------------------------------------------------------- |
-| I-1 | month input «Ay:» and its note for the Operator (one read flag for every role of the module, removed) | P:1285-1289 | built    | src/features/field-work/components/AttendanceView.tsx:163 |
-| I-2 | staff rows, günəmuzd person-days, day rows, idle / over warnings (the sheet read answers OPERATOR)    | P:1290-1336 | api-need | AN-187, AN-60                                             |
-| I-3 | günəmuzd ₼ sums not shown to the Operator (the prototype shows them)                                  | P:1315      | deferred | Q121 (owner 2026-11-14 a); mock src/mocks/session.ts:56   |
-| I-4 | staff row opens the staff month modal                                                                 | P:1338-1360 | built    | src/features/field-work/components/AttendanceView.tsx:183 |
-| I-5 | today card, «Davamiyyət yaz», the pending badge unchanged                                             | P:1207-1217 | built    | src/features/field-work/components/AttendanceView.tsx:145 |
-| I-6 | a failed sheet read: the sheet error state                                                            | app rule    | built    | src/features/field-work/components/AttendanceView.tsx:174 |
+| id  | element                                                                                               | prototype              | status   | ref                                                                                         |
+| --- | ----------------------------------------------------------------------------------------------------- | ---------------------- | -------- | ------------------------------------------------------------------------------------------- |
+| I-1 | month input «Ay:» and its note for the Operator (one read flag for every role of the module, removed) | P:1285-1289            | built    | src/features/field-work/components/AttendanceView.tsx:163                                   |
+| I-2 | staff rows, günəmuzd person-days, day rows, idle / over warnings (the sheet read answers OPERATOR)    | P:1290-1336            | api-need | AN-187, AN-60                                                                               |
+| I-3 | günəmuzd ₼ sums not shown to the Operator (the prototype shows them)                                  | P:1315                 | deferred | Q121 (owner 2026-11-14 a); mock src/mocks/session.ts:56                                     |
+| I-4 | staff row opens the staff month modal                                                                 | P:1338-1360            | built    | src/features/field-work/components/AttendanceView.tsx:183                                   |
+| I-5 | today card, «Davamiyyət yaz», the pending badge unchanged                                             | P:1207-1217            | built    | src/features/field-work/components/AttendanceView.tsx:145                                   |
+| I-6 | a failed sheet read: the sheet error state                                                            | app rule; sheet P:1285 | built    | src/features/field-work/components/AttendanceView.tsx:174                                   |
+| I-7 | Escape and an outside click close the staff month modal (the prototype keeps it open)                 | P:1338                 | deferred | OQ-24 / OQ-18 (owner 2026-11-04); src/features/field-work/components/AttendanceView.tsx:183 |
 
 ## Behaviour table
 
-| id  | input / state           | expected                                                | source      |
-| --- | ----------------------- | ------------------------------------------------------- | ----------- |
-| B-1 | operator@ opens the tab | today card, «Davamiyyət yaz», «Ay:» and the sheet cards | P:1207-1336 |
-| B-2 | month 2026-10           | the October sheet; the günəmuzd rows without ₼          | Q121 a      |
-| B-3 | staff row click         | the staff month modal                                   | P:1338-1360 |
-| B-4 | the sheet read fails    | the sheet error state with retry                        | app rule    |
+| id  | input / state           | expected                                                            | source             |
+| --- | ----------------------- | ------------------------------------------------------------------- | ------------------ |
+| B-1 | operator@ opens the tab | today card, «Davamiyyət yaz», «Ay:» and the sheet cards             | P:1207-1336        |
+| B-2 | month 2026-10           | the October sheet; the günəmuzd rows without ₼                      | Q121 a             |
+| B-3 | staff row click         | the staff month modal; Escape / outside click close it (OQ-24, I-7) | P:1338-1360, OQ-24 |
+| B-4 | the sheet read fails    | the sheet error state with retry                                    | app rule           |

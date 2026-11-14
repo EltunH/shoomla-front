@@ -5,8 +5,8 @@ Tests: `src/test/landKpiNarrow.test.tsx` «Q119 a …» (1, red first; «gate G-
 Own live run: `node scripts/parity/s3-b12/kpi-row-1024.mjs app 840|850|1000|1024|1280` (`out/kpi-app-after-*.txt`) against `… proto` (`out/kpi-proto-*.txt`): grid h 122 / 122 / 94 / 94 / 88 on both sides; label «Ağac (tutum)» h28, at 1280 h14. Candidates measured before the owner chose: `scripts/parity/s3-fw19/kpi-label-candidates.mjs` (`out/kpi-label-candidates.txt`).
 Scope: owner answer Q105 c (`MORNING_QUESTIONS.md` «Owner answers 2026-11-14»): a shorter label for the KPI card «Ümumi
 ağac (tutum)», so the KPI row is not 4 / 8 px higher than the prototype at about 820-855 and 961-1027 px. The owner
-wrote no label: proposal «Ağac (tutum)» (az) and «Trees (capacity)» (en), to confirm in the question file
-`docs/questions/fw19-owner-answers.md` before it is built. The hint (`land.capacityHint`) stays.
+wrote no label at first; it chose «Ağac (tutum)» (az) / «Trees (capacity)» (en) as Q119 a in the question file
+`docs/questions/fw19-owner-answers.md` after the candidates were measured. The hint (`land.capacityHint`) stays.
 Prototype: P:10861 label «Ümumi ağac»; KPI card P:10855-10862.
 Maps: `wiki/prototype/Land Orchards Logic.md` (KPI row).
 Gate: docs/inventory/gates/fw19-owner-answers.md
@@ -20,13 +20,13 @@ API: none.
 
 ## Elements
 
-| id  | element                                                                                         | prototype | status   | ref                                                            |
-| --- | ----------------------------------------------------------------------------------------------- | --------- | -------- | -------------------------------------------------------------- |
-| I-1 | KPI label az «Ağac (tutum)» (owner Q119 a; the prototype word is «Ümumi ağac»)                  | P:10861   | deferred | Q119 (owner 2026-11-14 a); src/shared/i18n/locales/az.json:258 |
-| I-2 | KPI label en «Trees (capacity)»                                                                 | P:10861   | deferred | Q119 (owner 2026-11-14 a); src/shared/i18n/locales/en.json:258 |
-| I-3 | the hint on the card stays («Tutum — cərgə uzunluğu …»)                                         | -         | built    | src/features/land/components/LandKpis.tsx:54                   |
-| I-4 | the KPI row height equals the prototype's at 840, 850, 1000, 1024, 1280 (label at most 2 lines) | P:10855   | built    | src/features/land/components/LandKpis.tsx:50                   |
-| I-5 | the ledger column header «Ağac (tutum)» unchanged                                               | -         | built    | src/shared/i18n/locales/az.json:269                            |
+| id  | element                                                                                         | prototype               | status   | ref                                                            |
+| --- | ----------------------------------------------------------------------------------------------- | ----------------------- | -------- | -------------------------------------------------------------- |
+| I-1 | KPI label az «Ağac (tutum)» (owner Q119 a; the prototype word is «Ümumi ağac»)                  | P:10861                 | deferred | Q119 (owner 2026-11-14 a); src/shared/i18n/locales/az.json:258 |
+| I-2 | KPI label en «Trees (capacity)»                                                                 | P:10861                 | deferred | Q119 (owner 2026-11-14 a); src/shared/i18n/locales/en.json:258 |
+| I-3 | the hint on the card stays («Tutum — cərgə uzunluğu …»)                                         | P:10857-10862 (no hint) | built    | src/features/land/components/LandKpis.tsx:54                   |
+| I-4 | the KPI row height equals the prototype's at 840, 850, 1000, 1024, 1280 (label at most 2 lines) | P:10855                 | built    | src/features/land/components/LandKpis.tsx:52                   |
+| I-5 | the ledger column header «Ağac (tutum)» unchanged                                               | P:780 («Ağac»)          | built    | src/shared/i18n/locales/az.json:269                            |
 
 ## Behaviour table
 

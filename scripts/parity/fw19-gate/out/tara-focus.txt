@@ -1,0 +1,15 @@
+mouse 1280 (pointer fine): new form, 1st open focus input «məs. Bim (böyük yeşik)»
+mouse 1280 (pointer fine): new form, 2nd open focus input «məs. Bim (böyük yeşik)»
+mouse 1280: edit form, 1st open focus input «məs. Bim (böyük yeşik)»
+mouse 1280: edit form, 2nd open focus input «məs. Bim (böyük yeşik)»
+touch 390 (pointer coarse): new form, 1st open focus button «İmtina»
+  Tab from there: input «məs. Bim (böyük yeşik)» -> select «ədəd
+dəst
+kq
+litr
+metr
+cüt
++ Y» -> input «istəyə bağlı» -> input «5»
+touch 390 (pointer coarse): new form, 2nd open focus input «məs. Bim (böyük yeşik)»
+touch 390: edit form, 1st open focus button «İmtina»
+touch 390: edit form, 2nd open focus input «məs. Bim (böyük yeşik)»

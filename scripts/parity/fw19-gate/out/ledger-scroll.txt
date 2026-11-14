@@ -1,0 +1,28 @@
+sahib@shoomla.az 819: no visible ledger; kvartal links 8; document 819 / 819
+sahib@shoomla.az 820: box x auto y auto client 522x364 scroll 846x364 | rows 8 widths [846] | non-row children [] | more none
+    after scroll left 324: last th «Aç» right 773, last row cell right 773, box right 789
+    document 820 / 820
+sahib@shoomla.az 1143: box x auto y auto client 845x364 scroll 846x364 | rows 8 widths [846] | non-row children [] | more none
+    after scroll left 1: last th «Aç» right 1096, last row cell right 1096, box right 1112
+    document 1143 / 1143
+sahib@shoomla.az 1144: box x auto y auto client 846x364 scroll 846x364 | rows 8 widths [846] | non-row children [] | more none
+    after scroll left 0: last th «Aç» right 1097, last row cell right 1097, box right 1113
+    document 1144 / 1144
+sahib@shoomla.az 1280: box x auto y auto client 982x364 scroll 982x364 | rows 8 widths [982] | non-row children [] | more none
+    after scroll left 0: last th «Aç» right 1233, last row cell right 1233, box right 1249
+    document 1280 / 1280
+sezon@shoomla.az 1024: box x auto y auto client 726x1771 scroll 846x1771 | rows 35 widths [846] | non-row children [] | more «Göstər — 5 kvartal» x 617-763 (box 267-993); «Göstər — 5 kvartal» x 617-763 (box 267-993); «Göstər — 4 kvartal» x 617-763 (box 267-993)
+    after scroll left 120: last th «Aç» right 977, last row cell right 977, box right 993
+    document 1024 / 1024
+teskilat@shoomla.az 820: box x auto y auto client 522x1771 scroll 846x1771 | rows 35 widths [846] | non-row children [] | more «Göstər — 5 kvartal» x 617-763 (box 267-789); «Göstər — 5 kvartal» x 617-763 (box 267-789); «Göstər — 4 kvartal» x 617-763 (box 267-789)
+    after scroll left 324: last th «Aç» right 773, last row cell right 773, box right 789
+    document 823 / 820
+teskilat@shoomla.az 1143: box x auto y auto client 845x1771 scroll 846x1771 | rows 35 widths [846] | non-row children [] | more «Göstər — 5 kvartal» x 617-763 (box 267-1112); «Göstər — 5 kvartal» x 617-763 (box 267-1112); «Göstər — 4 kvartal» x 617-763 (box 267-1112)
+    after scroll left 1: last th «Aç» right 1096, last row cell right 1096, box right 1112
+    document 1143 / 1143
+yeni@shoomla.az 820: box x auto y auto client 522x36 scroll 846x36 | rows 1 widths [846] | non-row children [] | more none
+    after scroll left 324: last th «Aç» right 773, last row cell right 773, box right 789
+    document 820 / 820
+yeni@shoomla.az 1144: box x auto y auto client 846x36 scroll 846x36 | rows 1 widths [846] | non-row children [] | more none
+    after scroll left 0: last th «Aç» right 1097, last row cell right 1097, box right 1113
+    document 1144 / 1144

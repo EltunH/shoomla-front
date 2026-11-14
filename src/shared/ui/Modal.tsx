@@ -77,6 +77,8 @@ type ModalProps = {
    * 16px, each strip with its own divider (gate B11c G-5).
    */
   sections?: boolean;
+  /** false: opening focuses the card itself, not its first field (a touch screen opens no keyboard, owner Q96 b). */
+  focusField?: boolean;
   children?: ReactNode;
 };
 
@@ -99,6 +101,7 @@ export function Modal({
   maxHeight,
   dismissible = true,
   sections = false,
+  focusField = true,
   className,
   children,
 }: ModalProps) {
@@ -120,6 +123,11 @@ export function Modal({
           )}
         >
           <Dialog.Content
+            onOpenAutoFocus={(event) => {
+              if (focusField) return;
+              event.preventDefault();
+              if (event.target instanceof HTMLElement) event.target.focus();
+            }}
             onInteractOutside={(event) => {
               if (!dismissible) event.preventDefault();
               else keepOpenOnToast(event);

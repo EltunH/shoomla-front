@@ -1,0 +1,99 @@
+== aqronom@shoomla.az 390
+  L1 landing: /orchards
+  L2 nav: []
+  L3 /field-work url: /field-work
+  L4 toasts: []
+  J1 banner: 50,216 312x38
+  J2 head buttons: ["İmport (disabled)","İxrac (disabled)"]
+  J3 journal ₼: []
+  J4 controls by status: ["gözləyir: Ətraflı bax","tamamlandı: Ətraflı bax","tamamlandı: PHI,Ətraflı bax","ləğv: Ətraflı bax"]
+  D1 row click detail: 20,151 350x598
+  D2 detail ₼: []
+  D3 detail buttons: ["Bağla"]
+  D4 after Escape: closed
+  D5 after outside click: closed
+  D7 completed detail buttons: ["Bağla"]
+  D8 completed detail ₼: []
+  C0 cancel: no ✕ on the pending row
+  A0 tab: true 86,-508 142x31
+  A1 tab pressed: true
+  A2 lines: Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişiklik lazımdırsa Sahibə müraciət edin. | Jurnal | Davamiyyət tabeli | Günlük davamiyyət — «bu gün gələnlər» | Bu gün: 4 daimi · 80 günəmuzd — Elşən Quliyev | 1 təsdiq gözləyir | Ay: | Fakt tamamlanmış iş qeydlərindən — aylıqlar adbaad (Tamamlada işarələnir), günəmuzd kateqoriya-cins cəmi ilə | Daimi işçilər — adbaad iştirak | İşdə-günlər: aylıqlar Tamamladakı iştirak çipindən; «gəlib» günlər davamiyyət qeydindən | Elşən Quliyev | Briqadir | 1 gün gəlib | 0 gün işdə | · 0 iş | 1 gün təyinatsız | Rauf Hüseynov | Bağban | 1 gün gəlib | 0 gün işdə | · 0 iş | 1 gün təyinatsız | Elnur Məmmədov | Sürücü
+  A3 buttons: ["İmport","İxrac","Jurnal","Davamiyyət tabeli","Elşən Quliyev Briqadir 1 gün gəlib 0 gün","Rauf Hüseynov Bağban 1 gün gəlib 0 gün i","Elnur Məmmədov Sürücü 1 gün gəlib 0 gün ","Kamran Əliyev Sürücü 1 gün gəlib 0 gün i"]
+  A4 sheet ₼: []
+  A5 month input: 2026-11 44,439 156x35
+  A6 staff row: 33,599 324x60
+  A7 staff modal: 20,243 350x414 ₼ []
+  A8 staff modal Escape: closed
+  A10 month 2026-10: 2026-10 | Daimi işçilər — adbaad iştirak | İşdə-günlər: aylıqlar Tamamladakı iştirak çipindən; «gəlib» günlər davamiyyət qeydindən | Elşən Quliyev | Briqadir | 2 gün gəlib | 1 gün işdə | · 1 iş | 1 gün təyinatsız | Rauf Hüseynov | Bağban | 1 gün gəlib | 1 gün işdə | · 1 iş | Elnur Məmmədov | Sürücü | 0 gün işdə | ₼ []
+  S1 scroll: 390 / 390
+  F1 failed requests: ["401 POST /v1/auth/refresh"]
+== operator@shoomla.az 390
+  L1 landing: /field-work
+  L2 nav: []
+  L3 /field-work url: /field-work
+  L4 toasts: []
+  J1 banner: none
+  J2 head buttons: ["İmport (disabled)","İxrac (disabled)","Yeni iş qeydi"]
+  J3 journal ₼: []
+  J4 controls by status: ["gözləyir: Tamamla,Ətraflı bax,Səhər planını ","tamamlandı: Ətraflı bax","tamamlandı: PHI,Ətraflı bax","ləğv: Ətraflı bax"]
+  D1 row click detail: 20,151 350x598
+  D2 detail ₼: []
+  D3 detail buttons: ["Bağla","Tamamla"]
+  D4 after Escape: closed
+  D5 after outside click: closed
+  D7 completed detail buttons: ["Bağla"]
+  D8 completed detail ₼: []
+  C1 dialog: 20,292 350x316
+  C2 empty: submit disabled: true
+  C3 « ab »: submit disabled: true
+  C4 « ab » + Enter: posts / dialog: 0 / open
+  C5 disabled hover cursor: not-allowed
+  C6 Escape: closed
+  C7 reopened reason: ""
+  C8 outside click: closed
+  C9 «abc»: submit disabled: false
+  C10 dblclick: cancel posts: 1 (/v1/work-entries/we-10/cancel)
+  C11 after: dialog / toasts: closed / ["status:✓\nSəhər planı ləğv edildi\n×"]
+  C12a cancelled doc: Sİ-015
+  C12 row after: 27.10.2026 Sİ-015 Budama Alma bağı · 1-ci kvartal Həmyəlidən gələnlər 3 nəfər İşə görə Budama, ağac başına Ləğv: abc ləğv  | opacity 0.55 | buttons ["Ətraflı bax"]
+  A0 tab: true 86,56 142x31
+  A1 tab pressed: true
+  A2 lines: Yeni iş qeydi | Jurnal | Davamiyyət tabeli | Günlük davamiyyət — «bu gün gələnlər» | Bu gün: 4 daimi · 80 günəmuzd — Elşən Quliyev | 1 təsdiq gözləyir | Davamiyyət yaz | Ay: | Fakt tamamlanmış iş qeydlərindən — aylıqlar adbaad (Tamamlada işarələnir), günəmuzd kateqoriya-cins cəmi ilə | Daimi işçilər — adbaad iştirak | İşdə-günlər: aylıqlar Tamamladakı iştirak çipindən; «gəlib» günlər davamiyyət qeydindən | Elşən Quliyev | Briqadir | 1 gün gəlib | 0 gün işdə | · 0 iş | 1 gün təyinatsız | Rauf Hüseynov | Bağban | 1 gün gəlib | 0 gün işdə | · 0 iş | 1 gün təyinatsız | Elnur Məmmədov
+  A3 buttons: ["İmport","İxrac","Yeni iş qeydi","Jurnal","Davamiyyət tabeli","Davamiyyət yaz","Elşən Quliyev Briqadir 1 gün gəlib 0 gün","Rauf Hüseynov Bağban 1 gün gəlib 0 gün i","Elnur Məmmədov Sürücü 1 gün gəlib 0 gün ","Kamran Əliyev Sürücü 1 gün gəlib 0 gün i"]
+  A4 sheet ₼: []
+  A5 month input: 2026-11 44,379 156x35
+  A6 staff row: 33,540 324x60
+  A7 staff modal: 20,243 350x414 ₼ []
+  A8 staff modal Escape: closed
+  A10 month 2026-10: 2026-10 | Fakt tamamlanmış iş qeydlərindən — aylıqlar adbaad (Tamamlada işarələnir), günəmuzd kateqoriya-cins cəmi ilə | Daimi işçilər — adbaad iştirak | İşdə-günlər: aylıqlar Tamamladakı iştirak çipindən; «gəlib» günlər davamiyyət qeydindən | Elşən Quliyev | Briqadir | 2 gün gəlib | 1 gün işdə | · 1 iş | 1 gün təyinatsız | Rauf Hüseynov | Bağban | 1 gün gəlib | 1 gün işdə | · 1 iş | Elnur Məmmədov | Sürücü | ₼ []
+  S1 scroll: 390 / 390
+  F1 failed requests: ["401 POST /v1/auth/refresh"]
+== baxis@shoomla.az 390
+  L1 landing: /
+  L2 nav: []
+  L3 /field-work url: /field-work
+  L4 toasts: []
+  J1 banner: 50,216 312x38
+  J2 head buttons: ["İmport (disabled)","İxrac (disabled)"]
+  J3 journal ₼: ["0,20 ₼","35 ₼","20 ₼","35 ₼","20 ₼","25 ₼","25 ₼","25 ₼"]
+  J4 controls by status: ["gözləyir: Ətraflı bax","tamamlandı: Ətraflı bax","tamamlandı: PHI,Ətraflı bax","ləğv: Ətraflı bax"]
+  D1 row click detail: 20,144 350x612
+  D2 detail ₼: ["0,20 ₼","0,20 ₼"]
+  D3 detail buttons: ["Bağla"]
+  D4 after Escape: closed
+  D5 after outside click: closed
+  D7 completed detail buttons: ["Bağla"]
+  D8 completed detail ₼: [" 25 ₼"," 30 ₼"]
+  C0 cancel: no ✕ on the pending row
+  A0 tab: true 86,-713 142x31
+  A1 tab pressed: true
+  A2 lines: Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişiklik lazımdırsa Sahibə müraciət edin. | Jurnal | Davamiyyət tabeli | Günlük davamiyyət — «bu gün gələnlər» | Bu gün: 4 daimi · 80 günəmuzd — Elşən Quliyev | 1 təsdiq gözləyir | Ay: | Fakt tamamlanmış iş qeydlərindən — aylıqlar adbaad (Tamamlada işarələnir), günəmuzd kateqoriya-cins cəmi ilə | Daimi işçilər — adbaad iştirak | İşdə-günlər: aylıqlar Tamamladakı iştirak çipindən; «gəlib» günlər davamiyyət qeydindən | Elşən Quliyev | Briqadir | 1 gün gəlib | 0 gün işdə | · 0 iş | 1 gün təyinatsız | Rauf Hüseynov | Bağban | 1 gün gəlib | 0 gün işdə | · 0 iş | 1 gün təyinatsız | Elnur Məmmədov | Sürücü
+  A3 buttons: ["İmport","İxrac","Jurnal","Davamiyyət tabeli","Elşən Quliyev Briqadir 1 gün gəlib 0 gün","Rauf Hüseynov Bağban 1 gün gəlib 0 gün i","Elnur Məmmədov Sürücü 1 gün gəlib 0 gün ","Kamran Əliyev Sürücü 1 gün gəlib 0 gün i"]
+  A4 sheet ₼: []
+  A5 month input: 2026-11 44,439 156x35
+  A6 staff row: 33,599 324x60
+  A7 staff modal: 20,243 350x414 ₼ []
+  A8 staff modal Escape: closed
+  A10 month 2026-10: 2026-10 | Daimi işçilər — adbaad iştirak | İşdə-günlər: aylıqlar Tamamladakı iştirak çipindən; «gəlib» günlər davamiyyət qeydindən | Elşən Quliyev | Briqadir | 2 gün gəlib | 1 gün işdə | · 1 iş | 1 gün təyinatsız | Rauf Hüseynov | Bağban | 1 gün gəlib | 1 gün işdə | · 1 iş | Elnur Məmmədov | Sürücü | 0 gün işdə | ₼ []
+  S1 scroll: 390 / 390
+  F1 failed requests: ["401 POST /v1/auth/refresh"]

@@ -63,6 +63,8 @@ export function TaraTypeForm({ farmId, farmName, type, onClose }: Props) {
     initMilli >= 0;
   const save = useSaveTaraType();
   const inFlight = useInFlight();
+  // A mouse or trackpad (owner Q96 b): only then does a field take the focus by itself.
+  const finePointer = window.matchMedia('(pointer: fine)').matches;
 
   const submit = () => {
     if (!canSave) return;
@@ -100,6 +102,9 @@ export function TaraTypeForm({ farmId, farmName, type, onClose }: Props) {
       // Escape and an outside click keep it (Modals map §0).
       onOpenChange={() => undefined}
       dismissible={false}
+      // Touch: no field takes the focus on open, also when the cached checks render «Ad» at once (owner Q96 b, gate
+      // fw19 G-1).
+      focusField={finePointer}
       width="taraType"
       grows
       // Card padding 22 (P:6334) under 960 px; the frame's 34px from there.
@@ -144,9 +149,9 @@ export function TaraTypeForm({ farmId, farmName, type, onClose }: Props) {
                   {...control}
                   // The skeleton has no field, so the dialog's first focus lands on «İmtina»; the name takes it once
                   // the checks answer (gate G-3), with a mouse or trackpad only: on a touch screen the focus stays on
-                  // the dialog, so no on-screen keyboard opens before the user taps «Ad» (owner Q96 b).
+                  // the dialog card, so no on-screen keyboard opens before the user taps «Ad» (owner Q96 b).
                   // oxlint-disable-next-line jsx-a11y/no-autofocus
-                  autoFocus={window.matchMedia('(pointer: fine)').matches}
+                  autoFocus={finePointer}
                   className={CONTROL}
                   placeholder={t('materials.tara.typeForm.namePlaceholder')}
                   value={name}

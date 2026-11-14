@@ -394,3 +394,17 @@ test('Q96 b B-2, B-3: on a touch screen no field takes the focus, new and edit',
   expect(nameBox(edit)).not.toHaveFocus();
   expect(document.activeElement?.tagName).not.toBe('INPUT');
 });
+
+test('Q96 b B-5 (gate fw19 G-1): on a touch screen a second open (checks cached) focuses no field either', async () => {
+  withPointer(false);
+  const { user } = await openTara();
+  await user.click((await openNew(user)).getByRole('button', { name: 'İmtina' }));
+  const again = await openNew(user);
+  expect(nameBox(again)).not.toHaveFocus();
+  expect(document.activeElement).toBe(screen.getByRole('dialog', { name: NEW }));
+  await user.click(again.getByRole('button', { name: 'İmtina' }));
+  await user.click((await openEdit(user, 'Bim')).getByRole('button', { name: 'İmtina' }));
+  const edit = await openEdit(user, 'Bim');
+  expect(nameBox(edit)).not.toHaveFocus();
+  expect(document.activeElement).toBe(screen.getByRole('dialog', { name: EDIT }));
+});
