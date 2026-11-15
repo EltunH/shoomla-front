@@ -1,0 +1,521 @@
+
+==== docs\inventory\fieldwork-detail-authors-b19a.md
+
+I-1 [built] cell order: «Məsul şəxs», «Səhər yazan», [«Tamamlayan»], [«Tapşırıq verən»], one cell per 
+   src/features/field-work/components/EntryDetailDialog.tsx:63 -> // «KİM» cells in the prototype's order (`detailPeople`, P:15262-15271); every name and time is the backend's (AN-162).
+   src/test/fieldWorkDetailAuthors.test.tsx:61 -> test('B-1, B-11: a completed day-wage line: planner, completer, assigner and its unpaid wage record (Sİ-010)', async () => {
+
+I-2 [built] «Məsul şəxs» / name or «— yazılmayıb» / «işin üstündə duran»
+   src/features/field-work/components/EntryDetailDialog.tsx:72 -> {
+
+I-3 [built] «Səhər yazan» / who wrote the plan / «DD.MM.YYYY HH:MM» of that write; every status
+   src/features/field-work/components/EntryDetailDialog.tsx:64 -> const stampCell = (key: 'createdBy' | 'completedBy', stamp: WorkEntry['createdBy']) => ({
+   src/features/field-work/schemas.ts:287 -> createdBy: stampSchema.nullable(),
+   src/mocks/fieldWork.ts:306 -> createdBy: stamp(planner, `${seed.date}T07:00:00.000Z`),
+   src/mocks/handlers/fieldWork.ts:1067 -> createdBy: { name: userFromRequest(request)?.name ?? '', at: now },
+   src/test/fieldWorkDetailAuthors.test.tsx:61 -> test('B-1, B-11: a completed day-wage line: planner, completer, assigner and its unpaid wage record (Sİ-010)', async () => {
+
+I-4 [built] «Səhər yazan» unknown → «—», empty sub
+   src/features/field-work/components/EntryDetailDialog.tsx:67 -> value: stamp?.name ?? '—',
+   src/test/fieldWorkDetailAuthors.test.tsx:172 -> test('B-10: a legacy line with no author: «—» and an empty sub (Sİ-008)', async () => {
+
+I-5 [built] «Tamamlayan» / who completed / when; only for «tamamlandı» and «yarımçıq»; never for «gözl
+   src/features/field-work/components/EntryDetailDialog.tsx:79 -> ...(entry.status === 'COMPLETED' || entry.status === 'PARTIAL'
+   src/mocks/handlers/fieldWork.ts:1342 -> completedBy: { name: userFromRequest(request)?.name ?? '', at: new Date().toISOString() },
+   src/test/fieldWorkDetailAuthors.test.tsx:147 -> test('B-7: a pending line: «Səhər yazan», no «Tamamlayan», no record cell (Sİ-011)', async () => {
+
+I-6 [built] «Tamamlayan» unknown → «—», empty sub; an observation (Scouting) completion has no audit r
+   src/mocks/handlers/fieldWork.ts:1341 -> // «Tamamlayan» is who completed it, an observation too (P:15243; owner Q130 a, AN-162).
+   src/mocks/fieldWork.ts:712 -> docNo: 'Sİ-032',
+   src/test/fieldWorkDetailAuthors.test.tsx:163 -> test('B-9 (Q130 a): an observation names who completed it (Sİ-032)', async () => {
+
+I-7 [built] «Tapşırıq verən» / the first linked finance record's `tapsiran` / «haqqı təsdiqləyən»; hid
+   src/features/field-work/components/EntryDetailDialog.tsx:70 -> const assigner = entry.financeRecords.find((record) => record.assignedByName)?.assignedByName;
+   src/test/fieldWorkDetailAuthors.test.tsx:114 -> test('B-5: a driver record only (monthly staff): no «Tapşırıq verən», one «Sürücü haqqı» cell', async () => {
+
+I-8 [built] one cell per finance record linked to the entry (`srcFw`), in the record list order
+   src/features/field-work/components/EntryDetailDialog.tsx:94 -> ...entry.financeRecords.map((record) => {
+   src/mocks/handlers/finance.ts:1840 -> export function workEntryFinanceRecords(
+   src/mocks/handlers/fieldWork.ts:344 -> const served = (
+   src/test/fieldWorkDetailAuthors.test.tsx:72 -> test('B-2, B-4: a paid wage record and the driver record, wage first (Sİ-007)', async () => {
+
+I-9 [built] k «İş haqqı · {amount} ₼» or «Sürücü haqqı · {amount} ₼» (driver record: id «dv$…» or note
+   src/features/field-work/components/EntryDetailDialog.tsx:95 -> const kind = record.kind === 'DRIVER' ? 'driver' : 'wage';
+   src/shared/i18n/locales/az.json:1182 -> "wage": "İş haqqı",
+   src/test/fieldWorkDetailAuthors.test.tsx:72 -> test('B-2, B-4: a paid wage record and the driver record, wage first (Sİ-007)', async () => {
+
+I-10 [built] v = the record's party («Həmyəlidən gələnlər 4 nəfər», the driver's name) or «—»
+   src/features/field-work/components/EntryDetailDialog.tsx:102 -> value: record.party ?? '—',
+
+I-11 [built] sub: paid → «verildi — ödəyən: {payer, else recorder, else —}»; unpaid → «hələ ödənilməyib
+   src/features/field-work/components/EntryDetailDialog.tsx:103 -> sub: record.paid
+   src/mocks/handlers/finance.ts:1859 -> // «ödəyən»: the payer, else who wrote the record (P:15270 `odeyen || who`).
+   src/test/fieldWorkDetailAuthors.test.tsx:72 -> test('B-2, B-4: a paid wage record and the driver record, wage first (Sİ-007)', async () => {
+
+I-12 [built] a cancelled linked record (status «ləğv») is shown like a live one («hələ ödənilməyib (bor
+   src/mocks/handlers/finance.ts:1846 -> row.source === 'FIELD_WORK' && row.state !== 'VOID'
+   src/test/fieldWorkDetailAuthors.test.tsx:138 -> test('B-6 (Q129 a): a cancelled duplicate wage record is left out; the live one stays (Sİ-017)', async () => {
+
+I-13 [built] money in the cells: the prototype shows every amount to every role (Operator, Aqronom live
+   src/mocks/handlers/fieldWork.ts:357 -> // A wage amount is money; the driver's pay amount is shown to every role (owner Q27 b).
+   src/features/field-work/components/EntryDetailDialog.tsx:99 -> record.amount === null
+   src/test/fieldWorkDetailAuthors.test.tsx:187 -> test.each(['operator@shoomla.az', 'aqronom@shoomla.az'])(
+
+I-14 [built] cell markup: k 11.5px #64748b, v 13.5px / 700 #0f172a `overflow-wrap:anywhere`, sub 11.5px
+   src/features/field-work/components/EntryDetailDialog.tsx:154 -> <div className="grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-px overflow-hidden rounded-card-sm border border-divider b
+
+I-15 [built] header «KİM — tapşırıq · məsuliyyət · icra · ödəniş»
+   src/features/field-work/components/EntryDetailDialog.tsx:153 -> <p className={`${caption} mt-[18px] mb-2`}>{t('fieldWork.detail.who')}</p>
+
+I-16 [built] «Bütün bağlar»: the same cells (the detail finds the entry in every orchard)
+   src/mocks/handlers/fieldWork.ts:873 -> const links = workEntryFinanceRecords(scope);
+   src/test/fieldWorkDetailAuthors.test.tsx:207 -> test('B-15: «Bütün bağlar» shows the same cells', async () => {
+
+I-17 [built] roles: Operator, Aqronom, Baxış see every cell; Mühasib has no «Sahə işləri»
+   src/features/auth/permissions.ts:17 -> OWNER: [F, F, F, F, F, F, F, F, F, F, F, F],
+
+B-1 [P:15264-15270] open a completed day-wage entry with one unpaid wage record
+   src/mocks/fieldWork.ts:299 -> ? `MS-${String(20 + Number(seed.docNo.slice(3))).padStart(3, '0')}`
+
+B-13 [P:15269] Baxış (view role with finance read)
+   src/mocks/session.ts:56 -> export const seesMoney = (request: Request) => {
+
+B-16 [P:4500] Escape; click outside
+   src/features/field-work/components/EntryDetailDialog.tsx:116 -> onOpenChange={(open) => !open && !isWriting && onClose()}
+
+==== docs\inventory\fieldwork-norm-dose-b19b.md
+
+I-1 [built] block box #fffbeb / #fde68a, radius 10, padding 10px 12px; icon `trending-down` 14 #b45309
+   src/features/field-work/components/EntryDetailDialog.tsx:328 -> <div className="mt-3 rounded-[10px] border border-warning-border bg-warning-tint px-3 py-[10px]">
+
+I-2 [built] figure rows only when the norm and the fact are both known; flex space-between, 12.5px lin
+   src/features/field-work/components/EntryDetailDialog.tsx:333 -> {rows.length > 0 && (
+
+I-3 [built] heads: the stored head count, else the crew head count
+   src/features/field-work/components/EntryDetailDialog.tsx:296 -> if (heads > 0) {
+   src/features/field-work/schemas.ts:145 -> const belowNormSchema = z.union([
+   src/mocks/handlers/fieldWork.ts:555 -> const headsOf = (entry: Pick<WorkEntry, 'crew' | 'staffIds'>) =>
+
+I-4 [built] harvest wording («Yığmalı idilər», «Faktiki yığıblar», «Faktiki yığılıb — adambaşı:») for 
+   src/features/field-work/components/EntryDetailDialog.tsx:289 -> const kind = isHarvest ? 'Harvest' : 'Work';
+   src/mocks/handlers/fieldWork.ts:611 -> isHarvest: taskType?.systemKey === 'HARVEST',
+   src/test/fieldWorkNormDose.test.tsx:125 -> test('B-1, B-9: a harvest below a manual norm, heads > 0 (Sİ-007)', async () => {
+
+I-5 [built] heads > 0: «İşləyən işçi sayı:» «{heads} nəfər»; «… — norma ilə ({heads} nəfər × {norm} {u
+   src/features/field-work/components/EntryDetailDialog.tsx:296 -> if (heads > 0) {
+   src/test/fieldWorkNormDose.test.tsx:125 -> test('B-1, B-9: a harvest below a manual norm, heads > 0 (Sİ-007)', async () => {
+
+I-6 [built] «Normadan az:» «{shortfall} {unit}» + « — yəni {pct}% az» only when pct > 0; shortfall nev
+   src/features/field-work/components/EntryDetailDialog.tsx:291 -> const value = formatFigure(milli, unit);
+   src/mocks/handlers/fieldWork.ts:616 -> shortfallMilli: heads > 0 ? Math.max(0, normTotalMilli - actualMilli) : perHeadShort,
+   src/test/fieldWorkNormDose.test.tsx:146 -> test('B-3, B-4, B-5, B-6, B-7, B-9: rounding to 0.1, per-head rows, fact 0, 0 %, median without a count', async () => {
+
+I-7 [built] heads 0: «Norma — adambaşı (son işlərin ortalaması):», «Faktiki — adambaşı:» / «Faktiki yı
+   src/features/field-work/components/EntryDetailDialog.tsx:310 -> } else {
+   src/test/fieldWorkNormDose.test.tsx:146 -> test('B-3, B-4, B-5, B-6, B-7, B-9: rounding to 0.1, per-head rows, fact 0, 0 %, median without a count', async () => {
+
+I-8 [built] «Norma haradan:» «reyestrdə əl ilə təyin edilib» (manual norm) else «son qeydlərin medianı
+   src/features/field-work/components/EntryDetailDialog.tsx:320 -> rows.push([
+   src/test/fieldWorkNormDose.test.tsx:125 -> test('B-1, B-9: a harvest below a manual norm, heads > 0 (Sİ-007)', async () => {
+
+I-9 [built] numbers in the rows rounded to 0.1 with a comma («3,3 kq», «1,8 kq»); whole numbers withou
+   src/features/field-work/format.ts:79 -> export const formatFigure = (milli: number, unit: string | null, digits: 1 | 2 = 1) => {
+   src/test/fieldWorkNormDose.test.tsx:146 -> test('B-3, B-4, B-5, B-6, B-7, B-9: rounding to 0.1, per-head rows, fact 0, 0 %, median without a count', async () => {
+
+I-10 [built] footer «Səbəb (tamamlayanda yazılıb):» + reason, or «— səbəb yazılmayıb» when empty; dashe
+   src/features/field-work/components/EntryDetailDialog.tsx:346 -> <p className="border-t border-dashed border-warning-border pt-[7px] text-compact leading-[1.45] text-warning-strong">
+   src/test/fieldWorkNormDose.test.tsx:138 -> test('B-8: a flag without figures: title and «— səbəb yazılmayıb» only (Sİ-018)', async () => {
+
+I-11 [built] below-norm without figures: title and footer only
+   src/features/field-work/components/EntryDetailDialog.tsx:287 -> if ('heads' in belowNorm) {
+   src/features/field-work/schemas.ts:145 -> const belowNormSchema = z.union([
+
+I-12 [built] dose line: «Doza kənarı (±{limit, default 20}% hədd): {name} — fakt {act} vs norma {norm} 
+   src/features/field-work/components/EntryDetailDialog.tsx:356 -> /** The dose line (P:4630-4632, P:15358-15359): the materials off the norm, the reason, the solution and tanks. */
+   src/features/field-work/schemas.ts:167 -> const doseDeviationSchema = z.object({
+   src/test/fieldWorkNormDose.test.tsx:234 -> test('B-11: the dose line with the solution and the tank count (Sİ-019)', async () => {
+
+I-13 [built] dose line tail « · işçi məhlul {L} L» when the solution > 0, and inside it « · {n} çən» wh
+   src/features/field-work/components/EntryDetailDialog.tsx:376 -> // The tank count only inside the solution text (P:15359).
+   src/features/field-work/types.ts:119 -> tankCount?: number;
+   src/mocks/handlers/fieldWork.ts:211 -> tankCount: z.number().int().min(0).optional(),
+   src/test/fieldWorkNormDose.test.tsx:239 -> test('B-12: two items, no reason, the solution and the tanks', async () => {
+
+I-14 [built] dose box #fffbeb / #fde68a, radius 10, padding 10px 12px, icon `droplets` 14 #b45309, text
+   src/features/field-work/components/EntryDetailDialog.tsx:270 -> {entry.doseDeviation && (
+
+I-15 [built] journal chip «norma altı» (amber, icon `trending-down` 11)
+   src/features/field-work/components/JournalCard.tsx:373 -> <FlagChip
+
+I-16 [built] its title, heads > 0: «{h} nəfər norma ilə {norm total} {unit} etməli idi, edib {fact tota
+   src/features/field-work/components/JournalCard.tsx:476 -> function belowNormTip(belowNorm: NonNullable<WorkEntry['belowNorm']>, t: TFunction) {
+   src/test/fieldWorkNormDose.test.tsx:303 -> test('B-10, B-15: the chips carry the figures in their title', async () => {
+
+I-17 [built] its title, heads 0: «Norma (adambaşı): {norm} {unit} · fakt: {fact} — {shortfall} az. Səbə
+   src/features/field-work/components/JournalCard.tsx:478 -> if (!('heads' in belowNorm)) return t('fieldWork.flags.belowNormTipBare', { reason });
+   src/test/fieldWorkNormDose.test.tsx:146 -> test('B-3, B-4, B-5, B-6, B-7, B-9: rounding to 0.1, per-head rows, fact 0, 0 %, median without a count', async () => {
+
+I-18 [built] journal chip «doza kənarı» and its title «Doza kənarı (±{limit or 20}%): {name} {sign}{pct
+   src/features/field-work/components/JournalCard.tsx:379 -> {entry.doseDeviation && (
+   src/features/field-work/components/JournalCard.tsx:497 -> const doseTip = (dose: NonNullable<WorkEntry['doseDeviation']>, t: TFunction) =>
+   src/test/fieldWorkNormDose.test.tsx:239 -> test('B-12: two items, no reason, the solution and the tanks', async () => {
+
+I-19 [built] every reader of the journal and the detail sees the same figures (no money in them)
+   src/test/fieldWorkNormDose.test.tsx:319 -> test.each(['operator@shoomla.az', 'aqronom@shoomla.az', 'baxis@shoomla.az'])(
+
+B-1 [P:15345-15350] open a harvest below the norm, heads > 0
+   src/test/fieldWorkNormDose.test.tsx:125 -> test('B-1, B-9: a harvest below a manual norm, heads > 0 (Sİ-007)', async () => {
+
+B-2 [P:15346-15347] a non-harvest task
+   src/test/fieldWorkNormDose.test.tsx:133 -> test('B-2, B-9: a non-harvest task below the median of n lines (Sİ-009)', async () => {
+
+B-3 [P:15341] fact per head with decimals (1.33 × 3)
+   src/test/fieldWorkNormDose.test.tsx:146 -> test('B-3, B-4, B-5, B-6, B-7, B-9: rounding to 0.1, per-head rows, fact 0, 0 %, median without a count', async () => {
+
+B-4 [P:15349] fact 0
+   src/test/fieldWorkNormDose.test.tsx:146 -> test('B-3, B-4, B-5, B-6, B-7, B-9: rounding to 0.1, per-head rows, fact 0, 0 %, median without a count', async () => {
+
+B-5 [P:15343] norm 0
+   src/test/fieldWorkNormDose.test.tsx:146 -> test('B-3, B-4, B-5, B-6, B-7, B-9: rounding to 0.1, per-head rows, fact 0, 0 %, median without a count', async () => {
+
+B-6 [P:15349] fact above the norm (stored flag)
+   src/mocks/handlers/fieldWork.ts:616 -> shortfallMilli: heads > 0 ? Math.max(0, normTotalMilli - actualMilli) : perHeadShort,
+   src/test/fieldWorkNormDose.test.tsx:146 -> test('B-3, B-4, B-5, B-6, B-7, B-9: rounding to 0.1, per-head rows, fact 0, 0 %, median without a count', async () => {
+
+B-7 [P:15351-15355] heads 0
+   src/test/fieldWorkNormDose.test.tsx:146 -> test('B-3, B-4, B-5, B-6, B-7, B-9: rounding to 0.1, per-head rows, fact 0, 0 %, median without a count', async () => {
+
+B-8 [P:15336, P:15357] no figures, empty reason
+   src/test/fieldWorkNormDose.test.tsx:138 -> test('B-8: a flag without figures: title and «— səbəb yazılmayıb» only (Sİ-018)', async () => {
+
+B-9 [P:15344] manual norm / median with n / median without n
+   src/test/fieldWorkNormDose.test.tsx:125 -> test('B-1, B-9: a harvest below a manual norm, heads > 0 (Sİ-007)', async () => {
+
+B-10 [P:11045-11046] hover the «norma altı» chip
+   src/test/fieldWorkNormDose.test.tsx:303 -> test('B-10, B-15: the chips carry the figures in their title', async () => {
+
+B-11 [P:15359] one dose item
+   src/test/fieldWorkNormDose.test.tsx:234 -> test('B-11: the dose line with the solution and the tank count (Sİ-019)', async () => {
+
+B-12 [P:15359] two items, solution and tanks, no reason
+   src/test/fieldWorkNormDose.test.tsx:239 -> test('B-12: two items, no reason, the solution and the tanks', async () => {
+
+B-13 [P:15359] tanks without a solution
+   src/test/fieldWorkNormDose.test.tsx:280 -> test('B-13, B-14: tanks without a solution have no tank text; a 0 % item has no sign', async () => {
+
+B-14 [P:15359] a positive / negative / zero %
+   src/features/field-work/format.ts:73 -> export const signedPct = (pct: number) => `${pct > 0 ? '+' : ''}${String(pct)}%`;
+   src/test/fieldWorkNormDose.test.tsx:239 -> test('B-12: two items, no reason, the solution and the tanks', async () => {
+
+B-15 [P:11048] hover the «doza kənarı» chip
+   src/test/fieldWorkNormDose.test.tsx:239 -> test('B-12: two items, no reason, the solution and the tanks', async () => {
+
+B-17 [P:15332-15359] Operator, Aqronom, Baxış
+   src/test/fieldWorkNormDose.test.tsx:319 -> test.each(['operator@shoomla.az', 'aqronom@shoomla.az', 'baxis@shoomla.az'])(
+
+B-18 [P:15242] complete a line below the norm / off the dose, reopen
+   src/test/fieldWorkNormDose.test.tsx:327 -> test('B-18: a completion below the norm and off the dose stores the figures at once', async () => {
+
+==== docs\inventory\fieldwork-export-journal-b20a.md
+
+I-1 [built] header «İxrac» (outline, icon `file-output` 15, title «Bu tabın hesabatını CSV kimi çıxar»
+   src/features/field-work/components/FieldWorkView.tsx:369 -> <Button
+   src/test/fieldWorkExport.test.tsx:70 -> test('B-1, B-2, I-1, I-2, I-6, I-7, I-15: «İxrac» on «Jurnal» opens `fw`; the file has every Quba line', async () => {
+
+I-2 [built] click on the «Jurnal» tab → the export drawer preset `fw`
+   src/features/field-work/components/FieldWorkView.tsx:420 -> {isExportOpen && (
+   src/test/fieldWorkExport.test.tsx:70 -> test('B-1, B-2, I-1, I-2, I-6, I-7, I-15: «İxrac» on «Jurnal» opens `fw`; the file has every Quba line', async () => {
+
+I-3 [built] drawer: the types of the modules the role reads (Q131 b replaces the prototype's «ten / si
+   src/features/exports/components/ExportDrawer.tsx:63 -> const types = EXPORT_TYPES.filter(
+   src/test/fieldWorkExport.test.tsx:176 -> test('B-9, B-10, B-11, I-19: Operator, Aqronom and Baxış get the file; the types follow their module reads', async () => {
+
+I-4 [built] hint «Sahə işləri jurnalı — {farm} (yuxarıda seçilmiş bağ) / bütün bağlar · {n} sətir. «İx
+   src/features/exports/components/ExportDrawer.tsx:148 -> {isBuilt && preview.data && (
+   src/mocks/handlers/exports.ts:135 -> return ok({ rowCount: result.rows.length - 1 });
+   src/test/fieldWorkExport.test.tsx:70 -> test('B-1, B-2, I-1, I-2, I-6, I-7, I-15: «İxrac» on «Jurnal» opens `fw`; the file has every Quba line', async () => {
+
+I-5 [built] query: the orchard only; the journal's date range, kvartal, status, group and search are n
+   src/features/field-work/components/FieldWorkView.tsx:426 -> query={farmId ? { farmId } : {}}
+   src/test/fieldWorkExport.test.tsx:89 -> test('B-3, I-5: the journal search and filters are not sent; the count stays the whole orchard', async () => {
+   src/features/finance/components/WriteOffsView.tsx:300 -> query={farmId ? { farmId } : {}}
+   src/test/financeZiyanExport.test.tsx:139 -> test('G-9: from the Ziyan search only `ziyan` carries `q`; fw, tabel and kvartal do not', async () => {
+
+I-6 [api-need] file `agri-sahe-isleri-{today}.csv`, BOM, «;», CRLF, every cell quoted
+   src/mocks/handlers/exports.ts:84 -> const NAMES: Record<string, string> = {
+   src/test/fieldWorkExport.test.tsx:70 -> test('B-1, B-2, I-1, I-2, I-6, I-7, I-15: «İxrac» on «Jurnal» opens `fw`; the file has every Quba line', async () => {
+
+I-7 [api-need] header «Sənəd;Tarix;Bağ;Kvartal;İş;Plan;Fakt;Status;Briqada»
+   src/mocks/handlers/fieldWork.ts:783 -> return [['Sənəd', 'Tarix', 'Bağ', 'Kvartal', 'İş', 'Plan', 'Fakt', 'Status', 'Briqada'], ...body];
+   src/test/fieldWorkExport.test.tsx:70 -> test('B-1, B-2, I-1, I-2, I-6, I-7, I-15: «İxrac» on «Jurnal» opens `fw`; the file has every Quba line', async () => {
+
+I-8 [api-need] one row per entry of the scope: every status and every date
+   src/mocks/handlers/fieldWork.ts:757 -> const body = db.workEntries
+   src/test/fieldWorkExport.test.tsx:70 -> test('B-1, B-2, I-1, I-2, I-6, I-7, I-15: «İxrac» on «Jurnal» opens `fw`; the file has every Quba line', async () => {
+
+I-9 [api-need] Sənəd = doc no; Tarix DD.MM.YYYY; Bağ = orchard name; Kvartal = the journal's kvartal text
+   src/mocks/handlers/fieldWork.ts:767 -> entry.docNo,
+   src/test/fieldWorkExport.test.tsx:105 -> test('B-6, B-7, I-9 .. I-12: cells as the journal writes them, every status, newest created first', async () => {
+
+I-10 [api-need] Plan = plan text; Fakt = the journal's fact text (harvest split, note, no-material, «Ləğv:
+   src/mocks/handlers/fieldWork.ts:772 -> entry.planText,
+   src/features/field-work/fact.ts:15 -> export function factText(
+   src/test/fieldWorkExport.test.tsx:105 -> test('B-6, B-7, I-9 .. I-12: cells as the journal writes them, every status, newest created first', async () => {
+
+I-11 [api-need] Status = the status word («gözləyir», «tamamlandı», «yarımçıq», «ləğv»); Briqada = the one
+   src/mocks/handlers/fieldWork.ts:777 -> az(`fieldWork.status.${entry.status}`),
+   src/mocks/handlers/finance.ts:2586 -> export const crewText = (entry: WorkEntry) => {
+   src/features/field-work/hooks/useFieldWorkLookups.ts:51 -> const crewText = (entry: Pick<WorkEntry, 'crew' | 'staffIds'>) =>
+   src/test/fieldWorkExport.test.tsx:105 -> test('B-6, B-7, I-9 .. I-12: cells as the journal writes them, every status, newest created first', async () => {
+
+I-12 [api-need] row order: the stored list order, newest created first
+   src/mocks/handlers/fieldWork.ts:759 -> .toSorted(
+   src/test/fieldWorkExport.test.tsx:105 -> test('B-6, B-7, I-9 .. I-12: cells as the journal writes them, every status, newest created first', async () => {
+
+I-13 [api-need] no ₼ column: every role gets the same nine columns
+   src/mocks/handlers/fieldWork.ts:783 -> return [['Sənəd', 'Tarix', 'Bağ', 'Kvartal', 'İş', 'Plan', 'Fakt', 'Status', 'Briqada'], ...body];
+   src/test/fieldWorkExport.test.tsx:176 -> test('B-9, B-10, B-11, I-19: Operator, Aqronom and Baxış get the file; the types follow their module reads', async () => {
+
+I-14 [api-need] «Bütün bağlar»: every orchard in scope, Bağ per row; hint «bütün bağlar»
+   src/mocks/handlers/exports.ts:96 -> function orchardsOf(request: Request) {
+   src/features/exports/components/ExportDrawer.tsx:153 -> scope: farmName ? t('exports.farmScope', { farm: farmName }) : t('exports.allFarms'),
+   src/test/fieldWorkExport.test.tsx:148 -> test('B-4, I-14: «Bütün bağlar» lists both orchards, each kvartal in its orchard term', async () => {
+
+I-15 [built] success: toast «CSV yükləndi — Excel-də açılır», drawer closed
+   src/features/exports/components/ExportDrawer.tsx:86 -> toast.success(t('exports.done'));
+   src/test/fieldWorkExport.test.tsx:70 -> test('B-1, B-2, I-1, I-2, I-6, I-7, I-15: «İxrac» on «Jurnal» opens `fw`; the file has every Quba line', async () => {
+
+I-16 [built] view roles (Aqronom, Baxış) get the file; the prototype toasts «Rolunuz bu modulda YALNIZ 
+   src/features/exports/components/ExportDrawer.tsx:86 -> toast.success(t('exports.done'));
+   src/test/fieldWorkExport.test.tsx:176 -> test('B-9, B-10, B-11, I-19: Operator, Aqronom and Baxış get the file; the types follow their module reads', async () => {
+
+I-18 [built] Escape keeps the drawer; outside click (prototype keeps it, app closes it: OQ-18); «İxrac 
+   src/features/exports/components/ExportDrawer.tsx:99 -> closeOnEscape={false}
+   src/test/fieldWorkExport.test.tsx:199 -> test('B-15: a double click on «İxrac et» asks for one file', async () => {
+
+I-19 [built] readers: the roles that read «Sahə işləri» (Q131 b): Sahib, Menecer, Operator, Aqronom, Ba
+   src/mocks/handlers/exports.ts:22 -> * Who reads each file: the roles that read the type's module (owner Q131 b, replaces gate B10a G-1: the prototype gives
+   src/test/fieldWorkExport.test.tsx:176 -> test('B-9, B-10, B-11, I-19: Operator, Aqronom and Baxış get the file; the types follow their module reads', async () => {
+   src/test/materialsExport.test.tsx:212 -> test('Q131 b: the Mühasib gets the types of the modules it reads, no field-work files', async () => {
+
+I-20 [built] 390: «İxrac» 83×36 between «İmport» and «Yeni iş qeydi» on one row; without «Yeni iş qeydi
+   src/features/field-work/components/FieldWorkView.tsx:371 -> className="max-md:grow-0! max-md:basis-auto!"
+
+I-21 [coming-soon] header «İmport» (`fwj`)
+   src/features/field-work/components/FieldWorkView.tsx:360 -> {/* CSV import is not built in the backend (S6:186; Q17), kept for the import group (task_plan B20). */}
+
+B-1 [P:17129, P:14279] Sahib, Quba Bağı, «Jurnal», click «İxrac»
+   src/test/fieldWorkExport.test.tsx:70 -> test('B-1, B-2, I-1, I-2, I-6, I-7, I-15: «İxrac» on «Jurnal» opens `fw`; the file has every Quba line', async () => {
+
+B-2 [P:14280-14285] «İxrac et»
+   src/test/fieldWorkExport.test.tsx:70 -> test('B-1, B-2, I-1, I-2, I-6, I-7, I-15: «İxrac» on «Jurnal» opens `fw`; the file has every Quba line', async () => {
+
+B-3 [P:11005] journal filters set (search «Budama», 1 / 29)
+   src/test/fieldWorkExport.test.tsx:89 -> test('B-3, I-5: the journal search and filters are not sent; the count stays the whole orchard', async () => {
+
+B-4 [P:8364] «Bütün bağlar»
+   src/test/fieldWorkExport.test.tsx:148 -> test('B-4, I-14: «Bütün bağlar» lists both orchards, each kvartal in its orchard term', async () => {
+
+B-5 [P:14279-14281] an orchard with no entries
+   src/test/fieldWorkExport.test.tsx:168 -> test('B-5: an orchard with no line gives «0 sətir» and a header-only file', async () => {
+
+B-6 [P:14249] a pending line
+   src/test/fieldWorkExport.test.tsx:105 -> test('B-6, B-7, I-9 .. I-12: cells as the journal writes them, every status, newest created first', async () => {
+
+B-7 [P:14249] a cancelled line; a harvest split; a fertigation line
+   src/test/fieldWorkExport.test.tsx:105 -> test('B-6, B-7, I-9 .. I-12: cells as the journal writes them, every status, newest created first', async () => {
+
+B-8 [P:14235] a value with «;» or a double quote
+   src/test/fieldWorkExport.test.tsx:139 -> test('B-8: a «;» or a double quote in a cell is quoted, the quote doubled', async () => {
+
+B-9 [P:14232] Operator
+   src/test/fieldWorkExport.test.tsx:176 -> test('B-9, B-10, B-11, I-19: Operator, Aqronom and Baxış get the file; the types follow their module reads', async () => {
+
+B-10 [P:14232, P:7579] Aqronom
+   src/test/fieldWorkExport.test.tsx:176 -> test('B-9, B-10, B-11, I-19: Operator, Aqronom and Baxış get the file; the types follow their module reads', async () => {
+
+B-11 [P:14232] Baxış
+   src/test/fieldWorkExport.test.tsx:176 -> test('B-9, B-10, B-11, I-19: Operator, Aqronom and Baxış get the file; the types follow their module reads', async () => {
+
+B-12 [P:14232] Mühasib
+   src/test/materialsExport.test.tsx:212 -> test('Q131 b: the Mühasib gets the types of the modules it reads, no field-work files', async () => {
+
+B-15 [P:14285] double click «İxrac et»
+   src/test/fieldWorkExport.test.tsx:199 -> test('B-15: a double click on «İxrac et» asks for one file', async () => {
+
+B-16 [-] preview read fails; file read fails
+   src/features/exports/components/ExportDrawer.tsx:89 -> () => toast.error(t('exports.failed')),
+
+B-18 [P:17129] switch to «Davamiyyət tabeli», click «İxrac»
+   src/test/fieldWorkExport.test.tsx:209 -> test('B-18: on «Davamiyyət tabeli» «İxrac» opens the drawer on `tabel`', async () => {
+
+==== docs\inventory\fieldwork-export-tabel-b20b.md
+
+I-1 [built] header «İxrac» on «Davamiyyət tabeli» → drawer preset `tabel` (same button as B20a)
+   src/features/field-work/components/FieldWorkView.tsx:373 -> onClick={() => setExportOpen(true)}
+   src/features/exports/api/exportsApi.ts:27 -> export const BUILT_EXPORTS: readonly ExportType[] = ['ziyan', 'fw', 'anbar', 'kvartal', 'tabel'];
+
+I-2 [built] month: the sheet's month (`davAy`), else this month; an emptied month input falls back to 
+   src/features/field-work/components/FieldWorkView.tsx:428 -> typeQuery={{ tabel: { month: journalView.attendance.month ?? todayIso().slice(0, 7) } }}
+   src/features/exports/components/ExportDrawer.tsx:35 -> /**
+   src/features/field-work/components/AttendanceView.tsx:69 -> const setMonth = (next: string) => onView({ month: next || null });
+   src/features/finance/components/WriteOffsView.tsx:300 -> query={farmId ? { farmId } : {}}
+   src/test/financeZiyanExport.test.tsx:139 -> test('G-9: from the Ziyan search only `ziyan` carries `q`; fw, tabel and kvartal do not', async () => {
+
+I-3 [built] hint «Davamiyyət tabeli (seçilmiş ay) — {farm} (yuxarıda seçilmiş bağ) / bütün bağlar · {n
+   src/features/exports/components/ExportDrawer.tsx:150 -> <p className="rounded-[10px] border border-border bg-canvas px-[13px] py-[10px] text-[12px] leading-[1.55] text-ink-3">
+   src/mocks/handlers/exports.ts:135 -> return ok({ rowCount: result.rows.length - 1 });
+
+I-4 [built] file `agri-davamiyyet-tabeli-{today}.csv`, BOM, «;», CRLF, quoted; a 0-row file is the hea
+   src/mocks/handlers/exports.ts:88 -> tabel: 'davamiyyet-tabeli',
+
+I-5 [built] header «Tarix;Bağ;Növ;Ad / kateqoriya;Cins;Say;Status;Yazan;Qeyd»
+   src/mocks/attendance.ts:128 -> ['Tarix', 'Bağ', 'Növ', 'Ad / kateqoriya', 'Cins', 'Say', 'Status', 'Yazan', 'Qeyd'],
+
+I-6 [built] the attendance records of that month in scope, oldest date first; inside a record the staf
+   src/mocks/attendance.ts:96 -> .filter((item) => item.day.startsWith(month) && farms.some((farm) => farm.id === item.farmId))
+   src/mocks/handlers/exports.ts:117 -> const month = params(request).get('month') || todayIso().slice(0, 7);
+
+I-7 [built] per staff name: «{DD.MM.YYYY};{farm};Aylıq işçi;{name};;1;{status};{who};{note}»
+   src/mocks/attendance.ts:109 -> ...item.staffIds.map((id) => [
+
+I-8 [built] per day-wage line: «…;Günəmuzd;{category};{gender};{count};…»; an empty count → 0
+   src/mocks/attendance.ts:117 -> ...item.crews.map((crew) => [
+   src/features/field-work/schemas.ts:776 -> export const attendanceCrewSchema = z.object({
+
+I-9 [built] Status «təsdiq gözləyir» for a pending record, else «qüvvədə»
+   src/mocks/attendance.ts:104 -> item.status === 'PENDING' ? 'təsdiq gözləyir' : 'qüvvədə',
+
+I-10 [built] Yazan = who wrote the record; Qeyd = its note, repeated on each of its rows
+   src/mocks/attendance.ts:105 -> item.updatedByName,
+   src/mocks/attendance.ts:41 -> {
+
+I-11 [built] a record with no staff and no day-wage line writes no row
+   src/mocks/attendance.ts:108 -> return [
+   src/mocks/attendance.ts:49 -> day('2026-09-12', [], []),
+
+I-12 [built] only attendance records (not the work-entry facts of the month sheets); no ₼ column
+   src/mocks/attendance.ts:89 -> export function tabelCsvRows(
+
+I-13 [built] «Bütün bağlar»: every orchard's records, Bağ per row
+   src/mocks/attendance.ts:101 -> farms.find((farm) => farm.id === item.farmId)?.name ?? '',
+   src/mocks/handlers/exports.ts:96 -> function orchardsOf(request: Request) {
+
+I-14 [built] readers: everyone with «Sahə işləri» (Sahib, Operator, Aqronom, Baxış); from another modul
+   src/mocks/handlers/exports.ts:22 -> * Who reads each file: the roles that read the type's module (owner Q131 b, replaces gate B10a G-1: the prototype gives
+   src/features/exports/components/ExportDrawer.tsx:63 -> const types = EXPORT_TYPES.filter(
+
+I-15 [built] drawer shared rows (types per role, toast, close, Escape, outside click, double click, fai
+   src/features/exports/components/ExportDrawer.tsx:95 -> onOpenChange={(open) => !open && !inFlight.pending && onClose()}
+
+==== docs\inventory\land-export-kvartal-b20c.md
+
+I-1 [built] header «İxrac» between «Filtr» and «Kvartal əlavə et» (outline, icon `file-output` 15, tit
+   src/features/land/components/LandHeader.tsx:53 -> <Button
+
+I-2 [built] shown on the list, the kvartal detail and the row detail (the shared page head)
+   src/features/land/components/LandView.tsx:34 -> <LandHeader onCreate={onCreate} />
+   src/features/land/components/ParcelDetailView.tsx:338 -> <LandHeader onCreate={canWrite ? create.open : undefined} />
+
+I-3 [built] click → drawer preset `kvartal`; scope = the header orchard or «Bütün bağlar», also from a
+   src/features/land/components/LandHeader.tsx:72 -> {isExportOpen && (
+   src/features/finance/components/WriteOffsView.tsx:300 -> query={farmId ? { farmId } : {}}
+   src/test/financeZiyanExport.test.tsx:139 -> test('G-9: from the Ziyan search only `ziyan` carries `q`; fw, tabel and kvartal do not', async () => {
+
+I-4 [built] hint «{label} — {farm} (yuxarıda seçilmiş bağ) / bütün bağlar · {n} sətir. …»
+   src/features/exports/components/ExportDrawer.tsx:152 -> type: t(`exports.types.${type}`, { term }),
+   src/mocks/handlers/exports.ts:135 -> return ok({ rowCount: result.rows.length - 1 });
+
+I-5 [built] file `agri-{term}-siyahisi-{today}.csv` (prototype `agri-kvartallar-…`, Q128 / Q132 b), BO
+   src/mocks/handlers/land.ts:375 -> name: `${slug(term) || slug(base)}-siyahisi`,
+   src/mocks/handlers/exports.ts:146 -> fileName: `agri-${'name' in result ? result.name : (NAMES[result.type] ?? result.type)}-${today}.csv`,
+
+I-6 [built] header «Bağ;{term};Məhsul;Sahə (ha);Cərgə;Ağac (əkilmiş);Tutum (ağac);Sortlar;Suvarma;İsti
+   src/mocks/handlers/land.ts:318 -> const head = [
+
+I-7 [built] one row per kvartal of the scope, archived included (Status «arxiv», else «aktiv»); per or
+   src/mocks/handlers/land.ts:334 -> const body = farms.flatMap((farm) =>
+
+I-8 [built] Sahə (ha) = area, up to two decimals, comma, no trailing zero («3,88», «0,8»); Cərgə = row
+   src/mocks/handlers/land.ts:354 -> decimal(Number((parcel.areaM2 / 10_000).toFixed(2))),
+
+I-9 [built] Ağac (əkilmiş) = live planted trees; Tutum (ağac) = capacity; plain integers, no grouping 
+   src/mocks/handlers/land.ts:356 -> String(
+
+I-10 [built] Sortlar = varieties with live trees, planting record order, joined «, »
+   src/mocks/handlers/land.ts:362 -> (parcelVarietyOverlay(parcel, db.plantings, db.losses).liveVarieties ?? []).join(', '),
+
+I-11 [built] Suvarma («Damla», «Kanal», «Su çəni (traktor)»), İstifadə («Mülkiyyət», «İcarə», «İcarə (p
+   src/mocks/handlers/land.ts:363 -> parcel.irrigation ? az(`land.irrigation.${parcel.irrigation}`) : '',
+
+I-12 [built] Müqavilə sahəsi (ha) and İcarə haqqı (₼/ha): the number with a comma, blank when not > 0 (
+   src/mocks/handlers/land.ts:366 -> leaseAreaM2 > 0 ? decimal(leaseAreaM2 / 10_000) : '',
+
+I-13 [built] a role without finance money gets 13 columns: «İcarə haqqı (₼/ha)» dropped; landowner and 
+   src/mocks/handlers/land.ts:373 -> const drop = money ? -1 : head.indexOf('İcarə haqqı (₼/ha)');
+
+I-14 [built] the option label, hint, file header and name use the orchard's own term, free text as type
+   src/features/exports/components/ExportDrawer.tsx:61 -> const { level2: term } = useTerm();
+   src/mocks/handlers/land.ts:315 -> const base = az('farm.terms.level2');
+
+I-15 [built] readers: the roles that read «Bağlar & Torpaq» (Sahib, Menecer, Mühasib, Aqronom, Baxış); 
+   src/features/exports/components/ExportDrawer.tsx:63 -> const types = EXPORT_TYPES.filter(
+   src/mocks/handlers/exports.ts:22 -> * Who reads each file: the roles that read the type's module (owner Q131 b, replaces gate B10a G-1: the prototype gives
+
+I-16 [built] view roles get the file; prototype toast «Rolunuz bu modulda YALNIZ BAXIR …»
+   src/features/exports/components/ExportDrawer.tsx:86 -> toast.success(t('exports.done'));
+
+I-17 [built] shared drawer rows (types per role, toast, close, Escape, outside click, double click, fai
+   src/features/exports/components/ExportDrawer.tsx:95 -> onOpenChange={(open) => !open && !inFlight.pending && onClose()}
+
+I-19 [built] 390: «Filtr», «İxrac» 83×38, «Kvartal əlavə et» on one row; «İxrac» does not grow (unlike 
+   src/features/land/components/LandHeader.tsx:56 -> className="max-md:grow-0! max-md:basis-auto!"
+
+B-12 [P:14232] Operator
+   src/test/fieldWorkExport.test.tsx:178 -> ['operator@shoomla.az', ['fw', 'anbar', 'cilame', 'tabel']],
+
+==== docs\inventory\land-term-texts-b17r.md
+
+I-1 [built] delete dialog title (`DeleteParcelDialog.tsx`): B17 `land.delete.title` «Kvartalı sil?» → 
+   src/features/land/components/DeleteParcelDialog.tsx:44 -> const { level2 } = useTerm(parcel.farmId);
+   src/features/land/components/DeleteParcelDialog.tsx:93 -> title={t(isArchive ? 'land.archive.title' : 'land.delete.title', term)}
+   src/shared/i18n/locales/az.json:642 -> "title": "Bu {{term}} silinsin?",
+   src/shared/i18n/locales/en.json:642 -> "title": "Delete this {{term}}?",
+
+I-2 [built] delete dialog note: B17 `land.delete.note` → az «Bu T üçün bağlı qeyd yoxdur, ona görə tam
+   src/features/land/components/DeleteParcelDialog.tsx:183 -> {t('land.delete.note', term)}
+   src/shared/i18n/locales/az.json:644 -> "note": "Bu {{term}} üçün bağlı qeyd yoxdur, ona görə tam silinir.",
+   src/shared/i18n/locales/en.json:644 -> "note": "No record is linked to this {{term}}, so it is deleted for good.",
+
+I-4 [built] archive dialog title: B17 `land.archive.title` → az «Bu T arxivə göndərilsin?», en «Archiv
+   src/features/land/components/DeleteParcelDialog.tsx:93 -> title={t(isArchive ? 'land.archive.title' : 'land.delete.title', term)}
+   src/shared/i18n/locales/az.json:406 -> "title": "Bu {{term}} arxivə göndərilsin?",
+   src/shared/i18n/locales/en.json:406 -> "title": "Archive this {{term}}?",
+
+I-5 [built] archive dialog links text: B17 `land.archive.links` → az «Bağlı qeydlər: {parts}. T silinm
+   src/features/land/components/DeleteParcelDialog.tsx:155 -> {t('land.archive.links', {
+   src/shared/i18n/locales/az.json:413 -> "links": "Bağlı qeydlər: {{parts}}. {{Term}} silinmir, arxivə keçir: siyahılarda və yeni qeyd formalarında görünmür, köhnə hesabat
+   src/shared/i18n/locales/en.json:413 -> "links": "Linked records: {{parts}}. The {{term}} is not deleted but archived: it leaves the lists and new record forms, and stays
+
+I-6 [built] archive section head (`ArchivedParcels.tsx`): B17 `land.archived.title` → az «Arxivdə: {co
+   src/features/land/components/ArchivedParcels.tsx:118 -> const term = useTerm().level2.toLocaleLowerCase('az');
+   src/features/land/components/ArchivedParcels.tsx:147 -> {t('land.archived.title', { count: parcels.length, term })}
+   src/shared/i18n/locales/az.json:287 -> "title": "Arxivdə: {{count}} {{term}}",
+   src/shared/i18n/locales/en.json:287 -> "title": "Archived: {{count}} {{term}}",
+
+I-7 [built] restore confirm text: B17 `land.archived.restoreText` «Kvartal yenidən …» → az «T yenidən 
+   src/features/land/components/ArchivedParcels.tsx:20 -> const { level2 } = useTerm(parcel.farmId);
+   src/features/land/components/ArchivedParcels.tsx:54 -> {t('land.archived.restoreText', { Term: level2, term: level2.toLocaleLowerCase('az') })}
+   src/shared/i18n/locales/az.json:291 -> "restoreText": "{{Term}} yenidən aktiv siyahıya qayıdacaq və iş, əkmə seçimlərində görünəcək.",
+   src/shared/i18n/locales/en.json:291 -> "restoreText": "The {{term}} goes back to the active list and is offered again for work and planting.",
+
+I-9 [built] term casing: a sentence start keeps T as typed; mid-sentence follows the existing `{{term}
+   src/features/land/components/DeleteParcelDialog.tsx:45 -> const term = { term: level2.toLocaleLowerCase('az'), Term: level2 };
+   src/features/land/components/ArchivedParcels.tsx:54 -> {t('land.archived.restoreText', { Term: level2, term: level2.toLocaleLowerCase('az') })}
+   src/features/land/components/ArchivedParcels.tsx:118 -> const term = useTerm().level2.toLocaleLowerCase('az');
+
+I-10 [built] «Bütün bağlar» archive section (orchards with different terms): the base term `farm.terms.
+   src/features/land/components/ArchivedParcels.tsx:118 -> const term = useTerm().level2.toLocaleLowerCase('az');
+
+I-11 [built] old texts in `e2e/` and `src/test` (grep «Kvartalı sil», «Kvartalı arxivə», «Arxiv kvartal
+   src/test/landB16Gate.test.tsx:68 -> await user.click(await screen.findByText('Arxivdə: 1 parsel'));

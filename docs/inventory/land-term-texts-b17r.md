@@ -1,6 +1,6 @@
 # Inventory: land - delete / archive texts with the orchard term, no case ending (S3 B17r, owner Q128 2026-11-15)
 
-Status: draft
+Status: complete
 Scope: group B19 + B20 (+ B17r), slice B17r: rework of the texts built in B17 (`docs/inventory/land-delete-archive-b17.md`)
 by the owner's Q128 answer (`docs/questions/fieldwork-b19-b20.md:86-94`): «sozleri ele etki sekilci isdemesin meselen:
 Bu kvartal arxive gonderilsin? Bu kvartal ucun bagli qeyd yoxdur. Bu formada olsa isder kvartal olsun isder parsel
@@ -14,7 +14,7 @@ Prototype: P:6904 «Kvartalı sil?», P:6907 «Bu kvartala bağlı qeyd yoxdur, 
 göndər?», P:13232 links text «… Kvartal silinmir, arxivə keçir …», P:13263 «Arxiv kvartallar (n)». The prototype
 writes the literal word for every term; the owner answer replaces that (Q128), so the prototype text is the meaning,
 the owner sentence is the form.
-Gate: docs/inventory/gates/fieldwork-b19-b20.md (group gate B19a, B19b, B20a, B20b, B20c, B17r)
+Gate: docs/inventory/gates/fieldwork-b19-b20.md (one group gate)
 API: none (term from farm settings, built).
 
 ## Texts (az / en), «T» = the orchard's level-2 term as typed (Kvartal / Parsel / anything)

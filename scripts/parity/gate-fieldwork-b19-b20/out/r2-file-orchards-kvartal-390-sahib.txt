@@ -1,0 +1,8 @@
+İxrac buttons: 1
+hint: "Kvartal siyahısı (sahə, ağac, sort, torpaq sahibi, icarə) — Quba Bağı (yuxarıda seçilmiş bağ) · 4 sətir. «İxrac et» faylı yükləyir."
+İxrac et disabled: false
+file: {"name":"agri-kvartal-siyahisi-2026-11-15.csv","rows":4,"head":"\"Bağ\";\"Kvartal\";\"Məhsul\";\"Sahə (ha)\";\"Cərgə\";\"Ağac (əkilmiş)\";\"Tutum (ağac)\";\"Sortlar\";\"Suvarma\";\"İstifadə\";\"Torpaq sahibi\";\"Müqavilə sahəsi (ha)\";\"İcarə haqqı (₼/ha)\";\"Status\""}
+toasts: []
+requests: ["200 /exports/preview?type=kvartal&farmId=f1","200 /exports?type=kvartal&farmId=f1"]
+drawer open: false
+errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

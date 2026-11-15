@@ -1,0 +1,2 @@
+journal th: ["TARİX / SƏNƏD","İŞ","KVARTAL","BRİQADA / İŞÇİ","SƏHƏR: PLAN","AXŞAM: FAKT","STATUS","ƏMƏLİYYAT"]
+filters: ["axtar: sənəd №, iş, kvartal, briqada…","Başlanğıc tarixi","Son tarix","Bütün kvartallar","Bütün statuslar","Bütün iş qrupları"]

@@ -1,0 +1,3 @@
+preset: fw
+hint: Davamiyyət tabeli (seçilmiş ay) — Quba Bağı (yuxarıda seçilmiş bağ) · 7 sətir. «İxrac et» faylı yükləyir.
+requests: ["/exports/preview?type=fw&farmId=f1","/exports/preview?type=fw&farmId=f1","/exports/preview?type=tabel&farmId=f1&month=2026-10"]

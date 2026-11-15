@@ -1,0 +1,40 @@
+inventory: 7 problem(s)
+  fieldwork-detail-authors-b19a.md: Status is «draft», not «complete»
+  fieldwork-detail-authors-b19a.md: gate report docs/inventory/gates/fieldwork-b19-b20.md does not exist
+  fieldwork-detail-authors-b19a.md: I-6: «built» needs a reference like /^(\S+\.(?:tsx?|json|css)):(\d+)/, got «owner Q130 a: the real completer, an observation too (src/mocks/handlers/fieldWork.ts:1250; seed Sİ-032 src/mocks/fieldWork.ts:741-753); «—» only when unknown; src/test/fieldWorkDetailAuthors.test.tsx:163»
+  fieldwork-detail-authors-b19a.md: I-12: «built» needs a reference like /^(\S+\.(?:tsx?|json|css)):(\d+)/, got «owner Q129 a: a VOID record is left out, src/mocks/handlers/finance.ts:1846; seed Sİ-017 MS-061; src/test/fieldWorkDetailAuthors.test.tsx:138, :262»
+  fieldwork-detail-authors-b19a.md: I-13: «built» needs a reference like /^(\S+\.(?:tsx?|json|css)):(\d+)/, got «owner Q120 a / Q27 b (the prototype amount for every role is not built): WAGE amount null for OPERATOR / AGRONOMIST src/mocks/handlers/fieldWork.ts:353-356, label without amount src/features/field-work/components/EntryDetailDialog.tsx:96-98; DRIVER amount kept; src/test/fieldWorkDetailAuthors.test.tsx:187, :199»
+  fieldwork-detail-authors-b19a.md: I-16: «built» needs a reference like /^(\S+\.(?:tsx?|json|css)):(\d+)/, got «the list read joins the records of every farm in scope src/mocks/handlers/fieldWork.ts:781; src/test/fieldWorkDetailAuthors.test.tsx:207 (Sahib «Bütün bağlar»; test only, not in the live run)»
+  fieldwork-detail-authors-b19a.md: I-17: «built» needs a reference like /^(\S+\.(?:tsx?|json|css)):(\d+)/, got «no role change (src/features/auth/permissions.ts:17-24); live Operator, Aqronom, Baxış below; Mühasib has no journal row (`out/b19a-geo-app-1280-muhasib.txt`)»
+inventory: 9 problem(s)
+  fieldwork-norm-dose-b19b.md: Status is «draft», not «complete»
+  fieldwork-norm-dose-b19b.md: gate report docs/inventory/gates/fieldwork-b19-b20.md does not exist
+  fieldwork-norm-dose-b19b.md: I-3: «built» needs a reference like /^(\S+\.(?:tsx?|json|css)):(\d+)/, got «backend `heads` (schema src/features/field-work/schemas.ts:145-163, mock `headsOf` / `belowNormOf` src/mocks/handlers/fieldWork.ts:595-620); the app shows it as sent src/features/field-work/components/EntryDetailDialog.tsx:296-299 (AN-163, inferred)»
+  fieldwork-norm-dose-b19b.md: I-4: «built» needs a reference like /^(\S+\.(?:tsx?|json|css)):(\d+)/, got «backend `isHarvest` (mock: task `systemKey HARVEST`), src/features/field-work/components/EntryDetailDialog.tsx:289, :301, :307, :314-316; src/test/fieldWorkNormDose.test.tsx:126, :134, :147, :228»
+  fieldwork-norm-dose-b19b.md: I-9: «built» needs a reference like /^(\S+\.(?:tsx?|json|css)):(\d+)/, got «`formatFigure` src/features/field-work/format.ts:79-82 (`formatUpTo` 1 decimal, decimal comma, grouped thousands «4 800 kq» as every app figure); src/test/fieldWorkNormDose.test.tsx:147 (3,25 -> «3,3», 3,99 -> «4», 71,01 -> «71»)»
+  fieldwork-norm-dose-b19b.md: I-12: «built» needs a reference like /^(\S+\.(?:tsx?|json|css)):(\d+)/, got «`doseText` src/features/field-work/components/EntryDetailDialog.tsx:357-389 (backend `limitPct`, `items`; reason «—» when empty; no items -> «—»); schema `doseDeviationSchema` src/features/field-work/schemas.ts:167-182 (AN-163, inferred); src/test/fieldWorkNormDose.test.tsx:235, :240, :281»
+  fieldwork-norm-dose-b19b.md: I-16: «built» needs a reference like /^(\S+\.(?:tsx?|json|css)):(\d+)/, got «`belowNormTip` src/features/field-work/components/JournalCard.tsx:476-495 (AN-163, inferred); src/test/fieldWorkNormDose.test.tsx:304»
+  fieldwork-norm-dose-b19b.md: I-18: «built» needs a reference like /^(\S+\.(?:tsx?|json|css)):(\d+)/, got «chip src/features/field-work/components/JournalCard.tsx:380-384, title `doseTip` src/features/field-work/components/JournalCard.tsx:497-503; src/test/fieldWorkNormDose.test.tsx:240, :304»
+  fieldwork-norm-dose-b19b.md: I-19: «built» needs a reference like /^(\S+\.(?:tsx?|json|css)):(\d+)/, got «no mask on the figures; src/test/fieldWorkNormDose.test.tsx:320 (Operator, Aqronom, Baxış); live `out/b19b-geo-app-1280-{operator,aqronom,baxis}.txt`»
+inventory: 4 problem(s)
+  fieldwork-export-journal-b20a.md: Status is «draft», not «complete»
+  fieldwork-export-journal-b20a.md: gate report docs/inventory/gates/fieldwork-b19-b20.md does not exist
+  fieldwork-export-journal-b20a.md: I-19: «built» needs a reference like /^(\S+\.(?:tsx?|json|css)):(\d+)/, got «mock readers src/mocks/handlers/exports.ts:22-26 (`canSee(role, 'fieldWork')`, Q131 b); tests src/test/fieldWorkExport.test.tsx:176, src/test/materialsExport.test.tsx:208 (Mühasib 403)»
+  fieldwork-export-journal-b20a.md: I-21: «coming-soon» needs a reference like /\bAN-\d+\b/, got «src/features/field-work/components/FieldWorkView.tsx:360-365, Q17: the import group (`task_plan.md:625-626`)»
+inventory: 4 problem(s)
+  fieldwork-export-tabel-b20b.md: Status is «draft», not «complete»
+  fieldwork-export-tabel-b20b.md: gate report docs/inventory/gates/fieldwork-b19-b20.md does not exist
+  fieldwork-export-tabel-b20b.md: I-14: «built» needs a reference like /^(\S+\.(?:tsx?|json|css)):(\d+)/, got «readers by module (Q131 b) src/mocks/handlers/exports.ts:24-28; types src/features/exports/components/ExportDrawer.tsx:57-59 (B20a)»
+  fieldwork-export-tabel-b20b.md: I-15: «built» needs a reference like /^(\S+\.(?:tsx?|json|css)):(\d+)/, got «src/features/exports/components/ExportDrawer.tsx (B20a I-3, I-15 .. I-18)»
+inventory: 7 problem(s)
+  land-export-kvartal-b20c.md: Status is «draft», not «complete»
+  land-export-kvartal-b20c.md: gate report docs/inventory/gates/fieldwork-b19-b20.md does not exist
+  land-export-kvartal-b20c.md: I-2: «built» needs a reference like /^(\S+\.(?:tsx?|json|css)):(\d+)/, got «`LandHeader` in src/features/land/components/LandView.tsx:34 and ParcelDetailView.tsx:338 (the row detail is inside the parcel detail)»
+  land-export-kvartal-b20c.md: I-14: «built» needs a reference like /^(\S+\.(?:tsx?|json|css)):(\d+)/, got «owner Q132 b (replaces OQ-B20c-1 default a); src/features/exports/components/ExportDrawer.tsx:58, :124, :149, az.json `exports.types.kvartal` (:3865); src/mocks/handlers/land.ts:315-317, :340-347»
+  land-export-kvartal-b20c.md: I-15: «built» needs a reference like /^(\S+\.(?:tsx?|json|css)):(\d+)/, got «owner Q131 b (replaces OQ-B20-1 a): src/features/exports/components/ExportDrawer.tsx:60-62 and `readersOf` src/mocks/handlers/exports.ts:24-28 (`canSee(role, 'orchards')`)»
+  land-export-kvartal-b20c.md: I-16: «built» needs a reference like /^(\S+\.(?:tsx?|json|css)):(\d+)/, got «src/features/exports/components/ExportDrawer.tsx (app decision B20a I-16: «CSV yükləndi …» for every reader)»
+  land-export-kvartal-b20c.md: I-17: «built» needs a reference like /^(\S+\.(?:tsx?|json|css)):(\d+)/, got «src/features/exports/components/ExportDrawer.tsx (B20a); outside click closes (OQ-18)»
+inventory: 3 problem(s)
+  land-term-texts-b17r.md: Status is «draft», not «complete»
+  land-term-texts-b17r.md: gate report docs/inventory/gates/fieldwork-b19-b20.md does not exist
+  land-term-texts-b17r.md: no rows (| I-n | element | prototype | status | ref |)

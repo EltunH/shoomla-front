@@ -1,0 +1,3 @@
+nav: "/"
+journal count text: null
+Sİ-007: "row not in journal"

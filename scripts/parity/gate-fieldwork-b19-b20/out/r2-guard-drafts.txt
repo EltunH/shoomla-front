@@ -1,0 +1,72 @@
+== fieldwork-detail-authors-b19a
+inventory: 10 problem(s)
+  fieldwork-detail-authors-b19a.md: Status is «draft», not «complete»
+  fieldwork-detail-authors-b19a.md: gate report docs/inventory/gates/fieldwork-b19-b20.md does not say «Result: pass» and has no closeout «Result: closed»
+  fieldwork-detail-authors-b19a.md: closeout has no row for G-1
+  fieldwork-detail-authors-b19a.md: closeout has no row for G-7
+  fieldwork-detail-authors-b19a.md: closeout has no row for G-8
+  fieldwork-detail-authors-b19a.md: closeout has no row for G-9
+  fieldwork-detail-authors-b19a.md: closeout has no row for G-10
+  fieldwork-detail-authors-b19a.md: closeout has no row for G-12
+  fieldwork-detail-authors-b19a.md: closeout has no row for G-14
+  fieldwork-detail-authors-b19a.md: closeout has no row for G-18
+== fieldwork-norm-dose-b19b
+inventory: 10 problem(s)
+  fieldwork-norm-dose-b19b.md: Status is «draft», not «complete»
+  fieldwork-norm-dose-b19b.md: gate report docs/inventory/gates/fieldwork-b19-b20.md does not say «Result: pass» and has no closeout «Result: closed»
+  fieldwork-norm-dose-b19b.md: closeout has no row for G-1
+  fieldwork-norm-dose-b19b.md: closeout has no row for G-7
+  fieldwork-norm-dose-b19b.md: closeout has no row for G-8
+  fieldwork-norm-dose-b19b.md: closeout has no row for G-9
+  fieldwork-norm-dose-b19b.md: closeout has no row for G-10
+  fieldwork-norm-dose-b19b.md: closeout has no row for G-12
+  fieldwork-norm-dose-b19b.md: closeout has no row for G-14
+  fieldwork-norm-dose-b19b.md: closeout has no row for G-18
+== fieldwork-export-journal-b20a
+inventory: 10 problem(s)
+  fieldwork-export-journal-b20a.md: Status is «draft», not «complete»
+  fieldwork-export-journal-b20a.md: gate report docs/inventory/gates/fieldwork-b19-b20.md does not say «Result: pass» and has no closeout «Result: closed»
+  fieldwork-export-journal-b20a.md: closeout has no row for G-1
+  fieldwork-export-journal-b20a.md: closeout has no row for G-7
+  fieldwork-export-journal-b20a.md: closeout has no row for G-8
+  fieldwork-export-journal-b20a.md: closeout has no row for G-9
+  fieldwork-export-journal-b20a.md: closeout has no row for G-10
+  fieldwork-export-journal-b20a.md: closeout has no row for G-12
+  fieldwork-export-journal-b20a.md: closeout has no row for G-14
+  fieldwork-export-journal-b20a.md: closeout has no row for G-18
+== fieldwork-export-tabel-b20b
+inventory: 10 problem(s)
+  fieldwork-export-tabel-b20b.md: Status is «draft», not «complete»
+  fieldwork-export-tabel-b20b.md: gate report docs/inventory/gates/fieldwork-b19-b20.md does not say «Result: pass» and has no closeout «Result: closed»
+  fieldwork-export-tabel-b20b.md: closeout has no row for G-1
+  fieldwork-export-tabel-b20b.md: closeout has no row for G-7
+  fieldwork-export-tabel-b20b.md: closeout has no row for G-8
+  fieldwork-export-tabel-b20b.md: closeout has no row for G-9
+  fieldwork-export-tabel-b20b.md: closeout has no row for G-10
+  fieldwork-export-tabel-b20b.md: closeout has no row for G-12
+  fieldwork-export-tabel-b20b.md: closeout has no row for G-14
+  fieldwork-export-tabel-b20b.md: closeout has no row for G-18
+== land-export-kvartal-b20c
+inventory: 10 problem(s)
+  land-export-kvartal-b20c.md: Status is «draft», not «complete»
+  land-export-kvartal-b20c.md: gate report docs/inventory/gates/fieldwork-b19-b20.md does not say «Result: pass» and has no closeout «Result: closed»
+  land-export-kvartal-b20c.md: closeout has no row for G-1
+  land-export-kvartal-b20c.md: closeout has no row for G-7
+  land-export-kvartal-b20c.md: closeout has no row for G-8
+  land-export-kvartal-b20c.md: closeout has no row for G-9
+  land-export-kvartal-b20c.md: closeout has no row for G-10
+  land-export-kvartal-b20c.md: closeout has no row for G-12
+  land-export-kvartal-b20c.md: closeout has no row for G-14
+  land-export-kvartal-b20c.md: closeout has no row for G-18
+== land-term-texts-b17r
+inventory: 10 problem(s)
+  land-term-texts-b17r.md: Status is «draft», not «complete»
+  land-term-texts-b17r.md: gate report docs/inventory/gates/fieldwork-b19-b20.md does not say «Result: pass» and has no closeout «Result: closed»
+  land-term-texts-b17r.md: closeout has no row for G-1
+  land-term-texts-b17r.md: closeout has no row for G-7
+  land-term-texts-b17r.md: closeout has no row for G-8
+  land-term-texts-b17r.md: closeout has no row for G-9
+  land-term-texts-b17r.md: closeout has no row for G-10
+  land-term-texts-b17r.md: closeout has no row for G-12
+  land-term-texts-b17r.md: closeout has no row for G-14
+  land-term-texts-b17r.md: closeout has no row for G-18
