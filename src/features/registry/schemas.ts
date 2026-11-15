@@ -47,6 +47,16 @@ export const partySummarySchema = z.object({
   paymentsOut: tallySchema,
 });
 
+/**
+ * NOT IN BACKEND YET (docs/API_NEEDS.md AN-4): what deleting one party would touch (P:9680-9689). `balance` = its
+ * ledger balance on its orchard in qepik (null = no movement); `linkedCount` = live records naming it (customers: sales
+ * + payments; suppliers and landowners: purchases + expense / capex + payments).
+ */
+export const partyDeleteImpactSchema = z.object({
+  balance: z.number().int().nullable(),
+  linkedCount: z.number().int(),
+});
+
 const PHONE_PATTERN = /^[\d+\s()-]*$/;
 const NAME_MIN = 2;
 export const NAME_MAX = 120;

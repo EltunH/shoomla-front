@@ -33,7 +33,13 @@ const dialogDump = (p) =>
         }),
     };
   });
-const settle = (p) => p.waitForLoadState('networkidle').catch(() => {});
+// Network idle, then no running CSS transition (a button fading from its disabled grey to red was read mid-way).
+const settle = async (p) => {
+  await p.waitForLoadState('networkidle').catch(() => {});
+  await p
+    .waitForFunction(() => document.getAnimations().every((a) => !(a instanceof CSSTransition)))
+    .catch(() => {});
+};
 const closeDialog = async (p) => {
   await p.keyboard.press('Escape');
   await p.waitForFunction(() => !document.querySelector('[role="dialog"], [role="alertdialog"]'));

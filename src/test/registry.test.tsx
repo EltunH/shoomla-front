@@ -9,6 +9,7 @@ import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
 import { env } from '@/shared/config/env';
 import { ROUTES } from '@/shared/config/routes';
+import { formatMoney } from '@/shared/lib/format';
 import { cardLine, truncate } from '@/features/registry/partyFields';
 import { renderApp, signInAs } from './renderApp';
 import { recordRequests, slowDoubleClick } from './requests';
@@ -70,7 +71,17 @@ test('a party with an open balance cannot be deleted', async () => {
   const detail = await screen.findByRole('dialog');
   await user.click(within(detail).getByRole('button', { name: t('common.actions.delete') }));
 
-  expect(await screen.findByText(t('registry.delete.blocked'))).toBeInTheDocument();
+  expect(
+    await screen.findByText(
+      (_, node) =>
+        node?.tagName === 'P' &&
+        node.textContent ===
+          t('registry.delete.blocked', { amount: formatMoney(1_240_000) }).replace(
+            /<\/?strong>/g,
+            '',
+          ),
+    ),
+  ).toBeInTheDocument();
   const confirm = within(await screen.findByRole('dialog')).getByRole('button', {
     name: t('common.actions.delete'),
   });

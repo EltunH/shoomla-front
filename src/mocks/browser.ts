@@ -1,5 +1,6 @@
 import { setupWorker } from 'msw/browser';
 import { db } from './db';
+import { event } from './finance';
 import { handlers } from './handlers';
 
 export const worker = setupWorker(...handlers);
@@ -68,3 +69,28 @@ function seedDemoReceipts() {
   db.paymentSequence = Math.max(db.paymentSequence, 4);
 }
 seedDemoReceipts();
+
+/**
+ * Dev only: a paid sale of Fermer Kooperativi (settled, balance 0), so the registry delete dialog's warning state «Bu
+ * qeydlə bağlı 1 satış/ödəniş qeydi var» can be reached live (S3 RP2 I-20, P:17109). The next `GS-` number, like a sale
+ * written in the app.
+ */
+function seedDemoRegistryStates() {
+  const sequence = String(
+    db.financeEvents.filter((item) => item.docNo.startsWith('GS-')).length + 1,
+  ).padStart(3, '0');
+  db.financeEvents.push(
+    event({
+      farmId: 'f1',
+      docNo: `GS-${sequence}`,
+      kind: 'INCOME',
+      categoryId: 'fc-f1-crop-sales',
+      amount: 45_000,
+      payment: 'PAID',
+      partyId: 'pty-c-05',
+      product: 'Alma',
+      businessDate: '2026-10-08',
+    }),
+  );
+}
+seedDemoRegistryStates();

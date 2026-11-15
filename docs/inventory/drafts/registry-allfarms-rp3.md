@@ -26,11 +26,12 @@ Live (`scripts/parity/registry-parties-g/proto-run.mjs` 1280 / 390, `proto-allfa
   et»; the Quba row's detail keeps the balance link «−52 399 ₼» (880x560).
 - 390 cards: «Bakı Marketləri ASC · Test / Hüquqi · +994 12 555 10 20 / — hərəkət yoxdur / Aktiv» 340x88, no
   «Redaktə»; landowner cards «dsfersefewdfw · Quba Bağı / Aktiv» 340x71 (no balance). No horizontal scroll.
-  App today (code read): `src/features/registry/components/PartiesView.tsx:76-77` shows the notice «Bütün bağlar seçilib.
-  Tərəflər bağa məxsusdur — siyahını görmək, …» and no list; `usePartiesQuery` needs a `farmId`; the mock `GET /parties`
-  answers 422 without one (`src/mocks/handlers/parties.ts:86-87`). The mock seed has no name on two farms.
-  Gate: docs/inventory/gates/registry-parties-rp.md
-  API: AN-5 (organisation-wide list: shape into `docs/API_NEEDS.md` with this slice).
+
+App today (code read): `src/features/registry/components/PartiesView.tsx:76-77` shows the notice «Bütün bağlar seçilib.
+Tərəflər bağa məxsusdur — siyahını görmək, …» and no list; `usePartiesQuery` needs a `farmId`; the mock `GET /parties`
+answers 422 without one (`src/mocks/handlers/parties.ts:86-87`). The mock seed has no name on two farms.
+Gate: docs/inventory/gates/registry-parties-rp.md
+API: AN-5 (organisation-wide list: shape into `docs/API_NEEDS.md` with this slice).
 
 ## Elements
 

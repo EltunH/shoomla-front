@@ -1,0 +1,26 @@
+L customers head: ["Müştərilər","","Reyestr · 4 qeyd","","İmport","Tezliklə"]
+L customers rows: ["Bakı Marketləri ASC","Aaf Meyvə MMC","Fermer Kooperativi","Araz Market ASC"]
+X customers Bakı Marketləri ASC: {"box":"350x396","text":["Silinsin?","Bakı Marketləri ASC — Müştərilər siyahısından silinəcək.","Açıq balans var: 12 100 ₼ — borc bağlanmamış qeyd silinmir. Əvvəl Kassa & Balanslarda hesabı bağlayın, sonra silin. Hələlik yalnız status açarı ilə deaktiv edə bilərsiniz.","Silinən qeydin surəti Audit jurnalına yazılır. Qeydi saxlayıb seçimlərdən çıxarmaq üçün silmək əvəzinə status açarı ilə deaktiv edin.","Ləğv et","Sil"],"buttons":["Ləğv et|rgb(255, 255, 255)|rgb(51, 65, 85)|pointer|","Sil|rgb(203, 213, 225)|rgb(255, 255, 255)|not-allowed|disabled"]}
+X customers Aaf Meyvə MMC: {"boxFAILED locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('button', { name: 'Ləğv et' })[22m
+[2m    - waiting for "http://localhost:5173/registry/customers" navigation to finish...[22m
+[2m    - navigated to "http://localhost:5173/registry/customers"[22m
+
+    at C:\Users\user\Desktop\Shoomla Front\scripts\parity\registry-parties-g\app-run.mjs:81:60 {
+  log: [
+    "  - waiting for getByRole('button', { name: 'Ləğv et' })",
+    '    - waiting for "http://localhost:5173/registry/customers" navigation to finish...',
+    '    - navigated to "http://localhost:5173/registry/customers"'
+  ],
+  name: 'TimeoutError'
+}
+chizatçılar","","Reyestr · 3 qeyd","","İmport","Tezliklə"]
+L suppliers rows: ["AgroKimya MMC","Yara Azerbaijan","Box Pak MMC"]
+X suppliers AgroKimya MMC: {"box":"350x396","text":["Silinsin?","AgroKimya MMC — Təchizatçılar siyahısından silinəcək.","Açıq balans var: −6 390 ₼ — borc bağlanmamış qeyd silinmir. Əvvəl Kassa & Balanslarda hesabı bağlayın, sonra silin. Hələlik yalnız status açarı ilə deaktiv edə bilərsiniz.","Silinən qeydin surəti Audit jurnalına yazılır. Qeydi saxlayıb seçimlərdən çıxarmaq üçün silmək əvəzinə status açarı ilə deaktiv edin.","Ləğv et","Sil"],"buttons":["Ləğv et|rgb(255, 255, 255)|rgb(51, 65, 85)|pointer|","Sil|rgb(203, 213, 225)|rgb(255, 255, 255)|not-allowed|disabled"]}
+X suppliers Yara Azerbaijan: {"box":"350x396","text":["Silinsin?","Yara Azerbaijan — Təchizatçılar siyahısından silinəcək.","Açıq balans var: −600 ₼ — borc bağlanmamış qeyd silinmir. Əvvəl Kassa & Balanslarda hesabı bağlayın, sonra silin. Hələlik yalnız status açarı ilə deaktiv edə bilərsiniz.","Silinən qeydin surəti Audit jurnalına yazılır. Qeydi saxlayıb seçimlərdən çıxarmaq üçün silmək əvəzinə status açarı ilə deaktiv edin.","Ləğv et","Sil"],"buttons":["Ləğv et|rgb(255, 255, 255)|rgb(51, 65, 85)|pointer|","Sil|rgb(203, 213, 225)|rgb(255, 255, 255)|not-allowed|disabled"]}
+overflow suppliers: 390/390
+L landowners head: ["Torpaq sahibləri","","Reyestr · 1 qeyd","","İmport","Tezliklə"]
+L landowners rows: ["Quba Bələdiyyəsi"]
+X landowners Quba Bələdiyyəsi: {"box":"350x299","text":["Silinsin?","Quba Bələdiyyəsi — Torpaq sahibləri siyahısından silinəcək.","Heç bir qeyddə istifadə olunmayıb — sərbəst silinir.","Silinən qeydin surəti Audit jurnalına yazılır. Qeydi saxlayıb seçimlərdən çıxarmaq üçün silmək əvəzinə status açarı ilə deaktiv edin.","Ləğv et","Sil"],"buttons":["Ləğv et|rgb(255, 255, 255)|rgb(51, 65, 85)|pointer|","Sil|rgb(220, 38, 38)|rgb(255, 255, 255)|pointer|"]}
+overflow landowners: 390/390

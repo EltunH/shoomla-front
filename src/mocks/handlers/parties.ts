@@ -79,39 +79,78 @@ const tally = (amounts: number[]) => ({
   amount: amounts.reduce((sum, value) => sum + value, 0),
 });
 
-/**
- * AN-3 related records of one party on its own orchard (owner Q143 a), live records only (P:9843-9854): sales = INCOME
- * events; open credit = what payments left open of its sales (`allocate`, like the Kassa); purchases = stock
- * purchases; expenses = EXPENSE + CAPEX events; payments by direction.
- */
-function summaryOf(party: Party) {
-  const own = <T extends { farmId: string; partyId: string | null; status: string }>(rows: T[]) =>
-    rows.filter(
-      (row) => row.partyId === party.id && row.farmId === party.farmId && row.status !== 'VOID',
-    );
-  const events = own(db.financeEvents);
+/** The party's live ledger on its own orchard, as the Kassa reads it (finance `balanceRows`, R-24 allocator). */
+function ledgerOf(party: Party) {
   const paid = db.payments.filter(
     (payment) => payment.partyId === party.id && payment.farmId === party.farmId,
   );
-  const live = paid.filter((payment) => payment.status !== 'VOID');
   const ledger = {
     events: db.financeEvents,
     purchases: db.purchases,
     openings: [...db.partyOpenings, ...activeOpenings(db.openingBalances)],
   };
   const items = allocate(partyItems(party.id, party.farmId, ledger), paid);
-  const amounts = (rows: { amount?: number | null }[]) => rows.map((row) => row.amount ?? 0);
+  // A fixture `balance` (also 0: settled before the seed) marks a party with movements; a new party has none.
+  const moved =
+    party.balance !== null && party.balance !== undefined
+      ? true
+      : items.length > 0 || paid.some((payment) => payment.status !== 'VOID');
   return {
-    sales: tally(amounts(events.filter((event) => event.kind === 'INCOME'))),
+    items,
+    live: paid.filter((payment) => payment.status !== 'VOID'),
+    /** AN-2: signed qepik, null = no movement («— hərəkət yoxdur»). */
+    balance: moved ? items.reduce((sum, item) => sum + item.remaining, 0) : null,
+  };
+}
+
+/** Live records of the party on its own orchard (owner Q143 a). */
+function recordsOf(party: Party) {
+  const own = <T extends { farmId: string; partyId: string | null; status: string }>(rows: T[]) =>
+    rows.filter(
+      (row) => row.partyId === party.id && row.farmId === party.farmId && row.status !== 'VOID',
+    );
+  const events = own(db.financeEvents);
+  return {
+    sales: events.filter((event) => event.kind === 'INCOME'),
+    expenses: events.filter((event) => event.kind !== 'INCOME'),
+    purchases: own(db.purchases),
+  };
+}
+
+const amounts = (rows: { amount?: number | null }[]) => rows.map((row) => row.amount ?? 0);
+
+/**
+ * AN-3 related records (P:9843-9854): sales = INCOME events; open credit = what payments left open of its sales
+ * (`allocate`, like the Kassa); purchases = stock purchases; expenses = EXPENSE + CAPEX events; payments by direction.
+ */
+function summaryOf(party: Party) {
+  const { items, live } = ledgerOf(party);
+  const { sales, expenses, purchases } = recordsOf(party);
+  return {
+    sales: tally(amounts(sales)),
     openCredit: items
       .filter((item) => item.kind === 'SALE' && item.remaining > 0)
       .reduce((sum, item) => sum + item.remaining, 0),
     paymentsIn: tally(amounts(live.filter((payment) => payment.direction === 'IN'))),
-    purchases: tally(amounts(own(db.purchases))),
-    expenses: tally(amounts(events.filter((event) => event.kind !== 'INCOME'))),
+    purchases: tally(amounts(purchases)),
+    expenses: tally(amounts(expenses)),
     paymentsOut: tally(amounts(live.filter((payment) => payment.direction === 'OUT'))),
   };
 }
+
+/**
+ * AN-4 delete impact (P:9680-9689): the ledger balance, and the linked records: customers sales + payments, suppliers
+ * and landowners purchases + expense / capex + payments.
+ */
+function impactOf(party: Party) {
+  const { balance, live } = ledgerOf(party);
+  const { sales, expenses, purchases } = recordsOf(party);
+  const records = party.type === 'CUSTOMER' ? sales.length : purchases.length + expenses.length;
+  return { balance, linkedCount: records + live.length };
+}
+
+/** The list row as the backend sends it: the balance from the ledger (AN-2), not a stored figure. */
+const served = (party: Party): Party => ({ ...party, balance: ledgerOf(party).balance });
 
 export const partiesHandlers = [
   http.get(`${base}/:id/summary`, ({ request, params }) => {
@@ -121,6 +160,15 @@ export const partiesHandlers = [
     const party = db.parties.find((item) => item.id === params.id && item.farmId === farmId);
     if (!party) return apiError(404, 'NOT_FOUND', 'Party not found');
     return ok(summaryOf(party));
+  }),
+
+  http.get(`${base}/:id/delete-impact`, ({ request, params }) => {
+    const denied = guard(request, DELETERS);
+    if (denied) return denied;
+    const farmId = new URL(request.url).searchParams.get('farmId');
+    const party = db.parties.find((item) => item.id === params.id && item.farmId === farmId);
+    if (!party) return apiError(404, 'NOT_FOUND', 'Party not found');
+    return ok(impactOf(party));
   }),
 
   http.get(base, ({ request }) => {
@@ -149,7 +197,11 @@ export const partiesHandlers = [
       // `sort=name` (AN-7, the landowner pickers); none: the creation order (a new party comes last; gate R1 G-6).
       .toSorted((a, b) => (params.get('sort') === 'name' ? a.name.localeCompare(b.name, 'az') : 0));
     const start = (pageNumber - 1) * limit;
-    return page(rows.slice(start, start + limit), { page: pageNumber, limit, total: rows.length });
+    return page(rows.slice(start, start + limit).map(served), {
+      page: pageNumber,
+      limit,
+      total: rows.length,
+    });
   }),
 
   http.post(base, async ({ request }) => {
@@ -203,7 +255,7 @@ export const partiesHandlers = [
     if (updatedAt === next.updatedAt) next.updatedAt = new Date(Date.now() + 1).toISOString();
     if (changes.name !== undefined && duplicateOf(next, current.id)) return duplicateError();
     replaceParty(next);
-    return ok(next);
+    return ok(served(next));
   }),
 
   http.delete(`${base}/:id`, ({ request, params }) => {
@@ -212,10 +264,11 @@ export const partiesHandlers = [
     const farmId = new URL(request.url).searchParams.get('farmId');
     const current = db.parties.find((party) => party.id === params.id && party.farmId === farmId);
     if (!current) return apiError(404, 'NOT_FOUND', 'Party not found');
-    if (current.balance) {
+    const { balance } = ledgerOf(current);
+    if (balance) {
       return apiError(422, 'VALIDATION', 'Open balance', {
         rule: '3.10.5-balance',
-        details: { balance: current.balance },
+        details: { balance },
       });
     }
     db.parties = db.parties.filter((party) => party.id !== current.id);

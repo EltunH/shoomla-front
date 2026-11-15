@@ -230,8 +230,15 @@
     "delete": {
       "title": "Delete?",
       "body": "<strong>{{name}}</strong> will be removed from the {{list}} list.",
-      "blocked": "There is an open balance — a record with unsettled debt cannot be deleted. Settle it in Cash & Balances first. For now you can only deactivate it with the status switch.",
-      "advice": "A copy of the deleted record goes to the Audit log. To keep the record but remove it from pickers, deactivate it with the status switch instead."
+      "blocked": "Open balance: <strong>{{amount}}</strong> — a record with an unsettled debt cannot be deleted. Settle the account in Cash & Balances first, then delete. For now you can only deactivate it with the status switch.",
+      "advice": "A copy of the deleted record goes to the Audit log. To keep the record but remove it from pickers, deactivate it with the status switch instead.",
+      "warn": "{{n}} {{what}} refer to this record — if it is deleted, history keeps the old name (paper ledger principle).",
+      "what": {
+        "CUSTOMER": "sale/payment records",
+        "SUPPLIER": "purchase/expense/payment records",
+        "LANDOWNER": "purchase/expense/payment records"
+      },
+      "free": "Not used in any record — it can be deleted freely."
     },
     "detail": {
       "type": "Type",

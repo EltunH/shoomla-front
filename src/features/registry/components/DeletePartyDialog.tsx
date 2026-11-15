@@ -1,6 +1,10 @@
+import { useQuery } from '@tanstack/react-query';
+import { z } from 'zod';
 import { Trans, useTranslation } from 'react-i18next';
 import { errorMessageKey, isApiError } from '@/shared/api';
-import { Callout, ConfirmDialog, toast } from '@/shared/ui';
+import { formatMoney } from '@/shared/lib/format';
+import { Callout, ConfirmDialog, ErrorState, Skeleton, toast } from '@/shared/ui';
+import { partiesApi, partyKeys } from '../api/partiesApi';
 import { useDeletePartyMutation } from '../api/usePartyMutations';
 import type { Party } from '../types';
 
@@ -10,18 +14,41 @@ type DeletePartyDialogProps = {
   onDeleted: () => void;
 };
 
-const isBalanceBlock = (error: unknown) => isApiError(error) && error.rule === '3.10.5-balance';
+const balanceDetails = z.object({ balance: z.number() });
+
+/** The open balance of a 422 `3.10.5-balance` refusal (a payment between the impact read and the confirm). */
+const refusedBalance = (error: unknown) =>
+  isApiError(error) && error.rule === '3.10.5-balance'
+    ? (balanceDetails.safeParse(error.details).data?.balance ?? 0)
+    : null;
 
 /**
- * Delete confirmation (REGISTRY_SPEC.md 2.8). An open balance blocks deletion: known up front when the list
- * carries the balance (AN-2), otherwise learned from the backend's 422 rule 3.10.5-balance.
+ * Delete confirmation (REGISTRY_SPEC.md 2.8, P:4106-4143). The backend's delete impact (AN-4), read when the dialog
+ * opens, picks one of three states (P:17107-17111): blocked by an open balance (amount shown, «Sil» off), a warning with
+ * the count of linked records, or free. The backend still refuses an open balance on confirm (422 3.10.5-balance).
  */
 export function DeletePartyDialog({ party, onOpenChange, onDeleted }: DeletePartyDialogProps) {
-  const { t } = useTranslation();
-  const remove = useDeletePartyMutation(party?.farmId ?? '');
   if (!party) return null;
+  return <DeleteParty party={party} onOpenChange={onOpenChange} onDeleted={onDeleted} />;
+}
 
-  const isBlocked = Boolean(party.balance) || isBalanceBlock(remove.error);
+function DeleteParty({
+  party,
+  onOpenChange,
+  onDeleted,
+}: DeletePartyDialogProps & { party: Party }) {
+  const { t } = useTranslation();
+  const remove = useDeletePartyMutation(party.farmId);
+  const impact = useQuery({
+    queryKey: partyKeys.deleteImpact(party.farmId, party.id),
+    queryFn: ({ signal }) => partiesApi.deleteImpact(party.id, party.farmId, signal),
+    staleTime: 0,
+  });
+
+  const refused = refusedBalance(remove.error);
+  const balance = refused ?? impact.data?.balance ?? 0;
+  const isOpenBalance = refused !== null || balance !== 0;
+  const linked = impact.data?.linkedCount ?? 0;
 
   const handleConfirm = () =>
     remove.mutateAsync(party.id, {
@@ -30,7 +57,7 @@ export function DeletePartyDialog({ party, onOpenChange, onDeleted }: DeletePart
         onDeleted();
       },
       onError: (error) => {
-        if (!isBalanceBlock(error)) toast.error(t(errorMessageKey(error)));
+        if (refusedBalance(error) === null) toast.error(t(errorMessageKey(error)));
       },
     });
 
@@ -42,7 +69,8 @@ export function DeletePartyDialog({ party, onOpenChange, onDeleted }: DeletePart
       confirmLabel={t('common.actions.delete')}
       onConfirm={handleConfirm}
       isPending={remove.isPending}
-      isBlocked={isBlocked}
+      // Unknown impact (loading, failed) or an open balance: nothing to confirm yet (P:9677).
+      isBlocked={!impact.data || isOpenBalance}
     >
       <p>
         <Trans
@@ -51,7 +79,27 @@ export function DeletePartyDialog({ party, onOpenChange, onDeleted }: DeletePart
           components={{ strong: <strong /> }}
         />
       </p>
-      {isBlocked && <Callout tone="danger">{t('registry.delete.blocked')}</Callout>}
+      {impact.isError && refused === null ? (
+        <ErrorState error={impact.error} onRetry={() => void impact.refetch()} />
+      ) : !impact.data && refused === null ? (
+        <Skeleton className="h-5" />
+      ) : isOpenBalance ? (
+        <Callout tone="danger" iconClassName="text-danger">
+          <p>
+            <Trans
+              i18nKey="registry.delete.blocked"
+              values={{ amount: formatMoney(balance) }}
+              components={{ strong: <strong /> }}
+            />
+          </p>
+        </Callout>
+      ) : linked > 0 ? (
+        <Callout tone="warning" iconClassName="text-warning-accent">
+          {t('registry.delete.warn', { n: linked, what: t(`registry.delete.what.${party.type}`) })}
+        </Callout>
+      ) : (
+        <p className="text-label text-muted">{t('registry.delete.free')}</p>
+      )}
       <p className="text-label text-muted">{t('registry.delete.advice')}</p>
     </ConfirmDialog>
   );

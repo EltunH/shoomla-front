@@ -31,13 +31,15 @@ const ICONS = {
 type CalloutProps = VariantProps<typeof calloutVariants> & {
   children: ReactNode;
   className?: string;
+  /** Icon colour when it differs from the text (e.g. the registry delete states, P:4117, P:4129). */
+  iconClassName?: string;
 };
 
-export function Callout({ tone, children, className }: CalloutProps) {
+export function Callout({ tone, children, className, iconClassName }: CalloutProps) {
   const Icon = ICONS[tone ?? 'neutral'];
   return (
     <div className={cn(calloutVariants({ tone }), className)}>
-      <Icon aria-hidden className="mt-px size-[14px] shrink-0" />
+      <Icon aria-hidden className={cn('mt-px size-[14px] shrink-0', iconClassName)} />
       <div>{children}</div>
     </div>
   );

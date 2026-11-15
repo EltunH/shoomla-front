@@ -230,8 +230,15 @@
     "delete": {
       "title": "Silinsin?",
       "body": "<strong>{{name}}</strong> — {{list}} siyahısından silinəcək.",
-      "blocked": "Açıq balans var — borc bağlanmamış qeyd silinmir. Əvvəl Kassa & Balanslarda hesabı bağlayın. Hələlik yalnız status açarı ilə deaktiv edə bilərsiniz.",
-      "advice": "Silinən qeydin surəti Audit jurnalına yazılır. Qeydi saxlayıb seçimlərdən çıxarmaq üçün silmək əvəzinə status açarı ilə deaktiv edin."
+      "blocked": "Açıq balans var: <strong>{{amount}}</strong> — borc bağlanmamış qeyd silinmir. Əvvəl Kassa & Balanslarda hesabı bağlayın, sonra silin. Hələlik yalnız status açarı ilə deaktiv edə bilərsiniz.",
+      "advice": "Silinən qeydin surəti Audit jurnalına yazılır. Qeydi saxlayıb seçimlərdən çıxarmaq üçün silmək əvəzinə status açarı ilə deaktiv edin.",
+      "warn": "Bu qeydlə bağlı {{n}} {{what}} var — silinsə tarixçə köhnə adla qalır (kağız-dəftər prinsipi).",
+      "what": {
+        "CUSTOMER": "satış/ödəniş qeydi",
+        "SUPPLIER": "alış/məsrəf/ödəniş qeydi",
+        "LANDOWNER": "alış/məsrəf/ödəniş qeydi"
+      },
+      "free": "Heç bir qeyddə istifadə olunmayıb — sərbəst silinir."
     },
     "detail": {
       "type": "Tip",
