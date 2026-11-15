@@ -117,9 +117,9 @@ test('B-6, B-7, I-9 .. I-12: cells as the journal writes them, every status, new
   expect(lines).toContain(
     '"Sİ-011";"26.10.2026";"Quba Bağı";"Şaftalı bağı · 1-ci kvartal";"Budama";"10 cərgə";"";"gözləyir";"Həmyəlidən gələnlər 2 nəfər"',
   );
-  // Monthly staff by name; a quantity in its unit.
+  // Monthly staff by name (the crew text, gate G-10); a quantity in its unit.
   expect(lines).toContain(
-    '"Sİ-008";"22.10.2026";"Quba Bağı";"Alma bağı · 1-ci kvartal";"İplə bağlama";"2 cərgə";"420 metr";"tamamlandı";"Elşən Quliyev, Rauf Hüseynov"',
+    '"Sİ-008";"22.10.2026";"Quba Bağı";"Alma bağı · 1-ci kvartal";"İplə bağlama";"2 cərgə";"420 metr";"tamamlandı";"Elşən Quliyev + Rauf Hüseynov · 2 nəfər"',
   );
   // The harvest split as the journal FAKT cell, plain spaces.
   expect(lines).toContain(
@@ -211,4 +211,23 @@ test('B-18: on «Davamiyyət tabeli» «İxrac» opens the drawer on `tabel`', a
   await view.user.click(screen.getByRole('button', { name: t('fieldWork.tabs.attendance') }));
   const drawer = await openExport(view);
   expect(drawer.getByRole('combobox', { name: 'Hesabat tipi' })).toHaveValue('tabel');
+});
+
+// Group gate B19 + B20 round 1 (docs/inventory/gates/fieldwork-b19-b20.md G-10): «Briqada» is the one stored crew text
+// the «KİM» record cell shows too (`w.crew` P:14185, P:14249, party P:15190): several sources «A + B · n nəfər».
+test('G-10: «Briqada» of a multi-category line is the «KİM» record crew text', async () => {
+  const view = await openJournal();
+  const drawer = await openExport(view);
+  const lines = await download(drawer, view.user);
+  const crewOf = (docNo: string) =>
+    lines
+      .find((line) => line.startsWith(`"${docNo}"`))!
+      .split(';')
+      .at(-1);
+  expect(crewOf('Sİ-009')).toBe('"Həmyəlidən gələnlər + Göylərdən · 5 nəfər"');
+  expect(crewOf('Sİ-010')).toBe('"Həmyəlidən gələnlər + Göylərdən · 5 nəfər"');
+  // Monthly staff by name in the same form; one category «{name} {n} nəfər»; an observation without a crew stays empty.
+  expect(crewOf('Sİ-008')).toBe('"Elşən Quliyev + Rauf Hüseynov · 2 nəfər"');
+  expect(crewOf('Sİ-007')).toBe('"Həmyəlidən gələnlər 8 nəfər"');
+  expect(crewOf('Sİ-032')).toBe('""');
 });

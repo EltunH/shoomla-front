@@ -1,0 +1,1 @@
+"Sənəd";"Tarix";"Bağ";"Kvartal";"İş";"Plan";"Fakt";"Status";"Briqada"

@@ -25,7 +25,7 @@ import { seasonGates } from '../seasonGates';
 import { FARM_SETTINGS, LAKES, PRODUCTS, USERS } from '../fixtures';
 import { VARIETIES } from '../plantings';
 import { apiError, ok, page } from '../respond';
-import { isLocked, locked, workEntryFinanceRecords } from './finance';
+import { crewText, isLocked, locked, workEntryFinanceRecords } from './finance';
 import { guard, seesMoney, userFromRequest } from '../session';
 import { nextFinanceDocNo } from '../financeDocNo';
 
@@ -753,16 +753,6 @@ export function workCsvRows(farms: readonly { id: string; name: string }[]) {
     const product = PRODUCTS.find((item) => item.id === parcel.productId)?.name ?? '';
     return az('fieldWork.parcelName', { product, label });
   };
-  const crewText = (entry: WorkEntry) =>
-    [
-      ...entry.crew.map((line) =>
-        az('fieldWork.crewLine', {
-          name: WORKER_CATEGORIES.find((item) => item.id === line.categoryId)?.name ?? '—',
-          count: line.headcount,
-        }),
-      ),
-      ...entry.staffIds.map((id) => EMPLOYEES.find((item) => item.id === id)?.name ?? '—'),
-    ].join(', ');
   const varietyName = (id: string) => VARIETIES.find((item) => item.id === id)?.name ?? '—';
   const body = db.workEntries
     .filter((entry) => farms.some((farm) => farm.id === entry.farmId))
@@ -785,7 +775,9 @@ export function workCsvRows(farms: readonly { id: string; name: string }[]) {
           : // The prototype stores the typed text with plain spaces (P:15240).
             factText(entry, task?.unit ?? null, varietyName, az).replace(/\s+/g, ' '),
         az(`fieldWork.status.${entry.status}`),
-        crewText(entry),
+        // The one stored crew text, as the «KİM» record cell (`w.crew`, P:14249; gate G-10); a line with no crew
+        // (an observation) writes none (`w.crew||''`).
+        entry.crew.length + entry.staffIds.length > 0 ? crewText(entry) : '',
       ];
     });
   return [['Sənəd', 'Tarix', 'Bağ', 'Kvartal', 'İş', 'Plan', 'Fakt', 'Status', 'Briqada'], ...body];
