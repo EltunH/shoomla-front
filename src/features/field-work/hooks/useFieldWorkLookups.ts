@@ -7,7 +7,6 @@ import {
   useTaskTypesQuery,
   useWorkerCategoriesQuery,
 } from '../api/useFieldWorkQueries';
-import type { WorkEntry } from '../types';
 
 /**
  * Catalogues and names the field-work screens join by id: task types, worker categories, monthly staff, parcels,
@@ -47,14 +46,6 @@ export function useFieldWorkLookups(farmId: string) {
   /** Varieties planted on the parcel (the only ones a line or a harvest split may name, S6:74). */
   const plantedVarieties = (parcelId: string) =>
     distinctVarietyIds(plantings.plantingsOf(parcelId));
-  /** «Həmyəlidən gələnlər 4 nəfər, Elşən Quliyev»: the brigade as the journal names it. */
-  const crewText = (entry: Pick<WorkEntry, 'crew' | 'staffIds'>) =>
-    [
-      ...entry.crew.map((line) =>
-        t('fieldWork.crewLine', { name: categoryName(line.categoryId), count: line.headcount }),
-      ),
-      ...entry.staffIds.map((id) => personName(id)),
-    ].join(', ');
 
   const queries = [taskTypes, categories, employees];
   return {
@@ -77,7 +68,6 @@ export function useFieldWorkLookups(farmId: string) {
     parcelName,
     plantedVarieties,
     varietyName: plantings.varietyName,
-    crewText,
     isPending: queries.some((query) => query.isPending) || parcels.isPending || plantings.isPending,
     error: queries.find((query) => query.isError)?.error ?? parcels.error ?? plantings.error,
     retry: () => {

@@ -396,7 +396,6 @@
       "loss": "İtki · −{{qty}} {{sort}}",
       "refilled": "yeri doldurulub {{date}}",
       "plan": "plan: {{text}}",
-      "crew": "{{name}} {{n}} nəfər",
       "more": "Daha çox göstər ({{n}} qalıb)",
       "emptyFilter": "Bu süzgəcdə hadisə yoxdur.",
       "noMaterial": "[materialsız: {{reason}}]"
@@ -1064,7 +1063,6 @@
       "attendance": "Davamiyyət tabeli"
     },
     "parcelName": "{{product}} bağı · {{label}}",
-    "crewLine": "{{name}} {{count}} nəfər",
     "rowsShort": "cərgə {{rows}}",
     "withFertigation": "{{task}} · fertiqasiya",
     "monthlyPaid": "Aylıq maaşlı",

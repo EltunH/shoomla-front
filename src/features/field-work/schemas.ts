@@ -224,6 +224,8 @@ export const workEntrySchema = z.object({
     .nullable(),
   crew: z.array(crewLineSchema),
   staffIds: z.array(z.string()),
+  /** The stored crew text (`w.crew`, P:14185; AN-190): «{name} {n} nəfər» or «{A} + {B} · {n} nəfər», '' with none. */
+  crewText: z.string(),
   /** The day-over reason of the plan (P:14185, FW-12); null without a day-over. */
   dayOverReason: z.string().nullable().optional(),
   /** Parcels the same brigade worked that day (the wage is split between them). */

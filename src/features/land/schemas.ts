@@ -311,8 +311,8 @@ export const timelineItemSchema = z.discriminatedUnion('kind', [
     /** Fact note and «Materialsız tamamla» reason of a completed line (P:15232-15233). */
     note: z.string().nullable(),
     noMaterialReason: z.string().nullable(),
-    /** Day-wage lines with their headcount, staff by name (headcount null). */
-    crew: z.array(z.object({ name: z.string(), headcount: z.number().int().nullable() })),
+    /** The entry's stored crew text (`w.crew`, P:10730-10732; AN-190), '' with none. */
+    crewText: z.string(),
     materials: z.array(
       z.object({ name: z.string(), quantityMilli: z.number().int(), unit: z.string() }),
     ),

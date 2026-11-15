@@ -8,7 +8,9 @@ place that shows the crew reads that text instead of joining the lines on the cl
 the `fw` file and the «KİM» cell (`crewText`, `src/mocks/handlers/finance.ts:2586`, gate fieldwork-b19-b20 G-10 fix
 `fb48d5c`). The frontend stops formatting it (non-negotiable: backend computes, frontend formats).
 Prototype readers of `w.crew`: journal row `crew: w.crew` P:11043; complete dialog meta P:14790; cancel dialog meta
-`fwcMeta` P:14811; kvartal timeline `who:(e.crew||'Sahə işi')` P:10496; `fw` file P:14249 (built).
+`fwcMeta` P:14811; kvartal timeline sub-line part `(w.crew||'')` P:10730-10732 (no who); `fw` file P:14249 (built).
+Correction (session 30): the draft cited P:10496 `who:(e.crew||'Sahə işi')` for the kvartal timeline; that line is the
+lake card's irrigation rows (`_fwIrr`, Göllər), not the kvartal timeline, so the timeline has no «Sahə işi» fallback.
 Live (`scripts/parity/s3-f1/crew-column.mjs`): the prototype prints the stored text as it is (probe: Sİ-074 set to
 «Həmyəlidən gələnlər + Göylərdən · 5 nəfər» → cell «Həmyəlidən gələnlər + Göylərdən · 5 nəfər», 190x85 at 1280, 256x70
 at 390, `out/crew-proto-probe-*.txt`). The owner data has no multi-category entry (56 entries, data scan). App today
@@ -19,18 +21,18 @@ API: new field `crewText` (string) on the work entry and on the timeline FIELD_W
 
 ## Elements
 
-| id   | element                                                                                                                                             | prototype                           | expected app                                                                                                                                | status |
-| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| I-1  | schema: `crewText: z.string()` on `workEntrySchema` (src/features/field-work/schemas.ts:225 area); mock sends `crewText(entry)` on every entry read | P:14185                             | every journal / detail read carries it; mock list, detail, create, complete, cancel responses                                               | todo   |
-| I-2  | journal row BRİQADA cell, src/features/field-work/components/JournalCard.tsx:354                                                                    | P:11043 `crew: w.crew`              | `entry.crewText` as it is                                                                                                                   | todo   |
-| I-3  | journal search text, JournalCard.tsx:121                                                                                                            | search over the row values          | matches `entry.crewText` («+» form)                                                                                                         | todo   |
-| I-4  | complete dialog meta line, src/features/field-work/components/CompleteDialog.tsx:877                                                                | P:14790 `… · cEntry.crew`           | `entry.crewText`                                                                                                                            | todo   |
-| I-5  | cancel dialog meta line, src/features/field-work/components/CancelDialog.tsx:92                                                                     | P:14811 `fwcMeta … · fwcE.crew`     | `entry.crewText`                                                                                                                            | todo   |
-| I-6  | kvartal timeline FIELD_WORK row crew, src/features/land/components/ParcelTimeline.tsx:207-211 (mock src/mocks/timeline.ts:78)                       | P:10496 `who: e.crew`               | the item's `crewText`; the structured `crew` list goes if nothing else reads it                                                             | todo   |
-| I-7  | entry with no crew and no staff (one seed entry, empty cell today)                                                                                  | `e.crew \|\| 'Sahə işi'` (timeline) | journal: empty as today (mock `''`, fw file P:14249 `w.crew\|\|''`); timeline: «Sahə işi» as the prototype fallback (new i18n key, az + en) | todo   |
-| I-8  | `useFieldWorkLookups.crewText` and `fieldWork.crewLine` / `land.history.crew` i18n keys: removed when no caller is left                             | -                                   | dead code removed in the same commit; i18n parity                                                                                           | todo   |
-| I-9  | «Bütün bağlar» journal (teskilat@ / sahib@): the same text per row                                                                                  | P:11043                             | `entry.crewText`                                                                                                                            | todo   |
-| I-10 | tests pinning the joined text: src/test/landTimeline.test.tsx:82, :85, :312 and any `e2e/` hit: new «A + B · n nəfər» texts                         | -                                   | updated                                                                                                                                     | todo   |
+| id   | element                                                                                                                                             | prototype                       | expected app                                                                                                                        | status |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| I-1  | schema: `crewText: z.string()` on `workEntrySchema` (src/features/field-work/schemas.ts:225 area); mock sends `crewText(entry)` on every entry read | P:14185                         | every journal / detail read carries it; mock list, detail, create, complete, cancel responses                                       | built  |
+| I-2  | journal row BRİQADA cell, src/features/field-work/components/JournalCard.tsx:354                                                                    | P:11043 `crew: w.crew`          | `entry.crewText` as it is                                                                                                           | built  |
+| I-3  | journal search text, JournalCard.tsx:121                                                                                                            | search over the row values      | matches `entry.crewText` («+» form)                                                                                                 | built  |
+| I-4  | complete dialog meta line, src/features/field-work/components/CompleteDialog.tsx:877                                                                | P:14790 `… · cEntry.crew`       | `entry.crewText`                                                                                                                    | built  |
+| I-5  | cancel dialog meta line, src/features/field-work/components/CancelDialog.tsx:92                                                                     | P:14811 `fwcMeta … · fwcE.crew` | `entry.crewText`                                                                                                                    | built  |
+| I-6  | kvartal timeline FIELD_WORK row crew, src/features/land/components/ParcelTimeline.tsx:207-211 (mock src/mocks/timeline.ts:78)                       | P:10730-10732 `(w.crew\|\|'')`  | the item's `crewText` in the sub-line; the structured `crew` list goes (nothing else reads it)                                      | built  |
+| I-7  | entry with no crew and no staff (one seed entry, empty cell today)                                                                                  | `w.crew\|\|''` (P:10730-10732)  | journal: empty as today (mock `''`, fw file P:14249 `w.crew\|\|''`); timeline: no crew part (no fallback, see the correction above) | built  |
+| I-8  | `useFieldWorkLookups.crewText` and `fieldWork.crewLine` / `land.history.crew` i18n keys: removed when no caller is left                             | -                               | dead code removed in the same commit; i18n parity                                                                                   | built  |
+| I-9  | «Bütün bağlar» journal (teskilat@ / sahib@): the same text per row                                                                                  | P:11043                         | `entry.crewText`                                                                                                                    | built  |
+| I-10 | tests pinning the joined text: src/test/landTimeline.test.tsx:82, :85, :312 and any `e2e/` hit: new «A + B · n nəfər» texts                         | -                               | updated                                                                                                                             | built  |
 
 ## Behaviour table (tests red first)
 
@@ -41,9 +43,25 @@ API: new field `crewText` (string) on the work entry and on the timeline FIELD_W
 | one category entry                        | «Həmyəlidən gələnlər 4 nəfər» (unchanged)                               | P:14185          |
 | search «+ Göylərdən»                      | Sİ-009 found                                                            | I-3              |
 | open complete / cancel on a pending entry | meta ends with the stored text                                          | P:14790, P:14811 |
-| entry without crew                        | journal empty cell; timeline per I-7                                    | P:10496          |
+| entry without crew                        | journal empty cell; timeline sub-line without a crew part               | P:10730-10732    |
 
 ## Live check plan (own run, 1280 / 390)
 
 `scripts/parity/s3-f1/crew-column.mjs app` after the change: cell text and box per row (Sİ-009 one line shorter: 190x99
 → about 190x85 as the prototype probe), plus the cancel / complete meta line and the timeline row (Quba f1k1) boxes.
+
+## Result (session 30, 2026-11-15)
+
+Built I-1 .. I-10. `crewText` on the work entry schema and on the timeline FIELD_WORK item (AN-190 filed); the mock
+stores it at create (seed builder, `POST`) and recomputes it at every read (`served`), one helper `entryCrewText` in
+`src/mocks/fieldWork.ts` (moved `crewText` there from the finance handler, no import cycle) for the entry, the timeline,
+the `fw` file and the finance party. The journal cell and search, the complete and cancel meta and the timeline
+sub-line print it as is; `useFieldWorkLookups.crewText`, `fieldWork.crewLine` and `land.history.crew` removed (i18n
+parity 3325 keys). Tests: `src/test/fieldWorkCrewText.test.tsx` 5 seen red first, then green; `landTimeline` B-42 / G-2
+updated and seen red against the old code; field-work, landTimeline, finance, attendance suites 22 files 500 passed.
+Own live run: journal column `scripts/parity/s3-f1/crew-column.mjs app` (`out/crew-app-after-{1280,390}.txt` against
+`out/crew-app-{1280,390}.txt`): Sİ-009 «Həmyəlidən gələnlər + Göylərdən · 5 nəfər» 190x99 (unchanged, the wage lines
+set the height), Sİ-008 «Elşən Quliyev + Rauf Hüseynov · 2 nəfər» 190x70 -> 190x85 (two lines, the prototype form),
+every other cell unchanged. Timeline `scripts/parity/s3-f1/crew-timeline-app.mjs` before / after: 445x46 rows unchanged
+at 1280; at 390 Sİ-008 324x46 -> 324x62 (longer text), Sİ-009 324x62 unchanged; cancel meta of Sİ-015 unchanged (one
+category).

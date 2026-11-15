@@ -13,6 +13,7 @@ import {
   EMPLOYEES,
   splitEvenly,
   type StoredWorkEntry,
+  entryCrewText,
   TASK_TYPES,
   WORKER_CATEGORIES,
 } from '../fieldWork';
@@ -25,7 +26,7 @@ import { seasonGates } from '../seasonGates';
 import { FARM_SETTINGS, LAKES, PRODUCTS, USERS } from '../fixtures';
 import { VARIETIES } from '../plantings';
 import { apiError, ok, page } from '../respond';
-import { crewText, isLocked, locked, workEntryFinanceRecords } from './finance';
+import { isLocked, locked, workEntryFinanceRecords } from './finance';
 import { guard, seesMoney, userFromRequest } from '../session';
 import { nextFinanceDocNo } from '../financeDocNo';
 
@@ -349,7 +350,13 @@ const served = (
   const fuel = entryFuel(entry.id, db.fuelIssues);
   const { voidedWage: _internal, ...stored } = entry;
   const financeRecords = links.get(entry.id) ?? [];
-  const shown = { ...stored, fullSize: fullSizeOf(entry), fuel, financeRecords };
+  const shown = {
+    ...stored,
+    crewText: entryCrewText(entry),
+    fullSize: fullSizeOf(entry),
+    fuel,
+    financeRecords,
+  };
   return seesMoney(request)
     ? shown
     : {
@@ -782,7 +789,7 @@ export function workCsvRows(farms: readonly { id: string; name: string }[], isOn
         az(`fieldWork.status.${entry.status}`),
         // The one stored crew text, as the «KİM» record cell (`w.crew`, P:14249; gate G-10); a line with no crew
         // (an observation) writes none (`w.crew||''`).
-        entry.crew.length + entry.staffIds.length > 0 ? crewText(entry) : '',
+        entryCrewText(entry),
       ];
     });
   return [['Sənəd', 'Tarix', 'Bağ', headTerm, 'İş', 'Plan', 'Fakt', 'Status', 'Briqada'], ...body];
@@ -1043,6 +1050,13 @@ export const fieldWorkHandlers = [
           total: isPiece ? null : (lineTotals[workerIndex] ?? 0),
         })),
         staffIds: body.data.staffIds,
+        crewText: entryCrewText({
+          crew: body.data.workers.map((worker) => ({
+            categoryId: worker.categoryId,
+            headcount: worker.headcount,
+          })),
+          staffIds: body.data.staffIds,
+        }),
         // Stored only with a day-over (P:14207).
         dayOverReason: gate.dayOver ? body.data.dayOverReason?.trim() || null : null,
         planLineCount: body.data.entries.length,

@@ -874,7 +874,7 @@ export function CompleteDialog({
     entry.docNo,
     taskType?.name ?? '—',
     lookups.parcelName(entry.parcelId, entry.parcelNo),
-    lookups.crewText(entry),
+    entry.crewText,
   ].join(' · ');
   // Hourly and daily drivers are paid by the hour / day, not as monthly attendees (P:14616).
   const attendeeChoices = lookups.employees.filter(

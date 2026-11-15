@@ -79,10 +79,10 @@ test('B-42: each kind of event has its title, sub-line, who, date and dot colour
   const texts = rowTexts();
   const row = (start: string) => rows()[texts.findIndex((text) => text.startsWith(start))]!;
   expect(texts).toContain(
-    'Sİ-009 · Budama · tamamlandı | 5 cərgə · Həmyəlidən gələnlər 3 nəfər, Göylərdən 2 nəfər | 25.10.2026',
+    'Sİ-009 · Budama · tamamlandı | 5 cərgə · Həmyəlidən gələnlər + Göylərdən · 5 nəfər | 25.10.2026',
   );
   expect(texts).toContain(
-    'Sİ-008 · İplə bağlama · tamamlandı | 420 metr · Elşən Quliyev, Rauf Hüseynov | 22.10.2026',
+    'Sİ-008 · İplə bağlama · tamamlandı | 420 metr · Elşən Quliyev + Rauf Hüseynov · 2 nəfər | 22.10.2026',
   );
   expect(texts).toContain(
     'Sİ-007 · Məhsul yığımı · tamamlandı | 4 000 kq (Golden 3 000, Fuji 1 000) · Həmyəlidən gələnlər 8 nəfər | 20.10.2026',
@@ -309,7 +309,7 @@ test('G-2: a completed line carries its fact note and the «materialsız» reaso
   entry.noMaterialReason = 'anbar boş';
   await openTimeline();
   expect(rowTexts()).toContain(
-    'Sİ-009 · Budama · tamamlandı | 5 cərgə · Ugurlu oldu · [materialsız: anbar boş] · Həmyəlidən gələnlər 3 nəfər, Göylərdən 2 nəfər | 25.10.2026',
+    'Sİ-009 · Budama · tamamlandı | 5 cərgə · Ugurlu oldu · [materialsız: anbar boş] · Həmyəlidən gələnlər + Göylərdən · 5 nəfər | 25.10.2026',
   );
 });
 

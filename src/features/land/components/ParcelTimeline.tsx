@@ -208,13 +208,7 @@ function TimelineRow({ item, terms }: { item: TimelineItem; terms: ReturnType<ty
                 t('land.history.noMaterial', { reason: item.noMaterialReason }),
             ]
           : [item.planText !== null && t('land.history.plan', { text: item.planText })]),
-        item.crew
-          .map((line) =>
-            line.headcount === null
-              ? line.name
-              : t('land.history.crew', { name: line.name, n: line.headcount }),
-          )
-          .join(', '),
+        item.crewText,
         item.materials
           .map((line) => `${line.name} ${formatQuantity(line.quantityMilli, line.unit)}`)
           .join(', '),

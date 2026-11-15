@@ -1,6 +1,6 @@
 import type { Parcel } from '@/features/land';
 import { db } from './db';
-import { EMPLOYEES, TASK_TYPES, WORKER_CATEGORIES } from './fieldWork';
+import { entryCrewText, TASK_TYPES } from './fieldWork';
 import { VARIETIES } from './plantings';
 
 // AN-183 merged kvartal timeline (LND-17, LAND_SPEC L-26), reproduced for the mock from the prototype (P:10721-10740):
@@ -75,16 +75,6 @@ function events(parcel: Parcel): Event[] {
   for (const entry of db.workEntries) {
     if (entry.parcelId !== parcel.id || entry.farmId !== parcel.farmId) continue;
     const task = TASK_TYPES.find((item) => item.id === entry.taskTypeId);
-    const crew = [
-      ...entry.crew.map((line) => ({
-        name: WORKER_CATEGORIES.find((item) => item.id === line.categoryId)?.name ?? '',
-        headcount: line.headcount,
-      })),
-      ...entry.staffIds.map((staffId) => ({
-        name: EMPLOYEES.find((item) => item.id === staffId)?.name ?? '',
-        headcount: null,
-      })),
-    ];
     list.push({
       key: entry.businessDate,
       group: 'FIELD_WORK',
@@ -106,7 +96,7 @@ function events(parcel: Parcel): Event[] {
         })),
         note: entry.note,
         noMaterialReason: entry.noMaterialReason,
-        crew,
+        crewText: entryCrewText(entry),
         materials: entry.materials
           .filter((line) => line.quantityMilli > 0)
           .map(({ materialName, quantityMilli, unit }) => ({

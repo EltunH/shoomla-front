@@ -18,7 +18,7 @@ import { formatMoney, formatOrdinalAz } from '@/shared/lib/format';
 import { nextFinanceDocNo } from '../financeDocNo';
 import { db, type FieldMaterial } from '../db';
 import type { StorageLot } from '../finance';
-import { EMPLOYEES, TASK_TYPES, WORKER_CATEGORIES } from '../fieldWork';
+import { crewText, EMPLOYEES, TASK_TYPES, WORKER_CATEGORIES } from '../fieldWork';
 import { toRowRanges } from '@/features/field-work';
 import { todayIso } from '@/features/plantings';
 import {
@@ -2578,25 +2578,6 @@ function ensureEmployeeParty(person: (typeof EMPLOYEES)[number]) {
 /** Every kvartal of the orchards, archived ones too: an archived kvartal stays in the reports (P:7884, P:12106). */
 const mayaParcels = (farmIds: string[]) =>
   db.parcels.filter((item) => farmIds.includes(item.farmId));
-/**
- * The crew of a line as the prototype's `w.crew` (P:14185, party P:15190): one category «{name} {n} nəfər», several
- * «{A} + {B} · {n} nəfər» (each name once), none «İşçi {n} nəfər»; n counts the monthly staff too (Maya wage gate R2-3).
- * The monthly staff are named after the categories, in pick order (owner Q67 c, 2026-11-08; an unknown id is counted only).
- */
-export const crewText = (entry: WorkEntry) => {
-  const names = [
-    ...new Set([
-      ...entry.crew.map(
-        (line) => WORKER_CATEGORIES.find((item) => item.id === line.categoryId)?.name ?? 'İşçi',
-      ),
-      ...entry.staffIds.flatMap((id) => EMPLOYEES.find((person) => person.id === id)?.name ?? []),
-    ]),
-  ];
-  const total = entry.crew.reduce((sum, line) => sum + line.headcount, 0) + entry.staffIds.length;
-  return names.length <= 1
-    ? `${names[0] ?? 'İşçi'} ${String(total)} nəfər`
-    : `${names.join(' + ')} · ${String(total)} nəfər`;
-};
 /** Live trees of a sort in a kvartal (`sortTreesIn` P:7618-7622): the plantings' trees less their losses. */
 const sortTrees = (parcelId: string, varietyId: string) => {
   const parcel = db.parcels.find((item) => item.id === parcelId);

@@ -120,7 +120,7 @@ export function JournalCard({
         entry.docNo,
         lookupsOf(entry.farmId).taskName(entry.taskTypeId),
         lookupsOf(entry.farmId).parcelName(entry.parcelId, entry.parcelNo),
-        lookupsOf(entry.farmId).crewText(entry),
+        entry.crewText,
         entry.planText,
         factSearchText(entry, factOf(entry)),
       ]
@@ -353,7 +353,7 @@ export function JournalCard({
                         )}
                       </td>
                       <td className="px-2 py-[10px] align-top text-label text-ink-3">
-                        {lookups.crewText(entry)}
+                        {entry.crewText}
                         <WageLines
                           entry={entry}
                           workUnit={lookups.taskType(entry.taskTypeId)?.unit ?? null}

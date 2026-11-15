@@ -396,7 +396,6 @@
       "loss": "Loss · −{{qty}} {{sort}}",
       "refilled": "refilled {{date}}",
       "plan": "plan: {{text}}",
-      "crew": "{{name}} {{n}} people",
       "more": "Show more ({{n}} left)",
       "emptyFilter": "No events for this filter.",
       "noMaterial": "[no material: {{reason}}]"
@@ -1064,7 +1063,6 @@
       "attendance": "Attendance sheet"
     },
     "parcelName": "{{product}} orchard · {{label}}",
-    "crewLine": "{{name}} ×{{count}}",
     "rowsShort": "rows {{rows}}",
     "withFertigation": "{{task}} · fertigation",
     "monthlyPaid": "Monthly salaried",

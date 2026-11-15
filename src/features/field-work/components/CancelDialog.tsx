@@ -89,7 +89,7 @@ export function CancelDialog({ farmId, entry, lookups, onClose }: CancelDialogPr
     entry.docNo,
     lookups.taskName(entry.taskTypeId),
     lookups.parcelName(entry.parcelId, entry.parcelNo),
-    lookups.crewText(entry),
+    entry.crewText,
   ]
     .filter(Boolean)
     .join(' · ');

@@ -181,6 +181,33 @@ export type StoredWorkEntry = WorkEntry & {
   voidedWage?: { docNo: string; voidReason: string } | null;
 };
 
+/**
+ * The crew of a line as the prototype's `w.crew` (P:14185, party P:15190): one category «{name} {n} nəfər», several
+ * «{A} + {B} · {n} nəfər» (each name once), none «İşçi {n} nəfər»; n counts the monthly staff too (Maya wage gate R2-3).
+ * The monthly staff are named after the categories, in pick order (owner Q67 c, 2026-11-08; an unknown id is counted only).
+ */
+/** What the crew text reads: the day-wage lines and the monthly staff. */
+type CrewOf = Pick<WorkEntry, 'staffIds'> & {
+  crew: readonly { categoryId: string; headcount: number }[];
+};
+export const crewText = (entry: CrewOf) => {
+  const names = [
+    ...new Set([
+      ...entry.crew.map(
+        (line) => WORKER_CATEGORIES.find((item) => item.id === line.categoryId)?.name ?? 'İşçi',
+      ),
+      ...entry.staffIds.flatMap((id) => EMPLOYEES.find((person) => person.id === id)?.name ?? []),
+    ]),
+  ];
+  const total = entry.crew.reduce((sum, line) => sum + line.headcount, 0) + entry.staffIds.length;
+  return names.length <= 1
+    ? `${names[0] ?? 'İşçi'} ${String(total)} nəfər`
+    : `${names.join(' + ')} · ${String(total)} nəfər`;
+};
+/** The stored crew text of a work entry (AN-190): empty for a line with no crew and no staff (`w.crew||''`). */
+export const entryCrewText = (entry: CrewOf) =>
+  entry.crew.length + entry.staffIds.length > 0 ? crewText(entry) : '';
+
 type EntrySeed = {
   id: string;
   planId: string;
@@ -274,6 +301,7 @@ function entry(seed: EntrySeed): StoredWorkEntry {
       total: seed.piece ? null : line.headcount * crewRate(line),
     })),
     staffIds: seed.staffIds ?? [],
+    crewText: entryCrewText({ crew, staffIds: seed.staffIds ?? [] }),
     planLineCount: lines,
     wageTotal: hasDayWage ? wageTotal : null,
     wageShare: hasDayWage ? (splitEvenly(wageTotal, lines)[0] ?? 0) : null,
