@@ -1287,3 +1287,20 @@ proto|app [width]`).
     orchard's term in it, e.g. «Bu kvartal arxivə göndərilsin?», «Bu kvartal üçün bağlı qeyd yoxdur.» This reworks the
     built B17 texts (delete / archive titles, bodies, notes, the archive section head «Arxiv kvartallar (n)») and is
     the rule for every new text with a term.
+
+### Q134 - Q128 scope: the other literal «kvartal» / «seksiya» texts outside B17
+
+- Added 2026-11-15 (session 28, B17r inventory `docs/inventory/drafts/land-term-texts-b17r.md`). Q128 says every text
+  that carries the term is phrased with no case ending and uses the orchard's term. B17r reworks the B17 texts only.
+  The land module has more literal texts (az.json `land.*`: «İlk kvartalı yarat», «Kvartalı redaktə et», «Kvartal
+  yaradıldı», «Kvartal seksiyalara bölünür», tenure / position / defaults notes, the subtitle, the season card «cavan
+  kvartalda»), and the row card «seksiya» literal next to the term (gate land-b16-b17 G-10).
+- Choices: a) a later sweep slice (B17r2) reworks all of them with the same rule; b) leave them literal.
+- Default: a (Q128 reads «hər mətn»), scheduled as its own slice after this group, not widened silently into B17r.
+
+### Q135 - B17r: the archive section head without a case ending
+
+- Added 2026-11-15 (session 28). Prototype «Arxiv kvartallar (n)» (P:13263) needs the plural ending. Suffix-free form
+  with the term: a) «Arxiv — Kvartal (3)»; b) «Arxivdə: 3 kvartal» (number + singular noun, Azerbaijani needs no plural
+  ending after a number).
+- Default: b [Subyektiv] (natural Azerbaijani, no ending); built as b unless the owner picks a.
