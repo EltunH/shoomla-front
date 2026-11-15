@@ -1809,7 +1809,23 @@ function expenseRows(farmIds: string[]): ExpenseMockRow[] {
       };
     });
 
-  return [...events, ...purchases, ...labour, ...driverPay];
+  // A second wage record of a line, cancelled (seed `voidedWage`, prototype Sİ-092 MS-105 «ləğv»): listed as void.
+  const voidedLabour = labour.flatMap((row): ExpenseMockRow[] => {
+    const voided = db.workEntries.find((entry) => entry.id === row.sourceId)?.voidedWage;
+    return voided
+      ? [
+          {
+            ...row,
+            id: `${row.id}-void`,
+            docNo: voided.docNo,
+            ...settled('VOID'),
+            voidReason: voided.voidReason,
+          },
+        ]
+      : [];
+  });
+
+  return [...events, ...purchases, ...labour, ...voidedLabour, ...driverPay];
 }
 
 /** A row the payment modal can pay now: still owed, and its payee still owes on balance (P:9011). */

@@ -83,7 +83,7 @@ test('status filter goes to the backend', async () => {
   expect(screen.getByText('Sİ-006')).toBeInTheDocument();
   // N of the farm's M lines (P:10861): M is the backend total.
   expect(
-    screen.getByText(t('fieldWork.journal.counter', { shown: 1, total: 25 })),
+    screen.getByText(t('fieldWork.journal.counter', { shown: 1, total: 26 })),
   ).toBeInTheDocument();
 });
 

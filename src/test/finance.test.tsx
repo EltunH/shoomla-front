@@ -1634,8 +1634,8 @@ test('Məsrəf roles: Baxış sees one list without actions; Mühasib voids even
   // Every row in the one list, owed ones included.
   expect(
     sectionOf(t('finance.expenses.allGroup')).getByText(
-      // 16 since the 2025 record MS-008 (S3 B7).
-      t('finance.expenses.more', { count: 16, left: 16 }),
+      // 16 since the 2025 record MS-008 (S3 B7); 17 with the void wage duplicate MS-061 (seed B19a).
+      t('finance.expenses.more', { count: 17, left: 17 }),
     ),
   ).toBeVisible();
   cleanup();

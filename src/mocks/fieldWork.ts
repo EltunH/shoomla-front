@@ -172,6 +172,48 @@ export function splitEvenly(total: number, parts: number): number[] {
   return Array.from({ length: parts }, (_, index) => base + (index < rest ? 1 : 0));
 }
 
+/** Who wrote or completed a line and when (AN-162, inferred, draft fieldwork-detail-authors-b19a S-1). */
+type Stamp = { name: string; at: string };
+/** Below-norm figures (AN-163, inferred, draft fieldwork-norm-dose-b19b): every product and % is the backend's. */
+type NormFigures = {
+  heads: number;
+  unit: string;
+  isHarvest: boolean;
+  normPerHeadMilli: number;
+  actualPerHeadMilli: number;
+  normTotalMilli: number;
+  actualTotalMilli: number;
+  shortfallMilli: number;
+  shortfallPct: number;
+  source: 'MANUAL' | 'MEDIAN';
+  sampleCount: number;
+};
+/** Dose deviation figures (AN-163, inferred, same draft). */
+type DoseFigures = {
+  limitPct: number;
+  tankCount: number;
+  items: {
+    materialName: string;
+    unit: string;
+    actualMilli: number;
+    normMilli: number;
+    deviationPct: number;
+  }[];
+};
+/**
+ * A stored line with the facts the group B19 drafts need before the entry read carries them (AN-162, AN-163). Slices
+ * B19a / B19b add them to `workEntrySchema` and the handlers; until then they are seed only (the app's schema drops
+ * them) and a mock write leaves them out. `voidedWage`: a second wage record of the line, cancelled in Maliyyə
+ * (prototype Sİ-092: MS-104 live, MS-105 «ləğv»); finance lists it as void, «KİM» leaves it out (owner Q129 a).
+ */
+export type StoredWorkEntry = Omit<WorkEntry, 'belowNorm' | 'doseDeviation'> & {
+  belowNorm: (NonNullable<WorkEntry['belowNorm']> & Partial<NormFigures>) | null;
+  doseDeviation: (NonNullable<WorkEntry['doseDeviation']> & Partial<DoseFigures>) | null;
+  createdBy?: Stamp | null;
+  completedBy?: Stamp | null;
+  voidedWage?: { docNo: string; voidReason: string } | null;
+};
+
 type EntrySeed = {
   id: string;
   planId: string;
@@ -202,6 +244,14 @@ type EntrySeed = {
   materials?: WorkEntry['materials'];
   /** PHI warning stored at completion (AN-72). */
   phi?: WorkEntry['phi'];
+  /** Planner and completer (AN-162); default: the farm's planner, the completion an hour later. null = legacy line. */
+  createdBy?: string | null;
+  completedBy?: string | null;
+  note?: string;
+  solutionMilli?: number;
+  belowNorm?: StoredWorkEntry['belowNorm'];
+  doseDeviation?: StoredWorkEntry['doseDeviation'];
+  voidedWage?: StoredWorkEntry['voidedWage'];
 };
 
 const machineName = (id: string | undefined) =>
@@ -209,7 +259,12 @@ const machineName = (id: string | undefined) =>
 const employeeName = (id: string | undefined) =>
   EMPLOYEES.find((item) => item.id === id)?.name ?? null;
 
-function entry(seed: EntrySeed): WorkEntry {
+/** The morning planner of a farm's seed lines: the f1 Operator, else the Sahib (owner data: «Elçin Şəfa», data-scan). */
+const PLANNER: Record<string, string> = { f1: 'Rəşad Hüseynov', f2: 'Elçin Şəfa' };
+const stamp = (name: string | null | undefined, at: string): Stamp | null =>
+  name ? { name, at } : null;
+
+function entry(seed: EntrySeed): StoredWorkEntry {
   const farmId = seed.farmId ?? 'f1';
   const crew = (seed.crew ?? []).map(([key, headcount, gender = 'MALE']) => ({
     categoryId: category(farmId, key),
@@ -225,6 +280,7 @@ function entry(seed: EntrySeed): WorkEntry {
   const hasDayWage = crew.length > 0 && !seed.piece;
   const lines = seed.lines ?? 1;
   const done = seed.status === 'COMPLETED' || seed.status === 'PARTIAL';
+  const planner = seed.createdBy === undefined ? PLANNER[farmId] : seed.createdBy;
   return {
     id: seed.id,
     planId: seed.planId,
@@ -259,11 +315,11 @@ function entry(seed: EntrySeed): WorkEntry {
     fullSize: null,
     harvest: seed.harvest ?? [],
     materials: seed.materials ?? [],
-    solutionMilli: null,
-    note: null,
+    solutionMilli: seed.solutionMilli ?? null,
+    note: seed.note ?? null,
     noMaterialReason: null,
-    belowNorm: null,
-    doseDeviation: null,
+    belowNorm: seed.belowNorm ?? null,
+    doseDeviation: seed.doseDeviation ?? null,
     phi: seed.phi ?? null,
     reEntry: null,
     agronomy: null,
@@ -280,6 +336,14 @@ function entry(seed: EntrySeed): WorkEntry {
     paidById: seed.wageStatus === 'PAID' ? 'emp-f1-1' : null,
     cancelReason: seed.cancelReason ?? null,
     createdAt: `${seed.date}T07:00:00.000Z`,
+    createdBy: stamp(planner, `${seed.date}T07:00:00.000Z`),
+    completedBy: done
+      ? stamp(
+          seed.completedBy === undefined ? planner : seed.completedBy,
+          `${seed.date}T08:00:00.000Z`,
+        )
+      : null,
+    voidedWage: seed.voidedWage ?? null,
     machineId: seed.machine?.machineId ?? null,
     machineName: machineName(seed.machine?.machineId),
     implementId: seed.machine?.implementId ?? null,
@@ -296,7 +360,7 @@ function entry(seed: EntrySeed): WorkEntry {
 
 // Journal seed for 2026-10 (prototype seed P:7996-8004, dates moved into the default «last month» range). Five
 // completed Budama lines on f1k4 (5 rows per head) give the norm median something to work with (R-27, ≥ 5 samples).
-export function seedWorkEntries(): WorkEntry[] {
+export function seedWorkEntries(): StoredWorkEntry[] {
   const normSamples = [1, 2, 3, 5, 6].map((day, index) =>
     entry({
       id: `we-n${String(index + 1)}`,
@@ -342,6 +406,23 @@ export function seedWorkEntries(): WorkEntry[] {
         { varietyId: 'var-f1-fuji', quantityGram: 1_000_000 },
       ],
       wageStatus: 'PAID',
+      // B19a: a paid wage (MS-027) and the driver pay (MS-060), two finance cells; completed by the Sahib. B19b: a
+      // harvest below a manual norm (8 heads × 600 kq = 4 800 kq, fact 4 000 kq; prototype Sİ-093 shape, P:15345).
+      completedBy: 'Elçin Şəfa',
+      belowNorm: {
+        reason: 'Son toplama, az məhsul',
+        heads: 8,
+        unit: 'kq',
+        isHarvest: true,
+        normPerHeadMilli: 600_000,
+        actualPerHeadMilli: 500_000,
+        normTotalMilli: 4_800_000,
+        actualTotalMilli: 4_000_000,
+        shortfallMilli: 800_000,
+        shortfallPct: 17,
+        source: 'MANUAL',
+        sampleCount: 0,
+      },
       // Detail «TEXNİKA» rows: 6,5 h (P:4832), fuel YN-001 20 L (machinery.ts), hourly driver 6,5 × 8 ₼ = 52 ₼.
       machine: { machineId: 'mc-f1-mtz82', hoursMilli: 6_500, driverId: 'emp-f1-3' },
       driverPay: {
@@ -364,6 +445,9 @@ export function seedWorkEntries(): WorkEntry[] {
       planText: '2 cərgə',
       status: 'COMPLETED',
       actualMilli: 420_000,
+      // B19a B-10: a legacy line, no planner and no completer known («—»).
+      createdBy: null,
+      completedBy: null,
     }),
     ...['f1k1', 'f1k3'].map((parcelId, index) =>
       entry({
@@ -381,6 +465,25 @@ export function seedWorkEntries(): WorkEntry[] {
         status: 'COMPLETED',
         lines: 2,
         actualMilli: 5_000,
+        // B19b: Sİ-009 below the median of the five f1k4 Budama lines (5 cərgə per head; 5 heads did 5 in all).
+        ...(index === 0
+          ? {
+              belowNorm: {
+                reason: 'Yeni işçilər, təlim günü',
+                heads: 5,
+                unit: 'cərgə',
+                isHarvest: false,
+                normPerHeadMilli: 5_000,
+                actualPerHeadMilli: 1_000,
+                normTotalMilli: 25_000,
+                actualTotalMilli: 5_000,
+                shortfallMilli: 20_000,
+                shortfallPct: 80,
+                source: 'MEDIAN' as const,
+                sampleCount: 5,
+              },
+            }
+          : {}),
       }),
     ),
     entry({
@@ -459,6 +562,8 @@ export function seedWorkEntries(): WorkEntry[] {
       status: 'COMPLETED',
       actualMilli: 60_000,
       water: { lakeId: 'lake-f1-1', lakeName: 'Göl №1', hoursMilli: 4_000 },
+      // B19a B-6: the wage was booked twice and one record cancelled (prototype Sİ-092); MS-037 stays live.
+      voidedWage: { docNo: 'MS-061', voidReason: 'Təkrar yazılıb' },
     }),
     entry({
       id: 'we-13',
@@ -471,6 +576,8 @@ export function seedWorkEntries(): WorkEntry[] {
       planText: 'Damcı suvarma',
       status: 'COMPLETED',
       actualMilli: 84_000,
+      // B19b B-8: a legacy below-norm flag with no figures and no reason (prototype Sİ-992 shape).
+      belowNorm: { reason: '' },
     }),
     // Season gates (FIELD_WORK_SPEC 12.6, AN-71): a Fuji harvest after Fuji was marked «yığım bitdi» and before its
     // window opens (seasonGates.ts), and a pruning dated in the closed 2025 apple season (R-07f).
@@ -511,6 +618,22 @@ export function seedWorkEntries(): WorkEntry[] {
       planText: 'Topaz, bütün kvartal',
       status: 'COMPLETED',
       actualMilli: 29_000,
+      // B19b: 1 L Topaz in 250 L of solution = 400 ml/100L against the norm 40 (+900 %, doseCheck), 3 tanks.
+      solutionMilli: 250_000,
+      doseDeviation: {
+        reason: 'Zərərverici sıxlığına görə güclü doza',
+        limitPct: 20,
+        tankCount: 3,
+        items: [
+          {
+            materialName: 'Topaz 100 EC',
+            unit: 'ML_PER_100L',
+            actualMilli: 400_000,
+            normMilli: 40_000,
+            deviationPct: 900,
+          },
+        ],
+      },
       materials: [
         {
           materialId: 'mat-f1-topaz',
@@ -612,6 +735,21 @@ export function seedWorkEntries(): WorkEntry[] {
       crew: [['aletli', 2]],
       planText: 'Aqronom tövsiyəsi AQ-001: Topaz',
       status: 'PENDING',
+    }),
+    // B19a B-9 (owner Q130 a): an observation (Scouting) planned by the Sahib and completed by the Operator; no crew,
+    // so no wage record. A day without attendance records.
+    entry({
+      id: 'we-27',
+      planId: 'wp-27',
+      docNo: 'Sİ-032',
+      date: '2026-10-23',
+      parcelId: 'f1k2',
+      task: 'scout',
+      planText: 'Alma güvəsi tələləri',
+      status: 'COMPLETED',
+      createdBy: 'Elçin Şəfa',
+      completedBy: 'Rəşad Hüseynov',
+      note: 'Tələlərdə 3 kəpənək, hədd altı',
     }),
     entry({
       id: 'we-8',

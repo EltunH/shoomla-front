@@ -8,7 +8,11 @@ export function nextFinanceDocNo(series: 'MS' | 'SR', alsoTaken: string | null =
   const taken = [
     ...db.financeEvents.map((event) => event.docNo),
     ...(alsoTaken ? [alsoTaken] : []),
-    ...db.workEntries.flatMap((entry) => [entry.wageDocNo, entry.driverPay?.financeDocNo ?? null]),
+    ...db.workEntries.flatMap((entry) => [
+      entry.wageDocNo,
+      entry.driverPay?.financeDocNo ?? null,
+      entry.voidedWage?.docNo ?? null,
+    ]),
   ].filter((docNo): docNo is string => docNo?.startsWith(`${series}-`) ?? false);
   const last = Math.max(0, ...taken.map((docNo) => Number(docNo.slice(series.length + 1)) || 0));
   return `${series}-${String(last + 1).padStart(3, '0')}`;
