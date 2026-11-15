@@ -105,3 +105,10 @@ test('G-15: «İmport» stays in the header in «Bütün bağlar» (P:2675-2681)
   await screen.findByRole('table');
   expect(screen.getByRole('button', { name: t('registry.import') })).toBeDisabled();
 });
+
+test('G-20 (owner Q17 a): a Viewer also sees the disabled «İmport», as the prototype shows it to every role', async () => {
+  signInAs('baxis@shoomla.az');
+  renderApp(ROUTES.registryTab('customers'));
+  await screen.findByRole('table');
+  expect(screen.getByRole('button', { name: t('registry.import') })).toBeDisabled();
+});

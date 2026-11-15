@@ -1,0 +1,6 @@
+inventory: 1 problem(s)
+  registry-detail-rp1.md: Status is «draft», not «complete»
+inventory: 1 problem(s)
+  registry-delete-rp2.md: Status is «draft», not «complete»
+inventory: 1 problem(s)
+  registry-allfarms-rp3.md: Status is «draft», not «complete»

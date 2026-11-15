@@ -1,6 +1,6 @@
 # Inventory: registry party delete dialog - usage states from the live ledger (S3 RP2)
 
-Status: draft (built 2026-11-15 session 32; owner Q144 a)
+Status: complete (gate registry-parties-rp round 2 pass, 2026-11-15)
 Scope: group RP (registry parties), slice RP2, audit AR-10 (`docs/inventory/drafts/A4-group-b-open-2026-11-15.md:28`).
 The «Silinsin?» dialog of a customer, supplier or landowner shows one of three states the prototype computes when it
 opens: blocked by an open balance (with the amount), a warning with the count of linked records, or free. The backend
@@ -31,8 +31,7 @@ API: AN-4 (delete impact: shape into `docs/API_NEEDS.md` with this slice), AN-2 
 
 ## Elements
 
-The element cell holds the element and what the app will show. Draft: a `built` row names the file the slice changes
-(its current line); the ref is re-read after the build.
+The element cell holds the element and what the app will show. Refs re-read after gate round 1 (G-2, G-8, G-17).
 
 | id   | element                                                                                                                                                                                                                                                              | prototype                     | status | ref                                                                                                                                                                                        |
 | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

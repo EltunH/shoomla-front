@@ -1,0 +1,6 @@
+G-12 sahib@shoomla.az Quba Fermer Kooperativi: ["Fermer Kooperativi | op 0.5"]
+G-12 sahib@shoomla.az «Bütün bağlar» Fermer Kooperativi: ["Fermer Kooperativi · Quba Bağı | op 1"]
+G-12 baxis@shoomla.az Quba Fermer Kooperativi: ["Fermer Kooperativi | op 1"]
+G-12 baxis@shoomla.az «Bütün bağlar» Fermer Kooperativi: ["Fermer Kooperativi · Quba Bağı | op 1"]
+G-12 muhasib@shoomla.az Quba Fermer Kooperativi: ["Fermer Kooperativi | op 0.5"]
+G-12 muhasib@shoomla.az «Bütün bağlar» Fermer Kooperativi: ["Fermer Kooperativi · Quba Bağı | op 1"]

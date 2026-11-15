@@ -1,0 +1,14 @@
+G-15 sahib@shoomla.az first orchard head: {"buttons":["İmport (disabled)","İxrac (disabled)","Yeni müştəri"],"banners":[]}
+G-15 sahib@shoomla.az «Bütün bağlar» head: {"buttons":["İmport (disabled)","İxrac (disabled)"],"banners":["Bütün bağlar — yalnız baxış. Bu siyahı h"],"rows":7}
+G-15 muhasib@shoomla.az first orchard head: {"buttons":["İmport (disabled)","İxrac (disabled)","Yeni müştəri"],"banners":[]}
+G-15 muhasib@shoomla.az «Bütün bağlar» head: {"buttons":["İmport (disabled)","İxrac (disabled)"],"banners":["Bütün bağlar — yalnız baxış. Bu siyahı h"],"rows":7}
+G-15 menecer@shoomla.az first orchard head: {"buttons":["İmport (disabled)","İxrac (disabled)","Yeni müştəri"],"banners":[]}
+G-15 menecer@shoomla.az «Bütün bağlar» head: {"buttons":["İmport (disabled)","İxrac (disabled)"],"banners":["Bütün bağlar — yalnız baxış. Bu siyahı h"],"rows":7}
+G-15 baxis@shoomla.az first orchard head: {"buttons":["İxrac (disabled)"],"banners":["Bu modulda rolunuz yalnız baxışdır — yaz"]}
+G-15 baxis@shoomla.az «Bütün bağlar» head: {"buttons":["İxrac (disabled)"],"banners":["Bu modulda rolunuz yalnız baxışdır — yaz","Bütün bağlar — yalnız baxış. Bu siyahı h"],"rows":7}
+G-15 teskilat@shoomla.az first orchard head: {"buttons":["İmport (disabled)","İxrac (disabled)","Yeni müştəri"],"banners":[]}
+G-15 teskilat@shoomla.az «Bütün bağlar» head: {"buttons":["İmport (disabled)","İxrac (disabled)"],"banners":["Bütün bağlar — yalnız baxış. Bu siyahı h"],"rows":0}
+G-15 bos@shoomla.az first orchard head: {"buttons":["İmport (disabled)","İxrac (disabled)","Yeni müştəri"],"banners":[]}
+G-15 bos@shoomla.az «Bütün bağlar» head: {"buttons":["İmport (disabled)","İxrac (disabled)"],"banners":["Bütün bağlar — yalnız baxış. Bu siyahı h"],"rows":0}
+G-15 sezonbaxis@shoomla.az first orchard head: {"buttons":["İxrac (disabled)"],"banners":["Bu modulda rolunuz yalnız baxışdır — yaz"]}
+G-15 sezonbaxis@shoomla.az: no «Bütün bağlar» option

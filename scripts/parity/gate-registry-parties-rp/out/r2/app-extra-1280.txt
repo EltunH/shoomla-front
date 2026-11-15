@@ -1,0 +1,21 @@
+A order after Şamaxı then Quba create: ["Bakı Marketləri ASC · Quba Bağı","Aaf Meyvə MMC · Quba Bağı","Fermer Kooperativi · Quba Bağı","Araz Market ASC · Quba Bağı","Şərab Zavodu №2 · Şamaxı Bağı","Gənclik Şərab MMC · Şamaxı Bağı","Bakı Marketləri ASC · Şamaxı Bağı","Gate Şamaxı Alıcı · Şamaxı Bağı","Gate Quba Alıcı · Quba Bağı"]
+A search «test»: {"sub":"Reyestr · 0 qeyd","rows":[]}
+A search «şamaxı»: {"sub":"Reyestr · 4 qeyd","rows":["Şərab Zavodu №2 · Şamaxı Bağı","Gənclik Şərab MMC · Şamaxı Bağı","Bakı Marketləri ASC · Şamaxı Bağı","Gate Şamaxı Alıcı · Şamaxı Bağı"]}
+A search «Şamaxı»: {"sub":"Reyestr · 4 qeyd","rows":["Şərab Zavodu №2 · Şamaxı Bağı","Gənclik Şərab MMC · Şamaxı Bağı","Bakı Marketləri ASC · Şamaxı Bağı","Gate Şamaxı Alıcı · Şamaxı Bağı"]}
+A search «hərəkət»: {"sub":"Reyestr · 0 qeyd","rows":[]}
+A search «hüquqi»: {"sub":"Reyestr · 0 qeyd","rows":[]}
+A search «quba»: {"sub":"Reyestr · 5 qeyd","rows":["Bakı Marketləri ASC · Quba Bağı","Aaf Meyvə MMC · Quba Bağı","Fermer Kooperativi · Quba Bağı","Araz Market ASC · Quba Bağı","Gate Quba Alıcı · Quba Bağı"]}
+A search «12 100»: {"sub":"Reyestr · 0 qeyd","rows":[]}
+A search «gate»: {"sub":"Reyestr · 2 qeyd","rows":["Gate Şamaxı Alıcı · Şamaxı Bağı","Gate Quba Alıcı · Quba Bağı"]}
+A detail after outside click: dialogs: 0
+X delete dialog after outside click: dialogs: 1
+FAILED locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('button', { name: 'Redaktə et: Gate Quba Alıcı' })[22m
+
+    at C:\Users\user\Desktop\Shoomla Front\scripts\parity\gate-registry-parties-rp\app-extra.mjs:69:72 {
+  log: [
+    "  - waiting for getByRole('button', { name: 'Redaktə et: Gate Quba Alıcı' })"
+  ],
+  name: 'TimeoutError'
+}

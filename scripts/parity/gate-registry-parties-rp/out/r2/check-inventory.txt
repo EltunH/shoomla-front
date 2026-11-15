@@ -1,0 +1,45 @@
+inventory: 14 problem(s)
+  registry-detail-rp1.md: Status is «draft», not «complete»
+  registry-detail-rp1.md: gate report docs/inventory/gates/registry-parties-rp.md does not say «Result: pass» and has no closeout «Result: closed»
+  registry-detail-rp1.md: closeout has no row for G-1
+  registry-detail-rp1.md: closeout has no row for G-2
+  registry-detail-rp1.md: closeout has no row for G-3
+  registry-detail-rp1.md: closeout has no row for G-7
+  registry-detail-rp1.md: closeout has no row for G-8
+  registry-detail-rp1.md: closeout has no row for G-11
+  registry-detail-rp1.md: closeout has no row for G-12
+  registry-detail-rp1.md: closeout has no row for G-13
+  registry-detail-rp1.md: closeout has no row for G-14
+  registry-detail-rp1.md: closeout has no row for G-15
+  registry-detail-rp1.md: closeout has no row for G-16
+  registry-detail-rp1.md: closeout has no row for G-17
+inventory: 14 problem(s)
+  registry-delete-rp2.md: Status is «draft», not «complete»
+  registry-delete-rp2.md: gate report docs/inventory/gates/registry-parties-rp.md does not say «Result: pass» and has no closeout «Result: closed»
+  registry-delete-rp2.md: closeout has no row for G-1
+  registry-delete-rp2.md: closeout has no row for G-2
+  registry-delete-rp2.md: closeout has no row for G-3
+  registry-delete-rp2.md: closeout has no row for G-7
+  registry-delete-rp2.md: closeout has no row for G-8
+  registry-delete-rp2.md: closeout has no row for G-11
+  registry-delete-rp2.md: closeout has no row for G-12
+  registry-delete-rp2.md: closeout has no row for G-13
+  registry-delete-rp2.md: closeout has no row for G-14
+  registry-delete-rp2.md: closeout has no row for G-15
+  registry-delete-rp2.md: closeout has no row for G-16
+  registry-delete-rp2.md: closeout has no row for G-17
+inventory: 14 problem(s)
+  registry-allfarms-rp3.md: Status is «draft», not «complete»
+  registry-allfarms-rp3.md: gate report docs/inventory/gates/registry-parties-rp.md does not say «Result: pass» and has no closeout «Result: closed»
+  registry-allfarms-rp3.md: closeout has no row for G-1
+  registry-allfarms-rp3.md: closeout has no row for G-2
+  registry-allfarms-rp3.md: closeout has no row for G-3
+  registry-allfarms-rp3.md: closeout has no row for G-7
+  registry-allfarms-rp3.md: closeout has no row for G-8
+  registry-allfarms-rp3.md: closeout has no row for G-11
+  registry-allfarms-rp3.md: closeout has no row for G-12
+  registry-allfarms-rp3.md: closeout has no row for G-13
+  registry-allfarms-rp3.md: closeout has no row for G-14
+  registry-allfarms-rp3.md: closeout has no row for G-15
+  registry-allfarms-rp3.md: closeout has no row for G-16
+  registry-allfarms-rp3.md: closeout has no row for G-17

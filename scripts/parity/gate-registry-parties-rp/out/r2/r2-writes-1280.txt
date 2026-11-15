@@ -1,0 +1,14 @@
+A primed rows: 7
+G-11 after create (+6 s, all-farm GETs +1): ["Fermer Kooperativi · Quba Bağı | op 1","R2 Quba Alıcı · Quba Bağı | op 1","last: R2 Quba Alıcı · Quba Bağı | op 1","count 8"]
+deactivate confirm title: «R2 Quba Alıcı» deaktiv edilsin?
+deactivate confirm after Escape: dialogs: 0
+deactivate confirm after outside click: dialogs: 0
+Quba row after deactivate: ["R2 Quba Alıcı | op 0.5"]
+G-11 after status off (+12 s, all-farm GETs +1): ["Fermer Kooperativi · Quba Bağı | op 1","R2 Quba Alıcı · Quba Bağı | op 1","last: R2 Quba Alıcı · Quba Bağı | op 1","count 8"]
+G-11 after status on (+17 s, all-farm GETs +1): ["Fermer Kooperativi · Quba Bağı | op 1","R2 Quba Alıcı · Quba Bağı | op 1","last: R2 Quba Alıcı · Quba Bağı | op 1","count 8"]
+G-11 after rename (+22 s, all-farm GETs +1): ["Fermer Kooperativi · Quba Bağı | op 1","R2 Quba Alıcı 2 · Quba Bağı | op 1","last: R2 Quba Alıcı 2 · Quba Bağı | op 1","count 8"]
+G-7 Silinsin? after Escape: dialogs: 1
+G-7 Silinsin? after outside click: dialogs: 1
+G-7 Silinsin? after «Ləğv et»: dialogs: 0
+G-11 after delete (+28 s, all-farm GETs +1): ["Fermer Kooperativi · Quba Bağı | op 1","last: Bakı Marketləri ASC · Şamaxı Bağı | op 1","count 7"]
+G-14 «Bütün bağlar» last three: ["Bakı Marketləri ASC · Şamaxı Bağı | op 1","R2 Quba sonra · Quba Bağı | op 1","R2 Şamaxı ən son · Şamaxı Bağı | op 1"]

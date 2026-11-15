@@ -54,16 +54,14 @@ export function PartiesView({ type }: { type: PartyType }) {
         {...(total === undefined ? {} : { subtitle: t('registry.subtitle', { count: total }) })}
         actions={
           <>
-            {/* İmport / İxrac wait for the backend (owner answers Q11, Q17): visible, disabled. */}
-            {/* The prototype keeps «İmport» in «Bütün bağlar» (P:2675-2681, gate G-15): the role decides, not the orchard. */}
-            {roleCanWrite && (
-              <ComingSoon className="*:flex-1">
-                <Button variant="secondary" disabled>
-                  <FileInput aria-hidden className="size-[15px]" />
-                  {t('registry.import')}
-                </Button>
-              </ComingSoon>
-            )}
+            {/* İmport / İxrac wait for the backend (owner answers Q11, Q17 a: visible, disabled). The prototype shows both
+                to every role and in «Bütün bağlar» (P:271-272, P:17125; gate G-15, G-20). */}
+            <ComingSoon className="*:flex-1">
+              <Button variant="secondary" disabled>
+                <FileInput aria-hidden className="size-[15px]" />
+                {t('registry.import')}
+              </Button>
+            </ComingSoon>
             <ComingSoon className="*:flex-1">
               <Button variant="secondary" disabled>
                 <FileOutput aria-hidden className="size-[15px]" />

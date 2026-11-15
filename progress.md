@@ -65,9 +65,14 @@ Q142 a, Q143 a, Q144 a). Built, each with tests seen red first and its own live 
   line-ending-only files were dirty; the work stayed, the second commit went through.
 - RP3 `39b6091`: «Bütün bağlar» merged read-only lists «{name} · {orchard}» (AN-5), banner, search on the orchard name,
   dimming only in an actionable list. Tests `registryAllFarmsRp3.test.tsx` (9).
-  Full unit run 1487 + the fixed banner test (29/29 registry files re-run), e2e by hand 42/42. Group gate round 1 started
-  21:04 (`docs/inventory/gates/registry-parties-rp.md`). NEXT: read the gate, fix with red/green tests, round 2 (only
-  the fixes), move the three drafts to `docs/inventory/` as complete, one push, wiki ingest, report with gate times.
+  Full unit run 1487 + the fixed banner test, e2e by hand 42/42. Group gate `docs/inventory/gates/registry-parties-rp.md`:
+  round 1 FAIL 21:04:20-21:24:30 (about 20 min): bugs G-7 delete dialog closed on Escape / outside click, G-11 «Bütün
+  bağlar» list stale after a write, G-12 inactive card dimmed, G-13 banner frame; risks stale refs, row order, «İmport»
+  hidden, search row. Fixes `43fcc29` (tests `src/test/registryGateRp.test.tsx`, each seen red). Round 2 PASS
+  21:32:32-21:43:30 (about 11 min); its question G-20 (Viewer «İmport») answered by owner Q17 a: shown to every role
+  (fix + red/green test, `registry-parties-rp.closeout.md`). Three inventories complete in `docs/inventory/`. Open: Q145
+  (default a), nits G-5, G-6, G-9 (shared ConfirmDialog gap). NEXT: push (pre-push verify + e2e), wiki ingest, then the
+  owner picks the next group (recommended: F2 term group Q138, or the import trio AR-16 / M-04 / FW-14).
 
 SESSION 31 ENDED (2026-11-15): group F1 follow-ups COMPLETE, pushed, wiki ingested. Gate round 1 fixes: G-7 + G-9
 `5392ee2` (`useTerm` trims and falls back on a blank term, P:8829; `landTermWizard` «gate G-7» seen red then green),

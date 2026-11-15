@@ -633,12 +633,13 @@ Logic.md`, `Materials Tara Modals Logic.md`), one inventory + gate per slice:
    - Next group (owner prompt 2026-11-15 session 32): registry parties RP (AR-09, AR-10, AR-03; map
      `wiki/prototype/Registry Parties Logic.md`, `Registry Logic.md` §5-§6). Slices: RP1 detail «Mənbə», landowner
      «Kateqoriya» and «Əlaqəli qeydlər — canlı» (AN-3); RP2 delete dialog usage states with the live ledger balance
-     (AN-4, AN-2 mock); RP3 «Bütün bağlar» merged read-only list (AN-5). Step 1 (inventories `docs/inventory/drafts/
+     (AN-4, AN-2 mock); RP3 «Bütün bağlar» merged read-only list (AN-5). Step 1 (inventories `docs/inventory/
 registry-detail-rp1.md`, `registry-delete-rp2.md`, `registry-allfarms-rp3.md`, live runs
      `scripts/parity/registry-parties-g/out/`): Status: complete (session 32; rows clean under
      `node scripts/check-inventory.mjs`, only draft / gate lines open). Step 2 question file
      `docs/questions/registry-parties.md` (Q141 .. Q144): answered 2026-11-15, all defaults (Q141 b, Q142 a, Q143 a, Q144 a). Step 3 build: RP1 `cefe4fa`, RP2
-     `eaf1266`, RP3 built (commit pending at this line). Step 4 one gate, push, ingest: pending.
+     `eaf1266`, RP3 `39b6091`. Step 4: gate round 1 fail 21:04-21:24 (about 20 min; 4 bug, 7 risk), fixes `43fcc29`;
+     round 2 pass 21:32-21:43 (about 11 min); G-20 closed by owner Q17 a (closeout); inventories complete. Status: complete (push and wiki ingest follow).
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 

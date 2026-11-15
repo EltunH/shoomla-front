@@ -1,6 +1,6 @@
 # Inventory: registry party detail - «Mənbə», landowner «Kateqoriya», «Əlaqəli qeydlər — canlı» (S3 RP1)
 
-Status: draft (built 2026-11-15 session 32; owner Q141 b, Q142 a, Q143 a)
+Status: complete (gate registry-parties-rp round 2 pass, 2026-11-15)
 Scope: group RP (registry parties), slice RP1, audit AR-09 (`docs/inventory/drafts/A4-group-b-open-2026-11-15.md:27`).
 The party detail modal gets the rows the prototype has after «Qeyd» and the live related-records block. The figures come
 from the backend (AN-3 related-records summary per party and farm); the mock computes them from its finance ledger. Not
@@ -25,8 +25,7 @@ API: AN-3 (related-records summary: shape to be written into `docs/API_NEEDS.md`
 
 ## Elements
 
-The element cell holds the element and what the app will show. Draft: a `built` row names the file the slice changes
-(its current line); the ref is re-read after the build.
+The element cell holds the element and what the app will show. Refs re-read after gate round 1 (G-2, G-8, G-17).
 
 | id   | element                                                                                                                                                                                                                                              | prototype                                           | status   | ref                                                                                                                                                                                                           |
 | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
