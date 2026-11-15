@@ -59,7 +59,14 @@ Q136 `cilame` module default a) and `6651192` (seed: authors, Sİ-032 observatio
 Sİ-007 / Sİ-009 / Sİ-018, dose Sİ-019; test `src/test/fieldWorkSeedB19.test.ts`); B19a `40f9a22` (KİM authors +
 linked finance records, AN-162, tests `src/test/fieldWorkDetailAuthors.test.tsx` 16 red first). Owner data path is
 `C:/Users/user/Documents/Projects/Layihə analizi və hesabat export 03.11.26/agri-data-2026-11-03.json`.
-Flaky under load: `landListSorts.test.tsx` B-20 (passes alone). NEXT: B19b, B20a, B20b, B20c, B17r, then e2e, gate.
+Then B19b `642185f` (norm / dose, AN-163, tests `fieldWorkNormDose` 14), B20a `f56515d` (journal `fw` CSV,
+`fieldWorkExport` 9), B20b `f897dce` (tabel CSV for the shown month, `fieldWorkTabelExport` 7; emptied month input
+returns to this month, P:14546), B20c `53bf673` (kvartal CSV with the orchard term, `landKvartalExport` 10), export
+scope fix `279ecc1` (every export reads the user's orchards, `exportsScope` 3), B17r `26753d3` (term texts,
+`landTermTexts` 10). All red first. e2e by hand 42/42 (14:53). Gate round 1 started 14:54:52
+(`docs/inventory/gates/fieldwork-b19-b20.md`; inventories stay in drafts/ until pass). Bundle entry 225.2/230 KB.
+Flaky under load: `landListSorts.test.tsx` B-20 (passes alone). Open follow-up: Ziyan / stock screen mock scope
+(`findings.md` 2026-11-15).
 
 SESSION 27 ENDED (2026-11-15, owner asked for a fresh session after answering). Group field work B19 + B20, «Group
 run order» step 2 DONE: owner answers in `docs/questions/fieldwork-b19-b20.md` (summary in `MORNING_QUESTIONS.md`

@@ -155,3 +155,13 @@ says two).
   mock answers 403 to the others (`src/mocks/handlers/exports.ts` `readersOf`). The mock's own per-handler reader
   lists were not reused: the field-work one includes ACCOUNTANT (finance reads of entries), which Q131 says must not
   download `fw` / `tabel`. `cilame` mapped to Sahə işləri (Q136 default a).
+
+## 2026-11-15 - mock scope of the Ziyan and stock screens (found in B20c / B17r export fix)
+
+- `279ecc1` made every export file read the user's own orchards (`orchardsOf` in `src/mocks/handlers/exports.ts`).
+  The screens behind two files still scope by the `FARMS` list (Quba, Şamaxı): the finance Ziyan journal
+  (`src/mocks/handlers/finance.ts` `/finance/write-offs` via `farmsOf`) and the materials stock reads
+  (`src/mocks/handlers/materials.ts` own `farmsOf`, :114-119). So sezon@ sees no Ziyan / stock rows on f4 / f5 and
+  teskilat@ (empty `farmIds`) sees Quba / Şamaxı rows there. Mock-only (the backend scopes by the user), pre-existing,
+  outside group B19 + B20; the `ziyan` / `anbar` files now follow the user scope while those two screens do not.
+  Follow-up: a small mock fix slice (same `orchardsOf`) with a test per screen.
