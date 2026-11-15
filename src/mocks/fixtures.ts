@@ -178,6 +178,7 @@ function party(seed: PartySeed): Party {
     note: null,
     active: true,
     balance: null,
+    source: 'USER',
     createdAt: STAMP,
     updatedAt: STAMP,
     ...seed,

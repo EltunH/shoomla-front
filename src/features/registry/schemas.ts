@@ -25,8 +25,26 @@ export const partySchema = z.object({
    * positive = receivable, negative = payable, null = no movements. Only the MSW mock sends it today.
    */
   balance: z.number().int().nullable().optional(),
+  /** Where the record came from (owner Q142 a, AN-3): typed in by a user, or a registry import (AR-16). */
+  source: z.enum(['USER', 'IMPORT']).optional(),
   createdAt: z.string(),
   updatedAt: z.string(),
+});
+
+const tallySchema = z.object({ count: z.number().int(), amount: z.number().int() });
+
+/**
+ * NOT IN BACKEND YET (docs/API_NEEDS.md AN-3): the related records of one party on its own orchard (owner Q143 a), live
+ * records only, sums in qepik. Customers read `sales`, `openCredit`, `paymentsIn`; suppliers and landowners
+ * `purchases`, `expenses` (expense + capex), `paymentsOut` (P:9843-9854).
+ */
+export const partySummarySchema = z.object({
+  sales: tallySchema,
+  openCredit: z.number().int(),
+  paymentsIn: tallySchema,
+  purchases: tallySchema,
+  expenses: tallySchema,
+  paymentsOut: tallySchema,
 });
 
 const PHONE_PATTERN = /^[\d+\s()-]*$/;

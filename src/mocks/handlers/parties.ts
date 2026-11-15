@@ -4,6 +4,7 @@ import type { Role } from '@/features/auth';
 import { partyTypeSchema, type Party } from '@/features/registry';
 import { env } from '@/shared/config/env';
 import { db, replaceParty } from '../db';
+import { activeOpenings, allocate, partyItems } from '../finance';
 import { USERS } from '../fixtures';
 import { apiError, noContent, ok, page } from '../respond';
 import { guard } from '../session';
@@ -73,7 +74,55 @@ function matches(party: Party, q: string) {
   );
 }
 
+const tally = (amounts: number[]) => ({
+  count: amounts.length,
+  amount: amounts.reduce((sum, value) => sum + value, 0),
+});
+
+/**
+ * AN-3 related records of one party on its own orchard (owner Q143 a), live records only (P:9843-9854): sales = INCOME
+ * events; open credit = what payments left open of its sales (`allocate`, like the Kassa); purchases = stock
+ * purchases; expenses = EXPENSE + CAPEX events; payments by direction.
+ */
+function summaryOf(party: Party) {
+  const own = <T extends { farmId: string; partyId: string | null; status: string }>(rows: T[]) =>
+    rows.filter(
+      (row) => row.partyId === party.id && row.farmId === party.farmId && row.status !== 'VOID',
+    );
+  const events = own(db.financeEvents);
+  const paid = db.payments.filter(
+    (payment) => payment.partyId === party.id && payment.farmId === party.farmId,
+  );
+  const live = paid.filter((payment) => payment.status !== 'VOID');
+  const ledger = {
+    events: db.financeEvents,
+    purchases: db.purchases,
+    openings: [...db.partyOpenings, ...activeOpenings(db.openingBalances)],
+  };
+  const items = allocate(partyItems(party.id, party.farmId, ledger), paid);
+  const amounts = (rows: { amount?: number | null }[]) => rows.map((row) => row.amount ?? 0);
+  return {
+    sales: tally(amounts(events.filter((event) => event.kind === 'INCOME'))),
+    openCredit: items
+      .filter((item) => item.kind === 'SALE' && item.remaining > 0)
+      .reduce((sum, item) => sum + item.remaining, 0),
+    paymentsIn: tally(amounts(live.filter((payment) => payment.direction === 'IN'))),
+    purchases: tally(amounts(own(db.purchases))),
+    expenses: tally(amounts(events.filter((event) => event.kind !== 'INCOME'))),
+    paymentsOut: tally(amounts(live.filter((payment) => payment.direction === 'OUT'))),
+  };
+}
+
 export const partiesHandlers = [
+  http.get(`${base}/:id/summary`, ({ request, params }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const farmId = new URL(request.url).searchParams.get('farmId');
+    const party = db.parties.find((item) => item.id === params.id && item.farmId === farmId);
+    if (!party) return apiError(404, 'NOT_FOUND', 'Party not found');
+    return ok(summaryOf(party));
+  }),
+
   http.get(base, ({ request }) => {
     const params = new URL(request.url).searchParams;
     // The Aqronom reads the landowner names of the land detail's tenure cell, not the registry (owner LND-27, AN-178).
@@ -127,6 +176,7 @@ export const partiesHandlers = [
       id: `pty-${crypto.randomUUID()}`,
       active: true,
       balance: null,
+      source: 'USER',
       createdAt: now,
       updatedAt: now,
     };

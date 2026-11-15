@@ -237,11 +237,28 @@
       "type": "Tip",
       "farm": "Bağ",
       "farmNote": "{{farm}} — bu bağın tərəfi (digər bağda eyni ad AYRI tərəfdir)",
-      "balanceTitle": "Balans — canlı"
+      "balanceTitle": "Balans — canlı",
+      "source": "Mənbə",
+      "sourceKind": {
+        "USER": "istifadəçi əlavəsi",
+        "IMPORT": "import"
+      }
     },
     "cardEdit": "Redaktə",
     "import": "İmport",
-    "export": "İxrac"
+    "export": "İxrac",
+    "related": {
+      "title": "Əlaqəli qeydlər — canlı",
+      "sales": "Satışlar",
+      "openCredit": "Açıq nisyə",
+      "paymentsIn": "Alınan ödənişlər",
+      "purchases": "Anbar alışları",
+      "expenses": "Məsrəf / Sərmayə",
+      "paymentsOut": "Verilən ödənişlər",
+      "count": "{{n}} qeyd · {{amount}}",
+      "none": "qeyd yoxdur",
+      "noneShort": "yoxdur"
+    }
   },
   "farm": {
     "terms": {

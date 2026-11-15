@@ -1370,4 +1370,4 @@ proto|app [width]`).
   (default b: not shown, the form has no field); Q142 detail «Mənbə» row (default a: shown, backend `source`); Q143
   related records counted for the party itself on its own orchard (default a; the prototype counts by name over the
   farm filter, P:9843-9845); Q144 landowner delete lead «Torpaq sahibləri siyahısından» (default a; prototype
-  «Təchizatçılar», P:9704). Waiting for the owner's answers in that file.
+  «Təchizatçılar», P:9704). ANSWERED 2026-11-15 (owner: «defaultlari secdim»): Q141 b, Q142 a, Q143 a, Q144 a.

@@ -237,11 +237,28 @@
       "type": "Type",
       "farm": "Orchard",
       "farmNote": "{{farm}} — a party of this orchard (the same name in another orchard is a SEPARATE party)",
-      "balanceTitle": "Balance — live"
+      "balanceTitle": "Balance — live",
+      "source": "Source",
+      "sourceKind": {
+        "USER": "added by a user",
+        "IMPORT": "import"
+      }
     },
     "cardEdit": "Edit",
     "import": "Import",
-    "export": "Export"
+    "export": "Export",
+    "related": {
+      "title": "Related records — live",
+      "sales": "Sales",
+      "openCredit": "Open credit",
+      "paymentsIn": "Payments received",
+      "purchases": "Stock purchases",
+      "expenses": "Expense / Capex",
+      "paymentsOut": "Payments made",
+      "count": "{{n}} records · {{amount}}",
+      "none": "no records",
+      "noneShort": "none"
+    }
   },
   "farm": {
     "terms": {

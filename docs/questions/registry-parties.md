@@ -5,6 +5,8 @@ Yazılıb: 2026-11-15, sessiya 32 («Group run order», repo `CLAUDE.md`). Cavab
 Necə cavablamalı: hər sualın altındakı «Cavab:» sətrinə hərf (a / b) və ya öz sözlərinizi yazın. Boş qalan sətir =
 default qəbul olunur.
 
+Nəticə (2026-11-15, sahibin cavabı «defaultları seçdim»): Q141 b, Q142 a, Q143 a, Q144 a.
+
 Prototip = `sources/agri FMS.dc.html`, «P:sətir» onun sətir nömrəsidir. Canlı ölçmələr sizin 03.11 datanızla
 (Sahib, Quba Bağı və «Bütün bağlar»): `scripts/parity/registry-parties-g/out/`.
 

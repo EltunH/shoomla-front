@@ -1,7 +1,10 @@
+import { useQuery } from '@tanstack/react-query';
 import { Pencil, Trash2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Modal } from '@/shared/ui';
+import { formatMoney } from '@/shared/lib/format';
+import { Button, ErrorState, Modal, Skeleton } from '@/shared/ui';
+import { partiesApi, partyKeys } from '../api/partiesApi';
 import type { Party } from '../types';
 import { PartyBalance } from './PartyBalance';
 
@@ -25,10 +28,59 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
+const RELATED = {
+  CUSTOMER: ['sales', 'openCredit', 'paymentsIn'],
+  SUPPLIER: ['purchases', 'expenses', 'paymentsOut'],
+  LANDOWNER: ['purchases', 'expenses', 'paymentsOut'],
+} as const;
+
 /**
- * Read view of one party (REGISTRY_SPEC.md 2.9). "Related records" (sales, payments) need a backend read
- * model first (docs/API_NEEDS.md AN-3) and are not shown.
+ * «Əlaqəli qeydlər — canlı» (P:4202-4212, P:9843-9854): the backend's summary of the party on its own orchard (AN-3,
+ * owner Q143 a), read again each time the detail opens. Rows: padding 6px 0, no divider.
  */
+function PartyRelations({ party }: { party: Party }) {
+  const { t } = useTranslation();
+  const query = useQuery({
+    queryKey: partyKeys.summary(party.farmId, party.id),
+    queryFn: ({ signal }) => partiesApi.summary(party.id, party.farmId, signal),
+    staleTime: 0,
+  });
+  const valueOf = (key: (typeof RELATED)[Party['type']][number]) => {
+    if (!query.data) return <Skeleton className="h-4 w-24" />;
+    if (key === 'openCredit') {
+      return query.data.openCredit > 0
+        ? formatMoney(query.data.openCredit)
+        : t('registry.related.noneShort');
+    }
+    const { count, amount } = query.data[key];
+    return count > 0
+      ? t('registry.related.count', { n: count, amount: formatMoney(amount) })
+      : t('registry.related.none');
+  };
+  return (
+    <div className="mt-3 border-t border-divider pt-[10px]">
+      <p className="mb-1 text-caption font-bold tracking-[.06em] text-subtle uppercase">
+        {t('registry.related.title')}
+      </p>
+      {query.isError ? (
+        <ErrorState error={query.error} onRetry={() => void query.refetch()} />
+      ) : (
+        <dl>
+          {RELATED[party.type].map((key) => (
+            <div key={key} className="grid grid-cols-[130px_1fr] gap-[14px] py-[6px]">
+              <dt className="text-label font-semibold text-muted">
+                {t(`registry.related.${key}`)}
+              </dt>
+              <dd className="text-body leading-normal text-ink-2">{valueOf(key)}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </div>
+  );
+}
+
+/** Read view of one party (REGISTRY_SPEC.md 2.9, P:9829-9854). */
 export function PartyDetailDialog({
   party,
   farmName,
@@ -54,7 +106,8 @@ export function PartyDetailDialog({
             {canDelete && (
               <Button
                 variant="dangerOutline"
-                className="px-4 py-[9px]"
+                // #dc2626 text like the prototype's detail «Sil» (P:4214), not the shared outline's #b91c1c.
+                className="px-4 py-[9px] text-danger"
                 onClick={() => onDelete(party)}
               >
                 <Trash2 aria-hidden className="size-[14px]" />
@@ -86,6 +139,12 @@ export function PartyDetailDialog({
         <Row label={t('registry.form.address')}>{party.address ?? '—'}</Row>
         <Row label={t('registry.form.taxId')}>{party.taxId ?? '—'}</Row>
         <Row label={t('registry.form.note')}>{party.note ?? '—'}</Row>
+        {/* «Mənbə» (P:9840, owner Q142 a); a landowner has no «Kateqoriya» row (owner Q141 b). */}
+        {party.source && (
+          <Row label={t('registry.detail.source')}>
+            {t(`registry.detail.sourceKind.${party.source}`)}
+          </Row>
+        )}
         <Row label={t('registry.detail.balanceTitle')}>
           <PartyBalance
             balance={party.balance}
@@ -95,6 +154,7 @@ export function PartyDetailDialog({
           />
         </Row>
       </dl>
+      <PartyRelations party={party} />
     </Modal>
   );
 }

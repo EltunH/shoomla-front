@@ -1,5 +1,5 @@
 import { apiCommand, apiPage, apiRequest } from '@/shared/api';
-import { partySchema } from '../schemas';
+import { partySchema, partySummarySchema } from '../schemas';
 import type { CreatePartyRequest, PartyType, UpdatePartyRequest } from '../types';
 
 export const PAGE_SIZE = 20; // backend default page size (PLAN-registry: 20 / max 100)
@@ -13,6 +13,7 @@ export const partyKeys = {
   farm: (farmId: string) => [...partyKeys.all, farmId] as const,
   lists: (farmId: string) => [...partyKeys.farm(farmId), 'list'] as const,
   list: (farmId: string, filter: PartyListFilter) => [...partyKeys.lists(farmId), filter] as const,
+  summary: (farmId: string, id: string) => [...partyKeys.farm(farmId), 'summary', id] as const,
 };
 
 export const partiesApi = {
@@ -38,6 +39,11 @@ export const partiesApi = {
     apiRequest('/parties', partySchema, { method: 'POST', body }),
   update: (id: string, body: UpdatePartyRequest) =>
     apiRequest(`/parties/${encodeURIComponent(id)}`, partySchema, { method: 'PATCH', body }),
+  summary: (id: string, farmId: string, signal?: AbortSignal) =>
+    apiRequest(`/parties/${encodeURIComponent(id)}/summary`, partySummarySchema, {
+      query: { farmId },
+      ...(signal ? { signal } : {}),
+    }),
   remove: (id: string, farmId: string) =>
     apiCommand(`/parties/${encodeURIComponent(id)}`, { method: 'DELETE', query: { farmId } }),
 };
