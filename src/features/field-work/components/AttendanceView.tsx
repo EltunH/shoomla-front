@@ -65,7 +65,8 @@ export function AttendanceView({
   const windowStart = addDaysIso(today, -WINDOW_DAYS);
   // The sheet month is page state, kept across a module visit and a farm switch (`davAy` P:14521-14522; gate G-6).
   const month = view.month ?? today.slice(0, 7);
-  const setMonth = (next: string) => onView({ month: next });
+  // An emptied input is this month again (`onAy` writes '', `davAy || today`, P:14546, P:14522).
+  const setMonth = (next: string) => onView({ month: next || null });
   const [isDialogOpen, setDialogOpen] = useState(false);
   // The dialog reopens on the last day picked (P:14595, P:14614).
   const lastDay = view.day ?? today;
@@ -163,8 +164,11 @@ export function AttendanceView({
           id="attendance-month"
           type="month"
           value={month}
-          // Browsers without a month picker show a text field: only a whole YYYY-MM is sent.
-          onChange={(event) => MONTH.test(event.target.value) && setMonth(event.target.value)}
+          // Browsers without a month picker show a text field: only a whole YYYY-MM (or nothing) is taken.
+          onChange={(event) =>
+            (event.target.value === '' || MONTH.test(event.target.value)) &&
+            setMonth(event.target.value)
+          }
           className="rounded-control border border-border bg-surface px-[10px] py-2 text-compact text-ink outline-none focus-visible:border-brand-400 pointer-coarse:min-h-11"
         />
         <span className="text-[11.5px] text-subtle">{t('fieldWork.attendance.monthNote')}</span>

@@ -23,6 +23,7 @@ import { AttendanceView } from './AttendanceView';
 import { CancelDialog } from './CancelDialog';
 import { CompleteDialog } from './CompleteDialog';
 import { EntryDetailDialog } from './EntryDetailDialog';
+import { todayIso } from '../format';
 import { defaultJournalView, type JournalView } from '../journalView';
 import { useJournalViewStore } from '../store/useJournalViewStore';
 import { JournalCard } from './JournalCard';
@@ -423,6 +424,8 @@ export function FieldWorkView() {
           farmName={farm?.name ?? null}
           // The journal file lists every line of the scope: no date, kvartal, status, group or search (P:11005, P:14249).
           query={farmId ? { farmId } : {}}
+          // The tabel file is the month the sheet shows, kept across the tabs, else this month (`davAy`, P:14259).
+          typeQuery={{ tabel: { month: journalView.attendance.month ?? todayIso().slice(0, 7) } }}
           seesMoney={permissions.seesMoney}
           onClose={() => setExportOpen(false)}
         />

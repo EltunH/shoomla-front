@@ -7,14 +7,16 @@ import { guard, seesMoney } from '../session';
 import { canSee, roleSchema } from '@/features/auth';
 import { EXPORT_TYPES } from '@/features/exports';
 import { farmsOf, filterWriteOffs, outOfScope, params, writeOffRows } from './finance';
+import { tabelCsvRows } from '../attendance';
+import { db } from '../db';
 import { workCsvRows } from './fieldWork';
 import { stockCsvRows } from './materials';
 
 const v1 = `${env.apiBaseUrl}/v1`;
 
 // AN-115 (inferred paths): the export drawer's files, built by the backend from its own data. `ziyan` (S3 B3, audit
-// F2-10), `anbar` (S3 B10a, AN-89) and `fw` (S3 B20a, AN-144) are mocked; the other types answer 501 until their slices
-// (AN-115, AN-156, AN-164, AN-174, AN-175).
+// F2-10), `anbar` (S3 B10a, AN-89), `fw` (S3 B20a, AN-144) and `tabel` (S3 B20b, AN-164) are mocked; the other types
+// answer 501 until their slices (AN-115, AN-156, AN-174, AN-175).
 /**
  * Who reads each file: the roles that read the type's module (owner Q131 b, replaces gate B10a G-1: the prototype gives
  * every type without money to every role, P:14231-14232). An unknown type reads as a finance one.
@@ -78,7 +80,12 @@ function ziyanRows(request: Request, farmIds: string[]) {
   return all.map((line) => line.filter((_, index) => index !== drop));
 }
 
-const NAMES: Record<string, string> = { ziyan: 'ziyan', fw: 'sahe-isleri', anbar: 'anbar' };
+const NAMES: Record<string, string> = {
+  ziyan: 'ziyan',
+  fw: 'sahe-isleri',
+  anbar: 'anbar',
+  tabel: 'davamiyyet-tabeli',
+};
 const quote = (value: string) => `"${value.replace(/"/g, '""')}"`;
 
 function rowsOf(request: Request) {
@@ -88,6 +95,11 @@ function rowsOf(request: Request) {
   const farmIds = scoped.map((farm) => farm.id);
   if (type === 'anbar') return { type, rows: stockCsvRows(farmIds, seesMoney(request)) };
   if (type === 'fw') return { type, rows: workCsvRows(scoped) };
+  // The sheet month the screen shows, else this month (`s.davAy || today`, P:14259).
+  if (type === 'tabel') {
+    const month = params(request).get('month') || todayIso().slice(0, 7);
+    return { type, rows: tabelCsvRows(scoped, db.attendanceDays, month) };
+  }
   if (type !== 'ziyan') {
     return { error: apiError(501, 'UNKNOWN', `Export ${type} is not built yet`) };
   }

@@ -1,5 +1,7 @@
+import i18n from 'i18next';
 import type { AttendanceDay, AttendanceReport, WorkEntry } from '@/features/field-work';
 import { todayIso } from '@/features/plantings';
+import { formatDate } from '@/shared/lib/format';
 import { EMPLOYEES, WORKER_CATEGORIES } from './fieldWork';
 
 // N2 attendance days and the monthly sheet, reproduced for the mock only (PF F-11, F-s..F-u; prototype joins
@@ -32,9 +34,19 @@ function day(
 /**
  * October 2026 for f1: 20.10 more harvesters at work than came (over), 25.10 one staff member came but was not
  * assigned, 26.10 a past-day record by the Operator still waits for the Sahib (PENDING) and its crew stayed idle.
+ * September 2026 (the tabel file, S3 B20b): 05.09 a note with «;» and «"», 12.09 a «nobody came» record.
  */
 export function seedAttendanceDays(): AttendanceDay[] {
   return [
+    {
+      ...day(
+        '2026-09-05',
+        ['emp-f1-1', 'emp-f1-2'],
+        [{ categoryId: category('hemyeli'), gender: 'FEMALE', count: 2 }],
+      ),
+      note: 'Yağış; "yarım gün"',
+    },
+    day('2026-09-12', [], []),
     day('2026-10-20', [], [{ categoryId: category('hemyeli'), gender: 'MALE', count: 6 }]),
     day('2026-10-22', ['emp-f1-1', 'emp-f1-2'], []),
     day(
@@ -66,6 +78,55 @@ export function seedAttendanceDays(): AttendanceDay[] {
       id: `att-${farmId}-today`,
       farmId,
     })),
+  ];
+}
+
+/**
+ * The month sheet file «Davamiyyət tabeli» (`tabel`, P:14259-14263, AN-164): the attendance records of the month in
+ * scope, oldest day first (a stable sort by the day only); per record a row for each staff name, then one for each
+ * day-wage line. A «nobody came» record writes no row. Azerbaijani cells whatever the screen language; no money column.
+ */
+export function tabelCsvRows(
+  farms: readonly { id: string; name: string }[],
+  days: readonly AttendanceDay[],
+  month: string,
+) {
+  const az = i18n.getFixedT('az');
+  const body = days
+    .filter((item) => item.day.startsWith(month) && farms.some((farm) => farm.id === item.farmId))
+    .toSorted((a, b) => a.day.localeCompare(b.day))
+    .flatMap((item) => {
+      const head = [
+        formatDate(item.day),
+        farms.find((farm) => farm.id === item.farmId)?.name ?? '',
+      ];
+      const tail = [
+        item.status === 'PENDING' ? 'təsdiq gözləyir' : 'qüvvədə',
+        item.updatedByName,
+        item.note ?? '',
+      ];
+      return [
+        ...item.staffIds.map((id) => [
+          ...head,
+          'Aylıq işçi',
+          EMPLOYEES.find((person) => person.id === id)?.name ?? '—',
+          '',
+          '1',
+          ...tail,
+        ]),
+        ...item.crews.map((crew) => [
+          ...head,
+          'Günəmuzd',
+          WORKER_CATEGORIES.find((category) => category.id === crew.categoryId)?.name ?? '—',
+          az(`fieldWork.gender.${crew.gender}`),
+          String(crew.count),
+          ...tail,
+        ]),
+      ];
+    });
+  return [
+    ['Tarix', 'Bağ', 'Növ', 'Ad / kateqoriya', 'Cins', 'Say', 'Status', 'Yazan', 'Qeyd'],
+    ...body,
   ];
 }
 

@@ -22,9 +22,9 @@ export const EXPORT_TYPES = [
 export type ExportType = (typeof EXPORT_TYPES)[number]['type'];
 /**
  * Types whose file the backend builds today (mocked): the rest show their need (S3 B3 `ziyan`, S3 B10a `anbar`, S3
- * B20a `fw`).
+ * B20a `fw`, S3 B20b `tabel`).
  */
-export const BUILT_EXPORTS: readonly ExportType[] = ['ziyan', 'fw', 'anbar'];
+export const BUILT_EXPORTS: readonly ExportType[] = ['ziyan', 'fw', 'anbar', 'tabel'];
 
 const previewSchema = z.object({ rowCount: z.number().int() });
 const fileSchema = z.object({

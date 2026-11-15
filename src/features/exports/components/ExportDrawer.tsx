@@ -31,6 +31,8 @@ type ExportDrawerProps = {
   farmName: string | null;
   /** The opening screen's filters (the Ziyan journal: category, q, from, to). */
   query: ExportQuery;
+  /** Parameters only one type takes (the tabel month `davAy`, P:14259), added to `query` for that type. */
+  typeQuery?: Partial<Record<ExportType, ExportQuery>>;
   /** A role without finance money does not get the money types (P:14231). */
   seesMoney: boolean;
   onClose: () => void;
@@ -44,7 +46,8 @@ type ExportDrawerProps = {
 export function ExportDrawer({
   initialType,
   farmName,
-  query,
+  query: screenQuery,
+  typeQuery,
   seesMoney,
   onClose,
 }: ExportDrawerProps) {
@@ -57,6 +60,7 @@ export function ExportDrawer({
   const [type, setType] = useState<ExportType>(
     types.some((item) => item.type === initialType) ? initialType : (types[0]?.type ?? 'ziyan'),
   );
+  const query = { ...screenQuery, ...typeQuery?.[type] };
   const isBuilt = BUILT_EXPORTS.includes(type);
   const need = EXPORT_TYPES.find((item) => item.type === type)?.need ?? '';
   const preview = useQuery({
