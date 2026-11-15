@@ -925,7 +925,7 @@ export function filterWriteOffs(
       (!to || row.businessDate <= to),
   );
 }
-export { farmsOf, outOfScope, params, READERS, writeOffRows };
+export { farmsOf, outOfScope, params, writeOffRows };
 
 const writeOffPreviewBody = z.object({
   farmId: z.string(),

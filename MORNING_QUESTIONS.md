@@ -1304,3 +1304,12 @@ proto|app [width]`).
   with the term: a) «Arxiv — Kvartal (3)»; b) «Arxivdə: 3 kvartal» (number + singular noun, Azerbaijani needs no plural
   ending after a number).
 - Default: b [Subyektiv] (natural Azerbaijani, no ending); built as b unless the owner picks a.
+
+### Q136 - Q131 b: which module the «Çiləmə jurnalı» export (`cilame`) belongs to
+
+- Added 2026-11-15 (session 28, prep for B19a .. B20c). Q131 b gives each export type only to the readers of its
+  module. The task names ziyan (Maliyyə tab), anbar, fw, tabel, kvartal and the money types, not `cilame` (AN-175:
+  completed spraying works with their preparations, PHI / REI, P:14239-14245).
+- Choices: a) Sahə işləri readers (the rows are field-work entries); b) Aqronomiya readers (spray certification).
+- Default: a, built (`src/features/exports/api/exportsApi.ts` EXPORT_TYPES `module`). The type is not built yet (501),
+  so only the drawer list changes: Operator and Aqronom see it, Mühasib does not.

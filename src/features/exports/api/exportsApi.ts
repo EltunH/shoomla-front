@@ -1,19 +1,24 @@
 import { z } from 'zod';
 import { apiRequest } from '@/shared/api';
+import type { ModuleId } from '@/shared/config/routes';
 
-/** The export drawer's types (P:14232); `money` types are left out for a role without finance money (R-63). */
+/**
+ * The export drawer's types (P:14232); `money` types are left out for a role without finance money (R-63). A type is
+ * only for the roles that read its `module` (owner Q131 b, replaces gate B10a G-1): the Ziyan journal is a Maliyyə tab,
+ * the money types stay with the finance readers; `cilame` lists completed spraying works (AN-175), so Sahə işləri.
+ */
 export const EXPORT_TYPES = [
-  { type: 'ziyan', money: false, need: 'AN-115' },
-  { type: 'fin', money: true, need: 'AN-115' },
-  { type: 'fw', money: false, need: 'AN-144' },
-  { type: 'maya', money: true, need: 'AN-115' },
-  { type: 'mayaiz', money: true, need: 'AN-115' },
-  { type: 'audit', money: true, need: 'AN-174' },
-  { type: 'anbar', money: false, need: 'AN-89' },
-  { type: 'cilame', money: false, need: 'AN-175' },
-  { type: 'kvartal', money: false, need: 'AN-156' },
-  { type: 'tabel', money: false, need: 'AN-164' },
-] as const;
+  { type: 'ziyan', money: false, need: 'AN-115', module: 'finance' },
+  { type: 'fin', money: true, need: 'AN-115', module: 'finance' },
+  { type: 'fw', money: false, need: 'AN-144', module: 'fieldWork' },
+  { type: 'maya', money: true, need: 'AN-115', module: 'finance' },
+  { type: 'mayaiz', money: true, need: 'AN-115', module: 'finance' },
+  { type: 'audit', money: true, need: 'AN-174', module: 'finance' },
+  { type: 'anbar', money: false, need: 'AN-89', module: 'materials' },
+  { type: 'cilame', money: false, need: 'AN-175', module: 'fieldWork' },
+  { type: 'kvartal', money: false, need: 'AN-156', module: 'orchards' },
+  { type: 'tabel', money: false, need: 'AN-164', module: 'fieldWork' },
+] as const satisfies readonly { type: string; money: boolean; need: string; module: ModuleId }[];
 export type ExportType = (typeof EXPORT_TYPES)[number]['type'];
 /** Types whose file the backend builds today (mocked): the rest show their need (S3 B3 `ziyan`, S3 B10a `anbar`). */
 export const BUILT_EXPORTS: readonly ExportType[] = ['ziyan', 'anbar'];

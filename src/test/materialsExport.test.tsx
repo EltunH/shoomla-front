@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { createSessionBridge } from '@/features/auth';
+import { exportsApi } from '@/features/exports/api/exportsApi';
 import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { materialsApi } from '@/features/materials/api/materialsApi';
@@ -136,7 +137,8 @@ test('I-10, I-2: without money the price column is gone and the money types are 
     within(drawer.getByRole('combobox', { name: 'Hesabat tipi' }))
       .getAllByRole('option')
       .map((item) => (item as HTMLOptionElement).value),
-  ).toEqual(['ziyan', 'fw', 'anbar', 'cilame', 'kvartal', 'tabel']);
+    // Q131 b: only the types of modules the Operator reads (no Maliyyə, no Bağlar & Torpaq).
+  ).toEqual(['fw', 'anbar', 'cilame', 'tabel']);
   const lines = await download(drawer, user);
   expect(lines[0]).toBe(HEAD.replace(';"Qiymət (₼/vahid)"', ''));
   expect(lines[1]!.split(';')).toHaveLength(7);
@@ -190,12 +192,42 @@ test('I-1: Baxış reads the view and exports too', async () => {
 
 // ---- gate round 1 ----
 
-test('G-1: the Operator downloads the Ziyan journal from this drawer too (P:14231-14232)', async () => {
-  const { user, drawer } = await openExport('operator@shoomla.az');
-  await user.selectOptions(drawer.getByRole('combobox', { name: 'Hesabat tipi' }), 'ziyan');
-  const lines = await download(drawer, user);
-  expect(lines[0]).toBe('"Tarix";"Kateqoriya";"Nə itib";"Təsvir";"Miqdar";"Səbəb";"Yazan";"Mənbə"');
-  expect(saved.find((item) => item.name)?.name).toBe(`agri-ziyan-${todayIso()}.csv`);
+test('Q131 b (replaces B10a G-1): the Operator gets no Ziyan journal; the backend answers 403 for it', async () => {
+  const { drawer } = await openExport('operator@shoomla.az');
+  const options = within(drawer.getByRole('combobox', { name: 'Hesabat tipi' }))
+    .getAllByRole('option')
+    .map((item) => (item as HTMLOptionElement).value);
+  expect(options).not.toContain('ziyan');
+  expect(options).not.toContain('kvartal');
+  await expect(exportsApi.preview('ziyan', { farmId: 'f1' })).rejects.toMatchObject({
+    status: 403,
+  });
+  await expect(exportsApi.file('ziyan', { farmId: 'f1' })).rejects.toMatchObject({ status: 403 });
+});
+
+test('Q131 b: the Mühasib gets the types of the modules it reads, no field-work files', async () => {
+  const { drawer } = await openExport('muhasib@shoomla.az');
+  expect(
+    within(drawer.getByRole('combobox', { name: 'Hesabat tipi' }))
+      .getAllByRole('option')
+      .map((item) => (item as HTMLOptionElement).value),
+  ).toEqual(['ziyan', 'fin', 'maya', 'mayaiz', 'audit', 'anbar', 'kvartal']);
+  await expect(exportsApi.preview('fw', { farmId: 'f1' })).rejects.toMatchObject({ status: 403 });
+  await expect(exportsApi.preview('tabel', { farmId: 'f1' })).rejects.toMatchObject({
+    status: 403,
+  });
+});
+
+test('Q131 b: the Aqronom reads Bağlar & Torpaq, so the kvartal file is not refused for its role', async () => {
+  signInAs('aqronom@shoomla.az');
+  configureApiAuth(createSessionBridge(() => undefined));
+  // Not built yet (AN-156): 501, never 403.
+  await expect(exportsApi.preview('kvartal', { farmId: 'f1' })).rejects.toMatchObject({
+    status: 501,
+  });
+  await expect(exportsApi.preview('anbar', { farmId: 'f1' })).rejects.toMatchObject({
+    status: 403,
+  });
 });
 
 test('G-2: the header «İxrac» keeps its width on a phone (P:275)', async () => {

@@ -4,9 +4,9 @@ import { formatDate } from '@/shared/lib/format';
 import { env } from '@/shared/config/env';
 import { apiError, ok } from '../respond';
 import { guard, seesMoney } from '../session';
-import type { Role } from '@/features/auth';
+import { canSee, roleSchema } from '@/features/auth';
 import { EXPORT_TYPES } from '@/features/exports';
-import { farmsOf, filterWriteOffs, outOfScope, params, READERS, writeOffRows } from './finance';
+import { farmsOf, filterWriteOffs, outOfScope, params, writeOffRows } from './finance';
 import { stockCsvRows } from './materials';
 
 const v1 = `${env.apiBaseUrl}/v1`;
@@ -15,14 +15,14 @@ const v1 = `${env.apiBaseUrl}/v1`;
 // F2-10) and `anbar` (S3 B10a, AN-89) are mocked; the other types answer 501 until their slices (AN-115, AN-144, AN-156,
 // AN-164, AN-174, AN-175).
 /**
- * Who reads each file: a type without money is for every reader of a view that opens the drawer, the Operator too
- * (Materiallar, P:274-276, P:14231-14232, gate B10a G-1); the money types stay with the finance readers.
+ * Who reads each file: the roles that read the type's module (owner Q131 b, replaces gate B10a G-1: the prototype gives
+ * every type without money to every role, P:14231-14232). An unknown type reads as a finance one.
  */
-const STOCK_READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'OPERATOR', 'VIEWER'];
-const readersOf = (request: Request) =>
-  EXPORT_TYPES.find((item) => item.type === params(request).get('type'))?.money === false
-    ? STOCK_READERS
-    : READERS;
+const readersOf = (request: Request) => {
+  const module =
+    EXPORT_TYPES.find((item) => item.type === params(request).get('type'))?.module ?? 'finance';
+  return roleSchema.options.filter((role) => canSee(role, module));
+};
 const CATEGORY = {
   TREE_LOSS: 'Ağac itkisi',
   PRODUCE: 'Məhsul',

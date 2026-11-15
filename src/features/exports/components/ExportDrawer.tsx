@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { canSee, useCurrentUser } from '@/features/auth';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Callout, Drawer, ErrorState, Field, Select, toast } from '@/shared/ui';
 import {
@@ -48,7 +49,11 @@ export function ExportDrawer({
   onClose,
 }: ExportDrawerProps) {
   const { t } = useTranslation();
-  const types = EXPORT_TYPES.filter((item) => seesMoney || !item.money);
+  const { role } = useCurrentUser();
+  // Q131 b: only the types of modules the role reads.
+  const types = EXPORT_TYPES.filter(
+    (item) => (seesMoney || !item.money) && canSee(role, item.module),
+  );
   const [type, setType] = useState<ExportType>(
     types.some((item) => item.type === initialType) ? initialType : (types[0]?.type ?? 'ziyan'),
   );

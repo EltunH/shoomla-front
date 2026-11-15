@@ -135,3 +135,23 @@ says two).
   names it. Oxlint skips git-ignored paths. Oxlint and tsrs-lint share a versioned protocol: bump together.
 - Not done (owner to decide): vitest `maxWorkers` (RAM -2.5 GB; one test failed once under load with 8 workers,
   not identified), a bundle-size budget, moving the full verify from pre-commit to CI.
+
+## 2026-11-15 - prep for B19a .. B20c, B17r (orchard term, export readers, field-work seed)
+
+- Orchard term is free text in the app already (Q132 b): `farmSettingsSchema.terminologyL2 / L3` are
+  `z.string().nullable()` (`src/features/farm-scope/api/farmSettings.ts:17-18`), `useTerm` returns them as typed, with
+  the i18n base names «Kvartal» / «Seksiya» only when null (`src/features/farm-scope/hooks/useTerm.ts:22-23`,
+  `az.json` `farm.terms`). The mock settings type is `string | null` (`src/mocks/fixtures.ts:110-111`); the seed has
+  only null and «Parsel» / «Blok» (`fixtures.ts:133-134`, `:157-158`). No write path: the term toggle is disabled
+  (`src/features/land/components/TermToggle.tsx`, Q17, settings PATCH L-36), so there is nothing to restrict.
+- No helper adds a case ending to the term: every i18n text with `{{term}}` puts it suffix-free («{{term}} əlavə et»,
+  «Bu bağda hələ {{term}} yoxdur», `az.json` `land.*`). The endings live only in literal «kvartal» texts (B17
+  `land.deleteDialog` «Kvartalı sil?», «Bu kvartala bağlı qeyd yoxdur …», `land.archive` «Arxiv kvartallar», and the
+  wider set of Q134). Risk for free text: 13 call sites in 9 land files lower-case the term with `toLocaleLowerCase('az')` before it
+  goes into a sentence (e.g. `ParcelList.tsx:125`, `ParcelRowCard.tsx:163`), so an owner term with capitals inside
+  («QA-Blok», a proper name) is shown lower-cased mid-sentence. Not changed here (B17r / Q134 scope).
+- Export readers (Q131 b): the module-read table is the app's role matrix (`src/features/auth/permissions.ts`
+  MATRIX, `canSee`); each `EXPORT_TYPES` item names its `module`, the drawer lists only types the role reads and the
+  mock answers 403 to the others (`src/mocks/handlers/exports.ts` `readersOf`). The mock's own per-handler reader
+  lists were not reused: the field-work one includes ACCOUNTANT (finance reads of entries), which Q131 says must not
+  download `fw` / `tabel`. `cilame` mapped to Sahə işləri (Q136 default a).
