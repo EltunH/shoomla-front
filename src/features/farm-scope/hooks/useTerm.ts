@@ -18,9 +18,10 @@ export function useTerm(orchardId?: string): Terms {
   const { farmId: selectedId } = useSelectedFarm();
   // An explicit orchard (the planting drawer «Bağ», gate G-4) wins over the selected one.
   const { data } = useFarmSettingsQuery(orchardId ?? selectedId);
+  // A blank name means «not named» (P:8829 `String(term.l2||'').trim()||'Kvartal'`).
   return {
-    level2: data?.terminologyL2 ?? t('farm.terms.level2'),
-    level3: data?.terminologyL3 ?? t('farm.terms.level3'),
+    level2: data?.terminologyL2?.trim() || t('farm.terms.level2'),
+    level3: data?.terminologyL3?.trim() || t('farm.terms.level3'),
   };
 }
 

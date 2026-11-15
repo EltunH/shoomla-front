@@ -157,6 +157,21 @@ test('I-11: a tenure rejected after the save names the term (free text «Sahə L
   }
 });
 
+test('gate G-7: a blank or spaces-only term falls back to the base names (P:8829 trim)', async () => {
+  const { terminologyL2, terminologyL3 } = FARM_SETTINGS.f1!;
+  FARM_SETTINGS.f1!.terminologyL2 = '   ';
+  FARM_SETTINGS.f1!.terminologyL3 = '';
+  try {
+    const { user, drawer } = await openCreate('f1', 'Kvartal');
+    expect(within(drawer).getByRole('heading', { name: 'Yeni kvartal' })).toBeInTheDocument();
+    expect(within(drawer).getByText('Seksiya')).toBeInTheDocument();
+    await toSections(user, drawer);
+    expect(within(drawer).getByLabelText('Seksiya bölgüsü var')).toBeInTheDocument();
+  } finally {
+    Object.assign(FARM_SETTINGS.f1!, { terminologyL2, terminologyL3 });
+  }
+});
+
 test('I-14: the structure rows of the Şamaxı timeline read «Parsel yaradıldı»', async () => {
   useFarmScopeStore.setState({ selection: 'f2' });
   signInAs('sahib@shoomla.az');

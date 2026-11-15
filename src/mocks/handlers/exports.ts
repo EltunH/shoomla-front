@@ -89,11 +89,6 @@ const NAMES: Record<string, string> = {
 };
 const quote = (value: string) => `"${value.replace(/"/g, '""')}"`;
 
-/**
- * The orchards a file covers: the asked one, or every orchard the user holds («Bütün bağlar»), as the journal, tabel and
- * land reads take them (finance `farmsOf` knows only Quba and Şamaxı); null = an orchard outside the scope (403).
- */
-
 function rowsOf(request: Request) {
   const scoped = heldFarmsOf(request);
   if (!scoped) return { error: outOfScope() };
