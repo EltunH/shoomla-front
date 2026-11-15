@@ -10,6 +10,12 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
+**Latest (2026-11-15, session 32): group RP registry parties COMPLETE.** Party detail related records and «Mənbə», the
+delete dialog's blocked / warn / free states from the live ledger, and the «Bütün bağlar» merged read-only lists
+([[Registry]]). Gate registry-parties-rp: round 1 20 min, round 2 pass 11 min. NEXT: the owner picks the next group: F2
+term group (Q138: the other modules' literal «kvartal» / «seksiya» texts) or the import trio (AR-16, M-04, FW-14); see
+repo `progress.md` «RESUME HERE».
+
 **Latest (2026-11-15, session 31): group F1 follow-ups COMPLETE.** Land and field-work texts carry the orchard term
 with no case ending, journal BRİQADA = stored crew text (AN-190), Ziyan / stock mock scope ([[Orchards and Land]],
 [[Field Work]]). Gate followups-f1: round 1 19 min, round 2 pass 12 min; pushed with verify 1460/1460 and e2e 42/42.

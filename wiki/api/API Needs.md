@@ -45,9 +45,9 @@ Consumers: [[Auth and Shell]] (AN-1, AN-6, AN-25), every module (AN-0, AN-12).
 | ID | Need | Why | Ref | Mocked as | Status |
 |---|---|---|---|---|---|
 | AN-2 | `balance` (signed qepik, per party per farm) and a `hasMovements` flag on the party list and detail | balance column, Alacaq / Verəcək label, delete pre-check; the frontend must not sum transactions | G-6, G-8 | `Party.balance` in fixtures | open |
-| AN-3 | Party related-records summary: counts and sums of sales, open credit, payments in; purchases, capex, payments out | detail dialog "related records" block | G-7 | not shown | open |
-| AN-4 | Usage count per party before delete ("N records reference this party") | delete warning text | G-9 | not shown | open |
-| AN-5 | Organisation-wide party list for "Bütün bağlar" (rows labelled `Name · Orchard`) | all-orchards view; list currently requires `farmId` | G-10 | notice instead of list | open |
+| AN-3 | Party related-records summary `GET /v1/parties/{id}/summary?farmId=`: sales, open credit, payments in; purchases, expense + capex, payments out (count + sum); the party itself on its own orchard (owner Q143 a); plus `source` on the party (Q142 a) | detail «Əlaqəli qeydlər — canlı», «Mənbə» | G-7 | built on the mock (S3 RP1) | open |
+| AN-4 | Party delete impact `GET /v1/parties/{id}/delete-impact?farmId=` → `{ balance, linkedCount }` | «Silinsin?» blocked / warn / free | G-9 | built on the mock (S3 RP2) | open |
+| AN-5 | Organisation-wide party list: `GET /v1/parties` without `farmId` = every orchard of the user, rows labelled «Name · Orchard», search also on the orchard name | «Bütün bağlar» merged read-only list | G-10 | built on the mock (S3 RP3) | open |
 | AN-7 | `sort` parameter on list endpoints | column sorting across pages (client sort would only sort the loaded page) | G-11 | fixed name order | open |
 | AN-8 | Which columns `q` searches (name, phone, taxId, note, category, address?) | search placeholder promises "this list" | G-12 | mock searches all six | open |
 | AN-9 | Registry CSV export (file response) and import with dry run | import / export toolbar | G-14, G-15 | toolbar not built | open |

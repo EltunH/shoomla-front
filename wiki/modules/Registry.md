@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-11-04
+updated: 2026-11-15
 tags: [module, registry, parties]
 ---
 # Registry (Reyestr - master data)
@@ -61,9 +61,14 @@ Source: `src/app/router.tsx`, `src/pages/RegistryPage.tsx`, `src/features/regist
 - Read-only banner «Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişiklik lazımdırsa Sahibə
   müraciət edin.» when the role cannot write parties (`partyPermissions`); the nav level is not used, so the
   Accountant (writes parties, G-17) gets no banner (fixed 2026-10-28, test in `src/test/registry.test.tsx`).
-- «Bütün bağlar» selected: info Callout «Bütün bağlar seçilib. Tərəflər bağa məxsusdur — siyahını görmək, əlavə etmək
-  və redaktə üçün yuxarıdan bağ seçin.», no list, no create (AN-5).
-- Otherwise a Card with `SearchInput` (label «Siyahıda axtar», placeholder «bu siyahıda axtar…»; value trimmed and
+- «Bütün bağlar» selected (S3 RP3, audit AR-03, owner OQ-2 c, 2026-11-15): banner «**Bütün bağlar — yalnız baxış.** Bu
+  siyahı hər bağın öz qeydlərindən birləşib. Əlavə etmək, redaktə və ya import üçün yuxarıdan bağ seçin.» (eye icon,
+  12px, border hairline, P:2682-2687) and the merged list of every orchard of the user from `GET /parties` without
+  `farmId` (AN-5): rows «{name} · {orchard}» (cut at 45 on the joined text, P:9799), each with its own orchard's
+  balance, in creation order across the orchards (P:9789-9806), no Status / action column, no create, «İmport» (writing
+  role) and «İxrac» still shown as coming soon, a detail without buttons; the search also matches the orchard name. A
+  party write in one orchard refreshes the merged list too (gate G-11).
+- A Card with `SearchInput` (label «Siyahıda axtar», placeholder «bu siyahıda axtar…»; value trimmed and
   debounced 300 ms before it becomes `q`) and the list.
 - States ([[Data States]]): `ListSkeleton` while pending; `ErrorState` with retry; empty `EmptyState` «Bu siyahıda
   hələ qeyd yoxdur.» or, while searching, «Axtarışa uyğun qeyd yoxdur.»; «Daha çox göstər» button while
@@ -71,8 +76,25 @@ Source: `src/app/router.tsx`, `src/pages/RegistryPage.tsx`, `src/features/regist
 - Desktop (md+, [[Table and CardList]]) `PartyTable` columns: «Ad» (button, opens detail), «Növ» (customers only:
   «Fiziki» / «Hüquqi» / «—») or «Kateqoriya» (suppliers only), «Telefon» (`tel:` link, title «Zəng et»), «Ünvan»,
   «VÖEN», «Qeyd» (text cells cut at 45 characters with «…», full text in `title`, P:9637), «Balans» (right),
-  «Status» switch and a pencil edit button (both writers only). Inactive rows are dimmed. Landowners have neither
-  Növ nor Kateqoriya.
+  «Status» switch and a pencil edit button (both writers only). Inactive rows are dimmed only in an actionable list
+  (writer, one orchard; P:10053), not for a read-only role or in «Bütün bağlar»; phone cards the same. Landowners have
+  neither Növ nor
+  Kateqoriya.
+
+### Detail related records and delete states (S3 RP1, RP2, 2026-11-15)
+- Detail (P:9829-9854): after «Qeyd» the row «Mənbə» from the party's `source` («istifadəçi əlavəsi», owner Q142 a); no
+  «Kateqoriya» row for a landowner (owner Q141 b). Under the balance the block «ƏLAQƏLİ QEYDLƏR — CANLI» (10.5px / 700
+  #94a3b8 caps, border-top #f1f5f9): customers «Satışlar», «Açıq nisyə», «Alınan ödənişlər»; suppliers and landowners
+  «Anbar alışları», «Məsrəf / Sərmayə», «Verilən ödənişlər»; «{n} qeyd · {sum}» or «qeyd yoxdur» / «yoxdur». Figures
+  from `GET /parties/{id}/summary?farmId=` (AN-3), read each time the detail opens; only the party itself on its own
+  orchard (owner Q143 a; the prototype counts by name over the farm filter). The detail «Sil» is #dc2626 (P:4214).
+- «Silinsin?» (P:4106-4143, P:17107-17111) reads `GET /parties/{id}/delete-impact?farmId=` (AN-4) when it opens:
+  open balance → red box «Açıq balans var: **{amount}** — …», «Sil» off; else linked records → amber «Bu qeydlə bağlı
+  {n} satış/ödəniş qeydi var — …» (suppliers, landowners «alış/məsrəf/ödəniş qeydi»); else «Heç bir qeyddə istifadə
+  olunmayıb — sərbəst silinir.». Escape and an outside click keep the dialog (P:4108). «Sil» stays off while the impact loads or failed; a 422 `3.10.5-balance` on confirm
+  shows the box with the error's amount. A landowner's lead names «Torpaq sahibləri» (owner Q144 a).
+- Mock (MSW): the list balance, the impact and the delete refusal read the party's ledger like the Kassa (AN-2), so a
+  payment moves them; a fixture balance (also 0) marks a party settled before the seed.
 - Phones (< 820px) `PartyCardList`: one card per party - name (button, opens detail), line «kind · phone» (kind =
   legal form for customers, category for suppliers, P:9912), balance top right in bold ink, badge «Aktiv» /
   «Deaktiv», active switch (writers), «Redaktə» button (writers). Inactive cards at 60 % opacity.
@@ -250,9 +272,6 @@ edited (backend R-m, prototype P:10046).
 Check 2026-11-04 (`scripts/parity/a3-sys.mjs`, live, Sahib): the app has no Kataloq screen yet, and Materiallar,
 Məsrəf, Sərmayə and Sahə işləri show no edit or delete control on any row; the system material «Parsinka (stolba)»
 opens no edit dialog. Nothing to fix now; the rule applies when the Kataloq sections (AR-02) are built.
-| detail «Mənbə», «Əlaqəli qeydlər — canlı» | not shown | AN-3 and no source field |
-| delete line «Heç bir qeyddə istifadə olunmayıb» / usage count | not shown | AN-3 / AN-4 |
-| «Bütün bağlar» merged list «Ad · Bağ» | notice instead of the list | AN-5 |
 | working İmport / İxrac | disabled, «Tezliklə» | Q11, AN-9 |
 | balance links to Kassa | plain text | Kassa module not built |
 | header button «+ Yeni qeyd» (REGISTRY_SPEC 1.3) | type-specific «Yeni müştəri» etc. | not recorded in VISUAL_DIFF; reason not documented |
@@ -265,7 +284,8 @@ Source: `docs/design/VISUAL_DIFF.md`, `docs/design/REGISTRY_SPEC.md`.
 
 ## Open items
 
-AN-2 balance + `hasMovements`, AN-3 related records, AN-4 usage count, AN-5 all-orchards list, AN-7 sort, AN-8 search
+AN-2 balance + `hasMovements`, AN-3 related records (built on the mock), AN-4 delete impact (built on the mock), AN-5
+all-orchards list (built on the mock), AN-7 sort, AN-8 search
 columns, AN-9 import / export, AN-10 text limits, AN-11 name rule on the backend, AN-12 effective permissions - see
 [[API Needs]]. Owner questions Q4, Q8, Q9, Q10, Q11 are answered - see [[Open Questions]].
 

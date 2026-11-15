@@ -1408,3 +1408,16 @@ Q131 b (exports only for roles that read the module), Q132 b (orchard own term i
 - Trial measure («Group run order», fifth group): two rounds, about 31 min for five slices.
 - Lessons: write inventories in the guard row format from the start and run `node scripts/check-inventory.mjs` on the
   draft before the gate (G-1); fixed waits in live scripts give empty dumps under load: wait for `networkidle`.
+
+## [2026-11-15] build | Group RP registry parties complete (AR-09, AR-10, AR-03)
+- Owner answers Q141 b, Q142 a, Q143 a, Q144 a (`docs/questions/registry-parties.md`, all defaults).
+- Slices: RP1 `cefe4fa` (detail «Mənbə», «Əlaqəli qeydlər — canlı», AN-3), RP2 `eaf1266` (delete blocked / warn / free,
+  AN-4; mock balance from the ledger, AN-2), RP3 `39b6091` («Bütün bağlar» merged read-only lists, AN-5); gate fixes
+  `43fcc29`, closing `94fe82b`. See [[Registry]], [[API Needs]].
+- Gate `docs/inventory/gates/registry-parties-rp.md`: round 1 fail 21:04-21:24 (about 20 min; bugs: delete dialog
+  closed on Escape, merged list stale after a write, inactive card dimmed, banner frame), round 2 pass 21:32-21:43 (about
+  11 min); round 2 question G-20 closed by owner Q17 a (closeout). Open: Q145 (default a), nits G-5, G-6, G-9.
+- Trial measure («Group run order», sixth group): two rounds, about 31 min for three slices.
+- Lessons: re-read inventory refs after prettier reflows a file; a list under a new query key (`all`) needs its own
+  invalidation in every mutation; check a claim like «Escape keeps it open» in the app before writing it.
+
