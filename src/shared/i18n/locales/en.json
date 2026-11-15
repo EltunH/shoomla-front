@@ -609,6 +609,8 @@
     },
     "filter": "Filter",
     "filterPicked": "Filter: {{name}}",
+    "export": "Export",
+    "exportTitle": "Export this tab's report as CSV",
     "finder": {
       "title": "Variety finder",
       "subtitle": "— pick a variety: which kvartal, which rows",
@@ -3860,7 +3862,7 @@
       "audit": "Audit log",
       "anbar": "Stock balance (materials + reference flag)",
       "cilame": "Spraying journal (chemical/fertiliser works — certification)",
-      "kvartal": "Blocks (area, trees, variety, landowner, lease)",
+      "kvartal": "{{term}} list (area, trees, variety, landowner, lease)",
       "tabel": "Attendance sheet (selected month)"
     },
     "hint_one": "{{type}} — {{scope}} · {{count}} row. «Export» downloads the file.",

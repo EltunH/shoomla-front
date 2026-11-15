@@ -1,0 +1,18 @@
+url: "/orchards"
+X0 header buttons: ["Filtr 926,98 74x34 title= font=13px/600 pad=8px 13px radius=9px","İxrac 1010,98 83x34 title=Bu tabın hesabatını CSV kimi çıxar font=13px/600 pad=8px 14px radius=9px","Kvartal əlavə et 1103,98 147x34 title= font=13px/600 pad=8px 14px radius=9px"]
+X0 İxrac icon: "lucide-file-output 15x15"
+X1 drawer: {"value":"kvartal","label":"Kvartal siyahısı (sahə, ağac, sort, torpaq sahibi, icarə)","options":["ziyan","fin","fw","maya","mayaiz","audit","anbar","cilame","kvartal","tabel"],"hint":"Kvartal siyahısı (sahə, ağac, sort, torpaq sahibi, icarə) — Test Bağı (yuxarıda seçilmiş bağ) · 0 sətir. «İxrac et» faylı yükləyir.","box":"720,0 560x900"}
+X1 requests: ["/exports/preview?type=kvartal&farmId=f3","/exports/preview?type=kvartal&farmId=f3"]
+X2 Escape keeps drawer: true
+X4 toasts / drawer open after a double click: [["✓ CSV yükləndi — Excel-də açılır ×"],false]
+X5 downloads from one double click / file requests: [1,["/exports?type=kvartal&farmId=f3"]]
+X6 file: {"name":"agri-kvartal-siyahisi-2026-11-15.csv","bom":true,"crlf":false,"rows":0}
+X7 header: "\"Bağ\";\"Kvartal\";\"Məhsul\";\"Sahə (ha)\";\"Cərgə\";\"Ağac (əkilmiş)\";\"Tutum (ağac)\";\"Sortlar\";\"Suvarma\";\"İstifadə\";\"Torpaq sahibi\";\"Müqavilə sahəsi (ha)\";\"İcarə haqqı (₼/ha)\";\"Status\""
+X8 first rows: []
+X9 statuses: []
+X9 farms: []
+X9 archived rows: []
+X9 lease rows: []
+X9 columns per row: [14]
+X9 kvartal texts: []
+X10 outside click keeps drawer: false

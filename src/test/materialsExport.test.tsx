@@ -203,6 +203,10 @@ test('Q131 b (replaces B10a G-1): the Operator gets no Ziyan journal; the backen
     status: 403,
   });
   await expect(exportsApi.file('ziyan', { farmId: 'f1' })).rejects.toMatchObject({ status: 403 });
+  // B20c B-12: no «Bağlar & Torpaq» for the Operator, so no kvartal list either.
+  await expect(exportsApi.file('kvartal', { farmId: 'f1' })).rejects.toMatchObject({
+    status: 403,
+  });
 });
 
 test('Q131 b: the Mühasib gets the types of the modules it reads, no field-work files', async () => {
@@ -221,10 +225,8 @@ test('Q131 b: the Mühasib gets the types of the modules it reads, no field-work
 test('Q131 b: the Aqronom reads Bağlar & Torpaq, so the kvartal file is not refused for its role', async () => {
   signInAs('aqronom@shoomla.az');
   configureApiAuth(createSessionBridge(() => undefined));
-  // Not built yet (AN-156): 501, never 403.
-  await expect(exportsApi.preview('kvartal', { farmId: 'f1' })).rejects.toMatchObject({
-    status: 501,
-  });
+  // Built in S3 B20c (AN-156): the four Quba kvartals.
+  await expect(exportsApi.preview('kvartal', { farmId: 'f1' })).resolves.toEqual({ rowCount: 4 });
   await expect(exportsApi.preview('anbar', { farmId: 'f1' })).rejects.toMatchObject({
     status: 403,
   });

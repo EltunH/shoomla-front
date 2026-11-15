@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { canSee, useCurrentUser } from '@/features/auth';
+import { useTerm } from '@/features/farm-scope';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Callout, Drawer, ErrorState, Field, Select, toast } from '@/shared/ui';
 import {
@@ -53,6 +54,8 @@ export function ExportDrawer({
 }: ExportDrawerProps) {
   const { t } = useTranslation();
   const { role } = useCurrentUser();
+  // The kvartal list carries the header orchard's own term, the base one under «Bütün bağlar» (owner Q132 b).
+  const { level2: term } = useTerm();
   // Q131 b: only the types of modules the role reads.
   const types = EXPORT_TYPES.filter(
     (item) => (seesMoney || !item.money) && canSee(role, item.module),
@@ -118,7 +121,7 @@ export function ExportDrawer({
             >
               {types.map((item) => (
                 <option key={item.type} value={item.type}>
-                  {t(`exports.types.${item.type}`)}
+                  {t(`exports.types.${item.type}`, { term })}
                 </option>
               ))}
             </Select>
@@ -143,7 +146,7 @@ export function ExportDrawer({
           // P:5735: the hint box.
           <p className="rounded-[10px] border border-border bg-canvas px-[13px] py-[10px] text-[12px] leading-[1.55] text-ink-3">
             {t('exports.hint', {
-              type: t(`exports.types.${type}`),
+              type: t(`exports.types.${type}`, { term }),
               scope: farmName ? t('exports.farmScope', { farm: farmName }) : t('exports.allFarms'),
               count: preview.data.rowCount,
             })}

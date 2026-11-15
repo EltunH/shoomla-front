@@ -1,3 +1,4 @@
+import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
 import { z } from 'zod';
 import type { Role } from '@/features/auth';
@@ -9,8 +10,9 @@ import {
   type ParcelPreviewRequest,
 } from '@/features/land';
 import { env } from '@/shared/config/env';
+import { formatOrdinalAz } from '@/shared/lib/format';
 import { db, withFigures } from '../db';
-import { LAKES, PRODUCTS, USERS } from '../fixtures';
+import { FARM_SETTINGS, LAKES, PRODUCTS, USERS } from '../fixtures';
 import { groupSectionCounts, parcelRows, parcelRuleViolation } from '../land';
 import { applyImpact, parcelImpact } from '../parcelImpact';
 import { createdNote, editNote, renumberNote } from '../parcelNotes';
@@ -21,6 +23,7 @@ import {
   parcelRowList,
   parcelVarietyOverlay,
   varietyFinder,
+  withCounts,
 } from '../plantings';
 import { apiError, ok, page } from '../respond';
 import { guard, userFromRequest } from '../session';
@@ -277,6 +280,103 @@ function rollupOf(farmIds: string[]) {
   };
 }
 
+/** The parcel list order: the fruit groups in product order, then the position inside the group. */
+const listOrder = (a: Parcel, b: Parcel) =>
+  PRODUCTS.findIndex((product) => product.id === a.productId) -
+    PRODUCTS.findIndex((product) => product.id === b.productId) ||
+  (a.position ?? 0) - (b.position ?? 0);
+
+const decimal = (value: number) => String(value).replace('.', ',');
+/** A file-name word from any text the owner typed: lower case, plain Latin letters and digits, «-» between. */
+const slug = (text: string) =>
+  text
+    .toLocaleLowerCase('az')
+    .replace(/ə/g, 'e')
+    .replace(/ı/g, 'i')
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+
+/**
+ * NOT IN BACKEND YET (AN-156): the kvartal list file (P:14254-14256). Every parcel of the scope, archived ones too
+ * («arxiv»): per orchard the active ones in list order, then its archived ones (the screen's order). Irrigation and
+ * tenure as the parcel detail reads them (owner Q133 a, not the prototype's kvartal fields), planted live trees and
+ * capacity as the land reads give them, the sorts with live trees. The level 2 word (header, file name) is the
+ * orchard's own term, under «Bütün bağlar» the base term like every «Bütün bağlar» screen (`useTerm`); each row names
+ * its parcel in its own orchard's term (owner Q132 b). Without money «İcarə haqqı (₼/ha)» is dropped (P:14236).
+ */
+export function kvartalCsv(
+  farms: readonly { id: string; name: string }[],
+  isOneFarm: boolean,
+  money: boolean,
+) {
+  const az = i18n.getFixedT('az');
+  const base = az('farm.terms.level2');
+  const termOf = (farmId: string) => FARM_SETTINGS[farmId]?.terminologyL2 ?? base;
+  const term = isOneFarm && farms[0] ? termOf(farms[0].id) : base;
+  const head = [
+    'Bağ',
+    term,
+    'Məhsul',
+    'Sahə (ha)',
+    'Cərgə',
+    'Ağac (əkilmiş)',
+    'Tutum (ağac)',
+    'Sortlar',
+    'Suvarma',
+    'İstifadə',
+    'Torpaq sahibi',
+    'Müqavilə sahəsi (ha)',
+    'İcarə haqqı (₼/ha)',
+    'Status',
+  ];
+  const body = farms.flatMap((farm) =>
+    parcelStatusSchema.options.flatMap((status) =>
+      db.parcels
+        .filter((parcel) => parcel.farmId === farm.id && parcel.status === status)
+        .sort(listOrder)
+        .map((parcel) => {
+          const own = termOf(farm.id);
+          const tenure = tenureCard(parcel.id);
+          const leaseAreaM2 = tenure.leaseAreaM2 ?? 0;
+          const leaseFee = tenure.leaseFee ?? 0;
+          return [
+            farm.name,
+            parcel.position === null
+              ? own
+              : az('land.parcelLabel', {
+                  ordinal: formatOrdinalAz(parcel.position),
+                  n: parcel.position,
+                  term: own.toLocaleLowerCase('az'),
+                }),
+            PRODUCTS.find((product) => product.id === parcel.productId)?.name ?? '',
+            decimal(Number((parcel.areaM2 / 10_000).toFixed(2))),
+            String(parcel.rowCount),
+            String(
+              db.plantings
+                .filter((record) => record.parcelId === parcel.id)
+                .reduce((sum, record) => sum + withCounts(record, parcel, db.losses).liveCount, 0),
+            ),
+            String(parcel.treeCount),
+            (parcelVarietyOverlay(parcel, db.plantings, db.losses).liveVarieties ?? []).join(', '),
+            parcel.irrigation ? az(`land.irrigation.${parcel.irrigation}`) : '',
+            az(`land.tenure.types.${tenure.tenure}`),
+            db.parties.find((party) => party.id === tenure.ownerPartyId)?.name ?? '',
+            leaseAreaM2 > 0 ? decimal(leaseAreaM2 / 10_000) : '',
+            leaseFee > 0 ? decimal(leaseFee / 100) : '',
+            status === 'ARCHIVED' ? 'arxiv' : 'aktiv',
+          ];
+        }),
+    ),
+  );
+  const drop = money ? -1 : head.indexOf('İcarə haqqı (₼/ha)');
+  return {
+    name: `${slug(term) || slug(base)}-siyahisi`,
+    rows: [head, ...body].map((line) => line.filter((_, index) => index !== drop)),
+  };
+}
+
 export const landHandlers = [
   // Before `/farms/:id`, so «rollup» is not read as a farm id. Totals over every orchard of the user («Bütün
   // bağlar», AN-22).
@@ -303,14 +403,9 @@ export const landHandlers = [
     const farmId = farmIdOf(request);
     if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
     const status = new URL(request.url).searchParams.get('status') ?? 'ACTIVE';
-    const productOrder = PRODUCTS.map((product) => product.id);
     const rows = db.parcels
       .filter((parcel) => parcel.farmId === farmId && parcel.status === status)
-      .sort(
-        (a, b) =>
-          productOrder.indexOf(a.productId) - productOrder.indexOf(b.productId) ||
-          (a.position ?? 0) - (b.position ?? 0),
-      );
+      .sort(listOrder);
     // The list item also carries its live sorts and variety band (AN-41, AN-19, AN-40); the card read does not.
     return paged(
       rows.map((parcel) => ({

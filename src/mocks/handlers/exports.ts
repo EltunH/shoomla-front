@@ -3,20 +3,21 @@ import { todayIso } from '@/features/plantings';
 import { formatDate } from '@/shared/lib/format';
 import { env } from '@/shared/config/env';
 import { apiError, ok } from '../respond';
-import { guard, seesMoney } from '../session';
+import { guard, seesMoney, userFromRequest } from '../session';
 import { canSee, roleSchema } from '@/features/auth';
 import { EXPORT_TYPES } from '@/features/exports';
 import { farmsOf, filterWriteOffs, outOfScope, params, writeOffRows } from './finance';
 import { tabelCsvRows } from '../attendance';
 import { db } from '../db';
 import { workCsvRows } from './fieldWork';
+import { kvartalCsv } from './land';
 import { stockCsvRows } from './materials';
 
 const v1 = `${env.apiBaseUrl}/v1`;
 
 // AN-115 (inferred paths): the export drawer's files, built by the backend from its own data. `ziyan` (S3 B3, audit
-// F2-10), `anbar` (S3 B10a, AN-89), `fw` (S3 B20a, AN-144) and `tabel` (S3 B20b, AN-164) are mocked; the other types
-// answer 501 until their slices (AN-115, AN-156, AN-174, AN-175).
+// F2-10), `anbar` (S3 B10a, AN-89), `fw` (S3 B20a, AN-144), `tabel` (S3 B20b, AN-164) and `kvartal` (S3 B20c, AN-156)
+// are mocked; the other types answer 501 until their slices (AN-115, AN-174, AN-175).
 /**
  * Who reads each file: the roles that read the type's module (owner Q131 b, replaces gate B10a G-1: the prototype gives
  * every type without money to every role, P:14231-14232). An unknown type reads as a finance one.
@@ -95,6 +96,15 @@ function rowsOf(request: Request) {
   const farmIds = scoped.map((farm) => farm.id);
   if (type === 'anbar') return { type, rows: stockCsvRows(farmIds, seesMoney(request)) };
   if (type === 'fw') return { type, rows: workCsvRows(scoped) };
+  // The name carries the orchard's term (owner Q132 b), so the backend gives it with the rows. The user's own orchards
+  // (`farmsOf` knows only Quba and Şamaxı), so Test Bağı, Sezon Bağı and Böyük Bağ list their parcels too.
+  if (type === 'kvartal') {
+    const farmId = params(request).get('farmId');
+    const farms = (userFromRequest(request)?.farms ?? []).filter(
+      (farm) => !farmId || farm.id === farmId,
+    );
+    return { type, ...kvartalCsv(farms, farmId !== null, seesMoney(request)) };
+  }
   // The sheet month the screen shows, else this month (`s.davAy || today`, P:14259).
   if (type === 'tabel') {
     const month = params(request).get('month') || todayIso().slice(0, 7);
@@ -126,7 +136,7 @@ export const exportHandlers = [
     // The local day like `_todayIso()` (P:7977, gate G-9).
     const today = todayIso();
     return ok({
-      fileName: `agri-${NAMES[result.type] ?? result.type}-${today}.csv`,
+      fileName: `agri-${'name' in result ? result.name : (NAMES[result.type] ?? result.type)}-${today}.csv`,
       content: `\uFEFF${result.rows.map((line) => line.map(quote).join(';')).join('\r\n')}`,
       rowCount: result.rows.length - 1,
     });

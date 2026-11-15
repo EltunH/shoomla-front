@@ -58,7 +58,8 @@ test('I-1 .. I-7: «CSV» opens the drawer on the Ziyan journal; «İxrac et» d
     'Audit jurnalı',
     'Anbar balansı (materiallar + istinad bayrağı)',
     'Çiləmə jurnalı (dərman/gübrə işləri — sertifikasiya)',
-    'Kvartallar (sahə, ağac, sort, torpaq sahibi, icarə)',
+    // B20c (owner Q132 b, Q128): the orchard's term, no case ending on it.
+    'Kvartal siyahısı (sahə, ağac, sort, torpaq sahibi, icarə)',
     'Davamiyyət tabeli (seçilmiş ay)',
   ]);
   expect(

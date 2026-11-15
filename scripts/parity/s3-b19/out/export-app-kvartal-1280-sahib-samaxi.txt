@@ -1,0 +1,18 @@
+url: "/orchards"
+X0 header buttons: ["Filtr 931,98 74x34 title= font=13px/600 pad=8px 13px radius=9px","İxrac 1015,98 83x34 title=Bu tabın hesabatını CSV kimi çıxar font=13px/600 pad=8px 14px radius=9px","Parsel əlavə et 1108,98 142x34 title= font=13px/600 pad=8px 14px radius=9px"]
+X0 İxrac icon: "lucide-file-output 15x15"
+X1 drawer: {"value":"kvartal","label":"Parsel siyahısı (sahə, ağac, sort, torpaq sahibi, icarə)","options":["ziyan","fin","fw","maya","mayaiz","audit","anbar","cilame","kvartal","tabel"],"hint":"Parsel siyahısı (sahə, ağac, sort, torpaq sahibi, icarə) — Şamaxı Bağı (yuxarıda seçilmiş bağ) · 4 sətir. «İxrac et» faylı yükləyir.","box":"720,0 560x900"}
+X1 requests: ["/exports/preview?type=kvartal&farmId=f2","/exports/preview?type=kvartal&farmId=f2"]
+X2 Escape keeps drawer: true
+X4 toasts / drawer open after a double click: [["✓ CSV yükləndi — Excel-də açılır ×"],false]
+X5 downloads from one double click / file requests: [1,["/exports?type=kvartal&farmId=f2"]]
+X6 file: {"name":"agri-parsel-siyahisi-2026-11-15.csv","bom":true,"crlf":true,"rows":4}
+X7 header: "\"Bağ\";\"Parsel\";\"Məhsul\";\"Sahə (ha)\";\"Cərgə\";\"Ağac (əkilmiş)\";\"Tutum (ağac)\";\"Sortlar\";\"Suvarma\";\"İstifadə\";\"Torpaq sahibi\";\"Müqavilə sahəsi (ha)\";\"İcarə haqqı (₼/ha)\";\"Status\""
+X8 first rows: ["\"Şamaxı Bağı\";\"1-ci parsel\";\"Üzüm\";\"5,33\";\"130\";\"17680\";\"17680\";\"Mədrəsə\";\"Damla\";\"İcarə\";\"Şamaxı Bələdiyyəsi\";\"5,6\";\"95\";\"aktiv\"","\"Şamaxı Bağı\";\"2-ci parsel\";\"Üzüm\";\"2,21\";\"96\";\"7392\";\"7392\";\"Bayanşirə\";\"Damla\";\"İcarə (pai)\";\"Vüqar Nəsibov\";\"\";\"\";\"aktiv\"","\"Şamaxı Bağı\";\"1-ci parsel\";\"Alma\";\"1,44\";\"30\";\"1350\";\"1800\";\"Golden\";\"Damla\";\"Mülkiyyət\";\"\";\"\";\"\";\"aktiv\"","\"Şamaxı Bağı\";\"2-ci parsel\";\"Alma\";\"0,64\";\"20\";\"0\";\"800\";\"\";\"Damla\";\"Mülkiyyət\";\"\";\"\";\"\";\"aktiv\""]
+X9 statuses: [["aktiv",4]]
+X9 farms: [["Şamaxı Bağı",4]]
+X9 archived rows: []
+X9 lease rows: ["\"Şamaxı Bağı\";\"1-ci parsel\";\"Üzüm\";\"5,33\";\"130\";\"17680\";\"17680\";\"Mədrəsə\";\"Damla\";\"İcarə\";\"Şamaxı Bələdiyyəsi\";\"5,6\";\"95\";\"aktiv\"","\"Şamaxı Bağı\";\"2-ci parsel\";\"Üzüm\";\"2,21\";\"96\";\"7392\";\"7392\";\"Bayanşirə\";\"Damla\";\"İcarə (pai)\";\"Vüqar Nəsibov\";\"\";\"\";\"aktiv\""]
+X9 columns per row: [14]
+X9 kvartal texts: ["1-ci parsel","2-ci parsel"]
+X10 outside click keeps drawer: false

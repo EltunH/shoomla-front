@@ -609,6 +609,8 @@
     },
     "filter": "Filtr",
     "filterPicked": "Filtr: {{name}}",
+    "export": "İxrac",
+    "exportTitle": "Bu tabın hesabatını CSV kimi çıxar",
     "finder": {
       "title": "Sort tapıcı",
       "subtitle": "— sort seçin: hansı kvartalda, hansı cərgələrdə",
@@ -3860,7 +3862,7 @@
       "audit": "Audit jurnalı",
       "anbar": "Anbar balansı (materiallar + istinad bayrağı)",
       "cilame": "Çiləmə jurnalı (dərman/gübrə işləri — sertifikasiya)",
-      "kvartal": "Kvartallar (sahə, ağac, sort, torpaq sahibi, icarə)",
+      "kvartal": "{{term}} siyahısı (sahə, ağac, sort, torpaq sahibi, icarə)",
       "tabel": "Davamiyyət tabeli (seçilmiş ay)"
     },
     "hint_one": "{{type}} — {{scope}} · {{count}} sətir. «İxrac et» faylı yükləyir.",
