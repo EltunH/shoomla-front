@@ -1373,3 +1373,7 @@ Back to [[index]].
 - Trial measure («Group run order», third group): two rounds, 42 min 14 s for five slices; the group gate stays.
 - Lessons: a state the gate must see live goes into the seed (DoD 5), not only into unit-test `db` edits; Playwright
   will not click an `aria-disabled` button (live scripts use `force`); read a button colour after its transition.
+
+## [2026-11-15] decision | Owner answers group B19 + B20
+
+Q131 b (exports only for roles that read the module), Q132 b (orchard own term in the kvartal export), Q128 new: texts with a term phrased with no case ending, with the orchard term (rework B17 texts as slice B17r); Q127, Q129, Q130, Q133 default a. Source: repo `docs/questions/fieldwork-b19-b20.md`. No code changed.

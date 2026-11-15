@@ -1277,3 +1277,13 @@ proto|app [width]`).
   «KİM»), Q130 a (the real completer of an observation), Q131 a (every role gets every non-money export type, as the
   prototype and gate B10a G-1), Q132 a (literal «Kvartal» in the kvartal export), Q133 a (the kvartal export writes what
   the detail shows, not the prototype's blanks).
+- ANSWERED 2026-11-15 (owner, in the question file):
+  - Q127 a, Q129 a, Q130 a, Q133 a (empty answer = default).
+  - Q131 b: a role downloads an export type only when it reads that type's module («if you cannot enter the module, why
+    download its data»). This also replaces the B10a G-1 rule for `ziyan`.
+  - Q132 b: the kvartal export uses the orchard's own term (whatever the owner typed, not only Kvartal / Parsel / Blok)
+    in the choice, the hint, the file header and the file name.
+  - Q128 changed (neither a nor b): phrase every text that carries the term so it needs no case ending, and put the
+    orchard's term in it, e.g. «Bu kvartal arxivə göndərilsin?», «Bu kvartal üçün bağlı qeyd yoxdur.» This reworks the
+    built B17 texts (delete / archive titles, bodies, notes, the archive section head «Arxiv kvartallar (n)») and is
+    the rule for every new text with a term.

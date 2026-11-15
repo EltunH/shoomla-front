@@ -53,6 +53,22 @@
 
 ## RESUME HERE (next session)
 
+SESSION 27 ENDED (2026-11-15, owner asked for a fresh session after answering). Group field work B19 + B20, «Group
+run order» step 2 DONE: owner answers in `docs/questions/fieldwork-b19-b20.md` (summary in `MORNING_QUESTIONS.md`
+Q127 .. Q133): Q127 a, Q129 a, Q130 a, Q133 a; Q131 b (an export type only for roles that read its module; replaces
+the B10a G-1 `ziyan` rule, check its test); Q132 b (orchard's own term, free text, in the kvartal export choice, hint,
+header, file name); Q128 NEW: every text that carries the term is phrased with no case ending and uses the orchard's
+term («Bu kvartal arxivə göndərilsin?», «Bu kvartal üçün bağlı qeyd yoxdur.») -> new slice B17r reworks the built B17
+texts (`DeleteParcelDialog.tsx`, `ArchivedParcels.tsx` head, land.archive / land.delete / land.archived keys az + en;
+grep e2e/ and tests for the old texts). Check first whether the orchard term is free text in the app and the mock
+(Q132 says it can be anything). G-10 («seksiya» literal beside the term) may fall under the same rule: file it in
+MORNING_QUESTIONS with a default, do not widen silently.
+NEXT: step 3, build B19a, B19b, B20a, B20b, B20c, B17r without stops (drafts in `docs/inventory/drafts/`); before
+them fix the mock export readers (AGRONOMIST missing, `src/mocks/handlers/exports.ts:21`, now by Q131 b module
+reads) and seed below-norm / dose / author data (G-2 lesson: seed states before the gate). Then one e2e, one group
+gate `docs/inventory/gates/fieldwork-b19-b20.md`, one push, one wiki ingest, one report with gate times.
+Working tree: only CRLF-only diffs in src/ (not real changes, leave them).
+
 SESSION 27 (2026-11-14 / 15): group B16 + B14c + B17 COMPLETE (owner: «do not stop until I say stop»). B16c `8d0908e`
 (AN-188 `losses` lines with «Yenidən əkin» / void via land slots `onReplant` / `onVoid`; AN-189 row material share in
 `src/features/materials/components/ParcelRowMaterials.tsx`; the materials mock 404'd the season orchards, fixed with

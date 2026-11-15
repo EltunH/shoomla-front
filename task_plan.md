@@ -623,7 +623,7 @@ Logic.md`, `Materials Tara Modals Logic.md`), one inventory + gate per slice:
      80 audit group B rows, built 65, partly 3, open 12): field work B19 + B20: FW-05 «Səhər yazan» / «Tamamlayan» and the
      linked finance lines (AN-162), FW-06 under-norm and dose figures, FW-14a journal «İxrac» `fw`, FW-14b attendance
      «İxrac» `tabel`, optional LND-01 kvartal export (same ExportDrawer). Import trio (AR-16, M-04, FW-14 import) a later
-     group (shared «S6» modal). Status: in_progress (2026-11-15: step 1 done, five drafts `fieldwork-detail-authors-b19a.md`, `fieldwork-norm-dose-b19b.md`, `fieldwork-export-journal-b20a.md`, `fieldwork-export-tabel-b20b.md`, `land-export-kvartal-b20c.md`, live runs `scripts/parity/s3-b19/out/`; step 2 question file `docs/questions/fieldwork-b19-b20.md` Q129 .. Q133 + Q127, Q128, WAITING for the owner)
+     group (shared «S6» modal). Status: in_progress (2026-11-15: step 1 done, five drafts `fieldwork-detail-authors-b19a.md`, `fieldwork-norm-dose-b19b.md`, `fieldwork-export-journal-b20a.md`, `fieldwork-export-tabel-b20b.md`, `land-export-kvartal-b20c.md`, live runs `scripts/parity/s3-b19/out/`; step 2 question file `docs/questions/fieldwork-b19-b20.md` Q129 .. Q133 + Q127, Q128, ANSWERED 2026-11-15: Q131 b, Q132 b, Q128 suffix-free texts with the orchard term (adds slice B17r, rework of the B17 texts), the rest a; step 3 build next session)
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 

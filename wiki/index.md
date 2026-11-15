@@ -10,6 +10,12 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
+**Latest (2026-11-15, session 27 end): group field work B19 + B20 answered, build next.** Owner answers: exports only
+for roles that read the module (Q131 b), the kvartal export uses the orchard's own term (Q132 b), texts with a term are
+phrased with no case ending and carry the orchard's term (Q128, reworks the B17 delete / archive texts as slice B17r),
+the rest default a. NEXT: build B19a, B19b, B20a, B20b, B20c, B17r, then one e2e, one group gate, push, ingest (repo
+`progress.md` «RESUME HERE»).
+
 **Latest (2026-11-15, session 27): group B16 + B14c + B17 COMPLETE.** Kvartal detail: rows list, row card «Cərgə N»
 with loss lines («Yenidən əkin», void) and the row material share, the sort finder ring, «Sil» that deletes an
 unlinked kvartal or archives a linked one with a reason, and the archive section with orchard · when · who · reason

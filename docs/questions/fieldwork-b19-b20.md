@@ -8,6 +8,10 @@ default qəbul olunur.
 Prototip = `sources/agri FMS.dc.html`, «P:sətir» onun sətir nömrəsidir (hər biri sitatdan əvvəl açılıb). Canlı ölçmələr
 sizin 03.11 datanızla: `scripts/parity/s3-b19/out/`.
 
+Nəticə (2026-11-15, sahibin cavabları): Q129 a, Q130 a, Q133 a, Q127 a (boş = default); Q131 b; Q132 b (bağın öz
+termini, nə yazılıbsa); Q128 yeni variant: mətnlər şəkilçi istəməyən formada, bağın termini ilə («Bu kvartal arxivə
+göndərilsin?», «Bu kvartal üçün bağlı qeyd yoxdur.»).
+
 Təklif olunan iş (5 slice, hər birinin inventarı `docs/inventory/drafts/`-dadır):
 
 1. B19a: iş qeydinin detalında «KİM» bloku: «Səhər yazan», «Tamamlayan» və bu işə bağlı maliyyə qeydləri (əmək haqqı
@@ -51,7 +55,7 @@ Qeyd (sual deyil, fakt): prototipdə «Sahə işləri jurnalı» faylı jurnalı
   qərarını da dəyişir); c) a kimi, amma `kvartal` faylı yalnız «Bağlar & Torpaq»ı oxuyan rollara (torpaq sahibi
   məlumatı həssas sayılırsa).
 - Default: a. [Subyektiv] Torpaq sahibi adları həssasdırsa, c daha doğrudur.
-- Cavab:
+- Cavab: mence b olmalidir eger sen hemin modula gire bilmirsense onun datasin niye yuklemelisenki
 
 ### Q132 - Kvartal ixracında «Kvartal» sözü, bağın termini «Parsel» olanda
 
@@ -59,7 +63,7 @@ Qeyd (sual deyil, fakt): prototipdə «Sahə işləri jurnalı» faylı jurnalı
   (P:14232, P:14254; canlı).
 - Seçimlər: a) hərfi «Kvartal» qalsın (Q128 ilə eyni); b) bağın terminini yaz.
 - Default: a.
-- Cavab:
+- Cavab: b bagin termini olsun adam bagin terminin parsel yox ozune mexsus bir seyde qoya biler o ne qoyursa onuda yazmalidi
 
 ### Q133 - Kvartal ixracında suvarma, icarə, torpaq sahibi, haqq sütunları
 
@@ -87,4 +91,4 @@ Qeyd (sual deyil, fakt): prototipdə «Sahə işləri jurnalı» faylı jurnalı
 - Seçimlər: a) hərfi söz hər yerdə qalsın, prototip kimi (qurulub); b) hər termin üçün ayrıca mətn (bağ
   parametrlərində termin formaları lazımdır, backend AN).
 - Default: a.
-- Cavab:
+- Cavab: sozleri ele etki sekilci isdemesin meselen: Bu kvartal arxive gonderilsin? Bu kvartal ucun bagli qeyd yoxdur. Bu formada olsa isder kvartal olsun isder parsel onsuzda sekilci lazim olmayacaq
