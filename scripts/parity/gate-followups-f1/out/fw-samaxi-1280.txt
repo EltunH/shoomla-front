@@ -1,0 +1,21 @@
+== journal Şamaxı Bağı (overflow 1280/1280): 
+  placeholder: axtar: sənəd №, iş, parsel, briqada… | 190x33
+  aria: axtar: sənəd №, iş, parsel, briqada… | 190x33
+  aria: Parsel: hamısı | 168x33
+  option: Parsel: hamısı | 168x33
+  option: Üzüm bağı · 1-ci parsel | 168x33
+  text: Parsel | 170x32
+  text: Üzüm bağı · 1-ci parsel | 154x15
+  title: Üzüm bağı · 1-ci parsel | 154x15
+  text: Topaz, bütün kvartal | 138x70
+head cells: ["Tarix / Sənəd (uppercase) 112x32","İş (uppercase) 140x32","Parsel (uppercase) 170x32","Briqada / işçi (uppercase) 190x32","Səhər: plan (uppercase) 138x32","Axşam: fakt (uppercase) 138x32","Status (uppercase) 128x32","Əməliyyat (uppercase) 184x32"]
+crew cells: ["Sİ-013: Göylərdən 5 nəfər150 ₼5×30 ₼ | 190x70","Sİ-030: Göylərdən 2 nəfər60 ₼2×30 ₼ | 190x70"]
+cards (390): []
+overflow: 1280/1280
+search «+ Göylərdən» rows: []
+split rows: []
+Tamamla meta: Sİ-013 · Budama · Üzüm bağı · 1-ci parsel · Göylərdən 5 nəfər | 768x14
+Ləğv et: no button
+fw file rows: 2
+fw header: "Sənəd";"Tarix";"Bağ";"Parsel";"İş";"Plan";"Fakt";"Status";"Briqada"
+  "Sİ-013";"27.10.2026";"Şamaxı Bağı";"Üzüm bağı · 1-ci parsel";"Budama";"5 cərgə";"";"gözləyir";"Göylərdən 5 nəfər"

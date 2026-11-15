@@ -1,0 +1,16 @@
+== journal Bütün bağlar (overflow 1280/1280): 
+  placeholder: axtar: sənəd №, iş, kvartal, briqada… | 190x33
+  aria: axtar: sənəd №, iş, kvartal, briqada… | 190x33
+  aria: Kvartal: hamısı | 121x33
+  option: Kvartal: hamısı | 121x33
+  text: Kvartal | 170x31
+head cells: ["Tarix / Sənəd (uppercase) 112x31","İş (uppercase) 140x31","Kvartal (uppercase) 170x31","Briqada / işçi (uppercase) 190x31","Səhər: plan (uppercase) 138x31","Axşam: fakt (uppercase) 138x31","Status (uppercase) 128x31","Əməliyyat (uppercase) 184x31"]
+crew cells: []
+cards (390): []
+overflow: 1280/1280
+search «+ Göylərdən» rows: []
+split rows: []
+Tamamla: no button
+Səhər planını ləğv et: no button
+fw file rows: 0
+fw header: "Sənəd";"Tarix";"Bağ";"Kvartal";"İş";"Plan";"Fakt";"Status";"Briqada"

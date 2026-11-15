@@ -1,0 +1,88 @@
+farm button: ["Sezon Bağı","EN"]
+buttons with İdarə: ["İdarə paneli"]
+İdarə et: Əkmələr & Mövsümlər
+
+Çoxillik əkmələr və illik məhsul mövsümləri
+
+Yeni əkmə
+Əkili sahə
+1,6 ha
+2 kvartal
+Ağac
+516
+2 sort
+Bu sezon yığım
+—
+mayaya girən
+Kvartallar
+Kvartal və ya sort axtar
+ALBALI
+1-ci kvartal
+
+əkmə yoxdur
+
+0,80 ha
+—
+—
++ Əkmə
+2-ci kvartal
+
+əkmə yoxdur
+
+0,80 ha
+—
+—
++ Əkmə
+3-cü kvartal
+
+əkmə yoxdur
+
+0,80 ha
+—
+—
++ Əkmə
+4-cü kvartal
+
+əkmə yoxdur
+
+0,80 ha
+—
+—
++ Əkmə
+ALMA
+1-ci kvartal
+
+Golden · Fuji
+
+0,80 ha
+396 ağac
+məhsuldar
+—
+2-ci kvartal
+
+əkmə yoxdur
+
+0,80 ha
+—
+—
++ Əkmə
+3-cü kvartal
+
+Golden
+
+0,80 ha
+120 ağac
+məhsuldar
+—
+4-cü kvartal
+
+əkmə yoxdur
+
+0,80 ha
+—
+—
++ Əkmə
+5-ci kvartal
+
+əkm
+overflow: 1280/1280

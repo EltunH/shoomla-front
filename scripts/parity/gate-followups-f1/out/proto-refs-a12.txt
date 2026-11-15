@@ -1,0 +1,66 @@
+
+##### docs/inventory/drafts/land-term-wizard-f1a1.md
+P:8829 (P:8829-8836) | const _w2=String(term.l2||'').trim()||'Kvartal', _w3=String(term.l3||'').trim()||'Seksiya';
+P:8830 (P:8829-8836) | const _w2l=_w2.toLocaleLowerCase('az'), _w2u=_w2.toLocaleUpperCase('az'), _w3l=_w3.toLocaleLowerCase('az'), _w3u=_w3.toLocaleUpperCase('az');
+P:8831 (P:8829-8836) | const tt=(str)=>{ let t2=String(str==null?'':str);
+P:8832 (P:8829-8836) | if(_w2!=='Kvartal') t2=t2.replace(/Kvartal/g,_w2).replace(/kvartal/g,_w2l).replace(/KVARTAL/g,_w2u);
+P:8833 (P:8829-8836) | if(_w3!=='Seksiya') t2=t2.replace(/Seksiya/g,_w3).replace(/seksiya/g,_w3l).replace(/SEKSİYA/g,_w3u);
+P:8834 (P:8829-8836) | return t2; };
+P:8835 (P:8829-8836) | const _termOn = !(term.l2==='Kvartal'&&term.l3==='Seksiya');
+P:8836 (P:8829-8836) | const deepTT=(v)=>{ if(v==null||!_termOn) return v; if(typeof v==='string') return tt(v); if(Array.isArray(v)) return v.map(deepTT);
+P:14232 (P:14232) | bayrağı)'},{v:'cilame',label:'Çiləmə jurnalı (dərman/gübrə işləri — sertifikasiya)'},{v:'kvartal',label:'Kvartallar (sahə, ağac, sort, torpaq sahibi, icarə)'},{v:'tabel',label:'Davamiyyət tabeli (seçilmiş ay)'}].filter(
+P:16661 (P:16661) | export' ? 'İxrac et' : (isKvDrawer ? (kvStep<4 ? 'Növbəti' : (kvIsEdit ? 'Yadda saxla' : 'Kvartalı yarat')) : (isPlantDrawer ? (plantIsEdit ? 'Yadda saxla' : 'Əkməni yarat') : 'Yadda saxla')));
+P:13061 (P:13061) | const kvSteps = [{n:1,l:'Yer'},{n:2,l:'Cərgələr'},{n:3,l:'Seksiya'},{n:4,l:(kvIsEdit?'Xülasə':'Material')}].map((x,i)=>({
+P:5521 (P:5521) | <span style="font-size:13.5px;font-weight:600;color:#0f172a">Kvartal seksiyalara bölünür</span>
+P:5523 (P:5523) | <div style="font-size:12px;color:#64748b;line-height:1.55">Seksiya — texnikanın dönə bilməsi üçün cərgələri kəsən <b style="color:#64748b">5–9 m eninə boşluq</b>. Kəsik bütün cərgələrdən ke
+P:5527 (P:5527) | <span style="font-size:12.5px;color:#9a3412">Seksiyasız — hər cərgə tam uzunluğu boyunca gedir ({{ kvSummary.maxLen }} m-ə qədər).</span>
+P:5546 (P:5546) | <span style="font-size:12.5px;font-weight:600;color:#334155;flex:none">Seksiyalar arası boşluq</span>
+P:5550 (P:5550) | color:#94a3b8;line-height:1.5;margin-top:-4px">Texnika dönüşü üçün ara — cərgəyə əkilmir, seksiya uzunluqlarına daxil deyil, amma <b style="color:#475569">torpaq sahəsinə daxildir</b>: 100 + 100 m seksiya, 8 m ara → cərg
+P:10674 (P:10674) | const secStr = isSeksiyasiz ? ('Seksiyasız · '+rowLenTot+' m'+(hasGroupsKv?' (ən uzun)':'')) : (hasGroupsKv ? ('Kəsiklər '+seksiyaBd.map(x=>x.len).
+P:12966 (P:12966) | return { title:g.count+' cərgə × '+g.len+' m', str:parts.length+' seksiya · '+parts.join(' + ')+' m' }; }) : [];
+P:5571 (P:5571) | r sahə kəşfiyyatından: <b style="color:#334155">10 m-ə 1 parsinka</b> (AKEA), anker = 2 × seksiya (seksiyasızda 2), gripler = məftil sırası × seksiya, şlanq = cərgə boyu. Miqdarlar hər qrupun uzunluğuna görə ayrı hesabla
+P:5446 (P:5446) | style="font-size:11px;color:#94a3b8;margin-top:5px;line-height:1.5">Araya salanda sonrakı kvartallar avtomatik yenidən nömrələnir — dəyişiklik tarixçəyə və Audit jurnalına düşür; köhnə iş qeydləri tarixi adı saxlayır.</d
+P:5463 (P:5463) | :1.55">Default-lar Reyestr → Tənzimləmələrdən gəlir (cərgə arası, başlanğıc nöqtəsi) — bu kvartal üçün burada dəyişə bilərsiniz.</div>
+P:10724 (P:10724) | []).forEach(hh=>ev.push({ k:_w2i(hh.when), g:'str', c:C.str, t:((hh.action==='yaradıldı'?'Kvartal yaradıldı':(hh.action==='düzəliş'?'Kvartal redaktə edildi':String(hh.action||'')))), sub:String(hh.note||''), who:String(h
+P:5521 (P:5521-5550) | <span style="font-size:13.5px;font-weight:600;color:#0f172a">Kvartal seksiyalara bölünür</span>
+P:5522 (P:5521-5550) | </label>
+P:5523 (P:5521-5550) | <div style="font-size:12px;color:#64748b;line-height:1.55">Seksiya — texnikanın dönə bilməsi üçün cərgələri kəsən <b style="color:#64748b">5–9 m eninə boşluq</b>. Kəsik bütün cərgələrdən ke
+P:5524 (P:5521-5550) | <sc-if value="{{ kvSeksOffVal }}" hint-placeholder-val="{{ true }}">
+P:5525 (P:5521-5550) | <div style="display:flex;align-items:center;gap:9px;background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:10px 13px">
+P:5526 (P:5521-5550) | <i data-lucide="move-horizontal" style="width:15px;height:15px;color:#ea580c;flex:none"></i>
+P:5527 (P:5521-5550) | <span style="font-size:12.5px;color:#9a3412">Seksiyasız — hər cərgə tam uzunluğu boyunca gedir ({{ kvSummary.maxLen }} m-ə qədər).</span>
+P:5528 (P:5521-5550) | </div>
+P:5529 (P:5521-5550) | </sc-if>
+P:5530 (P:5521-5550) | <sc-if value="{{ kvSeksOnVal }}" hint-placeholder-val="{{ false }}">
+P:5531 (P:5521-5550) | <div style="display:flex;flex-direction:column;gap:10px">
+P:5532 (P:5521-5550) | <button class="agri-ghost" onClick="{{ kvSeksAuto }}" style="display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid #e2e8f0;background:#fff;border-radius:9px;padding:11px;font-size:12.5px;font-we
+
+##### docs/inventory/drafts/land-term-list-f1a2.md
+P:8829 (P:8829-8836) | const _w2=String(term.l2||'').trim()||'Kvartal', _w3=String(term.l3||'').trim()||'Seksiya';
+P:8830 (P:8829-8836) | const _w2l=_w2.toLocaleLowerCase('az'), _w2u=_w2.toLocaleUpperCase('az'), _w3l=_w3.toLocaleLowerCase('az'), _w3u=_w3.toLocaleUpperCase('az');
+P:8831 (P:8829-8836) | const tt=(str)=>{ let t2=String(str==null?'':str);
+P:8832 (P:8829-8836) | if(_w2!=='Kvartal') t2=t2.replace(/Kvartal/g,_w2).replace(/kvartal/g,_w2l).replace(/KVARTAL/g,_w2u);
+P:8833 (P:8829-8836) | if(_w3!=='Seksiya') t2=t2.replace(/Seksiya/g,_w3).replace(/seksiya/g,_w3l).replace(/SEKSİYA/g,_w3u);
+P:8834 (P:8829-8836) | return t2; };
+P:8835 (P:8829-8836) | const _termOn = !(term.l2==='Kvartal'&&term.l3==='Seksiya');
+P:8836 (P:8829-8836) | const deepTT=(v)=>{ if(v==null||!_termOn) return v; if(typeof v==='string') return tt(v); if(Array.isArray(v)) return v.map(deepTT);
+P:8658 (P:8658) | fermalar:['Bağlar & Torpaq','Bağlar, kvartallar və onların sahəsi'],
+P:500 (P:500) | style="font-size:12.5px;color:#64748b;line-height:1.55;max-width:420px">Başlamaq üçün ilk kvartalı yaradın: yer və meyvə → cərgələr → seksiya → materiallar. Sonra əkmələri qeyd edib sahə işlərinə keçə bilərsiniz.</div>
+P:501 (P:501) | mily:inherit;margin-top:4px"><i data-lucide="plus" style="width:15px;height:15px"></i>İlk kvartalı yarat</button>
+P:674 (P:674) | <span style="font-size:12px;color:#9a3412">Seksiyasız — cərgə tam {{ landDetail.rowDetail.len }} boyunca, texnika dönüşü üçün boşluq yoxdur</span>
+P:603 (P:603) | ont-size:11px;color:#94a3b8;margin-bottom:6px">Cərgə qrupları — hər qrupun öz uzunluğu və seksiya sayı</div>
+P:670 (P:670) | 03em;margin-bottom:7px">SEKSİYA BÖLGÜSÜ <span style="color:#cbd5e1;font-weight:500">— hər seksiyanın sortları və ağac sayı</span></div>
+P:506 (P:506) | t:700">Sort tapıcı</span><span style="font-size:11.5px;color:#94a3b8">— sort seçin: hansı kvartalda, hansı cərgələrdə</span>
+P:13136 (P:13136) | 0]===rr[1]?(rr[0]+'-ci cərgədə'):(rr[0]+'–'+rr[1]+'-ci cərgələrdə')).join(', ')+'dir; siz kvartalı '+kvTotalRows+' cərgəyə endirirsiniz. '+(fully?('Bu əkmənin BÜTÜN cərgələri silinən hissəyə düşür — əkmə qeydi tamam SİLİ
+P:13140 (P:13140) | label:e.sort+' — '+((((prev.seksiyalar||[])[e.seksIdx])||{}).label||((e.seksIdx+1)+'-ci seksiya'))+' hədəfli əkmə: seksiya quruluşu dəyişir — yeni hədəf seçin
+P:14472 (P:14472) | ?('mayaya: '+Math.round(kgT)+' kq · '+this.fmt(Math.round(costT))+(_yKgT>0.004?(' · cavan kvartallarda +'+Math.round(_yKgT)+' kq (sərmayə)'):'')):'Maya tabında arxiv sezonu seçilib'),
+P:14475 (P:14475) | ilter(r=>r.stStr!=='məhsuldar').length; const yC=_yP.reduce((a2,y)=>a2+y.cost,0); return 'Kvartallar ('+kvRows.length+')'+(yN?(' · '+yN+' cavan — '+this.fmt(Math.round(yC))+' sərmayə'):' · hamısı məhsuldar'); })(),
+P:965 (P:965) | }" hint-placeholder-val="{{ false }}"><span style="color:#92400e;font-weight:700">· cavan kvartalda yığım var</span></sc-if></button>
+P:976 (P:976) | fbeb;border:1px solid #fde68a;border-radius:8px;padding:6px 9px">{{ kr.harvStr }} — cavan kvartalda ilk yığım: məhsuldar sayılsın?<button class="agri-ghost" onClick="{{ kr.matureGo }}" style="min-height:36px;border:1px s
+P:500 (P:500-501) | style="font-size:12.5px;color:#64748b;line-height:1.55;max-width:420px">Başlamaq üçün ilk kvartalı yaradın: yer və meyvə → cərgələr → seksiya → materiallar. Sonra əkmələri qeyd edib sahə işlərinə keçə bilərsiniz.</div>
+P:501 (P:500-501) | mily:inherit;margin-top:4px"><i data-lucide="plus" style="width:15px;height:15px"></i>İlk kvartalı yarat</button>
+P:13136 (P:13136-13140) | 0]===rr[1]?(rr[0]+'-ci cərgədə'):(rr[0]+'–'+rr[1]+'-ci cərgələrdə')).join(', ')+'dir; siz kvartalı '+kvTotalRows+' cərgəyə endirirsiniz. '+(fully?('Bu əkmənin BÜTÜN cərgələri silinən hissəyə düşür — əkmə qeydi tamam SİLİ
+P:13137 (P:13136-13140) | if(nSekI!==pSekI){
+P:13138 (P:13136-13140) | kvEk.filter(e=>e.seksIdx!=null).forEach(e=>{
+P:13139 (P:13136-13140) | items.push({ kind:'seks', ekId:e.id, choice:(e.seksIdx<nSekI?String(e.seksIdx):(nSekI>0?'0':'del')),
+P:13140 (P:13136-13140) | label:e.sort+' — '+((((prev.seksiyalar||[])[e.seksIdx])||{}).label||((e.seksIdx+1)+'-ci seksiya'))+' hədəfli əkmə: seksiya quruluşu dəyişir — yeni hədəf seçin

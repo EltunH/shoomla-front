@@ -53,6 +53,40 @@
 
 ## RESUME HERE (next session)
 
+SESSION 30 ENDED (2026-11-15, context past half, clean point): group F1 step 3 DONE and committed (F1a2 `7e5082f`,
+test fix `f365e02`, F1a3 `b55c6e0`, F1b `8fe2390`, F1c `ef17b3a`); group gate ROUND 1 FAIL 18:39:45-18:58:17 (about
+19 min), report `docs/inventory/gates/followups-f1.md`, scripts `scripts/parity/gate-followups-f1/`. Findings, nearly
+all docs: G-1 bug the five inventories are not in the guard row format (`| I-n | element | prototype | status | ref |`,
+`node scripts/check-inventory.mjs`: 36 / 36 / 20 / 16 / 20 problems; F1b `\|` in code spans splits cells; F1c I-7 `q`
+-> `deferred` Q139, F1c «Gate:» line indented; F1a3 I-1 needs P:1389); G-2 risk about 50 stale path:line refs (the
+report lists each correct line) + prototype refs F1a1 I-1 P:14232 -> P:16619, F1a2 I-5 P:674 -> P:10674; G-3 risk
+missing rows: row card material block `materials.rowShare.*` (deferred Q138), timeline structure note «· 2 seksiya»
+built by `src/mocks/parcelNotes.ts` (not Q138: file an AN or a MORNING_QUESTIONS question with a default), shell
+search and plantings KPI / list texts (deferred Q138); G-4 risk API_NEEDS: AN-144 and AN-175 need the term rule for
+the fw / cilame header, AN-183 still describes the timeline `crew [...]` list (point it at AN-190 `crewText`); G-5 risk
+`docs/questions/followups-f1.md:36, :120` say the timeline falls back to «Sahə işi» (P:10496 = lake rows; P:10732 has
+no fallback): add a correction; G-6 risk behaviour rows not live: F1c I-6 / table line 40 (no f5 Ziyan row: the f4 tree
+loss is the row), F1a2 line 47 (sezon@ has no plantings: use Quba / Şamaxı); nits G-7 (`useTerm` falls back only on
+null, the prototype also on a blank term P:8829: cheap fix `||` with a red test), G-8 (en singular term texts, keep
+listed), G-9 (stale `orchardsOf` comment `src/mocks/handlers/exports.ts:92-95`: remove). NEXT: fix G-1 .. G-6 (+ G-7,
+G-9), run `node scripts/check-inventory.mjs` on the drafts, then gate ROUND 2 (brief = only these fixes and what they
+touch), closeout if needed, move the five inventories to `docs/inventory/` as complete, one push, wiki ingest, report
+to the owner with the gate times (round 1 19 min). Pushed this session: the slices and this handoff (pre-push verify +
+e2e).
+
+SESSION 30 (2026-11-15): group F1 follow-ups, step 3 DONE, all red first. F1a2 `7e5082f` (land list subtitle, empty
+card, detail no-section value / row groups, row card G-10, sort finder, impact dialog, plantings season card with the
+term; `landTermList` 11; old-text tests seen red on the old code; «Bölgüsüz» key removed); test fix `f365e02`
+(`materialsFieldGroup` G-7 still clicked «Kvartallar (3)»: the pre-commit hook runs only staged tests, the full run found
+it); F1a3 `b55c6e0` (journal head / filter / search / split note / grouped detail / fw header with the term,
+`fieldWorkTermTexts` 5 + `fieldWorkExport` I-6); F1b `8fe2390` (stored crew text `crewText`, AN-190; the draft's
+P:10496 was the lake irrigation rows, the kvartal timeline is P:10730-10732 with no «Sahə işi» fallback;
+`fieldWorkCrewText` 5); F1c `ef17b3a` (mock `heldFarmsOf` in `src/mocks/session.ts` for exports, Ziyan and materials;
+seed S-1 Karbamid stocktake batch on f4; G-16 blank «Cərgə»; `scopeZiyanStock` 9; the double preview request is
+StrictMode dev-only, `findings.md`). Own live runs before / after at 1280 / 390 in `scripts/parity/s3-f1/out/`
+(term-list, term-fw, crew-app-after, crew-timeline, scope-app-after, scope-screens). Full unit 88 files 1459 passed;
+e2e 42/42 by hand 18:37. Group gate round 1 started 18:39 (`docs/inventory/gates/followups-f1.md`). Not pushed yet.
+
 SESSION 29 ENDED (2026-11-15, context at about half, clean point): group F1 follow-ups. Owner answers in
 `docs/questions/followups-f1.md`: all defaults (Q134 a, Q135 b, Q137 a, Q138 a = other modules' 133 texts in a later
 group F2, Q139 a = other finance mock reads in a later slice, Q140 a = proposed texts as written); Q136 «Çiləmə jurnalı

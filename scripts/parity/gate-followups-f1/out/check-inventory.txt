@@ -1,0 +1,124 @@
+== land-term-wizard-f1a1
+inventory: 36 problem(s)
+  land-term-wizard-f1a1.md: Status is «draft», not «complete»
+  land-term-wizard-f1a1.md: gate report docs/inventory/gates/followups-f1.md does not exist
+  land-term-wizard-f1a1.md: I-1: no prototype P:line
+  land-term-wizard-f1a1.md: I-1: status ««Tc redaktəsi»» is not one of built, coming-soon, api-need, deferred, n-a
+  land-term-wizard-f1a1.md: I-2: no prototype P:line
+  land-term-wizard-f1a1.md: I-2: status ««Tc yarat»» is not one of built, coming-soon, api-need, deferred, n-a
+  land-term-wizard-f1a1.md: I-3: no prototype P:line
+  land-term-wizard-f1a1.md: I-3: status ««Sc»» is not one of built, coming-soon, api-need, deferred, n-a
+  land-term-wizard-f1a1.md: I-4: no prototype P:line
+  land-term-wizard-f1a1.md: I-4: status ««Sc bölgüsü var»» is not one of built, coming-soon, api-need, deferred, n-a
+  land-term-wizard-f1a1.md: I-5: no prototype P:line
+  land-term-wizard-f1a1.md: I-5: status ««Sc — … qısa cərgə son S hissəsinə çatmır. … S bölgüsü olmadan 300 m cərgə də mümkündür.» («da / də» never after the term: vowel harmony)» is not one of built, coming-soon, api-need, deferred, n-a
+  land-term-wizard-f1a1.md: I-6: no prototype P:line
+  land-term-wizard-f1a1.md: I-6: status ««S bölgüsü yoxdur — hər cərgə tam uzunluğu boyunca gedir ({{length}} m-ə qədər).» (sentence start: «Sc bölgüsü»)» is not one of built, coming-soon, api-need, deferred, n-a
+  land-term-wizard-f1a1.md: I-7: no prototype P:line
+  land-term-wizard-f1a1.md: I-7: status ««Sc arası boşluq»» is not one of built, coming-soon, api-need, deferred, n-a
+  land-term-wizard-f1a1.md: I-8: no prototype P:line
+  land-term-wizard-f1a1.md: I-8: status ««… S uzunluğuna daxil deyil … 100 + 100 m S, 8 m ara …»» is not one of built, coming-soon, api-need, deferred, n-a
+  land-term-wizard-f1a1.md: I-9: no prototype P:line
+  land-term-wizard-f1a1.md: I-9: status ««{{n}} S · {{pieces}} m» (number + singular noun: no ending)» is not one of built, coming-soon, api-need, deferred, n-a
+  land-term-wizard-f1a1.md: I-10: no prototype P:line
+  land-term-wizard-f1a1.md: I-10: status ««… anker = 2 × S (bölgü yoxdursa 2), gripler = məftil sırası × S …»» is not one of built, coming-soon, api-need, deferred, n-a
+  land-term-wizard-f1a1.md: I-11: no prototype P:line
+  land-term-wizard-f1a1.md: I-11: status ««Tc qeydi yadda saxlanıldı, mülkiyyət məlumatı isə yox. …»» is not one of built, coming-soon, api-need, deferred, n-a
+  land-term-wizard-f1a1.md: I-12: no prototype P:line
+  land-term-wizard-f1a1.md: I-12: status ««Araya salanda sonrakı T nömrələri avtomatik yenilənir — …»» is not one of built, coming-soon, api-need, deferred, n-a
+  land-term-wizard-f1a1.md: I-13: no prototype P:line
+  land-term-wizard-f1a1.md: I-13: status ««… — bu T üçün burada dəyişə bilərsiniz.» (already no ending: term only)» is not one of built, coming-soon, api-need, deferred, n-a
+  land-term-wizard-f1a1.md: I-14: no prototype P:line
+== land-term-list-f1a2
+inventory: 36 problem(s)
+  land-term-list-f1a2.md: Status is «draft», not «complete»
+  land-term-list-f1a2.md: gate report docs/inventory/gates/followups-f1.md does not exist
+  land-term-list-f1a2.md: I-1: no prototype P:line
+  land-term-list-f1a2.md: I-1: status ««Bağlar, T siyahısı və sahələr»» is not one of built, coming-soon, api-need, deferred, n-a
+  land-term-list-f1a2.md: I-2: no prototype P:line
+  land-term-list-f1a2.md: I-2: status ««… Tc əlavə etmək və dəyişmək üçün …» (term only; base term, Q137 a)» is not one of built, coming-soon, api-need, deferred, n-a
+  land-term-list-f1a2.md: I-3: no prototype P:line
+  land-term-list-f1a2.md: I-3: status ««Başlamaq üçün ilk T qeydini yaradın: yer və meyvə → cərgələr → S → materiallar. …»» is not one of built, coming-soon, api-need, deferred, n-a
+  land-term-list-f1a2.md: I-4: no prototype P:line
+  land-term-list-f1a2.md: I-4: status ««Tc yarat»» is not one of built, coming-soon, api-need, deferred, n-a
+  land-term-list-f1a2.md: I-5: no prototype P:line
+  land-term-list-f1a2.md: I-5: status ««Sc bölgüsü yoxdur»» is not one of built, coming-soon, api-need, deferred, n-a
+  land-term-list-f1a2.md: I-6: no prototype P:line
+  land-term-list-f1a2.md: I-6: status ««… və S sayı»» is not one of built, coming-soon, api-need, deferred, n-a
+  land-term-list-f1a2.md: I-7: no prototype P:line
+  land-term-list-f1a2.md: I-7: status ««— hər S üzrə sortlar və ağac sayı»» is not one of built, coming-soon, api-need, deferred, n-a
+  land-term-list-f1a2.md: I-8: no prototype P:line
+  land-term-list-f1a2.md: I-8: status ««Sc bölgüsü yoxdur — cərgə tam {{length}} m boyunca, …»» is not one of built, coming-soon, api-need, deferred, n-a
+  land-term-list-f1a2.md: I-9: no prototype P:line
+  land-term-list-f1a2.md: I-9: status ««— sort seçin: hansı T, hansı cərgələr»» is not one of built, coming-soon, api-need, deferred, n-a
+  land-term-list-f1a2.md: I-10: no prototype P:line
+  land-term-list-f1a2.md: I-10: status ««… bu T üçün yeni cərgə sayı: {{rows}}. …» (rest unchanged)» is not one of built, coming-soon, api-need, deferred, n-a
+  land-term-list-f1a2.md: I-11: no prototype P:line
+  land-term-list-f1a2.md: I-11: status ««… S quruluşu dəyişir — yeni hədəf seçin»» is not one of built, coming-soon, api-need, deferred, n-a
+  land-term-list-f1a2.md: I-12: no prototype P:line
+  land-term-list-f1a2.md: I-12: status «« · cavan T üzrə +{{kg}} (sərmayə)»» is not one of built, coming-soon, api-need, deferred, n-a
+  land-term-list-f1a2.md: I-13: no prototype P:line
+  land-term-list-f1a2.md: I-13: status ««Tc: {{count}}»» is not one of built, coming-soon, api-need, deferred, n-a
+  land-term-list-f1a2.md: I-14: no prototype P:line
+== fieldwork-term-texts-f1a3
+inventory: 20 problem(s)
+  fieldwork-term-texts-f1a3.md: Status is «draft», not «complete»
+  fieldwork-term-texts-f1a3.md: gate report docs/inventory/gates/followups-f1.md does not exist
+  fieldwork-term-texts-f1a3.md: I-1: no prototype P:line
+  fieldwork-term-texts-f1a3.md: I-1: status ««Tc» / «Tc»» is not one of built, coming-soon, api-need, deferred, n-a
+  fieldwork-term-texts-f1a3.md: I-2: no prototype P:line
+  fieldwork-term-texts-f1a3.md: I-2: status ««Tc: hamısı» / «Tc: all»» is not one of built, coming-soon, api-need, deferred, n-a
+  fieldwork-term-texts-f1a3.md: I-3: no prototype P:line
+  fieldwork-term-texts-f1a3.md: I-3: status ««axtar: sənəd №, iş, T, briqada…» (term only) / «search: doc no., task, Tc, brigade…»» is not one of built, coming-soon, api-need, deferred, n-a
+  fieldwork-term-texts-f1a3.md: I-4: no prototype P:line
+  fieldwork-term-texts-f1a3.md: I-4: status ««cəmi {{total}} ÷ {{count}} T» (number + noun) / «total {{total}} ÷ {{count}} Tc»» is not one of built, coming-soon, api-need, deferred, n-a
+  fieldwork-term-texts-f1a3.md: I-5: no prototype P:line
+  fieldwork-term-texts-f1a3.md: I-5: status ««… {{count}} T arasında bölünüb — bu T üzrə əmək payı: {{share}}» / «… split over {{count}} Tc that day — this Tc's labour share: …»» is not one of built, coming-soon, api-need, deferred, n-a
+  fieldwork-term-texts-f1a3.md: I-6: no prototype P:line
+  fieldwork-term-texts-f1a3.md: I-6: status «the orchard term as typed (one orchard); base term under «Bütün bağlar» (Q137 a)» is not one of built, coming-soon, api-need, deferred, n-a
+  fieldwork-term-texts-f1a3.md: I-7: no prototype P:line
+  fieldwork-term-texts-f1a3.md: I-7: status «base term» is not one of built, coming-soon, api-need, deferred, n-a
+  fieldwork-term-texts-f1a3.md: I-8: no prototype P:line
+  fieldwork-term-texts-f1a3.md: I-8: status «n-a until built (rule recorded in AN-175)» is not one of built, coming-soon, api-need, deferred, n-a
+  fieldwork-term-texts-f1a3.md: I-9: no prototype P:line
+  fieldwork-term-texts-f1a3.md: I-9: status «-» is not one of built, coming-soon, api-need, deferred, n-a
+== fieldwork-crew-text-f1b
+inventory: 16 problem(s)
+  fieldwork-crew-text-f1b.md: Status is «draft», not «complete»
+  fieldwork-crew-text-f1b.md: gate report docs/inventory/gates/followups-f1.md does not exist
+  fieldwork-crew-text-f1b.md: I-1: status «every journal / detail read carries it; mock list, detail, create, complete, cancel responses» is not one of built, coming-soon, api-need, deferred, n-a
+  fieldwork-crew-text-f1b.md: I-2: status «`entry.crewText` as it is» is not one of built, coming-soon, api-need, deferred, n-a
+  fieldwork-crew-text-f1b.md: I-3: no prototype P:line
+  fieldwork-crew-text-f1b.md: I-3: status «matches `entry.crewText` («+» form)» is not one of built, coming-soon, api-need, deferred, n-a
+  fieldwork-crew-text-f1b.md: I-4: status «`entry.crewText`» is not one of built, coming-soon, api-need, deferred, n-a
+  fieldwork-crew-text-f1b.md: I-5: status «`entry.crewText`» is not one of built, coming-soon, api-need, deferred, n-a
+  fieldwork-crew-text-f1b.md: I-6: status «\» is not one of built, coming-soon, api-need, deferred, n-a
+  fieldwork-crew-text-f1b.md: I-7: no prototype P:line
+  fieldwork-crew-text-f1b.md: I-7: status «\» is not one of built, coming-soon, api-need, deferred, n-a
+  fieldwork-crew-text-f1b.md: I-8: no prototype P:line
+  fieldwork-crew-text-f1b.md: I-8: status «dead code removed in the same commit; i18n parity» is not one of built, coming-soon, api-need, deferred, n-a
+  fieldwork-crew-text-f1b.md: I-9: status «`entry.crewText`» is not one of built, coming-soon, api-need, deferred, n-a
+  fieldwork-crew-text-f1b.md: I-10: no prototype P:line
+  fieldwork-crew-text-f1b.md: I-10: status «updated» is not one of built, coming-soon, api-need, deferred, n-a
+== scope-ziyan-stock-f1c
+inventory: 20 problem(s)
+  scope-ziyan-stock-f1c.md: Status is «draft», not «complete»
+  scope-ziyan-stock-f1c.md: no «Gate:» line
+  scope-ziyan-stock-f1c.md: I-1: no prototype P:line
+  scope-ziyan-stock-f1c.md: I-1: «built» needs a reference like /^(\S+\.(?:tsx?|json|css)):(\d+)/, got «»
+  scope-ziyan-stock-f1c.md: I-2: no prototype P:line
+  scope-ziyan-stock-f1c.md: I-2: «built» needs a reference like /^(\S+\.(?:tsx?|json|css)):(\d+)/, got «»
+  scope-ziyan-stock-f1c.md: I-3: no prototype P:line
+  scope-ziyan-stock-f1c.md: I-3: «built» needs a reference like /^(\S+\.(?:tsx?|json|css)):(\d+)/, got «»
+  scope-ziyan-stock-f1c.md: I-4: no prototype P:line
+  scope-ziyan-stock-f1c.md: I-4: «built» needs a reference like /^(\S+\.(?:tsx?|json|css)):(\d+)/, got «»
+  scope-ziyan-stock-f1c.md: I-5: no prototype P:line
+  scope-ziyan-stock-f1c.md: I-5: «built» needs a reference like /^(\S+\.(?:tsx?|json|css)):(\d+)/, got «»
+  scope-ziyan-stock-f1c.md: I-6: no prototype P:line
+  scope-ziyan-stock-f1c.md: I-6: «built» needs a reference like /^(\S+\.(?:tsx?|json|css)):(\d+)/, got «»
+  scope-ziyan-stock-f1c.md: I-7: no prototype P:line
+  scope-ziyan-stock-f1c.md: I-7: status «q» is not one of built, coming-soon, api-need, deferred, n-a
+  scope-ziyan-stock-f1c.md: I-8: no prototype P:line
+  scope-ziyan-stock-f1c.md: I-8: status «\» is not one of built, coming-soon, api-need, deferred, n-a
+  scope-ziyan-stock-f1c.md: I-9: no prototype P:line
+  scope-ziyan-stock-f1c.md: I-9: «built» needs a reference like /^(\S+\.(?:tsx?|json|css)):(\d+)/, got «»
