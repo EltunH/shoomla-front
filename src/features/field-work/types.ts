@@ -115,6 +115,8 @@ export type CompleteRequest = {
     treesOverride?: number;
   };
   solutionMilli?: number;
+  /** Tanks of the spray: the per-tank hint, and stored for the detail's dose line (P:15242 `tankN`, AN-163). */
+  tankCount?: number;
   doseReason?: string;
   belowNormReason?: string;
   /** A split variety is marked «yığım bitdi» (AN-76): reason ≥ 3. */
@@ -153,7 +155,7 @@ export type WaterRequest = {
 };
 
 /**
- * POST /v1/work-entries/{id}/complete-preview (AN-57, AN-61, AN-64, AN-66); `tankCount` only feeds the per-tank hint,
+ * POST /v1/work-entries/{id}/complete-preview (AN-57, AN-61, AN-64, AN-66); `tankCount` feeds the per-tank hint,
  * `machineHoursMilli` the hourly driver pay.
  */
 export type CompletePreviewRequest = Pick<
@@ -163,8 +165,9 @@ export type CompletePreviewRequest = Pick<
   | 'harvest'
   | 'materials'
   | 'solutionMilli'
+  | 'tankCount'
   | 'piece'
   | 'fuel'
   | 'machineHoursMilli'
-> & { tankCount?: number };
+>;
 export type PlanDayOver = NonNullable<z.infer<typeof planPreviewSchema>['dayOver']>;

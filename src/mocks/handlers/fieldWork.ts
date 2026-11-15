@@ -205,6 +205,7 @@ const completeBody = z.object({
     })
     .optional(),
   solutionMilli: z.number().int().min(0).optional(),
+  tankCount: z.number().int().min(0).optional(),
   doseReason: z.string().optional(),
   belowNormReason: z.string().optional(),
   harvestDoneReason: z.string().optional(),
@@ -222,18 +223,17 @@ const completeBody = z.object({
   fuel: z.object({ tankId: z.string(), litresMilli: z.number().int().min(1) }).optional(),
   water: z.object({ lakeId: z.string().nullable(), hoursMilli: z.number().int() }).optional(),
 });
-const previewCompleteBody = completeBody
-  .pick({
-    farmId: true,
-    actualMilli: true,
-    harvest: true,
-    materials: true,
-    solutionMilli: true,
-    piece: true,
-    fuel: true,
-    machineHoursMilli: true,
-  })
-  .extend({ tankCount: z.number().int().min(0).optional() });
+const previewCompleteBody = completeBody.pick({
+  farmId: true,
+  actualMilli: true,
+  harvest: true,
+  materials: true,
+  solutionMilli: true,
+  tankCount: true,
+  piece: true,
+  fuel: true,
+  machineHoursMilli: true,
+});
 const phiResolutionBody = z.object({ farmId: z.string(), reason: z.string() });
 const cancelBody = z.object({ farmId: z.string(), reason: z.string().trim().min(3) });
 const waterBody = z.object({
@@ -548,9 +548,13 @@ function afterLockViolation(body: z.infer<typeof planBody>) {
   return null;
 }
 
-/** Output per head of an entry, unit × 1000 (R-27: head count includes named monthly staff). */
+/** Head count of an entry (R-27: includes named monthly staff). */
+const headsOf = (entry: Pick<WorkEntry, 'crew' | 'staffIds'>) =>
+  entry.crew.reduce((sum, line) => sum + line.headcount, 0) + entry.staffIds.length;
+
+/** Output per head of an entry, unit × 1000. */
 const perHead = (entry: Pick<WorkEntry, 'crew' | 'staffIds'>, actualMilli: number) => {
-  const heads = entry.crew.reduce((sum, line) => sum + line.headcount, 0) + entry.staffIds.length;
+  const heads = headsOf(entry);
   return heads > 0 ? Math.floor(actualMilli / heads) : 0;
 };
 
@@ -579,6 +583,37 @@ function normCheck(entry: WorkEntry, actualMilli: number) {
     belowNorm: actualPerHeadMilli * 5 < median * 4,
     medianMilli: median,
     actualPerHeadMilli,
+    sampleCount: samples.length,
+  };
+}
+
+/**
+ * The below-norm figures stored with the reason (P:15242 `normaAlti`, AN-163, inferred): totals over the heads, the
+ * shortfall never negative, its % of the norm (0 when the norm is 0). The mock has no hand-set norm: always the median.
+ */
+function belowNormOf(
+  entry: WorkEntry,
+  norm: NonNullable<ReturnType<typeof normCheck>>,
+  actualMilli: number,
+  reason: string,
+): NonNullable<WorkEntry['belowNorm']> {
+  const heads = headsOf(entry);
+  const taskType = taskOf(entry.taskTypeId, entry.farmId);
+  const normTotalMilli = norm.medianMilli * heads;
+  const perHeadShort = Math.max(0, norm.medianMilli - norm.actualPerHeadMilli);
+  return {
+    reason,
+    heads,
+    unit: taskType?.unit ?? '',
+    isHarvest: taskType?.systemKey === 'HARVEST',
+    normPerHeadMilli: norm.medianMilli,
+    actualPerHeadMilli: norm.actualPerHeadMilli,
+    normTotalMilli,
+    actualTotalMilli: heads > 0 ? actualMilli : 0,
+    shortfallMilli: heads > 0 ? Math.max(0, normTotalMilli - actualMilli) : perHeadShort,
+    shortfallPct: norm.medianMilli > 0 ? Math.round((perHeadShort * 100) / norm.medianMilli) : 0,
+    source: 'MEDIAN',
+    sampleCount: norm.sampleCount,
   };
 }
 
@@ -1140,7 +1175,7 @@ export const fieldWorkHandlers = [
         'Material use differs from the recommendation: a reason is required',
       );
     }
-    const figures = materialFigures(found, { ...body.data, materials });
+    const figures = materialFigures(found, { ...body.data, materials }, body.data.tankCount);
     if (figures.invalid) {
       return apiError(422, 'VALIDATION', 'Unknown material or batch', { rule: '3.10.5-fk' });
     }
@@ -1258,10 +1293,36 @@ export const fieldWorkHandlers = [
       solutionMilli: body.data.solutionMilli ?? null,
       note: body.data.note?.trim() || null,
       noMaterialReason: materials.length ? null : body.data.noMaterialReason?.trim() || null,
+      // The materials off the norm with their figures (P:15242 `dozaKen.items`; AN-163, inferred).
       doseDeviation: figures.dose?.deviation
-        ? { reason: body.data.doseReason?.trim() ?? '' }
+        ? {
+            reason: body.data.doseReason?.trim() ?? '',
+            limitPct: figures.dose.thresholdPct,
+            tankCount: body.data.tankCount ?? 0,
+            items: figures.dose.rows.flatMap((row) =>
+              row.check === 'DEVIATION' &&
+              row.normMilli !== null &&
+              row.actualMilli !== null &&
+              row.deviationPct !== null
+                ? [
+                    {
+                      materialName:
+                        db.stockBatches.find((batch) => batch.id === row.batchId)?.materialName ??
+                        '',
+                      doseUnit: row.doseUnit,
+                      actualMilli: row.actualMilli,
+                      normMilli: row.normMilli,
+                      deviationPct: row.deviationPct,
+                    },
+                  ]
+                : [],
+            ),
+          }
         : null,
-      belowNorm: norm?.belowNorm ? { reason: body.data.belowNormReason?.trim() ?? '' } : null,
+      belowNorm:
+        norm?.belowNorm && fact !== undefined
+          ? belowNormOf(found, norm, fact, body.data.belowNormReason?.trim() ?? '')
+          : null,
       phi: phi && {
         reason: body.data.phiReason?.trim() ?? '',
         materialName: phi.materialName,

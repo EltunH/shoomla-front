@@ -134,6 +134,51 @@ const fullSizeSchema = z.object({
 /** Who did a write and when (AN-162, inferred). */
 const stampSchema = z.object({ name: z.string(), at: z.string() });
 
+/** Label dose norm unit of a preparation (backend `dose_unit`, PLAN-materials M-b). */
+export const doseUnitSchema = z.enum(['ML_PER_100L', 'G_PER_100L', 'L_PER_HA', 'KG_PER_HA']);
+
+/**
+ * Below-norm figures stored at completion (P:15242 `normaAlti`, P:15332-15357; AN-163, inferred): heads (the stored
+ * head count, else the crew's), per-head norm and fact, their totals, the shortfall and its whole percent (0 when the
+ * norm is 0), all unit × 1000 and the backend's. A legacy flag carries the reason only (P:4620 `detailNormNums`).
+ */
+const belowNormSchema = z.union([
+  z.object({
+    reason: z.string(),
+    heads: z.number().int(),
+    unit: z.string(),
+    isHarvest: z.boolean(),
+    normPerHeadMilli: z.number().int(),
+    actualPerHeadMilli: z.number().int(),
+    normTotalMilli: z.number().int(),
+    actualTotalMilli: z.number().int(),
+    shortfallMilli: z.number().int(),
+    shortfallPct: z.number().int(),
+    source: z.enum(['MANUAL', 'MEDIAN']),
+    sampleCount: z.number().int(),
+  }),
+  z.object({ reason: z.string() }),
+]);
+
+/**
+ * Dose deviation stored at completion (P:15242 `dozaKen`, `tankN`; AN-163, inferred): the farm's limit, the tank count
+ * (0 = none) and the materials off the norm with the fact and the norm in the norm's unit × 1000 and the signed %.
+ */
+const doseDeviationSchema = z.object({
+  reason: z.string(),
+  limitPct: z.number().int(),
+  tankCount: z.number().int(),
+  items: z.array(
+    z.object({
+      materialName: z.string(),
+      doseUnit: doseUnitSchema.nullable(),
+      actualMilli: z.number().int(),
+      normMilli: z.number().int(),
+      deviationPct: z.number().int(),
+    }),
+  ),
+});
+
 /**
  * One journal line (`Sİ-№`). List and detail share this shape until openapi.json (AN-55); names are (inferred) from
  * the columns in 3.06 (S6:27) except where PLAN-field-work names them.
@@ -207,8 +252,8 @@ export const workEntrySchema = z.object({
   solutionMilli: z.number().int().nullable(),
   note: z.string().nullable(),
   noMaterialReason: z.string().nullable(),
-  belowNorm: z.object({ reason: z.string() }).nullable(),
-  doseDeviation: z.object({ reason: z.string() }).nullable(),
+  belowNorm: belowNormSchema.nullable(),
+  doseDeviation: doseDeviationSchema.nullable(),
   /**
    * Harvest before a preparation's waiting time ended (R-30), stored with the reason; `resolved` = the Sahib marked the
    * lot handled, so sales stop warning (P:15123-15132). NOT IN BACKEND YET (AN-72, AN-73).
@@ -358,9 +403,6 @@ export const planPreviewSchema = z.object({
     }),
   ),
 });
-
-/** Label dose norm unit of a preparation (backend `dose_unit`, PLAN-materials M-b). */
-export const doseUnitSchema = z.enum(['ML_PER_100L', 'G_PER_100L', 'L_PER_HA', 'KG_PER_HA']);
 
 /**
  * `GET /v1/materials/batches?farmId&state=IN_STOCK` (PLAN-materials M-k): batches with stock left, in FIFO order

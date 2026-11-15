@@ -9,6 +9,7 @@ import {
   TriangleAlert,
   X,
 } from 'lucide-react';
+import type { TFunction } from 'i18next';
 import type { MouseEvent, ReactNode } from 'react';
 import type { JournalView } from '../journalView';
 import { useTranslation } from 'react-i18next';
@@ -17,7 +18,7 @@ import { formatDate, formatMoney, formatQuantity } from '@/shared/lib/format';
 import { Badge, ErrorState, ListSkeleton } from '@/shared/ui';
 import { useJournalQuery, useJournalTotalQuery } from '../api/useFieldWorkQueries';
 import { factSearchText, factText } from '../fact';
-import { formatRate, formatRows, STATUS_TONE } from '../format';
+import { formatFigure, formatRate, formatRows, signedPct, STATUS_TONE } from '../format';
 import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
 import type { JournalFilters, TaskType, WorkEntry } from '../types';
 import { isDone, needsWaterFact, waterLine } from '../water';
@@ -372,18 +373,14 @@ export function JournalCard({
                             <FlagChip
                               icon={<TrendingDown aria-hidden className="size-[11px]" />}
                               label={t('fieldWork.flags.belowNorm')}
-                              title={t('fieldWork.flags.reason', {
-                                reason: entry.belowNorm.reason,
-                              })}
+                              title={belowNormTip(entry.belowNorm, t)}
                             />
                           )}
                           {entry.doseDeviation && (
                             <FlagChip
                               icon={<Droplets aria-hidden className="size-[11px]" />}
                               label={t('fieldWork.flags.dose')}
-                              title={t('fieldWork.flags.reason', {
-                                reason: entry.doseDeviation.reason,
-                              })}
+                              title={doseTip(entry.doseDeviation, t)}
                             />
                           )}
                           {entry.phi && (
@@ -471,6 +468,40 @@ export function JournalCard({
     </section>
   );
 }
+
+/**
+ * «norma altı» chip title (P:11045-11046): the backend's totals rounded to 0.1, the unit after the norm only; per head
+ * without a head count (raw figures); a flag without figures names the reason only (AN-163).
+ */
+function belowNormTip(belowNorm: NonNullable<WorkEntry['belowNorm']>, t: TFunction) {
+  const reason = belowNorm.reason || '—';
+  if (!('heads' in belowNorm)) return t('fieldWork.flags.belowNormTipBare', { reason });
+  const shortfall = formatFigure(belowNorm.shortfallMilli, null);
+  return belowNorm.heads > 0
+    ? t('fieldWork.flags.belowNormTip', {
+        heads: t('fieldWork.people', { count: belowNorm.heads }),
+        norm: formatFigure(belowNorm.normTotalMilli, belowNorm.unit),
+        actual: formatFigure(belowNorm.actualTotalMilli, null),
+        shortfall,
+        reason,
+      })
+    : t('fieldWork.flags.belowNormTipPerHead', {
+        norm: formatFigure(belowNorm.normPerHeadMilli, belowNorm.unit, 2),
+        actual: formatFigure(belowNorm.actualPerHeadMilli, null, 2),
+        shortfall,
+        reason,
+      });
+}
+
+/** «doza kənarı» chip title (P:11048): each material off the norm with its signed %, then the reason. */
+const doseTip = (dose: NonNullable<WorkEntry['doseDeviation']>, t: TFunction) =>
+  t('fieldWork.flags.doseTip', {
+    limit: dose.limitPct,
+    items: dose.items
+      .map((item) => `${item.materialName} ${signedPct(item.deviationPct)}`)
+      .join(', '),
+    reason: dose.reason || '—',
+  });
 
 function FlagChip({ icon, label, title }: { icon: ReactNode; label: string; title: string }) {
   return (

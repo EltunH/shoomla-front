@@ -1100,7 +1100,10 @@
       "phiTipResolved": "PHI: «{{name}}» {{sprayed}}-də vurulub — təhlükəsiz yığım {{safe}}-dən · HƏLL EDİLDİ: {{resolved}}",
       "belowNorm": "norma altı",
       "dose": "doza kənarı",
-      "reason": "Səbəb: {{reason}}"
+      "belowNormTip": "{{heads}} norma ilə {{norm}} etməli idi, edib {{actual}} — {{shortfall}} az. Səbəb: {{reason}}",
+      "belowNormTipPerHead": "Norma (adambaşı): {{norm}} · fakt: {{actual}} — {{shortfall}} az. Səbəb: {{reason}}",
+      "belowNormTipBare": "Norma altı. Səbəb: {{reason}}",
+      "doseTip": "Doza kənarı (±{{limit}}%): {{items}} · səbəb: {{reason}}"
     },
     "outcome": {
       "COMPLETED": "Baxıldı",
@@ -1184,6 +1187,29 @@
       "grouped": "Bu iş həmin gün {{count}} kvartala bölünüb — bu kvartalın əmək payı: {{share}}",
       "belowNorm": "NƏTİCƏ NORMADAN AŞAĞIDIR",
       "reasonAtComplete": "Səbəb (tamamlayanda yazılıb):",
+      "norm": {
+        "heads": "İşləyən işçi sayı:",
+        "shouldHarvest": "Yığmalı idilər — norma ilə ({{heads}} × {{norm}}):",
+        "shouldWork": "Görməli idilər — norma ilə ({{heads}} × {{norm}}):",
+        "actualHarvest": "Faktiki yığıblar:",
+        "actualWork": "Faktiki görüblər:",
+        "perHeadNorm": "Norma — adambaşı (son işlərin ortalaması):",
+        "perHeadHarvest": "Faktiki yığılıb — adambaşı:",
+        "perHeadWork": "Faktiki — adambaşı:",
+        "shortfall": "Normadan az:",
+        "shortfallPct": "{{value}} — yəni {{pct}}% az",
+        "source": "Norma haradan:",
+        "sourceMANUAL": "reyestrdə əl ilə təyin edilib",
+        "sourceMEDIAN": "son qeydlərin medianı",
+        "sourceMEDIANCount": "son qeydlərin medianı ({{count}} qeyd)",
+        "noReason": "— səbəb yazılmayıb"
+      },
+      "dose": {
+        "line": "Doza kənarı (±{{limit}}% hədd): {{items}} · səbəb: {{reason}}{{solution}}",
+        "item": "{{name}} — fakt {{actual}} vs norma {{norm}} ({{pct}})",
+        "solution": " · işçi məhlul {{litres}}",
+        "tanks": " · {{count}} çən"
+      },
       "materials": "MATERİAL SƏRFİ",
       "materialLine": "{{name}} — {{quantity}}",
       "machineTitle": "TEXNİKA",

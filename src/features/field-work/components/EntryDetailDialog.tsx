@@ -1,5 +1,6 @@
 import { Check, Droplets, Leaf, ShieldAlert, Split, Tractor, TrendingDown } from 'lucide-react';
 import { useIsMutating } from '@tanstack/react-query';
+import type { TFunction } from 'i18next';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
@@ -7,7 +8,7 @@ import { factText } from '../fact';
 import { PiecePayBlock } from './PiecePayBlock';
 import { formatDate, formatDateTime, formatMoney, formatQuantity } from '@/shared/lib/format';
 import { Badge, Button, Modal } from '@/shared/ui';
-import { formatRate, formatRows, STATUS_TONE } from '../format';
+import { formatFigure, formatRate, formatRows, signedPct, STATUS_TONE } from '../format';
 import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
 import type { WorkEntry } from '../types';
 import { EntryPhiBlock } from './EntryPhiBlock';
@@ -265,26 +266,125 @@ export function EntryDetailDialog({
           ))}
         </div>
       )}
-      {entry.belowNorm && (
-        <div className="mt-3 rounded-[10px] border border-warning-border bg-warning-tint px-3 py-[10px]">
-          <p className="mb-2 flex items-center gap-2 text-[11px] font-extrabold tracking-[0.04em] text-warning-strong">
-            <TrendingDown aria-hidden className="size-[14px] text-warning" />
-            {t('fieldWork.detail.belowNorm')}
-          </p>
-          <p className="border-t border-dashed border-warning-border pt-[7px] text-compact text-warning-strong">
-            <span className="font-bold">{t('fieldWork.detail.reasonAtComplete')}</span>{' '}
-            {entry.belowNorm.reason}
-          </p>
-        </div>
-      )}
+      {entry.belowNorm && <BelowNormBox belowNorm={entry.belowNorm} />}
       {entry.doseDeviation && (
-        <p className="mt-3 flex items-start gap-2 rounded-[10px] border border-warning-border bg-warning-tint px-3 py-[10px] text-label text-warning-strong">
+        <p className="mt-3 flex items-start gap-2 rounded-[10px] border border-warning-border bg-warning-tint px-3 py-[10px] text-label leading-normal text-warning-strong">
           <Droplets aria-hidden className="mt-px size-[14px] shrink-0 text-warning" />
-          {t('fieldWork.flags.reason', { reason: entry.doseDeviation.reason })}
+          <span className="tnum">{doseText(entry.doseDeviation, entry.solutionMilli, t)}</span>
         </p>
       )}
     </Modal>
   );
+}
+
+/**
+ * «NƏTİCƏ NORMADAN AŞAĞIDIR» (P:4617-4629, P:15332-15357): the backend's figures row by row, rounded to 0.1; per head
+ * when the line has no head count; title and reason only for a flag without figures (AN-163).
+ */
+function BelowNormBox({ belowNorm }: { belowNorm: NonNullable<WorkEntry['belowNorm']> }) {
+  const { t } = useTranslation();
+  const rows: [string, string][] = [];
+  if ('heads' in belowNorm) {
+    const { heads, unit, isHarvest } = belowNorm;
+    const kind = isHarvest ? 'Harvest' : 'Work';
+    const shortfall = (milli: number) => {
+      const value = formatFigure(milli, unit);
+      return belowNorm.shortfallPct > 0
+        ? t('fieldWork.detail.norm.shortfallPct', { value, pct: belowNorm.shortfallPct })
+        : value;
+    };
+    if (heads > 0) {
+      const people = t('fieldWork.people', { count: heads });
+      rows.push(
+        [t('fieldWork.detail.norm.heads'), people],
+        [
+          t(`fieldWork.detail.norm.should${kind}`, {
+            heads: people,
+            norm: formatFigure(belowNorm.normPerHeadMilli, unit),
+          }),
+          formatFigure(belowNorm.normTotalMilli, unit),
+        ],
+        [t(`fieldWork.detail.norm.actual${kind}`), formatFigure(belowNorm.actualTotalMilli, unit)],
+        [t('fieldWork.detail.norm.shortfall'), shortfall(belowNorm.shortfallMilli)],
+      );
+    } else {
+      rows.push(
+        [t('fieldWork.detail.norm.perHeadNorm'), formatFigure(belowNorm.normPerHeadMilli, unit)],
+        [
+          t(`fieldWork.detail.norm.perHead${kind}`),
+          formatFigure(belowNorm.actualPerHeadMilli, unit),
+        ],
+        [t('fieldWork.detail.norm.shortfall'), shortfall(belowNorm.shortfallMilli)],
+      );
+    }
+    rows.push([
+      t('fieldWork.detail.norm.source'),
+      belowNorm.source === 'MEDIAN' && belowNorm.sampleCount > 0
+        ? t('fieldWork.detail.norm.sourceMEDIANCount', { count: belowNorm.sampleCount })
+        : t(`fieldWork.detail.norm.source${belowNorm.source}`),
+    ]);
+  }
+  return (
+    <div className="mt-3 rounded-[10px] border border-warning-border bg-warning-tint px-3 py-[10px]">
+      <p className="mb-2 flex items-center gap-2 text-[11px] font-extrabold tracking-[0.04em] text-warning-strong">
+        <TrendingDown aria-hidden className="size-[14px] text-warning" />
+        {t('fieldWork.detail.belowNorm')}
+      </p>
+      {rows.length > 0 && (
+        <dl className="mb-2 flex flex-col gap-[5px]">
+          {rows.map(([label, value]) => (
+            <div
+              key={label}
+              className="flex justify-between gap-3 text-compact leading-[1.45] text-warning-strong"
+            >
+              <dt>{label}</dt>
+              <dd className="font-bold whitespace-nowrap text-warning-ink tnum">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      <p className="border-t border-dashed border-warning-border pt-[7px] text-compact leading-[1.45] text-warning-strong">
+        <span className="font-bold">{t('fieldWork.detail.reasonAtComplete')}</span>{' '}
+        <span className="text-warning-ink">
+          {belowNorm.reason || t('fieldWork.detail.norm.noReason')}
+        </span>
+      </p>
+    </div>
+  );
+}
+
+/** The dose line (P:4630-4632, P:15358-15359): the materials off the norm, the reason, the solution and tanks. */
+function doseText(
+  dose: NonNullable<WorkEntry['doseDeviation']>,
+  solutionMilli: number | null,
+  t: TFunction,
+) {
+  const items = dose.items
+    .map((item) =>
+      t('fieldWork.detail.dose.item', {
+        name: item.materialName,
+        actual: formatFigure(item.actualMilli, null, 2),
+        norm: formatFigure(
+          item.normMilli,
+          item.doseUnit && t(`fieldWork.doseUnit.${item.doseUnit}`),
+          2,
+        ),
+        pct: signedPct(item.deviationPct),
+      }),
+    )
+    .join('; ');
+  // The tank count only inside the solution text (P:15359).
+  const solution =
+    solutionMilli !== null && solutionMilli > 0
+      ? t('fieldWork.detail.dose.solution', { litres: formatFigure(solutionMilli, 'L', 2) }) +
+        (dose.tankCount > 0 ? t('fieldWork.detail.dose.tanks', { count: dose.tankCount }) : '')
+      : '';
+  return t('fieldWork.detail.dose.line', {
+    limit: dose.limitPct,
+    items: items || '—',
+    reason: dose.reason || '—',
+    solution,
+  });
 }
 
 /**

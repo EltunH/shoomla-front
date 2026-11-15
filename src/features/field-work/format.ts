@@ -1,5 +1,5 @@
 import { formatRowRanges } from '@/features/plantings';
-import { formatNumber } from '@/shared/lib/format';
+import { formatNumber, formatUpTo } from '@/shared/lib/format';
 import { ROW_RANGE } from './schemas';
 import type { WorkEntry, WorkStatus } from './types';
 
@@ -68,6 +68,18 @@ export function daysBefore(iso: string, today: string): number {
 export function formatRate(qepik: number): string {
   return formatNumber(qepik / QEPIK_PER_MANAT);
 }
+
+/** A signed whole percent as the prototype prints it: «+25%», «-50%», «0%» (P:15359 `pct>0?'+':''`). */
+export const signedPct = (pct: number) => `${pct > 0 ? '+' : ''}${String(pct)}%`;
+
+/**
+ * A backend figure (unit × 1000) with up to `digits` decimals: 1 for the norm rows and totals (prototype `_r1`, `_rr`,
+ * P:15341, P:11045), 2 for raw per-head and dose figures; with its unit when given.
+ */
+export const formatFigure = (milli: number, unit: string | null, digits: 1 | 2 = 1) => {
+  const value = formatUpTo(milli / MILLI, digits);
+  return unit ? `${value} ${unit}` : value;
+};
 
 /** «1–10, 15»: the row ranges of a line. */
 export const formatRows = (rowRanges: WorkEntry['rowRanges']) => formatRowRanges(rowRanges ?? []);

@@ -182,6 +182,8 @@ test('a spray spends from a batch: stock sum and dose deviation come from the ba
     within(dialog).getByLabelText(t('fieldWork.dose.solution'), { exact: false }),
     '1000',
   );
+  // The tank count goes with the completion, so the detail's dose line names it (P:15242 `tankN`, B19b B-18).
+  await user.type(within(dialog).getByLabelText(t('fieldWork.dose.tanks'), { exact: false }), '4');
   expect(
     await within(dialog).findByText(t('fieldWork.dose.threshold', { pct: 20 })),
   ).toBeInTheDocument();
@@ -203,6 +205,9 @@ test('a spray spends from a batch: stock sum and dose deviation come from the ba
     expect(within(rowOf('Sİ-014')).getByText(t('fieldWork.status.COMPLETED'))).toBeInTheDocument(),
   );
   expect(within(rowOf('Sİ-014')).getByText(t('fieldWork.flags.dose'))).toBeInTheDocument();
+  expect(db.workEntries.find((entry) => entry.docNo === 'Sİ-014')?.doseDeviation).toMatchObject({
+    tankCount: 4,
+  });
 });
 
 test('piece pay: the plan keeps a rate per task, completion pays trees × rate from the backend', async () => {

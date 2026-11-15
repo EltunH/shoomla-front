@@ -29,7 +29,15 @@ import {
   useFuelTankOptionsQuery,
   useStockBatchesQuery,
 } from '../api/useFieldWorkQueries';
-import { formatRate, formatRows, GRAM_PER_KG, MILLI, parseRowList, toScaled } from '../format';
+import {
+  formatRate,
+  formatRows,
+  GRAM_PER_KG,
+  MILLI,
+  parseRowList,
+  signedPct,
+  toScaled,
+} from '../format';
 import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
 import { NO_LAKE, useLakeChoice } from '../hooks/useLakeChoice';
 import { completeFormSchema, isDecimal } from '../schemas';
@@ -99,7 +107,6 @@ const DOSE_TONE: Record<DoseRow['check'], string> = {
   UNIT_MISMATCH: 'text-subtle',
   NO_AREA: 'text-subtle',
 };
-const signedPct = (pct: number) => `${pct > 0 ? '+' : ''}${String(pct)}%`;
 
 /**
  * F2 «İşi tamamla — axşam faktı» (FIELD_WORK_SPEC 3.2): fact, observation outcome, harvest split, material lines by
@@ -746,6 +753,8 @@ export function CompleteDialog({
       ...(needsMaterial && !isMaterialGateOpen && solutionMilli !== undefined
         ? { solutionMilli }
         : {}),
+      // The tank count is stored for the detail's dose line (P:15242 `tankN`, AN-163).
+      ...(needsMaterial && !isMaterialGateOpen && tankCount !== undefined ? { tankCount } : {}),
       ...(!isMaterialGateOpen && needsDoseReason ? { doseReason: values.doseReason.trim() } : {}),
       ...(needsNormReason ? { belowNormReason: values.belowNormReason.trim() } : {}),
       ...(needsDoneReason ? { harvestDoneReason: values.harvestDoneReason.trim() } : {}),

@@ -172,42 +172,12 @@ export function splitEvenly(total: number, parts: number): number[] {
   return Array.from({ length: parts }, (_, index) => base + (index < rest ? 1 : 0));
 }
 
-/** Below-norm figures (AN-163, inferred, draft fieldwork-norm-dose-b19b): every product and % is the backend's. */
-type NormFigures = {
-  heads: number;
-  unit: string;
-  isHarvest: boolean;
-  normPerHeadMilli: number;
-  actualPerHeadMilli: number;
-  normTotalMilli: number;
-  actualTotalMilli: number;
-  shortfallMilli: number;
-  shortfallPct: number;
-  source: 'MANUAL' | 'MEDIAN';
-  sampleCount: number;
-};
-/** Dose deviation figures (AN-163, inferred, same draft). */
-type DoseFigures = {
-  limitPct: number;
-  tankCount: number;
-  items: {
-    materialName: string;
-    unit: string;
-    actualMilli: number;
-    normMilli: number;
-    deviationPct: number;
-  }[];
-};
 /**
- * A stored line with the facts the group B19 drafts need before the entry read carries them (AN-163). Slice B19b adds
- * the norm and dose figures to `workEntrySchema`; until then they are seed only (the app's schema drops them).
- * `financeRecords` is joined from the finance records on every read (`served`, AN-162); the stored copy stays empty.
- * `voidedWage`: a second wage record of the line, cancelled in Maliyyə (prototype Sİ-092: MS-104 live, MS-105
- * «ləğv»); mock-internal, finance lists it as void, the entry read leaves it out (owner Q129 a).
+ * A stored line. `financeRecords` is joined from the finance records on every read (`served`, AN-162); the stored
+ * copy stays empty. `voidedWage`: a second wage record of the line, cancelled in Maliyyə (prototype Sİ-092: MS-104
+ * live, MS-105 «ləğv»); mock-internal, finance lists it as void, the entry read leaves it out (owner Q129 a).
  */
-export type StoredWorkEntry = Omit<WorkEntry, 'belowNorm' | 'doseDeviation'> & {
-  belowNorm: (NonNullable<WorkEntry['belowNorm']> & Partial<NormFigures>) | null;
-  doseDeviation: (NonNullable<WorkEntry['doseDeviation']> & Partial<DoseFigures>) | null;
+export type StoredWorkEntry = WorkEntry & {
   voidedWage?: { docNo: string; voidReason: string } | null;
 };
 
@@ -625,7 +595,7 @@ export function seedWorkEntries(): StoredWorkEntry[] {
         items: [
           {
             materialName: 'Topaz 100 EC',
-            unit: 'ML_PER_100L',
+            doseUnit: 'ML_PER_100L',
             actualMilli: 400_000,
             normMilli: 40_000,
             deviationPct: 900,
