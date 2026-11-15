@@ -1,0 +1,13 @@
+# node scripts/check-inventory.mjs <draft> per draft after the gate round 1 doc fixes; shown: every problem except the three that pass only after the gate (Status draft, gate Result, closeout rows). Empty = zero row errors.
+== fieldwork-detail-authors-b19a
+rows: 17
+== fieldwork-norm-dose-b19b
+rows: 19
+== fieldwork-export-journal-b20a
+rows: 21
+== fieldwork-export-tabel-b20b
+rows: 16
+== land-export-kvartal-b20c
+rows: 19
+== land-term-texts-b17r
+rows: 11

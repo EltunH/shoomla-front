@@ -1297,6 +1297,12 @@ proto|app [width]`).
   kvartalda»), and the row card «seksiya» literal next to the term (gate land-b16-b17 G-10).
 - Choices: a) a later sweep slice (B17r2) reworks all of them with the same rule; b) leave them literal.
 - Default: a (Q128 reads «hər mətn»), scheduled as its own slice after this group, not widened silently into B17r.
+- Widened 2026-11-15 by gate `docs/inventory/gates/fieldwork-b19-b20.md` G-11 (mapped here, no new question): the
+  field-work texts carry the literal word too. The `fw` file header «Kvartal» stays literal for a «Parsel» orchard
+  while its values read «Üzüm bağı · 1-ci parsel» (`src/mocks/handlers/fieldWork.ts:783`, prototype literal P:14249),
+  and so do the journal column «KVARTAL», the filter «Bütün kvartallar» and the search «… kvartal …»
+  (`scripts/parity/gate-fieldwork-b19-b20/out/journal-head-samaxi.txt`), and the `cilame` file header when built.
+  Does the sweep take them? Default: yes, in the same sweep slice (with a).
 
 ### Q135 - B17r: the archive section head without a case ending
 
@@ -1313,3 +1319,14 @@ proto|app [width]`).
 - Choices: a) Sahə işləri readers (the rows are field-work entries); b) Aqronomiya readers (spray certification).
 - Default: a, built (`src/features/exports/api/exportsApi.ts` EXPORT_TYPES `module`). The type is not built yet (501),
   so only the drawer list changes: Operator and Aqronom see it, Mühasib does not.
+
+### Q137 - «Bütün bağlar»: which term the one-word texts use over orchards of other terms
+
+- Added 2026-11-15 (gate `docs/inventory/gates/fieldwork-b19-b20.md` G-17). Q132 b names «the orchard's term», but
+  «Bütün bağlar» has no single orchard. Built: the base term. teskilat@ «Bütün bağlar» reads the archive head «Arxivdə:
+  1 kvartal» over its only row «Armud bağı · 4-cü parsel» (`scripts/parity/gate-fieldwork-b19-b20/out/b17r-app-1280.txt`,
+  `src/features/land/components/ArchivedParcels.tsx:118`), and the kvartal file header «Kvartal» over rows «… 1-ci
+  parsel» (`src/mocks/handlers/land.ts:315-317`). The prototype writes «Kvartal» everywhere (P:13263, P:14254).
+- Choices: a) the base term under «Bütün bağlar» (built); b) the term of the orchards in scope when they all share
+  one, else the base term.
+- Default: a, keep as built (B17r I-10, B20c I-14).
