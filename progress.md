@@ -53,6 +53,14 @@
 
 ## RESUME HERE (next session)
 
+SESSION 28 (2026-11-15, in progress): group field work B19 + B20 (+ B17r), «Group run order» step 3. Done: B17r
+inventory draft + Q134 / Q135 `299acd4`; prep `adc3ebd` (export readers by module reads, Q131 b, `canSee` matrix,
+Q136 `cilame` module default a) and `6651192` (seed: authors, Sİ-032 observation, VOID MS-061 on Sİ-017, below-norm
+Sİ-007 / Sİ-009 / Sİ-018, dose Sİ-019; test `src/test/fieldWorkSeedB19.test.ts`); B19a `40f9a22` (KİM authors +
+linked finance records, AN-162, tests `src/test/fieldWorkDetailAuthors.test.tsx` 16 red first). Owner data path is
+`C:/Users/user/Documents/Projects/Layihə analizi və hesabat export 03.11.26/agri-data-2026-11-03.json`.
+Flaky under load: `landListSorts.test.tsx` B-20 (passes alone). NEXT: B19b, B20a, B20b, B20c, B17r, then e2e, gate.
+
 SESSION 27 ENDED (2026-11-15, owner asked for a fresh session after answering). Group field work B19 + B20, «Group
 run order» step 2 DONE: owner answers in `docs/questions/fieldwork-b19-b20.md` (summary in `MORNING_QUESTIONS.md`
 Q127 .. Q133): Q127 a, Q129 a, Q130 a, Q133 a; Q131 b (an export type only for roles that read its module; replaces
