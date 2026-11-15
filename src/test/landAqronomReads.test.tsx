@@ -97,7 +97,9 @@ test('B-6: no write button on the list or the detail', async () => {
 test('B-7: the archive section lists an archived kvartal, without «Geri qaytar»', async () => {
   db.parcels.find((parcel) => parcel.id === 'f1k3')!.status = 'ARCHIVED';
   const { user } = open(MODULE_PATHS.orchards);
-  const summary = await screen.findByText(t('land.archived.title', { count: 1 }), { exact: false });
+  const summary = await screen.findByText(t('land.archived.title', { count: 1, term: 'kvartal' }), {
+    exact: false,
+  });
   await user.click(summary);
   const details = summary.closest('details');
   if (!details) throw new Error('no archive');

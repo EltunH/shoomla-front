@@ -1,6 +1,7 @@
 import { Archive, Trash2 } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useTerm } from '@/features/farm-scope';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatNumber } from '@/shared/lib/format';
@@ -26,8 +27,9 @@ type DeleteParcelDialogProps = {
 
 /**
  * «Sil» (map wiki/prototype/Land Tenure Archive Logic.md §4, P:6897-6924, P:13219-13252): a kvartal without linked
- * records is deleted for good («Kvartalı sil?»); one with records is archived with a reason of at least 3 characters
- * («Kvartalı arxivə göndər?»). The counts and the outcome are the backend's (AN-17): a 409 on delete brings new counts
+ * records is deleted for good («Bu kvartal silinsin?»); one with records is archived with a reason of at least 3
+ * characters («Bu kvartal arxivə göndərilsin?»). The texts carry the orchard's own term with no case ending (owner
+ * Q128, Q132 b): lower-cased inside a sentence like the other land texts, as typed at a sentence start. The counts and the outcome are the backend's (AN-17): a 409 on delete brings new counts
  * and turns the dialog into the archive form.
  */
 export function DeleteParcelDialog({
@@ -39,6 +41,8 @@ export function DeleteParcelDialog({
   onDeleted,
 }: DeleteParcelDialogProps) {
   const { t } = useTranslation();
+  const { level2 } = useTerm(parcel.farmId);
+  const term = { term: level2.toLocaleLowerCase('az'), Term: level2 };
   const update = useUpdateParcelMutation(parcel.farmId);
   const remove = useDeleteParcelMutation(parcel.farmId);
   const reasonId = useId();
@@ -86,7 +90,7 @@ export function DeleteParcelDialog({
       onOpenChange={(open) => !open && !inFlight.pending && onClose()}
       width={isArchive ? 'wide' : 'narrow'}
       variant="confirm"
-      title={t(isArchive ? 'land.archive.title' : 'land.delete.title')}
+      title={t(isArchive ? 'land.archive.title' : 'land.delete.title', term)}
       icon={
         <span
           className={cn(
@@ -149,6 +153,7 @@ export function DeleteParcelDialog({
             className="rounded-control border border-caution-border bg-caution-tint px-3 py-[9px] text-compact leading-normal text-caution-ink"
           >
             {t('land.archive.links', {
+              ...term,
               parts: LINK_KINDS.filter((kind) => counts[kind] > 0)
                 .map((kind) => t(`land.archive.parts.${kind}`, { n: formatNumber(counts[kind]) }))
                 .join(' · '),
@@ -174,7 +179,9 @@ export function DeleteParcelDialog({
           <p className="text-[13.5px] leading-normal text-ink-2">
             {t('land.delete.body', { farm: farmName, name })}
           </p>
-          <p className="mt-1.5 text-label leading-normal text-muted">{t('land.delete.note')}</p>
+          <p className="mt-1.5 text-label leading-normal text-muted">
+            {t('land.delete.note', term)}
+          </p>
         </>
       )}
     </Modal>

@@ -65,7 +65,7 @@ test('G-2 (B17 S-11): the seeded archive row reads live for a viewer, with the n
   useFarmScopeStore.setState({ selection: 'f5' });
   signInAs('sezonbaxis@shoomla.az');
   const { user } = renderApp('/orchards');
-  await user.click(await screen.findByText('Arxiv kvartallar (1)'));
+  await user.click(await screen.findByText('Arxivdə: 1 parsel'));
   const row = await screen.findByTestId('archived-row');
   expect(plain(row.textContent)).toMatch(
     /^Armud bağı · 4-cü parsel ?Böyük Bağ · arxivə: 21\.10\.2026 \d{2}:04 · Səbinə Rzayeva ?Səbəb: QA-S arxiv sınağı ?geri qaytarma — yalnız Sahib və Menecer$/,

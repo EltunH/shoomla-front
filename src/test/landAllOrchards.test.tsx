@@ -148,7 +148,7 @@ test('B-10: the archive lists every orchard and offers no restore', async () => 
   db.parcels.find((parcel) => parcel.id === 'f1k2')!.status = 'ARCHIVED';
   db.parcels.find((parcel) => parcel.id === 'f2k1')!.status = 'ARCHIVED';
   openAll('sahib@shoomla.az');
-  const summary = await screen.findByText(t('land.archived.title', { count: 2 }));
+  const summary = await screen.findByText(t('land.archived.title', { count: 2, term: 'kvartal' }));
   await userEvent.click(summary);
   expect(screen.getByText('Alma bağı · 2-ci kvartal')).toBeInTheDocument();
   expect(screen.getByText('Üzüm bağı · 1-ci parsel')).toBeInTheDocument();
@@ -178,7 +178,9 @@ test('B-15 (owner LND-27): Aqronom reads the sections, totals, KPI row, summarie
   expect(within(table).getAllByRole('rowheader')).toHaveLength(2);
   expect(await screen.findByText(t('land.kpi.tenure'))).toBeInTheDocument();
   expect(
-    await screen.findByText(t('land.archived.title', { count: 1 }), { exact: false }),
+    await screen.findByText(t('land.archived.title', { count: 1, term: 'kvartal' }), {
+      exact: false,
+    }),
   ).toBeInTheDocument();
   expect(await screen.findByText(t('land.lakes.title'))).toBeInTheDocument();
   expect(within(table).getAllByRole('link').length).toBeGreaterThan(0);
@@ -258,7 +260,9 @@ test('G-6: under «Bütün bağlar» an archive row names its orchard', async ()
   db.parcels.find((parcel) => parcel.id === 'f1k2')!.status = 'ARCHIVED';
   db.parcels.find((parcel) => parcel.id === 'f2k1')!.status = 'ARCHIVED';
   openAll('sahib@shoomla.az');
-  await userEvent.click(await screen.findByText(t('land.archived.title', { count: 2 })));
+  await userEvent.click(
+    await screen.findByText(t('land.archived.title', { count: 2, term: 'kvartal' })),
+  );
   const row = (text: string) => screen.getByText(text).closest('li');
   expect(row('Alma bağı · 2-ci kvartal')).toHaveTextContent('Quba Bağı');
   expect(row('Üzüm bağı · 1-ci parsel')).toHaveTextContent('Şamaxı Bağı');
@@ -270,7 +274,9 @@ test('B17 I-17: with one orchard chosen the archive row still names its orchard 
   db.parcels.find((parcel) => parcel.id === 'f1k2')!.status = 'ARCHIVED';
   signInAs('sahib@shoomla.az');
   renderApp(MODULE_PATHS.orchards);
-  await userEvent.click(await screen.findByText(t('land.archived.title', { count: 1 })));
+  await userEvent.click(
+    await screen.findByText(t('land.archived.title', { count: 1, term: 'kvartal' })),
+  );
   expect(screen.getByText('Alma bağı · 2-ci kvartal').closest('li')).toHaveTextContent(
     /Quba Bağı · arxivə:/,
   );

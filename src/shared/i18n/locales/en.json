@@ -284,11 +284,11 @@
       "create": "Create the first quarter"
     },
     "archived": {
-      "title": "Archived kvartals ({{count}})",
+      "title": "Archived: {{count}} {{term}}",
       "note": "kept in reports · hidden from lists",
       "restore": "Restore",
       "restoreTitle": "Restore «{{label}}» from the archive?",
-      "restoreText": "The parcel goes back to the active list and is offered again for work and planting.",
+      "restoreText": "The {{term}} goes back to the active list and is offered again for work and planting.",
       "restored": "{{name}} restored from the archive.",
       "sub": "{{farm}} · archived: {{when}} · {{who}}",
       "reason": "Reason: {{reason}}",
@@ -403,14 +403,14 @@
       "noMaterial": "[no material: {{reason}}]"
     },
     "archive": {
-      "title": "Archive the kvartal?",
+      "title": "Archive this {{term}}?",
       "confirm": "Archive",
       "done": "{{name}} archived.",
       "cancel": "Cancel",
       "reason": "Reason (required)",
       "placeholder": "e.g. trees removed, land returned to the lessor",
       "reasonShort": "Write the reason for archiving.",
-      "links": "Linked records: {{parts}}. The kvartal is not deleted but archived: it leaves the lists and new record forms, and stays in old reports and costs. Only the Owner and the Manager can restore it.",
+      "links": "Linked records: {{parts}}. The {{term}} is not deleted but archived: it leaves the lists and new record forms, and stays in old reports and costs. Only the Owner and the Manager can restore it.",
       "parts": {
         "plantings": "{{n}} plantings",
         "workEntries": "{{n}} work entries",
@@ -639,9 +639,9 @@
       "more": "Show {{step}} more ({{count}} left)"
     },
     "delete": {
-      "title": "Delete the kvartal?",
+      "title": "Delete this {{term}}?",
       "body": "{{farm}} — {{name}} will be deleted.",
-      "note": "No record is linked to this kvartal, so it is deleted for good.",
+      "note": "No record is linked to this {{term}}, so it is deleted for good.",
       "confirm": "Delete",
       "done": "{{name}} deleted."
     }

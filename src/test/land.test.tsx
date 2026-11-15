@@ -387,7 +387,7 @@ test('archiving moves a parcel to the archive and it can be restored', async () 
   await user.type(within(dialog).getByRole('textbox'), 'sınaq');
   await user.click(within(dialog).getByRole('button', { name: t('land.archive.confirm') }));
 
-  const archive = await screen.findByText(t('land.archived.title', { count: 1 }));
+  const archive = await screen.findByText(t('land.archived.title', { count: 1, term: 'kvartal' }));
   expect(
     within(await findTable()).queryByRole('link', { name: '2-ci kvartal' }),
   ).not.toBeInTheDocument();
@@ -403,7 +403,9 @@ test('archiving moves a parcel to the archive and it can be restored', async () 
   await waitFor(() =>
     expect(screen.queryByRole('dialog', { name: restoreTitle })).not.toBeInTheDocument(),
   );
-  expect(screen.getByText(t('land.archived.title', { count: 1 }))).toBeInTheDocument();
+  expect(
+    screen.getByText(t('land.archived.title', { count: 1, term: 'kvartal' })),
+  ).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: t('land.archived.restore') }));
   await user.click(
     within(await screen.findByRole('dialog', { name: restoreTitle })).getByRole('button', {
@@ -908,7 +910,9 @@ describe('S4 request buttons', () => {
     await slowDoubleClick(confirm);
     expect(confirm).toHaveAttribute('aria-busy', 'true');
     expect(within(dialog).getByRole('button', { name: t('land.archive.cancel') })).toBeDisabled();
-    expect(await screen.findByText(t('land.archived.title', { count: 1 }))).toBeInTheDocument();
+    expect(
+      await screen.findByText(t('land.archived.title', { count: 1, term: 'kvartal' })),
+    ).toBeInTheDocument();
     expect(patches).toHaveLength(1);
   });
 
@@ -917,7 +921,9 @@ describe('S4 request buttons', () => {
     const patches = recordRequests('PATCH', '/parcels/f1k2');
     signInAs('sahib@shoomla.az');
     const { user } = renderApp(MODULE_PATHS.orchards);
-    await user.click(await screen.findByText(t('land.archived.title', { count: 1 })));
+    await user.click(
+      await screen.findByText(t('land.archived.title', { count: 1, term: 'kvartal' })),
+    );
     await user.click(screen.getByRole('button', { name: t('land.archived.restore') }));
     const dialog = await screen.findByRole('dialog', {
       name: t('land.archived.restoreTitle', { label: '2-ci kvartal' }),

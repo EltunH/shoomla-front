@@ -284,11 +284,11 @@
       "create": "İlk kvartalı yarat"
     },
     "archived": {
-      "title": "Arxiv kvartallar ({{count}})",
+      "title": "Arxivdə: {{count}} {{term}}",
       "note": "hesabatda qalır · siyahıda yox",
       "restore": "Geri qaytar",
       "restoreTitle": "«{{label}}» arxivdən qaytarılsın?",
-      "restoreText": "Kvartal yenidən aktiv siyahıya qayıdacaq və iş, əkmə seçimlərində görünəcək.",
+      "restoreText": "{{Term}} yenidən aktiv siyahıya qayıdacaq və iş, əkmə seçimlərində görünəcək.",
       "restored": "{{name}} arxivdən qaytarıldı.",
       "sub": "{{farm}} · arxivə: {{when}} · {{who}}",
       "reason": "Səbəb: {{reason}}",
@@ -403,14 +403,14 @@
       "noMaterial": "[materialsız: {{reason}}]"
     },
     "archive": {
-      "title": "Kvartalı arxivə göndər?",
+      "title": "Bu {{term}} arxivə göndərilsin?",
       "confirm": "Arxivə göndər",
       "done": "{{name}} arxivə göndərildi.",
       "cancel": "İmtina",
       "reason": "Səbəb (məcburi)",
       "placeholder": "məs. ağaclar çıxarıldı, sahə icarəyə qaytarıldı",
       "reasonShort": "Arxivə göndərmə səbəbini yazın.",
-      "links": "Bağlı qeydlər: {{parts}}. Kvartal silinmir, arxivə keçir: siyahılarda və yeni qeyd formalarında görünmür, köhnə hesabatlarda və mayada qalır. Geri qaytarmağı yalnız Sahib və Menecer edə bilər.",
+      "links": "Bağlı qeydlər: {{parts}}. {{Term}} silinmir, arxivə keçir: siyahılarda və yeni qeyd formalarında görünmür, köhnə hesabatlarda və mayada qalır. Geri qaytarmağı yalnız Sahib və Menecer edə bilər.",
       "parts": {
         "plantings": "{{n}} əkmə",
         "workEntries": "{{n}} iş qeydi",
@@ -639,9 +639,9 @@
       "more": "Daha {{step}} {{term}} göstər ({{count}} qalıb)"
     },
     "delete": {
-      "title": "Kvartalı sil?",
+      "title": "Bu {{term}} silinsin?",
       "body": "{{farm}} — {{name}} silinəcək.",
-      "note": "Bu kvartala bağlı qeyd yoxdur, ona görə tam silinir.",
+      "note": "Bu {{term}} üçün bağlı qeyd yoxdur, ona görə tam silinir.",
       "confirm": "Sil",
       "done": "{{name}} silindi."
     }

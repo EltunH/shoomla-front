@@ -3,6 +3,7 @@ import { Archive, ArchiveRestore } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
+import { useTerm } from '@/features/farm-scope';
 import { errorMessageKey } from '@/shared/api';
 import { formatDateTime } from '@/shared/lib/format';
 import { Button, Card, ConfirmDialog, ErrorState, toast } from '@/shared/ui';
@@ -15,6 +16,8 @@ import type { Parcel } from '../types';
 
 function RestoreButton({ parcel, label, name }: { parcel: Parcel; label: string; name: string }) {
   const { t } = useTranslation();
+  // The parcel's own orchard term, as typed at the sentence start, lower-cased inside (owner Q128, Q132 b).
+  const { level2 } = useTerm(parcel.farmId);
   const update = useUpdateParcelMutation(parcel.farmId);
   const [isAsking, setAsking] = useState(false);
   const handleRestore = () =>
@@ -47,7 +50,9 @@ function RestoreButton({ parcel, label, name }: { parcel: Parcel; label: string;
         tone="primary"
         icon={<ArchiveRestore aria-hidden className="size-4" />}
       >
-        <p>{t('land.archived.restoreText')}</p>
+        <p>
+          {t('land.archived.restoreText', { Term: level2, term: level2.toLocaleLowerCase('az') })}
+        </p>
       </ConfirmDialog>
     </>
   );
@@ -109,6 +114,8 @@ export function ArchivedParcels({
 }) {
   const { t } = useTranslation();
   const { role } = useCurrentUser();
+  // The selected orchard's term; «Bütün bağlar» has none, so the base term (`useTerm`).
+  const term = useTerm().level2.toLocaleLowerCase('az');
   const queries = useQueries({
     queries: farms.map((farm) => allParcelsQueryOptions(farm.id, 'ARCHIVED')),
   });
@@ -137,7 +144,7 @@ export function ArchivedParcels({
           </span>
           <Archive aria-hidden className="size-4 text-subtle" />
           <span className="text-[13.5px] font-bold text-ink-3">
-            {t('land.archived.title', { count: parcels.length })}
+            {t('land.archived.title', { count: parcels.length, term })}
           </span>
           <span className="ms-auto text-label font-normal text-subtle">
             {t('land.archived.note')}

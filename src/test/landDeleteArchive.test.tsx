@@ -9,8 +9,9 @@ import { recordRequests, slowDoubleClick } from './requests';
 import { server } from './server';
 
 // S3 B17 (docs/inventory/drafts/land-delete-archive-b17.md, map wiki/prototype/Land Tenure Archive Logic.md §4, §5):
-// «Sil» reads the kvartal's linked records (AN-17); none: «Kvartalı sil?» and a hard delete; some: «Kvartalı arxivə
-// göndər?» with the counts and a reason (trim ≥ 3). The archive section «Arxiv kvartallar (n)» names the orchard, when,
+// «Sil» reads the kvartal's linked records (AN-17); none: «Bu kvartal silinsin?» and a hard delete; some: «Bu kvartal
+// arxivə göndərilsin?» with the counts and a reason (trim ≥ 3). The archive section «Arxivdə: n kvartal» (B17r, Q128,
+// Q135 b; other terms in landTermTexts.test.tsx) names the orchard, when,
 // who and the reason; Sahib and Menecer restore (Q15, LND-03). Seed: f1k1 / f1k2 carry plantings (linked).
 const v1 = `${env.apiBaseUrl}/v1`;
 const LINKS = `${v1}/parcels/:id/links`;
@@ -41,8 +42,8 @@ const unlink = () => {
     (event) => !(event.lines ?? []).some((line) => line.parcelId === 'f1k1'),
   );
 };
-const ARCHIVE_TITLE = 'Kvartalı arxivə göndər?';
-const DELETE_TITLE = 'Kvartalı sil?';
+const ARCHIVE_TITLE = 'Bu kvartal arxivə göndərilsin?';
+const DELETE_TITLE = 'Bu kvartal silinsin?';
 
 describe('«Sil»: delete or archive (I-1 .. I-14)', () => {
   test('B-44 / I-5 / I-6: linked records: the archive dialog with the counts, zero kinds left out', async () => {
@@ -61,7 +62,7 @@ describe('«Sil»: delete or archive (I-1 .. I-14)', () => {
     expect(reason).toBeEnabled();
   });
 
-  test('B-45 / I-2 / I-3: no linked record: «Kvartalı sil?» with the plain body and a red «Sil»', async () => {
+  test('B-45 / I-2 / I-3: no linked record: «Bu kvartal silinsin?» with the plain body and a red «Sil»', async () => {
     unlink();
     const { user } = openDetail();
     await user.click(await sil());
@@ -70,7 +71,7 @@ describe('«Sil»: delete or archive (I-1 .. I-14)', () => {
       within(dialog).getByText('Quba Bağı — Alma bağı · 1-ci kvartal silinəcək.'),
     ).toBeInTheDocument();
     expect(
-      within(dialog).getByText('Bu kvartala bağlı qeyd yoxdur, ona görə tam silinir.'),
+      within(dialog).getByText('Bu kvartal üçün bağlı qeyd yoxdur, ona görə tam silinir.'),
     ).toBeInTheDocument();
     expect(within(dialog).queryByRole('textbox')).not.toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: 'Sil' })).toBeEnabled();
@@ -115,7 +116,7 @@ describe('«Sil»: delete or archive (I-1 .. I-14)', () => {
     ).toBeInTheDocument();
     await waitFor(() => expect(router.state.location.pathname).toBe(MODULE_PATHS.orchards));
     expect(bodies[0]).toMatchObject({ status: 'ARCHIVED', archiveReason: 'sınaq' });
-    await user.click(await screen.findByText('Arxiv kvartallar (1)'));
+    await user.click(await screen.findByText('Arxivdə: 1 kvartal'));
     const row = await screen.findByTestId('archived-row');
     expect(plain(within(row).getByTestId('archived-sub').textContent)).toMatch(
       /^Quba Bağı · arxivə: \d{2}\.\d{2}\.\d{4} \d{2}:\d{2} · Elçin Şəfa$/,
@@ -135,7 +136,7 @@ describe('«Sil»: delete or archive (I-1 .. I-14)', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe(MODULE_PATHS.orchards));
     expect(deletes).toHaveLength(1);
     expect(db.parcels.some((parcel) => parcel.id === 'f1k1')).toBe(false);
-    expect(screen.queryByText(/Arxiv kvartallar/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Arxivdə:/)).not.toBeInTheDocument();
   });
 
   test('B-51: a double click on «Sil» sends one DELETE', async () => {
@@ -255,7 +256,7 @@ describe('archive section (I-15 .. I-20)', () => {
   test('I-15 / I-16 / I-17 / I-18: head, title, orchard · when · who, reason', async () => {
     archive('f1k2');
     const { user } = openList();
-    await user.click(await screen.findByText('Arxiv kvartallar (1)'));
+    await user.click(await screen.findByText('Arxivdə: 1 kvartal'));
     const row = await screen.findByTestId('archived-row');
     expect(within(row).getByText('Alma bağı · 2-ci kvartal')).toBeInTheDocument();
     expect(plain(within(row).getByTestId('archived-sub').textContent)).toMatch(
@@ -268,14 +269,14 @@ describe('archive section (I-15 .. I-20)', () => {
   test('I-18: no reason reads «Səbəb: —»', async () => {
     archive('f1k2', { archiveReason: null, archivedBy: null, archivedAt: null });
     const { user } = openList();
-    await user.click(await screen.findByText('Arxiv kvartallar (1)'));
+    await user.click(await screen.findByText('Arxivdə: 1 kvartal'));
     expect(await screen.findByText('Səbəb: —')).toBeInTheDocument();
   });
 
   test('B-56 / I-20: Sahib restores after the confirm; the toast names product and kvartal', async () => {
     archive('f1k2');
     const { user } = openList();
-    await user.click(await screen.findByText('Arxiv kvartallar (1)'));
+    await user.click(await screen.findByText('Arxivdə: 1 kvartal'));
     await user.click(await screen.findByRole('button', { name: 'Geri qaytar' }));
     const confirm = await screen.findByRole('dialog');
     await user.click(within(confirm).getByRole('button', { name: 'Geri qaytar' }));
@@ -287,7 +288,7 @@ describe('archive section (I-15 .. I-20)', () => {
   test('B-57 / I-19: a reader sees «geri qaytarma — yalnız Sahib və Menecer», no button', async () => {
     archive('f1k2');
     const { user } = openList('baxis@shoomla.az');
-    await user.click(await screen.findByText('Arxiv kvartallar (1)'));
+    await user.click(await screen.findByText('Arxivdə: 1 kvartal'));
     expect(await screen.findByText('geri qaytarma — yalnız Sahib və Menecer')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Geri qaytar' })).not.toBeInTheDocument();
   });
@@ -295,7 +296,7 @@ describe('archive section (I-15 .. I-20)', () => {
   test('B-58: «Bütün bağlar» lists the rows with their orchard, no «Geri qaytar»', async () => {
     archive('f1k2');
     const { user } = openList('sahib@shoomla.az', 'all');
-    await user.click(await screen.findByText(/^Arxiv kvartallar \(\d+\)$/));
+    await user.click(await screen.findByText(/^Arxivdə: \d+ kvartal$/));
     const row = await screen.findByTestId('archived-row');
     expect(plain(within(row).getByTestId('archived-sub').textContent)).toMatch(/^Quba Bağı · /);
     expect(screen.queryByRole('button', { name: 'Geri qaytar' })).not.toBeInTheDocument();
