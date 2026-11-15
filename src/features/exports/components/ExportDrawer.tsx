@@ -30,9 +30,12 @@ type ExportDrawerProps = {
   initialType: ExportType;
   /** The farm in the header, or null under «Bütün bağlar». */
   farmName: string | null;
-  /** The opening screen's filters (the Ziyan journal: category, q, from, to). */
+  /** The scope every type takes (the header farm). */
   query: ExportQuery;
-  /** Parameters only one type takes (the tabel month `davAy`, P:14259), added to `query` for that type. */
+  /**
+   * Parameters only one type takes, added to `query` for that type: the tabel month `davAy` (P:14259), the Ziyan
+   * journal's screen filters (P:14232 «filtrə tabe»; no other type follows them, gate G-9).
+   */
   typeQuery?: Partial<Record<ExportType, ExportQuery>>;
   /** A role without finance money does not get the money types (P:14231). */
   seesMoney: boolean;

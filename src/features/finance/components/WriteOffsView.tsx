@@ -297,12 +297,15 @@ export function WriteOffsView({
         <ExportDrawer
           initialType="ziyan"
           farmName={farmId ? (farms.find((farm) => farm.id === farmId)?.name ?? null) : null}
-          query={{
-            ...(farmId ? { farmId } : {}),
-            ...(filters.category ? { category: filters.category } : {}),
-            ...(filters.q ? { q: filters.q } : {}),
-            ...(filters.from ? { from: filters.from } : {}),
-            ...(filters.to ? { to: filters.to } : {}),
+          query={farmId ? { farmId } : {}}
+          // Only the Ziyan journal follows the screen filters (P:14232, gate G-9).
+          typeQuery={{
+            ziyan: {
+              ...(filters.category ? { category: filters.category } : {}),
+              ...(filters.q ? { q: filters.q } : {}),
+              ...(filters.from ? { from: filters.from } : {}),
+              ...(filters.to ? { to: filters.to } : {}),
+            },
           }}
           // Every role that sees Maliyyə sees money (financePermissions).
           seesMoney

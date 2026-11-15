@@ -133,6 +133,31 @@ test('G-1: the header «İxrac» on the Ziyan tab opens the drawer on the journa
   await waitFor(() => expect(previews.at(-1)).toContain('category=MATERIAL'));
 });
 
+// Group gate B19 + B20 round 1 (docs/inventory/gates/fieldwork-b19-b20.md G-9): only «Ziyan jurnalı (filtrə tabe)»
+// follows the screen filters (P:14232); fw reads every line (P:14249), tabel the month (P:14259), kvartal every
+// kvartal (P:14255).
+test('G-9: from the Ziyan search only `ziyan` carries `q`; fw, tabel and kvartal do not', async () => {
+  const previews = recordRequests('GET', /\/exports\/preview$/);
+  const { user } = await openJournal();
+  await user.type(screen.getByLabelText(t('finance.writeOffs.search')), 'Golden');
+  await user.click(screen.getByRole('button', { name: t('finance.export') }));
+  const drawer = within(await screen.findByRole('dialog', { name: 'Hesabat ixracı' }));
+  const type = drawer.getByRole('combobox', { name: 'Hesabat tipi' });
+  const lastOf = (name: string) =>
+    new URL(previews.findLast((url) => new URL(url).searchParams.get('type') === name)!);
+  await waitFor(() => expect(lastOf('ziyan').searchParams.get('q')).toBe('Golden'));
+  for (const name of ['fw', 'tabel', 'kvartal']) {
+    await user.selectOptions(type, name);
+    await waitFor(() => expect(previews.some((url) => url.includes(`type=${name}`))).toBe(true));
+    const params = lastOf(name).searchParams;
+    expect(params.get('q')).toBeNull();
+    expect(params.get('farmId')).toBe('f1');
+  }
+  await user.selectOptions(type, 'ziyan');
+  await waitFor(() => expect(previews.at(-1)).toContain('type=ziyan'));
+  expect(lastOf('ziyan').searchParams.get('q')).toBe('Golden');
+});
+
 test('G-2, G-7: the count is read again on every open, «sayılır…» meanwhile; G-3, G-4: file quantities as the prototype', async () => {
   db.writeOffs.push(
     {
