@@ -165,3 +165,11 @@ says two).
   teskilat@ (empty `farmIds`) sees Quba / Şamaxı rows there. Mock-only (the backend scopes by the user), pre-existing,
   outside group B19 + B20; the `ziyan` / `anbar` files now follow the user scope while those two screens do not.
   Follow-up: a small mock fix slice (same `orchardsOf`) with a test per screen.
+
+## 2026-11-15 - journal crew column still joins categories (found while fixing gate G-10)
+
+- `fb48d5c` made the fw file «Briqada» and the «KİM» record cell one text («A + B · n nəfər», `crewText` in
+  `src/mocks/handlers/finance.ts:2586`, prototype `w.crew` P:14185, P:14249, P:15190). The journal row crew column in
+  the app (`src/features/field-work/hooks/useFieldWorkLookups.ts:51`, pinned in `src/test/landTimeline.test.tsx:82,85,312`)
+  still shows «A 3 nəfər, B 2 nəfər»; the prototype journal row uses `crew: w.crew` (P:11043). Outside group B19 + B20;
+  follow-up slice (backend sends the crew text, the journal shows it).
