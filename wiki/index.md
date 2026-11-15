@@ -10,6 +10,8 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
+**Owner decision 2026-11-15: next group = the recommended follow-up group F1** (F1a Q134 term sweep incl. field work, F1b journal crew text, F1c Ziyan / stock mock scope). Next session: «Group run order» steps 1-2 (inventories + live runs, question file `docs/questions/followups-f1.md`). Details: `progress.md` «RESUME HERE».
+
 **Latest (2026-11-15, session 28): group B19 + B20 + B17r COMPLETE.** Field work: detail «Səhər yazan» /
 «Tamamlayan» and the linked finance records, below-norm and dose figures, header «İxrac» with the journal `fw` and the
 attendance `tabel` CSV ([[Field Work]]); land: kvartal list CSV in the orchard's term and the delete / archive texts

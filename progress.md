@@ -53,6 +53,20 @@
 
 ## RESUME HERE (next session)
 
+OWNER DECISION 2026-11-15 (after the session-28 report): «ne tovsiyye edirsense o olsun» -> the next group is the
+recommended follow-up group «F1 follow-ups»: (1) F1a Q134 sweep: every literal «kvartal» / «seksiya» text that carries
+the land term (az.json `land.*`: create / edit wizard, empty state, tenure, position, defaults notes, subtitle, toasts,
+season card «cavan kvartalda»; row card «seksiya» literal, gate land-b16-b17 G-10; field work: fw file header
+«Kvartal», journal column «KVARTAL», «Bütün kvartallar» filter, search text; gate fieldwork-b19-b20 G-11) phrased with
+no case ending and the orchard's term (Q128 rule); (2) F1b journal BRİQADA crew text = the stored crew text
+«A + B · n nəfər» (P:11043; app `src/features/field-work/hooks/useFieldWorkLookups.ts:51`, pinned in
+`src/test/landTimeline.test.tsx:82,85,312`; mock `crewText` `src/mocks/handlers/finance.ts:2586`); (3) F1c Ziyan and
+stock screen mock scope by the user's orchards (`findings.md` 2026-11-15; `orchardsOf` in `src/mocks/handlers/exports.ts`).
+Optional nits to fold in if cheap: gate fieldwork-b19-b20 G-13 (tabel from another module sends no month), G-16, the
+double preview request on drawer open. NEXT SESSION: «Group run order» step 1 (inventories in
+`docs/inventory/drafts/` + prototype live runs, `scripts/parity/s3-f1/`), step 2 one question file
+`docs/questions/followups-f1.md` (with Q135 .. Q137 defaults open), then wait for the owner's answers.
+
 SESSION 28 ENDED (2026-11-15): group field work B19 + B20 (+ B17r) COMPLETE, pushed, wiki ingested. Commits: B17r
 draft + Q134 / Q135 `299acd4`; prep `adc3ebd` (export readers by module reads, Q131 b, `canSee` matrix, Q136
 `cilame` = Sahə işləri) and `6651192` (seed: authors, Sİ-032 observation, VOID MS-061 on Sİ-017, below-norm Sİ-007 /

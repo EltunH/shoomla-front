@@ -629,6 +629,7 @@ Logic.md`, `Materials Tara Modals Logic.md`), one inventory + gate per slice:
      G-12, G-14, G-18 refs, G-9, G-10 app), fixes `a8dbe87` G-9, `fb48d5c` G-10, `02a075d` docs, `6840947` finding;
      round 2 fail 15 min 15:36:11-15:51:32 on G-19 only (doc refs), closeout `fieldwork-b19-b20.closeout.md` (Result:
      closed); six inventories complete in `docs/inventory/`. Left: one push, one wiki ingest, one report). Was: in_progress (2026-11-15: step 1 done, five drafts `fieldwork-detail-authors-b19a.md`, `fieldwork-norm-dose-b19b.md`, `fieldwork-export-journal-b20a.md`, `fieldwork-export-tabel-b20b.md`, `land-export-kvartal-b20c.md`, live runs `scripts/parity/s3-b19/out/`; step 2 question file `docs/questions/fieldwork-b19-b20.md` Q129 .. Q133 + Q127, Q128, ANSWERED 2026-11-15: Q131 b, Q132 b, Q128 suffix-free texts with the orchard term (adds slice B17r, rework of the B17 texts), the rest a; step 3 build next session)
+   - Next group decided by the owner 2026-11-15 («ne tovsiyye edirsense o olsun»): F1 follow-ups (F1a Q134 term sweep incl. field-work texts, F1b journal crew text, F1c Ziyan / stock mock scope). Status: pending (step 1 next session; `progress.md` «RESUME HERE»).
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 
