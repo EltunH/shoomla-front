@@ -53,6 +53,23 @@
 
 ## RESUME HERE (next session)
 
+SESSION 29 (2026-11-15): group F1 follow-ups, «Group run order» steps 1 + 2 DONE. Inventory drafts (all `Status:
+draft`): F1a1 `docs/inventory/drafts/land-term-wizard-f1a1.md` (wizard texts, 17 rows), F1a2 `land-term-list-f1a2.md`
+(list / empty / detail / row card G-10 / finder / impact / season card, 17), F1a3 `fieldwork-term-texts-f1a3.md`
+(journal head, filter, search, split note, grouped share, `fw` header G-11, 9), F1b `fieldwork-crew-text-f1b.md` (stored
+crew text `crewText` in journal, search, complete / cancel meta, kvartal timeline P:10496 with the «Sahə işi» fallback,
+new AN-190, 10), F1c `scope-ziyan-stock-f1c.md` (write-offs GET + writes, materials `farmsOf` incl. tara, seed S-1 f4
+batch + f5 material write-off, G-16 blank «Cərgə», 9). Live runs `scripts/parity/s3-f1/`: `term-proto.mjs` (prototype
+with «Parsel / Blok»: wizard, plantings panel, journal stay literal; `tt()` gives «parsellar»), `crew-column.mjs`
+(prototype prints the stored crew as is, probe 190x85 / 256x70; app joins «A 3 nəfər, B 2 nəfər» 190x99),
+`scope-app.mjs` (teskilat@ «Bütün bağlar» sees Quba / Şamaxı 4 write-offs 6 800 and 19 stock rows; sezon@ f4 0 rows),
+`term-keys.mjs` / `proto-lines.mjs` (171 literal keys: group 36, outside 133). Question file
+`docs/questions/followups-f1.md` (Azerbaijani): new Q138 (other modules: default a, a later group F2), Q139 (other
+finance reads: default a, later slice), Q140 (proposed texts: default a), open Q134 .. Q137 (defaults). Not taken: G-13
+(needs an app-wide sheet month). NEXT: read the owner's answers in the question file, then step 3: build F1a1, F1a2,
+F1a3, F1b, F1c without stops (red tests first, own live run 1280 / 390, commit each), one e2e, one group gate
+`docs/inventory/gates/followups-f1.md`, one push, one wiki ingest, one report with gate times.
+
 OWNER DECISION 2026-11-15 (after the session-28 report): «ne tovsiyye edirsense o olsun» -> the next group is the
 recommended follow-up group «F1 follow-ups»: (1) F1a Q134 sweep: every literal «kvartal» / «seksiya» text that carries
 the land term (az.json `land.*`: create / edit wizard, empty state, tenure, position, defaults notes, subtitle, toasts,

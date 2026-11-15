@@ -1330,3 +1330,30 @@ proto|app [width]`).
 - Choices: a) the base term under «Bütün bağlar» (built); b) the term of the orchards in scope when they all share
   one, else the base term.
 - Default: a, keep as built (B17r I-10, B20c I-14).
+
+## Group F1 follow-ups (2026-11-15, session 29): question file `docs/questions/followups-f1.md`
+
+### Q138 - Q128 term rule for the literal texts of the other modules
+
+- Added 2026-11-15 (session 29, F1 inventories). Group F1 sweeps the land screen, the season card and the field-work
+  journal (36 texts). 133 more az.json texts carry a literal «kvartal» / «seksiya»: plantings 33, field-work plan /
+  complete 34, materials 9, finance 56, shell global search 1 (`node scripts/parity/s3-f1/term-keys.mjs`). The prototype
+  writes all of them literally.
+- Choices: a) the same rule in a separate group (F2) after this one; b) inside this group; c) land and field work only.
+- Default: a.
+
+### Q139 - mock scope of the other finance reads
+
+- Added 2026-11-15 (session 29, F1c inventory `docs/inventory/drafts/scope-ziyan-stock-f1c.md` I-7). F1c moves the Ziyan
+  and materials / tara reads to the user's orchards. The other finance reads (`farmsOf`, `src/mocks/handlers/finance.ts:76`,
+  35 call sites: maya, cash, expenses …) still read the fixed `FARMS` list (Quba, Şamaxı), so teskilat@ «Bütün bağlar»
+  sees those orchards' figures there. Mock-only.
+- Choices: a) a separate small slice later, with its tests; b) all now inside F1c.
+- Default: a.
+
+### Q140 - the proposed suffix-free texts of group F1
+
+- Added 2026-11-15 (session 29). Every reworded text is in the inventories' «proposal az» column
+  (`docs/inventory/drafts/land-term-wizard-f1a1.md`, `land-term-list-f1a2.md`, `fieldwork-term-texts-f1a3.md`).
+- Choices: a) as proposed; b) the owner's corrections.
+- Default: a.

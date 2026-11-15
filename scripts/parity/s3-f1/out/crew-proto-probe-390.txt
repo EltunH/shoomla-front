@@ -1,0 +1,17 @@
+{
+ "heads": [
+  "TARIX / SƏNƏD",
+  "İŞ",
+  "KVARTAL",
+  "BRIQADA / IŞÇI",
+  "SƏHƏR: PLAN",
+  "AXŞAM: FAKT",
+  "STATUS",
+  "ƏMƏLIYYAT"
+ ],
+ "cells": [
+  "Həmyəlidən gələnlər + Göylərdən · 5 nəfər | 256x70 12px",
+  "Daimi briqada 1 nəfər | 256x70 12px"
+ ],
+ "total": 2
+}
