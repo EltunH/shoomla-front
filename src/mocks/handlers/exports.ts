@@ -6,7 +6,7 @@ import { apiError, ok } from '../respond';
 import { guard, seesMoney, userFromRequest } from '../session';
 import { canSee, roleSchema } from '@/features/auth';
 import { EXPORT_TYPES } from '@/features/exports';
-import { farmsOf, filterWriteOffs, outOfScope, params, writeOffRows } from './finance';
+import { filterWriteOffs, outOfScope, params, writeOffRows } from './finance';
 import { tabelCsvRows } from '../attendance';
 import { db } from '../db';
 import { workCsvRows } from './fieldWork';
@@ -89,21 +89,28 @@ const NAMES: Record<string, string> = {
 };
 const quote = (value: string) => `"${value.replace(/"/g, '""')}"`;
 
+/**
+ * The orchards a file covers: the asked one, or every orchard the user holds («Bütün bağlar»), as the journal, tabel and
+ * land reads take them (finance `farmsOf` knows only Quba and Şamaxı); null = an orchard outside the scope (403).
+ */
+function orchardsOf(request: Request) {
+  const farmId = params(request).get('farmId');
+  const own = userFromRequest(request)?.farms ?? [];
+  if (!farmId) return own;
+  const asked = own.filter((farm) => farm.id === farmId);
+  return asked.length ? asked : null;
+}
+
 function rowsOf(request: Request) {
-  const scoped = farmsOf(request);
+  const scoped = orchardsOf(request);
   if (!scoped) return { error: outOfScope() };
   const type = params(request).get('type') ?? '';
   const farmIds = scoped.map((farm) => farm.id);
-  if (type === 'anbar') return { type, rows: stockCsvRows(farmIds, seesMoney(request)) };
+  if (type === 'anbar') return { type, rows: stockCsvRows(scoped, seesMoney(request)) };
   if (type === 'fw') return { type, rows: workCsvRows(scoped) };
-  // The name carries the orchard's term (owner Q132 b), so the backend gives it with the rows. The user's own orchards
-  // (`farmsOf` knows only Quba and Şamaxı), so Test Bağı, Sezon Bağı and Böyük Bağ list their parcels too.
+  // The name carries the orchard's term (owner Q132 b), so the backend gives it with the rows.
   if (type === 'kvartal') {
-    const farmId = params(request).get('farmId');
-    const farms = (userFromRequest(request)?.farms ?? []).filter(
-      (farm) => !farmId || farm.id === farmId,
-    );
-    return { type, ...kvartalCsv(farms, farmId !== null, seesMoney(request)) };
+    return { type, ...kvartalCsv(scoped, params(request).has('farmId'), seesMoney(request)) };
   }
   // The sheet month the screen shows, else this month (`s.davAy || today`, P:14259).
   if (type === 'tabel') {

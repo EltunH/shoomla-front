@@ -518,8 +518,9 @@ const csvPrice = (price: number | null | undefined) => (price ? csvNumber(price 
  * has no place), «Yararsız» lines. Spent batches and void purchases are not listed (owner Q85 a). Without money the
  * price column goes (P:14236).
  */
-export function stockCsvRows(farmIds: string[], money: boolean) {
-  const farmName = (farmId: string) => FARMS.find((farm) => farm.id === farmId)?.name ?? '';
+export function stockCsvRows(farms: readonly { id: string; name: string }[], money: boolean) {
+  const farmIds = farms.map((farm) => farm.id);
+  const farmName = (farmId: string) => farms.find((farm) => farm.id === farmId)?.name ?? '';
   const field = fieldRows(farmIds).map((row) => [
     row.name,
     STATE_LABELS.IN_FIELD,
