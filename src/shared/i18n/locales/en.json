@@ -1056,6 +1056,7 @@
     "subtitle": "Workers + foreman plan→actual; completed work goes to the agronomy journal",
     "import": "Import",
     "export": "Export",
+    "exportTitle": "Export this tab's report as CSV",
     "add": "New work entry",
     "tabs": {
       "journal": "Journal",

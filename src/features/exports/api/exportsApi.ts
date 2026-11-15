@@ -20,8 +20,11 @@ export const EXPORT_TYPES = [
   { type: 'tabel', money: false, need: 'AN-164', module: 'fieldWork' },
 ] as const satisfies readonly { type: string; money: boolean; need: string; module: ModuleId }[];
 export type ExportType = (typeof EXPORT_TYPES)[number]['type'];
-/** Types whose file the backend builds today (mocked): the rest show their need (S3 B3 `ziyan`, S3 B10a `anbar`). */
-export const BUILT_EXPORTS: readonly ExportType[] = ['ziyan', 'anbar'];
+/**
+ * Types whose file the backend builds today (mocked): the rest show their need (S3 B3 `ziyan`, S3 B10a `anbar`, S3
+ * B20a `fw`).
+ */
+export const BUILT_EXPORTS: readonly ExportType[] = ['ziyan', 'fw', 'anbar'];
 
 const previewSchema = z.object({ rowCount: z.number().int() });
 const fileSchema = z.object({

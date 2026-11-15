@@ -2,6 +2,7 @@ import { FileInput, FileOutput, Plus } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { moduleAccess, useCurrentUser } from '@/features/auth';
+import { ExportDrawer } from '@/features/exports';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
 import { errorMessageKey } from '@/shared/api';
@@ -334,9 +335,10 @@ const segmentClasses = (isOn: boolean) =>
 export function FieldWorkView() {
   const { t } = useTranslation();
   const { role } = useCurrentUser();
-  const { farmId, farms } = useSelectedFarm();
+  const { farm, farmId, farms } = useSelectedFarm();
   const permissions = fieldWorkPermissions(role);
   const [isPlanOpen, setPlanOpen] = useState(false);
+  const [isExportOpen, setExportOpen] = useState(false);
   // Kept across a header farm change and a visit to another module, like the prototype's `fwFrom` / `fwKvFilter` …
   // (P:8652, FW-01 G-3; journal range gate G-1).
   const { view, setView: setJournalView } = useJournalViewStore();
@@ -354,19 +356,24 @@ export function FieldWorkView() {
         subtitle={t('fieldWork.subtitle')}
         actions={
           <>
-            {/* CSV import / export are not built in the backend (S6:186, S6:197; Q17). */}
+            {/* CSV import is not built in the backend (S6:186; Q17), kept for the import group (task_plan B20). */}
             <ComingSoon className="*:flex-1">
               <Button variant="secondary" disabled>
                 <FileInput aria-hidden className="size-[15px]" />
                 {t('fieldWork.import')}
               </Button>
             </ComingSoon>
-            <ComingSoon className="*:flex-1">
-              <Button variant="secondary" disabled>
-                <FileOutput aria-hidden className="size-[15px]" />
-                {t('fieldWork.export')}
-              </Button>
-            </ComingSoon>
+            {/* Every reader of the screen exports the open tab (P:274-276, P:17127-17129; AN-144, AN-164). Last in the
+                header of a view role on a phone, it keeps its width (P:275, as Materiallar gate B10a G-2). */}
+            <Button
+              variant="secondary"
+              className="max-md:grow-0! max-md:basis-auto!"
+              title={t('fieldWork.exportTitle')}
+              onClick={() => setExportOpen(true)}
+            >
+              <FileOutput aria-hidden className="size-[15px]" />
+              {t('fieldWork.export')}
+            </Button>
             {canPlan && (
               <Button size="page" onClick={() => setPlanOpen(true)}>
                 <Plus aria-hidden className="size-[15px]" />
@@ -409,6 +416,17 @@ export function FieldWorkView() {
           onPlanClose={() => setPlanOpen(false)}
         />
       }
+      {isExportOpen && (
+        <ExportDrawer
+          // «Jurnal» -> the journal file, «Davamiyyət tabeli» -> the month sheet (`exHdrGo`, P:17129).
+          initialType={tab === 'attendance' ? 'tabel' : 'fw'}
+          farmName={farm?.name ?? null}
+          // The journal file lists every line of the scope: no date, kvartal, status, group or search (P:11005, P:14249).
+          query={farmId ? { farmId } : {}}
+          seesMoney={permissions.seesMoney}
+          onClose={() => setExportOpen(false)}
+        />
+      )}
     </>
   );
 }

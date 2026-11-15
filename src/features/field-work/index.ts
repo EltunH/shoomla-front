@@ -3,6 +3,7 @@ export { fieldWorkPermissions } from './permissions';
 export { useEmployeesQuery, useMachineOptionsQuery } from './api/useFieldWorkQueries';
 export { daysBefore, fromScaled, MILLI, QEPIK_PER_MANAT, toRowRanges, toScaled } from './format';
 export { isDecimal } from './schemas';
+export { factText } from './fact';
 export { needsWaterFact } from './water';
 export type {
   AttendanceDay,

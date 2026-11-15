@@ -1,9 +1,11 @@
+import i18n from 'i18next';
 import { http } from 'msw';
 import { z } from 'zod';
 import type { Role } from '@/features/auth';
-import { needsWaterFact, type WorkEntry } from '@/features/field-work';
+import { factText, needsWaterFact, type WorkEntry } from '@/features/field-work';
 import { todayIso } from '@/features/plantings';
 import { env } from '@/shared/config/env';
+import { formatDate, formatOrdinalAz } from '@/shared/lib/format';
 import { db } from '../db';
 import { attendanceReport } from '../attendance';
 import {
@@ -20,7 +22,8 @@ import { agronomyOf } from '../agronomy';
 import { phiOf, reEntryOf } from '../phi';
 import { piecePay } from '../piece';
 import { seasonGates } from '../seasonGates';
-import { LAKES, USERS } from '../fixtures';
+import { FARM_SETTINGS, LAKES, PRODUCTS, USERS } from '../fixtures';
+import { VARIETIES } from '../plantings';
 import { apiError, ok, page } from '../respond';
 import { isLocked, locked, workEntryFinanceRecords } from './finance';
 import { guard, seesMoney, userFromRequest } from '../session';
@@ -725,6 +728,68 @@ const factOf = (
   isHarvest
     ? (body.harvest ?? []).reduce((sum, row) => sum + row.quantityGram, 0)
     : body.actualMilli;
+
+/**
+ * The journal file «Sahə işləri jurnalı» (`fw`, P:14249, AN-144): every line of the orchards in scope (`fwAllScoped`
+ * P:11005: no date, kvartal, status, group or search filter), the stored order (newest created first, P:10994), each
+ * cell the text the journal shows (the Azerbaijani file, whatever the screen language). İş is the task name without the
+ * fertigation suffix (`w.type`); Fakt is empty on a pending line (`w.actual || ''`). No money column (P:14236).
+ */
+export function workCsvRows(farms: readonly { id: string; name: string }[]) {
+  const az = i18n.getFixedT('az');
+  const parcelText = (entry: WorkEntry) => {
+    const term = FARM_SETTINGS[entry.farmId]?.terminologyL2 ?? az('farm.terms.level2');
+    const parcel = db.parcels.find((item) => item.id === entry.parcelId);
+    const position = parcel ? parcel.position : entry.parcelNo;
+    const label =
+      position === null
+        ? term
+        : az('land.parcelLabel', {
+            ordinal: formatOrdinalAz(position),
+            n: position,
+            term: term.toLocaleLowerCase('az'),
+          });
+    if (!parcel) return label;
+    const product = PRODUCTS.find((item) => item.id === parcel.productId)?.name ?? '';
+    return az('fieldWork.parcelName', { product, label });
+  };
+  const crewText = (entry: WorkEntry) =>
+    [
+      ...entry.crew.map((line) =>
+        az('fieldWork.crewLine', {
+          name: WORKER_CATEGORIES.find((item) => item.id === line.categoryId)?.name ?? '—',
+          count: line.headcount,
+        }),
+      ),
+      ...entry.staffIds.map((id) => EMPLOYEES.find((item) => item.id === id)?.name ?? '—'),
+    ].join(', ');
+  const varietyName = (id: string) => VARIETIES.find((item) => item.id === id)?.name ?? '—';
+  const body = db.workEntries
+    .filter((entry) => farms.some((farm) => farm.id === entry.farmId))
+    .toSorted(
+      (a, b) =>
+        b.createdAt.localeCompare(a.createdAt) ||
+        b.docNo.localeCompare(a.docNo, 'az', { numeric: true }),
+    )
+    .map((entry) => {
+      const task = TASK_TYPES.find((item) => item.id === entry.taskTypeId);
+      return [
+        entry.docNo,
+        formatDate(entry.businessDate),
+        farms.find((farm) => farm.id === entry.farmId)?.name ?? '',
+        parcelText(entry),
+        task?.name ?? '',
+        entry.planText,
+        entry.status === 'PENDING'
+          ? ''
+          : // The prototype stores the typed text with plain spaces (P:15240).
+            factText(entry, task?.unit ?? null, varietyName, az).replace(/\s+/g, ' '),
+        az(`fieldWork.status.${entry.status}`),
+        crewText(entry),
+      ];
+    });
+  return [['Sənəd', 'Tarix', 'Bağ', 'Kvartal', 'İş', 'Plan', 'Fakt', 'Status', 'Briqada'], ...body];
+}
 
 export const fieldWorkHandlers = [
   http.get(`${v1}/task-types`, ({ request }) => {
