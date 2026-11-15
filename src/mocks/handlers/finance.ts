@@ -1828,6 +1828,43 @@ function expenseRows(farmIds: string[]): ExpenseMockRow[] {
   return [...events, ...purchases, ...labour, ...voidedLabour, ...driverPay];
 }
 
+/** A wage record is written by the user who completed the line (P:15187); the seed's lines by the Sahib (gate G-1). */
+const wageRecorder = (entry: WorkEntry) =>
+  db.wageAuthors.get(entry.id) ?? USERS.find((user) => user.id === 'u-owner')?.name ?? null;
+
+/**
+ * The live finance records of every work line of the farms, by line id (entry «KİM» cells, AN-162, inferred): wage
+ * first, then the driver's (P:15263, P:15269-15270); a void record is left out (owner Q129 a). Unmasked; the field-work
+ * read masks.
+ */
+export function workEntryFinanceRecords(
+  farmIds: string[],
+): Map<string, WorkEntry['financeRecords']> {
+  const links = new Map<string, WorkEntry['financeRecords']>();
+  for (const row of expenseRows(farmIds)) {
+    const entry =
+      row.source === 'FIELD_WORK' && row.state !== 'VOID'
+        ? db.workEntries.find((item) => item.id === row.sourceId)
+        : undefined;
+    if (!entry) continue;
+    const paid = row.state === 'PAID' || row.state === 'SETTLED';
+    links.set(entry.id, [
+      ...(links.get(entry.id) ?? []),
+      {
+        docNo: row.docNo ?? entry.docNo,
+        kind: row.id === driverRecordId(entry) ? 'DRIVER' : 'WAGE',
+        amount: row.amount,
+        party: row.partyName,
+        paid,
+        // «ödəyən»: the payer, else who wrote the record (P:15270 `odeyen || who`).
+        paidByName: paid ? (row.paidByName ?? wageRecorder(entry)) : null,
+        assignedByName: row.assignedByName,
+      },
+    ]);
+  }
+  return links;
+}
+
 /** A row the payment modal can pay now: still owed, and its payee still owes on balance (P:9011). */
 const isPayable = (row: ExpenseMockRow) =>
   row.kind !== 'INCOME' &&
@@ -3851,9 +3888,7 @@ export const financeHandlers = [
       // A wage record is written by the user who completed the line (P:15187); the seed's lines by the Sahib, like the
       // finance seed (wage detail gate G-1).
       createdByName: entry
-        ? (db.wageAuthors.get(entry.id) ??
-          USERS.find((user) => user.id === 'u-owner')?.name ??
-          null)
+        ? wageRecorder(entry)
         : (USERS.find((user) => user.id === event?.createdById)?.name ?? null),
       createdAt: event?.createdAt ?? purchase?.createdAt ?? row.businessDate,
       workers: [

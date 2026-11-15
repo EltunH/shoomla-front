@@ -131,6 +131,8 @@ const fullSizeSchema = z.object({
   quantityMilli: z.number().int(),
   scope: z.enum(['ROWS', 'PARCEL']),
 });
+/** Who did a write and when (AN-162, inferred). */
+const stampSchema = z.object({ name: z.string(), at: z.string() });
 
 /**
  * One journal line (`Sİ-№`). List and detail share this shape until openapi.json (AN-55); names are (inferred) from
@@ -233,6 +235,28 @@ export const workEntrySchema = z.object({
   paidById: z.string().nullable(),
   cancelReason: z.string().nullable(),
   createdAt: z.string(),
+  /**
+   * «Səhər yazan» / «Tamamlayan» of the detail (P:15262-15266): who wrote the plan and who completed it, with the
+   * server time; null when unknown (legacy, import) or not completed. NOT IN BACKEND YET (AN-162, inferred).
+   */
+  createdBy: stampSchema.nullable(),
+  completedBy: stampSchema.nullable(),
+  /**
+   * The live finance records the line wrote, wage first, then the driver's (P:15263, P:15269-15270); a cancelled record
+   * is left out (owner Q129 a). `amount` (qepik) null when masked; a DRIVER amount is kept (Q27 b). `paidByName` is the
+   * payer, else who wrote the record (P:15270). NOT IN BACKEND YET (AN-162, inferred).
+   */
+  financeRecords: z.array(
+    z.object({
+      docNo: z.string(),
+      kind: z.enum(['WAGE', 'DRIVER']),
+      amount: z.number().int().nullable(),
+      party: z.string().nullable(),
+      paid: z.boolean(),
+      paidByName: z.string().nullable(),
+      assignedByName: z.string().nullable(),
+    }),
+  ),
   /** Machine and towed implement of the plan, names joined by the backend (S6:193, AN-62). */
   machineId: z.string().nullable(),
   machineName: z.string().nullable(),

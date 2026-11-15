@@ -1162,17 +1162,21 @@
       "responsibleSub": "in charge of the work",
       "assignedBySub": "approved the wage",
       "wageStatus": {
-        "PAID": "paid — by {{name}}",
-        "PAYABLE": "not paid yet (owed)"
+        "PAID": "paid — by {{name}} · {{docNo}}",
+        "PAYABLE": "not paid yet (owed) · {{docNo}}"
       },
       "plan": "Morning: plan",
       "fact": "Evening: actual",
       "who": "WHO — assignment · responsibility · work · payment",
       "people": {
         "responsible": "Responsible",
+        "createdBy": "Planned by",
+        "completedBy": "Completed by",
         "assignedBy": "Assigned by",
         "wage": "Wage",
-        "wageAmount": "Wage · {{amount}}"
+        "wageAmount": "Wage · {{amount}}",
+        "driver": "Driver pay",
+        "driverAmount": "Driver pay · {{amount}}"
       },
       "workers": "Done by",
       "monthly": "monthly salaried",

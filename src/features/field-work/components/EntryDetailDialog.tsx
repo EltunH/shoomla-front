@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
 import { factText } from '../fact';
 import { PiecePayBlock } from './PiecePayBlock';
-import { formatDate, formatMoney, formatQuantity } from '@/shared/lib/format';
+import { formatDate, formatDateTime, formatMoney, formatQuantity } from '@/shared/lib/format';
 import { Badge, Button, Modal } from '@/shared/ui';
 import { formatRate, formatRows, STATUS_TONE } from '../format';
 import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
@@ -59,31 +59,55 @@ export function EntryDetailDialog({
   const fact = factText(entry, unit, lookups.varietyName, t);
   const isPending = entry.status === 'PENDING';
   const isPiece = entry.payMode === 'PIECE';
-  const people: { key: 'responsible' | 'assignedBy' | 'wage'; value: string; sub: string }[] = [
+  // «KİM» cells in the prototype's order (`detailPeople`, P:15262-15271); every name and time is the backend's (AN-162).
+  const stampCell = (key: 'createdBy' | 'completedBy', stamp: WorkEntry['createdBy']) => ({
+    key,
+    label: t(`fieldWork.detail.people.${key}`),
+    value: stamp?.name ?? '—',
+    sub: stamp ? formatDateTime(stamp.at) : '',
+  });
+  const assigner = entry.financeRecords.find((record) => record.assignedByName)?.assignedByName;
+  const people = [
     {
       key: 'responsible',
+      label: t('fieldWork.detail.people.responsible'),
       value: entry.responsibleName ?? t('fieldWork.detail.notSet'),
       sub: t('fieldWork.detail.responsibleSub'),
     },
+    stampCell('createdBy', entry.createdBy),
+    ...(entry.status === 'COMPLETED' || entry.status === 'PARTIAL'
+      ? [stampCell('completedBy', entry.completedBy)]
+      : []),
+    ...(assigner
+      ? [
+          {
+            key: 'assignedBy',
+            label: t('fieldWork.detail.people.assignedBy'),
+            value: assigner,
+            sub: t('fieldWork.detail.assignedBySub'),
+          },
+        ]
+      : []),
+    // One cell per live finance record: the payee, the payment state and its doc (P:15269-15270); the wage amount is
+    // left out when masked (Q120 a).
+    ...entry.financeRecords.map((record) => {
+      const kind = record.kind === 'DRIVER' ? 'driver' : 'wage';
+      return {
+        key: record.docNo,
+        label:
+          record.amount === null
+            ? t(`fieldWork.detail.people.${kind}`)
+            : t(`fieldWork.detail.people.${kind}Amount`, { amount: formatMoney(record.amount) }),
+        value: record.party ?? '—',
+        sub: record.paid
+          ? t('fieldWork.detail.wageStatus.PAID', {
+              name: record.paidByName ?? '—',
+              docNo: record.docNo,
+            })
+          : t('fieldWork.detail.wageStatus.PAYABLE', { docNo: record.docNo }),
+      };
+    }),
   ];
-  if (entry.assignedById) {
-    people.push({
-      key: 'assignedBy',
-      value: lookups.personName(entry.assignedById),
-      sub: t('fieldWork.detail.assignedBySub'),
-    });
-  }
-  if (entry.wageStatus) {
-    people.push({
-      key: 'wage',
-      // Prototype «İş haqqı · 135 ₼» card: the brigade as the payee, the payment state below (P:15086).
-      value: lookups.crewText(entry),
-      sub:
-        entry.wageStatus === 'PAID'
-          ? t('fieldWork.detail.wageStatus.PAID', { name: lookups.personName(entry.paidById) })
-          : t('fieldWork.detail.wageStatus.PAYABLE'),
-    });
-  }
 
   return (
     <Modal
@@ -132,11 +156,7 @@ export function EntryDetailDialog({
             key={person.key}
             className="flex min-w-0 flex-col gap-[3px] bg-surface px-[14px] py-[10px] shadow-[0_0_0_1px_var(--color-divider)]"
           >
-            <span className="text-badge text-muted">
-              {person.key === 'wage' && entry.wageShare !== null
-                ? t('fieldWork.detail.people.wageAmount', { amount: formatMoney(entry.wageShare) })
-                : t(`fieldWork.detail.people.${person.key}`)}
-            </span>
+            <span className="text-badge text-muted">{person.label}</span>
             <span className="text-[13.5px] font-bold [overflow-wrap:anywhere] text-ink">
               {person.value}
             </span>

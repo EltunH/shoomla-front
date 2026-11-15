@@ -172,8 +172,6 @@ export function splitEvenly(total: number, parts: number): number[] {
   return Array.from({ length: parts }, (_, index) => base + (index < rest ? 1 : 0));
 }
 
-/** Who wrote or completed a line and when (AN-162, inferred, draft fieldwork-detail-authors-b19a S-1). */
-type Stamp = { name: string; at: string };
 /** Below-norm figures (AN-163, inferred, draft fieldwork-norm-dose-b19b): every product and % is the backend's. */
 type NormFigures = {
   heads: number;
@@ -201,16 +199,15 @@ type DoseFigures = {
   }[];
 };
 /**
- * A stored line with the facts the group B19 drafts need before the entry read carries them (AN-162, AN-163). Slices
- * B19a / B19b add them to `workEntrySchema` and the handlers; until then they are seed only (the app's schema drops
- * them) and a mock write leaves them out. `voidedWage`: a second wage record of the line, cancelled in Maliyyə
- * (prototype Sİ-092: MS-104 live, MS-105 «ləğv»); finance lists it as void, «KİM» leaves it out (owner Q129 a).
+ * A stored line with the facts the group B19 drafts need before the entry read carries them (AN-163). Slice B19b adds
+ * the norm and dose figures to `workEntrySchema`; until then they are seed only (the app's schema drops them).
+ * `financeRecords` is joined from the finance records on every read (`served`, AN-162); the stored copy stays empty.
+ * `voidedWage`: a second wage record of the line, cancelled in Maliyyə (prototype Sİ-092: MS-104 live, MS-105
+ * «ləğv»); mock-internal, finance lists it as void, the entry read leaves it out (owner Q129 a).
  */
 export type StoredWorkEntry = Omit<WorkEntry, 'belowNorm' | 'doseDeviation'> & {
   belowNorm: (NonNullable<WorkEntry['belowNorm']> & Partial<NormFigures>) | null;
   doseDeviation: (NonNullable<WorkEntry['doseDeviation']> & Partial<DoseFigures>) | null;
-  createdBy?: Stamp | null;
-  completedBy?: Stamp | null;
   voidedWage?: { docNo: string; voidReason: string } | null;
 };
 
@@ -261,7 +258,7 @@ const employeeName = (id: string | undefined) =>
 
 /** The morning planner of a farm's seed lines: the f1 Operator, else the Sahib (owner data: «Elçin Şəfa», data-scan). */
 const PLANNER: Record<string, string> = { f1: 'Rəşad Hüseynov', f2: 'Elçin Şəfa' };
-const stamp = (name: string | null | undefined, at: string): Stamp | null =>
+const stamp = (name: string | null | undefined, at: string): WorkEntry['createdBy'] =>
   name ? { name, at } : null;
 
 function entry(seed: EntrySeed): StoredWorkEntry {
@@ -343,6 +340,7 @@ function entry(seed: EntrySeed): StoredWorkEntry {
           `${seed.date}T08:00:00.000Z`,
         )
       : null,
+    financeRecords: [],
     voidedWage: seed.voidedWage ?? null,
     machineId: seed.machine?.machineId ?? null,
     machineName: machineName(seed.machine?.machineId),

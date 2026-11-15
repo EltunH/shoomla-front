@@ -6,7 +6,14 @@ import { todayIso } from '@/features/plantings';
 import { env } from '@/shared/config/env';
 import { db } from '../db';
 import { attendanceReport } from '../attendance';
-import { crewRate, EMPLOYEES, splitEvenly, TASK_TYPES, WORKER_CATEGORIES } from '../fieldWork';
+import {
+  crewRate,
+  EMPLOYEES,
+  splitEvenly,
+  type StoredWorkEntry,
+  TASK_TYPES,
+  WORKER_CATEGORIES,
+} from '../fieldWork';
 import { entryFuel, machineBusy, MACHINES, tankBalance, tankOf, tankOptions } from '../machinery';
 import { allocate, doseCheck } from '../materials';
 import { agronomyOf } from '../agronomy';
@@ -15,7 +22,7 @@ import { piecePay } from '../piece';
 import { seasonGates } from '../seasonGates';
 import { LAKES, USERS } from '../fixtures';
 import { apiError, ok, page } from '../respond';
-import { isLocked, locked } from './finance';
+import { isLocked, locked, workEntryFinanceRecords } from './finance';
 import { guard, seesMoney, userFromRequest } from '../session';
 import { nextFinanceDocNo } from '../financeDocNo';
 
@@ -327,14 +334,27 @@ function maskDriverPay<T extends { rate: number | null; amount: number | null }>
   return pay && (money ? pay : { ...pay, rate: null });
 }
 
-/** The entry as the backend sends it: figures read from the parcel, money masked per role (PF F-12). */
-const served = (entry: WorkEntry, request: Request): WorkEntry => {
+/**
+ * The entry as the backend sends it: figures read from the parcel, its live finance records (AN-162; `links` of the
+ * whole list when the caller has them), money masked per role (PF F-12). The mock-internal `voidedWage` stays out.
+ */
+const served = (
+  entry: StoredWorkEntry,
+  request: Request,
+  links = workEntryFinanceRecords([entry.farmId]),
+): WorkEntry => {
   const fuel = entryFuel(entry.id, db.fuelIssues);
-  const shown = { ...entry, fullSize: fullSizeOf(entry), fuel };
+  const { voidedWage: _internal, ...stored } = entry;
+  const financeRecords = links.get(entry.id) ?? [];
+  const shown = { ...stored, fullSize: fullSizeOf(entry), fuel, financeRecords };
   return seesMoney(request)
     ? shown
     : {
         ...shown,
+        // A wage amount is money; the driver's pay amount is shown to every role (owner Q27 b).
+        financeRecords: financeRecords.map((record) =>
+          record.kind === 'WAGE' ? { ...record, amount: null } : record,
+        ),
         wageTotal: null,
         wageShare: null,
         pieceRate: null,
@@ -758,6 +778,7 @@ export const fieldWorkHandlers = [
     const parcelIds = (query.get('parcelIds') ?? query.get('parcelId') ?? '')
       .split(',')
       .filter(Boolean);
+    const links = workEntryFinanceRecords(scope);
     const rows = db.workEntries
       .filter((item) => scope.includes(item.farmId))
       // Old pending lines stay only in the untouched default range (`keepPending`, P:10998-11004; FW-01 gate G-7).
@@ -783,7 +804,7 @@ export const fieldWorkHandlers = [
           b.createdAt.localeCompare(a.createdAt) ||
           b.docNo.localeCompare(a.docNo, 'az', { numeric: true }),
       )
-      .map((item) => served(item, request));
+      .map((item) => served(item, request, links));
     return paged(rows, request);
   }),
 
@@ -950,6 +971,10 @@ export const fieldWorkHandlers = [
         paidById: null,
         cancelReason: null,
         createdAt: now,
+        // «Səhər yazan» is who saved the plan (P:14212 audit «yaradıldı»; AN-162).
+        createdBy: { name: userFromRequest(request)?.name ?? '', at: now },
+        completedBy: null,
+        financeRecords: [],
         machineId: line.machineId ?? null,
         machineName: line.machineId
           ? (machineOf(line.machineId, body.data.farmId)?.name ?? null)
@@ -1218,9 +1243,11 @@ export const fieldWorkHandlers = [
           : batch,
       );
     }
-    const completed: WorkEntry = {
+    const completed: StoredWorkEntry = {
       ...found,
       fertigation,
+      // «Tamamlayan» is who completed it, an observation too (P:15243; owner Q130 a, AN-162).
+      completedBy: { name: userFromRequest(request)?.name ?? '', at: new Date().toISOString() },
       status: isObservation ? (body.data.outcome ?? 'COMPLETED') : 'COMPLETED',
       actualMilli: isObservation ? null : (fact ?? null),
       harvest: isHarvest ? (body.data.harvest ?? []) : [],

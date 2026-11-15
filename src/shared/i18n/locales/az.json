@@ -1162,17 +1162,21 @@
       "responsibleSub": "işin üstündə duran",
       "assignedBySub": "haqqı təsdiqləyən",
       "wageStatus": {
-        "PAID": "verildi — ödəyən: {{name}}",
-        "PAYABLE": "hələ ödənilməyib (borc)"
+        "PAID": "verildi — ödəyən: {{name}} · {{docNo}}",
+        "PAYABLE": "hələ ödənilməyib (borc) · {{docNo}}"
       },
       "plan": "Səhər: plan",
       "fact": "Axşam: fakt",
       "who": "KİM — tapşırıq · məsuliyyət · icra · ödəniş",
       "people": {
         "responsible": "Məsul şəxs",
+        "createdBy": "Səhər yazan",
+        "completedBy": "Tamamlayan",
         "assignedBy": "Tapşırıq verən",
         "wage": "İş haqqı",
-        "wageAmount": "İş haqqı · {{amount}}"
+        "wageAmount": "İş haqqı · {{amount}}",
+        "driver": "Sürücü haqqı",
+        "driverAmount": "Sürücü haqqı · {{amount}}"
       },
       "workers": "İcra edənlər",
       "monthly": "aylıq maaşlı",
