@@ -155,7 +155,7 @@ test('G-7: a planting write refreshes the field rows (P:7508-7511)', async () =>
   const { user } = renderApp(MODULE_PATHS.plantings);
   await user.click(await screen.findByRole('button', { name: t('plantings.season.manage') }));
   const panel = await screen.findByRole('region', { name: t('plantings.season.panelTitle') });
-  await user.click(await within(panel).findByRole('button', { name: /Kvartallar \(3\)/ }));
+  await user.click(await within(panel).findByRole('button', { name: /Kvartal: 3/ }));
   await user.click(
     within(panel).getByRole('button', { name: t('plantings.season.parcels.reset') }),
   );
