@@ -276,6 +276,16 @@ export function seedParties(): Party[] {
       address: 'Quba rayonu',
       note: 'icarə müqaviləsi 2031-ə qədər',
     }),
+    // The same name as a Quba customer: another orchard's own party (P:9837 «digər bağda eyni ad AYRI tərəfdir»), so
+    // «Bütün bağlar» shows two rows with their own balances (S3 RP3 I-18).
+    party({
+      id: 'pty-c-07',
+      farmId: 'f2',
+      type: 'CUSTOMER',
+      name: 'Bakı Marketləri ASC',
+      legalForm: 'LEGAL',
+      phone: '+994 12 555 10 20',
+    }),
     party({ id: 'pty-l-02', farmId: 'f2', type: 'LANDOWNER', name: 'Şamaxı Bələdiyyəsi' }),
     party({ id: 'pty-l-03', farmId: 'f2', type: 'LANDOWNER', name: 'Vüqar Nəsibov' }),
   ];

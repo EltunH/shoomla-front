@@ -149,7 +149,6 @@
       "SUPPLIER": "Təchizatçı",
       "LANDOWNER": "Torpaq sahibi"
     },
-    "allFarmsNotice": "Bütün bağlar seçilib. Tərəflər bağa məxsusdur — siyahını görmək, əlavə etmək və redaktə üçün yuxarıdan bağ seçin.",
     "searchPlaceholder": "bu siyahıda axtar…",
     "searchLabel": "Siyahıda axtar",
     "empty": "Bu siyahıda hələ qeyd yoxdur.",
@@ -265,7 +264,9 @@
       "count": "{{n}} qeyd · {{amount}}",
       "none": "qeyd yoxdur",
       "noneShort": "yoxdur"
-    }
+    },
+    "allFarmsBanner": "<strong>Bütün bağlar — yalnız baxış.</strong> Bu siyahı hər bağın öz qeydlərindən birləşib. Əlavə etmək, redaktə və ya import üçün yuxarıdan bağ seçin.",
+    "nameWithFarm": "{{name}} · {{farm}}"
   },
   "farm": {
     "terms": {

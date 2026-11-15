@@ -1,5 +1,5 @@
 import { FileInput, FileOutput, Plus } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { useCurrentUser } from '@/features/auth';
 import { useSelectedFarm } from '@/features/farm-scope';
@@ -8,7 +8,7 @@ import { Button, Callout, Card, ComingSoon, PageHeader, SearchInput } from '@/sh
 import { usePartiesQuery } from '../api/usePartiesQuery';
 import { usePartyDialogs } from '../hooks/usePartyDialogs';
 import { partyPermissions } from '../permissions';
-import type { PartyType } from '../types';
+import type { Party, PartyType } from '../types';
 import { DeletePartyDialog } from './DeletePartyDialog';
 import { PartyDetailDialog } from './PartyDetailDialog';
 import { PartyFormDialog } from './PartyFormDialog';
@@ -21,7 +21,7 @@ const SEARCH_DEBOUNCE_MS = 300;
 export function PartiesView({ type }: { type: PartyType }) {
   const { t } = useTranslation();
   const { role } = useCurrentUser();
-  const { farm, farmId } = useSelectedFarm();
+  const { farm, farmId, farms } = useSelectedFarm();
   const [searchParams, setSearchParams] = useSearchParams();
   const search = searchParams.get('q') ?? '';
   const q = useDebouncedValue(search.trim(), SEARCH_DEBOUNCE_MS);
@@ -35,6 +35,13 @@ export function PartiesView({ type }: { type: PartyType }) {
   // The banner follows the parties RBAC, not the nav matrix: the Accountant writes parties (G-17).
   const isViewOnlyRole = !roleCanWrite;
   const total = query.data?.pages[0]?.meta.total;
+
+  const farmName = (id: string) => farms.find((item) => item.id === id)?.name ?? '';
+  // «Bütün bağlar» rows name their orchard: «{name} · {orchard}» (P:9799).
+  const nameOf = (party: Party) =>
+    farm === null
+      ? t('registry.nameWithFarm', { name: party.name, farm: farmName(party.farmId) })
+      : party.name;
 
   const handleSearch = (value: string) => {
     setSearchParams(value ? { q: value } : {}, { replace: true });
@@ -73,28 +80,35 @@ export function PartiesView({ type }: { type: PartyType }) {
       />
       <RegistrySectionSelect type={type} />
       {isViewOnlyRole && <Callout className="mb-[14px]">{t('common.readOnlyRole')}</Callout>}
-      {farm === null ? (
-        <Callout tone="info">{t('registry.allFarmsNotice')}</Callout>
-      ) : (
-        <Card>
-          <div className="border-b border-divider px-4 py-[11px]">
-            <SearchInput
-              value={search}
-              onChange={handleSearch}
-              label={t('registry.searchLabel')}
-              placeholder={t('registry.searchPlaceholder')}
-            />
-          </div>
-          <PartyList
-            type={type}
-            query={query}
-            isSearching={q !== ''}
-            canWrite={canWrite}
-            onOpen={dialogs.openDetail}
-            onEdit={dialogs.openEdit}
+      {/* «Bütün bağlar» is view only: the merged list of every orchard (owner OQ-2 c, P:2682-2687). */}
+      {farm === null && (
+        // Banner frame P:2683-2686: 12px text, #eef2f6 border (the hairline token).
+        <Callout className="mb-3 border-hairline text-label">
+          <Trans
+            i18nKey="registry.allFarmsBanner"
+            components={{ strong: <strong className="text-ink-2" /> }}
           />
-        </Card>
+        </Callout>
       )}
+      <Card>
+        <div className="border-b border-divider px-4 py-[11px]">
+          <SearchInput
+            value={search}
+            onChange={handleSearch}
+            label={t('registry.searchLabel')}
+            placeholder={t('registry.searchPlaceholder')}
+          />
+        </div>
+        <PartyList
+          type={type}
+          query={query}
+          isSearching={q !== ''}
+          canWrite={canWrite}
+          nameOf={nameOf}
+          onOpen={dialogs.openDetail}
+          onEdit={dialogs.openEdit}
+        />
+      </Card>
 
       {farmId && (dialogs.state.kind === 'create' || dialogs.state.kind === 'edit') && (
         <PartyFormDialog
@@ -109,7 +123,7 @@ export function PartiesView({ type }: { type: PartyType }) {
       )}
       <PartyDetailDialog
         party={dialogs.state.kind === 'detail' ? dialogs.state.party : null}
-        farmName={farm?.name ?? ''}
+        farmName={dialogs.state.kind === 'detail' ? farmName(dialogs.state.party.farmId) : ''}
         onOpenChange={(open) => !open && dialogs.close()}
         canWrite={canWrite}
         canDelete={canDelete}

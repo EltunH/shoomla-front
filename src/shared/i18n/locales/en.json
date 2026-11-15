@@ -149,7 +149,6 @@
       "SUPPLIER": "Supplier",
       "LANDOWNER": "Landowner"
     },
-    "allFarmsNotice": "All orchards are selected. Parties belong to an orchard — select one above to see, add or edit the list.",
     "searchPlaceholder": "search this list…",
     "searchLabel": "Search the list",
     "empty": "There are no records in this list yet.",
@@ -265,7 +264,9 @@
       "count": "{{n}} records · {{amount}}",
       "none": "no records",
       "noneShort": "none"
-    }
+    },
+    "allFarmsBanner": "<strong>All orchards — view only.</strong> This list merges every orchard's own records. To add, edit or import, pick an orchard above.",
+    "nameWithFarm": "{{name}} · {{farm}}"
   },
   "farm": {
     "terms": {

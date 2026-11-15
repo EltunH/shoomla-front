@@ -9,6 +9,7 @@ import { PartyBalance } from './PartyBalance';
 type PartyCardListProps = {
   parties: Party[];
   canWrite: boolean;
+  nameOf: (party: Party) => string;
   onOpen: (party: Party) => void;
   onEdit: (party: Party) => void;
 };
@@ -17,7 +18,7 @@ type PartyCardListProps = {
  * Phone layout (< 820px, REGISTRY_SPEC.md 2.4): one card per party. Deviation from the prototype: the active
  * switch is on the card too (prototype gap G-25 left no way to toggle it on a phone).
  */
-export function PartyCardList({ parties, canWrite, onOpen, onEdit }: PartyCardListProps) {
+export function PartyCardList({ parties, canWrite, nameOf, onOpen, onEdit }: PartyCardListProps) {
   const { t } = useTranslation();
   return (
     <ul className="flex flex-col gap-2 p-[10px]">
@@ -44,8 +45,8 @@ export function PartyCardList({ parties, canWrite, onOpen, onEdit }: PartyCardLi
           >
             <div className="flex items-start justify-between gap-3">
               <button type="button" onClick={() => onOpen(party)} className="min-w-0 text-start">
-                <span className="block text-input font-bold text-ink" title={party.name}>
-                  {truncate(party.name)}
+                <span className="block text-input font-bold text-ink" title={nameOf(party)}>
+                  {truncate(nameOf(party))}
                 </span>
                 {details && <span className="mt-0.5 block text-label text-muted">{details}</span>}
               </button>

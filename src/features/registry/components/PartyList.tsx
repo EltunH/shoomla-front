@@ -14,12 +14,22 @@ type PartyListProps = {
   query: ReturnType<typeof usePartiesQuery>;
   isSearching: boolean;
   canWrite: boolean;
+  /** The name as the row shows it: «{name} · {orchard}» in «Bütün bağlar» (P:9799). */
+  nameOf: (party: Party) => string;
   onOpen: (party: Party) => void;
   onEdit: (party: Party) => void;
 };
 
 /** Loading, error and empty states, then table (desktop) or cards (phone), plus "load more". */
-export function PartyList({ type, query, isSearching, canWrite, onOpen, onEdit }: PartyListProps) {
+export function PartyList({
+  type,
+  query,
+  isSearching,
+  canWrite,
+  nameOf,
+  onOpen,
+  onEdit,
+}: PartyListProps) {
   const { t } = useTranslation();
   const { sort, setSort } = useRegistrySortStore();
 
@@ -36,7 +46,7 @@ export function PartyList({ type, query, isSearching, canWrite, onOpen, onEdit }
   // The text each column shows: the sort compares it like the prototype (P:10055-10059).
   const cellText: Record<string, (party: Party) => string> = {
     // The shown (cut) text, like the prototype's cell `v` (P:10055-10059).
-    name: (party) => truncate(party.name),
+    name: (party) => truncate(nameOf(party)),
     kind: (party) =>
       party.type === 'CUSTOMER'
         ? t(`registry.legalForm.${party.legalForm ?? 'none'}`)
@@ -87,12 +97,19 @@ export function PartyList({ type, query, isSearching, canWrite, onOpen, onEdit }
           sort={active}
           onSort={onSort}
           canWrite={canWrite}
+          nameOf={nameOf}
           onOpen={onOpen}
           onEdit={onEdit}
         />
       </div>
       <div className="md:hidden">
-        <PartyCardList parties={parties} canWrite={canWrite} onOpen={onOpen} onEdit={onEdit} />
+        <PartyCardList
+          parties={parties}
+          canWrite={canWrite}
+          nameOf={nameOf}
+          onOpen={onOpen}
+          onEdit={onEdit}
+        />
       </div>
       {query.hasNextPage && (
         <div className="flex justify-center border-t border-divider p-3">

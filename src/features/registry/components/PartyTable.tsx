@@ -11,6 +11,7 @@ type PartyTableProps = {
   type: PartyType;
   parties: Party[];
   canWrite: boolean;
+  nameOf: (party: Party) => string;
   sort: RegistrySort;
   onSort: (column: string) => void;
   onOpen: (party: Party) => void;
@@ -22,6 +23,7 @@ export function PartyTable({
   type,
   parties,
   canWrite,
+  nameOf,
   sort,
   onSort,
   onOpen,
@@ -70,7 +72,8 @@ export function PartyTable({
       </TableHead>
       <tbody>
         {parties.map((party) => (
-          <Tr key={party.id} isDimmed={!party.active}>
+          // Only an actionable list dims an inactive row (P:10053): not «Bütün bağlar», not a read-only role.
+          <Tr key={party.id} isDimmed={canWrite && !party.active}>
             <Td className="min-w-[130px]">
               <button
                 type="button"
@@ -78,7 +81,7 @@ export function PartyTable({
                 className="text-start font-semibold text-ink hover:underline"
                 // The name is cut at 45 like every text cell (P:9792); the prototype gives it no title.
               >
-                {truncate(party.name)}
+                {truncate(nameOf(party))}
               </button>
             </Td>
             {type === 'CUSTOMER' && <Td>{t(`registry.legalForm.${party.legalForm ?? 'none'}`)}</Td>}

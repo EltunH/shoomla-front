@@ -19,8 +19,9 @@ export const partyKeys = {
 };
 
 export const partiesApi = {
+  /** `farmId` null = «Bütün bağlar»: every orchard of the user (AN-5). */
   list: (
-    farmId: string,
+    farmId: string | null,
     filter: PartyListFilter,
     page: number,
     signal?: AbortSignal,
@@ -28,7 +29,7 @@ export const partiesApi = {
   ) =>
     apiPage('/parties', partySchema, {
       query: {
-        farmId,
+        ...(farmId ? { farmId } : {}),
         type: filter.type,
         q: filter.q,
         page,

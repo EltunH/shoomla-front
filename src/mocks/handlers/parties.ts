@@ -7,7 +7,7 @@ import { db, replaceParty } from '../db';
 import { activeOpenings, allocate, partyItems } from '../finance';
 import { USERS } from '../fixtures';
 import { apiError, noContent, ok, page } from '../respond';
-import { guard } from '../session';
+import { guard, heldFarmsOf } from '../session';
 
 // Mock of /v1/parties following backend 3.10 / PLAN-registry rules, so the UI meets the real error paths.
 const base = `${env.apiBaseUrl}/v1/parties`;
@@ -66,12 +66,19 @@ const duplicateError = () =>
     details: { field: 'name' },
   });
 
-function matches(party: Party, q: string) {
+function matches(party: Party, q: string, farmName: string | null) {
   if (!q) return true;
   const needle = q.toLocaleLowerCase('az');
-  return [party.name, party.phone, party.taxId, party.note, party.category, party.address].some(
-    (value) => value?.toLocaleLowerCase('az').includes(needle),
-  );
+  // «Bütün bağlar» rows carry the orchard label, so the search finds it too (P:17104 over «{name} · {farm}»; AN-5).
+  return [
+    party.name,
+    party.phone,
+    party.taxId,
+    party.note,
+    party.category,
+    party.address,
+    farmName,
+  ].some((value) => value?.toLocaleLowerCase('az').includes(needle));
 }
 
 const tally = (amounts: number[]) => ({
@@ -180,11 +187,14 @@ export const partiesHandlers = [
     );
     if (denied) return denied;
     const farmId = params.get('farmId');
-    if (!farmId)
-      return apiError(422, 'VALIDATION', 'farmId is required', { details: { field: 'farmId' } });
+    // No farm = «Bütün bağlar»: every orchard the user holds, in their order (AN-5, P:9627, P:9803).
+    const asked = USERS.flatMap((user) => user.farms).find((farm) => farm.id === farmId);
+    const farms = farmId ? (asked ? [asked] : []) : (heldFarmsOf(request) ?? []);
     // Every demo farm, also the ones outside FARMS (yeni@ Test Bağı, sezon@ orchards): an empty registry, not a 404.
-    if (!USERS.some((user) => user.farms.some((farm) => farm.id === farmId)))
-      return apiError(404, 'NOT_FOUND', 'Farm not found');
+    if (farmId && farms.length === 0) return apiError(404, 'NOT_FOUND', 'Farm not found');
+    const order = farms.map((farm) => farm.id);
+    const labelOf = (id: string) =>
+      farmId ? null : (farms.find((farm) => farm.id === id)?.name ?? null);
 
     const type = params.get('type');
     const q = params.get('q') ?? '';
@@ -192,10 +202,18 @@ export const partiesHandlers = [
     const limit = Math.min(MAX_LIMIT, Math.max(1, Number(params.get('limit') ?? 20)));
     const rows = db.parties
       .filter(
-        (party) => party.farmId === farmId && (!type || party.type === type) && matches(party, q),
+        (party) =>
+          order.includes(party.farmId) &&
+          (!type || party.type === type) &&
+          matches(party, q, labelOf(party.farmId)),
       )
-      // `sort=name` (AN-7, the landowner pickers); none: the creation order (a new party comes last; gate R1 G-6).
-      .toSorted((a, b) => (params.get('sort') === 'name' ? a.name.localeCompare(b.name, 'az') : 0));
+      // `sort=name` (AN-7, the landowner pickers); none: orchard order, then the creation order (a new party comes last;
+      // gate R1 G-6).
+      .toSorted((a, b) =>
+        params.get('sort') === 'name'
+          ? a.name.localeCompare(b.name, 'az')
+          : order.indexOf(a.farmId) - order.indexOf(b.farmId),
+      );
     const start = (pageNumber - 1) * limit;
     return page(rows.slice(start, start + limit).map(served), {
       page: pageNumber,
