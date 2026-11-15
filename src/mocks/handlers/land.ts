@@ -352,7 +352,8 @@ export function kvartalCsv(
                 }),
             PRODUCTS.find((product) => product.id === parcel.productId)?.name ?? '',
             decimal(Number((parcel.areaM2 / 10_000).toFixed(2))),
-            String(parcel.rowCount),
+            // A kvartal with no row writes a blank cell (`kv.rows || ''`, P:14256; gate G-16).
+            parcel.rowCount ? String(parcel.rowCount) : '',
             String(
               db.plantings
                 .filter((record) => record.parcelId === parcel.id)

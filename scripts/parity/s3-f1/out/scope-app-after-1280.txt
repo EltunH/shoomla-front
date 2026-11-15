@@ -1,0 +1,38 @@
+== sahib@shoomla.az /finance?tab=write-offs header: Quba Bağı Tezliklə EN – EŞ Elçin Şəfa Sa
+== sahib@shoomla.az /finance?tab=write-offs «Bütün bağlar» picked (kept for the next path)
+== sahib@shoomla.az /materials header: Bütün bağlar Tezliklə EN – EŞ Elçin Şəfa
+== sahib@shoomla.az /materials «Bütün bağlar» picked (kept for the next path)
+200 /v1/finance/write-offs farmId=f1 {"rowCount":3,"value":0,"months":2}
+200 /v1/finance/write-offs farmId=(all) {"rowCount":4,"value":6800,"months":3}
+200 /v1/materials/stock-summary farmId=(all) {"keys":["farmId","states","categories","machines","valueInStock","pricedBatchCount","unpricedBatchCount","pricelessCount"]}
+200 /v1/materials/stock farmId=(all) {"rows":19,"farms":["Quba Bağı","Şamaxı Bağı"]}
+200 /v1/materials/batches farmId=(all) {"rows":8,"farms":["f1","f2"]}
+200 /v1/stock-disposals farmId=(all) {"rows":2,"farms":["f1","f2"]}
+200 /v1/materials/field farmId=(all) {"rows":14,"farms":["f1","f2"]}
+== sezon@shoomla.az /finance?tab=write-offs header: Sezon Bağı Tezliklə EN – SR Səbinə Rzaye
+== sezon@shoomla.az /materials header: Sezon Bağı Tezliklə EN – SR Səbinə Rzaye
+200 /v1/finance/write-offs farmId=f4 {"rowCount":1,"value":0,"months":1}
+200 /v1/materials/stock-summary farmId=f4 {"keys":["farmId","states","categories","machines","valueInStock","pricedBatchCount","unpricedBatchCount","pricelessCount"]}
+200 /v1/materials/stock farmId=f4 {"rows":1,"farms":["-"]}
+200 /v1/materials/batches farmId=f4 {"rows":1,"farms":["f4"]}
+200 /v1/stock-disposals farmId=f4 {"rows":0,"farms":[]}
+200 /v1/materials/field farmId=f4 {"rows":1,"farms":["f4"]}
+== teskilat@shoomla.az /finance?tab=write-offs header: Sezon Bağı Tezliklə EN – FA Fidan Abbaso
+== teskilat@shoomla.az /finance?tab=write-offs «Bütün bağlar» picked (kept for the next path)
+== teskilat@shoomla.az /materials header: Bütün bağlar Tezliklə EN – FA Fidan Abba
+== teskilat@shoomla.az /materials «Bütün bağlar» picked (kept for the next path)
+200 /v1/finance/write-offs farmId=f4 {"rowCount":1,"value":0,"months":1}
+200 /v1/finance/write-offs farmId=(all) {"rowCount":1,"value":0,"months":1}
+200 /v1/materials/stock-summary farmId=(all) {"keys":["farmId","states","categories","machines","valueInStock","pricedBatchCount","unpricedBatchCount","pricelessCount"]}
+200 /v1/materials/stock farmId=(all) {"rows":1,"farms":["Sezon Bağı"]}
+200 /v1/materials/batches farmId=(all) {"rows":1,"farms":["f4"]}
+200 /v1/stock-disposals farmId=(all) {"rows":0,"farms":[]}
+200 /v1/materials/field farmId=(all) {"rows":1,"farms":["f4"]}
+== sezonbaxis@shoomla.az /finance?tab=write-offs header: Sezon Bağı Tezliklə EN – KƏ Kamran Əsgər
+== sezonbaxis@shoomla.az /materials header: Sezon Bağı Tezliklə EN – KƏ Kamran Əsgər
+200 /v1/finance/write-offs farmId=f4 {"rowCount":1,"value":0,"months":1}
+200 /v1/materials/stock-summary farmId=f4 {"keys":["farmId","states","categories","machines","valueInStock","pricedBatchCount","unpricedBatchCount","pricelessCount"]}
+200 /v1/materials/stock farmId=f4 {"rows":1,"farms":["-"]}
+200 /v1/materials/batches farmId=f4 {"rows":1,"farms":["f4"]}
+200 /v1/stock-disposals farmId=f4 {"rows":0,"farms":[]}
+200 /v1/materials/field farmId=f4 {"rows":1,"farms":["f4"]}

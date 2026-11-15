@@ -41,7 +41,7 @@ import { MACHINES } from '../machinery';
 import { lineValue, materialOf } from '../materials';
 import { harvestDoneOn, VARIETIES, withCounts } from '../plantings';
 import { apiError, noContent, ok, page } from '../respond';
-import { guard, userFromRequest } from '../session';
+import { guard, heldFarmsOf, holdsFarm, userFromRequest } from '../session';
 import { taraMoveBody, taraMoveRefusal, writeTaraMove } from './tara';
 
 // Mock of the finance reads (PLAN-finance FN-8, 3.09 S9:170-177; FINANCE_SPEC section 4). Names beyond the quoted
@@ -4971,7 +4971,7 @@ export const financeHandlers = [
   http.get(`${v1}/finance/write-offs`, ({ request }) => {
     const denied = guard(request, READERS);
     if (denied) return denied;
-    const scoped = farmsOf(request);
+    const scoped = heldFarmsOf(request);
     if (!scoped) return outOfScope();
     const all = writeOffRows(scoped.map((farm) => farm.id));
     const rows = filterWriteOffs(all, params(request));
@@ -5419,7 +5419,7 @@ export const financeHandlers = [
     const body = writeOffPreviewBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
     const { farmId, businessDate, parcelId, materialId, fieldMaterial, quantityMilli } = body.data;
-    if (!inUserScope(request, farmId)) return outOfScope();
+    if (!holdsFarm(request, farmId)) return outOfScope();
     const from = new Date(`${businessDate}T12:00:00Z`);
     from.setUTCDate(from.getUTCDate() - 14);
     const since = from.toISOString().slice(0, 10);
@@ -5486,7 +5486,7 @@ export const financeHandlers = [
     const { data } = body;
     const retry = db.writeOffs.find((item) => item.id === db.createdByClient.get(data.clientUuid));
     if (retry) return ok({ id: retry.id }, 201);
-    if (!inUserScope(request, data.farmId)) return outOfScope();
+    if (!holdsFarm(request, data.farmId)) return outOfScope();
     if (data.description.trim().length < 3) return fieldError('description');
     if (data.businessDate > todayIso()) return fieldError('businessDate', '3.0.9-3');
     const fromField = data.category === 'MATERIAL' && data.parcelId && data.fieldMaterial;
@@ -5591,7 +5591,7 @@ export const financeHandlers = [
   http.put(`${v1}/finance/write-offs/:id/value`, async ({ request, params: path }) => {
     const denied = guard(request, WRITERS);
     if (denied) return denied;
-    const scoped = farmsOf(request);
+    const scoped = heldFarmsOf(request);
     if (!scoped) return outOfScope();
     const body = z
       .object({ value: z.number().int().min(1).nullable() })
@@ -5611,7 +5611,7 @@ export const financeHandlers = [
   http.delete(`${v1}/finance/write-offs/:id`, ({ request, params: path }) => {
     const denied = guard(request, WRITERS);
     if (denied) return denied;
-    const scoped = farmsOf(request);
+    const scoped = heldFarmsOf(request);
     if (!scoped) return outOfScope();
     const row = writeOffRows(scoped.map((farm) => farm.id)).find((item) => item.id === path.id);
     if (!row) return apiError(404, 'NOT_FOUND', 'No such Ziyan row');

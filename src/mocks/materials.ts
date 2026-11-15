@@ -98,6 +98,15 @@ export const MATERIALS: MaterialSeed[] = [
     dose: { unit: 'ML_PER_100L', normMilli: 40_000 },
     ...TOPAZ_WAITS,
   },
+  // Seed S-1 (S3 F1c): one material of Sezon Bağı, so the season orchards' stock reads have a row.
+  {
+    id: 'mat-f4-urea',
+    farmId: 'f4',
+    name: 'Karbamid',
+    unit: 'kq',
+    category: 'AGROCHEMICAL',
+    dose: null,
+  },
   ...FARMS.flatMap(({ id: farmId }) =>
     SYSTEM_MATERIALS.map(([key, name, unit]): MaterialSeed => ({
       id: `mat-${farmId}-${key}`,
@@ -311,8 +320,30 @@ export function seedStockBatches(): BatchRow[] {
     const purchase = purchases[index];
     if (!purchase || purchase.status === 'VOID') return [];
     return [toBatch(purchase, seed.inStockMilli, seed.unusableMilli ?? 0)];
-  });
+  }).concat(SEASON_BATCH);
 }
+
+/**
+ * Seed S-1 (S3 F1c): an unpriced counted stock of Sezon Bağı (a stocktake batch, so no purchase, finance record or
+ * `MA-` number moves).
+ */
+const SEASON_BATCH: BatchRow = {
+  id: 'bt-f4-1',
+  farmId: 'f4',
+  materialId: 'mat-f4-urea',
+  materialName: 'Karbamid',
+  unit: 'kq',
+  receivedOn: '2026-09-01',
+  inStockMilli: 50_000,
+  effectivePrice: null,
+  unpriced: true,
+  isSeedling: false,
+  // (mock) the backend names no document for a stocktake batch (as `stocktakeBatches`).
+  docNo: 'st-f4-1',
+  unitPrice: null,
+  source: 'STOCKTAKE',
+  unusableMilli: 0,
+};
 
 /** Disposals `IN_STOCK → UNUSABLE` (P:7929-7930); value = FIFO batch price, null for unpriced stock (PMt:44). */
 export function seedDisposals(): Disposal[] {

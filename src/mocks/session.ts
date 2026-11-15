@@ -44,6 +44,22 @@ export function userFromRequest(request: Request): CurrentUser | null {
   return USERS.find((user) => user.id === userId) ?? null;
 }
 
+/**
+ * The orchards a read covers (AN-92 / AN-117): the asked `farmId` when the user holds it, else null (403 or empty);
+ * none asked («Bütün bağlar», owner Q47 b) = every orchard the user holds (`user.farms`, the season orchards too).
+ */
+export function heldFarmsOf(request: Request) {
+  const farmId = new URL(request.url).searchParams.get('farmId');
+  const own = userFromRequest(request)?.farms ?? [];
+  if (!farmId) return own;
+  const asked = own.filter((farm) => farm.id === farmId);
+  return asked.length ? asked : null;
+}
+
+/** Whether the user holds the orchard a write names. */
+export const holdsFarm = (request: Request, farmId: string) =>
+  (userFromRequest(request)?.farms ?? []).some((farm) => farm.id === farmId);
+
 /** 401 without a session, 403 when the role is not allowed; null = go ahead. */
 export function guard(request: Request, allowed: readonly Role[]) {
   const user = userFromRequest(request);

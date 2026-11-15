@@ -173,3 +173,9 @@ says two).
   the app (`src/features/field-work/hooks/useFieldWorkLookups.ts:51`, pinned in `src/test/landTimeline.test.tsx:82,85,312`)
   still shows «A 3 nəfər, B 2 nəfər»; the prototype journal row uses `crew: w.crew` (P:11043). Outside group B19 + B20;
   follow-up slice (backend sends the crew text, the journal shows it).
+
+## 2026-11-15 session 30: double export preview request is dev-only
+
+The «Hesabat ixracı» drawer sends two `GET /exports/preview` on open only under the Vite dev server; a React production
+build (with MSW, `vite build --mode development` + `vite preview`) sends one, and a type change sends one in both. Cause:
+StrictMode's development double mount (`src/main.tsx:29`). Not a bug; no change (F1c inventory «Double preview»).

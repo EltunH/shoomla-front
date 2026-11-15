@@ -180,8 +180,10 @@ test('F9: the Sahib closes both farms, sees the open items first; a pull back ne
   const plans = db.workEntries.filter(
     (entry) => entry.status === 'PENDING' && entry.businessDate <= '2026-10-29',
   ).length;
+  // The two closed farms only (the season orchards hold stock too, seed S-1).
   const batches = db.stockBatches.filter(
     (batch) =>
+      ['f1', 'f2'].includes(batch.farmId) &&
       batch.unpriced &&
       !batch.isSeedling &&
       batch.inStockMilli > 0 &&

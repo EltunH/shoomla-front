@@ -124,6 +124,15 @@ test('B-5, B-7, B-8, I-7, I-12: an archived kvartal is «arxiv» after the activ
   ]);
 });
 
+test('F1c I-8 (gate fieldwork-b19-b20 G-16): a kvartal with 0 rows leaves «Cərgə» blank (kv.rows || empty, P:14256)', async () => {
+  db.parcels = db.parcels.map((parcel) =>
+    parcel.id === 'f1k1' ? { ...parcel, rowCount: 0 } : parcel,
+  );
+  const view = await openLand();
+  const { lines } = await download(await openExport(view), view.user);
+  expect(lines[1]!.split(';')[4]).toBe('""');
+});
+
 test('B-13, I-14 (Q132 b): Şamaxı Bağı names its level 2 «Parsel» in the option, hint, header, values and file name', async () => {
   useFarmScopeStore.setState({ selection: 'f2' });
   const view = await openLand();

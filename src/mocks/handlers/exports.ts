@@ -3,7 +3,7 @@ import { todayIso } from '@/features/plantings';
 import { formatDate } from '@/shared/lib/format';
 import { env } from '@/shared/config/env';
 import { apiError, ok } from '../respond';
-import { guard, seesMoney, userFromRequest } from '../session';
+import { guard, heldFarmsOf, seesMoney } from '../session';
 import { canSee, roleSchema } from '@/features/auth';
 import { EXPORT_TYPES } from '@/features/exports';
 import { filterWriteOffs, outOfScope, params, writeOffRows } from './finance';
@@ -93,16 +93,9 @@ const quote = (value: string) => `"${value.replace(/"/g, '""')}"`;
  * The orchards a file covers: the asked one, or every orchard the user holds («Bütün bağlar»), as the journal, tabel and
  * land reads take them (finance `farmsOf` knows only Quba and Şamaxı); null = an orchard outside the scope (403).
  */
-function orchardsOf(request: Request) {
-  const farmId = params(request).get('farmId');
-  const own = userFromRequest(request)?.farms ?? [];
-  if (!farmId) return own;
-  const asked = own.filter((farm) => farm.id === farmId);
-  return asked.length ? asked : null;
-}
 
 function rowsOf(request: Request) {
-  const scoped = orchardsOf(request);
+  const scoped = heldFarmsOf(request);
   if (!scoped) return { error: outOfScope() };
   const type = params(request).get('type') ?? '';
   const farmIds = scoped.map((farm) => farm.id);

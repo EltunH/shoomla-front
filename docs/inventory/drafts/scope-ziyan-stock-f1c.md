@@ -23,15 +23,15 @@ Live before (`scripts/parity/s3-f1/scope-app.mjs`, `out/scope-app-before-1280.tx
 
 | id  | element                                                                                                                                                                                                                                                                                      | expected                                                                             | status |
 | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ------ |
-| I-1 | `GET /finance/write-offs` (src/mocks/handlers/finance.ts:4990): orchards = the asked one if held, else 403; none asked = every held orchard                                                                                                                                                  | sezon@ f4 / f5 rows; teskilat@ «Bütün bağlar» only f4 + f5 rows; sahib@ unchanged    | todo   |
-| I-2 | write-off preview / create / value / delete (finance.ts:5435, :5500, :5610, :5630) on a held orchard outside `FARMS`                                                                                                                                                                         | same scope as I-1: a write on f4 by sezon@ is accepted (it is denied or empty today) | todo   |
-| I-3 | materials `farmsOf` (src/mocks/handlers/materials.ts:114) = the user's orchards: stock :600, field :618, field records :690, machines :825, stock-summary :846, batches :879, disposals :907                                                                                                 | sezon@ f4 / f5 reads; teskilat@ no Quba / Şamaxı rows                                | todo   |
-| I-4 | Taralar reads (src/mocks/handlers/tara.ts:15 imports the same `farmsOf`)                                                                                                                                                                                                                     | same scope; tara tests stay green                                                    | todo   |
-| I-5 | orchard outside the user's scope asked (`farmId=f1` as sezon@)                                                                                                                                                                                                                               | 403 `FORBIDDEN_SCOPE` (finance) / the materials rule as today                        | todo   |
-| I-6 | seed: f4 / f5 have no write-off and no stock rows, so I-1 .. I-3 show nothing new. Seed S-1: one stock batch on Sezon Bağı f4 and one Ziyan row on Böyük Bağ f5 that changes no tree count (a material write-off, not a tree loss), checked against the f4 / f5 KPI and capacity tests first | sezon@ sees them; teskilat@ «Bütün bağlar» sees them; sahib@ does not                | todo   |
+| I-1 | `GET /finance/write-offs` (src/mocks/handlers/finance.ts:4990): orchards = the asked one if held, else 403; none asked = every held orchard                                                                                                                                                  | sezon@ f4 / f5 rows; teskilat@ «Bütün bağlar» only f4 + f5 rows; sahib@ unchanged    | built  |
+| I-2 | write-off preview / create / value / delete (finance.ts:5435, :5500, :5610, :5630) on a held orchard outside `FARMS`                                                                                                                                                                         | same scope as I-1: a write on f4 by sezon@ is accepted (it is denied or empty today) | built  |
+| I-3 | materials `farmsOf` (src/mocks/handlers/materials.ts:114) = the user's orchards: stock :600, field :618, field records :690, machines :825, stock-summary :846, batches :879, disposals :907                                                                                                 | sezon@ f4 / f5 reads; teskilat@ no Quba / Şamaxı rows                                | built  |
+| I-4 | Taralar reads (src/mocks/handlers/tara.ts:15 imports the same `farmsOf`)                                                                                                                                                                                                                     | same scope; tara tests stay green                                                    | built  |
+| I-5 | orchard outside the user's scope asked (`farmId=f1` as sezon@)                                                                                                                                                                                                                               | 403 `FORBIDDEN_SCOPE` (finance) / the materials rule as today                        | built  |
+| I-6 | seed: f4 / f5 have no write-off and no stock rows, so I-1 .. I-3 show nothing new. Seed S-1: one stock batch on Sezon Bağı f4 and one Ziyan row on Böyük Bağ f5 that changes no tree count (a material write-off, not a tree loss), checked against the f4 / f5 KPI and capacity tests first | sezon@ sees them; teskilat@ «Bütün bağlar» sees them; sahib@ does not                | built  |
 | I-7 | the other finance reads still use the `FARMS` list (`farmsOf` finance.ts:76, 35 call sites: maya, cash, expenses …)                                                                                                                                                                          | not in this slice: Q139                                                              | q      |
-| I-8 | G-16: kvartal file «Cərgə» for a kvartal with 0 rows, src/mocks/handlers/land.ts:355 `String(parcel.rowCount)`                                                                                                                                                                               | blank, as the prototype `kv.rows \|\| ''` (P:14256)                                  | todo   |
-| I-9 | the screens: Ziyan journal empty state / rows and the stock table for sezon@ on f4 and teskilat@ «Bütün bağlar» at 1280 / 390                                                                                                                                                                | rows from I-6, no horizontal scroll, the screens' layout unchanged                   | todo   |
+| I-8 | G-16: kvartal file «Cərgə» for a kvartal with 0 rows, src/mocks/handlers/land.ts:355 `String(parcel.rowCount)`                                                                                                                                                                               | blank, as the prototype `kv.rows \|\| ''` (P:14256)                                  | built  |
+| I-9 | the screens: Ziyan journal empty state / rows and the stock table for sezon@ on f4 and teskilat@ «Bütün bağlar» at 1280 / 390                                                                                                                                                                | rows from I-6, no horizontal scroll, the screens' layout unchanged                   | built  |
 
 ## Behaviour table (tests red first)
 
@@ -49,3 +49,30 @@ Live before (`scripts/parity/s3-f1/scope-app.mjs`, `out/scope-app-before-1280.tx
 
 `node scripts/parity/s3-f1/scope-app.mjs 1280` and `390` after the change (`out/scope-app-after-*.txt`) plus the Ziyan
 and stock screens' row boxes for sezon@ / teskilat@.
+
+## Result (session 30, 2026-11-15)
+
+Built I-1 .. I-6, I-8, I-9; I-7 stays Q139 (later slice). One rule `heldFarmsOf` / `holdsFarm` in `src/mocks/session.ts`
+(the asked orchard when the user holds it, else null; none asked = `user.farms`), read by the export files (replaces
+`orchardsOf`), the five Ziyan handlers (list, preview, create, value, delete) and the materials `farmsOf` (so stock,
+field, field records, machines, stock-summary, batches, disposals and the Taralar reads that import it). An orchard the
+user does not hold: 403 `FORBIDDEN_SCOPE` on Ziyan, an empty list on materials. Seed S-1: material `mat-f4-urea`
+«Karbamid» and an unpriced stocktake batch `bt-f4-1` (50 kq) on Sezon Bağı, no purchase so no `MA-` number or finance
+record moves; Ziyan needed no seed: Sezon Bağı already holds the tree loss ls-s2-1 (120 Fuji trees). G-16: the kvartal
+file «Cərgə» is blank for a 0-row kvartal. Tests: `src/test/scopeZiyanStock.test.ts` 9 (6 seen red first; the two
+sahib@ / 403 regressions green before and after), `landKvartalExport` «F1c I-8» red then green; `finance.test.tsx` F9
+now counts the unpriced batches of the two closed farms only (its own count had read every farm). Full unit run 88
+files 1459 passed.
+Live: `scripts/parity/s3-f1/scope-app.mjs` after (`out/scope-app-after-{1280,390}.txt` against before): sezon@ f4
+write-offs 0 -> 1 row, stock / batches / field 0 -> 1; teskilat@ «Bütün bağlar» write-offs 4 rows / 6 800 -> 1 row / 0,
+stock 19 rows of Quba + Şamaxı -> 1 row of Sezon Bağı, disposals 2 -> 0; sahib@ lines unchanged. Screens (screenshots
+in the session scratchpad, `out/scope-screens-{1280,390}.txt` overflow): the Ziyan journal shows «İyun 2026 · Fuji —
+Alma bağı · 1-ci kvartal · cərgə 13–16 · 120 ağac» with KPI 1 record / 120 trees; the stock screen shows «Anbarda 1»
+(Karbamid) and the unpriced banner «1 material qeydinin alış qiyməti yoxdur»; no horizontal overflow at 1280 / 390.
+Not fixed, left to Q139: other FARMS-based mock reads (finance `farmsOf` 35 call sites, Taralar `farmName` / farm lists
+`src/mocks/handlers/tara.ts:20, :275, :434, :765`, materials transfer target `materials.ts` «toFarmId» check).
+
+Double preview request on drawer open (findings 2026-11-15): dev server 2 requests `type=fw&farmId=f1` on open, 1 on a
+type change; the same app built with React production (`vite build --mode development`, MSW on, served by `vite
+preview`) sends 1 on open. Cause: React StrictMode's development double mount (`src/main.tsx:29`); production sends one.
+No code change.

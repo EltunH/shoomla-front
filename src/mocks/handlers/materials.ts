@@ -24,7 +24,7 @@ import { FARMS, PRODUCTS } from '../fixtures';
 import { parcelFigures, parcelRows } from '../land';
 import { MACHINES } from '../machinery';
 import { VARIETIES, withCounts } from '../plantings';
-import { guard, seesMoney, userFromRequest } from '../session';
+import { guard, heldFarmsOf, seesMoney, userFromRequest } from '../session';
 
 // Mock of /v1/materials, /v1/purchases and /v1/stock-disposals following backend 3.07 / PLAN-materials
 // (MATERIALS_SPEC section 4), plus the stock summary and purchase preview the backend does not have yet (AN-78,
@@ -108,14 +108,12 @@ const kassaOf = (farmId: string) =>
   });
 
 /**
- * The farms a read covers: the `farmId` asked for, or without one («Bütün bağlar», owner Q47 b) every farm of the
- * user's scope (an empty scope = the whole organisation). NOT IN BACKEND YET (AN-92): `farmId` is required there.
+ * The farms a read covers: the `farmId` asked for when the user holds it (none otherwise), or without one («Bütün
+ * bağlar», owner Q47 b) every orchard the user holds (`heldFarmsOf`, S3 F1c). NOT IN BACKEND YET (AN-92): `farmId` is
+ * required there.
  */
 export function farmsOf(request: Request) {
-  const farmId = params(request).get('farmId');
-  if (farmId) return FARMS.filter((farm) => farm.id === farmId);
-  const scope = userFromRequest(request)?.farmIds ?? [];
-  return FARMS.filter((farm) => scope.length === 0 || scope.includes(farm.id));
+  return heldFarmsOf(request) ?? [];
 }
 
 /** A kvartal of any orchard the user holds (the season orchards f4 / f5 too, which `FARMS` leaves out). */
@@ -614,10 +612,11 @@ export const materialsHandlers = [
     if (denied) return denied;
     const isAllFarms = !params(request).get('farmId');
     const money = seesMoney(request);
+    const farms = farmsOf(request);
     return paged(
-      fieldGroups(farmsOf(request).map((farm) => farm.id)).map((row) => ({
+      fieldGroups(farms.map((farm) => farm.id)).map((row) => ({
         ...row,
-        ...(isAllFarms ? { farmName: FARMS.find((farm) => farm.id === row.farmId)?.name } : {}),
+        ...(isAllFarms ? { farmName: farms.find((farm) => farm.id === row.farmId)?.name } : {}),
         places: money
           ? row.places
           : row.places.map((place) => ({ ...place, unitPrice: null, lossValue: null })),
