@@ -47,20 +47,20 @@ test('wizard reaches step 4 before it creates the parcel', async ({ page }) => {
   const { drawer, next } = await openWizard(page);
   await next.click();
 
-  await expect(drawer.getByRole('button', { name: 'Kvartalı yarat' })).toBeVisible();
+  await expect(drawer.getByRole('button', { name: 'Kvartal yarat' })).toBeVisible();
   // The bad submit landed a moment after the step change; wait past it before asserting nothing was created.
   await page.waitForTimeout(1000);
   await expect(page.getByRole('heading', { name: /4-cü kvartal · Alma/ })).toHaveCount(0);
-  await drawer.getByRole('button', { name: 'Kvartalı yarat' }).click();
+  await drawer.getByRole('button', { name: 'Kvartal yarat' }).click();
   await expect(page.getByRole('heading', { name: /4-cü kvartal · Alma/ })).toBeVisible();
 });
 
-// LND-02 double click: the second click lands on «Kvartalı yarat» inside the 400 ms lock and is ignored.
+// LND-02 double click: the second click lands on «Kvartal yarat» inside the 400 ms lock and is ignored.
 test('a double click on «Növbəti» at step 3 does not create the parcel', async ({ page }) => {
   const { drawer, next } = await openWizard(page);
   await next.dblclick();
 
-  await expect(drawer.getByRole('button', { name: 'Kvartalı yarat' })).toBeVisible();
+  await expect(drawer.getByRole('button', { name: 'Kvartal yarat' })).toBeVisible();
   await page.waitForTimeout(1000);
   await expect(page.getByRole('heading', { name: /4-cü kvartal · Alma/ })).toHaveCount(0);
   await expect(drawer).toBeVisible();

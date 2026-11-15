@@ -1,7 +1,7 @@
 import { MoveHorizontal, Plus, WandSparkles, X } from 'lucide-react';
 import { useFieldArray, useWatch, type UseFormReturn } from 'react-hook-form';
 import { Trans, useTranslation } from 'react-i18next';
-import { useTerm } from '@/features/farm-scope';
+import { termVars, useTerm } from '@/features/farm-scope';
 import { useFieldError } from '@/shared/i18n';
 import { cn } from '@/shared/lib/cn';
 import { formatMetres, formatNumber, formatOrdinalAz } from '@/shared/lib/format';
@@ -22,8 +22,10 @@ type StepSectionsProps = {
 export function StepSections({ form, preview }: StepSectionsProps) {
   const { t } = useTranslation();
   const fieldError = useFieldError();
-  const { level3 } = useTerm();
+  const terms = useTerm();
+  const { level3 } = terms;
   const term = level3.toLocaleLowerCase('az');
+  const vars = termVars(terms);
   const sections = useFieldArray({ control: form.control, name: 'sections' });
   const hasSections = useWatch({ control: form.control, name: 'hasSections' });
   const { errors } = form.formState;
@@ -38,11 +40,14 @@ export function StepSections({ form, preview }: StepSectionsProps) {
           className="size-[17px] accent-brand-600"
           {...form.register('hasSections')}
         />
-        <span className="text-[13.5px] font-semibold text-ink">{t('land.wizard.hasSections')}</span>
+        <span className="text-[13.5px] font-semibold text-ink">
+          {t('land.wizard.hasSections', vars)}
+        </span>
       </label>
       <p className="text-label leading-[1.55] text-muted">
         <Trans
           i18nKey="land.wizard.sectionsHelp"
+          values={vars}
           components={{ b: <b className="text-muted" /> }}
         />
       </p>
@@ -50,7 +55,7 @@ export function StepSections({ form, preview }: StepSectionsProps) {
         <div className="flex items-center gap-[9px] rounded-callout border border-caution-border bg-caution-tint px-[13px] py-[10px]">
           <MoveHorizontal aria-hidden className="size-[15px] shrink-0 text-[#ea580c]" />
           <span className="text-compact text-caution-ink">
-            {t('land.wizard.noSectionsNote', { length: longest })}
+            {t('land.wizard.noSectionsNote', { ...vars, length: longest })}
           </span>
         </div>
       ) : (
@@ -123,7 +128,7 @@ export function StepSections({ form, preview }: StepSectionsProps) {
           )}
           <div className="flex items-center gap-[10px] border-t border-divider pt-[11px]">
             <label htmlFor="section-gap" className="shrink-0 text-compact font-semibold text-ink-2">
-              {t('land.wizard.gap')}
+              {t('land.wizard.gap', vars)}
             </label>
             <Input
               id="section-gap"
@@ -141,7 +146,11 @@ export function StepSections({ form, preview }: StepSectionsProps) {
             </p>
           )}
           <p className="-mt-1 text-[11px] leading-normal text-subtle">
-            <Trans i18nKey="land.wizard.gapHelp" components={{ b: <b className="text-ink-3" /> }} />
+            <Trans
+              i18nKey="land.wizard.gapHelp"
+              values={vars}
+              components={{ b: <b className="text-ink-3" /> }}
+            />
           </p>
           {preview && preview.sections.split.length > 0 && (
             <div className="rounded-callout border border-divider bg-canvas px-[13px] py-[11px]">
@@ -158,6 +167,7 @@ export function StepSections({ form, preview }: StepSectionsProps) {
                   </span>
                   <span className="font-semibold text-ink tabular-nums">
                     {t('land.wizard.splitPieces', {
+                      ...vars,
                       n: group.piecesCm.length,
                       pieces: group.piecesCm.map(formatMetres).join(' + '),
                     })}

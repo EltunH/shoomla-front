@@ -5,6 +5,10 @@ Yazılıb: 2026-11-15 («Group run order», repo `CLAUDE.md`). Cavabları yalnı
 Necə cavablamalı: hər sualın altındakı «Cavab:» sətrinə hərf (a / b / c) və ya öz sözlərinizi yazın. Boş qalan sətir =
 default qəbul olunur.
 
+Nəticə (2026-11-15, sahibin cavabları): Q134 a, Q135 b, Q137 a, Q138 a, Q139 a, Q140 a (boş = default); Q136: «Çiləmə
+jurnalı aqronoma mütləq görünməlidir» = a (Sahə işləri oxuyanlar, Aqronom daxil; artıq belə qurulub,
+`src/test/fieldWorkExport.test.tsx:179`).
+
 Prototip = `sources/agri FMS.dc.html`, «P:sətir» onun sətir nömrəsidir. Canlı ölçmələr sizin 03.11 datanızla və
 tətbiqin mock datası ilə: `scripts/parity/s3-f1/out/`.
 
@@ -102,7 +106,7 @@ Faktlar (sual deyil):
   işləri, preparatlar, PHI / REI, P:14239-14245) hələ qurulmayıb (501).
 - Seçimlər: a) Sahə işləri oxuyanlar (sətirlər iş qeydləridir); b) Aqronomiya oxuyanlar.
 - Default: a, qurulub: Operator və Aqronom siyahıda görür, Mühasib görmür.
-- Cavab:
+- Cavab: Cileme jurnali aqronoma mutleq gorunmelidir
 
 ### Q137 - «Bütün bağlar»da fərqli terminli bağlar olanda bir sözlük mətnlər hansı termini işlədir
 

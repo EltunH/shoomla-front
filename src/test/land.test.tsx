@@ -9,6 +9,8 @@ import { renderApp, signInAs } from './renderApp';
 import { recordRequests, slowDoubleClick } from './requests';
 
 const t = i18n.t.bind(i18n);
+// Quba's base terms in the texts that carry them (owner Q128, S3 F1a1).
+const BASE_TERMS = { Term: 'Kvartal', term: 'kvartal', Term3: 'Seksiya', term3: 'seksiya' };
 // jsdom renders both the desktop table and the phone cards; assertions target the table.
 const findTable = () => screen.findByRole('table');
 
@@ -68,7 +70,7 @@ test('creates a parcel through the wizard and opens it', async () => {
   const { user, drawer, router } = await startParcel();
   await next(user, drawer);
   await next(user, drawer);
-  await clickPrimary(user, drawer, t('land.wizard.create'));
+  await clickPrimary(user, drawer, t('land.wizard.create', BASE_TERMS));
 
   // The new Alma parcel is appended after the three existing ones.
   expect(await screen.findByRole('heading', { name: /4-cü kvartal · Alma/ })).toBeInTheDocument();
@@ -170,7 +172,7 @@ test('a row group without a length takes the backend length from its trees (AN-2
   );
   await next(user, drawer);
   await next(user, drawer);
-  await clickPrimary(user, drawer, t('land.wizard.create'));
+  await clickPrimary(user, drawer, t('land.wizard.create', BASE_TERMS));
 
   expect(await screen.findByRole('heading', { name: /4-cü kvartal · Alma/ })).toBeInTheDocument();
 });
@@ -178,7 +180,7 @@ test('a row group without a length takes the backend length from its trees (AN-2
 test('the section sum blocks «Növbəti» on step 3 until it matches the longest row', async () => {
   const { user, drawer } = await startParcel('20', '150');
   await next(user, drawer);
-  await user.click(field(drawer, 'land.wizard.hasSections'));
+  await user.click(within(drawer).getByLabelText(t('land.wizard.hasSections', BASE_TERMS)));
 
   // Default 105 + 105 = 210 m against a 150 m row.
   expect(
@@ -197,7 +199,7 @@ test('the section sum blocks «Növbəti» on step 3 until it matches the longes
 test('the section sum passes within 0,5 m of the longest row (P:12955)', async () => {
   const { user, drawer } = await startParcel('20', '150');
   await next(user, drawer);
-  await user.click(field(drawer, 'land.wizard.hasSections'));
+  await user.click(within(drawer).getByLabelText(t('land.wizard.hasSections', BASE_TERMS)));
   const second = within(drawer).getByLabelText('2-ci seksiya');
   const button = within(drawer).getByRole('button', { name: t('land.wizard.next') });
 
@@ -265,7 +267,7 @@ test('a fractional norm quantity is counted in whole units (P:13048, P:13160)', 
 test('step 4 number fields say when the text is not a number and block the create', async () => {
   const { user, drawer } = await startMaterial();
   const wire = field(drawer, 'land.wizard.wireRows');
-  const create = within(drawer).getByRole('button', { name: t('land.wizard.create') });
+  const create = within(drawer).getByRole('button', { name: t('land.wizard.create', BASE_TERMS) });
 
   await user.clear(wire);
   await user.type(wire, 'abc');
@@ -318,10 +320,12 @@ test('step 4 shows the trellis norms from the backend and saves them as field st
   expect(
     await within(drawer).findByText(t('land.wizard.intervalError', { from: 1, to: 20 })),
   ).toBeInTheDocument();
-  expect(within(drawer).getByRole('button', { name: t('land.wizard.create') })).toBeDisabled();
+  expect(
+    within(drawer).getByRole('button', { name: t('land.wizard.create', BASE_TERMS) }),
+  ).toBeDisabled();
   await user.click(within(drawer).getByRole('button', { name: t('land.wizard.splitOff') }));
 
-  await clickPrimary(user, drawer, t('land.wizard.create'));
+  await clickPrimary(user, drawer, t('land.wizard.create', BASE_TERMS));
   expect(await screen.findByRole('heading', { name: /4-cü kvartal · Alma/ })).toBeInTheDocument();
   // Six norm lines, one stock «sahədə» record each (AN-128); the seed's f1k1 and f2k4 field material is not the new
   // parcel's.
@@ -351,7 +355,7 @@ test('a fast double click on «Növbəti» at step 3 lands on step 4 and saves n
   await user.dblClick(button);
 
   expect(
-    await within(drawer).findByRole('button', { name: t('land.wizard.create') }),
+    await within(drawer).findByRole('button', { name: t('land.wizard.create', BASE_TERMS) }),
   ).toBeInTheDocument();
   await new Promise((resolve) => setTimeout(resolve, 600));
   expect(screen.queryByRole('heading', { name: /4-cü kvartal · Alma/ })).toBeNull();
@@ -589,7 +593,7 @@ test('creates a leased parcel with its landowner', async () => {
   await user.type(field(drawer, 'land.wizard.length'), '100');
   await next(user, drawer);
   await next(user, drawer);
-  await clickPrimary(user, drawer, t('land.wizard.create'));
+  await clickPrimary(user, drawer, t('land.wizard.create', BASE_TERMS));
 
   expect(await screen.findByText('İcarə — Quba Bələdiyyəsi')).toBeInTheDocument();
 });
@@ -605,7 +609,7 @@ test('a share lease keeps its fee and schedule (owner OQ-8 a, AN-129)', async ()
   await user.type(field(drawer, 'land.wizard.length'), '100');
   await next(user, drawer);
   await next(user, drawer);
-  await clickPrimary(user, drawer, t('land.wizard.create'));
+  await clickPrimary(user, drawer, t('land.wizard.create', BASE_TERMS));
 
   expect(await screen.findByText('İcarə (pai) — Quba Bələdiyyəsi')).toBeInTheDocument();
   expect(await screen.findByText(/^100 ₼\/ha\/il/)).toBeInTheDocument();
@@ -642,7 +646,7 @@ test('a tenure rejected after the parcel was saved is reported as a partial save
   const { user } = renderApp(ROUTES.parcel('f1k1'));
   await user.click(await screen.findByRole('button', { name: t('land.detail.edit') }));
   const drawer = await screen.findByRole('dialog');
-  expect(within(drawer).getByText(t('land.wizard.editTitle'))).toBeInTheDocument();
+  expect(within(drawer).getByText(t('land.wizard.editTitle', BASE_TERMS))).toBeInTheDocument();
   expect(within(drawer).getByText(/Yaradan: — \(demo qeyd\)/)).toBeInTheDocument();
   await user.selectOptions(field(drawer, 'land.wizard.tenure'), 'LEASE');
   await user.selectOptions(field(drawer, 'land.wizard.owner'), 'Quba Bələdiyyəsi');
@@ -652,7 +656,9 @@ test('a tenure rejected after the parcel was saved is reported as a partial save
   expect(within(drawer).getByText(/Redaktədə materiallar dəyişdirilmir/)).toBeInTheDocument();
   await clickPrimary(user, drawer, t('common.actions.save'));
 
-  expect(await within(drawer).findByText(t('land.wizard.tenurePartial'))).toBeInTheDocument();
+  expect(
+    await within(drawer).findByText(t('land.wizard.tenurePartial', BASE_TERMS)),
+  ).toBeInTheDocument();
   expect(within(drawer).getByText('fee too high')).toBeInTheDocument();
 });
 

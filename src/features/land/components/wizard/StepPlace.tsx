@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useWatch, type UseFormReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
-import { useSelectedFarm } from '@/features/farm-scope';
+import { termVars, useSelectedFarm, useTerm } from '@/features/farm-scope';
 import { useLakesQuery, useProductsQuery } from '@/features/land/api/useLandQueries';
 import { TEXT_MAX } from '@/features/land/schemas';
 import type { Parcel, ParcelFormValues, ParcelPreview } from '@/features/land/types';
@@ -31,6 +31,7 @@ const IRRIGATIONS = ['DRIP', 'TANK', 'CANAL'] as const;
  */
 export function StepPlace({ form, parcel, placeLabel, farmName, preview }: StepPlaceProps) {
   const { t } = useTranslation();
+  const vars = termVars(useTerm());
   const fieldError = useFieldError();
   const user = useCurrentUser();
   const { farms } = useSelectedFarm();
@@ -192,7 +193,7 @@ export function StepPlace({ form, parcel, placeLabel, farmName, preview }: StepP
           label={t('land.wizard.position')}
           labelHint={t('land.wizard.positionHint')}
           size="large"
-          hint={t('land.wizard.positionNote')}
+          hint={t('land.wizard.positionNote', vars)}
         >
           {(control) => (
             <Select
@@ -251,7 +252,9 @@ export function StepPlace({ form, parcel, placeLabel, farmName, preview }: StepP
           </div>
         </div>
       </div>
-      <p className="text-[11.5px] leading-[1.55] text-subtle">{t('land.wizard.defaultsNote')}</p>
+      <p className="text-[11.5px] leading-[1.55] text-subtle">
+        {t('land.wizard.defaultsNote', vars)}
+      </p>
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { CircleAlert, Info, Plus, X } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
 import { useWatch, type UseFormReturn } from 'react-hook-form';
 import { Trans, useTranslation } from 'react-i18next';
+import { termVars, useTerm } from '@/features/farm-scope';
 import { TEXT_MAX } from '@/features/land/schemas';
 import {
   isNumberText,
@@ -116,6 +117,7 @@ function TrellisBlock({
   note,
 }: StepMaterialProps & { note: ReactNode }) {
   const { t } = useTranslation();
+  const vars = termVars(useTerm());
   const numberError = (text: string) =>
     isNumberText(text) ? undefined : t('validation.nonNegativeNumber');
   const farmId = useWatch({ control: form.control, name: 'farmId' });
@@ -156,6 +158,7 @@ function TrellisBlock({
       <p className="text-compact leading-[1.55] text-muted">
         <Trans
           i18nKey="land.wizard.materialIntro"
+          values={vars}
           components={{ b: <b className="text-ink-2" /> }}
         />
       </p>

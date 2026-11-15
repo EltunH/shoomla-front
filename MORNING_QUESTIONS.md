@@ -1357,3 +1357,7 @@ proto|app [width]`).
   (`docs/inventory/drafts/land-term-wizard-f1a1.md`, `land-term-list-f1a2.md`, `fieldwork-term-texts-f1a3.md`).
 - Choices: a) as proposed; b) the owner's corrections.
 - Default: a.
+
+- ANSWERED 2026-11-15 (owner, in `docs/questions/followups-f1.md`): Q134 a, Q135 b, Q137 a, Q138 a, Q139 a, Q140 a
+  (empty answer = default); Q136 «Çiləmə jurnalı aqronoma mütləq görünməlidir» = a (field-work readers incl. the
+  Aqronom; already built, `src/test/fieldWorkExport.test.tsx:179`).

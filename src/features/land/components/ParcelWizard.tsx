@@ -4,7 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { useFarmSettingsQuery, useSelectedFarm, useTerm } from '@/features/farm-scope';
+import { termVars, useFarmSettingsQuery, useSelectedFarm, useTerm } from '@/features/farm-scope';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { useInFlight } from '@/shared/lib/useInFlight';
@@ -73,7 +73,8 @@ function backendAllows(step: number, preview: ParcelPreview | undefined, isEdit:
 /** Kvartal wizard (LAND_SPEC 3.1): steps Yer (with tenure) → Cərgələr → Seksiya → Material in the right-side drawer. */
 export function ParcelWizard({ farmId, parcel, tenure, onClose, onSaved }: ParcelWizardProps) {
   const { t } = useTranslation();
-  const { level2, level3 } = useTerm();
+  const terms = useTerm();
+  const { level2, level3 } = terms;
   const { farms } = useSelectedFarm();
   const settings = useFarmSettingsQuery(farmId);
   const parcelLabel = useParcelLabel();
@@ -221,7 +222,7 @@ export function ParcelWizard({ farmId, parcel, tenure, onClose, onSaved }: Parce
       width="xl"
       title={
         isEdit
-          ? t('land.wizard.editTitle')
+          ? t('land.wizard.editTitle', termVars(terms))
           : t('land.wizard.newTitle', { term: level2.toLocaleLowerCase('az') })
       }
       description={t('land.wizard.stepOf', {
@@ -260,7 +261,7 @@ export function ParcelWizard({ farmId, parcel, tenure, onClose, onSaved }: Parce
               ? t('land.wizard.next')
               : isEdit
                 ? t('common.actions.save')
-                : t('land.wizard.create')}
+                : t('land.wizard.create', termVars(terms))}
           </Button>
         </>
       }
@@ -285,7 +286,7 @@ export function ParcelWizard({ farmId, parcel, tenure, onClose, onSaved }: Parce
       >
         {stepError && (
           <div className="mb-[14px]">
-            <Callout tone="danger">{t(stepError)}</Callout>
+            <Callout tone="danger">{t(stepError, termVars(terms))}</Callout>
           </div>
         )}
         {step === 0 && (

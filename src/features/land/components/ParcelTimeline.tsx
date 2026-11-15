@@ -2,6 +2,7 @@ import { useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import { ChevronRight } from 'lucide-react';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { termVars, useTerm } from '@/features/farm-scope';
 import { errorMessageKey } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatNumber, formatQuantity } from '@/shared/lib/format';
@@ -41,6 +42,8 @@ export function ParcelTimeline({ parcel }: { parcel: Parcel }) {
   const { t } = useTranslation();
   const { open, group, toggle, pick } = useParcelTimelineStore();
   const query = useParcelTimelineQuery(parcel.farmId, parcel.id, group);
+  // The parcel's own orchard term (Q128), also under «Bütün bağlar».
+  const terms = termVars(useTerm(parcel.farmId));
   const more = useInFlight();
   const queryClient = useQueryClient();
   // Back to the first 15 (P:10737 `kvTlN: 15`): a chip pick, the active one too, and each new visit of the kvartal
@@ -128,7 +131,7 @@ export function ParcelTimeline({ parcel }: { parcel: Parcel }) {
           ) : (
             <ul>
               {items.map((item) => (
-                <TimelineRow key={item.id} item={item} />
+                <TimelineRow key={item.id} item={item} terms={terms} />
               ))}
             </ul>
           )}
@@ -151,7 +154,7 @@ export function ParcelTimeline({ parcel }: { parcel: Parcel }) {
   );
 }
 
-function TimelineRow({ item }: { item: TimelineItem }) {
+function TimelineRow({ item, terms }: { item: TimelineItem; terms: ReturnType<typeof termVars> }) {
   const { t } = useTranslation();
   const join = (parts: (string | null | false)[]) => parts.filter(Boolean).join(' · ');
   let dot: string;
@@ -163,6 +166,7 @@ function TimelineRow({ item }: { item: TimelineItem }) {
       dot = DOT.structure;
       title = t(
         item.kind === 'STRUCTURE_CREATED' ? 'land.history.created' : 'land.history.updated',
+        terms,
       );
       sub = item.note ?? '';
       break;

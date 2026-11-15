@@ -23,3 +23,14 @@ export function useTerm(orchardId?: string): Terms {
     level3: data?.terminologyL3 ?? t('farm.terms.level3'),
   };
 }
+
+/**
+ * The i18n variables of a text that carries the terms (owner Q128): `Term` / `Term3` as typed (sentence start, en),
+ * `term` / `term3` lower-cased inside an Azerbaijani sentence. The texts need no case ending after them.
+ */
+export const termVars = ({ level2, level3 }: Terms) => ({
+  Term: level2,
+  term: level2.toLocaleLowerCase('az'),
+  Term3: level3,
+  term3: level3.toLocaleLowerCase('az'),
+});
