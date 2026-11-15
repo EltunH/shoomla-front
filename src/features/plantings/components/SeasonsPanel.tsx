@@ -3,6 +3,7 @@ import { CalendarRange } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { termVars, useTerm } from '@/features/farm-scope';
 import { useMayaSeasonViewStore } from '@/features/finance';
 import { useParcelLabel, useProductName, type Parcel } from '@/features/land';
 import { MODULE_PATHS } from '@/shared/config/routes';
@@ -178,6 +179,7 @@ function ParcelMaturity({
   canManage: boolean;
 }) {
   const { t } = useTranslation();
+  const terms = termVars(useTerm(farmId));
   const parcelLabel = useParcelLabel();
   const productName = useProductName(farmId);
   const setMaturity = useSetMaturityMutation(farmId);
@@ -205,7 +207,7 @@ function ParcelMaturity({
         className="flex min-h-11 w-full items-center gap-2 border-t border-hairline bg-[#fcfcfd] px-3 text-start text-label font-semibold text-ink-3"
       >
         <span>
-          ▸ {t('plantings.season.parcels.toggle', { count: status.parcels.length })}
+          ▸ {t('plantings.season.parcels.toggle', { count: status.parcels.length, ...terms })}
           {status.youngCount > 0
             ? t('plantings.season.parcels.young', {
                 count: status.youngCount,
@@ -215,7 +217,7 @@ function ParcelMaturity({
         </span>
         {hasYoungHarvest && (
           <span className="font-bold text-warning-strong">
-            {t('plantings.season.parcels.harvestWarn')}
+            {t('plantings.season.parcels.harvestWarn', terms)}
           </span>
         )}
       </button>
@@ -306,6 +308,7 @@ function ParcelMaturity({
                   <span className="flex flex-[1_1_100%] flex-wrap items-center gap-2 rounded-[8px] border border-warning-border bg-warning-tint px-[9px] py-1.5 text-badge text-warning-strong">
                     {t('plantings.season.parcels.harvestAsk', {
                       kg: formatWeight(row.youngHarvestGram),
+                      ...terms,
                     })}
                     {canManage && (
                       <button
@@ -353,6 +356,7 @@ function SeasonBlock({
   onReopen: (season: Season) => void;
 }) {
   const { t } = useTranslation();
+  const terms = termVars(useTerm(farmId));
   const maya = useSeasonMayaQuery(farmId, season.id);
   const status = useSeasonStatusQuery(farmId, season.id);
   const [isOpen, setOpen] = useState(true);
@@ -420,7 +424,10 @@ function SeasonBlock({
                 cost: formatManat(totals.costQepik),
               })}
               {totals.youngHarvestGram > 0 &&
-                t('plantings.season.totalsYoung', { kg: formatWeight(totals.youngHarvestGram) })}
+                t('plantings.season.totalsYoung', {
+                  kg: formatWeight(totals.youngHarvestGram),
+                  ...terms,
+                })}
             </span>
           )
         )}

@@ -2,7 +2,7 @@ import { Fragment, type ReactNode } from 'react';
 import { useQueries } from '@tanstack/react-query';
 import { Plus, Sprout } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useTerm } from '@/features/farm-scope';
+import { termVars, useTerm } from '@/features/farm-scope';
 import { Button, Card, EmptyState, ErrorState, ListSkeleton } from '@/shared/ui';
 import {
   allParcelsQueryOptions,
@@ -49,7 +49,8 @@ type ParcelListProps = {
  */
 export function ParcelList({ kpis, farms, isAllFarms, onCreate }: ParcelListProps) {
   const { t } = useTranslation();
-  const { level2 } = useTerm();
+  const terms = useTerm();
+  const { level2 } = terms;
   // Every page: the list pages per fruit group itself (P:10904-10911), never cut by a backend page (LND-08).
   const lists = useQueries({
     queries: farms.map((farm) => allParcelsQueryOptions(farm.id, 'ACTIVE')),
@@ -123,7 +124,7 @@ export function ParcelList({ kpis, farms, isAllFarms, onCreate }: ParcelListProp
           <EmptyState
             icon={<Sprout aria-hidden className="size-[22px]" />}
             title={t('land.empty.title', { term: level2.toLocaleLowerCase('az') })}
-            description={t('land.empty.text')}
+            description={t('land.empty.text', termVars(terms))}
             action={
               // Owner Q102 open, default a: only roles that may create see it (the prototype shows it to every role).
               onCreate && (
@@ -132,7 +133,7 @@ export function ParcelList({ kpis, farms, isAllFarms, onCreate }: ParcelListProp
                   className="mt-1 rounded-input px-5 py-[11px] text-control font-bold"
                 >
                   <Plus aria-hidden className="size-[15px]" />
-                  {t('land.empty.create')}
+                  {t('land.empty.create', termVars(terms))}
                 </Button>
               )
             }

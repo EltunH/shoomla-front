@@ -120,7 +120,7 @@ test('B-16: a kvartal without sections: «Yox» and the no-section box', async (
   expect(stat(scope, 'Cərgə uzunluğu')).toBe('300 m');
   expect(
     within(scope).getByText(
-      'Seksiyasız — cərgə tam 300 m boyunca, texnika dönüşü üçün boşluq yoxdur',
+      'Seksiya bölgüsü yoxdur — cərgə tam 300 m boyunca, texnika dönüşü üçün boşluq yoxdur',
     ),
   ).toBeInTheDocument();
   expect(tiles(scope)).toEqual([]);

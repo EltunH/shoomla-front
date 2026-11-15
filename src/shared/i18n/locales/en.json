@@ -250,9 +250,9 @@
     }
   },
   "land": {
-    "subtitle": "Orchards, quarters and their area",
+    "subtitle": "Orchards, {{Term}} list and areas",
     "add": "Add {{term}}",
-    "allFarmsViewOnly": "All orchards are selected — the total of every orchard, view only. To add or change a kvartal, choose one orchard at the top.",
+    "allFarmsViewOnly": "All orchards are selected — the total of every orchard, view only. To add or change a {{Term}}, choose one orchard at the top.",
     "kpi": {
       "area": "Total area",
       "capacity": "Trees (capacity)",
@@ -280,8 +280,8 @@
     },
     "empty": {
       "title": "No {{term}} in this orchard yet",
-      "text": "To start, create the first quarter: place and fruit → rows → section → materials. Then record plantings and move on to field work.",
-      "create": "Create the first quarter"
+      "text": "To start, create the first {{Term}}: place and fruit → rows → {{Term3}} → materials. Then record plantings and move on to field work.",
+      "create": "Create {{Term}}"
     },
     "archived": {
       "title": "Archived: {{count}} {{term}}",
@@ -298,7 +298,7 @@
       "size": "Size",
       "sizeValue": "{{area}} ha · capacity {{trees}} trees · {{rows}} rows",
       "division": "Division",
-      "noSections": "Not divided",
+      "noSections": "No {{Term3}} split",
       "sectionsValue": "{{count}} {{term}} · {{lengths}} m",
       "gapValue": " · gap {{gap}} m",
       "spacing": "Spacing",
@@ -306,7 +306,7 @@
       "startPoint": "Start point",
       "irrigation": "Irrigation",
       "waterSource": "Water source",
-      "rowGroups": "Row groups — each group's own length and section count",
+      "rowGroups": "Row groups — each group's own length and {{Term3}} count",
       "longest": "(longest)",
       "sectionsGroups": "Cuts {{lengths}} m · by group {{counts}} {{term}}",
       "sectionsCuts": "Cuts {{lengths}} m",
@@ -316,7 +316,6 @@
       "archive": "Archive",
       "breadcrumb": "Breadcrumb",
       "delete": "Delete",
-      "noSectionsCustom": "Not divided",
       "noSectionsLength": "{{none}} · {{length}} m",
       "addPlanting": "Record planting",
       "varieties": "Varieties",
@@ -361,8 +360,8 @@
       "approx": "≈ {{value}}",
       "capacity": "capacity ≈{{capacity}} trees",
       "sectionsCaption": "{{term}} breakdown",
-      "sectionsTail": "— varieties and trees of each section",
-      "noSections": "No sections — the row runs the full {{length}} m, no gap for machinery turns",
+      "sectionsTail": "— varieties and trees per {{Term3}}",
+      "noSections": "No {{Term3}} split — the row runs the full {{length}} m, no gap for machinery turns",
       "tileLive": "{{length}} m · {{prefix}}{{trees}} trees",
       "tileCapacity": "{{length}} m · capacity ≈{{capacity}} trees",
       "times": "× {{n}}",
@@ -613,7 +612,7 @@
     "exportTitle": "Export this tab's report as CSV",
     "finder": {
       "title": "Variety finder",
-      "subtitle": "— pick a variety: which kvartal, which rows",
+      "subtitle": "— pick a variety: which {{Term}}, which rows",
       "clear": "Clear ×",
       "hit": "{{product}} orchard · {{label}}",
       "hitAll": "{{farm}} · {{product}} orchard · {{label}}",
@@ -628,9 +627,9 @@
       "apply": "I agree — apply and save",
       "oneRow": "in row {{row}}",
       "rowRange": "in rows {{from}}–{{to}}",
-      "clip": "The {{variety}} planting is {{ranges}}; you are reducing the kvartal to {{rows}} rows. Rows after {{rows}} WILL LEAVE this planting (its tree count drops too); rows 1–{{rows}} stay untouched.",
-      "delete": "The {{variety}} planting is {{ranges}}; you are reducing the kvartal to {{rows}} rows. ALL rows of this planting fall into the removed part — the planting record WILL BE DELETED (with its trees).",
-      "section": "{{variety}} — planting targeting the {{section}}: the section layout changes — pick a new target",
+      "clip": "The {{variety}} planting is {{ranges}}; the new row count of this {{Term}}: {{rows}}. Rows after {{rows}} WILL LEAVE this planting (its tree count drops too); rows 1–{{rows}} stay untouched.",
+      "delete": "The {{variety}} planting is {{ranges}}; the new row count of this {{Term}}: {{rows}}. ALL rows of this planting fall into the removed part — the planting record WILL BE DELETED (with its trees).",
+      "section": "{{variety}} — planting targeting the {{section}}: the {{Term3}} layout changes — pick a new target",
       "sectionOption": "{{section}} ({{length}} m)",
       "deletePlanting": "Delete the planting"
     },
@@ -672,7 +671,7 @@
       "rangeClosed": "{{start}} → {{end}}",
       "totals": "into unit cost: {{kg}} · {{cost}}",
       "archiveViewed": "An archived season is picked on the Maya tab",
-      "totalsYoung": " · young quarters +{{kg}} (investment)",
+      "totalsYoung": " · young {{Term}}: +{{kg}} (investment)",
       "harvestYoung": "{{kg}} (+{{young}} young)",
       "close": "Close season",
       "columns": {
@@ -699,10 +698,10 @@
       "costDeferred": " · −{{amount}} to the next season",
       "costCarried": " · +{{amount}} from the last season",
       "parcels": {
-        "toggle": "Parcels ({{count}})",
+        "toggle": "{{Term}}: {{count}}",
         "young": " · {{count}} young — {{cost}} capital",
         "allMature": " · all bearing",
-        "harvestWarn": "· a young parcel has harvest",
+        "harvestWarn": "· harvest on a young {{Term}}",
         "name": "{{product}} · {{label}}",
         "plantYear": "planted {{year}}",
         "noPlantYear": "no plant year",
@@ -713,7 +712,7 @@
         "AUTO": "automatic",
         "MANUAL": "by hand",
         "reset": "Automatic",
-        "harvestAsk": "{{kg}} harvested — first harvest on a young parcel: count it as bearing?",
+        "harvestAsk": "{{kg}} harvested — first harvest on a young {{Term}}: count it as bearing?",
         "harvestAction": "Bearing from this season",
         "saved": "Bearing year updated"
       },

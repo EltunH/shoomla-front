@@ -61,7 +61,7 @@ test('B-2: a click opens the panel above the KPI row with the orchard’s sorts,
   await chip(root, 'Golden');
   expect(chipNames(root)).toEqual(['Golden', 'Fuji', 'Rozblov', 'Gala', 'Cresthaven', 'Redhaven']);
   expect(pressed(root)).toEqual([]);
-  expect(within(root).getByText('— sort seçin: hansı kvartalda, hansı cərgələrdə')).toBeVisible();
+  expect(within(root).getByText('— sort seçin: hansı kvartal, hansı cərgələr')).toBeVisible();
   expect((await chip(root, 'Fuji')).firstElementChild).toHaveStyle({
     backgroundColor: 'rgb(245, 158, 11)',
   });
@@ -203,7 +203,9 @@ test('B-14: a picked sort survives an orchard switch; an orchard without it says
 
 test('B-15: an empty orchard shows the panel under its card with the head only', async () => {
   const { user } = open('yeni@shoomla.az', 'f3');
-  const card = await screen.findByText(t('land.empty.text'));
+  const card = await screen.findByText(
+    t('land.empty.text', { term: 'kvartal', Term: 'Kvartal', term3: 'seksiya', Term3: 'Seksiya' }),
+  );
   await user.click(await filtr());
   const root = await panel();
   expect(card.compareDocumentPosition(root) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

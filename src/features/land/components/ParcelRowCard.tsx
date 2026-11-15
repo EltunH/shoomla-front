@@ -192,13 +192,13 @@ function RowDetail({
       </dl>
       <Caption
         head={t('land.rowCard.sectionsCaption', { term })}
-        tail={t('land.rowCard.sectionsTail')}
+        tail={t('land.rowCard.sectionsTail', { term3: lower })}
       />
       {detail.sections === null ? (
         <div className="mb-3.5 flex items-center gap-2 rounded-[9px] border border-caution-border bg-caution-tint px-3 py-[9px]">
           <MoveHorizontal aria-hidden className="size-[15px] flex-none text-caution" />
           <span className="text-label text-caution-ink">
-            {t('land.rowCard.noSections', { length })}
+            {t('land.rowCard.noSections', { length, Term3: term })}
           </span>
         </div>
       ) : (

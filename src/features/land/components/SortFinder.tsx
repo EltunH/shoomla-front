@@ -3,7 +3,7 @@ import { Search } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavigationType, useLocation, useNavigationType } from 'react-router';
-import { useFarmSettingsQuery } from '@/features/farm-scope';
+import { termVars, useFarmSettingsQuery, useTerm } from '@/features/farm-scope';
 import { MODULE_PATHS, ROUTES } from '@/shared/config/routes';
 import { ErrorState, Skeleton } from '@/shared/ui';
 import { cn } from '@/shared/lib/cn';
@@ -93,6 +93,7 @@ type SortFinderProps = {
  */
 export function SortFinder({ farmId, farms }: SortFinderProps) {
   const { t } = useTranslation();
+  const terms = useTerm();
   const isOpen = useSortFinderStore((state) => state.open);
   const variety = useSortFinderStore((state) => state.variety);
   const pick = useSortFinderStore((state) => state.pick);
@@ -121,7 +122,7 @@ export function SortFinder({ farmId, farms }: SortFinderProps) {
       <div className="mb-[10px] flex items-center gap-2">
         <Search aria-hidden className="size-[15px] text-brand-600" />
         <span className="text-body font-bold text-ink">{t('land.finder.title')}</span>
-        <span className="text-badge text-subtle">{t('land.finder.subtitle')}</span>
+        <span className="text-badge text-subtle">{t('land.finder.subtitle', termVars(terms))}</span>
         <button
           type="button"
           onClick={clear}

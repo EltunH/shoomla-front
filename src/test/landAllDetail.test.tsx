@@ -38,7 +38,16 @@ test('B-1, B-2: the detail opens with the orchard in the breadcrumb, no write bu
   for (const key of WRITE_BUTTONS)
     expect(screen.queryByRole('button', { name: t(key) })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: /əlavə et/ })).not.toBeInTheDocument();
-  expect(screen.getByText(t('land.allFarmsViewOnly'))).toBeInTheDocument();
+  expect(
+    screen.getByText(
+      t('land.allFarmsViewOnly', {
+        term: 'kvartal',
+        Term: 'Kvartal',
+        term3: 'seksiya',
+        Term3: 'Seksiya',
+      }),
+    ),
+  ).toBeInTheDocument();
   expect(screen.queryByText(t('common.readOnlyRole'))).not.toBeInTheDocument();
   expect(screen.queryByText(/detalını açmaq üçün/)).not.toBeInTheDocument();
 });
@@ -128,7 +137,16 @@ test('B-11: choosing the parcel’s orchard gives the write buttons; another orc
   switchTo('f1');
   expect(await screen.findByRole('button', { name: t('land.detail.edit') })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: t('land.detail.delete') })).toBeInTheDocument();
-  expect(screen.queryByText(t('land.allFarmsViewOnly'))).not.toBeInTheDocument();
+  expect(
+    screen.queryByText(
+      t('land.allFarmsViewOnly', {
+        term: 'kvartal',
+        Term: 'Kvartal',
+        term3: 'seksiya',
+        Term3: 'Seksiya',
+      }),
+    ),
+  ).not.toBeInTheDocument();
 
   switchTo('f2');
   expect(await screen.findByRole('table')).toBeInTheDocument();
@@ -142,7 +160,16 @@ test('B-11: choosing the parcel’s orchard gives the write buttons; another orc
 test('B-12: a view role sees the detail without the writer’s note', async () => {
   openAll('f1k1', 'baxis@shoomla.az');
   expect(await heading(/1-ci kvartal · Alma/)).toBeInTheDocument();
-  expect(screen.queryByText(t('land.allFarmsViewOnly'))).not.toBeInTheDocument();
+  expect(
+    screen.queryByText(
+      t('land.allFarmsViewOnly', {
+        term: 'kvartal',
+        Term: 'Kvartal',
+        term3: 'seksiya',
+        Term3: 'Seksiya',
+      }),
+    ),
+  ).not.toBeInTheDocument();
   for (const key of WRITE_BUTTONS)
     expect(screen.queryByRole('button', { name: t(key) })).not.toBeInTheDocument();
   // The read-only banner sits under the page header on every view of the module (P:285-287).

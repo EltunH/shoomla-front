@@ -250,9 +250,9 @@
     }
   },
   "land": {
-    "subtitle": "Bağlar, kvartallar və onların sahəsi",
+    "subtitle": "Bağlar, {{term}} siyahısı və sahələr",
     "add": "{{term}} əlavə et",
-    "allFarmsViewOnly": "Bütün bağlar seçilib — bütün bağların cəmi, yalnız baxış. Kvartal əlavə etmək və dəyişmək üçün yuxarıdan bir bağ seçin.",
+    "allFarmsViewOnly": "Bütün bağlar seçilib — bütün bağların cəmi, yalnız baxış. {{Term}} əlavə etmək və dəyişmək üçün yuxarıdan bir bağ seçin.",
     "kpi": {
       "area": "Ümumi sahə",
       "capacity": "Ağac (tutum)",
@@ -280,8 +280,8 @@
     },
     "empty": {
       "title": "Bu bağda hələ {{term}} yoxdur",
-      "text": "Başlamaq üçün ilk kvartalı yaradın: yer və meyvə → cərgələr → seksiya → materiallar. Sonra əkmələri qeyd edib sahə işlərinə keçə bilərsiniz.",
-      "create": "İlk kvartalı yarat"
+      "text": "Başlamaq üçün ilk {{term}} qeydini yaradın: yer və meyvə → cərgələr → {{term3}} → materiallar. Sonra əkmələri qeyd edib sahə işlərinə keçə bilərsiniz.",
+      "create": "{{Term}} yarat"
     },
     "archived": {
       "title": "Arxivdə: {{count}} {{term}}",
@@ -298,7 +298,7 @@
       "size": "Ölçü",
       "sizeValue": "{{area}} ha · tutum {{trees}} ağac · {{rows}} cərgə",
       "division": "Bölgü",
-      "noSections": "Seksiyasız",
+      "noSections": "{{Term3}} bölgüsü yoxdur",
       "sectionsValue": "{{count}} {{term}} · {{lengths}} m",
       "gapValue": " · ara boşluq {{gap}} m",
       "spacing": "Aralıq",
@@ -306,7 +306,7 @@
       "startPoint": "Başlanğıc nöqtəsi",
       "irrigation": "Suvarma",
       "waterSource": "Su mənbəyi",
-      "rowGroups": "Cərgə qrupları — hər qrupun öz uzunluğu və seksiya sayı",
+      "rowGroups": "Cərgə qrupları — hər qrupun öz uzunluğu və {{term3}} sayı",
       "longest": "(ən uzun)",
       "sectionsGroups": "Kəsiklər {{lengths}} m · qruplar üzrə {{counts}} {{term}}",
       "sectionsCuts": "Kəsiklər {{lengths}} m",
@@ -316,7 +316,6 @@
       "archive": "Arxivə göndər",
       "breadcrumb": "Yer göstəricisi",
       "delete": "Sil",
-      "noSectionsCustom": "Bölgüsüz",
       "noSectionsLength": "{{none}} · {{length}} m",
       "addPlanting": "Əkmə qeyd et",
       "varieties": "Sortlar",
@@ -361,8 +360,8 @@
       "approx": "≈ {{value}}",
       "capacity": "tutum ≈{{capacity}} ağac",
       "sectionsCaption": "{{term}} bölgüsü",
-      "sectionsTail": "— hər seksiyanın sortları və ağac sayı",
-      "noSections": "Seksiyasız — cərgə tam {{length}} m boyunca, texnika dönüşü üçün boşluq yoxdur",
+      "sectionsTail": "— hər {{term3}} üzrə sortlar və ağac sayı",
+      "noSections": "{{Term3}} bölgüsü yoxdur — cərgə tam {{length}} m boyunca, texnika dönüşü üçün boşluq yoxdur",
       "tileLive": "{{length}} m · {{prefix}}{{trees}} ağac",
       "tileCapacity": "{{length}} m · tutum ≈{{capacity}} ağac",
       "times": "× {{n}}",
@@ -613,7 +612,7 @@
     "exportTitle": "Bu tabın hesabatını CSV kimi çıxar",
     "finder": {
       "title": "Sort tapıcı",
-      "subtitle": "— sort seçin: hansı kvartalda, hansı cərgələrdə",
+      "subtitle": "— sort seçin: hansı {{term}}, hansı cərgələr",
       "clear": "Təmizlə ×",
       "hit": "{{product}} bağı · {{label}}",
       "hitAll": "{{farm}} · {{product}} bağı · {{label}}",
@@ -628,9 +627,9 @@
       "apply": "Razıyam — tətbiq et və saxla",
       "oneRow": "{{row}}-ci cərgədə",
       "rowRange": "{{from}}–{{to}}-ci cərgələrdə",
-      "clip": "{{variety}} əkməsi {{ranges}}dir; siz kvartalı {{rows}} cərgəyə endirirsiniz. {{rows}}-dən sonrakı cərgələr bu əkmədən ÇIXARILACAQ (ağac sayı da azalacaq); 1–{{rows}} arası hissə toxunulmaz qalır.",
-      "delete": "{{variety}} əkməsi {{ranges}}dir; siz kvartalı {{rows}} cərgəyə endirirsiniz. Bu əkmənin BÜTÜN cərgələri silinən hissəyə düşür — əkmə qeydi tamam SİLİNƏCƏK (ağacları ilə birlikdə).",
-      "section": "{{variety}} — {{section}} hədəfli əkmə: seksiya quruluşu dəyişir — yeni hədəf seçin",
+      "clip": "{{variety}} əkməsi {{ranges}}dir; bu {{term}} üçün yeni cərgə sayı: {{rows}}. {{rows}}-dən sonrakı cərgələr bu əkmədən ÇIXARILACAQ (ağac sayı da azalacaq); 1–{{rows}} arası hissə toxunulmaz qalır.",
+      "delete": "{{variety}} əkməsi {{ranges}}dir; bu {{term}} üçün yeni cərgə sayı: {{rows}}. Bu əkmənin BÜTÜN cərgələri silinən hissəyə düşür — əkmə qeydi tamam SİLİNƏCƏK (ağacları ilə birlikdə).",
+      "section": "{{variety}} — {{section}} hədəfli əkmə: {{term3}} quruluşu dəyişir — yeni hədəf seçin",
       "sectionOption": "{{section}} ({{length}} m)",
       "deletePlanting": "Əkməni sil"
     },
@@ -672,7 +671,7 @@
       "rangeClosed": "{{start}} → {{end}}",
       "totals": "mayaya: {{kg}} · {{cost}}",
       "archiveViewed": "Maya tabında arxiv sezonu seçilib",
-      "totalsYoung": " · cavan kvartallarda +{{kg}} (sərmayə)",
+      "totalsYoung": " · cavan {{term}} üzrə +{{kg}} (sərmayə)",
       "harvestYoung": "{{kg}} (+{{young}} cavan)",
       "close": "Sezonu bağla",
       "columns": {
@@ -699,10 +698,10 @@
       "costDeferred": " · −{{amount}} növbəti sezona",
       "costCarried": " · +{{amount}} keçən sezondan",
       "parcels": {
-        "toggle": "Kvartallar ({{count}})",
+        "toggle": "{{Term}}: {{count}}",
         "young": " · {{count}} cavan — {{cost}} sərmayə",
         "allMature": " · hamısı məhsuldar",
-        "harvestWarn": "· cavan kvartalda yığım var",
+        "harvestWarn": "· cavan {{term}} üzrə yığım var",
         "name": "{{product}} · {{label}}",
         "plantYear": "əkmə {{year}}",
         "noPlantYear": "əkmə ili yoxdur",
@@ -713,7 +712,7 @@
         "AUTO": "avtomatik",
         "MANUAL": "əl ilə",
         "reset": "Avtomatik",
-        "harvestAsk": "{{kg}} yığım var — cavan kvartalda ilk yığım: məhsuldar sayılsın?",
+        "harvestAsk": "{{kg}} yığım var — cavan {{term}} üzrə ilk yığım: məhsuldar sayılsın?",
         "harvestAction": "Bu sezondan məhsuldar",
         "saved": "Məhsuldarlıq ili yeniləndi"
       },

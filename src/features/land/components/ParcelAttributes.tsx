@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { canSee, useCurrentUser } from '@/features/auth';
-import { useTerm } from '@/features/farm-scope';
+import { termVars, useTerm } from '@/features/farm-scope';
 import { usePartyPickerQuery } from '@/features/registry';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import {
@@ -31,14 +31,12 @@ function Attribute({ label, children }: { label: string; children: ReactNode }) 
 
 function useSectionText(parcel: Parcel) {
   const { t } = useTranslation();
-  const { level3 } = useTerm(parcel.farmId);
+  const terms = useTerm(parcel.farmId);
+  const { level3 } = terms;
   const sections = parcel.sectionLengthsCm;
   if (!sections) {
-    // «Seksiyasız» only reads right for the default term; a tenant term gets the neutral word.
-    const none =
-      level3 === t('farm.terms.level3')
-        ? t('land.detail.noSections')
-        : t('land.detail.noSectionsCustom');
+    // «Seksiya bölgüsü yoxdur» with the orchard's level-3 term, no case ending (owner Q128, F1a2 I-5).
+    const none = t('land.detail.noSections', termVars(terms));
     // «Seksiyasız · {rowLenOf} m[ (ən uzun)]» (P:10671): the longest row when the groups differ.
     const length = t('land.detail.noSectionsLength', {
       none,
@@ -278,7 +276,9 @@ export function ParcelAttributes({
       {parcel.rowGroups.length > 1 && (
         // 13px under the block above, a 1px rule and 12px inside (P:602; land note gate G-1).
         <div data-row-groups className="-mt-px border-t border-divider pt-3">
-          <p className="mb-1.5 text-[11px] text-subtle">{t('land.detail.rowGroups')}</p>
+          <p className="mb-1.5 text-[11px] text-subtle">
+            {t('land.detail.rowGroups', { term3: level3.toLocaleLowerCase('az') })}
+          </p>
           <ul className="flex flex-wrap gap-[7px]">
             {parcel.rowGroups.map((group, index) => (
               <li

@@ -1,7 +1,7 @@
 import { Scissors, ShieldAlert, Split } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useTerm } from '@/features/farm-scope';
+import { termVars, useTerm } from '@/features/farm-scope';
 import type { ImpactAnswer, ParcelImpact } from '@/features/land/types';
 import { formatMetres, formatOrdinalAz } from '@/shared/lib/format';
 import { Button, Modal, Select } from '@/shared/ui';
@@ -23,8 +23,9 @@ const CLICK_LOCK_MS = 400;
  */
 export function ImpactDialog({ impact, isSaving, onCancel, onApply }: ImpactDialogProps) {
   const { t } = useTranslation();
-  const { level3 } = useTerm();
-  const term = level3.toLocaleLowerCase('az');
+  const terms = useTerm();
+  const vars = termVars(terms);
+  const term = vars.term3;
   const sectionCount = impact.sectionLengthsCm.length;
   // Prototype default: the same section while it still exists, else the first one, else delete (P:13137).
   const [choices, setChoices] = useState<Record<string, string>>(() =>
@@ -113,11 +114,13 @@ export function ImpactDialog({ impact, isSaving, onCancel, onApply }: ImpactDial
               ? t('land.impact.section', {
                   variety: item.varietyName,
                   section: `${formatOrdinalAz(item.sectionIndex ?? 1)} ${term}`,
+                  ...vars,
                 })
               : t(item.kind === 'DELETE' ? 'land.impact.delete' : 'land.impact.clip', {
                   variety: item.varietyName,
                   ranges: rangesText(item.rowRanges),
                   rows,
+                  ...vars,
                 });
           return (
             <li

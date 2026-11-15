@@ -38,7 +38,16 @@ test('B-1: the KPI row is the organisation rollup; a writer sees the view-only n
   expect(await kpiValue('Kvartal')).toBe('8');
   expect(screen.getByText('20,7 ha')).toBeInTheDocument();
   expect(screen.getByTestId('tenure-own')).toHaveStyle({ width: '36%' });
-  expect(screen.getByText(t('land.allFarmsViewOnly'))).toBeInTheDocument();
+  expect(
+    screen.getByText(
+      t('land.allFarmsViewOnly', {
+        term: 'kvartal',
+        Term: 'Kvartal',
+        term3: 'seksiya',
+        Term3: 'Seksiya',
+      }),
+    ),
+  ).toBeInTheDocument();
   expect(screen.getByText(t('land.terminology'))).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: /əlavə et/ })).not.toBeInTheDocument();
 });
@@ -167,7 +176,16 @@ test('B-14: a view role gets the read-only banner, not the all-orchards notice',
   openAll('baxis@shoomla.az');
   expect(await screen.findByText('Mülkiyyət 36% · İcarə 64%')).toBeInTheDocument();
   expect(screen.getByText(t('common.readOnlyRole'))).toBeInTheDocument();
-  expect(screen.queryByText(t('land.allFarmsViewOnly'))).not.toBeInTheDocument();
+  expect(
+    screen.queryByText(
+      t('land.allFarmsViewOnly', {
+        term: 'kvartal',
+        Term: 'Kvartal',
+        term3: 'seksiya',
+        Term3: 'Seksiya',
+      }),
+    ),
+  ).not.toBeInTheDocument();
 });
 
 test('B-15 (owner LND-27): Aqronom reads the sections, totals, KPI row, summaries, archive, lakes and links', async () => {

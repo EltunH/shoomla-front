@@ -266,7 +266,7 @@ test('B-18, B-19: under one orchard a hit has no orchard name and speaks that or
   const link = await hitLink(root, /Alma bağı · 1-ci parsel/);
   expect(link).toHaveAttribute('href', ROUTES.parcel('f2k3'));
   expect(hits(root).map((hit) => hit.split(' | ')[0])).toEqual(['Alma bağı · 1-ci parsel']);
-  expect(within(root).getByText('— sort seçin: hansı kvartalda, hansı cərgələrdə')).toBeVisible();
+  expect(within(root).getByText('— sort seçin: hansı parsel, hansı cərgələr')).toBeVisible();
 });
 
 test('B-20: another module and back keeps the panel and the sort', async () => {

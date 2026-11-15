@@ -222,7 +222,7 @@ test('the season panel shows variety marks, windows and parcel maturity; the Sah
   expect(within(panel).getByText(/−415\s₼ növbəti sezona/)).toBeInTheDocument();
 
   const toggle = within(panel).getByRole('button', {
-    name: /Kvartallar \(3\) · 1 cavan — 41\s₼ sərmayə/,
+    name: /Kvartal: 3 · 1 cavan — 41\s₼ sərmayə/,
   });
   await user.click(toggle);
   expect(within(panel).getByText(t('plantings.season.parcels.MANUAL'))).toBeInTheDocument();
@@ -230,7 +230,7 @@ test('the season panel shows variety marks, windows and parcel maturity; the Sah
     within(panel).getByRole('button', { name: t('plantings.season.parcels.reset') }),
   );
   expect(
-    await within(panel).findByRole('button', { name: /Kvartallar \(3\) · hamısı məhsuldar/ }),
+    await within(panel).findByRole('button', { name: /Kvartal: 3 · hamısı məhsuldar/ }),
   ).toBeInTheDocument();
 });
 
@@ -321,13 +321,13 @@ test('gate G-4: clearing the maturity year goes back to automatic, with the toas
   const { user } = renderApp(MODULE_PATHS.plantings);
   await user.click(await screen.findByRole('button', { name: t('plantings.season.manage') }));
   const panel = await screen.findByRole('region', { name: t('plantings.season.panelTitle') });
-  await user.click(await within(panel).findByRole('button', { name: /Kvartallar \(3\)/ }));
+  await user.click(await within(panel).findByRole('button', { name: /Kvartal: 3/ }));
   const manual = within(panel).getByDisplayValue('2027');
   await user.clear(manual);
   await user.tab();
   expect(await screen.findByText(t('plantings.season.parcels.saved'))).toBeInTheDocument();
   expect(
-    await within(panel).findByRole('button', { name: /Kvartallar \(3\) · hamısı məhsuldar/ }),
+    await within(panel).findByRole('button', { name: /Kvartal: 3 · hamısı məhsuldar/ }),
   ).toBeInTheDocument();
 });
 
@@ -416,7 +416,7 @@ const openMaturity = async () => {
   const { user } = renderApp(MODULE_PATHS.plantings);
   await user.click(await screen.findByRole('button', { name: t('plantings.season.manage') }));
   const panel = await screen.findByRole('region', { name: t('plantings.season.panelTitle') });
-  await user.click(await within(panel).findByRole('button', { name: /Kvartallar \(3\)/ }));
+  await user.click(await within(panel).findByRole('button', { name: /Kvartal: 3/ }));
   return { user, panel };
 };
 

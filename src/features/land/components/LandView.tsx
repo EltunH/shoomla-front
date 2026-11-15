@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { moduleAccess, useCurrentUser } from '@/features/auth';
-import { useSelectedFarm } from '@/features/farm-scope';
+import { termVars, useSelectedFarm, useTerm } from '@/features/farm-scope';
 import { Callout } from '@/shared/ui';
 import { landPermissions } from '../permissions';
 import { ArchivedParcels } from './ArchivedParcels';
@@ -20,6 +20,7 @@ export function LandView() {
   const { t } = useTranslation();
   const { role } = useCurrentUser();
   const { farm, farmId, farms } = useSelectedFarm();
+  const terms = useTerm();
   const { canWrite: roleCanWrite } = landPermissions(role);
   // A parcel is written inside one orchard.
   const canWrite = roleCanWrite && farmId !== null;
@@ -36,7 +37,7 @@ export function LandView() {
       {/* Not in the prototype: why a writer finds no write button here (Q109 open, default a applied; as Materials). */}
       {farm === null && roleCanWrite && (
         <Callout tone="info" className="mb-[14px]">
-          {t('land.allFarmsViewOnly')}
+          {t('land.allFarmsViewOnly', termVars(terms))}
         </Callout>
       )}
       <TermToggle />

@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useNavigate } from 'react-router';
 import { moduleAccess, useCurrentUser } from '@/features/auth';
-import { useFarmSettingsQuery, useSelectedFarm } from '@/features/farm-scope';
+import { termVars, useFarmSettingsQuery, useSelectedFarm, useTerm } from '@/features/farm-scope';
 import { MODULE_PATHS, ROUTES } from '@/shared/config/routes';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { useInFlight } from '@/shared/lib/useInFlight';
@@ -330,6 +330,7 @@ function ParcelDetailLoader({
   const { t } = useTranslation();
   const canWrite = roleCanWrite && farmId !== null;
   const query = useParcelQuery(farmId, parcelId);
+  const terms = useTerm();
   const create = useCreateParcelWizard(farmId);
   if (query.data?.status === 'ARCHIVED') return <Navigate to={MODULE_PATHS.orchards} replace />;
   if (isApiError(query.error) && query.error.code === 'NOT_FOUND') return <LandView />;
@@ -341,7 +342,7 @@ function ParcelDetailLoader({
       {/* As on the list: why a writer finds no write button here (Q109 open, default a applied). */}
       {farmId === null && roleCanWrite && (
         <Callout tone="info" className="mb-[14px]">
-          {t('land.allFarmsViewOnly')}
+          {t('land.allFarmsViewOnly', termVars(terms))}
         </Callout>
       )}
       {/* The sort finder stays open over the detail, above the breadcrumb (P:504 before P:524). */}

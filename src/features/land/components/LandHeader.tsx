@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { canSee, useCurrentUser } from '@/features/auth';
 import { ExportDrawer } from '@/features/exports';
-import { useSelectedFarm, useTerm } from '@/features/farm-scope';
+import { termVars, useSelectedFarm, useTerm } from '@/features/farm-scope';
 import { Button, PageHeader } from '@/shared/ui';
 import { cn } from '@/shared/lib/cn';
 import { useSortFinderStore } from '../store/useSortFinderStore';
@@ -16,7 +16,8 @@ type LandHeaderProps = {
 /** «Bağlar & Torpaq» page header shared by the list and the parcel detail (both show it in the prototype). */
 export function LandHeader({ onCreate }: LandHeaderProps) {
   const { t } = useTranslation();
-  const { level2 } = useTerm();
+  const terms = useTerm();
+  const { level2 } = terms;
   const { role } = useCurrentUser();
   const { farm, farmId } = useSelectedFarm();
   const [isExportOpen, setExportOpen] = useState(false);
@@ -29,7 +30,7 @@ export function LandHeader({ onCreate }: LandHeaderProps) {
     <>
       <PageHeader
         title={t('shell.nav.orchards')}
-        subtitle={t('land.subtitle')}
+        subtitle={t('land.subtitle', termVars(terms))}
         actions={
           <>
             {/* Opens the sort finder; a picked sort names and colours it, open or closed (P:16965, P:16976-16977). */}

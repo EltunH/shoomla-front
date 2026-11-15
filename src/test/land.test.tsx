@@ -795,7 +795,16 @@ test('land detail: the row groups block starts 13px under the note with a rule (
   ];
   signInAs('sahib@shoomla.az');
   renderApp(ROUTES.parcel('f1k1'));
-  const groups = (await screen.findByText(i18n.t('land.detail.rowGroups'))).parentElement!;
+  const groups = (
+    await screen.findByText(
+      i18n.t('land.detail.rowGroups', {
+        term: 'kvartal',
+        Term: 'Kvartal',
+        term3: 'seksiya',
+        Term3: 'Seksiya',
+      }),
+    )
+  ).parentElement!;
   expect(groups).toHaveAttribute('data-row-groups');
   expect(groups).toHaveClass('-mt-px', 'border-t', 'border-divider', 'pt-3');
 });
@@ -830,7 +839,7 @@ test('LND-28: several row groups: section text «Kəsiklər … · qruplar üzr�
   expect(chip).toHaveClass('bg-brand-50', 'border-brand-100', 'text-brand-800');
 });
 
-test('LND-28: several row groups without sections: «Seksiyasız · {longest} m (ən uzun)» (P:10671)', async () => {
+test('LND-28: several row groups without sections: «Seksiya bölgüsü yoxdur · {longest} m (ən uzun)» (F1a2 I-5) (P:10671)', async () => {
   const parcel = db.parcels.find((item) => item.id === 'f1k1')!;
   Object.assign(parcel, {
     rowGroups: [
@@ -843,7 +852,7 @@ test('LND-28: several row groups without sections: «Seksiyasız · {longest} m 
   });
   signInAs('sahib@shoomla.az');
   renderApp(ROUTES.parcel('f1k1'));
-  expect(await screen.findByText('Seksiyasız · 153 m (ən uzun)')).toBeInTheDocument();
+  expect(await screen.findByText('Seksiya bölgüsü yoxdur · 153 m (ən uzun)')).toBeInTheDocument();
   expect(screen.getByText('50 cərgə × 153 m')).toBeInTheDocument();
 });
 

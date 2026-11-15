@@ -10,8 +10,9 @@ import { server } from './server';
 
 // F-B12-1 (docs/inventory/drafts/land-empty-card.md): the empty orchard card body and the desktop ledger header.
 const t = i18n.t.bind(i18n);
-const PROTO_TEXT =
-  'Başlamaq üçün ilk kvartalı yaradın: yer və meyvə → cərgələr → seksiya → materiallar. Sonra əkmələri qeyd edib sahə işlərinə keçə bilərsiniz.';
+// Owner Q128 / Q140 a (F1a2 I-3, I-4): the prototype text with the orchard's terms, no case ending.
+const emptyText = (term = 'kvartal', term3 = 'seksiya') =>
+  `Başlamaq üçün ilk ${term} qeydini yaradın: yer və meyvə → cərgələr → ${term3} → materiallar. Sonra əkmələri qeyd edib sahə işlərinə keçə bilərsiniz.`;
 const emptyCard = async (term = 'kvartal') => {
   const title = await screen.findByText(t('land.empty.title', { term }));
   const card = title.parentElement;
@@ -28,15 +29,15 @@ test('B-1, B-2: the card reads the prototype description at line height 1.55', a
   signInAs('yeni@shoomla.az');
   renderApp(MODULE_PATHS.orchards);
   const card = await emptyCard();
-  const text = within(card).getByText(PROTO_TEXT);
+  const text = within(card).getByText(emptyText());
   expect(text).toHaveClass('leading-[1.55]', 'max-w-[420px]');
 });
 
-test('B-3, B-4: «İlk kvartalı yarat» has the prototype size and opens the wizard on this orchard', async () => {
+test('B-3, B-4: «Kvartal yarat» has the prototype size and opens the wizard on this orchard', async () => {
   signInAs('yeni@shoomla.az');
   const view = renderApp(MODULE_PATHS.orchards);
   const card = await emptyCard();
-  const button = within(card).getByRole('button', { name: 'İlk kvartalı yarat' });
+  const button = within(card).getByRole('button', { name: 'Kvartal yarat' });
   expect(button).toHaveClass(
     'mt-1',
     'rounded-input',
@@ -50,14 +51,14 @@ test('B-3, B-4: «İlk kvartalı yarat» has the prototype size and opens the wi
   expect(within(drawer).getAllByText(/Test Bağı/).length).toBeGreaterThan(0);
 });
 
-test('B-5: with the «Parsel» term the title follows it, the description and button stay as the prototype', async () => {
+test('B-5: with the «Parsel» term the title, the description and the button follow it (Q128, F1a2 I-3, I-4)', async () => {
   emptyList();
   useFarmScopeStore.setState({ selection: 'f5' });
   signInAs('sezon@shoomla.az');
   renderApp(MODULE_PATHS.orchards);
   const card = await emptyCard('parsel');
-  expect(within(card).getByText(PROTO_TEXT)).toBeInTheDocument();
-  expect(within(card).getByRole('button', { name: 'İlk kvartalı yarat' })).toBeInTheDocument();
+  expect(within(card).getByText(emptyText('parsel', 'blok'))).toBeInTheDocument();
+  expect(within(card).getByRole('button', { name: 'Parsel yarat' })).toBeInTheDocument();
 });
 
 test('B-6 (owner Q102 open, default a): a view role sees the card without the button', async () => {
@@ -66,7 +67,7 @@ test('B-6 (owner Q102 open, default a): a view role sees the card without the bu
   signInAs('sezonbaxis@shoomla.az');
   renderApp(MODULE_PATHS.orchards);
   const card = await emptyCard();
-  expect(within(card).getByText(PROTO_TEXT)).toBeInTheDocument();
+  expect(within(card).getByText(emptyText())).toBeInTheDocument();
   expect(within(card).queryByRole('button')).not.toBeInTheDocument();
 });
 

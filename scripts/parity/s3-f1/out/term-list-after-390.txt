@@ -1,0 +1,21 @@
+subtitle: "Bağlar, parsel siyahısı və sahələr | 362x16 13.5px/normal"
+finder subtitle: "— sort seçin: hansı parsel, hansı cərgələr | 189x28 11.5px/normal"
+list overflowX: false
+detail noSections: "Blok bölgüsü yoxdur · 115 m | 154x32 13px/normal"
+detail rowGroups: "Cərgə qrupları — hər qrupun öz uzunluğu və blok sayı | 324x14 11px/normal"
+rowCard tail: "— hər blok üzrə sortlar və ağac sayı | 191x13 10.5px/normal"
+rowCard noSections: "Blok bölgüsü yoxdur — cərgə tam 115 m boyunca, texnika dönüşü üçün boşluq yoxdur | 275x30 12px/normal"
+rowCard overflowX: false
+impact section: "Golden — 2-ci blok hədəfli əkmə: blok quruluşu dəyişir — yeni hədəf seçin | 254x38 12.5px/18.75px"
+impact items: ["Golden — 1-ci blok hədəfli əkmə: blok quruluşu dəyişir — yeni hədəf seçinƏkməni sil | 302x101","Golden — 2-ci blok hədəfli əkmə: blok quruluşu dəyişir — yeni hədəf seçinƏkməni sil | 302x101"]
+Şamaxı Bağı season toggles: ["▸ Parsel: 2 · hamısı məhsuldar | 326x44","▸ Parsel: 2 · 1 cavan — 26 ₼ sərmayə· cavan parsel üzrə yığım var | 326x44"]
+Şamaxı Bağı totals young: null
+Şamaxı Bağı harvestAsk: null
+Şamaxı Bağı overflowX: false
+Quba Bağı season toggles: ["▸ Kvartal: 3 · 1 cavan — 41 ₼ sərmayə· cavan kvartal üzrə yığım var | 326x44","▸ Kvartal: 1 · hamısı məhsuldar | 326x44"]
+Quba Bağı totals young: "mayaya: 6 t · 1 171 ₼ · cavan kvartal üzrə +120 kq (sərmayə) | 302x30"
+Quba Bağı harvestAsk: "120 kq yığım var — cavan kvartal üzrə ilk yığım: məhsuldar sayılsın?Bu sezondan məhsuldar | 302x86 11.5px/normal"
+Quba Bağı overflowX: false
+empty text: "Başlamaq üçün ilk kvartal qeydini yaradın: yer və meyvə → cərgələr → seksiya → materiallar. Sonra əkmələri qeyd edib sahə işlərinə keçə bilərsiniz. | 316x58 12.5px/19.375px"
+empty button: "Kvartal yarat | 146x38"
+empty overflowX: false
