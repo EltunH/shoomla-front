@@ -1,6 +1,6 @@
 # Inventory: Ziyan journal and materials stock reads follow the user's orchards (mock scope, S3 F1c) + G-16
 
-Status: draft
+Status: complete
 Scope: group F1 follow-ups, slice F1c (`findings.md` 2026-11-15 «mock scope of the Ziyan and stock screens»): the mock
 answers of the Ziyan journal and the materials / stock reads cover the orchards the user holds (`user.farms`, as the
 export files' former `orchardsOf` and the journal / land reads; the one rule is now `heldFarmsOf`,

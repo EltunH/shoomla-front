@@ -1,0 +1,31 @@
+switcher buttons: ["Sezon Bağı"]
+== teskilat@shoomla.az Bütün bağlar land list (overflow 390/390): 
+  text: Bağlar, kvartal siyahısı və sahələr | 362x16
+  text: Bütün bağlar seçilib — bütün bağların cəmi, yalnız baxış. Kvartal əlavə etmək və dəyişmək üçün yuxarıdan bir bağ seçin. | 312x56
+  text: Kvartal | 78x26
+  text: Seksiya | 82x26
+  text: 38 kvartal · 30,4 ha · 25 080 ağac | 180x14
+  text: 10 kvartal · 8,0 ha · 6 600 ağac | 166x14
+  text: 1-ci kvartal | 258x17
+  text: 2-ci kvartal | 258x17
+  text: 3-cü kvartal | 258x17
+  text: 4-cü kvartal | 258x17
+  text: 5-ci kvartal | 258x17
+  text: 6-cı kvartal | 258x17
+  text: 7-ci kvartal | 258x17
+  text: 8-ci kvartal | 258x17
+  text: 9-cu kvartal | 258x17
+  text: 10-cu kvartal | 258x17
+  text: 6 kvartal · 4,8 ha · 3 960 ağac | 159x14
+  text: 8 kvartal · 6,4 ha · 5 280 ağac | 159x14
+  text: 5 kvartal · 4,0 ha · 3 300 ağac | 159x14
+  text: Göstər — 5 kvartal | 362x44
+  text: 4 kvartal · 3,2 ha · 2 640 ağac | 159x14
+  text: Göstər — 4 kvartal | 362x44
+  text: 43 parsel · 34,4 ha · 28 380 ağac | 177x14
+  text: 40 parsel · 32,0 ha · 26 400 ağac | 177x14
+  text: Göstər — 40 parsel | 362x44
+  text: 3 parsel · 2,4 ha · 1 980 ağac | 155x14
+  text: Göstər — 3 parsel | 362x44
+  text: Arxivdə: 1 kvartal | 112x32
+  text: Armud bağı · 4-cü parsel | 304x16

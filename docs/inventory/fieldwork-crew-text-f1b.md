@@ -1,6 +1,6 @@
 # Inventory: the stored crew text in the journal, the dialogs and the kvartal timeline (S3 F1b)
 
-Status: draft
+Status: complete
 Scope: group F1 follow-ups, slice F1b (`findings.md` 2026-11-15 «journal crew column still joins categories»): the
 backend keeps one crew text per work entry, written when the entry is created (prototype `w.crew`, P:14185: one name
 «{name} {n} nəfər», several «{A} + {B} · {n} nəfər», each name once, n = every head incl. the monthly staff); every

@@ -1,6 +1,6 @@
 # Inventory: land create / edit wizard texts with the orchard term, no case ending (S3 F1a1, owner Q128 / Q134)
 
-Status: draft
+Status: complete
 Scope: group F1 follow-ups, slice F1a1: the literal «kvartal» / «seksiya» texts of the land create / edit wizard
 (az.json `land.wizard.*`, `land.history.*`) phrased by the owner's Q128 rule (`docs/questions/fieldwork-b19-b20.md:86-94`):
 every text that carries the land term needs no case ending and holds the orchard's own term (`useTerm().level2` /

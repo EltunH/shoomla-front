@@ -1,6 +1,6 @@
 # Inventory: field-work texts with the orchard term, no case ending (S3 F1a3, gate fieldwork-b19-b20 G-11)
 
-Status: draft
+Status: complete
 Scope: group F1 follow-ups, slice F1a3: the field-work texts named by gate `docs/inventory/gates/fieldwork-b19-b20.md`
 G-11 (mapped onto Q134, default «yes, in the same sweep»): the journal column «KVARTAL», the filter «Bütün kvartallar»,
 the search placeholder, the `fw` file header «Kvartal», plus the two other journal / detail texts with the word (split

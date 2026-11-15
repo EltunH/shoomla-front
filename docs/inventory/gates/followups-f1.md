@@ -23,7 +23,7 @@ Scripts (`scripts/parity/gate-followups-f1/`): `refs.mjs`, `proto-refs.mjs`, `ke
 `fieldWorkTermTexts`, `fieldWorkCrewText`, `scopeZiyanStock`, `landKvartalExport`, `fieldWorkExport`, `landTimeline`)
 87 passed; `npm run i18n:check` en ok, 3325 keys (`out/tests.txt`). Not checked: that the new tests fail without their
 fix (commits not reverted).
-Result: fail
+Result: pass
 
 ## What holds (measured)
 
@@ -86,3 +86,102 @@ G-3 (b) is a backend-text gap to record as an AN or ask in the next question fil
 - The F1c writes on f4 / f5 (preview, create, value, delete) and the 403 for an orchard outside the scope: unit tests
   only. A free-text term («Sahə Lotu»): unit tests only (no term form in the app). Roles muhasib@, menecer@, aqronom@,
   baxis@: not opened (texts are role-independent; the Viewer path through sezonbaxis@).
+
+## Round 2
+
+Date: 2026-11-15
+Round: 2 (re-check of the round 1 fixes, PARITY_GATE «Round limit» 2; last round)
+Wall time: start 19:20:15, finish 19:32 (about 12 min; the live re-run alone 19:22:22 .. 19:30:20, sequential)
+App state: HEAD 6f56b89 (fixes 5392ee2 code, 6f56b89 docs); the working tree's modified `src/` files differ only in
+line endings (`git diff --ignore-cr-at-eol --numstat` empty), served by the running dev server.
+Checked:
+
+- G-1: `node scripts/check-inventory.mjs docs/inventory/drafts/<file>.md` on the five drafts: each lists only «Status
+  draft», «no Result: pass / closeout» and «closeout has no row for G-1 .. G-6», no row-level problem (36 / 36 / 20 / 16
+  / 20 in round 1). The F1c «Gate:» line is found; I-7 is `deferred` Q139.
+- G-2: `node scripts/parity/gate-followups-f1/closeout-ref-check.mjs docs/inventory/drafts` (`out-r2/closeout-ref-check.txt`,
+  437 lines) read row by row: every `path:line` now holds what its row names (ParcelWizard :225 / :264 / :187 / :202 /
+  :226, StepSections :44 / :49 / :58 / :131 / :150 / :169, StepMaterial :160, StepPlace :196 / :256, ParcelTimeline
+  :168, LandHeader :33, LandView :40, ParcelDetailView :345, ParcelList :127 / :136, ParcelAttributes :39 / :41 / :280,
+  ParcelRowCard :195 / :201 (:189 named as `noSectionsValue`), SortFinder :125, ImpactDialog :119 / :114, SeasonsPanel
+  :427 / :210 / :220 / :309, JournalCard :271 / :176 / :179 / :151 / :152 / :638 / :76 / :356 / :123,
+  EntryDetailDialog :221, fieldWork mock :795 / :748, schemas :228, CompleteDialog :877, CancelDialog :92, land schemas
+  :315, timeline mock :99, `src/mocks/fieldWork.ts` :193 / :208 / :209, session :51, finance :4971 / :4974 / :5416 /
+  :5422 / :5481 / :5489 / :5591 / :5594 / :5611 / :5614 / :76 / :83, materials :115 / :116 / :598 / :615 / :689 / :824 /
+  :845 / :878 / :906, tara :15, land :355 / :356, exports :109 (the 501 line after the G-9 removal), parcelNotes :25-52,
+  TopBar :59, PlantingKpis :64, ParcelPlantingList :27 / :30 / :40, ParcelRowMaterials :59 / :69). Prototype lines read
+  in `sources/agri FMS.dc.html`: P:207, 500, 501, 506, 603, 670, 674, 728, 730, 965, 976, 1072, 1075, 1368, 1389, 4567,
+  5446, 5463, 5521, 5523, 5527, 5546, 5550, 5571, 8364, 10496, 10724, 10730, 10732, 12966, 13061, 13097, 13107, 13116,
+  13117, 13136, 13140, 13739, 13776, 14185, 14249, 14256, 14472, 14475, 16619, 16661, 16690: each holds the literal or
+  code its row cites (e.g. P:16619 `'Kvartalı redaktə et'` in `drawerTitleMap`, P:1389 the `<th>` «Kvartal», P:728
+  «— cərgənin payı, kvartal qeydlərindən», P:16690 `+' kvartal'`).
+- G-3: F1a2 I-18 .. I-24 present; az.json :2246, :2247, :133, :654, :809, :810, :811 hold the cited texts; Q138 (answered
+  a, `docs/questions/followups-f1.md:8, :48-58`) counts Materiallar 9 (incl. `materials.rowShare` 4), Əkmələr 33 and the
+  shell search 1 (`node scripts/parity/s3-f1/term-keys.mjs` lists `shell.globalSearch`, `plantings.kpi.areaSub`,
+  `plantings.list.title` / `.searchLabel` / `.searchPlaceholder`, `materials.rowShare.*`). Live on Şamaxı
+  (`out-r2/land-samaxi-{1280,390}.txt`, `out-r2/season-samaxi-{1280,390}.txt`): «— cərgənin payı, kvartal qeydlərindən»
+  202x13, «Bu kvartal üçün material qeydi yoxdur …» 445x66 / 324x85, the structure note «130 cərgə · 5,33 ha · 2
+  seksiya» 355x17 / 234x17 under «Parsel yaradıldı», the shell search 230x16, «3 kvartal» 289x15 / 85x15, «Kvartallar»
+  680x19 / 119x19, «Axtar: kvartal, sort…» 260x33 / 199x33: these are the only base-term words left on the Şamaxı land
+  and season screens, and each has its row.
+- G-4: `docs/API_NEEDS.md:157` AN-144 header «{term}», «Kvartal» when unnamed / «Bütün bağlar»; :188 AN-175 the same
+  rule; :196 AN-183 FIELD_WORK `crewText` (AN-190) replaces `crew [...]`; :204 AN-191 (structure note with the level-3
+  term, P:13107, P:13116-13117, both read). App schema `src/features/land/schemas.ts:315` `crewText: z.string()`, no
+  `crew` list left; STRUCTURE `note: z.string().nullable()` :278 (the text AN-191 describes). Consistent with F1a2
+  I-20, F1a3 I-6 / I-8, F1b I-6.
+- G-5: `docs/questions/followups-f1.md:37-38` correction (P:10496 is `_fwIrr`, the timeline writes nothing, P:10732
+  `(w.crew||'')`) and :122 (the «Soruşulmayanlar» line) now say so; both prototype lines read.
+- G-6: `node scripts/parity/gate-followups-f1/run-r2.mjs` (new, sequential re-run of the round 1 scripts into
+  `out-r2/`): `roles-{1280,390}` identical to round 1 `out/`: sezon@ Böyük Bağ Ziyan «Hələ ziyan qeydi yoxdur …», Sezon
+  Bağı 1 row «Fuji — Alma bağı · 1-ci kvartal · cərgə 13–16 · 120 ağac · 10.06.2026», stock «Karbamid 1 yer 50 kq» and
+  «1 qiymətsiz partiya», teskilat@ «Bütün bağlar» Ziyan 1 row / 0 ₼ and stock of Sezon Bağı only, sezonbaxis@ without
+  «₼ dəyər»: the rewritten F1c I-6 and behaviour rows (`scope-ziyan-stock-f1c.md:36, :45-47`) hold. `season-samaxi-1280`
+  identical; `season-boyuk-1280`, `season-sezon-1280` identical (no «İdarə et ›», as the F1a2 season row now says).
+- G-7: diff of 5392ee2 read: `useTerm` `data?.terminologyL2?.trim() || t(...)` (and L3), matching P:8829
+  `String(term.l2||'').trim()||'Kvartal'`. The test «gate G-7» sets L2 `'   '` and L3 `''` and expects «Yeni kvartal»,
+  «Seksiya», «Seksiya bölgüsü var»; with the old `??` the title would read «Yeni » and «Seksiya» would be missing, so
+  it fails without the fix (by reading the diff; not run against the old code). Group tests:
+  `npx vitest run` on `landTermWizard`, `landTermList`, `fieldWorkTermTexts`, `fieldWorkCrewText`, `scopeZiyanStock`
+  (`.ts`), `landTimeline`, `landKvartalExport`, `fieldWorkExport`, `landTermTexts`: 9 files, 98 passed, «gate G-7»
+  green (`out-r2/tests.txt`; the act() warnings are in the sibling tests too). `npm run i18n:check`: en ok, 3325 keys.
+  Readers of `useTerm` / `termVars` re-run live (`out-r2/`, compared with `git diff --no-index --ignore-cr-at-eol`):
+  `land-samaxi-1280`, `land-quba-1280`, `allfarms-land-390`, `impact-390`, `fw-quba-390`, `fw-sahib-all-1280`,
+  `fw-teskilat-all-1280`, `fw-operator-quba-1280`, `timeline-f1k2-1280` identical to round 1; `land-samaxi-390`
+  identical to the builder's `out-g7/` (round 1 had an empty impact dump there, under load); `fw-quba-1280` and
+  `fw-samaxi-1280` identical to `out-g7/` and differ from round 1 only by the cancel meta line round 1 did not reach
+  («Səhər planını ləğv et meta: Sİ-015 · … · Həmyəlidən gələnlər 3 nəfər» 812x15; Şamaxı «Sİ-013 · … · 1-ci parsel ·
+  Göylərdən 5 nəfər» 812x15). New widths: `land-quba-390` (base terms: «Yeni kvartal», «Seksiya bölgüsü var», «Kvartal
+  yarat», «Kvartal redaktəsi»; no «parsel» / «blok»), `fw-samaxi-390` («Parsel», «Parsel: hamısı», `fw` header
+  «Parsel»), `fw-sahib-all-390` (base «Kvartal», header «Kvartal»), `season-samaxi-390`: no horizontal overflow in any.
+- G-9: `src/mocks/handlers/exports.ts` no longer has the stray JSDoc (5392ee2 diff).
+
+### Findings (round 2)
+
+| id   | severity | finding                                                                                                                                                                                                                                                                                                                                                                                                                                    | prototype                                             | app                                                                                 |
+| ---- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| G-1  | -        | closed: the guard lists no row-level problem in any of the five drafts                                                                                                                                                                                                                                                                                                                                                                     | -                                                     | `check-inventory.mjs` on the drafts                                                 |
+| G-2  | -        | closed: every cited `path:line` and P:line holds what its row says                                                                                                                                                                                                                                                                                                                                                                         | -                                                     | `out-r2/closeout-ref-check.txt`                                                     |
+| G-3  | -        | closed: F1a2 I-18 .. I-24 cover every base-term text left on the Şamaxı land and season screens, under Q138 a / AN-191                                                                                                                                                                                                                                                                                                                     | P:728, P:730, P:13107, P:207, P:16690, P:1072, P:1075 | `out-r2/land-samaxi-*.txt`, `out-r2/season-samaxi-*.txt`                            |
+| G-4  | -        | closed: AN-144, AN-175, AN-183, AN-191 agree with each other, the app schema and the inventories                                                                                                                                                                                                                                                                                                                                           | P:14249, P:13107, P:13116-13117                       | `docs/API_NEEDS.md:157, :188, :196, :204`, `src/features/land/schemas.ts:278, :315` |
+| G-5  | -        | closed                                                                                                                                                                                                                                                                                                                                                                                                                                     | P:10496, P:10732                                      | `docs/questions/followups-f1.md:37-38, :122`                                        |
+| G-6  | -        | closed: the rewritten rows hold live                                                                                                                                                                                                                                                                                                                                                                                                       | P:13776                                               | `out-r2/roles-*.txt`, `out-r2/season-*.txt`                                         |
+| G-7  | -        | closed: trim + fallback as P:8829, test green, every live reader unchanged                                                                                                                                                                                                                                                                                                                                                                 | P:8829                                                | `src/features/farm-scope/hooks/useTerm.ts:23-24`                                    |
+| G-8  | nit      | open (no change, as briefed): en «Divided into {{Term3}}», «Gap between {{Term3}}», «… the later {{Term}} entries …» unchanged                                                                                                                                                                                                                                                                                                             | -                                                     | en.json `land.wizard.hasSections`, `.gap`, `.positionNote`                          |
+| G-9  | -        | closed                                                                                                                                                                                                                                                                                                                                                                                                                                     | -                                                     | `src/mocks/handlers/exports.ts`                                                     |
+| G-10 | nit      | The mock readers of the term still use `??` without a trim: the kvartal file (`src/mocks/handlers/land.ts:316` `terminologyL2 ?? base`) and the `fw` header (`src/mocks/handlers/fieldWork.ts:750, :753`). With a blank term they would write an empty column header while the screens (G-7) fall back to «Kvartal»; AN-144 asks for «Kvartal» when unnamed. Mock only, not reachable (no term form, every seed term is null or «Parsel»). | P:8829                                                | `land.ts:316`, `fieldWork.ts:750, :753`                                             |
+| G-11 | nit      | F1a2 I-18 / I-19 name two of the four `materials.rowShare` keys; `materials.rowShare.whole` «kvartalda {{qty}}» and `.info` («… kvartal qeydi cərgələrə …») sit in the same row-card block and carry the word too. Q138 a covers them by count (Materiallar 9); not seen live (f2k2 row 1 has no material record).                                                                                                                         | P:728-730                                             | az.json `materials.rowShare.whole`, `.info`                                         |
+
+No bug or risk is open. Nits G-8, G-10, G-11 stay listed (PARITY_GATE «Round limit» 3).
+
+### Not verified (round 2)
+
+- The G-7 test seen red: only by reading the 5392ee2 diff, not run against the old helper.
+- `materials.rowShare.whole` / `.info` live on a «Parsel / Blok» row with material records (none found on f2k2 row 1).
+- The brief's test path `src/test/scopeZiyanStock.test.tsx` does not exist (the file is `.ts`); vitest then runs the
+  other files only, without an error. Run here with the right name.
+
+## Builder after round 2
+
+- G-11 closed: F1a2 row I-25 names `materials.rowShare.whole` (az.json:2248) and `.info` (az.json:2250), deferred
+  Q138. G-10 (mock `??` without trim, unreachable) and G-8 stay listed as nits.
+- The G-7 test was seen red by the builder on the old helper (heading «Yeni», no «Seksiya» chip) before `5392ee2`.

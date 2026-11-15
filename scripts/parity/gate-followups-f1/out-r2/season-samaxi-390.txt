@@ -1,0 +1,28 @@
+farm button: ["Şamaxı Bağı","EN"]
+buttons with İdarə: ["İdarə paneli","İdarə et ›"]
+== sahib@shoomla.az Şamaxı Bağı season panel (overflow 390/390): 
+  text: 3 kvartal | 85x15
+  text: ▸ Parsel: 2 · hamısı məhsuldar | 177x16
+  text: ▸ Parsel: 2 · 1 cavan — 26 ₼ sərmayə | 165x31
+  text: · cavan parsel üzrə yığım var | 129x30
+  text: Kvartallar | 119x19
+  text: Kvartal və ya sort axtar | 1x1
+  placeholder: Axtar: kvartal, sort… | 199x33
+  text: 1-ci parsel | 68x16
+  text: 2-ci parsel | 71x16
+== sahib@shoomla.az Şamaxı Bağı season panel, opened (overflow 390/390): 
+  text: 3 kvartal | 85x15
+  text: ▸ Parsel: 2 · hamısı məhsuldar | 177x16
+  text: Üzüm · 1-ci parsel | 232x15
+  text: Üzüm · 2-ci parsel | 231x15
+  text: ▸ Parsel: 2 · 1 cavan — 26 ₼ sərmayə | 165x31
+  text: · cavan parsel üzrə yığım var | 129x30
+  text: Alma · 1-ci parsel | 229x15
+  text: 50 kq yığım var — cavan parsel üzrə ilk yığım: məhsuldar sayılsın?Bu sezondan məhsuldar | 302x86
+  text: Alma · 2-ci parsel | 208x15
+  text: Kvartallar | 119x19
+  text: Kvartal və ya sort axtar | 1x1
+  placeholder: Axtar: kvartal, sort… | 199x33
+  text: 1-ci parsel | 68x16
+  text: 2-ci parsel | 71x16
+overflow: 390/390

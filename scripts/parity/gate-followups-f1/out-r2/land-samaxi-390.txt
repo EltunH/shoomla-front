@@ -1,0 +1,109 @@
+== list (overflow 390/390): 
+  text: Bağlar, parsel siyahısı və sahələr | 362x16
+  text: Parsel əlavə et | 163x38
+  text: Parsel | 73x26
+  text: Blok | 62x26
+  text: 4 parsel · 9,6 ha · 27 672 ağac | 163x14
+  text: 2 parsel · 7,5 ha · 25 072 ağac | 163x14
+  text: 1-ci parsel | 258x17
+  text: 2-ci parsel | 258x17
+  text: 2 parsel · 2,1 ha · 2 600 ağac | 155x14
+== sort finder (overflow 390/390): 
+  text: Bağlar, parsel siyahısı və sahələr | 362x16
+  text: Parsel əlavə et | 163x38
+  text: Parsel | 73x26
+  text: Blok | 62x26
+  text: — sort seçin: hansı parsel, hansı cərgələr | 189x28
+  text: 4 parsel · 9,6 ha · 27 672 ağac | 163x14
+  text: 2 parsel · 7,5 ha · 25 072 ağac | 163x14
+  text: 1-ci parsel | 258x17
+  text: 2-ci parsel | 258x17
+  text: 2 parsel · 2,1 ha · 2 600 ağac | 155x14
+== detail f2k1 (overflow 390/390): 
+  text: Bağlar, parsel siyahısı və sahələr | 362x16
+  text: Parsel əlavə et | 163x38
+  text: ›1-ci parsel | 78x16
+  text: 1-ci parsel · Üzüm | 155x19
+  text: Blok | 154x14
+  text: 2 blok · 110 + 95 m | 154x16
+== detail f2k1 Tarixçə (overflow 390/390): 
+  text: Bağlar, parsel siyahısı və sahələr | 362x16
+  text: Parsel əlavə et | 163x38
+  text: ›1-ci parsel | 78x16
+  text: 1-ci parsel · Üzüm | 155x19
+  text: Blok | 154x14
+  text: 2 blok · 110 + 95 m | 154x16
+  text: Parsel yaradıldı | 234x15
+  text: 130 cərgə · 5,33 ha · 2 seksiya | 234x17
+timeline rows: ["Sİ-013 · Budama · gözləyirplan: 5 cərgə · Göylərdən 5 nəfər27.10.2026 | 324x46","Sİ-030 · Dərmanlama · tamamlandı20 cərgə · Göylərdən 2 nəfər · Topaz 100 EC 0,50 L25.10.2026 | 324x62","Parsel yaradıldı130 cərgə · 5,33 ha · 2 seksiyaElçin Şəfa24.09.2026 | 324x61"]
+== row card f2k2 row 1 (overflow 390/390): 
+  text: Sort hər blok üzrə · material bütöv cərgəyə | 324x14
+  text: Blok sayı | 46x14
+  text: BLOK BÖLGÜSÜ | 85x13
+  text: — hər blok üzrə sortlar və ağac sayı | 191x13
+  text: Blok bölgüsü yoxdur — cərgə tam 115 m boyunca, texnika dönüşü üçün boşluq yoxdur | 275x30
+  text: — cərgənin payı, kvartal qeydlərindən | 202x13
+  text: Bu kvartal üçün material qeydi yoxdur. Qeydlər Materiallar & Anbar-da yaranır — yeni kvartal yaradılanda trellis materialları avtomatik düşür, iş qeydində götürülən material da kvartala bağlanır. | 324x85
+== wizard step 1 (empty) (overflow 390/390): 
+  text: Yeni parsel | 308x20
+  text: Addım 1 / 4 · Üzüm bağı · 3-cü parsel — Şamaxı Bağı | 308x30
+  text: 3Blok | 51x22
+  text: Üzüm bağı · 3-cü parsel | 145x15
+  text: Araya salanda sonrakı parsel nömrələri avtomatik yenilənir — dəyişiklik tarixçəyə və Audit jurnalına düşür; köhnə iş qeydləri tarixi adı saxlayır. | 342x50
+  text: Default-lar Reyestr → Tənzimləmələrdən gəlir (cərgə arası, başlanğıc nöqtəsi) — bu parsel üçün burada dəyişə bilərsiniz. | 342x36
+== wizard step 1 (fruit picked) (overflow 390/390): 
+  text: Yeni parsel | 308x20
+  text: Addım 1 / 4 · Üzüm bağı · 3-cü parsel — Şamaxı Bağı | 308x30
+  text: 3Blok | 51x22
+  text: Üzüm bağı · 3-cü parsel | 145x15
+  text: Araya salanda sonrakı parsel nömrələri avtomatik yenilənir — dəyişiklik tarixçəyə və Audit jurnalına düşür; köhnə iş qeydləri tarixi adı saxlayır. | 342x50
+  text: Default-lar Reyestr → Tənzimləmələrdən gəlir (cərgə arası, başlanğıc nöqtəsi) — bu parsel üçün burada dəyişə bilərsiniz. | 342x36
+== wizard step 2 (overflow 390/390): 
+  text: Yeni parsel | 308x20
+  text: Addım 2 / 4 · Üzüm bağı · 3-cü parsel — Şamaxı Bağı | 308x30
+  text: 3Blok | 51x22
+== wizard step 3 (no split) (overflow 390/390): 
+  text: Yeni parsel | 308x20
+  text: Addım 3 / 4 · Üzüm bağı · 3-cü parsel — Şamaxı Bağı | 308x30
+  text: 3Blok | 51x22
+  text: Blok bölgüsü var | 109x16
+  text: Blok — texnikanın dönə bilməsi üçün cərgələri kəsən 5–9 m eninə boşluq. Kəsik bütün cərgələrdən keçir; qısa cərgə son blok hissəsinə çatmır. Tam istəyə bağlıdır — blok bölgüsü olmadan 300 m cərgə də m | 342x74
+  text: Blok bölgüsü yoxdur — hər cərgə tam uzunluğu boyunca gedir (150 m-ə qədər). | 290x30
+== wizard step 3 (split on, auto) (overflow 390/390): 
+  text: Yeni parsel | 308x20
+  text: Addım 3 / 4 · Üzüm bağı · 3-cü parsel — Şamaxı Bağı | 308x30
+  text: 3Blok | 51x22
+  text: Blok bölgüsü var | 109x16
+  text: Blok — texnikanın dönə bilməsi üçün cərgələri kəsən 5–9 m eninə boşluq. Kəsik bütün cərgələrdən keçir; qısa cərgə son blok hissəsinə çatmır. Tam istəyə bağlıdır — blok bölgüsü olmadan 300 m cərgə də m | 342x74
+  text: 1-ci blok | 96x15
+  text: Blok əlavə et | 342x37
+  text: Blok arası boşluq | 103x15
+  text: Texnika dönüşü üçün ara — cərgəyə əkilmir, blok uzunluğuna daxil deyil, amma torpaq sahəsinə daxildir: 100 + 100 m blok, 8 m ara → cərgə 200 m əkili, torpaq 208 m. | 342x50
+  text: 1 blok · 150 m | 87x15
+== wizard step 4 (overflow 390/390): 
+  text: Yeni parsel | 308x20
+  text: Addım 4 / 4 · Üzüm bağı · 3-cü parsel — Şamaxı Bağı | 308x30
+  text: 3Blok | 51x22
+  text: Normalar sahə kəşfiyyatından: 10 m-ə 1 parsinka (AKEA), anker = 2 × blok (bölgü yoxdursa 2), gripler = məftil sırası × blok, şlanq = cərgə boyu. Miqdarlar hər qrupun uzunluğuna görə ayrı hesablanır —  | 342x97
+  text: Hazır bağın inteqrasiyası: materiallar artıq sahədədir — anbar qeydinə «Üzüm bağı · 3-cü parsel» yeri yazılır. | 312x33
+  text: Parsel yarat | 116x39
+wizard overflow: 390/390
+== edit f2k3 step 1 (overflow 390/390): 
+  text: Parsel redaktəsi | 299x20
+  text: Addım 1 / 4 · Alma bağı · 1-ci parsel — Şamaxı Bağı | 299x15
+  text: 3Blok | 51x22
+  text: Alma bağı · 1-ci parsel | 134x15
+  text: Default-lar Reyestr → Tənzimləmələrdən gəlir (cərgə arası, başlanğıc nöqtəsi) — bu parsel üçün burada dəyişə bilərsiniz. | 342x36
+rows before: 30
+== impact dialog f2k3 (rows 2, split off) (overflow 390/390): 
+  text: Parsel redaktəsi | 302x20
+  text: Addım 4 / 4 · Alma bağı · 1-ci parsel — Şamaxı Bağı | 302x15
+  text: 3Blok | 51x22
+  text: Alma bağı · 1-ci parsel — Şamaxı Bağı | 310x16
+  text: Golden əkməsi 1–30-ci cərgələrdədir; bu parsel üçün yeni cərgə sayı: 2. 2-dən sonrakı cərgələr bu əkmədən ÇIXARILACAQ (ağac sayı da azalacaq); 1–2 arası hissə toxunulmaz qalır. | 254x94
+  text: Golden — 1-ci blok hədəfli əkmə: blok quruluşu dəyişir — yeni hədəf seçin | 254x38
+  aria: Golden — 1-ci blok hədəfli əkmə: blok quruluşu dəyişir — yeni hədəf seçin | 102x33
+  text: Golden əkməsi 1–15-ci cərgələrdədir; bu parsel üçün yeni cərgə sayı: 2. 2-dən sonrakı cərgələr bu əkmədən ÇIXARILACAQ (ağac sayı da azalacaq); 1–2 arası hissə toxunulmaz qalır. | 254x94
+  text: Golden — 2-ci blok hədəfli əkmə: blok quruluşu dəyişir — yeni hədəf seçin | 254x38
+  aria: Golden — 2-ci blok hədəfli əkmə: blok quruluşu dəyişir — yeni hədəf seçin | 102x33
+impact overflow: 390/390
