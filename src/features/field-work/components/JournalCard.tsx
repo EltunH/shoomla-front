@@ -13,6 +13,7 @@ import type { TFunction } from 'i18next';
 import type { MouseEvent, ReactNode } from 'react';
 import type { JournalView } from '../journalView';
 import { useTranslation } from 'react-i18next';
+import { termVars, useTerm } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney, formatQuantity } from '@/shared/lib/format';
 import { Badge, ErrorState, ListSkeleton } from '@/shared/ui';
@@ -72,6 +73,7 @@ export function JournalCard({
   onView,
 }: JournalCardProps) {
   const { t } = useTranslation();
+  const terms = termVars(useTerm());
   const { filters, search } = view;
   const setSearch = (value: string) => onView({ search: value });
   // Options: the distinct kvartal names of every line of the view, sorted (P:11009, `kvOptsSorted` P:7765-7766);
@@ -146,8 +148,8 @@ export function JournalCard({
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            aria-label={t('fieldWork.journal.search')}
-            placeholder={t('fieldWork.journal.search')}
+            aria-label={t('fieldWork.journal.search', terms)}
+            placeholder={t('fieldWork.journal.search', terms)}
             className={cn(filterControl, 'min-w-[190px] rounded-control px-[10px] py-2 text-ink-2')}
           />
           <span className="text-badge font-semibold text-subtle">
@@ -171,10 +173,10 @@ export function JournalCard({
           <select
             value={filters.parcelId}
             onChange={(event) => setFilter({ parcelId: event.target.value })}
-            aria-label={t('fieldWork.journal.allParcels')}
+            aria-label={t('fieldWork.journal.allParcels', terms)}
             className={cn(filterControl, 'max-w-[190px] rounded-[8px] px-2 text-label')}
           >
-            <option value="">{t('fieldWork.journal.allParcels')}</option>
+            <option value="">{t('fieldWork.journal.allParcels', terms)}</option>
             {parcelOptions.map((name) => (
               <option key={name} value={name}>
                 {name}
@@ -266,7 +268,7 @@ export function JournalCard({
                     {t('fieldWork.journal.columns.task')}
                   </th>
                   <th scope="col" className={cn(thClasses, 'w-[170px]')}>
-                    {t('fieldWork.journal.columns.parcel')}
+                    {t('fieldWork.journal.columns.parcel', terms)}
                   </th>
                   <th scope="col" className={cn(thClasses, 'w-[190px]')}>
                     {t('fieldWork.journal.columns.crew')}
@@ -582,6 +584,7 @@ function WaterLine({ entry, taskType }: { entry: WorkEntry; taskType: TaskType |
 /** Wage lines of the BRİQADA cell (P:10896-10901): every figure is the backend's; masked roles see none. */
 function WageLines({ entry, workUnit }: { entry: WorkEntry; workUnit: string | null }) {
   const { t } = useTranslation();
+  const terms = termVars(useTerm(entry.farmId));
   const staff = entry.staffIds.length;
   if (entry.payMode === 'PIECE') {
     // «İşə görə» until completed, then the paid amount (P:10899-10901).
@@ -635,6 +638,7 @@ function WageLines({ entry, workUnit }: { entry: WorkEntry; workUnit: string | n
       t('fieldWork.splitNote', {
         total: formatMoney(entry.wageTotal),
         count: entry.planLineCount,
+        ...terms,
       }),
   ]
     .filter(Boolean)

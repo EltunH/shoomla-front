@@ -3,6 +3,7 @@ import { useIsMutating } from '@tanstack/react-query';
 import type { TFunction } from 'i18next';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { termVars, useTerm } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
 import { factText } from '../fact';
 import { PiecePayBlock } from './PiecePayBlock';
@@ -37,6 +38,7 @@ export function EntryDetailDialog({
   canResolvePhi,
 }: EntryDetailDialogProps) {
   const { t } = useTranslation();
+  const terms = termVars(useTerm(entry.farmId));
   // A water or PHI write of this line keeps the detail open, so its answer is said (Q74 a, gate G-2).
   const isWriting =
     useIsMutating({
@@ -219,6 +221,7 @@ export function EntryDetailDialog({
                 {t('fieldWork.detail.grouped', {
                   count: entry.planLineCount,
                   share: formatMoney(entry.wageShare),
+                  ...terms,
                 })}
               </span>
             </p>

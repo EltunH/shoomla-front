@@ -68,7 +68,9 @@ test('journal lists pending lines first with the backend wage figures', async ()
   const split = within(rowOf('Sİ-010'));
   expect(split.getByText('67,50 ₼')).toBeInTheDocument();
   expect(
-    split.getByText(t('fieldWork.splitNote', { total: '135 ₼', count: 2 }), { exact: false }),
+    split.getByText(t('fieldWork.splitNote', { total: '135 ₼', count: 2, term: 'kvartal' }), {
+      exact: false,
+    }),
   ).toBeInTheDocument();
   expect(within(rowOf('Sİ-008')).getByText(t('fieldWork.monthlyPaid'))).toBeInTheDocument();
 });
@@ -1824,7 +1826,12 @@ test('FW-02 G-1: a line completed without material adds « · [materialsız: rea
 
 test('FW-02 G-3: the text search finds a quantity typed as plain digits (P:11013)', async () => {
   const { user } = await openJournal('sahib@shoomla.az');
-  await user.type(screen.getByRole('searchbox', { name: t('fieldWork.journal.search') }), '4000');
+  await user.type(
+    screen.getByRole('searchbox', {
+      name: t('fieldWork.journal.search', { Term: 'Kvartal', term: 'kvartal' }),
+    }),
+    '4000',
+  );
   await waitFor(() => expect(screen.queryByText('Sİ-012')).toBeNull());
   expect(screen.getByText('Sİ-007')).toBeInTheDocument();
 });
@@ -2320,7 +2327,11 @@ test('FW-01a: «Bütün bağlar» lists every orchard in one journal with merged
   // Quba Bağı and Şamaxı Bağı rows side by side.
   expect(await screen.findByText('Sİ-001')).toBeInTheDocument();
   expect(screen.getByText('Sİ-030')).toBeInTheDocument();
-  const options = within(screen.getByRole('combobox', { name: t('fieldWork.journal.allParcels') }))
+  const options = within(
+    screen.getByRole('combobox', {
+      name: t('fieldWork.journal.allParcels', { Term: 'Kvartal', term: 'kvartal' }),
+    }),
+  )
     .getAllByRole('option')
     .map((option) => option.textContent);
   expect(new Set(options).size).toBe(options.length);
@@ -2336,7 +2347,9 @@ test('FW-01a round 1: each orchard names its own kvartals, options from the rows
   const shamakhi = (await screen.findByText('Sİ-030')).closest('tr')!;
   expect(shamakhi.textContent).toMatch(/parsel/);
   // Gate G-4: options are the row names, distinct and sorted; a kvartal with no row is not offered.
-  const select = screen.getByRole('combobox', { name: t('fieldWork.journal.allParcels') });
+  const select = screen.getByRole('combobox', {
+    name: t('fieldWork.journal.allParcels', { Term: 'Kvartal', term: 'kvartal' }),
+  });
   const labels = within(select)
     .getAllByRole('option')
     .slice(1)
@@ -2382,7 +2395,9 @@ test('FW-01a round 2: a kept kvartal name waits for the new view names, an absen
   await findJournal();
   await user.click(screen.getByRole('button', { name: t('common.actions.clear') }));
   const row = (await screen.findByText('Sİ-030')).closest('tr')!;
-  const select = screen.getByRole('combobox', { name: t('fieldWork.journal.allParcels') });
+  const select = screen.getByRole('combobox', {
+    name: t('fieldWork.journal.allParcels', { Term: 'Kvartal', term: 'kvartal' }),
+  });
   const name = within(select)
     .getAllByRole('option')
     .map((option) => option.textContent)
@@ -2419,7 +2434,9 @@ test('FW-01a round 2: equal kvartal names of two orchards are one option filteri
     await findJournal();
     await user.click(screen.getByRole('button', { name: t('common.actions.clear') }));
     await screen.findByText('Sİ-099');
-    const select = screen.getByRole('combobox', { name: t('fieldWork.journal.allParcels') });
+    const select = screen.getByRole('combobox', {
+      name: t('fieldWork.journal.allParcels', { Term: 'Kvartal', term: 'kvartal' }),
+    });
     const labels = within(select)
       .getAllByRole('option')
       .map((option) => option.textContent);
@@ -2440,10 +2457,15 @@ test('FW-01a round 2: the search and the dates stay on a farm switch; the attend
   await findJournal();
   const from = screen.getByLabelText(t('fieldWork.journal.from'));
   fireEvent.change(from, { target: { value: '2026-10-01' } });
-  await user.type(screen.getByLabelText(t('fieldWork.journal.search')), 'Budama');
+  await user.type(
+    screen.getByLabelText(t('fieldWork.journal.search', { Term: 'Kvartal', term: 'kvartal' })),
+    'Budama',
+  );
   useFarmScopeStore.setState({ selection: 'f1' });
   await waitFor(() =>
-    expect(screen.getByLabelText(t('fieldWork.journal.search'))).toHaveValue('Budama'),
+    expect(
+      screen.getByLabelText(t('fieldWork.journal.search', { Term: 'Kvartal', term: 'kvartal' })),
+    ).toHaveValue('Budama'),
   );
   expect(screen.getByLabelText(t('fieldWork.journal.from'))).toHaveValue('2026-10-01');
   useFarmScopeStore.setState({ selection: ALL_FARMS });

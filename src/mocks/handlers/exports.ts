@@ -107,7 +107,7 @@ function rowsOf(request: Request) {
   const type = params(request).get('type') ?? '';
   const farmIds = scoped.map((farm) => farm.id);
   if (type === 'anbar') return { type, rows: stockCsvRows(scoped, seesMoney(request)) };
-  if (type === 'fw') return { type, rows: workCsvRows(scoped) };
+  if (type === 'fw') return { type, rows: workCsvRows(scoped, params(request).has('farmId')) };
   // The name carries the orchard's term (owner Q132 b), so the backend gives it with the rows.
   if (type === 'kvartal') {
     return { type, ...kvartalCsv(scoped, params(request).has('farmId'), seesMoney(request)) };

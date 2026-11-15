@@ -18,15 +18,15 @@ uses the orchard term» (same rule as AN-156 kvartal export, Q132 b).
 
 | id  | element, call site                                                                                             | today                                                      | proposal az / en                                                                                                                     | prototype           | status |
 | --- | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------- | ------ |
-| I-1 | journal column head `fieldWork.journal.columns.parcel`, src/features/field-work/components/JournalCard.tsx:269 | «Kvartal» (uppercase by CSS)                               | «Tc» / «Tc»                                                                                                                          | live «KVARTAL»      | todo   |
-| I-2 | parcel filter first option `fieldWork.journal.allParcels`, JournalCard.tsx:174, :177                           | «Bütün kvartallar»                                         | «Tc: hamısı» / «Tc: all»                                                                                                             | P:11009 literal     | todo   |
-| I-3 | search placeholder + aria `fieldWork.journal.search`, JournalCard.tsx:149-150                                  | «axtar: sənəd №, iş, kvartal, briqada…»                    | «axtar: sənəd №, iş, T, briqada…» (term only) / «search: doc no., task, Tc, brigade…»                                                | P:1368 live literal | todo   |
-| I-4 | split note `fieldWork.splitNote`, JournalCard.tsx:635                                                          | «cəmi {{total}} ÷ {{count}} kvartal»                       | «cəmi {{total}} ÷ {{count}} T» (number + noun) / «total {{total}} ÷ {{count}} Tc»                                                    | app text            | todo   |
-| I-5 | detail grouped share `fieldWork.detail.grouped`, src/features/field-work/components/EntryDetailDialog.tsx:219  | «… {{count}} kvartala bölünüb — bu kvartalın əmək payı: …» | «… {{count}} T arasında bölünüb — bu T üzrə əmək payı: {{share}}» / «… split over {{count}} Tc that day — this Tc's labour share: …» | P:4567 literal      | todo   |
-| I-6 | `fw` file header column 4 (mock), src/mocks/handlers/fieldWork.ts:783                                          | «Kvartal»                                                  | the orchard term as typed (one orchard); base term under «Bütün bağlar» (Q137 a)                                                     | P:14249 literal     | todo   |
-| I-7 | «Bütün bağlar» journal (teskilat@): I-1 .. I-3 with the base term                                              | -                                                          | base term                                                                                                                            | Q137 a              | todo   |
+| I-1 | journal column head `fieldWork.journal.columns.parcel`, src/features/field-work/components/JournalCard.tsx:269 | «Kvartal» (uppercase by CSS)                               | «Tc» / «Tc»                                                                                                                          | live «KVARTAL»      | built  |
+| I-2 | parcel filter first option `fieldWork.journal.allParcels`, JournalCard.tsx:174, :177                           | «Bütün kvartallar»                                         | «Tc: hamısı» / «Tc: all»                                                                                                             | P:11009 literal     | built  |
+| I-3 | search placeholder + aria `fieldWork.journal.search`, JournalCard.tsx:149-150                                  | «axtar: sənəd №, iş, kvartal, briqada…»                    | «axtar: sənəd №, iş, T, briqada…» (term only) / «search: doc no., task, Tc, brigade…»                                                | P:1368 live literal | built  |
+| I-4 | split note `fieldWork.splitNote`, JournalCard.tsx:635                                                          | «cəmi {{total}} ÷ {{count}} kvartal»                       | «cəmi {{total}} ÷ {{count}} T» (number + noun) / «total {{total}} ÷ {{count}} Tc»                                                    | app text            | built  |
+| I-5 | detail grouped share `fieldWork.detail.grouped`, src/features/field-work/components/EntryDetailDialog.tsx:219  | «… {{count}} kvartala bölünüb — bu kvartalın əmək payı: …» | «… {{count}} T arasında bölünüb — bu T üzrə əmək payı: {{share}}» / «… split over {{count}} Tc that day — this Tc's labour share: …» | P:4567 literal      | built  |
+| I-6 | `fw` file header column 4 (mock), src/mocks/handlers/fieldWork.ts:783                                          | «Kvartal»                                                  | the orchard term as typed (one orchard); base term under «Bütün bağlar» (Q137 a)                                                     | P:14249 literal     | built  |
+| I-7 | «Bütün bağlar» journal (teskilat@): I-1 .. I-3 with the base term                                              | -                                                          | base term                                                                                                                            | Q137 a              | built  |
 | I-8 | `cilame` file header: type not built (501, AN-175)                                                             | -                                                          | n-a until built (rule recorded in AN-175)                                                                                            | P:14239-14245       | n-a    |
-| I-9 | old texts in `e2e/` and `src/test` («Bütün kvartallar», «KVARTAL», the search text): updated                   | -                                                          | -                                                                                                                                    | -                   | todo   |
+| I-9 | old texts in `e2e/` and `src/test` («Bütün kvartallar», «KVARTAL», the search text): updated                   | -                                                          | -                                                                                                                                    | -                   | built  |
 
 ## Behaviour table (tests red first)
 
@@ -44,3 +44,19 @@ uses the orchard term» (same rule as AN-156 kvartal export, Q132 b).
 `scripts/parity/s3-f1/term-fw-app.mjs` (to write): journal head cell, filter select width, search input, a split note,
 the grouped detail line, the `fw` download header (Quba, Şamaxı, «Bütün bağlar»): text + box against
 `scripts/parity/gate-fieldwork-b19-b20/out/journal-head-samaxi.txt`.
+
+## Result (session 30, 2026-11-15)
+
+Built: I-1 .. I-7, I-9 (texts `scripts/parity/s3-f1/texts/f1a3.json`: az «{{Term}}», «{{Term}}: hamısı», «axtar: sənəd
+№, iş, {{term}}, briqada…», «cəmi {{total}} ÷ {{count}} {{term}}», «Bu iş həmin gün {{count}} {{term}} arasında
+bölünüb — bu {{term}} üzrə əmək payı: {{share}}»). Code: `JournalCard` (selected orchard's term; base under «Bütün
+bağlar»), `WageLines` and `EntryDetailDialog` (the line's own orchard term, `useTerm(entry.farmId)`); mock `fw` header
+column 4 = the one orchard's term, base over several (`workCsvRows(farms, isOneFarm)`, as `kvartalCsv`). Tests:
+`src/test/fieldWorkTermTexts.test.tsx` 5 and `fieldWorkExport` «F1a3 I-6» all seen red first, then green; the B-4
+«Bütün bağlar» file now also pins the base header; parameter-only updates of `t()` calls in `fieldWork.test.tsx` /
+`fieldWorkExport.test.tsx` (cannot be red: their az text is unchanged). Field-work suite 8 files 180 passed.
+Own live run `scripts/parity/s3-f1/term-fw-app.mjs` before / after (`out/term-fw-{before,after}-{1280,390}.txt`): head
+cell 170x32, filter 174x33 / 168x33, search 190x33 unchanged; the grouped detail line 379x14 -> 440x14 at 1280 (one
+line) and 228x28 -> 228x42 at 390 (2 -> 3 lines, longer text); no horizontal overflow. Out of scope, noted for Q138
+(group F2): the shell search placeholder «Axtarış: müştəri, kvartal, sənəd №…» and a second «Bütün kvartallar»
+(az.json line 3383, another module).

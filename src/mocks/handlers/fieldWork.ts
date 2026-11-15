@@ -735,8 +735,13 @@ const factOf = (
  * cell the text the journal shows (the Azerbaijani file, whatever the screen language). İş is the task name without the
  * fertigation suffix (`w.type`); Fakt is empty on a pending line (`w.actual || ''`). No money column (P:14236).
  */
-export function workCsvRows(farms: readonly { id: string; name: string }[]) {
+export function workCsvRows(farms: readonly { id: string; name: string }[], isOneFarm: boolean) {
   const az = i18n.getFixedT('az');
+  // Header column 4: the one orchard's own term, the base term over several (gate G-11, Q128, Q137 a; AN-144).
+  const headTerm =
+    isOneFarm && farms[0]
+      ? (FARM_SETTINGS[farms[0].id]?.terminologyL2 ?? az('farm.terms.level2'))
+      : az('farm.terms.level2');
   const parcelText = (entry: WorkEntry) => {
     const term = FARM_SETTINGS[entry.farmId]?.terminologyL2 ?? az('farm.terms.level2');
     const parcel = db.parcels.find((item) => item.id === entry.parcelId);
@@ -780,7 +785,7 @@ export function workCsvRows(farms: readonly { id: string; name: string }[]) {
         entry.crew.length + entry.staffIds.length > 0 ? crewText(entry) : '',
       ];
     });
-  return [['Sənəd', 'Tarix', 'Bağ', 'Kvartal', 'İş', 'Plan', 'Fakt', 'Status', 'Briqada'], ...body];
+  return [['Sənəd', 'Tarix', 'Bağ', headTerm, 'İş', 'Plan', 'Fakt', 'Status', 'Briqada'], ...body];
 }
 
 export const fieldWorkHandlers = [

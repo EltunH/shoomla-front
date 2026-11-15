@@ -90,7 +90,10 @@ test('B-3, I-5: the journal search and filters are not sent; the count stays the
   const previews = recordRequests('GET', /\/exports\/preview/);
   const files = recordRequests('GET', /\/exports$/);
   const view = await openJournal();
-  await view.user.type(screen.getByLabelText(t('fieldWork.journal.search')), 'Budama');
+  await view.user.type(
+    screen.getByLabelText(t('fieldWork.journal.search', { Term: 'Kvartal', term: 'kvartal' })),
+    'Budama',
+  );
   const drawer = await openExport(view);
   const count = entriesOf('f1').length;
   expect(await drawer.findByText(new RegExp(` · ${String(count)} sətir\\.`))).toBeVisible();
@@ -157,12 +160,23 @@ test('B-4, I-14: «Bütün bağlar» lists both orchards, each kvartal in its or
   ).toBeVisible();
   const lines = await download(drawer, view.user);
   expect(lines).toHaveLength(count + 1);
+  // Several orchards: the header keeps the base term (F1a3 I-6, Q137 a).
+  expect(lines[0]).toBe(HEAD);
   const shamakhi = lines.filter((line) => line.split(';')[2] === '"Şamaxı Bağı"');
   expect(shamakhi).toHaveLength(entriesOf('f2').length);
   // «Şamaxı Bağı» names its level 2 «Parsel» (owner Q132 b).
   expect(shamakhi.every((line) => / · \d+-[a-zəıöü]+ parsel"$/.test(line.split(';')[3]!))).toBe(
     true,
   );
+});
+
+test('F1a3 I-6: the Şamaxı file names its own term «Parsel» in the header (gate G-11, Q128)', async () => {
+  useFarmScopeStore.setState({ selection: 'f2' });
+  const view = await openJournal();
+  const drawer = await openExport(view);
+  const lines = await download(drawer, view.user);
+  expect(lines[0]).toBe(HEAD.replace('"Kvartal"', '"Parsel"'));
+  expect(lines).toHaveLength(entriesOf('f2').length + 1);
 });
 
 test('B-5: an orchard with no line gives «0 sətir» and a header-only file', async () => {

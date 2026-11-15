@@ -1,0 +1,12 @@
+Quba head: ["Tarix / Sənəd 112x32","İş 140x32","Kvartal 170x32","Briqada / işçi 190x32"]
+Quba filter: "Kvartal: hamısı | 174x33"
+Quba search: "axtar: sənəd №, iş, kvartal, briqada… | 190x33"
+Quba split note: "3×25 + 2×30 ₼ · cəmi 135 ₼ ÷ 2 kvartal | 174x28"
+Quba grouped: "Bu iş həmin gün 2 kvartal arasında bölünüb — bu kvartal üzrə əmək payı: 67,50 ₼ | 228x42"
+Quba fw header: "\"Sənəd\";\"Tarix\";\"Bağ\";\"Kvartal\";\"İş\";\"Plan\";\"Fakt\";\"Status\";\"Briqada\""
+Quba overflowX: false
+Şamaxı head: ["Tarix / Sənəd 112x32","İş 140x32","Parsel 170x32","Briqada / işçi 190x32"]
+Şamaxı filter: "Parsel: hamısı | 168x33"
+Şamaxı search: "axtar: sənəd №, iş, parsel, briqada… | 190x33"
+Şamaxı fw header: "\"Sənəd\";\"Tarix\";\"Bağ\";\"Parsel\";\"İş\";\"Plan\";\"Fakt\";\"Status\";\"Briqada\""
+Şamaxı overflowX: false
