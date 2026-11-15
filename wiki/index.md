@@ -1,6 +1,6 @@
 ---
 type: index
-updated: 2026-11-14
+updated: 2026-11-15
 tags: [index]
 ---
 # Shoomla Frontend wiki
@@ -10,6 +10,18 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
+**Latest (2026-11-15, session 28): group B19 + B20 + B17r COMPLETE.** Field work: detail «Səhər yazan» /
+«Tamamlayan» and the linked finance records, below-norm and dose figures, header «İxrac» with the journal `fw` and the
+attendance `tabel` CSV ([[Field Work]]); land: kvartal list CSV in the orchard's term and the delete / archive texts
+with the term and no case ending ([[Orchards and Land]]); export readers by module (Q131 b, [[Finance]]). Gate
+fieldwork-b19-b20: two rounds (22 + 15 min) + closeout, pushed with verify 1420/1420 and e2e 42/42. NEXT: propose the
+next group to the owner by «Group run order» (inventories + prototype live runs, one question file). Recommended: a
+follow-up group (Q134 sweep of the literal «kvartal» / «seksiya» texts incl. field work, the journal BRİQADA crew
+text, the Ziyan / stock screen mock scope); then the registry parties group (AR-09, AR-10, AR-03); later the import
+trio (AR-16, M-04, FW-14 import, shared «S6» modal); LND-11 and LND-13 need owner choices first (repo
+`docs/inventory/drafts/A4-group-b-open-2026-11-15.md`, `progress.md` «RESUME HERE»). Open: Q134, Q137 (default a);
+nits G-4, G-5, G-6, G-13, G-16; bundle entry 225.2 / 230 KB.
+
 **Latest (2026-11-15, session 27 end): group field work B19 + B20 answered, build next.** Owner answers: exports only
 for roles that read the module (Q131 b), the kvartal export uses the orchard's own term (Q132 b), texts with a term are
 phrased with no case ending and carry the orchard's term (Q128, reworks the B17 delete / archive texts as slice B17r),

@@ -1,9 +1,51 @@
 ---
 type: module
-updated: 2026-11-14
+updated: 2026-11-15
 tags: [module, field-work, attendance]
 ---
 # Field Work
+
+> **S3 group B19 + B20 (2026-11-15): detail authors, norm / dose figures, journal and attendance exports.** Audit FW-05,
+> FW-06, FW-14 (export part). Owner answers (repo `docs/questions/fieldwork-b19-b20.md`): Q129 a, Q130 a, Q131 b, Q136
+> default a.
+> - B19a `40f9a22` (AN-162, seed `6651192`): the detail «KİM» grid reads «Məsul şəxs», «Səhər yazan» (who · `DD.MM.YYYY
+>   HH:MM`, every status), «Tamamlayan» (COMPLETED / PARTIAL only; an observation names its completer too, Q130 a),
+>   «Tapşırıq verən» (first linked record with `assignedByName`, hidden when none), then one cell per live linked finance
+>   record, wage first, then the driver pay: «İş haqqı · {amount} ₼» / «Sürücü haqqı · {amount} ₼», the party, «verildi
+>   — ödəyən: {payer, else the record writer}» or «hələ ödənilməyib (borc)», « · MS-n». A cancelled record is left out
+>   (Q129 a; the prototype shows it as a debt, P:8205). Operator / Aqronom: «İş haqqı» without amount, the driver amount
+>   kept (Q120 a, Q27 b). «—» with an empty sub when unknown (legacy Sİ-008). Mock: the entry read joins the records
+>   from the Məsrəf rows (`workEntryFinanceRecords`); plan and completion writes stamp the session user and time.
+> - B19b `642185f` (AN-163): «NƏTİCƏ NORMADAN AŞAĞIDIR» shows rows when the read carries figures: «İşləyən işçi sayı»,
+>   «Yığmalı idilər / Görməli idilər — norma ilə ({h} nəfər × {norm} {unit})», «Faktiki yığıblar / görüblər», «Normadan
+>   az: {n} {unit} — yəni {pct}% az» (suffix only for pct > 0), «Norma haradan» (manual or «son qeydlərin medianı ({n}
+>   qeyd)»); heads 0 gives the per-head rows; a legacy `{reason}` flag shows title + footer only. The dose line names
+>   each material «— fakt {act} vs norma {norm} {unit} ({±pct}%)», «; » joined, « · səbəb», « · işçi məhlul {L} L» and
+>   inside it « · {n} çən». The journal chips «norma altı» / «doza kənarı» carry the same figures in their `title`. Every
+>   figure is the backend's; the app formats with the decimal comma and grouped thousands (the prototype prints dots in
+>   the chip and dose texts). The complete request sends `tankCount`; `signedPct` moved to `field-work/format.ts`.
+> - B20a `f56515d` (AN-144): header «İxrac» (outline, `file-output`, title «Bu tabın hesabatını CSV kimi çıxar») opens
+>   the shared `ExportDrawer` on `fw` from «Jurnal», on `tabel` from «Davamiyyət tabeli». The `fw` file
+>   `agri-sahe-isleri-{date}.csv` has nine columns «Sənəd;Tarix;Bağ;Kvartal;İş;Plan;Fakt;Status;Briqada», every line of
+>   the orchard scope (no journal filter, P:11005), newest created first, no ₼ column; «Briqada» is the one stored crew
+>   text («A + B · n nəfər», the «KİM» record party, gate G-10 `fb48d5c`). «İmport» stays [[ComingSoon]] (AN-164, Q17;
+>   import group later).
+> - B20b `f897dce` (AN-164): `tabel` «Davamiyyət tabeli (seçilmiş ay)» for the month the sheet shows (else this month;
+>   an emptied month input is this month again, P:14546), header «Tarix;Bağ;Növ;Ad / kateqoriya;Cins;Say;Status;Yazan;
+>   Qeyd», oldest day first, one row per staff name and per day-wage line, «təsdiq gözləyir» / «qüvvədə», an empty
+>   record writes no row. The drawer takes a per-type query (`typeQuery`), so only `tabel` gets the month.
+> - Readers (Q131 b, `adc3ebd`): a type only for the roles that read its module; `fw`, `tabel`, `cilame` are Sahə
+>   işləri (Q136 a), so the Mühasib gets neither from the Maliyyə drawer (mock 403). Details in [[Finance]] (shared
+>   drawer).
+> - Tests: `fieldWorkDetailAuthors` (16), `fieldWorkNormDose` (14), `fieldWorkExport` (9 + G-10), `fieldWorkTabelExport`
+>   (7), `fieldWorkSeedB19`, all seen red first. Inventories `docs/inventory/fieldwork-detail-authors-b19a.md`,
+>   `fieldwork-norm-dose-b19b.md`, `fieldwork-export-journal-b20a.md`, `fieldwork-export-tabel-b20b.md`; live scripts
+>   `scripts/parity/s3-b19/`. Group gate `docs/inventory/gates/fieldwork-b19-b20.md` + `.closeout.md` (with the land
+>   slices B20c, B17r, see [[Orchards and Land]]).
+> - Open: the journal BRİQADA column still joins «A 3 nəfər, B 2 nəfər» (prototype `w.crew`, P:11043; repo
+>   `findings.md` 2026-11-15); the `fw` header «Kvartal», the column «KVARTAL», the filter «Bütün kvartallar» stay
+>   literal for a «Parsel» orchard (Q134 sweep, default a); nits G-4 (seed «Tapşırıq verən» on Şamaxı), G-5 (record
+>   doc no falls back to the entry's), G-13 (`tabel` from another module's drawer is always this month).
 
 > **S3 group FW-19 (2026-11-14): more roles read and write.** Owner answer FW-19 (repo
 > `docs/OWNER_QUESTIONS_2026-11-03.md:443`) with Q120 a, Q121 a, Q122 a: FW-19a `b3c950e` the Aqronom reads the module
@@ -142,7 +184,8 @@ Detail on all roles: [[Roles and Permissions]]. Source: `src/features/field-work
 ## Screens and states
 
 Route `/field-work`. Header: title «Sahə işləri», subtitle «İşçi + briqadir plan→fakt; tamamlanan iş aqronomik
-jurnala düşür», «İmport» / «İxrac» disabled [[ComingSoon]] (export not built in the backend, S6:186, S6:197), primary
+jurnala düşür», «İmport» disabled [[ComingSoon]] (S6:186), «İxrac» opens the export drawer (`fw` / `tabel` by tab,
+S3 B20a / B20b, AN-144 / AN-164; was [[ComingSoon]] until 2026-11-15), primary
 «Yeni iş qeydi» (planners, one orchard). Segment «Jurnal» / «Davamiyyət tabeli» (local state, not in the URL). The
 orchard content is keyed by `farmId`, so switching orchard resets filters and dialogs.
 
@@ -267,9 +310,11 @@ Audit jurnalına düşür. Tamamlanmış qeyd ləğv oluna bilməz.». 422 `3.6.
 
 ### F4 Detail (`EntryDetailDialog.tsx`)
 [[Modal]] `detail` (460px), read only: place «{parcel} · cərgə {rows} · yalnız {varieties}», «Səhər: plan» / «Axşam:
-fakt», «KİM — tapşırıq · məsuliyyət · icra · ödəniş» (Məsul şəxs, Tapşırıq verən, İş haqqı with «verildi — ödəyən:
-X» or «hələ ödənilməyib (borc)»), «İcra edənlər» with backend line totals, «Bu iş həmin gün N kvartala bölünüb — bu
-kvartalın əmək payı: X», «MATERİAL SƏRFİ», below-norm / dose / no-material / cancel reasons, note. Pending lines offer
+fakt», «KİM — tapşırıq · məsuliyyət · icra · ödəniş» (Məsul şəxs, Səhər yazan, Tamamlayan, Tapşırıq verən, one cell
+per linked finance record with «verildi — ödəyən: X» or «hələ ödənilməyib (borc)» and « · MS-n»: S3 B19a, AN-162),
+«İcra edənlər» with backend line totals, «Bu iş həmin gün N kvartala bölünüb — bu
+kvartalın əmək payı: X», «MATERİAL SƏRFİ», below-norm block with its figure rows and the dose line with its items
+(S3 B19b, AN-163), no-material / cancel reasons, note. Pending lines offer
 «Tamamla». No «Davam et» (see decisions).
 
 ### F5 Daily attendance (`AttendanceDialog.tsx`, 15a)
@@ -299,6 +344,8 @@ Source: `src/features/field-work/schemas.ts`, `types.ts`, `components/*.tsx`, `F
 | GET | `/attendance-days?farmId&from&to&status` | - | page of `attendanceDaySchema` |
 | PUT | `/attendance-days/{day}` | `AttendanceRequest` `{farmId, staffIds, crews[{categoryId, gender, count}], note, updatedAt?}` | `attendanceDaySchema` |
 | POST | `/attendance-days/{day}/approve` | `{farmId}` | `attendanceDaySchema` |
+| GET | `/exports/preview?type=fw&farmId?`, `?type=tabel&farmId?&month=YYYY-MM` (S3 B20a / B20b, AN-144 / AN-164) | - | `{rowCount}` |
+| GET | `/exports?type=fw…`, `/exports?type=tabel…` | - | `{fileName, content, rowCount}` (CSV built by the backend) |
 | GET | `/task-types`, `/worker-categories`, `/employees` `?farmId` | - | catalogues |
 | GET | `/materials/batches?farmId&state=IN_STOCK` | - | page of `stockBatchSchema` (`state` is an inferred name) |
 
@@ -312,7 +359,11 @@ Key shapes (`schemas.ts`; names are inferred until `openapi.json`, AN-0 / AN-55)
   pieceUnit, piece{mode CREW or EACH, payQuantityMilli, rows[{name, quantityMilli}]}, crew[{categoryId, headcount,
   gender, rate, total}], staffIds, planLineCount, wageTotal, wageShare, actualMilli, fullSize{quantityMilli, scope
   ROWS or PARCEL}, harvest[{varietyId, quantityGram}], materials[{materialId, batchId, materialName, unit,
-  quantityMilli}], solutionMilli, note, noMaterialReason, belowNorm{reason}, doseDeviation{reason}, attendeeIds,
+  quantityMilli}], solutionMilli, note, noMaterialReason, belowNorm (AN-163: `{reason, heads, unit, isHarvest,
+  normPerHeadMilli, actualPerHeadMilli, normTotalMilli, actualTotalMilli, shortfallMilli, shortfallPct, source MANUAL
+  or MEDIAN, sampleCount}` or legacy `{reason}`), doseDeviation (`{reason, limitPct, tankCount, items[{materialName,
+  doseUnit, actualMilli, normMilli, deviationPct}]}`), createdBy / completedBy `{name, at}` and financeRecords
+  `[{docNo, kind WAGE or DRIVER, amount, party, paid, paidByName, assignedByName}]` (AN-162), attendeeIds,
   wageStatus PAID or PAYABLE, isCapex, assignedById, paidById, cancelReason, createdAt`.
 - `planPreviewSchema`: `headcount, wageTotal, shares[] (per parcel line, largest remainder), lineTotals[] (per daily
   worker line)`; money null when masked.
@@ -325,7 +376,8 @@ Key shapes (`schemas.ts`; names are inferred until `openapi.json`, AN-0 / AN-55)
 - `stockBatchSchema`: `id, materialId, materialName, unit, receivedOn, inStockMilli, effectivePrice, unpriced,
   isSeedling`.
 - `CompleteRequest`: `farmId, actualMilli?, outcome?, harvest?, materials?[{materialId, batchId?, quantityMilli}],
-  noMaterialReason?, piece?{mode, rows?, rowRanges?, treesOverride?}, solutionMilli?, doseReason?, belowNormReason?,
+  noMaterialReason?, piece?{mode, rows?, rowRanges?, treesOverride?}, solutionMilli?, tankCount? (B19b), doseReason?,
+  belowNormReason?,
   attendeeIds, wageStatus?, isCapex?, assignedById?, paidById?, note?`. The modal always names the batch (specific
   identification); FIFO is only the default pick (`findings.md`).
 - `attendanceDaySchema`: `id, farmId, day, staffIds, crews, note, status CONFIRMED or PENDING, updatedByName,
@@ -590,7 +642,13 @@ Source: `FIELD_WORK_SPEC.md` 3.1, 3.2, 4.3, 5 (F-33, F-34), 8.2; `docs/design/VI
 - Pre-existing warning (15b): `Field` passes `controlSize` to the native fact `<input>` in `CompleteDialog`
   (React warning), recorded as pre-existing in `progress.md` 15b; whether it still fires was not re-checked.
 
-Source: `docs/API_NEEDS.md`, `MORNING_QUESTIONS.md` Q21-Q24, `FIELD_WORK_SPEC.md` 10, `progress.md` 15b.
+- After group B19 + B20 (2026-11-15): journal BRİQADA column text (one crew text as the file and the «KİM» cell),
+  Q134 sweep of the literal «kvartal» texts here (`fw` header, column, filter, search), Q137 («Bütün bağlar» term,
+  default a); nits G-4, G-5, G-13 of gate `docs/inventory/gates/fieldwork-b19-b20.md`; the drawer sends the preview
+  request twice on open (noted by the builder, not investigated); the journal «İmport» (`fwj`) waits for the import group (AR-16, M-04).
+
+Source: `docs/API_NEEDS.md`, `MORNING_QUESTIONS.md` Q21-Q24, Q134, Q137, `FIELD_WORK_SPEC.md` 10, `progress.md` 15b,
+`findings.md` 2026-11-15.
 
 ## Tests
 
@@ -603,6 +661,9 @@ Source: `docs/API_NEEDS.md`, `MORNING_QUESTIONS.md` Q21-Q24, `FIELD_WORK_SPEC.md
   the Operator waits for the Sahib; the Sahib approves a pending day.
 - E2E `e2e/fieldWork.spec.ts`: plan a mowing line and complete it; spray with a batch line and dose reason
   (Sİ-014); piece-paid pruning (Sİ-015). `e2e/attendance.spec.ts`: owner records today's attendance.
+- S3 B19 + B20 (2026-11-15): `src/test/fieldWorkDetailAuthors.test.tsx` (16), `fieldWorkNormDose.test.tsx` (14),
+  `fieldWorkExport.test.tsx` (G-10 test at :218), `fieldWorkTabelExport.test.tsx` (7), `fieldWorkSeedB19.test.ts`,
+  `exportsScope`, `financeZiyanExport.test.tsx:139` (G-9: only `ziyan` takes the screen filters).
 - Test setup: RTL `asyncUtilTimeout` 3 s (lazy routes under parallel load). Gate recorded at 14d: typecheck, lint,
   i18n 718 keys, 74 tests, build ok; e2e 8 passed. `progress.md` records no test counts for 15a-15d.
 

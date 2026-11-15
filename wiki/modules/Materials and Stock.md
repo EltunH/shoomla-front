@@ -108,7 +108,8 @@ tags: [module, materials, stock]
 > (Operator and Baxış too) opens the shared export drawer preset to `anbar`; the backend file has one row per record the
 > screen lists (field records and trees, live batches «{doc} · {date}», Yararsız lines), qty and price raw with a decimal
 > comma, «BƏLİ» for an orphan, no price column without money. A type without money downloads for every reader of a view
-> that opens the drawer (gate G-1). Build `c5b685e`, gate round 1 fail (`553ad1a`), round 2 pass (`ae37444`), inventory
+> that opens the drawer (gate G-1; replaced 2026-11-15 by owner Q131 b: a type only for the readers of its module, see
+> [[Finance]]; the stock screen mock still scopes by its own `farmsOf`, repo `findings.md` 2026-11-15). Build `c5b685e`, gate round 1 fail (`553ad1a`), round 2 pass (`ae37444`), inventory
 > `docs/inventory/materials-export.md`. Owner questions Q85 (spent batches at 0), Q86 (bulk price in the CSV).
 
 > **S3 B9b (2026-11-11): orphan field rows (M-06, AN-87).** A field record whose own rows run past the kvartal's row

@@ -1,9 +1,38 @@
 ---
 type: module
-updated: 2026-11-14
+updated: 2026-11-15
 tags: [module, land, tenure, parcels]
 ---
 # Orchards and Land (Bağlar & Torpaq)
+
+> **S3 group B19 + B20 (2026-11-15): kvartal export B20c and term texts B17r.** Owner answers (repo
+> `docs/questions/fieldwork-b19-b20.md`): Q128 (texts that carry the term are phrased with no case ending and use the
+> orchard's term), Q131 b (export readers by module), Q132 b (the orchard's own term, free text as typed), Q133 a, Q135
+> default b.
+> - B20c `53bf673` (audit LND-01, AN-156): header «İxrac» between «Filtr» and «Kvartal əlavə et» on the list, the
+>   kvartal detail and the row detail (`LandHeader.tsx`; 83 × 34 at 1280, 83 × 38 at 390, does not grow like «Filtr»)
+>   opens the shared `ExportDrawer` on `kvartal`, scope = the header orchard (also from a detail) or «Bütün bağlar».
+>   Option and hint «{term} siyahısı (sahə, ağac, sort, torpaq sahibi, icarə)», file `agri-{term}-siyahisi-{date}.csv`
+>   (prototype `agri-kvartallar-…`), 14 columns «Bağ;{term};Məhsul;Sahə (ha);Cərgə;Ağac (əkilmiş);Tutum (ağac);Sortlar;
+>   Suvarma;İstifadə;Torpaq sahibi;Müqavilə sahəsi (ha);İcarə haqqı (₼/ha);Status», one row per kvartal, archived ones
+>   «arxiv» after the active ones of their orchard (list order: the app's rule, the prototype uses storage order, gate
+>   G-15); irrigation and tenure as the parcel detail reads them (Q133 a; the prototype leaves Quba «3-cü kvartal»
+>   blank); Aqronom gets 13 columns (no «İcarə haqqı»), landowner and contract area kept; the Operator does not get the
+>   type (Q131 b, 403). «Bütün bağlar» uses the base term in option, hint, header and name, each row's «{n}-ci …» in its
+>   orchard's own term (Q137 open, default a).
+> - Mock scope `279ecc1`: every export file reads the orchards the user holds (`orchardsOf` in
+>   `src/mocks/handlers/exports.ts`), not the finance `farmsOf` list (Quba, Şamaxı only).
+> - B17r `26753d3` (Q128): «Bu {term} silinsin?», «Bu {term} üçün bağlı qeyd yoxdur, ona görə tam silinir.», «Bu {term}
+>   arxivə göndərilsin?», «… {Term} silinmir, arxivə keçir …», archive head «Arxivdə: {n} {term}» (Q135 b), restore text
+>   «{Term} yenidən aktiv siyahıya qayıdacaq …»; inside a sentence the term is lower-cased (`toLocaleLowerCase('az')`,
+>   as the other land texts), at a sentence start as typed; «Bütün bağlar» heads the archive with the base term. az and
+>   en; old texts in `src/test` updated, no e2e hit.
+> - Tests: `landKvartalExport` (10), `landTermTexts` (10), `exportsScope` (3), changed `materialsExport`,
+>   `financeZiyanExport`; all seen red first. Inventories `docs/inventory/land-export-kvartal-b20c.md`,
+>   `land-term-texts-b17r.md`; group gate `docs/inventory/gates/fieldwork-b19-b20.md` + `.closeout.md`
+>   (see [[Field Work]]).
+> - Open: Q134 sweep of the other literal «kvartal» / «seksiya» texts (form, empty state, toasts, subtitle, row card
+>   «seksiya», gate land-b16-b17 G-10), default a, its own slice; nit G-16 (0 rows: app «0», prototype blank).
 
 > **Group FW-19 owner answers (2026-11-14): ledger scroll and KPI label.** Q104 b (`0ace1f6`): the ledger box
 > (`ParcelList.tsx`, `overflow-x-auto` around `ParcelTable`, grid minimum 846 = 744 track + 70 gap + 32 padding) scrolls
@@ -285,8 +314,8 @@ Order on the page:
    yoxdur» + «Başlamaq üçün ilkini yaradın: yer və meyvə → cərgələr → bölgü. Sonra əkmələri qeyd edib sahə işlərinə
    keçə bilərsiniz.» (+ create button for writers); then desktop table or phone cards ([[Table and CardList]]);
    «Daha çox göstər» past 100 rows.
-7. `ArchivedParcels` (detail roles), only when the archive has rows: collapsed `<details>` «▸ Arxiv kvartallar ({N})»
-   (literal word, Q128 open default a) with note «hesabatda qalır · siyahıda yox»; each row «{Meyvə} bağı · {label}»,
+7. `ArchivedParcels` (detail roles), only when the archive has rows: collapsed `<details>` «▸ Arxivdə: {N} {term}»
+   (S3 B17r, Q128 / Q135 b; was «Arxiv kvartallar ({N})») with note «hesabatda qalır · siyahıda yox»; each row «{Meyvə} bağı · {label}»,
    «{orchard} · arxivə: {DD.MM.YYYY HH:MM} · {who}», «Səbəb: {reason or —}» (AN-17, P:864-866); writers in one orchard
    «Geri qaytar» after a ConfirmDialog (`PATCH status ACTIVE`, toast «{Meyvə} bağı · {label} arxivdən qaytarıldı.»);
    roles that never restore read «geri qaytarma — yalnız Sahib və Menecer» (Q15, LND-03). S3 B17.
@@ -353,7 +382,8 @@ the dialog into the archive form. Links: `wide`, amber icon, «Kvartalı arxivə
 iş qeydi · {n} material · {n} maliyyə qeydi. …» (zero kinds left out), «Səbəb (məcburi)» textarea; «Arxivə göndər»
 grey `aria-disabled` until the trimmed reason has 3 characters (a click toasts «Arxivə göndərmə səbəbini yazın.»),
 then #d97706; sends `PATCH status ARCHIVED, archiveReason`, one toast «{Meyvə} bağı · {label} arxivə göndərildi.»,
-the loader sends the archived parcel to the list. Words «kvartal» literal on every orchard (Q128 open, default a).
+the loader sends the archived parcel to the list. Since S3 B17r (2026-11-15, Q128) the titles, note and links text
+carry the orchard's term with no case ending («Bu {term} silinsin?», «Bu {term} arxivə göndərilsin?»; callout above).
 
 Source: `src/features/land/components/ParcelDetailView.tsx`, `ParcelAttributes.tsx`, `ParcelHistory.tsx`,
 `ParcelRowList.tsx`, `ParcelRowCard.tsx`, `DeleteParcelDialog.tsx`, `src/pages/ParcelPage.tsx`, `docs/design/LAND_SPEC.md` 2.2-2.3, 3.3.
@@ -539,9 +569,9 @@ Source: `src/mocks/handlers/land.ts`, `src/mocks/handlers/tenure.ts`, `src/mocks
 - Number and date separators are fixed in `format.ts` (NBSP thousands, decimal comma, true minus) because Playwright's
   Chromium lacks full az-AZ data and printed «11.1 ha»; covered by `e2e/land.spec.ts`.
 - Tenant terms are used only in nominative positions («Kvartal əlavə et», «Yeni kvartal», «Kvartal yarat»), because
-  Azerbaijani case suffixes cannot be attached reliably to free tenant text. The S3 B17 delete / archive texts keep
-  the prototype's literal «Kvartalı sil?», «Kvartalı arxivə göndər?», «Arxiv kvartallar» on every orchard (Q128 open,
-  default a).
+  Azerbaijani case suffixes cannot be attached reliably to free tenant text. Owner Q128 (2026-11-15) makes this the
+  rule for every text with a term: phrase it so it needs no ending and use the orchard's term (S3 B17r reworked the
+  B17 delete / archive texts; the rest of the literal «kvartal» texts wait for the Q134 sweep).
 - Product read-only on edit (L-22). Spacing and start point required (L-47); their defaults («2,2», «3», «Kənd
   tərəfi») are the prototype's, hard-coded in `parcelFields.ts` until farm settings carry them (L-46, AN-23).
 - Land reads the landowner list through the registry barrel (`useLandownersQuery`); plantings plug in only through
@@ -581,7 +611,7 @@ Source: `docs/design/VISUAL_DIFF.md`, `docs/design/LAND_SPEC.md` section 5.
   check + archive reason, AN-18 423 details, AN-19 per-row plantings overlay, AN-20 label, AN-21 auto length, AN-22
   org-wide list and group rollups, AN-23 settings defaults, AN-24 tenure on the list - [[API Needs]].
 - Not built yet (LAND_SPEC 7.2 / 7.3): «Yeni bağ» with the R-51 limit, terminology writes, insert-between position,
-  hard delete, sort finder, row detail, lease register and CSV export, tenure split KPI,
+  hard delete, sort finder, row detail, lease register and CSV export (CSV export built S3 B20c), tenure split KPI,
   bearing year, water used.
 - Aqronom landing on this module, see [[Auth and Shell]]; questions in [[Open Questions]].
 

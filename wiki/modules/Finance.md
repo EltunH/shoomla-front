@@ -1,9 +1,22 @@
 ---
 type: module
-updated: 2026-11-11
+updated: 2026-11-15
 tags: [module, finance, kassa]
 ---
 # Finance
+
+> **Shared export drawer after group B19 + B20 (2026-11-15).** `features/exports` `ExportDrawer` now builds five types
+> against the mock: `ziyan`, `anbar`, `fw` (S3 B20a), `tabel` (S3 B20b), `kvartal` (S3 B20c); the others name their
+> need (`BUILT_EXPORTS`, `src/features/exports/api/exportsApi.ts`). Readers (owner Q131 b, `adc3ebd`, replaces gate
+> B10a G-1): each `EXPORT_TYPES` item names its module; the drawer lists only the types of modules the role reads
+> (`canSee`, auth role matrix) and the mock answers 403 to the rest (`readersOf`, `src/mocks/handlers/exports.ts`), so
+> the Operator no longer gets `ziyan` or `kvartal` and the Mühasib gets no `fw` / `tabel`; `cilame` is Sahə işləri
+> (Q136 a). Query (gate G-9, `a8dbe87`): every type takes the header farm (`query`); a type's own parameters go in
+> `typeQuery` (the Ziyan journal's category / search / dates only with `ziyan`, the sheet month only with `tabel`).
+> Scope (`279ecc1`): every file reads the orchards the user holds (`orchardsOf`). The kvartal option carries the
+> orchard's term (Q132 b). View roles get the file and the toast «CSV yükləndi — Excel-də açılır» (the prototype
+> toasts «YALNIZ BAXIR»). Mock-only gap: the Ziyan screen still scopes by `farmsOf` (Quba, Şamaxı), so its screen and
+> its file differ for sezon@ / teskilat@ (repo `findings.md` 2026-11-15). Pages: [[Field Work]], [[Orchards and Land]].
 
 > **S3 B11d2 (2026-11-11): drawers opened by a «Tara qəbzi» (AN-90).** `FinanceView` reads two more router states (also
 > on its first render, since they come from the Materials module, then drops them from the history entry):

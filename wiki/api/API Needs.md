@@ -1,6 +1,6 @@
 ---
 type: api
-updated: 2026-11-14
+updated: 2026-11-15
 tags: [api, backend, api-needs]
 ---
 # API Needs
@@ -377,3 +377,26 @@ Owner answer FW-19 (repo `docs/OWNER_QUESTIONS_2026-11-03.md:443`) and Q120 a / 
   `varietyName`, `who`).
 - AN-189 (S3 B16c, mocked): `GET /v1/parcels/{id}/rows/{n}/materials` → the AN-182 field record + `shareMilli`
   (rounded), `approximate`, `note`; split rules of P:10792-10826.
+
+## 2026-11-15 S3 group B19 + B20 + B17r: field-work people, figures and exports
+
+All five are inferred (no `openapi.json`), mocked and read by the app; full rows in repo `docs/API_NEEDS.md`. Export
+readers follow owner Q131 b: a type only for the roles that read its module, others get 403 (mock `readersOf`,
+`src/mocks/handlers/exports.ts`).
+
+- AN-162 (S3 B19a, FW-05): the work entry read gains `createdBy {name, at} | null`, `completedBy {name, at} | null`
+  (any completion, an observation too: Q130 a) and `financeRecords [{docNo, kind WAGE | DRIVER, amount (null when
+  masked; DRIVER kept, Q27 b), party, paid, paidByName (payer, else the record writer, P:15270), assignedByName}]`,
+  wage first, a cancelled record left out (Q129 a).
+- AN-163 (S3 B19b, FW-06): `belowNorm {reason, heads, unit, isHarvest, normPerHeadMilli, actualPerHeadMilli,
+  normTotalMilli, actualTotalMilli, shortfallMilli (≥ 0), shortfallPct (0 when the norm is 0), source MANUAL | MEDIAN,
+  sampleCount} | {reason} | null`; `doseDeviation {reason, limitPct, tankCount, items [{materialName, doseUnit,
+  actualMilli, normMilli, deviationPct}]} | null`; the complete request sends `tankCount` (P:15242 `tankN`).
+- AN-144 (S3 B20a, FW-14): `GET /v1/exports/preview?type=fw&farmId?` → `{rowCount}`, `GET /v1/exports?type=fw&farmId?`
+  → `{fileName, content, rowCount}`; nine columns «Sənəd;Tarix;Bağ;Kvartal;İş;Plan;Fakt;Status;Briqada», every line of
+  the scope (no journal filter, P:11005), «Briqada» the stored crew text, audit line by the backend.
+- AN-164 (S3 B20b, FW-14): `type=tabel&farmId?&month=YYYY-MM` (the sheet month, else this month, P:14259); rows from
+  the attendance records (staff per name, day-wage per line); the import part still waits.
+- AN-156 (S3 B20c, LND-01): `type=kvartal&farmId?`; 14 columns, archived «arxiv», irrigation and tenure as the parcel
+  detail reads them (Q133 a), «İcarə haqqı (₼/ha)» dropped without money (P:14236), the orchard's own term in the
+  header and the name `agri-{term}-siyahisi-{date}.csv`, the base term under «Bütün bağlar» (Q132 b, Q137 open).

@@ -1377,3 +1377,24 @@ Back to [[index]].
 ## [2026-11-15] decision | Owner answers group B19 + B20
 
 Q131 b (exports only for roles that read the module), Q132 b (orchard own term in the kvartal export), Q128 new: texts with a term phrased with no case ending, with the orchard term (rework B17 texts as slice B17r); Q127, Q129, Q130, Q133 default a. Source: repo `docs/questions/fieldwork-b19-b20.md`. No code changed.
+
+## [2026-11-15] build | group B19 + B20 + B17r complete (authors, norm / dose, exports, term texts)
+
+- Built: prep `299acd4` (B17r draft, Q134 / Q135), `adc3ebd` (export readers by module reads, Q131 b), `6651192`
+  (seed: authors, finance links, norm, dose); B19a detail «KİM» authors + linked finance records `40f9a22`, B19b
+  below-norm / dose figures `642185f`, B20a journal `fw` CSV `f56515d`, B20b attendance `tabel` CSV `f897dce`
+  ([[Field Work]]); B20c kvartal list CSV with the orchard term `53bf673`, export scope `279ecc1` (every file reads the
+  user's orchards), B17r delete / archive texts with the term `26753d3` ([[Orchards and Land]]); shared drawer notes in
+  [[Finance]]. API needs AN-144, AN-156, AN-162, AN-163, AN-164 mocked ([[API Needs]]). Owner questions Q134 (widened
+  by G-11), Q137 (new, G-17), both default a; Q135 b, Q136 a applied.
+- Verify: e2e by hand 42/42 before round 1. Group gate `docs/inventory/gates/fieldwork-b19-b20.md`: round 1 fail
+  14:55:02-15:17:00 (22 min; G-1, G-7, G-8, G-12, G-14, G-18 inventory refs, G-9 screen filters sent with every type,
+  G-10 two crew texts), fixes `a8dbe87` G-9, `fb48d5c` G-10, `02a075d` docs; round 2 fail 15:36:11-15:51:32 (15 min) on
+  G-19 only (doc refs pointing at moved lines); closeout `50b148f` (`.closeout.md`, Result: closed, six inventories
+  complete). Push 16:00-16:08 with the pre-push hook: verify (unit 1420/1420) + e2e 42/42. Bundle entry 225.2 / 230 KB.
+- Trial measure («Group run order», fourth group): two rounds, about 37 min for six slices; the group gate stays.
+- Open follow-ups: Ziyan / stock screen mock scope (`farmsOf`), journal BRİQADA column text, Q134 sweep (literal
+  «kvartal» / «seksiya» texts incl. field work), Q137; nits G-4, G-5, G-6, G-13, G-16; a double preview request on
+  drawer open (not investigated).
+- Lessons: inventory refs must be re-read over the whole file after any later commit moves lines (G-19); a screen
+  filter belongs to its own export type only (G-9); one text helper for one stored value (G-10).

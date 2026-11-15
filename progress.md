@@ -53,20 +53,30 @@
 
 ## RESUME HERE (next session)
 
-SESSION 28 (2026-11-15, in progress): group field work B19 + B20 (+ B17r), «Group run order» step 3. Done: B17r
-inventory draft + Q134 / Q135 `299acd4`; prep `adc3ebd` (export readers by module reads, Q131 b, `canSee` matrix,
-Q136 `cilame` module default a) and `6651192` (seed: authors, Sİ-032 observation, VOID MS-061 on Sİ-017, below-norm
-Sİ-007 / Sİ-009 / Sİ-018, dose Sİ-019; test `src/test/fieldWorkSeedB19.test.ts`); B19a `40f9a22` (KİM authors +
-linked finance records, AN-162, tests `src/test/fieldWorkDetailAuthors.test.tsx` 16 red first). Owner data path is
-`C:/Users/user/Documents/Projects/Layihə analizi və hesabat export 03.11.26/agri-data-2026-11-03.json`.
-Then B19b `642185f` (norm / dose, AN-163, tests `fieldWorkNormDose` 14), B20a `f56515d` (journal `fw` CSV,
-`fieldWorkExport` 9), B20b `f897dce` (tabel CSV for the shown month, `fieldWorkTabelExport` 7; emptied month input
-returns to this month, P:14546), B20c `53bf673` (kvartal CSV with the orchard term, `landKvartalExport` 10), export
-scope fix `279ecc1` (every export reads the user's orchards, `exportsScope` 3), B17r `26753d3` (term texts,
-`landTermTexts` 10). All red first. e2e by hand 42/42 (14:53). Gate round 1 started 14:54:52
-(`docs/inventory/gates/fieldwork-b19-b20.md`; inventories stay in drafts/ until pass). Bundle entry 225.2/230 KB.
-Flaky under load: `landListSorts.test.tsx` B-20 (passes alone). Open follow-up: Ziyan / stock screen mock scope
-(`findings.md` 2026-11-15).
+SESSION 28 ENDED (2026-11-15): group field work B19 + B20 (+ B17r) COMPLETE, pushed, wiki ingested. Commits: B17r
+draft + Q134 / Q135 `299acd4`; prep `adc3ebd` (export readers by module reads, Q131 b, `canSee` matrix, Q136
+`cilame` = Sahə işləri) and `6651192` (seed: authors, Sİ-032 observation, VOID MS-061 on Sİ-017, below-norm Sİ-007 /
+Sİ-009 / Sİ-018, dose Sİ-019); B19a `40f9a22` (KİM authors + linked finance records, AN-162, `fieldWorkDetailAuthors`
+16), B19b `642185f` (norm / dose, AN-163, `fieldWorkNormDose` 14), B20a `f56515d` (journal `fw` CSV, AN-144,
+`fieldWorkExport`), B20b `f897dce` (tabel CSV for the shown month, AN-164, `fieldWorkTabelExport` 7), B20c `53bf673`
+(kvartal CSV with the orchard term, AN-156, `landKvartalExport` 10), export scope `279ecc1` (every file reads the
+user's orchards, `exportsScope` 3), B17r `26753d3` (term texts, `landTermTexts` 10); all red first. e2e by hand 42/42
+before round 1. Group gate `docs/inventory/gates/fieldwork-b19-b20.md`: round 1 fail 14:55:02-15:17:00 (22 min; doc
+refs G-1 G-7 G-8 G-12 G-14 G-18, app G-9 G-10), fixes `a8dbe87` G-9 (screen filters only for their own type,
+`typeQuery`), `fb48d5c` G-10 (one crew text for the fw file and the KİM cell), `02a075d` docs, `6840947` finding; round
+2 fail 15:36:11-15:51:32 (15 min) on G-19 only (doc refs), closeout `50b148f` (Result: closed, six inventories
+complete in `docs/inventory/`). Gate wall time about 37 min for six slices (fourth group trial under «Group run order»;
+the group gate stays). Push 16:00-16:08: pre-push verify (unit 1420/1420) + e2e 42/42. Wiki ingest: `docs(wiki):
+ingest group B19 + B20 + B17r`. Bundle entry 225.2/230 KB. Flaky under load: `landListSorts.test.tsx` B-20 (passes
+alone). Owner data path `C:/Users/user/Documents/Projects/Layihə analizi və hesabat export 03.11.26/agri-data-2026-11-03.json`.
+Open follow-ups: Ziyan / stock screen mock scope (`findings.md` 2026-11-15), journal BRİQADA crew column text
+(`findings.md` 2026-11-15), Q134 sweep (literal «kvartal» / «seksiya» texts incl. field work), Q137 (default a), nits
+G-4 G-5 G-6 G-13 G-16, a double preview request on drawer open (not investigated).
+NEXT: propose the next group to the owner by «Group run order» (inventories + prototype live runs, one question
+file). Candidates: a follow-up group (Q134 sweep, journal crew text, Ziyan / stock mock scope; builder's pick, no new
+owner question expected); registry parties AR-09, AR-10, AR-03; the import trio AR-16, M-04, FW-14 import (shared «S6»
+modal); LND-11, LND-13 need owner choices first (`docs/inventory/drafts/A4-group-b-open-2026-11-15.md` open rows).
+Working tree: CRLF-only diffs in src/, findings.md, progress.md (not real changes, leave them).
 
 SESSION 27 ENDED (2026-11-15, owner asked for a fresh session after answering). Group field work B19 + B20, «Group
 run order» step 2 DONE: owner answers in `docs/questions/fieldwork-b19-b20.md` (summary in `MORNING_QUESTIONS.md`
