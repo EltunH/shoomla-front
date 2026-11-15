@@ -53,6 +53,20 @@
 
 ## RESUME HERE (next session)
 
+SESSION 29 ENDED (2026-11-15, context at about half, clean point): group F1 follow-ups. Owner answers in
+`docs/questions/followups-f1.md`: all defaults (Q134 a, Q135 b, Q137 a, Q138 a = other modules' 133 texts in a later
+group F2, Q139 a = other finance mock reads in a later slice, Q140 a = proposed texts as written); Q136 «Çiləmə jurnalı
+aqronoma mütləq görünməlidir» = a, already built (`src/test/fieldWorkExport.test.tsx:179`). Step 3 started: F1a1 DONE
+`fcb408b` (wizard + structure timeline texts with `termVars(useTerm())`, new helper in
+`src/features/farm-scope/hooks/useTerm.ts`; `src/test/landTermWizard.test.tsx` 7 red then green; land suite 24 files 387
+passed; own live run `scripts/parity/s3-f1/term-wizard-app.mjs` before / after at 1280 / 390: heights unchanged, only
+short labels narrower; e2e `land.spec.ts` «Kvartal yarat»). Text changes go through
+`python -I scripts/parity/s3-f1/set-texts.py scripts/parity/s3-f1/texts/<slice>.json` (old substring guard, keeps the
+JSON format). NEXT: F1a2 (`docs/inventory/drafts/land-term-list-f1a2.md`; note `src/test/land.test.tsx:827`
+«Seksiyasız · 153 m (ən uzun)» and the tests in `landEmptyCard`, `landRowDetail:123`, `landSortFinder*` pin old
+texts), F1a3, F1b (AN-190 to file), F1c (seed S-1 first), then one e2e by hand, one group gate
+`docs/inventory/gates/followups-f1.md` (measure round times), one push, one wiki ingest, one report.
+
 SESSION 29 (2026-11-15): group F1 follow-ups, «Group run order» steps 1 + 2 DONE. Inventory drafts (all `Status:
 draft`): F1a1 `docs/inventory/drafts/land-term-wizard-f1a1.md` (wizard texts, 17 rows), F1a2 `land-term-list-f1a2.md`
 (list / empty / detail / row card G-10 / finder / impact / season card, 17), F1a3 `fieldwork-term-texts-f1a3.md`
