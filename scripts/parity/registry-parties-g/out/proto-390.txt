@@ -1,0 +1,16 @@
+L Müştərilər head: ["Müştərilər","Reyestr · 6 qeyd","İmport","İxrac","Yeni müştəri","Bölmə","Müştərilər","Təchizatçılar","İşçilər","Məhsullar","Sortlar","Əməliyyatlar","Vahidlər","İtki səbəbləri"]
+L Müştərilər table: null
+L Təchizatçılar head: ["Təchizatçılar","Reyestr · 6 qeyd","İmport","İxrac","Yeni təchizatçı","Bölmə","Müştərilər","Təchizatçılar","İşçilər","Məhsullar","Sortlar","Əməliyyatlar","Vahidlər","İtki səbəbləri"]
+L Təchizatçılar table: null
+L Torpaq sahibləri head: ["Torpaq sahibləri","Reyestr · 1 qeyd","İmport","İxrac","Yeni torpaq sahibi","Bölmə","Müştərilər","Təchizatçılar","İşçilər","Məhsullar","Sortlar","Əməliyyatlar","Vahidlər","İtki səbəbləri"]
+L Torpaq sahibləri table: null
+A Müştərilər head: ["Müştərilər","Reyestr · 16 qeyd","İmport","İxrac","Bölmə","Müştərilər","Təchizatçılar","İşçilər","Məhsullar","Sortlar","Əməliyyatlar","Vahidlər","İtki səbəbləri","Materiallar"]
+A Müştərilər table: null
+A Müştərilər cards: ["Bakı Marketləri ASC · Test / Hüquqi · +994 12 555 10 20 / — hərəkət yoxdur / Aktiv | 340x88","Bakı Marketləri ASC · Quba Bağı / Hüquqi · +994 12 555 10 20 / −52 399 ₼ / Aktiv | 340x88","Aaf Meyvə MMC · Quba Bağı / Hüquqi · +994 12 408 77 33 / −35 197 ₼ / Aktiv | 340x88","Şərab Zavodu №2 · Quba Bağı / Hüquqi · +994 50 333 44 55 / 0 ₼ / Aktiv | 340x88","Gənclik Şərab MMC · Quba Bağı / Hüquqi · +994 55 212 90 11 / −600 ₼ / Aktiv | 340x88","Fermer Kooperativi · Quba Bağı / Hüquqi · +994 70 100 22 88 / 0 ₼ / Aktiv | 340x88"]
+A Təchizatçılar head: ["Təchizatçılar","Reyestr · 16 qeyd","İmport","İxrac","Bölmə","Müştərilər","Təchizatçılar","İşçilər","Məhsullar","Sortlar","Əməliyyatlar","Vahidlər","İtki səbəbləri","Materiallar"]
+A Təchizatçılar table: null
+A Təchizatçılar cards: ["AgroKimya MMC · Quba Bağı / Dərman/gübrə · +994 12 447 00 12 / 6 030 ₼ / Aktiv | 340x88","Yara Azerbaijan · Quba Bağı / Gübrə · +994 12 310 55 66 / −25 ₼ / Aktiv | 340x88","Damla Suvarma MMC · Quba Bağı / Texnika · +994 55 700 33 21 / −1 ₼ / Aktiv | 340x88","Box Pak MMC · Quba Bağı / Qablaşdırma · +994 50 600 12 34 / −91 ₼ / Aktiv | 340x88","Azərişıq ASC · Quba Bağı / Kommunal · +994 12 199 / 0 ₼ / Aktiv | 340x88","Test · Quba Bağı / Gubre · +994505442243 · Capayev · 0541055sdw · Bu adam prblemlidir / — hərəkət yoxdur / Aktiv | 340x118"]
+A Torpaq sahibləri head: ["Torpaq sahibləri","Reyestr · 4 qeyd","İmport","İxrac","Bölmə","Müştərilər","Təchizatçılar","İşçilər","Məhsullar","Sortlar","Əməliyyatlar","Vahidlər","İtki səbəbləri","Materiallar"]
+A Torpaq sahibləri table: null
+A Torpaq sahibləri cards: ["dsfersefewdfw · Quba Bağı / Aktiv | 340x71","QA-S Torpaq sahibi Kamal Əliyev · QA-SEZON / Aktiv | 340x88","QA-S Torpaq sahibi Bələdiyyə · QA-SEZON / Aktiv | 340x71","QA-S Torpaq sahibi Səbinə Quliyeva · QA-SEZON / Aktiv | 340x88"]
+overflow: 390/390

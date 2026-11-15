@@ -630,6 +630,14 @@ Logic.md`, `Materials Tara Modals Logic.md`), one inventory + gate per slice:
      round 2 fail 15 min 15:36:11-15:51:32 on G-19 only (doc refs), closeout `fieldwork-b19-b20.closeout.md` (Result:
      closed); six inventories complete in `docs/inventory/`. Left: one push, one wiki ingest, one report). Was: in_progress (2026-11-15: step 1 done, five drafts `fieldwork-detail-authors-b19a.md`, `fieldwork-norm-dose-b19b.md`, `fieldwork-export-journal-b20a.md`, `fieldwork-export-tabel-b20b.md`, `land-export-kvartal-b20c.md`, live runs `scripts/parity/s3-b19/out/`; step 2 question file `docs/questions/fieldwork-b19-b20.md` Q129 .. Q133 + Q127, Q128, ANSWERED 2026-11-15: Q131 b, Q132 b, Q128 suffix-free texts with the orchard term (adds slice B17r, rework of the B17 texts), the rest a; step 3 build next session)
    - Next group decided by the owner 2026-11-15 («ne tovsiyye edirsense o olsun»): F1 follow-ups (F1a Q134 term sweep incl. field-work texts, F1b journal crew text, F1c Ziyan / stock mock scope). Status: complete (2026-11-15 session 31: gate round 1 fixes G-7 + G-9 `5392ee2`, G-1 .. G-6 docs `6f56b89`, round 2 pass 19:20-19:32 (12 min), G-11 row I-25 added, five inventories complete in `docs/inventory/`; step 1 done 2026-11-15 session 29: five inventory drafts `docs/inventory/drafts/land-term-wizard-f1a1.md`, `land-term-list-f1a2.md`, `fieldwork-term-texts-f1a3.md`, `fieldwork-crew-text-f1b.md`, `scope-ziyan-stock-f1c.md`, live runs `scripts/parity/s3-f1/out/`; step 2 question file `docs/questions/followups-f1.md` (Q134 .. Q140) answered: all defaults; step 3 complete 2026-11-15 session 30: F1a1 `fcb408b`, F1a2 `7e5082f` (+ test fix `f365e02`), F1a3 `b55c6e0`, F1b `8fe2390` (AN-190), F1c `ef17b3a`; full unit run 1459 passed, e2e 42/42 by hand; step 4 group gate `docs/inventory/gates/followups-f1.md` round 1 started 18:39).
+   - Next group (owner prompt 2026-11-15 session 32): registry parties RP (AR-09, AR-10, AR-03; map
+     `wiki/prototype/Registry Parties Logic.md`, `Registry Logic.md` §5-§6). Slices: RP1 detail «Mənbə», landowner
+     «Kateqoriya» and «Əlaqəli qeydlər — canlı» (AN-3); RP2 delete dialog usage states with the live ledger balance
+     (AN-4, AN-2 mock); RP3 «Bütün bağlar» merged read-only list (AN-5). Step 1 (inventories `docs/inventory/drafts/
+registry-detail-rp1.md`, `registry-delete-rp2.md`, `registry-allfarms-rp3.md`, live runs
+     `scripts/parity/registry-parties-g/out/`): Status: complete (session 32; rows clean under
+     `node scripts/check-inventory.mjs`, only draft / gate lines open). Step 2 question file
+     `docs/questions/registry-parties.md` (Q141 .. Q144): written, waiting for the owner. Step 3 build: pending. Step 4 one gate, push, ingest: pending.
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 

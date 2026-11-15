@@ -1361,3 +1361,13 @@ proto|app [width]`).
 - ANSWERED 2026-11-15 (owner, in `docs/questions/followups-f1.md`): Q134 a, Q135 b, Q137 a, Q138 a, Q139 a, Q140 a
   (empty answer = default); Q136 «Çiləmə jurnalı aqronoma mütləq görünməlidir» = a (field-work readers incl. the
   Aqronom; already built, `src/test/fieldWorkExport.test.tsx:179`).
+
+## Group RP registry parties (2026-11-15, session 32): question file `docs/questions/registry-parties.md`
+
+### Q141 .. Q144 - group RP (AR-09, AR-10, AR-03)
+
+- Asked in Azerbaijani in the question file (step 2 of «Group run order»). Q141 landowner detail «Kateqoriya —» row
+  (default b: not shown, the form has no field); Q142 detail «Mənbə» row (default a: shown, backend `source`); Q143
+  related records counted for the party itself on its own orchard (default a; the prototype counts by name over the
+  farm filter, P:9843-9845); Q144 landowner delete lead «Torpaq sahibləri siyahısından» (default a; prototype
+  «Təchizatçılar», P:9704). Waiting for the owner's answers in that file.

@@ -53,6 +53,19 @@
 
 ## RESUME HERE (next session)
 
+SESSION 32 (2026-11-15): group RP registry parties (AR-09, AR-10, AR-03), «Group run order» steps 1-2 DONE, waiting for
+the owner. Live prototype runs with the owner data (`scripts/parity/registry-parties-g/proto-run.mjs` 1280 / 390,
+`proto-allfarms-search.mjs`; out in `out/`): every Quba party's detail and «Sil» dialog (blocked 7, warn 4, free 2; the
+landowner detail seen live for the first time: «Kateqoriya —», «Mənbə istifadəçi əlavəsi»), «Bütün bağlar» lists (16 /
+16 / 4 rows «{name} · {farm}», no STATUS, search also matches the farm label, relations counted by name over all farms).
+Drafts in the guard row format, each clean under `node scripts/check-inventory.mjs` but for the draft / gate lines:
+`docs/inventory/drafts/registry-detail-rp1.md`, `registry-delete-rp2.md`, `registry-allfarms-rp3.md` (20 rows each).
+Question file `docs/questions/registry-parties.md` Q141 .. Q144 (Azerbaijani, defaults b / a / a / a); no older question
+is open. Found: the mock party list balance is a static fixture that never moves with a payment (RP2 I-13 moves it onto
+the ledger). NEXT: read the owner's answers, then build RP1, RP2, RP3 (tests red first, own live run 1280 / 390 with an
+app script `scripts/parity/registry-parties-g/app-run.mjs`), one e2e, one group gate `docs/inventory/gates/
+registry-parties-rp.md`, one push, one wiki ingest.
+
 SESSION 31 ENDED (2026-11-15): group F1 follow-ups COMPLETE, pushed, wiki ingested. Gate round 1 fixes: G-7 + G-9
 `5392ee2` (`useTerm` trims and falls back on a blank term, P:8829; `landTermWizard` «gate G-7» seen red then green),
 G-1 .. G-6 `6f56b89` (five inventories in the guard row format, refs re-read over whole files, rows I-18 .. I-24 in
