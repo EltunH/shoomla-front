@@ -53,13 +53,19 @@
 
 ## RESUME HERE (next session)
 
-SESSION 31 (2026-11-15, in progress): group F1 gate round 1 fixes. G-7 + G-9 `5392ee2` (`useTerm` trims and falls
-back on a blank term, P:8829; test `landTermWizard` «gate G-7» seen red: heading «Yeni» / no «Seksiya» chip, then
-green 8/8; stray `orchardsOf` JSDoc removed). G-4 `docs/API_NEEDS.md`: AN-144 / AN-175 term rule, AN-183 `crewText`
-(AN-190), new AN-191 (timeline structure note with the term, P:13107, P:13116-13117; mock `src/mocks/parcelNotes.ts`
-still base words). G-5 correction in `docs/questions/followups-f1.md` (P:10732, not P:10496). G-1 / G-2 / G-3 / G-6:
-inventory drafts rewritten to the guard format (worker-deep). NEXT: check-inventory on the drafts, own re-run of the
-round 1 scripts after G-7 (`scripts/parity/gate-followups-f1/out-g7/`), gate round 2.
+SESSION 31 ENDED (2026-11-15): group F1 follow-ups COMPLETE, pushed, wiki ingested. Gate round 1 fixes: G-7 + G-9
+`5392ee2` (`useTerm` trims and falls back on a blank term, P:8829; `landTermWizard` «gate G-7» seen red then green),
+G-1 .. G-6 `6f56b89` (five inventories in the guard row format, refs re-read over whole files, rows I-18 .. I-24 in
+F1a2, AN-144 / AN-175 term rule, AN-183 `crewText`, new AN-191 structure note, question file correction P:10732).
+Own re-run after G-7 (`scripts/parity/gate-followups-f1/out-g7/`): land Şamaxı 1280 identical to round 1; the live
+scripts gave empty dumps under load, `sweep-lib.mjs` now waits for `networkidle`. Gate round 2 PASS 19:20-19:32
+(about 12 min; round 1 was 19 min); new nits G-10 (mock `??` without trim, unreachable, listed) and G-11 (closed:
+F1a2 I-25). Closing commit `d0eea66`: five inventories complete in `docs/inventory/`, `npm run guards` 106 ok; push
+with the pre-push hook: unit 1460/1460, e2e 42/42. NEXT: owner picks the next group. Recommended: registry parties
+AR-09 («Əlaqəli qeydlər» / «Mənbə» in party detail), AR-10 (delete dialog usage states), AR-03 («Bütün bağlar» merged
+read-only list) (`docs/inventory/drafts/A4-group-b-open-2026-11-15.md:27-29`, map `wiki/prototype/Registry Parties
+Logic.md`); alternative F2 term group (Q138 a: the other modules' 133 literal texts). Start with «Group run order»
+step 1 (inventories in the guard row format + `node scripts/check-inventory.mjs` on each draft).
 
 SESSION 30 ENDED (2026-11-15, context past half, clean point): group F1 step 3 DONE and committed (F1a2 `7e5082f`,
 test fix `f365e02`, F1a3 `b55c6e0`, F1b `8fe2390`, F1c `ef17b3a`); group gate ROUND 1 FAIL 18:39:45-18:58:17 (about

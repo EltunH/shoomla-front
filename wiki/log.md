@@ -1398,3 +1398,13 @@ Q131 b (exports only for roles that read the module), Q132 b (orchard own term i
   drawer open (not investigated).
 - Lessons: inventory refs must be re-read over the whole file after any later commit moves lines (G-19); a screen
   filter belongs to its own export type only (G-9); one text helper for one stored value (G-10).
+
+## [2026-11-15] build | Group F1 follow-ups complete (term sweep, crew text, Ziyan / stock scope)
+- Slices: F1a1 `fcb408b`, F1a2 `7e5082f` (+ `f365e02`), F1a3 `b55c6e0`, F1b `8fe2390` (AN-190), F1c `ef17b3a`; gate
+  fixes `5392ee2` (G-7 blank term, G-9) and `6f56b89` (G-1 .. G-6 docs, AN-191), closing `d0eea66`.
+- Gate `docs/inventory/gates/followups-f1.md`: round 1 fail 18:39:45-18:58:17 (about 19 min; nearly all documentation:
+  inventories not in the guard row format, stale refs, missing rows), round 2 pass 19:20-19:32 (about 12 min). Five
+  inventories complete. Push with the pre-push hook: verify (unit 1460/1460) + e2e 42/42.
+- Trial measure («Group run order», fifth group): two rounds, about 31 min for five slices.
+- Lessons: write inventories in the guard row format from the start and run `node scripts/check-inventory.mjs` on the
+  draft before the gate (G-1); fixed waits in live scripts give empty dumps under load: wait for `networkidle`.

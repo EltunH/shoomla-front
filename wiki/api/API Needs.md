@@ -400,3 +400,12 @@ readers follow owner Q131 b: a type only for the roles that read its module, oth
 - AN-156 (S3 B20c, LND-01): `type=kvartal&farmId?`; 14 columns, archived «arxiv», irrigation and tenure as the parcel
   detail reads them (Q133 a), «İcarə haqqı (₼/ha)» dropped without money (P:14236), the orchard's own term in the
   header and the name `agri-{term}-siyahisi-{date}.csv`, the base term under «Bütün bağlar» (Q132 b, Q137 open).
+
+## 2026-11-15 S3 group F1 follow-ups: term texts, crew text, scope
+
+- AN-190 (S3 F1b, mocked): `crewText` on every work entry read and on the timeline FIELD_WORK item (replaces the AN-183
+  `crew` list): one name «{name} {n} nəfər», several «{A} + {B} · {n} nəfər», `''` with no crew (P:14185, P:11043).
+- AN-191 (gate G-3, not mocked): the timeline structure note names the level-3 unit by the orchard's term («2 blok»,
+  «blok arası boşluq …»; P:13107, P:13116-13117); the mock `src/mocks/parcelNotes.ts` still writes «seksiya».
+- AN-144 / AN-175: the kvartal column header is the orchard's level-2 term («Kvartal» when unnamed or for «Bütün
+  bağlar»). Full rows in repo `docs/API_NEEDS.md`.

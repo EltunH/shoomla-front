@@ -650,6 +650,16 @@ Source: `FIELD_WORK_SPEC.md` 3.1, 3.2, 4.3, 5 (F-33, F-34), 8.2; `docs/design/VI
 Source: `docs/API_NEEDS.md`, `MORNING_QUESTIONS.md` Q21-Q24, Q134, Q137, `FIELD_WORK_SPEC.md` 10, `progress.md` 15b,
 `findings.md` 2026-11-15.
 
+## Group F1 follow-ups (2026-11-15)
+
+- Journal head, orchard filter, search placeholder, split notes, grouped detail line and the `fw` file header carry
+  the orchard term (F1a3 `b55c6e0`, AN-144 term rule). BRİQADA, search, complete / cancel meta and the kvartal timeline
+  show the stored crew text «A + B · n nəfər» (F1b `8fe2390`, AN-190); a line with no crew shows nothing (P:10732,
+  no «Sahə işi» fallback).
+- Ziyan and stock mock reads follow the user's orchards (`heldFarmsOf`, F1c `ef17b3a`); other finance reads later
+  (Q139 a). Still open: G-13 (tabel month from another module), the double preview request (StrictMode dev only).
+- Inventories `docs/inventory/fieldwork-term-texts-f1a3.md`, `fieldwork-crew-text-f1b.md`, `scope-ziyan-stock-f1c.md`.
+
 ## Tests
 
 - `src/test/fieldWork.test.tsx` (9): journal pending first with backend wage figures; status filter goes to the

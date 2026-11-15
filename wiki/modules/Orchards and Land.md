@@ -617,6 +617,17 @@ Source: `docs/design/VISUAL_DIFF.md`, `docs/design/LAND_SPEC.md` section 5.
 
 Source: `docs/API_NEEDS.md`, `docs/design/LAND_SPEC.md` section 7.
 
+## Group F1 follow-ups (2026-11-15)
+
+- Every literal «kvartal» / «seksiya» text of the land screens now carries the orchard's own term with no case ending
+  (owner Q128, Q134 a, Q140 a): create / edit wizard (F1a1 `fcb408b`), list subtitle, empty card, detail, row card,
+  sort finder, impact dialog, plantings season card (F1a2 `7e5082f`). Helper `termVars(useTerm())`; `useTerm` falls
+  back to the base term on a blank name, as P:8829 (gate G-7, `5392ee2`). «Bütün bağlar» uses the base term (Q137 a).
+- Left for group F2 (Q138 a): row card material block (`materials.rowShare.*`), shell search, plantings KPI / list
+  texts. The timeline structure note is a backend text: AN-191 ([[API Needs]]).
+- Inventories `docs/inventory/land-term-wizard-f1a1.md`, `land-term-list-f1a2.md`; gate
+  `docs/inventory/gates/followups-f1.md` round 2 pass.
+
 ## Tests
 
 - `src/test/land.test.tsx` (32): list, detail, archive, tenure, and the wizard (create walk, preview texts, Escape

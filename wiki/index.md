@@ -10,6 +10,12 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
+**Latest (2026-11-15, session 31): group F1 follow-ups COMPLETE.** Land and field-work texts carry the orchard term
+with no case ending, journal BRİQADA = stored crew text (AN-190), Ziyan / stock mock scope ([[Orchards and Land]],
+[[Field Work]]). Gate followups-f1: round 1 19 min, round 2 pass 12 min; pushed with verify 1460/1460 and e2e 42/42.
+NEXT: the owner picks the next group: registry parties (AR-09, AR-10, AR-03) or F2 term group (Q138: the other
+modules' 133 literal texts); see repo `progress.md` «RESUME HERE».
+
 **Owner decision 2026-11-15: next group = the recommended follow-up group F1** (F1a Q134 term sweep incl. field work, F1b journal crew text, F1c Ziyan / stock mock scope). Next session: «Group run order» steps 1-2 (inventories + live runs, question file `docs/questions/followups-f1.md`). Details: `progress.md` «RESUME HERE».
 
 **Latest (2026-11-15, session 28): group B19 + B20 + B17r COMPLETE.** Field work: detail «Səhər yazan» /
