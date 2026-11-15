@@ -1,0 +1,76 @@
+== docs/inventory/drafts/registry-detail-rp1.md
+I-3 src/features/registry/components/PartyDetailDialog.tsx:61 -> <div className="mt-3 border-t border-divider pt-[10px]">
+I-4 src/features/registry/components/PartyDetailDialog.tsx:70 -> <div key={key} className="grid grid-cols-[130px_1fr] gap-[14px] py-[6px]">
+I-5 src/features/registry/components/PartyDetailDialog.tsx:57 -> ? t('registry.related.count', { n: count, amount: formatMoney(amount) })
+I-5 src/features/registry/components/PartyDetailDialog.tsx:31 -> const RELATED = {
+I-6 src/features/registry/components/PartyDetailDialog.tsx:50 -> if (key === 'openCredit') {
+I-7 src/features/registry/components/PartyDetailDialog.tsx:57 -> ? t('registry.related.count', { n: count, amount: formatMoney(amount) })
+I-8 src/features/registry/components/PartyDetailDialog.tsx:33 -> SUPPLIER: ['purchases', 'expenses', 'paymentsOut'],
+I-8 src/features/registry/components/PartyDetailDialog.tsx:57 -> ? t('registry.related.count', { n: count, amount: formatMoney(amount) })
+I-9 src/features/registry/components/PartyDetailDialog.tsx:57 -> ? t('registry.related.count', { n: count, amount: formatMoney(amount) })
+I-10 src/features/registry/components/PartyDetailDialog.tsx:57 -> ? t('registry.related.count', { n: count, amount: formatMoney(amount) })
+I-11 src/features/registry/components/PartyDetailDialog.tsx:57 -> ? t('registry.related.count', { n: count, amount: formatMoney(amount) })
+I-12 src/mocks/handlers/parties.ts:87 -> });
+I-13 src/features/registry/api/partiesApi.ts:42 -> apiRequest('/parties', partySchema, { method: 'POST', body }),
+I-13 src/features/registry/schemas.ts:41 -> export const partySummarySchema = z.object({
+I-14 src/mocks/handlers/parties.ts:87 -> });
+I-15 src/features/registry/components/PartyDetailDialog.tsx:49 -> if (!query.data) return <Skeleton className="h-4 w-24" />;
+I-15 src/features/registry/components/PartyDetailDialog.tsx:66 -> <ErrorState error={query.error} onRetry={() => void query.refetch()} />
+I-16 src/features/registry/components/PartyDetailDialog.tsx:46 -> staleTime: 0,
+I-17 src/features/registry/components/PartyDetailDialog.tsx:101 -> title={party.name}
+I-18 src/features/registry/components/PartyDetailDialog.tsx:70 -> <div key={key} className="grid grid-cols-[130px_1fr] gap-[14px] py-[6px]">
+I-19 src/shared/i18n/locales/az.json:250 -> "IMPORT": "import"
+I-20 src/mocks/finance.ts:429 -> partyId: 'pty-c-01',
+I-20 src/mocks/finance.ts:450 -> docNo: 'GS-002',
+I-21 src/features/registry/components/PartyDetailDialog.tsx:108 -> variant="dangerOutline"
+== docs/inventory/drafts/registry-delete-rp2.md
+I-1 src/features/registry/api/partiesApi.ts:49 -> }),
+I-1 src/features/registry/schemas.ts:55 -> export const partyDeleteImpactSchema = z.object({
+I-1 src/features/registry/components/DeletePartyDialog.tsx:38 -> onDeleted,
+I-2 src/features/registry/components/DeletePartyDialog.tsx:83 -> <ErrorState error={impact.error} onRetry={() => void impact.refetch()} />
+I-3 src/features/registry/components/DeletePartyDialog.tsx:69 -> confirmLabel={t('common.actions.delete')}
+I-4 src/features/registry/components/DeletePartyDialog.tsx:93 -> />
+I-5 src/features/registry/components/DeletePartyDialog.tsx:94 -> </p>
+I-5 src/mocks/handlers/parties.ts:145 -> };
+I-6 src/features/registry/components/DeletePartyDialog.tsx:97 -> <Callout tone="warning" iconClassName="text-warning-accent">
+I-7 src/features/registry/components/DeletePartyDialog.tsx:83 -> <ErrorState error={impact.error} onRetry={() => void impact.refetch()} />
+I-8 src/features/registry/components/DeletePartyDialog.tsx:99 -> </Callout>
+I-9 src/features/registry/components/DeletePartyDialog.tsx:74 -> >
+I-10 src/features/registry/components/DeletePartyDialog.tsx:69 -> confirmLabel={t('common.actions.delete')}
+I-10 src/features/registry/components/DeletePartyDialog.tsx:79 -> components={{ strong: <strong /> }}
+I-10 src/features/registry/components/DeletePartyDialog.tsx:81 -> </p>
+I-11 src/features/registry/components/DeletePartyDialog.tsx:20 -> const refusedBalance = (error: unknown) =>
+I-12 src/mocks/handlers/parties.ts:83 -> 
+I-12 src/mocks/handlers/parties.ts:145 -> };
+I-12 src/mocks/handlers/parties.ts:165 -> if (denied) return denied;
+I-13 src/mocks/handlers/parties.ts:200 -> const q = params.get('q') ?? '';
+I-14 src/mocks/handlers/parties.ts:267 -> if (current.updatedAt !== body.data.updatedAt) {
+I-15 src/features/registry/components/DeletePartyDialog.tsx:52 -> 
+I-16 src/shared/ui/ConfirmDialog.tsx:46 -> const inFlight = useInFlight();
+I-17 src/features/registry/components/DeletePartyDialog.tsx:61 -> },
+I-18 src/features/registry/components/DeletePartyDialog.tsx:61 -> },
+I-19 src/shared/i18n/locales/az.json:235 -> "what": {
+I-20 src/mocks/browser.ts:78 -> function seedDemoRegistryStates() {
+== docs/inventory/drafts/registry-allfarms-rp3.md
+I-1 src/features/registry/api/partiesApi.ts:32 -> ...(farmId ? { farmId } : {}),
+I-1 src/mocks/handlers/parties.ts:192 -> const farms = farmId ? (asked ? [asked] : []) : (heldFarmsOf(request) ?? []);
+I-2 src/features/registry/components/PartiesView.tsx:86 -> <Callout className="mb-3 border-hairline text-label">
+I-3 src/mocks/handlers/parties.ts:69 -> function matches(party: Party, q: string, farmName: string | null) {
+I-4 src/features/registry/components/PartiesView.tsx:47 -> setSearchParams(value ? { q: value } : {}, { replace: true });
+I-5 src/features/registry/components/PartyTable.tsx:63 -> {head('note', t('registry.columns.note'))}
+I-6 src/features/registry/components/PartyTable.tsx:84 -> {truncate(nameOf(party))}
+I-6 src/features/registry/components/PartiesView.tsx:41 -> const nameOf = (party: Party) =>
+I-7 src/mocks/handlers/parties.ts:215 -> : order.indexOf(a.farmId) - order.indexOf(b.farmId),
+I-8 src/features/registry/components/PartyBalance.tsx:1 -> import { useTranslation } from 'react-i18next';
+I-8 src/mocks/handlers/parties.ts:153 -> const { balance, live } = ledgerOf(party);
+I-9 src/features/registry/components/PartyTable.tsx:76 -> <Tr key={party.id} isDimmed={canWrite && !party.active}>
+I-10 src/features/registry/components/PartiesView.tsx:126 -> farmName={dialogs.state.kind === 'detail' ? farmName(dialogs.state.party.farmId) : ''}
+I-11 src/mocks/handlers/parties.ts:87 -> });
+I-12 src/features/registry/components/PartiesView.tsx:72 -> {canWrite && (
+I-14 src/features/registry/components/PartyCardList.tsx:49 -> {truncate(nameOf(party))}
+I-15 src/features/registry/components/PartiesView.tsx:82 -> {isViewOnlyRole && <Callout className="mb-[14px]">{t('common.readOnlyRole')}</Callout>}
+I-16 src/features/registry/api/usePartiesQuery.ts:13 -> queryKey: partyKeys.list(farmId ?? ALL_FARMS_KEY, filter),
+I-17 src/features/registry/components/PartyList.tsx:85 -> title={t(isSearching ? 'registry.noMatches' : 'registry.empty')}
+I-18 src/mocks/fixtures.ts:282 -> id: 'pty-c-07',
+I-19 src/shared/i18n/locales/az.json:268 -> "allFarmsBanner": "<strong>Bütün bağlar — yalnız baxış.</strong> Bu siyahı hər bağın öz qeydlərindən birləşib.
+I-20 src/mocks/handlers/parties.ts:192 -> const farms = farmId ? (asked ? [asked] : []) : (heldFarmsOf(request) ?? []);

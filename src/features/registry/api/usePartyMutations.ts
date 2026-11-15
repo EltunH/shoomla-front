@@ -1,10 +1,15 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { CreatePartyRequest, UpdatePartyRequest } from '../types';
-import { partiesApi, partyKeys } from './partiesApi';
+import { ALL_FARMS_KEY, partiesApi, partyKeys } from './partiesApi';
 
 function useInvalidateParties(farmId: string) {
   const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: partyKeys.lists(farmId) });
+  // The orchard's lists and the merged «Bütün bağlar» lists that show the same party (gate G-11).
+  return () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: partyKeys.lists(farmId) }),
+      queryClient.invalidateQueries({ queryKey: partyKeys.lists(ALL_FARMS_KEY) }),
+    ]);
 }
 
 export function useCreatePartyMutation(farmId: string) {

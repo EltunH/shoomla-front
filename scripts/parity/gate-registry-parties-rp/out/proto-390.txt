@@ -1,0 +1,16 @@
+user: sahib (default)
+A Müştərilər head: ["Müştərilər","Reyestr · 16 qeyd","İmport","İxrac","Bölmə","Müştərilər"]
+A Müştərilər cards: ["Bakı Marketləri ASC · Test / Hüquqi · +994 12 555 10 20 / — hərəkət yoxdur / Aktiv | 340x88 | op 1","Bakı Marketləri ASC · Quba Bağı / Hüquqi · +994 12 555 10 20 / −52 399 ₼ / Aktiv | 340x88 | op 1","Aaf Meyvə MMC · Quba Bağı / Hüquqi · +994 12 408 77 33 / −35 197 ₼ / Aktiv | 340x88 | op 1","Şərab Zavodu №2 · Quba Bağı / Hüquqi · +994 50 333 44 55 / 0 ₼ / Aktiv | 340x90 | op 1"]
+A banner: {"box":{"box":"362x1877","font":"16px/400/normal","color":"rgb(15, 23, 42)","bg":"rgba(0, 0, 0, 0)","border":"0px none rgb(15, 23, 42)","radius":"0px","pad":"0px 0px 0px 0px","margin":"0px 0px","cursor":"auto","opacity":"1"},"text":{"box":"312x54","font":"12px/400/18px","color":"rgb(100, 116, 139)","bg":"rgba(0, 0, 0, 0)","border":"0px none rgb(100, 116, 139)","radius":"0px","pad":"0px 0px 0px 0px","margin":"0px 0px","cursor":"auto","opacity":"1"},"b":{"box":"166x15","font":"12px/700/18px","color":"rgb(100, 116, 139)","bg":"rgba(0, 0, 0, 0)","border":"0px none rgb(100, 116, 139)","radius":"0px","pad":"0px 0px 0px 0px","margin":"0px 0px","cursor":"auto","opacity":"1"},"icon":{"box":"14x14","font":"16px/400/normal","color":"rgb(148, 163, 184)","bg":"rgba(0, 0, 0, 0)","border":"0px none rgb(148, 163, 184)","radius":"0px","pad":"0px 0px 0px 0px","margin":"1px 0px","cursor":"auto","opacity":"1"}}
+A search «test»: {"sub":"Reyestr · 16 qeyd","rows":[],"cards":16}
+A search «şamaxı»: {"sub":"Reyestr · 16 qeyd","rows":[],"cards":16}
+A search «Şamaxı»: {"sub":"Reyestr · 16 qeyd","rows":[],"cards":16}
+A search «hərəkət»: {"sub":"Reyestr · 16 qeyd","rows":[],"cards":16}
+A search «hüquqi»: {"sub":"Reyestr · 16 qeyd","rows":[],"cards":16}
+A search «52 399»: {"sub":"Reyestr · 16 qeyd","rows":[],"cards":16}
+A search «quba»: {"sub":"Reyestr · 16 qeyd","rows":[],"cards":16}
+A Təchizatçılar head: ["Təchizatçılar","Reyestr · 16 qeyd","İmport","İxrac","Bölmə","Müştərilər"]
+A Təchizatçılar cards: ["AgroKimya MMC · Quba Bağı / Dərman/gübrə · +994 12 447 00 12 / 6 030 ₼ / Aktiv | 340x88 | op 1","Yara Azerbaijan · Quba Bağı / Gübrə · +994 12 310 55 66 / −25 ₼ / Aktiv | 340x88 | op 1","Damla Suvarma MMC · Quba Bağı / Texnika · +994 55 700 33 21 / −1 ₼ / Aktiv | 340x88 | op 1","Box Pak MMC · Quba Bağı / Qablaşdırma · +994 50 600 12 34 / −91 ₼ / Aktiv | 340x88 | op 1"]
+A Torpaq sahibləri head: ["Torpaq sahibləri","Reyestr · 4 qeyd","İmport","İxrac","Bölmə","Müştərilər"]
+A Torpaq sahibləri cards: ["dsfersefewdfw · Quba Bağı / Aktiv | 340x71 | op 1","QA-S Torpaq sahibi Kamal Əliyev · QA-SEZON / Aktiv | 340x88 | op 1","QA-S Torpaq sahibi Bələdiyyə · QA-SEZON / Aktiv | 340x71 | op 1","QA-S Torpaq sahibi Səbinə Quliyeva · QA-SEZON / Aktiv | 340x88 | op 1"]
+overflow: 390/390

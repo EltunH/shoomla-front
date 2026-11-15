@@ -1371,3 +1371,10 @@ proto|app [width]`).
   related records counted for the party itself on its own orchard (default a; the prototype counts by name over the
   farm filter, P:9843-9845); Q144 landowner delete lead «Torpaq sahibləri siyahısından» (default a; prototype
   «Təchizatçılar», P:9704). ANSWERED 2026-11-15 (owner: «defaultlari secdim»): Q141 b, Q142 a, Q143 a, Q144 a.
+
+### Q145 - «Bütün bağlar» phone card of an inactive party: «Aktiv» or «Deaktiv»
+
+- Added 2026-11-15 (session 32, gate registry-parties-rp G-19). On a phone in «Bütün bağlar» the prototype card of a
+  switched-off party says «Aktiv» (live measure of the gate); the app says «Deaktiv», as the party's real status and as
+  the orchard view. Choices: a) keep «Deaktiv» (the true status); b) «Aktiv» as the prototype. Default: a (built). Row:
+  inventory registry-allfarms-rp3 I-14.

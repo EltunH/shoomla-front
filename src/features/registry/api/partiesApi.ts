@@ -7,6 +7,9 @@ export const PAGE_SIZE = 20; // backend default page size (PLAN-registry: 20 / m
 /** `sort: 'name'` (AN-7): the landowner pickers list by name (P:7676); lists keep the creation order. */
 export type PartyListFilter = { type: PartyType; q: string; sort?: 'name' };
 
+/** The key of the «Bütün bağlar» lists; a farm key is a farm id, so it cannot clash (AN-5). */
+export const ALL_FARMS_KEY = 'all';
+
 export const partyKeys = {
   all: ['parties'] as const,
   // The farm is part of every key, so switching orchard refetches instead of showing another farm's rows.

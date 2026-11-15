@@ -53,18 +53,21 @@
 
 ## RESUME HERE (next session)
 
-SESSION 32 (2026-11-15): group RP registry parties (AR-09, AR-10, AR-03), «Group run order» steps 1-2 DONE, waiting for
-the owner. Live prototype runs with the owner data (`scripts/parity/registry-parties-g/proto-run.mjs` 1280 / 390,
-`proto-allfarms-search.mjs`; out in `out/`): every Quba party's detail and «Sil» dialog (blocked 7, warn 4, free 2; the
-landowner detail seen live for the first time: «Kateqoriya —», «Mənbə istifadəçi əlavəsi»), «Bütün bağlar» lists (16 /
-16 / 4 rows «{name} · {farm}», no STATUS, search also matches the farm label, relations counted by name over all farms).
-Drafts in the guard row format, each clean under `node scripts/check-inventory.mjs` but for the draft / gate lines:
-`docs/inventory/drafts/registry-detail-rp1.md`, `registry-delete-rp2.md`, `registry-allfarms-rp3.md` (20 rows each).
-Question file `docs/questions/registry-parties.md` Q141 .. Q144 (Azerbaijani, defaults b / a / a / a); no older question
-is open. Found: the mock party list balance is a static fixture that never moves with a payment (RP2 I-13 moves it onto
-the ledger). NEXT: read the owner's answers, then build RP1, RP2, RP3 (tests red first, own live run 1280 / 390 with an
-app script `scripts/parity/registry-parties-g/app-run.mjs`), one e2e, one group gate `docs/inventory/gates/
-registry-parties-rp.md`, one push, one wiki ingest.
+SESSION 32 (2026-11-15): group RP registry parties (AR-09, AR-10, AR-03). Owner answered «defaultlari secdim» (Q141 b,
+Q142 a, Q143 a, Q144 a). Built, each with tests seen red first and its own live run at 1280 / 390
+(`scripts/parity/registry-parties-g/app-run.mjs`, out in `out/app-rp*-*.txt`):
+
+- RP1 `cefe4fa`: detail «Mənbə» (`source`), «Əlaqəli qeydlər — canlı» from `GET /parties/{id}/summary` (AN-3, own
+  orchard), no landowner «Kateqoriya», detail «Sil» #dc2626. Tests `src/test/registryDetailRp1.test.tsx` (9).
+- RP2 `eaf1266`: «Silinsin?» blocked (amount) / warn (count) / free from `GET /parties/{id}/delete-impact` (AN-4); the
+  mock list balance, impact and delete refusal read the party ledger (AN-2), dev seed sale for the warn state. Tests
+  `registryDeleteRp2.test.tsx` (11). Note: lint-staged failed once with «Failed to restore unstaged changes» while
+  line-ending-only files were dirty; the work stayed, the second commit went through.
+- RP3 `39b6091`: «Bütün bağlar» merged read-only lists «{name} · {orchard}» (AN-5), banner, search on the orchard name,
+  dimming only in an actionable list. Tests `registryAllFarmsRp3.test.tsx` (9).
+  Full unit run 1487 + the fixed banner test (29/29 registry files re-run), e2e by hand 42/42. Group gate round 1 started
+  21:04 (`docs/inventory/gates/registry-parties-rp.md`). NEXT: read the gate, fix with red/green tests, round 2 (only
+  the fixes), move the three drafts to `docs/inventory/` as complete, one push, wiki ingest, report with gate times.
 
 SESSION 31 ENDED (2026-11-15): group F1 follow-ups COMPLETE, pushed, wiki ingested. Gate round 1 fixes: G-7 + G-9
 `5392ee2` (`useTerm` trims and falls back on a blank term, P:8829; `landTermWizard` «gate G-7» seen red then green),

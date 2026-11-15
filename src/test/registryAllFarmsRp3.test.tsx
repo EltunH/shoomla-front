@@ -140,8 +140,8 @@ test('I-15: a Viewer gets the list and both banners', async () => {
   ).toBeInTheDocument();
 });
 
-test('I-2: the banner box is the prototype frame: 12px text, #eef2f6 border (P:2683-2686)', async () => {
+test('I-2: the banner box is the prototype frame: 12px text, #eef2f6 border (P:2683-2686; gate G-13)', async () => {
   signInAs('sahib@shoomla.az');
   renderApp(ROUTES.registryTab('customers'));
-  expect(await banner()).toHaveClass('text-label', 'border-hairline');
+  expect(await banner()).toHaveClass('text-label', 'border-[#eef2f6]');
 });

@@ -1,0 +1,2 @@
+receivable: ["Bakı Marketləri ASC | son hərəkət 02.10.2026 · 90+ gün | 12 100 ₼ | Ödəniş al","Aaf Meyvə MMC | son hərəkət 26.09.2026 · 90+ gün | 8 000 ₼ | Ödəniş al"]
+payable: ["AgroKimya MMC | Təchizatçı | son ödəniş 06.10.2026 | 6 390 ₼","Box Pak MMC | Təchizatçı | son ödəniş 15.09.2026 | 1 200 ₼","Yara Azerbaijan | Təchizatçı | son ödəniş 15.09.2026 | 600 ₼"]

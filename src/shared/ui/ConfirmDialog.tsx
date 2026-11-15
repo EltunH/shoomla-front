@@ -21,6 +21,8 @@ type ConfirmDialogProps = {
   icon?: ReactNode;
   /** `primary` for a confirm that restores rather than removes (e.g. back from the archive). */
   tone?: 'danger' | 'primary';
+  /** false: Escape and an outside click keep it open, like a prototype dialog without an overlay handler. */
+  dismissible?: boolean;
 };
 
 /**
@@ -40,6 +42,7 @@ export function ConfirmDialog({
   isBlocked = false,
   icon,
   tone = 'danger',
+  dismissible = true,
 }: ConfirmDialogProps) {
   const { t } = useTranslation();
   const TileIcon = tone === 'danger' ? Trash2 : Check;
@@ -49,6 +52,7 @@ export function ConfirmDialog({
     <Modal
       open={open}
       onOpenChange={(next) => !busy && onOpenChange(next)}
+      dismissible={dismissible}
       width="wide"
       variant="confirm"
       title={title}

@@ -1,8 +1,5 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { partiesApi, partyKeys, type PartyListFilter } from './partiesApi';
-
-/** All orchards («Bütün bağlar») under one key; a party key is a farm id, so this one cannot clash. */
-const ALL_FARMS_KEY = 'all';
+import { ALL_FARMS_KEY, partiesApi, partyKeys, type PartyListFilter } from './partiesApi';
 
 /**
  * Paged party list of one farm, or of every orchard of the user when `farmId` is null («Bütün bağlar», AN-5); "load

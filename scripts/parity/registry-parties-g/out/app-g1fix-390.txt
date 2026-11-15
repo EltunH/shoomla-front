@@ -1,0 +1,15 @@
+L customers head: ["Müştərilər","","Reyestr · 4 qeyd","","İmport","Tezliklə"]
+L customers rows: ["Bakı Marketləri ASC","Aaf Meyvə MMC","Fermer Kooperativi","Araz Market ASC"]
+A customers head: ["Müştərilər","","Reyestr · 7 qeyd","","İmport","Tezliklə","İxrac","Tezliklə","Bölmə","Müştərilər","Təchizatçılar","Torpaq sahibləri","Bütün bağlar — yalnız baxış. Bu siyahı hər bağın öz qeydlərindən birləşib. Əlavə etmək, redaktə və ya import üçün yuxarıdan bağ seçin.","Bakı Marketləri ASC · Quba Bağı"]
+A customers rows: ["Bakı Marketləri ASC · Quba Bağı","Aaf Meyvə MMC · Quba Bağı","Fermer Kooperativi · Quba Bağı","Araz Market ASC · Quba Bağı","Şərab Zavodu №2 · Şamaxı Bağı","Gənclik Şərab MMC · Şamaxı Bağı","Bakı Marketləri ASC · Şamaxı Bağı"]
+overflow customers: 390/390
+L suppliers head: ["Təchizatçılar","","Reyestr · 3 qeyd","","İmport","Tezliklə"]
+L suppliers rows: ["AgroKimya MMC","Yara Azerbaijan","Box Pak MMC"]
+A suppliers head: ["Təchizatçılar","","Reyestr · 3 qeyd","","İmport","Tezliklə","İxrac","Tezliklə","Bölmə","Müştərilər","Təchizatçılar","Torpaq sahibləri","Bütün bağlar — yalnız baxış. Bu siyahı hər bağın öz qeydlərindən birləşib. Əlavə etmək, redaktə və ya import üçün yuxarıdan bağ seçin.","AgroKimya MMC · Quba Bağı"]
+A suppliers rows: ["AgroKimya MMC · Quba Bağı","Yara Azerbaijan · Quba Bağı","Box Pak MMC · Quba Bağı"]
+overflow suppliers: 390/390
+L landowners head: ["Torpaq sahibləri","","Reyestr · 1 qeyd","","İmport","Tezliklə"]
+L landowners rows: ["Quba Bələdiyyəsi"]
+A landowners head: ["Torpaq sahibləri","","Reyestr · 3 qeyd","","İmport","Tezliklə","İxrac","Tezliklə","Bölmə","Müştərilər","Təchizatçılar","Torpaq sahibləri","Bütün bağlar — yalnız baxış. Bu siyahı hər bağın öz qeydlərindən birləşib. Əlavə etmək, redaktə və ya import üçün yuxarıdan bağ seçin.","Quba Bələdiyyəsi · Quba Bağı"]
+A landowners rows: ["Quba Bələdiyyəsi · Quba Bağı","Şamaxı Bələdiyyəsi · Şamaxı Bağı","Vüqar Nəsibov · Şamaxı Bağı"]
+overflow landowners: 390/390

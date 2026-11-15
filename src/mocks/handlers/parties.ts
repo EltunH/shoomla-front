@@ -187,12 +187,12 @@ export const partiesHandlers = [
     );
     if (denied) return denied;
     const farmId = params.get('farmId');
-    // No farm = «Bütün bağlar»: every orchard the user holds, in their order (AN-5, P:9627, P:9803).
+    // No farm = «Bütün bağlar»: every orchard the user holds (AN-5, P:9627, P:9803).
     const asked = USERS.flatMap((user) => user.farms).find((farm) => farm.id === farmId);
     const farms = farmId ? (asked ? [asked] : []) : (heldFarmsOf(request) ?? []);
     // Every demo farm, also the ones outside FARMS (yeni@ Test Bağı, sezon@ orchards): an empty registry, not a 404.
     if (farmId && farms.length === 0) return apiError(404, 'NOT_FOUND', 'Farm not found');
-    const order = farms.map((farm) => farm.id);
+    const held = farms.map((farm) => farm.id);
     const labelOf = (id: string) =>
       farmId ? null : (farms.find((farm) => farm.id === id)?.name ?? null);
 
@@ -203,17 +203,13 @@ export const partiesHandlers = [
     const rows = db.parties
       .filter(
         (party) =>
-          order.includes(party.farmId) &&
+          held.includes(party.farmId) &&
           (!type || party.type === type) &&
           matches(party, q, labelOf(party.farmId)),
       )
-      // `sort=name` (AN-7, the landowner pickers); none: orchard order, then the creation order (a new party comes last;
-      // gate R1 G-6).
-      .toSorted((a, b) =>
-        params.get('sort') === 'name'
-          ? a.name.localeCompare(b.name, 'az')
-          : order.indexOf(a.farmId) - order.indexOf(b.farmId),
-      );
+      // `sort=name` (AN-7, the landowner pickers); none: the creation order, also across orchards in «Bütün bağlar»
+      // (a new party comes last; gate R1 G-6, gate RP G-14, P:9789-9806).
+      .toSorted((a, b) => (params.get('sort') === 'name' ? a.name.localeCompare(b.name, 'az') : 0));
     const start = (pageNumber - 1) * limit;
     return page(rows.slice(start, start + limit).map(served), {
       page: pageNumber,

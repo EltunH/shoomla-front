@@ -40,7 +40,8 @@ export function PartyCardList({ parties, canWrite, nameOf, onOpen, onEdit }: Par
             key={party.id}
             className={cn(
               'flex flex-col gap-2 rounded-card-sm border border-border bg-surface px-[14px] py-3',
-              !party.active && 'opacity-60',
+              // Dimmed only in an actionable list, like the table (P:10053, P:10067-10068; gate G-12).
+              canWrite && !party.active && 'opacity-60',
             )}
           >
             <div className="flex items-start justify-between gap-3">

@@ -55,7 +55,8 @@ export function PartiesView({ type }: { type: PartyType }) {
         actions={
           <>
             {/* İmport / İxrac wait for the backend (owner answers Q11, Q17): visible, disabled. */}
-            {canWrite && (
+            {/* The prototype keeps «İmport» in «Bütün bağlar» (P:2675-2681, gate G-15): the role decides, not the orchard. */}
+            {roleCanWrite && (
               <ComingSoon className="*:flex-1">
                 <Button variant="secondary" disabled>
                   <FileInput aria-hidden className="size-[15px]" />
@@ -83,11 +84,11 @@ export function PartiesView({ type }: { type: PartyType }) {
       {/* «Bütün bağlar» is view only: the merged list of every orchard (owner OQ-2 c, P:2682-2687). */}
       {farm === null && (
         // Banner frame P:2683-2686: 12px text, #eef2f6 border (the hairline token).
-        <Callout className="mb-3 border-hairline text-label">
-          <Trans
-            i18nKey="registry.allFarmsBanner"
-            components={{ strong: <strong className="text-ink-2" /> }}
-          />
+        <Callout
+          className="mb-3 border-[#eef2f6] text-label leading-[18px]"
+          iconClassName="text-subtle"
+        >
+          <Trans i18nKey="registry.allFarmsBanner" components={{ strong: <strong /> }} />
         </Callout>
       )}
       <Card>

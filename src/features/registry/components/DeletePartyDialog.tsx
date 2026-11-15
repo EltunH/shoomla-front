@@ -69,6 +69,8 @@ function DeleteParty({
       confirmLabel={t('common.actions.delete')}
       onConfirm={handleConfirm}
       isPending={remove.isPending}
+      // The prototype overlay has no handler: Escape and an outside click keep it (P:4108, gate G-7).
+      dismissible={false}
       // Unknown impact (loading, failed) or an open balance: nothing to confirm yet (P:9677).
       isBlocked={!impact.data || isOpenBalance}
     >
@@ -84,7 +86,7 @@ function DeleteParty({
       ) : !impact.data && refused === null ? (
         <Skeleton className="h-5" />
       ) : isOpenBalance ? (
-        <Callout tone="danger" iconClassName="text-danger">
+        <Callout tone="danger" iconClassName="text-danger" className="leading-[1.55]">
           <p>
             <Trans
               i18nKey="registry.delete.blocked"
@@ -94,7 +96,7 @@ function DeleteParty({
           </p>
         </Callout>
       ) : linked > 0 ? (
-        <Callout tone="warning" iconClassName="text-warning-accent">
+        <Callout tone="warning" iconClassName="text-warning-accent" className="leading-[1.55]">
           {t('registry.delete.warn', { n: linked, what: t(`registry.delete.what.${party.type}`) })}
         </Callout>
       ) : (

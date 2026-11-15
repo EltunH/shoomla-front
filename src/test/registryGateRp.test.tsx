@@ -1,0 +1,107 @@
+// Gate registry-parties-rp round 1 fixes (docs/inventory/gates/registry-parties-rp.md): each finding's behaviour, seen
+// red before its fix.
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import i18n from 'i18next';
+import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
+import { db } from '@/mocks/db';
+import { ROUTES } from '@/shared/config/routes';
+import { renderApp, signInAs } from './renderApp';
+
+const t = i18n.t.bind(i18n);
+const allFarms = () =>
+  act(() => {
+    useFarmScopeStore.setState({ selection: 'all' });
+  });
+const oneFarm = (id: string) =>
+  act(() => {
+    useFarmScopeStore.setState({ selection: id });
+  });
+const rowNames = () =>
+  within(screen.getByRole('table'))
+    .getAllByRole('row')
+    .slice(1)
+    .map((row) => within(row).getAllByRole('cell')[0]?.textContent);
+
+test('G-7: Escape and an outside click keep «Silinsin?» open (P:4108)', async () => {
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(ROUTES.registryTab('customers'));
+  await user.click(
+    within(await screen.findByRole('table')).getByRole('button', { name: 'Araz Market ASC' }),
+  );
+  const detail = await screen.findByRole('dialog', { name: 'Araz Market ASC' });
+  await user.click(within(detail).getByRole('button', { name: t('common.actions.delete') }));
+  await screen.findByRole('dialog', { name: t('registry.delete.title') });
+  await user.keyboard('{Escape}');
+  expect(screen.getByRole('dialog', { name: t('registry.delete.title') })).toBeInTheDocument();
+  // Radix sets `pointer-events: none` outside the dialog, so the outside press is a raw pointer-down on the page.
+  fireEvent.pointerDown(document.body);
+  expect(screen.getByRole('dialog', { name: t('registry.delete.title') })).toBeInTheDocument();
+});
+
+test('G-11: a delete in one orchard reaches the cached «Bütün bağlar» list', async () => {
+  signInAs('sahib@shoomla.az');
+  allFarms();
+  const { user } = renderApp(ROUTES.registryTab('customers'));
+  await screen.findByRole('button', { name: 'Araz Market ASC · Quba Bağı' });
+  oneFarm('f1');
+  await user.click(
+    await within(await screen.findByRole('table')).findByRole('button', {
+      name: 'Araz Market ASC',
+    }),
+  );
+  const detail = await screen.findByRole('dialog', { name: 'Araz Market ASC' });
+  await user.click(within(detail).getByRole('button', { name: t('common.actions.delete') }));
+  const confirm = within(
+    await screen.findByRole('dialog', { name: t('registry.delete.title') }),
+  ).getByRole('button', { name: t('common.actions.delete') });
+  await waitFor(() => expect(confirm).toBeEnabled());
+  await user.click(confirm);
+  await screen.findByText(t('registry.toast.deleted', { name: 'Araz Market ASC' }));
+  allFarms();
+  await waitFor(() => expect(rowNames()).not.toContain('Araz Market ASC · Quba Bağı'));
+});
+
+test('G-12: an inactive party card is not dimmed in «Bütün bağlar» (P:10067-10068)', async () => {
+  db.parties = db.parties.map((party) =>
+    party.id === 'pty-c-06' ? { ...party, active: false } : party,
+  );
+  signInAs('sahib@shoomla.az');
+  allFarms();
+  renderApp(ROUTES.registryTab('customers'));
+  const card = (await screen.findAllByText('Araz Market ASC · Quba Bağı'))
+    .map((node) => node.closest('li'))
+    .find(Boolean);
+  expect(card).toBeTruthy();
+  expect(card).not.toHaveClass('opacity-60');
+});
+
+test('G-13: the banner keeps the 18px line, a muted bold lead and a #94a3b8 icon (P:2683-2686)', async () => {
+  signInAs('sahib@shoomla.az');
+  allFarms();
+  renderApp(ROUTES.registryTab('customers'));
+  const lead = await screen.findByText('Bütün bağlar — yalnız baxış.', { selector: 'strong' });
+  expect(lead).not.toHaveClass('text-ink-2');
+  const box = lead.closest('div')?.parentElement as HTMLElement;
+  expect(box).toHaveClass('leading-[18px]');
+  expect(box.querySelector('svg')).toHaveClass('text-subtle');
+});
+
+test('G-14: «Bütün bağlar» keeps the creation order across orchards (P:9789-9806)', async () => {
+  db.parties = [
+    ...db.parties,
+    { ...db.parties.find((party) => party.id === 'pty-c-06')!, id: 'pty-c-99', name: 'Sonra MMC' },
+  ];
+  signInAs('sahib@shoomla.az');
+  allFarms();
+  renderApp(ROUTES.registryTab('customers'));
+  await screen.findByRole('button', { name: 'Sonra MMC · Quba Bağı' });
+  expect(rowNames().at(-1)).toBe('Sonra MMC · Quba Bağı');
+});
+
+test('G-15: «İmport» stays in the header in «Bütün bağlar» (P:2675-2681)', async () => {
+  signInAs('sahib@shoomla.az');
+  allFarms();
+  renderApp(ROUTES.registryTab('customers'));
+  await screen.findByRole('table');
+  expect(screen.getByRole('button', { name: t('registry.import') })).toBeDisabled();
+});
