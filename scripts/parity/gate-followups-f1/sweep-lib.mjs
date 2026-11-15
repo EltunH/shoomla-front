@@ -53,6 +53,8 @@ export async function pickFarm(p, name) {
   await p.waitForTimeout(300);
   await p.getByText(name, { exact: true }).last().click();
   await p.waitForTimeout(1300);
+  // Round 1 fix re-run: under load the reads came after the fixed wait and the dump was empty.
+  await p.waitForLoadState('networkidle').catch(() => {});
 }
 
 export const log = (tag, v) => console.log(`${tag}: ${typeof v === 'string' ? v : JSON.stringify(v, null, 0)}`);

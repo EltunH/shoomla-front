@@ -34,6 +34,8 @@ Faktlar (sual deyil):
 - Briqada: prototip saxlanmış mətni olduğu kimi göstərir, çox kateqoriyada «A + B · 5 nəfər» (P:14185, P:11043;
   canlı yoxlama `out/crew-proto-probe-1280.txt`). Tətbiq indi «A 3 nəfər, B 2 nəfər» yazır. Prototip kimi quracağam.
 - Briqadasız işdə prototipin tarixçəsi «Sahə işi» yazır (`e.crew || 'Sahə işi'`, P:10496). Prototip kimi quracağam.
+  Düzəliş (2026-11-15, gate followups-f1 G-5): bu səhv idi. P:10496 göl suvarma sətirləridir; kvartal tarixçəsində
+  briqadasız işdə heç nə yazılmır (P:10732 `w.crew||''`, `who:''`). Tətbiq də prototip kimi heç nə yazmır (F1b).
 - Ziyan / anbar: canlı ölçmə göstərdi ki, teskilat@ «Bütün bağlar»da (bağları yalnız Sezon Bağı və Böyük Bağ) Quba və
   Şamaxının 4 Ziyan sətrini (6 800 ₼) və 19 anbar sətrini görür, sezon@ isə öz bağlarında heç nə görmür
   (`out/scope-app-before-1280.txt`). Bu yalnız mock xətasıdır, backend istifadəçiyə görə süzür.
@@ -117,5 +119,5 @@ Faktlar (sual deyil):
 - Default: a.
 - Cavab:
 
-Soruşulmayanlar (mənbə cavab verir): briqada mətninin forması (P:14185), tarixçədə «Sahə işi» (P:10496), 0 cərgədə boş
+Soruşulmayanlar (mənbə cavab verir): briqada mətninin forması (P:14185), tarixçədə briqadasız işdə boş yer (P:10732; əvvəl səhvən «Sahə işi», P:10496 yazılmışdı), 0 cərgədə boş
 xana (P:14256), «Bütün bağlar» yalnız baxışdır (OQ-2 c).

@@ -53,6 +53,14 @@
 
 ## RESUME HERE (next session)
 
+SESSION 31 (2026-11-15, in progress): group F1 gate round 1 fixes. G-7 + G-9 `5392ee2` (`useTerm` trims and falls
+back on a blank term, P:8829; test `landTermWizard` «gate G-7» seen red: heading «Yeni» / no «Seksiya» chip, then
+green 8/8; stray `orchardsOf` JSDoc removed). G-4 `docs/API_NEEDS.md`: AN-144 / AN-175 term rule, AN-183 `crewText`
+(AN-190), new AN-191 (timeline structure note with the term, P:13107, P:13116-13117; mock `src/mocks/parcelNotes.ts`
+still base words). G-5 correction in `docs/questions/followups-f1.md` (P:10732, not P:10496). G-1 / G-2 / G-3 / G-6:
+inventory drafts rewritten to the guard format (worker-deep). NEXT: check-inventory on the drafts, own re-run of the
+round 1 scripts after G-7 (`scripts/parity/gate-followups-f1/out-g7/`), gate round 2.
+
 SESSION 30 ENDED (2026-11-15, context past half, clean point): group F1 step 3 DONE and committed (F1a2 `7e5082f`,
 test fix `f365e02`, F1a3 `b55c6e0`, F1b `8fe2390`, F1c `ef17b3a`); group gate ROUND 1 FAIL 18:39:45-18:58:17 (about
 19 min), report `docs/inventory/gates/followups-f1.md`, scripts `scripts/parity/gate-followups-f1/`. Findings, nearly
