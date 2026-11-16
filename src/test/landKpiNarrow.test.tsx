@@ -10,6 +10,9 @@ const t = i18n.t.bind(i18n);
 test('gate G-2: the tree KPI value has a breaking space between the thousands', async () => {
   signInAs('sezon@shoomla.az');
   renderApp(MODULE_PATHS.orchards);
+  // The label renders before the land data: wait for the value, or a loaded machine reads the empty card (flaky under
+  // the pre-push load, session 33).
+  await screen.findByText('25 080');
   // The ledger column header has the same words (owner Q119 a): the KPI label is the one outside the table.
   const label = (await screen.findAllByText(t('land.kpi.capacity'))).find(
     (element) => !element.closest('[role="table"]'),
