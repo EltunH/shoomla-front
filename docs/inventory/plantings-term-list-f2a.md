@@ -1,6 +1,6 @@
 # Inventory: plantings list, panel, card, KPI, close / delete dialog and shell search texts with the term (S3 F2a, owner Q138 a)
 
-Status: draft
+Status: complete
 Scope: group F2 (owner answer Q138 a, `docs/questions/followups-f1.md:48-60`), slice F2a: the literal «kvartal» /
 «seksiya» texts of the «Əkmələr» list, panel and planting card, the KPI sub line, the close-season check line, the
 delete-dialog block text, and the shell search placeholder (`shell.globalSearch`), by the owner's Q128 rule (no case

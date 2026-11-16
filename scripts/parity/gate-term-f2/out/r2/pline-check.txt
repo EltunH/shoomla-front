@@ -1,0 +1,4 @@
+F2c I-12 P:14165 lacks «kvartalın əkmə tarixindən»; within ±40: 14166
+F2e I-21 P:7509 lacks «kvartal»; within ±40: 7510, 7516, 7519, 7532, 7533
+F2g1 I-13 P:12205 lacks «kvName»; within ±40: 12168, 12184, 12227, 12237
+done 117

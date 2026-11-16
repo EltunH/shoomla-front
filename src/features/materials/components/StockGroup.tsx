@@ -114,7 +114,7 @@ const PILL =
  */
 function MaterialRow({ row, isOpen, onToggle, actions, onOrphan }: MaterialRowProps) {
   const { t } = useTranslation();
-  // The row's own orchard term under «Bütün bağlar» (owner Q147 b, AN-192), else the selected orchard's (Q128).
+  // The row's own orchard term under «Bütün bağlar» (owner Q147 b; field rows carry `farmId`, AN-87), else the selected orchard's (Q128).
   const terms = termVars(useTerm(row.farmId ?? undefined));
   const id = useId();
   return (

@@ -10,7 +10,7 @@ import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
 
-// S3 F2d (inventory docs/inventory/drafts/fieldwork-term-complete-f2d.md, owner Q128 / Q149 a / Q152 b / Q153 a /
+// S3 F2d (inventory docs/inventory/fieldwork-term-complete-f2d.md, owner Q128 / Q149 a / Q152 b / Q153 a /
 // Q154 a / Q159 a): the complete dialog «İşi tamamla — axşam faktı», its machine / water blocks and the entry detail's
 // water line name the record orchard's own term with no case ending. Seed: Quba f1 base «Kvartal / Seksiya» (Sİ-011
 // machine pruning on f1k4 with two tanks, Sİ-014 spraying, Sİ-015 piece per tree on f1k1 (84 rows), Sİ-016 irrigation
@@ -345,4 +345,6 @@ test('gate G-4: the full-size button wraps a long free-text term instead of runn
   const full = await within(dialog).findByRole('button', { name: /^Bütün kvartal · 40 cərgə$/ });
   expect(full).not.toHaveClass('whitespace-nowrap');
   expect(full).toHaveClass('min-w-0');
+  // Gate G-12: the icon keeps its 14 px when the text wraps.
+  expect(full.querySelector('svg')).toHaveClass('shrink-0');
 });

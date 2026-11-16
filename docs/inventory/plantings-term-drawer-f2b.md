@@ -1,6 +1,6 @@
 # Inventory: planting drawer and loss / move dialog texts with the term (S3 F2b, owner Q138 a)
 
-Status: draft
+Status: complete
 Scope: group F2 (owner answer Q138 a, `docs/questions/followups-f1.md:48-60`), slice F2b: the literal «kvartal» /
 «seksiya» texts of the planting drawer (`plantings.drawer.*`, 16 keys: field labels, scope hint and options, row count,
 geometry, live calculation, save errors, the pre-save banners) and of the loss / move dialog (`plantings.lossDialog.*`,

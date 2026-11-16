@@ -1,4 +1,4 @@
-// S3 F2c / F2d own live run (docs/inventory/drafts/fieldwork-term-plan-f2c.md, fieldwork-term-complete-f2d.md): the
+// S3 F2c / F2d own live run (docs/inventory/fieldwork-term-plan-f2c.md, fieldwork-term-complete-f2d.md): the
 // field-work plan drawer and complete dialog texts with the orchard term on the app (MSW mock), Quba (base «Kvartal /
 // Seksiya»), Şamaxı («Parsel / Blok») and «Bütün bağlar» (sahib@ over Quba + Şamaxı, teskilat@ over Sezon Bağı + Böyük
 // Bağ): text + box of each element, the 390 wrapping and horizontal overflow. A save is only sent when the mock refuses

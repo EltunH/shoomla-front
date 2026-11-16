@@ -9,7 +9,7 @@ import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
 
-// S3 F2f (inventory docs/inventory/drafts/finance-term-expense-f2f.md, owner Q128 / Q149 a / Q157 a / Q159 a): the
+// S3 F2f (inventory docs/inventory/finance-term-expense-f2f.md, owner Q128 / Q149 a / Q157 a / Q159 a): the
 // «Yeni məsrəf» and «Sərmayə» drawers name their own «Bağ» orchard's term with no case ending, also under «Bütün
 // bağlar». Seed: Quba f1 base «Kvartal»; Şamaxı f2 «Parsel» (f2k1 / f2k2 «Üzüm bağı · 1-ci / 2-ci parsel», f2k3 /
 // f2k4 «Alma bağı · 1-ci / 2-ci parsel», f2k4 20 rows; load GS-003 is Şamaxı's).

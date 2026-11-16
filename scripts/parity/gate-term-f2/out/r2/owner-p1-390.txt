@@ -1,0 +1,31 @@
+all season 0 block: "▾Quba Bağı · Alma01.01.2026 → açıqaçıq · 1/4 sort bitdimayaya: 6 t · 1 171 ₼ · cavan kvart"
+all season 0 toggle: "▸ Kvartal: 3 · 1 cavan — 41 ₼ sərmayə· cavan kvartal üzrə yığım var"
+all season 0 parcel rows: ["Alma · 1-ci kvartal","Alma · 2-ci kvartal","Alma · 3-cü kvartal"]
+all season 1 block: "▾Quba Bağı · Alma01.01.2026 → açıqaçıq · 1/4 sort bitdimayaya: 6 t · 1 171 ₼ · cavan kvart"
+all season 1 toggle: "▸ Arxiv: 1 bağlı sezon"
+all season 1 parcel rows: []
+all season 2 block: "▾Quba Bağı · Şaftalı01.01.2026 → açıqbağlamağa hazırmayaya: 4 t · 331 ₼SORTPƏNCƏRƏSTATUSYI"
+all season 2 toggle: "▸ Kvartal: 1 · hamısı məhsuldar"
+all season 2 parcel rows: ["Şaftalı · 1-ci kvartal"]
+all season 3 block: "▾Şamaxı Bağı · Üzüm01.01.2026 → açıqaçıq · 0/2 sort bitdimayaya: 0 kq · 0 ₼SORTPƏNCƏRƏSTAT"
+all season 3 toggle: "▸ Parsel: 2 · hamısı məhsuldar"
+all season 3 parcel rows: ["Üzüm · 1-ci parsel","Üzüm · 2-ci parsel"]
+all season 4 block: "▾Şamaxı Bağı · Alma01.01.2026 → açıqaçıq · 0/1 sort bitdimayaya: 0 kq · 0 ₼SORTPƏNCƏRƏSTAT"
+all season 4 toggle: "▸ Parsel: 2 · 1 cavan — 26 ₼ sərmayə· cavan parsel üzrə yığım var"
+all season 4 parcel rows: ["Alma · 1-ci parsel","Alma · 2-ci parsel"]
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('heading', { name: /siyahısı$/, level: 2 }) to be visible[22m
+
+    at C:\Users\user\Desktop\Shoomla Front\scripts\parity\gate-term-f2\owner-points.mjs:87:72 {
+  log: [
+    "  - waiting for getByRole('heading', { name: /siyahısı$/, level: 2 }) to be visible"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.0

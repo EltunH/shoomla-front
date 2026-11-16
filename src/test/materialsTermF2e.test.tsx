@@ -10,7 +10,7 @@ import { MODULE_PATHS, ROUTES } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
 
-// S3 F2e (inventory docs/inventory/drafts/materials-term-writeoff-f2e.md, owner Q128 / Q138 a / Q147 b / Q155 b /
+// S3 F2e (inventory docs/inventory/materials-term-writeoff-f2e.md, owner Q128 / Q138 a / Q147 b / Q155 b /
 // Q156 a / Q159 a): the materials stock, the kvartal detail field materials, the row card share, the Ziyan record form
 // and detail and the Kassa «Məxaric (digər)» description name the orchard's own term with no case ending. Seed: Quba
 // f1 base «Kvartal»; Şamaxı f2 «Parsel» (f2k4 «Alma · 2-ci parsel», 20 rows: fm-5 Məftil 2 000 metr over the whole

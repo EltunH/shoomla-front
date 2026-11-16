@@ -14,7 +14,7 @@ import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
 
-// S3 F2g2 (inventory docs/inventory/drafts/finance-term-maya-f2g2.md, owner Q128 / Q137 a / Q147 b / Q149 a / Q159 a):
+// S3 F2g2 (inventory docs/inventory/finance-term-maya-f2g2.md, owner Q128 / Q137 a / Q147 b / Q149 a / Q159 a):
 // the Xərc-izahat filters, average strip and empty text name the screen orchard's term (base under «Bütün bağlar»; the
 // strip names the picked kvartal's orchard); a record's sub line and the line dialog name the line's own orchard term
 // (`farmId`, AN-192). Seed: Quba f1 base «Kvartal»; Şamaxı f2 «Parsel» with no explain record. Server names stay

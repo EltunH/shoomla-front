@@ -1,4 +1,4 @@
-// S3 F2g1 / F2g2 own live run (docs/inventory/drafts/finance-term-maya-f2g1.md, finance-term-maya-f2g2.md): the Maya
+// S3 F2g1 / F2g2 own live run (docs/inventory/finance-term-maya-f2g1.md, finance-term-maya-f2g2.md): the Maya
 // card, kvartal table, row notes, attention list (F2g1) and the Xərc-izahat card and line dialog (F2g2) with the orchard
 // term on the app (MSW mock): Quba (base «Kvartal»), Şamaxı («Parsel»), «Bütün bağlar» (sahib@, teskilat@), the empty
 // «Böyük Bağ» (sezon@). The «edge» runs swap the overview / explain answers in the page (fetch wrapper, as

@@ -1,6 +1,6 @@
 # Inventory: expense and capex drawer texts with the orchard term, no case ending (S3 F2f, owner Q138 a / Q128)
 
-Status: draft
+Status: complete
 Scope: group F2 (owner Q138 a: the Q128 term rule on the literal «kvartal» / «seksiya» texts left in az.json), slice F2f:
 the «Yeni məsrəf» drawer (`finance.expenseForm.*`, 13 keys: scope, split lines, errors, the shipment / lot link hints) and
 the «Sərmayə» drawer (`finance.capexForm.*`, 4 keys; `objectAll` / `objectProduct` are also the group options of the

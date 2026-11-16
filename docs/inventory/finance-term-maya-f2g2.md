@@ -1,6 +1,6 @@
 # Inventory: finance Maya «Xərc-izahat» texts with the orchard term, no case ending (S3 F2g2, owner Q138 a / Q128)
 
-Status: draft
+Status: complete
 Scope: group F2 (owner Q138 a), slice F2g second part: the «Xərc-izahat — qeyd-qeyd» card and its line dialog
 (`src/features/finance/components/MayaExplain.tsx`, `finance.maya.explain.*`, 17 keys: filters, the average level,
 the empty text, the record sub line, the dialog key and the five rule texts). First part (Maya card, attention list):

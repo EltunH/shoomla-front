@@ -1,6 +1,6 @@
 # Inventory: materials, Ziyan record and cash-out texts with the orchard term, no case ending (S3 F2e, owner Q138 a / Q128)
 
-Status: draft
+Status: complete
 Scope: group F2 (owner Q138 a: the Q128 term rule on the literal «kvartal» / «seksiya» texts left in az.json), slice F2e:
 Materiallar › Anbar (`materials.stock.*`, 3 keys), the kvartal detail field materials and its «Yararsız» dialog
 (`materials.parcelField.*`, 2), the row card material share (`materials.rowShare.*`, 4), the Ziyan detail and record form

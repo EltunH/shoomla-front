@@ -8,7 +8,7 @@ import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
 
-// S3 F2b (inventory docs/inventory/drafts/plantings-term-drawer-f2b.md, owner Q128 / Q138 a / Q149 a / Q159 a): the
+// S3 F2b (inventory docs/inventory/plantings-term-drawer-f2b.md, owner Q128 / Q138 a / Q149 a / Q159 a): the
 // planting drawer and the loss / move dialog name the orchard's own term with no case ending. Seed: Quba f1 base
 // «Kvartal / Seksiya» (f1k1 «Alma bağı · 1-ci kvartal», two 105 m sections), Şamaxı f2 «Parsel / Blok» (the header
 // drawer opens on f2k1 «Üzüm bağı · 1-ci parsel», 130 rows, sections of 110 and 95 m; f2k4 «Alma bağı · 2-ci parsel»

@@ -1,4 +1,4 @@
-// S3 F2e / F2f own live run (docs/inventory/drafts/materials-term-writeoff-f2e.md, finance-term-expense-f2f.md): the
+// S3 F2e / F2f own live run (docs/inventory/materials-term-writeoff-f2e.md, finance-term-expense-f2f.md): the
 // materials, Ziyan, Kassa, expense and capex texts with the orchard term on the app (MSW mock), Quba (base «Kvartal»),
 // Şamaxı («Parsel») and «Bütün bağlar» (sahib@ over Quba + Şamaxı): text + box of each element, the 390 wrapping and
 // horizontal overflow. The only save is one Ziyan record on Şamaxı (in the page's mock memory) to open its detail;

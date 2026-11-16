@@ -1,6 +1,6 @@
 # Inventory: field-work plan drawer texts with the orchard term, no case ending (S3 F2c, owner Q138 a / Q128)
 
-Status: draft
+Status: complete
 Scope: group F2 (owner Q138 a, `docs/questions/followups-f1.md:48-58`), slice F2c: the literal «kvartal» texts of the
 field-work plan drawer «Yeni iş qeydi» (az.json `fieldWork.plan.*`, 15 keys incl. `plan.errors.*`; list
 `node scripts/parity/s3-f1/term-keys.mjs fieldWork`) phrased by the owner's Q128 rule: no case ending after the term,
@@ -73,7 +73,7 @@ The element cell keeps the text record: the key, «today» (the current az text)
 Code (planned): `PlanDrawer` reads `termVars(useTerm(farmId))` once and passes it to the 15 `t()` calls (the two
 `form.setError` messages and `RULE_ERRORS` resolve at the error time with the same vars). Tests: a new
 `src/test/fieldWorkTermPlan.test.tsx` from the table above (Şamaxı «Parsel», Quba, free text, errors through MSW
-overrides, en), seen red on the old texts first; `fieldWork.test.tsx:1436` gets the term vars (parameter-only update,
+overrides, en), seen red on the old texts first; `fieldWork.test.tsx:1453` gets the term vars (parameter-only update,
 cannot be red: its Quba text is unchanged).
 
 ## Live check plan (own run, 1280 / 390)

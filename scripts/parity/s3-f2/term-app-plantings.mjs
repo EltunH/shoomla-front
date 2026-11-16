@@ -1,4 +1,4 @@
-// S3 F2a / F2b own live run (docs/inventory/drafts/plantings-term-list-f2a.md, plantings-term-drawer-f2b.md): the
+// S3 F2a / F2b own live run (docs/inventory/plantings-term-list-f2a.md, plantings-term-drawer-f2b.md): the
 // «Əkmələr» texts with the orchard term on the app (MSW mock), Quba (base «Kvartal / Seksiya»), Şamaxı («Parsel /
 // Blok») and «Bütün bağlar» (sahib@ over Quba + Şamaxı, teskilat@ over Sezon Bağı + Böyük Bağ): text + box of each
 // element, the 390 wrapping of the panel's back button beside the title, and horizontal overflow. Nothing is saved:

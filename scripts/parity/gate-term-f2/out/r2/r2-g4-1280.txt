@@ -1,0 +1,16 @@
+base full button: {"text":"Bütün kvartal · 40 cərgə","button":"635..1046 x 181..225","inputBox":"234..629 x 181..225","sameLine":true,"dialog":"200..1080 x 20..880","pastDialog":-34,"clipped":false,"textLines":1,"whiteSpace":"normal","iconSize":"757..771 x 196..210"}
+base after click actual: "40"
+base after double click actual: "40"
+base page overflow: {"scrollWidth":1280,"innerWidth":1280}
+Sahə Lotu full button: {"text":"Bütün sahə lotu · 40 cərgə","button":"628..1046 x 181..225","inputBox":"234..622 x 181..225","sameLine":true,"dialog":"200..1080 x 20..880","pastDialog":-34,"clipped":false,"textLines":1,"whiteSpace":"normal","iconSize":"747..761 x 196..210"}
+Sahə Lotu after click actual: "40"
+Sahə Lotu after double click actual: "40"
+Sahə Lotu page overflow: {"scrollWidth":1280,"innerWidth":1280}
+Cənub yamacındakı meyvə sahəsi full button: {"text":"Bütün cənub yamacındakı meyvə sahəsi · 40 cərgə","button":"553..1046 x 181..225","inputBox":"234..547 x 181..225","sameLine":true,"dialog":"200..1080 x 20..880","pastDialog":-34,"clipped":false,"textLines":1,"whiteSpace":"normal","iconSize":"635..649 x 196..210"}
+Cənub yamacındakı meyvə sahəsi after click actual: "40"
+Cənub yamacındakı meyvə sahəsi after double click actual: "40"
+Cənub yamacındakı meyvə sahəsi page overflow: {"scrollWidth":1280,"innerWidth":1280}
+Şimal-qərb suvarma zolağı №2 (köhnə) full button: {"text":"Bütün şimal-qərb suvarma zolağı №2 (köhnə) · 40 cərgə","button":"537..1046 x 181..225","inputBox":"234..531 x 181..225","sameLine":true,"dialog":"200..1080 x 20..880","pastDialog":-34,"clipped":false,"textLines":1,"whiteSpace":"normal","iconSize":"611..625 x 196..210"}
+Şimal-qərb suvarma zolağı №2 (köhnə) after click actual: "40"
+Şimal-qərb suvarma zolağı №2 (köhnə) after double click actual: "40"
+Şimal-qərb suvarma zolağı №2 (köhnə) page overflow: {"scrollWidth":1280,"innerWidth":1280}

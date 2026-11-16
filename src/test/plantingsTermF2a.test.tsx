@@ -9,7 +9,7 @@ import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
 
-// S3 F2a (inventory docs/inventory/drafts/plantings-term-list-f2a.md, owner Q128 / Q138 a / Q146 c / Q149 a / Q150 a /
+// S3 F2a (inventory docs/inventory/plantings-term-list-f2a.md, owner Q128 / Q138 a / Q146 c / Q149 a / Q150 a /
 // Q159 a): the «Əkmələr» list, panel, card, KPI, close-check, delete-block and shell search texts carry the orchard's
 // own term with no case ending. Seed: Quba f1 base «Kvartal / Seksiya», Şamaxı f2 «Parsel / Blok» (f2k3 «Alma · 1-ci
 // parsel» has Golden on section 1 and section 2); free text «Sahə Lotu / Zolaq» on f1 by Q132 b.

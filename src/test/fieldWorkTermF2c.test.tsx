@@ -9,7 +9,7 @@ import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
 
-// S3 F2c (inventory docs/inventory/drafts/fieldwork-term-plan-f2c.md, owner Q128 / Q138 a / Q149 a / Q151 a / Q159 a):
+// S3 F2c (inventory docs/inventory/fieldwork-term-plan-f2c.md, owner Q128 / Q138 a / Q149 a / Q151 a / Q159 a):
 // the plan drawer «Yeni əməliyyat» names its orchard's own term with no case ending. Seed: Quba f1 base «Kvartal»,
 // Şamaxı f2 «Parsel» (f2k1 «Üzüm bağı · 1-ci parsel» with planted varieties); teskilat@ «Bütün bağlar» plans for
 // its first orchard f4 (FieldWorkView `planFarmId`).

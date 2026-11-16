@@ -1,6 +1,6 @@
 # Inventory: field-work complete dialog texts with the orchard term, no case ending (S3 F2d, owner Q138 a / Q128)
 
-Status: draft
+Status: complete
 Scope: group F2 (owner Q138 a, `docs/questions/followups-f1.md:48-58`), slice F2d: the literal «kvartal» / «seksiya»
 texts of the complete dialog «İşi tamamla — axşam faktı» and its blocks (az.json `fieldWork.complete.*` 8 keys,
 `fieldWork.machine.fuelBalance`, `fieldWork.reEntry.warn`, `fieldWork.phi.*` 2, `fieldWork.water.*` 2,

@@ -1,6 +1,6 @@
 # Inventory: finance Maya list and attention texts with the orchard term, no case ending (S3 F2g1, owner Q138 a / Q128)
 
-Status: draft
+Status: complete
 Scope: group F2 (owner Q138 a: the Q128 sweep of the literal «kvartal» / «seksiya» texts left in az.json), slice F2g
 (finance Maya, `finance.maya.*`, 29 keys), split in two by screen part: F2g1 = the Maya card (season head, empty state,
 kvartal table, row notes, attention list: `CostPriceView.tsx`, `MayaAttention.tsx`, 12 keys + the new P:1662 hint key);

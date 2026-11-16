@@ -1,0 +1,39 @@
+sahib f1 toggles: 2
+sahib f1 season 0 block: "▾Quba Bağı · Alma01.01.2026 → açıqaçıq · 1/4 sort bitdimayaya: 6 t · 1"
+sahib f1 season 0 toggle: "▸ Kvartal: 3 · 1 cavan — 41 ₼ sərmayə· cavan kvartal üzrə yığım var"
+sahib f1 season 0 rows: [{"name":"Alma · 1-ci kvartal","ask":null,"input":"enabled"},{"name":"Alma · 2-ci kvartal","ask":"120 kq yığım var — cavan kvartal üzrə ilk yığım: məhsuldar sayılsın?Bu sezondan məhsuldar","input":"enabled"},{"name":"Alma · 3-cü kvartal","ask":null,"input":"enabled"}]
+sahib f1 season 1 block: "▾Quba Bağı · Şaftalı01.01.2026 → açıqbağlamağa hazırmayaya: 4 t · 331 "
+sahib f1 season 1 toggle: "▸ Kvartal: 1 · hamısı məhsuldar"
+sahib f1 season 1 rows: [{"name":"Şaftalı · 1-ci kvartal","ask":null,"input":"enabled"}]
+sahib f1 page overflow: {"scrollWidth":1280,"innerWidth":1280}
+sahib f1 console: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+sahib f2 toggles: 2
+sahib f2 season 0 block: "▾Şamaxı Bağı · Üzüm01.01.2026 → açıqaçıq · 0/2 sort bitdimayaya: 0 kq "
+sahib f2 season 0 toggle: "▸ Parsel: 2 · hamısı məhsuldar"
+sahib f2 season 0 rows: [{"name":"Üzüm · 1-ci parsel","ask":null,"input":"enabled"},{"name":"Üzüm · 2-ci parsel","ask":null,"input":"enabled"}]
+sahib f2 season 1 block: "▾Şamaxı Bağı · Alma01.01.2026 → açıqaçıq · 0/1 sort bitdimayaya: 0 kq "
+sahib f2 season 1 toggle: "▸ Parsel: 2 · 1 cavan — 26 ₼ sərmayə· cavan parsel üzrə yığım var"
+sahib f2 season 1 rows: [{"name":"Alma · 1-ci parsel","ask":"50 kq yığım var — cavan parsel üzrə ilk yığım: məhsuldar sayılsın?Bu sezondan məhsuldar","input":"enabled"},{"name":"Alma · 2-ci parsel","ask":null,"input":"enabled"}]
+sahib f2 maturity save before: "2019"
+sahib f2 maturity save toasts: []
+sahib f2 after save panel text: "SezonlarSezon = məhsul: bütün sortlar birgə bağlanır. Hər sortun öz mayası var; sort fərqi «yığım bitdi» işarəsi ilə.▾Şamaxı Bağı · Üzüm01.01.2026 → açıqaçıq · 0/2 sort bitdimayaya: 0 kq · 0 ₼Sezonu bağlaSORTPƏNCƏRƏSTATUSYIĞIMXƏRCMAYABayanşirə— təyin edin● davam edir0 kq0 ₼—Mədrəsə— təyin edin● davam edir0 kq0 ₼—▸ Parsel: 2 · 1 cavan — 0 ₼ sərmayəÜzüm · 1-ci parseləkmə 2017cavan — sərmayəməhsuldar"
+sahib f2 after save toggles: ["▸ Parsel: 2 · 1 cavan — 0 ₼ sərmayə","▸ Parsel: 2 · 1 cavan — 26 ₼ sərmayə· cavan parsel üzrə yığım var"]
+sahib f2 maturity save after rows: ["Üzüm · 1-ci parsel | 2030 | əl ilə","Üzüm · 2-ci parsel | 2021 | avtomatik"]
+sahib f2 page overflow: {"scrollWidth":1280,"innerWidth":1280}
+sahib f2 console: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+sahib all toggles: 4
+sahib all season 0 block: "▾Quba Bağı · Alma01.01.2026 → açıqaçıq · 1/4 sort bitdimayaya: 6 t · 1"
+sahib all season 0 toggle: "▸ Kvartal: 3 · 1 cavan — 41 ₼ sərmayə· cavan kvartal üzrə yığım var"
+sahib all season 0 rows: [{"name":"Alma · 1-ci kvartal","ask":null,"input":"disabled"},{"name":"Alma · 2-ci kvartal","ask":"120 kq yığım var — cavan kvartal üzrə ilk yığım: məhsuldar sayılsın?","input":"disabled"},{"name":"Alma · 3-cü kvartal","ask":null,"input":"disabled"}]
+sahib all season 1 block: "▾Quba Bağı · Şaftalı01.01.2026 → açıqbağlamağa hazırmayaya: 4 t · 331 "
+sahib all season 1 toggle: "▸ Kvartal: 1 · hamısı məhsuldar"
+sahib all season 1 rows: [{"name":"Şaftalı · 1-ci kvartal","ask":null,"input":"disabled"}]
+sahib all season 2 block: "▾Şamaxı Bağı · Üzüm01.01.2026 → açıqaçıq · 0/2 sort bitdimayaya: 0 kq "
+sahib all season 2 toggle: "▸ Parsel: 2 · hamısı məhsuldar"
+sahib all season 2 rows: [{"name":"Üzüm · 1-ci parsel","ask":null,"input":"disabled"},{"name":"Üzüm · 2-ci parsel","ask":null,"input":"disabled"}]
+sahib all season 3 block: "▾Şamaxı Bağı · Alma01.01.2026 → açıqaçıq · 0/1 sort bitdimayaya: 0 kq "
+sahib all season 3 toggle: "▸ Parsel: 2 · 1 cavan — 26 ₼ sərmayə· cavan parsel üzrə yığım var"
+sahib all season 3 rows: [{"name":"Alma · 1-ci parsel","ask":"50 kq yığım var — cavan parsel üzrə ilk yığım: məhsuldar sayılsın?","input":"disabled"},{"name":"Alma · 2-ci parsel","ask":null,"input":"disabled"}]
+sahib all page overflow: {"scrollWidth":1280,"innerWidth":1280}
+sahib all console: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+teskilat all no «İdarə et ›»; season strip: "Əkmələr & MövsümlərÇoxillik əkmələr və illik məhsul mövsümləriƏkili sahə20,1 ha7 kvartalAğac41 8688 sortBu sezon yığım10 tmayaya girən · +170 kq cavanKvartal siyahısıKvartal və ya sort axtarSezon Bağı · Albalı1-ci kvartaləkmə yoxdur0,80 ha——2-ci kvartaləkmə yoxdur0,80 ha——3-cü kvartaləkmə yoxdur0,80"

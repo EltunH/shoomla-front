@@ -10,7 +10,7 @@ import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
 
-// S3 F2g1 (inventory docs/inventory/drafts/finance-term-maya-f2g1.md, owner Q128 / Q137 a / Q147 b / Q149 a / Q158 a /
+// S3 F2g1 (inventory docs/inventory/finance-term-maya-f2g1.md, owner Q128 / Q137 a / Q147 b / Q149 a / Q158 a /
 // Q159 a): the Maya card, the kvartal table, the row notes and the attention list name the orchard's own term with no
 // case ending. Screen texts take the selected orchard's term (the base term under «Bütün bağlar»); a row's own texts
 // take the row's orchard (`farmId`, AN-192). Seed: Quba f1 base «Kvartal»; Şamaxı f2 «Parsel» (one Maya row «Üzüm bağı

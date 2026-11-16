@@ -1,0 +1,46 @@
+az f2 sahib groups (2): ["Alma: 1-ci parsel | 2-ci parsel","Üzüm: 1-ci parsel | 2-ci parsel"]
+az f2 sahib search «parsel 2»: []
+az f2 sahib search «Alma»: ["Alma: 1-ci parsel | 2-ci parsel"]
+az f2 sahib key warnings: 0
+az f2 sahib slow before names: ["—: 1-ci parsel | 2-ci parsel","—: 1-ci parsel | 2-ci parsel"]
+az f2 sahib slow groups (2): ["Alma: 1-ci parsel | 2-ci parsel","Üzüm: 1-ci parsel | 2-ci parsel"]
+az f2 sahib slow search «parsel 2»: []
+az f2 sahib slow search «Alma»: ["Alma: 1-ci parsel | 2-ci parsel"]
+az f2 sahib slow key warnings: 0
+en f2 sahib groups (2): ["Alma: parsel 1 | parsel 2","Üzüm: parsel 1 | parsel 2"]
+en f2 sahib key warnings: 0
+en f2 sahib slow before names: ["—: parsel 1 | parsel 2","—: parsel 1 | parsel 2"]
+en f2 sahib slow groups (2): ["Alma: parsel 1 | parsel 2","Üzüm: parsel 1 | parsel 2"]
+en f2 sahib slow key warnings: 0
+az f1 sahib groups (2): ["Alma: 1-ci kvartal | 2-ci kvartal | 3-cü kvartal","Şaftalı: 1-ci kvartal"]
+az f1 sahib search «kvartal 1»: []
+az f1 sahib search «Alma»: ["Alma: 1-ci kvartal | 2-ci kvartal | 3-cü kvartal"]
+az f1 sahib key warnings: 0
+az f1 sahib slow before names: ["—: 1-ci kvartal | 2-ci kvartal | 3-cü kvartal","—: 1-ci kvartal"]
+az f1 sahib slow groups (2): ["Alma: 1-ci kvartal | 2-ci kvartal | 3-cü kvartal","Şaftalı: 1-ci kvartal"]
+az f1 sahib slow search «kvartal 1»: []
+az f1 sahib slow search «Alma»: ["Alma: 1-ci kvartal | 2-ci kvartal | 3-cü kvartal"]
+az f1 sahib slow key warnings: 0
+az all sahib groups (4): ["Quba Bağı · Alma: 1-ci kvartal | 2-ci kvartal | 3-cü kvartal","Şamaxı Bağı · Alma: 1-ci parsel | 2-ci parsel","Quba Bağı · Şaftalı: 1-ci kvartal","Şamaxı Bağı · Üzüm: 1-ci parsel | 2-ci parsel"]
+az all sahib search «parsel 2»: []
+az all sahib search «Alma»: ["Quba Bağı · Alma: 1-ci kvartal | 2-ci kvartal | 3-cü kvartal","Şamaxı Bağı · Alma: 1-ci parsel | 2-ci parsel"]
+az all sahib key warnings: 0
+az all sahib slow before names: []
+az all sahib slow groups (4): ["Quba Bağı · Alma: 1-ci kvartal | 2-ci kvartal | 3-cü kvartal","Şamaxı Bağı · Alma: 1-ci parsel | 2-ci parsel","Quba Bağı · Şaftalı: 1-ci kvartal","Şamaxı Bağı · Üzüm: 1-ci parsel | 2-ci parsel"]
+az all sahib slow search «parsel 2»: []
+az all sahib slow search «Alma»: ["Quba Bağı · Alma: 1-ci kvartal | 2-ci kvartal | 3-cü kvartal","Şamaxı Bağı · Alma: 1-ci parsel | 2-ci parsel"]
+az all sahib slow key warnings: 0
+en all sahib groups (4): ["Quba Bağı · Alma: quarter 1 | quarter 2 | quarter 3","Şamaxı Bağı · Alma: parsel 1 | parsel 2","Quba Bağı · Şaftalı: quarter 1","Şamaxı Bağı · Üzüm: parsel 1 | parsel 2"]
+en all sahib key warnings: 0
+en all sahib slow before names: []
+en all sahib slow groups (4): ["Quba Bağı · Alma: quarter 1 | quarter 2 | quarter 3","Şamaxı Bağı · Alma: parsel 1 | parsel 2","Quba Bağı · Şaftalı: quarter 1","Şamaxı Bağı · Üzüm: parsel 1 | parsel 2"]
+en all sahib slow key warnings: 0
+az all teskilat groups (8): ["Sezon Bağı · Albalı: 1-ci kvartal | 2-ci kvartal | 3-cü kvartal | 4-cü kvartal","Sezon Bağı · Alma: 1-ci kvartal | 2-ci kvartal | 3-cü kvartal | 4-cü kvartal | 5-ci kvartal | 6-cı kvartal | 7-ci kvartal | 8-ci kvartal | 9-cu kvartal | 10-cu ","Böyük Bağ · Alma: 1-ci parsel | 2-ci parsel | 3-cü parsel | 4-cü parsel | 5-ci parsel | 6-cı parsel | 7-ci parsel | 8-ci parsel | 9-cu parsel | 10-cu parsel | 1","Sezon Bağı · Armud: 1-ci kvartal | 2-ci kvartal | 3-cü kvartal | 4-cü kvartal | 5-ci kvartal | 6-cı kvartal","Böyük Bağ · Armud: 1-ci parsel | 2-ci parsel | 3-cü parsel | 4-cü parsel","Sezon Bağı · Gilas: 1-ci kvartal | 2-ci kvartal | 3-cü kvartal | 4-cü kvartal | 5-ci kvartal | 6-cı kvartal | 7-ci kvartal | 8-ci kvartal","Sezon Bağı · Qoz-fındıq: 1-ci kvartal | 2-ci kvartal | 3-cü kvartal | 4-cü kvartal | 5-ci kvartal","Sezon Bağı · Şaftalı: 1-ci kvartal | 2-ci kvartal | 3-cü kvartal | 4-cü kvartal | 5-ci kvartal"]
+az all teskilat search «kvartal 1»: []
+az all teskilat search «Alma»: ["Sezon Bağı · Alma: 1-ci kvartal | 2-ci kvartal | 3-cü kvartal | 4-cü kvartal | 5-ci kvartal | 6-cı kvartal | 7-ci kvartal | 8-ci kvartal | 9-cu kvartal | 10-cu ","Böyük Bağ · Alma: 1-ci parsel | 2-ci parsel | 3-cü parsel | 4-cü parsel | 5-ci parsel | 6-cı parsel | 7-ci parsel | 8-ci parsel | 9-cu parsel | 10-cu parsel | 1"]
+az all teskilat key warnings: 0
+az all teskilat slow before names: []
+az all teskilat slow groups (8): ["Sezon Bağı · Albalı: 1-ci kvartal | 2-ci kvartal | 3-cü kvartal | 4-cü kvartal","Sezon Bağı · Alma: 1-ci kvartal | 2-ci kvartal | 3-cü kvartal | 4-cü kvartal | 5-ci kvartal | 6-cı kvartal | 7-ci kvartal | 8-ci kvartal | 9-cu kvartal | 10-cu ","Böyük Bağ · Alma: 1-ci parsel | 2-ci parsel | 3-cü parsel | 4-cü parsel | 5-ci parsel | 6-cı parsel | 7-ci parsel | 8-ci parsel | 9-cu parsel | 10-cu parsel | 1","Sezon Bağı · Armud: 1-ci kvartal | 2-ci kvartal | 3-cü kvartal | 4-cü kvartal | 5-ci kvartal | 6-cı kvartal","Böyük Bağ · Armud: 1-ci parsel | 2-ci parsel | 3-cü parsel | 4-cü parsel","Sezon Bağı · Gilas: 1-ci kvartal | 2-ci kvartal | 3-cü kvartal | 4-cü kvartal | 5-ci kvartal | 6-cı kvartal | 7-ci kvartal | 8-ci kvartal","Sezon Bağı · Qoz-fındıq: 1-ci kvartal | 2-ci kvartal | 3-cü kvartal | 4-cü kvartal | 5-ci kvartal","Sezon Bağı · Şaftalı: 1-ci kvartal | 2-ci kvartal | 3-cü kvartal | 4-cü kvartal | 5-ci kvartal"]
+az all teskilat slow search «kvartal 1»: []
+az all teskilat slow search «Alma»: ["Sezon Bağı · Alma: 1-ci kvartal | 2-ci kvartal | 3-cü kvartal | 4-cü kvartal | 5-ci kvartal | 6-cı kvartal | 7-ci kvartal | 8-ci kvartal | 9-cu kvartal | 10-cu ","Böyük Bağ · Alma: 1-ci parsel | 2-ci parsel | 3-cü parsel | 4-cü parsel | 5-ci parsel | 6-cı parsel | 7-ci parsel | 8-ci parsel | 9-cu parsel | 10-cu parsel | 1"]
+az all teskilat slow key warnings: 0
