@@ -1397,3 +1397,5 @@ proto|app [width]`).
   T üzrə əkmə»; the inventory row I-8 said «+ Bu T üçün əkmə» (as F1a1 I-13 «bu T üçün»). Choices: a) «+ Bu T üzrə
   əkmə» (as the owner read it in Q159); b) «+ Bu T üçün əkmə». Default: a (built: «+ Bu kvartal üzrə əkmə», «+ Bu parsel
   üzrə əkmə»; one az string, `plantings.panel.addHere`, en unchanged «+ Planting in this Tc»).
+- ANSWERED 2026-11-16 by Q159 a (lead check): the owner approved the Q159 example text «+ Bu T üzrə əkmə», so a
+  («üzrə») is the owner's answer; no question to the owner.
