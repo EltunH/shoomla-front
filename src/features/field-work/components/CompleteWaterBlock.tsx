@@ -1,12 +1,15 @@
 import { Waves } from 'lucide-react';
 import type { FieldErrors, UseFormRegister } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import type { TermVars } from '@/features/farm-scope';
 import { useFieldError } from '@/shared/i18n';
 import { ErrorState, Input, Select } from '@/shared/ui';
 import { NO_LAKE } from '../hooks/useLakeChoice';
 import type { CompleteFormValues, LakeOption } from '../types';
 
 type CompleteWaterBlockProps = {
+  /** The record orchard's term variables (owner Q128). */
+  term: TermVars;
   register: UseFormRegister<CompleteFormValues>;
   errors: FieldErrors<CompleteFormValues>;
   /** Undefined while the options load or after they failed: the select waits, so the default can apply. */
@@ -14,7 +17,7 @@ type CompleteWaterBlockProps = {
   /** The lake options failed: the select cannot be trusted until a retry. */
   lakesError: unknown;
   onLakesRetry: () => void;
-  /** The parcel's serving lake: its option says « — bu kvartalı suvarır» (P:14973). */
+  /** The parcel's serving lake: its option says « — bu T üzrə suvarma» (P:14973, owner Q154 a). */
   servingLakeId: string | null;
   /** The lake the fact goes to: the picked one, else the default (P:14970). */
   lakeId: string;
@@ -30,6 +33,7 @@ const control = 'min-h-11 rounded-control px-3 py-0';
  * Q26). The amber warning appears once a submit found the hours missing.
  */
 export function CompleteWaterBlock({
+  term,
   register,
   errors,
   lakes,
@@ -48,7 +52,7 @@ export function CompleteWaterBlock({
       {lakes.map((lake) => (
         <option key={lake.id} value={lake.id}>
           {lake.id === servingLakeId
-            ? t('fieldWork.water.lakeServing', { name: lake.name })
+            ? t('fieldWork.water.lakeServing', { ...term, name: lake.name })
             : lake.name}
         </option>
       ))}

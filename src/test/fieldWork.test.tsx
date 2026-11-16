@@ -20,7 +20,7 @@ import { formatDate, formatMoney } from '@/shared/lib/format';
 import { renderApp, signInAs } from './renderApp';
 import { holdRequests, recordRequests, slowDoubleClick } from './requests';
 import { server } from './server';
-import { BASE_TERMS } from './terms';
+import { BASE_TERMS, PARSEL_TERMS } from './terms';
 
 const t = i18n.t.bind(i18n);
 
@@ -325,7 +325,7 @@ test('«tam ölçü» fills the actual with the backend parcel size; rows stay w
   // The size is the backend's (AN-54): the parcel has 40 rows.
   await user.click(
     within(dialog).getByRole('button', {
-      name: t('fieldWork.complete.fillFull.PARCEL', { size: '40 cərgə' }),
+      name: t('fieldWork.complete.fillFull.PARCEL', { ...BASE_TERMS, size: '40 cərgə' }),
     }),
   );
   expect(actual).toHaveValue('40');
@@ -334,7 +334,9 @@ test('«tam ölçü» fills the actual with the backend parcel size; rows stay w
   await user.type(actual, '41');
   // The block is the preview's answer (QS-071).
   expect(
-    await within(dialog).findByText(t('fieldWork.complete.rowsOver.PARCEL', { count: 40 })),
+    await within(dialog).findByText(
+      t('fieldWork.complete.rowsOver.PARCEL', { ...BASE_TERMS, count: 40 }),
+    ),
   ).toBeInTheDocument();
   await user.clear(actual);
   await user.type(actual, '4,5');
@@ -479,7 +481,12 @@ test('completing a machine line writes motor-hours and fuel; the detail shows th
   ).toHaveValue('tk-f1-main');
   expect(
     await within(dialog).findByText(
-      t('fieldWork.machine.fuelBalance', { tank: 'Əsas çən', balance: '500 L', docNo: 'Sİ-011' }),
+      t('fieldWork.machine.fuelBalance', {
+        ...BASE_TERMS,
+        tank: 'Əsas çən',
+        balance: '500 L',
+        docNo: 'Sİ-011',
+      }),
     ),
   ).toBeInTheDocument();
   await user.type(
@@ -830,7 +837,7 @@ test('irrigation completion needs the hours; the lake defaults to the one servin
   // Only the serving lake is marked (P:14973).
   expect(
     within(lake).getByRole('option', {
-      name: t('fieldWork.water.lakeServing', { name: 'Göl №2' }),
+      name: t('fieldWork.water.lakeServing', { ...BASE_TERMS, name: 'Göl №2' }),
     }),
   ).toBeInTheDocument();
   expect(within(lake).getByRole('option', { name: 'Göl №1' })).toBeInTheDocument();
@@ -950,7 +957,9 @@ test('detail: the water fact is written, then corrected with a reason', async ()
     }),
   );
   const detail = await screen.findByRole('dialog', { name: /Sİ-018/ });
-  expect(within(detail).getByText(t('fieldWork.water.missingDetail'))).toBeInTheDocument();
+  expect(
+    within(detail).getByText(t('fieldWork.water.missingDetail', BASE_TERMS)),
+  ).toBeInTheDocument();
 
   await user.click(within(detail).getByRole('button', { name: t('fieldWork.water.write') }));
   const lake = within(detail).getByRole('combobox', { name: t('fieldWork.water.lake') });
@@ -995,7 +1004,9 @@ test('Baxış reads the water fact but cannot write it', async () => {
     }),
   );
   const detail = await screen.findByRole('dialog', { name: /Sİ-018/ });
-  expect(within(detail).getByText(t('fieldWork.water.missingDetail'))).toBeInTheDocument();
+  expect(
+    within(detail).getByText(t('fieldWork.water.missingDetail', BASE_TERMS)),
+  ).toBeInTheDocument();
   expect(
     within(detail).queryByRole('button', { name: t('fieldWork.water.write') }),
   ).not.toBeInTheDocument();
@@ -1144,6 +1155,7 @@ test('a harvest inside the PHI waiting time asks a reason and gets the journal c
   expect(
     await within(dialog).findByText(
       t('fieldWork.phi.warn', {
+        ...BASE_TERMS,
         name: 'Topaz 100 EC',
         sprayed: '21.10.2026',
         days: 14,
@@ -1290,7 +1302,9 @@ test('Q30 b: the Operator reads the water fact but cannot write it; the API refu
     }),
   );
   const detail = await screen.findByRole('dialog', { name: /Sİ-018/ });
-  expect(within(detail).getByText(t('fieldWork.water.missingDetail'))).toBeInTheDocument();
+  expect(
+    within(detail).getByText(t('fieldWork.water.missingDetail', BASE_TERMS)),
+  ).toBeInTheDocument();
   expect(
     within(detail).queryByRole('button', { name: t('fieldWork.water.write') }),
   ).not.toBeInTheDocument();
@@ -1348,6 +1362,7 @@ test('work inside a hand re-entry time asks its own reason, with no PHI chip', a
   expect(
     await within(dialog).findByText(
       t('fieldWork.reEntry.warn', {
+        ...BASE_TERMS,
         name: 'Topaz 100 EC',
         sprayed: '21.10.2026',
         mode: t('fieldWork.reEntry.mode.HAND'),
@@ -1415,6 +1430,7 @@ test('irrigation right after a spray warns about the wash; a machine line about 
   expect(
     await within(dialog).findByText(
       t('fieldWork.reEntry.warn', {
+        ...PARSEL_TERMS,
         name: 'Topaz 100 EC',
         sprayed: '25.10.2026',
         mode: t('fieldWork.reEntry.mode.MACHINE'),
@@ -1606,7 +1622,9 @@ test('FW-07: an irrigation line asks «Suya gübrə / dərman qatılıb»; on ad
     );
     // 12 kq on 3,88 ha is inside ±20% of the 3 kq/ha norm, so no dose reason is asked.
     await user.type(within(dialog).getAllByLabelText(t('fieldWork.complete.quantity'))[0]!, '12');
-    expect(await within(dialog).findByText(t('fieldWork.dose.fertigation'))).toBeInTheDocument();
+    expect(
+      await within(dialog).findByText(t('fieldWork.dose.fertigation', BASE_TERMS)),
+    ).toBeInTheDocument();
     await user.type(
       within(dialog).getByLabelText(t('fieldWork.water.hours'), { exact: false }),
       '4',

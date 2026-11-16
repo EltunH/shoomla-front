@@ -121,4 +121,109 @@ if (slice === 'f2c') {
   }
 }
 
+// ---- F2d: the complete dialog and the entry detail water line ----
+
+/** Back to a fresh journal (nothing was saved; the mock state of the page resets on reload). */
+async function journal(page) {
+  await page.goto(`${APP_URL}/field-work`);
+  await page.getByRole('heading', { name: 'Sahə işləri jurnalı' }).waitFor();
+  await page.waitForLoadState('networkidle');
+}
+
+async function openComplete(page, docNo) {
+  await journal(page);
+  await page.locator('tr', { hasText: docNo }).getByRole('button', { name: 'Tamamla' }).click();
+  const dialog = page.getByRole('dialog', { name: 'İşi tamamla — axşam faktı' });
+  await dialog.waitFor();
+  await page.waitForLoadState('networkidle');
+  await settle(page);
+  return dialog;
+}
+
+/** The first visible element with the text, its text, box and lines; `none` when it is not on the screen. */
+async function dump(page, tag, root, shape) {
+  const found = root.getByText(shape).first();
+  await found.waitFor({ timeout: 8_000 }).catch(() => {});
+  say(tag, (await found.count()) ? await textOf(found) : 'none');
+}
+
+/** No «kvartal» / «seksiya» word in the dialog's text, placeholders, titles, labels or options. */
+const termScan = (dialog) =>
+  dialog.evaluate((d) => {
+    const attrs = [...d.querySelectorAll('[placeholder], [title], [aria-label]')].map(
+      (e) => `${e.getAttribute('placeholder') ?? ''} ${e.getAttribute('title') ?? ''} ${e.getAttribute('aria-label') ?? ''}`,
+    );
+    const all = `${d.textContent} ${attrs.join(' ')}`;
+    return all.match(/\S*(kvartal|seksiya)\S*/gi) ?? [];
+  });
+
+/** I-1 .. I-3, I-5 (and I-9 / I-10 when there): a measured row task. */
+async function measured(page, tag, docNo) {
+  const dialog = await openComplete(page, docNo);
+  await dump(page, `${tag} ${docNo} I-10 re-entry`, dialog, /^SAHƏYƏ ÇIXIŞ XƏBƏRDARLIĞI/);
+  const full = dialog.getByRole('button', { name: /^Bütün .+ · \d+/ });
+  say(`${tag} ${docNo} I-2 full`, `${await textOf(full)} | title ${await full.getAttribute('title')}`);
+  await dialog.getByLabel('Axşam: faktiki kəmiyyət').fill('9999');
+  await page.waitForLoadState('networkidle');
+  await dump(page, `${tag} ${docNo} I-3 rows over`, dialog, /cərgə var — fakt/);
+  await dialog.getByRole('button', { name: 'Veriləcək — işçi borcu' }).click();
+  const capex = dialog.locator('label span', { hasText: /İşarəsizdirsə haqq/ }).first();
+  say(`${tag} ${docNo} I-5 capex`, await textOf(capex));
+  await dump(page, `${tag} ${docNo} I-9 fuel`, dialog, / · qalıq /);
+  say(`${tag} ${docNo} term words in the dialog`, await termScan(dialog));
+  say(`${tag} overflowX`, await overflow(page));
+}
+
+if (slice === 'f2d') {
+  let page = await open('f1');
+  await measured(page, 'Quba', 'Sİ-011');
+  let dialog = await openComplete(page, 'Sİ-014');
+  await dump(page, 'Quba Sİ-014 I-7 materials note', dialog, /^Sərf seçilmiş partiyadan/);
+  await dump(page, 'Quba Sİ-014 I-17 dose note', dialog, /^Norma kataloqdakı/);
+  say('Quba overflowX', await overflow(page));
+  dialog = await openComplete(page, 'Sİ-016');
+  const lake = dialog.getByLabel('Göl', { exact: true });
+  await lake.locator('option', { hasText: / — / }).first().waitFor({ state: 'attached' });
+  say('Quba Sİ-016 I-12 lake options', await lake.locator('option').allTextContents());
+  const fert = dialog.getByRole('checkbox', { name: /^Suya gübrə \/ dərman qatılıb/ });
+  say('Quba Sİ-016 I-8 fertigation sub', await textOf(dialog.locator('label span span', { hasText: /^İşarələnsə/ })));
+  await fert.check();
+  const quantity = dialog.getByLabel('Sərf miqdarı').first();
+  await quantity.waitFor();
+  await quantity.fill('12');
+  await page.waitForLoadState('networkidle');
+  await dump(page, 'Quba Sİ-016 I-14 dose fertigation', dialog, /^Fertiqasiya — çən yoxdur/);
+  await dump(page, 'Quba Sİ-016 I-16 per-ha line', dialog, / ha — bütün /);
+  await dump(page, 'Quba Sİ-016 I-7 materials note', dialog, /^Sərf seçilmiş partiyadan/);
+  say('Quba overflowX', await overflow(page));
+  dialog = await openComplete(page, 'Sİ-026');
+  await dump(page, 'Quba Sİ-026 I-11 PHI', dialog, /^PHI XƏBƏRDARLIĞI/);
+  dialog = await openComplete(page, 'Sİ-028');
+  await dump(page, 'Quba Sİ-028 I-10 re-entry', dialog, /^SAHƏYƏ ÇIXIŞ XƏBƏRDARLIĞI/);
+  dialog = await openComplete(page, 'Sİ-015');
+  await dialog.getByLabel('Axşam: faktiki kəmiyyət').fill('30');
+  await dialog.getByLabel(/^Cərgələr/).first().fill('1-999');
+  await page.waitForLoadState('networkidle');
+  await dump(page, 'Quba Sİ-015 I-18 piece rows outside', dialog, /^Cərgələr: /);
+  say('Quba overflowX', await overflow(page));
+  await journal(page);
+  await page.locator('tr', { hasText: 'Sİ-018' }).getByRole('button', { name: 'Sİ-018 — ətraflı bax' }).click();
+  const detail = page.getByRole('dialog', { name: /Sİ-018/ });
+  await detail.waitFor();
+  await dump(page, 'Quba Sİ-018 I-13 detail water', detail, /^Su yazılmayıb/);
+  say('Quba overflowX', await overflow(page));
+  await page.context().close();
+
+  page = await open('f2');
+  await measured(page, 'Şamaxı', 'Sİ-013');
+  await page.context().close();
+
+  page = await open('all');
+  await measured(page, 'Bütün bağlar (sahib)', 'Sİ-013');
+  dialog = await openComplete(page, 'Sİ-011');
+  const full = dialog.getByRole('button', { name: /^Bütün .+ · \d+/ });
+  say('Bütün bağlar (sahib) Sİ-011 I-2 full', await textOf(full));
+  await page.context().close();
+}
+
 await browser.close();

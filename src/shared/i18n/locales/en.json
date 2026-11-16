@@ -1292,17 +1292,17 @@
       "actual": "Evening: actual quantity",
       "actualPlaceholder": "e.g. 250",
       "actualMissing": "The work cannot be completed without the actual quantity — enter 0 if nothing was done.",
-      "fillFullTitle": "Fill the actual with the full size of the plot (or the target rows)",
+      "fillFullTitle": "Fill the actual with the full size: the whole {{Term}} or the target rows",
       "fillFull": {
         "ROWS": "Target rows · {{size}}",
-        "PARCEL": "Whole plot · {{size}}"
+        "PARCEL": "Whole {{Term}} · {{size}}"
       },
       "rowsWhole": "Rows must be a whole number (e.g. 4 or 5) — no fractional rows.",
       "rowsOver": {
         "ROWS": "The target rows are {{count}} — the actual cannot be more than {{count}}.",
-        "PARCEL": "The plot has {{count}} rows — the actual cannot be more than {{count}}."
+        "PARCEL": "The {{Term}} has {{count}} rows — the actual cannot be more than {{count}}."
       },
-      "rowsServer": "The actual rows must be a whole number and not more than the plot (target) rows.",
+      "rowsServer": "The actual rows must be a whole number and not more than the {{Term}} (target) rows.",
       "observationTitle": "Observation result",
       "observationNote": "An observation cannot be closed without a result note — write what you saw.",
       "normOk": "Output per person-day: {{value}}/person · norm {{median}} — normal",
@@ -1323,7 +1323,7 @@
       "addPerson": "+ Add a new employee… (full form)",
       "noMatch": "Not found.",
       "capexTitle": "Orchard establishment work → Investment.",
-      "capexText": "Set-up labour before the orchard bears fruit (planting, trellis) is capitalised — it does not enter the cost. Unticked, the wage goes to the parcel as a «Labour» expense.",
+      "capexText": "Set-up labour before the orchard bears fruit (planting, trellis) is capitalised — it does not enter the cost. Unticked, the wage is booked to this {{Term}} as a «Labour» expense.",
       "operatorWage": "The wage is recorded as «payable» — the owner/manager settles it with «Pay» in Cash & Balances.",
       "wageNote": "The entry goes to Expenses/Investment automatically (with the doc no.); «payable» creates a worker debt in Cash & Balances, settled with «Pay».",
       "overdraft": "Not enough money in the cash box — choose «Payable» or record a cash-in first.",
@@ -1334,7 +1334,7 @@
       "noteLate": "required: falls into a closed season",
       "noteOptional": "optional",
       "notePlaceholder": "e.g. it rained, left half done",
-      "notePlaceholderObs": "e.g. mildew signs in section 2, 5 broken posts",
+      "notePlaceholderObs": "e.g. {{Term3}} 2: mildew signs, 5 broken posts",
       "factNote": "The actual comes only from the quantity field — numbers in the note are ignored. On completion the work goes to the cost / agronomy journal.",
       "materialPick": "choose material",
       "materialPlaceholder": "search a material…",
@@ -1350,10 +1350,10 @@
       "stockBlockedLine": "{{name}} — lines TOTAL {{requested}}, but {{available}} is in stock. Lower the total to the stock left.",
       "stockShortServer": "Not enough material in stock — the stock was refreshed, check the use.",
       "noStock": "This farm has no material in stock — no use can be entered; use «Complete without material».",
-      "materialsNote": "Use comes straight out of stock from the chosen batch (price shown, oldest first by default — FIFO) and goes into the parcel cost.",
+      "materialsNote": "Use comes straight out of stock from the chosen batch (price shown, oldest first by default — FIFO) and goes into the cost of this {{Term}}.",
       "locked": "This work's date ({{date}}) is in a locked period — the Owner must unlock it to complete the work (use / harvest would change that period's cost).",
       "fertigation": "Fertilizer / pesticide added to the water (fertigation)",
-      "fertigationSub": "When ticked, the material use is required — it leaves the store and goes into the parcel's unit cost.",
+      "fertigationSub": "When ticked, the material use is required — it leaves the store and goes into the cost of this {{Term}}.",
       "fertSysGate": "Fertigation — the fertilizer / pesticide added to the water must be recorded (required). Only fertilizers and pesticides are listed.",
       "fertSysNoStock": "This orchard has no fertilizer / pesticide in store — fertigation cannot be recorded. Receive fertilizer first; irrigation without fertilizer is recorded in «Irrigation & Ponds».",
       "fertSysRefuse": "Fertigation — the fertilizer / pesticide use is required. Irrigation without fertilizer is recorded in «Irrigation & Ponds»."
@@ -1381,7 +1381,7 @@
       "fuelHint": "(optional)",
       "fuelPlaceholder": "e.g. 20",
       "tank": "Fuel tank",
-      "fuelBalance": "{{tank}} · balance {{balance}} — The issue is linked to the work record ({{docNo}}) and the parcel automatically — the cost goes to this parcel.",
+      "fuelBalance": "{{tank}} · balance {{balance}} — The issue is linked to the work record ({{docNo}}) automatically — the cost is booked to this {{Term}}.",
       "fuelOver": "The tank does not hold this much fuel — a negative balance is not recorded. Lower the litres or record a purchase first.",
       "fuelInvalid": "Fuel cannot be recorded on this line — the work has no machine or its date has not come yet.",
       "noTank": "There is no fuel (L) field because no fuel tank is registered on this orchard. Machinery → Fuel → «+ Create tank» — then litres are recorded on every machine job and go into the cost.",
@@ -1422,7 +1422,7 @@
       "detailNoRecommendation": "Spray without an agronomist recommendation — reason: {{reason}}"
     },
     "reEntry": {
-      "warn": "RE-ENTRY WARNING: «{{name}}» was sprayed on this parcel on {{sprayed}}, the re-entry time for {{mode}} work is {{days}} days — work is safe from {{safe}}. Write a reason (e.g. with protective clothing) — it does not block the record.",
+      "warn": "RE-ENTRY WARNING: «{{name}}» was sprayed on this {{Term}} on {{sprayed}}, the re-entry time for {{mode}} work is {{days}} days — work is safe from {{safe}}. Write a reason (e.g. with protective clothing) — it does not block the record.",
       "wash": "IRRIGATION WARNING: «{{name}}» was sprayed on {{sprayed}}, it needs {{hours}} hours to dry on the leaves — overhead irrigation can wash it off (safe from {{safe}}). Write a reason — it does not block the record.",
       "warnServer": "RE-ENTRY WARNING: the work happens before a preparation's re-entry time ended. Write a reason — it does not block the record.",
       "mode": {
@@ -1442,8 +1442,8 @@
       "planBanner": "RE-ENTRY WARNING — {{items}}. The plan can be saved; workers must not enter without protective clothing. Completion will ask for a reason."
     },
     "phi": {
-      "warn": "PHI WARNING: «{{name}}» was sprayed on this parcel on {{sprayed}}, the waiting time is {{days}} days — safe harvest starts on {{safe}}. Write a reason — it does not block the record; it is a residue (MRL) risk for sales / export.",
-      "blockedWarn": "PHI BLOCK: «{{name}}» was sprayed on this parcel on {{sprayed}}, the waiting time is {{days}} days — this orchard records no harvest before {{safe}}.",
+      "warn": "PHI WARNING: «{{name}}» was sprayed on this {{Term}} on {{sprayed}}, the waiting time is {{days}} days — safe harvest starts on {{safe}}. Write a reason — it does not block the record; it is a residue (MRL) risk for sales / export.",
+      "blockedWarn": "PHI BLOCK: «{{name}}» was sprayed on this {{Term}} on {{sprayed}}, the waiting time is {{days}} days — this orchard records no harvest before {{safe}}.",
       "warnServer": "PHI WARNING: the harvest happens before a preparation's waiting time ended. Write a reason — it does not block the record; it is a residue (MRL) risk for sales / export.",
       "reason": "Reason for harvesting inside the PHI",
       "reasonPlaceholder": "Reason for harvesting inside the PHI * — e.g. goes to juice only, MRL test done",
@@ -1467,7 +1467,7 @@
     "water": {
       "title": "Water — how much was given in this irrigation",
       "lake": "Lake",
-      "lakeServing": "{{name}} — irrigates this block",
+      "lakeServing": "{{name}} — irrigates this {{Term}}",
       "noLake": "No lake (water tank / canal)",
       "hours": "How many hours",
       "hoursPlaceholder": "e.g. 4",
@@ -1477,7 +1477,7 @@
       "line": "Water: {{lake}} · {{hours}} h",
       "lineNoLake": "Water: no lake · {{hours}} h",
       "missing": "No water recorded",
-      "missingDetail": "No water recorded — the lake balance and the block's water amount do not count this work",
+      "missingDetail": "No water recorded — the lake balance and the {{Term}} water amount do not count this work",
       "write": "Record water fact",
       "correct": "Correct water fact",
       "close": "Cancel",
@@ -1666,23 +1666,23 @@
       "optional": "(optional)",
       "solutionPlaceholder": "e.g. 1000",
       "tanksPlaceholder": "e.g. 4",
-      "fertigation": "Fertigation — no tank, the product goes into the irrigation water. The dose is checked per hectare (use ÷ parcel area = L/ha).",
+      "fertigation": "Fertigation — no tank, the product goes into the irrigation water. The dose is checked per hectare (use ÷ {{Term}} area = L/ha).",
       "perTank": " · per tank ~{{value}}",
       "overSolution": "{{name}} — use ({{used}}) is MORE than the working solution ({{solution}}) — physically impossible, check the figures",
       "noNorm": "{{name}} — no label norm in the catalogue, the dose is not checked (Registry → Materials → add a norm)",
       "unitMismatch": "{{name}} — the unit («{{unit}}») cannot be compared with a {{doseUnit}} norm",
       "needsSolution": "{{name}} — norm {{norm}}: enter the working solution to check the actual strength{{perTank}}",
-      "noArea": "{{name}} — the parcel area is not available, the {{doseUnit}} norm was not checked",
+      "noArea": "{{name}} — the {{Term}} area is not available, the {{doseUnit}} norm was not checked",
       "per100L": "{{name}} — actual {{actual}} vs norm {{norm}} ({{pct}}){{perTank}}",
       "perHa": "{{name}} — actual {{actual}} vs norm {{norm}} · {{area}} ha — {{scope}} ({{pct}}) · needed {{need}}, entered {{used}}{{perTank}}",
       "scopeRows": "rows {{rows}}",
-      "scopeParcel": "whole parcel",
+      "scopeParcel": "whole {{Term}}",
       "deviation": "The dose is more than ±{{pct}}% off the label norm: {{list}}. A reason is required — it does not block the record; the journal shows a «dose off» flag.",
       "deviationNeed": " (this area needs {{need}} by the norm, {{used}} entered)",
       "deviationServer": "The dose is off the norm — a reason is required; the journal shows a «dose off» flag.",
       "reason": "Reason * — e.g. heavy infestation, agronomist instruction",
       "reasonMissing": "The dose is off the norm — enter a reason (at least 3 characters).",
-      "note": "The norm is the label value in the catalogue. ml/100L · g/100L norms are checked when the working solution is entered; L/ha · kg/ha norms use the parcel area — if the record names rows, only those rows count. A deviation does not block the record — the reason shows in the journal."
+      "note": "The norm is the label value in the catalogue. ml/100L · g/100L norms are checked when the working solution is entered; L/ha · kg/ha norms use the {{Term}} area — if the record names rows, only those rows count. A deviation does not block the record — the reason shows in the journal."
     },
     "doseUnit": {
       "ML_PER_100L": "ml/100L",
@@ -1699,7 +1699,7 @@
       "rowsPlaceholder": "e.g. 1-25 — makes the tree count exact",
       "convBad": "Rows: {{why}} — write 1-2, 4-6 or 1-2 4-6. Estimate for now: {{fact}} rows × average {{avg}} ≈ {{trees}} trees",
       "unclear": "«{{token}}» not understood",
-      "outside": "the parcel has {{rows}} rows",
+      "outside": "the {{Term}} has {{rows}} rows",
       "convExact": "{{trees}} trees in {{rows}} rows (exact)",
       "convRowsDiffer": " — {{rows}} rows entered, actual {{fact}} rows — check",
       "convEstimate": "{{fact}} rows × average {{avg}} trees ≈ {{trees}} trees (estimate — enter the row numbers for an exact count)",

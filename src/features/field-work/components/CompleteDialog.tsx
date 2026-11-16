@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useFieldArray, useForm, useWatch, type Path } from 'react-hook-form';
 import { Trans, useTranslation } from 'react-i18next';
+import { termVars, useTerm } from '@/features/farm-scope';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { useFieldError } from '@/shared/i18n';
@@ -121,6 +122,8 @@ export function CompleteDialog({
   onClose,
 }: CompleteDialogProps) {
   const { t } = useTranslation();
+  // The record's own orchard names its land levels, also under «Bütün bağlar» (owner Q128, F2d I-19).
+  const term = termVars(useTerm(farmId));
   const fieldError = useFieldError();
   const complete = useCompleteMutation(farmId);
   const taskType = lookups.taskType(entry.taskTypeId);
@@ -427,6 +430,7 @@ export function CompleteDialog({
   });
   const phiText = phi
     ? t(isPhiBlocked ? 'fieldWork.phi.blockedWarn' : 'fieldWork.phi.warn', {
+        ...term,
         ...sprayWhere(phi),
         days: phi.phiDays,
       })
@@ -439,6 +443,7 @@ export function CompleteDialog({
         ? t('fieldWork.reEntry.warnServer')
         : t('fieldWork.reEntry.wash', { ...sprayWhere(reEntry), hours: reEntry.hours })
       : t('fieldWork.reEntry.warn', {
+          ...term,
           ...sprayWhere(reEntry),
           days: reEntry.days,
           mode: t(`fieldWork.reEntry.mode.${reEntry.kind}`),
@@ -452,6 +457,7 @@ export function CompleteDialog({
     : rowsCheck.issue === 'WHOLE' || !rowsCheck.full
       ? t('fieldWork.complete.rowsWhole')
       : t(`fieldWork.complete.rowsOver.${rowsCheck.full.scope}`, {
+          ...term,
           count: rowsCheck.full.quantityMilli / MILLI,
         });
   const piece = isPiece ? (shown?.piece ?? null) : null;
@@ -475,7 +481,7 @@ export function CompleteDialog({
         })
       : trees.rowsOutside
         ? t('fieldWork.piece.convBad', {
-            why: t('fieldWork.piece.outside', { rows: trees.parcelRows }),
+            why: t('fieldWork.piece.outside', { ...term, rows: trees.parcelRows }),
             fact: trees.factRows,
             avg: formatQuantity(trees.avgPerRowMilli, null),
             trees: trees.count,
@@ -569,7 +575,7 @@ export function CompleteDialog({
       case 'NEEDS_SOLUTION':
         return t('fieldWork.dose.needsSolution', { name, norm, perTank });
       case 'NO_AREA':
-        return t('fieldWork.dose.noArea', { name, doseUnit });
+        return t('fieldWork.dose.noArea', { ...term, name, doseUnit });
       default:
         return row.areaHaMilli !== null
           ? t('fieldWork.dose.perHa', {
@@ -580,7 +586,7 @@ export function CompleteDialog({
               scope:
                 row.areaScope === 'ROWS'
                   ? t('fieldWork.dose.scopeRows', { rows: formatRows(entry.rowRanges) })
-                  : t('fieldWork.dose.scopeParcel'),
+                  : t('fieldWork.dose.scopeParcel', term),
               pct: signedPct(row.deviationPct ?? 0),
               need: batchQuantity(row.batchId, row.neededMilli ?? 0),
               used: batchQuantity(row.batchId, row.usedMilli),
@@ -824,7 +830,7 @@ export function CompleteDialog({
               return;
             }
             if (error.rule === 'rows-over') {
-              form.setError('actual', { message: t('fieldWork.complete.rowsServer') });
+              form.setError('actual', { message: t('fieldWork.complete.rowsServer', term) });
               return;
             }
             const target = error.field ? SERVER_FIELDS[error.field] : undefined;
@@ -1029,7 +1035,7 @@ export function CompleteDialog({
                 {fullSize && (
                   <button
                     type="button"
-                    title={t('fieldWork.complete.fillFullTitle')}
+                    title={t('fieldWork.complete.fillFullTitle', term)}
                     onClick={() =>
                       form.setValue(
                         'actual',
@@ -1043,6 +1049,7 @@ export function CompleteDialog({
                   >
                     <Maximize aria-hidden className="size-[14px]" />
                     {t(`fieldWork.complete.fillFull.${fullSize.scope}`, {
+                      ...term,
                       size: formatQuantity(fullSize.quantityMilli, unit),
                     })}
                   </button>
@@ -1133,7 +1140,7 @@ export function CompleteDialog({
             <span className="flex flex-col gap-0.5 text-[13px] font-bold text-[#0369a1]">
               {t('fieldWork.complete.fertigation')}
               <span className="text-[11.5px] font-normal leading-[1.45] text-ink-3">
-                {t('fieldWork.complete.fertigationSub')}
+                {t('fieldWork.complete.fertigationSub', term)}
               </span>
             </span>
           </label>
@@ -1284,7 +1291,7 @@ export function CompleteDialog({
               </button>
             )}
             <p className="mt-1.5 text-caption leading-[1.4] text-subtle">
-              {t('fieldWork.complete.materialsNote')}
+              {t('fieldWork.complete.materialsNote', term)}
             </p>
           </div>
         )}
@@ -1343,7 +1350,7 @@ export function CompleteDialog({
               </>
             ) : (
               <p className="mb-2 rounded-[8px] border border-info-border bg-info-tint px-[10px] py-[7px] text-[11.5px] leading-normal text-info">
-                {t('fieldWork.dose.fertigation')}
+                {t('fieldWork.dose.fertigation', term)}
               </p>
             )}
             {dose?.rows.map((row, index) => (
@@ -1384,7 +1391,7 @@ export function CompleteDialog({
               </div>
             )}
             <p className="mt-1.5 text-caption leading-[1.4] text-subtle">
-              {t('fieldWork.dose.note')}
+              {t('fieldWork.dose.note', term)}
             </p>
           </div>
         )}
@@ -1674,7 +1681,8 @@ export function CompleteDialog({
                     className="mt-0.5 accent-brand-600"
                   />
                   <span className="text-[11.5px] leading-normal text-ink-3">
-                    <b>{t('fieldWork.complete.capexTitle')}</b> {t('fieldWork.complete.capexText')}
+                    <b>{t('fieldWork.complete.capexTitle')}</b>{' '}
+                    {t('fieldWork.complete.capexText', term)}
                   </span>
                 </label>
               </>
@@ -1689,6 +1697,7 @@ export function CompleteDialog({
 
         {isIrrigation && (
           <CompleteWaterBlock
+            term={term}
             register={form.register}
             errors={errors}
             lakes={lakeChoice.query.data}
@@ -1703,6 +1712,7 @@ export function CompleteDialog({
         {hasMachine && (
           <CompleteMachineBlock
             entry={entry}
+            term={term}
             register={form.register}
             errors={errors}
             tanks={fuelTanks.data}
@@ -1809,6 +1819,7 @@ export function CompleteDialog({
                 isObservation
                   ? 'fieldWork.complete.notePlaceholderObs'
                   : 'fieldWork.complete.notePlaceholder',
+                term,
               )}
             />
           )}

@@ -1,0 +1,134 @@
+{
+  "az": {
+    "fieldWork.complete.fillFullTitle": [
+      "Faktı kvartalın (və ya hədəf cərgələrin) tam ölçüsü ilə doldur",
+      "Faktı tam ölçü ilə doldur: bütün {{term}} və ya hədəf cərgələr"
+    ],
+    "fieldWork.complete.fillFull.PARCEL": ["Bütün kvartal · {{size}}", "Bütün {{term}} · {{size}}"],
+    "fieldWork.complete.rowsOver.PARCEL": [
+      "Kvartalda {{count}} cərgə var — fakt {{count}}-dən çox ola bilməz.",
+      "Bu {{term}} üzrə {{count}} cərgə var — fakt {{count}}-dən çox ola bilməz."
+    ],
+    "fieldWork.complete.rowsServer": [
+      "Cərgə faktı tam ədəd olmalı və kvartaldakı (hədəf) cərgələrin sayını keçməməlidir.",
+      "Cərgə faktı tam ədəd olmalı və bu {{term}} üzrə (hədəf) cərgə sayını keçməməlidir."
+    ],
+    "fieldWork.complete.capexText": [
+      "Bağ bar verənə qədərki quruluş işçiliyi (əkin, trellis) kapitallaşdırılır — maya dəyərinə girmir. İşarəsizdirsə haqq «Əmək» məsrəfi kimi kvartala düşür.",
+      "Bağ bar verənə qədərki quruluş işçiliyi (əkin, trellis) kapitallaşdırılır — maya dəyərinə girmir. İşarəsizdirsə haqq bu {{term}} üzrə «Əmək» məsrəfi kimi yazılır."
+    ],
+    "fieldWork.complete.notePlaceholderObs": [
+      "məs. 2-ci seksiyada mildiu əlaməti, 5 sınmış parsinka",
+      "məs. 2-ci {{term3}} üzrə mildiu əlaməti, 5 sınmış parsinka"
+    ],
+    "fieldWork.complete.materialsNote": [
+      "Sərf seçilmiş partiyadan (qiyməti görünür, default ən köhnə — FIFO) birbaşa anbardan çıxır və kvartalın mayasına düşür.",
+      "Sərf seçilmiş partiyadan (qiyməti görünür, default ən köhnə — FIFO) birbaşa anbardan çıxır və bu {{term}} üzrə mayaya düşür."
+    ],
+    "fieldWork.complete.fertigationSub": [
+      "İşarələnsə material sərfi məcburidir — anbardan çıxır və kvartalın mayasına düşür.",
+      "İşarələnsə material sərfi məcburidir — anbardan çıxır və bu {{term}} üzrə mayaya düşür."
+    ],
+    "fieldWork.machine.fuelBalance": [
+      "{{tank}} · qalıq {{balance}} — Verilmə iş qeydinə ({{docNo}}) və kvartala avto-bağlanır — maya bu kvartala düşür.",
+      "{{tank}} · qalıq {{balance}} — Verilmə iş qeydinə ({{docNo}}) avto-bağlanır — maya bu {{term}} üzrə yazılır."
+    ],
+    "fieldWork.reEntry.warn": [
+      "SAHƏYƏ ÇIXIŞ XƏBƏRDARLIĞI: «{{name}}» {{sprayed}}-də bu kvartala vurulub, {{mode}} işləri üçün çıxış müddəti {{days}} gündür — iş {{safe}}-dən təhlükəsizdir. Səbəb yazın (məs. qoruyucu geyimlə) — qeydə mane olmur.",
+      "SAHƏYƏ ÇIXIŞ XƏBƏRDARLIĞI: «{{name}}» {{sprayed}}-də bu {{term}} sahəsinə vurulub, {{mode}} işləri üçün çıxış müddəti {{days}} gündür — iş {{safe}}-dən təhlükəsizdir. Səbəb yazın (məs. qoruyucu geyimlə) — qeydə mane olmur."
+    ],
+    "fieldWork.phi.warn": [
+      "PHI XƏBƏRDARLIĞI: «{{name}}» {{sprayed}}-də bu kvartala vurulub, gözləmə {{days}} gündür — təhlükəsiz yığım {{safe}}-dən başlayır. Səbəb yazın — qeydə mane olmur; satış/ixrac üçün qalıq (MRL) riskidir.",
+      "PHI XƏBƏRDARLIĞI: «{{name}}» {{sprayed}}-də bu {{term}} sahəsinə vurulub, gözləmə {{days}} gündür — təhlükəsiz yığım {{safe}}-dən başlayır. Səbəb yazın — qeydə mane olmur; satış/ixrac üçün qalıq (MRL) riskidir."
+    ],
+    "fieldWork.phi.blockedWarn": [
+      "PHI BLOKU: «{{name}}» {{sprayed}}-də bu kvartala vurulub, gözləmə {{days}} gündür — bu bağda yığım {{safe}}-dən əvvəl yazıla bilməz.",
+      "PHI BLOKU: «{{name}}» {{sprayed}}-də bu {{term}} sahəsinə vurulub, gözləmə {{days}} gündür — bu bağda yığım {{safe}}-dən əvvəl yazıla bilməz."
+    ],
+    "fieldWork.water.lakeServing": ["{{name}} — bu kvartalı suvarır", "{{name}} — bu {{term}} üzrə suvarma"],
+    "fieldWork.water.missingDetail": [
+      "Su yazılmayıb — göl qalığı və kvartalın su miqdarı bu işi saymır",
+      "Su yazılmayıb — göl qalığı və bu {{term}} üzrə su miqdarı bu işi saymır"
+    ],
+    "fieldWork.dose.fertigation": [
+      "Fertiqasiya — çən yoxdur, preparat suvarma suyuna qatılır. Doza hektara görə yoxlanır (sərf ÷ kvartalın sahəsi = L/ha).",
+      "Fertiqasiya — çən yoxdur, preparat suvarma suyuna qatılır. Doza hektara görə yoxlanır (sərf ÷ {{term}} sahəsi = L/ha)."
+    ],
+    "fieldWork.dose.noArea": [
+      "{{name}} — kvartal sahəsi hesablanmır, {{doseUnit}} norması yoxlanmadı",
+      "{{name}} — {{term}} sahəsi hesablanmır, {{doseUnit}} norması yoxlanmadı"
+    ],
+    "fieldWork.dose.scopeParcel": ["bütün kvartal", "bütün {{term}}"],
+    "fieldWork.dose.note": [
+      "Norma kataloqdakı etiket dəyəridir. ml/100L · q/100L normalar işçi məhlul yazılanda yoxlanır; l/ha · kq/ha normalar kvartalın sahəsi ilə — qeyddə cərgə intervalı varsa yalnız o cərgələrin sahəsi götürülür. Kənarlaşma qeydə mane olmur — səbəb jurnalda görünür.",
+      "Norma kataloqdakı etiket dəyəridir. ml/100L · q/100L normalar işçi məhlul yazılanda yoxlanır; l/ha · kq/ha normalar {{term}} sahəsi ilə — qeyddə cərgə intervalı varsa yalnız o cərgələrin sahəsi götürülür. Kənarlaşma qeydə mane olmur — səbəb jurnalda görünür."
+    ],
+    "fieldWork.piece.outside": ["kvartalda {{rows}} cərgə var", "bu {{term}} üzrə {{rows}} cərgə var"]
+  },
+  "en": {
+    "fieldWork.complete.fillFullTitle": [
+      "Fill the actual with the full size of the plot (or the target rows)",
+      "Fill the actual with the full size: the whole {{Term}} or the target rows"
+    ],
+    "fieldWork.complete.fillFull.PARCEL": ["Whole plot · {{size}}", "Whole {{Term}} · {{size}}"],
+    "fieldWork.complete.rowsOver.PARCEL": [
+      "The plot has {{count}} rows — the actual cannot be more than {{count}}.",
+      "The {{Term}} has {{count}} rows — the actual cannot be more than {{count}}."
+    ],
+    "fieldWork.complete.rowsServer": [
+      "The actual rows must be a whole number and not more than the plot (target) rows.",
+      "The actual rows must be a whole number and not more than the {{Term}} (target) rows."
+    ],
+    "fieldWork.complete.capexText": [
+      "Set-up labour before the orchard bears fruit (planting, trellis) is capitalised — it does not enter the cost. Unticked, the wage goes to the parcel as a «Labour» expense.",
+      "Set-up labour before the orchard bears fruit (planting, trellis) is capitalised — it does not enter the cost. Unticked, the wage is booked to this {{Term}} as a «Labour» expense."
+    ],
+    "fieldWork.complete.notePlaceholderObs": [
+      "e.g. mildew signs in section 2, 5 broken posts",
+      "e.g. {{Term3}} 2: mildew signs, 5 broken posts"
+    ],
+    "fieldWork.complete.materialsNote": [
+      "Use comes straight out of stock from the chosen batch (price shown, oldest first by default — FIFO) and goes into the parcel cost.",
+      "Use comes straight out of stock from the chosen batch (price shown, oldest first by default — FIFO) and goes into the cost of this {{Term}}."
+    ],
+    "fieldWork.complete.fertigationSub": [
+      "When ticked, the material use is required — it leaves the store and goes into the parcel's unit cost.",
+      "When ticked, the material use is required — it leaves the store and goes into the cost of this {{Term}}."
+    ],
+    "fieldWork.machine.fuelBalance": [
+      "{{tank}} · balance {{balance}} — The issue is linked to the work record ({{docNo}}) and the parcel automatically — the cost goes to this parcel.",
+      "{{tank}} · balance {{balance}} — The issue is linked to the work record ({{docNo}}) automatically — the cost is booked to this {{Term}}."
+    ],
+    "fieldWork.reEntry.warn": [
+      "RE-ENTRY WARNING: «{{name}}» was sprayed on this parcel on {{sprayed}}, the re-entry time for {{mode}} work is {{days}} days — work is safe from {{safe}}. Write a reason (e.g. with protective clothing) — it does not block the record.",
+      "RE-ENTRY WARNING: «{{name}}» was sprayed on this {{Term}} on {{sprayed}}, the re-entry time for {{mode}} work is {{days}} days — work is safe from {{safe}}. Write a reason (e.g. with protective clothing) — it does not block the record."
+    ],
+    "fieldWork.phi.warn": [
+      "PHI WARNING: «{{name}}» was sprayed on this parcel on {{sprayed}}, the waiting time is {{days}} days — safe harvest starts on {{safe}}. Write a reason — it does not block the record; it is a residue (MRL) risk for sales / export.",
+      "PHI WARNING: «{{name}}» was sprayed on this {{Term}} on {{sprayed}}, the waiting time is {{days}} days — safe harvest starts on {{safe}}. Write a reason — it does not block the record; it is a residue (MRL) risk for sales / export."
+    ],
+    "fieldWork.phi.blockedWarn": [
+      "PHI BLOCK: «{{name}}» was sprayed on this parcel on {{sprayed}}, the waiting time is {{days}} days — this orchard records no harvest before {{safe}}.",
+      "PHI BLOCK: «{{name}}» was sprayed on this {{Term}} on {{sprayed}}, the waiting time is {{days}} days — this orchard records no harvest before {{safe}}."
+    ],
+    "fieldWork.water.lakeServing": ["{{name}} — irrigates this block", "{{name}} — irrigates this {{Term}}"],
+    "fieldWork.water.missingDetail": [
+      "No water recorded — the lake balance and the block's water amount do not count this work",
+      "No water recorded — the lake balance and the {{Term}} water amount do not count this work"
+    ],
+    "fieldWork.dose.fertigation": [
+      "Fertigation — no tank, the product goes into the irrigation water. The dose is checked per hectare (use ÷ parcel area = L/ha).",
+      "Fertigation — no tank, the product goes into the irrigation water. The dose is checked per hectare (use ÷ {{Term}} area = L/ha)."
+    ],
+    "fieldWork.dose.noArea": [
+      "{{name}} — the parcel area is not available, the {{doseUnit}} norm was not checked",
+      "{{name}} — the {{Term}} area is not available, the {{doseUnit}} norm was not checked"
+    ],
+    "fieldWork.dose.scopeParcel": ["whole parcel", "whole {{Term}}"],
+    "fieldWork.dose.note": [
+      "The norm is the label value in the catalogue. ml/100L · g/100L norms are checked when the working solution is entered; L/ha · kg/ha norms use the parcel area — if the record names rows, only those rows count. A deviation does not block the record — the reason shows in the journal.",
+      "The norm is the label value in the catalogue. ml/100L · g/100L norms are checked when the working solution is entered; L/ha · kg/ha norms use the {{Term}} area — if the record names rows, only those rows count. A deviation does not block the record — the reason shows in the journal."
+    ],
+    "fieldWork.piece.outside": ["the parcel has {{rows}} rows", "the {{Term}} has {{rows}} rows"]
+  }
+}

@@ -1292,17 +1292,17 @@
       "actual": "Axşam: faktiki kəmiyyət",
       "actualPlaceholder": "məs. 250",
       "actualMissing": "Faktiki kəmiyyət yazılmadan iş tamamlanmaz — heç nə görülməyibsə 0 yazın.",
-      "fillFullTitle": "Faktı kvartalın (və ya hədəf cərgələrin) tam ölçüsü ilə doldur",
+      "fillFullTitle": "Faktı tam ölçü ilə doldur: bütün {{term}} və ya hədəf cərgələr",
       "fillFull": {
         "ROWS": "Hədəf cərgələr · {{size}}",
-        "PARCEL": "Bütün kvartal · {{size}}"
+        "PARCEL": "Bütün {{term}} · {{size}}"
       },
       "rowsWhole": "Cərgə tam ədəd olmalıdır (məs. 4 və ya 5) — kəsr cərgə yazılmır.",
       "rowsOver": {
         "ROWS": "Hədəf cərgələr {{count}} cərgə var — fakt {{count}}-dən çox ola bilməz.",
-        "PARCEL": "Kvartalda {{count}} cərgə var — fakt {{count}}-dən çox ola bilməz."
+        "PARCEL": "Bu {{term}} üzrə {{count}} cərgə var — fakt {{count}}-dən çox ola bilməz."
       },
-      "rowsServer": "Cərgə faktı tam ədəd olmalı və kvartaldakı (hədəf) cərgələrin sayını keçməməlidir.",
+      "rowsServer": "Cərgə faktı tam ədəd olmalı və bu {{term}} üzrə (hədəf) cərgə sayını keçməməlidir.",
       "observationTitle": "Müşahidənin nəticəsi",
       "observationNote": "Müşahidə işi nəticə qeydi olmadan bağlanmaz — nə gördüyünüzü yazın.",
       "normOk": "Adam-gün məhsuldarlıq: {{value}}/nəfər · norma {{median}} — normaldır",
@@ -1323,7 +1323,7 @@
       "addPerson": "+ Yeni işçi əlavə et… (tam forma)",
       "noMatch": "Tapılmadı.",
       "capexTitle": "Bağ salınma işidir → Sərmayə.",
-      "capexText": "Bağ bar verənə qədərki quruluş işçiliyi (əkin, trellis) kapitallaşdırılır — maya dəyərinə girmir. İşarəsizdirsə haqq «Əmək» məsrəfi kimi kvartala düşür.",
+      "capexText": "Bağ bar verənə qədərki quruluş işçiliyi (əkin, trellis) kapitallaşdırılır — maya dəyərinə girmir. İşarəsizdirsə haqq bu {{term}} üzrə «Əmək» məsrəfi kimi yazılır.",
       "operatorWage": "Haqq «veriləcək» kimi yazılır — ödənişi sahib/müdür Kassa & Balanslarda «Ödə» ilə bağlayır.",
       "wageNote": "Qeyd avtomatik Məsrəf/Sərmayə siyahısına düşür (sənəd №-si ilə); «veriləcək» seçilsə Kassa & Balanslarda işçi borcu yaranır və «Ödə» ilə bağlanır.",
       "overdraft": "Kassada kifayət qədər vəsait yoxdur — «Veriləcək» seçin və ya əvvəl kassaya mədaxil yazın.",
@@ -1334,7 +1334,7 @@
       "noteLate": "məcburi: bağlı sezona düşür",
       "noteOptional": "istəyə bağlı",
       "notePlaceholder": "məs. yağış düşdü, yarıda qaldı",
-      "notePlaceholderObs": "məs. 2-ci seksiyada mildiu əlaməti, 5 sınmış parsinka",
+      "notePlaceholderObs": "məs. 2-ci {{term3}} üzrə mildiu əlaməti, 5 sınmış parsinka",
       "factNote": "Fakt yalnız kəmiyyət xanasından götürülür — qeyd mətnindəki rəqəmlər nəzərə alınmır. Təsdiqlənəndə iş maya dəyəri / AKEA jurnalına düşür.",
       "materialPick": "material seçin",
       "materialPlaceholder": "material axtar…",
@@ -1350,10 +1350,10 @@
       "stockBlockedLine": "{{name}} — sətirlərin CƏMİ {{requested}}, anbarda isə {{available}} var. Cəmi anbar qalığına endirin.",
       "stockShortServer": "Anbarda kifayət qədər material yoxdur — qalıqlar yeniləndi, sərfi yoxlayın.",
       "noStock": "Bu bağın anbarında material yoxdur — sərf yazıla bilməz; «Materialsız tamamla» yolunu istifadə edin.",
-      "materialsNote": "Sərf seçilmiş partiyadan (qiyməti görünür, default ən köhnə — FIFO) birbaşa anbardan çıxır və kvartalın mayasına düşür.",
+      "materialsNote": "Sərf seçilmiş partiyadan (qiyməti görünür, default ən köhnə — FIFO) birbaşa anbardan çıxır və bu {{term}} üzrə mayaya düşür.",
       "locked": "Bu işin tarixi ({{date}}) bağlı dövrdədir — tamamlamaq üçün Sahib kilidi açmalıdır (sərf/yığım o dövrün mayasını dəyişər).",
       "fertigation": "Suya gübrə / dərman qatılıb (fertiqasiya)",
-      "fertigationSub": "İşarələnsə material sərfi məcburidir — anbardan çıxır və kvartalın mayasına düşür.",
+      "fertigationSub": "İşarələnsə material sərfi məcburidir — anbardan çıxır və bu {{term}} üzrə mayaya düşür.",
       "fertSysGate": "Fertiqasiya — suya qatılan gübrə/dərman yazılmalıdır (məcburi). Siyahıda yalnız gübrə və dərmanlar var.",
       "fertSysNoStock": "Bu bağın anbarında gübrə/dərman yoxdur — fertiqasiya yazıla bilməz. Əvvəl anbara gübrə daxil edin; gübrəsiz suvarma «Suvarma & Göllər»də yazılır.",
       "fertSysRefuse": "Fertiqasiya — gübrə/dərman sərfi məcburidir. Gübrəsiz suvarma «Suvarma & Göllər» bölməsində yazılır."
@@ -1381,7 +1381,7 @@
       "fuelHint": "(istəyə bağlı)",
       "fuelPlaceholder": "məs. 20",
       "tank": "Yanacaq çəni",
-      "fuelBalance": "{{tank}} · qalıq {{balance}} — Verilmə iş qeydinə ({{docNo}}) və kvartala avto-bağlanır — maya bu kvartala düşür.",
+      "fuelBalance": "{{tank}} · qalıq {{balance}} — Verilmə iş qeydinə ({{docNo}}) avto-bağlanır — maya bu {{term}} üzrə yazılır.",
       "fuelOver": "Çəndə bu qədər yanacaq yoxdur — mənfi qalıq yazılmır. Litri azaldın və ya əvvəl alış qeyd edin.",
       "fuelInvalid": "Yanacaq bu sətrə yazıla bilmir — işdə texnika yoxdur və ya iş tarixi hələ gəlməyib.",
       "noTank": "Yanacaq (L) sahəsi yoxdur, çünki bu bağda yanacaq çəni qeydə alınmayıb. Texnika → Yanacaq → «+ Çən yarat» — sonra hər texnikalı işdə litr yazılır və mayaya düşür.",
@@ -1422,7 +1422,7 @@
       "detailNoRecommendation": "Aqronom tövsiyəsi olmadan dərmanlama — səbəb: {{reason}}"
     },
     "reEntry": {
-      "warn": "SAHƏYƏ ÇIXIŞ XƏBƏRDARLIĞI: «{{name}}» {{sprayed}}-də bu kvartala vurulub, {{mode}} işləri üçün çıxış müddəti {{days}} gündür — iş {{safe}}-dən təhlükəsizdir. Səbəb yazın (məs. qoruyucu geyimlə) — qeydə mane olmur.",
+      "warn": "SAHƏYƏ ÇIXIŞ XƏBƏRDARLIĞI: «{{name}}» {{sprayed}}-də bu {{term}} sahəsinə vurulub, {{mode}} işləri üçün çıxış müddəti {{days}} gündür — iş {{safe}}-dən təhlükəsizdir. Səbəb yazın (məs. qoruyucu geyimlə) — qeydə mane olmur.",
       "wash": "SUVARMA XƏBƏRDARLIĞI: «{{name}}» {{sprayed}}-də vurulub, yarpağa hopma {{hours}} saatdır — yağış tipli suvarma dərmanı yuya bilər ({{safe}}-dən təhlükəsiz). Səbəb yazın — qeydə mane olmur.",
       "warnServer": "SAHƏYƏ ÇIXIŞ XƏBƏRDARLIĞI: iş preparatın sahəyə çıxış müddəti bitmədən aparılır. Səbəb yazın — qeydə mane olmur.",
       "mode": {
@@ -1442,8 +1442,8 @@
       "planBanner": "SAHƏYƏ ÇIXIŞ XƏBƏRDARLIĞI — {{items}}. Plan yazıla bilər; işçilər qoruyucu geyimsiz girməməlidir. Tamamlamada səbəb soruşulacaq."
     },
     "phi": {
-      "warn": "PHI XƏBƏRDARLIĞI: «{{name}}» {{sprayed}}-də bu kvartala vurulub, gözləmə {{days}} gündür — təhlükəsiz yığım {{safe}}-dən başlayır. Səbəb yazın — qeydə mane olmur; satış/ixrac üçün qalıq (MRL) riskidir.",
-      "blockedWarn": "PHI BLOKU: «{{name}}» {{sprayed}}-də bu kvartala vurulub, gözləmə {{days}} gündür — bu bağda yığım {{safe}}-dən əvvəl yazıla bilməz.",
+      "warn": "PHI XƏBƏRDARLIĞI: «{{name}}» {{sprayed}}-də bu {{term}} sahəsinə vurulub, gözləmə {{days}} gündür — təhlükəsiz yığım {{safe}}-dən başlayır. Səbəb yazın — qeydə mane olmur; satış/ixrac üçün qalıq (MRL) riskidir.",
+      "blockedWarn": "PHI BLOKU: «{{name}}» {{sprayed}}-də bu {{term}} sahəsinə vurulub, gözləmə {{days}} gündür — bu bağda yığım {{safe}}-dən əvvəl yazıla bilməz.",
       "warnServer": "PHI XƏBƏRDARLIĞI: yığım preparatın gözləmə müddəti bitmədən aparılır. Səbəb yazın — qeydə mane olmur; satış/ixrac üçün qalıq (MRL) riskidir.",
       "reason": "PHI keçmədən yığım səbəbi",
       "reasonPlaceholder": "PHI keçmədən yığım səbəbi * — məs. yalnız şirəyə gedir, MRL analizi edilib",
@@ -1467,7 +1467,7 @@
     "water": {
       "title": "Su — bu suvarmada nə qədər verildi",
       "lake": "Göl",
-      "lakeServing": "{{name}} — bu kvartalı suvarır",
+      "lakeServing": "{{name}} — bu {{term}} üzrə suvarma",
       "noLake": "Göl yoxdur (su çəni / kanal)",
       "hours": "Neçə saat",
       "hoursPlaceholder": "məs. 4",
@@ -1477,7 +1477,7 @@
       "line": "Su: {{lake}} · {{hours}} saat",
       "lineNoLake": "Su: göl yoxdur · {{hours}} saat",
       "missing": "Su yazılmayıb",
-      "missingDetail": "Su yazılmayıb — göl qalığı və kvartalın su miqdarı bu işi saymır",
+      "missingDetail": "Su yazılmayıb — göl qalığı və bu {{term}} üzrə su miqdarı bu işi saymır",
       "write": "Su faktını yaz",
       "correct": "Su faktını düzəlt",
       "close": "İmtina",
@@ -1666,23 +1666,23 @@
       "optional": "(istəyə bağlı)",
       "solutionPlaceholder": "məs. 1000",
       "tanksPlaceholder": "məs. 4",
-      "fertigation": "Fertiqasiya — çən yoxdur, preparat suvarma suyuna qatılır. Doza hektara görə yoxlanır (sərf ÷ kvartalın sahəsi = L/ha).",
+      "fertigation": "Fertiqasiya — çən yoxdur, preparat suvarma suyuna qatılır. Doza hektara görə yoxlanır (sərf ÷ {{term}} sahəsi = L/ha).",
       "perTank": " · hər çənə ~{{value}}",
       "overSolution": "{{name}} — sərf ({{used}}) işçi məhluldan ({{solution}}) BÖYÜKDÜR — fiziki mümkün deyil, rəqəmləri yoxlayın",
       "noNorm": "{{name}} — kataloqda etiket norması yoxdur, doza yoxlanmır (Reyestr → Materiallar → qeydə norma yazın)",
       "unitMismatch": "{{name}} — vahid («{{unit}}») {{doseUnit}} norması ilə müqayisə olunmur",
       "needsSolution": "{{name}} — norma {{norm}}: işçi məhlul yazılsa fakt qatılıq yoxlanacaq{{perTank}}",
-      "noArea": "{{name}} — kvartal sahəsi hesablanmır, {{doseUnit}} norması yoxlanmadı",
+      "noArea": "{{name}} — {{term}} sahəsi hesablanmır, {{doseUnit}} norması yoxlanmadı",
       "per100L": "{{name}} — fakt {{actual}} vs norma {{norm}} ({{pct}}){{perTank}}",
       "perHa": "{{name}} — fakt {{actual}} vs norma {{norm}} · {{area}} ha — {{scope}} ({{pct}}) · lazım {{need}}, yazılıb {{used}}{{perTank}}",
       "scopeRows": "cərgə {{rows}}",
-      "scopeParcel": "bütün kvartal",
+      "scopeParcel": "bütün {{term}}",
       "deviation": "Doza etiket normasından ±{{pct}}%-dən çox kənardadır: {{list}}. Səbəb yazılmalıdır — qeydə mane olmur, jurnalda «doza kənarı» işarəsi görünəcək.",
       "deviationNeed": " (bu sahəyə norma ilə {{need}} lazımdır, yazılıb {{used}})",
       "deviationServer": "Doza normadan kənardadır — səbəb yazılmalıdır; jurnalda «doza kənarı» işarəsi görünəcək.",
       "reason": "Səbəb * — məs. güclü sirayət, aqronom göstərişi",
       "reasonMissing": "Doza normadan kənardadır — səbəb yazın (ən azı 3 simvol).",
-      "note": "Norma kataloqdakı etiket dəyəridir. ml/100L · q/100L normalar işçi məhlul yazılanda yoxlanır; l/ha · kq/ha normalar kvartalın sahəsi ilə — qeyddə cərgə intervalı varsa yalnız o cərgələrin sahəsi götürülür. Kənarlaşma qeydə mane olmur — səbəb jurnalda görünür."
+      "note": "Norma kataloqdakı etiket dəyəridir. ml/100L · q/100L normalar işçi məhlul yazılanda yoxlanır; l/ha · kq/ha normalar {{term}} sahəsi ilə — qeyddə cərgə intervalı varsa yalnız o cərgələrin sahəsi götürülür. Kənarlaşma qeydə mane olmur — səbəb jurnalda görünür."
     },
     "doseUnit": {
       "ML_PER_100L": "ml/100L",
@@ -1699,7 +1699,7 @@
       "rowsPlaceholder": "məs. 1-25 — yazsanız ağac sayı dəqiq olur",
       "convBad": "Cərgələr: {{why}} — yazılış: 1-2, 4-6 və ya 1-2 4-6. İndi təxmini: {{fact}} cərgə × orta {{avg}} ≈ {{trees}} ağac",
       "unclear": "«{{token}}» anlaşılmadı",
-      "outside": "kvartalda {{rows}} cərgə var",
+      "outside": "bu {{term}} üzrə {{rows}} cərgə var",
       "convExact": "{{rows}} cərgədə {{trees}} ağac (dəqiq)",
       "convRowsDiffer": " — yazılan cərgələr {{rows}}, fakt {{fact}} cərgə — yoxlayın",
       "convEstimate": "{{fact}} cərgə × orta {{avg}} ağac ≈ {{trees}} ağac (təxmini — cərgə nömrələrini yazsanız dəqiq olar)",

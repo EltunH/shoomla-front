@@ -1,6 +1,7 @@
 import { CircleAlert, Fuel, Truck } from 'lucide-react';
 import type { FieldErrors, UseFormRegister } from 'react-hook-form';
 import { Trans, useTranslation } from 'react-i18next';
+import type { TermVars } from '@/features/farm-scope';
 import { useFieldError } from '@/shared/i18n';
 import { formatMoney, formatQuantity } from '@/shared/lib/format';
 import { ErrorState, Input, Select } from '@/shared/ui';
@@ -9,6 +10,8 @@ import type { CompleteFormValues, CompletePreview, FuelTankOption, WorkEntry } f
 
 type CompleteMachineBlockProps = {
   entry: WorkEntry;
+  /** The record orchard's term variables (owner Q128). */
+  term: TermVars;
   register: UseFormRegister<CompleteFormValues>;
   errors: FieldErrors<CompleteFormValues>;
   /** Tanks of the farm; undefined while loading or failed. */
@@ -36,6 +39,7 @@ const control = 'min-h-0 rounded-control px-3 py-[10px] pointer-coarse:min-h-11'
  */
 export function CompleteMachineBlock({
   entry,
+  term,
   register,
   errors,
   tanks,
@@ -153,6 +157,7 @@ export function CompleteMachineBlock({
           {tank && balanceMilli !== undefined && (
             <p className="mt-1 text-[11px] text-muted tnum">
               {t('fieldWork.machine.fuelBalance', {
+                ...term,
                 tank: tank.name,
                 balance: formatQuantity(balanceMilli, 'L'),
                 docNo: entry.docNo,

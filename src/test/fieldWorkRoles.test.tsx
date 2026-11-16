@@ -10,6 +10,7 @@ import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
 import { recordRequests, slowDoubleClick } from './requests';
 import { server } from './server';
+import { BASE_TERMS } from './terms';
 
 // S3 FW-19 (owner answer docs/OWNER_QUESTIONS_2026-11-03.md:443; group question file
 // docs/questions/fw19-owner-answers.md). FW-19a: the Aqronom reads «Sahə işləri», view only
@@ -84,7 +85,9 @@ test('FW-19a B-4: the detail of a pending line has no «Tamamla»', async () => 
 test('FW-19a B-5, B-6: no water write and no PHI resolve in the detail', async () => {
   const { user } = await openJournal(AQRONOM);
   const water = await openEntry(user, 'Sİ-018');
-  expect(within(water).getByText(t('fieldWork.water.missingDetail'))).toBeInTheDocument();
+  expect(
+    within(water).getByText(t('fieldWork.water.missingDetail', BASE_TERMS)),
+  ).toBeInTheDocument();
   expect(
     within(water).queryByRole('button', { name: t('fieldWork.water.write') }),
   ).not.toBeInTheDocument();

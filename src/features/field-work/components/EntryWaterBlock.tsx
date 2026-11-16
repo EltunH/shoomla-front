@@ -3,6 +3,7 @@ import { Waves } from 'lucide-react';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { termVars, useTerm } from '@/features/farm-scope';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { useFieldError } from '@/shared/i18n';
 import { cn } from '@/shared/lib/cn';
@@ -33,6 +34,8 @@ const errorText = 'text-label text-danger-strong';
  */
 export function EntryWaterBlock({ entry, lookups, canWrite }: EntryWaterBlockProps) {
   const { t } = useTranslation();
+  // The entry's own orchard names its land level, also under «Bütün bağlar» (owner Q128).
+  const term = termVars(useTerm(entry.farmId));
   const fieldError = useFieldError();
   const save = useSaveWaterMutation(entry.farmId);
   const [isOpen, setOpen] = useState(false);
@@ -53,7 +56,7 @@ export function EntryWaterBlock({ entry, lookups, canWrite }: EntryWaterBlockPro
   const isCorrection = water !== null;
   const canEdit = canWrite && needsWater;
   const tone = water ? 'text-info' : 'text-warning-strong';
-  const text = water ? waterLine(water, t) : t('fieldWork.water.missingDetail');
+  const text = water ? waterLine(water, t) : t('fieldWork.water.missingDetail', term);
   // A correction keeps its stored lake even when the options no longer offer it (archived): shown, never re-targeted.
   const storedLake =
     water?.lakeId && !lakeChoice.lakes.some((lake) => lake.id === water.lakeId)
