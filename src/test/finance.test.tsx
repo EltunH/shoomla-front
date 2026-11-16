@@ -2599,6 +2599,7 @@ const mayaAnswer = {
   parcels: [
     {
       parcelId: 'f1k1',
+      farmId: 'f1',
       name: 'Alma bağı · Kvartal 1',
       productName: 'Alma',
       varietiesText: 'Fuji',
@@ -2622,6 +2623,7 @@ const mayaAnswer = {
     },
     {
       parcelId: 'f1k2',
+      farmId: 'f1',
       name: 'Alma bağı · Kvartal 2',
       productName: 'Alma',
       varietiesText: '',
@@ -2655,7 +2657,7 @@ test('Maya shows the backend figures: fruit average first, varieties and kvartal
   await user.click(screen.getByRole('button', { name: /Kvartal 1/ }));
   expect(screen.getByRole('columnheader', { name: t('finance.maya.colDirect') })).toBeVisible();
   await user.click(screen.getByRole('button', { name: /Kvartal 2/ }));
-  expect(screen.getByText(t('finance.maya.noHarvestNote'))).toBeVisible();
+  expect(screen.getByText(t('finance.maya.noHarvestNote', BASE_TERMS))).toBeVisible();
   expect(screen.getByText(/Şamaxı Bağı: ümumi bağ xərci/)).toBeVisible();
 });
 
@@ -3189,7 +3191,7 @@ test('Maya attention: closed until asked, each point opens its detail, the backe
   await user.click(head);
   await user.click(screen.getByRole('button', { name: /Məxrəc şübhəlidir: satış yığımı 2,5×/ }));
   expect(screen.getByText(/yığılıb 100 kq, satılıb 250 kq/)).toBeVisible();
-  await user.click(screen.getByRole('button', { name: /Cavan kvartallar: 1 kvartal/ }));
+  await user.click(screen.getByRole('button', { name: /Cavan kvartal: 1 · / }));
   expect(screen.getByText(/Kvartal 9 300 ₼ · məhsuldar 2029/)).toBeVisible();
   expect(screen.getByText(/Kvartal 9 — 5 kq yığım var/)).toBeVisible();
   expect(screen.getByText(/maya NATAMAMDIR: Topaz …/)).toBeVisible();
@@ -4673,7 +4675,7 @@ test('Y-4: «yığım yoxdur» only for a kvartal without sort rows that has a c
   expect(within(rowOfKv('Kvartal C')).queryByText(t('finance.maya.chipNoHarvest'))).toBeNull();
   expect(within(rowOfKv('Kvartal D')).getByText(t('finance.maya.chipNoHarvest'))).toBeVisible();
   await user.click(screen.getByRole('button', { name: 'Kvartal D' }));
-  expect(screen.getByText(t('finance.maya.noHarvestNote'))).toBeVisible();
+  expect(screen.getByText(t('finance.maya.noHarvestNote', BASE_TERMS))).toBeVisible();
   expect(screen.getByText(new RegExp(`^Diqqət: `))).toBeVisible();
 });
 

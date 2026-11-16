@@ -1,6 +1,7 @@
 import { AlertCircle } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { termVars, useTerm } from '@/features/farm-scope';
 import { useToggleSet } from '@/shared/hooks/useToggleSet';
 import { cn } from '@/shared/lib/cn';
 import { formatKg, formatManat } from '@/shared/lib/format';
@@ -15,6 +16,8 @@ const NAMES_SHOWN = 4;
  */
 export function MayaAttention({ attention }: { attention: MayaOverview['attention'] }) {
   const { t } = useTranslation();
+  // A list over several kvartals: the selected orchard's term, the base term under «Bütün bağlar» (owner Q137 a).
+  const terms = termVars(useTerm());
   const [isOpen, setIsOpen] = useState(false);
   const [open, toggle] = useToggleSet();
   const { denominator, young, noHarvest } = attention;
@@ -44,11 +47,13 @@ export function MayaAttention({ attention }: { attention: MayaOverview['attentio
       key: 'young',
       isWarning: false,
       title: t('finance.maya.attention.youngTitle', {
+        ...terms,
         count: young.parcels.length,
         amount: formatManat(young.cost),
       }),
       detail: [
         t('finance.maya.attention.youngDetail', {
+          ...terms,
           amount: formatManat(young.cost),
           list: young.parcels
             .map((row) =>
@@ -62,6 +67,7 @@ export function MayaAttention({ attention }: { attention: MayaOverview['attentio
         }),
         young.parcels.some((row) => row.harvestGram > 0)
           ? t('finance.maya.attention.youngHarvest', {
+              ...terms,
               list: young.parcels
                 .filter((row) => row.harvestGram > 0)
                 .map((row) => `${row.name} — ${formatKg(row.harvestGram)}`)
@@ -76,10 +82,12 @@ export function MayaAttention({ attention }: { attention: MayaOverview['attentio
       key: 'noHarvest',
       isWarning: false,
       title: t('finance.maya.attention.noHarvestTitle', {
+        ...terms,
         count: noHarvest.parcels.length,
         amount: formatManat(noHarvest.amount),
       }),
       detail: t('finance.maya.attention.noHarvestDetail', {
+        ...terms,
         amount: formatManat(noHarvest.amount),
         list:
           noHarvest.parcels.slice(0, NAMES_SHOWN).join(', ') +

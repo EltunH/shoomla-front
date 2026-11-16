@@ -4,6 +4,7 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import { canSee, useCurrentUser } from '@/features/auth';
+import { termVars, useTerm, type TermVars } from '@/features/farm-scope';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { useToggleSet } from '@/shared/hooks/useToggleSet';
 import { cn } from '@/shared/lib/cn';
@@ -60,6 +61,8 @@ const signedPerKg = (value: number) => `${value >= 0 ? '+' : '−'}${formatPerKg
 export function CostPriceView({ farmId }: { farmId: string | null }) {
   const { t } = useTranslation();
   const { role } = useCurrentUser();
+  // Screen texts: the selected orchard's term, the base term under «Bütün bağlar» (owner Q137 a).
+  const terms = termVars(useTerm());
   const maya = useMayaOverviewQuery(farmId);
   const clearSeason = useMayaSeasonViewStore((state) => state.clearSeason);
   // «Maya izahatına bax ›» of the Əkmələr sort modal opens Xərc-izahat on that sort (P:14486 `mySort`).
@@ -149,7 +152,7 @@ export function CostPriceView({ farmId }: { farmId: string | null }) {
         <MayaAttention attention={data.attention} />
         {isEmpty && (
           <div className="mt-3">
-            <Callout tone="info">{t('finance.maya.empty')}</Callout>
+            <Callout tone="info">{t('finance.maya.empty', terms)}</Callout>
           </div>
         )}
         {data.fruits.length > 0 && (
@@ -160,6 +163,7 @@ export function CostPriceView({ farmId }: { farmId: string | null }) {
             parcels={data.parcels}
             sales={data.forecastSales}
             isAllFarms={farmId === null}
+            terms={terms}
             onExplain={explain}
           />
         )}
@@ -362,11 +366,13 @@ function ParcelTable({
   parcels,
   sales,
   isAllFarms,
+  terms,
   onExplain,
 }: {
   parcels: MayaParcel[];
   sales: MayaOverview['forecastSales'];
   isAllFarms: boolean;
+  terms: TermVars;
   onExplain: (parcelId: string, varietyId: string) => void;
 }) {
   const { t } = useTranslation();
@@ -396,9 +402,9 @@ function ParcelTable({
     <div className="overflow-hidden rounded-[11px] border border-divider">
       <div className="flex flex-wrap items-center justify-between gap-[10px] bg-canvas px-[15px] py-[11px]">
         <span className="text-compact font-bold text-ink">
-          {t('finance.maya.parcelsTitle')}{' '}
+          {t('finance.maya.parcelsTitle', terms)}{' '}
           <span className="text-[11px] font-semibold text-subtle tnum">
-            {t('finance.maya.parcelsHint', { count: rows.length })}
+            {t('finance.maya.parcelsHint', { ...terms, count: rows.length })}
           </span>
         </span>
         <div className="flex flex-wrap items-center gap-[7px]">
@@ -449,13 +455,25 @@ function ParcelTable({
         <div className={isForecast ? 'min-w-[1290px]' : 'min-w-[840px]'}>
           <div className={cn(grid, 'border-t border-divider bg-surface')}>
             {HEADS.slice(0, 1).map((head) => (
-              <HeadButton key={head.key} head={head} sort={sort} onSort={changeSort} />
+              <HeadButton
+                key={head.key}
+                head={head}
+                sort={sort}
+                terms={terms}
+                onSort={changeSort}
+              />
             ))}
             <span className="px-[10px] py-2 text-badge font-bold text-ink-3 uppercase">
               {t('finance.maya.colVarieties')}
             </span>
             {HEADS.slice(1).map((head) => (
-              <HeadButton key={head.key} head={head} sort={sort} onSort={changeSort} />
+              <HeadButton
+                key={head.key}
+                head={head}
+                sort={sort}
+                terms={terms}
+                onSort={changeSort}
+              />
             ))}
             {isForecast && (
               <>
@@ -495,7 +513,7 @@ function ParcelTable({
                 onClick={() => setLimit((current) => current + PAGE)}
                 className="min-h-11 rounded-control border border-border bg-surface px-4 text-compact font-semibold text-ink-2 hover:bg-canvas"
               >
-                {t('finance.maya.moreParcels', { count: Math.min(PAGE, left), left })}
+                {t('finance.maya.moreParcels', { ...terms, count: Math.min(PAGE, left), left })}
               </button>
             </div>
           )}
@@ -525,10 +543,12 @@ function ParcelTable({
 function HeadButton({
   head,
   sort,
+  terms,
   onSort,
 }: {
   head: (typeof HEADS)[number];
   sort: { key: SortKey; dir: 1 | -1 };
+  terms: TermVars;
   onSort: (next: { key: SortKey; dir: 1 | -1 }) => void;
 }) {
   const { t } = useTranslation();
@@ -537,13 +557,13 @@ function HeadButton({
     <button
       type="button"
       onClick={() => onSort({ key: head.key, dir: isOn && sort.dir === 1 ? -1 : 1 })}
-      title={head.key === 'maya' ? t('finance.maya.mayaHint') : undefined}
+      title={head.key === 'maya' ? t('finance.maya.mayaHint', terms) : undefined}
       className={cn(
         'flex gap-1 px-[10px] py-2 text-badge font-bold text-ink-3 uppercase',
         head.className,
       )}
     >
-      {t(head.label)}
+      {t(head.label, terms)}
       {isOn && (sort.dir === 1 ? ' ▲' : ' ▼')}
     </button>
   );
@@ -571,6 +591,8 @@ function ParcelRow({
   onToggle: () => void;
 }) {
   const { t } = useTranslation();
+  // The row's own texts name its orchard's term, also under «Bütün bağlar» (owner Q147 b, AN-192).
+  const terms = termVars(useTerm(parcel.farmId));
   const unassigned = parcel.unassignedHarvestGram > 0;
   // `poolOnly` (P:12180, P:12210, audit Y-4): no sort rows and a cost, sortless harvest or not; it wins the chip.
   const hasNoHarvest = parcel.varieties.length === 0 && parcel.cost > 0;
@@ -699,9 +721,13 @@ function ParcelRow({
               </table>
             </div>
           )}
+          {/* P:1662, owner Q158 a. */}
+          {parcel.varieties.length > 0 && (
+            <p className="mt-1.5 text-[10.5px] text-subtle">{t('finance.maya.rowHint', terms)}</p>
+          )}
           {hasNoHarvest && (
             <p className="rounded-lg border border-warning-border bg-warning-tint px-3 py-[9px] text-label text-warning-strong">
-              {t('finance.maya.noHarvestNote')}
+              {t('finance.maya.noHarvestNote', terms)}
             </p>
           )}
           {unassigned && (

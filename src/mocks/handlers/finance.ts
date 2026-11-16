@@ -2993,7 +2993,7 @@ function mayaOverview(farmIds: string[], views: MayaViews = new Map()) {
     fruits: fruits.toSorted((a, b) =>
       `${a.farmName}${a.productName}`.localeCompare(`${b.farmName}${b.productName}`),
     ),
-    // The mock's own keys (`farmId`, `productId`) ride along; the client schema drops them.
+    // `farmId` is the row's orchard (AN-192); the mock's own keys (`productId`, `pool`) ride along, the schema drops them.
     parcels: parcelRows,
     unallocated: farmIds.flatMap((farmId) => {
       const amount = farmPool(farmId);

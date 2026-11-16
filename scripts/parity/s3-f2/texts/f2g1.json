@@ -1,0 +1,142 @@
+{
+  "az": {
+    "finance.maya.empty": [
+      "Hələ sezon daxilində kvartala bağlı xərc və ya yığım faktı yoxdur. Axın: Məsrəf qeydində kvartal bölgüsü → Sahə işlərində «Məhsul yığımı» tamamlananda sort bölgüsü → maya burada avtomatik çıxır.",
+      "Hələ sezon daxilində {{term}} üzrə xərc və ya yığım faktı yoxdur. Axın: Məsrəf qeydində {{term}} bölgüsü → Sahə işlərində «Məhsul yığımı» tamamlananda sort bölgüsü → maya burada avtomatik çıxır."
+    ],
+    "finance.maya.parcelsTitle": [
+      "Kvartallar üzrə",
+      "{{Term}} üzrə"
+    ],
+    "finance.maya.parcelsHint_one": [
+      "— {{count}} kvartal · sətrə bas, sort-sort açılışı gör",
+      "— {{count}} {{term}} · sətrə bas, sort-sort açılışı gör"
+    ],
+    "finance.maya.parcelsHint_other": [
+      "— {{count}} kvartal · sətrə bas, sort-sort açılışı gör",
+      "— {{count}} {{term}} · sətrə bas, sort-sort açılışı gör"
+    ],
+    "finance.maya.colParcel": [
+      "Kvartal",
+      "{{Term}}"
+    ],
+    "finance.maya.mayaHint": [
+      "Maya = sezon xərcləri ÷ yığım çəkisi. Sort-hədəfli xərc öz sortuna; ortaq bağ xərci kvartallara hektar payı ilə, kvartal daxilində sortlara yığım çəkisi ilə bölünür; sərmayə girmir.",
+      "Maya = sezon xərcləri ÷ yığım çəkisi. Sort-hədəfli xərc öz sortuna; ortaq bağ xərci {{term}} arasında hektar payı ilə, {{term}} daxilində sortlara yığım çəkisi ilə bölünür; sərmayə girmir."
+    ],
+    "finance.maya.noHarvestNote": [
+      "Xərc yığılır — bu kvartalda hələ yığım faktı yoxdur; maya yığımdan sonra çıxır.",
+      "Xərc yığılır — bu {{term}} üzrə hələ yığım faktı yoxdur; maya yığımdan sonra çıxır."
+    ],
+    "finance.maya.rowHint": [
+      null,
+      "Sort sətrinə basanda aşağıdakı xərc-izahat həmin {{term}} + sort üzrə süzülür."
+    ],
+    "finance.maya.moreParcels_one": [
+      "Daha {{count}} kvartal göstər ({{left}} qalıb)",
+      "Daha {{count}} {{term}} göstər ({{left}} qalıb)"
+    ],
+    "finance.maya.moreParcels_other": [
+      "Daha {{count}} kvartal göstər ({{left}} qalıb)",
+      "Daha {{count}} {{term}} göstər ({{left}} qalıb)"
+    ],
+    "finance.maya.attention.youngTitle_one": [
+      "Cavan kvartallar: {{count}} kvartal · {{amount}} sərmayə (sort mayasına girmir)",
+      "Cavan {{term}}: {{count}} · {{amount}} sərmayə (sort mayasına girmir)"
+    ],
+    "finance.maya.attention.youngTitle_other": [
+      "Cavan kvartallar: {{count}} kvartal · {{amount}} sərmayə (sort mayasına girmir)",
+      "Cavan {{term}}: {{count}} · {{amount}} sərmayə (sort mayasına girmir)"
+    ],
+    "finance.maya.attention.youngDetail": [
+      "Cavan kvartallar — SƏRMAYƏ (bu sezon {{amount}}, sort mayasına girmir): {{list}}.",
+      "Cavan {{term}} — SƏRMAYƏ (bu sezon {{amount}}, sort mayasına girmir): {{list}}."
+    ],
+    "finance.maya.attention.youngHarvest": [
+      "Diqqət: {{list}} yığım var — kvartal məhsuldardırsa Əkmələr → Sezonlar-da ili düzəldin.",
+      "Diqqət: {{list}} yığım var — {{term}} məhsuldardırsa Əkmələr → Sezonlar-da ili düzəldin."
+    ],
+    "finance.maya.attention.noHarvestTitle_one": [
+      "Yığımsız kvartallar: {{count}} kvartal · {{amount}} ortaq xərc payı",
+      "Yığımsız {{term}}: {{count}} · {{amount}} ortaq xərc payı"
+    ],
+    "finance.maya.attention.noHarvestTitle_other": [
+      "Yığımsız kvartallar: {{count}} kvartal · {{amount}} ortaq xərc payı",
+      "Yığımsız {{term}}: {{count}} · {{amount}} ortaq xərc payı"
+    ],
+    "finance.maya.attention.noHarvestDetail": [
+      "Yığımsız kvartallarda {{amount}} ortaq xərc payı var ({{list}}) — hektar payı ilə ora düşür, heç bir sort mayasına girmir. Sezon yığımsız bağlanarsa Ziyana keçir.",
+      "Yığımsız {{term}} üzrə {{amount}} ortaq xərc payı var ({{list}}) — hektar payı ilə ora düşür, heç bir sort mayasına girmir. Sezon yığımsız bağlanarsa Ziyana keçir."
+    ]
+  },
+  "en": {
+    "finance.maya.empty": [
+      "No cost tied to a kvartal or harvest fact in the season yet. Flow: a kvartal split on an expense → the variety split when «Harvest» is completed in Field work → the cost appears here on its own.",
+      "No cost tied to a {{Term}} or harvest fact in the season yet. Flow: a {{Term}} split on an expense → the variety split when «Harvest» is completed in Field work → the cost appears here on its own."
+    ],
+    "finance.maya.parcelsTitle": [
+      "By kvartal",
+      "By {{Term}}"
+    ],
+    "finance.maya.parcelsHint_one": [
+      "— {{count}} kvartal · click a row for the variety split",
+      "— {{Term}}: {{count}} · click a row for the variety split"
+    ],
+    "finance.maya.parcelsHint_other": [
+      "— {{count}} kvartals · click a row for the variety split",
+      "— {{Term}}: {{count}} · click a row for the variety split"
+    ],
+    "finance.maya.colParcel": [
+      "Kvartal",
+      "{{Term}}"
+    ],
+    "finance.maya.mayaHint": [
+      "Cost = season costs ÷ harvest weight. Variety-targeted cost goes to its variety; shared farm cost goes to kvartals by hectare and inside a kvartal to varieties by harvest weight; investment stays out.",
+      "Cost = season costs ÷ harvest weight. Variety-targeted cost goes to its variety; shared farm cost goes to each {{Term}} by hectare share, and inside a {{Term}} to varieties by harvest weight; investment stays out."
+    ],
+    "finance.maya.noHarvestNote": [
+      "Cost is building up — this kvartal has no harvest fact yet; the cost appears after the harvest.",
+      "Cost is building up — this {{Term}} has no harvest fact yet; the cost appears after the harvest."
+    ],
+    "finance.maya.rowHint": [
+      null,
+      "Click a variety row to filter the cost breakdown below to this {{Term}} + variety."
+    ],
+    "finance.maya.moreParcels_one": [
+      "Show {{count}} more kvartal ({{left}} left)",
+      "{{Term}}: show {{count}} more ({{left}} left)"
+    ],
+    "finance.maya.moreParcels_other": [
+      "Show {{count}} more kvartals ({{left}} left)",
+      "{{Term}}: show {{count}} more ({{left}} left)"
+    ],
+    "finance.maya.attention.youngTitle_one": [
+      "Young kvartals: {{count}} kvartal · {{amount}} investment (outside variety cost)",
+      "Young {{Term}}: {{count}} · {{amount}} investment (outside variety cost)"
+    ],
+    "finance.maya.attention.youngTitle_other": [
+      "Young kvartals: {{count}} kvartals · {{amount}} investment (outside variety cost)",
+      "Young {{Term}}: {{count}} · {{amount}} investment (outside variety cost)"
+    ],
+    "finance.maya.attention.youngDetail": [
+      "Young kvartals are INVESTMENT (this season {{amount}}, outside variety cost): {{list}}.",
+      "Young {{Term}} — INVESTMENT (this season {{amount}}, outside variety cost): {{list}}."
+    ],
+    "finance.maya.attention.youngHarvest": [
+      "Note: {{list}} harvested. If the kvartal is bearing, fix the year in Plantings → Seasons.",
+      "Note: {{list}} harvested. If the {{Term}} is bearing, fix the year in Plantings → Seasons."
+    ],
+    "finance.maya.attention.noHarvestTitle_one": [
+      "Kvartals without harvest: {{count}} kvartal · {{amount}} shared cost",
+      "{{Term}} without harvest: {{count}} · {{amount}} shared cost"
+    ],
+    "finance.maya.attention.noHarvestTitle_other": [
+      "Kvartals without harvest: {{count}} kvartals · {{amount}} shared cost",
+      "{{Term}} without harvest: {{count}} · {{amount}} shared cost"
+    ],
+    "finance.maya.attention.noHarvestDetail": [
+      "Kvartals without harvest hold {{amount}} of shared cost ({{list}}): it lands there by area and enters no variety's cost. If the season closes without harvest, it moves to Loss.",
+      "{{amount}} of shared cost sits on {{Term}} without harvest ({{list}}): it lands there by area and enters no variety's cost. If the season closes without harvest, it moves to Loss."
+    ]
+  }
+}

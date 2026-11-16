@@ -1055,6 +1055,8 @@ export const mayaOverviewSchema = z.object({
   parcels: z.array(
     z.object({
       parcelId: z.string(),
+      /** The row's orchard: its texts name that orchard's term (owner Q147 b). AN-192 (inferred). */
+      farmId: z.string(),
       name: z.string(),
       productName: z.string(),
       varietiesText: z.string(),
