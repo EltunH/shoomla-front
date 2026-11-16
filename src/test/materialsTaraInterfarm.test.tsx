@@ -24,7 +24,7 @@ async function openTara(email = 'sahib@shoomla.az', farm?: string) {
   signInAs(email);
   if (farm) useFarmScopeStore.getState().select(farm);
   const view = renderApp(MODULE_PATHS.materials);
-  await screen.findByText(t('materials.stock.footNote'));
+  await screen.findByText(/^Yararsız kimi işarələnməyən material sistemdə mövcud görünür/);
   await view.user.click(screen.getByRole('button', { name: 'Tara' }));
   await screen.findByText(INTRO);
   return view;
@@ -231,7 +231,7 @@ test('B-17: English strings', async () => {
   try {
     signInAs('sahib@shoomla.az');
     const view = renderApp(MODULE_PATHS.materials);
-    await screen.findByText(t('materials.stock.footNote'));
+    await screen.findByText(/^Material not marked as unusable still shows as available/);
     await view.user.click(screen.getByRole('button', { name: 'Containers' }));
     const section = within(
       (

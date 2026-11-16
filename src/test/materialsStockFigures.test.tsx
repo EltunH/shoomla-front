@@ -7,6 +7,7 @@ import { configureApiAuth } from '@/shared/api';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { formatMoney } from '@/shared/lib/format';
 import { renderApp, signInAs } from './renderApp';
+import { BASE_TERMS } from './terms';
 
 // S3 B4 (audit M-07, M-08): two unpriced counts and the Yararsız lines (inventory
 // docs/inventory/drafts/materials-stock-figures.md, map wiki/prototype/Materials Stock Logic.md §7, §9, §10).
@@ -16,7 +17,7 @@ const plain = (text: string | null | undefined) => (text ?? '').replace(/\u00a0/
 async function openStock() {
   signInAs('sahib@shoomla.az');
   const view = renderApp(MODULE_PATHS.materials);
-  await screen.findByText(t('materials.stock.footNote'));
+  await screen.findByText(t('materials.stock.footNote', BASE_TERMS));
   return view;
 }
 const groupOf = (state: 'IN_STOCK' | 'UNUSABLE') =>

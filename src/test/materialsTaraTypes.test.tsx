@@ -9,6 +9,7 @@ import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
 import { holdRequests, recordRequests, slowDoubleClick } from './requests';
 import { server } from './server';
+import { BASE_TERMS } from './terms';
 
 // S3 B11a (audit M-02, AN-90, owner Q49 a): the Tara tab frame and the «Tara növləri» table (inventory
 // docs/inventory/drafts/materials-tara-types.md, map wiki/prototype/Materials Tara Logic.md §1-§6, §9). Mock seed (Quba
@@ -24,7 +25,7 @@ const ALL_FARMS_TOAST =
 async function openTara(email = 'sahib@shoomla.az') {
   signInAs(email);
   const view = renderApp(MODULE_PATHS.materials);
-  await screen.findByText(t('materials.stock.footNote'));
+  await screen.findByText(t('materials.stock.footNote', BASE_TERMS));
   await view.user.click(screen.getByRole('button', { name: 'Tara' }));
   await screen.findByText(INTRO);
   return view;
@@ -37,7 +38,7 @@ test('I-1, I-6, I-11, I-13, I-14: the Tara tab and its types with the backend co
   await openTara();
   expect(screen.getByRole('button', { name: 'Tara' })).toHaveAttribute('aria-pressed', 'true');
   expect(screen.getByRole('button', { name: 'Anbar' })).toHaveAttribute('aria-pressed', 'false');
-  expect(screen.queryByText(t('materials.stock.footNote'))).toBeNull();
+  expect(screen.queryByText(t('materials.stock.footNote', BASE_TERMS))).toBeNull();
   const card = await typesCard();
   expect(plain(card.getByRole('heading', { name: /^Tara növləri/ }).textContent)).toBe(
     'Tara növləri · Quba Bağı',

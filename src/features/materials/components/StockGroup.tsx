@@ -1,6 +1,7 @@
 import { AlertTriangle, ChevronRight } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { termVars, useTerm } from '@/features/farm-scope';
 import { useToggleSet } from '@/shared/hooks/useToggleSet';
 import { cn } from '@/shared/lib/cn';
 import { Card } from '@/shared/ui';
@@ -111,6 +112,8 @@ const PILL =
  */
 function MaterialRow({ row, isOpen, onToggle, actions, onOrphan }: MaterialRowProps) {
   const { t } = useTranslation();
+  // The selected orchard's term, the base one under «Bütün bağlar» (owner Q128 / Q137 a).
+  const terms = termVars(useTerm());
   const id = useId();
   return (
     <div>
@@ -171,7 +174,7 @@ function MaterialRow({ row, isOpen, onToggle, actions, onOrphan }: MaterialRowPr
               {line.orphan && (
                 <>
                   <span
-                    title={t('materials.stock.orphan.placeTip')}
+                    title={t('materials.stock.orphan.placeTip', terms)}
                     className={cn(ORPHAN_CHIP, 'px-[9px] py-0.5 text-[10.5px]')}
                   >
                     <AlertTriangle aria-hidden className="size-[11px]" />

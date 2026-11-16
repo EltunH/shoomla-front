@@ -1785,7 +1785,7 @@
       "noMatch": "No material matches the search.",
       "line": "{{name}} · {{date}}",
       "perUnit": "{{price}}/{{unit}}",
-      "footNote": "Material not marked as unusable still shows as available — the stock check will not match. Looking at the stock, the section level is enough; a specific row shows its full material list.",
+      "footNote": "Material not marked as unusable still shows as available — the stock check will not match. Looking at the stock, the {{Term}} level is enough; a specific row shows its full material list.",
       "mirror": {
         "subtitle": "Register mirror — physical machines are not counted as stock (no double accounting)",
         "empty": "No machinery or implement in this orchard — add it in the Machinery section.",
@@ -1809,13 +1809,13 @@
         "chip": "attention",
         "chipTitle": "Some records of this material point to deleted rows — open the row and choose «return to stock» or «write off»",
         "placeChip": "points to a deleted row",
-        "placeTip": "The kvartal was edited to fewer rows — this record points to a row that no longer exists. If the material is fine, «return to stock» (use it again); if it is really lost or unusable, «write off».",
+        "placeTip": "The {{Term}} was edited to fewer rows — this record points to a row that no longer exists. If the material is fine, «return to stock» (use it again); if it is really lost or unusable, «write off».",
         "returnPill": "return to stock",
         "returnPillTitle": "If the material is fine — return it to stock, it can be used again",
         "lossPill": "write off",
         "lossPillTitle": "If it is really lost or unusable — write a loss",
         "returnTitle": "Return to stock?",
-        "returnText": "{{qty}} «{{name}}» moves from «{{place}}» to the {{farm}} stock. The material can be used again (take / use / transfer); the kvartal-row reference is cleared and the action is audited. No money moves.",
+        "returnText": "{{qty}} «{{name}}» moves from «{{place}}» to the {{farm}} stock. The material can be used again (take / use / transfer); the {{Term}}-row reference is cleared and the action is audited. No money moves.",
         "returnQty": "Quantity to return (max {{max}})",
         "returnOver": "Over the maximum — no more than {{max}} can be returned.",
         "returnHint": "If you return less, the rest stays in the field (with its reference) — decide about it later (e.g. write the rest off).",
@@ -2245,7 +2245,7 @@
     "parcelField": {
       "head": "Materials in the field · {{n}} records",
       "hint": "Sound material → «Return to stock». Broken or spoiled → «Unusable» (loss or cost, asked every time). A part of the quantity can be written.",
-      "whole": "whole block",
+      "whole": "whole {{Term}}",
       "rows": "rows {{from}}–{{to}}",
       "return": "Return to stock",
       "unusable": "Unusable",
@@ -2258,7 +2258,7 @@
         },
         "MAYA": {
           "label": "Cost",
-          "hint": "normal wear: the block's cost"
+          "hint": "normal wear: the {{Term}} cost"
         }
       },
       "pick": "Choose",
@@ -2268,11 +2268,11 @@
     },
     "rowShare": {
       "caption": "Materials",
-      "captionTail": "— the row share, from the kvartal records",
-      "none": "No material records for this kvartal. Records are created in <b>Materials & Warehouse</b> — trellis materials are added automatically when a kvartal is created, and material taken in a work entry is tied to the kvartal too.",
-      "whole": "in kvartal {{qty}}",
+      "captionTail": "— the row share, from the {{Term}} records",
+      "none": "No material records for this {{Term}}. Records are created in <b>Materials & Warehouse</b> — trellis materials are added automatically when a new {{Term}} is created, and material taken in a work entry is tied to that {{Term}} too.",
+      "whole": "{{Term}}: {{qty}}",
       "range": "rows {{from}}–{{to}}: {{qty}}",
-      "info": "The share is approximate (≈): a kvartal record is split over the rows by length, Anker/Gripler by row count. No separate per-row material record is kept — the fertiliser/spray history is in the",
+      "info": "The share is approximate (≈): a {{Term}} record is split over the rows by length, Anker/Gripler by row count. No separate per-row material record is kept — the fertiliser/spray history is in the",
       "link": "Field work journal"
     }
   },
@@ -2685,7 +2685,7 @@
         "reason": "Reason",
         "who": "Written by",
         "source": "Source",
-        "goToParcel": "Go to the kvartal / row",
+        "goToParcel": "Go to the {{Term}} / row",
         "close": "Close"
       },
       "editValueTitle": "Change or clear the value",
@@ -2699,11 +2699,11 @@
       "date": "Date",
       "category": "Category",
       "farm": "Farm",
-      "parcel": "Kvartal",
-      "parcelSearch": "search kvartal… (empty = whole farm)",
+      "parcel": "{{Term}}",
+      "parcelSearch": "search {{Term}}… (empty = whole orchard)",
       "noMatch": "No match",
-      "recentTitle": "Work done in this kvartal in the last 14 days",
-      "recentNone": "No work records in this kvartal in the last 14 days.",
+      "recentTitle": "Work done in this {{Term}} in the last 14 days",
+      "recentNone": "No work records in this {{Term}} in the last 14 days.",
       "headcount_one": "{{count}} person",
       "headcount_other": "{{count}} people",
       "pending": "pending",
@@ -2719,7 +2719,7 @@
       "machinePick": "— pick a machine (registry)",
       "machinesEmpty": "This farm's registry has no machinery — add it on the Machinery page first, or use «Other».",
       "machineHint": "«Value» = the damage / repair amount — NOT the full machine price (write the full price if it is written off). The registry is untouched — the record goes to the journal.",
-      "infraHint": "Infrastructure — objects without a registry (fence, water line, store roof, road…): write a free description. NOTE: for kvartal build materials (trellis, wire, pipe, posts) «Material» plus a kvartal is better — the stock really goes down.",
+      "infraHint": "Infrastructure — objects without a registry (fence, water line, store roof, road…): write a free description. NOTE: for {{Term}} build materials (trellis, wire, pipe, posts) «Material» plus a {{Term}} is better — the stock really goes down.",
       "journalOnly": "In this category the record only goes into the journal — it does not touch stock or registry counts (the produce stock model is backend work).",
       "description": "What was damaged?",
       "descriptionPlaceholder": "e.g. posts — washed away by a flood; 300 kg apples spoiled",
@@ -2743,11 +2743,11 @@
       "stockShort": "Not that much in stock — the list was refreshed, check the quantity.",
       "fromField": "(from the field — {{parcel}})",
       "fieldOption": "{{name}} — in the field {{quantity}}",
-      "fieldEmpty": "No field material is recorded in this block. For stock material set Block to «— whole orchard»; field material reaches a block through a work entry's use or the block's structure.",
-      "fieldFlow": "On save the quantity you enter leaves the field material of the CHOSEN BLOCK and moves to «Unusable» — the field balance really drops. No money moves: the purchase cost is already booked.",
+      "fieldEmpty": "No field material is recorded in this {{Term}}. For stock material set {{Term}} to «— whole orchard»; field material reaches a {{Term}} through a work entry's use or the {{Term}} structure.",
+      "fieldFlow": "On save the quantity you enter leaves the field material of the CHOSEN {{TERM}} and moves to «Unusable» — the field balance really drops. No money moves: the purchase cost is already booked.",
       "stockSource": "from stock",
       "fieldSource": "from the field — {{parcel}}",
-      "fieldShort": "The block has less field material than that — the list was refreshed, check the quantity."
+      "fieldShort": "The {{Term}} has less field material than that — the list was refreshed, check the quantity."
     },
     "partyBalance": {
       "loading": "Loading…",
@@ -2885,7 +2885,7 @@
         },
         "CASH_OUT": {
           "label": "Cash out (other)",
-          "desc": "Money going out: a loan repayment, a correction — narrow cases. A farm expense goes to Expenses (category and parcel split live there). A reason is required."
+          "desc": "Money going out: a loan repayment, a correction — narrow cases. A farm expense goes to Expenses (category and {{Term}} split live there). A reason is required."
         },
         "OPENING": {
           "label": "Opening balance",

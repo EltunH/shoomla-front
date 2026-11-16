@@ -8,6 +8,7 @@ import { configureApiAuth, isApiError } from '@/shared/api';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
 import { recordRequests } from './requests';
+import { BASE_TERMS } from './terms';
 
 // S3 B9b (audit M-06, AN-87): orphan field rows and their «anbara qaytar» / «ziyan yaz» (inventory
 // docs/inventory/drafts/materials-field-orphans.md, maps wiki/prototype/Materials Stock Logic.md §10, Materials Stock
@@ -20,7 +21,7 @@ const plain = (text: string | null | undefined) => (text ?? '').replace(/[\u00a0
 async function openAnker(email = 'sahib@shoomla.az') {
   signInAs(email);
   const view = renderApp(MODULE_PATHS.materials);
-  await screen.findByText(t('materials.stock.footNote'));
+  await screen.findByText(t('materials.stock.footNote', BASE_TERMS));
   const group = within(
     screen
       .getByRole('heading', { name: t('materials.stock.states.IN_FIELD.label') })
@@ -49,7 +50,7 @@ test('I-2, I-3: the row chip «diqqət», the place chip and the two pills with 
   const chip = within(row.parentElement!).getByText(o('chip'));
   expect(chip).toHaveAttribute('title', o('chipTitle'));
   await user.click(row);
-  expect(group.getByText(o('placeChip'))).toHaveAttribute('title', o('placeTip'));
+  expect(group.getByText(o('placeChip'))).toHaveAttribute('title', o('placeTip', BASE_TERMS));
   expect(group.getByRole('button', { name: o('returnPill') })).toHaveAttribute(
     'title',
     o('returnPillTitle'),
@@ -209,7 +210,7 @@ test('R2 G-1: a move within 0.004 of the whole takes the whole record (P:10255, 
 test('R2 G-18: an unpriced orphan stays reachable: Gripler names no value', async () => {
   signInAs('sahib@shoomla.az');
   const view = renderApp(MODULE_PATHS.materials);
-  await screen.findByText(t('materials.stock.footNote'));
+  await screen.findByText(t('materials.stock.footNote', BASE_TERMS));
   const group = within(
     screen
       .getByRole('heading', { name: t('materials.stock.states.IN_FIELD.label') })

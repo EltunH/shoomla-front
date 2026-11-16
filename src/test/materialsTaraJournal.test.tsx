@@ -24,7 +24,7 @@ const INTRO =
 async function openTara(email = 'sahib@shoomla.az') {
   signInAs(email);
   const view = renderApp(MODULE_PATHS.materials);
-  await screen.findByText(t('materials.stock.footNote'));
+  await screen.findByText(/^Yararsız kimi işarələnməyən material sistemdə mövcud görünür/);
   await view.user.click(screen.getByRole('button', { name: 'Tara' }));
   await screen.findByText(INTRO);
   return view;

@@ -2,7 +2,7 @@ import { AlertTriangle, Warehouse } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MILLI } from '@/features/field-work';
-import { useWriteErrorText } from '@/features/farm-scope';
+import { termVars, useTerm, useWriteErrorText } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney, formatQuantity } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
@@ -44,6 +44,7 @@ export function FieldOrphanDialog({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
+  const terms = termVars(useTerm(farmId));
   const move = useFieldMoveMutation(farmId, action, source ? { source } : {});
   const inFlight = useInFlight();
   const isReturn = action === 'RETURN';
@@ -69,6 +70,7 @@ export function FieldOrphanDialog({
       name: orphan.name,
       place: orphan.location,
       farm: farmName,
+      ...terms,
       value:
         orphan.lossValue !== null && orphan.lossValue > 0
           ? t('materials.stock.orphan.valueKnown', { amount: formatMoney(orphan.lossValue) })
@@ -203,7 +205,7 @@ export function FieldOrphanDialog({
                   {t(`materials.parcelField.modes.${option}.label`)}
                   <br />
                   <span className="text-[11px] font-medium">
-                    {t(`materials.parcelField.modes.${option}.hint`)}
+                    {t(`materials.parcelField.modes.${option}.hint`, terms)}
                   </span>
                 </button>
               ))}

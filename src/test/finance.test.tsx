@@ -26,6 +26,7 @@ import {
 } from '@/shared/lib/format';
 import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
+import { BASE_TERMS } from './terms';
 
 const t = i18n.t.bind(i18n);
 
@@ -3533,7 +3534,9 @@ test('Ziyan: a value on a tree loss joins the total; the detail shows the source
   );
   expect(detail.getByText(t('finance.writeOffs.sources.TREE_LOSS'))).toBeVisible();
   expect(detail.getByText(money(4_550))).toBeVisible();
-  await user.click(detail.getByRole('button', { name: t('finance.writeOffs.detail.goToParcel') }));
+  await user.click(
+    detail.getByRole('button', { name: t('finance.writeOffs.detail.goToParcel', BASE_TERMS) }),
+  );
   await waitFor(() =>
     expect(router.state.location.pathname).toBe(ROUTES.parcel(planting?.parcelId ?? '')),
   );
@@ -3608,7 +3611,7 @@ test('Ziyan record: a produce loss goes into the journal only; a kvartal shows i
   // f1k4 is the peach orchard's first kvartal.
   await choose(user, dialog.getByRole('combobox', { name: /^Kvartal/ }), /^Şaftalı bağı · 1-ci/);
   // Sİ-011 of 26.10 on Kvartal 4 is in the last 14 days, still pending.
-  expect(await dialog.findByText(t('finance.writeOffForm.recentTitle'))).toBeVisible();
+  expect(await dialog.findByText(t('finance.writeOffForm.recentTitle', BASE_TERMS))).toBeVisible();
   expect(dialog.getByText(/Sİ-011/)).toBeVisible();
   expect(dialog.getByText(t('finance.writeOffForm.journalOnly'))).toBeVisible();
   await user.type(dialog.getByRole('textbox', { name: /^Nə zərər gördü/ }), '300 kq alma zay');

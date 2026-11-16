@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { canSee, useCurrentUser } from '@/features/auth';
+import { termVars, useTerm } from '@/features/farm-scope';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
 import { formatNumber, formatOneDecimal, formatQuantity } from '@/shared/lib/format';
@@ -42,6 +43,8 @@ export function ParcelRowMaterials({
 }) {
   const { t } = useTranslation();
   const { role } = useCurrentUser();
+  // The parcel's own orchard term, also under «Bütün bağlar» (owner Q128).
+  const terms = termVars(useTerm(farmId));
   const [moving, setMoving] = useState<{
     action: 'RETURN' | 'WRITE_OFF';
     record: FieldOrphan;
@@ -56,7 +59,9 @@ export function ParcelRowMaterials({
     <div data-testid="row-materials">
       <p className="mb-[5px] text-caption font-bold tracking-[.03em] text-subtle">
         <span>{t('materials.rowShare.caption').toLocaleUpperCase('az')}</span>{' '}
-        <span className="font-medium text-disabled">{t('materials.rowShare.captionTail')}</span>
+        <span className="font-medium text-disabled">
+          {t('materials.rowShare.captionTail', terms)}
+        </span>
       </p>
       {query.isPending && <Skeleton className="h-10" />}
       {query.isError && <ErrorState error={query.error} onRetry={() => void query.refetch()} />}
@@ -67,6 +72,7 @@ export function ParcelRowMaterials({
         >
           <Trans
             i18nKey="materials.rowShare.none"
+            values={terms}
             components={{ b: <b className="font-semibold text-muted" /> }}
           />
         </p>
@@ -91,6 +97,7 @@ export function ParcelRowMaterials({
                 <span className="w-[132px] flex-none text-end text-[11.5px] text-subtle tnum">
                   {record.fromRow === null || record.toRow === null
                     ? t('materials.rowShare.whole', {
+                        ...terms,
                         qty: formatQuantity(record.quantityMilli, record.unit),
                       })
                     : t('materials.rowShare.range', {
@@ -140,7 +147,7 @@ export function ParcelRowMaterials({
           >
             <Info aria-hidden className="mt-px size-[13px] flex-none" />
             <span>
-              {t('materials.rowShare.info')}{' '}
+              {t('materials.rowShare.info', terms)}{' '}
               {/* A link only for a role with «Sahə işləri» (as owner Q115 b); the prototype links for every role. */}
               {canSee(role, 'fieldWork') ? (
                 <Link to={MODULE_PATHS.fieldWork} className="font-bold text-info underline">

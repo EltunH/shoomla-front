@@ -805,6 +805,7 @@ function writeOffRows(farmIds: string[]): (WriteOffRow & { createdAt: string })[
     return [
       {
         id: `tree-${loss.id}`,
+        farmId: parcel.farmId,
         source: 'TREE_LOSS' as const,
         category: 'TREE_LOSS' as const,
         businessDate: loss.lossDate,
@@ -829,6 +830,7 @@ function writeOffRows(farmIds: string[]): (WriteOffRow & { createdAt: string })[
     .filter((item) => farmIds.includes(item.farmId) && !item.id.startsWith('dsp-wo-'))
     .map((item) => ({
       id: `disp-${item.id}`,
+      farmId: item.farmId,
       source: 'DISPOSAL' as const,
       category: 'MATERIAL' as const,
       businessDate: item.businessDate,
@@ -856,6 +858,7 @@ function writeOffRows(farmIds: string[]): (WriteOffRow & { createdAt: string })[
         null;
       return {
         id: item.id,
+        farmId: item.farmId,
         source:
           item.category === 'MATERIAL' && !item.isManual
             ? ('DISPOSAL' as const)

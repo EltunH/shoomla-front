@@ -2,7 +2,7 @@ import { TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
-import { useWriteErrorText } from '@/features/farm-scope';
+import { termVars, useTerm, useWriteErrorText } from '@/features/farm-scope';
 import {
   isDecimal,
   MILLI,
@@ -84,7 +84,9 @@ export function WriteOffRecordDialog({
   const isMaterial = category === 'MATERIAL';
   const isMachinery = category === 'MACHINERY';
   const parcels = useActiveParcels(farmId);
-  const parcelLabel = useParcelLabel();
+  // The form's own orchard names the parcels and the texts, whatever the screen shows (owner Q128, F2e I-20).
+  const parcelLabel = useParcelLabel(farmId || undefined);
+  const terms = termVars(useTerm(farmId || undefined));
   const productName = useProductName(farmId);
   // The same kvartal name as the Məsrəf drawer's picker.
   const parcelName = (id: string) => {
@@ -182,7 +184,10 @@ export function WriteOffRecordDialog({
         onError: (error) => {
           if (isApiError(error) && error.code === 'STOCK_INSUFFICIENT') {
             toast.error(
-              t(isField ? 'finance.writeOffForm.fieldShort' : 'finance.writeOffForm.stockShort'),
+              t(
+                isField ? 'finance.writeOffForm.fieldShort' : 'finance.writeOffForm.stockShort',
+                terms,
+              ),
             );
             return;
           }
@@ -278,7 +283,7 @@ export function WriteOffRecordDialog({
             </Select>
           )}
         </Field>
-        <Field label={t('finance.writeOffForm.parcel')} size="compact" showOptional>
+        <Field label={t('finance.writeOffForm.parcel', terms)} size="compact" showOptional>
           {(control) => (
             <SearchSelect
               {...control}
@@ -293,7 +298,7 @@ export function WriteOffRecordDialog({
                 if (isMaterial && id !== parcelId) clearPicked();
                 setParcelId(id);
               }}
-              placeholder={t('finance.writeOffForm.parcelSearch')}
+              placeholder={t('finance.writeOffForm.parcelSearch', terms)}
               emptyText={t('finance.writeOffForm.noMatch')}
             />
           )}
@@ -302,7 +307,7 @@ export function WriteOffRecordDialog({
       {recent && recent.length > 0 && (
         <div className="mb-3 overflow-hidden rounded-[10px] border border-border">
           <div className="bg-canvas px-3 py-2 text-[11px] font-bold tracking-[.04em] text-ink-3 uppercase">
-            {t('finance.writeOffForm.recentTitle')}
+            {t('finance.writeOffForm.recentTitle', terms)}
           </div>
           {recent.map((work) => (
             <div
@@ -330,7 +335,7 @@ export function WriteOffRecordDialog({
         </div>
       )}
       {recent && recent.length === 0 && (
-        <p className="mb-3 text-badge text-muted">{t('finance.writeOffForm.recentNone')}</p>
+        <p className="mb-3 text-badge text-muted">{t('finance.writeOffForm.recentNone', terms)}</p>
       )}
       {isMaterial && (
         <>
@@ -382,11 +387,17 @@ export function WriteOffRecordDialog({
             <p
               className={cn(NOTE, 'mt-2 border-warning-border bg-warning-tint text-warning-strong')}
             >
-              {t(isField ? 'finance.writeOffForm.fieldEmpty' : 'finance.writeOffForm.stockEmpty')}
+              {t(
+                isField ? 'finance.writeOffForm.fieldEmpty' : 'finance.writeOffForm.stockEmpty',
+                terms,
+              )}
             </p>
           )}
           <p className={cn(NOTE, 'mt-2 border-info-border bg-info-tint text-info')}>
-            {t(isField ? 'finance.writeOffForm.fieldFlow' : 'finance.writeOffForm.stockFlow')}
+            {t(
+              isField ? 'finance.writeOffForm.fieldFlow' : 'finance.writeOffForm.stockFlow',
+              terms,
+            )}
           </p>
         </>
       )}
@@ -427,7 +438,7 @@ export function WriteOffRecordDialog({
       )}
       {category === 'INFRASTRUCTURE' && (
         <p className={cn(NOTE, 'border-info-border bg-info-tint text-info')}>
-          {t('finance.writeOffForm.infraHint')}
+          {t('finance.writeOffForm.infraHint', terms)}
         </p>
       )}
       {!isMaterial && (

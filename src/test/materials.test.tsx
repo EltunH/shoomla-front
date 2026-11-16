@@ -25,6 +25,7 @@ import { formatMoney } from '@/shared/lib/format';
 import { renderApp, signInAs } from './renderApp';
 import { holdRequests, recordRequests, slowDoubleClick } from './requests';
 import { server } from './server';
+import { BASE_TERMS } from './terms';
 
 const t = i18n.t.bind(i18n);
 const findHeading = () => screen.findByRole('heading', { name: t('shell.nav.materials') });
@@ -209,7 +210,7 @@ function groupOf(state: Exclude<CardState, 'IN_FIELD'>) {
 }
 /** formatMoney as the DOM text matcher sees it (no-break spaces normalised to spaces). */
 const money = (qepik: number) => formatMoney(qepik).replace(/\u00a0/g, ' ');
-const findStock = () => screen.findByText(t('materials.stock.footNote'));
+const findStock = () => screen.findByText(t('materials.stock.footNote', BASE_TERMS));
 
 // Deliberately inconsistent figures (the total is not the sum of the categories, the counts match no rows): the page
 // can show them as sent only if it computes nothing itself.

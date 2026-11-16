@@ -11,6 +11,7 @@ import { configureApiAuth } from '@/shared/api';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
 import { recordRequests } from './requests';
+import { BASE_TERMS } from './terms';
 
 // S3 B10a (audit M-03, AN-89): Materiallar «İxrac» and the stock CSV «Anbar balansı» (inventory
 // docs/inventory/drafts/materials-export.md, map wiki/prototype/Materials Stock Logic.md §3, §12, P:14265-14268).
@@ -40,7 +41,7 @@ beforeEach(() => {
 async function openExport(email = 'sahib@shoomla.az') {
   signInAs(email);
   const view = renderApp(MODULE_PATHS.materials);
-  await screen.findByText(t('materials.stock.footNote'));
+  await screen.findByText(t('materials.stock.footNote', BASE_TERMS));
   const button = screen.getByRole('button', { name: 'İxrac' });
   expect(button).toHaveAttribute('title', 'Bu tabın hesabatını CSV kimi çıxar');
   await view.user.click(button);
@@ -165,7 +166,7 @@ async function openExportAll() {
   signInAs('sahib@shoomla.az');
   useFarmScopeStore.setState({ selection: ALL_FARMS });
   const view = renderApp(MODULE_PATHS.materials);
-  await screen.findByText(t('materials.stock.footNote'));
+  await screen.findByText(t('materials.stock.footNote', BASE_TERMS));
   await view.user.click(screen.getByRole('button', { name: 'İxrac' }));
   const drawer = within(await screen.findByRole('dialog', { name: 'Hesabat ixracı' }));
   return { ...view, drawer };
@@ -175,7 +176,7 @@ test('I-12: the category card and the search do not filter the file', async () =
   const previews = recordRequests('GET', /\/exports\/preview/);
   signInAs('sahib@shoomla.az');
   const { user } = renderApp(MODULE_PATHS.materials);
-  await screen.findByText(t('materials.stock.footNote'));
+  await screen.findByText(t('materials.stock.footNote', BASE_TERMS));
   await user.type(screen.getByRole('textbox', { name: t('materials.stock.searchLabel') }), 'Anker');
   await user.click(screen.getByRole('button', { name: 'İxrac' }));
   const drawer = within(await screen.findByRole('dialog', { name: 'Hesabat ixracı' }));

@@ -10,6 +10,7 @@ import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
+import { BASE_TERMS } from './terms';
 
 // S3 B11e2a (audit M-02, AN-90): the tara type form «Yeni tara növü · {farm}» / «Tara növü — redaktə · {farm}»
 // (inventory docs/inventory/materials-tara-type-form.md, map wiki/prototype/Materials Tara Modals Logic.md §6,
@@ -27,7 +28,7 @@ const NEED_PRICE = 'İlkin qalıq üçün qiymət yazın — amortizasiya bu qiy
 async function openTara(email = 'sahib@shoomla.az') {
   signInAs(email);
   const view = renderApp(MODULE_PATHS.materials);
-  await screen.findByText(t('materials.stock.footNote'));
+  await screen.findByText(t('materials.stock.footNote', BASE_TERMS));
   await view.user.click(screen.getByRole('button', { name: 'Tara' }));
   await screen.findByText(INTRO);
   return view;

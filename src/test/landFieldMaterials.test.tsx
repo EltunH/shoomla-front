@@ -256,7 +256,7 @@ test('B-33: «Yararsız» opens the kvartal loss dialog with no choice and a gre
   const ziyan = dialog.getByRole('button', { name: /^Ziyan/ });
   const maya = dialog.getByRole('button', { name: /^Maya/ });
   expect(ziyan).toHaveTextContent('Ziyangözlənilməz itki — Ziyan jurnalı');
-  expect(maya).toHaveTextContent('Mayanormal köhnəlmə — kvartalın mayası');
+  expect(maya).toHaveTextContent('Mayanormal köhnəlmə — kvartal mayası');
   expect(ziyan).toHaveAttribute('aria-pressed', 'false');
   expect(maya).toHaveAttribute('aria-pressed', 'false');
   expect(confirmOf(dialog)).toHaveTextContent('Seçin');

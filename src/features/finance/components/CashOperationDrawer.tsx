@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
-import { useWriteErrorText } from '@/features/farm-scope';
+import { termVars, useTerm, useWriteErrorText } from '@/features/farm-scope';
 import { QEPIK_PER_MANAT, toScaled, useEmployeesQuery } from '@/features/field-work';
 import { todayIso } from '@/features/plantings';
 import { errorMessageKey, isApiError } from '@/shared/api';
@@ -106,6 +106,8 @@ export function CashOperationDrawer({
       : from
     : (activeFarmId ?? from);
   const counterFarmId = isTransfer ? (isLocked ? (isIncoming ? activeFarmId : other) : to) : '';
+  // The kassa orchard's term (owner Q128).
+  const terms = termVars(useTerm(farmId || undefined));
   const isOut = OUT_OPS.includes(op);
   const isIn = op === 'CASH_IN';
   const isNoteShort = op === 'CASH_OUT' && note.trim().length < MIN_NOTE;
@@ -356,7 +358,7 @@ export function CashOperationDrawer({
                         farm: nameOf(activeFarmId),
                       })
                     : t('finance.cashOp.ops.TRANSFER.descAll')
-                  : t(`finance.cashOp.ops.${op}.desc`)}
+                  : t(`finance.cashOp.ops.${op}.desc`, terms)}
               </p>
             </div>
           )}

@@ -6,6 +6,7 @@ import { db } from '@/mocks/db';
 import { configureApiAuth } from '@/shared/api';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
+import { BASE_TERMS } from './terms';
 
 // S3 B9a (audit M-01, AN-87, owner Q42 a): the Anbar «Sahədə işlək» group (inventory
 // docs/inventory/drafts/materials-field-group.md, map wiki/prototype/Materials Stock Logic.md §1, §8, §10). Mock seed,
@@ -21,7 +22,7 @@ function asSahib() {
 async function openStock() {
   signInAs('sahib@shoomla.az');
   const view = renderApp(MODULE_PATHS.materials);
-  await screen.findByText(t('materials.stock.footNote'));
+  await screen.findByText(t('materials.stock.footNote', BASE_TERMS));
   return view;
 }
 const fieldGroup = () =>

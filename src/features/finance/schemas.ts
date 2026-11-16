@@ -157,6 +157,8 @@ export const manualWriteOffCategorySchema = writeOffCategorySchema.exclude([
 /** One Ziyan row (P:13552-13571): a tree loss, a stock disposal or a manual record; names (inferred), AN-110. */
 const writeOffRowSchema = z.object({
   id: z.string(),
+  /** The row's orchard: its texts name that orchard's term (owner Q147 b). AN-192 (inferred). */
+  farmId: z.string(),
   /** Where it comes from: auto rows (tree loss, disposal, count) or a manual record (17p-2). */
   source: z.enum(['TREE_LOSS', 'DISPOSAL', 'COUNT', 'MANUAL']),
   category: writeOffCategorySchema,

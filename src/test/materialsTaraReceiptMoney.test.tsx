@@ -9,6 +9,7 @@ import { nextFinanceDocNo } from '@/mocks/financeDocNo';
 import { taraCalc } from '@/mocks/tara';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
+import { BASE_TERMS } from './terms';
 
 // S3 B11d2 (audit M-02, AN-90): the money toggles of «Tara qəbzi» — the alış Sərmayə block, the satış maya toggle into a
 // prefilled Məsrəf drawer, the qaldı income toggle into a prefilled Gəlir drawer with the pending receipt — and owner
@@ -28,7 +29,7 @@ const INCOME = (amount: string) =>
 async function openTara(email = 'sahib@shoomla.az') {
   signInAs(email);
   const view = renderApp(MODULE_PATHS.materials);
-  await screen.findByText(t('materials.stock.footNote'));
+  await screen.findByText(t('materials.stock.footNote', BASE_TERMS));
   await view.user.click(screen.getByRole('button', { name: 'Tara' }));
   await screen.findByText(INTRO);
   return view;

@@ -19,6 +19,7 @@ import { useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
+import { termVars, useTerm } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney, formatQuantity } from '@/shared/lib/format';
 import { EmptyState, ErrorState, ListSkeleton } from '@/shared/ui';
@@ -156,6 +157,8 @@ type StockViewProps = {
 export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
   const { t } = useTranslation();
   const { farms } = useCurrentUser();
+  // The selected orchard's term, the base one under «Bütün bağlar» (owner Q128 / Q137 a).
+  const terms = termVars(useTerm(farmId ?? undefined));
   const [isPricing, setIsPricing] = useState(false);
   // The row the count was opened on; the live row replaces it while the stock read still has it.
   const [countOpenedOn, setCountOpenedOn] = useState<StockRow | null>(null);
@@ -579,7 +582,7 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
           <div className="flex items-start gap-[10px] rounded-card-sm border border-warning-border bg-warning-tint px-[18px] py-[14px]">
             <Info aria-hidden className="mt-px size-[17px] shrink-0 text-warning-accent" />
             <p className="text-compact leading-normal text-warning-strong">
-              {t('materials.stock.footNote')}
+              {t('materials.stock.footNote', terms)}
             </p>
           </div>
         </>

@@ -50,7 +50,9 @@ test('G-2 (B16c I-9): past the range the kvartal record splits over the uncovere
   signInAs('sahib@shoomla.az');
   renderApp(`${ROUTES.parcel('f2k4')}?row=13`);
   await waitFor(() => expect(materialLines()).toHaveLength(1));
-  expect(materialLines()[0]).toBe('Məftil ≈ 102 metr kvartalda 2 000 metr Anbara qaytar Yararsız');
+  expect(materialLines()[0]).toBe(
+    'Məftil ≈ 102 metr parsel üzrə 2 000 metr Anbara qaytar Yararsız',
+  );
 });
 
 test('G-2 (B16c I-10): the seed memo shows under its record', async () => {

@@ -5,6 +5,7 @@ import { db } from '@/mocks/db';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
+import { BASE_TERMS } from './terms';
 
 // S3 B3 (audit F2-02): Ziyan «Material» with a kvartal takes that kvartal's field material (inventory
 // docs/inventory/drafts/finance-ziyan-field-material.md, map wiki/prototype/Finance Ziyan Dialogs Logic.md §2.1).
@@ -42,7 +43,7 @@ test('I-1 .. I-10: a kvartal with field material: label, options, flow, over, FI
   expect(await dialog.findByText('(sahədən — Alma bağı · 1-ci kvartal)')).toBeVisible();
   expect(
     dialog.getByText(
-      'Yadda saxlayanda yazdığınız miqdar SEÇİLƏN KVARTALDAKI sahə materialından çıxır və «Yararsız» sətrinə köçür — sahə qalığı real azalır. Pul hərəkəti yaranmır: alış xərci onsuz da yazılıb.',
+      'Yadda saxlayanda yazdığınız miqdar SEÇİLƏN KVARTAL ÜZRƏ sahə materialından çıxır və «Yararsız» sətrinə köçür — sahə qalığı real azalır. Pul hərəkəti yaranmır: alış xərci onsuz da yazılıb.',
     ),
   ).toBeVisible();
   const material = dialog.getByRole('combobox', { name: /^Material/ });
@@ -94,7 +95,7 @@ test('I-4: a kvartal without field material says so', async () => {
   await choose(user, dialog.getByRole('combobox', { name: /^Kvartal/ }), /^Alma bağı · 2-ci/);
   expect(
     await dialog.findByText(
-      'Bu kvartalda qeydli sahə materialı yoxdur. Anbar materialı üçün Kvartal xanasını «— bütün bağ» edin; sahə materialı kvartala iş qeydi sərfi və ya kvartal quruluşu ilə düşür.',
+      'Bu kvartal üzrə qeydli sahə materialı yoxdur. Anbar materialı üçün Kvartal xanasını «— bütün bağ» edin; sahə materialı kvartal üzrə iş qeydi sərfi və ya kvartal quruluşu ilə düşür.',
     ),
   ).toBeVisible();
 });
@@ -137,7 +138,7 @@ test('G-2, G-3: the field loss detail goes to its kvartal; the delete names «Ma
     await screen.findByRole('dialog', { name: t('finance.writeOffs.detail.title') }),
   );
   expect(
-    detail.getByRole('button', { name: t('finance.writeOffs.detail.goToParcel') }),
+    detail.getByRole('button', { name: t('finance.writeOffs.detail.goToParcel', BASE_TERMS) }),
   ).toBeVisible();
   await user.click(detail.getAllByRole('button', { name: t('common.actions.close') }).at(-1)!);
   await user.click(
@@ -183,7 +184,7 @@ test('G-4, G-5, G-7, G-10: field read error with retry; a field 409 says field; 
     ),
   );
   await user.click(save);
-  expect(await screen.findByText(t('finance.writeOffForm.fieldShort'))).toBeVisible();
+  expect(await screen.findByText(t('finance.writeOffForm.fieldShort', BASE_TERMS))).toBeVisible();
 });
 
 // Gate round 2 closeout.

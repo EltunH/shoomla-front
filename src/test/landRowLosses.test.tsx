@@ -232,7 +232,7 @@ describe('row share of materials (I-7 .. I-12)', () => {
     expect(await within(scope).findByText('MATERİALLAR')).toBeInTheDocument();
     expect(within(scope).getByText('— cərgənin payı, kvartal qeydlərindən')).toBeInTheDocument();
     expect(plain((await within(scope).findByTestId('row-materials-empty')).textContent)).toBe(
-      'Bu kvartal üçün material qeydi yoxdur. Qeydlər Materiallar & Anbar-da yaranır — yeni kvartal yaradılanda trellis materialları avtomatik düşür, iş qeydində götürülən material da kvartala bağlanır.',
+      'Bu kvartal üçün material qeydi yoxdur. Qeydlər Materiallar & Anbar-da yaranır — yeni kvartal yaradılanda trellis materialları avtomatik düşür, iş qeydində götürülən material da həmin kvartal üzrə yazılır.',
     );
     expect(within(scope).queryByText(/Pay təxminidir/)).not.toBeInTheDocument();
   });
@@ -252,8 +252,8 @@ describe('row share of materials (I-7 .. I-12)', () => {
     const scope = await card();
     await waitFor(() => expect(materialLines(scope)).toHaveLength(4));
     expect(materialLines(scope)).toEqual([
-      'Məftil ≈ 100 metr kvartalda 8 400 metr Anbara qaytar Yararsız',
-      'Tros ≈ 14,3 metr kvartalda 1 200 metr Anbara qaytar Yararsız',
+      'Məftil ≈ 100 metr kvartal üzrə 8 400 metr Anbara qaytar Yararsız',
+      'Tros ≈ 14,3 metr kvartal üzrə 1 200 metr Anbara qaytar Yararsız',
       'Gripler 29 ədəd cərgə 1–85: 2 400 ədəd #metr derinliye Anbara qaytar Yararsız',
       'Anker 1 ədəd cərgə 1–90: 120 ədəd Anbara qaytar Yararsız',
     ]);
@@ -281,7 +281,7 @@ describe('row share of materials (I-7 .. I-12)', () => {
     const scope = await card();
     await waitFor(() => expect(materialLines(scope)).toHaveLength(4));
     expect(materialLines(scope)[0]).toBe(
-      'Tros ≈ 14,3 metr kvartalda 1 200 metr Anbara qaytar Yararsız',
+      'Tros ≈ 14,3 metr kvartal üzrə 1 200 metr Anbara qaytar Yararsız',
     );
     expect(materialLines(scope)[3]).toBe(
       'Məftil 250 metr cərgə 1–4: 1 000 metr #metr derinliye Anbara qaytar Yararsız',
@@ -294,7 +294,7 @@ describe('row share of materials (I-7 .. I-12)', () => {
     const next = await card();
     await waitFor(() => expect(materialLines(next)).toHaveLength(4));
     expect(materialLines(next)[0]).toBe(
-      'Məftil ≈ 105 metr kvartalda 8 400 metr Anbara qaytar Yararsız',
+      'Məftil ≈ 105 metr kvartal üzrə 8 400 metr Anbara qaytar Yararsız',
     );
   });
 
@@ -335,7 +335,7 @@ describe('row share of materials (I-7 .. I-12)', () => {
     open('f1k1', 1, { login: 'baxis@shoomla.az' });
     const scope = await card();
     await waitFor(() => expect(materialLines(scope)).toHaveLength(4));
-    expect(materialLines(scope)[0]).toBe('Məftil ≈ 100 metr kvartalda 8 400 metr');
+    expect(materialLines(scope)[0]).toBe('Məftil ≈ 100 metr kvartal üzrə 8 400 metr');
     expect(within(scope).queryByRole('button', { name: 'Anbara qaytar' })).not.toBeInTheDocument();
   });
 
@@ -343,7 +343,7 @@ describe('row share of materials (I-7 .. I-12)', () => {
     open('f1k1', 1, { selection: 'all' });
     const all = await card();
     await waitFor(() => expect(materialLines(all)).toHaveLength(4));
-    expect(materialLines(all)[0]).toBe('Məftil ≈ 100 metr kvartalda 8 400 metr');
+    expect(materialLines(all)[0]).toBe('Məftil ≈ 100 metr kvartal üzrə 8 400 metr');
     expect(within(all).queryByRole('button', { name: 'Yararsız' })).not.toBeInTheDocument();
   });
 });

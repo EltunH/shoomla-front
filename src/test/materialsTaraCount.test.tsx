@@ -8,6 +8,7 @@ import { taraCalc } from '@/mocks/tara';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
+import { BASE_TERMS } from './terms';
 
 // S3 B11e1 (audit M-02, AN-90): «Tara sayımı», the type delete and «Say balansı köhnə qaldı» (inventory
 // docs/inventory/materials-tara-count.md, map wiki/prototype/Materials Tara Modals Logic.md §5, §7, §8). Mock seed
@@ -23,7 +24,7 @@ const have = (loc: string, typeId: string) =>
 async function openTara(email = 'sahib@shoomla.az') {
   signInAs(email);
   const view = renderApp(MODULE_PATHS.materials);
-  await screen.findByText(t('materials.stock.footNote'));
+  await screen.findByText(t('materials.stock.footNote', BASE_TERMS));
   await view.user.click(screen.getByRole('button', { name: 'Tara' }));
   await screen.findByText(INTRO);
   return view;

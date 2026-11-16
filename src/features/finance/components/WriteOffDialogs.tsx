@@ -2,7 +2,7 @@ import { FileSearch, MapPin } from 'lucide-react';
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { useWriteErrorText } from '@/features/farm-scope';
+import { termVars, useTerm, useWriteErrorText } from '@/features/farm-scope';
 import { fromScaled, QEPIK_PER_MANAT, toScaled } from '@/features/field-work';
 import { ROUTES } from '@/shared/config/routes';
 import { formatDate, formatMoney } from '@/shared/lib/format';
@@ -97,6 +97,8 @@ export function WriteOffValueDialog({ row, onClose }: { row: WriteOffRow; onClos
 export function WriteOffDetailDialog({ row, onClose }: { row: WriteOffRow; onClose: () => void }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  // The row's own orchard term, also under «Bütün bağlar» (owner Q147 b, AN-192).
+  const terms = termVars(useTerm(row.farmId));
   const quantity = writeOffQuantity(t, row);
   const lines: [string, string][] = [
     [
@@ -161,7 +163,7 @@ export function WriteOffDetailDialog({ row, onClose }: { row: WriteOffRow; onClo
               className="border-brand-200 bg-brand-50 text-brand-700"
             >
               <MapPin aria-hidden className="size-[14px]" />
-              {t('finance.writeOffs.detail.goToParcel')}
+              {t('finance.writeOffs.detail.goToParcel', terms)}
             </Button>
           )}
           <Button size="lg" onClick={onClose}>

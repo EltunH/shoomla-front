@@ -34,13 +34,15 @@ export const termsOf = (
 
 /**
  * The i18n variables of a text that carries the terms (owner Q128): `Term` / `Term3` as typed (sentence start, en),
- * `term` / `term3` lower-cased inside an Azerbaijani sentence. The texts need no case ending after them.
+ * `term` / `term3` lower-cased inside an Azerbaijani sentence, `TERM` upper-cased inside a capitalised phrase (owner
+ * Q155 b, as the prototype's `tt()` `_w2u`, P:8832). The texts need no case ending after them.
  */
 export type TermVars = ReturnType<typeof termVars>;
 
 export const termVars = ({ level2, level3 }: Terms) => ({
   Term: level2,
   term: level2.toLocaleLowerCase('az'),
+  TERM: level2.toLocaleUpperCase('az'),
   Term3: level3,
   term3: level3.toLocaleLowerCase('az'),
 });

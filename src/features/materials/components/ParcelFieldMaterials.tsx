@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ChevronDown, Package } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { termVars, useTerm } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
 import { formatQuantity } from '@/shared/lib/format';
 import { ErrorState, Skeleton } from '@/shared/ui';
@@ -33,6 +34,8 @@ export function ParcelFieldMaterials({
   canWrite: boolean;
 }) {
   const { t } = useTranslation();
+  // The parcel's own orchard term, also under «Bütün bağlar» (owner Q128).
+  const terms = termVars(useTerm(farmId));
   const { open, toggle } = useParcelFieldStore();
   const [moving, setMoving] = useState<{
     action: 'RETURN' | 'WRITE_OFF';
@@ -88,7 +91,7 @@ export function ParcelFieldMaterials({
                   <div className="text-[11.5px] text-muted tnum">
                     {formatQuantity(record.quantityMilli, record.unit)} ·{' '}
                     {record.fromRow === null || record.toRow === null
-                      ? t('materials.parcelField.whole')
+                      ? t('materials.parcelField.whole', terms)
                       : t('materials.parcelField.rows', { from: record.fromRow, to: record.toRow })}
                   </div>
                 </div>

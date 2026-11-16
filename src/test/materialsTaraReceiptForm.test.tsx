@@ -9,6 +9,7 @@ import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
+import { BASE_TERMS } from './terms';
 
 // S3 B11d1 (audit M-02, AN-90): the «Tara qəbzi» form, its seven kinds with the money toggles off (inventory
 // docs/inventory/drafts/materials-tara-receipt-form.md, map wiki/prototype/Materials Tara Modals Logic.md §4). Mock seed
@@ -30,7 +31,7 @@ const KINDS = [
 async function openTara(email = 'sahib@shoomla.az') {
   signInAs(email);
   const view = renderApp(MODULE_PATHS.materials);
-  await screen.findByText(t('materials.stock.footNote'));
+  await screen.findByText(t('materials.stock.footNote', BASE_TERMS));
   await view.user.click(screen.getByRole('button', { name: 'Tara' }));
   await screen.findByText(INTRO);
   return view;

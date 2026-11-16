@@ -9,6 +9,7 @@ import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
+import { BASE_TERMS } from './terms';
 
 // S3 B10b (audit M-05, AN-176): the Texnika / Aqreqat cards open the «Reyestrə güzgü» machine list (inventory
 // docs/inventory/drafts/materials-machine-mirror.md, map wiki/prototype/Materials Stock Logic.md §5, §6, P:2921-2938,
@@ -22,7 +23,8 @@ const EMPTY = 'Bu bağda texnika/aqreqat qeydi yoxdur — Texnika bölməsindən
 async function openStock(email = 'sahib@shoomla.az') {
   signInAs(email);
   const view = renderApp(MODULE_PATHS.materials);
-  await screen.findByText(t('materials.stock.footNote'));
+  // The stock is in (the foot note names the selected orchard's term, owner Q128).
+  await screen.findByText(/^Yararsız kimi işarələnməyən material sistemdə mövcud görünür/);
   return view;
 }
 const card = (label: string) => screen.getByRole('button', { name: new RegExp(`^${label}`) });
@@ -37,7 +39,7 @@ test('I-1, I-4, I-5: Texnika on: the card is active, the stock blocks go, the mi
   expect(box.getByText(MIRROR_SUB)).toBeVisible();
   expect(screen.queryByText(t('materials.stock.value'))).toBeNull();
   expect(screen.queryByRole('textbox', { name: t('materials.stock.searchLabel') })).toBeNull();
-  expect(screen.queryByText(t('materials.stock.footNote'))).toBeNull();
+  expect(screen.queryByText(t('materials.stock.footNote', BASE_TERMS))).toBeNull();
   expect(
     screen.queryByRole('button', {
       name: new RegExp(`^${t('materials.stock.states.IN_STOCK.label')}`),
@@ -66,7 +68,7 @@ test('I-2, I-3: the active card again → the stock back; Texnika then İnventar
   await user.click(card('Texnika'));
   await mirror();
   await user.click(card('Texnika'));
-  expect(await screen.findByText(t('materials.stock.footNote'))).toBeVisible();
+  expect(await screen.findByText(t('materials.stock.footNote', BASE_TERMS))).toBeVisible();
   expect(screen.queryByRole('region', { name: 'Texnika' })).toBeNull();
   await user.click(card('Texnika'));
   await mirror();
@@ -89,7 +91,7 @@ test('I-1: a machine card clears the state card filter', async () => {
   await user.click(card('Texnika'));
   await mirror();
   await user.click(card('Texnika'));
-  await screen.findByText(t('materials.stock.footNote'));
+  await screen.findByText(t('materials.stock.footNote', BASE_TERMS));
   expect(
     screen.getByRole('button', {
       name: new RegExp(`^${t('materials.stock.states.UNUSABLE.label')}`),
