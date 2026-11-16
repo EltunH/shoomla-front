@@ -17,7 +17,7 @@ import { useEffect, useId, useMemo, useState } from 'react';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
-import { useFarmLockDates, useWriteErrorText } from '@/features/farm-scope';
+import { termVars, useFarmLockDates, useTerm, useWriteErrorText } from '@/features/farm-scope';
 import { isApiError } from '@/shared/api';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { useFieldError } from '@/shared/i18n';
@@ -206,6 +206,8 @@ function toRequest(
  */
 export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerProps) {
   const { t } = useTranslation();
+  // The drawer's own orchard names its land level, also under «Bütün bağlar» (owner Q128, gate G-4).
+  const term = termVars(useTerm(farmId));
   const writeErrorText = useWriteErrorText();
   const saveId = useId();
   const { farms } = useCurrentUser();
@@ -402,7 +404,7 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
       if (error.rule === 'R-17' || error.field === 'date') {
         form.setError(
           'date',
-          { message: t('fieldWork.plan.errors.harvestBeforePlanting') },
+          { message: t('fieldWork.plan.errors.harvestBeforePlanting', term) },
           { shouldFocus: true },
         );
         return;
@@ -416,6 +418,7 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
               lineField[2] === 'rows'
                 ? 'fieldWork.plan.errors.rows'
                 : 'fieldWork.plan.errors.varieties',
+              term,
             ),
           },
           { shouldFocus: true },
@@ -437,7 +440,7 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
         // AN-63: the driver is also named as monthly staff.
         (error.field === 'staffIds' ? 'fieldWork.plan.errors.driverInStaff' : undefined);
       if (key) {
-        setFormError(t(key));
+        setFormError(t(key, term));
         return;
       }
     }
@@ -774,7 +777,9 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
                   </div>
                 ))}
                 {pieceTasks.some((task) => task.piece.unit === 'TREE') && (
-                  <p className="text-[11px] text-brand-700">{t('fieldWork.plan.pieceTreeNote')}</p>
+                  <p className="text-[11px] text-brand-700">
+                    {t('fieldWork.plan.pieceTreeNote', term)}
+                  </p>
                 )}
                 {hasMonthly && (
                   <p className="text-[11.5px] font-semibold text-danger-strong">
@@ -1029,8 +1034,10 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
           <section className="flex flex-col rounded-card-sm border border-border bg-canvas p-[14px]">
             <h3 className="mb-[11px] flex items-center gap-[7px] text-compact font-semibold text-ink">
               <MapPin aria-hidden className="size-[15px] text-brand-600" />
-              {t('fieldWork.plan.parcels')}
-              <span className="font-medium text-subtle">{t('fieldWork.plan.parcelsHint')}</span>
+              {t('fieldWork.plan.parcels', term)}
+              <span className="font-medium text-subtle">
+                {t('fieldWork.plan.parcelsHint', term)}
+              </span>
             </h3>
             <div className="flex flex-col gap-2">
               {lines.fields.map((field, index) => {
@@ -1052,7 +1059,7 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
                       {/* Search pickers «kvartal axtar…» / «iş növü axtar…» (kvSel / taskSel, P:5239-5240). */}
                       <div className="min-w-0 flex-1">
                         <label htmlFor={`${pickerId}-kv-${field.id}`} className="sr-only">
-                          {t('fieldWork.plan.parcel')}
+                          {t('fieldWork.plan.parcel', term)}
                         </label>
                         <FormSearchSelect
                           control={form.control}
@@ -1062,7 +1069,7 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
                           options={parcelOptions}
                           // Varieties belong to the parcel: a new parcel starts with all of its rows.
                           onPicked={() => setLine(index, { varietyIds: [], rows: '' })}
-                          placeholder={t('fieldWork.plan.parcelPlaceholder')}
+                          placeholder={t('fieldWork.plan.parcelPlaceholder', term)}
                           emptyText={t('fieldWork.plan.noMatch')}
                           inputClassName={cardControl}
                         />
@@ -1087,7 +1094,7 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
                         type="button"
                         onClick={() => lines.remove(index)}
                         disabled={lines.fields.length === 1}
-                        aria-label={t('fieldWork.plan.removeParcel')}
+                        aria-label={t('fieldWork.plan.removeParcel', term)}
                         className={removeButton}
                       >
                         <X aria-hidden className="size-[15px]" />
@@ -1133,7 +1140,7 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
                                 className={pickRow(chosen.length === 0)}
                               >
                                 <span className="min-w-0 flex-1">
-                                  {t('fieldWork.plan.allVarietiesWhole')}
+                                  {t('fieldWork.plan.allVarietiesWhole', term)}
                                 </span>
                                 {chosen.length === 0 && (
                                   <Check aria-hidden className="size-[15px]" />
@@ -1187,9 +1194,9 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
                       ) : (
                         <Input
                           {...form.register(`lines.${index}.rows`)}
-                          aria-label={t('fieldWork.plan.rows')}
+                          aria-label={t('fieldWork.plan.rows', term)}
                           aria-invalid={Boolean(rowsError)}
-                          placeholder={t('fieldWork.plan.rows')}
+                          placeholder={t('fieldWork.plan.rows', term)}
                           className={cn(cardControl, 'min-w-0 flex-1')}
                         />
                       )}
@@ -1236,7 +1243,7 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
             </div>
             <button type="button" onClick={() => lines.append(emptyLine(''))} className={addButton}>
               <Plus aria-hidden className="size-[14px]" />
-              {t('fieldWork.plan.addParcel')}
+              {t('fieldWork.plan.addParcel', term)}
             </button>
             <div className="flex-auto" />
             {lines.fields.length > 1 && (
@@ -1245,10 +1252,11 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
                 <span>
                   {seesMoney && shares?.[0] !== undefined
                     ? t('fieldWork.plan.multiParcelShare', {
+                        ...term,
                         count: lines.fields.length,
                         share: formatMoney(shares[0]),
                       })
-                    : t('fieldWork.plan.multiParcel', { count: lines.fields.length })}
+                    : t('fieldWork.plan.multiParcel', { ...term, count: lines.fields.length })}
                 </span>
               </p>
             )}

@@ -20,6 +20,7 @@ import { formatDate, formatMoney } from '@/shared/lib/format';
 import { renderApp, signInAs } from './renderApp';
 import { holdRequests, recordRequests, slowDoubleClick } from './requests';
 import { server } from './server';
+import { BASE_TERMS } from './terms';
 
 const t = i18n.t.bind(i18n);
 
@@ -1433,7 +1434,7 @@ test('the plan drawer warns about re-entry from the plan preview and still saves
   await user.type(date, '2026-10-24');
   await pick(
     user,
-    within(drawer).getByRole('combobox', { name: t('fieldWork.plan.parcel') }),
+    within(drawer).getByRole('combobox', { name: t('fieldWork.plan.parcel', BASE_TERMS) }),
     /3-cü kvartal/,
   );
   await pick(
