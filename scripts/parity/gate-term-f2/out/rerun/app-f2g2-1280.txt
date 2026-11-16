@@ -1,0 +1,110 @@
+Quba (seed) I-1 kvartal filter aria: "Kvartal: hamısı"
+Quba (seed) I-1 kvartal filter box: "Kvartal: hamısı | 193x35"
+Quba (seed) I-2 type options: ["Bütün tiplər","Hədəfli","Ortaq (kvartal)","Ümumi bağ","Material sərfi"]
+Quba (seed) I-4 level: "— bağ üzrə (Kvartal: hamısı) | 151x13 | lines 1"
+Quba (seed) I-7 group sub line: "2 sorta bölünüb · Həmyəlidən gələnlər + Göylərdən · 5 nəfər | 325x14 | lines 1"
+Quba (seed) records shown: ["MS-030ortaq","MS-029ortaq","MS-047ortaq","MS-039ortaq","MS-060ortaq","MS-027ortaq","MS-038ortaq","MS-004ümumi","MS-003ümumi","MS-002ümumi","MS-001ümumi","MS-005ümumi"]
+Quba (seed) I-3 level («Alma bağı · Kvartal 1» picked): "— bu kvartal üzrə | 94x13 | lines 1"
+Quba (seed) I-5 note («Golden» picked): "no note (noHarvestCost 0)"
+Quba (seed) I-6 empty: "Seçimə uyğun xərc sətri yoxdur — sezon başlanğıcından sonrakı xərc/sərf qeydləri (yığımı olan kvartal üzrə) buraya düşür. | 946x43 | lines 1"
+Quba (seed) term scan (explain card): ["Kvartal: hamısı","Alma bağı · Kvartal 1","Alma bağı · Kvartal 2","Alma bağı · Kvartal 3","Şaftalı bağı · Kvartal 1","Ortaq (kvartal)","ORTA MAYA — bağ üzrə (Kvartal: hamısı)","Alma bağı · Kvartal 3 · Golden · Həmyəlidən gələnlər + Göylərdən · 5 nəfər","Alma bağı · Kvartal 3 · Golden · Həmyəlidən gələnlər 4 nəfər","Alma bağı · Kvartal 3 · Golden · Alətli işçi 2 nəfər","2 sorta bölünüb · 2 kvartal · Yara Azerbaijan","2 sorta bölünüb · 2 kvartal · —","2 sorta bölünüb · 2 kvartal · Box Pak MMC"]
+Quba (seed) overflowX: false
+Quba (seed) first record: "25.10.2026 · MS-029ortaq — çəki payıƏmək (avto — iş haqqı)▸2 sorta bölünüb · Həmyəlidən gələnlər + Göylərdən · 5 nəfərve"
+Şamaxı (seed) I-1 kvartal filter aria: "Parsel: hamısı"
+Şamaxı (seed) I-1 kvartal filter box: "Parsel: hamısı | 193x35"
+Şamaxı (seed) I-2 type options: ["Bütün tiplər","Hədəfli","Ortaq (parsel)","Ümumi bağ","Material sərfi"]
+Şamaxı (seed) I-4 level: "— bağ üzrə (Parsel: hamısı) | 146x13 | lines 1"
+Şamaxı (seed) I-7 group sub line: "no group record"
+Şamaxı (seed) records shown: []
+Şamaxı (seed) I-3 level («Üzüm bağı · Kvartal 1» picked): "— bu parsel üzrə | 90x13 | lines 1"
+Şamaxı (seed) I-6 empty: "Seçimə uyğun xərc sətri yoxdur — sezon başlanğıcından sonrakı xərc/sərf qeydləri (yığımı olan parsel üzrə) buraya düşür. | 946x43 | lines 1"
+Şamaxı (seed) term scan (explain card): ["Parsel: hamısı","Üzüm bağı · Kvartal 1","Ortaq (parsel)","ORTA MAYA — bağ üzrə (Parsel: hamısı)","Seçimə uyğun xərc sətri yoxdur — sezon başlanğıcından sonrakı xərc/sərf qeydləri (yığımı olan parsel üzrə) buraya düşür."]
+Şamaxı (seed) overflowX: false
+Şamaxı lines I-1 kvartal filter aria: "Parsel: hamısı"
+Şamaxı lines I-1 kvartal filter box: "Parsel: hamısı | 193x35"
+Şamaxı lines I-2 type options: ["Bütün tiplər","Hədəfli","Ortaq (parsel)","Ümumi bağ","Material sərfi"]
+Şamaxı lines I-4 level: "— bağ üzrə (Parsel: hamısı) | 146x13 | lines 1"
+Şamaxı lines I-7 group sub line: "2 sorta bölünüb · 2 parsel · — | 160x14 | lines 1"
+Şamaxı lines records shown: ["MS-901ortaq","MS-902hədəfliŞamaxı","MS-903ümumi","İŞ-904material","İŞ-905məcburi","İŞ-906yanacaq"]
+Şamaxı lines MS-901 first part: "Üzüm bağı · Kvartal 1 · Kişmişortaq — çəki payı60%60 ₼ | 909x46 | lines 4"
+Şamaxı lines MS-901 dialog I-8 key: ["Parsel","Üzüm bağı · Kvartal 1"]
+Şamaxı lines MS-901 dialog rule: "Parsel daxilində ORTAQ xərcdir (sort göstərilməyib) — sortlara yığım çəkisi ilə bölünür; bu sortun payı 60%."
+Şamaxı lines MS-901 dialog box: "520x402, inside true"
+Şamaxı lines MS-902 dialog I-8 key: ["Parsel","Üzüm bağı · Kvartal 1"]
+Şamaxı lines MS-902 dialog rule: "Xərc bu sorta HƏDƏFLİ yazılıb — qeydin bu parsel üzrə məbləği tam bu sorta gedir."
+Şamaxı lines MS-902 dialog box: "520x402, inside true"
+Şamaxı lines MS-903 dialog I-8 key: ["Parsel","Üzüm bağı · Kvartal 1"]
+Şamaxı lines MS-903 dialog rule: "Heç bir parsel üzrə yazılmayan ÜMUMİ BAĞ xərcidir — əvvəl parsel arasında, sonra sortlara yığım çəkisi ilə bölünür; bu sorta düşən pay 30%."
+Şamaxı lines MS-903 dialog box: "520x417, inside true"
+Şamaxı lines İŞ-904 dialog I-8 key: ["Parsel","Üzüm bağı · Kvartal 1"]
+Şamaxı lines İŞ-904 dialog rule: "İş qeydinin material sərfi (partiya qiyməti ilə) parsel üzrə ortaq xərcdir — sortlara YIĞIM ÇƏKİSİ ilə bölünür; bu sortun payı 50%."
+Şamaxı lines İŞ-904 dialog box: "520x449, inside true"
+Şamaxı lines İŞ-905 dialog I-8 key: ["Parsel","Üzüm bağı · Kvartal 1"]
+Şamaxı lines İŞ-905 dialog rule: "Doza normadan ARTIQ sərf olunub (iş qeydində səbəb yazılıb). Qaçılmaz itki kimi bu məhsulun mayasına daxildir (IAS 2 «normal itki») — şəffaflıq üçün ayrıca etiketlənir; parsel daxilində sortlara yığım çəkisi ilə bölünür."
+Şamaxı lines İŞ-905 dialog box: "520x432, inside true"
+Şamaxı lines İŞ-906 dialog I-8 key: ["Parsel","Üzüm bağı · Kvartal 1"]
+Şamaxı lines İŞ-906 dialog rule: "Parsel daxilində ORTAQ xərcdir (sort göstərilməyib) — sortlara yığım çəkisi ilə bölünür; bu sortun payı 50%."
+Şamaxı lines İŞ-906 dialog box: "520x402, inside true"
+Şamaxı lines MS-907: "not on the page"
+Şamaxı lines I-3 level («Üzüm bağı · Kvartal 1» picked): "— bu parsel üzrə | 90x13 | lines 1"
+Şamaxı lines I-6 empty: "Seçimə uyğun xərc sətri yoxdur — sezon başlanğıcından sonrakı xərc/sərf qeydləri (yığımı olan parsel üzrə) buraya düşür. | 946x43 | lines 1"
+Şamaxı lines term scan (explain card): ["Parsel: hamısı","Üzüm bağı · Kvartal 1","Ortaq (parsel)","ORTA MAYA — bağ üzrə (Parsel: hamısı)","2 sorta bölünüb · 2 parsel · —","Üzüm bağı · Kvartal 1 · Kişmiş","Üzüm bağı · Kvartal 2 · Tavkveri","Üzüm bağı · Kvartal 1 · Kişmiş · —"]
+Şamaxı lines overflowX: false
+Bütün bağlar sahib@ (seed) I-1 kvartal filter aria: "Kvartal: hamısı"
+Bütün bağlar sahib@ (seed) I-1 kvartal filter box: "Kvartal: hamısı | 193x35"
+Bütün bağlar sahib@ (seed) I-2 type options: ["Bütün tiplər","Hədəfli","Ortaq (kvartal)","Ümumi bağ","Material sərfi"]
+Bütün bağlar sahib@ (seed) I-4 level: "— bağ üzrə (Kvartal: hamısı) | 151x13 | lines 1"
+Bütün bağlar sahib@ (seed) I-7 group sub line: "2 sorta bölünüb · Həmyəlidən gələnlər + Göylərdən · 5 nəfər | 325x14 | lines 1"
+Bütün bağlar sahib@ (seed) records shown: ["MS-030ortaq","MS-029ortaq","MS-047ortaq","MS-039ortaq","MS-060ortaq","MS-027ortaq","MS-038ortaq","MS-004ümumi","MS-003ümumi","MS-002ümumi","MS-001ümumi","MS-005ümumi"]
+Bütün bağlar sahib@ (seed) I-3 level («Alma bağı · Kvartal 1» picked): "— bu kvartal üzrə | 94x13 | lines 1"
+Bütün bağlar sahib@ (seed) I-3 level («Üzüm bağı · Kvartal 1» picked): "— bu parsel üzrə | 90x13 | lines 1"
+Bütün bağlar sahib@ (seed) I-5 note («Golden» picked): "no note (noHarvestCost 0)"
+Bütün bağlar sahib@ (seed) I-6 empty: "Seçimə uyğun xərc sətri yoxdur — sezon başlanğıcından sonrakı xərc/sərf qeydləri (yığımı olan kvartal üzrə) buraya düşür. | 946x43 | lines 1"
+Bütün bağlar sahib@ (seed) term scan (explain card): ["Kvartal: hamısı","Alma bağı · Kvartal 1","Alma bağı · Kvartal 2","Alma bağı · Kvartal 3","Şaftalı bağı · Kvartal 1","Üzüm bağı · Kvartal 1","Ortaq (kvartal)","ORTA MAYA — bağ üzrə (Kvartal: hamısı)","Alma bağı · Kvartal 3 · Golden · Həmyəlidən gələnlər + Göylərdən · 5 nəfər","Alma bağı · Kvartal 3 · Golden · Həmyəlidən gələnlər 4 nəfər","Alma bağı · Kvartal 3 · Golden · Alətli işçi 2 nəfər","2 sorta bölünüb · 2 kvartal · Yara Azerbaijan","2 sorta bölünüb · 2 kvartal · —","2 sorta bölünüb · 2 kvartal · Box Pak MMC"]
+Bütün bağlar sahib@ (seed) overflowX: false
+Bütün bağlar teskilat@ (seed) I-1 kvartal filter aria: "Kvartal: hamısı"
+Bütün bağlar teskilat@ (seed) I-1 kvartal filter box: "Kvartal: hamısı | 193x35"
+Bütün bağlar teskilat@ (seed) I-2 type options: ["Bütün tiplər","Hədəfli","Ortaq (kvartal)","Ümumi bağ","Material sərfi"]
+Bütün bağlar teskilat@ (seed) I-4 level: "— bağ üzrə (Kvartal: hamısı) | 151x13 | lines 1"
+Bütün bağlar teskilat@ (seed) I-7 group sub line: "2 sorta bölünüb · Həmyəlidən gələnlər + Göylərdən · 5 nəfər | 325x14 | lines 1"
+Bütün bağlar teskilat@ (seed) records shown: ["MS-030ortaq","MS-029ortaq","MS-047ortaq","MS-039ortaq","MS-060ortaq","MS-027ortaq","MS-038ortaq","MS-004ümumi","MS-003ümumi","MS-002ümumi","MS-001ümumi","MS-005ümumi"]
+Bütün bağlar teskilat@ (seed) I-3 level («Alma bağı · Kvartal 1» picked): "— bu kvartal üzrə | 94x13 | lines 1"
+Bütün bağlar teskilat@ (seed) I-3 level («Üzüm bağı · Kvartal 1» picked): "— bu parsel üzrə | 90x13 | lines 1"
+Bütün bağlar teskilat@ (seed) I-5 note («Golden» picked): "no note (noHarvestCost 0)"
+Bütün bağlar teskilat@ (seed) I-6 empty: "Seçimə uyğun xərc sətri yoxdur — sezon başlanğıcından sonrakı xərc/sərf qeydləri (yığımı olan kvartal üzrə) buraya düşür. | 946x43 | lines 1"
+Bütün bağlar teskilat@ (seed) term scan (explain card): ["Kvartal: hamısı","Alma bağı · Kvartal 1","Alma bağı · Kvartal 2","Alma bağı · Kvartal 3","Şaftalı bağı · Kvartal 1","Üzüm bağı · Kvartal 1","Ortaq (kvartal)","ORTA MAYA — bağ üzrə (Kvartal: hamısı)","Alma bağı · Kvartal 3 · Golden · Həmyəlidən gələnlər + Göylərdən · 5 nəfər","Alma bağı · Kvartal 3 · Golden · Həmyəlidən gələnlər 4 nəfər","Alma bağı · Kvartal 3 · Golden · Alətli işçi 2 nəfər","2 sorta bölünüb · 2 kvartal · Yara Azerbaijan","2 sorta bölünüb · 2 kvartal · —","2 sorta bölünüb · 2 kvartal · Box Pak MMC"]
+Bütün bağlar teskilat@ (seed) overflowX: false
+Bütün bağlar lines I-1 kvartal filter aria: "Kvartal: hamısı"
+Bütün bağlar lines I-1 kvartal filter box: "Kvartal: hamısı | 193x35"
+Bütün bağlar lines I-2 type options: ["Bütün tiplər","Hədəfli","Ortaq (kvartal)","Ümumi bağ","Material sərfi"]
+Bütün bağlar lines I-4 level: "— bağ üzrə (Kvartal: hamısı) | 151x13 | lines 1"
+Bütün bağlar lines I-7 group sub line: "2 sorta bölünüb · 2 parsel · — | 160x14 | lines 1"
+Bütün bağlar lines records shown: ["MS-901ortaq","MS-902hədəfliŞamaxı","MS-903ümumi","İŞ-904material","İŞ-905məcburi","İŞ-906yanacaq","MS-907hədəfliQuba","MS-030ortaq","MS-029ortaq","MS-047ortaq","MS-039ortaq","MS-060ortaq","MS-027ortaq","MS-038ortaq","MS-004ümumi","MS-003ümumi","MS-002ümumi","MS-001ümumi","MS-005ümumi"]
+Bütün bağlar lines MS-901 first part: "Üzüm bağı · Kvartal 1 · Kişmişortaq — çəki payı60%60 ₼ | 909x46 | lines 4"
+Bütün bağlar lines MS-901 dialog I-8 key: ["Parsel","Üzüm bağı · Kvartal 1"]
+Bütün bağlar lines MS-901 dialog rule: "Parsel daxilində ORTAQ xərcdir (sort göstərilməyib) — sortlara yığım çəkisi ilə bölünür; bu sortun payı 60%."
+Bütün bağlar lines MS-901 dialog box: "520x402, inside true"
+Bütün bağlar lines MS-902 dialog I-8 key: ["Parsel","Üzüm bağı · Kvartal 1"]
+Bütün bağlar lines MS-902 dialog rule: "Xərc bu sorta HƏDƏFLİ yazılıb — qeydin bu parsel üzrə məbləği tam bu sorta gedir."
+Bütün bağlar lines MS-902 dialog box: "520x402, inside true"
+Bütün bağlar lines MS-903 dialog I-8 key: ["Parsel","Üzüm bağı · Kvartal 1"]
+Bütün bağlar lines MS-903 dialog rule: "Heç bir parsel üzrə yazılmayan ÜMUMİ BAĞ xərcidir — əvvəl parsel arasında, sonra sortlara yığım çəkisi ilə bölünür; bu sorta düşən pay 30%."
+Bütün bağlar lines MS-903 dialog box: "520x417, inside true"
+Bütün bağlar lines İŞ-904 dialog I-8 key: ["Parsel","Üzüm bağı · Kvartal 1"]
+Bütün bağlar lines İŞ-904 dialog rule: "İş qeydinin material sərfi (partiya qiyməti ilə) parsel üzrə ortaq xərcdir — sortlara YIĞIM ÇƏKİSİ ilə bölünür; bu sortun payı 50%."
+Bütün bağlar lines İŞ-904 dialog box: "520x449, inside true"
+Bütün bağlar lines İŞ-905 dialog I-8 key: ["Parsel","Üzüm bağı · Kvartal 1"]
+Bütün bağlar lines İŞ-905 dialog rule: "Doza normadan ARTIQ sərf olunub (iş qeydində səbəb yazılıb). Qaçılmaz itki kimi bu məhsulun mayasına daxildir (IAS 2 «normal itki») — şəffaflıq üçün ayrıca etiketlənir; parsel daxilində sortlara yığım çəkisi ilə bölünür."
+Bütün bağlar lines İŞ-905 dialog box: "520x432, inside true"
+Bütün bağlar lines İŞ-906 dialog I-8 key: ["Parsel","Üzüm bağı · Kvartal 1"]
+Bütün bağlar lines İŞ-906 dialog rule: "Parsel daxilində ORTAQ xərcdir (sort göstərilməyib) — sortlara yığım çəkisi ilə bölünür; bu sortun payı 50%."
+Bütün bağlar lines İŞ-906 dialog box: "520x402, inside true"
+Bütün bağlar lines MS-907 dialog I-8 key: ["Kvartal","Alma bağı · Kvartal 1"]
+Bütün bağlar lines MS-907 dialog rule: "Xərc bu sorta HƏDƏFLİ yazılıb — qeydin bu kvartal üzrə məbləği tam bu sorta gedir."
+Bütün bağlar lines MS-907 dialog box: "520x402, inside true"
+Bütün bağlar lines I-3 level («Alma bağı · Kvartal 1» picked): "— bu kvartal üzrə | 94x13 | lines 1"
+Bütün bağlar lines I-3 level («Üzüm bağı · Kvartal 1» picked): "— bu parsel üzrə | 90x13 | lines 1"
+Bütün bağlar lines I-5 note («Golden» picked): "no note (noHarvestCost 0)"
+Bütün bağlar lines I-6 empty: "Seçimə uyğun xərc sətri yoxdur — sezon başlanğıcından sonrakı xərc/sərf qeydləri (yığımı olan kvartal üzrə) buraya düşür. | 946x43 | lines 1"
+Bütün bağlar lines term scan (explain card): ["Kvartal: hamısı","Alma bağı · Kvartal 1","Alma bağı · Kvartal 2","Alma bağı · Kvartal 3","Şaftalı bağı · Kvartal 1","Üzüm bağı · Kvartal 1","Ortaq (kvartal)","ORTA MAYA — bağ üzrə (Kvartal: hamısı)","2 sorta bölünüb · 2 parsel · —","Üzüm bağı · Kvartal 1 · Kişmiş","Üzüm bağı · Kvartal 2 · Tavkveri","Üzüm bağı · Kvartal 1 · Kişmiş · —","Alma bağı · Kvartal 1 · Fuji · —","Alma bağı · Kvartal 3 · Golden · Həmyəlidən gələnlər + Göylərdən · 5 nəfər","Alma bağı · Kvartal 3 · Golden · Həmyəlidən gələnlər 4 nəfər","Alma bağı · Kvartal 3 · Golden · Alətli işçi 2 nəfər","2 sorta bölünüb · 2 kvartal · Yara Azerbaijan","2 sorta bölünüb · 2 kvartal · —","2 sorta bölünüb · 2 kvartal · Box Pak MMC"]
+Bütün bağlar lines overflowX: false

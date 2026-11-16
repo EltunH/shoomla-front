@@ -1,0 +1,6 @@
+base: {"back":"‹ Kvartal siyahısı | 31..143 112x44 | normal","title":"Alma · 1-ci kvartal | 153..359 206x20 | lines 1","scrollWidth":390,"pastViewport":[]}
+Sahə Lotu: {"back":"‹ Sahə Lotu siyahısı | 31..160 129x44 | normal","title":"Alma · 1-ci sahə lotu | 170..359 189x20 | lines 1","scrollWidth":390,"pastViewport":[]}
+Sahə zolağı: {"back":"‹ Sahə zolağı siyahısı | 31..170 139x44 | normal","title":"Alma · 1-ci sahə zolağı | 180..359 179x20 | lines 1","scrollWidth":390,"pastViewport":[]}
+Meyvə sahəsi: {"back":"‹ Meyvə sahəsi siyahısı | 31..185 154x44 | normal","title":"Alma · 1-ci meyvə sahəsi | 195..359 164x40 | lines 2","scrollWidth":390,"pastViewport":[]}
+Cənub yamacı sahəsi: {"back":"‹ Cənub yamacı sahəsi siyahısı | 31..232 201x44 | normal","title":"Alma · 1-ci cənub yamacı sahəsi | 242..359 117x60 | lines 3","scrollWidth":390,"pastViewport":[]}
+Cənub yamacındakı meyvə sahəsi: {"back":"‹ Cənub yamacındakı meyvə sahəsi siyahısı | 31..313 282x44 | normal","title":"Alma · 1-ci cənub yamacındakı meyvə sahəsi | 323..359 36x140 | lines 7","scrollWidth":424,"pastViewport":["span «məhsuldar» 323..396 73x18"]}

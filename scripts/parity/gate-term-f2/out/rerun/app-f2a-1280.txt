@@ -1,0 +1,57 @@
+Quba top search: "Axtarış: müştəri, kvartal, sənəd №… | 236x16"
+Quba KPI area sub: "4 kvartal | 289x15 | lines 1"
+Quba list title: "Kvartal siyahısı | 680x19 | lines 2"
+Quba list search: "Axtar: kvartal, sort… | 260x33"
+Quba list search label: "Kvartal və ya sort axtar"
+Quba first row per group: ["Alma / 1-ci kvartal","Şaftalı / 1-ci kvartal"]
+Quba empty: "Kvartal tapılmadı. | 982x59 | lines 1"
+Quba overflowX: false
+Quba panel title: "Şaftalı · 1-ci kvartal | 387x20 | lines 1"
+Quba panel back: "hidden (desktop)"
+Quba panel add: "+ Bu kvartal üzrə əkmə | 170x44 | lines 1"
+Quba card section fields: []
+Quba overflowX: false
+Quba delete block (Cresthaven): "Bu əkmədən sonra bu kvartal üzrə 6 iş qeydi var (Sİ-011, Sİ-005, Sİ-004 …) — əkmə silinmir: maya, yığım və iş tarixçəsi əkməsiz qalardı. Kvartal qeydini arxivə keçirin (Bağlar & Torpaq → kvartal → Sil → «Arxivə göndər») — hesabatda qalır. | 812x58 | lines 2"
+Quba close check 1 (Quba Bağı · Alma — sezonu bağla): "✓ Yığım faktı var — 6 t · yığımsız kvartal üzrə 2 168 ₼ xərc qalır (mayaya girmir) | 480x39 | lines 3"
+Şamaxı top search: "Axtarış: müştəri, parsel, sənəd №… | 230x16"
+Şamaxı KPI area sub: "3 parsel | 289x15 | lines 1"
+Şamaxı list title: "Parsel siyahısı | 680x19 | lines 2"
+Şamaxı list search: "Axtar: parsel, sort… | 260x33"
+Şamaxı list search label: "Parsel və ya sort axtar"
+Şamaxı first row per group: ["Alma / 1-ci parsel","Üzüm / 1-ci parsel"]
+Şamaxı empty: "Parsel tapılmadı. | 982x59 | lines 1"
+Şamaxı overflowX: false
+Şamaxı panel title: "Alma · 1-ci parsel | 387x20 | lines 1"
+Şamaxı panel back: "hidden (desktop)"
+Şamaxı panel add: "+ Bu parsel üzrə əkmə | 166x44 | lines 1"
+Şamaxı card section fields: ["Blok: Yalnız 1-ci blok","Blok: Yalnız 2-ci blok"]
+Şamaxı overflowX: false
+Şamaxı delete block (Golden): "no block (no later work entry)"
+Şamaxı f2k1 panel title: "Üzüm · 1-ci parsel | 387x20 | lines 1"
+Şamaxı f2k1 panel back: "hidden (desktop)"
+Şamaxı f2k1 panel add: "+ Bu parsel üzrə əkmə | 166x44 | lines 1"
+Şamaxı f2k1 card section fields: []
+Şamaxı f2k1 overflowX: false
+Şamaxı f2k1 delete block (Mədrəsə): "Bu əkmədən sonra bu parsel üzrə 2 iş qeydi var (Sİ-013, Sİ-030) — əkmə silinmir: maya, yığım və iş tarixçəsi əkməsiz qalardı. Parsel qeydini arxivə keçirin (Bağlar & Torpaq → parsel → Sil → «Arxivə göndər») — hesabatda qalır. | 812x58 | lines 2"
+Şamaxı close check 1 (Şamaxı Bağı · Üzüm — sezonu bağla): "! Bu sezonda mayaya girən yığım faktı və sezon xərci yoxdur — bağlamaq heç nə yazmır (Ziyan yaranmır). | 480x39 | lines 3"
+Bütün bağlar (sahib) top search: "Axtarış: müştəri, kvartal, sənəd №… | 228x16"
+Bütün bağlar (sahib) KPI area sub: "7 kvartal | 289x15 | lines 1"
+Bütün bağlar (sahib) list title: "Kvartal siyahısı | 680x19 | lines 2"
+Bütün bağlar (sahib) list search: "Axtar: kvartal, sort… | 260x33"
+Bütün bağlar (sahib) list search label: "Kvartal və ya sort axtar"
+Bütün bağlar (sahib) first row per group: ["Quba Bağı · Alma / 1-ci kvartal","Şamaxı Bağı · Alma / 1-ci parsel","Quba Bağı · Şaftalı / 1-ci kvartal","Şamaxı Bağı · Üzüm / 1-ci parsel"]
+Bütün bağlar (sahib) empty: "Kvartal tapılmadı. | 982x59 | lines 1"
+Bütün bağlar (sahib) overflowX: false
+Bütün bağlar (sahib) Şamaxı panel title: "Alma · 1-ci parsel | 387x20 | lines 1"
+Bütün bağlar (sahib) Şamaxı panel back: "hidden (desktop)"
+Bütün bağlar (sahib) Şamaxı panel add: "none"
+Bütün bağlar (sahib) Şamaxı card section fields: ["Blok: Yalnız 1-ci blok","Blok: Yalnız 2-ci blok"]
+Bütün bağlar (sahib) Şamaxı overflowX: false
+Bütün bağlar (teskilat) top search: "Axtarış: müştəri, kvartal, sənəd №… | 208x16"
+Bütün bağlar (teskilat) KPI area sub: "7 kvartal | 289x15 | lines 1"
+Bütün bağlar (teskilat) list title: "Kvartal siyahısı | 680x19 | lines 2"
+Bütün bağlar (teskilat) list search: "Axtar: kvartal, sort… | 260x33"
+Bütün bağlar (teskilat) list search label: "Kvartal və ya sort axtar"
+Bütün bağlar (teskilat) first row per group: ["Sezon Bağı · Albalı / 1-ci kvartal","Sezon Bağı · Alma / 1-ci kvartal","Böyük Bağ · Alma / 1-ci parsel","Sezon Bağı · Armud / 1-ci kvartal","Böyük Bağ · Armud / 1-ci parsel","Sezon Bağı · Gilas / 1-ci kvartal","Sezon Bağı · Qoz-fındıq / 1-ci kvartal","Sezon Bağı · Şaftalı / 1-ci kvartal"]
+Bütün bağlar (teskilat) empty: "Kvartal tapılmadı. | 982x59 | lines 1"
+Bütün bağlar (teskilat) overflowX: false

@@ -1,0 +1,37 @@
+Quba Sİ-011 I-10 re-entry: "none"
+Quba Sİ-011 I-2 full: "Bütün kvartal · 40 cərgə | 302x44 | lines 1 | title Faktı tam ölçü ilə doldur: bütün kvartal və ya hədəf cərgələr"
+Quba Sİ-011 I-3 rows over: "Bu kvartal üzrə 40 cərgə var — fakt 40-dən çox ola bilməz. | 302x30 | lines 2"
+Quba Sİ-011 I-5 capex: "Bağ salınma işidir → Sərmayə. Bağ bar verənə qədərki quruluş işçiliyi (əkin, trellis) kapitallaşdırılır — maya dəyərinə girmir. İşarəsizdirsə haqq bu kvartal üzrə «Əmək» məsrəfi kimi yazılır. | 253x86 | lines 5"
+Quba Sİ-011 I-9 fuel: "Əsas çən · qalıq 500 L — Verilmə iş qeydinə (Sİ-011) avto-bağlanır — maya bu kvartal üzrə yazılır. | 302x28 | lines 2"
+Quba Sİ-011 term words in the dialog: ["kvartal","kvartal","kvartal","kvartal","kvartal","kvartal"]
+Quba overflowX: false
+Quba Sİ-014 I-7 materials note: "Sərf seçilmiş partiyadan (qiyməti görünür, default ən köhnə — FIFO) birbaşa anbardan çıxır və bu kvartal üzrə mayaya düşür. | 274x44 | lines 3"
+Quba Sİ-014 I-17 dose note: "Norma kataloqdakı etiket dəyəridir. ml/100L · q/100L normalar işçi məhlul yazılanda yoxlanır; l/ha · kq/ha normalar kvartal sahəsi ilə — qeyddə cərgə intervalı varsa yalnız o cərgələrin sahəsi götürülür. Kənarlaşma qeydə mane olmur — səbəb jurnalda görünür. | 274x73 | lines 5"
+Quba overflowX: false
+Quba Sİ-016 I-12 lake options: ["Göl №1 — bu kvartal üzrə suvarma","Göl №2","Göl yoxdur (su çəni / kanal)"]
+Quba Sİ-016 I-8 fertigation sub: "İşarələnsə material sərfi məcburidir — anbardan çıxır və bu kvartal üzrə mayaya düşür. | 246x50 | lines 3"
+Quba Sİ-016 I-14 dose fertigation: "Fertiqasiya — çən yoxdur, preparat suvarma suyuna qatılır. Doza hektara görə yoxlanır (sərf ÷ kvartal sahəsi = L/ha). | 274x68 | lines 3"
+Quba Sİ-016 I-16 per-ha line: "Bordo qarışığı — fakt 3,09 vs norma 3 kq/ha · 3,88 ha — bütün kvartal (+3%) · lazım 11,64 kq, yazılıb 12 kq | 274x62 | lines 3"
+Quba Sİ-016 I-7 materials note: "Sərf seçilmiş partiyadan (qiyməti görünür, default ən köhnə — FIFO) birbaşa anbardan çıxır və bu kvartal üzrə mayaya düşür. | 274x44 | lines 3"
+Quba overflowX: false
+Quba Sİ-026 I-11 PHI: "PHI XƏBƏRDARLIĞI: «Topaz 100 EC» 21.10.2026-də bu kvartal sahəsinə vurulub, gözləmə 14 gündür — təhlükəsiz yığım 04.11.2026-dən başlayır. Səbəb yazın — qeydə mane olmur; satış/ixrac üçün qalıq (MRL) riskidir. | 302x130 | lines 6"
+Quba Sİ-028 I-10 re-entry: "SAHƏYƏ ÇIXIŞ XƏBƏRDARLIĞI: «Topaz 100 EC» 21.10.2026-də bu kvartal sahəsinə vurulub, əl işləri üçün çıxış müddəti 7 gündür — iş 28.10.2026-dən təhlükəsizdir. Səbəb yazın (məs. qoruyucu geyimlə) — qeydə mane olmur. | 302x130 | lines 6"
+Quba Sİ-015 I-18 piece rows outside: "Cərgələr: bu kvartal üzrə 84 cərgə var — yazılış: 1-2, 4-6 və ya 1-2 4-6. İndi təxmini: 30 cərgə × orta 70 ≈ 2100 ağac | 274x68 | lines 3"
+Quba overflowX: false
+Quba Sİ-018 I-13 detail water: "Su yazılmayıb — göl qalığı və bu kvartal üzrə su miqdarı bu işi saymır | 255x32 | lines 2"
+Quba overflowX: false
+Şamaxı Sİ-013 I-10 re-entry: "SAHƏYƏ ÇIXIŞ XƏBƏRDARLIĞI: «Topaz 100 EC» 25.10.2026-də bu parsel sahəsinə vurulub, maşınla işləri üçün çıxış müddəti 3 gündür — iş 28.10.2026-dən təhlükəsizdir. Səbəb yazın (məs. qoruyucu geyimlə) — qeydə mane olmur. | 302x130 | lines 6"
+Şamaxı Sİ-013 I-2 full: "Bütün parsel · 130 cərgə | 302x44 | lines 1 | title Faktı tam ölçü ilə doldur: bütün parsel və ya hədəf cərgələr"
+Şamaxı Sİ-013 I-3 rows over: "Bu parsel üzrə 130 cərgə var — fakt 130-dən çox ola bilməz. | 302x30 | lines 2"
+Şamaxı Sİ-013 I-5 capex: "Bağ salınma işidir → Sərmayə. Bağ bar verənə qədərki quruluş işçiliyi (əkin, trellis) kapitallaşdırılır — maya dəyərinə girmir. İşarəsizdirsə haqq bu parsel üzrə «Əmək» məsrəfi kimi yazılır. | 253x86 | lines 5"
+Şamaxı Sİ-013 I-9 fuel: "none"
+Şamaxı Sİ-013 term words in the dialog: []
+Şamaxı overflowX: false
+Bütün bağlar (sahib) Sİ-013 I-10 re-entry: "SAHƏYƏ ÇIXIŞ XƏBƏRDARLIĞI: «Topaz 100 EC» 25.10.2026-də bu parsel sahəsinə vurulub, maşınla işləri üçün çıxış müddəti 3 gündür — iş 28.10.2026-dən təhlükəsizdir. Səbəb yazın (məs. qoruyucu geyimlə) — qeydə mane olmur. | 302x130 | lines 6"
+Bütün bağlar (sahib) Sİ-013 I-2 full: "Bütün parsel · 130 cərgə | 302x44 | lines 1 | title Faktı tam ölçü ilə doldur: bütün parsel və ya hədəf cərgələr"
+Bütün bağlar (sahib) Sİ-013 I-3 rows over: "Bu parsel üzrə 130 cərgə var — fakt 130-dən çox ola bilməz. | 302x30 | lines 2"
+Bütün bağlar (sahib) Sİ-013 I-5 capex: "Bağ salınma işidir → Sərmayə. Bağ bar verənə qədərki quruluş işçiliyi (əkin, trellis) kapitallaşdırılır — maya dəyərinə girmir. İşarəsizdirsə haqq bu parsel üzrə «Əmək» məsrəfi kimi yazılır. | 253x86 | lines 5"
+Bütün bağlar (sahib) Sİ-013 I-9 fuel: "none"
+Bütün bağlar (sahib) Sİ-013 term words in the dialog: []
+Bütün bağlar (sahib) overflowX: false
+Bütün bağlar (sahib) Sİ-011 I-2 full: "Bütün kvartal · 40 cərgə | 302x44 | lines 1"

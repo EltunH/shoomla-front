@@ -1,0 +1,41 @@
+Quba drawer parcel: "Kvartal | Alma bağı · 1-ci kvartal | placeholder kvartal axtar…"
+Quba drawer scope hint: "Adi hal — bütün cərgə boyu. Sort yalnız bir seksiya hissəsində fərqlidirsə, onu burada seçin; bölgü cərgə detalında görünəcək. | 342x33 | lines 2"
+Quba drawer scope options: ["Bütün cərgə boyu","1-ci seksiya (105 m)","2-ci seksiya (105 m)"]
+Quba drawer ranges legend: "(kvartal: 84 cərgə) | 106x15 | lines 1"
+Quba drawer geometry caption: "Kvartal qeydindən — həndəsə buradan gəlir, burada dəyişilmir | 318x13 | lines 1"
+Quba drawer calc suffix: "— kvartal həndəsəsindən | 152x15 | lines 1"
+Quba overflowX: false
+Quba banners (Alma bağı · 1-ci kvartal, Fuji, scope whole, 60-61): ["Cərgə 60–61: Fuji onsuz da bu cərgə(lər)dədir — üst-üstə yazılmır. Sayı dəyişmək üçün köhnə qeydi redaktə edin (Əkmələr siyahısında qələm ikonu). Qeyd: bu sortun canlı sayı 0-dır (çıxarılıb) — yenidən əkin üçün Bağlar & Torpaq → kvartal → cərgə detalındakı İTKİ TARİXÇƏSİNDƏ «Yenidən əkin» düyməsini işlədin. | 342x146"]
+Quba → Şamaxı drawer parcel: "Parsel | Üzüm bağı · 1-ci parsel | placeholder parsel axtar…"
+Quba → Şamaxı drawer scope hint: "Adi hal — bütün cərgə boyu. Sort yalnız bir blok hissəsində fərqlidirsə, onu burada seçin; bölgü cərgə detalında görünəcək. | 342x33 | lines 2"
+Quba → Şamaxı drawer scope options: ["Bütün cərgə boyu","1-ci blok (110 m)","2-ci blok (95 m)"]
+Quba → Şamaxı drawer ranges legend: "(parsel: 130 cərgə) | 108x15 | lines 1"
+Quba → Şamaxı drawer geometry caption: "Parsel qeydindən — həndəsə buradan gəlir, burada dəyişilmir | 318x13 | lines 1"
+Quba → Şamaxı drawer calc suffix: "— parsel həndəsəsindən | 148x15 | lines 1"
+Quba → Şamaxı overflowX: false
+Quba → Şamaxı banners (Alma bağı · 1-ci parsel, base, scope 1, 1-2): ["Cərgə 1–2: Golden onsuz da seçilmiş blok hissəsindədir — üst-üstə yazılmır. Sayı dəyişmək üçün köhnə qeydi redaktə edin (Əkmələr siyahısında qələm ikonu). | 342x92"]
+Quba loss context: ["Kvartal (shown KVARTAL): Alma bağı · 1-ci kvartal","Cərgələr (shown CƏRGƏLƏR): 60–75"]
+Quba move target label: "Hara — kvartal *"
+Quba move target options: ["— kvartal seçin","Alma · 2-ci kvartal","Alma · 3-cü kvartal"]
+Quba move info: "Köçürmə ziyan deyil — Ziyan jurnalına düşmür. Köhnə kvartal üzrə xərc orada qalır; köçürmədən sonrakı xərc yeni kvartal üzrə yazılır. | 302x70 | lines 3"
+Quba move rows bad: "Cərgə nömrəsi yeni kvartal cərgələri içində olmalıdır («3» və ya «3-4»). | 302x28 | lines 2"
+Quba move target hint: "Yeni yer: Alma bağı · 2-ci kvartal — cərgə 1–60. Ağacın yaşı və əkmə ili qalır (bar ili dəyişmir). | 302x35 | lines 2"
+Quba overflowX: false
+Şamaxı drawer parcel: "Parsel | Üzüm bağı · 1-ci parsel | placeholder parsel axtar…"
+Şamaxı drawer scope hint: "Adi hal — bütün cərgə boyu. Sort yalnız bir blok hissəsində fərqlidirsə, onu burada seçin; bölgü cərgə detalında görünəcək. | 342x33 | lines 2"
+Şamaxı drawer scope options: ["Bütün cərgə boyu","1-ci blok (110 m)","2-ci blok (95 m)"]
+Şamaxı drawer ranges legend: "(parsel: 130 cərgə) | 108x15 | lines 1"
+Şamaxı drawer geometry caption: "Parsel qeydindən — həndəsə buradan gəlir, burada dəyişilmir | 318x13 | lines 1"
+Şamaxı drawer calc suffix: "— parsel həndəsəsindən | 148x15 | lines 1"
+Şamaxı overflowX: false
+Şamaxı banners (Alma bağı · 1-ci parsel, base, scope 1, 1-2): ["Cərgə 1–2: Golden onsuz da seçilmiş blok hissəsindədir — üst-üstə yazılmır. Sayı dəyişmək üçün köhnə qeydi redaktə edin (Əkmələr siyahısında qələm ikonu). | 342x92"]
+Şamaxı banners (Alma bağı · 2-ci parsel, base, scope 2, 9-13): ["Cərgə 11–13 seçilmiş blok hissəsinə çatmır (qısa cərgə) — fiziki mövcud olmayan blok hissəsinə əkmə yazıla bilməz. Bu cərgələri intervaldan çıxarın. | 342x92"]
+Şamaxı banners (Üzüm bağı · 1-ci parsel, custom, scope 1, 1-5): ["Cərgə 1–5 hazırda bütöv-cərgə qeydindədir. Yadda saxlayanda avtomatik bölünəcək: seçdiyiniz blok hissəsi yeni sorta keçir, qalan blok hissələri köhnə sortda qalır (tarixçəyə düşür). | 342x92"]
+Şamaxı banners (Üzüm bağı · 1-ci parsel, custom, scope whole, 1-5 x3): ["Cərgə 1–5: cərgədə artıq başqa sort var — Sınaq sortu qeyd etdiyiniz sayla YANAŞI yazılacaq; mövcud sortun sayına toxunulmur. Xəritədə bütöv-cərgə əlavəsi 1-ci blok xanasında görünür (real yerləşmə: bütün cərgə boyu). | 342x110","Cərgə 1–5: mövcud 136 + yeni 3 = 139 — nominal tutum ~137-dən artıqdır Bloklanmır — tozlayıcı/sınaq ağacları mövcud ağacların ARASINA əkilir. Səhvdirsə sayı düzəldin; çıxarılmış ağac varsa əvvəl itki qeyd edin. | 342x114"]
+Şamaxı loss context: ["Parsel (shown PARSEL): Alma bağı · 1-ci parsel","Cərgələr (shown CƏRGƏLƏR): 1–30 · 1-ci blok"]
+Şamaxı move target label: "Hara — parsel *"
+Şamaxı move target options: ["— parsel seçin","Üzüm · 1-ci parsel","Üzüm · 2-ci parsel"]
+Şamaxı move info: "Köçürmə ziyan deyil — Ziyan jurnalına düşmür. Köhnə parsel üzrə xərc orada qalır; köçürmədən sonrakı xərc yeni parsel üzrə yazılır. | 302x70 | lines 3"
+Şamaxı move rows bad: "Cərgə nömrəsi yeni parsel cərgələri içində olmalıdır («3» və ya «3-4»). | 302x28 | lines 2"
+Şamaxı move target hint: "Yeni yer: Üzüm bağı · 1-ci parsel — cərgə 1–130. Ağacın yaşı və əkmə ili qalır (bar ili dəyişmir). | 302x35 | lines 2"
+Şamaxı overflowX: false

@@ -1,0 +1,373 @@
+width 1280
+== base Quba Bağı
+-- overview (head, kvartal table, explain card unfiltered)
+[placeholder] Axtarış: müştəri, kvartal, sənəd №…
+Kvartallar üzrə
+4 kvartal
+Kvartal
+[title] Maya = sezon xərcləri ÷ yığım çəkisi. Sort-hədəfli xərc öz sortuna; ortaq bağ xərci kvartallara hektar payı ilə, kvartal daxilində sortlara yığım çəkisi ilə bölünür; sərmayə girmir.
+[title] Alma bağı · 1-ci kvartal
+Alma bağı · 1-ci kvartal
+[title] Alma bağı · 2-ci kvartal
+Alma bağı · 2-ci kvartal
+[title] Nar bağı · 1-ci kvartal
+Nar bağı · 1-ci kvartal
+[title] Şaftalı bağı · 1-ci kvartal
+Şaftalı bağı · 1-ci kvartal
+[option] Bütün kvartallar
+[option] Alma bağı · 1-ci kvartal
+[option] Alma bağı · 2-ci kvartal
+[option] Alma bağı · 3-cü kvartal
+[option] Alma bağı · 4-cü kvartal
+[option] Nar bağı · 1-ci kvartal
+[option] Şaftalı bağı · 1-ci kvartal
+[option] Şaftalı bağı · 2-ci kvartal
+[option] Şaftalı bağı · 3-cü kvartal
+[option] Ortaq (kvartal)
+— bağ üzrə (bütün kvartallar)
+Alma bağı · 1-ci kvartal · Rozblov · Damla Suvarma MMC
+1 sorta bölünüb · 2 kvartal · —
+Alma bağı · 2-ci kvartal · Gala · Həmyəlidən gələnlər 4 nəfər
+-- attention list, every item open
+Cavan kvartallar: 4 kvartal · 4 242 ₼ sərmayə (sort mayasına girmir)
+Cavan kvartallar — SƏRMAYƏ (bu sezon 4 242 ₼, sort mayasına girmir): Şaftalı bağı · 2-ci kvartal 2 930 ₼ · məhsuldar 2028; Şaftalı bağı · 3-cü kvartal 415 ₼ · məhsuldar 2028; Alma bağı · 3-cü kvartal 856 ₼ · məhsuldar 2030; Alma bağı · 4-cü kvartal 41 ₼ · məhsuldar 2028. Diqqət: Şaftalı bağı · 2-ci kvartal — 5 kq, Şaftalı bağı · 3-cü kvartal — 100 kq yığım var — kvartal məhsuldardırsa Əkmələr → Sezonlar-da ili düzəldin.
+Yığımsız kvartallar: 3 kvartal · 2 120 ₼ ortaq xərc payı
+Yığımsız kvartallarda 2 120 ₼ ortaq xərc payı var (Alma bağı · 2-ci kvartal, Şaftalı bağı · 1-ci kvartal, Nar bağı · 1-ci kvartal) — hektar payı ilə ora düşür, heç bir sort mayasına girmir. Sezon yığımsız bağlanarsa Ziyana keçir.
+-- kvartal row open (sort split, notes)
+Sort sətrinə basanda aşağıdakı xərc-izahat həmin kvartal + sorta süzülür.
+-- sort row clicked: explain on kvartal + sort
+— bu kvartal üzrə
+Alma bağı · 1-ci kvartal · Golden · —
+Alma bağı · 1-ci kvartal · Golden · QA-Nərmin Testova
+Alma bağı · 1-ci kvartal · Golden · Elnur Məmmədov
+Alma bağı · 1-ci kvartal · Golden · Bəxtiyar Vahabzadə
+Alma bağı · 1-ci kvartal · Golden · Həmyəlidən gələnlər 4 nəfər
+Alma bağı · 1-ci kvartal · Golden · Mirzə Hüseynli
+Alma bağı · 1-ci kvartal · Golden · Elçin Şəfa
+Alma bağı · 1-ci kvartal · Golden · Box Pak MMC
+Alma bağı · 1-ci kvartal · Golden · Həmyəlidən gələnlər 1 nəfər
+Alma bağı · 1-ci kvartal · Golden · Trans Logistik
+Alma bağı · 1-ci kvartal · Golden · Damla Suvarma MMC
+Alma bağı · 1-ci kvartal · Golden · Dəvəçidən gələnlər 4 nəfər
+Alma bağı · 1-ci kvartal · Golden · Həmyəlidən gələnlər 6 nəfər
+-- explain: sort kept, kvartal filter «all»
+strip probe: "ORTA MAYA — bağ üzrə (bütün kvartallar) 169,2454 ₼/kq"
+-- explain: first group record open
+Alma bağı · 1-ci kvartal · Golden
+Alma bağı · 1-ci kvartal · Fuji
+Alma bağı · 1-ci kvartal · Rozblov
+-- line modal «hədəfli»
+Xərc bu sorta HƏDƏFLİ yazılıb — qeydin bu kvartala düşən məbləği tam bu sorta gedir.
+-- line modal «ortaq — çəki payı»: no single record in the first page
+-- line modal «ümumi bağ — çəki payı»: no single record in the first page
+-- line modal «material sərfi»: no single record in the first page
+-- line modal «məcburi artıq sərf»: no single record in the first page
+-- line modal «yanacaq sərfi»: no single record in the first page
+-- tip «Ortaq (kvartal)»: line modal (group part)
+Kvartal-daxili ORTAQ xərcdir (sort göstərilməyib) — sortlara yığım çəkisi ilə bölünür; bu sortun payı 33,3%.
+modal probe: "MS-079 · Əmək (avto — iş haqqı) Tarix 19.10.2026 Kvartal Alma bağı · 1-ci kvartal Sort Golden Tərəf / briqada Həmyəlidən gələnlər 4 nəfər KİMƏ NƏ QƏDƏR Həmyəlidən gələnlər — 4 nəfər × 0 ₼/gün = 0 ₼ Verən / ödəyən verən: Rəşad Hüseynov · ödəyən: Elçin Şəfa QEYDİN ÜMUMİ MƏBLƏĞİ 315 ₼ BU SORTA DÜŞƏN PAY 33,3% = 105 ₼ Bölgü qaydası Kvartal-daxili ORTAQ xərcdir (sort göstərilməyib) — sortlara yığım çəkisi ilə bölünür; bu sortun payı 33,3%. Tam qeydə bax Bağla"
+-- tip «Ümumi bağ»: line modal (group part)
+Heç bir kvartala bağlanmayan ÜMUMİ BAĞ xərcidir — əvvəl kvartallara, sonra sortlara yığım çəkisi ilə bölünür; bu sorta düşən pay 6,1%.
+modal probe: "MS-118 · Əmək (avto — iş haqqı) (maaş) Tarix 26.10.2026 Kvartal Alma bağı · 1-ci kvartal Sort Golden Tərəf / briqada QA-Nərmin Testova QEYDİN ÜMUMİ MƏBLƏĞİ 500 ₼ BU SORTA DÜŞƏN PAY 6,1% = 30,44 ₼ Bölgü qaydası Heç bir kvartala bağlanmayan ÜMUMİ BAĞ xərcidir — əvvəl kvartallara, sonra sortlara yığım çəkisi ilə bölünür; bu sorta düşən pay 6,1%. Tam qeydə bax Bağla"
+-- tip «Material sərfi»: line modal (group part)
+İş qeydinin material sərfi (partiya qiyməti ilə) kvartal-ortaq xərcdir — sortlara YIĞIM ÇƏKİSİ ilə bölünür; bu sortun payı 33,3%.
+modal probe: "Sİ-058 · Parsinka (stolba) — 1 ədəd × 7 ₼ · Dərmanlama Tarix 27.08.2026 Kvartal Alma bağı · 1-ci kvartal Sort Golden Tərəf / briqada Həmyəlidən gələnlər 4 nəfər KİMƏ NƏ QƏDƏR Həmyəlidən gələnlər — 4 nəfər × 25 ₼/gün = 100 ₼ Material (miqdar × qiymət) 1 ədəd × 7 ₼ = 7 ₼ (Dərmanlama) QEYDİN ÜMUMİ MƏBLƏĞİ 7 ₼ BU SORTA DÜŞƏN PAY 33,3% = 2,34 ₼ Bölgü qaydası İş qeydinin material sərfi (partiya qiyməti ilə) kvartal-ortaq xərcdir — sortlara YIĞIM ÇƏKİSİ ilə bölünür; bu sortun payı 33,3%. Tam qeydə bax Bağla"
+-- explain: search with no match
+Seçimə uyğun xərc sətri yoxdur — sezon başlanğıcından sonrakı xərc/sərf qeydləri (yığımlı kvartallarda) buraya düşür.
+== base Bütün bağlar
+-- overview
+[placeholder] Axtarış: müştəri, kvartal, sənəd №…
+Kvartallar üzrə
+43 kvartal
+Kvartal
+[title] Maya = sezon xərcləri ÷ yığım çəkisi. Sort-hədəfli xərc öz sortuna; ortaq bağ xərci kvartallara hektar payı ilə, kvartal daxilində sortlara yığım çəkisi ilə bölünür; sərmayə girmir.
+[title] Albalı bağı · 1-ci kvartal
+Albalı bağı · 1-ci kvartal
+[title] Albalı bağı · 2-ci kvartal
+Albalı bağı · 2-ci kvartal
+[title] Albalı bağı · 3-cü kvartal
+Albalı bağı · 3-cü kvartal
+[title] Albalı bağı · 4-cü kvartal
+Albalı bağı · 4-cü kvartal
+[title] Albalı bağı · 5-ci kvartal
+Albalı bağı · 5-ci kvartal
+[title] Alma bağı · 1-ci kvartal
+Alma bağı · 1-ci kvartal
+[title] Alma bağı · 2-ci kvartal
+Alma bağı · 2-ci kvartal
+[title] Alma bağı · 3-cü kvartal
+Alma bağı · 3-cü kvartal
+[title] Alma bağı · 4-cü kvartal
+Alma bağı · 4-cü kvartal
+[title] Alma bağı · 5-ci kvartal
+Alma bağı · 5-ci kvartal
+[title] Alma bağı · 6-cı kvartal
+Alma bağı · 6-cı kvartal
+[title] Alma bağı · 7-ci kvartal
+Alma bağı · 7-ci kvartal
+[title] Alma bağı · 8-ci kvartal
+Alma bağı · 8-ci kvartal
+[title] Alma bağı · 9-cu kvartal
+Alma bağı · 9-cu kvartal
+[title] Alma bağı · 10-cu kvartal
+Alma bağı · 10-cu kvartal
+[title] Armud bağı · 1-ci kvartal
+Armud bağı · 1-ci kvartal
+[title] Armud bağı · 2-ci kvartal
+Armud bağı · 2-ci kvartal
+[title] Armud bağı · 3-cü kvartal
+Armud bağı · 3-cü kvartal
+Daha 20 kvartal göstər (23 qalıb)
+[option] Bütün kvartallar
+[option] Albalı bağı · 1-ci kvartal
+[option] Albalı bağı · 2-ci kvartal
+[option] Albalı bağı · 3-cü kvartal
+[option] Albalı bağı · 4-cü kvartal
+[option] Albalı bağı · 5-ci kvartal
+[option] Alma bağı · 1-ci kvartal
+[option] Alma bağı · 2-ci kvartal
+[option] Alma bağı · 3-cü kvartal
+[option] Alma bağı · 4-cü kvartal
+[option] Alma bağı · 5-ci kvartal
+[option] Alma bağı · 6-cı kvartal
+[option] Alma bağı · 7-ci kvartal
+[option] Alma bağı · 8-ci kvartal
+[option] Alma bağı · 9-cu kvartal
+[option] Alma bağı · 10-cu kvartal
+[option] Armud bağı · 1-ci kvartal
+[option] Armud bağı · 2-ci kvartal
+[option] Armud bağı · 3-cü kvartal
+[option] Armud bağı · 4-cü kvartal
+[option] Armud bağı · 5-ci kvartal
+[option] Armud bağı · 6-cı kvartal
+[option] Gilas bağı · 1-ci kvartal
+[option] Gilas bağı · 2-ci kvartal
+[option] Gilas bağı · 3-cü kvartal
+[option] Gilas bağı · 4-cü kvartal
+[option] Gilas bağı · 5-ci kvartal
+[option] Gilas bağı · 6-cı kvartal
+[option] Gilas bağı · 7-ci kvartal
+[option] Gilas bağı · 8-ci kvartal
+[option] Nar bağı · 1-ci kvartal
+[option] Qoz-fındıq bağı · 1-ci kvartal
+[option] Qoz-fındıq bağı · 2-ci kvartal
+[option] Qoz-fındıq bağı · 3-cü kvartal
+[option] Qoz-fındıq bağı · 4-cü kvartal
+[option] Qoz-fındıq bağı · 5-ci kvartal
+[option] Şaftalı bağı · 1-ci kvartal
+[option] Şaftalı bağı · 2-ci kvartal
+[option] Şaftalı bağı · 3-cü kvartal
+[option] Şaftalı bağı · 4-cü kvartal
+[option] Şaftalı bağı · 5-ci kvartal
+[option] Ortaq (kvartal)
+— bağ üzrə (bütün kvartallar)
+4 sorta bölünüb · 2 kvartal · —
+Alma bağı · 1-ci kvartal · Golden · QA-S Təchizatçı Texnika Servis
+4 sorta bölünüb · 2 kvartal · QA-S Təchizatçı Texnika Servis
+4 sorta bölünüb · 2 kvartal · QA-S Nərgiz Əliyeva
+4 sorta bölünüb · 2 kvartal · QA-S Rəşad Məmmədov
+4 sorta bölünüb · 2 kvartal · QA-S Vəli Quliyev
+4 sorta bölünüb · 2 kvartal · QA-S Əli Həsənov
+Alma bağı · 1-ci kvartal · Rozblov · Damla Suvarma MMC
+1 sorta bölünüb · 2 kvartal · —
+-- attention list, every item open
+Cavan kvartallar: 5 kvartal · 6 153 ₼ sərmayə (sort mayasına girmir)
+Cavan kvartallar — SƏRMAYƏ (bu sezon 6 153 ₼, sort mayasına girmir): Şaftalı bağı · 2-ci kvartal 2 930 ₼ · məhsuldar 2028; Alma bağı · 1-ci kvartal 1 911 ₼ · məhsuldar 2028; Şaftalı bağı · 3-cü kvartal 415 ₼ · məhsuldar 2028; Alma bağı · 3-cü kvartal 856 ₼ · məhsuldar 2030; Alma bağı · 4-cü kvartal 41 ₼ · məhsuldar 2028. Diqqət: Şaftalı bağı · 2-ci kvartal — 5 kq, Alma bağı · 1-ci kvartal — 1590 kq, Şaftalı bağı · 3-cü kvartal — 100 kq yığım var — kvartal məhsuldardırsa Əkmələr → Sezonlar-da ili düzəldin.
+Yığımsız kvartallar: 40 kvartal · 10 752 ₼ ortaq xərc payı
+Yığımsız kvartallarda 10 752 ₼ ortaq xərc payı var (Gilas bağı · 1-ci kvartal, Alma bağı · 2-ci kvartal, Alma bağı · 3-cü kvartal, Qoz-fındıq bağı · 1-ci kvartal …) — hektar payı ilə ora düşür, heç bir sort mayasına girmir. Sezon yığımsız bağlanarsa Ziyana keçir.
+== base Şamaxı Bağı
+-- overview
+[placeholder] Axtarış: müştəri, kvartal, sənəd №…
+Hələ sezon daxilində kvartala bağlı xərc və ya yığım faktı yoxdur. Axın: Məsrəf qeydində kvartal bölgüsü → Sahə işlərində «Məhsul yığımı» tamamlananda sort bölgüsü → maya burada avtomatik çıxır.
+[option] Bütün kvartallar
+[option] Ortaq (kvartal)
+— bağ üzrə (bütün kvartallar)
+Seçimə uyğun xərc sətri yoxdur — sezon başlanğıcından sonrakı xərc/sərf qeydləri (yığımlı kvartallarda) buraya düşür.
+attention list: not shown
+== parsel-blok Quba Bağı
+-- overview (head, kvartal table, explain card unfiltered)
+[placeholder] Axtarış: müştəri, kvartal, sənəd №…
+Kvartallar üzrə
+4 kvartal
+Kvartal
+[title] Maya = sezon xərcləri ÷ yığım çəkisi. Sort-hədəfli xərc öz sortuna; ortaq bağ xərci kvartallara hektar payı ilə, kvartal daxilində sortlara yığım çəkisi ilə bölünür; sərmayə girmir.
+[title] Alma bağı · 1-ci kvartal
+Alma bağı · 1-ci kvartal
+[title] Alma bağı · 2-ci kvartal
+Alma bağı · 2-ci kvartal
+[title] Nar bağı · 1-ci kvartal
+Nar bağı · 1-ci kvartal
+[title] Şaftalı bağı · 1-ci kvartal
+Şaftalı bağı · 1-ci kvartal
+[option] Bütün kvartallar
+[option] Alma bağı · 1-ci kvartal
+[option] Alma bağı · 2-ci kvartal
+[option] Alma bağı · 3-cü kvartal
+[option] Alma bağı · 4-cü kvartal
+[option] Nar bağı · 1-ci kvartal
+[option] Şaftalı bağı · 1-ci kvartal
+[option] Şaftalı bağı · 2-ci kvartal
+[option] Şaftalı bağı · 3-cü kvartal
+[option] Ortaq (kvartal)
+— bağ üzrə (bütün kvartallar)
+Alma bağı · 1-ci parsel · Rozblov · Damla Suvarma MMC
+1 sorta bölünüb · 2 parsel · —
+Alma bağı · 2-ci parsel · Gala · Həmyəlidən gələnlər 4 nəfər
+-- attention list, every item open
+Cavan kvartallar: 4 kvartal · 4 242 ₼ sərmayə (sort mayasına girmir)
+Cavan kvartallar — SƏRMAYƏ (bu sezon 4 242 ₼, sort mayasına girmir): Şaftalı bağı · 2-ci kvartal 2 930 ₼ · məhsuldar 2028; Şaftalı bağı · 3-cü kvartal 415 ₼ · məhsuldar 2028; Alma bağı · 3-cü kvartal 856 ₼ · məhsuldar 2030; Alma bağı · 4-cü kvartal 41 ₼ · məhsuldar 2028. Diqqət: Şaftalı bağı · 2-ci kvartal — 5 kq, Şaftalı bağı · 3-cü kvartal — 100 kq yığım var — kvartal məhsuldardırsa Əkmələr → Sezonlar-da ili düzəldin.
+Yığımsız kvartallar: 3 kvartal · 2 120 ₼ ortaq xərc payı
+Yığımsız kvartallarda 2 120 ₼ ortaq xərc payı var (Alma bağı · 2-ci kvartal, Şaftalı bağı · 1-ci kvartal, Nar bağı · 1-ci kvartal) — hektar payı ilə ora düşür, heç bir sort mayasına girmir. Sezon yığımsız bağlanarsa Ziyana keçir.
+-- kvartal row open (sort split, notes)
+Sort sətrinə basanda aşağıdakı xərc-izahat həmin kvartal + sorta süzülür.
+-- sort row clicked: explain on kvartal + sort
+— bu kvartal üzrə
+Alma bağı · 1-ci parsel · Golden · —
+Alma bağı · 1-ci parsel · Golden · QA-Nərmin Testova
+Alma bağı · 1-ci parsel · Golden · Elnur Məmmədov
+Alma bağı · 1-ci parsel · Golden · Bəxtiyar Vahabzadə
+Alma bağı · 1-ci parsel · Golden · Həmyəlidən gələnlər 4 nəfər
+Alma bağı · 1-ci parsel · Golden · Mirzə Hüseynli
+Alma bağı · 1-ci parsel · Golden · Elçin Şəfa
+Alma bağı · 1-ci parsel · Golden · Box Pak MMC
+Alma bağı · 1-ci parsel · Golden · Həmyəlidən gələnlər 1 nəfər
+Alma bağı · 1-ci parsel · Golden · Trans Logistik
+Alma bağı · 1-ci parsel · Golden · Damla Suvarma MMC
+Alma bağı · 1-ci parsel · Golden · Dəvəçidən gələnlər 4 nəfər
+Alma bağı · 1-ci parsel · Golden · Həmyəlidən gələnlər 6 nəfər
+-- explain: sort kept, kvartal filter «all»
+strip probe: "ORTA MAYA — bağ üzrə (bütün kvartallar) 169,2454 ₼/kq"
+-- explain: first group record open
+Alma bağı · 1-ci parsel · Golden
+Alma bağı · 1-ci parsel · Fuji
+Alma bağı · 1-ci parsel · Rozblov
+-- line modal «hədəfli»
+Parsel
+Alma bağı · 1-ci parsel
+Xərc bu sorta HƏDƏFLİ yazılıb — qeydin bu parsela düşən məbləği tam bu sorta gedir.
+-- line modal «ortaq — çəki payı»: no single record in the first page
+-- line modal «ümumi bağ — çəki payı»: no single record in the first page
+-- line modal «material sərfi»: no single record in the first page
+-- line modal «məcburi artıq sərf»: no single record in the first page
+-- line modal «yanacaq sərfi»: no single record in the first page
+-- tip «Ortaq (kvartal)»: line modal (group part)
+Parsel-daxili ORTAQ xərcdir (sort göstərilməyib) — sortlara yığım çəkisi ilə bölünür; bu sortun payı 33,3%.
+modal probe: "MS-079 · Əmək (avto — iş haqqı) Tarix 19.10.2026 Parsel Alma bağı · 1-ci parsel Sort Golden Tərəf / briqada Həmyəlidən gələnlər 4 nəfər KİMƏ NƏ QƏDƏR Həmyəlidən gələnlər — 4 nəfər × 0 ₼/gün = 0 ₼ Verən / ödəyən verən: Rəşad Hüseynov · ödəyən: Elçin Şəfa QEYDİN ÜMUMİ MƏBLƏĞİ 315 ₼ BU SORTA DÜŞƏN PAY 33,3% = 105 ₼ Bölgü qaydası Parsel-daxili ORTAQ xərcdir (sort göstərilməyib) — sortlara yığım çəkisi ilə bölünür; bu sortun payı 33,3%. Tam qeydə bax Bağla"
+-- tip «Ümumi bağ»: line modal (group part)
+Heç bir parsela bağlanmayan ÜMUMİ BAĞ xərcidir — əvvəl parsellara, sonra sortlara yığım çəkisi ilə bölünür; bu sorta düşən pay 6,1%.
+modal probe: "MS-118 · Əmək (avto — iş haqqı) (maaş) Tarix 26.10.2026 Parsel Alma bağı · 1-ci parsel Sort Golden Tərəf / briqada QA-Nərmin Testova QEYDİN ÜMUMİ MƏBLƏĞİ 500 ₼ BU SORTA DÜŞƏN PAY 6,1% = 30,44 ₼ Bölgü qaydası Heç bir parsela bağlanmayan ÜMUMİ BAĞ xərcidir — əvvəl parsellara, sonra sortlara yığım çəkisi ilə bölünür; bu sorta düşən pay 6,1%. Tam qeydə bax Bağla"
+-- tip «Material sərfi»: line modal (group part)
+İş qeydinin material sərfi (partiya qiyməti ilə) parsel-ortaq xərcdir — sortlara YIĞIM ÇƏKİSİ ilə bölünür; bu sortun payı 33,3%.
+modal probe: "Sİ-058 · Parsinka (stolba) — 1 ədəd × 7 ₼ · Dərmanlama Tarix 27.08.2026 Parsel Alma bağı · 1-ci parsel Sort Golden Tərəf / briqada Həmyəlidən gələnlər 4 nəfər KİMƏ NƏ QƏDƏR Həmyəlidən gələnlər — 4 nəfər × 25 ₼/gün = 100 ₼ Material (miqdar × qiymət) 1 ədəd × 7 ₼ = 7 ₼ (Dərmanlama) QEYDİN ÜMUMİ MƏBLƏĞİ 7 ₼ BU SORTA DÜŞƏN PAY 33,3% = 2,34 ₼ Bölgü qaydası İş qeydinin material sərfi (partiya qiyməti ilə) parsel-ortaq xərcdir — sortlara YIĞIM ÇƏKİSİ ilə bölünür; bu sortun payı 33,3%. Tam qeydə bax Bağla"
+-- explain: search with no match
+Seçimə uyğun xərc sətri yoxdur — sezon başlanğıcından sonrakı xərc/sərf qeydləri (yığımlı kvartallarda) buraya düşür.
+== parsel-blok Bütün bağlar
+-- overview
+[placeholder] Axtarış: müştəri, kvartal, sənəd №…
+Kvartallar üzrə
+43 kvartal
+Kvartal
+[title] Maya = sezon xərcləri ÷ yığım çəkisi. Sort-hədəfli xərc öz sortuna; ortaq bağ xərci kvartallara hektar payı ilə, kvartal daxilində sortlara yığım çəkisi ilə bölünür; sərmayə girmir.
+[title] Albalı bağı · 1-ci kvartal
+Albalı bağı · 1-ci kvartal
+[title] Albalı bağı · 2-ci kvartal
+Albalı bağı · 2-ci kvartal
+[title] Albalı bağı · 3-cü kvartal
+Albalı bağı · 3-cü kvartal
+[title] Albalı bağı · 4-cü kvartal
+Albalı bağı · 4-cü kvartal
+[title] Albalı bağı · 5-ci kvartal
+Albalı bağı · 5-ci kvartal
+[title] Alma bağı · 1-ci kvartal
+Alma bağı · 1-ci kvartal
+[title] Alma bağı · 2-ci kvartal
+Alma bağı · 2-ci kvartal
+[title] Alma bağı · 3-cü kvartal
+Alma bağı · 3-cü kvartal
+[title] Alma bağı · 4-cü kvartal
+Alma bağı · 4-cü kvartal
+[title] Alma bağı · 5-ci kvartal
+Alma bağı · 5-ci kvartal
+[title] Alma bağı · 6-cı kvartal
+Alma bağı · 6-cı kvartal
+[title] Alma bağı · 7-ci kvartal
+Alma bağı · 7-ci kvartal
+[title] Alma bağı · 8-ci kvartal
+Alma bağı · 8-ci kvartal
+[title] Alma bağı · 9-cu kvartal
+Alma bağı · 9-cu kvartal
+[title] Alma bağı · 10-cu kvartal
+Alma bağı · 10-cu kvartal
+[title] Armud bağı · 1-ci kvartal
+Armud bağı · 1-ci kvartal
+[title] Armud bağı · 2-ci kvartal
+Armud bağı · 2-ci kvartal
+[title] Armud bağı · 3-cü kvartal
+Armud bağı · 3-cü kvartal
+Daha 20 kvartal göstər (23 qalıb)
+[option] Bütün kvartallar
+[option] Albalı bağı · 1-ci kvartal
+[option] Albalı bağı · 2-ci kvartal
+[option] Albalı bağı · 3-cü kvartal
+[option] Albalı bağı · 4-cü kvartal
+[option] Albalı bağı · 5-ci kvartal
+[option] Alma bağı · 1-ci kvartal
+[option] Alma bağı · 2-ci kvartal
+[option] Alma bağı · 3-cü kvartal
+[option] Alma bağı · 4-cü kvartal
+[option] Alma bağı · 5-ci kvartal
+[option] Alma bağı · 6-cı kvartal
+[option] Alma bağı · 7-ci kvartal
+[option] Alma bağı · 8-ci kvartal
+[option] Alma bağı · 9-cu kvartal
+[option] Alma bağı · 10-cu kvartal
+[option] Armud bağı · 1-ci kvartal
+[option] Armud bağı · 2-ci kvartal
+[option] Armud bağı · 3-cü kvartal
+[option] Armud bağı · 4-cü kvartal
+[option] Armud bağı · 5-ci kvartal
+[option] Armud bağı · 6-cı kvartal
+[option] Gilas bağı · 1-ci kvartal
+[option] Gilas bağı · 2-ci kvartal
+[option] Gilas bağı · 3-cü kvartal
+[option] Gilas bağı · 4-cü kvartal
+[option] Gilas bağı · 5-ci kvartal
+[option] Gilas bağı · 6-cı kvartal
+[option] Gilas bağı · 7-ci kvartal
+[option] Gilas bağı · 8-ci kvartal
+[option] Nar bağı · 1-ci kvartal
+[option] Qoz-fındıq bağı · 1-ci kvartal
+[option] Qoz-fındıq bağı · 2-ci kvartal
+[option] Qoz-fındıq bağı · 3-cü kvartal
+[option] Qoz-fındıq bağı · 4-cü kvartal
+[option] Qoz-fındıq bağı · 5-ci kvartal
+[option] Şaftalı bağı · 1-ci kvartal
+[option] Şaftalı bağı · 2-ci kvartal
+[option] Şaftalı bağı · 3-cü kvartal
+[option] Şaftalı bağı · 4-cü kvartal
+[option] Şaftalı bağı · 5-ci kvartal
+[option] Ortaq (kvartal)
+— bağ üzrə (bütün kvartallar)
+4 sorta bölünüb · 2 parsel · —
+Alma bağı · 1-ci parsel · Golden · QA-S Təchizatçı Texnika Servis
+4 sorta bölünüb · 2 parsel · QA-S Təchizatçı Texnika Servis
+4 sorta bölünüb · 2 parsel · QA-S Nərgiz Əliyeva
+4 sorta bölünüb · 2 parsel · QA-S Rəşad Məmmədov
+4 sorta bölünüb · 2 parsel · QA-S Vəli Quliyev
+4 sorta bölünüb · 2 parsel · QA-S Əli Həsənov
+Alma bağı · 1-ci parsel · Rozblov · Damla Suvarma MMC
+1 sorta bölünüb · 2 parsel · —
+-- attention list, every item open
+Cavan kvartallar: 5 kvartal · 6 153 ₼ sərmayə (sort mayasına girmir)
+Cavan kvartallar — SƏRMAYƏ (bu sezon 6 153 ₼, sort mayasına girmir): Şaftalı bağı · 2-ci kvartal 2 930 ₼ · məhsuldar 2028; Alma bağı · 1-ci kvartal 1 911 ₼ · məhsuldar 2028; Şaftalı bağı · 3-cü kvartal 415 ₼ · məhsuldar 2028; Alma bağı · 3-cü kvartal 856 ₼ · məhsuldar 2030; Alma bağı · 4-cü kvartal 41 ₼ · məhsuldar 2028. Diqqət: Şaftalı bağı · 2-ci kvartal — 5 kq, Alma bağı · 1-ci kvartal — 1590 kq, Şaftalı bağı · 3-cü kvartal — 100 kq yığım var — kvartal məhsuldardırsa Əkmələr → Sezonlar-da ili düzəldin.
+Yığımsız kvartallar: 40 kvartal · 10 752 ₼ ortaq xərc payı
+Yığımsız kvartallarda 10 752 ₼ ortaq xərc payı var (Gilas bağı · 1-ci kvartal, Alma bağı · 2-ci kvartal, Alma bağı · 3-cü kvartal, Qoz-fındıq bağı · 1-ci kvartal …) — hektar payı ilə ora düşür, heç bir sort mayasına girmir. Sezon yığımsız bağlanarsa Ziyana keçir.
+== parsel-blok Şamaxı Bağı
+-- overview
+[placeholder] Axtarış: müştəri, kvartal, sənəd №…
+Hələ sezon daxilində kvartala bağlı xərc və ya yığım faktı yoxdur. Axın: Məsrəf qeydində kvartal bölgüsü → Sahə işlərində «Məhsul yığımı» tamamlananda sort bölgüsü → maya burada avtomatik çıxır.
+[option] Bütün kvartallar
+[option] Ortaq (kvartal)
+— bağ üzrə (bütün kvartallar)
+Seçimə uyğun xərc sətri yoxdur — sezon başlanğıcından sonrakı xərc/sərf qeydləri (yığımlı kvartallarda) buraya düşür.
+attention list: not shown

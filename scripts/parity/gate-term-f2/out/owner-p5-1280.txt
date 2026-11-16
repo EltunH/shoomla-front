@@ -1,0 +1,12 @@
+all explain options: ["Kvartal: hamısı","Alma bağı · Kvartal 1","Alma bağı · Kvartal 2","Alma bağı · Kvartal 3","Şaftalı bağı · Kvartal 1","Üzüm bağı · Kvartal 1"]
+all level (no pick): "— bağ üzrə (Kvartal: hamısı)"
+all pick «Alma bağı · Kvartal 1» level: "— bu kvartal üzrə"
+all pick «Alma bağı · Kvartal 1» filter aria: "Kvartal: hamısı"
+all pick «Alma bağı · Kvartal 2» level: "— bu kvartal üzrə"
+all pick «Alma bağı · Kvartal 2» filter aria: "Kvartal: hamısı"
+all pick «Alma bağı · Kvartal 3» level: "— bu kvartal üzrə"
+all pick «Alma bağı · Kvartal 3» filter aria: "Kvartal: hamısı"
+all pick «Şaftalı bağı · Kvartal 1» level: "— bu kvartal üzrə"
+all pick «Şaftalı bağı · Kvartal 1» filter aria: "Kvartal: hamısı"
+all pick «Üzüm bağı · Kvartal 1» level: "— bu parsel üzrə"
+all pick «Üzüm bağı · Kvartal 1» filter aria: "Kvartal: hamısı"

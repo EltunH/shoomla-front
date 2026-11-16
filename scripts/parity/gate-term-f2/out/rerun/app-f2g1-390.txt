@@ -1,0 +1,61 @@
+Quba I-2/I-3 bar: "Kvartal üzrə — 4 kvartal · sətrə bas, sort-sort açılışı gör | 292x30 | lines 3"
+Quba I-4 head: "Kvartal ▲ | 185x31 | lines 1"
+Quba I-5 Maya head title: "Maya = sezon xərcləri ÷ yığım çəkisi. Sort-hədəfli xərc öz sortuna; ortaq bağ xərci kvartal arasında hektar payı ilə, kvartal daxilində sortlara yığım çəkisi ilə bölünür; sərmayə girmir."
+Quba row «Alma bağı · Kvartal 1» I-6/I-17 note: "Sort sətrinə basanda aşağıdakı xərc-izahat həmin kvartal + sort üzrə süzülür. | 816x13 | lines 1"
+Quba attention item title: "Yığımsız kvartal: 2 · 1 611 ₼ ortaq xərc payı | 239x36 | lines 2"
+Quba attention item detail: "Yığımsız kvartal üzrə 1 611 ₼ ortaq xərc payı var (Alma bağı · Kvartal 2, Şaftalı bağı · Kvartal 1) — hektar payı ilə ora düşür, heç bir sort mayasına girmir. Sezon yığımsız bağlanarsa Ziyana keçir. | 322x87 | lines 4"
+Quba term scan (Maya card): ["Yığımsız kvartal: 2 · 1 611 ₼ ortaq xərc payı","Yığımsız kvartal üzrə 1 611 ₼ ortaq xərc payı var (Alma bağı · Kvartal 2, Şaftalı bağı · Kvartal 1) — hektar payı ilə ora düşür, heç bir sort mayasına girmir. Sezon yığımsız bağlanarsa Ziyana keçir.","Kvartal üzrə — 4 kvartal · sətrə bas, sort-sort açılışı gör","KVARTAL ▲","Alma bağı · Kvartal 1","Alma bağı · Kvartal 2","Alma bağı · Kvartal 3","Şaftalı bağı · Kvartal 1"]
+Quba overflowX: false
+Şamaxı I-2/I-3 bar: "Parsel üzrə — 1 parsel · sətrə bas, sort-sort açılışı gör | 292x30 | lines 3"
+Şamaxı I-4 head: "Parsel ▲ | 185x31 | lines 1"
+Şamaxı I-5 Maya head title: "Maya = sezon xərcləri ÷ yığım çəkisi. Sort-hədəfli xərc öz sortuna; ortaq bağ xərci parsel arasında hektar payı ilə, parsel daxilində sortlara yığım çəkisi ilə bölünür; sərmayə girmir."
+Şamaxı row «Üzüm bağı · Kvartal 1» I-6/I-17 note: "Xərc yığılır — bu parsel üzrə hələ yığım faktı yoxdur; maya yığımdan sonra çıxır. | 816x35 | lines 1"
+Şamaxı attention item title: "Məxrəc yoxdur: 5 000 kq satış var, tamamlanmış yığım faktı isə yoxdur | 239x36 | lines 2"
+Şamaxı attention item detail: "maya ₼/kq hesablana bilmir. Yığım qeydlərini «Sahə işləri»ndə tamamlayın. | 322x50 | lines 2"
+Şamaxı attention item title: "Yığımsız parsel: 1 · 60 ₼ ortaq xərc payı | 239x18 | lines 1"
+Şamaxı attention item detail: "Yığımsız parsel üzrə 60 ₼ ortaq xərc payı var (Üzüm bağı · Kvartal 1) — hektar payı ilə ora düşür, heç bir sort mayasına girmir. Sezon yığımsız bağlanarsa Ziyana keçir. | 322x87 | lines 4"
+Şamaxı term scan (Maya card): ["Yığımsız parsel: 1 · 60 ₼ ortaq xərc payı","Yığımsız parsel üzrə 60 ₼ ortaq xərc payı var (Üzüm bağı · Kvartal 1) — hektar payı ilə ora düşür, heç bir sort mayasına girmir. Sezon yığımsız bağlanarsa Ziyana keçir.","Parsel üzrə — 1 parsel · sətrə bas, sort-sort açılışı gör","PARSEL ▲","Üzüm bağı · Kvartal 1"]
+Şamaxı overflowX: false
+Bütün bağlar sahib@ I-2/I-3 bar: "Kvartal üzrə — 5 kvartal · sətrə bas, sort-sort açılışı gör | 292x30 | lines 3"
+Bütün bağlar sahib@ I-4 head: "Kvartal ▲ | 185x31 | lines 1"
+Bütün bağlar sahib@ I-5 Maya head title: "Maya = sezon xərcləri ÷ yığım çəkisi. Sort-hədəfli xərc öz sortuna; ortaq bağ xərci kvartal arasında hektar payı ilə, kvartal daxilində sortlara yığım çəkisi ilə bölünür; sərmayə girmir."
+Bütün bağlar sahib@ row «Alma bağı · Kvartal 1» I-6/I-17 note: "Sort sətrinə basanda aşağıdakı xərc-izahat həmin kvartal + sort üzrə süzülür. | 816x13 | lines 1"
+Bütün bağlar sahib@ row «Üzüm bağı · Kvartal 1» I-6/I-17 note: "Xərc yığılır — bu parsel üzrə hələ yığım faktı yoxdur; maya yığımdan sonra çıxır. | 816x35 | lines 1"
+Bütün bağlar sahib@ attention item title: "Yığımsız kvartal: 3 · 1 671 ₼ ortaq xərc payı | 239x36 | lines 2"
+Bütün bağlar sahib@ attention item detail: "Yığımsız kvartal üzrə 1 671 ₼ ortaq xərc payı var (Alma bağı · Kvartal 2, Şaftalı bağı · Kvartal 1, Üzüm bağı · Kvartal 1) — hektar payı ilə ora düşür, heç bir sort mayasına girmir. Sezon yığımsız bağlanarsa Ziyana keçir. | 322x106 | lines 5"
+Bütün bağlar sahib@ term scan (Maya card): ["Yığımsız kvartal: 3 · 1 671 ₼ ortaq xərc payı","Yığımsız kvartal üzrə 1 671 ₼ ortaq xərc payı var (Alma bağı · Kvartal 2, Şaftalı bağı · Kvartal 1, Üzüm bağı · Kvartal 1) — hektar payı ilə ora düşür, heç bir sort mayasına girmir. Sezon yığımsız bağlanarsa Ziyana keçir.","Kvartal üzrə — 5 kvartal · sətrə bas, sort-sort açılışı gör","KVARTAL ▲","Alma bağı · Kvartal 1","Alma bağı · Kvartal 2","Alma bağı · Kvartal 3","Şaftalı bağı · Kvartal 1","Üzüm bağı · Kvartal 1"]
+Bütün bağlar sahib@ overflowX: false
+Bütün bağlar teskilat@ I-2/I-3 bar: "Kvartal üzrə — 5 kvartal · sətrə bas, sort-sort açılışı gör | 292x30 | lines 3"
+Bütün bağlar teskilat@ I-4 head: "Kvartal ▲ | 185x31 | lines 1"
+Bütün bağlar teskilat@ I-5 Maya head title: "Maya = sezon xərcləri ÷ yığım çəkisi. Sort-hədəfli xərc öz sortuna; ortaq bağ xərci kvartal arasında hektar payı ilə, kvartal daxilində sortlara yığım çəkisi ilə bölünür; sərmayə girmir."
+Bütün bağlar teskilat@ attention item title: "Yığımsız kvartal: 3 · 1 671 ₼ ortaq xərc payı | 239x36 | lines 2"
+Bütün bağlar teskilat@ attention item detail: "Yığımsız kvartal üzrə 1 671 ₼ ortaq xərc payı var (Alma bağı · Kvartal 2, Şaftalı bağı · Kvartal 1, Üzüm bağı · Kvartal 1) — hektar payı ilə ora düşür, heç bir sort mayasına girmir. Sezon yığımsız bağlanarsa Ziyana keçir. | 322x106 | lines 5"
+Bütün bağlar teskilat@ term scan (Maya card): ["Yığımsız kvartal: 3 · 1 671 ₼ ortaq xərc payı","Yığımsız kvartal üzrə 1 671 ₼ ortaq xərc payı var (Alma bağı · Kvartal 2, Şaftalı bağı · Kvartal 1, Üzüm bağı · Kvartal 1) — hektar payı ilə ora düşür, heç bir sort mayasına girmir. Sezon yığımsız bağlanarsa Ziyana keçir.","Kvartal üzrə — 5 kvartal · sətrə bas, sort-sort açılışı gör","KVARTAL ▲","Alma bağı · Kvartal 1","Alma bağı · Kvartal 2","Alma bağı · Kvartal 3","Şaftalı bağı · Kvartal 1","Üzüm bağı · Kvartal 1"]
+Bütün bağlar teskilat@ overflowX: false
+Bütün bağlar edge I-2/I-3 bar: "Kvartal üzrə — 28 kvartal · sətrə bas, sort-sort açılışı gör | 292x30 | lines 3"
+Bütün bağlar edge I-4 head: "Kvartal ▲ | 185x31 | lines 1"
+Bütün bağlar edge I-5 Maya head title: "Maya = sezon xərcləri ÷ yığım çəkisi. Sort-hədəfli xərc öz sortuna; ortaq bağ xərci kvartal arasında hektar payı ilə, kvartal daxilində sortlara yığım çəkisi ilə bölünür; sərmayə girmir."
+Bütün bağlar edge I-7 more: "Daha 8 kvartal göstər (8 qalıb) | 216x44 | lines 1"
+Bütün bağlar edge row «Üzüm bağı · Kvartal 7» I-6/I-17 note: "Sort sətrinə basanda aşağıdakı xərc-izahat həmin parsel + sort üzrə süzülür. | 816x13 | lines 1"
+Bütün bağlar edge row «Üzüm bağı · Kvartal 1» I-6/I-17 note: "Xərc yığılır — bu parsel üzrə hələ yığım faktı yoxdur; maya yığımdan sonra çıxır. | 816x35 | lines 1"
+Bütün bağlar edge attention item title: "Cavan kvartal: 2 · 300 ₼ sərmayə (sort mayasına girmir) | 239x36 | lines 2"
+Bütün bağlar edge attention item detail: "Cavan kvartal — SƏRMAYƏ (bu sezon 300 ₼, sort mayasına girmir): Alma bağı · Kvartal 9 100 ₼ · məhsuldar 2029; Üzüm bağı · Kvartal 8 200 ₼ · məhsuldar 2030. Diqqət: Alma bağı · Kvartal 9 — 5 kq yığım var — kvartal məhsuldardırsa Əkmələr → Sezonlar-da ili düzəldin. | 322x125 | lines 6"
+Bütün bağlar edge attention item title: "Yığımsız kvartal: 3 · 1 671 ₼ ortaq xərc payı | 239x36 | lines 2"
+Bütün bağlar edge attention item detail: "Yığımsız kvartal üzrə 1 671 ₼ ortaq xərc payı var (Alma bağı · Kvartal 2, Şaftalı bağı · Kvartal 1, Üzüm bağı · Kvartal 1) — hektar payı ilə ora düşür, heç bir sort mayasına girmir. Sezon yığımsız bağlanarsa Ziyana keçir. | 322x106 | lines 5"
+Bütün bağlar edge term scan (Maya card): ["Cavan kvartal: 2 · 300 ₼ sərmayə (sort mayasına girmir)","Cavan kvartal — SƏRMAYƏ (bu sezon 300 ₼, sort mayasına girmir): Alma bağı · Kvartal 9 100 ₼ · məhsuldar 2029; Üzüm bağı · Kvartal 8 200 ₼ · məhsuldar 2030. Diqqət: Alma bağı · Kvartal 9 — 5 kq yığım var — kvartal məhsuldardırsa Əkmələr → Sezonlar-da ili düzəldin.","Yığımsız kvartal: 3 · 1 671 ₼ ortaq xərc payı","Yığımsız kvartal üzrə 1 671 ₼ ortaq xərc payı var (Alma bağı · Kvartal 2, Şaftalı bağı · Kvartal 1, Üzüm bağı · Kvartal 1) — hektar payı ilə ora düşür, heç bir sort mayasına girmir. Sezon yığımsız bağlanarsa Ziyana keçir.","Kvartal üzrə — 28 kvartal · sətrə bas, sort-sort açılışı gör","KVARTAL ▲","Alma bağı · Kvartal 1","Alma bağı · Kvartal 2","Alma bağı · Kvartal 3","Alma bağı · Kvartal 20","Alma bağı · Kvartal 21","Alma bağı · Kvartal 22","Alma bağı · Kvartal 23","Alma bağı · Kvartal 24","Alma bağı · Kvartal 25","Alma bağı · Kvartal 26","Alma bağı · Kvartal 27","Alma bağı · Kvartal 28","Alma bağı · Kvartal 29","Alma bağı · Kvartal 30","Alma bağı · Kvartal 31","Alma bağı · Kvartal 32","Alma bağı · Kvartal 33","Alma bağı · Kvartal 34","Alma bağı · Kvartal 35","Alma bağı · Kvartal 36","Alma bağı · Kvartal 37","Alma bağı · Kvartal 38","Alma bağı · Kvartal 39","Alma bağı · Kvartal 40","Alma bağı · Kvartal 41","Şaftalı bağı · Kvartal 1","Üzüm bağı · Kvartal 1","Üzüm bağı · Kvartal 7"]
+Bütün bağlar edge overflowX: false
+Şamaxı edge I-2/I-3 bar: "Parsel üzrə — 24 parsel · sətrə bas, sort-sort açılışı gör | 292x30 | lines 3"
+Şamaxı edge I-4 head: "Parsel ▲ | 185x31 | lines 1"
+Şamaxı edge I-5 Maya head title: "Maya = sezon xərcləri ÷ yığım çəkisi. Sort-hədəfli xərc öz sortuna; ortaq bağ xərci parsel arasında hektar payı ilə, parsel daxilində sortlara yığım çəkisi ilə bölünür; sərmayə girmir."
+Şamaxı edge I-7 more: "Daha 4 parsel göstər (4 qalıb) | 213x44 | lines 1"
+Şamaxı edge row «Üzüm bağı · Kvartal 7» I-6/I-17 note: "Xərc yığılır — bu parsel üzrə hələ yığım faktı yoxdur; maya yığımdan sonra çıxır. | 816x35 | lines 1"
+Şamaxı edge attention item title: "Məxrəc yoxdur: 5 000 kq satış var, tamamlanmış yığım faktı isə yoxdur | 239x36 | lines 2"
+Şamaxı edge attention item detail: "maya ₼/kq hesablana bilmir. Yığım qeydlərini «Sahə işləri»ndə tamamlayın. | 322x50 | lines 2"
+Şamaxı edge attention item title: "Cavan parsel: 2 · 300 ₼ sərmayə (sort mayasına girmir) | 239x36 | lines 2"
+Şamaxı edge attention item detail: "Cavan parsel — SƏRMAYƏ (bu sezon 300 ₼, sort mayasına girmir): Alma bağı · Kvartal 9 100 ₼ · məhsuldar 2029; Üzüm bağı · Kvartal 8 200 ₼ · məhsuldar 2030. Diqqət: Alma bağı · Kvartal 9 — 5 kq yığım var — parsel məhsuldardırsa Əkmələr → Sezonlar-da ili düzəldin. | 322x125 | lines 6"
+Şamaxı edge attention item title: "Yığımsız parsel: 1 · 60 ₼ ortaq xərc payı | 239x18 | lines 1"
+Şamaxı edge attention item detail: "Yığımsız parsel üzrə 60 ₼ ortaq xərc payı var (Üzüm bağı · Kvartal 1) — hektar payı ilə ora düşür, heç bir sort mayasına girmir. Sezon yığımsız bağlanarsa Ziyana keçir. | 322x87 | lines 4"
+Şamaxı edge term scan (Maya card): ["Cavan parsel: 2 · 300 ₼ sərmayə (sort mayasına girmir)","Cavan parsel — SƏRMAYƏ (bu sezon 300 ₼, sort mayasına girmir): Alma bağı · Kvartal 9 100 ₼ · məhsuldar 2029; Üzüm bağı · Kvartal 8 200 ₼ · məhsuldar 2030. Diqqət: Alma bağı · Kvartal 9 — 5 kq yığım var — parsel məhsuldardırsa Əkmələr → Sezonlar-da ili düzəldin.","Yığımsız parsel: 1 · 60 ₼ ortaq xərc payı","Yığımsız parsel üzrə 60 ₼ ortaq xərc payı var (Üzüm bağı · Kvartal 1) — hektar payı ilə ora düşür, heç bir sort mayasına girmir. Sezon yığımsız bağlanarsa Ziyana keçir.","Parsel üzrə — 24 parsel · sətrə bas, sort-sort açılışı gör","PARSEL ▲","Alma bağı · Kvartal 20","Alma bağı · Kvartal 21","Alma bağı · Kvartal 22","Alma bağı · Kvartal 23","Alma bağı · Kvartal 24","Alma bağı · Kvartal 25","Alma bağı · Kvartal 26","Alma bağı · Kvartal 27","Alma bağı · Kvartal 28","Alma bağı · Kvartal 29","Alma bağı · Kvartal 30","Alma bağı · Kvartal 31","Alma bağı · Kvartal 32","Alma bağı · Kvartal 33","Alma bağı · Kvartal 34","Alma bağı · Kvartal 35","Alma bağı · Kvartal 36","Alma bağı · Kvartal 37","Alma bağı · Kvartal 38","Alma bağı · Kvartal 39","Alma bağı · Kvartal 40","Alma bağı · Kvartal 41","Üzüm bağı · Kvartal 1","Üzüm bağı · Kvartal 7"]
+Şamaxı edge overflowX: false
+Böyük Bağ (sezon@) I-1 empty: "Hələ sezon daxilində parsel üzrə xərc və ya yığım faktı yoxdur. Axın: Məsrəf qeydində parsel bölgüsü → Sahə işlərində «Məhsul yığımı» tamamlananda sort bölgüsü → maya burada avtomatik çıxır. | 274x94 | lines 5"
+Böyük Bağ (sezon@) overflowX: false

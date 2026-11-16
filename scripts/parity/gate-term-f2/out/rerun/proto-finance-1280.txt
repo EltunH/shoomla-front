@@ -1,0 +1,306 @@
+== base materials stock
+-- stock view
+[placeholder] Axtarış: müştəri, kvartal, sənəd №…
+Yararsız kimi işarələnməyən material sistemdə mövcud görünür — anbar yoxlamasında uyğunsuzluq yaranar. Anbara baxılarkən kvartal səviyyəsi yetərlidir; konkret cərgədə onun tam material siyahısı görünür.
+-- stock rows expanded (26)
+Alma · 2-ci kvartal
+Alma · 3-cü kvartal
+Şaftalı · 2-ci kvartal · cərgə 1–50
+Alma · 4-cü kvartal · cərgə 1–1
+Alma · 4-cü kvartal · cərgə 2–2
+Alma · 4-cü kvartal
+Şaftalı · 3-cü kvartal
+Alma · 1-ci kvartal
+Şaftalı · 2-ci kvartal
+Nar · 1-ci kvartal
+Alma · 4-cü kvartal · cərgə 1–4
+Şaftalı · 1-ci kvartal
+Şaftalı · 2-ci kvartal · 1-ci seksiya
+Ziyan — Desildi turba · 03.08.2026 · sahə: Alma bağı · 1-ci kvartal
+Ziyan — test ucun · 03.08.2026 · sahə: Alma bağı · 1-ci kvartal
+== base kvartal detail + row card
+-- kvartal detail (Alma 1-ci)
+[placeholder] Axtarış: müştəri, kvartal, sənəd №…
+Bağlar, kvartallar və onların sahəsi
+Kvartal əlavə et
+1-ci kvartal
+Seksiya
+2 seksiya · 105 + 105 m
+[with b] Suvarır: Alma bağı · 1-ci kvartal
+Alma bağı · 1-ci kvartal
+[with b] Suvarır: Alma bağı · 2-ci kvartal · Alma bağı · 3-cü kvartal · Alma bağı · 1-ci kvartal
+Alma bağı · 2-ci kvartal · Alma bağı · 3-cü kvartal · Alma bağı · 1-ci kvartal
+-- row card «Cərgə 1»
+Sort hər seksiya üzrə · material bütöv cərgəyə
+Seksiya sayı
+— hər seksiyanın sortları və ağac sayı
+1-ci seksiya
+2-ci seksiya
+— cərgənin payı, kvartal qeydlərindən
+kvartalda 8 400 metr
+kvartalda 1 200 metr
+kvartalda 2 400 ədəd
+kvartalda 120 ədəd
+kvartalda 130 metr
+Pay təxminidir (≈): kvartal qeydi cərgələrə uzunluğa görə bölünür, Anker/Gripler cərgə sayına. Cərgə-cərgə ayrıca material qeydi aparılmır — gübrə/dərman sərfinin tarixi
+Alma bağı · 2-ci: no «Sahədəki materiallar» block
+-- Alma bağı · 4-cü: field materials open
+-- Yararsız dialog (Ziyan / Maya)
+[with b] 15 ədəd «Parsinka (stolba)» — «Alma · 4-cü kvartal · cərgə 1–1» yerindən «Yararsız» qrupuna köçürüləcək. Qiymət qeydlərdə yoxdur — ziyan dəyərsiz (yalnız say) yazılacaq.
+Alma · 4-cü kvartal · cərgə 1–1
+normal köhnəlmə — kvartalın mayası
+-- Anbara qaytar dialog
+na köçürüləcək. Material yenidən istifadəyə açılır (götürmə/sərf/transfer); kvartal-cərgə istinadı təmizlənir, əməliyyat auditə yazılır. Pul hərəkəti yoxdur.
+[with b] 15 ədəd «Parsinka (stolba)» — «Alma · 4-cü kvartal · cərgə 1–1» yerindən Quba Bağı anbarına köçürüləcək. Material yenidən istifadəyə açılır (götürmə/sərf/transfer); kvartal-cərgə istinadı təmizlənir, əməliyyat auditə yazılır. Pul hərəkəti yoxdur.
+Alma · 4-cü kvartal · cərgə 1–1
+== base ziyan add + detail
+-- ziyan journal
+[placeholder] Axtarış: müştəri, kvartal, sənəd №…
+Ana xətt turba (160-lıq) — Alma bağı · 1-ci kvartal
+· Elçin Şəfa · sahədən (Alma bağı · 1-ci kvartal) yararsıza köçürülüb
+Fuji — Alma bağı · 1-ci kvartal · cərgə 60–64
+Fuji — Alma bağı · 2-ci kvartal · cərgə 3
+-- add form (Məhsul)
+Kvartal
+[placeholder] kvartal axtar… (boş = bütün bağ)
+-- category Material (no kvartal)
+[picker items] ["Alma bağı · 1-ci kvartal","Alma bağı · 2-ci kvartal","Alma bağı · 3-cü kvartal","Alma bağı · 4-cü kvartal","Nar bağı · 1-ci kvartal","Şaftalı bağı · 1-ci kvartal"]
+-- Material + 1-ci
+Bu kvartalda son 14 gündə iş qeydi yoxdur.
+sahədən — Şaftalı bağı · 1-ci kvartal
+Bu kvartalda qeydli sahə materialı yoxdur. Anbar materialı üçün Kvartal xanasını «— bütün bağ» edin; sahə materialı kvartala iş qeydi sərfi və ya kvartal quruluşu ilə düşür.
+Yadda saxlayanda yazdığınız miqdar SEÇİLƏN KVARTALDAKI sahə materialından çıxır və «Yararsız» sətrinə köçür — sahə qalığı real azalır. Pul hərəkəti yaranmır: alış xərci onsuz da yazılıb.
+-- Material + 2-ci
+sahədən — Şaftalı bağı · 2-ci kvartal
+-- category İnfrastruktur
+İnfrastruktur — reyestrsiz obyektlərdir (hasar, su xətti, anbar damı, yol…): sərbəst təsvir yazın. QEYD: kvartal quruluş materialları (şpaler, tros, boru, parsinka) üçün «Material» kateqoriyası + kvartal seçimi daha düzgündür — stok real azalsın.
+-- row 8 detail
+sahədən (Alma bağı · 1-ci kvartal) yararsıza köçürmə — stok azalıb
+Kvartal/cərgə detalına keç
+== base expense drawer
+-- expenses view
+[placeholder] Axtarış: müştəri, kvartal, sənəd №…
+[title] Alma bağı · 1-ci kvartal: 1 155 ₼ · qeyd: Avto — Sİ-017 Iple baglama (Alma bağı · 1-ci kvartal) · qeydin cəmi 1 155 ₼, qismən ödənilib — QALIQ göstərilir
+Alma bağı · 1-ci kvartal: 1 155 ₼ · qeyd: Avto — Sİ-017 Iple baglama (Alma bağı · 1-ci kvartal) · qeydin cəmi 1 155 ₼, qismən ödənilib — QALIQ göstərilir
+[title] Alma bağı · 1-ci kvartal: 100 ₼ · qeyd: Avto — Sİ-020 Parsinka basdırma (Alma bağı · 1-ci kvartal) · ödəyən: Elçin Şəfa · qeydin cəmi 100 ₼, qismən ödənilib — QALIQ göstərilir
+Alma bağı · 1-ci kvartal: 100 ₼ · qeyd: Avto — Sİ-020 Parsinka basdırma (Alma bağı · 1-ci kvartal) · ödəyən: Elçin Şəfa · qeydin cəmi 100 ₼, qismən ödənilib — QALIQ göstərilir
+[title] Alma bağı · 1-ci kvartal: 100 ₼ · qeyd: Avto — Sİ-018 Parsinka basdırma (Alma bağı · 1-ci kvartal) · qeydin cəmi 100 ₼, qismən ödənilib — QALIQ göstərilir
+Alma bağı · 1-ci kvartal: 100 ₼ · qeyd: Avto — Sİ-018 Parsinka basdırma (Alma bağı · 1-ci kvartal) · qeydin cəmi 100 ₼, qismən ödənilib — QALIQ göstərilir
+[title] Alma bağı · 1-ci kvartal: 100 ₼ · qeyd: Avto — Sİ-026 Parsinka basdırma (Alma bağı · 1-ci kvartal) · tapşırıq verən: Tural Babayev
+Alma bağı · 1-ci kvartal: 100 ₼ · qeyd: Avto — Sİ-026 Parsinka basdırma (Alma bağı · 1-ci kvartal) · tapşırıq verən: Tural Babayev
+[title] Şaftalı bağı · 1-ci kvartal: 100 ₼ · qeyd: Avto — Sİ-038 Budama (Şaftalı bağı · 1-ci kvartal) · tapşırıq verən: Tural Babayev
+Şaftalı bağı · 1-ci kvartal: 100 ₼ · qeyd: Avto — Sİ-038 Budama (Şaftalı bağı · 1-ci kvartal) · tapşırıq verən: Tural Babayev
+[title] Alma bağı · 1-ci kvartal: 13 ₼ · qeyd: Avto — sürücü haqqı: 6.5 motor-saat × 2 ₼/saat · Sİ-055 (Parsinka basdırma)
+Alma bağı · 1-ci kvartal: 13 ₼ · qeyd: Avto — sürücü haqqı: 6.5 motor-saat × 2 ₼/saat · Sİ-055 (Parsinka basdırma)
+[title] Alma bağı · 1-ci kvartal: 315 ₼ · qeyd: Avto — Sİ-074 Budama (Alma bağı · 1-ci kvartal) · işə görə: 1050 ağac × 0.3 ₼ (15 cərgədə 1050 ağac (dəqiq)) · tapşırıq verən: Rəşad Hüseynov · ödəyən: Elçin Şəfa
+Alma bağı · 1-ci kvartal: 315 ₼ · qeyd: Avto — Sİ-074 Budama (Alma bağı · 1-ci kvartal) · işə görə: 1050 ağac × 0.3 ₼ (15 cərgədə 1050 ağac (dəqiq)) · tapşırıq verən: Rəşad Hüseynov · ödəyən: Elçin Şəfa
+[title] Alma bağı · 1-ci kvartal: 100 ₼ · qeyd: Avto — Sİ-058 Dərmanlama (Alma bağı · 1-ci kvartal) · tapşırıq verən və ödəyən: Zaur Əliyev
+Alma bağı · 1-ci kvartal: 100 ₼ · qeyd: Avto — Sİ-058 Dərmanlama (Alma bağı · 1-ci kvartal) · tapşırıq verən və ödəyən: Zaur Əliyev
+[title] Alma bağı · 1-ci kvartal: 1 ₼ · hədəf: Rozblov · tapşırıq verən və ödəyən: Zaur Əliyev
+Alma bağı · 1-ci kvartal: 1 ₼ · hədəf: Rozblov · tapşırıq verən və ödəyən: Zaur Əliyev
+-- drawer open
+Kvartal bölgüsü maya dəyərinə gedir; «veriləcək» təchizatçı borcu yaradır
+Kvartal üzrə bölgü
+Kvartala düşən xərc sort mayasına gedir; kommunal, aylıq işçi kimi ümumi xərclər bağ səviyyəsində qalır.
+-- scope split
+[placeholder] kvartal axtar…
++ Kvartal əlavə et
+[picker items] ["Alma bağı — bütün kvartallar (4)","Alma bağı · 1-ci kvartal","Alma bağı · 2-ci kvartal","Nar bağı — bütün kvartallar (1)","Nar bağı · 1-ci kvartal","Quba Bağı — bütün kvartallar (8)","Şaftalı bağı — bütün kvartallar (3)","Şaftalı bağı · 1-ci kvartal"]
+-- line 1 = 1-ci, rows 1-999
+Cərgə intervalı xətalıdır — «5» və ya «1-15» formatında, kvartalın cərgə sayı daxilində olmalıdır.
+-- second line added
+-- line 2 search «zzzz»
+-- line 2 = a group option
+Bütün kvartallara aiddir — sonradan sortlara yığım çəkisi ilə bölünəcək
+-- one lot linked
+Bütün kvartallara aiddir — sonradan sortlara yığım çəkisi ilə bölünəcək
+Bu xərc LOTUN tam mayasına düşür — SORT-MAYAYA GİRMİR (ikiqat sayılmır); ona görə kvartal bölgüsü də yoxdur. Lot satılanda maya satışa keçir. «Göndərməyə bağla» seçimi GİZLƏDİLDİ — eyni xərc həm lota, həm göndərməyə bağlana bilməz (R-41a).
+== base capex drawer
+-- capex view
+[placeholder] Axtarış: müştəri, kvartal, sənəd №…
+[title] Qonaqkənddən 4 nəfər · Avto — Sİ-014 Parsinka basdırma (Alma bağı · 1-ci kvartal) · Alma bağı · 1-ci kvartal · SR-001 · ləğv: jhtdftyh
+Qonaqkənddən 4 nəfər · Avto — Sİ-014 Parsinka basdırma (Alma bağı · 1-ci kvartal) · Alma bağı · 1-ci kvartal · SR-001 · ləğv: jhtdftyh
+-- drawer open
+[placeholder] obyekt/kvartal axtar…
+[placeholder] məs. 3 270 ağac, damla xətti 4 kvartal
+[picker items] ["Alma bağı — bütün kvartallar (4)","Alma bağı · 1-ci kvartal","Alma bağı · 2-ci kvartal","Alma bağı · 3-cü kvartal","Alma bağı · 4-cü kvartal","Nar bağı — bütün kvartallar (1)","Nar bağı · 1-ci kvartal","Quba Bağı — bütün kvartallar (8)","Şaftalı bağı — bütün kvartallar (3)","Şaftalı bağı · 1-ci kvartal"]
+== base kassa op Məxaric
+-- kassa view
+[placeholder] Axtarış: müştəri, kvartal, sənəd №…
+-- op Məxaric (digər)
+Kənara pul çıxışı: kredit qaytarılması, səhv düzəlişi kimi dar hallar. Təsərrüfat xərcidirsə, Məsrəf modulunda yazın (kateqoriya + kvartal bölgüsü ora bağlıdır). Səbəb qeydi məcburidir.
+== base shipment expense link
+-- expense drawer with a shipment link
+[title] Alma bağı · 1-ci kvartal: 1 155 ₼ · qeyd: Avto — Sİ-017 Iple baglama (Alma bağı · 1-ci kvartal) · qeydin cəmi 1 155 ₼, qismən ödənilib — QALIQ göstərilir
+Alma bağı · 1-ci kvartal: 1 155 ₼ · qeyd: Avto — Sİ-017 Iple baglama (Alma bağı · 1-ci kvartal) · qeydin cəmi 1 155 ₼, qismən ödənilib — QALIQ göstərilir
+[title] Alma bağı · 1-ci kvartal: 100 ₼ · qeyd: Avto — Sİ-020 Parsinka basdırma (Alma bağı · 1-ci kvartal) · ödəyən: Elçin Şəfa · qeydin cəmi 100 ₼, qismən ödənilib — QALIQ göstərilir
+Alma bağı · 1-ci kvartal: 100 ₼ · qeyd: Avto — Sİ-020 Parsinka basdırma (Alma bağı · 1-ci kvartal) · ödəyən: Elçin Şəfa · qeydin cəmi 100 ₼, qismən ödənilib — QALIQ göstərilir
+[title] Alma bağı · 1-ci kvartal: 100 ₼ · qeyd: Avto — Sİ-018 Parsinka basdırma (Alma bağı · 1-ci kvartal) · qeydin cəmi 100 ₼, qismən ödənilib — QALIQ göstərilir
+Alma bağı · 1-ci kvartal: 100 ₼ · qeyd: Avto — Sİ-018 Parsinka basdırma (Alma bağı · 1-ci kvartal) · qeydin cəmi 100 ₼, qismən ödənilib — QALIQ göstərilir
+[title] Alma bağı · 1-ci kvartal: 100 ₼ · qeyd: Avto — Sİ-026 Parsinka basdırma (Alma bağı · 1-ci kvartal) · tapşırıq verən: Tural Babayev
+Alma bağı · 1-ci kvartal: 100 ₼ · qeyd: Avto — Sİ-026 Parsinka basdırma (Alma bağı · 1-ci kvartal) · tapşırıq verən: Tural Babayev
+[title] Şaftalı bağı · 1-ci kvartal: 100 ₼ · qeyd: Avto — Sİ-038 Budama (Şaftalı bağı · 1-ci kvartal) · tapşırıq verən: Tural Babayev
+Şaftalı bağı · 1-ci kvartal: 100 ₼ · qeyd: Avto — Sİ-038 Budama (Şaftalı bağı · 1-ci kvartal) · tapşırıq verən: Tural Babayev
+[title] Alma bağı · 1-ci kvartal: 13 ₼ · qeyd: Avto — sürücü haqqı: 6.5 motor-saat × 2 ₼/saat · Sİ-055 (Parsinka basdırma)
+Alma bağı · 1-ci kvartal: 13 ₼ · qeyd: Avto — sürücü haqqı: 6.5 motor-saat × 2 ₼/saat · Sİ-055 (Parsinka basdırma)
+[title] Alma bağı · 1-ci kvartal: 315 ₼ · qeyd: Avto — Sİ-074 Budama (Alma bağı · 1-ci kvartal) · işə görə: 1050 ağac × 0.3 ₼ (15 cərgədə 1050 ağac (dəqiq)) · tapşırıq verən: Rəşad Hüseynov · ödəyən: Elçin Şəfa
+Alma bağı · 1-ci kvartal: 315 ₼ · qeyd: Avto — Sİ-074 Budama (Alma bağı · 1-ci kvartal) · işə görə: 1050 ağac × 0.3 ₼ (15 cərgədə 1050 ağac (dəqiq)) · tapşırıq verən: Rəşad Hüseynov · ödəyən: Elçin Şəfa
+[title] Alma bağı · 1-ci kvartal: 100 ₼ · qeyd: Avto — Sİ-058 Dərmanlama (Alma bağı · 1-ci kvartal) · tapşırıq verən və ödəyən: Zaur Əliyev
+Alma bağı · 1-ci kvartal: 100 ₼ · qeyd: Avto — Sİ-058 Dərmanlama (Alma bağı · 1-ci kvartal) · tapşırıq verən və ödəyən: Zaur Əliyev
+[title] Alma bağı · 1-ci kvartal: 1 ₼ · hədəf: Rozblov · tapşırıq verən və ödəyən: Zaur Əliyev
+Alma bağı · 1-ci kvartal: 1 ₼ · hədəf: Rozblov · tapşırıq verən və ödəyən: Zaur Əliyev
+Kvartal bölgüsü maya dəyərinə gedir; «veriləcək» təchizatçı borcu yaradır
+Bu xərc yükün partiya kartına (tam mayaya) düşür — SORT-MAYAYA GİRMİR (ikiqat sayılmır; ona görə kvartal bölgüsü də yoxdur). Bir faktura bir neçə yükü örtürsə (məs. soyuducunun aylıq fakturası), aşağıdan digər göndərmələri də bağlayın — məbləğ ÇƏKİYƏ görə bölünəcək.
+== parsel-blok materials stock
+-- stock view
+[placeholder] Axtarış: müştəri, kvartal, sənəd №…
+Yararsız kimi işarələnməyən material sistemdə mövcud görünür — anbar yoxlamasında uyğunsuzluq yaranar. Anbara baxılarkən kvartal səviyyəsi yetərlidir; konkret cərgədə onun tam material siyahısı görünür.
+-- stock rows expanded (26)
+Alma · 2-ci kvartal
+Alma · 3-cü kvartal
+Şaftalı · 2-ci kvartal · cərgə 1–50
+Alma · 4-cü kvartal · cərgə 1–1
+Alma · 4-cü kvartal · cərgə 2–2
+Alma · 4-cü kvartal
+Şaftalı · 3-cü kvartal
+Alma · 1-ci kvartal
+Şaftalı · 2-ci kvartal
+Nar · 1-ci kvartal
+Alma · 4-cü kvartal · cərgə 1–4
+Şaftalı · 1-ci kvartal
+Şaftalı · 2-ci kvartal · 1-ci seksiya
+Ziyan — Desildi turba · 03.08.2026 · sahə: Alma bağı · 1-ci kvartal
+Ziyan — test ucun · 03.08.2026 · sahə: Alma bağı · 1-ci kvartal
+== parsel-blok kvartal detail + row card
+-- kvartal detail (Alma 1-ci)
+[placeholder] Axtarış: müştəri, kvartal, sənəd №…
+Bağlar, parsellar və onların sahəsi
+Parsel əlavə et
+1-ci parsel
+Seksiya
+2 blok · 105 + 105 m
+[with b] Suvarır: Alma bağı · 1-ci kvartal
+Alma bağı · 1-ci kvartal
+[with b] Suvarır: Alma bağı · 2-ci kvartal · Alma bağı · 3-cü kvartal · Alma bağı · 1-ci kvartal
+Alma bağı · 2-ci kvartal · Alma bağı · 3-cü kvartal · Alma bağı · 1-ci kvartal
+-- row card «Cərgə 1»
+Sort hər seksiya üzrə · material bütöv cərgəyə
+Seksiya sayı
+— hər seksiyanın sortları və ağac sayı
+1-ci blok
+2-ci blok
+— cərgənin payı, kvartal qeydlərindən
+parselda 8 400 metr
+parselda 1 200 metr
+parselda 2 400 ədəd
+parselda 120 ədəd
+parselda 130 metr
+Pay təxminidir (≈): kvartal qeydi cərgələrə uzunluğa görə bölünür, Anker/Gripler cərgə sayına. Cərgə-cərgə ayrıca material qeydi aparılmır — gübrə/dərman sərfinin tarixi
+Alma bağı · 2-ci: no «Sahədəki materiallar» block
+-- Alma bağı · 4-cü: field materials open
+-- Yararsız dialog (Ziyan / Maya)
+[with b] 15 ədəd «Parsinka (stolba)» — «Alma · 4-cü kvartal · cərgə 1–1» yerindən «Yararsız» qrupuna köçürüləcək. Qiymət qeydlərdə yoxdur — ziyan dəyərsiz (yalnız say) yazılacaq.
+Alma · 4-cü kvartal · cərgə 1–1
+normal köhnəlmə — kvartalın mayası
+-- Anbara qaytar dialog
+na köçürüləcək. Material yenidən istifadəyə açılır (götürmə/sərf/transfer); kvartal-cərgə istinadı təmizlənir, əməliyyat auditə yazılır. Pul hərəkəti yoxdur.
+[with b] 15 ədəd «Parsinka (stolba)» — «Alma · 4-cü kvartal · cərgə 1–1» yerindən Quba Bağı anbarına köçürüləcək. Material yenidən istifadəyə açılır (götürmə/sərf/transfer); kvartal-cərgə istinadı təmizlənir, əməliyyat auditə yazılır. Pul hərəkəti yoxdur.
+Alma · 4-cü kvartal · cərgə 1–1
+== parsel-blok ziyan add + detail
+-- ziyan journal
+[placeholder] Axtarış: müştəri, kvartal, sənəd №…
+Ana xətt turba (160-lıq) — Alma bağı · 1-ci kvartal
+· Elçin Şəfa · sahədən (Alma bağı · 1-ci kvartal) yararsıza köçürülüb
+Fuji — Alma bağı · 1-ci kvartal · cərgə 60–64
+Fuji — Alma bağı · 2-ci kvartal · cərgə 3
+-- add form (Məhsul)
+Kvartal
+[placeholder] kvartal axtar… (boş = bütün bağ)
+-- category Material (no kvartal)
+[picker items] ["Alma bağı · 1-ci kvartal","Alma bağı · 2-ci kvartal","Alma bağı · 3-cü kvartal","Alma bağı · 4-cü kvartal","Nar bağı · 1-ci kvartal","Şaftalı bağı · 1-ci kvartal"]
+-- Material + 1-ci
+Bu kvartalda son 14 gündə iş qeydi yoxdur.
+sahədən — Şaftalı bağı · 1-ci kvartal
+Bu kvartalda qeydli sahə materialı yoxdur. Anbar materialı üçün Kvartal xanasını «— bütün bağ» edin; sahə materialı kvartala iş qeydi sərfi və ya kvartal quruluşu ilə düşür.
+Yadda saxlayanda yazdığınız miqdar SEÇİLƏN KVARTALDAKI sahə materialından çıxır və «Yararsız» sətrinə köçür — sahə qalığı real azalır. Pul hərəkəti yaranmır: alış xərci onsuz da yazılıb.
+-- Material + 2-ci
+sahədən — Şaftalı bağı · 2-ci kvartal
+-- category İnfrastruktur
+İnfrastruktur — reyestrsiz obyektlərdir (hasar, su xətti, anbar damı, yol…): sərbəst təsvir yazın. QEYD: kvartal quruluş materialları (şpaler, tros, boru, parsinka) üçün «Material» kateqoriyası + kvartal seçimi daha düzgündür — stok real azalsın.
+-- row 8 detail
+sahədən (Alma bağı · 1-ci kvartal) yararsıza köçürmə — stok azalıb
+Kvartal/cərgə detalına keç
+== parsel-blok expense drawer
+-- expenses view
+[placeholder] Axtarış: müştəri, kvartal, sənəd №…
+[title] Alma bağı · 1-ci kvartal: 1 155 ₼ · qeyd: Avto — Sİ-017 Iple baglama (Alma bağı · 1-ci kvartal) · qeydin cəmi 1 155 ₼, qismən ödənilib — QALIQ göstərilir
+Alma bağı · 1-ci kvartal: 1 155 ₼ · qeyd: Avto — Sİ-017 Iple baglama (Alma bağı · 1-ci kvartal) · qeydin cəmi 1 155 ₼, qismən ödənilib — QALIQ göstərilir
+[title] Alma bağı · 1-ci kvartal: 100 ₼ · qeyd: Avto — Sİ-020 Parsinka basdırma (Alma bağı · 1-ci kvartal) · ödəyən: Elçin Şəfa · qeydin cəmi 100 ₼, qismən ödənilib — QALIQ göstərilir
+Alma bağı · 1-ci kvartal: 100 ₼ · qeyd: Avto — Sİ-020 Parsinka basdırma (Alma bağı · 1-ci kvartal) · ödəyən: Elçin Şəfa · qeydin cəmi 100 ₼, qismən ödənilib — QALIQ göstərilir
+[title] Alma bağı · 1-ci kvartal: 100 ₼ · qeyd: Avto — Sİ-018 Parsinka basdırma (Alma bağı · 1-ci kvartal) · qeydin cəmi 100 ₼, qismən ödənilib — QALIQ göstərilir
+Alma bağı · 1-ci kvartal: 100 ₼ · qeyd: Avto — Sİ-018 Parsinka basdırma (Alma bağı · 1-ci kvartal) · qeydin cəmi 100 ₼, qismən ödənilib — QALIQ göstərilir
+[title] Alma bağı · 1-ci kvartal: 100 ₼ · qeyd: Avto — Sİ-026 Parsinka basdırma (Alma bağı · 1-ci kvartal) · tapşırıq verən: Tural Babayev
+Alma bağı · 1-ci kvartal: 100 ₼ · qeyd: Avto — Sİ-026 Parsinka basdırma (Alma bağı · 1-ci kvartal) · tapşırıq verən: Tural Babayev
+[title] Şaftalı bağı · 1-ci kvartal: 100 ₼ · qeyd: Avto — Sİ-038 Budama (Şaftalı bağı · 1-ci kvartal) · tapşırıq verən: Tural Babayev
+Şaftalı bağı · 1-ci kvartal: 100 ₼ · qeyd: Avto — Sİ-038 Budama (Şaftalı bağı · 1-ci kvartal) · tapşırıq verən: Tural Babayev
+[title] Alma bağı · 1-ci kvartal: 13 ₼ · qeyd: Avto — sürücü haqqı: 6.5 motor-saat × 2 ₼/saat · Sİ-055 (Parsinka basdırma)
+Alma bağı · 1-ci kvartal: 13 ₼ · qeyd: Avto — sürücü haqqı: 6.5 motor-saat × 2 ₼/saat · Sİ-055 (Parsinka basdırma)
+[title] Alma bağı · 1-ci kvartal: 315 ₼ · qeyd: Avto — Sİ-074 Budama (Alma bağı · 1-ci kvartal) · işə görə: 1050 ağac × 0.3 ₼ (15 cərgədə 1050 ağac (dəqiq)) · tapşırıq verən: Rəşad Hüseynov · ödəyən: Elçin Şəfa
+Alma bağı · 1-ci kvartal: 315 ₼ · qeyd: Avto — Sİ-074 Budama (Alma bağı · 1-ci kvartal) · işə görə: 1050 ağac × 0.3 ₼ (15 cərgədə 1050 ağac (dəqiq)) · tapşırıq verən: Rəşad Hüseynov · ödəyən: Elçin Şəfa
+[title] Alma bağı · 1-ci kvartal: 100 ₼ · qeyd: Avto — Sİ-058 Dərmanlama (Alma bağı · 1-ci kvartal) · tapşırıq verən və ödəyən: Zaur Əliyev
+Alma bağı · 1-ci kvartal: 100 ₼ · qeyd: Avto — Sİ-058 Dərmanlama (Alma bağı · 1-ci kvartal) · tapşırıq verən və ödəyən: Zaur Əliyev
+[title] Alma bağı · 1-ci kvartal: 1 ₼ · hədəf: Rozblov · tapşırıq verən və ödəyən: Zaur Əliyev
+Alma bağı · 1-ci kvartal: 1 ₼ · hədəf: Rozblov · tapşırıq verən və ödəyən: Zaur Əliyev
+-- drawer open
+Parsel bölgüsü maya dəyərinə gedir; «veriləcək» təchizatçı borcu yaradır
+Kvartal üzrə bölgü
+Kvartala düşən xərc sort mayasına gedir; kommunal, aylıq işçi kimi ümumi xərclər bağ səviyyəsində qalır.
+-- scope split
+[placeholder] kvartal axtar…
++ Kvartal əlavə et
+[picker items] ["Alma bağı — bütün kvartallar (4)","Alma bağı · 1-ci kvartal","Alma bağı · 2-ci kvartal","Nar bağı — bütün kvartallar (1)","Nar bağı · 1-ci kvartal","Quba Bağı — bütün kvartallar (8)","Şaftalı bağı — bütün kvartallar (3)","Şaftalı bağı · 1-ci kvartal"]
+-- line 1 = 1-ci, rows 1-999
+Cərgə intervalı xətalıdır — «5» və ya «1-15» formatında, kvartalın cərgə sayı daxilində olmalıdır.
+-- second line added
+-- line 2 search «zzzz»
+-- line 2 = a group option
+Bütün kvartallara aiddir — sonradan sortlara yığım çəkisi ilə bölünəcək
+-- one lot linked
+Bütün kvartallara aiddir — sonradan sortlara yığım çəkisi ilə bölünəcək
+Bu xərc LOTUN tam mayasına düşür — SORT-MAYAYA GİRMİR (ikiqat sayılmır); ona görə kvartal bölgüsü də yoxdur. Lot satılanda maya satışa keçir. «Göndərməyə bağla» seçimi GİZLƏDİLDİ — eyni xərc həm lota, həm göndərməyə bağlana bilməz (R-41a).
+== parsel-blok capex drawer
+-- capex view
+[placeholder] Axtarış: müştəri, kvartal, sənəd №…
+[title] Qonaqkənddən 4 nəfər · Avto — Sİ-014 Parsinka basdırma (Alma bağı · 1-ci kvartal) · Alma bağı · 1-ci kvartal · SR-001 · ləğv: jhtdftyh
+Qonaqkənddən 4 nəfər · Avto — Sİ-014 Parsinka basdırma (Alma bağı · 1-ci kvartal) · Alma bağı · 1-ci kvartal · SR-001 · ləğv: jhtdftyh
+-- drawer open
+[placeholder] obyekt/kvartal axtar…
+[placeholder] məs. 3 270 ağac, damla xətti 4 kvartal
+[picker items] ["Alma bağı — bütün kvartallar (4)","Alma bağı · 1-ci kvartal","Alma bağı · 2-ci kvartal","Alma bağı · 3-cü kvartal","Alma bağı · 4-cü kvartal","Nar bağı — bütün kvartallar (1)","Nar bağı · 1-ci kvartal","Quba Bağı — bütün kvartallar (8)","Şaftalı bağı — bütün kvartallar (3)","Şaftalı bağı · 1-ci kvartal"]
+== parsel-blok kassa op Məxaric
+-- kassa view
+[placeholder] Axtarış: müştəri, kvartal, sənəd №…
+-- op Məxaric (digər)
+Kənara pul çıxışı: kredit qaytarılması, səhv düzəlişi kimi dar hallar. Təsərrüfat xərcidirsə, Məsrəf modulunda yazın (kateqoriya + kvartal bölgüsü ora bağlıdır). Səbəb qeydi məcburidir.
+== parsel-blok shipment expense link
+-- expense drawer with a shipment link
+[title] Alma bağı · 1-ci kvartal: 1 155 ₼ · qeyd: Avto — Sİ-017 Iple baglama (Alma bağı · 1-ci kvartal) · qeydin cəmi 1 155 ₼, qismən ödənilib — QALIQ göstərilir
+Alma bağı · 1-ci kvartal: 1 155 ₼ · qeyd: Avto — Sİ-017 Iple baglama (Alma bağı · 1-ci kvartal) · qeydin cəmi 1 155 ₼, qismən ödənilib — QALIQ göstərilir
+[title] Alma bağı · 1-ci kvartal: 100 ₼ · qeyd: Avto — Sİ-020 Parsinka basdırma (Alma bağı · 1-ci kvartal) · ödəyən: Elçin Şəfa · qeydin cəmi 100 ₼, qismən ödənilib — QALIQ göstərilir
+Alma bağı · 1-ci kvartal: 100 ₼ · qeyd: Avto — Sİ-020 Parsinka basdırma (Alma bağı · 1-ci kvartal) · ödəyən: Elçin Şəfa · qeydin cəmi 100 ₼, qismən ödənilib — QALIQ göstərilir
+[title] Alma bağı · 1-ci kvartal: 100 ₼ · qeyd: Avto — Sİ-018 Parsinka basdırma (Alma bağı · 1-ci kvartal) · qeydin cəmi 100 ₼, qismən ödənilib — QALIQ göstərilir
+Alma bağı · 1-ci kvartal: 100 ₼ · qeyd: Avto — Sİ-018 Parsinka basdırma (Alma bağı · 1-ci kvartal) · qeydin cəmi 100 ₼, qismən ödənilib — QALIQ göstərilir
+[title] Alma bağı · 1-ci kvartal: 100 ₼ · qeyd: Avto — Sİ-026 Parsinka basdırma (Alma bağı · 1-ci kvartal) · tapşırıq verən: Tural Babayev
+Alma bağı · 1-ci kvartal: 100 ₼ · qeyd: Avto — Sİ-026 Parsinka basdırma (Alma bağı · 1-ci kvartal) · tapşırıq verən: Tural Babayev
+[title] Şaftalı bağı · 1-ci kvartal: 100 ₼ · qeyd: Avto — Sİ-038 Budama (Şaftalı bağı · 1-ci kvartal) · tapşırıq verən: Tural Babayev
+Şaftalı bağı · 1-ci kvartal: 100 ₼ · qeyd: Avto — Sİ-038 Budama (Şaftalı bağı · 1-ci kvartal) · tapşırıq verən: Tural Babayev
+[title] Alma bağı · 1-ci kvartal: 13 ₼ · qeyd: Avto — sürücü haqqı: 6.5 motor-saat × 2 ₼/saat · Sİ-055 (Parsinka basdırma)
+Alma bağı · 1-ci kvartal: 13 ₼ · qeyd: Avto — sürücü haqqı: 6.5 motor-saat × 2 ₼/saat · Sİ-055 (Parsinka basdırma)
+[title] Alma bağı · 1-ci kvartal: 315 ₼ · qeyd: Avto — Sİ-074 Budama (Alma bağı · 1-ci kvartal) · işə görə: 1050 ağac × 0.3 ₼ (15 cərgədə 1050 ağac (dəqiq)) · tapşırıq verən: Rəşad Hüseynov · ödəyən: Elçin Şəfa
+Alma bağı · 1-ci kvartal: 315 ₼ · qeyd: Avto — Sİ-074 Budama (Alma bağı · 1-ci kvartal) · işə görə: 1050 ağac × 0.3 ₼ (15 cərgədə 1050 ağac (dəqiq)) · tapşırıq verən: Rəşad Hüseynov · ödəyən: Elçin Şəfa
+[title] Alma bağı · 1-ci kvartal: 100 ₼ · qeyd: Avto — Sİ-058 Dərmanlama (Alma bağı · 1-ci kvartal) · tapşırıq verən və ödəyən: Zaur Əliyev
+Alma bağı · 1-ci kvartal: 100 ₼ · qeyd: Avto — Sİ-058 Dərmanlama (Alma bağı · 1-ci kvartal) · tapşırıq verən və ödəyən: Zaur Əliyev
+[title] Alma bağı · 1-ci kvartal: 1 ₼ · hədəf: Rozblov · tapşırıq verən və ödəyən: Zaur Əliyev
+Alma bağı · 1-ci kvartal: 1 ₼ · hədəf: Rozblov · tapşırıq verən və ödəyən: Zaur Əliyev
+Parsel bölgüsü maya dəyərinə gedir; «veriləcək» təchizatçı borcu yaradır
+Bu xərc yükün partiya kartına (tam mayaya) düşür — SORT-MAYAYA GİRMİR (ikiqat sayılmır; ona görə kvartal bölgüsü də yoxdur). Bir faktura bir neçə yükü örtürsə (məs. soyuducunun aylıq fakturası), aşağıdan digər göndərmələri də bağlayın — məbləğ ÇƏKİYƏ görə bölünəcək.
