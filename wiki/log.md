@@ -1421,3 +1421,16 @@ Q131 b (exports only for roles that read the module), Q132 b (orchard own term i
 - Lessons: re-read inventory refs after prettier reflows a file; a list under a new query key (`all`) needs its own
   invalidation in every mutation; check a claim like «Escape keeps it open» in the app before writing it.
 
+## [2026-11-16] build | Group F2 term texts complete (Q138 a)
+- Owner answers `docs/questions/term-f2.md`: Q147 b (`farmId` on Ziyan / Maya lines, AN-192), Q152 b, rest default.
+- Slices: F2a `4f1c036`, F2b `e75e595`, F2c `1b86a3b`, F2d `8cfecbc`, F2e `6a270c2` (AN-192, AN-193), F2f `5408d18`,
+  F2g1 `d38a81c`, F2g2 `5d44db0`; gate fixes `e066c18`, closing `bfe906a`. See [[Plantings and Seasons]],
+  [[Field Work]], [[Materials and Stock]], [[Finance]], [[API Needs]].
+- Gate `docs/inventory/gates/term-f2.md` (8 inventories): round 1 fail 17:01:57-17:34:57 (33 min; bugs G-1 Sezonlar
+  rows in the selected orchard's term, G-4 full-size button past the dialog at 390, G-5 phone back button squeezing the
+  title, risk G-7 «Bütün bağlar» orphan tip, older G-3 same-key groups while names load), round 2 pass
+  17:48:20-18:01:31 (13 min). Round 2 nits G-12 .. G-14 fixed in the closing commit. Open nits G-2, G-6, G-10, G-11.
+- Push `bfe906a`: verify 1584/1584, e2e 42/42.
+- Trial measure («Group run order», seventh group): two rounds, about 46 min for eight slices.
+- Lessons: a free-text term (Q132 b) needs a long-term live run at 390 for every button / label holding it, not only
+  «Kvartal» / «Parsel»; any per-record label (`useParcelLabel`) needs the record's orchard, check every call site.

@@ -53,6 +53,20 @@
 
 ## RESUME HERE (next session)
 
+SESSION 34 END (2026-11-16): group F2 COMPLETE. e2e by hand 42/42 (17:00-17:01). Group gate
+`docs/inventory/gates/term-f2.md` over 8 inventories: round 1 FAIL 17:01:57-17:34:57 (33 min): bugs G-1 (Sezonlar panel
+rows used the selected orchard's label, `SeasonsPanel.tsx:183`), G-4 (complete dialog full-size button `whitespace-nowrap`
+ran past the dialog at 390 with a long free-text term), G-5 (phone back button squeezed the panel title, page scrolled
+sideways), risks G-7 («Bütün bağlar» orphan place tip in the base term; field rows already carry `farmId`), G-3 (older:
+same-key groups while product names load; sort tie-break by `productId`). Fixes `e066c18`, each test seen red
+(`plantingsTermF2a` «gate G-1 / G-3 / G-5», `fieldWorkTermF2d` «gate G-4», `materialsTermF2e` «Bütün bağlar» tips); own
+live re-run `scripts/parity/gate-term-f2/out/fix/`. Docs `4548f6c` (rows F2a I-15, I-7, F2d I-2, F2e I-22, refs G-8 /
+G-9). Round 2 PASS 17:48:20-18:01:31 (13 min); its nits G-12 (icon `shrink-0`, red/green), G-13, G-14 fixed in the closing
+commit `bfe906a` (8 inventories in `docs/inventory/`, complete; guards 117 ok). Push `bfe906a`: verify 1584/1584, e2e
+42/42. Wiki ingest: four module pages, Module Status, API Needs (AN-192, AN-193), log, index. Open nits G-2 (LossDialog
+label, unreachable), G-6, G-10, G-11 (placeholders cut with a 30-char term at 390). NEXT: owner picks the next group:
+import trio AR-16 / M-04 / FW-14 (recommended) or Q139 a finance mock scope; start with «Group run order» step 1.
+
 SESSION 33 END (2026-11-16): group F2 step 3 COMPLETE, gate next. Owner answers `docs/questions/term-f2.md`: Q147 b,
 Q152 b, rest default (an untouched default = accepted, owner's words). Built, each by a worker-deep agent with tests
 seen red first and its own live run at 1280 / 390 (`scripts/parity/s3-f2/out/term-app-f2*-*.txt`): F2a `4f1c036`, F2b

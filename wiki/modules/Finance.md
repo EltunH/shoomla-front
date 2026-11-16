@@ -552,3 +552,13 @@ the prototype for UI, the backend for data and rules; a real conflict goes to [[
 17r-4: «Lotdan götür» on sales (`lotTake`, R-43, optional: a sale without a lot stays as it is) and the lot rows on the load
 card (P:12110-12112; read the sale drawer's lot block and its logic before building). Then 17s (export / date edit /
 forecast).
+
+## Group F2 term texts (2026-11-16)
+
+- Ziyan detail and record form, Kassa «Məxaric (digər)» (F2e `6a270c2`), the «Yeni məsrəf» and «Sərmayə» drawers (F2f
+  `5408d18`), the Maya card, attention list and «Xərc-izahat» (F2g1 `d38a81c` with the P:1662 hint by Q158 a, F2g2
+  `5d44db0`) name the orchard's own term with no case ending.
+- Owner Q147 b: Ziyan rows, Maya parcels and explain lines carry `farmId` so each line names its own orchard's term
+  under «Bütün bağlar» (AN-192, mocked for Ziyan); server-written names with the term: AN-193 (not mocked).
+- Inventories (complete) in repo `docs/inventory/`: `materials-term-writeoff-f2e.md`, `finance-term-expense-f2f.md`, `finance-term-maya-f2g1.md`,
+  `finance-term-maya-f2g2.md`. Gate `docs/inventory/gates/term-f2.md` (one group gate, see [[log]]).

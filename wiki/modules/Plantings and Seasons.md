@@ -520,3 +520,15 @@ iteration 2: typecheck, lint, i18n 521 keys, 68 tests, build ok; e2e 6 passed (a
 Source: `src/test/plantings.test.tsx`, `e2e/plantings.spec.ts`, `progress.md` 2026-10-27.
 
 Back to [[index]].
+
+## Group F2 term texts (2026-11-16)
+
+- Owner Q138 a / Q128: the list, panel, card, KPI sub line, close-season check, delete block and the shell search
+  placeholder (F2a `4f1c036`), the planting drawer and the loss / move dialog (F2b `e75e595`) name the orchard's own
+  level-2 / level-3 term with no case ending; «Bütün bağlar» list texts use the base term (Q137 a), each record its own
+  orchard's term (Q146 c).
+- Gate round 1 fixes `e066c18`: the Sezonlar panel rows take the season's orchard (G-1); the phone back button
+  «‹ T siyahısı» wraps at 40 % width so a long free-text term cannot squeeze the title (G-5); the list keeps one group per
+  product while product names load (G-3, older bug: same-key React warnings).
+- Open nit: `LossDialog` reads the selected orchard's label; unreachable under «Bütün bağlar» (view only, OQ-2 c).
+- Inventories (complete) in repo `docs/inventory/`: `plantings-term-list-f2a.md`, `plantings-term-drawer-f2b.md`. Gate `docs/inventory/gates/term-f2.md` (one group gate, see [[log]]).

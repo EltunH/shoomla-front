@@ -681,3 +681,11 @@ Source: `src/test/fieldWork.test.tsx`, `src/test/attendance.test.tsx`, `e2e/fiel
 `e2e/attendance.spec.ts`, `progress.md`.
 
 Back to [[index]].
+
+## Group F2 term texts (2026-11-16)
+
+- The plan drawer «Yeni iş qeydi» (F2c `1b86a3b`) and the complete dialog with its machine, water, dose, PHI, re-entry
+  and piece blocks (F2d `8cfecbc`) name the record orchard's own term with no case ending (Q128, Q152 b «bu T sahəsinə»).
+- Gate G-4 fix `e066c18`: the «Bütün T · n cərgə» full-size button wraps, so a long free-text term stays inside the
+  dialog at 390.
+- Inventories (complete) in repo `docs/inventory/`: `fieldwork-term-plan-f2c.md`, `fieldwork-term-complete-f2d.md`. Gate `docs/inventory/gates/term-f2.md` (one group gate, see [[log]]).

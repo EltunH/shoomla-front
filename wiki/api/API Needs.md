@@ -409,3 +409,12 @@ readers follow owner Q131 b: a type only for the roles that read its module, oth
   «blok arası boşluq …»; P:13107, P:13116-13117); the mock `src/mocks/parcelNotes.ts` still writes «seksiya».
 - AN-144 / AN-175: the kvartal column header is the orchard's level-2 term («Kvartal» when unnamed or for «Bütün
   bağlar»). Full rows in repo `docs/API_NEEDS.md`.
+
+## 2026-11-16 S3 group F2: term texts in the other modules
+
+- AN-192 (owner Q147 b, mocked for Ziyan): `farmId` on Ziyan rows, Maya overview parcels and Maya explain lines, so
+  each line names its own orchard's level-2 term under «Bütün bağlar». The «Sahədə işlək» field rows already carry it
+  (AN-87); the stock orphan tip reads it (gate G-7).
+- AN-193 (owner Q148 a, not mocked): server-written names with the orchard term instead of a literal «Kvartal» (stock
+  place lines, field loss description, Ziyan `object`, expense record / group lines, Maya parcel names). Full rows in
+  repo `docs/API_NEEDS.md`.

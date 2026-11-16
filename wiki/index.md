@@ -10,10 +10,11 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
-**Latest (2026-11-16, session 33): group F2 term texts built, gate next.** The Q128 orchard-term rule (no case ending,
-own orchard term) on the 133 literal «kvartal» / «seksiya» texts of Əkmələr, Sahə işləri, Materiallar and Maliyyə
-(Ziyan, Məsrəf, Sərmayə, Maya), eight slices F2a .. F2g2; owner answers Q146 .. Q159 (Q147 b `farmId` on Ziyan / Maya
-lines, AN-192; Q152 b). NEXT: e2e, one group gate `term-f2`, push, ingest; see repo `progress.md` «RESUME HERE».
+**Latest (2026-11-16, session 34): group F2 term texts COMPLETE.** The Q128 orchard-term rule on the 133 literal
+«kvartal» / «seksiya» texts of Əkmələr, Sahə işləri, Materiallar and Maliyyə, eight slices F2a .. F2g2 ([[Plantings and
+Seasons]], [[Field Work]], [[Materials and Stock]], [[Finance]]; AN-192, AN-193). Gate term-f2: round 1 33 min, round 2
+pass 13 min. NEXT: the owner picks the next group: the import trio (AR-16, M-04, FW-14) or the Q139 a finance mock
+scope; see repo `progress.md` «RESUME HERE».
 
 **Latest (2026-11-15, session 32): group RP registry parties COMPLETE.** Party detail related records and «Mənbə», the
 delete dialog's blocked / warn / free states from the live ledger, and the «Bütün bağlar» merged read-only lists

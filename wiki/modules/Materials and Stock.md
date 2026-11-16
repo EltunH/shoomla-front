@@ -255,3 +255,12 @@ Purchase / stock / disposal response field names (no `openapi.json`); R-53 cash 
 
 Iteration 2 is done. Left: the V2 machinery mirror behind the Texnika / Aqreqat cards, then iteration 3 (spec 8.3).
 Current work is Finance: see [[Finance]] «Next». Source: repo `task_plan.md` phases 16-17.
+
+## Group F2 term texts (2026-11-16)
+
+- Anbar foot note, orphan place tip and return text, the kvartal detail field materials and its «Yararsız» dialog, the
+  row card material share (F2e `6a270c2`) name the orchard's own term. Under «Bütün bağlar» the foot note keeps the base
+  term (Q137 a); the orphan tip takes its field row's own orchard (gate G-7, Q147 b, fix `e066c18`).
+- Server-written names («… · 4-cü kvartal», «Kvartaldan yararsız — …») still carry the literal word: AN-193
+  ([[API Needs]]).
+- Inventories (complete) in repo `docs/inventory/`: `materials-term-writeoff-f2e.md`. Gate `docs/inventory/gates/term-f2.md` (one group gate, see [[log]]).
