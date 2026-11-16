@@ -53,6 +53,20 @@
 
 ## RESUME HERE (next session)
 
+SESSION 33 END (2026-11-16): group F2 step 3 COMPLETE, gate next. Owner answers `docs/questions/term-f2.md`: Q147 b,
+Q152 b, rest default (an untouched default = accepted, owner's words). Built, each by a worker-deep agent with tests
+seen red first and its own live run at 1280 / 390 (`scripts/parity/s3-f2/out/term-app-f2*-*.txt`): F2a `4f1c036`, F2b
+`e75e595`, F2c `1b86a3b`, F2d `8cfecbc`, F2e `6a270c2` (AN-192 `farmId` on Ziyan / Maya lines, AN-193 server names with
+the term, `TERM` upper-case var), F2f `5408d18`, F2g1 `d38a81c` (P:1662 hint added, Q158 a), F2g2 `5d44db0`. Q160 closed
+by Q159 a (`2fe9716`). Dev server rule `b1b77a6` (Claude uses `npx vite`, never `npm run dev`). NEXT: one `npm run e2e`
+by hand (or the pre-push run), then ONE group gate `docs/inventory/gates/term-f2.md` over the 8 drafts (2 rounds max,
+measure wall time), closeout, move the drafts to `docs/inventory/` complete, push, wiki ingest, report. Gate notes to
+pass on: `LossDialog.tsx:57` / `SeasonsPanel.tsx:183` still call `useParcelLabel()` without the record's orchard
+(«Bütün bağlar» Şamaxı record); en Şamaxı list React duplicate-key warning (`prd-f2-uzum`), likely older; F2d «Bütün …
+ölçüsü» button is `whitespace-nowrap` (long free-text term at 390 not measured); F2e en «CHOSEN {{TERM}}» upper case
+(lead call under Q155 b); F2g2 average bar takes the picked kvartal's orchard term (lead call under Q147 b); no
+before-change box measurements were taken.
+
 SESSION 33 (2026-11-16): owner picked group F2 (Q138 a term rule for the 133 literal «kvartal» / «seksiya» texts left
 after F1) over the import trio. Step 1: seven slices F2a .. F2g (`task_plan.md` Phase S), drafts in
 `docs/inventory/drafts/*-f2?.md`, prototype live runs `scripts/parity/s3-f2/out/`, key usage

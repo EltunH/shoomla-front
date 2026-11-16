@@ -650,7 +650,7 @@ registry-detail-rp1.md`, `registry-delete-rp2.md`, `registry-allfarms-rp3.md`, l
        `materials-term-writeoff-f2e.md`; F2f expense + capex `finance-term-expense-f2f.md`; F2g Maya `finance-term-maya-f2g.md`.
        Step 1 (inventories + prototype live runs `scripts/parity/s3-f2/out/`): Status: complete (session 33, eight drafts,
        F2g split into f2g1 / f2g2, 154 rows, no row errors). Step 2 question file `docs/questions/term-f2.md` (Q146 .. Q159 + Q145):
-       answered 2026-11-16 (Q147 b, Q152 b, the rest default). Step 3 build F2a .. F2g2: next. Step 4 gate `docs/inventory/gates/term-f2.md`: pending.
+       answered 2026-11-16 (Q147 b, Q152 b, the rest default). Step 3 build: complete 2026-11-16 (F2a `4f1c036`, F2b `e75e595`, F2c `1b86a3b`, F2d `8cfecbc`, F2e `6a270c2`, F2f `5408d18`, F2g1 `d38a81c`, F2g2 `5d44db0`). Step 4: next (e2e, gate, push, ingest). Step 4 gate `docs/inventory/gates/term-f2.md`: pending.
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 
