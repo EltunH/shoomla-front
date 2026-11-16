@@ -5,6 +5,10 @@ Yazılıb: 2026-11-16, sessiya 33 («Group run order», repo `CLAUDE.md`). Cavab
 Necə cavablamalı: hər sualın altındakı «Cavab:» sətrinə hərf (a / b / c) və ya öz sözlərinizi yazın. Boş qalan sətir =
 default qəbul olunur.
 
+Nəticə (2026-11-16, sahib «cavabladim»; «Cavab:» sətirləri boş, iki sualın defaultu sahib tərəfindən dəyişdirilib):
+Q147 b, Q152 b; qalanları default: Q146 c, Q148 a, Q149 a, Q150 a, Q151 a, Q153 a, Q154 a, Q155 b, Q156 a, Q157 a,
+Q158 a, Q159 a, Q145 a.
+
 Prototip = `sources/agri FMS.dc.html`, «P:sətir» onun sətir nömrəsidir. Canlı ölçmələr sizin 03.11 datanızla (Sahib,
 Quba Bağı, «Bütün bağlar»), iki rejimdə: əsas terminlər və «Parsel / Blok» (yalnız səhifənin yaddaşında, faylınıza heç nə
 yazılmayıb): `scripts/parity/s3-f2/out/term-proto-*.txt`, 1280 və 390.
@@ -66,7 +70,7 @@ Hər mətnin bu günkü və təklif olunan forması (az / en) inventarın «elem
 - Prototip: bir termin bütün istifadəçi üçün (P:8829).
 - Seçimlər: a) bu ekranlarda «Bütün bağlar»da əsas termin, bir bağ seçiləndə onun termini (Q137 a); b) backend hər
   sətirə `farmId` versin (yeni API ehtiyacı), mətn sətrin öz bağının terminini götürsün.
-- Default: a.
+- Default: b.
 - Cavab:
 
 ### Q148 - Serverdən gələn adlarda hərfi «Kvartal»
@@ -113,7 +117,7 @@ Hər mətnin bu günkü və təklif olunan forması (az / en) inventarın «elem
 - Kontekst: «… {tarix}-də bu kvartala vurulub …» yönlük halıdır.
 - Prototip: P:15036, P:15047 hərfi.
 - Seçimlər: a) «bu T üzrə vurulub»; b) «bu T sahəsinə vurulub» (şəkilçi «sahə» sözünə keçir).
-- Default: a.
+- Default: b.
 - Cavab:
 
 ### Q153 - Yanacaq sətri

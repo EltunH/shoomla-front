@@ -1378,3 +1378,14 @@ proto|app [width]`).
   switched-off party says «Aktiv» (live measure of the gate); the app says «Deaktiv», as the party's real status and as
   the orchard view. Choices: a) keep «Deaktiv» (the true status); b) «Aktiv» as the prototype. Default: a (built). Row:
   inventory registry-allfarms-rp3 I-14.
+
+## Group F2 term texts (2026-11-16, session 33): question file `docs/questions/term-f2.md`
+
+- Q146 .. Q159 asked there in Azerbaijani (context, P:line, choices, default). ANSWERED 2026-11-16 (owner «cavabladim»:
+  empty answer lines, the owner changed two defaults in the file): Q147 b (the backend sends `farmId` on Maya overview
+  parcels, Maya explain lines and Ziyan rows; their texts take the line's own orchard term: new API need), Q152 b (PHI /
+  re-entry «bu T sahəsinə vurulub»); the rest default: Q146 c (Əkmələr «Bütün bağlar»: every record its own orchard
+  term, title, rows and card), Q148 a (server-made names with a literal «Kvartal»: API note only, mock unchanged), Q149 a
+  (en «Tc: {{count}}», no plural), Q150 a («T siyahısı»), Q151 a, Q153 a, Q154 a, Q155 b (upper-case term in the
+  upper-case Ziyan text), Q156 a, Q157 a, Q158 a (add the P:1662 hint in F2g1), Q159 a (all other proposals as in the
+  inventories). Q145 a (keep «Deaktiv»).
