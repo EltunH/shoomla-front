@@ -58,8 +58,7 @@ Q152 b, rest default (an untouched default = accepted, owner's words). Built, ea
 seen red first and its own live run at 1280 / 390 (`scripts/parity/s3-f2/out/term-app-f2*-*.txt`): F2a `4f1c036`, F2b
 `e75e595`, F2c `1b86a3b`, F2d `8cfecbc`, F2e `6a270c2` (AN-192 `farmId` on Ziyan / Maya lines, AN-193 server names with
 the term, `TERM` upper-case var), F2f `5408d18`, F2g1 `d38a81c` (P:1662 hint added, Q158 a), F2g2 `5d44db0`. Q160 closed
-by Q159 a (`2fe9716`). Dev server rule `b1b77a6` (Claude uses `npx vite`, never `npm run dev`). NEXT: one `npm run e2e`
-by hand (or the pre-push run), then ONE group gate `docs/inventory/gates/term-f2.md` over the 8 drafts (2 rounds max,
+by Q159 a (`2fe9716`). Dev server rule `b1b77a6` (Claude uses `npx vite`, never `npm run dev`). Pushed `abf1e9d` (pre-push verify 1580/1580, e2e 42/42; flaky `landKpiNarrow` test fixed: wait for the value). NEXT: ONE group gate `docs/inventory/gates/term-f2.md` over the 8 drafts (2 rounds max,
 measure wall time), closeout, move the drafts to `docs/inventory/` complete, push, wiki ingest, report. Gate notes to
 pass on: `LossDialog.tsx:57` / `SeasonsPanel.tsx:183` still call `useParcelLabel()` without the record's orchard
 («Bütün bağlar» Şamaxı record); en Şamaxı list React duplicate-key warning (`prd-f2-uzum`), likely older; F2d «Bütün …
