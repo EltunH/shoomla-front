@@ -77,11 +77,11 @@ describe('Materiallar › Anbar (I-1 .. I-3, I-22)', () => {
     );
   });
 
-  test('«Bütün bağlar» (sahib@ over Quba + Şamaxı): the foot note keeps the base term (Q137 a)', async () => {
+  test('«Bütün bağlar» (sahib@ over Quba + Şamaxı): base foot note (Q137 a), each orphan tip in its row orchard term (gate G-7, Q147 b)', async () => {
     addShamakhiOrphan();
     const { user } = openStock(ALL_FARMS);
     expect(await screen.findByText(FOOT('kvartal'))).toBeVisible();
-    // The orphans of Quba f1k1 and Şamaxı f2k4 (one «Anker» row each): the mixed list keeps the base place tip.
+    // The orphans of Quba f1k1 and Şamaxı f2k4 (one «Anker» row each): each tip names its own orchard's term.
     const group = within(
       screen
         .getByRole('heading', { name: t('materials.stock.states.IN_FIELD.label') })
@@ -89,10 +89,11 @@ describe('Materiallar › Anbar (I-1 .. I-3, I-22)', () => {
     );
     for (const row of await group.findAllByRole('button', { name: /^Anker/ }))
       await user.click(row);
-    expect(group.getAllByText(t('materials.stock.orphan.placeChip'))).toHaveLength(2);
-    for (const chip of group.getAllByText(t('materials.stock.orphan.placeChip'))) {
-      expect(chip.getAttribute('title')).toMatch(/^Kvartal redaktəsində cərgə sayı azaldılıb/);
-    }
+    const tips = group
+      .getAllByText(t('materials.stock.orphan.placeChip'))
+      .map((chip) => chip.getAttribute('title')?.split(' ')[0])
+      .sort();
+    expect(tips).toEqual(['Kvartal', 'Parsel']);
   });
 });
 

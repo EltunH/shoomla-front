@@ -1045,7 +1045,7 @@ export function CompleteDialog({
                         },
                       )
                     }
-                    className="flex min-h-11 flex-[1_0_auto] items-center justify-center gap-1.5 rounded-[9px] border border-brand-200 bg-brand-50 px-[14px] text-compact font-bold whitespace-nowrap text-brand-700 hover:brightness-[0.98]"
+                    className="flex min-h-11 min-w-0 flex-[1_1_auto] items-center justify-center gap-1.5 rounded-[9px] border border-brand-200 bg-brand-50 px-[14px] text-center text-compact font-bold text-brand-700 hover:brightness-[0.98]"
                   >
                     <Maximize aria-hidden className="size-[14px]" />
                     {t(`fieldWork.complete.fillFull.${fullSize.scope}`, {

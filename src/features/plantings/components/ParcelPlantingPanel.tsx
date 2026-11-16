@@ -400,7 +400,7 @@ export function ParcelPlantingPanel({
         <button
           type="button"
           onClick={onClose}
-          className="min-h-11 flex-none pe-1.5 text-body font-bold text-info md:hidden"
+          className="min-h-11 max-w-[40%] shrink-0 pe-1.5 text-start text-body font-bold break-words text-info md:hidden"
         >
           {t('plantings.panel.back', listTerms)}
         </button>

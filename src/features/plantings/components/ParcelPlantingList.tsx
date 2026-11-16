@@ -107,6 +107,8 @@ export function ParcelGroups({
     .sort(
       (a, b) =>
         a.product.localeCompare(b.product, 'az') ||
+        // Names still loading: keep each product's rows together, so groups stay one per product.
+        a.parcel.productId.localeCompare(b.parcel.productId) ||
         a.label.localeCompare(b.label, 'az', { numeric: true }),
     );
   // Group consecutive rows of one product.

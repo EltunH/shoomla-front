@@ -180,7 +180,7 @@ function ParcelMaturity({
 }) {
   const { t } = useTranslation();
   const terms = termVars(useTerm(farmId));
-  const parcelLabel = useParcelLabel();
+  const parcelLabel = useParcelLabel(farmId);
   const productName = useProductName(farmId);
   const setMaturity = useSetMaturityMutation(farmId);
   const [isOpen, setOpen] = useState(false);

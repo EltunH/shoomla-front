@@ -1,10 +1,13 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
+import { delay, http } from 'msw';
 import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { FARM_SETTINGS } from '@/mocks/fixtures';
+import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
+import { server } from './server';
 
 // S3 F2a (inventory docs/inventory/drafts/plantings-term-list-f2a.md, owner Q128 / Q138 a / Q146 c / Q149 a / Q150 a /
 // Q159 a): the «Əkmələr» list, panel, card, KPI, close-check, delete-block and shell search texts carry the orchard's
@@ -140,6 +143,50 @@ test('«Bütün bağlar»: base list texts; Şamaxı rows, panel title and card 
     expect(screen.queryByRole('region', { name: 'Quba Bağı · Alma' })).not.toBeInTheDocument(),
   );
   expect(screen.getByRole('region', { name: 'Şamaxı Bağı · Alma' })).toBeInTheDocument();
+});
+
+test('gate G-1: «Bütün bağlar» Sezonlar panel, a Şamaxı season block lists its rows as «parsel» (Q146 c)', async () => {
+  const { user } = await openPlantings(ALL_FARMS);
+  await user.click(await screen.findByRole('button', { name: i18n.t('plantings.season.manage') }));
+  const seasons = await screen.findByRole('region', {
+    name: i18n.t('plantings.season.panelTitle'),
+  });
+  const [toggle] = await within(seasons).findAllByRole('button', { name: /^▸ Parsel: 2/ });
+  await user.click(toggle!);
+  expect(await within(seasons).findByText(/^(Üzüm|Alma) · 1-ci parsel$/)).toBeInTheDocument();
+  expect(within(seasons).queryByText(/^(Üzüm|Alma) · 1-ci kvartal$/)).not.toBeInTheDocument();
+});
+
+test('gate G-5: the phone back button may wrap, so a long free-text term does not squeeze the title', async () => {
+  await withF1Terms('Cənub yamacındakı meyvə sahəsi', 'Zolaq', async () => {
+    useFarmScopeStore.setState({ selection: 'f1' });
+    signInAs('sahib@shoomla.az');
+    renderApp(`${MODULE_PATHS.plantings}?parcel=f1k1`);
+    const back = await screen.findByRole('button', {
+      name: '‹ Cənub yamacındakı meyvə sahəsi siyahısı',
+    });
+    expect(back).not.toHaveClass('flex-none');
+    expect(back).toHaveClass('max-w-[40%]');
+  });
+});
+
+test('gate G-3: while the product names load, rows of two products are not split into same-key groups', async () => {
+  const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+  server.use(
+    // Falls through to the seed handler after the delay.
+    http.get(`${env.apiBaseUrl}/v1/products`, async () => {
+      await delay(400);
+    }),
+  );
+  try {
+    useFarmScopeStore.setState({ selection: 'f2' });
+    signInAs('sahib@shoomla.az');
+    renderApp(MODULE_PATHS.plantings);
+    await screen.findAllByRole('button', { name: /parsel$/ });
+    expect(errors.mock.calls.flat().join(' ')).not.toMatch(/same key/);
+  } finally {
+    errors.mockRestore();
+  }
 });
 
 test('en: Şamaxı reads «Parsel list», «Parsel: N», «No Parsel found.», «Blok 1 only»', async () => {

@@ -22,6 +22,8 @@ export type StockMaterialRow = {
   name: string;
   /** «Bütün bağlar» only (AN-92). */
   farmName: string | null;
+  /** Field rows: the row's orchard, for its term (owner Q147 b). */
+  farmId?: string;
   total: string;
   lines: StockLine[];
   /** A place points to rows the kvartal no longer has: chip «diqqət» (P:2983). */
@@ -112,8 +114,8 @@ const PILL =
  */
 function MaterialRow({ row, isOpen, onToggle, actions, onOrphan }: MaterialRowProps) {
   const { t } = useTranslation();
-  // The selected orchard's term, the base one under «Bütün bağlar» (owner Q128 / Q137 a).
-  const terms = termVars(useTerm());
+  // The row's own orchard term under «Bütün bağlar» (owner Q147 b, AN-192), else the selected orchard's (Q128).
+  const terms = termVars(useTerm(row.farmId ?? undefined));
   const id = useId();
   return (
     <div>

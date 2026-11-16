@@ -339,3 +339,10 @@ test('I-20 en: Şamaxı reads the term as typed', async () => {
     await i18n.changeLanguage('az');
   }
 });
+
+test('gate G-4: the full-size button wraps a long free-text term instead of running past the dialog', async () => {
+  const { dialog } = await openComplete('f1', 'Sİ-011');
+  const full = await within(dialog).findByRole('button', { name: /^Bütün kvartal · 40 cərgə$/ });
+  expect(full).not.toHaveClass('whitespace-nowrap');
+  expect(full).toHaveClass('min-w-0');
+});

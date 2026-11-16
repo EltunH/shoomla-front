@@ -262,6 +262,7 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
           id: row.id,
           name: row.name,
           farmName: row.farmName ?? null,
+          farmId: row.farmId,
           total: formatQuantity(row.quantityMilli, row.unit),
           isOrphan: row.isOrphan,
           lines: row.places.map((place, index) => ({
