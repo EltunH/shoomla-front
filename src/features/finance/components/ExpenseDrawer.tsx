@@ -2,7 +2,7 @@ import { CalendarX } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
-import { useWriteErrorText } from '@/features/farm-scope';
+import { termVars, useTerm, useWriteErrorText } from '@/features/farm-scope';
 import {
   QEPIK_PER_MANAT,
   toScaled,
@@ -189,7 +189,9 @@ export function ExpenseDrawer({
   const parcels = useActiveParcels(farmId);
   const archivedParcels = useArchivedParcels(farmId);
   const plantings = usePlantingsByParcel(farmId);
-  const parcelLabel = useParcelLabel();
+  // The form's own orchard names the parcels and the texts, also under «Bütün bağlar» (owner Q128, F2f I-18 / I-19).
+  const parcelLabel = useParcelLabel(farmId || undefined);
+  const terms = termVars(useTerm(farmId || undefined));
   const productName = useProductName(farmId);
   const openLots = useStorageLotsQuery(farmId, OPEN_LOTS);
   // Another farm's lots must not stand in while this farm's are read.
@@ -328,6 +330,7 @@ export function ExpenseDrawer({
           {
             value: GROUP_ALL,
             label: t('finance.capexForm.objectAll', {
+              ...terms,
               farm: farmName(farmId),
               count: everyParcel.length,
             }),
@@ -337,6 +340,7 @@ export function ExpenseDrawer({
     ...productIds.map((id) => ({
       value: `${GROUP_PREFIX}${id}`,
       label: t('finance.capexForm.objectProduct', {
+        ...terms,
         product: productName(id),
         count: membersOf(`${GROUP_PREFIX}${id}`).length,
       }),
@@ -378,7 +382,7 @@ export function ExpenseDrawer({
                 ? t('finance.expenseForm.errors.party')
                 : t('finance.expenseForm.partyNeeded')
               : field === 'lines'
-                ? t('finance.expenseForm.errors.lines')
+                ? t('finance.expenseForm.errors.lines', terms)
                 : field === 'machine'
                   ? t('finance.expenseForm.errors.machine')
                   : field === 'shipments'
@@ -465,7 +469,7 @@ export function ExpenseDrawer({
       onOpenChange={(open) => !open && !inFlight.pending && !quickSupplier.isPending && onClose()}
       width="wide"
       title={t('finance.expenseForm.title')}
-      description={t('finance.expenseForm.subtitle')}
+      description={t('finance.expenseForm.subtitle', terms)}
       footer={
         <>
           <Button
@@ -622,11 +626,16 @@ export function ExpenseDrawer({
                   }}
                   className={cn(SEG, isSplit === split ? SEG_ON : SEG_OFF)}
                 >
-                  {t(split ? 'finance.expenseForm.scopeSplit' : 'finance.expenseForm.scopeFarm')}
+                  {t(
+                    split ? 'finance.expenseForm.scopeSplit' : 'finance.expenseForm.scopeFarm',
+                    terms,
+                  )}
                 </button>
               ))}
             </div>
-            <p className="mt-1.5 text-badge text-subtle">{t('finance.expenseForm.scopeNote')}</p>
+            <p className="mt-1.5 text-badge text-subtle">
+              {t('finance.expenseForm.scopeNote', terms)}
+            </p>
           </div>
         )}
 
@@ -668,14 +677,14 @@ export function ExpenseDrawer({
                   <div className="flex items-center gap-[9px]">
                     <div className="min-w-0 flex-1">
                       <SearchSelect
-                        aria-label={t('finance.expenseForm.lineParcel', { n })}
+                        aria-label={t('finance.expenseForm.lineParcel', { ...terms, n })}
                         options={parcelOptions}
                         value={line.parcelId}
                         onChange={(id) =>
                           updateLine(line.key, { parcelId: id, varietyId: '', rows: '' })
                         }
-                        placeholder={t('finance.expenseForm.parcelPlaceholder')}
-                        emptyText={t('finance.expenseForm.noParcel')}
+                        placeholder={t('finance.expenseForm.parcelPlaceholder', terms)}
+                        emptyText={t('finance.expenseForm.noParcel', terms)}
                         inputClassName={LINE_INPUT}
                       />
                     </div>
@@ -721,7 +730,7 @@ export function ExpenseDrawer({
                     )}
                     {isGroup(line.parcelId) ? (
                       <p className="min-w-0 flex-1 text-badge text-subtle">
-                        {t('finance.expenseForm.groupHint')}
+                        {t('finance.expenseForm.groupHint', terms)}
                       </p>
                     ) : (
                       <Input
@@ -735,12 +744,13 @@ export function ExpenseDrawer({
                   </div>
                   {problem?.rowsInvalid && (
                     <p className="text-badge font-semibold text-danger">
-                      {t('finance.expenseForm.rowsInvalid')}
+                      {t('finance.expenseForm.rowsInvalid', terms)}
                     </p>
                   )}
                   {problem && problem.missingRows.length > 0 && (
                     <p className="text-badge font-semibold text-danger">
                       {t('finance.expenseForm.missingRows', {
+                        ...terms,
                         variety: plantings.varietyName(line.varietyId),
                         // Up to eight rows, then «…» (P:15556).
                         rows:
@@ -757,7 +767,7 @@ export function ExpenseDrawer({
               onClick={() => setLines((current) => [...current, newLine()])}
               className="rounded-[10px] border border-dashed border-disabled bg-surface p-[10px] text-compact font-semibold text-ink-3 hover:bg-canvas"
             >
-              {t('finance.expenseForm.addLine')}
+              {t('finance.expenseForm.addLine', terms)}
             </button>
             <div className="flex items-center justify-between rounded-[10px] border border-brand-100 bg-brand-50 px-[13px] py-[10px]">
               <span className="text-label font-bold text-brand-700">
@@ -793,6 +803,7 @@ export function ExpenseDrawer({
         {isLot && (
           <LotLinks
             ids={lotIds}
+            terms={terms}
             open={lotRows}
             openAnswered={lotsAnswered}
             shares={shown?.lots}

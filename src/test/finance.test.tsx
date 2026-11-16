@@ -1845,9 +1845,11 @@ test('Məsrəf drawer: a split sends the lines, CƏMİ and the row checks are th
   const sent = captureBodies('/v1/finance/events');
   try {
     const { user, drawer } = await openExpenseDrawer();
-    await user.click(drawer.getByRole('button', { name: t('finance.expenseForm.scopeSplit') }));
+    await user.click(
+      drawer.getByRole('button', { name: t('finance.expenseForm.scopeSplit', BASE_TERMS) }),
+    );
     const line = (key: 'lineParcel' | 'lineAmount' | 'lineVariety' | 'lineRows', n: number) =>
-      t(`finance.expenseForm.${key}`, { n });
+      t(`finance.expenseForm.${key}`, { ...BASE_TERMS, n });
     await pick(
       user,
       drawer.getByRole('combobox', { name: line('lineParcel', 1) }),
@@ -1859,15 +1861,21 @@ test('Məsrəf drawer: a split sends the lines, CƏMİ and the row checks are th
     await user.type(drawer.getByRole('textbox', { name: line('lineRows', 1) }), '40-46');
     expect(
       await drawer.findByText(
-        t('finance.expenseForm.missingRows', { variety: 'Gala', rows: '40, 41, 42, 43, 44' }),
+        t('finance.expenseForm.missingRows', {
+          ...BASE_TERMS,
+          variety: 'Gala',
+          rows: '40, 41, 42, 43, 44',
+        }),
       ),
     ).toBeVisible();
     await user.clear(drawer.getByRole('textbox', { name: line('lineRows', 1) }));
     await user.type(drawer.getByRole('textbox', { name: line('lineRows', 1) }), '45-99');
-    expect(await drawer.findByText(t('finance.expenseForm.rowsInvalid'))).toBeVisible();
+    expect(await drawer.findByText(t('finance.expenseForm.rowsInvalid', BASE_TERMS))).toBeVisible();
     await user.clear(drawer.getByRole('textbox', { name: line('lineRows', 1) }));
     await user.type(drawer.getByRole('textbox', { name: line('lineRows', 1) }), '45-60');
-    await user.click(drawer.getByRole('button', { name: t('finance.expenseForm.addLine') }));
+    await user.click(
+      drawer.getByRole('button', { name: t('finance.expenseForm.addLine', BASE_TERMS) }),
+    );
     await pick(
       user,
       drawer.getByRole('combobox', { name: line('lineParcel', 2) }),
@@ -1876,7 +1884,7 @@ test('Məsrəf drawer: a split sends the lines, CƏMİ and the row checks are th
     await user.type(drawer.getByRole('textbox', { name: line('lineAmount', 2) }), '200');
     expect(await drawer.findByText(money(50_000))).toBeVisible();
     await waitFor(() =>
-      expect(drawer.queryByText(t('finance.expenseForm.rowsInvalid'))).toBeNull(),
+      expect(drawer.queryByText(t('finance.expenseForm.rowsInvalid', BASE_TERMS))).toBeNull(),
     );
 
     // «Veriləcək»: the party is required and nobody pays now.
@@ -2148,7 +2156,7 @@ test('Sərmayə drawer: capex categories only, no «Köhnə qeyd», owed needs a
   expect(await drawer.findByRole('option', { name: 'Tikili' })).toBeVisible();
   expect(drawer.queryByRole('option', { name: 'Kommunal' })).toBeNull();
   await pick(/^Kateqoriya/, 'Tikili', /^Tikili$/);
-  await pick(/^Obyekt/, 'Alma', /^Alma bağı — bütün kvartallar/);
+  await pick(/^Obyekt/, 'Alma', /^Alma bağı — Kvartal: hamısı/);
   await user.type(drawer.getByRole('textbox', { name: /^Məbləğ/ }), '1500');
   await user.click(drawer.getByRole('button', { name: t('finance.expenseForm.pay.OWED') }));
   await pick(/^Tapşırıq verən/, 'Elşən', /^Elşən Quliyev$/);
@@ -4237,7 +4245,7 @@ test('lot card «+ Xərc əlavə et»: the Məsrəf drawer links the lot, a seco
     '100',
   );
   await user.click(drawer.getByRole('button', { name: t('finance.expenseForm.pay.RETRO') }));
-  expect(await drawer.findByText(t('finance.expenseForm.lotHint'))).toBeVisible();
+  expect(await drawer.findByText(t('finance.expenseForm.lotHint', BASE_TERMS))).toBeVisible();
   await user.selectOptions(
     drawer.getByRole('combobox', { name: t('finance.expenseForm.lotAdd') }),
     'lot-002',
@@ -4267,7 +4275,9 @@ test('Məsrəf drawer «Lota bağla»: picks an open lot, hides the split; a lot
   const { user, drawer } = await openExpenseDrawer();
   const machine = () => drawer.getByLabelText(new RegExp(t('finance.expenseForm.machine')));
   await user.selectOptions(await waitFor(machine), 'mc-f1-mtz82');
-  await user.click(drawer.getByRole('button', { name: t('finance.expenseForm.scopeSplit') }));
+  await user.click(
+    drawer.getByRole('button', { name: t('finance.expenseForm.scopeSplit', BASE_TERMS) }),
+  );
   await user.selectOptions(
     await drawer.findByRole('combobox', {
       name: (name) => name.startsWith(t('finance.expenseForm.lotEntry')),
@@ -4278,7 +4288,9 @@ test('Məsrəf drawer «Lota bağla»: picks an open lot, hides the split; a lot
   expect(drawer.queryByLabelText(new RegExp(t('finance.expenseForm.machine')))).toBeNull();
   expect(drawer.getByText(t('finance.expenseForm.lotTitle'))).toBeVisible();
   expect(drawer.queryByText(t('finance.expenseForm.scope'))).toBeNull();
-  expect(drawer.queryByRole('button', { name: t('finance.expenseForm.addLine') })).toBeNull();
+  expect(
+    drawer.queryByRole('button', { name: t('finance.expenseForm.addLine', BASE_TERMS) }),
+  ).toBeNull();
   await user.type(
     drawer.getByRole('textbox', {
       name: (name) => name.startsWith(t('finance.expenseForm.amount')),

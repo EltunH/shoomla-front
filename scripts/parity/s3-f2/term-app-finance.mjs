@@ -214,4 +214,127 @@ if (slice === 'f2e') {
   await page.context().close();
 }
 
+// ---- F2f ----
+
+const opexReady = (page) => page.getByRole('button', { name: 'Yeni məsrəf' });
+async function openExpense(page, farm) {
+  await opexReady(page).click();
+  const drawer = page.getByRole('dialog', { name: 'Yeni məsrəf' });
+  await drawer.waitFor();
+  if (farm) await drawer.getByRole('combobox', { name: /^Bağ/ }).selectOption({ label: farm });
+  await page.waitForLoadState('networkidle');
+  await settle(page);
+  return drawer;
+}
+const subtitleOf = (drawer) =>
+  drawer.evaluate((e) => document.getElementById(e.getAttribute('aria-describedby'))?.textContent.trim());
+
+async function expenseTexts(page, tag, farm, full) {
+  const drawer = await openExpense(page, farm);
+  say(`${tag} I-1 subtitle`, await subtitleOf(drawer));
+  const scope = drawer.getByRole('button', { name: /üzrə bölgü$/ });
+  say(`${tag} I-2 scope`, await textOf(scope));
+  await scope.click();
+  say(`${tag} I-3 scope note`, await textOf(drawer.getByText(/üzrə yazılan xərc sort mayasına gedir/)));
+  if (!full) return drawer;
+  // The term picker is the line's first combobox (the variety picker follows it).
+  const box = drawer.getByRole('combobox', { name: /— sətir 1$/ }).first();
+  say(`${tag} I-7 line aria`, await box.getAttribute('aria-label'));
+  say(`${tag} I-4 placeholder`, await textOf(box));
+  await box.click();
+  const list = box.locator('xpath=..').getByRole('option');
+  await list.first().waitFor();
+  say(`${tag} I-15/I-16/I-18 options`, await list.allTextContents());
+  await box.fill('zzzz');
+  const none = box.locator('xpath=..').getByText(/^Uyğun .+ tapılmadı\.$/);
+  say(`${tag} I-5 no match`, await textOf(none));
+  await box.fill('');
+  await list.filter({ hasText: /— .+: hamısı \(\d+\)$/ }).first().click();
+  say(`${tag} I-6 group hint`, await textOf(drawer.getByText(/^Qrupdakı hər .+ üzrə —/)));
+  say(`${tag} I-10 add line`, await textOf(drawer.getByRole('button', { name: /^\+ .+ əlavə et$/ })));
+  await box.click();
+  await list.filter({ hasText: /· 2-ci/ }).first().click();
+  await drawer.getByRole('textbox', { name: 'Məbləğ — sətir 1' }).fill('300');
+  await drawer.getByRole('textbox', { name: 'Cərgə — sətir 1' }).fill('1-999');
+  const invalid = drawer.getByText(/^Cərgə intervalı xətalıdır/);
+  await invalid.waitFor();
+  say(`${tag} I-8 rows invalid`, await textOf(invalid));
+  say(`${tag} term scan (drawer)`, await termWords(drawer));
+  say(`${tag} overflowX`, await overflow(page));
+  return drawer;
+}
+
+async function lotHint(page, tag) {
+  const drawer = await openExpense(page);
+  await drawer.getByRole('combobox', { name: /^Lota bağla/ }).selectOption('lot-002');
+  const hint = drawer.getByText(/^Bu xərc LOTUN tam mayasına düşür/);
+  await hint.waitFor();
+  say(`${tag} I-13 lot hint`, await textOf(hint));
+}
+
+async function shipHint(page, tag) {
+  await page.getByRole('button', { name: 'GS-003 — partiya kartını aç' }).click();
+  const card = page.getByRole('dialog', { name: /^GS-003 · / });
+  await card.waitFor();
+  await card.getByRole('button', { name: '+ Xərc əlavə et' }).click();
+  const drawer = page.getByRole('dialog', { name: 'Yeni məsrəf' });
+  await drawer.waitFor();
+  await page.waitForLoadState('networkidle');
+  const hint = drawer.getByText(/^Bu xərc yükün partiya kartına/);
+  await hint.waitFor();
+  say(`${tag} I-12 shipment hint`, await textOf(hint));
+  say(`${tag} overflowX`, await overflow(page));
+}
+
+async function capexTexts(page, tag, farm) {
+  await page.getByRole('button', { name: 'Sərmayə əlavə et' }).click();
+  const drawer = page.getByRole('dialog', { name: 'Yeni sərmayə' });
+  await drawer.waitFor();
+  await drawer.getByRole('combobox', { name: /^Bağ/ }).selectOption({ label: farm });
+  await page.waitForLoadState('networkidle');
+  await settle(page);
+  const object = drawer.getByRole('combobox', { name: /^Obyekt/ });
+  say(`${tag} I-14 object placeholder`, await textOf(object));
+  await object.click();
+  const list = object.locator('xpath=..').getByRole('option');
+  await list.first().waitFor();
+  say(`${tag} I-15/I-16/I-18 options`, await list.allTextContents());
+  await page.keyboard.press('Escape');
+  say(`${tag} I-17 note placeholder`, await textOf(drawer.getByPlaceholder(/^məs\. 3 270 ağac/)));
+  say(`${tag} term scan (drawer)`, await termWords(drawer));
+  say(`${tag} overflowX`, await overflow(page));
+}
+
+if (slice === 'f2f') {
+  const opex = '/finance?tab=opex';
+  let page = await open('f1', opex, opexReady);
+  await expenseTexts(page, 'Quba, Bağ = Quba', null, true);
+  await page.context().close();
+
+  page = await open('f1', opex, opexReady);
+  await expenseTexts(page, 'Quba screen, Bağ = Şamaxı', 'Şamaxı Bağı', true);
+  await page.context().close();
+
+  page = await open('f1', opex, opexReady);
+  await lotHint(page, 'Quba');
+  await page.context().close();
+
+  page = await open('all', opex, opexReady);
+  await expenseTexts(page, 'Bütün bağlar, Bağ = Şamaxı', 'Şamaxı Bağı', false);
+  await page.context().close();
+
+  page = await open('all', '/finance?tab=shipments', (p) => p.getByRole('button', { name: 'GS-003 — partiya kartını aç' }));
+  await shipHint(page, 'Bütün bağlar GS-003 (Şamaxı)');
+  await page.context().close();
+
+  const capex = '/finance?tab=capex';
+  const capexReady = (p) => p.getByRole('button', { name: 'Sərmayə əlavə et' });
+  page = await open('f1', capex, capexReady);
+  await capexTexts(page, 'Quba screen, Sərmayə Bağ = Quba Bağı', 'Quba Bağı');
+  await page.context().close();
+  page = await open('f1', capex, capexReady);
+  await capexTexts(page, 'Quba screen, Sərmayə Bağ = Şamaxı', 'Şamaxı Bağı');
+  await page.context().close();
+}
+
 await browser.close();

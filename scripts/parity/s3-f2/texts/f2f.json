@@ -1,0 +1,142 @@
+{
+  "az": {
+    "finance.expenseForm.subtitle": [
+      "Kvartal bölgüsü maya dəyərinə gedir; «veriləcək» təchizatçı borcu yaradır",
+      "{{Term}} bölgüsü maya dəyərinə gedir; «veriləcək» təchizatçı borcu yaradır"
+    ],
+    "finance.expenseForm.scopeSplit": [
+      "Kvartal üzrə bölgü",
+      "{{Term}} üzrə bölgü"
+    ],
+    "finance.expenseForm.scopeNote": [
+      "Kvartala düşən xərc sort mayasına gedir; kommunal, aylıq işçi kimi ümumi xərclər bağ səviyyəsində qalır.",
+      "{{Term}} üzrə yazılan xərc sort mayasına gedir; kommunal, aylıq işçi kimi ümumi xərclər bağ səviyyəsində qalır."
+    ],
+    "finance.expenseForm.parcelPlaceholder": [
+      "kvartal axtar…",
+      "{{term}} axtar…"
+    ],
+    "finance.expenseForm.noParcel": [
+      "Uyğun kvartal tapılmadı.",
+      "Uyğun {{term}} tapılmadı."
+    ],
+    "finance.expenseForm.groupHint": [
+      "Bütün kvartallara aiddir — sonradan sortlara yığım çəkisi ilə bölünəcək",
+      "Qrupdakı hər {{term}} üzrə — sonradan sortlara yığım çəkisi ilə bölünəcək"
+    ],
+    "finance.expenseForm.lineParcel": [
+      "Kvartal — sətir {{n}}",
+      "{{Term}} — sətir {{n}}"
+    ],
+    "finance.expenseForm.rowsInvalid": [
+      "Cərgə intervalı xətalıdır — «5» və ya «1-15» formatında, kvartalın cərgə sayı daxilində olmalıdır.",
+      "Cərgə intervalı xətalıdır — «5» və ya «1-15» formatında olmalı, {{term}} üzrə cərgə sayını keçməməlidir."
+    ],
+    "finance.expenseForm.missingRows": [
+      "«{{variety}}» bu cərgələrdə yoxdur: {{rows}} — sort ilə cərgə uyğun gəlmir. Cərgə xanasını boş saxlasanız hədəf bütün kvartalda həmin sorta düşər.",
+      "«{{variety}}» bu cərgələrdə yoxdur: {{rows}} — sort ilə cərgə uyğun gəlmir. Cərgə xanasını boş saxlasanız hədəf bütün {{term}} üzrə həmin sorta düşər."
+    ],
+    "finance.expenseForm.addLine": [
+      "+ Kvartal əlavə et",
+      "+ {{Term}} əlavə et"
+    ],
+    "finance.expenseForm.errors.lines": [
+      "Kvartal sətirləri xətalıdır — kvartalı, məbləği və cərgələri yoxlayın.",
+      "{{Term}} sətirləri xətalıdır — hər sətirdə {{term}}, məbləğ və cərgə xanalarını yoxlayın."
+    ],
+    "finance.expenseForm.shipHint": [
+      "Bu xərc yükün partiya kartına (tam mayaya) düşür — SORT-MAYAYA GİRMİR (ikiqat sayılmır; ona görə kvartal bölgüsü də yoxdur). Bir faktura bir neçə yükü örtürsə (məs. soyuducunun aylıq fakturası), aşağıdan digər göndərmələri də bağlayın — məbləğ ÇƏKİYƏ görə bölünəcək.",
+      "Bu xərc yükün partiya kartına (tam mayaya) düşür — SORT-MAYAYA GİRMİR (ikiqat sayılmır; ona görə {{term}} bölgüsü də yoxdur). Bir faktura bir neçə yükü örtürsə (məs. soyuducunun aylıq fakturası), aşağıdan digər göndərmələri də bağlayın — məbləğ ÇƏKİYƏ görə bölünəcək."
+    ],
+    "finance.expenseForm.lotHint": [
+      "Bu xərc LOTUN tam mayasına düşür — SORT-MAYAYA GİRMİR (ikiqat sayılmır); ona görə kvartal bölgüsü də yoxdur. Lot satılanda maya satışa keçir. «Göndərməyə bağla» seçimi GİZLƏDİLDİ — eyni xərc həm lota, həm göndərməyə bağlana bilməz (R-41a).",
+      "Bu xərc LOTUN tam mayasına düşür — SORT-MAYAYA GİRMİR (ikiqat sayılmır); ona görə {{term}} bölgüsü də yoxdur. Lot satılanda maya satışa keçir. «Göndərməyə bağla» seçimi GİZLƏDİLDİ — eyni xərc həm lota, həm göndərməyə bağlana bilməz (R-41a)."
+    ],
+    "finance.capexForm.objectPlaceholder": [
+      "obyekt/kvartal axtar…",
+      "obyekt/{{term}} axtar…"
+    ],
+    "finance.capexForm.objectAll": [
+      "{{farm}} — bütün kvartallar ({{count}})",
+      "{{farm}} — {{Term}}: hamısı ({{count}})"
+    ],
+    "finance.capexForm.objectProduct": [
+      "{{product}} bağı — bütün kvartallar ({{count}})",
+      "{{product}} bağı — {{Term}}: hamısı ({{count}})"
+    ],
+    "finance.capexForm.notePlaceholder": [
+      "məs. 3 270 ağac, damla xətti 4 kvartal",
+      "məs. 3 270 ağac, damla xətti 4 {{term}}"
+    ]
+  },
+  "en": {
+    "finance.expenseForm.subtitle": [
+      "A kvartal split goes to cost price; «to pay» creates a supplier debt",
+      "A {{Term}} split goes to cost price; «to pay» creates a supplier debt"
+    ],
+    "finance.expenseForm.scopeSplit": [
+      "Split by kvartal",
+      "Split by {{Term}}"
+    ],
+    "finance.expenseForm.scopeNote": [
+      "An expense on a kvartal goes to the variety cost price; general costs such as utilities and monthly staff stay at orchard level.",
+      "An expense on a {{Term}} goes to the variety cost price; general costs such as utilities and monthly staff stay at orchard level."
+    ],
+    "finance.expenseForm.parcelPlaceholder": [
+      "search kvartal…",
+      "search {{Term}}…"
+    ],
+    "finance.expenseForm.noParcel": [
+      "No matching kvartal.",
+      "No matching {{Term}}."
+    ],
+    "finance.expenseForm.groupHint": [
+      "Applies to every kvartal — later shared over the varieties by harvest weight",
+      "Applies to every {{Term}} of the group — later shared over the varieties by harvest weight"
+    ],
+    "finance.expenseForm.lineParcel": [
+      "Kvartal — line {{n}}",
+      "{{Term}} — line {{n}}"
+    ],
+    "finance.expenseForm.rowsInvalid": [
+      "The row range is wrong — use «5» or «1-15», within the kvartal's row count.",
+      "The row range is wrong — use «5» or «1-15», within the {{Term}} row count."
+    ],
+    "finance.expenseForm.missingRows": [
+      "«{{variety}}» is not on these rows: {{rows}} — variety and rows do not match. Leave the rows empty to target that variety across the whole kvartal.",
+      "«{{variety}}» is not on these rows: {{rows}} — variety and rows do not match. Leave the rows empty to target that variety across the whole {{Term}}."
+    ],
+    "finance.expenseForm.addLine": [
+      "+ Add kvartal",
+      "+ Add {{Term}}"
+    ],
+    "finance.expenseForm.errors.lines": [
+      "The kvartal lines are wrong — check the kvartal, amount and rows.",
+      "The {{Term}} lines are wrong — check the {{Term}}, amount and rows."
+    ],
+    "finance.expenseForm.shipHint": [
+      "This cost goes to the load card (full cost) — it does NOT enter the variety cost (never counted twice, so no kvartal split either). If one invoice covers several loads (e.g. a monthly cold-store invoice), link the other shipments below — the amount is shared by WEIGHT.",
+      "This cost goes to the load card (full cost) — it does NOT enter the variety cost (never counted twice, so no {{Term}} split either). If one invoice covers several loads (e.g. a monthly cold-store invoice), link the other shipments below — the amount is shared by WEIGHT."
+    ],
+    "finance.expenseForm.lotHint": [
+      "This cost goes to the LOT’s full cost — it does NOT enter the variety cost (never counted twice), so no kvartal split either. When the lot is sold, the cost moves to the sale. «Link to a shipment» is HIDDEN — one cost cannot go on a lot and a shipment both (R-41a).",
+      "This cost goes to the LOT’s full cost — it does NOT enter the variety cost (never counted twice), so no {{Term}} split either. When the lot is sold, the cost moves to the sale. «Link to a shipment» is HIDDEN — one cost cannot go on a lot and a shipment both (R-41a)."
+    ],
+    "finance.capexForm.objectPlaceholder": [
+      "search object/kvartal…",
+      "search object/{{Term}}…"
+    ],
+    "finance.capexForm.objectAll": [
+      "{{farm}} — all kvartals ({{count}})",
+      "{{farm}} — {{Term}}: all ({{count}})"
+    ],
+    "finance.capexForm.objectProduct": [
+      "{{product}} orchard — all kvartals ({{count}})",
+      "{{product}} orchard — {{Term}}: all ({{count}})"
+    ],
+    "finance.capexForm.notePlaceholder": [
+      "e.g. 3 270 trees, drip line in 4 kvartals",
+      "e.g. 3 270 trees, drip line, 4 × {{Term}}"
+    ]
+  }
+}

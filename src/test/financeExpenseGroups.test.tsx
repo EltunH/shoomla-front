@@ -11,13 +11,14 @@ import { MODULE_PATHS } from '@/shared/config/routes';
 import { formatMoney } from '@/shared/lib/format';
 import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
+import { BASE_TERMS } from './terms';
 
 // S3 B6 (audit D-5): Məsrəf split lines over the farm-wide and per-product kvartal groups
 // (inventory docs/inventory/drafts/finance-expense-split-groups.md).
 const t = i18n.t.bind(i18n);
 const plain = (text: string | null | undefined) => (text ?? '').replace(/[\u00a0\u202f]/g, ' ');
 const line = (key: 'lineParcel' | 'lineAmount' | 'lineVariety' | 'lineRows', n: number) =>
-  t(`finance.expenseForm.${key}`, { n });
+  t(`finance.expenseForm.${key}`, { ...BASE_TERMS, n });
 
 async function openSplit() {
   signInAs('sahib@shoomla.az');
@@ -27,7 +28,9 @@ async function openSplit() {
   const drawer = within(
     await screen.findByRole('dialog', { name: t('finance.expenseForm.title') }),
   );
-  await view.user.click(drawer.getByRole('button', { name: t('finance.expenseForm.scopeSplit') }));
+  await view.user.click(
+    drawer.getByRole('button', { name: t('finance.expenseForm.scopeSplit', BASE_TERMS) }),
+  );
   const pick = async (n: number, option: string) => {
     const box = drawer.getByRole('combobox', { name: line('lineParcel', n) });
     await view.user.click(box);
@@ -40,9 +43,10 @@ const productName = (id: string) => PRODUCTS.find((item) => item.id === id)?.nam
 const activeParcels = (farmId: string) =>
   db.parcels.filter((item) => item.farmId === farmId && item.status === 'ACTIVE');
 const groupAll = (farm: string, farmId: string) =>
-  t('finance.capexForm.objectAll', { farm, count: activeParcels(farmId).length });
+  t('finance.capexForm.objectAll', { ...BASE_TERMS, farm, count: activeParcels(farmId).length });
 const groupOf = (productId: string, farmId: string) =>
   t('finance.capexForm.objectProduct', {
+    ...BASE_TERMS,
     product: productName(productId),
     count: activeParcels(farmId).filter((item) => item.productId === productId).length,
   });
@@ -59,7 +63,8 @@ test('I-1, I-2, I-12: the kvartal list holds the farm-wide and per-product group
   for (const group of groups) expect(names).toContain(group);
   expect(names).toEqual(names.toSorted((a, b) => a.localeCompare(b, 'az', { numeric: true })));
   expect(names).toHaveLength(groups.length + activeParcels('f1').length);
-  await user.type(box, 'bütün');
+  // The group names share «hamısı» («Quba Bağı — Kvartal: hamısı (4)», owner Q128 / Q140 a; was «bütün kvartallar»).
+  await user.type(box, 'hamısı');
   expect(
     within(box.parentElement!)
       .getAllByRole('option')
@@ -72,7 +77,7 @@ test('I-4, I-5: a group line shows the hint instead of rows and lists the sorts 
   const { user, drawer, pick } = await openSplit();
   const alma = PRODUCTS.find((item) => item.name === 'Alma' && item.farmId === 'f1')!;
   await pick(1, groupOf(alma.id, 'f1'));
-  expect(drawer.getByText(t('finance.expenseForm.groupHint'))).toBeVisible();
+  expect(drawer.getByText(t('finance.expenseForm.groupHint', BASE_TERMS))).toBeVisible();
   expect(drawer.queryByRole('textbox', { name: line('lineRows', 1) })).toBeNull();
   const sort = drawer.getByRole('combobox', { name: line('lineVariety', 1) });
   await user.click(sort);
@@ -83,7 +88,7 @@ test('I-4, I-5: a group line shows the hint instead of rows and lists the sorts 
   // Back to one kvartal: the rows input returns.
   await pick(1, 'Alma bağı · 1-ci kvartal');
   expect(drawer.getByRole('textbox', { name: line('lineRows', 1) })).toBeVisible();
-  expect(drawer.queryByText(t('finance.expenseForm.groupHint'))).toBeNull();
+  expect(drawer.queryByText(t('finance.expenseForm.groupHint', BASE_TERMS))).toBeNull();
 });
 
 test('I-7, I-8, I-9: group lines save as `objectGroup` lines; CƏMİ is their sum; the row names the groups', async () => {
@@ -102,7 +107,9 @@ test('I-7, I-8, I-9: group lines save as `objectGroup` lines; CƏMİ is their su
     const alma = PRODUCTS.find((item) => item.name === 'Alma' && item.farmId === 'f1')!;
     await pick(1, groupOf(alma.id, 'f1'));
     await user.type(drawer.getByRole('textbox', { name: line('lineAmount', 1) }), '30');
-    await user.click(drawer.getByRole('button', { name: t('finance.expenseForm.addLine') }));
+    await user.click(
+      drawer.getByRole('button', { name: t('finance.expenseForm.addLine', BASE_TERMS) }),
+    );
     await pick(2, groupAll('Quba Bağı', 'f1'));
     await user.type(drawer.getByRole('textbox', { name: line('lineAmount', 2) }), '20');
     expect(await drawer.findByText(plain(formatMoney(5_000)))).toBeVisible();
@@ -246,9 +253,11 @@ test('G-2: the group count and sorts read the archived kvartals too; the list of
     .getAllByRole('option')
     .map((item) => plain(item.textContent));
   expect(names).toContain(
-    t('finance.capexForm.objectProduct', { product: 'Alma', count: almaCount }),
+    t('finance.capexForm.objectProduct', { ...BASE_TERMS, product: 'Alma', count: almaCount }),
   );
-  expect(names).toContain(t('finance.capexForm.objectAll', { farm: 'Quba Bağı', count: allCount }));
+  expect(names).toContain(
+    t('finance.capexForm.objectAll', { ...BASE_TERMS, farm: 'Quba Bağı', count: allCount }),
+  );
   expect(names).toHaveLength(
     allCount - 1 + 1 + new Set(activeParcels('f1').map((item) => item.productId)).size,
   );

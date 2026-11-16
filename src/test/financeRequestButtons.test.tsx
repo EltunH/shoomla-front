@@ -134,7 +134,7 @@ describe('S4 request buttons (finance)', () => {
     const { user, drawer } = await openCapexDrawer();
     await user.click(drawer.getByRole('combobox', { name: /^Kateqoriya/ }));
     await typePick(user, drawer, /^Kateqoriya/, 'Tikili', /^Tikili$/);
-    await typePick(user, drawer, /^Obyekt/, 'Alma', /^Alma bağı — bütün kvartallar/);
+    await typePick(user, drawer, /^Obyekt/, 'Alma', /^Alma bağı — Kvartal: hamısı/);
     await user.type(drawer.getByRole('textbox', { name: /^Məbləğ/ }), '1500');
     await user.click(drawer.getByRole('button', { name: t('finance.expenseForm.pay.OWED') }));
     await typePick(user, drawer, /^Tapşırıq verən/, 'Elşən', /^Elşən Quliyev$/);

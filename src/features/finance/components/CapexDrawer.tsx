@@ -2,7 +2,7 @@ import { Info } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
-import { useWriteErrorText } from '@/features/farm-scope';
+import { termVars, useTerm, useWriteErrorText } from '@/features/farm-scope';
 import { QEPIK_PER_MANAT, toScaled, useEmployeesQuery } from '@/features/field-work';
 import { useParcelLabel, useProductName } from '@/features/land';
 import { todayIso, useActiveParcels } from '@/features/plantings';
@@ -81,7 +81,9 @@ export function CapexDrawer({
   const suppliers = usePartyPickerQuery(farmId, 'SUPPLIER');
   const employees = useEmployeesQuery(farmId);
   const parcels = useActiveParcels(farmId);
-  const parcelLabel = useParcelLabel();
+  // The form's own orchard names the parcels and the texts, also under «Bütün bağlar» (owner Q128, F2f I-18 / I-19).
+  const parcelLabel = useParcelLabel(farmId || undefined);
+  const terms = termVars(useTerm(farmId || undefined));
   const productName = useProductName(farmId);
   const touch = () => setErrors({});
   const pickParty = (id: string) => {
@@ -140,6 +142,7 @@ export function CapexDrawer({
           {
             value: ALL_PARCELS,
             label: t('finance.capexForm.objectAll', {
+              ...terms,
               farm: farmName(farmId),
               count: parcels.parcels.length,
             }),
@@ -149,6 +152,7 @@ export function CapexDrawer({
     ...productIds.map((id) => ({
       value: `${PRODUCT_PREFIX}${id}`,
       label: t('finance.capexForm.objectProduct', {
+        ...terms,
         product: productName(id),
         count: parcels.parcels.filter((parcel) => parcel.productId === id).length,
       }),
@@ -380,7 +384,7 @@ export function CapexDrawer({
                 options={objectOptions}
                 value={object}
                 onChange={setObject}
-                placeholder={t('finance.capexForm.objectPlaceholder')}
+                placeholder={t('finance.capexForm.objectPlaceholder', terms)}
                 emptyText={t('finance.capexForm.noObject')}
                 inputClassName="px-3 py-[10px]"
               />
@@ -509,7 +513,7 @@ export function CapexDrawer({
               {...control}
               value={note}
               onChange={(event) => setNote(event.target.value)}
-              placeholder={t('finance.capexForm.notePlaceholder')}
+              placeholder={t('finance.capexForm.notePlaceholder', terms)}
               className={FORM_INPUT}
             />
           )}

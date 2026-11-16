@@ -1,5 +1,6 @@
 import { Truck, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { termVars, useTerm } from '@/features/farm-scope';
 import { formatDate, formatKg, formatMoney } from '@/shared/lib/format';
 import { Select } from '@/shared/ui';
 import { useShipmentsQuery } from '../api/useFinanceQueries';
@@ -34,6 +35,8 @@ export function ShipmentLinks({
   onChange: (ids: string[]) => void;
 }) {
   const { t } = useTranslation();
+  // The form orchard's term (owner Q128).
+  const terms = termVars(useTerm(farmId));
   const open = useShipmentsQuery(farmId, OPEN_LOADS, ADD_LIMIT);
   const rows = open.data?.rows ?? [];
   const label = (load: {
@@ -124,7 +127,7 @@ export function ShipmentLinks({
                 )
                 .join(' · '),
             })
-          : t('finance.expenseForm.shipHint')}
+          : t('finance.expenseForm.shipHint', terms)}
       </p>
     </div>
   );

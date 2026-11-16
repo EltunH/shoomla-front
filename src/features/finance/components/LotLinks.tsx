@@ -1,6 +1,7 @@
 import { Archive, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { formatDate, formatKg, formatMoney } from '@/shared/lib/format';
+import type { TermVars } from '@/features/farm-scope';
 import { Select } from '@/shared/ui';
 import { lotLocationText, percentText } from '../records';
 import type { ExpensePreview, StorageLotRow } from '../types';
@@ -13,6 +14,7 @@ type Share = ExpensePreview['lots'][number];
  */
 export function LotLinks({
   ids,
+  terms,
   open,
   openAnswered,
   shares,
@@ -21,6 +23,8 @@ export function LotLinks({
   onChange,
 }: {
   ids: string[];
+  /** The form orchard's term variables (owner Q128): the lot hint names its split. */
+  terms: TermVars;
   /** The farm's open lots, the ones a cost may still go on. */
   open: StorageLotRow[] | undefined;
   /** The open-lot read answered for this farm (an error counts): a lot in neither read is gone. */
@@ -108,7 +112,7 @@ export function LotLinks({
                   )
                   .join(' · '),
               })
-            : t('finance.expenseForm.lotHint')}
+            : t('finance.expenseForm.lotHint', terms)}
       </p>
     </div>
   );
