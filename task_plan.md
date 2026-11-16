@@ -640,6 +640,17 @@ registry-detail-rp1.md`, `registry-delete-rp2.md`, `registry-allfarms-rp3.md`, l
      `docs/questions/registry-parties.md` (Q141 .. Q144): answered 2026-11-15, all defaults (Q141 b, Q142 a, Q143 a, Q144 a). Step 3 build: RP1 `cefe4fa`, RP2
      `eaf1266`, RP3 `39b6091`. Step 4: gate round 1 fail 21:04-21:24 (about 20 min; 4 bug, 7 risk), fixes `43fcc29`;
      round 2 pass 21:32-21:43 (about 11 min); G-20 closed by owner Q17 a (closeout); inventories complete. Status: complete (push and wiki ingest follow).
+   - Next group (owner 2026-11-16 session 33, picked F2 over the import trio): F2 term group, owner Q138 a: the Q128 rule
+     (no case ending, the orchard's own term, base term in «Bütün bağlar» Q137 a) for the 133 literal «kvartal» /
+     «seksiya» texts left after F1 (`node scripts/parity/s3-f1/term-keys.mjs`; usage `node scripts/parity/s3-f2/key-usage.mjs`).
+     Slices, one inventory draft each in `docs/inventory/drafts/`: F2a plantings list / panel / card / KPI / close / delete
+     - shell global search `plantings-term-list-f2a.md`; F2b plantings drawer + loss dialog `plantings-term-drawer-f2b.md`;
+       F2c field-work plan drawer `fieldwork-term-plan-f2c.md`; F2d field-work complete dialog (complete, machine, reEntry,
+       phi, water, dose, piece) `fieldwork-term-complete-f2d.md`; F2e materials + write-off + cash op
+       `materials-term-writeoff-f2e.md`; F2f expense + capex `finance-term-expense-f2f.md`; F2g Maya `finance-term-maya-f2g.md`.
+       Step 1 (inventories + prototype live runs `scripts/parity/s3-f2/out/`): Status: complete (session 33, eight drafts,
+       F2g split into f2g1 / f2g2, 154 rows, no row errors). Step 2 question file `docs/questions/term-f2.md` (Q146 .. Q159 + Q145):
+       written, waiting for the owner. Step 3 build: pending. Step 4 gate `docs/inventory/gates/term-f2.md`: pending.
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 

@@ -53,6 +53,12 @@
 
 ## RESUME HERE (next session)
 
+SESSION 33 (2026-11-16): owner picked group F2 (Q138 a term rule for the 133 literal «kvartal» / «seksiya» texts left
+after F1) over the import trio. Step 1: seven slices F2a .. F2g (`task_plan.md` Phase S), drafts in
+`docs/inventory/drafts/*-f2?.md`, prototype live runs `scripts/parity/s3-f2/out/`, key usage
+`node scripts/parity/s3-f2/key-usage.mjs`. Step 2: question file `docs/questions/term-f2.md` (+ Q145). The working tree
+had 8 files dirty by line endings only (`git diff --stat` empty), left as they are.
+
 SESSION 32 (2026-11-15): group RP registry parties (AR-09, AR-10, AR-03). Owner answered «defaultlari secdim» (Q141 b,
 Q142 a, Q143 a, Q144 a). Built, each with tests seen red first and its own live run at 1280 / 390
 (`scripts/parity/registry-parties-g/app-run.mjs`, out in `out/app-rp*-*.txt`):
