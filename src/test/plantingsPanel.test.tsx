@@ -166,11 +166,13 @@ test('move mode records a move: not a loss, the badge says «köçürülüb»', 
     within(dialog).getByRole('button', { name: t('plantings.lossDialog.modeMove') }),
   );
   expect(within(dialog).queryByLabelText(t('plantings.lossDialog.reason'))).not.toBeInTheDocument();
-  expect(within(dialog).getByText(t('plantings.lossDialog.moveInfo'))).toBeInTheDocument();
+  expect(
+    within(dialog).getByText(t('plantings.lossDialog.moveInfo', BASE_TERMS)),
+  ).toBeInTheDocument();
 
   await user.type(within(dialog).getByLabelText(t('plantings.lossDialog.qtyMove')), '10');
   await user.selectOptions(
-    within(dialog).getByLabelText(t('plantings.lossDialog.target'), { exact: false }),
+    within(dialog).getByLabelText(t('plantings.lossDialog.target', BASE_TERMS), { exact: false }),
     'Alma · 2-ci kvartal',
   );
   expect(
@@ -180,7 +182,9 @@ test('move mode records a move: not a loss, the badge says «köçürülüb»', 
     exact: false,
   });
   await user.type(targetRows, '999');
-  expect(within(dialog).getByText(t('plantings.lossDialog.targetRowsBad'))).toBeInTheDocument();
+  expect(
+    within(dialog).getByText(t('plantings.lossDialog.targetRowsBad', BASE_TERMS)),
+  ).toBeInTheDocument();
   await user.clear(targetRows);
   await user.type(targetRows, '3-4');
   await user.click(

@@ -6,6 +6,7 @@ import { cn } from '@/shared/lib/cn';
 import { FormSearchSelect, Input } from '@/shared/ui';
 import { CUSTOM_VARIETY } from '../schemas';
 import { EMPTY_RANGE, isBadWhole, isWholeText } from '../rangeForm';
+import type { TermVars } from '@/features/farm-scope';
 import type { PlantingFormValues, PlantingPreview } from '../types';
 
 /** The prototype test for a reversed range: both sides typed and to < from (P:13294). */
@@ -27,6 +28,8 @@ type PlantingRangesProps = {
   /** The product's active sorts and «Digər sort…» (P:13283); a range has no «Əsas sort» item (P:7770). */
   varietyOptions: { value: string; label: string }[];
   emptyText: string;
+  /** The term variables of the drawer's orchard (owner Q128). */
+  terms: TermVars;
 };
 
 /**
@@ -40,6 +43,7 @@ export function PlantingRanges({
   previewRanges,
   varietyOptions,
   emptyText,
+  terms,
 }: PlantingRangesProps) {
   const { t } = useTranslation();
   const fieldError = useFieldError();
@@ -53,7 +57,9 @@ export function PlantingRanges({
     <fieldset>
       <legend className="mb-1.5 text-label font-semibold text-ink-2">
         {d('rangesTitle')}{' '}
-        <span className="font-medium text-subtle">{d('rangesCount', { count: rowCount })}</span>
+        <span className="font-medium text-subtle">
+          {d('rangesCount', { count: rowCount, ...terms })}
+        </span>
       </legend>
       <ul className="flex flex-col gap-2">
         {ranges.fields.map((item, index) => {

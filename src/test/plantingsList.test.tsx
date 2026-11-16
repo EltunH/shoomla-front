@@ -140,7 +140,7 @@ test('I-13 / I-15 / I-17 / I-18: a parcel without planting shows «—» trees, 
   await user.click(within(empty).getByRole('button', { name: t('plantings.list.addPlanting') }));
   const drawer = await screen.findByRole('dialog', { name: t('plantings.drawer.newTitle') });
   expect(
-    within(drawer).getByLabelText(t('plantings.drawer.parcel'), { exact: false }),
+    within(drawer).getByLabelText(t('plantings.drawer.parcel', PARSEL_TERMS), { exact: false }),
   ).toHaveDisplayValue(/2-ci parsel/);
   expect(router.state.location.search).toBe('');
 });
@@ -327,7 +327,9 @@ test('closeout G-13: the move targets leave archived parcels out (P:13615)', asy
   await user.click(
     within(dialog).getByRole('button', { name: t('plantings.lossDialog.modeMove') }),
   );
-  const target = within(dialog).getByLabelText(t('plantings.lossDialog.target'), { exact: false });
+  const target = within(dialog).getByLabelText(t('plantings.lossDialog.target', BASE_TERMS), {
+    exact: false,
+  });
   const options = within(target)
     .getAllByRole('option')
     .map((item) => item.textContent);

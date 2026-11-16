@@ -86,7 +86,9 @@ test('the land detail records a planting for its parcel and lists the varieties'
   await user.click(await screen.findByRole('button', { name: t('land.detail.addPlanting') }));
 
   const drawer = await screen.findByRole('dialog', { name: t('plantings.drawer.newTitle') });
-  const parcel = within(drawer).getByLabelText(t('plantings.drawer.parcel'), { exact: false });
+  const parcel = within(drawer).getByLabelText(t('plantings.drawer.parcel', BASE_TERMS), {
+    exact: false,
+  });
   expect(parcel).toHaveDisplayValue('Şaftalı bağı · 1-ci kvartal');
 });
 

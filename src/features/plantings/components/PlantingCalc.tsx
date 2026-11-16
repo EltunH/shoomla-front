@@ -2,6 +2,7 @@ import { Calculator } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
 import { formatHectares, formatNumber } from '@/shared/lib/format';
+import type { TermVars } from '@/features/farm-scope';
 import type { PlantingPreview } from '../types';
 
 type PlantingCalcProps = {
@@ -13,13 +14,22 @@ type PlantingCalcProps = {
   isFresh: boolean;
   isNew: boolean;
   productName: string;
+  /** The term variables of the drawer's orchard (owner Q128). */
+  terms: TermVars;
 };
 
 /**
  * «Canlı hesablama — kvartal həndəsəsindən» (P:5129-5143): selected rows, trees and area from the backend; in NEW mode
  * the orchard's saplings of the product and whether they suffice (P:13438-13440, AN-32). The frontend only formats.
  */
-export function PlantingCalc({ preview, isError, isFresh, isNew, productName }: PlantingCalcProps) {
+export function PlantingCalc({
+  preview,
+  isError,
+  isFresh,
+  isNew,
+  productName,
+  terms,
+}: PlantingCalcProps) {
   const { t } = useTranslation();
   const value = (figure: string) => (isError ? '—' : figure);
   // NEW: the stock and its verdict only from the answer to this mode and product; while it loads «…», after a failed
@@ -56,7 +66,7 @@ export function PlantingCalc({ preview, isError, isFresh, isNew, productName }: 
       <h3 className="mb-3 flex items-center gap-[7px] text-[12.5px] font-semibold text-ink">
         <Calculator aria-hidden className="size-[15px] text-brand-600" />
         {t('plantings.drawer.calcTitle')}
-        <span className="font-medium text-subtle">{t('plantings.drawer.calcSuffix')}</span>
+        <span className="font-medium text-subtle">{t('plantings.drawer.calcSuffix', terms)}</span>
       </h3>
       <dl className="grid grid-cols-3 gap-3">
         {cells.map(([label, figure]) => (

@@ -160,4 +160,127 @@ if (slice === 'f2a') {
   await page.context().close();
 }
 
+const label = (text) => new RegExp(`^${text}\\s*\\*?$`);
+
+/** The new planting drawer from the header (F2b I-1 .. I-7), on the parcel it opens with or `parcel`. */
+async function drawerTexts(page, tag, term, parcel) {
+  const drawer = page.getByRole('dialog', { name: 'Yeni əkmə' });
+  await drawer.waitFor();
+  const picker = drawer.getByLabel(label(term));
+  await picker.waitFor();
+  if (parcel) {
+    await picker.click();
+    await drawer.getByRole('option', { name: parcel }).click();
+  }
+  await page.waitForLoadState('networkidle');
+  await settle(page);
+  say(`${tag} drawer parcel`, `${term} | ${await picker.inputValue()} | placeholder ${await picker.getAttribute('placeholder')}`);
+  const hint = drawer.getByText(/^Adi hal/);
+  say(`${tag} drawer scope hint`, (await hint.count()) ? await textOf(hint) : 'none (no sections)');
+  const scope = drawer.getByLabel(/^Hara əkilib/);
+  say(`${tag} drawer scope options`, (await scope.count()) ? await scope.locator('option').allTextContents() : []);
+  say(`${tag} drawer ranges legend`, await textOf(drawer.locator('fieldset legend span').first()));
+  say(`${tag} drawer geometry caption`, await textOf(drawer.getByText(/ qeydindən — /)));
+  say(`${tag} drawer calc suffix`, await textOf(drawer.getByRole('region', { name: 'Canlı hesablama' }).locator('h3 span')));
+  say(`${tag} overflowX`, await overflow(page));
+  return drawer;
+}
+
+/** Banners for a typed form (F2b I-8, I-11 .. I-14): parcel, variety, scope, rows, trees a row. */
+async function bannerTexts(page, tag, drawer, { term, parcel, variety, scope, from, to, perRow }) {
+  const picker = drawer.getByLabel(label(term));
+  await picker.click();
+  await drawer.getByRole('option', { name: parcel }).click();
+  await page.waitForLoadState('networkidle');
+  if (variety) {
+    // «custom» = «Digər sort…» with a typed name (Şamaxı's Üzüm has one active sort only).
+    await drawer.getByLabel(label('Sort')).click();
+    await drawer.getByRole('option', { name: variety === 'custom' ? 'Digər sort…' : variety, exact: true }).click();
+    if (variety === 'custom') await drawer.getByPlaceholder(/^Sortun adını yazın/).fill('Sınaq sortu');
+  }
+  if (scope) await drawer.getByLabel(/^Hara əkilib/).selectOption(scope);
+  await drawer.getByLabel('başlanğıc').first().fill(from);
+  await drawer.getByLabel('son').first().fill(to);
+  if (perRow) await drawer.getByLabel('ağac/cərgə').first().fill(perRow);
+  await page.waitForLoadState('networkidle');
+  await drawer.getByRole('note').first().waitFor({ timeout: 10_000 }).catch(() => {});
+  const notes = await drawer.getByRole('note').all();
+  say(`${tag} banners (${parcel}, ${variety ?? 'base'}, scope ${scope ?? 'whole'}, ${from}-${to}${perRow ? ` x${perRow}` : ''})`,
+    // One banner can hold several paragraphs: joined with a space, as read.
+    await Promise.all(
+      notes.map((note) =>
+        note.evaluate((e) => {
+          const r = e.getBoundingClientRect();
+          const text = [...e.querySelectorAll('p')]
+            .map((p) => p.textContent.replace(/\s+/g, ' ').trim())
+            .join(' ');
+          return `${text} | ${Math.round(r.width)}x${Math.round(r.height)}`;
+        }),
+      ),
+    ),
+  );
+}
+
+async function closeDrawer(page, drawer) {
+  await drawer.getByRole('button', { name: 'Ləğv et' }).click();
+  await drawer.waitFor({ state: 'detached' });
+}
+
+async function lossTexts(page, tag, parcelId, title, variety) {
+  await page.goto(`${APP_URL}/plantings?parcel=${parcelId}`);
+  const panel = page.getByRole('region', { name: title });
+  await panel.waitFor();
+  await panel.getByRole('button', { name: new RegExp(variety) }).first().click();
+  await panel.getByRole('button', { name: 'İtki / köçür' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Ağac itkisi / köçürmə' });
+  await dialog.waitFor();
+  await page.waitForLoadState('networkidle');
+  await settle(page);
+  say(`${tag} loss context`, await dialog.evaluate((d) =>
+    [...d.querySelectorAll('dt')].slice(0, 2).map((dt) => `${dt.textContent} (shown ${getComputedStyle(dt).textTransform === 'uppercase' ? dt.textContent.toLocaleUpperCase('az') : dt.textContent}): ${dt.nextElementSibling?.textContent}`),
+  ));
+  await dialog.getByRole('button', { name: 'Başqa yerə köçürmə' }).click();
+  const target = dialog.getByLabel(/^Hara — /);
+  say(`${tag} move target label`, await target.evaluate((e) => e.labels?.[0]?.textContent.trim()));
+  say(`${tag} move target options`, (await target.locator('option').allTextContents()).slice(0, 3));
+  say(`${tag} move info`, await textOf(dialog.getByText(/^Köçürmə ziyan deyil/)));
+  const options = await target.locator('option').allTextContents();
+  await target.selectOption({ label: options[1] });
+  await dialog.getByLabel(/^Yeni yerdə cərgə/).fill('999');
+  say(`${tag} move rows bad`, await textOf(dialog.getByRole('alert').filter({ hasText: /Cərgə nömrəsi/ })));
+  say(`${tag} move target hint`, await textOf(dialog.getByText(/^Yeni yer:/)));
+  say(`${tag} overflowX`, await overflow(page));
+  await dialog.getByRole('button', { name: 'İmtina' }).click();
+  await dialog.waitFor({ state: 'detached' });
+}
+
+if (slice === 'f2b') {
+  for (const [selection, tag, term, parcel] of [
+    ['f1', 'Quba', 'Kvartal', null],
+    ['f2', 'Şamaxı', 'Parsel', 'Üzüm bağı · 1-ci parsel'],
+  ]) {
+    const page = await open(selection, '/plantings');
+    await page.getByRole('button', { name: 'Yeni əkmə' }).click();
+    const drawer = await drawerTexts(page, tag, term, parcel);
+    if (selection === 'f1') {
+      // Base wording of the banners Şamaxı cannot reach: «same» on rows whose trees are all lost (replant path).
+      await bannerTexts(page, tag, drawer, { term, parcel: 'Alma bağı · 1-ci kvartal', variety: 'Fuji', from: '60', to: '61' });
+      // «Bağ» Quba → Şamaxı: the labels follow (gate G-4).
+      await drawer.getByLabel(label('Bağ')).selectOption({ label: 'Şamaxı Bağı' });
+      await drawer.getByLabel(label('Parsel')).waitFor();
+      await drawerTexts(page, 'Quba → Şamaxı', 'Parsel', null);
+      await bannerTexts(page, 'Quba → Şamaxı', drawer, { term: 'Parsel', parcel: 'Alma bağı · 1-ci parsel', scope: '1', from: '1', to: '2' });
+    } else {
+      await bannerTexts(page, tag, drawer, { term, parcel: 'Alma bağı · 1-ci parsel', scope: '1', from: '1', to: '2' });
+      await bannerTexts(page, tag, drawer, { term, parcel: 'Alma bağı · 2-ci parsel', scope: '2', from: '9', to: '13' });
+      await bannerTexts(page, tag, drawer, { term, parcel: 'Üzüm bağı · 1-ci parsel', variety: 'custom', scope: '1', from: '1', to: '5' });
+      await bannerTexts(page, tag, drawer, { term, parcel: 'Üzüm bağı · 1-ci parsel', variety: 'custom', from: '1', to: '5', perRow: '3' });
+    }
+    await closeDrawer(page, drawer);
+    if (selection === 'f1') await lossTexts(page, tag, 'f1k1', 'Alma · 1-ci kvartal', 'Fuji');
+    else await lossTexts(page, tag, 'f2k3', 'Alma · 1-ci parsel', 'Golden');
+    await page.context().close();
+  }
+}
+
 await browser.close();

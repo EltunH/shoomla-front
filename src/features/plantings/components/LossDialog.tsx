@@ -3,6 +3,7 @@ import { Leaf } from 'lucide-react';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { Trans, useTranslation } from 'react-i18next';
+import { termVars, useTerm } from '@/features/farm-scope';
 import { useParcelLabel, useProductName, type Parcel } from '@/features/land';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
@@ -56,6 +57,8 @@ export function LossDialog({
   const { t } = useTranslation();
   const parcelLabel = useParcelLabel();
   const productName = useProductName(farmId);
+  // The planting's orchard term (owner Q128); the move targets are that orchard's parcels.
+  const terms = termVars(useTerm(farmId));
   const reasons = useLossReasonsQuery(farmId);
   const addLoss = useAddLossMutation(farmId);
   const move = useMovePlantingMutation(farmId);
@@ -136,7 +139,7 @@ export function LossDialog({
         return;
       }
       if (error.field === 'targetRows') {
-        form.setError('targetRows', { message: t('plantings.lossDialog.targetRowsBad') });
+        form.setError('targetRows', { message: t('plantings.lossDialog.targetRowsBad', terms) });
         return;
       }
     }
@@ -194,9 +197,9 @@ export function LossDialog({
   const section =
     planting.sectionIndex === null
       ? ''
-      : ` · ${t('plantings.lossDialog.section', { ordinal: formatOrdinalAz(planting.sectionIndex), n: planting.sectionIndex })}`;
+      : ` · ${t('plantings.lossDialog.section', { ordinal: formatOrdinalAz(planting.sectionIndex), n: planting.sectionIndex, ...terms })}`;
   const context = [
-    [t('plantings.lossDialog.parcel'), parcelValue, 'truncate'],
+    [t('plantings.lossDialog.parcel', terms), parcelValue, 'truncate'],
     [t('plantings.lossDialog.rows'), `${planted}${section}`, 'tnum'],
     [t('plantings.lossDialog.variety'), varietyName, 'truncate'],
     [
@@ -335,10 +338,10 @@ export function LossDialog({
         {isMove && (
           <>
             <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,160px),1fr))] gap-3">
-              <Field label={t('plantings.lossDialog.target')} required>
+              <Field label={t('plantings.lossDialog.target', terms)} required>
                 {(control) => (
                   <Select {...control} {...form.register('targetParcelId')}>
-                    <option value="">{t('plantings.lossDialog.targetPlaceholder')}</option>
+                    <option value="">{t('plantings.lossDialog.targetPlaceholder', terms)}</option>
                     {moveTargets.map((item) => (
                       <option key={item.id} value={item.id}>
                         {t('plantings.lossDialog.targetOption', {
@@ -379,11 +382,11 @@ export function LossDialog({
             )}
             {isTargetRowsBad && (
               <p role="alert" className="text-badge font-semibold text-danger">
-                {t('plantings.lossDialog.targetRowsBad')}
+                {t('plantings.lossDialog.targetRowsBad', terms)}
               </p>
             )}
             <p className="rounded-[9px] border border-divider bg-canvas px-[10px] py-2 text-badge leading-normal text-ink-3">
-              {t('plantings.lossDialog.moveInfo')}
+              {t('plantings.lossDialog.moveInfo', terms)}
             </p>
           </>
         )}

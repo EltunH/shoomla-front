@@ -4,7 +4,7 @@ import { useEffect, useEffectEvent, useRef, useState, type ChangeEvent } from 'r
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
-import { useSelectedFarm } from '@/features/farm-scope';
+import { termVars, useSelectedFarm, useTerm } from '@/features/farm-scope';
 import { useParcelLabel, useProductName, useProductsQuery, type Parcel } from '@/features/land';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { useFieldError, VALIDATION_KEYS } from '@/shared/i18n';
@@ -302,6 +302,11 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
   const { parcels, isPending: parcelsPending } = useActiveParcels(activeFarmId);
   const productName = useProductName(activeFarmId);
   const parcelLabel = useParcelLabel(activeFarmId);
+  // The texts name the land term of the orchard the drawer reads too (owner Q128, gate G-4). The save error handler
+  // builds its own variables from `landTerms`: capturing the render-made `terms` object there makes the React lint
+  // read the form's click handler as render code (react(purity) on its Date.now).
+  const landTerms = useTerm(activeFarmId);
+  const terms = termVars(landTerms);
   const plantings = usePlantingsQuery(activeFarmId);
   const products = useProductsQuery(activeFarmId);
   const varieties = useVarietiesQuery(activeFarmId);
@@ -462,15 +467,15 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
         return;
       }
       if (error.rule === 'R-15-clip') {
-        setFormError(t('plantings.drawer.errors.clip'));
+        setFormError(t('plantings.drawer.errors.clip', termVars(landTerms)));
         return;
       }
       if (error.rule === '3.10.5-fk') {
-        setFormError(t('plantings.drawer.errors.archived'));
+        setFormError(t('plantings.drawer.errors.archived', termVars(landTerms)));
         return;
       }
       if (error.field === 'rowRanges') {
-        setFormError(t('plantings.drawer.errors.rows'));
+        setFormError(t('plantings.drawer.errors.rows', termVars(landTerms)));
         return;
       }
       if (isFormField(error.field)) {
@@ -752,7 +757,7 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
             )}
           </Field>
           <Field
-            label={t('plantings.drawer.parcel')}
+            label={t('plantings.drawer.parcel', terms)}
             size="compact"
             error={fieldError(errors.parcelId)}
           >
@@ -769,7 +774,7 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
                 repick
                 options={parcelOptions}
                 onPicked={pickParcel}
-                placeholder={t('plantings.drawer.parcelPlaceholder')}
+                placeholder={t('plantings.drawer.parcelPlaceholder', terms)}
                 emptyText={t('plantings.drawer.noMatch')}
               />
             )}
@@ -780,7 +785,7 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
           <Field
             label={t('plantings.drawer.scope')}
             size="compact"
-            hint={t('plantings.drawer.scopeHint')}
+            hint={t('plantings.drawer.scopeHint', terms)}
           >
             {(control) => (
               <Select {...control} {...form.register('sectionIndex')}>
@@ -791,6 +796,7 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
                       ordinal: formatOrdinalAz(index + 1),
                       n: index + 1,
                       length: formatMetres(lengthCm),
+                      ...terms,
                     })}
                   </option>
                 ))}
@@ -871,6 +877,7 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
             { value: CUSTOM_VARIETY, label: t('plantings.drawer.otherVariety') },
           ]}
           emptyText={t('plantings.drawer.noMatch')}
+          terms={terms}
         />
         <PlantingStrip
           rowCount={parcel?.rowCount ?? 0}
@@ -886,6 +893,7 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
           }
           inSection={sectionIndex !== ''}
           hasSections={Boolean(parcel?.sectionLengthsCm)}
+          terms={terms}
         />
 
         {formError && (
@@ -959,7 +967,7 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
         {/* Geometry box (P:5125-5128): from the kvartal record; no kvartal = 0 m. */}
         <div className="rounded-control border border-divider bg-canvas px-[11px] py-2">
           <p className="text-[10.5px] font-medium text-subtle">
-            {t('plantings.drawer.geometryTitle')}
+            {t('plantings.drawer.geometryTitle', terms)}
           </p>
           <p className="mt-0.5 text-[12.5px] font-semibold text-ink-3 tnum">
             {t('plantings.drawer.geometry', {
@@ -976,6 +984,7 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
           isFresh={previewIsFresh}
           isNew={!isEdit && mode === 'NEW'}
           productName={productId ? productName(productId) : ''}
+          terms={terms}
         />
       </form>
     </Drawer>

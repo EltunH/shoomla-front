@@ -20,7 +20,8 @@ async function clickSave(
 // A3-PD slice 1, gate round 1 findings (docs/inventory/gates/plantings-drawer-place.md) and the behaviour table lines
 // it found missing (G-7). Prototype P:4976-5019, P:13448-13457, P:16651-16678, P:7767-7779.
 const t = i18n.t.bind(i18n);
-const d = (key: string) => String(t(`plantings.drawer.${key}` as never));
+const d = (key: string) =>
+  t(`plantings.drawer.${key}` as never, BASE_TERMS as never) as unknown as string;
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const field = (drawer: HTMLElement, label: string) =>
   within(drawer).getByLabelText(new RegExp(`^${escape(label)}\\s*\\*?$`));

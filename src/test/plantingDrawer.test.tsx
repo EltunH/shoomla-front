@@ -18,7 +18,8 @@ async function clickSave(
 // A3-PD slice 1, behaviour table in docs/inventory/plantings-drawer-place.md (prototype P:4976-5019, P:13270-13285,
 // P:13448-13457, P:16651-16678, P:13547-13549; owner OQ-30 a, OQ-31, OQ-32 a).
 const t = i18n.t.bind(i18n);
-const d = (key: string) => String(t(`plantings.drawer.${key}` as never));
+const d = (key: string) =>
+  t(`plantings.drawer.${key}` as never, BASE_TERMS as never) as unknown as string;
 
 async function openHeader() {
   signInAs('sahib@shoomla.az');
@@ -174,7 +175,8 @@ test('a farm change loads that farm: first parcel, its product and first variety
   expect(await within(drawer).findByDisplayValue('Üzüm bağı · 1-ci parsel')).toBeInTheDocument();
   expect(field(drawer, d('product'))).toHaveDisplayValue('Üzüm');
   expect(field(drawer, d('variety'))).toHaveDisplayValue('Mədrəsə');
-  await user.click(field(drawer, d('parcel')));
+  // The field names Şamaxı's own term (owner Q128).
+  await user.click(field(drawer, 'Parsel'));
   expect(optionNames(drawer).every((name) => !name.startsWith('Şaftalı'))).toBe(true);
 });
 

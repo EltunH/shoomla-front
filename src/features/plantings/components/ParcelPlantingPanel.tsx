@@ -1,7 +1,7 @@
 import { ChevronRight, Leaf, Pencil, Trash2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { termVars, useTerm } from '@/features/farm-scope';
+import { termVars, useTerm, type TermVars } from '@/features/farm-scope';
 import { useParcelLabel, useProductName, type Parcel } from '@/features/land';
 import { ROUTES } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
@@ -74,7 +74,7 @@ function PlantingRow({
   color: string;
   productName: string;
   /** The i18n term variables of the panel's orchard (owner Q128, Q146 c). */
-  terms: ReturnType<typeof termVars>;
+  terms: TermVars;
   /** Variety harvest of the parcel, only on the first row of a variety (P:16701); null on the others. */
   harvest: string | null;
   isOpen: boolean;

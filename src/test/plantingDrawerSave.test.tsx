@@ -14,7 +14,10 @@ import { BASE_TERMS } from './terms';
 // fully planted (Golden 1-9 …, Fuji 60-75); f1k3 Golden 1-29, Fuji 30-44; f2k4 (Şamaxı) free, rows of 100 m and 60 m.
 const t = i18n.t.bind(i18n);
 const d = (key: string, options: Record<string, string | number> = {}) =>
-  i18n.t(`plantings.drawer.${key}` as never, options as never) as unknown as string;
+  i18n.t(
+    `plantings.drawer.${key}` as never,
+    { ...BASE_TERMS, ...options } as never,
+  ) as unknown as string;
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const field = (drawer: HTMLElement, label: string) =>
   within(drawer).getByLabelText(new RegExp(`^${escape(label)}\\s*\\*?$`));
@@ -60,8 +63,10 @@ async function type(user: User, input: HTMLElement, value: string) {
 
 const saveButton = (drawer: HTMLElement) =>
   within(drawer).getByRole('button', { name: d('create') });
+// The caption names the orchard's term (owner Q128): «Kvartal qeydindən …», «Parsel qeydindən …».
 const geometry = (drawer: HTMLElement) =>
-  within(drawer).getByText(d('geometryTitle')).nextElementSibling?.textContent;
+  within(drawer).getByText(/ qeydindən — həndəsə buradan gəlir, burada dəyişilmir$/)
+    .nextElementSibling?.textContent;
 
 /** f1k3 Gala rows 1-2 with 5 a row: an «add» next to Golden, which the save takes. */
 async function openSaveable(path?: string) {
@@ -184,7 +189,7 @@ test('I-11, I-12: the geometry box names the longest row; with no kvartal 0 m (P
     d('geometry', { length: '210', rowSpacing: '2,2', treeSpacing: '3' }),
   );
   await user.selectOptions(field(drawer, d('farm')), 'Şamaxı Bağı');
-  await pick(user, drawer, d('parcel'), 'Alma bağı · 2-ci parsel');
+  await pick(user, drawer, 'Parsel', 'Alma bağı · 2-ci parsel');
   expect(geometry(drawer)).toBe(
     d('geometry', { length: '100', rowSpacing: '4', treeSpacing: '2' }),
   );
@@ -292,7 +297,7 @@ test('I-17: an edit save says «Yadda saxlanıldı» and keeps the record open (
 test('I-15: a save into another orchard picked in «Bağ» opens no kvartal of this screen', async () => {
   const { user, drawer, router } = await openHeader();
   await user.selectOptions(field(drawer, d('farm')), 'Şamaxı Bağı');
-  await pick(user, drawer, d('parcel'), 'Alma bağı · 2-ci parsel');
+  await pick(user, drawer, 'Parsel', 'Alma bağı · 2-ci parsel');
   await rows(user, drawer, '1', '2');
   await waitFor(() => expect(saveButton(drawer)).toBeEnabled());
   await user.click(saveButton(drawer));

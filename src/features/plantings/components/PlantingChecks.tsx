@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
 import { formatNumber } from '@/shared/lib/format';
 import { formatRowList, formatRowRanges } from '../format';
+import type { TermVars } from '@/features/farm-scope';
 import type { PlantingPreview } from '../types';
 
 type Checks = NonNullable<PlantingPreview['checks']>;
@@ -49,6 +50,8 @@ type PlantingChecksProps = {
   inSection: boolean;
   /** The kvartal has sections (adds the «1-ci seksiyanın xanasında» sentence to «add», P:13410). */
   hasSections: boolean;
+  /** The term variables of the drawer's orchard (owner Q128). */
+  terms: TermVars;
 };
 
 /**
@@ -61,11 +64,15 @@ export function PlantingChecks({
   sortName,
   inSection,
   hasSections,
+  terms,
 }: PlantingChecksProps) {
   const { t } = useTranslation();
   if (!checks) return null;
   const c = (key: string, options?: Record<string, unknown>) =>
-    t(`plantings.drawer.checks.${key}` as never, options as never) as unknown as string;
+    t(
+      `plantings.drawer.checks.${key}` as never,
+      { ...terms, ...options } as never,
+    ) as unknown as string;
   const rowsOf = (run: { fromRow: number; toRow: number }) => formatRowRanges([run]);
   const line = (run: { fromRow: number; toRow: number }, text: string) => (
     <p key={run.fromRow}>

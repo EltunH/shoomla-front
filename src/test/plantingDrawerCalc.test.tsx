@@ -24,7 +24,10 @@ async function clickSave(
 // (462 m² a row); Quba Bağı stock: 200 «Alma tingi (M9)».
 const t = i18n.t.bind(i18n);
 const d = (key: string, options: Record<string, string> = {}) =>
-  i18n.t(`plantings.drawer.${key}` as never, options as never) as unknown as string;
+  i18n.t(
+    `plantings.drawer.${key}` as never,
+    { ...BASE_TERMS, ...options } as never,
+  ) as unknown as string;
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const field = (drawer: HTMLElement, label: string) =>
   within(drawer).getByLabelText(new RegExp(`^${escape(label)}\\s*\\*?$`));

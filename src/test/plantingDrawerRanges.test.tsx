@@ -23,7 +23,10 @@ async function clickSave(
 // 76-84, Rozblov 10 20 30 40, Fuji 60-75. Mock f2k4 «Alma bağı · 2-ci parsel» (Şamaxı Bağı): 20 free rows, Golden only.
 const t = i18n.t.bind(i18n);
 const d = (key: string, options: Record<string, string | number> = {}) =>
-  i18n.t(`plantings.drawer.${key}` as never, options as never) as unknown as string;
+  i18n.t(
+    `plantings.drawer.${key}` as never,
+    { ...BASE_TERMS, ...options } as never,
+  ) as unknown as string;
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const field = (drawer: HTMLElement, label: string) =>
   within(drawer).getByLabelText(new RegExp(`^${escape(label)}\\s*\\*?$`));
@@ -78,7 +81,7 @@ const segments = (drawer: HTMLElement) =>
 async function toF2k4(user: User, drawer: HTMLElement) {
   await user.selectOptions(field(drawer, d('farm')), 'Şamaxı Bağı');
   await within(drawer).findByDisplayValue('Üzüm bağı · 1-ci parsel');
-  await pick(user, drawer, d('parcel'), 'Alma bağı · 2-ci parsel');
+  await pick(user, drawer, 'Parsel', 'Alma bağı · 2-ci parsel');
   await waitFor(() => expect(field(drawer, d('variety'))).toHaveDisplayValue('Golden'));
 }
 

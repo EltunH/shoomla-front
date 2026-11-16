@@ -3,7 +3,7 @@ import i18n from 'i18next';
 import { db } from '@/mocks/db';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
-import { BASE_TERMS } from './terms';
+import { BASE_TERMS, PARSEL_TERMS } from './terms';
 
 // A3-PD slice D4 behaviour table (docs/inventory/plantings-drawer-checks.md, map wiki/prototype/Planting Drawer
 // Logic.md §5): the pre-save banners from the backend preview (AN-26). Mock f1k1 = the owner's «Alma bağı · 1-ci
@@ -11,7 +11,10 @@ import { BASE_TERMS } from './terms';
 // row 10); 70 trees a row, two 105 m sections. f2k4 (Şamaxı Bağı): free, rows 11-20 too short for section 2.
 const t = i18n.t.bind(i18n);
 const d = (key: string, options: Record<string, string | number> = {}) =>
-  i18n.t(`plantings.drawer.${key}` as never, options as never) as unknown as string;
+  i18n.t(
+    `plantings.drawer.${key}` as never,
+    { ...BASE_TERMS, ...options } as never,
+  ) as unknown as string;
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const field = (drawer: HTMLElement, label: string) =>
   within(drawer).getByLabelText(new RegExp(`^${escape(label)}\\s*\\*?$`));
@@ -85,7 +88,7 @@ const needLine = (
 async function toF2k4(user: User, drawer: HTMLElement) {
   await user.selectOptions(field(drawer, d('farm')), 'Şamaxı Bağı');
   await within(drawer).findByDisplayValue('Üzüm bağı · 1-ci parsel');
-  await pick(user, drawer, d('parcel'), 'Alma bağı · 2-ci parsel');
+  await pick(user, drawer, 'Parsel', 'Alma bağı · 2-ci parsel');
   await waitFor(() => expect(field(drawer, d('variety'))).toHaveDisplayValue('Golden'));
 }
 
@@ -147,13 +150,13 @@ test('same in a section names the section (P:13399)', async () => {
   const { user, drawer } = await openHeader();
   await user.selectOptions(field(drawer, d('farm')), 'Şamaxı Bağı');
   await within(drawer).findByDisplayValue('Üzüm bağı · 1-ci parsel');
-  await pick(user, drawer, d('parcel'), 'Alma bağı · 1-ci parsel');
+  await pick(user, drawer, 'Parsel', 'Alma bağı · 1-ci parsel');
   await waitFor(() => expect(field(drawer, d('variety'))).toHaveDisplayValue('Golden'));
   await user.selectOptions(field(drawer, d('scope')), '1');
   await range(user, drawer, 0, '1', '2');
   await waitFor(() =>
     expect(banners(drawer)).toEqual([
-      `danger: ${c('same', { rows: '1–2', sort: 'Golden', where: c('sameSection') })}`,
+      `danger: ${c('same', { rows: '1–2', sort: 'Golden', where: c('sameSection', PARSEL_TERMS) })}`,
     ]),
   );
 });
@@ -221,7 +224,9 @@ test('clip, mix, and free rows: no banner on free rows (P:13331-13335, P:13414-1
   await user.click(within(drawer).getAllByRole('button', { name: d('removeRange') })[1]!);
   await user.selectOptions(field(drawer, d('scope')), '2');
   await range(user, drawer, 0, '9', '13');
-  await waitFor(() => expect(banners(drawer)).toEqual([`danger: ${c('clip', { rows: '11–13' })}`]));
+  await waitFor(() =>
+    expect(banners(drawer)).toEqual([`danger: ${c('clip', { rows: '11–13', ...PARSEL_TERMS })}`]),
+  );
 });
 
 test('banner order: needCnt, mix, add, overCap (P:5062-5119)', async () => {
