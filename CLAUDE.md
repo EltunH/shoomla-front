@@ -5,18 +5,19 @@ conflicts). Team rules: `CONTRIBUTING.md`. Architecture: `docs/ARCHITECTURE.md`.
 
 ## Commands
 
-| Task                   | Command               | Notes                                                                                  |
-| ---------------------- | --------------------- | -------------------------------------------------------------------------------------- |
-| Install                | `npm install`         | Node >= 22.12                                                                          |
-| Dev server             | `npm run dev`         | http://localhost:5173, MSW mock backend on (`.env.development`)                        |
-| Typecheck              | `npm run typecheck`   | tsrs, app + node tsconfigs; `typecheck:tsc` = TypeScript 6 cross-check                 |
-| Lint                   | `npm run lint`        | Oxlint + tsrs-lint, zero warnings, boundaries (ESLint removed, T9 2026-11-11)          |
-| Unit/integration tests | `npm run test`        | Vitest + RTL + MSW (node)                                                              |
-| i18n key parity        | `npm run i18n:check`  | az is the source locale                                                                |
-| Build                  | `npm run build`       | output `dist/`                                                                         |
-| Fast gate              | `npm run verify:fast` | typecheck + lint + toolchain:check + i18n + guards + build + bundle:check (pre-commit) |
-| Full gate              | `npm run verify`      | verify:fast + all tests (pre-push hook with e2e, ADR 0008)                             |
-| E2E                    | `npm run e2e`         | Playwright on the dev server; first run: `npx playwright install chromium`             |
+| Task                   | Command               | Notes                                                                                              |
+| ---------------------- | --------------------- | -------------------------------------------------------------------------------------------------- |
+| Install                | `npm install`         | Node >= 22.12                                                                                      |
+| Dev server             | `npm run dev`         | http://localhost:5173, MSW mock backend on (`.env.development`); opens Chrome (`--open`)           |
+| Dev server (Claude)    | `npx vite`            | same server, no browser tab: Claude and its agents never run `npm run dev` (owner 2026-11-16, RAM) |
+| Typecheck              | `npm run typecheck`   | tsrs, app + node tsconfigs; `typecheck:tsc` = TypeScript 6 cross-check                             |
+| Lint                   | `npm run lint`        | Oxlint + tsrs-lint, zero warnings, boundaries (ESLint removed, T9 2026-11-11)                      |
+| Unit/integration tests | `npm run test`        | Vitest + RTL + MSW (node)                                                                          |
+| i18n key parity        | `npm run i18n:check`  | az is the source locale                                                                            |
+| Build                  | `npm run build`       | output `dist/`                                                                                     |
+| Fast gate              | `npm run verify:fast` | typecheck + lint + toolchain:check + i18n + guards + build + bundle:check (pre-commit)             |
+| Full gate              | `npm run verify`      | verify:fast + all tests (pre-push hook with e2e, ADR 0008)                                         |
+| E2E                    | `npm run e2e`         | Playwright on the dev server; first run: `npx playwright install chromium`                         |
 
 Demo logins (mock only): `sahib@` (Owner), `muhasib@`, `menecer@`, `aqronom@`, `operator@`, `baxis@`, `yeni@` (Owner of the
 empty orchard «Test Bağı»), `sezon@` (Owner of «Sezon Bağı» 38 kvartals and «Böyük Bağ» 43 parsels, land list paging), `sezonbaxis@` (Viewer of the same two), `teskilat@` (Owner with «Bütün bağlar» over the same two), `bos@` (Owner with «Bütün bağlar» over the empty «Test Bağı») + `shoomla.az`,
