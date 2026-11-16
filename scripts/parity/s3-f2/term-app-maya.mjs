@@ -46,6 +46,8 @@ function swapScript(variant) {
       };
     },
     explain(data) {
+      // A search keeps the real answer, so the empty text stays reachable.
+      if (/[?&]q=/.test(this.url)) return;
       const f2 = (type, sort, share, amount) => line('f2', 'f2k1', 'Üzüm bağı · Kvartal 1', type, sort, share, amount);
       const f1 = (type, sort, share, amount) => line('f1', 'f1k1', 'Alma bağı · Kvartal 1', type, sort, share, amount);
       const added = [
@@ -58,8 +60,9 @@ function swapScript(variant) {
         record('edge-f2-mat', 'İŞ-904', 'Şamaxı material', [f2('MATERIAL', 'Kişmiş', 50, 5000)]),
         record('edge-f2-over', 'İŞ-905', 'Şamaxı norma üstü', [f2('OVER_NORM', 'Kişmiş', 50, 5000)]),
         record('edge-f2-fuel', 'İŞ-906', 'Şamaxı yanacaq', [f2('FUEL', 'Kişmiş', 50, 5000)]),
-        record('edge-f1-t', 'MS-907', 'Quba hədəfli', [f1('TARGETED', 'Fuji', 100, 10000)]),
       ];
+      // A Quba record only where Quba is in scope (not on the Şamaxı screen).
+      if (!/[?&]farmId=f2(&|$)/.test(this.url)) added.push(record('edge-f1-t', 'MS-907', 'Quba hədəfli', [f1('TARGETED', 'Fuji', 100, 10000)]));
       data.records = [...added, ...data.records];
       data.summary.recordCount += added.length;
     },
@@ -75,7 +78,7 @@ function swapScript(variant) {
           : null;
     if (!edit || !res.ok) return res;
     const body = await res.clone().json();
-    edit(body.data);
+    edit.call({ url }, body.data);
     return new Response(JSON.stringify(body), { status: res.status, headers: res.headers });
   };
 }
@@ -199,6 +202,121 @@ if (slice === 'f2g1') {
 
   page = await open('f5', 'sezon@shoomla.az');
   await cardTexts(page, 'Böyük Bağ (sezon@)');
+  await page.context().close();
+}
+
+// ---- F2g2 ----
+
+/** The Xərc-izahat card: filters, level, empty text, the picked kvartal level, record sub lines and line dialogs. */
+async function explainTexts(page, tag, { docs = [], group = null } = {}) {
+  const card = explainCard(page);
+  await card.getByText('ORTA MAYA').waitFor();
+  const parcels = card.getByRole('combobox').first();
+  say(`${tag} I-1 kvartal filter aria`, await parcels.getAttribute('aria-label'));
+  say(`${tag} I-1 kvartal filter box`, await textOf(parcels.locator('option').first()).then(() => parcels.evaluate((e) => `${e.selectedOptions[0].textContent} | ${Math.round(e.getBoundingClientRect().width)}x${Math.round(e.getBoundingClientRect().height)}`)));
+  const types = card.getByRole('combobox', { name: 'Bütün tiplər' });
+  say(`${tag} I-2 type options`, await types.locator('option').allTextContents());
+  const level = card.getByText('ORTA MAYA').locator('span');
+  say(`${tag} I-4 level`, await textOf(level));
+  const note = card.getByText(/^o cümlədən yığımı olmayan/);
+  if (await note.count()) say(`${tag} I-5 note`, await textOf(note));
+  if (group) {
+    const row = card.getByRole('button', { name: new RegExp(group) }).first();
+    say(`${tag} I-7 group sub line`, await textOf(row.locator('span.min-w-0').last()));
+  } else {
+    const groups = card.getByRole('button', { name: /sorta bölünüb/ });
+    say(`${tag} I-7 group sub line`, (await groups.count()) ? await textOf(groups.first().locator('span.min-w-0').last()) : 'no group record');
+  }
+  say(`${tag} records shown`, await card.locator('button[title^="Ətraflı bax — ümumi"], button[title^="Bölgünü aç"]').evaluateAll((list) => list.map((e) => e.textContent.match(/· (\S+)/)?.[1])));
+  for (const doc of docs) {
+    const row = card.getByRole('button', { name: new RegExp(`${doc}(?![-\w])`) }).first();
+    if (!(await row.count())) {
+      say(`${tag} ${doc}`, 'not on the page');
+      continue;
+    }
+    // A group record opens its split first; its first part opens the dialog (read before the modal hides the page).
+    const isGroup = Boolean(await row.getAttribute('aria-expanded'));
+    await row.click();
+    if (isGroup) {
+      const part = card.getByTitle('Ətraflı bax — bu hissənin bölgü qaydası').first();
+      say(`${tag} ${doc} first part`, await textOf(part));
+      await part.click();
+    }
+    const dialog = page.getByRole('dialog');
+    await dialog.waitFor();
+    await settle(page);
+    const rows = await dialog.locator('.justify-between').evaluateAll((list) =>
+      list.map((e) => [...e.querySelectorAll('span')].map((c) => c.textContent.replace(/\s+/g, ' ').trim())).filter((c) => c.length === 2),
+    );
+    const key = rows.find(([, value]) => /bağı · Kvartal/.test(value));
+    const rule = rows.find(([label]) => label === 'Bölgü qaydası');
+    const box = await dialog.evaluate((e) => { const r = e.getBoundingClientRect(); return `${Math.round(r.width)}x${Math.round(r.height)}, inside ${r.left >= 0 && r.right <= innerWidth}`; });
+    say(`${tag} ${doc} dialog I-8 key`, key);
+    say(`${tag} ${doc} dialog rule`, rule?.[1]);
+    say(`${tag} ${doc} dialog box`, box);
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({ state: 'detached' });
+  }
+  // A picked kvartal: the level names it (its own orchard, owner Q147 b): the first option and a Şamaxı one.
+  const labels = await parcels.locator('option').allTextContents();
+  for (const label of new Set([labels[1], labels.find((text) => text.startsWith('Üzüm bağı'))])) {
+    if (!label) continue;
+    await parcels.selectOption({ label });
+    await page.waitForLoadState('networkidle');
+    await card.getByText(/^— bu .+ üzrə$/).waitFor();
+    say(`${tag} I-3 level («${label}» picked)`, await textOf(card.getByText('ORTA MAYA').locator('span')));
+  }
+  await parcels.selectOption('');
+  await page.waitForLoadState('networkidle');
+  // A variety picked, no kvartal: the no-harvest note when the backend has a figure for it.
+  const variety = card.getByRole('combobox', { name: 'Bütün sortlar' });
+  await variety.click();
+  const options = variety.locator('xpath=..').getByRole('option');
+  if (await options.count()) {
+    const name = (await options.first().textContent()).trim();
+    await options.first().click();
+    await page.waitForLoadState('networkidle');
+    const noHarvest = card.getByText(/^o cümlədən yığımı olmayan/);
+    say(`${tag} I-5 note («${name}» picked)`, (await noHarvest.count()) ? await textOf(noHarvest) : 'no note (noHarvestCost 0)');
+    await card.getByRole('button', { name: 'Təmizlə', exact: true }).last().click();
+    await page.waitForLoadState('networkidle');
+  } else await page.keyboard.press('Escape');
+  const search = card.getByRole('textbox');
+  await search.fill('zzzz');
+  const empty = card.getByText(/^Seçimə uyğun xərc sətri yoxdur/);
+  await empty.waitFor();
+  say(`${tag} I-6 empty`, await textOf(empty));
+  await search.fill('');
+  say(`${tag} term scan (explain card)`, await termWords(card));
+  say(`${tag} overflowX`, await overflow(page));
+}
+
+if (slice === 'f2g2') {
+  const docs = ['MS-901', 'MS-902', 'MS-903', 'İŞ-904', 'İŞ-905', 'İŞ-906', 'MS-907'];
+  let page = await open('f1');
+  await explainTexts(page, 'Quba (seed)');
+  const seedDoc = await explainCard(page).getByRole('button', { name: /Ətraflı bax|sorta bölünüb/ }).first().textContent();
+  say('Quba (seed) first record', seedDoc?.replace(/\s+/g, ' ').slice(0, 120));
+  await page.context().close();
+
+  page = await open('f2');
+  await explainTexts(page, 'Şamaxı (seed)');
+  await page.context().close();
+
+  page = await open('f2', 'sahib@shoomla.az', 'lines');
+  await explainTexts(page, 'Şamaxı lines', { docs, group: 'MS-901' });
+  await page.context().close();
+
+  page = await open('all');
+  await explainTexts(page, 'Bütün bağlar sahib@ (seed)');
+  await page.context().close();
+
+  page = await open('all', 'teskilat@shoomla.az');
+  await explainTexts(page, 'Bütün bağlar teskilat@ (seed)');
+  await page.context().close();
+
+  page = await open('all', 'sahib@shoomla.az', 'lines');
+  await explainTexts(page, 'Bütün bağlar lines', { docs, group: 'MS-901' });
   await page.context().close();
 }
 

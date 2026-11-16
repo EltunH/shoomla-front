@@ -3404,14 +3404,14 @@
       "explain": {
         "title": "Cost breakdown, record by record",
         "count": "{{records}} records · {{lines}} split lines · total {{amount}}",
-        "allParcels": "All kvartals",
+        "allParcels": "{{Term}}: all",
         "allVarieties": "All varieties",
         "varietySearch": "search variety… (empty = all)",
         "noMatch": "Not found.",
         "allTypes": "All types",
         "typeFilter": {
           "TARGETED": "Targeted",
-          "SHARED": "Shared (kvartal)",
+          "SHARED": "Shared ({{Term}})",
           "FARM": "Whole farm",
           "MATERIAL": "Material use"
         },
@@ -3419,18 +3419,18 @@
         "sum": "COST OF SELECTION",
         "harvest": "HARVEST",
         "average": "AVERAGE COST",
-        "levelParcel": "— this kvartal",
-        "levelFarm": "— farm (all kvartals)",
+        "levelParcel": "— this {{Term}}",
+        "levelFarm": "— farm ({{Term}}: all)",
         "pickVariety": "— pick a variety",
-        "noHarvestCost": "including {{amount}} from kvartals without harvest; the figure drops once they yield",
+        "noHarvestCost": "including {{amount}} from {{Term}} without harvest; the figure drops once they yield",
         "barsTitle": "WHERE THE MONEY WENT — by category, follows the selection · ",
         "barsHint": "click a bar to see that category's records below",
         "barTitle": "Open this category's records",
-        "empty": "No cost lines match the selection. Cost and usage records after the season start (in kvartals with harvest) land here.",
+        "empty": "No cost lines match the selection. Cost and usage records after the season start (on a {{Term}} with harvest) land here.",
         "mixed": "mixed split",
         "split_one": "split across {{count}} variety",
         "split_other": "split across {{count}} varieties",
-        "splitParcels": "{{count}} kvartals",
+        "splitParcels": "{{Term}}: {{count}}",
         "assignedBy": "given by: {{name}}",
         "paidBy": "paid by: {{name}}",
         "toVariety": "this variety: {{amount}}",
@@ -3452,7 +3452,7 @@
         },
         "line": {
           "date": "Date",
-          "parcel": "Kvartal",
+          "parcel": "{{Term}}",
           "variety": "Variety",
           "party": "Party / crew",
           "crew": "WHO GOT WHAT",
@@ -3465,11 +3465,11 @@
           "openFull": "Open full record"
         },
         "rule": {
-          "TARGETED": "This cost was TARGETED at this variety: the record's amount in this kvartal goes entirely to it.",
-          "SHARED": "SHARED cost inside the kvartal (no variety given): split over varieties by harvest weight; this variety's share is {{percent}}%.",
-          "FARM": "WHOLE-FARM cost tied to no kvartal: split first over kvartals, then over varieties by harvest weight; this variety's share is {{percent}}%.",
-          "MATERIAL": "Material used by a work record (at batch price) is a shared kvartal cost: split over varieties by HARVEST WEIGHT; this variety's share is {{percent}}%.",
-          "OVER_NORM": "The dose went OVER the norm (the work record gives the reason). As an unavoidable loss it enters this product's cost price (IAS 2 normal loss); it is labelled separately for transparency and split over the kvartal's varieties by harvest weight."
+          "TARGETED": "This cost was TARGETED at this variety: the record's amount in this {{Term}} goes entirely to it.",
+          "SHARED": "SHARED cost inside the {{Term}} (no variety given): split over varieties by harvest weight; this variety's share is {{percent}}%.",
+          "FARM": "WHOLE-FARM cost tied to no {{Term}}: split first by {{Term}}, then over varieties by harvest weight; this variety's share is {{percent}}%.",
+          "MATERIAL": "Material used by a work record (at batch price) is a shared {{Term}} cost: split over varieties by HARVEST WEIGHT; this variety's share is {{percent}}%.",
+          "OVER_NORM": "The dose went OVER the norm (the work record gives the reason). As an unavoidable loss it enters this product's cost price (IAS 2 normal loss); it is labelled separately for transparency and split over the varieties inside the {{Term}} by harvest weight."
         }
       },
       "totalDeferred": "{{total}} · −{{deferred}} to the next season"

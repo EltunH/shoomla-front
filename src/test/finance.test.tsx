@@ -2691,6 +2691,7 @@ test('Maya mock: the fruit average is the variety cost over their harvest, and t
 
 // Xərc-izahat (FINANCE_SPEC 2.4, 17l-2).
 const mayaLine = {
+  farmId: 'f1',
   parcelId: 'f1k1',
   parcelName: 'Alma bağı · Kvartal 1',
   varietyId: 'v-fuji',
@@ -2776,7 +2777,7 @@ test('Xərc-izahat: a variety row filters it, a record opens its split and its l
   expect(queries.at(-1)?.get('parcelId')).toBeNull();
   // The table shows the same figure: the strip adds one more.
   expect(screen.getAllByText('0,3711 ₼/kq').length).toBeGreaterThan(1);
-  expect(screen.getByText(/o cümlədən yığımı olmayan kvartalların xərci 50/)).toBeVisible();
+  expect(screen.getByText(/o cümlədən yığımı olmayan kvartal üzrə xərc 50/)).toBeVisible();
 
   // A record of several lines opens its split; a line opens the detail.
   const group = screen.getByRole('button', { name: /MS-100/ });
@@ -2785,7 +2786,9 @@ test('Xərc-izahat: a variety row filters it, a record opens its split and its l
   await user.click(screen.getByRole('button', { name: /Kvartal 1 · Gala/ }));
   const dialog = await screen.findByRole('dialog');
   expect(within(dialog).getByText('40% = 20 ₼')).toBeVisible();
-  expect(within(dialog).getByText(t('finance.maya.explain.rule.TARGETED'))).toBeVisible();
+  expect(
+    within(dialog).getByText(t('finance.maya.explain.rule.TARGETED', BASE_TERMS)),
+  ).toBeVisible();
   await user.keyboard('{Escape}');
 
   await user.click(screen.getByRole('button', { name: /Gübrə.*100%/ }));

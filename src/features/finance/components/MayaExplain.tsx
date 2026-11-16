@@ -2,6 +2,7 @@ import type { TFunction } from 'i18next';
 import { ChevronsDown, ListTree } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { termVars, useTerm } from '@/features/farm-scope';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { useToggleSet } from '@/shared/hooks/useToggleSet';
 import { cn } from '@/shared/lib/cn';
@@ -88,6 +89,12 @@ export function MayaExplain({
   const [picked, setPicked] = useState<{ record: MayaRecord; line: MayaLine } | null>(null);
   const [full, setFull] = useState<MayaRecord | null>(null);
   const data = explain.data;
+  // Screen texts: the selected orchard's term, the base term under «Bütün bağlar» (owner Q137 a); the average strip
+  // speaks of the picked kvartal, so it names that kvartal's orchard (owner Q147 b).
+  const terms = termVars(useTerm());
+  const stripTerms = termVars(
+    useTerm(parcels.find((parcel) => parcel.parcelId === data?.filters.parcelId)?.farmId),
+  );
 
   const parcelOptions = parcels.toSorted((a, b) =>
     a.name.localeCompare(b.name, 'az', { numeric: true }),
@@ -124,10 +131,10 @@ export function MayaExplain({
         <Select
           value={filters.parcelId}
           onChange={(event) => onFilters({ ...filters, parcelId: event.target.value })}
-          aria-label={t('finance.maya.explain.allParcels')}
+          aria-label={t('finance.maya.explain.allParcels', terms)}
           className={cn(FILTER_CONTROL, 'w-0 min-w-[170px] flex-1')}
         >
-          <option value="">{t('finance.maya.explain.allParcels')}</option>
+          <option value="">{t('finance.maya.explain.allParcels', terms)}</option>
           {parcelOptions.map((parcel) => (
             <option key={parcel.parcelId} value={parcel.parcelId}>
               {parcel.name}
@@ -157,7 +164,7 @@ export function MayaExplain({
           <option value="">{t('finance.maya.explain.allTypes')}</option>
           {TYPE_FILTERS.map((type) => (
             <option key={type} value={type}>
-              {t(`finance.maya.explain.typeFilter.${type}`)}
+              {t(`finance.maya.explain.typeFilter.${type}`, terms)}
             </option>
           ))}
         </Select>
@@ -204,6 +211,7 @@ export function MayaExplain({
                     data.filters.parcelId
                       ? 'finance.maya.explain.levelParcel'
                       : 'finance.maya.explain.levelFarm',
+                    stripTerms,
                   )}
                 </span>
               </div>
@@ -222,6 +230,7 @@ export function MayaExplain({
               {data.summary.noHarvestCost > 0 && (
                 <div className="mt-[3px] text-[11px] leading-[1.4] text-pretty text-warning">
                   {t('finance.maya.explain.noHarvestCost', {
+                    ...stripTerms,
                     amount: formatMoney(data.summary.noHarvestCost),
                   })}
                 </div>
@@ -246,7 +255,7 @@ export function MayaExplain({
 
           {data.records.length === 0 && (
             <div className="rounded-[10px] bg-canvas p-[14px] text-compact text-muted">
-              {t('finance.maya.explain.empty')}
+              {t('finance.maya.explain.empty', terms)}
             </div>
           )}
           {data.records.map((record) => (
@@ -371,6 +380,8 @@ function RecordRow({
   const lineChip = useLineChip();
   const { lines } = record;
   const first = lines[0];
+  // A record is one orchard's: its sub line names that orchard's term (owner Q147 b).
+  const terms = termVars(useTerm(first?.farmId));
   if (!first) return null;
   const isGroup = lines.length > 1;
   const types = [...new Set(lines.map((line) => line.type))];
@@ -387,7 +398,9 @@ function RecordRow({
         t('finance.maya.explain.split', {
           count: uniqueCount(lines.map((line) => line.varietyId)),
         }),
-        parcelCount > 1 ? t('finance.maya.explain.splitParcels', { count: parcelCount }) : null,
+        parcelCount > 1
+          ? t('finance.maya.explain.splitParcels', { ...terms, count: parcelCount })
+          : null,
         party,
       ]
     : [first.parcelName, first.varietyName, party];
@@ -491,11 +504,13 @@ function LineDialog({
   onFull: () => void;
 }) {
   const { t } = useTranslation();
+  // The line's own orchard term, also under «Bütün bağlar» (owner Q147 b, AN-192).
+  const terms = termVars(useTerm(line.farmId));
   const percent = percentText(line.sharePercent);
   const people = peopleOf(record, t);
   const rows: [string, string][] = [
     [t('finance.maya.explain.line.date'), formatDate(record.businessDate)],
-    [t('finance.maya.explain.line.parcel'), line.parcelName],
+    [t('finance.maya.explain.line.parcel', terms), line.parcelName],
     [t('finance.maya.explain.line.variety'), line.varietyName],
     [t('finance.maya.explain.line.party'), record.partyName ?? '—'],
     ...line.crew.map((person, index): [string, string] => [
@@ -513,7 +528,7 @@ function LineDialog({
     ],
     [
       t('finance.maya.explain.line.rule'),
-      t(`finance.maya.explain.rule.${RULE_KEY[line.type]}`, { percent }),
+      t(`finance.maya.explain.rule.${RULE_KEY[line.type]}`, { ...terms, percent }),
     ],
   ];
   return (

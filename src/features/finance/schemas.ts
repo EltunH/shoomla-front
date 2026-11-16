@@ -1133,6 +1133,8 @@ export const mayaExplainSchema = z.object({
       amount: z.number().int(),
       lines: z.array(
         z.object({
+          /** The line's orchard: its texts name that orchard's term (owner Q147 b). AN-192 (inferred). */
+          farmId: z.string(),
           parcelId: z.string(),
           parcelName: z.string(),
           varietyId: z.string(),

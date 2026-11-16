@@ -3125,6 +3125,7 @@ function mayaRecords(lines: MayaLineRow[]) {
           fullAmount: event.amount,
           amount: parts.reduce((a, b) => a + b, 0),
           lines: rows.map((row, index) => ({
+            farmId: row.parcel.farmId,
             parcelId: row.parcel.id,
             parcelName: parcelText(row.parcel.id),
             varietyId: row.varietyId,

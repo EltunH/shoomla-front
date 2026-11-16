@@ -3404,14 +3404,14 @@
       "explain": {
         "title": "Xərc-izahat — qeyd-qeyd",
         "count": "{{records}} qeyd · {{lines}} bölgü sətri · cəmi {{amount}}",
-        "allParcels": "Bütün kvartallar",
+        "allParcels": "{{Term}}: hamısı",
         "allVarieties": "Bütün sortlar",
         "varietySearch": "sort axtar… (boş = hamısı)",
         "noMatch": "Tapılmadı.",
         "allTypes": "Bütün tiplər",
         "typeFilter": {
           "TARGETED": "Hədəfli",
-          "SHARED": "Ortaq (kvartal)",
+          "SHARED": "Ortaq ({{term}})",
           "FARM": "Ümumi bağ",
           "MATERIAL": "Material sərfi"
         },
@@ -3419,18 +3419,18 @@
         "sum": "SEÇİM ÜZRƏ XƏRC",
         "harvest": "YIĞIM",
         "average": "ORTA MAYA",
-        "levelParcel": "— bu kvartal üzrə",
-        "levelFarm": "— bağ üzrə (bütün kvartallar)",
+        "levelParcel": "— bu {{term}} üzrə",
+        "levelFarm": "— bağ üzrə ({{Term}}: hamısı)",
         "pickVariety": "— sort seçin",
-        "noHarvestCost": "o cümlədən yığımı olmayan kvartalların xərci {{amount}} — həmin kvartallar yığım verəndə rəqəm düşəcək",
+        "noHarvestCost": "o cümlədən yığımı olmayan {{term}} üzrə xərc {{amount}} — həmin {{term}} yığım verəndə rəqəm düşəcək",
         "barsTitle": "PUL HARA GEDİB — kateqoriya üzrə, seçimə tabe · ",
         "barsHint": "bara bas → altında həmin kateqoriyanın qeydləri",
         "barTitle": "Bu kateqoriyanın qeydlərini aç",
-        "empty": "Seçimə uyğun xərc sətri yoxdur — sezon başlanğıcından sonrakı xərc/sərf qeydləri (yığımlı kvartallarda) buraya düşür.",
+        "empty": "Seçimə uyğun xərc sətri yoxdur — sezon başlanğıcından sonrakı xərc/sərf qeydləri (yığımı olan {{term}} üzrə) buraya düşür.",
         "mixed": "qarışıq bölgü",
         "split_one": "{{count}} sorta bölünüb",
         "split_other": "{{count}} sorta bölünüb",
-        "splitParcels": "{{count}} kvartal",
+        "splitParcels": "{{count}} {{term}}",
         "assignedBy": "verən: {{name}}",
         "paidBy": "ödəyən: {{name}}",
         "toVariety": "bu sorta: {{amount}}",
@@ -3452,7 +3452,7 @@
         },
         "line": {
           "date": "Tarix",
-          "parcel": "Kvartal",
+          "parcel": "{{Term}}",
           "variety": "Sort",
           "party": "Tərəf / briqada",
           "crew": "KİMƏ NƏ QƏDƏR",
@@ -3465,11 +3465,11 @@
           "openFull": "Tam qeydə bax"
         },
         "rule": {
-          "TARGETED": "Xərc bu sorta HƏDƏFLİ yazılıb — qeydin bu kvartala düşən məbləği tam bu sorta gedir.",
-          "SHARED": "Kvartal-daxili ORTAQ xərcdir (sort göstərilməyib) — sortlara yığım çəkisi ilə bölünür; bu sortun payı {{percent}}%.",
-          "FARM": "Heç bir kvartala bağlanmayan ÜMUMİ BAĞ xərcidir — əvvəl kvartallara, sonra sortlara yığım çəkisi ilə bölünür; bu sorta düşən pay {{percent}}%.",
-          "MATERIAL": "İş qeydinin material sərfi (partiya qiyməti ilə) kvartal-ortaq xərcdir — sortlara YIĞIM ÇƏKİSİ ilə bölünür; bu sortun payı {{percent}}%.",
-          "OVER_NORM": "Doza normadan ARTIQ sərf olunub (iş qeydində səbəb yazılıb). Qaçılmaz itki kimi bu məhsulun mayasına daxildir (IAS 2 «normal itki») — şəffaflıq üçün ayrıca etiketlənir; kvartal-daxili sortlara yığım çəkisi ilə bölünür."
+          "TARGETED": "Xərc bu sorta HƏDƏFLİ yazılıb — qeydin bu {{term}} üzrə məbləği tam bu sorta gedir.",
+          "SHARED": "{{Term}} daxilində ORTAQ xərcdir (sort göstərilməyib) — sortlara yığım çəkisi ilə bölünür; bu sortun payı {{percent}}%.",
+          "FARM": "Heç bir {{term}} üzrə yazılmayan ÜMUMİ BAĞ xərcidir — əvvəl {{term}} arasında, sonra sortlara yığım çəkisi ilə bölünür; bu sorta düşən pay {{percent}}%.",
+          "MATERIAL": "İş qeydinin material sərfi (partiya qiyməti ilə) {{term}} üzrə ortaq xərcdir — sortlara YIĞIM ÇƏKİSİ ilə bölünür; bu sortun payı {{percent}}%.",
+          "OVER_NORM": "Doza normadan ARTIQ sərf olunub (iş qeydində səbəb yazılıb). Qaçılmaz itki kimi bu məhsulun mayasına daxildir (IAS 2 «normal itki») — şəffaflıq üçün ayrıca etiketlənir; {{term}} daxilində sortlara yığım çəkisi ilə bölünür."
         }
       },
       "totalDeferred": "{{total}} · −{{deferred}} növbəti sezona"
