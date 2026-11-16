@@ -7,6 +7,7 @@ import { recordRequests, slowDoubleClick } from './requests';
 import { http, HttpResponse } from 'msw';
 import { env } from '@/shared/config/env';
 import { server } from './server';
+import { BASE_TERMS } from './terms';
 
 // A3-PD slice D5 behaviour table (docs/inventory/drafts/plantings-drawer-save.md, map wiki/prototype/Planting Drawer
 // Logic.md §7-§8): date / age / lifespan, geometry box, the grey save and the save. Mock f1k1 Alma 84 rows of 210 m,
@@ -29,7 +30,7 @@ const today = () => {
 async function openHeader(email = 'sahib@shoomla.az', path: string = MODULE_PATHS.plantings) {
   signInAs(email);
   const rendered = renderApp(path);
-  await screen.findByRole('heading', { name: t('plantings.list.title') });
+  await screen.findByRole('heading', { name: t('plantings.list.title', BASE_TERMS) });
   await rendered.user.click(screen.getByRole('button', { name: t('plantings.add') }));
   const drawer = await screen.findByRole('dialog', { name: d('newTitle') });
   return { ...rendered, drawer };

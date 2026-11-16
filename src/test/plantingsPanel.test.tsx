@@ -7,6 +7,7 @@ import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
+import { BASE_TERMS, PARSEL_TERMS } from './terms';
 
 // Parcel panel and loss dialog of «Əkmələr» (docs/inventory/plantings-parcel-panel.md, plantings-loss-dialog.md).
 const t = i18n.t.bind(i18n);
@@ -56,7 +57,9 @@ test('the expanded card shows current age, area, section and the life stage', as
   ).toBeInTheDocument();
   expect(within(panel).getByText(t('plantings.card.stages.PEAK'))).toBeInTheDocument();
   // Whole-row plantings have no «Seksiya» line (P:1137).
-  expect(within(panel).queryByText(t('plantings.card.section'))).not.toBeInTheDocument();
+  expect(
+    within(panel).queryByText(t('plantings.card.section', BASE_TERMS)),
+  ).not.toBeInTheDocument();
 });
 
 test('the row map tab draws the parcel rows and the legend', async () => {
@@ -103,7 +106,9 @@ test('a section planting shows its section; without work entries the delete goes
   expect(golden()).toHaveLength(2);
   await user.click(golden()[1]!);
   expect(
-    within(panel).getByText(t('plantings.card.onlySection', { ordinal: '2-ci', n: 2 })),
+    within(panel).getByText(
+      t('plantings.card.onlySection', { ordinal: '2-ci', n: 2, ...PARSEL_TERMS }),
+    ),
   ).toBeInTheDocument();
   await user.click(within(panel).getByRole('button', { name: t('plantings.card.delete') }));
   const dialog = await screen.findByRole('dialog', { name: t('plantings.deleteDialog.title') });
@@ -267,7 +272,7 @@ test('«Bütün bağlar» lists every orchard «farm · product» and opens a pa
     within(panel).queryByRole('button', { name: t('plantings.card.loss') }),
   ).not.toBeInTheDocument();
   expect(
-    within(panel).queryByRole('button', { name: t('plantings.panel.addHere') }),
+    within(panel).queryByRole('button', { name: t('plantings.panel.addHere', BASE_TERMS) }),
   ).not.toBeInTheDocument();
   // Seasons of both orchards in one strip; no close in the merged view.
   expect(await screen.findByText(/Şamaxı Bağı · Üzüm · 01\.01\.2026 → açıq/)).toBeInTheDocument();
@@ -339,7 +344,7 @@ test('closeout G-7: without an open season the strip and «İdarə et ›» are 
   );
   signInAs('sahib@shoomla.az');
   renderApp(MODULE_PATHS.plantings);
-  await screen.findByRole('heading', { name: t('plantings.list.title') });
+  await screen.findByRole('heading', { name: t('plantings.list.title', BASE_TERMS) });
   await waitFor(() =>
     expect(
       screen.queryByRole('button', { name: t('plantings.season.manage') }),
@@ -388,8 +393,11 @@ test('round 3 G-18 / G-19: «Bütün bağlar» says «Kvartal tapılmadı.» whe
   useFarmScopeStore.setState({ selection: ALL_FARMS });
   const { user } = renderApp(MODULE_PATHS.plantings);
   await screen.findByRole('heading', { name: 'Quba Bağı · Alma' });
-  await user.type(screen.getByPlaceholderText(t('plantings.list.searchPlaceholder')), 'zzz');
-  expect(screen.getByText(t('plantings.list.noResults'))).toBeInTheDocument();
+  await user.type(
+    screen.getByPlaceholderText(t('plantings.list.searchPlaceholder', BASE_TERMS)),
+    'zzz',
+  );
+  expect(screen.getByText(t('plantings.list.noResults', BASE_TERMS))).toBeInTheDocument();
   cleanupAll();
 
   server.use(
@@ -398,7 +406,7 @@ test('round 3 G-18 / G-19: «Bütün bağlar» says «Kvartal tapılmadı.» whe
     ),
   );
   renderApp(MODULE_PATHS.plantings);
-  expect(await screen.findByText(t('plantings.list.noResults'))).toBeInTheDocument();
+  expect(await screen.findByText(t('plantings.list.noResults', BASE_TERMS))).toBeInTheDocument();
   cleanupAll();
 
   server.use(

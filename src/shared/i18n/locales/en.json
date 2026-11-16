@@ -130,7 +130,7 @@
     "collapseNav": "Collapse the menu",
     "expandNav": "Expand the menu",
     "registrySections": "Registry sections",
-    "globalSearch": "Search: customer, quarter, document no.…"
+    "globalSearch": "Search: customer, {{Term}}, document no.…"
   },
   "registry": {
     "title": "Registry",
@@ -676,7 +676,7 @@
       "area": "Planted area",
       "trees": "Trees",
       "harvest": "Harvest this season",
-      "areaSub": "{{count}} quarters",
+      "areaSub": "{{Term}}: {{count}}",
       "treesSub": "{{count}} varieties",
       "harvestSub": "into cost price",
       "harvestSubYoung": "into cost price · +{{value}} young"
@@ -760,7 +760,7 @@
       "checksLoading": "Checking…",
       "checks": {
         "harvestOk": "Harvest recorded — {{weight}}{{noHarvest}}",
-        "noHarvestCost": " · {{cost}} of cost stays on quarters with no harvest (out of the cost price)",
+        "noHarvestCost": " · {{cost}} of cost stays on {{Term}} with no harvest (out of the cost price)",
         "harvestNoneCost": "No harvest entering the cost price this season — {{cost}} of season cost gives no cost price; on close it goes to the Loss journal as a «season without harvest» (C-3).",
         "harvestNone": "No harvest and no season cost this season — closing writes nothing (no loss).",
         "varietiesOk": "Every variety's harvest is finished",
@@ -831,11 +831,11 @@
       "done": "Saved"
     },
     "list": {
-      "title": "Quarters",
-      "searchLabel": "Search quarters or varieties",
-      "searchPlaceholder": "Search: quarter, variety…",
+      "title": "{{Term}} list",
+      "searchLabel": "Search {{Term}} or variety",
+      "searchPlaceholder": "Search: {{Term}}, variety…",
       "noPlanting": "no planting",
-      "noResults": "No quarter found.",
+      "noResults": "No {{Term}} found.",
       "addPlanting": "+ Planting",
       "farmGroup": "{{farm}} · {{product}}"
     },
@@ -844,13 +844,13 @@
       "summary": "{{area}} · {{trees}} · {{count}} varieties",
       "summaryEmpty": "{{area}} · — · no planting",
       "close": "Close",
-      "back": "‹ Quarters",
+      "back": "‹ {{Term}} list",
       "tabs": {
         "varieties": "Varieties",
         "rowMap": "Row map",
         "history": "History"
       },
-      "addHere": "+ Planting in this quarter",
+      "addHere": "+ Planting in this {{Term}}",
       "trees": "{{value}} trees",
       "maturity": {
         "MATURE": "bearing",
@@ -866,8 +866,8 @@
       "years": "{{count}} yr",
       "trees": "Trees",
       "rows": "Rows",
-      "section": "Section",
-      "onlySection": "Section {{n}} only",
+      "section": "{{Term3}}",
+      "onlySection": "{{Term3}} {{n}} only",
       "lifespan": "Productive life",
       "edit": "Edit",
       "loss": "Loss / move",
@@ -1070,7 +1070,7 @@
       "body": "The {{variety}} planting — {{farm}} · {{parcel}} will be deleted; its row→variety split leaves the structure.",
       "parcel": "{{product}} orchard · {{label}}",
       "seasons": "{{count}} season records belong to this planting — they leave the list with its history.",
-      "blocked": "The parcel has {{count}} work entries after this planting ({{docs}}) — the planting is not deleted: cost, harvest and work history would lose it. Archive the parcel instead (Orchards & Land → parcel → Delete → «Send to archive») — it stays in the reports.",
+      "blocked": "This {{Term}} has {{count}} work entries after this planting ({{docs}}) — the planting is not deleted: cost, harvest and work history would lose it. Archive the {{Term}} record instead (Orchards & Land → {{Term}} → Delete → «Send to archive») — it stays in the reports.",
       "audit": "The delete is written to the audit log.",
       "confirm": "Delete",
       "done": "Saved",

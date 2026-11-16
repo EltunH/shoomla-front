@@ -8,6 +8,7 @@ import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
 import { db } from '@/mocks/db';
 import { server } from './server';
+import { BASE_TERMS, PARSEL_TERMS } from './terms';
 
 // «Kvartallar» list rows and the KPI cards (docs/inventory/plantings-parcel-list.md, behaviour table; ids I-n).
 const t = i18n.t.bind(i18n);
@@ -19,7 +20,9 @@ const openList = async (farm: string = 'f1', { rows = true, email = 'sahib@shoom
   signInAs(email);
   useFarmScopeStore.setState({ selection: farm });
   const app = renderApp(MODULE_PATHS.plantings);
-  await screen.findByRole('heading', { name: t('plantings.list.title') });
+  await screen.findByRole('heading', {
+    name: t('plantings.list.title', farm === 'f2' ? PARSEL_TERMS : BASE_TERMS),
+  });
   if (rows) await screen.findAllByRole('button', { name: /(kvartal|parsel)$/ });
   return app;
 };
@@ -54,8 +57,8 @@ test('I-6 / I-7: no mature harvest is «—»; a young harvest joins the sub-lin
   expect(await within(harvest).findByText('—')).toBeInTheDocument();
   // Only f2k3 (young) harvested: the seed state gate G-11 asked for.
   expect(within(harvest).getByText('mayaya girən · +50 kq cavan')).toBeInTheDocument();
-  // f2k4 has no planting: 3 of 4 parcels count; the sub-line says «kvartal» whatever the term (P:16690, gate G-10).
-  expect(within(await kpi(t('plantings.kpi.area'))).getByText('3 kvartal')).toBeInTheDocument();
+  // f2k4 has no planting: 3 of 4 parcels count; the sub-line names the orchard's term (owner Q128, F2a I-2).
+  expect(within(await kpi(t('plantings.kpi.area'))).getByText('3 parsel')).toBeInTheDocument();
 });
 
 test('I-9: «Bütün bağlar» shows one total over every orchard; a variety name counts once', async () => {
@@ -76,7 +79,7 @@ test('I-8 / I-23: an orchard without parcels says «Kvartal tapılmadı.» and t
     http.get(`${v1}/plantings/kpis`, () => HttpResponse.json({ data: KPI_ZERO })),
   );
   await openList('f1', { rows: false });
-  expect(await screen.findByText(t('plantings.list.noResults'))).toBeInTheDocument();
+  expect(await screen.findByText(t('plantings.list.noResults', BASE_TERMS))).toBeInTheDocument();
   const area = await kpi(t('plantings.kpi.area'));
   expect(await within(area).findByText('0,0 ha')).toBeInTheDocument();
   expect(within(area).getByText('0 kvartal')).toBeInTheDocument();
@@ -90,7 +93,7 @@ test('I-8 / I-23: an orchard without parcels says «Kvartal tapılmadı.» and t
 
 test('gate G-11: the seed orchard «Test Bağı» has no parcel: «Kvartal tapılmadı.», zero KPIs', async () => {
   await openList('f3', { rows: false, email: 'yeni@shoomla.az' });
-  expect(await screen.findByText(t('plantings.list.noResults'))).toBeInTheDocument();
+  expect(await screen.findByText(t('plantings.list.noResults', BASE_TERMS))).toBeInTheDocument();
   const area = await kpi(t('plantings.kpi.area'));
   expect(await within(area).findByText('0,0 ha')).toBeInTheDocument();
   expect(within(area).getByText('0 kvartal')).toBeInTheDocument();
@@ -144,7 +147,7 @@ test('I-13 / I-15 / I-17 / I-18: a parcel without planting shows «—» trees, 
 
 test('I-22: the search ignores case and spaces and finds «əkmə yoxdur»; the KPIs stay', async () => {
   const { user } = await openList('f1');
-  const box = screen.getByPlaceholderText(t('plantings.list.searchPlaceholder'));
+  const box = screen.getByPlaceholderText(t('plantings.list.searchPlaceholder', BASE_TERMS));
   await user.type(box, 'FUJI');
   expect(
     screen.getAllByRole('button', { name: /kvartal$/ }).map((item) => item.textContent),
@@ -158,7 +161,7 @@ test('I-22: the search ignores case and spaces and finds «əkmə yoxdur»; the 
   expect(screen.getAllByRole('button', { name: /kvartal$/ })).toHaveLength(1);
   await user.clear(box);
   await user.type(box, 'zzz');
-  expect(screen.getByText(t('plantings.list.noResults'))).toBeInTheDocument();
+  expect(screen.getByText(t('plantings.list.noResults', BASE_TERMS))).toBeInTheDocument();
   expect(within(await kpi(t('plantings.kpi.trees'))).getByText('15 446')).toBeInTheDocument();
   await user.clear(box);
   expect(screen.getAllByRole('button', { name: /kvartal$/ })).toHaveLength(4);
@@ -166,7 +169,7 @@ test('I-22: the search ignores case and spaces and finds «əkmə yoxdur»; the 
 
   const second = await openList('f2');
   await second.user.type(
-    screen.getByPlaceholderText(t('plantings.list.searchPlaceholder')),
+    screen.getByPlaceholderText(t('plantings.list.searchPlaceholder', PARSEL_TERMS)),
     'ƏKMƏ',
   );
   expect(
@@ -201,8 +204,8 @@ test('I-12 / I-14 in «Bütün bağlar»: rows carry trees and the chip, no «+ 
 test('edge set: Escape keeps the search text, like the prototype text input (P:1075)', async () => {
   await openList('f1');
   // A `type="search"` field is cleared by Escape in Chromium; the prototype field is a plain text input.
-  const box = screen.getByRole('textbox', { name: t('plantings.list.searchLabel') });
-  expect(box).toHaveAttribute('placeholder', t('plantings.list.searchPlaceholder'));
+  const box = screen.getByRole('textbox', { name: t('plantings.list.searchLabel', BASE_TERMS) });
+  expect(box).toHaveAttribute('placeholder', t('plantings.list.searchPlaceholder', BASE_TERMS));
 });
 
 test('edge set: a double click on a row opens and closes the panel on desktop (P:16677)', async () => {
@@ -233,25 +236,32 @@ test('gate G-2: «Bütün bağlar» shows a failed summary read with retry', asy
 
 test('gate G-3: the search text stays across an orchard switch and leaving the screen (P:9022)', async () => {
   const { user, router } = await openList('f1');
-  await user.type(screen.getByPlaceholderText(t('plantings.list.searchPlaceholder')), 'fuji');
+  await user.type(
+    screen.getByPlaceholderText(t('plantings.list.searchPlaceholder', BASE_TERMS)),
+    'fuji',
+  );
   useFarmScopeStore.setState({ selection: 'f2' });
   await waitFor(() =>
-    expect(screen.getByPlaceholderText(t('plantings.list.searchPlaceholder'))).toHaveValue('fuji'),
+    expect(
+      screen.getByPlaceholderText(t('plantings.list.searchPlaceholder', PARSEL_TERMS)),
+    ).toHaveValue('fuji'),
   );
   useFarmScopeStore.setState({ selection: ALL_FARMS });
   await screen.findByRole('heading', { name: 'Quba Bağı · Alma' });
-  expect(screen.getByPlaceholderText(t('plantings.list.searchPlaceholder'))).toHaveValue('fuji');
+  expect(
+    screen.getByPlaceholderText(t('plantings.list.searchPlaceholder', BASE_TERMS)),
+  ).toHaveValue('fuji');
   useFarmScopeStore.setState({ selection: 'f1' });
   await router.navigate(MODULE_PATHS.materials);
   await waitFor(() =>
     expect(
-      screen.queryByPlaceholderText(t('plantings.list.searchPlaceholder')),
+      screen.queryByPlaceholderText(t('plantings.list.searchPlaceholder', BASE_TERMS)),
     ).not.toBeInTheDocument(),
   );
   await router.navigate(MODULE_PATHS.plantings);
-  expect(await screen.findByPlaceholderText(t('plantings.list.searchPlaceholder'))).toHaveValue(
-    'fuji',
-  );
+  expect(
+    await screen.findByPlaceholderText(t('plantings.list.searchPlaceholder', BASE_TERMS)),
+  ).toHaveValue('fuji');
 });
 
 const archive = (parcelId: string) => {
@@ -296,7 +306,7 @@ test('closeout G-12 / G-14, OQ-29 a: an archived parcel panel is view only', asy
   archive('f1k3');
   const { user, panel } = await openPanelOf('f1k3', 'Alma · 3-cü kvartal');
   expect(
-    within(panel).queryByRole('button', { name: t('plantings.panel.addHere') }),
+    within(panel).queryByRole('button', { name: t('plantings.panel.addHere', BASE_TERMS) }),
   ).not.toBeInTheDocument();
   await user.click(within(panel).getByRole('button', { name: /Golden/ }));
   for (const name of [

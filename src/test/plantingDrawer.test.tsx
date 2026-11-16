@@ -2,6 +2,7 @@ import { screen, within, waitFor } from '@testing-library/react';
 import i18n from 'i18next';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
+import { BASE_TERMS } from './terms';
 
 /** The save once it is on: it waits for the preview answer for the form as typed (D5, P:13427). */
 async function clickSave(
@@ -22,7 +23,7 @@ const d = (key: string) => String(t(`plantings.drawer.${key}` as never));
 async function openHeader() {
   signInAs('sahib@shoomla.az');
   const rendered = renderApp(MODULE_PATHS.plantings);
-  await screen.findByRole('heading', { name: t('plantings.list.title') });
+  await screen.findByRole('heading', { name: t('plantings.list.title', BASE_TERMS) });
   await rendered.user.click(screen.getByRole('button', { name: t('plantings.add') }));
   const drawer = await screen.findByRole('dialog', { name: d('newTitle') });
   return { ...rendered, drawer };
@@ -201,7 +202,9 @@ test('draft: a parcel entry sets the parcel and first variety and keeps the age 
 
   await user.click(screen.getAllByRole('button', { name: '1-ci kvartal' })[1]!);
   const panel = await screen.findByRole('region', { name: 'Şaftalı · 1-ci kvartal' });
-  await user.click(within(panel).getByRole('button', { name: t('plantings.panel.addHere') }));
+  await user.click(
+    within(panel).getByRole('button', { name: t('plantings.panel.addHere', BASE_TERMS) }),
+  );
   const again = await screen.findByRole('dialog', { name: d('newTitle') });
   expect(field(again, d('parcel'))).toHaveDisplayValue('Şaftalı bağı · 1-ci kvartal');
   expect(field(again, d('variety'))).toHaveDisplayValue('Cresthaven');

@@ -2,7 +2,7 @@ import { Bell, PanelLeft, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { canSee, useCurrentUser } from '@/features/auth';
-import { FarmSwitcher } from '@/features/farm-scope';
+import { FarmSwitcher, termVars, useTerm } from '@/features/farm-scope';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { ComingSoon, IconButton, LanguageToggle, Logo } from '@/shared/ui';
 import { useNavStore } from './useNavStore';
@@ -21,6 +21,8 @@ export function TopBar({ onOpenMenu }: { onOpenMenu: () => void }) {
   const { t } = useTranslation();
   const user = useCurrentUser();
   const roleLabel = t(`shell.roles.${user.role}`);
+  // The selected orchard's term, the base one under «Bütün bağlar» (owner Q128, Q137 a).
+  const terms = termVars(useTerm());
   const isCollapsed = useNavStore((state) => state.isCollapsed);
   const toggleCollapsed = useNavStore((state) => state.toggleCollapsed);
 
@@ -56,8 +58,8 @@ export function TopBar({ onOpenMenu }: { onOpenMenu: () => void }) {
           <input
             type="search"
             disabled
-            placeholder={t('shell.globalSearch')}
-            aria-label={t('shell.globalSearch')}
+            placeholder={t('shell.globalSearch', terms)}
+            aria-label={t('shell.globalSearch', terms)}
             className="min-w-0 flex-1 bg-transparent text-control text-ink outline-none placeholder:text-subtle"
           />
         </label>

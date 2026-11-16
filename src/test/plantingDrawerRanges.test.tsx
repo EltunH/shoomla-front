@@ -4,6 +4,7 @@ import { db } from '@/mocks/db';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
+import { BASE_TERMS } from './terms';
 
 /** The save once it is on: it waits for the preview answer for the form as typed (D5, P:13427). */
 async function clickSave(
@@ -31,7 +32,7 @@ type User = ReturnType<typeof renderApp>['user'];
 async function openHeader(email = 'sahib@shoomla.az') {
   signInAs(email);
   const rendered = renderApp(MODULE_PATHS.plantings);
-  await screen.findByRole('heading', { name: t('plantings.list.title') });
+  await screen.findByRole('heading', { name: t('plantings.list.title', BASE_TERMS) });
   await rendered.user.click(screen.getByRole('button', { name: t('plantings.add') }));
   const drawer = await screen.findByRole('dialog', { name: d('newTitle') });
   return { ...rendered, drawer };

@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { useFarmSettingsQuery } from '../api/farmSettings';
 import { useSelectedFarm } from './useSelectedFarm';
@@ -18,12 +19,18 @@ export function useTerm(orchardId?: string): Terms {
   const { farmId: selectedId } = useSelectedFarm();
   // An explicit orchard (the planting drawer «Bağ», gate G-4) wins over the selected one.
   const { data } = useFarmSettingsQuery(orchardId ?? selectedId);
-  // A blank name means «not named» (P:8829 `String(term.l2||'').trim()||'Kvartal'`).
-  return {
-    level2: data?.terminologyL2?.trim() || t('farm.terms.level2'),
-    level3: data?.terminologyL3?.trim() || t('farm.terms.level3'),
-  };
+  return termsOf(data, t);
 }
+
+/** The terms of one orchard's settings (also for a list of several orchards, owner Q146 c); base while loading. */
+export const termsOf = (
+  data: { terminologyL2: string | null; terminologyL3: string | null } | null | undefined,
+  t: TFunction,
+): Terms => ({
+  // A blank name means «not named» (P:8829 `String(term.l2||'').trim()||'Kvartal'`).
+  level2: data?.terminologyL2?.trim() || t('farm.terms.level2'),
+  level3: data?.terminologyL3?.trim() || t('farm.terms.level3'),
+});
 
 /**
  * The i18n variables of a text that carries the terms (owner Q128): `Term` / `Term3` as typed (sentence start, en),

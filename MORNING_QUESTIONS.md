@@ -1389,3 +1389,11 @@ proto|app [width]`).
   (en «Tc: {{count}}», no plural), Q150 a («T siyahısı»), Q151 a, Q153 a, Q154 a, Q155 b (upper-case term in the
   upper-case Ziyan text), Q156 a, Q157 a, Q158 a (add the P:1662 hint in F2g1), Q159 a (all other proposals as in the
   inventories). Q145 a (keep «Deaktiv»).
+
+### Q160 - «+ Əkmə bu kvartala»: «+ Bu T üzrə əkmə» or «+ Bu T üçün əkmə»
+
+- Added 2026-11-16 (session 33, slice F2a, inventory plantings-term-list-f2a I-8). The two sources the owner answer
+  rests on differ: the Q159 example in `docs/questions/term-f2.md:174` (the text the owner read and approved) says «+ Bu
+  T üzrə əkmə»; the inventory row I-8 said «+ Bu T üçün əkmə» (as F1a1 I-13 «bu T üçün»). Choices: a) «+ Bu T üzrə
+  əkmə» (as the owner read it in Q159); b) «+ Bu T üçün əkmə». Default: a (built: «+ Bu kvartal üzrə əkmə», «+ Bu parsel
+  üzrə əkmə»; one az string, `plantings.panel.addHere`, en unchanged «+ Planting in this Tc»).

@@ -5,6 +5,7 @@ import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
+import { BASE_TERMS } from './terms';
 
 /** The save once it is on: it waits for the preview answer for the form as typed (D5, P:13427). */
 async function clickSave(
@@ -31,7 +32,7 @@ const field = (drawer: HTMLElement, label: string) =>
 async function openHeader() {
   signInAs('sahib@shoomla.az');
   const rendered = renderApp(MODULE_PATHS.plantings);
-  await screen.findByRole('heading', { name: t('plantings.list.title') });
+  await screen.findByRole('heading', { name: t('plantings.list.title', BASE_TERMS) });
   const drawer = await reopen(rendered.user);
   return { ...rendered, drawer };
 }
@@ -211,7 +212,9 @@ test('a parcel entry starts RETRO; the header keeps the draft mode (P:16678, P:1
 
   await user.click(screen.getAllByRole('button', { name: '2-ci kvartal' })[0]!);
   const panel = await screen.findByRole('region', { name: 'Alma · 2-ci kvartal' });
-  await user.click(within(panel).getByRole('button', { name: t('plantings.panel.addHere') }));
+  await user.click(
+    within(panel).getByRole('button', { name: t('plantings.panel.addHere', BASE_TERMS) }),
+  );
   const entry = await screen.findByRole('dialog', { name: d('newTitle') });
   expect(mode(entry, 'modeRetro')).toHaveAttribute('aria-pressed', 'true');
 });
@@ -238,7 +241,7 @@ test('after a NEW save the materials stock shows the saplings gone (stock read r
   expect((await seedlingRow()).replace(/\s/g, ' ')).toContain('200 ədəd');
 
   await router.navigate(MODULE_PATHS.plantings);
-  await screen.findByRole('heading', { name: t('plantings.list.title') });
+  await screen.findByRole('heading', { name: t('plantings.list.title', BASE_TERMS) });
   const drawer = await reopen(user);
   await user.click(mode(drawer, 'modeNew'));
   await pickVariety(user, drawer, 'Gala');
@@ -319,7 +322,7 @@ test('G-2: while the answer for a new mode or product loads, no old figure is pa
 test('G-3: NEW with no kvartal still shows the sapling stock line (P:5136)', async () => {
   signInAs('yeni@shoomla.az');
   const { user } = renderApp(MODULE_PATHS.plantings);
-  await screen.findByRole('heading', { name: t('plantings.list.title') });
+  await screen.findByRole('heading', { name: t('plantings.list.title', BASE_TERMS) });
   const drawer = await reopen(user);
   await user.click(mode(drawer, 'modeNew'));
   const stock = await within(calc(drawer)).findByText(d('saplingStockNoProduct'));

@@ -4,6 +4,7 @@ import i18n from 'i18next';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { MODULE_PATHS, ROUTES } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
+import { BASE_TERMS } from './terms';
 
 /** The save once it is on: it waits for the preview answer for the form as typed (D5, P:13427). */
 async function clickSave(
@@ -31,7 +32,7 @@ const optionNames = (drawer: HTMLElement) =>
 async function openHeader(path: string = MODULE_PATHS.plantings) {
   signInAs('sahib@shoomla.az');
   const rendered = renderApp(path);
-  await screen.findByRole('heading', { name: t('plantings.list.title') });
+  await screen.findByRole('heading', { name: t('plantings.list.title', BASE_TERMS) });
   const drawer = await reopen(rendered.user);
   return { ...rendered, drawer };
 }
@@ -126,7 +127,7 @@ test('G-13: leaving the screen with the drawer open keeps the create form (P:166
   // The drawer unmounts with the screen; Radix lifts its aria-hidden from the page in an effect.
   await waitFor(() => expect(document.querySelector('[data-aria-hidden]')).toBeNull());
   await router.navigate(MODULE_PATHS.plantings);
-  await screen.findByRole('heading', { name: t('plantings.list.title') });
+  await screen.findByRole('heading', { name: t('plantings.list.title', BASE_TERMS) });
   const again = await reopen(user);
   expect(field(again, d('variety'))).toHaveDisplayValue('Rozblov');
 });

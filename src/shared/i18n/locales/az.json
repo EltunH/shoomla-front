@@ -130,7 +130,7 @@
     "collapseNav": "Menyunu yığ",
     "expandNav": "Menyunu aç",
     "registrySections": "Reyestr bölmələri",
-    "globalSearch": "Axtarış: müştəri, kvartal, sənəd №…"
+    "globalSearch": "Axtarış: müştəri, {{term}}, sənəd №…"
   },
   "registry": {
     "title": "Reyestr",
@@ -676,7 +676,7 @@
       "area": "Əkili sahə",
       "trees": "Ağac",
       "harvest": "Bu sezon yığım",
-      "areaSub": "{{count}} kvartal",
+      "areaSub": "{{count}} {{term}}",
       "treesSub": "{{count}} sort",
       "harvestSub": "mayaya girən",
       "harvestSubYoung": "mayaya girən · +{{value}} cavan"
@@ -760,7 +760,7 @@
       "checksLoading": "Yoxlanılır…",
       "checks": {
         "harvestOk": "Yığım faktı var — {{weight}}{{noHarvest}}",
-        "noHarvestCost": " · yığımsız kvartallarda {{cost}} xərc qalır (mayaya girmir)",
+        "noHarvestCost": " · yığımsız {{term}} üzrə {{cost}} xərc qalır (mayaya girmir)",
         "harvestNoneCost": "Bu sezonda mayaya girən yığım faktı yoxdur — {{cost}} sezon xərci maya verməyəcək; bağlananda Ziyan jurnalına «yığımsız sezon» kimi yazılacaq (C-3).",
         "harvestNone": "Bu sezonda mayaya girən yığım faktı və sezon xərci yoxdur — bağlamaq heç nə yazmır (Ziyan yaranmır).",
         "varietiesOk": "Bütün sortların yığımı bitib",
@@ -831,11 +831,11 @@
       "done": "Yadda saxlanıldı"
     },
     "list": {
-      "title": "Kvartallar",
-      "searchLabel": "Kvartal və ya sort axtar",
-      "searchPlaceholder": "Axtar: kvartal, sort…",
+      "title": "{{Term}} siyahısı",
+      "searchLabel": "{{Term}} və ya sort axtar",
+      "searchPlaceholder": "Axtar: {{term}}, sort…",
       "noPlanting": "əkmə yoxdur",
-      "noResults": "Kvartal tapılmadı.",
+      "noResults": "{{Term}} tapılmadı.",
       "addPlanting": "+ Əkmə",
       "farmGroup": "{{farm}} · {{product}}"
     },
@@ -844,13 +844,13 @@
       "summary": "{{area}} · {{trees}} · {{count}} sort",
       "summaryEmpty": "{{area}} · — · əkmə yoxdur",
       "close": "Bağla",
-      "back": "‹ Kvartallar",
+      "back": "‹ {{Term}} siyahısı",
       "tabs": {
         "varieties": "Sortlar",
         "rowMap": "Cərgə xəritəsi",
         "history": "Tarixçə"
       },
-      "addHere": "+ Əkmə bu kvartala",
+      "addHere": "+ Bu {{term}} üzrə əkmə",
       "trees": "{{value}} ağac",
       "maturity": {
         "MATURE": "məhsuldar",
@@ -866,8 +866,8 @@
       "years": "{{count}} il",
       "trees": "Ağac sayı",
       "rows": "Cərgələr",
-      "section": "Seksiya",
-      "onlySection": "Yalnız {{ordinal}} seksiya",
+      "section": "{{Term3}}",
+      "onlySection": "Yalnız {{ordinal}} {{term3}}",
       "lifespan": "Məhsuldar ömür",
       "edit": "Redaktə",
       "loss": "İtki / köçür",
@@ -1070,7 +1070,7 @@
       "body": "{{variety}} əkməsi — {{farm}} · {{parcel}} silinəcək; cərgə→sort bölgüsü strukturdan çıxacaq.",
       "parcel": "{{product}} bağı · {{label}}",
       "seasons": "{{count}} mövsüm qeydi bu əkməyə bağlıdır — tarixçəsi ilə birlikdə siyahıdan çıxacaq.",
-      "blocked": "Bu əkmədən sonra kvartalda {{count}} iş qeydi var ({{docs}}) — əkmə silinmir: maya, yığım və iş tarixçəsi əkməsiz qalardı. Kvartalı arxivə keçirin (Bağlar & Torpaq → kvartal → Sil → «Arxivə göndər») — hesabatda qalır.",
+      "blocked": "Bu əkmədən sonra bu {{term}} üzrə {{count}} iş qeydi var ({{docs}}) — əkmə silinmir: maya, yığım və iş tarixçəsi əkməsiz qalardı. {{Term}} qeydini arxivə keçirin (Bağlar & Torpaq → {{term}} → Sil → «Arxivə göndər») — hesabatda qalır.",
       "audit": "Silinmə Audit jurnalına yazılır.",
       "confirm": "Sil",
       "done": "Yadda saxlanıldı",

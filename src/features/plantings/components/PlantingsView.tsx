@@ -6,11 +6,18 @@ import { useSearchParams } from 'react-router';
 import { moduleAccess, useCurrentUser } from '@/features/auth';
 import {
   allParcelsQueryOptions,
+  parcelLabelOf,
   productsQueryOptions,
   useParcelLabel,
   useProductName,
 } from '@/features/land';
-import { useSelectedFarm } from '@/features/farm-scope';
+import {
+  termsOf,
+  termVars,
+  useFarmSettingsList,
+  useSelectedFarm,
+  useTerm,
+} from '@/features/farm-scope';
 import { Button, Callout, ErrorState, ListSkeleton, PageHeader, Skeleton } from '@/shared/ui';
 import { plantingKeys, plantingsApi } from '../api/plantingsApi';
 import { useParcelSummaryQuery } from '../api/usePlantingQueries';
@@ -271,7 +278,8 @@ function FarmGroups({
  */
 function useMergedGroups(farms: Farm[], search: string) {
   const { t } = useTranslation();
-  const parcelLabel = useParcelLabel();
+  // Each orchard's rows carry its own term (owner Q146 c), so the search reads that label; base while loading.
+  const settings = useFarmSettingsList(farms.map((farm) => farm.id));
   const queriesOf = <T,>(make: (farmId: string) => T) => farms.map((farm) => make(farm.id));
   const products = useQueries({ queries: queriesOf(productsQueryOptions) });
   const parcels = useQueries({
@@ -305,6 +313,7 @@ function useMergedGroups(farms: Farm[], search: string) {
       products[farmIndex]?.data?.items.map((item) => [item.id, item.name]),
     );
     const varietyNames = new Map(varieties[farmIndex]?.data?.map((item) => [item.id, item.name]));
+    const parcelLabel = parcelLabelOf(t, termsOf(settings?.[farmIndex], t).level2);
     return [...(parcels[farmIndex]?.data ?? []), ...(archived[farmIndex]?.data ?? [])].flatMap(
       (parcel) => {
         const productName = productNames.get(parcel.productId) ?? '—';
@@ -392,6 +401,8 @@ function AllFarmsPlantings({ farms, expanded }: { farms: Farm[]; expanded: Expan
   const panel = usePanelParams();
   const { search, setSearch } = usePlantSearchStore();
   const merged = useMergedGroups(farms, search);
+  // «Bütün bağlar»: the base term (owner Q137 a).
+  const terms = termVars(useTerm());
   const isOpen = panel.farmId !== null && panel.parcelId !== null;
   return (
     <>
@@ -412,10 +423,10 @@ function AllFarmsPlantings({ farms, expanded }: { farms: Farm[]; expanded: Expan
               <ErrorState error={merged.failed[0].error} onRetry={merged.retry} />
             </div>
           )}
-          {/* No active parcel anywhere, or none matches the search: «Kvartal tapılmadı.» (P:1078, P:16686). */}
+          {/* No active parcel anywhere, or none matches the search: «T tapılmadı.» (P:1078, P:16686). */}
           {!merged.isPending && merged.failed.length === 0 && merged.groups.length === 0 && (
             <p className="px-4 py-[22px] text-center text-compact text-muted">
-              {t('plantings.list.noResults')}
+              {t('plantings.list.noResults', terms)}
             </p>
           )}
           {/* In the DOM in screen order, so Tab and screen readers follow it; a failed orchard does not hide the rest. */}

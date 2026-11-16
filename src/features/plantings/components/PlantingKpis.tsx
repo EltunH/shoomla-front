@@ -1,6 +1,7 @@
 import { Map as MapIcon, Package, Trees } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { termVars, useTerm } from '@/features/farm-scope';
 import { formatHectares, formatNumber, formatWeight } from '@/shared/lib/format';
 import { ErrorState, Skeleton } from '@/shared/ui';
 import { usePlantingKpisQuery } from '../api/usePlantingQueries';
@@ -41,6 +42,8 @@ function Kpi({
 export function PlantingKpis({ farmId }: { farmId: string | null }) {
   const { t } = useTranslation();
   const kpis = usePlantingKpisQuery(farmId);
+  // The orchard's own term; null = «Bütün bağlar» = the base term (owner Q128, Q137 a).
+  const terms = termVars(useTerm(farmId ?? undefined));
 
   if (kpis.isError) {
     return (
@@ -58,11 +61,7 @@ export function PlantingKpis({ farmId }: { farmId: string | null }) {
         icon={<MapIcon aria-hidden className="size-[14px]" />}
         label={t('plantings.kpi.area')}
         value={value(data && t('land.kpi.hectares', { value: formatHectares(data.plantedAreaM2) }))}
-        sub={
-          data &&
-          // «kvartal» whatever the orchard's term, like the prototype (P:16690, gate G-10).
-          t('plantings.kpi.areaSub', { count: data.plantedParcelCount })
-        }
+        sub={data && t('plantings.kpi.areaSub', { count: data.plantedParcelCount, ...terms })}
       />
       <Kpi
         icon={<Trees aria-hidden className="size-[14px]" />}

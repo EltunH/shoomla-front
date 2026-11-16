@@ -1,6 +1,7 @@
 import { ChevronRight, Leaf, Pencil, Trash2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { termVars, useTerm } from '@/features/farm-scope';
 import { useParcelLabel, useProductName, type Parcel } from '@/features/land';
 import { ROUTES } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
@@ -60,6 +61,7 @@ function PlantingRow({
   name,
   color,
   productName,
+  terms,
   harvest,
   isOpen,
   onToggle,
@@ -71,6 +73,8 @@ function PlantingRow({
   name: string;
   color: string;
   productName: string;
+  /** The i18n term variables of the panel's orchard (owner Q128, Q146 c). */
+  terms: ReturnType<typeof termVars>;
   /** Variety harvest of the parcel, only on the first row of a variety (P:16701); null on the others. */
   harvest: string | null;
   isOpen: boolean;
@@ -104,10 +108,11 @@ function PlantingRow({
   // Shown only for a planting on one section (P:1137).
   if (planting.sectionIndex !== null) {
     fields.push([
-      t('plantings.card.section'),
+      t('plantings.card.section', terms),
       t('plantings.card.onlySection', {
         ordinal: formatOrdinalAz(planting.sectionIndex),
         n: planting.sectionIndex,
+        ...terms,
       }),
     ]);
   }
@@ -367,7 +372,10 @@ export function ParcelPlantingPanel({
   onVoid,
 }: ParcelPlantingPanelProps) {
   const { t } = useTranslation();
-  const parcelLabel = useParcelLabel();
+  // The record's own orchard term, also in «Bütün bağlar» (owner Q146 c); the back button names the list (Q150 a).
+  const parcelLabel = useParcelLabel(farmId);
+  const terms = termVars(useTerm(farmId));
+  const listTerms = termVars(useTerm());
   const productName = useProductName(farmId);
   const product = productName(parcel.productId);
   const area = t('land.kpi.hectares', { value: formatHectares(parcel.areaM2, { digits: 2 }) });
@@ -394,7 +402,7 @@ export function ParcelPlantingPanel({
           onClick={onClose}
           className="min-h-11 flex-none pe-1.5 text-body font-bold text-info md:hidden"
         >
-          {t('plantings.panel.back')}
+          {t('plantings.panel.back', listTerms)}
         </button>
         <div className="min-w-0 flex-1">
           <h2 className="text-modal-title font-extrabold text-ink">{title}</h2>
@@ -443,6 +451,7 @@ export function ParcelPlantingPanel({
               name={varietyName(planting.varietyId)}
               color={varietyColor(planting.varietyId)}
               productName={product}
+              terms={terms}
               harvest={harvestOf(planting.varietyId)}
               isOpen={expandedIds.has(planting.id)}
               onToggle={() => onToggleExpanded(planting.id)}
@@ -478,7 +487,7 @@ export function ParcelPlantingPanel({
             onClick={onAdd}
             className="min-h-11 rounded-input border border-brand-200 bg-brand-50 px-[14px] py-2 text-compact font-bold text-brand-700"
           >
-            {t('plantings.panel.addHere')}
+            {t('plantings.panel.addHere', terms)}
           </button>
         </div>
       )}

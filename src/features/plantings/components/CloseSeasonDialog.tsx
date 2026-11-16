@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useId, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { termVars, useTerm } from '@/features/farm-scope';
 import { FieldWorkEntryDetail } from '@/features/field-work';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
@@ -24,8 +25,10 @@ const isIsoDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value);
 type Check = { ok: boolean; text: string; entryId?: string | undefined };
 
 /** The six checks in the prototype's order and words (P:14490-14503); the verdicts and figures are the backend's. */
-function useCheckRows(checks: CloseChecks | undefined, endOn: string): Check[] {
+function useCheckRows(checks: CloseChecks | undefined, endOn: string, farmId: string): Check[] {
   const { t } = useTranslation();
+  // The season's orchard term (owner Q128).
+  const terms = termVars(useTerm(farmId));
   if (!checks) return [];
   const { harvest, varieties, openWork, lateSales, carry, denominator } = checks;
   const more = (count: number) => (count > 3 ? ' …' : '');
@@ -39,6 +42,7 @@ function useCheckRows(checks: CloseChecks | undefined, endOn: string): Check[] {
               harvest.noHarvestCostQepik > 0
                 ? t('plantings.closeDialog.checks.noHarvestCost', {
                     cost: formatManat(harvest.noHarvestCostQepik),
+                    ...terms,
                   })
                 : '',
           })
@@ -150,7 +154,7 @@ export function CloseSeasonDialog({
   // The late-sales check reads any complete date, also one out of range (P:14495).
   const checks = useCloseChecksQuery(farmId, season.id, isIsoDate(endOn) ? endOn : null);
   const fresh = checks.data !== undefined && !checks.isPlaceholderData;
-  const rows = useCheckRows(checks.data, endOn);
+  const rows = useCheckRows(checks.data, endOn, farmId);
   const needReason = rows.some((row) => !row.ok) || checks.isError;
   const canSave =
     !endError &&

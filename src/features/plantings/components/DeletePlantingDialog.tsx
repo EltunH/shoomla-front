@@ -1,6 +1,7 @@
 import { Trash2 } from 'lucide-react';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { termVars, useTerm } from '@/features/farm-scope';
 import { errorMessageKey } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { useInFlight } from '@/shared/lib/useInFlight';
@@ -54,7 +55,9 @@ export function DeletePlantingDialog({
       .slice(0, 3)
       .map((entry) => entry.docNo)
       .join(', ') + (entries.length > 3 ? ' …' : '');
-  const blockText = t('plantings.deleteDialog.blocked', { count: entries.length, docs });
+  // The planting's orchard term (owner Q128).
+  const terms = termVars(useTerm(farmId));
+  const blockText = t('plantings.deleteDialog.blocked', { count: entries.length, docs, ...terms });
 
   const confirm = () => {
     // A second click within 400 ms does nothing; after that the pending delete greys the button (gate G-1).

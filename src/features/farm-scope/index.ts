@@ -9,6 +9,6 @@ export {
 } from './api/farmSettings';
 export { FarmSwitcher } from './components/FarmSwitcher';
 export { useSelectedFarm, type SelectedFarm } from './hooks/useSelectedFarm';
-export { termVars, useTerm, type Terms } from './hooks/useTerm';
+export { termsOf, termVars, useTerm, type Terms } from './hooks/useTerm';
 export { useWriteErrorText } from './hooks/useWriteErrorText';
 export { ALL_FARMS } from './store/useFarmScopeStore';

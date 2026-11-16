@@ -1,6 +1,7 @@
 import { ChevronRight, Search, Trees } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { termVars, useTerm } from '@/features/farm-scope';
 import { useParcelLabel, useProductName, type Parcel } from '@/features/land';
 import { cn } from '@/shared/lib/cn';
 import { formatHectares, formatNumber } from '@/shared/lib/format';
@@ -16,18 +17,20 @@ type ParcelListCardProps = {
   className?: string;
 };
 
-/** «Kvartallar» card V4 (PLANTINGS_SPEC 2.4): title and search over the groups inside it (P:16475). */
+/** «Kvartal siyahısı» card V4 (PLANTINGS_SPEC 2.4): title and search over the groups inside it (P:16475). */
 export function ParcelListCard({ search, onSearch, children, className }: ParcelListCardProps) {
   const { t } = useTranslation();
+  // The selected orchard's term, the base one under «Bütün bağlar» (owner Q128, Q137 a, Q150 a).
+  const terms = termVars(useTerm());
   return (
     <Card className={cn('min-w-0 flex-[1_1_440px]', className)}>
       <div className="flex flex-wrap items-center gap-[10px] border-b border-divider px-4 py-3">
         <h2 className="flex flex-[1_1_auto] items-center gap-[10px] text-card-title font-bold text-ink">
           <Trees aria-hidden className="size-[18px] text-brand-600" />
-          {t('plantings.list.title')}
+          {t('plantings.list.title', terms)}
         </h2>
         <label className="relative max-w-[260px] flex-[1_1_180px]">
-          <span className="sr-only">{t('plantings.list.searchLabel')}</span>
+          <span className="sr-only">{t('plantings.list.searchLabel', terms)}</span>
           <Search
             aria-hidden
             className="pointer-events-none absolute top-1/2 start-[10px] size-[14px] -translate-y-1/2 text-subtle"
@@ -37,7 +40,7 @@ export function ParcelListCard({ search, onSearch, children, className }: Parcel
             type="text"
             value={search}
             onChange={(event) => onSearch(event.target.value)}
-            placeholder={t('plantings.list.searchPlaceholder')}
+            placeholder={t('plantings.list.searchPlaceholder', terms)}
             className="w-full rounded-lg border border-border bg-surface py-2 pe-[11px] ps-[30px] text-compact text-ink outline-none placeholder:text-subtle focus-visible:border-brand-400 pointer-coarse:min-h-11"
           />
         </label>
@@ -82,7 +85,9 @@ export function ParcelGroups({
   productName: onlyProduct,
 }: ParcelGroupsProps) {
   const { t } = useTranslation();
-  const parcelLabel = useParcelLabel();
+  // Each orchard's own term, also in the «Bütün bağlar» list (owner Q146 c).
+  const parcelLabel = useParcelLabel(farmId);
+  const terms = termVars(useTerm(farmId));
   const productName = useProductName(farmId);
 
   const rows = parcels.map((parcel) => {
@@ -118,7 +123,7 @@ export function ParcelGroups({
       {/* No parcel, or none matches: one text, like the prototype (P:1078, P:16686). */}
       {showEmpty && visible.length === 0 && (
         <p className="px-4 py-[22px] text-center text-compact text-muted">
-          {t('plantings.list.noResults')}
+          {t('plantings.list.noResults', terms)}
         </p>
       )}
       {groups.map((group) => {

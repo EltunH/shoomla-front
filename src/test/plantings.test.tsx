@@ -3,16 +3,19 @@ import i18n from 'i18next';
 import { MODULE_PATHS, ROUTES } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
 import { recordRequests, slowDoubleClick } from './requests';
+import { BASE_TERMS } from './terms';
 
 const t = i18n.t.bind(i18n);
-const findList = () => screen.findByRole('heading', { name: t('plantings.list.title') });
+const findList = () =>
+  screen.findByRole('heading', { name: t('plantings.list.title', BASE_TERMS) });
 
 test('lists the parcels of the orchard with their variety names', async () => {
   signInAs('sahib@shoomla.az');
   renderApp(MODULE_PATHS.plantings);
   await findList();
 
-  expect(screen.getByRole('heading', { name: 'Alma' })).toBeInTheDocument();
+  // The product names come from their own read, which can land after the list (seen under the pre-commit load).
+  expect(await screen.findByRole('heading', { name: 'Alma' })).toBeInTheDocument();
   expect(screen.getByText('Golden · Fuji · Rozblov')).toBeInTheDocument();
   expect(screen.getByText('Cresthaven · Redhaven')).toBeInTheDocument();
   // Area from the land parcel, two decimals like the prototype list.
@@ -52,7 +55,9 @@ test('a second variety in a planted row needs a tree count (backend R-15)', asyn
   signInAs('sahib@shoomla.az');
   const { user } = renderApp(`${MODULE_PATHS.plantings}?parcel=f1k2`);
   const panel = await screen.findByRole('region', { name: 'Alma · 2-ci kvartal' });
-  await user.click(within(panel).getByRole('button', { name: t('plantings.panel.addHere') }));
+  await user.click(
+    within(panel).getByRole('button', { name: t('plantings.panel.addHere', BASE_TERMS) }),
+  );
 
   const drawer = await screen.findByRole('dialog', { name: t('plantings.drawer.newTitle') });
   // Search picker (prototype `mkSel`): focus opens the list, a click picks.
@@ -91,7 +96,7 @@ test('viewers read plantings but get no write buttons', async () => {
   const panel = await screen.findByRole('region', { name: 'Alma · 1-ci kvartal' });
   expect(screen.queryByRole('button', { name: t('plantings.add') })).not.toBeInTheDocument();
   expect(
-    within(panel).queryByRole('button', { name: t('plantings.panel.addHere') }),
+    within(panel).queryByRole('button', { name: t('plantings.panel.addHere', BASE_TERMS) }),
   ).not.toBeInTheDocument();
   await user.click(within(panel).getByRole('button', { name: /Golden/ }));
   expect(

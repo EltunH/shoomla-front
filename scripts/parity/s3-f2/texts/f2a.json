@@ -1,0 +1,42 @@
+{
+  "az": {
+    "shell.globalSearch": ["Axtarış: müştəri, kvartal, sənəd №…", "Axtarış: müştəri, {{term}}, sənəd №…"],
+    "plantings.kpi.areaSub": ["{{count}} kvartal", "{{count}} {{term}}"],
+    "plantings.closeDialog.checks.noHarvestCost": [
+      " · yığımsız kvartallarda {{cost}} xərc qalır (mayaya girmir)",
+      " · yığımsız {{term}} üzrə {{cost}} xərc qalır (mayaya girmir)"
+    ],
+    "plantings.list.title": ["Kvartallar", "{{Term}} siyahısı"],
+    "plantings.list.searchPlaceholder": ["Axtar: kvartal, sort…", "Axtar: {{term}}, sort…"],
+    "plantings.list.searchLabel": ["Kvartal və ya sort axtar", "{{Term}} və ya sort axtar"],
+    "plantings.list.noResults": ["Kvartal tapılmadı.", "{{Term}} tapılmadı."],
+    "plantings.panel.back": ["‹ Kvartallar", "‹ {{Term}} siyahısı"],
+    "plantings.panel.addHere": ["+ Əkmə bu kvartala", "+ Bu {{term}} üzrə əkmə"],
+    "plantings.card.section": ["Seksiya", "{{Term3}}"],
+    "plantings.card.onlySection": ["Yalnız {{ordinal}} seksiya", "Yalnız {{ordinal}} {{term3}}"],
+    "plantings.deleteDialog.blocked": [
+      "Bu əkmədən sonra kvartalda {{count}} iş qeydi var ({{docs}}) — əkmə silinmir: maya, yığım və iş tarixçəsi əkməsiz qalardı. Kvartalı arxivə keçirin (Bağlar & Torpaq → kvartal → Sil → «Arxivə göndər») — hesabatda qalır.",
+      "Bu əkmədən sonra bu {{term}} üzrə {{count}} iş qeydi var ({{docs}}) — əkmə silinmir: maya, yığım və iş tarixçəsi əkməsiz qalardı. {{Term}} qeydini arxivə keçirin (Bağlar & Torpaq → {{term}} → Sil → «Arxivə göndər») — hesabatda qalır."
+    ]
+  },
+  "en": {
+    "shell.globalSearch": ["Search: customer, quarter, document no.…", "Search: customer, {{Term}}, document no.…"],
+    "plantings.kpi.areaSub": ["{{count}} quarters", "{{Term}}: {{count}}"],
+    "plantings.closeDialog.checks.noHarvestCost": [
+      " · {{cost}} of cost stays on quarters with no harvest (out of the cost price)",
+      " · {{cost}} of cost stays on {{Term}} with no harvest (out of the cost price)"
+    ],
+    "plantings.list.title": ["Quarters", "{{Term}} list"],
+    "plantings.list.searchPlaceholder": ["Search: quarter, variety…", "Search: {{Term}}, variety…"],
+    "plantings.list.searchLabel": ["Search quarters or varieties", "Search {{Term}} or variety"],
+    "plantings.list.noResults": ["No quarter found.", "No {{Term}} found."],
+    "plantings.panel.back": ["‹ Quarters", "‹ {{Term}} list"],
+    "plantings.panel.addHere": ["+ Planting in this quarter", "+ Planting in this {{Term}}"],
+    "plantings.card.section": ["Section", "{{Term3}}"],
+    "plantings.card.onlySection": ["Section {{n}} only", "{{Term3}} {{n}} only"],
+    "plantings.deleteDialog.blocked": [
+      "The parcel has {{count}} work entries after this planting ({{docs}}) — the planting is not deleted: cost, harvest and work history would lose it. Archive the parcel instead (Orchards & Land → parcel → Delete → «Send to archive») — it stays in the reports.",
+      "This {{Term}} has {{count}} work entries after this planting ({{docs}}) — the planting is not deleted: cost, harvest and work history would lose it. Archive the {{Term}} record instead (Orchards & Land → {{Term}} → Delete → «Send to archive») — it stays in the reports."
+    ]
+  }
+}

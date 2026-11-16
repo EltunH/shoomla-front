@@ -8,6 +8,7 @@ import { formatMoney, formatWeight } from '@/shared/lib/format';
 import { renderApp, signInAs } from './renderApp';
 import { recordRequests, slowDoubleClick } from './requests';
 import { server } from './server';
+import { BASE_TERMS } from './terms';
 
 // A3-SZ slice S1 behaviour table (docs/inventory/drafts/plantings-season-close.md, map wiki/prototype/Season Dialogs
 // Logic.md §3): the close dialog shows the backend's six checks on open (AN-140). Mock «Quba Bağı · Alma» (sz-f1-alma,
@@ -56,7 +57,7 @@ test('I-3..I-10: the six checks show on open, before any save (P:14490-14503, PL
   const { dialog } = await openClose();
   await waitFor(() => expect(checks(dialog)).toHaveLength(6));
   expect(checks(dialog)).toEqual([
-    `✓ ${c('checks.harvestOk', { weight: formatWeight(6_000_000), noHarvest: c('checks.noHarvestCost', { cost: formatMoney(216_800) }) })}`,
+    `✓ ${c('checks.harvestOk', { weight: formatWeight(6_000_000), noHarvest: c('checks.noHarvestCost', { cost: formatMoney(216_800), ...BASE_TERMS }) })}`,
     `! ${c('checks.varietiesOpen', { names: 'Fuji, Gala, Rozblov' })}`,
     `! ${c('checks.workOpen', { count: 9, list: 'Sİ-012 · Məhsul yığımı · 27.10.2026; Sİ-014 · Dərmanlama · 27.10.2026; Sİ-015 · Budama · 27.10.2026', more: ' …' })} ${c('checks.workLink')}`,
     `✓ ${c('checks.salesOk')}`,

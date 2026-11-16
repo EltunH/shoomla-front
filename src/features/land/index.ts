@@ -5,7 +5,7 @@ export {
   useProductsQuery,
 } from './api/useLandQueries';
 export { landKeys } from './api/landApi';
-export { useParcelLabel } from './hooks/useParcelLabel';
+export { parcelLabelOf, useParcelLabel } from './hooks/useParcelLabel';
 export { useProductName } from './hooks/useProductName';
 export { LandView } from './components/LandView';
 export {

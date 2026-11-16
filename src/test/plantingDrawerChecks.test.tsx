@@ -3,6 +3,7 @@ import i18n from 'i18next';
 import { db } from '@/mocks/db';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
+import { BASE_TERMS } from './terms';
 
 // A3-PD slice D4 behaviour table (docs/inventory/plantings-drawer-checks.md, map wiki/prototype/Planting Drawer
 // Logic.md §5): the pre-save banners from the backend preview (AN-26). Mock f1k1 = the owner's «Alma bağı · 1-ci
@@ -19,7 +20,7 @@ type User = ReturnType<typeof renderApp>['user'];
 async function openHeader(email = 'sahib@shoomla.az') {
   signInAs(email);
   const rendered = renderApp(MODULE_PATHS.plantings);
-  await screen.findByRole('heading', { name: t('plantings.list.title') });
+  await screen.findByRole('heading', { name: t('plantings.list.title', BASE_TERMS) });
   await rendered.user.click(screen.getByRole('button', { name: t('plantings.add') }));
   const drawer = await screen.findByRole('dialog', { name: d('newTitle') });
   return { ...rendered, drawer };
