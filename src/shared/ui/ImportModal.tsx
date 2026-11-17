@@ -1,8 +1,13 @@
-import { FileInput } from 'lucide-react';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { FileInput, Info } from 'lucide-react';
 import { useId, useMemo, useState, type ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { errorMessageKey } from '@/shared/api';
+import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
+import { cn } from '@/shared/lib/cn';
 import { autoMapColumns, readImportTable, sheetToText } from '@/shared/lib/importTable';
 import { saveText } from '@/shared/lib/saveText';
+import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button } from './Button';
 import { Modal } from './Modal';
 import { Select } from './Select';
@@ -11,14 +16,41 @@ import { Textarea } from './Textarea';
 import { toast } from './toast';
 
 export type ImportField = { key: string; label: string; synonyms: readonly string[] };
+export type ImportRowStatus = 'NEW' | 'UNCHANGED' | 'ERROR';
+export type ImportRowError = { code: string; value: string };
+/** A mapped body row for the backend: its file line and one cell per field key ('' when unmapped). */
+export type ImportRowInput = Record<string, string | number> & { line: number };
+/**
+ * The backend dry run (AN-197): every status, error, stored value and count is its answer; the client only lists it
+ * (owner rule «the backend calculates everything»).
+ */
+export type ImportDryRun<E extends ImportRowError = ImportRowError> = {
+  rows: readonly {
+    line: number;
+    status: ImportRowStatus;
+    error: E | null;
+    values: Record<string, string>;
+  }[];
+  counts: { new: number; unchanged: number; error: number; writable: number };
+};
 
-type ImportModalProps = {
+type ImportModalProps<E extends ImportRowError> = {
   /** «İmport — {list}». */
   title: string;
   /** The fields in mapping order, each with the header words that map it automatically. */
   fields: readonly ImportField[];
   /** «Nümunə şablon (CSV)»: the file it saves. */
   template: { fileName: string; content: string };
+  /** The query key prefix of this import's dry runs (one per list and orchard). */
+  dryRunKey: readonly unknown[];
+  /** The backend dry run of the mapped rows (AN-197). */
+  dryRun: (rows: ImportRowInput[], signal: AbortSignal) => Promise<ImportDryRun<E>>;
+  /** The text of a row error, with its raw value. */
+  errorText: (error: E) => string;
+  /** The write (AN-198); it toasts its own result. The modal closes when it resolves; a failure toasts here. */
+  save: (rows: ImportRowInput[]) => Promise<unknown>;
+  /** The note under the preview (P:4680). */
+  info: string;
   onClose: () => void;
 };
 
@@ -26,13 +58,35 @@ type ImportModalProps = {
 const BOX = 'rounded-input border border-divider bg-canvas px-[13px] py-[11px]';
 // Owner Q166 b: an Excel file is read in the browser (read-excel-file, loaded only when one is picked).
 const XLSX = /\.xlsx$/i;
+// The dry run waits for a pause in typing, as the list search (PartiesView SEARCH_DEBOUNCE_MS).
+const DRY_RUN_DEBOUNCE_MS = 300;
+// After a save the modal stays under the pointer this long, so the second click of a double click lands on its
+// disabled button, not on the page behind (the prototype at 390 opened an overlay there, B-14).
+const CLICK_LOCK_MS = 400;
+// Badges (P:17123 `_impStL`): YENİ #f0fdf4 / #15803d, DƏYİŞİKSİZ #f8fafc / #94a3b8, XƏTA #fef2f2 / #b91c1c.
+const STATUS_STYLE: Record<ImportRowStatus, string> = {
+  NEW: 'bg-brand-50 text-brand-700',
+  UNCHANGED: 'bg-canvas text-subtle',
+  ERROR: 'bg-danger-tint text-danger-strong',
+};
 
 /**
  * The shared import modal «S6» (P:4640-4689, map wiki/prototype/Registry Import Logic.md §3): paste or pick a file,
- * the header switch and the column mapping. Mount it to open it: every open starts empty with the switch on (P:17126).
- * Escape and an outside click close it (owner OQ-18 / OQ-24; the prototype keeps it open).
+ * the header switch, the column mapping, the backend's dry run as the preview and «Yaz — N qeyd». Mount it to open it:
+ * every open starts empty with the switch on (P:17126). Escape and an outside click close it (owner OQ-18 / OQ-24;
+ * the prototype keeps it open), not while a save runs.
  */
-export function ImportModal({ title, fields, template, onClose }: ImportModalProps) {
+export function ImportModal<E extends ImportRowError>({
+  title,
+  fields,
+  template,
+  dryRunKey,
+  dryRun,
+  errorText,
+  save,
+  info,
+  onClose,
+}: ImportModalProps<E>) {
   const { t } = useTranslation();
   const id = useId();
   const [raw, setRaw] = useState('');
@@ -47,6 +101,53 @@ export function ImportModal({ title, fields, template, onClose }: ImportModalPro
       table,
     );
   const finePointer = window.matchMedia('(pointer: fine)').matches;
+  const hasRows = table.body.length > 0;
+
+  // The mapped rows as one string: a stable value to debounce and to key the dry run on (a stale answer is ignored).
+  const payload = JSON.stringify(
+    table.body.map((row) => ({
+      line: row.line,
+      ...Object.fromEntries(
+        fields.map((field, index) => [field.key, row.cells[map[index] ?? -1] ?? '']),
+      ),
+    })),
+  );
+  const settled = useDebouncedValue(payload, DRY_RUN_DEBOUNCE_MS);
+  const preview = useQuery({
+    queryKey: [...dryRunKey, settled],
+    queryFn: ({ signal }) => dryRun(JSON.parse(settled) as ImportRowInput[], signal),
+    enabled: settled !== '[]',
+    placeholderData: keepPreviousData,
+    retry: false,
+    gcTime: 0,
+  });
+  const shown = hasRows ? preview.data : undefined;
+  const isCurrent =
+    settled === payload && preview.isSuccess && !preview.isPlaceholderData && !preview.isFetching;
+  const writable = shown?.counts.writable ?? 0;
+  // Every error row or one of the first 40, at most 60 (P:9568).
+  const listed = (shown?.rows ?? [])
+    .filter((row, index) => row.status === 'ERROR' || index < 40)
+    .slice(0, 60);
+
+  // One write at a time (owner rule 2026-11-09): held from the click to the answer.
+  const inFlight = useInFlight();
+  const saveRows = () =>
+    inFlight.run(async () => {
+      const clicked = Date.now();
+      try {
+        await save(JSON.parse(payload) as ImportRowInput[]);
+      } catch (error) {
+        toast.error(t(errorMessageKey(error)));
+        // A refused write (the data changed meanwhile) shows the backend's new answer.
+        void preview.refetch();
+        return;
+      }
+      await new Promise((resolve) =>
+        setTimeout(resolve, Math.max(0, clicked + CLICK_LOCK_MS - Date.now())),
+      );
+      onClose();
+    });
 
   const setText = (text: string) => {
     setRaw(text);
@@ -77,7 +178,7 @@ export function ImportModal({ title, fields, template, onClose }: ImportModalPro
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && onClose()}
+      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
       title={title}
       // The sub sits right under the title (P:4645-4646): its -3px cancels the Modal's 3px description margin.
       description={
@@ -99,19 +200,24 @@ export function ImportModal({ title, fields, template, onClose }: ImportModalPro
       }
       variant="confirm"
       width="import"
-      grows={table.body.length > 0}
+      grows={hasRows}
       overlay="import"
       maxHeight="88vh"
       className="shadow-modal"
       focusField={finePointer}
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose}>
+          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
             {t('common.actions.close')}
           </Button>
-          {/* IM1b: the count of writable rows from the dry run, and the save. */}
-          <Button size="lg" disabled>
-            {t('importModal.save', { count: 0 })}
+          {/* N = the backend's `writable` (P:9522): 0 with any error row (owner Q160 b) and before its answer. */}
+          <Button
+            size="lg"
+            disabled={!isCurrent || writable === 0}
+            loading={inFlight.pending}
+            onClick={saveRows}
+          >
+            {t('importModal.save', { count: writable })}
           </Button>
         </>
       }
@@ -152,7 +258,7 @@ export function ImportModal({ title, fields, template, onClose }: ImportModalPro
             {t('importModal.header')}
           </label>
         </div>
-        {table.body.length === 0 ? (
+        {!hasRows ? (
           <p className={`${BOX} mt-3 text-label text-muted`}>{t('importModal.empty')}</p>
         ) : (
           <div className={`${BOX} mt-[14px]`}>
@@ -189,6 +295,69 @@ export function ImportModal({ title, fields, template, onClose }: ImportModalPro
               ))}
             </div>
           </div>
+        )}
+        {hasRows && (
+          <>
+            {/* Preview head and counts (P:4667-4670). */}
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-[6px]">
+              <span className="text-[11px] font-bold tracking-[.03em] text-subtle">
+                {t('importModal.preview')}
+              </span>
+              {shown && (
+                <span className="tnum text-badge font-semibold text-ink-2">
+                  {t('importModal.counts', shown.counts)}
+                </span>
+              )}
+            </div>
+            {preview.isError ? (
+              <p className="mt-[7px] text-badge font-semibold text-danger-strong">
+                {t('importModal.dryRunError', { message: t(errorMessageKey(preview.error)) })}
+              </p>
+            ) : (
+              // The row list (P:4671-4679): at most 230px high, then it scrolls.
+              <ul
+                aria-label={t('importModal.previewLabel')}
+                className="mt-[7px] max-h-[230px] overflow-y-auto rounded-input border border-divider"
+              >
+                {listed.map((row) => (
+                  <li
+                    key={row.line}
+                    className="flex items-start gap-2 border-b border-canvas px-[11px] py-[7px]"
+                  >
+                    <span className="tnum mt-[2px] w-[26px] flex-none text-caption text-subtle">
+                      {row.line}
+                    </span>
+                    <span
+                      className={cn(
+                        'inline-block flex-none rounded-[6px] px-2 py-[2px] text-[10px] font-extrabold',
+                        STATUS_STYLE[row.status],
+                      )}
+                    >
+                      {t(`importModal.status.${row.status}`)}
+                    </span>
+                    {/* The row's non-empty values in field order, cut to 90 (P:9570). */}
+                    <span className="min-w-0 flex-1 text-badge leading-[1.45] text-ink">
+                      {fields
+                        .map((field) => row.values[field.key])
+                        .filter(Boolean)
+                        .join(' · ')
+                        .slice(0, 90)}
+                      {row.error && (
+                        <span className="font-semibold text-danger-strong">
+                          {' — '}
+                          {errorText(row.error)}
+                        </span>
+                      )}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className="mt-[9px] flex items-start gap-[7px] text-[11px] text-subtle">
+              <Info aria-hidden className="mt-px size-[13px] flex-none" />
+              <span>{info}</span>
+            </p>
+          </>
         )}
       </div>
     </Modal>

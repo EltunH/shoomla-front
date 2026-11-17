@@ -1416,3 +1416,41 @@ proto|app [width]`).
 - Added 2026-11-17 (slice IM1a, I-7, Q164 a + Q167 a). Your `2-musteriler.csv` rows «Araz Market ASC» and «Xaçmaz Meyvə
   MMC» had «Pərakəndə» / «Topdan»; both are companies, so the shipped template says «Hüquqi» for both and has no
   «Fiziki» sample. Choices: a) keep it; b) add a third row with a person and «Fiziki» (you give the name). Default: a.
+
+### Q182 - IM1b: the preview texts under Q160 b (counts, info note, toast)
+
+- Added 2026-11-17 (slice IM1b, inventory registry-import-save-im1b I-2, I-14, I-17). Q160 b removes YENİLƏMƏ and BAZA,
+  so the prototype texts no longer fit: counts «{yeni} yeni · {yen} yeniləmə · {baza} baza (keçilir) · {eyni} dəyişiksiz
+  · {xeta} xəta» (P:9571), info «Dublikat qaydası: … YALNIZ BOŞ sahələri doldurur … XƏTA sətirləri yazılmır — qalanlar
+  yazılır.» (P:17123), toast «İmport: {yeni} yeni, {yen} yeniləndi» (P:9564). Built: counts «2 yeni · 1 dəyişiksiz
+  (ötürülür) · 0 xəta»; info «Dublikat qaydası: bu bağda eyni adlı tərəf varsa sətir ötürülür, mövcud qeyd dəyişmir. Ya
+  hamısı, ya heç biri: bir XƏTA sətri olsa belə heç nə yazılmır — əvvəl faylı düzəldin.»; toast «İmport: 2 yeni, 1
+  ötürüldü». Choices: a) keep these; b) your own wording (say which). Default: a.
+
+### Q183 - IM1b: the badge of a skipped row
+
+- Added 2026-11-17 (slice IM1b, I-4). Q160 b's option text said «DƏYİŞİKSİZ — ötürülür». Built: the badge stays the
+  prototype's short «DƏYİŞİKSİZ» (#f8fafc / #94a3b8, P:17123) and «(ötürülür)» is in the counts line, as the prototype
+  writes «baza (keçilir)» in its counts. Choices: a) keep it; b) the badge «DƏYİŞİKSİZ — ötürülür» (like the prototype's
+  «BAZA — keçilir» badge). Default: a.
+
+### Q184 - IM1b: «Yaz — N qeyd» when a row is XƏTA
+
+- Added 2026-11-17 (slice IM1b, I-15, Q160 b). With one XƏTA row nothing is written, so the backend's `writable` is 0 and
+  the button reads «Yaz — 0 qeyd» (grey, disabled) even when other rows are YENİ; the counts line still shows «N yeni».
+  The prototype shows «Yaz — {yeni + yeniləmə} qeyd» (P:9522). Choices: a) keep «0»; b) show the YENİ count with the
+  button still disabled. Default: a.
+
+### Q185 - IM1b: a phone longer than 20 characters in the import
+
+- Added 2026-11-17 (slice IM1b, I-11). The prototype import has no length limit for a phone (P:9492); the party form
+  refuses more than 20 characters (src/features/registry/schemas.ts PHONE_MAX), so an imported longer phone could not
+  be saved again from the edit form. Built: «telefon düzgün deyil: {raw}» above 20 characters too. Choices: a) keep the
+  form's limit; b) no limit in the import (as the prototype). Default: a.
+
+### Q186 - IM1b: «FİZİKİ» in capitals
+
+- Added 2026-11-17 (slice IM1b, I-10, B-5). The prototype refuses «FİZİKİ» (its JavaScript lower case of «İ» is not «i»,
+  live `reg-import-proto-1280-sahib-rules.txt` row 12); your answer Q167 a says Fiziki / Hüquqi in any case. Built:
+  Azerbaijani case, so «FİZİKİ» and «HÜQUQİ» are accepted and stored as «Fiziki» / «Hüquqi». Choices: a) keep it;
+  b) as the prototype. Default: a.

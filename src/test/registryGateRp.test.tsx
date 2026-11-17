@@ -1,6 +1,6 @@
 // Gate registry-parties-rp round 1 fixes (docs/inventory/gates/registry-parties-rp.md): each finding's behaviour, seen
 // red before its fix.
-import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { db } from '@/mocks/db';
@@ -30,11 +30,12 @@ test('G-7: Escape and an outside click keep «Silinsin?» open (P:4108)', async 
   );
   const detail = await screen.findByRole('dialog', { name: 'Araz Market ASC' });
   await user.click(within(detail).getByRole('button', { name: t('common.actions.delete') }));
-  await screen.findByRole('dialog', { name: t('registry.delete.title') });
+  const confirm = await screen.findByRole('dialog', { name: t('registry.delete.title') });
   await user.keyboard('{Escape}');
   expect(screen.getByRole('dialog', { name: t('registry.delete.title') })).toBeInTheDocument();
-  // Radix sets `pointer-events: none` outside the dialog, so the outside press is a raw pointer-down on the page.
-  fireEvent.pointerDown(document.body);
+  // A press on its own overlay around the card. (A raw pointer-down on `document.body`, used here before IM1b, left
+  // even a closable dialog open, so it proved nothing.)
+  await user.click(confirm.parentElement as HTMLElement);
   expect(screen.getByRole('dialog', { name: t('registry.delete.title') })).toBeInTheDocument();
 });
 

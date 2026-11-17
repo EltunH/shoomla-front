@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { CreatePartyRequest, UpdatePartyRequest } from '../types';
-import { ALL_FARMS_KEY, partiesApi, partyKeys } from './partiesApi';
+import { ALL_FARMS_KEY, partiesApi, partyKeys, type PartyImportRequest } from './partiesApi';
 
 function useInvalidateParties(farmId: string) {
   const queryClient = useQueryClient();
@@ -34,6 +34,15 @@ export function useDeletePartyMutation(farmId: string) {
   const invalidate = useInvalidateParties(farmId);
   return useMutation({
     mutationFn: (id: string) => partiesApi.remove(id, farmId),
+    onSuccess: invalidate,
+  });
+}
+
+/** The import write (AN-198): the new parties join the orchard's lists. */
+export function useImportPartiesMutation(farmId: string) {
+  const invalidate = useInvalidateParties(farmId);
+  return useMutation({
+    mutationFn: (body: PartyImportRequest) => partiesApi.importWrite(body),
     onSuccess: invalidate,
   });
 }

@@ -1,0 +1,358 @@
+// S3 IM1b (audit AR-16 import part, inventory docs/inventory/drafts/registry-import-save-im1b.md, map
+// wiki/prototype/Registry Import Logic.md §3.2-§3.4): the dry run of the mapped rows, the preview, «Yaz — N qeyd» and
+// the save. Owner answers (docs/questions/import-im.md): Q160 b (all or nothing; an existing name is skipped, never
+// filled: no YENİLƏMƏ), Q161 b / Q162 a (hidden without party write and in «Bütün bağlar»: IM1a tests; the mock still
+// refuses), Q165 b (landowner import), Q167 a (customers «Növ» Fiziki / Hüquqi), Q168 a (the form's name rule, 120),
+// Q169 a (one leading «'» dropped). The mock (MSW) is the backend: every status, error and count comes from it.
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { http } from 'msw';
+import { db } from '@/mocks/db';
+import { USERS } from '@/mocks/fixtures';
+import { apiError } from '@/mocks/respond';
+import { issueSession } from '@/mocks/session';
+import { env } from '@/shared/config/env';
+import { ROUTES } from '@/shared/config/routes';
+import type { PartyTabSegment } from '@/shared/config/routes';
+import { renderApp, signInAs } from './renderApp';
+import { server } from './server';
+
+const URL_IMPORT = `${env.apiBaseUrl}/v1/imports/parties`;
+const INFO =
+  'Dublikat qaydası: bu bağda eyni adlı tərəf varsa sətir ötürülür, mövcud qeyd dəyişmir. Ya hamısı, ya heç biri: bir XƏTA sətri olsa belə heç nə yazılmır — əvvəl faylı düzəldin.';
+const HEAD = 'Ad;Növ;Telefon;Ünvan;VÖEN;Qeyd';
+
+async function openImport(tab: PartyTabSegment = 'customers', email = 'sahib@shoomla.az') {
+  signInAs(email);
+  const view = renderApp(ROUTES.registryTab(tab));
+  await view.user.click(await screen.findByRole('button', { name: 'İmport' }));
+  const dialog = await screen.findByRole('dialog');
+  const box = within(dialog).getByRole<HTMLTextAreaElement>('textbox');
+  const paste = (text: string) => fireEvent.change(box, { target: { value: text } });
+  return { ...view, dialog, paste };
+}
+
+/** The listed preview rows as «{line} {BADGE} {text}». */
+const rows = (dialog: HTMLElement) =>
+  within(within(dialog).getByRole('list', { name: 'Önizləmə' }))
+    .getAllByRole('listitem')
+    .map((item) => [...item.children].map((cell) => cell.textContent).join(' '));
+const saveButton = (dialog: HTMLElement) => within(dialog).getByRole('button', { name: /^Yaz — / });
+/** Waits until the dry run of the current text has answered with these counts. */
+const counts = (dialog: HTMLElement, text: string) =>
+  within(dialog).findByText(text, {}, { timeout: 6000 });
+
+test('B-1 .. B-6, I-2 .. I-5, I-7 .. I-11, I-14: the rules, counts, badges, the line and the info note', async () => {
+  const { dialog, paste } = await openImport();
+  paste(
+    [
+      HEAD,
+      `${'A'.repeat(121)};;`,
+      `${'B'.repeat(120)};;`,
+      'C;;',
+      '   ;Fiziki;',
+      'Ab;;',
+      'Ab;;',
+      'ab;;',
+      'Cüt Ad;Şirkət;',
+      'Cüt Ad;;',
+      'Kiçik növ;hüquqi;',
+      'FİZİKİ böyük;FİZİKİ;',
+      'Dörd rəqəm;;12-34',
+      'Beş rəqəm;;(050) 1-2',
+      'Hərfli tel;;+994 50 ABC',
+      'Nöqtəli tel;;050.123.45.67',
+      'Uzun tel;;+994 50 123 45 67 89 00 11',
+      'Ödənişli Alıcı;;;Bakı;1401234567;qeyd',
+      'Baki Yeni Alıcı;;',
+      'Bakı Yenı Alıcı;;',
+    ].join('\n'),
+  );
+  await counts(dialog, '7 yeni · 0 dəyişiksiz (ötürülür) · 12 xəta');
+  expect(within(dialog).getByText('ÖNİZLƏMƏ')).toBeInTheDocument();
+  expect(rows(dialog)).toEqual([
+    `2 XƏTA ${'A'.repeat(90)} — ad 120 simvoldan uzundur`,
+    `3 YENİ ${'B'.repeat(90)}`,
+    '4 XƏTA C — ad boş və ya çox qısadır',
+    '5 XƏTA Fiziki — ad boş və ya çox qısadır',
+    '6 YENİ Ab',
+    '7 XƏTA Ab — faylda təkrar ad',
+    '8 XƏTA ab — faylda təkrar ad',
+    '9 XƏTA Cüt Ad · Şirkət — «Növ» yalnız Fiziki və ya Hüquqi ola bilər: Şirkət',
+    // An earlier XƏTA row still holds its name (P:9487).
+    '10 XƏTA Cüt Ad — faylda təkrar ad',
+    // Normalised by the backend; Azerbaijani case folding takes «FİZİKİ» too (owner Q167 a).
+    '11 YENİ Kiçik növ · Hüquqi',
+    '12 YENİ FİZİKİ böyük · Fiziki',
+    '13 XƏTA Dörd rəqəm · 12-34 — telefon düzgün deyil: 12-34',
+    '14 YENİ Beş rəqəm · (050) 1-2',
+    '15 XƏTA Hərfli tel · +994 50 ABC — telefon düzgün deyil: +994 50 ABC',
+    '16 XƏTA Nöqtəli tel · 050.123.45.67 — telefon düzgün deyil: 050.123.45.67',
+    // The form's 20-character phone limit (src/features/registry/schemas.ts PHONE_MAX).
+    '17 XƏTA Uzun tel · +994 50 123 45 67 89 00 11 — telefon düzgün deyil: +994 50 123 45 67 89 00 11',
+    '18 YENİ Ödənişli Alıcı · Bakı · 1401234567 · qeyd',
+    // In-file duplicates are folded as the form's name rule: ə/ı/i and dots do not count (owner Q168 a).
+    '19 YENİ Baki Yeni Alıcı',
+    '20 XƏTA Bakı Yenı Alıcı — faylda təkrar ad',
+  ]);
+  const badge = within(dialog).getAllByText('YENİ')[0] as HTMLElement;
+  expect(badge).toHaveClass('bg-brand-50', 'text-brand-700', 'text-[10px]', 'font-extrabold');
+  expect(within(dialog).getAllByText('XƏTA')[0]).toHaveClass(
+    'bg-danger-tint',
+    'text-danger-strong',
+  );
+  expect(within(dialog).getByText(INFO)).toBeInTheDocument();
+  // Q160 b: one XƏTA row and nothing is written.
+  expect(saveButton(dialog)).toHaveTextContent('Yaz — 0 qeyd');
+  expect(saveButton(dialog)).toBeDisabled();
+});
+
+test('B-7 .. B-9 (Q160 b, Q168 a): an existing name of the same type is DƏYİŞİKSİZ, of another type XƏTA', async () => {
+  const { dialog, paste } = await openImport();
+  paste(
+    [
+      HEAD,
+      'BAKI MARKETLƏRİ ASC;;;Bakı, Nizami küç.;1401234567;',
+      'Aaf Meyve MMC;Hüquqi;',
+      'Araz Market ASC;;',
+      'Fermer Kooperativi;;;;;x',
+      'AgroKimya MMC;;',
+      'Quba Bələdiyyəsi;;',
+    ].join('\n'),
+  );
+  await counts(dialog, '0 yeni · 4 dəyişiksiz (ötürülür) · 2 xəta');
+  expect(rows(dialog)).toEqual([
+    // Folded as the form's name rule (owner Q9): case, ə / e and ı / i do not count.
+    '2 DƏYİŞİKSİZ BAKI MARKETLƏRİ ASC · Bakı, Nizami küç. · 1401234567',
+    '3 DƏYİŞİKSİZ Aaf Meyve MMC · Hüquqi',
+    '4 DƏYİŞİKSİZ Araz Market ASC',
+    // A deactivated party still holds its name.
+    '5 DƏYİŞİKSİZ Fermer Kooperativi · x',
+    '6 XƏTA AgroKimya MMC — bu ad başqa tərəfdə var',
+    '7 XƏTA Quba Bələdiyyəsi — bu ad başqa tərəfdə var',
+  ]);
+  expect(within(dialog).getAllByText('DƏYİŞİKSİZ')[0]).toHaveClass('bg-canvas', 'text-subtle');
+});
+
+test('B-10: suppliers take any «Növ»; a customer name is XƏTA there', async () => {
+  const { dialog, paste } = await openImport('suppliers');
+  paste(
+    'Ad;Növ;Telefon\nGübrə Satan;Gübrə-dərman;050 123 45 67\nYara Azerbaijan;Gübrə;\nBakı Marketləri ASC;;',
+  );
+  await counts(dialog, '1 yeni · 1 dəyişiksiz (ötürülür) · 1 xəta');
+  expect(rows(dialog)).toEqual([
+    '2 YENİ Gübrə Satan · Gübrə-dərman · 050 123 45 67',
+    '3 DƏYİŞİKSİZ Yara Azerbaijan · Gübrə',
+    '4 XƏTA Bakı Marketləri ASC — bu ad başqa tərəfdə var',
+  ]);
+});
+
+test('B-11, I-6, I-15: 100 valid rows: 40 listed, «Yaz — 100 qeyd» enabled', async () => {
+  const { dialog, paste } = await openImport();
+  paste(['Ad', ...Array.from({ length: 100 }, (_, i) => `Toplu Alıcı ${i + 1}`)].join('\n'));
+  await counts(dialog, '100 yeni · 0 dəyişiksiz (ötürülür) · 0 xəta');
+  expect(rows(dialog)).toHaveLength(40);
+  expect(rows(dialog)[39]).toBe('41 YENİ Toplu Alıcı 40');
+  await waitFor(() => expect(saveButton(dialog)).toBeEnabled());
+  expect(saveButton(dialog)).toHaveTextContent('Yaz — 100 qeyd');
+});
+
+test('B-12, I-6: every XƏTA row or one of the first 40, at most 60', async () => {
+  const { dialog, paste } = await openImport();
+  paste(
+    [
+      'Ad',
+      ...Array.from({ length: 30 }, (_, i) => `Yaxşı ${i + 1}`),
+      ...Array.from({ length: 70 }, () => 'X'),
+    ].join('\n'),
+  );
+  await counts(dialog, '30 yeni · 0 dəyişiksiz (ötürülür) · 70 xəta');
+  expect(rows(dialog)).toHaveLength(60);
+  paste(
+    [
+      'Ad',
+      ...Array.from({ length: 62 }, (_, i) => (i === 50 || i === 61 ? 'X' : `Yaxşı ${i + 1}`)),
+    ].join('\n'),
+  );
+  await counts(dialog, '60 yeni · 0 dəyişiksiz (ötürülür) · 2 xəta');
+  const listed = rows(dialog);
+  expect(listed).toHaveLength(42);
+  expect(listed.slice(40)).toEqual([
+    '52 XƏTA X — ad boş və ya çox qısadır',
+    '63 XƏTA X — ad boş və ya çox qısadır',
+  ]);
+});
+
+test('B-13, I-14: only XƏTA rows: «Yaz — 0 qeyd» off; header line only: no preview, no info', async () => {
+  const { dialog, paste } = await openImport();
+  paste('Ad\nX\nY');
+  await counts(dialog, '0 yeni · 0 dəyişiksiz (ötürülür) · 2 xəta');
+  expect(saveButton(dialog)).toHaveTextContent('Yaz — 0 qeyd');
+  expect(saveButton(dialog)).toBeDisabled();
+  paste('Ad');
+  await waitFor(() => expect(within(dialog).queryByText('ÖNİZLƏMƏ')).toBeNull());
+  expect(within(dialog).queryByText(INFO)).toBeNull();
+});
+
+test('B-14, I-16, I-17, I-22: save: a double click writes once, one toast, modal closed, the list refreshed', async () => {
+  const bodies: Promise<{ dryRun: boolean }>[] = [];
+  const onRequest = ({ request }: { request: Request }) => {
+    if (request.method === 'POST' && request.url === URL_IMPORT) {
+      bodies.push(request.clone().json() as Promise<{ dryRun: boolean }>);
+    }
+  };
+  server.events.on('request:start', onRequest);
+  try {
+    const { dialog, paste, user } = await openImport();
+    expect(await screen.findByText('Reyestr · 4 qeyd')).toBeInTheDocument();
+    paste(
+      [
+        HEAD,
+        'İmport Yeni Bir;Fiziki;050 111 22 33;Quba;;import testi',
+        'İmport Yeni İki;;;;;',
+        'Bakı Marketləri ASC;;;Bakı, Nizami küç.;1401234567;',
+      ].join('\n'),
+    );
+    await counts(dialog, '2 yeni · 1 dəyişiksiz (ötürülür) · 0 xəta');
+    await waitFor(() => expect(saveButton(dialog)).toBeEnabled());
+    expect(saveButton(dialog)).toHaveTextContent('Yaz — 2 qeyd');
+    await user.dblClick(saveButton(dialog));
+    expect(await screen.findByText('İmport: 2 yeni, 1 ötürüldü')).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect((await Promise.all(bodies)).filter((body) => !body.dryRun)).toHaveLength(1);
+    expect(screen.getAllByText('İmport: 2 yeni, 1 ötürüldü')).toHaveLength(1);
+    expect(await screen.findByText('Reyestr · 6 qeyd')).toBeInTheDocument();
+    expect(screen.getAllByText('İmport Yeni Bir').length).toBeGreaterThan(0);
+    const created = db.parties.find((party) => party.name === 'İmport Yeni Bir');
+    expect(created).toMatchObject({
+      farmId: 'f1',
+      type: 'CUSTOMER',
+      legalForm: 'INDIVIDUAL',
+      category: null,
+      phone: '050 111 22 33',
+      address: 'Quba',
+      taxId: null,
+      note: 'import testi',
+      source: 'IMPORT',
+      active: true,
+    });
+    // Q160 b: the existing party is skipped, never filled.
+    expect(db.parties.find((party) => party.id === 'pty-c-01')).toMatchObject({
+      address: null,
+      taxId: null,
+    });
+  } finally {
+    server.events.removeListener('request:start', onRequest);
+  }
+});
+
+test('B-15: the saved rows imported again are DƏYİŞİKSİZ, nothing to write', async () => {
+  const { dialog, paste, user } = await openImport();
+  paste('Ad;Növ\nTəkrar Alıcı;Hüquqi');
+  await waitFor(() => expect(saveButton(dialog)).toBeEnabled());
+  await user.click(saveButton(dialog));
+  await screen.findByText('İmport: 1 yeni, 0 ötürüldü');
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  await user.click(screen.getByRole('button', { name: 'İmport' }));
+  const again = await screen.findByRole('dialog');
+  fireEvent.change(within(again).getByRole('textbox'), {
+    target: { value: 'Ad;Növ\nTəkrar Alıcı;Fiziki' },
+  });
+  await counts(again, '0 yeni · 1 dəyişiksiz (ötürülür) · 0 xəta');
+  expect(saveButton(again)).toHaveTextContent('Yaz — 0 qeyd');
+  expect(saveButton(again)).toBeDisabled();
+});
+
+test('B-18 (Q165 b): Torpaq sahibləri writes landowners', async () => {
+  const { dialog, paste, user } = await openImport('landowners');
+  paste('Ad;Telefon;Ünvan;VÖEN;Qeyd\nYeni Sahib;050 222 33 44;Quba;;icarə');
+  await counts(dialog, '1 yeni · 0 dəyişiksiz (ötürülür) · 0 xəta');
+  expect(rows(dialog)).toEqual(['2 YENİ Yeni Sahib · 050 222 33 44 · Quba · icarə']);
+  await waitFor(() => expect(saveButton(dialog)).toBeEnabled());
+  await user.click(saveButton(dialog));
+  expect(await screen.findByText('İmport: 1 yeni, 0 ötürüldü')).toBeInTheDocument();
+  expect(db.parties.find((party) => party.name === 'Yeni Sahib')).toMatchObject({
+    type: 'LANDOWNER',
+    farmId: 'f1',
+    phone: '050 222 33 44',
+    address: 'Quba',
+    note: 'icarə',
+    legalForm: null,
+    category: null,
+    source: 'IMPORT',
+  });
+  expect((await screen.findAllByText('Yeni Sahib')).length).toBeGreaterThan(0);
+});
+
+test("Q169 a: one leading «'» of an exported cell is dropped", async () => {
+  const { dialog, paste } = await openImport();
+  paste("Ad;Telefon\n'Dırnaq Alıcı;'+994 12 555 10 21\n''İki Dırnaq;");
+  await counts(dialog, '2 yeni · 0 dəyişiksiz (ötürülür) · 0 xəta');
+  expect(rows(dialog)).toEqual(['2 YENİ Dırnaq Alıcı · +994 12 555 10 21', "3 YENİ 'İki Dırnaq"]);
+});
+
+test('I-19, I-20 (Q161 b, Q162 a): the mock refuses a non-writer (403) and a write with no orchard (422)', async () => {
+  const post = (email: string, body: object) => {
+    const user = USERS.find((candidate) => candidate.email === email);
+    const { accessToken } = issueSession(user?.id ?? '');
+    return fetch(URL_IMPORT, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  };
+  const row = { line: 2, name: 'Rol Alıcı' };
+  expect(
+    (await post('baxis@shoomla.az', { type: 'CUSTOMER', farmId: 'f1', dryRun: true, rows: [row] }))
+      .status,
+  ).toBe(403);
+  expect(
+    (await post('sahib@shoomla.az', { type: 'CUSTOMER', dryRun: false, rows: [row] })).status,
+  ).toBe(422);
+  expect(
+    (
+      await post('sahib@shoomla.az', {
+        type: 'CUSTOMER',
+        farmId: 'f-none',
+        dryRun: false,
+        rows: [row],
+      })
+    ).status,
+  ).toBe(404);
+  // All or nothing on the server too: a write with an error row is refused and writes nothing.
+  const mixed = await post('sahib@shoomla.az', {
+    type: 'CUSTOMER',
+    farmId: 'f1',
+    dryRun: false,
+    rows: [row, { line: 3, name: 'X' }],
+  });
+  expect(mixed.status).toBe(422);
+  expect(db.parties.some((party) => party.name === 'Rol Alıcı')).toBe(false);
+});
+
+test('B-20, I-23: a failed dry run shows the error in the preview; a failed write toasts and keeps the modal', async () => {
+  server.use(http.post(URL_IMPORT, () => apiError(503, 'UNAVAILABLE', 'down'), { once: true }));
+  const { dialog, paste, user } = await openImport();
+  paste('Ad\nUğursuz Alıcı');
+  expect(
+    await within(dialog).findByText(
+      'Yoxlama alınmadı: Server müvəqqəti məşğuldur — bir az sonra yenidən cəhd edin.',
+    ),
+  ).toBeInTheDocument();
+  expect(saveButton(dialog)).toBeDisabled();
+  paste('Ad\nUğursuz Alıcı İki');
+  await counts(dialog, '1 yeni · 0 dəyişiksiz (ötürülür) · 0 xəta');
+  server.use(
+    http.post(URL_IMPORT, async ({ request }) => {
+      const body = (await request.clone().json()) as { dryRun: boolean };
+      return body.dryRun ? undefined : apiError(503, 'UNAVAILABLE', 'down');
+    }),
+  );
+  await waitFor(() => expect(saveButton(dialog)).toBeEnabled());
+  await user.click(saveButton(dialog));
+  expect(
+    await screen.findByText('Server müvəqqəti məşğuldur — bir az sonra yenidən cəhd edin.'),
+  ).toBeInTheDocument();
+  expect(screen.getByRole('dialog')).toBeInTheDocument();
+  await waitFor(() => expect(saveButton(dialog)).toBeEnabled());
+  expect(db.parties.some((party) => party.name === 'Uğursuz Alıcı İki')).toBe(false);
+});

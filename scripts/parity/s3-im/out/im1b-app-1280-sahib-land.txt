@@ -1,0 +1,6 @@
+R head: ["Müştərilər","","Reyestr · 4 qeyd",""]
+T1 landowners header: ["Torpaq sahibləri","","Reyestr · 1 qeyd",""]
+T2 landowners modal: "İmport — Torpaq sahibləri"
+T3 landowners preview: {"counts":"1 yeni · 0 dəyişiksiz (ötürülür) · 0 xəta","rows":[{"n":"2","badge":"YENİ","bstyle":"rgb(240, 253, 244)/rgb(21, 128, 61)","text":"Torpaq İmport Sahibi"}],"n":1,"last":[{"n":"2","badge":"YENİ","bstyle":"rgb(240, 253, 244)/rgb(21, 128, 61)","text":"Torpaq İmport Sahibi"}],"save":"Yaz — 1 qeyd","saveBg":"rgb(22, 163, 74)","saveDisabled":false,"box":"200,182 880x536","error":null}
+T4 after save: {"toast":["✓\nİmport: 1 yeni, 0 ötürüldü\n×"],"open":false,"landList":{"Torpaq İmport Sahibi":true},"head":["Torpaq sahibləri","","Reyestr · 2 qeyd",""]}
+T5 suppliers list has it: {"Torpaq İmport Sahibi":false}

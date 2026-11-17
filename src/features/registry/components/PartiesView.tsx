@@ -5,27 +5,15 @@ import { useSearchParams } from 'react-router';
 import { useCurrentUser } from '@/features/auth';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
-import {
-  Button,
-  Callout,
-  Card,
-  ComingSoon,
-  ImportModal,
-  PageHeader,
-  SearchInput,
-} from '@/shared/ui';
+import { Button, Callout, Card, ComingSoon, PageHeader, SearchInput } from '@/shared/ui';
 import { usePartiesQuery } from '../api/usePartiesQuery';
 import { usePartyDialogs } from '../hooks/usePartyDialogs';
-import {
-  PARTY_IMPORT_FIELDS,
-  PARTY_IMPORT_SYNONYMS,
-  PARTY_IMPORT_TEMPLATES,
-} from '../importConfig';
 import { partyPermissions } from '../permissions';
 import type { Party, PartyType } from '../types';
 import { DeletePartyDialog } from './DeletePartyDialog';
 import { PartyDetailDialog } from './PartyDetailDialog';
 import { PartyFormDialog } from './PartyFormDialog';
+import { PartyImportDialog } from './PartyImportDialog';
 import { PartyList } from './PartyList';
 import { RegistrySectionSelect } from './RegistrySectionSelect';
 
@@ -150,17 +138,8 @@ export function PartiesView({ type }: { type: PartyType }) {
         onEdit={dialogs.openEdit}
         onDelete={dialogs.openDelete}
       />
-      {isImportOpen && (
-        <ImportModal
-          title={t('registry.importDialogTitle', { list: t(`registry.tabs.${type}`) })}
-          fields={PARTY_IMPORT_FIELDS[type].map((field) => ({
-            key: field,
-            label: t(`registry.importFields.${field}`),
-            synonyms: PARTY_IMPORT_SYNONYMS[field],
-          }))}
-          template={PARTY_IMPORT_TEMPLATES[type]}
-          onClose={() => setIsImportOpen(false)}
-        />
+      {isImportOpen && farmId && (
+        <PartyImportDialog type={type} farmId={farmId} onClose={() => setIsImportOpen(false)} />
       )}
       <DeletePartyDialog
         party={dialogs.state.kind === 'delete' ? dialogs.state.party : null}

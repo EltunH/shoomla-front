@@ -7,10 +7,11 @@ import { db, replaceParty } from '../db';
 import { activeOpenings, allocate, partyItems } from '../finance';
 import { USERS } from '../fixtures';
 import { apiError, noContent, ok, page } from '../respond';
-import { guard, heldFarmsOf } from '../session';
+import { guard, heldFarmsOf, holdsFarm } from '../session';
 
 // Mock of /v1/parties following backend 3.10 / PLAN-registry rules, so the UI meets the real error paths.
 const base = `${env.apiBaseUrl}/v1/parties`;
+const importUrl = `${env.apiBaseUrl}/v1/imports/parties`;
 const MAX_LIMIT = 100;
 const READERS: readonly Role[] = ['OWNER', 'ACCOUNTANT', 'MANAGER', 'VIEWER'];
 const WRITERS: readonly Role[] = ['OWNER', 'ACCOUNTANT', 'MANAGER'];
@@ -156,6 +157,97 @@ function impactOf(party: Party) {
   return { balance, linkedCount: records + live.length };
 }
 
+const cellSchema = z.string().optional();
+const importSchema = z.object({
+  type: partyTypeSchema,
+  farmId: z.string().min(1),
+  dryRun: z.boolean(),
+  rows: z.array(
+    z.object({
+      line: z.number().int(),
+      name: cellSchema,
+      nov: cellSchema,
+      phone: cellSchema,
+      addr: cellSchema,
+      voen: cellSchema,
+      note: cellSchema,
+    }),
+  ),
+});
+type ImportBody = z.infer<typeof importSchema>;
+
+// The form's limits (src/features/registry/schemas.ts): name 120 (owner Q168 a), phone 20.
+const IMPORT_NAME_MAX = 120;
+const IMPORT_PHONE_MAX = 20;
+const IMPORT_PHONE = /^[+\d\s()-]+$/;
+/** Customers' «Növ» (owner Q167 a, P:9491): either word in any Azerbaijani case, stored in this spelling. */
+const IMPORT_KINDS: Record<string, { label: string; legalForm: 'INDIVIDUAL' | 'LEGAL' }> = {
+  fiziki: { label: 'Fiziki', legalForm: 'INDIVIDUAL' },
+  hüquqi: { label: 'Hüquqi', legalForm: 'LEGAL' },
+};
+
+/**
+ * The import dry run (AN-197, prototype rules P:9485-9497 with the owner answers): per row the name length, a folded
+ * name earlier in the file (also an earlier error row), customers' «Növ», the phone, then the orchard's parties by the
+ * form's name rule (Q168 a): the same type = existing, skipped (Q160 b); another type = an error.
+ */
+function planImport({ type, farmId, rows }: ImportBody) {
+  const seen = new Set<string>();
+  const planned = rows.map((row) => {
+    const [name, nov, phone, addr, voen, note] = [
+      row.name,
+      row.nov,
+      row.phone,
+      row.addr,
+      row.voen,
+      row.note,
+    ].map((value) => (value ?? '').trim()) as [string, string, string, string, string, string];
+    const kind = type === 'CUSTOMER' ? IMPORT_KINDS[nov.toLocaleLowerCase('az')] : undefined;
+    const values = {
+      name,
+      ...(type === 'LANDOWNER' ? {} : { nov: kind?.label ?? nov }),
+      phone,
+      addr,
+      voen,
+      note,
+    };
+    const key = nameKey(name);
+    const existing = db.parties.find(
+      (party) => party.farmId === farmId && nameKey(party.name) === key,
+    );
+    const error = (() => {
+      if (name.length < 2) return { code: 'NAME_SHORT', value: name } as const;
+      if (name.length > IMPORT_NAME_MAX) return { code: 'NAME_LONG', value: name } as const;
+      const repeated = seen.has(key);
+      seen.add(key);
+      if (repeated) return { code: 'DUPLICATE_IN_FILE', value: name } as const;
+      if (type === 'CUSTOMER' && nov && !kind) return { code: 'KIND_INVALID', value: nov } as const;
+      const digits = phone.replace(/\D/g, '').length;
+      if (phone && (!IMPORT_PHONE.test(phone) || digits < 5 || phone.length > IMPORT_PHONE_MAX)) {
+        return { code: 'PHONE_INVALID', value: phone } as const;
+      }
+      if (existing && existing.type !== type) return { code: 'NAME_TAKEN', value: name } as const;
+      return null;
+    })();
+    const status = error ? 'ERROR' : existing ? 'UNCHANGED' : 'NEW';
+    return {
+      line: row.line,
+      status,
+      error,
+      values,
+      kind,
+      fields: { name, nov, phone, addr, voen, note },
+    };
+  });
+  const count = (status: string) => planned.filter((row) => row.status === status).length;
+  const counts = { new: count('NEW'), unchanged: count('UNCHANGED'), error: count('ERROR') };
+  return {
+    planned,
+    // All or nothing (owner Q160 b): one error row and «Yaz» writes nothing.
+    counts: { ...counts, writable: counts.error > 0 ? 0 : counts.new },
+  };
+}
+
 /** The list row as the backend sends it: the balance from the ledger (AN-2), not a stored figure. */
 const served = (party: Party): Party => ({ ...party, balance: ledgerOf(party).balance });
 
@@ -287,5 +379,51 @@ export const partiesHandlers = [
     }
     db.parties = db.parties.filter((party) => party.id !== current.id);
     return noContent();
+  }),
+
+  // AN-197 / AN-198: the party import. A dry run answers per row; a write re-runs the rules and is all or nothing.
+  http.post(importUrl, async ({ request }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const body = importSchema.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    if (!holdsFarm(request, body.data.farmId)) return apiError(404, 'NOT_FOUND', 'Farm not found');
+    const { planned, counts } = planImport(body.data);
+    if (body.data.dryRun) {
+      return ok({
+        rows: planned.map(({ line, status, error, values }) => ({ line, status, error, values })),
+        counts,
+      });
+    }
+    if (counts.error > 0) {
+      return apiError(422, 'VALIDATION', 'Import has error rows', {
+        rule: 'import-all-or-nothing',
+        details: { lines: planned.filter((row) => row.error).map((row) => row.line) },
+      });
+    }
+    const now = new Date().toISOString();
+    const { farmId, type } = body.data;
+    const orNull = (value: string) => value || null;
+    const created = planned
+      .filter((row) => row.status === 'NEW')
+      .map(({ kind, fields }): Party => ({
+        id: `pty-${crypto.randomUUID()}`,
+        farmId,
+        type,
+        name: fields.name,
+        legalForm: kind?.legalForm ?? null,
+        category: type === 'SUPPLIER' ? orNull(fields.nov) : null,
+        phone: orNull(fields.phone),
+        address: orNull(fields.addr),
+        taxId: orNull(fields.voen),
+        note: orNull(fields.note),
+        active: true,
+        balance: null,
+        source: 'IMPORT',
+        createdAt: now,
+        updatedAt: now,
+      }));
+    db.parties = [...db.parties, ...created];
+    return ok({ created: created.length, skipped: counts.unchanged });
   }),
 ];

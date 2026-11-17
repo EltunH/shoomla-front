@@ -31,7 +31,7 @@ function splitLine(line: string, delimiter: string) {
 }
 
 /**
- * CR removed, blank lines dropped; the delimiter comes from the first line: a tab if it has one, else «;» when it
+ * CR removed, blank lines dropped, one leading «'» dropped from each cell; the delimiter comes from the first line: a tab if it has one, else «;» when it
  * splits into more parts than «,», else «,». With `hasHeader` line 1 is the header and the rows count from 2.
  */
 export function readImportTable(raw: string, hasHeader: boolean): ImportTable {
@@ -45,7 +45,10 @@ export function readImportTable(raw: string, hasHeader: boolean): ImportTable {
     : first.split(';').length > first.split(',').length
       ? ';'
       : ',';
-  const rows = lines.map((line) => splitLine(line, delimiter));
+  // One leading «'» goes: the export guards formula-like cells with it (AN-195), so its file reads back (owner Q169 a).
+  const rows = lines.map((line) =>
+    splitLine(line, delimiter).map((cell) => cell.replace(/^'/, '')),
+  );
   const columnCount = Math.max(0, ...rows.map((cells) => cells.length));
   const [header = [], ...rest] = rows;
   return hasHeader && rows.length > 0

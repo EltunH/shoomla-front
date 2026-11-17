@@ -262,6 +262,16 @@
       "voen": "Tax ID",
       "note": "Note"
     },
+    "importErrors": {
+      "NAME_SHORT": "name empty or too short",
+      "NAME_LONG": "name longer than 120 characters",
+      "DUPLICATE_IN_FILE": "name repeated in the file",
+      "KIND_INVALID": "«Type» can only be Individual or Legal: {{value}}",
+      "PHONE_INVALID": "phone is not valid: {{value}}",
+      "NAME_TAKEN": "this name belongs to another party"
+    },
+    "importDone": "Import: {{created}} new, {{skipped}} skipped",
+    "importInfo": "Duplicate rule: a row whose name already exists on this orchard is skipped and the existing record does not change. All or nothing: if even one row is an ERROR, nothing is written — fix the file first.",
     "export": "Export",
     "related": {
       "title": "Related records — live",
@@ -3923,6 +3933,15 @@
     "column": "Column {{n}}",
     "columnNamed": "Column {{n}} — {{name}}",
     "save": "Write — {{count}} records",
-    "xlsxError": "The Excel file could not be read. Check the file or copy the table and paste it."
+    "xlsxError": "The Excel file could not be read. Check the file or copy the table and paste it.",
+    "preview": "PREVIEW",
+    "previewLabel": "Preview",
+    "counts": "{{new}} new · {{unchanged}} unchanged (skipped) · {{error}} errors",
+    "dryRunError": "The check failed: {{message}}",
+    "status": {
+      "NEW": "NEW",
+      "UNCHANGED": "UNCHANGED",
+      "ERROR": "ERROR"
+    }
   }
 }

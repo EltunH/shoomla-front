@@ -57,6 +57,44 @@ export const partyDeleteImpactSchema = z.object({
   linkedCount: z.number().int(),
 });
 
+/** The import errors a dry-run row can carry (docs/API_NEEDS.md AN-197), each with the raw cell value. */
+export const partyImportErrorCodeSchema = z.enum([
+  'NAME_SHORT',
+  'NAME_LONG',
+  'DUPLICATE_IN_FILE',
+  'KIND_INVALID',
+  'PHONE_INVALID',
+  'NAME_TAKEN',
+]);
+
+/**
+ * NOT IN BACKEND YET (docs/API_NEEDS.md AN-197): the dry run of `POST /v1/imports/parties`. Per mapped row its status,
+ * the error (code + raw value) and the values as they would be stored (customers' «Növ» spelled «Fiziki» /
+ * «Hüquqi»); the counts and `writable`, the rows «Yaz» writes (0 with any error row: all or nothing, owner Q160 b).
+ */
+export const partyImportDryRunSchema = z.object({
+  rows: z.array(
+    z.object({
+      line: z.number().int(),
+      status: z.enum(['NEW', 'UNCHANGED', 'ERROR']),
+      error: z.object({ code: partyImportErrorCodeSchema, value: z.string() }).nullable(),
+      values: z.record(z.string(), z.string()),
+    }),
+  ),
+  counts: z.object({
+    new: z.number().int(),
+    unchanged: z.number().int(),
+    error: z.number().int(),
+    writable: z.number().int(),
+  }),
+});
+
+/** NOT IN BACKEND YET (AN-198): the write: new parties created, existing names skipped (owner Q160 b). */
+export const partyImportResultSchema = z.object({
+  created: z.number().int(),
+  skipped: z.number().int(),
+});
+
 const PHONE_PATTERN = /^[\d+\s()-]*$/;
 const NAME_MIN = 2;
 export const NAME_MAX = 120;

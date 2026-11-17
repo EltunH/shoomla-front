@@ -108,3 +108,12 @@ test('Q166 b: an Excel sheet becomes tab text; numbers, booleans and dates as te
     'Ad\tNöv\tVÖEN\tTarix\nExcel Alıcı\t\t1401234567\t2025-12-09\nBakı, Nizami küç.\ttrue\t12.5\t',
   );
 });
+
+test("Q169 a: one leading «'» of a cell is dropped (the export guard of AN-195), with any delimiter", () => {
+  expect(cells("Ad;Telefon\n'Alıcı;'+994 12 555 10 20\n''İki;x'")).toEqual([
+    ['Alıcı', '+994 12 555 10 20'],
+    ["'İki", "x'"],
+  ]);
+  expect(cells("Ad\tTelefon\n'Tab\t '-5")).toEqual([['Tab', '-5']]);
+  expect(readImportTable("'Ad;Növ\nA;B", true).header).toEqual(['Ad', 'Növ']);
+});

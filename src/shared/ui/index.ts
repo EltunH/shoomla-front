@@ -11,7 +11,14 @@ export { ErrorState } from './ErrorState';
 export { Field, type FieldControlProps } from './Field';
 export { FormSearchSelect } from './FormSearchSelect';
 export { IconButton } from './IconButton';
-export { ImportModal, type ImportField } from './ImportModal';
+export {
+  ImportModal,
+  type ImportDryRun,
+  type ImportField,
+  type ImportRowError,
+  type ImportRowInput,
+  type ImportRowStatus,
+} from './ImportModal';
 export { KpiCard, kpiCardClasses } from './KpiCard';
 export { Input } from './Input';
 export { Modal } from './Modal';

@@ -262,6 +262,16 @@
       "voen": "VÖEN",
       "note": "Qeyd"
     },
+    "importErrors": {
+      "NAME_SHORT": "ad boş və ya çox qısadır",
+      "NAME_LONG": "ad 120 simvoldan uzundur",
+      "DUPLICATE_IN_FILE": "faylda təkrar ad",
+      "KIND_INVALID": "«Növ» yalnız Fiziki və ya Hüquqi ola bilər: {{value}}",
+      "PHONE_INVALID": "telefon düzgün deyil: {{value}}",
+      "NAME_TAKEN": "bu ad başqa tərəfdə var"
+    },
+    "importDone": "İmport: {{created}} yeni, {{skipped}} ötürüldü",
+    "importInfo": "Dublikat qaydası: bu bağda eyni adlı tərəf varsa sətir ötürülür, mövcud qeyd dəyişmir. Ya hamısı, ya heç biri: bir XƏTA sətri olsa belə heç nə yazılmır — əvvəl faylı düzəldin.",
     "export": "İxrac",
     "related": {
       "title": "Əlaqəli qeydlər — canlı",
@@ -3923,6 +3933,15 @@
     "column": "Sütun {{n}}",
     "columnNamed": "Sütun {{n}} — {{name}}",
     "save": "Yaz — {{count}} qeyd",
-    "xlsxError": "Excel faylı oxunmadı. Faylı yoxlayın və ya cədvəli kopyalayıb yapışdırın."
+    "xlsxError": "Excel faylı oxunmadı. Faylı yoxlayın və ya cədvəli kopyalayıb yapışdırın.",
+    "preview": "ÖNİZLƏMƏ",
+    "previewLabel": "Önizləmə",
+    "counts": "{{new}} yeni · {{unchanged}} dəyişiksiz (ötürülür) · {{error}} xəta",
+    "dryRunError": "Yoxlama alınmadı: {{message}}",
+    "status": {
+      "NEW": "YENİ",
+      "UNCHANGED": "DƏYİŞİKSİZ",
+      "ERROR": "XƏTA"
+    }
   }
 }

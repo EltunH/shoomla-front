@@ -1,6 +1,19 @@
 import { apiCommand, apiPage, apiRequest } from '@/shared/api';
-import { partyDeleteImpactSchema, partySchema, partySummarySchema } from '../schemas';
+import {
+  partyDeleteImpactSchema,
+  partyImportDryRunSchema,
+  partyImportResultSchema,
+  partySchema,
+  partySummarySchema,
+} from '../schemas';
 import type { CreatePartyRequest, PartyType, UpdatePartyRequest } from '../types';
+
+/** The mapped import rows of one tab (AN-197): each with its file line and its field cells. */
+export type PartyImportRequest = {
+  type: PartyType;
+  farmId: string;
+  rows: readonly Record<string, string | number>[];
+};
 
 export const PAGE_SIZE = 20; // backend default page size (PLAN-registry: 20 / max 100)
 
@@ -54,6 +67,19 @@ export const partiesApi = {
     apiRequest(`/parties/${encodeURIComponent(id)}/delete-impact`, partyDeleteImpactSchema, {
       query: { farmId },
       ...(signal ? { signal } : {}),
+    }),
+  /** AN-197: the backend checks every row and writes nothing. */
+  importDryRun: (body: PartyImportRequest, signal?: AbortSignal) =>
+    apiRequest('/imports/parties', partyImportDryRunSchema, {
+      method: 'POST',
+      body: { ...body, dryRun: true },
+      ...(signal ? { signal } : {}),
+    }),
+  /** AN-198: all or nothing (owner Q160 b): the new rows created, the existing names skipped. */
+  importWrite: (body: PartyImportRequest) =>
+    apiRequest('/imports/parties', partyImportResultSchema, {
+      method: 'POST',
+      body: { ...body, dryRun: false },
     }),
   remove: (id: string, farmId: string) =>
     apiCommand(`/parties/${encodeURIComponent(id)}`, { method: 'DELETE', query: { farmId } }),

@@ -239,7 +239,10 @@ test('B-8, B-10, I-13, I-15: typed text maps at once: caption, six fields, named
     'Sütun 2 — Növ',
     'Sütun 3 — Telefon',
   ]);
-  // IM1b brings the dry run: until then «Yaz» stays at 0.
+  // IM1b dry run, owner Q160 b: an XƏTA row keeps «Yaz» at 0.
+  expect(
+    await within(dialog).findByText('1 yeni · 0 dəyişiksiz (ötürülür) · 2 xəta'),
+  ).toBeInTheDocument();
   expect(saveButton(dialog)).toHaveTextContent('Yaz — 0 qeyd');
   expect(saveButton(dialog)).toBeDisabled();
 });
