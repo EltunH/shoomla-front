@@ -53,27 +53,35 @@
 
 ## RESUME HERE (next session)
 
-SESSION 37 (2026-11-17, in progress): IM1b `5f3d1ae` (worker-deep; re-checked here: IM1a + IM1b + importTable + RP gate
-tests 47/47 green). Owner answers applied: Q160 b (writable 0 with any XƏTA, existing name DƏYİŞİKSİZ never filled),
-Q168 a (form name rule, 120 chars, cross-type XƏTA), Q165 b (landowner import writes LANDOWNER), Q169 a (import drops
-one leading `'`, `importTable.ts:50`). AN-197 (dry-run per-row answer), AN-198 (all-or-nothing write). New questions
-Q182 .. Q186 (defaults = built). RP G-7 test proved nothing (`pointerDown(document.body)`); fixed to click the overlay,
-seen red. Bundle 816.7 / 820 KB gzip. Live run `scripts/parity/s3-im/out/im1b-app-*.txt`.
-IM2 `eba7bb0` (registry tests 95/95 re-checked here): real «İxrac», mock `GET /v1/parties/export` (AN-199), landowner
-file (Q165 b, AN-196), Mənbə «import · {bağ}» (Q170 b), AN-195 `'` guard on the party file only (`formulaSafe` in
-`src/mocks/handlers/exports.ts`), round trip into the import tested; 390 lone «İxrac» keeps own width
-(`max-md:flex-none!`). Bundle 817.1 / 820. Live `scripts/parity/s3-im/out/im2-app-*`.
-IM3 `b952a92` (re-checked here: IM3 + finance + IM1b tests 159/159): materials header «İmport» (Q172 a both segments),
-`StockImportDialog.tsx` on the shared modal (no fork), mock `POST /v1/imports/stock` (AN-200, AN-165 replaced), batch
-`receivedOn` nullable + `source` IMPORT (touches field-work schemas, finance mock sort, lock count: gate must check),
-import batch first in FIFO «{bağ} anbarı» (Q171 a). Bundle 819.6 / 820 (IM4 likely needs a budget commit). Questions
-Q187 .. Q190. Live `scripts/parity/s3-im/out/im3-app-*`. Next: IM4 (building), then e2e, group gate (brief drafted).
-IM4 `9636eed` (bundle total 820 → 826, own commit) + `fd7eb29` (journal import, AN-201, `parcelId` nullable, Q191 ..
-Q196). Owner answered Q182 .. Q190 all a in chat (`4d2c86a`). Full unit run 1661/1661, e2e by hand 42/42 (21:12-21:13).
-Gate round 1 `docs/inventory/gates/registry-import-im.md`: FAIL 21:13:36-22:02:44 (49 min): bugs G-1 (`fw` export
-kvartal of an imported line without kvartal), G-3 (detail «İcra edənlər» empty for an imported crew), risks G-4 (lock
-open-items skip an undated imported batch), G-5 (inventory format, check-inventory), nits G-2, G-6 .. G-9. Fixes by a
-worker-deep agent (in progress), then round 2 (fixes only).
+SESSION 37 END (2026-11-17): group IM (import trio AR-16 / M-04 / FW-14) COMPLETE. Step 3 build, each slice by a
+worker-deep agent with tests seen red first and its own live run at 1280 / 390 (`scripts/parity/s3-im/out/`), re-checked
+here: IM1b `5f3d1ae` (backend dry run + all-or-nothing save, `PartyImportDialog.tsx`, mock `POST /v1/imports/parties`,
+AN-197, AN-198; Q160 b, Q168 a, Q165 b landowner import, Q169 a one leading `'` dropped; RP G-7 test now clicks the
+overlay, seen red), IM2 `eba7bb0` (registry «İxrac», mock `GET /v1/parties/export`, AN-199, AN-196 landowner file, Q170 b
+«Mənbə», AN-195 `formulaSafe` on the party file only), IM3 `b952a92` (opening stock `anb`, `StockImportDialog.tsx`,
+`POST /v1/imports/stock`, AN-200 replaces AN-165; batch `receivedOn` nullable, `source` IMPORT, first in FIFO «{bağ}
+anbarı», Q171 a, Q172 a), IM4 `9636eed` (bundle total 820 → 826 KB, own commit) + `fd7eb29` (journal `fwj`,
+`JournalImportDialog.tsx`, `POST /v1/imports/work-entries`, AN-201; `parcelId` nullable, `imported`). Owner answered
+Q182 .. Q190 a in chat (`4d2c86a`), Q191 .. Q195 a and Q196 b widened (the word in the kvartal cell's term position is
+not checked; `a0652e8`). Open: Q180 (xlsx read-error toast), Q181 (customers template samples), default a = as built.
+Step 4: full unit 1661/1661, e2e by hand 42/42 (21:12-21:13). Group gate `docs/inventory/gates/registry-import-im.md`
+over five inventories: round 1 FAIL 21:13:36-22:02:44 (49 min): bugs G-1 (`fw` export kvartal of an imported line
+without kvartal), G-3 (detail «İcra edənlər» empty for an imported crew), risks G-4 (lock open items skipped an undated
+imported batch), G-5 (inventory format), nits G-2, G-6 .. G-9. Fixes `a0652e8` (tests red then green), rows `2a3dc98`,
+round 1 report and scripts `58aedf6`. Round 2 PASS 22:45:01-23:03:46 (19 min, no new finding); closing `100e92b` (five
+inventories in `docs/inventory/`, complete), round 2 scripts `c7deb2f`. Push `c7deb2f`: pre-push verify 1669/1669,
+e2e 42/42. Wiki ingest: Registry, Materials and Stock, Field Work, new component page ImportModal, Shared UI Catalog,
+Module Status, API Needs (AN-195 .. AN-201), log, index.
+Notes: round 2 confirmed a pre-existing behaviour, not new: the term is lower-cased inside place names
+(`parcelLabelOf`), as the prototype `_w2l` P:8829-8832. Security review: imported free text reaches the `fw` export, so
+AN-195 applies (AN-201 note); the mock `fw` file still only quotes. Lessons: both round 1 bugs came from IM3 / IM4
+widening shared types (nullable `receivedOn`, `parcelId`), so a slice that widens a shared type must live-check the other
+screens that read it; gate scripts run one at a time (writing files into the repo reloads the dev server and resets the
+MSW data; no `page.goto` mid-run; failures via `lib.mjs` `mswUse`). Group gate cost: 49 + 19 min for five inventories.
+
+NEXT: nothing in progress. The owner picks the next group, e.g. the Q139 a finance mock scope, or the catalogue tabs
+AR-02 (Reyestr Materiallar / Əməliyyat növləri, which the Q189 / Q193 texts point to). Start with «Group run order»
+step 1.
 
 SESSION 36 END (2026-11-17, handed over at about 50 % context): clean-up `73ed771` (Playwright `workers: 4`; `/// <reference types="node" />` in
 `playwright.config.ts`, because a single-file lint resolves `tsconfig.json`, which has no node types; e2e 42/42 in 1.9

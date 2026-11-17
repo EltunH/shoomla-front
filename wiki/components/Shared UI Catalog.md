@@ -1,6 +1,6 @@
 ---
 type: component
-updated: 2026-10-29
+updated: 2026-11-17
 tags: [component, catalog, shared]
 ---
 # Shared UI Catalog
@@ -27,6 +27,7 @@ Back to [[index]].
 | `Field`, `type FieldControlProps` | label + control render prop + hint + error; sizes default / large / compact | [[Field]] |
 | `IconButton` | icon-only button, required `label`; ghost / outline / row | [[IconButton]] |
 | `KpiCard`, `kpiCardClasses` | small stat card; frame classes for custom KPI bodies | [[KpiCard]] |
+| `ImportModal` + types `ImportField`, `ImportRowStatus`, `ImportRowError`, `ImportRowInput`, `ImportDryRun` | shared import modal «S6»: paste / CSV / `.xlsx`, mapping, backend dry-run preview, «Yaz — N qeyd» (group IM) | [[ImportModal]] |
 | `Input` | text input with shared control classes and `controlSize` | [[Form Controls]] |
 | `Modal` | centred dialog, `form` / `confirm` variants, 6 widths | [[Modal]] |
 | `PageHeader` | page title, subtitle, actions row (primary last) | [[PageHeader]] |
@@ -52,6 +53,7 @@ ConfirmDialog, ComingSoon).
 |---|---|---|
 | `cn(...inputs)` (`@/shared/lib/cn`) | clsx + tailwind-merge that knows the custom text and radius tokens; merge every `className` with it | [[Code Conventions]] section 12 |
 | `formatNumber`, `formatMoney`, `formatKg`, `formatPerKg`, `formatHectares`, `formatMetres`, `formatDate`, `formatDateLong`, `formatOrdinalAz` (`@/shared/lib/format`) | az-AZ display of backend integers (qepik, gram, m², cm, dates) | [[Format Helpers]] |
+| `readImportTable`, `autoMapColumns`, `sheetToText` (`@/shared/lib/importTable`) | import text / sheet parse and the prototype's column auto map (group IM) | [[ImportModal]] |
 
 ## `@/shared/hooks/*` (no barrel)
 

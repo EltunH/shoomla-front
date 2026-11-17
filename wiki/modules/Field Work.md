@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-11-15
+updated: 2026-11-17
 tags: [module, field-work, attendance]
 ---
 # Field Work
@@ -28,8 +28,8 @@ tags: [module, field-work, attendance]
 >   the shared `ExportDrawer` on `fw` from «Jurnal», on `tabel` from «Davamiyyət tabeli». The `fw` file
 >   `agri-sahe-isleri-{date}.csv` has nine columns «Sənəd;Tarix;Bağ;Kvartal;İş;Plan;Fakt;Status;Briqada», every line of
 >   the orchard scope (no journal filter, P:11005), newest created first, no ₼ column; «Briqada» is the one stored crew
->   text («A + B · n nəfər», the «KİM» record party, gate G-10 `fb48d5c`). «İmport» stays [[ComingSoon]] (AN-164, Q17;
->   import group later).
+>   text («A + B · n nəfər», the «KİM» record party, gate G-10 `fb48d5c`). «İmport» stayed [[ComingSoon]] until group IM
+>   (IM4, 2026-11-17, section at the end).
 > - B20b `f897dce` (AN-164): `tabel` «Davamiyyət tabeli (seçilmiş ay)» for the month the sheet shows (else this month;
 >   an emptied month input is this month again, P:14546), header «Tarix;Bağ;Növ;Ad / kateqoriya;Cins;Say;Status;Yazan;
 >   Qeyd», oldest day first, one row per staff name and per day-wage line, «təsdiq gözləyir» / «qüvvədə», an empty
@@ -184,7 +184,7 @@ Detail on all roles: [[Roles and Permissions]]. Source: `src/features/field-work
 ## Screens and states
 
 Route `/field-work`. Header: title «Sahə işləri», subtitle «İşçi + briqadir plan→fakt; tamamlanan iş aqronomik
-jurnala düşür», «İmport» disabled [[ComingSoon]] (S6:186), «İxrac» opens the export drawer (`fw` / `tabel` by tab,
+jurnala düşür», «İmport» (planners on one orchard, journal import `fwj`, group IM 2026-11-17; was [[ComingSoon]]), «İxrac» opens the export drawer (`fw` / `tabel` by tab,
 S3 B20a / B20b, AN-144 / AN-164; was [[ComingSoon]] until 2026-11-15), primary
 «Yeni iş qeydi» (planners, one orchard). Segment «Jurnal» / «Davamiyyət tabeli» (local state, not in the URL). The
 orchard content is keyed by `farmId`, so switching orchard resets filters and dialogs.
@@ -645,7 +645,7 @@ Source: `FIELD_WORK_SPEC.md` 3.1, 3.2, 4.3, 5 (F-33, F-34), 8.2; `docs/design/VI
 - After group B19 + B20 (2026-11-15): journal BRİQADA column text (one crew text as the file and the «KİM» cell),
   Q134 sweep of the literal «kvartal» texts here (`fw` header, column, filter, search), Q137 («Bütün bağlar» term,
   default a); nits G-4, G-5, G-13 of gate `docs/inventory/gates/fieldwork-b19-b20.md`; the drawer sends the preview
-  request twice on open (noted by the builder, not investigated); the journal «İmport» (`fwj`) waits for the import group (AR-16, M-04).
+  request twice on open (noted by the builder, not investigated); the journal «İmport» (`fwj`) was built in group IM (2026-11-17, section at the end).
 
 Source: `docs/API_NEEDS.md`, `MORNING_QUESTIONS.md` Q21-Q24, Q134, Q137, `FIELD_WORK_SPEC.md` 10, `progress.md` 15b,
 `findings.md` 2026-11-15.
@@ -689,3 +689,35 @@ Back to [[index]].
 - Gate G-4 fix `e066c18`: the «Bütün T · n cərgə» full-size button wraps, so a long free-text term stays inside the
   dialog at 390.
 - Inventories (complete) in repo `docs/inventory/`: `fieldwork-term-plan-f2c.md`, `fieldwork-term-complete-f2d.md`. Gate `docs/inventory/gates/term-f2.md` (one group gate, see [[log]]).
+
+## Group IM journal import `fwj` (2026-11-17)
+
+Audit FW-14. Owner answers `docs/questions/import-im.md` Q160 .. Q164, Q173 .. Q179 and `MORNING_QUESTIONS.md`
+Q191 .. Q196 (Q191 .. Q195 a, Q196 b widened).
+
+- IM4 `fd7eb29` (bundle total budget 820 → 826 KB gzip in its own commit `9636eed`): the header «İmport» replaces the
+  «tezliklə» button on both tabs, for the field-work planners on one orchard (Owner, Manager, Operator; Q161 b, Q162 a),
+  and opens the shared [[ImportModal]] as «İmport — Sahə işləri jurnalı — «köhnə qeyd» kimi»
+  (`src/features/field-work/components/JournalImportDialog.tsx`, fields `src/features/field-work/importConfig.ts`):
+  Tarix *, İş növü *, the kvartal field named in the orchard's own term (Q179 a), Briqada/kateqoriya, İşçi sayı, Fakt
+  (kəmiyyət), Qeyd; the owner's template keeps «Kvartal» and Quba samples (Q164 a, Q195 a).
+- The backend does every rule (AN-201, mock `POST /v1/imports/work-entries`, `planJournalImport` in
+  `src/mocks/handlers/fieldWork.ts`): date formats and a real calendar day (Q178 a), the closed period, whole-cell
+  numbers and a whole head count (Q163 b, Q192 a), the catalogue task with the folded match (text «… əvvəl Əməliyyat
+  növləri reyestr-importunu edin» kept, Q193 a), observation tasks without a quantity (Q175 a), an empty kvartal
+  allowed, an unknown or ambiguous one XƏTA (Q173 a, Q174 a), duplicates in the file, lines stored before skipped with
+  cancelled ones aside (Q177 a); all or nothing (Q160 b). Kvartal match (owner Q196 b, widened, `a0652e8`): the word in
+  the term position of the cell is not checked (own term, «kvartal», «parsel» or any one word); the place is its product
+  and number and is shown in the orchard's own term.
+- A write adds one completed line per new row: next Sİ number, `imported: true`, `parcelId` nullable (no kvartal, «—»),
+  the file's crew text, no wage, stock, attendance or finance record, the fact in the task's own unit (Q176 a; the
+  journal's two-decimal format, Q194 a), «köhnə qeyd (import)» without a quantity or note.
+- Gate fixes `a0652e8`: G-1 / G-2 the `fw` export writes «—» for an imported line's missing kvartal, its plan and a
+  missing crew (P:9552-9554); G-3 the detail «İcra edənlər» lists an imported crew and head count (`importedCrew`, 1
+  when the file has none) without money (P:15259, Q191 a).
+- Security note (2026-11-17): the imported `who` / `note` free text reaches the `fw` export, so AN-195 (formula cells)
+  applies to it (AN-201 note); the mock `fw` file still only quotes.
+- Pre-existing, not new (gate round 2): the term is lower-cased inside place names (`parcelLabelOf`,
+  `src/features/land/hooks/useParcelLabel.ts`), as the prototype `_w2l` P:8829-8832.
+- Tests `src/test/fieldWorkImportIm4.test.tsx` (seen red first). Inventory (complete) in repo `docs/inventory/`:
+  `fieldwork-import-fwj-im4.md`. Gate `docs/inventory/gates/registry-import-im.md` (one group gate, see [[log]]).

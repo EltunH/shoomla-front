@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-11-15
+updated: 2026-11-17
 tags: [module, registry, parties]
 ---
 # Registry (Reyestr - master data)
@@ -31,6 +31,7 @@ backend `...\uploads\agri\texniki-hesabat\03-modullar\3.10-registry.md` and `...
 | Mapping | `src/features/registry/partyFields.ts` (`toPartyFields`, `toFormValues`, `truncate`, `telHref`), `partyTabs.ts` |
 | Roles | `src/features/registry/permissions.ts` (`partyPermissions`) |
 | Screens | `components/PartiesView.tsx`, `PartyList.tsx`, `PartyTable.tsx`, `PartyCardList.tsx`, `PartyBalance.tsx`, `PartyActiveSwitch.tsx`, `PartyDetailDialog.tsx`, `PartyFormDialog.tsx`, `DeletePartyDialog.tsx`, `RegistrySectionSelect.tsx` |
+| Import / export (group IM) | `src/features/registry/importConfig.ts` (fields, synonyms, templates), `components/PartyImportDialog.tsx`; shared [[ImportModal]] |
 | Page | `src/pages/RegistryPage.tsx` |
 | Tab list | `src/shared/config/routes.ts` (`PARTY_TABS`, `ROUTES.registryTab`) |
 | Mock | `src/mocks/handlers/parties.ts`, seed `seedParties()` in `src/mocks/fixtures.ts`, `replaceParty` in `src/mocks/db.ts` |
@@ -56,7 +57,8 @@ Source: `src/app/router.tsx`, `src/pages/RegistryPage.tsx`, `src/features/regist
 ### List (`PartiesView` -> `PartyList`)
 - Page header: title = tab label («Müştərilər» / «Təchizatçılar» / «Torpaq sahibləri»); subtitle «Reyestr · {count}
   qeyd» where count = `meta.total` of the first page of the current query (so it follows the search). Actions:
-  «İmport» (writers only) and «İxrac» both disabled in [[ComingSoon]] (Q11, Q17, AN-9); primary «Yeni müştəri» /
+  «İmport» (writers on one orchard, owner Q161 b / Q162 a) and «İxrac» (every Reyestr reader) work since group IM
+  (2026-11-17, section «Import and export» below; before: [[ComingSoon]], Q11, AN-9); primary «Yeni müştəri» /
   «Yeni təchizatçı» / «Yeni torpaq sahibi» for writers when a single orchard is selected.
 - Read-only banner «Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişiklik lazımdırsa Sahibə
   müraciət edin.» when the role cannot write parties (`partyPermissions`); the nav level is not used, so the
@@ -65,8 +67,8 @@ Source: `src/app/router.tsx`, `src/pages/RegistryPage.tsx`, `src/features/regist
   siyahı hər bağın öz qeydlərindən birləşib. Əlavə etmək, redaktə və ya import üçün yuxarıdan bağ seçin.» (eye icon,
   12px, border hairline, P:2682-2687) and the merged list of every orchard of the user from `GET /parties` without
   `farmId` (AN-5): rows «{name} · {orchard}» (cut at 45 on the joined text, P:9799), each with its own orchard's
-  balance, in creation order across the orchards (P:9789-9806), no Status / action column, no create, «İmport» (writing
-  role) and «İxrac» still shown as coming soon, a detail without buttons; the search also matches the orchard name. A
+  balance, in creation order across the orchards (P:9789-9806), no Status / action column, no create, no «İmport» (Q162 a),
+  «İxrac» of every orchard (IM2), a detail without buttons; the search also matches the orchard name. A
   party write in one orchard refreshes the merged list too (gate G-11).
 - A Card with `SearchInput` (label «Siyahıda axtar», placeholder «bu siyahıda axtar…»; value trimmed and
   debounced 300 ms before it becomes `q`) and the list.
@@ -272,7 +274,8 @@ edited (backend R-m, prototype P:10046).
 Check 2026-11-04 (`scripts/parity/a3-sys.mjs`, live, Sahib): the app has no Kataloq screen yet, and Materiallar,
 Məsrəf, Sərmayə and Sahə işləri show no edit or delete control on any row; the system material «Parsinka (stolba)»
 opens no edit dialog. Nothing to fix now; the rule applies when the Kataloq sections (AR-02) are built.
-| working İmport / İxrac | disabled, «Tezliklə» | Q11, AN-9 |
+| import keeps the valid rows and fills empty fields of an existing name (P:9523-9529) | all or nothing, existing names skipped untouched | owner Q160 b, AN-198 (group IM) |
+| suppliers imported from the «Torpaq sahibləri» tab (P:9423) | own landowner import and export file | owner Q165 b, AN-196 |
 | balance links to Kassa | plain text | Kassa module not built |
 | header button «+ Yeni qeyd» (REGISTRY_SPEC 1.3) | type-specific «Yeni müştəri» etc. | not recorded in VISUAL_DIFF; reason not documented |
 
@@ -286,7 +289,7 @@ Source: `docs/design/VISUAL_DIFF.md`, `docs/design/REGISTRY_SPEC.md`.
 
 AN-2 balance + `hasMovements`, AN-3 related records (built on the mock), AN-4 delete impact (built on the mock), AN-5
 all-orchards list (built on the mock), AN-7 sort, AN-8 search
-columns, AN-9 import / export, AN-10 text limits, AN-11 name rule on the backend, AN-12 effective permissions - see
+columns, AN-9 import / export (built on the mock in group IM: AN-196 .. AN-199), AN-10 text limits, AN-11 name rule on the backend, AN-12 effective permissions - see
 [[API Needs]]. Owner questions Q4, Q8, Q9, Q10, Q11 are answered - see [[Open Questions]].
 
 Not started: the other registry tabs (İşçilər, Günəmuzd kateqoriyaları, Məhsullar, Sortlar, Əməliyyatlar,
@@ -294,6 +297,39 @@ Materiallar, Vahidlər, İtki səbəbləri, Maliyyə kateqoriyaları, Sistem gir
 prototype columns, forms and backend gaps are in `REGISTRY_SPEC.md` section 5.
 
 Source: `docs/API_NEEDS.md`, `MORNING_QUESTIONS.md`, `docs/design/REGISTRY_SPEC.md` section 5.
+
+## Import and export (group IM, 2026-11-17)
+
+Audit AR-16. Owner answers `docs/questions/import-im.md` Q160 .. Q179 and `MORNING_QUESTIONS.md` Q180 .. Q186 (Q180,
+Q181 still open, default a = as built). Map: [[Registry Import Logic]]. Inventories (complete) in repo
+`docs/inventory/`: `registry-import-modal-im1a.md`, `registry-import-save-im1b.md`, `registry-export-im2.md`; gate
+`docs/inventory/gates/registry-import-im.md` (one group gate with materials and field work, see [[log]]).
+
+- IM1a `eab6511`: header «İmport» opens the shared [[ImportModal]] «İmport — {list}» (prototype «S6», P:4640-4689):
+  paste box, CSV or `.xlsx` file (owner Q166 b: read in the browser by `read-excel-file` 9.3.14, loaded only when an
+  `.xlsx` is picked; `worker-f` pinned 0.1.21 in `overrides`), «Nümunə şablon (CSV)» (the owner's template files, Q164 a;
+  customers with «Hüquqi», Q167 a), «İlk sətir başlıqdır», column mapping with the prototype's auto map. Parsing and
+  mapping are a pure client module `src/shared/lib/importTable.ts`. Hidden without party write and in «Bütün bağlar»
+  (Q161 b, Q162 a: the same `canWrite` as «Yeni»). Escape and an outside click close it (OQ-18 / OQ-24), not while a save
+  runs. The «Torpaq sahibləri» tab imports landowners (Ad, Telefon, Ünvan, VÖEN, Qeyd; Q165 b, AN-196).
+- IM1b `5f3d1ae`: the backend dry run of the mapped rows (debounced 300 ms, keyed on the payload; AN-197, mock
+  `POST /v1/imports/parties` in `src/mocks/handlers/parties.ts`) gives the preview: counts «{n} yeni · {n} dəyişiksiz
+  (ötürülür) · {n} xəta» (Q182 a), a badge per row YENİ / DƏYİŞİKSİZ / XƏTA (Q183 a), every error row or one of the
+  first 40, at most 60. «Yaz — N qeyd» shows the backend's `writable`: 0 with any XƏTA row (Q160 b all or nothing,
+  Q184 a); an existing name is skipped, never filled (AN-198); toast «İmport: {created} yeni, {skipped} ötürüldü».
+  Rules: name 120 characters and the form's name rule across the types (Q168 a), «Fiziki» / «Hüquqi» in any
+  Azerbaijani case (Q167 a, Q186 a), the phone limit 20 as the form (Q185 a); one leading `'` per cell is dropped
+  (Q169 a). A saved party shows «Mənbə» «import» (Q142 a).
+- IM2 `eba7bb0`: header «İxrac» downloads the tab's party list as CSV with no drawer (P:274-276, `_regExGo`
+  P:14289-14321; AN-199, mock `GET /v1/parties/export`): BOM, quoted cells, CRLF, creation order, header
+  `Ad;Növ;Telefon;Ünvan;VÖEN;Qeyd;Mənbə;Status` (landowners without «Növ», their own file, Q165 b), «Mənbə» «import ·
+  {bağ}» / «əlavə · {bağ}» (Q170 b); formula-like cells get a leading `'` (`formulaSafe` in
+  `src/mocks/handlers/exports.ts`, AN-195, party file only); every Reyestr reader and «Bütün bağlar»; one request per
+  double click. An exported file pasted back imports as all DƏYİŞİKSİZ (tested).
+- Gate fixes `a0652e8` (G-6: a failed dry run is tried again on the next input, the same text too; G-7: «Yaz» shows 0
+  and grey until the answer for the current text), rows `2a3dc98`.
+- Tests: `src/test/registryImportIm1a.test.tsx`, `registryImportIm1b.test.tsx`, `registryExportIm2.test.tsx`, unit
+  tests of `importTable` (all seen red first).
 
 ## Tests
 

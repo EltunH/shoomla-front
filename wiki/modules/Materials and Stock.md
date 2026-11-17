@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-11-12
+updated: 2026-11-17
 tags: [module, materials, stock]
 ---
 # Materials and Stock
@@ -264,3 +264,27 @@ Current work is Finance: see [[Finance]] «Next». Source: repo `task_plan.md` p
 - Server-written names («… · 4-cü kvartal», «Kvartaldan yararsız — …») still carry the literal word: AN-193
   ([[API Needs]]).
 - Inventories (complete) in repo `docs/inventory/`: `materials-term-writeoff-f2e.md`. Gate `docs/inventory/gates/term-f2.md` (one group gate, see [[log]]).
+
+## Group IM opening stock import `anb` (2026-11-17)
+
+Audit M-04. Owner answers `docs/questions/import-im.md` Q160 .. Q172 and `MORNING_QUESTIONS.md` Q187 .. Q190 (all a).
+
+- IM3 `b952a92`: header «İmport» (P:271-273) on both segments, Anbar and Tara (Q172 a), for the stock writers on one
+  orchard (Owner, Manager; Q161 b, Q162 a), opens the shared [[ImportModal]] as «İmport — Anbar ilkin qalığı — «köhnə
+  qeyd» kimi» (`src/features/materials/components/StockImportDialog.tsx`, fields and synonyms
+  `src/features/materials/importConfig.ts`): Material *, Miqdar *, Qiymət (₼/vahid), Qeyd; the owner's header-line
+  template (Q164 a).
+- The backend does every rule (AN-200, replaces AN-165; mock `POST /v1/imports/stock` in
+  `src/mocks/handlers/materials.ts`): closed period, whole-cell numbers (Q163 b), the orchard's catalogue, quantity
+  > 0, duplicates in the file, rows imported before skipped; all or nothing (Q160 b). Rounding as the purchase form
+  (Q187 a), raw numbers in the preview (Q188 a), the prototype texts «… əvvəl Reyestr → Materiallar» although the tab
+  comes with AR-02 (Q189 a), the all-or-nothing info note (Q190 a).
+- A write adds one batch per new row: no document, no date (`receivedOn` nullable in the batch schema), `source`
+  IMPORT, place «{bağ} anbarı», first in FIFO before every dated batch (Q171 a, P:9419-9420); no kassa, debt or expense
+  line. The stock re-reads and lists it as its own line; the value strip and «Toplu qiymət ver» count it when unpriced.
+- Gate G-4 fix `a0652e8`: the «Dövr kilidi» dialog ([[Finance]]) counts an undated imported batch in every closed
+  period, as the prototype `_lkNoPr` (P:16125), and reads its open items anew on every open. G-9 (`2a3dc98`): the
+  LOCKED row («bu günün tarixi bağlı dövrdədir») is reachable only through the backend, since the app refuses a lock on
+  today or later (R-52-date).
+- Tests `src/test/materialsImportIm3.test.tsx` (seen red first). Inventory (complete) in repo `docs/inventory/`:
+  `materials-import-anb-im3.md`. Gate `docs/inventory/gates/registry-import-im.md` (one group gate, see [[log]]).

@@ -1453,3 +1453,33 @@ Q131 b (exports only for roles that read the module), Q132 b (orchard own term i
 ## [2026-11-17] build | Group IM step 1-3 start (session 36)
 Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, owner answers Q160 .. Q179
 (`docs/questions/import-im.md`), IM1a shared import modal `eab6511` (slice tests 34/34). Not pushed until the group ends.
+
+## [2026-11-17] build | Group IM import trio complete (AR-16, M-04, FW-14)
+- Sessions 36-37. Owner answers `docs/questions/import-im.md` Q160 .. Q179 (`32ce0e6`): Q160 b (backend rule, all or
+  nothing), Q161 b / Q162 a (no «İmport» without write and in «Bütün bağlar»), Q163 b (strict number cells), Q165 b (a
+  real landowner import / export), Q166 b (`.xlsx` via lazy `read-excel-file` 9.3.14), Q170 b («Mənbə» «import ·
+  {bağ}»), the rest a. `MORNING_QUESTIONS.md` Q182 .. Q195 a, Q196 b widened (the word in the kvartal cell's term
+  position is not checked); open Q180, Q181 (default a = as built).
+- Slices: IM1a `eab6511` (shared `src/shared/ui/ImportModal.tsx` + `src/shared/lib/importTable.ts`), IM1b `5f3d1ae`
+  (registry dry run + save, `PartyImportDialog.tsx`, mock `POST /v1/imports/parties`, AN-197, AN-198), IM2 `eba7bb0`
+  (registry «İxrac», mock `GET /v1/parties/export`, AN-199, AN-196 landowner, AN-195 `formulaSafe` for the party file),
+  IM3 `b952a92` (opening stock `anb`, `StockImportDialog.tsx`, `POST /v1/imports/stock`, AN-200; batch `receivedOn`
+  nullable, `source` IMPORT, first in FIFO), IM4 `9636eed` (bundle total 820 → 826 KB) + `fd7eb29` (journal `fwj`,
+  `JournalImportDialog.tsx`, `POST /v1/imports/work-entries`, AN-201; `parcelId` nullable, `imported`). See
+  [[Registry]], [[Materials and Stock]], [[Field Work]], [[ImportModal]], [[API Needs]].
+- Gate `docs/inventory/gates/registry-import-im.md` (5 inventories): round 1 fail 21:13:36-22:02:44 (49 min; bugs G-1
+  `fw` export kvartal of an imported line, G-3 detail crew of an imported line; risks G-4 lock open-items count, G-5
+  inventory format; nits G-2, G-6 .. G-9); fixes `a0652e8` + rows `2a3dc98` (with Q196 b); round 2 pass
+  22:45:01-23:03:46 (19 min, no new finding). Closing `100e92b` (five inventories in `docs/inventory/`, complete),
+  gate scripts `58aedf6`, `c7deb2f`.
+- Push `c7deb2f`: pre-push verify 1669/1669, e2e 42/42.
+- Security note: imported free text reaches the `fw` export; AN-195 applies (AN-201 note); the mock `fw` file still
+  only quotes.
+- Pre-existing, found by round 2, not new: the term is lower-cased inside place names (`parcelLabelOf`), as the
+  prototype `_w2l` P:8829-8832.
+- Trial measure («Group run order», eighth group): two rounds, 49 + 19 = 68 min for five inventories.
+- Lessons:
+  - Both round 1 bugs came from IM3 / IM4 widening shared types (nullable `receivedOn`, `parcelId`). A slice that widens
+    a shared type must live-check the other screens that read it.
+  - Gate scripts run one at a time: writing files into the repo reloads the dev server and resets the MSW data; no
+    `page.goto` mid-run (in-app navigation only); failures injected through `lib.mjs` `mswUse`.

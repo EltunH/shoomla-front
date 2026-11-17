@@ -1,6 +1,6 @@
 ---
 type: api
-updated: 2026-11-15
+updated: 2026-11-17
 tags: [api, backend, api-needs]
 ---
 # API Needs
@@ -50,7 +50,7 @@ Consumers: [[Auth and Shell]] (AN-1, AN-6, AN-25), every module (AN-0, AN-12).
 | AN-5 | Organisation-wide party list: `GET /v1/parties` without `farmId` = every orchard of the user, rows labelled «Name · Orchard», search also on the orchard name | «Bütün bağlar» merged read-only list | G-10 | built on the mock (S3 RP3) | open |
 | AN-7 | `sort` parameter on list endpoints | column sorting across pages (client sort would only sort the loaded page) | G-11 | fixed name order | open |
 | AN-8 | Which columns `q` searches (name, phone, taxId, note, category, address?) | search placeholder promises "this list" | G-12 | mock searches all six | open |
-| AN-9 | Registry CSV export (file response) and import with dry run | import / export toolbar | G-14, G-15 | toolbar not built | open |
+| AN-9 | Registry CSV export (file response) and import with dry run | import / export toolbar | G-14, G-15 | import mocked as AN-197 / AN-198 (IM1b), export as AN-199 (IM2) | open |
 | AN-10 | Text limits: name 120, address / taxId / note unlimited (owner 19.10) vs backend 200 for every text | form `maxLength` and backend 422 disagree | G-18, G-19 | frontend uses name 120 | open |
 | AN-11 | Name uniqueness scope and normalisation: owner says unique per orchard across all party types with diacritics folded; backend is per (orchard, type) with only `İIı` folding | duplicate warning must match the backend's answer | G-1, G-2 | mock follows the owner rule | decided (owner rule), backend change needed |
 
@@ -277,9 +277,9 @@ Source: repo `docs/API_NEEDS.md` rows AN-78..AN-92, `docs/design/MATERIALS_SPEC.
 
 | Treatment | IDs |
 |---|---|
-| Built against a mocked endpoint or mocked field (works in the mock, needs the backend) | AN-1, AN-2, AN-8, AN-11, AN-14, AN-15, AN-16, AN-21, AN-23, AN-24, AN-45..AN-61, AN-127..AN-133 |
+| Built against a mocked endpoint or mocked field (works in the mock, needs the backend) | AN-1, AN-2, AN-8, AN-9, AN-11, AN-14, AN-15, AN-16, AN-21, AN-23, AN-24, AN-45..AN-61, AN-127..AN-133 |
 | Shown as «tezliklə» ([[ComingSoon]]) | AN-6, AN-25, AN-29, AN-30, AN-32, AN-36, AN-39, AN-44 |
-| Not shown / not built / generic fallback | AN-3, AN-4, AN-5, AN-9, AN-17, AN-22, AN-26, AN-27, AN-28, AN-33, AN-34, AN-35, AN-38, AN-40, AN-42, AN-43 |
+| Not shown / not built / generic fallback | AN-3, AN-4, AN-5, AN-17, AN-22, AN-26, AN-27, AN-28, AN-33, AN-34, AN-35, AN-38, AN-40, AN-42, AN-43 |
 | Frontend workaround (label, default, paging, server answer after submit) | AN-0, AN-7, AN-10, AN-12, AN-13, AN-18, AN-19, AN-20, AN-31, AN-37, AN-41 |
 
 This grouping is a reading aid derived from the «Mocked as» column; the per-row text above is authoritative.
@@ -315,7 +315,7 @@ is built):
 | AN-162 | work entry creator / completer and linked records | FW-05 |
 | AN-163 | below-norm and dose figures | FW-06 |
 | AN-164 | field-work exports `fw`, `tabel` | FW-14 |
-| AN-165 | opening stock import | M-04 |
+| AN-165 | opening stock import; replaced by AN-200 at build (S3 IM3, 2026-11-17) | M-04 |
 | AN-166 | disposal line origin and unit price; mocked and built 2026-11-10 (S3 B4: `origin`, `parcelName`, `unitPrice`, oldest first, rows as stored per Q40 a) | M-08 |
 | AN-167 | party opening balance «+ İlkin qalıq»: list / create / cancel, audit lines; mocked and built 2026-11-10 (S3 B1) | F-1 |
 | AN-168 | income drawer journal harvest check; mocked and built 2026-11-10 (S3 B5, `journal` on the sale preview) | D-4 |
@@ -426,3 +426,32 @@ readers follow owner Q131 b: a type only for the roles that read its module, oth
   `text/plain`.
 - AN-195 (not mocked): neutralise formula cells (`= + - @`, tab, CR) in every CSV export, not only `anbar` (AN-89). The
   mock `quote()` only doubles quotes. Full rows in repo `docs/API_NEEDS.md`.
+
+## 2026-11-17 S3 group IM: import trio (AR-16, M-04, FW-14)
+
+All mocked; full rows in repo `docs/API_NEEDS.md`. One rule for the three imports (owner Q160 b): the dry run answers
+per row NEW / UNCHANGED / ERROR, and the write is all or nothing (422 and nothing written with any ERROR; existing rows
+skipped, never filled).
+
+- AN-195 (security audit, now partly mocked): formula-like cells get a leading `'` in the party file only
+  (`formulaSafe`, `src/mocks/handlers/exports.ts`, Q169 a; the import drops one leading `'`). The imported field-work
+  `who` / `note` free text reaches the `fw` export, so AN-195 applies there too (AN-201 note); the mock `fw` file still
+  only quotes.
+- AN-196 (owner Q165 b): the party import takes `LANDOWNER` (Ad, Telefon, Ünvan, VÖEN, Qeyd); landowners get their own
+  export file `agri-reyestr-landowners-{date}.csv` without «Növ».
+- AN-197 (IM1b): `POST /v1/imports/parties {type, farmId, dryRun: true, rows}` → per-row `{line, status, error {code,
+  value}, values}` + `counts {new, unchanged, error, writable}`; codes NAME_SHORT, NAME_LONG (> 120, Q168 a),
+  DUPLICATE_IN_FILE, KIND_INVALID (Q167 a), PHONE_INVALID, NAME_TAKEN. The same shape serves AN-200 and AN-201.
+- AN-198 (IM1b): the write with `dryRun: false`, `source: IMPORT`, `{created, skipped}`; writers only, a held orchard
+  required; one audit line per import (P:9562).
+- AN-199 (IM2): `GET /v1/parties/export?type&farmId?` → `{fileName, content, rowCount}`; BOM, quoted, `;`, CRLF,
+  creation order, «Mənbə» «import / əlavə · {bağ}» (Q170 b); no `farmId` = «Bütün bağlar»; Reyestr readers only.
+- AN-200 (IM3, replaces AN-165): `POST /v1/imports/stock`; checks LOCKED, number cells (Q163 b), UNKNOWN_MATERIAL,
+  QTY_NOT_POSITIVE, DUPLICATE_IN_FILE; a write adds one batch per new row: no document, `receivedOn: null`, first in
+  FIFO, place «{bağ} anbarı» (Q171 a), no kassa / debt / expense; the lock dialog's open unpriced batches count it in
+  every closed period (gate IM G-4).
+- AN-201 (IM4): `POST /v1/imports/work-entries`; checks DATE_FORMAT, DATE_INVALID (Q178 a), LOCKED, number and whole
+  head count (Q163 b), TASK_EMPTY, UNKNOWN_TASK, UNKNOWN_PARCEL / AMBIGUOUS_PARCEL (the word in the term position not
+  checked, Q196 b), DUPLICATE_IN_FILE; a write adds completed lines with `imported: true`, nullable `parcelId`,
+  `importedCrew {name, headcount}` for the detail (G-3), no money; the `fw` export writes «—» for a missing kvartal,
+  plan and crew (G-1, G-2).

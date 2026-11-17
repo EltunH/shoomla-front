@@ -1,6 +1,6 @@
 ---
 type: index
-updated: 2026-11-15
+updated: 2026-11-17
 tags: [index]
 ---
 # Shoomla Frontend wiki
@@ -10,12 +10,13 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
-**Latest (2026-11-17, session 36): group IM (import trio AR-16 / M-04 / FW-14) in build.** Five draft inventories with
-prototype live runs (`scripts/parity/s3-im/out/`), owner answers Q160 .. Q179 (`docs/questions/import-im.md`; Q160 b
-backend «all or nothing» save, Q165 b a real landowner import, Q166 b `.xlsx` via lazy `read-excel-file` 9.3.14).
-IM1a built (`eab6511`: shared `ImportModal`, `importTable` parse / auto-map, AN-196 landowner import). NEXT: IM1b
-dry-run preview + save, then IM2, IM3, IM4, one group gate; see repo `progress.md` «RESUME HERE». Bundle total
-814.2 / 820 KB gzip: the next slices will need a budget raise in its own commit.
+**Latest (2026-11-17, session 37): group IM import trio COMPLETE (AR-16, M-04, FW-14).** The shared [[ImportModal]]
+(paste / CSV / `.xlsx`, mapping, backend dry run, all-or-nothing save, owner Q160 b) in the registry with a landowner
+import and the party «İxrac» ([[Registry]]), the opening stock import `anb` ([[Materials and Stock]]) and the journal
+import `fwj` ([[Field Work]]); AN-196 .. AN-201 ([[API Needs]]). Gate registry-import-im: round 1 49 min, round 2 pass
+19 min; pushed `c7deb2f` with verify 1669/1669 and e2e 42/42. Nothing in progress. NEXT: the owner picks the next group,
+e.g. the Q139 a finance mock scope, or the catalogue tabs AR-02 (which Q189 / Q193 point to); open Q180, Q181 (default
+a). See repo `progress.md` «RESUME HERE».
 
 **Latest (2026-11-17, session 35): security audit + fixes.** The `security-audit` skill ran a quick and then a
 deep run with a Docker sandbox. Three low auth/i18n defects were fixed with tests (`f0ab6b0`), and the backend contract
@@ -212,7 +213,7 @@ Open owner questions: Q56 / OQ-35 (sort modal dates for a role that cannot write
 - [[Shared UI Catalog]] - every export of shared/ui, lib, hooks, i18n, api, config.
 - Controls: [[Button]], [[IconButton]], [[Form Controls]], [[SearchSelect]], [[Field]], [[Checkbox]], [[Switch]], [[SearchInput]].
 - Display: [[Badge]], [[Callout]], [[Card]], [[KpiCard]], [[PageHeader]], [[Table and CardList]], [[Data States]], [[ComingSoon]], [[Logo]], [[LanguageToggle]].
-- Overlays: [[Modal]] (centred card on every width), [[ConfirmDialog]], [[Drawer]], [[Toast]].
+- Overlays: [[Modal]] (centred card on every width), [[ConfirmDialog]], [[Drawer]], [[Toast]], [[ImportModal]].
 - Helpers: [[Format Helpers]], [[useDebouncedValue]], [[useFieldError]], [[useInFlight]].
 
 ## Decisions
