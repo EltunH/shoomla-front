@@ -75,6 +75,13 @@ the repo in `~/security-audit-skill/` (sandbox recipe `sandbox/README.md`; repor
 - 5 audit units deferred for lack of budget: login throttle, quantity/state writes, money/PII masking on reads, finance
   non-payment writes, error-message rendering. A later run-3 can take them (prior ledger run-2).
 
+Pushed `fd76bf3`: pre-push verify 1588/1588 and e2e 42/42 (1.7 min). Two earlier push attempts failed with 8 e2e
+click timeouts. The same 8 also failed on the unchanged `7600f6f`, so the cause was machine load, not code: Docker
+Desktop was running, and Playwright's default is 8 workers. `--workers=4` ran 42/42 in 1.8 min. A `workers: 4` cap in
+`playwright.config.ts` was not committed: lint-staged lints that file on its own and fails on its old `process.env`
+lines (`no-unsafe-member-access`). Open item: decide the cap, and fix that lint quirk in its own commit. If e2e times
+out again, stop Docker Desktop or run `npx playwright test --workers=4` first.
+
 NEXT: unchanged from session 34. The owner picks the next group: the import trio AR-16 / M-04 / FW-14 (recommended) or
 Q139 a finance mock scope. Start with «Group run order» step 1.
 
