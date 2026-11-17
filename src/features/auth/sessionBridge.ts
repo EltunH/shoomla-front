@@ -13,12 +13,15 @@ export const signedOutMarker = {
 
 /** Asks the backend for a new access token using the refresh cookie. Returns true when a session is active. */
 async function refreshAccessToken() {
+  // An explicit sign-out (in any tab) is final until the next login, even when the server did not revoke the cookie:
+  // checked on every refresh, not only at start-up, so a later 401 cannot sign the user back in (audit run-2).
+  if (signedOutMarker.isSet()) return false;
   const startedAt = useSessionStore.getState().epoch;
   try {
     const { accessToken } = await authApi.refresh();
     // A logout (or another login) during the request must not be undone by a late response.
     if (useSessionStore.getState().epoch !== startedAt) return false;
-    useSessionStore.getState().startSession(accessToken);
+    useSessionStore.getState().rotateToken(accessToken);
     return true;
   } catch {
     // Any refresh failure (no cookie, expired, revoked) means there is no session; callers decide what follows.
@@ -28,14 +31,23 @@ async function refreshAccessToken() {
 
 /** On app start: brings back the session after a reload when the refresh cookie is still valid. */
 export async function restoreSession() {
-  if (signedOutMarker.isSet()) return false;
   return refreshAccessToken();
+}
+
+/** Calls `onSignedOut` when another tab signs out (the marker is written there). Returns the unsubscribe. */
+export function watchSignOutElsewhere(onSignedOut: () => void) {
+  const listener = (event: StorageEvent) => {
+    if (event.key === SIGNED_OUT_KEY && event.newValue !== null) onSignedOut();
+  };
+  window.addEventListener('storage', listener);
+  return () => window.removeEventListener('storage', listener);
 }
 
 /** Hooks for shared/api's apiClient: token lookup, refresh, and session expiry. */
 export function createSessionBridge(onSessionExpired: () => void) {
   return {
     getAccessToken: () => useSessionStore.getState().accessToken,
+    getSessionId: () => useSessionStore.getState().sessionId,
     refresh: refreshAccessToken,
     onSessionExpired: () => {
       useSessionStore.getState().endSession();

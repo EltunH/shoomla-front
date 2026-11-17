@@ -19,6 +19,15 @@ export function initI18n(language: Language) {
     lng: language,
     fallbackLng: DEFAULT_LANGUAGE,
     interpolation: { escapeValue: false },
+    // <Trans> parses its interpolated string as markup: escape the values there and unescape the parsed text nodes,
+    // so an API string (a party name) renders as text, never as elements (audit run-2). Plain t() output stays as is;
+    // React escapes it.
+    react: {
+      transDefaultProps: {
+        tOptions: { interpolation: { escapeValue: true } },
+        shouldUnescape: true,
+      },
+    },
     returnNull: false,
     initAsync: false,
   });

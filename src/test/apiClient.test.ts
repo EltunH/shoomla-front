@@ -76,7 +76,12 @@ test('refreshes once on 401 and retries with the new token', async () => {
     token = 'new';
     return Promise.resolve(true);
   });
-  configureApiAuth({ getAccessToken: () => token, refresh, onSessionExpired: vi.fn() });
+  configureApiAuth({
+    getAccessToken: () => token,
+    getSessionId: () => 1,
+    refresh,
+    onSessionExpired: vi.fn(),
+  });
   server.use(
     http.get(url('/things/1'), ({ request }) =>
       request.headers.get('Authorization') === 'Bearer new'
@@ -95,6 +100,7 @@ test('reports an expired session when refresh fails', async () => {
   const onSessionExpired = vi.fn();
   configureApiAuth({
     getAccessToken: () => 'old',
+    getSessionId: () => 1,
     refresh: () => Promise.resolve(false),
     onSessionExpired,
   });

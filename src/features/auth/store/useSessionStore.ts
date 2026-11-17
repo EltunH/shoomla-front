@@ -5,9 +5,13 @@ import { devtools } from 'zustand/middleware';
 // session comes back through the httpOnly refresh cookie (restoreSession), not from storage.
 type SessionState = {
   accessToken: string | null;
-  /** Bumped on every start/end, so a refresh that resolves after a logout or a new login can be ignored. */
+  /** Bumped on every token change, so a refresh that resolves after a logout or a new login can be ignored. */
   epoch: number;
+  /** Changes only when a session starts (login) or ends, never on token rotation: binds in-flight requests to it. */
+  sessionId: number;
   startSession: (accessToken: string) => void;
+  /** A refresh inside the running session: new token, same sessionId. */
+  rotateToken: (accessToken: string) => void;
   endSession: () => void;
 };
 
@@ -16,8 +20,16 @@ export const useSessionStore = create<SessionState>()(
     (set) => ({
       accessToken: null,
       epoch: 0,
-      startSession: (accessToken) => set((state) => ({ accessToken, epoch: state.epoch + 1 })),
-      endSession: () => set((state) => ({ accessToken: null, epoch: state.epoch + 1 })),
+      sessionId: 0,
+      startSession: (accessToken) =>
+        set((state) => ({ accessToken, epoch: state.epoch + 1, sessionId: state.sessionId + 1 })),
+      rotateToken: (accessToken) => set((state) => ({ accessToken, epoch: state.epoch + 1 })),
+      endSession: () =>
+        set((state) => ({
+          accessToken: null,
+          epoch: state.epoch + 1,
+          sessionId: state.sessionId + 1,
+        })),
     }),
     { name: 'session', enabled: import.meta.env.DEV },
   ),

@@ -27,13 +27,15 @@ type RequestOptions = {
 // The session lives in the auth feature; shared code must not import it, so the app wires it in here.
 type AuthHooks = {
   getAccessToken: () => string | null;
+  /** Changes on login and logout only (not on token refresh): a request belongs to the session it was sent in. */
+  getSessionId: () => number;
   /** Returns true when a new access token was obtained. */
   refresh: () => Promise<boolean>;
   onSessionExpired: () => void;
 };
 
 let authHooks: AuthHooks | null = null;
-let refreshInFlight: Promise<boolean> | null = null;
+let refreshInFlight: { sessionId: number; promise: Promise<boolean> } | null = null;
 
 export function configureApiAuth(hooks: AuthHooks | null) {
   authHooks = hooks;
@@ -68,12 +70,15 @@ async function send(path: string, options: RequestOptions): Promise<Response> {
   }
 }
 
-// Concurrent 401s share one refresh call.
-function refreshOnce(hooks: AuthHooks) {
-  refreshInFlight ??= hooks.refresh().finally(() => {
-    refreshInFlight = null;
-  });
-  return refreshInFlight;
+// Concurrent 401s of one session share one refresh call.
+function refreshOnce(hooks: AuthHooks, sessionId: number) {
+  if (refreshInFlight?.sessionId !== sessionId) {
+    const promise = hooks.refresh().finally(() => {
+      if (refreshInFlight?.promise === promise) refreshInFlight = null;
+    });
+    refreshInFlight = { sessionId, promise };
+  }
+  return refreshInFlight.promise;
 }
 
 async function readJson(response: Response): Promise<unknown> {
@@ -108,13 +113,17 @@ async function toApiError(response: Response): Promise<ApiError> {
 }
 
 async function request(path: string, options: RequestOptions): Promise<unknown> {
+  const sentUnder = authHooks?.getSessionId();
   let response = await send(path, options);
 
-  if (response.status === 401 && !options.skipAuth && authHooks) {
+  if (response.status === 401 && !options.skipAuth && authHooks && sentUnder !== undefined) {
     const hooks = authHooks;
-    const refreshed = await refreshOnce(hooks);
-    if (!refreshed) {
-      hooks.onSessionExpired();
+    // Another account logged in (or this session ended) while the request was in flight: never resend it under that
+    // session, and leave the new session alone (audit run-2).
+    if (hooks.getSessionId() !== sentUnder) throw await toApiError(response);
+    const refreshed = await refreshOnce(hooks, sentUnder);
+    if (!refreshed || hooks.getSessionId() !== sentUnder) {
+      if (hooks.getSessionId() === sentUnder) hooks.onSessionExpired();
       throw await toApiError(response);
     }
     response = await send(path, options);
