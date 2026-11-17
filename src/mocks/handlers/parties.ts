@@ -1,6 +1,7 @@
 import { http } from 'msw';
 import { z } from 'zod';
 import type { Role } from '@/features/auth';
+import { todayIso } from '@/features/plantings';
 import { partyTypeSchema, type Party } from '@/features/registry';
 import { env } from '@/shared/config/env';
 import { db, replaceParty } from '../db';
@@ -8,6 +9,7 @@ import { activeOpenings, allocate, partyItems } from '../finance';
 import { USERS } from '../fixtures';
 import { apiError, noContent, ok, page } from '../respond';
 import { guard, heldFarmsOf, holdsFarm } from '../session';
+import { csvText, formulaSafe } from './exports';
 
 // Mock of /v1/parties following backend 3.10 / PLAN-registry rules, so the UI meets the real error paths.
 const base = `${env.apiBaseUrl}/v1/parties`;
@@ -248,10 +250,69 @@ function planImport({ type, farmId, rows }: ImportBody) {
   };
 }
 
+const EXPORT_NAMES = {
+  CUSTOMER: 'customers',
+  SUPPLIER: 'suppliers',
+  LANDOWNER: 'landowners',
+} as const;
+const LEGAL_FORMS = { INDIVIDUAL: 'Fiziki', LEGAL: 'Hüquqi' } as const;
+/** `dsh` (P:14290): trimmed, «—» = empty, any other text as stored. */
+const cell = (value: string | null) => {
+  const trimmed = (value ?? '').trim();
+  return trimmed === '—' ? '' : trimmed;
+};
+
+/**
+ * AN-199 (`_regExGo` P:14289-14321 with the owner answers): the tab's parties of the orchards in scope, active or not,
+ * in creation order; the import template's columns (landowners without «Növ», Q165 b) + «Mənbə» «import / əlavə ·
+ * {orchard}» (Q170 b) + «Status»; formula-like cells guarded (AN-195, Q169 a).
+ */
+function partyExportRows(type: Party['type'], farms: readonly { id: string; name: string }[]) {
+  const head = ['Ad', 'Növ', 'Telefon', 'Ünvan', 'VÖEN', 'Qeyd', 'Mənbə', 'Status'];
+  const farmName = (id: string) => farms.find((farm) => farm.id === id)?.name ?? '';
+  const body = db.parties
+    .filter((party) => party.type === type && farms.some((farm) => farm.id === party.farmId))
+    .map((party) => [
+      party.name,
+      type === 'CUSTOMER'
+        ? party.legalForm
+          ? LEGAL_FORMS[party.legalForm]
+          : ''
+        : cell(party.category),
+      cell(party.phone),
+      cell(party.address),
+      cell(party.taxId),
+      cell(party.note),
+      `${party.source === 'IMPORT' ? 'import' : 'əlavə'} · ${farmName(party.farmId)}`,
+      party.active ? 'aktiv' : 'deaktiv',
+    ]);
+  const noKind = type === 'LANDOWNER' ? 1 : -1;
+  return [head, ...body].map((line) =>
+    line.filter((_, index) => index !== noKind).map(formulaSafe),
+  );
+}
+
 /** The list row as the backend sends it: the balance from the ledger (AN-2), not a stored figure. */
 const served = (party: Party): Party => ({ ...party, balance: ledgerOf(party).balance });
 
 export const partiesHandlers = [
+  // AN-199: the party list file of one tab; no `farmId` = «Bütün bağlar», every orchard the user holds. A read: every
+  // Reyestr reader (owner Q131 b); the audit line «Reyestr · ixrac» is the backend's (P:14321).
+  http.get(`${base}/export`, ({ request }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const type = partyTypeSchema.safeParse(new URL(request.url).searchParams.get('type'));
+    if (!type.success) return apiError(422, 'VALIDATION', 'Unknown party type');
+    const farms = heldFarmsOf(request);
+    if (!farms) return apiError(404, 'NOT_FOUND', 'Farm not found');
+    const rows = partyExportRows(type.data, farms);
+    return ok({
+      fileName: `agri-reyestr-${EXPORT_NAMES[type.data]}-${todayIso()}.csv`,
+      content: csvText(rows),
+      rowCount: rows.length - 1,
+    });
+  }),
+
   http.get(`${base}/:id/summary`, ({ request, params }) => {
     const denied = guard(request, READERS);
     if (denied) return denied;

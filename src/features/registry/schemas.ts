@@ -95,6 +95,16 @@ export const partyImportResultSchema = z.object({
   skipped: z.number().int(),
 });
 
+/**
+ * NOT IN BACKEND YET (AN-199): the party list file of one tab, built by the backend (name, BOM, quoting, columns,
+ * «Mənbə», «Status»), the shape of the export drawer's files (AN-115).
+ */
+export const partyExportFileSchema = z.object({
+  fileName: z.string(),
+  content: z.string(),
+  rowCount: z.number().int(),
+});
+
 const PHONE_PATTERN = /^[\d+\s()-]*$/;
 const NAME_MIN = 2;
 export const NAME_MAX = 120;

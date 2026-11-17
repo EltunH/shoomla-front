@@ -79,8 +79,8 @@ test('I-1, I-2 (Q161 b, Q162 a): «İmport» enabled with its title for the part
     const button = await screen.findByRole('button', { name: 'İmport' });
     expect(button).toBeEnabled();
     expect(button).toHaveAttribute('title', 'CSV faylından və ya Excel-dən yapışdırmaqla gətir');
-    // «İxrac» is IM2: still the disabled «Tezliklə» button.
-    expect(screen.getByRole('button', { name: 'İxrac' })).toBeDisabled();
+    // «İxrac» is built by IM2 (registryExportIm2.test.tsx): enabled.
+    expect(screen.getByRole('button', { name: 'İxrac' })).toBeEnabled();
     cleanup();
   }
 });

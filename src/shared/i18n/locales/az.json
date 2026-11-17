@@ -273,6 +273,8 @@
     "importDone": "İmport: {{created}} yeni, {{skipped}} ötürüldü",
     "importInfo": "Dublikat qaydası: bu bağda eyni adlı tərəf varsa sətir ötürülür, mövcud qeyd dəyişmir. Ya hamısı, ya heç biri: bir XƏTA sətri olsa belə heç nə yazılmır — əvvəl faylı düzəldin.",
     "export": "İxrac",
+    "exportTitle": "Bu tabın siyahısını CSV çıxar — sütunlar import şablonu ilə uyğundur",
+    "exportDone": "CSV yükləndi — import formatı ilə uyğundur",
     "related": {
       "title": "Əlaqəli qeydlər — canlı",
       "sales": "Satışlar",

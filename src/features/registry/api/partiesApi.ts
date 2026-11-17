@@ -1,6 +1,7 @@
 import { apiCommand, apiPage, apiRequest } from '@/shared/api';
 import {
   partyDeleteImpactSchema,
+  partyExportFileSchema,
   partyImportDryRunSchema,
   partyImportResultSchema,
   partySchema,
@@ -80,6 +81,11 @@ export const partiesApi = {
     apiRequest('/imports/parties', partyImportResultSchema, {
       method: 'POST',
       body: { ...body, dryRun: false },
+    }),
+  /** AN-199: the tab's party list as a CSV file; `farmId` null = «Bütün bağlar», every orchard of the user. */
+  exportFile: (type: PartyType, farmId: string | null) =>
+    apiRequest('/parties/export', partyExportFileSchema, {
+      query: { type, ...(farmId ? { farmId } : {}) },
     }),
   remove: (id: string, farmId: string) =>
     apiCommand(`/parties/${encodeURIComponent(id)}`, { method: 'DELETE', query: { farmId } }),

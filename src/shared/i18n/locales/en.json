@@ -273,6 +273,8 @@
     "importDone": "Import: {{created}} new, {{skipped}} skipped",
     "importInfo": "Duplicate rule: a row whose name already exists on this orchard is skipped and the existing record does not change. All or nothing: if even one row is an ERROR, nothing is written — fix the file first.",
     "export": "Export",
+    "exportTitle": "Export this tab's list as CSV — the columns match the import template",
+    "exportDone": "CSV downloaded — it matches the import format",
     "related": {
       "title": "Related records — live",
       "sales": "Sales",

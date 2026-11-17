@@ -105,7 +105,8 @@ test('G-15, superseded by owner Q162 a (IM1a): no «İmport» in «Bütün bağl
   renderApp(ROUTES.registryTab('customers'));
   await screen.findByRole('table');
   expect(screen.queryByRole('button', { name: t('registry.import') })).toBeNull();
-  expect(screen.getByRole('button', { name: t('registry.export') })).toBeDisabled();
+  // «İxrac» is a read, built by IM2: enabled for every reader and in «Bütün bağlar» (owner Q131 b).
+  expect(screen.getByRole('button', { name: t('registry.export') })).toBeEnabled();
 });
 
 test('G-20, superseded by owner Q161 b (IM1a): no «İmport» for a Viewer; «İxrac» stays (owner Q17 a)', async () => {
@@ -113,5 +114,6 @@ test('G-20, superseded by owner Q161 b (IM1a): no «İmport» for a Viewer; «İ
   renderApp(ROUTES.registryTab('customers'));
   await screen.findByRole('table');
   expect(screen.queryByRole('button', { name: t('registry.import') })).toBeNull();
-  expect(screen.getByRole('button', { name: t('registry.export') })).toBeDisabled();
+  // «İxrac» is a read, built by IM2: enabled for every reader and in «Bütün bağlar» (owner Q131 b).
+  expect(screen.getByRole('button', { name: t('registry.export') })).toBeEnabled();
 });

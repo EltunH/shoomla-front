@@ -88,6 +88,11 @@ const NAMES: Record<string, string> = {
   tabel: 'davamiyyet-tabeli',
 };
 const quote = (value: string) => `"${value.replace(/"/g, '""')}"`;
+/** The file text: a BOM, every value quoted, «;», CRLF, no line break after the last row (P:14280-14281, P:14317). */
+export const csvText = (rows: readonly string[][]) =>
+  `﻿${rows.map((line) => line.map(quote).join(';')).join('\r\n')}`;
+/** AN-195: a cell that a spreadsheet would read as a formula gets a leading «'» (the party file, owner Q169 a). */
+export const formulaSafe = (value: string) => (/^[=+\-@\t\r]/.test(value) ? `'${value}` : value);
 
 function rowsOf(request: Request) {
   const scoped = heldFarmsOf(request);
@@ -132,7 +137,7 @@ export const exportHandlers = [
     const today = todayIso();
     return ok({
       fileName: `agri-${'name' in result ? result.name : (NAMES[result.type] ?? result.type)}-${today}.csv`,
-      content: `\uFEFF${result.rows.map((line) => line.map(quote).join(';')).join('\r\n')}`,
+      content: csvText(result.rows),
       rowCount: result.rows.length - 1,
     });
   }),

@@ -5,7 +5,10 @@ import { useSearchParams } from 'react-router';
 import { useCurrentUser } from '@/features/auth';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
-import { Button, Callout, Card, ComingSoon, PageHeader, SearchInput } from '@/shared/ui';
+import { saveText } from '@/shared/lib/saveText';
+import { useInFlight } from '@/shared/lib/useInFlight';
+import { Button, Callout, Card, PageHeader, SearchInput, toast } from '@/shared/ui';
+import { partiesApi } from '../api/partiesApi';
 import { usePartiesQuery } from '../api/usePartiesQuery';
 import { usePartyDialogs } from '../hooks/usePartyDialogs';
 import { partyPermissions } from '../permissions';
@@ -30,6 +33,7 @@ export function PartiesView({ type }: { type: PartyType }) {
   const query = usePartiesQuery(farmId, { type, q });
   const dialogs = usePartyDialogs();
   const [isImportOpen, setIsImportOpen] = useState(false);
+  const exporting = useInFlight();
 
   const { canWrite: roleCanWrite, canDelete: roleCanDelete } = partyPermissions(role);
   // "All orchards" is view-only: parties belong to one orchard (REGISTRY_SPEC.md 2.6).
@@ -45,6 +49,16 @@ export function PartiesView({ type }: { type: PartyType }) {
     farm === null
       ? t('registry.nameWithFarm', { name: party.name, farm: farmName(party.farmId) })
       : party.name;
+
+  // The backend builds the file (AN-199); the client saves it and toasts (P:14317-14321). One request at a time.
+  const exportList = () =>
+    partiesApi.exportFile(type, farmId).then(
+      (file) => {
+        saveText(file.fileName, file.content);
+        toast.success(t('registry.exportDone'));
+      },
+      () => toast.error(t('exports.failed')),
+    );
 
   const handleSearch = (value: string) => {
     setSearchParams(value ? { q: value } : {}, { replace: true });
@@ -69,14 +83,19 @@ export function PartiesView({ type }: { type: PartyType }) {
                 {t('registry.import')}
               </Button>
             )}
-            {/* İxrac waits for the export slice IM2 (owner answers Q11, Q17 a: visible, disabled, AN-9); the prototype
-                shows it to every role and in «Bütün bağlar» (P:274-276, P:17125; gate G-15, G-20). */}
-            <ComingSoon className="*:flex-1">
-              <Button variant="secondary" disabled>
-                <FileOutput aria-hidden className="size-[15px]" />
-                {t('registry.export')}
-              </Button>
-            </ComingSoon>
+            {/* «İxrac» is a read: every Reyestr reader and «Bütün bağlar» (P:274-276, P:17127; owner Q131 b); the file
+                downloads at once, no drawer (P:17129, AN-199). Alone on a phone (Viewer, «Bütün bağlar») it keeps its
+                own width like the prototype's ghost button, not the last action's free width. */}
+            <Button
+              variant="secondary"
+              className="max-md:flex-none!"
+              title={t('registry.exportTitle')}
+              onClick={() => exporting.run(exportList)}
+              loading={exporting.pending}
+            >
+              <FileOutput aria-hidden className="size-[15px]" />
+              {t('registry.export')}
+            </Button>
             {canWrite && (
               <Button size="page" onClick={dialogs.openCreate}>
                 <Plus aria-hidden className="size-[15px]" />
