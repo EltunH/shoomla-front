@@ -1483,3 +1483,44 @@ proto|app [width]`).
   olunmuş eyni material, miqdar və qiymət ötürülür. Ya hamısı, ya heç biri: bir XƏTA sətri olsa belə heç nə yazılmır —
   əvvəl faylı düzəldin.»; counts «N yeni · N dəyişiksiz (ötürülür) · N xəta» and toast «İmport: N yeni, N ötürüldü» as
   the registry import. Choices: a) keep these; b) your own wording. Default: a.
+
+### Q191 - IM4: the money cell of an imported journal line
+
+- Added 2026-11-17 (slice IM4, inventory fieldwork-import-fwj-im4 I-14, B-37). The prototype stores `pay [[n, 0]]`
+  and the journal shows «0 ₼ · 3×0 ₼» under the crew of an imported line (P:9553, live `fwj-proto-save-1280-sahib.txt`
+  S5). The app writes no wage for a «köhnə qeyd» (no money, P:17123), so the cell shows only the crew text «Daimi
+  briqada 3 nəfər». Choices: a) keep it (no money figure for an import); b) «0 ₼ · 3×0 ₼» as the prototype. Default: a.
+
+### Q192 - IM4: the text for a fractional head count
+
+- Added 2026-11-17 (slice IM4, I-12, Q163 b). Your answer makes «İşçi sayı» a whole number; the prototype has no text
+  for it (it accepted «2.5», P:8379). Built: XƏTA ««İşçi sayı» tam ədəd olmalıdır»; a cell with letters stays ««İşçi
+  sayı» rəqəm deyil». Choices: a) keep it; b) your own wording. Default: a.
+
+### Q193 - IM4: «Əməliyyat növləri reyestr-importu» in the unknown task text
+
+- Added 2026-11-17 (slice IM4, I-12, as Q189 for the stock). The prototype text «iş növü tanınmadı: «X» — əvvəl
+  Əməliyyat növləri reyestr-importunu edin» (P:9464) points to a Reyestr tab and import the app does not have yet
+  (catalogue tabs come with AR-02, OQ-1 a). Built: the prototype text. Choices: a) keep it (the tab comes later); b) a
+  text without the tab until then. Default: a.
+
+### Q194 - IM4: the fact number in the journal («2,5» or «2,50»)
+
+- Added 2026-11-17 (slice IM4, B-39, Q176 a). Your answer chose «the journal's number format («2,5»)». The app journal
+  writes every quantity with two decimals («2,50 cərgə», the same as the lines written from «Tamamla»), so an imported
+  «2,5» reads «2,50 cərgə · test qeyd». Choices: a) keep the journal's one format; b) «2,5» for every journal line
+  (a change of the whole journal, not only imports). Default: a.
+
+### Q195 - IM4: the template header on an orchard with its own term
+
+- Added 2026-11-17 (slice IM4, I-8, Q164 a, Q179 a). The «Nümunə şablon» is your file with the header «Kvartal» and
+  Quba Bağı samples on every orchard; on Şamaxı Bağı («Parsel») the «Kvartal» column still maps to the «Parsel» field
+  (the word «kvartal» is always a synonym), but the sample names fit Quba only. Choices: a) keep your file as it is;
+  b) the header and samples in the orchard's term. Default: a.
+
+### Q196 - IM4: a kvartal written in another term
+
+- Added 2026-11-17 (slice IM4, I-9, Q179 a). On an orchard with its own term the import matches the names in that
+  term only: on Şamaxı Bağı «Üzüm bağı · 1-ci kvartal» is XƏTA «parsel tanınmadı», «Üzüm bağı · 1-ci parsel» is found.
+  The prototype has no own-term orchard in your data to compare. Choices: a) keep it; b) also accept the base word
+  «kvartal». Default: a.

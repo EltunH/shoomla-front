@@ -189,7 +189,8 @@ export const workEntrySchema = z.object({
   docNo: z.string(),
   businessDate: z.string(),
   farmId: z.string(),
-  parcelId: z.string(),
+  /** Null = an imported «köhnə qeyd» without a kvartal, shown «—» (owner Q173 a, AN-201). */
+  parcelId: z.string().nullable(),
   /** Parcel position snapshot at planning time (`parcel_no`, PF F-r): the label survives a renumber or delete. */
   parcelNo: z.number().int().nullable(),
   taskTypeId: z.string(),
@@ -282,6 +283,8 @@ export const workEntrySchema = z.object({
   paidById: z.string().nullable(),
   cancelReason: z.string().nullable(),
   createdAt: z.string(),
+  /** A journal import line («köhnə qeyd», S3 IM4): completed, no plan, no money, stock or attendance (AN-201). */
+  imported: z.boolean().optional(),
   /**
    * «Səhər yazan» / «Tamamlayan» of the detail (P:15262-15266): who wrote the plan and who completed it, with the
    * server time; null when unknown (legacy, import) or not completed. NOT IN BACKEND YET (AN-162, inferred).
@@ -838,7 +841,7 @@ export const attendanceReportSchema = z.object({
           docNo: z.string(),
           businessDate: z.string(),
           taskTypeId: z.string(),
-          parcelId: z.string(),
+          parcelId: z.string().nullable(),
           parcelNo: z.number().int().nullable(),
         }),
       ),
@@ -884,4 +887,47 @@ export const attendanceFormSchema = z.object({
     }),
   ),
   note: z.string(),
+});
+
+/** The journal import errors a dry-run row can carry (docs/API_NEEDS.md AN-201), each with the raw cell value. */
+export const journalImportErrorCodeSchema = z.enum([
+  'DATE_FORMAT',
+  'DATE_INVALID',
+  'LOCKED',
+  'COUNT_NOT_NUMBER',
+  'COUNT_NOT_WHOLE',
+  'QTY_NOT_NUMBER',
+  'TASK_EMPTY',
+  'UNKNOWN_TASK',
+  'UNKNOWN_PARCEL',
+  'AMBIGUOUS_PARCEL',
+  'DUPLICATE_IN_FILE',
+]);
+
+/**
+ * NOT IN BACKEND YET (docs/API_NEEDS.md AN-201): the dry run of `POST /v1/imports/work-entries`, the AN-197 shape: per
+ * mapped row its status, the error and the values as they would be stored (the catalogue task, the kvartal's full
+ * name, normalised numbers); the counts and `writable` (0 with any error row: all or nothing, owner Q160 b).
+ */
+export const journalImportDryRunSchema = z.object({
+  rows: z.array(
+    z.object({
+      line: z.number().int(),
+      status: z.enum(['NEW', 'UNCHANGED', 'ERROR']),
+      error: z.object({ code: journalImportErrorCodeSchema, value: z.string() }).nullable(),
+      values: z.record(z.string(), z.string()),
+    }),
+  ),
+  counts: z.object({
+    new: z.number().int(),
+    unchanged: z.number().int(),
+    error: z.number().int(),
+    writable: z.number().int(),
+  }),
+});
+
+/** NOT IN BACKEND YET (AN-201): the write: completed entries created, rows stored before skipped (Q160 b). */
+export const journalImportResultSchema = z.object({
+  created: z.number().int(),
+  skipped: z.number().int(),
 });

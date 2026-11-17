@@ -1101,7 +1101,36 @@
   },
   "fieldWork": {
     "subtitle": "Workers + foreman plan→actual; completed work goes to the agronomy journal",
-    "import": "Import",
+    "import": {
+      "label": "Import",
+      "button": "Bring in from a CSV file or by pasting from Excel",
+      "title": "Import — Field work journal — as «old record»",
+      "fields": {
+        "date": "Date *",
+        "task": "Task type *",
+        "kv": "{{Term}}",
+        "who": "Crew/category",
+        "count": "Worker count",
+        "qty": "Actual (quantity)",
+        "note": "Note"
+      },
+      "errors": {
+        "DATE_FORMAT": "date format: DD.MM.YYYY or YYYY-MM-DD",
+        "DATE_INVALID": "date is not plausible: {{value}}",
+        "LOCKED": "in a closed period — unlock it to import",
+        "COUNT_NOT_NUMBER": "«Worker count» is not a number",
+        "COUNT_NOT_WHOLE": "«Worker count» must be a whole number",
+        "QTY_NOT_NUMBER": "«Actual (quantity)» is not a number",
+        "TASK_EMPTY": "task type is empty",
+        "UNKNOWN_TASK": "task type not recognised: «{{value}}» — import the Task types registry first",
+        "UNKNOWN_PARCEL": "{{term}} not recognised: «{{value}}»",
+        "AMBIGUOUS_PARCEL": "{{term}} is ambiguous: «{{value}}» — write the full name",
+        "DUPLICATE_IN_FILE": "row repeated in the file"
+      },
+      "done": "Import: {{created}} new, {{skipped}} skipped",
+      "info": "Each row is written as a «completed» journal entry — money, stock and attendance do not change. An entry on this orchard with the same date, task type, {{term}} and quantity is skipped (cancelled entries do not count). All or nothing: if even one row is an ERROR, nothing is written — fix the file first.",
+      "oldRecord": "old record (import)"
+    },
     "export": "Export",
     "exportTitle": "Export this tab's report as CSV",
     "add": "New work entry",

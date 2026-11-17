@@ -1101,7 +1101,36 @@
   },
   "fieldWork": {
     "subtitle": "İşçi + briqadir plan→fakt; tamamlanan iş aqronomik jurnala düşür",
-    "import": "İmport",
+    "import": {
+      "label": "İmport",
+      "button": "CSV faylından və ya Excel-dən yapışdırmaqla gətir",
+      "title": "İmport — Sahə işləri jurnalı — «köhnə qeyd» kimi",
+      "fields": {
+        "date": "Tarix *",
+        "task": "İş növü *",
+        "kv": "{{Term}}",
+        "who": "Briqada/kateqoriya",
+        "count": "İşçi sayı",
+        "qty": "Fakt (kəmiyyət)",
+        "note": "Qeyd"
+      },
+      "errors": {
+        "DATE_FORMAT": "tarix formatı: GG.AA.İİİİ və ya İİİİ-AA-GG",
+        "DATE_INVALID": "tarix ağlabatan deyil: {{value}}",
+        "LOCKED": "bağlı dövrdədir — kilidi açıb import edin",
+        "COUNT_NOT_NUMBER": "«İşçi sayı» rəqəm deyil",
+        "COUNT_NOT_WHOLE": "«İşçi sayı» tam ədəd olmalıdır",
+        "QTY_NOT_NUMBER": "«Fakt (kəmiyyət)» rəqəm deyil",
+        "TASK_EMPTY": "iş növü boşdur",
+        "UNKNOWN_TASK": "iş növü tanınmadı: «{{value}}» — əvvəl Əməliyyat növləri reyestr-importunu edin",
+        "UNKNOWN_PARCEL": "{{term}} tanınmadı: «{{value}}»",
+        "AMBIGUOUS_PARCEL": "{{term}} birmənalı deyil: «{{value}}» — tam adı yazın",
+        "DUPLICATE_IN_FILE": "faylda təkrar sətir"
+      },
+      "done": "İmport: {{created}} yeni, {{skipped}} ötürüldü",
+      "info": "Hər sətir «tamamlandı» jurnal qeydi kimi yazılır — pul, anbar və davamiyyət dəyişmir. Bu bağda eyni tarix, iş növü, {{term}} və miqdarla olan qeyd ötürülür (ləğv olunmuş qeyd sayılmır). Ya hamısı, ya heç biri: bir XƏTA sətri olsa belə heç nə yazılmır — əvvəl faylı düzəldin.",
+      "oldRecord": "köhnə qeyd (import)"
+    },
     "export": "İxrac",
     "exportTitle": "Bu tabın hesabatını CSV kimi çıxar",
     "add": "Yeni iş qeydi",

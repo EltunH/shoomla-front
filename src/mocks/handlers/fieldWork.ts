@@ -27,7 +27,8 @@ import { FARM_SETTINGS, LAKES, PRODUCTS, USERS } from '../fixtures';
 import { VARIETIES } from '../plantings';
 import { apiError, ok, page } from '../respond';
 import { isLocked, locked, workEntryFinanceRecords } from './finance';
-import { guard, seesMoney, userFromRequest } from '../session';
+import { guard, holdsFarm, seesMoney, userFromRequest } from '../session';
+import { importNumber } from './materials';
 import { nextFinanceDocNo } from '../financeDocNo';
 
 // Mock of /v1/work-entries and the field-work catalogues following backend 3.06 / PLAN-field-work, plus the prototype
@@ -286,7 +287,7 @@ function paged(rows: unknown[], request: Request) {
 const roleOf = (request: Request) => userFromRequest(request)?.role;
 const taskOf = (id: string, farmId: string) =>
   TASK_TYPES.find((item) => item.id === id && item.farmId === farmId && item.active);
-const parcelOf = (id: string, farmId: string) =>
+const parcelOf = (id: string | null, farmId: string) =>
   db.parcels.find((item) => item.id === id && item.farmId === farmId && item.status === 'ACTIVE');
 
 /** «tam ölçü» (P:14697-14701, AN-54): the line's rows clamped to the parcel, else the parcel in the task's unit. */
@@ -380,7 +381,7 @@ const served = (
 };
 const machineOf = (id: string, farmId: string) =>
   MACHINES.find((item) => item.id === id && item.farmId === farmId);
-const plantedVarieties = (parcelId: string) =>
+const plantedVarieties = (parcelId: string | null) =>
   new Set(db.plantings.filter((item) => item.parcelId === parcelId).map((item) => item.varietyId));
 const driverOf = (id: string, farmId: string) =>
   EMPLOYEES.find(
@@ -795,6 +796,175 @@ export function workCsvRows(farms: readonly { id: string; name: string }[], isOn
   return [['Sənəd', 'Tarix', 'Bağ', headTerm, 'İş', 'Plan', 'Fakt', 'Status', 'Briqada'], ...body];
 }
 
+const importBody = z.object({
+  farmId: z.string().min(1),
+  dryRun: z.boolean(),
+  rows: z.array(
+    z.object({
+      line: z.number().int(),
+      date: z.string().optional(),
+      task: z.string().optional(),
+      kv: z.string().optional(),
+      who: z.string().optional(),
+      count: z.string().optional(),
+      qty: z.string().optional(),
+      note: z.string().optional(),
+    }),
+  ),
+});
+type ImportBody = z.infer<typeof importBody>;
+type ImportError = { code: string; value: string };
+
+/** «D.M.YYYY», «D/M/YYYY» or «YYYY-MM-DD» as ISO; `invalid` = no such day or a year outside 2000-2100 (P:9453-9459). */
+function importDate(raw: string): { iso: string } | 'format' | 'invalid' {
+  const dmy = /^(\d{1,2})[./](\d{1,2})[./](\d{4})$/.exec(raw);
+  const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
+  const parts = dmy ? [dmy[3], dmy[2], dmy[1]] : iso ? [iso[1], iso[2], iso[3]] : null;
+  if (!parts) return 'format';
+  const [year, month, day] = parts.map(Number) as [number, number, number];
+  // A real calendar day (owner Q178 a; the prototype checked 1-31 / 1-12 only).
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (year < 2000 || year > 2100 || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
+    return 'invalid';
+  }
+  return { iso: date.toISOString().slice(0, 10) };
+}
+
+/** The prototype's folded task name (`_nrmNm`, P:7747): lower case, no marks, ə → e, ı → i, letters and digits only. */
+const foldTask = (name: string) =>
+  name
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/ə/g, 'e')
+    .replace(/ı/g, 'i')
+    .replace(/[^a-z0-9]+/g, '');
+
+/**
+ * The journal import dry run (AN-201, prototype rules P:9452-9475 in their order, owner answers Q160 b, Q163 b,
+ * Q173 .. Q179 a): date format, a real day in 2000-2100, a closed period of the orchard (the lock day closed); a filled
+ * «İşçi sayı» / «Fakt» that is not a whole-cell number, a head count that is not whole; a task shorter than 2, a task not
+ * in the orchard's catalogue (exact, else the folded name; an observation task counts and keeps no quantity); a filled
+ * kvartal that is not one of the orchard's (full name or label, its own term, Azerbaijani case) or fits two; the same
+ * date, task, kvartal and quantity earlier in the file; a line of the orchard with them (cancelled ones aside) =
+ * skipped; else new. The values are the catalogue task, the kvartal's full name and the normalised numbers.
+ */
+function planJournalImport({ farmId, rows }: ImportBody) {
+  const az = i18n.getFixedT('az');
+  const term = (
+    FARM_SETTINGS[farmId]?.terminologyL2?.trim() || az('farm.terms.level2')
+  ).toLocaleLowerCase('az');
+  const tasks = TASK_TYPES.filter((item) => item.farmId === farmId && item.active);
+  const parcels = db.parcels
+    .filter((item) => item.farmId === farmId && item.status === 'ACTIVE')
+    .map((parcel) => {
+      const label =
+        parcel.position === null
+          ? term
+          : az('land.parcelLabel', {
+              ordinal: formatOrdinalAz(parcel.position),
+              n: parcel.position,
+              term,
+            });
+      const product = PRODUCTS.find((item) => item.id === parcel.productId)?.name ?? '';
+      return { parcel, label, name: az('fieldWork.parcelName', { product, label }) };
+    });
+  const same = (a: string, b: string) => a.toLocaleLowerCase('az') === b.toLocaleLowerCase('az');
+  const seen = new Set<string>();
+  const planned = rows.map((row) => {
+    const [dateRaw, taskRaw, kvRaw, who, countCell, qtyCell, note] = [
+      row.date,
+      row.task,
+      row.kv,
+      row.who,
+      row.count,
+      row.qty,
+      row.note,
+    ].map((value) => (value ?? '').trim()) as [
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+    ];
+    const date = importDate(dateRaw);
+    const countMilli = countCell ? importNumber(countCell, 1000) : 0;
+    const qtyMilli = qtyCell ? importNumber(qtyCell, 1000) : 0;
+    const task =
+      tasks.find((item) => item.name === taskRaw) ??
+      tasks.find((item) => foldTask(item.name) === foldTask(taskRaw));
+    const matches = kvRaw
+      ? parcels.filter((item) => same(item.name, kvRaw) || same(item.label, kvRaw))
+      : [];
+    const parcel = matches.length === 1 ? matches[0] : undefined;
+    // Owner Q175 a: an observation keeps no quantity.
+    const isObservation = task?.unit === null;
+    const number = (milli: number | null, cell: string) =>
+      milli === null || !cell ? cell : String(milli / 1000);
+    const values = {
+      date: dateRaw,
+      task: task?.name ?? taskRaw,
+      kv: parcel?.name ?? kvRaw,
+      who,
+      count: number(countMilli, countCell),
+      qty: isObservation && qtyMilli !== null ? '' : number(qtyMilli, qtyCell),
+      note,
+    };
+    const keptMilli = isObservation ? 0 : (qtyMilli ?? 0);
+    const error = ((): ImportError | null => {
+      if (date === 'format') return { code: 'DATE_FORMAT', value: dateRaw };
+      if (date === 'invalid') return { code: 'DATE_INVALID', value: dateRaw };
+      if (isLocked(farmId, date.iso)) return { code: 'LOCKED', value: dateRaw };
+      if (countMilli === null) return { code: 'COUNT_NOT_NUMBER', value: countCell };
+      if (countMilli % 1000 !== 0) return { code: 'COUNT_NOT_WHOLE', value: countCell };
+      if (qtyMilli === null) return { code: 'QTY_NOT_NUMBER', value: qtyCell };
+      if (taskRaw.length < 2) return { code: 'TASK_EMPTY', value: taskRaw };
+      if (!task) return { code: 'UNKNOWN_TASK', value: taskRaw };
+      if (kvRaw && matches.length === 0) return { code: 'UNKNOWN_PARCEL', value: kvRaw };
+      if (matches.length > 1) return { code: 'AMBIGUOUS_PARCEL', value: kvRaw };
+      const key = `${date.iso}|${task.id}|${parcel?.parcel.id ?? ''}|${String(keptMilli)}`;
+      if (seen.has(key)) return { code: 'DUPLICATE_IN_FILE', value: '' };
+      seen.add(key);
+      return null;
+    })();
+    if (error || typeof date !== 'object' || !task) {
+      return { line: row.line, status: 'ERROR', error, values, write: null };
+    }
+    // Owner Q177 a: the orchard's own lines only; a cancelled line does not count.
+    const existing = db.workEntries.some(
+      (entry) =>
+        entry.farmId === farmId &&
+        entry.status !== 'CANCELLED' &&
+        entry.businessDate === date.iso &&
+        entry.taskTypeId === task.id &&
+        entry.parcelId === (parcel?.parcel.id ?? null) &&
+        (entry.actualMilli ?? 0) === keptMilli,
+    );
+    const count = (countMilli ?? 0) / 1000;
+    return {
+      line: row.line,
+      status: existing ? 'UNCHANGED' : 'NEW',
+      error: null,
+      values,
+      write: {
+        date: date.iso,
+        task,
+        parcel: parcel?.parcel,
+        // «{who} {n} nəfər», the crew alone without a count, none without a crew (P:9553).
+        crewText: who ? (count > 0 ? `${who} ${String(count)} nəfər` : who) : '',
+        actualMilli: keptMilli > 0 ? keptMilli : null,
+        note,
+      },
+    };
+  });
+  const count = (status: string) => planned.filter((row) => row.status === status).length;
+  const counts = { new: count('NEW'), unchanged: count('UNCHANGED'), error: count('ERROR') };
+  // All or nothing (owner Q160 b): one error row and «Yaz» writes nothing.
+  return { planned, counts: { ...counts, writable: counts.error > 0 ? 0 : counts.new } };
+}
+
 export const fieldWorkHandlers = [
   http.get(`${v1}/task-types`, ({ request }) => {
     const denied = guard(request, READERS);
@@ -891,7 +1061,10 @@ export const fieldWorkHandlers = [
           (query.get('keepPending') === 'true' && item.status === 'PENDING') ||
           ((!from || item.businessDate >= from) && (!to || item.businessDate <= to)),
       )
-      .filter((item) => parcelIds.length === 0 || parcelIds.includes(item.parcelId))
+      .filter(
+        (item) =>
+          parcelIds.length === 0 || (item.parcelId !== null && parcelIds.includes(item.parcelId)),
+      )
       .filter((item) => !query.get('status') || item.status === query.get('status'))
       .filter((item) => query.get('belowNorm') !== 'true' || item.belowNorm !== null)
       .filter((item) => query.get('doseDeviation') !== 'true' || item.doseDeviation !== null)
@@ -1621,5 +1794,103 @@ export const fieldWorkHandlers = [
     };
     db.workEntries = db.workEntries.map((item) => (item.id === found.id ? cancelled : item));
     return ok(served(cancelled, request));
+  }),
+  // NOT IN BACKEND YET (AN-201): the journal import «köhnə qeyd». A dry run answers per row; a write re-runs the rules
+  // and is all or nothing; each new row is a completed line with no plan, money, stock or attendance (P:9547-9557).
+  http.post(`${v1}/imports/work-entries`, async ({ request }) => {
+    const denied = guard(request, PLANNERS);
+    if (denied) return denied;
+    const body = importBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const { farmId } = body.data;
+    if (!holdsFarm(request, farmId)) return apiError(404, 'NOT_FOUND', 'Farm not found');
+    const { planned, counts } = planJournalImport(body.data);
+    if (body.data.dryRun) {
+      return ok({
+        rows: planned.map(({ line, status, error, values }) => ({ line, status, error, values })),
+        counts,
+      });
+    }
+    if (counts.error > 0) {
+      return apiError(422, 'VALIDATION', 'Import has error rows', {
+        rule: 'import-all-or-nothing',
+        details: { lines: planned.filter((row) => row.error).map((row) => row.line) },
+      });
+    }
+    const now = new Date().toISOString();
+    const created = planned.flatMap(({ status, write }): StoredWorkEntry[] => {
+      if (status !== 'NEW' || !write) return [];
+      db.docSequence += 1;
+      const id = `we-im-${crypto.randomUUID()}`;
+      return [
+        {
+          id,
+          planId: `wp-im-${id}`,
+          docNo: `Sİ-${String(db.docSequence).padStart(3, '0')}`,
+          businessDate: write.date,
+          farmId,
+          parcelId: write.parcel?.id ?? null,
+          parcelNo: write.parcel?.position ?? null,
+          taskTypeId: write.task.id,
+          varietyIds: [],
+          rowRanges: null,
+          // No plan (`plan '—'`, P:9554); the journal shows «—» for an empty plan.
+          planText: '',
+          fertigation: false,
+          responsibleId: null,
+          responsibleName: null,
+          status: 'COMPLETED',
+          payMode: 'DAILY',
+          pieceRate: null,
+          pieceUnit: null,
+          piece: null,
+          // The crew is the file's text, no category and no wage (P:9553; «köhnə qeyd», no money).
+          crew: [],
+          staffIds: [],
+          crewText: write.crewText,
+          dayOverReason: null,
+          planLineCount: 1,
+          wageTotal: null,
+          wageShare: null,
+          actualMilli: write.actualMilli,
+          fullSize: null,
+          harvest: [],
+          materials: [],
+          solutionMilli: null,
+          note: write.note || null,
+          noMaterialReason: null,
+          belowNorm: null,
+          doseDeviation: null,
+          phi: null,
+          reEntry: null,
+          agronomy: null,
+          attendeeIds: [],
+          wageStatus: null,
+          wageDocNo: null,
+          isCapex: false,
+          assignedById: null,
+          paidById: null,
+          cancelReason: null,
+          createdAt: now,
+          imported: true,
+          // An import has no planner or completer («—», AN-162).
+          createdBy: null,
+          completedBy: null,
+          financeRecords: [],
+          machineId: null,
+          machineName: null,
+          implementId: null,
+          implementName: null,
+          machineHoursMilli: null,
+          fuel: [],
+          driverId: null,
+          driverName: null,
+          driverPay: null,
+          water: null,
+        },
+      ];
+    });
+    db.workEntries = [...db.workEntries, ...created];
+    return ok({ created: created.length, skipped: counts.unchanged });
   }),
 ];

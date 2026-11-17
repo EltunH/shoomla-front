@@ -24,7 +24,9 @@ export function useFieldWorkLookups(farmId: string) {
   const parcels = useActiveParcels(farmId);
   const plantings = usePlantingsByParcel(farmId);
 
-  const parcelName = (parcelId: string, parcelNo: number | null = null) => {
+  const parcelName = (parcelId: string | null, parcelNo: number | null = null) => {
+    // An imported line without a kvartal (owner Q173 a, AN-201).
+    if (parcelId === null) return '—';
     const parcel = parcels.parcels.find((item) => item.id === parcelId);
     // An archived parcel is no longer in the active list: the line keeps its position snapshot (PF F-r).
     if (!parcel) return parcelLabel({ position: parcelNo });
@@ -44,8 +46,8 @@ export function useFieldWorkLookups(farmId: string) {
     id ? (people.find((person) => person.id === id)?.name ?? '—') : '—';
   const categoryName = (id: string) => categories.data?.find((item) => item.id === id)?.name ?? '—';
   /** Varieties planted on the parcel (the only ones a line or a harvest split may name, S6:74). */
-  const plantedVarieties = (parcelId: string) =>
-    distinctVarietyIds(plantings.plantingsOf(parcelId));
+  const plantedVarieties = (parcelId: string | null) =>
+    parcelId === null ? [] : distinctVarietyIds(plantings.plantingsOf(parcelId));
 
   const queries = [taskTypes, categories, employees];
   return {
@@ -57,7 +59,7 @@ export function useFieldWorkLookups(farmId: string) {
     drivers: employeeList.filter((item) => item.isDriver),
     parcels: parcels.parcels,
     /** The lake that irrigates the parcel (parcel `lakeId`, PL:34): the water fact's default lake. */
-    servingLakeId: (parcelId: string) =>
+    servingLakeId: (parcelId: string | null) =>
       parcels.parcels.find((item) => item.id === parcelId)?.lakeId ?? null,
     people,
     taskType,

@@ -12,7 +12,12 @@ import type {
   WaterRequest,
   WorkEntry,
 } from '../types';
-import { ALL_FARMS_KEY, fieldWorkApi, fieldWorkKeys } from './fieldWorkApi';
+import {
+  ALL_FARMS_KEY,
+  fieldWorkApi,
+  fieldWorkKeys,
+  type JournalImportRequest,
+} from './fieldWorkApi';
 
 // A field-work write changes the journal, through harvests the plantings maya and the Gəlir product balance, and
 // through material use the warehouse (this farm and the «Bütün bağlar» total): refresh them all.
@@ -43,6 +48,16 @@ export function useCreatePlanMutation(farmId: string) {
   const invalidate = useInvalidateFarm(farmId);
   return useMutation({
     mutationFn: (body: CreatePlanRequest) => fieldWorkApi.createPlan(body),
+    onSuccess: invalidate,
+  });
+}
+
+/** The journal import (AN-201): new completed lines in the journal, its count and the kvartal «Tarixçə». */
+export function useImportJournalMutation(farmId: string) {
+  const invalidate = useInvalidateFarm(farmId);
+  return useMutation({
+    mutationFn: (body: Omit<JournalImportRequest, 'farmId'>) =>
+      fieldWorkApi.importWrite({ ...body, farmId }),
     onSuccess: invalidate,
   });
 }

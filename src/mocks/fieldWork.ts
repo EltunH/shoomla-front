@@ -204,9 +204,16 @@ export const crewText = (entry: CrewOf) => {
     ? `${names[0] ?? 'İşçi'} ${String(total)} nəfər`
     : `${names.join(' + ')} · ${String(total)} nəfər`;
 };
-/** The stored crew text of a work entry (AN-190): empty for a line with no crew and no staff (`w.crew||''`). */
-export const entryCrewText = (entry: CrewOf) =>
-  entry.crew.length + entry.staffIds.length > 0 ? crewText(entry) : '';
+/**
+ * The stored crew text of a work entry (AN-190): empty for a line with no crew and no staff (`w.crew||''`). An imported
+ * line keeps the crew text of its file (no category, AN-201).
+ */
+export const entryCrewText = (entry: CrewOf & Partial<Pick<WorkEntry, 'imported' | 'crewText'>>) =>
+  entry.imported
+    ? (entry.crewText ?? '')
+    : entry.crew.length + entry.staffIds.length > 0
+      ? crewText(entry)
+      : '';
 
 type EntrySeed = {
   id: string;

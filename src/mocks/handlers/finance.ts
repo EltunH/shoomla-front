@@ -1545,7 +1545,7 @@ function driverNote(entry: WorkEntry) {
 }
 
 /** The prototype's kvartal block text «Alma bağı · 1-ci kvartal» (`w.block`). */
-const blockText = (id: string) => {
+const blockText = (id: string | null) => {
   const parcel = db.parcels.find((item) => item.id === id);
   const product = PRODUCTS.find((item) => item.id === parcel?.productId)?.name ?? '';
   return `${product} bağı · ${formatOrdinalAz(parcel?.position ?? 0)} kvartal`;
@@ -2583,7 +2583,7 @@ function ensureEmployeeParty(person: (typeof EMPLOYEES)[number]) {
 const mayaParcels = (farmIds: string[]) =>
   db.parcels.filter((item) => farmIds.includes(item.farmId));
 /** Live trees of a sort in a kvartal (`sortTreesIn` P:7618-7622): the plantings' trees less their losses. */
-const sortTrees = (parcelId: string, varietyId: string) => {
+const sortTrees = (parcelId: string | null, varietyId: string) => {
   const parcel = db.parcels.find((item) => item.id === parcelId);
   if (!parcel) return 0;
   return db.plantings
@@ -2591,7 +2591,7 @@ const sortTrees = (parcelId: string, varietyId: string) => {
     .reduce((sum, item) => sum + withCounts(item, parcel, db.losses).liveCount, 0);
 };
 /** `splitBySorts` (P:7624): by the trees of each sort, two-decimal manat, the last sort takes the rest. */
-const splitBySorts = (parcelId: string, varietyIds: string[], amount: number) => {
+const splitBySorts = (parcelId: string | null, varietyIds: string[], amount: number) => {
   const weights = varietyIds.map((id) => sortTrees(parcelId, id));
   const total = weights.reduce((a, b) => a + b, 0);
   let left = amount;

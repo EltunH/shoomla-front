@@ -194,7 +194,7 @@ function paged(rows: unknown[], request: Request) {
   return page(rows.slice(start, start + limit), { page: pageNumber, limit, total: rows.length });
 }
 
-const parcelOf = (parcelId: string, farmId: string | null) =>
+const parcelOf = (parcelId: string | null, farmId: string | null) =>
   db.parcels.find((parcel) => parcel.id === parcelId && parcel.farmId === farmId);
 
 function findPlanting(id: unknown, farmId: string | null) {

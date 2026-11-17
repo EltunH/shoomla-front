@@ -590,8 +590,11 @@ type ImportBody = z.infer<typeof importBody>;
  * no-break space counts as a space. Anything else (a sign, letters, a second separator) is not a number.
  */
 const IMPORT_NUMBER = /^(\d{1,3}(?: \d{3})+|\d+)(?:[.,](\d+))?$/;
-/** The cell at the API scale (qty × 1000, price × 100), rounded as the purchase form (`toScaled`); null = not a number. */
-function importNumber(cell: string, scale: number) {
+/**
+ * The cell at the API scale (qty × 1000, price × 100), rounded as the purchase form (`toScaled`); null = not a number.
+ * The journal import (AN-201) reads its number cells the same way.
+ */
+export function importNumber(cell: string, scale: number) {
   const match = IMPORT_NUMBER.exec(cell.replace(/\u00a0/g, ' '));
   if (!match) return null;
   return Math.round(Number(`${(match[1] ?? '').replace(/ /g, '')}.${match[2] ?? '0'}`) * scale);

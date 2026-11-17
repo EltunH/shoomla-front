@@ -6,6 +6,8 @@ import {
   completePreviewSchema,
   employeeSchema,
   fuelTankOptionSchema,
+  journalImportDryRunSchema,
+  journalImportResultSchema,
   lakeOptionSchema,
   machineOptionSchema,
   planPreviewSchema,
@@ -26,6 +28,12 @@ import type {
 } from '../types';
 
 const id = (value: string) => encodeURIComponent(value);
+
+/** The mapped journal import rows of one orchard (AN-201): each with its file line and its field cells. */
+export type JournalImportRequest = {
+  farmId: string;
+  rows: readonly Record<string, string | number>[];
+};
 
 /** Filter query: empty values are left out; the two flag statuses are the backend's boolean filters. */
 /** «Bütün bağlar» journal: no `farmId`, the backend lists every orchard in the user's scope (AN-150, inferred). */
@@ -66,6 +74,8 @@ export const fieldWorkKeys = {
     [...fieldWorkKeys.farm(farmId ?? ALL_FARMS_KEY), 'attendance-days', from, to] as const,
   attendanceReport: (farmId: string | null, month: string) =>
     [...fieldWorkKeys.farm(farmId ?? ALL_FARMS_KEY), 'attendance-report', month] as const,
+  /** Outside the farm key: the write's refresh of the farm must not re-run the closing modal's dry run. */
+  importDryRun: (farmId: string) => [...fieldWorkKeys.all, 'import', farmId] as const,
 };
 
 export const fieldWorkApi = {
@@ -172,6 +182,19 @@ export const fieldWorkApi = {
     apiRequest('/work-entries/attendance', attendanceReportSchema, {
       query: farmId ? { farmId, month } : { month },
       ...signalOption(signal),
+    }),
+  /** AN-201: the backend checks every journal import row and writes nothing. */
+  importDryRun: (body: JournalImportRequest, signal?: AbortSignal) =>
+    apiRequest('/imports/work-entries', journalImportDryRunSchema, {
+      method: 'POST',
+      body: { ...body, dryRun: true },
+      ...signalOption(signal),
+    }),
+  /** AN-201: all or nothing (owner Q160 b): one completed entry per new row, the rows stored before skipped. */
+  importWrite: (body: JournalImportRequest) =>
+    apiRequest('/imports/work-entries', journalImportResultSchema, {
+      method: 'POST',
+      body: { ...body, dryRun: false },
     }),
   cancel: (entryId: string, farmId: string, reason: string) =>
     apiRequest(`/work-entries/${id(entryId)}/cancel`, workEntrySchema, {

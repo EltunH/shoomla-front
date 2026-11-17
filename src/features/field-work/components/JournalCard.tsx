@@ -80,6 +80,8 @@ export function JournalCard({
   // equal names of several orchards are one option that filters all of them (FW-01 G-4).
   const everyLine = useJournalQuery(farmId, EVERY_LINE);
   const idsByName = (everyLine.data ?? []).reduce((names, entry) => {
+    // An imported line without a kvartal («—», owner Q173 a) gives no option.
+    if (entry.parcelId === null) return names;
     const name = lookupsOf(entry.farmId).parcelName(entry.parcelId, entry.parcelNo);
     names.set(name, new Set([...(names.get(name) ?? []), entry.parcelId]));
     return names;

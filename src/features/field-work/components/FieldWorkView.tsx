@@ -6,15 +6,7 @@ import { ExportDrawer } from '@/features/exports';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
 import { errorMessageKey } from '@/shared/api';
-import {
-  Button,
-  Callout,
-  ComingSoon,
-  ErrorState,
-  ListSkeleton,
-  PageHeader,
-  toast,
-} from '@/shared/ui';
+import { Button, Callout, ErrorState, ListSkeleton, PageHeader, toast } from '@/shared/ui';
 import { useEntryQuery } from '../api/useFieldWorkQueries';
 import { useFieldWorkLookups, type FieldWorkLookups } from '../hooks/useFieldWorkLookups';
 import { fieldWorkPermissions } from '../permissions';
@@ -23,6 +15,7 @@ import { AttendanceView } from './AttendanceView';
 import { CancelDialog } from './CancelDialog';
 import { CompleteDialog } from './CompleteDialog';
 import { EntryDetailDialog } from './EntryDetailDialog';
+import { JournalImportDialog } from './JournalImportDialog';
 import { todayIso } from '../format';
 import { defaultJournalView, type JournalView } from '../journalView';
 import { useJournalViewStore } from '../store/useJournalViewStore';
@@ -340,6 +333,7 @@ export function FieldWorkView() {
   const permissions = fieldWorkPermissions(role);
   const [isPlanOpen, setPlanOpen] = useState(false);
   const [isExportOpen, setExportOpen] = useState(false);
+  const [isImportOpen, setImportOpen] = useState(false);
   // Kept across a header farm change and a visit to another module, like the prototype's `fwFrom` / `fwKvFilter` …
   // (P:8652, FW-01 G-3; journal range gate G-1).
   const { view, setView: setJournalView } = useJournalViewStore();
@@ -357,13 +351,19 @@ export function FieldWorkView() {
         subtitle={t('fieldWork.subtitle')}
         actions={
           <>
-            {/* CSV import is not built in the backend (S6:186; Q17), kept for the import group (task_plan B20). */}
-            <ComingSoon className="*:flex-1">
-              <Button variant="secondary" disabled>
+            {/* «İmport» (the journal as «köhnə qeyd», P:271-273, P:17125-17126) on both tabs, only where field work can
+                be written: not for the view roles, not in «Bütün bağlar» (owner Q161 b, Q162 a; the prototype shows it
+                to every reader, P:17125). */}
+            {canPlan && farmId && (
+              <Button
+                variant="secondary"
+                title={t('fieldWork.import.button')}
+                onClick={() => setImportOpen(true)}
+              >
                 <FileInput aria-hidden className="size-[15px]" />
-                {t('fieldWork.import')}
+                {t('fieldWork.import.label')}
               </Button>
-            </ComingSoon>
+            )}
             {/* Every reader of the screen exports the open tab (P:274-276, P:17127-17129; AN-144, AN-164). Last in the
                 header of a view role on a phone, it keeps its width (P:275, as Materiallar gate B10a G-2). */}
             <Button
@@ -417,6 +417,9 @@ export function FieldWorkView() {
           onPlanClose={() => setPlanOpen(false)}
         />
       }
+      {isImportOpen && farmId && (
+        <JournalImportDialog farmId={farmId} onClose={() => setImportOpen(false)} />
+      )}
       {isExportOpen && (
         <ExportDrawer
           // «Jurnal» -> the journal file, «Davamiyyət tabeli» -> the month sheet (`exHdrGo`, P:17129).

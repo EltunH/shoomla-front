@@ -31,6 +31,8 @@ export function factText(
   ]
     .filter(Boolean)
     .join(' · ');
+  // An imported line with neither a quantity nor a note: «köhnə qeyd (import)» (P:9555, AN-201).
+  if (entry.actualMilli === null && !note && entry.imported) return t('fieldWork.import.oldRecord');
   if (entry.actualMilli === null) return isDone && note ? note : '—';
   const split = entry.harvest.length
     ? ` (${entry.harvest.map((row) => `${varietyName(row.varietyId)} ${formatWeight(row.quantityGram)}`).join(', ')})`
