@@ -1,0 +1,5 @@
+H customers: {"h1":"Bağlar & Torpaq","sub":[""],"buttons":["İxrac 1167,98 83x34 title=Bu tabın hesabatını CSV kimi çıxar disabled=false"]}
+H suppliers: {"h1":"Bağlar & Torpaq","sub":[""],"buttons":["İxrac 1167,98 83x34 title=Bu tabın hesabatını CSV kimi çıxar disabled=false"]}
+H landowners: {"h1":"Bağlar & Torpaq","sub":[""],"buttons":["İxrac 1167,98 83x34 title=Bu tabın hesabatını CSV kimi çıxar disabled=false"]}
+H no İmport: {"h1":"Bağlar & Torpaq","sub":[""],"buttons":["İxrac 1167,98 83x34 title=Bu tabın hesabatını CSV kimi çıxar disabled=false"]}
+X1 export read-only: {"downloads":0,"toast":[]}

@@ -1,0 +1,48 @@
+sahib materials/Anbar: {"url":"/materials","h1":"Materiallar & Anbar","buttons":["İmport 14,151 93x36","İxrac 117,151 83x36","Alış 210,151 166x36"]}
+sahib materials/Anbar modal: {"card":"20,159 350x582","title":"İmport — Anbar ilkin qalığı — «köhnə qeyd» kimi","focus":"TEXTAREA Cədvəl mətni"}
+sahib materials/Tara: {"url":"/materials","h1":"Materiallar & Anbar","buttons":["İmport 14,151 93x36","İxrac 117,151 83x36","Yeni tara qəbzi 210,151 166x36"]}
+sahib materials/Tara modal: {"card":"20,159 350x582","title":"İmport — Anbar ilkin qalığı — «köhnə qeyd» kimi","focus":"TEXTAREA Cədvəl mətni"}
+sahib field-work/Jurnal: {"url":"/field-work","h1":"Sahə işləri","buttons":["İmport 14,153 93x36","İxrac 117,153 83x36","Yeni iş qeydi 210,153 166x36"]}
+sahib field-work/Jurnal modal: {"card":"20,159 350x582","title":"İmport — Sahə işləri jurnalı — «köhnə qeyd» kimi","focus":"TEXTAREA Cədvəl mətni"}
+sahib field-work/Tabel: {"url":"/field-work","h1":"Sahə işləri","buttons":["İmport 14,153 93x36","İxrac 117,153 83x36","Yeni iş qeydi 210,153 166x36"]}
+sahib field-work/Tabel modal: {"card":"20,159 350x582","title":"İmport — Sahə işləri jurnalı — «köhnə qeyd» kimi","focus":"TEXTAREA Cədvəl mətni"}
+sahib field-work all farms: {"url":"/field-work","h1":"Sahə işləri","buttons":["İxrac 14,153 83x36","Yeni iş qeydi 107,153 269x36"]}
+sahib materials all farms: {"url":"/materials","h1":"Materiallar & Anbar","buttons":["İxrac 14,151 83x34"]}
+menecer materials/Anbar: {"url":"/materials","h1":"Materiallar & Anbar","buttons":["İmport 14,151 93x36","İxrac 117,151 83x36","Alış 210,151 166x36"]}
+menecer materials/Tara: {"url":"/materials","h1":"Materiallar & Anbar","buttons":["İmport 14,151 93x36","İxrac 117,151 83x36","Yeni tara qəbzi 210,151 166x36"]}
+menecer field-work/Jurnal: {"url":"/field-work","h1":"Sahə işləri","buttons":["İmport 14,153 93x36","İxrac 117,153 83x36","Yeni iş qeydi 210,153 166x36"]}
+menecer field-work/Tabel: {"url":"/field-work","h1":"Sahə işləri","buttons":["İmport 14,153 93x36","İxrac 117,153 83x36","Yeni iş qeydi 210,153 166x36"]}
+menecer field-work all farms: {"url":"/field-work","h1":"Sahə işləri","buttons":["İxrac 14,153 83x36","Yeni iş qeydi 107,153 269x36"]}
+menecer materials all farms: {"url":"/materials","h1":"Materiallar & Anbar","buttons":["İxrac 14,151 83x34"]}
+muhasib materials/Anbar: {"url":"/materials","h1":"Materiallar & Anbar","buttons":["İxrac 14,151 83x34"]}
+muhasib materials/Tara: {"url":"/materials","h1":"Materiallar & Anbar","buttons":["İxrac 14,151 83x34"]}
+muhasib field-work/Jurnal: {"url":"/","h1":"İdarə paneli","buttons":[]}
+muhasib field-work all farms: {"url":"/","h1":"İdarə paneli","buttons":[]}
+muhasib materials all farms: {"url":"/materials","h1":"Materiallar & Anbar","buttons":["İxrac 14,151 83x34"]}
+baxis materials/Anbar: {"url":"/materials","h1":"Materiallar & Anbar","buttons":["İxrac 14,151 83x34"]}
+baxis materials/Tara: {"url":"/materials","h1":"Materiallar & Anbar","buttons":["İxrac 14,151 83x34"]}
+baxis field-work/Jurnal: {"url":"/field-work","h1":"Sahə işləri","buttons":["İxrac 14,153 83x34"]}
+baxis field-work/Tabel: {"url":"/field-work","h1":"Sahə işləri","buttons":["İxrac 14,153 83x34"]}
+baxis field-work all farms: {"url":"/field-work","h1":"Sahə işləri","buttons":["İxrac 14,153 83x34"]}
+baxis materials all farms: {"url":"/materials","h1":"Materiallar & Anbar","buttons":["İxrac 14,151 83x34"]}
+operator materials/Anbar: {"url":"/materials","h1":"Materiallar & Anbar","buttons":["İxrac 14,151 83x34"]}
+operator materials/Tara: {"url":"/materials","h1":"Materiallar & Anbar","buttons":["İxrac 14,151 83x34"]}
+operator field-work/Jurnal: {"url":"/field-work","h1":"Sahə işləri","buttons":["İmport 14,153 93x36","İxrac 117,153 83x36","Yeni iş qeydi 210,153 166x36"]}
+operator field-work/Tabel: {"url":"/field-work","h1":"Sahə işləri","buttons":["İmport 14,153 93x36","İxrac 117,153 83x36","Yeni iş qeydi 210,153 166x36"]}
+operator all farms: "no «Bütün bağlar» in the switcher"
+aqronom materials/Anbar: {"url":"/orchards","h1":"Bağlar & Torpaq","buttons":["İxrac 293,135 83x38"]}
+aqronom field-work/Jurnal: {"url":"/field-work","h1":"Sahə işləri","buttons":["İxrac 14,153 83x34"]}
+aqronom field-work/Tabel: {"url":"/field-work","h1":"Sahə işləri","buttons":["İxrac 14,153 83x34"]}
+aqronom field-work all farms: {"url":"/field-work","h1":"Sahə işləri","buttons":["İxrac 14,153 83x34"]}
+aqronom materials all farms: {"url":"/orchards","h1":"Bağlar & Torpaq","buttons":["İxrac 293,135 83x38"]}
+teskilat materials/Anbar: {"url":"/materials","h1":"Materiallar & Anbar","buttons":["İmport 14,151 93x36","İxrac 117,151 83x36","Alış 210,151 166x36"]}
+teskilat materials/Tara: {"url":"/materials","h1":"Materiallar & Anbar","buttons":["İmport 14,151 93x36","İxrac 117,151 83x36","Yeni tara qəbzi 210,151 166x36"]}
+teskilat field-work/Jurnal: {"url":"/field-work","h1":"Sahə işləri","buttons":["İmport 14,153 93x36","İxrac 117,153 83x36","Yeni iş qeydi 210,153 166x36"]}
+teskilat field-work/Tabel: {"url":"/field-work","h1":"Sahə işləri","buttons":["İmport 14,153 93x36","İxrac 117,153 83x36","Yeni iş qeydi 210,153 166x36"]}
+teskilat field-work all farms: {"url":"/field-work","h1":"Sahə işləri","buttons":["İxrac 14,153 83x36","Yeni iş qeydi 107,153 269x36"]}
+teskilat materials all farms: {"url":"/materials","h1":"Materiallar & Anbar","buttons":["İxrac 14,151 83x34"]}
+sezon materials/Anbar: {"url":"/materials","h1":"Materiallar & Anbar","buttons":["İmport 14,151 93x36","İxrac 117,151 83x36","Alış 210,151 166x36"]}
+sezon materials/Tara: {"url":"/materials","h1":"Materiallar & Anbar","buttons":["İmport 14,151 93x36","İxrac 117,151 83x36","Yeni tara qəbzi 210,151 166x36"]}
+sezon field-work/Jurnal: {"url":"/field-work","h1":"Sahə işləri","buttons":["İmport 14,153 93x36","İxrac 117,153 83x36","Yeni iş qeydi 210,153 166x36"]}
+sezon field-work/Tabel: {"url":"/field-work","h1":"Sahə işləri","buttons":["İmport 14,153 93x36","İxrac 117,153 83x36","Yeni iş qeydi 210,153 166x36"]}
+sezon all farms: "no «Bütün bağlar» in the switcher"

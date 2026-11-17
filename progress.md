@@ -68,6 +68,12 @@ IM3 `b952a92` (re-checked here: IM3 + finance + IM1b tests 159/159): materials h
 `receivedOn` nullable + `source` IMPORT (touches field-work schemas, finance mock sort, lock count: gate must check),
 import batch first in FIFO «{bağ} anbarı» (Q171 a). Bundle 819.6 / 820 (IM4 likely needs a budget commit). Questions
 Q187 .. Q190. Live `scripts/parity/s3-im/out/im3-app-*`. Next: IM4 (building), then e2e, group gate (brief drafted).
+IM4 `9636eed` (bundle total 820 → 826, own commit) + `fd7eb29` (journal import, AN-201, `parcelId` nullable, Q191 ..
+Q196). Owner answered Q182 .. Q190 all a in chat (`4d2c86a`). Full unit run 1661/1661, e2e by hand 42/42 (21:12-21:13).
+Gate round 1 `docs/inventory/gates/registry-import-im.md`: FAIL 21:13:36-22:02:44 (49 min): bugs G-1 (`fw` export
+kvartal of an imported line without kvartal), G-3 (detail «İcra edənlər» empty for an imported crew), risks G-4 (lock
+open-items skip an undated imported batch), G-5 (inventory format, check-inventory), nits G-2, G-6 .. G-9. Fixes by a
+worker-deep agent (in progress), then round 2 (fixes only).
 
 SESSION 36 END (2026-11-17, handed over at about 50 % context): clean-up `73ed771` (Playwright `workers: 4`; `/// <reference types="node" />` in
 `playwright.config.ts`, because a single-file lint resolves `tsconfig.json`, which has no node types; e2e 42/42 in 1.9

@@ -1,0 +1,3 @@
+K1 lock saved: {"open":false,"toast":["✓\nDövr bağlandı (Quba Bağı): 30.06.2026 və əvvəli\n×"]}
+L Sahə işləri: {"counts":"1 yeni · 0 dəyişiksiz (ötürülür) · 2 xəta","rows":["2 XƏTA 15.06.2026 · Ot biçini — bağlı dövrdədir — kilidi açıb import edin","3 XƏTA 30.06.2026 · Ot biçini — bağlı dövrdədir — kilidi açıb import edin","4 YENİ 01.07.2026 · Ot biçini"],"save":"Yaz — 0 qeyd"}
+L Materiallar & Anbar: {"counts":"1 yeni · 0 dəyişiksiz (ötürülür) · 1 xəta","rows":["2 YENİ Parsinka (stolba) · 10 · 7","3 XƏTA Yoxdur · abc — «Miqdar» rəqəm deyil"],"save":"Yaz — 0 qeyd"}
