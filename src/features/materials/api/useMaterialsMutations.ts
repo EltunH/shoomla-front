@@ -7,7 +7,12 @@ import type {
   PriceOverrideRequest,
   StocktakeRequest,
 } from '../types';
-import { materialKeys, materialsApi, type FieldMoveExtra } from './materialsApi';
+import {
+  materialKeys,
+  materialsApi,
+  type FieldMoveExtra,
+  type StockImportRequest,
+} from './materialsApi';
 
 /**
  * Re-reads the farm's materials and the «Bütün bağlar» total after a write that succeeded, or failed with `status`
@@ -117,5 +122,18 @@ export function useFieldMoveMutation(
         queryClient.invalidateQueries({ queryKey: materialKeys.farm(null) }),
         queryClient.invalidateQueries({ queryKey: financeKeys.all }),
       ]),
+  });
+}
+
+/**
+ * The opening stock import (AN-200): new batches change the farm's stock, summary and batches and the «Bütün bağlar»
+ * total; no money moves (P:9558-9561). Also after a 422 (the rows turned out to have errors: the data changed).
+ */
+export function useImportStockMutation(farmId: string) {
+  const refreshAfter = useFarmRefresh(farmId);
+  return useMutation({
+    mutationFn: (body: Omit<StockImportRequest, 'farmId'>) =>
+      materialsApi.importWrite({ ...body, farmId }),
+    onSettled: (_data, error) => refreshAfter(error, 422),
   });
 }

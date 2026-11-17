@@ -254,6 +254,9 @@ export type BatchRow = Omit<StockBatch, 'category'> &
   Pick<MaterialBatch, 'docNo' | 'source' | 'unusableMilli' | 'lockedBy'> & {
     farmId: string;
     unitPrice: number | null;
+    /** (mock) An imported opening batch's quantity as written, its re-import key (prototype `qty0`, P:9482), and note. */
+    importedMilli?: number;
+    note?: string;
   };
 
 /** A seed purchase as the API returns it; `batchId` is the batch it created. */

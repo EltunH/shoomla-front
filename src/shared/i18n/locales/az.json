@@ -1751,6 +1751,27 @@
     "subtitle": "3 vəziyyətli material inventarı: sahədə / anbarda / yararsız",
     "export": "İxrac",
     "exportTitle": "Bu tabın hesabatını CSV kimi çıxar",
+    "import": {
+      "label": "İmport",
+      "button": "CSV faylından və ya Excel-dən yapışdırmaqla gətir",
+      "title": "İmport — Anbar ilkin qalığı — «köhnə qeyd» kimi",
+      "fields": {
+        "material": "Material *",
+        "qty": "Miqdar *",
+        "price": "Qiymət (₼/vahid)",
+        "note": "Qeyd"
+      },
+      "errors": {
+        "LOCKED": "bu günün tarixi bağlı dövrdədir",
+        "QTY_NOT_NUMBER": "«Miqdar» rəqəm deyil",
+        "PRICE_NOT_NUMBER": "«Qiymət (₼/vahid)» rəqəm deyil",
+        "UNKNOWN_MATERIAL": "material kataloqda yoxdur: «{{value}}» — əvvəl Reyestr → Materiallar",
+        "QTY_NOT_POSITIVE": "miqdar 0-dan böyük olmalıdır",
+        "DUPLICATE_IN_FILE": "faylda təkrar sətir"
+      },
+      "done": "İmport: {{created}} yeni, {{skipped}} ötürüldü",
+      "info": "Hər sətir anbara bir partiya kimi düşür (aktiv bağ). Kassa, borc və məsrəf YARANMIR — «Köhnə qeyd» alışı ilə eyni. Material əvvəlcə Reyestr → Materiallar-da olmalıdır. Qiymət boşdursa partiya qiymətsiz qalır (maya üçün sonra «Toplu qiymət ver»). Əvvəl import olunmuş eyni material, miqdar və qiymət ötürülür. Ya hamısı, ya heç biri: bir XƏTA sətri olsa belə heç nə yazılmır — əvvəl faylı düzəldin."
+    },
     "purchase": "Alış",
     "allFarmsNotice": "Bütün bağlar seçilib — bütün bağların cəmi, yalnız baxış. Alış yazmaq üçün yuxarıdan bir bağ seçin.",
     "tabs": {

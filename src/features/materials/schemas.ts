@@ -185,7 +185,8 @@ export const materialBatchSchema = z.object({
   materialId: z.string(),
   materialName: z.string(),
   unit: z.string(),
-  receivedOn: z.string(),
+  /** Null = an imported opening batch: no date, the oldest in FIFO (owner Q171 a, AN-200). */
+  receivedOn: z.string().nullable(),
   inStockMilli: z.number().int(),
   /** Price per whole unit in qepik after a late price (M-l); null when unpriced. */
   effectivePrice: money,
@@ -194,8 +195,11 @@ export const materialBatchSchema = z.object({
   /** NOT IN BACKEND YET (docs/API_NEEDS.md AN-80): source document (`MA-`, `TR-`), purchase price, origin, UNUSABLE share. */
   docNo: z.string(),
   unitPrice: money,
-  /** `FIELD`: an orphan field record put back in stock or into «Yararsız» (AN-87, S3 B9b). */
-  source: z.enum(['PURCHASE', 'STOCKTAKE', 'TRANSFER', 'FIELD']),
+  /**
+   * `FIELD`: an orphan field record put back in stock or into «Yararsız» (AN-87, S3 B9b); `IMPORT`: an opening stock
+   * import row, «köhnə qeyd» without a document, `docNo` = its place «{orchard} anbarı» (AN-200, S3 IM3).
+   */
+  source: z.enum(['PURCHASE', 'STOCKTAKE', 'TRANSFER', 'FIELD', 'IMPORT']),
   unusableMilli: z.number().int(),
   /**
    * NOT IN BACKEND YET (docs/API_NEEDS.md AN-88): the work entry that spent this unpriced batch in a locked period
@@ -436,3 +440,41 @@ export const stocktakeFormSchema = (systemMilli: number) =>
         });
       }
     });
+
+/** The opening stock import errors a dry-run row can carry (docs/API_NEEDS.md AN-200), each with the raw cell value. */
+export const stockImportErrorCodeSchema = z.enum([
+  'LOCKED',
+  'QTY_NOT_NUMBER',
+  'PRICE_NOT_NUMBER',
+  'UNKNOWN_MATERIAL',
+  'QTY_NOT_POSITIVE',
+  'DUPLICATE_IN_FILE',
+]);
+
+/**
+ * NOT IN BACKEND YET (docs/API_NEEDS.md AN-200): the dry run of `POST /v1/imports/stock`, the AN-197 shape: per mapped
+ * row its status, the error and the values as they would be stored (the catalogue spelling, normalised numbers); the
+ * counts and `writable` (0 with any error row: all or nothing, owner Q160 b).
+ */
+export const stockImportDryRunSchema = z.object({
+  rows: z.array(
+    z.object({
+      line: z.number().int(),
+      status: z.enum(['NEW', 'UNCHANGED', 'ERROR']),
+      error: z.object({ code: stockImportErrorCodeSchema, value: z.string() }).nullable(),
+      values: z.record(z.string(), z.string()),
+    }),
+  ),
+  counts: z.object({
+    new: z.number().int(),
+    unchanged: z.number().int(),
+    error: z.number().int(),
+    writable: z.number().int(),
+  }),
+});
+
+/** NOT IN BACKEND YET (AN-200): the write: new opening batches created, rows imported before skipped (Q160 b). */
+export const stockImportResultSchema = z.object({
+  created: z.number().int(),
+  skipped: z.number().int(),
+});

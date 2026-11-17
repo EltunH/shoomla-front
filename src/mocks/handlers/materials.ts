@@ -24,7 +24,7 @@ import { FARMS, PRODUCTS } from '../fixtures';
 import { parcelFigures, parcelRows } from '../land';
 import { MACHINES } from '../machinery';
 import { VARIETIES, withCounts } from '../plantings';
-import { guard, heldFarmsOf, seesMoney, userFromRequest } from '../session';
+import { guard, heldFarmsOf, holdsFarm, seesMoney, userFromRequest } from '../session';
 
 // Mock of /v1/materials, /v1/purchases and /v1/stock-disposals following backend 3.07 / PLAN-materials
 // (MATERIALS_SPEC section 4), plus the stock summary and purchase preview the backend does not have yet (AN-78,
@@ -535,7 +535,7 @@ export function stockCsvRows(farms: readonly { id: string; name: string }[], mon
       batch.materialName,
       STATE_LABELS.IN_STOCK,
       farmName(batch.farmId),
-      `${batch.docNo} · ${formatDate(batch.receivedOn)}`,
+      batch.receivedOn === null ? batch.docNo : `${batch.docNo} · ${formatDate(batch.receivedOn)}`,
       csvNumber(batch.inStockMilli / 1000),
       batch.unit,
       csvPrice(batch.effectivePrice),
@@ -568,6 +568,95 @@ export function stockCsvRows(farms: readonly { id: string; name: string }[], mon
   ];
   const all = [head, ...field, ...stock, ...unusable];
   return money ? all : all.map((line) => line.filter((_, index) => index !== 6));
+}
+
+const importBody = z.object({
+  farmId: z.string().min(1),
+  dryRun: z.boolean(),
+  rows: z.array(
+    z.object({
+      line: z.number().int(),
+      material: z.string().optional(),
+      qty: z.string().optional(),
+      price: z.string().optional(),
+      note: z.string().optional(),
+    }),
+  ),
+});
+type ImportBody = z.infer<typeof importBody>;
+
+/**
+ * A whole-cell number (owner Q163 b): digits, groups of three after single spaces, one «,» or «.» decimal part; a
+ * no-break space counts as a space. Anything else (a sign, letters, a second separator) is not a number.
+ */
+const IMPORT_NUMBER = /^(\d{1,3}(?: \d{3})+|\d+)(?:[.,](\d+))?$/;
+/** The cell at the API scale (qty × 1000, price × 100), rounded as the purchase form (`toScaled`); null = not a number. */
+function importNumber(cell: string, scale: number) {
+  const match = IMPORT_NUMBER.exec(cell.replace(/\u00a0/g, ' '));
+  if (!match) return null;
+  return Math.round(Number(`${(match[1] ?? '').replace(/ /g, '')}.${match[2] ?? '0'}`) * scale);
+}
+
+/**
+ * The opening stock import dry run (AN-200, prototype rules P:9476-9483 in their order, owner answers Q160 b, Q163 b):
+ * today in a closed period of the orchard; a filled Miqdar / Qiymət that is not a number; a name not in the orchard's
+ * catalogue (trimmed, Azerbaijani lower case, no ə / e folding); a quantity ≤ 0; the same material, quantity and price
+ * earlier in the file (the note does not count, an empty price = 0); an opening batch of the orchard imported before
+ * with them = skipped; else new. The values are the catalogue spelling and the normalised numbers (raw when not one).
+ */
+function planStockImport({ farmId, rows }: ImportBody) {
+  const isClosed = isLocked(farmId, todayIso());
+  const catalogue = MATERIALS.filter((item) => item.farmId === farmId);
+  const seen = new Set<string>();
+  const planned = rows.map((row) => {
+    const [name, qtyCell, priceCell, note] = [row.material, row.qty, row.price, row.note].map(
+      (value) => (value ?? '').trim(),
+    ) as [string, string, string, string];
+    const quantityMilli = qtyCell ? importNumber(qtyCell, 1000) : 0;
+    const price = priceCell ? importNumber(priceCell, 100) : 0;
+    const material = catalogue.find(
+      (item) => item.name.toLocaleLowerCase('az') === name.toLocaleLowerCase('az'),
+    );
+    const values = {
+      material: material?.name ?? name,
+      qty: quantityMilli === null || !qtyCell ? qtyCell : String(quantityMilli / 1000),
+      price: price === null || !priceCell ? priceCell : String(price / 100),
+      note,
+    };
+    const key = `${material?.id ?? ''}|${String(quantityMilli)}|${String(price)}`;
+    const error = (() => {
+      if (isClosed) return { code: 'LOCKED', value: todayIso() } as const;
+      if (quantityMilli === null) return { code: 'QTY_NOT_NUMBER', value: qtyCell } as const;
+      if (price === null) return { code: 'PRICE_NOT_NUMBER', value: priceCell } as const;
+      if (!material) return { code: 'UNKNOWN_MATERIAL', value: name } as const;
+      if (quantityMilli <= 0) return { code: 'QTY_NOT_POSITIVE', value: qtyCell } as const;
+      if (seen.has(key)) return { code: 'DUPLICATE_IN_FILE', value: name } as const;
+      seen.add(key);
+      return null;
+    })();
+    const existing =
+      !error &&
+      db.stockBatches.some(
+        (batch) =>
+          batch.farmId === farmId &&
+          batch.source === 'IMPORT' &&
+          batch.materialId === material?.id &&
+          batch.importedMilli === quantityMilli &&
+          (batch.unitPrice ?? 0) === price,
+      );
+    const status = error ? 'ERROR' : existing ? 'UNCHANGED' : 'NEW';
+    return {
+      line: row.line,
+      status,
+      error,
+      values,
+      write: { material, quantityMilli: quantityMilli ?? 0, price: price || null, note },
+    };
+  });
+  const count = (status: string) => planned.filter((row) => row.status === status).length;
+  const counts = { new: count('NEW'), unchanged: count('UNCHANGED'), error: count('ERROR') };
+  // All or nothing (owner Q160 b): one error row and «Yaz» writes nothing.
+  return { planned, counts: { ...counts, writable: counts.error > 0 ? 0 : counts.new } };
 }
 
 export const materialsHandlers = [
@@ -1067,7 +1156,12 @@ export const materialsHandlers = [
     // FIFO order is purchase day, then entry (allocate spends in array order): a past date goes before later days.
     const batch = toBatch(purchase, data.quantityMilli, 0);
     const at = db.stockBatches.findIndex(
-      (item) => item.farmId === batch.farmId && item.receivedOn > batch.receivedOn,
+      // An undated opening batch (AN-200) stays before every dated one.
+      (item) =>
+        item.farmId === batch.farmId &&
+        item.receivedOn !== null &&
+        batch.receivedOn !== null &&
+        item.receivedOn > batch.receivedOn,
     );
     db.stockBatches =
       at === -1
@@ -1221,7 +1315,10 @@ export const materialsHandlers = [
     });
     // FIFO order is the business day, like a purchase: a past date goes before later days.
     const at = left.findIndex(
-      (item) => item.farmId === data.toFarmId && item.receivedOn > data.businessDate,
+      (item) =>
+        item.farmId === data.toFarmId &&
+        item.receivedOn !== null &&
+        item.receivedOn > data.businessDate,
     );
     db.stockBatches =
       at === -1 ? [...left, ...arrivals] : [...left.slice(0, at), ...arrivals, ...left.slice(at)];
@@ -1241,5 +1338,64 @@ export const materialsHandlers = [
     db.transfers = [...db.transfers, transfer];
     db.createdByClient.set(data.clientUuid, transfer.id);
     return ok(transfer, 201);
+  }),
+
+  // NOT IN BACKEND YET (AN-200): the opening stock import. A dry run answers per row; a write re-runs the rules and is
+  // all or nothing; each new row is a batch without a document or date, first in FIFO, no kassa, debt or expense.
+  http.post(`${v1}/imports/stock`, async ({ request }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const body = importBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const { farmId } = body.data;
+    if (!holdsFarm(request, farmId)) return apiError(404, 'NOT_FOUND', 'Farm not found');
+    const { planned, counts } = planStockImport(body.data);
+    if (body.data.dryRun) {
+      return ok({
+        rows: planned.map(({ line, status, error, values }) => ({ line, status, error, values })),
+        counts,
+      });
+    }
+    if (counts.error > 0) {
+      return apiError(422, 'VALIDATION', 'Import has error rows', {
+        rule: 'import-all-or-nothing',
+        details: { lines: planned.filter((row) => row.error).map((row) => row.line) },
+      });
+    }
+    const farm = userFromRequest(request)?.farms.find((item) => item.id === farmId);
+    const created = planned.flatMap(({ status, write }): BatchRow[] => {
+      const { material } = write;
+      if (status !== 'NEW' || !material) return [];
+      return [
+        {
+          id: `bt-im-${crypto.randomUUID()}`,
+          farmId,
+          materialId: material.id,
+          materialName: material.name,
+          unit: material.unit,
+          // Q171 a: no date; the place is the orchard's store (P:9559).
+          receivedOn: null,
+          inStockMilli: write.quantityMilli,
+          effectivePrice: write.price,
+          unpriced: write.price === null,
+          isSeedling: material.isSeedling ?? false,
+          docNo: `${farm?.name ?? ''} anbarı`,
+          unitPrice: write.price,
+          source: 'IMPORT',
+          unusableMilli: 0,
+          importedMilli: write.quantityMilli,
+          ...(write.note ? { note: write.note } : {}),
+        },
+      ];
+    });
+    // First in FIFO (Q171 a, P:9419-9420): after the orchard's earlier imports, before its first dated batch.
+    const at = db.stockBatches.findIndex(
+      (batch) => batch.farmId === farmId && batch.receivedOn !== null,
+    );
+    db.stockBatches =
+      at === -1
+        ? [...db.stockBatches, ...created]
+        : [...db.stockBatches.slice(0, at), ...created, ...db.stockBatches.slice(at)];
+    return ok({ created: created.length, skipped: counts.unchanged });
   }),
 ];

@@ -1,4 +1,4 @@
-import { ClipboardCheck, FileOutput, Plus } from 'lucide-react';
+import { ClipboardCheck, FileInput, FileOutput, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -11,6 +11,7 @@ import { Button, Callout, PageHeader, toast } from '@/shared/ui';
 import { useTaraTypesQuery } from '../api/taraApi';
 import { materialPermissions } from '../permissions';
 import { PurchaseDrawer } from './PurchaseDrawer';
+import { StockImportDialog } from './StockImportDialog';
 import { StockView } from './StockView';
 import { TaraCountForm } from './TaraCountForm';
 import { TaraReceiptForm, type TaraMovePrefill } from './TaraReceiptForm';
@@ -40,6 +41,7 @@ export function MaterialsView() {
   const canPurchase = permissions.canWrite && farmId !== null;
   const [isBuying, setIsBuying] = useState(false);
   const [isExportOpen, setIsExportOpen] = useState(false);
+  const [isImportOpen, setIsImportOpen] = useState(false);
   // The segment survives a farm switch and a module round trip (`matTab`, P:6971, gate B10b G-2).
   const tab = useStockViewStore((state) => state.tab);
   const setView = useStockViewStore((state) => state.set);
@@ -111,6 +113,20 @@ export function MaterialsView() {
         subtitle={t('materials.subtitle')}
         actions={
           <>
+            {/* «İmport» (opening stock, P:271-273) on both segments (owner Q172 a), only where stock can be written: not
+                for the read roles, not in «Bütün bağlar» (owner Q161 b, Q162 a; the prototype shows it to every money
+                reader, P:17125). On a phone it keeps its width like «İxrac» (P:271). */}
+            {canPurchase && (
+              <Button
+                variant="secondary"
+                className="max-md:grow-0! max-md:basis-auto!"
+                title={t('materials.import.button')}
+                onClick={() => setIsImportOpen(true)}
+              >
+                <FileInput aria-hidden className="size-[15px]" />
+                {t('materials.import.label')}
+              </Button>
+            )}
             {/* Every reader of the view exports the stock CSV (P:274-276, P:17127-17129; AN-89). Alone in the header on
                 a phone it keeps its width (P:275, gate B10a G-2). */}
             <Button
@@ -232,6 +248,9 @@ export function MaterialsView() {
           seesMoney={permissions.seesMoney}
           onClose={() => setIsExportOpen(false)}
         />
+      )}
+      {isImportOpen && farmId && (
+        <StockImportDialog farmId={farmId} onClose={() => setIsImportOpen(false)} />
       )}
       {receipt && (
         <TaraReceiptForm

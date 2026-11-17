@@ -989,7 +989,8 @@ function stockTake(farmId: string, materialId: string, quantityMilli: number) {
       (batch) =>
         batch.farmId === farmId && batch.materialId === materialId && batch.inStockMilli > 0,
     )
-    .sort((a, b) => a.receivedOn.localeCompare(b.receivedOn));
+    // An undated opening batch (AN-200) is the oldest.
+    .sort((a, b) => (a.receivedOn ?? '').localeCompare(b.receivedOn ?? ''));
   const availableMilli = batches.reduce((sum, batch) => sum + batch.inStockMilli, 0);
   const takes: { batchId: string; quantityMilli: number }[] = [];
   let rest = Math.min(quantityMilli, availableMilli);

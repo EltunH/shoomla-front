@@ -1751,6 +1751,27 @@
     "subtitle": "Three-state material inventory: in the field / in stock / unusable",
     "export": "Export",
     "exportTitle": "Export this tab as CSV",
+    "import": {
+      "label": "Import",
+      "button": "Bring in from a CSV file or by pasting from Excel",
+      "title": "Import — Opening stock — as «old record»",
+      "fields": {
+        "material": "Material *",
+        "qty": "Quantity *",
+        "price": "Price (₼/unit)",
+        "note": "Note"
+      },
+      "errors": {
+        "LOCKED": "today's date is in a closed period",
+        "QTY_NOT_NUMBER": "«Quantity» is not a number",
+        "PRICE_NOT_NUMBER": "«Price (₼/unit)» is not a number",
+        "UNKNOWN_MATERIAL": "material not in the catalogue: «{{value}}» — add it in Registry → Materials first",
+        "QTY_NOT_POSITIVE": "quantity must be greater than 0",
+        "DUPLICATE_IN_FILE": "row repeated in the file"
+      },
+      "done": "Import: {{created}} new, {{skipped}} skipped",
+      "info": "Each row lands in stock as one batch (active orchard). No cash, debt or expense is CREATED — the same as an «Old record» purchase. The material must exist in Registry → Materials first. Without a price the batch stays unpriced (for cost, use «Set bulk prices» later). A row imported before with the same material, quantity and price is skipped. All or nothing: if even one row is an ERROR, nothing is written — fix the file first."
+    },
     "purchase": "Purchase",
     "allFarmsNotice": "All orchards are selected — the total of every orchard, view only. To record a purchase, choose one orchard at the top.",
     "tabs": {

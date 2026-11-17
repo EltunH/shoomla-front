@@ -11,6 +11,8 @@ import {
   priceOverrideResultSchema,
   purchasePreviewSchema,
   purchaseSchema,
+  stockImportDryRunSchema,
+  stockImportResultSchema,
   stockRowSchema,
   stockSummarySchema,
   stocktakePreviewSchema,
@@ -31,6 +33,12 @@ import type {
 
 /** Farm of the request; null = «Bütün bağlar»: no `farmId`, the org total of the user's farms (AN-92). */
 type FarmScope = string | null;
+
+/** The mapped opening stock import rows of one orchard (AN-200): each with its file line and its field cells. */
+export type StockImportRequest = {
+  farmId: string;
+  rows: readonly Record<string, string | number>[];
+};
 
 /** The kvartal detail's move of any record (AN-182). */
 export type FieldMoveExtra = { source?: 'PARCEL'; mode?: 'ZIYAN' | 'MAYA' };
@@ -62,6 +70,8 @@ export const materialKeys = {
     [...materialKeys.farm(farmId), 'batches', filters] as const,
   disposals: (farmId: FarmScope) => [...materialKeys.farm(farmId), 'disposals'] as const,
   machines: (farmId: FarmScope) => [...materialKeys.farm(farmId), 'machines'] as const,
+  /** Outside the farm key: the write's refresh of the farm must not re-run the closing modal's dry run. */
+  importDryRun: (farmId: string) => [...materialKeys.all, 'import', farmId] as const,
 };
 
 export const materialsApi = {
@@ -124,6 +134,19 @@ export const materialsApi = {
     }),
   createPurchase: (body: CreatePurchaseRequest) =>
     apiRequest('/purchases', purchaseSchema, { method: 'POST', body }),
+  /** AN-200: the backend checks every opening stock row and writes nothing. */
+  importDryRun: (body: StockImportRequest, signal?: AbortSignal) =>
+    apiRequest('/imports/stock', stockImportDryRunSchema, {
+      method: 'POST',
+      body: { ...body, dryRun: true },
+      ...signalOption(signal),
+    }),
+  /** AN-200: all or nothing (owner Q160 b): one batch per new row, the rows imported before skipped. */
+  importWrite: (body: StockImportRequest) =>
+    apiRequest('/imports/stock', stockImportResultSchema, {
+      method: 'POST',
+      body: { ...body, dryRun: false },
+    }),
   /** Late prices: no money moves, only maya (PMt:43). */
   overridePrices: (body: PriceOverrideRequest) =>
     apiRequest('/price-overrides', priceOverrideResultSchema, { method: 'POST', body }),

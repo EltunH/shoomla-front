@@ -218,7 +218,11 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
       .filter((batch) => batch.materialId === material.materialId)
       .map((batch) => ({
         id: batch.id,
-        label: t('materials.stock.line', { name: batch.docNo, date: formatDate(batch.receivedOn) }),
+        // An imported opening batch has no date: its line is its place «{orchard} anbarı» (owner Q171 a, P:9559).
+        label:
+          batch.receivedOn === null
+            ? batch.docNo
+            : t('materials.stock.line', { name: batch.docNo, date: formatDate(batch.receivedOn) }),
         price: priceText(batch.effectivePrice, batch.unit),
         qty: formatQuantity(batch.inStockMilli, batch.unit),
       }));

@@ -188,6 +188,7 @@ test('F9: the Sahib closes both farms, sees the open items first; a pull back ne
       batch.unpriced &&
       !batch.isSeedling &&
       batch.inStockMilli > 0 &&
+      batch.receivedOn !== null &&
       batch.receivedOn <= '2026-10-29',
   ).length;
   expect(plans * batches).toBeGreaterThan(0);

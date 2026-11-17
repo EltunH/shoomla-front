@@ -416,7 +416,8 @@ export const stockBatchSchema = z.object({
   materialName: z.string(),
   /** Unit symbol of the material («L», «kq»); quantities are this unit × 1000 (M-d). */
   unit: z.string(),
-  receivedOn: z.string(),
+  /** Null = an imported opening batch, the oldest in FIFO (AN-200). */
+  receivedOn: z.string().nullable(),
   inStockMilli: z.number().int(),
   /** Effective price per unit in qepik (M-l); null when unpriced or masked for the role (§4.5.1). */
   effectivePrice: z.number().int().nullable(),

@@ -40,6 +40,8 @@ function openItems(farmId: string, lockDate: string | null) {
         batch.unpriced &&
         !batch.isSeedling &&
         batch.inStockMilli > 0 &&
+        // An undated opening batch (AN-200) is not dated in any period (not verified against the prototype).
+        batch.receivedOn !== null &&
         isClosed(batch.receivedOn),
     ).length,
   };
