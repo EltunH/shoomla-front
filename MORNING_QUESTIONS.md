@@ -1499,12 +1499,14 @@ proto|app [width]`).
   and the journal shows «0 ₼ · 3×0 ₼» under the crew of an imported line (P:9553, live `fwj-proto-save-1280-sahib.txt`
   S5). The app writes no wage for a «köhnə qeyd» (no money, P:17123), so the cell shows only the crew text «Daimi
   briqada 3 nəfər». Choices: a) keep it (no money figure for an import); b) «0 ₼ · 3×0 ₼» as the prototype. Default: a.
+- Cavab (owner 2026-11-17, chat): a.
 
 ### Q192 - IM4: the text for a fractional head count
 
 - Added 2026-11-17 (slice IM4, I-12, Q163 b). Your answer makes «İşçi sayı» a whole number; the prototype has no text
   for it (it accepted «2.5», P:8379). Built: XƏTA ««İşçi sayı» tam ədəd olmalıdır»; a cell with letters stays ««İşçi
   sayı» rəqəm deyil». Choices: a) keep it; b) your own wording. Default: a.
+- Cavab (owner 2026-11-17, chat): a.
 
 ### Q193 - IM4: «Əməliyyat növləri reyestr-importu» in the unknown task text
 
@@ -1512,6 +1514,7 @@ proto|app [width]`).
   Əməliyyat növləri reyestr-importunu edin» (P:9464) points to a Reyestr tab and import the app does not have yet
   (catalogue tabs come with AR-02, OQ-1 a). Built: the prototype text. Choices: a) keep it (the tab comes later); b) a
   text without the tab until then. Default: a.
+- Cavab (owner 2026-11-17, chat): a.
 
 ### Q194 - IM4: the fact number in the journal («2,5» or «2,50»)
 
@@ -1519,6 +1522,7 @@ proto|app [width]`).
   writes every quantity with two decimals («2,50 cərgə», the same as the lines written from «Tamamla»), so an imported
   «2,5» reads «2,50 cərgə · test qeyd». Choices: a) keep the journal's one format; b) «2,5» for every journal line
   (a change of the whole journal, not only imports). Default: a.
+- Cavab (owner 2026-11-17, chat): a.
 
 ### Q195 - IM4: the template header on an orchard with its own term
 
@@ -1526,6 +1530,7 @@ proto|app [width]`).
   Quba Bağı samples on every orchard; on Şamaxı Bağı («Parsel») the «Kvartal» column still maps to the «Parsel» field
   (the word «kvartal» is always a synonym), but the sample names fit Quba only. Choices: a) keep your file as it is;
   b) the header and samples in the orchard's term. Default: a.
+- Cavab (owner 2026-11-17, chat): a.
 
 ### Q196 - IM4: a kvartal written in another term
 
@@ -1533,3 +1538,4 @@ proto|app [width]`).
   term only: on Şamaxı Bağı «Üzüm bağı · 1-ci kvartal» is XƏTA «parsel tanınmadı», «Üzüm bağı · 1-ci parsel» is found.
   The prototype has no own-term orchard in your data to compare. Choices: a) keep it; b) also accept the base word
   «kvartal». Default: a.
+- Cavab (owner 2026-11-17, chat): b, wider: the word in the term position is not checked (own term, «kvartal», «parsel» or any word); the place is shown in the orchard's own term.
