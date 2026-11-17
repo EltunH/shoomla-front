@@ -2712,7 +2712,9 @@ test('journal range: the dates and filters survive leaving the module (journal r
   signInAs('sahib@shoomla.az');
   renderApp(MODULE_PATHS.fieldWork);
   await findJournal();
-  const from = addDaysIso(todayIso(), -20);
+  // A fixed date inside the seed's PENDING lines (2026-10-21 .. 10-27), after Sİ-025 (2025-12-20): a date counted
+  // back from today ran past the newest seed line as days passed (failed from 2026-11-17).
+  const from = '2026-10-20';
   fireEvent.change(screen.getByLabelText(t('fieldWork.journal.from')), { target: { value: from } });
   fireEvent.change(screen.getByRole('combobox', { name: t('fieldWork.journal.allStatuses') }), {
     target: { value: 'PENDING' },
