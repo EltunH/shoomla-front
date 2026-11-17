@@ -5,6 +5,10 @@ Yazılıb: 2026-11-17, sessiya 36 («Group run order», repo `CLAUDE.md`). Cavab
 Necə cavablamalı: hər sualın altındakı «Cavab:» sətrinə hərf (a / b / c) və ya öz sözlərinizi yazın. Boş qalan sətir =
 default qəbul olunur.
 
+Nəticə (2026-11-17, sahib «cavabladım»): Q160 b, Q161 b, Q162 a, Q163 b, Q164 a, Q165 b (defaultdan fərqli: əsl torpaq
+sahibi importu / ixracı), Q166 b (defaultdan fərqli: `.xlsx` faylı brauzerdə oxunur), Q167 a, Q168 a, Q169 a, Q170 b,
+Q171 a, Q172 a, Q173 a, Q174 a, Q175 a, Q176 a, Q177 a, Q178 a, Q179 a.
+
 Prototip = `sources/agri FMS.dc.html`, «P:sətir» onun sətir nömrəsidir. Canlı ölçmələr sizin 03.11 datanızla (Sahib,
 Quba Bağı, «Bütün bağlar», baxış rolu), 1280 və 390: `scripts/parity/s3-im/out/`. Əsas: N2 a (Reyestr İmport / İxrac
 mock üzərində), N6 a (köhnə qeyd importları mock üzərində, format `sources/import-sablonlar`).
@@ -46,7 +50,7 @@ idi, seçilməyib) — `sources/uploads/agri/code-sessions/OWNER-QERARLAR.md:899
   kimi göstərilir və heç vaxt doldurulmur; pəncərənin izah mətni buna görə dəyişir.
 
 Default: b (sizin sonrakı, açıq backend cavabınız; üç importa eyni qayda).
-Cavab:
+Cavab:b
 
 ### Q161 - Baxış rolu (Baxış, Aqronom, Operator yazma hüququ olmayan modulda) «İmport» düyməsini görsün?
 
@@ -58,7 +62,7 @@ olmayan rola görünmür (OQ-25 a; `src/features/registry/components/PartiesView
 - b) yazma hüququ olmayan rola görünmür, app-in digər yazma düymələri kimi.
 
 Default: b (yazıla bilməyən önizləmə istifadəçinin vaxtını yeyir). «İxrac» hər oxuyana görünür (Q131 b).
-Cavab:
+Cavab:b
 
 ### Q162 - «Bütün bağlar»da «İmport»
 
@@ -71,7 +75,7 @@ yazır (canlı B-46). App-də «Bütün bağlar» yalnız baxışdır (OQ-2 c) v
 - b) düymə görünür, «Yaz» «Əvvəl bağ seçin» mesajı ilə dayanır (Reyestr prototipi kimi).
 
 Default: a.
-Cavab:
+Cavab:a
 
 ### Q163 - Rəqəm xanaları
 
@@ -83,7 +87,7 @@ olur (P:8379-8381; canlı). App-in rəqəm sahələri «12abc»-ni qəbul etmir.
   deyil»; «İşçi sayı» tam ədəd.
 
 Default: b (yazı səhvi miqdara çevrilməməlidir).
-Cavab:
+Cavab:b
 
 ### Q164 - Nümunə şablon faylı
 
@@ -94,7 +98,7 @@ Prototipin «Nümunə şablon (CSV)» düyməsi yalnız sütun adları olan bir 
 - b) hər yerdə prototip kimi yalnız başlıq.
 
 Default: a.
-Cavab:
+Cavab:a
 
 ## Reyestr (IM1, IM2)
 
@@ -108,7 +112,7 @@ düşür, «İxrac» da təchizatçıları verir (P:9423, canlı T2-T5). Backend
 - c) bu tabda düymələr gizli.
 
 Default: a. Qeyd: a-da sətirlər ekranda görünən siyahıya yox, başqa siyahıya yazılır; mənim tövsiyəm b-dir.
-Cavab:
+Cavab:b
 
 ### Q166 - Excel faylı
 
@@ -119,7 +123,7 @@ mətn faylı qəbul edir (P:4652); Excel-dən kopyalayıb yapışdırmaq işləy
 - b) `.xlsx` faylını da brauzerdə oxumaq (yeni kitabxana, bundle böyüyür).
 
 Default: a.
-Cavab:
+Cavab:b
 
 ### Q167 - Müştərinin «Növ» sütunu və sizin şablonunuz
 
@@ -130,7 +134,7 @@ var: hər iki nümunə sətir XƏTA olur (canlı B-25).
 - b) bu dəyərlər müştərinin kateqoriyasına yazılır (app-də sahə var, formada görünmür).
 
 Default: a.
-Cavab:
+Cavab:a
 
 ### Q168 - Ad qaydası importda
 
@@ -142,7 +146,7 @@ təchizatçı «AgroKimya MMC» yeni müştəri olur (canlı B-9); ad 90 simvola
 - b) prototip kimi.
 
 Default: a.
-Cavab:
+Cavab:a
 
 ### Q169 - İxrac olunan telefonlar və geri import
 
@@ -153,7 +157,7 @@ AN-195 təhlükəsizlik üçün «+» və «-» ilə başlayan hər xanaya `'` �
 - b) telefonlar AN-195-dən azaddır.
 
 Default: a.
-Cavab:
+Cavab:a
 
 ### Q170 - İxracda «Mənbə» sütunu
 
@@ -164,7 +168,7 @@ Prototip hər tərəfə «əlavə · {bağ}» yazır (P:14297). App tərəfin de
 - b) import olunmuş tərəf «import · {bağ}», qalanı «əlavə · {bağ}» (detal ilə eyni).
 
 Default: b (detal ilə fayl eyni şeyi desin).
-Cavab:
+Cavab:b
 
 ## Anbar ilkin qalığı (IM3)
 
@@ -178,7 +182,7 @@ P:7506-7516); yeri «Quba Bağı anbarı». App-də anbar sətri «{sənəd} · 
 - c) faylda tarix sütunu.
 
 Default: a.
-Cavab:
+Cavab:a
 
 ### Q172 - «Tara» seqmentində «İmport»
 
@@ -189,7 +193,7 @@ Prototip «İmport»-u Anbar və Tara seqmentlərinin ikisində də göstərir, 
 - b) yalnız Anbar seqmentində.
 
 Default: a.
-Cavab:
+Cavab:a
 
 ## Sahə işləri jurnalı (IM4)
 
@@ -203,7 +207,7 @@ App-də iş qeydinin kvartalı məcburidir.
 - c) kvartal məcburi və tanınmalıdır.
 
 Default: a.
-Cavab:
+Cavab:a
 
 ### Q174 - İki kvartala uyğun gələn ad («3-cü kvartal»: Quba Bağında Alma və Şaftalı)
 
@@ -213,7 +217,7 @@ Prototip birincini götürür (canlı B-6, P:9468). Sizin şablonunuzun ikinci n
 - b) prototip kimi, birincisi.
 
 Default: a.
-Cavab:
+Cavab:a
 
 ### Q175 - Müşahidə işləri (Scouting, vahidsiz)
 
@@ -224,7 +228,7 @@ iş növü importu eyni səhvi düzəldib (P:9519).
 - b) prototip kimi, rədd.
 
 Default: a (prototipin səhvi).
-Cavab:
+Cavab:a
 
 ### Q176 - Fakt mətnində vahid və rəqəm
 
@@ -234,7 +238,7 @@ Prototip hər işə «cərgə» yazır (məhsul yığımı 50 → «50 cərgə»
 - b) prototip kimi.
 
 Default: a (prototipin səhvi).
-Cavab:
+Cavab:a
 
 ### Q177 - Təkrar qeyd: nə və harada yoxlanır
 
@@ -245,7 +249,7 @@ B-31).
 - b) prototip kimi.
 
 Default: a.
-Cavab:
+Cavab:a
 
 ### Q178 - Mümkün olmayan tarixlər («31.02.2026», «31.09.2026»)
 
@@ -255,7 +259,7 @@ Prototip yalnız gün 1-31, ay 1-12 yoxlayır və belə tarixi yazır (canlı B-
 - b) prototip kimi.
 
 Default: a.
-Cavab:
+Cavab:a
 
 ### Q179 - «Kvartal» sütun adı bağın öz termini ilə
 
@@ -265,7 +269,7 @@ Q128 / Q132 b ixrac sütununa bağın terminini verib.
 - b) həmişə «Kvartal».
 
 Default: a.
-Cavab:
+Cavab:a
 
 ## Əvvəlki sessiyalardan cavabsız suallar
 

@@ -660,7 +660,8 @@ registry-detail-rp1.md`, `registry-delete-rp2.md`, `registry-allfarms-rp3.md`, l
      `anb` (M-04) `materials-import-anb-im3.md`; IM4 field-work journal import `fwj` (FW-14) `fieldwork-import-fwj-im4.md`.
      Live runs `scripts/parity/s3-im/out/`. Pre-step: `73ed771` e2e workers 4 + single-file lint fix (e2e 42/42).
      Step 1 (inventories + prototype live runs): Status: complete (session 36, five drafts, 115 element rows, 159
-     behaviour rows). Step 2 question file `docs/questions/import-im.md` (Q160 .. Q179): waiting for the owner.
+     behaviour rows). Step 2 question file `docs/questions/import-im.md` (Q160 .. Q179): answered 2026-11-17 (Q165 b and
+     Q166 b differ from the defaults, the rest default). Step 3 build: in_progress.
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 

@@ -1399,3 +1399,8 @@ proto|app [width]`).
   üzrə əkmə»; one az string, `plantings.panel.addHere`, en unchanged «+ Planting in this Tc»).
 - ANSWERED 2026-11-16 by Q159 a (lead check): the owner approved the Q159 example text «+ Bu T üzrə əkmə», so a
   («üzrə») is the owner's answer; no question to the owner.
+
+### Q160 .. Q179 - group IM (import trio AR-16 / M-04 / FW-14), question file docs/questions/import-im.md - ANSWERED 2026-11-17
+
+- Owner answers: Q160 b, Q161 b, Q162 a, Q163 b, Q164 a, Q165 b (not the default: a real landowner import / export),
+  Q166 b (not the default: read .xlsx in the browser), Q167 a, Q168 a, Q169 a, Q170 b, Q171 .. Q179 a.
