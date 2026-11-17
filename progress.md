@@ -53,6 +53,31 @@
 
 ## RESUME HERE (next session)
 
+SESSION 35 END (2026-11-17): SECURITY AUDIT + FIXES, merged into feat/finance-17i. Not a slice: owner-requested
+audits with the `security-audit` skill. Run-1 quick (9 agents, ~880k tokens, 20 min) and run-2 deep (26/30 agents, ~4.1M
+tokens, ~50 min). Run-2 used a Docker sandbox, so its records could be confirmed by running code. Artifacts live outside
+the repo in `~/security-audit-skill/` (sandbox recipe `sandbox/README.md`; reports in `shoomla-front/run-2/REPORT.md`,
+`FINDINGS-DETAIL.md`, `NEEDS-VALIDATION.md`, `findings.json`).
+
+- 3 confirmed (all low), fixed in `f0ab6b0`, each with a regression test in `src/test/securityAudit.test.tsx` seen red
+  first:
+  - the signed-out marker is now checked on every refresh, and a sign-out in another tab ends this tab's session
+    (`watchSignOutElsewhere`);
+  - the 401 retry is bound to a `sessionId` that changes on login/logout only (`rotateToken` on refresh);
+  - `<Trans>` escapes interpolated values (`react.transDefaultProps`).
+- 3 needs_validation. Two are backend items, filed in `c3c4203`: AN-194 (login CSRF: JSON Content-Type plus Origin check
+  on `/auth/*`) and AN-195 (CSV formula neutralisation on every export). The third, principal continuity, is closed by
+  AN-194.
+- 5 rejected: mock-only scope gaps that the backend specification already forbids (Backend Handoff R-21/U3/R-52,
+  CONVENTIONS K-03). They are worth a later mock clean-up; list in run-2 `REPORT.md` section 6.
+- `71fef73`: the field-work «journal range G-1» test was date-bound. It failed from 2026-11-17 on an unchanged tree, so it
+  now uses the fixed date 2026-10-20.
+- 5 audit units deferred for lack of budget: login throttle, quantity/state writes, money/PII masking on reads, finance
+  non-payment writes, error-message rendering. A later run-3 can take them (prior ledger run-2).
+
+NEXT: unchanged from session 34. The owner picks the next group: the import trio AR-16 / M-04 / FW-14 (recommended) or
+Q139 a finance mock scope. Start with «Group run order» step 1.
+
 SESSION 34 END (2026-11-16): group F2 COMPLETE. e2e by hand 42/42 (17:00-17:01). Group gate
 `docs/inventory/gates/term-f2.md` over 8 inventories: round 1 FAIL 17:01:57-17:34:57 (33 min): bugs G-1 (Sezonlar panel
 rows used the selected orchard's label, `SeasonsPanel.tsx:183`), G-4 (complete dialog full-size button `whitespace-nowrap`

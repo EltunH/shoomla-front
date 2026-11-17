@@ -10,6 +10,12 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
+**Latest (2026-11-17, session 35): security audit + fixes.** The `security-audit` skill ran a quick and then a
+deep run with a Docker sandbox. Three low auth/i18n defects were fixed with tests (`f0ab6b0`), and the backend contract
+gained AN-194 (login CSRF) and AN-195 (CSV formulas on every export) ([[API Needs]]). Reports are outside the repo in
+`~/security-audit-skill/shoomla-front/run-2/`. NEXT: unchanged, the owner picks the next group (import trio or Q139 a);
+see repo `progress.md` «RESUME HERE».
+
 **Latest (2026-11-16, session 34): group F2 term texts COMPLETE.** The Q128 orchard-term rule on the 133 literal
 «kvartal» / «seksiya» texts of Əkmələr, Sahə işləri, Materiallar and Maliyyə, eight slices F2a .. F2g2 ([[Plantings and
 Seasons]], [[Field Work]], [[Materials and Stock]], [[Finance]]; AN-192, AN-193). Gate term-f2: round 1 33 min, round 2

@@ -418,3 +418,11 @@ readers follow owner Q131 b: a type only for the roles that read its module, oth
 - AN-193 (owner Q148 a, not mocked): server-written names with the orchard term instead of a literal «Kvartal» (stock
   place lines, field loss description, Ziyan `object`, expense record / group lines, Maya parcel names). Full rows in
   repo `docs/API_NEEDS.md`.
+
+## 2026-11-17 security audit run-2
+
+- AN-194 (not mocked): `POST /v1/auth/login`, `/refresh` and `/logout` accept only `application/json` and check
+  `Origin`. Today a cross-site form can plant another account's refresh cookie (login CSRF); the mock accepts
+  `text/plain`.
+- AN-195 (not mocked): neutralise formula cells (`= + - @`, tab, CR) in every CSV export, not only `anbar` (AN-89). The
+  mock `quote()` only doubles quotes. Full rows in repo `docs/API_NEEDS.md`.

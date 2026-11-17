@@ -1434,3 +1434,18 @@ Q131 b (exports only for roles that read the module), Q132 b (orchard own term i
 - Trial measure («Group run order», seventh group): two rounds, about 46 min for eight slices.
 - Lessons: a free-text term (Q132 b) needs a long-term live run at 390 for every button / label holding it, not only
   «Kvartal» / «Parsel»; any per-record label (`useParcelLabel`) needs the record's orchard, check every call site.
+
+## [2026-11-17] audit | Security audit (security-audit skill), fixes
+- Run-1 quick (source only), then a Docker sandbox build (`~/security-audit-skill/sandbox/`), then run-2 deep: 26/30
+  agents, about 4.1M tokens, about 50 min.
+- Confirmed (low) and fixed in `f0ab6b0`, tests `src/test/securityAudit.test.tsx`:
+  - signed-out marker checked on every refresh, plus cross-tab sign-out;
+  - 401 retry bound to `sessionId`;
+  - `<Trans>` escapes values.
+- needs_validation, filed as AN-194 (login CSRF) and AN-195 (CSV formulas on every export) in `c3c4203`.
+- 5 rejected as mock-only gaps that the backend specification already covers.
+- Flaky date-bound field-work journal test fixed in `71fef73`.
+- Lessons:
+  - Check a mock-only gap against the `sources/` specification before calling it a finding.
+  - A deep second pass overturned a quick-run conclusion (Trans attributes).
+  - A test that counts dates back from today breaks once seed dates fall out of the window.
