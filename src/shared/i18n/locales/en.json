@@ -252,6 +252,16 @@
     },
     "cardEdit": "Edit",
     "import": "Import",
+    "importTitle": "Bring in from a CSV file or by pasting from Excel",
+    "importDialogTitle": "Import — {{list}}",
+    "importFields": {
+      "name": "Name *",
+      "nov": "Type",
+      "phone": "Phone",
+      "addr": "Address",
+      "voen": "Tax ID",
+      "note": "Note"
+    },
     "export": "Export",
     "related": {
       "title": "Related records — live",
@@ -3899,5 +3909,20 @@
     "done": "CSV downloaded — opens in Excel",
     "failed": "The file was not prepared — try again.",
     "counting": "Counting rows…"
+  },
+  "importModal": {
+    "sub": "Choose a CSV file or copy the columns from Excel and paste them; everything is checked before writing",
+    "template": "Sample template (CSV)",
+    "textLabel": "Table text",
+    "placeholder": "Copy the table from Excel and paste it HERE… (or choose a CSV file below)",
+    "fileLabel": "CSV or Excel file",
+    "header": "First line is the header",
+    "empty": "No data yet — paste or choose a file. Column order is free: columns are recognised by their headers, and «Sample template» gives a ready CSV.",
+    "mapping": "COLUMN MAPPING — suggested automatically, correct it if wrong",
+    "none": "— none",
+    "column": "Column {{n}}",
+    "columnNamed": "Column {{n}} — {{name}}",
+    "save": "Write — {{count}} records",
+    "xlsxError": "The Excel file could not be read. Check the file or copy the table and paste it."
   }
 }

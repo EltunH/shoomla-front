@@ -1,12 +1,26 @@
 import { FileInput, FileOutput, Plus } from 'lucide-react';
+import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { useCurrentUser } from '@/features/auth';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
-import { Button, Callout, Card, ComingSoon, PageHeader, SearchInput } from '@/shared/ui';
+import {
+  Button,
+  Callout,
+  Card,
+  ComingSoon,
+  ImportModal,
+  PageHeader,
+  SearchInput,
+} from '@/shared/ui';
 import { usePartiesQuery } from '../api/usePartiesQuery';
 import { usePartyDialogs } from '../hooks/usePartyDialogs';
+import {
+  PARTY_IMPORT_FIELDS,
+  PARTY_IMPORT_SYNONYMS,
+  PARTY_IMPORT_TEMPLATES,
+} from '../importConfig';
 import { partyPermissions } from '../permissions';
 import type { Party, PartyType } from '../types';
 import { DeletePartyDialog } from './DeletePartyDialog';
@@ -27,6 +41,7 @@ export function PartiesView({ type }: { type: PartyType }) {
   const q = useDebouncedValue(search.trim(), SEARCH_DEBOUNCE_MS);
   const query = usePartiesQuery(farmId, { type, q });
   const dialogs = usePartyDialogs();
+  const [isImportOpen, setIsImportOpen] = useState(false);
 
   const { canWrite: roleCanWrite, canDelete: roleCanDelete } = partyPermissions(role);
   // "All orchards" is view-only: parties belong to one orchard (REGISTRY_SPEC.md 2.6).
@@ -54,14 +69,20 @@ export function PartiesView({ type }: { type: PartyType }) {
         {...(total === undefined ? {} : { subtitle: t('registry.subtitle', { count: total }) })}
         actions={
           <>
-            {/* İmport / İxrac wait for the backend (owner answers Q11, Q17 a: visible, disabled). The prototype shows both
-                to every role and in «Bütün bağlar» (P:271-272, P:17125; gate G-15, G-20). */}
-            <ComingSoon className="*:flex-1">
-              <Button variant="secondary" disabled>
+            {/* «İmport» only where parties can be written: not for the Viewer, not in «Bütün bağlar» (owner Q161 b,
+                Q162 a; the prototype shows it everywhere, P:271-273, P:17125). */}
+            {canWrite && (
+              <Button
+                variant="secondary"
+                title={t('registry.importTitle')}
+                onClick={() => setIsImportOpen(true)}
+              >
                 <FileInput aria-hidden className="size-[15px]" />
                 {t('registry.import')}
               </Button>
-            </ComingSoon>
+            )}
+            {/* İxrac waits for the export slice IM2 (owner answers Q11, Q17 a: visible, disabled, AN-9); the prototype
+                shows it to every role and in «Bütün bağlar» (P:274-276, P:17125; gate G-15, G-20). */}
             <ComingSoon className="*:flex-1">
               <Button variant="secondary" disabled>
                 <FileOutput aria-hidden className="size-[15px]" />
@@ -129,6 +150,18 @@ export function PartiesView({ type }: { type: PartyType }) {
         onEdit={dialogs.openEdit}
         onDelete={dialogs.openDelete}
       />
+      {isImportOpen && (
+        <ImportModal
+          title={t('registry.importDialogTitle', { list: t(`registry.tabs.${type}`) })}
+          fields={PARTY_IMPORT_FIELDS[type].map((field) => ({
+            key: field,
+            label: t(`registry.importFields.${field}`),
+            synonyms: PARTY_IMPORT_SYNONYMS[field],
+          }))}
+          template={PARTY_IMPORT_TEMPLATES[type]}
+          onClose={() => setIsImportOpen(false)}
+        />
+      )}
       <DeletePartyDialog
         party={dialogs.state.kind === 'delete' ? dialogs.state.party : null}
         onOpenChange={(open) => !open && dialogs.close()}

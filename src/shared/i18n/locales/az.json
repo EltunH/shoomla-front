@@ -252,6 +252,16 @@
     },
     "cardEdit": "Redaktə",
     "import": "İmport",
+    "importTitle": "CSV faylından və ya Excel-dən yapışdırmaqla gətir",
+    "importDialogTitle": "İmport — {{list}}",
+    "importFields": {
+      "name": "Ad *",
+      "nov": "Növ",
+      "phone": "Telefon",
+      "addr": "Ünvan",
+      "voen": "VÖEN",
+      "note": "Qeyd"
+    },
     "export": "İxrac",
     "related": {
       "title": "Əlaqəli qeydlər — canlı",
@@ -3899,5 +3909,20 @@
     "done": "CSV yükləndi — Excel-də açılır",
     "failed": "Fayl hazırlanmadı — yenidən cəhd edin.",
     "counting": "Sətirlər sayılır…"
+  },
+  "importModal": {
+    "sub": "CSV faylı seçin və ya Excel-dən sütunları kopyalayıb yapışdırın; yazmazdan əvvəl hamısı yoxlanır",
+    "template": "Nümunə şablon (CSV)",
+    "textLabel": "Cədvəl mətni",
+    "placeholder": "Excel-dən cədvəli kopyalayıb BURA yapışdırın… (və ya aşağıdan CSV faylı seçin)",
+    "fileLabel": "CSV və ya Excel faylı",
+    "header": "İlk sətir başlıqdır",
+    "empty": "Hələ data yoxdur — yapışdırın və ya fayl seçin. Sütun sırası sərbəstdir: başlıqlara görə avto tanınır, «Nümunə şablon» düyməsi hazır CSV verir.",
+    "mapping": "SÜTUN UYĞUNLAŞDIRMA — avto təklif olunub, səhvdirsə düzəldin",
+    "none": "— yoxdur",
+    "column": "Sütun {{n}}",
+    "columnNamed": "Sütun {{n}} — {{name}}",
+    "save": "Yaz — {{count}} qeyd",
+    "xlsxError": "Excel faylı oxunmadı. Faylı yoxlayın və ya cədvəli kopyalayıb yapışdırın."
   }
 }

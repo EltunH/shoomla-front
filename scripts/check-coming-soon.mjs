@@ -24,7 +24,6 @@ const BASELINE = {
   'src/features/plantings/components/ParcelPlantingList.tsx': 1,
   'src/features/plantings/components/PlantingDrawer.tsx': 1,
   'src/features/plantings/components/PlantingKpis.tsx': 1,
-  'src/features/registry/components/PartiesView.tsx': 1,
 };
 
 function filesOf(dir) {

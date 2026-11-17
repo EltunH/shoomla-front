@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { canSee, useCurrentUser } from '@/features/auth';
 import { useTerm } from '@/features/farm-scope';
+import { saveText } from '@/shared/lib/saveText';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Callout, Drawer, ErrorState, Field, Select, toast } from '@/shared/ui';
 import {
@@ -13,18 +14,6 @@ import {
   type ExportQuery,
   type ExportType,
 } from '../api/exportsApi';
-
-/** Saves a text file the backend built (P:14280-14283: a Blob link clicked once). */
-function saveText(fileName: string, content: string) {
-  const url = URL.createObjectURL(new Blob([content], { type: 'text/csv;charset=utf-8' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = fileName;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 500);
-}
 
 type ExportDrawerProps = {
   initialType: ExportType;

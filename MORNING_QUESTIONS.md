@@ -1404,3 +1404,15 @@ proto|app [width]`).
 
 - Owner answers: Q160 b, Q161 b, Q162 a, Q163 b, Q164 a, Q165 b (not the default: a real landowner import / export),
   Q166 b (not the default: read .xlsx in the browser), Q167 a, Q168 a, Q169 a, Q170 b, Q171 .. Q179 a.
+
+### Q180 - IM1a: the text when an Excel file cannot be read
+
+- Added 2026-11-17 (slice IM1a, inventory registry-import-modal-im1a B-31). The prototype reads no `.xlsx` (Q166 b is
+  new), so a broken or non-Excel `.xlsx` has no prototype text. Built: toast «Excel faylı oxunmadı. Faylı yoxlayın və
+  ya cədvəli kopyalayıb yapışdırın.», the pasted text stays. Choices: a) keep it; b) your own text. Default: a.
+
+### Q181 - IM1a: the customers template has two «Hüquqi» samples
+
+- Added 2026-11-17 (slice IM1a, I-7, Q164 a + Q167 a). Your `2-musteriler.csv` rows «Araz Market ASC» and «Xaçmaz Meyvə
+  MMC» had «Pərakəndə» / «Topdan»; both are companies, so the shipped template says «Hüquqi» for both and has no
+  «Fiziki» sample. Choices: a) keep it; b) add a third row with a person and «Fiziki» (you give the name). Default: a.

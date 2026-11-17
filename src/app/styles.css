@@ -118,6 +118,8 @@
   --color-overlay-modal: rgb(15 23 42 / 0.5);
   /* The Əkmələr loss / replant / delete cards (P:6640, P:6698, P:6928). */
   --color-overlay-agri: rgb(15 23 42 / 0.44);
+  /* The import modal «S6» (P:4642). */
+  --color-overlay-import: rgb(15 23 42 / 0.42);
   --color-hairline: #eef2f7;
   --color-group-line: #e5eaf0;
   --radius-input: 10px;

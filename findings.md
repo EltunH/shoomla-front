@@ -179,3 +179,18 @@ says two).
 The «Hesabat ixracı» drawer sends two `GET /exports/preview` on open only under the Vite dev server; a React production
 build (with MSW, `vite build --mode development` + `vite preview`) sends one, and a type change sends one in both. Cause:
 StrictMode's development double mount (`src/main.tsx:29`). Not a bug; no change (F1c inventory «Double preview»).
+
+## 2026-11-17 - group IM: xlsx reader for Q166 b
+
+Owner Q166 b: the import file input also reads `.xlsx`. Pick `read-excel-file` (browser entry), loaded with a dynamic
+`import()` only when an `.xlsx` file is chosen, so the entry chunk and `bundle-budget.json` stay untouched. Not SheetJS
+`xlsx` from npm: its npm copy (0.18.5) carries CVE-2023-30533 (prototype pollution) and CVE-2024-22363 (ReDoS); the fixed
+builds are only on the SheetJS CDN (depscope / Snyk listings, promptfoo issue 6357, searched 2026-11-17). The exact
+version, its age (at least two weeks) and the measured chunk size are recorded by the IM1a build commit. Legacy `.xls`
+is not read (the file input accepts `.csv,text/csv,text/plain,.xlsx`: the prototype's list plus `.xlsx`).
+
+Built in IM1a (2026-11-17): `read-excel-file` 9.3.14 exact (published 2026-10-29, 19 days before), its browser entry
+`readSheet` behind `import()`; the chunk is 66.3 KB, 18.6 KB gzip, fetched only when an `.xlsx` is picked (live run
+`scripts/parity/s3-im/out/im1a-app-1280-sahib.txt` X1). Its dependency `worker-f` is pinned to 0.1.21 (2026-10-26) by
+`overrides` in package.json: the caret range would take 0.1.25, published the same day. Entry 226.5 / 230 KB gzip,
+total 814.2 / 820 KB after the build (bundle-budget.json unchanged; the total has 5.8 KB left).

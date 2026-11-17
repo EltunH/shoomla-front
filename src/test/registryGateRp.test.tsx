@@ -98,17 +98,19 @@ test('G-14: «Bütün bağlar» keeps the creation order across orchards (P:9789
   expect(rowNames().at(-1)).toBe('Sonra MMC · Quba Bağı');
 });
 
-test('G-15: «İmport» stays in the header in «Bütün bağlar» (P:2675-2681)', async () => {
+test('G-15, superseded by owner Q162 a (IM1a): no «İmport» in «Bütün bağlar»; «İxrac» stays (P:2675-2681)', async () => {
   signInAs('sahib@shoomla.az');
   allFarms();
   renderApp(ROUTES.registryTab('customers'));
   await screen.findByRole('table');
-  expect(screen.getByRole('button', { name: t('registry.import') })).toBeDisabled();
+  expect(screen.queryByRole('button', { name: t('registry.import') })).toBeNull();
+  expect(screen.getByRole('button', { name: t('registry.export') })).toBeDisabled();
 });
 
-test('G-20 (owner Q17 a): a Viewer also sees the disabled «İmport», as the prototype shows it to every role', async () => {
+test('G-20, superseded by owner Q161 b (IM1a): no «İmport» for a Viewer; «İxrac» stays (owner Q17 a)', async () => {
   signInAs('baxis@shoomla.az');
   renderApp(ROUTES.registryTab('customers'));
   await screen.findByRole('table');
-  expect(screen.getByRole('button', { name: t('registry.import') })).toBeDisabled();
+  expect(screen.queryByRole('button', { name: t('registry.import') })).toBeNull();
+  expect(screen.getByRole('button', { name: t('registry.export') })).toBeDisabled();
 });

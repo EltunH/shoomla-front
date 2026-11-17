@@ -27,6 +27,8 @@ const WIDTHS = {
   lot: 'max-w-[560px]',
   // Finance period lock (P:3331).
   lock: 'max-w-[540px]',
+  // The import modal «S6» (P:4643; with `grows` 880 from 960px up).
+  import: 'max-w-[720px]',
   // Tara «{type} — harada nə qədər» (P:3535).
   taraPlaces: 'max-w-[500px]',
   // Tara «Tara qəbzi — {id}» (P:6428).
@@ -64,12 +66,18 @@ type ModalProps = {
    * buttons on the right, no close button.
    */
   variant?: 'form' | 'confirm' | 'list' | 'card';
-  /** `85vh`: the cap of the field-work detail card (P:4501 `max-height:85vh`); `90vh` the Tara receipt form (P:6200). */
-  maxHeight?: '85vh' | '90vh';
+  /**
+   * `85vh`: the cap of the field-work detail card (P:4501 `max-height:85vh`); `88vh` the import modal (P:4643); `90vh`
+   * the Tara receipt form (P:6200).
+   */
+  maxHeight?: '85vh' | '88vh' | '90vh';
   /** Extra card classes, e.g. a card whose own side padding differs from the frame's 24px (Tara cards: 22px). */
   className?: string;
-  /** `agri`: the .44 overlay of the Əkmələr loss, replant and delete cards (P:6640, P:6698, P:6928). */
-  overlay?: 'agri';
+  /**
+   * `agri`: the .44 overlay of the Əkmələr loss, replant and delete cards (P:6640, P:6698, P:6928); `import`: the .42
+   * of the import modal (P:4642).
+   */
+  overlay?: 'agri' | 'import';
   /** false: Escape and an outside click keep it open; the close button and the footer still close it (P:4050). */
   dismissible?: boolean;
   /**
@@ -119,7 +127,9 @@ export function Modal({
               ? 'bg-overlay p-4'
               : overlay === 'agri'
                 ? 'bg-overlay-agri p-5'
-                : 'bg-overlay-modal p-5',
+                : overlay === 'import'
+                  ? 'bg-overlay-import p-5'
+                  : 'bg-overlay-modal p-5',
           )}
         >
           <Dialog.Content
@@ -147,9 +157,11 @@ export function Modal({
                 : cn(
                     maxHeight === '85vh'
                       ? 'max-h-[85vh]'
-                      : maxHeight === '90vh'
-                        ? 'max-h-[90vh]'
-                        : 'max-h-[calc(100vh-40px)]',
+                      : maxHeight === '88vh'
+                        ? 'max-h-[88vh]'
+                        : maxHeight === '90vh'
+                          ? 'max-h-[90vh]'
+                          : 'max-h-[calc(100vh-40px)]',
                     // The sectioned card keeps the card frame: 16px top / bottom, from 960 px 26px 34px (P:37-39, P:56).
                     sections
                       ? 'overflow-hidden py-4 lg:px-[34px] lg:py-[26px]'

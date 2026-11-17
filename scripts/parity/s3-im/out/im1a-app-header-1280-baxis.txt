@@ -1,0 +1,3 @@
+H customers: {"title":"Müştərilər","sub":["Müştərilər","","Reyestr · 4 qeyd"],"btns":["İxrac 1167,98 83x34 rgb(255, 255, 255) rgb(148, 163, 184) 13px/600 disabled=true wrapTitle=«Tezliklə»"],"banners":[]}
+H suppliers: {"title":"Təchizatçılar","sub":["Təchizatçılar","","Reyestr · 3 qeyd"],"btns":["İxrac 1167,98 83x34 rgb(255, 255, 255) rgb(148, 163, 184) 13px/600 disabled=true wrapTitle=«Tezliklə»"],"banners":[]}
+H landowners: {"title":"Torpaq sahibləri","sub":["Torpaq sahibləri","","Reyestr · 1 qeyd"],"btns":["İxrac 1167,98 83x34 rgb(255, 255, 255) rgb(148, 163, 184) 13px/600 disabled=true wrapTitle=«Tezliklə»"],"banners":[]}
