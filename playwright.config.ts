@@ -1,3 +1,5 @@
+/// <reference types="node" />
+// tsconfig.node.json loads the node types, but a single-file lint (lint-staged) resolves tsconfig.json, which has none.
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 5173;
@@ -6,6 +8,8 @@ const PORT = 5173;
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
+  // The default (half the cores, 8 here) timed out 8 clicks under load (Docker Desktop on, session 35); 4 ran 42/42.
+  workers: 4,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   reporter: 'list',
