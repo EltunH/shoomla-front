@@ -1,0 +1,4 @@
+A0 url: "http://localhost:5173/field-work"
+A1 header buttons: ["İmport 1064,100 93x34 disabled=true title= wrapTitle=Tezliklə wrapText=","İxrac 1167,100 83x34 disabled=false title=Bu tabın hesabatını CSV kimi çıxar wrapTitle= wrapText="]
+A2 dialog after click: 0
+A3 tooltip text: []

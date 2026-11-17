@@ -1,0 +1,2 @@
+farm: "Quba Bağı"
+nav: "Sahə işləri absent for muhasib"

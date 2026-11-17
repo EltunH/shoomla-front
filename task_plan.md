@@ -651,6 +651,16 @@ registry-detail-rp1.md`, `registry-delete-rp2.md`, `registry-allfarms-rp3.md`, l
        Step 1 (inventories + prototype live runs `scripts/parity/s3-f2/out/`): Status: complete (session 33, eight drafts,
        F2g split into f2g1 / f2g2, 154 rows, no row errors). Step 2 question file `docs/questions/term-f2.md` (Q146 .. Q159 + Q145):
        answered 2026-11-16 (Q147 b, Q152 b, the rest default). Step 3 build: complete 2026-11-16 (F2a `4f1c036`, F2b `e75e595`, F2c `1b86a3b`, F2d `8cfecbc`, F2e `6a270c2`, F2f `5408d18`, F2g1 `d38a81c`, F2g2 `5d44db0`). Step 4: complete 2026-11-16 (e2e 42/42 by hand; gate `docs/inventory/gates/term-f2.md` round 1 fail 33 min, fixes `e066c18`, round 2 pass 13 min, closing `bfe906a`; push verify 1584/1584, e2e 42/42; wiki ingest). Group F2 COMPLETE; next group: owner picks (import trio AR-16 / M-04 / FW-14, or Q139 a finance mock scope).
+   - Next group (owner 2026-11-17 session 36, import trio over Q139 a): IM, the shared import modal («S6», map
+     `wiki/prototype/Registry Import Logic.md`) on the mock (owner N2 a registry, N6 a old-record imports; templates
+     `sources/import-sablonlar/`). App registry has only the party tabs (customers, suppliers, landowners). Slices, one
+     draft each in `docs/inventory/drafts/`: IM1a registry import modal frame, paste / file / template / header switch /
+     mapping `registry-import-modal-im1a.md`; IM1b registry dry-run preview + save, «Bütün bağlar», roles
+     `registry-import-save-im1b.md`; IM2 registry «İxrac» CSV `registry-export-im2.md`; IM3 materials opening-stock import
+     `anb` (M-04) `materials-import-anb-im3.md`; IM4 field-work journal import `fwj` (FW-14) `fieldwork-import-fwj-im4.md`.
+     Live runs `scripts/parity/s3-im/out/`. Pre-step: `73ed771` e2e workers 4 + single-file lint fix (e2e 42/42).
+     Step 1 (inventories + prototype live runs): Status: complete (session 36, five drafts, 115 element rows, 159
+     behaviour rows). Step 2 question file `docs/questions/import-im.md` (Q160 .. Q179): waiting for the owner.
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 

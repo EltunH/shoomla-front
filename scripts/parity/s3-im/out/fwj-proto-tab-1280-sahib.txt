@@ -1,0 +1,6 @@
+farm: "Quba Bağı"
+H1 header buttons: ["İmport 925,100 93x34 title=CSV faylından və ya Excel-dən yapışdırmaqla gətir","İxrac 1028,100 83x34 title=Bu tabın hesabatını CSV kimi çıxar","Yeni iş qeydi 1121,100 129x34 title="]
+H2 stored before: {"n":56,"imp":0}
+T1 header on: preview: {"counts":"0 yeni · 0 yeniləmə · 0 baza (keçilir) · 0 dəyişiksiz · 1 xəta","rows":["2 XƏTA — tarix formatı: GG.AA.İİİİ və ya İİİİ-AA-GG"],"shown":1}
+T2 header off mapping: ["Tarix * = Sütun 1","İş növü * = Sütun 2","Kvartal = Sütun 3","Briqada/kateqoriya = Sütun 4","İşçi sayı = Sütun 5","Fakt (kəmiyyət) = Sütun 6","Qeyd = Sütun 7","options: — yoxdur | Sütun 1 | Sütun 2 | Sütun 3 | Sütun 4 | Sütun 5 | Sütun 6 | Sütun 7"]
+T2 header off preview: {"counts":"2 yeni · 0 yeniləmə · 0 baza (keçilir) · 0 dəyişiksiz · 0 xəta","rows":["1 YENİ 20.08.2026 · Ot biçini · Alma bağı · 2-ci kvartal · Daimi briqada · 3 · 12 · qeyd","2 YENİ 21.08.2026 · Budama"],"shown":2}

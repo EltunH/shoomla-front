@@ -1,0 +1,70 @@
+farm: "QA-SEZON"
+H1 header buttons: ["İmport 1064,100 93x34 title=CSV faylından və ya Excel-dən yapışdırmaqla gətir","İxrac 1167,100 83x34 title=Bu tabın hesabatını CSV kimi çıxar"]
+H2 stored before: {"n":56,"imp":0}
+S1 preview: {"counts":"0 yeni · 0 yeniləmə · 0 baza (keçilir) · 0 dəyişiksiz · 1 xəta","rows":["2 XƏTA 20.08.2026 · Ot biçini · Alma bağı · 2-ci kvartal · Daimi briqada · 3 · 12 · köhnə dəftərd — bağlı dövrdədir — kilidi açıb import edin"],"shown":1}
+S2 toasts / modal open: [[],true]
+S3 stored after: {"n":56,"impNew":0}
+S3 records: []
+S4 audit top: [{"who":"QA-S Baxış Nigar","module":"Giriş","action":"giriş etdi","diff":"qa-baxis@qa.az","when":"17.11.2026 16:58","rol":"QA-S Baxış"},{"who":"Elçin Şəfa","module":"Giriş","action":"giriş etdi","diff":"sahib@agroshefa.az","when":"03.11.2026 12:51","rol":"Sahib"}]
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByText('Təmizlə', { exact: true }).first()[22m
+[2m    - locator resolved to <button data-dc-tpl="1189" class="agri-ghost">…</button>[22m
+[2m  - attempting click action[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is visible, enabled and stable[22m
+[2m      - scrolling into view if needed[22m
+[2m      - done scrolling[22m
+[2m      - <textarea rows="5" data-dc-tpl="5341" placeholder="Excel-dən cədvəli kopyalayıb BURA yapışdırın… (və ya aşağıdan CSV faylı seçin)">Tarix;İş növü;Kvartal;Briqada;Say;Fakt;Qeyd↵20.08…</textarea> from <div data-dc-tpl="5331">…</div> subtree intercepts pointer events[22m
+[2m    - retrying click action[22m
+[2m    - waiting 20ms[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is visible, enabled and stable[22m
+[2m      - scrolling into view if needed[22m
+[2m      - done scrolling[22m
+[2m      - <textarea rows="5" data-dc-tpl="5341" placeholder="Excel-dən cədvəli kopyalayıb BURA yapışdırın… (və ya aşağıdan CSV faylı seçin)">Tarix;İş növü;Kvartal;Briqada;Say;Fakt;Qeyd↵20.08…</textarea> from <div data-dc-tpl="5331">…</div> subtree intercepts pointer events[22m
+[2m    - retrying click action[22m
+[2m      - waiting 100ms[22m
+[2m    57 × waiting for element to be visible, enabled and stable[22m
+[2m       - element is visible, enabled and stable[22m
+[2m       - scrolling into view if needed[22m
+[2m       - done scrolling[22m
+[2m       - <textarea rows="5" data-dc-tpl="5341" placeholder="Excel-dən cədvəli kopyalayıb BURA yapışdırın… (və ya aşağıdan CSV faylı seçin)">Tarix;İş növü;Kvartal;Briqada;Say;Fakt;Qeyd↵20.08…</textarea> from <div data-dc-tpl="5331">…</div> subtree intercepts pointer events[22m
+[2m     - retrying click action[22m
+[2m       - waiting 500ms[22m
+
+    at C:\Users\user\Desktop\Shoomla Front\scripts\parity\s3-im\fwj-proto.mjs:157:50 {
+  log: [
+    "  - waiting for getByText('Təmizlə', { exact: true }).first()",
+    '    - locator resolved to <button data-dc-tpl="1189" class="agri-ghost">…</button>',
+    '  - attempting click action',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is visible, enabled and stable',
+    '      - scrolling into view if needed',
+    '      - done scrolling',
+    '      - <textarea rows="5" data-dc-tpl="5341" placeholder="Excel-dən cədvəli kopyalayıb BURA yapışdırın… (və ya aşağıdan CSV faylı seçin)">Tarix;İş növü;Kvartal;Briqada;Say;Fakt;Qeyd↵20.08…</textarea> from <div data-dc-tpl="5331">…</div> subtree intercepts pointer events',
+    '    - retrying click action',
+    '    - waiting 20ms',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is visible, enabled and stable',
+    '      - scrolling into view if needed',
+    '      - done scrolling',
+    '      - <textarea rows="5" data-dc-tpl="5341" placeholder="Excel-dən cədvəli kopyalayıb BURA yapışdırın… (və ya aşağıdan CSV faylı seçin)">Tarix;İş növü;Kvartal;Briqada;Say;Fakt;Qeyd↵20.08…</textarea> from <div data-dc-tpl="5331">…</div> subtree intercepts pointer events',
+    '    - retrying click action',
+    '      - waiting 100ms',
+    '    57 × waiting for element to be visible, enabled and stable',
+    '       - element is visible, enabled and stable',
+    '       - scrolling into view if needed',
+    '       - done scrolling',
+    '       - <textarea rows="5" data-dc-tpl="5341" placeholder="Excel-dən cədvəli kopyalayıb BURA yapışdırın… (və ya aşağıdan CSV faylı seçin)">Tarix;İş növü;Kvartal;Briqada;Say;Fakt;Qeyd↵20.08…</textarea> from <div data-dc-tpl="5331">…</div> subtree intercepts pointer events',
+    '     - retrying click action',
+    '       - waiting 500ms'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.0

@@ -1,0 +1,10 @@
+farm: "Quba Bağı"
+H1 header buttons: ["İmport 925,100 93x34 title=CSV faylından və ya Excel-dən yapışdırmaqla gətir","İxrac 1028,100 83x34 title=Bu tabın hesabatını CSV kimi çıxar","Yeni iş qeydi 1121,100 129x34 title="]
+H2 stored before: {"n":56,"imp":0}
+S1 preview: {"counts":"1 yeni · 0 yeniləmə · 0 baza (keçilir) · 0 dəyişiksiz · 0 xəta","rows":["2 YENİ 20.08.2026 · Ot biçini · Alma bağı · 2-ci kvartal · Daimi briqada · 3 · 12 · köhnə dəftərd"],"shown":1}
+S2 toasts / modal open: [["✓\nİmport: 1 yeni, 0 yeniləndi\n×"],false]
+S3 stored after: {"n":57,"impNew":1}
+S3 records: [{"id":"imp1794919897985-0","docNo":"Sİ-096","date":"20.08.2026","farm":"f1","block":"Alma bağı · 2-ci kvartal","type":"Ot biçini","crew":"Daimi briqada 3 nəfər","pay":[[3,0]],"workers":[{"who":"Daimi briqada","count":3,"rate":0,"monthly":false}],"plan":"—","planQty":null,"planUnit":"cərgə","actual":"12 cərgə · köhnə dəftərdən köçürülüb","actualQty":12,"status":"tamamlandı","diff":"—","imp":1}]
+S4 audit top: [{"who":"Rəşad Hüseynov","module":"Sahə işləri","action":"import","diff":"Sahə işləri jurnalı — «köhnə qeyd» kimi — CSV/paste: 1 yeni · 0 yeniləndi · 0 baza-keçildi · 0 dəyişiksiz · 0 xəta","when":"17.11.2026 16:51","rol":"Operator (briqadir)"},{"who":"Rəşad Hüseynov","module":"Giriş","action":"giriş etdi","diff":"resad@agroshefa.az","when":"17.11.2026 16:51","rol":"Operator (briqadir)"}]
+S5 journal rows Sİ-09*: ["20.08.2026 Sİ-096 Ot biçini Alma bağı · 2-ci kvartal Daimi briqada 3 nəfər 0 ₼ 3×0 ₼ — 12 cərgə · köhnə dəftərdən köçürülüb tamamlandı"]
+S6 journal count: "1 / 30 qeyd"

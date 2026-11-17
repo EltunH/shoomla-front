@@ -1,0 +1,26 @@
+A sahib@shoomla.az url: "/materials"
+A sahib@shoomla.az header Anbar: [["İxrac",1084,98,83,34,false,"Bu tabın hesabatını CSV kimi çıxar"],["Alış",1177,98,73,34,false,""],["Anbar",267,155,69,31,false,""],["Tara",336,155,59,31,false,""],["İnventar\n15 qeyd · Alət, ehtiyat hissə, trellis, suvarma\n—",266,201,237,96,false,""],["Gübrə-dərman\n4 qeyd · Gübrə, pestisid, herbisid (PHI)\n467,50 ₼",515,201,237,96,false,""],["Ting\n1 qeyd · Əkin materialı\n600 ₼",764,201,237,96,false,""],["Texnika\n1 maşın · Özügedən — reyestrə keçid\n38 000 ₼",1013,201,237,96,false,""]]
+A sahib@shoomla.az import text anywhere: 0
+A sahib@shoomla.az header Tara: [["İxrac",1014,98,83,34,false,"Bu tabın hesabatını CSV kimi çıxar"],["Yeni tara qəbzi",1107,98,143,34,false,""],["Anbar",267,156,69,31,false,""],["Tara",336,156,59,31,false,""],["Sayım",1043,154,87,35,false,""],["Tara növü",1140,154,110,35,false,""]]
+A menecer@shoomla.az url: "/materials"
+A menecer@shoomla.az header Anbar: [["İxrac",1084,98,83,34,false,"Bu tabın hesabatını CSV kimi çıxar"],["Alış",1177,98,73,34,false,""],["Anbar",267,155,69,31,false,""],["Tara",336,155,59,31,false,""],["İnventar\n15 qeyd · Alət, ehtiyat hissə, trellis, suvarma\n—",266,201,237,96,false,""],["Gübrə-dərman\n4 qeyd · Gübrə, pestisid, herbisid (PHI)\n467,50 ₼",515,201,237,96,false,""],["Ting\n1 qeyd · Əkin materialı\n600 ₼",764,201,237,96,false,""],["Texnika\n1 maşın · Özügedən — reyestrə keçid\n38 000 ₼",1013,201,237,96,false,""]]
+A menecer@shoomla.az import text anywhere: 0
+A menecer@shoomla.az header Tara: [["İxrac",1014,98,83,34,false,"Bu tabın hesabatını CSV kimi çıxar"],["Yeni tara qəbzi",1107,98,143,34,false,""],["Anbar",267,156,69,31,false,""],["Tara",336,156,59,31,false,""],["Sayım",1043,154,87,35,false,""],["Tara növü",1140,154,110,35,false,""]]
+A muhasib@shoomla.az url: "/materials"
+A muhasib@shoomla.az header Anbar: [["İxrac",1167,98,83,34,false,"Bu tabın hesabatını CSV kimi çıxar"],["Anbar",267,210,69,31,false,""],["Tara",336,210,59,31,false,""]]
+A muhasib@shoomla.az import text anywhere: 0
+A muhasib@shoomla.az header Tara: [["İxrac",1167,98,83,34,false,"Bu tabın hesabatını CSV kimi çıxar"],["Anbar",267,210,69,31,false,""],["Tara",336,210,59,31,false,""]]
+A baxis@shoomla.az url: "/materials"
+A baxis@shoomla.az header Anbar: [["İxrac",1167,98,83,34,false,"Bu tabın hesabatını CSV kimi çıxar"],["Anbar",267,210,69,31,false,""],["Tara",336,210,59,31,false,""]]
+A baxis@shoomla.az import text anywhere: 0
+A baxis@shoomla.az header Tara: []
+A operator@shoomla.az url: "/materials"
+A operator@shoomla.az header Anbar: [["İxrac",1167,98,83,34,false,"Bu tabın hesabatını CSV kimi çıxar"],["Anbar",267,210,69,31,false,""],["Tara",336,210,59,31,false,""]]
+A operator@shoomla.az import text anywhere: 0
+A operator@shoomla.az header Tara: [["İxrac",1167,98,83,34,false,"Bu tabın hesabatını CSV kimi çıxar"],["Anbar",267,210,69,31,false,""],["Tara",336,210,59,31,false,""]]
+A aqronom@shoomla.az url: "/orchards"
+A teskilat@shoomla.az url: "/materials"
+A teskilat@shoomla.az header Anbar: [["İxrac",1084,98,83,34,false,"Bu tabın hesabatını CSV kimi çıxar"],["Alış",1177,98,73,34,false,""],["Anbar",267,155,69,31,false,""],["Tara",336,155,59,31,false,""],["İnventar\n2 qeyd · Alət, ehtiyat hissə, trellis, suvarma\n—",266,201,237,96,false,""],["Gübrə-dərman\n1 qeyd · Gübrə, pestisid, herbisid (PHI)\n—",515,201,237,96,false,""],["Ting\n0 qeyd · Əkin materialı\n—",764,201,237,96,false,""],["Texnika\n0 maşın · Özügedən — reyestrə keçid\n0 ₼",1013,201,237,96,false,""]]
+A teskilat@shoomla.az import text anywhere: 0
+A teskilat@shoomla.az header Tara: [["İxrac",1014,98,83,34,false,"Bu tabın hesabatını CSV kimi çıxar"],["Yeni tara qəbzi",1107,98,143,34,false,""],["Anbar",267,156,69,31,false,""],["Tara",336,156,59,31,false,""],["Sayım",1043,154,87,35,false,""],["Tara növü",1140,154,110,35,false,""]]
+A teskilat Bütün bağlar header: [["İxrac",1167,98,83,34,false,"Bu tabın hesabatını CSV kimi çıxar"],["Anbar",267,155,69,31,false,""],["Tara",336,155,59,31,false,""]]

@@ -1,0 +1,11 @@
+O qa-baxis@qa.az nav materials: true
+O qa-baxis@qa.az header: [["İmport",1064,98,93,34,"rgb(226, 232, 240)","rgb(51, 65, 85)","13px","600","8px 14px","CSV faylından və ya Excel-dən yapışdırmaqla gətir"],["İxrac",1167,98,83,34,"rgb(226, 232, 240)","rgb(51, 65, 85)","13px","600","8px 14px","Bu tabın hesabatını CSV kimi çıxar"]]
+O qa-baxis@qa.az preview (QA-SEZON): {"rows":["2 YENİ Parsinka (stolba) · 10","3 YENİ QA-S Bel · 2"],"sels":[["Material *","0",["— yoxdur","Sütun 1 — Material","Sütun 2 — Miqdar"]],["Miqdar *","1",["— yoxdur","Sütun 1 — Material","Sütun 2 — Miqdar"]],["Qiymət (₼/vahid)","-1",["— yoxdur","Sütun 1 — Material","Sütun 2 — Miqdar"]],["Qeyd","-1",["— yoxdur","Sütun 1 — Material","Sütun 2 — Miqdar"]]]}
+O qa-baxis@qa.az save: {"toasts":["!\nRolunuz bu modulda YALNIZ BAXIR — dəyişiklik yazılmadı.\n×"],"open":false,"imp":[0,0],"audit":{"who":"QA-S Baxış Nigar","module":"Materiallar & Anbar","action":"rədd edildi","diff":"YALNIZ BAXIR rejimində yazı cəhdi — bloklandı","when":"17.11.2026 16:52","rol":"QA-S Baxış"}}
+O qa-operator@qa.az nav materials: true
+O qa-operator@qa.az header: [["İxrac",1167,98,83,34,"rgb(226, 232, 240)","rgb(51, 65, 85)","13px","600","8px 14px","Bu tabın hesabatını CSV kimi çıxar"]]
+O qa-muhasib@qa.az nav materials: false
+O qa-aqronom@qa.az nav materials: false
+O kamran@agroshefa.az nav materials: true
+O kamran@agroshefa.az header: [["İxrac",1167,98,83,34,"rgb(226, 232, 240)","rgb(51, 65, 85)","13px","600","8px 14px","Bu tabın hesabatını CSV kimi çıxar"]]
+O test@agroshefa.az nav materials: false

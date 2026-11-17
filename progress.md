@@ -53,6 +53,14 @@
 
 ## RESUME HERE (next session)
 
+SESSION 36 (2026-11-17, in progress): clean-up `73ed771` (Playwright `workers: 4`; `/// <reference types="node" />` in
+`playwright.config.ts`, because a single-file lint resolves `tsconfig.json`, which has no node types; e2e 42/42 in 1.9
+min with Docker Desktop on). Merged branch `fix/security-audit-2026-11-17` deleted. Owner picked the import trio (group
+IM, slices in `task_plan.md`); owner: Apple Notes sync starts tomorrow. Step 1 done: five drafts in
+`docs/inventory/drafts/` (registry-import-modal-im1a, registry-import-save-im1b, registry-export-im2,
+materials-import-anb-im3, fieldwork-import-fwj-im4), live runs `scripts/parity/s3-im/out/`. Step 2: question file
+`docs/questions/import-im.md` (Q160 .. Q179), waiting for the owner; next: read the answers, then build IM1a first.
+
 SESSION 35 END (2026-11-17): SECURITY AUDIT + FIXES, merged into feat/finance-17i. Not a slice: owner-requested
 audits with the `security-audit` skill. Run-1 quick (9 agents, ~880k tokens, 20 min) and run-2 deep (26/30 agents, ~4.1M
 tokens, ~50 min). Run-2 used a Docker sandbox, so its records could be confirmed by running code. Artifacts live outside

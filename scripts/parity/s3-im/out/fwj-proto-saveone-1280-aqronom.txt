@@ -1,0 +1,10 @@
+farm: "could not pick Quba Bağı"
+H1 header buttons: ["İmport 1064,100 93x34 title=CSV faylından və ya Excel-dən yapışdırmaqla gətir","İxrac 1167,100 83x34 title=Bu tabın hesabatını CSV kimi çıxar"]
+H2 stored before: {"n":56,"imp":0}
+S1 preview: {"counts":"1 yeni · 0 yeniləmə · 0 baza (keçilir) · 0 dəyişiksiz · 0 xəta","rows":["2 YENİ 20.08.2026 · Ot biçini · Alma bağı · 2-ci kvartal · Daimi briqada · 3 · 12 · köhnə dəftərd"],"shown":1}
+S2 toasts / modal open: [["!\nRolunuz bu modulda YALNIZ BAXIR — dəyişiklik yazılmadı.\n×"],false]
+S3 stored after: {"n":56,"impNew":0}
+S3 records: []
+S4 audit top: [{"who":"Zaur Əliyev","module":"Sahə işləri","action":"rədd edildi","diff":"YALNIZ BAXIR rejimində yazı cəhdi — bloklandı","when":"17.11.2026 16:51","rol":"Aqronom"},{"who":"Zaur Əliyev","module":"Giriş","action":"giriş etdi","diff":"aqronom@agroshefa.az","when":"17.11.2026 16:50","rol":"Aqronom"}]
+S5 journal rows Sİ-09*: []
+S6 journal count: "0 / 29 qeyd"
