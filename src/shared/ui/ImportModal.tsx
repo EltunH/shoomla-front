@@ -113,8 +113,11 @@ export function ImportModal<E extends ImportRowError>({
     })),
   );
   const settled = useDebouncedValue(payload, DRY_RUN_DEBOUNCE_MS);
+  // A failed dry run is tried again on the next input, the same text too (gate IM G-6): the attempt joins the key.
+  const [attempt, setAttempt] = useState(0);
+  const settledAttempt = useDebouncedValue(attempt, DRY_RUN_DEBOUNCE_MS);
   const preview = useQuery({
-    queryKey: [...dryRunKey, settled],
+    queryKey: [...dryRunKey, settled, settledAttempt],
     queryFn: ({ signal }) => dryRun(JSON.parse(settled) as ImportRowInput[], signal),
     enabled: settled !== '[]',
     placeholderData: keepPreviousData,
@@ -124,7 +127,8 @@ export function ImportModal<E extends ImportRowError>({
   const shown = hasRows ? preview.data : undefined;
   const isCurrent =
     settled === payload && preview.isSuccess && !preview.isPlaceholderData && !preview.isFetching;
-  const writable = shown?.counts.writable ?? 0;
+  // «Yaz» counts only the answer for the current text: 0 and grey until it arrives (P:17133-17134, gate IM G-7).
+  const writable = isCurrent ? (shown?.counts.writable ?? 0) : 0;
   // Every error row or one of the first 40, at most 60 (P:9568).
   const listed = (shown?.rows ?? [])
     .filter((row, index) => row.status === 'ERROR' || index < 40)
@@ -213,8 +217,10 @@ export function ImportModal<E extends ImportRowError>({
           {/* N = the backend's `writable` (P:9522): 0 with any error row (owner Q160 b) and before its answer. */}
           <Button
             size="lg"
-            disabled={!isCurrent || writable === 0}
+            disabled={writable === 0}
             loading={inFlight.pending}
+            // Grey or green at once, as the prototype's synchronous count (gate IM G-7): no colour fade.
+            className="transition-none"
             onClick={saveRows}
           >
             {t('importModal.save', { count: writable })}
@@ -228,6 +234,9 @@ export function ImportModal<E extends ImportRowError>({
           rows={5}
           value={raw}
           onChange={(event) => setText(event.target.value)}
+          onInput={() => {
+            if (preview.isError) setAttempt((count) => count + 1);
+          }}
           aria-label={t('importModal.textLabel')}
           placeholder={t('importModal.placeholder')}
           // The box takes the first focus with a mouse or trackpad only: a touch screen opens no keyboard (owner Q96 b).

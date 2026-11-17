@@ -285,6 +285,8 @@ export const workEntrySchema = z.object({
   createdAt: z.string(),
   /** A journal import line («köhnə qeyd», S3 IM4): completed, no plan, no money, stock or attendance (AN-201). */
   imported: z.boolean().optional(),
+  /** An imported line's crew as its file names it, with the head count and no wage (P:9553, owner Q191 a; AN-201). */
+  importedCrew: z.object({ name: z.string(), headcount: z.number().int() }).nullable().optional(),
   /**
    * «Səhər yazan» / «Tamamlayan» of the detail (P:15262-15266): who wrote the plan and who completed it, with the
    * server time; null when unknown (legacy, import) or not completed. NOT IN BACKEND YET (AN-162, inferred).

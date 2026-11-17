@@ -751,6 +751,8 @@ export function workCsvRows(farms: readonly { id: string; name: string }[], isOn
       ? (FARM_SETTINGS[farms[0].id]?.terminologyL2 ?? az('farm.terms.level2'))
       : az('farm.terms.level2');
   const parcelText = (entry: WorkEntry) => {
+    // An imported line without a kvartal: «—» as the journal (`block:(o.vals.kv||'—')` P:9552; gate IM G-1, Q173 a).
+    if (entry.parcelId === null) return '—';
     const term = FARM_SETTINGS[entry.farmId]?.terminologyL2 ?? az('farm.terms.level2');
     const parcel = db.parcels.find((item) => item.id === entry.parcelId);
     const position = parcel ? parcel.position : entry.parcelNo;
@@ -782,7 +784,8 @@ export function workCsvRows(farms: readonly { id: string; name: string }[], isOn
         farms.find((farm) => farm.id === entry.farmId)?.name ?? '',
         parcelText(entry),
         task?.name ?? '',
-        entry.planText,
+        // An imported line stores «—» for the plan and for no crew (`plan:'—'`, `crew:'—'` P:9553-9554; gate IM G-2).
+        entry.imported ? '—' : entry.planText,
         entry.status === 'PENDING'
           ? ''
           : // The prototype stores the typed text with plain spaces (P:15240).
@@ -790,7 +793,7 @@ export function workCsvRows(farms: readonly { id: string; name: string }[], isOn
         az(`fieldWork.status.${entry.status}`),
         // The one stored crew text, as the «KİM» record cell (`w.crew`, P:14249; gate G-10); a line with no crew
         // (an observation) writes none (`w.crew||''`).
-        entryCrewText(entry),
+        entryCrewText(entry) || (entry.imported ? '—' : ''),
       ];
     });
   return [['Sənəd', 'Tarix', 'Bağ', headTerm, 'İş', 'Plan', 'Fakt', 'Status', 'Briqada'], ...body];
@@ -842,34 +845,48 @@ const foldTask = (name: string) =>
 
 /**
  * The journal import dry run (AN-201, prototype rules P:9452-9475 in their order, owner answers Q160 b, Q163 b,
- * Q173 .. Q179 a): date format, a real day in 2000-2100, a closed period of the orchard (the lock day closed); a filled
- * «İşçi sayı» / «Fakt» that is not a whole-cell number, a head count that is not whole; a task shorter than 2, a task not
- * in the orchard's catalogue (exact, else the folded name; an observation task counts and keeps no quantity); a filled
- * kvartal that is not one of the orchard's (full name or label, its own term, Azerbaijani case) or fits two; the same
- * date, task, kvartal and quantity earlier in the file; a line of the orchard with them (cancelled ones aside) =
- * skipped; else new. The values are the catalogue task, the kvartal's full name and the normalised numbers.
+ * Q173 .. Q179 a, Q196 b): date format, a real day in 2000-2100, a closed period of the orchard (the lock day closed);
+ * a filled «İşçi sayı» / «Fakt» that is not a whole-cell number, a head count that is not whole; a task shorter than
+ * 2, a task not in the orchard's catalogue (exact, else the folded name; an observation task counts and keeps no
+ * quantity); a filled kvartal that is not one of the orchard's (full name or label, any one word where the term goes,
+ * Azerbaijani case) or fits two; the same date, task, kvartal and quantity earlier in the file; a line of the orchard
+ * with them (cancelled ones aside) = skipped; else new. The values are the catalogue task, the kvartal's full name and the normalised numbers.
  */
 function planJournalImport({ farmId, rows }: ImportBody) {
   const az = i18n.getFixedT('az');
   const term = (
     FARM_SETTINGS[farmId]?.terminologyL2?.trim() || az('farm.terms.level2')
   ).toLocaleLowerCase('az');
+  const fold = (text: string) => text.toLocaleLowerCase('az');
   const tasks = TASK_TYPES.filter((item) => item.farmId === farmId && item.active);
   const parcels = db.parcels
     .filter((item) => item.farmId === farmId && item.status === 'ACTIVE')
     .map((parcel) => {
-      const label =
-        parcel.position === null
-          ? term
-          : az('land.parcelLabel', {
-              ordinal: formatOrdinalAz(parcel.position),
-              n: parcel.position,
-              term,
-            });
       const product = PRODUCTS.find((item) => item.id === parcel.productId)?.name ?? '';
-      return { parcel, label, name: az('fieldWork.parcelName', { product, label }) };
+      const spelled = (word: string) => {
+        const label =
+          parcel.position === null
+            ? word
+            : az('land.parcelLabel', {
+                ordinal: formatOrdinalAz(parcel.position),
+                n: parcel.position,
+                term: word,
+              });
+        return { label, name: az('fieldWork.parcelName', { product, label }) };
+      };
+      const own = spelled(term);
+      // Owner Q196 b (wider): the word where the term goes is not checked (the orchard's own, «kvartal», «parsel» or any
+      // one word): the place is its product and number, «{product} bağı · {n}-ci …» or «{n}-ci …».
+      const bare = spelled('');
+      const prefixes = [bare.name, ...(parcel.position === null ? [] : [bare.label])].map(fold);
+      const fits = (cell: string) =>
+        [own.label, own.name].some((spelling) => fold(spelling) === fold(cell)) ||
+        prefixes.some(
+          (prefix) =>
+            fold(cell).startsWith(prefix) && /^\S+$/u.test(fold(cell).slice(prefix.length)),
+        );
+      return { parcel, ...own, fits };
     });
-  const same = (a: string, b: string) => a.toLocaleLowerCase('az') === b.toLocaleLowerCase('az');
   const seen = new Set<string>();
   const planned = rows.map((row) => {
     const [dateRaw, taskRaw, kvRaw, who, countCell, qtyCell, note] = [
@@ -895,9 +912,7 @@ function planJournalImport({ farmId, rows }: ImportBody) {
     const task =
       tasks.find((item) => item.name === taskRaw) ??
       tasks.find((item) => foldTask(item.name) === foldTask(taskRaw));
-    const matches = kvRaw
-      ? parcels.filter((item) => same(item.name, kvRaw) || same(item.label, kvRaw))
-      : [];
+    const matches = kvRaw ? parcels.filter((item) => item.fits(kvRaw)) : [];
     const parcel = matches.length === 1 ? matches[0] : undefined;
     // Owner Q175 a: an observation keeps no quantity.
     const isObservation = task?.unit === null;
@@ -954,6 +969,8 @@ function planJournalImport({ farmId, rows }: ImportBody) {
         parcel: parcel?.parcel,
         // «{who} {n} nəfər», the crew alone without a count, none without a crew (P:9553).
         crewText: who ? (count > 0 ? `${who} ${String(count)} nəfər` : who) : '',
+        // The detail's «İcra edənlər» line: the crew with its count, one without a count (`count:(cn||1)`, P:9553).
+        importedCrew: who ? { name: who, headcount: count > 0 ? count : 1 } : null,
         actualMilli: keptMilli > 0 ? keptMilli : null,
         note,
       },
@@ -1848,6 +1865,7 @@ export const fieldWorkHandlers = [
           crew: [],
           staffIds: [],
           crewText: write.crewText,
+          importedCrew: write.importedCrew,
           dayOverReason: null,
           planLineCount: 1,
           wageTotal: null,

@@ -6,6 +6,7 @@
 // template), Q171 a (no date, place «{orchard} anbarı», first in FIFO), Q172 a (on the Tara segment too). The mock
 // (MSW) is the backend: every status, error, normalised value, count and stock effect comes from it.
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import i18n from 'i18next';
 import { http } from 'msw';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { db } from '@/mocks/db';
@@ -269,6 +270,64 @@ test('I-10, B-34: a closed period covering today makes every row XƏTA before an
   } finally {
     settings.lockDate = lockDate;
   }
+});
+
+test('I-19, B-45 (gate IM G-4): the «Dövr kilidi» open items count an unpriced imported batch in every closed period', async () => {
+  const owner = USERS.find((candidate) => candidate.email === 'sahib@shoomla.az');
+  const { accessToken } = issueSession(owner?.id ?? '');
+  const unpriced = async (lockDate: string) => {
+    const response = await fetch(`${env.apiBaseUrl}/v1/farm-settings/lock-date/preview`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ farmIds: ['f1'], lockDate }),
+    });
+    return ((await response.json()) as { data: { openItems: { unpricedBatches: number } } }).data
+      .openItems.unpricedBatches;
+  };
+  const before = await unpriced('2026-10-31');
+  const earliest = await unpriced('2000-01-01');
+  const written = await post('sahib@shoomla.az', {
+    farmId: 'f1',
+    dryRun: false,
+    rows: [{ line: 2, material: 'Anker', qty: '3,5', price: '', note: 'gate' }],
+  });
+  expect(await written.json()).toEqual({ data: { created: 1, skipped: 0 } });
+  // `_lkNoPr` P:16125 counts it (live `out/proto-lock-count.txt` P0 → P2); undated and first in FIFO (Q171 a), it is
+  // inside any closed period (AN-200).
+  expect(await unpriced('2026-10-31')).toBe(before + 1);
+  expect(await unpriced('2000-01-01')).toBe(earliest + 1);
+});
+
+test('B-46 (gate IM G-4, live K1): the lock dialog opened again after an import reads the open items anew', async () => {
+  useFarmScopeStore.setState({ selection: 'f1' });
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(MODULE_PATHS.finance);
+  const t = i18n.t.bind(i18n);
+  const nav = () => within(screen.getByRole('navigation', { name: t('finance.tabsLabel') }));
+  await screen.findByRole('heading', { name: t('shell.nav.finance') });
+  const openItems = async () => {
+    await user.click(await nav().findByRole('button', { name: t('finance.lock') }));
+    const dialog = within(
+      await screen.findByRole('dialog', { name: t('finance.lockDialog.title') }),
+    );
+    fireEvent.change(dialog.getByLabelText(t('finance.lockDialog.date')), {
+      target: { value: '2026-10-29' },
+    });
+    const line = await dialog.findByText(/qiymətsiz material partiyası/);
+    const text = line.textContent;
+    await user.click(dialog.getByRole('button', { name: t('finance.lockDialog.close') }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    return text;
+  };
+  const before = await openItems();
+  const written = await post('sahib@shoomla.az', {
+    farmId: 'f1',
+    dryRun: false,
+    rows: [{ line: 2, material: 'Anker', qty: '3,5', price: '', note: 'gate' }],
+  });
+  expect(await written.json()).toEqual({ data: { created: 1, skipped: 0 } });
+  const n = Number(/(\d+) qiymətsiz/.exec(before)?.[1]);
+  expect(await openItems()).toContain(`${String(n + 1)} qiymətsiz material partiyası`);
 });
 
 test('B-9, B-33: the catalogue is the orchard own; a seedling batch stays a seedling', async () => {

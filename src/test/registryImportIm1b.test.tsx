@@ -156,6 +156,21 @@ test('B-11, I-6, I-15: 100 valid rows: 40 listed, «Yaz — 100 qeyd» enabled',
   expect(saveButton(dialog)).toHaveTextContent('Yaz — 100 qeyd');
 });
 
+test('B-23, I-15 (gate IM G-7): an edit shows «Yaz — 0 qeyd» off until the answer for the new text', async () => {
+  const { dialog, paste } = await openImport();
+  paste('Ad\nKöhnə Say Alıcı');
+  await counts(dialog, '1 yeni · 0 dəyişiksiz (ötürülür) · 0 xəta');
+  await waitFor(() => expect(saveButton(dialog)).toHaveTextContent('Yaz — 1 qeyd'));
+  expect(saveButton(dialog)).toBeEnabled();
+  // P:17133-17134: the count follows the text at once; before the backend's answer it is 0 and grey.
+  paste('Ad\nKöhnə Say Alıcı\nYeni Say Alıcı');
+  expect(saveButton(dialog)).toHaveTextContent('Yaz — 0 qeyd');
+  expect(saveButton(dialog)).toBeDisabled();
+  await counts(dialog, '2 yeni · 0 dəyişiksiz (ötürülür) · 0 xəta');
+  await waitFor(() => expect(saveButton(dialog)).toHaveTextContent('Yaz — 2 qeyd'));
+  expect(saveButton(dialog)).toBeEnabled();
+});
+
 test('B-12, I-6: every XƏTA row or one of the first 40, at most 60', async () => {
   const { dialog, paste } = await openImport();
   paste(
@@ -355,4 +370,18 @@ test('B-20, I-23: a failed dry run shows the error in the preview; a failed writ
   expect(screen.getByRole('dialog')).toBeInTheDocument();
   await waitFor(() => expect(saveButton(dialog)).toBeEnabled());
   expect(db.parties.some((party) => party.name === 'Uğursuz Alıcı İki')).toBe(false);
+});
+
+test('B-24, I-23 (gate IM G-6): after a failed dry run the same text again tries it again', async () => {
+  server.use(http.post(URL_IMPORT, () => apiError(503, 'UNAVAILABLE', 'down'), { once: true }));
+  const { dialog } = await openImport();
+  const box = within(dialog).getByRole<HTMLTextAreaElement>('textbox');
+  fireEvent.input(box, { target: { value: 'Ad\nBərpa Alıcı' } });
+  const failed = 'Yoxlama alınmadı: Server müvəqqəti məşğuldur — bir az sonra yenidən cəhd edin.';
+  expect(await within(dialog).findByText(failed)).toBeInTheDocument();
+  // The same text pasted again (an input event with an unchanged value).
+  fireEvent.input(box, { target: { value: 'Ad\nBərpa Alıcı' } });
+  await counts(dialog, '1 yeni · 0 dəyişiksiz (ötürülür) · 0 xəta');
+  expect(within(dialog).queryByText(failed)).not.toBeInTheDocument();
+  await waitFor(() => expect(saveButton(dialog)).toHaveTextContent('Yaz — 1 qeyd'));
 });

@@ -115,6 +115,9 @@ export function useLockPreviewQuery(farmIds: readonly string[], lockDate: string
             signal,
           })
       : skipToken,
+    // The open items of the whole data set: every open of the dialog reads them anew, never a cached answer from
+    // before a stock import or a purchase (gate IM G-4).
+    gcTime: 0,
   });
 }
 

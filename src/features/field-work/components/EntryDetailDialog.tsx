@@ -189,6 +189,17 @@ export function EntryDetailDialog({
               )}
             </div>
           ))}
+          {/* An imported line's crew and head count; its money parts are left out (P:15259, owner Q191 a; gate IM G-3). */}
+          {entry.importedCrew && (
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1.5">
+              <span className="min-w-0 flex-[1_1_180px] text-[13.5px] font-bold text-ink">
+                {entry.importedCrew.name}
+              </span>
+              <span className="text-compact text-ink-3 tnum">
+                {t('fieldWork.people', { count: entry.importedCrew.headcount })}
+              </span>
+            </div>
+          )}
           {entry.staffIds.length > 0 && (
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1.5">
               <span className="min-w-0 flex-[1_1_180px] text-[13.5px] font-bold text-ink">

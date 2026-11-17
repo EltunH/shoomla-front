@@ -40,9 +40,9 @@ function openItems(farmId: string, lockDate: string | null) {
         batch.unpriced &&
         !batch.isSeedling &&
         batch.inStockMilli > 0 &&
-        // An undated opening batch (AN-200) is not dated in any period (not verified against the prototype).
-        batch.receivedOn !== null &&
-        isClosed(batch.receivedOn),
+        // An undated opening batch (AN-200) is first in FIFO (Q171 a), so inside every closed period; the prototype
+        // counts it (`_lkNoPr` P:16125, gate IM G-4).
+        (batch.receivedOn === null ? lockDate !== null : isClosed(batch.receivedOn)),
     ).length,
   };
 }

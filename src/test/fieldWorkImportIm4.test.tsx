@@ -15,6 +15,7 @@ import { defaultJournalView } from '@/features/field-work/journalView';
 import { useJournalViewStore } from '@/features/field-work/store/useJournalViewStore';
 import { db } from '@/mocks/db';
 import { FARM_SETTINGS, USERS } from '@/mocks/fixtures';
+import { workCsvRows } from '@/mocks/handlers/fieldWork';
 import { apiError } from '@/mocks/respond';
 import { issueSession } from '@/mocks/session';
 import { env } from '@/shared/config/env';
@@ -477,6 +478,185 @@ test('B-44 (Q177 a): written rows are DƏYİŞİKSİZ on the same orchard only; 
   expect(answer.data.rows[0]?.status).toBe('NEW');
 });
 
+/** Two imported lines as the gate wrote them (P:9552-9554): no kvartal and no crew; a kvartal and a crew of 2. */
+async function importGateLines() {
+  const line = (n: number, date: string, kv: string, who: string, count: string, qty: string) => ({
+    ...cells(n, date, 'Ot biçini', kv, qty),
+    who,
+    count,
+  });
+  const answer = await post('sahib@shoomla.az', {
+    farmId: 'f1',
+    dryRun: false,
+    rows: [
+      line(2, '11.09.2026', '', '', '', ''),
+      line(3, '12.09.2026', 'Alma bağı · 2-ci kvartal', 'Gate briqada', '2', '12'),
+      line(4, '13.09.2026', '', 'Aqronom', '', ''),
+    ],
+  });
+  expect(await answer.json()).toEqual({ data: { created: 3, skipped: 0 } });
+  return db.workEntries.filter((entry) => entry.imported).map((entry) => entry.docNo);
+}
+
+test("I-21, B-53, B-54 (gate IM G-1, G-2): the `fw` export writes «—» for an imported line's missing kvartal, its plan and its missing crew", async () => {
+  const [bare, crewed] = await importGateLines();
+  const [head, ...body] = workCsvRows([{ id: 'f1', name: 'Quba Bağı' }], true);
+  expect(head).toEqual([
+    'Sənəd',
+    'Tarix',
+    'Bağ',
+    'Kvartal',
+    'İş',
+    'Plan',
+    'Fakt',
+    'Status',
+    'Briqada',
+  ]);
+  const cellsOf = (docNo: string | undefined) => {
+    const found = body.find((cells) => cells[0] === docNo);
+    return found && [found[3], found[5], found[7], found[8]];
+  };
+  // P:9552-9554 `block:(o.vals.kv||'—')`, `crew:'—'`, `plan:'—'`; live `out/proto-fw-detail.txt` P4.
+  expect(cellsOf(bare)).toEqual(['—', '—', 'tamamlandı', '—']);
+  expect(cellsOf(crewed)).toEqual([
+    'Alma bağı · 2-ci kvartal',
+    '—',
+    'tamamlandı',
+    'Gate briqada 2 nəfər',
+  ]);
+});
+
+test('B-55, B-56 (gate IM G-3, Q191 a): the detail «İcra edənlər» of an imported line lists its crew and head count, no money', async () => {
+  const [bare, crewed, single] = await importGateLines();
+  useJournalViewStore.setState({
+    view: {
+      ...defaultJournalView(),
+      filters: { from: '2026-09-01', to: '2026-09-30', parcelId: '', status: '', group: '' },
+    },
+  });
+  useFarmScopeStore.setState({ selection: 'f1' });
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(MODULE_PATHS.fieldWork);
+  const workers = async (docNo: string | undefined) => {
+    const no = await screen.findByText(docNo ?? '', {}, { timeout: 6000 });
+    await user.click(
+      within(no.closest('tr') as HTMLElement).getByRole('button', {
+        name: `${docNo ?? ''} — ətraflı bax`,
+      }),
+    );
+    const dialog = await screen.findByRole('dialog', { name: new RegExp(docNo ?? '') });
+    const cell = within(dialog).getByText('İcra edənlər').parentElement as HTMLElement;
+    const lines = [...cell.children]
+      .slice(1)
+      .map((line) => [...line.children].map((part) => plain(part.textContent)));
+    await user.click(within(dialog).getByRole('button', { name: 'Bağla' }));
+    return lines;
+  };
+  // P:4553-4561, P:15259: «{who}» and «{count} nəfər» (the money parts left out, Q191 a); no crew: none.
+  expect(await workers(crewed)).toEqual([['Gate briqada', '2 nəfər']]);
+  // A crew without a count is one worker (`count:(cn||1)`, P:9553).
+  expect(await workers(single)).toEqual([['Aqronom', '1 nəfər']]);
+  expect(await workers(bare)).toEqual([]);
+});
+
+test('I-9, B-57 (Q196 b): an orchard with its own term also takes the base word «kvartal» for the same place', async () => {
+  const { dialog, paste } = await openImport('sahib@shoomla.az', 'f2');
+  paste(
+    [
+      'Tarix;İş növü;Parsel;Fakt',
+      '20.08.2026;Budama;Üzüm bağı · 1-ci kvartal;5',
+      // The same place in the orchard's own term (folded case): the same key, so a repeat in the file.
+      '20.08.2026;Budama;üzüm bağı · 1-ci PARSEL;5',
+      // The base word by the label only fits two places (Üzüm and Alma «2-ci»): still ambiguous (Q174 a).
+      '20.08.2026;Budama;2-ci kvartal;5',
+      '20.08.2026;Budama;Üzüm bağı · 3-cü kvartal;5',
+    ].join('\n'),
+  );
+  await counts(dialog, '1 yeni · 0 dəyişiksiz (ötürülür) · 3 xəta');
+  expect(rows(dialog)).toEqual([
+    row(2, 'YENİ', ['20.08.2026', 'Budama', 'Üzüm bağı · 1-ci parsel', '5']),
+    row(3, 'XƏTA', ['20.08.2026', 'Budama', 'Üzüm bağı · 1-ci parsel', '5'], ERR.dup),
+    row(
+      4,
+      'XƏTA',
+      ['20.08.2026', 'Budama', '2-ci kvartal', '5'],
+      ERR.ambiguous('parsel', '2-ci kvartal'),
+    ),
+    row(
+      5,
+      'XƏTA',
+      ['20.08.2026', 'Budama', 'Üzüm bağı · 3-cü kvartal', '5'],
+      ERR.unknown('parsel', 'Üzüm bağı · 3-cü kvartal'),
+    ),
+  ]);
+});
+
+test('I-9, B-58 (Q196 b, wider): the word in the term position is not checked; the place keeps the orchard term', async () => {
+  const settings = FARM_SETTINGS.f2;
+  if (!settings) throw new Error('no f2 settings');
+  const term = settings.terminologyL2;
+  // A free-text term (owner 2026-11-17: an orchard may call its places anything).
+  settings.terminologyL2 = 'Əbdülrəhim';
+  try {
+    const { dialog, paste } = await openImport('sahib@shoomla.az', 'f2');
+    paste(
+      [
+        HEAD,
+        '20.08.2026;Budama;Üzüm bağı · 1-ci parsel;;;5;',
+        '20.08.2026;Budama;üzüm bağı · 1-ci KVARTAL;;;5;',
+        '20.08.2026;Budama;Üzüm bağı · 1-ci Əbdülrəhim;;;5;',
+        // The label only: «1-ci» is Üzüm and Alma (Q174 a).
+        '20.08.2026;Budama;1-ci sahə;;;6;',
+        '20.08.2026;Budama;Alma bağı · 2-ci parsel;;;6;',
+        // No place with that number; two words where the term goes.
+        '20.08.2026;Budama;Üzüm bağı · 3-cü kvartal;;;6;',
+        '20.08.2026;Budama;Üzüm bağı · 1-ci iki söz;;;7;',
+      ].join('\n'),
+    );
+    await counts(dialog, '2 yeni · 0 dəyişiksiz (ötürülür) · 5 xəta');
+    const own = (product: string, n: string) => `${product} bağı · ${n} əbdülrəhim`;
+    expect(rows(dialog)).toEqual([
+      row(2, 'YENİ', ['20.08.2026', 'Budama', own('Üzüm', '1-ci'), '5']),
+      row(3, 'XƏTA', ['20.08.2026', 'Budama', own('Üzüm', '1-ci'), '5'], ERR.dup),
+      row(4, 'XƏTA', ['20.08.2026', 'Budama', own('Üzüm', '1-ci'), '5'], ERR.dup),
+      row(
+        5,
+        'XƏTA',
+        ['20.08.2026', 'Budama', '1-ci sahə', '6'],
+        ERR.ambiguous('əbdülrəhim', '1-ci sahə'),
+      ),
+      row(6, 'YENİ', ['20.08.2026', 'Budama', own('Alma', '2-ci'), '6']),
+      row(
+        7,
+        'XƏTA',
+        ['20.08.2026', 'Budama', 'Üzüm bağı · 3-cü kvartal', '6'],
+        ERR.unknown('əbdülrəhim', 'Üzüm bağı · 3-cü kvartal'),
+      ),
+      row(
+        8,
+        'XƏTA',
+        ['20.08.2026', 'Budama', 'Üzüm bağı · 1-ci iki söz', '7'],
+        ERR.unknown('əbdülrəhim', 'Üzüm bağı · 1-ci iki söz'),
+      ),
+    ]);
+  } finally {
+    settings.terminologyL2 = term;
+  }
+  // A label alone that fits one place, in a word that is not the orchard's term (Quba: only Alma has a «2-ci»).
+  const answer = await post('sahib@shoomla.az', {
+    farmId: 'f1',
+    dryRun: true,
+    rows: [cells(2, '20.08.2026', 'Budama', '2-ci parsel', '5')],
+  });
+  const body = (await answer.json()) as {
+    data: { rows: { status: string; values: { kv: string } }[] };
+  };
+  expect(body.data.rows[0]).toMatchObject({
+    status: 'NEW',
+    values: { kv: 'Alma bağı · 2-ci kvartal' },
+  });
+});
+
 test('I-6, I-12 (Q179 a): an orchard with its own term names the field, the info and the errors with it', async () => {
   const { dialog, paste } = await openImport('sahib@shoomla.az', 'f2');
   paste(
@@ -484,7 +664,7 @@ test('I-6, I-12 (Q179 a): an orchard with its own term names the field, the info
       'Tarix;İş növü;Parsel;Fakt',
       '20.08.2026;Budama;Üzüm bağı · 1-ci parsel;5',
       '20.08.2026;Budama;2-ci parsel;5',
-      '20.08.2026;Budama;Üzüm bağı · 1-ci kvartal;5',
+      '20.08.2026;Budama;Üzüm bağı · 3-cü kvartal;5',
     ].join('\n'),
   );
   await counts(dialog, '1 yeni · 0 dəyişiksiz (ötürülür) · 2 xəta');
@@ -500,8 +680,8 @@ test('I-6, I-12 (Q179 a): an orchard with its own term names the field, the info
     row(
       4,
       'XƏTA',
-      ['20.08.2026', 'Budama', 'Üzüm bağı · 1-ci kvartal', '5'],
-      ERR.unknown('parsel', 'Üzüm bağı · 1-ci kvartal'),
+      ['20.08.2026', 'Budama', 'Üzüm bağı · 3-cü kvartal', '5'],
+      ERR.unknown('parsel', 'Üzüm bağı · 3-cü kvartal'),
     ),
   ]);
   expect(within(dialog).getByText(INFO('parsel'))).toBeInTheDocument();
