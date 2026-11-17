@@ -1,13 +1,13 @@
 # Inventory: materials - header «İmport», opening stock `anb` «Anbar ilkin qalığı — «köhnə qeyd» kimi» (group IM, slice IM3, audit M-04)
 
-Status: built (2026-11-17, slice IM3: tests, live run, AN-200; awaiting the IM group gate)
+Status: complete (2026-11-17, group IM gate pass, docs/inventory/gates/registry-import-im.md round 2)
 Scope: group IM (`task_plan.md:654-660`), slice IM3: audit M-04 (`docs/AUDIT_2026-11-03.md:250`), owner N6 a
 (`MORNING_QUESTIONS.md:86`: old-record imports are built against the mock now, format from the prototype templates,
 missing parts filed as AN). Only what `anb` adds or changes in the shared import modal «S6»: the header button on
 «Materiallar & Anbar», the title / info texts, the field config and synonyms, the row rules and their texts, the
 duplicate rules, the save effects and the template. The shared frame (paste box, file input, header switch, mapping box,
 preview list, badges, «Bağla», «Yaz — N qeyd» style, Escape / outside click, failed requests) is inventoried in
-`docs/inventory/drafts/registry-import-modal-im1a.md` and `docs/inventory/drafts/registry-import-save-im1b.md`; rows
+`docs/inventory/registry-import-modal-im1a.md` and `docs/inventory/registry-import-save-im1b.md`; rows
 here name that shared part only where `anb` changes it. Out of scope: «İxrac» (built, `docs/inventory/materials-export.md`),
 the field-work import `fwj` (IM4).
 Prototype: P:271-273 (header button), P:17117, P:17123, P:17125-17126 (bindings: label, info, `impHdrImpOn`,

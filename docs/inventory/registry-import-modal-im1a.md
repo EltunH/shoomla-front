@@ -1,6 +1,6 @@
 # Inventory: registry - header «İmport» and the import modal frame: paste, file, template, header switch, column mapping (S3 IM1a, audit AR-16 import part)
 
-Status: draft (built 2026-11-17, waits for the group gate IM)
+Status: complete (2026-11-17, group IM gate pass, docs/inventory/gates/registry-import-im.md round 2)
 Scope: group IM (`task_plan.md:654-660`), slice IM1a: the import half of audit AR-16 (`docs/AUDIT_2026-11-03.md:174`)
 up to the dry run: the header «İmport» on the party tabs, the shared import modal («S6») frame, the paste box, the file
 input, «Nümunə şablon (CSV)», the switch «İlk sətir başlıqdır», parsing (delimiter, quotes), the column mapping box and

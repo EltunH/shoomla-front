@@ -1,13 +1,13 @@
 # Inventory: field work - header «İmport», import type `fwj` «Sahə işləri jurnalı — «köhnə qeyd» kimi» (S3 IM4, audit FW-14 import part)
 
-Status: built (2026-11-17, slice IM4: tests, live run, AN-201; awaiting the IM group gate)
+Status: complete (2026-11-17, group IM gate pass, docs/inventory/gates/registry-import-im.md round 2)
 Scope: group IM (`task_plan.md:653-661`), slice IM4: the import half of audit FW-14 (`docs/AUDIT_2026-11-03.md:241`;
 the export half FW-14a / b was built in B19 / B20, `docs/inventory/fieldwork-export-journal-b20a.md` I-21 left this
 button «tezliklə»). Owner N6 a (`MORNING_QUESTIONS.md:86-87`): old-record imports are built against the MSW mock now,
 format from `sources/import-sablonlar`, missing parts filed as AN. The modal is the shared registry import modal
 («S6»); its frame (overlay, card, head, paste box, file input, header switch, mapping box, preview list, badges,
 «Bağla», «Yaz — N qeyd», Escape / outside click, template button) is inventoried in
-`docs/inventory/drafts/registry-import-modal-im1a.md` and `registry-import-save-im1b.md`. This draft lists only what
+`docs/inventory/registry-import-modal-im1a.md` and `registry-import-save-im1b.md`. This draft lists only what
 `fwj` adds or changes: the «Sahə işləri» header button, the title / info texts, the fields and synonyms, the row rules
 and their texts, the statuses, the save and its effects.
 Prototype: P:271-273 (header «İmport» markup), P:17125-17126 (`impHdrImpOn`, `impHdrImpGo`: `fwj` on «Sahə işləri»),

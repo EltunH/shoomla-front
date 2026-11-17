@@ -1,6 +1,6 @@
 # Inventory: registry - import dry-run preview, «Yaz — N qeyd», save, «Bütün bağlar», roles (S3 IM1b, audit AR-16 import part)
 
-Status: draft
+Status: complete (2026-11-17, group IM gate pass, docs/inventory/gates/registry-import-im.md round 2)
 Scope: group IM (`task_plan.md:654-660`), slice IM1b: the second half of the registry import (audit AR-16,
 `docs/AUDIT_2026-11-03.md:174`): the dry run of the mapped rows, the preview (counts, row list, badges, the 40 / 60
 limit, the error text per rule), the info note, «Yaz — N qeyd», the save and its effects, «Bütün bağlar», read-only

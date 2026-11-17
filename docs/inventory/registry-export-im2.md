@@ -1,6 +1,6 @@
 # Inventory: registry - header «İxrac»: the party list as CSV (S3 IM2, audit AR-16 export part)
 
-Status: draft
+Status: complete (2026-11-17, group IM gate pass, docs/inventory/gates/registry-import-im.md round 2)
 Scope: group IM (`task_plan.md:654-660`), slice IM2: the export half of audit AR-16 (`docs/AUDIT_2026-11-03.md:174`):
 the header «İxrac» on Müştərilər, Təchizatçılar and Torpaq sahibləri, the direct CSV download (no export drawer), its
 file name, bytes, columns, «Mənbə» / «Status» values, the toast, roles, «Bütün bağlar». Out of scope: the import
