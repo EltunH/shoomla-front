@@ -53,13 +53,35 @@
 
 ## RESUME HERE (next session)
 
-SESSION 36 (2026-11-17, in progress): clean-up `73ed771` (Playwright `workers: 4`; `/// <reference types="node" />` in
+SESSION 36 END (2026-11-17, handed over at about 50 % context): clean-up `73ed771` (Playwright `workers: 4`; `/// <reference types="node" />` in
 `playwright.config.ts`, because a single-file lint resolves `tsconfig.json`, which has no node types; e2e 42/42 in 1.9
 min with Docker Desktop on). Merged branch `fix/security-audit-2026-11-17` deleted. Owner picked the import trio (group
 IM, slices in `task_plan.md`); owner: Apple Notes sync starts tomorrow. Step 1 done: five drafts in
 `docs/inventory/drafts/` (registry-import-modal-im1a, registry-import-save-im1b, registry-export-im2,
 materials-import-anb-im3, fieldwork-import-fwj-im4), live runs `scripts/parity/s3-im/out/`. Step 2: question file
-`docs/questions/import-im.md` (Q160 .. Q179), waiting for the owner; next: read the answers, then build IM1a first.
+`docs/questions/import-im.md` (Q160 .. Q179) answered `32ce0e6`: Q160 b (backend rule: «Yaz» only with no XƏTA row,
+existing names skipped, never filled; one rule for all three imports), Q161 b / Q162 a (button hidden without write and
+in «Bütün bağlar», same `canWrite` as «Yeni»), Q163 b (strict number cells), Q165 b (a real landowner import / export,
+AN-196), Q166 b (`.xlsx`), Q170 b (Mənbə «import · {bağ}»), the rest default (memory `owner-answers-im`).
+
+Step 3 build: IM1a done `eab6511` (built by a worker-deep agent, re-checked here: slice tests 34/34 green, npm audit 0):
+shared `src/shared/ui/ImportModal.tsx`, pure `src/shared/lib/importTable.ts` (parse, auto-map; 10 unit tests),
+`src/features/registry/importConfig.ts`, `read-excel-file` 9.3.14 lazy (66.3 KB, 18.6 KB gzip; its dependency
+`worker-f` pinned 0.1.21 by `overrides`, same maintainer), 17 integration tests `src/test/registryImportIm1a.test.tsx`
+seen red first; live run 1280 / 390 within 1px (`scripts/parity/s3-im/im1a-*`). The inventory stays in
+`docs/inventory/drafts/` with real statuses until the group gate (as RP did). New questions Q180 (xlsx read-error toast
+text), Q181 (customers template samples), both default a, in `MORNING_QUESTIONS.md`.
+Notes: bundle total 814.2 / 820 KB gzip, entry 226.5 / 230: IM1b .. IM4 will need a `bundle-budget.json` raise in its
+own commit. `registry.test` R1 «balance links» failed once in a parallel run, passes alone (flaky, watch it). RP G-7
+uses `fireEvent.pointerDown(document.body)`, which also fails to close a closable modal, so that test may prove nothing
+(check in IM1b). Not pushed: one push for the whole group at the end (pre-push = full verify + e2e).
+
+NEXT: Step 3 continues, in this order, one worker-deep build agent per slice (brief like the IM1a one: owner answers,
+the draft inventory as spec, behaviour table, tests red first, live run 1280 / 390, commit, no push): IM1b dry-run
+preview + save (MSW mock implements the backend dry run + Q160 b rule, AN for the import endpoint; seam marked «IM1b»
+in `ImportModal.tsx`), IM2 registry «İxrac» (Q169 a, Q170 b, Q165 b), IM3 materials `anb`, IM4 field-work `fwj`. Then
+Step 4: one `npm run e2e` by hand, one group gate (fresh worker-deep, `docs/process/PARITY_GATE.md`, every IM inventory
+in one brief, max 2 rounds, time each round), closeout, one push, wiki ingest, one report to the owner.
 
 SESSION 35 END (2026-11-17): SECURITY AUDIT + FIXES, merged into feat/finance-17i. Not a slice: owner-requested
 audits with the `security-audit` skill. Run-1 quick (9 agents, ~880k tokens, 20 min) and run-2 deep (26/30 agents, ~4.1M

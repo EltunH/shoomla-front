@@ -1449,3 +1449,7 @@ Q131 b (exports only for roles that read the module), Q132 b (orchard own term i
   - Check a mock-only gap against the `sources/` specification before calling it a finding.
   - A deep second pass overturned a quick-run conclusion (Trans attributes).
   - A test that counts dates back from today breaks once seed dates fall out of the window.
+
+## [2026-11-17] build | Group IM step 1-3 start (session 36)
+Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, owner answers Q160 .. Q179
+(`docs/questions/import-im.md`), IM1a shared import modal `eab6511` (slice tests 34/34). Not pushed until the group ends.

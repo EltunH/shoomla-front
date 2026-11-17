@@ -10,6 +10,13 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
+**Latest (2026-11-17, session 36): group IM (import trio AR-16 / M-04 / FW-14) in build.** Five draft inventories with
+prototype live runs (`scripts/parity/s3-im/out/`), owner answers Q160 .. Q179 (`docs/questions/import-im.md`; Q160 b
+backend «all or nothing» save, Q165 b a real landowner import, Q166 b `.xlsx` via lazy `read-excel-file` 9.3.14).
+IM1a built (`eab6511`: shared `ImportModal`, `importTable` parse / auto-map, AN-196 landowner import). NEXT: IM1b
+dry-run preview + save, then IM2, IM3, IM4, one group gate; see repo `progress.md` «RESUME HERE». Bundle total
+814.2 / 820 KB gzip: the next slices will need a budget raise in its own commit.
+
 **Latest (2026-11-17, session 35): security audit + fixes.** The `security-audit` skill ran a quick and then a
 deep run with a Docker sandbox. Three low auth/i18n defects were fixed with tests (`f0ab6b0`), and the backend contract
 gained AN-194 (login CSRF) and AN-195 (CSV formulas on every export) ([[API Needs]]). Reports are outside the repo in
