@@ -53,6 +53,22 @@
 
 ## RESUME HERE (next session)
 
+SESSION 37 (2026-11-17, in progress): IM1b `5f3d1ae` (worker-deep; re-checked here: IM1a + IM1b + importTable + RP gate
+tests 47/47 green). Owner answers applied: Q160 b (writable 0 with any XƏTA, existing name DƏYİŞİKSİZ never filled),
+Q168 a (form name rule, 120 chars, cross-type XƏTA), Q165 b (landowner import writes LANDOWNER), Q169 a (import drops
+one leading `'`, `importTable.ts:50`). AN-197 (dry-run per-row answer), AN-198 (all-or-nothing write). New questions
+Q182 .. Q186 (defaults = built). RP G-7 test proved nothing (`pointerDown(document.body)`); fixed to click the overlay,
+seen red. Bundle 816.7 / 820 KB gzip. Live run `scripts/parity/s3-im/out/im1b-app-*.txt`.
+IM2 `eba7bb0` (registry tests 95/95 re-checked here): real «İxrac», mock `GET /v1/parties/export` (AN-199), landowner
+file (Q165 b, AN-196), Mənbə «import · {bağ}» (Q170 b), AN-195 `'` guard on the party file only (`formulaSafe` in
+`src/mocks/handlers/exports.ts`), round trip into the import tested; 390 lone «İxrac» keeps own width
+(`max-md:flex-none!`). Bundle 817.1 / 820. Live `scripts/parity/s3-im/out/im2-app-*`.
+IM3 `b952a92` (re-checked here: IM3 + finance + IM1b tests 159/159): materials header «İmport» (Q172 a both segments),
+`StockImportDialog.tsx` on the shared modal (no fork), mock `POST /v1/imports/stock` (AN-200, AN-165 replaced), batch
+`receivedOn` nullable + `source` IMPORT (touches field-work schemas, finance mock sort, lock count: gate must check),
+import batch first in FIFO «{bağ} anbarı» (Q171 a). Bundle 819.6 / 820 (IM4 likely needs a budget commit). Questions
+Q187 .. Q190. Live `scripts/parity/s3-im/out/im3-app-*`. Next: IM4 (building), then e2e, group gate (brief drafted).
+
 SESSION 36 END (2026-11-17, handed over at about 50 % context): clean-up `73ed771` (Playwright `workers: 4`; `/// <reference types="node" />` in
 `playwright.config.ts`, because a single-file lint resolves `tsconfig.json`, which has no node types; e2e 42/42 in 1.9
 min with Docker Desktop on). Merged branch `fix/security-audit-2026-11-17` deleted. Owner picked the import trio (group

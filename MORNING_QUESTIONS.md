@@ -1426,6 +1426,7 @@ proto|app [width]`).
   (ötürülür) · 0 xəta»; info «Dublikat qaydası: bu bağda eyni adlı tərəf varsa sətir ötürülür, mövcud qeyd dəyişmir. Ya
   hamısı, ya heç biri: bir XƏTA sətri olsa belə heç nə yazılmır — əvvəl faylı düzəldin.»; toast «İmport: 2 yeni, 1
   ötürüldü». Choices: a) keep these; b) your own wording (say which). Default: a.
+- Cavab (owner 2026-11-17, chat): a.
 
 ### Q183 - IM1b: the badge of a skipped row
 
@@ -1433,6 +1434,7 @@ proto|app [width]`).
   prototype's short «DƏYİŞİKSİZ» (#f8fafc / #94a3b8, P:17123) and «(ötürülür)» is in the counts line, as the prototype
   writes «baza (keçilir)» in its counts. Choices: a) keep it; b) the badge «DƏYİŞİKSİZ — ötürülür» (like the prototype's
   «BAZA — keçilir» badge). Default: a.
+- Cavab (owner 2026-11-17, chat): a.
 
 ### Q184 - IM1b: «Yaz — N qeyd» when a row is XƏTA
 
@@ -1440,6 +1442,7 @@ proto|app [width]`).
   the button reads «Yaz — 0 qeyd» (grey, disabled) even when other rows are YENİ; the counts line still shows «N yeni».
   The prototype shows «Yaz — {yeni + yeniləmə} qeyd» (P:9522). Choices: a) keep «0»; b) show the YENİ count with the
   button still disabled. Default: a.
+- Cavab (owner 2026-11-17, chat): a.
 
 ### Q185 - IM1b: a phone longer than 20 characters in the import
 
@@ -1447,6 +1450,7 @@ proto|app [width]`).
   refuses more than 20 characters (src/features/registry/schemas.ts PHONE_MAX), so an imported longer phone could not
   be saved again from the edit form. Built: «telefon düzgün deyil: {raw}» above 20 characters too. Choices: a) keep the
   form's limit; b) no limit in the import (as the prototype). Default: a.
+- Cavab (owner 2026-11-17, chat): a.
 
 ### Q186 - IM1b: «FİZİKİ» in capitals
 
@@ -1454,6 +1458,7 @@ proto|app [width]`).
   live `reg-import-proto-1280-sahib-rules.txt` row 12); your answer Q167 a says Fiziki / Hüquqi in any case. Built:
   Azerbaijani case, so «FİZİKİ» and «HÜQUQİ» are accepted and stored as «Fiziki» / «Hüquqi». Choices: a) keep it;
   b) as the prototype. Default: a.
+- Cavab (owner 2026-11-17, chat): a.
 
 ### Q187 - IM3: more decimals than the stock keeps
 
@@ -1462,12 +1467,14 @@ proto|app [width]`).
   figure. Built: the import rounds the same way, so «0,0004» becomes 0 and is XƏTA «miqdar 0-dan böyük olmalıdır», and a
   price «2,256» is stored as 2,26. Choices: a) keep the rounding; b) XƏTA ««Miqdar» rəqəm deyil» for more decimals than
   the app keeps. Default: a.
+- Cavab (owner 2026-11-17, chat): a.
 
 ### Q188 - IM3: numbers in the import preview
 
 - Added 2026-11-17 (slice IM3, I-16). The prototype preview writes the numbers raw: «3.5», «1000», «0.8» (P:9570, live
   `anb-proto-1280.txt` R2). Built: the same («Anker · 3.5», «Tros · 1000 · 0.8»), while the stock list writes «3,50 ədəd».
   Choices: a) keep the prototype's form; b) the app's form «3,5», «1 000». Default: a.
+- Cavab (owner 2026-11-17, chat): a.
 
 ### Q189 - IM3: «Reyestr → Materiallar» in the texts
 
@@ -1475,6 +1482,7 @@ proto|app [width]`).
   error «material kataloqda yoxdur: «X» — əvvəl Reyestr → Materiallar» (P:9479, P:17123) point to a Reyestr tab the app
   does not have yet (catalogue tabs come with AR-02, OQ-1 a). Built: the prototype texts. Choices: a) keep them (the tab
   comes later); b) a text without the tab until then. Default: a.
+- Cavab (owner 2026-11-17, chat): a.
 
 ### Q190 - IM3: the info note under Q160 b
 
@@ -1483,6 +1491,7 @@ proto|app [width]`).
   olunmuş eyni material, miqdar və qiymət ötürülür. Ya hamısı, ya heç biri: bir XƏTA sətri olsa belə heç nə yazılmır —
   əvvəl faylı düzəldin.»; counts «N yeni · N dəyişiksiz (ötürülür) · N xəta» and toast «İmport: N yeni, N ötürüldü» as
   the registry import. Choices: a) keep these; b) your own wording. Default: a.
+- Cavab (owner 2026-11-17, chat): a.
 
 ### Q191 - IM4: the money cell of an imported journal line
 
