@@ -25,7 +25,7 @@ const READERS: readonly Role[] = [
 /** A field-work planner adds a task type from the plan drawer too (owner Q277 a, planned, as Q268 a). */
 const CREATORS: readonly Role[] = ['OWNER', 'MANAGER', 'OPERATOR'];
 const WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
-// Only the Owner deletes (backend vault 3.10-registry.md:59, footnote ¹: Menecer S = YOX, owner 2026-09-24 §10).
+// Only the Owner deletes (backend vault 3.10-registry.md:54, footnote ¹: Menecer S = YOX, owner 2026-09-24 §10).
 const DELETERS: readonly Role[] = ['OWNER'];
 
 const groupSchema = z.enum(['GENERAL', 'IRRIGATION', 'SPRAY_FERT']);

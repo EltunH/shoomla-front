@@ -1,4 +1,4 @@
-// Vault fix A2 (R-25, backend vault 3.10-registry.md:76 «tarixi jurnal sətirləri yazılma anındakı adı saxlayır», with
+// Vault fix A2 (R-25, backend vault 3.10-registry.md:73 «tarixi jurnal sətirləri yazılma anındakı adı saxlayır», with
 // references by id; owner Q249 a): a work line keeps the task type's name of the moment it was written. A later rename
 // in «Reyestr › Əməliyyatlar» changes the pickers and the new lines, never the journal, its detail, the attendance
 // report, the parcel timeline or the journal file. The unit lock and the pickers still go by id (RC5).

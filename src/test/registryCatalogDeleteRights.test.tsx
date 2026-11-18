@@ -1,4 +1,4 @@
-// Vault fix A1 (backend vault 3.10-registry.md:44-76, footnotes ¹ ³): on the catalogue tabs only the Owner deletes; the
+// Vault fix A1 (backend vault 3.10-registry.md:52-58, footnotes ¹ :67 and ³ :69): on the catalogue tabs only the Owner deletes; the
 // Manager creates, edits and switches («Y D», Menecer S = YOX, owner 2026-09-24 §10); the Accountant writes no
 // catalogue tab of RC1 .. RC6 («—»). Products and product categories follow the same rule (the vault table has no
 // write row for them; footnote ¹ «Menecer S = YOX» and ³ «Digər kataloq tablarında Mühasib yazmır»).

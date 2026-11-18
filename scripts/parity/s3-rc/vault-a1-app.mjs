@@ -1,4 +1,4 @@
-// Vault fix A1 (3.10-registry.md:57-76, footnote ¹ Menecer S = YOX): the Manager writes the catalogue tabs but never
+// Vault fix A1 (3.10-registry.md:52-58, footnote ¹ :67 Menecer S = YOX): the Manager writes the catalogue tabs but never
 // sees «Sil». Logs in as menecer@ (or the e-mail given), opens «Vahidlər» (user row «test»: detail + pencil modal) and
 // «Məhsullar» (user row «Fındıq»: pencil modal; user category chip «Sirf test ucun»: pencil and ×), and prints the
 // buttons of each dialog / chip. One context per tab, only clicks after the login.

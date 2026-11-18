@@ -1,4 +1,4 @@
-// Vault fix A2 (R-25, 3.10-registry.md:76; owner Q249 a): a work line keeps the task name it was written with. As
+// Vault fix A2 (R-25, 3.10-registry.md:73; owner Q249 a): a work line keeps the task name it was written with. As
 // sahib@ on Şamaxı Bağı: renames the user task «Tor çəkmə» (2 completed lines) in «Reyestr › Əməliyyatlar» to
 // «Tor çəkmə X», then moves inside the app (history push, no reload: a reload resets the MSW data) to «Sahə işləri»,
 // clears the range and prints every journal line naming «Tor çəkmə», one line's detail title, and the registry row.

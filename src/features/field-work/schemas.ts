@@ -195,7 +195,7 @@ export const workEntrySchema = z.object({
   parcelNo: z.number().int().nullable(),
   taskTypeId: z.string(),
   /**
-   * The task type's name when the line was written (R-25, backend vault 3.10-registry.md:76; owner Q249 a, AN-238): a
+   * The task type's name when the line was written (R-25, backend vault 3.10-registry.md:73; owner Q249 a, AN-238): a
    * later rename leaves it. Every history reader shows it; the pickers, the unit and the rules go by `taskTypeId`.
    */
   taskName: z.string(),

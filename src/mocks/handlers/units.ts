@@ -14,7 +14,7 @@ const base = `${env.apiBaseUrl}/v1/units`;
 // The Operator reads the list for the task form of the plan drawer (owner Q277 a, planned).
 const READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'VIEWER', 'OPERATOR'];
 const WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
-// Only the Owner deletes (backend vault 3.10-registry.md:61, footnote ¹: Menecer S = YOX, owner 2026-09-24 §10).
+// Only the Owner deletes (backend vault 3.10-registry.md:56, footnote ¹: Menecer S = YOX, owner 2026-09-24 §10).
 const DELETERS: readonly Role[] = ['OWNER'];
 
 const createSchema = z.object({ name: z.string(), short: z.string() });

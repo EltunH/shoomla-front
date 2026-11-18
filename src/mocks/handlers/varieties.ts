@@ -21,7 +21,7 @@ const ALL_ROLES: readonly Role[] = [
   'OPERATOR',
 ];
 const WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
-// Only the Owner deletes (backend vault 3.10-registry.md:68, footnote ¹: Menecer S = YOX, owner 2026-09-24 §10).
+// Only the Owner deletes (backend vault 3.10-registry.md:58, footnote ¹: Menecer S = YOX, owner 2026-09-24 §10).
 const DELETERS: readonly Role[] = ['OWNER'];
 /** The registry palette (P:9589): a colour write takes one of these. */
 export const VARIETY_PALETTE = [
