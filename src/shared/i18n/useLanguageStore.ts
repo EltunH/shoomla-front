@@ -12,9 +12,12 @@ export const useLanguageStore = create<LanguageState>()(
     persist(
       (set) => ({
         language: DEFAULT_LANGUAGE,
+        // The choice is kept only once its texts loaded; a failed chunk leaves both the UI and the store as they were.
         setLanguage: (language) => {
-          void changeLanguage(language);
-          set({ language });
+          void changeLanguage(language).then(
+            () => set({ language }),
+            () => undefined,
+          );
         },
       }),
       { name: 'shoomla.language', version: 1 },

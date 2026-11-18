@@ -12,9 +12,12 @@ import { useStockViewStore } from '@/features/materials/store/useStockViewStore'
 import { resetMockDb } from '@/mocks/db';
 import { configureApiAuth } from '@/shared/api';
 import { initI18n } from '@/shared/i18n';
+import az from '@/shared/i18n/locales/az.json';
+import en from '@/shared/i18n/locales/en.json';
 import { server } from './server';
 
-initI18n('az');
+// Both languages preloaded: no chunk load, so i18next is ready synchronously for every test.
+void initI18n('az', { az, en });
 // The first visit of a lazy route compiles its chunk; with every test file running in parallel that can pass the
 // default 1 s of findBy*, so async queries wait up to 6 s (3 s still failed with the machine busy: 3.5 s and 5.3 s
 // first headings measured on 2026-11-08).

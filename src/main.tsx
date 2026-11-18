@@ -6,7 +6,7 @@ import '@fontsource-variable/inter';
 import '@/app/styles.css';
 
 async function start() {
-  initI18n(useLanguageStore.getState().language);
+  await initI18n(useLanguageStore.getState().language);
 
   // The mock backend must be listening before the first request, or the app would hit a missing API.
   if (env.isApiMocking) {
