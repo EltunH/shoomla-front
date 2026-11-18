@@ -76,10 +76,12 @@ describe('RS2a list', () => {
     ).toBe(workersPath);
     const select = screen.getByLabelText<HTMLSelectElement>('Bölmə');
     const options = [...select.options].map((option) => option.text);
-    expect(options.slice(-3)).toEqual([
+    // The Sahib's «Sistem girişi & Rollar» closes the list since RS3a (P:7137, owner Q322 a).
+    expect(options.slice(-4)).toEqual([
       'Materiallar',
       'Günəmuzd kateqoriyaları',
       'Maliyyə kateqoriyaları',
+      'Sistem girişi & Rollar',
     ]);
     expect(select.value).toBe('workers');
   });

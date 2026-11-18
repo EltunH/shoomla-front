@@ -8,6 +8,8 @@ const MESSAGE_BY_CODE: Partial<Record<ApiErrorCode, ParseKeys>> = {
   FORBIDDEN_SCOPE: 'common.errors.forbidden',
   NOT_FOUND: 'common.errors.notFound',
   STALE_UPDATE: 'common.errors.stale',
+  // The last active Sahib of the organisation (3.02-users.md:77).
+  LAST_OWNER: 'common.errors.lastOwner',
   RATE_LIMITED: 'common.errors.rateLimited',
   LOCKED: 'common.errors.locked',
   UNAUTHORIZED: 'common.errors.sessionExpired',

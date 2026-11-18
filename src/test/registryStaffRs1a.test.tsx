@@ -78,7 +78,8 @@ describe('RS1a list', () => {
     await openStaff();
     const nav = screen.getByRole('navigation');
     const heads = [...nav.querySelectorAll('p')].map((item) => item.textContent);
-    expect(heads).toEqual(['Tərəflər', 'İşçilər', 'Kataloq']);
+    // «Sistem» after «Kataloq» for the Sahib since RS3a (P:8613, owner Q322 a).
+    expect(heads).toEqual(['Tərəflər', 'İşçilər', 'Kataloq', 'Sistem']);
     expect(within(nav).getByRole('link', { name: 'İşçilər' }).getAttribute('href')).toBe(staffPath);
   });
 

@@ -37,6 +37,7 @@
       "forbidden": "You do not have permission for this action.",
       "notFound": "Record not found.",
       "stale": "Someone else changed this record — refresh the list and try again.",
+      "lastOwner": "The last active Owner cannot be demoted or deactivated.",
       "rateLimited": "Too many attempts — please try again later.",
       "locked": "This period is locked — changes are not allowed.",
       "periodLocked": "The period is locked ({{farm}}): {{date}} and earlier are locked. Only the Owner can unlock it from the lock chip in Finance.",
@@ -156,6 +157,15 @@
       },
       "revokeText": "A person without the permission is not shown in those lists. Old records are not affected.",
       "revokeConfirm": "Take it away",
+      "lock": {
+        "label": "Manages the period lock",
+        "note": "May only move it forward (close a new period). Opening a closed period stays with the Owner. Every change reaches you as an alert.",
+        "granted": "{{name}} — period-lock delegation granted",
+        "revoked": "{{name}} — period-lock delegation taken away",
+        "ask": "{{name}} — take away the period-lock delegation?",
+        "askText": "After this the person cannot change the period lock.",
+        "confirm": "Take it away"
+      },
       "summary": {
         "owner": "Owner — everywhere",
         "none": "No permission",
@@ -172,7 +182,68 @@
     "groups": {
       "parties": "Parties",
       "staff": "Staff",
-      "catalog": "Catalogue"
+      "catalog": "Catalogue",
+      "system": "System"
+    },
+    "system": {
+      "tabs": {
+        "users": "Sign-in & roles"
+      }
+    },
+    "users": {
+      "subtitle": "Registry · System",
+      "primary": "New user",
+      "banner": "<strong>Who signs in and what they can see</strong> — worker labour is not here (see <strong>Staff</strong> / <strong>Day-labour categories</strong>). A user who leaves is not deleted — the account is deactivated (common practice). A new user is created with «New user»: an invite link goes to the e-mail, they set the password themselves. The «Staff record» column is a bridge: when the login owner is also a record on the Staff tab, a «view record» link shows, otherwise «—».",
+      "card": "Users",
+      "footer": "The roles are fixed (six roles); the backend enforces sign-in and access. «Cash permission»: «Pays out» / «Takes in» per orchard. A person without it is not shown in the Payer / Receiver lists (the Owner is always allowed). The «Manages the period lock» delegation is given here too.",
+      "columns": {
+        "name": "Name",
+        "role": "Role",
+        "scope": "Orchard scope",
+        "status": "Status",
+        "kassa": "Cash permission",
+        "employee": "Staff record"
+      },
+      "allFarms": "All orchards",
+      "status": {
+        "ACTIVE": "active",
+        "DEACTIVATED": "inactive",
+        "LOCKED": "locked",
+        "INVITED": "invite pending"
+      },
+      "activeHint": "Active — switching off closes the sign-in (the account is not deleted)",
+      "inactiveHint": "The account is inactive — sign-in is closed; click → activate",
+      "deactivateText": "The account is not deleted: the sign-in closes and the person leaves the pickers. You can activate it again at any time.",
+      "employeeLink": "view record",
+      "ownerKassa": "The Owner is always allowed — not changed.",
+      "toast": {
+        "created": "{{name}} added — an invite link was sent to {{email}}",
+        "deactivated": "{{name}} deactivated — sign-in closed",
+        "activated": "{{name}} activated",
+        "unlocked": "{{name}} — unlocked",
+        "resetSent": "A password reset link was sent to {{email}}",
+        "inviteSent": "The invite link was sent again to {{email}}"
+      },
+      "form": {
+        "newTitle": "New user",
+        "editTitle": "Edit — user",
+        "name": "Full name",
+        "namePlaceholder": "e.g. Kamran Valiyev",
+        "email": "E-mail (sign-in key)",
+        "emailPlaceholder": "e.g. kamran@agroshefa.az",
+        "role": "Role",
+        "rolePick": "— choose —",
+        "scope": "Orchard scope",
+        "note": "Note",
+        "notePlaceholder": "free note",
+        "emailError": "The e-mail is not valid — it is the sign-in key, e.g. name@agroshefa.az",
+        "emailTaken": "An account cannot be created with this e-mail — enter another e-mail.",
+        "nameTaken": "A user with this name already exists — make the name distinct.",
+        "lockedUntil": "The account is locked until {{time}} (5 failed sign-ins).",
+        "reset": "Send a reset link",
+        "unlock": "Unlock",
+        "resend": "Send the invite again"
+      }
     },
     "tabs": {
       "CUSTOMER": "Customers",

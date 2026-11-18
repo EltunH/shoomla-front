@@ -1,0 +1,90 @@
+import { USERS } from './fixtures';
+
+/**
+ * What the backend keeps on an account besides the session shape (3.02-users.md `users`, `user_farm_scopes`; R-53
+ * `kassa_permissions`; R-54 `lock_managers`), keyed by user id. Mock only: the organisation is a plain id (the repo's
+ * demo orchards f1 / f2 are one organisation; «Test Bağı» and the season orchards are their own).
+ */
+export type AccountMeta = {
+  orgId: string;
+  active: boolean;
+  /** `password_hash IS NULL`: the invite is not accepted yet («dəvət gözləyir», 3.02-users.md:102). */
+  invitePending: boolean;
+  /** Failed-login lockout (5 / 15 min, 3.01); «kilidli» while it is in the future. */
+  lockedUntil: string | null;
+  /** The İşçilər person this login is (AN-262, owner Q326 a: the backend links them, not a name match). */
+  employeeId: string | null;
+  /** The prototype's «Qeyd (istəyə bağlı)» (P:16343); not a backend field (AN-261). */
+  note: string | null;
+  lockManager: boolean;
+  /** Per orchard id: may pay out / take in (R-53); the Sahib role is always allowed and has no rows. */
+  cash: Record<string, { out: boolean; in: boolean }>;
+  updatedAt: string;
+};
+
+const SEEDED = '2026-10-01T08:00:00.000Z';
+const account = (orgId: string, extra: Partial<AccountMeta> = {}): AccountMeta => ({
+  orgId,
+  active: true,
+  invitePending: false,
+  lockedUntil: null,
+  employeeId: null,
+  note: null,
+  lockManager: false,
+  cash: {},
+  updatedAt: SEEDED,
+  ...extra,
+});
+
+// (mock, S3 RS3a seed S-1 / S-2) The accountant pays and takes money on Quba; the brigadier's login (linked to the
+// staff person emp-f1-1, a 63-letter note for the cut) pays on Quba and is locked out for ten minutes.
+const seedAccounts = (): Record<string, AccountMeta> => ({
+  'u-owner': account('org-main'),
+  'u-acc': account('org-main', { cash: { f1: { out: true, in: true } } }),
+  'u-man': account('org-main'),
+  'u-agr': account('org-main'),
+  'u-op': account('org-main'),
+  'u-view': account('org-main'),
+  'u-elsen': account('org-main', {
+    employeeId: 'emp-f1-1',
+    note: 'Briqadir; kassadan nağd verir, axşam hesabatını Sahibə göndərir',
+    lockedUntil: new Date(Date.now() + 10 * 60_000).toISOString(),
+    cash: { f1: { out: true, in: false } },
+  }),
+  'u-sebuhi': account('org-main', { active: false }),
+  'u-aysel': account('org-main', { invitePending: true }),
+  'u-new': account('org-test'),
+  'u-org-empty': account('org-test'),
+  'u-season': account('org-season'),
+  'u-season-view': account('org-season'),
+  'u-org': account('org-season'),
+});
+
+export const ACCOUNTS: Record<string, AccountMeta> = seedAccounts();
+
+/** Back to the seed (mock reset). */
+export function resetAccounts() {
+  for (const id of Object.keys(ACCOUNTS)) Reflect.deleteProperty(ACCOUNTS, id);
+  Object.assign(ACCOUNTS, seedAccounts());
+}
+
+/** The record of an account the handlers already found (every seeded or created user has one). */
+export function metaOf(userId: string) {
+  const meta = ACCOUNTS[userId];
+  if (!meta) throw new Error(`mock: no account record for ${userId}`);
+  return meta;
+}
+
+/** May this account sign in now (3.01 login order: active, then the lockout; an invite not yet accepted has no password). */
+export function canSignIn(userId: string) {
+  const meta = ACCOUNTS[userId];
+  if (!meta) return false;
+  const isLocked = meta.lockedUntil !== null && meta.lockedUntil > new Date().toISOString();
+  return meta.active && !meta.invitePending && !isLocked;
+}
+
+/** The accounts of the same organisation, in the seed / creation order. */
+export const orgUsers = (userId: string) => {
+  const orgId = ACCOUNTS[userId]?.orgId;
+  return USERS.filter((user) => ACCOUNTS[user.id]?.orgId === orgId);
+};

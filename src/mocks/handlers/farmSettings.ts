@@ -6,6 +6,7 @@ import { db } from '../db';
 import { FARM_SETTINGS } from '../fixtures';
 import { apiError, ok } from '../respond';
 import { userFromRequest } from '../session';
+import { ACCOUNTS } from '../users';
 
 const lockBodySchema = z.object({
   farmId: z.string(),
@@ -80,7 +81,9 @@ export const farmSettingsHandlers = [
   http.put(`${env.apiBaseUrl}/v1/farm-settings/lock-date`, async ({ request }) => {
     const user = userFromRequest(request);
     if (!user) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
-    if (user.role !== 'OWNER')
+    // R-54 (Backend Handoff.md:304, AN-107): a delegate the Sahib named moves the lock forward only.
+    const isDelegate = user.role !== 'OWNER' && ACCOUNTS[user.id]?.lockManager === true;
+    if (user.role !== 'OWNER' && !isDelegate)
       return apiError(403, 'FORBIDDEN_SCOPE', 'Only the owner moves the lock');
     const body = lockBodySchema.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', 'Invalid body');
@@ -106,6 +109,11 @@ export const farmSettingsHandlers = [
       const current = FARM_SETTINGS[id]?.lockDate ?? null;
       return current !== null && (lockDate === null || lockDate < current);
     });
+    if (isPullBack && isDelegate) {
+      return apiError(403, 'FORBIDDEN_SCOPE', 'Only the owner opens a closed period', {
+        rule: 'R-54',
+      });
+    }
     if (isPullBack && (reason?.trim().length ?? 0) < MIN_REASON) {
       return validation('R-52-reason', 'reason');
     }

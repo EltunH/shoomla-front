@@ -10,13 +10,18 @@ import {
   staffTab,
   tasksTab,
   unitsTab,
+  UsersView,
   varietiesTab,
   workersTab,
 } from '@/features/registry';
+import { useCurrentUser } from '@/features/auth';
 import { ROUTES } from '@/shared/config/routes';
 
 export function RegistryPage() {
   const { tab } = useParams();
+  const { role } = useCurrentUser();
+  // «Sistem girişi & Rollar» is the Sahib's only; another role's URL goes to the customers (owner Q322 a).
+  if (tab === 'users' && role === 'OWNER') return <UsersView />;
   // key: a different section is a different screen (resets dialogs and search).
   if (tab === staffTab.segment) return <CatalogView key={tab} tab={staffTab} />;
   if (tab === workersTab.segment) return <CatalogView key={tab} tab={workersTab} />;

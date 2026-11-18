@@ -47,13 +47,17 @@ type PeriodLockDialogProps = {
  * F9 «Dövr kilidi» (FINANCE_SPEC 3.8, P:3329-3352, logic P:15897-15940): the chosen day and every day before it close
  * for money writes on one farm or on all of them (`PUT /v1/farm-settings/lock-date`, each farm with its own token,
  * R52-Q1). Moving the lock forward is free; pulling it back or clearing it opens a closed period and needs a reason.
- * Only the Sahib saves (S16:166); the other readers see the dates and a notice. Delegation and the Sahib's change
- * notice are AN-107 and not shown; the open items before the save come from the mocked dry run (AN-107).
+ * The Sahib saves (S16:166), and a delegate moves it forward (R-54, owner Q330 a, mocked AN-107); the other readers
+ * see the dates and a notice. The Sahib's notice of a delegate's change is the backend's (AN-107); the open items
+ * before the save come from the mocked dry run (AN-107).
  */
 export function PeriodLockDialog({ farmId, onClose }: PeriodLockDialogProps) {
   const { t } = useTranslation();
-  const { role, farms } = useCurrentUser();
-  const canLock = financePermissions(role).canLock;
+  const { role, farms, lockManager } = useCurrentUser();
+  const isOwner = financePermissions(role).canLock;
+  // A delegate the Sahib named (R-54, AN-107; set in Reyestr › Sistem girişi & Rollar › Kassa icazəsi) moves the lock
+  // forward only; opening a closed period and clearing stay the Sahib's.
+  const canLock = isOwner || lockManager === true;
   const settings = useFarmSettingsList(farms.map((farm) => farm.id));
   const setLock = useSetLockDateMutation();
   const lockOf = (id: string) =>
@@ -71,8 +75,8 @@ export function PeriodLockDialog({ farmId, onClose }: PeriodLockDialogProps) {
 
   // Pulling back = opening a closed period (P:15910).
   const isBack = targets.some((id) => lockOf(id) !== '' && (value === '' || value < lockOf(id)));
-  const isBackBlocked = isBack && !canLock;
-  const needsReason = isBack && canLock;
+  const isBackBlocked = isBack && !isOwner;
+  const needsReason = isBack && isOwner;
   const isReasonOk = !needsReason || reason.trim().length >= MIN_REASON;
   const isChanged = targets.some((id) => lockOf(id) !== value);
   // Every farm saved needs its token (S16:166); without one the PUT would be refused.
@@ -245,7 +249,7 @@ export function PeriodLockDialog({ farmId, onClose }: PeriodLockDialogProps) {
         >
           {t('finance.lockDialog.lastMonthEnd')}
         </button>
-        {canLock && shownLock !== '' && (
+        {isOwner && shownLock !== '' && (
           <button
             type="button"
             onClick={() => setDraft('')}

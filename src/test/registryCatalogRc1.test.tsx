@@ -57,8 +57,9 @@ describe('step 1: nav and route', () => {
     expect(link).toHaveAttribute('href', unitsPath);
     // Active item of the open tab (P:8614).
     expect(link).toHaveAttribute('aria-current', 'page');
-    // Part 2 heads are not listed until part 2 is built (Q198 a).
-    expect(within(nav).queryByText('Sistem')).toBeNull();
+    // Part 2 heads are listed as they are built (Q198 a): «Sistem» since RS3a, «Tənzimləmələr» not yet (RS4).
+    expect(within(nav).getByText('Sistem')).toBeInTheDocument();
+    expect(within(nav).queryByRole('link', { name: 'Tənzimləmələr' })).toBeNull();
   });
 
   test('I-4: the phone «Bölmə» select lists the parties, then the built catalogue tabs (registryTabs order, Q199 a)', async () => {
@@ -79,6 +80,8 @@ describe('step 1: nav and route', () => {
       'materials',
       'workers',
       'categories',
+      // S3 RS3a: the Sahib's «Sistem girişi & Rollar» last (P:7137, owner Q322 a).
+      'users',
     ]);
     await user.selectOptions(select, 'units');
     await waitFor(() => expect(router.state.location.pathname).toBe(unitsPath));

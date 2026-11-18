@@ -36,6 +36,15 @@ export function CatalogView<R extends CatalogRow, F>({ tab }: { tab: CatalogTab<
   const { filter } = tab;
   const keeps = filter && selected ? (row: R) => filter.matches(row, selected) : undefined;
   const close = () => setDialog({ kind: 'closed' });
+  // `?open={id}`: a link from another tab opens that row's detail once the list is in (the users tab's «qeydə bax»,
+  // P:10087: İşçilər + the person's detail).
+  const openId = searchParams.get('open');
+  const [openedFor, setOpenedFor] = useState<string | null>(null);
+  if (openId && openId !== openedFor && query.data) {
+    setOpenedFor(openId);
+    const target = query.data.find((row) => row.id === openId);
+    if (target && tab.detail) setDialog({ kind: 'detail', row: target });
+  }
 
   const { canWrite: roleCanWrite, canDelete: roleCanDelete } = catalogPermissions(
     role,

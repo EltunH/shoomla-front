@@ -35,13 +35,7 @@ import { StaffTabForm, WorkersTabForm } from './components/WorkerForms';
 import { WorkerDetail } from './components/WorkerDetail';
 import { workersSource } from './api/workersApi';
 import { workerFemaleText, workerKindText, workerRateText, workerScheduleText } from './workerText';
-import {
-  staffKassaText,
-  staffLeftText,
-  staffPayText,
-  staffPositionText,
-  staffScheduleText,
-} from './staffText';
+import { staffLeftText, staffPayText, staffPositionText, staffScheduleText } from './staffText';
 import type {
   CatalogTab,
   FinCategoryFields,
@@ -300,7 +294,8 @@ export const staffTab: CatalogTab<StaffRow, StaffFields> = {
       Cell: StaffKassaCell,
       afterStatus: true,
       writersOnly: true,
-      cardText: staffKassaText,
+      // The prototype card's top end (P:10067-10068): the Sahib opens the kassa modal from a phone too (S3 RS3a).
+      cardAside: true,
     },
   ],
   status: { Cell: StaffStatusCell, text: staffLeftText },

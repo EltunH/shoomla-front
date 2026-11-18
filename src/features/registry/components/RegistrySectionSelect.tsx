@@ -1,12 +1,15 @@
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
+import { useCurrentUser } from '@/features/auth';
 import {
   CATALOG_TABS,
   PARTY_TABS,
   ROUTES,
   STAFF_TABS,
+  SYSTEM_TABS,
   type PartyTabSegment,
   type RegistryListSegment,
+  type SystemTabSegment,
 } from '@/shared/config/routes';
 import { Select } from '@/shared/ui';
 
@@ -20,15 +23,16 @@ const phoneRank = (segment: RegistryListSegment) => PHONE_LAST.indexOf(segment) 
 /**
  * Phone section picker («Bölmə», prototype L2639): label inline left of the select; desktop uses the sidebar. Options in
  * the prototype `registryTabs` order (P:7136-7139, owner Q199 a, planned): the parties, «İşçilər», then the catalogue
- * tabs.
+ * tabs, and for the Sahib «Sistem girişi & Rollar» after them (P:7137, owner Q322 a).
  */
 export function RegistrySectionSelect({
   segment,
 }: {
-  segment: PartyTabSegment | RegistryListSegment;
+  segment: PartyTabSegment | RegistryListSegment | SystemTabSegment;
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { role } = useCurrentUser();
   const options = [
     ...PARTY_TABS.map((tab) => ({
       segment: tab.segment,
@@ -41,6 +45,12 @@ export function RegistrySectionSelect({
         label: t(`registry.catalog.tabs.${tab.segment}`),
       }))
       .toSorted((a, b) => phoneRank(a.segment) - phoneRank(b.segment)),
+    ...(role === 'OWNER'
+      ? SYSTEM_TABS.map((tab) => ({
+          segment: tab.segment,
+          label: t(`registry.system.tabs.${tab.segment}`),
+        }))
+      : []),
   ];
 
   return (

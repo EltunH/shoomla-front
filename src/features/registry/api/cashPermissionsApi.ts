@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import { apiRequest, queryRoots } from '@/shared/api';
 import { catalogKeys } from './catalogApi';
+import { usersKeys } from './usersApi';
 
 /**
  * «Kassa icazəsi» write (AN-259, names inferred): R-53 permission = person × orchard × direction (Backend Handoff.md
@@ -35,8 +36,8 @@ export function useSetCashPermission() {
       apiRequest('/cash-permissions', cashPermissionSchema, { method: 'PUT', body }),
     onSuccess: () =>
       Promise.all(
-        [catalogKeys.tab('staff'), queryRoots.fieldWork, queryRoots.finance].map((queryKey) =>
-          queryClient.invalidateQueries({ queryKey }),
+        [catalogKeys.tab('staff'), usersKeys.all, queryRoots.fieldWork, queryRoots.finance].map(
+          (queryKey) => queryClient.invalidateQueries({ queryKey }),
         ),
       ),
   });

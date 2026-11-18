@@ -30,6 +30,11 @@ export const currentUserSchema = z.object({
   // (inferred) Farm scope; empty = every farm of the organisation (3.01: "boş = bütün bağlar").
   farmIds: z.array(z.string()),
   farms: z.array(farmSummarySchema),
+  /**
+   * The Sahib named this user a period-lock delegate (R-54, Backend Handoff.md:304): moves the lock forward only.
+   * NOT IN BACKEND YET (docs/API_NEEDS.md AN-107), name (inferred); absent = not a delegate.
+   */
+  lockManager: z.boolean().optional(),
 });
 
 // Login and refresh return only the access token; the refresh token travels in an httpOnly cookie the frontend

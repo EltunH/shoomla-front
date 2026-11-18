@@ -33,7 +33,12 @@ const SEASON_FARMS = [
   { id: 'f5', name: 'Böyük Bağ', status: 'ACTIVE' },
 ] satisfies CurrentUser['farms'];
 
-export const USERS: CurrentUser[] = [
+/**
+ * The accounts (3.02-users.md `users`); their status, link, kassa flags and organisation live in `mocks/users.ts`. The
+ * last three (S3 RS3a seed S-1) cannot sign in: a locked operator linked to the staff person «Elşən Quliyev», a
+ * deactivated manager over two orchards, an accountant whose invite is pending.
+ */
+const seedUsers = (): CurrentUser[] => [
   { id: 'u-owner', name: 'Elçin Şəfa', email: 'sahib@shoomla.az', role: 'OWNER', ...allFarms },
   {
     id: 'u-new',
@@ -102,7 +107,37 @@ export const USERS: CurrentUser[] = [
     farms: FARMS.filter((farm) => farm.id === 'f1'),
   },
   { id: 'u-view', name: 'Nigar Həsənova', email: 'baxis@shoomla.az', role: 'VIEWER', ...allFarms },
+  {
+    id: 'u-elsen',
+    name: 'Elşən Quliyev',
+    email: 'elsen@shoomla.az',
+    role: 'OPERATOR',
+    farmIds: ['f1'],
+    farms: FARMS.filter((farm) => farm.id === 'f1'),
+  },
+  {
+    id: 'u-sebuhi',
+    name: 'Səbuhi Nəsirov',
+    email: 'sebuhi@shoomla.az',
+    role: 'MANAGER',
+    farmIds: ['f1', 'f2'],
+    farms: FARMS,
+  },
+  {
+    id: 'u-aysel',
+    name: 'Aysel Quliyeva',
+    email: 'aysel@shoomla.az',
+    role: 'ACCOUNTANT',
+    ...allFarms,
+  },
 ];
+
+export const USERS: CurrentUser[] = seedUsers();
+
+/** Back to the seed (mock reset): drops the accounts a test created, undoes role / scope edits. */
+export function resetUsers() {
+  USERS.splice(0, USERS.length, ...seedUsers());
+}
 
 export const STAMP = '2026-09-24T08:00:00.000Z';
 

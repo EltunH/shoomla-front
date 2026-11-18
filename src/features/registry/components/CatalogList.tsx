@@ -252,8 +252,18 @@ export function CatalogList<R extends CatalogRow, F>({
               ...rest,
               lockedText(row) ?? null,
               hasSwitch(row) ? null : ownStatus(row),
-              ...shownCells.map((cell) => cell.cardText?.(row, t) ?? null),
+              ...shownCells.map((cell) =>
+                cell.cardAside ? null : (cell.cardText?.(row, t) ?? null),
+              ),
             ]);
+            const aside = shownCells.find((cell) => cell.cardAside);
+            const head = onOpen ? (
+              <button type="button" onClick={() => onOpen(row)} className="min-w-0 text-start">
+                {cardHead(name, details)}
+              </button>
+            ) : (
+              <div className="min-w-0">{cardHead(name, details)}</div>
+            );
             return (
               <li
                 key={row.id}
@@ -262,12 +272,15 @@ export function CatalogList<R extends CatalogRow, F>({
                   isDimmed(row) && 'opacity-60',
                 )}
               >
-                {onOpen ? (
-                  <button type="button" onClick={() => onOpen(row)} className="min-w-0 text-start">
-                    {cardHead(name, details)}
-                  </button>
+                {aside ? (
+                  <div className="flex items-start justify-between gap-3">
+                    {head}
+                    <span className="shrink-0">
+                      <aside.Cell row={row} mode={cellMode} />
+                    </span>
+                  </div>
                 ) : (
-                  <div className="min-w-0">{cardHead(name, details)}</div>
+                  head
                 )}
                 <div className="flex items-center gap-3">
                   {/* Status pill (P:10067-10068): 11.5px / 700, #15803d on #f0fdf4, off #94a3b8 on #f1f5f9. */}

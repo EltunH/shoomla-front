@@ -103,6 +103,11 @@ try {
     const p = await openStaff();
     show('P cards', await p.locator('main ul[aria-label] > li').evaluateAll((lis) => lis.map((li) => li.innerText.trim().replace(/\n+/g, ' | '))));
     show('P sideways scroll', await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth));
+    // The card's top end (P:10067-10068 `bal`): the kassa button opens the modal on a phone.
+    const card = p.locator('main ul[aria-label] > li').filter({ hasText: /^Rauf Hüseynov/ }).first();
+    show('P card kassa', await card.getByRole('button', { name: HINT }).evaluate((b) => { const c = getComputedStyle(b); const r = b.getBoundingClientRect(); return `${b.innerText}|${c.fontSize}/${c.fontWeight}|${c.color}|${Math.round(r.width)}x${Math.round(r.height)}`; }));
+    await card.getByRole('button', { name: HINT }).click(); await wait(p, 500);
+    show('P kassa modal', await kassaDialog(p).evaluate((d) => { const r = d.getBoundingClientRect(); return `${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}x${Math.round(r.height)}`; }));
   });
 } finally {
   await browser.close();

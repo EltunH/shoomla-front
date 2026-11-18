@@ -62,9 +62,15 @@ export type StaffTabSegment = (typeof STAFF_TABS)[number]['segment'];
 /** A Registry tab on the catalogue frame. */
 export type RegistryListSegment = CatalogTabSegment | StaffTabSegment;
 
+// Registry «Sistem» group (P:8613-8614, S3 RS3a): «Sistem girişi & Rollar», the Sahib's only (3.02-users.md:57, :119,
+// owner Q322 a). «Tənzimləmələr» joins with RS4.
+export const SYSTEM_TABS = [{ segment: 'users' }] as const;
+export type SystemTabSegment = (typeof SYSTEM_TABS)[number]['segment'];
+
 export const ROUTES = {
   login: '/login',
   forgotPassword: '/forgot-password',
-  registryTab: (tab: PartyTabSegment | RegistryListSegment) => `${MODULE_PATHS.registry}/${tab}`,
+  registryTab: (tab: PartyTabSegment | RegistryListSegment | SystemTabSegment) =>
+    `${MODULE_PATHS.registry}/${tab}`,
   parcel: (parcelId: string) => `${MODULE_PATHS.orchards}/${encodeURIComponent(parcelId)}`,
 } as const;

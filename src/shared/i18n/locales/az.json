@@ -37,6 +37,7 @@
       "forbidden": "Bu əməliyyat üçün icazəniz yoxdur.",
       "notFound": "Qeyd tapılmadı.",
       "stale": "Qeyd başqa istifadəçi tərəfindən dəyişdirilib — siyahını yeniləyib yenidən cəhd edin.",
+      "lastOwner": "Son aktiv Sahibin rolu endirilə və ya hesabı deaktiv edilə bilməz.",
       "rateLimited": "Çox sayda cəhd — bir az sonra yenidən yoxlayın.",
       "locked": "Bu dövr bağlanıb — dəyişiklik edilə bilməz.",
       "periodLocked": "Dövr bağlıdır ({{farm}}): {{date}} və əvvəli kilidlidir. Yalnız Sahib Maliyyədəki kilid çipindən aça bilər.",
@@ -156,6 +157,15 @@
       },
       "revokeText": "İcazəsi olmayan şəxs həmin siyahılarda görünmür. Köhnə qeydlərə təsir etmir.",
       "revokeConfirm": "İcazəni al",
+      "lock": {
+        "label": "Dövr kilidini idarə edir",
+        "note": "Yalnız irəli çəkə bilər (yeni dövrü bağlamaq). Bağlı dövrü açmaq yalnız Sahibdədir. Hər dəyişiklik sizə xəbərdarlıq kimi gəlir.",
+        "granted": "{{name}} — dövr kilidi həvaləsi verildi",
+        "revoked": "{{name}} — dövr kilidi həvaləsi alındı",
+        "ask": "{{name}} — dövr kilidi həvaləsi alınsın?",
+        "askText": "Bundan sonra bu şəxs dövr kilidini dəyişə bilməz.",
+        "confirm": "Həvaləni al"
+      },
       "summary": {
         "owner": "Sahib — hər yerdə",
         "none": "İcazə yoxdur",
@@ -172,7 +182,68 @@
     "groups": {
       "parties": "Tərəflər",
       "staff": "İşçilər",
-      "catalog": "Kataloq"
+      "catalog": "Kataloq",
+      "system": "Sistem"
+    },
+    "system": {
+      "tabs": {
+        "users": "Sistem girişi & Rollar"
+      }
+    },
+    "users": {
+      "subtitle": "Reyestr · Sistem",
+      "primary": "Yeni istifadəçi",
+      "banner": "<strong>Proqrama girənlər və görə bildikləri</strong> — işçi əməyi bura aid deyil (ona <strong>İşçilər</strong> / <strong>Günəmuzd kateqoriyaları</strong> baxır). İşdən çıxan istifadəçinin hesabı silinmir — deaktiv edilir (dünya praktikası). Yeni istifadəçi «Yeni istifadəçi» ilə yaradılır: e-poçtuna dəvət linki gedir, parolu özü təyin edir. «İşçi qeydi» sütunu körpüdür: login sahibi eyni zamanda İşçilər tabında qeyddirsə «qeydə bax» keçidi çıxır, deyilsə «—».",
+      "card": "İstifadəçilər",
+      "footer": "Rollar sabitdir (altı rol); giriş nəzarətini backend icra edir. «Kassa icazəsi»: hər bağ üçün ayrıca «Pul verir» / «Pul qəbul edir». İcazəsi olmayan şəxs Ödəyən / Qəbul edən siyahısında görünmür (Sahib həmişə icazəlidir). Burada həm də «Dövr kilidini idarə edir» həvaləsi verilir.",
+      "columns": {
+        "name": "Ad",
+        "role": "Rol",
+        "scope": "Bağ əhatəsi",
+        "status": "Status",
+        "kassa": "Kassa icazəsi",
+        "employee": "İşçi qeydi"
+      },
+      "allFarms": "Bütün bağlar",
+      "status": {
+        "ACTIVE": "aktiv",
+        "DEACTIVATED": "deaktiv",
+        "LOCKED": "kilidli",
+        "INVITED": "dəvət gözləyir"
+      },
+      "activeHint": "Aktivdir — söndürsən girişi bağlanar (hesab silinmir)",
+      "inactiveHint": "Hesab deaktivdir — giriş bağlıdır; klik → aktivləşdir",
+      "deactivateText": "Hesab silinmir: giriş bağlanır, şəxs seçim siyahılarından çıxır. İstənilən vaxt yenidən aktiv edə bilərsiniz.",
+      "employeeLink": "qeydə bax",
+      "ownerKassa": "Sahib həmişə icazəlidir — dəyişdirilmir.",
+      "toast": {
+        "created": "{{name}} əlavə edildi — dəvət linki {{email}} ünvanına göndərildi",
+        "deactivated": "{{name}} deaktiv edildi — girişi bağlandı",
+        "activated": "{{name}} aktivləşdirildi",
+        "unlocked": "{{name}} — kilid açıldı",
+        "resetSent": "Parol yeniləmə linki {{email}} ünvanına göndərildi",
+        "inviteSent": "Dəvət linki yenidən {{email}} ünvanına göndərildi"
+      },
+      "form": {
+        "newTitle": "Yeni istifadəçi",
+        "editTitle": "Redaktə — istifadəçi",
+        "name": "Ad Soyad",
+        "namePlaceholder": "məs. Kamran Vəliyev",
+        "email": "E-poçt (giriş açarı)",
+        "emailPlaceholder": "məs. kamran@agroshefa.az",
+        "role": "Rol",
+        "rolePick": "— seçin —",
+        "scope": "Bağ əhatəsi",
+        "note": "Qeyd",
+        "notePlaceholder": "sərbəst qeyd",
+        "emailError": "E-poçt düzgün deyil — giriş açarıdır, məs. ad@agroshefa.az",
+        "emailTaken": "Bu e-poçtla hesab yaratmaq olmur — başqa e-poçt yazın.",
+        "nameTaken": "Bu adda istifadəçi artıq var — adı fərqləndirin.",
+        "lockedUntil": "Hesab {{time}}-dək kilidlidir (5 uğursuz giriş).",
+        "reset": "Reset linki göndər",
+        "unlock": "Kilidi aç",
+        "resend": "Dəvəti yenidən göndər"
+      }
     },
     "tabs": {
       "CUSTOMER": "Müştərilər",

@@ -240,8 +240,13 @@ export type CatalogTab<R extends CatalogRow, F> = {
     afterStatus?: boolean;
     /** Not for a read role (staff: the reader's four columns, P:9756). */
     writersOnly?: boolean;
-    /** Its text on the phone card line (staff: the kassa summary, P:10066). */
+    /** Its text on the phone card line. */
     cardText?: (row: R, t: TFunction) => string;
+    /**
+     * The cell itself at the card's top end, where a party card has its balance (staff: the kassa summary button,
+     * `bal = c.find(x => x.isBtn)`, P:10067-10068), instead of a text on the line.
+     */
+    cardAside?: boolean;
   }[];
   /** A note over the list (tasks: how the norm works, P:2688-2693), after the «Bütün bağlar» banner, every role. */
   Banner?: ComponentType;

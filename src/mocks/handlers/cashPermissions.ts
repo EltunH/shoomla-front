@@ -5,13 +5,14 @@ import { isLive } from '../db';
 import { EMPLOYEES } from '../fieldWork';
 import { apiError, ok } from '../respond';
 import { guard, holdsFarm } from '../session';
+import { setUserCash } from './users';
 
 // Mock of the «Kassa icazəsi» write (S3 RS3a, AN-259; names inferred): R-53 (sources/wiki/Backend Handoff.md:302)
 // permission = (person, orchard, direction out|in), default none, the Sahib role always; only the Sahib changes it,
-// audited (AN-264). A staff person has one orchard, their own (P:9595); the flags are the `canPayOut` / `canReceive`
-// every person picker reads (AN-91, AN-116).
+// audited (AN-266). A staff person has one orchard, their own (P:9595); the flags are the `canPayOut` / `canReceive`
+// every person picker reads (AN-91, AN-116). A system user has the orchards of the scope (P:9594, AN-260).
 const bodySchema = z.object({
-  personType: z.enum(['EMPLOYEE']),
+  personType: z.enum(['EMPLOYEE', 'USER']),
   personId: z.string(),
   farmId: z.string(),
   direction: z.enum(['OUT', 'IN']),
@@ -24,7 +25,9 @@ export const cashPermissionsHandlers = [
     if (denied) return denied;
     const body = bodySchema.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
-    const { personId, farmId, direction, allowed } = body.data;
+    const { personType, personId, farmId, direction, allowed } = body.data;
+    // A system user: an orchard of the scope; the Sahib role has no rows (R-53).
+    if (personType === 'USER') return setUserCash(request, personId, farmId, direction, allowed);
     const person = EMPLOYEES.find(
       (item) => item.id === personId && isLive(item) && holdsFarm(request, item.farmId),
     );

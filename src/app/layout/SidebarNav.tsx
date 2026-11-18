@@ -13,6 +13,7 @@ import {
   PARTY_TABS,
   ROUTES,
   STAFF_TABS,
+  SYSTEM_TABS,
 } from '@/shared/config/routes';
 import { NAV_ICONS } from './navItems';
 
@@ -36,6 +37,7 @@ const groupHeadClasses =
 
 function RegistrySubNav({ onNavigate }: { onNavigate: () => void }) {
   const { t } = useTranslation();
+  const { role } = useCurrentUser();
   return (
     <div className="mt-0.5 mb-2 ms-[22px] flex flex-col gap-px border-s border-border ps-[10px]">
       <p className={groupHeadClasses}>{t('registry.groups.parties')}</p>
@@ -71,6 +73,22 @@ function RegistrySubNav({ onNavigate }: { onNavigate: () => void }) {
           {t(`registry.catalog.tabs.${tab.segment}`)}
         </NavLink>
       ))}
+      {/* «Sistem» (P:8613): the Sahib's only, other roles get no item (3.02-users.md:57, owner Q322 a). */}
+      {role === 'OWNER' && (
+        <>
+          <p className={groupHeadClasses}>{t('registry.groups.system')}</p>
+          {SYSTEM_TABS.map((tab) => (
+            <NavLink
+              key={tab.segment}
+              to={ROUTES.registryTab(tab.segment)}
+              onClick={onNavigate}
+              className={subItemClasses}
+            >
+              {t(`registry.system.tabs.${tab.segment}`)}
+            </NavLink>
+          ))}
+        </>
+      )}
     </div>
   );
 }

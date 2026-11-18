@@ -4,6 +4,7 @@ import { env } from '@/shared/config/env';
 import { MOCK_PASSWORD, USERS } from '../fixtures';
 import { apiError, noContent, ok } from '../respond';
 import { issueSession, refreshCookie, userFromRequest } from '../session';
+import { ACCOUNTS, canSignIn } from '../users';
 
 const base = `${env.apiBaseUrl}/v1/auth`;
 
@@ -15,8 +16,9 @@ export const authHandlers = [
     if (!body.success) return apiError(422, 'VALIDATION', 'email and password are required');
     const email = body.data.email.trim().toLowerCase();
     const user = USERS.find((candidate) => candidate.email === email);
-    // Same generic 401 for an unknown e-mail and a wrong password (3.1.4 q1).
-    if (!user || body.data.password !== MOCK_PASSWORD) {
+    // Same generic 401 for an unknown e-mail, a wrong password, a deactivated or locked account and an invite not yet
+    // accepted (3.1.4 q1, 3.01 login order; S3 RS3a).
+    if (!user || body.data.password !== MOCK_PASSWORD || !canSignIn(user.id)) {
       return apiError(401, 'UNAUTHORIZED', 'Invalid credentials');
     }
     return ok(issueSession(user.id));
@@ -25,6 +27,11 @@ export const authHandlers = [
   http.post(`${base}/refresh`, () => {
     const cookie = refreshCookie.read();
     if (!cookie) return apiError(401, 'UNAUTHORIZED', 'No refresh cookie');
+    // A deactivated account's refresh is refused and the cookie revoked (3.01 q4, q6).
+    if (!ACCOUNTS[cookie.userId]?.active) {
+      refreshCookie.clear();
+      return apiError(401, 'UNAUTHORIZED', 'Account deactivated');
+    }
     return ok(issueSession(cookie.userId)); // rotation: the cookie is replaced on every refresh
   }),
 
@@ -37,6 +44,9 @@ export const authHandlers = [
 
   http.get(`${base}/me`, ({ request }) => {
     const user = userFromRequest(request);
-    return user ? ok(user) : apiError(401, 'UNAUTHORIZED', 'Not signed in');
+    // `lockManager`: the period-lock delegate flag (R-54, AN-107; name inferred).
+    return user
+      ? ok({ ...user, lockManager: ACCOUNTS[user.id]?.lockManager === true })
+      : apiError(401, 'UNAUTHORIZED', 'Not signed in');
   }),
 ];

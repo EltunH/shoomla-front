@@ -1,0 +1,109 @@
+import { Ban } from 'lucide-react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { errorMessageKey } from '@/shared/api';
+import { cn } from '@/shared/lib/cn';
+import { useInFlight } from '@/shared/lib/useInFlight';
+import { ConfirmDialog, Switch, toast } from '@/shared/ui';
+import { useSetLockManager, type UserRow } from '../api/usersApi';
+import { kassaSummary } from '../kassaText';
+import { KassaPermissionDialog } from './KassaPermissionDialog';
+
+/**
+ * «Dövr kilidini idarə edir» (P:4432-4438, P:9612-9613; R-54 Backend Handoff.md:304, AN-107): the amber box of a system
+ * user's kassa modal. Granting is one click; taking it away asks first, like a kassa permission (owner Q328 b).
+ */
+function LockBox({ row }: { row: UserRow }) {
+  const { t } = useTranslation();
+  const setLock = useSetLockManager();
+  const inFlight = useInFlight();
+  const [isAsking, setAsking] = useState(false);
+  const save = (allowed: boolean) =>
+    setLock.mutateAsync(
+      { id: row.id, allowed },
+      {
+        onSuccess: () => {
+          toast.success(
+            t(allowed ? 'registry.kassa.lock.granted' : 'registry.kassa.lock.revoked', {
+              name: row.name,
+            }),
+          );
+          setAsking(false);
+        },
+        onError: (error) => toast.error(t(errorMessageKey(error))),
+      },
+    );
+  return (
+    // P:4432: border #fde68a, background #fffbeb, radius 12.
+    <div className="rounded-[12px] border border-warning-border bg-warning-tint px-[14px] py-3">
+      <label className="flex min-h-11 cursor-pointer items-center justify-between gap-2 rounded-[10px] border border-warning-border bg-surface px-3 text-body font-semibold text-ink-2">
+        {t('registry.kassa.lock.label')}
+        <Switch
+          checked={row.lockManager}
+          label={t('registry.kassa.lock.label')}
+          loading={inFlight.pending || setLock.isPending}
+          onCheckedChange={(allowed) => {
+            if (inFlight.pending || setLock.isPending) return;
+            if (allowed) inFlight.run(() => save(true));
+            else setAsking(true);
+          }}
+        />
+      </label>
+      <p className="mt-2 text-badge leading-normal text-warning-strong">
+        {t('registry.kassa.lock.note')}
+      </p>
+      <ConfirmDialog
+        open={isAsking}
+        onOpenChange={setAsking}
+        title={t('registry.kassa.lock.ask', { name: row.name })}
+        confirmLabel={t('registry.kassa.lock.confirm')}
+        onConfirm={() => save(false)}
+        isPending={setLock.isPending}
+        icon={<Ban aria-hidden className="size-4" />}
+      >
+        <p>{t('registry.kassa.lock.askText')}</p>
+      </ConfirmDialog>
+    </div>
+  );
+}
+
+/**
+ * «Kassa icazəsi» of a users row (P:9596-9602, P:10088): the summary as a text button (the tab is the Sahib's only,
+ * owner Q322 a). A Sahib row toasts «Sahib həmişə icazəlidir — dəyişdirilmir.» (R-53: the Sahib role is always
+ * allowed); any other opens the modal with a box per scope orchard and the lock box. The row comes from the users list,
+ * so the modal follows the list after every write.
+ */
+export function UserKassaCell({ row }: { row: UserRow }) {
+  const { t } = useTranslation();
+  const [isOpen, setOpen] = useState(false);
+  const isOwner = row.role === 'OWNER';
+  const text = kassaSummary({ farms: row.cash, isOwner, lockManager: row.lockManager }, t);
+  const none =
+    !isOwner && !row.lockManager && row.cash.every((farm) => !farm.canPayOut && !farm.canReceive);
+  return (
+    <>
+      <button
+        type="button"
+        title={t('registry.kassa.hint')}
+        aria-label={t('registry.kassa.hint')}
+        onClick={() => (isOwner ? toast.success(t('registry.users.ownerKassa')) : setOpen(true))}
+        className={cn(
+          'min-h-8 cursor-pointer py-[6px] text-start text-compact font-semibold underline underline-offset-3',
+          none ? 'text-subtle' : 'text-brand-700',
+        )}
+      >
+        {text}
+      </button>
+      {isOpen && (
+        <KassaPermissionDialog
+          personType="USER"
+          personId={row.id}
+          name={row.name}
+          farms={row.cash}
+          lock={<LockBox row={row} />}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </>
+  );
+}

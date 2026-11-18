@@ -87,6 +87,21 @@ describe('RS3a kassa cell on the staff list (I-16, I-17)', () => {
   );
 });
 
+describe('RS3a kassa on the phone card (P:10067-10068)', () => {
+  test('the summary sits at the card’s top end, not on the line, and opens the modal', async () => {
+    const { user } = await openStaff();
+    const cards = screen.getByRole('list', { name: 'Siyahının qeydləri' });
+    const card = within(cards)
+      .getAllByRole('listitem')
+      .find((item) => item.textContent.startsWith('Rauf Hüseynov')) as HTMLElement;
+    const button = within(card).getByRole('button', { name: HINT });
+    expect(button.textContent).toBe('verir');
+    expect(within(card).getAllByText(/verir/)).toHaveLength(1);
+    await user.click(button);
+    expect(await screen.findByRole('dialog', { name: 'Kassa icazəsi' })).toBeTruthy();
+  });
+});
+
 describe('RS3a kassa modal (I-18, I-19, I-21)', () => {
   test('staff person: name, lead text, one box of the own orchard, the staff note, no lock box', async () => {
     const { dialog } = await openKassa();

@@ -4,6 +4,7 @@ import type { Party } from '@/features/registry';
 import {
   FARM_SETTINGS,
   resetProducts,
+  resetUsers,
   seedFarmSettings,
   seedParcels,
   seedParties,
@@ -34,6 +35,7 @@ import { seedTaraMoves, seedTaraTypes } from './tara';
 import { seedLossReasons } from './lossReasons';
 import { seedProductCategories } from './productCategories';
 import { seedUnits } from './units';
+import { resetAccounts } from './users';
 import { resetFinanceCategories, type ManualWriteOff, type ShipmentClosure } from './finance';
 import {
   seedLosses,
@@ -310,6 +312,8 @@ export function resetMockDb() {
   resetProducts();
   db.productCategories = seedProductCategories();
   Object.assign(FARM_SETTINGS, seedFarmSettings());
+  resetUsers();
+  resetAccounts();
 }
 
 /** Not soft-deleted (`deleted_at IS NULL`): what a registry list, a duplicate check or a write sees. */

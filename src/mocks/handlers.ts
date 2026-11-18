@@ -18,6 +18,7 @@ import { taskTypesHandlers } from './handlers/taskTypes';
 import { workerCategoriesHandlers } from './handlers/workerCategories';
 import { tenureHandlers } from './handlers/tenure';
 import { unitsHandlers } from './handlers/units';
+import { usersHandlers } from './handlers/users';
 import { varietiesHandlers } from './handlers/varieties';
 
 // Mock backend, one module per feature. Swapped for the real agri-api via VITE_API_MOCKING=false.
@@ -37,6 +38,7 @@ export const handlers = [
   ...plantingsHandlers,
   ...employeesHandlers,
   ...cashPermissionsHandlers,
+  ...usersHandlers,
   ...workerCategoriesHandlers,
   ...fieldWorkHandlers,
   ...materialsHandlers,
