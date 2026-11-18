@@ -1,6 +1,7 @@
 # Inventory: registry «İşçilər» (`staff`, named staff) - sub-nav group, list, cells, status switch, detail, delete, roles, «Bütün bağlar», phone (group RS, slice RS1a, audit AR-02 part 2)
 
-Status: draft
+Status: draft (2026-11-19: built on the «Tövsiyəm» lines in dfba61a, answers pending, group gate pending; kept in
+drafts/ like the RC inventories, `npm run guards` reads only finished inventories)
 Scope: group RS (registry part 2), slice RS1a: the named-staff tab «Reyestr › İşçilər» for audit AR-02
 (`docs/AUDIT_2026-11-03.md:170`): the «İşçilər» sub-nav group (shared with RS2a), the route, title / subtitle / primary,
 the info banner, the columns and cells (Vəzifə / Ödəniş / Ödəniş qrafiki texts, leaver status text, status switch,
@@ -198,6 +199,74 @@ Inputs on the prototype, Sahib, Quba Bağı unless named. «live» = the runs ab
 | B-27 | 390 card click / «Redaktə»                                                   | live: detail 350×434 / edit form 350 wide                                                                      | P:10068                  |
 | B-28 | person switched off, then a person picker (salary dialog, plan drawer staff) | code: the person is not listed; history and balance stay                                                       | P:7634, P:13996, P:7913  |
 | B-29 | failed list read                                                             | n-a in the prototype; app: the frame error state with retry (RC1)                                              | —                        |
+
+## Build (2026-11-19, commits ca02961, dfba61a; gate pending)
+
+Built on the «Tövsiyəm» line of owner Q301 .. Q308 (answers pending) and the backend vault where it answers (Q301:
+rights 3.10-registry.md:50, :69; Q302: OQ-2 c; Q305: B3 OWNER-QERARLAR.md:482, 3.10-registry.md:158; Q306: :158).
+Re-read of the rows marked n-a by the source check: the future leaver («İşdən çıxır · {day}», B-8) is n-a by Q306 b
+(the backend refuses a later day, 422 `3.10.5-left`); a record without gender is n-a by Q309 (`gender` NOT NULL,
+:27, :152); the base day-labour categories (Q312 .. Q314) are RS2 rows, not RS1. The proposed AN-new-RS1-1 .. 9 are
+AN-245 .. AN-252 in `docs/API_NEEDS.md` (1, 2 → AN-245; 3 → AN-249; 4, 6 → AN-248; 5 → AN-246; 7 → AN-251; 8 → AN-250;
+9 → AN-252; the person / category name space AN-247). New owner questions Q348 (leaver display and the leave day), Q350
+(what the delete warning counts). Status per row (the element table above keeps the step-1 status; this list is the
+build status):
+
+| row  | status                        | ref                                                                                                                                           |
+| ---- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| S-1  | built                         | `src/shared/config/routes.ts:60` `STAFF_TABS`, `src/app/layout/SidebarNav.tsx:52`                                                             |
+| S-2  | built                         | `src/features/registry/components/RegistrySectionSelect.tsx:38` (after the parties, P:7137)                                                   |
+| S-3  | built                         | `src/pages/RegistryPage.tsx:20`                                                                                                               |
+| S-4  | built (frame)                 | `src/features/registry/catalogTabs.ts:268` `staffTab`, AN-245                                                                                 |
+| S-5  | built (Q301 a, source answer) | frame primary; Sahib, Mühasib, Menecer (`permissions.ts:25`); none in «Bütün bağlar» (Q302 a)                                                 |
+| S-6  | built                         | `src/features/registry/components/StaffBanner.tsx`                                                                                            |
+| S-7  | built                         | `CatalogList.tsx` `cellsAfter` (Kassa after Status), `writersOnly` (Viewer: four columns)                                                     |
+| S-8  | built                         | AN-245 order; empty orchard: the frame empty text (RC1)                                                                                       |
+| S-9  | built (frame)                 | every text cell opens the detail                                                                                                              |
+| S-10 | built                         | `src/features/registry/staffText.ts:9` (gender always set, Q309)                                                                              |
+| S-11 | built (Q308 a)                | `staffText.ts:17`, the app money format «780,50 ₼/ay»                                                                                         |
+| S-12 | built                         | `staffText.ts:26`                                                                                                                             |
+| S-13 | built (Q306 b, source answer) | `StaffStatusCell.tsx` past leaver text beside the off switch (Q348); the future «İşdən çıxır» n-a (no backend case)                           |
+| S-14 | built (Q303 a, Q306 b)        | `StaffStatusCell.tsx`: prototype titles, frame toast «{n} — deaktiv edildi», confirm with the leave day (owner rule)                          |
+| S-15 | built (Q306 b)                | frame dim: every off row is a leaver                                                                                                          |
+| S-16 | built (summary text)          | `StaffKassaCell.tsx`; the click and the modal are RS3a I-16 .. I-24 (Q327 a: no button that does nothing)                                     |
+| S-17 | built                         | frame pencil → `StaffFormDialog.tsx` with «Sil» (RS1b)                                                                                        |
+| S-18 | built (frame)                 | the leaver text is searched (`CatalogList.tsx:80` `ownStatus`)                                                                                |
+| S-19 | built (Q308 a)                | `StaffDetail.tsx`: a daily driver repeats its row; leaver «{day} · seçimlərdə görünmür»                                                       |
+| S-20 | built                         | `StaffDetail.tsx`, AN-245 `workEntryCount`, `balance`                                                                                         |
+| S-21 | built (frame)                 | «Sil» for Sahib and Mühasib only (vault :50; Menecer no delete, OWNER-QERARLAR.md:670)                                                        |
+| S-22 | built (Q305 b, source answer) | `CatalogDeleteDialog.tsx:79` balance block, warn «{n} iş qeydi», free; AN-249; Q350                                                           |
+| S-23 | built                         | toast «{n} silindi»; the audit is AN-251 (not mocked)                                                                                         |
+| S-24 | n-a                           | prototype localStorage bookkeeping                                                                                                            |
+| S-25 | built (Q301 a, source answer) | `permissions.ts:25`; Operator / Aqronom no Registry (shell, unchanged)                                                                        |
+| S-26 | built (Q302 a, source answer) | frame view only: status and kassa as text, no pencil, no primary; the all-farms banner (frame)                                                |
+| S-27 | built (frame, Q271 a)         | frame cards: the switch on a card, the kassa summary in the card line (not the right slot)                                                    |
+| S-28 | built                         | the pickers read `active` (`SalaryDialog.tsx:330`, `:345` fixed); old lines keep names (`useFieldWorkLookups.ts:46`, AN-245 `includeDeleted`) |
+
+Behaviour rows: B-8 n-a (Q306 b); B-15 n-a here (no kassa button until RS3a); B-17 built (seed Elnur Məmmədov in two
+work lines, zero balance); B-19 frame error toast; every other B-row as its S-row.
+
+Tests (seen red first, then green): `src/test/registryStaffRs1a.test.tsx` 21 (18 UI tests red before the code: every
+one failed at the missing route, «expected undefined to be truthy» on the first row lookup; the 3 mock-rule tests were
+written after the mock handler and were green at once). Reader tests updated for the full-name split:
+`attendance.test.tsx`, `materialsTaraReceiptMoney.test.tsx`, `financeKassaRest.test.tsx`; `registryCatalogRc1.test.tsx`
+I-4 (the phone select gains «İşçilər»). Full unit suite before the commit 1989/1990 (that RC1 I-4 expectation, then
+updated; the hook ran the staged test files), 2002/2002 after RS1b.
+
+Own live run `scripts/parity/s3-rs/rs1a-app.mjs` at 1280 / 390 (`out/rs1a-app-{1280,390}.txt`, no RELOAD) vs
+`out/rs1-proto-*`. Equal: sub-nav place, header «İşçilər» / «Reyestr · 4 qeyd», primary 102×32 #16a34a (390: 362×36),
+banner text and box (#f8fafc, #eef2f6, 10px 13px, mb 12, 12px #64748b), header style 11.5px / 600 #94a3b8 12px 20px,
+cell styles (name 13px / 600 #0f172a, text 13px / 400 #475569 pointer, padding 13px 20px), switch 40×22 r11 #16a34a with
+the prototype titles, leaver text #b45309 / 700 nowrap, row opacity .5, pencil 32×32 #e2e8f0 r7, kassa 12.5px / 600
+#94a3b8, search «sürücü» / «çıxıb», detail 880 wide (350 at 390), Menecer without «Sil», Viewer four columns and the
+read-only banner, phone cards 340 wide 112 / 127 high, no sideways scroll. Different, with reasons: data (mock staff,
+not the owner's); row height 59 vs 69 (frame RC1 row); detail 880×456 vs 880×454, Viewer 880×409 vs 880×391 (frame);
+Mühasib writes (Q301 a, the prototype's Mühasib reads); the leaver row keeps an off switch beside the text (Q306 b,
+Q348); the confirm before a switch-off with the leave day (owner rule + Q306 b; the prototype has none); toast «{n} —
+deaktiv edildi» (Q303 a); kassa summary text, not an underlined button (RS3a); «Bütün bağlar» view only with the
+all-farms banner (Q302 a); a daily driver's detail «40 ₼/gün» (Q308 a); money «800 ₼» with the app format; the phone
+card shows the kassa summary in its line and the switch (frame, Q271 a); «Bütün bağlar» cards not dimmed (frame text
+mode).
 
 ## Readers (what an RS1 change must reach; the builder live-checks each before the commit)
 

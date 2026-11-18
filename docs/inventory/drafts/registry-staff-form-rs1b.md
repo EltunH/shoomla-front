@@ -1,6 +1,7 @@
 # Inventory: registry «İşçilər» worker form, staff variant (create, edit, leave date, duplicates) and the entries from other modules: salary card and salary dialog (audit F-15), person pickers (audit D-9) (group RS, slice RS1b, audit AR-02 part 2)
 
-Status: draft
+Status: draft (2026-11-19: built on the «Tövsiyəm» lines in f478ced, answers pending, group gate pending; kept in
+drafts/ like the RC inventories, `npm run guards` reads only finished inventories)
 Scope: group RS (registry part 2), slice RS1b: the worker form `catAdd {kind:'worker'}` in its named-staff variant
 («Aylıq maaşlı», «Sürücü» with three pay modes), create and edit with every field rule, the save checks, the
 duplicate rule, the leave date, and the cascade rows that open this form from other modules and are «Tezliklə» in the
@@ -180,6 +181,72 @@ PurchaseDrawer.tsx:269-270` («+ Yeni işçi əlavə et… (tam forma)», az.jso
 | B-29 | failed save (network / 422 / 409)                              | n-a in the prototype; app: error toast or field error, modal and values stay, button re-enabled                                                                                  | —                |
 | B-30 | read role opens a picker add row                               | code: the row is offered to every user of the drawer (P:16164 has no role check); the save hits the write gate «Rolunuz bu modulda YALNIZ BAXIR …» for a read role (P:7580-7585) | P:16164, P:7580  |
 | B-31 | 390 create / edit                                              | live: 350×863 / 350×973, inputs 302 wide, the card scrolls                                                                                                                       | P:4229           |
+
+## Build (2026-11-19, commits b1128dd, f478ced; gate pending)
+
+Built on the «Tövsiyəm» line of owner Q304, Q306, Q307, Q309, Q310, Q311 (answers pending) and the vault where it
+answers (Q304 persons :93; Q306 :158; Q307 :77, :52; Q309 :27, :152; Q310 :114-115). Re-read of the rows marked n-a by
+the source check: E-6 «a record without gender» n-a (Q309: `gender` NOT NULL; the form always needs one, default
+Kişi on a create as the prototype); E-14 the future leave day n-a (Q306 b: no day after today); E-20 the ISO toasts
+n-a (a date picker never sends them). New owner question Q349 (a new person from a kassa picker). Status per row:
+
+| row  | status                        | ref                                                                                                                                                                                                                                                                                                      |
+| ---- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| E-1  | built (Q307 a)                | «Yeni işçi» / «Redaktə — işçi» (`registry.catalog.newTitle.staff`, `editTitle.staff`)                                                                                                                                                                                                                    |
+| E-2  | built (Q302 a)                | `StaffFormDialog.tsx:233` the form's orchard; never «Bütün bağlar» (no create there)                                                                                                                                                                                                                     |
+| E-3  | built (Q307 a)                | «Növ» on a create only: Aylıq maaşlı / Sürücü (`StaffFormDialog.tsx:122`); «Günəmuzd» joins with RS2b (WF-3)                                                                                                                                                                                             |
+| E-4  | built                         | name ≥ 2 trimmed, maxLength 120                                                                                                                                                                                                                                                                          |
+| E-5  | built                         | surname optional; full name «{ad} {soyad}» (AN-245)                                                                                                                                                                                                                                                      |
+| E-6  | built (Q309, source answer)   | required select, default Kişi; old record without gender n-a                                                                                                                                                                                                                                             |
+| E-7  | built                         | no «Vəzifə» for a driver (saved null)                                                                                                                                                                                                                                                                    |
+| E-8  | built                         | «Ödəniş rejimi» Günəmuzd (default) / Saatlıq / Aylıq maaş, AN-63                                                                                                                                                                                                                                         |
+| E-9  | built                         | hourly rate > 0                                                                                                                                                                                                                                                                                          |
+| E-10 | built                         | day rate > 0                                                                                                                                                                                                                                                                                             |
+| E-11 | built                         | digits «.» «,» filter, > 0                                                                                                                                                                                                                                                                               |
+| E-12 | built                         | `StaffFormDialog.tsx:38` `cleanPayday`, `:49` `paydayError`, the four texts under the field; AN-246                                                                                                                                                                                                      |
+| E-13 | built                         | optional hire day (monthly), AN-109 / AN-252                                                                                                                                                                                                                                                             |
+| E-14 | built (Q306 b, source answer) | `StaffFormDialog.tsx:125`: a switched-off person only (sent with `active: false`); the future day n-a                                                                                                                                                                                                    |
+| E-15 | built (frame)                 | `CatalogFormModal.tsx` gate colours, notes, one request at a time                                                                                                                                                                                                                                        |
+| E-16 | built                         | toast «Yadda saxlanıldı»; audit AN-251 (not mocked)                                                                                                                                                                                                                                                      |
+| E-17 | built (Q304 a)                | `StaffFormDialog.tsx:152` field error naming the existing one; persons + day-labour categories (AN-247)                                                                                                                                                                                                  |
+| E-18 | built (frame)                 | `useInFlight` in `CatalogFormModal.tsx`                                                                                                                                                                                                                                                                  |
+| E-19 | built                         | prefill from the row, «Növ» hidden, pay mode from the record                                                                                                                                                                                                                                             |
+| E-20 | built                         | leave before hire: field error, save grey (`StaffFormDialog.tsx:127`); server 422 `3.10.5-left` on the field                                                                                                                                                                                             |
+| E-21 | built                         | toast «{full} yeniləndi» also unchanged; audit AN-251                                                                                                                                                                                                                                                    |
+| E-22 | built (Q304 a, source answer) | a rename onto another person: the same field error (AN-247, AN-248)                                                                                                                                                                                                                                      |
+| E-23 | built (frame RC1 I-29)        | the app closes on Escape / outside (owner OQ-18 / OQ-24)                                                                                                                                                                                                                                                 |
+| E-24 | built (Q302 a, source answer) | no «Yeni işçi» in «Bütün bağlar»; the picker add row needs an orchard (`useNewStaff.tsx`)                                                                                                                                                                                                                |
+| E-25 | built                         | `src/features/finance/components/ExpenseCards.tsx:109`; the card counts the person (AN-252)                                                                                                                                                                                                              |
+| E-26 | built                         | `src/features/finance/components/SalaryDialog.tsx:315`; the form over the dialog, «Ləğv et» back                                                                                                                                                                                                         |
+| E-27 | built (Q310 a, Q311 a)        | `src/features/registry/hooks/useNewStaff.tsx` in 10 pickers (ExpenseDrawer, CapexDrawer, CashOperationDrawer, IncomeDrawer, PaymentDialog, PurchaseDrawer, TaraMoneyBlock, TransferDialog, CompleteDialog); staff writers only; the new person goes in, except the kassa payer / receiver pickers (Q349) |
+| E-28 | n-a                           | the app has no native person select                                                                                                                                                                                                                                                                      |
+
+Behaviour rows: B-3 built (maxLength); B-13 the «Günəmuzd» kind is RS2b; B-14 / B-15 frame (focus inside the modal,
+Escape closes, RC1 I-29); B-17 built (field error, Q304 a); B-18 a category name is refused (Q304 a), a system user's
+name is not checked (vault :93 is per catalogue); B-19 n-a (no create in «Bütün bağlar»); B-21 n-a (Q309); B-22 past
+day built, future n-a (Q306 b); B-24 refused (Q304 a); B-25 built (the hourly rate goes, the day rate is required);
+B-29 frame error toast / field error; B-30 no add row for a role that may not write staff (Q310 a).
+
+Tests (seen red first, then green): `src/test/registryStaffRs1b.test.tsx` 12, all red before the code (7 at «Unable
+to find role="dialog" and name "Yeni işçi"», 3 at «"Redaktə — işçi"», 1 at the picker add row button, 1 at the salary
+dialog lookup; the salary dialog test then needed its title regex fixed, a test bug, and the salary card test a mock
+fix: the salary month read only f1 / f2, so «Test Bağı» never counted a person). `materialsTaraReceiptMoney.test.tsx`
+I-4 updated (the add row is live now). Full unit suite 2002/2002.
+
+Own live run `scripts/parity/s3-rs/rs1b-app.mjs` at 1280 / 390 (`out/rs1b-app-{1280,390}.txt`, no RELOAD) vs
+`out/rs1-proto-1280-{add,edit,handover,drawer}.txt`, `-390-phone.txt`. Equal: the farm note text and style (11px / 500
+#64748b), «Növ» select 812×42 (Aylıq maaşlı first), placeholders, inputs 812×44 13.5px (302 at 390), «Əlavə et» 91×39
+grey not-allowed → green, «Ləğv et» 88×39, the number filter («-5» → «5», «abc» → ''), the name gate, every pay-day case
+(text and grey / green), the driver fields per mode and «məs. 40» / «məs. 8», toast «Yadda saxlanıldı», edit «Yadda
+saxla» 117×39 and «Sil» 45×39, «{name} yeniləndi» on an unchanged save, the salary card text and button 103×35
+(white, #e2e8f0, r9, 9px 15px, 12.5px / 600 #334155), the card after the save «1 aylıq işçi · 2026-11: 0 hesablanıb, 1
+qalır» + «Maaş hesabla», the salary dialog dashed row (12.5px / 600 #475569, dashed #cbd5e1), the picker row «+ Yeni
+işçi əlavə et… (tam forma)» #15803d / 700. Different, with reasons: title «Yeni işçi» not «Yeni işçi kateqoriyası»
+(Q307 a); no «Günəmuzd» kind yet (RS2b); card 880×836 vs 880×825 and the edit card heights (frame modal); surname
+maxLength 120 (frame NAME_MAX); a duplicate is a field error, the modal stays (Q304 a; the prototype closes silently);
+the edit of an active person has no leave day (Q306 b); the saved person goes into «Tapşırıq verən» (Q310 a; the
+prototype's picker stays empty); the salary dialog row 572 wide (the app's salary dialog is the «list» width, not this
+slice); Escape closes the form (frame).
 
 ## Readers
 

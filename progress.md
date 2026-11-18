@@ -53,6 +53,20 @@
 
 ## RESUME HERE (next session)
 
+Group RS slices RS1a + RS1b (2026-11-19, not pushed, no gate; owner rule: build on every «Tövsiyəm», answers pending).
+Commits: `ca02961` budget 858 → 862 (859.7 measured); `dfba61a` RS1a «İşçilər» tab on the catalogue frame (sub-nav
+group, cells, the switch asks the leave day (Q306 b), kassa summary text (modal is RS3a), detail, delete B3 with the
+balance block, rights by vault :50, «Bütün bağlar» view only; one `/v1/employees` mock for the tab and the pickers,
+name + surname split, salary month reads the registry); `b1128dd` budget 862 → 865 (862.1 measured); `f478ced` RS1b
+worker form (staff variant) + salary card / salary dialog / 10 person pickers' «+ Yeni işçi əlavə et… (tam forma)»
+(staff writers only, the new person goes into the picker except kassa payer / receiver). Inventories stay in
+`docs/inventory/drafts/registry-staff-{list-rs1a,form-rs1b}.md` with a «Build» section (RS1a 27 built + 1 n-a, RS1b
+27 built + 1 n-a), like the RC drafts (the guard reads only finished inventories). AN-245 .. AN-252, Q348 .. Q350.
+Tests: unit 2002/2002 (`npx vitest run`), RS + registryCatalog + touched readers 373/373, `npm run e2e` 42/42; live
+`scripts/parity/s3-rs/rs1{a,b}-app.mjs` at 1280 / 390 (`out/rs1{a,b}-app-*.txt`, no RELOAD). Next: RS2a / RS2b
+(«Günəmuzd kateqoriyaları», the form's «Günəmuzd» kind), then RS3a (the kassa modal the staff cell opens), then the
+RS group gate after the owner's answers.
+
 RCV vault conformance slice (2026-11-19, task_plan Step 3b complete, not pushed, no gate). Commits: `46f9e79` Q277 b
 (the Operator gets 403 on a task-type create and no plan drawer quick add); `293cd5b` a catalogue name clash is 422
 rule `3.10.5-unique` (units, loss reasons, products, varieties, task types, materials, finance categories; base /

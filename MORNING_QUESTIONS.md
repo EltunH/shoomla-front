@@ -1574,3 +1574,35 @@ proto|app [width]`).
   planting → batch link, so it reads «a NEW planting of the seedling's product on an active kvartal of the orchard»;
   the backend links the takes (AN-236). Choices: a) keep the text; b) your own text. Default: a.
 - Cavab:
+
+### Q348 - RS1a: how the leaver shows and where the leave day is typed
+
+- Added 2026-11-19 (slice RS1a / RS1b, Q306 b «Tövsiyəm»: switching off = leaving, `3.10-registry.md:158`). The
+  prototype has two tools: a leaver shows only «İşdən çıxıb · {day}» (no switch) and the day is typed in the edit form;
+  the switch has no day (P:10048, P:16384). Built: the switch stays on every row; switching off asks the leave day in
+  the confirm («İşdən çıxma tarixi — boş = bu gün», no day after today), the row then shows the off switch AND
+  «İşdən çıxıb · {day}» (#b45309 / 700), switching on is one click and clears the day; the edit form shows the leave day
+  only for a switched-off person (not before the hire day); there is no «İşdən çıxır · {future day}» (the backend
+  refuses a later day). Choices: a) keep it; b) a leaver shows only the text (prototype), re-activation from the edit
+  form; c) your own. Default: a.
+- Cavab:
+
+### Q349 - RS1b: a new person from a kassa payer / receiver picker
+
+- Added 2026-11-19 (slice RS1b, Q310 a «Tövsiyəm»: the new person goes into the picker that opened the form). A new
+  person has no kassa permission (P:9596, «İcazə yoxdur» until the Owner sets it, RS3a), and the «Ödəyən» / «Qəbul
+  edən» pickers list only people with it (R-53, AN-91 / AN-116). Built: those pickers still offer «+ Yeni işçi əlavə
+  et… (tam forma)», the form saves the person, the picker stays empty (as the prototype, F-L13); «Tapşıran», «İcra
+  edən», «Tələb edən», «Təhvil verən» and the complete dialog's persons take the new person. Choices: a) keep it; b) no
+  add row in the kassa pickers; c) a new person from a kassa picker gets that permission (needs a backend rule).
+  Default: a.
+- Cavab:
+
+### Q350 - RS1a: what the delete warning counts
+
+- Added 2026-11-19 (slice RS1a, Q305 b, owner B3). The prototype warns «Bu qeydlə bağlı {n} iş qeydi var …» from the
+  work lines that name the person (P:9690). Built the same: the count is work lines (crew or driver); a person with
+  salary records, attendance or payments but no work line reads «sərbəst silinir», and the backend still soft-deletes
+  them (the records keep id and name; AN-249). Choices: a) keep it; b) the warning counts every record kind (one
+  number: «{n} qeyd»); c) one line per kind. Default: a.
+- Cavab:
