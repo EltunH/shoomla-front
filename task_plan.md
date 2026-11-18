@@ -682,7 +682,11 @@ registry-detail-rp1.md`, `registry-delete-rp2.md`, `registry-allfarms-rp3.md`, l
      Step 1 (inventories + live runs): complete (session 38, `a6fdfad`; element rows RC1 63, RC2 28, RC3 38, RC4 35,
      RC5 55, RC6 43, RC7 48; 73 open questions). RC0: complete (`fd3503d` per-language lazy chunks, entry 229.2 → 110.9
      KB gzip; `e8ded67` entry limit 125). Step 2 question file `docs/questions/registry-catalog-rc.md` (Q197 split
-     proposal RC-A = RC1-RC4 / RC-B = RC5-RC7, Q198 ..): in_progress.
+     proposal RC-A = RC1-RC4 / RC-B = RC5-RC7, Q198 ..): in_progress, owner answers pending (Q198 .. Q277, Q180, Q181).
+     Step 3 build on the recommendations while answers are pending (owner 2026-11-18): RC1 `5ad5e9d`, RC2 `f9776f6`,
+     RC3 `542e273` + fixes `1253cad` / `e0cdcda`, RC4 `2e2862c`, RC5 `7d79a3e` (RC1-RC5 tests 192/192); owner stopped
+     after RC5. Next: diff the answers against the recommendations, fix the differing rows (red / green), then RC6, RC7,
+     e2e, group gate(s). Not pushed.
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 
