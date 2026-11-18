@@ -1,0 +1,14 @@
+T0 head: ["Maliyyə kateqoriyaları","Reyestr · 19 qeyd"]
+T0 chips: ["Hamısı · 19|rgb(240, 253, 244)|rgb(21, 128, 61)|rgb(22, 163, 74)|266,154 91x29|12px/700|6px 13px|3.35544e+07px","Gəlir · 3|rgb(255, 255, 255)|rgb(100, 116, 139)|rgb(226, 232, 240)|363,154 73x29|12px/700|6px 13px|3.35544e+07px","Xərc · 10|rgb(255, 255, 255)|rgb(100, 116, 139)|rgb(226, 232, 240)|442,154 79x29|12px/700|6px 13px|3.35544e+07px","Sərmayə · 6|rgb(255, 255, 255)|rgb(100, 116, 139)|rgb(226, 232, 240)|526,154 98x29|12px/700|6px 13px|3.35544e+07px"]
+T0 strip: {"gap":"6px","mb":"12px"}
+T0 th: ["KATEQORİYA","TİP","STATUS","ƏMƏLİYYATLAR"]
+T0 th style: {"box":"267,252 370x39","fontSize":"11.5px","fontWeight":"600","color":"rgb(148, 163, 184)","padding":"12px 20px","textTransform":"uppercase"}
+T0 row count: 19
+T0 system cell: {"text":"sistem qeydi — söndürülmür","box":"788,499 345x43","fontSize":"13px","color":"rgb(71, 85, 105)","fontWeight":"400"}
+T0 switch: {"box":"808,304 40x22","width":"40px","height":"22px","backgroundColor":"rgb(22, 163, 74)","borderRadius":"11px"}
+T0 user edit btn: {"box":"1153,1229 32x32","backgroundColor":"rgb(255, 255, 255)","borderRadius":"7px"}
+T1 chip Gəlir · 3: {"pressed":["Hamısı · 19|false","Gəlir · 3|true","Xərc · 10|false","Sərmayə · 6|false"],"rows":3}
+T1 chip Xərc · 10: {"pressed":["Hamısı · 19|false","Gəlir · 3|false","Xərc · 10|true","Sərmayə · 6|false"],"rows":10}
+T1 chip Sərmayə · 6: {"pressed":["Hamısı · 19|false","Gəlir · 3|false","Xərc · 10|false","Sərmayə · 6|true"],"rows":6}
+T1 chip Sərmayə · 6: {"pressed":["Hamısı · 19|true","Gəlir · 3|false","Xərc · 10|false","Sərmayə · 6|false"],"rows":19}
+T1 chip Hamısı · 19: {"pressed":["Hamısı · 19|true","Gəlir · 3|false","Xərc · 10|false","Sərmayə · 6|false"],"rows":19}

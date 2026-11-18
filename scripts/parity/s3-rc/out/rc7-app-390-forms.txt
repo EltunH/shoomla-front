@@ -1,0 +1,9 @@
+xcF1 query «Sı»: {"items":["QA-Sığorta"],"add":"+ «Sı» — yeni kateqoriya kimi əlavə et|disabled=false|title=|pointer","empty":false}
+xcF2 full form: {"box":"20,320 350x260 pad 16px 24px radius 16px","title":"Yeni xərc kateqoriyası","text":["Yeni xərc kateqoriyası","Ad *","Qeyd birbaşa Reyestrə yazılır və formada avtomatik seçili olur.","Əlavə et","Ləğv et"],"inputs":["INPUT|məs. Sığorta||302x44"],"buttons":["Bağla|rgba(0, 0, 0, 0)|pointer|28x28","Əlavə et|rgb(203, 213, 225)|not-allowed|91x39","Ləğv et|rgb(255, 255, 255)|pointer|88x39"]}
+xcF3 field after save: "QA-Tam xc"
+srF1 query «Sı»: {"items":[],"add":"+ «Sı» — yeni kateqoriya kimi əlavə et|disabled=false|title=|pointer","empty":false}
+srF2 full form: {"box":"20,320 350x260 pad 16px 24px radius 16px","title":"Yeni sərmayə kateqoriyası","text":["Yeni sərmayə kateqoriyası","Ad *","Qeyd birbaşa Reyestrə yazılır və formada avtomatik seçili olur.","Əlavə et","Ləğv et"],"inputs":["INPUT|məs. Hasar çəkilişi||302x44"],"buttons":["Bağla|rgba(0, 0, 0, 0)|pointer|28x28","Əlavə et|rgb(203, 213, 225)|not-allowed|91x39","Ləğv et|rgb(255, 255, 255)|pointer|88x39"]}
+srF3 field after save: "QA-Tam sr"
+giF1 options: ["— seçin","Xidmət","dwawd","+ Yeni gəlir kateqoriyası…"]
+giF2 fincat: {"box":"20,320 350x260 pad 16px 24px radius 16px","title":"Yeni maliyyə kateqoriyası","text":["Yeni maliyyə kateqoriyası","Ad *","Qeyd birbaşa Reyestrə yazılır və formada avtomatik seçili olur.","Əlavə et","Ləğv et"],"inputs":["INPUT|məs. Sığorta||302x44"],"buttons":["Bağla|rgba(0, 0, 0, 0)|pointer|28x28","Əlavə et|rgb(203, 213, 225)|not-allowed|91x39","Ləğv et|rgb(255, 255, 255)|pointer|88x39"]}
+giF3 select after save: "QA-Subsidiya"

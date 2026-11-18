@@ -104,6 +104,16 @@ describe('step 2: nav and list', () => {
   });
 });
 
+test('T-11 (live 390): a system row card reads «{tip} · sistem qeydi — söndürülmür» and keeps the «Aktiv» pill', async () => {
+  await openTab();
+  const cards = screen.getByRole('list', { name: t('registry.catalog.cardsLabel') });
+  const emek = within(cards)
+    .getAllByRole('listitem')
+    .find((li) => li.textContent.startsWith('Əmək'))!;
+  expect(within(emek).getByText('Xərc · sistem qeydi — söndürülmür')).toBeInTheDocument();
+  expect(within(emek).getByText(t('common.status.active'))).toBeInTheDocument();
+});
+
 describe('step 2: add and edit', () => {
   async function openAdd() {
     const rendered = await openTab();

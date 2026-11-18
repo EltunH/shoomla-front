@@ -229,7 +229,8 @@ export function CatalogList<R extends CatalogRow, F>({
         <ul aria-label={t('registry.catalog.cardsLabel')} className="flex flex-col gap-2 p-[10px]">
           {rows.map((row) => {
             const [name = '', ...rest] = cellsOf(row);
-            const details = cardLine(rest);
+            // A system row's card adds its lock text to the line, the pill stays (fin categories, live 390).
+            const details = cardLine([...rest, lockedText(row) ?? null]);
             return (
               <li
                 key={row.id}
