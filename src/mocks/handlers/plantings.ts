@@ -34,6 +34,7 @@ import { FARMS, PRODUCTS } from '../fixtures';
 import { MATERIALS } from '../materials';
 import { apiError, noContent, ok, page } from '../respond';
 import { guard, userFromRequest } from '../session';
+import { lossReasonMatch } from './lossReasons';
 
 // Mock of /v1/plantings, /v1/seasons, /v1/varieties following backend 3.05 / PLAN-plantings (PLANTINGS_SPEC section 4).
 const v1 = `${env.apiBaseUrl}/v1`;
@@ -765,7 +766,11 @@ export const plantingsHandlers = [
         details: { field: 'lossDate' },
       });
     }
-    const { farmId, saveReason, ...fields } = body.data;
+    const { farmId, saveReason, ...typed } = body.data;
+    // A typed reason reuses the catalogue reason with the same folded name, on or off (P:13650 compares the active
+    // ones case-insensitively; owner Q211 a, planned: no twin), else it joins the orchard's catalogue.
+    const known = saveReason ? lossReasonMatch(farmId, typed.reason) : undefined;
+    const fields = { ...typed, reason: known?.name ?? typed.reason };
     db.losses = [
       ...db.losses,
       {
@@ -778,14 +783,17 @@ export const plantingsHandlers = [
         createdAt: new Date().toISOString(),
       },
     ];
-    // A typed reason joins the farm catalogue unless it is already there (P:13650).
-    const known = db.lossReasons.some(
-      (item) => item.farmId === farmId && item.name.toLowerCase() === fields.reason.toLowerCase(),
-    );
     if (saveReason && !known) {
       db.lossReasons = [
         ...db.lossReasons,
-        { id: `lr-${crypto.randomUUID()}`, farmId, name: fields.reason, active: true },
+        {
+          id: `lr-${crypto.randomUUID()}`,
+          farmId,
+          name: fields.reason,
+          systemKey: null,
+          active: true,
+          updatedAt: new Date().toISOString(),
+        },
       ];
     }
     return ok(cardOf(card.id, farmId), 201);
@@ -848,18 +856,6 @@ export const plantingsHandlers = [
       },
     ];
     return ok(withCounts(created, target, db.losses), 201);
-  }),
-
-  http.get(`${v1}/loss-reasons`, ({ request }) => {
-    const denied = guard(request, READERS);
-    if (denied) return denied;
-    const farmId = farmIdOf(request);
-    return paged(
-      db.lossReasons
-        .filter((item) => item.farmId === farmId)
-        .map((item) => ({ id: item.id, name: item.name, active: item.active })),
-      request,
-    );
   }),
 
   http.put(`${v1}/parcels/:id/maturity`, async ({ request, params }) => {

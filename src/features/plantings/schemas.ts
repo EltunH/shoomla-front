@@ -215,13 +215,6 @@ export const replantCheckSchema = z.object({
   blocked: z.boolean(),
 });
 
-/** GET /v1/loss-reasons?farmId=: the farm's loss reason catalogue, registry «İtki səbəbləri» (AN-37). */
-export const lossReasonSchema = z.object({
-  id: z.string(),
-  name: z.string(),
-  active: z.boolean(),
-});
-
 /** Loss row on the planting card (S5:37). (inferred) names: lossDate, fromRow, toRow. */
 export const plantingLossSchema = z.object({
   id: z.string(),

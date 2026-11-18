@@ -5,12 +5,13 @@ import { useForm, useWatch } from 'react-hook-form';
 import { Trans, useTranslation } from 'react-i18next';
 import { termVars, useTerm } from '@/features/farm-scope';
 import { useParcelLabel, useProductName, type Parcel } from '@/features/land';
+import { useLossReasonPickerQuery } from '@/features/registry';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatNumber, formatOrdinalAz } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Field, Input, Modal, Select, toast } from '@/shared/ui';
-import { useLossReasonsQuery, useRowTreesQuery } from '../api/usePlantingQueries';
+import { useRowTreesQuery } from '../api/usePlantingQueries';
 import { useAddLossMutation, useMovePlantingMutation } from '../api/usePlantingMutations';
 import { formatRowRanges, todayIso } from '../format';
 import { lossFormSchema, ROW_SPAN } from '../schemas';
@@ -59,7 +60,8 @@ export function LossDialog({
   const productName = useProductName(farmId);
   // The planting's orchard term (owner Q128); the move targets are that orchard's parcels.
   const terms = termVars(useTerm(farmId));
-  const reasons = useLossReasonsQuery(farmId);
+  // The orchard's active «İtki səbəbləri» (P:13606-13609; owner Q210 a, planned).
+  const reasons = useLossReasonPickerQuery(farmId);
   const addLoss = useAddLossMutation(farmId);
   const move = useMovePlantingMutation(farmId);
   const form = useForm<LossFormValues>({

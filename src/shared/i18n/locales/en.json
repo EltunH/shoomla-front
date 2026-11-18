@@ -292,16 +292,20 @@
     "nameWithFarm": "{{name}} · {{farm}}",
     "catalog": {
       "tabs": {
-        "units": "Units"
+        "units": "Units",
+        "losses": "Loss reasons"
       },
       "newTitle": {
-        "units": "New unit"
+        "units": "New unit",
+        "losses": "New loss reason"
       },
       "editTitle": {
-        "units": "Edit — unit"
+        "units": "Edit — unit",
+        "losses": "Edit — loss reason"
       },
       "impact": {
-        "units": "stock lines"
+        "units": "stock lines",
+        "losses": "loss records"
       },
       "baseHint": {
         "units": "Base record — the name and the short form are fixed by the system."
@@ -342,6 +346,26 @@
         },
         "duplicate": "A unit named «{{name}}» already exists.",
         "duplicateOff": "A unit named «{{name}}» already exists — if it is switched off, turn it on with the switch."
+      },
+      "primary": {
+        "units": "New unit",
+        "losses": "New reason"
+      },
+      "losses": {
+        "columns": {
+          "name": "Reason",
+          "source": "Source"
+        },
+        "source": {
+          "BASE": "base",
+          "USER": "user added"
+        },
+        "form": {
+          "name": "Reason",
+          "namePlaceholder": "e.g. Hail"
+        },
+        "duplicate": "The reason «{{name}}» already exists (if it is switched off, turn it on with the switch).",
+        "renameDuplicate": "The reason «{{name}}» already exists."
       }
     }
   },

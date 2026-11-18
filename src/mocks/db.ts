@@ -25,10 +25,10 @@ import {
 } from './finance';
 import { seedDisposals, seedPurchases, seedStockBatches } from './materials';
 import { seedRegUnits, seedTaraMoves, seedTaraTypes } from './tara';
+import { seedLossReasons } from './lossReasons';
 import { seedUnits } from './units';
 import type { ManualWriteOff, ShipmentClosure } from './finance';
 import {
-  seedLossReasons,
   seedLosses,
   seedMaturityOverrides,
   seedPlantings,
@@ -79,7 +79,7 @@ export const db = {
   plantings: seedPlantings(),
   losses: seedLosses(),
   seasons: seedSeasons(),
-  /** Farm loss reason catalogue (AN-37). */
+  /** «Reyestr › İtki səbəbləri», one row per orchard (AN-37, AN-210). */
   lossReasons: seedLossReasons(),
   /** Sahib first productive year per parcel (AN-44). */
   maturityOverrides: seedMaturityOverrides(),

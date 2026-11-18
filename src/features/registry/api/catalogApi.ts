@@ -8,7 +8,9 @@ import type { CatalogRow, CatalogTab } from '../types';
 export const catalogKeys = {
   all: ['catalog'] as const,
   tab: (segment: CatalogTabSegment) => [...catalogKeys.all, segment] as const,
-  list: (segment: CatalogTabSegment) => [...catalogKeys.tab(segment), 'list'] as const,
+  /** `farmId` null: an organisation-wide tab (units) or the «Bütün bağlar» merge of a per-orchard tab. */
+  list: (segment: CatalogTabSegment, farmId: string | null) =>
+    [...catalogKeys.tab(segment), 'list', farmId] as const,
   usage: (segment: CatalogTabSegment, id: string) =>
     [...catalogKeys.tab(segment), 'usage', id] as const,
   deleteImpact: (segment: CatalogTabSegment, id: string) =>
@@ -19,14 +21,19 @@ export const catalogKeys = {
 type CatalogPatch<F> = { updatedAt: string } & ({ active: boolean } | Partial<F>);
 
 /**
- * One catalogue endpoint family (AN-202): the whole list (small, unpaged; owner Q202 a, planned), create, a PATCH for
- * fields or the active flag with the optimistic lock, delete and its impact (AN-204). `F` = the form fields.
+ * One catalogue endpoint family (AN-202): the whole list (small, unpaged; owner Q202 a, planned), of one orchard on a
+ * per-orchard tab (`farmId`; none = the «Bütün bağlar» merge, AN-5), create, a PATCH for fields or the active flag with
+ * the optimistic lock, delete and its impact (AN-204); a row id names one orchard's row. `F` = the form fields.
  */
 export function catalogApi<R extends CatalogRow, F>(path: string, schema: z.ZodType<R>) {
   const one = (id: string) => `${path}/${encodeURIComponent(id)}`;
   return {
     one,
-    list: (signal?: AbortSignal) => apiRequest(path, z.array(schema), signal ? { signal } : {}),
+    list: (farmId: string | null, signal?: AbortSignal) =>
+      apiRequest(path, z.array(schema), {
+        ...(farmId ? { query: { farmId } } : {}),
+        ...(signal ? { signal } : {}),
+      }),
     create: (body: F) => apiRequest(path, schema, { method: 'POST', body }),
     update: (id: string, body: CatalogPatch<F>) =>
       apiRequest(one(id), schema, { method: 'PATCH', body }),
@@ -41,10 +48,13 @@ export type CatalogApi<R extends CatalogRow, F> = ReturnType<typeof catalogApi<R
 /** The part of a tab config the data hooks need (a tab's own form reads it without the whole config). */
 type CatalogSource<R extends CatalogRow, F> = Pick<CatalogTab<R, F>, 'segment' | 'api'>;
 
-export function useCatalogListQuery<R extends CatalogRow, F>(tab: CatalogSource<R, F>) {
+export function useCatalogListQuery<R extends CatalogRow, F>(
+  tab: CatalogSource<R, F>,
+  farmId: string | null,
+) {
   return useQuery({
-    queryKey: catalogKeys.list(tab.segment),
-    queryFn: ({ signal }) => tab.api.list(signal),
+    queryKey: catalogKeys.list(tab.segment, farmId),
+    queryFn: ({ signal }) => tab.api.list(farmId, signal),
   });
 }
 

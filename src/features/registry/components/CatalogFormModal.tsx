@@ -14,6 +14,8 @@ type CatalogFormModalProps = {
   onClose: () => void;
   /** Only from the row pencil (P:9725): «Sil» at the end of the button row (P:4259 `margin-left:auto; order:3`). */
   onDelete?: (() => void) | undefined;
+  /** The prototype card widens to 880 from 960px up with five or more children (P:4229); one field stays 420. */
+  width?: 'compact' | 'wide';
   children: ReactNode;
 };
 
@@ -28,6 +30,7 @@ export function CatalogFormModal({
   onSubmit,
   onClose,
   onDelete,
+  width = 'wide',
   children,
 }: CatalogFormModalProps) {
   const { t } = useTranslation();
@@ -36,7 +39,7 @@ export function CatalogFormModal({
     <Modal
       open
       onOpenChange={(open) => !open && !inFlight.pending && onClose()}
-      width="wide"
+      width={width}
       title={title}
       footer={
         <>

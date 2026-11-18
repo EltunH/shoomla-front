@@ -5,6 +5,7 @@ import type { CatalogTabSegment } from '@/shared/config/routes';
 import type { CatalogApi } from './api/catalogApi';
 import type {
   legalFormSchema,
+  lossReasonSchema,
   partyFormSchema,
   partySchema,
   partyTypeSchema,
@@ -45,6 +46,11 @@ export type Unit = z.infer<typeof unitSchema>;
 /** The fields a unit form sends (AN-203); both trimmed. */
 export type UnitFields = { name: string; short: string };
 
+export type LossReason = z.infer<typeof lossReasonSchema>;
+
+/** A new loss reason belongs to the orchard of the add (P:16523, AN-210); a rename sends only the name. */
+export type LossReasonFields = { farmId: string; name: string };
+
 /** What every catalogue row has (AN-202): a base row carries its `systemKey` (AN-136); `active` drives the pickers. */
 export type CatalogRow = {
   id: string;
@@ -65,10 +71,15 @@ export type CatalogTab<R extends CatalogRow, F> = {
   segment: CatalogTabSegment;
   /** A per-orchard catalogue gets the «Bütün bağlar» banner (P:2682-2687); units are organisation-wide (P:7645). */
   perFarm: boolean;
+  /** A base row has the status switch too (losses, P:10048); units' base rows have no status. Never a pencil. */
+  baseSwitch: boolean;
   api: CatalogApi<R, F>;
   columns: (t: TFunction) => CatalogColumn<R>[];
-  /** The detail body: the tab's rows and its «Əlaqəli qeydlər — canlı» block (P:9895-9903). */
-  Detail: ComponentType<{ row: R }>;
+  /**
+   * The detail: its body (the tab's rows and its «Əlaqəli qeydlər — canlı» block, P:9895-9903) and the hint under a
+   * base row. None = not a detail tab (`_detailTabs`, P:10026): the cells are plain text and a click opens nothing.
+   */
+  detail?: { Body: ComponentType<{ row: R }>; baseHint: (t: TFunction) => string };
   /** The add / edit modal; `onDelete` only when opened from the row pencil (P:9725, P:16758). */
   Form: ComponentType<{ row: R | null; onClose: () => void; onDelete?: (row: R) => void }>;
 };

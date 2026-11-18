@@ -10,7 +10,6 @@ export { plantingPermissions } from './permissions';
 export { distinctVarietyIds, formatRowRanges, todayIso } from './format';
 export type {
   LifeStage,
-  LossReason,
   ParcelPlantingSummary,
   PlantingKpis,
   Planting,

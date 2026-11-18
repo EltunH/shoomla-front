@@ -5,7 +5,7 @@ import { Button, Modal } from '@/shared/ui';
 import type { CatalogRow, CatalogTab } from '../types';
 
 type CatalogDetailDialogProps<R extends CatalogRow, F> = {
-  tab: CatalogTab<R, F>;
+  detail: NonNullable<CatalogTab<R, F>['detail']>;
   row: R;
   canWrite: boolean;
   onClose: () => void;
@@ -49,7 +49,7 @@ export function CatalogRelations({ rows }: { rows: { label: string; value: React
  * Fewer than five children keep the card at 460 (a read role on a user row), else 880 from 960px up.
  */
 export function CatalogDetailDialog<R extends CatalogRow, F>({
-  tab,
+  detail,
   row,
   canWrite,
   onClose,
@@ -85,11 +85,9 @@ export function CatalogDetailDialog<R extends CatalogRow, F>({
         ) : undefined
       }
     >
-      <tab.Detail row={row} />
+      <detail.Body row={row} />
       {isBase && (
-        <p className="mt-[14px] text-badge leading-normal text-subtle">
-          {t(`registry.catalog.baseHint.${tab.segment}`)}
-        </p>
+        <p className="mt-[14px] text-badge leading-normal text-subtle">{detail.baseHint(t)}</p>
       )}
     </Modal>
   );

@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { financeKeys, useMayaSeasonViewStore } from '@/features/finance';
 import { landKeys } from '@/features/land';
 import { materialKeys } from '@/features/materials';
+import { catalogKeys } from '@/features/registry';
 import { isApiError } from '@/shared/api';
 import type {
   CloseSeasonRequest,
@@ -74,6 +75,7 @@ export function useUpdatePlantingMutation(farmId: string) {
 }
 
 export function useAddLossMutation(farmId: string) {
+  const queryClient = useQueryClient();
   const invalidate = useInvalidateFarmPlantings(farmId);
   return useMutation({
     mutationFn: ({
@@ -83,7 +85,12 @@ export function useAddLossMutation(farmId: string) {
       plantingId: string;
       body: Omit<CreateLossRequest, 'farmId'>;
     }) => plantingsApi.addLoss(plantingId, { ...body, farmId }),
-    onSuccess: invalidate,
+    onSuccess: async (_card, { body }) => {
+      // A typed reason joins «Reyestr › İtki səbəbləri» (P:13650).
+      if (body.saveReason)
+        await queryClient.invalidateQueries({ queryKey: catalogKeys.tab('losses') });
+      await invalidate();
+    },
   });
 }
 

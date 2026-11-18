@@ -292,16 +292,20 @@
     "nameWithFarm": "{{name}} · {{farm}}",
     "catalog": {
       "tabs": {
-        "units": "Vahidlər"
+        "units": "Vahidlər",
+        "losses": "İtki səbəbləri"
       },
       "newTitle": {
-        "units": "Yeni vahid"
+        "units": "Yeni vahid",
+        "losses": "Yeni itki səbəbi"
       },
       "editTitle": {
-        "units": "Redaktə — vahid"
+        "units": "Redaktə — vahid",
+        "losses": "Redaktə — itki səbəbi"
       },
       "impact": {
-        "units": "anbar sətri"
+        "units": "anbar sətri",
+        "losses": "itki qeydi"
       },
       "baseHint": {
         "units": "Baza qeydidir — ad və qısaltma sistemə bağlıdır."
@@ -342,6 +346,26 @@
         },
         "duplicate": "«{{name}}» adlı vahid artıq var.",
         "duplicateOff": "«{{name}}» adlı vahid artıq var — söndürülübsə açarla yandırın."
+      },
+      "primary": {
+        "units": "Yeni vahid",
+        "losses": "Yeni səbəb"
+      },
+      "losses": {
+        "columns": {
+          "name": "Səbəb",
+          "source": "Mənbə"
+        },
+        "source": {
+          "BASE": "baza",
+          "USER": "istifadəçi əlavəsi"
+        },
+        "form": {
+          "name": "Səbəb",
+          "namePlaceholder": "məs. Dolu"
+        },
+        "duplicate": "«{{name}}» səbəbi artıq var (söndürülübsə açarla yandırın).",
+        "renameDuplicate": "«{{name}}» səbəbi artıq var."
       }
     }
   },

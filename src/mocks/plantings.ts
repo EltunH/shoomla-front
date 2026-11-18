@@ -2,7 +2,6 @@ import type { WorkEntry } from '@/features/field-work';
 import type { Parcel } from '@/features/land';
 import type {
   LifeStage,
-  LossReason,
   ParcelPlantingSummary,
   PlantingKpis,
   Planting,
@@ -1353,25 +1352,6 @@ export function plantingSeasons(planting: Planting): PlantingSeason[] {
     marginQepik: item.margin,
     marginState: !item.done ? 'PENDING' : item.margin === null ? 'NO_COST' : 'VALUE',
   }));
-}
-
-/** Registry «İtki səbəbləri» per farm (owner data 2026-11-03, P:13606-13609). */
-export function seedLossReasons(): (LossReason & { farmId: string })[] {
-  const names = [
-    'Quruma',
-    'Məhsuldar deyil — çıxarıldı',
-    'Zərərverici / xəstəlik',
-    'Mexaniki zədə',
-    'Şaxta / dolu',
-  ];
-  return ['f1', 'f2'].flatMap((farmId) =>
-    names.map((name, index) => ({
-      id: `lr-${farmId}-${String(index + 1)}`,
-      farmId,
-      name,
-      active: true,
-    })),
-  );
 }
 
 const rowsOf = (rowRanges: RowRange[]) =>

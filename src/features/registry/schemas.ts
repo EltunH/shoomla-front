@@ -139,6 +139,18 @@ export const unitSchema = z.object({
   updatedAt: z.string(),
 });
 
+/**
+ * One reason of «Reyestr › İtki səbəbləri» (AN-210): a row of one orchard, or of the «Bütün bağlar» merge; a base row
+ * (`systemKey`, P:7111-7112) is switchable but not renamed or deleted; `active` drives the tree-loss list (Q210 a).
+ */
+export const lossReasonSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  systemKey: z.string().nullable(),
+  active: z.boolean(),
+  updatedAt: z.string(),
+});
+
 /** The records a catalogue delete leaves with the old name (AN-204): units count stock lines (owner Q205 a, planned). */
 export const catalogDeleteImpactSchema = z.object({ linkedCount: z.number().int() });
 

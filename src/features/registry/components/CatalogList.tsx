@@ -27,9 +27,17 @@ type CatalogListProps<R extends CatalogRow, F> = {
   query: ReturnType<typeof useCatalogListQuery<R, F>>;
   search: string;
   statusMode: StatusMode;
-  onOpen: (row: R) => void;
+  /** Opens the detail; none on a tab without one (losses, P:10026): plain text cells, a click opens nothing. */
+  onOpen?: ((row: R) => void) | undefined;
   onEdit: (row: R) => void;
 };
+
+const cardHead = (name: string, details: string) => (
+  <>
+    <span className="block text-input font-bold text-ink">{name}</span>
+    {details && <span className="mt-0.5 block text-label text-muted">{details}</span>}
+  </>
+);
 
 /**
  * The catalogue list: loading, error and empty states, then the table (desktop) or the cards (phone). The whole list is
@@ -57,9 +65,11 @@ export function CatalogList<R extends CatalogRow, F>({
   }
 
   const columns = tab.columns(t);
-  // A base row has no status at all (P:10048); the text mode reads like the prototype's level-1 cell (P:9747).
+  // A base unit has no status at all, a base loss reason has its switch (P:10048); the text mode reads like the
+  // prototype's level-1 cell (P:9747).
+  const hasStatus = (row: R) => row.systemKey === null || tab.baseSwitch;
   const statusText = (row: R) =>
-    statusMode !== 'text' || row.systemKey
+    statusMode !== 'text' || !hasStatus(row)
       ? ''
       : t(
           row.active
@@ -104,6 +114,8 @@ export function CatalogList<R extends CatalogRow, F>({
     );
   }
 
+  const hasSwitch = (row: R) => statusMode === 'switch' && hasStatus(row);
+  // The pencil is a user row's only (P:10049).
   const isWritable = (row: R) => statusMode === 'switch' && row.systemKey === null;
   const isDimmed = (row: R) => statusMode === 'switch' && !row.active;
   // A labelled header sorts on click; « ↑» / « ↓» after the label; the whole cell is the target (P:2835, P:9759).
@@ -144,26 +156,30 @@ export function CatalogList<R extends CatalogRow, F>({
           <tbody>
             {rows.map((row) => (
               <Tr key={row.id} isDimmed={isDimmed(row)}>
-                {cellsOf(row).map((text, index) => (
+                {cellsOf(row).map((text, index) =>
                   // Every text cell opens the detail (P:10026-10029); the first one holds the keyboard target, whose
-                  // click bubbles to its cell.
-                  <Td
-                    key={columns[index]?.id}
-                    className={cn('cursor-pointer', index === 0 && 'font-semibold text-ink')}
-                    onClick={() => onOpen(row)}
-                  >
-                    {index === 0 ? (
-                      <button type="button" className="text-start">
-                        {text}
-                      </button>
-                    ) : (
-                      text
-                    )}
-                  </Td>
-                ))}
+                  // click bubbles to its cell. A tab without a detail keeps plain 400 #475569 cells.
+                  onOpen ? (
+                    <Td
+                      key={columns[index]?.id}
+                      className={cn('cursor-pointer', index === 0 && 'font-semibold text-ink')}
+                      onClick={() => onOpen(row)}
+                    >
+                      {index === 0 ? (
+                        <button type="button" className="text-start">
+                          {text}
+                        </button>
+                      ) : (
+                        text
+                      )}
+                    </Td>
+                  ) : (
+                    <Td key={columns[index]?.id}>{text}</Td>
+                  ),
+                )}
                 {statusMode === 'text' && <Td>{statusText(row)}</Td>}
                 {statusMode === 'switch' && (
-                  <Td>{isWritable(row) && <CatalogActiveSwitch tab={tab} row={row} />}</Td>
+                  <Td>{hasSwitch(row) && <CatalogActiveSwitch tab={tab} row={row} />}</Td>
                 )}
                 {statusMode === 'switch' && (
                   <Td>
@@ -198,10 +214,13 @@ export function CatalogList<R extends CatalogRow, F>({
                   isDimmed(row) && 'opacity-60',
                 )}
               >
-                <button type="button" onClick={() => onOpen(row)} className="min-w-0 text-start">
-                  <span className="block text-input font-bold text-ink">{name}</span>
-                  {details && <span className="mt-0.5 block text-label text-muted">{details}</span>}
-                </button>
+                {onOpen ? (
+                  <button type="button" onClick={() => onOpen(row)} className="min-w-0 text-start">
+                    {cardHead(name, details)}
+                  </button>
+                ) : (
+                  <div className="min-w-0">{cardHead(name, details)}</div>
+                )}
                 <div className="flex items-center gap-3">
                   {/* Status pill (P:10067-10068): 11.5px / 700, #15803d on #f0fdf4, off #94a3b8 on #f1f5f9. */}
                   <span
@@ -212,7 +231,7 @@ export function CatalogList<R extends CatalogRow, F>({
                   >
                     {t(row.active ? 'common.status.active' : 'common.status.inactive')}
                   </span>
-                  {isWritable(row) && <CatalogActiveSwitch tab={tab} row={row} />}
+                  {hasSwitch(row) && <CatalogActiveSwitch tab={tab} row={row} />}
                   {isWritable(row) && (
                     <Button
                       variant="secondary"

@@ -56,7 +56,7 @@ describe('step 1: nav and route', () => {
     expect(within(nav).queryByText('Sistem')).toBeNull();
   });
 
-  test('I-4: the phone «Bölmə» select lists the parties, then «Vahidlər» (registryTabs order, Q199 a)', async () => {
+  test('I-4: the phone «Bölmə» select lists the parties, then the built catalogue tabs (registryTabs order, Q199 a)', async () => {
     signInAs('sahib@shoomla.az');
     const { user, router } = renderApp(ROUTES.registryTab('customers'));
     const select = await screen.findByLabelText(t('registry.sectionSelect'));
@@ -65,6 +65,7 @@ describe('step 1: nav and route', () => {
       'suppliers',
       'landowners',
       'units',
+      'losses',
     ]);
     await user.selectOptions(select, 'units');
     await waitFor(() => expect(router.state.location.pathname).toBe(unitsPath));

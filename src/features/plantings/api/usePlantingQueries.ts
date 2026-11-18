@@ -104,15 +104,6 @@ export function useReplantCheckQuery(farmId: string, plantingId: string, lossId:
   });
 }
 
-/** Active loss reasons of the farm (AN-37). */
-export function useLossReasonsQuery(farmId: string) {
-  return useQuery({
-    queryKey: plantingKeys.lossReasons(farmId),
-    queryFn: ({ signal }) => plantingsApi.lossReasons(farmId, signal),
-    select: (reasons) => reasons.filter((reason) => reason.active),
-  });
-}
-
 /** «yığım bitdi» marks, windows and parcel maturity of an open season (AN-43, AN-44). */
 /** The close dialog's checks (AN-140); the last answer stays while another end date is asked. */
 export function useCloseChecksQuery(farmId: string, seasonId: string, endOn: string | null) {

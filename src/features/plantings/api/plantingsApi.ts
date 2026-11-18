@@ -3,7 +3,6 @@ import { z } from 'zod';
 import {
   deleteCheckSchema,
   replantCheckSchema,
-  lossReasonSchema,
   parcelPlantingSummarySchema,
   plantingKpisSchema,
   plantingPreviewSchema,
@@ -62,7 +61,6 @@ export const plantingKeys = {
     [...plantingKeys.farm(farmId), 'replant-check', lossId] as const,
   preview: (body: PlantingPreviewRequest) =>
     [...plantingKeys.farm(body.farmId), 'preview', body] as const,
-  lossReasons: (farmId: string) => [...plantingKeys.farm(farmId), 'loss-reasons'] as const,
   seasonStatus: (farmId: string, seasonId: string) =>
     [...plantingKeys.farm(farmId), 'season-status', seasonId] as const,
   closeChecks: (farmId: string, seasonId: string, endOn: string | null) =>
@@ -115,8 +113,6 @@ export const plantingsApi = {
       replantCheckSchema,
       { query: { farmId }, ...signalOption(signal) },
     ),
-  lossReasons: (farmId: string, signal?: AbortSignal) =>
-    apiAllPages('/loss-reasons', lossReasonSchema, { farmId }, signal),
   seasonStatus: (farmId: string, seasonId: string, signal?: AbortSignal) =>
     apiRequest(`/seasons/${id(seasonId)}/status`, seasonStatusDetailSchema, {
       query: { farmId },

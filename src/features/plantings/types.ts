@@ -3,7 +3,6 @@ import type {
   closeSeasonFormSchema,
   deleteCheckSchema,
   lossFormSchema,
-  lossReasonSchema,
   parcelPlantingSummarySchema,
   plantingKpisSchema,
   plantingSeasonSchema,
@@ -42,7 +41,6 @@ export type PlantingKpis = z.infer<typeof plantingKpisSchema>;
 export type PlantingSeason = z.infer<typeof plantingSeasonSchema>;
 export type RowTrees = z.infer<typeof rowTreesSchema>;
 export type DeleteCheck = z.infer<typeof deleteCheckSchema>;
-export type LossReason = z.infer<typeof lossReasonSchema>;
 export type SeasonStatusDetail = z.infer<typeof seasonStatusDetailSchema>;
 export type CloseChecks = z.infer<typeof closeChecksSchema>;
 export type LifeStage = NonNullable<Planting['lifeStage']>;

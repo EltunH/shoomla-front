@@ -28,7 +28,8 @@ export function CatalogView<R extends CatalogRow, F>({ tab }: { tab: CatalogTab<
   const { farm } = useSelectedFarm();
   const [searchParams, setSearchParams] = useSearchParams();
   const search = searchParams.get('q') ?? '';
-  const query = useCatalogListQuery(tab);
+  // A per-orchard tab lists the chosen orchard, or the «Bütün bağlar» merge (AN-5); units are organisation-wide.
+  const query = useCatalogListQuery(tab, tab.perFarm ? (farm?.id ?? null) : null);
   const [dialog, setDialog] = useState<Dialog<R>>({ kind: 'closed' });
   const close = () => setDialog({ kind: 'closed' });
 
@@ -50,7 +51,7 @@ export function CatalogView<R extends CatalogRow, F>({ tab }: { tab: CatalogTab<
           canWrite && (
             <Button size="page" onClick={() => setDialog({ kind: 'create' })}>
               <Plus aria-hidden className="size-[15px]" />
-              {t(`registry.catalog.newTitle.${tab.segment}`)}
+              {t(`registry.catalog.primary.${tab.segment}`)}
             </Button>
           )
         }
@@ -80,7 +81,7 @@ export function CatalogView<R extends CatalogRow, F>({ tab }: { tab: CatalogTab<
           query={query}
           search={search}
           statusMode={statusMode}
-          onOpen={(row) => setDialog({ kind: 'detail', row })}
+          {...(tab.detail ? { onOpen: (row: R) => setDialog({ kind: 'detail', row }) } : {})}
           onEdit={(row) => setDialog({ kind: 'edit', row, withDelete: true })}
         />
       </Card>
@@ -95,9 +96,9 @@ export function CatalogView<R extends CatalogRow, F>({ tab }: { tab: CatalogTab<
             : {})}
         />
       )}
-      {dialog.kind === 'detail' && (
+      {dialog.kind === 'detail' && tab.detail && (
         <CatalogDetailDialog
-          tab={tab}
+          detail={tab.detail}
           row={dialog.row}
           canWrite={canWrite}
           onClose={close}
