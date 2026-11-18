@@ -16,6 +16,13 @@ Quba Bağı; həmçinin QA-SEZON, QA-SEZON-2, «Bütün bağlar», Mühasib `tes
 `registry-users-rs3a.md`, RS3b `registry-roles-rs3b.md`, RS4a `registry-settings-rs4a.md`, RS4b
 `registry-settings-pay-rs4b.md`. «L-n», «F-L-n», «B-n» = draft-ların canlı və davranış sətirləri.
 
+Mənbə yoxlaması (2026-11-18, sessiya 38): hər «Tövsiyəm:» backend vault-a, sizin qərarlarınıza və repo cavablarına qarşı
+yoxlanıldı. «Mənbə:» sətri olan sualda tövsiyə həmin mənbədən gəlir; «mənbə cavablayır, açıq seçim deyil» yazılıbsa,
+cavabı siz və ya backend artıq vermisiniz. Dəyişən tövsiyələr: Q305, Q306, Q320, Q323 (Default da dəyişdi).
+Dəqiqləşən: Q307, Q332, Q337 (a qalır, mənbə şərti əlavə olundu); Q309 backend-də yaranmayan haldır (n-a). Qısa yollar: `3.xx-*.md` = `sources/uploads/agri/texniki-hesabat/03-modullar/`,
+`04-rollar-rbac.md` = `sources/uploads/agri/texniki-hesabat/`, `OWNER-QERARLAR*.md` = `sources/uploads/agri/code-sessions/`,
+`Backend Handoff.md`, `Decisions.md`, `log.md`, `Backlog arxivi.md`, `Regression Checklist.md` = `sources/wiki/`.
+
 ## Təklif olunan iş (8 slice, cəmi 209 element sətri, 229 davranış sətri)
 
 1. RS1a «İşçilər» siyahısı: menyuda «İşçilər» qrupu, sütunlar, status açarı, işdən çıxan, «Kassa icazəsi» xanası,
@@ -96,8 +103,12 @@ qeyd ³ sizin D26① qərarınız). RC kataloqları üçün tövsiyə Q201 a idi
 - c) yalnız Sahib.
 
 Default: a.
-Tövsiyəm: a. Bu sizin öz D26① qərarınızdır və backend-də artıq belədir; maaş siyahısını Mühasib aparır, yeni işçini
-əlavə edə bilməlidir. Q201-ə cavab verərkən nəzərə alın: D26① Mühasibə «Maliyyə kateqoriyaları» tabını da verir.
+Mənbə: `3.10-registry.md:50` — «`/v1/employees` | İşçi CRUD … | Y D S | Y D S³ | Y D | — | — | —» (Sahib, Mühasib,
+Menecer, Aqronom, Operator, Baxış); `:69` (³ sizin D26① b + silmə bəli); `04-rollar-rbac.md:142` — Mühasib «**İşçilər**
+tabı O Y D + sil»; `OWNER-QERARLAR.md:670` — Menecer silmə «**Xeyr**».
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil (sizin D26① və 24.09 §10 qərarlarınız, backend-də artıq belədir). Q201-ə
+cavab verərkən nəzərə alın: D26① Mühasibə «Maliyyə kateqoriyaları» tabını da verir; Günəmuzd kateqoriyalarını isə
+Mühasib yazmır (`3.10-registry.md:52`, Q307-yə bax).
 Cavab:
 
 ### Q302 - [RSQ-RS1-2] İşçilər tabında «Bütün bağlar»
@@ -112,7 +123,10 @@ et» basanda isə «Əvvəl bağ seçin — kataloqlar bağa məxsusdur …» x�
 - b) prototip kimi.
 
 Default: a.
-Tövsiyəm: a. OQ-2 c və Q200 ilə bir qayda; prototipin öz forması burada özünə ziddir (söz verir, sonra yazmır).
+Mənbə: `docs/OWNER_QUESTIONS_2026-11-03.md:11` — «OQ-2 **c** (Bütün bağlar stays view-only)»; `Backend Handoff.md:527` —
+«Bütün bağlar» = YALNIZ BAXIŞ (yaratma/redaktə/import 403)» (tərəflər üçün eyni qayda).
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil (sizin OQ-2 c). Prototipin öz forması burada özünə ziddir (söz verir,
+sonra yazmır).
 Cavab:
 
 ### Q303 - [RSQ-RS1-3] Status açarının toast mətni
@@ -141,8 +155,12 @@ sistem istifadəçisinin adı («Kamran Vəliyev») yoxlanmır, işçi kimi yaz�
 - c) prototip kimi.
 
 Default: a.
-Tövsiyəm: a. Briqada və şəxs seçimləri yalnız adı göstərir; iki eyni adı ayırd etmək olmur. Səssiz bağlanan pəncərə isə
-itmiş yadda saxlama kimi görünür.
+Mənbə: `3.10-registry.md:93` — unikallıq açarı «`(org, bağ, catalogue_name_key(ad))` canlı sətirlər arasında (i/ı/I/İ bir
+hərf …) … **işçidə tam ad** (ad + soyad)», pozuntu «422 `3.10.5-unique`»; açar hər kataloqun öz daxilindədir.
+Tövsiyəm: a. İşçilər arasındakı hissəni mənbə cavablayır (yaratmada da, redaktədə də, tam ad; a və b-də eynidir).
+Günəmuzd kateqoriyası ilə ortaq ad sahəsi backend-də yoxdur: a seçilsə backend-ə yeni qayda lazımdır (API ehtiyacı), b
+backend-in bugünkü qaydasıdır. a üçün səbəb: briqada və şəxs seçimləri yalnız adı göstərir; iki eyni adı ayırd etmək
+olmur. Səssiz bağlanan pəncərə isə itmiş yadda saxlama kimi görünür.
 Cavab:
 
 ### Q305 - [RSQ-RS1-6] İş qeydi olan işçinin silinməsi
@@ -155,9 +173,13 @@ qeydləri işçiyə adla yox, id ilə bağlıdır. Backend: «deaktiv = işdən 
   çıxma tarixi yazın); heç nəyə bağlı olmayan işçi sərbəst silinir.
 - b) prototip kimi silinir; backend köhnə qeydlər üçün adı saxlayır.
 
-Default: a.
-Tövsiyəm: a. Q276 ilə bir qayda; işdən gedən üçün status açarı və işdən çıxma tarixi onsuz da var, tarixçə toxunulmaz
-qalır.
+Default: b.
+Mənbə: `OWNER-QERARLAR.md:482` — sizin B3 qərarınız (05.08): «açıq balans → blok; balans sıfır, tarixçə var →
+xəbərdarlıq; heç istifadə olunmayıb → sərbəst silinir»; `3.10-registry.md:158` — «`employee_balances` sıfır deyilsə …
+işçi silinmir (422 `3.10.5-balance`)»; `:73` — «tarixi jurnal sətirləri yazılma anındakı adı saxlayır».
+Tövsiyəm: b — mənbə cavablayır, açıq seçim deyil (B3): balans silməni bloklayır, iş qeydi yalnız xəbərdarlıqdır, silmə
+keçir; köhnə sətirlər id ilə və yazıldığı andakı adla qalır. Əvvəlki tövsiyə (a) B3-ə zidd idi. Q276-ya (iş növləri)
+cavab verərkən də B3-ə baxın.
 Cavab:
 
 ### Q306 - [RSQ-RS1-7] İşdən çıxma tarixi və status açarı
@@ -171,8 +193,15 @@ belə qurulub (P:9777). Backend isə «deaktiv = işdən ayrılma» yazır (`3.1
 - b) yalnız tarix (açar bu günün tarixini yazır).
 - c) yalnız açar.
 
-Default: a.
-Tövsiyəm: a. İkisi fərqli halları həll edir: planlı gediş və son maaş, ya da səhv / fasilə.
+Default: b.
+Mənbə: `OWNER-QERARLAR-2.md:147` — sizin Q8 cavabınız «`employees.left_on`, həmin ay siyahıda qalır»;
+`3.10-registry.md:158` — «`PATCH /v1/employees/{id}` `active: false` verilən günü və ya bağın bu gününü yazır (gələcək
+422 `3.10.5-left`), yenidən aktivləşdirmə silir, başqa halda `leftOn` 422; `CHK_employees_left_on` (yalnız deaktiv
+sətirdə)»; `Decisions.md:27` — işdən çıxma tarixi prototipə «Backend-dən götürülən» funksiyadır.
+Tövsiyəm: b, backend forması ilə — mənbə cavablayır, açıq seçim deyil: söndürmə = işdən çıxma. Açar söndürəndə tarix də
+gedir (boş = bağın bu günü; keçmiş gün yazıla bilər, gələcək gün yox), işçi çıxdığı ay maaş siyahısında qalır,
+yenidən yandırmaq tarixi silir. a mümkün deyil: backend tarixi yalnız söndürülmüş sətirdə saxlayır. Prototipin
+«İşdən çıxır · 31.12.2026» (gələcək tarix) halı backend-də yoxdur; lazımdırsa backend-ə yeni qayda (API ehtiyacı).
 Cavab:
 
 ### Q307 - [RSQ-RS1-8 + RSQ-RS2-9] Formanın başlığı və «Növ» seçimi
@@ -188,8 +217,11 @@ canlı `rs1-proto-1280-add.txt`). «Növ» seçimi (Günəmuzd / Aylıq maaşlı
 - c) Günəmuzd tabında «Növ» yoxdur (şəxs yalnız İşçilər tabından), plan pəncərəsində qalır.
 
 Default: a.
-Tövsiyəm: a. Plan pəncərəsinin briqada seçimi kateqoriyaları və şəxsləri birlikdə göstərir, ona görə tam forma hər ikisini
-yaratmalıdır; maaş forması üstündə «kateqoriya» yazan başlıq isə çaşdırır.
+Mənbə: `3.10-registry.md:77` — «edit rejimində işçi kateqoriyasının `ptype`-ı (günəmuzd↔aylıq) DƏYİŞMƏZ»; `:52` —
+`/v1/worker-categories` yazısında Mühasib «—» (işçini yaza bilir, `:50`, kateqoriyanı yox).
+Tövsiyəm: a, iki mənbə şərti ilə: «Növ» yalnız yaratmadadır (redaktədə yoxdur); Mühasib üçün «Növ» seçimində «Günəmuzd»
+yoxdur. Səbəb: plan pəncərəsinin briqada seçimi kateqoriyaları və şəxsləri birlikdə göstərir, ona görə tam forma hər
+ikisini yaratmalıdır; maaş forması üstündə «kateqoriya» yazan başlıq isə çaşdırır.
 Cavab:
 
 ### Q308 - [RSQ-RS1-9] Məbləğ formatı və günəmuzd sürücünün detalı
@@ -214,7 +246,10 @@ saxlananda sətir «Fəhlə · Kişi · Quba Bağı» oldu (P:16489; canlı `rs1
 - b) prototip kimi («Kişi»).
 
 Default: a.
-Tövsiyəm: a. Heç kimin yazmadığı fakt defaultdan yaranmamalıdır.
+Mənbə: `3.10-registry.md:27` — işçi «`cins*` (Kişi/Qadın)»; `:152` — kataloq PATCH-lərində `gender` NOT NULL sahədir
+(`null` → 422 `VALIDATION`).
+Tövsiyəm: a — mənbə cavablayır: backend-də cinsiyyəti olmayan işçi qeydi ola bilməz, bu hal (köhnə prototip qeydi) app-də
+yaranmır (n-a). Forma hər halda cinsiyyətsiz yadda saxlamır. Sual bağlana bilər.
 Cavab:
 
 ### Q310 - [RSQ-RS1-11] Yeni işçi hara düşür və kim əlavə edə bilər
@@ -229,7 +264,11 @@ mövzunu kateqoriya və əməliyyat növü üçün soruşur.
 - b) prototip kimi.
 
 Default: a.
-Tövsiyəm: a. İstifadəçi formanı həmin sahəni doldurmaq üçün açıb; icazəni backend verir, Q268 / Q277 ilə bir qayda.
+Mənbə: `3.10-registry.md:115` — «Hər formadakı select-in sonunda **«+ Yeni … əlavə et»** → bu modal kontekst-daxili
+açılır»; `:114` — «Rol icazəsizdirsə düymə göstərilmir».
+Tövsiyəm: a. Rol hissəsini mənbə cavablayır (yazmaq hüququ olmayana əlavə sətri görünmür); yeni işçinin həmin seçimə
+düşməsi mənbədə açıq yazılmayıb. Səbəb: istifadəçi formanı həmin sahəni doldurmaq üçün açıb; icazəni backend verir,
+Q268 / Q277 ilə bir qayda.
 Cavab:
 
 ### Q311 - [RSQ-RS1-12] Maliyyə seçimlərində əlavə sətrinin mətni
@@ -257,7 +296,11 @@ yalnız öz 7 sətri). App mock-u hər bağa 4 baza sətir verir (`src/mocks/fie
 - b) frontend prototip qaydasını təkrarlayır (Quba Bağı və ya işlədilmiş bağ).
 
 Default: a.
-Tövsiyəm: a. Data backend-dən gəlir; üstündə frontend qaydası backend-in öz başlanğıc datası ilə toqquşar.
+Mənbə: `OWNER-QERARLAR.md:500` — statik data siyahısı, «(günəmuzd/göllər müştəri datası qalır)»; `3.10-registry.md:39` —
+«günəmuzd kateqoriyaları, göllər müştəri datasıdır».
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil: backend yeni bağa heç bir günəmuzd kateqoriyası yazmır; prototipin 4
+baza sətri demo datadır. Tab backend-in cavabını olduğu kimi göstərir. Qurana qeyd: app mock-u
+(`src/mocks/fieldWork.ts:117`) hər bağa 4 baza sətir verir, backend-ə uyğun deyil (Q217-yə də aiddir).
 Cavab:
 
 ### Q313 - [RSQ-RS2-2] Baza kateqoriyanın qiyməti: əhatə və detal
@@ -271,8 +314,10 @@ dəyişəndən sonra detal köhnə dəyəri göstərir («30 ₼/gün», «kişi
 - c) prototip kimi.
 
 Default: a.
-Tövsiyəm: a. Bütün kataloqlar bağ-bağdır; bir bağdan yazılan qiymət başqa bağın gündəlik haqqını xəbərsiz dəyişir;
-cədvələ zidd detal isə hər halda səhvdir.
+Mənbə: `OWNER-QERARLAR.md:500` (günəmuzd kateqoriyaları müştəri datasıdır, baza sətri yoxdur); `Decisions.md:89` — «işçi
+kateqoriyası … BAĞA MƏXSUSDUR»; `3.10-registry.md:24` — kataloqlar bağ-bağdır.
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil: backend-də hər günəmuzd sətri bağın öz sətridir, qiymət yalnız o bağda
+dəyişir; detal sətrin cari qiymətini göstərir. «Baza qiyməti» halı backend datasında yaranmır.
 Cavab:
 
 ### Q314 - [RSQ-RS2-3] Baza sətrin detalında «Redaktə et»
@@ -284,7 +329,9 @@ bağlıdır» yazır (P:9921-9924; canlı `rs2-proto-1280-detail.txt`).
 - b) prototip kimi.
 
 Default: a.
-Tövsiyəm: a. Tablar arasında bir nümunə (Sortlar artıq belədir); yanındakı qələmə zidd izah çaşdırır.
+Mənbə: `OWNER-QERARLAR.md:500` — günəmuzd kateqoriyaları müştəri datasıdır (backend-də baza günəmuzd sətri yoxdur).
+Tövsiyəm: a — mənbə cavablayır: backend datasında hər sətir istifadəçi sətridir, detalında «Redaktə et» var; «təmiz
+başlanğıc» izahı heç vaxt çıxmır. Tablar arasında bir nümunə (Sortlar artıq belədir).
 Cavab:
 
 ### Q315 - [RSQ-RS2-4] «Hər N gündən bir» qrafikinin ilk ödəniş günü
@@ -333,7 +380,10 @@ Prototipdə kateqoriya dublikat yoxlamasına bağın adlı işçiləri də daxil
 - b) yalnız kateqoriyalar arasında.
 
 Default: a.
-Tövsiyəm: a. Bir seçimdə iki eyni ad ayırd olunmur.
+Mənbə: `3.10-registry.md:93` — unikallıq açarı hər kataloqun öz daxilindədir («`(org, bağ, catalogue_name_key(ad))`
+canlı sətirlər arasında», pozuntu 422 `3.10.5-unique`); kateqoriya ilə işçi arasında yoxlama backend-də yoxdur.
+Tövsiyəm: a (dəyişməyib). Bu prototip qaydasıdır (P:8170), backend-də yoxdur: a seçilsə API ehtiyacı (iki kataloq
+arasında ad yoxlaması) yazılır; b backend-in bugünkü qaydasıdır. Səbəb: bir seçimdə iki eyni ad ayırd olunmur.
 Cavab:
 
 ### Q319 - [RSQ-RS2-8] Plan pəncərəsində «+ Yeni işçi/kateqoriya əlavə et… (tam forma)»
@@ -346,7 +396,10 @@ Q251 ilə eyni tipdir. App-də bu sətir «Tezliklə»dir (`src/features/field-w
 - b) sonra.
 
 Default: a.
-Tövsiyəm: a. Forma o vaxt hazır olur, yeni «tezliklə» qalmır.
+Mənbə: `3.10-registry.md:115` — «Hər formadakı select-in sonunda **«+ Yeni … əlavə et»** → bu modal kontekst-daxili
+açılır».
+Tövsiyəm: a. Sətrin formanı açması mənbədədir; nə vaxt qurulması açıq seçimdir. Forma o vaxt hazır olur, yeni «tezliklə»
+qalmır.
 Cavab:
 
 ### Q320 - [RSQ-RS2-10] «Ödəniş tipi» «Ayrı qiymət»
@@ -357,8 +410,12 @@ DAILY / MONTHLY-dir (`src/features/field-work/schemas.ts:52`).
 - a) ödəniş tipinin mətni backend-dən gəlir («Ayrı qiymət» üçün üçüncü dəyər).
 - b) hər günəmuzd sətri «Günəmuzd».
 
-Default: a.
-Tövsiyəm: a. Prototip mətni olduğu kimi; baza datası backend-indir.
+Default: b.
+Mənbə: `3.10-registry.md:28` — «Seed-dəki "Ayrı qiymət" (Alətli işçi) display-dır — sxemdə günəmuzd alt-halıdır»; `:137` —
+«işçi kateqoriyası seed-inin "Ayrı qiymət" dəyəri display-artefaktdır — sxemə DAXİL DEYİL»; `OWNER-QERARLAR.md:500` —
+günəmuzd kateqoriyaları müştəri datasıdır (baza «Alətli işçi» sətri backend-də yoxdur).
+Tövsiyəm: b — mənbə cavablayır, açıq seçim deyil: backend-də üçüncü ödəniş tipi yoxdur, hər günəmuzd sətri «Günəmuzd»
+yazır. Əvvəlki tövsiyə (a) backend-də olmayan dəyər istəyirdi.
 Cavab:
 
 ### Q321 - [RSQ-RS2-11] Bannerdə «İşçilər» sözü
@@ -386,7 +443,9 @@ Prototipdə Reyestrə ən azı «Baxır» hüququ olan hər rol istifadəçi siy
 - c) Sahib və Menecer.
 
 Default: a.
-Tövsiyəm: a. Backend qaydası; Q3-ə görə yazmalar backend icazəsini izləyir.
+Mənbə: `3.02-users.md:57` — «RBAC: modula giriş **yalnız Sahib** … Digər rollarda nav elementi render olunmur; birbaşa
+URL/API → **403**»; `:119` — «Tab yalnız Sahibə görünür»; `04-rollar-rbac.md:47`.
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil (backend qaydası; Q3-ə görə yazmalar backend icazəsini izləyir).
 Cavab:
 
 ### Q323 - [RSQ-RS3a-2] Dəvət və statuslar
@@ -400,8 +459,15 @@ saat), statuslar aktiv, deaktiv, kilidli, dəvət gözləyir; kilidi açmaq, par
 - b) a + bu üç əməl indi redaktə pəncərəsində.
 - c) prototip olduğu kimi (iki status, dəvət sözü yox).
 
-Default: a.
-Tövsiyəm: a. Prototip idarəetmələri qalır, backend datası olduğu kimi göstərilir; üç əlavə əməl prototipdə yoxdur.
+Default: b.
+Mənbə: `3.02-users.md:67-69` — `POST /v1/users/:id/unlock`, `/reset-password`, `/resend-invite` (yalnız Sahib); `:123` —
+«Detal/redaktə: … [Reset linki göndər], [Deaktiv et]/[Aktiv et], kilidli hesabda [Kilidi aç] + geri-sayım»;
+`04-rollar-rbac.md:204`, `:207` (Sahibin [Reset linki göndər] və [Kilidi aç] aksiyaları); dəvət linki 72 saat
+(`3.02-users.md:84`); hesab silinmir (`:80`), e-poçt bütün sistemdə unikaldır (`:33`).
+Tövsiyəm: b — mənbə cavablayır, açıq seçim deyil: üç əməl backend spec-inin istifadəçi axınındadır. Səbəb: dəvət 72
+saatda bitir; «yenidən dəvət» olmasa həmin adam heç vaxt daxil ola bilməz (hesab silinmir, eyni e-poçtla ikinci hesab
+yaranmır); kilidli hesab 15 dəqiqə gözləməli olur, Sahib parol linki göndərə bilmir. Əvvəlki tövsiyə (a) bunları
+«sonra»ya qoyurdu.
 Cavab:
 
 ### Q324 - [RSQ-RS3a-3] Hansı hesabları Sahib söndürə / redaktə edə bilər
@@ -413,7 +479,10 @@ son aktiv Sahib qorunur (409 `LAST_OWNER`, `3.02-users.md:77`).
 - b) prototip kimi (baza hesablar kilidli; real təşkilatda belə hesab yoxdur).
 
 Default: a.
-Tövsiyəm: a. Real təşkilatda «baza hesab» yoxdur; özünü söndürməni isə forma da, backend də bağlayır.
+Mənbə: `3.02-users.md:77` — «org-da son aktiv Sahibin deaktiv edilməsi və ya rolunun endirilməsi bloklanır → … **409
+`LAST_OWNER`**»; User cədvəlində «baza hesab» anlayışı yoxdur (`:30-41`).
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil. Real təşkilatda «baza hesab» yoxdur; özünü söndürməni forma da, backend
+də bağlayır.
 Cavab:
 
 ### Q325 - [RSQ-RS3a-4] «Bağ əhatəsi»
@@ -426,7 +495,9 @@ Prototipdə bir seçim: «Bütün bağlar» və ya bir bağ (P:16332). Backend `
 - b) prototip kimi bir bağ.
 
 Default: a.
-Tövsiyəm: a. İki bağa baxan menecer real haldır və backend artıq dəstəkləyir.
+Mənbə: `3.02-users.md:93` — «scope: `all_farms=true` VƏ YA ≥1 bağ seçimi»; `04-rollar-rbac.md:165` — «"Bütün bağlar"
+toggle **və ya** multi-select bağ siyahısı».
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil. İki bağa baxan menecer real haldır və backend artıq dəstəkləyir.
 Cavab:
 
 ### Q326 - [RSQ-RS3a-5] «İşçi qeydi» keçidi
@@ -491,7 +562,11 @@ xəbər gedir (P:9612-9613, P:16116, P:14657). App-də kilidi yalnız Sahib qoyu
 - c) sonrakı maliyyə slice-ı.
 
 Default: a.
-Tövsiyəm: a. Prototip funksiyası var, AN-107 artıq yazılıb.
+Mənbə (qismən): `Backend Handoff.md:304` — R-54: «`lock_managers(person_id)` — yalnız Sahib təyin edir. Həvalə alan: yeni
+kilid > köhnə kilid olmalıdır … Həvalə alanın dəyişikliyi Sahibə bildiriş»; backend-in bugünkü kodu kilidi yalnız Sahibə
+verir (`3.16-cross-cutting.md:167`), ona görə AN-107 açıqdır.
+Tövsiyəm: a (dəyişməyib). Qaydanın özü mənbədədir; nə vaxt qurulması açıq seçimdir. Prototip funksiyası var, AN-107
+artıq yazılıb.
 Cavab:
 
 ### Q331 - [RSQ-RS3a-10] Rol seçimi
@@ -504,7 +579,9 @@ yazılır (P:16331; canlı `rs3-proto-1280-userform.txt`). Backend: altı sabit 
 - b) prototipin avtomatik seçimi.
 
 Default: a.
-Tövsiyəm: a. Backend qaydası; səssiz default rol təhlükəsizlik riskidir. Q333-dən asılıdır.
+Mənbə: `04-rollar-rbac.md:197` — «rol seçilmədən submit deaktivdir»; `3.02-users.md:92` — «`role` məcburi, 6-lıq
+enum-dan».
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil. Səssiz default rol təhlükəsizlik riskidir. Q333-dən asılıdır.
 Cavab:
 
 ### Q332 - [RSQ-RS3a-11] E-poçt formatı və dublikat
@@ -519,7 +596,14 @@ bütün sistemdə unikal e-poçt (`3.02-users.md:33`, `:91`), ad qaydası yoxdur
 - c) prototip kimi.
 
 Default: a.
-Tövsiyəm: a. Şəxs seçimləri yalnız adı göstərir; iki eyni adı ayırd etmək olmur.
+Mənbə: `3.02-users.md:91` — «`email` məcburi + format + **qlobal unikal (lower(email), LINT-4)** (422; dublikatda mövcud
+hesab sızdırılmır — generik mesaj)»; `:64` — `PATCH /v1/users/:id` yalnız «ad / **rol** / **scope** redaktəsi»; ad üçün
+qayda yoxdur.
+Tövsiyəm: a, iki mənbə düzəlişi ilə: (1) tutulmuş e-poçtun xətası ümumi mətndir, hansı hesabın olduğunu demir (e-poçt
+bütün sistemdə unikaldır, başqa təşkilatın hesabı görünməməlidir; mətni siz təsdiqləyin); (2) e-poçt redaktədə dəyişmir
+(backend PATCH-i onu qəbul etmir), ona görə «redaktədə də unikal» yalnız ada aiddir. Adın unikallığı backend-də yoxdur: a
+seçilsə API ehtiyacı, b backend-in bugünkü qaydasıdır. a üçün səbəb: şəxs seçimləri yalnız adı göstərir; iki eyni adı
+ayırd etmək olmur.
 Cavab:
 
 ## RS3b Rol matrisi
@@ -537,8 +621,11 @@ Prototipdə sütun qələmləri, rol pəncərəsi, «Yeni rol», «Rolu sil» va
 - c) redaktoru indi mock üzərində qurmaq.
 
 Default: a.
-Tövsiyəm: a. Q17: backend-i olmayan prototip elementi kəsilmir, sönük «tezliklə» göstərilir; c isə MVP-1-də backend-in
-olmayacağı matrisi app-də qurar.
+Mənbə: `OWNER-QERARLAR.md:803` — Dəq 5: «**a qalır** … Kodda default-lar; Sahibin dəyişdirməsi MVP-1-dən sonra»;
+`3.02-users.md:121` — «kanonik render = **6 rol × 11 nav modulu**, mənbə `/v1/roles`; redaktə YOX»; `04-rollar-rbac.md:28`;
+`MORNING_QUESTIONS.md:251` — Q17: «show them, disabled, with a «tezliklə» (coming soon) hint».
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil (Dəq 5 a + Q17): backend-i olmayan prototip elementi kəsilmir, sönük
+«tezliklə» göstərilir; c isə MVP-1-də backend-in olmayacağı matrisi app-də qurar.
 Cavab:
 
 ### Q334 - [RSQ-RS3b-2] Matrisin izah mətni
@@ -579,7 +666,9 @@ baxışdır.
 - c) prototip kimi (hər bağa yazır).
 
 Default: a.
-Tövsiyəm: a. Maaş ayı sətri və Q200 a ilə bir qayda; 13 sətir × hər bağ siyahısı ayar səhifəsi yox, hesabatdır.
+Mənbə: `docs/OWNER_QUESTIONS_2026-11-03.md:11` — «OQ-2 **c** (Bütün bağlar stays view-only)».
+Tövsiyəm: a. «Yalnız baxış» hissəsini mənbə cavablayır (c sizin OQ-2 c-yə ziddir); a ilə b arasında görünüş seçimi
+açıqdır. Maaş ayı sətri və Q200 a ilə bir qayda; 13 sətir × hər bağ siyahısı ayar səhifəsi yox, hesabatdır.
 Cavab:
 
 ### Q337 - [RSQ-RS4-2] Sahələrin qaydası
@@ -587,14 +676,19 @@ Cavab:
 Prototip yazılanı olduğu kimi saxlayır: '', «0», «-3», «abc», «12.5», «1,5», sonra oxuyan ekranlar defolta qayıdır
 (P:9973-9979; canlı `rs4-proto-1280-inputs.txt`).
 
-- a) sahə-sahə: gün sahələri (icarə, tara, lot) ≥ 1 tam ədəd; yanacaq tolerantlığı ≥ 0 rəqəm (vergül və ya nöqtə);
+- a) sahə-sahə: gün sahələri (icarə, tara, lot) ≥ 1 tam ədəd; yanacaq tolerantlığı 0-100 rəqəm (vergül və ya nöqtə);
   cərgə arası > 0 metr; doza 1-1000, norma 1-99 tam faiz (backend aralıqları, `3.16-cross-cutting.md:147`); başlanğıc
   nöqtəsi sərbəst mətn; boş = dərhal defolta qayıdır; yanlış dəyər sahənin altında xəta, heç nə saxlanmır.
 - b) prototip kimi.
 - c) yalnız ≥ 0 rəqəm, yuxarı hədd yoxdur.
 
 Default: a.
-Tövsiyəm: a. «abc» kimi yazı səhvi səssizcə «180»-ə çevrilməməlidir; backend bu aralıqları onsuz da yoxlayır.
+Mənbə: `3.16-cross-cutting.md:147` — «`norm_pct` (R-27, 1–99, defolt 20) · `dose_pct` (R-36, 1–1000, defolt 20)»; `:72` —
+«`cfg_row_space` > 0»; `:74` — «`cfg_start_point` boş ola bilər»; `3.10-registry.md:153` — «`farm_settings.fuel_tol_pct`
+(`GET/PATCH /v1/farm-settings` `fuelTolPct`, 0–100 ⏳)».
+Tövsiyəm: a. Rəqəm aralıqlarını mənbə cavablayır; yanacaq üçün a-nın mətni backend-in 0-100 aralığına düzəldildi (əvvəl
+yuxarı hədd yox idi). Gün sahələrinin (icarə, tara, lot) qaydası mənbədə yoxdur. «abc» kimi yazı səhvi səssizcə
+«180»-ə çevrilməməlidir.
 Cavab:
 
 ### Q338 - [RSQ-RS4-3] Sətir nə vaxt yadda saxlanır
@@ -607,7 +701,10 @@ saxlamır; termin çipi təkrar seçiləndə yenə saxlayır (canlı `rs4-proto-
 - b) prototip kimi.
 
 Default: a.
-Tövsiyəm: a. Q237 a ilə eyni; «30 → 30» kimi yalançı audit sətri jurnalda səs-küydür.
+Mənbə: `3.10-registry.md:117` — «hər input dirty olanda yaşıl **✓** — klik/blur saxlayır»; `:84` — «Hər redaktə auditə
+field-diff ilə».
+Tövsiyəm: a. «Yalnız dəyər dəyişəndə saxla» hissəsini mənbə cavablayır; Enter mənbədə yoxdur. Q237 a ilə eyni; «30 → 30»
+kimi yalançı audit sətri jurnalda səs-küydür.
 Cavab:
 
 ### Q339 - [RSQ-RS4-4] Oxuyan ekranı hələ olmayan sətirlər
@@ -622,8 +719,13 @@ yoxdur. «İcarə bitmə xəbərdarlığı» backend-in sabit 180 günlük icar�
 - c) yanacaq və pəncərə modulları gələnə qədər yoxdur.
 
 Default: b.
-Tövsiyəm: b. Heç nəyi dəyişməyən ayar aldadır; «tezliklə» isə sətri görünən saxlayır (səssiz kəsmə yoxdur). İcarə sətri
-qalır, çünki onu oxuyan ekran var (kvartalın icarə xəbərdarlığı).
+Mənbə: `Backlog arxivi.md:281` — sizin D-09 qərarınız: «icarə xəbərdarlıq həddi KONFİQ (`cfgLeaseDays`, default 180;
+Tənzimləmələrdə sətir; siqnal + kvartal-detal mesajı həddən oxuyur …)»; `3.10-registry.md:153` — backend-də
+`fuel_tol_pct` var; `OWNER-QERARLAR-2.md:221` — norma-altı dövr «default 7 gün, seçilə bilən». Backend vault isə
+icarə həddini sabit 180 yazır (`3.04-tenure.md:59` «Banner (kilidli): `bitmə − bugün < 180 gün`»).
+Tövsiyəm: b (dəyişməyib). İcarə sətri qalır: bu sizin D-09 qərarınızdır, oxuyan ekran da var (kvartalın icarə
+xəbərdarlığı); backend-in sabit 180-i ilə fərq API ehtiyacıdır (AN-new-RS4-3), app qaydası deyil. Heç nəyi dəyişməyən
+ayar aldadır; «tezliklə» isə sətri görünən saxlayır (səssiz kəsmə yoxdur).
 Cavab:
 
 ### Q340 - [RSQ-RS4-5] Tənzimləmələri kim yazır
@@ -636,8 +738,11 @@ Sahib və Menecerdədir (Q201 a kataloqlar üçün).
 - b) yalnız Sahib, Menecer oxuyur.
 
 Default: a.
-Tövsiyəm: a. Q3 (Menecer = Sahib) və kataloqlarla bir qayda; backend-in «Menecer ⏳» qeydi açıq məsələdir, imtina deyil.
-Maaş başlanğıc ayı isə yalnız Sahibdə qalır.
+Mənbə: `04-rollar-rbac.md:141-146` — Tənzimləmələr sütunu: Sahib «D», Mühasib «— (O)», Menecer «D», Baxış «O»;
+`3.16-cross-cutting.md:147` — backend kodunda PATCH hələ «yalnız Sahib, Menecer ⏳ → `RBAC_PENDING`»; `:165` — dövr kilidi
+yalnız Sahib; `Regression Checklist.md:455` — maaş başlanğıc ayı «yalnız Sahib, bir dəfə».
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil (RBAC matrisi Menecerə yazı verir, Mühasibə oxu). Backend kodu Menecer
+xanasını hələ bağlayıb: bu API ehtiyacıdır (AN-new-RS4-5), imtina deyil. Maaş başlanğıc ayı yalnız Sahibdə qalır.
 Cavab:
 
 ### Q341 - [RSQ-RS4-6] Yalnız oxuyan rol üçün seçim sətirləri
@@ -662,8 +767,10 @@ Prototip istənilən ayı qəbul edir, «2019-01» və «2099-12» də (canlı `
 - c) a kimi, və bağda hələ maaş qeydi yoxdursa Sahib düzəldə bilər.
 
 Default: a.
-Tövsiyəm: a. Gələcək ay aylıq maaş hazırlığını həmin aya qədər səssizcə dayandırır, yazı isə geri alınmır; c üçün heç kimin
-təsvir etmədiyi backend qaydası lazımdır.
+Mənbə: `log.md:204` — sizin 25.10 qərarınız: «başlanğıc ayı bir dəfə yazılır · … · hər bağın öz ayı»; `Regression
+Checklist.md:455` — «yalnız Sahib, bir dəfə, sonra dəyişmir (audit «dəyişməz»)».
+Tövsiyəm: a. «Sonra dəyişmir» hissəsini mənbə cavablayır (c sizin qərarınıza ziddir); gələcək ay həddi açıq seçimdir.
+Gələcək ay aylıq maaş hazırlığını həmin aya qədər səssizcə dayandırır, yazı isə geri alınmır.
 Cavab:
 
 ### Q343 - [RSQ-RS4-8] Bağ dəyişəndə yazılmış ay qalır
