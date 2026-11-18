@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { landKeys } from '@/features/land';
-import { apiPage, apiRequest } from '@/shared/api';
+import { apiPage, apiRequest, queryRoots } from '@/shared/api';
 import { productCategorySchema, productRowSchema, productUsageSchema } from '../schemas';
 import type { ProductCategory, ProductCategoryFields, ProductFields, ProductRow } from '../types';
 import { catalogApi, catalogKeys } from './catalogApi';
@@ -12,11 +11,11 @@ const LIST_LIMIT = 100;
 /**
  * «Reyestr › Məhsullar» (AN-214): `GET /v1/products`, the paged list the pickers read too (owner Q216 a, Q217 a,
  * planned); no `farmId` = the «Bütün bağlar» merge (AN-5). A write refreshes the land reads (their product names and
- * picker lists, `landKeys`) and the categories (a typed new category is created with the product, owner Q218 a).
+ * picker lists, the land key root) and the categories (a typed new category is created with the product, owner Q218 a).
  */
 export const productsSource = {
   segment: 'products',
-  invalidates: [landKeys.all, catalogKeys.tab('prodcat')],
+  invalidates: [queryRoots.land, catalogKeys.tab('prodcat')],
   api: {
     ...api,
     list: async (farmId: string | null, signal?: AbortSignal) =>
@@ -38,7 +37,7 @@ export const productsSource = {
  */
 export const productCategoriesSource = {
   segment: 'prodcat',
-  invalidates: [catalogKeys.tab('products'), landKeys.all],
+  invalidates: [catalogKeys.tab('products'), queryRoots.land],
   api: catalogApi<ProductCategory, ProductCategoryFields>(
     '/product-categories',
     productCategorySchema,

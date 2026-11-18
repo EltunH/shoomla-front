@@ -1,5 +1,12 @@
 import { z } from 'zod';
-import { apiAllPages, apiCommand, apiPage, apiRequest, signalOption } from '@/shared/api';
+import {
+  apiAllPages,
+  apiCommand,
+  apiPage,
+  apiRequest,
+  queryRoots,
+  signalOption,
+} from '@/shared/api';
 import {
   farmRollupSchema,
   parcelGroupTotalsSchema,
@@ -31,7 +38,7 @@ export const TIMELINE_PAGE_SIZE = 15; // prototype shows 15 timeline rows per st
 const id = (value: string) => encodeURIComponent(value);
 
 export const landKeys = {
-  all: ['land'] as const,
+  all: queryRoots.land,
   // The farm is part of every key, so switching orchard refetches instead of showing another farm's land.
   farm: (farmId: string) => [...landKeys.all, farmId] as const,
   rollup: (farmId: string) => [...landKeys.farm(farmId), 'rollup'] as const,

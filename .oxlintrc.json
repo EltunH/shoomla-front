@@ -406,6 +406,27 @@
               {
                 "from": {
                   "element": {
+                    "type": "feature",
+                    "captured": {
+                      "featureName": "registry"
+                    }
+                  }
+                },
+                "disallow": {
+                  "to": {
+                    "element": {
+                      "type": "feature",
+                      "captured": {
+                        "featureName": "!{registry,auth,farm-scope}"
+                      }
+                    }
+                  }
+                },
+                "message": "The registry is read by the other features: it imports only auth and farm-scope (no import cycle); share a query key root through @/shared/api/queryRoots instead."
+              },
+              {
+                "from": {
+                  "element": {
                     "type": "mocks"
                   }
                 },
