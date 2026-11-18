@@ -86,3 +86,47 @@ test('R-5: a rename in the registry reaches the kvartal list of another screen (
     await screen.findByRole('columnheader', { name: /^Albalı-Gilas bağı/ }),
   ).toBeInTheDocument();
 });
+
+test('R-3 (pre-gate live run): a product switched off in this orchard leaves the open purchase list of the lot form', async () => {
+  signInAs('sahib@shoomla.az');
+  const { user, router } = renderApp(`${MODULE_PATHS.finance}?tab=storage-lots`);
+  const purchaseOptions = async () => {
+    await user.click(
+      await screen.findByRole('button', { name: t('finance.tabs.storage-lots.action') }),
+    );
+    const form = within(await screen.findByRole('dialog', { name: t('finance.lotForm.title') }));
+    await user.click(form.getByRole('button', { name: t('finance.lotForm.sourcePurchase') }));
+    const product = form.getByRole('combobox', {
+      name: new RegExp(`^${t('finance.lotForm.product')}`),
+    });
+    // The purchase answer, not the own-harvest one still on screen (that has no «Nar»).
+    await waitFor(() => expect(product).toHaveTextContent('Üzüm'));
+    const names = [...(product as HTMLSelectElement).options].slice(1).map((o) => o.text);
+    await user.keyboard('{Escape}');
+    return names;
+  };
+  // Prototype: a purchase lists every product name (P:12329) less the ones off in this orchard (P:7634-7636, P:7959).
+  expect(await purchaseOptions()).toEqual(['Alma', 'Armud', 'Nar', 'Şaftalı', 'Üzüm']);
+  await router.navigate(ROUTES.registryTab('products'));
+  await screen.findByRole('heading', { name: 'Məhsullar' });
+  // Nar: Quba only; Alma: also Şamaxı's product (with sorts), which stays on there.
+  for (const name of ['Nar', 'Alma']) {
+    const row = await waitFor(() => {
+      const found = within(screen.getByRole('table'))
+        .getAllByRole('row')
+        .find((tr) => within(tr).queryAllByRole('cell')[0]?.textContent === name);
+      if (!found) throw new Error(`no ${name} row`);
+      return found;
+    });
+    await user.click(within(row).getByRole('switch'));
+    const confirm = await screen.findByRole('dialog', {
+      name: t('registry.deactivate.title', { name }),
+    });
+    await user.click(
+      within(confirm).getByRole('button', { name: t('registry.deactivate.confirm') }),
+    );
+    expect(await screen.findByText(t('registry.toast.deactivated', { name }))).toBeInTheDocument();
+  }
+  await router.navigate(`${MODULE_PATHS.finance}?tab=storage-lots`);
+  expect(await purchaseOptions()).toEqual(['Armud', 'Şaftalı', 'Üzüm']);
+});

@@ -5110,8 +5110,17 @@ export const financeHandlers = [
         )
         .map((item) => item.varietyId),
     );
-    // A purchase lists only products on in the registry (P:12329, AN-136).
-    const products = PRODUCTS.filter((item) => (isPurchase ? item.active : item.farmId === farmId))
+    // A purchase lists the product names of the user's orchards less the ones off in this orchard (P:12329,
+    // P:7634-7636, P:7959; AN-136): another orchard keeping a base product on does not bring it back here.
+    const held = new Set((userFromRequest(request)?.farms ?? []).map((farm) => farm.id));
+    const offHere = new Set(
+      PRODUCTS.filter((item) => item.farmId === farmId && !item.active).map((item) => item.name),
+    );
+    const products = PRODUCTS.filter((item) =>
+      isPurchase
+        ? held.has(item.farmId) && item.active && !offHere.has(item.name)
+        : item.farmId === farmId,
+    )
       .map((product) => ({
         name: product.name,
         varieties: VARIETIES.filter(

@@ -11,11 +11,12 @@ const LIST_LIMIT = 100;
 /**
  * «Reyestr › Məhsullar» (AN-214): `GET /v1/products`, the paged list the pickers read too (owner Q216 a, Q217 a,
  * planned); no `farmId` = the «Bütün bağlar» merge (AN-5). A write refreshes the land reads (their product names and
- * picker lists, the land key root) and the categories (a typed new category is created with the product, owner Q218 a).
+ * picker lists, the land key root), the finance reads (the storage lot form's product list) and the categories (a
+ * typed new category is created with the product, owner Q218 a).
  */
 export const productsSource = {
   segment: 'products',
-  invalidates: [queryRoots.land, catalogKeys.tab('prodcat')],
+  invalidates: [queryRoots.land, queryRoots.finance, catalogKeys.tab('prodcat')],
   api: {
     ...api,
     list: async (farmId: string | null, signal?: AbortSignal) =>
