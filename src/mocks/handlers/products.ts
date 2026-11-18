@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { Role } from '@/features/auth';
 import type { ProductCategory } from '@/features/registry';
 import { env } from '@/shared/config/env';
-import { db } from '../db';
+import { db, isLive, listed, softDelete } from '../db';
 import { PRODUCTS, type ProductRecord } from '../fixtures';
 import { VARIETIES } from '../plantings';
 import { apiError, noContent, ok, page } from '../respond';
@@ -116,13 +116,16 @@ const productMatch = (farmId: string, name: string, exceptId?: string) =>
   PRODUCTS.find(
     (product) =>
       product.id !== exceptId &&
+      isLive(product) &&
       (product.farmId === farmId || product.systemKey !== null) &&
       nameKey(product.name) === nameKey(name),
   );
 
 /** Any category, base or user, with the folded name (P:16576; a rename skips its own row, Q219 a). */
 const categoryMatch = (name: string, exceptId?: string) =>
-  db.productCategories.find((item) => item.id !== exceptId && nameKey(item.name) === nameKey(name));
+  db.productCategories.find(
+    (item) => item.id !== exceptId && isLive(item) && nameKey(item.name) === nameKey(name),
+  );
 
 /**
  * The category of a product write: a picked id, or a typed name matched by the folded name (owner Q218 a, planned;
@@ -148,22 +151,29 @@ function categoryFor(body: {
     db.productCategories = [...db.productCategories, created];
     return { id: created.id };
   }
-  if (body.categoryId != null && categoryOf(body.categoryId)) return { id: body.categoryId };
+  const picked = body.categoryId == null ? undefined : categoryOf(body.categoryId);
+  if (picked && isLive(picked)) return { id: picked.id };
   return { error: apiError(422, 'VALIDATION', 'Category required') };
 }
 
 const findProduct = (request: Request, id: unknown) =>
-  PRODUCTS.find((product) => product.id === id && holdsFarm(request, product.farmId));
+  PRODUCTS.find(
+    (product) => product.id === id && isLive(product) && holdsFarm(request, product.farmId),
+  );
 
 const heldIds = (request: Request) => new Set((heldFarmsOf(request) ?? []).map((farm) => farm.id));
 
-/** Records that hold the product's id: kvartals and sorts (owner Q274 a, planned: such a product is not deleted). */
+/** Records that hold the product's id: kvartals and sorts (owner Q274 b, B3: they warn, the delete is soft). */
 const linkedToProduct = (product: ProductRecord) =>
   db.parcels.filter((parcel) => parcel.productId === product.id).length +
-  VARIETIES.filter((item) => item.productId === product.id).length;
+  VARIETIES.filter((item) => item.productId === product.id && isLive(item)).length;
 
 const productsOfCategory = (id: string) =>
-  PRODUCTS.filter((product) => product.categoryId === id).length;
+  PRODUCTS.filter((product) => product.categoryId === id && isLive(product)).length;
+const liveCategory = (id: string) => {
+  const category = categoryOf(id);
+  return category && isLive(category) ? category : undefined;
+};
 
 const unitOf = (unit: string | null | undefined) => {
   const text = unit?.trim();
@@ -178,12 +188,12 @@ export const productsHandlers = [
     const asked = new URL(request.url).searchParams.get('farmId');
     if (asked) {
       return paged(
-        ordered(PRODUCTS.filter((product) => product.farmId === asked)).map(view),
+        listed(request, ordered(PRODUCTS.filter((product) => product.farmId === asked))).map(view),
         request,
       );
     }
     const held = heldIds(request);
-    return paged(merged(PRODUCTS.filter((product) => held.has(product.farmId))), request);
+    return paged(merged(PRODUCTS.filter((item) => held.has(item.farmId) && isLive(item))), request);
   }),
 
   http.post(`${v1}/products`, async ({ request }) => {
@@ -255,15 +265,15 @@ export const productsHandlers = [
     return ok(view(current));
   }),
 
-  // Removes this orchard's row; a product records hold is refused (owner Q274 a, planned).
+  // B3 (owner Q274 b): a product records hold is soft-deleted (they keep its id and name), a free one removed.
   http.delete(`${v1}/products/:id`, ({ request, params }) => {
     const denied = guard(request, DELETERS);
     if (denied) return denied;
     const current = findProduct(request, params.id);
     if (!current) return apiError(404, 'NOT_FOUND', 'Product not found');
     if (current.systemKey) return apiError(422, 'VALIDATION', 'Base product');
-    if (linkedToProduct(current) > 0) return apiError(409, 'LOCKED', 'Product in use');
-    PRODUCTS.splice(PRODUCTS.indexOf(current), 1);
+    if (linkedToProduct(current) > 0) softDelete(current);
+    else PRODUCTS.splice(PRODUCTS.indexOf(current), 1);
     return noContent();
   }),
 
@@ -272,8 +282,7 @@ export const productsHandlers = [
     if (denied) return denied;
     const current = findProduct(request, params.id);
     if (!current) return apiError(404, 'NOT_FOUND', 'Product not found');
-    const linkedCount = linkedToProduct(current);
-    return ok({ linkedCount, blocked: linkedCount > 0 });
+    return ok({ linkedCount: linkedToProduct(current), blocked: false });
   }),
 
   // Kvartals of that product name in every held orchard (P:9906).
@@ -295,7 +304,7 @@ export const productsHandlers = [
   http.get(`${v1}/product-categories`, ({ request }) => {
     const denied = guard(request, ALL_ROLES);
     if (denied) return denied;
-    return ok(db.productCategories);
+    return ok(db.productCategories.filter(isLive));
   }),
 
   http.post(`${v1}/product-categories`, async ({ request }) => {
@@ -325,7 +334,7 @@ export const productsHandlers = [
     if (denied) return denied;
     const body = categoryUpdateSchema.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
-    const current = categoryOf(String(params.id));
+    const current = liveCategory(String(params.id));
     if (!current) return apiError(404, 'NOT_FOUND', 'Category not found');
     if (current.updatedAt !== body.data.updatedAt) {
       return apiError(409, 'STALE_UPDATE', 'Category was changed by someone else');
@@ -341,24 +350,23 @@ export const productsHandlers = [
     return ok(next);
   }),
 
-  // Refused while any product uses it (owner Q222 a, planned; the prototype never blocks, P:9664-9665).
+  // B3 (owner Q222 b; the prototype never blocks, P:9664-9665): products keep the id and the name (soft delete).
   http.delete(`${v1}/product-categories/:id`, ({ request, params }) => {
     const denied = guard(request, DELETERS);
     if (denied) return denied;
-    const current = categoryOf(String(params.id));
+    const current = liveCategory(String(params.id));
     if (!current) return apiError(404, 'NOT_FOUND', 'Category not found');
     if (current.systemKey) return apiError(422, 'VALIDATION', 'Base category');
-    if (productsOfCategory(current.id) > 0) return apiError(409, 'LOCKED', 'Category in use');
-    db.productCategories = db.productCategories.filter((item) => item.id !== current.id);
+    if (productsOfCategory(current.id) > 0) softDelete(current);
+    else db.productCategories = db.productCategories.filter((item) => item.id !== current.id);
     return noContent();
   }),
 
   http.get(`${v1}/product-categories/:id/delete-impact`, ({ request, params }) => {
     const denied = guard(request, DELETERS);
     if (denied) return denied;
-    const current = categoryOf(String(params.id));
+    const current = liveCategory(String(params.id));
     if (!current) return apiError(404, 'NOT_FOUND', 'Category not found');
-    const linkedCount = productsOfCategory(current.id);
-    return ok({ linkedCount, blocked: linkedCount > 0 });
+    return ok({ linkedCount: productsOfCategory(current.id), blocked: false });
   }),
 ];

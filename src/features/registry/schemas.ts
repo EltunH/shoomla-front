@@ -184,8 +184,8 @@ export const productUsageSchema = z.object({ parcels: z.number().int() });
 
 /**
  * The records a catalogue delete leaves with the old name (AN-204): units count stock lines (owner Q205 a, planned).
- * `blocked`: the backend refuses the delete while records use the row (a product, owner Q274 a; a product category,
- * Q222 a; both planned); the count names them.
+ * Owner B3 (OWNER-QERARLAR.md:482): records → a warning with the count, then a soft delete; `blocked` only for an open
+ * balance: a material's stock or a seedling in a live planting (3.07-materials.md:34, AN-236).
  */
 export const catalogDeleteImpactSchema = z.object({
   linkedCount: z.number().int(),

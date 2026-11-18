@@ -3,9 +3,10 @@ import { z } from 'zod';
 import type { Role } from '@/features/auth';
 import type { Unit } from '@/features/registry';
 import { env } from '@/shared/config/env';
-import { db } from '../db';
+import { db, isLive, listed, softDelete } from '../db';
 import { PRODUCTS, STAMP } from '../fixtures';
 import { MATERIALS, type MaterialSeed } from '../materials';
+import { VARIETIES } from '../plantings';
 import { apiError, noContent, ok, page } from '../respond';
 import { guard, heldFarmsOf, holdsFarm } from '../session';
 import { nameKey } from './parties';
@@ -222,7 +223,10 @@ function written(
 const duplicateOf = (farmId: string, name: string, except?: MaterialSeed) =>
   MATERIALS.find(
     (item) =>
-      item.farmId === farmId && item.id !== except?.id && nameKey(item.name) === nameKey(name),
+      item.farmId === farmId &&
+      item.id !== except?.id &&
+      isLive(item) &&
+      nameKey(item.name) === nameKey(name),
   );
 const duplicateError = (existing: MaterialSeed) =>
   apiError(422, 'VALIDATION', 'Material name exists', {
@@ -265,7 +269,23 @@ const cropOk = (farmId: string, category: string, cropId: string | null | undefi
   PRODUCTS.some((product) => product.id === cropId && product.farmId === farmId);
 
 const findMaterial = (request: Request, id: unknown) =>
-  MATERIALS.find((item) => item.id === id && holdsFarm(request, item.farmId));
+  MATERIALS.find((item) => item.id === id && isLive(item) && holdsFarm(request, item.farmId));
+
+/**
+ * A seedling whose saplings a live planting took (3.07-materials.md:34, §22 a): the mock has no planting → batch link,
+ * so a NEW planting of its product on an active kvartal of the orchard stands for it (the backend links the takes).
+ */
+const seedlingPlanted = (material: MaterialSeed) =>
+  material.isSeedling === true &&
+  db.plantings.some((planting) => {
+    const parcel = db.parcels.find((item) => item.id === planting.parcelId);
+    return (
+      planting.mode === 'NEW' &&
+      parcel?.farmId === material.farmId &&
+      parcel.status === 'ACTIVE' &&
+      VARIETIES.find((item) => item.id === planting.varietyId)?.productId === material.productId
+    );
+  });
 
 export const materialsCatalogHandlers = [
   // The orchard's materials (purchase drawer: PMt:47; registry: AN-230); no `farmId` = the registry merge.
@@ -274,10 +294,12 @@ export const materialsCatalogHandlers = [
     if (denied) return denied;
     const asked = new URL(request.url).searchParams.get('farmId');
     if (asked) {
-      return paged(ordered(MATERIALS.filter((item) => item.farmId === asked)).map(view), request);
+      const rows = ordered(MATERIALS.filter((item) => item.farmId === asked));
+      return paged(listed(request, rows).map(view), request);
     }
     const held = new Set((heldFarmsOf(request) ?? []).map((farm) => farm.id));
-    return paged(merged(ordered(MATERIALS.filter((item) => held.has(item.farmId)))), request);
+    const rows = MATERIALS.filter((item) => held.has(item.farmId) && isLive(item));
+    return paged(merged(ordered(rows)), request);
   }),
 
   // The form's tara-like name check (AN-233, owner Q252 a).
@@ -388,15 +410,20 @@ export const materialsCatalogHandlers = [
     return ok(view(current));
   }),
 
-  // A user row without records (owner Q258 a: this orchard's stock; the Q276 a pattern: records keep it).
+  // B3 (3.07-materials.md:34; owner Q258 a, Q278 b): stock on hand or a planted seedling refuses (422 3.7.5-stock);
+  // records without stock soft-delete (they keep its id and name); a free row is removed.
   http.delete(`${v1}/materials/catalog/:id`, ({ request, params }) => {
     const denied = guard(request, DELETERS);
     if (denied) return denied;
     const current = findMaterial(request, params.id);
     if (!current) return apiError(404, 'NOT_FOUND', 'Material not found');
     if (current.systemKey) return apiError(422, 'VALIDATION', 'Base material');
-    if (recordsOf(current).recordCount > 0) return apiError(409, 'LOCKED', 'Material in use');
-    MATERIALS.splice(MATERIALS.indexOf(current), 1);
+    const { leftMilli, recordCount } = recordsOf(current);
+    if (leftMilli > 0 || seedlingPlanted(current)) {
+      return apiError(422, 'VALIDATION', 'Material in stock or planted', { rule: '3.7.5-stock' });
+    }
+    if (recordCount > 0) softDelete(current);
+    else MATERIALS.splice(MATERIALS.indexOf(current), 1);
     return noContent();
   }),
 
@@ -408,7 +435,7 @@ export const materialsCatalogHandlers = [
     const { leftMilli, recordCount } = recordsOf(current);
     return ok({
       linkedCount: recordCount,
-      blocked: recordCount > 0,
+      blocked: leftMilli > 0 || seedlingPlanted(current),
       stock: leftMilli > 0 ? { milli: leftMilli, unit: current.unit } : null,
     });
   }),

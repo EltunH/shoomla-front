@@ -451,18 +451,17 @@ describe('step 7: edit, switch, delete', () => {
     expect(task('f1', 'Kölgələmə toru')).toBeUndefined();
   });
 
-  test('B-46 (Q276 a): a task with work entries is not deleted: the reason, «Sil» off', async () => {
+  test('B-46 (Q276 b, B3): a task with work entries warns with the count and is deleted', async () => {
     const { user, dialog } = await openEdit('Tor çəkmə', 'f2');
     await user.click(within(dialog).getByRole('button', { name: t('common.actions.delete') }));
     const confirm = await screen.findByRole('dialog', { name: 'Silinsin?' });
     expect(
       await within(confirm).findByText(
-        'Tor çəkmə 2 iş qeydində istifadə olunur — silinmir. Seçimlərdən çıxarmaq üçün status açarı ilə deaktiv edin.',
+        'Bu qeydlə bağlı 2 iş qeydi var — silinsə tarixçə köhnə adla qalır (kağız-dəftər prinsipi).',
       ),
     ).toBeInTheDocument();
-    expect(
-      within(confirm).getByRole('button', { name: t('common.actions.delete') }),
-    ).toBeDisabled();
+    await user.click(within(confirm).getByRole('button', { name: t('common.actions.delete') }));
+    expect(await screen.findByText('Tor çəkmə silindi')).toBeInTheDocument();
   });
 
   test('B-47: the detail «Sil» of an unused observation task deletes it', async () => {

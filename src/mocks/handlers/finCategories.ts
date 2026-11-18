@@ -2,6 +2,7 @@ import { http } from 'msw';
 import { z } from 'zod';
 import type { Role } from '@/features/auth';
 import { env } from '@/shared/config/env';
+import { isLive, softDelete } from '../db';
 import { FINANCE_CATEGORIES, type FinanceCategoryRecord } from '../finance';
 import { apiError, noContent, ok } from '../respond';
 import { guard, heldFarmsOf, holdsFarm } from '../session';
@@ -27,7 +28,9 @@ const updateSchema = z.object({
 });
 
 const tabRows = (farmIds: Set<string>) =>
-  FINANCE_CATEGORIES.filter((row) => farmIds.has(row.farmId) && TAB_KINDS.has(row.kind));
+  FINANCE_CATEGORIES.filter(
+    (row) => farmIds.has(row.farmId) && TAB_KINDS.has(row.kind) && isLive(row),
+  );
 
 /** Base rows first in their seed order, then the user rows by creation (P:9767). */
 const ordered = (rows: FinanceCategoryRecord[]) =>
@@ -53,7 +56,11 @@ function merged(rows: FinanceCategoryRecord[]) {
  */
 const duplicateOf = (farmId: string, name: string, exceptId?: string) =>
   FINANCE_CATEGORIES.find(
-    (row) => row.farmId === farmId && row.id !== exceptId && nameKey(row.name) === nameKey(name),
+    (row) =>
+      row.farmId === farmId &&
+      row.id !== exceptId &&
+      isLive(row) &&
+      nameKey(row.name) === nameKey(name),
   );
 
 const duplicateError = (existing: FinanceCategoryRecord) =>
@@ -75,7 +82,9 @@ const tooShort = (name: string) =>
 
 /** A row of an orchard the user holds. */
 const findRow = (request: Request, id: unknown) => {
-  const row = FINANCE_CATEGORIES.find((item) => item.id === id && TAB_KINDS.has(item.kind));
+  const row = FINANCE_CATEGORIES.find(
+    (item) => item.id === id && TAB_KINDS.has(item.kind) && isLive(item),
+  );
   return row && holdsFarm(request, row.farmId) ? row : undefined;
 };
 
@@ -148,17 +157,15 @@ export const finCategoriesHandlers = [
     return ok(current);
   }),
 
-  // A user row the records do not use (owner Q282 a, planned: the Q276 / Q278 pattern, records keep the id).
+  // B3 (owner Q282 b): a user row records use is soft-deleted (they keep its id and name), a free one removed.
   http.delete(`${base}/:id`, ({ request, params }) => {
     const denied = guard(request, DELETERS);
     if (denied) return denied;
     const current = findRow(request, params.id);
     if (!current) return apiError(404, 'NOT_FOUND', 'Finance category not found');
     if (current.systemKey) return apiError(422, 'VALIDATION', 'Base category');
-    if (categoryUsage(current.id, current.farmId).recordCount > 0) {
-      return apiError(409, 'LOCKED', 'Finance category in use');
-    }
-    FINANCE_CATEGORIES.splice(FINANCE_CATEGORIES.indexOf(current), 1);
+    if (categoryUsage(current.id, current.farmId).recordCount > 0) softDelete(current);
+    else FINANCE_CATEGORIES.splice(FINANCE_CATEGORIES.indexOf(current), 1);
     return noContent();
   }),
 
@@ -171,13 +178,15 @@ export const finCategoriesHandlers = [
     return ok(categoryUsage(current.id, current.farmId));
   }),
 
-  // The same count as the detail (Q269 a); a used row is not deleted (Q282 a).
+  // The same count as the detail (Q269 a); a used row warns, never blocks (Q282 b, B3).
   http.get(`${base}/:id/delete-impact`, ({ request, params }) => {
     const denied = guard(request, DELETERS);
     if (denied) return denied;
     const current = findRow(request, params.id);
     if (!current) return apiError(404, 'NOT_FOUND', 'Finance category not found');
-    const linkedCount = categoryUsage(current.id, current.farmId).recordCount;
-    return ok({ linkedCount, blocked: linkedCount > 0 });
+    return ok({
+      linkedCount: categoryUsage(current.id, current.farmId).recordCount,
+      blocked: false,
+    });
   }),
 ];

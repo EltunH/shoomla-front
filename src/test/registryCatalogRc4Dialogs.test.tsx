@@ -354,7 +354,7 @@ describe('step 6: edit, detail and delete', () => {
     await waitFor(() => expect(rowOf(table, 'Aport')).toBeUndefined());
   });
 
-  test('V-27 (Q230 a): a user sort plantings hold is not deleted: the dialog says why, «Sil» stays disabled', async () => {
+  test('V-27 (Q230 b, B3): a user sort plantings hold warns with the count and is deleted', async () => {
     const used = addUserSort('Aport');
     const seed = db.plantings.find((planting) => planting.varietyId === 'var-f1-gala')!;
     db.plantings.push({ ...seed, id: 'planting-aport', varietyId: used.id });
@@ -363,12 +363,15 @@ describe('step 6: edit, detail and delete', () => {
     const confirm = await screen.findByRole('dialog', { name: t('registry.delete.title') });
     expect(
       await within(confirm).findByText(
-        'Aport 1 əkmə qeydində istifadə olunur — silinmir. Seçimlərdən çıxarmaq üçün status açarı ilə deaktiv edin.',
+        'Bu qeydlə bağlı 1 əkmə qeydi var — silinsə tarixçə köhnə adla qalır (kağız-dəftər prinsipi).',
       ),
     ).toBeInTheDocument();
-    expect(
-      within(confirm).getByRole('button', { name: t('common.actions.delete') }),
-    ).toBeDisabled();
+    await user.click(within(confirm).getByRole('button', { name: t('common.actions.delete') }));
+    expect(await screen.findByText(t('registry.toast.deleted', { name: 'Aport' }))).toBeVisible();
+    // The planting keeps the sort's id (soft delete, R-33).
+    expect(db.plantings.find((planting) => planting.id === 'planting-aport')?.varietyId).toBe(
+      used.id,
+    );
   });
 
   test('V-14 (Q226 a): switching a base sort off is confirmed, dims the row, is this orchard’s only', async () => {

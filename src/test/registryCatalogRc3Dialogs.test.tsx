@@ -313,7 +313,7 @@ describe('step 6: edit, detail and delete', () => {
     await waitFor(() => expect(rowOf(table, 'Fındıq')).toBeUndefined());
   });
 
-  test('P-24 (Q274 a): a user product kvartals use is not deleted: the dialog says why, «Sil» stays disabled', async () => {
+  test('P-24 (Q274 b, B3): a user product kvartals use warns with the count and is deleted', async () => {
     useFarmScopeStore.setState({ selection: 'f4' });
     const { user, table } = await openProducts('sezon@shoomla.az');
     await user.click(within(rowOf(table, 'Gilas')).getByRole('button', { name: /Redaktə et/ }));
@@ -322,16 +322,20 @@ describe('step 6: edit, detail and delete', () => {
     const confirm = await screen.findByRole('dialog', { name: t('registry.delete.title') });
     expect(
       await within(confirm).findByText(
-        /Gilas \d+ kvartal\/sort qeydində istifadə olunur — silinmir\./,
+        /^Bu qeydlə bağlı \d+ kvartal\/sort var — silinsə tarixçə köhnə adla qalır/,
       ),
     ).toBeInTheDocument();
+    const remove = within(confirm).getByRole('button', { name: t('common.actions.delete') });
+    expect(remove).toBeEnabled();
+    await user.click(remove);
     expect(
-      within(confirm).getByRole('button', { name: t('common.actions.delete') }),
-    ).toBeDisabled();
+      await screen.findByText(t('registry.toast.deleted', { name: 'Gilas' })),
+    ).toBeInTheDocument();
+    await waitFor(() => expect(rowOf(table, 'Gilas')).toBeUndefined());
   });
 
   // Owner Q128: a text with the land term carries the selected orchard's own term, no case ending after it.
-  test('Q128: on an orchard with its own term the blocked text names it (lower-cased, no case ending)', async () => {
+  test('Q128: on an orchard with its own term the warning names it (lower-cased, no case ending)', async () => {
     FARM_SETTINGS.f4!.terminologyL2 = 'Sahə';
     useFarmScopeStore.setState({ selection: 'f4' });
     const { user, table } = await openProducts('sezon@shoomla.az');
@@ -341,7 +345,7 @@ describe('step 6: edit, detail and delete', () => {
     const confirm = await screen.findByRole('dialog', { name: t('registry.delete.title') });
     expect(
       await within(confirm).findByText(
-        /Gilas \d+ sahə\/sort qeydində istifadə olunur — silinmir\./,
+        /^Bu qeydlə bağlı \d+ sahə\/sort var — silinsə tarixçə köhnə adla qalır/,
       ),
     ).toBeInTheDocument();
   });
@@ -518,7 +522,7 @@ describe('step 7: product categories', () => {
     );
   });
 
-  test('P-28 (Q222 a): a category products use is not deleted: the count of products, «Sil» disabled', async () => {
+  test('P-28 (Q222 b, B3): a category products use warns with the count of products, «Sil» works', async () => {
     const sirf = db.productCategories.find((item) => item.name === 'Sirf test ucun');
     const findiq = PRODUCTS.find((product) => product.id === 'prd-f1-findiq');
     if (!sirf || !findiq) throw new Error('seed');
@@ -528,11 +532,9 @@ describe('step 7: product categories', () => {
     const confirm = await screen.findByRole('dialog', { name: t('registry.delete.title') });
     expect(
       await within(confirm).findByText(
-        'Bu kateqoriyada 1 məhsul var — silinmir. Adını dəyişin və ya məhsulları başqa kateqoriyaya keçirin.',
+        'Bu qeydlə bağlı 1 məhsul var — silinsə tarixçə köhnə adla qalır (kağız-dəftər prinsipi).',
       ),
     ).toBeInTheDocument();
-    expect(
-      within(confirm).getByRole('button', { name: t('common.actions.delete') }),
-    ).toBeDisabled();
+    expect(within(confirm).getByRole('button', { name: t('common.actions.delete') })).toBeEnabled();
   });
 });

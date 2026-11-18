@@ -145,9 +145,10 @@ export const landApi = {
       query: { farmId, group, page, limit: TIMELINE_PAGE_SIZE },
       ...signalOption(signal),
     }),
+  // With the soft-deleted products (switched off): kvartals keep their names (AN-214, owner Q274 b); pickers read `active`.
   products: (farmId: string, signal?: AbortSignal) =>
     apiPage('/products', productSchema, {
-      query: { farmId, limit: LIST_LIMIT },
+      query: { farmId, limit: LIST_LIMIT, includeDeleted: true },
       ...signalOption(signal),
     }),
   lakes: (farmId: string, signal?: AbortSignal) =>

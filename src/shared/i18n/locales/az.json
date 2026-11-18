@@ -473,13 +473,8 @@
         "renameDuplicate": "«{{name}}» səbəbi artıq var."
       },
       "blocked": {
-        "products": "{{name}} {{n}} {{term}}/sort qeydində istifadə olunur — silinmir. Seçimlərdən çıxarmaq üçün status açarı ilə deaktiv edin.",
-        "prodcat": "Bu kateqoriyada {{n}} məhsul var — silinmir. Adını dəyişin və ya məhsulları başqa kateqoriyaya keçirin.",
-        "varieties": "{{name}} {{n}} əkmə qeydində istifadə olunur — silinmir. Seçimlərdən çıxarmaq üçün status açarı ilə deaktiv edin.",
-        "tasks": "{{name}} {{n}} iş qeydində istifadə olunur — silinmir. Seçimlərdən çıxarmaq üçün status açarı ilə deaktiv edin.",
-        "materials": "{{name}} {{n}} anbar/alış qeydində istifadə olunur — silinmir. Seçimlərdən çıxarmaq üçün status açarı ilə deaktiv edin.",
         "materialStock": "Material silinmir — {{qty}} qalıq (anbarda/sahədə). Əvvəl qalığı sıfırlayın (sərf, ziyan və ya sayım ilə). Hələlik status açarı ilə deaktiv edə bilərsiniz — seçimlərdə görünməz, qalıq və tarixçə qalır.",
-        "categories": "{{name}} {{n}} maliyyə qeydində istifadə olunur — silinmir. Seçimlərdən çıxarmaq üçün status açarı ilə deaktiv edin."
+        "materialSeedling": "Material silinmir — tingi canlı əkmədədir. Hələlik status açarı ilə deaktiv edə bilərsiniz — seçimlərdə görünməz, tarixçə qalır."
       },
       "products": {
         "columns": {

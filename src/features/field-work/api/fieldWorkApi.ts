@@ -94,8 +94,9 @@ export const fieldWorkApi = {
       query: { farmId },
       ...signalOption(signal),
     }),
+  // With the soft-deleted types (switched off): work lines keep them (AN-224, owner Q276 b); pickers read `active`.
   taskTypes: (farmId: string, signal?: AbortSignal) =>
-    apiAllPages('/task-types', taskTypeSchema, { farmId }, signal),
+    apiAllPages('/task-types', taskTypeSchema, { farmId, includeDeleted: 'true' }, signal),
   workerCategories: (farmId: string, signal?: AbortSignal) =>
     apiAllPages('/worker-categories', workerCategorySchema, { farmId }, signal),
   employees: (farmId: string, signal?: AbortSignal) =>

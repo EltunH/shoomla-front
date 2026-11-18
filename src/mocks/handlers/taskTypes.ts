@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { Role } from '@/features/auth';
 import type { Unit } from '@/features/registry';
 import { env } from '@/shared/config/env';
-import { db } from '../db';
+import { db, isLive, listed, softDelete } from '../db';
 import { LOCKED_TASK_KEYS, TASK_TYPES, type TaskTypeRecord } from '../fieldWork';
 import { apiError, noContent, ok, page } from '../respond';
 import { guard, heldFarmsOf, holdsFarm, seesMoney, userFromRequest } from '../session';
@@ -161,7 +161,10 @@ const badNorm = () =>
 const duplicateOf = (farmId: string, name: string, except?: TaskTypeRecord) =>
   TASK_TYPES.find(
     (item) =>
-      item.farmId === farmId && item.id !== except?.id && nameKey(item.name) === nameKey(name),
+      item.farmId === farmId &&
+      item.id !== except?.id &&
+      isLive(item) &&
+      nameKey(item.name) === nameKey(name),
   );
 const duplicateError = (existing: TaskTypeRecord) =>
   apiError(422, 'VALIDATION', 'Task type name exists', {
@@ -199,7 +202,7 @@ function resolveUnit(
 }
 
 const findTask = (request: Request, id: unknown) =>
-  TASK_TYPES.find((item) => item.id === id && holdsFarm(request, item.farmId));
+  TASK_TYPES.find((item) => item.id === id && isLive(item) && holdsFarm(request, item.farmId));
 
 export const taskTypesHandlers = [
   // The orchard's task types (field work, registry); no `farmId` = the registry merge of the held orchards.
@@ -209,7 +212,7 @@ export const taskTypesHandlers = [
     const asked = new URL(request.url).searchParams.get('farmId');
     if (asked) {
       return paged(
-        ordered(TASK_TYPES.filter((item) => item.farmId === asked)).map((row) =>
+        listed(request, ordered(TASK_TYPES.filter((item) => item.farmId === asked))).map((row) =>
           view(row, request),
         ),
         request,
@@ -218,7 +221,9 @@ export const taskTypesHandlers = [
     const held = new Set((heldFarmsOf(request) ?? []).map((farm) => farm.id));
     return paged(
       merged(
-        ordered(TASK_TYPES.filter((item) => held.has(item.farmId) && !isLegacy(item))),
+        ordered(
+          TASK_TYPES.filter((item) => held.has(item.farmId) && !isLegacy(item) && isLive(item)),
+        ),
         request,
       ),
       request,
@@ -327,16 +332,16 @@ export const taskTypesHandlers = [
     return ok(view(current, request));
   }),
 
-  // A user row of the orchard; a task type work lines name is not deleted (owner Q276 a, planned; the lines keep the
-  // name they were written with, R-25, Q249 a).
+  // B3 (owner Q276 b): a task type work lines name is soft-deleted (the lines keep its id and the name they were
+  // written with, R-25, Q249 a), a free one removed.
   http.delete(`${v1}/task-types/:id`, ({ request, params }) => {
     const denied = guard(request, DELETERS);
     if (denied) return denied;
     const current = findTask(request, params.id);
     if (!current) return apiError(404, 'NOT_FOUND', 'Task type not found');
     if (current.systemKey) return apiError(422, 'VALIDATION', 'Base task type');
-    if (linesOf([current.id]).length > 0) return apiError(409, 'LOCKED', 'Task type in use');
-    TASK_TYPES.splice(TASK_TYPES.indexOf(current), 1);
+    if (linesOf([current.id]).length > 0) softDelete(current);
+    else TASK_TYPES.splice(TASK_TYPES.indexOf(current), 1);
     return noContent();
   }),
 
@@ -345,7 +350,6 @@ export const taskTypesHandlers = [
     if (denied) return denied;
     const current = findTask(request, params.id);
     if (!current) return apiError(404, 'NOT_FOUND', 'Task type not found');
-    const linkedCount = linesOf([current.id]).length;
-    return ok({ linkedCount, blocked: linkedCount > 0 });
+    return ok({ linkedCount: linesOf([current.id]).length, blocked: false });
   }),
 ];

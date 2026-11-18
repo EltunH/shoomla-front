@@ -139,6 +139,11 @@ export const db = {
   tokens: new Map<string, string>(),
   /** Idempotency: POST clientUuid -> created record id. */
   createdByClient: new Map<string, string>(),
+  /**
+   * Soft-deleted catalogue rows by id (R-33, `deleted_at`; owner B3): they stay in their store, switched off, so the
+   * records keep their id and name; the registry lists, the duplicate checks and the writes skip them.
+   */
+  deleted: new Set<string>(),
   /** Trellis stock «sahədə» records written by the kvartal wizard (AN-128); the seed has none. */
   fieldMaterials: seedFieldMaterials(),
   /** Tara types and `TA-` receipts (AN-90, S3 B11). */
@@ -288,6 +293,7 @@ export function resetMockDb() {
   db.writeOffDeleted.clear();
   db.tokens.clear();
   db.createdByClient.clear();
+  db.deleted.clear();
   db.fieldMaterials = seedFieldMaterials();
   db.taraTypes = seedTaraTypes();
   db.taraMoves = seedTaraMoves();
@@ -298,6 +304,21 @@ export function resetMockDb() {
   db.productCategories = seedProductCategories();
   Object.assign(FARM_SETTINGS, seedFarmSettings());
 }
+
+/** Not soft-deleted (`deleted_at IS NULL`): what a registry list, a duplicate check or a write sees. */
+export const isLive = (row: { id: string }) => !db.deleted.has(row.id);
+
+/** B3 «used» delete: the row leaves the lists and the pickers (switched off), the records keep its id and name. */
+export function softDelete(row: { id: string; active?: boolean }) {
+  db.deleted.add(row.id);
+  row.active = false;
+}
+
+/** A registry list: the live rows; `includeDeleted=true` (name lookups) adds the soft-deleted ones, switched off. */
+export const listed = <T extends { id: string }>(request: Request, rows: T[]) =>
+  new URL(request.url).searchParams.get('includeDeleted') === 'true'
+    ? rows.toSorted((a, b) => Number(!isLive(a)) - Number(!isLive(b)))
+    : rows.filter(isLive);
 
 export function replaceParty(next: Party) {
   db.parties = db.parties.map((party) => (party.id === next.id ? next : party));

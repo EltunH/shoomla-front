@@ -473,13 +473,8 @@
         "renameDuplicate": "The reason «{{name}}» already exists."
       },
       "blocked": {
-        "products": "{{name}} is used in {{n}} {{term}}/sort records — not deleted. Use the status switch to take it out of the pickers.",
-        "prodcat": "This category has {{n}} product(s) — not deleted. Rename it or move the products to another category.",
-        "varieties": "{{name}} is used in {{n}} planting record(s) — not deleted. Use the status switch to take it out of the pickers.",
-        "tasks": "{{name}} is used in {{n}} work entries — not deleted. Deactivate it with the status switch to remove it from the pickers.",
-        "materials": "{{name}} is used in {{n}} stock / purchase record(s) — not deleted. Deactivate it with the status switch to remove it from the pickers.",
         "materialStock": "The material is not deleted — {{qty}} left (in stock / in the field). First bring the stock to zero (use, loss or stocktake). For now you can deactivate it with the status switch — it leaves the pickers, the stock and the history stay.",
-        "categories": "{{name}} is used in {{n}} finance record(s) — not deleted. Deactivate it with the status switch to remove it from the pickers."
+        "materialSeedling": "The material is not deleted — its saplings are in a live planting. For now you can deactivate it with the status switch — it leaves the pickers, the history stays."
       },
       "products": {
         "columns": {

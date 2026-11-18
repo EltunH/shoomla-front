@@ -159,17 +159,30 @@ test('I-32 (Q258 a): this orchard’s stock blocks the delete with the quantity'
   expect(within(dialog).getByRole('button', { name: 'Sil' })).toBeDisabled();
 });
 
-test('I-33 (Q276 a pattern, Q278): records without stock still block the delete', async () => {
+test('RCV-1 (3.07-materials.md:34): a seedling in a live planting blocks the delete without a quantity', async () => {
+  for (const batch of db.stockBatches.filter((item) => item.materialId === 'mat-f1-seedling')) {
+    batch.inStockMilli = 0;
+  }
+  const seed = db.plantings.find((planting) => planting.varietyId === 'var-f1-gala')!;
+  db.plantings.push({ ...seed, id: 'planting-new', mode: 'NEW' });
+  const { dialog } = await openDelete('Alma tingi (M9)');
+  expect(
+    await within(dialog).findByText(t('registry.catalog.blocked.materialSeedling')),
+  ).toBeInTheDocument();
+  expect(within(dialog).getByRole('button', { name: 'Sil' })).toBeDisabled();
+});
+
+test('I-33 (Q278 b, B3): records without stock warn with the count; «Sil» works', async () => {
   for (const batch of db.stockBatches.filter((item) => item.materialId === 'mat-f1-topaz')) {
     batch.inStockMilli = 0;
   }
   const { dialog } = await openDelete('Topaz 100 EC');
   expect(
     await within(dialog).findByText(
-      /^Topaz 100 EC \d+ anbar\/alış qeydində istifadə olunur — silinmir\. Seçimlərdən çıxarmaq üçün status açarı ilə deaktiv edin\.$/,
+      /^Bu qeydlə bağlı \d+ anbar sətri var — silinsə tarixçə köhnə adla qalır/,
     ),
   ).toBeInTheDocument();
-  expect(within(dialog).getByRole('button', { name: 'Sil' })).toBeDisabled();
+  expect(within(dialog).getByRole('button', { name: 'Sil' })).toBeEnabled();
 });
 
 test('I-34: a material without records is deleted', async () => {

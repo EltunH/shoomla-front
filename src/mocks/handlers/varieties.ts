@@ -2,7 +2,7 @@ import { http } from 'msw';
 import { z } from 'zod';
 import type { Role } from '@/features/auth';
 import { env } from '@/shared/config/env';
-import { db } from '../db';
+import { db, isLive, listed, softDelete } from '../db';
 import { PRODUCTS } from '../fixtures';
 import { BASE_VARIETIES, VARIETIES, userVariety, type VarietyRecord } from '../plantings';
 import { apiError, noContent, ok, page } from '../respond';
@@ -117,6 +117,7 @@ function sameProductMatch(farmId: string, productId: string, name: string, excep
   const own = VARIETIES.find(
     (item) =>
       item.id !== except?.id &&
+      isLive(item) &&
       item.farmId === farmId &&
       item.productId === productId &&
       keysOf(item).includes(key),
@@ -139,7 +140,10 @@ function otherProductTaken(farmId: string, productId: string, name: string) {
   return (
     VARIETIES.some(
       (item) =>
-        item.farmId === farmId && item.productId !== productId && keysOf(item).includes(key),
+        item.farmId === farmId &&
+        item.productId !== productId &&
+        isLive(item) &&
+        keysOf(item).includes(key),
     ) ||
     BASE_VARIETIES.some(
       (item) =>
@@ -160,7 +164,7 @@ const duplicateError = (existing: { name: string; active: boolean }, attempted: 
   });
 
 const findVariety = (request: Request, id: unknown) =>
-  VARIETIES.find((item) => item.id === id && holdsFarm(request, item.farmId));
+  VARIETIES.find((item) => item.id === id && isLive(item) && holdsFarm(request, item.farmId));
 const plantingsOf = (variety: VarietyRecord) =>
   db.plantings.filter((planting) => planting.varietyId === variety.id);
 
@@ -171,10 +175,14 @@ export const varietiesHandlers = [
     if (denied) return denied;
     const asked = new URL(request.url).searchParams.get('farmId');
     if (asked) {
-      return paged(ordered(VARIETIES.filter((item) => item.farmId === asked)).map(view), request);
+      const rows = ordered(VARIETIES.filter((item) => item.farmId === asked));
+      return paged(listed(request, rows).map(view), request);
     }
     const held = new Set((heldFarmsOf(request) ?? []).map((farm) => farm.id));
-    return paged(merged(VARIETIES.filter((item) => held.has(item.farmId))), request);
+    return paged(
+      merged(VARIETIES.filter((item) => held.has(item.farmId) && isLive(item))),
+      request,
+    );
   }),
 
   // Registry 3.10: POST /v1/varieties (Sahib, Menecer), from «Yeni sort» and the planting drawer «Digər sort…» (AN-33,
@@ -282,15 +290,15 @@ export const varietiesHandlers = [
     return ok(view(current));
   }),
 
-  // Removes this orchard's user sort; a sort plantings hold is refused (owner Q230 a, planned).
+  // B3 (owner Q230 b): a sort plantings hold is soft-deleted (they keep its id and name), a free one removed.
   http.delete(`${v1}/varieties/:id`, ({ request, params }) => {
     const denied = guard(request, DELETERS);
     if (denied) return denied;
     const current = findVariety(request, params.id);
     if (!current) return apiError(404, 'NOT_FOUND', 'Variety not found');
     if (current.systemKey) return apiError(422, 'VALIDATION', 'Base variety');
-    if (plantingsOf(current).length > 0) return apiError(409, 'LOCKED', 'Variety in use');
-    VARIETIES.splice(VARIETIES.indexOf(current), 1);
+    if (plantingsOf(current).length > 0) softDelete(current);
+    else VARIETIES.splice(VARIETIES.indexOf(current), 1);
     return noContent();
   }),
 
@@ -299,8 +307,7 @@ export const varietiesHandlers = [
     if (denied) return denied;
     const current = findVariety(request, params.id);
     if (!current) return apiError(404, 'NOT_FOUND', 'Variety not found');
-    const linkedCount = plantingsOf(current).length;
-    return ok({ linkedCount, blocked: linkedCount > 0 });
+    return ok({ linkedCount: plantingsOf(current).length, blocked: false });
   }),
 
   // «Əkmə qeydləri» of the detail (P:9879-9881): plantings of this sort and their kvartals, by id (Q230 a).
