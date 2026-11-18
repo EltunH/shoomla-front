@@ -286,3 +286,51 @@ drawer add by a role without Registry = Q277; phone card switch = Q271.
 - The base-edit override on another orchard that shows the base row (BF-28): code only.
 - Escape / outside click on the edit and base-edit modals (the add modal was seen; same markup P:4228).
 - A user row with `monthly:true` (the form never writes one, P:16553).
+
+## Build (2026-11-19, commit 17273f7; gate pending)
+
+Built on the «Tövsiyəm» line of owner Q307 a (with its source conditions: «Növ» on a create only, 3.10-registry.md:77;
+no «Günəmuzd» for the Accountant, :52), Q312 .. Q314 a (source answers: no base rows, so the base edit rows are n-a),
+Q315 a, Q316 a, Q317 a, Q318 a (AN-255), Q319 a (with Q277 b for the drawer roles). Duplicates and rename clashes are
+the frame's field error with the modal open (Q207 / Q246 / Q215 mapping), except the plan drawer, where an existing live
+category goes into the line with «‹x› artıq var — mövcud kateqoriya seçildi.» (P:16555, Q319 a). An edit saves even
+unchanged and toasts «{name} yeniləndi» (P:16494, as the staff and task forms), not the draft's «send nothing».
+Status per row:
+
+| row   | status                 | ref                                                                                                        |
+| ----- | ---------------------- | ---------------------------------------------------------------------------------------------------------- |
+| WF-1  | built                  | `src/features/registry/components/WorkerForms.tsx` `WorkersTabForm` → `NewWorkerDialog` (DAILY)            |
+| WF-2  | built                  | `WorkerCategoryFormDialog.tsx` farm note                                                                   |
+| WF-3  | built (Q307 a)         | `NewWorkerDialog` switches category / staff form; `StaffFormDialog` `onDaily` (staff tab too)              |
+| WF-4  | built                  | name ≥ 2, maxLength 120                                                                                    |
+| WF-5  | built                  | money input, «-5» → «5», «1,5» / «12.5» accepted                                                           |
+| WF-6  | built                  | optional, > 0 when typed                                                                                   |
+| WF-7  | built                  | schedule select (AN-254)                                                                                   |
+| WF-8  | built (Q316 a)         | whole 1..60, field error «Neçə gündən bir» 1–60 arası tam ədəd olmalıdır., save grey                       |
+| WF-9  | built (Q315 a)         | date input, hint «boşsa bu gün», empty = today (backend)                                                   |
+| WF-10 | built (Q317 a)         | chips with «*», save grey until one                                                                        |
+| WF-11 | built                  | frame save gate                                                                                            |
+| WF-12 | built (Q316 a, Q317 a) | no save-time toasts: field error and grey save                                                             |
+| WF-13 | built                  | POST, «Yadda saxlanıldı»; audit AN-257                                                                     |
+| WF-14 | built (Q318 a)         | 422 `3.10.5-unique` against live categories and persons → field error                                      |
+| WF-15 | built (Q200 a)         | no «+» in «Bütün bağlar»                                                                                   |
+| WF-16 | built                  | edit prefill, no «Növ», «Sil» from the pencil                                                              |
+| WF-17 | built (Q318 a)         | rename clash → field error                                                                                 |
+| WF-18 | built                  | PATCH, «{name} yeniləndi»; audit AN-257                                                                    |
+| WF-19 | built                  | unchanged save still saves and toasts (P:16494)                                                            |
+| WF-20 | n-a (Q312 .. Q314 a)   | no base day-labour row in the backend (OWNER-QERARLAR.md:500)                                              |
+| WF-21 | n-a (Q313 a)           | same                                                                                                       |
+| WF-22 | n-a (Q313 a)           | same                                                                                                       |
+| WF-23 | built (frame)          | Escape / outside click: RC1 residual I-29                                                                  |
+| WF-24 | built                  | frame `useInFlight` busy save (one POST on a double click)                                                 |
+| WF-25 | built (Q319 a, Q277 b) | `PlanDrawer.tsx` `crewFormLine` → `NewWorkerDialog`; Owner / Manager only; a person via «Növ» → named line |
+
+Counts: 22 built, 3 n-a. Tests `src/test/registryWorkersRs2b.test.tsx` 18 (seen red: «Unable to find role="dialog" and
+name "Yeni işçi kateqoriyası"» / «… "Redaktə — işçi kateqoriyası"», the staff «Növ» list «expected [ 'Aylıq maaşlı',
+'Sürücü' ] to deeply equal [ Array(3) ]», the drawer «Unable to find role="button" and name "+ Yeni işçi/kateqoriya əlavə
+et… (tam forma)"», the Operator «expected <span class="sr-only"></span> to be null» (the disabled «Tezliklə» row), the
+mock «expected [ 500, undefined ] to deeply equal [ 422, 'startDate' ]» (an impossible day threw: fixed); the rights
+test was green from RS2a); live `scripts/parity/s3-rs/rs2b-app.mjs` (`out/rs2b-app-{1280,390}.txt`). Differences left:
+the start day is a date picker (Q315 a), N errors and the weekday rule are field errors / grey save (Q316 a, Q317 a);
+duplicates are field errors, not a toast and close (Q207 / Q246); a person name taken from the plan drawer is a field
+error (Q351).

@@ -53,6 +53,22 @@
 
 ## RESUME HERE (next session)
 
+Group RS slices RS2a + RS2b and the RS1 test gaps (2026-11-19, not pushed, no gate; owner rule: build on every
+«Tövsiyəm», answers pending). Commits: `40c3d78` budget 865 → 868 (865.2 measured); `3dc31a9` RS2a «Günəmuzd
+kateqoriyaları» tab (sub-nav «İşçilər» group, phone select between Materiallar and Maliyyə kateqoriyaları, columns
+with rates and the pay schedule, banner verbatim (Q321 a), every row the orchard's own (Q312 .. Q314 a: no base rows,
+no base hint), «Günəmuzd» only (Q320 b), detail, delete B3 with the wage-balance block, rights by vault :52, «Bütün
+bağlar» view only; `/v1/worker-categories` mock in `src/mocks/handlers/workerCategories.ts`); `17273f7` RS2b category
+form (rates, schedule: whole 1..60 days + date picker, weekdays required; «Növ» switches category / staff form both
+ways, «Günəmuzd» only for category writers (Q307 a); field-error duplicates against categories and persons (Q318 a);
+the plan drawer «+ Yeni işçi/kateqoriya…» for Owner / Manager (Q319 a, Q277 b)); `7c2b040` RS1 gap tests (picker add
+rows in 9 hosts, Operator «Tamamla» without person pickers, leaver in the salary month). Inventories stay in
+`docs/inventory/drafts/registry-workers-{list-rs2a,form-rs2b}.md` with a «Build» section (RS2a 18 built + 1 deferred,
+RS2b 22 built + 3 n-a). AN-253 .. AN-258, Q351. Live `scripts/parity/s3-rs/rs2{a,b}-app.mjs` at 1280 / 390,
+`rs1-gaps-app.mjs` at 1280. `npm run e2e` 42/42. Next: RS3a («Sistem girişi & Rollar», the kassa modal the staff cell
+opens), RS3b, RS4a, RS4b, then the RS group gate after the owner's answers. Open in the mock: wage due dates still +7
+days, not the category schedule (AN-254).
+
 Group RS slices RS1a + RS1b (2026-11-19, not pushed, no gate; owner rule: build on every «Tövsiyəm», answers pending).
 Commits: `ca02961` budget 858 → 862 (859.7 measured); `dfba61a` RS1a «İşçilər» tab on the catalogue frame (sub-nav
 group, cells, the switch asks the leave day (Q306 b), kassa summary text (modal is RS3a), detail, delete B3 with the

@@ -1606,3 +1606,15 @@ proto|app [width]`).
   them (the records keep id and name; AN-249). Choices: a) keep it; b) the warning counts every record kind (one
   number: «{n} qeyd»); c) one line per kind. Default: a.
 - Cavab:
+
+### Q351 - RS2b: the plan drawer full form typed the name of a person
+
+- Added 2026-11-19 (slice RS2b, Q318 a «Tövsiyəm»: one name space per orchard for categories and named staff, Q319 a:
+  the duplicate's existing category goes into the crew line, P:16555). The prototype closes silently when the typed
+  category name equals an orchard person («Elnur Məmmədov», live F-6) and writes nothing; its line keeps its old crew.
+  Built: from the plan drawer an existing live category goes into the line with «‹x› artıq var — mövcud kateqoriya
+  seçildi.»; an existing person (or a switched-off category) is a field error on «Kateqoriya adı», the form stays open,
+  so the user can switch «Növ» or pick the person in the named line. Choices: a) keep it; b) the existing person goes
+  into the line as a named line (like a person saved through «Növ»); c) as the prototype (close, nothing written).
+  Default: a.
+- Cavab:

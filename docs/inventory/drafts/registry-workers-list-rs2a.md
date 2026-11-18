@@ -220,3 +220,48 @@ of the prototype have no backend case. Q320 changed to b: «Ayrı qiymət» is d
 - Confirming the warn delete (not confirmed, to keep the work lines' rows) and the delete in «Bütün bağlar».
 - Search and sort on this tab (frame rows, live on RC1 tabs only).
 - The attendance day-wage picker after a switch-off (P:14561): code only; the plan crew picker was seen.
+
+## Build (2026-11-19, commits 40c3d78, 3dc31a9; gate pending)
+
+Built on the «Tövsiyəm» line of owner Q312 .. Q314 (source answers a: the backend seeds no day-labour category,
+`sources/uploads/agri/code-sessions/OWNER-QERARLAR.md:500`, 3.10-registry.md:39, so every row is the orchard's own, no
+base row, no base hint, «Redaktə et» in every detail), Q320 b (source answer: every day-wage row «Günəmuzd»,
+3.10-registry.md:28, :137), Q321 a (banner verbatim), the group RC answers this draft maps to (Q200 a view only in
+«Bütün bağlar», Q201 / vault rights 3.10-registry.md:52: Sahib Y D S, Menecer Y D, Mühasib reads; B3 delete
+OWNER-QERARLAR.md:482). Mock seed (Q312 a): the four seed names stay as the orchards' own rows (`systemKey` null; the
+field-work seed lines name them); Quba Bağı gets «Qonaqkənddən» on Mon + Fri, «Göylərdən» every 5 days from
+02.10.2026 and a switched-off unused «Yığım fəhləsi»; «Test Bağı» starts with none. The proposed AN-new-RS2-1 .. 7 are
+AN-253 .. AN-258 in `docs/API_NEEDS.md` (1 → AN-253; 2 → AN-254; 3, 4 → AN-253 writes, 7 → AN-253 readers; 5 → AN-256;
+6 → AN-257; the category / staff name space AN-255; the permission AN-258). Status per row (the element table above
+keeps the step-1 status; this list is the build status):
+
+| row   | status                      | ref                                                                                                                                    |
+| ----- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| WL-1  | built                       | `src/shared/config/routes.ts` `STAFF_TABS` (staff, workers); `RegistrySectionSelect.tsx` `PHONE_LAST` (materials, workers, categories) |
+| WL-2  | built                       | `src/pages/RegistryPage.tsx`, `catalogTabs.ts` `workersTab`                                                                            |
+| WL-3  | built (Q321 a)              | `src/features/registry/components/WorkerBanner.tsx`                                                                                    |
+| WL-4  | deferred (Q250)             | no import / export on this tab                                                                                                         |
+| WL-5  | built                       | `workersTab.columns`; a read role the five (frame statusMode none)                                                                     |
+| WL-6  | built (Q312 a)              | rows as the backend returns them, creation order; empty orchard: frame empty text                                                      |
+| WL-7  | built (Q320 b)              | `src/features/registry/workerText.ts` `workerKindText`                                                                                 |
+| WL-8  | built (Q308 a format)       | `workerText.ts` `workerRateText`, `workerFemaleText`                                                                                   |
+| WL-9  | built                       | `workerText.ts` `workerScheduleText` (AN-254)                                                                                          |
+| WL-10 | built                       | frame `CatalogActiveSwitch` (confirm before off, owner rule); writes invalidate field work and finance (`workersApi.ts`)               |
+| WL-11 | built (Q312 .. Q314 a)      | one pencil on every row; no base edit (no base row in the backend)                                                                     |
+| WL-12 | built (Q313 a)              | `WorkerDetail.tsx`: the row's current rates                                                                                            |
+| WL-13 | built                       | `WorkerDetail.tsx` from `entryCount`, `balance` (AN-253, AN-256)                                                                       |
+| WL-14 | built (Q314 a)              | frame detail: «Sil» (Owner) + «Redaktə et»; no base hint                                                                               |
+| WL-15 | built (B3)                  | frame `CatalogDeleteDialog` with the AN-256 impact: balance blocks with the amount, lines warn, else free                              |
+| WL-16 | built                       | DELETE: free row removed, a used one soft-deleted (`db.deleted`); audit by the backend AN-257                                          |
+| WL-17 | built (3.10-registry.md:52) | `catalogPermissions` default branch: Owner writes and deletes, Manager no «Sil», Accountant and Viewer read                            |
+| WL-18 | built (Q200 a)              | frame: both orchards' rows, status as text, no pencil, no primary; the schedule is each row's own (Q313 a)                             |
+| WL-19 | built                       | frame cards (switch on a writable card, RC1 G-25)                                                                                      |
+
+Counts: 18 built, 1 deferred. Readers: the field-work lookup reads the soft-deleted categories (`fieldWorkApi.ts`
+`includeDeleted`), today's attendance seed skips switched-off categories, the employee name clash checks live
+categories only. Tests `src/test/registryWorkersRs2a.test.tsx` 17 (seen red: no tab, «expected undefined to be truthy»
+on every UI row; the mock rules 404 / no handler); live `scripts/parity/s3-rs/rs2a-app.mjs`
+(`out/rs2a-app-{1280,390}.txt`). Differences left: Escape closes the detail (RC1 I-29 residual); primary 147×32 vs
+34 (frame); the «Bütün bağlar» schedule column shows each row's own orchard (prototype: Quba Bağı's for every row,
+BL-23; Q313 a); balances are the mock's (Həmyəlidən −465 ₼, Qonaqkənddən −100 ₼: the blocked case is reachable here,
+not in the owner data).
