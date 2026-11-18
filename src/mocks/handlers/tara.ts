@@ -836,7 +836,8 @@ export const isSimilar = (a: string, b: string) => {
   const roots = new Set(simRoots(b));
   return simRoots(a).some((root) => roots.has(root));
 };
-const BASE_UNITS = ['ədəd', 'dəst', 'kq', 'litr', 'metr'];
+/** The active «Vahidlər» rows, system then user: the one unit catalogue (owner Q204 a; 3.10-registry.md:18, :73). */
+const catalogUnits = () => db.units.filter((unit) => unit.active).map((unit) => unit.name);
 
 const typeDraft = z.object({
   farmId: z.string(),
@@ -886,7 +887,7 @@ function typePreview(draft: z.infer<typeof typeDraft>) {
   return {
     duplicate,
     similarMaterial: similar?.name ?? null,
-    units: [...new Set([...BASE_UNITS, ...db.regUnits, ...(own ? [own] : [])])],
+    units: [...new Set([...catalogUnits(), ...(own ? [own] : [])])],
   };
 }
 
@@ -922,7 +923,22 @@ function writeType(request: Request, farmId: string, body: TypeBody, edited: Tar
   }
   const date = todayIso();
   if (initMilli > 0 && isLocked(farmId, date)) return locked([farmId], date);
-  if (!listed) db.regUnits = [...db.regUnits, unit];
+  // The tara form names a new unit only: its catalogue row takes the name as the short (MORNING_QUESTIONS Q-RCV-2).
+  if (!listed) {
+    const stamp = new Date().toISOString();
+    db.units = [
+      ...db.units,
+      {
+        id: `unit-${crypto.randomUUID()}`,
+        name: unit,
+        short: unit,
+        kind: null,
+        systemKey: null,
+        active: true,
+        updatedAt: stamp,
+      },
+    ];
+  }
   const fields = {
     name,
     unit,

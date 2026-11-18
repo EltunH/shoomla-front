@@ -72,7 +72,24 @@ test('I-1, I-3, I-7, I-12: «Tara növü» opens the empty new form; Escape keep
     within(unit)
       .getAllByRole('option')
       .map((o) => o.textContent),
-  ).toEqual(['ədəd', 'dəst', 'kq', 'litr', 'metr', 'cüt', '+ Yeni vahid əlavə et…']);
+  ).toEqual([
+    // One unit catalogue (Q204 a, 3.10-registry.md:18, :73): the active «Vahidlər» rows, system then user.
+    'ədəd',
+    'metr',
+    'kq',
+    'litr',
+    'dəst',
+    'cərgə',
+    'ha',
+    't',
+    '₼',
+    'test',
+    'QA-Qutu',
+    'QA-S Ağac',
+    'QA-S Yeşik',
+    'cüt',
+    '+ Yeni vahid əlavə et…',
+  ]);
   expect(price(form)).toHaveValue(null);
   expect(price(form)).toHaveAttribute('placeholder', 'istəyə bağlı');
   expect(life(form)).toHaveValue(5);
@@ -216,7 +233,11 @@ test('I-9, I-13: save new — trimmed fields, life 0 → 5, new unit to the regi
     lifeYears: 5,
     active: true,
   });
-  expect(db.regUnits).toContain('qutu');
+  // The new unit is a «Vahidlər» row (Q204 a: one catalogue; the tara form names it only, the short = the name).
+  expect(db.units.find((item) => item.name === 'qutu')).toMatchObject({
+    short: 'qutu',
+    active: true,
+  });
   const opening = db.taraMoves.filter((move) => move.typeId === created.id);
   expect(opening).toHaveLength(1);
   expect(opening[0]).toMatchObject({
@@ -237,11 +258,11 @@ test('I-7 (owner Q95 a): a new unit equal to a listed one except for case takes 
   await user.selectOptions(form.getByRole('combobox', { name: 'Vahid' }), '+ Yeni vahid əlavə et…');
   await user.type(form.getByRole('textbox', { name: 'Yeni vahid' }), 'CÜT');
   await settles(form, true);
-  const units = db.regUnits.length;
+  const units = db.units.length;
   await user.click(save(form));
   expect(await screen.findByText('Cüt səbət əlavə olundu')).toBeVisible();
   expect(db.taraTypes.at(-1)).toMatchObject({ name: 'Cüt səbət', unit: 'cüt', price: null });
-  expect(db.regUnits).toHaveLength(units);
+  expect(db.units).toHaveLength(units);
   // No opening stock, no receipt.
   expect(db.taraMoves.some((move) => move.typeId === db.taraTypes.at(-1)!.id)).toBe(false);
 });

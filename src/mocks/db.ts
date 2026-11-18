@@ -25,7 +25,7 @@ import {
   type Payment,
 } from './finance';
 import { resetMaterials, seedDisposals, seedPurchases, seedStockBatches } from './materials';
-import { seedRegUnits, seedTaraMoves, seedTaraTypes } from './tara';
+import { seedTaraMoves, seedTaraTypes } from './tara';
 import { seedLossReasons } from './lossReasons';
 import { seedProductCategories } from './productCategories';
 import { seedUnits } from './units';
@@ -144,9 +144,7 @@ export const db = {
   /** Tara types and `TA-` receipts (AN-90, S3 B11). */
   taraTypes: seedTaraTypes(),
   taraMoves: seedTaraMoves(),
-  /** «Reyestr → Vahidlər» user units (AN-136); the tara type form adds to it (P:11727-11728). */
-  regUnits: seedRegUnits(),
-  /** «Reyestr › Vahidlər» catalogue rows (AN-203, S3 RC1); the tara form still reads `regUnits` until owner Q204. */
+  /** «Reyestr › Vahidlər» (AN-203, S3 RC1): the one unit catalogue; the tara type form adds to it (P:11727-11728). */
   units: seedUnits(),
   /** «Reyestr › Məhsullar» product categories, organisation-wide (AN-216, S3 RC3); the products are `PRODUCTS`. */
   productCategories: seedProductCategories(),
@@ -293,7 +291,6 @@ export function resetMockDb() {
   db.fieldMaterials = seedFieldMaterials();
   db.taraTypes = seedTaraTypes();
   db.taraMoves = seedTaraMoves();
-  db.regUnits = seedRegUnits();
   db.units = seedUnits();
   resetTaskTypes();
   resetFinanceCategories();

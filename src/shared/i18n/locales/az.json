@@ -359,6 +359,7 @@
           "COUNT": "Say",
           "AREA": "Sahə",
           "MONEY": "Pul",
+          "NONE": "—",
           "USER": "İstifadəçi əlavəsi"
         },
         "form": {

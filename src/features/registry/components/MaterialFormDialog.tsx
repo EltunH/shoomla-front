@@ -20,11 +20,6 @@ import { isUniqueClash } from '../uniqueClash';
 
 const NAME_MIN = 2;
 const REASON_MIN = 3;
-/**
- * The form's own unit list (P:16333), then the active user units of «Vahidlər», then «+ Yeni vahid». Owner Q204 (open,
- * recommendation a: one unit catalogue) needs the catalogue's system rows rewired first; until then the RC5 pattern.
- */
-const BASE_UNITS: readonly string[] = ['ədəd', 'metr', 'kq', 'litr', 'dəst'];
 const NEW_UNIT = '__new';
 const CATEGORIES: readonly MaterialCategory[] = ['INVENTORY', 'AGROCHEMICAL', 'SEEDLING'];
 const DOSE_UNITS: readonly MaterialDoseUnit[] = [
@@ -96,12 +91,10 @@ export function MaterialFormDialog({
   const [numberError, setNumberError] = useState<{ field: NumberField; text: string } | null>(null);
   const [clearing, setClearing] = useState<string | null>(null);
 
-  const userUnits = (units.data ?? [])
-    .filter((item) => item.systemKey === null && item.active && !BASE_UNITS.includes(item.name))
-    .map((item) => item.name);
-  if (row && !BASE_UNITS.includes(row.unit) && !userUnits.includes(row.unit)) {
-    userUnits.push(row.unit);
-  }
+  // One unit catalogue (owner Q204 a; 3.10-registry.md:18, :73): its active rows, system then user; an edited material
+  // keeps its stored unit.
+  const unitOptions = (units.data ?? []).filter((item) => item.active).map((item) => item.name);
+  if (row && !unitOptions.includes(row.unit)) unitOptions.push(row.unit);
   const crops = (products.data ?? []).filter((product) => product.active);
   const crop = cropId || crops[0]?.id || '';
   const isNewUnit = unit === NEW_UNIT;
@@ -282,7 +275,7 @@ export function MaterialFormDialog({
                 onChange={(event) => setUnit(event.target.value)}
                 disabled={units.isPending}
               >
-                {[...BASE_UNITS, ...userUnits].map((option) => (
+                {unitOptions.map((option) => (
                   <option key={option} value={option}>
                     {option}
                   </option>

@@ -14,7 +14,12 @@ import { server } from './server';
 
 const t = i18n.t.bind(i18n);
 const unitsPath = ROUTES.registryTab('units');
-const SEED_COUNT = 11;
+const SEED_COUNT = 15;
+/** A used user unit (Q204 a made «litr» a system row): Topaz 100 EC's two «L» stock lines take the short of «test». */
+const useTest = () =>
+  MATERIALS.filter((material) => material.unit === 'L').forEach((material) => {
+    material.unit = 'tst';
+  });
 const down = () =>
   HttpResponse.json({ error: { code: 'UNAVAILABLE', message: 'down' } }, { status: 503 });
 
@@ -52,8 +57,9 @@ async function openCreate() {
 
 describe('step 3: detail and delete', () => {
   test('I-47, I-48, I-49 (Q206 b): a base unit: short, source, usage, the base hint, no buttons', async () => {
-    const { detail } = await openDetail('Kiloqram');
-    expect(within(detail).getByText('kq')).toBeInTheDocument();
+    const { detail } = await openDetail('kq');
+    // The name and the short are both «kq» (title + the «Qısaltma» row).
+    expect(within(detail).getAllByText('kq').length).toBeGreaterThan(1);
     expect(within(detail).getByText('baza qeydi')).toBeInTheDocument();
     // One count (Q205 a): a base unit's short counts too, «kq» stock lines of every orchard (the prototype counts the
     // long name only and says «istifadə yoxdur», P:9902).
@@ -68,18 +74,19 @@ describe('step 3: detail and delete', () => {
   });
 
   test('I-48: a unit no stock line uses: «istifadə yoxdur»', async () => {
-    const { detail } = await openDetail('Hektar');
+    const { detail } = await openDetail('ha');
     expect(await within(detail).findByText('istifadə yoxdur')).toBeInTheDocument();
   });
 
   test('I-17: any text cell of a row opens its detail (P:10026-10029)', async () => {
     const { user, table } = await openUnits();
-    await user.click(within(rowOf(table, 'Ton')).getByText('Çəki'));
-    expect(await screen.findByRole('dialog', { name: 'Ton' })).toBeInTheDocument();
+    await user.click(within(rowOf(table, 't')).getByText('Çəki'));
+    expect(await screen.findByRole('dialog', { name: 't' })).toBeInTheDocument();
   });
 
   test('I-48, I-50 (Q205 a): a user unit counts stock lines of every orchard by name or short; «Sil» and «Redaktə et»', async () => {
-    const { detail } = await openDetail('litr');
+    useTest();
+    const { detail } = await openDetail('test');
     expect(within(detail).getByText('istifadəçi əlavəsi')).toBeInTheDocument();
     expect(await within(detail).findByText('2 sətir')).toBeInTheDocument();
     expect(
@@ -99,10 +106,11 @@ describe('step 3: detail and delete', () => {
 
   test('I-31, I-32, I-57 (Q209 a): a used unit warns with the count, «Sil» stays red; confirm deletes once', async () => {
     const deletes = recordRequests('DELETE', '/v1/units/');
-    const { user, detail, table } = await openDetail('litr');
+    useTest();
+    const { user, detail, table } = await openDetail('test');
     await user.click(within(detail).getByRole('button', { name: t('common.actions.delete') }));
     const dialog = await screen.findByRole('dialog', { name: t('registry.delete.title') });
-    expect(dialog).toHaveTextContent('litr — Vahidlər siyahısından silinəcək.');
+    expect(dialog).toHaveTextContent('test — Vahidlər siyahısından silinəcək.');
     expect(
       await within(dialog).findByText(
         t('registry.delete.warn', { n: 2, what: t('registry.catalog.impact.units') }),
@@ -118,10 +126,10 @@ describe('step 3: detail and delete', () => {
     expect(confirm).toBeEnabled();
     await slowDoubleClick(confirm);
     expect(
-      await screen.findByText(t('registry.toast.deleted', { name: 'litr' })),
+      await screen.findByText(t('registry.toast.deleted', { name: 'test' })),
     ).toBeInTheDocument();
     expect(deletes).toHaveLength(1);
-    await waitFor(() => expect(within(table).queryByRole('button', { name: 'litr' })).toBeNull());
+    await waitFor(() => expect(within(table).queryByRole('button', { name: 'test' })).toBeNull());
     expect(screen.getByText(t('registry.subtitle', { count: SEED_COUNT - 1 }))).toBeInTheDocument();
   });
 
@@ -203,8 +211,8 @@ describe('step 4: add and edit', () => {
     const { user, dialog, name, short, add } = await openCreate();
     await user.type(short, 'x');
     for (const [typed, text] of [
-      ['KILOQRAM', '«Kiloqram» adlı vahid artıq var.'],
-      ['Kilo-qram', '«Kiloqram» adlı vahid artıq var.'],
+      ['KQ', '«kq» adlı vahid artıq var.'],
+      ['Də-st', '«dəst» adlı vahid artıq var.'],
       ['TEST', '«test» adlı vahid artıq var.'],
       ['bağlama', '«Bağlama» adlı vahid artıq var — söndürülübsə açarla yandırın.'],
     ] as const) {
@@ -258,11 +266,11 @@ describe('step 4: add and edit', () => {
     const name = within(form).getByLabelText(/Vahid adı/);
     const save = within(form).getByRole('button', { name: t('common.actions.save') });
     await user.clear(name);
-    await user.type(name, 'kiloqram');
+    await user.type(name, 'KQ');
     await user.click(save);
     expect(
       await within(form).findByText(
-        '«Kiloqram» adlı qeyd artıq var — ad dəyişdirilmədi (i/ı, ə/e, boşluq fərqi eyni ad sayılır).',
+        '«kq» adlı qeyd artıq var — ad dəyişdirilmədi (i/ı, ə/e, boşluq fərqi eyni ad sayılır).',
       ),
     ).toBeInTheDocument();
     await user.clear(name);

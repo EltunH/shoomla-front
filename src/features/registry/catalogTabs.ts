@@ -254,7 +254,9 @@ export const unitsTab: CatalogTab<Unit, UnitFields> = {
     {
       id: 'kind',
       label: t('registry.catalog.units.columns.kind'),
-      text: (unit) => t(`registry.catalog.units.kind.${unit.kind ?? 'USER'}`),
+      // A system unit the prototype gives no kind (metr, litr, cərgə; owner Q204 a) shows «—».
+      text: (unit) =>
+        t(`registry.catalog.units.kind.${unit.kind ?? (unit.systemKey ? 'NONE' : 'USER')}`),
     },
     {
       id: 'short',

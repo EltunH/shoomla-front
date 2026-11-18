@@ -359,6 +359,7 @@
           "COUNT": "Count",
           "AREA": "Area",
           "MONEY": "Money",
+          "NONE": "—",
           "USER": "Added by a user"
         },
         "form": {

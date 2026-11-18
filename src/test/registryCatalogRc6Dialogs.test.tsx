@@ -80,16 +80,22 @@ async function openEdit(name: string) {
 test('I-8 .. I-10, I-13 (L-3; Q204): the create form, its units and categories, the name gate', async () => {
   const { user, name, unit, category, minStock, save, phi, crop } = await openCreate();
   expect(name).toHaveAttribute('placeholder', 'məs. Damcı borusu');
+  // One unit catalogue (Q204 a, 3.10-registry.md:18, :73): the active rows, system then user.
   expect(optionsOf(unit)).toEqual([
     'ədəd',
     'metr',
     'kq',
     'litr',
     'dəst',
+    'cərgə',
+    'ha',
+    't',
+    '₼',
     'test',
     'QA-Qutu',
     'QA-S Ağac',
     'QA-S Yeşik',
+    'cüt',
     '+ Yeni vahid əlavə et',
   ]);
   expect(unit.value).toBe('ədəd');
@@ -397,4 +403,20 @@ test('B-37: a failed create keeps the form filled and the save usable', async ()
   expect(await screen.findByText(t('common.errors.generic'))).toBeInTheDocument();
   expect(within(dialog).getByLabelText(/^Ad/)).toHaveValue('Damcı borusu');
   await waitFor(() => expect(save).toBeEnabled());
+});
+
+test('RCV-4 (Q204 a): a system unit switched off leaves the picker', async () => {
+  db.units = db.units.map((item) => (item.name === 'metr' ? { ...item, active: false } : item));
+  const created = await openCreate();
+  await waitFor(() => expect(optionsOf(created.unit)).toContain('dəst'));
+  expect(optionsOf(created.unit)).not.toContain('metr');
+});
+
+test('RCV-4 (Q204 a): an edited material keeps its stored unit', async () => {
+  db.units = db.units.map((item) => (item.name === 'litr' ? { ...item, active: false } : item));
+  const edited = await openEdit('Topaz 100 EC');
+  await waitFor(() => expect(optionsOf(edited.unit)).toContain('dəst'));
+  expect(optionsOf(edited.unit)).not.toContain('litr');
+  // The stored «L» is no catalogue name: it stays the row's value.
+  expect(edited.unit.value).toBe('L');
 });

@@ -13,8 +13,6 @@ import { CatalogFormModal } from './CatalogFormModal';
 import { isUniqueClash } from '../uniqueClash';
 
 const NAME_MIN = 2;
-/** The form's own unit list (P:16334): then the active user units, then «+ Yeni vahid əlavə et». */
-const BASE_UNITS: readonly string[] = ['cərgə', 'ədəd', 'metr', 'kq', 'ha'];
 const OBSERVATION = '__observation';
 const NEW_UNIT = '__new';
 const GROUPS: readonly TaskGroup[] = ['GENERAL', 'IRRIGATION', 'SPRAY_FERT'];
@@ -62,12 +60,12 @@ export function TaskTypeFormDialog({
   const [nameError, setNameError] = useState<string>();
   const [normError, setNormError] = useState<string>();
 
-  // Switched-off units leave the list (P:8172); an edited task keeps its own unit.
-  const userUnits = (units.data ?? [])
-    .filter((item) => item.systemKey === null && item.active)
-    .map((item) => item.name);
-  const options = userUnits.filter((item) => !BASE_UNITS.includes(item));
-  if (row?.unit && !BASE_UNITS.includes(row.unit) && !options.includes(row.unit)) {
+  // One unit catalogue (owner Q204 a; 3.10-registry.md:18, :73): the active system rows, «müşahidə», the active user
+  // rows (P:16334 order); switched-off units leave the list (P:8172); an edited task keeps its own unit.
+  const active = (units.data ?? []).filter((item) => item.active);
+  const systemUnits = active.filter((item) => item.systemKey !== null).map((item) => item.name);
+  const options = active.filter((item) => item.systemKey === null).map((item) => item.name);
+  if (row?.unit && !systemUnits.includes(row.unit) && !options.includes(row.unit)) {
     options.push(row.unit);
   }
   const isNewUnit = unit === NEW_UNIT;
@@ -195,7 +193,7 @@ export function TaskTypeFormDialog({
                 onChange={(event) => setUnit(event.target.value)}
                 disabled={units.isPending}
               >
-                {BASE_UNITS.map((option) => (
+                {systemUnits.map((option) => (
                   <option key={option} value={option}>
                     {option}
                   </option>

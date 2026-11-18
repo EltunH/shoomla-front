@@ -148,18 +148,23 @@ describe('step 6: create', () => {
   test('I-30 .. I-33 (Q245 a), B-28: fields, options, defaults, the save gate', async () => {
     const { user, dialog, name, group, material, norm, unit, save } = await openCreate();
     expect(name).toHaveAttribute('placeholder', 'məs. Kölgələmə toru çəkilməsi');
+    // One unit catalogue (Q204 a, 3.10-registry.md:18, :73): the active system units, «müşahidə», the active user units.
     expect([...unit()!.options].map((option) => option.text)).toEqual([
-      'cərgə',
       'ədəd',
       'metr',
       'kq',
+      'litr',
+      'dəst',
+      'cərgə',
       'ha',
+      't',
+      '₼',
       'müşahidə',
       'test',
       'QA-Qutu',
       'QA-S Ağac',
       'QA-S Yeşik',
-      'litr',
+      'cüt',
       '+ Yeni vahid əlavə et',
     ]);
     expect(unit()).toHaveDisplayValue('cərgə');
