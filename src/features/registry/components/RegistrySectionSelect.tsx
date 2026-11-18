@@ -5,18 +5,17 @@ import {
   PARTY_TABS,
   ROUTES,
   STAFF_TABS,
-  type CatalogTabSegment,
   type PartyTabSegment,
   type RegistryListSegment,
 } from '@/shared/config/routes';
 import { Select } from '@/shared/ui';
 
 /**
- * `registryTabs` (P:7137) puts Vahidlər and İtki səbəbləri before Materiallar, then Maliyyə kateqoriyaları; the sidebar
- * groups them after it.
+ * `registryTabs` (P:7137) puts Vahidlər and İtki səbəbləri before Materiallar, then Günəmuzd kateqoriyaları and Maliyyə
+ * kateqoriyaları; the sidebar groups them otherwise.
  */
-const PHONE_LAST: readonly CatalogTabSegment[] = ['materials', 'categories'];
-const phoneRank = (segment: CatalogTabSegment) => PHONE_LAST.indexOf(segment) + 1;
+const PHONE_LAST: readonly RegistryListSegment[] = ['materials', 'workers', 'categories'];
+const phoneRank = (segment: RegistryListSegment) => PHONE_LAST.indexOf(segment) + 1;
 
 /**
  * Phone section picker («Bölmə», prototype L2639): label inline left of the select; desktop uses the sidebar. Options in
@@ -35,14 +34,13 @@ export function RegistrySectionSelect({
       segment: tab.segment,
       label: t(`registry.tabs.${tab.type}`),
     })),
-    ...STAFF_TABS.map((tab) => ({
-      segment: tab.segment,
-      label: t(`registry.catalog.tabs.${tab.segment}`),
-    })),
-    ...CATALOG_TABS.map((tab) => ({
-      segment: tab.segment,
-      label: t(`registry.catalog.tabs.${tab.segment}`),
-    })).toSorted((a, b) => phoneRank(a.segment) - phoneRank(b.segment)),
+    { segment: 'staff' as const, label: t('registry.catalog.tabs.staff') },
+    ...[...CATALOG_TABS, ...STAFF_TABS.filter((tab) => tab.segment !== 'staff')]
+      .map((tab) => ({
+        segment: tab.segment,
+        label: t(`registry.catalog.tabs.${tab.segment}`),
+      }))
+      .toSorted((a, b) => phoneRank(a.segment) - phoneRank(b.segment)),
   ];
 
   return (

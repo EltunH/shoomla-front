@@ -11,6 +11,7 @@ import {
   tasksTab,
   unitsTab,
   varietiesTab,
+  workersTab,
 } from '@/features/registry';
 import { ROUTES } from '@/shared/config/routes';
 
@@ -18,6 +19,7 @@ export function RegistryPage() {
   const { tab } = useParams();
   // key: a different section is a different screen (resets dialogs and search).
   if (tab === staffTab.segment) return <CatalogView key={tab} tab={staffTab} />;
+  if (tab === workersTab.segment) return <CatalogView key={tab} tab={workersTab} />;
   if (tab === productsTab.segment) return <CatalogView key={tab} tab={productsTab} />;
   if (tab === varietiesTab.segment) return <CatalogView key={tab} tab={varietiesTab} />;
   if (tab === tasksTab.segment) return <CatalogView key={tab} tab={tasksTab} />;

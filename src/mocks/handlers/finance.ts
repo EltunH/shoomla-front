@@ -2582,6 +2582,13 @@ function salaryPreview(farmIds: string[], data: z.infer<typeof salaryPreviewBody
 export const employeeBalance = (person: { id: string; farmId: string }) =>
   balanceRows([person.farmId]).find((row) => row.partyId === person.id)?.amount ?? 0;
 
+/**
+ * A day-labour category's wage balance in its orchard (S3 RS2, AN-256): negative = completed day-wage lines not yet paid
+ * («veriləcək»); a non-zero balance blocks the delete (B3).
+ */
+export const categoryBalance = (category: { id: string; farmId: string }) =>
+  balanceRows([category.farmId]).find((row) => row.partyId === category.id)?.amount ?? 0;
+
 /** The employee as a ledger party. The registry has no such type: the cast stays in the mock (AN-126). */
 function ensureEmployeeParty(person: (typeof EMPLOYEES)[number]) {
   if (db.parties.some((item) => item.id === person.id)) return;

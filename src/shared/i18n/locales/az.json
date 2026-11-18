@@ -301,7 +301,8 @@
         "tasks": "Əməliyyatlar",
         "materials": "Materiallar",
         "categories": "Maliyyə kateqoriyaları",
-        "staff": "İşçilər"
+        "staff": "İşçilər",
+        "workers": "Günəmuzd kateqoriyaları"
       },
       "newTitle": {
         "units": "Yeni vahid",
@@ -312,7 +313,8 @@
         "tasks": "Yeni əməliyyat növü",
         "materials": "Yeni material",
         "categories": "Yeni maliyyə kateqoriyası",
-        "staff": "Yeni işçi"
+        "staff": "Yeni işçi",
+        "workers": "Yeni işçi kateqoriyası"
       },
       "editTitle": {
         "units": "Redaktə — vahid",
@@ -322,7 +324,8 @@
         "varieties": "Redaktə — sort",
         "tasks": "Redaktə — əməliyyat növü",
         "materials": "Redaktə — material",
-        "staff": "Redaktə — işçi"
+        "staff": "Redaktə — işçi",
+        "workers": "Redaktə — işçi kateqoriyası"
       },
       "impact": {
         "units": "anbar sətri",
@@ -333,7 +336,8 @@
         "tasks": "iş qeydi",
         "materials": "anbar sətri",
         "categories": "maliyyə/məhsul qeydi",
-        "staff": "iş qeydi"
+        "staff": "iş qeydi",
+        "workers": "iş qeydi"
       },
       "baseHint": {
         "units": "Baza qeydidir — ad və qısaltma sistemə bağlıdır.",
@@ -389,7 +393,8 @@
         "tasks": "Yeni əməliyyat",
         "materials": "Yeni material",
         "categories": "Yeni kateqoriya",
-        "staff": "Yeni işçi"
+        "staff": "Yeni işçi",
+        "workers": "Yeni kateqoriya"
       },
       "materials": {
         "columns": {
@@ -744,6 +749,74 @@
           "duplicate": "«{{name}}» adı bu bağda artıq var (işçi və ya günəmuzd kateqoriyası)."
         },
         "addFull": "+ Yeni işçi əlavə et… (tam forma)"
+      },
+      "workers": {
+        "banner": "<strong>Günəmuzd briqada mənbələri</strong> — ad yazılmır: kateqoriya + say + cins kifayətdir; kişi/qadın günlük qiyməti iş qeydinə avto düşür. Adlı (aylıq maaşlı) işçilər burada deyil → <strong>İşçilər</strong> tabı.",
+        "columns": {
+          "name": "Kateqoriya",
+          "kind": "Ödəniş tipi",
+          "rate": "Kişi",
+          "rateFemale": "Qadın",
+          "schedule": "Ödəniş qrafiki"
+        },
+        "kind": {
+          "DAILY": "Günəmuzd",
+          "MONTHLY": "Aylıq maaşlı"
+        },
+        "perDay": "{{amount}}/gün",
+        "maleRate": "kişi qiyməti",
+        "schedule": {
+          "general": "ümumi",
+          "everyN": "hər {{n}} gündən bir · {{date}}-dən",
+          "weekdays": "həftə: {{days}}"
+        },
+        "dayShort": {
+          "0": "B.",
+          "1": "B.e",
+          "2": "Ç.a",
+          "3": "Ç.",
+          "4": "C.a",
+          "5": "C.",
+          "6": "Ş."
+        },
+        "detail": {
+          "rate": "Qiymət — kişi",
+          "rateFemale": "Qiymət — qadın",
+          "maleRateUsed": "kişi qiyməti işlədilir",
+          "source": "Mənbə",
+          "userSource": "istifadəçi əlavəsi"
+        },
+        "form": {
+          "kindDaily": "Günəmuzd",
+          "name": "Kateqoriya adı",
+          "namePlaceholder": "məs. Dəvəçidən gələnlər",
+          "rate": "Günəmuzd qiyməti — kişi (₼/gün)",
+          "ratePlaceholder": "məs. 25",
+          "rateFemale": "Günəmuzd qiyməti — qadın (₼/gün)",
+          "rateFemalePlaceholder": "boşsa kişi qiyməti işlədilir",
+          "schedule": "Ödəniş qrafiki",
+          "scheduleMode": {
+            "GENERAL": "Ümumi qrafik (Tənzimləmələr)",
+            "EVERY_N": "Hər N gündən bir",
+            "WEEKDAYS": "Həftə günləri"
+          },
+          "everyDays": "Neçə gündən bir",
+          "everyDaysPlaceholder": "məs. 10",
+          "everyDaysError": "«Neçə gündən bir» 1–60 arası tam ədəd olmalıdır.",
+          "startDate": "İlk ödəniş günü",
+          "startDateHint": "boşsa bu gün",
+          "weekdays": "Hansı günlər",
+          "dayLong": {
+            "0": "Bazar",
+            "1": "Bazar ertəsi",
+            "2": "Çərşənbə axşamı",
+            "3": "Çərşənbə",
+            "4": "Cümə axşamı",
+            "5": "Cümə",
+            "6": "Şənbə"
+          },
+          "existing": "«{{name}}» artıq var — mövcud kateqoriya seçildi."
+        }
       }
     }
   },

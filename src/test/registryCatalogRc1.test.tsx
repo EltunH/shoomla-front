@@ -77,6 +77,7 @@ describe('step 1: nav and route', () => {
       'units',
       'losses',
       'materials',
+      'workers',
       'categories',
     ]);
     await user.selectOptions(select, 'units');

@@ -301,7 +301,8 @@
         "tasks": "Operations",
         "materials": "Materials",
         "categories": "Finance categories",
-        "staff": "Staff"
+        "staff": "Staff",
+        "workers": "Day-labour categories"
       },
       "newTitle": {
         "units": "New unit",
@@ -312,7 +313,8 @@
         "tasks": "New task type",
         "materials": "New material",
         "categories": "New finance category",
-        "staff": "New employee"
+        "staff": "New employee",
+        "workers": "New worker category"
       },
       "editTitle": {
         "units": "Edit — unit",
@@ -322,7 +324,8 @@
         "varieties": "Edit — variety",
         "tasks": "Edit — task type",
         "materials": "Edit — material",
-        "staff": "Edit — employee"
+        "staff": "Edit — employee",
+        "workers": "Edit — worker category"
       },
       "impact": {
         "units": "stock lines",
@@ -333,7 +336,8 @@
         "tasks": "work entry",
         "materials": "stock line",
         "categories": "finance / product record(s)",
-        "staff": "work entry"
+        "staff": "work entry",
+        "workers": "work entry"
       },
       "baseHint": {
         "units": "Base record — the name and the short form are fixed by the system.",
@@ -389,7 +393,8 @@
         "tasks": "New operation",
         "materials": "New material",
         "categories": "New category",
-        "staff": "New employee"
+        "staff": "New employee",
+        "workers": "New category"
       },
       "materials": {
         "columns": {
@@ -744,6 +749,74 @@
           "duplicate": "«{{name}}» already exists in this orchard (an employee or a day-labour category)."
         },
         "addFull": "+ Add a new employee… (full form)"
+      },
+      "workers": {
+        "banner": "<strong>Day-labour crew sources</strong> — no names: category + headcount + gender are enough; the men's / women's day rate goes into the work entry automatically. Named (monthly) staff are not here → <strong>Staff</strong> tab.",
+        "columns": {
+          "name": "Category",
+          "kind": "Pay type",
+          "rate": "Men",
+          "rateFemale": "Women",
+          "schedule": "Pay schedule"
+        },
+        "kind": {
+          "DAILY": "Day wage",
+          "MONTHLY": "Monthly salary"
+        },
+        "perDay": "{{amount}}/day",
+        "maleRate": "men's rate",
+        "schedule": {
+          "general": "general",
+          "everyN": "every {{n}} days · from {{date}}",
+          "weekdays": "weekly: {{days}}"
+        },
+        "dayShort": {
+          "0": "Sun",
+          "1": "Mon",
+          "2": "Tue",
+          "3": "Wed",
+          "4": "Thu",
+          "5": "Fri",
+          "6": "Sat"
+        },
+        "detail": {
+          "rate": "Rate — men",
+          "rateFemale": "Rate — women",
+          "maleRateUsed": "the men's rate applies",
+          "source": "Source",
+          "userSource": "user entry"
+        },
+        "form": {
+          "kindDaily": "Day wage",
+          "name": "Category name",
+          "namePlaceholder": "e.g. Workers from Dəvəçi",
+          "rate": "Day rate — men (₼/day)",
+          "ratePlaceholder": "e.g. 25",
+          "rateFemale": "Day rate — women (₼/day)",
+          "rateFemalePlaceholder": "empty = the men's rate",
+          "schedule": "Pay schedule",
+          "scheduleMode": {
+            "GENERAL": "General schedule (Settings)",
+            "EVERY_N": "Every N days",
+            "WEEKDAYS": "Weekdays"
+          },
+          "everyDays": "Every how many days",
+          "everyDaysPlaceholder": "e.g. 10",
+          "everyDaysError": "«Every how many days» must be a whole number from 1 to 60.",
+          "startDate": "First pay day",
+          "startDateHint": "empty = today",
+          "weekdays": "Which days",
+          "dayLong": {
+            "0": "Sunday",
+            "1": "Monday",
+            "2": "Tuesday",
+            "3": "Wednesday",
+            "4": "Thursday",
+            "5": "Friday",
+            "6": "Saturday"
+          },
+          "existing": "«{{name}}» already exists — the existing category was picked."
+        }
       }
     }
   },

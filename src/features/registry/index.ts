@@ -25,6 +25,7 @@ export {
   tasksTab,
   unitsTab,
   varietiesTab,
+  workersTab,
 } from './catalogTabs';
 export { TaskTypeFormDialog } from './components/TaskTypeFormDialog';
 export { FinCategoryFormDialog } from './components/FinCategoryFormDialog';

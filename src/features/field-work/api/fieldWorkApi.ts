@@ -97,8 +97,14 @@ export const fieldWorkApi = {
   // With the soft-deleted types (switched off): work lines keep them (AN-224, owner Q276 b); pickers read `active`.
   taskTypes: (farmId: string, signal?: AbortSignal) =>
     apiAllPages('/task-types', taskTypeSchema, { farmId, includeDeleted: 'true' }, signal),
+  // With the soft-deleted categories (switched off): old lines keep their names (S3 RS2a, B3); pickers read `active`.
   workerCategories: (farmId: string, signal?: AbortSignal) =>
-    apiAllPages('/worker-categories', workerCategorySchema, { farmId }, signal),
+    apiAllPages(
+      '/worker-categories',
+      workerCategorySchema,
+      { farmId, includeDeleted: 'true' },
+      signal,
+    ),
   // With the soft-deleted staff (switched off): old lines and records keep their names (S3 RS1, B3); pickers read
   // `active`.
   employees: (farmId: string, signal?: AbortSignal) =>

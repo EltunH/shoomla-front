@@ -1,0 +1,54 @@
+import { useTranslation } from 'react-i18next';
+import { formatMoney } from '@/shared/lib/format';
+import type { WorkerCategoryRow } from '../types';
+import { workerKindText, workerRateText } from '../workerText';
+import { CatalogDetailRow, CatalogRelations } from './CatalogDetailDialog';
+
+/**
+ * Detail body of a day-labour category (P:9891-9899; live W-5): Ödəniş tipi, the two rates as the row has them (owner
+ * Q313 a: the row's current rates, not a seed text), «Qadın» «kişi qiyməti işlədilir» without its own, Mənbə (every
+ * row is the orchard's own, Q312 a), then «İş qeydləri» (live lines with it in the crew) and «Balans» (negative =
+ * «— veriləcək») from the backend (AN-253, AN-256).
+ */
+export function WorkerDetail({ row }: { row: WorkerCategoryRow }) {
+  const { t } = useTranslation();
+  const balance = row.balance ?? 0;
+  return (
+    <>
+      <dl>
+        <CatalogDetailRow label={t('registry.catalog.workers.columns.kind')}>
+          {workerKindText(row, t)}
+        </CatalogDetailRow>
+        <CatalogDetailRow label={t('registry.catalog.workers.detail.rate')}>
+          {workerRateText(row, t)}
+        </CatalogDetailRow>
+        <CatalogDetailRow label={t('registry.catalog.workers.detail.rateFemale')}>
+          {row.rateFemale
+            ? t('registry.catalog.workers.perDay', { amount: formatMoney(row.rateFemale) })
+            : t('registry.catalog.workers.detail.maleRateUsed')}
+        </CatalogDetailRow>
+        <CatalogDetailRow label={t('registry.catalog.workers.detail.source')}>
+          {t('registry.catalog.workers.detail.userSource')}
+        </CatalogDetailRow>
+      </dl>
+      <CatalogRelations
+        rows={[
+          {
+            label: t('registry.catalog.staff.detail.entries'),
+            value:
+              row.entryCount > 0
+                ? t('registry.catalog.staff.detail.entryCount', { n: row.entryCount })
+                : t('registry.catalog.staff.detail.entriesNone'),
+          },
+          {
+            label: t('registry.catalog.staff.detail.balance'),
+            value:
+              balance < 0
+                ? t('registry.catalog.staff.detail.balanceOwed', { amount: formatMoney(balance) })
+                : formatMoney(balance),
+          },
+        ]}
+      />
+    </>
+  );
+}

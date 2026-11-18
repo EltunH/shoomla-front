@@ -31,6 +31,11 @@ import { UnitFormDialog } from './components/UnitFormDialog';
 import { VarietyColorCell } from './components/VarietyColorCell';
 import { VarietyDetail } from './components/VarietyDetail';
 import { VarietyFormDialog } from './components/VarietyFormDialog';
+import { WorkerBanner } from './components/WorkerBanner';
+import { WorkerCategoryFormDialog } from './components/WorkerCategoryFormDialog';
+import { WorkerDetail } from './components/WorkerDetail';
+import { workersSource } from './api/workersApi';
+import { workerFemaleText, workerKindText, workerRateText, workerScheduleText } from './workerText';
 import {
   staffKassaText,
   staffLeftText,
@@ -56,6 +61,8 @@ import type {
   UnitFields,
   VarietyFields,
   VarietyRow,
+  WorkerCategoryFields,
+  WorkerCategoryRow,
 } from './types';
 
 /**
@@ -301,6 +308,45 @@ export const staffTab: CatalogTab<StaffRow, StaffFields> = {
   Banner: StaffBanner,
   detail: { Body: StaffDetail, baseHint: () => '', wide: true },
   Form: StaffFormDialog,
+};
+
+/**
+ * «Günəmuzd kateqoriyaları» (P:2700-2705, P:9756, P:9775, P:10048-10049; S3 RS2a): Kateqoriya · Ödəniş tipi · Kişi ·
+ * Qadın · Ödəniş qrafiki per orchard, Status and the pencil for a writer (a read role the five, P:9756). Every row is the
+ * orchard's own: the backend seeds no day-labour category (OWNER-QERARLAR.md:500, owner Q312 .. Q314 a), so no base
+ * row, no base hint. Rights by the vault (3.10-registry.md:52): Sahib writes and deletes, Menecer without «Sil», Mühasib
+ * reads; «Bütün bağlar» view only (Q200 a).
+ */
+export const workersTab: CatalogTab<WorkerCategoryRow, WorkerCategoryFields> = {
+  ...workersSource,
+  perFarm: true,
+  baseSwitch: true,
+  columns: (t: TFunction) => [
+    { id: 'name', label: t('registry.catalog.workers.columns.name'), text: (row) => row.name },
+    {
+      id: 'kind',
+      label: t('registry.catalog.workers.columns.kind'),
+      text: (row) => workerKindText(row, t),
+    },
+    {
+      id: 'rate',
+      label: t('registry.catalog.workers.columns.rate'),
+      text: (row) => workerRateText(row, t),
+    },
+    {
+      id: 'rateFemale',
+      label: t('registry.catalog.workers.columns.rateFemale'),
+      text: (row) => workerFemaleText(row, t),
+    },
+    {
+      id: 'schedule',
+      label: t('registry.catalog.workers.columns.schedule'),
+      text: (row) => workerScheduleText(row, t),
+    },
+  ],
+  Banner: WorkerBanner,
+  detail: { Body: WorkerDetail, baseHint: () => '', wide: true },
+  Form: WorkerCategoryFormDialog,
 };
 
 /** «Vahidlər» (P:7114-7116, P:9780): Vahid · Tip · Qısaltma; a user unit's «Tip» is «İstifadəçi əlavəsi». */

@@ -55,9 +55,9 @@ export const CATALOG_TABS = [
 ] as const;
 export type CatalogTabSegment = (typeof CATALOG_TABS)[number]['segment'];
 
-// Registry «İşçilər» group (P:8613, owner Q198 a: only built tabs): the named staff; «Günəmuzd kateqoriyaları» joins
-// with RS2a. The tabs run on the catalogue frame.
-export const STAFF_TABS = [{ segment: 'staff' }] as const;
+// Registry «İşçilər» group (P:8613-8614, owner Q198 a: only built tabs): the named staff and the day-labour categories
+// (S3 RS2a). The tabs run on the catalogue frame.
+export const STAFF_TABS = [{ segment: 'staff' }, { segment: 'workers' }] as const;
 export type StaffTabSegment = (typeof STAFF_TABS)[number]['segment'];
 /** A Registry tab on the catalogue frame. */
 export type RegistryListSegment = CatalogTabSegment | StaffTabSegment;

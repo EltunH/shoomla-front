@@ -1009,17 +1009,8 @@ function planJournalImport({ farmId, rows }: ImportBody) {
 
 // `GET /v1/task-types` (with the registry fields) lives in ./taskTypes (RC5, AN-224).
 export const fieldWorkHandlers = [
-  http.get(`${v1}/worker-categories`, ({ request }) => {
-    const denied = guard(request, READERS);
-    if (denied) return denied;
-    const rows = WORKER_CATEGORIES.filter((item) => item.farmId === farmIdOf(request));
-    return paged(
-      seesMoney(request) ? rows : rows.map((item) => ({ ...item, rate: null, rateFemale: null })),
-      request,
-    );
-  }),
-
-  // `GET /v1/employees` lives in ./employees (S3 RS1, AN-245): the registry and the pickers read one list.
+  // `GET /v1/worker-categories` lives in ./workerCategories (S3 RS2, AN-253) and `GET /v1/employees` in ./employees
+  // (S3 RS1, AN-245): the registry and the pickers read one list each.
 
   // Machinery module option lists (W5a / W5b, S12:228): live units and tanks of the farm, no money.
   http.get(`${v1}/machines/options`, ({ request }) => {

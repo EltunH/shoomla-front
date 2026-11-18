@@ -71,7 +71,7 @@ export function seedAttendanceDays(): AttendanceDay[] {
         EMPLOYEES.filter((person) => person.farmId === farmId && person.active).map(
           (person) => person.id,
         ),
-        WORKER_CATEGORIES.filter((item) => item.farmId === farmId).map((item) => ({
+        WORKER_CATEGORIES.filter((item) => item.farmId === farmId && item.active).map((item) => ({
           categoryId: item.id,
           gender: 'MALE' as const,
           count: 20,

@@ -82,7 +82,7 @@ describe('step 1: nav and route', () => {
     const { user, router } = renderApp(ROUTES.registryTab('units'));
     const select = await screen.findByLabelText(t('registry.sectionSelect'));
     expect(
-      [...(select as HTMLSelectElement).options].map((option) => option.value).slice(-4, -1),
+      [...(select as HTMLSelectElement).options].map((option) => option.value).slice(-5, -2),
     ).toEqual(['units', 'losses', 'materials']);
     await user.selectOptions(select, 'losses');
     await waitFor(() => expect(router.state.location.pathname).toBe(lossesPath));

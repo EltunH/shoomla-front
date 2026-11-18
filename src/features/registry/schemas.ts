@@ -234,12 +234,50 @@ export const staffRowSchema = z
     name: [row.name, row.surname].filter(Boolean).join(' '),
   }));
 
+/**
+ * A day-labour category's pay schedule (AN-254): every N days from a start day, or on weekdays (0 = Sunday .. 6, the
+ * prototype `cfgPayCat` P:7808-7824); null = the general schedule of «Tənzimləmələr».
+ */
+export const payScheduleSchema = z
+  .discriminatedUnion('mode', [
+    z.object({ mode: z.literal('EVERY_N'), everyDays: z.number().int(), startDate: z.string() }),
+    z.object({ mode: z.literal('WEEKDAYS'), weekdays: z.array(z.number().int()) }),
+  ])
+  .nullable();
+
+/**
+ * «Reyestr › Günəmuzd kateqoriyaları» (AN-253): `GET /v1/worker-categories`, the list the crew pickers read too. Every
+ * row is the orchard's own (owner Q312 a: the backend seeds none); rates in qepik, null for a role without money; the
+ * live relations (P:9896-9899).
+ */
+export const workerCategoryRowSchema = z.object({
+  id: z.string(),
+  farmId: z.string(),
+  farmName: z.string(),
+  name: z.string(),
+  kind: z.enum(['DAILY', 'MONTHLY']),
+  rate: z.number().int().nullable(),
+  rateFemale: z.number().int().nullable(),
+  schedule: payScheduleSchema,
+  active: z.boolean(),
+  systemKey: z.null(),
+  entryCount: z.number().int(),
+  balance: z.number().int().nullable(),
+  updatedAt: z.string(),
+});
+
 /** «Əlaqəli qeydlər — canlı» of a unit (AN-205): stock lines of every orchard by name or short (Q205 a, planned). */
 export const unitUsageSchema = z.object({ stockLines: z.number().int() });
 
 /** 409 DUPLICATE of a catalogue create / rename (AN-206): the row whose folded name is taken. */
 export const catalogDuplicateSchema = z.object({
-  existing: z.object({ name: z.string(), active: z.boolean() }),
+  existing: z.object({
+    id: z.string().optional(),
+    name: z.string(),
+    active: z.boolean(),
+    /** A day-labour category's clash names a category or a person (AN-255, owner Q318 a). */
+    kind: z.enum(['CATEGORY', 'PERSON']).optional(),
+  }),
 });
 
 /**

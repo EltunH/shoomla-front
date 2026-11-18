@@ -14,6 +14,7 @@ import { plantingsHandlers } from './handlers/plantings';
 import { productsHandlers } from './handlers/products';
 import { taraHandlers } from './handlers/tara';
 import { taskTypesHandlers } from './handlers/taskTypes';
+import { workerCategoriesHandlers } from './handlers/workerCategories';
 import { tenureHandlers } from './handlers/tenure';
 import { unitsHandlers } from './handlers/units';
 import { varietiesHandlers } from './handlers/varieties';
@@ -34,6 +35,7 @@ export const handlers = [
   ...finCategoriesHandlers,
   ...plantingsHandlers,
   ...employeesHandlers,
+  ...workerCategoriesHandlers,
   ...fieldWorkHandlers,
   ...materialsHandlers,
   ...taraHandlers,

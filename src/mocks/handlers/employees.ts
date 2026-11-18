@@ -108,7 +108,7 @@ function clashOf(farmId: string, full: string, exceptId?: string) {
   );
   if (person) return { id: person.id, name: staffName(person), active: person.active };
   const category = WORKER_CATEGORIES.find(
-    (item) => item.farmId === farmId && nameKey(item.name) === key,
+    (item) => item.farmId === farmId && isLive(item) && nameKey(item.name) === key,
   );
   return category ? { id: category.id, name: category.name, active: category.active } : null;
 }

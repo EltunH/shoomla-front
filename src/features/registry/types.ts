@@ -16,6 +16,7 @@ import type {
   partyFormSchema,
   partySchema,
   partyTypeSchema,
+  payScheduleSchema,
   productCategorySchema,
   productRowSchema,
   staffRowSchema,
@@ -23,6 +24,7 @@ import type {
   taskTypeRowSchema,
   unitSchema,
   varietyRowSchema,
+  workerCategoryRowSchema,
 } from './schemas';
 
 export type PartyType = z.infer<typeof partyTypeSchema>;
@@ -170,6 +172,22 @@ export type StaffFields = {
   hiredOn: string | null;
   /** Only with `active: false` (3.10-registry.md:158, owner Q306 b). */
   leftOn?: string;
+};
+
+export type WorkerCategoryRow = z.infer<typeof workerCategoryRowSchema>;
+export type PaySchedule = z.infer<typeof payScheduleSchema>;
+
+/** What the category form sends (AN-253, AN-254): rates in qepik, the schedule (null = general); a new row's orchard. */
+export type WorkerCategoryFields = {
+  farmId: string;
+  name: string;
+  rate: number;
+  rateFemale: number | null;
+  /** `startDate` null = today (owner Q315 a). */
+  schedule:
+    | { mode: 'EVERY_N'; everyDays: number; startDate: string | null }
+    | { mode: 'WEEKDAYS'; weekdays: number[] }
+    | null;
 };
 
 /** What every catalogue row has (AN-202): a base row carries its `systemKey` (AN-136); `active` drives the pickers. */

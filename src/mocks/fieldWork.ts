@@ -108,25 +108,75 @@ export function resetTaskTypes() {
   TASK_TYPES.splice(0, TASK_TYPES.length, ...seedTaskTypes());
 }
 
-// Registry «Günəmuzd kateqoriyaları» (P:7036); rates in qepik.
+/**
+ * A category's pay schedule (S3 RS2, AN-254): every N days from a start day, or on weekdays (0 = Sunday .. 6, the
+ * prototype `cfgPayCat` P:7808-7824); null = the general schedule of «Tənzimləmələr».
+ */
+export type PaySchedule =
+  | { mode: 'EVERY_N'; everyDays: number; startDate: string }
+  | { mode: 'WEEKDAYS'; weekdays: number[] };
+
+/** A day-labour category as the mock backend stores it (S3 RS2, AN-253): one row per orchard, user rows only. */
+export type WorkerCategoryRecord = WorkerCategory & {
+  systemKey: null;
+  schedule: PaySchedule | null;
+  updatedAt: string;
+};
+
+// Registry «Günəmuzd kateqoriyaları» (P:7036); rates in qepik. The backend seeds no day-labour category: they are the
+// customer's data (OWNER-QERARLAR.md:500, 3.10-registry.md:39; owner Q312 .. Q314 a), so these rows are the orchards'
+// own (no `systemKey`), and a new orchard («Test Bağı») starts with none. (mock, S3 RS2) Quba Bağı pays «Qonaqkənddən»
+// on Mondays and Fridays and «Göylərdən» every 5 days from 02.10.2026 (the owner data's Sefeviler, live W-3), and keeps
+// a switched-off «Yığım fəhləsi» nothing names.
 const CATEGORIES: [key: string, name: string, rate: number][] = [
   ['hemyeli', 'Həmyəlidən gələnlər', 2500],
   ['qonaqkend', 'Qonaqkənddən', 2500],
   ['goyler', 'Göylərdən', 3000],
   ['aletli', 'Alətli işçi', 3500],
 ];
+const SEED_SCHEDULES: Record<string, PaySchedule> = {
+  'wc-f1-qonaqkend': { mode: 'WEEKDAYS', weekdays: [1, 5] },
+  'wc-f1-goyler': { mode: 'EVERY_N', everyDays: 5, startDate: '2026-10-02' },
+};
 
-export const WORKER_CATEGORIES: WorkerCategory[] = FARMS.flatMap((farmId) =>
-  CATEGORIES.map(([key, name, rate]) => ({
-    id: `wc-${farmId}-${key}`,
-    farmId,
-    name,
-    kind: 'DAILY' as const,
-    rate,
-    rateFemale: key === 'hemyeli' ? 2000 : null,
-    active: true,
-  })),
-);
+const seedWorkerCategories = (): WorkerCategoryRecord[] => [
+  ...FARMS.flatMap((farmId) =>
+    CATEGORIES.map(([key, name, rate]) => {
+      const id = `wc-${farmId}-${key}`;
+      return {
+        id,
+        farmId,
+        name,
+        kind: 'DAILY' as const,
+        rate,
+        rateFemale: key === 'hemyeli' ? 2000 : null,
+        active: true,
+        systemKey: null,
+        schedule: SEED_SCHEDULES[id] ?? null,
+        updatedAt: SEED_STAMP,
+      };
+    }),
+  ),
+  {
+    id: 'wc-f1-yigim',
+    farmId: 'f1',
+    name: 'Yığım fəhləsi',
+    kind: 'DAILY',
+    rate: 2500,
+    rateFemale: 2500,
+    active: false,
+    systemKey: null,
+    schedule: null,
+    updatedAt: SEED_STAMP,
+  },
+];
+
+export const WORKER_CATEGORIES: WorkerCategoryRecord[] = seedWorkerCategories();
+
+/** Back to the seed (mock reset): drops the categories a test or a session added, undoes registry edits. */
+export function resetWorkerCategories() {
+  WORKER_CATEGORIES.splice(0, WORKER_CATEGORIES.length, ...seedWorkerCategories());
+}
 
 /** A stored employee (AN-63 driver fields, AN-245 registry fields): the API row is this plus the derived fields. */
 export type EmployeeRecord = {

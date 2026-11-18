@@ -83,7 +83,7 @@ describe('step 1: nav and route', () => {
     renderApp(productsPath);
     const select = await screen.findByLabelText(t('registry.sectionSelect'));
     expect(
-      [...(select as HTMLSelectElement).options].map((option) => option.value).slice(-7, -1),
+      [...(select as HTMLSelectElement).options].map((option) => option.value).slice(-8, -2),
     ).toEqual(['products', 'varieties', 'tasks', 'units', 'losses', 'materials']);
   });
 });
