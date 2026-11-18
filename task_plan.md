@@ -687,6 +687,27 @@ registry-detail-rp1.md`, `registry-delete-rp2.md`, `registry-allfarms-rp3.md`, l
      RC3 `542e273` + fixes `1253cad` / `e0cdcda`, RC4 `2e2862c`, RC5 `7d79a3e` (RC1-RC5 tests 192/192); owner stopped
      after RC5. Next: diff the answers against the recommendations, fix the differing rows (red / green), then RC6, RC7,
      e2e, group gate(s). Not pushed.
+   - Group RS (registry part 2, audit AR-02 part 2; step 1 by a parallel agent, session 38, 2026-11-18, while RC6 is
+     built in `src/`): İşçilər, Günəmuzd kateqoriyaları, Sistem girişi & Rollar, Tənzimləmələr (maps
+     `wiki/prototype/Registry Staff Logic.md`, `Registry Catalog 2 Logic.md` §2, `Registry Users Logic.md`,
+     `Registry Settings Logic.md`). Cascade rows closed here: audit F-15 (salary card «İşçi əlavə et» and the salary
+     dialog row, `ExpenseCards.tsx`, `SalaryDialog.tsx`) and D-9 (person pickers «+ Yeni işçi əlavə et… (tam forma)»)
+     in RS1b; the plan drawer «+ Yeni işçi/kateqoriya…» in RS2b. Slices, one draft each in `docs/inventory/drafts/`:
+     RS1a staff list / detail / switch / delete `registry-staff-list-rs1a.md` (28 element rows); RS1b staff form + F-15
+     / D-9 `registry-staff-form-rs1b.md` (28); RS2a day-labour categories list `registry-workers-list-rs2a.md` (19); RS2b
+     category form + plan drawer full form `registry-workers-form-rs2b.md` (25); RS3a users + kassa modal + lock
+     delegation `registry-users-rs3a.md` (32, build in two steps: users 23, kassa 9); RS3b role matrix
+     `registry-roles-rs3b.md` (21); RS4a settings sections `registry-settings-rs4a.md` (33); RS4b pay settings + salary
+     start month `registry-settings-pay-rs4b.md` (23). 209 element rows, 229 behaviour rows. Live runs
+     `scripts/parity/s3-rs/` (`rs1-proto.mjs` .. `rs4-proto.mjs`, helpers `rs-h.mjs`, app read-only
+     `rs-app-today.mjs`), outputs `scripts/parity/s3-rs/out/`. Gate name `docs/inventory/gates/registry-staff-settings-rs.md`
+     (or two, per Q300). Backend facts the build rests on: employees CRUD Sahib / Mühasib / Menecer without delete
+     (`3.10-registry.md:50`, owner D26①), six fixed roles and no role editor in MVP-1 (owner Dəq 5 a), invite flow with
+     four user statuses (`3.02-users.md`), settings per orchard (owner §30).
+     Step 1 (inventories + prototype live runs): Status: complete (session 38). Step 2 question file
+     `docs/questions/registry-staff-settings-rs.md` (Q300 split proposal RS-A = RS1a, RS1b, RS2a, RS2b + RS3a kassa /
+     RS-B = RS3a users, RS3b, RS4a, RS4b; Q301 .. Q344; Q278 .. Q299 left free for RC6 / RC7): Status: written, owner
+     answers pending. Step 3 waits for group RC (RC6, RC7, gate) to finish.
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 
