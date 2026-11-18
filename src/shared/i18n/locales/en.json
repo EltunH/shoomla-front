@@ -138,6 +138,7 @@
     "sectionSelect": "Section",
     "groups": {
       "parties": "Parties",
+      "staff": "Staff",
       "catalog": "Catalogue"
     },
     "tabs": {
@@ -299,7 +300,8 @@
         "varieties": "Varieties",
         "tasks": "Operations",
         "materials": "Materials",
-        "categories": "Finance categories"
+        "categories": "Finance categories",
+        "staff": "Staff"
       },
       "newTitle": {
         "units": "New unit",
@@ -309,7 +311,8 @@
         "varieties": "New variety",
         "tasks": "New task type",
         "materials": "New material",
-        "categories": "New finance category"
+        "categories": "New finance category",
+        "staff": "New employee"
       },
       "editTitle": {
         "units": "Edit — unit",
@@ -318,7 +321,8 @@
         "prodcat": "Edit — product category",
         "varieties": "Edit — variety",
         "tasks": "Edit — task type",
-        "materials": "Edit — material"
+        "materials": "Edit — material",
+        "staff": "Edit — employee"
       },
       "impact": {
         "units": "stock lines",
@@ -328,7 +332,8 @@
         "varieties": "planting record(s)",
         "tasks": "work entry",
         "materials": "stock line",
-        "categories": "finance / product record(s)"
+        "categories": "finance / product record(s)",
+        "staff": "work entry"
       },
       "baseHint": {
         "units": "Base record — the name and the short form are fixed by the system.",
@@ -383,7 +388,8 @@
         "varieties": "New variety",
         "tasks": "New operation",
         "materials": "New material",
-        "categories": "New category"
+        "categories": "New category",
+        "staff": "New employee"
       },
       "materials": {
         "columns": {
@@ -646,6 +652,60 @@
         "duplicate": "A task type named «{{name}}» already exists — no new one was created.",
         "renameDuplicate": "A task type with this name already exists — the name was not changed.",
         "unitAdded": "Unit added: {{name}} ({{short}})"
+      },
+      "staff": {
+        "banner": "<strong>Named staff</strong> — monthly salaried people and drivers: salary, pay days, attendance by name. Day labourers are not tracked by name → the <strong>Day-labour categories</strong> tab. The status switch takes a person out of the pickers — history and balance stay.",
+        "columns": {
+          "name": "Full name",
+          "position": "Position",
+          "pay": "Pay",
+          "schedule": "Pay schedule",
+          "kassa": "Cash permission"
+        },
+        "driver": "Driver",
+        "gender": {
+          "MALE": "Male",
+          "FEMALE": "Female"
+        },
+        "pay": {
+          "HOURLY": "{{amount}}/motor-hour",
+          "DAILY": "{{amount}}/day",
+          "MONTHLY": "{{amount}}/month"
+        },
+        "schedule": {
+          "HOURLY": "hourly (from the work entry)",
+          "DAILY": "daily (from the work entry)"
+        },
+        "left": "Left · {{date}}",
+        "kassa": {
+          "none": "No permission",
+          "both": "pays out, takes in",
+          "out": "pays out",
+          "in": "takes in"
+        },
+        "activeHint": "Active — switching off takes them out of the pickers, history and balance stay",
+        "inactiveHint": "Inactive — not shown in the pickers; click → activate",
+        "leave": {
+          "label": "Leaving date — empty = today",
+          "text": "The person stays in the salary list of the month they leave and drops out of the pickers the next day; history and balance stay. Activating them again clears the date.",
+          "error": "The leaving date cannot be after today or before the hire date."
+        },
+        "detail": {
+          "gender": "Gender",
+          "farm": "Orchard",
+          "payday": "Pay days",
+          "schedule": {
+            "HOURLY": "hourly — from the work entry",
+            "DAILY": "daily — from the work entry"
+          },
+          "leftOn": "Leaving date",
+          "leftValue": "{{date}} · not shown in the pickers",
+          "entries": "Work entries",
+          "entryCount": "{{n}} entries",
+          "entriesNone": "no entries",
+          "balance": "Balance",
+          "balanceOwed": "{{amount}} — to pay"
+        }
       }
     }
   },

@@ -12,6 +12,7 @@ import {
   crewRate,
   EMPLOYEES,
   splitEvenly,
+  staffNameOf,
   type StoredWorkEntry,
   entryCrewText,
   TASK_TYPES,
@@ -176,7 +177,7 @@ function attendanceGate(body: z.infer<typeof planBody>, dayOverReason?: string) 
       : missing
         ? {
             kind: 'STAFF' as const,
-            staffName: EMPLOYEES.find((person) => person.id === missing)?.name ?? '',
+            staffName: staffNameOf(missing) ?? '',
             day: body.businessDate,
           }
         : null;
@@ -428,9 +429,7 @@ function driverPayOf(
 }
 
 const nameOf = (id: string) =>
-  EMPLOYEES.find((item) => item.id === id)?.name ??
-  USERS.find((item) => item.id === id)?.name ??
-  null;
+  staffNameOf(id) ?? USERS.find((item) => item.id === id)?.name ?? null;
 
 /** Piece rate of a task: the plan's own, else the remembered one (AN-53). */
 const pieceRateOf = (body: z.infer<typeof planBody>, taskTypeId: string) =>
@@ -1020,16 +1019,7 @@ export const fieldWorkHandlers = [
     );
   }),
 
-  http.get(`${v1}/employees`, ({ request }) => {
-    const denied = guard(request, READERS);
-    if (denied) return denied;
-    const rows = EMPLOYEES.filter((item) => item.farmId === farmIdOf(request));
-    // Driver rates are money (Q27): masked like the category rates.
-    return paged(
-      seesMoney(request) ? rows : rows.map((item) => ({ ...item, hourRate: null, dayRate: null })),
-      request,
-    );
-  }),
+  // `GET /v1/employees` lives in ./employees (S3 RS1, AN-245): the registry and the pickers read one list.
 
   // Machinery module option lists (W5a / W5b, S12:228): live units and tanks of the farm, no money.
   http.get(`${v1}/machines/options`, ({ request }) => {

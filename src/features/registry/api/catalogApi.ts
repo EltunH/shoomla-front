@@ -1,12 +1,12 @@
 import { useMutation, useQuery, useQueryClient, type QueryKey } from '@tanstack/react-query';
 import { z } from 'zod';
 import { apiCommand, apiRequest } from '@/shared/api';
-import type { CatalogTabSegment } from '@/shared/config/routes';
+import type { RegistryListSegment } from '@/shared/config/routes';
 import { catalogDeleteImpactSchema } from '../schemas';
 import type { CatalogRow, CatalogTab } from '../types';
 
 /** A catalogue list: a tab's, or one a tab owns without a route (`prodcat`: the product categories of the chips). */
-export type CatalogSegment = CatalogTabSegment | 'prodcat';
+export type CatalogSegment = RegistryListSegment | 'prodcat';
 
 export const catalogKeys = {
   all: ['catalog'] as const,

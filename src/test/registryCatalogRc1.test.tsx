@@ -69,6 +69,8 @@ describe('step 1: nav and route', () => {
       'customers',
       'suppliers',
       'landowners',
+      // S3 RS1a: «İşçilər» after the parties (P:7137).
+      'staff',
       'products',
       'varieties',
       'tasks',

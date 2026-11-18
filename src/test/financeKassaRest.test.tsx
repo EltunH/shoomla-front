@@ -35,10 +35,7 @@ const monthsPending = () => {
   return out;
 };
 const monthly = EMPLOYEES.filter(
-  (person) =>
-    person.active &&
-    person.farmId === 'f1' &&
-    (person.payMode === null || person.payMode === 'MONTHLY'),
+  (person) => person.active && person.farmId === 'f1' && person.payMode === 'MONTHLY',
 );
 const daysSince = (iso: string) =>
   Math.round((Date.parse(todayIso()) - Date.parse(iso)) / 86_400_000);

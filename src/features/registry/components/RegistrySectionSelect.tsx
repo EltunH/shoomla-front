@@ -4,8 +4,10 @@ import {
   CATALOG_TABS,
   PARTY_TABS,
   ROUTES,
+  STAFF_TABS,
   type CatalogTabSegment,
   type PartyTabSegment,
+  type RegistryListSegment,
 } from '@/shared/config/routes';
 import { Select } from '@/shared/ui';
 
@@ -18,12 +20,13 @@ const phoneRank = (segment: CatalogTabSegment) => PHONE_LAST.indexOf(segment) + 
 
 /**
  * Phone section picker («Bölmə», prototype L2639): label inline left of the select; desktop uses the sidebar. Options in
- * the prototype `registryTabs` order (P:7136-7139, owner Q199 a, planned): the parties, then the catalogue tabs.
+ * the prototype `registryTabs` order (P:7136-7139, owner Q199 a, planned): the parties, «İşçilər», then the catalogue
+ * tabs.
  */
 export function RegistrySectionSelect({
   segment,
 }: {
-  segment: PartyTabSegment | CatalogTabSegment;
+  segment: PartyTabSegment | RegistryListSegment;
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -31,6 +34,10 @@ export function RegistrySectionSelect({
     ...PARTY_TABS.map((tab) => ({
       segment: tab.segment,
       label: t(`registry.tabs.${tab.type}`),
+    })),
+    ...STAFF_TABS.map((tab) => ({
+      segment: tab.segment,
+      label: t(`registry.catalog.tabs.${tab.segment}`),
     })),
     ...CATALOG_TABS.map((tab) => ({
       segment: tab.segment,

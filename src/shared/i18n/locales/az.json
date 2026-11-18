@@ -138,6 +138,7 @@
     "sectionSelect": "Bölmə",
     "groups": {
       "parties": "Tərəflər",
+      "staff": "İşçilər",
       "catalog": "Kataloq"
     },
     "tabs": {
@@ -299,7 +300,8 @@
         "varieties": "Sortlar",
         "tasks": "Əməliyyatlar",
         "materials": "Materiallar",
-        "categories": "Maliyyə kateqoriyaları"
+        "categories": "Maliyyə kateqoriyaları",
+        "staff": "İşçilər"
       },
       "newTitle": {
         "units": "Yeni vahid",
@@ -309,7 +311,8 @@
         "varieties": "Yeni sort",
         "tasks": "Yeni əməliyyat növü",
         "materials": "Yeni material",
-        "categories": "Yeni maliyyə kateqoriyası"
+        "categories": "Yeni maliyyə kateqoriyası",
+        "staff": "Yeni işçi"
       },
       "editTitle": {
         "units": "Redaktə — vahid",
@@ -318,7 +321,8 @@
         "prodcat": "Redaktə — Məhsul kateqoriyası",
         "varieties": "Redaktə — sort",
         "tasks": "Redaktə — əməliyyat növü",
-        "materials": "Redaktə — material"
+        "materials": "Redaktə — material",
+        "staff": "Redaktə — işçi"
       },
       "impact": {
         "units": "anbar sətri",
@@ -328,7 +332,8 @@
         "varieties": "əkmə qeydi",
         "tasks": "iş qeydi",
         "materials": "anbar sətri",
-        "categories": "maliyyə/məhsul qeydi"
+        "categories": "maliyyə/məhsul qeydi",
+        "staff": "iş qeydi"
       },
       "baseHint": {
         "units": "Baza qeydidir — ad və qısaltma sistemə bağlıdır.",
@@ -383,7 +388,8 @@
         "varieties": "Yeni sort",
         "tasks": "Yeni əməliyyat",
         "materials": "Yeni material",
-        "categories": "Yeni kateqoriya"
+        "categories": "Yeni kateqoriya",
+        "staff": "Yeni işçi"
       },
       "materials": {
         "columns": {
@@ -646,6 +652,60 @@
         "duplicate": "«{{name}}» adlı əməliyyat növü artıq var — yenisi yaradılmadı.",
         "renameDuplicate": "Bu adda əməliyyat növü artıq var — ad dəyişilmədi.",
         "unitAdded": "Vahid əlavə olundu: {{name}} ({{short}})"
+      },
+      "staff": {
+        "banner": "<strong>Adlı heyət</strong> — aylıq maaşlılar və sürücülər: maaş, ödəniş günləri, adbaad davamiyyət. Günəmuzd gələnlər ada görə izlənmir → <strong>Günəmuzd kateqoriyaları</strong> tabı. Status açarı işçini seçim siyahılarından çıxarır — tarixçə və balans qalır.",
+        "columns": {
+          "name": "Ad Soyad",
+          "position": "Vəzifə",
+          "pay": "Ödəniş",
+          "schedule": "Ödəniş qrafiki",
+          "kassa": "Kassa icazəsi"
+        },
+        "driver": "Sürücü",
+        "gender": {
+          "MALE": "Kişi",
+          "FEMALE": "Qadın"
+        },
+        "pay": {
+          "HOURLY": "{{amount}}/motor-saat",
+          "DAILY": "{{amount}}/gün",
+          "MONTHLY": "{{amount}}/ay"
+        },
+        "schedule": {
+          "HOURLY": "saatlıq (iş qeydindən)",
+          "DAILY": "günəmuzd (iş qeydindən)"
+        },
+        "left": "İşdən çıxıb · {{date}}",
+        "kassa": {
+          "none": "İcazə yoxdur",
+          "both": "verir, qəbul edir",
+          "out": "verir",
+          "in": "qəbul edir"
+        },
+        "activeHint": "Aktivdir — söndürsən seçimlərdən çıxar, tarixçə və balans qalar",
+        "inactiveHint": "Deaktivdir — seçim siyahılarında görünmür; klik → aktivləşdir",
+        "leave": {
+          "label": "İşdən çıxma tarixi — boş = bu gün",
+          "text": "İşçi çıxdığı ay maaş siyahısında qalır, ertəsi gündən seçimlərdə görünmür; tarixçə və balans qalır. Yenidən aktiv etsəniz tarix silinir.",
+          "error": "İşdən çıxma tarixi bu gündən sonra və ya işə girişdən əvvəl ola bilməz."
+        },
+        "detail": {
+          "gender": "Cinsiyyət",
+          "farm": "Bağ",
+          "payday": "Ödəniş günləri",
+          "schedule": {
+            "HOURLY": "saatlıq — iş qeydindən",
+            "DAILY": "günəmuzd — iş qeydindən"
+          },
+          "leftOn": "İşdən çıxma tarixi",
+          "leftValue": "{{date}} · seçimlərdə görünmür",
+          "entries": "İş qeydləri",
+          "entryCount": "{{n}} qeyd",
+          "entriesNone": "qeyd yoxdur",
+          "balance": "Balans",
+          "balanceOwed": "{{amount}} — veriləcək"
+        }
       }
     }
   },

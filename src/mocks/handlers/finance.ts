@@ -16,9 +16,16 @@ import {
 import { env } from '@/shared/config/env';
 import { formatMoney, formatOrdinalAz } from '@/shared/lib/format';
 import { nextFinanceDocNo } from '../financeDocNo';
-import { db, type FieldMaterial } from '../db';
+import { db, isLive, type FieldMaterial } from '../db';
 import type { StorageLot } from '../finance';
-import { crewText, EMPLOYEES, TASK_TYPES, WORKER_CATEGORIES } from '../fieldWork';
+import {
+  crewText,
+  EMPLOYEES,
+  staffName,
+  staffNameOf,
+  TASK_TYPES,
+  WORKER_CATEGORIES,
+} from '../fieldWork';
 import { toRowRanges } from '@/features/field-work';
 import { todayIso } from '@/features/plantings';
 import {
@@ -58,9 +65,7 @@ const params = (request: Request) => new URL(request.url).searchParams;
 const farmName = (farmId: string | null) => FARMS.find((farm) => farm.id === farmId)?.name ?? '';
 // An employee, or a system user picked as «(siz)» in the person lists (P:15408-15416; driver gate G-9).
 const personName = (id: string | null) =>
-  EMPLOYEES.find((person) => person.id === id)?.name ??
-  USERS.find((user) => user.id === id)?.name ??
-  null;
+  staffNameOf(id) ?? USERS.find((user) => user.id === id)?.name ?? null;
 const partyName = (id: string | null) => db.parties.find((party) => party.id === id)?.name ?? null;
 /** A receipt's payee: the registry party, or the worker category of a wage payment. */
 const payeeName = (payment: Pick<Payment, 'partyId' | 'partyKind'>) =>
@@ -2418,14 +2423,18 @@ function forecastFigures(
   };
 }
 
-/** (mock) The card salary: the employee registry has no such field yet. */
-const CARD_SALARY = 80_000;
-const salaryStaff = (farmIds: string[]) =>
+/**
+ * The month's monthly staff (AN-126, AN-245): the registry's salary and pay day; a leaver stays up to the month of
+ * the leave day (owner §34 Q8, P:7913-7914), a person hired later is not in it yet (AN-109).
+ */
+const salaryStaff = (farmIds: string[], month: string) =>
   EMPLOYEES.filter(
     (person) =>
-      person.active &&
+      isLive(person) &&
       farmIds.includes(person.farmId) &&
-      (person.payMode === null || person.payMode === 'MONTHLY'),
+      person.payMode === 'MONTHLY' &&
+      (person.active || (person.leftOn ?? '').slice(0, 7) >= month) &&
+      (person.hiredOn ?? '').slice(0, 7) <= month,
   );
 const isSalaryOf = (item: FinanceEvent, personId: string) =>
   item.docNo.startsWith('MW-') && item.status !== 'VOID' && item.partyId === personId;
@@ -2475,19 +2484,19 @@ function salaryGroups(farmIds: string[]) {
 function salaryRows(farmIds: string[], month: string) {
   const balances = balanceRows(farmIds);
   const records = expenseRows(farmIds);
-  return salaryStaff(farmIds).map((person) => {
+  return salaryStaff(farmIds, month).map((person) => {
     const events = db.financeEvents.filter((item) => isSalaryOf(item, person.id));
     const event = events.find((item) => item.note?.startsWith(month));
     const row = records.find((item) => item.id === event?.id);
     const balance = balances.find((item) => item.partyId === person.id)?.amount ?? 0;
     return {
       employeeId: person.id,
-      name: person.name,
+      name: staffName(person),
       position: person.position,
-      payday: null,
+      payday: person.payday,
       farmId: person.farmId,
       farmName: farmName(person.farmId),
-      cardSalary: CARD_SALARY,
+      cardSalary: person.salary ?? 0,
       advance: Math.max(0, balance),
       record:
         event && row
@@ -2495,7 +2504,7 @@ function salaryRows(farmIds: string[], month: string) {
               eventId: event.id,
               docNo: event.docNo,
               amount: event.amount,
-              cardAmount: event.amount === CARD_SALARY ? null : CARD_SALARY,
+              cardAmount: event.amount === person.salary ? null : person.salary,
               reason: event.lateReason,
               state: row.state,
               remaining: row.remaining,
@@ -2566,6 +2575,13 @@ function salaryPreview(farmIds: string[], data: z.infer<typeof salaryPreviewBody
   };
 }
 
+/**
+ * An employee's balance in their orchard (`employee_balances`, 3.10-registry.md:158; AN-245): negative = the orchard
+ * owes them (salary «veriləcək»), positive = an advance they hold; 0 until the first salary record.
+ */
+export const employeeBalance = (person: { id: string; farmId: string }) =>
+  balanceRows([person.farmId]).find((row) => row.partyId === person.id)?.amount ?? 0;
+
 /** The employee as a ledger party. The registry has no such type: the cast stays in the mock (AN-126). */
 function ensureEmployeeParty(person: (typeof EMPLOYEES)[number]) {
   if (db.parties.some((item) => item.id === person.id)) return;
@@ -2576,7 +2592,7 @@ function ensureEmployeeParty(person: (typeof EMPLOYEES)[number]) {
       id: person.id,
       farmId: person.farmId,
       type: 'EMPLOYEE' as Party['type'],
-      name: person.name,
+      name: staffName(person),
       legalForm: null,
       category: null,
       phone: null,
@@ -4471,7 +4487,7 @@ export const financeHandlers = [
     if (!scoped) return outOfScope();
     const month = params(request).get('month') ?? todayIso().slice(0, 7);
     const farmIds = scoped.map((farm) => farm.id);
-    const staff = salaryStaff(farmIds);
+    const staff = salaryStaff(farmIds, month);
     const rows = salaryRows(farmIds, month);
     const calculated = rows.filter((row) => row.record).length;
     return ok({

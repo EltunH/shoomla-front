@@ -55,9 +55,16 @@ export const CATALOG_TABS = [
 ] as const;
 export type CatalogTabSegment = (typeof CATALOG_TABS)[number]['segment'];
 
+// Registry «İşçilər» group (P:8613, owner Q198 a: only built tabs): the named staff; «Günəmuzd kateqoriyaları» joins
+// with RS2a. The tabs run on the catalogue frame.
+export const STAFF_TABS = [{ segment: 'staff' }] as const;
+export type StaffTabSegment = (typeof STAFF_TABS)[number]['segment'];
+/** A Registry tab on the catalogue frame. */
+export type RegistryListSegment = CatalogTabSegment | StaffTabSegment;
+
 export const ROUTES = {
   login: '/login',
   forgotPassword: '/forgot-password',
-  registryTab: (tab: PartyTabSegment | CatalogTabSegment) => `${MODULE_PATHS.registry}/${tab}`,
+  registryTab: (tab: PartyTabSegment | RegistryListSegment) => `${MODULE_PATHS.registry}/${tab}`,
   parcel: (parcelId: string) => `${MODULE_PATHS.orchards}/${encodeURIComponent(parcelId)}`,
 } as const;

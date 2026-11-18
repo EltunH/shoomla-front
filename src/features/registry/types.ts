@@ -3,7 +3,7 @@ import type { TFunction } from 'i18next';
 import type { ComponentType } from 'react';
 import type { z } from 'zod';
 import type { TermVars } from '@/features/farm-scope';
-import type { CatalogTabSegment } from '@/shared/config/routes';
+import type { RegistryListSegment } from '@/shared/config/routes';
 import type { CatalogApi } from './api/catalogApi';
 import type {
   finCategoryKindSchema,
@@ -18,6 +18,7 @@ import type {
   partyTypeSchema,
   productCategorySchema,
   productRowSchema,
+  staffRowSchema,
   taskGroupSchema,
   taskTypeRowSchema,
   unitSchema,
@@ -146,6 +147,31 @@ export type FinCategoryKind = z.infer<typeof finCategoryKindSchema>;
 /** A new finance category belongs to the orchard of the form and its tip (AN-240); a rename sends only the name. */
 export type FinCategoryFields = { farmId: string; kind: FinCategoryKind; name: string };
 
+export type StaffRow = z.infer<typeof staffRowSchema>;
+export type StaffGender = StaffRow['gender'];
+export type StaffPayMode = StaffRow['payMode'];
+
+/**
+ * What the staff form sends (AN-246, AN-248): a new person belongs to the form's orchard; the pay fields of the mode
+ * only (qepik); `isDriver` only on a create (the kind is fixed on an edit, owner Q307 a).
+ */
+export type StaffFields = {
+  farmId: string;
+  name: string;
+  surname: string | null;
+  gender: StaffGender;
+  position: string | null;
+  isDriver: boolean;
+  payMode: StaffPayMode;
+  salary: number | null;
+  payday: string | null;
+  hourRate: number | null;
+  dayRate: number | null;
+  hiredOn: string | null;
+  /** Only with `active: false` (3.10-registry.md:158, owner Q306 b). */
+  leftOn?: string;
+};
+
 /** What every catalogue row has (AN-202): a base row carries its `systemKey` (AN-136); `active` drives the pickers. */
 export type CatalogRow = {
   id: string;
@@ -166,7 +192,7 @@ export type CatalogColumn<R> = { id: string; label: string; text: (row: R) => st
  * the other catalogue tabs (RC2 .. RC7) add their own config. `F` = the fields the tab's form sends.
  */
 export type CatalogTab<R extends CatalogRow, F> = {
-  segment: CatalogTabSegment;
+  segment: RegistryListSegment;
   /** A per-orchard catalogue gets the «Bütün bağlar» banner (P:2682-2687); units are organisation-wide (P:7645). */
   perFarm: boolean;
   /** A base row has the status switch too (losses, P:10048); units' base rows have no status. */
@@ -192,9 +218,21 @@ export type CatalogTab<R extends CatalogRow, F> = {
     id: string;
     label: (t: TFunction) => string;
     Cell: ComponentType<{ row: R; mode: StatusMode }>;
+    /** After the status column (staff «Kassa icazəsi», P:9756); default before it. */
+    afterStatus?: boolean;
+    /** Not for a read role (staff: the reader's four columns, P:9756). */
+    writersOnly?: boolean;
+    /** Its text on the phone card line (staff: the kassa summary, P:10066). */
+    cardText?: (row: R, t: TFunction) => string;
   }[];
   /** A note over the list (tasks: how the norm works, P:2688-2693), after the «Bütün bağlar» banner, every role. */
   Banner?: ComponentType;
+  /**
+   * The tab's own status (staff: the switch asks the leave day, a leaver shows «İşdən çıxıb · {day}», P:10048, owner
+   * Q306 b): `Cell` replaces the frame switch; `text` (or null) is searched, shown by the switch, on the card and in
+   * the text mode instead of «aktiv» / «deaktiv».
+   */
+  status?: { Cell: ComponentType<{ row: R }>; text: (row: R, t: TFunction) => string | null };
   /** The status cell of a row that is never switched off (tasks' system rows, P:9744); none = the switch / text. */
   lockedStatus?: (row: R, t: TFunction) => string | null;
   /** Only the name cell opens the detail (tasks, P:9941); default: every text cell (P:10026-10029). */
@@ -226,5 +264,9 @@ export type CatalogTab<R extends CatalogRow, F> = {
     wide?: boolean;
   };
   /** The add / edit modal; `onDelete` only when opened from the row pencil (P:9725, P:16758). */
-  Form: ComponentType<{ row: R | null; onClose: () => void; onDelete?: (row: R) => void }>;
+  Form: ComponentType<{
+    row: R | null;
+    onClose: () => void;
+    onDelete?: ((row: R) => void) | undefined;
+  }>;
 };

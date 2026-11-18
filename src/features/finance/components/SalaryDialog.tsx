@@ -324,10 +324,9 @@ export function SalaryDialog({
             {(control) => (
               <SearchSelect
                 {...control}
-                options={(employees.data ?? []).map((item) => ({
-                  value: item.id,
-                  label: item.name,
-                }))}
+                options={(employees.data ?? [])
+                  .filter((item) => item.active)
+                  .map((item) => ({ value: item.id, label: item.name }))}
                 value={assignedById}
                 onChange={setAssignedById}
                 placeholder={t('finance.salary.personSearch')}
@@ -341,7 +340,7 @@ export function SalaryDialog({
                 <SearchSelect
                   {...control}
                   options={(employees.data ?? [])
-                    .filter((item) => item.canPayOut !== false)
+                    .filter((item) => item.active && item.canPayOut !== false)
                     .map((item) => ({ value: item.id, label: item.name }))}
                   value={executedById}
                   onChange={setExecutedById}

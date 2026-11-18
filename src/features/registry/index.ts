@@ -21,6 +21,7 @@ export {
   lossesTab,
   materialsTab,
   productsTab,
+  staffTab,
   tasksTab,
   unitsTab,
   varietiesTab,

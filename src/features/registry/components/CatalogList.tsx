@@ -75,15 +75,25 @@ export function CatalogList<R extends CatalogRow, F>({
   const hasStatus = (row: R) => row.systemKey === null || tab.baseSwitch;
   // A system row says why it has no switch, to every role (tasks' «sistem qeydi — söndürülmür», P:9744).
   const lockedText = (row: R) => (statusMode === 'none' ? null : tab.lockedStatus?.(row, t));
+  // A tab's own status text (staff: «İşdən çıxıb · {day}», P:10048) is searched and shown in every mode but a read
+  // role's; the text mode says «aktiv» / «deaktiv» otherwise.
+  const ownStatus = (row: R) => (statusMode === 'none' ? null : (tab.status?.text(row, t) ?? null));
   const statusText = (row: R) =>
     lockedText(row) ??
-    (statusMode !== 'text' || !hasStatus(row)
+    (statusMode === 'none' || !hasStatus(row)
       ? ''
-      : t(
-          row.active
-            ? 'registry.catalog.statusText.active'
-            : 'registry.catalog.statusText.inactive',
-        ));
+      : (ownStatus(row) ??
+        (statusMode === 'text'
+          ? t(
+              row.active
+                ? 'registry.catalog.statusText.active'
+                : 'registry.catalog.statusText.inactive',
+            )
+          : '')));
+  // A writers-only cell (staff «Kassa icazəsi») is not a read role's column (P:9756); some sit after the status.
+  const shownCells = (tab.cells ?? []).filter((cell) => !cell.writersOnly || cellMode !== 'none');
+  const cellsBefore = shownCells.filter((cell) => !cell.afterStatus);
+  const cellsAfter = shownCells.filter((cell) => cell.afterStatus);
   const cellsOf = (row: R) => columns.map((column) => truncate(column.text(row)));
   const needle = search.trim().toLowerCase();
   const kept = filter ? query.data.filter(filter) : query.data;
@@ -124,6 +134,9 @@ export function CatalogList<R extends CatalogRow, F>({
   }
 
   const hasSwitch = (row: R) => statusMode === 'switch' && hasStatus(row) && !lockedText(row);
+  // The tab's own switch (staff: it asks the leave day and shows it), else the frame one.
+  const statusSwitch = (row: R) =>
+    tab.status ? <tab.status.Cell row={row} /> : <CatalogActiveSwitch tab={tab} row={row} />;
   // The pencil is a user row's only (P:10049), a base row's too where the tab edits it (varieties, P:9730).
   const isWritable = (row: R) =>
     statusMode === 'switch' && (row.systemKey === null || tab.baseEdit === true);
@@ -156,8 +169,9 @@ export function CatalogList<R extends CatalogRow, F>({
       <TableHead>
         <tr>
           {columns.map((column) => head(column.id, column.label))}
-          {tab.cells?.map((cell) => head(cell.id, cell.label(t)))}
+          {cellsBefore.map((cell) => head(cell.id, cell.label(t)))}
           {statusMode !== 'none' && head('status', t('registry.columns.status'))}
+          {cellsAfter.map((cell) => head(cell.id, cell.label(t)))}
           {statusMode === 'switch' && (
             // `relative`: the sr-only label stays inside the sideways scroller on a phone (tasks, P:10066).
             <Th className="relative">
@@ -188,17 +202,20 @@ export function CatalogList<R extends CatalogRow, F>({
                 <Td key={columns[index]?.id}>{text}</Td>
               ),
             )}
-            {tab.cells?.map((cell) => (
+            {cellsBefore.map((cell) => (
               <Td key={cell.id}>
                 <cell.Cell row={row} mode={cellMode} />
               </Td>
             ))}
             {statusMode === 'text' && <Td>{statusText(row)}</Td>}
             {statusMode === 'switch' && (
-              <Td>
-                {hasSwitch(row) ? <CatalogActiveSwitch tab={tab} row={row} /> : lockedText(row)}
-              </Td>
+              <Td>{hasSwitch(row) ? statusSwitch(row) : lockedText(row)}</Td>
             )}
+            {cellsAfter.map((cell) => (
+              <Td key={cell.id}>
+                <cell.Cell row={row} mode={cellMode} />
+              </Td>
+            ))}
             {statusMode === 'switch' && (
               <Td>
                 {isWritable(row) && (
@@ -229,8 +246,14 @@ export function CatalogList<R extends CatalogRow, F>({
         <ul aria-label={t('registry.catalog.cardsLabel')} className="flex flex-col gap-2 p-[10px]">
           {rows.map((row) => {
             const [name = '', ...rest] = cellsOf(row);
-            // A system row's card adds its lock text to the line, the pill stays (fin categories, live 390).
-            const details = cardLine([...rest, lockedText(row) ?? null]);
+            // A system row's card adds its lock text to the line, the pill stays (fin categories, live 390); a
+            // tab's own status text when no switch shows it (staff leaver, P:10066), and the cells' card texts.
+            const details = cardLine([
+              ...rest,
+              lockedText(row) ?? null,
+              hasSwitch(row) ? null : ownStatus(row),
+              ...shownCells.map((cell) => cell.cardText?.(row, t) ?? null),
+            ]);
             return (
               <li
                 key={row.id}
@@ -256,7 +279,7 @@ export function CatalogList<R extends CatalogRow, F>({
                   >
                     {t(row.active ? 'common.status.active' : 'common.status.inactive')}
                   </span>
-                  {hasSwitch(row) && <CatalogActiveSwitch tab={tab} row={row} />}
+                  {hasSwitch(row) && statusSwitch(row)}
                   {isWritable(row) && (
                     <Button
                       variant="secondary"

@@ -5,7 +5,7 @@ import { addDaysIso, todayIso } from '@/features/field-work/format';
 import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { db } from '@/mocks/db';
-import { EMPLOYEES, WORKER_CATEGORIES } from '@/mocks/fieldWork';
+import { EMPLOYEES, staffName, WORKER_CATEGORIES } from '@/mocks/fieldWork';
 import { FARM_SETTINGS } from '@/mocks/fixtures';
 import { ok } from '@/mocks/respond';
 import { env } from '@/shared/config/env';
@@ -511,8 +511,8 @@ test('FW-01b round 1: the merged day row and the day-wage card are sorted by the
   const dayCard = (
     await screen.findByRole('heading', { name: t('fieldWork.attendance.dayTitle') })
   ).closest('section')!;
-  const staff = EMPLOYEES.filter((person) => ['f1', 'f2'].includes(person.farmId))
-    .map((person) => person.name)
+  const staff = EMPLOYEES.filter((person) => ['f1', 'f2'].includes(person.farmId) && person.active)
+    .map(staffName)
     .sort();
   const crews = ['Alətli işçi', 'Göylərdən', 'Həmyəlidən gələnlər', 'Qonaqkənddən']
     .map((name) => t('fieldWork.attendance.crewCount', { name: `${name} — kişi`, count: 40 }))

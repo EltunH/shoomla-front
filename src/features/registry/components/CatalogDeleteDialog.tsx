@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Trans, useTranslation } from 'react-i18next';
 import { termVars, useTerm } from '@/features/farm-scope';
 import { errorMessageKey } from '@/shared/api';
-import { formatQuantity } from '@/shared/lib/format';
+import { formatMoney, formatQuantity } from '@/shared/lib/format';
 import { Callout, ConfirmDialog, ErrorState, Skeleton, toast } from '@/shared/ui';
 import { catalogKeys, useDeleteCatalogRow, type CatalogSource } from '../api/catalogApi';
 import type { CatalogRow } from '../types';
@@ -74,13 +74,21 @@ export function CatalogDeleteDialog<R extends CatalogRow, F>({
         <Skeleton className="h-5" />
       ) : blocked ? (
         <Callout tone="danger" className="leading-[1.55]">
-          {/* Only a material blocks (B3: an open balance; 3.07-materials.md:34, AN-236): its stock left names the
-          quantity (P:9693, owner Q258 a), else a seedling in a live planting. */}
-          {impact.data.stock
-            ? t('registry.catalog.blocked.materialStock', {
-                qty: formatQuantity(impact.data.stock.milli, impact.data.stock.unit),
-              })
-            : t('registry.catalog.blocked.materialSeedling')}
+          {/* B3 open balance: an employee's money (P:4118, 3.10-registry.md:158, AN-249) names the amount; a material
+          its stock left (3.07-materials.md:34, AN-236, P:9693, owner Q258 a), else a seedling in a live planting. */}
+          {impact.data.balance ? (
+            <Trans
+              i18nKey="registry.delete.blocked"
+              values={{ amount: formatMoney(impact.data.balance) }}
+              components={{ strong: <strong /> }}
+            />
+          ) : impact.data.stock ? (
+            t('registry.catalog.blocked.materialStock', {
+              qty: formatQuantity(impact.data.stock.milli, impact.data.stock.unit),
+            })
+          ) : (
+            t('registry.catalog.blocked.materialSeedling')
+          )}
         </Callout>
       ) : linked > 0 ? (
         <Callout tone="warning" iconClassName="text-warning-accent" className="leading-[1.55]">

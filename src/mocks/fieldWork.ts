@@ -1,4 +1,4 @@
-import type { Employee, TaskType, WorkEntry, WorkerCategory } from '@/features/field-work';
+import type { TaskType, WorkEntry, WorkerCategory } from '@/features/field-work';
 import { MACHINES } from './machinery';
 
 // Field-work catalogues, journal seed and the backend's computations (wage split, norm median), reproduced for the
@@ -128,83 +128,176 @@ export const WORKER_CATEGORIES: WorkerCategory[] = FARMS.flatMap((farmId) =>
   })),
 );
 
-const notDriver = { isDriver: false, payMode: null, hourRate: null, dayRate: null } as const;
+/** A stored employee (AN-63 driver fields, AN-245 registry fields): the API row is this plus the derived fields. */
+export type EmployeeRecord = {
+  id: string;
+  farmId: string;
+  /** The first name; `surname` apart, like the backend entity (3.10-registry.md:27). */
+  name: string;
+  surname: string | null;
+  gender: 'MALE' | 'FEMALE';
+  position: string | null;
+  isDriver: boolean;
+  payMode: 'MONTHLY' | 'HOURLY' | 'DAILY';
+  /** Qepik a month (monthly pay), per motor-hour (HOURLY), per day (DAILY); null when not that mode. */
+  salary: number | null;
+  payday: string | null;
+  hourRate: number | null;
+  dayRate: number | null;
+  hiredOn: string | null;
+  /** Set only on a switched-off row (3.10-registry.md:158, owner Q306 b). */
+  leftOn: string | null;
+  active: boolean;
+  canPayOut?: boolean;
+  canReceive?: boolean;
+  updatedAt: string;
+};
+
+const SEEDED = '2026-10-01T08:00:00.000Z';
+const monthly = {
+  isDriver: false,
+  payMode: 'MONTHLY',
+  salary: 80_000,
+  payday: '1-5',
+  hourRate: null,
+  dayRate: null,
+  hiredOn: null,
+  leftOn: null,
+  updatedAt: SEEDED,
+} as const;
+const driver = {
+  isDriver: true,
+  position: null,
+  salary: null,
+  payday: null,
+  hiredOn: null,
+  leftOn: null,
+} as const;
 
 // Monthly staff (prototype seed names P:8001-8002) and the drivers (registry form P:16165-16174, FIELD_WORK_SPEC
 // 11.6): f1 «Elnur Məmmədov» 8 ₼ per motor-hour drives the MTZ-82; (mock) a day-wage driver on f1 and a monthly one
 // on f2. Driver fields are AN-63. (mock) The drivers on f1 may not pay out of the kassa (R-53, AN-91); only the two
-// brigadiers may take money in (R-53 «in», AN-116; the prototype lists one receiver per orchard, P:15428).
-export const EMPLOYEES: Employee[] = [
-  {
-    id: 'emp-f1-1',
-    farmId: 'f1',
-    name: 'Elşən Quliyev',
-    position: 'Briqadir',
-    active: true,
-    ...notDriver,
-    canPayOut: true,
-    canReceive: true,
-  },
-  {
-    id: 'emp-f1-2',
-    farmId: 'f1',
-    name: 'Rauf Hüseynov',
-    position: 'Bağban',
-    active: true,
-    ...notDriver,
-    canPayOut: true,
-    canReceive: false,
-  },
-  {
-    id: 'emp-f1-3',
-    farmId: 'f1',
-    name: 'Elnur Məmmədov',
-    position: 'Sürücü',
-    active: true,
-    isDriver: true,
-    payMode: 'HOURLY',
-    hourRate: 800,
-    dayRate: null,
-    canPayOut: false,
-    canReceive: false,
-  },
-  {
-    id: 'emp-f1-4',
-    farmId: 'f1',
-    name: 'Kamran Əliyev',
-    position: 'Sürücü',
-    active: true,
-    isDriver: true,
-    payMode: 'DAILY',
-    hourRate: null,
-    dayRate: 4000,
-    canPayOut: false,
-    canReceive: false,
-  },
-  {
-    id: 'emp-f2-1',
-    farmId: 'f2',
-    name: 'Vasif Məmmədov',
-    position: 'Briqadir',
-    active: true,
-    ...notDriver,
-    canPayOut: true,
-    canReceive: true,
-  },
-  {
-    id: 'emp-f2-2',
-    farmId: 'f2',
-    name: 'Tural Həsənov',
-    position: 'Sürücü',
-    active: true,
-    isDriver: true,
-    payMode: 'MONTHLY',
-    hourRate: null,
-    dayRate: null,
-    canPayOut: true,
-    canReceive: false,
-  },
-];
+// brigadiers may take money in (R-53 «in», AN-116; the prototype lists one receiver per orchard, P:15428). (mock, S3
+// RS1) «Nərmin Testova» left Şamaxı on 17.10 (the owner data's QA-Nərmin, live L-3): switched off with her day.
+function seedEmployees(): EmployeeRecord[] {
+  return [
+    {
+      id: 'emp-f1-1',
+      farmId: 'f1',
+      name: 'Elşən',
+      surname: 'Quliyev',
+      gender: 'MALE',
+      position: 'Briqadir',
+      active: true,
+      ...monthly,
+      canPayOut: true,
+      canReceive: true,
+    },
+    {
+      id: 'emp-f1-2',
+      farmId: 'f1',
+      name: 'Rauf',
+      surname: 'Hüseynov',
+      gender: 'MALE',
+      position: 'Bağban',
+      active: true,
+      ...monthly,
+      canPayOut: true,
+      canReceive: false,
+    },
+    {
+      id: 'emp-f1-3',
+      farmId: 'f1',
+      name: 'Elnur',
+      surname: 'Məmmədov',
+      gender: 'MALE',
+      active: true,
+      ...driver,
+      payMode: 'HOURLY',
+      hourRate: 800,
+      dayRate: null,
+      canPayOut: false,
+      canReceive: false,
+      updatedAt: SEEDED,
+    },
+    {
+      id: 'emp-f1-4',
+      farmId: 'f1',
+      name: 'Kamran',
+      surname: 'Əliyev',
+      gender: 'MALE',
+      active: true,
+      ...driver,
+      payMode: 'DAILY',
+      hourRate: null,
+      dayRate: 4000,
+      canPayOut: false,
+      canReceive: false,
+      updatedAt: SEEDED,
+    },
+    {
+      id: 'emp-f2-1',
+      farmId: 'f2',
+      name: 'Vasif',
+      surname: 'Məmmədov',
+      gender: 'MALE',
+      position: 'Briqadir',
+      active: true,
+      ...monthly,
+      canPayOut: true,
+      canReceive: true,
+    },
+    {
+      id: 'emp-f2-2',
+      farmId: 'f2',
+      name: 'Tural',
+      surname: 'Həsənov',
+      gender: 'MALE',
+      active: true,
+      ...driver,
+      payMode: 'MONTHLY',
+      salary: 80_000,
+      payday: '1-5',
+      hourRate: null,
+      dayRate: null,
+      canPayOut: true,
+      canReceive: false,
+      updatedAt: SEEDED,
+    },
+    {
+      id: 'emp-f2-3',
+      farmId: 'f2',
+      name: 'Nərmin',
+      surname: 'Testova',
+      gender: 'FEMALE',
+      position: null,
+      ...monthly,
+      salary: 50_000,
+      payday: '5',
+      active: false,
+      leftOn: '2026-10-17',
+      canPayOut: false,
+      canReceive: false,
+    },
+  ];
+}
+
+export const EMPLOYEES: EmployeeRecord[] = seedEmployees();
+
+/** Back to the seed (mock reset): drops the staff a test or a session added, undoes registry edits. */
+export function resetEmployees() {
+  EMPLOYEES.splice(0, EMPLOYEES.length, ...seedEmployees());
+}
+
+/** «{name} {surname}» (P:9776): the full name every reader shows. */
+export const staffName = (person: Pick<EmployeeRecord, 'name' | 'surname'>) =>
+  [person.name, person.surname].filter(Boolean).join(' ');
+
+/** The full name of the person with this id, soft-deleted ones too; null for no such person. */
+export function staffNameOf(id: string | null | undefined) {
+  const person = EMPLOYEES.find((item) => item.id === id);
+  return person ? staffName(person) : null;
+}
 
 const task = (farmId: string, key: string) => `tt-${farmId}-${key}`;
 const category = (farmId: string, key: string) => `wc-${farmId}-${key}`;
@@ -252,7 +345,10 @@ export const crewText = (entry: CrewOf) => {
       ...entry.crew.map(
         (line) => WORKER_CATEGORIES.find((item) => item.id === line.categoryId)?.name ?? 'İşçi',
       ),
-      ...entry.staffIds.flatMap((id) => EMPLOYEES.find((person) => person.id === id)?.name ?? []),
+      ...entry.staffIds.flatMap((id) => {
+        const person = EMPLOYEES.find((item) => item.id === id);
+        return person ? [staffName(person)] : [];
+      }),
     ]),
   ];
   const total = entry.crew.reduce((sum, line) => sum + line.headcount, 0) + entry.staffIds.length;
@@ -313,8 +409,7 @@ type EntrySeed = {
 
 const machineName = (id: string | undefined) =>
   MACHINES.find((item) => item.id === id)?.name ?? null;
-const employeeName = (id: string | undefined) =>
-  EMPLOYEES.find((item) => item.id === id)?.name ?? null;
+const employeeName = (id: string | undefined) => staffNameOf(id);
 
 /** The morning planner of a farm's seed lines: the f1 Operator, else the Sahib (owner data: «Elçin Şəfa», data-scan). */
 const PLANNER: Record<string, string> = { f1: 'Rəşad Hüseynov', f2: 'Elçin Şəfa' };

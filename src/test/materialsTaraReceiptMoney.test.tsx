@@ -4,7 +4,7 @@ import i18n from 'i18next';
 import { taraApi } from '@/features/materials/api/taraApi';
 import { todayIso } from '@/features/plantings';
 import { db } from '@/mocks/db';
-import { EMPLOYEES } from '@/mocks/fieldWork';
+import { EMPLOYEES, staffName } from '@/mocks/fieldWork';
 import { nextFinanceDocNo } from '@/mocks/financeDocNo';
 import { taraCalc } from '@/mocks/tara';
 import { MODULE_PATHS } from '@/shared/config/routes';
@@ -148,12 +148,12 @@ test('I-4, I-7, I-8: supplier, «Tapşırıq verən» and «Ödəyən» lists wi
   ]);
   const people = EMPLOYEES.filter((person) => person.farmId === 'f1' && person.active);
   expect(await options(user, form, /^Tapşırıq verən/)).toEqual([
-    ...people.map((person) => person.name),
+    ...people.map(staffName),
     // the worker form lives in the registry, not built: «Tezliklə», as in the finance forms
     '+ Yeni işçi əlavə et… (tam forma) Tezliklə',
   ]);
   expect(await options(user, form, /^Ödəyən/)).toEqual([
-    ...people.filter((person) => person.canPayOut !== false).map((person) => person.name),
+    ...people.filter((person) => person.canPayOut !== false).map(staffName),
     // the worker form lives in the registry, not built: «Tezliklə», as in the finance forms
     '+ Yeni işçi əlavə et… (tam forma) Tezliklə',
   ]);
@@ -192,8 +192,8 @@ test('I-10: alış with money: the receipt and a Sərmayə record, «TA-035 yaz�
     amount: 600,
     payment: 'PAID',
     partyId: 'pty-c-01',
-    assignedById: EMPLOYEES.find((person) => person.name === 'Elşən Quliyev')!.id,
-    paidById: EMPLOYEES.find((person) => person.name === 'Rauf Hüseynov')!.id,
+    assignedById: EMPLOYEES.find((person) => staffName(person) === 'Elşən Quliyev')!.id,
+    paidById: EMPLOYEES.find((person) => staffName(person) === 'Rauf Hüseynov')!.id,
     note: 'Tara alışı — 2 ədəd (TA-035)',
   });
 });

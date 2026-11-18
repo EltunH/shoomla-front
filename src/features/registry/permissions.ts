@@ -18,10 +18,10 @@ const CATALOG_WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
 const CATALOG_DELETERS: readonly Role[] = ['OWNER'];
 
 /**
- * «Maliyyə kateqoriyaları» follows the parties' rights (vault 3.10-registry.md:60, footnote ³ :69, owner D26①): the
- * Accountant creates, edits and deletes too (Q268 a).
+ * «Maliyyə kateqoriyaları» and «İşçilər» follow the parties' rights (vault 3.10-registry.md:60, :50, footnote ³ :69,
+ * owner D26①): the Accountant creates, edits and deletes too (Q268 a, Q301 a), the Manager without delete.
  */
 export function catalogPermissions(role: Role, segment?: CatalogSegment) {
-  if (segment === 'categories') return partyPermissions(role);
+  if (segment === 'categories' || segment === 'staff') return partyPermissions(role);
   return { canWrite: CATALOG_WRITERS.includes(role), canDelete: CATALOG_DELETERS.includes(role) };
 }

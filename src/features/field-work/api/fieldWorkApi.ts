@@ -99,8 +99,10 @@ export const fieldWorkApi = {
     apiAllPages('/task-types', taskTypeSchema, { farmId, includeDeleted: 'true' }, signal),
   workerCategories: (farmId: string, signal?: AbortSignal) =>
     apiAllPages('/worker-categories', workerCategorySchema, { farmId }, signal),
+  // With the soft-deleted staff (switched off): old lines and records keep their names (S3 RS1, B3); pickers read
+  // `active`.
   employees: (farmId: string, signal?: AbortSignal) =>
-    apiAllPages('/employees', employeeSchema, { farmId }, signal),
+    apiAllPages('/employees', employeeSchema, { farmId, includeDeleted: 'true' }, signal),
   /** Batches in stock (PLAN-materials M-k); `state` is an (inferred) parameter name (3.07 table). */
   stockBatches: (farmId: string, signal?: AbortSignal) =>
     apiAllPages('/materials/batches', stockBatchSchema, { farmId, state: 'IN_STOCK' }, signal),

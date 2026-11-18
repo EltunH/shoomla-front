@@ -1,0 +1,310 @@
+import { http } from 'msw';
+import { z } from 'zod';
+import type { Role } from '@/features/auth';
+import { todayIso } from '@/features/plantings';
+import { env } from '@/shared/config/env';
+import { db, isLive, listed, softDelete } from '../db';
+import { EMPLOYEES, staffName, WORKER_CATEGORIES, type EmployeeRecord } from '../fieldWork';
+import { MACHINES } from '../machinery';
+import { apiError, noContent, ok, page } from '../respond';
+import { guard, heldFarmsOf, holdsFarm, seesMoney, userFromRequest } from '../session';
+import { employeeBalance } from './finance';
+import { nameKey } from './parties';
+
+// Mock of `/v1/employees` (S3 RS1, AN-245 .. AN-249), planned on the «Tövsiyəm» line of owner Q301 .. Q311 and the
+// backend vault 3.10-registry.md: rights :50 (Sahib Y D S, Mühasib Y D S³, Menecer Y D; Operator reads the name list
+// :49 ²), the full name unique per orchard among live rows :93 (422 `3.10.5-unique`), «deaktiv = işdən ayrılma» :50 and
+// `leftOn` only on a switched-off row :158 (owner Q306 b), delete rule B3 (OWNER-QERARLAR.md:482): an open balance
+// blocks (422 `3.10.5-balance`), history warns and soft-deletes, nothing linked deletes. One list feeds the registry
+// tab and every person picker (the pickers read `active`).
+const v1 = `${env.apiBaseUrl}/v1`;
+const READERS: readonly Role[] = [
+  'OWNER',
+  'MANAGER',
+  'ACCOUNTANT',
+  'OPERATOR',
+  'VIEWER',
+  'AGRONOMIST',
+];
+const WRITERS: readonly Role[] = ['OWNER', 'ACCOUNTANT', 'MANAGER'];
+const DELETERS: readonly Role[] = ['OWNER', 'ACCOUNTANT'];
+
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+const day = z.string().regex(ISO_DAY);
+const fields = {
+  name: z.string(),
+  surname: z.string().nullable().optional(),
+  gender: z.enum(['MALE', 'FEMALE']),
+  position: z.string().nullable().optional(),
+  isDriver: z.boolean(),
+  payMode: z.enum(['MONTHLY', 'HOURLY', 'DAILY']),
+  salary: z.number().int().nullable().optional(),
+  payday: z.string().nullable().optional(),
+  hourRate: z.number().int().nullable().optional(),
+  dayRate: z.number().int().nullable().optional(),
+  hiredOn: day.nullable().optional(),
+};
+const createSchema = z.object({ farmId: z.string(), ...fields });
+const updateSchema = z
+  .object({ updatedAt: z.string(), active: z.boolean().optional(), leftOn: day.optional() })
+  .extend(z.object(fields).partial().shape);
+
+type Fields = z.infer<z.ZodObject<typeof fields>>;
+
+const nextStamp = (current: string) =>
+  new Date(Math.max(Date.now(), Date.parse(current) + 1)).toISOString();
+const fieldError = (field: string, message: string, rule?: string) =>
+  apiError(422, 'VALIDATION', message, { ...(rule ? { rule } : {}), details: { field } });
+
+/**
+ * «Ödəniş günləri» (P:16401-16403): a day «5» or a range «1-8», each day 1..31, the end not before the start, at most
+ * a week apart; the form checks the same while typing (pure input check), the backend decides.
+ */
+function paydayError(payday: string) {
+  const match = /^(\d{1,2})(?:-(\d{1,2}))?$/.exec(payday);
+  if (!match) return 'format';
+  const from = Number(match[1]);
+  const to = match[2] === undefined ? from : Number(match[2]);
+  if (from < 1 || from > 31 || to < 1 || to > 31) return 'range';
+  if (to < from) return 'order';
+  return to - from > 7 ? 'span' : null;
+}
+
+/** The pay fields of one person, normalised to their mode; an error answer when a required one is missing. */
+function payOf(data: Fields) {
+  if (!data.isDriver && data.payMode !== 'MONTHLY') return fieldError('payMode', 'Monthly staff');
+  if (data.payMode === 'HOURLY') {
+    if (!data.hourRate || data.hourRate <= 0) return fieldError('hourRate', 'Rate must be > 0');
+    return { salary: null, payday: null, hourRate: data.hourRate, dayRate: null, hiredOn: null };
+  }
+  if (data.payMode === 'DAILY') {
+    if (!data.dayRate || data.dayRate <= 0) return fieldError('dayRate', 'Rate must be > 0');
+    return { salary: null, payday: null, hourRate: null, dayRate: data.dayRate, hiredOn: null };
+  }
+  if (!data.salary || data.salary <= 0) return fieldError('salary', 'Salary must be > 0');
+  const payday = (data.payday ?? '').trim();
+  if (paydayError(payday)) return fieldError('payday', 'Pay day');
+  return {
+    salary: data.salary,
+    payday,
+    hourRate: null,
+    dayRate: null,
+    hiredOn: data.hiredOn ?? null,
+  };
+}
+
+/**
+ * A live person of the orchard with the same folded full name (3.10-registry.md:93, «işçidə tam ad»), or a day-labour
+ * category with that name (owner Q304 a, AN-247: one name space for the crew pickers; not a vault rule yet).
+ */
+function clashOf(farmId: string, full: string, exceptId?: string) {
+  const key = nameKey(full);
+  const person = EMPLOYEES.find(
+    (item) =>
+      item.farmId === farmId &&
+      item.id !== exceptId &&
+      isLive(item) &&
+      nameKey(staffName(item)) === key,
+  );
+  if (person) return { id: person.id, name: staffName(person), active: person.active };
+  const category = WORKER_CATEGORIES.find(
+    (item) => item.farmId === farmId && nameKey(item.name) === key,
+  );
+  return category ? { id: category.id, name: category.name, active: category.active } : null;
+}
+const clashError = (existing: { id: string; name: string; active: boolean }) =>
+  apiError(422, 'VALIDATION', 'Employee name exists', {
+    rule: '3.10.5-unique',
+    details: { field: 'name', existing },
+  });
+
+/** Live work lines naming the person in the crew or as the driver (P:9860, P:9690: «iş qeydi»). */
+const workEntriesOf = (id: string) =>
+  db.workEntries.filter(
+    (entry) =>
+      entry.status !== 'CANCELLED' && (entry.staffIds.includes(id) || entry.driverId === id),
+  ).length;
+
+/**
+ * (mock) Any record that names the person: work lines, attendance, finance records, payments, kassa operations,
+ * machines. Such a person is soft-deleted (B3), the records keep the id and the name.
+ */
+const isUsed = (id: string) =>
+  JSON.stringify([
+    db.workEntries,
+    db.attendanceDays,
+    db.financeEvents,
+    db.payments,
+    db.cashOperations,
+    db.purchases,
+    MACHINES,
+  ]).includes(`"${id}"`);
+
+const farmName = (request: Request, farmId: string) =>
+  userFromRequest(request)?.farms.find((farm) => farm.id === farmId)?.name ?? farmId;
+
+/** The API row (AN-245): the record, its orchard's name and the live relations; money only to finance readers. */
+function view(person: EmployeeRecord, request: Request) {
+  const money = seesMoney(request);
+  return {
+    ...person,
+    farmName: farmName(request, person.farmId),
+    systemKey: null,
+    workEntryCount: workEntriesOf(person.id),
+    balance: money ? employeeBalance(person) : null,
+    ...(money ? {} : { salary: null, hourRate: null, dayRate: null }),
+  };
+}
+
+function paged(rows: unknown[], request: Request) {
+  const params = new URL(request.url).searchParams;
+  const pageNumber = Math.max(1, Number(params.get('page') ?? 1));
+  const limit = Math.min(100, Math.max(1, Number(params.get('limit') ?? 20)));
+  const start = (pageNumber - 1) * limit;
+  return page(rows.slice(start, start + limit), { page: pageNumber, limit, total: rows.length });
+}
+
+const findPerson = (request: Request, id: unknown) =>
+  EMPLOYEES.find((item) => item.id === id && isLive(item) && holdsFarm(request, item.farmId));
+
+export const employeesHandlers = [
+  // The orchard's staff in registry order; no `farmId` = every held orchard («Bütün bağlar», AN-5); the pickers read
+  // the same rows (`active`), name lookups add the soft-deleted ones (`includeDeleted=true`).
+  http.get(`${v1}/employees`, ({ request }) => {
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const farms = heldFarmsOf(request);
+    if (!farms) return apiError(403, 'FORBIDDEN', 'Farm not held');
+    const rows = farms.flatMap((farm) => EMPLOYEES.filter((item) => item.farmId === farm.id));
+    return paged(
+      listed(request, rows).map((person) => view(person, request)),
+      request,
+    );
+  }),
+
+  // «Yeni işçi» (P:16540-16550): stamped with the form's orchard; the pay fields of the mode only.
+  http.post(`${v1}/employees`, async ({ request }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const body = createSchema.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const { farmId, ...data } = body.data;
+    if (!holdsFarm(request, farmId)) return apiError(403, 'FORBIDDEN', 'Farm not held');
+    const name = data.name.trim();
+    const surname = data.surname?.trim() || null;
+    if (name.length < 2) return fieldError('name', 'Name too short');
+    const pay = payOf(data);
+    if (pay instanceof Response) return pay;
+    const existing = clashOf(farmId, staffName({ name, surname }));
+    if (existing) return clashError(existing);
+    const created: EmployeeRecord = {
+      id: `emp-${farmId}-${crypto.randomUUID()}`,
+      farmId,
+      name,
+      surname,
+      gender: data.gender,
+      position: data.isDriver ? null : data.position?.trim() || null,
+      isDriver: data.isDriver,
+      payMode: data.payMode,
+      ...pay,
+      leftOn: null,
+      active: true,
+      // A new person may not move kassa money until the Owner allows it (P:9596, AN-91 / AN-116).
+      canPayOut: false,
+      canReceive: false,
+      updatedAt: new Date().toISOString(),
+    };
+    EMPLOYEES.push(created);
+    return ok(view(created, request), 201);
+  }),
+
+  // The edit form and the status switch (3.10-registry.md:158): `active: false` writes the given day or today (a day
+  // after today or before the hire day is 422 `3.10.5-left`), `active: true` clears it; `leftOn` alone is 422.
+  http.patch(`${v1}/employees/:id`, async ({ request, params }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const body = updateSchema.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const current = findPerson(request, params.id);
+    if (!current) return apiError(404, 'NOT_FOUND', 'Employee not found');
+    if (current.updatedAt !== body.data.updatedAt) {
+      return apiError(409, 'STALE_UPDATE', 'Employee was changed by someone else');
+    }
+    const { active, leftOn: askedLeftOn, updatedAt: _stamp, ...patch } = body.data;
+    if (askedLeftOn !== undefined && active !== false) {
+      return fieldError('leftOn', 'Leave day only with a switch-off', '3.10.5-left');
+    }
+    const merged: Fields = {
+      name: patch.name ?? current.name,
+      surname: patch.surname === undefined ? current.surname : patch.surname,
+      gender: patch.gender ?? current.gender,
+      position: patch.position === undefined ? current.position : patch.position,
+      isDriver: current.isDriver,
+      payMode: patch.payMode ?? current.payMode,
+      salary: patch.salary === undefined ? current.salary : patch.salary,
+      payday: patch.payday === undefined ? current.payday : patch.payday,
+      hourRate: patch.hourRate === undefined ? current.hourRate : patch.hourRate,
+      dayRate: patch.dayRate === undefined ? current.dayRate : patch.dayRate,
+      hiredOn: patch.hiredOn === undefined ? current.hiredOn : patch.hiredOn,
+    };
+    const name = merged.name.trim();
+    const surname = merged.surname?.trim() || null;
+    if (name.length < 2) return fieldError('name', 'Name too short');
+    const pay = payOf(merged);
+    if (pay instanceof Response) return pay;
+    const existing = clashOf(current.farmId, staffName({ name, surname }), current.id);
+    if (existing) return clashError(existing);
+    const nextActive = active ?? current.active;
+    let leftOn = current.leftOn;
+    if (active === true) leftOn = null;
+    if (active === false) {
+      leftOn = askedLeftOn ?? (current.active ? todayIso() : current.leftOn) ?? todayIso();
+      if (leftOn > todayIso() || (pay.hiredOn !== null && leftOn < pay.hiredOn)) {
+        return fieldError('leftOn', 'Leave day', '3.10.5-left');
+      }
+    }
+    Object.assign(current, {
+      name,
+      surname,
+      gender: merged.gender,
+      position: current.isDriver ? null : merged.position?.trim() || null,
+      payMode: merged.payMode,
+      ...pay,
+      active: nextActive,
+      leftOn,
+      updatedAt: nextStamp(current.updatedAt),
+    });
+    return ok(view(current, request));
+  }),
+
+  // B3: an open balance blocks; a person any record names is soft-deleted, a free one removed.
+  http.delete(`${v1}/employees/:id`, ({ request, params }) => {
+    const denied = guard(request, DELETERS);
+    if (denied) return denied;
+    const current = findPerson(request, params.id);
+    if (!current) return apiError(404, 'NOT_FOUND', 'Employee not found');
+    const balance = employeeBalance(current);
+    if (balance !== 0) {
+      return apiError(422, 'VALIDATION', 'Open balance', {
+        rule: '3.10.5-balance',
+        details: { balance },
+      });
+    }
+    if (isUsed(current.id)) softDelete(current);
+    else EMPLOYEES.splice(EMPLOYEES.indexOf(current), 1);
+    return noContent();
+  }),
+
+  http.get(`${v1}/employees/:id/delete-impact`, ({ request, params }) => {
+    const denied = guard(request, DELETERS);
+    if (denied) return denied;
+    const current = findPerson(request, params.id);
+    if (!current) return apiError(404, 'NOT_FOUND', 'Employee not found');
+    const balance = employeeBalance(current);
+    return ok({
+      linkedCount: workEntriesOf(current.id),
+      blocked: balance !== 0,
+      balance: balance === 0 ? null : balance,
+    });
+  }),
+];

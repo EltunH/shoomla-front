@@ -14,7 +14,7 @@ import {
 import { parcelFigures } from './land';
 import { createdNote } from './parcelNotes';
 import { seedAttendanceDays } from './attendance';
-import { resetTaskTypes, seedWorkEntries } from './fieldWork';
+import { resetEmployees, resetTaskTypes, seedWorkEntries } from './fieldWork';
 import { seedFuelIssues } from './machinery';
 import {
   seedCashOperations,
@@ -299,6 +299,7 @@ export function resetMockDb() {
   db.taraMoves = seedTaraMoves();
   db.units = seedUnits();
   resetTaskTypes();
+  resetEmployees();
   resetFinanceCategories();
   resetProducts();
   db.productCategories = seedProductCategories();

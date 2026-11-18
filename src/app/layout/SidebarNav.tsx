@@ -6,7 +6,14 @@ import { canSee, useCurrentUser, useLogoutMutation } from '@/features/auth';
 import { cn } from '@/shared/lib/cn';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { LoadingLabel } from '@/shared/ui';
-import { CATALOG_TABS, MODULE_PATHS, MODULES, PARTY_TABS, ROUTES } from '@/shared/config/routes';
+import {
+  CATALOG_TABS,
+  MODULE_PATHS,
+  MODULES,
+  PARTY_TABS,
+  ROUTES,
+  STAFF_TABS,
+} from '@/shared/config/routes';
 import { NAV_ICONS } from './navItems';
 
 const itemClasses = ({ isActive }: { isActive: boolean }) =>
@@ -40,6 +47,17 @@ function RegistrySubNav({ onNavigate }: { onNavigate: () => void }) {
           className={subItemClasses}
         >
           {t(`registry.tabs.${tab.type}`)}
+        </NavLink>
+      ))}
+      <p className={groupHeadClasses}>{t('registry.groups.staff')}</p>
+      {STAFF_TABS.map((tab) => (
+        <NavLink
+          key={tab.segment}
+          to={ROUTES.registryTab(tab.segment)}
+          onClick={onNavigate}
+          className={subItemClasses}
+        >
+          {t(`registry.catalog.tabs.${tab.segment}`)}
         </NavLink>
       ))}
       <p className={groupHeadClasses}>{t('registry.groups.catalog')}</p>

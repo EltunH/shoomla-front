@@ -2,7 +2,7 @@ import i18n from 'i18next';
 import type { AttendanceDay, AttendanceReport, WorkEntry } from '@/features/field-work';
 import { todayIso } from '@/features/plantings';
 import { formatDate } from '@/shared/lib/format';
-import { EMPLOYEES, WORKER_CATEGORIES } from './fieldWork';
+import { EMPLOYEES, staffName, staffNameOf, WORKER_CATEGORIES } from './fieldWork';
 
 // N2 attendance days and the monthly sheet, reproduced for the mock only (PF F-11, F-s..F-u; prototype joins
 // P:14340-14458, AN-60). App code never computes these figures.
@@ -68,7 +68,9 @@ export function seedAttendanceDays(): AttendanceDay[] {
     ...['f1', 'f2'].map((farmId) => ({
       ...day(
         todayIso(),
-        EMPLOYEES.filter((person) => person.farmId === farmId).map((person) => person.id),
+        EMPLOYEES.filter((person) => person.farmId === farmId && person.active).map(
+          (person) => person.id,
+        ),
         WORKER_CATEGORIES.filter((item) => item.farmId === farmId).map((item) => ({
           categoryId: item.id,
           gender: 'MALE' as const,
@@ -109,7 +111,7 @@ export function tabelCsvRows(
         ...item.staffIds.map((id) => [
           ...head,
           'Aylıq işçi',
-          EMPLOYEES.find((person) => person.id === id)?.name ?? '—',
+          staffNameOf(id) ?? '—',
           '',
           '1',
           ...tail,
@@ -242,7 +244,7 @@ export function attendanceReport(
       const allDays = [...new Set([...workedDays, ...cameDays])].sort();
       return {
         staffId: person.id,
-        name: person.name,
+        name: staffName(person),
         position: person.position,
         workDays: workedDays.size,
         workCount: mine.length,

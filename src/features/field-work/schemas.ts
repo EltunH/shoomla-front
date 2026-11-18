@@ -63,29 +63,37 @@ export const driverPayModeSchema = z.enum(['HOURLY', 'DAILY', 'MONTHLY']);
  * BACKEND YET (docs/API_NEEDS.md AN-63; names (inferred)): the drawer's «Sürücü» options are the employees with
  * `isDriver` (P:13971), so they extend this lookup instead of a second endpoint.
  */
-export const employeeSchema = z.object({
-  id: z.string(),
-  farmId: z.string(),
-  name: z.string(),
-  position: z.string().nullable(),
-  active: z.boolean(),
-  isDriver: z.boolean(),
-  /** Null for an employee who is not a driver. */
-  payMode: driverPayModeSchema.nullable(),
-  /** Qepik per motor-hour (HOURLY) and per day (DAILY); null when not set or masked for the role (Q27). */
-  hourRate: z.number().int().nullable(),
-  dayRate: z.number().int().nullable(),
-  /**
-   * May pay out of the farm kassa (R-53, prototype «kassadan ödəyə bilər», P:15230): only these are payers. NOT IN
-   * BACKEND YET (docs/API_NEEDS.md AN-91), name (inferred); absent = not known, the person stays a payer option.
-   */
-  canPayOut: z.boolean().optional(),
-  /**
-   * May take money into the farm kassa (R-53 «in», prototype `kassaCan(n,'in',farm)`, P:15428): only these receive a
-   * sale's cash or beh. NOT IN BACKEND YET (AN-116), name (inferred); absent = not known, the person stays an option.
-   */
-  canReceive: z.boolean().optional(),
-});
+export const employeeSchema = z
+  .object({
+    id: z.string(),
+    farmId: z.string(),
+    /** The first name; the surname apart (3.10-registry.md:27, AN-245). Readers get the full name in `name`. */
+    name: z.string(),
+    surname: z.string().nullable().optional(),
+    position: z.string().nullable(),
+    active: z.boolean(),
+    isDriver: z.boolean(),
+    /** MONTHLY for a monthly person (AN-245); null from an older answer. */
+    payMode: driverPayModeSchema.nullable(),
+    /** Qepik per motor-hour (HOURLY) and per day (DAILY); null when not set or masked for the role (Q27). */
+    hourRate: z.number().int().nullable(),
+    dayRate: z.number().int().nullable(),
+    /**
+     * May pay out of the farm kassa (R-53, prototype «kassadan ödəyə bilər», P:15230): only these are payers. NOT IN
+     * BACKEND YET (docs/API_NEEDS.md AN-91), name (inferred); absent = not known, the person stays a payer option.
+     */
+    canPayOut: z.boolean().optional(),
+    /**
+     * May take money into the farm kassa (R-53 «in», prototype `kassaCan(n,'in',farm)`, P:15428): only these receive a
+     * sale's cash or beh. NOT IN BACKEND YET (AN-116), name (inferred); absent = not known, the person stays an option.
+     */
+    canReceive: z.boolean().optional(),
+  })
+  // «{name} {surname}» (P:9776): every picker, journal and report shows the full name.
+  .transform(({ surname, ...person }) => ({
+    ...person,
+    name: [person.name, surname].filter(Boolean).join(' '),
+  }));
 
 /**
  * `GET /v1/machines/options?farmId` (backend branch `w5a-machinery`, S12:228; names (inferred), AN-62): live machines

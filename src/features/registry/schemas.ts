@@ -192,7 +192,47 @@ export const catalogDeleteImpactSchema = z.object({
   blocked: z.boolean().optional(),
   /** A material's stock left in its orchard, unit × 1000 (AN-236, owner Q258 a): the block names it. */
   stock: z.object({ milli: z.number().int(), unit: z.string() }).nullable().optional(),
+  /** An employee's open balance in qepik (AN-249, 3.10-registry.md:158): the block names it. */
+  balance: z.number().int().nullable().optional(),
 });
+
+/**
+ * «Reyestr › İşçilər» (AN-245): `GET /v1/employees`, the list the person pickers read too. `name` is the first name in
+ * the API (3.10-registry.md:27); the row carries the full name in `name` (every cell, toast and dialog) and the parts
+ * for the form. `leftOn` only on a switched-off row (:158, owner Q306 b); money null for a role without it (Q27).
+ */
+export const staffRowSchema = z
+  .object({
+    id: z.string(),
+    farmId: z.string(),
+    farmName: z.string(),
+    name: z.string(),
+    surname: z.string().nullable(),
+    gender: z.enum(['MALE', 'FEMALE']),
+    position: z.string().nullable(),
+    isDriver: z.boolean(),
+    payMode: z.enum(['MONTHLY', 'HOURLY', 'DAILY']),
+    salary: z.number().int().nullable(),
+    payday: z.string().nullable(),
+    hourRate: z.number().int().nullable(),
+    dayRate: z.number().int().nullable(),
+    hiredOn: z.string().nullable(),
+    leftOn: z.string().nullable(),
+    active: z.boolean(),
+    /** Kassa flags (AN-91 / AN-116); absent = not known. */
+    canPayOut: z.boolean().optional(),
+    canReceive: z.boolean().optional(),
+    systemKey: z.null(),
+    /** «Əlaqəli qeydlər — canlı» (P:9860-9862, AN-245): live work lines naming the person, the open balance. */
+    workEntryCount: z.number().int(),
+    balance: z.number().int().nullable(),
+    updatedAt: z.string(),
+  })
+  .transform((row) => ({
+    ...row,
+    firstName: row.name,
+    name: [row.name, row.surname].filter(Boolean).join(' '),
+  }));
 
 /** «Əlaqəli qeydlər — canlı» of a unit (AN-205): stock lines of every orchard by name or short (Q205 a, planned). */
 export const unitUsageSchema = z.object({ stockLines: z.number().int() });

@@ -3,6 +3,7 @@ import { finCategoriesSource } from './api/finCategoriesApi';
 import { lossReasonsSource } from './api/lossReasonsApi';
 import { materialsSource } from './api/materialsApi';
 import { productsSource } from './api/productsApi';
+import { staffSource } from './api/staffApi';
 import { tasksSource } from './api/tasksApi';
 import { unitsSource } from './api/unitsApi';
 import { varietiesSource } from './api/varietiesApi';
@@ -15,6 +16,11 @@ import { MaterialFormDialog } from './components/MaterialFormDialog';
 import { ProductCategoryChips } from './components/ProductCategoryChips';
 import { ProductDetail } from './components/ProductDetail';
 import { ProductFormDialog } from './components/ProductFormDialog';
+import { StaffBanner } from './components/StaffBanner';
+import { StaffDetail } from './components/StaffDetail';
+import { StaffFormDialog } from './components/StaffFormDialog';
+import { StaffKassaCell } from './components/StaffKassaCell';
+import { StaffStatusCell } from './components/StaffStatusCell';
 import { TaskBanner } from './components/TaskBanner';
 import { TaskMaterialCell } from './components/TaskMaterialCell';
 import { TaskNormCell } from './components/TaskNormCell';
@@ -25,6 +31,13 @@ import { UnitFormDialog } from './components/UnitFormDialog';
 import { VarietyColorCell } from './components/VarietyColorCell';
 import { VarietyDetail } from './components/VarietyDetail';
 import { VarietyFormDialog } from './components/VarietyFormDialog';
+import {
+  staffKassaText,
+  staffLeftText,
+  staffPayText,
+  staffPositionText,
+  staffScheduleText,
+} from './staffText';
 import type {
   CatalogTab,
   FinCategoryFields,
@@ -35,6 +48,8 @@ import type {
   MaterialRow,
   ProductFields,
   ProductRow,
+  StaffFields,
+  StaffRow,
   TaskTypeFields,
   TaskTypeRow,
   Unit,
@@ -242,6 +257,50 @@ export const finCategoriesTab: CatalogTab<FinCategoryRow, FinCategoryFields> = {
     baseHint: (t: TFunction) => t('registry.catalog.baseHint.categories'),
   },
   Form: FinCategoryFormDialog,
+};
+
+/**
+ * «İşçilər» (P:2694-2699, P:9756, P:9776, P:10048; S3 RS1a): Ad Soyad · Vəzifə · Ödəniş · Ödəniş qrafiki per orchard,
+ * then Status and Kassa icazəsi for a writer (a read role the four, P:9756); every row is a user row (P:7124). Rights by
+ * the vault (3.10-registry.md:50, owner Q301 a): the Accountant writes and deletes, the Manager without «Sil». The
+ * switch asks the leave day (Q306 b), «Bütün bağlar» view only (Q302 a).
+ */
+export const staffTab: CatalogTab<StaffRow, StaffFields> = {
+  ...staffSource,
+  perFarm: true,
+  baseSwitch: true,
+  columns: (t: TFunction) => [
+    { id: 'name', label: t('registry.catalog.staff.columns.name'), text: (row) => row.name },
+    {
+      id: 'position',
+      label: t('registry.catalog.staff.columns.position'),
+      text: (row) => staffPositionText(row, t),
+    },
+    {
+      id: 'pay',
+      label: t('registry.catalog.staff.columns.pay'),
+      text: (row) => staffPayText(row, t),
+    },
+    {
+      id: 'schedule',
+      label: t('registry.catalog.staff.columns.schedule'),
+      text: (row) => staffScheduleText(row, t),
+    },
+  ],
+  cells: [
+    {
+      id: 'kassa',
+      label: (t: TFunction) => t('registry.catalog.staff.columns.kassa'),
+      Cell: StaffKassaCell,
+      afterStatus: true,
+      writersOnly: true,
+      cardText: staffKassaText,
+    },
+  ],
+  status: { Cell: StaffStatusCell, text: staffLeftText },
+  Banner: StaffBanner,
+  detail: { Body: StaffDetail, baseHint: () => '', wide: true },
+  Form: StaffFormDialog,
 };
 
 /** «Vahidlər» (P:7114-7116, P:9780): Vahid · Tip · Qısaltma; a user unit's «Tip» is «İstifadəçi əlavəsi». */

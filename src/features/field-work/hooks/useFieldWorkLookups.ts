@@ -42,8 +42,13 @@ export function useFieldWorkLookups(farmId: string) {
     { id: me.id, name: me.name, isMe: true },
     ...employeeList.map((item) => ({ id: item.id, name: item.name, isMe: false })),
   ];
+  // A switched-off or deleted person keeps their name on old lines (S3 RS1: the lookup has them, the pickers not).
   const personName = (id: string | null) =>
-    id ? (people.find((person) => person.id === id)?.name ?? '—') : '—';
+    id
+      ? (people.find((person) => person.id === id)?.name ??
+        employees.data?.find((person) => person.id === id)?.name ??
+        '—')
+      : '—';
   const categoryName = (id: string) => categories.data?.find((item) => item.id === id)?.name ?? '—';
   /** Varieties planted on the parcel (the only ones a line or a harvest split may name, S6:74). */
   const plantedVarieties = (parcelId: string | null) =>
