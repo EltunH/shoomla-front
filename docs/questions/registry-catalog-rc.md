@@ -1,0 +1,1134 @@
+# Sahibə suallar: qrup RC (Reyestr kataloq tabları, AR-02 hissə 1)
+
+Yazılıb: 2026-11-18, sessiya 38 («Group run order», repo `CLAUDE.md`). Cavabları yalnız bu faylda gözləyirəm.
+
+Necə cavablamalı: hər sualın altındakı «Cavab:» sətrinə hərf (a / b / c) və ya öz sözlərinizi yazın. Boş qalan sətir =
+default qəbul olunur. Bir neçə sual eyni mövzudadırsa, mətndə «Q… ilə eyni cavab» yazılıb: birinə cavab verib
+digərlərinə «Q… kimi» yaza və ya boş saxlaya bilərsiniz (boş = o sualın öz defaultu).
+
+Prototip = `sources/agri FMS.dc.html`, «P:sətir» onun sətir nömrəsidir. Canlı ölçmələr sizin 03.11 datanızla (Sahib,
+Quba Bağı; həmçinin «Bütün bağlar», Mühasib və QA-S Baxış rolları, QA-SEZON və QA-Bağ bağları), 1280 və 390:
+`scripts/parity/s3-rc/out/`. «L-n», «B-n», «V-n» = draft-ın canlı və davranış cədvəli sətirləri. Draft-lar:
+`docs/inventory/drafts/registry-catalog-*.md`.
+
+## Görülən ön iş (sual deyil)
+
+- RC0 hazırdır (`fd3503d`, `e8ded67`): dil mətnləri indi hər dil üçün ayrıca hissə (chunk) kimi yüklənir. Giriş
+  bundle-ı 229,2 → 110,9 KB gzip; cəmi demək olar dəyişmədi (823,5 → 823,8 KB, limit 826 KB). Modul-modul bölmə
+  edilmədi: bütöv dil hissəsində bir neçə modulun mətnini birlikdə göstərən ekranlarda (Kvartal səhifəsi) boş mətn
+  riski yoxdur, giriş isə onsuz da yarıdan çox azaldı. Giriş limiti 125 KB-a endirildi.
+- Diqqət: CƏMİ büdcə (826 KB) demək olar doludur (2,2 KB boş yer). Yeddi kataloq tabının kodu bu 2,2 KB-a sığmayacaq,
+  ona görə tikinti zamanı cəmi limiti öz ayrıca commit-ində qaldırılacaq (repo qaydası: limit yalnız öz commit-ində).
+  Bunu əvvəlcədən açıq deyirəm.
+
+## Təklif olunan iş (RC0 + 7 slice, cəmi 310 element sətri)
+
+0. RC0 dil mətnlərinin bölünməsi: hazırdır (yuxarıda).
+1. RC1 Çərçivə + «Vahidlər»: Reyestr menyusunda «Kataloq» qrupu, telefonda «Bölmə» seçimi, tab ünvanları, ümumi
+   siyahı (axtarış, sıralama, status açarı, qələm, telefon kartları), detal / silmə / əlavə-redaktə pəncərələri, rollar,
+   «Bütün bağlar» qaydası; sonra «Vahidlər» tabı. `registry-catalog-frame-units-rc1.md`, 63 element.
+2. RC2 «İtki səbəbləri» və ağac itkisi pəncərəsinin səbəb siyahısı. `registry-catalog-losses-rc2.md`, 28 element.
+3. RC3 «Məhsullar», kateqoriya çipləri, «Məhsul kateqoriyası». `registry-catalog-products-rc3.md`, 38 element.
+4. RC4 «Sortlar» (rəng palitrası, baza sortun yetişmə / saxlama redaktəsi). `registry-catalog-varieties-rc4.md`, 35
+   element.
+5. RC5 «Əməliyyatlar» (norma xanası, material tələbi açarı, vahid kilidi). `registry-catalog-tasks-rc5.md`, 55
+   element.
+6. RC6 «Materiallar» (Gübrə-dərman sahələri, PHI, tara xəbərdarlığı, qalığı olan material silinmir).
+   `registry-catalog-materials-rc6.md`, 43 element.
+7. RC7 «Maliyyə kateqoriyaları» və Məsrəf / Sərmayə / Gəlir pəncərələrində «+ Yeni kateqoriya» (indi «Tezliklə»,
+   audit D-8). `registry-catalog-fincats-rc7.md`, 48 element.
+
+Hesablama (saylar, silmə təsiri, dublikat yoxlaması, audit) backend-dədir; app yalnız göstərir və backend-in (indi
+mock-un) cavabını oxuyur.
+
+## Faktlar (sual deyil)
+
+- App-də bu tabların heç biri yoxdur: Reyestr menyusunda yalnız Müştərilər, Təchizatçılar, Torpaq sahibləri var;
+  `/registry/units` və `/registry/losses` müştərilərə yönəlir (canlı `rc1-app-1280-sahib.txt`).
+- Prototipdə sort açarı başqa bağa sızır: Quba Bağında «Golden Delicious» söndürüləndə QA-SEZON-un Məhsullar tabında
+  Almanın sortlarından «Golden» itdi, halbuki orada heç nə söndürülməmişdi (`_varOff` ad başlanğıcı ilə yoxlayır,
+  P:7967-7968; canlı `rc4-varieties-1280-switch.txt`). Sual Q226.
+- «Bütün bağlar»da status açarı bağsız (ümumi) açar yazır: sətir orada sönük görünür, bağın öz siyahısında isə yaşıl
+  (aktiv) qalır, amma həmin bağın seçimlərindən itir. Görülüb: İtki səbəbləri «Mexaniki zədə», Məhsullar «Üzüm»,
+  Sortlar «Gala» (canlı `rc2-proto-1280-switch.txt`, `rc3-products-1280-switch.txt`, `rc4-varieties-1280-allfarms.txt`).
+- Mövcud ada ad dəyişmək qəbul olunur və iki eyni adlı sətir yaranır: vahid «test» → «Kiloqram» və → «QA-Qutu»,
+  məhsul «QA-Fındıq» → «Alma», sort «QA-Aport» → «Fuji», xərc kateqoriyası → «kommunal» («Kommunal» yanında) (canlı
+  `rc1-proto-1280-edit.txt`, `rc3-products-1280-edit.txt`, `rc4-varieties-1280-user.txt`, `rc7-proto-1280-edit.txt`).
+  Suallar Q208, Q219, Q231, Q264.
+- Söndürülmüş adla yeni qeyd yaradılır (ikinci eyni adlı sətir): vahid «QA-Qutu», məhsul «QA-Fındıq», kateqoriya
+  «Kommunal», səbəb «Dolu test» (canlı `rc1-proto-1280-switch.txt`, `rc3-products-1280-dup.txt`,
+  `rc7-proto-1280-switch.txt`, `rc2-proto-1280-switch.txt`). Suallar Q207, Q211, Q220, Q264.
+- Formadakı «+ Yeni vahid» ilə yazılan vahid, əsas qeyd dublikat kimi rədd olunanda da yazılır: əməliyyat «budama» +
+  vahid «bağlama» (Vahidlər tabında sətir yarandı), material «anker» + vahid «kisə» (canlı `rc5-proto-1280-add.txt`,
+  `rc6-proto-1280-add.txt`). Sual Q247.
+- Gəlir kateqoriyasının redaktəsi heç nə saxlamır: «dwawd» → «dwawd2», pəncərə bağlanır, toast yoxdur, ad dəyişmir
+  (P:16520; canlı `rc7-proto-1280-edit.txt`). Sual Q261.
+- «Bütün bağlar»da redaktə konkret bağın datasına yazır: əməliyyatın norması Quba Bağına yazıldı («QA-SEZON: 1,5 ha ·
+  Quba Bağı: 3 ha», canlı `rc5-proto-1280-edit.txt`); istifadəçi sortunun redaktəsi bağ möhürünü silir və sort başqa
+  bağda görünür (QA-Bağ-da «QA-S Kordia · Gilas · Yay · 3», canlı `rc4-varieties-1280-allfarms.txt`).
+- Mühasib Reyestrdə yalnız baxır, amma Məsrəf pəncərəsindən həm tez əlavə, həm tam forma ilə kateqoriya yaradır (canlı
+  `rc7-proto-1280-drawerroles.txt`). Sual Q268.
+- «Əlavə et»-ə cüt klik bir qeyd yazır, ikinci klik isə bağlanmış pəncərənin altındakı sətrin detalını açır (canlı:
+  məhsul «Ərik», `rc3-products-1280-extra.txt`; sort və əməliyyat draft-larda eyni). App-də düymə sorğu bitənə qədər
+  bağlı olur, bu hal yaranmayacaq.
+
+## Qrup bölgüsü
+
+### Q197 - Qrupu iki hissəyə bölək?
+
+Qrup qaydası bir slice üçün ~15-20 sətir istəyir. Draft-larda element sətirləri: RC1 63, RC2 28, RC3 38, RC4 35, RC5
+55, RC6 43, RC7 48 (cəmi 310; hər slice 2-3 tikinti addımıdır). Son qrup gate-i (IM, 5 inventar, ~115 element sətri)
+49 + 19 dəqiqə çəkdi (`progress.md:91`).
+
+- a) iki qrup, hər birinin öz gate-i, push-u və hesabatı: RC-A = RC1 çərçivə + Vahidlər, RC2 İtki səbəbləri, RC3
+  Məhsullar, RC4 Sortlar (164 sətir); RC-B = RC5 Əməliyyatlar, RC6 Materiallar, RC7 Maliyyə kateqoriyaları + drawer
+  «Yeni kateqoriya» (146 sətir).
+- b) planlandığı kimi bir qrup, bir gate.
+- c) öz bölgünüz.
+
+Default: a (~300 sətirlik gate iki raunda sığmaz; RC1 çərçivəsi ortaqdır, üstündə dörd tab da qurulmazdan əvvəl gate-dən
+keçməlidir).
+Cavab:
+
+## RC1 Çərçivə və «Vahidlər»
+
+### Q198 - [RCQ-RC1-1] Hissə 2 tabları menyuda
+
+RC yalnız hissə 1-i qurur. Prototipin Reyestr menyusunda 4 qrup və 14 bənd var (Tərəflər, İşçilər, Kataloq, Sistem;
+P:8613-8614, canlı 1280 `rc1-proto-1280-nav.txt`), telefon seçimində 13 bənd (P:2680). İşçilər, Günəmuzd
+kateqoriyaları, Sistem girişi & Rollar, Tənzimləmələr hissə 2-dədir.
+
+- a) yalnız qurulmuş tablar (Tərəflər + Kataloq) görünsün, hissə 2 gələnə qədər.
+- b) hamısı görünsün, hissə 2 tabları üçün «tezliklə» səhifəsi (yeni AN lazımdır).
+- c) hamısı görünsün, hissə 2 bəndləri müştərilərə yönəlsin.
+
+Default: a (ölü keçid yoxdur, AN-siz «tezliklə» yoxdur).
+Cavab:
+
+### Q199 - [RCQ-RC1-2] Telefonda «Bölmə» seçiminin sırası
+
+Prototip telefonda `registryTabs` sırasını göstərir (İşçilər Təchizatçılardan sonra; Vahidlər və İtki səbəbləri
+Materiallardan əvvəl; P:7136-7139, canlı 390 `rc1-proto-390-nav.txt`), kompüter menyusu isə qrup sırasını (P:8613).
+
+- a) prototipin `registryTabs` sırası («Torpaq sahibləri» app-də indi olduğu kimi «Təchizatçılar»dan sonra).
+- b) kompüter menyusunun qrup sırası.
+
+Default: a (ölçülmüş prototip ilə eyni).
+Cavab:
+
+### Q200 - [RCQ-RC1-3] «Bütün bağlar»da kataloq tabları
+
+Q221, Q227, Q238, Q259 ilə eyni cavab (hamısı «Bütün bağlar»da yazma barədədir).
+
+Prototipdə bağa məxsus tablarda «+» görünür və basanda «Bütün bağlar — yalnız baxış…» toastı çıxır (P:16626, canlı);
+açar, qələm, redaktə və silmə orada işləyir (P:9746); bütün təşkilata ortaq olan Vahidlərdə hər yazma işləyir (canlı
+`rc1-proto-1280-allfarms.txt`: «Çəllək» əlavə olundu, «test» söndürüldü). Sizin OQ-2 c cavabınız: «Bütün bağlar» yalnız
+baxışdır; app-də tərəf tablarında «+» orada gizlidir.
+
+- a) bütün kataloq tablarında (Vahidlər də) yalnız baxış: «+» yox, açar / qələm yox, status mətn kimi; banner yalnız
+  bağa məxsus tablarda.
+- b) bağa məxsus tablar yalnız baxış, Vahidlər (təşkilat üzrə ortaq siyahı) orada da yazıla bilsin.
+- c) prototip kimi («+» toast ilə görünür, yazmalar işləyir).
+
+Default: a (OQ-2 c, bütün tablara bir qayda).
+Cavab:
+
+### Q201 - [RCQ-RC1-4] Kataloqları kim yazır
+
+Q268 ilə əlaqəlidir (drawer-dən kateqoriya əlavəsi).
+
+Prototip: Sahib, Reyestr hüququ 2 olan rol və ya naməlum rol yazır (P:8587); Mühasib və Baxış yalnız baxır (canlı
+`rc1-proto-1280-roles.txt`). App-in naviqasiya matrisində Reyestr: Sahib və Menecer tam, Mühasib və Baxış baxış,
+Aqronom və Operator yoxdur (`src/features/auth/permissions.ts:16-23`); tərəfləri isə Mühasib də yazır (G-17,
+`src/features/registry/permissions.ts:5`).
+
+- a) kataloqları Sahib və Menecer yazır, Mühasib və Baxış baxır (matris və prototip kimi).
+- b) tərəflər kimi (Mühasib də yazır).
+- c) yalnız Sahib.
+
+Default: a (matris və prototip eyni şeyi deyir).
+Cavab:
+
+### Q202 - [RCQ-RC1-5] Kataloq siyahılarında axtarış və səhifələmə
+
+Prototip bütün sətirləri brauzerdə süzür, İ/I uyğunlaşdırması yoxdur («ÇƏKİ» 0 nəticə), axtarış sözü tab dəyişəndə
+qalır (P:17104; canlı `rc1-proto-1280-search.txt`). App-də tərəf tablarında axtarış serverdədir və tab dəyişəndə
+sıfırlanır.
+
+- a) kataloq siyahısı bütöv yüklənir (kiçikdir), brauzerdə prototip qaydası ilə süzülür, axtarış sözü tərəflər kimi
+  hər tabın özünə aiddir.
+- b) prototip qaydası, axtarış sözü tablar arasında qalır.
+- c) server axtarışı + səhifələmə.
+
+Default: a (Reyestr içində bir davranış; siyahılar onlarla sətirdir).
+Cavab:
+
+### Q203 - [RCQ-RC1-6] Yeni kataloq qeydinin toast mətni
+
+Prototip kataloqa əlavədə «Yadda saxlanıldı» yazır (P:7596, P:16442, canlı). App-də tərəf əlavəsi «{ad} əlavə edildi»
+yazır.
+
+- a) prototipin mətni.
+- b) tərəflərin mətni bütün Reyestr əlavələri üçün.
+
+Default: a (prototiplə eyni; kataloq yenidir).
+Cavab:
+
+### Q204 - [RCQ-RC1-7] Baza vahidlər və seçim siyahılarındakı vahidlər
+
+Prototipdə baza sətirlər Kiloqram, Ton, Ədəd, Hektar, Manat (P:7114-7116) heç bir seçim siyahısında yoxdur. Seçimlər
+öz sabit qısa siyahısını göstərir (material P:16333: ədəd, metr, kq, litr, dəst; əməliyyat P:16334: cərgə, ədəd, metr,
+kq, ha, müşahidə; tara P:11714) + istifadəçi vahidləri. Baza vahidin detalı uzun adla sayır, ona görə anbar sətirləri
+«ədəd» işlətsə də «Ədəd» detalı «istifadə yoxdur» deyir (canlı `rc1-proto-1280-detail.txt`).
+
+- a) bir kataloq: sistem sətirləri seçimlərdəki vahidlərdir (ədəd, metr, kq, litr, dəst, cərgə, ha, t, ₼ … növ və
+  qısaltma ilə), seçimlər aktiv sətirləri oxuyur.
+- b) prototipdəki bölgü qalır (göstəriş üçün baza sətirlər + sabit seçim siyahıları).
+- c) baza sətirlər prototip kimi, saylar üçün backend uzun adı qısaltma ilə uyğunlaşdırır.
+
+Default: a (bir mənbə; saylar anbar sətirləri ilə uyğun gəlir).
+Cavab:
+
+### Q205 - [RCQ-RC1-8] Vahidin istifadə sayı hansı qaydayla
+
+Q213, Q258, Q269 ilə eyni mövzu (say hansı bağlar üzrə); burada vahidlər ortaq olduğu üçün default fərqlidir.
+
+Prototipdə detal bu bağın anbar sətirlərini ad və ya qısaltma ilə sayır («litr» → «2 sətir»), silmə pəncərəsi isə
+bütün bağları yalnız adla sayır («8 anbar sətri»; canlı `rc1-proto-1280-edit.txt`).
+
+- a) bir say: bütün bağlar (vahidlər ortaqdır), ad və ya qısaltma ilə, hər iki yerdə.
+- b) prototip kimi (iki qayda).
+
+Default: a (vahidlər ortaqdır; iki yerdə iki fərqli rəqəm çaşdırır).
+Cavab:
+
+### Q206 - [RCQ-RC1-9] Baza vahidin detalındakı izah
+
+Q235 ilə əlaqəlidir (sortun eyni izahı).
+
+Prototip baza vahidin detalında «Baza qeydidir — bu tabda baza redaktəsi «təmiz başlanğıc» işinə bağlıdır; deaktiv
+üçün cədvəldəki status açarı.» yazır (P:9924), amma baza vahidin status açarı yoxdur (P:10048).
+
+- a) mətn olduğu kimi qalır.
+- b) vahidə uyğun mətn, açar cümləsi olmadan: «Baza qeydidir — ad və qısaltma sistemə bağlıdır.» (yeni mətn).
+- c) izah yoxdur.
+
+Default: a (siz dəyişənə qədər hərfi-hərfinə).
+Cavab:
+
+### Q207 - [RCQ-RC1-10] Yeni vahiddə dublikat qaydası
+
+Q211, Q220, Q264 ilə eyni cavab (söndürülmüş adla yeni qeyd); Q246, Q255 ilə əlaqəli (səssiz bağlanma).
+
+Prototip adı baza vahidlərlə (i/ı, ə/e, boşluq fərqi nəzərə alınmadan), aktiv istifadəçi vahidləri ilə isə yalnız
+dəqiq müqayisə edir; tapılsa pəncərə səssiz bağlanır. «TEST» («test» yanında) və ya söndürülmüş vahidin adı yenidən
+yazılır, iki sətir bir açarı bölüşür (P:16569; canlı `rc1-proto-1280-add.txt`, `rc1-proto-1280-switch.txt`).
+
+- a) backend 409 qaytarır: normallaşdırılmış ad istənilən vahidə (baza və ya istifadəçi, aktiv və ya sönük) bərabərdirsə
+  pəncərə açıq qalır, sahədə xəta: ««{mövcud}» adlı vahid artıq var.» (yeni mətn; sönükdürsə əlavə: «— söndürülübsə
+  açarla yandırın»).
+- b) prototip kimi (səssiz bağlanma).
+- c) dəqiq eyni ad səssiz bağlanır, normallaşdırılmış eyni ad 409.
+
+Default: a (səssiz nəticə yoxdur, bir açarı bölüşən əkiz sətir yoxdur).
+Cavab:
+
+### Q208 - [RCQ-RC1-11] Vahidin adını dəyişəndə dublikat qaydası
+
+Q219, Q231, Q264 ilə eyni cavab (ad dəyişəndə dublikat).
+
+Prototip yoxlamır: «test» → «Kiloqram» və → «QA-Qutu» saxlanıldı, əkiz sətirlər yarandı (canlı
+`rc1-proto-1280-edit.txt`). Prototipdə ad dəyişmə toqquşması üçün hazır mətn var: ««{ad}» adlı qeyd artıq var — ad
+dəyişdirilmədi (i/ı, ə/e, boşluq fərqi eyni ad sayılır).» (P:16452; tərəflər, materiallar, işçilər).
+
+- a) yaratma ilə eyni 409 qaydası, həmin mətnlə.
+- b) prototip kimi.
+
+Default: a (yaratma ilə bir qayda, mətn prototipdə hazırdır).
+Cavab:
+
+### Q209 - [RCQ-RC1-12] İstifadə olunan vahidin silinməsi
+
+Prototip vahidin silinməsini heç vaxt bloklamır, yalnız xəbərdarlıq edir (P:9697); qalığı olan material isə bloklanır
+(P:9692-9694). Canlı: «litr» silindi, «8 anbar sətri» xəbərdarlığı ilə.
+
+- a) prototip kimi xəbərdarlıq (köhnə qeydlər vahid mətnini saxlayır).
+- b) material kataloqu və ya anbar sətri işlədirsə blok.
+
+Default: a (köhnə qeydlər vahid mətnini saxlayır, silmə onları pozmur).
+Cavab:
+
+## RC2 «İtki səbəbləri»
+
+### Q210 - [RCQ-RC2-1] Cədvəl və seçim üçün bir aktivlik
+
+Prototipdə cədvəl yalnız bağın açarını oxuyur (P:9740), ağac itkisi siyahısı ümumi açarı da oxuyur (P:7650).
+«Bütün bağlar»da söndürülmüş «Mexaniki zədə» Quba Bağında aktiv görünür, amma Quba-nın itki siyahısında yoxdur (canlı
+`rc2-proto-1280-switch.txt`).
+
+- a) hər bağın sətrində bir `active`, həm cədvəl, həm seçim onu oxuyur (ümumi açar yoxdur; «Bütün bağlar» yalnız
+  baxışdır, Q200).
+- b) prototip kimi (iki açar).
+
+Default: a (bir sətrin bir aktivliyi olsun; «Bütün bağlar» yalnız baxışdır).
+Cavab:
+
+### Q211 - [RCQ-RC2-2] Yeni səbəbdə dublikat qaydası
+
+Q207, Q220, Q264 ilə eyni cavab (söndürülmüş adla yeni qeyd).
+
+Prototip normallaşdırılmış adı baza səbəblərlə (sönük olsa da) və bağın aktiv səbəbləri ilə müqayisə edir; sönük
+istifadəçi səbəbi tutulmur, «Dolu test» və ya «dolu test» yenidən yazılır (canlı `rc2-proto-1280-switch.txt`), halbuki
+toast açarı yandırmağı məsləhət görür (P:16566).
+
+- a) bağın bütün səbəbləri (sönüklər də) ilə 409, pəncərədə prototipin mətni qalır: ««{ad}» səbəbi artıq var
+  (söndürülübsə açarla yandırın).». Ağac itkisi pəncərəsində yazılan xüsusi səbəb üçün də eyni qayda (P:13650 indi
+  yalnız aktivlərlə, böyük-kiçik hərf fərqsiz müqayisə edir): sönük olanı normallaşdırılmış adla tapıb onu işlətmək,
+  əkiz yaratmamaq.
+- b) prototip kimi.
+
+Default: a (mətn onsuz da köhnəni yandırmağı deyir).
+Cavab:
+
+### Q212 - [RCQ-RC2-3] Yalnız hərf ölçüsünü dəyişən ad dəyişmə
+
+Q208 ilə əlaqəlidir (ad dəyişəndə dublikat).
+
+Prototipdə «Dolu test» → «DOLU TEST» sətrin öz adı ilə bloklanır, toast «artıq var» deyir (P:16497; canlı
+`rc2-proto-1280-edit.txt`).
+
+- a) dublikat yoxlaması sətrin özünü saymır, hərf və ya yazılış düzəlişi saxlanılır.
+- b) prototip kimi.
+
+Default: a (sətir öz adı ilə toqquşmamalıdır).
+Cavab:
+
+### Q213 - [RCQ-RC2-4] Səbəbin silmə təsiri hansı bağlar üzrə
+
+Q205, Q258, Q269 ilə eyni mövzu (say hansı bağlar üzrə).
+
+Prototip bütün bağların itki qeydlərini adla sayır (P:9698), silmə isə yalnız bu bağın sətrini silir (P:9669); başqa
+bağın eyni adlı səbəbi sayı şişirdir. Canlı: «Su basması test» üçün «Bu qeydlə bağlı 1 itki qeydi var …»
+(`rc2-proto-1280-warn.txt`).
+
+- a) yalnız bu bağın itki qeydləri sayılır (silinən sətir bu bağındır).
+- b) prototip kimi bütün bağlar.
+
+Default: a (silinən sətir bu bağındır).
+Cavab:
+
+### Q214 - [RCQ-RC2-5] Köhnə («köhnə qeyd (bütün bağlar)») sətirlər
+
+Prototipdə 06.10-dan əvvəlki mətn sətirləri hər bağda «köhnə qeyd (bütün bağlar)» kimi görünür və bir bağda silinəndə
+hər yerdən silinir (P:9669; canlı `rc2-proto-1280-legacy.txt`). Backend boş başlayır (köhnə data halları n-a).
+
+- a) n-a: app-də köhnə sətir yoxdur, mənbə yalnız BAZA / İSTİFADƏÇİ.
+- b) köhnə datanın importu üçün ayrıca KÖHNƏ mənbəyi saxlanılır.
+
+Default: a (backend boş başlayır, köhnə data yoxdur).
+Cavab:
+
+### Q215 - [RCQ-RC2-6] Dublikat mesajının forması
+
+Q248 ilə əlaqəlidir (rədd toastlarının görünüşü).
+
+Prototip uğur işarəli toast göstərir, pəncərə açıq qalır (P:16566, P:7539 növsüz). App-in tərəf formasında 409 sahənin
+altında xəta kimi çıxır (`src/features/registry/components/PartyFormDialog.tsx:80`).
+
+- a) sahədə xəta, prototipin mətni ilə.
+- b) xəta toastı, prototipin mətni ilə.
+
+Default: a (app-in forma qaydası; mətn hərfi-hərfinə qalır).
+Cavab:
+
+## RC3 «Məhsullar»
+
+### Q216 - [RCQ-RC3-1] Sətri olmayan Armud və Şaftalı
+
+Armud və Şaftalı bütün seçimlərdə məhsuldur (P:7953, P:7957-7959; canlı «Yeni sort» siyahısı: Alma, Üzüm, Armud,
+Şaftalı, Nar, QA-Fındıq), amma tabda yalnız Alma, Üzüm, Nar var (P:7090-7094, canlı 4 sətir): onlara baxmaq,
+redaktə etmək, söndürmək olmur; «Armud» adlı yeni məhsul dublikat kimi rədd olunur (canlı `rc3-products-1280-dup.txt`).
+
+- a) seçimlərin təklif etdiyi hər məhsul bir sətirdir (backend siyahısı yeganə siyahıdır).
+- b) prototip kimi.
+
+Default: a (reyestrdə tapılmayan, söndürülə bilməyən məhsul çıxılmaz haldır).
+Cavab:
+
+### Q217 - [RCQ-RC3-2] Bağ üzrə baza məhsullar
+
+Prototip Alma, Üzüm, Nar-ı hər bağda «baza qeydi» kimi göstərir (P:9809, P:9905). App mock-unda məhsullar bağa
+məxsusdur (f1-də Üzüm yoxdur, canlı `rc3-app-readers-sahib.txt`), backend boş başlayır.
+
+- a) tab dəqiq `GET /v1/products?farmId` cavabını göstərir; `systemKey`-li sətir «baza qeydi»dir (redaktə / silmə
+  yoxdur); yeni bağa backend öz başlanğıc datasını verir.
+- b) üç baza sətri frontend özü əlavə edir.
+
+Default: a (hesablamanı backend edir, sizin qaydanız).
+Cavab:
+
+### Q218 - [RCQ-RC3-3] Məhsul formasından yeni kateqoriya
+
+Məhsul formasındakı «+ Yeni kateqoriya» yalnız böyük-kiçik hərfi yoxlayır (P:16581): «meyve» «Meyvə»nin yanında ikinci
+kateqoriya oldu (canlı `rc3-products-1280-add.txt`), halbuki «Yeni kateqoriya» forması normallaşdırma ilə «meyve»ni
+rədd edir (canlı `rc3-products-1280-prodcat.txt`).
+
+- a) ikisində bir qayda (normallaşdırılmış ad), mövcud kateqoriya seçilir.
+- b) prototip kimi.
+
+Default: a (bir kateqoriyanın iki yazılışı iki çip yaradır).
+Cavab:
+
+### Q219 - [RCQ-RC3-4] Ad dəyişəndə dublikat yoxlaması yoxdur
+
+Q208, Q231, Q264 ilə eyni cavab (ad dəyişəndə dublikat).
+
+Məhsul «QA-Fındıq» → «Alma» iki «Alma» sətri verdi (canlı `rc3-products-1280-edit.txt`); kateqoriya «Tropik» →
+«Meyvə» saxlanıldı (canlı `rc3-products-1280-prodcat.txt`); yaratma ikisini də rədd edir.
+
+- a) ad dəyişmə yaratma qaydası ilə yoxlanır (409, mövcud adla toast, pəncərə açıq qalır).
+- b) prototip kimi.
+
+Default: a (bir adın iki sətri hər hesabatı bölür).
+Cavab:
+
+### Q220 - [RCQ-RC3-5] Söndürülmüş adla yeni məhsul
+
+Q207, Q211, Q264 ilə eyni cavab (söndürülmüş adla yeni qeyd).
+
+Birinci «QA-Fındıq» sönükkən ikinci «QA-Fındıq» yaradıldı (canlı `rc3-products-1280-dup.txt`); `productNames` sönük
+sətirləri buraxır (P:7959), yaratma yoxlaması onu işlədir (P:16578).
+
+- a) itki səbəbləri kimi rədd: ««{ad}» adlı məhsul artıq var (söndürülübsə açarla yandırın).» (mətn təsdiqinizə).
+- b) prototip kimi.
+
+Default: a (söndürülmüş qeydin yanında ikinci eyni adlı sətir yaranmasın).
+Cavab:
+
+### Q221 - [RCQ-RC3-6] «Bütün bağlar»da kateqoriya yazmaları
+
+Q200, Q227, Q238, Q259 ilə eyni cavab («Bütün bağlar»da yazma).
+
+Kateqoriyalar təşkilat üzrə ortaqdır; prototip «Bütün bağlar»da «Yeni kateqoriya», qələm və × göstərir və saxlayır
+(P:9820; P:16523 siyahısında `prodcat` yoxdur; canlı `rc3-products-1280-allfarms.txt`: «Tropik» saxlanıldı). App-də
+«Bütün bağlar» yalnız baxışdır (OQ-2 c).
+
+- a) orada gizli (yalnız baxış, OQ-2 c kimi).
+- b) kateqoriyanın bağı olmadığı üçün orada icazəli.
+
+Default: a (bütün «Bütün bağlar» görünüşü üçün bir qayda).
+Cavab:
+
+### Q222 - [RCQ-RC3-7] İstifadə olunan kateqoriyanın silinməsi
+
+Prototip silməni heç vaxt bloklamır (P:9664-9665): məhsullar adı saxlayır, çip qalır (sətirlərdən yığılır) amma qələm /
+× olmadan, kateqoriya formadakı seçimdən çıxır (canlı `rc3-products-1280-extra.txt`, «Tropik»). Belə məhsulun sonrakı
+redaktəsində nə göründüyü yoxlanmayıb.
+
+- a) məhsullar işlədirkən blok («{n} məhsul»), əvəzinə ad dəyişmə.
+- b) prototip kimi.
+
+Default: a (silinəndən sonra çipin görünməsi xəta kimi görünür).
+Cavab:
+
+### Q223 - [RCQ-RC3-8] Kateqoriya adının dəyişməsi bütün bağlara yayılır
+
+QA-SEZON-da kateqoriyanın adını dəyişmək Quba Bağı məhsulunun kateqoriyasını da dəyişdi («Limon · Tropik2», P:16473;
+canlı `rc3-products-1280-spread.txt`); qələmin başlığı «Adı dəyiş — bütün məhsullara yayılır» deyir.
+
+- a) bəli, kateqoriyalar təşkilat üzrədir (prototip kimi).
+- b) bağ üzrə.
+
+Default: a (kateqoriyalar onsuz da bağa məxsus deyil, qələmin başlığı da bunu deyir).
+Cavab:
+
+### Q224 - [RCQ-RC3-9] Məhsulun «Vahid» sahəsi sərbəst mətndir
+
+Yer tutucu «məs. kq / ton», istənilən mətn (P:16342), «Vahidlər» tabı ilə bağlı deyil.
+
+- a) prototip kimi sərbəst mətn.
+- b) «Vahidlər»dən seçim.
+
+Default: a (baza sətirlərdə «kq / ton» yazılıb, bu bir vahid deyil).
+Cavab:
+
+## RC4 «Sortlar»
+
+### Q225 - [RCQ-RC4-1] Bir sort, iki ad
+
+Reyestr sətri «Golden Delicious»dur (P:7096), əkmələr, seçimlər və rənglər isə «Golden» işlədir (`sortsByProduct`,
+P:7953). Prototip onları ad başlanğıcı ilə bağlayır (P:7967-7968, P:9695, P:9879, P:10034); əkmədə tam ad işlənəndə
+rəng başqa (hash) rəngə keçdi (canlı `rc4-varieties-1280-extra.txt`). App mock-unda yalnız qısa adlar var (canlı
+`rc3-app-readers-sahib.txt`).
+
+- a) bir sort qeydi: backend-dən tam ad və qısa çip adı, id ilə bağlı (ad başlanğıcı qaydası yoxdur).
+- b) yalnız bir ad (qısa, app-də indi olduğu kimi).
+- c) yalnız bir ad (tam).
+
+Default: a (prototipin göstərdiyi iki mətn qalır, sızan ad başlanğıcı yoxlaması gedir, Q226).
+Cavab:
+
+### Q226 - [RCQ-RC4-2] Açarın başqa bağa sızması
+
+Quba Bağında «Golden Delicious» söndürülməsi QA-SEZON-un Məhsullar tabında «Golden»i gizlətdi (canlı B-27,
+`rc4-varieties-1280-switch.txt`), çünki ad başlanğıcı yoxlaması açarın bağ hissəsinə baxmır (P:7967-7968).
+
+- a) açar yalnız öz bağında işləyir (backend-də hər bağın sortunda `active`).
+- b) prototip kimi.
+
+Default: a (prototipin xətası).
+Cavab:
+
+### Q227 - [RCQ-RC4-3] Sortlarda «Bütün bağlar» yazmaları
+
+Q200, Q221, Q238, Q259 ilə eyni cavab («Bütün bağlar»da yazma).
+
+Prototip orada palitranı, açarı (ümumi açar; sətir hər bağda yaşıl qalır, sort isə gizlənir, canlı B-29), baza
+redaktəni (ümumi açar, canlı B-22) və istifadəçi redaktəsini (bağ möhürü itir: sort başqa bağda göründü, canlı V-26,
+`rc4-varieties-1280-allfarms.txt`) saxlayır. App-də «Bütün bağlar» yalnız baxışdır (OQ-2 c).
+
+- a) yalnız baxış: palitra yox (yalnız rəng nöqtəsi), açar yox, qələm yox.
+- b) prototip kimi.
+
+Default: a (OQ-2 c, bütün tablara bir qayda).
+Cavab:
+
+### Q228 - [RCQ-RC4-4] Rəngin əhatəsi
+
+Rəng seçimi bir ad üçün bütün bağlarda bir rəng saxlayır (canlı B-2, `rc4-varieties-1280-palette.txt`: QA-SEZON
+Quba-nın seçimini göstərir). App-də sort qeydləri bağa məxsusdur (`farmId`, `src/features/plantings/schemas.ts:13`).
+
+- a) təşkilat üzrə bir sort adına bir rəng (prototip kimi: backend onu həmin adlı bütün bağ sortlarına tətbiq edir).
+- b) bağ üzrə.
+
+Default: a («Bütün bağlar» görünüşlərində bir sortun bir rəngi olur).
+Cavab:
+
+### Q229 - [RCQ-RC4-5] Baza sortun yetişmə / saxlaması bağ üzrə
+
+Redaktə yalnız başlanğıc datadan fərqli dəyəri bağ üzrə saxlayır («Bütün bağlar»da ümumi), boş sahə başlanğıc dəyərə
+qayıdır (canlı B-18, B-19, `rc4-varieties-1280-base.txt`).
+
+- a) bağ üzrə dəyərlər, backend-in verdiyi başlanğıc dəyər default kimi (boş = default).
+- b) baza dəyərlər dəyişmir.
+
+Default: a (prototip belə işləyir, backend default dəyəri verir).
+Cavab:
+
+### Q230 - [RCQ-RC4-6] Yalnız əkmələrdə görünən sortlar və istifadə olunan sortun silinməsi
+
+İstifadəçi sortunun adını dəyişmək və ya silmək onun əkmələrini köhnə adla saxlayır; həmin ad sonra palitra və açarı
+olan, redaktəsi olmayan «əlavə» sətir kimi görünür (canlı B-23, B-25, `rc4-varieties-1280-user.txt`); detalı «baza
+qeydi», «Məhsul —» deyir və «Redaktə et» heç nə açmır (canlı B-30, `rc4-varieties-1280-extra.txt`). App-də əkmə sortun
+id-sini saxlayır (AN-33).
+
+- a) istifadə olunan sort silinmir (əvəzinə söndürülür); ad dəyişmə id ilə hər yerdə dəyişir; «əlavə» sətir yoxdur.
+- b) yumşaq silmə: sort yalnız baxış sətri kimi qalır.
+
+Default: a (app-də əkmə sortu id ilə saxlayır, «əlavə» sətrə ehtiyac qalmır).
+Cavab:
+
+### Q231 - [RCQ-RC4-7] Sortun adını dəyişəndə dublikat yoxlaması yoxdur
+
+Q208, Q219, Q264 ilə eyni cavab (ad dəyişəndə dublikat).
+
+«QA-Aport» → «Fuji» Almada iki «Fuji» sətri verdi (canlı B-24, `rc4-varieties-1280-user.txt`); yaratma bunu rədd edir.
+
+- a) ad dəyişmə yaratma qaydası ilə (eyni məhsulda 409; ad dəyişəndə avtomatik «(məhsul)» əlavəsi yoxdur).
+- b) prototip kimi.
+
+Default: a (yaratma ilə bir qayda; bir adın iki sətri hesabatı bölür).
+Cavab:
+
+### Q232 - [RCQ-RC4-8] Başqa məhsulda eyni ad
+
+Sizin QS-005 a cavabınız (P:16600 şərhi): Armudda «Fuji» toastla «Fuji (armud)» kimi yazılır (canlı B-9,
+`rc4-varieties-1280-add.txt`). App-in `POST /v1/varieties` Armudda sadə «Fuji»yə icazə verir
+(`src/mocks/handlers/plantings.ts:1155-1166`), əkmə pəncərəsindəki «Digər sort…» da onu işlədir.
+
+- a) backend hər yaratmada (reyestr və əkmə pəncərəsi) əlavəni özü qoyur və son adı qaytarır.
+- b) sadə adlar, yalnız məhsul daxilində unikal.
+
+Default: a (sizin QS-005 cavabınız).
+Cavab:
+
+### Q233 - [RCQ-RC4-9] Sortlarda «İmport» / «İxrac»
+
+Q250 ilə eyni mövzu (kataloq importu sonraya); hərflər tərsdir: burada «sonra» = b, Q250-də «sonra» = a.
+
+Tabda iki başlıq düyməsi var (canlı 948,98 / 1052,98, `rc4-varieties-1280-view.txt`; konfiq P:9415). Sizin import
+cavabınız: kataloq importları öz tabları ilə birlikdə gəlir (`docs/questions/import-im.md:33-34`).
+
+- a) RC4-də ortaq import pəncərəsi (IM1a) ilə qurulur.
+- b) qrupdan sonra ayrıca slice.
+
+Default: b (ixrac / import qaydaları öz davranış cədvəlini istəyir; Q250-dəki sonrakı import slice-ı ilə birləşə bilər).
+Cavab:
+
+### Q234 - [RCQ-RC4-10] Yetişmə və saxlama sərbəst mətndir
+
+Q236, Q253 ilə əlaqəlidir (rəqəm sahələri).
+
+«4,5», «-3», «abc» yazıldığı kimi saxlanılır (canlı B-13, B-14, `rc4-varieties-1280-add.txt`); başlanğıc datada
+aralıqlar var («6-8»).
+
+- a) prototip kimi sərbəst mətn.
+- b) saxlama iki tam ədəd (ay: -dan / -dək), yetişmə mövsüm seçimi.
+
+Default: a (başlanğıc data aralıq mətnləridir («6-8»), prototip də belədir).
+Cavab:
+
+### Q235 - [RCQ-RC4-11] Baza sortun detalındakı izah
+
+Q206 ilə əlaqəlidir (vahidin eyni tipli izahı; orada default mətni saxlamaqdır).
+
+Baza sortun detalı «Silinsə surəti auditdə qalır; açıq borc varsa silinmə bloklanır.» deyir (P:9924, canlı
+`rc4-varieties-1280-detail.txt`), halbuki baza sortun silinməsi və borcu yoxdur.
+
+- a) sorta uyğun izah: «Baza sortudur — ad kilidlidir, yetişmə və saxlama redaktə olunur; deaktiv üçün status açarı.»
+  (mətn təsdiqinizə).
+- b) prototipin mətni.
+
+Default: a (indiki mətn baza sortda olmayan silmə və borcdan danışır).
+Cavab:
+
+## RC5 «Əməliyyatlar»
+
+### Q236 - [RCQ-RC5-1] Norma xanasının məzmunu
+
+Q253 ilə əlaqəlidir (materialın rəqəm sahələri).
+
+Prototip istənilən mətni saxlayır: «abc», «.», «0», «12abc» (P:9953-9954, canlı L-5 `rc5-proto-1280-norm.txt`); «0»
+və «.» norma yoxdur sayılır, «12abc» 12 kimi.
+
+- a) boş və ya 0-dan böyük rəqəm (onluq «,» və ya «.»), əks halda sahədə xəta və heç nə saxlanmır.
+- b) prototip kimi.
+- c) 0 və ya böyük rəqəm, 0 = «norma yoxdur».
+
+Default: a (xəritədə «sahib yalnız rəqəmi təsdiq etsin» qeydi var; yazı səhvi norma olmamalıdır).
+Cavab:
+
+### Q237 - [RCQ-RC5-2] Norma nə vaxt saxlanılır
+
+Prototipdə hər dəyişiklik toastlı saxlamadır («25» yazmaq = 2 saxlama, canlı L-5).
+
+- a) sahədən çıxanda / Enter-də saxlanılır: bir sorğu, bir toast, saxlanarkən sahə bağlı.
+- b) hər düymə vuruşunda (gecikmə ilə).
+
+Default: a (sorğu düymələri qaydası, toast seli yoxdur).
+Cavab:
+
+### Q238 - [RCQ-RC5-3] Bu tabda «Bütün bağlar»
+
+Q200, Q221, Q227, Q259 ilə eyni cavab («Bütün bağlar»da yazma).
+
+Prototip orada açarları, status açarını, qələmi, zibil qutusunu və redaktəni saxlayır; onlar ümumi açar və ya f1
+yazır (canlı L-18: söndürmə Quba Bağının sətrini sönük etmir, seçimlər isə gizlədir; redaktə normanı Quba Bağına
+yazır, `rc5-proto-1280-edit.txt`).
+
+- a) yalnız baxış (OQ-2 c): açarlar mətn kimi, hərəkət yoxdur.
+- b) prototip kimi.
+
+Default: a (OQ-2 c, bütün tablara bir qayda).
+Cavab:
+
+### Q239 - [RCQ-RC5-4] «Fertiqasiya»nın statusu
+
+Prototipdə işləyən kimi görünən açar var, amma seçimlərdə heç nəyi dəyişmir (P:7634, canlı L-7
+`rc5-proto-1280-table.txt`), P:7613 şərhi isə onu sistem işi adlandırır.
+
+- a) «Məhsul yığımı» kimi sistem sətri mətni «sistem qeydi — söndürülmür».
+- b) prototip kimi.
+- c) həqiqi açar.
+
+Default: a (heç nəyi dəyişməyən açar aldadıcıdır, şərh onu sistem işi sayır).
+Cavab:
+
+### Q240 - [RCQ-RC5-5] Material tələbi: redaktə forması və sətir açarı
+
+Prototipdə bağın açarı redaktədən sonra da qalır, formanın seçimi nəzərə alınmır (canlı L-13: «QA-S Seyrəltmə»
+formada «Tələb olunmur», sətirdə yenə «Tələb olunur»).
+
+- a) bağ üzrə bir dəyər, sonuncu yazma (açar və ya forma) qalib gəlir.
+- b) prototip kimi.
+
+Default: a (istifadəçinin son seçimi itməsin).
+Cavab:
+
+### Q241 - [RCQ-RC5-6] Telefon
+
+Prototipdə telefonda kart yoxdur, cədvəl üfüqi sürüşür (360 px içində 1203 px, canlı L-19 `rc5-proto-390-cells.txt`).
+
+- a) prototip kimi.
+- b) içində açar və norma olan telefon kartları.
+
+Default: a (prototip kimi; açar və norma cədvəldə qalır).
+Cavab:
+
+### Q242 - [RCQ-RC5-7] Müşahidə işinin detalı
+
+Müşahidə işinin detalı «yazılmayıb — son 10 qeydin medianı işləyir» + «hesablanmır…» deyir (canlı L-9
+`rc5-proto-1280-detail.txt`), cədvəl isə «— müşahidə işi (kəmiyyətsiz)».
+
+- a) detalda norma «— müşahidə işi (kəmiyyətsiz)», median sətri yoxdur.
+- b) prototip kimi.
+
+Default: a (müşahidə işinin norması yoxdur, cədvəl ilə detal eyni şeyi desin).
+Cavab:
+
+### Q243 - [RCQ-RC5-8] Bannerdəki düymə adı
+
+Banner «+ Yeni qeyd» deyir, düymə isə «Yeni əməliyyat»dır (P:2691, P:16758).
+
+- a) mətn hərfi-hərfinə qalır.
+- b) «+ Yeni əməliyyat».
+
+Default: a (prototipin mətni).
+Cavab:
+
+### Q244 - [RCQ-RC5-9] Sətir düymələri
+
+Prototipdə sətirdə qələm + zibil qutusu var, redaktə pəncərəsində «Sil» yoxdur (canlı L-11), digər bütün kataloq
+tablarından fərqli olaraq (qələm, «Sil» redaktə pəncərəsinin içində).
+
+- a) bu tab üçün prototip kimi.
+- b) RC1 nümunəsi.
+
+Default: a (prototip).
+Cavab:
+
+### Q245 - [RCQ-RC5-10] Norma etiketində «(istəyə bağlı)» iki dəfə
+
+Etiket «Norma — adambaşı/gün (bu bağ üçün, istəyə bağlı) (istəyə bağlı)» kimi görünür (canlı L-14
+`rc5-proto-1280-add.txt`).
+
+- a) bir dəfə: «Norma — adambaşı/gün (bu bağ üçün) (istəyə bağlı)».
+- b) hərfi-hərfinə.
+
+Default: a (iki dəfə yazılmış söz yazı səhvidir).
+Cavab:
+
+### Q246 - [RCQ-RC5-11] Dəqiq eyni adla yaratma səssiz bağlanır
+
+Q255 ilə eyni cavab (materialda eyni hal); Q207 ilə əlaqəli.
+
+Dəqiq «Budama» pəncərəni səssiz bağlayır, «budama» isə ««Budama» adlı əməliyyat növü artıq var — yenisi
+yaradılmadı.» toastı verir (canlı L-15 `rc5-proto-1280-add.txt`).
+
+- a) normallaşdırılmış halda olduğu kimi eyni dublikat toastı.
+- b) səssiz.
+
+Default: a (istifadəçi niyə heç nə əlavə olunmadığını görür).
+Cavab:
+
+### Q247 - [RCQ-RC5-12] Rədd olunan qeyddə «+ Yeni vahid» yenə yazılır
+
+Əməliyyat dublikat kimi rədd olunanda da «+ Yeni vahid» ilə yazılan vahid yazılır (canlı L-15: «budama» + «bağlama» /
+«bğl» → Vahidlər tabında sətir yarandı). Eyni hal Materiallar formasında da canlı görüldü («anker» + «kisə» / «ks»,
+`rc6-proto-1280-add.txt`); cavabınızı ikisinə də tətbiq edəcəm.
+
+- a) əsas qeyd rədd olunanda heç nə yazılmır.
+- b) prototip kimi.
+
+Default: a (rədd olunan əməliyyatın yan təsiri qalmasın).
+Cavab:
+
+### Q248 - [RCQ-RC5-13] Rədd toastları uğur işarəsi ilə
+
+Q215 ilə əlaqəlidir (dublikat mesajının forması).
+
+«Bu adda əməliyyat növü artıq var — ad dəyişilmədi.» və dublikat toastı uğur işarəsi ilə çıxır (canlı L-12, L-15).
+
+- a) xəta görünüşü.
+- b) prototip kimi.
+
+Default: a (rədd xəbəri uğur kimi görünməməlidir).
+Cavab:
+
+### Q249 - [RCQ-RC5-14] Ad dəyişmə və köhnə iş sətirləri
+
+Prototipdə sətirlər köhnə ad mətnini saxlayır, ona görə adı dəyişmiş növün tamamlanmış sətri 0 olur və vahidi açılır
+(canlı L-12 `rc5-proto-1280-edit.txt`); app-də sətirlər id ilə bağlıdır və cari adı göstərir.
+
+- a) sətirlər yazıldıqları vaxtın adını saxlayır, vahid kilidi id-ə görədir (backend).
+- b) hər yerdə cari ad, kilid id-ə görə.
+- c) prototip kimi.
+
+Default: a (redaktə qeydi P:4255: «onlarda əvvəlki ad yazılı qalır»).
+Cavab:
+
+### Q250 - [RCQ-RC5-15] Bu tab üçün Reyestr «İmport» / «İxrac»
+
+Q233 ilə eyni mövzu (kataloq importu sonraya); hərflər tərsdir: burada «sonra» = a.
+
+Prototipdə əməliyyat növləri importu və ixracı var (P:9416, P:9515-9519, P:14312-14316); IM1a-da I-21 bu bölməyə
+saxlanıb, Q193 mətni onu adlandırır.
+
+- a) RC qrupunun sonrakı slice-ı (əməliyyat və material importu / ixracı birlikdə), Q193 mətni o vaxta qədər dəyişmir.
+- b) RC5-in içində.
+
+Default: a (RC5 bir bölmə olaraq qalır).
+Cavab:
+
+### Q251 - [RCQ-RC5-16] Plan pəncərəsində «+ Yeni əməliyyat növü… (tam forma)»
+
+Q260 ilə eyni mövzu (drawer-dəki tam forma).
+
+Prototipdə bu sətir tam formanı açır (P:14085); app-də indi «Tezliklə»dir (canlı L-20 `rc56-app-readers-1280.txt`).
+
+- a) RC5-də bu formaya qoşulur, saxlanmış (və ya mövcud dublikat) növ sətrə düşür.
+- b) sonra.
+
+Default: a (forma o vaxt olacaq; yeni «tezliklə» yoxdur).
+Cavab:
+
+## RC6 «Materiallar»
+
+### Q252 - [RCQ-RC6-1] Tara xəbərdarlığının mənbəyi
+
+Forma adı bağın tara növləri ilə müqayisə edir (4 hərfdən uzun söz kökləri, ilk 5 hərf, dayanma sözləri; P:7749):
+«Plastik yeşik qutusu» → ««Plastik yeşik» tara növü kimi artıq var …», səbəb yazmaq tələb olunur (canlı L-7
+`rc6-proto-1280-add.txt`).
+
+- a) uyğunluğu backend cavablandırır (sizin qayda: hesablayan backend-dir).
+- b) app-in onsuz da oxuduğu tara siyahısından brauzerdə ipucu.
+
+Default: a (hesablayan backend-dir).
+Cavab:
+
+### Q253 - [RCQ-RC6-2] Rəqəm sahələri
+
+Q236 ilə əlaqəlidir (norma xanası).
+
+Prototip rəqəm, «.» və «,» saxlayır (PHI-də «-» də, hər düymədə toastla) və saxlamada oxuyur: «1.2.3» → 123 saxlanıldı
+(canlı L-6 `rc6-proto-1280-numbers.txt`); «1,234,5» → 12345 (kod, canlı yoxlanmayıb).
+
+- a) bir onluq ayırıcı («,» və ya «.»), mənfi yox, əks halda saxlamadan əvvəl sahədə xəta, heç nə saxlanmır.
+- b) prototip kimi.
+
+Default: a (yazı səhvi rəqəmə çevrilməməlidir («1.2.3» → 123)).
+Cavab:
+
+### Q254 - [RCQ-RC6-3] PHI 0 saxlanılır, detal yalnız «bəli» göstərir
+
+PHI 0 saxlanılır, amma detal yalnız «bəli» yazır (canlı L-9: «Topaz test»).
+
+- a) «PHI 0 gün» göstərilir.
+- b) prototip kimi.
+
+Default: a (0 da dəyərdir, göstərilməlidir).
+Cavab:
+
+### Q255 - [RCQ-RC6-4] Dəqiq eyni ad səssiz bağlanır, yazılış fərqi toast verir
+
+Q246 ilə eyni cavab.
+
+Dəqiq «Anker» səssiz bağlanır, «anker» ««Anker» artıq var — mövcud material seçildi.» toastı verir (canlı L-8
+`rc6-proto-1280-add.txt`).
+
+- a) iki halda da toast.
+- b) prototip kimi.
+
+Default: a (Q246 ilə eyni).
+Cavab:
+
+### Q256 - [RCQ-RC6-5] Detalda rəqəm və vəziyyət formatı
+
+Detal «34.16 litr», «204737 ədəd», «2.5», «sahede ×9 · yararsiz ×2» yazır (canlı L-11 `rc6-proto-1280-detail.txt`),
+silmə pəncərəsi isə «34,16» (canlı `rc6-proto-1280-delete.txt`).
+
+- a) app-in formatları («34,16 litr», «204 737 ədəd», «2,5») və anbar ekranının vəziyyət adları («Sahədə işlək»,
+  «Anbarda», «Yararsız»).
+- b) prototip kimi.
+
+Default: a (app-in qalan rəqəmləri ilə eyni format).
+Cavab:
+
+### Q257 - [RCQ-RC6-6] Redaktədə kateqoriya dəyişəndə dəyərlər səssiz silinir
+
+Gübrə-dərmanı İnventara çevirmək PHI, sahəyə çıxış və doza dəyərlərini səssiz silir (canlı L-10
+`rc6-proto-1280-edit.txt`).
+
+- a) silinəcək dəyərləri adlandıran təsdiq pəncərəsi (sizin qayda: silən hərəkətlər təsdiqlə).
+- b) prototip kimi.
+
+Default: a (sizin qayda: silən hərəkətlər təsdiqlə).
+Cavab:
+
+### Q258 - [RCQ-RC6-7] Silməni bloklayan qalıq hansı bağlar üzrə
+
+Q205, Q213, Q269 ilə eyni mövzu (say hansı bağlar üzrə).
+
+Prototip həmin adın qalığını bütün bağlarda sayır (kod P:9693), sətir və detal isə bağ üzrədir. Canlı yoxlanmayıb
+(başqa bağın qalığı ilə blok halı yalnız kodda görülüb).
+
+- a) bu bağın qalığı.
+- b) bütün bağlar (prototip kimi).
+
+Default: a (silinən sətir bu bağa məxsusdur).
+Cavab:
+
+### Q259 - [RCQ-RC6-8] Materiallarda «Bütün bağlar»
+
+Q200, Q221, Q227, Q238 ilə eyni cavab («Bütün bağlar»da yazma).
+
+Prototipdə orada açarlar, qələm və detalda «Sil» işlək qalır (canlı L-15 `rc6-proto-1280-allfarms.txt`).
+
+- a) yalnız baxış (OQ-2 c).
+- b) prototip kimi.
+
+Default: a (OQ-2 c, bütün tablara bir qayda).
+Cavab:
+
+### Q260 - [RCQ-RC6-9] Alış pəncərəsində «+ Yeni material əlavə et… (tam forma — vahid, doza, PHI)»
+
+Q251 ilə eyni mövzu (drawer-dəki tam forma).
+
+Prototipdə alış formasının material seçimindəki bu sətir tam material formasını açır (P:16158-16159); app-də indi
+«Tezliklə»dir (canlı L-17 `rc56-app-readers-1280.txt`).
+
+- a) RC6-da bu formaya qoşulur, yeni və ya mövcud material alışa düşür.
+- b) sonra.
+
+Default: a (forma o vaxt olacaq; yeni «tezliklə» yoxdur).
+Cavab:
+
+## RC7 «Maliyyə kateqoriyaları» və drawer-lər
+
+### Q261 - [RCQ-RC7-1] Gəlir kateqoriyasının redaktəsi
+
+Gəlir istifadəçi sətrinin redaktəsi «Redaktə — maliyyə kateqoriyası» pəncərəsini Ad sahəsi ilə açır (P:16398), amma
+saxlamada `fincat` redaktə qolu yoxdur və bağlanmaya düşür (P:16520); canlı «dwawd» → «dwawd2»: bağlandı, toast yox,
+dəyişiklik yox (`rc7-proto-1280-edit.txt`).
+
+- a) Gəlir sətirlərinin adı Xərc / Sərmayə kimi dəyişir (toast «{yeni} yeniləndi», köhnə ad ləqəb kimi).
+- b) səssiz heç nə etməmə surətlənir.
+- c) Gəlir sətirlərində «Redaktə et» gizlənir.
+
+Default: a (forma göstərilir, səssiz heç nə etməmə prototipin xətasıdır).
+Cavab:
+
+### Q262 - [RCQ-RC7-2] Sistem sətirləri
+
+Prototip yalnız adla kilidləyir (P:9742-9745: «Əmək», «Bağ salınma işçiliyi — podratçı»): QA-SEZON-dakı istifadəçi
+Gəlir sətri «Əmək» də kilidlənir (canlı `rc7-proto-1280-switch.txt`). Avtomatik axınlar Material alışı, Qablaşdırma,
+Logistika, Yanacaq adlarını da yazır (P:8231, P:11691, P:12437, P:11351), bunlar isə söndürülə bilir.
+
+- a) yalnız `systemKey` LABOUR / ORCHARD_PLANTING_LABOUR olan sətirlər kilidlənir (AN-136), istifadəçi sətirləri heç
+  vaxt.
+- b) prototip kimi adla.
+- c) avtomatik yazılan digər kateqoriyalar da kilidlənir.
+
+Default: a (kilid sistem açarına bağlı olsun; istifadəçinin öz sətri adı eyni olsa da kilidlənməsin).
+Cavab:
+
+### Q263 - [RCQ-RC7-3] Kanal
+
+Prototip tabda «Kanal» tipini gizlədir (P:9766) və 06.10 «12.A»-dan bəri kanal seçimi yoxdur (P:15632; canlı satış
+rejimində yalnız «Satış növü» Yerli / İxrac, `rc7-proto-1280-gi.txt`); `chan` forması (P:16350) açılmır.
+
+- a) Kanal gizli qalır, `chan` forması yoxdur, mock-dakı CHANNEL sətirləri tabdan kənarda.
+- b) Kanal sətirləri `chan` forması və ixrac işarəsi ilə göstərilir.
+
+Default: a (sizin 12.A qərarınız).
+Cavab:
+
+### Q264 - [RCQ-RC7-4] Prototipin buraxdığı dublikatlar
+
+Ad dəyişmə hissəsi Q208, Q219, Q231 ilə; sönük adla yaratma hissəsi Q207, Q211, Q220 ilə eyni cavab.
+
+Eyni tipdə mövcud ada ad dəyişmə (canlı: «Kommunal» + «kommunal», `rc7-proto-1280-edit.txt`) və söndürülmüş adla
+yaratma (canlı: ikinci sönük «Kommunal», `rc7-proto-1280-switch.txt`) keçir.
+
+- a) backend ikisini də rədd edir: ad dəyişmə → materiallardakı kimi xəta toastı ««{ad}» adlı qeyd artıq var — ad
+  dəyişdirilmədi (i/ı, ə/e, boşluq fərqi eyni ad sayılır).» (P:16452); sönük adla yaratma → itki səbəblərindəki
+  mətnə oxşar ««{ad}» artıq var (söndürülübsə açarla yandırın).» (P:16566-dakı mətndən «səbəbi» sözü olmadan, yeni
+  mətn).
+- b) prototip kimi.
+
+Default: a (yaratma və ad dəyişmə üçün bir qayda; iki eyni adlı sətir hesabatı bölür).
+Cavab:
+
+### Q265 - [RCQ-RC7-5] Tez əlavədə mövcud adın başqa yazılışı
+
+Prototipdə «Kommunal.» → heç nə yazılmır, toast yoxdur, yazılmış mətn sahədə qalır (P:15485-15487, canlı
+`rc7-proto-1280-xc.txt`); qeyd beləliklə reyestrdə olmayan adla yazıla bilər.
+
+- a) mövcud kateqoriya seçilir, toast ««{mövcud}» artıq var — mövcud kateqoriya seçildi.» (tam forma kimi, P:16533).
+- b) prototip kimi.
+
+Default: a (qeyd reyestrdə olmayan adla yazılmasın).
+Cavab:
+
+### Q266 - [RCQ-RC7-6] «Bütün bağlar»da drawer-dən əlavə
+
+Prototipdə tez əlavə bağsız sətir yazır və o hər bağda görünür (canlı «QA-Hamı kat» «Test» bağında), tam forma isə
+«Əvvəl bağ seçin …» ilə rədd edir (P:16523). App maliyyə pəncərələrini «Bütün bağlar»da açır
+(`src/features/finance/components/FinanceView.tsx:244` bağ şərti yoxdur); app tərəfi canlı yoxlanmayıb.
+
+- a) ikisi də drawer-in «Bağ» sahəsindəki bağa yazır (tərəfin tez əlavəsi kimi, P:15489-15490).
+- b) ikisi də tam formanın toastı ilə rədd edir.
+- c) prototip kimi.
+
+Default: a (yazı həmişə bir bağa düşür, tərəfin tez əlavəsi kimi).
+Cavab:
+
+### Q267 - [RCQ-RC7-7] Gəlir pəncərəsindən açılan formada Tip
+
+Prototipdə Tip Gəlir kimi qoyulur, amma dəyişdirilə bilir; Xərc seçəndə Xərc sətri yazılır və pəncərənin seçimi
+siyahıda olmayan dəyərlə qalır («— seçin»; canlı G4 `rc7-proto-1280-gi.txt`).
+
+- a) orada Tip Gəlirə bərkidilir (Tip sahəsi yoxdur).
+- b) prototip kimi.
+
+Default: a (Gəlir pəncərəsindən yazılan Xərc sətri o pəncərənin seçimində görünmür).
+Cavab:
+
+### Q268 - [RCQ-RC7-8] Reyestr yazma hüququ olmayan rolun drawer-dən əlavəsi
+
+Q201 ilə əlaqəlidir (kataloqları kim yazır).
+
+Prototipdə Mühasib (Reyestr 1, Maliyyə yazma) Məsrəf pəncərəsindən kateqoriya yaradır (tez və tam, canlı M1-M3
+`rc7-proto-1280-drawerroles.txt`); yazma qapısı cari modula görədir (P:7579-7584).
+
+- a) maliyyə yazanlara icazəli, icazəni backend verir (AN-new-RC7-5).
+- b) Reyestr yazma hüququ olmayana əlavə sətirləri gizli.
+
+Default: a (maliyyə yazan işini dayandırmadan kateqoriya əlavə edir, icazəni backend yoxlayır).
+Cavab:
+
+### Q269 - [RCQ-RC7-9] Bir istifadə sayı
+
+Q205, Q213, Q258 ilə eyni mövzu (say hansı bağlar üzrə).
+
+Detal bu bağın həmin tipdəki qeydlərini sayır (P:9911-9912: Yanacaq «3 qeyd»), silmə pəncərəsi isə bütün bağların və
+tiplərin qeydlərini adla + məhsulları sayır (P:9701: Yanacaq «6 maliyyə/məhsul qeydi»; canlı
+`rc7-proto-1280-detail.txt`, `rc7-proto-1280-delete.txt`).
+
+- a) backend bir say verir: bu bağ və tip (+ həmin kateqoriyanın məhsulları), ikisi də onu işlədir.
+- b) iki düstur prototip kimi.
+
+Default: a (detal və silmə pəncərəsi eyni rəqəmi göstərsin).
+Cavab:
+
+### Q270 - [RCQ-RC7-10] Mock / başlanğıc adlar
+
+App mock-unda Sərmayə adları qısaldılıb, «Xidmət / Digər gəlir» var, «Yanacaq» və «Aylıq maaş» hər bağda bazadır
+(canlı `rc7-app-1280.txt`). Prototipdə 16 baza sətir var (P:7130-7134), Yanacaq yalnız f1-də istifadəçi sətridir və
+yanacaq alışı onu yazır (P:11351).
+
+- a) mock = prototipin 16 adı; Yanacaq baza XƏRC sətri (yanacaq axını onu yazır, AN-new-RC7-6); «Aylıq maaş» çıxır
+  (oxuyanı yoxdur).
+- b) mock olduğu kimi.
+
+Default: a (mock prototipin adları ilə müqayisə oluna bilsin).
+Cavab:
+
+## Əvvəlki sessiyalardan açıq suallar
+
+Bunlar `MORNING_QUESTIONS.md`-dədir və cavabsızdır; burada da cavablaya bilərsiniz.
+
+### Q180 - IM1a: Excel faylı oxunmayanda mətn
+
+2026-11-17-də əlavə olunub (slice IM1a, inventar registry-import-modal-im1a B-31). Prototip `.xlsx` oxumur (Q166 b
+yenidir), ona görə xarab və ya Excel olmayan `.xlsx` üçün prototip mətni yoxdur. Qurulan: toast «Excel faylı oxunmadı.
+Faylı yoxlayın və ya cədvəli kopyalayıb yapışdırın.», yapışdırılmış mətn qalır.
+
+- a) belə qalsın.
+- b) öz mətniniz.
+
+Default: a.
+Cavab:
+
+### Q181 - IM1a: müştəri şablonunda iki «Hüquqi» nümunə
+
+2026-11-17-də əlavə olunub (slice IM1a, I-7, Q164 a + Q167 a). Sizin `2-musteriler.csv` faylınızda «Araz Market ASC» və
+«Xaçmaz Meyvə MMC» sətirlərində «Pərakəndə» / «Topdan» yazılıb idi; ikisi də şirkətdir, ona görə verilən şablon ikisinə
+də «Hüquqi» yazır və «Fiziki» nümunəsi yoxdur.
+
+- a) belə qalsın.
+- b) şəxs və «Fiziki» ilə üçüncü sətir əlavə olunsun (adı siz verirsiniz).
+
+Default: a.
+Cavab:
+
+## Q-nömrəsi və draft uyğunluğu
+
+| Q-nömrəsi | draft id   | draft faylı                         |
+| --------- | ---------- | ----------------------------------- |
+| Q197      | (qrup)     | bu fayl                             |
+| Q198      | RCQ-RC1-1  | registry-catalog-frame-units-rc1.md |
+| Q199      | RCQ-RC1-2  | registry-catalog-frame-units-rc1.md |
+| Q200      | RCQ-RC1-3  | registry-catalog-frame-units-rc1.md |
+| Q201      | RCQ-RC1-4  | registry-catalog-frame-units-rc1.md |
+| Q202      | RCQ-RC1-5  | registry-catalog-frame-units-rc1.md |
+| Q203      | RCQ-RC1-6  | registry-catalog-frame-units-rc1.md |
+| Q204      | RCQ-RC1-7  | registry-catalog-frame-units-rc1.md |
+| Q205      | RCQ-RC1-8  | registry-catalog-frame-units-rc1.md |
+| Q206      | RCQ-RC1-9  | registry-catalog-frame-units-rc1.md |
+| Q207      | RCQ-RC1-10 | registry-catalog-frame-units-rc1.md |
+| Q208      | RCQ-RC1-11 | registry-catalog-frame-units-rc1.md |
+| Q209      | RCQ-RC1-12 | registry-catalog-frame-units-rc1.md |
+| Q210      | RCQ-RC2-1  | registry-catalog-losses-rc2.md      |
+| Q211      | RCQ-RC2-2  | registry-catalog-losses-rc2.md      |
+| Q212      | RCQ-RC2-3  | registry-catalog-losses-rc2.md      |
+| Q213      | RCQ-RC2-4  | registry-catalog-losses-rc2.md      |
+| Q214      | RCQ-RC2-5  | registry-catalog-losses-rc2.md      |
+| Q215      | RCQ-RC2-6  | registry-catalog-losses-rc2.md      |
+| Q216      | RCQ-RC3-1  | registry-catalog-products-rc3.md    |
+| Q217      | RCQ-RC3-2  | registry-catalog-products-rc3.md    |
+| Q218      | RCQ-RC3-3  | registry-catalog-products-rc3.md    |
+| Q219      | RCQ-RC3-4  | registry-catalog-products-rc3.md    |
+| Q220      | RCQ-RC3-5  | registry-catalog-products-rc3.md    |
+| Q221      | RCQ-RC3-6  | registry-catalog-products-rc3.md    |
+| Q222      | RCQ-RC3-7  | registry-catalog-products-rc3.md    |
+| Q223      | RCQ-RC3-8  | registry-catalog-products-rc3.md    |
+| Q224      | RCQ-RC3-9  | registry-catalog-products-rc3.md    |
+| Q225      | RCQ-RC4-1  | registry-catalog-varieties-rc4.md   |
+| Q226      | RCQ-RC4-2  | registry-catalog-varieties-rc4.md   |
+| Q227      | RCQ-RC4-3  | registry-catalog-varieties-rc4.md   |
+| Q228      | RCQ-RC4-4  | registry-catalog-varieties-rc4.md   |
+| Q229      | RCQ-RC4-5  | registry-catalog-varieties-rc4.md   |
+| Q230      | RCQ-RC4-6  | registry-catalog-varieties-rc4.md   |
+| Q231      | RCQ-RC4-7  | registry-catalog-varieties-rc4.md   |
+| Q232      | RCQ-RC4-8  | registry-catalog-varieties-rc4.md   |
+| Q233      | RCQ-RC4-9  | registry-catalog-varieties-rc4.md   |
+| Q234      | RCQ-RC4-10 | registry-catalog-varieties-rc4.md   |
+| Q235      | RCQ-RC4-11 | registry-catalog-varieties-rc4.md   |
+| Q236      | RCQ-RC5-1  | registry-catalog-tasks-rc5.md       |
+| Q237      | RCQ-RC5-2  | registry-catalog-tasks-rc5.md       |
+| Q238      | RCQ-RC5-3  | registry-catalog-tasks-rc5.md       |
+| Q239      | RCQ-RC5-4  | registry-catalog-tasks-rc5.md       |
+| Q240      | RCQ-RC5-5  | registry-catalog-tasks-rc5.md       |
+| Q241      | RCQ-RC5-6  | registry-catalog-tasks-rc5.md       |
+| Q242      | RCQ-RC5-7  | registry-catalog-tasks-rc5.md       |
+| Q243      | RCQ-RC5-8  | registry-catalog-tasks-rc5.md       |
+| Q244      | RCQ-RC5-9  | registry-catalog-tasks-rc5.md       |
+| Q245      | RCQ-RC5-10 | registry-catalog-tasks-rc5.md       |
+| Q246      | RCQ-RC5-11 | registry-catalog-tasks-rc5.md       |
+| Q247      | RCQ-RC5-12 | registry-catalog-tasks-rc5.md       |
+| Q248      | RCQ-RC5-13 | registry-catalog-tasks-rc5.md       |
+| Q249      | RCQ-RC5-14 | registry-catalog-tasks-rc5.md       |
+| Q250      | RCQ-RC5-15 | registry-catalog-tasks-rc5.md       |
+| Q251      | RCQ-RC5-16 | registry-catalog-tasks-rc5.md       |
+| Q252      | RCQ-RC6-1  | registry-catalog-materials-rc6.md   |
+| Q253      | RCQ-RC6-2  | registry-catalog-materials-rc6.md   |
+| Q254      | RCQ-RC6-3  | registry-catalog-materials-rc6.md   |
+| Q255      | RCQ-RC6-4  | registry-catalog-materials-rc6.md   |
+| Q256      | RCQ-RC6-5  | registry-catalog-materials-rc6.md   |
+| Q257      | RCQ-RC6-6  | registry-catalog-materials-rc6.md   |
+| Q258      | RCQ-RC6-7  | registry-catalog-materials-rc6.md   |
+| Q259      | RCQ-RC6-8  | registry-catalog-materials-rc6.md   |
+| Q260      | RCQ-RC6-9  | registry-catalog-materials-rc6.md   |
+| Q261      | RCQ-RC7-1  | registry-catalog-fincats-rc7.md     |
+| Q262      | RCQ-RC7-2  | registry-catalog-fincats-rc7.md     |
+| Q263      | RCQ-RC7-3  | registry-catalog-fincats-rc7.md     |
+| Q264      | RCQ-RC7-4  | registry-catalog-fincats-rc7.md     |
+| Q265      | RCQ-RC7-5  | registry-catalog-fincats-rc7.md     |
+| Q266      | RCQ-RC7-6  | registry-catalog-fincats-rc7.md     |
+| Q267      | RCQ-RC7-7  | registry-catalog-fincats-rc7.md     |
+| Q268      | RCQ-RC7-8  | registry-catalog-fincats-rc7.md     |
+| Q269      | RCQ-RC7-9  | registry-catalog-fincats-rc7.md     |
+| Q270      | RCQ-RC7-10 | registry-catalog-fincats-rc7.md     |
+| Q180      | (IM1a)     | MORNING_QUESTIONS.md                |
+| Q181      | (IM1a)     | MORNING_QUESTIONS.md                |

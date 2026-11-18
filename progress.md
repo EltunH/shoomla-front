@@ -53,6 +53,17 @@
 
 ## RESUME HERE (next session)
 
+SESSION 38 (2026-11-18): group RC (registry catalogue tabs, AR-02 part 1). Step 1 done `a6fdfad`: seven drafts in
+`docs/inventory/drafts/registry-catalog-*-rc{1..7}.md` (four worker-deep agents, live runs `scripts/parity/s3-rc/out/`,
+`check-inventory` ok). RC0 done: `fd3503d` each language a lazy chunk (entry 229.2 → 110.9 KB gzip, total 823.5 →
+823.8 / 826; unit 1673/1673; live `scripts/parity/s3-rc/rc0-i18n-live.mjs` rows 1-3; row 4b unit test only), the
+per-module split not done (missing-key risk on mixed screens, no extra entry gain); `e8ded67` entry limit 125 KB.
+Incident: a second vite in a worktree with a junctioned `node_modules` broke the 5173 dep cache 12:31-13:00 (memory
+`worktree-vite-shared-cache`); app facts recorded in that window were re-run. Total budget 826 is nearly full: the
+catalogue build needs a total raise in its own commit. Step 2: question file `docs/questions/registry-catalog-rc.md`
+(Q197 proposes splitting into RC-A = RC1-RC4 and RC-B = RC5-RC7, element rows 63/28/38/35 vs 55/43/48). Not pushed.
+NEXT: owner answers in that file, then step 3 build.
+
 SESSION 37 END (2026-11-17): group IM (import trio AR-16 / M-04 / FW-14) COMPLETE. Step 3 build, each slice by a
 worker-deep agent with tests seen red first and its own live run at 1280 / 390 (`scripts/parity/s3-im/out/`), re-checked
 here: IM1b `5f3d1ae` (backend dry run + all-or-nothing save, `PartyImportDialog.tsx`, mock `POST /v1/imports/parties`,

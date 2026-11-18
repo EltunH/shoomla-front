@@ -679,7 +679,10 @@ registry-detail-rp1.md`, `registry-delete-rp2.md`, `registry-allfarms-rp3.md`, l
      kateqoriyaları + drawer quick add D-8 `registry-catalog-fincats-rc7.md`. Out of part 1: D-9 / F-15 /
      `SalaryDialog` worker form (İşçilər, part 2), D-7 (Texnika). Live runs `scripts/parity/s3-rc/out/`.
      Pre-step RC0: i18n texts per module (entry bundle), size before / after, own commit.
-     Step 1 (inventories + live runs): in_progress (four worker-deep agents, session 38).
+     Step 1 (inventories + live runs): complete (session 38, `a6fdfad`; element rows RC1 63, RC2 28, RC3 38, RC4 35,
+     RC5 55, RC6 43, RC7 48; 73 open questions). RC0: complete (`fd3503d` per-language lazy chunks, entry 229.2 → 110.9
+     KB gzip; `e8ded67` entry limit 125). Step 2 question file `docs/questions/registry-catalog-rc.md` (Q197 split
+     proposal RC-A = RC1-RC4 / RC-B = RC5-RC7, Q198 ..): in_progress.
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 
