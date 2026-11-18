@@ -151,7 +151,13 @@ Aqronom və Operator yoxdur (`src/features/auth/permissions.ts:16-23`); tərəfl
 - c) yalnız Sahib.
 
 Default: a (matris və prototip eyni şeyi deyir).
-Tövsiyəm: a. App-in rol matrisi ilə prototip eyni şeyi deyir. Mühasibin drawer-dən kateqoriya əlavəsi ayrıca Q268-dədir.
+Tövsiyəm: a, Menecer silmir (owner 2026-09-24 §10). Bu, açıq seçim deyil, mənbə cavabıdır.
+Mənbə: `sources/uploads/agri/texniki-hesabat/03-modullar/3.10-registry.md:52-58`: vahidlər, əməliyyat növləri,
+günəmuzd kateqoriyaları və sortlar üçün Sahib «Y D S», Mühasib «—», Menecer «Y D»; qeyd ¹ (`:67`) «Menecer S = **YOX**
+(owner 2026-09-24 … §10)»; qeyd ³ (`:69`) «Digər kataloq tablarında Mühasib yazmır». Məhsullar və məhsul kateqoriyaları
+üçün cədvəldə yazma sətri yoxdur, eyni qayda tətbiq olundu. Quruldu (2026-11-18, A1): Menecer yaradır, düzəldir, açarı
+dəyişir, «Sil» görmür, backend (MSW) Menecerin silməsinə 403 qaytarır. Maliyyə kateqoriyalarında Mühasib də yazır və
+silir: Q268.
 Cavab:
 
 ### Q202 - [RCQ-RC1-5] Kataloq siyahılarında axtarış və səhifələmə
@@ -807,7 +813,12 @@ Prototipdə sətirlər köhnə ad mətnini saxlayır, ona görə adı dəyişmi�
 - c) prototip kimi.
 
 Default: a (redaktə qeydi P:4255: «onlarda əvvəlki ad yazılı qalır»).
-Tövsiyəm: b (defaultdan fərqli). App sətirləri artıq id ilə saxlayır və cari adı göstərir. Ad dəyişmə adətən yazı səhvinin düzəlişidir, köhnə səhv adın jurnalda qalması fayda vermir. a seçilsə, jurnal, ixrac və hesabatlarda ad surəti saxlamaq üçün backend dəyişikliyi lazımdır. Vahid kilidi hər iki halda id-ə görədir.
+Tövsiyəm: a. Bu, açıq seçim deyil, mənbə cavabıdır (əvvəlki tövsiyə b idi, mənbəyə ziddir).
+Mənbə: `sources/uploads/agri/texniki-hesabat/03-modullar/3.10-registry.md:73` (R-25): «İstinadlar **ID ilə** … rename
+backend-də AÇIQDIR və təhlükəsizdir; tarixi jurnal sətirləri yazılma anındakı adı saxlayır (kağız-dəftər, 3.0.6)».
+Quruldu (2026-11-18, A2, AN-238): backend iş sətrinə yazılan anın adını (`taskName`) saxlayır; jurnal, sətir detalı,
+tamamlama / ləğv pəncərələri, davamiyyət, ixrac faylı, kvartal tarixçəsi, maaş qeydinin mətni bu adı göstərir; seçimlər
+və vahid kilidi id-ə görədir. Məhsul, sort və material adlarının jurnal sətirlərində eyni qaydası ayrıca Q280-dədir.
 Cavab:
 
 ### Q250 - [RCQ-RC5-15] Bu tab üçün Reyestr «İmport» / «İxrac»
@@ -1068,7 +1079,11 @@ Prototipdə Mühasib (Reyestr 1, Maliyyə yazma) Məsrəf pəncərəsindən kate
 - b) Reyestr yazma hüququ olmayana əlavə sətirləri gizli.
 
 Default: a (maliyyə yazan işini dayandırmadan kateqoriya əlavə edir, icazəni backend yoxlayır).
-Tövsiyəm: a. Mühasib xərc yazarkən kateqoriya yoxdursa, işi dayandırmamalıdır. İcazəni backend yoxlayır.
+Tövsiyəm: a. Mühasib maliyyə kateqoriyalarını tam yazır: Reyestrdə və drawer-dən yaradır, düzəldir, açarı dəyişir və
+silir (D26①); Menecer yaradır və düzəldir, silmir. Bu, açıq seçim deyil, mənbə cavabıdır.
+Mənbə: `sources/uploads/agri/texniki-hesabat/03-modullar/3.10-registry.md:60`: `/v1/fin-categories` yazısı Sahib
+«Y D S», Mühasib «Y D S³», Menecer «Y D»; qeyd ³ (`:69`) «Mühasib … Maliyyə kateqoriyaları … tablarında yaradır /
+düzəldir / **silir**» (owner 2026-09-23 D26① b + silmə bəli); qeyd ¹ (`:67`) «Menecer S = YOX».
 Cavab:
 
 ### Q269 - [RCQ-RC7-9] Bir istifadə sayı
@@ -1257,6 +1272,26 @@ növ yaratmaq üçün vahid siyahısını da oxumalıdır (`GET /v1/units`).
 Default: a.
 Tövsiyəm: a. Q268 tövsiyəsi ilə eyni: Operator səhər planını yazarkən növ yoxdursa, işi dayandırmamalıdır. İcazəni
 backend yoxlayır; Reyestr tabı Operatora yenə görünmür.
+Qeyd (2026-11-18, mənbə yoxlaması): backend `3.10-registry.md:54` `/v1/task-types` yazısında Operatora «—» verir (yalnız
+oxu, qeyd ² `:68`). a bu sətirlə ziddir; app hələ a ilə qurulub (dəyişdirilməyib). Ya a üçün backend-də Operatora
+yaratma icazəsi lazımdır, ya da b. Cavabınızı gözləyir.
+Cavab:
+
+### Q280 - [A2] Jurnal sətirlərində məhsul, sort və material adı
+
+Vault düzəlişi A2 zamanı çıxıb (2026-11-18). R-25 (`sources/uploads/agri/texniki-hesabat/03-modullar/3.10-registry.md:73`)
+deyir: «tarixi jurnal sətirləri yazılma anındakı adı saxlayır». A2 bunu əməliyyat növünün adına tətbiq etdi (Q249,
+AN-238). İş sətrinin içində başqa kataloq adları da var: yığım bölgüsündə sort adı (`harvest[].varietyId`, ad cari
+siyahıdan oxunur), kvartalın məhsul adı («Alma bağı · 1-ci kvartal», cari məhsul adı), material sərfi
+(`materials[].materialName`, backend birləşdirir, `src/features/field-work/schemas.ts` «names joined by the backend»).
+Bunlar id ilə saxlanır və adı dəyişsə jurnalda yeni ad görünür. Vahid (RC1) və itki səbəbi (RC2) artıq mətn kimi yazılır.
+
+- a) eyni qayda: iş sətri yazılan anda sort, məhsul və material adlarını da saxlayır (backend dəyişikliyi, ayrıca slice).
+- b) yalnız əməliyyat növü adı saxlanır, qalanları cari adı göstərir.
+
+Default: a (R-25 mətni bütün «tarixi jurnal sətirləri» deyir, kataloq ayırmır).
+Tövsiyəm: a, ayrıca slice kimi. Mənbə ümumi qaydadır, ancaq hansı oxucuların «jurnal sətri» sayıldığı (məs. kvartal
+detalındakı məhsul adı) aydın deyil, ona görə bu hissə indi qurulmayıb.
 Cavab:
 
 ## Əvvəlki sessiyalardan açıq suallar
