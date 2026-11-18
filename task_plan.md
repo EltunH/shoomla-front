@@ -685,8 +685,12 @@ registry-detail-rp1.md`, `registry-delete-rp2.md`, `registry-allfarms-rp3.md`, l
      proposal RC-A = RC1-RC4 / RC-B = RC5-RC7, Q198 ..): in_progress, owner answers pending (Q198 .. Q277, Q180, Q181).
      Step 3 build on the recommendations while answers are pending (owner 2026-11-18): RC1 `5ad5e9d`, RC2 `f9776f6`,
      RC3 `542e273` + fixes `1253cad` / `e0cdcda`, RC4 `2e2862c`, RC5 `7d79a3e` (RC1-RC5 tests 192/192); owner stopped
-     after RC5. Next: diff the answers against the recommendations, fix the differing rows (red / green), then RC6, RC7,
-     e2e, group gate(s). Not pushed.
+     after RC5, then (owner: never stop until «dayan», build on recommendations) RC6 `d2f1cc0` (+ Q275 a `62aba18`,
+     mock chunk split `9f7d075`), vault fixes `fb5b31d` (Owner-only delete) / `2976468` (Q249 a task name snapshot),
+     RC7 `5ecc0de` / `83c4c57`. Pre-gate: unit 1951/1951, e2e 42/42 at `a186fc6`. Vault check of the question file
+     `784ce74`: Q222, Q230, Q274, Q276, Q278, Q282 → b (warn + soft delete, owner B3), Q277 → b (no Operator write),
+     duplicates 422 `3.10.5-unique` not 409, Q204 no hard-coded unit lists. Step 3b «RCV vault conformance» slice:
+     pending (after the reader live checks). Then: diff the owner's answers, fix differing rows, group gate(s). Not pushed.
    - Group RS (registry part 2, audit AR-02 part 2; step 1 by a parallel agent, session 38, 2026-11-18, while RC6 is
      built in `src/`): İşçilər, Günəmuzd kateqoriyaları, Sistem girişi & Rollar, Tənzimləmələr (maps
      `wiki/prototype/Registry Staff Logic.md`, `Registry Catalog 2 Logic.md` §2, `Registry Users Logic.md`,
